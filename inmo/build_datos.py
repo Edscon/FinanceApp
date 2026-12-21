@@ -20,6 +20,7 @@ zonas = json.load(open(HERE / 'datos/zonas_barcelona.json')) + json.load(open(HE
 par = json.load(open(HERE / 'datos/parametros.json'))
 inc = json.load(open(OD / 'inc.json'))
 hog = json.load(open(OD / 'ine_hogar.json'))
+caps = json.load(open(OD / 'caps_municipi.json'))  # Generalitat, wpyq-we8x: cap de municipi con coordenadas
 pob = json.load(open(OD / 'ine_pob.json'))
 
 INC_URL = 'https://analisi.transparenciacatalunya.cat/Habitatge/Lloguers-mitjans-de-contractes-d-habitatge-per-municipi/qww9-bvhh'
@@ -56,7 +57,9 @@ VENTA_FIX = {
 
 inc_by = {}
 for r in inc:
-    inc_by.setdefault(key(r['nom_territori']), []).append(r)
+    inc_by.setdefault(r['codi_territorial'][:5], []).append(r)
+cap_by_key = {key(c['municipi']): c for c in caps}
+PROV = {'08': 'Barcelona', '17': 'Girona', '25': 'Lleida', '43': 'Tarragona'}
 ine_h = {key(k): v for k, v in hog.items()}
 ine_p = {key(k): v for k, v in pob.items()}
 tens = {key(k): v for k, v in par['tensionados'].items()}
@@ -69,18 +72,19 @@ def pick(rows, any_, per):
     return None
 
 
-def incasol(z):
-    k = ALIAS.get(z['id']) or key(z['municipio'] or z['nombre'])
-    rows = inc_by.get(k)
+def incasol(ine):
+    """Último periodo con muestra suficiente: 2.º trimestre 2026 o 1.er semestre 2026 con 40 contratos o más;
+    si no, el año 2025 (mínimo 5 contratos)."""
+    rows = inc_by.get(ine)
     if not rows:
         return None
-    q, f = pick(rows, '2026', 'abril-juny'), '2026-T2'
-    if not q or q[1] < 15:
-        q2 = pick(rows, '2026', 'gener-juny')
-        if q2 and q2[1] >= 15:
-            q, f = q2, '2026-S1'
-        else:
-            q, f = pick(rows, '2025', 'gener-desembre'), '2025'
+    q, f = None, None
+    for any_, per, lab, nmin in (('2026', 'abril-juny', '2026-T2', 40), ('2026', 'gener-juny', '2026-S1', 40),
+                                 ('2025', 'gener-desembre', '2025', 5)):
+        c = pick(rows, any_, per)
+        if c and c[1] >= nmin:
+            q, f = c, lab
+            break
     if not q:
         return None
     prev = pick(rows, '2025', 'abril-juny') if f == '2026-T2' else pick(rows, '2025', 'gener-juny') if f == '2026-S1' else pick(rows, '2024', 'gener-desembre')
@@ -107,9 +111,19 @@ for z in zonas:
         v, f, u, nota = VENTA_FIX[z['id']]
         o.update(v=v, vf=f, vfu=u)
         o['notas'] = (nota + ' ' + o['notas']).strip()
+    # Código INE y cap de municipi (coordenadas)
+    if t in ('municipio', 'distrito'):
+        c = cap_by_key.get(ALIAS.get(z['id']) or key(z['municipio']))
+        if c:
+            o['ine'] = c['codi_municipi_ine']
+            if t == 'municipio':
+                o['ll'] = [round(float(c['latitud']), 5), round(float(c['longitud']), 5)]
+                o['comarca'] = o['comarca'] or c['comarca']
+        else:
+            print('sin cap de municipi:', z['id'])
     # Alquiler medio de contratos (Incasòl); en distritos y provincias, el dato del fichero de zonas
-    if t == 'municipio':
-        i = incasol(z)
+    if t == 'municipio' and o.get('ine'):
+        i = incasol(o['ine'])
         if i:
             o.update(am=i['am'], amf=i['amf'], amfu=INC_URL, amv=i['av'], amn=i['n'])
     if o['am'] is None and z.get('alquiler_mes_medio'):
@@ -141,11 +155,53 @@ for z in zonas:
             o['tensNota'] = tv.get('nota')
     out.append(o)
 
+# Resto de municipios de Catalunya: sin precio de venta, con alquiler de contratos, renta y población
+lista = par['tensionados_listas_parciales']
+SALEN = {key(x) for x in lista['excluidos_salen_2027_03_16_confirmados']}
+NUEVOS = {key(x) for x in lista['nuevos_2026_identificados']}
+usados = {o.get('ine') for o in out if o['tipo'] == 'municipio'}
+ids = {o['id'] for o in out}
+
+
+def slug(n):
+    n = unicodedata.normalize('NFKD', n.lower()).encode('ascii', 'ignore').decode()
+    return '-'.join(''.join(ch if ch.isalnum() else ' ' for ch in n).split())
+
+
+extra = 0
+for c in caps:
+    ine = c['codi_municipi_ine']
+    if ine in usados:
+        continue
+    nom = c['municipi'][0].upper() + c['municipi'][1:]
+    zid = slug(nom)
+    if zid in ids:
+        zid += '-' + ine
+    k = key(c['municipi'])
+    o = {'id': zid, 'nombre': nom, 'municipio': nom, 'comarca': c['comarca'], 'provincia': PROV[ine[:2]], 'tipo': 'municipio',
+         'ine': ine, 'll': [round(float(c['latitud']), 5), round(float(c['longitud']), 5)], 'extra': True,
+         'v': None, 'vf': None, 'vfu': None, 'vv': None, 'a': None, 'af': None, 'afu': None, 'av': None,
+         'am': None, 'amf': None, 'amfu': None, 'amv': None, 'amn': None, 'r': None, 'ra': None, 'rfu': None, 'p': None, 'pa': None,
+         'est': False, 'tens': None, 'tensDesde': None, 'tensHasta': None, 'tensNota': None, 'notas': ''}
+    i = incasol(ine)
+    if i:
+        o.update(am=i['am'], amf=i['amf'], amfu=INC_URL, amv=i['av'], amn=i['n'])
+    if k in ine_h:
+        o['r'], o['ra'], o['rfu'] = round(ine_h[k][0]), ine_h[k][1], INE_URL
+    if k in ine_p:
+        o['p'], o['pa'] = ine_p[k][0], ine_p[k][1]
+    if k in SALEN:
+        o.update(tens=True, tensHasta='2027-03-15', tensNota='Sale de la lista de zonas tensionadas el 16-03-2027.')
+    elif k in NUEVOS:
+        o.update(tens=True, tensNota='Entra en la lista de zonas tensionadas en la revisión de 2026.')
+    out.append(o); ids.add(zid); extra += 1
+print('municipios añadidos sin precio de venta:', extra)
+
 # Alquiler por m² que falta: se estima con el alquiler medio de contrato (Incasòl) y
 # una superficie equivalente calibrada en las zonas que tienen ambos datos.
 cal = {}
 for o in out:
-    if o['tipo'] == 'municipio' and o['a'] and o['am']:
+    if o['tipo'] == 'municipio' and o['a'] and o['am'] and not o.get('extra'):
         cal.setdefault(o['provincia'], []).append(o['am'] / o['a'])
 allc = [x for v in cal.values() for x in v]
 # Una sola mediana para toda Catalunya: por provincia hay pocas zonas y los municipios
@@ -153,15 +209,18 @@ allc = [x for v in cal.values() for x in v]
 SUP = S.median(allc)
 print('Superficie equivalente (m²): global', round(SUP, 1), {p: round(S.median(v), 1) for p, v in cal.items()})
 for o in out:
-    if not o['a'] and o['am']:
-        s = SUP
-        o['a'] = round(o['am'] / s, 1)
-        o['aEst'] = True
-        o['af'] = o['amf']
-        o['afu'] = o['amfu']
-        o['aNota'] = (f"Estimado a partir del alquiler medio de los contratos firmados ({o['am']} €/mes, Incasòl) y una superficie equivalente de {s:.0f} m², "
-                      "calibrada en los municipios que tienen ambos datos."
-                      + (f" Solo {o['amn']} contratos en el periodo: dato poco fiable." if o.get('amn') and o['amn'] < 40 else ''))
+    # con menos de 15 contratos la media es ruido: se usa la de la comarca (abajo)
+    if not o['a'] and o['am'] and (o.get('amn') is None or o['amn'] >= 15):
+        o['a'] = round(o['am'] / SUP, 1)
+        o['aEst'] = 'inc'  # la página explica la estimación con am, amn y 'sup'
+com = {}
+for o in out:
+    if o['tipo'] == 'municipio' and o['a'] and o.get('comarca'):
+        com.setdefault(o['comarca'], []).append(o['a'])
+for o in out:
+    if not o['a'] and o['tipo'] == 'municipio' and com.get(o.get('comarca')):
+        o['a'] = round(S.median(com[o['comarca']]), 1)
+        o['aEst'] = 'com'
 
 # Parámetros del cálculo (claves de DEF en index.html)
 C = par['compra']; K = par['costes_anuales']; H = par['hipoteca']; R = par['regulacion']
@@ -208,16 +267,21 @@ fuentes = [
     {'t': 'Euríbor a 12 meses, ' + H['euribor_fecha'], 'url': 'https://euribor.com.es/euribor-noviembre-2026/'},
 ]
 
-datos = {'actualizado': FECHA, 'mes': 'diciembre de 2026', 'zonas': out, 'param': param,
-         'regulacion': regulacion, 'fuentes': fuentes}
+# Compactar: sin campos vacíos y sin repetir las URL de las fuentes comunes
+for o in out:
+    if o.get('amfu') == INC_URL: o.pop('amfu')
+    if o.get('rfu') == INE_URL: o.pop('rfu')
+    for k in [k for k, v in o.items() if v is None or v == '' or v is False]:
+        o.pop(k)
+datos = {'actualizado': FECHA, 'mes': 'diciembre de 2026', 'sup': round(SUP), 'urls': {'inc': INC_URL, 'ine': INE_URL},
+         'zonas': out, 'param': param, 'regulacion': regulacion, 'fuentes': fuentes}
 json.dump(datos, open(HERE / 'datos.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 # Resumen
 print('zonas', len(out))
 for k in ('v', 'a', 'am', 'r', 'p'):
     print(k, sum(1 for o in out if o.get(k) is not None), '/', len(out))
-print('tens', {str(x): sum(1 for o in out if o['tens'] == x) for x in (True, False, None)})
-print('sin r:', [o['id'] for o in out if o['r'] is None])
-print('sin a:', [o['id'] for o in out if o['a'] is None])
-print('aEst:', sum(1 for o in out if o.get('aEst')))
+print('tens', {str(x): sum(1 for o in out if o.get('tens') == x) for x in (True, False, None)})
+print('sin r:', sum(1 for o in out if o.get('r') is None), 'sin a:', sum(1 for o in out if o.get('a') is None))
+print('aEst:', {k: sum(1 for o in out if o.get('aEst') == k) for k in ('inc', 'com')})
 print('bytes', (HERE / 'datos.json').stat().st_size)
