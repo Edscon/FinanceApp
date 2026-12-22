@@ -5,6 +5,7 @@ import { RELIC, RARITY } from './relics.js';
 import { SPRITES } from './art.js';
 import { HEROES } from './data.js';
 import * as META from './meta.js';
+import * as A from './audio.js';
 
 const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c'];
 const root = () => document.getElementById('ui');
@@ -107,7 +108,10 @@ function button(text, onClick, cls = '') {
   b.type = 'button';
   b.append(el('span', null, text));
   frame(b, cls.includes('fluix') ? { fill: '#24232a', inner: false, line: 1, brush: 5, k: 2 } : { fill: '#ddd6c6', inner: false, line: 1.3, shade: 0.2, light: 0.2, brush: 7, dark: true, k: 2 });
-  b.addEventListener('click', onClick);
+  b.addEventListener('click', (e) => {
+    A.play('tap');
+    onClick(e);
+  });
   return b;
 }
 
@@ -164,6 +168,7 @@ export function relicChoice({ title = 'Tria una relíquia', sub = 'Només te’n
     c.addEventListener('click', () => {
       if (done || performance.now() < armed) return;
       done = true;
+      A.play('tap');
       c.classList.add('triada');
       body.classList.add('fet');
       setTimeout(() => {
@@ -231,6 +236,7 @@ export function shop({ items, gold, full, onBuy, onClose }) {
         it.sold = true;
         c.classList.add('comprat');
       } else {
+        A.play('deny');
         c.classList.remove('no');
         void c.offsetWidth;
         c.classList.add('no');
@@ -282,6 +288,7 @@ export function hubClose() {
 }
 
 const shake = (node) => {
+  A.play('deny');
   node.classList.remove('no');
   void node.offsetWidth;
   node.classList.add('no');
@@ -324,6 +331,7 @@ function heroCard(c, id) {
       shake(card);
       return;
     }
+    A.play(owned ? 'pick' : 'buy');
     c.o.onChange('hero', owned ? null : id);
     hubRefresh(owned ? null : id);
   });
@@ -356,6 +364,7 @@ function upgradeCard(c, u) {
       shake(card);
       return;
     }
+    A.play('buy');
     c.o.onChange('upgrade', u.id);
     hubRefresh(u.id);
   });
@@ -393,7 +402,7 @@ function hubRefresh(flash = null) {
   }
 }
 
-// o: { save, gained, hint, onStart, onChange(kind, id) }
+// o: { save, gained, hint, onStart, onChange(kind, id), onSettings }
 export function hub(o) {
   hubClose();
   close(true);
@@ -403,7 +412,18 @@ export function hub(o) {
   const count = el('b', null, String(o.save.sparks - (o.gained || 0)));
   chip.append(iconEl('spark', 22), count);
   frame(chip, { fill: '#1c1b21', inner: false, line: 1, brush: 4, k: 2, seed: 17 });
-  top.append(el('div', 'marca', 'Rebot'), chip);
+  const gear = el('button', 'roda');
+  gear.type = 'button';
+  gear.setAttribute('aria-label', 'Ajustos');
+  gear.append(iconEl('gear', 24));
+  gear.addEventListener('click', () => {
+    if (!camp || camp.leaving) return;
+    A.play('tap');
+    o.onSettings();
+  });
+  const right = el('div', 'dreta');
+  right.append(gear, chip);
+  top.append(el('div', 'marca', 'Rebot'), right);
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
   const tabs = {};
@@ -413,6 +433,7 @@ export function hub(o) {
     b.append(iconEl(icon, 30), el('span', null, label));
     b.addEventListener('click', () => {
       if (!camp || camp.leaving) return;
+      A.play('tab');
       camp.tab = camp.tab === name ? null : name;
       hubRefresh();
     });
@@ -451,6 +472,96 @@ export function hub(o) {
     count.textContent = String(from);
     requestAnimationFrame(run);
   }
+}
+
+// Botó de pausa de la partida (a baix a la dreta)
+let pauseBtn = null;
+export function pauseButton(on, onClick) {
+  if (pauseBtn) pauseBtn.remove();
+  pauseBtn = null;
+  if (!on) return;
+  const b = el('button', 'pausa');
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Pausa');
+  b.append(iconEl('pause', 20));
+  b.addEventListener('click', () => {
+    A.play('tap');
+    onClick();
+  });
+  root().append(b);
+  pauseBtn = b;
+}
+
+// Un botó que demana confirmació: el segon toc és el que compta
+function sureButton(text, sure, fn) {
+  let armed = 0;
+  const b = button(text, () => {
+    if (performance.now() < armed) {
+      fn();
+      return;
+    }
+    armed = performance.now() + 3500;
+    b.querySelector('span').textContent = sure;
+    b.classList.add('segur');
+    setTimeout(() => {
+      if (!b.isConnected) return;
+      b.querySelector('span').textContent = text;
+      b.classList.remove('segur');
+    }, 3500);
+  }, 'fluix');
+  return b;
+}
+
+// Pausa (dins la partida) o ajustos (al campament)
+// o: { run, opts, stats, note, onOpts, onQuit, onReset, onClose }
+export function settings(o) {
+  const body = el('div', 'cos ajustos');
+  body.append(el('h2', 'titol', o.run ? 'Pausa' : 'Ajustos'));
+  if (o.note) {
+    const note = el('p', 'sub');
+    note.append(el('b', null, o.note[0]), ` ${o.note[1]}`);
+    body.append(note);
+  }
+  const box = el('div', 'resum');
+  frame(box, { fill: '#1c1b21', seed: 23 });
+  for (const [k, label] of [['so', 'So'], ['musica', 'Música'], ['vibra', 'Vibració']]) {
+    const row = el('button', 'fila commuta');
+    row.type = 'button';
+    row.setAttribute('role', 'switch');
+    const paint = () => {
+      row.classList.toggle('si', !!o.opts[k]);
+      row.setAttribute('aria-checked', String(!!o.opts[k]));
+    };
+    row.append(el('span', null, label), el('i', 'interruptor'));
+    row.addEventListener('click', () => {
+      o.opts[k] = !o.opts[k];
+      paint();
+      o.onOpts(k);
+      A.play('tab');
+      if (k === 'vibra' && o.opts[k]) A.buzz(30);
+    });
+    paint();
+    box.append(row);
+  }
+  body.append(box);
+  if (o.stats) {
+    const st = el('div', 'resum');
+    frame(st, { fill: '#1c1b21', seed: 29 });
+    for (const [k, val] of o.stats) {
+      const row = el('div', 'fila');
+      row.append(el('span', null, k), el('b', null, String(val)));
+      st.append(row);
+    }
+    body.append(st);
+  }
+  const done = (fn) => () => {
+    close();
+    if (fn) fn();
+  };
+  body.append(button(o.run ? 'Continua' : 'Torna', done(o.onClose)));
+  if (o.run) body.append(sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit)));
+  else body.append(sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset)));
+  show(body, 'fosc');
 }
 
 // Final de partida

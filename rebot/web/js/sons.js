@@ -1,0 +1,113 @@
+// sons.js — quin so (i quina vibració) correspon a cada cosa que passa a la sala.
+import * as A from './audio.js';
+import { ENEMIES } from './data.js';
+
+const STRIKE = { beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon' };
+
+export function onEvent(ev, s) {
+  switch (ev.t) {
+    case 'launch':
+      A.play('launch', { power: ev.power ?? 1 });
+      break;
+    case 'bounce':
+      A.play('bounce', { n: ev.n });
+      break;
+    case 'hit': {
+      const e = s.enemies.find((o) => o.id === ev.id);
+      if (ev.src !== 'hero') A.play('soft');
+      else if (e && ENEMIES[e.type].armor) A.play('clank');
+      else {
+        A.play('hit', { n: ev.n });
+        A.buzz(8);
+      }
+      break;
+    }
+    case 'bonk':
+      A.play('bonk');
+      break;
+    case 'kill': {
+      const big = !!ENEMIES[ev.type].elite;
+      A.play('kill', { big });
+      A.buzz(big ? 45 : 14);
+      break;
+    }
+    case 'fall':
+    case 'heroFall':
+      A.play('fall');
+      break;
+    case 'smash':
+      A.play('smash');
+      break;
+    case 'boom':
+      A.play('boom');
+      A.buzz(30);
+      break;
+    case 'brake':
+      A.play('brake');
+      break;
+    case 'skill':
+      A.play(ev.kind === 'gir' ? 'gir' : ev.kind === 'aleteig' ? 'aleteig' : 'brake');
+      break;
+    case 'burst':
+      if (ev.what === 'roc') A.play('quake');
+      else A.play(ev.what === 'bomba' ? 'boom' : 'burst');
+      if (ev.what === 'roc' || ev.what === 'bomba') A.buzz(30);
+      break;
+    case 'zap':
+      A.play('zap');
+      break;
+    case 'block':
+      A.play('block');
+      break;
+    case 'heal':
+      A.play('heal');
+      break;
+    case 'spark':
+      A.play('spark');
+      break;
+    case 'extra':
+      A.play('pick');
+      break;
+    case 'strike':
+      A.play(STRIKE[ev.kind] || 'bite');
+      break;
+    case 'prick':
+      A.play('spikes');
+      break;
+    case 'trap':
+      if (ev.kind === 'punxes') A.play('trap');
+      break;
+    case 'bump':
+      A.play('bump');
+      break;
+    case 'dash':
+      A.play('dash');
+      break;
+    case 'spawn':
+      A.play('spawn');
+      break;
+    case 'hurt':
+      A.play('hurt');
+      A.buzz(60);
+      break;
+    case 'use':
+      A.play(ev.kind === 'font' ? 'heal' : 'pick');
+      break;
+    case 'full':
+      A.play('deny');
+      break;
+    case 'exit':
+      A.play('exit');
+      break;
+    case 'clear':
+      A.play('clear');
+      break;
+    case 'dead':
+      A.play('dead');
+      break;
+    case 'revive':
+      A.play('revive');
+      break;
+    default:
+  }
+}

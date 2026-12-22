@@ -16,7 +16,7 @@ export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0 } };
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0 }, opts: { so: true, musica: true, vibra: true } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -32,6 +32,7 @@ export function normalize(raw) {
   for (const id of Array.isArray(raw.heroes) ? raw.heroes : []) if (HEROES[id] && !s.heroes.includes(id)) s.heroes.push(id);
   if (s.heroes.includes(raw.hero)) s.hero = raw.hero;
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
+  for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
   return s;
 }
 

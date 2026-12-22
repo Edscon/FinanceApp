@@ -336,6 +336,19 @@ const DEFS = {
     stroke(c, [[0, 2.2], [0, 4.2]], { w: 0.9, seed: 6, taper: false });
   },
   check: (c) => line2(c, [[-5, 0.6, 1], [-1.6, 4.2, 1], [5.4, -4.4, 1]], 1.6, PAL.spirit, 3),
+  gear: (c) => {
+    const P = [];
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + 0.2;
+      const r = i % 2 ? 6.6 : 4.9;
+      for (const da of [-0.11, 0.11]) P.push([Math.cos(a + da) * r, Math.sin(a + da) * r, 1]);
+    }
+    shape(c, P, { fill: PAL.pale, line: 1, seed: 3, shade: 0.4, light: 0.25, brush: 2 });
+    shape(c, oval(0, 0, 2.1, 2.1, 4, 0.04, 9), { fill: '#17151b', line: 0.8, seed: 4, ...flat });
+  },
+  pause: (c) => {
+    for (const x of [-3.1, 3.1]) shape(c, [[x - 1.7, -5, 1], [x + 1.7, -5, 1], [x + 1.7, 5, 1], [x - 1.7, 5, 1]], { fill: PAL.pale, line: 1, seed: 3 + x, shade: 0.35, light: 0.2, brush: 1 });
+  },
 };
 
 function skull(c, dx = 0, dy = 0, eye = null) {

@@ -1,0 +1,535 @@
+// audio.js — so i música sintetitzats amb WebAudio: cap fitxer de so.
+// `createEngine(ctx)` funciona igual amb un AudioContext normal que amb un OfflineAudioContext (per a proves).
+
+const TAU = Math.PI * 2;
+const semi = (n) => 2 ** (n / 12);
+
+// Cada zona té la seva tonalitat: la música i les notes dels rebots hi encaixen.
+// chords: semitons respecte de `root`. scale: escala pentatònica per a melodies i rebots.
+export const THEMES = {
+  camp: { root: 146.83, bar: 6.4, scale: [0, 2, 4, 7, 9], chords: [[0, 7, 14, 16], [-7, 0, 9, 12], [-3, 4, 7, 12], [-5, 2, 7, 12]], pluck: 0.3, cut: 900, warm: true },
+  cripta: { root: 110, bar: 6.4, scale: [0, 3, 5, 7, 10], chords: [[0, 7, 15, 19], [-4, 3, 12, 19], [5, 12, 17, 20], [-5, 7, 14, 19]], pluck: 0.34, cut: 720 },
+  pantà: { root: 146.83, bar: 7.2, scale: [0, 3, 5, 7, 10], chords: [[0, 7, 15, 19], [-2, 5, 14, 17], [-7, 0, 8, 12], [0, 7, 12, 15]], pluck: 0.3, cut: 620 },
+  brasa: { root: 82.41, bar: 5.6, scale: [0, 3, 5, 7, 10], chords: [[12, 19, 24, 27], [13, 20, 25, 29], [12, 19, 27, 31], [10, 17, 22, 25]], pluck: 0.4, cut: 820 },
+};
+
+function rng(seed) {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function createEngine(ctx) {
+  const sr = ctx.sampleRate;
+  // Sortida: un compressor suau evita que res saturi
+  const out = ctx.createDynamicsCompressor();
+  out.threshold.value = -16;
+  out.knee.value = 14;
+  out.ratio.value = 5;
+  out.attack.value = 0.004;
+  out.release.value = 0.22;
+  out.connect(ctx.destination);
+  const mk = (v, dest) => {
+    const g = ctx.createGain();
+    g.gain.value = v;
+    if (dest) g.connect(dest);
+    return g;
+  };
+  const SFXV = 1.4;
+  const sfxBus = mk(SFXV, out);
+  const MUS = 0.15; // la música queda per sota dels efectes
+  const musBus = mk(MUS, out);
+
+  // Soroll blanc i resposta de la reverberació (una cova fosca)
+  const noiseBuf = ctx.createBuffer(1, sr * 2, sr);
+  {
+    const R = rng(7);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
+  }
+  const rev = ctx.createConvolver();
+  {
+    const len = Math.floor(sr * 2.8);
+    const ir = ctx.createBuffer(2, len, sr);
+    for (let c = 0; c < 2; c++) {
+      const R = rng(31 + c);
+      const d = ir.getChannelData(c);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const k = 1 - i / len;
+        lp += (R() * 2 - 1 - lp) * (0.12 + 0.5 * k);
+        d[i] = lp * k ** 2.6;
+      }
+    }
+    rev.buffer = ir;
+  }
+  rev.connect(mk(0.8, out));
+  const sfxRev = mk(1, rev);
+  const musRev = mk(1, rev);
+
+  // ---------- Peces ----------
+
+  const env = (g, t, a, d, peak) => {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  };
+
+  // Nota: oscil·lador amb caiguda. f1: freqüència final (lliscament).
+  function tone(t, o) {
+    const { type = 'sine', f, f1 = 0, dur = 0.15, vol = 0.3, a = 0.004, dest = sfxBus, send = 0, sendTo = sfxRev, detune = 0 } = o;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f, t);
+    if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + a + dur);
+    if (detune) osc.detune.value = detune;
+    const g = ctx.createGain();
+    env(g, t, a, dur, vol);
+    osc.connect(g);
+    g.connect(dest);
+    if (send) g.connect(mk(send, sendTo));
+    osc.start(t);
+    osc.stop(t + a + dur + 0.05);
+  }
+
+  // Soroll filtrat. f1: freqüència final del filtre.
+  function noise(t, o) {
+    const { dur = 0.2, vol = 0.3, type = 'lowpass', f = 1200, f1 = 0, q = 0.8, a = 0.003, dest = sfxBus, send = 0 } = o;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const fl = ctx.createBiquadFilter();
+    fl.type = type;
+    fl.frequency.setValueAtTime(f, t);
+    if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + a + dur);
+    fl.Q.value = q;
+    const g = ctx.createGain();
+    env(g, t, a, dur, vol);
+    src.connect(fl);
+    fl.connect(g);
+    g.connect(dest);
+    if (send) g.connect(mk(send, sfxRev));
+    src.start(t, (t * 7.31) % 1.7);
+    src.stop(t + a + dur + 0.05);
+  }
+
+  // Campana: parcials que no són harmònics
+  function bell(t, f, vol = 0.2, long = 1, dest = sfxBus, sendTo = sfxRev) {
+    const P = [[1, 1, 1.5], [2, 0.55, 1.1], [2.76, 0.38, 0.8], [5.4, 0.2, 0.45], [8.93, 0.08, 0.25]];
+    for (const [k, amp, d] of P) tone(t, { f: f * k, dur: d * long, vol: vol * amp, a: 0.003, dest, send: 0.5, sendTo });
+  }
+
+  // ---------- Efectes ----------
+
+  let key = THEMES.cripta;
+  // Nota número n de l'escala de la zona (els rebots van pujant)
+  const note = (n, oct = 1) => {
+    const sc = key.scale;
+    const k = Math.max(0, Math.min(n, 14));
+    let f = key.root * oct * semi(sc[k % sc.length] + 12 * Math.floor(k / sc.length));
+    while (f < 196) f *= 2;
+    while (f > 1700) f /= 2;
+    return f;
+  };
+
+  const boom = (t, k = 1) => {
+    noise(t, { f: 2400, f1: 110, dur: 0.5 * k, vol: 0.6 * k, send: 0.3 });
+    tone(t, { f: 115, f1: 36, dur: 0.5 * k, vol: 0.7 * k });
+  };
+  const shing = (t, vol = 0.2) => {
+    noise(t, { type: 'bandpass', f: 5200, q: 3, dur: 0.09, vol });
+    tone(t, { type: 'triangle', f: 2300, f1: 1400, dur: 0.06, vol: vol * 0.4 });
+  };
+  const chime = (t, freqs, gap = 0.08, vol = 0.14) => freqs.forEach((f, i) => bell(t + i * gap, f, vol, 0.8));
+
+  const SFX = {
+    launch: (t, o) => {
+      const p = o.power ?? 1;
+      noise(t, { type: 'bandpass', f: 480, f1: 2300, q: 0.9, dur: 0.16, vol: 0.12 + 0.14 * p });
+      tone(t, { f: 150, f1: 85, dur: 0.09, vol: 0.28 });
+    },
+    bounce: (t, o) => {
+      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.17, vol: 0.2, send: 0.3 });
+      noise(t, { type: 'highpass', f: 3000, dur: 0.025, vol: 0.07 });
+    },
+    hit: (t, o) => {
+      tone(t, { f: 190, f1: 68, dur: 0.11, vol: 0.42 });
+      tone(t, { type: 'triangle', f: 430, f1: 170, dur: 0.07, vol: 0.2 });
+      noise(t, { f: 950, dur: 0.07, vol: 0.24 });
+      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.2, vol: 0.17, send: 0.3 });
+    },
+    soft: (t) => {
+      tone(t, { f: 150, f1: 70, dur: 0.08, vol: 0.2 });
+      noise(t, { f: 700, dur: 0.05, vol: 0.12 });
+    },
+    clank: (t) => {
+      tone(t, { type: 'square', f: 1250, dur: 0.05, vol: 0.07 });
+      tone(t, { type: 'square', f: 1873, dur: 0.07, vol: 0.05 });
+      noise(t, { type: 'bandpass', f: 3200, q: 4, dur: 0.05, vol: 0.22 });
+      tone(t, { f: 170, f1: 80, dur: 0.07, vol: 0.25 });
+    },
+    bonk: (t) => {
+      tone(t, { f: 125, f1: 52, dur: 0.14, vol: 0.5 });
+      tone(t, { type: 'triangle', f: 310, f1: 130, dur: 0.09, vol: 0.2 });
+      noise(t, { f: 700, dur: 0.06, vol: 0.28 });
+    },
+    kill: (t, o) => {
+      noise(t, { type: 'bandpass', f: 720, f1: 170, q: 1.2, dur: 0.22, vol: 0.42 });
+      tone(t, { f: 140, f1: 44, dur: 0.2, vol: 0.45 });
+      if (o.big) boom(t + 0.03, 1.1);
+    },
+    fall: (t) => tone(t, { f: 520, f1: 90, dur: 0.4, vol: 0.16 }),
+    smash: (t) => {
+      noise(t, { type: 'highpass', f: 2200, dur: 0.12, vol: 0.26 });
+      tone(t, { type: 'triangle', f: 900, f1: 480, dur: 0.05, vol: 0.1 });
+      for (let i = 0; i < 3; i++) tone(t + 0.03 + i * 0.035, { f: 2300 + ((i * 577) % 1400), dur: 0.05, vol: 0.05 });
+    },
+    boom: (t) => boom(t, 1),
+    brake: (t) => {
+      tone(t, { f: 165, f1: 58, dur: 0.1, vol: 0.4 });
+      noise(t, { f: 950, dur: 0.08, vol: 0.24 });
+    },
+    gir: (t) => {
+      noise(t, { type: 'bandpass', f: 900, f1: 3800, q: 2, dur: 0.13, vol: 0.42 });
+      tone(t, { type: 'triangle', f: 520, f1: 1040, dur: 0.1, vol: 0.1 });
+    },
+    aleteig: (t) => {
+      for (let i = 0; i < 3; i++) noise(t + i * 0.06, { type: 'bandpass', f: 1500 + i * 300, q: 1.4, dur: 0.05, vol: 0.32 });
+    },
+    quake: (t) => {
+      tone(t, { f: 96, f1: 30, dur: 0.6, vol: 0.75 });
+      noise(t, { f: 520, f1: 80, dur: 0.6, vol: 0.55, send: 0.3 });
+      noise(t, { type: 'bandpass', f: 950, f1: 220, q: 0.8, dur: 0.4, vol: 0.3 });
+    },
+    burst: (t) => {
+      noise(t, { type: 'bandpass', f: 1400, f1: 500, q: 1, dur: 0.2, vol: 0.25, send: 0.3 });
+      bell(t, note(7), 0.08, 0.5);
+    },
+    zap: (t) => {
+      noise(t, { type: 'highpass', f: 4000, dur: 0.05, vol: 0.22 });
+      tone(t, { type: 'square', f: 1800, f1: 900, dur: 0.05, vol: 0.05 });
+    },
+    coin: (t) => {
+      tone(t, { f: 1568, dur: 0.05, vol: 0.11 });
+      tone(t + 0.05, { f: 2093, dur: 0.1, vol: 0.11, send: 0.2 });
+    },
+    spark: (t) => chime(t, [1318.5, 1975.5], 0.07, 0.06),
+    hurt: (t) => {
+      tone(t, { type: 'sawtooth', f: 330, f1: 66, dur: 0.28, vol: 0.2 });
+      tone(t, { f: 110, f1: 45, dur: 0.25, vol: 0.5 });
+      noise(t, { type: 'bandpass', f: 520, q: 1, dur: 0.14, vol: 0.3 });
+    },
+    block: (t) => {
+      tone(t, { type: 'triangle', f: 700, dur: 0.09, vol: 0.24, send: 0.3 });
+      noise(t, { type: 'bandpass', f: 2500, q: 3, dur: 0.05, vol: 0.22 });
+    },
+    heal: (t) => [4, 6, 8].forEach((n, i) => tone(t + i * 0.075, { f: note(n), dur: 0.3, vol: 0.14, send: 0.5 })),
+    bump: (t) => {
+      tone(t, { f: 260, f1: 540, dur: 0.16, vol: 0.24 });
+      tone(t, { f: 390, f1: 800, dur: 0.16, vol: 0.09 });
+    },
+    // Atacs dels enemics
+    bite: (t) => {
+      noise(t, { type: 'bandpass', f: 1800, q: 1.5, dur: 0.06, vol: 0.42 });
+      tone(t, { type: 'square', f: 220, f1: 105, dur: 0.08, vol: 0.1 });
+    },
+    slam: (t) => boom(t, 0.75),
+    beam: (t) => {
+      tone(t, { type: 'sawtooth', f: 880, f1: 170, dur: 0.3, vol: 0.17 });
+      tone(t, { f: 1760, f1: 340, dur: 0.3, vol: 0.09 });
+      noise(t, { type: 'highpass', f: 3000, dur: 0.2, vol: 0.08 });
+    },
+    lob: (t) => {
+      tone(t, { f: 720, f1: 240, dur: 0.2, vol: 0.13 });
+      noise(t + 0.2, { f: 1400, f1: 300, dur: 0.18, vol: 0.34 });
+    },
+    toll: (t) => {
+      bell(t, 196, 0.2, 1.5);
+      tone(t, { f: 98, dur: 1, vol: 0.26 });
+    },
+    croak: (t) => {
+      tone(t, { type: 'sawtooth', f: 162, f1: 104, dur: 0.22, vol: 0.16 });
+      tone(t, { type: 'sawtooth', f: 171, f1: 110, dur: 0.22, vol: 0.16 });
+    },
+    spores: (t) => noise(t, { type: 'bandpass', f: 2400, f1: 800, q: 0.7, dur: 0.36, vol: 0.2, a: 0.05 }),
+    roots: (t) => {
+      noise(t, { f: 320, f1: 90, dur: 0.4, vol: 0.5 });
+      for (let i = 0; i < 4; i++) noise(t + 0.03 + i * 0.07, { type: 'highpass', f: 2500, dur: 0.02, vol: 0.12 });
+    },
+    seeds: (t) => {
+      for (let i = 0; i < 3; i++) tone(t + i * 0.07, { f: 520 - i * 40, f1: 300, dur: 0.12, vol: 0.12 });
+    },
+    spikes: (t) => shing(t, 0.34),
+    trap: (t) => shing(t, 0.22),
+    summon: (t) => {
+      tone(t, { type: 'sawtooth', f: 70, f1: 140, dur: 0.5, vol: 0.12, a: 0.2 });
+      noise(t, { type: 'bandpass', f: 300, f1: 900, q: 1, dur: 0.5, vol: 0.12, a: 0.2, send: 0.3 });
+    },
+    dash: (t) => noise(t, { type: 'bandpass', f: 400, f1: 1400, q: 1, dur: 0.17, vol: 0.5 }),
+    spawn: (t) => tone(t, { f: 260, f1: 520, dur: 0.12, vol: 0.12 }),
+    // Sala i partida
+    clear: (t) => {
+      noise(t, { f: 260, dur: 0.5, vol: 0.26, a: 0.1 });
+      bell(t + 0.05, note(5), 0.08, 0.9);
+      bell(t + 0.2, note(7), 0.08, 1.1);
+    },
+    exit: (t) => noise(t, { type: 'bandpass', f: 1800, f1: 300, q: 0.8, dur: 0.3, vol: 0.4 }),
+    relic: (t) => chime(t, [1, 1.25, 1.5, 2].map((k) => key.root * 4 * k * (key.root < 100 ? 2 : 1)), 0.085, 0.075),
+    revive: (t) => {
+      tone(t, { f: 300, f1: 1200, dur: 0.5, vol: 0.12, a: 0.05, send: 0.5 });
+      chime(t + 0.3, [note(7), note(9), note(12)], 0.09, 0.075);
+    },
+    dead: (t) => {
+      tone(t, { type: 'triangle', f: 220, f1: 55, dur: 1, vol: 0.3, send: 0.6 });
+      tone(t, { f: 110, f1: 40, dur: 0.9, vol: 0.4 });
+    },
+    victory: (t) => chime(t, [1, 1.25, 1.5, 2, 2.5].map((k) => 392 * k), 0.12, 0.09),
+    // Interfície
+    tap: (t) => tone(t, { f: 880, dur: 0.035, vol: 0.15 }),
+    tab: (t) => tone(t, { f: 660, dur: 0.04, vol: 0.13 }),
+    buy: (t) => {
+      SFX.coin(t);
+      bell(t + 0.08, 1318.5, 0.1, 0.7);
+    },
+    pick: (t) => chime(t, [659.3, 987.8], 0.07, 0.07),
+    deny: (t) => {
+      tone(t, { type: 'square', f: 165, dur: 0.06, vol: 0.1 });
+      tone(t + 0.09, { type: 'square', f: 150, dur: 0.07, vol: 0.1 });
+    },
+  };
+
+  // No es repeteix el mateix so més sovint que `gap` segons
+  const lastAt = {};
+  function sfx(name, o = {}, gap = 0.035) {
+    const fn = SFX[name];
+    if (!fn) return false;
+    const t = Math.max(ctx.currentTime, o.at || 0);
+    if (lastAt[name] !== undefined && t - lastAt[name] < gap) return false;
+    lastAt[name] = t;
+    fn(t + 0.002, o);
+    return true;
+  }
+
+  // ---------- Música ----------
+
+  // Cada tema: coixí d'acords lents, baix, notes soltes amb eco i, contra els caps finals, un tambor greu.
+  let mus = null;
+  const delay = ctx.createDelay(1.5);
+  delay.delayTime.value = 0.6;
+  const fb = mk(0.34, delay);
+  delay.connect(fb);
+  delay.connect(mk(0.6, musBus));
+  delay.connect(mk(0.5, musRev));
+
+  function pad(t, th, chord, g, hi) {
+    const dur = th.bar;
+    const fl = ctx.createBiquadFilter();
+    fl.type = 'lowpass';
+    fl.Q.value = 0.6;
+    fl.frequency.setValueAtTime(th.cut * 0.6, t);
+    fl.frequency.linearRampToValueAtTime(th.cut * (hi ? 1.5 : 1.15), t + dur * 0.55);
+    fl.frequency.linearRampToValueAtTime(th.cut * 0.6, t + dur + 2.4);
+    const vg = ctx.createGain();
+    vg.gain.setValueAtTime(0.0001, t);
+    vg.gain.linearRampToValueAtTime(1, t + 1.9);
+    vg.gain.setValueAtTime(1, t + dur);
+    vg.gain.linearRampToValueAtTime(0.0001, t + dur + 2.6);
+    fl.connect(vg);
+    vg.connect(g);
+    vg.connect(mk(0.45, musRev));
+    chord.forEach((n, i) => {
+      const f = th.root * semi(n);
+      for (const [type, det, vol] of [['triangle', -6, 0.075], ['sawtooth', 7, th.warm ? 0.022 : 0.03]]) {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.value = f;
+        o.detune.value = det + i * 1.5;
+        const og = mk(vol * (i === 0 ? 1.15 : 1), fl);
+        o.connect(og);
+        o.start(t);
+        o.stop(t + dur + 2.7);
+      }
+    });
+    // Baix
+    let bf = (th.root * semi(chord[0])) / 2;
+    while (bf < 42) bf *= 2;
+    const b = ctx.createOscillator();
+    b.type = 'sine';
+    b.frequency.value = bf;
+    const bg = ctx.createGain();
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(0.11, t + 1.4);
+    bg.gain.setValueAtTime(0.11, t + dur - 0.4);
+    bg.gain.linearRampToValueAtTime(0.0001, t + dur + 1.6);
+    b.connect(bg);
+    bg.connect(g);
+    b.start(t);
+    b.stop(t + dur + 1.7);
+  }
+
+  function pluck(t, f, vol, g) {
+    const dry = mk(1, g);
+    const wet = mk(0.55, delay);
+    for (const [k, amp, d] of [[1, 1, 1.3], [2, 0.3, 0.7], [3.01, 0.11, 0.35]]) {
+      tone(t, { f: f * k, dur: d, vol: vol * amp, a: 0.006, dest: dry, send: 0.4, sendTo: musRev });
+      tone(t, { f: f * k, dur: d, vol: vol * amp, a: 0.006, dest: wet });
+    }
+  }
+
+  function drum(t, g, vol = 0.34) {
+    tone(t, { f: 78, f1: 36, dur: 0.3, vol, dest: g });
+    noise(t, { f: 180, dur: 0.12, vol: vol * 0.35, dest: g });
+  }
+
+  function bar(m) {
+    const th = m.th;
+    const t = m.next;
+    const i = m.bar;
+    const R = m.R;
+    const chord = th.chords[i % th.chords.length];
+    pad(t, th, chord, m.gain, m.boss);
+    // Melodia: un passeig per l'escala, amb silencis
+    const steps = 8;
+    const sd = th.bar / steps;
+    for (let s = 0; s < steps; s++) {
+      const p = (m.boss ? 1.5 : 1) * th.pluck * (s % 2 ? 0.75 : 1.15);
+      if (R() > p) continue;
+      m.walk = Math.max(0, Math.min(9, m.walk + Math.round((R() - 0.5) * 4.4)));
+      const sc = th.scale;
+      let f = th.root * semi(sc[m.walk % sc.length] + 12 * Math.floor(m.walk / sc.length));
+      while (f < 330) f *= 2;
+      while (f > 1320) f /= 2;
+      pluck(t + s * sd + (R() - 0.5) * 0.04, f, 0.085 + R() * 0.035, m.gain);
+    }
+    if (m.boss) for (const s of [0, 3, 4, 6]) drum(t + s * sd, m.gain, s === 0 ? 0.3 : 0.2);
+    m.next += th.bar;
+    m.bar++;
+  }
+
+  // Programa la música fins al moment `until` (en segons del rellotge de l'àudio)
+  function musicUntil(until) {
+    if (!mus) return;
+    for (let guard = 0; mus.next < until && guard < 64; guard++) bar(mus);
+  }
+
+  function setMusic(name, boss = false) {
+    const th = THEMES[name] || null;
+    if (th) key = th;
+    if (mus && mus.th === th) {
+      mus.boss = boss;
+      return;
+    }
+    const now = ctx.currentTime;
+    if (mus) {
+      const g = mus.gain;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(g.gain.value, now);
+      g.gain.linearRampToValueAtTime(0.0001, now + 1.6);
+      setTimeout(() => g.disconnect(), 9000);
+      mus = null;
+    }
+    if (!th) return;
+    const gain = mk(0.0001, musBus);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(1, now + 1.2);
+    mus = { th, name, boss, gain, next: now + 0.15, bar: 0, walk: 4, R: rng(name.length * 97 + 5) };
+  }
+
+  const fade = (bus, v, t = 0.25) => {
+    const now = ctx.currentTime;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setValueAtTime(bus.gain.value, now);
+    bus.gain.linearRampToValueAtTime(v, now + t);
+  };
+
+  return {
+    ctx,
+    sfx,
+    names: Object.keys(SFX),
+    setMusic,
+    musicUntil,
+    setKey: (name) => {
+      if (THEMES[name]) key = THEMES[name];
+    },
+    sfxVolume: (v) => fade(sfxBus, v * SFXV),
+    musicVolume: (v) => fade(musBus, v * MUS, 0.6),
+    get music() {
+      return mus ? mus.name : null;
+    },
+  };
+}
+
+// ---------- El so del joc ----------
+
+const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
+let eng = null;
+let want = { theme: null, boss: false };
+const opts = { so: true, musica: true, vibra: true };
+
+function ensure() {
+  if (eng || !AC) return eng;
+  try {
+    eng = createEngine(new AC({ latencyHint: 'interactive' }));
+  } catch (_) {
+    return null;
+  }
+  eng.sfxVolume(opts.so ? 1 : 0);
+  eng.musicVolume(opts.musica ? 1 : 0);
+  setInterval(() => {
+    if (eng.ctx.state === 'running' && opts.musica) eng.musicUntil(eng.ctx.currentTime + 1.5);
+  }, 300);
+  return eng;
+}
+
+// Els navegadors només deixen sonar després d'un gest: s'engega al primer toc
+export function unlock() {
+  const e = ensure();
+  if (!e) return;
+  if (e.ctx.state === 'suspended') e.ctx.resume().catch(() => {});
+  if (opts.musica && want.theme && e.music !== want.theme) e.setMusic(want.theme, want.boss);
+}
+
+export function init(o) {
+  Object.assign(opts, o);
+  if (typeof window === 'undefined') return;
+  for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, unlock, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!eng) return;
+    if (document.hidden) eng.ctx.suspend().catch(() => {});
+    else eng.ctx.resume().catch(() => {});
+  });
+}
+
+export function setOptions(o) {
+  Object.assign(opts, o);
+  if (!eng) return;
+  eng.sfxVolume(opts.so ? 1 : 0);
+  eng.musicVolume(opts.musica ? 1 : 0);
+  if (!opts.musica) eng.setMusic(null);
+  else if (want.theme) eng.setMusic(want.theme, want.boss);
+}
+
+export function play(name, o, gap) {
+  if (!eng || !opts.so || eng.ctx.state !== 'running') return;
+  eng.sfx(name, o, gap);
+}
+
+export function music(theme, boss = false) {
+  want = { theme, boss };
+  if (!eng) return;
+  eng.setKey(theme);
+  if (opts.musica && eng.ctx.state === 'running') eng.setMusic(theme, boss);
+}
+
+export function buzz(ms) {
+  if (!opts.vibra || typeof navigator === 'undefined' || !navigator.vibrate) return;
+  try {
+    navigator.vibrate(ms);
+  } catch (_) { /* no hi ha vibració */ }
+}
+
+export const state = () => ({ on: !!eng, running: !!eng && eng.ctx.state === 'running', music: eng ? eng.music : null, want: want.theme, ...opts });

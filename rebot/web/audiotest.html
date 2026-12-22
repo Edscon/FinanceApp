@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebot · prova de so</title>
+<style>
+  body { margin: 0; padding: 16px; background: #131318; color: #ddd6c6; font: 14px system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; color: #8f8a80; }
+  .graella { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-bottom: 18px; }
+  button { padding: 9px 10px; border: 1px solid #34323b; border-radius: 6px; background: #1f1e25; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  button:active { background: #2b2a33; }
+  small { display: block; color: #8f8a80; font-size: 11px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<h1>Prova de so</h1>
+<p>Toca un so o una música per sentir-los. Sota cada nom, el pic i el nivell mitjà (dBFS) mesurats sense altaveu.</p>
+<h1>Efectes</h1>
+<div class="graella" id="sfx"></div>
+<h1>Música</h1>
+<div class="graella" id="mus"></div>
+<script type="module">
+import { createEngine, THEMES } from './js/audio.js';
+
+const db = (x) => (x > 0 ? (20 * Math.log10(x)).toFixed(1) : '-inf');
+// Renderitza sense altaveu i mesura el resultat
+async function measure(dur, fn) {
+  const ctx = new OfflineAudioContext(2, Math.ceil(44100 * dur), 44100);
+  const eng = createEngine(ctx);
+  fn(eng);
+  const buf = await ctx.startRendering();
+  let peak = 0;
+  let sum = 0;
+  let n = 0;
+  let cross = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < d.length; i++) {
+      const a = Math.abs(d[i]);
+      if (a > peak) peak = a;
+      sum += d[i] * d[i];
+      if (c === 0 && i && d[i] >= 0 !== d[i - 1] >= 0) cross++;
+    }
+    n += d.length;
+  }
+  return { peak: +db(peak), rms: +db(Math.sqrt(sum / n)), zc: Math.round(cross / dur / 2), nan: Number.isNaN(sum) };
+}
+
+let live = null;
+const liveEngine = () => {
+  if (!live) live = createEngine(new AudioContext());
+  live.ctx.resume();
+  return live;
+};
+setInterval(() => live && live.musicUntil(live.ctx.currentTime + 1.5), 300);
+
+const out = { sfx: {}, mus: {} };
+const names = createEngine(new OfflineAudioContext(2, 4410, 44100)).names;
+for (const name of names) {
+  const m = await measure(2.5, (e) => e.sfx(name, { n: 3, power: 1 }));
+  out.sfx[name] = m;
+  const b = document.createElement('button');
+  b.innerHTML = `${name}<small>pic ${m.peak} · mitjà ${m.rms}</small>`;
+  b.onclick = () => liveEngine().sfx(name, { n: Math.floor(Math.random() * 8), power: 1 });
+  document.getElementById('sfx').append(b);
+}
+for (const name of [...Object.keys(THEMES), ...Object.keys(THEMES).map((k) => `${k}+cap`)]) {
+  const [theme, boss] = name.split('+');
+  const m = await measure(40, (e) => {
+    e.setMusic(theme, !!boss);
+    e.musicUntil(40);
+  });
+  out.mus[name] = m;
+  const b = document.createElement('button');
+  b.innerHTML = `${name}<small>pic ${m.peak} · mitjà ${m.rms}</small>`;
+  b.onclick = () => liveEngine().setMusic(theme, !!boss);
+  document.getElementById('mus').append(b);
+}
+const stop = document.createElement('button');
+stop.textContent = 'Atura la música';
+stop.onclick = () => liveEngine().setMusic(null);
+document.getElementById('mus').append(stop);
+window.mesures = out;
+</script>
+</body>
+</html>

@@ -10,6 +10,8 @@ import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
 import * as META from './meta.js';
 import * as SAVE from './save.js';
+import * as A from './audio.js';
+import * as SONS from './sons.js';
 import { RW } from './scene.js';
 
 const q = new URLSearchParams(location.search);
@@ -109,11 +111,15 @@ function openCamp(gained = 0) {
   busy = 0;
   campRoom();
   setRoom(v, { seed: 4242, theme: 'camp', pits: [], doors: g.s.doors, traps: [], focus: CAMP.fire[0] });
+  paused = false;
+  UI.pauseButton(false);
+  A.music('camp');
   UI.hub({
     save,
     gained,
     hint: save.stats.runs === 0 ? 'Arrossega l’heroi enrere i deixa’l anar' : '',
     onStart: descend,
+    onSettings: openSettings,
     onChange: (kind) => {
       SAVE.store(save);
       if (kind !== 'hero') return;
@@ -121,6 +127,56 @@ function openCamp(gained = 0) {
       const h = g.s.hero;
       FX.ring(g.fx, h.x, h.y, 3, 22, PAL.spirit, 0.45, 1.6);
       FX.sparks(g.fx, h.x, h.y - 6, 14, PAL.spiritHot, 90);
+    },
+  });
+}
+
+const setOpt = () => {
+  A.setOptions(save.opts);
+  SAVE.store(save);
+};
+
+// Ajustos, des del campament
+function openSettings() {
+  const st = save.stats;
+  UI.settings({
+    opts: save.opts,
+    onOpts: setOpt,
+    stats: [
+      ['Partides', st.runs],
+      ['Victòries', st.wins],
+      ['Enemics vençuts', st.kills],
+      ['Millor ratxa de rebots', st.best],
+    ],
+    onReset: () => {
+      const fresh = META.newSave();
+      fresh.opts = save.opts;
+      for (const k of Object.keys(save)) delete save[k];
+      Object.assign(save, fresh);
+      SAVE.store(save);
+      openCamp();
+    },
+  });
+}
+
+// Pausa, dins la partida
+function openPause() {
+  if (g.mode !== 'run' || UI.isOpen() || busy > 0 || g.exiting || !run || run.over) return;
+  const h = HEROES[run.hero];
+  paused = true;
+  drag = null;
+  g.aim = null;
+  UI.settings({
+    run: true,
+    opts: save.opts,
+    note: [`${h.name} · ${h.skillName}.`, h.skillDesc],
+    onOpts: setOpt,
+    onClose: () => {
+      paused = false;
+    },
+    onQuit: () => {
+      paused = false;
+      finish(false, true);
     },
   });
 }
@@ -161,8 +217,10 @@ function startRun() {
   const test = ses.first;
   ses.first = false;
   UI.hubClose();
+  UI.pauseButton(true, openPause);
   g.mode = 'run';
   g.leaving = false;
+  paused = false;
   run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save));
   let kind = 'combat';
   if (test) {
@@ -197,6 +255,7 @@ function enter(kind, test = false) {
   g.fx.onCoin = () => {
     ses.pending = Math.max(0, ses.pending - 1);
     g.goldPop = 1;
+    A.play('coin', {}, 0.06);
   };
   g.aim = null;
   drag = null;
@@ -221,6 +280,7 @@ function enter(kind, test = false) {
   if (r.kind === 'cap') g.banner = { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: `Zona ${run.zone + 1} de ${RUN.ZONES.length}`, t: 0, dur: 1.8, color: PAL.bone };
   setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
+  A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
   FX.ring(g.fx, s.hero.x, s.hero.y, 3, 18, PAL.spirit, 0.45, 1.2);
   // Repòs: el cor recuperat en baixar de zona
@@ -253,6 +313,7 @@ function takeRelic(id) {
   applyMods(s, RUN.modsOf(run));
   if (run.hp > h.hp) heal(s, run.hp - h.hp);
   g.relicPop = { id, t: 0 };
+  A.play('relic');
   FX.ring(g.fx, h.x, h.y, 4, 26, PAL.gold, 0.5, 2);
   FX.sparks(g.fx, h.x, h.y - 6, 18, PAL.gold, 110);
 }
@@ -298,15 +359,18 @@ function openShop() {
   });
 }
 
-function finish(won) {
+function finish(won, quit = false) {
   run.won = won;
+  run.over = true;
+  UI.pauseButton(false);
+  if (won) A.play('victory');
   const zone = RUN.ZONES[run.zone];
   const sparks = RUN.payout(run);
   META.bankRun(save, run, sparks);
   SAVE.store(save);
   UI.ending({
     won,
-    title: won ? 'Has vençut' : 'Has caigut',
+    title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
     sub: won ? 'Has travessat les tres zones.' : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
     stats: [
       ['Sales superades', run.rooms - (won ? 0 : 1)],
@@ -342,6 +406,7 @@ function comboUp(n) {
 // ---------- Efectes de cada cosa que passa a la sala ----------
 
 function onEvent(ev) {
+  SONS.onEvent(ev, g.s);
   log.push(ev.t);
   if (log.length > 400) log.shift();
   const fx = g.fx;
@@ -685,6 +750,7 @@ function onEvent(ev) {
       break;
     case 'clear': {
       slowmo = 0.5;
+      if (g.room.kind === 'cap') A.music(g.room.zone.theme, false);
       if (g.room.last) {
         g.banner = { text: 'Has vençut', t: 0, dur: 2, color: PAL.gold };
         busy++;
@@ -916,6 +982,10 @@ async function boot() {
   // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max
   if (q.get('espurnes')) save.sparks = +q.get('espurnes');
   if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);
+  A.init(save.opts);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) openPause();
+  });
   if (HEROES[q.get('heroi')]) {
     if (!save.heroes.includes(q.get('heroi'))) save.heroes.push(q.get('heroi'));
     save.hero = q.get('heroi');
@@ -948,6 +1018,8 @@ window.rebot = {
   META,
   camp: openCamp,
   start: startRun,
+  pauseGame: openPause,
+  A,
   aim: (ang, power) => {
     if (ang === null) g.aim = null;
     else aimAt(ang, power);
