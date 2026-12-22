@@ -1,0 +1,910 @@
+{
+  "fecha": "2026-12-21",
+  "leyenda": {
+    "tensionado": "true = hoy (21-12-2026) aplica el tope de alquiler estatal (Ley 12/2023 + LAU art. 17.6-17.9); null = no verificado",
+    "desde": "inicio de aplicación del tope",
+    "hasta": "último día previsto de vigencia (aprox.); null si no se conoce",
+    "nota": "origen del dato y avisos"
+  },
+  "tensionados": {
+    "Barcelona": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "L'Hospitalet de Llobregat": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado. Fecha 16/03/2024 vista en tabla de la Generalitat (búsqueda), no en el PDF directamente."
+    },
+    "Badalona": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Santa Coloma de Gramenet": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sant Adrià de Besòs": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Cornellà de Llobregat": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Esplugues de Llobregat": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sant Joan Despí": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sant Boi de Llobregat": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "El Prat de Llobregat": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Castelldefels": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Gavà": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Viladecans": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sant Cugat del Vallès": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sant Feliu de Llobregat": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Molins de Rei": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Cerdanyola del Vallès": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Ripollet": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Montcada i Reixac": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Badia del Vallès": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sabadell": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Terrassa": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Rubí": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sant Quirze del Vallès": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Barberà del Vallès": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Granollers": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2027-03-15",
+      "fuente": "https://finantresnoticias.com/tu-dinero/granollers-mollet-quedaran-fuera-tope-alquiler-desde-marzo-2027/",
+      "nota": "Declarado por TER/800/2024. Excluido de la prórroga 2026: deja de ser tensionado el 16-03-2027 (sigue tensionado hoy)."
+    },
+    "Mollet del Vallès": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2027-03-15",
+      "fuente": "https://finantresnoticias.com/tu-dinero/granollers-mollet-quedaran-fuera-tope-alquiler-desde-marzo-2027/",
+      "nota": "Declarado por TER/800/2024. Excluido de la prórroga 2026: deja de ser tensionado el 16-03-2027 (sigue tensionado hoy)."
+    },
+    "Martorell": {
+      "tensionado": true,
+      "desde": null,
+      "hasta": null,
+      "fuente": "https://es.ara.cat/economia/inmobiliario/cambia-lista-municipios-catalanes-regulara-precio-alquiler-22-salen-53-suman_1_5810838.html",
+      "nota": "Nuevo: declarado por TER/3740/2026 (16-10-2026, 53 municipios). Relación publicada en BOE 9-12-2026 (BOE-A-2026-25915) según prensa; fecha exacta de efectos no verificada."
+    },
+    "Esparreguera": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Mataró": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Premià de Mar": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "El Masnou": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Vilassar de Mar": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Arenys de Mar": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Calella": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Pineda de Mar": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Malgrat de Mar": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Vilanova i la Geltrú": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sitges": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Vilafranca del Penedès": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Manresa": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Vic": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Igualada": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Berga": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2027-03-15",
+      "fuente": "https://www.moncloa.com/2026/07/30/catalunya-prorroga-tope-alquileres-2026-excluye-3407875/",
+      "nota": "Declarado por TER/800/2024. Excluido de la prórroga 2026: deja de ser tensionado el 16-03-2027 (sigue tensionado hoy)."
+    },
+    "Girona": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Salt": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Figueres": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2027-03-15",
+      "fuente": "https://www.moncloa.com/2026/07/30/catalunya-prorroga-tope-alquileres-2026-excluye-3407875/",
+      "nota": "Declarado por TER/800/2024. Excluido de la prórroga 2026: deja de ser tensionado el 16-03-2027 (sigue tensionado hoy)."
+    },
+    "Blanes": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Lloret de Mar": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Olot": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Palafrugell": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Sant Feliu de Guíxols": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Castell-Platja d'Aro": {
+      "tensionado": true,
+      "desde": "2024-10-10",
+      "hasta": "2027-10-10",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/2408/2024 (131 municipios). FAQ Generalitat: vigente desde 10-10-2024 (la tabla oficial dice 20-10-2024). Vigencia 3 años (prensa: hasta 10-10-2027)."
+    },
+    "Roses": {
+      "tensionado": true,
+      "desde": "2024-10-10",
+      "hasta": "2027-10-10",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/2408/2024 (131 municipios). FAQ Generalitat: vigente desde 10-10-2024 (la tabla oficial dice 20-10-2024). Vigencia 3 años (prensa: hasta 10-10-2027)."
+    },
+    "L'Escala": {
+      "tensionado": true,
+      "desde": "2024-10-10",
+      "hasta": "2027-10-10",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/2408/2024 (131 municipios). FAQ Generalitat: vigente desde 10-10-2024 (la tabla oficial dice 20-10-2024). Vigencia 3 años (prensa: hasta 10-10-2027)."
+    },
+    "Banyoles": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2027-03-15",
+      "fuente": "https://naciodigital.cat/societat/els-53-nous-municipis-on-es-limiten-els-preus-dels-lloguers.html",
+      "nota": "Declarado por TER/800/2024. Excluido de la prórroga 2026: deja de ser tensionado el 16-03-2027 (sigue tensionado hoy)."
+    },
+    "Ripoll": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Camprodon": {
+      "tensionado": null,
+      "desde": null,
+      "hasta": null,
+      "fuente": "https://habitatge.gencat.cat/ca/ambits/preus-ingressos-i-zones/limit-preu-lloguer/llistat-municipis-zmrt/",
+      "nota": "No aparece en los extractos de las listas oficiales (140 y 131) ni entre los nuevos de 2026 citados por prensa (sí Sant Joan de les Abadesses). Probablemente NO tensionado; verificar en la lista oficial."
+    },
+    "Sant Joan de les Abadesses": {
+      "tensionado": true,
+      "desde": null,
+      "hasta": null,
+      "fuente": "https://naciodigital.cat/societat/els-53-nous-municipis-on-es-limiten-els-preus-dels-lloguers.html",
+      "nota": "Nuevo: declarado por TER/3740/2026 (16-10-2026, 53 municipios). Relación publicada en BOE 9-12-2026 (BOE-A-2026-25915) según prensa; fecha exacta de efectos no verificada. Citado expresamente entre los nuevos de 2026."
+    },
+    "Puigcerdà": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Tarragona": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Reus": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2027-03-15",
+      "fuente": "https://www.diarimes.com/ca/camp-tarragona/261209/onze-municipis-tarragona-entren-les-zones-tensionades-lloguer-i-reus-i-tortosa-surten_246270.html",
+      "nota": "Declarado por TER/800/2024. Excluido de la prórroga 2026: deja de ser tensionado el 16-03-2027 (sigue tensionado hoy)."
+    },
+    "Salou": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Cambrils": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Vila-seca": {
+      "tensionado": true,
+      "desde": null,
+      "hasta": null,
+      "fuente": "https://es.ara.cat/economia/inmobiliario/cambia-lista-municipios-catalanes-regulara-precio-alquiler-22-salen-53-suman_1_5810838.html",
+      "nota": "Nuevo: declarado por TER/3740/2026 (16-10-2026, 53 municipios). Relación publicada en BOE 9-12-2026 (BOE-A-2026-25915) según prensa; fecha exacta de efectos no verificada."
+    },
+    "El Vendrell": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Calafell": {
+      "tensionado": true,
+      "desde": "2024-10-10",
+      "hasta": "2027-10-10",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/2408/2024 (131 municipios). FAQ Generalitat: vigente desde 10-10-2024 (la tabla oficial dice 20-10-2024). Vigencia 3 años (prensa: hasta 10-10-2027)."
+    },
+    "Cunit": {
+      "tensionado": true,
+      "desde": "2024-10-10",
+      "hasta": "2027-10-10",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/2408/2024 (131 municipios). FAQ Generalitat: vigente desde 10-10-2024 (la tabla oficial dice 20-10-2024). Vigencia 3 años (prensa: hasta 10-10-2027)."
+    },
+    "Valls": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Tortosa": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2027-03-15",
+      "fuente": "https://www.diarimes.com/ca/camp-tarragona/261209/onze-municipis-tarragona-entren-les-zones-tensionades-lloguer-i-reus-i-tortosa-surten_246270.html",
+      "nota": "Declarado por TER/800/2024. Excluido de la prórroga 2026: deja de ser tensionado el 16-03-2027 (sigue tensionado hoy)."
+    },
+    "Amposta": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Torredembarra": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Lleida": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2027-03-15",
+      "fuente": "https://www.eldiario.es/catalunya/lleida-primera-capital-deja-limite-precios-alquiler-estaremos-alerta-no-acaba_1_13413997.html",
+      "nota": "Declarado por TER/800/2024. Excluido de la prórroga 2026: deja de ser tensionado el 16-03-2027 (sigue tensionado hoy)."
+    },
+    "Balaguer": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Tàrrega": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Mollerussa": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "La Seu d'Urgell": {
+      "tensionado": true,
+      "desde": "2024-03-16",
+      "hasta": "2028-03-15",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/800/2024 (140 municipios). Prorrogado 1 año por TER/3739/2026 (118 municipios) salvo que esté entre los 3 excluidos aún no identificados; 'hasta' aproximado."
+    },
+    "Vielha e Mijaran": {
+      "tensionado": true,
+      "desde": "2024-10-10",
+      "hasta": "2027-10-10",
+      "fuente": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "nota": "Declarado por TER/2408/2024 (131 municipios). FAQ Generalitat: vigente desde 10-10-2024 (la tabla oficial dice 20-10-2024). Vigencia 3 años (prensa: hasta 10-10-2027)."
+    }
+  },
+  "tensionados_lista_completa": null,
+  "tensionados_listas_parciales": {
+    "resumen": "271 municipios hasta 2026 (140 desde 16-03-2024 + 131 desde oct-2024). Revisión 2026: 118 de los 140 prorrogados hasta mar-2028 (TER/3739/2026), 22 excluidos que salen el 16-03-2027, 53 nuevos (TER/3740/2026). Total tras la revisión: 302.",
+    "excluidos_salen_2027_03_16_confirmados": [
+      "Lleida",
+      "Reus",
+      "Granollers",
+      "Figueres",
+      "Banyoles",
+      "Mollet del Vallès",
+      "Montmeló",
+      "Berga",
+      "Tortosa",
+      "Sant Climent de Llobregat",
+      "Caldes d'Estrac",
+      "Guissona",
+      "Sant Fruitós de Bages",
+      "Calldetenes",
+      "Santa Margarida de Montbui"
+    ],
+    "excluidos_probables_sin_confirmar": [
+      "Canovelles",
+      "Cervelló",
+      "Cervera",
+      "El Papiol"
+    ],
+    "excluidos_no_identificados": 3,
+    "nuevos_2026_identificados": [
+      "Martorell",
+      "Sant Andreu de la Barca",
+      "Vila-seca",
+      "Sant Joan de les Abadesses",
+      "Agramunt",
+      "Bàscara",
+      "El Port de la Selva",
+      "Crespià",
+      "Les Preses",
+      "Ullà",
+      "Montferrer i Castellbò",
+      "La Pobla de Segur",
+      "Prats i Sansor",
+      "Ribera d'Urgellet"
+    ],
+    "lista_oficial_url": "https://habitatge.gencat.cat/ca/ambits/preus-ingressos-i-zones/limit-preu-lloguer/llistat-municipis-zmrt/",
+    "fuentes": [
+      "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Zones_preus/Arees_i_zones_de_referencia/Municipis_Tensat.pdf",
+      "https://habitatge.gencat.cat/ca/ambits/preus-ingressos-i-zones/limit-preu-lloguer/llistat-municipis-zmrt/",
+      "https://www.moncloa.com/2026/07/30/catalunya-prorroga-tope-alquileres-2026-excluye-3407875/",
+      "https://www.diarimes.com/ca/camp-tarragona/261209/onze-municipis-tarragona-entren-les-zones-tensionades-lloguer-i-reus-i-tortosa-surten_246270.html",
+      "https://finantresnoticias.com/tu-dinero/granollers-mollet-quedaran-fuera-tope-alquiler-desde-marzo-2027/",
+      "https://www.eldiario.es/catalunya/lleida-primera-capital-deja-limite-precios-alquiler-estaremos-alerta-no-acaba_1_13413997.html",
+      "https://es.ara.cat/economia/inmobiliario/cambia-lista-municipios-catalanes-regulara-precio-alquiler-22-salen-53-suman_1_5810838.html",
+      "https://naciodigital.cat/societat/els-53-nous-municipis-on-es-limiten-els-preus-dels-lloguers.html",
+      "https://www.3cat.cat/3catinfo/el-govern-amplia-el-mercat-residencial-tensionat-fins-a-302-municipis-aixi-queda-el-nou-mapa/noticia/3422490/",
+      "https://housfy.com/blog/prorroga-de-las-zonas-tensionadas-en-cataluna/",
+      "https://primeralecturaediciones.com/?p=20253155",
+      "https://icab.es/es/actualidad/noticias/noticia/Resolucion-TER-3740-2026-de-16-de-octubre-por-la-cual-se-declaran-zona-de-mercado-residencial-tensado-53-municipios-de-Cataluna-de-acuerdo-con-la-Ley-estatal-12-2023-de-24-de-mayo-por-el-derecho-a-la-vivienda/",
+      "https://www.boe.es/boe/dias/2026/12/09/pdfs/BOE-A-2026-25915.pdf"
+    ]
+  },
+  "regulacion": {
+    "resumen": "En municipio tensionado, un contrato nuevo no puede superar la renta del último contrato de los 5 años anteriores (más su actualización anual); solo se permite +10% si hubo rehabilitación, mejora energética del 30% o de accesibilidad en los 2 años previos, o si el contrato es de 10 años o más. Si el propietario es gran tenedor, o el piso no estuvo alquilado en los últimos 5 años, la renta además no puede superar el índice de referencia estatal. Durante el contrato la subida anual no puede superar el IRAV y, entre el 8-10-2026 y el 31-12-2027, como máximo un 2% sin nuevo pacto (0% si la renta ya supera el índice). Los alquileres de temporada por trabajo o estudios y por habitaciones también quedan sujetos a estos topes (la suma de habitaciones no puede superar la renta del piso entero). Agencia, tributos (salvo que el inquilino sea el obligado tributario) y seguro de impago no se pueden cobrar al inquilino.",
+    "gran_tenedor_cat": "Tope de alquiler (LAU 17.7 + declaración catalana): titular de 5 o más viviendas en zona tensionada (Ley 12/2023 art. 3.k, que por defecto es >10 inmuebles o >1.500 m²). Ley catalana 18/2007 art. 3.s (Llei 11/2026, contratos desde 31-07-2026): personas físicas con 10 inmuebles residenciales en España o 5+ en Catalunya; personas jurídicas con >10 en España o 5+ en Catalunya; bancos, fondos y SAREB-tipo. ITP 20%: >10 inmuebles residenciales o >1.500 m² en Catalunya, o 5+ en municipios tensionados.",
+    "indice_url": "https://serpavi.mivau.gob.es/",
+    "indice_nota": "Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (MIVAU). Se consulta por dirección o referencia catastral. URL no verificada en esta sesión (descarga de páginas bloqueada).",
+    "irav_2026": 2.32,
+    "irav_mes": "noviembre 2026 (publicado por INE el 15-12-2026); octubre 2026 = 2,57",
+    "irav_fuente": "https://www.rankia.com/blog/mejores-hipotecas/7589927-irav-noviembre-2026 (secundaria, cita INE; no verificado en ine.es)",
+    "limite_actualizacion_2026_2027": "RDL 29/2026 DF 6ª: actualizaciones entre 8-10-2026 y 31-12-2027: 0% si la renta supera el índice de referencia; en el resto, lo que se pacte de nuevo y, sin nuevo pacto, máx. 2%. Además LAU 18.1: nunca más que el IRAV; sin pacto de actualización en contrato, no hay actualización.",
+    "prorrogas": "LAU 10.3 (RDL 29/2026): en zona tensionada el inquilino puede pedir prórroga extraordinaria anual hasta 3 años en las mismas condiciones, obligatoria para el arrendador salvo excepciones. RDL 29/2026 DF 5ª: prórroga extraordinaria para contratos cuya prórroga obligatoria termine antes del 31-12-2028.",
+    "temporada": "Catalunya (Llei 11/2025, arts. 66 bis y 66 ter Llei 18/2007): el alquiler temporal por trabajo, estudios, salud o espera de vivienda se rige por las normas de vivienda en fianza, garantías, fijación y actualización de la renta (topes incluidos); la causa debe constar y acreditarse con la fianza, o se presume vivienda permanente. Vacacional/ocio = uso distinto de vivienda. Habitaciones: en zona tensionada la suma de rentas no puede superar la renta máxima del piso entero. Estatal (RDL 29/2026, vigente desde 8-10-2026, convalidado 12-11-2026): 'vivienda temporal' de más de 31 días y hasta 12 meses con causa acreditable; contratos temporales sucesivos no pueden subir más que el IRAV; garantía adicional máx. 1 mes.",
+    "otras_medidas": [
+      "ITP 20% si el comprador es gran tenedor o compra un edificio entero (Código tributario de Catalunya art. 641-1.5 y 6).",
+      "RDL 29/2026: hasta 31-12-2030, fondos que compran por debajo del valor y personas jurídicas gran tenedor no pueden comprar viviendas por menos del 70% de su valor de mercado (salvo excepciones).",
+      "RDL 29/2026: suspensión de desahucios de personas vulnerables sin alternativa hasta 31-12-2030 (compensación pública al propietario en ciertos casos).",
+      "Pisos turísticos: Decreto-ley 3/2023 exige licencia urbanística (5 años) en los municipios listados; las existentes deben obtenerla antes de nov-2028 o cesar. Desde 1-12-2026 el alquiler amueblado de hasta 30 noches paga IVA 10%.",
+      "IBI: los ayuntamientos pueden aplicar recargo a vivienda vacía más de 2 años (hasta 50-150%) y a pisos turísticos en zona tensionada (hasta 50/100/150%) si lo prevé su ordenanza.",
+      "Derecho de tanteo y retracto de la Generalitat en compraventas en zonas tensionadas en ciertos casos (Decreto-ley 1/2015 modificado).",
+      "Inquilino: derecho de adquisición preferente (tanteo 30 días) también en ventas conjuntas; no renunciable (LAU art. 25).",
+      "Obligación de indicar en el contrato si el propietario es gran tenedor (Llei 18/2007 modificada por Llei 11/2026)."
+    ],
+    "fuentes": [
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823 (RDL 29/2026, texto consolidado; convalidado: BOE-A-2026-23755)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003 (LAU consolidada a 13-11-2026)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2023-12203 (Ley 12/2023)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2026-5547 (Llei catalana 11/2025)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2026-24007 (Llei catalana 11/2026)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2024-281 (Decreto-ley catalán 3/2023, pisos turísticos)",
+      "https://habitatge.gencat.cat/ca/ambits/preus-ingressos-i-zones/limit-preu-lloguer/preguntes-frequents-zmrt/",
+      "https://www.ocu.org/fincas-y-casas/gestion/alquiler/analisis/2026/02/cataluna-temporada-habitaciones"
+    ]
+  },
+  "compra": {
+    "itp_general": 10,
+    "itp_tramo_alto": 11,
+    "itp_umbral": 600000,
+    "itp_tramos": [
+      [
+        0,
+        600000,
+        10
+      ],
+      [
+        600000,
+        900000,
+        11
+      ],
+      [
+        900000,
+        1500000,
+        12
+      ],
+      [
+        1500000,
+        null,
+        13
+      ]
+    ],
+    "itp_nota": "Tarifa progresiva por tramos (como el IRPF). Base = el mayor entre precio y valor de referencia del Catastro. Tipos reducidos que NO aplican a un inversor: 5% vivienda habitual de jóvenes <=35 años o familias numerosas/monoparentales con renta limitada, discapacidad; 7% VPO.",
+    "itp_gran_tenedor": 20,
+    "iva_obra_nueva": 10,
+    "ajd_obra_nueva": 1.5,
+    "notaria_registro_gestoria_eur": [
+      1200,
+      2600
+    ],
+    "tasacion_eur": [
+      250,
+      600
+    ],
+    "hipoteca_gastos": "Ley 5/2019: el banco paga notaría, registro, gestoría y AJD de la hipoteca; el comprador suele pagar la tasación.",
+    "fuentes": [
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951 (Código tributario de Catalunya, libro sexto, arts. 641-1 y 642-1, consolidado)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740 (Ley IVA art. 91.Uno.1.7º)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359 (TRLITP art. 10, valor de referencia)",
+      "https://www.rastreator.com/hipotecas/guias/coste-tramites-para-comprar-casa (comercial)",
+      "https://www.idealista.com/news/node/748073 (comercial)",
+      "https://arquitasa.com/gastos-compra-vivienda (comercial)"
+    ]
+  },
+  "costes_anuales": {
+    "ibi_pct_valor_mercado": [
+      0.15,
+      0.3,
+      0.5
+    ],
+    "ibi_nota": "Estimación derivada: IBI = valor catastral x tipo municipal. El valor catastral se fija como máximo en el 50% del valor de mercado (coeficiente RM 0,5) y suele estar por debajo. Mejor usar el valor catastral real del recibo o del Catastro si se conoce.",
+    "ibi_tipos_2026": {
+      "Barcelona": 0.66,
+      "Girona": 1.04,
+      "Tarragona": 0.953,
+      "Lleida": 0.947
+    },
+    "ibi_ejemplos": [
+      {
+        "ciudad": "Barcelona",
+        "eur_ano": 528,
+        "nota": "Cálculo: tipo 2026 0,66% x valor catastral 80.000 EUR (base ilustrativa, no dato de un piso real)"
+      },
+      {
+        "ciudad": "Girona",
+        "eur_ano": 832,
+        "nota": "Tipo 2026 1,04% x valor catastral 80.000 EUR (guiafiscal)"
+      },
+      {
+        "ciudad": "Tarragona",
+        "eur_ano": 762,
+        "nota": "Cálculo: tipo 2026 0,953% x valor catastral 80.000 EUR"
+      },
+      {
+        "ciudad": "Lleida",
+        "eur_ano": 758,
+        "nota": "Cálculo: tipo 0,947% (año no confirmado) x valor catastral 80.000 EUR"
+      }
+    ],
+    "basuras_eur_ano": {
+      "barcelona": [
+        66,
+        312
+      ],
+      "resto": [
+        120,
+        530
+      ],
+      "quien_paga": "Barcelona: la tasa municipal de residuos (2025: 27,65-131,46 EUR según tipo de contador) y la TMTR del AMB (2026: 38,02-180,80 EUR) se cobran en la factura del agua; las paga el ocupante titular del contrato de agua (normalmente el inquilino) y el propietario solo como sustituto. Por ley (LAU art. 20.1) los tributos no se pueden pasar al inquilino salvo que él sea el obligado tributario. En otros municipios depende de la ordenanza: si la tasa se gira al propietario, es coste del propietario.",
+      "nota": "Barcelona = suma mínima y máxima de ambas tasas. Resto: Lleida 2026 = 120 EUR (piso <=110 m2: 83,28 fijo + 36,84 variable); Girona 2026: fragmentos de 360-526 EUR sin confirmar el tipo de vivienda."
+    },
+    "comunidad_eur_mes": [
+      40,
+      70,
+      100
+    ],
+    "comunidad_nota": "Rango de una guía comercial (Bleap) para Barcelona; el valor típico (70) es el punto medio, no un dato. Depende mucho del edificio (ascensor, portería).",
+    "seguro_hogar_eur_ano": [
+      100,
+      300
+    ],
+    "seguro_impago_pct_renta": [
+      2.7,
+      5
+    ],
+    "seguro_impago_nota": "OCU 2026: desde 2,68-3,0% de la renta anual; comparadores 3-5%. No se puede exigir al inquilino (LAU art. 36.5).",
+    "mantenimiento_pct_renta": null,
+    "mantenimiento_nota": "Sin dato fiable en %. Ejemplo de guía: 400 EUR/año en reparaciones.",
+    "vacio_meses_ano": 1,
+    "vacio_nota": "Supuesto habitual de guías (1 mes/año); OCU aplica un coeficiente 0,9 que cubre vacíos e impagos. En zonas tensionadas más de un tercio de los pisos se alquilan en 24 h (idealista).",
+    "honorarios_alquiler": "Los paga siempre el propietario (LAU art. 20.2). Precio libre: lo habitual es 1 mensualidad o el 8-12% de la renta anual, más IVA 21%.",
+    "cedula_eur": [
+      18,
+      null
+    ],
+    "cedula_nota": "Obligatoria para alquilar en Catalunya; vigencia 15 años. Tasa de la Agència de l'Habitatge 18 EUR (12,60 EUR online). Honorarios del técnico: no verificados.",
+    "certificado_energetico_eur": [
+      80,
+      170
+    ],
+    "certificado_nota": "Técnico 70-160 EUR + registro ICAEN 11,55 EUR. OCU: 94 EUR de media para 90 m2 en Barcelona.",
+    "fuentes": [
+      "https://guiafiscal.es/opinion/ibi-2026-cinco-capitales-realidad/ (comercial)",
+      "https://guiafiscal.es/downloads/estudio-ibi-capitales-2026.pdf (comercial)",
+      "https://ajuntament.barcelona.cat/hisenda/sites/default/files/normativa/2025-05/1.1-ordenanza-ibi.pdf (oficial)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-1998-24160 (coeficiente RM 0,5)",
+      "https://ajuntament.barcelona.cat/transparencia/sites/default/files/14._informe_of_3.18_taxa_residus_2025.pdf (oficial)",
+      "https://bop.diba.cat/anuncio/ver-pdf/3876908 (ordenanza TMTR AMB 2026, oficial)",
+      "https://guiafiscal.es/patrimonio/tasa-basura/barcelona/ (comercial)",
+      "https://naciodigital.cat/lleida/politica/la-paeria-redueix-la-taxa-variable-descombraries-i-congela-els-principals-impostos-per-al-2026.html (prensa)",
+      "https://web.girona.cat/documents/d/guest/taxaderesidus2026_habitatges (oficial, no leído completo)",
+      "https://www.bleap.finance/es/blog/coste-de-vida-barcelona (comercial)",
+      "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/seguro-hogar-propietarios (comercial)",
+      "https://www.ocu.org/organizacion/prensa/notas-de-prensa/2026/segurosimpagorentasfyc080926 (OCU)",
+      "https://roams.es/seguros/seguro-arrendamiento/precio (comercial)",
+      "https://realadvisor.es/es/blog/honorarios-inmobiliaria-alquiler-vivienda (comercial)",
+      "https://www.certicalia.com/blog/cedula-de-habitabilidad-en-cataluna-obligatoria (comercial)",
+      "https://www.rankia.com/blog/tasacion-vivienda/7086286-cuanto-cuesta-certificado-energetico (comercial)",
+      "https://www.bankinter.com/blog/finanzas-personales/como-calcular-rentabilidad-vivienda-para-alquilar (comercial)"
+    ]
+  },
+  "irpf": {
+    "reducciones": [
+      {
+        "pct": 100,
+        "condicion": "Contratos desde 1-12-2026, arrendador no gran tenedor: primera vez que el contribuyente alquila la vivienda y renta inicial por debajo del índice de referencia; o nuevo contrato que baja la renta >5% (con el mismo inquilino tras 5 años, o con otro inquilino si queda por debajo del índice)"
+      },
+      {
+        "pct": 95,
+        "condicion": "Desde 1-12-2026: zona tensionada e inquilino de 18 a 35 años (si no aplica el 100%)"
+      },
+      {
+        "pct": 90,
+        "condicion": "Desde 1-12-2026: zona tensionada (si no aplica 100% ni 95%). Contratos 26-05-2023 a 1-12-2026: nuevo contrato en zona tensionada bajando la renta >5%"
+      },
+      {
+        "pct": 85,
+        "condicion": "Desde 1-12-2026: inquilino de 18 a 35 años fuera de zona tensionada"
+      },
+      {
+        "pct": 80,
+        "condicion": "Durante la prórroga tácita (LAU 10.1) si la renta no supera el índice de referencia y no es gran tenedor"
+      },
+      {
+        "pct": 70,
+        "condicion": "Inquilino Administración/entidad sin ánimo de lucro con alquiler social; desde 1-12-2026 también nuevo contrato con bajada >5% sin otros requisitos. Contratos 26-05-2023 a 1-12-2026: primera vez en zona tensionada con inquilino 18-35"
+      },
+      {
+        "pct": 60,
+        "condicion": "Vivienda rehabilitada (art. 41 Reglamento IRPF) en los 2 años anteriores al contrato. También régimen general de contratos firmados antes del 26-05-2023"
+      },
+      {
+        "pct": 50,
+        "condicion": "Desde 1-12-2026: primera vez con renta igual o superior al índice, o nuevo contrato con la misma renta que el anterior. Contratos 26-05-2023 a 1-12-2026: resto de casos"
+      },
+      {
+        "pct": 40,
+        "condicion": "Desde 1-12-2026, mismo arrendador, nuevo contrato que sube la renta hasta 5% (30% si sube 5-10%, 25% si 10-15%, 20% si 15-20%, 15% si más de 20%)"
+      }
+    ],
+    "amortizacion_pct": 3,
+    "notas": "Rendimiento neto = renta - gastos. Gastos deducibles: intereses de la hipoteca y gastos de reparación y conservación (juntos, con el límite de los ingresos del inmueble; el exceso se deduce en los 4 años siguientes), IBI y tasas, comunidad, seguros, honorarios de agencia/gestor, saldos de dudoso cobro, amortización del 3% sobre el mayor entre coste de adquisición (incluidos ITP y gastos) y valor catastral, sin el suelo, y amortización de muebles según tablas. Las reducciones solo aplican a alquiler de vivienda habitual (LAU art. 2), a rendimientos positivos declarados en plazo, y no si se incumple el tope de renta (LAU 17.6). Grandes tenedores: sin las reducciones de primera vez/nuevo contrato. Deducción por obras de eficiencia energética (20%/40%) también para viviendas alquiladas, por obras pagadas hasta 31-12-2026.",
+    "fuentes": [
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764 (Ley IRPF art. 23 y DT 38ª, consolidada)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823 (RDL 29/2026 art. 6)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820 (Reglamento IRPF arts. 13-14)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2023-12203 (Ley 12/2023 DF 2ª)"
+    ]
+  },
+  "hipoteca": {
+    "euribor_12m": 3.314,
+    "euribor_fecha": "media mensual noviembre 2026",
+    "euribor_nota": "Noviembre 2025 era 2,217 aprox. (+1,097 puntos en un año). Dato de euribor.com.es; la nota del Banco de España de nov-2026 coincide en los plazos 3 y 6 meses (2,787 y 3,033).",
+    "diferencial_tipico": [
+      0.5,
+      1.3
+    ],
+    "diferencial_nota": "Ofertas variables competitivas: Euribor + 0,50 a 0,84; los bancos suelen añadir +0,2 a 0,5 puntos para segunda vivienda/inversión (comparadores).",
+    "ltv_inversion": [
+      60,
+      70
+    ],
+    "fuentes": [
+      "https://euribor.com.es/euribor-noviembre-2026/ (comercial)",
+      "https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/NotasInformativas/26/presbe2026-115.pdf (oficial, Banco de España)",
+      "https://selectra.es/finanzas/hipotecas/hipoteca-segunda-vivienda (comercial)",
+      "https://www.hipotecas.me/hipoteca-segunda-vivienda (comercial)",
+      "https://www.gibobs.com/blog/entrada-hipoteca-segunda-vivienda/ (comercial)"
+    ]
+  },
+  "reforma": {
+    "lavado_cara_eur_m2": [
+      13,
+      300
+    ],
+    "lavado_cara_nota": "Mínimo = solo pintura (13-22 EUR por m2 de vivienda); máximo = 'reforma económica' sin obra con pintura y suelos básicos (unos 300 EUR/m2, guía 2026).",
+    "parcial_eur_m2": [
+      100,
+      320
+    ],
+    "parcial_nota": "Cálculo para un piso de 70 m2 con cocina (3.500-12.500) + baño (3.500-10.000); Cronoshare: reforma parcial desde 18.000 EUR en 70 m2.",
+    "integral_eur_m2": [
+      300,
+      1000
+    ],
+    "integral_nota": "Barcelona: básica 300-350, media 400-700, alta hasta 1.000 EUR/m2; un arquitecto cita unos 800 EUR/m2 para calidad media-alta.",
+    "cocina_eur": [
+      3500,
+      12500
+    ],
+    "bano_eur": [
+      3500,
+      10000
+    ],
+    "iva_reforma": "IVA 10% en obras de renovación o reparación de viviendas si: la vivienda tiene más de 2 años, los materiales que aporta el contratista no superan el 40% de la factura y se paga por banco/tarjeta. Desde el 1-12-2026 (RDL 29/2026) el 10% aplica también a viviendas alquiladas como vivienda habitual, sea cual sea el arrendador (antes, un arrendador pagaba 21%). En el resto de casos, 21%.",
+    "subida_renta_tras_reforma_pct": null,
+    "subida_renta_nota": "Sin estudio con datos. Límite legal en zona tensionada si el piso se alquiló en los últimos 5 años: como máximo +10% sobre la renta anterior y solo con rehabilitación, ahorro energético del 30% o mejora de accesibilidad terminadas en los 2 años previos (LAU 17.6). Si no hubo contrato en 5 años, el tope es el índice de referencia.",
+    "subida_valor_tras_reforma_pct": [
+      20,
+      25
+    ],
+    "subida_valor_nota": "Estimación comercial (Arquitasa) sin descontar el coste de la obra.",
+    "ayudas": "Next Generation: el objetivo de obras era terminarlas antes del 30-06-2026; no se encontró convocatoria autonómica abierta (probablemente cerradas). Barcelona: ayudas municipales de rehabilitación y eficiencia hasta 9.000 EUR con plazo hasta 31-12-2026, y un programa de 3 M EUR para reformar pisos que entren en la bolsa de alquiler social. Catalunya rural: convocatoria de 5 M EUR (marzo 2026) para municipios rurales. IRPF: deducción del 20%/40% por obras de eficiencia energética también en viviendas alquiladas, solo por cantidades pagadas hasta 31-12-2026.",
+    "fuentes": [
+      "https://www.cronoshare.com/cuanto-cuesta/reforma-integral/barcelona (comercial)",
+      "https://www.elespanol.com/omicrono/20261201/aleix-anos-arquitecto-construir-vivienda-cero-cuesta-euros-m2/1003744478880_0.html (prensa)",
+      "https://cuantomecuesta.com/es/reformar-piso/ (comercial)",
+      "https://www.habitissimo.es/presupuestos/reforma-cocina (comercial)",
+      "https://www.idealista.com/news/node/914014 (comercial)",
+      "https://www.elespanol.com/mujer/interiorismo/20260514/expertos-coinciden-reformar-bano-costaba-euros-ahora-supera-espana/1003744232504_0.amp.html (prensa)",
+      "https://www.consumer.es/vivienda/reformar-un-piso-antiguo-que-obras-son-mas-comunes-y-cuanto-cuestan.html (prensa)",
+      "https://arquitasa.com/?p=53861 (comercial)",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740 (Ley IVA art. 91.Uno.2.10º consolidada)",
+      "https://ajuntament.barcelona.cat/economia-habitatge-hisenda-turisme/ca/noticies/ajuts-de-10-milions-deuros-per-a-la-rehabilitacio-i-millora-energetica-dhabitatges-1622610 (oficial)",
+      "https://naciodigital.cat/societat/catalunya-subvencionara-la-rehabilitacio-dhabitatges-en-municipis-rurals.html (prensa)"
+    ]
+  }
+}
