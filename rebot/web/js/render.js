@@ -56,6 +56,7 @@ export function setRoom(v, room) {
   v.theme = THEMES[room.theme] || THEMES.cripta;
   v.anim.clear();
   v.stains = [];
+  v.specks = 0;
   buildBg(v);
 }
 
@@ -83,11 +84,29 @@ export function stain(v, x, y) {
   if (v.bgc) paintStain(v.bgc, st);
 }
 
+// Taca petita d'una gota de tinta. N'hi ha un màxim per sala.
+export function speck(v, x, y, r) {
+  if (v.specks >= 220 || x < 1 || y < 1 || x > RW - 1 || y > RH - 1) return;
+  v.specks++;
+  const st = { x, y, r, seed: Math.floor(Math.random() * 1e5) };
+  v.stains.push(st);
+  if (v.bgc) paintStain(v.bgc, st);
+}
+
 function paintStain(c, st) {
   c.save();
   c.beginPath();
   c.rect(0, 0, RW, RH);
   c.clip();
+  if (st.r) {
+    const a = noise1(1.7, st.seed) * 6;
+    c.fillStyle = 'rgba(8,7,10,0.34)';
+    c.beginPath();
+    c.ellipse(st.x, st.y, st.r * 0.95, st.r * 0.62, a, 0, TAU);
+    c.fill();
+    c.restore();
+    return;
+  }
   c.fillStyle = 'rgba(8,7,10,0.42)';
   for (let i = 0; i < 9; i++) {
     const a = noise1(i * 1.3, st.seed) * 6;
@@ -209,6 +228,7 @@ export function draw(v, g) {
     else hero(v, ctx, g, time, boil);
   }
 
+  if (g.aim) aimLabel(ctx, g.aim);
   FX.drawTop(ctx, fx, v.res);
   mist(ctx, v.theme, time);
   vignette(v, g);
@@ -643,28 +663,53 @@ function aimLine(ctx, s, aim, time) {
     const ax = pts[i - 1][0];
     const ay = pts[i - 1][1];
     const L = Math.hypot(pts[i][0] - ax, pts[i][1] - ay);
+    // El primer tram és el més segur: després de cada rebot els punts s'apaguen una mica
+    const dim = Math.max(0.45, 1 - (i - 1) * 0.22);
     while (d < acc + L) {
       const t = (d - acc) / L;
       const k = d / total;
-      ctx.fillStyle = withAlpha(col, 0.95 - k * 0.6);
+      ctx.fillStyle = withAlpha(col, (0.95 - k * 0.5) * dim);
       ctx.beginPath();
-      ctx.arc(ax + (pts[i][0] - ax) * t, ay + (pts[i][1] - ay) * t, 1.25 - k * 0.55, 0, TAU);
+      ctx.arc(ax + (pts[i][0] - ax) * t, ay + (pts[i][1] - ay) * t, (1.3 - k * 0.45) * (0.7 + dim * 0.3), 0, TAU);
       ctx.fill();
       d += gap;
     }
     acc += L;
   }
+  // On rebota: una marca a cada punt de contacte
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i];
+    const dim = Math.max(0.5, 1 - (i - 1) * 0.22);
+    ctx.strokeStyle = withAlpha(col, 0.85 * dim);
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.arc(x, y, 2.3, 0, TAU);
+    ctx.stroke();
+    ctx.fillStyle = withAlpha(col, 0.9 * dim);
+    ctx.beginPath();
+    ctx.arc(x, y, 0.85, 0, TAU);
+    ctx.fill();
+  }
   ctx.globalCompositeOperation = 'source-over';
   const hit = aim.pv.hit;
   if (hit && hit.tr) {
-    ctx.strokeStyle = withAlpha(hit.bad ? PAL.ember : hit.armor ? PAL.stone : col, 0.9);
-    ctx.lineWidth = 0.8;
-    ctx.setLineDash([2.4, 2]);
-    ctx.lineDashOffset = time * 6;
+    // Objectiu: l'anell queda fix i sencer si el cop l'acaba
+    ctx.strokeStyle = withAlpha(hit.bad ? PAL.ember : hit.armor ? PAL.stone : hit.kill ? PAL.gold : col, 0.9);
+    ctx.lineWidth = hit.kill ? 1 : 0.8;
+    if (!hit.kill) {
+      ctx.setLineDash([2.4, 2]);
+      ctx.lineDashOffset = time * 6;
+    }
     ctx.beginPath();
     ctx.arc(hit.tx, hit.ty, hit.tr + 3.5, 0, TAU);
     ctx.stroke();
     ctx.setLineDash([]);
+    // On serà l'heroi en tocar
+    ctx.strokeStyle = withAlpha(col, 0.45);
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.arc(hit.x, hit.y, h.r, 0, TAU);
+    ctx.stroke();
   }
   if (aim.pv.stopped || (hit && hit.pit)) {
     const e = pts[pts.length - 1];
@@ -674,6 +719,25 @@ function aimLine(ctx, s, aim, time) {
     ctx.arc(e[0], e[1], h.r, 0, TAU);
     ctx.stroke();
   }
+  ctx.restore();
+}
+
+// El mal que farà el cop, escrit sobre l'objectiu (es dibuixa per sobre dels personatges)
+function aimLabel(ctx, aim) {
+  const hit = aim.pv.hit;
+  if (!hit || !hit.id || hit.armor || !hit.dmg) return;
+  const y = hit.ty - hit.tr - 15;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.font = '7px "Caveat Brush", "Fredoka", sans-serif';
+  ctx.lineWidth = 1.7;
+  ctx.strokeStyle = INK;
+  ctx.globalAlpha = 0.92;
+  ctx.strokeText(`−${hit.dmg}`, hit.tx, y);
+  ctx.fillStyle = hit.kill ? PAL.gold : PAL.bone;
+  ctx.fillText(`−${hit.dmg}`, hit.tx, y);
   ctx.restore();
 }
 

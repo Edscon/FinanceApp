@@ -29,7 +29,7 @@ Dibuix a tinta fet a mà: traç negre fi, ombres amb ratllat, grisos apagats i u
 
 ## Versions
 
-La primera versió completa (lliurada com a 1.0.0) es compta com a **0.001**. A partir d'aquí cada fase tancada del pla de millora dona una versió nova: 0.002, 0.003… L'última fase del pla és sempre «Pensar com millorar el joc»: una llista viva d'idees que es revisa a cada iteració.
+La primera versió completa (lliurada com a 1.0.0) es compta com a **0.001**. A partir d'aquí cada fase tancada del pla de millora dona una versió nova: 0.002, 0.003… L'última fase del pla és sempre «Pensar com millorar el joc»: una llista viva d'idees que es revisa a cada iteració. Quan s'acaben les altres fases, d'aquesta en surt el pla següent, que torna a acabar igual.
 
 ## Com provar-ho
 

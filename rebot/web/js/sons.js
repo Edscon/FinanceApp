@@ -8,17 +8,21 @@ export function onEvent(ev, s) {
   switch (ev.t) {
     case 'launch':
       A.play('launch', { power: ev.power ?? 1 });
+      if ((ev.power ?? 1) > 0.5) A.buzz(Math.round(10 * (ev.power ?? 1)));
       break;
     case 'bounce':
-      A.play('bounce', { n: ev.n });
+      // Com més fort pica, més so
+      A.play('bounce', { n: ev.n, k: Math.min(1, (ev.v ?? 200) / 300) });
       break;
     case 'hit': {
       const e = s.enemies.find((o) => o.id === ev.id);
       if (ev.src !== 'hero') A.play('soft');
       else if (e && ENEMIES[e.type].armor) A.play('clank');
       else {
-        A.play('hit', { n: ev.n });
-        A.buzz(8);
+        // ev.f: força del cop, de 0 a 1
+        const f = ev.f ?? 0.6;
+        A.play('hit', { n: ev.n, f });
+        A.buzz(Math.round(8 + f * 16));
       }
       break;
     }
@@ -28,7 +32,7 @@ export function onEvent(ev, s) {
     case 'kill': {
       const big = !!ENEMIES[ev.type].elite;
       A.play('kill', { big });
-      A.buzz(big ? 45 : 14);
+      A.buzz(big ? [30, 40, 60] : 22);
       break;
     }
     case 'fall':

@@ -5,8 +5,14 @@ import { PAL, withAlpha, drawSprite, INK } from './art.js';
 const R = Math.random;
 const TAU = Math.PI * 2;
 
+// Amb «reduir el moviment» activat al sistema, la càmera gairebé no es mou
+const CALM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
+
 export function createFx() {
-  return { parts: [], nums: [], rings: [], ghosts: [], coins: [], trail: [], zones: [], streaks: [], bolts: [], traps: [], amp: 0, sx: 0, sy: 0, onCoin: null };
+  return {
+    parts: [], nums: [], rings: [], ghosts: [], coins: [], trail: [], zones: [], streaks: [], bolts: [], traps: [], bursts: [],
+    amp: 0, sx: 0, sy: 0, kx: 0, ky: 0, kvx: 0, kvy: 0, onCoin: null, onDrop: null,
+  };
 }
 
 export function sparks(fx, x, y, n, color, speed = 90, dir = null, spread = TAU) {
@@ -17,12 +23,18 @@ export function sparks(fx, x, y, n, color, speed = 90, dir = null, spread = TAU)
   }
 }
 
-export function splat(fx, x, y, n, speed = 70, dir = null, spread = TAU, color = INK) {
+// Gotes de tinta. Amb `stains`, una part de les gotes deixa una taca petita on cau.
+export function splat(fx, x, y, n, speed = 70, dir = null, spread = TAU, color = INK, stains = 0) {
   for (let i = 0; i < n; i++) {
     const a = dir === null ? R() * TAU : dir + (R() - 0.5) * spread;
     const v = speed * (0.2 + R() * 0.9);
-    fx.parts.push({ k: 'i', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.3 + R() * 0.35, color, r: 0.7 + R() * 1.7, fr: 5 });
+    fx.parts.push({ k: 'i', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.3 + R() * 0.35, color, r: 0.7 + R() * 1.7, fr: 5, st: R() < stains });
   }
+}
+
+// Esclat d'un cop: una estrella de quatre puntes, allargada en la direcció `dir`, que dura un instant
+export function burst(fx, x, y, r, color = '#ffffff', dir = 0, dur = 0.13) {
+  fx.bursts.push({ x, y, r, color, dir, life: 0, max: dur });
 }
 
 export function dust(fx, x, y, n, color = '#8f8b96', speed = 24, dir = null, spread = TAU) {
@@ -94,11 +106,27 @@ export function shake(fx, amp) {
   fx.amp = Math.max(fx.amp, amp);
 }
 
+// Empenta de la càmera en una direcció: se'n va i torna com una molla. `amp` és el desplaçament màxim, en unitats de sala.
+export function kick(fx, dx, dy, amp) {
+  const d = Math.hypot(dx, dy) || 1;
+  fx.kvx += (dx / d) * amp * KICK;
+  fx.kvy += (dy / d) * amp * KICK;
+  const v = Math.hypot(fx.kvx, fx.kvy);
+  if (v > 3.4 * KICK) {
+    fx.kvx *= (3.4 * KICK) / v;
+    fx.kvy *= (3.4 * KICK) / v;
+  }
+}
+const SPRING = 430;
+const DAMP = 27;
+const KICK = 36; // velocitat inicial que dona un desplaçament màxim d'una unitat
+
 export function update(fx, dt) {
   for (let i = fx.parts.length - 1; i >= 0; i--) {
     const p = fx.parts[i];
     p.life += dt;
     if (p.life >= p.max) {
+      if (p.st && fx.onDrop) fx.onDrop(p.x, p.y, p.r);
       fx.parts.splice(i, 1);
       continue;
     }
@@ -122,6 +150,7 @@ export function update(fx, dt) {
   age(fx.traps);
   age(fx.streaks);
   age(fx.bolts);
+  age(fx.bursts);
   for (let i = fx.coins.length - 1; i >= 0; i--) {
     const c = fx.coins[i];
     c.life += dt;
@@ -147,16 +176,26 @@ export function update(fx, dt) {
   }
   for (let i = fx.trail.length - 1; i >= 0; i--) {
     fx.trail[i].life += dt;
-    if (fx.trail[i].life > 0.3) fx.trail.splice(i, 1);
+    if (fx.trail[i].life > TRAIL) fx.trail.splice(i, 1);
   }
+  // Càmera: una empenta amb molla (que té direcció) i, a sobre, un tremolor curt
+  for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 120) {
+    const h = Math.min(left, 1 / 120);
+    fx.kvx += (-SPRING * fx.kx - DAMP * fx.kvx) * h;
+    fx.kvy += (-SPRING * fx.ky - DAMP * fx.kvy) * h;
+    fx.kx += fx.kvx * h;
+    fx.ky += fx.kvy * h;
+  }
+  if (Math.abs(fx.kx) + Math.abs(fx.ky) < 0.02 && Math.abs(fx.kvx) + Math.abs(fx.kvy) < 0.5) fx.kx = fx.ky = fx.kvx = fx.kvy = 0;
+  let nx = 0;
+  let ny = 0;
   if (fx.amp > 0.05) {
-    fx.sx = (R() - 0.5) * 2 * fx.amp;
-    fx.sy = (R() - 0.5) * 2 * fx.amp;
+    nx = (R() - 0.5) * 2 * fx.amp;
+    ny = (R() - 0.5) * 2 * fx.amp;
     fx.amp *= Math.exp(-dt * 13);
-  } else {
-    fx.amp = 0;
-    fx.sx = fx.sy = 0;
-  }
+  } else fx.amp = 0;
+  fx.sx = (nx + fx.kx) * CALM;
+  fx.sy = (ny + fx.ky) * CALM;
 }
 
 const easeOut = (k) => 1 - (1 - k) * (1 - k);
@@ -173,30 +212,42 @@ export function drawFloor(ctx, fx) {
   }
 }
 
+// Estela del llançament: una cinta que s'aprima cap enrere, amb un fil clar al mig
 export function drawTrail(ctx, fx, color) {
   const T = fx.trail;
-  if (T.length < 2) return;
+  const n = T.length;
+  if (n < 2) return;
+  const ribbon = (w0, col) => {
+    const L = [];
+    const Rr = [];
+    for (let i = 0; i < n; i++) {
+      const a = T[Math.max(0, i - 1)];
+      const b = T[Math.min(n - 1, i + 1)];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      // Ample segons l'edat del punt: zero a la cua, màxim al cap
+      const k = Math.max(0, 1 - T[i].life / TRAIL);
+      const w = w0 * k * Math.sqrt(k);
+      L.push([T[i].x - (dy / d) * w, T[i].y + (dx / d) * w]);
+      Rr.push([T[i].x + (dy / d) * w, T[i].y - (dx / d) * w]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(L[0][0], L[0][1]);
+    for (let i = 1; i < n; i++) ctx.lineTo(L[i][0], L[i][1]);
+    for (let i = n - 1; i >= 0; i--) ctx.lineTo(Rr[i][0], Rr[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = col;
+    ctx.fill();
+  };
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  // Tres passades, cada cop més curtes i fines: l'estela s'aprima cap enrere
-  const pass = (from, w, col) => {
-    const i0 = Math.floor(T.length * from);
-    if (T.length - i0 < 2) return;
-    ctx.beginPath();
-    ctx.moveTo(T[i0].x, T[i0].y);
-    for (let i = i0 + 1; i < T.length; i++) ctx.lineTo(T[i].x, T[i].y);
-    ctx.strokeStyle = col;
-    ctx.lineWidth = w;
-    ctx.stroke();
-  };
-  pass(0, 2.2, withAlpha(color, 0.1));
-  pass(0.3, 4.6, withAlpha(color, 0.12));
-  pass(0.6, 7.2, withAlpha(color, 0.16));
-  pass(0.75, 2.4, 'rgba(255,255,255,0.22)');
+  ribbon(5.4, withAlpha(color, 0.13));
+  ribbon(3.2, withAlpha(color, 0.3));
+  ribbon(1.1, 'rgba(255,255,255,0.42)');
   ctx.restore();
 }
+export const TRAIL = 0.3; // segons que dura un punt de l'estela
 
 // Efectes per sobre dels personatges
 export function drawTop(ctx, fx, res) {
@@ -253,6 +304,37 @@ export function drawTop(ctx, fx, res) {
       ctx.strokeStyle = withAlpha('#ffffff', 0.95 * (1 - k));
       ctx.lineWidth = 1;
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (fx.bursts.length) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of fx.bursts) {
+      const k = b.life / b.max;
+      // Creix de cop i es desfà
+      const sc = k < 0.25 ? 0.45 + (k / 0.25) * 0.55 : 1 - ((k - 0.25) / 0.75) * 0.75;
+      const long = b.r * 1.7 * sc;
+      const short = b.r * 0.85 * sc;
+      const inner = b.r * 0.17 * sc;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.dir);
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        const rr = i % 2 ? inner : i % 4 ? short : long;
+        if (i) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.moveTo(rr, 0);
+      }
+      ctx.closePath();
+      ctx.fillStyle = withAlpha(b.color, 0.9 * (1 - k * k));
+      ctx.fill();
+      ctx.fillStyle = withAlpha('#ffffff', 0.85 * (1 - k));
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r * 0.26 * sc, 0, TAU);
+      ctx.fill();
+      ctx.restore();
     }
     ctx.restore();
   }

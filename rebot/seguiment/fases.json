@@ -3,8 +3,8 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "22 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.003",
- "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança, i l'última sempre és pensar com millorar-lo.",
+ "versio": "0.004",
+ "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -100,28 +100,51 @@
   {
    "nom": "Sensació de joc",
    "versio": "0.004",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Que cada llançament es noti: cops, rebots i ratxes amb més pes.",
-   "fet": [],
-   "falta": [
-    "Impactes amb una pausa breu i un sacseig mesurat.",
-    "Esquitxos de tinta i pols en xocar, i rastre del llançament.",
-    "Previsió de la trajectòria més clara, amb el primer rebot.",
-    "So i vibració lligats a la força del cop."
+   "fet": [
+    "Cops amb pes: la pausa i l'empenta depenen de la força amb què arribes. Un cop fluix gairebé no atura res; un de fort es nota.",
+    "Càmera amb direcció: en comptes de tremolar a l'atzar, cedeix cap on va el cop i torna com una molla. Amb «reduir el moviment» activat al telèfon, gairebé no es mou.",
+    "Esclat a cada cop i a cada rebot fort, i gotes de tinta que surten en la direcció del cop i deixen taques petites al terra.",
+    "Estela nova: una cinta que s'aprima cap enrere, en lloc d'una línia igual de gruixuda.",
+    "Punteria més clara: marca on rebotarà, apaga els punts després de cada rebot, i escriu sobre l'enemic el mal que li faràs. Si el cop l'acaba, l'anell queda sencer i daurat. La previsió no és més llarga que abans: el joc no es fa més fàcil.",
+    "So lligat a la força: els rebots i els cops forts sonen més greus i més plens; els fluixos, més secs.",
+    "Vibració segons la força del cop, un toc en deixar anar la fona i un patró propi per als enemics grossos.",
+    "Proves passades: 16 proves de regles, 35 recorreguts automàtics al navegador (3 de nous per a aquesta fase), la prova del joc dins l'APK i partides de bots. Les regles del joc no s'han tocat.",
+    "Versió 0.004: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta."
    ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/56-cop-abans.jpg",
+     "peu": "Un cop, abans (versió 0.003)"
+    },
+    {
+     "fitxer": "shots/57-cop-ara.jpg",
+     "peu": "El mateix cop, ara: esclat, tinta i estela"
+    },
+    {
+     "fitxer": "shots/53-punteria.jpg",
+     "peu": "Punteria: marca el rebot i el mal que farà"
+    },
+    {
+     "fitxer": "shots/55-tinta.jpg",
+     "peu": "La tinta deixa taques al terra"
+    }
+   ]
   },
   {
    "nom": "Herois: nivell propi i més personatges",
    "versio": "0.005",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Que cada heroi creixi pel seu compte i que triar-ne un canviï de debò la partida.",
-   "inclou": [
+   "fet": [],
+   "falta": [
     "Nivell propi de cada heroi: puja jugant amb ell i en millora les estadístiques i l'habilitat. Es manté, a més, el nivell global de millores del campament.",
     "Repàs del dibuix dels quatre herois actuals i retrat il·lustrat de cadascun.",
     "Herois nous, amb habilitat i manera de jugar pròpies.",
     "Mestria: reptes de cada heroi que obren variants de l'habilitat."
-   ]
+   ],
+   "captures": []
   },
   {
    "nom": "Més enemics",
@@ -210,7 +233,8 @@
    "inclou": [
     "Castellà i anglès, a més del català.",
     "Mida del text ajustable i mode per a daltònics.",
-    "Opció de menys moviment a la pantalla."
+    "Opció de menys moviment a la pantalla.",
+    "Opció per reduir o treure el moviment de càmera des del joc (ara només segueix l'ajust del telèfon)."
    ]
   },
   {
@@ -240,7 +264,7 @@
  ],
  "idees": {
   "nom": "Pensar com millorar el joc",
-  "resum": "L'última fase, sempre oberta. Comença per la millora de l'art, que mai es dona per acabada, i per l'encàrrec de quan s'acabi el pla. Després, idees i comentaris; quan una idea madura, passa a una fase del pla.",
+  "resum": "L'última fase, sempre oberta. Quan s'acabin les fases d'aquí dalt, aquesta fase repassa totes les idees i en fa un pla nou de fases, que tornarà a acabar amb una fase com aquesta: el cicle no s'atura. Mentrestant, hi recullo la millora de l'art, l'encàrrec de quan s'acabi el pla, idees i comentaris.",
   "grups": [
    {
     "titol": "Millora de l'art (sempre oberta)",
@@ -251,7 +275,8 @@
      "Enemics: repassar els que encara tenen la cara massa dolça (espinós, llot) i fer-los més inquietants.",
      "Moviment: postures de llançament, de cop i de caiguda per als herois.",
      "Caps finals: més presència, amb una entrada pròpia.",
-     "Sales: detalls propis de cada zona (arrels, cadenes, brases) sense embrutar el terra."
+     "Sales: detalls propis de cada zona (arrels, cadenes, brases) sense embrutar el terra.",
+     "Herois en vol: estirar-los en la direcció del llançament i aixafar-los en rebotar, perquè es noti la velocitat."
     ]
    },
    {
@@ -284,7 +309,9 @@
      "L'espinós adormit encara té una cara massa dolça: repassar-la quan toqui fer enemics nous.",
      "Comprar una millora directament des del resum de la partida, quan n'hi ha una a l'abast.",
      "Un mapa de la zona amb els camins a la vista, en lloc de triar porta a porta.",
-     "Al camí del marcador, una icona petita del tipus de cada sala ja visitada."
+     "Al camí del marcador, una icona petita del tipus de cada sala ja visitada.",
+     "Càmera lenta i un petit apropament al darrer cop d'un cap final.",
+     "Un so propi per a cada heroi en llançar-se."
     ]
    },
    {
@@ -301,7 +328,8 @@
      "El joc és massa fàcil: ha de ser força més difícil.",
      "Calabossos amb un cap final molt més difícil a cada part, amb els enemics i els caps de Moonlighter com a referència.",
      "Un segon mode diferent del principal. Partida ràpida de cinc minuts, no.",
-     "Primer s'acaba el pla actual; tot això es té en compte quan arribi aquesta fase."
+     "Primer s'acaba el pla actual; tot això es té en compte quan arribi aquesta fase.",
+     "L'última fase, a més de pensar les millores, ha de crear el pla següent, que acabarà amb una altra fase com aquesta."
     ]
    },
    {
@@ -315,7 +343,9 @@
      "22 de desembre: la fase dels herois puja al número 4 i hi entra el nivell propi de cada heroi. Les versions es renumeren seguint l'ordre.",
      "22 de desembre: la història surt de la llista d'idees.",
      "22 de desembre: nou bloc «Quan s'acabi el pla» amb l'encàrrec de calabossos, dificultat i segon mode. El pla actual s'acaba primer.",
-     "22 de desembre: la fase 13 (equilibri) ja no busca deixar el joc com estava: apunta a un joc més difícil. Els caps de la fase 8 es dissenyen amb la mateixa referència."
+     "22 de desembre: la fase 13 (equilibri) ja no busca deixar el joc com estava: apunta a un joc més difícil. Els caps de la fase 8 es dissenyen amb la mateixa referència.",
+     "22 de desembre: en acabar les 14 fases, l'última fase en genera un pla nou i el loop continua.",
+     "22 de desembre: fase 3 tancada, versió 0.004. L'opció per treure el moviment de càmera passa a la fase 12 (accessibilitat)."
     ]
    },
    {

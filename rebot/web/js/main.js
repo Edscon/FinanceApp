@@ -1,9 +1,9 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
 import { createRoom, step, launch, brake, skill, preview, applyMods, heal, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, toWorld, SPR, quality } from './render.js';
+import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality } from './render.js';
 import * as FX from './fx.js';
-import { PAL, sprite, SPRITES, BOIL } from './art.js';
+import { PAL, INK, sprite, SPRITES, BOIL } from './art.js';
 import { ENEMIES, PROPS, HEROES, TIPS } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
@@ -47,7 +47,9 @@ const ses = { pending: 0, shots: 0, doors: 0, skills: 0, first: true, tips: {} }
 const save = SAVE.load();
 let run = null;
 let acc = 0;
+const TAU = Math.PI * 2;
 let freeze = 0;
+let heroV = 0; // velocitat de l'heroi just abans de l'últim pas: la força amb què arriba a un cop
 let slowmo = 0;
 let drag = null;
 let busy = 0; // panells que s'han d'obrir d'aquí a un moment
@@ -258,6 +260,7 @@ function enter(kind, test = false) {
   g.s = s;
   g.stock = null;
   g.fx = FX.createFx();
+  g.fx.onDrop = (x, y, r) => speck(v, x, y, r);
   g.fx.onCoin = () => {
     ses.pending = Math.max(0, ses.pending - 1);
     g.goldPop = 1;
@@ -441,6 +444,8 @@ function comboUp(n) {
 // ---------- Efectes de cada cosa que passa a la sala ----------
 
 function onEvent(ev) {
+  // Força del cop, de 0 a 1, segons la velocitat amb què hi arriba l'heroi
+  if (ev.t === 'hit' && ev.src === 'hero') ev.f = Math.min(1, heroV / (P.v0 * 0.85));
   SONS.onEvent(ev, g.s);
   log.push(ev.t);
   if (log.length > 400) log.shift();
@@ -448,18 +453,26 @@ function onEvent(ev) {
   const s = g.s;
   const h = s.hero;
   switch (ev.t) {
-    case 'launch':
-      FX.dust(fx, h.x, h.y + 3, 7, '#8f8b96', 30, ev.ang + Math.PI, 1.6);
-      FX.ring(fx, h.x, h.y, 4, 14, PAL.spirit, 0.25, 1);
+    case 'launch': {
+      const p = ev.power ?? 1;
+      FX.dust(fx, h.x, h.y + 3, 5 + Math.round(p * 5), '#8f8b96', 22 + p * 16, ev.ang + Math.PI, 1.6);
+      FX.sparks(fx, h.x, h.y, Math.round(p * 6), PAL.spirit, 60 + p * 60, ev.ang + Math.PI, 0.9);
+      FX.ring(fx, h.x, h.y, 4, 10 + p * 7, PAL.spirit, 0.25, 1);
+      // La fona es deixa anar: la càmera recula una mica cap enrere
+      FX.kick(fx, -Math.cos(ev.ang), -Math.sin(ev.ang), 0.5 + p * 0.9);
       g.combo = { n: 0, pop: 0, fade: 1 };
       if (!g.leaving) ses.shots++;
       break;
+    }
     case 'bounce': {
       const a = Math.atan2(ev.ny, ev.nx);
-      FX.dust(fx, ev.x, ev.y, 4, '#a39fa8', 26, a, 2.2);
-      FX.sparks(fx, ev.x, ev.y, 5, PAL.spiritHot, 70 + ev.v * 0.2, a, 2.4);
-      FX.shake(fx, Math.min(1.4, 0.3 + ev.v * 0.003));
-      animOf(v, 0).sqv = 6;
+      const k = Math.min(1, ev.v / 300);
+      FX.dust(fx, ev.x, ev.y, 3 + Math.round(k * 4), '#a39fa8', 20 + k * 16, a, 2.2);
+      FX.sparks(fx, ev.x, ev.y, 3 + Math.round(k * 5), PAL.spiritHot, 60 + ev.v * 0.25, a, 2.4);
+      if (k > 0.35) FX.burst(fx, ev.x - ev.nx * h.r * 0.8, ev.y - ev.ny * h.r * 0.8, 2.5 + k * 3.5, PAL.spiritHot, a + Math.PI / 2, 0.11);
+      // Contra la paret, la càmera cedeix en la direcció del cop
+      FX.kick(fx, -ev.nx, -ev.ny, 0.25 + k * 0.9);
+      animOf(v, 0).sqv = 4 + k * 5;
       if (ev.id) animOf(v, ev.id).sqv = 8;
       comboUp(ev.n);
       break;
@@ -480,11 +493,15 @@ function onEvent(ev) {
         g.told.closca = true;
         comboUp(ev.n);
       } else if (ev.src === 'hero') {
-        FX.sparks(fx, cx, cy, 7 + Math.min(ev.n, 8), PAL.spiritHot, 120, away + Math.PI, 2.6);
-        FX.ring(fx, cx, cy, 2, 9 + Math.min(ev.n, 10), PAL.spiritHot, 0.2, 1.4);
-        FX.splat(fx, ev.x, ev.y, 5, 80, away, 1.5);
-        FX.shake(fx, 1.2 + Math.min(ev.n, 10) * 0.16);
-        freeze = Math.max(freeze, 0.03 + Math.min(0.045, ev.n * 0.004));
+        // Com més fort arriba, més pausa, més tinta i més empenta
+        const f = ev.f ?? 0.6;
+        FX.sparks(fx, cx, cy, 5 + Math.round(f * 6) + Math.min(ev.n, 8), PAL.spiritHot, 90 + f * 70, away + Math.PI, 2.6);
+        FX.ring(fx, cx, cy, 2, 8 + f * 5 + Math.min(ev.n, 10), PAL.spiritHot, 0.2, 1.4);
+        FX.burst(fx, cx, cy, 4 + f * 5 + Math.min(ev.n, 8) * 0.3, '#fff6e2', away + Math.PI / 2, 0.12 + f * 0.04);
+        FX.splat(fx, ev.x, ev.y, 4 + Math.round(f * 8), 60 + f * 70, away, 1.3, INK, 0.5);
+        FX.kick(fx, -ev.nx, -ev.ny, 0.5 + f * 1.3 + Math.min(ev.n, 10) * 0.06);
+        FX.shake(fx, 0.5 + f * 0.6);
+        freeze = Math.max(freeze, 0.022 + f * 0.045 + Math.min(0.03, ev.n * 0.003));
         comboUp(ev.n);
       } else {
         FX.splat(fx, ev.x, ev.y, 4, 60);
@@ -504,12 +521,13 @@ function onEvent(ev) {
       if (run) run.kills++;
       if (ev.t === 'kill') {
         FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR * (d.scale || 1) });
-        FX.splat(fx, ev.x, ev.y, 16, 120);
+        FX.splat(fx, ev.x, ev.y, d.elite ? 30 : 18, d.elite ? 150 : 120, null, TAU, INK, 0.6);
         FX.ring(fx, ev.x, ev.y, d.r, d.r + 16, PAL.ember, 0.3, 1.6);
+        FX.burst(fx, ev.x, ev.y, d.r * 1.5 + 4, '#ffd9b8', Math.random() * TAU, 0.16);
         FX.sparks(fx, ev.x, ev.y, 8, PAL.ember, 110);
         stain(v, ev.x, ev.y + 2);
-        FX.shake(fx, d.elite ? 6 : 3);
-        freeze = Math.max(freeze, d.elite ? 0.16 : 0.07);
+        FX.shake(fx, d.elite ? 5 : 2.2);
+        freeze = Math.max(freeze, d.elite ? 0.16 : 0.075);
       } else {
         FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR * (d.scale || 1) });
         FX.dust(fx, ev.px, ev.py, 8, '#6f6b78', 30);
@@ -712,7 +730,9 @@ function onEvent(ev) {
       animOf(v, 0).sqv = -8;
       FX.sparks(fx, ev.x, ev.y - 4, 12, PAL.ember, 120);
       FX.ring(fx, ev.x, ev.y, 4, 20, PAL.ember, 0.3, 1.8);
-      FX.shake(fx, 4.5);
+      FX.burst(fx, ev.x, ev.y - 4, 9, '#ff9a7a', Math.random() * TAU, 0.16);
+      FX.shake(fx, 3.6);
+      FX.kick(fx, 0, 1, 1.6);
       g.hurtT = 0.5;
       freeze = Math.max(freeze, 0.09);
       break;
@@ -1001,6 +1021,7 @@ function tick(dt) {
     if (slowmo > 0) slowmo -= dt;
     acc = Math.min(acc + dt * (slowmo > 0 ? 0.3 : 1), DT * 14);
     while (acc >= DT) {
+      heroV = Math.hypot(s.hero.vx, s.hero.vy);
       step(s, DT);
       acc -= DT;
       if (s.events.length) {

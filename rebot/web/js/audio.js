@@ -152,14 +152,19 @@ export function createEngine(ctx) {
       noise(t, { type: 'bandpass', f: 480, f1: 2300, q: 0.9, dur: 0.16, vol: 0.12 + 0.14 * p });
       tone(t, { f: 150, f1: 85, dur: 0.09, vol: 0.28 });
     },
+    // k: força del rebot, de 0 a 1. Els rebots forts tenen un cop greu a sota.
     bounce: (t, o) => {
-      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.17, vol: 0.2, send: 0.3 });
-      noise(t, { type: 'highpass', f: 3000, dur: 0.025, vol: 0.07 });
+      const k = o.k ?? 0.7;
+      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.13 + k * 0.06, vol: 0.11 + k * 0.12, send: 0.3 });
+      noise(t, { type: 'highpass', f: 3000, dur: 0.025, vol: 0.03 + k * 0.06 });
+      if (k > 0.55) tone(t, { f: 120, f1: 60, dur: 0.07, vol: (k - 0.55) * 0.5 });
     },
+    // f: força del cop, de 0 a 1. Un cop fort és més greu, més llarg i més ple.
     hit: (t, o) => {
-      tone(t, { f: 190, f1: 68, dur: 0.11, vol: 0.42 });
-      tone(t, { type: 'triangle', f: 430, f1: 170, dur: 0.07, vol: 0.2 });
-      noise(t, { f: 950, dur: 0.07, vol: 0.24 });
+      const f = o.f ?? 0.6;
+      tone(t, { f: 205 - f * 40, f1: 74 - f * 16, dur: 0.08 + f * 0.06, vol: 0.26 + f * 0.24 });
+      tone(t, { type: 'triangle', f: 430, f1: 170, dur: 0.07, vol: 0.12 + f * 0.12 });
+      noise(t, { f: 700 + f * 500, dur: 0.05 + f * 0.04, vol: 0.14 + f * 0.16 });
       tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.2, vol: 0.17, send: 0.3 });
     },
     soft: (t) => {

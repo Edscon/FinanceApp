@@ -100,15 +100,15 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-3">Ara: fase 3, sensació de joc</a></span>
-      <span>2 de 14 fases fetes · versió 0.003</span>
+      <span><a href="#fase-4">Ara: fase 4, herois: nivell propi i més personatges</a></span>
+      <span>3 de 14 fases fetes · versió 0.004</span>
     </div>
-    <div class="barra"><i style="width:14.285714285714285%"></i><b style="width:7.142857142857142%"></b></div>
+    <div class="barra"><i style="width:21.428571428571427%"></i><b style="width:7.142857142857142%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
     <h2 id="pla">Pla de millora</h2>
-    <p class="nota">Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança, i l'última sempre és pensar com millorar-lo.</p>
+    <p class="nota">Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.</p>
     <ol class="fases">
     <li class="fase fet" id="fase-1">
       <div class="cap">
@@ -213,31 +213,57 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-3">
+    <li class="fase fet" id="fase-3">
       <div class="cap">
         <span class="num">3</span>
         <h3>Sensació de joc</h3>
         <span class="versio">v0.004</span>
-        <span class="estat">En curs</span>
+        <span class="estat">Fet</span>
       </div>
       <p class="resum">Que cada llançament es noti: cops, rebots i ratxes amb més pes.</p>
-      <p class="etq">Falta</p>
-      <ul class="falta">
-        <li>Impactes amb una pausa breu i un sacseig mesurat.</li>
-        <li>Esquitxos de tinta i pols en xocar, i rastre del llançament.</li>
-        <li>Previsió de la trajectòria més clara, amb el primer rebot.</li>
-        <li>So i vibració lligats a la força del cop.</li>
+      <details class="detall">
+        <summary>Què s'ha fet i 4 captures</summary>
+      <ul class="fet">
+        <li>Cops amb pes: la pausa i l'empenta depenen de la força amb què arribes. Un cop fluix gairebé no atura res; un de fort es nota.</li>
+        <li>Càmera amb direcció: en comptes de tremolar a l'atzar, cedeix cap on va el cop i torna com una molla. Amb «reduir el moviment» activat al telèfon, gairebé no es mou.</li>
+        <li>Esclat a cada cop i a cada rebot fort, i gotes de tinta que surten en la direcció del cop i deixen taques petites al terra.</li>
+        <li>Estela nova: una cinta que s'aprima cap enrere, en lloc d'una línia igual de gruixuda.</li>
+        <li>Punteria més clara: marca on rebotarà, apaga els punts després de cada rebot, i escriu sobre l'enemic el mal que li faràs. Si el cop l'acaba, l'anell queda sencer i daurat. La previsió no és més llarga que abans: el joc no es fa més fàcil.</li>
+        <li>So lligat a la força: els rebots i els cops forts sonen més greus i més plens; els fluixos, més secs.</li>
+        <li>Vibració segons la força del cop, un toc en deixar anar la fona i un patró propi per als enemics grossos.</li>
+        <li>Proves passades: 16 proves de regles, 35 recorreguts automàtics al navegador (3 de nous per a aquesta fase), la prova del joc dins l'APK i partides de bots. Les regles del joc no s'han tocat.</li>
+        <li>Versió 0.004: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta.</li>
       </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/56-cop-abans.jpg" alt="Un cop, abans (versió 0.003)" loading="lazy">
+          <figcaption>Un cop, abans (versió 0.003)</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/57-cop-ara.jpg" alt="El mateix cop, ara: esclat, tinta i estela" loading="lazy">
+          <figcaption>El mateix cop, ara: esclat, tinta i estela</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/53-punteria.jpg" alt="Punteria: marca el rebot i el mal que farà" loading="lazy">
+          <figcaption>Punteria: marca el rebot i el mal que farà</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/55-tinta.jpg" alt="La tinta deixa taques al terra" loading="lazy">
+          <figcaption>La tinta deixa taques al terra</figcaption>
+        </figure>
+      </div>
+      </details>
     </li>
-    <li class="fase pendent" id="fase-4">
+    <li class="fase en_curs" id="fase-4">
       <div class="cap">
         <span class="num">4</span>
         <h3>Herois: nivell propi i més personatges</h3>
         <span class="versio">v0.005</span>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
       <p class="resum">Que cada heroi creixi pel seu compte i que triar-ne un canviï de debò la partida.</p>
-      <ul class="inclou">
+      <p class="etq">Falta</p>
+      <ul class="falta">
         <li>Nivell propi de cada heroi: puja jugant amb ell i en millora les estadístiques i l'habilitat. Es manté, a més, el nivell global de millores del campament.</li>
         <li>Repàs del dibuix dels quatre herois actuals i retrat il·lustrat de cadascun.</li>
         <li>Herois nous, amb habilitat i manera de jugar pròpies.</li>
@@ -356,6 +382,7 @@
         <li>Castellà i anglès, a més del català.</li>
         <li>Mida del text ajustable i mode per a daltònics.</li>
         <li>Opció de menys moviment a la pantalla.</li>
+        <li>Opció per reduir o treure el moviment de càmera des del joc (ara només segueix l'ajust del telèfon).</li>
       </ul>
     </li>
     <li class="fase pendent" id="fase-13">
@@ -394,7 +421,7 @@
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
-      <p class="resum">L'última fase, sempre oberta. Comença per la millora de l'art, que mai es dona per acabada, i per l'encàrrec de quan s'acabi el pla. Després, idees i comentaris; quan una idea madura, passa a una fase del pla.</p>
+      <p class="resum">L'última fase, sempre oberta. Quan s'acabin les fases d'aquí dalt, aquesta fase repassa totes les idees i en fa un pla nou de fases, que tornarà a acabar amb una fase com aquesta: el cicle no s'atura. Mentrestant, hi recullo la millora de l'art, l'encàrrec de quan s'acabi el pla, idees i comentaris.</p>
       <p class="etq">Millora de l'art (sempre oberta)</p>
       <ul class="idees">
         <li>Herois jugables: redibuixar-los amb més detall i personalitat, un per un, començant pel Fanaler.</li>
@@ -404,6 +431,7 @@
         <li>Moviment: postures de llançament, de cop i de caiguda per als herois.</li>
         <li>Caps finals: més presència, amb una entrada pròpia.</li>
         <li>Sales: detalls propis de cada zona (arrels, cadenes, brases) sense embrutar el terra.</li>
+        <li>Herois en vol: estirar-los en la direcció del llançament i aixafar-los en rebotar, perquè es noti la velocitat.</li>
       </ul>
       <p class="etq">Quan s'acabi el pla: calabossos, dificultat i un segon mode (encàrrec teu)</p>
       <ul class="idees">
@@ -431,6 +459,8 @@
         <li>Comprar una millora directament des del resum de la partida, quan n'hi ha una a l'abast.</li>
         <li>Un mapa de la zona amb els camins a la vista, en lloc de triar porta a porta.</li>
         <li>Al camí del marcador, una icona petita del tipus de cada sala ja visitada.</li>
+        <li>Càmera lenta i un petit apropament al darrer cop d'un cap final.</li>
+        <li>Un so propi per a cada heroi en llançar-se.</li>
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
@@ -446,6 +476,7 @@
         <li>Calabossos amb un cap final molt més difícil a cada part, amb els enemics i els caps de Moonlighter com a referència.</li>
         <li>Un segon mode diferent del principal. Partida ràpida de cinc minuts, no.</li>
         <li>Primer s'acaba el pla actual; tot això es té en compte quan arribi aquesta fase.</li>
+        <li>L'última fase, a més de pensar les millores, ha de crear el pla següent, que acabarà amb una altra fase com aquesta.</li>
       </ul>
       <p class="etq">Canvis al pla</p>
       <ul class="idees">
@@ -458,6 +489,8 @@
         <li>22 de desembre: la història surt de la llista d'idees.</li>
         <li>22 de desembre: nou bloc «Quan s'acabi el pla» amb l'encàrrec de calabossos, dificultat i segon mode. El pla actual s'acaba primer.</li>
         <li>22 de desembre: la fase 13 (equilibri) ja no busca deixar el joc com estava: apunta a un joc més difícil. Els caps de la fase 8 es dissenyen amb la mateixa referència.</li>
+        <li>22 de desembre: en acabar les 14 fases, l'última fase en genera un pla nou i el loop continua.</li>
+        <li>22 de desembre: fase 3 tancada, versió 0.004. L'opció per treure el moviment de càmera passa a la fase 12 (accessibilitat).</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">
