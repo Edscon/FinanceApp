@@ -29,15 +29,15 @@ const hash = (str) => {
 // Rectangle fet a mà: cantonades tallades i costats una mica guerxos
 function rough(W, H, inset, seed, cut = 2.2) {
   const R = rng(seed);
-  const j = (k = 1) => (R() - 0.5) * 0.9 * k;
+  const j = (k = 1) => (R() - 0.5) * 0.4 * k;
   const a = inset;
   const b = W - inset;
   const c = H - inset;
   return [
-    [a + cut + j(), a + j(), 1], [W / 2 + j(6), a + j(0.8)], [b - cut + j(), a + j(), 1],
-    [b + j(), a + cut + j(), 1], [b + j(0.8), H / 2 + j(6)], [b + j(), c - cut + j(), 1],
-    [b - cut + j(), c + j(), 1], [W / 2 + j(6), c + j(0.8)], [a + cut + j(), c + j(), 1],
-    [a + j(), c - cut + j(), 1], [a + j(0.8), H / 2 + j(6)], [a + j(), a + cut + j(), 1],
+    [a + cut + j(), a + j(), 1], [W / 2 + j(6), a + j(0.5)], [b - cut + j(), a + j(), 1],
+    [b + j(), a + cut + j(), 1], [b + j(0.5), H / 2 + j(6)], [b + j(), c - cut + j(), 1],
+    [b - cut + j(), c + j(), 1], [W / 2 + j(6), c + j(0.5)], [a + cut + j(), c + j(), 1],
+    [a + j(), c - cut + j(), 1], [a + j(0.5), H / 2 + j(6)], [a + j(), a + cut + j(), 1],
   ];
 }
 
@@ -52,27 +52,10 @@ function drawFrame(cv, w, h, o) {
   const H = h / k;
   const seed = o.seed || 3;
   const edge = rough(W, H, 1.3, seed);
-  shape(c, edge, { fill: o.fill || '#1c1b21', line: 0, seed, shade: o.shade ?? 0.3, light: o.light ?? 0.05, brush: 0 });
-  // Pinzellades seques, fines i discretes
-  const R = rng(seed * 5 + 1);
-  const dark = o.dark ?? false;
-  c.lineCap = 'round';
-  for (let i = 0; i < (o.brush ?? 16); i++) {
-    const x = 4 + R() * (W - 8);
-    const y = 4 + R() * (H - 8);
-    const l = 8 + R() * 26;
-    const a = -0.5 + R() * 0.25;
-    const x1 = Math.max(3.5, Math.min(W - 3.5, x + Math.cos(a) * l));
-    const y1 = Math.max(3.5, Math.min(H - 3.5, y + Math.sin(a) * l));
-    c.strokeStyle = dark || R() < 0.45 ? `rgba(8,6,12,${0.05 + R() * 0.07})` : `rgba(255,250,240,${0.018 + R() * 0.03})`;
-    c.lineWidth = 0.7 + R() * 2.2;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(x1, y1);
-    c.stroke();
-  }
-  shape(c, edge, { fill: null, line: o.line ?? 1.25, seed, stroke: o.stroke });
-  if (o.inner !== false) shape(c, rough(W, H, 3.6, seed + 7, 1.6), { fill: null, line: 0.42, seed: seed + 7, stroke: o.inner || RAR_LINE[0] });
+  // Fons pla amb una ombra molt suau, vora fina i un filet interior
+  shape(c, edge, { fill: o.fill || '#17161b', line: 0, seed, shade: o.shade ?? 0.22, light: o.light ?? 0.03, hatch: 0 });
+  shape(c, edge, { fill: null, line: (o.line ?? 1.25) * 0.5, seed, stroke: o.stroke, amp: 0.06 });
+  if (o.inner !== false) shape(c, rough(W, H, 3.4, seed + 7, 1.6), { fill: null, line: 0.26, seed: seed + 7, stroke: o.inner || RAR_LINE[0], amp: 0.05 });
 }
 
 // Posa un marc de tinta de fons a un element (es redibuixa si canvia de mida)

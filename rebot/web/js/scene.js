@@ -1,8 +1,8 @@
 // scene.js — pinta el terra i les parets d'una sala (fons estàtic, es dibuixa un cop per sala).
 import { rng, curve, ink, paint, trace, withAlpha, glow, noise1, oval } from './ink.js';
 
-export const RW = 160; // amplada del terra
-export const RH = 258; // alçada del terra
+export const RW = 178; // amplada del terra
+export const RH = 287; // alçada del terra
 export const WALL = 9; // gruix de les parets laterals i inferior
 export const WALL_TOP = 22; // alçada de la paret superior (es veu de cara)
 
@@ -18,9 +18,9 @@ function block(ctx, x, y, w, h, t, R, seed, face) {
   const P = [[x + j(), y + j(), 1], [x + w + j(), y + j(), 1], [x + w + j(), y + h + j(), 1], [x + j(), y + h + j(), 1]];
   const pts = curve(P, true, 1.2);
   const tone = R();
-  paint(ctx, pts, { fill: tone < 0.33 ? t.wallLo : tone < 0.8 ? t.wall : t.wallHi, shade: face ? 0.5 : 0.35, light: 0.12, brush: 2, seed });
-  ink(ctx, pts, { w: 0.8, seed, closed: true, amp: 0.3 });
-  if (R() < 0.35) ink(ctx, curve([[x + w * R(), y + 1], [x + w * R(), y + h * 0.6]], false, 1), { w: 0.4, seed: seed + 1, closed: false, alpha: 0.6 });
+  paint(ctx, pts, { fill: tone < 0.4 ? t.wallLo : t.wall, shade: face ? 0.42 : 0.3, light: 0.08, hatch: 0, seed });
+  ink(ctx, pts, { w: 0.5, seed, closed: true, amp: 0.18, alpha: 0.9 });
+  if (R() < 0.14) ink(ctx, curve([[x + w * R(), y + 1], [x + w * R(), y + h * 0.6]], false, 1), { w: 0.3, seed: seed + 1, closed: false, alpha: 0.5 });
 }
 
 export function paintRoom(ctx, theme, seed = 1, o = {}) {
@@ -38,13 +38,13 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
   ctx.beginPath();
   ctx.rect(0, 0, RW, RH);
   ctx.clip();
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 18; i++) {
     const x = R() * RW;
     const y = R() * RH;
-    const r = 18 + R() * 46;
+    const r = 30 + R() * 60;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     const c = R() < 0.5 ? t.floorHi : t.floorLo;
-    g.addColorStop(0, withAlpha(c, 0.5));
+    g.addColorStop(0, withAlpha(c, 0.38));
     g.addColorStop(1, withAlpha(c, 0));
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
@@ -56,7 +56,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
   const ch = RH / rows;
   for (let gy = 0; gy < rows; gy++) {
     for (let gx = 0; gx < cols; gx++) {
-      if (R() < 0.18) continue;
+      if (R() < 0.72) continue;
       const cx = (gx + 0.5) * cw + (R() - 0.5) * cw * 0.5;
       const cy = (gy + 0.5) * ch + (R() - 0.5) * ch * 0.5;
       const n = 4 + Math.floor(R() * 3);
@@ -71,23 +71,23 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
       }
       const pts = curve(P, true, 1.4);
       // tinta lleugera a la llosa
-      if (R() < 0.45) {
+      if (R() < 0.3) {
         ctx.save();
         trace(ctx, pts, true);
-        ctx.fillStyle = withAlpha(R() < 0.5 ? t.floorHi : t.floorLo, 0.22);
+        ctx.fillStyle = withAlpha(R() < 0.5 ? t.floorHi : t.floorLo, 0.14);
         ctx.fill();
         ctx.restore();
       }
       // només una part del contorn
       const a0 = Math.floor(R() * pts.length);
-      const len = Math.floor(pts.length * (0.45 + R() * 0.5));
+      const len = Math.floor(pts.length * (0.3 + R() * 0.35));
       const part = [];
       for (let k = 0; k < len; k++) part.push(pts[(a0 + k) % pts.length]);
-      ink(ctx, part, { w: 0.55, seed: seed + gx * 7 + gy * 13, closed: false, color: t.crack, amp: 0.4, passes: 1, alpha: 0.75 });
+      ink(ctx, part, { w: 0.4, seed: seed + gx * 7 + gy * 13, closed: false, color: t.crack, amp: 0.25, passes: 1, alpha: 0.55 });
     }
   }
   // Esquerdes fines i pedretes
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 6; i++) {
     let x = R() * RW;
     let y = R() * RH;
     const P = [[x, y]];
@@ -98,9 +98,9 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
       y += Math.sin(a + (R() - 0.5) * 1.4) * (4 + R() * 7);
       P.push([x, y, 1]);
     }
-    ink(ctx, curve(P, false, 1.2), { w: 0.4, seed: seed + i * 3, closed: false, color: t.crack, amp: 0.3, passes: 1, alpha: 0.6 });
+    ink(ctx, curve(P, false, 1.2), { w: 0.32, seed: seed + i * 3, closed: false, color: t.crack, amp: 0.2, passes: 1, alpha: 0.5 });
   }
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 14; i++) {
     ctx.fillStyle = withAlpha(R() < 0.5 ? t.crack : t.floorHi, 0.5);
     ctx.beginPath();
     ctx.ellipse(R() * RW, R() * RH, 0.4 + R() * 0.7, 0.3 + R() * 0.5, R() * 3, 0, 7);
@@ -127,19 +127,19 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
   let y = -WALL_TOP;
   let k = 0;
   while (y < RH + WALL) {
-    const h = 14 + R() * 12;
+    const h = 24 + R() * 20;
     block(ctx, -WALL - 1, y, WALL + 1, Math.min(h, RH + WALL - y + 1), t, R, seed + 200 + k++, false);
     y += h;
   }
   y = -WALL_TOP;
   while (y < RH + WALL) {
-    const h = 14 + R() * 12;
+    const h = 24 + R() * 20;
     block(ctx, RW, y, WALL + 1, Math.min(h, RH + WALL - y + 1), t, R, seed + 400 + k++, false);
     y += h;
   }
   let x = 0;
   while (x < RW) {
-    const w = 16 + R() * 14;
+    const w = 26 + R() * 22;
     block(ctx, x, RH, Math.min(w, RW - x), WALL + 1, t, R, seed + 600 + k++, false);
     x += w;
   }
@@ -150,7 +150,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
     x = row ? -6 : 0;
     const yy = -WALL_TOP + row * 11;
     while (x < RW) {
-      const w = 15 + R() * 13;
+      const w = 22 + R() * 18;
       const x0 = Math.max(0, x);
       const x1 = Math.min(RW, x + w);
       if (x1 > x0 && !inDoor(x0, x1)) block(ctx, x0, yy, x1 - x0, 11, t, R, seed + 800 + k++, true);

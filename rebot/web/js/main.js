@@ -12,7 +12,7 @@ import * as META from './meta.js';
 import * as SAVE from './save.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
-import { RW } from './scene.js';
+import { RW, RH } from './scene.js';
 
 window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
 const q = new URLSearchParams(location.search);
@@ -60,7 +60,10 @@ const blocked = () => busy > 0 || UI.isOpen() || !!UI.hubTab() || g.leaving || !
 
 // ---------- Campament ----------
 
-const CAMP = { fire: [58, 140], start: [114, 184], seats: [[27, 146], [86, 116], [38, 176]] };
+// Posicions del campament en fraccions de la sala, perquè s'adaptin a la seva mida
+const at = (fx, fy) => [Math.round(RW * fx), Math.round(RH * fy)];
+const CAMP = { fire: at(0.36, 0.54), start: at(0.71, 0.71), seats: [at(0.17, 0.57), at(0.54, 0.45), at(0.24, 0.68)] };
+const CAMP_PROPS = [['cartell', 0.325, 0.1], ['tenda', 0.21, 0.3], ['caixes', 0.825, 0.24], ['tronc', 0.44, 0.66], ['roca', 0.175, 0.875]];
 
 // La sala del campament: l'heroi triat, la foguera i els companys que ja has desbloquejat
 function campRoom() {
@@ -76,11 +79,7 @@ function campRoom() {
     mods: computeMods([], h.mods, { add: { aim: m.aim } }),
     doors: [{ x: RW / 2, kind: 'next' }],
     props: [
-      { type: 'cartell', x: 52, y: 26 },
-      { type: 'tenda', x: 34, y: 78 },
-      { type: 'caixes', x: 132, y: 62 },
-      { type: 'tronc', x: 70, y: 170 },
-      { type: 'roca', x: 28, y: 226 },
+      ...CAMP_PROPS.map(([type, fx, fy]) => ({ type, x: at(fx, fy)[0], y: at(fx, fy)[1] })),
       { type: 'foguera', x: CAMP.fire[0], y: CAMP.fire[1] },
       ...friends.map((id, i) => ({ type: `amic_${id}`, x: CAMP.seats[i][0], y: CAMP.seats[i][1] })),
     ],

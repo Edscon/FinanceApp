@@ -1,334 +1,570 @@
 {
-  "titol": "Rebot",
-  "subtitol": "Roguelike de fona i rebots per a Android. Seguiment del desenvolupament, fase a fase.",
-  "actualitzat": "22 de desembre de 2026",
-  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
-  "fases": [
+ "titol": "Rebot",
+ "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
+ "actualitzat": "22 de desembre de 2026",
+ "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
+ "versio": "0.001",
+ "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança, i l'última sempre és pensar com millorar-lo.",
+ "pla": [
+  {
+   "nom": "Art més net i sales més àmplies",
+   "versio": "0.002",
+   "estat": "en_curs",
+   "resum": "L'art es manté, però més net i més a prop de les referències: línia fina, menys soroll i colors sobris. Sales una mica més grans i personatges una mica més petits.",
+   "fet": [
+    "Línia de tinta més fina i més ferma a tots els personatges, enemics i objectes. Fora les pinzellades seques: l'ombra es fa amb un ratllat fi.",
+    "Ulls més petits i esmolats als herois, amb la brillantor més continguda. La bomba i el bolet ja no somriuen.",
+    "Terra més obert i tranquil: moltes menys lloses, esquerdes i pedretes. Parets amb carreus més llargs i contorn fi.",
+    "Sales un 11 % més grans: els personatges es veuen una mica més petits i hi ha més espai buit. Per compensar, el llançament arriba una mica més lluny i algunes sales tenen un enemic més.",
+    "Panells i targetes plans, amb vora fina i sense textura a dins.",
+    "La lletra es queda com estava. Es va provar una lletra geomètrica i es va descartar."
+   ],
+   "falta": [
+    "Icones de relíquies i de la interfície amb la mateixa línia fina.",
+    "Colors més sobris en alguns objectes: gerres, cristalls i foc.",
+    "Repàs de totes les pantalles amb l'estil nou i proves completes.",
+    "Versió 0.002: APK i versió jugable actualitzades."
+   ],
+   "captures": [
     {
-      "nom": "Disseny i direcció d'art",
-      "estat": "fet",
-      "resum": "Triar el tipus de roguelike i definir un estil visual propi que no sigui pixel art.",
-      "fet": [
-        "Comparats sis tipus de roguelike. Tria: un «Isaac de billar», amb sales i objectes com a Isaac però combat per torns amb físiques: llances l'heroi com una fona i rebota.",
-        "Estil visual: dibuix a tinta fet a mà, amb traç irregular, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics).",
-        "Primer heroi, el Fanaler, i sis enemics: rata, ratpenat, ull, llot, calavera i banyut.",
-        "Tres zones amb ambient propi: Cripta, Pantà i Brasa."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/01-prova-art-cripta.jpg",
-          "peu": "Prova d'art: una sala de la Cripta amb la línia de punteria i les zones de perill."
-        },
-        {
-          "fitxer": "shots/03-detall-personatges.jpg",
-          "peu": "Detall del traç a tinta dels personatges."
-        },
-        {
-          "fitxer": "shots/02-tres-zones.jpg",
-          "peu": "La mateixa sala a les tres zones: Cripta, Pantà i Brasa."
-        }
-      ]
+     "fitxer": "shots/40-sala-abans.jpg",
+     "peu": "Abans (versió 0.001)"
     },
     {
-      "nom": "Motor de joc",
-      "estat": "fet",
-      "resum": "Físiques de fona i rebot, torns i primera sala jugable.",
-      "fet": [
-        "Fona: arrossegues enrere, es veu la trajectòria amb els rebots previstos i, en deixar anar, l'heroi surt disparat.",
-        "Físiques de billar: rebota a parets i roques, empeny els enemics, i si un enemic mor el travessa sense frenar-se.",
-        "Cada rebot del mateix llançament suma un 15 % de mal. El comptador de sota ho va mostrant.",
-        "Torns: després del teu llançament, cada enemic fa l'atac que havia anunciat amb la seva zona vermella.",
-        "Tocar la pantalla en ple vol et clava a terra: serveix per aturar-te fora de perill.",
-        "Objectes de sala: roques, gerres amb monedes, cristalls que esclaten i forats on pots fer caure els enemics.",
-        "Bot de proves que juga sales senceres sense pantalla per comprovar que el motor no falla."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/04-punteria.jpg",
-          "peu": "Punteria: la línia de punts mostra el camí i el primer rebot."
-        },
-        {
-          "fitxer": "shots/05-rebots.jpg",
-          "peu": "Nou rebots seguits: el mal ja va multiplicat per 2,35."
-        },
-        {
-          "fitxer": "shots/06-forat.jpg",
-          "peu": "Sala amb un forat i un cristall explosiu."
-        }
-      ]
+     "fitxer": "shots/41-sala-ara.jpg",
+     "peu": "Ara: línia fina, terra net i sala més gran"
     },
     {
-      "nom": "Enemics i perills",
-      "estat": "fet",
-      "resum": "Cada enemic avisa del que farà: zones vermelles que has d'evitar quan t'atures.",
-      "fet": [
-        "Sis enemics, cadascun amb el seu atac. Tots l'anuncien amb una zona vermella abans de fer-lo.",
-        "Rata: salta cap a tu i mossega al seu voltant. Ratpenat: envesteix en línia recta i cada tres torns descansa.",
-        "Ull: no es mou, però dispara un raig que travessa la sala i gira cada torn.",
-        "Calavera: es manté lluny i et llança foc, que es queda cremant a terra dos torns.",
-        "Llot: lent, deixa bassals que et frenen i en morir es parteix en dos de petits.",
-        "Banyut: l'enemic gros. Alterna un cop de terra enorme amb una envestida i no es pot atordir.",
-        "Si estampes un enemic contra una paret o contra un altre, rep mal i queda atordit: perd el torn.",
-        "Les zones es mouen amb l'enemic: empènyer-lo és una manera de treure't el perill de sobre."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/07-enemics.jpg",
-          "peu": "Cinc enemics diferents i el que farà cadascun."
-        },
-        {
-          "fitxer": "shots/08-cop-de-terra.jpg",
-          "peu": "El cop de terra del banyut."
-        },
-        {
-          "fitxer": "shots/09-foc-i-bassals.jpg",
-          "peu": "Foc a terra i bassals de llot."
-        },
-        {
-          "fitxer": "shots/10-raig.jpg",
-          "peu": "El raig de l'ull encerta l'heroi: mig cor menys."
-        }
-      ]
+     "fitxer": "shots/42-campament-abans.jpg",
+     "peu": "Campament, abans"
     },
     {
-      "nom": "Estructura roguelike",
-      "estat": "fet",
-      "resum": "Una partida sencera: tres zones de sis sales, portes per triar camí, relíquies, botiga i cap final.",
-      "fet": [
-        "Una partida són tres zones (Cripta, Pantà i Brasa) de sis sales cadascuna; l'última de cada zona és el cap final.",
-        "En netejar una sala s'obren les portes de dalt. Cada porta ensenya què hi ha darrere i tu tries per quina surts, llançant-t'hi.",
-        "Vuit tipus de sala: combat, combat dur, elit, tresor, botiga, font, cap final i baixada a la zona següent.",
-        "26 relíquies de tres rareses que canvien les regles: espurnes a cada rebot de paret, travessar enemics, un segon llançament per sala, esclatar cada cinc rebots...",
-        "Les relíquies es guanyen als combats durs, als elits, als cofres i als caps finals: sempre tries una de tres.",
-        "Botiga amb l'or de la partida (relíquies i pocions) i font que cura un cor i mig.",
-        "Els cors, l'or i les relíquies es conserven de sala en sala. A dalt es veu el camí fins al cap final; a baix, les relíquies que portes (si les toques, s'obre la llista).",
-        "Les espurnes són la moneda que quedarà entre partides: les donen els enemics, els elits i els caps, i es compten al resum final.",
-        "Comprovat amb un bot que juga partides senceres: més de 100 partides sense cap error. Jugant perfecte les guanya totes; jugant regular, una de cada sis (encara sense millores permanents)."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/11-portes.jpg",
-          "peu": "Sala neta: tres portes per triar. Apuntant al tresor."
-        },
-        {
-          "fitxer": "shots/12-reliquia.jpg",
-          "peu": "Recompensa d'un combat dur: una relíquia de tres."
-        },
-        {
-          "fitxer": "shots/13-botiga.jpg",
-          "peu": "La botiga del mercader."
-        },
-        {
-          "fitxer": "shots/14-cap-final.jpg",
-          "peu": "Entrada al cap final de la Cripta: la Campana Vella."
-        },
-        {
-          "fitxer": "shots/15-zona-nova.jpg",
-          "peu": "Segona zona: el Pantà."
-        },
-        {
-          "fitxer": "shots/16-resum.jpg",
-          "peu": "Resum en acabar la partida."
-        }
-      ]
+     "fitxer": "shots/43-campament-ara.jpg",
+     "peu": "Campament, ara"
     },
     {
-      "nom": "Zones i caps finals",
-      "estat": "fet",
-      "resum": "Cada zona té els seus enemics, el seu perill al terra i un cap final diferent.",
-      "fet": [
-        "Pantà. Gripau: el seu rauc colpeja un anell; a tocar d'ell o ben lluny no et fa res. Bolet: el núvol d'espores creix cada torn fins que el colpeges. Cargol: la closca atura els cops directes i s'ha d'estampar contra parets o altres enemics; llisca com un disc.",
-        "Brasa. Bomba: s'acosta amb un compte enrere i esclata; si la mates abans, l'explosió fa mal als enemics que té a prop. Espinós: un torn treu les punxes (si el toques et fas mal) i el següent descansa.",
-        "Un perill propi per zona. Cripta: plaques de punxes que piquen un torn sí i un no, a tu i als enemics. Pantà: bolets verds que et tornen el rebot amb més força. Brasa: bassals de lava on no et pots aturar.",
-        "Cap final de la Cripta, la Campana Vella: toc curt (allunya't), toc llarg (acosta-t'hi), crida ratpenats i envesteix.",
-        "Cap final del Pantà, la Flor del Fang: arrelada, llança arrels en ventall, llavors que es tornen llotets i un núvol d'espores.",
-        "Cap final de la Brasa, el Forjador: cop de martell que escampa foc, raigs en creu, envestida amb rastre de foc i bombes.",
-        "Els tres caps s'enfurismen quan els queda mitja vida. Cada zona té també el seu elit: banyut, gripau vell i espinós gros.",
-        "Consells curts a peu de pantalla les dues primeres vegades que surt cada enemic o perill nou.",
-        "Nou proves automàtiques de les regles noves, i els bots continuen completant partides senceres sense errors."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/17-panta.jpg",
-          "peu": "Pantà: cargols, llot, bolet amb el seu núvol i l'anell del gripau."
-        },
-        {
-          "fitxer": "shots/18-brasa.jpg",
-          "peu": "Brasa: lava, una bomba amb el compte a 2 i un espinós amb les punxes fora."
-        },
-        {
-          "fitxer": "shots/19-campana.jpg",
-          "peu": "La Campana Vella anuncia el toc llarg: l'únic lloc segur és a prop."
-        },
-        {
-          "fitxer": "shots/20-flor.jpg",
-          "peu": "La Flor del Fang i les seves arrels."
-        },
-        {
-          "fitxer": "shots/21-forjador.jpg",
-          "peu": "El Forjador: raigs en creu, foc a terra i bombes."
-        }
-      ]
-    },
-    {
-      "nom": "Progressió permanent",
-      "estat": "fet",
-      "resum": "Campament entre partides: herois per desbloquejar i millores que es paguen amb les espurnes, la moneda que es conserva.",
-      "fet": [
-        "Campament: la partida comença i acaba aquí. L'heroi triat i els companys desbloquejats seuen al voltant de la foguera, i la sala serveix per practicar el llançament.",
-        "Es baixa a la cripta amb el botó «Baixa» o llançant l'heroi per la porta. En acabar una partida, el resum torna al campament i les espurnes guanyades es compten a la vista.",
-        "Vuit millores permanents amb nivells i preu creixent: Vitalitat, Força, Estalvis, Sort, Bon ull, Repòs, Collita i Segon alè (un cop per partida, revius amb 2 cors).",
-        "Quatre herois, cadascun amb estadístiques, avantatge i habilitat pròpia en ple vol. Fanaler: es clava en sec. Guilla: gira cap on toques. Arna: recupera l'embranzida i travessa el primer enemic. Roc: s'atura i fa tremolar el terra.",
-        "Dibuixos nous a tinta: tres herois (dret i fet una bola), el campament (tenda, foguera, caixes, tronc, cartell) i les icones de les millores i de la navegació.",
-        "La progressió es desa al dispositiu: espurnes, millores, herois i estadístiques. Una partida desada malmesa es repara sola.",
-        "Cinc proves automàtiques noves de les regles (14 en total) i un guió al navegador que comprova compres, desat, baixada, habilitats i segon alè."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/22-campament.jpg",
-          "peu": "El campament, amb els quatre herois desbloquejats al voltant de la foguera."
-        },
-        {
-          "fitxer": "shots/23-herois.jpg",
-          "peu": "Herois: la Guilla acabada de desbloquejar; l'Arna i el Roc encara tancats."
-        },
-        {
-          "fitxer": "shots/24-millores.jpg",
-          "peu": "Millores permanents amb els seus nivells i preus."
-        },
-        {
-          "fitxer": "shots/25-habilitat.jpg",
-          "peu": "El Roc fa servir el Terratrèmol en ple vol."
-        },
-        {
-          "fitxer": "shots/26-segon-ale.jpg",
-          "peu": "Segon alè: l'heroi torna a aixecar-se i els enemics queden atordits."
-        }
-      ]
-    },
-    {
-      "nom": "Interfície, so i poliment",
-      "estat": "fet",
-      "resum": "So i música fets per codi, pausa i ajustos, pantalla de càrrega, ajuda del primer llançament i efectes d'impacte.",
-      "fet": [
-        "So sense cap fitxer d'àudio: tots els efectes es generen al moment (llançament, cops, morts, explosions, atacs de cada enemic, monedes, relíquies, botons).",
-        "Les notes dels rebots pugen per l'escala de la zona: una bona ratxa de rebots sona com una melodia.",
-        "Una música ambiental per al campament i una per zona, en la mateixa tonalitat que els rebots; contra els caps finals s'hi afegeix un tambor greu.",
-        "Pausa dins la partida (també quan l'aplicació passa a segon pla) amb el recordatori de l'habilitat de l'heroi i l'opció d'abandonar, que demana confirmació.",
-        "Ajustos al campament: so, música i vibració per separat, estadístiques i esborrar el progrés. Tot es desa.",
-        "Pantalla de càrrega amb barra de progrés mentre es preparen els dibuixos.",
-        "Ajuda per a jugadors nous: un dit que estira enrere i deixa anar, fins al primer llançament.",
-        "Més sensació d'impacte: vora vermella quan reps mal, batec quan et queda un cor, l'heroi abatut s'esvaeix en una taca de tinta i cada heroi deixa una estela del seu color.",
-        "Vibració curta en cops, morts, explosions i quan reps mal.",
-        "Límit conegut: el so s'ha comprovat mesurant-ne els nivells (cap efecte satura i la música queda per sota), però no s'ha pogut escoltar. La pàgina audiotest.html permet sentir cada so i cada música per separat."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/27-carrega.jpg",
-          "peu": "Pantalla de càrrega."
-        },
-        {
-          "fitxer": "shots/28-ajuda.jpg",
-          "peu": "Ajuda del primer llançament: estira enrere i deixa anar."
-        },
-        {
-          "fitxer": "shots/29-pausa.jpg",
-          "peu": "Pausa, amb l'habilitat de l'heroi i els ajustos de so."
-        },
-        {
-          "fitxer": "shots/30-ajustos.jpg",
-          "peu": "Ajustos i estadístiques al campament."
-        }
-      ]
-    },
-    {
-      "nom": "Equilibri",
-      "estat": "fet",
-      "resum": "Dificultat mesurada amb bots i afinada: millores, herois, caps finals i cinc nivells de fondària.",
-      "fet": [
-        "Informe d'equilibri: bots que juguen milers de partides senceres sense pantalla, amb quatre nivells de jugador (novell, mitjà, bo, expert), fent servir l'habilitat de cada heroi i comprant millores com ho faria una persona.",
-        "Millores permanents: eren massa fortes (amb la meitat comprades ja es guanyava gairebé sempre). Ara pugen menys i costen més: Vitalitat té 2 nivells, Força 4, Estalvis dona 10 monedes per nivell, el Segon alè et torna amb 1 cor i Repòs fa que els caps finals curin més.",
-        "Herois: el Roc guanyava el 80 % de les partides i la Guilla i l'Arna menys que l'heroi inicial. Ara tots quatre queden a prop (entre el 12 % i el 33 % per a un jugador mitjà sense millores) i cadascú juga diferent.",
-        "Caps finals: el primer era el més mortal (hi queien la meitat dels novells) i l'últim el més fàcil. Ara la Campana Vella convoca menys i carrega més fluix, la Flor del Fang dura menys i el Forjador aguanta més.",
-        "Fondària: en guanyar s'obre un nivell més difícil, fins a cinc. Cada un fa els enemics més durs, n'afegeix a les sales i dona més espurnes; es tria al campament. Amb totes les millores, un jugador mitjà guanya el 92 % de les baixades normals i el 13 % a la fondària 5.",
-        "Sense millores, guanya el 8 % dels novells, el 13 % dels mitjans, el 33 % dels bons i el 53 % dels experts.",
-        "Ritme: la primera victòria arriba cap a la partida 4 a 7 i tot queda comprat cap a la 26 a 32; després queda la fondària per anar més lluny.",
-        "Límit conegut: els bots trien el millor d'uns quants llançaments simulats, i això els fa més precisos que una persona. Els percentatges serveixen per comparar; la dificultat real s'ha d'acabar d'afinar amb jugadors."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/31-fondaria.jpg",
-          "peu": "Tria de fondària al campament, amb el que canvia a cada nivell."
-        },
-        {
-          "fitxer": "shots/32-fondaria-sala.jpg",
-          "peu": "Una sala a la fondària 2: enemics amb més vida i un de més."
-        },
-        {
-          "fitxer": "shots/33-victoria.jpg",
-          "peu": "En guanyar s'obre la fondària següent."
-        }
-      ]
-    },
-    {
-      "nom": "Aplicació Android",
-      "estat": "fet",
-      "resum": "El joc empaquetat com a aplicació Android instal·lable (APK de 371 KB), amb icona pròpia i represa de partida.",
-      "fet": [
-        "Aplicació Android: un APK de 371 KB que porta tot el joc a dins i funciona sense connexió. Demana un sol permís, el de vibració.",
-        "Pantalla completa en vertical, sense barres del sistema, i la pantalla no s'apaga mentre jugues.",
-        "El botó «enrere» del telèfon tanca panells i posa la pausa; des del campament, surt del joc.",
-        "Si surts de l'aplicació, el joc es posa en pausa i el so calla. Si Android la tanca a mitja partida, en tornar a obrir-la es reprèn a la sala on eres.",
-        "Icona feta amb l'art del joc, en format adaptatiu (cada telèfon la retalla a la seva manera).",
-        "Si el telèfon va just, el joc baixa sol la resolució del dibuix per mantenir la fluïdesa.",
-        "Es construeix amb un sol script (android/build.sh), sense Android Studio. Funciona a partir d'Android 7.",
-        "Comprovat: l'APK és vàlid i està signat, i el joc de dins arrenca, es juga amb el dit, desa el progrés i no demana res a Internet, provat en un navegador amb mida i tacte de telèfon."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/36-icona.png",
-          "peu": "La icona de l'aplicació."
-        },
-        {
-          "fitxer": "shots/34-apk.jpg",
-          "peu": "El joc de dins l'APK, a mida de telèfon (Pixel 7)."
-        },
-        {
-          "fitxer": "shots/35-represa.jpg",
-          "peu": "Partida represa després de tancar l'aplicació a mitges."
-        }
-      ]
-    },
-    {
-      "nom": "Prova final i lliurament",
-      "estat": "fet",
-      "resum": "Repàs complet en diverses mides de pantalla, xarxes de seguretat i lliurament de la versió 1.0.0.",
-      "fet": [
-        "Versió 1.0.0. L'APK és a la carpeta rebot/lliurament del repositori, i el joc també es pot jugar des del navegador amb l'enllaç de dalt.",
-        "Repàs pantalla per pantalla en un mòbil petit (360×640), un de llarg (412×915) i una tauleta (800×1280). Corregit: en mòbils curts el selector de fondària tapava part del campament, i les llistes llargues no deixaven veure que continuen.",
-        "Si el joc no pot arrencar (navegador del sistema massa antic, un fitxer que falta), ara ho diu amb un missatge clar en lloc de quedar-se carregant.",
-        "Si un fotograma falla, el joc continua en lloc de quedar-se congelat.",
-        "L'aplicació avisa el joc quan s'amaga i quan torna: pausa i silenci garantits en sortir, encara que l'avís del navegador no arribés.",
-        "Revisat el codi de l'aplicació contra el codi font del WebView d'Android: servir el joc des de dins de l'APK funciona sense permís d'Internet, i res no pot sortir a la xarxa.",
-        "Rendiment: el càlcul de cada fotograma costa uns 2 ms a la màquina de proves, en una sala plena. El cost de dibuixar depèn de la gràfica del telèfon i aquí no es pot mesurar; per això el joc baixa sol la resolució si va lent.",
-        "Totes les proves passen sobre la versió final: 16 proves de regles, 21 recorreguts automàtics al navegador, la prova del joc empaquetat dins l'APK, les proves de robustesa i partides senceres jugades per bots.",
-        "Pendent, i només es pot fer amb un telèfon: instal·lar l'APK en un Android real. Des d'aquest entorn no hi ha telèfon ni emulador, així que l'aplicació no s'ha executat mai en un dispositiu. És el primer que cal comprovar.",
-        "L'APK va signat amb una clau de proves, vàlida per instal·lar-lo a mà. Una versió futura signada amb una altra clau obligaria a desinstal·lar l'anterior (i es perdria el progrés). Per publicar a Google Play cal una clau pròpia."
-      ],
-      "captures": [
-        {
-          "fitxer": "shots/37-mobil-petit.jpg",
-          "peu": "Mòbil petit (360×640): el selector de fondària ja no tapa el campament."
-        },
-        {
-          "fitxer": "shots/38-tauleta.jpg",
-          "peu": "Tauleta (800×1280): la sala es manté centrada i proporcionada."
-        },
-        {
-          "fitxer": "shots/39-versio.jpg",
-          "peu": "Ajustos, amb la versió del joc."
-        }
-      ]
+     "fitxer": "shots/44-targetes-ara.jpg",
+     "peu": "Targetes planes amb vora fina"
     }
+   ]
+  },
+  {
+   "nom": "Interfície i marcadors",
+   "versio": "0.003",
+   "estat": "pendent",
+   "resum": "Que tot el que no és la sala tingui el mateix nivell que l'art.",
+   "inclou": [
+    "Marcador de dalt més lleuger: vida, or i camí de la zona.",
+    "Targetes de relíquia i de botiga amb una jerarquia més clara.",
+    "Pantalles de victòria i de derrota amb un resum de la partida més visual.",
+    "Transicions entre sales i entre menús."
+   ]
+  },
+  {
+   "nom": "Sensació de joc",
+   "versio": "0.004",
+   "estat": "pendent",
+   "resum": "Que cada llançament es noti: cops, rebots i ratxes amb més pes.",
+   "inclou": [
+    "Impactes amb una pausa breu i un sacseig mesurat.",
+    "Esquitxos de tinta i pols en xocar, i rastre del llançament.",
+    "Previsió de la trajectòria més clara, amb el primer rebot.",
+    "So i vibració lligats a la força del cop."
+   ]
+  },
+  {
+   "nom": "Més enemics",
+   "versio": "0.005",
+   "estat": "pendent",
+   "resum": "Dos enemics nous per zona, amb intencions que obliguin a jugar diferent.",
+   "inclou": [
+    "Cripta, Pantà i Brasa: dos enemics nous a cadascuna.",
+    "Enemics d'elit amb un tret afegit: ràpid, blindat o explosiu.",
+    "Intencions encara més fàcils de llegir d'un cop d'ull."
+   ]
+  },
+  {
+   "nom": "Sales amb més varietat",
+   "versio": "0.006",
+   "estat": "pendent",
+   "resum": "Que dues sales seguides no s'assemblin.",
+   "inclou": [
+    "Formes de sala diferents: columnes, illes i passadissos.",
+    "Esdeveniments amb decisió: altar, aposta i sala maleïda.",
+    "Sales de repte amb premi i algun secret."
+   ]
+  },
+  {
+   "nom": "Relíquies i combinacions",
+   "versio": "0.007",
+   "estat": "pendent",
+   "resum": "Més maneres de construir una partida, i que les combinacions es notin.",
+   "inclou": [
+    "De 26 a unes 45 relíquies.",
+    "Relíquies maleïdes: un avantatge fort amb un preu.",
+    "Conjunts que es potencien entre ells i una raresa llegendària."
+   ]
+  },
+  {
+   "nom": "Herois amb identitat",
+   "versio": "0.008",
+   "estat": "pendent",
+   "resum": "Que triar heroi canviï de debò la partida.",
+   "inclou": [
+    "Retrat il·lustrat de cada heroi.",
+    "Mestria: reptes propis que obren variants de l'habilitat.",
+    "Dos herois nous."
+   ]
+  },
+  {
+   "nom": "Quarta zona i caps amb fases",
+   "versio": "0.009",
+   "estat": "pendent",
+   "resum": "Més recorregut i combats finals més memorables.",
+   "inclou": [
+    "Una zona nova amb enemics, perills i cap propis.",
+    "Segona fase per als tres caps actuals.",
+    "Un cap final amagat a la fondària més alta."
+   ]
+  },
+  {
+   "nom": "Progressió a llarg termini",
+   "versio": "0.010",
+   "estat": "pendent",
+   "resum": "Motius per tornar-hi després de la primera victòria.",
+   "inclou": [
+    "Còdex d'enemics i relíquies trobats.",
+    "Fites amb premi i estadístiques de les partides.",
+    "Repte diari: la mateixa partida per a tothom.",
+    "Més millores permanents."
+   ]
+  },
+  {
+   "nom": "Primera partida i tutorial",
+   "versio": "0.011",
+   "estat": "pendent",
+   "resum": "Que algú que no ha jugat mai ho entengui sense llegir.",
+   "inclou": [
+    "Tutorial jugable de tres sales.",
+    "Consells que surten només quan fan falta.",
+    "Primera partida una mica més amable."
+   ]
+  },
+  {
+   "nom": "So i música",
+   "versio": "0.012",
+   "estat": "pendent",
+   "resum": "Una banda sonora pròpia per a cada zona i efectes amb més cos.",
+   "inclou": [
+    "Música per zona i per cap final.",
+    "Efectes que canvien amb la força del cop.",
+    "So d'ambient a cada zona."
+   ]
+  },
+  {
+   "nom": "Idiomes i accessibilitat",
+   "versio": "0.013",
+   "estat": "pendent",
+   "resum": "Que el pugui jugar més gent i més còmodament.",
+   "inclou": [
+    "Castellà i anglès, a més del català.",
+    "Mida del text ajustable i mode per a daltònics.",
+    "Opció de menys moviment a la pantalla."
+   ]
+  },
+  {
+   "nom": "Equilibri a fons",
+   "versio": "0.014",
+   "estat": "pendent",
+   "resum": "Dificultat justa a cada zona i a cada fondària, mesurada amb moltes partides automàtiques.",
+   "inclou": [
+    "Milers de partides jugades per bots de diferents nivells.",
+    "Corba de dificultat, preus i premis.",
+    "Relíquies massa fortes o massa fluixes."
+   ]
+  },
+  {
+   "nom": "Android i publicació",
+   "versio": "0.015",
+   "estat": "pendent",
+   "resum": "Deixar-lo a punt per sortir.",
+   "inclou": [
+    "Prova en telèfons reals: només la pots fer tu, des d'aquí no hi ha telèfon.",
+    "Rendiment mesurat, icona adaptativa i pantalla d'inici.",
+    "Clau de signatura definitiva: cal decidir-la amb tu.",
+    "Fitxa de botiga: textos i captures."
+   ]
+  }
+ ],
+ "idees": {
+  "nom": "Pensar com millorar el joc",
+  "resum": "L'última fase, sempre oberta. Aquí s'apunten idees i comentaris; quan una idea madura, passa a una fase del pla.",
+  "grups": [
+   {
+    "titol": "Idees en estudi",
+    "items": [
+     "Partida curta d'una sola zona, per a estones de cinc minuts.",
+     "Llançament carregat: un cop especial per sala si mantens premut.",
+     "Un company que rebota amb tu.",
+     "Sales amb vent o corrent que desvien el llançament.",
+     "Una història lleugera, explicada amb notes que es troben baixant.",
+     "Rècords locals i, més endavant, compartits."
+    ]
+   },
+   {
+    "titol": "Comentaris teus recollits",
+    "items": [
+     "L'art està bé i a prop del que vols, però ha de tirar cap a les referències: més net. Aplicat a la fase 1.",
+     "El text estava bé. La lletra no es toca.",
+     "Personatges una mica més petits i sales una mica més grans. Aplicat a la fase 1.",
+     "L'última fase sempre ha de ser aquesta, i el pla es pot editar."
+    ]
+   },
+   {
+    "titol": "Canvis al pla",
+    "items": [
+     "22 de desembre: pla nou de 15 fases a partir de la versió 0.001.",
+     "22 de desembre: la mida de les sales i dels personatges entra a la fase 1."
+    ]
+   },
+   {
+    "titol": "Descartat",
+    "items": [
+     "Canviar la lletra del joc per una de geomètrica."
+    ]
+   }
   ]
+ },
+ "base": {
+  "nom": "Versió 0.001",
+  "resum": "El joc complet de partida: tres zones amb cap final, 26 relíquies, quatre herois, millores permanents, cinc fondàries i aplicació per a Android. Es va lliurar amb el número 1.0.0; a partir d'ara es compta com a 0.001.",
+  "fases": [
+   {
+    "nom": "Disseny i direcció d'art",
+    "estat": "fet",
+    "resum": "Triar el tipus de roguelike i definir un estil visual propi que no sigui pixel art.",
+    "fet": [
+     "Comparats sis tipus de roguelike. Tria: un «Isaac de billar», amb sales i objectes com a Isaac però combat per torns amb físiques: llances l'heroi com una fona i rebota.",
+     "Estil visual: dibuix a tinta fet a mà, amb traç irregular, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics).",
+     "Primer heroi, el Fanaler, i sis enemics: rata, ratpenat, ull, llot, calavera i banyut.",
+     "Tres zones amb ambient propi: Cripta, Pantà i Brasa."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/01-prova-art-cripta.jpg",
+      "peu": "Prova d'art: una sala de la Cripta amb la línia de punteria i les zones de perill."
+     },
+     {
+      "fitxer": "shots/03-detall-personatges.jpg",
+      "peu": "Detall del traç a tinta dels personatges."
+     },
+     {
+      "fitxer": "shots/02-tres-zones.jpg",
+      "peu": "La mateixa sala a les tres zones: Cripta, Pantà i Brasa."
+     }
+    ]
+   },
+   {
+    "nom": "Motor de joc",
+    "estat": "fet",
+    "resum": "Físiques de fona i rebot, torns i primera sala jugable.",
+    "fet": [
+     "Fona: arrossegues enrere, es veu la trajectòria amb els rebots previstos i, en deixar anar, l'heroi surt disparat.",
+     "Físiques de billar: rebota a parets i roques, empeny els enemics, i si un enemic mor el travessa sense frenar-se.",
+     "Cada rebot del mateix llançament suma un 15 % de mal. El comptador de sota ho va mostrant.",
+     "Torns: després del teu llançament, cada enemic fa l'atac que havia anunciat amb la seva zona vermella.",
+     "Tocar la pantalla en ple vol et clava a terra: serveix per aturar-te fora de perill.",
+     "Objectes de sala: roques, gerres amb monedes, cristalls que esclaten i forats on pots fer caure els enemics.",
+     "Bot de proves que juga sales senceres sense pantalla per comprovar que el motor no falla."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/04-punteria.jpg",
+      "peu": "Punteria: la línia de punts mostra el camí i el primer rebot."
+     },
+     {
+      "fitxer": "shots/05-rebots.jpg",
+      "peu": "Nou rebots seguits: el mal ja va multiplicat per 2,35."
+     },
+     {
+      "fitxer": "shots/06-forat.jpg",
+      "peu": "Sala amb un forat i un cristall explosiu."
+     }
+    ]
+   },
+   {
+    "nom": "Enemics i perills",
+    "estat": "fet",
+    "resum": "Cada enemic avisa del que farà: zones vermelles que has d'evitar quan t'atures.",
+    "fet": [
+     "Sis enemics, cadascun amb el seu atac. Tots l'anuncien amb una zona vermella abans de fer-lo.",
+     "Rata: salta cap a tu i mossega al seu voltant. Ratpenat: envesteix en línia recta i cada tres torns descansa.",
+     "Ull: no es mou, però dispara un raig que travessa la sala i gira cada torn.",
+     "Calavera: es manté lluny i et llança foc, que es queda cremant a terra dos torns.",
+     "Llot: lent, deixa bassals que et frenen i en morir es parteix en dos de petits.",
+     "Banyut: l'enemic gros. Alterna un cop de terra enorme amb una envestida i no es pot atordir.",
+     "Si estampes un enemic contra una paret o contra un altre, rep mal i queda atordit: perd el torn.",
+     "Les zones es mouen amb l'enemic: empènyer-lo és una manera de treure't el perill de sobre."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/07-enemics.jpg",
+      "peu": "Cinc enemics diferents i el que farà cadascun."
+     },
+     {
+      "fitxer": "shots/08-cop-de-terra.jpg",
+      "peu": "El cop de terra del banyut."
+     },
+     {
+      "fitxer": "shots/09-foc-i-bassals.jpg",
+      "peu": "Foc a terra i bassals de llot."
+     },
+     {
+      "fitxer": "shots/10-raig.jpg",
+      "peu": "El raig de l'ull encerta l'heroi: mig cor menys."
+     }
+    ]
+   },
+   {
+    "nom": "Estructura roguelike",
+    "estat": "fet",
+    "resum": "Una partida sencera: tres zones de sis sales, portes per triar camí, relíquies, botiga i cap final.",
+    "fet": [
+     "Una partida són tres zones (Cripta, Pantà i Brasa) de sis sales cadascuna; l'última de cada zona és el cap final.",
+     "En netejar una sala s'obren les portes de dalt. Cada porta ensenya què hi ha darrere i tu tries per quina surts, llançant-t'hi.",
+     "Vuit tipus de sala: combat, combat dur, elit, tresor, botiga, font, cap final i baixada a la zona següent.",
+     "26 relíquies de tres rareses que canvien les regles: espurnes a cada rebot de paret, travessar enemics, un segon llançament per sala, esclatar cada cinc rebots...",
+     "Les relíquies es guanyen als combats durs, als elits, als cofres i als caps finals: sempre tries una de tres.",
+     "Botiga amb l'or de la partida (relíquies i pocions) i font que cura un cor i mig.",
+     "Els cors, l'or i les relíquies es conserven de sala en sala. A dalt es veu el camí fins al cap final; a baix, les relíquies que portes (si les toques, s'obre la llista).",
+     "Les espurnes són la moneda que quedarà entre partides: les donen els enemics, els elits i els caps, i es compten al resum final.",
+     "Comprovat amb un bot que juga partides senceres: més de 100 partides sense cap error. Jugant perfecte les guanya totes; jugant regular, una de cada sis (encara sense millores permanents)."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/11-portes.jpg",
+      "peu": "Sala neta: tres portes per triar. Apuntant al tresor."
+     },
+     {
+      "fitxer": "shots/12-reliquia.jpg",
+      "peu": "Recompensa d'un combat dur: una relíquia de tres."
+     },
+     {
+      "fitxer": "shots/13-botiga.jpg",
+      "peu": "La botiga del mercader."
+     },
+     {
+      "fitxer": "shots/14-cap-final.jpg",
+      "peu": "Entrada al cap final de la Cripta: la Campana Vella."
+     },
+     {
+      "fitxer": "shots/15-zona-nova.jpg",
+      "peu": "Segona zona: el Pantà."
+     },
+     {
+      "fitxer": "shots/16-resum.jpg",
+      "peu": "Resum en acabar la partida."
+     }
+    ]
+   },
+   {
+    "nom": "Zones i caps finals",
+    "estat": "fet",
+    "resum": "Cada zona té els seus enemics, el seu perill al terra i un cap final diferent.",
+    "fet": [
+     "Pantà. Gripau: el seu rauc colpeja un anell; a tocar d'ell o ben lluny no et fa res. Bolet: el núvol d'espores creix cada torn fins que el colpeges. Cargol: la closca atura els cops directes i s'ha d'estampar contra parets o altres enemics; llisca com un disc.",
+     "Brasa. Bomba: s'acosta amb un compte enrere i esclata; si la mates abans, l'explosió fa mal als enemics que té a prop. Espinós: un torn treu les punxes (si el toques et fas mal) i el següent descansa.",
+     "Un perill propi per zona. Cripta: plaques de punxes que piquen un torn sí i un no, a tu i als enemics. Pantà: bolets verds que et tornen el rebot amb més força. Brasa: bassals de lava on no et pots aturar.",
+     "Cap final de la Cripta, la Campana Vella: toc curt (allunya't), toc llarg (acosta-t'hi), crida ratpenats i envesteix.",
+     "Cap final del Pantà, la Flor del Fang: arrelada, llança arrels en ventall, llavors que es tornen llotets i un núvol d'espores.",
+     "Cap final de la Brasa, el Forjador: cop de martell que escampa foc, raigs en creu, envestida amb rastre de foc i bombes.",
+     "Els tres caps s'enfurismen quan els queda mitja vida. Cada zona té també el seu elit: banyut, gripau vell i espinós gros.",
+     "Consells curts a peu de pantalla les dues primeres vegades que surt cada enemic o perill nou.",
+     "Nou proves automàtiques de les regles noves, i els bots continuen completant partides senceres sense errors."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/17-panta.jpg",
+      "peu": "Pantà: cargols, llot, bolet amb el seu núvol i l'anell del gripau."
+     },
+     {
+      "fitxer": "shots/18-brasa.jpg",
+      "peu": "Brasa: lava, una bomba amb el compte a 2 i un espinós amb les punxes fora."
+     },
+     {
+      "fitxer": "shots/19-campana.jpg",
+      "peu": "La Campana Vella anuncia el toc llarg: l'únic lloc segur és a prop."
+     },
+     {
+      "fitxer": "shots/20-flor.jpg",
+      "peu": "La Flor del Fang i les seves arrels."
+     },
+     {
+      "fitxer": "shots/21-forjador.jpg",
+      "peu": "El Forjador: raigs en creu, foc a terra i bombes."
+     }
+    ]
+   },
+   {
+    "nom": "Progressió permanent",
+    "estat": "fet",
+    "resum": "Campament entre partides: herois per desbloquejar i millores que es paguen amb les espurnes, la moneda que es conserva.",
+    "fet": [
+     "Campament: la partida comença i acaba aquí. L'heroi triat i els companys desbloquejats seuen al voltant de la foguera, i la sala serveix per practicar el llançament.",
+     "Es baixa a la cripta amb el botó «Baixa» o llançant l'heroi per la porta. En acabar una partida, el resum torna al campament i les espurnes guanyades es compten a la vista.",
+     "Vuit millores permanents amb nivells i preu creixent: Vitalitat, Força, Estalvis, Sort, Bon ull, Repòs, Collita i Segon alè (un cop per partida, revius amb 2 cors).",
+     "Quatre herois, cadascun amb estadístiques, avantatge i habilitat pròpia en ple vol. Fanaler: es clava en sec. Guilla: gira cap on toques. Arna: recupera l'embranzida i travessa el primer enemic. Roc: s'atura i fa tremolar el terra.",
+     "Dibuixos nous a tinta: tres herois (dret i fet una bola), el campament (tenda, foguera, caixes, tronc, cartell) i les icones de les millores i de la navegació.",
+     "La progressió es desa al dispositiu: espurnes, millores, herois i estadístiques. Una partida desada malmesa es repara sola.",
+     "Cinc proves automàtiques noves de les regles (14 en total) i un guió al navegador que comprova compres, desat, baixada, habilitats i segon alè."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/22-campament.jpg",
+      "peu": "El campament, amb els quatre herois desbloquejats al voltant de la foguera."
+     },
+     {
+      "fitxer": "shots/23-herois.jpg",
+      "peu": "Herois: la Guilla acabada de desbloquejar; l'Arna i el Roc encara tancats."
+     },
+     {
+      "fitxer": "shots/24-millores.jpg",
+      "peu": "Millores permanents amb els seus nivells i preus."
+     },
+     {
+      "fitxer": "shots/25-habilitat.jpg",
+      "peu": "El Roc fa servir el Terratrèmol en ple vol."
+     },
+     {
+      "fitxer": "shots/26-segon-ale.jpg",
+      "peu": "Segon alè: l'heroi torna a aixecar-se i els enemics queden atordits."
+     }
+    ]
+   },
+   {
+    "nom": "Interfície, so i poliment",
+    "estat": "fet",
+    "resum": "So i música fets per codi, pausa i ajustos, pantalla de càrrega, ajuda del primer llançament i efectes d'impacte.",
+    "fet": [
+     "So sense cap fitxer d'àudio: tots els efectes es generen al moment (llançament, cops, morts, explosions, atacs de cada enemic, monedes, relíquies, botons).",
+     "Les notes dels rebots pugen per l'escala de la zona: una bona ratxa de rebots sona com una melodia.",
+     "Una música ambiental per al campament i una per zona, en la mateixa tonalitat que els rebots; contra els caps finals s'hi afegeix un tambor greu.",
+     "Pausa dins la partida (també quan l'aplicació passa a segon pla) amb el recordatori de l'habilitat de l'heroi i l'opció d'abandonar, que demana confirmació.",
+     "Ajustos al campament: so, música i vibració per separat, estadístiques i esborrar el progrés. Tot es desa.",
+     "Pantalla de càrrega amb barra de progrés mentre es preparen els dibuixos.",
+     "Ajuda per a jugadors nous: un dit que estira enrere i deixa anar, fins al primer llançament.",
+     "Més sensació d'impacte: vora vermella quan reps mal, batec quan et queda un cor, l'heroi abatut s'esvaeix en una taca de tinta i cada heroi deixa una estela del seu color.",
+     "Vibració curta en cops, morts, explosions i quan reps mal.",
+     "Límit conegut: el so s'ha comprovat mesurant-ne els nivells (cap efecte satura i la música queda per sota), però no s'ha pogut escoltar. La pàgina audiotest.html permet sentir cada so i cada música per separat."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/27-carrega.jpg",
+      "peu": "Pantalla de càrrega."
+     },
+     {
+      "fitxer": "shots/28-ajuda.jpg",
+      "peu": "Ajuda del primer llançament: estira enrere i deixa anar."
+     },
+     {
+      "fitxer": "shots/29-pausa.jpg",
+      "peu": "Pausa, amb l'habilitat de l'heroi i els ajustos de so."
+     },
+     {
+      "fitxer": "shots/30-ajustos.jpg",
+      "peu": "Ajustos i estadístiques al campament."
+     }
+    ]
+   },
+   {
+    "nom": "Equilibri",
+    "estat": "fet",
+    "resum": "Dificultat mesurada amb bots i afinada: millores, herois, caps finals i cinc nivells de fondària.",
+    "fet": [
+     "Informe d'equilibri: bots que juguen milers de partides senceres sense pantalla, amb quatre nivells de jugador (novell, mitjà, bo, expert), fent servir l'habilitat de cada heroi i comprant millores com ho faria una persona.",
+     "Millores permanents: eren massa fortes (amb la meitat comprades ja es guanyava gairebé sempre). Ara pugen menys i costen més: Vitalitat té 2 nivells, Força 4, Estalvis dona 10 monedes per nivell, el Segon alè et torna amb 1 cor i Repòs fa que els caps finals curin més.",
+     "Herois: el Roc guanyava el 80 % de les partides i la Guilla i l'Arna menys que l'heroi inicial. Ara tots quatre queden a prop (entre el 12 % i el 33 % per a un jugador mitjà sense millores) i cadascú juga diferent.",
+     "Caps finals: el primer era el més mortal (hi queien la meitat dels novells) i l'últim el més fàcil. Ara la Campana Vella convoca menys i carrega més fluix, la Flor del Fang dura menys i el Forjador aguanta més.",
+     "Fondària: en guanyar s'obre un nivell més difícil, fins a cinc. Cada un fa els enemics més durs, n'afegeix a les sales i dona més espurnes; es tria al campament. Amb totes les millores, un jugador mitjà guanya el 92 % de les baixades normals i el 13 % a la fondària 5.",
+     "Sense millores, guanya el 8 % dels novells, el 13 % dels mitjans, el 33 % dels bons i el 53 % dels experts.",
+     "Ritme: la primera victòria arriba cap a la partida 4 a 7 i tot queda comprat cap a la 26 a 32; després queda la fondària per anar més lluny.",
+     "Límit conegut: els bots trien el millor d'uns quants llançaments simulats, i això els fa més precisos que una persona. Els percentatges serveixen per comparar; la dificultat real s'ha d'acabar d'afinar amb jugadors."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/31-fondaria.jpg",
+      "peu": "Tria de fondària al campament, amb el que canvia a cada nivell."
+     },
+     {
+      "fitxer": "shots/32-fondaria-sala.jpg",
+      "peu": "Una sala a la fondària 2: enemics amb més vida i un de més."
+     },
+     {
+      "fitxer": "shots/33-victoria.jpg",
+      "peu": "En guanyar s'obre la fondària següent."
+     }
+    ]
+   },
+   {
+    "nom": "Aplicació Android",
+    "estat": "fet",
+    "resum": "El joc empaquetat com a aplicació Android instal·lable (APK de 371 KB), amb icona pròpia i represa de partida.",
+    "fet": [
+     "Aplicació Android: un APK de 371 KB que porta tot el joc a dins i funciona sense connexió. Demana un sol permís, el de vibració.",
+     "Pantalla completa en vertical, sense barres del sistema, i la pantalla no s'apaga mentre jugues.",
+     "El botó «enrere» del telèfon tanca panells i posa la pausa; des del campament, surt del joc.",
+     "Si surts de l'aplicació, el joc es posa en pausa i el so calla. Si Android la tanca a mitja partida, en tornar a obrir-la es reprèn a la sala on eres.",
+     "Icona feta amb l'art del joc, en format adaptatiu (cada telèfon la retalla a la seva manera).",
+     "Si el telèfon va just, el joc baixa sol la resolució del dibuix per mantenir la fluïdesa.",
+     "Es construeix amb un sol script (android/build.sh), sense Android Studio. Funciona a partir d'Android 7.",
+     "Comprovat: l'APK és vàlid i està signat, i el joc de dins arrenca, es juga amb el dit, desa el progrés i no demana res a Internet, provat en un navegador amb mida i tacte de telèfon."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/36-icona.png",
+      "peu": "La icona de l'aplicació."
+     },
+     {
+      "fitxer": "shots/34-apk.jpg",
+      "peu": "El joc de dins l'APK, a mida de telèfon (Pixel 7)."
+     },
+     {
+      "fitxer": "shots/35-represa.jpg",
+      "peu": "Partida represa després de tancar l'aplicació a mitges."
+     }
+    ]
+   },
+   {
+    "nom": "Prova final i lliurament",
+    "estat": "fet",
+    "resum": "Repàs complet en diverses mides de pantalla, xarxes de seguretat i lliurament de la versió 1.0.0.",
+    "fet": [
+     "Versió 1.0.0. L'APK és a la carpeta rebot/lliurament del repositori, i el joc també es pot jugar des del navegador amb l'enllaç de dalt.",
+     "Repàs pantalla per pantalla en un mòbil petit (360×640), un de llarg (412×915) i una tauleta (800×1280). Corregit: en mòbils curts el selector de fondària tapava part del campament, i les llistes llargues no deixaven veure que continuen.",
+     "Si el joc no pot arrencar (navegador del sistema massa antic, un fitxer que falta), ara ho diu amb un missatge clar en lloc de quedar-se carregant.",
+     "Si un fotograma falla, el joc continua en lloc de quedar-se congelat.",
+     "L'aplicació avisa el joc quan s'amaga i quan torna: pausa i silenci garantits en sortir, encara que l'avís del navegador no arribés.",
+     "Revisat el codi de l'aplicació contra el codi font del WebView d'Android: servir el joc des de dins de l'APK funciona sense permís d'Internet, i res no pot sortir a la xarxa.",
+     "Rendiment: el càlcul de cada fotograma costa uns 2 ms a la màquina de proves, en una sala plena. El cost de dibuixar depèn de la gràfica del telèfon i aquí no es pot mesurar; per això el joc baixa sol la resolució si va lent.",
+     "Totes les proves passen sobre la versió final: 16 proves de regles, 21 recorreguts automàtics al navegador, la prova del joc empaquetat dins l'APK, les proves de robustesa i partides senceres jugades per bots.",
+     "Pendent, i només es pot fer amb un telèfon: instal·lar l'APK en un Android real. Des d'aquest entorn no hi ha telèfon ni emulador, així que l'aplicació no s'ha executat mai en un dispositiu. És el primer que cal comprovar.",
+     "L'APK va signat amb una clau de proves, vàlida per instal·lar-lo a mà. Una versió futura signada amb una altra clau obligaria a desinstal·lar l'anterior (i es perdria el progrés). Per publicar a Google Play cal una clau pròpia."
+    ],
+    "captures": [
+     {
+      "fitxer": "shots/37-mobil-petit.jpg",
+      "peu": "Mòbil petit (360×640): el selector de fondària ja no tapa el campament."
+     },
+     {
+      "fitxer": "shots/38-tauleta.jpg",
+      "peu": "Tauleta (800×1280): la sala es manté centrada i proporcionada."
+     },
+     {
+      "fitxer": "shots/39-versio.jpg",
+      "peu": "Ajustos, amb la versió del joc."
+     }
+    ]
+   }
+  ]
+ }
 }

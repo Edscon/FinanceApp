@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguiment de Rebot</title>
-<meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra les fases del projecte amb el seu estat, què s'ha fet a cadascuna i captures de pantalla del joc. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
+<meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -18,6 +18,7 @@
     --apagat: #9d978b;
     --brasa: #ff6a3d;
     --esperit: #62eaff;
+    --or: #f4bb45;
     --titol: 'Caveat Brush', 'Fredoka', system-ui, sans-serif;
     --cos: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
@@ -44,8 +45,31 @@
   .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px; background: #2a2930; color: var(--apagat); font-variant-numeric: tabular-nums; }
   .fet .num { background: var(--esperit); color: var(--fons); }
   .en_curs .num { background: var(--brasa); color: var(--fons); }
-  h2 { font-size: 18px; font-weight: 600; margin: 0; flex: 1; min-width: 0; text-wrap: balance; }
-  .pendent h2 { color: var(--apagat); font-weight: 500; }
+  section.bloc { display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-family: var(--titol); font-weight: 400; font-size: 32px; line-height: 1.1; margin: 0; }
+  .nota { margin: 0; color: var(--apagat); max-width: 62ch; }
+  h3 { font-size: 18px; font-weight: 600; margin: 0; flex: 1; min-width: 0; text-wrap: balance; }
+  .pendent h3 { font-weight: 500; }
+  .versio { flex: none; font-size: 13px; color: var(--apagat); font-variant-numeric: tabular-nums; }
+  .etq { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apagat); }
+  ul.falta, ul.inclou, ul.idees { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  ul.falta li::marker { color: var(--brasa); }
+  ul.inclou { color: var(--apagat); }
+  ul.idees li::marker { color: var(--or); }
+  .fase.viu { border-color: var(--or); }
+  .viu .num { background: var(--or); color: var(--fons); }
+  .viu .estat { border-color: var(--or); color: var(--or); }
+  .viu .resum { color: var(--text); }
+  details.base { border: 1px solid var(--ratlla); border-radius: 10px; }
+  details.base > summary { cursor: pointer; padding: 14px 16px; display: flex; align-items: center; gap: 12px; list-style: none; }
+  details.base > summary::-webkit-details-marker { display: none; }
+  details.base > summary::before { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--apagat); border-bottom: 2px solid var(--apagat); transform: rotate(-45deg); transition: transform 0.15s ease; }
+  details.base[open] > summary::before { transform: rotate(45deg); }
+  details.base > summary:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; border-radius: 10px; }
+  details.base summary b { font-weight: 600; font-size: 18px; flex: 1; }
+  details.base summary span { flex: none; font-size: 13px; font-weight: 500; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--esperit); color: var(--esperit); }
+  details.base .dins { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  @media (prefers-reduced-motion: reduce) { details.base > summary::before { transition: none; } }
   .estat { flex: none; font-size: 13px; font-weight: 500; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--ratlla); color: var(--apagat); }
   .fet .estat { border-color: var(--esperit); color: var(--esperit); }
   .en_curs .estat { border-color: var(--brasa); color: var(--brasa); }
@@ -64,21 +88,297 @@
 <main>
   <header>
     <h1>Rebot</h1>
-    <p class="sub">Roguelike de fona i rebots per a Android. Seguiment del desenvolupament, fase a fase.</p>
+    <p class="sub">Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.</p>
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>Totes les fases fetes</span>
-      <span>10 de 10 fases fetes</span>
+      <span>Ara: fase 1, art més net i sales més àmplies</span>
+      <span>0 de 14 fases fetes · versió 0.001</span>
     </div>
-    <div class="barra"><i style="width:100%"></i></div>
+    <div class="barra"><i style="width:0%"></i><b style="width:7.142857142857142%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
-  <ol class="fases">
+  <section class="bloc" aria-labelledby="pla">
+    <h2 id="pla">Pla de millora</h2>
+    <p class="nota">Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança, i l'última sempre és pensar com millorar-lo.</p>
+    <ol class="fases">
+    <li class="fase en_curs">
+      <div class="cap">
+        <span class="num">1</span>
+        <h3>Art més net i sales més àmplies</h3>
+        <span class="versio">v0.002</span>
+        <span class="estat">En curs</span>
+      </div>
+      <p class="resum">L'art es manté, però més net i més a prop de les referències: línia fina, menys soroll i colors sobris. Sales una mica més grans i personatges una mica més petits.</p>
+      <p class="etq">Fet</p>
+      <ul class="fet">
+        <li>Línia de tinta més fina i més ferma a tots els personatges, enemics i objectes. Fora les pinzellades seques: l'ombra es fa amb un ratllat fi.</li>
+        <li>Ulls més petits i esmolats als herois, amb la brillantor més continguda. La bomba i el bolet ja no somriuen.</li>
+        <li>Terra més obert i tranquil: moltes menys lloses, esquerdes i pedretes. Parets amb carreus més llargs i contorn fi.</li>
+        <li>Sales un 11 % més grans: els personatges es veuen una mica més petits i hi ha més espai buit. Per compensar, el llançament arriba una mica més lluny i algunes sales tenen un enemic més.</li>
+        <li>Panells i targetes plans, amb vora fina i sense textura a dins.</li>
+        <li>La lletra es queda com estava. Es va provar una lletra geomètrica i es va descartar.</li>
+      </ul>
+      <p class="etq">Falta</p>
+      <ul class="falta">
+        <li>Icones de relíquies i de la interfície amb la mateixa línia fina.</li>
+        <li>Colors més sobris en alguns objectes: gerres, cristalls i foc.</li>
+        <li>Repàs de totes les pantalles amb l'estil nou i proves completes.</li>
+        <li>Versió 0.002: APK i versió jugable actualitzades.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/40-sala-abans.jpg" alt="Abans (versió 0.001)" loading="lazy">
+          <figcaption>Abans (versió 0.001)</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/41-sala-ara.jpg" alt="Ara: línia fina, terra net i sala més gran" loading="lazy">
+          <figcaption>Ara: línia fina, terra net i sala més gran</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/42-campament-abans.jpg" alt="Campament, abans" loading="lazy">
+          <figcaption>Campament, abans</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/43-campament-ara.jpg" alt="Campament, ara" loading="lazy">
+          <figcaption>Campament, ara</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/44-targetes-ara.jpg" alt="Targetes planes amb vora fina" loading="lazy">
+          <figcaption>Targetes planes amb vora fina</figcaption>
+        </figure>
+      </div>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">2</span>
+        <h3>Interfície i marcadors</h3>
+        <span class="versio">v0.003</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que tot el que no és la sala tingui el mateix nivell que l'art.</p>
+      <ul class="inclou">
+        <li>Marcador de dalt més lleuger: vida, or i camí de la zona.</li>
+        <li>Targetes de relíquia i de botiga amb una jerarquia més clara.</li>
+        <li>Pantalles de victòria i de derrota amb un resum de la partida més visual.</li>
+        <li>Transicions entre sales i entre menús.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">3</span>
+        <h3>Sensació de joc</h3>
+        <span class="versio">v0.004</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que cada llançament es noti: cops, rebots i ratxes amb més pes.</p>
+      <ul class="inclou">
+        <li>Impactes amb una pausa breu i un sacseig mesurat.</li>
+        <li>Esquitxos de tinta i pols en xocar, i rastre del llançament.</li>
+        <li>Previsió de la trajectòria més clara, amb el primer rebot.</li>
+        <li>So i vibració lligats a la força del cop.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">4</span>
+        <h3>Més enemics</h3>
+        <span class="versio">v0.005</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Dos enemics nous per zona, amb intencions que obliguin a jugar diferent.</p>
+      <ul class="inclou">
+        <li>Cripta, Pantà i Brasa: dos enemics nous a cadascuna.</li>
+        <li>Enemics d'elit amb un tret afegit: ràpid, blindat o explosiu.</li>
+        <li>Intencions encara més fàcils de llegir d'un cop d'ull.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">5</span>
+        <h3>Sales amb més varietat</h3>
+        <span class="versio">v0.006</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que dues sales seguides no s'assemblin.</p>
+      <ul class="inclou">
+        <li>Formes de sala diferents: columnes, illes i passadissos.</li>
+        <li>Esdeveniments amb decisió: altar, aposta i sala maleïda.</li>
+        <li>Sales de repte amb premi i algun secret.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">6</span>
+        <h3>Relíquies i combinacions</h3>
+        <span class="versio">v0.007</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Més maneres de construir una partida, i que les combinacions es notin.</p>
+      <ul class="inclou">
+        <li>De 26 a unes 45 relíquies.</li>
+        <li>Relíquies maleïdes: un avantatge fort amb un preu.</li>
+        <li>Conjunts que es potencien entre ells i una raresa llegendària.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">7</span>
+        <h3>Herois amb identitat</h3>
+        <span class="versio">v0.008</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que triar heroi canviï de debò la partida.</p>
+      <ul class="inclou">
+        <li>Retrat il·lustrat de cada heroi.</li>
+        <li>Mestria: reptes propis que obren variants de l'habilitat.</li>
+        <li>Dos herois nous.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">8</span>
+        <h3>Quarta zona i caps amb fases</h3>
+        <span class="versio">v0.009</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Més recorregut i combats finals més memorables.</p>
+      <ul class="inclou">
+        <li>Una zona nova amb enemics, perills i cap propis.</li>
+        <li>Segona fase per als tres caps actuals.</li>
+        <li>Un cap final amagat a la fondària més alta.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">9</span>
+        <h3>Progressió a llarg termini</h3>
+        <span class="versio">v0.010</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Motius per tornar-hi després de la primera victòria.</p>
+      <ul class="inclou">
+        <li>Còdex d'enemics i relíquies trobats.</li>
+        <li>Fites amb premi i estadístiques de les partides.</li>
+        <li>Repte diari: la mateixa partida per a tothom.</li>
+        <li>Més millores permanents.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">10</span>
+        <h3>Primera partida i tutorial</h3>
+        <span class="versio">v0.011</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que algú que no ha jugat mai ho entengui sense llegir.</p>
+      <ul class="inclou">
+        <li>Tutorial jugable de tres sales.</li>
+        <li>Consells que surten només quan fan falta.</li>
+        <li>Primera partida una mica més amable.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">11</span>
+        <h3>So i música</h3>
+        <span class="versio">v0.012</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Una banda sonora pròpia per a cada zona i efectes amb més cos.</p>
+      <ul class="inclou">
+        <li>Música per zona i per cap final.</li>
+        <li>Efectes que canvien amb la força del cop.</li>
+        <li>So d'ambient a cada zona.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">12</span>
+        <h3>Idiomes i accessibilitat</h3>
+        <span class="versio">v0.013</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que el pugui jugar més gent i més còmodament.</p>
+      <ul class="inclou">
+        <li>Castellà i anglès, a més del català.</li>
+        <li>Mida del text ajustable i mode per a daltònics.</li>
+        <li>Opció de menys moviment a la pantalla.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">13</span>
+        <h3>Equilibri a fons</h3>
+        <span class="versio">v0.014</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Dificultat justa a cada zona i a cada fondària, mesurada amb moltes partides automàtiques.</p>
+      <ul class="inclou">
+        <li>Milers de partides jugades per bots de diferents nivells.</li>
+        <li>Corba de dificultat, preus i premis.</li>
+        <li>Relíquies massa fortes o massa fluixes.</li>
+      </ul>
+    </li>
+    <li class="fase pendent">
+      <div class="cap">
+        <span class="num">14</span>
+        <h3>Android i publicació</h3>
+        <span class="versio">v0.015</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Deixar-lo a punt per sortir.</p>
+      <ul class="inclou">
+        <li>Prova en telèfons reals: només la pots fer tu, des d'aquí no hi ha telèfon.</li>
+        <li>Rendiment mesurat, icona adaptativa i pantalla d'inici.</li>
+        <li>Clau de signatura definitiva: cal decidir-la amb tu.</li>
+        <li>Fitxa de botiga: textos i captures.</li>
+      </ul>
+    </li>
+    <li class="fase viu">
+      <div class="cap">
+        <span class="num">15</span>
+        <h3>Pensar com millorar el joc</h3>
+        <span class="estat">Sempre oberta</span>
+      </div>
+      <p class="resum">L'última fase, sempre oberta. Aquí s'apunten idees i comentaris; quan una idea madura, passa a una fase del pla.</p>
+      <p class="etq">Idees en estudi</p>
+      <ul class="idees">
+        <li>Partida curta d'una sola zona, per a estones de cinc minuts.</li>
+        <li>Llançament carregat: un cop especial per sala si mantens premut.</li>
+        <li>Un company que rebota amb tu.</li>
+        <li>Sales amb vent o corrent que desvien el llançament.</li>
+        <li>Una història lleugera, explicada amb notes que es troben baixant.</li>
+        <li>Rècords locals i, més endavant, compartits.</li>
+      </ul>
+      <p class="etq">Comentaris teus recollits</p>
+      <ul class="idees">
+        <li>L'art està bé i a prop del que vols, però ha de tirar cap a les referències: més net. Aplicat a la fase 1.</li>
+        <li>El text estava bé. La lletra no es toca.</li>
+        <li>Personatges una mica més petits i sales una mica més grans. Aplicat a la fase 1.</li>
+        <li>L'última fase sempre ha de ser aquesta, i el pla es pot editar.</li>
+      </ul>
+      <p class="etq">Canvis al pla</p>
+      <ul class="idees">
+        <li>22 de desembre: pla nou de 15 fases a partir de la versió 0.001.</li>
+        <li>22 de desembre: la mida de les sales i dels personatges entra a la fase 1.</li>
+      </ul>
+      <p class="etq">Descartat</p>
+      <ul class="idees">
+        <li>Canviar la lletra del joc per una de geomètrica.</li>
+      </ul>
+    </li>
+    </ol>
+  </section>
+  <details class="base">
+    <summary><b>Versió 0.001: el que ja està fet</b><span>10 fases fetes</span></summary>
+    <div class="dins">
+      <p class="nota">El joc complet de partida: tres zones amb cap final, 26 relíquies, quatre herois, millores permanents, cinc fondàries i aplicació per a Android. Es va lliurar amb el número 1.0.0; a partir d'ara es compta com a 0.001.</p>
+      <ol class="fases">
     <li class="fase fet">
       <div class="cap">
         <span class="num">0</span>
-        <h2>Disseny i direcció d'art</h2>
+        <h3>Disseny i direcció d'art</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Triar el tipus de roguelike i definir un estil visual propi que no sigui pixel art.</p>
@@ -106,7 +406,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">1</span>
-        <h2>Motor de joc</h2>
+        <h3>Motor de joc</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Físiques de fona i rebot, torns i primera sala jugable.</p>
@@ -137,7 +437,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">2</span>
-        <h2>Enemics i perills</h2>
+        <h3>Enemics i perills</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Cada enemic avisa del que farà: zones vermelles que has d'evitar quan t'atures.</p>
@@ -173,7 +473,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">3</span>
-        <h2>Estructura roguelike</h2>
+        <h3>Estructura roguelike</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Una partida sencera: tres zones de sis sales, portes per triar camí, relíquies, botiga i cap final.</p>
@@ -218,7 +518,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">4</span>
-        <h2>Zones i caps finals</h2>
+        <h3>Zones i caps finals</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Cada zona té els seus enemics, el seu perill al terra i un cap final diferent.</p>
@@ -259,7 +559,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">5</span>
-        <h2>Progressió permanent</h2>
+        <h3>Progressió permanent</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Campament entre partides: herois per desbloquejar i millores que es paguen amb les espurnes, la moneda que es conserva.</p>
@@ -298,7 +598,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">6</span>
-        <h2>Interfície, so i poliment</h2>
+        <h3>Interfície, so i poliment</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">So i música fets per codi, pausa i ajustos, pantalla de càrrega, ajuda del primer llançament i efectes d'impacte.</p>
@@ -336,7 +636,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">7</span>
-        <h2>Equilibri</h2>
+        <h3>Equilibri</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Dificultat mesurada amb bots i afinada: millores, herois, caps finals i cinc nivells de fondària.</p>
@@ -368,7 +668,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">8</span>
-        <h2>Aplicació Android</h2>
+        <h3>Aplicació Android</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">El joc empaquetat com a aplicació Android instal·lable (APK de 371 KB), amb icona pròpia i represa de partida.</p>
@@ -400,7 +700,7 @@
     <li class="fase fet">
       <div class="cap">
         <span class="num">9</span>
-        <h2>Prova final i lliurament</h2>
+        <h3>Prova final i lliurament</h3>
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Repàs complet en diverses mides de pantalla, xarxes de seguretat i lliurament de la versió 1.0.0.</p>
@@ -431,7 +731,9 @@
         </figure>
       </div>
     </li>
-  </ol>
+      </ol>
+    </div>
+  </details>
   <footer>Actualitzat el 22 de desembre de 2026.</footer>
 </main>
 </body>

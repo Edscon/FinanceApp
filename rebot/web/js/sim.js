@@ -8,7 +8,7 @@ import { BASE_MODS } from './relics.js';
 export const DT = 1 / 240;
 
 export const P = {
-  v0: 430, // velocitat de llançament a màxima potència
+  v0: 455, // velocitat de llançament a màxima potència
   minPower: 0.16,
   decel: 110, // frenada constant
   drag: 0.25, // frenada proporcional a la velocitat

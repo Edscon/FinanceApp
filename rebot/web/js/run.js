@@ -151,7 +151,7 @@ export function enterRoom(run, kind, o = {}) {
   let spec;
   if (kind === 'combat' || kind === 'hard') {
     const { more } = levelPlus(run.level);
-    const count = o.count || Math.min(7 + (more > 1 ? 1 : 0), 2 + Math.ceil(run.step / 2) + run.zone + (kind === 'hard' ? 2 : 0) + more);
+    const count = o.count || Math.min(8 + (more > 1 ? 1 : 0), 2 + Math.ceil((run.step + 1) / 2) + run.zone + (kind === 'hard' ? 2 : 0) + more);
     if (run.zone === 0 && run.step === 1) feat.spikes = 0;
     spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks: 2 + (seed % 2) - (feat.bumpers ? 1 : 0), crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), ...feat });
   } else if (kind === 'elite' || kind === 'cap') {

@@ -105,7 +105,7 @@ export function trace(ctx, pts, closed = true) {
 
 // Traç de tinta: gruix variable, tremolor i una segona passada fina (aspecte d'esbós).
 export function ink(ctx, pts, o = {}) {
-  const { w = 1, color = INK, seed = 1, closed = true, taper = !closed, amp = 0.28, passes = 2, alpha = 1 } = o;
+  const { w = 1, color = INK, seed = 1, closed = true, taper = !closed, amp = 0.13, passes = 2, alpha = 1 } = o;
   const n = pts.length;
   if (n < 2) return;
   const len = [0];
@@ -117,9 +117,9 @@ export function ink(ctx, pts, o = {}) {
   ctx.lineJoin = 'round';
   for (let pass = 0; pass < passes; pass++) {
     const s1 = seed * 31 + pass * 17;
-    const base = pass === 0 ? w : w * 0.42;
-    const drift = pass === 0 ? 0 : amp * 1.8;
-    ctx.globalAlpha = alpha * (pass === 0 ? 1 : 0.75);
+    const base = pass === 0 ? w : w * 0.4;
+    const drift = pass === 0 ? 0 : 0.2 + amp;
+    ctx.globalAlpha = alpha * (pass === 0 ? 1 : 0.45);
     let px = 0;
     let py = 0;
     for (let i = 0; i < n; i++) {
@@ -169,7 +169,7 @@ function bounds(pts) {
 
 // Farcit pintat: color base, ombra suau, llum i pinzellades seques.
 export function paint(ctx, pts, o = {}) {
-  const { fill = '#8d877e', shade = 0.42, light = 0.16, brush = 5, seed = 1 } = o;
+  const { fill = '#8d877e', shade = 0.42, light = 0.16, seed = 1 } = o;
   const b = bounds(pts);
   const r = Math.max(b.w, b.h);
   ctx.save();
@@ -192,20 +192,25 @@ export function paint(ctx, pts, o = {}) {
     ctx.fillStyle = g;
     ctx.fillRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2);
   }
-  const R = rng(seed * 7 + 3);
-  ctx.lineCap = 'round';
-  for (let i = 0; i < brush; i++) {
-    const dark = R() < 0.6;
-    const x = b.x + R() * b.w;
-    const y = b.y + R() * b.h;
-    const a = -0.9 + R() * 0.5;
-    const l = r * (0.25 + R() * 0.5);
-    ctx.strokeStyle = dark ? `rgba(10,8,14,${0.06 + R() * 0.09})` : `rgba(255,250,240,${0.04 + R() * 0.06})`;
-    ctx.lineWidth = r * (0.05 + R() * 0.12);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
-    ctx.stroke();
+  // Ombrejat a ratlles fines al costat fosc (baix a la dreta), com en un esbós a ploma
+  const hatch = o.hatch === undefined ? (shade > 0.25 && r > 7 ? Math.min(6, Math.round(r / 3.2)) : 0) : o.hatch;
+  if (hatch > 0) {
+    const R = rng(seed * 7 + 3);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(9,8,12,0.3)';
+    ctx.lineWidth = 0.3;
+    const gap = Math.max(1.05, r * 0.085);
+    for (let i = 0; i < hatch; i++) {
+      // Ratlles paral·leles, a 55 graus, que s'escurcen cap a dins
+      const t = i / Math.max(1, hatch - 1);
+      const px = b.x + b.w * 0.98 - i * gap * 0.82;
+      const py = b.y + b.h * 0.99 - i * gap * 0.57;
+      const l = r * (0.42 - t * 0.2) * (0.85 + R() * 0.3);
+      ctx.beginPath();
+      ctx.moveTo(px + 0.57 * l * 0.5, py - 0.82 * l * 0.5);
+      ctx.lineTo(px - 0.57 * l * 0.5, py + 0.82 * l * 0.5);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -248,7 +253,7 @@ export function withAlpha(hex, a) {
 // Ull brillant: nucli clar + halo
 export function ember(ctx, x, y, r, color, o = {}) {
   const { slit = 1, tilt = 0, hot = '#fff3d6', halo = 3.2 } = o;
-  glow(ctx, x, y, r * halo, color, 0.85);
+  glow(ctx, x, y, r * halo * 0.8, color, 0.55);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);

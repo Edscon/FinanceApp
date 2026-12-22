@@ -17,13 +17,13 @@ export const PAL = {
   spiritHot: '#f0fdff',
   gold: '#f4bb45',
   moss: '#77895a',
-  rust: '#a85f3e',
+  rust: '#9c624a',
   plum: '#6f4c78',
   blood: '#b8262e',
 };
 
-const L = 0.95; // gruix del contorn principal
-const D = 0.6; // gruix dels detalls
+const L = 0.62; // gruix del contorn principal
+const D = 0.42; // gruix dels detalls
 
 // ---------- Herois ----------
 
@@ -51,8 +51,8 @@ function fanaler(c, s) {
   stroke(c, [[-4.8, -7.6], [-0.5, -6.6], [4.9, -7.4]], { w: 0.75, seed: s + 7, color: PAL.rust, taper: false });
   // Obertura de la cara i ulls
   shape(c, oval(1.7, -10.4, 3.7, 3.3, s + 8, 0.06), { fill: PAL.pit, line: D, seed: s + 8, shade: 0, light: 0, brush: 0 });
-  ember(c, 0.5, -10.4, 0.72, PAL.spirit, { hot: PAL.spiritHot, slit: 1.45, halo: 3.4 });
-  ember(c, 3.2, -10.4, 0.72, PAL.spirit, { hot: PAL.spiritHot, slit: 1.45, halo: 3.4 });
+  ember(c, 0.5, -10.4, 0.58, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  ember(c, 3.2, -10.4, 0.58, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
   // Maneta que agafa el bastó
   shape(c, oval(6.6, -5.6, 1.25, 1.1, s + 9, 0.08, 7), { fill: PAL.pale, line: D, seed: s + 9, shade: 0.3, brush: 0 });
 }
@@ -64,12 +64,12 @@ function fanalerBola(c, s) {
   stroke(c, [[-3.8, -3.2], [-1.6, -1.6], [1.6, -1.5], [3.9, -3.4], [4.4, -6.2], [3.2, -8.8]], { w: 0.55, seed: s + 3, alpha: 0.8 });
   stroke(c, [[-4.9, -6.4], [-0.4, -5.4], [4.6, -6.6]], { w: 0.7, seed: s + 4, color: PAL.rust, taper: false });
   shape(c, oval(1.8, -8.2, 3.2, 2.5, s + 5, 0.06), { fill: PAL.pit, line: D, seed: s + 5, shade: 0, light: 0, brush: 0 });
-  ember(c, 0.8, -8.2, 0.68, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 3.4 });
-  ember(c, 3.1, -8.2, 0.68, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 3.4 });
+  ember(c, 0.8, -8.2, 0.54, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  ember(c, 3.1, -8.2, 0.54, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
 }
 
 // Guilla: una guineu petita i ràpida
-const FOX = '#b06e4c';
+const FOX = '#a8705a';
 function guilla(c, s) {
   // Cua
   shape(c, [[-3, -1.6], [-7.6, -2.4], [-10.8, -6.4], [-10.6, -11.6], [-7.6, -15, 1], [-5.4, -10.6], [-4.2, -5.6]], { fill: FOX, line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 5 });
@@ -89,8 +89,8 @@ function guilla(c, s) {
   // Musell
   shape(c, [[1.2, -12], [6.4, -12.4], [8.8, -10.6, 1], [5.2, -8.5], [1, -8.8]], { fill: PAL.bone, line: 0.5, seed: s + 10, shade: 0.2, brush: 1 });
   shape(c, oval(8.3, -10.8, 0.75, 0.65, s + 11, 0.05, 6), { fill: PAL.ink, line: 0, shade: 0, light: 0, brush: 0 });
-  ember(c, 0.4, -13.2, 0.8, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 3.4 });
-  ember(c, 4.4, -13.4, 0.8, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 3.4 });
+  ember(c, 0.4, -13.2, 0.64, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  ember(c, 4.4, -13.4, 0.64, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
   // Mocador
   stroke(c, [[-4.2, -8.8], [0.2, -7.6], [4.6, -8.4]], { w: 1.2, seed: s + 12, color: '#3f8f9c', taper: false });
   shape(c, [[-3.8, -8.6], [-6.4, -6.4, 1], [-4.2, -5.6]], { fill: '#3f8f9c', line: D, seed: s + 13, shade: 0.3, brush: 0 });
@@ -103,8 +103,8 @@ function guillaBola(c, s) {
   shape(c, [[4.4, -4.2], [6.2, -6.6, 1], [5.9, -3.6]], { fill: PAL.bone, line: 0.4, seed: s + 3, shade: 0.2, brush: 0 });
   shape(c, [[-4.2, -10.4], [-5.4, -13.8, 1], [-1.8, -11.6]], { fill: FOX, line: D, seed: s + 4, shade: 0.4, brush: 0 });
   shape(c, [[1.4, -11.8], [4, -14.2, 1], [4.6, -10.2]], { fill: FOX, line: D, seed: s + 5, shade: 0.4, brush: 0 });
-  ember(c, -0.6, -8, 0.7, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 3.4 });
-  ember(c, 2.6, -8, 0.7, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 3.4 });
+  ember(c, -0.6, -8, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  ember(c, 2.6, -8, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
 }
 
 // Arna: lleugera, amb ales de pols
@@ -129,8 +129,8 @@ function arna(c, s) {
   // Collar i cap
   shape(c, [[-4.6, -9.2], [-3, -7.6, 1], [-1.4, -9], [0, -7.4, 1], [1.4, -9], [3, -7.6, 1], [4.6, -9.2], [3, -11], [-3, -11]], { fill: PAL.bone, line: D, seed: s + 23, shade: 0.3, brush: 1 });
   shape(c, oval(0, -12.6, 4.5, 3.9, s + 24, 0.06, 11), { fill: PAL.pale, line: L, seed: s + 24, shade: 0.45, light: 0.22, brush: 4 });
-  ember(c, -1.8, -12.6, 1.05, PAL.spirit, { hot: PAL.spiritHot, slit: 1.2, halo: 3.2 });
-  ember(c, 1.9, -12.6, 1.05, PAL.spirit, { hot: PAL.spiritHot, slit: 1.2, halo: 3.2 });
+  ember(c, -1.8, -12.6, 0.84, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  ember(c, 1.9, -12.6, 0.84, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
 }
 
 function arnaBola(c, s) {
@@ -141,8 +141,8 @@ function arnaBola(c, s) {
   shape(c, oval(-3.2, -5.2, 0.8, 0.8, s + 4, 0.05, 6), { fill: '#3f8f9c', line: 0, shade: 0, light: 0.3, brush: 0 });
   shape(c, oval(3.4, -5.2, 1.8, 1.8, s + 5, 0.05, 8), { fill: '#2a2832', line: 0.4, seed: s + 5, shade: 0, light: 0, brush: 0 });
   shape(c, oval(3.4, -5.2, 0.8, 0.8, s + 6, 0.05, 6), { fill: '#3f8f9c', line: 0, shade: 0, light: 0.3, brush: 0 });
-  ember(c, -1.2, -9.2, 0.7, PAL.spirit, { hot: PAL.spiritHot, slit: 1.2, halo: 3.2 });
-  ember(c, 1.6, -9.2, 0.7, PAL.spirit, { hot: PAL.spiritHot, slit: 1.2, halo: 3.2 });
+  ember(c, -1.2, -9.2, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  ember(c, 1.6, -9.2, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
   stroke(c, [[-1, -12], [-2.6, -13.8]], { w: 0.5, seed: s + 7 });
   stroke(c, [[1.2, -12], [2.8, -13.8]], { w: 0.5, seed: s + 8 });
 }
@@ -165,8 +165,8 @@ function roc(c, s) {
   shape(c, [[-5.6, -12.2], [-3, -15.4], [0.6, -16.4], [2.4, -15], [-0.4, -13.6], [-3, -11.2]], { fill: PAL.moss, line: 0.5, seed: s + 7, shade: 0.4, brush: 2 });
   // Escletxa amb els ulls
   shape(c, [[-4.2, -8.8, 1], [4.8, -9, 1], [4.4, -5.4, 1], [-3.8, -5.2, 1]], { fill: PAL.pit, line: D, seed: s + 8, shade: 0, light: 0, brush: 0 });
-  ember(c, -1.2, -7.1, 0.85, PAL.spirit, { hot: PAL.spiritHot, slit: 1.3, halo: 3.4 });
-  ember(c, 2.5, -7.1, 0.85, PAL.spirit, { hot: PAL.spiritHot, slit: 1.3, halo: 3.4 });
+  ember(c, -1.2, -7.1, 0.68, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  ember(c, 2.5, -7.1, 0.68, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
   stroke(c, [[0.6, -5.2], [1.4, -2.6], [0.6, -0.6]], { w: 0.5, seed: s + 9, alpha: 0.75 });
   stroke(c, [[-6, -5], [-4.6, -3]], { w: 0.4, seed: s + 10, alpha: 0.6 });
 }
@@ -175,8 +175,8 @@ function rocBola(c, s) {
   shape(c, [[-6.6, -3, 1], [-5.2, -10.6, 1], [0.4, -13.2, 1], [6, -10.2, 1], [6.8, -3.4, 1], [2.6, 0.4, 1], [-3.2, 0.2, 1]], { fill: PAL.stone, line: L * 1.1, seed: s + 1, shade: 0.55, light: 0.2, brush: 7, step: 0.9 });
   shape(c, [[-3.6, -9.6, 1], [0.4, -12, 1], [4, -9.8, 1], [0.6, -8, 1]], { fill: '#a8a298', line: 0.4, seed: s + 2, shade: 0.2, brush: 2 });
   shape(c, [[-3.6, -7, 1], [4, -7.2, 1], [3.6, -4.4, 1], [-3.2, -4.2, 1]], { fill: PAL.pit, line: D, seed: s + 3, shade: 0, light: 0, brush: 0 });
-  ember(c, -1, -5.7, 0.7, PAL.spirit, { hot: PAL.spiritHot, slit: 1.3, halo: 3.4 });
-  ember(c, 2, -5.7, 0.7, PAL.spirit, { hot: PAL.spiritHot, slit: 1.3, halo: 3.4 });
+  ember(c, -1, -5.7, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  ember(c, 2, -5.7, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
   stroke(c, [[-5, -3], [-3.4, -1.4]], { w: 0.4, seed: s + 4, alpha: 0.6 });
 }
 
@@ -431,7 +431,6 @@ function bolet(c, s) {
   shape(c, oval(1.9, -3.9, 1.25, 1.5, s + 10, 0.1, 7), { fill: PAL.pit, line: 0.4, seed: s + 10, shade: 0, light: 0, brush: 0 });
   ember(c, -1.5, -3.7, 0.5, PAL.ember, { hot: PAL.emberHot, halo: 3 });
   ember(c, 2, -3.7, 0.5, PAL.ember, { hot: PAL.emberHot, halo: 3 });
-  stroke(c, [[-0.7, -1.4], [0.2, -1], [1.1, -1.4]], { w: 0.4, seed: s + 11 });
 }
 
 function cargol(c, s) {
@@ -477,7 +476,7 @@ function bomba(c, s) {
   // Cara enfadada
   ember(c, -1.4, -7.6, 1, PAL.ember, { hot: PAL.emberHot, tilt: 0.45, slit: 0.65, halo: 3.2 });
   ember(c, 3, -7.6, 1, PAL.ember, { hot: PAL.emberHot, tilt: -0.45, slit: 0.65, halo: 3.2 });
-  stroke(c, [[-0.8, -4.2], [0.8, -3.5], [2.4, -4.2]], { w: 0.55, seed: s + 6, color: '#ff9a5c' });
+  stroke(c, [[-1.6, -4.3], [-0.5, -3.5, 1], [0.5, -4.4, 1], [1.5, -3.5, 1], [2.7, -4.3]], { w: 0.45, seed: s + 6, color: '#ff9a5c', taper: false });
   // Broc i metxa encesa
   shape(c, [[-1.8, -12.6, 1], [1.8, -12.6, 1], [1.5, -14.4, 1], [-1.5, -14.4, 1]], { fill: PAL.slate, line: D, seed: s + 7, shade: 0.4, brush: 0 });
   stroke(c, [[0, -14.4], [0.5, -16.6], [2.4, -17.8]], { w: 0.8, seed: s + 8, color: '#a07a58', taper: false });

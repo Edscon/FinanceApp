@@ -7,24 +7,30 @@ const dir = path.join(__dirname, '..', 'seguiment');
 const d = JSON.parse(fs.readFileSync(path.join(dir, 'fases.json'), 'utf8'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const ESTAT = { fet: 'Fet', en_curs: 'En curs', pendent: 'Pendent' };
-const fetes = d.fases.filter((f) => f.estat === 'fet').length;
-const total = d.fases.length;
-const actual = d.fases.findIndex((f) => f.estat === 'en_curs');
+// fases.json té tres parts: `pla` (les fases de millora, numerades des de l'1),
+// `idees` (l'última fase, sempre oberta) i `base` (les fases ja tancades de la versió de partida).
+const ESTAT = { fet: 'Fet', en_curs: 'En curs', pendent: 'Pendent', viu: 'Sempre oberta' };
+const fetes = d.pla.filter((f) => f.estat === 'fet').length;
+const total = d.pla.length;
+const actual = d.pla.findIndex((f) => f.estat === 'en_curs');
+const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
-const fase = (f, i) => `
+const llista = (items, cls, titol) => (items && items.length ? `${titol ? `
+      <p class="etq">${titol}</p>` : ''}
+      <ul class="${cls}">${items.map((x) => `
+        <li>${esc(x)}</li>`).join('')}
+      </ul>` : '');
+
+const fase = (f, n) => `
     <li class="fase ${f.estat}">
       <div class="cap">
-        <span class="num">${i}</span>
-        <h2>${esc(f.nom)}</h2>
+        <span class="num">${n}</span>
+        <h3>${esc(f.nom)}</h3>${f.versio ? `
+        <span class="versio">v${esc(f.versio)}</span>` : ''}
         <span class="estat">${ESTAT[f.estat]}</span>
       </div>
-      <p class="resum">${esc(f.resum)}</p>${
-        f.fet.length ? `
-      <ul class="fet">${f.fet.map((x) => `
-        <li>${esc(x)}</li>`).join('')}
-      </ul>` : ''}${
-        f.captures.length ? `
+      <p class="resum">${esc(f.resum)}</p>${llista(f.fet, 'fet', f.estat === 'en_curs' ? 'Fet' : '')}${llista(f.falta, 'falta', 'Falta')}${llista(f.inclou, 'inclou', '')}${
+        f.captures && f.captures.length ? `
       <div class="captures">${f.captures.map((c) => `
         <figure>
           <img src="${esc(c.fitxer)}" alt="${esc(c.peu)}" loading="lazy">
@@ -33,13 +39,23 @@ const fase = (f, i) => `
       </div>` : ''}
     </li>`;
 
+const idees = (f, n) => `
+    <li class="fase viu">
+      <div class="cap">
+        <span class="num">${n}</span>
+        <h3>${esc(f.nom)}</h3>
+        <span class="estat">${ESTAT.viu}</span>
+      </div>
+      <p class="resum">${esc(f.resum)}</p>${f.grups.map((g) => llista(g.items, 'idees', esc(g.titol))).join('')}
+    </li>`;
+
 const html = `<!DOCTYPE html>
 <html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguiment de Rebot</title>
-<meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra les fases del projecte amb el seu estat, què s'ha fet a cadascuna i captures de pantalla del joc. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
+<meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -53,6 +69,7 @@ const html = `<!DOCTYPE html>
     --apagat: #9d978b;
     --brasa: #ff6a3d;
     --esperit: #62eaff;
+    --or: #f4bb45;
     --titol: 'Caveat Brush', 'Fredoka', system-ui, sans-serif;
     --cos: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
@@ -79,8 +96,31 @@ const html = `<!DOCTYPE html>
   .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px; background: #2a2930; color: var(--apagat); font-variant-numeric: tabular-nums; }
   .fet .num { background: var(--esperit); color: var(--fons); }
   .en_curs .num { background: var(--brasa); color: var(--fons); }
-  h2 { font-size: 18px; font-weight: 600; margin: 0; flex: 1; min-width: 0; text-wrap: balance; }
-  .pendent h2 { color: var(--apagat); font-weight: 500; }
+  section.bloc { display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-family: var(--titol); font-weight: 400; font-size: 32px; line-height: 1.1; margin: 0; }
+  .nota { margin: 0; color: var(--apagat); max-width: 62ch; }
+  h3 { font-size: 18px; font-weight: 600; margin: 0; flex: 1; min-width: 0; text-wrap: balance; }
+  .pendent h3 { font-weight: 500; }
+  .versio { flex: none; font-size: 13px; color: var(--apagat); font-variant-numeric: tabular-nums; }
+  .etq { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apagat); }
+  ul.falta, ul.inclou, ul.idees { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  ul.falta li::marker { color: var(--brasa); }
+  ul.inclou { color: var(--apagat); }
+  ul.idees li::marker { color: var(--or); }
+  .fase.viu { border-color: var(--or); }
+  .viu .num { background: var(--or); color: var(--fons); }
+  .viu .estat { border-color: var(--or); color: var(--or); }
+  .viu .resum { color: var(--text); }
+  details.base { border: 1px solid var(--ratlla); border-radius: 10px; }
+  details.base > summary { cursor: pointer; padding: 14px 16px; display: flex; align-items: center; gap: 12px; list-style: none; }
+  details.base > summary::-webkit-details-marker { display: none; }
+  details.base > summary::before { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--apagat); border-bottom: 2px solid var(--apagat); transform: rotate(-45deg); transition: transform 0.15s ease; }
+  details.base[open] > summary::before { transform: rotate(45deg); }
+  details.base > summary:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; border-radius: 10px; }
+  details.base summary b { font-weight: 600; font-size: 18px; flex: 1; }
+  details.base summary span { flex: none; font-size: 13px; font-weight: 500; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--esperit); color: var(--esperit); }
+  details.base .dins { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  @media (prefers-reduced-motion: reduce) { details.base > summary::before { transition: none; } }
   .estat { flex: none; font-size: 13px; font-weight: 500; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--ratlla); color: var(--apagat); }
   .fet .estat { border-color: var(--esperit); color: var(--esperit); }
   .en_curs .estat { border-color: var(--brasa); color: var(--brasa); }
@@ -103,18 +143,30 @@ const html = `<!DOCTYPE html>
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>${actual >= 0 ? `Ara: fase ${actual}, ${esc(d.fases[actual].nom.toLowerCase())}` : 'Totes les fases fetes'}</span>
-      <span>${fetes} de ${total} fases fetes</span>
+      <span>${actual >= 0 ? `Ara: fase ${actual + 1}, ${esc(lower(d.pla[actual].nom))}` : 'Totes les fases del pla fetes'}</span>
+      <span>${fetes} de ${total} fases fetes · versió ${esc(d.versio)}</span>
     </div>
     <div class="barra"><i style="width:${(fetes / total) * 100}%"></i>${actual >= 0 ? `<b style="width:${(1 / total) * 100}%"></b>` : ''}</div>
   </section>${d.joc_url ? `
   <a class="jugar" href="${esc(d.joc_url)}">Juga a l'última versió</a>` : ''}
-  <ol class="fases">${d.fases.map(fase).join('')}
-  </ol>
+  <section class="bloc" aria-labelledby="pla">
+    <h2 id="pla">Pla de millora</h2>
+    <p class="nota">${esc(d.nota_pla)}</p>
+    <ol class="fases">${d.pla.map((f, i) => fase(f, i + 1)).join('')}${idees(d.idees, d.pla.length + 1)}
+    </ol>
+  </section>
+  <details class="base">
+    <summary><b>${esc(d.base.nom)}: el que ja està fet</b><span>${d.base.fases.length} fases fetes</span></summary>
+    <div class="dins">
+      <p class="nota">${esc(d.base.resum)}</p>
+      <ol class="fases">${d.base.fases.map((f, i) => fase(f, i)).join('')}
+      </ol>
+    </div>
+  </details>
   <footer>Actualitzat el ${esc(d.actualitzat)}.</footer>
 </main>
 </body>
 </html>
 `;
 fs.writeFileSync(path.join(dir, 'index.html'), html);
-console.log(`seguiment/index.html · ${fetes}/${total} fases fetes`);
+console.log(`seguiment/index.html · pla ${fetes}/${total} · versió ${d.versio}`);
