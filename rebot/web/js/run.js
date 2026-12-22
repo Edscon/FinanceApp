@@ -73,6 +73,17 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0) {
   };
 }
 
+// Una partida desada es pot reprendre? (el desat pot venir d'una versió vella o estar malmès)
+export function validRun(r, kind) {
+  const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+  return (
+    !!r && typeof r === 'object' && !!KINDS[kind] && !!HEROES[r.hero] && !r.over &&
+    int(r.zone, 0, ZONES.length - 1) && int(r.step, 0, ZONE_LEN) && int(r.level, 0, MAX_LEVEL) && Number.isInteger(r.rs) &&
+    int(r.hp, 1, 99) && int(r.baseMaxHp, 2, 99) && int(r.rooms, 0, 999) && Number.isFinite(r.gold) && Number.isFinite(r.sparks) &&
+    Array.isArray(r.relics) && r.relics.every((id) => RELIC[id]) && !!r.meta && typeof r.meta === 'object' && ['hp', 'atk', 'gold', 'luck', 'aim', 'rest', 'harvest', 'revive'].every((k) => Number.isFinite(r.meta[k]))
+  );
+}
+
 export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, { add: { aim: run.meta.aim } });
 export const maxHpOf = (run) => run.baseMaxHp + modsOf(run).maxHp;
 

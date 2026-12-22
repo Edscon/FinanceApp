@@ -20,6 +20,30 @@ export function store(save) {
   }
 }
 
+// La partida en curs: es desa en entrar a cada sala, per reprendre-la si el sistema tanca l'aplicació
+const RUN_KEY = 'rebot.partida.v1';
+
+export function storeRun(snap) {
+  try {
+    localStorage.setItem(RUN_KEY, JSON.stringify(snap));
+  } catch (_) { /* sense desat, la partida continua igual */ }
+}
+
+export function loadRun() {
+  try {
+    const raw = localStorage.getItem(RUN_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+export function clearRun() {
+  try {
+    localStorage.removeItem(RUN_KEY);
+  } catch (_) { /* res a esborrar */ }
+}
+
 export function wipe() {
   try {
     localStorage.removeItem(KEY);

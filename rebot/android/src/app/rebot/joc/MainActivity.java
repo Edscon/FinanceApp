@@ -1,0 +1,180 @@
+package app.rebot.joc;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.ValueCallback;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Rebot: el joc és una pàgina web empaquetada dins l'aplicació (carpeta assets/web).
+ * Se serveix des d'una adreça https interna perquè els mòduls, el desat i el so funcionin
+ * igual que en un navegador, sense cap connexió a Internet.
+ */
+public class MainActivity extends Activity {
+    private static final String HOST = "rebot.joc";
+    private static final String START = "https://" + HOST + "/index.html";
+    private static final Map<String, String> TYPES = new HashMap<String, String>();
+
+    static {
+        TYPES.put("html", "text/html");
+        TYPES.put("js", "text/javascript");
+        TYPES.put("css", "text/css");
+        TYPES.put("json", "application/json");
+        TYPES.put("woff2", "font/woff2");
+        TYPES.put("png", "image/png");
+        TYPES.put("jpg", "image/jpeg");
+        TYPES.put("svg", "image/svg+xml");
+        TYPES.put("ico", "image/x-icon");
+    }
+
+    private WebView web;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+
+        web = new WebView(this);
+        web.setBackgroundColor(Color.rgb(11, 11, 14));
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setHapticFeedbackEnabled(false);
+        web.setLongClickable(false);
+        web.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                return true; // sense menú de selecció de text
+            }
+        });
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true); // el progrés es desa a localStorage
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setTextZoom(100); // la mida del text no depèn de l'ajust d'accessibilitat del sistema: el joc ja escala sol
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                String scheme = request.getUrl().getScheme();
+                if (!"https".equals(scheme) && !"http".equals(scheme)) return null; // data:, blob:… els resol el mateix WebView
+                if (!HOST.equals(request.getUrl().getHost())) return blocked(); // res no surt a Internet
+                return asset(request.getUrl().getPath());
+            }
+
+            // El joc no surt mai de la seva pàgina. (Sense @Override: el mètode és de l'API 24 i es compila amb la 23.)
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !HOST.equals(request.getUrl().getHost());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !url.startsWith("https://" + HOST + "/");
+            }
+        });
+
+        setContentView(web);
+        web.loadUrl(START);
+    }
+
+    /** Un fitxer del joc, llegit de dins l'aplicació. */
+    private WebResourceResponse asset(String path) {
+        if (path == null || path.isEmpty() || "/".equals(path)) path = "/index.html";
+        if (path.contains("..")) return missing();
+        int dot = path.lastIndexOf('.');
+        String type = dot < 0 ? null : TYPES.get(path.substring(dot + 1).toLowerCase());
+        if (type == null) return missing();
+        try {
+            InputStream in = getAssets().open("web" + path);
+            boolean text = type.startsWith("text/") || type.endsWith("json") || type.endsWith("xml");
+            WebResourceResponse r = new WebResourceResponse(type, text ? "utf-8" : null, in);
+            Map<String, String> headers = new HashMap<String, String>();
+            headers.put("Cache-Control", "no-cache");
+            r.setResponseHeaders(headers);
+            return r;
+        } catch (IOException e) {
+            return missing();
+        }
+    }
+
+    private static WebResourceResponse missing() {
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0]));
+    }
+
+    private static WebResourceResponse blocked() {
+        return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", new HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0]));
+    }
+
+    /** Pantalla completa, sense barres del sistema. */
+    @SuppressWarnings("deprecation")
+    private void immersive() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focus) {
+        super.onWindowFocusChanged(focus);
+        if (focus) immersive();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+        web.resumeTimers();
+        immersive();
+    }
+
+    @Override
+    protected void onPause() {
+        // La pàgina rep l'avís que queda amagada: el joc es posa en pausa i el so calla
+        web.onPause();
+        web.pauseTimers();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        ((android.view.ViewGroup) web.getParent()).removeView(web);
+        web.destroy();
+        super.onDestroy();
+    }
+
+    /** El botó «enrere» tanca panells o posa la pausa; des del campament, surt del joc. */
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("(function(){try{return !!(window.rebotBack&&window.rebotBack())}catch(e){return false}})()", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String handled) {
+                if (!"true".equals(handled)) moveTaskToBack(true);
+            }
+        });
+    }
+}

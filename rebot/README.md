@@ -17,11 +17,12 @@ Dibuix a tinta fet a mà: traç negre irregular, grisos apagats i un sol color q
 | `web/js/sim.js` | Simulació del combat: físiques, torns i mal. Sense DOM, es pot executar amb Node |
 | `web/js/ai.js`, `data.js`, `rooms.js` | Comportament dels enemics i caps finals, fitxes (enemics, objectes, perills) i generació de sales |
 | `web/js/run.js`, `relics.js` | Estructura de la partida (zones, portes, recompenses) i relíquies. També sense DOM |
-| `web/js/meta.js`, `save.js` | Progressió permanent (espurnes, millores, herois, fondària) i desat al dispositiu |
+| `web/js/meta.js`, `save.js` | Progressió permanent (espurnes, millores, herois, fondària) i desat al dispositiu, també de la partida a mitges |
 | `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones |
 | `web/js/audio.js`, `sons.js` | So i música sintetitzats amb WebAudio (cap fitxer d'àudio) i quin so toca a cada cosa que passa |
 | `web/js/ui.js` | Campament (herois, millores, ajustos) i panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
 | `web/js/main.js` | Bucle principal, tacte i connexió entre totes les peces |
+| `android/` | L'aplicació Android: una sola pantalla que mostra el joc, i l'script que en fa l'APK |
 | `tools/` | Eines: bots de prova, captures de pantalla i generador de la web de seguiment |
 | `seguiment/` | Web de seguiment de les fases (`fases.json` és la font) |
 
@@ -41,6 +42,21 @@ El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'ad
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
 Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla`, `?millores=max` i `?fondaria=2` (es poden combinar amb els anteriors).
 `web/icontest.html` ensenya totes les icones, `web/spritetest.html` tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
+
+## Aplicació Android
+
+```bash
+apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23   # un sol cop (Debian/Ubuntu), més un JDK
+android/build.sh                                                                  # → android/dist/rebot-<versió>.apk
+node tools/apk-prova.cjs                                                          # obre el joc de dins l'APK en un navegador de mida mòbil
+node tools/icona.cjs                                                              # torna a dibuixar la icona amb l'art del joc
+```
+
+L'aplicació (`android/src/.../MainActivity.java`) és un WebView a pantalla completa. Els fitxers de `web/` van dins l'APK i se serveixen des d'una adreça interna (`https://rebot.joc/`), sense xarxa: així els mòduls, el desat i el so funcionen igual que al navegador. El botó «enrere» crida `window.rebotBack()`.
+
+- Funciona a partir d'Android 7 (API 24).
+- L'APK se signa amb una clau de proves que es crea al primer `build.sh` (`android/debug.keystore`, fora del repositori). Serveix per instal·lar-lo a mà. Un APK signat amb una altra clau no s'instal·la a sobre de l'anterior: cal desinstal·lar primer, i es perd el progrés. Per publicar a Google Play cal una clau pròpia.
+- No s'ha provat en cap telèfon: l'entorn on s'ha construït no en té. `tools/apk-prova.cjs` comprova el joc empaquetat, no el codi Java.
 
 ## Equilibri
 

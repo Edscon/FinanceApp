@@ -20,7 +20,11 @@
   --esperit: #62eaff;
   --or: #f4bb45;
   /* Unitat de pantalla: l'amplada del joc fa 360 unitats */
-  --u: calc(min(100vw, 100dvh * 0.62) / 360);
+  --u: calc(min(100vw, 100vh * 0.62) / 360);
+}
+/* dvh: l'alçada visible de debò (navegadors del 2022 ençà); si no hi és, vh */
+@supports (height: 100dvh) {
+  :root { --u: calc(min(100vw, 100dvh * 0.62) / 360); }
 }
 
 * { box-sizing: border-box; }
@@ -42,6 +46,7 @@ html, body {
   position: relative;
   height: 100vh;
   height: 100dvh;
+  width: min(100vw, calc(100vh * 0.62));
   width: min(100vw, calc(100dvh * 0.62));
   margin: 0 auto;
 }
@@ -291,6 +296,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  height: clamp(48px, 8.5vh, 84px);
   height: clamp(48px, 8.5dvh, 84px);
   padding: 0 calc(var(--u) * 14);
 }

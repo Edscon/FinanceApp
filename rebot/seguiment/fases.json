@@ -272,14 +272,38 @@
     },
     {
       "nom": "Aplicació Android",
-      "estat": "en_curs",
-      "resum": "Empaquetar el joc en un APK instal·lable, a pantalla completa i amb icona.",
-      "fet": [],
-      "captures": []
+      "estat": "fet",
+      "resum": "El joc empaquetat com a aplicació Android instal·lable (APK de 368 KB), amb icona pròpia i represa de partida.",
+      "fet": [
+        "Aplicació Android: un APK de 368 KB que porta tot el joc a dins i funciona sense connexió. Demana un sol permís, el de vibració.",
+        "Pantalla completa en vertical, sense barres del sistema, i la pantalla no s'apaga mentre jugues.",
+        "El botó «enrere» del telèfon tanca panells i posa la pausa; des del campament, surt del joc.",
+        "Si surts de l'aplicació, el joc es posa en pausa i el so calla. Si Android la tanca a mitja partida, en tornar a obrir-la es reprèn a la sala on eres.",
+        "Icona feta amb l'art del joc, en format adaptatiu (cada telèfon la retalla a la seva manera).",
+        "Si el telèfon va just, el joc baixa sol la resolució del dibuix per mantenir la fluïdesa.",
+        "Es construeix amb un sol script (android/build.sh), sense Android Studio. Funciona a partir d'Android 7.",
+        "Comprovat: l'APK és vàlid i està signat, i el joc de dins arrenca, es juga amb el dit, desa el progrés i no demana res a Internet, provat en un navegador amb mida i tacte de telèfon.",
+        "Límit conegut: en aquest entorn no hi ha cap telèfon ni emulador, així que l'aplicació no s'ha pogut executar en un dispositiu real. Cal instal·lar-la en un Android per confirmar rendiment, so i vibració.",
+        "L'APK va signat amb una clau de proves, vàlida per instal·lar-lo a mà. Per publicar-lo a Google Play caldria una clau pròpia."
+      ],
+      "captures": [
+        {
+          "fitxer": "shots/36-icona.png",
+          "peu": "La icona de l'aplicació."
+        },
+        {
+          "fitxer": "shots/34-apk.jpg",
+          "peu": "El joc de dins l'APK, a mida de telèfon (Pixel 7)."
+        },
+        {
+          "fitxer": "shots/35-represa.jpg",
+          "peu": "Partida represa després de tancar l'aplicació a mitges."
+        }
+      ]
     },
     {
       "nom": "Prova final i lliurament",
-      "estat": "pendent",
+      "estat": "en_curs",
       "resum": "Repàs complet, correccions i versió per instal·lar.",
       "fet": [],
       "captures": []

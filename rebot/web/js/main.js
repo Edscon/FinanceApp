@@ -1,7 +1,7 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
 import { createRoom, step, launch, brake, skill, preview, applyMods, heal, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, toWorld, SPR } from './render.js';
+import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, toWorld, SPR, quality } from './render.js';
 import * as FX from './fx.js';
 import { PAL, sprite, SPRITES, BOIL } from './art.js';
 import { ENEMIES, PROPS, HEROES, TIPS } from './data.js';
@@ -245,7 +245,8 @@ function enter(kind, test = false) {
   const o = {};
   if (test && q.get('enemics')) o.pool = q.get('enemics').split(',').map((t) => [t, 1]);
   if (test && q.get('n')) o.count = +q.get('n');
-  const hp0 = run.hp;
+  // Es desa la partida tal com és abans d'entrar: si l'aplicació es tanca, es reprèn al començament d'aquesta sala
+  if (!test) SAVE.storeRun({ run, kind });
   const r = RUN.enterRoom(run, kind, o);
   const s = createRoom(r.spec);
   s.events.length = 0;
@@ -284,8 +285,23 @@ function enter(kind, test = false) {
   A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
   FX.ring(g.fx, s.hero.x, s.hero.y, 3, 18, PAL.spirit, 0.45, 1.2);
-  // Repòs: el cor recuperat en baixar de zona
-  if (run.hp > hp0) later(0.7, () => onEvent({ t: 'heal', x: g.s.hero.x, y: g.s.hero.y, n: run.hp - hp0 }));
+}
+
+// Reprèn la partida desada, al començament de la sala on es va quedar
+function resumeRun(snap) {
+  UI.hubClose();
+  UI.pauseButton(true, openPause);
+  g.mode = 'run';
+  g.leaving = false;
+  paused = false;
+  run = snap.run;
+  g.run = run;
+  ses.pending = 0;
+  ses.shots = 1; // qui reprèn una partida ja sap llançar: sense gest d'ajuda
+  timers.length = 0;
+  busy = 0;
+  enter(snap.kind);
+  if (g.room.kind !== 'cap') g.banner = { text: 'Partida represa', sub: `${g.room.zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`, t: 0, dur: 1.8, color: PAL.bone };
 }
 
 // Passa a la partida el que ha canviat a la sala
@@ -363,6 +379,7 @@ function openShop() {
 function finish(won, quit = false) {
   run.won = won;
   run.over = true;
+  SAVE.clearRun();
   UI.pauseButton(false);
   if (won) A.play('victory');
   const zone = RUN.ZONES[run.zone];
@@ -909,12 +926,49 @@ function campTick(dt) {
 }
 
 let last = 0;
+// Si el telèfon no arriba a uns 45 fotogrames per segon, es dibuixa a menys resolució (només en pantalles tàctils)
+const perf = { n: 0, sum: 0, wait: 3, on: navigator.maxTouchPoints > 0 && !navigator.webdriver };
+function watchSpeed(raw) {
+  if (!perf.on || manual || paused || raw > 0.25) return;
+  if (perf.wait > 0) {
+    perf.wait -= raw;
+    return;
+  }
+  perf.n++;
+  perf.sum += raw;
+  if (perf.n < 90) return;
+  const avg = perf.sum / perf.n;
+  perf.n = perf.sum = 0;
+  if (avg <= 0.022) return;
+  const now = Math.min(window.devicePixelRatio || 1, quality.cap);
+  const next = now > 2 ? 2 : now > 1.5 ? 1.5 : now > 1 ? 1 : 0;
+  if (!next) {
+    perf.on = false;
+    return;
+  }
+  quality.cap = next;
+  perf.wait = 3;
+  resize(v);
+}
+
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  const raw = (now - last) / 1000 || 0;
+  const dt = Math.min(0.05, raw);
   last = now;
+  watchSpeed(raw);
   if (!manual) tick(dt);
   requestAnimationFrame(frame);
 }
+
+// Botó «enrere» d'Android: tanca panells o posa la pausa. Retorna false si l'aplicació ha de sortir.
+window.rebotBack = () => {
+  if (UI.back()) return true;
+  if (g.mode === 'run' && !run.over) {
+    openPause();
+    return true;
+  }
+  return false;
+};
 
 function tick(dt) {
   const s = g.s;
@@ -1029,7 +1083,22 @@ async function boot() {
   if (['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k))) startRun();
   else {
     ses.first = false;
-    openCamp();
+    // Si hi havia una partida a mitges (el sistema va tancar l'aplicació), es reprèn
+    const snap = SAVE.loadRun();
+    let resumed = false;
+    if (snap && RUN.validRun(snap.run, snap.kind)) {
+      try {
+        resumeRun(snap);
+        resumed = true;
+      } catch (_) {
+        run = null;
+        g.run = null;
+      }
+    }
+    if (!resumed) {
+      SAVE.clearRun();
+      openCamp();
+    }
   }
   window.addEventListener('resize', () => resize(v));
   requestAnimationFrame((t) => {

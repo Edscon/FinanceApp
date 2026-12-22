@@ -141,6 +141,25 @@ export function close(now = false) {
 
 export const isOpen = () => !!current;
 
+// Botó «enrere» del telèfon: tanca el que es pugui tancar. Retorna true si ja ha fet alguna cosa
+// (o si hi ha un panell que no es pot saltar) i false si no hi havia res obert.
+export function back() {
+  if (current) {
+    if (current.back) {
+      A.play('tap');
+      current.back();
+    }
+    return true;
+  }
+  if (camp && camp.tab && !camp.leaving) {
+    A.play('tab');
+    camp.tab = null;
+    hubRefresh();
+    return true;
+  }
+  return false;
+}
+
 function relicCard(r, right = null) {
   const c = el('button', `carta r${r.rar || 0}`);
   c.type = 'button';
@@ -593,7 +612,7 @@ export function settings(o) {
   body.append(button(o.run ? 'Continua' : 'Torna', done(o.onClose)));
   if (o.run) body.append(sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit)));
   else body.append(sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset)));
-  show(body, 'fosc');
+  show(body, 'fosc').back = done(o.onClose);
 }
 
 // Final de partida

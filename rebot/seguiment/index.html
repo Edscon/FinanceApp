@@ -68,10 +68,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>Ara: fase 8, aplicació android</span>
-      <span>8 de 10 fases fetes</span>
+      <span>Ara: fase 9, prova final i lliurament</span>
+      <span>9 de 10 fases fetes</span>
     </div>
-    <div class="barra"><i style="width:80%"></i><b style="width:10%"></b></div>
+    <div class="barra"><i style="width:90%"></i><b style="width:10%"></b></div>
   </section>
   <ol class="fases">
     <li class="fase fet">
@@ -364,19 +364,45 @@
         </figure>
       </div>
     </li>
-    <li class="fase en_curs">
+    <li class="fase fet">
       <div class="cap">
         <span class="num">8</span>
         <h2>Aplicació Android</h2>
-        <span class="estat">En curs</span>
+        <span class="estat">Fet</span>
       </div>
-      <p class="resum">Empaquetar el joc en un APK instal·lable, a pantalla completa i amb icona.</p>
+      <p class="resum">El joc empaquetat com a aplicació Android instal·lable (APK de 368 KB), amb icona pròpia i represa de partida.</p>
+      <ul class="fet">
+        <li>Aplicació Android: un APK de 368 KB que porta tot el joc a dins i funciona sense connexió. Demana un sol permís, el de vibració.</li>
+        <li>Pantalla completa en vertical, sense barres del sistema, i la pantalla no s'apaga mentre jugues.</li>
+        <li>El botó «enrere» del telèfon tanca panells i posa la pausa; des del campament, surt del joc.</li>
+        <li>Si surts de l'aplicació, el joc es posa en pausa i el so calla. Si Android la tanca a mitja partida, en tornar a obrir-la es reprèn a la sala on eres.</li>
+        <li>Icona feta amb l'art del joc, en format adaptatiu (cada telèfon la retalla a la seva manera).</li>
+        <li>Si el telèfon va just, el joc baixa sol la resolució del dibuix per mantenir la fluïdesa.</li>
+        <li>Es construeix amb un sol script (android/build.sh), sense Android Studio. Funciona a partir d'Android 7.</li>
+        <li>Comprovat: l'APK és vàlid i està signat, i el joc de dins arrenca, es juga amb el dit, desa el progrés i no demana res a Internet, provat en un navegador amb mida i tacte de telèfon.</li>
+        <li>Límit conegut: en aquest entorn no hi ha cap telèfon ni emulador, així que l'aplicació no s'ha pogut executar en un dispositiu real. Cal instal·lar-la en un Android per confirmar rendiment, so i vibració.</li>
+        <li>L'APK va signat amb una clau de proves, vàlida per instal·lar-lo a mà. Per publicar-lo a Google Play caldria una clau pròpia.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/36-icona.png" alt="La icona de l'aplicació." loading="lazy">
+          <figcaption>La icona de l'aplicació.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/34-apk.jpg" alt="El joc de dins l'APK, a mida de telèfon (Pixel 7)." loading="lazy">
+          <figcaption>El joc de dins l'APK, a mida de telèfon (Pixel 7).</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/35-represa.jpg" alt="Partida represa després de tancar l'aplicació a mitges." loading="lazy">
+          <figcaption>Partida represa després de tancar l'aplicació a mitges.</figcaption>
+        </figure>
+      </div>
     </li>
-    <li class="fase pendent">
+    <li class="fase en_curs">
       <div class="cap">
         <span class="num">9</span>
         <h2>Prova final i lliurament</h2>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
       <p class="resum">Repàs complet, correccions i versió per instal·lar.</p>
     </li>

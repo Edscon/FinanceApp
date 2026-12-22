@@ -214,6 +214,28 @@ test('la fondària s’obre guanyant i fa els enemics més durs', () => {
   assert.deepEqual(META.levelInfo(4), { hp: 120, more: 2, escort: 1, sparks: 100 });
 });
 
+test('una partida a mitges es pot reprendre a la mateixa sala', () => {
+  const run = RUN.newRun(77, 'guilla', { atk: 2 }, 1);
+  RUN.enterRoom(run, 'combat');
+  RUN.addRelic(run, 'pedra');
+  run.gold = 23;
+  // El que es desa abans d'entrar a la sala següent
+  const snap = JSON.parse(JSON.stringify({ run, kind: 'hard' }));
+  assert.equal(RUN.validRun(snap.run, snap.kind), true);
+  const a = RUN.enterRoom(run, 'hard').spec;
+  const b = RUN.enterRoom(snap.run, snap.kind).spec;
+  assert.deepEqual(b.enemies, a.enemies);
+  assert.deepEqual(b.props, a.props);
+  assert.deepEqual([snap.run.zone, snap.run.step, snap.run.gold, snap.run.relics, snap.run.level], [run.zone, run.step, 23, ['pedra'], 1]);
+  // Desats que no es poden reprendre
+  assert.equal(RUN.validRun(null, 'combat'), false);
+  assert.equal(RUN.validRun({ ...snap.run, hero: 'ningú' }, 'combat'), false);
+  assert.equal(RUN.validRun({ ...snap.run, relics: ['inventada'] }, 'combat'), false);
+  assert.equal(RUN.validRun({ ...snap.run, zone: 9 }, 'combat'), false);
+  assert.equal(RUN.validRun({ ...snap.run, over: true }, 'combat'), false);
+  assert.equal(RUN.validRun(snap.run, 'inventada'), false);
+});
+
 test('una partida desada malmesa es repara', () => {
   const s = META.normalize({ sparks: -5, up: { vida: 99, inventada: 3 }, heroes: ['guilla', 'ningú'], hero: 'ningú', stats: { runs: 'x' } });
   assert.equal(s.sparks, 0);

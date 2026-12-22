@@ -25,8 +25,11 @@ export function createView(cv) {
   return { cv, ctx: cv.getContext('2d', { alpha: false }), W: 0, H: 0, dpr: 1, S: 1, ox: 0, oy: 0, u: 1, top: 0, bot: 0, bg: null, light: null, theme: THEMES.cripta, room: null, anim: new Map(), stains: [], rot: 0 };
 }
 
+// Resolució màxima del dibuix (píxels per punt). Es pot abaixar si el dispositiu va just.
+export const quality = { cap: 3 };
+
 export function resize(v) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const dpr = Math.min(window.devicePixelRatio || 1, quality.cap);
   const W = v.cv.clientWidth || window.innerWidth;
   const H = v.cv.clientHeight || window.innerHeight;
   v.cv.width = Math.round(W * dpr);
