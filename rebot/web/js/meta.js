@@ -67,6 +67,13 @@ export function pickHero(save, id) {
   return true;
 }
 
+// Hi ha alguna millora o algun heroi que es pugui pagar ara mateix?
+export const affordable = (save) =>
+  UPGRADES.some((u) => {
+    const c = costOf(save, u.id);
+    return c !== null && c <= save.sparks;
+  }) || HERO_IDS.some((id) => !save.heroes.includes(id) && HEROES[id].cost <= save.sparks);
+
 // Fondària: cada victòria a la més fonda que tens oberta n'obre una altra
 export function setLevel(save, n) {
   if (!Number.isInteger(n) || n < 0 || n > save.depth) return false;

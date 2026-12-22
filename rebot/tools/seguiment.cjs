@@ -22,23 +22,33 @@ const llista = (items, cls, titol) => (items && items.length ? `${titol ? `
         <li>${esc(x)}</li>`).join('')}
       </ul>` : '');
 
-const fase = (f, n) => `
-    <li class="fase ${f.estat}">
+const captures = (f) => (f.captures && f.captures.length ? `
+      <div class="captures">${f.captures.map((c) => `
+        <figure>
+          <img src="${esc(c.fitxer)}" alt="${esc(c.peu)}" loading="lazy">
+          <figcaption>${esc(c.peu)}</figcaption>
+        </figure>`).join('')}
+      </div>` : '');
+
+// Les fases fetes es pleguen, perquè la que està en curs es vegi de seguida
+const fase = (f, n, id = '') => {
+  const cos = `${llista(f.fet, 'fet', f.estat === 'en_curs' ? 'Fet' : '')}${llista(f.falta, 'falta', 'Falta')}${llista(f.inclou, 'inclou', '')}${captures(f)}`;
+  const n_fet = (f.fet || []).length;
+  const n_cap = (f.captures || []).length;
+  return `
+    <li class="fase ${f.estat}"${id ? ` id="${id}"` : ''}>
       <div class="cap">
         <span class="num">${n}</span>
         <h3>${esc(f.nom)}</h3>${f.versio ? `
         <span class="versio">v${esc(f.versio)}</span>` : ''}
         <span class="estat">${ESTAT[f.estat]}</span>
       </div>
-      <p class="resum">${esc(f.resum)}</p>${llista(f.fet, 'fet', f.estat === 'en_curs' ? 'Fet' : '')}${llista(f.falta, 'falta', 'Falta')}${llista(f.inclou, 'inclou', '')}${
-        f.captures && f.captures.length ? `
-      <div class="captures">${f.captures.map((c) => `
-        <figure>
-          <img src="${esc(c.fitxer)}" alt="${esc(c.peu)}" loading="lazy">
-          <figcaption>${esc(c.peu)}</figcaption>
-        </figure>`).join('')}
-      </div>` : ''}
+      <p class="resum">${esc(f.resum)}</p>${f.estat === 'fet' && cos ? `
+      <details class="detall">
+        <summary>Què s'ha fet${n_cap ? ` i ${n_cap} captures` : ''}</summary>${cos}
+      </details>` : cos}
     </li>`;
+};
 
 const idees = (f, n) => `
     <li class="fase viu">
@@ -112,6 +122,14 @@ const html = `<!DOCTYPE html>
   .viu .num { background: var(--or); color: var(--fons); }
   .viu .estat { border-color: var(--or); color: var(--or); }
   .viu .resum { color: var(--text); }
+  .progres a { color: inherit; text-decoration: underline; text-decoration-color: var(--brasa); text-underline-offset: 4px; }
+  .progres a:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; }
+  .fase { scroll-margin-top: 12px; }
+  details.detall { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  details.detall > summary { cursor: pointer; color: var(--esperit); font-size: 14px; font-weight: 500; padding: 2px 0; width: fit-content; }
+  details.detall > summary:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; }
+  details.detall[open] > summary { margin-bottom: 8px; }
+  details.detall > ul { margin-bottom: 8px; }
   details.base { border: 1px solid var(--ratlla); border-radius: 10px; }
   details.base > summary { cursor: pointer; padding: 14px 16px; display: flex; align-items: center; gap: 12px; list-style: none; }
   details.base > summary::-webkit-details-marker { display: none; }
@@ -144,7 +162,7 @@ const html = `<!DOCTYPE html>
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>${actual >= 0 ? `Ara: fase ${actual + 1}, ${esc(lower(d.pla[actual].nom))}` : seguent >= 0 ? `Següent: fase ${seguent + 1}, ${esc(lower(d.pla[seguent].nom))}` : 'Totes les fases del pla fetes'}</span>
+      <span>${actual >= 0 ? `<a href="#fase-${actual + 1}">Ara: fase ${actual + 1}, ${esc(lower(d.pla[actual].nom))}</a>` : seguent >= 0 ? `Següent: fase ${seguent + 1}, ${esc(lower(d.pla[seguent].nom))}` : 'Totes les fases del pla fetes'}</span>
       <span>${fetes} de ${total} fases fetes · versió ${esc(d.versio)}</span>
     </div>
     <div class="barra"><i style="width:${(fetes / total) * 100}%"></i>${actual >= 0 ? `<b style="width:${(1 / total) * 100}%"></b>` : ''}</div>
@@ -153,7 +171,7 @@ const html = `<!DOCTYPE html>
   <section class="bloc" aria-labelledby="pla">
     <h2 id="pla">Pla de millora</h2>
     <p class="nota">${esc(d.nota_pla)}</p>
-    <ol class="fases">${d.pla.map((f, i) => fase(f, i + 1)).join('')}${idees(d.idees, d.pla.length + 1)}
+    <ol class="fases">${d.pla.map((f, i) => fase(f, i + 1, `fase-${i + 1}`)).join('')}${idees(d.idees, d.pla.length + 1)}
     </ol>
   </section>
   <details class="base">

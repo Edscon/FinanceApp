@@ -40,6 +40,7 @@ node tools/proves.mjs                                     # proves de les regles
 node tools/partida.mjs 30 0.5                             # 30 partides senceres amb un bot d'habilitat mitjana
 node tools/equilibri.mjs 60 10                            # informe d'equilibri (triga uns 15 minuts)
 node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
+tools/regressio.sh                                        # tots els guions de prova, un darrere l'altre (uns 10 minuts)
 node tools/so.cjs                                         # mesura el nivell de cada so i de cada música
 ```
 

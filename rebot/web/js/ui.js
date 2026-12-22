@@ -159,7 +159,7 @@ function relicCard(r, right = null) {
 }
 
 // Tria una relíquia d'entre unes quantes
-export function relicChoice({ title = 'Tria una relíquia', sub = 'Només te’n pots endur una.', relics, skip = 0, onPick, onSkip }) {
+export function relicChoice({ title = 'Tria una relíquia', sub = 'Només te’n pots endur una.', relics, owned = [], skip = 0, onPick, onSkip }) {
   const body = el('div', 'cos');
   body.append(el('h2', 'titol', title), el('p', 'sub', sub));
   let done = false;
@@ -189,7 +189,19 @@ export function relicChoice({ title = 'Tria una relíquia', sub = 'Només te’n
     }, 'fluix');
     body.append(b);
   }
+  body.append(ownedRow(owned));
   show(body);
+}
+
+// El que ja portes, per triar o comprar sabent amb què combina (buit si no portes res)
+function ownedRow(ids, row = el('div', 'portes')) {
+  row.textContent = '';
+  row.hidden = !ids.length;
+  if (ids.length) {
+    row.append(el('span', null, 'Ja portes'));
+    for (const id of ids.slice(-9)) row.append(iconEl(id, 22));
+  }
+  return row;
 }
 
 // Llista de les relíquies que portes (es pot fer córrer amb el dit)
@@ -202,15 +214,16 @@ export function relicList({ relics, onClose }) {
     c.style.setProperty('--i', Math.min(i, 6));
     list.append(c);
   });
-  body.append(list, button('Torna', () => {
+  const leave = () => {
     close();
     if (onClose) onClose();
-  }));
-  show(body);
+  };
+  body.append(list, button('Torna', leave));
+  show(body).back = leave;
 }
 
 // Botiga: `items` = [{ relic | heal, price, sold }]
-export function shop({ items, gold, full, onBuy, onClose }) {
+export function shop({ items, gold, full, owned, onBuy, onClose }) {
   const body = el('div', 'cos');
   const purse = el('p', 'sub bossa');
   body.append(el('h2', 'titol', 'Botiga'), purse);
@@ -226,7 +239,9 @@ export function shop({ items, gold, full, onBuy, onClose }) {
       if (it.sold) tag.append('Venut');
       else tag.append(String(it.price), iconEl('coin', 17));
     }
+    if (owned) ownedRow(owned(), mine);
   };
+  const mine = el('div', 'portes');
   items.forEach((it, i) => {
     const r = it.relic ? RELIC[it.relic] : { id: 'pocio', icon: 'heart', name: 'Poció', desc: 'Recupera un cor.' };
     const tag = el('div', 'preu');
@@ -251,7 +266,7 @@ export function shop({ items, gold, full, onBuy, onClose }) {
   body.append(button('Surt', () => {
     close();
     if (onClose) onClose();
-  }));
+  }), mine);
   refresh();
   show(body);
 }
@@ -557,6 +572,22 @@ export function settings(o) {
     note.append(el('b', null, o.note[0]), ` ${o.note[1]}`);
     body.append(note);
   }
+  if (o.relics && o.relics.length) {
+    // Les relíquies de la partida: tocar-les n'obre la llista amb el que fa cadascuna
+    const rel = el('button', 'resum motxilla');
+    rel.type = 'button';
+    frame(rel, { fill: '#1c1b21', seed: 19 });
+    const icons = el('div', 'reliquies');
+    for (const id of o.relics.slice(-8)) icons.append(iconEl(id, 24));
+    const cap = el('div', 'fila');
+    cap.append(el('span', null, 'Relíquies'), el('b', null, String(o.relics.length)));
+    rel.append(cap, icons);
+    rel.addEventListener('click', () => {
+      A.play('tap');
+      o.onRelics();
+    });
+    body.append(rel);
+  }
   const box = el('div', 'resum');
   frame(box, { fill: '#1c1b21', seed: 23 });
   for (const [k, label] of [['so', 'So'], ['musica', 'Música'], ['vibra', 'Vibració']]) {
@@ -599,35 +630,72 @@ export function settings(o) {
   show(body, 'fosc').back = done(o.onClose);
 }
 
-// Final de partida
-export function ending({ won, title, sub, note, stats, relics, sparks, onDone }) {
+// Final de partida: l'heroi, fins on has arribat, les xifres i les espurnes.
+// `path` = { zones: [noms], len, zone, step }; `stats` = [[xifra, etiqueta]]
+export function ending({ won, title, sub, note, hero, path, stats, relics, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
+  if (hero) {
+    const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
+    fig.append(spriteEl(hero, 78));
+    body.append(fig);
+  }
   body.append(el('h2', `titol gran ${won ? 'guany' : 'derrota'}`, title), el('p', 'sub', sub));
   if (note) body.append(el('p', 'avis', note));
+  if (path) {
+    // Un punt per sala i un rombe per cada cap final
+    const way = el('div', 'cami');
+    path.zones.forEach((name, z) => {
+      const part = el('div', `tram${z === path.zone && !won ? ' ara' : ''}`);
+      const dots = el('div', 'punts');
+      for (let i = 0; i < path.len; i++) {
+        const done = won || z < path.zone || (z === path.zone && i < path.step - 1);
+        const here = !won && z === path.zone && i === path.step - 1;
+        dots.append(el('i', `${i === path.len - 1 ? 'cap ' : ''}${done ? 'fet' : here ? 'aqui' : ''}`));
+      }
+      part.append(dots, el('span', null, name));
+      way.append(part);
+    });
+    body.append(way);
+  }
   const box = el('div', 'resum');
   frame(box, { fill: '#1c1b21', seed: 41 });
-  for (const [k, val] of stats) {
-    const row = el('div', 'fila');
-    row.append(el('span', null, k), el('b', null, String(val)));
-    box.append(row);
+  const grid = el('div', 'xifres');
+  for (const [val, k] of stats) {
+    const cell = el('div', 'xifra');
+    cell.append(el('b', null, String(val)), el('span', null, k));
+    grid.append(cell);
   }
+  box.append(grid);
   if (relics.length) {
     const rr = el('div', 'reliquies');
     for (const id of relics) rr.append(iconEl(id, 26));
     box.append(rr);
   }
   const sp = el('div', 'fila espurnes');
-  const val = el('b', null, `+${sparks}`);
-  val.append(iconEl('spark', 22));
+  const num = el('span', null, '+0');
+  const val = el('b');
+  val.append(num, iconEl('spark', 22));
   sp.append(el('span', null, 'Espurnes guanyades'), val);
   box.append(sp);
+  if (tip) box.append(el('p', 'consell', tip));
   body.append(box);
+  // Les espurnes pugen comptant; sense animacions, surten de cop
+  const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t0 = performance.now();
+  const count = () => {
+    const k = calm ? 1 : Math.min(1, (performance.now() - t0 - 350) / 700);
+    num.textContent = `+${Math.round(sparks * Math.max(0, k) ** 0.6)}`;
+    if (k < 1 && num.isConnected) requestAnimationFrame(count);
+  };
+  requestAnimationFrame(count);
   let done = false;
-  body.append(button('Torna al campament', () => {
+  const leave = (fn) => () => {
     if (done) return;
     done = true;
     close();
-    onDone();
-  }));
+    fn();
+  };
+  body.append(button('Torna al campament', leave(onDone)));
+  if (onAgain) body.append(button('Torna a baixar', leave(onAgain), 'fluix'));
   show(body, 'fosc');
 }

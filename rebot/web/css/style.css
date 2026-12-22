@@ -82,6 +82,15 @@ html, body {
 }
 .vel.fosc { background: rgba(6, 5, 9, 0.86); }
 .vel.on { opacity: 1; }
+/* El contingut d'un panell entra esglaonat, de dalt a baix (les targetes tenen la seva pròpia entrada) */
+@keyframes entra { from { opacity: 0; transform: translateY(calc(var(--u) * 9)); } }
+.vel .cos > :not(.carta):not(.rotlle) { animation: entra 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.vel .cos > :nth-child(2):not(.carta) { animation-delay: 40ms; }
+.vel .cos > :nth-child(3):not(.carta) { animation-delay: 80ms; }
+.vel .cos > :nth-child(4):not(.carta) { animation-delay: 120ms; }
+.vel .cos > :nth-child(5):not(.carta) { animation-delay: 160ms; }
+.vel .cos > :nth-child(6):not(.carta) { animation-delay: 200ms; }
+.vel .cos > :nth-child(n + 7):not(.carta) { animation-delay: 240ms; }
 
 .cos {
   width: 100%;
@@ -255,7 +264,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vel, .carta, .boto { transition: none; animation: none; }
+  .vel, .carta, .boto, .vel .cos > * { transition: none; animation: none; }
 }
 
 .cos.llista { max-height: 100%; }
@@ -594,4 +603,34 @@ button {
 .fondaria .pas { position: relative; flex: none; padding: calc(var(--u) * 10) calc(var(--u) * 8); cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease; }
 .fondaria .pas:active { transform: scale(0.85); }
 .fondaria .pas:disabled { opacity: 0.2; cursor: default; }
+/* Final de partida */
+.final .figura { display: flex; justify-content: center; margin-bottom: calc(var(--u) * -6); }
+.final .figura.derrota { filter: grayscale(0.85) brightness(0.7); }
+.final .figura.guany { filter: drop-shadow(0 0 calc(var(--u) * 10) rgba(244, 187, 69, 0.35)); }
+.cami { display: flex; justify-content: center; gap: calc(var(--u) * 14); margin: calc(var(--u) * 2) 0 calc(var(--u) * 10); }
+.tram { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 10.5); color: #6f6a62; }
+.tram.ara { color: var(--text); }
+.punts { display: flex; align-items: center; gap: calc(var(--u) * 4); }
+.punts i { width: calc(var(--u) * 6); height: calc(var(--u) * 6); border-radius: 50%; background: #35333b; }
+.punts i.cap { width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: calc(var(--u) * 1); transform: rotate(45deg); margin-left: calc(var(--u) * 1); }
+.punts i.fet { background: #a9a295; }
+.punts i.aqui { background: #ff6a3d; box-shadow: 0 0 0 calc(var(--u) * 2.5) rgba(255, 106, 61, 0.22); }
+.final .guany ~ .cami .punts i.fet { background: var(--or); }
+.xifres { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 4); }
+.xifra { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); min-width: 0; }
+.xifra b { font-family: 'Caveat Brush', 'Fredoka', sans-serif; font-weight: 400; font-size: calc(var(--u) * 30); line-height: 1; color: var(--text); }
+.xifra span { font-size: calc(var(--u) * 11); color: var(--apagat); text-align: center; line-height: 1.15; }
+.final .reliquies { justify-content: center; padding-top: calc(var(--u) * 6); }
+.final .consell { margin: 0; text-align: right; font-size: calc(var(--u) * 12); color: var(--esperit); }
+.final .boto.fluix { margin-top: calc(var(--u) * 2); }
+/* El que ja portes, a la tria de relíquia */
+.portes { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: calc(var(--u) * 5); margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 12); color: var(--apagat); }
+.portes span { margin-right: calc(var(--u) * 3); }
+.portes[hidden] { display: none; }
+.portes .icona { opacity: 0.85; }
+/* Relíquies a la pausa */
+.resum.motxilla { width: 100%; cursor: pointer; gap: calc(var(--u) * 4); padding: calc(var(--u) * 10) calc(var(--u) * 20) calc(var(--u) * 12); text-align: left; font: inherit; color: inherit; }
+.resum.motxilla .fila { min-height: 0; color: var(--text); font-size: calc(var(--u) * 16); }
+.resum.motxilla .reliquies { padding-top: 0; }
+.resum.motxilla:active { transform: scale(0.98); }
 .final .avis { margin: calc(var(--u) * -4) 0 calc(var(--u) * 10); text-align: center; font-size: calc(var(--u) * 13); font-weight: 500; color: #ff9a72; }

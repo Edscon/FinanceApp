@@ -84,7 +84,7 @@ module.exports = async (page, shot) => {
     await page.click('.ajustos .boto.fluix');
     await page.waitForTimeout(700);
     must(await page.locator('.final').count(), 'no surt el resum en abandonar');
-    await page.click('.final .boto');
+    await page.click('.final .boto:not(.fluix)');
     await page.waitForTimeout(800);
     const s = await R(() => [window.rebot.g.mode, window.rebot.save.stats.runs, window.rebot.A.state().want]);
     must(s[0] === 'camp' && s[1] === 1 && s[2] === 'camp', `no ha tornat bé al campament: ${JSON.stringify(s)}`);

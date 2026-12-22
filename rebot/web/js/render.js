@@ -8,6 +8,8 @@ import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN } from './run.js';
 
+// Sense animacions si el sistema ho demana
+const CALM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PADX = WALL + 2;
 const PADT = WALL_TOP + 2;
 const PADB = WALL + 2;
@@ -212,8 +214,32 @@ export function draw(v, g) {
   vignette(v, g);
   if (g.fade > 0) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = withAlpha(v.theme.out, g.fade);
-    ctx.fillRect(0, 0, v.cv.width, v.cv.height);
+    const W = v.cv.width;
+    const H = v.cv.height;
+    if (g.iris && !CALM) {
+      // Canvi de sala: un cercle que es tanca sobre la porta i s'obre sobre l'heroi
+      const cx = v.ox + g.iris.x * v.S;
+      const cy = v.oy + g.iris.y * v.S;
+      const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+      const r = far * (1 - g.fade) ** 2;
+      ctx.fillStyle = v.theme.out;
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.arc(cx, cy, r, 0, TAU, true);
+      ctx.fill('evenodd');
+      if (r > 1) {
+        const soft = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r);
+        soft.addColorStop(0, withAlpha(v.theme.out, 0));
+        soft.addColorStop(1, withAlpha(v.theme.out, 0.9));
+        ctx.fillStyle = soft;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, TAU);
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = withAlpha(v.theme.out, g.fade);
+      ctx.fillRect(0, 0, W, H);
+    }
   }
   hud(v, g);
   if (g.demo) demo(v, g);
@@ -820,8 +846,9 @@ function hud(v, g) {
   }
   const cy = Math.round(v.top * 0.56);
   // Cors
-  const hs = 23 * u;
+  // Amb més de quatre cors es fan més petits, perquè no trepitgin el centre del marcador
   const n = Math.ceil(s.hero.maxHp / 2);
+  const hs = Math.round(Math.min(23, 98 / n) * u);
   const jig = g.hurtT > 0 ? Math.sin(g.hurtT * 60) * 3 * u * g.hurtT : 0;
   for (let i = 0; i < n; i++) {
     const left = s.hero.hp - i * 2;
@@ -859,34 +886,51 @@ function hud(v, g) {
   if (boss) {
     ctx.fillStyle = withAlpha('#ffb59c', 0.95);
     ctx.fillText(g.bossName || '', W / 2, cy - 9 * u);
-    const bw = 118 * u;
-    const bh = 7 * u;
+    const bw = 120 * u;
+    const bh = 5 * u;
     const bx = Math.round(W / 2 - bw / 2);
-    const bby = Math.round(cy + 5 * u);
+    const bby = Math.round(cy + 6 * u);
+    const left = clamp(boss.hp / boss.maxHp, 0, 1);
     ctx.fillStyle = INK;
-    ctx.fillRect(bx - 2 * u, bby - 2 * u, bw + 4 * u, bh + 4 * u);
-    ctx.fillStyle = '#3a2226';
+    ctx.fillRect(bx - 1.2 * u, bby - 1.2 * u, bw + 2.4 * u, bh + 2.4 * u);
+    ctx.fillStyle = '#33201f';
     ctx.fillRect(bx, bby, bw, bh);
     ctx.fillStyle = PAL.ember;
-    ctx.fillRect(bx, bby, bw * clamp(boss.hp / boss.maxHp, 0, 1), bh);
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fillRect(bx, bby, bw * clamp(boss.hp / boss.maxHp, 0, 1), bh * 0.35);
+    ctx.fillRect(bx, bby, bw * left, bh);
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.fillRect(bx, bby, bw * left, bh * 0.35);
+    // Marques a cada quart, per llegir d'un cop d'ull quant queda
+    ctx.fillStyle = withAlpha(INK, 0.55);
+    for (const q of [0.25, 0.5, 0.75]) ctx.fillRect(Math.round(bx + bw * q - 0.5 * u), bby, Math.max(1, Math.round(u)), bh);
   } else {
     ctx.fillStyle = withAlpha(PAL.pale, 0.78);
     ctx.fillText(g.label || '', W / 2, run ? cy - 8 * u : cy);
     if (run) {
-      const gap = 13 * u;
+      const gap = 15 * u;
       const x0 = W / 2 - (gap * (ZONE_LEN - 1)) / 2;
       const py = cy + 9 * u;
-      ctx.strokeStyle = withAlpha(PAL.pale, 0.25);
-      ctx.lineWidth = 1.2 * u;
+      const at = clamp(run.step - 1, 0, ZONE_LEN - 1);
+      // El tros ja fet, clar; el que queda, apagat
+      ctx.lineWidth = 1 * u;
+      ctx.strokeStyle = withAlpha(PAL.pale, 0.2);
       ctx.beginPath();
       ctx.moveTo(x0, py);
       ctx.lineTo(x0 + gap * (ZONE_LEN - 1), py);
       ctx.stroke();
+      ctx.strokeStyle = withAlpha(PAL.pale, 0.7);
+      ctx.beginPath();
+      ctx.moveTo(x0, py);
+      ctx.lineTo(x0 + gap * at, py);
+      ctx.stroke();
       for (let i = 0; i < ZONE_LEN; i++) {
         const px = x0 + gap * i;
-        const cur = i === run.step - 1;
+        const cur = i === at;
+        if (cur) {
+          ctx.fillStyle = withAlpha(v.theme.accent, 0.2 + 0.08 * Math.sin(g.time * 3));
+          ctx.beginPath();
+          ctx.arc(px, py, 7.5 * u, 0, TAU);
+          ctx.fill();
+        }
         if (i === ZONE_LEN - 1) {
           const cs2 = (cur ? 15 : 12) * u;
           ctx.globalAlpha = cur ? 1 : 0.7;
@@ -895,10 +939,10 @@ function hud(v, g) {
           continue;
         }
         ctx.beginPath();
-        ctx.arc(px, py, (cur ? 4.2 : 2.6) * u, 0, TAU);
-        ctx.fillStyle = cur ? v.theme.accent : i < run.step - 1 ? PAL.pale : '#3b3942';
+        ctx.arc(px, py, (cur ? 4 : 2.6) * u, 0, TAU);
+        ctx.fillStyle = cur ? v.theme.accent : i < at ? PAL.pale : '#3b3942';
         ctx.fill();
-        ctx.lineWidth = 1.4 * u;
+        ctx.lineWidth = 1 * u;
         ctx.strokeStyle = INK;
         ctx.stroke();
       }

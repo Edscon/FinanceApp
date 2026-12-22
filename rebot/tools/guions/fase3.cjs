@@ -144,7 +144,7 @@ module.exports = async (page, shot) => {
     await settle(130);
     if (!(await page.locator('.resum').count())) throw new Error('no surt el resum de la partida');
     await shot('16-resum.jpg');
-    await page.locator('.final .boto').click();
+    await page.locator('.final .boto:not(.fluix)').click();
     await page.waitForTimeout(400);
     await R(() => window.rebot.steps(60));
     // El resum torna al campament, amb les espurnes guanyades; des d'allà es comença de zero

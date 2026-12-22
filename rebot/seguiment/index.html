@@ -60,6 +60,14 @@
   .viu .num { background: var(--or); color: var(--fons); }
   .viu .estat { border-color: var(--or); color: var(--or); }
   .viu .resum { color: var(--text); }
+  .progres a { color: inherit; text-decoration: underline; text-decoration-color: var(--brasa); text-underline-offset: 4px; }
+  .progres a:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; }
+  .fase { scroll-margin-top: 12px; }
+  details.detall { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  details.detall > summary { cursor: pointer; color: var(--esperit); font-size: 14px; font-weight: 500; padding: 2px 0; width: fit-content; }
+  details.detall > summary:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; }
+  details.detall[open] > summary { margin-bottom: 8px; }
+  details.detall > ul { margin-bottom: 8px; }
   details.base { border: 1px solid var(--ratlla); border-radius: 10px; }
   details.base > summary { cursor: pointer; padding: 14px 16px; display: flex; align-items: center; gap: 12px; list-style: none; }
   details.base > summary::-webkit-details-marker { display: none; }
@@ -92,17 +100,17 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>Següent: fase 2, interfície i marcadors</span>
-      <span>1 de 14 fases fetes · versió 0.002</span>
+      <span><a href="#fase-3">Ara: fase 3, sensació de joc</a></span>
+      <span>2 de 14 fases fetes · versió 0.003</span>
     </div>
-    <div class="barra"><i style="width:7.142857142857142%"></i></div>
+    <div class="barra"><i style="width:14.285714285714285%"></i><b style="width:7.142857142857142%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
     <h2 id="pla">Pla de millora</h2>
     <p class="nota">Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança, i l'última sempre és pensar com millorar-lo.</p>
     <ol class="fases">
-    <li class="fase fet">
+    <li class="fase fet" id="fase-1">
       <div class="cap">
         <span class="num">1</span>
         <h3>Art més net i sales més àmplies</h3>
@@ -110,6 +118,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">L'art es manté, però més net i més a prop de les referències: línia fina, menys soroll i colors sobris. Sales una mica més grans i personatges una mica més petits.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 7 captures</summary>
       <ul class="fet">
         <li>Línia de tinta més fina i més ferma a tots els personatges, enemics i objectes. Fora les pinzellades seques: l'ombra es fa amb un ratllat fi.</li>
         <li>Ulls més petits i esmolats als herois, amb la brillantor més continguda. La bomba i el bolet ja no somriuen.</li>
@@ -153,42 +163,92 @@
           <figcaption>Icones amb la línia nova</figcaption>
         </figure>
       </div>
+      </details>
     </li>
-    <li class="fase pendent">
+    <li class="fase fet" id="fase-2">
       <div class="cap">
         <span class="num">2</span>
         <h3>Interfície i marcadors</h3>
         <span class="versio">v0.003</span>
-        <span class="estat">Pendent</span>
+        <span class="estat">Fet</span>
       </div>
-      <p class="resum">Que tot el que no és la sala tingui el mateix nivell que l'art.</p>
-      <ul class="inclou">
-        <li>Marcador de dalt més lleuger: vida, or i camí de la zona.</li>
-        <li>Targetes de relíquia i de botiga amb una jerarquia més clara.</li>
-        <li>Pantalles de victòria i de derrota amb un resum de la partida més visual.</li>
-        <li>Transicions entre sales i entre menús.</li>
+      <p class="resum">Que tot el que no és la sala tingui el mateix nivell que l'art, i que es vegi millor on ets i què portes.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 6 captures</summary>
+      <ul class="fet">
+        <li>Final de partida nou: l'heroi, el camí recorregut zona per zona, les xifres en una fila i les espurnes que pugen comptant. Si ja pots pagar una millora, t'ho diu.</li>
+        <li>Botó «Torna a baixar» al final: una altra partida sense passar pel campament.</li>
+        <li>Pausa: ensenya les relíquies que portes. Tocant-les s'obre la llista amb el que fa cadascuna, i en tancar-la tornes a la pausa.</li>
+        <li>Tria de relíquia i botiga: a sota es veu el que ja portes, per triar o comprar sabent amb què combina.</li>
+        <li>Marcador de dalt: camí de la zona més llegible i barra del cap final més fina, amb marques a cada quart. Amb molts cors, es fan petits i ja no trepitgen la barra.</li>
+        <li>Canvi de sala amb un cercle que es tanca sobre la porta i s'obre sobre l'heroi. El contingut dels panells entra esglaonat.</li>
+        <li>Proves passades: 16 proves de regles, 32 recorreguts automàtics al navegador (6 de nous per a aquesta fase), la prova del joc dins l'APK i partides de bots.</li>
+        <li>Versió 0.003: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta.</li>
       </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/47-final.jpg" alt="Final de partida: camí, xifres i espurnes" loading="lazy">
+          <figcaption>Final de partida: camí, xifres i espurnes</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/48-victoria.jpg" alt="Victòria" loading="lazy">
+          <figcaption>Victòria</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/49-pausa.jpg" alt="Pausa amb les relíquies" loading="lazy">
+          <figcaption>Pausa amb les relíquies</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/50-tria.jpg" alt="Tria de relíquia amb el que ja portes" loading="lazy">
+          <figcaption>Tria de relíquia amb el que ja portes</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/52-botiga.jpg" alt="Botiga amb el que ja portes" loading="lazy">
+          <figcaption>Botiga amb el que ja portes</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/51-transicio.jpg" alt="Canvi de sala: el cercle es tanca sobre la porta" loading="lazy">
+          <figcaption>Canvi de sala: el cercle es tanca sobre la porta</figcaption>
+        </figure>
+      </div>
+      </details>
     </li>
-    <li class="fase pendent">
+    <li class="fase en_curs" id="fase-3">
       <div class="cap">
         <span class="num">3</span>
         <h3>Sensació de joc</h3>
         <span class="versio">v0.004</span>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
       <p class="resum">Que cada llançament es noti: cops, rebots i ratxes amb més pes.</p>
-      <ul class="inclou">
+      <p class="etq">Falta</p>
+      <ul class="falta">
         <li>Impactes amb una pausa breu i un sacseig mesurat.</li>
         <li>Esquitxos de tinta i pols en xocar, i rastre del llançament.</li>
         <li>Previsió de la trajectòria més clara, amb el primer rebot.</li>
         <li>So i vibració lligats a la força del cop.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-4">
       <div class="cap">
         <span class="num">4</span>
-        <h3>Més enemics</h3>
+        <h3>Herois: nivell propi i més personatges</h3>
         <span class="versio">v0.005</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que cada heroi creixi pel seu compte i que triar-ne un canviï de debò la partida.</p>
+      <ul class="inclou">
+        <li>Nivell propi de cada heroi: puja jugant amb ell i en millora les estadístiques i l'habilitat. Es manté, a més, el nivell global de millores del campament.</li>
+        <li>Repàs del dibuix dels quatre herois actuals i retrat il·lustrat de cadascun.</li>
+        <li>Herois nous, amb habilitat i manera de jugar pròpies.</li>
+        <li>Mestria: reptes de cada heroi que obren variants de l'habilitat.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-5">
+      <div class="cap">
+        <span class="num">5</span>
+        <h3>Més enemics</h3>
+        <span class="versio">v0.006</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Dos enemics nous per zona, amb intencions que obliguin a jugar diferent.</p>
@@ -198,11 +258,11 @@
         <li>Intencions encara més fàcils de llegir d'un cop d'ull.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-6">
       <div class="cap">
-        <span class="num">5</span>
+        <span class="num">6</span>
         <h3>Sales amb més varietat</h3>
-        <span class="versio">v0.006</span>
+        <span class="versio">v0.007</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que dues sales seguides no s'assemblin.</p>
@@ -212,11 +272,11 @@
         <li>Sales de repte amb premi i algun secret.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-7">
       <div class="cap">
-        <span class="num">6</span>
+        <span class="num">7</span>
         <h3>Relíquies i combinacions</h3>
-        <span class="versio">v0.007</span>
+        <span class="versio">v0.008</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Més maneres de construir una partida, i que les combinacions es notin.</p>
@@ -226,21 +286,7 @@
         <li>Conjunts que es potencien entre ells i una raresa llegendària.</li>
       </ul>
     </li>
-    <li class="fase pendent">
-      <div class="cap">
-        <span class="num">7</span>
-        <h3>Herois amb identitat</h3>
-        <span class="versio">v0.008</span>
-        <span class="estat">Pendent</span>
-      </div>
-      <p class="resum">Que triar heroi canviï de debò la partida.</p>
-      <ul class="inclou">
-        <li>Retrat il·lustrat de cada heroi.</li>
-        <li>Mestria: reptes propis que obren variants de l'habilitat.</li>
-        <li>Dos herois nous.</li>
-      </ul>
-    </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-8">
       <div class="cap">
         <span class="num">8</span>
         <h3>Quarta zona i caps amb fases</h3>
@@ -254,7 +300,7 @@
         <li>Un cap final amagat a la fondària més alta.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-9">
       <div class="cap">
         <span class="num">9</span>
         <h3>Progressió a llarg termini</h3>
@@ -269,7 +315,7 @@
         <li>Més millores permanents.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-10">
       <div class="cap">
         <span class="num">10</span>
         <h3>Primera partida i tutorial</h3>
@@ -283,7 +329,7 @@
         <li>Primera partida una mica més amable.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-11">
       <div class="cap">
         <span class="num">11</span>
         <h3>So i música</h3>
@@ -297,7 +343,7 @@
         <li>So d'ambient a cada zona.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-12">
       <div class="cap">
         <span class="num">12</span>
         <h3>Idiomes i accessibilitat</h3>
@@ -311,7 +357,7 @@
         <li>Opció de menys moviment a la pantalla.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-13">
       <div class="cap">
         <span class="num">13</span>
         <h3>Equilibri a fons</h3>
@@ -326,7 +372,7 @@
         <li>Relíquies massa fortes o massa fluixes.</li>
       </ul>
     </li>
-    <li class="fase pendent">
+    <li class="fase pendent" id="fase-14">
       <div class="cap">
         <span class="num">14</span>
         <h3>Android i publicació</h3>
@@ -347,17 +393,29 @@
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
-      <p class="resum">L'última fase, sempre oberta. Aquí s'apunten idees i comentaris; quan una idea madura, passa a una fase del pla.</p>
+      <p class="resum">L'última fase, sempre oberta. Comença sempre per la millora de l'art, que mai es dona per acabada. Després, idees i comentaris; quan una idea madura, passa a una fase del pla.</p>
+      <p class="etq">Millora de l'art (sempre oberta)</p>
+      <ul class="idees">
+        <li>Herois jugables: redibuixar-los amb més detall i personalitat, un per un, començant pel Fanaler.</li>
+        <li>Més herois jugables, cadascun amb una silueta que es reconegui d'un cop d'ull.</li>
+        <li>Retrats grans dels herois per al campament i per al final de partida.</li>
+        <li>Enemics: repassar els que encara tenen la cara massa dolça (espinós, llot) i fer-los més inquietants.</li>
+        <li>Moviment: postures de llançament, de cop i de caiguda per als herois.</li>
+        <li>Caps finals: més presència, amb una entrada pròpia.</li>
+        <li>Sales: detalls propis de cada zona (arrels, cadenes, brases) sense embrutar el terra.</li>
+      </ul>
       <p class="etq">Idees en estudi</p>
       <ul class="idees">
         <li>Partida curta d'una sola zona, per a estones de cinc minuts.</li>
         <li>Llançament carregat: un cop especial per sala si mantens premut.</li>
         <li>Un company que rebota amb tu.</li>
         <li>Sales amb vent o corrent que desvien el llançament.</li>
-        <li>Una història lleugera, explicada amb notes que es troben baixant.</li>
         <li>Rècords locals i, més endavant, compartits.</li>
         <li>Enemics que aprofitin l'espai de les sales més grans: tiradors de lluny i enemics que persegueixen.</li>
         <li>L'espinós adormit encara té una cara massa dolça: repassar-la quan toqui fer enemics nous.</li>
+        <li>Comprar una millora directament des del resum de la partida, quan n'hi ha una a l'abast.</li>
+        <li>Un mapa de la zona amb els camins a la vista, en lloc de triar porta a porta.</li>
+        <li>Al camí del marcador, una icona petita del tipus de cada sala ja visitada.</li>
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
@@ -365,16 +423,25 @@
         <li>El text estava bé. La lletra no es toca.</li>
         <li>Personatges una mica més petits i sales una mica més grans. Aplicat a la fase 1.</li>
         <li>L'última fase sempre ha de ser aquesta, i el pla es pot editar.</li>
+        <li>A la web de seguiment sempre s'ha de veure quina fase està en curs. Aplicat.</li>
+        <li>L'art mai és suficient: aquesta fase ha de tenir sempre una part de millora de l'art, amb canvis als personatges, sobretot els jugables, i personatges nous. Aplicat: és el primer bloc d'aquí sota.</li>
+        <li>Nivell propi per a cada heroi, a més del nivell global. Aplicat: és a la fase 4.</li>
+        <li>Res d'història de moment.</li>
       </ul>
       <p class="etq">Canvis al pla</p>
       <ul class="idees">
         <li>22 de desembre: pla nou de 15 fases a partir de la versió 0.001.</li>
         <li>22 de desembre: la mida de les sales i dels personatges entra a la fase 1.</li>
         <li>22 de desembre: fase 1 tancada, versió 0.002.</li>
+        <li>22 de desembre: fase 2 tancada, versió 0.003. Les targetes de relíquia no s'han redibuixat: ja havien quedat netes a la fase 1, i en comptes d'això ara ensenyen el que ja portes.</li>
+        <li>22 de desembre: a partir d'ara sempre hi ha una fase marcada «en curs» (comentari teu).</li>
+        <li>22 de desembre: la fase dels herois puja al número 4 i hi entra el nivell propi de cada heroi. Les versions es renumeren seguint l'ordre.</li>
+        <li>22 de desembre: la història surt de la llista d'idees.</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">
         <li>Canviar la lletra del joc per una de geomètrica.</li>
+        <li>Història o narrativa: de moment no, fins que diguis el contrari.</li>
       </ul>
     </li>
     </ol>
@@ -391,6 +458,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Triar el tipus de roguelike i definir un estil visual propi que no sigui pixel art.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
       <ul class="fet">
         <li>Comparats sis tipus de roguelike. Tria: un «Isaac de billar», amb sales i objectes com a Isaac però combat per torns amb físiques: llances l'heroi com una fona i rebota.</li>
         <li>Estil visual: dibuix a tinta fet a mà, amb traç irregular, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics).</li>
@@ -411,6 +480,7 @@
           <figcaption>La mateixa sala a les tres zones: Cripta, Pantà i Brasa.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -419,6 +489,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Físiques de fona i rebot, torns i primera sala jugable.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
       <ul class="fet">
         <li>Fona: arrossegues enrere, es veu la trajectòria amb els rebots previstos i, en deixar anar, l'heroi surt disparat.</li>
         <li>Físiques de billar: rebota a parets i roques, empeny els enemics, i si un enemic mor el travessa sense frenar-se.</li>
@@ -442,6 +514,7 @@
           <figcaption>Sala amb un forat i un cristall explosiu.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -450,6 +523,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Cada enemic avisa del que farà: zones vermelles que has d'evitar quan t'atures.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 4 captures</summary>
       <ul class="fet">
         <li>Sis enemics, cadascun amb el seu atac. Tots l'anuncien amb una zona vermella abans de fer-lo.</li>
         <li>Rata: salta cap a tu i mossega al seu voltant. Ratpenat: envesteix en línia recta i cada tres torns descansa.</li>
@@ -478,6 +553,7 @@
           <figcaption>El raig de l'ull encerta l'heroi: mig cor menys.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -486,6 +562,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Una partida sencera: tres zones de sis sales, portes per triar camí, relíquies, botiga i cap final.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 6 captures</summary>
       <ul class="fet">
         <li>Una partida són tres zones (Cripta, Pantà i Brasa) de sis sales cadascuna; l'última de cada zona és el cap final.</li>
         <li>En netejar una sala s'obren les portes de dalt. Cada porta ensenya què hi ha darrere i tu tries per quina surts, llançant-t'hi.</li>
@@ -523,6 +601,7 @@
           <figcaption>Resum en acabar la partida.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -531,6 +610,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Cada zona té els seus enemics, el seu perill al terra i un cap final diferent.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 5 captures</summary>
       <ul class="fet">
         <li>Pantà. Gripau: el seu rauc colpeja un anell; a tocar d'ell o ben lluny no et fa res. Bolet: el núvol d'espores creix cada torn fins que el colpeges. Cargol: la closca atura els cops directes i s'ha d'estampar contra parets o altres enemics; llisca com un disc.</li>
         <li>Brasa. Bomba: s'acosta amb un compte enrere i esclata; si la mates abans, l'explosió fa mal als enemics que té a prop. Espinós: un torn treu les punxes (si el toques et fas mal) i el següent descansa.</li>
@@ -564,6 +645,7 @@
           <figcaption>El Forjador: raigs en creu, foc a terra i bombes.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -572,6 +654,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Campament entre partides: herois per desbloquejar i millores que es paguen amb les espurnes, la moneda que es conserva.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 5 captures</summary>
       <ul class="fet">
         <li>Campament: la partida comença i acaba aquí. L'heroi triat i els companys desbloquejats seuen al voltant de la foguera, i la sala serveix per practicar el llançament.</li>
         <li>Es baixa a la cripta amb el botó «Baixa» o llançant l'heroi per la porta. En acabar una partida, el resum torna al campament i les espurnes guanyades es compten a la vista.</li>
@@ -603,6 +687,7 @@
           <figcaption>Segon alè: l'heroi torna a aixecar-se i els enemics queden atordits.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -611,6 +696,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">So i música fets per codi, pausa i ajustos, pantalla de càrrega, ajuda del primer llançament i efectes d'impacte.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 4 captures</summary>
       <ul class="fet">
         <li>So sense cap fitxer d'àudio: tots els efectes es generen al moment (llançament, cops, morts, explosions, atacs de cada enemic, monedes, relíquies, botons).</li>
         <li>Les notes dels rebots pugen per l'escala de la zona: una bona ratxa de rebots sona com una melodia.</li>
@@ -641,6 +728,7 @@
           <figcaption>Ajustos i estadístiques al campament.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -649,6 +737,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Dificultat mesurada amb bots i afinada: millores, herois, caps finals i cinc nivells de fondària.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
       <ul class="fet">
         <li>Informe d'equilibri: bots que juguen milers de partides senceres sense pantalla, amb quatre nivells de jugador (novell, mitjà, bo, expert), fent servir l'habilitat de cada heroi i comprant millores com ho faria una persona.</li>
         <li>Millores permanents: eren massa fortes (amb la meitat comprades ja es guanyava gairebé sempre). Ara pugen menys i costen més: Vitalitat té 2 nivells, Força 4, Estalvis dona 10 monedes per nivell, el Segon alè et torna amb 1 cor i Repòs fa que els caps finals curin més.</li>
@@ -673,6 +763,7 @@
           <figcaption>En guanyar s'obre la fondària següent.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -681,6 +772,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">El joc empaquetat com a aplicació Android instal·lable (APK de 371 KB), amb icona pròpia i represa de partida.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
       <ul class="fet">
         <li>Aplicació Android: un APK de 371 KB que porta tot el joc a dins i funciona sense connexió. Demana un sol permís, el de vibració.</li>
         <li>Pantalla completa en vertical, sense barres del sistema, i la pantalla no s'apaga mentre jugues.</li>
@@ -705,6 +798,7 @@
           <figcaption>Partida represa després de tancar l'aplicació a mitges.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
     <li class="fase fet">
       <div class="cap">
@@ -713,6 +807,8 @@
         <span class="estat">Fet</span>
       </div>
       <p class="resum">Repàs complet en diverses mides de pantalla, xarxes de seguretat i lliurament de la versió 1.0.0.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
       <ul class="fet">
         <li>Versió 1.0.0. L'APK és a la carpeta rebot/lliurament del repositori, i el joc també es pot jugar des del navegador amb l'enllaç de dalt.</li>
         <li>Repàs pantalla per pantalla en un mòbil petit (360×640), un de llarg (412×915) i una tauleta (800×1280). Corregit: en mòbils curts el selector de fondària tapava part del campament, i les llistes llargues no deixaven veure que continuen.</li>
@@ -739,6 +835,7 @@
           <figcaption>Ajustos, amb la versió del joc.</figcaption>
         </figure>
       </div>
+      </details>
     </li>
       </ol>
     </div>

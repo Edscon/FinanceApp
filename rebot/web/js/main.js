@@ -104,6 +104,7 @@ function openCamp(gained = 0) {
   g.exiting = null;
   g.gate = 1;
   g.fade = 1;
+  g.iris = null;
   g.banner = null;
   g.hint = '';
   ses.pending = 0;
@@ -171,6 +172,9 @@ function openPause() {
     run: true,
     opts: save.opts,
     note: [`${h.name} · ${h.skillName}.`, h.skillDesc],
+    relics: run.relics,
+    // La llista de relíquies s'obre per sobre de la pausa i hi torna
+    onRelics: () => UI.relicList({ relics: run.relics, onClose: () => { paused = false; openPause(); } }),
     onOpts: setOpt,
     onClose: () => {
       paused = false;
@@ -266,6 +270,7 @@ function enter(kind, test = false) {
   g.exiting = null;
   g.gate = s.cleared ? 1 : 0;
   g.fade = 1;
+  g.iris = { x: s.hero.x, y: s.hero.y - 8 };
   g.label = run.level ? `${r.zone.name} · fondària ${run.level}` : r.zone.name;
   g.bossName = ENEMIES[r.zone.boss].name;
   g.banner = null;
@@ -347,6 +352,7 @@ function choose(luck, title) {
   UI.relicChoice({
     title,
     relics: offer,
+    owned: run.relics,
     skip: 12,
     onPick: takeRelic,
     onSkip: () => {
@@ -365,6 +371,7 @@ function openShop() {
     items: g.stock,
     gold: () => run.gold,
     full: () => g.s.hero.hp >= g.s.hero.maxHp,
+    owned: () => run.relics,
     onBuy: (it) => {
       if (run.gold < it.price) return false;
       if (it.heal && g.s.hero.hp >= g.s.hero.maxHp) return false;
@@ -392,15 +399,23 @@ function finish(won, quit = false) {
     title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
     sub: won ? (run.level ? `Has travessat les tres zones a la fondària ${run.level}.` : 'Has travessat les tres zones.') : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
     note: opened ? `S’ha obert la fondària ${opened}: enemics més durs i més espurnes.` : null,
+    hero: run.hero,
+    path: { zones: RUN.ZONES.map((z) => z.name), len: RUN.ZONE_LEN, zone: run.zone, step: run.step },
     stats: [
-      ['Sales superades', run.rooms - (won ? 0 : 1)],
-      ['Enemics vençuts', run.kills],
-      ['Millor ratxa de rebots', run.best],
-      ['Or recollit', run.earned],
+      [run.rooms - (won ? 0 : 1), 'sales'],
+      [run.kills, 'enemics'],
+      [run.best, 'millor ratxa'],
+      [run.earned, 'or'],
     ],
     relics: run.relics,
     sparks,
+    tip: META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
     onDone: () => openCamp(sparks),
+    // Drecera: una altra partida amb el mateix heroi, sense passar pel campament
+    onAgain: () => {
+      openCamp(sparks);
+      startRun();
+    },
   });
 }
 
@@ -763,6 +778,7 @@ function onEvent(ev) {
       FX.ring(fx, ev.x, 2, 3, 16, v.theme.accent, 0.3, 1.6);
       FX.sparks(fx, ev.x, 2, 10, v.theme.accent, 80, Math.PI / 2, 2);
       g.exiting = { kind: ev.kind, t: 0 };
+      g.iris = { x: ev.x, y: 0 };
       if (g.mode === 'camp') {
         g.leaving = true;
         UI.hubClose();

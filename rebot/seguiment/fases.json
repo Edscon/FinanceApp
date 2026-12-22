@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "22 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.002",
+ "versio": "0.003",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança, i l'última sempre és pensar com millorar-lo.",
  "pla": [
   {
@@ -58,30 +58,74 @@
   {
    "nom": "Interfície i marcadors",
    "versio": "0.003",
-   "estat": "pendent",
-   "resum": "Que tot el que no és la sala tingui el mateix nivell que l'art.",
-   "inclou": [
-    "Marcador de dalt més lleuger: vida, or i camí de la zona.",
-    "Targetes de relíquia i de botiga amb una jerarquia més clara.",
-    "Pantalles de victòria i de derrota amb un resum de la partida més visual.",
-    "Transicions entre sales i entre menús."
+   "estat": "fet",
+   "resum": "Que tot el que no és la sala tingui el mateix nivell que l'art, i que es vegi millor on ets i què portes.",
+   "fet": [
+    "Final de partida nou: l'heroi, el camí recorregut zona per zona, les xifres en una fila i les espurnes que pugen comptant. Si ja pots pagar una millora, t'ho diu.",
+    "Botó «Torna a baixar» al final: una altra partida sense passar pel campament.",
+    "Pausa: ensenya les relíquies que portes. Tocant-les s'obre la llista amb el que fa cadascuna, i en tancar-la tornes a la pausa.",
+    "Tria de relíquia i botiga: a sota es veu el que ja portes, per triar o comprar sabent amb què combina.",
+    "Marcador de dalt: camí de la zona més llegible i barra del cap final més fina, amb marques a cada quart. Amb molts cors, es fan petits i ja no trepitgen la barra.",
+    "Canvi de sala amb un cercle que es tanca sobre la porta i s'obre sobre l'heroi. El contingut dels panells entra esglaonat.",
+    "Proves passades: 16 proves de regles, 32 recorreguts automàtics al navegador (6 de nous per a aquesta fase), la prova del joc dins l'APK i partides de bots.",
+    "Versió 0.003: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/47-final.jpg",
+     "peu": "Final de partida: camí, xifres i espurnes"
+    },
+    {
+     "fitxer": "shots/48-victoria.jpg",
+     "peu": "Victòria"
+    },
+    {
+     "fitxer": "shots/49-pausa.jpg",
+     "peu": "Pausa amb les relíquies"
+    },
+    {
+     "fitxer": "shots/50-tria.jpg",
+     "peu": "Tria de relíquia amb el que ja portes"
+    },
+    {
+     "fitxer": "shots/52-botiga.jpg",
+     "peu": "Botiga amb el que ja portes"
+    },
+    {
+     "fitxer": "shots/51-transicio.jpg",
+     "peu": "Canvi de sala: el cercle es tanca sobre la porta"
+    }
    ]
   },
   {
    "nom": "Sensació de joc",
    "versio": "0.004",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Que cada llançament es noti: cops, rebots i ratxes amb més pes.",
-   "inclou": [
+   "fet": [],
+   "falta": [
     "Impactes amb una pausa breu i un sacseig mesurat.",
     "Esquitxos de tinta i pols en xocar, i rastre del llançament.",
     "Previsió de la trajectòria més clara, amb el primer rebot.",
     "So i vibració lligats a la força del cop."
+   ],
+   "captures": []
+  },
+  {
+   "nom": "Herois: nivell propi i més personatges",
+   "versio": "0.005",
+   "estat": "pendent",
+   "resum": "Que cada heroi creixi pel seu compte i que triar-ne un canviï de debò la partida.",
+   "inclou": [
+    "Nivell propi de cada heroi: puja jugant amb ell i en millora les estadístiques i l'habilitat. Es manté, a més, el nivell global de millores del campament.",
+    "Repàs del dibuix dels quatre herois actuals i retrat il·lustrat de cadascun.",
+    "Herois nous, amb habilitat i manera de jugar pròpies.",
+    "Mestria: reptes de cada heroi que obren variants de l'habilitat."
    ]
   },
   {
    "nom": "Més enemics",
-   "versio": "0.005",
+   "versio": "0.006",
    "estat": "pendent",
    "resum": "Dos enemics nous per zona, amb intencions que obliguin a jugar diferent.",
    "inclou": [
@@ -92,7 +136,7 @@
   },
   {
    "nom": "Sales amb més varietat",
-   "versio": "0.006",
+   "versio": "0.007",
    "estat": "pendent",
    "resum": "Que dues sales seguides no s'assemblin.",
    "inclou": [
@@ -103,24 +147,13 @@
   },
   {
    "nom": "Relíquies i combinacions",
-   "versio": "0.007",
+   "versio": "0.008",
    "estat": "pendent",
    "resum": "Més maneres de construir una partida, i que les combinacions es notin.",
    "inclou": [
     "De 26 a unes 45 relíquies.",
     "Relíquies maleïdes: un avantatge fort amb un preu.",
     "Conjunts que es potencien entre ells i una raresa llegendària."
-   ]
-  },
-  {
-   "nom": "Herois amb identitat",
-   "versio": "0.008",
-   "estat": "pendent",
-   "resum": "Que triar heroi canviï de debò la partida.",
-   "inclou": [
-    "Retrat il·lustrat de cada heroi.",
-    "Mestria: reptes propis que obren variants de l'habilitat.",
-    "Dos herois nous."
    ]
   },
   {
@@ -206,8 +239,20 @@
  ],
  "idees": {
   "nom": "Pensar com millorar el joc",
-  "resum": "L'última fase, sempre oberta. Aquí s'apunten idees i comentaris; quan una idea madura, passa a una fase del pla.",
+  "resum": "L'última fase, sempre oberta. Comença sempre per la millora de l'art, que mai es dona per acabada. Després, idees i comentaris; quan una idea madura, passa a una fase del pla.",
   "grups": [
+   {
+    "titol": "Millora de l'art (sempre oberta)",
+    "items": [
+     "Herois jugables: redibuixar-los amb més detall i personalitat, un per un, començant pel Fanaler.",
+     "Més herois jugables, cadascun amb una silueta que es reconegui d'un cop d'ull.",
+     "Retrats grans dels herois per al campament i per al final de partida.",
+     "Enemics: repassar els que encara tenen la cara massa dolça (espinós, llot) i fer-los més inquietants.",
+     "Moviment: postures de llançament, de cop i de caiguda per als herois.",
+     "Caps finals: més presència, amb una entrada pròpia.",
+     "Sales: detalls propis de cada zona (arrels, cadenes, brases) sense embrutar el terra."
+    ]
+   },
    {
     "titol": "Idees en estudi",
     "items": [
@@ -215,10 +260,12 @@
      "Llançament carregat: un cop especial per sala si mantens premut.",
      "Un company que rebota amb tu.",
      "Sales amb vent o corrent que desvien el llançament.",
-     "Una història lleugera, explicada amb notes que es troben baixant.",
      "Rècords locals i, més endavant, compartits.",
      "Enemics que aprofitin l'espai de les sales més grans: tiradors de lluny i enemics que persegueixen.",
-     "L'espinós adormit encara té una cara massa dolça: repassar-la quan toqui fer enemics nous."
+     "L'espinós adormit encara té una cara massa dolça: repassar-la quan toqui fer enemics nous.",
+     "Comprar una millora directament des del resum de la partida, quan n'hi ha una a l'abast.",
+     "Un mapa de la zona amb els camins a la vista, en lloc de triar porta a porta.",
+     "Al camí del marcador, una icona petita del tipus de cada sala ja visitada."
     ]
    },
    {
@@ -227,7 +274,11 @@
      "L'art està bé i a prop del que vols, però ha de tirar cap a les referències: més net. Aplicat a la fase 1.",
      "El text estava bé. La lletra no es toca.",
      "Personatges una mica més petits i sales una mica més grans. Aplicat a la fase 1.",
-     "L'última fase sempre ha de ser aquesta, i el pla es pot editar."
+     "L'última fase sempre ha de ser aquesta, i el pla es pot editar.",
+     "A la web de seguiment sempre s'ha de veure quina fase està en curs. Aplicat.",
+     "L'art mai és suficient: aquesta fase ha de tenir sempre una part de millora de l'art, amb canvis als personatges, sobretot els jugables, i personatges nous. Aplicat: és el primer bloc d'aquí sota.",
+     "Nivell propi per a cada heroi, a més del nivell global. Aplicat: és a la fase 4.",
+     "Res d'història de moment."
     ]
    },
    {
@@ -235,13 +286,18 @@
     "items": [
      "22 de desembre: pla nou de 15 fases a partir de la versió 0.001.",
      "22 de desembre: la mida de les sales i dels personatges entra a la fase 1.",
-     "22 de desembre: fase 1 tancada, versió 0.002."
+     "22 de desembre: fase 1 tancada, versió 0.002.",
+     "22 de desembre: fase 2 tancada, versió 0.003. Les targetes de relíquia no s'han redibuixat: ja havien quedat netes a la fase 1, i en comptes d'això ara ensenyen el que ja portes.",
+     "22 de desembre: a partir d'ara sempre hi ha una fase marcada «en curs» (comentari teu).",
+     "22 de desembre: la fase dels herois puja al número 4 i hi entra el nivell propi de cada heroi. Les versions es renumeren seguint l'ordre.",
+     "22 de desembre: la història surt de la llista d'idees."
     ]
    },
    {
     "titol": "Descartat",
     "items": [
-     "Canviar la lletra del joc per una de geomètrica."
+     "Canviar la lletra del joc per una de geomètrica.",
+     "Història o narrativa: de moment no, fins que diguis el contrari."
     ]
    }
   ]

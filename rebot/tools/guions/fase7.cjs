@@ -61,7 +61,7 @@ module.exports = async (page, shot) => {
     const s = await R(() => [window.rebot.save.depth, window.rebot.save.level, window.rebot.save.stats.top, window.rebot.save.stats.wins]);
     must(/fondària 1/.test(note) && s.join() === '1,1,1,1', `la victòria no ha obert la fondària: ${note} ${JSON.stringify(s)}`);
     await shot('33-victoria.jpg');
-    await page.click('.final .boto');
+    await page.click('.final .boto:not(.fluix)');
     await page.waitForTimeout(900);
     must((await page.locator('.fondaria b').textContent()) === 'Fondària 1', 'el campament no ofereix la fondària nova');
   } else {
