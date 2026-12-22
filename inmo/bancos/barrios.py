@@ -361,10 +361,13 @@ def asignar(B):
             q = donde(*ll)
             if q is None:
                 q = int(arbol.nearest(shapely.Point(ll[1], ll[0])))
+            if x.get('la') == 2 and B['zonas'][S[q][1]] != x['z']:   # la manzana roza el límite: la sección más cercana de su municipio
+                p = shapely.Point(ll[1], ll[0])
+                q = min(zona.get(x['z']) or [q], key=lambda i: G[i][0].distance(p))
             x['q'] = q
             if x.get('la'):
                 x['qa'] = 1
-            n['por la calle' if x.get('la') else 'exactos'] += 1
+            n['por la manzana' if x.get('la') == 2 else 'por la calle' if x.get('la') else 'exactos'] += 1
             C = [] if x.get('la') else dudosa(x, q)
             if C:
                 x['q'], x['qa'] = max([q] + C, key=lambda i: (S[i][9], -(S[i][2] or 1e9))), 3

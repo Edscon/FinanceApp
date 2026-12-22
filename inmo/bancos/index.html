@@ -452,7 +452,7 @@ summary::after{content:"";width:9px;height:9px;border:solid var(--mut);border-wi
     </ol></details>
     <details><summary>Qué mirar antes de ofertar</summary>
     <ul>
-      <li><b>Situación</b>: «ocupado» o «sin posesión» quiere decir que hay alguien viviendo. Se vende más barato, pero recuperarlo puede tardar meses o años. «Alquilado» o «alquiler social» significa que se compra con el inquilino y su contrato: mira cuándo acaba y cuánto paga, porque muchos pagan muy poco.</li>
+      <li><b>Situación</b>: «ocupado», «con alguien dentro» o «sin posesión» quiere decir que hay alguien viviendo. Se vende más barato, pero recuperarlo puede tardar meses o años. «Alquilado» o «alquiler social» significa que se compra con el inquilino y su contrato: mira cuándo acaba y cuánto paga, porque muchos pagan muy poco.</li>
       <li><b>Estado</b>: los de bancos se venden «tal cual». Cuenta con pintura, cocina o baño. La calculadora de cada ficha permite sumar una reforma.</li>
       <li><b>Deudas de comunidad e IBI</b>: pregunta si hay y pide por escrito que quien vende las pague antes de firmar.</li>
       <li><b>Nota simple</b> del Registro (unos 10&nbsp;€): confirma metros, cargas y quién es el dueño.</li>
@@ -487,7 +487,7 @@ summary::after{content:"";width:9px;height:9px;border:solid var(--mut);border-wi
       <li><b>Es una estimación.</b> Los Mossos publican los delitos por área policial, que puede ser una ciudad entera, no por barrio. Repartimos los de cada área (robos, agresiones, amenazas, daños, drogas y ocupaciones de los últimos 12 meses) entre sus zonas según el paro y la pobreza de cada una, que es lo que más se relaciona con ellos al comparar áreas.</li>
       <li>Esa relación es moderada: explica alrededor de un tercio de las diferencias. Una zona puede ser más tranquila o más conflictiva de lo que sale aquí.</li>
       <li>Si hay <b>noticias de problemas de seguridad</b> en el barrio, el nivel sube y la ficha enlaza la noticia. El nivel muy alto solo se da en ese caso.</li>
-      <li>Lo hemos contrastado con las viviendas de Aliseda, Altamira y Hipoges: en los barrios de nivel muy alto constan como ocupadas casi dos de cada tres; en los demás, algo más de una de cada tres, casi igual en bajo, medio y alto. El nivel del barrio <b>no dice si un piso concreto está ocupado</b>: mira siempre su situación.</li>
+      <li>Lo hemos contrastado con las viviendas de los bancos. Constan como ocupadas el 34&nbsp;% en las zonas de nivel bajo, el 36&nbsp;% en las de nivel medio, el 45&nbsp;% en las de nivel alto y el 66&nbsp;% en las de nivel muy alto. El nivel del barrio <b>no dice si un piso concreto está ocupado</b>: mira siempre su situación.</li>
       <li>Un inmueble <b>ocupado o sin posesión</b> sale alto como mínimo; con alquiler social o situación especial, medio como mínimo.</li>
       <li>No se usa el origen ni la nacionalidad de nadie. Las zonas con mucho turismo salen más altas de lo que viven sus vecinos.</li>
     </ul></details>
@@ -558,12 +558,14 @@ const grupo=b=>BANCO[b]?'b':AGEN[b]?'m':'p';
 const portal=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'').split('.')[0];return h.charAt(0).toUpperCase()+h.slice(1)}catch(e){return ''}};
 const fuente=x=>BANCO[x.b]||AGEN[x.b]||portal(x.url)||'Añadido';
 const quien=x=>x.g==='b'?'al banco':x.g==='m'?'a la agencia':'a quien lo vende';
-const SIT={ocu:['Ocupado','bad'],sinpos:['Sin posesión','bad'],mor:['Ocupado con moratoria','bad'],social:['Alquiler social','warn'],alq:['Alquilado','warn'],lib:['Libre','ok']};
+const SIT={ocu:['Ocupado','bad'],den:['Con alguien dentro','bad'],sinpos:['Sin posesión','bad'],mor:['Ocupado con moratoria','bad'],social:['Alquiler social','warn'],alq:['Alquilado','warn'],lib:['Libre','ok']};
 const SITTXT={ocu:'<b>Ocupado.</b> Hay alguien viviendo sin contrato. Se vende más barato, pero recuperarlo puede tardar meses o años y no podrás alquilarlo mientras tanto.',
+  den:'<b>Hay alguien dentro.</b> El banco no deja visitarlo por su «estado ocupacional» y no explica si es una ocupación o un inquilino. Pregúntalo antes de ofertar.',
   sinpos:'<b>Sin posesión.</b> Quien lo vende no tiene las llaves: suele haber alguien viviendo. Pregunta en qué situación está antes de ofertar.',
   mor:'<b>Ocupado con moratoria.</b> Quien vive allí está protegido por la moratoria de desahucios: no se puede recuperar a corto plazo.',
   social:'<b>Alquiler social obligatorio.</b> Tiene un inquilino con renta social y contrato protegido. Pide la renta y la duración.',
   alq:'<b>Alquilado.</b> Se vende con inquilino. Pide el contrato: renta, duración y si está al día de pago.'};
+const NOVACIO=['ocu','den','sinpos','mor'];
 const CON=['Baja','Media','Alta','Muy alta'],ECO=['Muy baja','Baja','Media','Alta','Muy alta'];
 const NOTA=['Floja','Normal','Buena','Muy buena'];
 const EST={ver:'Interesa',visto:'Visitado',oferta:'Oferta hecha',no:'Descartado'};
@@ -583,7 +585,7 @@ function seccMedia(id,q,n){
   for(const k of ['rp','rh','po','pa','es','eo','i']){const v=L.map(a=>a[k]).filter(fin);s[k]=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
   return s;
 }
-// viviendas de banco del barrio con situación conocida y cuántas están ocupadas: dato real de los anuncios
+// viviendas de banco del barrio y cuántas constan como ocupadas en el anuncio
 let OC={};
 const ocTxt=(z,n)=>{const o=n&&OC[z+'|'+n];return o&&o[0]>=5?`${o[1]} de ${o[0]}`:''};
 const quinta=r=>fin(r)&&BA?BA.renta.filter(q=>r>=q).length:null;
@@ -649,8 +651,8 @@ function prep(x){
   // con inquilino solo vale la renta del contrato: la de mercado sería engañosa
   x.alq=x.ra||(x.raro||x.sit==='alq'||x.sit==='social'?null:rentaEst(x));
   if(!x.ra&&x.alq&&x.alq*12/x.p>0.2){x.raro=true;x.alq=null}
-  x.neta=x.alq&&!['ocu','sinpos','mor'].includes(x.sit)?calcP(x,{puja:x.p,alq:x.alq,ref:x.ref?300:0}).neta:null;
-  x.ocu=['ocu','sinpos','mor'].includes(x.sit);
+  x.neta=x.alq&&!NOVACIO.includes(x.sit)?calcP(x,{puja:x.p,alq:x.alq,ref:x.ref?300:0}).neta:null;
+  x.ocu=NOVACIO.includes(x.sit);
   x.prob=x.ocu||x.sit==='social'||!!x.esp;
   x.zp=z&&Array.isArray(z.ll)?z.ll:null;
   if(!fin(x.fc))x.fo=0;
@@ -669,7 +671,8 @@ function prep(x){
 /* Valoración de 0 a 100: precio 40, barrio 30, situación 15, alquiler 15. Sin precio de mercado no hay nota. */
 const meses=n=>{const d=new Date(meta.actualizado||Date.now());d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)};
 const largo=x=>x.rf>='2040';   // fin de contrato en 2099, 2140…: renta antigua o indefinida
-const hasta=x=>!x.rf?'':largo(x)?' sin fecha de fin real':' hasta '+x.rf.slice(0,4);
+const vencido=x=>x.rf&&x.rf<meses(0);
+const hasta=x=>!x.rf?'':largo(x)?' sin fecha de fin real':vencido(x)?', contrato vencido':' hasta '+x.rf.slice(0,4);
 const nivel=s=>s>=75?3:s>=60?2:s>=45?1:0;
 function partes(x){
   // con el precio medio estimado (z.ve) el descuento puntúa un 20 % menos: es menos seguro
@@ -678,13 +681,13 @@ function partes(x){
   A.push(['Precio',x.raro?15:Math.round(lim((dp+.05)/.45,0,1)*40),40,x.raro?'Sospechosamente bajo: puede tener un problema':(p>=0?`${p} % por debajo de lo normal en ${alr}`:`${-p} % por encima de lo normal en ${alr}`)+(ref?', contando la reforma':'')+(x.z_?.ve?'. Precio medio estimado':'')]);
   A.push(['Barrio',x.cz==null?12:[22,14,5,0][x.cz]+[0,2,4,6,8][x.eco??2],30,x.cz==null?'El anuncio no permite saber el barrio':`Conflictividad ${CON[x.cz].toLowerCase()}, renta ${ECO[x.eco??2].toLowerCase()}`]);
   A.push(['Situación',x.pro||x.ocu?0:x.esp||x.sit==='social'?2:x.res||x.sub?5:x.vp?6:x.sit==='lib'?15:x.sit==='alq'?largo(x)?0:x.rf&&x.rf<meses(30)?6:3:x.g==='m'?13:9,15,x.pro?'Se vende solo una parte':SIT[x.sit]?SIT[x.sit][0]+hasta(x):(x.esp?'Situación especial, sin explicar':x.res?'Reservado':x.sub?'Se vende en subasta':x.vp?'Vivienda protegida, con requisitos para comprar':x.g==='m'?'El anuncio no avisa de ocupantes ni inquilinos':'El anuncio no la indica: pregúntala')]);
-  A.push(['Alquiler',x.neta!=null?Math.round(lim((x.neta-.03)/.06,0,1)*15):x.ocu||x.raro||x.sit==='social'?0:x.sit==='alq'?2:4,15,x.neta!=null?`${x.neta>.15?'Más del 15 %':pc(x.neta)} neto al año${x.ra?', con la renta del contrato actual':''}`:x.ocu?'No se puede alquilar mientras esté ocupado':x.sit==='social'?'Renta social, más baja que la de mercado':x.sit==='alq'?'El anuncio no dice cuánto paga el inquilino':'Sin estimación para este inmueble']);
+  A.push(['Alquiler',x.neta!=null?Math.round(lim((x.neta-.03)/.06,0,1)*15):x.ocu||x.raro||x.sit==='social'?0:x.sit==='alq'?2:4,15,x.neta!=null?`${x.neta>.15?'Más del 15 %':pc(x.neta)} neto al año${x.ra?', con la renta del contrato actual':''}`:x.ocu?'No se puede alquilar mientras haya alguien dentro':x.sit==='social'?'Renta social, más baja que la de mercado':x.sit==='alq'?'El anuncio no dice cuánto paga el inquilino':'Sin estimación para este inmueble']);
   return A;
 }
 function valora(x){
   if(x.t!=='viv'||!(x.mercado||x.raro)){x.sc=null;return}
   const s=partes(x).reduce((a,b)=>a+b[1],0),alq=x.sit==='alq';
-  const [t,por]=x.pro?[25,'se vende solo una parte']:x.ocu?[30,'está ocupado o sin posesión']:alq&&largo(x)?[30,'el contrato de alquiler no tiene fecha de fin real']:x.sit==='social'?[35,'tiene alquiler social']:alq&&x.neta==null?[55,'está alquilado y no se sabe la renta']:alq&&x.neta<.03?[44,'el inquilino paga una renta muy baja']:x.esp?[45,'el banco avisa de una situación especial']:x.cd===1?[55,'no tiene cédula de habitabilidad']:x.g!=='b'&&x.vsm<-.4?[70,'es demasiado barato para ser de un particular: falta saber por qué']:x.vp?[55,'es vivienda protegida y puede tener un precio máximo']:x.raro?[50,'el precio es sospechosamente bajo']:[100];
+  const [t,por]=x.pro?[25,'se vende solo una parte']:x.ocu?[30,x.sit==='den'?'hay alguien dentro y no se puede visitar':'está ocupado o sin posesión']:alq&&largo(x)?[30,'el contrato de alquiler no tiene fecha de fin real']:x.sit==='social'?[35,'tiene alquiler social']:alq&&x.neta==null?[55,'está alquilado y no se sabe la renta']:alq&&x.neta<.03?[44,'el inquilino paga una renta muy baja']:x.esp?[45,'el banco avisa de una situación especial']:x.cd===1?[55,'no tiene cédula de habitabilidad']:x.g!=='b'&&x.vsm<-.4?[70,'es demasiado barato para ser de un particular: falta saber por qué']:x.vp?[55,'es vivienda protegida y puede tener un precio máximo']:x.raro?[50,'el precio es sospechosamente bajo']:[100];
   x.sc=Math.min(t,s);x.tp=s>t?por:null;
 }
 const sub=x=>x.s||TIPO[x.t];
@@ -819,7 +822,7 @@ function avisos(x){
   if(x.res)T('warn','Reservado');if(x.sub)T('warn','En subasta');if(x.ref)T('warn','Para reformar');if(x.reb>=.01)T('',`Rebajado un ${nf(x.reb*100)} %`);
   if(x.us)T(x.us==='mixto'?'warn':'bad',USO[x.us][0]);if(x.cd)T('warn',x.cd===2?'Cédula en trámite':'Sin cédula');
   if(x.vp)T('warn','Protegida (VPO)');if(reciente(x))T('ok','Nuevo');
-  if(x.pro)T('bad','Solo una parte');if(x.nue)T('','Obra nueva');if(ig>1)T('',ig+' iguales');if(x.g==='b'&&!st.f.sec)T('','De banco');
+  if(x.pro)T('bad','Solo una parte');if(x.lo)T('','Lote');if(x.nue)T('','Obra nueva');if(ig>1)T('',ig+' iguales');if(x.g==='b'&&!st.f.sec)T('','De banco');
   return t.join('');
 }
 function cardHTML(x,F){
@@ -929,7 +932,7 @@ function barrioHTML(x){
     ${nw?`<p class="note" style="margin-top:12px">${nw}</p>`:''}
     <details class="d"><summary>Ver todos los datos del barrio</summary>
       ${comp(col,[fin(s.es)&&c&&['Robos, agresiones, daños y drogas al año, por 1.000 hab. (estimación)',nf(s.es,1),nf(c.s,1)],fin(s.eo)&&c&&['Ocupaciones al año, por 10.000 hab. (estimación)',nf(s.eo*10,1),nf(c.o*10,1)],fin(s.rp)&&['Renta neta por persona',eur(Math.round(s.rp)),eur(C0.rp)],fin(s.rh)&&['Renta neta por hogar',eur(Math.round(s.rh)),eur(C0.rh)],fin(s.po)&&['Personas en riesgo de pobreza',nf(s.po)+' %',nf(C0.po)+' %'],fin(s.pa)&&['Paro',nf(s.pa)+' %',nf(C0.par)+' %']])}
-      <p class="xs mut" style="margin-top:10px">${x.qa===2?'Media del municipio.':x.qa===4?'Media del barrio elegido.':`Datos de la zona de unas 1.500 personas donde está el inmueble${x.qa===1?', situada por la calle':''}.`} Renta y pobreza de 2024 y paro de 2021 (INE).${a?` Los Mossos solo dan los delitos del área policial de ${esc(a.n)} (${esc(nf(a.s,1))} por 1.000 hab., de ${esc(mesTxt(SEG.desde))} a ${esc(mesTxt(SEG.hasta))}); los repartimos entre sus barrios según el paro y la pobreza, así que es orientativo. Visita la zona a distintas horas y habla con la comunidad.`:''}</p>
+      <p class="xs mut" style="margin-top:10px">${x.qa===2?'Media del municipio.':x.qa===4?'Media del barrio elegido.':`Datos de la zona de unas 1.500 personas donde está el inmueble${x.qa===1?x.la===2?', situada por su manzana del Catastro':', situada por la calle':''}.`} Renta y pobreza de 2024 y paro de 2021 (INE).${a?` Los Mossos solo dan los delitos del área policial de ${esc(a.n)} (${esc(nf(a.s,1))} por 1.000 hab., de ${esc(mesTxt(SEG.desde))} a ${esc(mesTxt(SEG.hasta))}); los repartimos entre sus barrios según el paro y la pobreza, así que es orientativo. Visita la zona a distintas horas y habla con la comunidad.`:''}</p>
     </details></div>`;
 }
 function galHTML(x){
@@ -963,7 +966,7 @@ function avisosLargos(x){
     let t=SITTXT[x.sit];
     if(x.sit==='alq'||x.sit==='social'){
       t=x.sit==='alq'?'<b>Alquilado.</b> Compras el piso con el inquilino dentro y su contrato.':'<b>Alquiler social obligatorio.</b> Tiene un inquilino con renta social y contrato protegido.';
-      if(x.rf)t+=largo(x)?` El contrato consta hasta ${x.rf.slice(0,4)}: en la práctica no tiene fecha de fin, como los de renta antigua.`:` El contrato acaba en ${mesTxt(x.rf)}.`;
+      if(x.rf)t+=largo(x)?` El contrato consta hasta ${x.rf.slice(0,4)}: en la práctica no tiene fecha de fin, como los de renta antigua.`:vencido(x)?` Según el anuncio, el contrato venció en ${mesTxt(x.rf)}: pregunta si se ha prorrogado y hasta cuándo.`:` El contrato acaba en ${mesTxt(x.rf)}.`;
       const R=P.filter(y=>y.t==='viv'&&y.sit===x.sit&&y.ra).map(y=>y.ra).sort((a,b)=>a-b),md=R[R.length>>1];
       t+=x.ra?` Ahora paga <b>${esc(eur(x.ra))} al mes</b>.`:x.t==='viv'&&R.length>9?` El anuncio no dice la renta: pídela. De los ${R.length} pisos así que la publican, la mitad paga menos de ${esc(eur(Math.round(md/10)*10))} al mes.`:' Pide el contrato: renta, duración y si está al día de pago.';
     }
@@ -979,6 +982,7 @@ function avisosLargos(x){
   if(x.us==='mixto')w.push(['<b>La superficie incluye un local.</b> El precio por metro engaña, así que no lo comparamos ni lo valoramos. Pregunta cuántos metros son de vivienda.']);
   if(x.cd)w.push([`<b>${x.cd===2?'La cédula de habitabilidad está en trámite.':'Sin cédula de habitabilidad.'}</b> En Catalunya hace falta para alquilar y, normalmente, para vender y contratar suministros. ${x.cd===2?'Pide que esté concedida antes de firmar.':'Pregunta si se puede obtener y cuánto cuesta.'}`]);
   if(x.vp)w.push(['<b>Vivienda protegida (VPO).</b> Puede tener un precio máximo de venta y de alquiler, y requisitos para comprarla. Pide el expediente a la Agència de l’Habitatge antes de ofertar.']);
+  if(x.lo)w.push(['<b>Es un lote.</b> Se venden varias fincas juntas y el precio y los metros son del conjunto. Pide el detalle de cada una y los recibos que tendrás que pagar.']);
   if(x.sub)w.push(['<b>En subasta.</b> El banco lo vende por subasta: revisa las condiciones en su web.']);
   if(x.res)w.push(['<b>Reservado.</b> Alguien ya ha hecho una oferta; puede volver a estar disponible.']);
   if(x.ref)w.push(['<b>Para reformar.</b> La valoración ya cuenta una reforma parcial de 300 €/m².']);
@@ -1050,7 +1054,7 @@ function calcRender(){
     ${mx?`<p class="note">${mx<x.p?`Para sacar un <b>5 % neto</b>, no ofrezcas más de <b>${esc(eur(mx))}</b> (${esc(nf((1-mx/x.p)*100))} % bajo el precio).`:'Al precio que piden ya daría más de un <b>5 % neto</b> con este alquiler.'}</p>`:r.anual?'<p class="note warn">Con este alquiler no se llega a un 5 % neto a ningún precio razonable.</p>':''}
     ${pf&&r.anual?`<p class="note${r.noi/12-cu<0?' warn':''}" style="margin-top:8px">${r.noi/12-cu>=0?`Después de gastos y cuota quedarían unos <b>${esc(eur(Math.round(r.noi/12-cu)))} al mes</b>.`:`El alquiler no cubre gastos y cuota: faltarían unos <b>${esc(eur(Math.round(cu-r.noi/12)))} al mes</b>.`}</p>`:''}
     ${z&&z.te&&r.anual?'<p class="note warn" style="margin-top:8px">Zona tensionada: el alquiler de un contrato nuevo está limitado por el índice de referencia. Comprueba que este alquiler cabe.</p>':''}
-    ${x.ocu&&r.anual?'<p class="note warn" style="margin-top:8px">Está ocupado: no podrás alquilarlo hasta recuperar la posesión.</p>':(x.sit==='social'||x.sit==='alq')?`<p class="note" style="margin-top:8px">${x.ra?`El alquiler es el del contrato actual: ${esc(eur(x.ra))} al mes.`:'Está alquilado y el anuncio no dice la renta. Pídela y escríbela arriba.'}</p>`:''}
+    ${x.ocu&&r.anual?'<p class="note warn" style="margin-top:8px">Hay alguien dentro: no podrás alquilarlo hasta recuperar la posesión.</p>':(x.sit==='social'||x.sit==='alq')?`<p class="note" style="margin-top:8px">${x.ra?`El alquiler es el del contrato actual: ${esc(eur(x.ra))} al mes.`:'Está alquilado y el anuncio no dice la renta. Pídela y escríbela arriba.'}</p>`:''}
     <details class="d"${st.des?' open':''} id="c-des"><summary>Ver el desglose</summary><dl class="kv">
       <dt>Oferta${dto>0.005?' ('+esc(nf(dto*100))+' % bajo el precio)':''}</dt><dd>${esc(eur(r.puja))}</dd>
       <dt>${x.nue?'IVA y AJD':'ITP'}</dt><dd>${esc(eur(Math.round(r.imp)))}</dd>
@@ -1584,7 +1588,7 @@ async function start(saved){
     P=a.pisos.map(prep);PI={};IG={};
     for(const x of P){PI[x.k]=x;if(x.dir)(IG[x.ig=[x.b,x.t,x.z,x.dir,x.m2,x.p,x.hab,x.sit].join('|')]||=[]).push(x)}
     for(const x of P)if(x.ig&&IG[x.ig].length<2)x.ig=null;
-    OC={};for(const x of P)if(x.g==='b'&&x.t==='viv'&&x.sit&&x.ba){const o=OC[x.z+'|'+x.ba]||=[0,0];o[0]++;if(x.ocu)o[1]++}
+    OC={};for(const x of P)if(x.g==='b'&&x.t==='viv'&&x.ba){const o=OC[x.z+'|'+x.ba]||=[0,0];o[0]++;if(x.ocu)o[1]++}
     const caidas=Object.entries(a.fuentes||{}).filter(([k,v])=>v==null).map(([k])=>k);
     $('#sub').innerHTML=`${nf(P.length)} anuncios<span class="fe">, ${esc(new Date(a.actualizado).toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</span>`;
     if(caidas.length)banner(`En la última actualización no se pudo leer: ${caidas.join(', ')}.`);

@@ -3,7 +3,8 @@
 Fuentes: Solvia (Sabadell, Haya, BBVA, Cajamar, Unicaja, Ibercaja), Aliseda (Blackstone, antigua
 Catalunya Caixa y Banco Popular; también vende parte de Sareb, marcada con 'sa'), Altamira (doValue, antigua cartera de Santander)
 e Hipoges (carteras de fondos y otra parte de Sareb).
-Uso: python3 build_bancos.py            lee las webs y rehace bancos.json
+Uso: python3 build_bancos.py            lee Altamira y Hipoges y rehace bancos.json
+     (Solvia y Aliseda se conservan: ver FIJAS; Solvia se pone al día con solvia_fichas.py)
      python3 build_bancos.py --repasar  solo corrige y sitúa los inmuebles que ya hay
      python3 build_bancos.py --hipoges  lee solo Hipoges y cambia sus inmuebles, sin tocar los demás
 Lee zonas.json (precios medios por municipio y distrito), mapa.json (contornos) y calles.json.gz (calles.py).
@@ -259,7 +260,8 @@ def repasar(pisos):
         if x.get('ll') and not x.get('la') and x.get('dir') and (x.get('z') or '').startswith('barcelona-'):
             vecinos.setdefault(calle_norm(x['dir'])[1], set()).add(x['z'])
     for x in pisos:
-        if x.pop('la', None):   # ubicación aproximada de una pasada anterior: se vuelve a calcular
+        if x.get('la') == 1:   # situado por la calle en una pasada anterior: se vuelve a calcular (2 = por la manzana del Catastro: se queda)
+            del x['la']
             x.pop('ll', None)
             if x['z'].startswith('barcelona-') and x['b'] == 'so':
                 x['z'] = 'barcelona'
@@ -315,125 +317,12 @@ def rec(**k):
     return {a: b for a, b in k.items() if b not in (None, '', [], False, 0)}
 
 
-# ---------- Solvia ----------
-SOL_H = {'Content-Type': 'application/json', 'x-solv-idioma': '1', 'x-solv-version': '1',
-         'x-solv-tracking': '6b1f0c2e-3a4d-4e5f-9a8b-7c6d5e4f3a2b', 'x-solv-client': 'solvia', 'x-solv-land': '',
-         'Origin': 'https://www.solvia.es'}
-SOL_CAT = {'Viviendas': 'viv', 'Garajes': 'gar', 'Trasteros': 'tra', 'Locales y Oficinas': 'loc'}
-
-
-def solvia():
-    out = []
-    for pid, pn in PROV.items():
-        page, n = 0, 0
-        while True:
-            d = req('https://www.solvia.es/api/inmuebles/v2/buscarInmuebles',
-                    {'tipoOperacion': 'COMPRA', 'idProvincia': pid, 'paginacion': {'numeroPagina': page, 'tamanoPagina': 200}},
-                    SOL_H)
-            I = d.get('inmuebles') or []
-            for x in I:
-                t = SOL_CAT.get((x.get('categoriaTipoVivienda') or {}).get('nombre'))
-                p = num(x.get('precio'))
-                if not t or not p or not x.get('mostrarPrecio', True) or x.get('tipoTransaccion') != 'Compra':
-                    continue
-                pob = (x.get('poblacion') or {}).get('nombre') or ''
-                promo = (x.get('promocion') or {}).get('id')
-                sub = (x.get('tipoVivienda') or {}).get('nombre') or ''
-                p0 = max(num(x.get('primerPrecioPublicacion')) or 0, num(x.get('precioAntes')) or 0)
-                hab = x.get('dormitorios') or x.get('totalDormitorios') or 0
-                z = match_zona(pob)
-                if not z and nkey(pob) in ('madrid', 'valencia', 'zaragoza'):
-                    continue
-                out.append(rec(
-                    id='so-%s' % x.get('idVivienda'), b='so', t=t, s=sub, mun=title(pob), pr=pn,
-                    z=z['id'] if z else None, dir=title(x.get('direccion')),
-                    p=round(p), p0=round(p0) if p0 > p * 1.01 else None,
-                    m2=round(num(x.get('m2')) or num(x.get('totalM2')) or 0) or None,
-                    hab=hab, ban=x.get('banyos') or x.get('totalBanyos'),
-                    ref=bool(x.get('reformar')), res=bool(x.get('reservado')), sit='sinpos' if x.get('sinPosesion') else None,
-                    sub=bool(x.get('enSubasta')), esp=bool(x.get('situacionEspecial')), nov=bool(x.get('novedad')),
-                    img=(x.get('listaImagenesInmueble_vPC') or [])[:4],
-                    url='https://www.solvia.es/es/propiedades/comprar/%s-%s-%s-dormitorios-%s-%s' % (
-                        slug(sub) or 'inmueble', slug(pob) or 'catalunya', hab, promo, x.get('idVivienda'))))
-                n += 1
-            if not I or not (d.get('paginacion') or {}).get('hayPaginaSiguiente'):
-                break
-            page += 1
-        print('Solvia', pn, n, file=sys.stderr)
-    return out
-
-
-# ---------- Aliseda ----------
-ALI_T = {10: 'viv', 2: 'gar', 9: 'tra', 1: 'loc', 6: 'loc'}
-ALI_EXT = [('Ascensor', 'Ascensor'), ('Terraza', 'Terraza'), ('Piscina', 'Piscina'), ('PiscinaComunitaria', 'Piscina'),
-           ('Garage', 'Plaza de garaje'), ('Trastero', 'Trastero'), ('AireAcondicionado', 'Aire acondicionado'),
-           ('Calefaccion', 'Calefacción'), ('JardinPropio', 'Jardín'), ('JardinComunitario', 'Jardín')]
-ALI_SUB = {36: 'Piso', 32: 'Casa', 31: 'Chalet adosado', 39: 'Chalet pareado', 6: 'Piso turístico', 47: 'Loft',
-           4: 'Garaje', 3: 'Local', 16: 'Oficina', 30: 'Trastero'}
-
-
-def ali_extra(x):
-    """(obra nueva, renta actual al mes, fin de contrato AAAA-MM, alquilado según el texto).
-
-    redComercial = 'Obra nueva' es el canal de venta, no el estado: lo llevan pisos de los años 70. Solo cuenta lo que
-    dice la propia promoción, y no si está alquilado (ya no es una primera entrega)."""
-    t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x.get('Description') or x.get('description') or '')))
-    m = re.search(r'Renta actual:?\s*([\d.,]+)\s*€', t, re.I)
-    f = re.search(r'fin de contrato:?\s*\d{1,2}/(\d{2})/(\d{4})', t, re.I) or re.match(r'(\d{2})/(\d{4})$', x.get('FechaFinContratoAlquiler') or '')
-    ra = num(x.get('PrecioAlquiler')) or (num(m[1]) if m else None)
-    alq = bool(m) or 'ALQUILADO' in (x.get('posesion') or '').upper()
-    promo = x.get('Estrenar') in (1, '1') or bool(x.get('EstadoObra')) or (
-        str(x.get('id'))[:3] in ('vtr', 'vpa') and re.search(r'obra nueva', t, re.I) and (x.get('EnergyRating') or '').strip()[:2] not in ('E', 'F', 'G'))
-    return bool(promo) and not alq, round(ra) if ra else None, '%s-%s' % (f[2], f[1]) if f else None, bool(m)
-
-
-def aliseda():
-    out = []
-    for tipo, t in ALI_T.items():
-        page, n = 1, 0
-        while True:
-            d = req('https://laravel.alisedainmobiliaria.com/api/v2/new-search?tipo=%d&comunidad=cataluna&page=%d' % (tipo, page),
-                    headers={'Origin': 'https://www.alisedainmobiliaria.com'})
-            for x in d.get('data') or []:
-                op = x.get('operacion') or {}
-                ad = x.get('address') or {}
-                p = num(op.get('Precio'))
-                if not p:
-                    continue
-                pn = PROV.get(str(ad.get('FkProvincia')), '')
-                if not pn:
-                    continue
-                lat, lng = num(ad.get('Latitude')), num(ad.get('Longitude'))
-                ll = [round(lat, 5), round(lng, 5)] if lat and lng and 40 < lat < 43.5 and 0 < lng < 3.5 else None
-                cp = ad.get('PostalCode') or ''
-                z = match_zona(ad.get('Ciudad'), cp, ll)
-                via = ' '.join(w for w in [(ad.get('TipoVia') or '').replace('psaje', 'Pasaje'), title(ad.get('StreetName')),
-                                           ad.get('StreetNumber') if str(ad.get('StreetNumber') or '').strip() not in ('', '0', 'S/N', 's/n') else ''] if w)
-                pos = (x.get('posesion') or '').upper()
-                se = x.get('situacionEspecial') or ''
-                sit = {'ocupado': 'ocu', 'sin-posesion': 'sinpos', 'moratoria': 'mor', 'alquiler-social-obligatorio': 'social',
-                       'alquilado-con-renta': 'alq'}.get(se) or ('ocu' if 'OKUPA' in pos or 'OCUPA' in pos else 'sinpos' if 'SIN POSES' in pos
-                                                            else 'alq' if 'ALQUILADO' in pos else 'lib' if pos in ('LIBRE', 'CON POSESION') else None)
-                p0 = num(op.get('PrecioAnterior')) or 0
-                nue, ra, rf, alq = ali_extra(x)
-                out.append(rec(
-                    id='al-%s' % x.get('id'), b='al', t=t, s=ALI_SUB.get(x.get('FkSubtipo'), ''), mun=title(ad.get('Ciudad')), pr=pn,
-                    z=z['id'] if z else None, dir=via, cp=cp, ll=ll,
-                    p=round(p), p0=round(p0) if p0 > p * 1.01 else None,
-                    m2=round(num(x.get('ConstructedArea')) or num(x.get('SuperficieTotal')) or num(x.get('UsableArea')) or 0) or None,
-                    hab=x.get('Bedrooms'), ban=x.get('Bathrooms'),
-                    sit=sit or ('alq' if alq else None), ra=ra, rf=rf, pro=bool(x.get('Proindiviso')), sa=x.get('servicer') == 'sareb', nue=nue,
-                    fp=op.get('FechaPublicacion'), ext=[n for k, n in ALI_EXT if x.get(k) in (1, True, '1', 'S', 'Si', 'SI')],
-                    ce=(x.get('EnergyRating') or '').strip().upper()[:1] or None,
-                    img=[i.get('Uri') for i in sorted(x.get('imagenes') or [], key=lambda i: i.get('Orden') or '') if i.get('Uri')][:4]
-                    or ([x['Imagen']] if x.get('Imagen') else []),
-                    url='https://www.alisedainmobiliaria.com/inmueble/%s' % x.get('id')))
-                n += 1
-            if not d.get('next_page_url') or page >= (d.get('last_page') or 1):
-                break
-            page += 1
-        print('Aliseda tipo', tipo, n, 'de', d.get('total'), file=sys.stderr)
-    return out
+# ---------- Solvia y Aliseda ----------
+# Sus inmuebles se conservan tal como están en bancos.json. El robots.txt de www.solvia.es no permite /api/ y el de
+# laravel.alisedainmobiliaria.com no permite nada, así que aquí no se leen esos listados.
+# Solvia se pone al día con solvia_fichas.py, que lee las fichas públicas. Las de Aliseda también son públicas y están en
+# su sitemap (www.alisedainmobiliaria.com/sitemap-index-aliseda.xml); falta escribir ese lector.
+FIJAS = [('Solvia', 'so'), ('Aliseda', 'al')]
 
 
 # ---------- Altamira ----------
@@ -609,7 +498,7 @@ HIP_EXT = [('featuresLiftAvailable', 'Ascensor'), ('featuresParkingAvailable', '
            ('featuresConditionedAir', 'Aire acondicionado'), ('featuresHeating', 'Calefacción'), ('featuresGarden', 'Jardín'), ('featuresPool', 'Piscina')]
 
 
-FUENTES = [('Solvia', 'so', solvia), ('Aliseda', 'al', aliseda), ('Altamira', 'at', altamira), ('Hipoges', 'hi', hipoges)]
+FUENTES = [('Altamira', 'at', altamira), ('Hipoges', 'hi', hipoges)]
 
 
 def guardar(d):
@@ -646,7 +535,7 @@ def main():
             d['fuentes']['Hipoges'] = len(L)
             d['actualizado'] = now
         d['pisos'] = repasar(d['pisos'])
-        d['fuentes'].update({k: sum(x['b'] == b for x in d['pisos']) for k, b, _ in FUENTES if d['fuentes'].get(k) is not None})
+        d['fuentes'].update({k: sum(x['b'] == b for x in d['pisos']) for k, b, *_ in FUENTES + FIJAS if d['fuentes'].get(k) is not None})
         guardar(d)
         return
     allr, fuentes = [], {}
