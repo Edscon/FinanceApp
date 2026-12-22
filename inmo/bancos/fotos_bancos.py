@@ -3,43 +3,37 @@
 
 Lee fotos_src.json (lo genera build_bancos.py) y guarda en fotos/<id>.webp
 una tira vertical con las fotos de cada inmueble, cada una de 480x320.
-Anota en bancos.json cuántas fotos tiene la tira (campo fo). Las tiras ya
-descargadas no se vuelven a pedir.
+Las tiras ya descargadas no se vuelven a pedir.
 
-Uso: python3 fotos_bancos.py [--max-fotos N] [--bancos so,al,at] [--solo-nuevas]
+Para publicar, junta las fotos en láminas (rejillas de fotos en un solo WebP),
+porque un artifact admite como mucho 512 archivos: f/c<n>.webp son las portadas
+y f/x<n>.webp las demás fotos. En bancos.json anota de cada inmueble fo (número
+de fotos), fc (posición de la portada) y fx (posición de su segunda foto).
 
-fotos_map.json guarda el nombre corto de cada foto publicada (f/<nombre>.webp);
-fotos_pendientes.json lista las que faltan por publicar tras cada ejecución.
+Uso: python3 fotos_bancos.py [--max-fotos N] [--bancos so,al,at]
+
+fotos_pendientes.json lista las láminas nuevas o cambiadas que hay que publicar
+y las que sobran.
 """
 import argparse
 import io
 import json
 import os
-import shutil
 import sys
 import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.join(HERE, 'fotos')
-# Copia para publicar: nombres cortos y estables (f/<n>.webp).
+# Láminas para publicar, fuera del repositorio.
 PUB = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'f')
-MAPF = os.path.join(HERE, 'fotos_map.json')
+COLS, FC, FX = 4, 5, 8  # columnas, y filas de las láminas de portadas y de las demás fotos (igual en index.html)
+PRIMERAS = {'viv': 400, 'gar': 120, 'loc': 120}  # portadas de cada tipo que van en el orden de la lista
 # Fotos revisadas y descartadas (personas reconocibles, datos personales...): no se vuelven a usar.
 EXCL = os.path.join(HERE, 'fotos_excluidas.json')
-B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
-
-
-def b36(n):
-    s = ''
-    while True:
-        n, r = divmod(n, 36)
-        s = B36[r] + s
-        if not n:
-            return s
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 REF = {'so': 'https://www.solvia.es/', 'al': 'https://www.alisedainmobiliaria.com/', 'at': 'https://www.altamirainmuebles.com/'}
 W, H, Q = 480, 320, 52
@@ -103,24 +97,96 @@ def tarea(t):
     return len(ims)
 
 
+def orden(data):
+    """Orden de las portadas: primero las que la página enseña al abrir cada tipo; el resto, por zona."""
+    zonas = {z['id']: z for z in json.load(open(os.path.join(HERE, 'zonas.json'), encoding='utf-8'))['zonas']}
+
+    def rango(x):  # mismo criterio que la página: más descuento sobre el mercado, y luego precio
+        v = (zonas.get(x.get('z')) or {}).get('v')
+        m2 = x.get('m2')
+        if x['t'] != 'viv' or x.get('pro') or not v or not m2 or m2 < 25:
+            return (9, x['p'])
+        r = x['p'] / (v * min(m2, 250))
+        return (9 if r > 2.5 or r < 0.15 else -0.2 if r < 0.4 else r - 1, x['p'])
+
+    con = [x for x in data['pisos'] if x.get('fo')]
+    L = []
+    for t in sorted({x['t'] for x in con}):
+        g = sorted((x for x in con if x['t'] == t), key=rango)
+        libres = [x for x in g if x.get('sit') not in ('ocu', 'sinpos', 'mor', 'social') and not x.get('esp')]
+        top = libres[:PRIMERAS.get(t, 100)]
+        ya = {x['id'] for x in top}
+        L += top + sorted((x for x in g if x['id'] not in ya),
+                          key=lambda x: (x.get('pr') or '', x.get('z') or '', rango(x)))
+    return L
+
+
+def lamina(t):
+    """Compone una lámina: rejilla de fotos de 480x320 en un solo WebP."""
+    dst, filas, celdas = t
+    im = Image.new('RGB', (W * COLS, H * filas), (231, 228, 223))
+    for c, i, k in celdas:
+        with Image.open(os.path.join(DIR, i + '.webp')) as tira:
+            im.paste(tira.convert('RGB').crop((0, k * H, W, (k + 1) * H)), (c % COLS * W, c // COLS * H))
+    b = io.BytesIO()
+    im.save(b, 'WEBP', quality=Q, method=4)
+    b = b.getvalue()
+    if os.path.exists(dst) and open(dst, 'rb').read() == b:
+        return 0
+    open(dst + '.tmp', 'wb').write(b)
+    os.replace(dst + '.tmp', dst)
+    return 1
+
+
+def laminas(data):
+    """Reparte las fotos en láminas y anota fo, fc y fx en cada inmueble."""
+    os.makedirs(PUB, exist_ok=True)
+    for x in data['pisos']:
+        for k in ('fo', 'fi', 'fz', 'fc', 'fx'):
+            x.pop(k, None)
+        n = frames(os.path.join(DIR, x['id'] + '.webp'))
+        if n:
+            x['fo'] = n
+    G, e = {}, 0
+    nc, nx = COLS * FC, COLS * FX
+    for c, x in enumerate(orden(data)):
+        x['fc'] = c
+        G.setdefault(('c', c // nc), []).append((c % nc, x['id'], 0))
+        r = x['fo'] - 1
+        if r:
+            if e % nx + r > nx:  # las fotos de un inmueble no se parten entre láminas
+                e += nx - e % nx
+            x['fx'] = e
+            for k in range(r):
+                G.setdefault(('x', (e + k) // nx), []).append(((e + k) % nx, x['id'], k + 1))
+            e += r
+    T = [(os.path.join(PUB, '%s%d.webp' % g), FC if g[0] == 'c' else FX, celdas) for g, celdas in G.items()]
+    antes = set(os.listdir(PUB))
+    with ProcessPoolExecutor() as ex:
+        cambia = list(ex.map(lamina, T))
+    pend = [t[0] for t, c in zip(T, cambia) if c]
+    sobran = sorted(antes - {os.path.basename(t[0]) for t in T})
+    for n in sobran:
+        os.remove(os.path.join(PUB, n))
+    json.dump({'publicar': [{'as': 'f/' + os.path.basename(p), 'path': p} for p in pend],
+               'quitar': ['f/' + n for n in sobran]},
+              open(os.path.join(HERE, 'fotos_pendientes.json'), 'w'), separators=(',', ':'))
+    print('láminas', len(T), '| nuevas o cambiadas', len(pend), '| sobran', len(sobran), file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--max-fotos', type=int, default=3, help='fotos por piso o casa (el resto, solo la principal)')
     ap.add_argument('--bancos', default='so,al,at')
-    ap.add_argument('--solo-nuevas', action='store_true',
-                    help='descarga solo las fotos de inmuebles que aún no tienen nombre en fotos_map.json')
     a = ap.parse_args()
     os.makedirs(DIR, exist_ok=True)
     src = json.load(open(os.path.join(HERE, 'fotos_src.json')))
     data = json.load(open(os.path.join(HERE, 'bancos.json'), encoding='utf-8'))
     tipos = {x['id']: x['t'] for x in data['pisos']}
     bancos = a.bancos.split(',')
-    mapa = json.load(open(MAPF)) if os.path.exists(MAPF) else {}
     excl = json.load(open(EXCL)) if os.path.exists(EXCL) else {}
     T = []
     for i, urls in src.items():
-        if a.solo_nuevas and i in mapa:
-            continue
         if i[:2] in bancos and i in tipos:
             ok = [u for u in urls if u not in excl.get(i, [])]
             if ok:
@@ -130,33 +196,7 @@ def main():
         for k, n in enumerate(ex.map(tarea, T)):
             if k % 250 == 0:
                 print(k, file=sys.stderr, flush=True)
-    os.makedirs(PUB, exist_ok=True)
-    mapa = {k: (v if isinstance(v, list) else [v, 0]) for k, v in mapa.items()}  # id -> [nombre corto, fotos]
-    sig = max([int(v[0], 36) for v in mapa.values()] + [-1]) + 1
-    pend = []  # archivos nuevos o cambiados que hay que publicar
-    for x in data['pisos']:
-        src = os.path.join(DIR, x['id'] + '.webp')
-        n = frames(src)
-        x.pop('fo', None)
-        x.pop('fi', None)
-        if not n:
-            if mapa.get(x['id'], [0, 0])[1]:  # publicada en otra sesión: se conserva
-                x['fi'], x['fo'] = mapa[x['id']]
-            continue
-        if x['id'] not in mapa:
-            mapa[x['id']] = [b36(sig), n]
-            sig += 1
-        mapa[x['id']][1] = n
-        dst = os.path.join(PUB, mapa[x['id']][0] + '.webp')
-        if not os.path.exists(dst) or open(dst, 'rb').read() != open(src, 'rb').read():
-            shutil.copyfile(src, dst + '.tmp')  # copia real: el publicador no acepta enlaces
-            os.replace(dst + '.tmp', dst)
-            pend.append(mapa[x['id']][0])
-        x['fi'], x['fo'] = mapa[x['id']][0], n
-    json.dump(mapa, open(MAPF, 'w'), separators=(',', ':'))
-    json.dump([{'as': 'f/%s.webp' % p, 'path': os.path.join(PUB, p + '.webp')} for p in pend],
-              open(os.path.join(HERE, 'fotos_pendientes.json'), 'w'), separators=(',', ':'))
-    print('fotos nuevas o cambiadas para publicar', len(pend), file=sys.stderr)
+    laminas(data)
     s = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(HERE, 'bancos.json'), 'w', encoding='utf-8').write(s)
     con = [x for x in data['pisos'] if x.get('fo')]
