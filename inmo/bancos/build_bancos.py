@@ -178,6 +178,7 @@ def solvia():
                     hab=hab, ban=x.get('banyos') or x.get('totalBanyos'),
                     ref=bool(x.get('reformar')), res=bool(x.get('reservado')), sit='sinpos' if x.get('sinPosesion') else None,
                     sub=bool(x.get('enSubasta')), esp=bool(x.get('situacionEspecial')), nov=bool(x.get('novedad')),
+                    img=(x.get('listaImagenesInmueble_vPC') or [])[:4],
                     url='https://www.solvia.es/es/propiedades/comprar/%s-%s-%s-dormitorios-%s-%s' % (
                         slug(sub) or 'inmueble', slug(pob) or 'catalunya', hab, promo, x.get('idVivienda'))))
                 n += 1
@@ -190,6 +191,9 @@ def solvia():
 
 # ---------- Aliseda ----------
 ALI_T = {10: 'viv', 2: 'gar', 9: 'tra', 1: 'loc', 6: 'loc'}
+ALI_EXT = [('Ascensor', 'Ascensor'), ('Terraza', 'Terraza'), ('Piscina', 'Piscina'), ('PiscinaComunitaria', 'Piscina'),
+           ('Garage', 'Plaza de garaje'), ('Trastero', 'Trastero'), ('AireAcondicionado', 'Aire acondicionado'),
+           ('Calefaccion', 'Calefacción'), ('JardinPropio', 'Jardín'), ('JardinComunitario', 'Jardín')]
 ALI_SUB = {36: 'Piso', 32: 'Casa', 31: 'Chalet adosado', 39: 'Chalet pareado', 6: 'Piso turístico', 47: 'Loft',
            4: 'Garaje', 3: 'Local', 16: 'Oficina', 30: 'Trastero'}
 
@@ -215,7 +219,7 @@ def aliseda():
                 cp = ad.get('PostalCode') or ''
                 z = match_zona(ad.get('Ciudad'), cp, ll)
                 via = ' '.join(w for w in [(ad.get('TipoVia') or '').replace('psaje', 'Pasaje'), title(ad.get('StreetName')),
-                                           ad.get('StreetNumber') or ''] if w)
+                                           ad.get('StreetNumber') if str(ad.get('StreetNumber') or '').strip() not in ('', '0', 'S/N', 's/n') else ''] if w)
                 pos = (x.get('posesion') or '').upper()
                 se = x.get('situacionEspecial') or ''
                 sit = {'ocupado': 'ocu', 'sin-posesion': 'sinpos', 'moratoria': 'mor', 'alquiler-social-obligatorio': 'social',
@@ -230,7 +234,10 @@ def aliseda():
                     hab=x.get('Bedrooms'), ban=x.get('Bathrooms'),
                     sit=sit, pro=bool(x.get('Proindiviso')),
                     nue=bool(x.get('Estrenar')) or (x.get('redComercial') or '') == 'Obra nueva',
-                    fp=op.get('FechaPublicacion'),
+                    fp=op.get('FechaPublicacion'), ext=[n for k, n in ALI_EXT if x.get(k) in (1, True, '1', 'S', 'Si', 'SI')],
+                    ce=(x.get('EnergyRating') or '').strip().upper()[:1] or None,
+                    img=[i.get('Uri') for i in sorted(x.get('imagenes') or [], key=lambda i: i.get('Orden') or '') if i.get('Uri')][:4]
+                    or ([x['Imagen']] if x.get('Imagen') else []),
                     url='https://www.alisedainmobiliaria.com/inmueble/%s' % x.get('id')))
                 n += 1
             if not d.get('next_page_url') or page >= (d.get('last_page') or 1):
@@ -287,7 +294,8 @@ def altamira():
                         p=round(p), p0=round(p0) if p0 > p * 1.01 else None,
                         m2=round(num(g.get('superficie')) or 0) or None, hab=g.get('numhab'), ban=g.get('numbanos'),
                         sit={2: 'ocu', 1: 'alq'}.get(g.get('csituaciontecnica')), sub=g.get('subasta01') == 1,
-                        nue=g.get('promo01') == 1, url=alt_url(g)))
+                        nue=g.get('promo01') == 1, url=alt_url(g),
+                        img=[f.get('urlfotogrande') or f.get('urlfoto') for f in (g.get('fotos') or []) if f.get('urlfotogrande') or f.get('urlfoto')][:4]))
                     n += 1
                 if not M or page * 12 >= tot or page > 60:
                     break
@@ -308,6 +316,15 @@ def main():
             print('ERROR', name, e, file=sys.stderr)
             fuentes[name] = None
     now = datetime.now(timezone(timedelta(hours=1))).strftime('%Y-%m-%dT%H:%M')
+    imgs = {}
+    for r in allr:
+        ex = list(dict.fromkeys(r.pop('ext', None) or []))
+        if ex:
+            r['ext'] = ex
+        i = r.pop('img', None)
+        if i:
+            imgs[r['id']] = i
+    json.dump(imgs, open(os.path.join(HERE, 'fotos_src.json'), 'w'), separators=(',', ':'))
     out = {'actualizado': now, 'fuentes': fuentes, 'pisos': allr}
     s = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(HERE, 'bancos.json'), 'w', encoding='utf-8').write(s)

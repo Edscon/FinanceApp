@@ -1,2 +1,8 @@
 node_modules
 .env
+inmo/bancos/fotos/
+inmo/bancos/fotos_src.json
+__pycache__/
+/f/
+inmo/bancos/f
+inmo/bancos/fotos_pendientes.json

@@ -4,187 +4,247 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pisos de bancos Catalunya</title>
-<meta name="claude:search" content="Buscador móvil de pisos, garajes, trasteros y locales de bancos en venta en Catalunya, con los anuncios de Solvia, Aliseda y Altamira. Compara cada precio con el precio medio de la zona, muestra las rebajas y calcula el coste total y la rentabilidad del alquiler. Lista con filtros, mapa, guardados en familia y guía para comprar un piso de banco.">
+<meta name="claude:search" content="Buscador móvil de pisos, garajes, trasteros y locales de bancos en venta en Catalunya, con los anuncios y las fotos de Solvia, Aliseda y Altamira. Compara cada precio con el precio medio de la zona, muestra rebajas y situación (libre, alquilado, ocupado) y calcula el coste total y la rentabilidad. Lista con fotos, mapa con precios y búsqueda dibujando un círculo, guardados en familia y guía de compra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---g:#15803d;--g2:#166534;--on:#ffffff;
---bg:light-dark(#f4f5f4,#0b120e);--card:light-dark(#ffffff,#121b16);--soft:light-dark(#f0fdf4,#16251c);
---ink:light-dark(#111827,#e7eee9);--mut:light-dark(#5b6661,#9eafa5);--line:light-dark(#e2e6e3,#25332b);
---acc:light-dark(#15803d,#4ade80);--ok:light-dark(#15803d,#4ade80);--mid:light-dark(#a15c00,#f0b85a);--bad:light-dark(#b42318,#ff8b80);
---r:10px;--sea:light-dark(#dde8ee,#0f1b23);--land:light-dark(#f6f6f2,#18211c);--mline:light-dark(#c3cbc6,#34443b)}
+--acc:light-dark(#c8371e,#ec6a4f);--onacc:#fff;
+--bg:light-dark(#e7e4df,#171513);--card:light-dark(#ffffff,#211e1b);--soft:light-dark(#f1eee9,#2b2724);
+--ink:light-dark(#151311,#efebe6);--mut:light-dark(#5f5952,#aaa299);--line:light-dark(#d5d0c8,#38332e);
+--top:#151311;--topmut:#bdb5ab;
+--mid:light-dark(#83560a,#e8b75c);--midbg:light-dark(#f5e9d1,#3a2d15);
+--bad:light-dark(#9c1c1c,#ff9b90);--badbg:light-dark(#f6dcd7,#411b17);
+--r:12px;--sea:light-dark(#d3d8d9,#0f1214);--land:light-dark(#f8f6f2,#26221f);--mline:light-dark(#cdc6bc,#3e3833)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-a{color:var(--ok)}
-h1,h2,h3{line-height:1.1;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:var(--acc)}
+h1,h2,h3,h4{line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
 .mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 
-.top{background:var(--g2);color:var(--on);padding-top:env(safe-area-inset-top,0px)}
-.top .wrap{padding-block:14px}
-.top h1{font-size:clamp(20px,5vw,26px);font-weight:700;letter-spacing:-.01em}
-.top p{margin:2px 0 0;font-size:13px;opacity:.85}
+/* cabecera y cifras */
+.top{background:var(--top);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{padding-block:16px 14px;display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;flex:none;border-radius:8px;background:var(--acc);display:grid;place-items:center}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top h1{font-size:clamp(21px,5.4vw,28px);font-weight:800;letter-spacing:-.015em}
+.top p{margin:2px 0 0;font-size:13px;color:var(--topmut)}
+.kband{background:var(--top);color:#fff;padding-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #3a342f;padding-top:12px}
+.kpi{padding-inline:2px 10px}
+.kpi+.kpi{border-left:1px solid #3a342f;padding-left:12px}
+.kpi b{display:block;font-size:clamp(24px,7vw,36px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi b.a{color:#ff8a70}
+.kpi span{font-size:13px;color:var(--topmut);line-height:1.25;display:block;margin-top:3px}
 
 .tabs{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs button{background:none;border:0;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:500;color:var(--mut);min-height:58px}
+.tabs button{background:none;border:0;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);min-height:58px}
 .tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current=page]{color:var(--acc)}
 main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
-.kpi b{display:block;font-size:clamp(20px,5.6vw,28px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
-.kpi span{font-size:13px;color:var(--mut)}
+/* buscador y filtros */
 .bar{display:flex;flex-direction:column;gap:10px;padding-block:14px 6px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .chips{display:flex;gap:8px;padding-bottom:2px}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;min-height:42px;font-size:14px;font-weight:500;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
-input,select,textarea{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:42px;font-size:15px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+input,select,textarea{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
 textarea{min-height:90px;resize:vertical}
-input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--g);flex:none}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 label.ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}
-.btn{border:0;border-radius:8px;padding:11px 16px;min-height:46px;font-weight:600;background:var(--g);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
-.btn.sec{background:var(--soft);color:var(--ink)}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn{border:0;border-radius:10px;padding:11px 16px;min-height:46px;font-weight:700;background:var(--acc);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sec{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .btn[disabled]{opacity:.55;cursor:default}
-.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .fgrid .w{grid-column:1/-1}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-.acts>*{flex:1 1 150px}
+.acts>*{flex:1 1 140px}
+.area{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 6px 6px 14px;font-size:15px;font-weight:600}
+.area span{flex:1}
+.area button{background:var(--acc);color:#fff;border:0;border-radius:8px;min-height:40px;padding:6px 12px;font-weight:700}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;padding-block:8px 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;cursor:pointer}
-.ct{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--mut)}
-.card h3{font-size:17px;font-weight:600;overflow-wrap:anywhere}
-.card .ad{font-size:14px;color:var(--mut);overflow-wrap:anywhere;margin-top:-4px}
+/* tarjetas con foto */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;padding-block:8px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;width:100%;cursor:pointer}
+.ph{position:relative;aspect-ratio:3/2;background:var(--soft);overflow:hidden;flex:none}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.ph.none{display:grid;place-items:center;align-content:center;gap:4px;color:var(--mut);font-size:14px;aspect-ratio:3/1.25}
+.ph.none svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round}
+.ph .bk{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.95);color:#151311;font-size:13px;font-weight:700;border-radius:6px;padding:3px 8px}
+.ph .dc{position:absolute;right:10px;top:10px;background:#c8371e;color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:3px 8px}
+.ph .nf{position:absolute;right:10px;bottom:10px;background:rgba(21,19,17,.78);color:#fff;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px}
+.ph .fv{position:absolute;left:10px;bottom:10px;background:#c8371e;color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.ct{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;color:var(--mut)}
+.ct .rb{color:var(--acc);white-space:nowrap}
+.card h3{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.card .ad{font-size:14px;color:var(--mut);overflow-wrap:anywhere;margin-top:-3px}
 .price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.price b{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+.price b{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.015em}
 .price s{color:var(--mut);font-size:14px}
 .mk{font-size:14px;color:var(--mut)}.mk b{color:var(--ink)}
-.mk .good{color:var(--ok);font-weight:600}.mk .badv{color:var(--bad);font-weight:600}
+.mk .good{color:var(--acc);font-weight:700}.mk .badv{color:var(--bad);font-weight:600}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:13px;font-weight:500;border-radius:6px;padding:3px 8px;background:var(--soft);color:var(--ink)}
-.tag.ok{background:light-dark(#dff2e6,#173a25);color:var(--ok)}
-.tag.warn{background:light-dark(#fdecd2,#3a2a10);color:var(--mid)}
-.tag.bad{background:light-dark(#fbe1de,#3d1714);color:var(--bad)}
-.tag.acc{background:var(--g);color:#fff}
+.tag{font-size:13px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--soft);color:var(--ink)}
+.tag.ok{background:none;box-shadow:inset 0 0 0 1px var(--ink)}
+.tag.warn{background:var(--midbg);color:var(--mid)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
 .more{display:flex;justify-content:center;padding-bottom:20px}
 .empty{text-align:center;padding:28px 16px;border:1px dashed var(--line);border-radius:var(--r);margin-top:12px;background:var(--card)}
-.empty h2{font-size:20px;font-weight:600;margin-bottom:6px}
-.note{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px}
-.note.warn{background:light-dark(#fdf0dc,#33260f)}
-.banner{background:light-dark(#fff4e5,#33260f);border-bottom:1px solid var(--line);font-size:14px;padding:8px 0}
+.empty h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.note.warn{background:var(--midbg)}
+.banner{background:var(--midbg);border-bottom:1px solid var(--line);font-size:14px;padding:8px 0}
 
+/* ficha */
 .sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
-.sh{position:sticky;top:0;z-index:2;background:var(--g2);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.sh{position:sticky;top:0;z-index:3;background:var(--top);color:#fff;padding-top:env(safe-area-inset-top,0px)}
 .sh .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
-.sh h2{font-size:18px;font-weight:600;flex:1;overflow-wrap:anywhere}
-.x{background:rgba(255,255,255,.14);border:0;color:#fff;width:44px;height:44px;border-radius:8px;display:grid;place-items:center;flex:none}
+.sh h2{font-size:18px;font-weight:700;flex:1;overflow-wrap:anywhere}
+.x{background:rgba(255,255,255,.14);border:0;color:#fff;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
 .x svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.4;fill:none}
+.gal{position:relative;max-width:760px;margin:0 auto;background:#151311}
+.gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gs::-webkit-scrollbar{display:none}
+.gs>div{flex:0 0 100%;aspect-ratio:3/2;background-size:100% auto;background-repeat:no-repeat;scroll-snap-align:start}
+.gb{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#151311;display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.gb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+.gb.p{left:10px}.gb.n{right:10px}
+.gc{position:absolute;right:10px;bottom:10px;background:rgba(21,19,17,.78);color:#fff;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px}
 .sec{padding-block:14px;border-bottom:1px solid var(--line)}
-.sec h3{font-size:17px;font-weight:600;margin-bottom:8px}
+.sec h3{font-size:18px;font-weight:700;margin-bottom:8px}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;margin:0}
 .kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.kv .tot{font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:6px}
+.kv .tot{font-weight:800;color:var(--ink);border-top:1px solid var(--line);padding-top:6px}
 .big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .big2>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column}
-.big2 span{font-size:13px;color:var(--mut)}.big2 b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.big2 span{font-size:13px;color:var(--mut)}.big2 b{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .gk{color:var(--acc)}
 .ai{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;font-size:15px}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
-#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;z-index:80;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:80;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
-.star{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:46px;padding:8px 14px;font-weight:600;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.star{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:46px;padding:8px 14px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}
 .star svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
-.star[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.star[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .star[aria-pressed=true] svg{fill:currentColor}
 
 .guia{max-width:760px}
-.guia h2{font-size:clamp(22px,5.6vw,30px);font-weight:700;margin:18px 0 6px}
-.guia h3{font-size:18px;font-weight:600;margin:22px 0 8px}
+.guia h2{font-size:clamp(26px,6.4vw,36px);font-weight:800;margin:20px 0 6px;letter-spacing:-.015em}
+.guia h3{font-size:19px;font-weight:700;margin:22px 0 8px}
 .guia ol,.guia ul{padding-left:1.2em;margin:0}.guia li{margin:6px 0}
 .links{display:grid;gap:8px;margin-top:8px}
-.links a{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-decoration:none;color:var(--ink);min-height:48px;align-items:center}
-.links a span{color:var(--mut);font-size:14px;text-align:right}
+.links a{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink);min-height:48px;align-items:center;font-weight:600}
+.links a span{color:var(--mut);font-size:14px;text-align:right;font-weight:400}
+.vt{font-size:clamp(26px,6.4vw,36px);font-weight:800;letter-spacing:-.015em}
 
-.mapw{position:relative;isolation:isolate;margin-top:12px}
-#map{position:relative;height:clamp(340px,calc(100svh - 250px),760px);border:1px solid var(--line);border-radius:var(--r);background:var(--sea);z-index:0;overflow:hidden}
+/* mapa */
+.mapw{position:relative;isolation:isolate;margin-top:4px}
+#map{position:relative;height:clamp(360px,calc(100svh - 236px),800px);border:1px solid var(--line);border-radius:var(--r);background:var(--sea);z-index:0;overflow:hidden}
 #map:focus{outline:none}
+#map.draw{cursor:crosshair;touch-action:none}
+.mtools{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:8px}
+.mtools .btn{min-height:44px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.mhint{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;margin:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;text-align:center}
 .leaflet-container{font:inherit;background:var(--sea)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border-radius:var(--r)}
 .leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.4}
-.leaflet-container a.leaflet-popup-close-button{color:var(--mut)}
-.leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
-.mp h4{margin:0 0 2px;font-size:15px}
-.mp .btn{min-height:40px;padding:6px 12px;margin-top:8px;width:100%}
-.pinw .pin{position:absolute;transform:translate(-50%,-50%);min-width:28px;height:28px;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:700;font-size:13px;border:2px solid #fff;border-radius:14px;padding:0 7px;box-shadow:0 1px 4px rgba(0,0,0,.35);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
-.pinw .pin.fav{box-shadow:0 0 0 3px #f0b85a,0 1px 4px rgba(0,0,0,.35)}
-.mpl{display:grid;gap:4px;margin-top:8px;max-height:260px;overflow-y:auto}
-.mpl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--soft);border:0;border-radius:8px;padding:8px 10px;min-height:44px;font-size:14px}
-.mpl small{display:block;color:var(--mut);font-size:12px}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mut);width:32px;height:32px;font-size:22px}
+.leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line);width:36px;height:36px;line-height:36px}
+.mp h4{margin:0 28px 2px 0;font-size:16px;font-weight:700}
+.mp .btn{min-height:42px;padding:6px 12px;margin-top:8px;width:100%}
+.pinw .pin{position:absolute;transform:translate(-50%,-50%);min-width:30px;height:30px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;border:2px solid var(--card);border-radius:15px;padding:0 8px;box-shadow:0 1px 5px rgba(0,0,0,.35);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
+.pinw .pin.pr{border-radius:7px;height:28px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.pinw .pin.pr.op{background:#c8371e;color:#fff;border-color:#fff}
+.pinw .pin.ap{background:var(--card);color:var(--ink);border:2px dashed var(--ink)}
+.pinw .pin.fav{box-shadow:0 0 0 3px #c8371e,0 1px 5px rgba(0,0,0,.35)}
+.lblw .lbl{position:absolute;transform:translate(-50%,14px);font-size:13px;font-weight:700;color:var(--ink);opacity:.8;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 4px var(--land)}
+.mpl{display:grid;gap:4px;margin-top:8px;max-height:300px;overflow-y:auto}
+.mpl button,.mpc{display:flex;gap:10px;align-items:center;text-align:left;background:var(--soft);border:0;border-radius:8px;padding:6px;min-height:52px;font-size:14px;width:100%}
+.mpl img,.mpl .ni{width:64px;height:43px;border-radius:6px;object-fit:cover;object-position:50% 0;flex:none;background:var(--line)}
+.mpl .t{flex:1}
+.mpl small,.mpc small{display:block;color:var(--mut);font-size:13px}
 .mpl b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mpc{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;background:var(--card)}
+.mpc img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 0;display:block;border-radius:8px}
+.mpc .mb{padding:8px 2px 0}
+.mpc .mb b{font-size:19px;font-weight:800}
+.marea{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.marea p{margin:0;flex:1 1 220px;font-weight:600}
+.marea .btn{flex:1 1 140px}
 @media (min-width:900px){.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}#toast{transition:none}.gs{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>Pisos de bancos · Catalunya</h1>
-  <p id="sub">Solvia, Aliseda y Altamira</p>
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></span>
+  <div><h1>Pisos de bancos · Catalunya</h1><p id="sub">Cargando inmuebles…</p></div>
 </div></header>
 <div class="banner" id="banner" hidden><div class="wrap" id="bannerTxt"></div></div>
 
 <main>
 <section id="v-lista" class="view" aria-label="Inmuebles">
+  <div class="kband"><div class="wrap"><div class="kpis" id="kpis"></div></div></div>
   <div class="wrap">
-    <div class="kpis" id="kpis"></div>
     <div class="bar">
       <div class="row">
         <input id="q" type="search" placeholder="Municipio, distrito o calle" aria-label="Buscar" style="flex:3 1 220px">
         <button class="btn ghost" id="bfil" type="button" aria-expanded="false" aria-controls="fil" style="flex:1 0 auto">Filtros</button>
       </div>
       <div class="chips scroll" id="chips" role="group" aria-label="Tipo de inmueble"></div>
+      <div class="area" id="areaBar" hidden><span id="areaTxt"></span><button type="button" data-act="clrarea">Quitar</button></div>
       <div id="fil" class="fgrid" hidden>
         <label class="f">Provincia<select id="fprov"><option value="">Todas</option><option>Barcelona</option><option>Girona</option><option>Lleida</option><option>Tarragona</option></select></label>
-        <label class="f">Precio hasta<select id="fmax"><option value="">Sin límite</option><option>30000</option><option>60000</option><option>90000</option><option>120000</option><option>150000</option><option>200000</option><option>300000</option></select></label>
+        <label class="f">Precio hasta<select id="fmax"><option value="">Sin límite</option><option value="30000">30.000 €</option><option value="60000">60.000 €</option><option value="90000">90.000 €</option><option value="120000">120.000 €</option><option value="150000">150.000 €</option><option value="200000">200.000 €</option><option value="300000">300.000 €</option></select></label>
         <label class="f">Habitaciones<select id="fhab"><option value="">Cualquiera</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option></select></label>
         <label class="f">Banco<select id="fbco"><option value="">Todos</option><option value="so">Solvia</option><option value="al">Aliseda</option><option value="at">Altamira</option></select></label>
         <label class="f w">Ordenar<select id="ford"><option value="op">Más por debajo del mercado</option><option value="ren">Más rentabilidad de alquiler</option><option value="barato">Más baratos</option><option value="m2">Más baratos por m²</option><option value="reb">Más rebajados</option></select></label>
         <label class="ck w"><input type="checkbox" id="focu"> Ocultar ocupados, alquiler social y situaciones especiales</label>
         <label class="ck w"><input type="checkbox" id="fres"> Ocultar reservados y en subasta</label>
         <label class="ck w"><input type="checkbox" id="freb"> Solo rebajados</label>
+        <label class="ck w"><input type="checkbox" id="ffot"> Solo con fotos</label>
       </div>
       <p class="xs mut" id="cuenta" style="margin:0"></p>
     </div>
     <div id="lista" class="grid"></div>
     <div class="more"><button class="btn sec" id="bmore" type="button" hidden>Ver más</button></div>
-    <div id="vacio" class="empty" hidden><h2>Ningún inmueble cumple estos filtros</h2><p class="mut" style="margin:0">Quita algún filtro o elige otro tipo de inmueble.</p></div>
+    <div id="vacio" class="empty" hidden><h2>Ningún inmueble cumple estos filtros</h2><p class="mut" style="margin:0">Quita algún filtro, el círculo del mapa o elige otro tipo de inmueble.</p></div>
   </div>
 </section>
 
 <section id="v-mapa" class="view" hidden aria-labelledby="t-mapa">
   <div class="wrap">
-    <div class="bar"><h2 id="t-mapa" style="font-size:clamp(22px,5.6vw,30px);font-weight:700">Mapa</h2>
-    <p class="mut sm" style="margin:0" id="mintro">Los inmuebles del filtro actual, agrupados por zona.</p></div>
-    <div class="mapw"><div id="map" aria-label="Mapa de pisos de bancos en Catalunya"></div></div>
+    <div class="bar"><h2 id="t-mapa" class="vt">Mapa</h2>
+    <p class="mut sm" style="margin:0" id="mintro">Los inmuebles del filtro actual.</p></div>
+    <div class="mapw">
+      <div id="map" aria-label="Mapa de inmuebles de bancos en Catalunya"></div>
+      <div class="mtools"><button class="btn" id="mdraw" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1"/></svg>Dibujar círculo</button></div>
+      <p class="mhint" id="mhint" hidden>Pulsa en el centro de la zona y arrastra hasta el borde.</p>
+    </div>
+    <div class="marea" id="marea" hidden></div>
+    <p class="xs mut" style="margin:10px 0 0">Las etiquetas con precio están en su dirección exacta. Los círculos con borde discontinuo agrupan inmuebles sin dirección exacta en el mapa (casi todos los de Solvia), situados en el centro de su municipio o distrito. Los precios en rojo están un 20 % o más por debajo del mercado. Cuanto más oscuro es un municipio, más inmuebles tiene.</p>
     <p class="note" id="mno" hidden></p>
   </div>
 </section>
 
 <section id="v-seg" class="view" hidden aria-labelledby="t-seg">
   <div class="wrap">
-    <div class="bar"><h2 id="t-seg" style="font-size:clamp(22px,5.6vw,30px);font-weight:700">Guardados</h2>
+    <div class="bar"><h2 id="t-seg" class="vt">Guardados</h2>
     <p class="mut sm" style="margin:0" id="segintro">Los inmuebles que la familia ha guardado, con sus notas.</p></div>
     <div id="lseg" class="grid"></div>
     <div id="vseg" class="empty" hidden><h2>Aún no has guardado ningún inmueble</h2><p class="mut" style="margin:0">Abre un inmueble y pulsa Guardar para tenerlo aquí.</p></div>
@@ -223,7 +283,7 @@ label.ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px
       <a href="https://subastas.boe.es/" target="_blank" rel="noopener">Subastas del BOE <span>juzgados y Hacienda</span></a>
     </div>
     <h3>De dónde salen los datos</h3>
-    <p id="gfuente" class="sm">Anuncios: webs públicas de Solvia, Aliseda y Altamira. Precio medio y alquiler de cada zona: portales inmobiliarios, Incasòl e INE por municipio y distrito. El precio de mercado y la rentabilidad son estimaciones: compruébalas siempre con la ficha y una visita.</p>
+    <p id="gfuente" class="sm">Anuncios y fotos: webs públicas de Solvia, Aliseda y Altamira. Precio medio y alquiler de cada zona: portales inmobiliarios, Incasòl e INE por municipio y distrito. El precio de mercado y la rentabilidad son estimaciones: compruébalas siempre con la ficha y una visita.</p>
   </div>
 </section>
 </main>
@@ -237,6 +297,7 @@ label.ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px
 
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="sh"><div class="wrap"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+  <div id="shG"></div>
   <div class="wrap" id="shB"></div>
 </div>
 <div id="toast" role="status"></div>
@@ -248,11 +309,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fin=n=>typeof n==='number'&&isFinite(n);
 const nf=(n,d=0)=>fin(n)?n.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d,useGrouping:true}):'—';
 const eur=n=>fin(n)?nf(n)+' €':'—';
+const pk=p=>!fin(p)?'—':p>=1e6?nf(p/1e6,p<1e7?1:0)+' M€':p>=1000?nf(Math.round(p/1000))+' mil €':nf(p)+' €';
 const pc=(x,d=1)=>fin(x)?nf(x*100,d)+' %':'—';
 const okUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:null;
 const tnum=v=>{if(v===''||v==null)return null;const n=+String(v).replace(/\s/g,'').replace(',','.');return isFinite(n)?n:null};
 const fdt=s=>{const d=new Date(s);return isNaN(d)?'—':d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const kmTxt=m=>m>=1000?nf(m/1000,m<10000?1:0)+' km':nf(m)+' m';
 const PAGE=40;
+const ICO={casa:'<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+  prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  map:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'};
 
 /* ---------- datos ---------- */
 let P=[],PI={},Z={},MAPA=null,meta={},FAV={},db=null,smp=null,uid=null,canW=true;
@@ -265,12 +332,14 @@ const SITTXT={ocu:'<b>Ocupado.</b> Hay alguien viviendo sin contrato. Se vende m
   alq:'<b>Alquilado.</b> Se vende con inquilino. Pide el contrato: renta, duración y si está al día de pago.'};
 const TIPO={viv:'Vivienda',gar:'Garaje',tra:'Trastero',loc:'Local u oficina'};
 const CHIPS=[['viv','Pisos y casas'],['gar','Garajes'],['tra','Trasteros'],['loc','Locales'],['todo','Todo']];
-const st={view:'lista',q:'',chip:'viv',f:{prov:'',max:'',hab:'',bco:'',ord:'op',ocu:true,res:false,reb:false},showFil:false,open:null,n:PAGE};
+const st={view:'lista',q:'',chip:'viv',f:{prov:'',max:'',hab:'',bco:'',ord:'op',ocu:true,res:false,reb:false,fot:false},area:null,showFil:false,open:null,n:PAGE,focus:null};
 
 function zname(z){return z?(z.t==='d'?'Barcelona · '+z.n:z.n):''}
+const fu=x=>'f/'+encodeURIComponent(x.fi||'')+'.webp';
 function prep(x){
   x.z_=Z[x.z]||null;
   x.lugar=zname(x.z_)||x.mun||x.pr;
+  if(x.dir)x.dir=x.dir.replace(/[\s,]+(0|s\/n|sn)$/i,'').trim();
   if(x.t==='viv'&&fin(x.m2)&&x.m2<25)x.m2=null;
   x.pm2=x.m2?x.p/x.m2:null;
   x.reb=x.p0?1-x.p/x.p0:null;
@@ -284,14 +353,19 @@ function prep(x){
   x.neta=x.alq&&!['ocu','sinpos','mor','social'].includes(x.sit)?calcP(x,{puja:x.p,alq:x.alq,ref:x.ref?300:0}).neta:null;
   x.ocu=['ocu','sinpos','mor'].includes(x.sit);
   x.prob=x.ocu||x.sit==='social'||!!x.esp;
+  x.op=x.vsm!=null&&x.vsm<=-0.2&&!x.raro;
+  x.zp=z&&Array.isArray(z.ll)?z.ll:null;
+  if(!x.fi)x.fo=0;
   x.k=x.id;
   return x;
 }
 const sub=x=>x.s||TIPO[x.t];
+const where=x=>x.ll||x.zp;
+function inCircle(p,c){const kx=111320*Math.cos(c.lat*Math.PI/180);return Math.hypot((p[1]-c.lng)*kx,(p[0]-c.lat)*110540)<=c.r}
 
 /* ---------- filtros ---------- */
 function filtrados(){
-  const q=st.q.trim().toLowerCase(),f=st.f;
+  const q=st.q.trim().toLowerCase(),f=st.f,A=st.area;
   const L=P.filter(x=>{
     if(st.chip!=='todo'&&x.t!==st.chip)return false;
     if(f.prov&&x.pr!==f.prov)return false;
@@ -301,16 +375,23 @@ function filtrados(){
     if(f.ocu&&x.prob)return false;
     if(f.res&&(x.res||x.sub))return false;
     if(f.reb&&!x.p0)return false;
+    if(f.fot&&!x.fo)return false;
+    if(A){if(A.k==='z'&&x.z!==A.id)return false;if(A.k==='c'){const p=where(x);if(!p||!inCircle(p,A))return false}}
     if(q&&!`${x.lugar} ${x.mun||''} ${x.dir||''} ${x.z_?.co||''} ${x.cp||''}`.toLowerCase().includes(q))return false;
     return true;
   });
-  const o=f.ord,big=1e15;
-  L.sort((a,b)=>o==='barato'?a.p-b.p:o==='m2'?(a.pm2??big)-(b.pm2??big):o==='reb'?(b.reb??-1)-(a.reb??-1):o==='ren'?(b.neta??-1)-(a.neta??-1):(a.vsm??big)-(b.vsm??big)||a.p-b.p);
+  const o=f.ord,big=1e15,vk=x=>x.vsm==null?big:x.raro?-0.2:x.vsm;
+  L.sort((a,b)=>o==='barato'?a.p-b.p:o==='m2'?(a.pm2??big)-(b.pm2??big):o==='reb'?(b.reb??-1)-(a.reb??-1):o==='ren'?(b.neta??-1)-(a.neta??-1):vk(a)-vk(b)||a.p-b.p);
   return L;
 }
+function phHTML(x){
+  const dc=x.op?`<span class="dc">${esc(nf(-x.vsm*100))} % bajo mercado</span>`:'';
+  const fv=FAV[x.k]?'<span class="fv">Guardado</span>':'';
+  return x.fo?`<div class="ph"><img src="${esc(fu(x))}" alt="${esc(sub(x)+' en '+x.lugar)}" loading="lazy" decoding="async"><span class="bk">${esc(BANCO[x.b])}</span>${dc}${x.fo>1?`<span class="nf">${x.fo} fotos</span>`:''}${fv}</div>`
+    :`<div class="ph none">${ICO.casa}<span>Sin foto en el anuncio</span><span class="bk">${esc(BANCO[x.b])}</span>${dc}${fv}</div>`;
+}
 function cardHTML(x){
-  const fav=FAV[x.k],tags=[];
-  tags.push(`<span class="tag">${esc(BANCO[x.b])}</span>`);
+  const tags=[];
   if(SIT[x.sit])tags.push(`<span class="tag ${SIT[x.sit][1]}">${SIT[x.sit][0]}</span>`);
   if(x.esp)tags.push('<span class="tag warn">Situación especial</span>');
   if(x.res)tags.push('<span class="tag warn">Reservado</span>');
@@ -318,23 +399,23 @@ function cardHTML(x){
   if(x.ref)tags.push('<span class="tag warn">Para reformar</span>');
   if(x.pro)tags.push('<span class="tag bad">Solo una parte</span>');
   if(x.nue)tags.push('<span class="tag">Obra nueva</span>');
-  if(fav)tags.push('<span class="tag acc">Guardado</span>');
   const det=[x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+' hab.':'',x.ban?x.ban+(x.ban===1?' baño':' baños'):''].filter(Boolean).join(' · ');
-  return `<button class="card" type="button" data-id="${esc(x.k)}">
-    <div class="ct"><span>${esc(sub(x))}${det?' · '+esc(det):''}</span>${x.reb>=0.05?`<span class="when" style="color:var(--ok)">Rebajado ${esc(nf(x.reb*100))} %</span>`:''}</div>
+  return `<button class="card" type="button" data-id="${esc(x.k)}">${phHTML(x)}<div class="cb">
+    <div class="ct"><span>${esc(sub(x))}${det?' · '+esc(det):''}</span>${x.reb>=0.05?`<span class="rb">Rebajado ${esc(nf(x.reb*100))} %</span>`:''}</div>
     <h3>${esc(x.lugar)}</h3>
     ${x.dir?`<div class="ad">${esc(x.dir)}</div>`:''}
     <div class="price"><b>${esc(eur(x.p))}</b>${x.p0?`<s>${esc(eur(x.p0))}</s>`:''}<span class="mut sm">${x.pm2&&x.t!=='gar'&&x.t!=='tra'?esc(eur(Math.round(x.pm2)))+'/m²':''}</span></div>
-    ${x.mercado?`<div class="mk">Mercado aprox. <b>${esc(eur(Math.round(x.mercado/1000)*1000))}</b> · ${x.vsm<=0?`<span class="good">${esc(nf(-x.vsm*100))} % por debajo</span>`:`<span class="badv">${esc(nf(x.vsm*100))} % por encima</span>`}</div>`:''}
+    ${x.mercado?`<div class="mk">Mercado aprox. <b>${esc(eur(Math.round(x.mercado/1000)*1000))}</b>${x.op?'':` · ${x.vsm<=0?`${esc(nf(-x.vsm*100))} % por debajo`:`<span class="badv">${esc(nf(x.vsm*100))} % por encima</span>`}`}</div>`:''}
     ${x.raro?'<div class="mk">Precio muy bajo para la zona: revisa el estado y la situación antes de nada.</div>':''}
     ${x.neta!=null?`<div class="mk">Alquiler aprox. <b>${esc(eur(x.alq))}/mes</b> · rentabilidad neta <b>${x.neta>0.15?'más del 15 %':esc(pc(x.neta))}</b></div>`:''}
-    <div class="tags">${tags.join('')}</div>
-  </button>`;
+    ${tags.length?`<div class="tags">${tags.join('')}</div>`:''}
+  </div></button>`;
 }
 function renderKpis(L){
-  const deb=L.filter(x=>x.vsm!=null&&x.vsm<=-0.2).length,reb=L.filter(x=>x.p0).length;
-  $('#kpis').innerHTML=`<div class="kpi"><b>${nf(L.length)}</b><span>inmuebles</span></div><div class="kpi"><b>${nf(deb)}</b><span>20 % o más bajo mercado</span></div><div class="kpi"><b>${nf(reb)}</b><span>rebajados</span></div>`;
+  const deb=L.filter(x=>x.op).length,reb=L.filter(x=>x.p0).length,sinM=['gar','tra','loc'].includes(st.chip);
+  $('#kpis').innerHTML=`<div class="kpi"><b>${nf(L.length)}</b><span>${L.length===1?'inmueble':'inmuebles'} con estos filtros</span></div><div class="kpi"><b class="a">${sinM?'—':nf(deb)}</b><span>${sinM?'sin precio de mercado para este tipo':'20 % o más bajo mercado'}</span></div><div class="kpi"><b>${nf(reb)}</b><span>rebajados por el banco</span></div>`;
 }
+function areaTxt(){const A=st.area;return !A?'':A.k==='c'?`Dentro del círculo de ${kmTxt(A.r)}`:`Solo en ${A.n}`}
 let LAST=[];
 function render(keepN){
   $('#chips').innerHTML=CHIPS.map(([k,t])=>`<button class="chip" type="button" data-chip="${k}" aria-pressed="${st.chip===k}">${t}</button>`).join('');
@@ -343,17 +424,18 @@ function render(keepN){
   renderKpis(L);
   const n=Object.entries(st.f).filter(([k,v])=>v&&k!=='ord').length;
   $('#bfil').textContent=n?`Filtros (${n})`:'Filtros';
+  $('#areaBar').hidden=!st.area;$('#areaTxt').textContent=areaTxt();
   $('#cuenta').textContent=L.length?`${nf(L.length)} ${L.length===1?'inmueble':'inmuebles'}${st.f.ocu?' sin ocupados ni situaciones especiales':''} · ${$('#ford').selectedOptions[0].textContent.toLowerCase()}`:'';
   $('#lista').innerHTML=L.slice(0,st.n).map(cardHTML).join('');
   $('#bmore').hidden=L.length<=st.n;
   $('#bmore').textContent=`Ver más (${nf(L.length-st.n)} restantes)`;
   $('#vacio').hidden=!!L.length||!P.length;
   renderSeg();
-  if(MAP)mapPins();
+  if(MAP){mapTint();mapPins();mapLabels();renderArea()}
 }
 function renderSeg(){
   const L=P.filter(x=>FAV[x.k]);
-  $('#lseg').innerHTML=L.map(x=>{const n=FAV[x.k]?.nota;return cardHTML(x).replace(/<\/button>$/,n?`<p class="sm" style="margin:0;border-top:1px solid var(--line);padding-top:8px">${esc(n)}</p></button>`:'</button>')}).join('');
+  $('#lseg').innerHTML=L.map(x=>{const n=FAV[x.k]?.nota;return cardHTML(x).replace(/<\/div><\/button>$/,n?`<p class="sm" style="margin:0;border-top:1px solid var(--line);padding-top:8px">${esc(n)}</p></div></button>`:'</div></button>')}).join('');
   const gone=Object.keys(FAV).filter(k=>!PI[k]);
   $('#vseg').hidden=!!L.length||!!gone.length;
   $('#segintro').textContent='Los inmuebles que la familia ha guardado, con sus notas.'+(gone.length?` ${gone.length===1?'Uno ya no está':gone.length+' ya no están'} a la venta: ${gone.map(k=>FAV[k].lugar||k).join(', ')}.`:'');
@@ -382,6 +464,13 @@ function rentaEst(x){if(x.t!=='viv'||!x.z_||!fin(x.z_.a)||!x.m2||!(x.z_.p>=5000)
 
 /* ---------- ficha ---------- */
 function kv(rows,cls){return `<dl class="kv ${cls||''}">${rows.filter(r=>r&&r[1]!=null&&r[1]!=='').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
+function galHTML(x){
+  if(!x.fo)return '';
+  const n=x.fo,u=esc(fu(x));
+  return `<div class="gal"><div class="gs" id="gs" tabindex="0" aria-label="Fotos del inmueble">${Array.from({length:n},(_,k)=>`<div role="img" aria-label="Foto ${k+1} de ${n}" style="background-image:url('${u}');background-position:0 ${n>1?k/(n-1)*100:0}%"></div>`).join('')}</div>
+    ${n>1?`<button class="gb p" type="button" data-g="-1" aria-label="Foto anterior">${ICO.prev}</button><button class="gb n" type="button" data-g="1" aria-label="Foto siguiente">${ICO.next}</button>`:''}<span class="gc" id="gc">1 / ${n}</span></div>`;
+}
+function galGo(d){const g=$('#gs');if(!g)return;const w=g.clientWidth,i=Math.round(g.scrollLeft/w),n=g.children.length;const j=(i+d+n)%n;g.scrollTo({left:j*w,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function openP(k,keep){
   const x=PI[k];if(!x){closeSheet();return}
   st.open=k;const z=x.z_,fav=FAV[k];
@@ -389,6 +478,7 @@ function openP(k,keep){
   const def=st.calc&&st.calc.k===k?st.calc:{k,puja:Math.floor(x.p*0.95/step)*step,ref:x.ref?300:0,alq:x.alq||''};
   st.calc=def;
   $('#shT').textContent=x.lugar;
+  if($('#shG').dataset.k!==k){$('#shG').innerHTML=galHTML(x);$('#shG').dataset.k=k;const g=$('#gs');if(g)g.addEventListener('scroll',()=>{$('#gc').textContent=`${Math.round(g.scrollLeft/g.clientWidth)+1} / ${g.children.length}`},{passive:true})}
   const det=[x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+(x.hab===1?' habitación':' habitaciones'):'',x.ban?x.ban+(x.ban===1?' baño':' baños'):''].filter(Boolean).join(' · ');
   const warn=[];
   if(SITTXT[x.sit])warn.push(SITTXT[x.sit]);
@@ -397,21 +487,25 @@ function openP(k,keep){
   if(x.pro)warn.push('<b>Solo una parte del inmueble.</b> Compras una parte y tendrías que entenderte con los demás propietarios.');
   if(x.sub)warn.push('<b>En subasta.</b> El banco lo vende por subasta: revisa las condiciones en su web.');
   if(x.res)warn.push('<b>Reservado.</b> Alguien ya ha hecho una oferta; puede volver a estar disponible.');
+  const ext=[...(x.ext||[]),x.ce?'Certificado energético '+x.ce:''].filter(Boolean);
   $('#shB').innerHTML=`
   <div class="sec">
     <div class="ct" style="margin-bottom:6px"><span>${esc(sub(x))}${det?' · '+esc(det):''}</span><span>${esc(BANCO[x.b])}</span></div>
     ${x.dir?`<p class="sm" style="margin:0 0 10px">${esc(x.dir)}${x.cp?' · '+esc(x.cp):''}, ${esc(x.mun||'')}</p>`:''}
-    <div class="big2"><div><span>Precio${x.p0?' (antes '+esc(eur(x.p0))+')':''}</span><b>${esc(eur(x.p))}</b></div><div><span>Mercado aprox.</span><b>${x.mercado?esc(eur(Math.round(x.mercado/1000)*1000)):'—'}</b></div></div>
+    <div class="big2"><div><span>Precio${x.p0?' (antes '+esc(eur(x.p0))+')':''}</span><b>${esc(eur(x.p))}</b></div><div><span>Mercado aprox.</span><b${x.op?' class="gk"':''}>${x.mercado?esc(eur(Math.round(x.mercado/1000)*1000)):'—'}</b></div></div>
     <p class="xs mut" style="margin:8px 0 0">${x.mercado?`${esc(nf(x.m2))} m² × ${esc(eur(z.v))}/m² de media en ${z.t==='d'?'el distrito':'el municipio'}: ${x.vsm<=0?esc(nf(-x.vsm*100))+' % por debajo':esc(nf(x.vsm*100))+' % por encima'}.`:x.t!=='viv'?'Sin precio de mercado para este tipo de inmueble.':!x.m2?'El anuncio no indica los metros.':'No hay precio medio publicado para esta zona.'}</p>
+    ${ext.length?`<p class="sm" style="margin:10px 0 0">${ext.map(esc).join(' · ')}</p>`:''}
     ${warn.map(w=>`<p class="note warn" style="margin:10px 0 0">${w}</p>`).join('')}
     <div class="acts" style="margin-top:12px">
       <a class="btn" href="${esc(okUrl(x.url)||'#')}" target="_blank" rel="noopener">Ver en ${esc(BANCO[x.b])}</a>
-      <button class="star" type="button" data-act="fav" aria-pressed="${!!fav}"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>${fav?'Guardado':'Guardar'}</button>
+      <button class="star" type="button" data-act="fav" aria-pressed="${!!fav}">${ICO.star}${fav?'Guardado':'Guardar'}</button>
+      ${where(x)?`<button class="btn ghost" type="button" data-act="vermapa">${ICO.map}Ver en el mapa</button>`:''}
     </div>
+    <p class="xs mut" style="margin:8px 0 0">${x.fo?`Fotos del anuncio de ${esc(BANCO[x.b])}. En su web están todas, más grandes.`:'El anuncio no tiene fotos.'}</p>
     ${fav?`<label class="f" style="margin-top:12px">Notas de la familia<textarea id="d-nota" placeholder="Llamado al comercial, visita el sábado…">${esc(fav.nota||'')}</textarea></label>`:''}
   </div>
   <div class="sec"><h3>¿Cuánto ofrecer?</h3>
-    <div class="fgrid">
+    <div class="fgrid" style="background:none;border:0;padding:0">
       <label class="f">Tu oferta €<input id="c-puja" type="number" inputmode="numeric" value="${esc(def.puja)}"></label>
       <label class="f">Alquiler esperado €/mes<input id="c-alq" type="number" inputmode="numeric" value="${esc(def.alq)}" placeholder="${x.t==='gar'?'p. ej. 80':''}"></label>
       <label class="f w">Reforma<select id="c-ref"><option value="0">Ninguna</option><option value="120">Pintura y suelos (120 €/m²)</option><option value="300">Parcial (300 €/m²)</option><option value="700">Integral (700 €/m²)</option></select></label>
@@ -449,7 +543,7 @@ function calcRender(){
     <p class="xs mut" style="margin:8px 0 0">${x.t==='viv'&&x.alq?'Alquiler estimado con el precio medio de la zona. ':x.t==='viv'&&x.z_&&x.z_.p<5000?'Municipio pequeño: no se estima el alquiler porque hay poca demanda; escribe uno si lo conoces. ':''}Gastos del propietario: IBI, ${x.t==='gar'||x.t==='tra'?'comunidad 15 €/mes, seguro 60 €':'basuras, comunidad 60 €/mes, seguro 200 €'}, mantenimiento 5 %, seguro de impago 3,5 % y medio mes vacío al año.</p>`;
   hot();
 }
-function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow='';st.open=null;st.calc=null;hot()}
+function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow='';st.open=null;st.calc=null;$('#shG').innerHTML='';$('#shG').dataset.k='';hot()}
 
 /* ---------- guardar y notas ---------- */
 async function toggleFav(k){
@@ -482,7 +576,7 @@ async function opinion(){
   btn.disabled=true;btn.innerHTML='<span class="spin"></span> Claude está leyendo el anuncio…';out.hidden=false;out.textContent='';
   const z=x.z_;
   const datos={banco:BANCO[x.b],tipo:sub(x),municipio:x.mun,zona:x.lugar,direccion:x.dir,precio:x.p,precioAnterior:x.p0||null,m2:x.m2,habitaciones:x.hab,banos:x.ban,
-    situacion:SIT[x.sit]?.[0]||(x.esp?'situación especial sin detallar':'no consta'),reservado:!!x.res,enSubasta:!!x.sub,paraReformar:!!x.ref,obraNueva:!!x.nue,soloUnaParte:!!x.pro,
+    situacion:SIT[x.sit]?.[0]||(x.esp?'situación especial sin detallar':'no consta'),reservado:!!x.res,enSubasta:!!x.sub,paraReformar:!!x.ref,obraNueva:!!x.nue,soloUnaParte:!!x.pro,extras:x.ext||[],certificadoEnergetico:x.ce||null,
     zonaPrecioVentaM2:z?.v??null,zonaAlquilerM2:z?.a??null,zonaTensionada:!!z?.te,mercadoEstimado:x.mercado?Math.round(x.mercado):null,alquilerEstimado:x.alq||null};
   try{
     const r=await smp(`Eres un asesor prudente de inversión inmobiliaria en Catalunya. Analiza este piso de banco para alguien que quiere comprar para alquilar o revender.
@@ -494,7 +588,7 @@ Responde en español, texto plano, 6 a 8 líneas que empiecen por "- ": si el pr
 }
 
 /* ---------- mapa ---------- */
-let MAP=null,LF=null,lfP=null,PINS=null;
+let MAP=null,LF=null,lfP=null;const ML={},C={};
 function loadLeaflet(){
   if(window.L&&window.L.map)return Promise.resolve(window.L);
   return lfP||(lfP=new Promise((res,rej)=>{
@@ -503,46 +597,170 @@ function loadLeaflet(){
     const s=document.createElement('script');s.src=b+'leaflet.min.js';s.onload=()=>window.L&&window.L.map?res(window.L):(lfP=null,rej(new Error('leaflet')));s.onerror=()=>{lfP=null;s.remove();rej(new Error('leaflet'))};document.head.appendChild(s);
   }));
 }
+function rgb(c){const m=String(c).match(/[\d.]+/g)||[0,0,0];return m.slice(0,3).map(Number)}
+function mix(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'}
 async function initMap(){
-  if(MAP){setTimeout(()=>MAP.invalidateSize(),0);return}
+  if(MAP){setTimeout(()=>{MAP.invalidateSize();focusPending()},0);return}
   if(initMap.busy)return;initMap.busy=true;
   try{await loadLeaflet();if(!MAPA)MAPA=await fetch('mapa.json').then(r=>r.json())}
   catch(e){initMap.busy=false;$('#mno').hidden=false;$('#mno').textContent='No se pudo cargar el mapa. Comprueba la conexión y vuelve a abrir esta pestaña.';return}
   initMap.busy=false;if(st.view!=='mapa'||MAP)return;
   LF=window.L;
   const p=document.createElement('i');p.style.display='none';document.body.appendChild(p);const col=k=>{p.style.color=`var(--${k})`;return getComputedStyle(p).color};
-  const C={land:col('land'),line:col('mline')};p.remove();
-  MAP=LF.map('map',{preferCanvas:true,zoomSnap:0.5,minZoom:7,maxZoom:16,maxBounds:[[39.9,-0.5],[43.4,4.0]],maxBoundsViscosity:0.8,attributionControl:false});
+  Object.assign(C,{land:col('land'),line:col('mline'),acc:col('acc'),ink:col('ink')});p.remove();
+  C.landR=rgb(C.land);C.accR=rgb('rgb(200,55,30)');
+  MAP=LF.map('map',{preferCanvas:true,zoomSnap:0.5,minZoom:7,maxZoom:17,maxBounds:[[39.9,-0.5],[43.4,4.0]],maxBoundsViscosity:0.8,attributionControl:false});
   MAP.fitBounds([[40.52,0.16],[42.86,3.33]],{padding:[4,4]});
-  const R=LF.canvas({padding:0.4});
+  MAP.createPane('lbl').style.zIndex=450;MAP.getPane('lbl').style.pointerEvents='none';
+  ML.R=LF.canvas({padding:0.4});
   const ll=g=>g.map(poly=>poly.map(ring=>ring.map(([a,b])=>[b,a])));
-  for(const f of MAPA.mun)if(f.g.length&&f.id!=='08019')LF.polygon(ll(f.g),{renderer:R,interactive:false,fillColor:C.land,fillOpacity:1,color:C.line,weight:0.6}).addTo(MAP);
-  for(const f of MAPA.dist)LF.polygon(ll(f.g),{renderer:R,interactive:false,fillColor:C.land,fillOpacity:1,color:C.line,weight:0.8}).addTo(MAP);
-  PINS=LF.layerGroup().addTo(MAP);
-  MAP.on('zoomend',mapPins);
-  MAP.on('popupopen',e=>{const el=e.popup.getElement();if(!el)return;
+  ML.poly={};
+  const ine2z={};for(const z of Object.values(Z))if(z.t==='m')ine2z[z.ine]=z.id;
+  for(const f of MAPA.mun)if(f.g.length&&f.id!=='08019'){const zid=ine2z[f.id];const pl=LF.polygon(ll(f.g),{renderer:ML.R,interactive:false,fillColor:C.land,fillOpacity:1,color:C.line,weight:0.6}).addTo(MAP);if(zid)ML.poly[zid]=pl}
+  for(const f of MAPA.dist)ML.poly[f.z]=LF.polygon(ll(f.g),{renderer:ML.R,interactive:false,fillColor:C.land,fillOpacity:1,color:C.line,weight:0.8}).addTo(MAP);
+  ML.lbl=LF.layerGroup().addTo(MAP);ML.pins=LF.layerGroup().addTo(MAP);ML.circle=LF.layerGroup().addTo(MAP);
+  MAP.on('moveend',()=>{if(ML.pop)return;mapPins();mapLabels()});
+  MAP.on('popupclose',()=>{ML.pop=false;setTimeout(()=>{if(!ML.pop){mapPins();mapLabels()}},0)});
+  MAP.on('popupopen',e=>{ML.pop=true;const el=e.popup.getElement();if(!el)return;
     el.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{MAP.closePopup();openP(b.dataset.open)}));
-    el.querySelectorAll('[data-zona]').forEach(b=>b.addEventListener('click',()=>{MAP.closePopup();st.q=b.dataset.zona;$('#q').value=st.q;render();go('lista')}))});
-  mapPins();
+    el.querySelectorAll('[data-zona]').forEach(b=>b.addEventListener('click',()=>{MAP.closePopup();const z=Z[b.dataset.zona];if(!z)return;setArea({k:'z',id:z.id,n:zname(z)});go('lista')}))});
+  drawSetup();
+  mapTint();mapLabels();mapPins();
+  if(st.area&&st.area.k==='c')drawCircle(true);
+  renderArea();
+  focusPending();
 }
-function zPos(z){
-  if(z.t==='d'&&MAPA){const d=MAPA.dist.find(x=>x.z===z.id);if(d)return [d.c[1],d.c[0]]}
-  return Array.isArray(z.ll)?z.ll:null;
+function focusPending(){
+  if(!MAP||!st.focus)return;const x=PI[st.focus];st.focus=null;if(!x)return;const p=where(x);if(!p)return;
+  MAP.setView(p,x.ll?16:13);
+  if(x.ll)setTimeout(()=>LF.popup({maxWidth:280,minWidth:240,offset:[0,-12]}).setLatLng(p).setContent(onePop(x)).openOn(MAP),250);
 }
-function mapPins(){
-  if(!MAP||!PINS)return;PINS.clearLayers();
-  const G={},co=MAP.getZoom()<9.5;let n=0;
-  for(const x of LAST){const z=x.z_;if(!z)continue;const p=zPos(z);if(!p)continue;n++;const k=co&&z.co?'c:'+z.co:z.id;const g=G[k]=G[k]||{P:[],L:[],zs:new Set()};g.P.push(p);g.L.push(x);g.zs.add(z.id)}
-  for(const [gk,g] of Object.entries(G)){
-    const L=g.L,fav=L.some(x=>FAV[x.k]),z=L[0].z_;
-    const multi=gk.startsWith('c:')&&g.zs.size>1,name=multi?gk.slice(2):zname(z);
-    const pos=[g.P.reduce((a,p)=>a+p[0],0)/g.P.length,g.P.reduce((a,p)=>a+p[1],0)/g.P.length];
-    const m=LF.marker(pos,{title:name,icon:LF.divIcon({className:'pinw',html:`<span class="pin ${fav?'fav':''}">${L.length}</span>`,iconSize:[0,0]})});
-    if(multi){m.on('click',()=>MAP.fitBounds(LF.latLngBounds(g.P).pad(0.3),{maxZoom:11}));PINS.addLayer(m);continue}
-    m.bindPopup(`<div class="mp"><h4>${esc(name)}</h4><div class="xs mut">${L.length} ${L.length===1?'inmueble':'inmuebles'} · los mejores primero</div><div class="mpl">${L.slice(0,10).map(x=>`<button type="button" data-open="${esc(x.k)}"><span>${esc(sub(x))}${x.m2?' · '+esc(nf(x.m2))+' m²':''}<small>${x.vsm!=null?esc(nf(Math.abs(x.vsm*100)))+(x.vsm<=0?' % bajo mercado':' % sobre mercado'):esc(BANCO[x.b])}</small></span><b>${esc(eur(x.p))}</b></button>`).join('')}</div>${L.length>10?`<button class="btn" type="button" data-zona="${esc(z.t==='d'?z.n:z.n)}">Ver los ${L.length} en la lista</button>`:''}</div>`,{maxWidth:300,minWidth:240});
-    PINS.addLayer(m);
+function mapTint(){
+  if(!MAP)return;const N={};for(const x of LAST)if(x.z)N[x.z]=(N[x.z]||0)+1;
+  for(const [zid,pl] of Object.entries(ML.poly)){const n=N[zid]||0;pl.setStyle({fillColor:n?mix(C.landR,C.accR,Math.min(0.3,0.07+0.05*Math.log2(n+1))):C.land})}
+}
+function mapLabels(){
+  if(!MAP)return;ML.lbl.clearLayers();
+  const zm=MAP.getZoom(),b=MAP.getBounds().pad(0.05);
+  const min=zm<8.5?40000:zm<9.5?12000:zm<10.5?4000:zm<11.5?1200:0;
+  const boxes=(ML.box||[]).slice(),hit=r=>boxes.some(o=>r.x<o.x+o.w&&o.x<r.x+r.w&&r.y<o.y+o.h&&o.y<r.y+r.h);
+  const Zs=Object.values(Z).filter(z=>z.p>=min&&Array.isArray(z.ll)&&!(z.t==='d'&&zm<11.5)&&!(z.id==='barcelona'&&zm>=11.5)&&b.contains(z.ll)).sort((a,c)=>(c.p||0)-(a.p||0));
+  let n=0;
+  for(const z of Zs){
+    const pt=MAP.latLngToContainerPoint(z.ll),w=z.n.length*7.4+8,r={x:pt.x-w/2,y:pt.y+12,w,h:19};
+    if(hit(r))continue;boxes.push(r);
+    ML.lbl.addLayer(LF.marker(z.ll,{pane:'lbl',interactive:false,keyboard:false,icon:LF.divIcon({className:'lblw',html:`<span class="lbl">${esc(z.n)}</span>`,iconSize:[0,0]})}));
+    if(++n>=80)break;
   }
-  $('#mintro').textContent=`${nf(n)} inmuebles del filtro actual. ${co?'Cada número agrupa una comarca: tócalo para acercarte.':'Toca un número para ver los de ese municipio o distrito.'}`;
+}
+function rowPop(x){
+  const info=x.op?`${nf(-x.vsm*100)} % bajo mercado`:x.vsm!=null?(x.vsm<=0?`${nf(-x.vsm*100)} % bajo mercado`:`${nf(x.vsm*100)} % sobre mercado`):BANCO[x.b];
+  return `<button type="button" data-open="${esc(x.k)}">${x.fo?`<img src="${esc(fu(x))}" alt="" loading="lazy">`:'<span class="ni"></span>'}<span class="t">${esc(sub(x))}${x.m2?' · '+esc(nf(x.m2))+' m²':''}<small>${esc(info)}</small></span><b>${esc(pk(x.p))}</b></button>`;
+}
+function listPop(title,L,note,zid){
+  return `<div class="mp"><h4>${esc(title)}</h4><div class="xs mut">${esc(note)}</div><div class="mpl">${L.slice(0,12).map(rowPop).join('')}</div>${zid&&L.length>12?`<button class="btn" type="button" data-zona="${esc(zid)}">Ver los ${L.length} en la lista</button>`:''}</div>`;
+}
+function onePop(x){
+  const det=[sub(x),x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+' hab.':''].filter(Boolean).join(' · ');
+  return `<div class="mp"><button class="mpc" type="button" data-open="${esc(x.k)}">${x.fo?`<img src="${esc(fu(x))}" alt="">`:''}<span class="mb"><b>${esc(eur(x.p))}</b><small>${esc(det)}</small><small>${esc(x.dir||x.lugar)}${x.op?' · '+esc(nf(-x.vsm*100))+' % bajo mercado':''}</small></span></button><button class="btn" type="button" data-open="${esc(x.k)}">Ver ficha</button></div>`;
+}
+function marker(pos,cls,txt,title){return LF.marker(pos,{title,icon:LF.divIcon({className:'pinw',html:`<span class="pin ${cls}">${esc(txt)}</span>`,iconSize:[0,0]})})}
+function mapPins(){
+  if(!MAP||!ML.pins)return;ML.pins.clearLayers();
+  const zm=MAP.getZoom(),b=MAP.getBounds().pad(0.3),L=LAST;
+  const fav=g=>g.some(x=>FAV[x.k])?' fav':'';
+  let shown=0;
+  ML.box=[];const box=pt=>ML.box.push({x:pt.x-17,y:pt.y-16,w:34,h:32});
+  if(zm<12.5){
+    const G=new Map(),co=zm<9.5;
+    for(const x of L){const z=x.z_;if(!z||!x.zp)continue;const k=co&&z.co?'c:'+z.co:z.id;let g=G.get(k);if(!g)G.set(k,g={k,P:[],L:[],z,zs:new Set()});g.P.push(x.zp);g.L.push(x);g.zs.add(z.id)}
+    const arr=[];
+    for(const g of [...G.values()].sort((a,c)=>c.L.length-a.L.length)){
+      g.pos=[g.P.reduce((a,p)=>a+p[0],0)/g.P.length,g.P.reduce((a,p)=>a+p[1],0)/g.P.length];
+      if(!b.contains(g.pos))continue;
+      const pt=MAP.latLngToContainerPoint(g.pos);
+      const h=arr.find(o=>Math.abs(o.pt.x-pt.x)<34&&Math.abs(o.pt.y-pt.y)<30);
+      if(h){h.L=h.L.concat(g.L);h.P=h.P.concat(g.P);h.n++;g.zs.forEach(i=>h.zs.add(i));continue}
+      g.pt=pt;g.n=1;arr.push(g);
+    }
+    for(const g of arr){
+      shown+=g.L.length;box(g.pt);
+      const multi=g.n>1||(g.k.startsWith('c:')&&g.zs.size>1),name=g.n>1?'Varias zonas':g.k.startsWith('c:')?g.k.slice(2):zname(g.z);
+      const m=marker(g.pos,fav(g.L),nf(g.L.length),name);
+      if(multi)m.on('click',()=>MAP.fitBounds(LF.latLngBounds(g.P).pad(0.25),{maxZoom:co&&g.n===1?11:Math.min(15,zm+2.5)}));
+      else m.bindPopup(listPop(name,g.L,`${nf(g.L.length)} ${g.L.length===1?'inmueble':'inmuebles'} · en el orden de la lista`,g.z.id),{maxWidth:310,minWidth:250,autoPanPaddingTopLeft:[10,60]});
+      ML.pins.addLayer(m);
+    }
+  } else {
+    const T=[],A=new Map(),tw=x=>pk(x.p).length*7.6+22;
+    for(const x of L){
+      if(x.ll){if(!b.contains(x.ll))continue;const pt=MAP.latLngToContainerPoint(x.ll),w=tw(x);
+        const h=T.find(o=>Math.abs(o.pt.x-pt.x)<(o.w+w)/2+2&&Math.abs(o.pt.y-pt.y)<31);
+        if(h)h.L.push(x);else T.push({pt,w,L:[x]})}
+      else if(x.zp&&b.contains(x.zp)){let g=A.get(x.z);if(!g)A.set(x.z,g=[]);g.push(x)}
+    }
+    for(const {pt,w,L:g} of T){
+      shown+=g.length;ML.box.push({x:pt.x-w/2,y:pt.y-15,w,h:30});
+      if(g.length===1){const x=g[0];const m=marker(x.ll,'pr'+(x.op?' op':'')+(FAV[x.k]?' fav':''),pk(x.p),sub(x)+' · '+eur(x.p));m.bindPopup(onePop(x),{maxWidth:280,minWidth:240,autoPanPaddingTopLeft:[10,60]});ML.pins.addLayer(m);continue}
+      const bb=LF.latLngBounds(g.map(x=>x.ll)),same=bb.getNorthEast().distanceTo(bb.getSouthWest())<25;
+      const m=marker(g[0].ll,fav(g),nf(g.length),g.length+' inmuebles');
+      if(same||zm>=16.5)m.bindPopup(listPop(same?'Mismo edificio':'Inmuebles aquí',g,`${g.length} inmuebles · en el orden de la lista`),{maxWidth:310,minWidth:250,autoPanPaddingTopLeft:[10,60]});
+      else m.on('click',()=>MAP.fitBounds(bb.pad(0.4),{maxZoom:Math.min(17,zm+2)}));
+      ML.pins.addLayer(m);
+    }
+    for(const [zid,g] of A){
+      shown+=g.length;const z=Z[zid];box(MAP.latLngToContainerPoint(g[0].zp));
+      const m=marker(g[0].zp,'ap'+fav(g),nf(g.length),zname(z)+': ubicación aproximada');
+      m.bindPopup(listPop(zname(z),g,`${nf(g.length)} sin dirección exacta en el mapa · en el orden de la lista`,zid),{maxWidth:310,minWidth:250,autoPanPaddingTopLeft:[10,60]});
+      ML.pins.addLayer(m);
+    }
+  }
+  $('#mintro').textContent=`${nf(L.length)} ${L.length===1?'inmueble':'inmuebles'} del filtro actual${shown<L.length?`, ${nf(shown)} en esta vista`:''}. ${zm<9.5?'Cada número agrupa una comarca: tócalo para acercarte.':zm<12.5?'Toca un número para ver los inmuebles de ese municipio o distrito. Acércate más para ver cada precio.':'Toca un precio para ver el inmueble.'}`;
+}
+
+/* círculo para buscar en una zona */
+let drawing=false,drawEnd=0;
+const defRadius=()=>{if(!MAP)return 2000;const s=MAP.getSize(),c=MAP.getCenter();const r=MAP.distance(c,MAP.containerPointToLatLng([s.x/2+Math.min(s.x,s.y)*0.22,s.y/2]));return Math.max(300,Math.min(5000,Math.round(r/100)*100))};
+function drawSetup(){
+  const el=MAP.getContainer();let pid=null,c0=null,tmp=null;
+  const stop=e=>{if(drawing||Date.now()-drawEnd<450){e.stopPropagation();if(e.cancelable&&e.type!=='pointermove')e.preventDefault()}};
+  for(const t of ['mousedown','mouseup','click','dblclick','touchstart','touchend','contextmenu'])el.addEventListener(t,stop,true);
+  el.addEventListener('pointerdown',e=>{
+    if(!drawing)return;e.stopPropagation();e.preventDefault();
+    if(pid!=null)return;pid=e.pointerId;try{el.setPointerCapture(pid)}catch(x){}
+    c0=MAP.mouseEventToLatLng(e);
+    tmp=LF.circle(c0,{renderer:ML.R,radius:1,color:C.acc,weight:2,fillColor:C.acc,fillOpacity:0.1,interactive:false}).addTo(MAP);
+  },true);
+  el.addEventListener('pointermove',e=>{if(!drawing)return;e.stopPropagation();if(e.pointerId!==pid||!tmp)return;tmp.setRadius(Math.min(30000,c0.distanceTo(MAP.mouseEventToLatLng(e))))},true);
+  el.addEventListener('pointerup',e=>{
+    if(!drawing)return;e.stopPropagation();if(e.pointerId!==pid)return;pid=null;
+    let r=tmp?tmp.getRadius():0;if(tmp){MAP.removeLayer(tmp);tmp=null}
+    if(MAP.latLngToContainerPoint(c0).distanceTo(MAP.mouseEventToContainerPoint(e))<12)r=defRadius();
+    r=Math.max(300,Math.min(30000,Math.round(r/100)*100));
+    setDraw(false);drawEnd=Date.now();
+    setArea({k:'c',lat:+c0.lat.toFixed(5),lng:+c0.lng.toFixed(5),r});drawCircle(true);
+  },true);
+  el.addEventListener('pointercancel',()=>{if(!drawing)return;pid=null;if(tmp){MAP.removeLayer(tmp);tmp=null}},true);
+}
+function setDraw(on){
+  drawing=on;if(!MAP)return;
+  MAP.getContainer().classList.toggle('draw',on);
+  for(const h of ['dragging','touchZoom','doubleClickZoom','boxZoom'])if(MAP[h])on?MAP[h].disable():MAP[h].enable();
+  if(on)MAP.closePopup();
+  $('#mdraw').lastChild.textContent=on?'Cancelar':(st.area&&st.area.k==='c'?'Otro círculo':'Dibujar círculo');$('#mdraw').classList.toggle('ghost',on);
+  $('#mhint').hidden=!on;
+}
+function drawCircle(fit){
+  if(!MAP)return;ML.circle.clearLayers();const A=st.area;
+  if(A&&A.k==='c'){const c=LF.circle([A.lat,A.lng],{renderer:ML.R,radius:A.r,color:C.acc,weight:2.5,fillColor:C.acc,fillOpacity:0.08,interactive:false});ML.circle.addLayer(c);if(fit)MAP.fitBounds(c.getBounds(),{padding:[20,20]})}
+  $('#mdraw').lastChild.textContent=A&&A.k==='c'?'Otro círculo':'Dibujar círculo';
+}
+function setArea(a){st.area=a;render();if(MAP)drawCircle(false);hot()}
+function renderArea(){
+  const A=st.area,box=$('#marea');if(!box)return;
+  if(!A){box.hidden=true;return}
+  box.hidden=false;
+  box.innerHTML=`<p>${esc(nf(LAST.length))} ${LAST.length===1?'inmueble':'inmuebles'} ${A.k==='c'?'dentro del círculo de '+esc(kmTxt(A.r)):'en '+esc(A.n)}</p><button class="btn" type="button" data-v="lista">Ver en la lista</button><button class="btn ghost" type="button" data-act="clrarea">${A.k==='c'?'Borrar círculo':'Quitar zona'}</button>`;
 }
 
 /* ---------- navegación ---------- */
@@ -552,7 +770,7 @@ function go(v,push){
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   $$('.tabs button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(push!==false&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){}}
-  if(v==='mapa')initMap();
+  if(v==='mapa')initMap();else if(drawing)setDraw(false);
   window.scrollTo(0,0);hot();
 }
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -564,19 +782,27 @@ document.addEventListener('click',e=>{
   if(t.dataset.v){go(t.dataset.v);return}
   if(t.dataset.chip){st.chip=t.dataset.chip;render();hot();return}
   if(t.classList.contains('card')&&t.dataset.id){openP(t.dataset.id);return}
+  if(t.dataset.g){galGo(+t.dataset.g);return}
   if(t.dataset.act==='fav'&&st.open)toggleFav(st.open);
   if(t.dataset.act==='ai')opinion();
+  if(t.dataset.act==='clrarea'){setArea(null)}
+  if(t.dataset.act==='vermapa'&&st.open){st.focus=st.open;closeSheet();go('mapa')}
 });
+$('#mdraw').addEventListener('click',()=>{if(MAP)setDraw(!drawing)});
 $('#bmore').addEventListener('click',()=>{st.n+=PAGE*2;render(true);hot()});
 $('#shX').addEventListener('click',closeSheet);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+document.addEventListener('keydown',e=>{
+  if($('#sheet').hidden){if(e.key==='Escape'&&drawing)setDraw(false);return}
+  if(e.key==='Escape')closeSheet();
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){galGo(e.key==='ArrowLeft'?-1:1);e.preventDefault()}
+});
 $('#shB').addEventListener('input',e=>{if(e.target.id?.startsWith('c-'))calcRender();if(e.target.id==='d-nota'&&st.open)saveNota(st.open,e.target.value)});
 let qT;$('#q').addEventListener('input',e=>{st.q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{render();hot()},150)});
 $('#bfil').addEventListener('click',()=>{st.showFil=!st.showFil;$('#fil').hidden=!st.showFil;$('#bfil').setAttribute('aria-expanded',st.showFil);hot()});
-const FIL=[['prov','#fprov'],['max','#fmax'],['hab','#fhab'],['bco','#fbco'],['ord','#ford'],['ocu','#focu'],['res','#fres'],['reb','#freb']];
+const FIL=[['prov','#fprov'],['max','#fmax'],['hab','#fhab'],['bco','#fbco'],['ord','#ford'],['ocu','#focu'],['res','#fres'],['reb','#freb'],['fot','#ffot']];
 for(const [k,id] of FIL)$(id).addEventListener('change',e=>{st.f[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;try{localStorage.setItem('bco.f',JSON.stringify(st.f))}catch(x){}render();hot()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==st.view)go(h,false)});
-addEventListener('claude:export',e=>e.detail.setRows('#lista',LAST.map(x=>({'Tipo':sub(x),'Zona':x.lugar,'Dirección':x.dir||'','m²':x.m2||'','Habitaciones':x.hab||'','Precio':x.p,'Precio anterior':x.p0||'','Mercado aprox.':x.mercado?Math.round(x.mercado):'','Frente al mercado':x.vsm!=null?Math.round(x.vsm*100)+' %':'','Rentabilidad neta aprox.':x.neta!=null?(x.neta*100).toFixed(1)+' %':'','Situación':SIT[x.sit]?.[0]||(x.esp?'Situación especial':''),'Banco':BANCO[x.b],'Anuncio':okUrl(x.url)||''}))));
+addEventListener('claude:export',e=>e.detail.setRows('#lista',LAST.map(x=>({'Tipo':sub(x),'Zona':x.lugar,'Dirección':x.dir||'','m²':x.m2||'','Habitaciones':x.hab||'','Precio':x.p,'Precio anterior':x.p0||'','Mercado aprox.':x.mercado?Math.round(x.mercado):'','Frente al mercado':x.vsm!=null?Math.round(x.vsm*100)+' %':'','Rentabilidad neta aprox.':x.neta!=null?(x.neta*100).toFixed(1)+' %':'','Situación':SIT[x.sit]?.[0]||(x.esp?'Situación especial':''),'Banco':BANCO[x.b],'Guardado':FAV[x.k]?'Sí':'','Nota':FAV[x.k]?.nota||'','Anuncio':okUrl(x.url)||''}))));
 
 /* ---------- estado entre versiones ---------- */
 function hot(){}
@@ -585,7 +811,7 @@ try{window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(st)))}catch(e){
 /* ---------- arranque ---------- */
 async function start(saved){
   saved=saved||{};
-  if(saved.view)Object.assign(st,saved);else{try{Object.assign(st.f,JSON.parse(localStorage.getItem('bco.f')||'{}'))}catch(e){}}
+  if(saved.view){Object.assign(st,saved);st.f=Object.assign({fot:false},saved.f||{})}else{try{Object.assign(st.f,JSON.parse(localStorage.getItem('bco.f')||'{}'))}catch(e){}}
   $('#q').value=st.q;$('#fil').hidden=!st.showFil;$('#bfil').setAttribute('aria-expanded',st.showFil);
   for(const [k,id] of FIL){const el=$(id);if(el.type==='checkbox')el.checked=!!st.f[k];else el.value=st.f[k]||(k==='ord'?'op':'')}
   try{
