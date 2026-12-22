@@ -6,7 +6,7 @@ const R = Math.random;
 const TAU = Math.PI * 2;
 
 export function createFx() {
-  return { parts: [], nums: [], rings: [], ghosts: [], coins: [], trail: [], zones: [], amp: 0, sx: 0, sy: 0, onCoin: null };
+  return { parts: [], nums: [], rings: [], ghosts: [], coins: [], trail: [], zones: [], streaks: [], amp: 0, sx: 0, sy: 0, onCoin: null };
 }
 
 export function sparks(fx, x, y, n, color, speed = 90, dir = null, spread = TAU) {
@@ -65,6 +65,11 @@ export function zoneFlash(fx, zones, color = PAL.ember) {
   for (const z of zones) fx.zones.push({ z, color, life: 0, max: 0.32 });
 }
 
+// Projectil que fa un arc de (x0,y0) a (x1,y1)
+export function streak(fx, x0, y0, x1, y1, color, dur = 0.2) {
+  fx.streaks.push({ x0, y0, x1, y1, color, life: 0, max: dur });
+}
+
 export function shake(fx, amp) {
   fx.amp = Math.max(fx.amp, amp);
 }
@@ -94,6 +99,7 @@ export function update(fx, dt) {
   age(fx.rings);
   age(fx.ghosts);
   age(fx.zones);
+  age(fx.streaks);
   for (let i = fx.coins.length - 1; i >= 0; i--) {
     const c = fx.coins[i];
     c.life += dt;
@@ -180,6 +186,34 @@ export function drawTop(ctx, fx, res) {
     } else {
       drawSprite(ctx, g.name, g.x, g.y, { flip: g.flip, scale: g.scale * (1 + k * 0.35), alpha: 1 - k, res, tint: '#ffffff', tintA: 0.9 - k * 0.5, pivotY: -6 });
     }
+  }
+  if (fx.streaks.length) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (const st of fx.streaks) {
+      const k = st.life / st.max;
+      const mx = (st.x0 + st.x1) / 2;
+      const my = (st.y0 + st.y1) / 2 - Math.hypot(st.x1 - st.x0, st.y1 - st.y0) * 0.35;
+      const at = (t) => [(1 - t) * (1 - t) * st.x0 + 2 * (1 - t) * t * mx + t * t * st.x1, (1 - t) * (1 - t) * st.y0 + 2 * (1 - t) * t * my + t * t * st.y1];
+      const t1 = Math.min(1, k * 1.25);
+      const t0 = Math.max(0, t1 - 0.35);
+      ctx.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const [x, y] = at(t0 + ((t1 - t0) * i) / 8);
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      }
+      ctx.strokeStyle = withAlpha(st.color, 0.9);
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      const [hx, hy] = at(t1);
+      ctx.fillStyle = withAlpha('#fff3d6', 0.95);
+      ctx.beginPath();
+      ctx.arc(hx, hy, 1.7, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
   }
   ctx.save();
   ctx.lineCap = 'round';

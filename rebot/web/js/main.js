@@ -26,6 +26,12 @@ const g = {
 };
 const run = { room: 0, gold: 0, hp: HEROES.fanaler.hp, seed: +(q.get('seed') || Math.floor(Math.random() * 1e6)), pending: 0, shots: 0 };
 const ZONES = ['cripta', 'pantà', 'brasa'];
+// Enemics de cada zona: [tipus, pes, sala a partir de la qual surt]
+const POOLS = {
+  cripta: [['rata', 3], ['ratpenat', 2, 2], ['ull', 1.2, 3]],
+  pantà: [['llot', 2], ['rata', 2], ['ratpenat', 1.5], ['ull', 1]],
+  brasa: [['calavera', 2.5], ['ull', 1.5], ['ratpenat', 1.5], ['banyut', 0.8]],
+};
 let acc = 0;
 let freeze = 0;
 let slowmo = 0;
@@ -39,7 +45,10 @@ function nextRoom() {
   run.room++;
   const zone = ZONES[Math.floor((run.room - 1) / 3) % ZONES.length];
   const seed = run.seed + run.room * 97;
-  const spec = combatRoom(seed, { count: Math.min(3 + Math.floor(run.room / 2), 6), pits: run.room % 2 === 0 ? 1 : 0, rocks: 2 + (run.room % 2), crystals: 1 + (run.room % 3 === 0 ? 1 : 0) });
+  const pool = q.get('enemics')
+    ? q.get('enemics').split(',').map((t) => [t, 1])
+    : POOLS[zone].filter((p) => run.room >= (p[2] || 0));
+  const spec = combatRoom(seed, { pool, count: +(q.get('n') || Math.min(3 + Math.floor(run.room / 2), 6)), pits: run.room % 2 === 0 ? 1 : 0, rocks: 2 + (run.room % 2), crystals: 1 + (run.room % 3 === 0 ? 1 : 0) });
   spec.hero = { hp: run.hp };
   g.s = createRoom(spec);
   g.s.events.length = 0;
@@ -176,10 +185,44 @@ function onEvent(ev) {
       g.combo.fade = Math.min(g.combo.fade, 0.999);
       g.combo.hold = 0.7;
       break;
-    case 'strike':
-      FX.zoneFlash(fx, ev.zones);
-      animOf(v, ev.id).lunge = 1;
-      animOf(v, ev.id).sqv = 7;
+    case 'strike': {
+      const a = animOf(v, ev.id);
+      a.lunge = 1;
+      a.sqv = 7;
+      if (ev.kind === 'beam') {
+        FX.zoneFlash(fx, ev.zones, '#ff7a3c');
+        FX.zoneFlash(fx, ev.zones.map((z) => ({ ...z, hw: z.hw * 0.4 })), '#fff3d6');
+        FX.shake(fx, 2.4);
+      } else if (ev.kind === 'lob') {
+        const z = ev.zones[0];
+        FX.streak(fx, ev.x, ev.y - 14, z.x, z.y, '#ff9a5c', 0.2);
+        FX.zoneFlash(fx, ev.zones);
+        FX.sparks(fx, z.x, z.y, 14, '#ffb070', 110);
+        FX.ring(fx, z.x, z.y, 3, z.r, '#ff8a4a', 0.3, 1.6);
+      } else if (ev.kind === 'slam') {
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones);
+        FX.ring(fx, z.x, z.y, 6, z.r, '#ffb070', 0.3, 2.4);
+        FX.dust(fx, z.x, z.y, 16, '#8f8b96', 70);
+        FX.shake(fx, 4);
+        a.sqv = 12;
+      } else {
+        FX.zoneFlash(fx, ev.zones);
+      }
+      break;
+    }
+    case 'dash': {
+      tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.17, 0);
+      const n = Math.ceil(Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) / 12);
+      for (let i = 0; i <= n; i++) FX.dust(fx, ev.x0 + ((ev.x1 - ev.x0) * i) / n, ev.y0 + ((ev.y1 - ev.y0) * i) / n, 2, '#8f8b96', 18);
+      FX.shake(fx, 1.6);
+      break;
+    }
+    case 'hazard':
+      if (ev.kind === 'bassal') FX.splat(fx, ev.x, ev.y, 7, 40, null, 6.3, '#4d6238');
+      break;
+    case 'burn':
+      FX.sparks(fx, ev.x, ev.y, 10, '#ffb070', 90);
       break;
     case 'hurt':
       animOf(v, 0).flash = 1;

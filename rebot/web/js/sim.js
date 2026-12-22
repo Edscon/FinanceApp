@@ -27,6 +27,7 @@ export const P = {
   comboStep: 0.15, // +15% de mal per cada rebot del mateix llançament
   comboCap: 30,
   hitCd: 0.09,
+  mud: 6, // quant frena un bassal
 };
 
 const hyp = Math.hypot;
@@ -229,6 +230,16 @@ export function inPit(pit, x, y, k = 1) {
   return dx * dx + dy * dy < 1;
 }
 
+function inMud(s, x, y) {
+  for (const hz of s.hazards) if (hz.slow && hyp(x - hz.x, y - hz.y) < hz.r) return true;
+  return false;
+}
+
+function hazard(s, hz) {
+  s.hazards.push(hz);
+  emit(s, { t: 'hazard', kind: hz.kind, x: hz.x, y: hz.y, r: hz.r });
+}
+
 export function zoneAbs(e, z) {
   return z.follow ? { ...z, x: z.x + e.x, y: z.y + e.y } : z;
 }
@@ -369,7 +380,7 @@ function stepFlight(s, dt) {
     }
   }
 
-  const sp = slow(h, h.braking ? P.brake : P.decel, P.drag, dt);
+  const sp = slow(h, h.braking ? P.brake : P.decel * (inMud(s, h.x, h.y) ? P.mud : 1), P.drag, dt);
   if (sp > 0) {
     h.x += h.vx * dt;
     h.y += h.vy * dt;
@@ -672,7 +683,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, spawn, damageHero, emit, RW, RH };
+const api = { rand, randInt, spot, free, spawn, damageHero, emit, hazard, RW, RH };
 
 // ---------- Bucle ----------
 
@@ -710,7 +721,7 @@ export function preview(s, ang, power, maxLen = 150, maxBounces = 2) {
   let hit = null;
   let stopped = false;
   for (let i = 0; i < 1400; i++) {
-    const sp = slow(b, P.decel, P.drag, DT);
+    const sp = slow(b, P.decel * (inMud(s, b.x, b.y) ? P.mud : 1), P.drag, DT);
     if (sp < P.stopV) {
       stopped = true;
       break;

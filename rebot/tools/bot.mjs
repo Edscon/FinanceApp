@@ -43,10 +43,11 @@ export function playRoom(spec, policy = best, maxTurns = 40) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const n = +(process.argv[2] || 30);
   const count = +(process.argv[3] || 4);
+  const pool = (process.argv[4] || 'rata').split(',').map((t) => [t, 1]);
   const t0 = Date.now();
   const out = { clear: 0, dead: 0, stuck: 0, turns: 0, hurt: 0, best: 0, gold: 0 };
   for (let i = 0; i < n; i++) {
-    const s = playRoom(combatRoom(100 + i, { count, pits: i % 3 === 0 ? 1 : 0 }));
+    const s = playRoom(combatRoom(100 + i, { count, pool, pits: i % 3 === 0 ? 1 : 0 }));
     if (s.phase === 'clear') out.clear++;
     else if (s.phase === 'dead') out.dead++;
     else out.stuck++;
@@ -55,7 +56,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     out.best = Math.max(out.best, s.stats.best);
     out.gold += s.gold;
   }
-  console.log(`${n} sales amb ${count} enemics en ${Date.now() - t0} ms`);
+  console.log(`${n} sales amb ${count} enemics (${pool.map((p) => p[0]).join(', ')}) en ${Date.now() - t0} ms`);
   console.log(`netes ${out.clear} · mort ${out.dead} · encallades ${out.stuck}`);
   console.log(`torns/sala ${(out.turns / n).toFixed(1)} · mal rebut/sala ${(out.hurt / n).toFixed(2)} · or/sala ${(out.gold / n).toFixed(1)} · millor rebot ${out.best}`);
 }

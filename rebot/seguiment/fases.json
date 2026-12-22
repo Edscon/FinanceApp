@@ -59,14 +59,40 @@
     },
     {
       "nom": "Enemics i perills",
-      "estat": "en_curs",
+      "estat": "fet",
       "resum": "Cada enemic avisa del que farà: zones vermelles que has d'evitar quan t'atures.",
-      "fet": [],
-      "captures": []
+      "fet": [
+        "Sis enemics, cadascun amb el seu atac. Tots l'anuncien amb una zona vermella abans de fer-lo.",
+        "Rata: salta cap a tu i mossega al seu voltant. Ratpenat: envesteix en línia recta i cada tres torns descansa.",
+        "Ull: no es mou, però dispara un raig que travessa la sala i gira cada torn.",
+        "Calavera: es manté lluny i et llança foc, que es queda cremant a terra dos torns.",
+        "Llot: lent, deixa bassals que et frenen i en morir es parteix en dos de petits.",
+        "Banyut: l'enemic gros. Alterna un cop de terra enorme amb una envestida i no es pot atordir.",
+        "Si estampes un enemic contra una paret o contra un altre, rep mal i queda atordit: perd el torn.",
+        "Les zones es mouen amb l'enemic: empènyer-lo és una manera de treure't el perill de sobre."
+      ],
+      "captures": [
+        {
+          "fitxer": "shots/07-enemics.jpg",
+          "peu": "Cinc enemics diferents i el que farà cadascun."
+        },
+        {
+          "fitxer": "shots/08-cop-de-terra.jpg",
+          "peu": "El cop de terra del banyut."
+        },
+        {
+          "fitxer": "shots/09-foc-i-bassals.jpg",
+          "peu": "Foc a terra i bassals de llot."
+        },
+        {
+          "fitxer": "shots/10-raig.jpg",
+          "peu": "El raig de l'ull encerta l'heroi: mig cor menys."
+        }
+      ]
     },
     {
       "nom": "Estructura roguelike",
-      "estat": "pendent",
+      "estat": "en_curs",
       "resum": "Sales encadenades, portes per triar camí, cofres i relíquies amb sinergies.",
       "fet": [],
       "captures": []

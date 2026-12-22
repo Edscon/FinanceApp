@@ -163,6 +163,7 @@ export function draw(v, g) {
   ctx.clip();
   const h = s.hero;
   const live = s.phase === 'aim' || s.phase === 'flight' || s.phase === 'enemy';
+  for (const hz of s.hazards) if (hz.slow) puddle(ctx, hz, time);
   if (live) for (const z of threats(s)) zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
   for (const f of fx.zones) {
     const k = f.life / f.max;
@@ -170,6 +171,7 @@ export function draw(v, g) {
     ctx.fillStyle = withAlpha(f.color, 0.55 * (1 - k) * (1 - k));
     ctx.fill();
   }
+  for (const hz of s.hazards) if (hz.kind === 'foc') flames(ctx, hz, time);
   FX.drawFloor(ctx, fx);
   ctx.restore();
   if (g.aim) aimLine(ctx, s, g.aim, time);
@@ -220,12 +222,65 @@ function lighting(v, g) {
   const h = g.s.hero;
   lamp(h.x, h.y - 4, 84 + Math.sin(g.time * 5) * 2, '#cdeef4', 0.5);
   for (const p of g.s.props) if (p.alive && PROPS[p.type].boom) lamp(p.x, p.y - 3, 34, '#ff9a6a', 0.45 + Math.sin(g.time * 3 + p.id) * 0.06);
+  for (const hz of g.s.hazards) if (hz.kind === 'foc') lamp(hz.x, hz.y, hz.r * 2.2, '#ff9a6a', 0.42 + Math.sin(g.time * 8 + hz.x) * 0.06);
   for (const z of g.fx.rings) if (z.light) lamp(z.x, z.y, z.r1 * 1.4, z.color, 0.6 * (1 - z.life / z.max));
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(L, -PADX, -PADT, v.bg.width / S, v.bg.height / S);
+  ctx.restore();
+}
+
+// Bassal de llot: frena l'heroi
+function puddle(ctx, hz, time) {
+  const n = 28;
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * TAU;
+    const r = hz.r * (0.9 + 0.13 * noise1((i % n) * 0.9, 77 + Math.floor(hz.x * 3 + hz.y)) + 0.015 * Math.sin(time * 2 + i));
+    const x = hz.x + Math.cos(a) * r;
+    const y = hz.y + Math.sin(a) * r * 0.82;
+    if (i) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(64,84,48,0.62)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(12,11,14,0.75)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(190,214,140,0.35)';
+  ctx.lineWidth = 0.7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.ellipse(hz.x - hz.r * 0.25, hz.y - hz.r * 0.3, hz.r * 0.36, hz.r * 0.14, -0.3, Math.PI, Math.PI * 1.7);
+  ctx.stroke();
+}
+
+// Flames d'un foc que crema a terra
+function flames(ctx, hz, time) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 8; i++) {
+    const a = i * 2.4 + hz.x;
+    const d = hz.r * (0.15 + 0.68 * ((i * 0.618) % 1));
+    const x = hz.x + Math.cos(a) * d;
+    const y = hz.y + Math.sin(a) * d * 0.8 + 2;
+    const hgt = 6 + 3 * Math.sin(time * 9 + i * 1.7) + (i % 3) * 1.4;
+    const w = 2.2 + (i % 2) * 0.8;
+    const g = ctx.createLinearGradient(x, y, x, y - hgt);
+    g.addColorStop(0, 'rgba(255,232,176,0.9)');
+    g.addColorStop(0.45, 'rgba(255,124,52,0.7)');
+    g.addColorStop(1, 'rgba(255,70,30,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - w, y);
+    ctx.quadraticCurveTo(x - w * 0.7, y - hgt * 0.5, x + Math.sin(time * 7 + i) * 1.3, y - hgt);
+    ctx.quadraticCurveTo(x + w * 0.7, y - hgt * 0.5, x + w, y);
+    ctx.closePath();
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -384,7 +439,7 @@ function enemy(v, ctx, it, time, boil, s) {
   drawSprite(ctx, d.sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: v.res,
     flip: e.face < 0,
-    scale: SPR * spawn,
+    scale: SPR * spawn * (d.scale || 1),
     sx: 1 + a.sq * 0.28 - br,
     sy: 1 - a.sq * 0.28 + br,
     variant: (boil + e.id) % BOIL,
@@ -402,6 +457,18 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.fillRect(bx, by, w, 1.6);
     ctx.fillStyle = PAL.ember;
     ctx.fillRect(bx, by, w * clamp(e.hp / e.maxHp, 0, 1), 1.6);
+  }
+  if (e.intent && e.intent.kind === 'rest' && e.stun <= 0) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = withAlpha(PAL.pale, 0.85);
+    for (let i = 0; i < 2; i++) {
+      const k = (time * 0.6 + i * 0.5) % 1;
+      ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9;
+      ctx.font = `${4 + k * 3}px "Caveat Brush", sans-serif`;
+      ctx.fillText('z', x + 5 + k * 5, y - d.r * 2.2 - lift - k * 8);
+    }
+    ctx.restore();
   }
   if (e.stun > 0) {
     const top = y - d.r * 2.6 - lift;
