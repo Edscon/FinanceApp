@@ -1,11 +1,12 @@
 """Genera bancos.json: pisos, garajes, trasteros y locales de bancos en venta en Catalunya.
 
 Fuentes: Solvia (Sabadell, Haya, BBVA, Cajamar, Unicaja, Ibercaja), Aliseda (Blackstone, antigua
-Catalunya Caixa y Banco Popular) y Altamira (doValue, antigua cartera de Santander).
-Uso: python3 -I build_bancos.py
-Lee zonas.json (precios medios por municipio y distrito) y mapa.json (distritos de Barcelona).
+Catalunya Caixa y Banco Popular; también vende parte de Sareb, marcada con 'sa') y Altamira (doValue, antigua cartera de Santander).
+Uso: python3 build_bancos.py            lee las webs y rehace bancos.json
+     python3 build_bancos.py --repasar  solo corrige y sitúa los inmuebles que ya hay
+Lee zonas.json (precios medios por municipio y distrito), mapa.json (contornos) y calles.json.gz (calles.py).
 """
-import json, os, re, sys, time, unicodedata, urllib.request, urllib.error
+import collections, difflib, gzip, json, math, os, re, sys, time, unicodedata, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,7 +82,9 @@ ALIAS = {'sancugatvalles': 'santcugatvalles', 'sanboillobregat': 'santboillobreg
          'sancarlesrapita': 'rapita', 'cabreraigualada': 'cabreraanoia', 'rosello': 'rossello', 'rodabara': 'rodabera',
          'calonge': 'calongesantantoni', 'segurcalafell': 'calafell', 'empuriabrava': 'castelloempuries',
          'santacolomagramanet': 'santacolomagramenet', 'santaeulaliaronsana': 'santaeulaliaroncana',
-         'rieralbigues': 'biguesriellsfai', 'mafet': 'agramunt', 'plamanlleu': 'aiguamurcia'}
+         'rieralbigues': 'biguesriellsfai', 'palauplegamans': 'palausolitaplegamans', 'montroigmontroigcamp': 'montroigcamp',
+         'santjaumedenveja': 'santjaumeenveja', 'vandelloslhospitaletlinfant': 'vandelloshospitaletinfant', 'castellodempuries': 'castelloempuries',
+         'lescala': 'escala', 'santasusana': 'santasusanna', 'santamargarida': 'santamargaridamontbui', 'plaermita': 'vallboi', 'mafet': 'agramunt', 'plamanlleu': 'aiguamurcia'}
 
 ZONAS = json.load(open(os.path.join(HERE, 'zonas.json'), encoding='utf-8'))['zonas']
 ZI = {z['id']: z for z in ZONAS}
@@ -93,7 +96,12 @@ for z in ZONAS:
             k = 'les'
         if k and (k not in NK or z.get('p', 0) > NK[k].get('p', 0)):
             NK[k] = z
-DIST = json.load(open(os.path.join(HERE, 'mapa.json'), encoding='utf-8'))['dist']
+_M = json.load(open(os.path.join(HERE, 'mapa.json'), encoding='utf-8'))
+DIST = _M['dist']
+_INE = {z['ine']: z['id'] for z in ZONAS if z['t'] == 'm'}
+FORMAS = {_INE[f['id']]: f['g'] for f in _M['mun'] if f['g'] and f['id'] in _INE and f['id'] != '08019'}
+FORMAS.update({f['z']: f['g'] for f in DIST})
+FORMAS['barcelona'] = [p for f in DIST for p in f['g']]
 
 
 def in_ring(x, y, ring):
@@ -135,6 +143,167 @@ def match_zona(loc, cp=None, ll=None):
         if d and d in ZI:
             return ZI[d]
     return z
+
+
+# ---------- calles: situar los inmuebles que solo dan el nombre de la calle ----------
+VIAS = {'c': 'c', 'cl': 'c', 'calle': 'c', 'carrer': 'c', 'cr': 'c', 'carrero': 'c', 'av': 'av', 'avda': 'av', 'avd': 'av', 'avinguda': 'av',
+        'avenida': 'av', 'pl': 'pl', 'pz': 'pl', 'pza': 'pl', 'plaza': 'pl', 'placa': 'pl', 'placeta': 'pl', 'pso': 'ps', 'ps': 'ps', 'pg': 'ps',
+        'passeig': 'ps', 'paseo': 'ps', 'psg': 'pt', 'pj': 'pt', 'ptge': 'pt', 'pas': 'pt', 'passatge': 'pt', 'pasaje': 'pt', 'psaje': 'pt',
+        'ctra': 'ct', 'cra': 'ct', 'crta': 'ct', 'carretera': 'ct', 'rda': 'rd', 'ronda': 'rd', 'ronde': 'rd', 'trv': 'tv', 'travessera': 'tv',
+        'travesia': 'tv', 'travessia': 'tv', 'cami': 'cm', 'camino': 'cm', 'cno': 'cm', 'rbla': 'rb', 'rb': 'rb', 'rambla': 'rb', 'bda': 'bx',
+        'baixada': 'bx', 'bajada': 'bx', 'pujada': 'bx', 'via': 'vi', 'ur': 'ur', 'urb': 'ur', 'urbanizacion': 'ur', 'urbanitzacio': 'ur',
+        'pol': 'ur', 'poligono': 'ur', 'poligon': 'ur', 'sector': 'ur', 'barri': 'ur', 'barrio': 'ur', 'grup': 'ur', 'grupo': 'ur', 'lugar': 'ur'}
+C_STOP = {'de', 'del', 'd', 'la', 'les', 'los', 'las', 'el', 'els', 'l', 'lo', 'i', 'y', 'en', 'na', 's', 'sa', 'a', 'n', 'al', 'den'}
+C_IGUAL = {'san': 'sant', 'sto': 'sant', 'sta': 'santa', 'dr': 'doctor', 'dra': 'doctora', 'mn': 'mossen', 'mosen': 'mossen', 'gral': 'general',
+           'iglesia': 'esglesia', 'mayor': 'major', 'rio': 'riu', 'nuestra': 'mare', 'ntra': 'mare', 'senora': 'deu', 'sra': 'deu',
+           'virgen': 'mare deu', 'verge': 'mare deu', 'juan': 'joan', 'jose': 'josep', 'jaime': 'jaume', 'pedro': 'pere', 'pablo': 'pau',
+           'antonio': 'antoni', 'luis': 'lluis', 'francisco': 'francesc', 'miguel': 'miquel', 'jorge': 'jordi', 'carlos': 'carles',
+           'enrique': 'enric', 'fernando': 'ferran', 'felipe': 'felip', 'martin': 'marti', 'lorenzo': 'llorenc', 'nueva': 'nova', 'nuevo': 'nou',
+           'estacion': 'estacio', 'fuente': 'font', 'constitucion': 'constitucio', 'cataluna': 'catalunya', 'union': 'unio', 'paz': 'pau',
+           'libertad': 'llibertat', 'puente': 'pont', 'molino': 'moli', 'gerona': 'girona', 'lerida': 'lleida', 'cruz': 'creu',
+           'angeles': 'angels', 'rey': 'rei', 'reyes': 'reis', 'carmen': 'carme', 'salud': 'salut', 'vicente': 'vicenc', 'esteban': 'esteve',
+           'nicolas': 'nicolau', 'padre': 'pare', 'maragall': 'maragall', 'joaquin': 'joaquim', 'lucia': 'llucia', 'cristobal': 'cristofol'}
+
+
+def calle_norm(s):
+    """'C/ San José, 12' -> ('c', 'sant josep')"""
+    s = re.sub(r'\([^)]*\)?', ' ', s or '')
+    s = re.sub(r'(?i)\b(bº|nº|s/n|esq\.?|bajos?|bxs?)(?=\s|\d|$).*', ' ', s)
+    w = [x for x in re.split(r'[^a-z0-9]+', strip_acc(s.lower().replace('·', '').replace('l.l', 'll'))) if x]
+    via = ''
+    while len(w) > 1 and w[0] in VIAS:
+        via = via or VIAS[w[0]]
+        w = w[1:]
+    w = ' '.join(C_IGUAL.get(x, x) for x in w if x not in C_STOP).split()
+    while len(w) > 1 and w[-1].isdigit():
+        w = w[:-1]
+    return via, ' '.join(w)
+
+
+CALLES = None
+
+
+def busca_calle(zona, direccion):
+    """Tramos [zona, lat, lng, extensión m, largo m] de la calle, o [] si no se encuentra con seguridad."""
+    global CALLES
+    if CALLES is None:
+        with gzip.open(os.path.join(HERE, 'calles.json.gz'), 'rt', encoding='utf-8') as f:
+            CALLES = json.load(f)
+    zs = [k for k in CALLES if k.startswith('barcelona-')] if zona == 'barcelona' else [zona]
+    via, q = calle_norm(direccion)
+    if len(q) < 3 or q.isdigit():
+        return []
+    D = {}
+    for z in zs:
+        for n, l in CALLES.get(z, {}).items():
+            D.setdefault(n, []).extend([z] + t for t in l)
+    k = q if q in D else None
+    if not k:
+        junto = q.replace(' ', '')
+        k = next((n for n in D if n.replace(' ', '') == junto), None)
+    if not k:
+        orden = lambda n: ' '.join(sorted(n.split()))
+        O = {orden(n): n for n in D}
+        c = difflib.get_close_matches(orden(q), list(O), n=2, cutoff=0.88)
+        r = [difflib.SequenceMatcher(None, orden(q), x).ratio() for x in c]
+        if c and (len(c) == 1 or r[0] - r[1] >= 0.02):
+            k = O[c[0]]
+    if not k and len(q) >= 6:   # 'Bartrina' por 'Joaquim Bartrina', si solo hay una calle así
+        p = set(q.split())
+        c = [n for n in D if p < set(n.split())]
+        if len(c) == 1:
+            k = c[0]
+    if not k:
+        return []
+    T = D[k]
+    mismo = [t for t in T if t[1] == (via or 'c')]
+    if mismo:
+        T = mismo
+    elif len({t[1] for t in T}) > 1:
+        return []
+    return [[t[0]] + t[2:] for t in T]
+
+
+def _a_tramo(ax, ay, bx, by):
+    """Distancia del origen al segmento a-b."""
+    dx, dy = bx - ax, by - ay
+    t = max(0, min(1, -(ax * dx + ay * dy) / ((dx * dx + dy * dy) or 1)))
+    return math.hypot(ax + t * dx, ay + t * dy)
+
+
+def dist_municipio(ll, zid):
+    """Metros del punto al contorno del municipio (0 si está dentro). None si no hay contorno."""
+    G = FORMAS.get(zid)
+    if not G:
+        return None
+    if any(p and in_ring(ll[1], ll[0], p[0]) for p in G):
+        return 0
+    pts = [[((x - ll[1]) * 83000, (y - ll[0]) * 111000) for x, y in p[0]] for p in G if p]
+    return min(_a_tramo(*a, *b) for r in pts for a, b in zip(r, r[1:]))
+
+
+SUBTIPO = {'Locales': 'Local', 'Local Comercial': 'Local', 'Duplex': 'Dúplex', 'Chalet pareado': 'Chalet pareado', 'Chalet Pareado': 'Chalet pareado',
+           'Casa Planta Baja': 'Casa', 'Bajo': 'Planta baja', 'Otros': '', 'Garaje moto': 'Plaza de moto', 'Garaje y Trastero': 'Garaje y trastero'}
+
+
+def repasar(pisos):
+    """Corrige errores de los anuncios y completa la ubicación. Se puede repetir sobre los mismos datos."""
+    out, n = [], collections.Counter()
+    vecinos = {}   # calles de Barcelona con anuncios de distrito conocido, para las que faltan en el índice
+    for x in pisos:
+        if x.get('ll') and not x.get('la') and x.get('dir') and (x.get('z') or '').startswith('barcelona-'):
+            vecinos.setdefault(calle_norm(x['dir'])[1], set()).add(x['z'])
+    for x in pisos:
+        if x.pop('la', None):   # ubicación aproximada de una pasada anterior: se vuelve a calcular
+            x.pop('ll', None)
+            if x['z'].startswith('barcelona-') and x['b'] == 'so':
+                x['z'] = 'barcelona'
+        if x['id'].startswith('al-srb'):   # código de Sareb en Aliseda
+            x['sa'] = True
+        if x.get('s') in SUBTIPO:
+            x['s'] = SUBTIPO[x['s']]
+            if not x['s']:
+                del x['s']
+        if x.get('z') not in ZI:
+            z = match_zona(x['mun'], x.get('cp'), x.get('ll'))
+            if not z:   # Altamira mezcla inmuebles de Madrid, Irun, Albacete...
+                n['fuera de Catalunya'] += 1
+                continue
+            x['z'] = z['id']
+        if x.get('p0') and x['p0'] > 25 * x['p']:   # valores de relleno (1.000.000.000 €)
+            del x['p0']
+            n['precio anterior falso'] += 1
+        if x.get('ll'):
+            d = dist_municipio(x['ll'], x['z'])
+            if d is not None and d > 500:
+                del x['ll']
+                n['coordenadas equivocadas'] += 1
+        if not x.get('ll') and x.get('dir'):
+            T = busca_calle(x['z'], x['dir'])
+            v = vecinos.get(calle_norm(x['dir'])[1], ())
+            if not T and x['z'] == 'barcelona' and len(v) == 1:
+                x['z'], x['la'] = next(iter(v)), 1
+                n['distrito por calle'] += 1
+            if T and x['z'] == 'barcelona':   # la calle da el distrito
+                tot = sum(t[4] for t in T)
+                D = collections.Counter()
+                for t in T:
+                    D[t[0]] += t[4]
+                z, l = D.most_common(1)[0]
+                if l >= 0.85 * tot:
+                    x['z'] = z
+                    n['distrito por calle'] += 1
+                    T = [t for t in T if t[0] == z]
+                    x['la'] = 1
+            if T:
+                T.sort(key=lambda t: -t[4])
+                if len(T) == 1 and T[0][3] <= 1200:   # más larga no dice dónde está
+                    x['ll'], x['la'] = T[0][1:3], 1
+                    n['situados por calle'] += 1
+        out.append(x)
+    n['sin distrito'] = sum(x['z'] == 'barcelona' for x in out)
+    print('repaso', dict(n), file=sys.stderr)
+    return out
 
 
 def rec(**k):
@@ -232,7 +401,7 @@ def aliseda():
                     p=round(p), p0=round(p0) if p0 > p * 1.01 else None,
                     m2=round(num(x.get('ConstructedArea')) or num(x.get('SuperficieTotal')) or num(x.get('UsableArea')) or 0) or None,
                     hab=x.get('Bedrooms'), ban=x.get('Bathrooms'),
-                    sit=sit, pro=bool(x.get('Proindiviso')),
+                    sit=sit, pro=bool(x.get('Proindiviso')), sa=x.get('servicer') == 'sareb',
                     nue=bool(x.get('Estrenar')) or (x.get('redComercial') or '') == 'Obra nueva',
                     fp=op.get('FechaPublicacion'), ext=[n for k, n in ALI_EXT if x.get(k) in (1, True, '1', 'S', 'Si', 'SI')],
                     ce=(x.get('EnergyRating') or '').strip().upper()[:1] or None,
@@ -306,6 +475,14 @@ def altamira():
 
 
 def main():
+    if '--repasar' in sys.argv:   # corrige bancos.json sin volver a leer las webs
+        f = os.path.join(HERE, 'bancos.json')
+        d = json.load(open(f, encoding='utf-8'))
+        d['pisos'] = repasar(d['pisos'])
+        d['fuentes'] = {k: sum(x['b'] == b for x in d['pisos']) if d['fuentes'].get(k) is not None else None for k, b in (('Solvia', 'so'), ('Aliseda', 'al'), ('Altamira', 'at'))}
+        open(f, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+        print('total', len(d['pisos']), d['fuentes'], file=sys.stderr)
+        return
     allr, fuentes = [], {}
     for name, fn in [('Solvia', solvia), ('Aliseda', aliseda), ('Altamira', altamira)]:
         try:
@@ -315,6 +492,10 @@ def main():
         except Exception as e:  # una fuente caída no debe tumbar las demás
             print('ERROR', name, e, file=sys.stderr)
             fuentes[name] = None
+    allr = repasar(allr)
+    for name, b in (('Solvia', 'so'), ('Aliseda', 'al'), ('Altamira', 'at')):
+        if fuentes[name] is not None:
+            fuentes[name] = sum(x['b'] == b for x in allr)
     now = datetime.now(timezone(timedelta(hours=1))).strftime('%Y-%m-%dT%H:%M')
     imgs = {}
     for r in allr:
