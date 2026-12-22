@@ -29,8 +29,9 @@ const D = 0.6; // gruix dels detalls
 
 function fanaler(c, s) {
   // Bastó amb fanal (darrere del cos)
-  stroke(c, [[6.2, 0.2], [7.2, -7], [8.3, -15.2]], { w: 0.95, seed: s + 1, color: '#2a2320', taper: false });
-  stroke(c, [[8.3, -15.2], [10.2, -16.4], [11.2, -15], [10.9, -13.6]], { w: 0.75, seed: s + 2, color: '#2a2320' });
+  const pal = [[6.2, 0.2], [7.2, -7], [8.3, -15.2], [10.2, -16.6], [11.4, -15.2], [10.9, -13.6]];
+  stroke(c, pal, { w: 2.1, seed: s + 1, taper: false });
+  stroke(c, pal, { w: 1, seed: s + 1, color: '#a07a58', taper: false });
   glow(c, 10.9, -11.1, 9, PAL.spirit, 0.55);
   shape(c, [[9.5, -13.4, 1], [12.3, -13.4, 1], [12.1, -9.2, 1], [9.7, -9.2, 1]], { fill: '#2c3440', line: D, seed: s + 3, shade: 0.2, brush: 0 });
   ember(c, 10.9, -11.2, 0.95, PAL.spirit, { hot: PAL.spiritHot, slit: 1.35, halo: 3 });
@@ -245,7 +246,7 @@ function gerra(c, s) {
 }
 
 export const SPRITES = {
-  fanaler: { draw: fanaler, box: [-10, -23, 26, 27] },
+  fanaler: { draw: fanaler, box: [-10, -23, 31, 27] },
   fanaler_bola: { draw: fanalerBola, box: [-12, -16, 24, 20] },
   rata: { draw: rata, box: [-14, -15, 28, 19] },
   ratpenat: { draw: ratpenat, box: [-15, -21, 30, 25] },
@@ -254,7 +255,7 @@ export const SPRITES = {
   calavera: { draw: calavera, box: [-10, -27, 20, 28] },
   banyut: { draw: banyut, box: [-15, -27, 30, 32] },
   roca: { draw: roca, box: [-12, -15, 24, 21] },
-  cristall: { draw: cristall, box: [-17, -24, 34, 30] },
+  cristall: { draw: cristall, box: [-17, -24, 34, 34] },
   gerra: { draw: gerra, box: [-9, -16, 18, 20] },
 };
 
@@ -280,9 +281,34 @@ export function sprite(name, scale, variant = 0) {
   return s;
 }
 
+const masks = new Map();
+// Silueta d'un sprite en un sol color (per als centelleigs d'impacte).
+function mask(name, scale, variant, color) {
+  const key = `${name}|${scale}|${variant}|${color}`;
+  let m = masks.get(key);
+  if (m) return m;
+  const s = sprite(name, scale, variant);
+  const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(s.cv.width, s.cv.height) : document.createElement('canvas');
+  cv.width = s.cv.width;
+  cv.height = s.cv.height;
+  const c = cv.getContext('2d');
+  c.drawImage(s.cv, 0, 0);
+  c.globalCompositeOperation = 'source-in';
+  c.fillStyle = color;
+  c.fillRect(0, 0, cv.width, cv.height);
+  m = { cv };
+  masks.set(key, m);
+  return m;
+}
+
+export function clearSprites() {
+  cache.clear();
+  masks.clear();
+}
+
 // Dibuixa un sprite al món (unitats lògiques), amb gir i deformació opcionals.
 export function drawSprite(ctx, name, x, y, o = {}) {
-  const { scale = 1, flip = false, variant = 0, sx = 1, sy = 1, rot = 0, alpha = 1, res = 6, pivotY = 0 } = o;
+  const { scale = 1, flip = false, variant = 0, sx = 1, sy = 1, rot = 0, alpha = 1, res = 6, pivotY = 0, tint = null, tintA = 0 } = o;
   const s = sprite(name, res, variant);
   ctx.save();
   ctx.translate(x, y + pivotY);
@@ -291,7 +317,11 @@ export function drawSprite(ctx, name, x, y, o = {}) {
   ctx.translate(0, -pivotY);
   ctx.globalAlpha *= alpha;
   ctx.drawImage(s.cv, -s.ox, -s.oy, s.w, s.h);
+  if (tint && tintA > 0.01) {
+    ctx.globalAlpha *= Math.min(1, tintA);
+    ctx.drawImage(mask(name, res, variant, tint).cv, -s.ox, -s.oy, s.w, s.h);
+  }
   ctx.restore();
 }
 
-export { shape, stroke, ember, glow, oval, curve, paint, ink, rng, trace, withAlpha };
+export { INK, shape, stroke, ember, glow, oval, curve, paint, ink, rng, trace, withAlpha };

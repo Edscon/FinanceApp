@@ -1,0 +1,6 @@
+{
+  "name": "rebot",
+  "private": true,
+  "type": "module",
+  "description": "Rebot: roguelike de fona i rebots"
+}

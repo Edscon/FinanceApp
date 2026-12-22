@@ -15,21 +15,51 @@
         "Tres zones amb ambient propi: Cripta, Pantà i Brasa."
       ],
       "captures": [
-        { "fitxer": "shots/01-prova-art-cripta.jpg", "peu": "Prova d'art: una sala de la Cripta amb la línia de punteria i les zones de perill." },
-        { "fitxer": "shots/03-detall-personatges.jpg", "peu": "Detall del traç a tinta dels personatges." },
-        { "fitxer": "shots/02-tres-zones.jpg", "peu": "La mateixa sala a les tres zones: Cripta, Pantà i Brasa." }
+        {
+          "fitxer": "shots/01-prova-art-cripta.jpg",
+          "peu": "Prova d'art: una sala de la Cripta amb la línia de punteria i les zones de perill."
+        },
+        {
+          "fitxer": "shots/03-detall-personatges.jpg",
+          "peu": "Detall del traç a tinta dels personatges."
+        },
+        {
+          "fitxer": "shots/02-tres-zones.jpg",
+          "peu": "La mateixa sala a les tres zones: Cripta, Pantà i Brasa."
+        }
       ]
     },
     {
       "nom": "Motor de joc",
-      "estat": "en_curs",
+      "estat": "fet",
       "resum": "Físiques de fona i rebot, torns i primera sala jugable.",
-      "fet": [],
-      "captures": []
+      "fet": [
+        "Fona: arrossegues enrere, es veu la trajectòria amb els rebots previstos i, en deixar anar, l'heroi surt disparat.",
+        "Físiques de billar: rebota a parets i roques, empeny els enemics, i si un enemic mor el travessa sense frenar-se.",
+        "Cada rebot del mateix llançament suma un 15 % de mal. El comptador de sota ho va mostrant.",
+        "Torns: després del teu llançament, cada enemic fa l'atac que havia anunciat amb la seva zona vermella.",
+        "Tocar la pantalla en ple vol et clava a terra: serveix per aturar-te fora de perill.",
+        "Objectes de sala: roques, gerres amb monedes, cristalls que esclaten i forats on pots fer caure els enemics.",
+        "Bot de proves que juga sales senceres sense pantalla per comprovar que el motor no falla."
+      ],
+      "captures": [
+        {
+          "fitxer": "shots/04-punteria.jpg",
+          "peu": "Punteria: la línia de punts mostra el camí i el primer rebot."
+        },
+        {
+          "fitxer": "shots/05-rebots.jpg",
+          "peu": "Nou rebots seguits: el mal ja va multiplicat per 2,35."
+        },
+        {
+          "fitxer": "shots/06-forat.jpg",
+          "peu": "Sala amb un forat i un cristall explosiu."
+        }
+      ]
     },
     {
       "nom": "Enemics i perills",
-      "estat": "pendent",
+      "estat": "en_curs",
       "resum": "Cada enemic avisa del que farà: zones vermelles que has d'evitar quan t'atures.",
       "fet": [],
       "captures": []

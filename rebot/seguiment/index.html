@@ -68,10 +68,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>Ara: fase 1, motor de joc</span>
-      <span>1 de 10 fases fetes</span>
+      <span>Ara: fase 2, enemics i perills</span>
+      <span>2 de 10 fases fetes</span>
     </div>
-    <div class="barra"><i style="width:10%"></i><b style="width:10%"></b></div>
+    <div class="barra"><i style="width:20%"></i><b style="width:10%"></b></div>
   </section>
   <ol class="fases">
     <li class="fase fet">
@@ -102,19 +102,42 @@
         </figure>
       </div>
     </li>
-    <li class="fase en_curs">
+    <li class="fase fet">
       <div class="cap">
         <span class="num">1</span>
         <h2>Motor de joc</h2>
-        <span class="estat">En curs</span>
+        <span class="estat">Fet</span>
       </div>
       <p class="resum">Físiques de fona i rebot, torns i primera sala jugable.</p>
+      <ul class="fet">
+        <li>Fona: arrossegues enrere, es veu la trajectòria amb els rebots previstos i, en deixar anar, l'heroi surt disparat.</li>
+        <li>Físiques de billar: rebota a parets i roques, empeny els enemics, i si un enemic mor el travessa sense frenar-se.</li>
+        <li>Cada rebot del mateix llançament suma un 15 % de mal. El comptador de sota ho va mostrant.</li>
+        <li>Torns: després del teu llançament, cada enemic fa l'atac que havia anunciat amb la seva zona vermella.</li>
+        <li>Tocar la pantalla en ple vol et clava a terra: serveix per aturar-te fora de perill.</li>
+        <li>Objectes de sala: roques, gerres amb monedes, cristalls que esclaten i forats on pots fer caure els enemics.</li>
+        <li>Bot de proves que juga sales senceres sense pantalla per comprovar que el motor no falla.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/04-punteria.jpg" alt="Punteria: la línia de punts mostra el camí i el primer rebot." loading="lazy">
+          <figcaption>Punteria: la línia de punts mostra el camí i el primer rebot.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/05-rebots.jpg" alt="Nou rebots seguits: el mal ja va multiplicat per 2,35." loading="lazy">
+          <figcaption>Nou rebots seguits: el mal ja va multiplicat per 2,35.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/06-forat.jpg" alt="Sala amb un forat i un cristall explosiu." loading="lazy">
+          <figcaption>Sala amb un forat i un cristall explosiu.</figcaption>
+        </figure>
+      </div>
     </li>
-    <li class="fase pendent">
+    <li class="fase en_curs">
       <div class="cap">
         <span class="num">2</span>
         <h2>Enemics i perills</h2>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
       <p class="resum">Cada enemic avisa del que farà: zones vermelles que has d'evitar quan t'atures.</p>
     </li>

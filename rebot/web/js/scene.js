@@ -1,8 +1,8 @@
 // scene.js — pinta el terra i les parets d'una sala (fons estàtic, es dibuixa un cop per sala).
-import { rng, curve, ink, paint, trace, withAlpha, glow, noise1 } from './ink.js';
+import { rng, curve, ink, paint, trace, withAlpha, glow, noise1, oval } from './ink.js';
 
 export const RW = 160; // amplada del terra
-export const RH = 224; // alçada del terra
+export const RH = 258; // alçada del terra
 export const WALL = 9; // gruix de les parets laterals i inferior
 export const WALL_TOP = 22; // alçada de la paret superior (es veu de cara)
 
@@ -50,7 +50,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
   }
   // Lloses: contorns irregulars i incomplets, com esquerdes dibuixades
   const cols = 5;
-  const rows = 7;
+  const rows = 8;
   const cw = RW / cols;
   const ch = RH / rows;
   for (let gy = 0; gy < rows; gy++) {
@@ -164,6 +164,44 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, RW, 7);
   ctx.restore();
+}
+
+// Forat: es veu la paret interior a la vora de dalt i el fons negre.
+export function paintPit(ctx, pit, t) {
+  const seed = pit.seed || 3;
+  const pts = curve(oval(pit.x, pit.y, pit.rx, pit.ry, seed, 0.1, 12), true, 1.2);
+  const depth = Math.min(6, pit.ry * 0.5);
+  // Ombra suau al voltant
+  glow2(ctx, pit.x, pit.y, Math.max(pit.rx, pit.ry) * 1.5, 'rgba(4,3,8,0.5)');
+  ctx.save();
+  trace(ctx, pts, true);
+  ctx.fillStyle = t.floorLo;
+  ctx.fill();
+  ctx.clip();
+  const R = rng(seed + 9);
+  for (let i = 0; i < 9; i++) {
+    const x = pit.x - pit.rx + R() * pit.rx * 2;
+    const y = pit.y - pit.ry;
+    ink(ctx, curve([[x, y], [x + (R() - 0.5) * 2, y + depth + 4]], false, 1), { w: 0.45, seed: seed + i, closed: false, color: t.crack, alpha: 0.7, passes: 1 });
+  }
+  ctx.translate(0, depth);
+  trace(ctx, pts, true);
+  ctx.fillStyle = '#050407';
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(0, depth);
+  ink(ctx, pts.slice(Math.floor(pts.length * 0.55), Math.floor(pts.length * 0.95)), { w: 0.5, seed: seed + 1, closed: false, color: t.crack, alpha: 0.8, passes: 1 });
+  ctx.restore();
+  ink(ctx, pts, { w: 1, seed, closed: true, amp: 0.4 });
+}
+
+function glow2(ctx, x, y, r, color) {
+  const g = ctx.createRadialGradient(x, y, r * 0.4, x, y, r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, 'rgba(4,3,8,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
 // Boira suau que es mou (es dibuixa cada fotograma, per sobre del terra)

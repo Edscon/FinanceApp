@@ -14,14 +14,19 @@ Dibuix a tinta fet a mà: traç negre irregular, grisos apagats i un sol color q
 | `web/js/ink.js` | Primitives de dibuix: traç de tinta, farcit pintat, brillantors |
 | `web/js/art.js` | Personatges i objectes |
 | `web/js/scene.js` | Terra i parets de les sales, temes de cada zona |
+| `web/js/sim.js` | Simulació del combat: físiques, torns i mal. Sense DOM, es pot executar amb Node |
+| `web/js/ai.js`, `data.js`, `rooms.js` | Comportament dels enemics, fitxes i generació de sales |
+| `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones |
+| `web/js/main.js` | Bucle principal, tacte i connexió entre totes les peces |
 | `tools/` | Eines: captures de pantalla i generador de la web de seguiment |
 | `seguiment/` | Web de seguiment de les fases (`fases.json` és la font) |
 
 ## Com provar-ho
 
 ```bash
-cd web && python3 -m http.server 8765 --bind 127.0.0.1
-node tools/shot.cjs arttest.html captura.png 360 720 800 2
+cd web && python3 -m http.server 8765 --bind 127.0.0.1   # i obre http://127.0.0.1:8765/
+node tools/bot.mjs 30 4                                   # 30 sales jugades pel bot, sense pantalla
+node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
 ```
 
 ## Web de seguiment

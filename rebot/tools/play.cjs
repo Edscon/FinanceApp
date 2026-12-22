@@ -1,0 +1,31 @@
+// Obre el joc en un navegador sense finestra i executa un guió de prova.
+// Ús: node tools/play.cjs <guio.cjs> [consulta] [amplada] [alçada] [escala]
+// El guió exporta async (page, shot) => {...}; shot(nom) desa una captura.
+const { chromium } = require('playwright');
+const path = require('path');
+
+const [, , script, query = '', w = '360', h = '760', dpr = '3'] = process.argv;
+const base = process.env.REBOT_URL || 'http://127.0.0.1:8765/';
+const outDir = process.env.REBOT_OUT || path.join(__dirname, '..', 'seguiment', 'shots');
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +dpr, hasTouch: true });
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e.stack || e)));
+  await page.goto(base + 'index.html' + (query ? '?' + query : ''));
+  await page.waitForFunction(() => window.rebot && window.rebot.g.s, null, { timeout: 15000 }).catch(() => errors.push('el joc no ha arrencat'));
+  const shot = async (name, opts = {}) => {
+    const file = path.join(outDir, name);
+    await page.screenshot({ path: file, type: name.endsWith('.jpg') ? 'jpeg' : 'png', quality: name.endsWith('.jpg') ? 88 : undefined, ...opts });
+    console.log('captura', file);
+  };
+  try {
+    await require(path.resolve(script))(page, shot);
+  } catch (e) {
+    errors.push(String(e.stack || e));
+  }
+  await browser.close();
+  if (errors.length) { console.log('ERRORS:\n' + errors.join('\n')); process.exit(1); }
+  console.log('ok');
+})();
