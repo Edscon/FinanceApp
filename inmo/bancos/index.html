@@ -4,303 +4,435 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pisos de bancos Catalunya</title>
-<meta name="claude:search" content="Buscador móvil de pisos, garajes, trasteros y locales de bancos en venta en Catalunya, con anuncios y fotos de Solvia, Aliseda, Altamira, Hipoges y Sareb. Compara cada precio con el medio de la zona, muestra rebajas y situación, y calcula coste y rentabilidad. Conflictividad y capacidad económica por barrio, en la ficha, los filtros y el mapa. Fotos que se pasan con el dedo, búsqueda dibujando un círculo, guardados en familia y guía.">
+<meta name="claude:search" content="Buscador de pisos, garajes, trasteros y locales de bancos en venta en Catalunya, con anuncios y fotos de Solvia, Aliseda, Altamira, Hipoges y Sareb. Cada vivienda lleva una valoración de 0 a 100 según precio frente al barrio, conflictividad, renta, situación y alquiler. Tiene filtros, mapa con precios y barrios, búsqueda dibujando un círculo, calculadora de oferta e hipoteca, guardados en familia con comparador y guía.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---acc:light-dark(#c8371e,#ec6a4f);--onacc:light-dark(#fff,#1c0d09);
---bg:light-dark(#e7e4df,#171513);--card:light-dark(#ffffff,#211e1b);--soft:light-dark(#f1eee9,#2b2724);
---ink:light-dark(#151311,#efebe6);--mut:light-dark(#5f5952,#aaa299);--line:light-dark(#d5d0c8,#38332e);
---top:#151311;--topmut:#bdb5ab;
---mid:light-dark(#83560a,#e8b75c);--midbg:light-dark(#f5e9d1,#3a2d15);
---bad:light-dark(#9c1c1c,#ff9b90);--badbg:light-dark(#f6dcd7,#411b17);
---rd:light-dark(#ddd6cc,#3b3530);--rd1:light-dark(#c3b9ab,#544c45);--rd0:light-dark(#a3988a,#75695f);
---r:12px;--sea:light-dark(#d3d8d9,#0f1214);--land:light-dark(#f8f6f2,#26221f);--eco:light-dark(#1d5c86,#7db8de);--mline:light-dark(#cdc6bc,#3e3833)}
+--bg:light-dark(#ffffff,#121417);--soft:light-dark(#f3f4f5,#1d2025);--card:light-dark(#ffffff,#1a1d21);--line:light-dark(#dfe2e5,#31363d);
+--ink:light-dark(#14181d,#eceef1);--mut:light-dark(#5a626c,#a3abb5);
+--acc:light-dark(#1f45c7,#93abff);--onacc:light-dark(#ffffff,#0c1433);--accbg:light-dark(#e9edfb,#1f294d);
+--ok:light-dark(#0f6b45,#66d3a1);--okbg:light-dark(#dff2e8,#143527);
+--mid:light-dark(#7d5200,#ecbd63);--midbg:light-dark(#fbeed3,#3a2d12);
+--bad:light-dark(#a3231c,#ff9d93);--badbg:light-dark(#fbe2df,#43201c);
+--sea:light-dark(#dce5ea,#0c1013);--land:light-dark(#fafaf8,#23272c);--mline:light-dark(#d3d7da,#3a4047);
+--rd:light-dark(#dfe2e5,#363b42);--rd1:light-dark(#c5cad0,#4b525b);--rd0:light-dark(#a3abb4,#69727d);--eco:light-dark(#1d5c86,#7db8de);
+--r:14px;--br:52px;--tb:60px;--sh:0 1px 2px rgb(0 0 0/.12),0 4px 16px rgb(0 0 0/.12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:var(--acc)}
-h1,h2,h3,h4{line-height:1.1;margin:0}
+h1,h2,h3,h4{line-height:1.2;margin:0}
+p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
 .mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 
-/* cabecera y cifras */
-.top{background:var(--top);color:#fff;padding-top:env(safe-area-inset-top,0px)}
-.top .wrap{padding-block:16px 14px;display:flex;align-items:center;gap:12px}
-.logo{width:34px;height:34px;flex:none;border-radius:8px;background:var(--acc);display:grid;place-items:center}
-.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.top h1{font-size:clamp(21px,5.4vw,28px);font-weight:800;letter-spacing:-.015em}
-.top p{margin:2px 0 0;font-size:13px;color:var(--topmut)}
-.kband{background:var(--top);color:#fff;padding-bottom:18px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #3a342f;padding-top:12px}
-.kpi{padding-inline:2px 10px}
-.kpi+.kpi{border-left:1px solid #3a342f;padding-left:12px}
-.kpi b{display:block;font-size:clamp(24px,7vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
-.kpi b.a{color:#ff8a70}
-.kpi span{font-size:13px;color:var(--topmut);line-height:1.25;display:block;margin-top:3px}
-
-.tabs{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs button{background:none;border:0;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);min-height:58px}
-.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* cabecera */
+.top{position:sticky;top:calc(-1*var(--br));z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.top>.wrap{display:grid}
+.brand{display:flex;align-items:center;gap:10px;height:var(--br)}
+.brand svg{width:26px;height:26px;color:var(--acc);stroke-width:2.2}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand p{font-size:13px;color:var(--mut);margin-left:auto;text-align:right;white-space:nowrap}
+.sb{display:flex;gap:8px;padding-block:2px 10px;position:relative}
+.busca{flex:1;position:relative}
+.busca>svg{position:absolute;left:13px;top:13px;color:var(--mut);pointer-events:none}
+.busca input{padding-left:42px;border-radius:12px;background:var(--soft);border-color:transparent}
+.sug{position:absolute;inset:calc(100% + 6px) 0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);overflow:hidden;z-index:5}
+.sug button{display:flex;width:100%;gap:12px;align-items:baseline;justify-content:space-between;text-align:left;background:none;border:0;min-height:46px;padding:10px 14px}
+.sug button+button{border-top:1px solid var(--line)}
+.sug button:hover,.sug [aria-selected=true]{background:var(--soft)}
+.sug small{color:var(--mut);font-size:13px;white-space:nowrap}
+.bf{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 14px;min-height:46px;font-weight:600}
+.bf b{background:var(--acc);color:var(--onacc);border-radius:999px;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;font-size:13px}
+.tabs{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{background:none;border:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);height:var(--tb)}
+.tabs svg{width:22px;height:22px;stroke-width:1.9}
 .tabs button[aria-current=page]{color:var(--acc)}
-main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+main{padding-bottom:calc(var(--tb) + 20px + env(safe-area-inset-bottom,0px))}
+.banner{background:var(--midbg);font-size:14px;padding:8px 0}
+body[data-view=mapa] .brand{display:none}body[data-view=mapa] .top{top:0;border-bottom:0}body[data-view=mapa] .sb{padding-top:10px}
+body[data-view=mapa] main{padding-bottom:0}body[data-view=mapa] .banner{display:none}
+body:not([data-view=lista],[data-view=mapa]) .sb,body:not([data-view=lista],[data-view=mapa]) .fil{display:none}
 
-/* buscador y filtros */
-.bar{display:flex;flex-direction:column;gap:10px;padding-block:14px 6px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.chips{display:flex;gap:8px;padding-bottom:2px}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:42px;font-size:15px;font-weight:600;white-space:nowrap}
+@media (max-width:350px){#f-con{flex-wrap:wrap}#f-con button{flex-basis:50%}#f-con button:nth-child(n+3){border-top:1px solid var(--line)}#f-con button:nth-child(3){border-left:0}.brand p{white-space:normal;line-height:1.2}}
+
+/* controles */
+.chips{display:flex;gap:8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 15px;min-height:42px;font-size:15px;font-weight:600;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-input,select,textarea{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
-textarea{min-height:90px;resize:vertical}
-input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
-label.ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}
-.btn{border:0;border-radius:10px;padding:11px 16px;min-height:46px;font-weight:700;background:var(--acc);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
-.btn.sec{background:var(--ink);color:var(--bg)}
-.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
-.btn[disabled]{opacity:.55;cursor:default}
-.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.fgrid .w{grid-column:1/-1}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.acts>*{flex:1 1 140px}
-.area{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 6px 6px 14px;font-size:15px;font-weight:600}
-.area span{flex:1}
-.area button{background:var(--acc);color:#fff;border:0;border-radius:8px;min-height:40px;padding:6px 12px;font-weight:700}
+input,select,textarea{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808893' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px;padding-right:34px;text-overflow:ellipsis}
+textarea{min-height:84px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+.btn{border:1px solid transparent;border-radius:12px;padding:10px 16px;min-height:48px;font-weight:700;background:var(--acc);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.ghost{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}.btn[aria-pressed=true] svg{fill:currentColor}
+.btn[disabled]{opacity:.6;cursor:default}
+.ib{border:0;background:none;border-radius:10px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.ib:hover{background:var(--soft)}.ib[disabled]{opacity:.35;cursor:default}
+.ib svg{width:22px;height:22px}
+.ib[aria-pressed=true]{color:var(--acc)}.ib[aria-pressed=true] svg{fill:currentColor}
+.sg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.sg button{flex:1 1 auto;border:0;background:var(--bg);min-height:44px;padding:6px 8px;font-size:14px;font-weight:600;white-space:nowrap}
+.sg button+button{border-left:1px solid var(--line)}
+.sg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;font-size:15px;cursor:pointer}
+.sw input{appearance:none;flex:none;width:44px;height:26px;min-height:0;padding:0;border-radius:999px;border:0;background:var(--rd0);position:relative;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--acc)}.sw input:checked::after{transform:translateX(18px)}
 
-/* tarjetas con foto */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;padding-block:8px 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;width:100%;cursor:pointer}
-.ph{position:relative;aspect-ratio:3/2;background:var(--soft);overflow:hidden;flex:none}
+/* filtros: hoja inferior en el móvil, columna en el ordenador */
+.fil{background:var(--bg)}
+.fb{display:grid;gap:18px}
+.fg{display:grid;gap:8px;border:0;margin:0;padding:0}
+.fg>legend,.fg>.lg{font-size:15px;font-weight:700;padding:0;margin-bottom:8px}.fg>.lg{margin:0}
+.fg .chips{flex-wrap:wrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fh,.ff{display:flex;align-items:center;gap:10px}
+.fh h2{font-size:20px;font-weight:800;flex:1}
+@media (max-width:999px){
+ .fil{position:fixed;inset:0;z-index:70;display:none;grid-template-rows:auto minmax(0,1fr) auto}
+ .fil.on{display:grid}
+ .fh{padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+ .fb{overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 24px;align-content:start}
+ .ff{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+ .ff .btn{flex:1}.ff .btn.ghost{flex:0 1 auto}
+}
+
+/* lista */
+.lay{max-width:1320px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#chips,#act{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+.bar{padding-block:12px 0;display:grid;gap:10px}
+.act{display:flex;gap:8px}
+.act button{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:var(--accbg);color:var(--acc);border-radius:8px;min-height:36px;padding:4px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.act svg{width:15px;height:15px;stroke-width:2.6}
+.res{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.res p{font-size:15px;line-height:1.3}.res p b{font-size:17px;font-weight:800}
+.res p span{display:block;color:var(--mut);font-size:13px}
+.res select{width:auto;max-width:56%;border-color:transparent;font-weight:600;font-size:15px;padding-left:8px;min-height:44px;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:28px 20px;padding-block:12px 20px}
+.card{display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.ph{position:relative;aspect-ratio:3/2;background:var(--soft);border-radius:var(--r);overflow:hidden;flex:none}
 .fi{background-repeat:no-repeat}
 .cs{position:absolute;inset:-1px;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .cs::-webkit-scrollbar{display:none}
 .cs .fi{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;background-color:var(--soft)}
-.ph .dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;padding:6px 9px;border-radius:999px;background:rgba(21,19,17,.62);pointer-events:none}
+.dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;padding:6px 9px;border-radius:999px;background:rgb(15 18 22/.55);pointer-events:none}
 .dots i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.45}.dots i.on{opacity:1}
 .ph .gb{display:none}
 @media (hover:hover){.ph:hover .gb,.ph:focus-within .gb{display:grid}}
-.hz{position:absolute;right:4px;bottom:4px;width:48px;height:48px;border:0;background:none;padding:0;display:grid;place-items:center}
-.hz svg{width:36px;height:36px;padding:8px;border-radius:50%;background:rgba(255,255,255,.95);stroke:#151311;fill:none;stroke-width:2;stroke-linejoin:round}
-.hz[aria-pressed=true] svg{background:#c8371e;stroke:#fff;fill:#fff}
-.ph.none .hz{bottom:2px}
-.ph.none{display:grid;place-items:center;align-content:center;gap:4px;color:var(--mut);font-size:14px;aspect-ratio:3/1.25}
-.ph.none svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round}
-.ph .bk{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.95);color:#151311;font-size:13px;font-weight:700;border-radius:6px;padding:3px 8px}
-.ph .dc{position:absolute;right:10px;top:10px;background:#c8371e;color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:3px 8px}
-.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
-.ct{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;color:var(--mut)}
-.ct .rb{color:var(--acc);white-space:nowrap}
-.card h3{font-size:18px;font-weight:700;overflow-wrap:anywhere}
-.card h3 button{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
-.card .ad{font-size:14px;color:var(--mut);overflow-wrap:anywhere;margin-top:-3px}
+.hz{position:absolute;right:3px;top:3px;width:48px;height:48px;border:0;background:none;padding:0;display:grid;place-items:center}
+.hz svg{width:36px;height:36px;padding:8px;border-radius:50%;background:rgb(255 255 255/.95);color:#14181d}
+.hz[aria-pressed=true] svg{background:#1f45c7;color:#fff;fill:#fff}
+.ph.none{display:grid;place-items:center;align-content:center;gap:4px;color:var(--mut);font-size:14px}
+.ph.none>svg{width:32px;height:32px;stroke-width:1.5}
+.pt{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;border-radius:8px;padding:3px 9px 3px 4px;background:var(--soft);white-space:nowrap}
+.pt b{border-radius:5px;padding:1px 6px;font-weight:800;font-variant-numeric:tabular-nums;background:#5a626c;color:#fff}
+.pt.v3 b,.pt.v2 b{background:#0f6b45}.pt.v3{color:var(--ok)}.pt.v1 b{background:#7d5200}.pt.v0 b{background:#7b838d}
+.ph .pt{position:absolute;left:10px;top:10px;background:rgb(255 255 255/.96);color:#14181d}.ph .pt.v3{color:#0f6b45}
+.cb{display:grid;gap:3px}
 .price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.price b{font-size:25px;font-weight:800;letter-spacing:-.015em}
+.price b{font-size:23px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
 .price s{color:var(--mut);font-size:14px}
-.mk{font-size:14px;color:var(--mut)}.mk b{color:var(--ink)}
-.mk .good{color:var(--acc);font-weight:700}.mk .badv{color:var(--bad);font-weight:600}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:13px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--soft);color:var(--ink)}
-.tag.ok{background:none;box-shadow:inset 0 0 0 1px var(--ink)}
-.tag.warn{background:var(--midbg);color:var(--mid)}
-.tag.bad{background:var(--badbg);color:var(--bad)}
-.tag.bad2{background:var(--bad);color:var(--card)}
+.vs{margin-left:auto;font-size:14px;font-weight:700;white-space:nowrap}.vs.ok{color:var(--ok)}.vs.no{color:var(--mut);font-weight:600}
+.card h3{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.card h3 button{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.dt{font-size:15px;color:var(--mut);display:flex;justify-content:space-between;gap:10px}
+.dt span:last-child{white-space:nowrap}
+.fx{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;margin-top:3px}
+.fx span{display:inline-flex;align-items:center;gap:6px}
+.fx i{width:9px;height:9px;border-radius:50%;background:var(--ok)}.fx .c1 i{background:light-dark(#c98a12,#ecbd63)}.fx .c2 i{background:light-dark(#d2493f,#ff8a7e)}.fx .c3 i{background:light-dark(#8c1610,#ff5a4a)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--soft)}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--midbg);color:var(--mid)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.nt{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere}
 .more{display:flex;justify-content:center;padding-bottom:20px}
-.empty{text-align:center;padding:28px 16px;border:1px dashed var(--line);border-radius:var(--r);margin-top:12px;background:var(--card)}
+.empty{text-align:center;padding:36px 16px;border-radius:var(--r);margin-top:12px;background:var(--soft)}
 .empty h2{font-size:20px;font-weight:700;margin-bottom:6px}
-.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
-.note.warn{background:var(--midbg)}
-.banner{background:var(--midbg);border-bottom:1px solid var(--line);font-size:14px;padding:8px 0}
+.sk .ph,.sk .cb i{background:var(--soft)}.sk .cb i{display:block;height:16px;border-radius:6px;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){.sk{animation:pul 1.4s ease-in-out infinite}@keyframes pul{50%{opacity:.55}}}
 
 /* ficha */
 .sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 #sheet:focus{outline:none}
-.sh{position:sticky;top:0;z-index:3;background:var(--top);color:#fff;padding-top:env(safe-area-inset-top,0px)}
-.sh .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
-.sh h2{font-size:18px;font-weight:700;flex:1;overflow-wrap:anywhere}
-.x{background:rgba(255,255,255,.14);border:0;color:#fff;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
-.x svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.4;fill:none}
-.gal{position:relative;max-width:760px;margin:0 auto;background:#151311}
+.sh{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+.sh .wrap{display:flex;align-items:center;gap:2px;padding-block:4px;padding-inline:6px}
+.sh h2{font-size:15px;font-weight:600;flex:1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:4px}
+.gal{position:relative;background:var(--soft);overflow:hidden}
 .gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .gs::-webkit-scrollbar{display:none}
 .gs>div{flex:0 0 100%;aspect-ratio:3/2;background-repeat:no-repeat;scroll-snap-align:start}
-.gb{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#151311;display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.3)}
-.gb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+.gb{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.94);color:#14181d;display:grid;place-items:center;box-shadow:0 1px 6px rgb(0 0 0/.25)}
 .gb.p{left:10px}.gb.n{right:10px}
-.gc{position:absolute;right:10px;bottom:10px;background:rgba(21,19,17,.78);color:#fff;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px}
-.blk{padding-block:14px;border-bottom:1px solid var(--line)}
-.blk h3{font-size:18px;font-weight:700;margin-bottom:8px}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;margin:0}
+.gc{position:absolute;right:10px;bottom:10px;background:rgb(15 18 22/.75);color:#fff;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px}
+.hd{padding-block:16px;display:grid;gap:4px}
+.hd .price b{font-size:32px}.hd .price{gap:0 10px}.hd .vs{margin:0;flex:0 0 100%;font-size:16px}.hd .price s{font-size:16px}
+.hd h3{font-size:19px;font-weight:700}
+.ico{display:flex;gap:8px;margin-top:10px}
+.ico>*{flex:1;flex-direction:column;gap:3px;font-size:13px;font-weight:600;padding:8px 4px;min-height:60px}
+.blk{padding-block:20px;border-top:1px solid var(--line)}
+.blk>h3{font-size:19px;font-weight:800;margin-bottom:12px;letter-spacing:-.005em}
+.sco{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.sco>b{font-size:38px;font-weight:800;line-height:1;letter-spacing:-.02em;border-radius:12px;padding:12px 14px;background:var(--soft);font-variant-numeric:tabular-nums}
+.sco.v3>b,.sco.v2>b{background:var(--okbg);color:var(--ok)}.sco.v1>b{background:var(--midbg);color:var(--mid)}
+.sco strong{display:block;font-size:19px;font-weight:800;line-height:1.25}
+.pa{display:grid;gap:13px;margin:0}
+.pa div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px}
+.pa dt{font-weight:700}.pa dd{margin:0}.pa .n{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+.pa .t{grid-column:1/-1;color:var(--mut);font-size:14px}
+.pa .b,.pbar .b{grid-column:1/-1;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}
+.pa .b i,.pbar .b i{display:block;height:100%;border-radius:4px;background:var(--ok)}.pa .b i.m{background:light-dark(#c98a12,#ecbd63)}.pa .b i.l{background:light-dark(#d2493f,#ff8a7e)}
+.pbar{display:grid;gap:12px;margin:0 0 12px}
+.pbar div:not(.b){display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:15px}.pbar span:last-of-type{font-weight:700}
+.pbar .b{height:12px;border-radius:5px}.pbar .b i{background:var(--rd0)}.pbar .yo .b i{background:var(--acc)}
+.warns{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.note,.warns li{background:var(--soft);border-radius:12px;padding:11px 13px;font-size:15px}
+.note.warn,.warns li{background:var(--midbg)}.warns li.bad{background:var(--badbg)}
+.kv{display:grid;grid-template-columns:minmax(48%,1fr) minmax(0,auto);gap:8px 14px;font-size:15px;margin:0}
 .kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
-.comp{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.comp th,.comp td{padding:5px 0 5px 12px;text-align:right;vertical-align:top;white-space:nowrap}.comp th:first-child,.comp td:first-child{padding-left:0;text-align:left;white-space:normal;font-weight:400;color:var(--mut)}.comp thead th{font-size:13px;font-weight:600;color:var(--mut)}.comp tbody td{font-weight:600}.comp tbody td:last-child{font-weight:400;color:var(--mut)}
-.kv .tot{font-weight:800;color:var(--ink);border-top:1px solid var(--line);padding-top:6px}
-.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.big2>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column}
-.big2 span{font-size:13px;color:var(--mut)}.big2 b{font-size:23px;font-weight:800;letter-spacing:-.01em}
-.gk{color:var(--acc)}
-.ai{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;font-size:15px}
+.kv .tot{font-weight:800;color:var(--ink);border-top:1px solid var(--line);padding-top:8px}
+.comp{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}.comp th,.comp td{padding:6px 0 6px 12px;text-align:right;vertical-align:top;white-space:nowrap}.comp th:first-child,.comp td:first-child{padding-left:0;text-align:left;white-space:normal;font-weight:400;color:var(--mut)}.comp thead th{font-size:13px;font-weight:600;color:var(--mut)}.comp tbody td{font-weight:600}.comp tbody td:last-child{font-weight:400;color:var(--mut)}
+.lv2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.lv2>div{background:var(--soft);border-radius:12px;padding:11px 13px;display:grid;gap:1px}
+.lv2 span{font-size:13px;color:var(--mut)}.lv2 b{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.lv2 .c0{background:var(--okbg)}.lv2 .c0 b{color:var(--ok)}.lv2 .c1{background:var(--midbg)}.lv2 .c1 b{color:var(--mid)}.lv2 .c2,.lv2 .c3{background:var(--badbg)}.lv2 .c2 b,.lv2 .c3 b{color:var(--bad)}
+details.d{margin-top:12px;border-top:1px solid var(--line)}
+details.d>summary,.guia summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:48px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--mut);border-width:0 2.4px 2.4px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none;margin-right:4px}
+[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.par{display:flex;gap:12px;margin-inline:-16px;padding-inline:16px;scroll-padding-left:16px;scroll-snap-type:x proximity}
+.par button{flex:0 0 200px;scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;display:grid;gap:3px;align-content:start;font-size:14px}
+.par .fi,.par .ni{aspect-ratio:3/2;border-radius:10px;background-color:var(--soft);display:block;margin-bottom:4px}
+.par b{font-size:17px;font-weight:800}.par .pt{justify-self:start}.par .pt b{font-size:14px}
+.ai{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:13px;font-size:15px;margin-top:10px}
+.sf{position:fixed;inset:auto 0 0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
+.sf .btn{flex:1}
+.igu{display:flex;flex-wrap:wrap;gap:8px}.igu a{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink)}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:80;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;bottom:calc(var(--tb) + 18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:80;width:max-content;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
-.star{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:46px;padding:8px 14px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}
-.star svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
-.star[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.star[aria-pressed=true] svg{fill:currentColor}
 
+/* guardados y guía */
+.vt{font-size:clamp(26px,6.4vw,34px);font-weight:800;letter-spacing:-.015em}
+.vh{padding-block:18px 4px;display:grid;gap:6px}
+.cmp{border-collapse:separate;border-spacing:0;font-size:15px;margin-block:12px 20px}
+.cmp th,.cmp td{padding:9px 14px 9px 0;text-align:left;vertical-align:top;border-top:1px solid var(--line);min-width:138px}
+.cmp tbody th{min-width:112px;font-weight:400;color:var(--mut);position:sticky;left:0;background:var(--bg);font-size:14px}
+.cmp thead td,.cmp thead th{border:0}
+.cmp thead button{border:0;background:none;padding:0;text-align:left;font-weight:700;display:grid;gap:6px;width:138px}
+.cmp thead .fi,.cmp thead .ni{aspect-ratio:3/2;border-radius:8px;background-color:var(--soft);display:block}
 .guia{max-width:760px}
-.guia h2{font-size:clamp(26px,6.4vw,36px);font-weight:800;margin:20px 0 6px;letter-spacing:-.015em}
-.guia h3{font-size:19px;font-weight:700;margin:22px 0 8px}
-.guia ol,.guia ul{padding-left:1.2em;margin:0}.guia li{margin:6px 0}
-.links{display:grid;gap:8px;margin-top:8px}
-.links a{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink);min-height:48px;align-items:center;font-weight:600}
+.guia details{border-bottom:1px solid var(--line)}
+.guia summary{min-height:60px;font-size:18px;font-weight:700}
+.guia details>:not(summary){margin-bottom:16px}
+.guia ol,.guia ul{padding-left:1.2em;margin-top:0}.guia li{margin:7px 0}
+.links{display:grid;gap:8px}
+.links a{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border-radius:10px;padding:10px 13px;text-decoration:none;color:var(--ink);min-height:48px;align-items:center;font-weight:600}
 .links a span{color:var(--mut);font-size:14px;text-align:right;font-weight:400}
-.vt{font-size:clamp(26px,6.4vw,36px);font-weight:800;letter-spacing:-.015em}
 
-/* mapa */
-.mapw{position:relative;isolation:isolate;margin-top:4px}
-#map{position:relative;height:clamp(360px,calc(100svh - 296px),800px);border:1px solid var(--line);border-radius:var(--r);background:var(--sea);z-index:0;overflow:hidden}
+/* mapa a pantalla completa */
+.mapw{position:relative;isolation:isolate;height:calc(100svh - 58px - var(--tb) - env(safe-area-inset-bottom,0px));min-height:380px;overflow:hidden}
+#map{position:absolute;inset:0;background:var(--sea);z-index:0}
 #map:focus{outline:none}
 #map.draw{cursor:crosshair;touch-action:none}
-.mtools{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:8px}
-.mtools .btn{min-height:44px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
-.mhint{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;margin:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;text-align:center}
-.leaflet-container{font:inherit;background:var(--sea)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border-radius:var(--r)}
-.leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.4}
-.leaflet-container a.leaflet-popup-close-button{color:var(--mut);width:32px;height:32px;font-size:22px}
-.leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line);width:36px;height:36px;line-height:36px}
-.mp h4{margin:0 28px 2px 0;font-size:16px;font-weight:700}
-.mp .btn{min-height:42px;padding:6px 12px;margin-top:8px;width:100%}
-.pinw .pin{position:absolute;transform:translate(-50%,-50%);min-width:30px;height:30px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;border:2px solid var(--card);border-radius:15px;padding:0 8px;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
-.pinw .pin.pr{border-radius:7px;height:28px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
-.pinw .pin.pr.op{background:#c8371e;color:#fff;border-color:#fff}
-.pinw .pin.pr.ap{border-style:dashed}
-.pinw .pin.pr.op.ap{background:#c8371e;color:#fff;border:1.5px dashed #fff}
-.pinw .pin.zo{background:var(--card);color:var(--ink);border:2px dashed var(--ink)}
-.pinw .pin.fav{box-shadow:0 0 0 3px #c8371e,0 1px 5px rgba(0,0,0,.35)}
-.lblw .lbl{position:absolute;transform:translate(-50%,14px);font-size:13px;font-weight:700;color:var(--ink);opacity:.8;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 4px var(--land)}
-.mpl{display:grid;gap:4px;margin-top:8px;max-height:300px;overflow-y:auto}
-.mpl button,.mpc{display:flex;gap:10px;align-items:center;text-align:left;background:var(--soft);border:0;border-radius:8px;padding:6px;min-height:52px;font-size:14px;width:100%}
-.mpl .fi,.mpl .ni{width:64px;height:43px;border-radius:6px;flex:none;background-color:var(--line)}
-.mpl .t{flex:1}
-.mpl small,.mpc small{display:block;color:var(--mut);font-size:13px}
-.mpl b{white-space:nowrap}
-.mpc{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;background:var(--card)}
-.mpc .fi{width:100%;aspect-ratio:3/2;display:block;border-radius:8px;background-color:var(--line)}
-.mpc .mb{padding:8px 2px 0}
-.mpc .mb b{font-size:19px;font-weight:800}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:13px;color:var(--mut)}
+.mt{position:absolute;inset:10px 10px auto;z-index:500;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.mt>*{pointer-events:auto;box-shadow:var(--sh)}
+.mt .sg{border:0}
+.mt .sg button{padding-inline:11px}
+.mt .btn{min-height:44px;padding:8px 12px;font-size:14px;border:0}
+.mhint{position:absolute;left:10px;right:10px;top:64px;z-index:500;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;text-align:center}
+.mb0{position:absolute;inset:auto 10px 10px;z-index:500;display:grid;gap:8px;pointer-events:none}
+.mb0>*{pointer-events:auto}
+.leg{background:var(--card);border-radius:12px;box-shadow:var(--sh);padding:9px 12px;font-size:13px;color:var(--mut);display:grid;gap:5px;justify-self:start;max-width:100%}
+.leg b{color:var(--ink);font-size:14px}
+.leg div{display:flex;flex-wrap:wrap;gap:4px 12px}
 .leg span{display:inline-flex;gap:6px;align-items:center}
-.leg i{width:18px;height:14px;border-radius:3px;border:1px solid var(--line)}
-.igu{display:flex;flex-wrap:wrap;gap:8px}.igu a{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink)}
-.lvl{display:inline-block;border-radius:6px;padding:2px 10px;font-size:15px;font-weight:700;margin-left:6px;background:var(--soft)}
-.lvl.c1{background:var(--midbg);color:var(--mid)}.lvl.c2{background:var(--badbg);color:var(--bad)}.lvl.c3{background:var(--bad);color:var(--card)}
-.zp h4{margin:0 0 2px;font-size:16px}.zp .kv{margin:8px 0 0}.zp p{margin:8px 0 0}
-.marea{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
-.marea p{margin:0;flex:1 1 220px;font-weight:600}
-.marea .btn{flex:1 1 140px}
-@media (min-width:900px){.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}#toast{transition:none}}
+.leg i{width:16px;height:12px;border-radius:3px;border:1px solid var(--line)}
+.mp{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);position:relative;max-height:min(52svh,430px);overflow-y:auto;padding:12px}
+.mp .ib{position:absolute;right:4px;top:4px;background:var(--card)}
+.mp h4{margin-right:44px;font-size:17px;font-weight:800}
+.mp .kv{margin-top:10px}
+.mp .btn{width:100%;margin-top:10px}
+.m1{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;width:100%;border:0;background:none;padding:0;text-align:left}
+.m1 .fi,.m1 .ni{align-self:stretch;min-height:92px;border-radius:9px;background-color:var(--soft);display:block}
+.m1 .fi{aspect-ratio:4/3;min-height:0;align-self:start}
+.m1>span:last-child{display:grid;gap:2px;font-size:14px;color:var(--mut);padding-right:36px}
+.m1 b.pr{font-size:20px;font-weight:800;color:var(--ink);line-height:1.2}
+.m1 .pt{justify-self:start;margin-top:3px;font-size:13px}
+.mpl{display:grid;margin-top:6px}
+.mpl button{display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 0;min-height:58px;font-size:15px;width:100%}
+.mpl .fi,.mpl .ni{width:66px;height:44px;border-radius:6px;flex:none;background-color:var(--soft)}
+.mpl .t{flex:1}.mpl small{display:block;color:var(--mut);font-size:13px}.mpl b{white-space:nowrap}
+.leaflet-container{font:inherit;background:var(--sea)}
+.leaflet-touch .leaflet-bar,.leaflet-bar{border:0;border-radius:10px;overflow:hidden;box-shadow:var(--sh)}
+.leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line);width:40px!important;height:40px!important;line-height:40px!important}
+.leaflet-left .leaflet-control{margin-left:10px}.leaflet-top .leaflet-control{margin-top:64px}
+@media (pointer:coarse){.leaflet-control-zoom{display:none}}
+.pinw .pin{position:absolute;transform:translate(-50%,-50%);min-width:32px;height:32px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;border:2px solid var(--card);border-radius:16px;padding:0 8px;box-shadow:0 1px 5px rgb(0 0 0/.3);cursor:pointer;white-space:nowrap}
+.pinw .pin.pr{border-radius:8px;height:30px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.pinw .pin.pr.op{background:#0f6b45;color:#fff;border-color:#fff}
+.pinw .pin.pr.ap{border-style:dashed}
+.pinw .pin.zo{background:var(--card);color:var(--ink);border:2px dashed var(--ink)}
+.pinw .pin.fav{box-shadow:0 0 0 3px #1f45c7,0 1px 5px rgb(0 0 0/.3)}
+.pinw .pin.sel{background:#1f45c7;color:#fff;border:2px solid #fff}
+.lblw .lbl{position:absolute;transform:translate(-50%,16px);font-size:13px;font-weight:600;color:var(--ink);opacity:.85;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 4px var(--land)}
+
+@media (min-width:1000px){
+ :root{--br:68px}
+ .top,body[data-view=mapa] .top{top:0;border-bottom:1px solid var(--line)}
+ .top>.wrap{grid-template-columns:240px minmax(0,1fr) auto;gap:28px;align-items:center;height:var(--br)}
+ .brand,body[data-view=mapa] .brand{display:grid;grid-template-columns:auto 1fr;gap:0 10px;height:auto}
+ .brand svg{grid-row:1/3;width:30px;height:30px}.brand p{margin:0;text-align:left;font-size:13px;line-height:1.2}
+ .sb,body[data-view=mapa] .sb{padding:0;max-width:560px}
+ .sb .bf{display:none}
+ .tabs{position:static;border:0;padding:0;display:flex;gap:4px;grid-column:3}
+ .tabs button{flex-direction:row;height:44px;padding:0 14px;gap:8px;font-size:15px;border-radius:10px}
+ .tabs button:hover{background:var(--soft)}
+ .tabs button[aria-current=page]{background:var(--accbg)}
+ main,body[data-view=mapa] main{padding-bottom:24px}
+ .lay{display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px;align-items:start}
+ body:not([data-view=lista],[data-view=mapa]) .lay{display:block}
+ .fil{position:sticky;top:var(--br);max-height:calc(100vh - var(--br));overflow-y:auto;padding:20px 10px 24px 4px;scrollbar-width:thin}
+ #f-con{flex-wrap:wrap}#f-con button{flex-basis:50%}#f-con button:nth-child(n+3){border-top:1px solid var(--line)}#f-con button:nth-child(3){border-left:0}
+ .fil select{padding-inline:11px 28px;background-position:right 7px center}
+ .fh .ib,.ff .btn:not(.ghost){display:none}.fh{margin-bottom:14px}.ff{margin-top:14px}.ff .btn{flex:1}
+ .bar{padding-top:18px}
+ .mapw{height:calc(100vh - var(--br) - 32px);margin-top:16px;border-radius:var(--r);border:1px solid var(--line)}
+ #v-mapa{margin:0}
+ .mb0{inset:auto auto 12px 12px;width:350px}
+ .sheet .sh .wrap,.hoja{max-width:1160px;margin:0 auto}
+ .sh .wrap{padding-inline:20px}
+ .hoja{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);gap:0 44px;padding:20px 28px 40px;align-items:start}
+ .gal{border-radius:var(--r)}
+ .hd{padding-top:0}
+ .sf{position:static;border:0;padding:14px 0 0}
+ .par{margin-inline:0;padding-inline:0}
+ #toast{bottom:24px}
+}
+@media (max-width:999px){body[data-view=mapa] .lay{padding:0}.hoja{display:flex;flex-direction:column;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}.hc{display:contents}#shH{order:1}#shA{order:2}#shC{order:3}.hc>*{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}.hoja .gal{margin-inline:-16px}}
+@media (hover:none){.gal .gb{display:none}}
+#mdt i{font-style:normal}
+@media (max-width:460px){#mdt i{display:none}}
+@media (max-width:400px){#mdraw svg{display:none}.mt .sg button{padding-inline:8px}}
+@media (min-width:600px) and (max-width:999px){.hoja{max-width:720px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
 </style>
 </head>
-<body>
+<body data-view="lista">
 <header class="top"><div class="wrap">
-  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></span>
-  <div><h1>Pisos de bancos · Catalunya</h1><p id="sub">Cargando inmuebles…</p></div>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12"/><path d="M4 21h16"/><path d="M9.5 21v-6h5v6"/></svg><h1>Pisos de bancos</h1><p id="sub">Catalunya</p></div>
+  <div class="sb">
+    <div class="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="Municipio o barrio" aria-label="Buscar municipio, barrio o calle" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+      <div class="sug" id="sug" role="listbox" aria-label="Sugerencias" hidden></div></div>
+    <button class="bf" id="bfil" type="button" aria-haspopup="dialog" aria-controls="fil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Filtros<b id="nfil" hidden></b></button>
+  </div>
+  <nav class="tabs" aria-label="Secciones">
+    <button type="button" data-v="lista" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Inmuebles</button>
+    <button type="button" data-v="mapa"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+    <button type="button" data-v="seg"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Guardados</button>
+    <button type="button" data-v="guia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h0"/></svg>Guía</button>
+  </nav>
 </div></header>
 <div class="banner" id="banner" hidden><div class="wrap" id="bannerTxt"></div></div>
 
 <main>
+<div class="lay">
+<aside class="fil" id="fil" aria-label="Filtros" tabindex="-1">
+  <div class="fh"><h2 id="t-fil">Filtros</h2><button class="ib" type="button" data-act="cierrafil" aria-label="Cerrar filtros"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="fb" id="fb"></div>
+  <div class="ff"><button class="btn ghost" type="button" data-act="limpiar">Borrar todo</button><button class="btn" id="bver" type="button" data-act="cierrafil">Ver inmuebles</button></div>
+</aside>
+<div>
 <section id="v-lista" class="view" aria-label="Inmuebles">
-  <div class="kband"><div class="wrap"><div class="kpis" id="kpis"></div></div></div>
-  <div class="wrap">
     <div class="bar">
-      <div class="row">
-        <input id="q" type="search" placeholder="Municipio, barrio o calle" aria-label="Buscar" style="flex:3 1 220px">
-        <button class="btn ghost" id="bfil" type="button" aria-expanded="false" aria-controls="fil" style="flex:1 0 auto">Filtros</button>
-      </div>
       <div class="chips scroll" id="chips" role="group" aria-label="Tipo de inmueble"></div>
-      <div class="area" id="areaBar" hidden><span id="areaTxt"></span><button type="button" data-act="clrarea">Quitar</button></div>
-      <div id="fil" class="fgrid" hidden>
-        <label class="f">Provincia<select id="fprov"><option value="">Todas</option><option>Barcelona</option><option>Girona</option><option>Lleida</option><option>Tarragona</option></select></label>
-        <label class="f">Precio hasta<select id="fmax"><option value="">Sin límite</option><option value="30000">30.000 €</option><option value="60000">60.000 €</option><option value="90000">90.000 €</option><option value="120000">120.000 €</option><option value="150000">150.000 €</option><option value="200000">200.000 €</option><option value="300000">300.000 €</option></select></label>
-        <label class="f">Habitaciones<select id="fhab"><option value="">Cualquiera</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option></select></label>
-        <label class="f">Superficie<select id="fm2"><option value="">Cualquiera</option><option value="40">40 m² o más</option><option value="60">60 m² o más</option><option value="80">80 m² o más</option><option value="100">100 m² o más</option><option value="150">150 m² o más</option></select></label>
-        <label class="f">Conflictividad<select id="fcon"><option value="">Cualquiera</option><option value="2">Sin muy alta</option><option value="1">Baja o media</option><option value="0">Solo baja</option></select></label>
-        <label class="f">Capacidad económica<select id="feco"><option value="">Cualquiera</option><option value="1">Baja o más</option><option value="2">Media o más</option><option value="3">Alta o más</option></select></label>
-        <label class="f w">Banco<select id="fbco"><option value="">Todos</option><option value="so">Solvia</option><option value="al">Aliseda</option><option value="at">Altamira</option><option value="hi">Hipoges</option><option value="sa">Sareb</option></select></label>
-        <label class="f w">Ordenar<select id="ford"><option value="op">Más por debajo del mercado</option><option value="ren">Más rentabilidad de alquiler</option><option value="barato">Más baratos</option><option value="m2">Más baratos por m²</option><option value="reb">Más rebajados</option><option value="con">Menos conflictividad</option><option value="eco">Más renta en el barrio</option></select></label>
-        <label class="ck w"><input type="checkbox" id="focu"> Ocultar ocupados, alquiler social y situaciones especiales</label>
-        <label class="ck w"><input type="checkbox" id="ften"> Ocultar zonas tensionadas (con tope de alquiler)</label>
-        <label class="ck w"><input type="checkbox" id="fres"> Ocultar reservados y en subasta</label>
-        <label class="ck w"><input type="checkbox" id="freb"> Solo rebajados</label>
-        <label class="ck w"><input type="checkbox" id="ffot"> Solo con fotos</label>
-        <button class="btn ghost w" type="button" data-act="limpiar">Quitar todos los filtros</button>
-      </div>
-      <p class="xs mut" id="cuenta" style="margin:0"></p>
+      <div class="act scroll" id="act" hidden></div>
+      <div class="res"><p id="cuenta" aria-live="polite"></p><select id="ford" aria-label="Ordenar"><option value="sc">Mejor valorados</option><option value="op">Más bajo mercado</option><option value="ren">Más rentabilidad</option><option value="con">Barrio más tranquilo</option><option value="eco">Barrio con más renta</option><option value="barato">Más baratos</option><option value="m2">Más baratos por m²</option><option value="reb">Más rebajados</option></select></div>
     </div>
     <div id="lista" class="grid"></div>
-    <div class="more"><button class="btn sec" id="bmore" type="button" hidden>Ver más</button></div>
-    <div id="vacio" class="empty" hidden><h2>Ningún inmueble cumple estos filtros</h2><p class="mut" style="margin:0">Quita algún filtro, el círculo del mapa o elige otro tipo de inmueble.</p><button class="btn" type="button" data-act="limpiar" style="margin-top:14px">Quitar todos los filtros</button></div>
-  </div>
+    <div class="more"><button class="btn ghost" id="bmore" type="button" hidden>Ver más</button></div>
+    <div id="vacio" class="empty" hidden><h2>Ningún inmueble cumple estos filtros</h2><p class="mut">Quita algún filtro o la zona, o elige otro tipo de inmueble.</p><button class="btn" type="button" data-act="limpiar" style="margin-top:14px">Borrar filtros</button></div>
 </section>
 
-<section id="v-mapa" class="view" hidden aria-labelledby="t-mapa">
-  <div class="wrap">
-    <div class="bar"><h2 id="t-mapa" class="vt">Mapa</h2>
-    <p class="mut sm" style="margin:0" id="mintro">Los inmuebles del filtro actual.</p></div>
-    <div class="mapw">
-      <div id="map" aria-label="Mapa de inmuebles de bancos en Catalunya"></div>
-      <div class="mtools"><button class="btn" id="mdraw" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1"/></svg>Dibujar círculo</button></div>
-      <p class="mhint" id="mhint" hidden>Pulsa en el centro de la zona y arrastra hasta el borde.</p>
+<section id="v-mapa" class="view" hidden aria-label="Mapa">
+  <div class="mapw">
+    <div id="map" aria-label="Mapa de inmuebles de bancos en Catalunya"></div>
+    <div class="mt">
+      <div class="sg" role="group" aria-label="Qué se ve en el mapa"><button type="button" data-tint="n" aria-pressed="true">Precios</button><button type="button" data-tint="c" aria-pressed="false">Conflictividad</button><button type="button" data-tint="e" aria-pressed="false">Renta</button></div>
+      <button class="btn ghost" id="mdraw" type="button" aria-label="Dibujar un círculo para buscar dentro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3.4 3.4"/><circle cx="12" cy="12" r="1"/></svg><span id="mdt">Dibujar<i> zona</i></span></button>
     </div>
-    <div class="marea" id="marea" hidden></div>
-    <div class="chips scroll" style="margin-top:12px" role="group" aria-label="Color del mapa"><button class="chip" type="button" data-tint="n" aria-pressed="true">Inmuebles</button><button class="chip" type="button" data-tint="c" aria-pressed="false">Conflictividad</button><button class="chip" type="button" data-tint="e" aria-pressed="false">Capacidad económica</button></div>
-    <div class="leg" id="leg"></div>
-    <p class="xs mut" style="margin:10px 0 0">Precio con borde continuo: dirección exacta. Borde discontinuo: ubicación aproximada, en algún punto de esa calle (Solvia no publica el número), o por confirmar. Los precios en rojo están un 20 % o más por debajo del mercado. Calles: © colaboradores de OpenStreetMap, Overture Maps.</p>
-    <p class="note" id="mno" hidden></p>
+    <p class="mhint" id="mhint" hidden>Pulsa en el centro de la zona y arrastra hasta el borde.</p>
+    <div class="mb0"><div class="mp" id="mp" hidden></div><div class="leg" id="leg"></div></div>
   </div>
 </section>
+</div>
+</div>
 
 <section id="v-seg" class="view" hidden aria-labelledby="t-seg">
   <div class="wrap">
-    <div class="bar"><h2 id="t-seg" class="vt">Guardados</h2>
-    <p class="mut sm" style="margin:0" id="segintro">Los inmuebles que la familia ha guardado, con sus notas.</p></div>
+    <div class="vh"><h2 id="t-seg" class="vt">Guardados</h2>
+    <p class="mut" id="segintro"></p>
+    <div class="sg" id="segv" role="group" aria-label="Forma de verlos" style="max-width:300px;margin-top:6px" hidden><button type="button" data-sv="t" aria-pressed="true">Fichas</button><button type="button" data-sv="c" aria-pressed="false">Comparar</button></div></div>
     <div id="lseg" class="grid"></div>
-    <div id="vseg" class="empty" hidden><h2>Aún no has guardado ningún inmueble</h2><p class="mut" style="margin:0">Abre un inmueble y pulsa Guardar para tenerlo aquí.</p></div>
+    <div id="cseg" class="scroll" hidden></div>
+    <div id="vseg" class="empty" hidden><h2>Aún no hay inmuebles guardados</h2><p class="mut">Pulsa la estrella de un inmueble para tenerlo aquí, con las notas de la familia y una tabla para compararlos.</p><button class="btn" type="button" data-v="lista" style="margin-top:14px">Ver inmuebles</button></div>
   </div>
 </section>
 
 <section id="v-guia" class="view" hidden aria-labelledby="t-guia">
   <div class="wrap guia">
-    <h2 id="t-guia">Cómo comprar un piso de banco</h2>
-    <p class="mut">Los bancos y los fondos venden los inmuebles que se han quedado por impagos a través de estas inmobiliarias. Se compran como cualquier piso, pero hay que mirar algunas cosas más.</p>
-    <h3>Pasos</h3>
+    <div class="vh"><h2 id="t-guia" class="vt">Guía</h2>
+    <p class="mut">Cómo se compra un piso de banco y cómo leer los datos de esta web.</p></div>
+    <details open><summary>Cómo se compra, paso a paso</summary>
     <ol>
       <li>Pide información o una visita desde la ficha del banco. Si no se puede visitar, pregunta por qué.</li>
       <li>Haz una <b>oferta</b> online o por el comercial. Se puede negociar: el precio publicado no es el final, sobre todo si lleva tiempo a la venta.</li>
       <li>Si la aceptan, se firma la <b>reserva o las arras</b>, normalmente con un 10&nbsp;% del precio.</li>
       <li>Firma ante notario y pago del resto. Algunos bancos ofrecen hipoteca en buenas condiciones.</li>
-    </ol>
-    <h3>Qué mirar antes de ofertar</h3>
+    </ol></details>
+    <details><summary>Qué mirar antes de ofertar</summary>
     <ul>
-      <li><b>Situación</b>: «ocupado» o «sin posesión» quiere decir que hay alguien viviendo. Se vende más barato, pero recuperarlo puede tardar meses o años. «Alquilado» o «alquiler social» significa que se compra con el inquilino dentro.</li>
+      <li><b>Situación</b>: «ocupado» o «sin posesión» quiere decir que hay alguien viviendo. Se vende más barato, pero recuperarlo puede tardar meses o años. «Alquilado» o «alquiler social» significa que se compra con el inquilino y su contrato: mira cuándo acaba y cuánto paga, porque muchos pagan muy poco.</li>
       <li><b>Estado</b>: muchos se venden «tal cual». Cuenta con pintura, cocina o baño. La calculadora de cada ficha permite sumar una reforma.</li>
       <li><b>Deudas de comunidad e IBI</b>: pregunta si hay y pide por escrito que el banco las pague antes de firmar.</li>
       <li><b>Nota simple</b> del Registro (unos 10&nbsp;€): confirma metros, cargas y quién es el dueño.</li>
       <li><b>Tope de alquiler</b>: en las zonas tensionadas de Catalunya el alquiler está limitado por el índice de referencia. La ficha indica si la zona lo tiene.</li>
+    </ul></details>
+    <details><summary>Cuánto cuesta comprar</summary>
+    <ul>
+      <li><b>ITP del 10&nbsp;%</b> en Catalunya hasta 600.000&nbsp;€ en segunda mano (11&nbsp;%, 12&nbsp;% y 13&nbsp;% por encima). Si es obra nueva, se paga IVA del 10&nbsp;% y AJD del 1,5&nbsp;%.</li>
+      <li><b>Notaría, registro y gestoría</b>: entre 1.000 y 2.000&nbsp;€ aproximadamente.</li>
+      <li>La plusvalía municipal la paga el vendedor.</li>
+    </ul></details>
+    <details><summary>Cómo se calcula la valoración</summary>
+    <p>Cada vivienda recibe una nota de 0 a 100. Sirve para ordenar y descartar rápido, no para decidir una compra. Suma cuatro partes, y la ficha enseña cuánto aporta cada una:</p>
+    <ul>
+      <li><b>Precio, hasta 40 puntos.</b> Compara el precio con lo normal en ese barrio. Si hay que reformar, cuenta también la reforma.</li>
+      <li><b>Barrio, hasta 30.</b> Menos conflictividad y más renta suman más.</li>
+      <li><b>Situación, hasta 15.</b> Libre suma todo; si el anuncio no dice nada, una parte; alquilado, poco; ocupado, nada.</li>
+      <li><b>Alquiler, hasta 15.</b> Según la rentabilidad neta: con la renta real si está alquilado y se conoce, o con una estimación si está vacío.</li>
     </ul>
-    <h3>Qué significa la conflictividad</h3>
+    <p>De 75 a 100 es muy buena; de 60 a 74, buena; de 45 a 59, normal; por debajo, floja. Un piso ocupado, con alquiler social, con renta desconocida o de renta antigua, vendido solo en parte o con un precio sospechosamente bajo no puede tener buena nota aunque sea muy barato.</p></details>
+    <details><summary>De dónde sale el precio de mercado</summary>
+    <ul>
+      <li>Partimos del precio medio por m² del municipio, o del distrito en Barcelona.</li>
+      <li>Lo corregimos por la <b>renta del barrio</b>. Lo hemos medido con los propios anuncios: dentro de un mismo municipio, donde la renta es un 10&nbsp;% más alta, los pisos se piden alrededor de un 9&nbsp;% más caros. Usamos un valor algo más prudente, el 8&nbsp;%, que es también lo que sale entre los distritos de Barcelona.</li>
+      <li>También por el <b>tamaño</b> (los pequeños valen más por m²) y si es una <b>casa</b> (vale menos por m² que un piso).</li>
+      <li>Sigue siendo una estimación, con un margen de alrededor de un tercio arriba o abajo: no conoce el estado, la planta ni si hay ascensor. Compara siempre con pisos parecidos de la misma calle.</li>
+    </ul></details>
+    <details><summary>Qué significa la conflictividad</summary>
     <ul>
       <li>Cada inmueble tiene un nivel: <b>bajo, medio, alto o muy alto</b>. Se calcula por zonas de unas 1.500 personas, más pequeñas que un barrio. En el mapa, elige Conflictividad y toca una zona para ver su detalle.</li>
       <li><b>Es una estimación.</b> Los Mossos publican los delitos por área policial, que puede ser una ciudad entera, no por barrio. Repartimos los de cada área (robos, agresiones, amenazas, daños, drogas y ocupaciones de los últimos 12 meses) entre sus zonas según el paro y la pobreza de cada una, que es lo que más se relaciona con ellos al comparar áreas.</li>
@@ -309,44 +441,28 @@ label.ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px
       <li>Lo hemos contrastado con las viviendas de Aliseda, Altamira y Hipoges: en los barrios de nivel muy alto constan como ocupadas casi dos de cada tres; en los demás, algo más de una de cada tres, casi igual en bajo, medio y alto. El nivel del barrio <b>no dice si un piso concreto está ocupado</b>: mira siempre su situación.</li>
       <li>Un inmueble <b>ocupado o sin posesión</b> sale alto como mínimo; con alquiler social o situación especial, medio como mínimo.</li>
       <li>No se usa el origen ni la nacionalidad de nadie. Las zonas con mucho turismo salen más altas de lo que viven sus vecinos.</li>
-      <li><b>Zona tensionada</b> es otra cosa: quiere decir que el precio del alquiler tiene tope. Se puede ocultar en Filtros.</li>
-    </ul>
-    <h3>Qué significa la capacidad económica</h3>
+    </ul></details>
+    <details><summary>Qué significa la renta del barrio</summary>
     <ul>
       <li>Es la renta neta por persona de la misma zona, según Hacienda y el INE (2024). Los cinco niveles son quintas partes de la población de Catalunya, de menos a más renta.</li>
       <li>Sirve para saber qué alquiler o precio puede pagar la gente del barrio. Va aparte de la conflictividad: un barrio humilde no es por eso conflictivo.</li>
-    </ul>
-    <h3>Costes de la compra</h3>
-    <ul>
-      <li><b>ITP del 10&nbsp;%</b> en Catalunya hasta 600.000&nbsp;€ en segunda mano (11&nbsp;%, 12&nbsp;% y 13&nbsp;% por encima). Si es obra nueva, se paga IVA del 10&nbsp;% y AJD del 1,5&nbsp;%.</li>
-      <li><b>Notaría, registro y gestoría</b>: entre 1.000 y 2.000&nbsp;€ aproximadamente.</li>
-      <li>La plusvalía municipal la paga el vendedor.</li>
-    </ul>
-    <h3>Qué pasa con Sareb</h3>
-    <p class="sm" style="margin:0">Sareb, el «banco malo», ha traspasado la mayoría de sus viviendas a la empresa pública Casa 47 para alquiler asequible y ya no las vende. Lo que queda en Catalunya a través de Aliseda, sobre todo garajes y locales, está aquí, igual que la parte que gestiona Hipoges: elige Sareb en el filtro Banco.</p>
-    <h3>Otras webs de bancos</h3>
-    <p class="sm mut" style="margin:0">Esta web reúne Solvia, Aliseda, Altamira y Hipoges, con los inmuebles de Sareb que venden Aliseda y Hipoges. Estas otras no se pueden leer automáticamente; ábrelas directamente:</p>
+    </ul></details>
+    <details><summary>Sareb y otras webs de bancos</summary>
+    <p>Sareb, el «banco malo», ha traspasado la mayoría de sus viviendas a la empresa pública Casa 47 para alquiler asequible y ya no las vende. Lo que queda en Catalunya a través de Aliseda, sobre todo garajes y locales, está aquí, igual que la parte que gestiona Hipoges: elige Sareb en el filtro Banco.</p>
+    <p>Estas otras webs no se pueden leer automáticamente; ábrelas directamente:</p>
     <div class="links">
       <a href="https://www.servihabitat.com/" target="_blank" rel="noopener">Servihabitat <span>CaixaBank y Coral Homes</span></a>
       <a href="https://subastas.boe.es/" target="_blank" rel="noopener">Subastas del BOE <span>juzgados y Hacienda</span></a>
-    </div>
-    <h3>De dónde salen los datos</h3>
-    <p id="gfuente" class="sm">Anuncios y fotos: webs públicas de Solvia, Aliseda, Altamira y Hipoges. Precio medio y alquiler de cada zona: portales inmobiliarios, Incasòl e INE por municipio y distrito. Delitos: Mossos d'Esquadra, Dades Obertes de Catalunya. Renta, pobreza y paro por zona: INE, Atlas de distribución de renta 2024 y Censo 2021. Calles y nombres de barrio: OpenStreetMap y Overture Maps. El precio de mercado y la rentabilidad son estimaciones: compruébalas siempre con la ficha y una visita.</p>
+    </div></details>
+    <details><summary>Fuentes de los datos</summary>
+    <p>Anuncios y fotos: webs públicas de Solvia, Aliseda, Altamira y Hipoges. Precio medio y alquiler de cada zona: portales inmobiliarios, Incasòl e INE por municipio y distrito. Delitos: Mossos d'Esquadra, Dades Obertes de Catalunya. Renta, pobreza y paro por zona: INE, Atlas de distribución de renta 2024 y Censo 2021. Calles y nombres de barrio: OpenStreetMap y Overture Maps.</p></details>
   </div>
 </section>
 </main>
 
-<nav class="tabs" aria-label="Secciones">
-  <button type="button" data-v="lista" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Inmuebles</button>
-  <button type="button" data-v="mapa"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
-  <button type="button" data-v="seg"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Guardados</button>
-  <button type="button" data-v="guia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h0"/></svg>Guía</button>
-</nav>
-
 <div id="sheet" class="sheet" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="shT">
-  <div class="sh"><div class="wrap"><h2 id="shT"></h2><button class="x" id="shX" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
-  <div id="shG"></div>
-  <div class="wrap" id="shB"></div>
+  <div class="sh"><div class="wrap"><button class="ib" id="shX" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2 id="shT"></h2><button class="ib" id="shP" type="button" data-otro="-1" aria-label="Inmueble anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" id="shN" type="button" data-otro="1" aria-label="Inmueble siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  <div class="hoja"><div class="hc"><div id="shG"></div><div id="shA"></div></div><div class="hc"><div id="shH"></div><div id="shC"></div></div></div>
 </div>
 <div id="toast" role="status"></div>
 
@@ -364,11 +480,13 @@ const tnum=v=>{if(v===''||v==null)return null;const n=+String(v).replace(/\s/g,'
 const fdt=s=>{const d=new Date(s);return isNaN(d)?'—':d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const na=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const kmTxt=m=>m>=1000?nf(m/1000,m<10000?1:0)+' km':nf(m)+' m';
-const PAGE=40;
-const ICO={casa:'<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
-  prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
-  star:'<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
-  map:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'};
+const PAGE=30;
+const I=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICO={casa:I('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),prev:I('<path d="M15 5l-7 7 7 7"/>'),next:I('<path d="M9 5l7 7-7 7"/>'),
+  star:I('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),map:I('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>'),
+  x:I('<path d="M6 6l12 12M18 6 6 18"/>'),env:I('<path d="M12 15V4M8 7.5 12 4l4 3.5"/><path d="M6 11H5v9h14v-9h-1"/>'),calle:I('<circle cx="12" cy="6" r="2.6"/><path d="M12 9v6M9 21l3-6 3 6M8 12h8"/>')};
+const RED=matchMedia('(prefers-reduced-motion:reduce)'),ANCHO=matchMedia('(min-width:1000px)');
+const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- datos ---------- */
 let P=[],PI={},Z={},SEG=null,BA=null,IG={},MAPA=null,meta={},FAV={},db=null,smp=null,uid=null,canW=true;
@@ -379,11 +497,13 @@ const SITTXT={ocu:'<b>Ocupado.</b> Hay alguien viviendo sin contrato. Se vende m
   mor:'<b>Ocupado con moratoria.</b> Quien vive allí está protegido por la moratoria de desahucios: no se puede recuperar a corto plazo.',
   social:'<b>Alquiler social obligatorio.</b> Tiene un inquilino con renta social y contrato protegido. Pide al banco la renta y la duración.',
   alq:'<b>Alquilado.</b> Se vende con inquilino. Pide el contrato: renta, duración y si está al día de pago.'};
-const CON=['Baja','Media','Alta','Muy alta'],CONC=['',' warn',' bad',' bad2'],ECO=['Muy baja','Baja','Media','Alta','Muy alta'];
+const CON=['Baja','Media','Alta','Muy alta'],ECO=['Muy baja','Baja','Media','Alta','Muy alta'];
+const NOTA=['Floja','Normal','Buena','Muy buena'];
+const EST={ver:'Interesa',visto:'Visitado',oferta:'Oferta hecha',no:'Descartado'};
 const TIPO={viv:'Vivienda',gar:'Garaje',tra:'Trastero',loc:'Local u oficina'};
 const CHIPS=[['viv','Pisos y casas'],['gar','Garajes'],['tra','Trasteros'],['loc','Locales'],['todo','Todo']];
-const F0={prov:'',max:'',hab:'',bco:'',m2:'',con:'',eco:'',ord:'op',ocu:true,ten:false,res:false,reb:false,fot:false};
-const st={view:'lista',q:'',chip:'viv',f:{...F0},tint:'n',area:null,showFil:false,open:null,n:PAGE,focus:null};
+const F0={prov:'',max:'',hab:'',bco:'',m2:'',con:'',eco:'',val:'',ord:'sc',ocu:true,alq:true,ten:false,res:false,reb:false,fot:false};
+const st={view:'lista',q:'',chip:'viv',f:{...F0},tint:'n',area:null,open:null,n:PAGE,focus:null,sv:'t'};
 
 // barrios.json: una fila por sección censal (unas 1.500 personas), en el mismo orden que barrios_mapa.json
 const CAM=['n','z','rp','rh','po','pa','es','eo','i','l','e','d'];
@@ -400,7 +520,6 @@ function seccMedia(id,q){
 let OC={};
 const ocTxt=(z,n)=>{const o=n&&OC[z+'|'+n];return o&&o[0]>=5?`${o[1]} de ${o[0]}`:''};
 const quinta=r=>fin(r)&&BA?BA.renta.filter(q=>r>=q).length:null;
-function zname(z){return z?(z.t==='d'?'Barcelona · '+z.n:z.n):''}
 // Fotos: van en láminas (rejillas de 4 columnas): f/c<n>.webp portadas, 7 filas; f/x<n>.webp las demás, 9 filas.
 // fc = posición de la portada; fx = posición de la segunda foto. Cada lámina se pide al acercarse a la pantalla.
 function celda(x,k){
@@ -435,6 +554,11 @@ function fotos(root){
   for(const el of els){if(el.dataset.fv)continue;el.dataset.fv='1';fotoIO?fotoIO.observe(el):ponFoto(el);if(masIO&&el.classList.contains('cs')&&el.children.length>1)masIO.observe(el)}
 }
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)fotos(n)}).observe(document.body,{childList:true,subtree:true});
+// Renta media (geométrica) de cada zona: referencia para corregir el precio medio en cada barrio
+const ZR={};
+const rentaZona=id=>{if(!(id in ZR)){const v=secZona(id).map(i=>BA.sec[i][2]).filter(fin);ZR[id]=v.length?v.reduce((a,b)=>a+Math.log(b),0)/v.length:null}return ZR[id]};
+const zname=z=>z?(z.t==='d'?'Barcelona · '+z.n:z.n):'';
+const esCasa=x=>/casa|chalet|villa|finca/i.test(x.s||'');
 function prep(x){
   x.z_=Z[x.z]||null;
   x.lugar=zname(x.z_)||x.mun||x.pr;
@@ -442,38 +566,89 @@ function prep(x){
   if(x.t==='viv'&&fin(x.m2)&&x.m2<25)x.m2=null;
   x.pm2=x.m2?x.p/x.m2:null;
   x.reb=x.p0?1-x.p/x.p0:null;
-  const z=x.z_;
+  const z=x.z_,s=x.q==null?null:x.qa===2?seccMedia(x.z,x.q):secc(x.q);x.s_=s;
+  x.ba=s&&x.qa!==2?s.n:'';
+  // Precio normal en el barrio: media de la zona corregida por renta del barrio (elasticidad 0,8), tamaño y tipo.
+  const lr=s&&x.qa!==2&&fin(s.rp)&&z?rentaZona(x.z):null;x.dr=lr?Math.log(s.rp)-lr:0;
   // sin distrito en Barcelona no se compara: la media de la ciudad daría gangas falsas
-  x.mercado=x.t==='viv'&&!x.pro&&z&&z.id!=='barcelona'&&fin(z.v)&&x.m2?z.v*Math.min(x.m2,250):null;
+  x.vm2=x.t==='viv'&&!x.pro&&z&&z.id!=='barcelona'&&fin(z.v)&&x.m2?z.v*lim(Math.exp(.8*x.dr),.6,1.5)*lim(Math.pow(x.m2/85,-.18),.85,1.25)*(esCasa(x)?.84:1):null;
+  x.mercado=x.vm2?x.vm2*Math.min(x.m2,250):null;
   const rel=x.mercado?x.p/x.mercado:null;
-  if(rel>2.5||(rel!=null&&rel<0.15))x.mercado=null;
+  if(rel>2.5||(rel!=null&&rel<0.15))x.mercado=x.vm2=null;
   x.vsm=x.mercado?rel-1:null;
   x.raro=(rel!=null&&rel<0.4)||(x.t==='viv'&&x.pm2!=null&&x.pm2<250);
-  x.alq=x.raro?null:rentaEst(x);
-  if(x.alq&&x.alq*12/x.p>0.2){x.raro=true;x.alq=null}
-  x.neta=x.alq&&!['ocu','sinpos','mor','social'].includes(x.sit)?calcP(x,{puja:x.p,alq:x.alq,ref:x.ref?300:0}).neta:null;
+  // con inquilino solo vale la renta del contrato: la de mercado sería engañosa
+  x.alq=x.ra||(x.raro||x.sit==='alq'||x.sit==='social'?null:rentaEst(x));
+  if(!x.ra&&x.alq&&x.alq*12/x.p>0.2){x.raro=true;x.alq=null}
+  x.neta=x.alq&&!['ocu','sinpos','mor'].includes(x.sit)?calcP(x,{puja:x.p,alq:x.alq,ref:x.ref?300:0}).neta:null;
   x.ocu=['ocu','sinpos','mor'].includes(x.sit);
   x.prob=x.ocu||x.sit==='social'||!!x.esp;
-  x.op=x.vsm!=null&&x.vsm<=-0.2&&!x.raro;
   x.zp=z&&Array.isArray(z.ll)?z.ll:null;
   if(!fin(x.fc))x.fo=0;
   x.k=x.id;
   // conflictividad: 0 baja, 1 media, 2 alta, 3 muy alta. El barrio sale de barrios.json; el estado del inmueble puede subirla.
-  const s=x.q==null?null:x.qa===2?seccMedia(x.z,x.q):secc(x.q);x.s_=s;
   x.ab=z&&SEG?SEG.ab[z.ab]:null;
-  x.ba=s&&x.qa!==2?s.n:'';
   x.cz=s?s.l:null;
   x.con=x.ocu?Math.max(2,x.cz??2):x.esp||x.sit==='social'?Math.max(1,x.cz??1):x.cz;
   x.eco=s?quinta(s.rp):null;
   x.bn=x.sa?'Sareb':BANCO[x.b];
+  valora(x);
+  x.op=x.sc>=60;
   x.qs=na(`${x.lugar} ${x.mun||''} ${x.ba} ${x.dir||''} ${z?.co||''} ${x.cp||''} ${sub(x)} ${x.bn} ${BANCO[x.b]} ${x.id}`);
   return x;
 }
+/* Valoración de 0 a 100: precio 40, barrio 30, situación 15, alquiler 15. Sin precio de mercado no hay nota. */
+const meses=n=>{const d=new Date(meta.actualizado||Date.now());d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)};
+const largo=x=>x.rf>='2040';   // fin de contrato en 2099, 2140…: renta antigua o indefinida
+const hasta=x=>!x.rf?'':largo(x)?' sin fecha de fin real':' hasta '+x.rf.slice(0,4);
+const nivel=s=>s>=75?3:s>=60?2:s>=45?1:0;
+function partes(x){
+  const ref=x.ref&&x.m2?300*Math.min(x.m2,250):0,d=x.mercado?1-(x.p+ref)/x.mercado:null,p=Math.round(d*100);
+  const alr=x.ba?'el barrio':'la zona',A=[];
+  A.push(['Precio',x.raro?15:Math.round(lim((d+.05)/.45,0,1)*40),40,x.raro?'Sospechosamente bajo: puede tener un problema':(p>=0?`${p} % por debajo de lo normal en ${alr}`:`${-p} % por encima de lo normal en ${alr}`)+(ref?', contando la reforma':'')]);
+  A.push(['Barrio',x.cz==null?12:[22,14,5,0][x.cz]+[0,2,4,6,8][x.eco??2],30,x.cz==null?'El anuncio no permite saber el barrio':`Conflictividad ${CON[x.cz].toLowerCase()}, renta ${ECO[x.eco??2].toLowerCase()}`]);
+  A.push(['Situación',x.pro||x.ocu?0:x.esp||x.sit==='social'?2:x.res||x.sub?5:x.sit==='lib'?15:x.sit==='alq'?largo(x)?0:x.rf&&x.rf<meses(30)?6:3:9,15,x.pro?'Se vende solo una parte':SIT[x.sit]?SIT[x.sit][0]+hasta(x):(x.esp?'Situación especial, sin explicar':x.res?'Reservado':x.sub?'Se vende en subasta':'El anuncio no la indica: pregúntala')]);
+  A.push(['Alquiler',x.neta!=null?Math.round(lim((x.neta-.03)/.06,0,1)*15):x.ocu||x.raro||x.sit==='social'?0:x.sit==='alq'?2:4,15,x.neta!=null?`${x.neta>.15?'Más del 15 %':pc(x.neta)} neto al año${x.ra?', con la renta del contrato actual':''}`:x.ocu?'No se puede alquilar mientras esté ocupado':x.sit==='social'?'Renta social, más baja que la de mercado':x.sit==='alq'?'El anuncio no dice cuánto paga el inquilino':'Sin estimación para este inmueble']);
+  return A;
+}
+function valora(x){
+  if(x.t!=='viv'||!(x.mercado||x.raro)){x.sc=null;return}
+  const s=partes(x).reduce((a,b)=>a+b[1],0),alq=x.sit==='alq';
+  const [t,por]=x.pro?[25,'se vende solo una parte']:x.ocu?[30,'está ocupado o sin posesión']:alq&&largo(x)?[30,'el contrato de alquiler no tiene fecha de fin real']:x.sit==='social'?[35,'tiene alquiler social']:alq&&x.neta==null?[55,'está alquilado y no se sabe la renta']:alq&&x.neta<.03?[44,'el inquilino paga una renta muy baja']:x.esp?[45,'el banco avisa de una situación especial']:x.raro?[50,'el precio es sospechosamente bajo']:[100];
+  x.sc=Math.min(t,s);x.tp=s>t?por:null;
+}
 const sub=x=>x.s||TIPO[x.t];
 const where=x=>x.ll||x.zp;
+const barrio=x=>[x.ba,x.lugar].filter(Boolean).join(', ');
 function inCircle(p,c){const kx=111320*Math.cos(c.lat*Math.PI/180);return Math.hypot((p[1]-c.lng)*kx,(p[0]-c.lat)*110540)<=c.r}
 
 /* ---------- filtros ---------- */
+const eurK=v=>nf(v)+' €';
+// cada grupo: clave, título, tipo (s segmento, l lista) y opciones [valor, texto, texto corto para la etiqueta]
+const GR=[
+  ['val','Valoración','s',[['','Todas'],['60','Buena o más','Valoración buena o más'],['75','Muy buena','Valoración muy buena']]],
+  ['max','Precio hasta','l',[['','Sin límite'],...[30,60,90,120,150,200,250,300,400].map(v=>[v*1000+'',eurK(v*1000),'Hasta '+eurK(v*1000)])]],
+  ['m2','Superficie','l',[['','Todas'],...[40,60,80,100,150].map(v=>[v+'',v+' m² o más','Desde '+v+' m²'])]],
+  ['hab','Habitaciones','s',[['','Todas'],...[1,2,3,4].map(v=>[v+'',v+'+',v+' hab. o más'])]],
+  ['con','Conflictividad','s',[['','Toda'],['0','Solo baja','Conflictividad baja'],['1','Baja o media','Conflictividad baja o media'],['2','Sin muy alta','Sin conflictividad muy alta']]],
+  ['eco','Renta del barrio','s',[['','Toda'],['2','Media o más','Renta media o más'],['3','Alta o más','Renta alta o más']]],
+  ['prov','Provincia','l',[['','Todas'],...['Barcelona','Girona','Lleida','Tarragona'].map(v=>[v,v,'Provincia de '+v])]],
+  ['bco','Banco','l',[['','Todos'],...Object.entries(BANCO).map(([k,v])=>[k,v,v]),['sa','Sareb','Sareb']]]];
+const SWI=[['ocu','Ocultar ocupados, alquiler social y situaciones especiales','Sin ocupados'],['alq','Ocultar alquilados','Sin alquilados'],['res','Ocultar reservados y en subasta','Sin reservados'],['ten','Ocultar zonas con tope de alquiler','Sin tope de alquiler'],['reb','Solo rebajados por el banco','Rebajados'],['fot','Solo con fotos','Con fotos']];
+function pintaFil(){
+  const G=([k,t,tp,o])=>tp==='l'?`<label class="f fg"><span class="lg">${t}</span><select id="f-${k}" data-fs="${k}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>`
+    :`<fieldset class="fg"><legend>${t}</legend><div class="sg" id="f-${k}">${o.map(([v,n])=>`<button type="button" data-fk="${k}" data-fv="${v}">${n}</button>`).join('')}</div></fieldset>`;
+  const g=k=>G(GR.find(a=>a[0]===k));
+  $('#fb').innerHTML=g('val')+`<div class="two">${g('max')}${g('m2')}</div>`+g('hab')+g('con')+g('eco')+`<div class="two">${g('prov')}${g('bco')}</div>`
+    +`<div>${SWI.map(([k,t])=>`<label class="sw"><span>${t}</span><input type="checkbox" role="switch" id="f-${k}" data-fc="${k}"></label>`).join('')}</div>`;
+}
+function ponFiltros(){
+  for(const b of $$('[data-fk]'))b.setAttribute('aria-pressed',String(st.f[b.dataset.fk])===b.dataset.fv);
+  for(const s of $$('[data-fs]'))s.value=st.f[s.dataset.fs]||'';
+  for(const c of $$('[data-fc]'))c.checked=!!st.f[c.dataset.fc];
+  $('#ford').value=st.f.ord;
+}
+const enArea=(x,A)=>A.k==='z'?x.z===A.id:A.k==='m'?String(x.z||'').startsWith(A.id):A.k==='b'?x.z===A.id&&x.ba===A.b:(p=>p&&inCircle(p,A))(where(x));
 function filtrados(){
   const q=na(st.q).split(/[\s,]+/).filter(Boolean),f=st.f,A=st.area;
   const L=P.filter(x=>{
@@ -483,90 +658,143 @@ function filtrados(){
     if(f.hab&&!((x.hab||0)>=+f.hab))return false;
     if(f.bco&&(f.bco==='sa'?!x.sa:x.b!==f.bco))return false;
     if(f.m2&&!((x.m2||0)>=+f.m2))return false;
+    if(f.val&&!(x.sc>=+f.val))return false;
     if(f.con!==''&&!(x.con!=null&&x.con<=+f.con))return false;
     if(f.eco!==''&&!(x.eco!=null&&x.eco>=+f.eco))return false;
     if(f.ten&&x.z_?.te)return false;
     if(f.ocu&&x.prob)return false;
+    if(f.alq&&x.sit==='alq')return false;
     if(f.res&&(x.res||x.sub))return false;
     if(f.reb&&!x.p0)return false;
     if(f.fot&&!x.fo)return false;
-    if(A){if(A.k==='z'&&x.z!==A.id)return false;if(A.k==='c'){const p=where(x);if(!p||!inCircle(p,A))return false}}
+    if(A&&!enArea(x,A))return false;
     if(q.length&&!q.every(w=>x.qs.includes(w)))return false;
     return true;
   });
-  const o=f.ord,big=1e15,vk=x=>x.vsm==null?big:x.raro?-0.2:x.vsm;
-  L.sort((a,b)=>o==='barato'?a.p-b.p:o==='m2'?(a.pm2??big)-(b.pm2??big):o==='reb'?(b.reb??-1)-(a.reb??-1):o==='ren'?(b.neta??-1)-(a.neta??-1):o==='con'?(a.con??9)-(b.con??9)||(a.s_?.i??9)-(b.s_?.i??9)||vk(a)-vk(b):o==='eco'?(b.s_?.rp??-1)-(a.s_?.rp??-1)||vk(a)-vk(b):vk(a)-vk(b)||a.p-b.p);
+  const o=f.ord,big=1e15,vk=x=>x.vsm==null?big:x.raro?-0.2:x.vsm,sk=x=>x.sc??-1;
+  const C={sc:(a,b)=>sk(b)-sk(a)||vk(a)-vk(b),op:(a,b)=>vk(a)-vk(b),barato:(a,b)=>a.p-b.p,m2:(a,b)=>(a.pm2??big)-(b.pm2??big),reb:(a,b)=>(b.reb??-1)-(a.reb??-1),ren:(a,b)=>(b.neta??-1)-(a.neta??-1),
+    con:(a,b)=>(a.con??9)-(b.con??9)||(a.s_?.i??9)-(b.s_?.i??9),eco:(a,b)=>(b.s_?.rp??-1)-(a.s_?.rp??-1)}[o]||(()=>0);
+  L.sort((a,b)=>C(a,b)||sk(b)-sk(a)||a.p-b.p);
   return L;
 }
-const estrella=x=>`<button class="hz" type="button" data-fav="${esc(x.k)}" aria-pressed="${!!FAV[x.k]}" aria-label="Guardar">${ICO.star}</button>`;
-function phHTML(x){
-  const dc=x.op?`<span class="dc">${esc(nf(-x.vsm*100))} % bajo mercado</span>`:'',bk=`<span class="bk">${esc(x.bn)}</span>`,n=x.fo;
-  if(!n)return `<div class="ph none">${ICO.casa}<span>Sin foto en el anuncio</span>${bk}${dc}${estrella(x)}</div>`;
-  const que=esc(sub(x)+' en '+x.lugar);
-  return `<div class="ph"><div class="cs" data-f="${esc(x.k)}">${Array.from({length:n},(_,k)=>`<div class="fi" role="img" aria-label="${que}${n>1?`, foto ${k+1} de ${n}`:''}"></div>`).join('')}</div>${bk}${dc}${n>1?`<span class="dots" aria-hidden="true">${'<i class="on"></i>'+'<i></i>'.repeat(n-1)}</span><button class="gb p" type="button" data-cg="-1" aria-label="Foto anterior">${ICO.prev}</button><button class="gb n" type="button" data-cg="1" aria-label="Foto siguiente">${ICO.next}</button>`:''}${estrella(x)}</div>`;
+const areaTxt=()=>{const A=st.area;return !A?'':A.k==='c'?`Círculo de ${kmTxt(A.r)}`:A.n};
+// etiquetas de lo que está filtrando ahora mismo: se quitan con un toque
+function activos(){
+  const o=[];
+  if(st.area)o.push(['area',areaTxt()]);
+  for(const [k,,,op] of GR)if(st.f[k]!==''&&st.f[k]!=null){const v=op.find(a=>a[0]===String(st.f[k]));if(v)o.push([k,v[2]||v[1]])}
+  for(const [k,,c] of SWI)if(st.f[k])o.push([k,c]);
+  return o;
 }
-function cardHTML(x,nota){
-  const tags=[],ig=IG[x.ig]?.length||1;
-  if(ig>1)tags.push(`<span class="tag">${ig} iguales</span>`);
-  if(SIT[x.sit])tags.push(`<span class="tag ${SIT[x.sit][1]}">${SIT[x.sit][0]}</span>`);
-  if(x.esp)tags.push('<span class="tag warn">Situación especial</span>');
-  if(x.res)tags.push('<span class="tag warn">Reservado</span>');
-  if(x.sub)tags.push('<span class="tag warn">En subasta</span>');
-  if(x.ref)tags.push('<span class="tag warn">Para reformar</span>');
-  if(x.pro)tags.push('<span class="tag bad">Solo una parte</span>');
-  if(x.nue)tags.push('<span class="tag">Obra nueva</span>');
-  if(x.con!=null)tags.push(`<span class="tag${CONC[x.con]}">Conflictividad ${CON[x.con].toLowerCase()}</span>`);
-  if(x.eco!=null)tags.push(`<span class="tag">Barrio de renta ${ECO[x.eco].toLowerCase()}</span>`);
-  const det=[x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+' hab.':'',x.ban?x.ban+(x.ban===1?' baño':' baños'):''].filter(Boolean).join(' · ');
+function quitaF(k){
+  if(k==='area'){setArea(null);return}
+  st.f[k]=typeof F0[k]==='boolean'?false:'';ponFiltros();guardaF();render();
+}
+function hojaFil(on){
+  if(ANCHO.matches)on=false;
+  $('#fil').classList.toggle('on',on);document.body.style.overflow=on?'hidden':'';
+  for(const e of $$('.top,#v-lista,#v-mapa'))e.inert=on;
+  if(on){$('#fil').setAttribute('role','dialog');$('#fil').setAttribute('aria-modal','true');$('#fil').focus({preventScroll:true})}else{$('#fil').removeAttribute('role');$('#fil').removeAttribute('aria-modal')}
+}
+ANCHO.addEventListener?.('change',()=>{hojaFil(false);MAP?.invalidateSize()});
+
+/* ---------- buscador con sugerencias ---------- */
+let SUG=null,sugI=-1,sugL=[];
+function indiceSug(){
+  if(SUG)return SUG;const M=new Map();
+  const add=(k,o)=>{const e=M.get(k);e?e.c++:M.set(k,{...o,c:1,q:na(o.n)})};
+  for(const x of P){
+    if(!x.z_)continue;
+    if(x.z.startsWith('barcelona'))add('bcn',{k:'m',id:'barcelona',n:'Barcelona',t:'Ciudad'});
+    if(x.z!=='barcelona')add('z'+x.z,{k:'z',id:x.z,n:x.z_.n,t:x.z_.t==='d'?'Distrito de Barcelona':'Municipio'});
+    if(x.ba)add('b'+x.z+'|'+x.ba,{k:'b',id:x.z,b:x.ba,n:x.ba,t:'Barrio de '+x.lugar.replace(' · ',', ')});
+  }
+  return SUG=[...M.values()];
+}
+function sugiere(){
+  const q=na(st.q).trim(),box=$('#sug');sugI=-1;
+  sugL=q.length<2?[]:indiceSug().filter(o=>o.q.startsWith(q)||o.q.includes(' '+q)||o.q.includes("'"+q)).sort((a,b)=>(b.q.startsWith(q)-a.q.startsWith(q))||((a.k==='b')-(b.k==='b'))||b.c-a.c).slice(0,6);
+  box.innerHTML=sugL.map((o,i)=>`<button type="button" role="option" id="sg${i}" data-sug="${i}" tabindex="-1" aria-selected="false"><span>${esc(o.n)}</span><small>${esc(o.t)}</small></button>`).join('');
+  box.hidden=!sugL.length;$('#q').setAttribute('aria-expanded',!box.hidden);$('#q').removeAttribute('aria-activedescendant');
+}
+function cierraSug(){$('#sug').hidden=true;$('#q').setAttribute('aria-expanded','false');sugI=-1}
+function eligeSug(i){
+  const o=sugL[i];if(!o)return;st.q='';$('#q').value='';cierraSug();$('#q').blur();
+  setArea({k:o.k,id:o.id,b:o.b,n:o.k==='b'?`${o.n} (${Z[o.id].n})`:o.k==='z'?zname(Z[o.id]):o.n});
+  if(st.view==='mapa')encuadra();else scrollTo(0,0);
+}
+
+/* ---------- tarjetas ---------- */
+const estrella=x=>`<button class="hz" type="button" data-fav="${esc(x.k)}" aria-pressed="${!!FAV[x.k]}" aria-label="Guardar">${ICO.star}</button>`;
+const notaHTML=(x,txt=true)=>x.sc==null?'':`<span class="pt v${nivel(x.sc)}"><b>${x.sc}</b>${txt?NOTA[nivel(x.sc)]:''}</span>`;
+function phHTML(x){
+  const n=x.fo,pt=notaHTML(x);
+  if(!n)return `<div class="ph none">${ICO.casa}<span>Sin foto en el anuncio</span>${pt}${estrella(x)}</div>`;
+  const que=esc(sub(x)+' en '+x.lugar);
+  return `<div class="ph"><div class="cs" data-f="${esc(x.k)}">${Array.from({length:n},(_,k)=>`<div class="fi" role="img" aria-label="${que}${n>1?`, foto ${k+1} de ${n}`:''}"></div>`).join('')}</div>${pt}${n>1?`<span class="dots" aria-hidden="true">${'<i class="on"></i>'+'<i></i>'.repeat(n-1)}</span><button class="gb p" type="button" data-cg="-1" aria-label="Foto anterior">${ICO.prev}</button><button class="gb n" type="button" data-cg="1" aria-label="Foto siguiente">${ICO.next}</button>`:''}${estrella(x)}</div>`;
+}
+const medidas=(x,l)=>[x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+(l?x.hab===1?' habitación':' habitaciones':' hab.'):'',x.ban?x.ban+(x.ban===1?' baño':' baños'):''].filter(Boolean).join(' · ');
+const vsTxt=x=>x.vsm==null||x.raro?'':x.vsm<=-.03?`<span class="vs ok">${nf(-x.vsm*100)} % bajo mercado</span>`:x.vsm>=.03?`<span class="vs no">${nf(x.vsm*100)} % sobre mercado</span>`:'<span class="vs no">A precio de mercado</span>';
+function avisos(x){
+  const t=[],ig=IG[x.ig]?.length||1,T=(c,s)=>t.push(`<span class="tag ${c}">${s}</span>`);
+  if(SIT[x.sit])T(largo(x)?'bad':SIT[x.sit][1],SIT[x.sit][0]+(largo(x)?', renta antigua':hasta(x)));
+  if(x.esp)T('warn','Situación especial');if(x.raro)T('warn','Precio sospechoso');
+  if(x.res)T('warn','Reservado');if(x.sub)T('warn','En subasta');if(x.ref)T('warn','Para reformar');if(x.reb>=.01)T('',`Rebajado un ${nf(x.reb*100)} %`);
+  if(x.pro)T('bad','Solo una parte');if(x.nue)T('','Obra nueva');if(ig>1)T('',ig+' iguales');
+  return t.join('');
+}
+function cardHTML(x,F){
+  const d=medidas(x),tg=(F?.estado&&EST[F.estado]?`<span class="tag ${F.estado==='no'?'bad':'ok'}">${EST[F.estado]}</span>`:'')+avisos(x);
+  const fx=[x.con!=null?`<span class="c${x.con}"><i></i>Conflictividad ${CON[x.con].toLowerCase()}</span>`:'',x.eco!=null?`<span>Renta ${ECO[x.eco].toLowerCase()}</span>`:'',x.neta!=null?`<span>${x.neta>.15?'más del 15 %':esc(pc(x.neta))} neto</span>`:''].join('');
   return `<article class="card" data-id="${esc(x.k)}">${phHTML(x)}<div class="cb">
-    <div class="ct"><span>${esc(sub(x))}${det?' · '+esc(det):''}</span>${x.reb>=0.05?`<span class="rb">Rebajado ${esc(nf(x.reb*100))} %</span>`:''}</div>
-    <h3><button type="button" data-ver="${esc(x.k)}">${esc(x.lugar)}</button></h3>
-    ${x.dir||x.ba?`<div class="ad">${esc([x.ba,x.dir].filter(Boolean).join(' · '))}</div>`:''}
-    <div class="price"><b>${esc(eur(x.p))}</b>${x.p0?`<s>${esc(eur(x.p0))}</s>`:''}<span class="mut sm">${x.pm2&&x.t!=='gar'&&x.t!=='tra'?esc(eur(Math.round(x.pm2)))+'/m²':''}</span></div>
-    ${x.mercado?`<div class="mk">Mercado aprox. <b>${esc(eur(Math.round(x.mercado/1000)*1000))}</b>${x.op?'':` · ${x.vsm<=0?`${esc(nf(-x.vsm*100))} % por debajo`:`<span class="badv">${esc(nf(x.vsm*100))} % por encima</span>`}`}</div>`:''}
-    ${x.raro?'<div class="mk">Precio muy bajo para la zona: revisa el estado y la situación antes de nada.</div>':''}
-    ${x.neta!=null?`<div class="mk">Alquiler aprox. <b>${esc(eur(x.alq))}/mes</b> · rentabilidad neta <b>${x.neta>0.15?'más del 15 %':esc(pc(x.neta))}</b></div>`:''}
-    ${tags.length?`<div class="tags">${tags.join('')}</div>`:''}
-    ${nota?`<p class="sm" style="margin:0;border-top:1px solid var(--line);padding-top:8px">${esc(nota)}</p>`:''}
+    <div class="price"><b>${esc(eur(x.p))}</b>${vsTxt(x)}</div>
+    <h3><button type="button" data-ver="${esc(x.k)}">${esc(barrio(x))}</button></h3>
+    <div class="dt"><span>${esc(sub(x))}${d?' · '+esc(d):''}</span><span>${esc(x.bn)}</span></div>
+    ${fx?`<div class="fx">${fx}</div>`:''}${tg?`<div class="tags">${tg}</div>`:''}${F?.nota?`<p class="nt">${esc(F.nota)}</p>`:''}
   </div></article>`;
 }
-function renderKpis(L){
-  const deb=L.filter(x=>x.op).length,reb=L.filter(x=>x.p0).length,sinM=['gar','tra','loc'].includes(st.chip);
-  $('#kpis').innerHTML=`<div class="kpi"><b>${nf(L.length)}</b><span>${L.length===1?'inmueble':'inmuebles'} con estos filtros</span></div><div class="kpi"><b class="a">${sinM?'—':nf(deb)}</b><span>${sinM?'sin precio de mercado para este tipo':'20 % o más bajo mercado'}</span></div><div class="kpi"><b>${nf(reb)}</b><span>rebajados por el banco</span></div>`;
-}
-function areaTxt(){const A=st.area;return !A?'':A.k==='c'?`Dentro del círculo de ${kmTxt(A.r)}`:`Solo en ${A.n}`}
 let LAST=[];
 // anuncios idénticos (30 plazas del mismo garaje): una sola tarjeta
 function sinRepetir(L){const v=new Set();return L.filter(x=>{if(!x.ig)return true;if(v.has(x.ig))return false;v.add(x.ig);return true})}
-function marcaFav(){for(const b of $$('[data-fav]'))b.setAttribute('aria-pressed',!!FAV[b.dataset.fav]);renderSeg();if(MAP&&!ML.pop)mapPins()}
+const nombreTipo=n=>st.chip==='viv'?n===1?'vivienda':'viviendas':n===1?'inmueble':'inmuebles';
+function marcaFav(){for(const b of $$('[data-fav]'))b.setAttribute('aria-pressed',!!FAV[b.dataset.fav]);renderSeg();if(MAP)mapPins()}
 function render(keepN){
   $('#chips').innerHTML=CHIPS.map(([k,t])=>`<button class="chip" type="button" data-chip="${k}" aria-pressed="${st.chip===k}">${t}</button>`).join('');
+  if(!P.length)return;
   const L=LAST=filtrados();
   if(!keepN){st.n=PAGE;SC.lista=0}
-  const T=sinRepetir(L);
-  renderKpis(L);
-  const n=Object.entries(st.f).filter(([k,v])=>v!==''&&v!==false&&k!=='ord').length;
-  $('#bfil').textContent=n?`Filtros (${n})`:'Filtros';
-  $('#areaBar').hidden=!st.area;$('#areaTxt').textContent=areaTxt();
-  $('#cuenta').textContent=L.length?`${nf(L.length)} ${L.length===1?'inmueble':'inmuebles'}${st.f.ocu?' sin ocupados ni situaciones especiales':''} · ${$('#ford').selectedOptions[0].textContent.toLowerCase()}`:'';
+  const T=sinRepetir(L),A=activos(),nF=A.filter(a=>a[0]!=='area').length;
+  $('#nfil').hidden=!nF;$('#nfil').textContent=nF;
+  $('#act').hidden=!A.length;$('#act').innerHTML=A.map(([k,t])=>`<button type="button" data-quita="${k}" aria-label="Quitar ${esc(t)}">${esc(t)}${ICO.x}</button>`).join('');
+  const b=st.f.val?0:L.filter(x=>x.op).length;
+  $('#cuenta').innerHTML=`<b>${nf(L.length)}</b> ${nombreTipo(L.length)}${b?`<span>${nf(b)} con buena valoración</span>`:''}`;
+  $('#bver').textContent=L.length?`Ver ${nf(L.length)} ${nombreTipo(L.length)}`:'Ningún resultado';
   $('#lista').innerHTML=T.slice(0,st.n).map(x=>cardHTML(x)).join('');
   $('#bmore').hidden=T.length<=st.n;
-  $('#bmore').textContent=`Ver más (${nf(T.length-st.n)} restantes)`;
-  $('#vacio').hidden=!!L.length||!P.length;
+  $('#bmore').textContent=`Ver más (quedan ${nf(T.length-st.n)})`;
+  $('#vacio').hidden=!!L.length;
   renderSeg();
-  if(MAP){mapTint();mapPins();mapLabels();renderArea()}
+  if(MAP){if(ML.k&&!LAST.some(x=>x.k===ML.k))panel(null);mapPins();mapLabels();panelArea()}
 }
 function renderSeg(){
-  const L=P.filter(x=>FAV[x.k]);
-  $('#lseg').innerHTML=L.map(x=>cardHTML(x,FAV[x.k]?.nota)).join('');
+  const L=P.filter(x=>FAV[x.k]).sort((a,b)=>(FAV[a.k].estado==='no')-(FAV[b.k].estado==='no')||(b.sc??-1)-(a.sc??-1)),cmp=st.sv==='c'&&L.length>1;
+  $('#lseg').innerHTML=cmp?'':L.map(x=>cardHTML(x,FAV[x.k])).join('');$('#lseg').hidden=cmp;
+  $('#cseg').innerHTML=cmp?cmpHTML(L):'';$('#cseg').hidden=!cmp;
+  $('#segv').hidden=L.length<2;$$('[data-sv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sv===st.sv));
   const gone=Object.keys(FAV).filter(k=>!PI[k]);
-  $('#vseg').hidden=!!L.length||!!gone.length;
-  $('#segintro').textContent='Los inmuebles que la familia ha guardado, con sus notas.'+(gone.length?` ${gone.length===1?'Uno ya no está':gone.length+' ya no están'} a la venta: ${gone.map(k=>FAV[k].lugar||k).join(', ')}.`:'');
+  $('#vseg').hidden=!!L.length||!!gone.length||!P.length;
+  $('#segintro').textContent=(L.length?`${L.length} ${L.length===1?'inmueble':'inmuebles'} de la familia, con sus notas.`:'')+(gone.length&&P.length?` ${gone.length===1?'Uno ya no está':gone.length+' ya no están'} a la venta: ${gone.map(k=>FAV[k].lugar||k).join(', ')}.`:'');
+}
+function cmpHTML(L){
+  const f=(t,g)=>`<tr><th scope="row">${t}</th>${L.map(x=>`<td>${g(x)||'—'}</td>`).join('')}</tr>`;
+  return `<table class="cmp"><thead><tr><td></td>${L.map(x=>`<th scope="col"><button type="button" data-ver="${esc(x.k)}">${x.fo?`<span class="fi" data-f="${esc(x.k)}"></span>`:'<span class="ni"></span>'}<span>${esc(barrio(x))}</span></button></th>`).join('')}</tr></thead><tbody>
+  ${f('Valoración',x=>notaHTML(x))}${f('Precio',x=>`<b>${esc(eur(x.p))}</b>`)}${f('Medidas',x=>esc(medidas(x)))}${f('Por m²',x=>x.pm2?esc(eur(Math.round(x.pm2))):'')}${f('Frente al mercado',x=>vsTxt(x))}${f('Neto al año',x=>x.neta!=null?esc(pc(x.neta)):'')}${f('Conflictividad',x=>x.con!=null?CON[x.con]:'')}${f('Renta del barrio',x=>x.eco!=null?ECO[x.eco]:'')}${f('Avisos',x=>avisos(x)?`<span class="tags">${avisos(x)}</span>`:'')}${f('Estado',x=>EST[FAV[x.k].estado])}${f('Notas',x=>esc(FAV[x.k].nota))}
+  </tbody></table>`;
 }
 
 /* ---------- cálculo ---------- */
 function itp(p){const T=[[0,600000,10],[600000,900000,11],[900000,1500000,12],[1500000,Infinity,13]];let s=0;for(const [a,b,t] of T)if(p>a)s+=(Math.min(p,b)-a)*t/100;return s}
-function impuesto(x,p){return x.nue?p*0.115:itp(p)}
+function impuesto(x,p){return x.nue?p*(x.t==='viv'?0.115:0.225):itp(p)}
 function calcP(x,o){
   const puja=o.puja||0,m2=x.m2||0,gar=x.t==='gar'||x.t==='tra';
   const reforma=o.ref&&m2&&!gar?Math.min(m2,250)*o.ref:0;
@@ -583,126 +811,161 @@ function maxOferta(x,o,obj){
   let lo=1000,hi=Math.max(2*x.p,50000);if(f(lo)<obj)return null;
   for(let i=0;i<40;i++){const m=(lo+hi)/2;f(m)>=obj?lo=m:hi=m}return Math.floor(lo/500)*500;
 }
-function rentaEst(x){if(x.t!=='viv'||!x.z_||!fin(x.z_.a)||!x.m2||!(x.z_.p>=5000))return null;const m=Math.min(x.m2,140);return Math.round(x.z_.a*m*Math.max(.88,Math.min(1.12,Math.pow(70/Math.max(m,20),.12)))*.95/10)*10}
+function rentaEst(x){if(x.t!=='viv'||!x.z_||!fin(x.z_.a)||!x.m2||!(x.z_.p>=5000))return null;const m=Math.min(x.m2,140);return Math.round(x.z_.a*m*lim(Math.exp(.3*x.dr),.8,1.2)*lim(Math.pow(70/Math.max(m,20),.12),.88,1.12)*.95/10)*10}
+const cuota=(c,i,a)=>{const r=i/1200,n=a*12;return !c||!n?0:r?c*r/(1-Math.pow(1+r,-n)):c/n};
 
 /* ---------- ficha ---------- */
 const gmaps=x=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.ll&&!x.la?x.ll.join(','):`${x.dir||''}, ${x.mun||''}`);
 const mesTxt=m=>{const [a,b]=String(m).split('-');return new Date(+a,+b-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'})};
 const noticia=s=>{const d=s&&s.d>=0?BA.doc[s.d]:null;return d?`${esc(d.t)} <a href="${esc(okUrl(d.u)||'#')}" target="_blank" rel="noopener">Ver la noticia</a>`:''};
-function conHTML(x){
-  const s=x.s_,a=x.ab,c=SEG?.cat,C0=BA?.cat,sit=SIT[x.sit]?.[0]||(x.esp?'Situación especial, sin explicar':'El anuncio no lo indica');
-  if(x.con==null&&!s)return BA?`<div class="blk"><h3>Barrio</h3><p class="sm" style="margin:0">El anuncio no permite saber en qué barrio está, y en ${esc(x.mun||x.lugar)} cambia mucho de uno a otro. Pide la dirección al banco y mira esa zona en el mapa, en Conflictividad.</p></div>`:'';
-  const por=x.ocu?'Está ocupado o sin posesión: es el riesgo principal, sea cual sea el barrio.':s&&x.con>x.cz?'El barrio está mejor, pero la situación del inmueble no está clara o tiene inquilino protegido.':'';
-  const V=s&&x.qa!==2?secZona(x.z).map(i=>BA.sec[i]).filter(f=>fin(f[8])):[],peor=V.filter(f=>f[9]<s.l||(f[9]===s.l&&f[8]<s.i)).length;
-  const donde=x.qa===2?'Todo el municipio':(s?.n||'Zona sin nombre de barrio')+(x.qa===3?' (por confirmar)':x.qa?' (aproximado)':''),nw=noticia(s);
-  return `<div class="blk"><h3>Conflictividad ${x.con!=null?`<span class="lvl c${x.con}">${CON[x.con]}</span>`:''}</h3>${por?`<p class="sm" style="margin:0 0 8px">${por}</p>`:''}
-    ${x.qa===3?'<p class="note" style="margin:0 0 10px">La calle y el punto del mapa que publica el anuncio no coinciden. Mostramos la zona menos favorable de las dos: confirma la dirección con el banco.</p>':''}
-    ${kv([s&&['Barrio',donde],['Situación del inmueble',sit],s&&x.cz!=null&&['Nivel del barrio',CON[x.cz]],V.length>=8&&[`Dentro de ${x.lugar}`,`${peor?`peor que el ${nf(peor/V.length*100)} % de las zonas`:'la zona más tranquila'}`],['Viviendas de banco ocupadas en el barrio',ocTxt(x.z,x.ba)]])}
-    ${s&&fin(s.es)?comp(x.qa===2?'Municipio':'Barrio',[['Robos, agresiones, daños y drogas al año, por 1.000 hab. (estimación)',nf(s.es,1),nf(c.s,1)],['Ocupaciones al año, por 10.000 hab. (estimación)',nf(s.eo*10,1),nf(c.o*10,1)]]):''}
-    ${nw?`<p class="note" style="margin:10px 0 0">${nw}</p>`:''}
-    ${s&&a?`<p class="xs mut" style="margin:8px 0 0">Los Mossos solo dan el dato del área policial de ${esc(a.n)}: ${esc(nf(a.s,1))} delitos por 1.000 hab., de ${esc(mesTxt(SEG.desde))} a ${esc(mesTxt(SEG.hasta))}. Lo repartimos entre sus barrios según el paro y la pobreza de cada uno, así que es orientativo. Visita la zona a distintas horas y habla con la comunidad.</p>`:!s?'<p class="xs mut" style="margin:8px 0 0">El anuncio no permite saber el barrio.</p>':''}</div>
-  ${s&&fin(s.rp)?`<div class="blk"><h3>Capacidad económica <span class="lvl">${ECO[x.eco]}</span></h3>
-    ${comp(x.qa===2?'Municipio':'Barrio',[['Renta neta por persona al año',eur(Math.round(s.rp)),eur(C0.rp)],fin(s.rh)&&['Renta neta por hogar al año',eur(Math.round(s.rh)),eur(C0.rh)],fin(s.po)&&['Personas en riesgo de pobreza',nf(s.po)+' %',nf(C0.po)+' %'],fin(s.pa)&&['Paro',nf(s.pa)+' %',nf(C0.par)+' %']])}
-    <p class="xs mut" style="margin:8px 0 0">${x.qa===2?'Media del municipio.':'Datos de la zona de unas 1.500 personas donde está el inmueble'+(x.qa===1?', situada por la calle':'')+'.'} INE: renta y pobreza de 2024, paro del censo de 2021.</p></div>`:''}`;
-}
 // tabla de dos cifras: el barrio y la media de Catalunya
 const comp=(t,rows)=>`<table class="comp"><thead><tr><td></td><th scope="col">${t}</th><th scope="col">Catalunya</th></tr></thead><tbody>${rows.filter(Boolean).map(([k,a,b])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`;
 function kv(rows,cls){return `<dl class="kv ${cls||''}">${rows.filter(r=>r&&r[1]!=null&&r[1]!=='').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
+const lvl=(t,v,c)=>`<div class="${c}"><span>${t}</span><b>${v}</b></div>`;
+function barrioHTML(x){
+  const s=x.s_,a=x.ab,c=SEG?.cat,C0=BA?.cat,z=x.z_;
+  if(!BA)return '';
+  if(!s)return `<div class="blk"><h3>Barrio</h3><p class="sm">El anuncio no permite saber en qué barrio está, y en ${esc(x.mun||x.lugar)} cambia mucho de uno a otro. Pide la dirección al banco y mira esa zona en el mapa, en Conflictividad.</p></div>`;
+  const V=x.qa!==2?secZona(x.z).map(i=>BA.sec[i]).filter(f=>fin(f[8])):[],peor=V.filter(f=>f[9]<s.l||(f[9]===s.l&&f[8]<s.i)).length,nw=noticia(s),col=x.qa===2?'Municipio':'Barrio';
+  const donde=x.qa===2?x.lugar:(s.n||'Zona sin nombre de barrio')+(x.qa===3?' (por confirmar)':x.qa?' (aproximado)':'');
+  return `<div class="blk"><h3>${esc(donde)}</h3>
+    ${x.qa===3?'<p class="note warn" style="margin-bottom:12px">La calle y el punto del mapa del anuncio no coinciden. Mostramos la zona menos favorable de las dos: confirma la dirección con el banco.</p>':''}
+    <div class="lv2">${lvl('Conflictividad del barrio',x.cz!=null?CON[x.cz]:'Sin dato','c'+x.cz)}${lvl('Renta del barrio',x.eco!=null?ECO[x.eco]:'Sin dato','')}</div>
+    ${kv([V.length>=8&&[`Conflictividad dentro de ${x.lugar}`,peor?`peor que el ${nf(peor/V.length*100)} % de las zonas`:'la zona más tranquila'],['Viviendas de banco ocupadas aquí',ocTxt(x.z,x.ba)],fin(s.rp)&&['Renta neta por persona',`${eur(Math.round(s.rp))} al año`],z&&fin(z.a)&&[`Alquiler medio en ${zname(z)}`,`${nf(z.a,1)} €/m² al mes`],z&&['Tope de alquiler',z.te?'Sí, zona tensionada':'No']])}
+    ${nw?`<p class="note" style="margin-top:12px">${nw}</p>`:''}
+    <details class="d"><summary>Ver todos los datos del barrio</summary>
+      ${comp(col,[fin(s.es)&&c&&['Robos, agresiones, daños y drogas al año, por 1.000 hab. (estimación)',nf(s.es,1),nf(c.s,1)],fin(s.eo)&&c&&['Ocupaciones al año, por 10.000 hab. (estimación)',nf(s.eo*10,1),nf(c.o*10,1)],fin(s.rp)&&['Renta neta por persona',eur(Math.round(s.rp)),eur(C0.rp)],fin(s.rh)&&['Renta neta por hogar',eur(Math.round(s.rh)),eur(C0.rh)],fin(s.po)&&['Personas en riesgo de pobreza',nf(s.po)+' %',nf(C0.po)+' %'],fin(s.pa)&&['Paro',nf(s.pa)+' %',nf(C0.par)+' %']])}
+      <p class="xs mut" style="margin-top:10px">${x.qa===2?'Media del municipio.':`Datos de la zona de unas 1.500 personas donde está el inmueble${x.qa===1?', situada por la calle':''}.`} Renta y pobreza de 2024 y paro de 2021 (INE).${a?` Los Mossos solo dan los delitos del área policial de ${esc(a.n)} (${esc(nf(a.s,1))} por 1.000 hab., de ${esc(mesTxt(SEG.desde))} a ${esc(mesTxt(SEG.hasta))}); los repartimos entre sus barrios según el paro y la pobreza, así que es orientativo. Visita la zona a distintas horas y habla con la comunidad.`:''}</p>
+    </details></div>`;
+}
 function galHTML(x){
-  if(!x.fo)return '';
+  if(!x.fo)return '<div class="ph none" style="border-radius:0;aspect-ratio:3/1.4">'+ICO.casa+'<span>Sin foto en el anuncio</span></div>';
   const n=x.fo;
   return `<div class="gal"><div class="gs" id="gs" tabindex="0" aria-label="Fotos del inmueble" data-f="${esc(x.k)}">${Array.from({length:n},(_,k)=>`<div role="img" aria-label="Foto ${k+1} de ${n}"></div>`).join('')}</div>
     ${n>1?`<button class="gb p" type="button" data-g="-1" aria-label="Foto anterior">${ICO.prev}</button><button class="gb n" type="button" data-g="1" aria-label="Foto siguiente">${ICO.next}</button>`:''}<span class="gc" id="gc"${n>1?'':' hidden'}>1 / ${n}</span></div>`;
 }
-const desliza=(g,j)=>g.scrollTo({left:j*g.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const desliza=(g,j)=>g.scrollTo({left:j*g.clientWidth,behavior:RED.matches?'auto':'smooth'});
 function galGo(d){const g=$('#gs');if(!g)return;const n=g.children.length;desliza(g,(pos(g)+d+n)%n)}
+function valHTML(x){
+  if(x.sc==null)return x.t==='viv'?`<div class="blk"><h3>Valoración</h3><p class="sm">Sin nota: ${!x.m2?'el anuncio no indica los metros':x.z==='barcelona'?'el anuncio no permite saber el distrito, y en Barcelona el precio cambia mucho de uno a otro':x.pro?'se vende solo una parte del inmueble':'no hay un precio medio con el que compararlo'}.</p></div>`:'';
+  const n=nivel(x.sc);
+  return `<div class="blk"><h3>Valoración</h3><div class="sco v${n}"><b>${x.sc}</b><div><strong>${NOTA[n]}</strong><span class="sm mut">Sobre 100, orientativa. Suma cuatro partes.</span></div></div>
+    <dl class="pa">${partes(x).map(([t,p,m,d])=>{const r=p/m;return `<div><dt>${t}</dt><dd class="n">${p} de ${m}</dd><dd class="b"><i class="${r>=.6?'':r>=.35?'m':'l'}" style="width:${Math.max(2,r*100)}%"></i></dd><dd class="t">${esc(d)}</dd></div>`}).join('')}</dl>${x.tp?`<p class="note" style="margin-top:14px">Las partes suman más, pero la nota se queda en ${x.sc} porque ${esc(x.tp)}.</p>`:''}</div>`;
+}
+function precioHTML(x){
+  const z=x.z_;if(!x.mercado)return '';
+  const R=[['yo','Este inmueble',x.pm2],['',x.ba?`Normal en ${x.ba}`:'Normal en la zona',x.vm2],['',`Media de ${zname(z)}`,z.v]],mx=Math.max(...R.map(r=>r[2]));
+  return `<div class="blk"><h3>Precio frente al mercado</h3><div class="pbar">${R.map(([c,t,v])=>`<div class="${c}"><span>${esc(t)}</span><span>${esc(eur(Math.round(v)))}/m²</span><div class="b"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
+    <p class="sm mut">Un piso así costaría unos <b style="color:var(--ink)">${esc(eur(Math.round(x.mercado/1000)*1000))}</b> en ${x.ba?'este barrio':'esta zona'}. Es la media ${z.t==='d'?'del distrito':'del municipio'} corregida por ${x.dr?'la renta del barrio, ':''}el tamaño y el tipo de vivienda, con un margen de alrededor de un tercio.</p></div>`;
+}
+function parecidos(x){
+  if(x.t!=='viv'||!x.m2)return [];
+  return P.filter(y=>y!==x&&y.t==='viv'&&!y.prob&&y.sit!=='alq'&&!y.pro&&y.sc!=null&&!(y.ig&&y.ig===x.ig)&&y.m2>x.m2*.7&&y.m2<x.m2*1.4&&(y.z===x.z||(x.ll&&y.ll&&inCircle(y.ll,{lat:x.ll[0],lng:x.ll[1],r:4000})))).sort((a,b)=>b.sc-a.sc||a.p-b.p).slice(0,6);
+}
+function avisosLargos(x){
+  const w=[];
+  if(SITTXT[x.sit]){
+    let t=SITTXT[x.sit];
+    if(x.sit==='alq'||x.sit==='social'){
+      t=x.sit==='alq'?'<b>Alquilado.</b> Compras el piso con el inquilino dentro y su contrato.':'<b>Alquiler social obligatorio.</b> Tiene un inquilino con renta social y contrato protegido.';
+      if(x.rf)t+=largo(x)?` El contrato consta hasta ${x.rf.slice(0,4)}: en la práctica no tiene fecha de fin, como los de renta antigua.`:` El contrato acaba en ${mesTxt(x.rf)}.`;
+      const R=P.filter(y=>y.t==='viv'&&y.sit===x.sit&&y.ra).map(y=>y.ra).sort((a,b)=>a-b),md=R[R.length>>1];
+      t+=x.ra?` Ahora paga <b>${esc(eur(x.ra))} al mes</b>.`:x.t==='viv'&&R.length>9?` El anuncio no dice la renta: pídela. De los ${R.length} pisos así que la publican, la mitad paga menos de ${esc(eur(Math.round(md/10)*10))} al mes.`:' Pide el contrato: renta, duración y si está al día de pago.';
+    }
+    w.push([t,SIT[x.sit][1]==='bad'||largo(x)]);
+  }
+  if(x.raro)w.push(['<b>Precio muy por debajo de lo normal.</b> A menudo indica mal estado, una casa en ruinas o un problema legal. No se estima el alquiler.']);
+  if(x.esp)w.push(['<b>Situación especial.</b> '+esc(BANCO[x.b])+' lo marca así sin explicar el motivo: suele ser ocupación, falta de llaves o algún problema legal. Pregunta antes de ofertar.']);
+  if(x.pro)w.push(['<b>Solo una parte del inmueble.</b> Compras una parte y tendrías que entenderte con los demás propietarios.',true]);
+  if(x.sub)w.push(['<b>En subasta.</b> El banco lo vende por subasta: revisa las condiciones en su web.']);
+  if(x.res)w.push(['<b>Reservado.</b> Alguien ya ha hecho una oferta; puede volver a estar disponible.']);
+  if(x.ref)w.push(['<b>Para reformar.</b> La valoración ya cuenta una reforma parcial de 300 €/m².']);
+  return w;
+}
 function openP(k,keep,foto){
   const x=PI[k];if(!x){closeSheet();return}
   st.open=k;const z=x.z_,fav=FAV[k];
   const step=x.p<20000?50:x.p<100000?100:500;
-  const def=st.calc&&st.calc.k===k?st.calc:{k,puja:Math.floor(x.p*0.95/step)*step,ref:x.ref?300:0,alq:x.alq||''};
+  const def=st.calc&&st.calc.k===k?st.calc:{k,puja:Math.floor(x.p*0.95/step)*step,ref:x.ref?300:0,alq:x.alq||'',fin:'0',int:'3',an:'25'};
   st.calc=def;
-  $('#shT').textContent=x.lugar;
+  const i=LAST.findIndex(y=>y.k===k);
+  $('#shT').textContent=i>=0?`${nf(i+1)} de ${nf(LAST.length)}`:x.lugar;$('#shP').hidden=$('#shN').hidden=i<0;$('#shP').disabled=i<=0;$('#shN').disabled=i<0||i>=LAST.length-1;
   if($('#shG').dataset.k!==k){$('#shG').innerHTML=galHTML(x);$('#shG').dataset.k=k;const g=$('#gs');if(g)g.addEventListener('scroll',()=>{$('#gc').textContent=`${pos(g)+1} / ${g.children.length}`},{passive:true})}
-  const det=[x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+(x.hab===1?' habitación':' habitaciones'):'',x.ban?x.ban+(x.ban===1?' baño':' baños'):''].filter(Boolean).join(' · ');
-  const warn=[];
-  if(SITTXT[x.sit])warn.push(SITTXT[x.sit]);
-  if(x.raro)warn.push('<b>Precio muy por debajo de la zona.</b> Puede ser una oportunidad, pero a menudo indica mal estado, una casa en ruinas o algún problema legal. No se estima el alquiler.');
-  if(x.esp)warn.push('<b>Situación especial.</b> '+esc(BANCO[x.b])+' lo marca así sin explicar el motivo: suele ser ocupación, falta de llaves o algún problema legal. Pregunta antes de ofertar.');
-  if(x.pro)warn.push('<b>Solo una parte del inmueble.</b> Compras una parte y tendrías que entenderte con los demás propietarios.');
-  if(x.sub)warn.push('<b>En subasta.</b> El banco lo vende por subasta: revisa las condiciones en su web.');
-  if(x.res)warn.push('<b>Reservado.</b> Alguien ya ha hecho una oferta; puede volver a estar disponible.');
-  const ext=[...(x.ext||[]),x.ce?'Certificado energético '+x.ce:''].filter(Boolean);
-  $('#shB').innerHTML=`
-  <div class="blk">
-    <div class="ct" style="margin-bottom:6px"><span>${esc(sub(x))}${det?' · '+esc(det):''}</span><span>${x.sa?'Sareb · lo vende '+esc(BANCO[x.b]):esc(BANCO[x.b])}</span></div>
-    ${x.dir?`<p class="sm" style="margin:0 0 10px">${esc(x.dir)}${x.cp?' · '+esc(x.cp):''}, ${esc(x.mun||'')}</p>`:''}
-    <div class="big2"><div><span>Precio${x.p0?' (antes '+esc(eur(x.p0))+')':''}</span><b>${esc(eur(x.p))}</b></div><div><span>Mercado aprox.</span><b${x.op?' class="gk"':''}>${x.mercado?esc(eur(Math.round(x.mercado/1000)*1000)):'—'}</b></div></div>
-    <p class="xs mut" style="margin:8px 0 0">${x.mercado?`${esc(nf(x.m2))} m² × ${esc(eur(z.v))}/m² de media en ${z.t==='d'?'el distrito':'el municipio'}: ${x.vsm<=0?esc(nf(-x.vsm*100))+' % por debajo':esc(nf(x.vsm*100))+' % por encima'}.`:x.t!=='viv'?'Sin precio de mercado para este tipo de inmueble.':!x.m2?'El anuncio no indica los metros.':x.z==='barcelona'?'El anuncio no permite saber el distrito, y en Barcelona el precio cambia mucho de uno a otro.':'No hay precio medio publicado para esta zona.'}</p>
-    ${x.mercado&&x.eco!=null&&x.eco<=1&&x.vsm<0?`<p class="note" style="margin:8px 0 0">El mercado es la media de ${z.t==='d'?'todo el distrito':'todo el municipio'} y este barrio tiene renta ${ECO[x.eco].toLowerCase()}: aquí los pisos suelen valer menos, así que la rebaja real será menor.</p>`:''}
-    ${ext.length?`<p class="sm" style="margin:10px 0 0">${ext.map(esc).join(' · ')}</p>`:''}
-    ${warn.map(w=>`<p class="note warn" style="margin:10px 0 0">${w}</p>`).join('')}
-    <div class="acts" style="margin-top:12px">
-      <a class="btn" href="${esc(okUrl(x.url)||'#')}" target="_blank" rel="noopener">Ver en ${esc(BANCO[x.b])}</a>
-      <button class="star" type="button" data-act="fav" aria-pressed="${!!fav}">${ICO.star}${fav?'Guardado':'Guardar'}</button>
-      ${where(x)?`<button class="btn ghost" type="button" data-act="vermapa">${ICO.map}Ver en el mapa</button>`:''}
-      ${x.dir||x.ll?`<a class="btn ghost" href="${esc(gmaps(x))}" target="_blank" rel="noopener">Google Maps</a>`:''}
-      <button class="btn ghost" type="button" data-act="copiar">Copiar para enviar</button>
+  const ext=[...(x.ext||[]),x.ce?'Certificado energético '+x.ce:''].filter(Boolean),W=avisosLargos(x),S=keep?null:parecidos(x),d=medidas(x,true);
+  $('#shH').innerHTML=`<div class="hd">
+    <div class="price"><b>${esc(eur(x.p))}</b>${x.p0?`<s>${esc(eur(x.p0))}</s>`:''}${vsTxt(x)}</div>
+    <h3>${esc(barrio(x))}</h3>
+    ${x.dir?`<p class="mut">${esc(x.dir)}${x.cp?', '+esc(x.cp):''}${x.la?' (sin número)':''}</p>`:''}
+    <p>${esc(sub(x))}${d?' · '+esc(d):''}${x.pm2&&x.t!=='gar'&&x.t!=='tra'?` · ${esc(eur(Math.round(x.pm2)))}/m²`:''}</p>
+    ${ext.length?`<p class="sm mut">${ext.map(esc).join(' · ')}</p>`:''}
+    <div class="ico">
+      ${where(x)?`<button class="btn ghost" type="button" data-act="vermapa">${ICO.map}Mapa</button>`:''}
+      ${x.dir||x.ll?`<a class="btn ghost" href="${esc(gmaps(x))}" target="_blank" rel="noopener">${ICO.calle}Google Maps</a>`:''}
+      <button class="btn ghost" type="button" data-act="copiar">${ICO.env}Enviar</button>
     </div>
-    <p class="xs mut" style="margin:8px 0 0">${x.fo?`Fotos del anuncio de ${esc(BANCO[x.b])}. En su web están todas, más grandes.`:'El anuncio no tiene fotos.'}</p>
-    ${fav?`<label class="f" style="margin-top:12px">Notas de la familia<textarea id="d-nota" placeholder="Llamado al comercial, visita el sábado…">${esc(fav.nota||'')}</textarea></label>`:''}
+    <div class="sf"><button class="btn ghost" type="button" data-act="fav" aria-pressed="${!!fav}">${ICO.star}${fav?'Guardado':'Guardar'}</button><a class="btn" href="${esc(okUrl(x.url)||'#')}" target="_blank" rel="noopener">Ver en ${esc(BANCO[x.b])}</a></div>
+    ${x.sa?`<p class="xs mut">Es de Sareb y lo vende ${esc(BANCO[x.b])}.</p>`:''}
   </div>
-  ${conHTML(x)}
-  ${(IG[x.ig]?.length||0)>1?`<div class="blk"><h3>${IG[x.ig].length} anuncios iguales</h3><p class="sm mut" style="margin:0 0 10px">Misma dirección, metros y precio. Referencia de cada uno en ${esc(BANCO[x.b])}:</p><div class="igu">${IG[x.ig].map(y=>`<a href="${esc(okUrl(y.url)||'#')}" target="_blank" rel="noopener">${esc(y.id.slice(3))}</a>`).join('')}</div></div>`:''}
-  <div class="blk"><h3>¿Cuánto ofrecer?</h3>
-    <div class="fgrid" style="background:none;border:0;padding:0">
-      <label class="f">Tu oferta €<input id="c-puja" type="number" inputmode="numeric" value="${esc(def.puja)}"></label>
-      <label class="f">Alquiler esperado €/mes<input id="c-alq" type="number" inputmode="numeric" value="${esc(def.alq)}" placeholder="${x.t==='gar'?'p. ej. 80':''}"></label>
-      <label class="f w">Reforma<select id="c-ref"><option value="0">Ninguna</option><option value="120">Pintura y suelos (120 €/m²)</option><option value="300">Parcial (300 €/m²)</option><option value="700">Integral (700 €/m²)</option></select></label>
+  ${fav?`<div class="blk"><h3>Notas de la familia</h3><div style="display:grid;gap:12px"><label class="f">Estado<select id="d-est"><option value="">Sin decidir</option>${Object.entries(EST).map(([v,t])=>`<option value="${v}"${fav.estado===v?' selected':''}>${t}</option>`).join('')}</select></label><label class="f">Notas<textarea id="d-nota" placeholder="Llamado al comercial, visita el sábado…">${esc(fav.nota||'')}</textarea></label></div></div>`:''}
+  ${W.length?`<div class="blk"><h3>Antes de ofertar</h3><ul class="warns">${W.map(([t,b])=>`<li${b?' class="bad"':''}>${t}</li>`).join('')}</ul></div>`:''}`;
+  if(!keep)$('#shA').innerHTML=`${valHTML(x)}${precioHTML(x)}${barrioHTML(x)}
+  ${(IG[x.ig]?.length||0)>1?`<div class="blk"><h3>${IG[x.ig].length} anuncios iguales</h3><p class="sm mut" style="margin-bottom:10px">Misma dirección, metros y precio. Referencia de cada uno en ${esc(BANCO[x.b])}:</p><div class="igu">${IG[x.ig].map(y=>`<a href="${esc(okUrl(y.url)||'#')}" target="_blank" rel="noopener">${esc(y.id.slice(3))}</a>`).join('')}</div></div>`:''}
+  ${S.length?`<div class="blk"><h3>Parecidos cerca</h3><div class="par scroll">${S.map(y=>`<button type="button" data-par="${esc(y.k)}">${y.fo?`<span class="fi" data-f="${esc(y.k)}"></span>`:'<span class="ni"></span>'}<b>${esc(eur(y.p))}</b><span>${esc(medidas(y))}</span><span class="mut">${esc(y.ba||y.lugar)}</span>${notaHTML(y)}</button>`).join('')}</div></div>`:''}`;
+  $('#shC').innerHTML=`<div class="blk"><h3>¿Cuánto ofrecer?</h3>
+    <div class="two">
+      <label class="f">Tu oferta (€)<input id="c-puja" type="number" inputmode="numeric" value="${esc(def.puja)}"></label>
+      <label class="f">Alquiler (€/mes)<input id="c-alq" type="number" inputmode="numeric" value="${esc(def.alq)}" placeholder="${x.t==='gar'?'p. ej. 80':'p. ej. 700'}"></label>
+      <label class="f">Reforma<select id="c-ref"><option value="0">Ninguna</option><option value="120">Pintura y suelos</option><option value="300">Parcial</option><option value="700">Integral</option></select></label>
+      <label class="f">Hipoteca<select id="c-fin"><option value="0">Sin hipoteca</option><option value="50">50 % de la oferta</option><option value="60">60 % de la oferta</option><option value="70">70 % de la oferta</option><option value="80">80 % de la oferta</option></select></label>
+      <label class="f" data-h>Interés anual (%)<input id="c-int" type="number" inputmode="decimal" step="0.1" value="${esc(def.int)}"></label>
+      <label class="f" data-h>Años<input id="c-an" type="number" inputmode="numeric" value="${esc(def.an)}"></label>
     </div>
-    <div id="c-res" style="margin-top:12px"></div>
-  </div>
-  ${z?`<div class="blk"><h3>Zona: ${esc(zname(z))}</h3>${kv([['Precio medio de venta',fin(z.v)?eur(z.v)+'/m²':'sin dato'],['Alquiler medio',fin(z.a)?nf(z.a,1)+' €/m² al mes'+(z.ae?' (estimado)':''):'sin dato'],['Renta media por hogar',fin(z.r)?eur(z.r)+'/año':'—'],['Población',fin(z.p)?nf(z.p):'—'],['Tope de alquiler',z.te?'Sí, zona tensionada':'No']])}</div>`:''}
-  ${smp?`<div class="blk"><h3>Opinión de Claude</h3><p class="sm mut" style="margin:0 0 10px">Claude resume riesgos, qué preguntar al banco y una oferta prudente.</p><button class="btn sec" type="button" data-act="ai">Analizar este inmueble</button><div class="ai" id="d-ai" style="margin-top:10px"${st.ai?.k===k?'':' hidden'}>${st.ai?.k===k?esc(st.ai.t):''}</div></div>`:''}
-  <p class="xs mut" style="padding-block:12px 28px;margin:0">Anuncio de ${esc(BANCO[x.b])} leído el ${esc(fdt(meta.actualizado))}. El precio y la disponibilidad pueden haber cambiado: compruébalos en la ficha original.</p>`;
-  $('#c-ref').value=String(def.ref);
+    <div id="c-res" style="margin-top:14px"></div></div>
+  ${smp?`<div class="blk"><h3>Opinión de Claude</h3><p class="sm mut" style="margin-bottom:10px">Resume riesgos, qué preguntar al banco y una oferta prudente.</p><button class="btn ghost" type="button" data-act="ai">Analizar este inmueble</button><div class="ai" id="d-ai"${st.ai?.k===k?'':' hidden'}>${st.ai?.k===k?esc(st.ai.t):''}</div></div>`:''}
+  <p class="xs mut" style="padding-block:14px 20px;border-top:1px solid var(--line)">Anuncio de ${esc(BANCO[x.b])} leído el ${esc(fdt(meta.actualizado))}. El precio y la disponibilidad pueden haber cambiado: compruébalos en la ficha original${x.fo?', donde también están todas las fotos':''}.</p>`;
+  $('#c-ref').value=String(def.ref);$('#c-fin').value=String(def.fin||0);
   calcRender();
   if(!keep){$('#sheet').hidden=false;$('#sheet').scrollTop=0;document.body.style.overflow='hidden';fondo(true);$('#sheet').focus({preventScroll:true});const g=$('#gs');if(g&&foto){g.scrollLeft=foto*g.clientWidth}}
-  hot();
 }
 function calcRender(){
   const x=PI[st.open];if(!x||!$('#c-res'))return;
-  const o={puja:tnum($('#c-puja').value)||0,alq:tnum($('#c-alq').value)||0,ref:+$('#c-ref').value||0};
-  st.calc={k:x.k,puja:$('#c-puja').value,alq:$('#c-alq').value,ref:o.ref};
-  const r=calcP(x,o),mx=maxOferta(x,o,0.05),z=x.z_;
-  const dto=o.puja?1-o.puja/x.p:null;
-  $('#c-res').innerHTML=!o.puja?'<p class="sm mut" style="margin:0">Escribe una oferta para ver el coste total.</p>':`
-    <div class="big2"><div><span>Coste total</span><b>${esc(eur(Math.round(r.total)))}</b></div><div><span>Rentabilidad neta</span><b class="gk">${r.neta!=null?esc(pc(r.neta)):'—'}</b></div></div>
-    <dl class="kv" style="margin-top:12px">
+  const v=i=>$('#c-'+i).value,o={puja:tnum(v('puja'))||0,alq:tnum(v('alq'))||0,ref:+v('ref')||0},pf=+v('fin')||0;
+  st.calc={k:x.k,puja:v('puja'),alq:v('alq'),ref:o.ref,fin:pf,int:v('int'),an:v('an')};
+  for(const e of $$('#shC [data-h]'))e.hidden=!pf;
+  const r=calcP(x,o),mx=maxOferta(x,o,0.05),z=x.z_,dto=o.puja?1-o.puja/x.p:null;
+  const pre=o.puja*pf/100,cu=cuota(pre,lim(tnum(v('int'))??3,0,20),lim(tnum(v('an'))||25,1,40)),B=(t,b,c='')=>`<div class="${c}"><span>${t}</span><b>${b}</b></div>`;
+  const bad=c=>c==null?'':c>=.05?'c0':c>=.03?'':'c1';
+  $('#c-res').innerHTML=!o.puja?'<p class="sm mut">Escribe una oferta para ver el coste total.</p>':`
+    <div class="lv2">${pf?B('Dinero que necesitas',esc(eur(Math.round(r.total-pre))))+B('Cuota al mes',esc(eur(Math.round(cu)))):B('Coste total',esc(eur(Math.round(r.total))))+B('Rentabilidad neta',r.neta!=null?esc(pc(r.neta)):'—',bad(r.neta))}</div>
+    ${mx?`<p class="note">${mx<x.p?`Para sacar un <b>5 % neto</b>, no ofrezcas más de <b>${esc(eur(mx))}</b> (${esc(nf((1-mx/x.p)*100))} % bajo el precio).`:'Al precio que piden ya daría más de un <b>5 % neto</b> con este alquiler.'}</p>`:r.anual?'<p class="note warn">Con este alquiler no se llega a un 5 % neto a ningún precio razonable.</p>':''}
+    ${pf&&r.anual?`<p class="note${r.noi/12-cu<0?' warn':''}" style="margin-top:8px">${r.noi/12-cu>=0?`Después de gastos y cuota quedarían unos <b>${esc(eur(Math.round(r.noi/12-cu)))} al mes</b>.`:`El alquiler no cubre gastos y cuota: faltarían unos <b>${esc(eur(Math.round(cu-r.noi/12)))} al mes</b>.`}</p>`:''}
+    ${z&&z.te&&r.anual?'<p class="note warn" style="margin-top:8px">Zona tensionada: el alquiler de un contrato nuevo está limitado por el índice de referencia. Comprueba que este alquiler cabe.</p>':''}
+    ${x.ocu&&r.anual?'<p class="note warn" style="margin-top:8px">Está ocupado: no podrás alquilarlo hasta recuperar la posesión.</p>':(x.sit==='social'||x.sit==='alq')?`<p class="note" style="margin-top:8px">${x.ra?`El alquiler es el del contrato actual: ${esc(eur(x.ra))} al mes.`:'Está alquilado y el anuncio no dice la renta. Pídela al banco y escríbela arriba.'}</p>`:''}
+    <details class="d"${st.des?' open':''} id="c-des"><summary>Ver el desglose</summary><dl class="kv">
       <dt>Oferta${dto>0.005?' ('+esc(nf(dto*100))+' % bajo el precio)':''}</dt><dd>${esc(eur(r.puja))}</dd>
       <dt>${x.nue?'IVA y AJD':'ITP'}</dt><dd>${esc(eur(Math.round(r.imp)))}</dd>
       <dt>Notaría, registro y gestoría</dt><dd>${esc(eur(r.gastos))}</dd>
-      ${r.reforma?`<dt>Reforma</dt><dd>${esc(eur(Math.round(r.reforma)))}</dd>`:''}
+      ${r.reforma?`<dt>Reforma (${o.ref} €/m²)</dt><dd>${esc(eur(Math.round(r.reforma)))}</dd>`:''}
       <dt class="tot">Coste total</dt><dd class="tot">${esc(eur(Math.round(r.total)))}</dd>
-      ${r.anual?`<dt>Alquiler al año</dt><dd>${esc(eur(r.anual))}</dd><dt>Gastos del propietario</dt><dd>−${esc(eur(Math.round(r.costes)))}</dd><dt>Rentabilidad bruta</dt><dd>${esc(pc(r.bruta))}</dd>`:''}
-      ${r.vsm!=null?`<dt>Oferta + reforma frente al mercado</dt><dd>${r.vsm<=0?'−':'+'}${esc(nf(Math.abs(r.vsm)*100))} %</dd>`:''}
+      ${pf?`<dt>Hipoteca</dt><dd>${esc(eur(Math.round(pre)))}</dd>`:''}
+      ${r.anual?`<dt>Alquiler al año</dt><dd>${esc(eur(r.anual))}</dd><dt>Gastos del propietario</dt><dd>−${esc(eur(Math.round(r.costes)))}</dd><dt>Rentabilidad bruta</dt><dd>${esc(pc(r.bruta))}</dd><dt>Rentabilidad neta</dt><dd>${esc(pc(r.neta))}</dd>`:''}
+      ${r.vsm!=null?`<dt>Oferta y reforma frente al mercado</dt><dd>${r.vsm<=0?'−':'+'}${esc(nf(Math.abs(r.vsm)*100))} %</dd>`:''}
     </dl>
-    ${mx?`<p class="note" style="margin:12px 0 0">Para sacar un <b>5 % neto</b>, no ofrezcas más de <b>${esc(eur(mx))}</b>${mx<x.p?' ('+esc(nf((1-mx/x.p)*100))+' % bajo el precio)':''}.</p>`:r.anual?'<p class="note warn" style="margin:12px 0 0">Con este alquiler no se llega a un 5 % neto a ningún precio razonable.</p>':''}
-    ${z&&z.te&&r.anual?'<p class="note warn" style="margin:8px 0 0">Zona tensionada: el alquiler de un contrato nuevo está limitado por el índice de referencia. Comprueba que este alquiler cabe.</p>':''}
-    ${x.ocu&&r.anual?'<p class="note warn" style="margin:8px 0 0">Está ocupado: no podrás alquilarlo hasta recuperar la posesión.</p>':x.sit==='social'&&r.anual?'<p class="note warn" style="margin:8px 0 0">Tiene alquiler social: la renta real será bastante más baja que esta estimación.</p>':x.sit==='alq'&&r.anual?'<p class="note" style="margin:8px 0 0">Ya está alquilado: pon aquí la renta del contrato actual.</p>':''}
-    <p class="xs mut" style="margin:8px 0 0">${x.t==='viv'&&x.alq?'Alquiler estimado con el precio medio de la zona. ':x.t==='viv'&&x.z_&&x.z_.p<5000?'Municipio pequeño: no se estima el alquiler porque hay poca demanda; escribe uno si lo conoces. ':''}Gastos del propietario: IBI, ${x.t==='gar'||x.t==='tra'?'comunidad 15 €/mes, seguro 60 €':'basuras, comunidad 60 €/mes, seguro 200 €'}, mantenimiento 5 %, seguro de impago 3,5 % y medio mes vacío al año.</p>`;
-  hot();
+    <p class="xs mut" style="margin-top:10px">${x.t==='viv'&&x.alq&&!x.ra?'Alquiler estimado con el precio medio de la zona y la renta del barrio. ':x.t==='viv'&&x.z_&&x.z_.p<5000?'Municipio pequeño: no se estima el alquiler porque hay poca demanda; escribe uno si lo conoces. ':''}Gastos del propietario: IBI, ${x.t==='gar'||x.t==='tra'?'comunidad 15 €/mes, seguro 60 €':'basuras, comunidad 60 €/mes, seguro 200 €'}, mantenimiento 5 %, seguro de impago 3,5 % y medio mes vacío al año.${pf?' El interés es un ejemplo: pon el que te ofrezca tu banco.':''}</p></details>`;
+  $('#c-des')?.addEventListener('toggle',e=>{st.des=e.target.open});
 }
-const fondo=on=>{for(const e of $$('.top,main,.tabs'))e.inert=on};
+const fondo=on=>{for(const e of $$('.top,main'))e.inert=on};
 let volver=null,conPaso=false;   // conPaso: abrir la ficha añadió un paso al historial, así el gesto de atrás la cierra
 function abre(k,foto){
   if(!PI[k])return;volver=k;openP(k,false,foto);
   if(location.hash!=='#'+k){conPaso=true;try{location.hash=k}catch(e){conPaso=false}}
 }
+// anterior y siguiente, o un parecido, sin salir de la ficha
+function cambia(k){if(!PI[k])return;st.calc=null;st.ai=null;volver=k;openP(k);ponHash(k)}
+function otro(d){const i=LAST.findIndex(x=>x.k===st.open);if(i>=0&&LAST[i+d])cambia(LAST[i+d].k)}
 function cierra(){
   $('#sheet').hidden=true;document.body.style.overflow='';fondo(false);st.open=null;st.calc=null;st.ai=null;$('#shG').innerHTML='';$('#shG').dataset.k='';
   if(volver){const b=$$('.view:not([hidden]) [data-ver]').find(b=>b.dataset.ver===volver);b?.focus({preventScroll:true});volver=null}
-  hot();
 }
 function ponHash(v){if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){}}}
 function closeSheet(){cierra();if(conPaso){conPaso=false;history.back()}else ponHash(st.view)}
@@ -726,13 +989,11 @@ async function toggleFav(k){
   if(!db&&st.open===k)openP(k,true);
 }
 let notaT=null;
-function saveNota(k,v){
-  clearTimeout(notaT);
-  notaT=setTimeout(async()=>{
-    if(db){try{await db.doc('guardados/'+k).update({nota:v.slice(0,3000),notaEn:Date.now()})}catch(e){toast('No se pudo guardar la nota')}}
-    else if(FAV[k]){FAV[k].nota=v.slice(0,3000);saveLocal();renderSeg()}
-  },700);
+async function guardaDatos(k,d){
+  if(db){try{await db.doc('guardados/'+k).update(d)}catch(e){toast('No se pudo guardar el cambio')}}
+  else if(FAV[k]){Object.assign(FAV[k],d);saveLocal();renderSeg()}
 }
+function saveNota(k,v){clearTimeout(notaT);notaT=setTimeout(()=>guardaDatos(k,{nota:v.slice(0,3000),notaEn:Date.now()}),700)}
 function saveLocal(){try{localStorage.setItem('bco.fav',JSON.stringify(FAV))}catch(e){}}
 
 /* ---------- Claude ---------- */
@@ -742,7 +1003,7 @@ async function opinion(){
   const z=x.z_;
   const datos={banco:BANCO[x.b],tipo:sub(x),municipio:x.mun,zona:x.lugar,direccion:x.dir,precio:x.p,precioAnterior:x.p0||null,m2:x.m2,habitaciones:x.hab,banos:x.ban,
     situacion:SIT[x.sit]?.[0]||(x.esp?'situación especial sin detallar':'no consta'),reservado:!!x.res,enSubasta:!!x.sub,paraReformar:!!x.ref,obraNueva:!!x.nue,soloUnaParte:!!x.pro,extras:x.ext||[],certificadoEnergetico:x.ce||null,
-    zonaPrecioVentaM2:z?.v??null,zonaAlquilerM2:z?.a??null,zonaTensionada:!!z?.te,mercadoEstimado:x.mercado?Math.round(x.mercado):null,alquilerEstimado:x.alq||null,
+    zonaPrecioVentaM2:z?.v??null,zonaAlquilerM2:z?.a??null,zonaTensionada:!!z?.te,mercadoEstimado:x.mercado?Math.round(x.mercado):null,alquilerEstimado:x.ra?null:x.alq||null,rentaContratoActual:x.ra||null,finContrato:x.rf||null,valoracionSobre100:x.sc??null,
     barrio:x.ba||null,barrioAproximado:!!x.qa,conflictividad:x.con!=null?CON[x.con]:null,conflictividadBarrio:x.cz!=null?CON[x.cz]:null,noticiaSeguridad:x.s_?.d>=0?BA.doc[x.s_.d].t:null,
     capacidadEconomica:x.eco!=null?ECO[x.eco]:null,rentaPorPersona:fin(x.s_?.rp)?Math.round(x.s_.rp):null,rentaPorPersonaCatalunya:BA?.cat.rp??null,pobrezaPct:fin(x.s_?.po)?Math.round(x.s_.po):null};
   try{
@@ -769,7 +1030,7 @@ function mix(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',
 function colores(){
   const p=document.createElement('i');p.style.display='none';document.body.appendChild(p);const col=k=>{p.style.color=`var(--${k})`;return getComputedStyle(p).color};
   Object.assign(C,{land:col('land'),line:col('mline'),acc:col('acc'),ink:col('ink'),rd:col('rd'),rd1:col('rd1'),rd0:col('rd0'),eco:col('eco')});p.remove();
-  C.landR=rgb(C.land);C.accR=rgb('rgb(200,55,30)');C.ecoR=rgb(C.eco);
+  C.landR=rgb(C.land);C.accR=rgb('rgb(196,42,32)');C.ecoR=rgb(C.eco);
 }
 // el mapa se dibuja en un lienzo: hay que repintarlo si cambia el tema claro u oscuro
 function tema(){if(!MAP)return;colores();for(const pl of Object.values(ML.poly))pl.setStyle({color:C.line});mapTint();vias();drawCircle(false)}
@@ -803,15 +1064,15 @@ async function vias(){
   }catch(e){if(!Array.isArray(V.g))V.g=null}
 }
 async function initMap(){
-  if(MAP){setTimeout(()=>{MAP.invalidateSize();focusPending()},0);return}
+  if(MAP){setTimeout(()=>{MAP.invalidateSize();if(st.focus)focusPending();else if(st.enc)encuadra()},0);return}
   if(initMap.busy)return;initMap.busy=true;
   try{await loadLeaflet();if(!MAPA)MAPA=await fetch('mapa.json').then(r=>r.json())}
-  catch(e){initMap.busy=false;$('#mno').hidden=false;$('#mno').textContent='No se pudo cargar el mapa. Comprueba la conexión y vuelve a abrir esta pestaña.';return}
+  catch(e){initMap.busy=false;$('#leg').textContent='No se pudo cargar el mapa. Comprueba la conexión y vuelve a abrir esta pestaña.';return}
   initMap.busy=false;if(st.view!=='mapa'||MAP)return;
   LF=window.L;
   colores();
-  MAP=LF.map('map',{preferCanvas:true,zoomSnap:0.5,minZoom:7,maxZoom:17,maxBounds:[[39.9,-0.5],[43.4,4.0]],maxBoundsViscosity:0.8,attributionControl:false});
-  MAP.fitBounds([[40.52,0.16],[42.86,3.33]],{padding:[4,4]});
+  MAP=LF.map('map',{preferCanvas:true,zoomSnap:0.25,minZoom:6.5,maxZoom:17,maxBounds:[[39.6,-0.9],[43.7,4.4]],maxBoundsViscosity:0.8,attributionControl:false});
+  MAP.fitBounds([[40.6,0.3],[42.8,3.25]],{paddingTopLeft:[2,58],paddingBottomRight:[2,40]});
   MAP.createPane('lbl').style.zIndex=450;MAP.getPane('lbl').style.pointerEvents='none';
   ML.R=LF.canvas({padding:0.4});
   const ll=g=>g.map(poly=>poly.map(ring=>ring.map(([a,b])=>[b,a])));
@@ -821,21 +1082,22 @@ async function initMap(){
   for(const f of MAPA.dist)ML.poly[f.z]=LF.polygon(ll(f.g),{renderer:ML.R,interactive:false,fillColor:C.land,fillOpacity:1,color:C.line,weight:0.8}).addTo(MAP);
   ML.lbl=LF.layerGroup().addTo(MAP);ML.pins=LF.layerGroup().addTo(MAP);ML.circle=LF.layerGroup().addTo(MAP);
   MAP.on('zoomend',secStyle);MAP.on('click',e=>zonaPop(e.latlng));
-  MAP.on('moveend',()=>{vias();if(ML.pop)return;mapPins();mapLabels()});
-  MAP.on('popupclose',()=>{ML.pop=false;setTimeout(()=>{if(!ML.pop){mapPins();mapLabels()}},0)});
-  MAP.on('popupopen',e=>{ML.pop=true;const el=e.popup.getElement();if(!el)return;
-    el.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{MAP.closePopup();abre(b.dataset.open)}));
-    el.querySelectorAll('[data-zona]').forEach(b=>b.addEventListener('click',()=>{MAP.closePopup();const z=Z[b.dataset.zona];if(!z)return;setArea({k:'z',id:z.id,n:zname(z)});go('lista')}))});
+  MAP.on('moveend',()=>{vias();mapPins();mapLabels()});
   drawSetup();
-  mapTint();vias();mapLabels();mapPins();
-  if(st.area&&st.area.k==='c')drawCircle(true);
-  renderArea();
-  focusPending();
+  mapTint();vias();mapPins();mapLabels();
+  if(st.focus)focusPending();else if(st.area)encuadra();
+  panelArea();
 }
 function focusPending(){
   if(!MAP||!st.focus)return;const x=PI[st.focus];st.focus=null;if(!x)return;const p=where(x);if(!p)return;
-  MAP.setView(p,x.ll?14.5:12);
-  if(x.ll&&MAP.getSize().x)setTimeout(()=>LF.popup({maxWidth:280,minWidth:240,offset:[0,-12],autoPanPaddingTopLeft:[10,66]}).setLatLng(p).setContent(onePop(x)).openOn(MAP),250);
+  ML.k=x.k;MAP.setView(p,x.ll?14.5:12,{animate:false});panel(uno(x),x.k);
+}
+// lleva el mapa a la zona elegida en el buscador o al círculo
+function encuadra(){
+  st.enc=false;if(!MAP){st.enc=true;return}const A=st.area;if(!A)return;
+  if(A.k==='c'){drawCircle(true);return}
+  const p=P.filter(x=>enArea(x,A)&&where(x)).map(where);if(!p.length)return;
+  MAP.fitBounds(LF.latLngBounds(p).pad(.15),{maxZoom:A.k==='b'?15:13.5,paddingTopLeft:[20,64],paddingBottomRight:[20,90],animate:false});
 }
 // zonas pequeñas (secciones censales): se piden la primera vez que se colorea el mapa
 const NIV={c:[0.05,0.3,0.58,0.9],e:[0.06,0.24,0.42,0.62,0.86]};
@@ -865,25 +1127,40 @@ async function pintaSecs(){
   ML.circle.eachLayer(l=>l.bringToFront());
 }
 const dentro=(p,R)=>{let d=false;for(const r of R)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[0]>p.lat)!==(b[0]>p.lat)&&p.lng<(b[1]-a[1])*(p.lat-a[0])/(b[0]-a[0])+a[1])d=!d}return d};
+/* panel inferior: un inmueble, una lista o una zona. Sustituye a los globos, que tapaban el mapa. */
+function panel(h,k){
+  const m=$('#mp');ML.k=h?k||null:null;m.hidden=!h;m.innerHTML=h?h+`<button class="ib" type="button" data-act="cierrapanel" aria-label="Cerrar">${ICO.x}</button>`:'';m.scrollTop=0;
+  $('#leg').hidden=!!h;if(MAP)marcaSel();
+}
+const marcaSel=()=>{for(const e of $$('#map .pin'))e.classList.toggle('sel',!!ML.k&&e.dataset.k===ML.k)};
+const uno=x=>`<button class="m1" type="button" data-ver="${esc(x.k)}">${x.fo?`<span class="fi" data-f="${esc(x.k)}"></span>`:'<span class="ni"></span>'}<span><b class="pr">${esc(eur(x.p))}</b><span>${esc(sub(x))}${medidas(x)?' · '+esc(medidas(x)):''}</span><span>${esc(x.dir||barrio(x))}${x.la?' (aprox.)':x.qa===3?' (por confirmar)':''}</span>${notaHTML(x)||vsTxt(x)}</span></button>`;
+function lista(t,L,n,zid){
+  return `<h4>${esc(t)}</h4><p class="xs mut">${esc(n)}</p><div class="mpl">${L.slice(0,12).map(x=>`<button type="button" data-ver="${esc(x.k)}">${x.fo?`<span class="fi" data-f="${esc(x.k)}"></span>`:'<span class="ni"></span>'}<span class="t">${esc(sub(x))}${x.m2?' · '+esc(nf(x.m2))+' m²':''}<small>${esc(x.sc!=null?`Valoración ${x.sc}, ${NOTA[nivel(x.sc)].toLowerCase()}`:x.bn)}</small></span><b>${esc(eur(x.p))}</b></button>`).join('')}</div>${zid&&L.length>12?`<button class="btn" type="button" data-zona="${esc(zid)}">Ver los ${nf(L.length)} en la lista</button>`:''}`;
+}
 async function zonaPop(p){
-  if(st.tint==='n'||drawing||Date.now()-drawEnd<450||!BA)return;
+  if(drawing||Date.now()-drawEnd<450)return;
+  if(st.tint==='n'||!BA){panel(null);panelArea();return}
   let G;try{G=await secs()}catch(e){return}
-  const i=G.findIndex(g=>p.lat>=g.b[0]&&p.lat<=g.b[2]&&p.lng>=g.b[1]&&p.lng<=g.b[3]&&dentro(p,g.r));if(i<0)return;
+  const i=G.findIndex(g=>p.lat>=g.b[0]&&p.lat<=g.b[2]&&p.lng>=g.b[1]&&p.lng<=g.b[3]&&dentro(p,g.r));if(i<0){panel(null);return}
   const s=secc(i),z=Z[BA.zonas[s.z]],q=quinta(s.rp),n=LAST.filter(x=>x.q===i&&x.qa!==2).length,nw=noticia(s);
-  LF.popup({maxWidth:290,minWidth:250,autoPanPaddingTopLeft:[10,66]}).setLatLng(p).setContent(`<div class="mp zp"><h4>${esc(s.n||zname(z))}</h4>${s.n?`<div class="xs mut">${esc(zname(z))}</div>`:''}
-    ${kv([['Conflictividad',s.l!=null?CON[s.l]:'sin dato'],['Capacidad económica',q!=null?ECO[q]:'sin dato'],fin(s.rp)&&['Renta por persona',eur(s.rp)],fin(s.rh)&&['Renta por hogar',eur(s.rh)],fin(s.pa)&&['Paro (2021)',nf(s.pa)+' %'],['Viviendas de banco ocupadas',ocTxt(BA.zonas[s.z],s.n)],['Inmuebles del filtro',nf(n)]])}
-    ${nw?`<p class="xs">${nw}</p>`:''}</div>`).openOn(MAP);
+  panel(`<h4>${esc(s.n||zname(z))}</h4>${s.n?`<p class="xs mut">${esc(zname(z))}</p>`:''}
+    <div class="lv2" style="margin:10px 0 0">${lvl('Conflictividad',s.l!=null?CON[s.l]:'Sin dato','c'+s.l)}${lvl('Renta',q!=null?ECO[q]:'Sin dato','')}</div>
+    ${kv([fin(s.rp)&&['Renta por persona al año',eur(s.rp)],fin(s.pa)&&['Paro (2021)',nf(s.pa)+' %'],['Viviendas de banco ocupadas',ocTxt(BA.zonas[s.z],s.n)],['Inmuebles del filtro aquí',nf(n)]])}
+    ${nw?`<p class="note" style="margin-top:10px">${nw}</p>`:''}`);
 }
 function mapTint(){
-  if(!MAP)return;const N={},t=st.tint;for(const x of LAST)if(x.z)N[x.z]=(N[x.z]||0)+1;
-  for(const [zid,pl] of Object.entries(ML.poly)){const n=N[zid]||0;
-    pl.setStyle({fillColor:t==='n'&&n?mix(C.landR,C.accR,Math.min(0.3,0.07+0.05*Math.log2(n+1))):C.land})}
+  if(!MAP)return;const t=st.tint;
+  for(const pl of Object.values(ML.poly))pl.setStyle({fillColor:C.land});
   $$('[data-tint]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tint===t));
-  const mu=(c,x)=>`<span><i style="background:${c}"></i>${x}</span>`,Q=BA?.renta.map(q=>nf(Math.round(q/100)*100));
-  $('#leg').innerHTML=t==='c'?CON.map((x,i)=>mu(tono('c',i),x)).join('')+'<span>Estimación por zonas de unas 1.500 personas. Toca una zona para ver el detalle.</span>'
-    :t==='e'&&Q?ECO.map((x,i)=>mu(tono('e',i),i?`${x}: desde ${Q[i-1]} €`:`${x}: menos de ${Q[0]} €`)).join('')+'<span>Renta neta por persona al año. Toca una zona para ver el detalle.</span>'
-    :'<span>Cuanto más oscuro es un municipio, más inmuebles del filtro tiene.</span>';
-  pintaSecs();
+  leyenda();pintaSecs();
+}
+function leyenda(){
+  const t=st.tint,mu=(c,x)=>`<span><i style="background:${c}"></i>${x}</span>`,zm=MAP.getZoom(),L=LAST,Q=BA?.renta.map(q=>nf(Math.round(q/100)*100));
+  const n=`<b>${nf(L.length)} ${nombreTipo(L.length)}</b>`;
+  $('#leg').innerHTML=t==='c'?`<b>Conflictividad por barrios</b><div>${CON.map((x,i)=>mu(tono('c',i),x)).join('')}</div><span>Estimación. Toca una zona para ver el detalle.</span>`
+    :t==='e'&&Q?`<b>Renta neta por persona al año</b><div>${ECO.map((x,i)=>mu(tono('e',i),i?`${Q[i-1]} € o más`:`Menos de ${Q[0]} €`)).join('')}</div>`
+    :zm<12.5?`${n}<span>${zm<9.5?'Toca un número para acercarte.':'Toca un número para ver la lista. Acércate para ver precios.'}</span>`
+    :`${n}<div>${mu('#0f6b45','Buena valoración')}<span>Borde discontinuo: ubicación aproximada</span></div>`;
 }
 function mapLabels(){
   if(!MAP)return;ML.lbl.clearLayers();
@@ -899,24 +1176,11 @@ function mapLabels(){
     if(++n>=80)break;
   }
 }
-function rowPop(x){
-  const info=x.op?`${nf(-x.vsm*100)} % bajo mercado`:x.vsm!=null?(x.vsm<=0?`${nf(-x.vsm*100)} % bajo mercado`:`${nf(x.vsm*100)} % sobre mercado`):BANCO[x.b];
-  return `<button type="button" data-open="${esc(x.k)}">${x.fo?`<span class="fi" data-f="${esc(x.k)}"></span>`:'<span class="ni"></span>'}<span class="t">${esc(sub(x))}${x.m2?' · '+esc(nf(x.m2))+' m²':''}<small>${esc(info)}</small></span><b>${esc(pk(x.p))}</b></button>`;
-}
-function listPop(title,L,note,zid){
-  return `<div class="mp"><h4>${esc(title)}</h4><div class="xs mut">${esc(note)}</div><div class="mpl">${L.slice(0,12).map(rowPop).join('')}</div>${zid&&L.length>12?`<button class="btn" type="button" data-zona="${esc(zid)}">Ver los ${L.length} en la lista</button>`:''}</div>`;
-}
-function onePop(x){
-  const det=[sub(x),x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+' hab.':''].filter(Boolean).join(' · ');
-  return `<div class="mp"><button class="mpc" type="button" data-open="${esc(x.k)}">${x.fo?`<span class="fi" data-f="${esc(x.k)}"></span>`:''}<span class="mb"><b>${esc(eur(x.p))}</b><small>${esc(det)}</small><small>${esc(x.dir||x.lugar)}${x.la?' (ubicación aproximada)':x.qa===3?' (ubicación por confirmar)':''}${x.op?' · '+esc(nf(-x.vsm*100))+' % bajo mercado':''}</small></span></button><button class="btn" type="button" data-open="${esc(x.k)}">Ver ficha</button></div>`;
-}
-function marker(pos,cls,txt,title){return LF.marker(pos,{title,icon:LF.divIcon({className:'pinw',html:`<span class="pin ${cls}">${esc(txt)}</span>`,iconSize:[0,0]})})}
+function marker(pos,cls,txt,title,k){return LF.marker(pos,{title,icon:LF.divIcon({className:'pinw',html:`<span class="pin ${cls}"${k?` data-k="${esc(k)}"`:''}>${esc(txt)}</span>`,iconSize:[0,0]})})}
 function mapPins(){
   if(!MAP||!ML.pins)return;ML.pins.clearLayers();
-  const zm=MAP.getZoom(),b=MAP.getBounds().pad(0.3),L=LAST;
-  const fav=g=>g.some(x=>FAV[x.k])?' fav':'';
-  let shown=0;
-  ML.box=[];const box=pt=>ML.box.push({x:pt.x-17,y:pt.y-16,w:34,h:32});
+  const zm=MAP.getZoom(),b=MAP.getBounds().pad(0.3),L=LAST,fav=g=>g.some(x=>FAV[x.k])?' fav':'',cuantos=n=>`${nf(n)} ${nombreTipo(n)}`;
+  ML.box=[];const box=pt=>ML.box.push({x:pt.x-18,y:pt.y-17,w:36,h:34});
   if(zm<12.5){
     const G=new Map(),co=zm<9.5;
     for(const x of L){const z=x.z_;if(!z||!x.zp)continue;const k=co&&z.co?'c:'+z.co:z.id;let g=G.get(k);if(!g)G.set(k,g={k,P:[],L:[],z,zs:new Set()});g.P.push(x.zp);g.L.push(x);g.zs.add(z.id)}
@@ -924,44 +1188,40 @@ function mapPins(){
     for(const g of [...G.values()].sort((a,c)=>c.L.length-a.L.length)){
       g.pos=[g.P.reduce((a,p)=>a+p[0],0)/g.P.length,g.P.reduce((a,p)=>a+p[1],0)/g.P.length];
       if(!b.contains(g.pos))continue;
-      const pt=MAP.latLngToContainerPoint(g.pos);
-      const h=arr.find(o=>Math.abs(o.pt.x-pt.x)<34&&Math.abs(o.pt.y-pt.y)<30);
+      const pt=MAP.latLngToContainerPoint(g.pos),h=arr.find(o=>Math.abs(o.pt.x-pt.x)<36&&Math.abs(o.pt.y-pt.y)<32);
       if(h){h.L=h.L.concat(g.L);h.P=h.P.concat(g.P);h.n++;g.zs.forEach(i=>h.zs.add(i));continue}
       g.pt=pt;g.n=1;arr.push(g);
     }
     for(const g of arr){
-      shown+=g.L.length;box(g.pt);
+      box(g.pt);
       const multi=g.n>1||(g.k.startsWith('c:')&&g.zs.size>1),name=g.n>1?'Varias zonas':g.k.startsWith('c:')?g.k.slice(2):zname(g.z);
       const m=marker(g.pos,fav(g.L),nf(g.L.length),name);
-      if(multi)m.on('click',()=>MAP.fitBounds(LF.latLngBounds(g.P).pad(0.25),{maxZoom:co&&g.n===1?11:Math.min(15,zm+2.5)}));
-      else m.bindPopup(listPop(name,g.L,`${nf(g.L.length)} ${g.L.length===1?'inmueble':'inmuebles'} · en el orden de la lista`,g.z.id),{maxWidth:310,minWidth:250,autoPanPaddingTopLeft:[10,66]});
+      m.on('click',multi?()=>MAP.fitBounds(LF.latLngBounds(g.P).pad(0.25),{maxZoom:co&&g.n===1?11:Math.min(15,zm+2.5)}):()=>panel(lista(name,g.L,cuantos(g.L.length)+', en el orden de la lista',g.z.id)));
       ML.pins.addLayer(m);
     }
   } else {
     const T=[],A=new Map(),tw=x=>pk(x.p).length*7.6+22;
     for(const x of L){
       if(x.ll){if(!b.contains(x.ll))continue;const pt=MAP.latLngToContainerPoint(x.ll),w=tw(x);
-        const h=T.find(o=>Math.abs(o.pt.x-pt.x)<(o.w+w)/2+2&&Math.abs(o.pt.y-pt.y)<31);
+        const h=T.find(o=>Math.abs(o.pt.x-pt.x)<(o.w+w)/2+2&&Math.abs(o.pt.y-pt.y)<33);
         if(h)h.L.push(x);else T.push({pt,w,L:[x]})}
       else if(x.zp&&b.contains(x.zp)){let g=A.get(x.z);if(!g)A.set(x.z,g=[]);g.push(x)}
     }
     for(const {pt,w,L:g} of T){
-      shown+=g.length;ML.box.push({x:pt.x-w/2,y:pt.y-15,w,h:30});
-      if(g.length===1){const x=g[0];const m=marker(x.ll,'pr'+(x.op?' op':'')+(x.la||x.qa===3?' ap':'')+(FAV[x.k]?' fav':''),pk(x.p),sub(x)+' · '+eur(x.p)+(x.la?' · ubicación aproximada':x.qa===3?' · ubicación por confirmar':''));m.bindPopup(onePop(x),{maxWidth:280,minWidth:240,autoPanPaddingTopLeft:[10,66]});ML.pins.addLayer(m);continue}
-      const bb=LF.latLngBounds(g.map(x=>x.ll)),same=bb.getNorthEast().distanceTo(bb.getSouthWest())<25;
-      const m=marker(g[0].ll,fav(g),nf(g.length),g.length+' inmuebles');
-      if(same||zm>=16.5)m.bindPopup(listPop(same?(g.some(x=>x.la)?'Misma calle':'Mismo edificio'):'Inmuebles aquí',g,`${g.length} inmuebles · en el orden de la lista`),{maxWidth:310,minWidth:250,autoPanPaddingTopLeft:[10,66]});
-      else m.on('click',()=>MAP.fitBounds(bb.pad(0.4),{maxZoom:Math.min(17,zm+2)}));
+      ML.box.push({x:pt.x-w/2,y:pt.y-16,w,h:32});
+      if(g.length===1){const x=g[0];const m=marker(x.ll,'pr'+(x.op?' op':'')+(x.la||x.qa===3?' ap':'')+(FAV[x.k]?' fav':''),pk(x.p),sub(x)+' · '+eur(x.p)+(x.la?' · ubicación aproximada':x.qa===3?' · ubicación por confirmar':''),x.k);m.on('click',()=>{panel(uno(x),x.k);MAP.panInside(x.ll,ANCHO.matches?{padding:[60,70]}:{paddingTopLeft:[50,130],paddingBottomRight:[50,$('#mp').offsetHeight+40]})});ML.pins.addLayer(m);continue}
+      const bb=LF.latLngBounds(g.map(x=>x.ll)),same=bb.getNorthEast().distanceTo(bb.getSouthWest())<25,m=marker(g[0].ll,fav(g),nf(g.length),g.length+' inmuebles');
+      m.on('click',same||zm>=16.5?()=>panel(lista(same?(g.some(x=>x.la)?'Misma calle':'Mismo edificio'):'Inmuebles aquí',g,cuantos(g.length)+', en el orden de la lista')):()=>MAP.fitBounds(bb.pad(0.4),{maxZoom:Math.min(17,zm+2)}));
       ML.pins.addLayer(m);
     }
     for(const [zid,g] of A){
-      shown+=g.length;const z=Z[zid];box(MAP.latLngToContainerPoint(g[0].zp));
+      const z=Z[zid];box(MAP.latLngToContainerPoint(g[0].zp));
       const m=marker(g[0].zp,'zo'+fav(g),nf(g.length),zname(z)+': ubicación aproximada');
-      m.bindPopup(listPop(zname(z),g,`${nf(g.length)} sin calle localizada · en el orden de la lista`,zid),{maxWidth:310,minWidth:250,autoPanPaddingTopLeft:[10,66]});
+      m.on('click',()=>panel(lista(zname(z),g,`${cuantos(g.length)} sin calle localizada`,zid)));
       ML.pins.addLayer(m);
     }
   }
-  $('#mintro').textContent=`${nf(L.length)} ${L.length===1?'inmueble':'inmuebles'} del filtro actual${shown<L.length?`, ${nf(shown)} en esta vista`:''}. ${zm<9.5?'Cada número agrupa una comarca: tócalo para acercarte.':zm<12.5?'Toca un número para ver los inmuebles de ese municipio o distrito. Acércate más para ver cada precio.':'Toca un precio para ver el inmueble.'}`;
+  marcaSel();leyenda();
 }
 
 /* círculo para buscar en una zona */
@@ -992,33 +1252,30 @@ function setDraw(on){
   drawing=on;if(!MAP)return;
   MAP.getContainer().classList.toggle('draw',on);
   for(const h of ['dragging','touchZoom','doubleClickZoom','boxZoom'])if(MAP[h])on?MAP[h].disable():MAP[h].enable();
-  if(on)MAP.closePopup();
-  $('#mdraw').lastChild.textContent=on?'Cancelar':(st.area&&st.area.k==='c'?'Otro círculo':'Dibujar círculo');$('#mdraw').classList.toggle('ghost',on);
-  $('#mhint').hidden=!on;
+  if(on)panel(null);
+  $('#mdt').innerHTML=on?'Cancelar':'Dibujar<i> zona</i>';$('#mhint').hidden=!on;
 }
 function drawCircle(fit){
   if(!MAP)return;ML.circle.clearLayers();const A=st.area;
-  if(A&&A.k==='c'){const c=LF.circle([A.lat,A.lng],{renderer:ML.R,radius:A.r,color:C.acc,weight:2.5,fillColor:C.acc,fillOpacity:0.08,interactive:false});ML.circle.addLayer(c);if(fit)MAP.fitBounds(c.getBounds(),{padding:[20,20]})}
-  $('#mdraw').lastChild.textContent=A&&A.k==='c'?'Otro círculo':'Dibujar círculo';
+  if(A&&A.k==='c'){const c=LF.circle([A.lat,A.lng],{renderer:ML.R,radius:A.r,color:C.acc,weight:2.5,fillColor:C.acc,fillOpacity:0.08,interactive:false});ML.circle.addLayer(c);if(fit)MAP.fitBounds(c.getBounds(),{paddingTopLeft:[16,64],paddingBottomRight:[16,110]})}
 }
-function setArea(a){st.area=a;render();if(MAP)drawCircle(false);hot()}
-function renderArea(){
-  const A=st.area,box=$('#marea');if(!box)return;
-  if(!A){box.hidden=true;return}
-  box.hidden=false;
-  box.innerHTML=`<p>${esc(nf(LAST.length))} ${LAST.length===1?'inmueble':'inmuebles'} ${A.k==='c'?'dentro del círculo de '+esc(kmTxt(A.r)):'en '+esc(A.n)}</p><button class="btn" type="button" data-v="lista">Ver en la lista</button><button class="btn ghost" type="button" data-act="clrarea">${A.k==='c'?'Borrar círculo':'Quitar zona'}</button>`;
+function setArea(a){st.area=a;ML.k=null;render();if(MAP){drawCircle(false);if(!a)panel(null);panelArea()}}
+function panelArea(){
+  const A=st.area;if(!MAP)return;
+  if(!A||(!$('#mp').hidden&&!$('#mp [data-area]')))return;
+  panel(`<h4 data-area>${nf(LAST.length)} ${nombreTipo(LAST.length)}</h4><p class="sm mut">${A.k==='c'?'Dentro del círculo de '+esc(kmTxt(A.r)):esc(A.n)}</p><div style="display:flex;gap:8px"><button class="btn ghost" type="button" data-quita="area">Quitar zona</button><button class="btn" type="button" data-v="lista">Ver la lista</button></div>`);
 }
 
 /* ---------- navegación ---------- */
 const VIEWS=['lista','mapa','seg','guia'];
 const SC={};
 function go(v,push){
-  if(!VIEWS.includes(v))v='lista';if(v!==st.view)SC[st.view]=scrollY;st.view=v;
+  if(!VIEWS.includes(v))v='lista';if(v!==st.view)SC[st.view]=scrollY;st.view=v;document.body.dataset.view=v;
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   $$('.tabs button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(push!==false)ponHash(v);
-  if(v==='mapa')initMap();else if(drawing)setDraw(false);
-  window.scrollTo(0,v==='mapa'?0:SC[v]||0);hot();
+  if(v==='mapa'){if(MAP&&st.area)st.enc=true;initMap()}else if(drawing)setDraw(false);
+  window.scrollTo(0,v==='mapa'?0:SC[v]||0);
 }
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function banner(m){$('#banner').hidden=!m;$('#bannerTxt').textContent=m||''}
@@ -1026,63 +1283,82 @@ function banner(m){$('#banner').hidden=!m;$('#bannerTxt').textContent=m||''}
 /* ---------- eventos ---------- */
 const foto1=c=>{const g=c?.querySelector('.cs');return g?pos(g):0};
 function limpiar(){
-  st.f={...F0,ord:st.f.ord,ocu:false};st.q='';$('#q').value='';ponFiltros();guardaF();
-  if(st.area)setArea(null);else render();hot();
+  st.f={...F0,ord:st.f.ord,ocu:false,alq:false};st.q='';$('#q').value='';ponFiltros();guardaF();
+  if(st.area)setArea(null);else render();
 }
 async function copiar(x){
-  const t=[`${sub(x)} en ${x.lugar}${x.dir?', '+x.dir:''}`,[eur(x.p),x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+' hab.':''].filter(Boolean).join(' · '),x.url].join('\n');
+  const t=[`${sub(x)} en ${barrio(x)}${x.dir?' · '+x.dir:''}`,[eur(x.p),medidas(x),x.sc!=null?`valoración ${x.sc}/100`:''].filter(Boolean).join(' · '),x.url].join('\n');
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e?.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);toast('Copiado. Pégalo en WhatsApp o en un correo.')}catch(e){toast('No se pudo copiar. Abre el anuncio y compártelo desde allí.')}
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,a'),card=e.target.closest('.card');
+  if(!e.target.closest('.busca'))cierraSug();
+  const t=e.target.closest('button,a'),card=e.target.closest('.card'),d=t?.dataset;
   if(!t){if(card)abre(card.dataset.id,foto1(card));return}
-  if(t.dataset.ver){abre(t.dataset.ver,foto1(card));return}
-  if(t.dataset.fav){toggleFav(t.dataset.fav);return}
-  if(t.dataset.cg){const g=t.parentNode.querySelector('.cs'),n=g.children.length;ponFoto(g,true);desliza(g,(pos(g)+ +t.dataset.cg+n)%n);return}
-  if(t.dataset.tint){st.tint=t.dataset.tint;mapTint();hot();return}
-  if(t.dataset.v){go(t.dataset.v);return}
-  if(t.dataset.chip){st.chip=t.dataset.chip;render();hot();return}
-  if(t.dataset.g){galGo(+t.dataset.g);return}
-  if(t.dataset.act==='fav'&&st.open)toggleFav(st.open);
-  if(t.dataset.act==='ai')opinion();
-  if(t.dataset.act==='clrarea'){setArea(null)}
-  if(t.dataset.act==='limpiar')limpiar();
-  if(t.dataset.act==='copiar'&&st.open)copiar(PI[st.open]);
-  if(t.dataset.act==='vermapa'&&st.open){st.focus=st.open;volver=null;conPaso=false;cierra();go('mapa')}
+  if(d.ver){abre(d.ver,foto1(card));return}
+  if(d.par){cambia(d.par);return}
+  if(d.otro){otro(+d.otro);return}
+  if(d.fav){toggleFav(d.fav);return}
+  if(d.cg){const g=t.parentNode.querySelector('.cs'),n=g.children.length;ponFoto(g,true);desliza(g,(pos(g)+ +d.cg+n)%n);return}
+  if(d.sug){eligeSug(+d.sug);return}
+  if(d.fk){st.f[d.fk]=d.fv;ponFiltros();guardaF();render();return}
+  if(d.quita){quitaF(d.quita);return}
+  if(d.tint){st.tint=d.tint;panel(null);mapTint();panelArea();return}
+  if(d.sv){st.sv=d.sv;renderSeg();return}
+  if(d.v){go(d.v);return}
+  if(d.chip){st.chip=d.chip;render();$(`[data-chip=${d.chip}]`)?.focus({preventScroll:true});return}
+  if(d.g){galGo(+d.g);return}
+  if(d.zona){const z=Z[d.zona];if(z){setArea({k:'z',id:z.id,n:zname(z)});go('lista')}return}
+  if(d.act==='fav'&&st.open)toggleFav(st.open);
+  if(d.act==='ai')opinion();
+  if(d.act==='cierrafil'){hojaFil(false);$('#bfil').focus({preventScroll:true});if(st.view==='lista')scrollTo(0,0)}
+  if(d.act==='cierrapanel'){panel(null)}
+  if(d.act==='limpiar')limpiar();
+  if(d.act==='copiar'&&st.open)copiar(PI[st.open]);
+  if(d.act==='vermapa'&&st.open){st.focus=st.open;volver=null;conPaso=false;cierra();go('mapa')}
 });
 $('#mdraw').addEventListener('click',()=>{if(MAP)setDraw(!drawing)});
-$('#bmore').addEventListener('click',()=>{st.n+=PAGE*2;render(true);hot()});
+$('#bmore').addEventListener('click',()=>{st.n+=PAGE*2;render(true)});
 $('#shX').addEventListener('click',closeSheet);
+$('#bfil').addEventListener('click',()=>hojaFil(true));
 document.addEventListener('keydown',e=>{
-  if($('#sheet').hidden){if(e.key==='Escape'&&drawing)setDraw(false);return}
+  if($('#fil').classList.contains('on')){if(e.key==='Escape'){hojaFil(false);$('#bfil').focus()}return}
+  if($('#sheet').hidden){if(e.key==='Escape'){if(drawing)setDraw(false);else if(st.view==='mapa')panel(null)}return}
   if(e.key==='Escape')closeSheet();
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){galGo(e.key==='ArrowLeft'?-1:1);e.preventDefault()}
 });
-$('#shB').addEventListener('input',e=>{if(e.target.id?.startsWith('c-'))calcRender();if(e.target.id==='d-nota'&&st.open)saveNota(st.open,e.target.value)});
-let qT;$('#q').addEventListener('input',e=>{st.q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{render();hot()},150)});
-$('#bfil').addEventListener('click',()=>{st.showFil=!st.showFil;$('#fil').hidden=!st.showFil;$('#bfil').setAttribute('aria-expanded',st.showFil);hot()});
-const FIL=[['prov','#fprov'],['max','#fmax'],['hab','#fhab'],['bco','#fbco'],['m2','#fm2'],['con','#fcon'],['eco','#feco'],['ten','#ften'],['ord','#ford'],['ocu','#focu'],['res','#fres'],['reb','#freb'],['fot','#ffot']];
-for(const [k,id] of FIL)$(id).addEventListener('change',e=>{st.f[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;guardaF();render();hot()});
-function guardaF(){try{localStorage.setItem('bco.f',JSON.stringify(st.f))}catch(x){}}
-function ponFiltros(){for(const [k,id] of FIL){const el=$(id);if(el.type==='checkbox')el.checked=!!st.f[k];else el.value=st.f[k]||(k==='ord'?'op':'')}}
+$('#sheet').addEventListener('input',e=>{const i=e.target.id||'';if(i.startsWith('c-'))calcRender();if(i==='d-nota'&&st.open)saveNota(st.open,e.target.value)});
+$('#sheet').addEventListener('change',e=>{if(e.target.id==='d-est'&&st.open)guardaDatos(st.open,{estado:e.target.value})});
+let qT;$('#q').addEventListener('input',e=>{st.q=e.target.value;sugiere();clearTimeout(qT);qT=setTimeout(()=>render(),150)});
+$('#q').addEventListener('focus',()=>{if(st.q)sugiere()});
+$('#q').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){cierraSug();return}
+  if(e.key==='Enter'){if(sugI>=0)eligeSug(sugI);else{cierraSug();$('#q').blur()}e.preventDefault();return}
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sugL.length){sugI=(sugI+(e.key==='ArrowDown'?1:-1)+sugL.length)%sugL.length;$$('#sug button').forEach((b,i)=>b.setAttribute('aria-selected',i===sugI));$('#q').setAttribute('aria-activedescendant','sg'+sugI);e.preventDefault()}
+});
+$('#fil').addEventListener('change',e=>{const d=e.target.dataset;if(d.fs)st.f[d.fs]=e.target.value;else if(d.fc)st.f[d.fc]=e.target.checked;else return;guardaF();render()});
+$('#ford').addEventListener('change',e=>{st.f.ord=e.target.value;guardaF();render()});
+function guardaF(){try{localStorage.setItem('bco.f2',JSON.stringify(st.f))}catch(x){}}
 addEventListener('hashchange',()=>{
   const h=location.hash.slice(1);
   if(PI[h]){if(st.open!==h)openP(h);return}
   if(st.open){conPaso=false;cierra()}
   if(VIEWS.includes(h)&&h!==st.view)go(h,false);
 });
-addEventListener('claude:export',e=>e.detail.setRows('#lista',LAST.map(x=>({'Tipo':sub(x),'Zona':x.lugar,'Barrio':x.ba||'','Dirección':x.dir||'','m²':x.m2||'','Habitaciones':x.hab||'','Precio':x.p,'Precio anterior':x.p0||'','Mercado aprox.':x.mercado?Math.round(x.mercado):'','Frente al mercado':x.vsm!=null?Math.round(x.vsm*100)+' %':'','Rentabilidad neta aprox.':x.neta!=null?(x.neta*100).toFixed(1)+' %':'','Situación':SIT[x.sit]?.[0]||(x.esp?'Situación especial':''),'Conflictividad':x.con!=null?CON[x.con]:'','Capacidad económica':x.eco!=null?ECO[x.eco]:'','Renta por persona del barrio':fin(x.s_?.rp)?Math.round(x.s_.rp):'','Banco':x.sa?`Sareb (${BANCO[x.b]})`:BANCO[x.b],'Guardado':FAV[x.k]?'Sí':'','Nota':FAV[x.k]?.nota||'','Anuncio':okUrl(x.url)||''}))));
+addEventListener('claude:export',e=>e.detail.setRows('#lista',LAST.map(x=>({'Valoración':x.sc??'','Tipo':sub(x),'Zona':x.lugar,'Barrio':x.ba||'','Dirección':x.dir||'','m²':x.m2||'','Habitaciones':x.hab||'','Precio':x.p,'Precio anterior':x.p0||'','Mercado aprox.':x.mercado?Math.round(x.mercado):'','Frente al mercado':x.vsm!=null?Math.round(x.vsm*100)+' %':'','Rentabilidad neta aprox.':x.neta!=null?(x.neta*100).toFixed(1)+' %':'','Situación':SIT[x.sit]?.[0]||(x.esp?'Situación especial':''),'Conflictividad':x.con!=null?CON[x.con]:'','Renta del barrio':x.eco!=null?ECO[x.eco]:'','Renta por persona del barrio':fin(x.s_?.rp)?Math.round(x.s_.rp):'','Banco':x.sa?`Sareb (${BANCO[x.b]})`:BANCO[x.b],'Guardado':FAV[x.k]?'Sí':'','Estado':EST[FAV[x.k]?.estado]||'','Nota':FAV[x.k]?.nota||'','Anuncio':okUrl(x.url)||''}))));
 
 /* ---------- estado entre versiones ---------- */
-function hot(){}
 try{window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(st)))}catch(e){}
 
 /* ---------- arranque ---------- */
+$('#lista').innerHTML='<div class="sk" aria-hidden="true"><div class="ph"></div><div class="cb"><i style="width:45%"></i><i style="width:80%"></i><i style="width:60%"></i></div></div>'.repeat(6);
 async function start(saved){
   saved=saved||{};
-  if(saved.view){Object.assign(st,saved);st.f=Object.assign({...F0},saved.f||{})}else{try{Object.assign(st.f,JSON.parse(localStorage.getItem('bco.f')||'{}'))}catch(e){}}
-  $('#q').value=st.q;$('#fil').hidden=!st.showFil;$('#bfil').setAttribute('aria-expanded',st.showFil);
-  ponFiltros();
+  if(saved.view){Object.assign(st,saved);st.f=Object.assign({...F0},saved.f||{});if(!GR||!CHIPS.some(c=>c[0]===st.chip))st.chip='viv'}
+  else{try{const n=localStorage.getItem('bco.f2'),v=JSON.parse(n||localStorage.getItem('bco.f')||'{}');if(!n)delete v.ord;for(const k in F0)if(k in v&&typeof v[k]===typeof F0[k])st.f[k]=v[k]}catch(e){}}
+  if(![...$('#ford').options].some(o=>o.value===st.f.ord))st.f.ord='sc';
+  $('#q').value=st.q;pintaFil();ponFiltros();
+  $('#cuenta').textContent='Cargando inmuebles…';
   try{
     const [a,b,c]=await Promise.all([fetch('bancos.json').then(r=>r.json()),fetch('zonas.json').then(r=>r.json()),fetch('barrios.json').then(r=>r.json()).catch(()=>null)]);
     meta=a;SEG=b.seg||null;BA=c;for(const z of b.zonas)Z[z.id]=z;
@@ -1091,9 +1367,9 @@ async function start(saved){
     for(const x of P)if(x.ig&&IG[x.ig].length<2)x.ig=null;
     OC={};for(const x of P)if(x.t==='viv'&&x.sit&&x.ba){const o=OC[x.z+'|'+x.ba]||=[0,0];o[0]++;if(x.ocu)o[1]++}
     const caidas=Object.entries(a.fuentes||{}).filter(([k,v])=>v==null).map(([k])=>k);
-    $('#sub').textContent=`${nf(P.length)} inmuebles de Solvia, Aliseda, Altamira, Hipoges y Sareb · ${fdt(a.actualizado)}`;
+    $('#sub').textContent=`${nf(P.length)} en Catalunya, ${new Date(a.actualizado).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}`;
     if(caidas.length)banner(`En la última actualización no se pudo leer: ${caidas.join(', ')}.`);
-  }catch(e){$('#sub').textContent='No se pudieron cargar los inmuebles. Recarga la página.'}
+  }catch(e){$('#lista').innerHTML='';$('#cuenta').textContent='No se pudieron cargar los inmuebles. Recarga la página.'}
   render(true);
   const h=location.hash.slice(1);go(VIEWS.includes(h)?h:st.view,false);
   if(PI[h])st.open=h;else if(/^(so|al|at|hi)-/.test(h)){st.open=null;ponHash(st.view);if(P.length)toast('Ese inmueble ya no está a la venta')}
@@ -1113,7 +1389,7 @@ async function connect(){
     FAV={};for(const x of snap.docs)FAV[x.id]=x.data();
     marcaFav();
     const ae=document.activeElement;
-    if(st.open&&!$('#sheet').hidden&&!(ae&&$('#shB').contains(ae)&&/TEXTAREA|INPUT|SELECT/.test(ae.tagName)))openP(st.open,true);
+    if(st.open&&!$('#sheet').hidden&&!(ae&&$('#sheet').contains(ae)&&/TEXTAREA|INPUT|SELECT/.test(ae.tagName)))openP(st.open,true);
   },()=>banner('Se perdió la conexión con la lista compartida.'));
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

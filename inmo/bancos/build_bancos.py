@@ -370,6 +370,21 @@ ALI_SUB = {36: 'Piso', 32: 'Casa', 31: 'Chalet adosado', 39: 'Chalet pareado', 6
            4: 'Garaje', 3: 'Local', 16: 'Oficina', 30: 'Trastero'}
 
 
+def ali_extra(x):
+    """(obra nueva, renta actual al mes, fin de contrato AAAA-MM, alquilado según el texto).
+
+    redComercial = 'Obra nueva' es el canal de venta, no el estado: lo llevan pisos de los años 70. Solo cuenta lo que
+    dice la propia promoción, y no si está alquilado (ya no es una primera entrega)."""
+    t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x.get('Description') or x.get('description') or '')))
+    m = re.search(r'Renta actual:?\s*([\d.,]+)\s*€', t, re.I)
+    f = re.search(r'fin de contrato:?\s*\d{1,2}/(\d{2})/(\d{4})', t, re.I) or re.match(r'(\d{2})/(\d{4})$', x.get('FechaFinContratoAlquiler') or '')
+    ra = num(x.get('PrecioAlquiler')) or (num(m[1]) if m else None)
+    alq = bool(m) or 'ALQUILADO' in (x.get('posesion') or '').upper()
+    promo = x.get('Estrenar') in (1, '1') or bool(x.get('EstadoObra')) or (
+        str(x.get('id'))[:3] in ('vtr', 'vpa') and re.search(r'obra nueva', t, re.I) and (x.get('EnergyRating') or '').strip()[:2] not in ('E', 'F', 'G'))
+    return bool(promo) and not alq, round(ra) if ra else None, '%s-%s' % (f[2], f[1]) if f else None, bool(m)
+
+
 def aliseda():
     out = []
     for tipo, t in ALI_T.items():
@@ -398,14 +413,14 @@ def aliseda():
                        'alquilado-con-renta': 'alq'}.get(se) or ('ocu' if 'OKUPA' in pos or 'OCUPA' in pos else 'sinpos' if 'SIN POSES' in pos
                                                             else 'alq' if 'ALQUILADO' in pos else 'lib' if pos in ('LIBRE', 'CON POSESION') else None)
                 p0 = num(op.get('PrecioAnterior')) or 0
+                nue, ra, rf, alq = ali_extra(x)
                 out.append(rec(
                     id='al-%s' % x.get('id'), b='al', t=t, s=ALI_SUB.get(x.get('FkSubtipo'), ''), mun=title(ad.get('Ciudad')), pr=pn,
                     z=z['id'] if z else None, dir=via, cp=cp, ll=ll,
                     p=round(p), p0=round(p0) if p0 > p * 1.01 else None,
                     m2=round(num(x.get('ConstructedArea')) or num(x.get('SuperficieTotal')) or num(x.get('UsableArea')) or 0) or None,
                     hab=x.get('Bedrooms'), ban=x.get('Bathrooms'),
-                    sit=sit, pro=bool(x.get('Proindiviso')), sa=x.get('servicer') == 'sareb',
-                    nue=bool(x.get('Estrenar')) or (x.get('redComercial') or '') == 'Obra nueva',
+                    sit=sit or ('alq' if alq else None), ra=ra, rf=rf, pro=bool(x.get('Proindiviso')), sa=x.get('servicer') == 'sareb', nue=nue,
                     fp=op.get('FechaPublicacion'), ext=[n for k, n in ALI_EXT if x.get(k) in (1, True, '1', 'S', 'Si', 'SI')],
                     ce=(x.get('EnergyRating') or '').strip().upper()[:1] or None,
                     img=[i.get('Uri') for i in sorted(x.get('imagenes') or [], key=lambda i: i.get('Orden') or '') if i.get('Uri')][:4]
