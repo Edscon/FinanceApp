@@ -68,10 +68,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>Ara: fase 7, equilibri</span>
-      <span>7 de 10 fases fetes</span>
+      <span>Ara: fase 8, aplicació android</span>
+      <span>8 de 10 fases fetes</span>
     </div>
-    <div class="barra"><i style="width:70%"></i><b style="width:10%"></b></div>
+    <div class="barra"><i style="width:80%"></i><b style="width:10%"></b></div>
   </section>
   <ol class="fases">
     <li class="fase fet">
@@ -332,19 +332,43 @@
         </figure>
       </div>
     </li>
-    <li class="fase en_curs">
+    <li class="fase fet">
       <div class="cap">
         <span class="num">7</span>
         <h2>Equilibri</h2>
-        <span class="estat">En curs</span>
+        <span class="estat">Fet</span>
       </div>
-      <p class="resum">Simulacions automàtiques de partides per ajustar la dificultat.</p>
+      <p class="resum">Dificultat mesurada amb bots i afinada: millores, herois, caps finals i cinc nivells de fondària.</p>
+      <ul class="fet">
+        <li>Informe d'equilibri: bots que juguen milers de partides senceres sense pantalla, amb quatre nivells de jugador (novell, mitjà, bo, expert), fent servir l'habilitat de cada heroi i comprant millores com ho faria una persona.</li>
+        <li>Millores permanents: eren massa fortes (amb la meitat comprades ja es guanyava gairebé sempre). Ara pugen menys i costen més: Vitalitat té 2 nivells, Força 4, Estalvis dona 10 monedes per nivell, el Segon alè et torna amb 1 cor i Repòs fa que els caps finals curin més.</li>
+        <li>Herois: el Roc guanyava el 80 % de les partides i la Guilla i l'Arna menys que l'heroi inicial. Ara tots quatre queden a prop (entre el 12 % i el 33 % per a un jugador mitjà sense millores) i cadascú juga diferent.</li>
+        <li>Caps finals: el primer era el més mortal (hi queien la meitat dels novells) i l'últim el més fàcil. Ara la Campana Vella convoca menys i carrega més fluix, la Flor del Fang dura menys i el Forjador aguanta més.</li>
+        <li>Fondària: en guanyar s'obre un nivell més difícil, fins a cinc. Cada un fa els enemics més durs, n'afegeix a les sales i dona més espurnes; es tria al campament. Amb totes les millores, un jugador mitjà guanya el 92 % de les baixades normals i el 13 % a la fondària 5.</li>
+        <li>Sense millores, guanya el 8 % dels novells, el 13 % dels mitjans, el 33 % dels bons i el 53 % dels experts.</li>
+        <li>Ritme: la primera victòria arriba cap a la partida 4 a 7 i tot queda comprat cap a la 26 a 32; després queda la fondària per anar més lluny.</li>
+        <li>Límit conegut: els bots trien el millor d'uns quants llançaments simulats, i això els fa més precisos que una persona. Els percentatges serveixen per comparar; la dificultat real s'ha d'acabar d'afinar amb jugadors.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/31-fondaria.jpg" alt="Tria de fondària al campament, amb el que canvia a cada nivell." loading="lazy">
+          <figcaption>Tria de fondària al campament, amb el que canvia a cada nivell.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/32-fondaria-sala.jpg" alt="Una sala a la fondària 2: enemics amb més vida i un de més." loading="lazy">
+          <figcaption>Una sala a la fondària 2: enemics amb més vida i un de més.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/33-victoria.jpg" alt="En guanyar s'obre la fondària següent." loading="lazy">
+          <figcaption>En guanyar s'obre la fondària següent.</figcaption>
+        </figure>
+      </div>
     </li>
-    <li class="fase pendent">
+    <li class="fase en_curs">
       <div class="cap">
         <span class="num">8</span>
         <h2>Aplicació Android</h2>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
       <p class="resum">Empaquetar el joc en un APK instal·lable, a pantalla completa i amb icona.</p>
     </li>

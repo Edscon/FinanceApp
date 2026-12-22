@@ -248,13 +248,13 @@ export const AI = {
       const big = enraged(e) ? 6 : 0;
       if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(38 + big)] };
       if (k === 2) return { kind: 'toll', dmg: 1, zones: [ring(38 + big, 80 + big * 2)] };
-      if (k === 3) return { kind: 'summon', act: true, what: 'ratpenat', n: enraged(e) ? 3 : 2 };
-      return charge(e, s, api, 12, 150, 2);
+      if (k === 3) return { kind: 'summon', act: true, what: 'ratpenat', n: enraged(e) ? 2 : 1 };
+      return charge(e, s, api, 12, 150, 1);
     },
     strike(e, s, api) {
       const it = e.intent;
       if (it.kind === 'charge') dash(e, s, api);
-      if (it.kind === 'summon') summon(e, s, api, it.what, it.n, 6);
+      if (it.kind === 'summon') summon(e, s, api, it.what, it.n, 5);
     },
   },
 
@@ -268,10 +268,10 @@ export const AI = {
       const h = s.hero;
       const ang = Math.atan2(h.y - e.y, h.x - e.x);
       if (k === 1) {
-        const n = rage ? 5 : 3;
+        const n = rage ? 6 : 4;
         const zones = [];
         for (let i = 0; i < n; i++) {
-          const a = ang + (i - (n - 1) / 2) * 0.42;
+          const a = ang + (i - (n - 1) / 2) * 0.4;
           zones.push(band(a, clamp(wallDist(e.x, e.y, a, api) - 2, 30, 270), 5.5));
         }
         return { kind: 'roots', dmg: 1, zones };

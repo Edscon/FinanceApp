@@ -1,8 +1,8 @@
 // Bot de partides senceres: juga de la primera sala al cap final sense navegador.
 // Serveix per comprovar que l'estructura no es trenca i per mesurar l'equilibri.
-// Ús: node tools/partida.mjs [partides] [habilitat 0..1] [llavor]
+// Ús: node tools/partida.mjs [partides] [habilitat 0..1] [llavor] [heroi]
 //   habilitat 1 = tria sempre el millor llançament; 0.3 = jugador que encerta poc.
-import { createRoom, clone, launch, settle, heal, applyMods } from '../web/js/sim.js';
+import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, revive } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
 import { RELICS } from '../web/js/relics.js';
 import { score } from './bot.mjs';
@@ -17,21 +17,38 @@ function rng(seed) {
   };
 }
 
-// Prova uns quants llançaments i es queda el millor; amb poca habilitat en prova pocs i apunta malament
+// Fa un llançament sencer; `m.tap` és el moment (en segons) en què toca per fer l'habilitat de l'heroi
+export function fire(s, m) {
+  launch(s, m.ang, m.p);
+  if (m.tap > 0) {
+    let n = Math.round(m.tap / DT);
+    while (s.phase === 'flight' && n-- > 0) step(s, DT);
+    if (s.phase === 'flight') useSkill(s, m.tx, m.ty);
+  }
+  settle(s);
+}
+
+// Prova uns quants llançaments i es queda el millor; amb poca habilitat en prova pocs i apunta malament.
+// La meitat dels intents fan servir l'habilitat de l'heroi en algun moment del vol.
 function shoot(s, R, skill) {
   const tries = Math.max(2, Math.round(3 + skill * 30));
   let top = null;
   for (let i = 0; i < tries; i++) {
-    const ang = R() * Math.PI * 2;
-    const p = 0.45 + R() * 0.55;
+    const m = { ang: R() * Math.PI * 2, p: 0.45 + R() * 0.55, tap: 0, tx: 0, ty: 0 };
+    if (i % 2 && s.enemies.length) {
+      const e = s.enemies[Math.floor(R() * s.enemies.length)];
+      m.tap = 0.15 + R() * 1.6;
+      m.tx = e.x;
+      m.ty = e.y;
+    }
     const c = clone(s);
-    launch(c, ang, p);
-    settle(c);
+    fire(c, m);
     const v = score(c, s.hero.hp);
-    if (!top || v > top.v) top = { v, ang, p };
+    if (!top || v > top.v) top = { v, m };
   }
   const wobble = (1 - skill) * 0.16;
-  return { ang: top.ang + (R() - 0.5) * wobble, p: top.p };
+  const m = top.m;
+  return { ...m, ang: m.ang + (R() - 0.5) * wobble, tap: m.tap ? Math.max(0.05, m.tap + (R() - 0.5) * (1 - skill) * 0.25) : 0 };
 }
 
 // Surt per una porta (o toca un objecte) provant angles
@@ -50,10 +67,11 @@ function reach(s, test) {
   return null;
 }
 
-export function playRun(seed, skill = 1, log = null) {
+// o: { hero, meta, level } — l'heroi, el que donen les millores permanents i la fondària
+export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
-  const run = RUN.newRun(seed);
-  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [] };
+  const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0);
+  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], byZone: [0, 0, 0].map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [] };
   let kind = 'combat';
   for (let guard = 0; guard < 60; guard++) {
     const r = RUN.enterRoom(run, kind);
@@ -75,14 +93,25 @@ export function playRun(seed, skill = 1, log = null) {
       applyMods(s, RUN.modsOf(run));
       if (run.hp > s.hero.hp) heal(s, run.hp - s.hero.hp);
     };
-    const hp0 = s.hero.hp;
+    let hurt = 0;
     while (s.phase === 'aim' && s.turn <= 60) {
-      const m = shoot(s, R, skill);
-      launch(s, m.ang, m.p);
-      settle(s);
+      const hp0 = s.hero.hp;
+      fire(s, shoot(s, R, skill));
+      hurt += Math.max(0, hp0 - s.hero.hp);
+      // Segon alè
+      if (s.phase === 'dead' && run.revives > 0) {
+        run.revives--;
+        revive(s, RUN.RULES.reviveHp);
+      }
     }
     out.turns += s.turn;
-    out.hurt += Math.max(0, hp0 - s.hero.hp);
+    out.hurt += hurt;
+    const z = out.byZone[run.zone];
+    z.rooms++;
+    z.hurt += hurt;
+    z.turns += s.turn;
+    if (s.phase === 'dead') out.killer = r.kind;
+    if (r.kind === 'cap') out.caps.push({ z: run.zone, turns: s.turn, hurt, dead: s.phase === 'dead' });
     sync();
     out.rooms = run.rooms;
     out.zone = run.zone + 1;
@@ -109,8 +138,7 @@ export function playRun(seed, skill = 1, log = null) {
         out.problems.push(`no arriba a: ${what}`);
         continue;
       }
-      launch(s, m.ang, m.p);
-      settle(s);
+      fire(s, m);
       if (s.phase === 'exit') out.problems.push(`ha sortit en tocar: ${what}`);
       if (what === 'cofre') {
         const o = RUN.offer(run, 3, 0.4);
@@ -142,8 +170,7 @@ export function playRun(seed, skill = 1, log = null) {
       out.problems.push(`cap porta a l'abast (${r.kind})`);
       break;
     }
-    launch(s, m.ang, m.p);
-    settle(s);
+    fire(s, m);
     if (s.phase !== 'exit') {
       out.problems.push('el llançament cap a la porta no ha sortit');
       break;
@@ -162,12 +189,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const n = +(process.argv[2] || 10);
   const skill = +(process.argv[3] ?? 1);
   const seed0 = +(process.argv[4] || 1);
+  const hero = process.argv[5] || 'fanaler';
   const t0 = Date.now();
   const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, sparks: 0, problems: [] };
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null);
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;
@@ -178,7 +206,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const id of o.list) seen.add(id);
     for (const p of o.problems) tot.problems.push(`llavor ${o.seed}: ${p}`);
   }
-  console.log(`${n} partides amb habilitat ${skill} en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`${n} partides (${hero}) amb habilitat ${skill} en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   console.log(`guanyades ${tot.won}/${n} · sales/partida ${(tot.rooms / n).toFixed(1)} · relíquies/partida ${(tot.relics / n).toFixed(1)} · mig cors perduts/partida ${(tot.hurt / n).toFixed(1)}`);
   console.log(`torns/sala ${(tot.turns / tot.rooms).toFixed(1)} · espurnes/partida ${(tot.sparks / n).toFixed(0)} · relíquies vistes ${seen.size}/${RELICS.length}`);
   if (Object.keys(died).length) console.log('on moren (zona.sala):', Object.entries(died).sort().map(([k, v2]) => `${k}×${v2}`).join(' '));

@@ -1,22 +1,24 @@
 // meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
+import { MAX_LEVEL, RULES, levelPlus } from './run.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 export const UPGRADES = [
-  { id: 'vida', name: 'Vitalitat', desc: '+1 cor màxim.', cost: [30, 70, 130] },
-  { id: 'forca', name: 'Força', desc: '+1 d’atac.', cost: [20, 40, 70, 110, 160] },
-  { id: 'estalvis', name: 'Estalvis', desc: 'Comences amb 15 monedes més.', cost: [20, 45, 80] },
-  { id: 'sort', name: 'Sort', desc: 'Surten més relíquies rares.', cost: [40, 90, 150] },
-  { id: 'ull', name: 'Bon ull', desc: 'Punteria més llarga.', cost: [35, 90] },
-  { id: 'repos', name: 'Repòs', desc: 'Recuperes 1 cor a cada zona nova.', cost: [45, 100] },
-  { id: 'collita', name: 'Collita', desc: '+15 % d’espurnes a cada partida.', cost: [50, 110, 190] },
-  { id: 'ale', name: 'Segon alè', desc: 'Un cop per partida, revius amb 2 cors.', cost: [160] },
+  { id: 'vida', name: 'Vitalitat', desc: '+1 cor màxim.', cost: [70, 180] },
+  { id: 'forca', name: 'Força', desc: '+1 d’atac.', cost: [25, 60, 120, 200] },
+  { id: 'estalvis', name: 'Estalvis', desc: 'Comences amb 10 monedes més.', cost: [20, 50, 100] },
+  { id: 'sort', name: 'Sort', desc: 'Surten més relíquies rares.', cost: [40, 100, 180] },
+  { id: 'ull', name: 'Bon ull', desc: 'Punteria més llarga.', cost: [35, 100] },
+  { id: 'repos', name: 'Repòs', desc: 'Els caps finals curen 1 cor més.', cost: [50, 120] },
+  { id: 'collita', name: 'Collita', desc: '+15 % d’espurnes a cada partida.', cost: [60, 130, 220] },
+  { id: 'ale', name: 'Segon alè', desc: 'Revius un cop per partida.', cost: [220] },
 ];
 export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0 }, opts: { so: true, musica: true, vibra: true } };
+  // depth: fondària més alta oberta; level: la triada per a la propera partida
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0 }, opts: { so: true, musica: true, vibra: true } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -31,6 +33,8 @@ export function normalize(raw) {
   }
   for (const id of Array.isArray(raw.heroes) ? raw.heroes : []) if (HEROES[id] && !s.heroes.includes(id)) s.heroes.push(id);
   if (s.heroes.includes(raw.hero)) s.hero = raw.hero;
+  s.depth = Math.min(MAX_LEVEL, num(raw.depth));
+  s.level = Math.min(s.depth, num(raw.level));
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
   for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
   return s;
@@ -63,18 +67,37 @@ export function pickHero(save, id) {
   return true;
 }
 
+// Fondària: cada victòria a la més fonda que tens oberta n'obre una altra
+export function setLevel(save, n) {
+  if (!Number.isInteger(n) || n < 0 || n > save.depth) return false;
+  save.level = n;
+  return true;
+}
+// La fondària que obriria aquesta partida (0 si cap)
+export const opens = (save, run) => (run.won && run.level >= save.depth && save.depth < MAX_LEVEL ? save.depth + 1 : 0);
+// Què canvia a cada fondària, per explicar-ho al campament
+export function levelInfo(n) {
+  const p = levelPlus(n);
+  return { hp: Math.round(RULES.levelHp * n * 100), more: p.more, escort: p.escort, sparks: Math.round(RULES.levelSparks * n * 100) };
+}
+
 // El que les millores donen a una partida nova
 export function metaOf(save) {
   const l = (id) => levelOf(save, id);
-  return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 15, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale') };
+  return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 10, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale') };
 }
 
 // Tanca una partida: suma les espurnes i actualitza les estadístiques. Retorna les espurnes guanyades.
 export function bankRun(save, run, sparks) {
+  const open = opens(save, run);
+  if (open) save.depth = save.level = open;
   save.sparks += sparks;
   const st = save.stats;
   st.runs++;
-  if (run.won) st.wins++;
+  if (run.won) {
+    st.wins++;
+    st.top = Math.max(st.top, run.level + 1); // 1 = normal, 2 = fondària 1…
+  }
   st.kills += run.kills;
   st.best = Math.max(st.best, run.best);
   st.deepest = Math.max(st.deepest, run.rooms - (run.won ? 0 : 1));

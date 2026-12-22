@@ -29,18 +29,24 @@ module.exports = async (page, shot) => {
     await page.click('.carta.heroi:nth-child(2)');
     await page.waitForTimeout(600);
     const s = await R(() => ({ hero: window.rebot.save.hero, sparks: window.rebot.save.sparks, room: window.rebot.g.s.hero.type }));
-    must(s.hero === 'guilla' && s.sparks === 75 && s.room === 'guilla', `compra d’heroi incorrecta: ${JSON.stringify(s)}`);
+    const left = +q.get('espurnes') - (await R(() => window.rebot.HEROES.guilla.cost));
+    must(s.hero === 'guilla' && s.sparks === left && s.room === 'guilla', `compra d’heroi incorrecta: ${JSON.stringify(s)}`);
     await shot('23-herois.jpg');
   } else if (what === 'millores') {
     await page.click('.pestanya:last-child');
     await page.waitForTimeout(400);
-    for (const id of ['vida', 'forca', 'forca', 'estalvis', 'sort', 'repos']) {
+    const bought = ['vida', 'forca', 'forca', 'estalvis', 'sort', 'repos'];
+    const spent = await R((ids) => {
+      const lvl = {};
+      return ids.reduce((a, id) => a + window.rebot.META.UPGRADE[id].cost[(lvl[id] = (lvl[id] || 0) + 1) - 1], 0);
+    }, bought);
+    for (const id of bought) {
       await page.click(`.carta.millora[data-id="${id}"]`);
       await page.waitForTimeout(160);
     }
     await page.waitForTimeout(500);
     const s = await R(() => ({ up: window.rebot.save.up, sparks: window.rebot.save.sparks, saved: JSON.parse(localStorage.getItem('rebot.desat.v1')) }));
-    must(s.up.forca === 2 && s.up.vida === 1 && s.sparks === 400 - 30 - 20 - 40 - 20 - 40 - 45, `millores incorrectes: ${JSON.stringify(s)}`);
+    must(s.up.forca === 2 && s.up.vida === 1 && s.sparks === +q.get('espurnes') - spent, `millores incorrectes (gastat ${spent}): ${JSON.stringify(s)}`);
     must(s.saved && s.saved.up.forca === 2, 'no s’ha desat');
     await shot('24-millores.jpg');
   } else if (what === 'habilitat') {
@@ -67,7 +73,8 @@ module.exports = async (page, shot) => {
     await shot('26-segon-ale.jpg');
     await page.waitForTimeout(900);
     const s = await R(() => ({ phase: window.rebot.g.s.phase, hp: window.rebot.g.s.hero.hp, left: window.rebot.run.revives, open: window.rebot.UI.isOpen() }));
-    must(s.phase === 'aim' && s.hp === 4 && s.left === 0 && !s.open, `el segon alè no ha funcionat: ${JSON.stringify(s)}`);
+    const hp = await R(() => window.rebot.RUN.RULES.reviveHp);
+    must(s.phase === 'aim' && s.hp === hp && s.left === 0 && !s.open, `el segon alè no ha funcionat: ${JSON.stringify(s)}`);
     // La segona vegada ja no hi ha res a fer
     await R(() => {
       const s = window.rebot.g.s;

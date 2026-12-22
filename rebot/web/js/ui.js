@@ -371,6 +371,37 @@ function upgradeCard(c, u) {
   return card;
 }
 
+// Tria de fondària: només surt quan ja se n'ha obert alguna
+function levelPicker(c) {
+  const { save } = c.o;
+  const n = save.level;
+  const box = el('div', 'fondaria');
+  frame(box, { fill: '#1c1b21', inner: n ? '#8a4a32' : RAR_LINE[0], seed: 53 });
+  const arrow = (dir) => {
+    const b = el('button', 'pas');
+    b.type = 'button';
+    b.setAttribute('aria-label', dir < 0 ? 'Menys fondària' : 'Més fondària');
+    b.append(iconEl(dir < 0 ? 'fletxa_e' : 'fletxa_d', 22));
+    b.disabled = n + dir < 0 || n + dir > save.depth;
+    b.addEventListener('click', () => {
+      if (!camp || camp.leaving || !META.setLevel(save, n + dir)) return;
+      A.play('tab');
+      c.o.onChange('level', n + dir);
+      hubRefresh();
+    });
+    return b;
+  };
+  const tx = el('div', 'tx');
+  const info = META.levelInfo(n);
+  const parts = [`Enemics amb +${info.hp} % de vida`];
+  if (info.more) parts.push(info.more > 1 ? `${info.more} més per sala` : '1 més per sala');
+  if (info.escort) parts.push('caps finals amb més escorta');
+  tx.append(el('b', null, n ? `Fondària ${n}` : 'Baixada normal'), el('span', null, n ? parts.join(' · ') : 'Sense cap dificultat afegida.'));
+  if (n) tx.append(el('span', 'premi', `+${info.sparks} % d’espurnes`));
+  box.append(arrow(-1), tx, arrow(1));
+  return box;
+}
+
 // Torna a pintar el campament (després d'una compra o en canviar de pestanya). `flash`: la targeta que s'acaba de comprar.
 function hubRefresh(flash = null) {
   const c = camp;
@@ -384,6 +415,7 @@ function hubRefresh(flash = null) {
   c.mid.textContent = '';
   c.list = null;
   if (!c.tab) {
+    if (save.depth > 0) c.mid.append(levelPicker(c));
     if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
     return;
   }
@@ -565,9 +597,10 @@ export function settings(o) {
 }
 
 // Final de partida
-export function ending({ won, title, sub, stats, relics, sparks, onDone }) {
+export function ending({ won, title, sub, note, stats, relics, sparks, onDone }) {
   const body = el('div', 'cos final');
   body.append(el('h2', `titol gran ${won ? 'guany' : 'derrota'}`, title), el('p', 'sub', sub));
+  if (note) body.append(el('p', 'avis', note));
   const box = el('div', 'resum');
   frame(box, { fill: '#1c1b21', seed: 41 });
   for (const [k, val] of stats) {

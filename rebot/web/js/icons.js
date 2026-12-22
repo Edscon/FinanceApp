@@ -346,6 +346,8 @@ const DEFS = {
     shape(c, P, { fill: PAL.pale, line: 1, seed: 3, shade: 0.4, light: 0.25, brush: 2 });
     shape(c, oval(0, 0, 2.1, 2.1, 4, 0.04, 9), { fill: '#17151b', line: 0.8, seed: 4, ...flat });
   },
+  fletxa_d: (c) => line2(c, [[-2.6, -5, 1], [3, 0, 1], [-2.6, 5, 1]], 1.6, PAL.pale, 3),
+  fletxa_e: (c) => line2(c, [[2.6, -5, 1], [-3, 0, 1], [2.6, 5, 1]], 1.6, PAL.pale, 4),
   pause: (c) => {
     for (const x of [-3.1, 3.1]) shape(c, [[x - 1.7, -5, 1], [x + 1.7, -5, 1], [x + 1.7, 5, 1], [x - 1.7, 5, 1]], { fill: PAL.pale, line: 1, seed: 3 + x, shade: 0.35, light: 0.2, brush: 1 });
   },

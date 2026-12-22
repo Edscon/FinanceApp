@@ -147,6 +147,7 @@ function openSettings() {
       ['Victòries', st.wins],
       ['Enemics vençuts', st.kills],
       ['Millor ratxa de rebots', st.best],
+      ...(st.top > 0 ? [['Fondària més alta superada', st.top > 1 ? st.top - 1 : 'Normal']] : []),
     ],
     onReset: () => {
       const fresh = META.newSave();
@@ -221,7 +222,7 @@ function startRun() {
   g.mode = 'run';
   g.leaving = false;
   paused = false;
-  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save));
+  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level);
   let kind = 'combat';
   if (test) {
     // Paràmetres per a proves: ?zona=2&pas=3&sala=botiga&reliquies=pedra,molla&or=80&hp=3
@@ -264,7 +265,7 @@ function enter(kind, test = false) {
   g.exiting = null;
   g.gate = s.cleared ? 1 : 0;
   g.fade = 1;
-  g.label = r.zone.name;
+  g.label = run.level ? `${r.zone.name} · fondària ${run.level}` : r.zone.name;
   g.bossName = ENEMIES[r.zone.boss].name;
   g.banner = null;
   g.told = {};
@@ -278,7 +279,7 @@ function enter(kind, test = false) {
     break;
   }
   if (r.kind === 'cap') g.banner = { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
-  else if (run.step === 1) g.banner = { text: r.zone.name, sub: `Zona ${run.zone + 1} de ${RUN.ZONES.length}`, t: 0, dur: 1.8, color: PAL.bone };
+  else if (run.step === 1) g.banner = { text: r.zone.name, sub: `Zona ${run.zone + 1} de ${RUN.ZONES.length}${run.level ? ` · fondària ${run.level}` : ''}`, t: 0, dur: 1.8, color: PAL.bone };
   setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
@@ -366,12 +367,14 @@ function finish(won, quit = false) {
   if (won) A.play('victory');
   const zone = RUN.ZONES[run.zone];
   const sparks = RUN.payout(run);
+  const opened = META.opens(save, run);
   META.bankRun(save, run, sparks);
   SAVE.store(save);
   UI.ending({
     won,
     title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
-    sub: won ? 'Has travessat les tres zones.' : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
+    sub: won ? (run.level ? `Has travessat les tres zones a la fondària ${run.level}.` : 'Has travessat les tres zones.') : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
+    note: opened ? `S’ha obert la fondària ${opened}: enemics més durs i més espurnes.` : null,
     stats: [
       ['Sales superades', run.rooms - (won ? 0 : 1)],
       ['Enemics vençuts', run.kills],
@@ -784,7 +787,7 @@ function onEvent(ev) {
         busy++;
         later(1.1, () => {
           busy--;
-          SIM.revive(g.s, 4);
+          SIM.revive(g.s, RUN.RULES.reviveHp);
         });
         break;
       }
@@ -1006,7 +1009,7 @@ async function boot() {
     splash.classList.add('fora');
     setTimeout(() => splash.remove(), 500);
   }
-  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max
+  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max&fondaria=2
   if (q.get('espurnes')) save.sparks = +q.get('espurnes');
   if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);
   A.init(save.opts);
@@ -1018,6 +1021,10 @@ async function boot() {
     save.hero = q.get('heroi');
   }
   if (q.get('millores') === 'max') for (const u of META.UPGRADES) save.up[u.id] = u.cost.length;
+  if (q.get('fondaria')) {
+    save.depth = Math.min(RUN.MAX_LEVEL, Math.max(save.depth, +q.get('obertes') || +q.get('fondaria')));
+    save.level = Math.min(save.depth, +q.get('fondaria'));
+  }
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   if (['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k))) startRun();
   else {
@@ -1043,6 +1050,8 @@ window.rebot = {
   skill: (x, y) => skill(g.s, x, y),
   save,
   META,
+  RUN,
+  HEROES,
   camp: openCamp,
   start: startRun,
   pauseGame: openPause,

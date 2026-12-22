@@ -160,13 +160,58 @@ test('les millores costen espurnes, tenen un màxim i canvien la partida', () =>
   META.buyUpgrade(save, 'collita');
   const run = RUN.newRun(5, 'fanaler', META.metaOf(save));
   assert.equal(run.hp, HEROES.fanaler.hp + 2);
-  assert.equal(run.gold, 15);
+  assert.equal(run.gold, 10);
   assert.equal(run.revives, 1);
   const r = RUN.enterRoom(run, 'combat');
   assert.equal(r.spec.hero.atk, HEROES.fanaler.atk + 1);
   run.sparks = 100;
   run.rooms = 0;
   assert.equal(RUN.payout(run), 115);
+  // Repòs: els caps finals tornen més vida
+  assert.equal(RUN.rewardOf(run, 'cap').heal, RUN.RULES.bossHeal);
+  META.buyUpgrade(save, 'repos');
+  assert.equal(RUN.rewardOf(RUN.newRun(5, 'fanaler', META.metaOf(save)), 'cap').heal, RUN.RULES.bossHeal + 2);
+});
+
+test('la fondària s’obre guanyant i fa els enemics més durs', () => {
+  const save = META.newSave();
+  assert.equal(META.setLevel(save, 1), false);
+  // Perdre no obre res; guanyar obre la següent i la deixa triada
+  let run = RUN.newRun(3, 'fanaler', {}, 0);
+  META.bankRun(save, run, 10);
+  assert.equal(save.depth, 0);
+  run.won = true;
+  assert.equal(META.opens(save, run), 1);
+  META.bankRun(save, run, 10);
+  assert.deepEqual([save.depth, save.level, save.stats.top], [1, 1, 1]);
+  // Tornar a guanyar a una fondària ja superada no n'obre cap més
+  META.bankRun(save, run, 10);
+  assert.equal(save.depth, 1);
+  assert.equal(META.setLevel(save, 0), true);
+  assert.equal(META.setLevel(save, 2), false);
+  // Mai no passa del màxim
+  save.depth = RUN.MAX_LEVEL;
+  run = RUN.newRun(3, 'fanaler', {}, RUN.MAX_LEVEL);
+  run.won = true;
+  assert.equal(META.opens(save, run), 0);
+  assert.equal(META.normalize({ depth: 99, level: 99 }).level, RUN.MAX_LEVEL);
+  assert.equal(META.normalize({ depth: 1, level: 4 }).level, 1);
+  // Enemics: més vida, més per sala i més escorta; i més espurnes
+  const a = RUN.enterRoom(RUN.newRun(8, 'fanaler', {}, 0), 'combat').spec;
+  const b = RUN.enterRoom(RUN.newRun(8, 'fanaler', {}, 4), 'combat').spec;
+  assert.equal(b.enemies.length, a.enemies.length + 2);
+  assert.ok(b.enemies[0].hp > a.enemies[0].hp * 2);
+  const cap = (level) => {
+    const r = RUN.newRun(8, 'fanaler', {}, level);
+    r.step = RUN.ZONE_LEN - 1;
+    return RUN.enterRoom(r, 'cap').spec.enemies;
+  };
+  assert.equal(cap(5).length, cap(0).length + 2);
+  assert.ok(cap(5)[0].hp < cap(0)[0].hp * 1.6, 'els caps finals no han de ser esponges');
+  run = RUN.newRun(3, 'fanaler', {}, 2);
+  run.sparks = 100;
+  assert.equal(RUN.payout(run), 150);
+  assert.deepEqual(META.levelInfo(4), { hp: 120, more: 2, escort: 1, sparks: 100 });
 });
 
 test('una partida desada malmesa es repara', () => {
@@ -192,7 +237,7 @@ test('els herois es desbloquegen amb espurnes i tenen estadístiques pròpies', 
   const r = RUN.enterRoom(run, 'combat');
   const s = createRoom(r.spec);
   assert.equal(s.hero.maxHp, HEROES.roc.hp);
-  assert.equal(s.mods.bonk, 2);
+  assert.equal(s.mods.bonk, 1.5);
   assert.ok(s.hero.speed < 1);
 });
 
@@ -236,9 +281,9 @@ test('el segon alè aixeca l’heroi i atordeix els enemics', () => {
   s.hero.vx = s.hero.vy = 0;
   settle(s);
   assert.equal(s.phase, 'dead');
-  assert.equal(revive(s, 4), true);
+  assert.equal(revive(s, RUN.RULES.reviveHp), true);
   assert.equal(s.phase, 'aim');
-  assert.equal(s.hero.hp, 4);
+  assert.equal(s.hero.hp, RUN.RULES.reviveHp);
   assert.ok(s.enemies.every((e) => e.stun > 0));
   assert.equal(threats(s).length, 0);
 });

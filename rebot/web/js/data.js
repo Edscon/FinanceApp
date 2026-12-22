@@ -4,9 +4,9 @@
 // cost: espurnes per desbloquejar-lo.
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.' },
-  guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 4, atk: 9, speed: 1.1, cost: 60, trail: '#ffb27a', skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.03 } }, desc: 'Ràpida i fràgil. Cada rebot suma un 18 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.' },
-  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 8, speed: 1, cost: 120, trail: '#cfc8e4', skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1 } }, desc: 'Travessa el primer enemic que toca.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.' },
-  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 8, atk: 12, speed: 0.9, cost: 200, trail: '#d8d2c6', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.5, bonk: 2 } }, desc: 'Lent i dur. Estampar fa el doble de mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.' },
+  guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 4, atk: 10, speed: 1.1, cost: 80, trail: '#ffb27a', skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.05 } }, desc: 'Ràpida i fràgil. Cada rebot suma un 20 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.' },
+  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 11, speed: 1, cost: 150, trail: '#cfc8e4', skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1 } }, desc: 'Travessa el primer enemic que toca.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.' },
+  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 6, atk: 10, speed: 0.9, quake: 0.4, quakeR: 32, cost: 250, trail: '#d8d2c6', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.5, bonk: 1.5 } }, desc: 'Lent i pesant. Empeny fort i estampar fa més mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.' },
 };
 
 // mass: com costa d'empènyer. gold: monedes que deixa [mín, màx].
@@ -33,9 +33,9 @@ export const ENEMIES = {
   espinos_gros: { name: 'Espinós gros', sprite: 'espinos', spiky: 'espinos_fora', scale: 1.5, r: 11, mass: 4, hp: 110, gold: [6, 9], ai: 'espinos', elite: true, hot: true },
 
   // Caps finals
-  campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 160, gold: [14, 18], ai: 'campana', elite: true, sparks: 6 },
-  flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 150, gold: [16, 20], ai: 'flor', elite: true, sparks: 8, rooted: true },
-  forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 170, gold: [20, 26], ai: 'forjador', elite: true, sparks: 10, hot: true },
+  campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 130, gold: [14, 18], ai: 'campana', elite: true, sparks: 6 },
+  flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 125, gold: [16, 20], ai: 'flor', elite: true, sparks: 8, rooted: true },
+  forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 210, gold: [20, 26], ai: 'forjador', elite: true, sparks: 10, hot: true },
 };
 
 export const PROPS = {

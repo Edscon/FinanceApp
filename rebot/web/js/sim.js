@@ -224,7 +224,7 @@ export function skill(s, tx, ty) {
   }
   s.shot.used = true;
   emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx) });
-  if (kind === 'terratremol') burst(s, h.x, h.y, 38, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep))), 'roc');
+  if (kind === 'terratremol') burst(s, h.x, h.y, HEROES[h.type].quakeR || 38, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * (HEROES[h.type].quake || 1))), 'roc');
   if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
   return true;
 }

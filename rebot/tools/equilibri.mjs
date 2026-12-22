@@ -1,0 +1,206 @@
+// Mesura l'equilibri del joc amb bots, sense navegador: percentatge de victòries segons l'habilitat,
+// l'heroi i les millores, i quantes partides calen per guanyar i per comprar-ho tot.
+// Ús: node tools/equilibri.mjs [partides per cas] [carreres] [llavor]
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { playRun } from './partida.mjs';
+import * as META from '../web/js/meta.js';
+import { HEROES, ENEMIES } from '../web/js/data.js';
+import { ZONES, RULES, MAX_LEVEL } from '../web/js/run.js';
+
+// Jugadors de referència: l'habilitat del bot (0..1) que millor s'hi assembla
+export const PLAYERS = { novell: 0.15, mitjà: 0.4, bo: 0.65, expert: 0.9 };
+
+// Un desat amb totes les millores a una part del màxim (0..1)
+export function saveAt(frac) {
+  const save = META.newSave();
+  for (const u of META.UPGRADES) {
+    const n = Math.round(u.cost.length * frac);
+    if (n) save.up[u.id] = n;
+  }
+  return save;
+}
+
+// Què compra un jugador amb les espurnes que té: primer el més barat, i els herois quan s'ho pot permetre
+function spend(save) {
+  for (let guard = 0; guard < 80; guard++) {
+    const opts = [];
+    for (const u of META.UPGRADES) {
+      const c = META.costOf(save, u.id);
+      if (c !== null) opts.push({ c, buy: () => META.buyUpgrade(save, u.id) });
+    }
+    for (const id of META.HERO_IDS) if (!save.heroes.includes(id)) opts.push({ c: HEROES[id].cost, buy: () => META.buyHero(save, id) });
+    opts.sort((a, b) => a.c - b.c);
+    if (!opts.length || opts[0].c > save.sparks) return opts.length === 0;
+    opts[0].buy();
+  }
+  return false;
+}
+
+// Una carrera: partides seguides comprant millores i baixant a la fondària més alta que té oberta
+function career(seed, skill, cap = 60) {
+  const save = META.newSave();
+  const out = { firstWin: 0, all: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0 };
+  let level = 0;
+  for (let i = 1; i <= cap; i++) {
+    const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), level });
+    save.sparks += r.sparks;
+    if (r.won) {
+      out.wins++;
+      if (!out.firstWin) out.firstWin = i;
+      if (level === MAX_LEVEL && !out.top) out.top = i;
+      level = Math.min(MAX_LEVEL, level + 1);
+    }
+    if (i <= 10) out.first10 += r.sparks;
+    if (spend(save) && !out.all) out.all = i;
+  }
+  out.level = level;
+  return out;
+}
+
+// Canvis de prova sobre les dades del joc, per comparar variants sense tocar el codi:
+// { heroes: { roc: { hp: 6 } }, enemies: { rata: { hp: 8 } }, zones: [{ hp: 1.2 }], rules: { bossHeal: 4 } }
+const PRISTINE = structuredClone({ heroes: HEROES, enemies: ENEMIES, zones: ZONES, rules: RULES });
+const merge = (to, from) => {
+  for (const k in from) {
+    if (from[k] && typeof from[k] === 'object' && !Array.isArray(from[k]) && to[k] && typeof to[k] === 'object') merge(to[k], from[k]);
+    else to[k] = structuredClone(from[k]);
+  }
+};
+function patchData(patch) {
+  const reset = (to, from) => {
+    for (const k in to) if (!(k in from)) delete to[k];
+    for (const k in from) to[k] = structuredClone(from[k]);
+  };
+  for (const id in PRISTINE.heroes) reset(HEROES[id], PRISTINE.heroes[id]);
+  for (const id in PRISTINE.enemies) reset(ENEMIES[id], PRISTINE.enemies[id]);
+  PRISTINE.zones.forEach((z, i) => reset(ZONES[i], z));
+  reset(RULES, PRISTINE.rules);
+  if (!patch) return;
+  merge(RULES, patch.rules || {});
+  merge(HEROES, patch.heroes || {});
+  merge(ENEMIES, patch.enemies || {});
+  (patch.zones || []).forEach((z, i) => merge(ZONES[i], z));
+}
+
+function work(job) {
+  patchData(job.patch);
+  if (job.career) return career(job.seed, job.skill);
+  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level });
+  return { won: r.won, zone: r.zone, step: r.step, rooms: r.rooms, sparks: r.sparks, hurt: r.hurt, turns: r.turns, byZone: r.byZone, killer: r.killer, caps: r.caps, list: r.list, problems: r.problems };
+}
+
+if (!isMainThread) {
+  parentPort.on('message', (job) => parentPort.postMessage({ id: job.id, res: work(job) }));
+}
+
+// Reparteix les feines entre tots els nuclis
+export function runAll(jobs) {
+  return new Promise((resolve) => {
+    const out = new Array(jobs.length);
+    let next = 0;
+    let done = 0;
+    const n = Math.min(jobs.length, Math.max(1, os.cpus().length));
+    for (let w = 0; w < n; w++) {
+      const worker = new Worker(fileURLToPath(import.meta.url));
+      const feed = () => {
+        if (next >= jobs.length) return worker.terminate();
+        const id = next++;
+        worker.postMessage({ ...jobs[id], id });
+      };
+      worker.on('message', (m) => {
+        out[m.id] = m.res;
+        if (++done === jobs.length) resolve(out);
+        feed();
+      });
+      feed();
+    }
+  });
+}
+
+const pct = (a, b) => `${Math.round((100 * a) / Math.max(1, b))} %`.padStart(5);
+const avg = (xs, f) => xs.reduce((a, x) => a + f(x), 0) / Math.max(1, xs.length);
+const med = (xs) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : 0;
+};
+
+export function row(name, rs) {
+  const won = rs.filter((r) => r.won).length;
+  const z = [0, 1, 2].map((i) => {
+    const rooms = rs.reduce((a, r) => a + r.byZone[i].rooms, 0);
+    return rooms ? (rs.reduce((a, r) => a + r.byZone[i].hurt, 0) / rooms).toFixed(1) : '  -';
+  });
+  const reach = [2, 3].map((k) => pct(rs.filter((r) => r.zone >= k || r.won).length, rs.length));
+  const died = {};
+  for (const r of rs) if (!r.won) died[`${r.zone}.${r.step}`] = (died[`${r.zone}.${r.step}`] || 0) + 1;
+  const worst = Object.entries(died).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k}×${v}`).join(' ');
+  // Caps finals, per zona: torns de mitjana / mig cors perduts / % de morts
+  const capT = [0, 1, 2]
+    .map((zi) => {
+      const cs = rs.flatMap((r) => r.caps).filter((c) => c.z === zi);
+      return cs.length ? `${avg(cs, (c) => c.turns).toFixed(0)}/${avg(cs, (c) => c.hurt).toFixed(1)}/${Math.round(100 * avg(cs, (c) => (c.dead ? 1 : 0)))}%` : '-';
+    })
+    .join(' ');
+  console.log(`${name.padEnd(26)} ${pct(won, rs.length)}  ${reach[0]}  ${reach[1]}  ${avg(rs, (r) => r.rooms).toFixed(1).padStart(5)}  ${avg(rs, (r) => r.sparks).toFixed(0).padStart(4)}   ${z.join(' ')}   ${capT.padEnd(34)} ${worst}`);
+  return { name, win: won / rs.length, sparks: avg(rs, (r) => r.sparks), rooms: avg(rs, (r) => r.rooms) };
+}
+
+if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
+  const N = +(process.argv[2] || 60);
+  const C = +(process.argv[3] || 10);
+  const seed0 = +(process.argv[4] || 1);
+  const t0 = Date.now();
+  const cases = [];
+  const add = (name, skill, hero = 'fanaler', frac = 0, level = 0) => cases.push({ name, skill, hero, level, meta: META.metaOf(saveAt(frac)) });
+  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · sense millores`, skill);
+  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · mitges millores`, skill, 'fanaler', 0.5);
+  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · totes les millores`, skill, 'fanaler', 1);
+  for (const hero of META.HERO_IDS) add(`${hero} · mitjà`, PLAYERS['mitjà'], hero);
+  for (const hero of META.HERO_IDS) add(`${hero} · bo`, PLAYERS.bo, hero);
+  for (const level of [1, 3, 5]) for (const who of ['mitjà', 'bo', 'expert']) add(`${who} · tot · fondària ${level}`, PLAYERS[who], 'fanaler', 1, level);
+  const jobs = [];
+  cases.forEach((c, k) => {
+    for (let i = 0; i < N; i++) jobs.push({ k, seed: seed0 + i, skill: c.skill, hero: c.hero, meta: c.meta, level: c.level });
+  });
+  const who = Object.entries(PLAYERS);
+  who.forEach(([, skill], k) => {
+    for (let i = 0; i < C; i++) jobs.push({ career: true, k, seed: seed0 + i, skill });
+  });
+  const res = await runAll(jobs);
+  console.log(`${N} partides per cas, ${C} carreres per jugador, en ${((Date.now() - t0) / 1000).toFixed(0)} s\n`);
+  console.log(`${'cas'.padEnd(26)} guanya  zona2  zona3  sales  esp.   mal/sala z1 z2 z3   caps: torns/mal/morts per zona      on mor més`);
+  const problems = [];
+  const seen = {};
+  cases.forEach((c, k) => {
+    const rs = res.filter((_, j) => jobs[j].k === k && !jobs[j].career);
+    row(c.name, rs);
+    for (const r of rs) {
+      for (const p of r.problems) problems.push(`${c.name}: ${p}`);
+      for (const id of r.list) {
+        const e = (seen[id] = seen[id] || { n: 0, won: 0 });
+        e.n++;
+        if (r.won) e.won++;
+      }
+    }
+    if (k % 4 === 3 && k < 20) console.log('');
+  });
+  console.log('');
+  console.log('carreres de 60 partides seguides, comprant millores i baixant cada cop més fondo (medianes)');
+  console.log(`${'jugador'.padEnd(10)} 1a victòria   tot comprat   fondària a la partida 60   victòries   espurnes a les 10 primeres`);
+  who.forEach(([name], k) => {
+    const cs = res.filter((_, j) => jobs[j].career && jobs[j].k === k);
+    const show = (xs) => {
+      const v = med(xs.map((x) => x || 999));
+      return (v >= 999 ? 'cap' : String(v)).padStart(8);
+    };
+    console.log(`${name.padEnd(10)} ${show(cs.map((c) => c.firstWin))}      ${show(cs.map((c) => c.all))}      ${String(med(cs.map((c) => c.level))).padStart(12)}            ${String(med(cs.map((c) => c.wins))).padStart(6)}      ${avg(cs, (c) => c.first10).toFixed(0).padStart(8)}`);
+  });
+  // Relíquies: amb quines es guanya més (només orientatiu)
+  const rel = Object.entries(seen).map(([id, e]) => ({ id, n: e.n, win: e.won / e.n })).sort((a, b) => b.win - a.win);
+  console.log(`\nrelíquies amb més victòries: ${rel.slice(0, 5).map((r) => `${r.id} ${Math.round(r.win * 100)}%`).join(' · ')}`);
+  console.log(`relíquies amb menys victòries: ${rel.slice(-5).map((r) => `${r.id} ${Math.round(r.win * 100)}%`).join(' · ')}`);
+  console.log(problems.length ? `\nPROBLEMES:\n${[...new Set(problems)].join('\n')}` : '\ncap problema d’estructura');
+  process.exit(problems.length ? 1 : 0);
+}

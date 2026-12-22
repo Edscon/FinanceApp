@@ -6,6 +6,18 @@ import { computeMods, rollRelics, PRICE, RELIC } from './relics.js';
 
 export const ZONE_LEN = 6; // sales per zona; l'última és el cap final
 
+// Regles generals que es poden afinar
+export const RULES = {
+  bossHeal: 2, // mig cors que recuperes en vèncer un cap final (la millora Repòs n'hi suma)
+  reviveHp: 2, // mig cors amb què et torna a aixecar el Segon alè
+  levelHp: 0.3, // vida extra dels enemics per cada nivell de fondària
+  levelBigHp: 0.1, // el mateix per als elits i els caps finals (si no, els combats s'allarguen massa)
+  levelSparks: 0.25, // espurnes extra per cada nivell de fondària
+};
+export const MAX_LEVEL = 5; // nivells de fondària; cada victòria obre el següent
+// Enemics de més a cada fondària: `more` per sala, `escort` amb els elits i els caps finals
+export const levelPlus = (n) => ({ more: (n >= 2 ? 1 : 0) + (n >= 4 ? 1 : 0), escort: (n >= 3 ? 1 : 0) + (n >= 5 ? 1 : 0) });
+
 // pool: [tipus, pes, sala a partir de la qual pot sortir]
 export const ZONES = [
   { id: 'cripta', name: 'Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3]], elite: 'banyut', boss: 'campana', adds: 'rata', feat: { spikes: [0, 2] } },
@@ -32,13 +44,15 @@ export function rrand(run) {
 }
 
 // meta: el que donen les millores permanents (vegeu metaOf a meta.js)
-export function newRun(seed, hero = 'fanaler', meta = {}) {
+// level: fondària triada (0 = normal); com més fonda, enemics més durs i més espurnes
+export function newRun(seed, hero = 'fanaler', meta = {}, level = 0) {
   const h = HEROES[hero];
   const maxHp = h.hp + (meta.hp || 0) * 2;
   return {
     seed,
     rs: Math.imul(seed + 7, 2654435761) | 0,
     hero,
+    level,
     meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, ...meta },
     revives: meta.revive || 0, // vegades que encara pot reviure
     zone: 0,
@@ -100,7 +114,9 @@ export function doorSlots(kinds) {
   return kinds.map((kind, i) => ({ kind, x: Math.round((RW * (i + 1)) / (kinds.length + 1)), w: 24 }));
 }
 
-const scaled = (type, zone, k = 1) => Math.round(ENEMIES[type].hp * zone.hp * k);
+// Multiplicador de vida dels enemics: la zona i la fondària
+export const hpScale = (run, big = false) => ZONES[run.zone].hp * (1 + (big ? RULES.levelBigHp : RULES.levelHp) * run.level);
+const scaled = (type, run, big = false) => Math.round(ENEMIES[type].hp * hpScale(run, big));
 
 // Entra a una sala del tipus triat i en construeix la descripció per a la simulació.
 // `o.pool` i `o.count` permeten forçar els enemics (per a proves).
@@ -109,7 +125,6 @@ export function enterRoom(run, kind, o = {}) {
     run.zone++;
     run.step = 0;
     kind = 'combat';
-    run.hp = Math.min(maxHpOf(run), run.hp + run.meta.rest);
   }
   run.step++;
   run.rooms++;
@@ -124,24 +139,25 @@ export function enterRoom(run, kind, o = {}) {
   for (const k in zone.feat) feat[k] = zone.feat[k][0] + ((seed >>> (k.length + 1)) % (zone.feat[k][1] - zone.feat[k][0] + 1));
   let spec;
   if (kind === 'combat' || kind === 'hard') {
-    const count = o.count || Math.min(7, 2 + Math.ceil(run.step / 2) + run.zone + (kind === 'hard' ? 2 : 0));
+    const { more } = levelPlus(run.level);
+    const count = o.count || Math.min(7 + (more > 1 ? 1 : 0), 2 + Math.ceil(run.step / 2) + run.zone + (kind === 'hard' ? 2 : 0) + more);
     if (run.zone === 0 && run.step === 1) feat.spikes = 0;
     spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks: 2 + (seed % 2) - (feat.bumpers ? 1 : 0), crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), ...feat });
   } else if (kind === 'elite' || kind === 'cap') {
     const boss = kind === 'cap';
-    spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: boss ? 3 : 2, pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
+    spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort, pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
     const type = boss ? zone.boss : zone.elite;
-    spec.enemies.unshift({ type, x: RW / 2, y: 46, hp: scaled(type, zone), boss });
+    spec.enemies.unshift({ type, x: RW / 2, y: 46, hp: scaled(type, run, true), boss });
   } else {
     spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: kind === 'cofre' ? 3 : 2, keepTop: true });
     if (kind === 'cofre') spec.props.push({ type: 'cofre', x: RW / 2, y: RH * 0.4 });
     if (kind === 'font') spec.props.push({ type: 'font', x: RW / 2, y: RH * 0.4 });
     if (kind === 'botiga') spec.props.push({ type: 'mercader', x: RW / 2, y: RH * 0.36 });
   }
-  for (const e of spec.enemies) if (!e.hp) e.hp = scaled(e.type, zone);
+  for (const e of spec.enemies) if (!e.hp) e.hp = scaled(e.type, run);
   const h = HEROES[run.hero];
   spec.kind = kind;
-  spec.scale = zone.hp;
+  spec.scale = hpScale(run);
   spec.start = START.slice();
   spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk, speed: h.speed };
   spec.mods = modsOf(run);
@@ -155,7 +171,7 @@ export function enterRoom(run, kind, o = {}) {
 export function rewardOf(run, kind) {
   if (kind === 'hard') return { relics: 3, luck: 0 };
   if (kind === 'elite') return { relics: 3, luck: 1, sparks: 3 };
-  if (kind === 'cap') return { relics: 3, luck: 2, sparks: 10, heal: 4 };
+  if (kind === 'cap') return { relics: 3, luck: 2, sparks: 10, heal: RULES.bossHeal + run.meta.rest };
   return null;
 }
 
@@ -178,5 +194,5 @@ export function addRelic(run, id) {
 
 // Espurnes que s'emporta el jugador en acabar la partida
 export function payout(run) {
-  return Math.round((run.sparks + run.rooms + (run.won ? 20 : 0)) * (1 + run.meta.harvest));
+  return Math.round((run.sparks + run.rooms + (run.won ? 20 : 0)) * (1 + run.meta.harvest + RULES.levelSparks * run.level));
 }
