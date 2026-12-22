@@ -12,6 +12,8 @@ Después: python3 barrios.py --asignar (barrio de cada inmueble) y python3 fotos
 import collections, difflib, gzip, html, json, math, os, re, sys, time, unicodedata, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 
+import datos
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 UA = 'Mozilla/5.0 (compatible; pisos-bancos-catalunya/1.0; uso personal)'
 PAUSE = 0.5
@@ -611,9 +613,8 @@ FUENTES = [('Solvia', 'so', solvia), ('Aliseda', 'al', aliseda), ('Altamira', 'a
 
 
 def guardar(d):
-    s = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
-    open(os.path.join(HERE, 'bancos.json'), 'w', encoding='utf-8').write(s)
-    print('total', len(d['pisos']), 'bytes', len(s), d['fuentes'], file=sys.stderr)
+    n = datos.guardar(d)
+    print('total', len(d['pisos']), 'bytes', n, d['fuentes'], file=sys.stderr)
 
 
 def saca_fotos(L):
@@ -630,10 +631,10 @@ def saca_fotos(L):
 
 
 def main():
-    f, fs = os.path.join(HERE, 'bancos.json'), os.path.join(HERE, 'fotos_src.json')
+    fs = os.path.join(HERE, 'fotos_src.json')
     now = datetime.now(timezone(timedelta(hours=1))).strftime('%Y-%m-%dT%H:%M')
     if '--repasar' in sys.argv or '--hipoges' in sys.argv:   # trabaja sobre el bancos.json que ya hay
-        d = json.load(open(f, encoding='utf-8'))
+        d = datos.cargar()
         if '--hipoges' in sys.argv:
             L = hipoges()
             if not L:
@@ -645,7 +646,7 @@ def main():
             d['fuentes']['Hipoges'] = len(L)
             d['actualizado'] = now
         d['pisos'] = repasar(d['pisos'])
-        d['fuentes'] = {k: sum(x['b'] == b for x in d['pisos']) for k, b, _ in FUENTES if d['fuentes'].get(k) is not None}
+        d['fuentes'].update({k: sum(x['b'] == b for x in d['pisos']) for k, b, _ in FUENTES if d['fuentes'].get(k) is not None})
         guardar(d)
         return
     allr, fuentes = [], {}
@@ -661,7 +662,15 @@ def main():
     for name, b, _ in FUENTES:
         if fuentes[name] is not None:
             fuentes[name] = sum(x['b'] == b for x in allr)
-    json.dump(saca_fotos(allr), open(fs, 'w'), separators=(',', ':'))
+    imgs = saca_fotos(allr)
+    if os.path.exists(os.path.join(HERE, 'bancos.json')):   # las agencias las lee build_mercado.py: aquí se conservan
+        propios, d = {b for _, b, _ in FUENTES}, datos.cargar()
+        otros = [x for x in d['pisos'] if x['b'] not in propios]
+        fuentes = {**{k: v for k, v in d['fuentes'].items() if k not in fuentes}, **fuentes}
+        viejas = json.load(open(fs)) if os.path.exists(fs) else {}
+        imgs.update({x['id']: viejas[x['id']] for x in otros if x['id'] in viejas})
+        allr += otros
+    json.dump(imgs, open(fs, 'w'), separators=(',', ':'))
     guardar({'actualizado': now, 'fuentes': fuentes, 'pisos': allr})
 
 

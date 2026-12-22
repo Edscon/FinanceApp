@@ -18,6 +18,7 @@ Necesita: pip install pyarrow shapely requests pyshp pyproj numpy
 import collections, csv, glob, io, json, math, os, re, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, requests, shapely
+import datos
 from shapely.geometry import shape
 from shapely.strtree import STRtree
 from build_bancos import UA, busca_calle, calle_norm
@@ -325,9 +326,10 @@ def asignar(B):
         zona[z].append(i)
         if z.startswith('barcelona-'):
             zona['barcelona'].append(i)
-    f = os.path.join(HERE, 'bancos.json')
-    D = json.load(open(f, encoding='utf-8'))
+    D = datos.cargar()
     n = collections.Counter()
+    fe = os.path.join(HERE, '.mercado', 'exacto.json')   # agencias: agencias.json lleva la posición redondeada
+    EX = json.load(open(fe)) if os.path.exists(fe) else {}
 
     def donde(la, ln):
         i = arbol.query(shapely.Point(ln, la), predicate='within')
@@ -355,9 +357,10 @@ def asignar(B):
     for x in D['pisos']:
         x.pop('q', None), x.pop('qa', None)
         if x.get('ll'):
-            q = donde(*x['ll'])
+            ll = EX.get(x['id']) or x['ll']
+            q = donde(*ll)
             if q is None:
-                q = int(arbol.nearest(shapely.Point(x['ll'][1], x['ll'][0])))
+                q = int(arbol.nearest(shapely.Point(ll[1], ll[0])))
             x['q'] = q
             if x.get('la'):
                 x['qa'] = 1
@@ -384,7 +387,7 @@ def asignar(B):
             n['municipio de un solo nivel'] += 1
         else:
             n['sin barrio'] += 1
-    open(f, 'w', encoding='utf-8').write(json.dumps(D, ensure_ascii=False, separators=(',', ':')))
+    datos.guardar(D)
     print('inmuebles', dict(n), file=sys.stderr)
 
 
