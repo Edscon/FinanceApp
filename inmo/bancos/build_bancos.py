@@ -7,6 +7,7 @@ Uso: python3 build_bancos.py            lee las webs y rehace bancos.json
      python3 build_bancos.py --repasar  solo corrige y sitúa los inmuebles que ya hay
      python3 build_bancos.py --hipoges  lee solo Hipoges y cambia sus inmuebles, sin tocar los demás
 Lee zonas.json (precios medios por municipio y distrito), mapa.json (contornos) y calles.json.gz (calles.py).
+Después: python3 barrios.py --asignar (barrio de cada inmueble) y python3 fotos_bancos.py (fotos).
 """
 import collections, difflib, gzip, html, json, math, os, re, sys, time, unicodedata, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta

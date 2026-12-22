@@ -267,7 +267,7 @@ label.ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px
     <div class="marea" id="marea" hidden></div>
     <div class="chips scroll" style="margin-top:12px" role="group" aria-label="Color del mapa"><button class="chip" type="button" data-tint="n" aria-pressed="true">Inmuebles</button><button class="chip" type="button" data-tint="c" aria-pressed="false">Conflictividad</button><button class="chip" type="button" data-tint="e" aria-pressed="false">Capacidad económica</button></div>
     <div class="leg" id="leg"></div>
-    <p class="xs mut" style="margin:10px 0 0">Precio con borde continuo: dirección exacta. Borde discontinuo: ubicación aproximada, en algún punto de esa calle (Solvia no publica el número). Los precios en rojo están un 20 % o más por debajo del mercado. Calles: © colaboradores de OpenStreetMap, Overture Maps.</p>
+    <p class="xs mut" style="margin:10px 0 0">Precio con borde continuo: dirección exacta. Borde discontinuo: ubicación aproximada, en algún punto de esa calle (Solvia no publica el número), o por confirmar. Los precios en rojo están un 20 % o más por debajo del mercado. Calles: © colaboradores de OpenStreetMap, Overture Maps.</p>
     <p class="note" id="mno" hidden></p>
   </div>
 </section>
@@ -594,15 +594,16 @@ function conHTML(x){
   if(x.con==null&&!s)return BA?`<div class="blk"><h3>Barrio</h3><p class="sm" style="margin:0">El anuncio no permite saber en qué barrio está, y en ${esc(x.mun||x.lugar)} cambia mucho de uno a otro. Pide la dirección al banco y mira esa zona en el mapa, en Conflictividad.</p></div>`:'';
   const por=x.ocu?'Está ocupado o sin posesión: es el riesgo principal, sea cual sea el barrio.':s&&x.con>x.cz?'El barrio está mejor, pero la situación del inmueble no está clara o tiene inquilino protegido.':'';
   const V=s&&x.qa!==2?secZona(x.z).map(i=>BA.sec[i]).filter(f=>fin(f[8])):[],peor=V.filter(f=>f[9]<s.l||(f[9]===s.l&&f[8]<s.i)).length;
-  const donde=x.qa===2?'Todo el municipio':(s?.n||'Zona sin nombre de barrio')+(x.qa?' (aproximado)':''),nw=noticia(s);
+  const donde=x.qa===2?'Todo el municipio':(s?.n||'Zona sin nombre de barrio')+(x.qa===3?' (por confirmar)':x.qa?' (aproximado)':''),nw=noticia(s);
   return `<div class="blk"><h3>Conflictividad ${x.con!=null?`<span class="lvl c${x.con}">${CON[x.con]}</span>`:''}</h3>${por?`<p class="sm" style="margin:0 0 8px">${por}</p>`:''}
+    ${x.qa===3?'<p class="note" style="margin:0 0 10px">La calle y el punto del mapa que publica el anuncio no coinciden. Mostramos la zona menos favorable de las dos: confirma la dirección con el banco.</p>':''}
     ${kv([s&&['Barrio',donde],['Situación del inmueble',sit],s&&x.cz!=null&&['Nivel del barrio',CON[x.cz]],V.length>=8&&[`Dentro de ${x.lugar}`,`${peor?`peor que el ${nf(peor/V.length*100)} % de las zonas`:'la zona más tranquila'}`],['Viviendas de banco ocupadas en el barrio',ocTxt(x.z,x.ba)]])}
     ${s&&fin(s.es)?comp(x.qa===2?'Municipio':'Barrio',[['Robos, agresiones, daños y drogas al año, por 1.000 hab. (estimación)',nf(s.es,1),nf(c.s,1)],['Ocupaciones al año, por 10.000 hab. (estimación)',nf(s.eo*10,1),nf(c.o*10,1)]]):''}
     ${nw?`<p class="note" style="margin:10px 0 0">${nw}</p>`:''}
     ${s&&a?`<p class="xs mut" style="margin:8px 0 0">Los Mossos solo dan el dato del área policial de ${esc(a.n)}: ${esc(nf(a.s,1))} delitos por 1.000 hab., de ${esc(mesTxt(SEG.desde))} a ${esc(mesTxt(SEG.hasta))}. Lo repartimos entre sus barrios según el paro y la pobreza de cada uno, así que es orientativo. Visita la zona a distintas horas y habla con la comunidad.</p>`:!s?'<p class="xs mut" style="margin:8px 0 0">El anuncio no permite saber el barrio.</p>':''}</div>
   ${s&&fin(s.rp)?`<div class="blk"><h3>Capacidad económica <span class="lvl">${ECO[x.eco]}</span></h3>
     ${comp(x.qa===2?'Municipio':'Barrio',[['Renta neta por persona al año',eur(Math.round(s.rp)),eur(C0.rp)],fin(s.rh)&&['Renta neta por hogar al año',eur(Math.round(s.rh)),eur(C0.rh)],fin(s.po)&&['Personas en riesgo de pobreza',nf(s.po)+' %',nf(C0.po)+' %'],fin(s.pa)&&['Paro',nf(s.pa)+' %',nf(C0.par)+' %']])}
-    <p class="xs mut" style="margin:8px 0 0">${x.qa===2?'Media del municipio.':'Datos de la zona de unas 1.500 personas donde está el inmueble'+(x.qa?', situada por la calle':'')+'.'} INE: renta y pobreza de 2024, paro del censo de 2021.</p></div>`:''}`;
+    <p class="xs mut" style="margin:8px 0 0">${x.qa===2?'Media del municipio.':'Datos de la zona de unas 1.500 personas donde está el inmueble'+(x.qa===1?', situada por la calle':'')+'.'} INE: renta y pobreza de 2024, paro del censo de 2021.</p></div>`:''}`;
 }
 // tabla de dos cifras: el barrio y la media de Catalunya
 const comp=(t,rows)=>`<table class="comp"><thead><tr><td></td><th scope="col">${t}</th><th scope="col">Catalunya</th></tr></thead><tbody>${rows.filter(Boolean).map(([k,a,b])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`;
@@ -907,7 +908,7 @@ function listPop(title,L,note,zid){
 }
 function onePop(x){
   const det=[sub(x),x.m2?nf(x.m2)+' m²':'',x.hab?x.hab+' hab.':''].filter(Boolean).join(' · ');
-  return `<div class="mp"><button class="mpc" type="button" data-open="${esc(x.k)}">${x.fo?`<span class="fi" data-f="${esc(x.k)}"></span>`:''}<span class="mb"><b>${esc(eur(x.p))}</b><small>${esc(det)}</small><small>${esc(x.dir||x.lugar)}${x.la?' (ubicación aproximada)':''}${x.op?' · '+esc(nf(-x.vsm*100))+' % bajo mercado':''}</small></span></button><button class="btn" type="button" data-open="${esc(x.k)}">Ver ficha</button></div>`;
+  return `<div class="mp"><button class="mpc" type="button" data-open="${esc(x.k)}">${x.fo?`<span class="fi" data-f="${esc(x.k)}"></span>`:''}<span class="mb"><b>${esc(eur(x.p))}</b><small>${esc(det)}</small><small>${esc(x.dir||x.lugar)}${x.la?' (ubicación aproximada)':x.qa===3?' (ubicación por confirmar)':''}${x.op?' · '+esc(nf(-x.vsm*100))+' % bajo mercado':''}</small></span></button><button class="btn" type="button" data-open="${esc(x.k)}">Ver ficha</button></div>`;
 }
 function marker(pos,cls,txt,title){return LF.marker(pos,{title,icon:LF.divIcon({className:'pinw',html:`<span class="pin ${cls}">${esc(txt)}</span>`,iconSize:[0,0]})})}
 function mapPins(){
@@ -946,7 +947,7 @@ function mapPins(){
     }
     for(const {pt,w,L:g} of T){
       shown+=g.length;ML.box.push({x:pt.x-w/2,y:pt.y-15,w,h:30});
-      if(g.length===1){const x=g[0];const m=marker(x.ll,'pr'+(x.op?' op':'')+(x.la?' ap':'')+(FAV[x.k]?' fav':''),pk(x.p),sub(x)+' · '+eur(x.p)+(x.la?' · ubicación aproximada':''));m.bindPopup(onePop(x),{maxWidth:280,minWidth:240,autoPanPaddingTopLeft:[10,66]});ML.pins.addLayer(m);continue}
+      if(g.length===1){const x=g[0];const m=marker(x.ll,'pr'+(x.op?' op':'')+(x.la||x.qa===3?' ap':'')+(FAV[x.k]?' fav':''),pk(x.p),sub(x)+' · '+eur(x.p)+(x.la?' · ubicación aproximada':x.qa===3?' · ubicación por confirmar':''));m.bindPopup(onePop(x),{maxWidth:280,minWidth:240,autoPanPaddingTopLeft:[10,66]});ML.pins.addLayer(m);continue}
       const bb=LF.latLngBounds(g.map(x=>x.ll)),same=bb.getNorthEast().distanceTo(bb.getSouthWest())<25;
       const m=marker(g[0].ll,fav(g),nf(g.length),g.length+' inmuebles');
       if(same||zm>=16.5)m.bindPopup(listPop(same?(g.some(x=>x.la)?'Misma calle':'Mismo edificio'):'Inmuebles aquí',g,`${g.length} inmuebles · en el orden de la lista`),{maxWidth:310,minWidth:250,autoPanPaddingTopLeft:[10,66]});

@@ -15,12 +15,12 @@ Uso: python3 barrios.py               todo (descarga los datos la primera vez en
      python3 barrios.py --asignar     solo vuelve a situar los inmuebles de bancos.json en su sección
 Necesita: pip install pyarrow shapely requests pyshp pyproj numpy
 """
-import collections, csv, glob, io, json, os, re, sys, zipfile
+import collections, csv, glob, io, json, math, os, re, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, requests, shapely
 from shapely.geometry import shape
 from shapely.strtree import STRtree
-from build_bancos import UA, busca_calle
+from build_bancos import UA, busca_calle, calle_norm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DAT = os.path.join(HERE, '.ine')
@@ -314,7 +314,8 @@ def main():
 
 
 def asignar(B):
-    """Sección de cada inmueble: q = fila de barrios.json. qa: 1 = por la calle; 2 = todo el municipio es igual."""
+    """Sección de cada inmueble: q = fila de barrios.json. qa: 1 = por la calle; 2 = todo el municipio es igual;
+    3 = la calle y las coordenadas del anuncio caen en zonas distintas, y se toma la menos favorable."""
     import pickle
     G = pickle.load(open(os.path.join(DAT, 'geo.pkl'), 'rb'))
     S, arbol = B['sec'], STRtree([g[0] for g in G])
@@ -332,6 +333,25 @@ def asignar(B):
         i = arbol.query(shapely.Point(ln, la), predicate='within')
         return int(i[0]) if len(i) else None
 
+    def km(a, b):
+        return math.hypot((a[1] - b[1]) * 83, (a[0] - b[0]) * 111)
+
+    def dudosa(x, q):
+        """Secciones candidatas si la calle queda a más de 300 m de las coordenadas del anuncio."""
+        T = busca_calle(x['z'], x['dir']) if x.get('dir') else []
+        if not T or min(km(x['ll'], t[1:3]) - t[4] / 2000 for t in T) <= 0.3:
+            return []
+        d = set(calle_norm(x['dir'])[1].split())
+        C = [donde(t[1], t[2]) for t in T]
+        for i in zona.get(x['z'], []):   # 'Mariola' también es el barrio de La Mariola
+            c = G[i][0].centroid
+            if S[i][0] and d <= set(calle_norm(S[i][0])[1].split()) and km(x['ll'], (c.y, c.x)) < 1.5:
+                C.append(i)
+        return [i for i in C if i is not None and (S[i][9] != S[q][9] or quinta(S[i][2]) != quinta(S[q][2]))]
+
+    def quinta(v):
+        return None if v is None else sum(v >= c for c in B['renta'])
+
     for x in D['pisos']:
         x.pop('q', None), x.pop('qa', None)
         if x.get('ll'):
@@ -342,6 +362,10 @@ def asignar(B):
             if x.get('la'):
                 x['qa'] = 1
             n['por la calle' if x.get('la') else 'exactos'] += 1
+            C = [] if x.get('la') else dudosa(x, q)
+            if C:
+                x['q'], x['qa'] = max([q] + C, key=lambda i: (S[i][9], -(S[i][2] or 1e9))), 3
+                n['de ellos, con ubicación dudosa'] += 1
             continue
         # calle con varios tramos: vale si todos caen en zonas del mismo nivel
         T = [(donde(t[1], t[2]), t[4]) for t in busca_calle(x['z'], x['dir'])] if x.get('dir') else []
