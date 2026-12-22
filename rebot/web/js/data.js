@@ -2,6 +2,9 @@
 
 // skill: què fa quan toques la pantalla en ple vol. mods: avantatges propis (com una relíquia).
 // cost: espurnes per desbloquejar-lo.
+// Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
+export const VERSION = '1.0.0';
+
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.' },
   guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 4, atk: 10, speed: 1.1, cost: 80, trail: '#ffb27a', skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.05 } }, desc: 'Ràpida i fràgil. Cada rebot suma un 20 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.' },

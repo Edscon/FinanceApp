@@ -497,11 +497,13 @@ export function init(o) {
   Object.assign(opts, o);
   if (typeof window === 'undefined') return;
   for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, unlock, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    if (!eng) return;
-    if (document.hidden) eng.ctx.suspend().catch(() => {});
-    else eng.ctx.resume().catch(() => {});
-  });
+  document.addEventListener('visibilitychange', () => sleep(document.hidden));
+}
+
+// Atura o reprèn tot el so (quan el joc queda amagat)
+export function sleep(on) {
+  if (!eng) return;
+  (on ? eng.ctx.suspend() : eng.ctx.resume()).catch(() => {});
 }
 
 export function setOptions(o) {

@@ -8,7 +8,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const apk = path.resolve(process.argv[2] || path.join(__dirname, '..', 'android', 'dist', 'rebot-0.9.0.apk'));
+const dist = path.join(__dirname, '..', 'android', 'dist');
+const built = fs.existsSync(dist) ? fs.readdirSync(dist).filter((f) => f.endsWith('.apk')).sort() : [];
+const apk = path.resolve(process.argv[2] || path.join(dist, built[built.length - 1] || 'rebot.apk'));
 const shotFile = process.argv[3];
 // Els mateixos tipus que MainActivity.java
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', ico: 'image/x-icon' };

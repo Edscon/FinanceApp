@@ -10,6 +10,11 @@ SDK=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 OUT=build
 VERSION=$(grep -o 'versionName="[^"]*"' AndroidManifest.xml | cut -d'"' -f2)
 APK=dist/rebot-$VERSION.apk
+WEB_VERSION=$(grep -o "VERSION = '[^']*'" ../web/js/data.js | cut -d"'" -f2)
+if [ "$VERSION" != "$WEB_VERSION" ]; then
+  echo "La versió del manifest ($VERSION) i la del joc ($WEB_VERSION) no coincideixen" >&2
+  exit 1
+fi
 
 rm -rf "$OUT"
 mkdir -p "$OUT/assets/web" "$OUT/classes" "$OUT/gen" dist

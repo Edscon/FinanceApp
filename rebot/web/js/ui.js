@@ -3,7 +3,7 @@ import { shape, rng } from './ink.js';
 import { icon } from './icons.js';
 import { RELIC, RARITY } from './relics.js';
 import { SPRITES } from './art.js';
-import { HEROES } from './data.js';
+import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
 import * as A from './audio.js';
 
@@ -434,8 +434,9 @@ function hubRefresh(flash = null) {
   c.mid.textContent = '';
   c.list = null;
   if (!c.tab) {
+    // Qui ja ha obert la fondària no necessita el consell de com es llança: el selector n'ocupa el lloc
     if (save.depth > 0) c.mid.append(levelPicker(c));
-    if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
+    else if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
     return;
   }
   const herois = c.tab === 'herois';
@@ -611,7 +612,7 @@ export function settings(o) {
   };
   body.append(button(o.run ? 'Continua' : 'Torna', done(o.onClose)));
   if (o.run) body.append(sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit)));
-  else body.append(sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset)));
+  else body.append(sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset)), el('p', 'versio', `Rebot ${VERSION}`));
   show(body, 'fosc').back = done(o.onClose);
 }
 

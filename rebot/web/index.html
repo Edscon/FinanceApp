@@ -2,17 +2,53 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b0b0e">
 <title>Rebot</title>
+<meta name="claude:search" content="Rebot és un joc roguelike de sales i rebots. Arrossegues l'heroi enrere i el deixes anar perquè reboti per la sala i colpegi els enemics; després ells ataquen on han avisat. Tres zones amb cap final, relíquies, quatre herois i millores permanents. Dibuix fosc de tinta fet a mà. Es juga amb el dit o el ratolí, en vertical.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
   <canvas id="game"></canvas>
   <div id="ui"></div>
-  <div id="carrega"><div class="marca">Rebot</div><div class="barra"><i></i></div></div>
+  <div id="carrega"><div class="marca">Rebot</div><div class="barra"><i></i></div><p class="avis" hidden></p></div>
 </div>
+<script>
+// Si el joc no arrenca (navegador massa antic, un fitxer que falta), ho diu en lloc de quedar-se carregant
+(function () {
+  var detail = '';
+  function note(text) {
+    if (!detail && text) detail = String(text).slice(0, 140);
+  }
+  window.addEventListener('error', function (e) {
+    var el = e.target;
+    if (el && el !== window && (el.src || el.href)) note('No es pot llegir ' + (el.src || el.href).split('/').pop());
+    else note(e.message);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    note(e.reason && e.reason.message ? e.reason.message : e.reason);
+  });
+  function check() {
+    var splash = document.getElementById('carrega');
+    if (!splash || /fora/.test(splash.className)) return; // el joc ja ha arrencat
+    if (window.rebotViu && !detail) {
+      setTimeout(check, 3000); // encara prepara els dibuixos (telèfon lent)
+      return;
+    }
+    var p = splash.querySelector('.avis');
+    p.textContent = 'No s\u2019ha pogut obrir el joc. Actualitza \u00abAndroid System WebView\u00bb o el navegador i torna-ho a provar.';
+    if (detail) {
+      var small = document.createElement('small');
+      small.textContent = detail;
+      p.appendChild(small);
+    }
+    p.hidden = false;
+    splash.className = 'error';
+  }
+  setTimeout(check, 8000);
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

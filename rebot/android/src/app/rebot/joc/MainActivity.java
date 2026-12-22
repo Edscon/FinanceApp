@@ -147,14 +147,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
         web.resumeTimers();
+        web.onResume();
+        web.evaluateJavascript("window.rebotTorna&&window.rebotTorna()", null);
         immersive();
     }
 
     @Override
     protected void onPause() {
-        // La pàgina rep l'avís que queda amagada: el joc es posa en pausa i el so calla
+        // El joc es posa en pausa i el so calla (la pàgina també rep l'avís que queda amagada)
+        web.evaluateJavascript("window.rebotAmaga&&window.rebotAmaga()", null);
         web.onPause();
         web.pauseTimers();
         super.onPause();
@@ -162,7 +164,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        ((android.view.ViewGroup) web.getParent()).removeView(web);
+        if (web.getParent() != null) ((android.view.ViewGroup) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
     }

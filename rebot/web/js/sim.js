@@ -977,7 +977,7 @@ export function settle(s, max = 240 * 30) {
 export function clone(s) {
   const ev = s.events;
   s.events = [];
-  const c = structuredClone(s);
+  const c = typeof structuredClone === 'function' ? structuredClone(s) : JSON.parse(JSON.stringify(s)); // navegadors d'abans del 2022
   s.events = ev;
   c.rec = false;
   return c;

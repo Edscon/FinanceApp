@@ -2,7 +2,7 @@
   "titol": "Rebot",
   "subtitol": "Roguelike de fona i rebots per a Android. Seguiment del desenvolupament, fase a fase.",
   "actualitzat": "22 de desembre de 2026",
-  "joc_url": "",
+  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
   "fases": [
     {
       "nom": "Disseny i direcció d'art",
@@ -273,18 +273,16 @@
     {
       "nom": "Aplicació Android",
       "estat": "fet",
-      "resum": "El joc empaquetat com a aplicació Android instal·lable (APK de 368 KB), amb icona pròpia i represa de partida.",
+      "resum": "El joc empaquetat com a aplicació Android instal·lable (APK de 371 KB), amb icona pròpia i represa de partida.",
       "fet": [
-        "Aplicació Android: un APK de 368 KB que porta tot el joc a dins i funciona sense connexió. Demana un sol permís, el de vibració.",
+        "Aplicació Android: un APK de 371 KB que porta tot el joc a dins i funciona sense connexió. Demana un sol permís, el de vibració.",
         "Pantalla completa en vertical, sense barres del sistema, i la pantalla no s'apaga mentre jugues.",
         "El botó «enrere» del telèfon tanca panells i posa la pausa; des del campament, surt del joc.",
         "Si surts de l'aplicació, el joc es posa en pausa i el so calla. Si Android la tanca a mitja partida, en tornar a obrir-la es reprèn a la sala on eres.",
         "Icona feta amb l'art del joc, en format adaptatiu (cada telèfon la retalla a la seva manera).",
         "Si el telèfon va just, el joc baixa sol la resolució del dibuix per mantenir la fluïdesa.",
         "Es construeix amb un sol script (android/build.sh), sense Android Studio. Funciona a partir d'Android 7.",
-        "Comprovat: l'APK és vàlid i està signat, i el joc de dins arrenca, es juga amb el dit, desa el progrés i no demana res a Internet, provat en un navegador amb mida i tacte de telèfon.",
-        "Límit conegut: en aquest entorn no hi ha cap telèfon ni emulador, així que l'aplicació no s'ha pogut executar en un dispositiu real. Cal instal·lar-la en un Android per confirmar rendiment, so i vibració.",
-        "L'APK va signat amb una clau de proves, vàlida per instal·lar-lo a mà. Per publicar-lo a Google Play caldria una clau pròpia."
+        "Comprovat: l'APK és vàlid i està signat, i el joc de dins arrenca, es juga amb el dit, desa el progrés i no demana res a Internet, provat en un navegador amb mida i tacte de telèfon."
       ],
       "captures": [
         {
@@ -303,10 +301,34 @@
     },
     {
       "nom": "Prova final i lliurament",
-      "estat": "en_curs",
-      "resum": "Repàs complet, correccions i versió per instal·lar.",
-      "fet": [],
-      "captures": []
+      "estat": "fet",
+      "resum": "Repàs complet en diverses mides de pantalla, xarxes de seguretat i lliurament de la versió 1.0.0.",
+      "fet": [
+        "Versió 1.0.0. L'APK és a la carpeta rebot/lliurament del repositori, i el joc també es pot jugar des del navegador amb l'enllaç de dalt.",
+        "Repàs pantalla per pantalla en un mòbil petit (360×640), un de llarg (412×915) i una tauleta (800×1280). Corregit: en mòbils curts el selector de fondària tapava part del campament, i les llistes llargues no deixaven veure que continuen.",
+        "Si el joc no pot arrencar (navegador del sistema massa antic, un fitxer que falta), ara ho diu amb un missatge clar en lloc de quedar-se carregant.",
+        "Si un fotograma falla, el joc continua en lloc de quedar-se congelat.",
+        "L'aplicació avisa el joc quan s'amaga i quan torna: pausa i silenci garantits en sortir, encara que l'avís del navegador no arribés.",
+        "Revisat el codi de l'aplicació contra el codi font del WebView d'Android: servir el joc des de dins de l'APK funciona sense permís d'Internet, i res no pot sortir a la xarxa.",
+        "Rendiment: el càlcul de cada fotograma costa uns 2 ms a la màquina de proves, en una sala plena. El cost de dibuixar depèn de la gràfica del telèfon i aquí no es pot mesurar; per això el joc baixa sol la resolució si va lent.",
+        "Totes les proves passen sobre la versió final: 16 proves de regles, 21 recorreguts automàtics al navegador, la prova del joc empaquetat dins l'APK, les proves de robustesa i partides senceres jugades per bots.",
+        "Pendent, i només es pot fer amb un telèfon: instal·lar l'APK en un Android real. Des d'aquest entorn no hi ha telèfon ni emulador, així que l'aplicació no s'ha executat mai en un dispositiu. És el primer que cal comprovar.",
+        "L'APK va signat amb una clau de proves, vàlida per instal·lar-lo a mà. Una versió futura signada amb una altra clau obligaria a desinstal·lar l'anterior (i es perdria el progrés). Per publicar a Google Play cal una clau pròpia."
+      ],
+      "captures": [
+        {
+          "fitxer": "shots/37-mobil-petit.jpg",
+          "peu": "Mòbil petit (360×640): el selector de fondària ja no tapa el campament."
+        },
+        {
+          "fitxer": "shots/38-tauleta.jpg",
+          "peu": "Tauleta (800×1280): la sala es manté centrada i proporcionada."
+        },
+        {
+          "fitxer": "shots/39-versio.jpg",
+          "peu": "Ajustos, amb la versió del joc."
+        }
+      ]
     }
   ]
 }

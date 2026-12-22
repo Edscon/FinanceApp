@@ -23,6 +23,7 @@ Dibuix a tinta fet a mà: traç negre irregular, grisos apagats i un sol color q
 | `web/js/ui.js` | Campament (herois, millores, ajustos) i panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
 | `web/js/main.js` | Bucle principal, tacte i connexió entre totes les peces |
 | `android/` | L'aplicació Android: una sola pantalla que mostra el joc, i l'script que en fa l'APK |
+| `lliurament/` | L'APK de la versió lliurada, llest per instal·lar |
 | `tools/` | Eines: bots de prova, captures de pantalla i generador de la web de seguiment |
 | `seguiment/` | Web de seguiment de les fases (`fases.json` és la font) |
 
@@ -49,12 +50,15 @@ Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla`, `?m
 apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23   # un sol cop (Debian/Ubuntu), més un JDK
 android/build.sh                                                                  # → android/dist/rebot-<versió>.apk
 node tools/apk-prova.cjs                                                          # obre el joc de dins l'APK en un navegador de mida mòbil
+node tools/robustesa.cjs                                                          # què passa si falta un fitxer, falla un fotograma o l'aplicació s'amaga
 node tools/icona.cjs                                                              # torna a dibuixar la icona amb l'art del joc
 ```
 
 L'aplicació (`android/src/.../MainActivity.java`) és un WebView a pantalla completa. Els fitxers de `web/` van dins l'APK i se serveixen des d'una adreça interna (`https://rebot.joc/`), sense xarxa: així els mòduls, el desat i el so funcionen igual que al navegador. El botó «enrere» crida `window.rebotBack()`.
 
-- Funciona a partir d'Android 7 (API 24).
+- Funciona a partir d'Android 7 (API 24). Demana un sol permís, el de vibració: sense permís d'Internet, res no pot sortir a la xarxa.
+- La versió s'escriu a dos llocs que han de coincidir (`android/AndroidManifest.xml` i `VERSION` a `web/js/data.js`); `build.sh` s'atura si no coincideixen.
+- Per instal·lar-lo: copia l'APK al telèfon, obre'l i accepta instal·lar aplicacions d'aquest origen.
 - L'APK se signa amb una clau de proves que es crea al primer `build.sh` (`android/debug.keystore`, fora del repositori). Serveix per instal·lar-lo a mà. Un APK signat amb una altra clau no s'instal·la a sobre de l'anterior: cal desinstal·lar primer, i es perd el progrés. Per publicar a Google Play cal una clau pròpia.
 - No s'ha provat en cap telèfon: l'entorn on s'ha construït no en té. `tools/apk-prova.cjs` comprova el joc empaquetat, no el codi Java.
 

@@ -357,6 +357,8 @@ button {
   background: linear-gradient(to top, #0b0a0d 72%, rgba(11, 10, 13, 0));
   pointer-events: auto;
 }
+/* Amb una pestanya oberta, la barra de baix continua el fons del panell (sense deixar veure la sala) */
+.camp.panell .baix { background: linear-gradient(to top, #0b0a0d 72%, rgba(9, 8, 11, 0.94)); }
 .pestanya {
   display: flex;
   flex-direction: column;
@@ -385,7 +387,14 @@ button {
 .camp .cap { flex: none; margin-bottom: calc(var(--u) * 8); }
 .camp .cap .titol { font-size: calc(var(--u) * 32); }
 .camp .cap .sub { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 12.5); }
-.camp .rotlle { flex: 1; gap: calc(var(--u) * 6); padding-bottom: calc(var(--u) * 10); }
+/* La llista s'esvaeix a baix: en pantalles curtes es veu que continua */
+.camp .rotlle {
+  flex: 1;
+  gap: calc(var(--u) * 6);
+  padding-bottom: calc(var(--u) * 22);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--u) * 20), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--u) * 20), transparent);
+}
 .camp .carta {
   flex: none;
   opacity: 1;
@@ -487,6 +496,7 @@ button {
 
 .ajustos .resum { gap: calc(var(--u) * 4); padding: calc(var(--u) * 12) calc(var(--u) * 20); }
 .ajustos .fila { min-height: calc(var(--u) * 34); }
+.ajustos .versio { margin: calc(var(--u) * 2) 0 0; text-align: center; font-size: calc(var(--u) * 10.5); color: #6b665f; }
 .fila.commuta { width: 100%; cursor: pointer; color: var(--text); font-size: calc(var(--u) * 16); }
 .interruptor {
   position: relative;
@@ -530,6 +540,22 @@ button {
   transition: opacity 0.4s ease;
 }
 #carrega.fora { opacity: 0; pointer-events: none; }
+#carrega.error .barra { display: none; }
+#carrega .avis {
+  margin: 0;
+  max-width: calc(var(--u) * 270);
+  text-align: center;
+  font-size: calc(var(--u) * 14);
+  line-height: 1.45;
+  color: var(--text);
+}
+#carrega .avis small {
+  display: block;
+  margin-top: calc(var(--u) * 10);
+  font-size: calc(var(--u) * 10.5);
+  color: var(--apagat);
+  overflow-wrap: anywhere;
+}
 #carrega .marca { font-size: calc(var(--u) * 76); }
 #carrega .barra {
   width: calc(var(--u) * 150);

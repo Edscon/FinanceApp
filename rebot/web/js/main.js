@@ -14,6 +14,7 @@ import * as A from './audio.js';
 import * as SONS from './sons.js';
 import { RW } from './scene.js';
 
+window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
 const q = new URLSearchParams(location.search);
 const cv = document.getElementById('game');
 const v = createView(cv);
@@ -952,13 +953,20 @@ function watchSpeed(raw) {
 }
 
 function frame(now) {
+  requestAnimationFrame(frame); // primer de tot: si un fotograma falla, el joc no es queda congelat
   const raw = (now - last) / 1000 || 0;
   const dt = Math.min(0.05, raw);
   last = now;
   watchSpeed(raw);
   if (!manual) tick(dt);
-  requestAnimationFrame(frame);
 }
+
+// L'aplicació Android avisa quan s'amaga i quan torna (a més de l'avís del navegador, per si no arribés)
+window.rebotAmaga = () => {
+  A.sleep(true);
+  openPause();
+};
+window.rebotTorna = () => A.sleep(false);
 
 // Botó «enrere» d'Android: tanca panells o posa la pausa. Retorna false si l'aplicació ha de sortir.
 window.rebotBack = () => {
