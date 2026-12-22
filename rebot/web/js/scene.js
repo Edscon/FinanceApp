@@ -196,6 +196,44 @@ export function paintPit(ctx, pit, t) {
   ink(ctx, pts, { w: 1, seed, closed: true, amp: 0.4 });
 }
 
+// Bassal de lava: crosta fosca amb vetes que brillen
+export function paintLava(ctx, lv) {
+  const seed = lv.seed || 5;
+  const ry = lv.r * 0.88;
+  const pts = curve(oval(lv.x, lv.y, lv.r, ry, seed, 0.13, 12), true, 1.2);
+  glow2(ctx, lv.x, lv.y, lv.r * 1.7, 'rgba(4,3,8,0.5)');
+  ctx.save();
+  trace(ctx, pts, true);
+  const g = ctx.createRadialGradient(lv.x - lv.r * 0.15, lv.y - ry * 0.2, 1, lv.x, lv.y, lv.r);
+  g.addColorStop(0, '#ffb45c');
+  g.addColorStop(0.5, '#e4521f');
+  g.addColorStop(1, '#84200f');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.clip();
+  const R = rng(seed + 3);
+  // Plaques de crosta refredada
+  for (let i = 0; i < 7; i++) {
+    const a = R() * Math.PI * 2;
+    const d = lv.r * (0.35 + R() * 0.6);
+    const crust = curve(oval(lv.x + Math.cos(a) * d, lv.y + Math.sin(a) * d * 0.88, 2.4 + R() * 3.4, 1.6 + R() * 2.2, seed + i, 0.25, 7), true, 1);
+    trace(ctx, crust, true);
+    ctx.fillStyle = 'rgba(46,18,14,0.72)';
+    ctx.fill();
+    ink(ctx, crust, { w: 0.35, seed: seed + i, closed: true, alpha: 0.7, passes: 1 });
+  }
+  // Vetes clares
+  for (let i = 0; i < 4; i++) {
+    const x = lv.x + (R() - 0.5) * lv.r * 1.2;
+    const y = lv.y + (R() - 0.5) * ry * 1.1;
+    ink(ctx, curve([[x - 3 - R() * 3, y + (R() - 0.5) * 2], [x, y + (R() - 0.5) * 2.4], [x + 3 + R() * 3, y + (R() - 0.5) * 2]], false, 1), { w: 0.55, seed: seed + 20 + i, closed: false, color: '#ffe3a6', alpha: 0.75, passes: 1 });
+  }
+  ctx.restore();
+  // Vora de pedra cremada
+  ink(ctx, pts, { w: 2.2, seed: seed + 1, closed: true, amp: 0.5, color: '#2a1614', alpha: 0.85, passes: 1 });
+  ink(ctx, pts, { w: 0.9, seed, closed: true, amp: 0.4 });
+}
+
 function glow2(ctx, x, y, r, color) {
   const g = ctx.createRadialGradient(x, y, r * 0.4, x, y, r);
   g.addColorStop(0, color);

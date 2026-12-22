@@ -120,7 +120,7 @@
         },
         {
           "fitxer": "shots/14-cap-final.jpg",
-          "peu": "Cap final de la Cripta, amb la seva barra de vida."
+          "peu": "Entrada al cap final de la Cripta: la Campana Vella."
         },
         {
           "fitxer": "shots/15-zona-nova.jpg",
@@ -134,14 +134,45 @@
     },
     {
       "nom": "Zones i caps finals",
-      "estat": "en_curs",
-      "resum": "Tres zones amb enemics propis i un cap final a cadascuna.",
-      "fet": [],
-      "captures": []
+      "estat": "fet",
+      "resum": "Cada zona té els seus enemics, el seu perill al terra i un cap final diferent.",
+      "fet": [
+        "Pantà. Gripau: el seu rauc colpeja un anell; a tocar d'ell o ben lluny no et fa res. Bolet: el núvol d'espores creix cada torn fins que el colpeges. Cargol: la closca atura els cops directes i s'ha d'estampar contra parets o altres enemics; llisca com un disc.",
+        "Brasa. Bomba: s'acosta amb un compte enrere i esclata; si la mates abans, l'explosió fa mal als enemics que té a prop. Espinós: un torn treu les punxes (si el toques et fas mal) i el següent descansa.",
+        "Un perill propi per zona. Cripta: plaques de punxes que piquen un torn sí i un no, a tu i als enemics. Pantà: bolets verds que et tornen el rebot amb més força. Brasa: bassals de lava on no et pots aturar.",
+        "Cap final de la Cripta, la Campana Vella: toc curt (allunya't), toc llarg (acosta-t'hi), crida ratpenats i envesteix.",
+        "Cap final del Pantà, la Flor del Fang: arrelada, llança arrels en ventall, llavors que es tornen llotets i un núvol d'espores.",
+        "Cap final de la Brasa, el Forjador: cop de martell que escampa foc, raigs en creu, envestida amb rastre de foc i bombes.",
+        "Els tres caps s'enfurismen quan els queda mitja vida. Cada zona té també el seu elit: banyut, gripau vell i espinós gros.",
+        "Consells curts a peu de pantalla les dues primeres vegades que surt cada enemic o perill nou.",
+        "Nou proves automàtiques de les regles noves, i els bots continuen completant partides senceres sense errors."
+      ],
+      "captures": [
+        {
+          "fitxer": "shots/17-panta.jpg",
+          "peu": "Pantà: cargols, llot, bolet amb el seu núvol i l'anell del gripau."
+        },
+        {
+          "fitxer": "shots/18-brasa.jpg",
+          "peu": "Brasa: lava, una bomba amb el compte a 2 i un espinós amb les punxes fora."
+        },
+        {
+          "fitxer": "shots/19-campana.jpg",
+          "peu": "La Campana Vella anuncia el toc llarg: l'únic lloc segur és a prop."
+        },
+        {
+          "fitxer": "shots/20-flor.jpg",
+          "peu": "La Flor del Fang i les seves arrels."
+        },
+        {
+          "fitxer": "shots/21-forjador.jpg",
+          "peu": "El Forjador: raigs en creu, foc a terra i bombes."
+        }
+      ]
     },
     {
       "nom": "Progressió permanent",
-      "estat": "pendent",
+      "estat": "en_curs",
       "resum": "Campament entre partides: herois per desbloquejar i millores que es paguen amb la moneda del joc.",
       "fet": [],
       "captures": []

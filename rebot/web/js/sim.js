@@ -1,7 +1,7 @@
 // sim.js — simulació pura del combat (sense DOM). L'estat només conté dades:
 // es pot clonar amb structuredClone, desar en JSON i executar fora del navegador.
 import { RW, RH } from './scene.js';
-import { ENEMIES, PROPS, HEROES } from './data.js';
+import { ENEMIES, PROPS, HEROES, TRAPS } from './data.js';
 import { aiOf } from './ai.js';
 import { BASE_MODS } from './relics.js';
 
@@ -60,6 +60,7 @@ export function createRoom(spec) {
   const mods = { ...BASE_MODS, ...(spec.mods || {}) };
   const s = {
     kind: spec.kind || 'combat',
+    scale: spec.scale || 1, // multiplicador de vida dels enemics de la zona
     mods,
     shield: 0,
     extra: 0,
@@ -105,6 +106,10 @@ export function createRoom(spec) {
   s.shield = s.mods.shield;
   s.extra = s.mods.extra;
   for (const p of spec.props || []) addProp(s, p.type, p.x, p.y);
+  for (const t of spec.traps || []) {
+    const d = TRAPS[t.kind];
+    s.hazards.push({ kind: t.kind, shape: 'circle', x: t.x, y: t.y, r: t.r || d.r, dmg: d.dmg, hurts: d.hurts, period: d.period, phase: t.phase || 0, hot: !!d.hot, perm: true, seed: t.seed || 0 });
+  }
   for (const e of spec.enemies || []) spawn(s, e.type, e.x, e.y, e);
   planAll(s);
   if (!s.enemies.length) {
@@ -136,9 +141,10 @@ export function spawn(s, type, x, y, o = {}) {
     vy: 0,
     r: d.r,
     mass: d.mass,
-    hp: o.hp ?? d.hp,
-    maxHp: o.hp ?? d.hp,
+    hp: o.hp ?? Math.round(d.hp * s.scale),
+    maxHp: o.hp ?? Math.round(d.hp * s.scale),
     fly: !!d.fly,
+    hot: !!d.hot,
     boss: !!o.boss,
     alive: true,
     stun: 0,
@@ -278,6 +284,10 @@ export function zoneAbs(e, z) {
 
 export function inZone(z, x, y) {
   if (z.shape === 'circle') return hyp(x - z.x, y - z.y) < z.r;
+  if (z.shape === 'ring') {
+    const d = hyp(x - z.x, y - z.y);
+    return d > z.r0 && d < z.r1;
+  }
   if (z.shape === 'band') {
     const cx = Math.cos(z.ang);
     const cy = Math.sin(z.ang);
@@ -297,8 +307,13 @@ export function threats(s) {
     if (!e.alive || !e.intent || e.stun > 0) continue;
     for (const z of e.intent.zones || []) out.push({ ...zoneAbs(e, z), id: e.id, kind: e.intent.kind, dmg: e.intent.dmg || 1 });
   }
-  for (const hz of s.hazards) if (hz.dmg) out.push({ ...hz, id: -1, kind: hz.kind });
+  for (const hz of s.hazards) if (hz.dmg && armed(s, hz)) out.push({ ...hz, id: -1, kind: hz.kind });
   return out;
+}
+
+// Un perill amb període només pica un torn de cada dos
+export function armed(s, hz) {
+  return !hz.period || hz.period < 2 || (s.turn + hz.phase) % hz.period === 0;
 }
 
 export function danger(s, x, y) {
@@ -315,7 +330,9 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
   e.hitAt = s.time;
   if (s.shot) s.shot.dmg += dmg;
   emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: e.hp <= 0 });
-  if (e.hp <= 0) kill(s, e, src);
+  if (e.hp <= 0) return kill(s, e, src);
+  const ai = aiOf(ENEMIES[e.type].ai);
+  if (ai.hurt) ai.hurt(e, s, api, src);
 }
 
 function reward(s, e) {
@@ -353,14 +370,15 @@ export function heal(s, n) {
 // Ona que fa mal a tots els enemics d'un radi
 function burst(s, x, y, r, dmg, what) {
   emit(s, { t: 'burst', x, y, r, what });
-  for (const e of s.enemies) {
+  const push = s.phase === 'flight' ? 110 : 0; // fora del vol ningú no es mou
+  for (const e of s.enemies.slice()) {
     if (!e.alive) continue;
     const d = hyp(e.x - x, e.y - y);
     if (d > r + e.r) continue;
     const nx = (e.x - x) / (d || 1);
     const ny = (e.y - y) / (d || 1);
-    e.vx += (nx * 110) / e.mass;
-    e.vy += (ny * 110) / e.mass;
+    e.vx += (nx * push) / e.mass;
+    e.vy += (ny * push) / e.mass;
     hurt(s, e, dmg, what, -nx, -ny);
   }
 }
@@ -386,7 +404,7 @@ function bonk(s, e, nx, ny, what) {
   e.bonkAt = s.time;
   if (e.mass < P.stunMass) e.stun = Math.max(e.stun, 1);
   emit(s, { t: 'bonk', id: e.id, x: e.x - nx * e.r, y: e.y - ny * e.r, nx, ny, what, stun: e.stun > 0 });
-  hurt(s, e, Math.max(1, Math.round(s.hero.atk * P.bonkDmg * s.mods.bonk)), 'bonk', nx, ny);
+  hurt(s, e, Math.max(1, Math.round(s.hero.atk * P.bonkDmg * s.mods.bonk * (ENEMIES[e.type].bonk || 1))), 'bonk', nx, ny);
 }
 
 function smash(s, p) {
@@ -489,6 +507,7 @@ function stepFlight(s, dt) {
           boom(s, p);
         } else {
           if (c.v > 20) rebound(s, p.x + c.nx * p.r, p.y + c.ny * p.r, c, p.type);
+          if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
           if (d.use && c.v > 4 && !(d.once && p.used)) {
             if (d.heal && h.hp >= h.maxHp) {
               if (!sh.told) emit(s, { t: 'full', id: p.id, x: p.x, y: p.y });
@@ -521,7 +540,8 @@ function stepFlight(s, dt) {
   let moving = false;
   for (const e of s.enemies) {
     if (!e.alive || (!e.vx && !e.vy)) continue;
-    const esp = slow(e, P.eDecel, P.eDrag, dt);
+    const sl = ENEMIES[e.type].slide || 1;
+    const esp = slow(e, P.eDecel * sl, P.eDrag * sl, dt);
     if (esp < P.eStop) {
       e.vx = e.vy = 0;
       continue;
@@ -540,6 +560,7 @@ function stepFlight(s, dt) {
         if (c && c.v > P.bonkV) {
           if (d.boom) boom(s, p);
           else bonk(s, e, c.nx, c.ny, p.type);
+          if (d.bump && e.alive) emit(s, { t: 'bump', id: p.id, x: p.x, y: p.y, nx: c.nx, ny: c.ny });
         }
       } else if (d.breakable && hyp(e.x - p.x, e.y - p.y) < e.r + p.r) smash(s, p);
       if (!e.alive) break;
@@ -558,6 +579,17 @@ function stepFlight(s, dt) {
     h.vx = h.vy = 0;
     endFlight(s);
   }
+}
+
+// Bolet saltador: torna el cop amb més força
+function bump(s, b, p, c, kick) {
+  const sp = hyp(b.vx, b.vy);
+  const want = Math.min(Math.max(sp + kick * 0.5, kick * 1.6), P.v0 * 1.05);
+  if (sp > 0 && want > sp) {
+    b.vx *= want / sp;
+    b.vy *= want / sp;
+  }
+  emit(s, { t: 'bump', id: p.id, x: p.x, y: p.y, nx: c.nx, ny: c.ny });
 }
 
 function addRebot(s) {
@@ -607,7 +639,15 @@ function heroVsEnemies(s, sp) {
     const rel = vn - (e.vx * nx + e.vy * ny);
     if (s.time - (e.ghostAt || -9) < 0.4) continue;
     if (rel < -1 && sp > P.stopV) {
-      if (s.time - e.hitAt > P.hitCd) {
+      if (spiky(e)) {
+        // Punxes fora: qui el toca es fa mal, i ell ni se n'adona
+        if (e.prick !== s.stats.shots) {
+          e.prick = s.stats.shots;
+          emit(s, { t: 'prick', id: e.id, x: h.x - nx * h.r, y: h.y - ny * h.r });
+          damageHero(s, 1, e.type, e);
+          if (s.phase !== 'flight') return;
+        }
+      } else if (s.time - e.hitAt > P.hitCd) {
         const dmg = heroDmg(s, e);
         sh.hits++;
         s.stats.hits++;
@@ -629,15 +669,20 @@ function heroVsEnemies(s, sp) {
           e.ghostAt = s.time;
           continue;
         }
-        const kv = (sp * P.knock * s.mods.knock) / e.mass;
-        e.vx -= nx * kv;
-        e.vy -= ny * kv;
+        if (!ENEMIES[e.type].rooted) {
+          const kv = (sp * P.knock * s.mods.knock) / e.mass;
+          e.vx -= nx * kv;
+          e.vy -= ny * kv;
+        }
         e.face = nx > 0 ? 1 : -1;
       }
       if (vn < 0) {
         h.vx -= (1 + P.hitRest) * vn * nx;
         h.vy -= (1 + P.hitRest) * vn * ny;
       }
+      h.x = e.x + nx * R;
+      h.y = e.y + ny * R;
+    } else if (ENEMIES[e.type].rooted) {
       h.x = e.x + nx * R;
       h.y = e.y + ny * R;
     } else {
@@ -658,7 +703,13 @@ export function heroDmg(s, e, rebots = s.shot.rebots, first = s.shot.first) {
   if (e.stun > 0) d *= s.mods.stunBonus;
   if (h.hp <= 2) d *= s.mods.lastStand;
   if (s.shot) s.shot.first = false;
+  d *= ENEMIES[e.type].armor || 1;
   return Math.max(1, Math.round(d));
+}
+
+// Té les punxes fora ara mateix?
+export function spiky(e) {
+  return !!e.mem.spikes && e.stun <= 0 && e.alive;
 }
 
 function enemyPairs(s) {
@@ -725,15 +776,22 @@ function endFlight(s) {
   const acts = [];
   let t = 0.22;
   for (const e of s.enemies) {
-    if (e.stun > 0 || !e.intent || e.intent.kind === 'rest') continue;
+    if (e.stun > 0 || !e.intent || !(e.intent.zones || e.intent.act)) continue;
     acts.push({ t, id: e.id });
     t += 0.13;
   }
   s.ep = { t: 0, stage: 0, i: 0, acts, end: t + 0.2 };
   for (const hz of s.hazards) {
+    if (!armed(s, hz)) continue;
+    if (hz.perm) emit(s, { t: 'trap', kind: hz.kind, x: hz.x, y: hz.y, r: hz.r });
     if (hz.dmg && inZone(hz, s.hero.x, s.hero.y)) {
       emit(s, { t: 'burn', x: s.hero.x, y: s.hero.y, kind: hz.kind });
       damageHero(s, hz.dmg, hz.kind);
+    }
+    if (!hz.hurts) continue;
+    for (const e of s.enemies.slice()) {
+      if (!e.alive || e.fly || (hz.hot && ENEMIES[e.type].hot) || !inZone(hz, e.x, e.y)) continue;
+      hurt(s, e, Math.round(hz.hurts * s.scale), hz.kind);
     }
   }
 }
@@ -762,7 +820,7 @@ function stepEnemy(s, dt) {
     }
   } else if (ep.t >= 0.34) {
     planAll(s);
-    for (let i = s.hazards.length - 1; i >= 0; i--) if (--s.hazards[i].turns <= 0) s.hazards.splice(i, 1);
+    for (let i = s.hazards.length - 1; i >= 0; i--) if (!s.hazards[i].perm && --s.hazards[i].turns <= 0) s.hazards.splice(i, 1);
     sweep(s);
     s.ep = null;
     s.turn++;
@@ -827,6 +885,7 @@ export function free(s, e, x, y) {
   if (e.fly) return true;
   for (const p of s.props) if (p.alive && hyp(x - p.x, y - p.y) < e.r + p.r + 1) return false;
   for (const pit of s.pits) if (inPit(pit, x, y, 1 + (e.r + 2) / Math.min(pit.rx, pit.ry))) return false;
+  for (const hz of s.hazards) if (hz.perm && !(hz.hot && e.hot) && hyp(x - hz.x, y - hz.y) < hz.r + e.r * 0.5) return false;
   return true;
 }
 
@@ -840,7 +899,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, spawn, damageHero, emit, hazard, heal, burst, RW, RH };
+const api = { rand, randInt, spot, free, spawn, damageHero, emit, hazard, heal, burst, kill, RW, RH };
 
 // ---------- Bucle ----------
 
@@ -906,6 +965,14 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       if (!c) continue;
       if (d.boom) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r };
       else {
+        if (d.bump && c.v > 20) {
+          const sp2 = hyp(b.vx, b.vy);
+          const want = Math.min(Math.max(sp2 + d.bump * 0.5, d.bump * 1.6), P.v0 * 1.05);
+          if (sp2 > 0 && want > sp2) {
+            b.vx *= want / sp2;
+            b.vy *= want / sp2;
+          }
+        }
         pts.push([b.x, b.y]);
         bounces++;
       }
@@ -915,7 +982,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
         if (!e.alive) continue;
         if (hyp(b.x - e.x, b.y - e.y) < b.r + e.r) {
           const dmg = heroDmg({ hero: h, mods: s.mods, shot: null }, e, bounces + s.mods.comboStart, first);
-          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp };
+          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor };
           break;
         }
       }

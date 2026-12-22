@@ -8,9 +8,9 @@ export const ZONE_LEN = 6; // sales per zona; l'última és el cap final
 
 // pool: [tipus, pes, sala a partir de la qual pot sortir]
 export const ZONES = [
-  { id: 'cripta', name: 'Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3]], elite: 'banyut', boss: 'banyut', bossName: 'Guardià de la cripta', adds: 'rata' },
-  { id: 'pantà', name: 'Pantà', theme: 'pantà', hp: 1.5, pool: [['llot', 2.5, 1], ['rata', 2, 1], ['ratpenat', 1.5, 1], ['ull', 1, 2]], elite: 'banyut', boss: 'banyut', bossName: 'Guardià del pantà', adds: 'llot' },
-  { id: 'brasa', name: 'Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2.5, 1], ['ull', 1.5, 1], ['ratpenat', 1.5, 1], ['rata', 1.5, 1], ['llot', 1, 2]], elite: 'banyut', boss: 'banyut', bossName: 'Guardià de la brasa', adds: 'calavera' },
+  { id: 'cripta', name: 'Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3]], elite: 'banyut', boss: 'campana', adds: 'rata', feat: { spikes: [0, 2] } },
+  { id: 'pantà', name: 'Pantà', theme: 'pantà', hp: 1.5, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', feat: { bumpers: [1, 2], spikes: [0, 1] } },
+  { id: 'brasa', name: 'Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', feat: { lava: [1, 2], spikes: [0, 1] } },
 ];
 
 export const KINDS = {
@@ -117,14 +117,19 @@ export function enterRoom(run, kind, o = {}) {
   const seed = (Math.floor(rrand(run) * 1e9) | 0) + run.rooms;
   const depth = run.zone * ZONE_LEN + run.step;
   const pool = o.pool || zone.pool.filter((p) => run.step >= (p[2] || 1)).map((p) => [p[0], p[1]]);
+  // Perills propis de la zona: [mínim, màxim] per sala
+  const feat = {};
+  for (const k in zone.feat) feat[k] = zone.feat[k][0] + ((seed >>> (k.length + 1)) % (zone.feat[k][1] - zone.feat[k][0] + 1));
   let spec;
   if (kind === 'combat' || kind === 'hard') {
     const count = o.count || Math.min(7, 2 + Math.ceil(run.step / 2) + run.zone + (kind === 'hard' ? 2 : 0));
-    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks: 2 + (seed % 2), crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2) });
+    if (run.zone === 0 && run.step === 1) feat.spikes = 0;
+    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks: 2 + (seed % 2) - (feat.bumpers ? 1 : 0), crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), ...feat });
   } else if (kind === 'elite' || kind === 'cap') {
-    spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: kind === 'cap' ? 3 : 2, pits: 0, rocks: kind === 'cap' ? 1 : 2, crystals: 2, jars: 2, keepTop: true });
-    const type = kind === 'cap' ? zone.boss : zone.elite;
-    spec.enemies.unshift({ type, x: RW / 2, y: 46, hp: scaled(type, zone, kind === 'cap' ? 1.8 : 1), boss: kind === 'cap' });
+    const boss = kind === 'cap';
+    spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: boss ? 3 : 2, pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
+    const type = boss ? zone.boss : zone.elite;
+    spec.enemies.unshift({ type, x: RW / 2, y: 46, hp: scaled(type, zone), boss });
   } else {
     spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: kind === 'cofre' ? 3 : 2, keepTop: true });
     if (kind === 'cofre') spec.props.push({ type: 'cofre', x: RW / 2, y: RH * 0.4 });
@@ -134,6 +139,7 @@ export function enterRoom(run, kind, o = {}) {
   for (const e of spec.enemies) if (!e.hp) e.hp = scaled(e.type, zone);
   const h = HEROES[run.hero];
   spec.kind = kind;
+  spec.scale = zone.hp;
   spec.start = START.slice();
   spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk };
   spec.mods = modsOf(run);

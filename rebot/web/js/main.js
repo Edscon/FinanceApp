@@ -4,7 +4,7 @@ import * as SIM from './sim.js';
 import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, SPR } from './render.js';
 import * as FX from './fx.js';
 import { PAL, sprite, SPRITES, BOIL } from './art.js';
-import { ENEMIES, PROPS, HEROES } from './data.js';
+import { ENEMIES, PROPS, HEROES, TIPS } from './data.js';
 import * as RUN from './run.js';
 import { RELIC } from './relics.js';
 import * as UI from './ui.js';
@@ -35,7 +35,7 @@ const g = {
   exiting: null,
   stock: null,
 };
-const ses = { pending: 0, shots: 0, doors: 0, first: true };
+const ses = { pending: 0, shots: 0, doors: 0, first: true, tips: {} };
 let run = null;
 let acc = 0;
 let freeze = 0;
@@ -96,11 +96,21 @@ function enter(kind, test = false) {
   g.gate = s.cleared ? 1 : 0;
   g.fade = 1;
   g.label = r.zone.name;
-  g.bossName = r.zone.bossName;
+  g.bossName = ENEMIES[r.zone.boss].name;
   g.banner = null;
-  if (r.kind === 'cap') g.banner = { text: r.zone.bossName, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
+  g.told = {};
+  // Consell sobre la primera cosa nova que hi hagi a la sala
+  g.tip = '';
+  for (const t of [...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
+    const k = t.replace(/_(vell|gros)$/, '');
+    if (!TIPS[k] || (ses.tips[k] || 0) >= 2) continue;
+    ses.tips[k] = (ses.tips[k] || 0) + 1;
+    g.tip = TIPS[k];
+    break;
+  }
+  if (r.kind === 'cap') g.banner = { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: `Zona ${run.zone + 1} de ${RUN.ZONES.length}`, t: 0, dur: 1.8, color: PAL.bone };
-  setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors });
+  setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   for (const e of s.enemies) animOf(v, e.id);
   FX.ring(g.fx, s.hero.x, s.hero.y, 3, 18, PAL.spirit, 0.45, 1.2);
 }
@@ -244,7 +254,15 @@ function onEvent(ev) {
       const cx = ev.x + ev.nx * r;
       const cy = ev.y + ev.ny * r;
       const away = Math.atan2(-ev.ny, -ev.nx);
-      if (ev.src === 'hero') {
+      if (ev.src === 'hero' && e && ENEMIES[e.type].armor) {
+        // La closca atura el cop
+        FX.sparks(fx, cx, cy, 9, PAL.stone, 130, away + Math.PI, 2.8);
+        FX.ring(fx, cx, cy, 2, 10, PAL.stone, 0.2, 1.4);
+        FX.shake(fx, 1.4);
+        if (!g.told.closca) FX.num(fx, ev.x, ev.y - r - 17, 'Closca', PAL.stone, 6.5);
+        g.told.closca = true;
+        comboUp(ev.n);
+      } else if (ev.src === 'hero') {
         FX.sparks(fx, cx, cy, 7 + Math.min(ev.n, 8), PAL.spiritHot, 120, away + Math.PI, 2.6);
         FX.ring(fx, cx, cy, 2, 9 + Math.min(ev.n, 10), PAL.spiritHot, 0.2, 1.4);
         FX.splat(fx, ev.x, ev.y, 5, 80, away, 1.5);
@@ -254,7 +272,7 @@ function onEvent(ev) {
       } else {
         FX.splat(fx, ev.x, ev.y, 4, 60);
       }
-      const col = ev.src === 'boom' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' ? PAL.spirit : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
+      const col = ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' ? PAL.spirit : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
       FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45);
       break;
     }
@@ -305,6 +323,17 @@ function onEvent(ev) {
       FX.dust(fx, ev.x, ev.y + 3, 8, '#8f8b96', 36);
       break;
     case 'burst':
+      if (ev.what === 'bomba') {
+        FX.ring(fx, ev.x, ev.y, 4, ev.r, '#ff8a4a', 0.36, 2.6);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.ring(fx, ev.x, ev.y, 2, ev.r * 0.6, '#ffe6b0', 0.22, 1.8);
+        FX.sparks(fx, ev.x, ev.y, 28, '#ffb070', 200);
+        FX.chips(fx, ev.x, ev.y - 3, 9, '#40383e', 130);
+        FX.dust(fx, ev.x, ev.y, 12, '#6f6468', 55);
+        FX.shake(fx, 5.5);
+        freeze = Math.max(freeze, 0.05);
+        break;
+      }
       FX.ring(fx, ev.x, ev.y, 4, ev.r, PAL.spirit, 0.3, 2.2);
       fx.rings[fx.rings.length - 1].light = true;
       FX.sparks(fx, ev.x, ev.y, 16, PAL.spiritHot, 150);
@@ -358,9 +387,60 @@ function onEvent(ev) {
         FX.dust(fx, z.x, z.y, 16, '#8f8b96', 70);
         FX.shake(fx, 4);
         a.sqv = 12;
+      } else if (ev.kind === 'toll' || ev.kind === 'croak') {
+        // Ona de so: anells que s'obren fins a la vora de la zona
+        const z = ev.zones[0];
+        const col = ev.kind === 'toll' ? '#ffcf8a' : '#c8f08a';
+        FX.zoneFlash(fx, ev.zones, ev.kind === 'toll' ? PAL.ember : '#b7f26a');
+        for (let i = 0; i < 3; i++) later(i * 0.07, () => FX.ring(fx, z.x, z.y, z.r0 * 0.6, z.r1, col, 0.34, 1.8 - i * 0.4));
+        FX.shake(fx, ev.kind === 'toll' ? 4 : 2);
+        a.sqv = 11;
+      } else if (ev.kind === 'spores') {
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#b78ad0');
+        FX.dust(fx, z.x, z.y - 4, 18, '#b9a2c8', 16 + z.r * 1.1);
+        FX.ring(fx, z.x, z.y, 4, z.r, '#cdb4e0', 0.4, 1.4);
+      } else if (ev.kind === 'roots') {
+        FX.zoneFlash(fx, ev.zones, '#9db36a');
+        for (const z of ev.zones) {
+          for (let d = 16; d < z.len; d += 16) FX.dust(fx, z.x + Math.cos(z.ang) * d, z.y + Math.sin(z.ang) * d, 2, '#6f7a55', 22);
+        }
+        FX.shake(fx, 3);
+      } else if (ev.kind === 'seeds') {
+        for (const z of ev.zones) {
+          FX.streak(fx, ev.x, ev.y - 20, z.x, z.y, '#b7f26a', 0.22);
+          FX.splat(fx, z.x, z.y, 7, 50, null, 6.3, '#4d6238');
+          FX.ring(fx, z.x, z.y, 2, z.r, '#b7f26a', 0.3, 1.4);
+        }
+        FX.zoneFlash(fx, ev.zones, '#b7f26a');
+      } else if (ev.kind === 'spikes') {
+        FX.zoneFlash(fx, ev.zones);
+        FX.sparks(fx, ev.x, ev.y - 4, 12, PAL.bone, 120);
+        FX.ring(fx, ev.x, ev.y, 4, ev.zones[0].r, PAL.bone, 0.22, 1.4);
+      } else if (ev.kind === 'summon') {
+        FX.ring(fx, ev.x, ev.y, 30, 6, PAL.ember, 0.4, 1.6);
+        FX.shake(fx, 2);
+        a.sqv = 10;
       } else {
         FX.zoneFlash(fx, ev.zones);
       }
+      break;
+    }
+    case 'prick':
+      FX.sparks(fx, ev.x, ev.y, 10, PAL.bone, 130);
+      FX.num(fx, ev.x, ev.y - 14, 'Punxes!', '#ff8a6a', 7);
+      break;
+    case 'trap':
+      if (ev.kind === 'punxes') {
+        FX.trap(fx, ev.x, ev.y);
+        FX.dust(fx, ev.x, ev.y, 4, '#8f8b96', 20);
+      }
+      break;
+    case 'bump': {
+      animOf(v, ev.id).sqv = 12;
+      FX.ring(fx, ev.x, ev.y - 3, 5, 17, '#b7f26a', 0.26, 1.6);
+      FX.sparks(fx, ev.x + ev.nx * 6, ev.y + ev.ny * 6, 8, '#d7efa0', 110, Math.atan2(ev.ny, ev.nx), 2.2);
+      FX.shake(fx, 1.4);
       break;
     }
     case 'dash': {
@@ -374,7 +454,7 @@ function onEvent(ev) {
       if (ev.kind === 'bassal') FX.splat(fx, ev.x, ev.y, 7, 40, null, 6.3, '#4d6238');
       break;
     case 'burn':
-      FX.sparks(fx, ev.x, ev.y, 10, '#ffb070', 90);
+      FX.sparks(fx, ev.x, ev.y, 10, ev.kind === 'punxes' ? PAL.bone : '#ffb070', 90);
       break;
     case 'hurt':
       animOf(v, 0).flash = 1;
@@ -560,7 +640,7 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 
 function hintOf(s) {
   if (blocked() || g.aim) return '';
-  if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : '';
+  if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : s.turn <= 2 ? g.tip : '';
   if (s.phase === 'flight') return ses.shots < 3 && !s.hero.braking && !s.cleared ? 'Toca per clavar-te' : '';
   if (s.phase === 'clear') {
     const p = s.props.find((o) => PROPS[o.type].use && !o.used);
@@ -692,7 +772,7 @@ window.rebot = {
       const c = SIM.clone(g.s);
       SIM.launch(c, ang, 1);
       SIM.settle(c);
-      const val = c.shot.hits * 10 + c.shot.rebots - (g.s.hero.hp - c.hero.hp) * 30;
+      const val = c.shot.dmg + c.shot.kills * 25 + c.shot.rebots - (g.s.hero.hp - c.hero.hp) * 40 + (c.phase === 'clear' ? 200 : 0) - (c.phase === 'dead' ? 1000 : 0);
       if (!top || val > top.v) top = { v: val, ang, hits: c.shot.hits };
     }
     return top;

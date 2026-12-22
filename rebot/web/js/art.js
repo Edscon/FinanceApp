@@ -208,6 +208,286 @@ function banyut(c, s) {
   shape(c, [[1.3, -8.5, 1], [1.9, -10.4, 1], [2.5, -8.7, 1]], { fill: PAL.bone, line: 0.35, seed: s + 11, shade: 0, brush: 0 });
 }
 
+// ---------- Enemics del Pantà ----------
+
+function gripau(c, s) {
+  const skin = '#5f6f4b';
+  // Potes del darrere, plegades
+  shape(c, oval(-6, -1.8, 3.4, 2.5, s + 1, 0.08, 8), { fill: '#4b583c', line: L * 0.9, seed: s + 1, shade: 0.45, brush: 2 });
+  shape(c, oval(6.4, -1.4, 2.7, 2, s + 2, 0.08, 8), { fill: '#4b583c', line: L * 0.9, seed: s + 2, shade: 0.45, brush: 2 });
+  // Cos ample i aixafat
+  shape(
+    c,
+    [[-8.2, -0.4], [-8.8, -4.8], [-6.6, -8.6], [-2.4, -10.2], [2.6, -10.4], [6.8, -8.8], [9, -5.2], [8.4, -1], [4, 0.7], [-3, 0.9]],
+    { fill: skin, line: L, seed: s + 3, shade: 0.55, light: 0.18, brush: 7 },
+  );
+  // Gola clara
+  shape(c, [[-0.6, -0.2], [1.2, -3.6], [5.6, -4.6], [8.2, -3], [6.4, -0.2], [3, 0.5]], { fill: '#a3ad83', line: 0.45, seed: s + 4, shade: 0.3, brush: 2 });
+  // Ulls sortints
+  shape(c, oval(-1.2, -10.8, 2.8, 2.7, s + 5, 0.06, 9), { fill: '#6c7d55', line: L * 0.85, seed: s + 5, shade: 0.4, light: 0.2, brush: 1 });
+  shape(c, oval(4.8, -10.6, 2.8, 2.7, s + 6, 0.06, 9), { fill: '#6c7d55', line: L * 0.85, seed: s + 6, shade: 0.4, light: 0.2, brush: 1 });
+  ember(c, -0.8, -10.9, 1, PAL.ember, { hot: PAL.emberHot, slit: 0.55, halo: 3.2 });
+  ember(c, 5.2, -10.7, 1, PAL.ember, { hot: PAL.emberHot, slit: 0.55, halo: 3.2 });
+  // Boca ampla i berrugues
+  stroke(c, [[-2.4, -6.6], [2.4, -5.4], [6.6, -5.6], [8.6, -6.8]], { w: 0.65, seed: s + 7 });
+  for (const [x, y, r] of [[-5.4, -5.4, 0.9], [-3.4, -8.2, 0.7], [-6.2, -2.8, 0.6], [1.6, -8.4, 0.6]]) {
+    shape(c, oval(x, y, r, r * 0.9, s + x, 0.1, 6), { fill: '#8a9a6a', line: 0.3, seed: s + 8 + x, shade: 0.2, brush: 0 });
+  }
+  // Pota del davant
+  stroke(c, [[3.4, -2.6], [3.8, 0.2], [6, 0.9]], { w: 1, seed: s + 12 });
+  stroke(c, [[3.8, 0.2], [4.6, 1.3]], { w: 0.6, seed: s + 13 });
+}
+
+function bolet(c, s) {
+  glow(c, 0, -9, 14, '#b78ad0', 0.22);
+  // Peu
+  shape(c, [[-3.8, 0.7], [-4.4, -3], [-3.2, -7.4], [3.2, -7.4], [4.4, -3], [3.8, 0.7], [0, 1.2]], { fill: PAL.bone, line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 4 });
+  // Faldilla sota el barret
+  shape(c, [[-5, -7], [-3.4, -5.4, 1], [-1.6, -6.6], [0, -5.2, 1], [1.6, -6.6], [3.4, -5.4, 1], [5, -7]], { fill: PAL.pale, line: D, seed: s + 2, shade: 0.3, brush: 0 });
+  // Barret
+  shape(
+    c,
+    [[-9, -6.6], [-8.6, -10.6], [-5.2, -14.8], [0, -16.4], [5.2, -14.8], [8.6, -10.6], [9, -6.6], [4.6, -7.8], [0, -7.2], [-4.6, -7.8]],
+    { fill: PAL.plum, line: L * 1.05, seed: s + 3, shade: 0.55, light: 0.22, brush: 7 },
+  );
+  for (const [x, y, rx, ry] of [[-4.4, -11.4, 1.7, 1.3], [1, -13.6, 2, 1.4], [5.4, -10.4, 1.4, 1.1], [-0.6, -9.6, 1, 0.8]]) {
+    shape(c, oval(x, y, rx, ry, s + x * 2, 0.12, 7), { fill: '#cdbdcf', line: 0.35, seed: s + 4 + x, shade: 0.2, brush: 0 });
+  }
+  // Ulls endormiscats i boca
+  shape(c, oval(-1.6, -3.9, 1.25, 1.5, s + 9, 0.1, 7), { fill: PAL.pit, line: 0.4, seed: s + 9, shade: 0, light: 0, brush: 0 });
+  shape(c, oval(1.9, -3.9, 1.25, 1.5, s + 10, 0.1, 7), { fill: PAL.pit, line: 0.4, seed: s + 10, shade: 0, light: 0, brush: 0 });
+  ember(c, -1.5, -3.7, 0.5, PAL.ember, { hot: PAL.emberHot, halo: 3 });
+  ember(c, 2, -3.7, 0.5, PAL.ember, { hot: PAL.emberHot, halo: 3 });
+  stroke(c, [[-0.7, -1.4], [0.2, -1], [1.1, -1.4]], { w: 0.4, seed: s + 11 });
+}
+
+function cargol(c, s) {
+  // Peu tou, amb el cap aixecat a la dreta
+  shape(
+    c,
+    [[-8, 0.7], [-8.8, -1.4], [-5.4, -3], [2, -3.2], [5.8, -4.6], [7.4, -8.2], [10, -8], [10.2, -4.4], [8.4, -1], [5.4, 0.8], [0, 1.1]],
+    { fill: '#98a277', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 4 },
+  );
+  // Banyes amb ulls
+  stroke(c, [[9.2, -7.8], [10.6, -12]], { w: 0.85, seed: s + 2, taper: false });
+  stroke(c, [[7.6, -8], [7.2, -12.2]], { w: 0.85, seed: s + 3, taper: false });
+  ember(c, 10.8, -12.6, 0.85, PAL.ember, { hot: PAL.emberHot, halo: 3.2 });
+  ember(c, 7.1, -12.8, 0.85, PAL.ember, { hot: PAL.emberHot, halo: 3.2 });
+  stroke(c, [[8.6, -4.6], [9.8, -4.2]], { w: 0.4, seed: s + 4 });
+  // Closca de pedra
+  shape(c, oval(-1.6, -8.6, 7.6, 7.4, s + 5, 0.035, 14), { fill: '#7c766e', line: L * 1.25, seed: s + 5, shade: 0.58, light: 0.26, brush: 8 });
+  // Espiral
+  const sp = [];
+  for (let i = 0; i <= 22; i++) {
+    const a = 0.3 + i * 0.52;
+    const r = 6 - i * 0.25;
+    sp.push([-1.6 + Math.cos(a) * r, -8.6 + Math.sin(a) * r * 0.97]);
+  }
+  stroke(c, sp, { w: 0.75, seed: s + 6, taper: true });
+  // Clivelles i brillantor de la closca
+  stroke(c, [[-6.4, -12.4], [-5, -11], [-5.6, -9.6]], { w: 0.35, seed: s + 7, alpha: 0.7 });
+  stroke(c, [[-4.2, -14.4], [-1.4, -15.4], [1.6, -14.8]], { w: 0.5, seed: s + 8, color: '#b9b2a6', alpha: 0.7 });
+}
+
+// ---------- Enemics de la Brasa ----------
+
+function bomba(c, s) {
+  glow(c, 0, -6, 13, PAL.ember, 0.3);
+  // Peus
+  shape(c, oval(-3.2, -0.1, 2.3, 1.5, s + 1, 0.08, 7), { fill: PAL.shade, line: D, seed: s + 1, shade: 0.3, brush: 0 });
+  shape(c, oval(3.4, -0.1, 2.3, 1.5, s + 2, 0.08, 7), { fill: PAL.shade, line: D, seed: s + 2, shade: 0.3, brush: 0 });
+  // Cos de ferro
+  shape(c, oval(0, -6.8, 6.8, 6.6, s + 3, 0.04, 13), { fill: '#40383e', line: L * 1.15, seed: s + 3, shade: 0.55, light: 0.28, brush: 7 });
+  // Esquerdes que brillen
+  stroke(c, [[-5.2, -4.6], [-3.2, -3.4], [-2.6, -1.6]], { w: 0.5, seed: s + 4, color: PAL.ember });
+  stroke(c, [[4.6, -9.6], [5.6, -7.6]], { w: 0.45, seed: s + 5, color: PAL.ember });
+  // Cara enfadada
+  ember(c, -1.4, -7.6, 1, PAL.ember, { hot: PAL.emberHot, tilt: 0.45, slit: 0.65, halo: 3.2 });
+  ember(c, 3, -7.6, 1, PAL.ember, { hot: PAL.emberHot, tilt: -0.45, slit: 0.65, halo: 3.2 });
+  stroke(c, [[-0.8, -4.2], [0.8, -3.5], [2.4, -4.2]], { w: 0.55, seed: s + 6, color: '#ff9a5c' });
+  // Broc i metxa encesa
+  shape(c, [[-1.8, -12.6, 1], [1.8, -12.6, 1], [1.5, -14.4, 1], [-1.5, -14.4, 1]], { fill: PAL.slate, line: D, seed: s + 7, shade: 0.4, brush: 0 });
+  stroke(c, [[0, -14.4], [0.5, -16.6], [2.4, -17.8]], { w: 0.8, seed: s + 8, color: '#a07a58', taper: false });
+  glow(c, 2.8, -18.2, 7, '#ffc45c', 0.85);
+  ember(c, 2.8, -18.2, 0.85, '#ffb040', { hot: '#fff6d8', halo: 2.6 });
+}
+
+function espinosDraw(c, s, out) {
+  if (out) glow(c, 0, -7, 18, PAL.ember, 0.32);
+  // Punxes: curtes quan descansa, llargues quan ataca
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * (1.04 + (i / (n - 1)) * 0.92);
+    const cx = Math.cos(a);
+    const cy = Math.sin(a);
+    const r0 = 4.8;
+    const r1 = out ? 12.6 + (i % 2) * 1.2 : 7.6 + (i % 2) * 0.6;
+    const w = out ? 1.7 : 1.9;
+    const bx = cx * r0;
+    const by = -6.4 + cy * r0;
+    shape(c, [[bx - cy * w, by + cx * w, 1], [cx * r1, -6.4 + cy * r1, 1], [bx + cy * w, by - cx * w, 1]], { fill: out ? PAL.bone : PAL.slate, line: D, seed: s + i, shade: 0.4, light: out ? 0.3 : 0.1, brush: 0 });
+    if (out) glow(c, cx * r1, -6.4 + cy * r1, 2.6, PAL.ember, 0.7);
+  }
+  // Peus
+  stroke(c, [[-3, -0.8], [-3.6, 0.8]], { w: 0.9, seed: s + 20 });
+  stroke(c, [[3, -0.8], [3.8, 0.8]], { w: 0.9, seed: s + 21 });
+  // Cos i cara
+  shape(c, oval(0, -5.8, 6.8, 6, s + 9, 0.05, 12), { fill: '#5c4349', line: L * 1.05, seed: s + 9, shade: 0.55, light: 0.18, brush: 6 });
+  shape(c, oval(1.8, -4.4, 4.2, 3.5, s + 10, 0.06, 9), { fill: '#93706a', line: 0.45, seed: s + 10, shade: 0.35, brush: 2 });
+  if (out) {
+    ember(c, 0.4, -5.2, 0.95, PAL.ember, { hot: PAL.emberHot, tilt: 0.45, slit: 0.65, halo: 3.4 });
+    ember(c, 3.6, -5.2, 0.95, PAL.ember, { hot: PAL.emberHot, tilt: -0.45, slit: 0.65, halo: 3.4 });
+    stroke(c, [[0.8, -2.8], [2, -2.2], [3.2, -2.8]], { w: 0.45, seed: s + 11 });
+  } else {
+    stroke(c, [[-0.5, -5], [0.4, -4.6], [1.3, -5]], { w: 0.5, seed: s + 12 });
+    stroke(c, [[2.7, -5], [3.6, -4.6], [4.5, -5]], { w: 0.5, seed: s + 13 });
+    shape(c, oval(2, -2.6, 0.6, 0.5, s + 14, 0.05, 6), { fill: PAL.ink, line: 0, shade: 0, light: 0, brush: 0 });
+  }
+}
+
+// ---------- Caps finals ----------
+
+function campana(c, s) {
+  const bronze = '#7d6c50';
+  glow(c, 0, -6, 22, PAL.ember, 0.2);
+  // Peus
+  shape(c, oval(-5.4, 0, 3, 1.8, s + 1, 0.08, 7), { fill: PAL.shade, line: D, seed: s + 1, shade: 0.3, brush: 0 });
+  shape(c, oval(5.8, 0, 3, 1.8, s + 2, 0.08, 7), { fill: PAL.shade, line: D, seed: s + 2, shade: 0.3, brush: 0 });
+  // Boca fosca de la campana i batall
+  shape(c, oval(0, -3.4, 11.6, 3.6, s + 3, 0.03, 12), { fill: PAL.pit, line: L, seed: s + 3, shade: 0, light: 0, brush: 0 });
+  stroke(c, [[0.6, -6], [0.9, -1.8]], { w: 1.3, seed: s + 4, taper: false });
+  shape(c, oval(0.9, -0.6, 2.5, 2.3, s + 5, 0.05, 8), { fill: PAL.bone, line: D, seed: s + 5, shade: 0.45, light: 0.25, brush: 0 });
+  // Cos
+  shape(
+    c,
+    [[-13.4, -3.2], [-12.2, -6.2], [-9.4, -9.8], [-8.4, -16.4], [-6.4, -22], [-2.6, -25.2], [2.6, -25.2], [6.4, -22], [8.4, -16.4], [9.4, -9.8], [12.2, -6.2], [13.4, -3.2], [7, -5.4], [0, -6], [-7, -5.4]],
+    { fill: bronze, line: L * 1.25, seed: s + 6, shade: 0.6, light: 0.24, brush: 10 },
+  );
+  // Sanefes
+  stroke(c, [[-9.2, -10.6], [-4, -9.4], [0, -9.1], [4, -9.4], [9.2, -10.6]], { w: 0.8, seed: s + 7, taper: false });
+  stroke(c, [[-7.2, -19.6], [0, -18.6], [7.2, -19.6]], { w: 0.6, seed: s + 8, alpha: 0.8, taper: false });
+  stroke(c, [[-6, -22.4], [-3, -24.2]], { w: 0.5, seed: s + 9, color: '#b7a37c', alpha: 0.7 });
+  // Esquerda
+  stroke(c, [[4.2, -24.4], [3, -21.4], [4.8, -19.4], [3.8, -17.2]], { w: 0.65, seed: s + 10 });
+  // Ulls dins de conques fosques
+  shape(c, oval(-3.4, -14, 2.4, 2.8, s + 11, 0.08, 8), { fill: PAL.pit, line: D, seed: s + 11, shade: 0, light: 0, brush: 0 });
+  shape(c, oval(3.6, -14, 2.4, 2.8, s + 12, 0.08, 8), { fill: PAL.pit, line: D, seed: s + 12, shade: 0, light: 0, brush: 0 });
+  ember(c, -3.2, -13.8, 1.05, PAL.ember, { hot: PAL.emberHot, tilt: 0.4, slit: 0.7, halo: 3.6 });
+  ember(c, 3.8, -13.8, 1.05, PAL.ember, { hot: PAL.emberHot, tilt: -0.4, slit: 0.7, halo: 3.6 });
+  // Nansa
+  const nansa = [[-2.6, -24.8], [-3, -28.6], [0, -30.4], [3, -28.6], [2.6, -24.8]];
+  stroke(c, nansa, { w: 2.2, seed: s + 13, taper: false });
+  stroke(c, nansa, { w: 0.9, seed: s + 13, color: '#9a876a', taper: false });
+}
+
+function flor(c, s) {
+  const stem = '#5f6f4b';
+  const head = '#74465f';
+  // Arrels
+  for (const [k, seed] of [[-1, 1], [1, 2]]) {
+    stroke(c, [[k * 1.6, 0], [k * 6.4, -1], [k * 10.4, 0.6], [k * 13.4, -0.4]], { w: 1.3, seed: s + seed, color: '#3d4632' });
+    stroke(c, [[k * 5.4, -0.6], [k * 7.6, 1.6]], { w: 0.8, seed: s + seed + 2, color: '#3d4632' });
+  }
+  // Fulles
+  shape(c, [[-1.6, -3.6], [-7.6, -8.4], [-14, -6.2, 1], [-9, -2.8], [-3, -1.4]], { fill: PAL.moss, line: L, seed: s + 5, shade: 0.5, light: 0.15, brush: 3 });
+  shape(c, [[1.6, -3.6], [7.6, -8.4], [14, -6.2, 1], [9, -2.8], [3, -1.4]], { fill: PAL.moss, line: L, seed: s + 6, shade: 0.5, light: 0.15, brush: 3 });
+  stroke(c, [[-3, -2.6], [-8, -5.4], [-12.4, -5.8]], { w: 0.4, seed: s + 7, alpha: 0.7 });
+  stroke(c, [[3, -2.6], [8, -5.4], [12.4, -5.8]], { w: 0.4, seed: s + 8, alpha: 0.7 });
+  // Tija
+  shape(c, [[-3.2, 0.7], [-2.6, -5], [-3.4, -10.4], [3.4, -10.4], [2.6, -5], [3.2, 0.7], [0, 1.1]], { fill: stem, line: L, seed: s + 9, shade: 0.5, brush: 3 });
+  // Pètals al voltant del cap
+  for (let i = 0; i < 8; i++) {
+    const a = 0.22 + (i * Math.PI * 2) / 8;
+    const cx = Math.cos(a);
+    const cy = Math.sin(a);
+    const ox = 0;
+    const oy = -18;
+    shape(
+      c,
+      [[ox + cx * 6 - cy * 3.4, oy + cy * 5.4 + cx * 3.4], [ox + cx * 13.6, oy + cy * 12.2, 1], [ox + cx * 6 + cy * 3.4, oy + cy * 5.4 - cx * 3.4]],
+      { fill: i % 2 ? '#93566f' : '#a2627a', line: L * 0.9, seed: s + 10 + i, shade: 0.5, light: 0.15, brush: 2 },
+    );
+  }
+  // Cap
+  shape(c, oval(0, -18, 9.4, 8.6, s + 20, 0.04, 14), { fill: head, line: L * 1.25, seed: s + 20, shade: 0.58, light: 0.2, brush: 9 });
+  for (const [x, y, r] of [[-6, -21.6, 0.9], [5.6, -22.6, 0.8], [-0.4, -24.4, 0.7], [7, -18.4, 0.6]]) {
+    shape(c, oval(x, y, r, r * 0.85, s + x, 0.1, 6), { fill: '#a87c94', line: 0.3, seed: s + 21 + x, shade: 0.2, brush: 0 });
+  }
+  // Boca amb dents
+  glow(c, 0, -14, 9, PAL.ember, 0.35);
+  shape(c, [[-7, -16.6], [-3.4, -14.6], [0, -14.2], [3.4, -14.6], [7, -16.6], [5, -11.8], [0, -10], [-5, -11.8]], { fill: '#1a0d12', line: L * 0.9, seed: s + 26, shade: 0, light: 0, brush: 0 });
+  for (const x of [-4.4, -2.2, 0, 2.2, 4.4]) {
+    const y = -15.4 + Math.abs(x) * 0.16;
+    shape(c, [[x - 1, y, 1], [x, y + 2.8, 1], [x + 1, y, 1]], { fill: PAL.bone, line: 0.35, seed: s + 30 + x, shade: 0, brush: 0 });
+  }
+  for (const x of [-2.6, 0, 2.6]) shape(c, [[x - 0.9, -11, 1], [x, -13, 1], [x + 0.9, -11, 1]], { fill: PAL.bone, line: 0.35, seed: s + 36 + x, shade: 0, brush: 0 });
+  // Ulls
+  ember(c, -3.6, -20.4, 1, PAL.ember, { hot: PAL.emberHot, tilt: 0.45, slit: 0.65, halo: 3.6 });
+  ember(c, 3.6, -20.4, 1, PAL.ember, { hot: PAL.emberHot, tilt: -0.45, slit: 0.65, halo: 3.6 });
+}
+
+function forjador(c, s) {
+  const iron = '#4c4349';
+  glow(c, 0, -7, 24, PAL.ember, 0.28);
+  // Braç del fons i xemeneia
+  shape(c, oval(-10.6, -7, 3.6, 5.6, s + 1, 0.07, 9), { fill: PAL.shade, line: L, seed: s + 1, shade: 0.45, brush: 2 });
+  shape(c, [[-8.6, -17.6, 1], [-9.2, -25.2, 1], [-4.4, -25.6, 1], [-4.6, -18.4, 1]], { fill: PAL.slate, line: L, seed: s + 2, shade: 0.5, brush: 2 });
+  stroke(c, [[-9.6, -23.4], [-4.2, -23.8]], { w: 0.7, seed: s + 3, taper: false });
+  glow(c, -6.8, -27, 6, '#ff9a5c', 0.6);
+  // Cos
+  shape(
+    c,
+    [[-9.2, 0.5], [-10.6, -8], [-9.2, -16.2], [-5, -19.8], [5, -19.8], [9.2, -16.2], [10.6, -8], [9.2, 0.5], [4, 1.1], [0, 0.5], [-4, 1.1]],
+    { fill: iron, line: L * 1.25, seed: s + 4, shade: 0.6, light: 0.18, brush: 10 },
+  );
+  // Graella amb la brasa a dins
+  shape(c, [[-5.8, -2.2, 1], [-6.2, -9, 1], [6.2, -9, 1], [5.8, -2.2, 1]], { fill: PAL.ember, line: L, seed: s + 5, shade: 0.15, light: 0.5, brush: 0 });
+  shape(c, [[-3.6, -3.4], [-4, -7.6], [4, -7.6], [3.6, -3.4]], { fill: '#ffd28a', line: 0, shade: 0, light: 0.4, brush: 0 });
+  for (const x of [-3.1, 0, 3.1]) stroke(c, [[x, -9], [x, -2.2]], { w: 1.2, seed: s + 6 + x, taper: false });
+  // Visera
+  shape(c, [[-5.4, -11.4, 1], [-4.8, -17.8], [4.8, -17.8], [5.4, -11.4, 1]], { fill: '#6a5c5e', line: L, seed: s + 10, shade: 0.5, light: 0.15, brush: 3 });
+  shape(c, [[-4, -15.2, 1], [4, -15.2, 1], [3.6, -13.2, 1], [-3.6, -13.2, 1]], { fill: PAL.pit, line: D, seed: s + 11, shade: 0, light: 0, brush: 0 });
+  ember(c, -1.8, -14.2, 0.9, PAL.ember, { hot: PAL.emberHot, slit: 0.6, halo: 3.6 });
+  ember(c, 1.9, -14.2, 0.9, PAL.ember, { hot: PAL.emberHot, slit: 0.6, halo: 3.6 });
+  // Reblons
+  for (const [x, y] of [[-8.2, -13], [8.2, -13], [-8.6, -4], [8.6, -4]]) shape(c, oval(x, y, 0.7, 0.7, s + x, 0, 6), { fill: PAL.stone, line: 0.3, seed: s + 12 + x, shade: 0.2, brush: 0 });
+  // Martell
+  stroke(c, [[8.4, -5.2], [13.6, -12.6]], { w: 2.2, seed: s + 16, taper: false });
+  stroke(c, [[8.4, -5.2], [13.6, -12.6]], { w: 0.9, seed: s + 16, color: '#a07a58', taper: false });
+  shape(c, [[9.8, -14.4, 1], [13.8, -19, 1], [18.2, -15.2, 1], [14.2, -10.6, 1]], { fill: PAL.stone, line: L * 1.1, seed: s + 17, shade: 0.5, light: 0.25, brush: 3 });
+  shape(c, oval(9, -4.6, 2.6, 2.4, s + 18, 0.07, 8), { fill: iron, line: L, seed: s + 18, shade: 0.4, brush: 1 });
+}
+
+// ---------- Perills del terra ----------
+
+function boletSalt(c, s) {
+  glow(c, 0, -6, 14, '#b7f26a', 0.3);
+  shape(c, [[-3.2, 0.8, 1], [-3.8, -4.4], [3.8, -4.4], [3.2, 0.8, 1]], { fill: PAL.bone, line: L, seed: s + 1, shade: 0.5, brush: 2 });
+  shape(
+    c,
+    [[-9.6, -3.4], [-9, -7.6], [-5.2, -11], [0, -12], [5.2, -11], [9, -7.6], [9.6, -3.4], [4.4, -4.8], [0, -4.4], [-4.4, -4.8]],
+    { fill: '#7f9c4e', line: L * 1.1, seed: s + 2, shade: 0.55, light: 0.3, brush: 6 },
+  );
+  stroke(c, [[-6.4, -6.8], [-3, -8.6], [0, -9], [3, -8.6], [6.4, -6.8]], { w: 0.8, seed: s + 3, color: '#d7efa0', taper: false });
+  stroke(c, [[-3, -10.4], [0, -10.9], [3, -10.4]], { w: 0.6, seed: s + 4, color: '#d7efa0', taper: false, alpha: 0.8 });
+}
+
+// Placa de punxes vista des de dalt: k = 0 amagades, 1 treuen la punta, 2 a fora
+function punxesDraw(c, s, k) {
+  shape(c, [[-9.6, -7.2, 1], [9.6, -7.2, 1], [9.6, 7.2, 1], [-9.6, 7.2, 1]], { fill: '#3b3a42', line: L, seed: s + 1, shade: 0.4, light: 0.1, brush: 3 });
+  stroke(c, [[-8.2, -5.8], [8.2, -5.8]], { w: 0.4, seed: s + 2, color: '#5d5b66', alpha: 0.8, taper: false });
+  let i = 0;
+  for (const y of [-3.2, 3.6]) {
+    for (const x of [-5.8, 0, 5.8]) {
+      i++;
+      shape(c, oval(x, y, 1.5, 1.1, s + i, 0.05, 7), { fill: '#0b0a0e', line: 0.35, seed: s + 3 + i, shade: 0, light: 0, brush: 0 });
+      if (!k) continue;
+      const h = k === 1 ? 2.6 : 7.4;
+      shape(c, [[x - 1.3, y + 0.2, 1], [x, y - h, 1], [x + 1.3, y + 0.2, 1]], { fill: k === 1 ? PAL.stone : PAL.bone, line: D, seed: s + 10 + i, shade: 0.4, light: 0.3, brush: 0 });
+    }
+  }
+}
+
 // ---------- Objectes ----------
 
 function roca(c, s) {
@@ -321,6 +601,19 @@ export const SPRITES = {
   llot: { draw: llot, box: [-12, -15, 24, 20] },
   calavera: { draw: calavera, box: [-10, -27, 20, 28] },
   banyut: { draw: banyut, box: [-15, -27, 30, 32] },
+  gripau: { draw: gripau, box: [-12, -17, 24, 21] },
+  bolet: { draw: bolet, box: [-16, -25, 32, 29] },
+  cargol: { draw: cargol, box: [-12, -19, 27, 23] },
+  bomba: { draw: bomba, box: [-14, -27, 28, 30] },
+  espinos: { draw: (c, s) => espinosDraw(c, s, false), box: [-12, -18, 24, 21] },
+  espinos_fora: { draw: (c, s) => espinosDraw(c, s, true), box: [-19, -27, 38, 30] },
+  campana: { draw: campana, box: [-23, -33, 46, 38] },
+  flor: { draw: flor, box: [-17, -34, 34, 38] },
+  forjador: { draw: forjador, box: [-25, -34, 48, 38] },
+  bolet_salt: { draw: boletSalt, box: [-15, -21, 30, 24] },
+  punxes: { draw: (c, s) => punxesDraw(c, s, 0), box: [-12, -12, 24, 22] },
+  punxes_mig: { draw: (c, s) => punxesDraw(c, s, 1), box: [-12, -12, 24, 22] },
+  punxes_fora: { draw: (c, s) => punxesDraw(c, s, 2), box: [-12, -14, 24, 24] },
   roca: { draw: roca, box: [-12, -15, 24, 21] },
   cristall: { draw: cristall, box: [-17, -24, 34, 34] },
   gerra: { draw: gerra, box: [-9, -16, 18, 20] },

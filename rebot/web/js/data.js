@@ -5,21 +5,61 @@ export const HEROES = {
 };
 
 // mass: com costa d'empènyer. gold: monedes que deixa [mín, màx].
+// armor: part del mal directe que rep (la resta rebota a la closca). bonk: multiplicador del mal d'estampar-lo.
+// slide: com llisca quan l'empenyen (menys = més lluny). hot: no li fan res el foc ni la lava. boss: nom que surt a la barra de vida.
 export const ENEMIES = {
   rata: { name: 'Rata', sprite: 'rata', r: 6.5, mass: 0.8, hp: 20, gold: [1, 2], ai: 'rata' },
   ratpenat: { name: 'Ratpenat', sprite: 'ratpenat', r: 6, mass: 0.6, hp: 16, gold: [1, 2], ai: 'ratpenat', fly: true },
   ull: { name: 'Ull', sprite: 'ull', r: 6.5, mass: 1.2, hp: 26, gold: [2, 3], ai: 'ull' },
   llot: { name: 'Llot', sprite: 'llot', r: 7.5, mass: 1.6, hp: 34, gold: [2, 3], ai: 'llot' },
   llotet: { name: 'Llotet', sprite: 'llot', scale: 0.62, r: 4.6, mass: 0.5, hp: 10, gold: [0, 1], ai: 'llotet' },
-  calavera: { name: 'Calavera', sprite: 'calavera', r: 6, mass: 1, hp: 22, gold: [2, 3], ai: 'calavera' },
+  calavera: { name: 'Calavera', sprite: 'calavera', r: 6, mass: 1, hp: 22, gold: [2, 3], ai: 'calavera', hot: true },
   banyut: { name: 'Banyut', sprite: 'banyut', scale: 1.15, r: 11, mass: 4, hp: 90, gold: [6, 9], ai: 'banyut', elite: true },
+
+  // Pantà
+  gripau: { name: 'Gripau', sprite: 'gripau', r: 7.5, mass: 1.4, hp: 30, gold: [2, 3], ai: 'gripau' },
+  bolet: { name: 'Bolet', sprite: 'bolet', r: 6.5, mass: 2.2, hp: 26, gold: [2, 3], ai: 'bolet' },
+  cargol: { name: 'Cargol', sprite: 'cargol', r: 7, mass: 0.7, hp: 24, gold: [2, 3], ai: 'cargol', armor: 0.2, bonk: 3, slide: 0.3 },
+  gripau_vell: { name: 'Gripau vell', sprite: 'gripau', scale: 1.5, r: 11.5, mass: 4, hp: 105, gold: [6, 9], ai: 'gripau', elite: true },
+
+  // Brasa
+  bomba: { name: 'Bomba', sprite: 'bomba', r: 6, mass: 0.9, hp: 18, gold: [1, 2], ai: 'bomba', hot: true },
+  espinos: { name: 'Espinós', sprite: 'espinos', spiky: 'espinos_fora', r: 7, mass: 1.3, hp: 30, gold: [2, 3], ai: 'espinos', hot: true },
+  espinos_gros: { name: 'Espinós gros', sprite: 'espinos', spiky: 'espinos_fora', scale: 1.5, r: 11, mass: 4, hp: 110, gold: [6, 9], ai: 'espinos', elite: true, hot: true },
+
+  // Caps finals
+  campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 160, gold: [14, 18], ai: 'campana', elite: true, sparks: 6 },
+  flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 150, gold: [16, 20], ai: 'flor', elite: true, sparks: 8, rooted: true },
+  forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 170, gold: [20, 26], ai: 'forjador', elite: true, sparks: 10, hot: true },
 };
 
 export const PROPS = {
   roca: { sprite: 'roca', r: 8.5, solid: true },
   cristall: { sprite: 'cristall', r: 6, solid: true, boom: { r: 34, dmg: 16, push: 220 } },
   gerra: { sprite: 'gerra', r: 5, breakable: true, gold: [1, 3] },
+  bolet_salt: { sprite: 'bolet_salt', r: 7.5, solid: true, bump: 150 },
   cofre: { sprite: 'cofre', used: 'cofre_obert', r: 8, solid: true, use: 'cofre', once: true },
   font: { sprite: 'font', used: 'font_seca', r: 9, solid: true, use: 'font', once: true, heal: 4 },
   mercader: { sprite: 'mercader', r: 8.5, solid: true, use: 'botiga' },
+};
+
+// Perills fixos del terra. dmg: mig cors que treu a l'heroi si s'hi atura. hurts: mal als enemics que hi són a sobre.
+// period 2: només piquen un torn de cada dos.
+export const TRAPS = {
+  punxes: { r: 10.5, dmg: 1, hurts: 14, period: 2 },
+  lava: { r: 15, dmg: 1, hurts: 10, period: 1, hot: true },
+};
+
+// Consells que surten les primeres vegades que apareix cada cosa
+export const TIPS = {
+  gripau: 'El rauc del gripau no arriba a tocar d’ell',
+  bolet: 'Colpeja el bolet perquè el núvol no creixi',
+  cargol: 'El cargol només es trenca si l’estampes',
+  bomba: 'La bomba esclata quan el compte arriba a zero',
+  espinos: 'No toquis l’espinós amb les punxes fora',
+  punxes: 'Les punxes surten un torn sí i un no',
+  lava: 'No t’aturis damunt la lava',
+  bolet_salt: 'Els bolets verds et fan rebotar més fort',
+  ull: 'El raig de l’ull gira cada torn',
+  llot: 'Els bassals de llot et frenen',
 };

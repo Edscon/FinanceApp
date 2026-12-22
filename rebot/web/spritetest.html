@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebot · personatges</title>
+<style>
+  html, body { margin: 0; background: #131216; color: #bdb6a9; font: 11px system-ui, sans-serif; }
+  #g { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 10px; }
+  .i { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; background: #2a2a31; border-radius: 6px; padding: 6px 2px; }
+  canvas { max-width: 100%; }
+</style>
+</head>
+<body>
+<div id="g"></div>
+<script type="module">
+// Full de tots els sprites, per revisar el dibuix. ?nomes=gripau,bolet en mostra només uns quants.
+import { sprite, SPRITES } from './js/art.js';
+const q = new URLSearchParams(location.search);
+const only = q.get('nomes') ? q.get('nomes').split(',') : Object.keys(SPRITES);
+const S = +(q.get('escala') || 7);
+const g = document.getElementById('g');
+g.style.gridTemplateColumns = `repeat(${q.get('cols') || 6}, 1fr)`;
+for (const n of only) {
+  const sp = sprite(n, S, 0);
+  const d = document.createElement('div');
+  d.className = 'i';
+  const cv = document.createElement('canvas');
+  cv.width = sp.cv.width;
+  cv.height = sp.cv.height;
+  cv.style.width = sp.cv.width / 2 + 'px';
+  cv.getContext('2d').drawImage(sp.cv, 0, 0);
+  d.append(cv, n);
+  g.append(d);
+}
+document.title = 'ok';
+</script>
+</body>
+</html>

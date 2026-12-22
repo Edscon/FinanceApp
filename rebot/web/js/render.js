@@ -1,9 +1,9 @@
 // render.js — pinta la sala, els personatges, les zones de perill, la punteria i el marcador.
-import { paintRoom, paintPit, mist, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
+import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
 import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
 import { noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES } from './data.js';
-import { threats, inZone, mult, P } from './sim.js';
+import { threats, inZone, mult, armed, spiky, P } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN } from './run.js';
@@ -65,6 +65,7 @@ function buildBg(v) {
   paintRoom(c, v.theme, v.room.seed);
   for (const d of v.room.doors || []) drawSprite(c, 'porta', d.x, 0.6, { res: Math.ceil(S * 2) / 2 });
   for (const pit of v.room.pits || []) paintPit(c, pit, v.theme);
+  for (const t of v.room.traps || []) if (t.kind === 'lava') paintLava(c, t);
   v.bgc = c;
   for (const st of v.stains) paintStain(c, st);
   v.light = mk(Math.ceil(w / 6), Math.ceil(h / 6));
@@ -165,8 +166,12 @@ export function draw(v, g) {
   ctx.clip();
   const h = s.hero;
   const live = s.phase === 'aim' || s.phase === 'flight' || s.phase === 'enemy';
-  for (const hz of s.hazards) if (hz.slow) puddle(ctx, hz, time);
-  if (live) for (const z of threats(s)) zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
+  for (const hz of s.hazards) {
+    if (hz.slow) puddle(ctx, hz, time);
+    else if (hz.kind === 'lava') lava(ctx, hz, time);
+    else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
+  }
+  if (live) for (const z of threats(s)) if (z.kind !== 'lava') zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
   for (const f of fx.zones) {
     const k = f.life / f.max;
     zonePath(ctx, f.z, 0);
@@ -301,7 +306,11 @@ function lighting(v, g) {
     else if (d.use) lamp(p.x, p.y - 6, 46, '#f6d48e', (p.used ? 0.55 : 0.36) + Math.sin(g.time * 2.4) * 0.04);
   }
   if (g.gate > 0) for (const d of g.s.doors) lamp(d.x, 4, 34, v.theme.accent, 0.4 * g.gate);
-  for (const hz of g.s.hazards) if (hz.kind === 'foc') lamp(hz.x, hz.y, hz.r * 2.2, '#ff9a6a', 0.42 + Math.sin(g.time * 8 + hz.x) * 0.06);
+  for (const hz of g.s.hazards) {
+    if (hz.kind === 'foc') lamp(hz.x, hz.y, hz.r * 2.2, '#ff9a6a', 0.42 + Math.sin(g.time * 8 + hz.x) * 0.06);
+    else if (hz.kind === 'lava') lamp(hz.x, hz.y, hz.r * 2.6, '#ff8a4a', 0.5 + Math.sin(g.time * 2.2 + hz.x) * 0.07);
+  }
+  for (const e of g.s.enemies) if (e.alive && ENEMIES[e.type].hot && e.type !== 'calavera') lamp(e.x, e.y - 4, e.r * 3.2, '#ff9a6a', 0.3);
   for (const z of g.fx.rings) if (z.light) lamp(z.x, z.y, z.r1 * 1.4, z.color, 0.6 * (1 - z.life / z.max));
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
@@ -309,6 +318,39 @@ function lighting(v, g) {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(L, -PADX, -PADT, v.bg.width / S, v.bg.height / S);
   ctx.restore();
+}
+
+// Lava: la claror batega i hi surten bombolles
+function lava(ctx, hz, time) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const a = 0.16 + 0.07 * Math.sin(time * 2.2 + hz.x);
+  const gr = ctx.createRadialGradient(hz.x, hz.y, 0, hz.x, hz.y, hz.r * 1.25);
+  gr.addColorStop(0, `rgba(255,150,70,${a})`);
+  gr.addColorStop(1, 'rgba(255,90,40,0)');
+  ctx.fillStyle = gr;
+  ctx.fillRect(hz.x - hz.r * 1.3, hz.y - hz.r * 1.3, hz.r * 2.6, hz.r * 2.6);
+  for (let i = 0; i < 3; i++) {
+    const k = (time * (0.5 + i * 0.13) + i * 0.37 + hz.x * 0.01) % 1;
+    const n = Math.floor(time * (0.5 + i * 0.13) + i * 0.37 + hz.x * 0.01);
+    const ang = noise1(n * 1.7 + i, 5 + hz.seed) * 9;
+    const d = hz.r * (0.2 + 0.45 * Math.abs(noise1(n * 0.9 + i * 3, 11)));
+    const x = hz.x + Math.cos(ang) * d;
+    const y = hz.y + Math.sin(ang) * d * 0.85;
+    ctx.strokeStyle = `rgba(255,226,160,${0.8 * (1 - k)})`;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.arc(x, y, 0.6 + k * 2.2, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Placa de punxes: treu la punta el torn que picarà i surt del tot quan pica
+function spikes(v, ctx, hz, s, fx, live) {
+  const up = fx.traps.some((t) => t.x === hz.x && t.y === hz.y);
+  const name = up ? 'punxes_fora' : live && armed(s, hz) ? 'punxes_mig' : 'punxes';
+  drawSprite(ctx, name, hz.x, hz.y, { res: v.res, scale: 1.02 });
 }
 
 // Bassal de llot: frena l'heroi
@@ -365,7 +407,23 @@ function flames(ctx, hz, time) {
 
 function zonePath(ctx, z, wob) {
   ctx.beginPath();
-  if (z.shape === 'circle') {
+  if (z.shape === 'ring') {
+    // Anell: el cercle de dins va en sentit contrari i fa de forat
+    const n = 48;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * TAU;
+      const r = z.r1 * (1 + noise1((i % n) * 0.8, 31 + wob) * 0.02);
+      if (i) ctx.lineTo(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r);
+      else ctx.moveTo(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    for (let i = n; i >= 0; i--) {
+      const a = (i / n) * TAU;
+      const r = z.r0 * (1 + noise1((i % n) * 0.8, 47 + wob) * 0.03);
+      if (i < n) ctx.lineTo(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r);
+      else ctx.moveTo(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r);
+    }
+  } else if (z.shape === 'circle') {
     const n = 44;
     for (let i = 0; i <= n; i++) {
       const a = (i / n) * TAU;
@@ -399,9 +457,10 @@ function zone(ctx, z, time, boil, hot, vis) {
   ctx.clip();
   ctx.strokeStyle = withAlpha(PAL.ember, 0.1 * vis);
   ctx.lineWidth = 0.5;
-  const R = z.shape === 'circle' ? z.r : z.len;
-  const cx = z.shape === 'circle' ? z.x : z.x + (Math.cos(z.ang) * z.len) / 2;
-  const cy = z.shape === 'circle' ? z.y : z.y + (Math.sin(z.ang) * z.len) / 2;
+  const round = z.shape !== 'band';
+  const R = z.shape === 'ring' ? z.r1 : round ? z.r : z.len;
+  const cx = round ? z.x : z.x + (Math.cos(z.ang) * z.len) / 2;
+  const cy = round ? z.y : z.y + (Math.sin(z.ang) * z.len) / 2;
   ctx.beginPath();
   for (let d = -R * 2; d < R * 2; d += 5.5) {
     ctx.moveTo(cx + d - R, cy + R);
@@ -470,7 +529,7 @@ function aimLine(ctx, s, aim, time) {
   ctx.globalCompositeOperation = 'source-over';
   const hit = aim.pv.hit;
   if (hit && hit.tr) {
-    ctx.strokeStyle = withAlpha(col, 0.9);
+    ctx.strokeStyle = withAlpha(hit.bad ? PAL.ember : hit.armor ? PAL.stone : col, 0.9);
     ctx.lineWidth = 0.8;
     ctx.setLineDash([2.4, 2]);
     ctx.lineDashOffset = time * 6;
@@ -502,7 +561,7 @@ function prop(v, ctx, p, boil) {
   const a = v.anim.get(p.id);
   shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.15, 0.38);
   const sq = a ? a.sq * 0.22 : 0;
-  drawSprite(ctx, p.used && d.used ? d.used : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, variant: d.boom || d.use ? boil % BOIL : 0 });
+  drawSprite(ctx, p.used && d.used ? d.used : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, variant: d.boom || d.use || d.bump ? boil % BOIL : 0 });
 }
 
 function enemy(v, ctx, it, time, boil, s) {
@@ -516,7 +575,7 @@ function enemy(v, ctx, it, time, boil, s) {
   const br = Math.sin(time * 2.6 + a.ph) * 0.025;
   const spawn = a.pop > 0 ? 1 - (a.pop / 0.25) * 0.5 : 1;
   const lx = a.lunge > 0 ? Math.sin(a.lunge * Math.PI) * 3 * e.face : 0;
-  drawSprite(ctx, d.sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
+  drawSprite(ctx, d.spiky && spiky(e) ? d.spiky : d.sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: v.res,
     flip: e.face < 0,
     scale: SPR * spawn * (d.scale || 1),
@@ -537,6 +596,33 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.fillRect(bx, by, w, 1.6);
     ctx.fillStyle = PAL.ember;
     ctx.fillRect(bx, by, w * clamp(e.hp / e.maxHp, 0, 1), 1.6);
+  }
+  if (e.intent && e.intent.kind === 'fuse' && e.stun <= 0) {
+    // Compte enrere de la bomba
+    const top = y - d.r * 3.4 - it.hop;
+    const k = 1 + 0.12 * Math.sin(time * 10);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${7.5 * k}px "Caveat Brush", sans-serif`;
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK;
+    ctx.strokeText(e.intent.n, x + 6.5, top);
+    ctx.fillStyle = e.intent.n <= 1 ? '#ff8a5c' : PAL.emberHot;
+    ctx.fillText(e.intent.n, x + 6.5, top);
+    ctx.restore();
+  }
+  if (e.intent && e.intent.kind === 'summon' && e.stun <= 0) {
+    // Crida: un anell que es tanca al seu voltant
+    const k = (time * 0.9) % 1;
+    ctx.strokeStyle = withAlpha(PAL.ember, 0.7 * (1 - k));
+    ctx.lineWidth = 0.8;
+    ctx.setLineDash([2.6, 2.2]);
+    ctx.beginPath();
+    ctx.ellipse(x, y + e.r * 0.3, e.r * (2.2 - k * 1.1), e.r * (2.2 - k * 1.1) * 0.5, 0, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
   if (e.intent && e.intent.kind === 'rest' && e.stun <= 0) {
     ctx.save();

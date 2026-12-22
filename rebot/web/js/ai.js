@@ -1,6 +1,8 @@
 // ai.js — comportament dels enemics. Cada IA decideix on es mou i quin atac anuncia.
 // Un atac anunciat (intent) és { kind, dmg, zones: [...] }. Una zona amb follow:true
 // es mou amb l'enemic: si l'empens, la zona de perill va amb ell.
+import { ENEMIES } from './data.js';
+
 const hyp = Math.hypot;
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -28,6 +30,7 @@ function wallDist(x, y, ang, api) {
 }
 
 const circle = (r) => ({ shape: 'circle', x: 0, y: 0, r, follow: true });
+const ring = (r0, r1) => ({ shape: 'ring', x: 0, y: 0, r0, r1, follow: true });
 const band = (ang, len, hw) => ({ shape: 'band', x: 0, y: 0, ang, len, hw, follow: true });
 const bite = (r, dmg = 1) => ({ kind: 'bite', dmg, zones: [circle(r)] });
 
@@ -51,6 +54,31 @@ function dash(e, s, api) {
   e.y = p[1];
   api.emit(s, { t: 'dash', id: e.id, x0, y0, x1: e.x, y1: e.y });
 }
+
+// Fa aparèixer n enemics al voltant de qui els crida (si hi ha lloc i no n'hi ha massa)
+function summon(e, s, api, type, n, max) {
+  const d = ENEMIES[type];
+  let alive = 0;
+  for (const o of s.enemies) if (o.alive) alive++;
+  const a0 = api.rand(s) * TAU;
+  let made = 0;
+  for (let i = 0; i < 14 && made < n && alive + made < max; i++) {
+    const a = a0 + i * 2.4;
+    const dist = e.r + d.r + 6 + (i > 6 ? 14 : 0);
+    const x = clamp(e.x + Math.cos(a) * dist, d.r + 2, api.RW - d.r - 2);
+    const y = clamp(e.y + Math.sin(a) * dist, d.r + 2, api.RH - d.r - 2);
+    if (!api.free(s, { r: d.r, fly: !!d.fly, hot: !!d.hot }, x, y)) continue;
+    const b = api.spawn(s, type, x, y);
+    b.intent = { kind: 'rest' };
+    made++;
+  }
+  return made;
+}
+
+// Foc que es queda cremant a terra
+const fire = (s, api, x, y, r = 14) => api.hazard(s, { kind: 'foc', shape: 'circle', x: clamp(x, 10, api.RW - 10), y: clamp(y, 10, api.RH - 10), r, turns: 3, dmg: 1 });
+
+const enraged = (e) => e.hp < e.maxHp * 0.5;
 
 export const AI = {
   // Rata: salta cap a l'heroi i mossega tot el que té a prop.
@@ -133,6 +161,179 @@ export const AI = {
     },
     strike(e, s, api) {
       if (e.intent.kind === 'charge') dash(e, s, api);
+    },
+  },
+
+  // ---------- Pantà ----------
+
+  // Gripau: es manté a mitja distància i rauca. El rauc colpeja un anell: a tocar d'ell, o ben lluny, no et fa res.
+  gripau: {
+    move(e, s, api) {
+      const h = s.hero;
+      const d = hyp(h.x - e.x, h.y - e.y);
+      const want = e.r + 25;
+      if (Math.abs(d - want) < 9) return null;
+      const a = Math.atan2(h.y - e.y, h.x - e.x) + (api.rand(s) - 0.5) * 0.9;
+      const step = clamp(d - want, -34, 46);
+      return api.spot(s, e, e.x + Math.cos(a) * step, e.y + Math.sin(a) * step);
+    },
+    plan: (e) => ({ kind: 'croak', dmg: e.r > 9 ? 2 : 1, zones: [ring(e.r + 13, e.r + (e.r > 9 ? 46 : 36))] }),
+  },
+
+  // Bolet: no es mou. El seu núvol d'espores creix cada torn; si el colpeges, torna a començar.
+  bolet: {
+    plan(e) {
+      const k = Math.min(3, e.mem.k || 0);
+      e.mem.k = (e.mem.k || 0) + 1;
+      return { kind: 'spores', dmg: 1, zones: [circle(16 + k * 8)] };
+    },
+    hurt(e, s, api, src) {
+      if (src !== 'hero') return;
+      e.mem.k = 0;
+      if (e.intent && e.intent.zones) e.intent.zones[0].r = 16;
+    },
+  },
+
+  // Cargol: la closca atura gairebé tot el mal directe. S'ha d'estampar contra parets o altres enemics.
+  cargol: {
+    move: (e, s, api) => approach(e, s, api, 20, 0.3),
+    plan: () => bite(18),
+  },
+
+  // ---------- Brasa ----------
+
+  // Bomba: s'acosta amb la metxa encesa i esclata al tercer torn. Si la mates abans, esclata igualment
+  // i fa mal als enemics que té a prop.
+  bomba: {
+    move: (e, s, api) => approach(e, s, api, 32),
+    plan(e) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      const left = 3 - e.mem.k;
+      if (left > 0) return { kind: 'fuse', n: left };
+      return { kind: 'blast', dmg: 2, zones: [circle(32)] };
+    },
+    strike(e, s, api) {
+      api.kill(s, e, 'blast');
+    },
+    death(e, s, api) {
+      api.burst(s, e.x, e.y, 32, Math.round(22 * s.scale), 'bomba');
+    },
+  },
+
+  // Espinós: un torn treu les punxes (no el toquis i no t'hi quedis a prop) i el següent descansa.
+  espinos: {
+    move: (e, s, api) => ((e.mem.k || 0) % 2 === 0 && e.mem.k !== undefined ? approach(e, s, api, 32, 0.3) : null),
+    plan(e) {
+      if (e.mem.k === undefined) e.mem.k = e.id % 2;
+      e.mem.k++;
+      if (e.mem.k % 2 === 0) {
+        e.mem.spikes = false;
+        return { kind: 'rest' };
+      }
+      e.mem.spikes = true;
+      const zones = [circle(e.r + 12)];
+      if (e.r > 9) for (let i = 0; i < 4; i++) zones.push(band(Math.PI / 4 + (i * Math.PI) / 2, 62, 4.5));
+      return { kind: 'spikes', dmg: 1, zones };
+    },
+  },
+
+  // ---------- Caps finals ----------
+
+  // Campana Vella: toc curt (a prop), toc llarg (lluny), crida ratpenats i envesteix.
+  campana: {
+    move: (e, s, api) => ((e.mem.k || 0) % 4 === 0 ? approach(e, s, api, 30, 0.2) : null),
+    plan(e, s, api) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      const k = e.mem.k % 4;
+      const big = enraged(e) ? 6 : 0;
+      if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(38 + big)] };
+      if (k === 2) return { kind: 'toll', dmg: 1, zones: [ring(38 + big, 80 + big * 2)] };
+      if (k === 3) return { kind: 'summon', act: true, what: 'ratpenat', n: enraged(e) ? 3 : 2 };
+      return charge(e, s, api, 12, 150, 2);
+    },
+    strike(e, s, api) {
+      const it = e.intent;
+      if (it.kind === 'charge') dash(e, s, api);
+      if (it.kind === 'summon') summon(e, s, api, it.what, it.n, 6);
+    },
+  },
+
+  // Flor del Fang: arrelada, no es mou ni es pot empènyer. Arrels en ventall, llavors que es tornen llotets
+  // i un núvol d'espores que t'obliga a allunyar-te.
+  flor: {
+    plan(e, s, api) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      const k = e.mem.k % 3;
+      const rage = enraged(e);
+      const h = s.hero;
+      const ang = Math.atan2(h.y - e.y, h.x - e.x);
+      if (k === 1) {
+        const n = rage ? 5 : 3;
+        const zones = [];
+        for (let i = 0; i < n; i++) {
+          const a = ang + (i - (n - 1) / 2) * 0.42;
+          zones.push(band(a, clamp(wallDist(e.x, e.y, a, api) - 2, 30, 270), 5.5));
+        }
+        return { kind: 'roots', dmg: 1, zones };
+      }
+      if (k === 2) {
+        const zones = [];
+        const a0 = api.rand(s) * TAU;
+        for (let i = 0; i < (rage ? 4 : 3); i++) {
+          const a = a0 + (i * TAU) / (rage ? 4 : 3);
+          const r = 10 + api.rand(s) * 26;
+          zones.push({ shape: 'circle', x: clamp(h.x + Math.cos(a) * r, 16, api.RW - 16), y: clamp(h.y + Math.sin(a) * r, 16, api.RH - 16), r: 13 });
+        }
+        return { kind: 'seeds', dmg: 1, zones };
+      }
+      return { kind: 'spores', dmg: 1, zones: [circle(rage ? 58 : 48)] };
+    },
+    strike(e, s, api, hit, zones) {
+      if (e.intent.kind !== 'seeds') return;
+      let alive = 0;
+      for (const o of s.enemies) if (o.alive) alive++;
+      for (const z of zones) {
+        if (alive >= 7 || !api.free(s, { r: 4.6 }, z.x, z.y)) continue;
+        api.spawn(s, 'llotet', z.x, z.y).intent = { kind: 'rest' };
+        alive++;
+      }
+    },
+  },
+
+  // Forjador: cop de martell que escampa foc, raigs en creu, envestida que deixa un rastre de foc i bombes.
+  forjador: {
+    move: (e, s, api) => ((e.mem.k || 0) % 4 === 0 ? approach(e, s, api, 28, 0.2) : null),
+    plan(e, s, api) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      const k = e.mem.k % 4;
+      const rage = enraged(e);
+      if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(rage ? 46 : 40)] };
+      if (k === 2) {
+        e.mem.x = !e.mem.x;
+        const zones = [];
+        const n = rage ? 6 : 4;
+        for (let i = 0; i < n; i++) zones.push(band((e.mem.x ? Math.PI / n : 0) + (i * TAU) / n, 420, 5));
+        return { kind: 'beam', dmg: 1, zones };
+      }
+      if (k === 3) return charge(e, s, api, 12, 160, 2);
+      return { kind: 'summon', act: true, what: 'bomba', n: rage ? 3 : 2 };
+    },
+    strike(e, s, api, hit, zones) {
+      const it = e.intent;
+      if (it.kind === 'slam') {
+        const a0 = api.rand(s) * TAU;
+        for (let i = 0; i < 3; i++) {
+          const a = a0 + (i * TAU) / 3;
+          const d = zones[0].r + 10 + api.rand(s) * 14;
+          fire(s, api, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d);
+        }
+      } else if (it.kind === 'charge') {
+        const x0 = e.x;
+        const y0 = e.y;
+        dash(e, s, api);
+        const len = hyp(e.x - x0, e.y - y0);
+        for (let d = 14; d < len - 16; d += 27) fire(s, api, x0 + ((e.x - x0) * d) / len, y0 + ((e.y - y0) * d) / len, 12);
+      } else if (it.kind === 'summon') summon(e, s, api, it.what, it.n, 6);
     },
   },
 };

@@ -6,7 +6,7 @@ const R = Math.random;
 const TAU = Math.PI * 2;
 
 export function createFx() {
-  return { parts: [], nums: [], rings: [], ghosts: [], coins: [], trail: [], zones: [], streaks: [], bolts: [], amp: 0, sx: 0, sy: 0, onCoin: null };
+  return { parts: [], nums: [], rings: [], ghosts: [], coins: [], trail: [], zones: [], streaks: [], bolts: [], traps: [], amp: 0, sx: 0, sy: 0, onCoin: null };
 }
 
 export function sparks(fx, x, y, n, color, speed = 90, dir = null, spread = TAU) {
@@ -66,6 +66,11 @@ export function zoneFlash(fx, zones, color = PAL.ember) {
 }
 
 // Projectil que fa un arc de (x0,y0) a (x1,y1)
+// Una placa de punxes surt del tot durant un moment
+export function trap(fx, x, y, dur = 0.5) {
+  fx.traps.push({ x, y, life: 0, max: dur });
+}
+
 export function streak(fx, x0, y0, x1, y1, color, dur = 0.2) {
   fx.streaks.push({ x0, y0, x1, y1, color, life: 0, max: dur });
 }
@@ -114,6 +119,7 @@ export function update(fx, dt) {
   age(fx.rings);
   age(fx.ghosts);
   age(fx.zones);
+  age(fx.traps);
   age(fx.streaks);
   age(fx.bolts);
   for (let i = fx.coins.length - 1; i >= 0; i--) {
