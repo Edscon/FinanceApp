@@ -1,0 +1,87 @@
+{
+  "titol": "Rebot",
+  "subtitol": "Roguelike de fona i rebots per a Android. Seguiment del desenvolupament, fase a fase.",
+  "actualitzat": "22 de desembre de 2026",
+  "joc_url": "",
+  "fases": [
+    {
+      "nom": "Disseny i direcció d'art",
+      "estat": "fet",
+      "resum": "Triar el tipus de roguelike i definir un estil visual propi que no sigui pixel art.",
+      "fet": [
+        "Comparats sis tipus de roguelike. Tria: un «Isaac de billar», amb sales i objectes com a Isaac però combat per torns amb físiques: llances l'heroi com una fona i rebota.",
+        "Estil visual: dibuix a tinta fet a mà, amb traç irregular, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics).",
+        "Primer heroi, el Fanaler, i sis enemics: rata, ratpenat, ull, llot, calavera i banyut.",
+        "Tres zones amb ambient propi: Cripta, Pantà i Brasa."
+      ],
+      "captures": [
+        { "fitxer": "shots/01-prova-art-cripta.jpg", "peu": "Prova d'art: una sala de la Cripta amb la línia de punteria i les zones de perill." },
+        { "fitxer": "shots/03-detall-personatges.jpg", "peu": "Detall del traç a tinta dels personatges." },
+        { "fitxer": "shots/02-tres-zones.jpg", "peu": "La mateixa sala a les tres zones: Cripta, Pantà i Brasa." }
+      ]
+    },
+    {
+      "nom": "Motor de joc",
+      "estat": "en_curs",
+      "resum": "Físiques de fona i rebot, torns i primera sala jugable.",
+      "fet": [],
+      "captures": []
+    },
+    {
+      "nom": "Enemics i perills",
+      "estat": "pendent",
+      "resum": "Cada enemic avisa del que farà: zones vermelles que has d'evitar quan t'atures.",
+      "fet": [],
+      "captures": []
+    },
+    {
+      "nom": "Estructura roguelike",
+      "estat": "pendent",
+      "resum": "Sales encadenades, portes per triar camí, cofres i relíquies amb sinergies.",
+      "fet": [],
+      "captures": []
+    },
+    {
+      "nom": "Zones i caps finals",
+      "estat": "pendent",
+      "resum": "Tres zones amb enemics propis i un cap final a cadascuna.",
+      "fet": [],
+      "captures": []
+    },
+    {
+      "nom": "Progressió permanent",
+      "estat": "pendent",
+      "resum": "Campament entre partides: herois per desbloquejar i millores que es paguen amb la moneda del joc.",
+      "fet": [],
+      "captures": []
+    },
+    {
+      "nom": "Interfície, so i poliment",
+      "estat": "pendent",
+      "resum": "Menús, efectes, música i so. Animacions i sensació d'impacte.",
+      "fet": [],
+      "captures": []
+    },
+    {
+      "nom": "Equilibri",
+      "estat": "pendent",
+      "resum": "Simulacions automàtiques de partides per ajustar la dificultat.",
+      "fet": [],
+      "captures": []
+    },
+    {
+      "nom": "Aplicació Android",
+      "estat": "pendent",
+      "resum": "Empaquetar el joc en un APK instal·lable, a pantalla completa i amb icona.",
+      "fet": [],
+      "captures": []
+    },
+    {
+      "nom": "Prova final i lliurament",
+      "estat": "pendent",
+      "resum": "Repàs complet, correccions i versió per instal·lar.",
+      "fet": [],
+      "captures": []
+    }
+  ]
+}

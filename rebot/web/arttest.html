@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebot · prova d'art</title>
+<style>
+  html, body { margin: 0; background: #0b0b0e; }
+  canvas { display: block; width: 100vw; height: auto; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { paintRoom, mist, THEMES, RW, RH, WALL_TOP } from './js/scene.js';
+import { drawSprite, PAL, glow, withAlpha, ink, curve } from './js/art.js';
+
+const q = new URLSearchParams(location.search);
+const theme = THEMES[q.get('tema') || 'cripta'];
+const S = 6;
+const W = 180;
+const H = 360;
+const cv = document.getElementById('c');
+cv.width = W * S;
+cv.height = H * S;
+const c = cv.getContext('2d');
+c.scale(S, S);
+c.fillStyle = theme.out;
+c.fillRect(0, 0, W, H);
+const ox = (W - RW) / 2;
+const oy = 58;
+c.translate(ox, oy);
+paintRoom(c, theme, 5);
+mist(c, theme, 3);
+
+const shadow = (x, y, r) => {
+  c.save();
+  c.fillStyle = 'rgba(4,3,8,0.45)';
+  c.beginPath();
+  c.ellipse(x, y + 0.6, r, r * 0.38, 0, 0, 7);
+  c.fill();
+  c.restore();
+};
+// Zona de perill sota un enemic
+const danger = (x, y, r) => {
+  c.save();
+  c.fillStyle = withAlpha(PAL.ember, 0.1);
+  c.beginPath();
+  c.arc(x, y, r, 0, 7);
+  c.fill();
+  c.setLineDash([3, 2.4]);
+  c.strokeStyle = withAlpha(PAL.ember, 0.6);
+  c.lineWidth = 0.7;
+  c.stroke();
+  c.restore();
+};
+
+const things = [
+  ['roca', 38, 78], ['roca', 122, 150], ['cristall', 118, 62], ['gerra', 24, 168], ['gerra', 36, 174],
+  ['banyut', 80, 52], ['ratpenat', 30, 120], ['ull', 132, 104], ['rata', 96, 128], ['rata', 58, 150, true],
+  ['llot', 126, 196], ['calavera', 54, 44], ['fanaler', 80, 200], ['fanaler_bola', 30, 212],
+];
+danger(96, 128, 26);
+danger(80, 52, 34);
+// Línia de punteria
+c.save();
+c.setLineDash([2.2, 3.4]);
+c.lineCap = 'round';
+c.strokeStyle = withAlpha(PAL.spirit, 0.85);
+c.lineWidth = 1.1;
+c.beginPath();
+c.moveTo(80, 194);
+c.lineTo(150, 110);
+c.lineTo(160, 98);
+c.lineTo(110, 40);
+c.stroke();
+c.restore();
+glow(c, 80, 194, 26, PAL.spirit, 0.22);
+
+things.sort((a, b) => a[2] - b[2]);
+for (const [name, x, y, flip] of things) {
+  const r = name === 'banyut' ? 9 : name.startsWith('roca') ? 8 : 6;
+  shadow(x, y, r * 1.1);
+  drawSprite(c, name, x, y, { flip: !!flip, res: S });
+}
+document.title = 'ok';
+</script>
+</body>
+</html>
