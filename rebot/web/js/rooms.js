@@ -28,9 +28,11 @@ function place(R, taken, n, r, o = {}) {
 
 // Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2 } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
+  // Espai reservat al centre de dalt (cap final, cofre, botiga...)
+  if (keepTop) taken.push({ x: RW / 2, y: RH * 0.34, r: 30 });
   const spec = { seed, start: START.slice(), enemies: [], props: [], pits: [] };
 
   for (const p of place(R, taken, pits, 17, { gap: 14, x0: 26, x1: RW - 26, y0: 40, y1: RH - 70, keep: 60 })) {
@@ -40,10 +42,10 @@ export function combatRoom(seed, o = {}) {
   }
   for (const p of place(R, taken, rocks, PROPS.roca.r, { gap: 16, y0: 40, y1: RH - 60 })) spec.props.push({ type: 'roca', x: p.x, y: p.y });
   for (const p of place(R, taken, crystals, PROPS.cristall.r, { gap: 14, y0: 34, y1: RH - 70 })) spec.props.push({ type: 'cristall', x: p.x, y: p.y });
-  for (const p of place(R, taken, jars, PROPS.gerra.r, { gap: 3, keep: 30 })) spec.props.push({ type: 'gerra', x: p.x, y: p.y });
+  for (const p of place(R, taken, jars, PROPS.gerra.r, { gap: 3, keep: 30, y0: 34 })) spec.props.push({ type: 'gerra', x: p.x, y: p.y });
 
   const total = pool.reduce((a, b) => a + b[1], 0);
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < (total > 0 ? count : 0); i++) {
     let k = R() * total;
     let type = pool[0][0];
     for (const [t, w] of pool) {

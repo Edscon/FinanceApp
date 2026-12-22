@@ -245,6 +245,73 @@ function gerra(c, s) {
   stroke(c, [[-1, -4.4], [0.4, -2.6], [-0.4, -1]], { w: 0.35, seed: s + 4, alpha: 0.6 });
 }
 
+// ---------- Sales especials ----------
+
+function cofre(c, s) {
+  shape(c, [[-7.6, 0.8, 1], [-7.9, -6.4, 1], [7.9, -6.4, 1], [7.6, 0.8, 1]], { fill: '#6b4a34', line: L, seed: s + 1, shade: 0.5, light: 0.12, brush: 5 });
+  shape(c, [[-8.4, -6.2, 1], [-8.2, -10.2], [-4.4, -13], [4.4, -13], [8.2, -10.2], [8.4, -6.2, 1]], { fill: '#80583c', line: L, seed: s + 2, shade: 0.45, light: 0.22, brush: 5 });
+  for (const x of [-4.4, 4.4]) stroke(c, [[x, -12.6], [x * 1.02, 0.6]], { w: 1.5, seed: s + 3 + x, color: '#34343c', taper: false });
+  stroke(c, [[-8.2, -6.3], [8.2, -6.3]], { w: 0.7, seed: s + 5, taper: false });
+  shape(c, oval(0, -5.6, 1.7, 2, s + 6, 0.05, 8), { fill: PAL.gold, line: D, seed: s + 6, shade: 0.4, light: 0.3, brush: 0 });
+}
+
+function cofreObert(c, s) {
+  glow(c, 0, -9, 17, PAL.gold, 0.5);
+  shape(c, [[-8, -6.4, 1], [-7.4, -14], [-3.4, -16.8], [3.4, -16.8], [7.4, -14], [8, -6.4, 1]], { fill: '#573a29', line: L, seed: s + 1, shade: 0.55, brush: 4 });
+  shape(c, [[-6.8, -6.2, 1], [-6.2, -9.4], [0, -10.6], [6.2, -9.4], [6.8, -6.2, 1]], { fill: PAL.gold, line: D, seed: s + 2, shade: 0.3, light: 0.5, brush: 2 });
+  shape(c, [[-7.6, 0.8, 1], [-7.9, -6.4, 1], [7.9, -6.4, 1], [7.6, 0.8, 1]], { fill: '#6b4a34', line: L, seed: s + 3, shade: 0.5, light: 0.12, brush: 5 });
+  for (const x of [-4.4, 4.4]) stroke(c, [[x, -6.2], [x * 1.02, 0.6]], { w: 1.5, seed: s + 4 + x, color: '#34343c', taper: false });
+}
+
+function fontDraw(c, s, full) {
+  if (full) glow(c, 0, -9, 19, PAL.spirit, 0.42);
+  shape(c, [[-4.2, 1, 1], [-3, -4.4], [3, -4.4], [4.2, 1, 1]], { fill: PAL.slate, line: L, seed: s + 1, shade: 0.5, brush: 3 });
+  shape(c, [[-9.6, -4.6], [-9.2, -8.8, 1], [9.2, -8.8, 1], [9.6, -4.6], [5.4, -2.6], [-5.4, -2.6]], { fill: PAL.stone, line: L, seed: s + 2, shade: 0.5, light: 0.2, brush: 6 });
+  shape(c, oval(0, -8.8, 8.2, 2.3, s + 3, 0.03, 12), { fill: full ? PAL.spirit : PAL.pit, line: D, seed: s + 3, shade: full ? 0.15 : 0, light: full ? 0.5 : 0, brush: 0 });
+  if (full) {
+    ember(c, 0, -13, 1.2, PAL.spirit, { hot: PAL.spiritHot, slit: 1.9, halo: 3.2 });
+    stroke(c, [[-3.4, -9], [0, -8.4], [3.4, -9]], { w: 0.4, seed: s + 4, color: PAL.spiritHot, alpha: 0.8 });
+  }
+  stroke(c, [[-6.8, -6.6], [-5.6, -4.2]], { w: 0.4, seed: s + 5, alpha: 0.6 });
+}
+
+function mercader(c, s) {
+  // Motxilla enorme
+  shape(c, oval(-4.8, -11.4, 7.6, 8.8, s + 1, 0.07, 10), { fill: '#6b4a34', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 7 });
+  stroke(c, [[-10.6, -13], [-4.6, -15.2], [1.4, -13.6]], { w: 0.7, seed: s + 2, alpha: 0.8 });
+  shape(c, oval(-9.6, -6.4, 2.6, 2.2, s + 3, 0.08, 7), { fill: '#80583c', line: D, seed: s + 3, shade: 0.4, brush: 1 });
+  // Cos
+  shape(c, [[-6.4, 0.8], [-7, -6], [-4.4, -11.4], [0.8, -13], [5.6, -11], [7.2, -5], [6.6, 0.8], [2, 1.2], [-2, 1.2]], { fill: PAL.dusk, line: L * 1.05, seed: s + 4, shade: 0.52, light: 0.15, brush: 7 });
+  // Barret d'ala ampla
+  shape(c, [[-3.2, -13.2], [-2.2, -18.2], [3.4, -18], [4.2, -13.2]], { fill: PAL.shade, line: L, seed: s + 5, shade: 0.4, brush: 2 });
+  shape(c, [[-9, -11.8], [-3, -13.8], [3.8, -13.8], [10, -11.4], [4, -10.4], [-3, -10.6]], { fill: PAL.shade, line: L, seed: s + 6, shade: 0.4, brush: 2 });
+  stroke(c, [[-2.8, -14.4], [3.8, -14.4]], { w: 0.8, seed: s + 7, color: PAL.gold, taper: false });
+  // Ulls daurats i bossa de monedes
+  ember(c, -0.4, -8.4, 0.75, PAL.gold, { hot: '#fff6d8', slit: 1.3, halo: 3.2 });
+  ember(c, 3.2, -8.4, 0.75, PAL.gold, { hot: '#fff6d8', slit: 1.3, halo: 3.2 });
+  stroke(c, [[-3.4, -5.2], [1.4, -4.4], [5.8, -5.4]], { w: 0.5, seed: s + 8, alpha: 0.7 });
+  shape(c, oval(6.4, -2.8, 2.2, 2.5, s + 9, 0.06, 8), { fill: PAL.gold, line: D, seed: s + 9, shade: 0.45, light: 0.3, brush: 1 });
+  stroke(c, [[5.6, -5.2], [7.2, -5.2]], { w: 0.6, seed: s + 10, taper: false });
+}
+
+function porta(c, s) {
+  shape(c, [[-13.6, 0.4, 1], [-13.6, -13], [-9.6, -19.8], [0, -22.2], [9.6, -19.8], [13.6, -13], [13.6, 0.4, 1]], { fill: PAL.stone, line: L * 1.1, seed: s + 1, shade: 0.5, light: 0.18, brush: 7 });
+  for (const [x0, y0, x1, y1] of [[-13, -8, -9.8, -8.6], [13, -8, 9.8, -8.6], [-10.6, -17, -7.6, -14.6], [10.6, -17, 7.6, -14.6], [0, -21.8, 0, -18.4]]) stroke(c, [[x0, y0], [x1, y1]], { w: 0.5, seed: s + x0, alpha: 0.75, taper: false });
+  shape(c, [[-9.6, 0.4, 1], [-9.6, -12], [-6.4, -16.6], [0, -18.2], [6.4, -16.6], [9.6, -12], [9.6, 0.4, 1]], { fill: '#07060a', line: L, seed: s + 2, shade: 0, light: 0, brush: 0 });
+}
+
+function reixa(c, s) {
+  for (const x of [-6.4, -3.2, 0, 3.2, 6.4]) {
+    const top = -17.6 + Math.abs(x) * 0.42;
+    stroke(c, [[x, top], [x, 0.2]], { w: 1.5, seed: s + x, taper: false });
+    stroke(c, [[x - 0.2, top + 0.4], [x - 0.2, 0]], { w: 0.6, seed: s + x + 1, color: '#6a6873', taper: false });
+  }
+  for (const y of [-5.6, -11.6]) {
+    stroke(c, [[-9.4, y], [9.4, y]], { w: 1.4, seed: s + y, taper: false });
+    stroke(c, [[-9.2, y - 0.2], [9.2, y - 0.2]], { w: 0.55, seed: s + y + 1, color: '#6a6873', taper: false });
+  }
+}
+
 export const SPRITES = {
   fanaler: { draw: fanaler, box: [-10, -23, 31, 27] },
   fanaler_bola: { draw: fanalerBola, box: [-12, -16, 24, 20] },
@@ -257,6 +324,13 @@ export const SPRITES = {
   roca: { draw: roca, box: [-12, -15, 24, 21] },
   cristall: { draw: cristall, box: [-17, -24, 34, 34] },
   gerra: { draw: gerra, box: [-9, -16, 18, 20] },
+  cofre: { draw: cofre, box: [-12, -17, 24, 21] },
+  cofre_obert: { draw: cofreObert, box: [-18, -27, 36, 31] },
+  font: { draw: (c, s) => fontDraw(c, s, true), box: [-20, -29, 40, 33] },
+  font_seca: { draw: (c, s) => fontDraw(c, s, false), box: [-13, -13, 26, 17] },
+  mercader: { draw: mercader, box: [-16, -22, 30, 26] },
+  porta: { draw: porta, box: [-16, -25, 32, 28] },
+  reixa: { draw: reixa, box: [-12, -20, 24, 23] },
 };
 
 const cache = new Map();

@@ -92,14 +92,49 @@
     },
     {
       "nom": "Estructura roguelike",
-      "estat": "en_curs",
-      "resum": "Sales encadenades, portes per triar camí, cofres i relíquies amb sinergies.",
-      "fet": [],
-      "captures": []
+      "estat": "fet",
+      "resum": "Una partida sencera: tres zones de sis sales, portes per triar camí, relíquies, botiga i cap final.",
+      "fet": [
+        "Una partida són tres zones (Cripta, Pantà i Brasa) de sis sales cadascuna; l'última de cada zona és el cap final.",
+        "En netejar una sala s'obren les portes de dalt. Cada porta ensenya què hi ha darrere i tu tries per quina surts, llançant-t'hi.",
+        "Vuit tipus de sala: combat, combat dur, elit, tresor, botiga, font, cap final i baixada a la zona següent.",
+        "26 relíquies de tres rareses que canvien les regles: espurnes a cada rebot de paret, travessar enemics, un segon llançament per sala, esclatar cada cinc rebots...",
+        "Les relíquies es guanyen als combats durs, als elits, als cofres i als caps finals: sempre tries una de tres.",
+        "Botiga amb l'or de la partida (relíquies i pocions) i font que cura un cor i mig.",
+        "Els cors, l'or i les relíquies es conserven de sala en sala. A dalt es veu el camí fins al cap final; a baix, les relíquies que portes (si les toques, s'obre la llista).",
+        "Les espurnes són la moneda que quedarà entre partides: les donen els enemics, els elits i els caps, i es compten al resum final.",
+        "Comprovat amb un bot que juga partides senceres: més de 100 partides sense cap error. Jugant perfecte les guanya totes; jugant regular, una de cada sis (encara sense millores permanents)."
+      ],
+      "captures": [
+        {
+          "fitxer": "shots/11-portes.jpg",
+          "peu": "Sala neta: tres portes per triar. Apuntant al tresor."
+        },
+        {
+          "fitxer": "shots/12-reliquia.jpg",
+          "peu": "Recompensa d'un combat dur: una relíquia de tres."
+        },
+        {
+          "fitxer": "shots/13-botiga.jpg",
+          "peu": "La botiga del mercader."
+        },
+        {
+          "fitxer": "shots/14-cap-final.jpg",
+          "peu": "Cap final de la Cripta, amb la seva barra de vida."
+        },
+        {
+          "fitxer": "shots/15-zona-nova.jpg",
+          "peu": "Segona zona: el Pantà."
+        },
+        {
+          "fitxer": "shots/16-resum.jpg",
+          "peu": "Resum en acabar la partida."
+        }
+      ]
     },
     {
       "nom": "Zones i caps finals",
-      "estat": "pendent",
+      "estat": "en_curs",
       "resum": "Tres zones amb enemics propis i un cap final a cadascuna.",
       "fet": [],
       "captures": []

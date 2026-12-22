@@ -1,77 +1,197 @@
-// main.js — bucle principal: connecta la simulació, la pantalla, el tacte i els efectes.
-import { createRoom, step, launch, brake, preview, DT, P } from './sim.js';
+// main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
+import { createRoom, step, launch, brake, preview, applyMods, heal, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { combatRoom } from './rooms.js';
 import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, SPR } from './render.js';
 import * as FX from './fx.js';
 import { PAL, sprite, SPRITES, BOIL } from './art.js';
 import { ENEMIES, PROPS, HEROES } from './data.js';
+import * as RUN from './run.js';
+import { RELIC } from './relics.js';
+import * as UI from './ui.js';
 
 const q = new URLSearchParams(location.search);
 const cv = document.getElementById('game');
 const v = createView(cv);
 const g = {
   s: null,
+  run: null,
+  room: null,
   fx: FX.createFx(),
   time: 0,
   aim: null,
   goldShown: 0,
   goldPop: 0,
+  sparkPop: 0,
+  relicPop: null,
   hurtT: 0,
   combo: { n: 0, pop: 0, fade: 0 },
   label: '',
+  bossName: '',
   hint: '',
   banner: null,
   hideHero: false,
+  gate: 0, // 0 portes tancades … 1 obertes
+  fade: 0, // fosa a negre entre sales
+  exiting: null,
+  stock: null,
 };
-const run = { room: 0, gold: 0, hp: HEROES.fanaler.hp, seed: +(q.get('seed') || Math.floor(Math.random() * 1e6)), pending: 0, shots: 0 };
-const ZONES = ['cripta', 'pantà', 'brasa'];
-// Enemics de cada zona: [tipus, pes, sala a partir de la qual surt]
-const POOLS = {
-  cripta: [['rata', 3], ['ratpenat', 2, 2], ['ull', 1.2, 3]],
-  pantà: [['llot', 2], ['rata', 2], ['ratpenat', 1.5], ['ull', 1]],
-  brasa: [['calavera', 2.5], ['ull', 1.5], ['ratpenat', 1.5], ['banyut', 0.8]],
-};
+const ses = { pending: 0, shots: 0, doors: 0, first: true };
+let run = null;
 let acc = 0;
 let freeze = 0;
 let slowmo = 0;
 let drag = null;
-let after = null; // acció ajornada { t, fn }
+let busy = 0; // panells que s'han d'obrir d'aquí a un moment
 let paused = false;
 let manual = false; // les proves avancen el joc fotograma a fotograma
+const timers = [];
 const log = [];
+const later = (t, fn) => timers.push({ t, fn });
+const blocked = () => busy > 0 || UI.isOpen() || !!g.exiting || g.fade > 0.6;
 
-function nextRoom() {
-  run.room++;
-  const zone = ZONES[Math.floor((run.room - 1) / 3) % ZONES.length];
-  const seed = run.seed + run.room * 97;
-  const pool = q.get('enemics')
-    ? q.get('enemics').split(',').map((t) => [t, 1])
-    : POOLS[zone].filter((p) => run.room >= (p[2] || 0));
-  const spec = combatRoom(seed, { pool, count: +(q.get('n') || Math.min(3 + Math.floor(run.room / 2), 6)), pits: run.room % 2 === 0 ? 1 : 0, rocks: 2 + (run.room % 2), crystals: 1 + (run.room % 3 === 0 ? 1 : 0) });
-  spec.hero = { hp: run.hp };
-  g.s = createRoom(spec);
-  g.s.events.length = 0;
+// ---------- Partida ----------
+
+function startRun() {
+  const test = ses.first;
+  ses.first = false;
+  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), 'fanaler', {});
+  let kind = 'combat';
+  if (test) {
+    // Paràmetres per a proves: ?zona=2&pas=3&sala=botiga&reliquies=pedra,molla&or=80&hp=3
+    if (q.get('zona')) run.zone = +q.get('zona') - 1;
+    if (q.get('pas')) run.step = +q.get('pas') - 1;
+    if (q.get('or')) run.gold = +q.get('or');
+    if (q.get('reliquies')) for (const id of q.get('reliquies').split(',')) if (RELIC[id]) RUN.addRelic(run, id);
+    if (q.get('hp')) run.hp = +q.get('hp');
+    if (q.get('sala')) kind = q.get('sala');
+  }
+  g.run = run;
+  ses.pending = 0;
+  ses.shots = 0;
+  timers.length = 0;
+  busy = 0;
+  enter(kind, test);
+}
+
+function enter(kind, test = false) {
+  const o = {};
+  if (test && q.get('enemics')) o.pool = q.get('enemics').split(',').map((t) => [t, 1]);
+  if (test && q.get('n')) o.count = +q.get('n');
+  const r = RUN.enterRoom(run, kind, o);
+  const s = createRoom(r.spec);
+  s.events.length = 0;
+  g.room = r;
+  g.s = s;
+  g.stock = null;
   g.fx = FX.createFx();
   g.fx.onCoin = () => {
-    run.pending--;
+    ses.pending = Math.max(0, ses.pending - 1);
     g.goldPop = 1;
   };
   g.aim = null;
-  g.banner = null;
+  drag = null;
   g.combo = { n: 0, pop: 0, fade: 0 };
-  g.label = `${zone[0].toUpperCase()}${zone.slice(1)} · sala ${run.room}`;
-  setRoom(v, { seed, theme: zone, pits: spec.pits, doors: [] });
-  for (const e of g.s.enemies) animOf(v, e.id);
+  g.hideHero = false;
+  g.exiting = null;
+  g.gate = s.cleared ? 1 : 0;
+  g.fade = 1;
+  g.label = r.zone.name;
+  g.bossName = r.zone.bossName;
+  g.banner = null;
+  if (r.kind === 'cap') g.banner = { text: r.zone.bossName, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
+  else if (run.step === 1) g.banner = { text: r.zone.name, sub: `Zona ${run.zone + 1} de ${RUN.ZONES.length}`, t: 0, dur: 1.8, color: PAL.bone };
+  setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors });
+  for (const e of s.enemies) animOf(v, e.id);
+  FX.ring(g.fx, s.hero.x, s.hero.y, 3, 18, PAL.spirit, 0.45, 1.2);
 }
 
-function restart() {
-  run.room = 0;
-  run.gold = 0;
-  run.pending = 0;
-  run.hp = HEROES.fanaler.hp;
-  run.seed = Math.floor(Math.random() * 1e6);
-  nextRoom();
+// Passa a la partida el que ha canviat a la sala
+function bank(s) {
+  if (s.gold) {
+    run.gold += s.gold;
+    run.earned += s.gold;
+    s.gold = 0;
+  }
+  if (s.sparks) {
+    run.sparks += s.sparks;
+    s.sparks = 0;
+    g.sparkPop = 1;
+  }
+  run.hp = s.hero.hp;
+  run.vampN = s.vampN;
+  if (s.stats.best > run.best) run.best = s.stats.best;
+}
+
+function takeRelic(id) {
+  const s = g.s;
+  const h = s.hero;
+  run.hp = h.hp;
+  RUN.addRelic(run, id);
+  applyMods(s, RUN.modsOf(run));
+  if (run.hp > h.hp) heal(s, run.hp - h.hp);
+  g.relicPop = { id, t: 0 };
+  FX.ring(g.fx, h.x, h.y, 4, 26, PAL.gold, 0.5, 2);
+  FX.sparks(g.fx, h.x, h.y - 6, 18, PAL.gold, 110);
+}
+
+function choose(luck, title) {
+  const offer = RUN.offer(run, 3, luck);
+  if (!offer.length) {
+    run.gold += 25;
+    g.goldPop = 1;
+    return;
+  }
+  drag = null;
+  g.aim = null;
+  UI.relicChoice({
+    title,
+    relics: offer,
+    skip: 12,
+    onPick: takeRelic,
+    onSkip: () => {
+      run.gold += 12;
+      run.earned += 12;
+      g.goldPop = 1;
+    },
+  });
+}
+
+function openShop() {
+  g.stock = g.stock || RUN.shopStock(run);
+  drag = null;
+  g.aim = null;
+  UI.shop({
+    items: g.stock,
+    gold: () => run.gold,
+    full: () => g.s.hero.hp >= g.s.hero.maxHp,
+    onBuy: (it) => {
+      if (run.gold < it.price) return false;
+      if (it.heal && g.s.hero.hp >= g.s.hero.maxHp) return false;
+      run.gold -= it.price;
+      if (it.relic) takeRelic(it.relic);
+      else heal(g.s, it.heal);
+      return true;
+    },
+  });
+}
+
+function finish(won) {
+  run.won = won;
+  const zone = RUN.ZONES[run.zone];
+  UI.ending({
+    won,
+    title: won ? 'Has vençut' : 'Has caigut',
+    sub: won ? 'Has travessat les tres zones.' : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
+    stats: [
+      ['Sales superades', run.rooms - (won ? 0 : 1)],
+      ['Enemics vençuts', run.kills],
+      ['Millor ratxa de rebots', run.best],
+      ['Or recollit', run.earned],
+    ],
+    relics: run.relics,
+    sparks: RUN.payout(run),
+    onDone: startRun,
+  });
 }
 
 function coinTarget() {
@@ -81,9 +201,10 @@ function coinTarget() {
 
 function drop(x, y, n) {
   if (!n) return;
-  run.pending += n;
+  const shown = Math.min(n, 14);
+  ses.pending += shown;
   const [tx, ty] = coinTarget();
-  FX.coins(g.fx, x, y, n, tx, ty);
+  FX.coins(g.fx, x, y, shown, tx, ty);
 }
 
 function comboUp(n) {
@@ -91,6 +212,8 @@ function comboUp(n) {
   g.combo.pop = 1;
   g.combo.fade = 1;
 }
+
+// ---------- Efectes de cada cosa que passa a la sala ----------
 
 function onEvent(ev) {
   log.push(ev.t);
@@ -103,7 +226,7 @@ function onEvent(ev) {
       FX.dust(fx, h.x, h.y + 3, 7, '#8f8b96', 30, ev.ang + Math.PI, 1.6);
       FX.ring(fx, h.x, h.y, 4, 14, PAL.spirit, 0.25, 1);
       g.combo = { n: 0, pop: 0, fade: 1 };
-      run.shots++;
+      ses.shots++;
       break;
     case 'bounce': {
       const a = Math.atan2(ev.ny, ev.nx);
@@ -131,7 +254,7 @@ function onEvent(ev) {
       } else {
         FX.splat(fx, ev.x, ev.y, 4, 60);
       }
-      const col = ev.src === 'boom' ? '#ff9a5c' : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
+      const col = ev.src === 'boom' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' ? PAL.spirit : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
       FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45);
       break;
     }
@@ -143,16 +266,17 @@ function onEvent(ev) {
     case 'kill':
     case 'fall': {
       const d = ENEMIES[ev.type];
+      run.kills++;
       if (ev.t === 'kill') {
-        FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR });
+        FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR * (d.scale || 1) });
         FX.splat(fx, ev.x, ev.y, 16, 120);
         FX.ring(fx, ev.x, ev.y, d.r, d.r + 16, PAL.ember, 0.3, 1.6);
         FX.sparks(fx, ev.x, ev.y, 8, PAL.ember, 110);
         stain(v, ev.x, ev.y + 2);
-        FX.shake(fx, 3);
-        freeze = Math.max(freeze, 0.07);
+        FX.shake(fx, d.elite ? 6 : 3);
+        freeze = Math.max(freeze, d.elite ? 0.16 : 0.07);
       } else {
-        FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
+        FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR * (d.scale || 1) });
         FX.dust(fx, ev.px, ev.py, 8, '#6f6b78', 30);
       }
       drop(ev.x, ev.y - 4, ev.gold);
@@ -179,6 +303,34 @@ function onEvent(ev) {
     case 'brake':
       FX.ring(fx, ev.x, ev.y, 3, 12, PAL.bone, 0.22, 1.1);
       FX.dust(fx, ev.x, ev.y + 3, 8, '#8f8b96', 36);
+      break;
+    case 'burst':
+      FX.ring(fx, ev.x, ev.y, 4, ev.r, PAL.spirit, 0.3, 2.2);
+      fx.rings[fx.rings.length - 1].light = true;
+      FX.sparks(fx, ev.x, ev.y, 16, PAL.spiritHot, 150);
+      FX.shake(fx, 2.4);
+      break;
+    case 'zap':
+      FX.bolt(fx, ev.x0, ev.y0, ev.x1, ev.y1, PAL.spirit);
+      FX.sparks(fx, ev.x1, ev.y1, 6, PAL.spiritHot, 90);
+      break;
+    case 'block':
+      FX.ring(fx, ev.x, ev.y, 5, 18, PAL.bone, 0.35, 2);
+      FX.num(fx, ev.x, ev.y - 16, 'Aturat', PAL.bone, 7);
+      break;
+    case 'heal':
+      FX.ring(fx, ev.x, ev.y, 4, 20, '#ff8a94', 0.4, 1.6);
+      FX.sparks(fx, ev.x, ev.y - 6, 10, '#ffc2c8', 70, -Math.PI / 2, 1.6);
+      FX.num(fx, ev.x, ev.y - 16, ev.n === 1 ? '+mig cor' : `+${String(ev.n / 2).replace('.', ',')} ${ev.n === 2 ? 'cor' : 'cors'}`, '#ff9aa2', 6.5);
+      g.hurtT = 0;
+      break;
+    case 'spark':
+      FX.sparks(fx, ev.x, ev.y - 4, 8, PAL.spirit, 80, -Math.PI / 2, 2.4);
+      FX.num(fx, ev.x + 6, ev.y - 4, `+${ev.n}`, PAL.spirit, 6.5);
+      break;
+    case 'extra':
+      FX.num(fx, h.x, h.y - 18, 'Segon vol', PAL.spiritHot, 7.5);
+      FX.ring(fx, h.x, h.y, 4, 20, PAL.spirit, 0.35, 1.6);
       break;
     case 'land':
       FX.dust(fx, ev.x, ev.y + 3, 4, '#8f8b96', 16);
@@ -236,7 +388,11 @@ function onEvent(ev) {
     case 'heroFall':
       FX.ghost(fx, HEROES[h.type].ball, ev.x, ev.y + 6, { kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
       g.hideHero = true;
-      after = { t: 0.5, fn: () => { g.hideHero = false; FX.ring(g.fx, h.x, h.y, 3, 16, PAL.spirit, 0.3, 1.2); } };
+      later(0.5, () => {
+        if (g.exiting) return;
+        g.hideHero = false;
+        FX.ring(g.fx, g.s.hero.x, g.s.hero.y, 3, 16, PAL.spirit, 0.3, 1.2);
+      });
       fx.trail.length = 0;
       break;
     case 'move':
@@ -246,22 +402,95 @@ function onEvent(ev) {
     case 'spawn':
       animOf(v, ev.id).pop = 0.25;
       break;
-    case 'clear':
-      run.gold += s.gold;
-      run.hp = h.hp;
-      slowmo = 0.5;
-      g.banner = { text: 'Sala neta', t: 0, dur: 1.5, color: PAL.spiritHot };
-      after = { t: 1.7, fn: nextRoom };
+    case 'use': {
+      animOf(v, ev.id).sqv = 9;
+      if (ev.kind === 'cofre') {
+        brake(s);
+        const gold = 8 + Math.floor(RUN.rrand(run) * 7) + run.zone * 4;
+        run.gold += gold;
+        run.earned += gold;
+        drop(ev.x, ev.y - 8, gold);
+        FX.sparks(fx, ev.x, ev.y - 8, 24, PAL.gold, 140);
+        FX.ring(fx, ev.x, ev.y - 4, 5, 30, PAL.gold, 0.45, 2);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.shake(fx, 2.5);
+        busy++;
+        later(0.8, () => {
+          busy--;
+          choose(0.4, 'Tresor');
+        });
+      } else if (ev.kind === 'font') {
+        brake(s);
+        FX.ring(fx, ev.x, ev.y - 6, 5, 36, PAL.spirit, 0.5, 2);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.sparks(fx, ev.x, ev.y - 10, 22, PAL.spiritHot, 120);
+      } else if (ev.kind === 'botiga') {
+        brake(s);
+        if (!blocked()) {
+          busy++;
+          later(0.32, () => {
+            busy--;
+            openShop();
+          });
+        }
+      }
       break;
+    }
+    case 'full':
+      FX.num(fx, ev.x, ev.y - 22, 'Ja tens tots els cors', PAL.pale, 5.5);
+      break;
+    case 'exit':
+      g.hideHero = true;
+      g.aim = null;
+      drag = null;
+      fx.trail.length = 0;
+      FX.ring(fx, ev.x, 2, 3, 16, v.theme.accent, 0.3, 1.6);
+      FX.sparks(fx, ev.x, 2, 10, v.theme.accent, 80, Math.PI / 2, 2);
+      g.exiting = { kind: ev.kind, t: 0 };
+      ses.doors++;
+      break;
+    case 'clear': {
+      slowmo = 0.5;
+      if (g.room.last) {
+        g.banner = { text: 'Has vençut', t: 0, dur: 2, color: PAL.gold };
+        busy++;
+        later(1.9, () => {
+          busy--;
+          finish(true);
+        });
+        break;
+      }
+      g.banner = { text: 'Sala neta', t: 0, dur: 1.15, color: PAL.spiritHot };
+      const rw = RUN.rewardOf(run, s.kind);
+      if (rw) {
+        if (rw.sparks) {
+          s.sparks += rw.sparks;
+          FX.num(fx, h.x + 8, h.y - 12, `+${rw.sparks}`, PAL.spirit, 7);
+        }
+        if (rw.heal) heal(s, rw.heal);
+        busy++;
+        later(1.2, () => {
+          busy--;
+          choose(rw.luck, s.kind === 'cap' ? 'Botí del guardià' : 'Tria una relíquia');
+        });
+      }
+      break;
+    }
     case 'dead':
-      run.gold += s.gold;
-      g.banner = { text: 'Has caigut', sub: `Sala ${run.room} · toca per tornar-hi`, t: 0, color: '#ff8a6a' };
+      g.banner = { text: 'Has caigut', t: 0, dur: 1.7, color: '#ff8a6a' };
+      busy++;
+      later(1.6, () => {
+        busy--;
+        finish(false);
+      });
       break;
     default:
   }
 }
 
 // ---------- Tacte ----------
+
+const canAim = (s) => (s.phase === 'aim' || s.phase === 'clear') && !g.hideHero && !blocked();
 
 function setAim(x, y) {
   const dx = x - drag.x0;
@@ -275,24 +504,34 @@ function setAim(x, y) {
   const max = Math.min(v.W * 0.36, 150);
   const raw = Math.min(1, (len - dead) / max);
   const power = P.minPower + (1 - P.minPower) * raw;
-  const ang = Math.atan2(-dy, -dx);
-  g.aim = { ang, power, pv: preview(g.s, ang, power) };
+  aimAt(Math.atan2(-dy, -dx), power);
   if (Math.abs(dx) > 2) g.s.hero.face = dx < 0 ? 1 : -1;
+}
+
+function aimAt(ang, power) {
+  const s = g.s;
+  // Amb la sala neta la línia és més llarga: ajuda a encertar la porta
+  g.aim = { ang, power, pv: s.cleared ? preview(s, ang, power, 300, 3) : preview(s, ang, power) };
 }
 
 cv.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   const s = g.s;
   if (!s) return;
-  if (s.phase === 'dead') {
-    if (g.banner && g.banner.t > 0.8) restart();
-    return;
-  }
   if (s.phase === 'flight') {
     brake(s);
     return;
   }
-  if (s.phase !== 'aim' || g.hideHero) return;
+  if (!canAim(s)) return;
+  // Tocar la filera de relíquies n'obre la llista
+  const box = v.relicBox;
+  const rect = cv.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * v.dpr;
+  const py = (e.clientY - rect.top) * v.dpr;
+  if (box && px >= box[0] && px <= box[2] && py >= box[1] && py <= box[3]) {
+    UI.relicList({ relics: run.relics });
+    return;
+  }
   try {
     cv.setPointerCapture(e.pointerId);
   } catch (_) { /* no passa res */ }
@@ -300,7 +539,7 @@ cv.addEventListener('pointerdown', (e) => {
 });
 cv.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
-  if (g.s.phase !== 'aim') {
+  if (!canAim(g.s)) {
     drag = null;
     g.aim = null;
     return;
@@ -309,7 +548,7 @@ cv.addEventListener('pointermove', (e) => {
 });
 const release = (e) => {
   if (!drag || e.pointerId !== drag.id) return;
-  if (e.type === 'pointerup' && g.aim && g.s.phase === 'aim') launch(g.s, g.aim.ang, g.aim.power);
+  if (e.type === 'pointerup' && g.aim && canAim(g.s)) launch(g.s, g.aim.ang, g.aim.power);
   drag = null;
   g.aim = null;
 };
@@ -318,6 +557,20 @@ cv.addEventListener('pointercancel', release);
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---------- Bucle ----------
+
+function hintOf(s) {
+  if (blocked() || g.aim) return '';
+  if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : '';
+  if (s.phase === 'flight') return ses.shots < 3 && !s.hero.braking && !s.cleared ? 'Toca per clavar-te' : '';
+  if (s.phase === 'clear') {
+    const p = s.props.find((o) => PROPS[o.type].use && !o.used);
+    if (p && p.type === 'cofre') return 'Llança’t contra el cofre per obrir-lo';
+    if (p && p.type === 'font' && s.hero.hp < s.hero.maxHp) return 'Llança’t contra la font per curar-te';
+    if (p && p.type === 'mercader' && !g.stock) return 'Llança’t contra el mercader per comprar';
+    return s.doors.length && ses.doors < 4 ? 'Llança’t per una porta per continuar' : '';
+  }
+  return '';
+}
 
 let last = 0;
 function frame(now) {
@@ -338,12 +591,16 @@ function tick(dt) {
       step(s, DT);
       acc -= DT;
       if (s.events.length) {
-        const evs = s.events.splice(0);
-        for (const ev of evs) onEvent(ev);
+        // Un efecte pot generar més fets (curar-se, per exemple): es processen tots
+        for (let guard = 0; s.events.length && guard < 8; guard++) {
+          const evs = s.events.splice(0);
+          for (const ev of evs) onEvent(ev);
+        }
         if (freeze > 0 || g.s !== s) break;
       }
     }
   }
+  bank(g.s);
   const h = g.s.hero;
   const sp = Math.hypot(h.vx, h.vy);
   if (g.s.phase === 'flight' && sp > P.stopV && freeze <= 0) {
@@ -353,23 +610,36 @@ function tick(dt) {
   FX.update(g.fx, dt);
   updateAnim(v, dt);
   g.goldPop = Math.max(0, g.goldPop - dt * 5);
+  g.sparkPop = Math.max(0, g.sparkPop - dt * 4);
   g.hurtT = Math.max(0, g.hurtT - dt);
   g.combo.pop = Math.max(0, g.combo.pop - dt * 6);
+  if (g.relicPop && (g.relicPop.t += dt) > 0.5) g.relicPop = null;
   if (g.s.phase !== 'flight') {
     if (g.combo.hold > 0) g.combo.hold -= dt;
     else g.combo.fade = Math.max(0, g.combo.fade - dt * 3);
     if (g.combo.fade <= 0) g.combo.n = 0;
   }
-  g.goldShown = run.gold + (g.s.phase === 'clear' || g.s.phase === 'dead' ? 0 : g.s.gold) - run.pending;
-  g.hint = g.s.phase === 'aim' && run.shots < 2 && !g.aim ? 'Arrossega enrere i deixa anar' : g.s.phase === 'flight' && run.shots < 3 && !h.braking ? 'Toca per clavar-te' : '';
-  if (g.banner) g.banner.t += dt;
-  if (after) {
-    after.t -= dt;
-    if (after.t <= 0) {
-      const fn = after.fn;
-      after = null;
-      fn();
-    }
+  // Les portes s'obren quan la sala és neta i ja s'ha triat la recompensa
+  const open = g.s.cleared && busy === 0 && !UI.isOpen() ? 1 : 0;
+  g.gate += Math.max(-dt / 0.3, Math.min(dt / 0.45, open - g.gate));
+  if (g.exiting && busy === 0 && !UI.isOpen()) {
+    g.exiting.t += dt;
+    g.fade = Math.min(1, g.exiting.t / 0.3);
+    if (g.exiting.t >= 0.36) enter(g.exiting.kind);
+  } else if (g.fade > 0 && !g.exiting) g.fade = Math.max(0, g.fade - dt / 0.4);
+  g.goldShown = Math.max(0, run.gold - ses.pending);
+  g.hint = hintOf(g.s);
+  if (g.banner) {
+    g.banner.t += dt;
+    if (g.banner.dur && g.banner.t > g.banner.dur) g.banner = null;
+  }
+  for (const tm of timers.slice()) {
+    tm.t -= dt;
+    if (tm.t > 0) continue;
+    const i = timers.indexOf(tm);
+    if (i < 0) continue;
+    timers.splice(i, 1);
+    tm.fn();
   }
   draw(v, g);
 }
@@ -381,7 +651,7 @@ async function boot() {
   resize(v);
   // Prepara els dibuixos abans de començar perquè no hi hagi estrebades
   for (const name of Object.keys(SPRITES)) for (let k = 0; k < BOIL; k++) sprite(name, v.res, k);
-  nextRoom();
+  startRun();
   window.addEventListener('resize', () => resize(v));
   requestAnimationFrame((t) => {
     last = t;
@@ -393,19 +663,27 @@ async function boot() {
 window.rebot = {
   g,
   v,
-  run,
+  get run() {
+    return run;
+  },
   launch: (a, p) => launch(g.s, a, p),
   brake: () => brake(g.s),
   aim: (ang, power) => {
-    g.aim = ang === null ? null : { ang, power, pv: preview(g.s, ang, power) };
+    if (ang === null) g.aim = null;
+    else aimAt(ang, power);
   },
   pause: (p) => {
     paused = p;
   },
-  next: nextRoom,
+  enter,
+  next: (kind = 'combat') => enter(kind),
+  take: takeRelic,
   tick,
   log,
   SIM,
+  RUN,
+  UI,
+  blocked,
   // El llançament que fa més cops (per a captures i proves)
   bestShot: () => {
     let top = null;
@@ -414,10 +692,29 @@ window.rebot = {
       const c = SIM.clone(g.s);
       SIM.launch(c, ang, 1);
       SIM.settle(c);
-      const v = c.shot.hits * 10 + c.shot.rebots - (g.s.hero.hp - c.hero.hp) * 30;
-      if (!top || v > top.v) top = { v, ang, hits: c.shot.hits };
+      const val = c.shot.hits * 10 + c.shot.rebots - (g.s.hero.hp - c.hero.hp) * 30;
+      if (!top || val > top.v) top = { v: val, ang, hits: c.shot.hits };
     }
     return top;
+  },
+  // Un llançament que surt per la porta `id` (número) o que toca l'objecte d'un tipus (text)
+  shotTo: (target) => {
+    // Primer prova la línia recta cap a l'objectiu; després, qualsevol angle
+    const h = g.s.hero;
+    const o = typeof target === 'number' ? { x: g.s.doors[target].x, y: h.r - 1 } : g.s.props.find((q) => PROPS[q.type].use === target) || { x: h.x, y: 0 };
+    const direct = Math.atan2(o.y - h.y, o.x - h.x);
+    for (const p of [1, 0.8, 0.6]) {
+      for (let i = 0; i < 360; i++) {
+        const ang = direct + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 180);
+        const c = SIM.clone(g.s);
+        c.rec = true;
+        c.events = [];
+        SIM.launch(c, ang, p);
+        SIM.settle(c);
+        if (typeof target === 'number' ? c.phase === 'exit' && c.exit === target : c.events.some((e) => e.t === 'use' && e.kind === target)) return { ang, p };
+      }
+    }
+    return null;
   },
   manual: (m) => {
     manual = m;

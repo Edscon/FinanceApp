@@ -6,6 +6,7 @@ import { ENEMIES, PROPS, HEROES } from './data.js';
 import { threats, inZone, mult, P } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
+import { KINDS, ZONE_LEN } from './run.js';
 
 const PADX = WALL + 2;
 const PADT = WALL_TOP + 2;
@@ -61,7 +62,8 @@ function buildBg(v) {
   const c = v.bg.getContext('2d');
   c.scale(S, S);
   c.translate(PADX, PADT);
-  paintRoom(c, v.theme, v.room.seed, { doors: v.room.doors });
+  paintRoom(c, v.theme, v.room.seed);
+  for (const d of v.room.doors || []) drawSprite(c, 'porta', d.x, 0.6, { res: Math.ceil(S * 2) / 2 });
   for (const pit of v.room.pits || []) paintPit(c, pit, v.theme);
   v.bgc = c;
   for (const st of v.stains) paintStain(c, st);
@@ -172,8 +174,10 @@ export function draw(v, g) {
     ctx.fill();
   }
   for (const hz of s.hazards) if (hz.kind === 'foc') flames(ctx, hz, time);
+  if (s.cleared) for (const p of s.props) if (p.alive && PROPS[p.type].use && !p.used) beacon(ctx, p, time);
   FX.drawFloor(ctx, fx);
   ctx.restore();
+  doors(v, ctx, g, time);
   if (g.aim) aimLine(ctx, s, g.aim, time);
 
   // Personatges i objectes, ordenats de dalt a baix
@@ -196,7 +200,75 @@ export function draw(v, g) {
 
   FX.drawTop(ctx, fx, v.res);
   mist(ctx, v.theme, time);
+  if (g.fade > 0) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = withAlpha(v.theme.out, g.fade);
+    ctx.fillRect(0, 0, v.cv.width, v.cv.height);
+  }
   hud(v, g);
+}
+
+// Portes de la paret de dalt: reixa mentre hi ha enemics, icona del que hi ha darrere
+function doors(v, ctx, g, time) {
+  const s = g.s;
+  const open = g.gate || 0;
+  for (const d of s.doors) {
+    const k = KINDS[d.kind] || KINDS.combat;
+    const hot = !!(g.aim && g.aim.pv.hit && g.aim.pv.hit.door === d.id);
+    if (open > 0) {
+      // Claror que surt de la porta oberta
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const a = (0.15 + 0.05 * Math.sin(time * 3 + d.id * 2) + (hot ? 0.2 : 0)) * open;
+      const gr = ctx.createLinearGradient(0, 0, 0, 34);
+      gr.addColorStop(0, withAlpha(v.theme.accent, a));
+      gr.addColorStop(1, withAlpha(v.theme.accent, 0));
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.moveTo(d.x - 9, 0);
+      ctx.lineTo(d.x + 9, 0);
+      ctx.lineTo(d.x + 19, 34);
+      ctx.lineTo(d.x - 19, 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    const sz = 11.5 * (hot ? 1.15 : 1);
+    const bob = open * Math.sin(time * 2.4 + d.id * 1.7) * 0.6;
+    ctx.globalAlpha = 0.5 + 0.5 * open;
+    ctx.drawImage(icon(k.icon, Math.round(14 * v.S)), d.x - sz / 2, -8.6 - sz / 2 + bob, sz, sz);
+    ctx.globalAlpha = 1;
+    if (open < 1) drawSprite(ctx, 'reixa', d.x, 0.5 - open * 8, { res: v.res, alpha: 1 - open });
+    if (open > 0.6 && s.phase !== 'exit') {
+      ctx.save();
+      ctx.font = '500 5.2px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = (open - 0.6) / 0.4;
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(8,7,10,0.85)';
+      ctx.strokeText(k.name, d.x, 8.4);
+      ctx.fillStyle = hot ? PAL.spiritHot : withAlpha(PAL.bone, 0.85);
+      ctx.fillText(k.name, d.x, 8.4);
+      ctx.restore();
+    }
+  }
+}
+
+// Rotllana que convida a xocar amb un objecte (cofre, font, mercader)
+function beacon(ctx, p, time) {
+  const r = p.r + 6 + Math.sin(time * 3) * 0.8;
+  ctx.save();
+  ctx.setLineDash([2.6, 2.4]);
+  ctx.lineDashOffset = -time * 5;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = withAlpha(PAL.gold, 0.5 + 0.2 * Math.sin(time * 3));
+  ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y + p.r * 0.3, r, r * 0.72, 0, 0, TAU);
+  ctx.stroke();
+  ctx.restore();
 }
 
 // Llum: enfosqueix el terra lluny de l'heroi i dels cristalls
@@ -221,7 +293,14 @@ function lighting(v, g) {
   };
   const h = g.s.hero;
   lamp(h.x, h.y - 4, 84 + Math.sin(g.time * 5) * 2, '#cdeef4', 0.5);
-  for (const p of g.s.props) if (p.alive && PROPS[p.type].boom) lamp(p.x, p.y - 3, 34, '#ff9a6a', 0.45 + Math.sin(g.time * 3 + p.id) * 0.06);
+  for (const p of g.s.props) {
+    if (!p.alive) continue;
+    const d = PROPS[p.type];
+    if (d.boom) lamp(p.x, p.y - 3, 34, '#ff9a6a', 0.45 + Math.sin(g.time * 3 + p.id) * 0.06);
+    else if (d.use === 'font') lamp(p.x, p.y - 6, p.used ? 24 : 52, '#9fe9f5', p.used ? 0.15 : 0.5 + Math.sin(g.time * 2.4) * 0.05);
+    else if (d.use) lamp(p.x, p.y - 6, 46, '#f6d48e', (p.used ? 0.55 : 0.36) + Math.sin(g.time * 2.4) * 0.04);
+  }
+  if (g.gate > 0) for (const d of g.s.doors) lamp(d.x, 4, 34, v.theme.accent, 0.4 * g.gate);
   for (const hz of g.s.hazards) if (hz.kind === 'foc') lamp(hz.x, hz.y, hz.r * 2.2, '#ff9a6a', 0.42 + Math.sin(g.time * 8 + hz.x) * 0.06);
   for (const z of g.fx.rings) if (z.light) lamp(z.x, z.y, z.r1 * 1.4, z.color, 0.6 * (1 - z.life / z.max));
   ctx.save();
@@ -422,7 +501,8 @@ function prop(v, ctx, p, boil) {
   const d = PROPS[p.type];
   const a = v.anim.get(p.id);
   shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.15, 0.38);
-  drawSprite(ctx, d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR * (1 + (a ? a.sq * 0.2 : 0)), variant: d.boom ? boil % BOIL : 0 });
+  const sq = a ? a.sq * 0.22 : 0;
+  drawSprite(ctx, p.used && d.used ? d.used : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, variant: d.boom || d.use ? boil % BOIL : 0 });
 }
 
 function enemy(v, ctx, it, time, boil, s) {
@@ -536,7 +616,10 @@ function hud(v, g) {
     const name = left >= 2 ? 'heart' : left === 1 ? 'heartHalf' : 'heartEmpty';
     ctx.drawImage(icon(name, hs), Math.round(12 * u + i * hs * 0.98 + jig), Math.round(cy - hs / 2));
   }
-  // Or
+  // Or (i espurnes, la moneda que es conserva)
+  const run = g.run;
+  const sparks = run ? run.sparks : 0;
+  const gy = sparks > 0 ? cy - 9 * u : cy;
   ctx.font = `${21 * u}px "Caveat Brush", sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'right';
@@ -545,17 +628,88 @@ function hud(v, g) {
   const gx = W - 14 * u;
   const cs = 20 * u * (1 + g.goldPop * 0.25);
   ctx.fillStyle = PAL.bone;
-  ctx.fillText(txt, gx, cy + 1 * u);
-  ctx.drawImage(icon('coin', cs), Math.round(gx - tw - cs - 4 * u), Math.round(cy - cs / 2));
-  v.coinAt = [gx - tw - cs / 2 - 4 * u, cy];
-  // Nom de la sala
+  ctx.fillText(txt, gx, gy + 1 * u);
+  ctx.drawImage(icon('coin', cs), Math.round(gx - tw - cs - 4 * u), Math.round(gy - cs / 2));
+  v.coinAt = [gx - tw - cs / 2 - 4 * u, gy];
+  if (sparks > 0) {
+    const sy = cy + 12 * u;
+    const ss = 15 * u * (1 + (g.sparkPop || 0) * 0.3);
+    ctx.font = `${16 * u}px "Caveat Brush", sans-serif`;
+    const st = String(sparks);
+    ctx.fillStyle = PAL.spirit;
+    ctx.fillText(st, gx, sy + 1 * u);
+    ctx.drawImage(icon('spark', ss), Math.round(gx - ctx.measureText(st).width - ss - 3 * u), Math.round(sy - ss / 2));
+  }
+  // Centre: nom de la zona i camí fins al cap final, o la vida del cap
   ctx.textAlign = 'center';
   ctx.font = `500 ${11.5 * u}px "Fredoka", sans-serif`;
-  ctx.fillStyle = withAlpha(PAL.pale, 0.72);
-  ctx.fillText(g.label || '', W / 2, cy);
+  const boss = s.enemies.find((e) => e.boss && e.alive);
+  if (boss) {
+    ctx.fillStyle = withAlpha('#ffb59c', 0.95);
+    ctx.fillText(g.bossName || '', W / 2, cy - 9 * u);
+    const bw = 118 * u;
+    const bh = 7 * u;
+    const bx = Math.round(W / 2 - bw / 2);
+    const bby = Math.round(cy + 5 * u);
+    ctx.fillStyle = INK;
+    ctx.fillRect(bx - 2 * u, bby - 2 * u, bw + 4 * u, bh + 4 * u);
+    ctx.fillStyle = '#3a2226';
+    ctx.fillRect(bx, bby, bw, bh);
+    ctx.fillStyle = PAL.ember;
+    ctx.fillRect(bx, bby, bw * clamp(boss.hp / boss.maxHp, 0, 1), bh);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(bx, bby, bw * clamp(boss.hp / boss.maxHp, 0, 1), bh * 0.35);
+  } else {
+    ctx.fillStyle = withAlpha(PAL.pale, 0.78);
+    ctx.fillText(g.label || '', W / 2, run ? cy - 8 * u : cy);
+    if (run) {
+      const gap = 13 * u;
+      const x0 = W / 2 - (gap * (ZONE_LEN - 1)) / 2;
+      const py = cy + 9 * u;
+      ctx.strokeStyle = withAlpha(PAL.pale, 0.25);
+      ctx.lineWidth = 1.2 * u;
+      ctx.beginPath();
+      ctx.moveTo(x0, py);
+      ctx.lineTo(x0 + gap * (ZONE_LEN - 1), py);
+      ctx.stroke();
+      for (let i = 0; i < ZONE_LEN; i++) {
+        const px = x0 + gap * i;
+        const cur = i === run.step - 1;
+        if (i === ZONE_LEN - 1) {
+          const cs2 = (cur ? 15 : 12) * u;
+          ctx.globalAlpha = cur ? 1 : 0.7;
+          ctx.drawImage(icon('cap', cs2), Math.round(px - cs2 / 2), Math.round(py - cs2 / 2 - 1 * u));
+          ctx.globalAlpha = 1;
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(px, py, (cur ? 4.2 : 2.6) * u, 0, TAU);
+        ctx.fillStyle = cur ? v.theme.accent : i < run.step - 1 ? PAL.pale : '#3b3942';
+        ctx.fill();
+        ctx.lineWidth = 1.4 * u;
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Relíquies que portes (si les toques, s'obre la llista)
+  v.relicBox = null;
+  if (run && run.relics.length) {
+    const n2 = run.relics.length;
+    const rs = 21 * u;
+    const stepX = Math.min(rs + 3 * u, (W - 24 * u - rs) / Math.max(1, n2 - 1));
+    const ry = v.cv.height - 17 * u;
+    v.relicBox = [0, ry - rs, 12 * u + (n2 - 1) * stepX + rs + 10 * u, v.cv.height];
+    for (let i = 0; i < n2; i++) {
+      const pop = g.relicPop && g.relicPop.id === run.relics[i] ? Math.max(0, 1 - g.relicPop.t / 0.5) : 0;
+      const sz = rs * (1 + pop * 0.7);
+      ctx.drawImage(icon(run.relics[i], Math.round(sz)), Math.round(12 * u + i * stepX + rs / 2 - sz / 2), Math.round(ry - sz / 2 - pop * 8 * u));
+    }
+  }
 
   // Peu: comptador de rebots o missatge
-  const by = v.cv.height - v.bot * 0.52;
+  const by = v.cv.height - Math.max(v.bot * 0.56, 46 * u);
   if (g.combo && g.combo.n > 0) {
     const k = g.combo.pop;
     const size = (26 + Math.min(g.combo.n, 12) * 1.4) * u * (1 + k * 0.3);
@@ -565,7 +719,7 @@ function hud(v, g) {
     ctx.lineWidth = size * 0.16;
     ctx.strokeStyle = INK;
     const col = g.combo.n >= 8 ? PAL.gold : g.combo.n >= 4 ? PAL.spiritHot : PAL.spirit;
-    const label = `×${mult(g.combo.n).toFixed(2).replace('.', ',')}`;
+    const label = `×${mult(g.combo.n, s.mods.comboStep).toFixed(2).replace('.', ',')}`;
     ctx.strokeText(label, W / 2, by);
     ctx.fillStyle = col;
     ctx.fillText(label, W / 2, by);

@@ -19,4 +19,7 @@ export const PROPS = {
   roca: { sprite: 'roca', r: 8.5, solid: true },
   cristall: { sprite: 'cristall', r: 6, solid: true, boom: { r: 34, dmg: 16, push: 220 } },
   gerra: { sprite: 'gerra', r: 5, breakable: true, gold: [1, 3] },
+  cofre: { sprite: 'cofre', used: 'cofre_obert', r: 8, solid: true, use: 'cofre', once: true },
+  font: { sprite: 'font', used: 'font_seca', r: 9, solid: true, use: 'font', once: true, heal: 4 },
+  mercader: { sprite: 'mercader', r: 8.5, solid: true, use: 'botiga' },
 };

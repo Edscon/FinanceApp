@@ -3,6 +3,7 @@
 import { RW, RH } from './scene.js';
 import { ENEMIES, PROPS, HEROES } from './data.js';
 import { aiOf } from './ai.js';
+import { BASE_MODS } from './relics.js';
 
 export const DT = 1 / 240;
 
@@ -32,8 +33,8 @@ export const P = {
 
 const hyp = Math.hypot;
 
-export function mult(rebots) {
-  return 1 + P.comboStep * Math.min(rebots, P.comboCap);
+export function mult(rebots, extra = 0) {
+  return 1 + (P.comboStep + extra) * Math.min(rebots, P.comboCap);
 }
 
 export function rand(s) {
@@ -56,7 +57,16 @@ function emit(s, ev) {
 export function createRoom(spec) {
   const hs = spec.hero || {};
   const base = HEROES[hs.type || 'fanaler'];
+  const mods = { ...BASE_MODS, ...(spec.mods || {}) };
   const s = {
+    kind: spec.kind || 'combat',
+    mods,
+    shield: 0,
+    extra: 0,
+    vampN: spec.vampN || 0,
+    doors: (spec.doors || []).map((d, i) => ({ id: i, ...d })),
+    cleared: false,
+    exit: -1,
     rs: Math.imul((spec.seed | 0) + 1, 2654435761) | 0,
     rec: true,
     events: [],
@@ -70,6 +80,7 @@ export function createRoom(spec) {
       y: spec.start ? spec.start[1] : RH - 28,
       vx: 0,
       vy: 0,
+      base: { r: base.r, maxHp: hs.maxHp ?? base.hp, atk: hs.atk ?? base.atk, speed: hs.speed ?? base.speed },
       r: base.r,
       hp: hs.hp ?? base.hp,
       maxHp: hs.maxHp ?? base.hp,
@@ -86,14 +97,32 @@ export function createRoom(spec) {
     shot: null,
     ep: null,
     gold: 0,
+    sparks: 0,
     nid: 1,
     stats: { shots: 0, hits: 0, kills: 0, best: 0, hurt: 0 },
   };
+  applyMods(s, mods);
+  s.shield = s.mods.shield;
+  s.extra = s.mods.extra;
   for (const p of spec.props || []) addProp(s, p.type, p.x, p.y);
   for (const e of spec.enemies || []) spawn(s, e.type, e.x, e.y, e);
   planAll(s);
-  if (!s.enemies.length) s.phase = 'clear';
+  if (!s.enemies.length) {
+    s.phase = 'clear';
+    s.cleared = true;
+  }
   return s;
+}
+
+// Aplica les relíquies a l'heroi (també a mitja sala, quan en compra una)
+export function applyMods(s, mods) {
+  const h = s.hero;
+  s.mods = { ...BASE_MODS, ...mods };
+  h.atk = h.base.atk + s.mods.atk;
+  h.speed = h.base.speed * s.mods.speed;
+  h.r = h.base.r + s.mods.big;
+  h.maxHp = h.base.maxHp + s.mods.maxHp;
+  if (h.hp > h.maxHp) h.hp = h.maxHp;
 }
 
 export function spawn(s, type, x, y, o = {}) {
@@ -110,6 +139,7 @@ export function spawn(s, type, x, y, o = {}) {
     hp: o.hp ?? d.hp,
     maxHp: o.hp ?? d.hp,
     fly: !!d.fly,
+    boss: !!o.boss,
     alive: true,
     stun: 0,
     hitAt: -9,
@@ -125,7 +155,7 @@ export function spawn(s, type, x, y, o = {}) {
 
 function addProp(s, type, x, y) {
   const d = PROPS[type];
-  s.props.push({ id: s.nid++, type, x, y, r: d.r, alive: true });
+  s.props.push({ id: s.nid++, type, x, y, r: d.r, alive: true, used: false });
 }
 
 // ---------- Accions del jugador ----------
@@ -139,7 +169,7 @@ export function launch(s, ang, power) {
   h.vy = Math.sin(ang) * v;
   h.braking = false;
   if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
-  s.shot = { x0: h.x, y0: h.y, rebots: 0, hits: 0, dmg: 0, kills: 0, braked: false, t: 0, free: s.phase === 'clear' };
+  s.shot = { x0: h.x, y0: h.y, rebots: s.mods.comboStart, hits: 0, dmg: 0, kills: 0, braked: false, t: 0, free: s.phase === 'clear', first: true, pierce: s.mods.pierce };
   s.stats.shots++;
   s.phase = 'flight';
   emit(s, { t: 'launch', power: p, ang });
@@ -151,6 +181,7 @@ export function brake(s) {
   s.hero.braking = true;
   s.shot.braked = true;
   emit(s, { t: 'brake', x: s.hero.x, y: s.hero.y });
+  if (s.mods.brakeBurst > 0) burst(s, s.hero.x, s.hero.y, 36, s.mods.brakeBurst, 'tro');
   return true;
 }
 
@@ -231,6 +262,7 @@ export function inPit(pit, x, y, k = 1) {
 }
 
 function inMud(s, x, y) {
+  if (s.mods.mud) return false;
   for (const hz of s.hazards) if (hz.slow && hyp(x - hz.x, y - hz.y) < hz.r) return true;
   return false;
 }
@@ -288,11 +320,49 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
 
 function reward(s, e) {
   const d = ENEMIES[e.type];
-  const g = randInt(s, d.gold[0], d.gold[1]);
-  s.gold += g;
+  const g = gain(s, randInt(s, d.gold[0], d.gold[1]));
   s.stats.kills++;
   if (s.shot) s.shot.kills++;
+  s.vampN++;
+  if (s.mods.vamp > 0 && s.vampN % s.mods.vamp === 0) heal(s, 1);
+  if (rand(s) < (d.elite ? 1 : 0.3)) {
+    const n = d.sparks || (d.elite ? 4 : 1);
+    s.sparks += n;
+    emit(s, { t: 'spark', x: e.x, y: e.y, n });
+  }
   return g;
+}
+
+// Or trobat, amb el multiplicador de les relíquies
+function gain(s, g) {
+  const v = g * s.mods.gold;
+  const n = Math.floor(v) + (rand(s) < v - Math.floor(v) ? 1 : 0);
+  s.gold += n;
+  return n;
+}
+
+export function heal(s, n) {
+  const h = s.hero;
+  if (n <= 0 || h.hp <= 0 || h.hp >= h.maxHp) return 0;
+  const got = Math.min(n, h.maxHp - h.hp);
+  h.hp += got;
+  emit(s, { t: 'heal', n: got, x: h.x, y: h.y });
+  return got;
+}
+
+// Ona que fa mal a tots els enemics d'un radi
+function burst(s, x, y, r, dmg, what) {
+  emit(s, { t: 'burst', x, y, r, what });
+  for (const e of s.enemies) {
+    if (!e.alive) continue;
+    const d = hyp(e.x - x, e.y - y);
+    if (d > r + e.r) continue;
+    const nx = (e.x - x) / (d || 1);
+    const ny = (e.y - y) / (d || 1);
+    e.vx += (nx * 110) / e.mass;
+    e.vy += (ny * 110) / e.mass;
+    hurt(s, e, dmg, what, -nx, -ny);
+  }
 }
 
 function kill(s, e, src) {
@@ -316,15 +386,14 @@ function bonk(s, e, nx, ny, what) {
   e.bonkAt = s.time;
   if (e.mass < P.stunMass) e.stun = Math.max(e.stun, 1);
   emit(s, { t: 'bonk', id: e.id, x: e.x - nx * e.r, y: e.y - ny * e.r, nx, ny, what, stun: e.stun > 0 });
-  hurt(s, e, Math.max(1, Math.round(s.hero.atk * P.bonkDmg)), 'bonk', nx, ny);
+  hurt(s, e, Math.max(1, Math.round(s.hero.atk * P.bonkDmg * s.mods.bonk)), 'bonk', nx, ny);
 }
 
 function smash(s, p) {
   if (!p.alive) return;
   p.alive = false;
   const d = PROPS[p.type];
-  const g = d.gold ? randInt(s, d.gold[0], d.gold[1]) : 0;
-  s.gold += g;
+  const g = d.gold ? gain(s, randInt(s, d.gold[0], d.gold[1])) : 0;
   emit(s, { t: 'smash', id: p.id, type: p.type, x: p.x, y: p.y, gold: g });
 }
 
@@ -341,7 +410,7 @@ function boom(s, p) {
       const ny = (e.y - p.y) / (d || 1);
       e.vx += (nx * b.push) / e.mass;
       e.vy += (ny * b.push) / e.mass;
-      hurt(s, e, b.dmg, 'boom', -nx, -ny);
+      hurt(s, e, Math.round(b.dmg * s.mods.boom), 'boom', -nx, -ny);
     }
   }
   for (const q of s.props) {
@@ -353,9 +422,15 @@ function boom(s, p) {
   }
 }
 
-function damageHero(s, dmg, src) {
+function damageHero(s, dmg, src, by = null) {
   const h = s.hero;
   if (h.hp <= 0) return;
+  if (s.shield > 0) {
+    s.shield--;
+    emit(s, { t: 'block', x: h.x, y: h.y });
+    return;
+  }
+  if (by && by.alive && s.mods.thorns > 0) hurt(s, by, s.mods.thorns, 'thorns');
   h.hp = Math.max(0, h.hp - dmg);
   s.stats.hurt += dmg;
   emit(s, { t: 'hurt', dmg, hp: h.hp, src, x: h.x, y: h.y });
@@ -380,12 +455,26 @@ function stepFlight(s, dt) {
     }
   }
 
-  const sp = slow(h, h.braking ? P.brake : P.decel * (inMud(s, h.x, h.y) ? P.mud : 1), P.drag, dt);
+  const sp = slow(h, h.braking ? P.brake : P.decel * s.mods.decel * (inMud(s, h.x, h.y) ? P.mud : 1), P.drag, dt);
   if (sp > 0) {
     h.x += h.vx * dt;
     h.y += h.vy * dt;
+    // Porta oberta: l'heroi surt de la sala
+    if (s.cleared && h.y < h.r && h.vy < 0) {
+      for (const d of s.doors) {
+        if (Math.abs(h.x - d.x) < d.w / 2 - 1.5) {
+          s.phase = 'exit';
+          s.exit = d.id;
+          emit(s, { t: 'exit', id: d.id, kind: d.kind, x: h.x, y: h.y });
+          return;
+        }
+      }
+    }
     const w = walls(h, P.wallRest);
-    if (w && w.v > 20) rebound(s, h.x - w.nx * h.r, h.y - w.ny * h.r, w, 'wall');
+    if (w && w.v > 20) {
+      rebound(s, h.x - w.nx * h.r, h.y - w.ny * h.r, w, 'wall');
+      if (s.mods.wallSpark > 0) zap(s);
+    }
     for (const p of s.props) {
       if (!p.alive) continue;
       const d = PROPS[p.type];
@@ -396,9 +485,21 @@ function stepFlight(s, dt) {
           // El cristall esclata i empeny l'heroi
           h.vx += c.nx * 90;
           h.vy += c.ny * 90;
-          sh.rebots++;
+          addRebot(s);
           boom(s, p);
-        } else if (c.v > 20) rebound(s, p.x + c.nx * p.r, p.y + c.ny * p.r, c, p.type);
+        } else {
+          if (c.v > 20) rebound(s, p.x + c.nx * p.r, p.y + c.ny * p.r, c, p.type);
+          if (d.use && c.v > 4 && !(d.once && p.used)) {
+            if (d.heal && h.hp >= h.maxHp) {
+              if (!sh.told) emit(s, { t: 'full', id: p.id, x: p.x, y: p.y });
+              sh.told = true;
+            } else {
+              if (d.once) p.used = true;
+              emit(s, { t: 'use', kind: d.use, id: p.id, x: p.x, y: p.y });
+              if (d.heal) heal(s, d.heal);
+            }
+          }
+        }
       } else if (d.breakable && hyp(h.x - p.x, h.y - p.y) < h.r + p.r) smash(s, p);
     }
   }
@@ -410,7 +511,7 @@ function stepFlight(s, dt) {
         h.x = sh.x0;
         h.y = sh.y0;
         h.vx = h.vy = 0;
-        damageHero(s, 1, 'pit');
+        if (!sh.free) damageHero(s, 1, 'pit');
         break;
       }
     }
@@ -459,9 +560,34 @@ function stepFlight(s, dt) {
   }
 }
 
+function addRebot(s) {
+  const sh = s.shot;
+  sh.rebots++;
+  if (sh.rebots > s.stats.best) s.stats.best = sh.rebots;
+  if (s.mods.comet > 0 && sh.rebots % s.mods.comet === 0) burst(s, s.hero.x, s.hero.y, 30, 18, 'cometa');
+}
+
 function rebound(s, x, y, c, what) {
-  s.shot.rebots++;
+  addRebot(s);
   emit(s, { t: 'bounce', x, y, nx: c.nx, ny: c.ny, v: c.v, n: s.shot.rebots, what });
+}
+
+// Espurna de paret: fa mal a l'enemic més proper
+function zap(s) {
+  const h = s.hero;
+  let best = null;
+  let bd = 1e9;
+  for (const e of s.enemies) {
+    if (!e.alive) continue;
+    const d = hyp(e.x - h.x, e.y - h.y);
+    if (d < bd) {
+      bd = d;
+      best = e;
+    }
+  }
+  if (!best) return;
+  emit(s, { t: 'zap', x0: h.x, y0: h.y, x1: best.x, y1: best.y });
+  hurt(s, best, s.mods.wallSpark, 'spark');
 }
 
 function heroVsEnemies(s, sp) {
@@ -479,21 +605,31 @@ function heroVsEnemies(s, sp) {
     const ny = dy / d;
     const vn = h.vx * nx + h.vy * ny;
     const rel = vn - (e.vx * nx + e.vy * ny);
+    if (s.time - (e.ghostAt || -9) < 0.4) continue;
     if (rel < -1 && sp > P.stopV) {
       if (s.time - e.hitAt > P.hitCd) {
-        const dmg = Math.max(1, Math.round(h.atk * mult(sh.rebots)));
+        const dmg = heroDmg(s, e);
         sh.hits++;
-        sh.rebots++;
         s.stats.hits++;
-        if (sh.rebots > s.stats.best) s.stats.best = sh.rebots;
+        addRebot(s);
         hurt(s, e, dmg, 'hero', nx, ny);
+        if (s.mods.splash > 0) {
+          const part = Math.max(1, Math.round(dmg * s.mods.splash));
+          for (const o of s.enemies) if (o !== e && o.alive && hyp(o.x - e.x, o.y - e.y) < 30 + o.r) hurt(s, o, part, 'splash');
+        }
         if (!e.alive) {
           // L'enemic mor: l'heroi el travessa sense rebotar
           h.vx *= P.pierceKeep;
           h.vy *= P.pierceKeep;
           continue;
         }
-        const kv = (sp * P.knock) / e.mass;
+        if (sh.pierce > 0) {
+          // Pas de fantasma: el travessa igualment
+          sh.pierce--;
+          e.ghostAt = s.time;
+          continue;
+        }
+        const kv = (sp * P.knock * s.mods.knock) / e.mass;
         e.vx -= nx * kv;
         e.vy -= ny * kv;
         e.face = nx > 0 ? 1 : -1;
@@ -513,6 +649,16 @@ function heroVsEnemies(s, sp) {
       e.y -= ny * push;
     }
   }
+}
+
+export function heroDmg(s, e, rebots = s.shot.rebots, first = s.shot.first) {
+  const h = s.hero;
+  let d = h.atk * s.mods.atkMul * mult(rebots, s.mods.comboStep);
+  if (first) d *= s.mods.first;
+  if (e.stun > 0) d *= s.mods.stunBonus;
+  if (h.hp <= 2) d *= s.mods.lastStand;
+  if (s.shot) s.shot.first = false;
+  return Math.max(1, Math.round(d));
 }
 
 function enemyPairs(s) {
@@ -561,7 +707,17 @@ function endFlight(s) {
     const first = !s.cleared;
     s.cleared = true;
     s.phase = 'clear';
-    if (first) emit(s, { t: 'clear' });
+    if (first) {
+      heal(s, s.mods.healClear);
+      emit(s, { t: 'clear', kind: s.kind });
+    }
+    return;
+  }
+  if (s.extra > 0) {
+    // Segon vol: aquest llançament no gasta torn
+    s.extra--;
+    s.phase = 'aim';
+    emit(s, { t: 'extra' });
     return;
   }
   // Torn dels enemics: primer els perills del terra, després cada atac anunciat
@@ -613,7 +769,8 @@ function stepEnemy(s, dt) {
     if (!s.enemies.length) {
       s.cleared = true;
       s.phase = 'clear';
-      emit(s, { t: 'clear' });
+      heal(s, s.mods.healClear);
+      emit(s, { t: 'clear', kind: s.kind });
     } else {
       s.phase = 'aim';
       emit(s, { t: 'turn', n: s.turn });
@@ -631,7 +788,7 @@ function resolve(s, e) {
   emit(s, { t: 'strike', id: e.id, kind: it.kind, hit, zones, x: e.x, y: e.y });
   const ai = aiOf(ENEMIES[e.type].ai);
   if (ai.strike) ai.strike(e, s, api, hit, zones);
-  if (hit) damageHero(s, it.dmg || 1, e.type);
+  if (hit) damageHero(s, it.dmg || 1, e.type, e);
 }
 
 function moves(s) {
@@ -683,7 +840,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, spawn, damageHero, emit, hazard, RW, RH };
+const api = { rand, randInt, spot, free, spawn, damageHero, emit, hazard, heal, burst, RW, RH };
 
 // ---------- Bucle ----------
 
@@ -711,17 +868,18 @@ export function clone(s) {
 
 // ---------- Previsió de la trajectòria ----------
 
-export function preview(s, ang, power, maxLen = 150, maxBounces = 2) {
+export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounces = 2 + s.mods.aim) {
   const h = s.hero;
   const p = Math.max(P.minPower, Math.min(1, power));
   const b = { x: h.x, y: h.y, vx: Math.cos(ang) * P.v0 * h.speed * p, vy: Math.sin(ang) * P.v0 * h.speed * p, r: h.r };
+  const first = !s.shot || s.phase !== 'flight';
   const pts = [[b.x, b.y]];
   let len = 0;
   let bounces = 0;
   let hit = null;
   let stopped = false;
   for (let i = 0; i < 1400; i++) {
-    const sp = slow(b, P.decel * (inMud(s, b.x, b.y) ? P.mud : 1), P.drag, DT);
+    const sp = slow(b, P.decel * s.mods.decel * (inMud(s, b.x, b.y) ? P.mud : 1), P.drag, DT);
     if (sp < P.stopV) {
       stopped = true;
       break;
@@ -729,6 +887,13 @@ export function preview(s, ang, power, maxLen = 150, maxBounces = 2) {
     b.x += b.vx * DT;
     b.y += b.vy * DT;
     len += sp * DT;
+    if (s.cleared && b.y < b.r && b.vy < 0) {
+      const d = s.doors.find((o) => Math.abs(b.x - o.x) < o.w / 2 - 1.5);
+      if (d) {
+        hit = { x: b.x, y: b.y, door: d.id };
+        break;
+      }
+    }
     if (walls(b, P.wallRest)) {
       pts.push([b.x, b.y]);
       bounces++;
@@ -749,7 +914,7 @@ export function preview(s, ang, power, maxLen = 150, maxBounces = 2) {
       for (const e of s.enemies) {
         if (!e.alive) continue;
         if (hyp(b.x - e.x, b.y - e.y) < b.r + e.r) {
-          const dmg = Math.max(1, Math.round(h.atk * mult(bounces)));
+          const dmg = heroDmg({ hero: h, mods: s.mods, shot: null }, e, bounces + s.mods.comboStart, first);
           hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp };
           break;
         }

@@ -6,7 +6,7 @@ const R = Math.random;
 const TAU = Math.PI * 2;
 
 export function createFx() {
-  return { parts: [], nums: [], rings: [], ghosts: [], coins: [], trail: [], zones: [], streaks: [], amp: 0, sx: 0, sy: 0, onCoin: null };
+  return { parts: [], nums: [], rings: [], ghosts: [], coins: [], trail: [], zones: [], streaks: [], bolts: [], amp: 0, sx: 0, sy: 0, onCoin: null };
 }
 
 export function sparks(fx, x, y, n, color, speed = 90, dir = null, spread = TAU) {
@@ -70,6 +70,21 @@ export function streak(fx, x0, y0, x1, y1, color, dur = 0.2) {
   fx.streaks.push({ x0, y0, x1, y1, color, life: 0, max: dur });
 }
 
+// Llampec en ziga-zaga entre dos punts
+export function bolt(fx, x0, y0, x1, y1, color, dur = 0.16) {
+  const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) / 9));
+  const nx = -(y1 - y0);
+  const ny = x1 - x0;
+  const nl = Math.hypot(nx, ny) || 1;
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const off = i === 0 || i === n ? 0 : (R() - 0.5) * 9;
+    pts.push([x0 + (x1 - x0) * t + (nx / nl) * off, y0 + (y1 - y0) * t + (ny / nl) * off]);
+  }
+  fx.bolts.push({ pts, color, life: 0, max: dur });
+}
+
 export function shake(fx, amp) {
   fx.amp = Math.max(fx.amp, amp);
 }
@@ -100,6 +115,7 @@ export function update(fx, dt) {
   age(fx.ghosts);
   age(fx.zones);
   age(fx.streaks);
+  age(fx.bolts);
   for (let i = fx.coins.length - 1; i >= 0; i--) {
     const c = fx.coins[i];
     c.life += dt;
@@ -212,6 +228,25 @@ export function drawTop(ctx, fx, res) {
       ctx.beginPath();
       ctx.arc(hx, hy, 1.7, 0, TAU);
       ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (fx.bolts.length) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const b of fx.bolts) {
+      const k = b.life / b.max;
+      ctx.beginPath();
+      ctx.moveTo(b.pts[0][0], b.pts[0][1]);
+      for (let i = 1; i < b.pts.length; i++) ctx.lineTo(b.pts[i][0], b.pts[i][1]);
+      ctx.strokeStyle = withAlpha(b.color, 0.55 * (1 - k));
+      ctx.lineWidth = 3.2 * (1 - k * 0.5);
+      ctx.stroke();
+      ctx.strokeStyle = withAlpha('#ffffff', 0.95 * (1 - k));
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
     ctx.restore();
   }
