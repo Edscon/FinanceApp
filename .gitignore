@@ -6,3 +6,5 @@ __pycache__/
 /f/
 inmo/bancos/f
 inmo/bancos/fotos_pendientes.json
+inmo/bancos/.hipoges/
+inmo/bancos/.ine/

@@ -5,7 +5,8 @@ Cuenta los últimos 12 meses completos en cada área básica policial (ABP) por 
   s  delitos que afectan a la convivencia y a la vivienda (ver CONVIVENCIA)
   o  ocupaciones de inmuebles
 No entran hurtos, estafas ni tráfico, que dependen del turismo, de internet o de las carreteras.
-No se usa ningún dato sobre el origen, la nacionalidad o los ingresos de quien vive en la zona.
+Los Mossos no publican el dato por barrio: barrios.py reparte el de cada área entre sus barrios.
+No se usa ningún dato sobre el origen o la nacionalidad de quien vive en la zona.
 Escribe en zonas.json: 'seg' (periodo, media de Catalunya y áreas) y, en cada zona, 'ab' (su área).
 Uso: python3 seguridad.py
 """

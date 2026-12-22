@@ -1,12 +1,14 @@
 """Genera bancos.json: pisos, garajes, trasteros y locales de bancos en venta en Catalunya.
 
 Fuentes: Solvia (Sabadell, Haya, BBVA, Cajamar, Unicaja, Ibercaja), Aliseda (Blackstone, antigua
-Catalunya Caixa y Banco Popular; también vende parte de Sareb, marcada con 'sa') y Altamira (doValue, antigua cartera de Santander).
+Catalunya Caixa y Banco Popular; también vende parte de Sareb, marcada con 'sa'), Altamira (doValue, antigua cartera de Santander)
+e Hipoges (carteras de fondos y otra parte de Sareb).
 Uso: python3 build_bancos.py            lee las webs y rehace bancos.json
      python3 build_bancos.py --repasar  solo corrige y sitúa los inmuebles que ya hay
+     python3 build_bancos.py --hipoges  lee solo Hipoges y cambia sus inmuebles, sin tocar los demás
 Lee zonas.json (precios medios por municipio y distrito), mapa.json (contornos) y calles.json.gz (calles.py).
 """
-import collections, difflib, gzip, json, math, os, re, sys, time, unicodedata, urllib.request, urllib.error
+import collections, difflib, gzip, html, json, math, os, re, sys, time, unicodedata, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -474,17 +476,164 @@ def altamira():
     return out
 
 
+# ---------- Hipoges ----------
+# Se leen las páginas públicas de resultados (?page=N), que su robots.txt permite, con pausa larga. La API y ?sort= no están permitidas.
+HIP_T = {'pisos-y-casas': 'viv', 'garajes': 'gar', 'trasteros': 'tra', 'locales-y-naves': 'loc', 'oficinas': 'loc'}
+HIP_PAUSE = 8      # su servidor compone cada página: se piden pocas y despacio
+HIP_SUB = {'flat': 'Piso', 'house': 'Casa', 'house_independent': 'Casa independiente', 'house_terraced': 'Casa adosada', 'house_semi_detached': 'Casa pareada',
+           'penthouse': 'Ático', 'duplex': 'Dúplex', 'studio': 'Estudio', 'ground_floor': 'Planta baja', 'garage': 'Garaje', 'storage': 'Trastero',
+           'office': 'Oficina', 'retail': 'Local', 'commercial': 'Local', 'premises': 'Local', 'industrial': 'Nave', 'warehouse': 'Nave'}
+
+
+def hip_pagina(ruta):
+    """Datos de una página de resultados. Si la web rechaza la petición dos veces, se para: no se insiste."""
+    copia = os.path.join(HERE, '.hipoges', re.sub(r'[^a-z0-9]+', '_', ruta) + '.json')   # para seguir donde se quedó
+    if os.path.exists(copia) and time.time() - os.path.getmtime(copia) < 86400:
+        return json.load(open(copia, encoding='utf-8'))
+    for i in range(3):
+        try:
+            time.sleep(HIP_PAUSE)
+            r = urllib.request.Request('https://realestate.hipoges.com/es/venta/' + ruta, headers={'User-Agent': UA, 'Accept-Language': 'es-ES,es;q=0.9'})
+            with urllib.request.urlopen(r, timeout=60) as f:
+                s = f.read().decode('utf-8')
+            m = re.search(r'<script id="serverApp-state" type="application/json">(.*?)</script>', s, re.S)
+            d = json.loads(m[1]).get('GET_ASSETS') if m else None
+            if not isinstance(d, dict) or 'result' not in d:
+                raise ValueError('página sin datos')
+        except urllib.error.HTTPError as e:
+            if e.code == 404:   # no hay inmuebles de ese tipo en la provincia
+                d = {'total': 0, 'result': []}
+            elif e.code in (403, 429) and i:
+                raise RuntimeError('Hipoges rechaza la lectura (%d)' % e.code)
+            else:
+                err = e
+                d = None
+        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+            err, d = e, None
+        if d is not None:
+            os.makedirs(os.path.dirname(copia), exist_ok=True)
+            json.dump(d, open(copia, 'w', encoding='utf-8'), ensure_ascii=False)
+            return d
+        print('  reintento', i + 1, ruta, err, file=sys.stderr, flush=True)
+        time.sleep(60)
+    raise RuntimeError('Hipoges no responde: %s %s' % (ruta, err))
+
+
+def hip_situacion(x, txt):
+    """Situación del inmueble según el anuncio: (sit, proindiviso, especial)."""
+    t = strip_acc(html.unescape(re.sub(r'<[^>]+>', ' ', txt or '')).lower())
+    pos = strip_acc(str((x.get('_operation') or {}).get('possessionStatus') or '').lower())
+    pro = bool(re.search(r'proindiviso|mitad indivisa|parte indivisa|cuota indivisa|nuda propiedad', t))
+    if re.search(r'rent|alquil', pos) or re.search(r'(actualmente|encuentra|esta|inmueble|vivienda|piso|casa) (?:se encuentra |esta )?(?:actualmente )?(?:alquilad|arrendad)|con inquilino', t):
+        return 'alq', pro, False
+    if re.search(r'occupied|ocupad|squat', pos) or re.search(r'(inmueble|vivienda|propiedad|activo|piso|casa|encuentra|esta) (?:se encuentra |esta )?(?:actualmente )?ocupad|ocupad[oa] (?:ilegal|por terceros|sin titulo)|okupa', t):
+        return 'ocu', pro, False
+    if re.search(r'sin posesi|no (?:se )?(?:dispone|tiene|tenemos|disponemos) (?:de )?(?:la )?posesi', t):
+        return 'sinpos', pro, False
+    return None, pro, bool(re.search(r'sin acceso al interior|no (?:es )?visitable|no se puede visitar', t))
+
+
+def hipoges():
+    out, seen = [], set()
+    for tipo, t in HIP_T.items():
+        for pn in PROV.values():
+            page, n, tot = 1, 0, 0
+            while True:
+                d = hip_pagina('%s/espana/%s%s' % (tipo, pn.lower(), '?page=%d' % page if page > 1 else ''))
+                M = d.get('result') or []
+                tot = d.get('total') or 0
+                nuevos = 0
+                for x in M:
+                    a, op, ad, f = (x.get(k) or {} for k in ('_assetInfo', '_operation', '_address', '_features'))
+                    cod = a.get('propertyCode')
+                    p = num(op.get('_price'))
+                    if not cod or cod in seen:
+                        continue
+                    seen.add(cod)
+                    nuevos += 1
+                    if not p or 'catalu' not in str((ad.get('_regionId') or {}).get('name')).lower() or op.get('subType') != 'reo':
+                        continue
+                    lng, lat = ((x.get('_location') or {}).get('coordinates') or [None, None])[:2]
+                    lat, lng = num(lat), num(lng)
+                    ll = [round(lat, 5), round(lng, 5)] if lat and lng and 40 < lat < 43.5 and 0 < lng < 3.5 else None
+                    mun = ad.get('town') or (ad.get('_cityId') or {}).get('name')
+                    z = match_zona(mun, None, ll)
+                    txt = next((q.get('value') for q in (x.get('_presentation') or {}).get('descriptions') or [] if q.get('language') == 'spanish'), '')
+                    sit, pro, esp = hip_situacion(x, txt)
+                    p0 = num(op.get('_prevPrice')) or 0
+                    ft = f.get('featuresType') or ''
+                    sub = 'Ático' if f.get('featuresPenthouse') else 'Dúplex' if f.get('featuresDuplex') else HIP_SUB.get(ft, '')
+                    if ft not in HIP_SUB:
+                        HIP_RAROS[ft] += 1
+                    out.append(rec(
+                        id='hi-%s' % slug(cod), b='hi', t=t, s=sub, mun=title(mun), pr=pn, z=z['id'] if z else None,
+                        dir=title(' '.join(w for w in (ad.get('streetType'), ad.get('streetName')) if w)), ll=ll,
+                        p=round(p), p0=round(p0) if p0 > p * 1.01 else None,
+                        m2=round(num(f.get('featuresAreaConstructed')) or num(f.get('featuresAreaUsable')) or 0) or None,
+                        hab=f.get('featuresBedroomNumber'), ban=f.get('featuresBathroomNumber'), sit=sit, pro=pro, esp=esp,
+                        ref=f.get('featuresConservation') in ('toRestore', 'toReform', 'bad'),
+                        sa='sareb' in str(a.get('propertySchema')).lower(),
+                        ext=[e for k, e in HIP_EXT if f.get(k)], ce=(f.get('featuresEnergyCertificateRating') or '').strip().upper()[:1] or None,
+                        img=[i['url'] for i in a.get('images') or [] if i.get('url')][:4],
+                        url='https://realestate.hipoges.com/es/detail/%s' % cod))
+                    n += 1
+                if not M or not nuevos or page * 20 >= tot or page > 80:
+                    break
+                page += 1
+            print('Hipoges', tipo, pn, n, 'de', tot, file=sys.stderr, flush=True)
+    if HIP_RAROS:
+        print('Hipoges, tipos sin nombre:', dict(HIP_RAROS), file=sys.stderr)
+    return out
+
+
+HIP_RAROS = collections.Counter()
+HIP_EXT = [('featuresLiftAvailable', 'Ascensor'), ('featuresParkingAvailable', 'Plaza de garaje'), ('featuresStorage', 'Trastero'), ('featuresTerrace', 'Terraza'),
+           ('featuresConditionedAir', 'Aire acondicionado'), ('featuresHeating', 'Calefacción'), ('featuresGarden', 'Jardín'), ('featuresPool', 'Piscina')]
+
+
+FUENTES = [('Solvia', 'so', solvia), ('Aliseda', 'al', aliseda), ('Altamira', 'at', altamira), ('Hipoges', 'hi', hipoges)]
+
+
+def guardar(d):
+    s = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
+    open(os.path.join(HERE, 'bancos.json'), 'w', encoding='utf-8').write(s)
+    print('total', len(d['pisos']), 'bytes', len(s), d['fuentes'], file=sys.stderr)
+
+
+def saca_fotos(L):
+    """Separa las direcciones de las fotos, que van a fotos_src.json."""
+    imgs = {}
+    for r in L:
+        ex = list(dict.fromkeys(r.pop('ext', None) or []))
+        if ex:
+            r['ext'] = ex
+        i = r.pop('img', None)
+        if i:
+            imgs[r['id']] = i
+    return imgs
+
+
 def main():
-    if '--repasar' in sys.argv:   # corrige bancos.json sin volver a leer las webs
-        f = os.path.join(HERE, 'bancos.json')
+    f, fs = os.path.join(HERE, 'bancos.json'), os.path.join(HERE, 'fotos_src.json')
+    now = datetime.now(timezone(timedelta(hours=1))).strftime('%Y-%m-%dT%H:%M')
+    if '--repasar' in sys.argv or '--hipoges' in sys.argv:   # trabaja sobre el bancos.json que ya hay
         d = json.load(open(f, encoding='utf-8'))
+        if '--hipoges' in sys.argv:
+            L = hipoges()
+            if not L:
+                sys.exit('Hipoges no ha dado ningún inmueble: no se cambia nada')
+            imgs = {k: v for k, v in (json.load(open(fs)) if os.path.exists(fs) else {}).items() if not k.startswith('hi-')}
+            imgs.update(saca_fotos(L))
+            json.dump(imgs, open(fs, 'w'), separators=(',', ':'))
+            d['pisos'] = [x for x in d['pisos'] if x['b'] != 'hi'] + L
+            d['fuentes']['Hipoges'] = len(L)
+            d['actualizado'] = now
         d['pisos'] = repasar(d['pisos'])
-        d['fuentes'] = {k: sum(x['b'] == b for x in d['pisos']) if d['fuentes'].get(k) is not None else None for k, b in (('Solvia', 'so'), ('Aliseda', 'al'), ('Altamira', 'at'))}
-        open(f, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
-        print('total', len(d['pisos']), d['fuentes'], file=sys.stderr)
+        d['fuentes'] = {k: sum(x['b'] == b for x in d['pisos']) for k, b, _ in FUENTES if d['fuentes'].get(k) is not None}
+        guardar(d)
         return
     allr, fuentes = [], {}
-    for name, fn in [('Solvia', solvia), ('Aliseda', aliseda), ('Altamira', altamira)]:
+    for name, b, fn in FUENTES:
         try:
             r = fn()
             allr += r
@@ -493,23 +642,11 @@ def main():
             print('ERROR', name, e, file=sys.stderr)
             fuentes[name] = None
     allr = repasar(allr)
-    for name, b in (('Solvia', 'so'), ('Aliseda', 'al'), ('Altamira', 'at')):
+    for name, b, _ in FUENTES:
         if fuentes[name] is not None:
             fuentes[name] = sum(x['b'] == b for x in allr)
-    now = datetime.now(timezone(timedelta(hours=1))).strftime('%Y-%m-%dT%H:%M')
-    imgs = {}
-    for r in allr:
-        ex = list(dict.fromkeys(r.pop('ext', None) or []))
-        if ex:
-            r['ext'] = ex
-        i = r.pop('img', None)
-        if i:
-            imgs[r['id']] = i
-    json.dump(imgs, open(os.path.join(HERE, 'fotos_src.json'), 'w'), separators=(',', ':'))
-    out = {'actualizado': now, 'fuentes': fuentes, 'pisos': allr}
-    s = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
-    open(os.path.join(HERE, 'bancos.json'), 'w', encoding='utf-8').write(s)
-    print('total', len(allr), 'bytes', len(s), fuentes, file=sys.stderr)
+    json.dump(saca_fotos(allr), open(fs, 'w'), separators=(',', ':'))
+    guardar({'actualizado': now, 'fuentes': fuentes, 'pisos': allr})
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ porque un artifact admite como mucho 512 archivos: f/c<n>.webp son las portadas
 y f/x<n>.webp las demás fotos. En bancos.json anota de cada inmueble fo (número
 de fotos), fc (posición de la portada) y fx (posición de su segunda foto).
 
-Uso: python3 fotos_bancos.py [--max-fotos N] [--bancos so,al,at]
+Uso: python3 fotos_bancos.py [--max-fotos N] [--bancos so,al,at,hi]
 
 fotos_pendientes.json lista las láminas nuevas o cambiadas que hay que publicar
 y las que sobran.
@@ -20,31 +20,40 @@ import io
 import json
 import os
 import sys
+import threading
 import time
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 from PIL import Image
 
+from build_bancos import UA as UA_WEB
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.join(HERE, 'fotos')
 # Láminas para publicar, fuera del repositorio.
 PUB = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'f')
-COLS, FC, FX = 4, 5, 8  # columnas, y filas de las láminas de portadas y de las demás fotos (igual en index.html)
+COLS, FC, FX = 4, 7, 9  # columnas, y filas de las láminas de portadas y de las demás fotos (igual en index.html)
 PRIMERAS = {'viv': 400, 'gar': 120, 'loc': 120}  # portadas de cada tipo que van en el orden de la lista
 # Fotos revisadas y descartadas (personas reconocibles, datos personales...): no se vuelven a usar.
 EXCL = os.path.join(HERE, 'fotos_excluidas.json')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 REF = {'so': 'https://www.solvia.es/', 'al': 'https://www.alisedainmobiliaria.com/', 'at': 'https://www.altamirainmuebles.com/'}
+HIP_SEM = threading.Semaphore(6)  # Hipoges: identificados como en build_bancos.py; 2 fotos por vivienda, 1 si está ocupada
 W, H, Q = 480, 320, 52
 
 
 def baja(url, banco):
+    if banco == 'hi':
+        with HIP_SEM:
+            return pide(url, {'User-Agent': UA_WEB})
+    return pide(url, {'User-Agent': UA, 'Referer': REF[banco], 'Accept': 'image/webp,image/jpeg,image/*,*/*;q=0.8'})
+
+
+def pide(url, cab):
     for k in range(3):
         try:
-            r = urllib.request.Request(url, headers={'User-Agent': UA, 'Referer': REF[banco],
-                                                     'Accept': 'image/webp,image/jpeg,image/*,*/*;q=0.8'})
-            return urllib.request.urlopen(r, timeout=30).read()
+            return urllib.request.urlopen(urllib.request.Request(url, headers=cab), timeout=30).read()
         except Exception as e:
             if getattr(e, 'code', None) in (403, 404, 410):
                 return None
@@ -177,12 +186,13 @@ def laminas(data):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--max-fotos', type=int, default=3, help='fotos por piso o casa (el resto, solo la principal)')
-    ap.add_argument('--bancos', default='so,al,at')
+    ap.add_argument('--bancos', default='so,al,at,hi')
     a = ap.parse_args()
     os.makedirs(DIR, exist_ok=True)
     src = json.load(open(os.path.join(HERE, 'fotos_src.json')))
     data = json.load(open(os.path.join(HERE, 'bancos.json'), encoding='utf-8'))
     tipos = {x['id']: x['t'] for x in data['pisos']}
+    ocu = {x['id'] for x in data['pisos'] if x.get('sit') in ('ocu', 'sinpos', 'mor')}
     bancos = a.bancos.split(',')
     excl = json.load(open(EXCL)) if os.path.exists(EXCL) else {}
     T = []
@@ -190,7 +200,7 @@ def main():
         if i[:2] in bancos and i in tipos:
             ok = [u for u in urls if u not in excl.get(i, [])]
             if ok:
-                T.append((i, ok[:{'viv': a.max_fotos, 'loc': 2}.get(tipos[i], 1)]))
+                T.append((i, ok[:{'viv': (1 if i in ocu else 2) if i[:2] == 'hi' else a.max_fotos, 'loc': 2}.get(tipos[i], 1)]))
     print('inmuebles con fotos en origen', len(T), file=sys.stderr)
     with ThreadPoolExecutor(8) as ex:
         for k, n in enumerate(ex.map(tarea, T)):
