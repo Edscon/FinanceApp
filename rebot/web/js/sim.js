@@ -187,7 +187,65 @@ export function brake(s) {
   s.hero.braking = true;
   s.shot.braked = true;
   emit(s, { t: 'brake', x: s.hero.x, y: s.hero.y });
-  if (s.mods.brakeBurst > 0) burst(s, s.hero.x, s.hero.y, 36, s.mods.brakeBurst, 'tro');
+  if (s.mods.brakeBurst > 0 && !s.shot.used) burst(s, s.hero.x, s.hero.y, 36, s.mods.brakeBurst, 'tro');
+  s.shot.used = true;
+  return true;
+}
+
+// Habilitat de l'heroi: el que passa quan el jugador toca la pantalla en ple vol.
+// (tx, ty) és el punt tocat; només la Guilla el fa servir. Una vegada per llançament.
+export function skill(s, tx, ty) {
+  const h = s.hero;
+  const kind = HEROES[h.type].skill || 'clavada';
+  if (kind === 'clavada') return brake(s);
+  if (s.phase !== 'flight' || s.shot.used || h.braking) return false;
+  const sp = hyp(h.vx, h.vy);
+  if (sp < P.stopV) return false;
+  const full = P.v0 * h.speed;
+  if (kind === 'gir') {
+    // Gira cap al punt tocat sense perdre gaire velocitat
+    const dx = tx - h.x;
+    const dy = ty - h.y;
+    const d = hyp(dx, dy);
+    if (d < 4) return false;
+    const v = Math.max(sp, full * 0.55);
+    h.vx = (dx / d) * v;
+    h.vy = (dy / d) * v;
+    if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
+  } else if (kind === 'aleteig') {
+    // Torna a agafar embranzida en la mateixa direcció
+    const v = Math.max(sp, full * 0.9);
+    h.vx *= v / sp;
+    h.vy *= v / sp;
+  } else if (kind === 'terratremol') {
+    // S'atura en sec i colpeja al voltant; com més rebots, més fort
+    h.braking = true;
+    s.shot.braked = true;
+  }
+  s.shot.used = true;
+  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx) });
+  if (kind === 'terratremol') burst(s, h.x, h.y, 38, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep))), 'roc');
+  if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
+  return true;
+}
+
+// Segon alè: l'heroi torna a aixecar-se i els enemics queden atordits un torn
+export function revive(s, hp) {
+  if (s.phase !== 'dead') return false;
+  const h = s.hero;
+  h.hp = Math.min(h.maxHp, hp);
+  h.vx = h.vy = 0;
+  h.braking = false;
+  s.ep = null;
+  s.timers.length = 0;
+  sweep(s);
+  for (const e of s.enemies) {
+    e.vx = e.vy = 0;
+    e.stun = Math.max(e.stun, 1);
+  }
+  s.phase = s.enemies.length ? 'aim' : 'clear';
+  if (!s.enemies.length) s.cleared = true;
+  emit(s, { t: 'revive', x: h.x, y: h.y });
   return true;
 }
 
@@ -506,7 +564,7 @@ function stepFlight(s, dt) {
           addRebot(s);
           boom(s, p);
         } else {
-          if (c.v > 20) rebound(s, p.x + c.nx * p.r, p.y + c.ny * p.r, c, p.type);
+          if (c.v > 20) rebound(s, p.x + c.nx * p.r, p.y + c.ny * p.r, c, p.type, p.id);
           if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
           if (d.use && c.v > 4 && !(d.once && p.used)) {
             if (d.heal && h.hp >= h.maxHp) {
@@ -599,9 +657,9 @@ function addRebot(s) {
   if (s.mods.comet > 0 && sh.rebots % s.mods.comet === 0) burst(s, s.hero.x, s.hero.y, 30, 18, 'cometa');
 }
 
-function rebound(s, x, y, c, what) {
+function rebound(s, x, y, c, what, id = 0) {
   addRebot(s);
-  emit(s, { t: 'bounce', x, y, nx: c.nx, ny: c.ny, v: c.v, n: s.shot.rebots, what });
+  emit(s, { t: 'bounce', x, y, nx: c.nx, ny: c.ny, v: c.v, n: s.shot.rebots, what, id });
 }
 
 // Espurna de paret: fa mal a l'enemic més proper

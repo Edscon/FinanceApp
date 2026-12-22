@@ -1,6 +1,8 @@
 // Proves de les regles del combat, sense navegador. Ús: node tools/proves.mjs
 import assert from 'node:assert/strict';
-import { createRoom, launch, settle, step, inZone, threats, armed, spiky, DT } from '../web/js/sim.js';
+import { createRoom, launch, settle, step, inZone, threats, armed, spiky, skill, revive, DT } from '../web/js/sim.js';
+import * as META from '../web/js/meta.js';
+import { HEROES } from '../web/js/data.js';
 import { ENEMIES } from '../web/js/data.js';
 import * as RUN from '../web/js/run.js';
 
@@ -140,6 +142,105 @@ test('cada zona té el seu cap final i els seus enemics', () => {
     }
     assert.ok(kinds.size >= 3, [...kinds].join(','));
   }
+});
+
+// ---------- Progressió permanent ----------
+
+test('les millores costen espurnes, tenen un màxim i canvien la partida', () => {
+  const save = META.newSave();
+  assert.equal(META.buyUpgrade(save, 'vida'), false);
+  save.sparks = 1000;
+  assert.equal(META.buyUpgrade(save, 'vida'), true);
+  assert.equal(save.sparks, 1000 - META.UPGRADE.vida.cost[0]);
+  while (META.buyUpgrade(save, 'ale'));
+  assert.equal(META.levelOf(save, 'ale'), 1);
+  assert.equal(META.costOf(save, 'ale'), null);
+  META.buyUpgrade(save, 'forca');
+  META.buyUpgrade(save, 'estalvis');
+  META.buyUpgrade(save, 'collita');
+  const run = RUN.newRun(5, 'fanaler', META.metaOf(save));
+  assert.equal(run.hp, HEROES.fanaler.hp + 2);
+  assert.equal(run.gold, 15);
+  assert.equal(run.revives, 1);
+  const r = RUN.enterRoom(run, 'combat');
+  assert.equal(r.spec.hero.atk, HEROES.fanaler.atk + 1);
+  run.sparks = 100;
+  run.rooms = 0;
+  assert.equal(RUN.payout(run), 115);
+});
+
+test('una partida desada malmesa es repara', () => {
+  const s = META.normalize({ sparks: -5, up: { vida: 99, inventada: 3 }, heroes: ['guilla', 'ningú'], hero: 'ningú', stats: { runs: 'x' } });
+  assert.equal(s.sparks, 0);
+  assert.equal(s.up.vida, META.UPGRADE.vida.cost.length);
+  assert.equal(s.up.inventada, undefined);
+  assert.deepEqual(s.heroes, ['fanaler', 'guilla']);
+  assert.equal(s.hero, 'fanaler');
+  assert.equal(s.stats.runs, 0);
+  assert.deepEqual(META.normalize(null), META.newSave());
+});
+
+test('els herois es desbloquegen amb espurnes i tenen estadístiques pròpies', () => {
+  const save = META.newSave();
+  assert.equal(META.buyHero(save, 'guilla'), false);
+  save.sparks = HEROES.guilla.cost;
+  assert.equal(META.buyHero(save, 'guilla'), true);
+  assert.equal(save.hero, 'guilla');
+  assert.equal(save.sparks, 0);
+  assert.equal(META.pickHero(save, 'roc'), false);
+  const run = RUN.newRun(5, 'roc', {});
+  const r = RUN.enterRoom(run, 'combat');
+  const s = createRoom(r.spec);
+  assert.equal(s.hero.maxHp, HEROES.roc.hp);
+  assert.equal(s.mods.bonk, 2);
+  assert.ok(s.hero.speed < 1);
+});
+
+test('cada heroi té la seva habilitat en ple vol, un cop per llançament', () => {
+  const mk = (type) => room({ hero: { type }, enemies: [{ type: 'bolet', x: 20, y: 20, hp: 500 }, { type: 'rata', x: 92, y: 120, hp: 500 }] });
+  const fly = (s, t) => {
+    launch(s, UP, 0.8);
+    for (let i = 0; i < t; i++) step(s, DT);
+  };
+  // Guilla: gira cap al punt tocat
+  let s = mk('guilla');
+  fly(s, 40);
+  assert.equal(skill(s, 150, s.hero.y), true);
+  assert.ok(s.hero.vx > 100 && Math.abs(s.hero.vy) < 1);
+  assert.equal(skill(s, 10, 10), false);
+  // Arna: torna a agafar embranzida
+  s = mk('arna');
+  fly(s, 150);
+  const v0 = Math.hypot(s.hero.vx, s.hero.vy);
+  assert.equal(skill(s, 0, 0), true);
+  assert.ok(Math.hypot(s.hero.vx, s.hero.vy) > v0 * 1.15);
+  // Roc: s'atura i colpeja al voltant
+  s = mk('roc');
+  s.hero.x = 80;
+  s.hero.y = 140;
+  launch(s, UP, 0.3);
+  step(s, DT);
+  assert.equal(skill(s, 0, 0), true);
+  assert.ok(s.enemies.find((e) => e.type === 'rata').hp < 500);
+  assert.equal(s.hero.braking, true);
+  // Fanaler: es clava
+  s = mk('fanaler');
+  fly(s, 40);
+  assert.equal(skill(s, 0, 0), true);
+  assert.equal(s.hero.braking, true);
+});
+
+test('el segon alè aixeca l’heroi i atordeix els enemics', () => {
+  const s = room({ hero: { type: 'fanaler', hp: 1 }, start: [80, 100], enemies: [{ type: 'rata', x: 80, y: 80, hp: 500 }] });
+  launch(s, Math.PI / 2, 0.17);
+  s.hero.vx = s.hero.vy = 0;
+  settle(s);
+  assert.equal(s.phase, 'dead');
+  assert.equal(revive(s, 4), true);
+  assert.equal(s.phase, 'aim');
+  assert.equal(s.hero.hp, 4);
+  assert.ok(s.enemies.every((e) => e.stun > 0));
+  assert.equal(threats(s).length, 0);
 });
 
 console.log(`${n} proves correctes`);

@@ -9,6 +9,7 @@ export const WALL_TOP = 22; // alçada de la paret superior (es veu de cara)
 export const THEMES = {
   cripta: { name: 'Cripta', floor: '#2a2a31', floorHi: '#3a3a44', floorLo: '#1c1c22', crack: '#0e0e12', wall: '#55525c', wallHi: '#6f6c77', wallLo: '#37353d', out: '#0b0b0e', mist: '#8fa3c4', accent: '#62eaff' },
   pantà: { name: 'Pantà', floor: '#262d27', floorHi: '#35402f', floorLo: '#191e1a', crack: '#0c100d', wall: '#4d5548', wallHi: '#69735b', wallLo: '#31372f', out: '#090b09', mist: '#9db88a', accent: '#b7f26a' },
+  camp: { name: 'Campament', floor: '#2d2a28', floorHi: '#40382f', floorLo: '#1e1c1b', crack: '#110f0e', wall: '#58524c', wallHi: '#746c61', wallLo: '#393530', out: '#0b0a0a', mist: '#d9a86a', accent: '#62eaff' },
   brasa: { name: 'Brasa', floor: '#2f2526', floorHi: '#44302c', floorLo: '#1f1718', crack: '#100a0b', wall: '#5a4a4a', wallHi: '#7a5d55', wallLo: '#3a2c2d', out: '#0c0808', mist: '#d98a66', accent: '#ff8a4a' },
 };
 

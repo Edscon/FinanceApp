@@ -1,18 +1,23 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
-import { createRoom, step, launch, brake, preview, applyMods, heal, DT, P } from './sim.js';
+import { createRoom, step, launch, brake, skill, preview, applyMods, heal, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, SPR } from './render.js';
+import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, toWorld, SPR } from './render.js';
 import * as FX from './fx.js';
 import { PAL, sprite, SPRITES, BOIL } from './art.js';
 import { ENEMIES, PROPS, HEROES, TIPS } from './data.js';
 import * as RUN from './run.js';
-import { RELIC } from './relics.js';
+import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
+import * as META from './meta.js';
+import * as SAVE from './save.js';
+import { RW } from './scene.js';
 
 const q = new URLSearchParams(location.search);
 const cv = document.getElementById('game');
 const v = createView(cv);
 const g = {
+  mode: 'camp', // camp | run
+  leaving: false, // l'heroi ja surt del campament
   s: null,
   run: null,
   room: null,
@@ -35,7 +40,8 @@ const g = {
   exiting: null,
   stock: null,
 };
-const ses = { pending: 0, shots: 0, doors: 0, first: true, tips: {} };
+const ses = { pending: 0, shots: 0, doors: 0, skills: 0, first: true, tips: {} };
+const save = SAVE.load();
 let run = null;
 let acc = 0;
 let freeze = 0;
@@ -47,14 +53,117 @@ let manual = false; // les proves avancen el joc fotograma a fotograma
 const timers = [];
 const log = [];
 const later = (t, fn) => timers.push({ t, fn });
-const blocked = () => busy > 0 || UI.isOpen() || !!g.exiting || g.fade > 0.6;
+const blocked = () => busy > 0 || UI.isOpen() || !!UI.hubTab() || g.leaving || !!g.exiting || g.fade > 0.6;
+
+// ---------- Campament ----------
+
+const CAMP = { fire: [58, 140], start: [114, 184], seats: [[27, 146], [86, 116], [38, 176]] };
+
+// La sala del campament: l'heroi triat, la foguera i els companys que ja has desbloquejat
+function campRoom() {
+  const h = HEROES[save.hero];
+  const m = META.metaOf(save);
+  const hp = h.hp + m.hp * 2;
+  const friends = save.heroes.filter((id) => id !== save.hero);
+  const s = createRoom({
+    kind: 'camp',
+    seed: 4242,
+    start: CAMP.start.slice(),
+    hero: { type: save.hero, hp, maxHp: hp, atk: h.atk + m.atk, speed: h.speed },
+    mods: computeMods([], h.mods, { add: { aim: m.aim } }),
+    doors: [{ x: RW / 2, kind: 'next' }],
+    props: [
+      { type: 'cartell', x: 52, y: 26 },
+      { type: 'tenda', x: 34, y: 78 },
+      { type: 'caixes', x: 132, y: 62 },
+      { type: 'tronc', x: 70, y: 170 },
+      { type: 'roca', x: 28, y: 226 },
+      { type: 'foguera', x: CAMP.fire[0], y: CAMP.fire[1] },
+      ...friends.map((id, i) => ({ type: `amic_${id}`, x: CAMP.seats[i][0], y: CAMP.seats[i][1] })),
+    ],
+  });
+  s.events.length = 0;
+  s.hero.face = -1;
+  g.s = s;
+  g.aim = null;
+  drag = null;
+  v.anim.clear();
+}
+
+function openCamp(gained = 0) {
+  g.mode = 'camp';
+  g.leaving = false;
+  run = null;
+  g.run = null;
+  g.room = null;
+  g.fx = FX.createFx();
+  g.combo = { n: 0, pop: 0, fade: 0 };
+  g.hideHero = false;
+  g.exiting = null;
+  g.gate = 1;
+  g.fade = 1;
+  g.banner = null;
+  g.hint = '';
+  ses.pending = 0;
+  timers.length = 0;
+  busy = 0;
+  campRoom();
+  setRoom(v, { seed: 4242, theme: 'camp', pits: [], doors: g.s.doors, traps: [], focus: CAMP.fire[0] });
+  UI.hub({
+    save,
+    gained,
+    hint: save.stats.runs === 0 ? 'Arrossega l’heroi enrere i deixa’l anar' : '',
+    onStart: descend,
+    onChange: (kind) => {
+      SAVE.store(save);
+      if (kind !== 'hero') return;
+      campRoom();
+      const h = g.s.hero;
+      FX.ring(g.fx, h.x, h.y, 3, 22, PAL.spirit, 0.45, 1.6);
+      FX.sparks(g.fx, h.x, h.y - 6, 14, PAL.spiritHot, 90);
+    },
+  });
+}
+
+// «Baixa»: l'heroi es llança sol per la porta
+function descend() {
+  UI.hubClose();
+  g.leaving = true;
+  g.aim = null;
+  drag = null;
+  const shot = g.s.phase === 'clear' ? shotTo(0) : null;
+  if (shot) launch(g.s, shot.ang, shot.p);
+}
+
+// Un llançament que surt per la porta `id` (número) o que toca l'objecte d'un tipus (text)
+function shotTo(target) {
+  // Primer prova la línia recta cap a l'objectiu; després, qualsevol angle
+  const h = g.s.hero;
+  const o = typeof target === 'number' ? { x: g.s.doors[target].x, y: h.r - 1 } : g.s.props.find((p) => PROPS[p.type].use === target) || { x: h.x, y: 0 };
+  const direct = Math.atan2(o.y - h.y, o.x - h.x);
+  for (const p of [1, 0.8, 0.6]) {
+    for (let i = 0; i < 360; i++) {
+      const ang = direct + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 180);
+      const c = SIM.clone(g.s);
+      c.rec = true;
+      c.events = [];
+      SIM.launch(c, ang, p);
+      SIM.settle(c);
+      if (typeof target === 'number' ? c.phase === 'exit' && c.exit === target : c.events.some((e) => e.t === 'use' && e.kind === target)) return { ang, p };
+    }
+  }
+  return null;
+}
 
 // ---------- Partida ----------
 
 function startRun() {
   const test = ses.first;
   ses.first = false;
-  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), 'fanaler', {});
+  UI.hubClose();
+  g.mode = 'run';
+  g.leaving = false;
+  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save));
   let kind = 'combat';
   if (test) {
     // Paràmetres per a proves: ?zona=2&pas=3&sala=botiga&reliquies=pedra,molla&or=80&hp=3
@@ -77,6 +186,7 @@ function enter(kind, test = false) {
   const o = {};
   if (test && q.get('enemics')) o.pool = q.get('enemics').split(',').map((t) => [t, 1]);
   if (test && q.get('n')) o.count = +q.get('n');
+  const hp0 = run.hp;
   const r = RUN.enterRoom(run, kind, o);
   const s = createRoom(r.spec);
   s.events.length = 0;
@@ -113,10 +223,13 @@ function enter(kind, test = false) {
   setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   for (const e of s.enemies) animOf(v, e.id);
   FX.ring(g.fx, s.hero.x, s.hero.y, 3, 18, PAL.spirit, 0.45, 1.2);
+  // Repòs: el cor recuperat en baixar de zona
+  if (run.hp > hp0) later(0.7, () => onEvent({ t: 'heal', x: g.s.hero.x, y: g.s.hero.y, n: run.hp - hp0 }));
 }
 
 // Passa a la partida el que ha canviat a la sala
 function bank(s) {
+  if (!run) return;
   if (s.gold) {
     run.gold += s.gold;
     run.earned += s.gold;
@@ -188,6 +301,9 @@ function openShop() {
 function finish(won) {
   run.won = won;
   const zone = RUN.ZONES[run.zone];
+  const sparks = RUN.payout(run);
+  META.bankRun(save, run, sparks);
+  SAVE.store(save);
   UI.ending({
     won,
     title: won ? 'Has vençut' : 'Has caigut',
@@ -199,8 +315,8 @@ function finish(won) {
       ['Or recollit', run.earned],
     ],
     relics: run.relics,
-    sparks: RUN.payout(run),
-    onDone: startRun,
+    sparks,
+    onDone: () => openCamp(sparks),
   });
 }
 
@@ -244,6 +360,7 @@ function onEvent(ev) {
       FX.sparks(fx, ev.x, ev.y, 5, PAL.spiritHot, 70 + ev.v * 0.2, a, 2.4);
       FX.shake(fx, Math.min(1.4, 0.3 + ev.v * 0.003));
       animOf(v, 0).sqv = 6;
+      if (ev.id) animOf(v, ev.id).sqv = 8;
       comboUp(ev.n);
       break;
     }
@@ -284,7 +401,7 @@ function onEvent(ev) {
     case 'kill':
     case 'fall': {
       const d = ENEMIES[ev.type];
-      run.kills++;
+      if (run) run.kills++;
       if (ev.t === 'kill') {
         FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR * (d.scale || 1) });
         FX.splat(fx, ev.x, ev.y, 16, 120);
@@ -319,10 +436,44 @@ function onEvent(ev) {
       break;
     }
     case 'brake':
+      ses.skills++;
       FX.ring(fx, ev.x, ev.y, 3, 12, PAL.bone, 0.22, 1.1);
       FX.dust(fx, ev.x, ev.y + 3, 8, '#8f8b96', 36);
       break;
+    case 'skill':
+      ses.skills++;
+      if (ev.kind === 'gir') {
+        // Gir de la Guilla: un cop sec i surt disparada cap al punt tocat
+        FX.ring(fx, ev.x, ev.y, 3, 15, PAL.spiritHot, 0.26, 1.4);
+        FX.sparks(fx, ev.x, ev.y, 10, PAL.spiritHot, 150, ev.ang, 0.7);
+        FX.dust(fx, ev.x, ev.y + 3, 6, '#8f8b96', 40, ev.ang + Math.PI, 1.2);
+      } else if (ev.kind === 'aleteig') {
+        // Aleteig de l'Arna: pols d'ales cap enrere
+        FX.ring(fx, ev.x, ev.y, 4, 20, '#cfc8e4', 0.3, 1.2);
+        FX.dust(fx, ev.x, ev.y, 12, '#b9b2cf', 60, ev.ang + Math.PI, 1.5);
+        FX.sparks(fx, ev.x, ev.y, 8, PAL.spirit, 110, ev.ang + Math.PI, 1.1);
+      }
+      animOf(v, 0).sqv = 9;
+      break;
+    case 'revive':
+      FX.ring(fx, ev.x, ev.y, 4, 44, PAL.spiritHot, 0.6, 2.6);
+      fx.rings[fx.rings.length - 1].light = true;
+      FX.ring(fx, ev.x, ev.y, 2, 26, '#ff9aa2', 0.45, 1.8);
+      FX.sparks(fx, ev.x, ev.y - 6, 26, PAL.spiritHot, 150);
+      FX.shake(fx, 3);
+      g.hurtT = 0;
+      break;
     case 'burst':
+      if (ev.what === 'roc') {
+        // Terratrèmol del Roc
+        FX.ring(fx, ev.x, ev.y, 5, ev.r, PAL.stone, 0.34, 3);
+        FX.ring(fx, ev.x, ev.y, 3, ev.r * 0.62, PAL.bone, 0.24, 1.8);
+        FX.dust(fx, ev.x, ev.y + 2, 18, '#8f8b96', 80);
+        FX.chips(fx, ev.x, ev.y - 2, 10, PAL.stone, 130);
+        FX.shake(fx, 6);
+        freeze = Math.max(freeze, 0.06);
+        break;
+      }
       if (ev.what === 'bomba') {
         FX.ring(fx, ev.x, ev.y, 4, ev.r, '#ff8a4a', 0.36, 2.6);
         fx.rings[fx.rings.length - 1].light = true;
@@ -527,7 +678,10 @@ function onEvent(ev) {
       FX.ring(fx, ev.x, 2, 3, 16, v.theme.accent, 0.3, 1.6);
       FX.sparks(fx, ev.x, 2, 10, v.theme.accent, 80, Math.PI / 2, 2);
       g.exiting = { kind: ev.kind, t: 0 };
-      ses.doors++;
+      if (g.mode === 'camp') {
+        g.leaving = true;
+        UI.hubClose();
+      } else ses.doors++;
       break;
     case 'clear': {
       slowmo = 0.5;
@@ -557,6 +711,17 @@ function onEvent(ev) {
       break;
     }
     case 'dead':
+      if (run.revives > 0) {
+        // Segon alè: s'aixeca un cop per partida
+        run.revives--;
+        g.banner = { text: 'Segon alè', sub: 'Tornes a aixecar-te', t: 0, dur: 1.9, color: PAL.spiritHot };
+        busy++;
+        later(1.1, () => {
+          busy--;
+          SIM.revive(g.s, 4);
+        });
+        break;
+      }
       g.banner = { text: 'Has caigut', t: 0, dur: 1.7, color: '#ff8a6a' };
       busy++;
       later(1.6, () => {
@@ -598,16 +763,17 @@ cv.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   const s = g.s;
   if (!s) return;
+  const rect = cv.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * v.dpr;
+  const py = (e.clientY - rect.top) * v.dpr;
   if (s.phase === 'flight') {
-    brake(s);
+    // Tocar en ple vol fa servir l'habilitat de l'heroi
+    if (!g.leaving) skill(s, ...toWorld(v, e.clientX - rect.left, e.clientY - rect.top));
     return;
   }
   if (!canAim(s)) return;
   // Tocar la filera de relíquies n'obre la llista
   const box = v.relicBox;
-  const rect = cv.getBoundingClientRect();
-  const px = (e.clientX - rect.left) * v.dpr;
-  const py = (e.clientY - rect.top) * v.dpr;
   if (box && px >= box[0] && px <= box[2] && py >= box[1] && py <= box[3]) {
     UI.relicList({ relics: run.relics });
     return;
@@ -639,9 +805,9 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 // ---------- Bucle ----------
 
 function hintOf(s) {
-  if (blocked() || g.aim) return '';
+  if (blocked() || g.aim || g.mode === 'camp') return '';
   if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : s.turn <= 2 ? g.tip : '';
-  if (s.phase === 'flight') return ses.shots < 3 && !s.hero.braking && !s.cleared ? 'Toca per clavar-te' : '';
+  if (s.phase === 'flight') return ses.skills < 2 && ses.shots < 6 && !s.shot.used && !s.hero.braking && !s.cleared ? HEROES[s.hero.type].tap : '';
   if (s.phase === 'clear') {
     const p = s.props.find((o) => PROPS[o.type].use && !o.used);
     if (p && p.type === 'cofre') return 'Llança’t contra el cofre per obrir-lo';
@@ -650,6 +816,18 @@ function hintOf(s) {
     return s.doors.length && ses.doors < 4 ? 'Llança’t per una porta per continuar' : '';
   }
   return '';
+}
+
+let emberT = 0;
+function campTick(dt) {
+  // Guspires de la foguera
+  emberT -= dt;
+  if (emberT <= 0) {
+    emberT = 0.16 + Math.random() * 0.3;
+    FX.sparks(g.fx, CAMP.fire[0] + (Math.random() - 0.5) * 5, CAMP.fire[1] - 9, 1, Math.random() < 0.5 ? '#ffb070' : '#ffd9a0', 22 + Math.random() * 16, -Math.PI / 2, 0.8);
+  }
+  // Si l'heroi no ha encertat la porta en baixar, es baixa igualment
+  if (g.leaving && !g.exiting && g.s.phase === 'clear') g.exiting = { kind: 'next', t: 0 };
 }
 
 let last = 0;
@@ -702,12 +880,16 @@ function tick(dt) {
   // Les portes s'obren quan la sala és neta i ja s'ha triat la recompensa
   const open = g.s.cleared && busy === 0 && !UI.isOpen() ? 1 : 0;
   g.gate += Math.max(-dt / 0.3, Math.min(dt / 0.45, open - g.gate));
+  if (g.mode === 'camp') campTick(dt);
   if (g.exiting && busy === 0 && !UI.isOpen()) {
     g.exiting.t += dt;
     g.fade = Math.min(1, g.exiting.t / 0.3);
-    if (g.exiting.t >= 0.36) enter(g.exiting.kind);
+    if (g.exiting.t >= 0.36) {
+      if (g.mode === 'camp') startRun();
+      else enter(g.exiting.kind);
+    }
   } else if (g.fade > 0 && !g.exiting) g.fade = Math.max(0, g.fade - dt / 0.4);
-  g.goldShown = Math.max(0, run.gold - ses.pending);
+  g.goldShown = run ? Math.max(0, run.gold - ses.pending) : 0;
   g.hint = hintOf(g.s);
   if (g.banner) {
     g.banner.t += dt;
@@ -731,7 +913,20 @@ async function boot() {
   resize(v);
   // Prepara els dibuixos abans de començar perquè no hi hagi estrebades
   for (const name of Object.keys(SPRITES)) for (let k = 0; k < BOIL; k++) sprite(name, v.res, k);
-  startRun();
+  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max
+  if (q.get('espurnes')) save.sparks = +q.get('espurnes');
+  if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);
+  if (HEROES[q.get('heroi')]) {
+    if (!save.heroes.includes(q.get('heroi'))) save.heroes.push(q.get('heroi'));
+    save.hero = q.get('heroi');
+  }
+  if (q.get('millores') === 'max') for (const u of META.UPGRADES) save.up[u.id] = u.cost.length;
+  // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
+  if (['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k))) startRun();
+  else {
+    ses.first = false;
+    openCamp();
+  }
   window.addEventListener('resize', () => resize(v));
   requestAnimationFrame((t) => {
     last = t;
@@ -748,6 +943,11 @@ window.rebot = {
   },
   launch: (a, p) => launch(g.s, a, p),
   brake: () => brake(g.s),
+  skill: (x, y) => skill(g.s, x, y),
+  save,
+  META,
+  camp: openCamp,
+  start: startRun,
   aim: (ang, power) => {
     if (ang === null) g.aim = null;
     else aimAt(ang, power);
@@ -777,25 +977,7 @@ window.rebot = {
     }
     return top;
   },
-  // Un llançament que surt per la porta `id` (número) o que toca l'objecte d'un tipus (text)
-  shotTo: (target) => {
-    // Primer prova la línia recta cap a l'objectiu; després, qualsevol angle
-    const h = g.s.hero;
-    const o = typeof target === 'number' ? { x: g.s.doors[target].x, y: h.r - 1 } : g.s.props.find((q) => PROPS[q.type].use === target) || { x: h.x, y: 0 };
-    const direct = Math.atan2(o.y - h.y, o.x - h.x);
-    for (const p of [1, 0.8, 0.6]) {
-      for (let i = 0; i < 360; i++) {
-        const ang = direct + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 180);
-        const c = SIM.clone(g.s);
-        c.rec = true;
-        c.events = [];
-        SIM.launch(c, ang, p);
-        SIM.settle(c);
-        if (typeof target === 'number' ? c.phase === 'exit' && c.exit === target : c.events.some((e) => e.t === 'use' && e.kind === target)) return { ang, p };
-      }
-    }
-    return null;
-  },
+  shotTo,
   manual: (m) => {
     manual = m;
   },

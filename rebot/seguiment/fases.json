@@ -172,14 +172,43 @@
     },
     {
       "nom": "Progressió permanent",
-      "estat": "en_curs",
-      "resum": "Campament entre partides: herois per desbloquejar i millores que es paguen amb la moneda del joc.",
-      "fet": [],
-      "captures": []
+      "estat": "fet",
+      "resum": "Campament entre partides: herois per desbloquejar i millores que es paguen amb les espurnes, la moneda que es conserva.",
+      "fet": [
+        "Campament: la partida comença i acaba aquí. L'heroi triat i els companys desbloquejats seuen al voltant de la foguera, i la sala serveix per practicar el llançament.",
+        "Es baixa a la cripta amb el botó «Baixa» o llançant l'heroi per la porta. En acabar una partida, el resum torna al campament i les espurnes guanyades es compten a la vista.",
+        "Vuit millores permanents amb nivells i preu creixent: Vitalitat, Força, Estalvis, Sort, Bon ull, Repòs, Collita i Segon alè (un cop per partida, revius amb 2 cors).",
+        "Quatre herois, cadascun amb estadístiques, avantatge i habilitat pròpia en ple vol. Fanaler: es clava en sec. Guilla: gira cap on toques. Arna: recupera l'embranzida i travessa el primer enemic. Roc: s'atura i fa tremolar el terra.",
+        "Dibuixos nous a tinta: tres herois (dret i fet una bola), el campament (tenda, foguera, caixes, tronc, cartell) i les icones de les millores i de la navegació.",
+        "La progressió es desa al dispositiu: espurnes, millores, herois i estadístiques. Una partida desada malmesa es repara sola.",
+        "Cinc proves automàtiques noves de les regles (14 en total) i un guió al navegador que comprova compres, desat, baixada, habilitats i segon alè."
+      ],
+      "captures": [
+        {
+          "fitxer": "shots/22-campament.jpg",
+          "peu": "El campament, amb els quatre herois desbloquejats al voltant de la foguera."
+        },
+        {
+          "fitxer": "shots/23-herois.jpg",
+          "peu": "Herois: la Guilla acabada de desbloquejar; l'Arna i el Roc encara tancats."
+        },
+        {
+          "fitxer": "shots/24-millores.jpg",
+          "peu": "Millores permanents amb els seus nivells i preus."
+        },
+        {
+          "fitxer": "shots/25-habilitat.jpg",
+          "peu": "El Roc fa servir el Terratrèmol en ple vol."
+        },
+        {
+          "fitxer": "shots/26-segon-ale.jpg",
+          "peu": "Segon alè: l'heroi torna a aixecar-se i els enemics queden atordits."
+        }
+      ]
     },
     {
       "nom": "Interfície, so i poliment",
-      "estat": "pendent",
+      "estat": "en_curs",
       "resum": "Menús, efectes, música i so. Animacions i sensació d'impacte.",
       "fet": [],
       "captures": []

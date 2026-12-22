@@ -17,8 +17,9 @@ Dibuix a tinta fet a mà: traç negre irregular, grisos apagats i un sol color q
 | `web/js/sim.js` | Simulació del combat: físiques, torns i mal. Sense DOM, es pot executar amb Node |
 | `web/js/ai.js`, `data.js`, `rooms.js` | Comportament dels enemics i caps finals, fitxes (enemics, objectes, perills) i generació de sales |
 | `web/js/run.js`, `relics.js` | Estructura de la partida (zones, portes, recompenses) i relíquies. També sense DOM |
+| `web/js/meta.js`, `save.js` | Progressió permanent (espurnes, millores, herois) i desat al dispositiu |
 | `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones |
-| `web/js/ui.js` | Panells per sobre del joc (tria de relíquia, botiga, resum) amb marcs dibuixats a tinta |
+| `web/js/ui.js` | Campament (herois i millores) i panells per sobre del joc (tria de relíquia, botiga, resum), amb marcs dibuixats a tinta |
 | `web/js/main.js` | Bucle principal, tacte i connexió entre totes les peces |
 | `tools/` | Eines: bots de prova, captures de pantalla i generador de la web de seguiment |
 | `seguiment/` | Web de seguiment de les fases (`fases.json` és la font) |
@@ -33,8 +34,9 @@ node tools/partida.mjs 30 0.5                             # 30 partides senceres
 node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
 ```
 
-Per provar una sala concreta, la primera partida accepta paràmetres a l'adreça:
+El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
+Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla` i `?millores=max` (es poden combinar amb els anteriors).
 `web/icontest.html` ensenya totes les icones i `web/spritetest.html` tots els personatges i objectes.
 
 ## Web de seguiment

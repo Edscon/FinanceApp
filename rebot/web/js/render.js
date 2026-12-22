@@ -151,6 +151,7 @@ export function draw(v, g) {
   const { ctx, S } = v;
   const { s, fx, time } = g;
   const boil = Math.floor(time * 7);
+  v.clock = time;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = v.theme.out;
   ctx.fillRect(0, 0, v.cv.width, v.cv.height);
@@ -302,6 +303,7 @@ function lighting(v, g) {
     if (!p.alive) continue;
     const d = PROPS[p.type];
     if (d.boom) lamp(p.x, p.y - 3, 34, '#ff9a6a', 0.45 + Math.sin(g.time * 3 + p.id) * 0.06);
+    else if (d.warm) lamp(p.x, p.y - 6, 104 + noise1(g.time * 3.1, 5) * 7, '#ffb878', 0.62 + noise1(g.time * 4.3, 9) * 0.07);
     else if (d.use === 'font') lamp(p.x, p.y - 6, p.used ? 24 : 52, '#9fe9f5', p.used ? 0.15 : 0.5 + Math.sin(g.time * 2.4) * 0.05);
     else if (d.use) lamp(p.x, p.y - 6, 46, '#f6d48e', (p.used ? 0.55 : 0.36) + Math.sin(g.time * 2.4) * 0.04);
   }
@@ -559,9 +561,23 @@ function shadow(ctx, x, y, r, a = 0.42) {
 function prop(v, ctx, p, boil) {
   const d = PROPS[p.type];
   const a = v.anim.get(p.id);
+  if (d.warm) {
+    // Claror de la foguera a terra
+    const r = 50 + noise1(v.clock * 3.1, 5) * 5;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+    gr.addColorStop(0, withAlpha('#ff9a4a', 0.26 + noise1(v.clock * 4.3, 9) * 0.05));
+    gr.addColorStop(1, withAlpha('#ff9a4a', 0));
+    ctx.fillStyle = gr;
+    ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+    ctx.restore();
+  }
   shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.15, 0.38);
   const sq = a ? a.sq * 0.22 : 0;
-  drawSprite(ctx, p.used && d.used ? d.used : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, variant: d.boom || d.use || d.bump ? boil % BOIL : 0 });
+  // Els companys del campament respiren i miren cap al foc
+  const br = d.friend ? Math.sin(v.clock * 2.2 + p.id * 1.9) * 0.02 : 0;
+  drawSprite(ctx, p.used && d.used ? d.used : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
 }
 
 function enemy(v, ctx, it, time, boil, s) {
@@ -692,6 +708,11 @@ function hud(v, g) {
   const s = g.s;
   const W = v.cv.width;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // Al campament el marcador és el de la interfície (HTML)
+  if (g.mode === 'camp') {
+    v.relicBox = null;
+    return;
+  }
   const cy = Math.round(v.top * 0.56);
   // Cors
   const hs = 23 * u;

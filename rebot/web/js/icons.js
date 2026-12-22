@@ -237,6 +237,105 @@ const DEFS = {
     for (const [x, y] of [[-6.4, -6.4], [-6.8, -2.6], [-2.6, -6.8]]) stroke(c, [[x, y], [0.6, 0.6]], { w: 1.3, color: PAL.spirit, seed: 3 + x, alpha: 0.85 });
     shape(c, oval(2.6, 2.6, 3.4, 3.4, 4, 0.03, 10), { fill: PAL.spiritHot, line: 1.05, seed: 4, shade: 0.3, light: 0.4, brush: 0 });
   },
+
+  // --- Millores permanents ---
+  m_vida: (c) => {
+    heart(c, 1);
+    line2(c, [[3, 3.6, 1], [7, 3.6, 1]], 1.1, PAL.spiritHot, 6);
+    line2(c, [[5, 1.6, 1], [5, 5.6, 1]], 1.1, PAL.spiritHot, 7);
+  },
+  m_forca: (c) => {
+    // Puny tancat
+    shape(c, [[-5, -3.2], [-1.6, -4.6], [3.6, -4.2], [5.6, -1.4], [5.2, 2.8], [2.6, 5.2], [-3.2, 5.2], [-5.4, 1.6]], { fill: PAL.pale, line: 1.1, seed: 3, shade: 0.45, light: 0.25, brush: 3 });
+    for (const x of [-2.2, 0.6, 3.2]) stroke(c, [[x, -4.2], [x + 0.2, -0.6]], { w: 0.6, seed: 4 + x, taper: false });
+    shape(c, [[-5.2, 0.2], [-1, -0.4], [0.6, 1.6], [-1.4, 3], [-4.8, 2.6]], { fill: PAL.bone, line: 0.8, seed: 8, shade: 0.3, brush: 1 });
+    for (const [x, y, dx, dy] of [[-6.6, -4.6, -1.2, -1.2], [-3.6, -6.4, -0.4, -1.5], [0, -6.8, 0.4, -1.4]]) stroke(c, [[x, y], [x + dx, y + dy]], { w: 0.8, color: PAL.gold, seed: 9 + x });
+  },
+  m_estalvis: (c) => {
+    for (const [y, seed] of [[4.2, 3], [1, 5], [-2.2, 7]]) {
+      shape(c, oval(0, y + 1.3, 5.6, 2.2, seed, 0.03, 10), { fill: '#b8862c', line: 0.9, seed, ...flat });
+      shape(c, oval(0, y, 5.6, 2.2, seed + 1, 0.03, 10), { fill: PAL.gold, line: 0.9, seed: seed + 1, shade: 0.3, light: 0.4, brush: 0 });
+    }
+    stroke(c, [[-2.4, -2.6], [0, -3], [2.4, -2.6]], { w: 0.5, color: '#fff3c8', seed: 9, alpha: 0.8 });
+  },
+  m_sort: (c) => {
+    // Trèvol de quatre fulles
+    line2(c, [[0.4, 1], [1.6, 4.4], [0.6, 6.6]], 0.9, '#5f7a3c', 3);
+    for (const [x, y, seed] of [[-2.9, -2.9, 4], [2.9, -2.9, 5], [-2.9, 2.2, 6], [2.9, 2.2, 7]]) {
+      shape(c, oval(x, y, 3, 2.9, seed, 0.1, 8), { fill: '#7fa24c', line: 0.95, seed, shade: 0.4, light: 0.3, brush: 1 });
+      stroke(c, [[x * 0.25, y * 0.25], [x * 1.1, y * 1.1]], { w: 0.45, seed: seed + 5, alpha: 0.7 });
+    }
+  },
+  m_ull: (c) => {
+    // Ull obert
+    glow(c, 0, 0, 7, PAL.spirit, 0.3);
+    shape(c, [[-7, 0, 1], [-3.4, -4], [0, -5], [3.4, -4], [7, 0, 1], [3.4, 4], [0, 5], [-3.4, 4]], { fill: PAL.bone, line: 1.05, seed: 3, shade: 0.3, brush: 1 });
+    shape(c, oval(0, 0, 3.1, 3.1, 4, 0.03, 10), { fill: PAL.spirit, line: 0.8, seed: 4, shade: 0.3, light: 0.4, brush: 0 });
+    shape(c, oval(0, 0, 1.3, 1.3, 5, 0.03, 8), { fill: PAL.ink, line: 0, ...flat });
+    shape(c, oval(-1, -1.1, 0.6, 0.6, 6, 0, 6), { fill: PAL.spiritHot, line: 0, ...flat });
+  },
+  m_repos: (c) => {
+    glow(c, 0, -1, 8, '#ff9a4a', 0.4);
+    line2(c, [[-5.6, 5, 1], [5, 2.2, 1]], 1.5, WOOD, 3);
+    line2(c, [[5.6, 5, 1], [-5, 2.2, 1]], 1.5, '#6b4a34', 4);
+    shape(c, [[0, -7, 1], [2.6, -2.6], [3.8, 0.6], [2.2, 3], [0, 3.6], [-2.4, 3], [-3.8, 0.4], [-2, -2], [-1.6, -4.4]], { fill: PAL.ember, line: 0.9, seed: 5, shade: 0, light: 0.4, brush: 0 });
+    shape(c, [[0.1, -2.6, 1], [1.5, 0.6], [0, 2.4], [-1.5, 0.6]], { fill: '#ffd070', line: 0, ...flat });
+  },
+  m_collita: (c) => {
+    glow(c, -1, 1, 8, PAL.spirit, 0.4);
+    c.save();
+    c.translate(-1.4, 1.2);
+    shape(c, star(4, 5.6, 1.9), { fill: PAL.spirit, line: 1, seed: 3, shade: 0.25, light: 0.5, brush: 0 });
+    shape(c, star(4, 2.4, 0.9), { fill: PAL.spiritHot, line: 0, ...flat });
+    c.restore();
+    for (const [x, y, r] of [[4.8, -4.4, 2.6], [5.4, 3.6, 1.8]]) {
+      c.save();
+      c.translate(x, y);
+      shape(c, star(4, r, r * 0.34), { fill: PAL.spiritHot, line: 0.7, seed: 5 + x, ...flat });
+      c.restore();
+    }
+  },
+  m_ale: (c) => {
+    // Cor amb ales
+    for (const k of [-1, 1]) {
+      shape(c, [[2.6 * k, -1.6], [5 * k, -5.4], [7.6 * k, -4.6, 1], [7 * k, -1.6], [7.4 * k, 0.6, 1], [5.6 * k, 1.4], [5.4 * k, 3, 1], [3 * k, 2.4]], { fill: PAL.bone, line: 0.9, seed: 3 + k, shade: 0.3, brush: 1 });
+    }
+    c.save();
+    c.scale(0.62, 0.62);
+    heart(c, 1);
+    c.restore();
+  },
+
+  // --- Navegació del campament ---
+  nav_camp: (c) => {
+    shape(c, [[-7, 5.6, 1], [-0.6, -6, 1], [6.6, 5.6, 1]], { fill: '#8a8174', line: 1.1, seed: 3, shade: 0.5, light: 0.2, brush: 3 });
+    shape(c, [[-2.6, 5.6, 1], [-0.6, -0.8, 1], [1.6, 5.6, 1]], { fill: PAL.pit, line: 0.8, seed: 4, ...flat });
+    stroke(c, [[-0.6, -6], [-0.6, -7.6]], { w: 0.8, seed: 5, taper: false });
+  },
+  nav_herois: (c) => {
+    // Caputxa del fanaler
+    shape(c, [[-4.8, 5.8, 1], [-5.4, 0], [-3.8, -4], [-2.6, -7.4, 1], [2.4, -5], [5, -1.4], [5.2, 5.8, 1]], { fill: PAL.pale, line: 1.1, seed: 3, shade: 0.45, light: 0.22, brush: 3 });
+    shape(c, oval(0.9, 0.4, 3.3, 3, 4, 0.05, 9), { fill: PAL.pit, line: 0.7, seed: 4, ...flat });
+    ember(c, -0.3, 0.4, 0.7, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 2.8 });
+    ember(c, 2.2, 0.4, 0.7, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 2.8 });
+  },
+  nav_millores: (c) => {
+    // Enclusa amb una espurna
+    shape(c, [[-6.6, -2.6, 1], [5.6, -2.6, 1], [5.2, 0.4], [2, 1.2], [2.4, 3.6, 1], [4.4, 5.8, 1], [-4.4, 5.8, 1], [-2.4, 3.6, 1], [-2, 1.2], [-4.6, 0.2]], { fill: STEEL, line: 1.1, seed: 3, shade: 0.5, light: 0.3, brush: 3 });
+    stroke(c, [[-5.4, -1.2], [4.6, -1.2]], { w: 0.5, seed: 4, alpha: 0.6, taper: false });
+    c.save();
+    c.translate(1.6, -5.6);
+    shape(c, star(4, 2.8, 0.95), { fill: PAL.spirit, line: 0.7, seed: 5, ...flat });
+    c.restore();
+  },
+  lock: (c) => {
+    stroke(c, [[-2.8, -0.6], [-2.8, -3.6], [0, -6], [2.8, -3.6], [2.8, -0.6]], { w: 2.4, seed: 3, taper: false });
+    stroke(c, [[-2.8, -0.6], [-2.8, -3.6], [0, -6], [2.8, -3.6], [2.8, -0.6]], { w: 1.1, seed: 3, color: STEEL, taper: false });
+    shape(c, [[-4.8, -1, 1], [4.8, -1, 1], [4.6, 5.8, 1], [-4.6, 5.8, 1]], { fill: '#6a6873', line: 1.05, seed: 4, shade: 0.45, light: 0.2, brush: 2 });
+    shape(c, oval(0, 1.8, 1.1, 1.1, 5, 0.05, 7), { fill: PAL.pit, line: 0, ...flat });
+    stroke(c, [[0, 2.2], [0, 4.2]], { w: 0.9, seed: 6, taper: false });
+  },
+  check: (c) => line2(c, [[-5, 0.6, 1], [-1.6, 4.2, 1], [5.4, -4.4, 1]], 1.6, PAL.spirit, 3),
 };
 
 function skull(c, dx = 0, dy = 0, eye = null) {

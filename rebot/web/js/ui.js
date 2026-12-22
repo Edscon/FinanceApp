@@ -2,6 +2,9 @@
 import { shape, rng } from './ink.js';
 import { icon } from './icons.js';
 import { RELIC, RARITY } from './relics.js';
+import { SPRITES } from './art.js';
+import { HEROES } from './data.js';
+import * as META from './meta.js';
 
 const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c'];
 const root = () => document.getElementById('ui');
@@ -245,6 +248,211 @@ export function shop({ items, gold, full, onBuy, onClose }) {
   show(body);
 }
 
+// Dibuix d'un personatge com a element; `size` en unitats de pantalla
+function spriteEl(name, size) {
+  const px = Math.round(size * unit() * dprOf());
+  const cv = el('canvas', 'icona');
+  cv.width = cv.height = px;
+  cv.style.width = cv.style.height = `calc(var(--u) * ${size})`;
+  const [bx, by, bw, bh] = SPRITES[name].box;
+  const sc = px / Math.max(bw, bh);
+  const c = cv.getContext('2d');
+  c.translate((px - bw * sc) / 2, (px - bh * sc) / 2);
+  c.scale(sc, sc);
+  c.translate(-bx, -by);
+  SPRITES[name].draw(c, 11);
+  return cv;
+}
+
+// ---------- Campament: la pantalla d'entre partides ----------
+
+let camp = null;
+
+// Panell obert al campament ('herois' | 'millores'), o null si es veu el campament
+export const hubTab = () => (camp ? camp.tab : null);
+
+export function hubClose() {
+  const c = camp;
+  if (!c) return;
+  camp = null;
+  c.node.classList.remove('on');
+  c.node.style.pointerEvents = 'none';
+  for (const n of c.node.querySelectorAll('*')) n.style.pointerEvents = 'none';
+  setTimeout(() => c.node.remove(), 260);
+}
+
+const shake = (node) => {
+  node.classList.remove('no');
+  void node.offsetWidth;
+  node.classList.add('no');
+};
+
+function price(cost, can) {
+  const p = el('div', `preu espurna${can ? '' : ' car'}`);
+  p.append(String(cost), iconEl('spark', 18));
+  return p;
+}
+
+function heroCard(c, id) {
+  const { save } = c.o;
+  const h = HEROES[id];
+  const owned = save.heroes.includes(id);
+  const picked = save.hero === id;
+  const card = el('button', `carta heroi${picked ? ' triat' : ''}${owned ? '' : ' tancat'}`);
+  card.type = 'button';
+  frame(card, { fill: picked ? '#22262c' : '#201f26', inner: picked ? '#2f8fa0' : RAR_LINE[0], seed: hash(id) });
+  const ic = el('div', 'retrat');
+  ic.append(spriteEl(h.sprite, 62));
+  if (!owned) ic.append(iconEl('lock', 24));
+  const tx = el('div', 'tx');
+  const stats = el('div', 'xifres');
+  const hearts = el('span', 'cors');
+  for (let i = 0; i < h.hp / 2; i++) hearts.append(iconEl('heart', 13));
+  stats.append(hearts, el('span', null, `Atac ${h.atk}`), el('span', null, h.speed > 1 ? 'Ràpida' : h.speed < 1 ? 'Lent' : ''));
+  const skill = el('div', 'habilitat');
+  skill.append(el('b', null, h.skillName), ` ${h.skillDesc}`);
+  tx.append(el('div', 'nom', h.name), stats, el('div', 'desc', h.desc), skill);
+  const side = el('div', 'costat');
+  if (picked) side.append(iconEl('check', 22), el('span', 'estat', 'Triat'));
+  else if (owned) side.append(el('span', 'estat tria', 'Tria'));
+  else side.append(price(h.cost, save.sparks >= h.cost));
+  card.append(ic, tx, side);
+  card.addEventListener('click', () => {
+    if (picked) return;
+    if (owned) META.pickHero(save, id);
+    else if (!META.buyHero(save, id)) {
+      shake(card);
+      return;
+    }
+    c.o.onChange('hero', owned ? null : id);
+    hubRefresh(owned ? null : id);
+  });
+  return card;
+}
+
+function upgradeCard(c, u) {
+  const { save } = c.o;
+  const lvl = META.levelOf(save, u.id);
+  const cost = META.costOf(save, u.id);
+  const card = el('button', `carta millora${cost === null ? ' ple' : ''}`);
+  card.type = 'button';
+  card.dataset.id = u.id;
+  frame(card, { fill: '#201f26', inner: cost === null ? '#2f8fa0' : RAR_LINE[0], seed: hash(u.id) });
+  const ic = el('div', 'ic');
+  ic.append(iconEl(`m_${u.id}`, 40));
+  const tx = el('div', 'tx');
+  const pips = el('span', 'punts');
+  for (let i = 0; i < u.cost.length; i++) pips.append(el('i', i < lvl ? 'ple' : null));
+  const head = el('div', 'nom');
+  head.append(u.name, pips);
+  tx.append(head, el('div', 'desc', u.desc));
+  const side = el('div', 'costat');
+  if (cost === null) side.append(el('span', 'estat', 'Màxim'));
+  else side.append(price(cost, save.sparks >= cost));
+  card.append(ic, tx, side);
+  card.addEventListener('click', () => {
+    if (cost === null) return;
+    if (!META.buyUpgrade(save, u.id)) {
+      shake(card);
+      return;
+    }
+    c.o.onChange('upgrade', u.id);
+    hubRefresh(u.id);
+  });
+  return card;
+}
+
+// Torna a pintar el campament (després d'una compra o en canviar de pestanya). `flash`: la targeta que s'acaba de comprar.
+function hubRefresh(flash = null) {
+  const c = camp;
+  if (!c) return;
+  const { save } = c.o;
+  if (flash) c.counting = false;
+  if (!c.counting) c.count.textContent = String(save.sparks);
+  for (const [name, b] of Object.entries(c.tabs)) b.classList.toggle('actiu', c.tab === name);
+  c.node.classList.toggle('panell', !!c.tab);
+  const keep = c.list ? c.list.scrollTop : 0;
+  c.mid.textContent = '';
+  c.list = null;
+  if (!c.tab) {
+    if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
+    return;
+  }
+  const herois = c.tab === 'herois';
+  const head = el('div', 'cap');
+  head.append(el('h2', 'titol', herois ? 'Herois' : 'Millores'), el('p', 'sub', herois ? 'Cada heroi juga diferent i té la seva habilitat.' : 'Les millores valen per a totes les partides.'));
+  const list = el('div', 'rotlle');
+  if (herois) for (const id of Object.keys(HEROES)) list.append(heroCard(c, id));
+  else for (const u of META.UPGRADES) list.append(upgradeCard(c, u));
+  c.mid.append(head, list);
+  c.list = list;
+  list.scrollTop = keep;
+  if (flash) {
+    const hit = [...list.children].find((n) => n.dataset.id === flash) || list.querySelector('.triat');
+    if (hit) hit.classList.add('comprat');
+  }
+}
+
+// o: { save, gained, hint, onStart, onChange(kind, id) }
+export function hub(o) {
+  hubClose();
+  close(true);
+  const node = el('div', 'camp');
+  const top = el('header', 'dalt');
+  const chip = el('div', 'xip');
+  const count = el('b', null, String(o.save.sparks - (o.gained || 0)));
+  chip.append(iconEl('spark', 22), count);
+  frame(chip, { fill: '#1c1b21', inner: false, line: 1, brush: 4, k: 2, seed: 17 });
+  top.append(el('div', 'marca', 'Rebot'), chip);
+  const mid = el('section', 'mig');
+  const nav = el('nav', 'baix');
+  const tabs = {};
+  const tab = (name, label, icon) => {
+    const b = el('button', 'pestanya');
+    b.type = 'button';
+    b.append(iconEl(icon, 30), el('span', null, label));
+    b.addEventListener('click', () => {
+      if (!camp || camp.leaving) return;
+      camp.tab = camp.tab === name ? null : name;
+      hubRefresh();
+    });
+    tabs[name] = b;
+    return b;
+  };
+  const go = button('Baixa', () => {
+    if (!camp || camp.leaving) return;
+    camp.leaving = true;
+    o.onStart();
+  }, 'baixa');
+  nav.append(tab('herois', 'Herois', 'nav_herois'), go, tab('millores', 'Millores', 'nav_millores'));
+  node.append(top, mid, nav);
+  root().append(node);
+  void node.offsetWidth;
+  node.classList.add('on');
+  camp = { node, o, mid, count, chip, tabs, tab: null, list: null, leaving: false, counting: o.gained > 0 };
+  hubRefresh();
+  // Les espurnes de l'última partida es compten a la vista
+  if (o.gained > 0) {
+    const from = o.save.sparks - o.gained;
+    const c = camp;
+    const t0 = performance.now() + 450;
+    const run = (now) => {
+      if (camp !== c) return;
+      const k = c.counting ? Math.max(0, Math.min(1, (now - t0) / 900)) : 1;
+      c.chip.classList.toggle('puja', k > 0 && k < 1);
+      if (k < 1) {
+        c.count.textContent = String(Math.round(from + o.gained * (1 - (1 - k) * (1 - k))));
+        requestAnimationFrame(run);
+        return;
+      }
+      c.counting = false;
+      c.count.textContent = String(o.save.sparks);
+    };
+    count.textContent = String(from);
+    requestAnimationFrame(run);
+  }
+}
+
 // Final de partida
 export function ending({ won, title, sub, stats, relics, sparks, onDone }) {
   const body = el('div', 'cos final');
@@ -268,7 +476,7 @@ export function ending({ won, title, sub, stats, relics, sparks, onDone }) {
   box.append(sp);
   body.append(box);
   let done = false;
-  body.append(button('Torna-hi', () => {
+  body.append(button('Torna al campament', () => {
     if (done) return;
     done = true;
     close();

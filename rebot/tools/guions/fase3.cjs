@@ -143,8 +143,15 @@ module.exports = async (page, shot) => {
     await settle(130);
     if (!(await page.locator('.resum').count())) throw new Error('no surt el resum de la partida');
     await shot('16-resum.jpg');
-    await page.locator('.boto').click();
+    await page.locator('.final .boto').click();
     await page.waitForTimeout(400);
+    await R(() => window.rebot.steps(60));
+    // El resum torna al campament, amb les espurnes guanyades; des d'allà es comença de zero
+    const camp = await R(() => ({ mode: window.rebot.g.mode, sparks: window.rebot.save.sparks, runs: window.rebot.save.stats.runs }));
+    if (camp.mode !== 'camp' || camp.sparks <= 0 || camp.runs !== 1) throw new Error('no ha tornat bé al campament: ' + JSON.stringify(camp));
+    await page.locator('.boto.baixa').click();
+    await page.waitForTimeout(300);
+    await R(() => window.rebot.steps(200, () => window.rebot.g.mode === 'run'));
     await R(() => window.rebot.steps(60));
     const st = await R(() => ({ step: window.rebot.run.step, zone: window.rebot.run.zone, n: window.rebot.run.relics.length, hp: window.rebot.g.s.hero.hp }));
     if (st.step !== 1 || st.zone !== 0 || st.n !== 0 || st.hp !== 6) throw new Error('la partida nova no comença de zero: ' + JSON.stringify(st));

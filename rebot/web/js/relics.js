@@ -11,7 +11,7 @@ export const BASE_MODS = {
   maxHp: 0,
   bonk: 1, // mal quan estampes un enemic
   knock: 1, // força de l'empenta
-  brakeBurst: 0, // mal de l'ona en clavar-te
+  brakeBurst: 0, // mal de l'ona en fer servir l'habilitat
   pierce: 0, // enemics que travesses per llançament
   first: 1, // multiplicador del primer cop
   wallSpark: 0, // mal de l'espurna a cada rebot de paret
@@ -47,7 +47,7 @@ export const RELICS = [
   { id: 'espurna', name: 'Espurna de paret', desc: 'Cada rebot a la paret llança una espurna de 5 de mal a l’enemic més proper.', rar: 2, add: { wallSpark: 5 } },
   { id: 'martell', name: "Martell d'eco", desc: 'Els enemics que estampes contra una paret reben el triple de mal.', rar: 2, mul: { bonk: 3 } },
   { id: 'tall', name: 'Primer tall', desc: 'El primer cop de cada llançament fa el doble de mal.', rar: 2, mul: { first: 2 } },
-  { id: 'tro', name: 'Clavada de tro', desc: 'En clavar-te, una ona fa 15 de mal als enemics propers.', rar: 2, add: { brakeBurst: 15 } },
+  { id: 'tro', name: 'Clavada de tro', desc: 'En fer servir l’habilitat en ple vol, una ona fa 15 de mal als enemics propers.', rar: 2, add: { brakeBurst: 15 } },
   { id: 'polvora', name: 'Pólvora', desc: 'Els cristalls fan el doble de mal.', rar: 2, mul: { boom: 2 } },
   { id: 'espines', name: "Capa d'espines", desc: 'Qui et fa mal en rep 12.', rar: 2, add: { thorns: 12 } },
   { id: 'arrencada', name: 'Arrencada', desc: 'Cada llançament comença amb 2 rebots ja comptats.', rar: 2, add: { comboStart: 2 } },
@@ -67,14 +67,14 @@ export const RELIC = Object.fromEntries(RELICS.map((r) => [r.id, r]));
 export const RARITY = ['', 'Comuna', 'Poc comuna', 'Rara'];
 export const PRICE = [0, 28, 48, 78];
 
-export function computeMods(ids, extra = null) {
+export function computeMods(ids, ...extras) {
   const m = { ...BASE_MODS };
   const apply = (r) => {
     if (r.add) for (const k in r.add) m[k] += r.add[k];
     if (r.mul) for (const k in r.mul) m[k] *= r.mul[k];
   };
   for (const id of ids) if (RELIC[id]) apply(RELIC[id]);
-  if (extra) apply(extra);
+  for (const x of extras) if (x) apply(x);
   return m;
 }
 

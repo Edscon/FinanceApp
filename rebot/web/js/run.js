@@ -31,7 +31,7 @@ export function rrand(run) {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-// meta: millores permanents { hp, atk, gold, luck }
+// meta: el que donen les millores permanents (vegeu metaOf a meta.js)
 export function newRun(seed, hero = 'fanaler', meta = {}) {
   const h = HEROES[hero];
   const maxHp = h.hp + (meta.hp || 0) * 2;
@@ -39,7 +39,8 @@ export function newRun(seed, hero = 'fanaler', meta = {}) {
     seed,
     rs: Math.imul(seed + 7, 2654435761) | 0,
     hero,
-    meta: { hp: 0, atk: 0, gold: 0, luck: 0, ...meta },
+    meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, ...meta },
+    revives: meta.revive || 0, // vegades que encara pot reviure
     zone: 0,
     step: 0,
     rooms: 0,
@@ -58,7 +59,7 @@ export function newRun(seed, hero = 'fanaler', meta = {}) {
   };
 }
 
-export const modsOf = (run) => computeMods(run.relics);
+export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, { add: { aim: run.meta.aim } });
 export const maxHpOf = (run) => run.baseMaxHp + modsOf(run).maxHp;
 
 const pick = (run, table) => {
@@ -108,6 +109,7 @@ export function enterRoom(run, kind, o = {}) {
     run.zone++;
     run.step = 0;
     kind = 'combat';
+    run.hp = Math.min(maxHpOf(run), run.hp + run.meta.rest);
   }
   run.step++;
   run.rooms++;
@@ -141,7 +143,7 @@ export function enterRoom(run, kind, o = {}) {
   spec.kind = kind;
   spec.scale = zone.hp;
   spec.start = START.slice();
-  spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk };
+  spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk, speed: h.speed };
   spec.mods = modsOf(run);
   spec.vampN = run.vampN;
   const last = run.zone === ZONES.length - 1 && kind === 'cap';
@@ -176,5 +178,5 @@ export function addRelic(run, id) {
 
 // Espurnes que s'emporta el jugador en acabar la partida
 export function payout(run) {
-  return run.sparks + run.rooms + (run.won ? 20 : 0);
+  return Math.round((run.sparks + run.rooms + (run.won ? 20 : 0)) * (1 + run.meta.harvest));
 }

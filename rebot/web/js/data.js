@@ -1,7 +1,12 @@
 // data.js — fitxes d'herois, enemics i objectes. Només dades.
 
+// skill: què fa quan toques la pantalla en ple vol. mods: avantatges propis (com una relíquia).
+// cost: espurnes per desbloquejar-lo.
 export const HEROES = {
-  fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1 },
+  fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.' },
+  guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 4, atk: 9, speed: 1.1, cost: 60, skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.03 } }, desc: 'Ràpida i fràgil. Cada rebot suma un 18 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.' },
+  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 8, speed: 1, cost: 120, skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1 } }, desc: 'Travessa el primer enemic que toca.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.' },
+  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 8, atk: 12, speed: 0.9, cost: 200, skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.5, bonk: 2 } }, desc: 'Lent i dur. Estampar fa el doble de mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.' },
 };
 
 // mass: com costa d'empènyer. gold: monedes que deixa [mín, màx].
@@ -41,7 +46,15 @@ export const PROPS = {
   cofre: { sprite: 'cofre', used: 'cofre_obert', r: 8, solid: true, use: 'cofre', once: true },
   font: { sprite: 'font', used: 'font_seca', r: 9, solid: true, use: 'font', once: true, heal: 4 },
   mercader: { sprite: 'mercader', r: 8.5, solid: true, use: 'botiga' },
+  // Campament
+  foguera: { sprite: 'foguera', r: 7.5, solid: true, warm: true },
+  tenda: { sprite: 'tenda', r: 12, solid: true },
+  tronc: { sprite: 'tronc', r: 7, solid: true },
+  caixes: { sprite: 'caixes', r: 9.5, solid: true },
+  cartell: { sprite: 'cartell', r: 3.5, solid: true },
 };
+// Els herois que no has triat fan companyia al campament
+for (const id in HEROES) PROPS[`amic_${id}`] = { sprite: HEROES[id].sprite, r: HEROES[id].r, solid: true, friend: true };
 
 // Perills fixos del terra. dmg: mig cors que treu a l'heroi si s'hi atura. hurts: mal als enemics que hi són a sobre.
 // period 2: només piquen un torn de cada dos.
