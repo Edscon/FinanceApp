@@ -417,7 +417,7 @@ function onEvent(ev) {
       FX.dust(fx, h.x, h.y + 3, 7, '#8f8b96', 30, ev.ang + Math.PI, 1.6);
       FX.ring(fx, h.x, h.y, 4, 14, PAL.spirit, 0.25, 1);
       g.combo = { n: 0, pop: 0, fade: 1 };
-      ses.shots++;
+      if (!g.leaving) ses.shots++;
       break;
     case 'bounce': {
       const a = Math.atan2(ev.ny, ev.nx);
@@ -789,6 +789,15 @@ function onEvent(ev) {
         break;
       }
       g.banner = { text: 'Has caigut', t: 0, dur: 1.7, color: '#ff8a6a' };
+      // L'heroi s'esvaeix i deixa una taca de tinta
+      later(0.5, () => {
+        const hero = g.s.hero;
+        FX.ghost(g.fx, HEROES[hero.type].sprite, hero.x, hero.y + hero.r * 0.5, { flip: hero.face < 0, scale: SPR });
+        FX.splat(g.fx, hero.x, hero.y, 18, 110);
+        FX.ring(g.fx, hero.x, hero.y, 4, 26, PAL.spirit, 0.4, 1.6);
+        stain(v, hero.x, hero.y + 2);
+        g.hideHero = true;
+      });
       busy++;
       later(1.6, () => {
         busy--;
@@ -957,6 +966,8 @@ function tick(dt) {
   } else if (g.fade > 0 && !g.exiting) g.fade = Math.max(0, g.fade - dt / 0.4);
   g.goldShown = run ? Math.max(0, run.gold - ses.pending) : 0;
   g.hint = hintOf(g.s);
+  // Gest d'ajuda fins al primer llançament del jugador
+  g.demo = ses.shots === 0 && save.stats.runs === 0 && !drag && !blocked() && !g.hideHero && (g.s.phase === 'aim' || (g.mode === 'camp' && g.s.phase === 'clear'));
   if (g.banner) {
     g.banner.t += dt;
     if (g.banner.dur && g.banner.t > g.banner.dur) g.banner = null;
@@ -977,8 +988,24 @@ async function boot() {
     await Promise.all([document.fonts.load('20px "Caveat Brush"'), document.fonts.load('500 14px "Fredoka"')]);
   } catch (_) { /* es fa servir la lletra del sistema */ }
   resize(v);
-  // Prepara els dibuixos abans de començar perquè no hi hagi estrebades
-  for (const name of Object.keys(SPRITES)) for (let k = 0; k < BOIL; k++) sprite(name, v.res, k);
+  // Prepara els dibuixos abans de començar perquè no hi hagi estrebades; la barra de càrrega avança mentrestant
+  const splash = document.getElementById('carrega');
+  const bar = splash && splash.querySelector('i');
+  const names = Object.keys(SPRITES);
+  let t0 = performance.now();
+  for (let i = 0; i < names.length; i++) {
+    for (let k = 0; k < BOIL; k++) sprite(names[i], v.res, k);
+    if (bar && performance.now() - t0 > 24) {
+      bar.style.transform = `scaleX(${(i + 1) / names.length})`;
+      await new Promise((r) => requestAnimationFrame(r));
+      t0 = performance.now();
+    }
+  }
+  if (splash) {
+    if (bar) bar.style.transform = 'scaleX(1)';
+    splash.classList.add('fora');
+    setTimeout(() => splash.remove(), 500);
+  }
   // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max
   if (q.get('espurnes')) save.sparks = +q.get('espurnes');
   if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);

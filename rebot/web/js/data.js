@@ -4,9 +4,9 @@
 // cost: espurnes per desbloquejar-lo.
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.' },
-  guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 4, atk: 9, speed: 1.1, cost: 60, skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.03 } }, desc: 'Ràpida i fràgil. Cada rebot suma un 18 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.' },
-  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 8, speed: 1, cost: 120, skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1 } }, desc: 'Travessa el primer enemic que toca.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.' },
-  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 8, atk: 12, speed: 0.9, cost: 200, skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.5, bonk: 2 } }, desc: 'Lent i dur. Estampar fa el doble de mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.' },
+  guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 4, atk: 9, speed: 1.1, cost: 60, trail: '#ffb27a', skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.03 } }, desc: 'Ràpida i fràgil. Cada rebot suma un 18 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.' },
+  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 8, speed: 1, cost: 120, trail: '#cfc8e4', skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1 } }, desc: 'Travessa el primer enemic que toca.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.' },
+  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 8, atk: 12, speed: 0.9, cost: 200, trail: '#d8d2c6', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.5, bonk: 2 } }, desc: 'Lent i dur. Estampar fa el doble de mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.' },
 };
 
 // mass: com costa d'empènyer. gold: monedes que deixa [mín, màx].

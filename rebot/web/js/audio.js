@@ -513,9 +513,10 @@ export function setOptions(o) {
   else if (want.theme) eng.setMusic(want.theme, want.boss);
 }
 
+const played = {}; // quants cops ha sonat cada efecte (per a proves)
 export function play(name, o, gap) {
   if (!eng || !opts.so || eng.ctx.state !== 'running') return;
-  eng.sfx(name, o, gap);
+  if (eng.sfx(name, o, gap)) played[name] = (played[name] || 0) + 1;
 }
 
 export function music(theme, boss = false) {
@@ -532,4 +533,4 @@ export function buzz(ms) {
   } catch (_) { /* no hi ha vibració */ }
 }
 
-export const state = () => ({ on: !!eng, running: !!eng && eng.ctx.state === 'running', music: eng ? eng.music : null, want: want.theme, ...opts });
+export const state = () => ({ on: !!eng, running: !!eng && eng.ctx.state === 'running', music: eng ? eng.music : null, want: want.theme, boss: want.boss, played: { ...played }, ...opts });

@@ -68,10 +68,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>Ara: fase 6, interfície, so i poliment</span>
-      <span>6 de 10 fases fetes</span>
+      <span>Ara: fase 7, equilibri</span>
+      <span>7 de 10 fases fetes</span>
     </div>
-    <div class="barra"><i style="width:60%"></i><b style="width:10%"></b></div>
+    <div class="barra"><i style="width:70%"></i><b style="width:10%"></b></div>
   </section>
   <ol class="fases">
     <li class="fase fet">
@@ -294,19 +294,49 @@
         </figure>
       </div>
     </li>
-    <li class="fase en_curs">
+    <li class="fase fet">
       <div class="cap">
         <span class="num">6</span>
         <h2>Interfície, so i poliment</h2>
-        <span class="estat">En curs</span>
+        <span class="estat">Fet</span>
       </div>
-      <p class="resum">Menús, efectes, música i so. Animacions i sensació d'impacte.</p>
+      <p class="resum">So i música fets per codi, pausa i ajustos, pantalla de càrrega, ajuda del primer llançament i efectes d'impacte.</p>
+      <ul class="fet">
+        <li>So sense cap fitxer d'àudio: tots els efectes es generen al moment (llançament, cops, morts, explosions, atacs de cada enemic, monedes, relíquies, botons).</li>
+        <li>Les notes dels rebots pugen per l'escala de la zona: una bona ratxa de rebots sona com una melodia.</li>
+        <li>Una música ambiental per al campament i una per zona, en la mateixa tonalitat que els rebots; contra els caps finals s'hi afegeix un tambor greu.</li>
+        <li>Pausa dins la partida (també quan l'aplicació passa a segon pla) amb el recordatori de l'habilitat de l'heroi i l'opció d'abandonar, que demana confirmació.</li>
+        <li>Ajustos al campament: so, música i vibració per separat, estadístiques i esborrar el progrés. Tot es desa.</li>
+        <li>Pantalla de càrrega amb barra de progrés mentre es preparen els dibuixos.</li>
+        <li>Ajuda per a jugadors nous: un dit que estira enrere i deixa anar, fins al primer llançament.</li>
+        <li>Més sensació d'impacte: vora vermella quan reps mal, batec quan et queda un cor, l'heroi abatut s'esvaeix en una taca de tinta i cada heroi deixa una estela del seu color.</li>
+        <li>Vibració curta en cops, morts, explosions i quan reps mal.</li>
+        <li>Límit conegut: el so s'ha comprovat mesurant-ne els nivells (cap efecte satura i la música queda per sota), però no s'ha pogut escoltar. La pàgina audiotest.html permet sentir cada so i cada música per separat.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/27-carrega.jpg" alt="Pantalla de càrrega." loading="lazy">
+          <figcaption>Pantalla de càrrega.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/28-ajuda.jpg" alt="Ajuda del primer llançament: estira enrere i deixa anar." loading="lazy">
+          <figcaption>Ajuda del primer llançament: estira enrere i deixa anar.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/29-pausa.jpg" alt="Pausa, amb l'habilitat de l'heroi i els ajustos de so." loading="lazy">
+          <figcaption>Pausa, amb l'habilitat de l'heroi i els ajustos de so.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/30-ajustos.jpg" alt="Ajustos i estadístiques al campament." loading="lazy">
+          <figcaption>Ajustos i estadístiques al campament.</figcaption>
+        </figure>
+      </div>
     </li>
-    <li class="fase pendent">
+    <li class="fase en_curs">
       <div class="cap">
         <span class="num">7</span>
         <h2>Equilibri</h2>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
       <p class="resum">Simulacions automàtiques de partides per ajustar la dificultat.</p>
     </li>

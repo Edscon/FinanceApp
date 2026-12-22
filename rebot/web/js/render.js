@@ -206,12 +206,109 @@ export function draw(v, g) {
 
   FX.drawTop(ctx, fx, v.res);
   mist(ctx, v.theme, time);
+  vignette(v, g);
   if (g.fade > 0) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = withAlpha(v.theme.out, g.fade);
     ctx.fillRect(0, 0, v.cv.width, v.cv.height);
   }
   hud(v, g);
+  if (g.demo) demo(v, g);
+}
+
+// Vora vermella quan l'heroi rep mal, i un batec suau quan li queda un cor o menys
+function vignette(v, g) {
+  if (g.mode === 'camp') return;
+  const h = g.s.hero;
+  const low = h.hp > 0 && h.hp <= 2 && g.s.phase !== 'clear' ? 0.16 + 0.07 * Math.sin(g.time * 4.2) : 0;
+  const a = Math.max(low, Math.min(0.5, g.hurtT * 1.1));
+  if (a <= 0.01) return;
+  const { ctx } = v;
+  const cx = RW / 2;
+  const cy = RH / 2;
+  const gr = ctx.createRadialGradient(cx, cy, RH * 0.3, cx, cy, RH * 0.72);
+  gr.addColorStop(0, 'rgba(200,30,40,0)');
+  gr.addColorStop(1, `rgba(200,30,40,${a})`);
+  ctx.fillStyle = gr;
+  ctx.fillRect(-PADX, -PADT, RW + PADX * 2, RH + PADT + PADB);
+}
+
+// Gest d'ajuda: un dit que estira enrere i deixa anar, fins que el jugador fa el primer llançament
+function demo(v, g) {
+  const { ctx, u } = v;
+  const h = g.s.hero;
+  const [hx, hy] = toScreen(v, h.x, h.y);
+  const T = 2.3;
+  const t = g.time % T;
+  const ease = (k) => k * k * (3 - 2 * k);
+  const pull = ease(clamp((t - 0.35) / 0.9, 0, 1));
+  const alpha = clamp(t / 0.25, 0, 1) * clamp((1.75 - t) / 0.2, 0, 1);
+  if (alpha <= 0) return;
+  // Estira avall i una mica de costat, cap a on hi ha més espai
+  const side = h.x > RW / 2 ? 1 : -1;
+  const dx = side * 26 * u * pull;
+  const dy = 78 * u * pull;
+  const fx0 = hx + side * 4 * u;
+  const fy0 = hy + 30 * u;
+  const fx = fx0 + dx;
+  const fy = fy0 + dy;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+  // Fletxa de sortida, cap a l'altra banda
+  if (pull > 0.05) {
+    const len = Math.hypot(dx, dy);
+    const ux = -dx / len;
+    const uy = -dy / len;
+    const L = (34 + 62 * pull) * u;
+    const ax = hx + ux * 16 * u;
+    const ay = hy + uy * 16 * u;
+    const bx = hx + ux * (16 * u + L);
+    const by = hy + uy * (16 * u + L);
+    ctx.setLineDash([7 * u, 7 * u]);
+    ctx.lineDashOffset = -g.time * 40 * u;
+    for (const [w, col] of [[5.5 * u, 'rgba(8,7,10,0.7)'], [2.6 * u, PAL.spiritHot]]) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    const hw = 8 * u;
+    for (const [w, col] of [[5.5 * u, 'rgba(8,7,10,0.7)'], [2.6 * u, PAL.spiritHot]]) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(bx - ux * hw - uy * hw, by - uy * hw + ux * hw);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx - ux * hw + uy * hw, by - uy * hw - ux * hw);
+      ctx.stroke();
+    }
+    // Línia del dit fins a l'heroi
+    ctx.strokeStyle = withAlpha(PAL.bone, 0.35);
+    ctx.lineWidth = 1.6 * u;
+    ctx.beginPath();
+    ctx.moveTo(fx0, fy0);
+    ctx.lineTo(fx, fy);
+    ctx.stroke();
+  }
+  // El dit: un cercle que prem
+  const press = 1 - 0.12 * clamp(t / 0.3, 0, 1) + 0.12 * clamp((t - 1.5) / 0.2, 0, 1);
+  ctx.fillStyle = withAlpha(PAL.bone, 0.2);
+  ctx.beginPath();
+  ctx.arc(fx, fy, 19 * u * press, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = withAlpha(PAL.bone, 0.92);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.2 * u;
+  ctx.beginPath();
+  ctx.arc(fx, fy, 10.5 * u * press, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
 // Portes de la paret de dalt: reixa mentre hi ha enemics, icona del que hi ha darrere
@@ -681,7 +778,7 @@ function hero(v, ctx, g, time, boil) {
   ctx.fillRect(h.x - 26, h.y - 26, 52, 52);
   ctx.restore();
   if (flying) {
-    FX.drawTrail(ctx, g.fx, PAL.spirit);
+    FX.drawTrail(ctx, g.fx, d.trail || PAL.spirit);
     shadow(ctx, h.x, h.y + h.r * 0.75, h.r * 0.95, 0.35);
     drawSprite(ctx, d.ball, h.x, h.y + 6.2, { res: v.res, scale: SPR, rot: v.rot, pivotY: -6.2, variant: boil % BOIL, sx: 1 + a.sq * 0.25, sy: 1 - a.sq * 0.25 });
     return;
@@ -689,6 +786,11 @@ function hero(v, ctx, g, time, boil) {
   const pull = g.aim ? g.aim.power : 0;
   const br = Math.sin(time * 2.4) * 0.02;
   shadow(ctx, h.x, h.y + h.r * 0.45, h.r * 1.15);
+  if (s.phase === 'dead') {
+    // Abatut: aixafat a terra
+    drawSprite(ctx, d.sprite, h.x, h.y + h.r * 0.5, { res: v.res, flip: h.face < 0, scale: SPR, sx: 1.18, sy: 0.55, variant: 0, tint: PAL.ember, tintA: 0.35 });
+    return;
+  }
   drawSprite(ctx, d.sprite, h.x, h.y + h.r * 0.5, {
     res: v.res,
     flip: h.face < 0,

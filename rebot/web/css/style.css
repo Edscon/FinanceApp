@@ -508,3 +508,35 @@ button {
 .commuta.si .interruptor { background: #1f6c7c; }
 .commuta.si .interruptor::after { transform: translateX(calc(var(--u) * 19)); background: var(--text); }
 .boto.fluix.segur { color: #ff8a6a; }
+
+/* ---------- Pantalla de càrrega ---------- */
+
+#carrega {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 22);
+  background: var(--fons);
+  transition: opacity 0.4s ease;
+}
+#carrega.fora { opacity: 0; pointer-events: none; }
+#carrega .marca { font-size: calc(var(--u) * 76); }
+#carrega .barra {
+  width: calc(var(--u) * 150);
+  height: calc(var(--u) * 5);
+  border-radius: calc(var(--u) * 3);
+  background: #24232a;
+  overflow: hidden;
+}
+#carrega .barra i {
+  display: block;
+  height: 100%;
+  background: var(--esperit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}

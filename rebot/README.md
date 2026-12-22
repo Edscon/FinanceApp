@@ -19,7 +19,8 @@ Dibuix a tinta fet a mà: traç negre irregular, grisos apagats i un sol color q
 | `web/js/run.js`, `relics.js` | Estructura de la partida (zones, portes, recompenses) i relíquies. També sense DOM |
 | `web/js/meta.js`, `save.js` | Progressió permanent (espurnes, millores, herois) i desat al dispositiu |
 | `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones |
-| `web/js/ui.js` | Campament (herois i millores) i panells per sobre del joc (tria de relíquia, botiga, resum), amb marcs dibuixats a tinta |
+| `web/js/audio.js`, `sons.js` | So i música sintetitzats amb WebAudio (cap fitxer d'àudio) i quin so toca a cada cosa que passa |
+| `web/js/ui.js` | Campament (herois, millores, ajustos) i panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
 | `web/js/main.js` | Bucle principal, tacte i connexió entre totes les peces |
 | `tools/` | Eines: bots de prova, captures de pantalla i generador de la web de seguiment |
 | `seguiment/` | Web de seguiment de les fases (`fases.json` és la font) |
@@ -32,12 +33,13 @@ node tools/bot.mjs 30 4                                   # 30 sales jugades pel
 node tools/proves.mjs                                     # proves de les regles del combat
 node tools/partida.mjs 30 0.5                             # 30 partides senceres amb un bot d'habilitat mitjana
 node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
+node tools/so.cjs                                         # mesura el nivell de cada so i de cada música
 ```
 
 El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
 Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla` i `?millores=max` (es poden combinar amb els anteriors).
-`web/icontest.html` ensenya totes les icones i `web/spritetest.html` tots els personatges i objectes.
+`web/icontest.html` ensenya totes les icones, `web/spritetest.html` tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
 
 ## Web de seguiment
 
