@@ -13,6 +13,7 @@ const ESTAT = { fet: 'Fet', en_curs: 'En curs', pendent: 'Pendent', viu: 'Sempre
 const fetes = d.pla.filter((f) => f.estat === 'fet').length;
 const total = d.pla.length;
 const actual = d.pla.findIndex((f) => f.estat === 'en_curs');
+const seguent = d.pla.findIndex((f) => f.estat === 'pendent');
 const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
 const llista = (items, cls, titol) => (items && items.length ? `${titol ? `
@@ -143,7 +144,7 @@ const html = `<!DOCTYPE html>
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>${actual >= 0 ? `Ara: fase ${actual + 1}, ${esc(lower(d.pla[actual].nom))}` : 'Totes les fases del pla fetes'}</span>
+      <span>${actual >= 0 ? `Ara: fase ${actual + 1}, ${esc(lower(d.pla[actual].nom))}` : seguent >= 0 ? `Següent: fase ${seguent + 1}, ${esc(lower(d.pla[seguent].nom))}` : 'Totes les fases del pla fetes'}</span>
       <span>${fetes} de ${total} fases fetes · versió ${esc(d.versio)}</span>
     </div>
     <div class="barra"><i style="width:${(fetes / total) * 100}%"></i>${actual >= 0 ? `<b style="width:${(1 / total) * 100}%"></b>` : ''}</div>

@@ -9,7 +9,8 @@ const os = require('os');
 const path = require('path');
 
 const dist = path.join(__dirname, '..', 'android', 'dist');
-const built = fs.existsSync(dist) ? fs.readdirSync(dist).filter((f) => f.endsWith('.apk')).sort() : [];
+// L'APK més recent per data, no per nom: les versions no s'ordenen bé alfabèticament
+const built = fs.existsSync(dist) ? fs.readdirSync(dist).filter((f) => f.endsWith('.apk')).sort((x, y) => fs.statSync(path.join(dist, x)).mtimeMs - fs.statSync(path.join(dist, y)).mtimeMs) : [];
 const apk = path.resolve(process.argv[2] || path.join(dist, built[built.length - 1] || 'rebot.apk'));
 const shotFile = process.argv[3];
 // Els mateixos tipus que MainActivity.java

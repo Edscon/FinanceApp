@@ -271,7 +271,7 @@ function demo(v, g) {
     const by = hy + uy * (16 * u + L);
     ctx.setLineDash([7 * u, 7 * u]);
     ctx.lineDashOffset = -g.time * 40 * u;
-    for (const [w, col] of [[5.5 * u, 'rgba(8,7,10,0.7)'], [2.6 * u, PAL.spiritHot]]) {
+    for (const [w, col] of [[4 * u, 'rgba(8,7,10,0.7)'], [1.9 * u, PAL.spiritHot]]) {
       ctx.strokeStyle = col;
       ctx.lineWidth = w;
       ctx.beginPath();
@@ -281,7 +281,7 @@ function demo(v, g) {
     }
     ctx.setLineDash([]);
     const hw = 8 * u;
-    for (const [w, col] of [[5.5 * u, 'rgba(8,7,10,0.7)'], [2.6 * u, PAL.spiritHot]]) {
+    for (const [w, col] of [[4 * u, 'rgba(8,7,10,0.7)'], [1.9 * u, PAL.spiritHot]]) {
       ctx.strokeStyle = col;
       ctx.lineWidth = w;
       ctx.beginPath();
@@ -575,7 +575,7 @@ function zone(ctx, z, time, boil, hot, vis) {
   ctx.lineDashOffset = -time * 5;
   ctx.lineCap = 'round';
   ctx.strokeStyle = withAlpha(hot ? '#ff8a5c' : PAL.ember, (0.6 + pulse * 0.4) * vis);
-  ctx.lineWidth = hot ? 1 : 0.75;
+  ctx.lineWidth = hot ? 0.85 : 0.6;
   ctx.stroke();
   ctx.restore();
 }

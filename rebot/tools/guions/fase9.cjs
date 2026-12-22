@@ -35,7 +35,7 @@ module.exports = async (page, shot) => {
     await page.click('.camp .roda');
     await page.waitForTimeout(700);
     const v = await page.evaluate(() => [document.querySelector('.ajustos .versio')?.textContent, window.rebot.HEROES ? 1 : 0]);
-    must(/^Rebot \d+\.\d+\.\d+$/.test(v[0] || ''), `els ajustos no diuen la versió: ${v[0]}`);
+    must(/^Rebot \d+\.\d+(\.\d+)?$/.test(v[0] || ''), `els ajustos no diuen la versió: ${v[0]}`);
     await shot('39-versio.jpg');
   }
 };

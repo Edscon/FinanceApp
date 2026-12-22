@@ -132,7 +132,8 @@ module.exports = async (page, shot) => {
         const t = rb.shotTo(0);
         if (!t) return false;
         rb.launch(t.ang, t.p);
-        rb.steps(700, (log) => log.includes('exit'));
+        // Espera el canvi de sala de debò: el registre pot conservar una sortida anterior
+        rb.steps(900, () => rb.run.step === step + 1);
         rb.steps(90);
         return rb.run.step === step + 1;
       });

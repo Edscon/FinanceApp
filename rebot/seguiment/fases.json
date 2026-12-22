@@ -3,13 +3,13 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "22 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.001",
+ "versio": "0.002",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança, i l'última sempre és pensar com millorar-lo.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
    "versio": "0.002",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "L'art es manté, però més net i més a prop de les referències: línia fina, menys soroll i colors sobris. Sales una mica més grans i personatges una mica més petits.",
    "fet": [
     "Línia de tinta més fina i més ferma a tots els personatges, enemics i objectes. Fora les pinzellades seques: l'ombra es fa amb un ratllat fi.",
@@ -17,13 +17,12 @@
     "Terra més obert i tranquil: moltes menys lloses, esquerdes i pedretes. Parets amb carreus més llargs i contorn fi.",
     "Sales un 11 % més grans: els personatges es veuen una mica més petits i hi ha més espai buit. Per compensar, el llançament arriba una mica més lluny i algunes sales tenen un enemic més.",
     "Panells i targetes plans, amb vora fina i sense textura a dins.",
-    "La lletra es queda com estava. Es va provar una lletra geomètrica i es va descartar."
-   ],
-   "falta": [
-    "Icones de relíquies i de la interfície amb la mateixa línia fina.",
-    "Colors més sobris en alguns objectes: gerres, cristalls i foc.",
-    "Repàs de totes les pantalles amb l'estil nou i proves completes.",
-    "Versió 0.002: APK i versió jugable actualitzades."
+    "Icones de relíquies i de la interfície amb la mateixa línia fina que els personatges.",
+    "Fustes i terrissa amb colors més apagats. Zones de perill i fletxa d'ajuda amb el traç més fi.",
+    "La lletra es queda com estava. Es va provar una lletra geomètrica i es va descartar.",
+    "Proves passades: 16 proves de regles, 26 recorreguts automàtics al navegador, la prova del joc dins l'APK i partides senceres jugades per bots.",
+    "A tenir en compte: amb les sales més grans el bot de nivell mitjà guanya més sovint (14 partides de 40; abans, 7 de 40). No s'ha tocat res més; s'afinarà a la fase d'equilibri.",
+    "Versió 0.002: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta."
    ],
    "captures": [
     {
@@ -43,8 +42,16 @@
      "peu": "Campament, ara"
     },
     {
+     "fitxer": "shots/45-cap-ara.jpg",
+     "peu": "Cap final de la Brasa"
+    },
+    {
      "fitxer": "shots/44-targetes-ara.jpg",
      "peu": "Targetes planes amb vora fina"
+    },
+    {
+     "fitxer": "shots/46-millores-ara.jpg",
+     "peu": "Icones amb la línia nova"
     }
    ]
   },
@@ -178,6 +185,7 @@
    "estat": "pendent",
    "resum": "Dificultat justa a cada zona i a cada fondària, mesurada amb moltes partides automàtiques.",
    "inclou": [
+    "Revisar la dificultat després d'engrandir les sales: el jugador mitjà ara guanya més sovint.",
     "Milers de partides jugades per bots de diferents nivells.",
     "Corba de dificultat, preus i premis.",
     "Relíquies massa fortes o massa fluixes."
@@ -208,7 +216,9 @@
      "Un company que rebota amb tu.",
      "Sales amb vent o corrent que desvien el llançament.",
      "Una història lleugera, explicada amb notes que es troben baixant.",
-     "Rècords locals i, més endavant, compartits."
+     "Rècords locals i, més endavant, compartits.",
+     "Enemics que aprofitin l'espai de les sales més grans: tiradors de lluny i enemics que persegueixen.",
+     "L'espinós adormit encara té una cara massa dolça: repassar-la quan toqui fer enemics nous."
     ]
    },
    {
@@ -224,7 +234,8 @@
     "titol": "Canvis al pla",
     "items": [
      "22 de desembre: pla nou de 15 fases a partir de la versió 0.001.",
-     "22 de desembre: la mida de les sales i dels personatges entra a la fase 1."
+     "22 de desembre: la mida de les sales i dels personatges entra a la fase 1.",
+     "22 de desembre: fase 1 tancada, versió 0.002."
     ]
    },
    {

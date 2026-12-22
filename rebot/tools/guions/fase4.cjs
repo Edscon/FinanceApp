@@ -2,7 +2,7 @@
 // Paràmetres: nom (fitxer de la captura), fins (espera que algun enemic anunciï aquest atac),
 // torns (màxim de torns que juga abans de capturar), acaba=1 (després juga la sala fins al final).
 //   node tools/play.cjs tools/guions/fase4.cjs "nom=17-panta&zona=2&pas=3&seed=11&enemics=gripau,bolet,cargol,llot&n=5&fins=croak" 360 760 2
-//   node tools/play.cjs tools/guions/fase4.cjs "nom=18-brasa&zona=3&pas=3&seed=10&enemics=bomba,espinos,calavera&n=5&fins=spikes" 360 760 2
+//   node tools/play.cjs tools/guions/fase4.cjs "nom=18-brasa&zona=3&pas=3&seed=11&enemics=bomba,espinos,calavera&n=5&fins=spikes" 360 760 2
 //   node tools/play.cjs tools/guions/fase4.cjs "nom=19-campana&zona=1&sala=cap&pas=6&seed=4&fins=toll&acaba=1" 360 760 2
 //   node tools/play.cjs tools/guions/fase4.cjs "nom=20-flor&zona=2&sala=cap&pas=6&seed=4&fins=roots&acaba=1" 360 760 2
 //   node tools/play.cjs tools/guions/fase4.cjs "nom=21-forjador&zona=3&sala=cap&pas=6&seed=4&fins=beam&acaba=1" 360 760 2

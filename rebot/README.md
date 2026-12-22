@@ -4,7 +4,7 @@ Roguelike de fona i rebots per a Android. Llances l'heroi arrossegant el dit, re
 
 ## Estil visual
 
-Dibuix a tinta fet a mà: traç negre irregular, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics). No és pixel art. Tots els personatges i objectes es dibuixen per codi amb les primitives de `web/js/ink.js`, de manera que no depenen de cap pack d'imatges.
+Dibuix a tinta fet a mà: traç negre fi, ombres amb ratllat, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics). Sales obertes, amb molt d'espai buit, i personatges petits. No és pixel art. Tots els personatges i objectes es dibuixen per codi amb les primitives de `web/js/ink.js`, de manera que no depenen de cap pack d'imatges.
 
 ## Estructura
 
@@ -25,7 +25,11 @@ Dibuix a tinta fet a mà: traç negre irregular, grisos apagats i un sol color q
 | `android/` | L'aplicació Android: una sola pantalla que mostra el joc, i l'script que en fa l'APK |
 | `lliurament/` | L'APK de la versió lliurada, llest per instal·lar |
 | `tools/` | Eines: bots de prova, captures de pantalla i generador de la web de seguiment |
-| `seguiment/` | Web de seguiment de les fases (`fases.json` és la font) |
+| `seguiment/` | Web de seguiment (`fases.json` és la font): el pla de millora (`pla`), les idees (`idees`) i les fases ja tancades (`base`) |
+
+## Versions
+
+La primera versió completa (lliurada com a 1.0.0) es compta com a **0.001**. A partir d'aquí cada fase tancada del pla de millora dona una versió nova: 0.002, 0.003… L'última fase del pla és sempre «Pensar com millorar el joc»: una llista viva d'idees que es revisa a cada iteració.
 
 ## Com provar-ho
 

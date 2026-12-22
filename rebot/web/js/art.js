@@ -189,8 +189,8 @@ function foguera(c, s) {
     shape(c, oval(x, y, r, r * 0.8, s + x, 0.12, 7), { fill: PAL.slate, line: D, seed: s + 1 + x, shade: 0.45, brush: 1 });
   }
   // Troncs
-  shape(c, [[-7, -1.6, 1], [5.6, -5.2, 1], [6.4, -3.2, 1], [-6.2, 0.6, 1]], { fill: '#6b4a34', line: L * 0.9, seed: s + 8, shade: 0.5, brush: 2 });
-  shape(c, [[7, -1.6, 1], [-5.6, -5.2, 1], [-6.4, -3.2, 1], [6.2, 0.6, 1]], { fill: '#80583c', line: L * 0.9, seed: s + 9, shade: 0.5, brush: 2 });
+  shape(c, [[-7, -1.6, 1], [5.6, -5.2, 1], [6.4, -3.2, 1], [-6.2, 0.6, 1]], { fill: '#62483a', line: L * 0.9, seed: s + 8, shade: 0.5, brush: 2 });
+  shape(c, [[7, -1.6, 1], [-5.6, -5.2, 1], [-6.4, -3.2, 1], [6.2, 0.6, 1]], { fill: '#765a45', line: L * 0.9, seed: s + 9, shade: 0.5, brush: 2 });
   // Flama
   shape(c, [[0, -17.6, 1], [3.2, -11.6], [5, -7], [3.2, -3.2], [0, -2.2], [-3.4, -3.2], [-5, -7.4], [-2.6, -10.6], [-2.2, -13.6]], { fill: PAL.ember, line: 0.7, seed: s + 10, shade: 0, light: 0.4, brush: 0 });
   shape(c, [[0.2, -12.4, 1], [2.2, -8], [1.8, -4.4], [0, -3.4], [-2, -4.6], [-2.2, -8]], { fill: '#ffc45c', line: 0, shade: 0, light: 0.3, brush: 0 });
@@ -212,8 +212,8 @@ function tenda(c, s) {
 }
 
 function tronc(c, s) {
-  shape(c, [[-9, -6.2], [7.6, -6.6], [9.8, -3.4], [8, 0.2], [-9, 0.6], [-10.6, -2.8]], { fill: '#6b4a34', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 5 });
-  shape(c, [[-4.4, -6.2], [-3.8, -8.4, 1], [-2.2, -8.2, 1], [-2, -6.3]], { fill: '#80583c', line: D, seed: s + 6, shade: 0.3, brush: 0 });
+  shape(c, [[-9, -6.2], [7.6, -6.6], [9.8, -3.4], [8, 0.2], [-9, 0.6], [-10.6, -2.8]], { fill: '#62483a', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 5 });
+  shape(c, [[-4.4, -6.2], [-3.8, -8.4, 1], [-2.2, -8.2, 1], [-2, -6.3]], { fill: '#765a45', line: D, seed: s + 6, shade: 0.3, brush: 0 });
   shape(c, oval(7.9, -3.2, 2.1, 3.3, s + 2, 0.05, 9), { fill: '#c9a878', line: D, seed: s + 2, shade: 0.25, brush: 0 });
   shape(c, oval(7.9, -3.2, 0.9, 1.5, s + 3, 0.05, 7), { fill: null, line: 0.4, seed: s + 3 });
   stroke(c, [[-7.6, -4.2], [-2, -4.6], [3.4, -4.2]], { w: 0.45, seed: s + 4, alpha: 0.6 });
@@ -222,20 +222,20 @@ function tronc(c, s) {
 
 function caixes(c, s) {
   // Caixa gran, caixa petita a sobre i un sac
-  shape(c, [[-9, 0.6, 1], [-9.4, -10.4, 1], [2.6, -10.8, 1], [3, 0.6, 1]], { fill: '#6b4a34', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 5 });
+  shape(c, [[-9, 0.6, 1], [-9.4, -10.4, 1], [2.6, -10.8, 1], [3, 0.6, 1]], { fill: '#62483a', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 5 });
   stroke(c, [[-9, -7.6], [2.8, -7.9]], { w: 0.55, seed: s + 2, taper: false });
   stroke(c, [[-9, -2.6], [2.8, -2.7]], { w: 0.55, seed: s + 3, taper: false });
   stroke(c, [[-8.4, -7.2], [2.2, -3]], { w: 0.7, seed: s + 4, taper: false });
-  shape(c, [[-7, -10.4, 1], [-7.2, -17, 1], [0, -17.3, 1], [0.2, -10.6, 1]], { fill: '#80583c', line: L * 0.9, seed: s + 5, shade: 0.45, light: 0.2, brush: 3 });
+  shape(c, [[-7, -10.4, 1], [-7.2, -17, 1], [0, -17.3, 1], [0.2, -10.6, 1]], { fill: '#765a45', line: L * 0.9, seed: s + 5, shade: 0.45, light: 0.2, brush: 3 });
   stroke(c, [[-7, -13.8], [0, -14]], { w: 0.5, seed: s + 6, taper: false });
   shape(c, [[3.4, 0.6], [2.6, -4.4], [4.6, -8], [6, -9.4, 1], [7.4, -9.6, 1], [8.6, -7.8], [10.6, -4], [10, 0.6]], { fill: '#8a8174', line: L * 0.9, seed: s + 7, shade: 0.5, light: 0.2, brush: 3 });
   stroke(c, [[5.2, -8.2], [8, -8.4]], { w: 0.8, seed: s + 8, color: '#3f8f9c', taper: false });
 }
 
 function cartell(c, s) {
-  shape(c, [[-1.1, 0.6], [-1.3, -15.4], [1, -15.4], [1.2, 0.6]], { fill: '#6b4a34', line: D, seed: s + 1, shade: 0.4, brush: 1 });
+  shape(c, [[-1.1, 0.6], [-1.3, -15.4], [1, -15.4], [1.2, 0.6]], { fill: '#62483a', line: D, seed: s + 1, shade: 0.4, brush: 1 });
   // Post en forma de fletxa
-  shape(c, [[-7.6, -17, 1], [5, -17.6, 1], [9, -13.6, 1], [5.2, -9.8, 1], [-7.4, -10.4, 1]], { fill: '#80583c', line: L * 0.9, seed: s + 2, shade: 0.45, light: 0.2, brush: 3 });
+  shape(c, [[-7.6, -17, 1], [5, -17.6, 1], [9, -13.6, 1], [5.2, -9.8, 1], [-7.4, -10.4, 1]], { fill: '#765a45', line: L * 0.9, seed: s + 2, shade: 0.45, light: 0.2, brush: 3 });
   stroke(c, [[-5.4, -14.9], [2.6, -15.2]], { w: 0.6, seed: s + 3, alpha: 0.75, taper: false });
   stroke(c, [[-5.4, -12.5], [0.4, -12.7]], { w: 0.6, seed: s + 4, alpha: 0.75, taper: false });
   shape(c, oval(-0.1, -13.7, 0.6, 0.6, s + 5, 0, 6), { fill: PAL.ink, line: 0, shade: 0, light: 0, brush: 0 });
@@ -700,8 +700,8 @@ function gerra(c, s) {
 // ---------- Sales especials ----------
 
 function cofre(c, s) {
-  shape(c, [[-7.6, 0.8, 1], [-7.9, -6.4, 1], [7.9, -6.4, 1], [7.6, 0.8, 1]], { fill: '#6b4a34', line: L, seed: s + 1, shade: 0.5, light: 0.12, brush: 5 });
-  shape(c, [[-8.4, -6.2, 1], [-8.2, -10.2], [-4.4, -13], [4.4, -13], [8.2, -10.2], [8.4, -6.2, 1]], { fill: '#80583c', line: L, seed: s + 2, shade: 0.45, light: 0.22, brush: 5 });
+  shape(c, [[-7.6, 0.8, 1], [-7.9, -6.4, 1], [7.9, -6.4, 1], [7.6, 0.8, 1]], { fill: '#62483a', line: L, seed: s + 1, shade: 0.5, light: 0.12, brush: 5 });
+  shape(c, [[-8.4, -6.2, 1], [-8.2, -10.2], [-4.4, -13], [4.4, -13], [8.2, -10.2], [8.4, -6.2, 1]], { fill: '#765a45', line: L, seed: s + 2, shade: 0.45, light: 0.22, brush: 5 });
   for (const x of [-4.4, 4.4]) stroke(c, [[x, -12.6], [x * 1.02, 0.6]], { w: 1.5, seed: s + 3 + x, color: '#34343c', taper: false });
   stroke(c, [[-8.2, -6.3], [8.2, -6.3]], { w: 0.7, seed: s + 5, taper: false });
   shape(c, oval(0, -5.6, 1.7, 2, s + 6, 0.05, 8), { fill: PAL.gold, line: D, seed: s + 6, shade: 0.4, light: 0.3, brush: 0 });
@@ -711,7 +711,7 @@ function cofreObert(c, s) {
   glow(c, 0, -9, 17, PAL.gold, 0.5);
   shape(c, [[-8, -6.4, 1], [-7.4, -14], [-3.4, -16.8], [3.4, -16.8], [7.4, -14], [8, -6.4, 1]], { fill: '#573a29', line: L, seed: s + 1, shade: 0.55, brush: 4 });
   shape(c, [[-6.8, -6.2, 1], [-6.2, -9.4], [0, -10.6], [6.2, -9.4], [6.8, -6.2, 1]], { fill: PAL.gold, line: D, seed: s + 2, shade: 0.3, light: 0.5, brush: 2 });
-  shape(c, [[-7.6, 0.8, 1], [-7.9, -6.4, 1], [7.9, -6.4, 1], [7.6, 0.8, 1]], { fill: '#6b4a34', line: L, seed: s + 3, shade: 0.5, light: 0.12, brush: 5 });
+  shape(c, [[-7.6, 0.8, 1], [-7.9, -6.4, 1], [7.9, -6.4, 1], [7.6, 0.8, 1]], { fill: '#62483a', line: L, seed: s + 3, shade: 0.5, light: 0.12, brush: 5 });
   for (const x of [-4.4, 4.4]) stroke(c, [[x, -6.2], [x * 1.02, 0.6]], { w: 1.5, seed: s + 4 + x, color: '#34343c', taper: false });
 }
 
@@ -729,9 +729,9 @@ function fontDraw(c, s, full) {
 
 function mercader(c, s) {
   // Motxilla enorme
-  shape(c, oval(-4.8, -11.4, 7.6, 8.8, s + 1, 0.07, 10), { fill: '#6b4a34', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 7 });
+  shape(c, oval(-4.8, -11.4, 7.6, 8.8, s + 1, 0.07, 10), { fill: '#62483a', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 7 });
   stroke(c, [[-10.6, -13], [-4.6, -15.2], [1.4, -13.6]], { w: 0.7, seed: s + 2, alpha: 0.8 });
-  shape(c, oval(-9.6, -6.4, 2.6, 2.2, s + 3, 0.08, 7), { fill: '#80583c', line: D, seed: s + 3, shade: 0.4, brush: 1 });
+  shape(c, oval(-9.6, -6.4, 2.6, 2.2, s + 3, 0.08, 7), { fill: '#765a45', line: D, seed: s + 3, shade: 0.4, brush: 1 });
   // Cos
   shape(c, [[-6.4, 0.8], [-7, -6], [-4.4, -11.4], [0.8, -13], [5.6, -11], [7.2, -5], [6.6, 0.8], [2, 1.2], [-2, 1.2]], { fill: PAL.dusk, line: L * 1.05, seed: s + 4, shade: 0.52, light: 0.15, brush: 7 });
   // Barret d'ala ampla
