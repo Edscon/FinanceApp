@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.011';
+export const VERSION = '0.012';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -145,6 +145,10 @@ export const PROPS = {
   cofre: { sprite: 'cofre', used: 'cofre_obert', r: 8, solid: true, use: 'cofre', once: true },
   font: { sprite: 'font', used: 'font_seca', r: 9, solid: true, use: 'font', once: true, heal: 4 },
   mercader: { sprite: 'mercader', r: 8.5, solid: true, use: 'botiga' },
+  // Altar: s'hi deixa vida a canvi d'una relíquia (el panell el porta main.js). `calm`: només es pot fer servir amb la sala neta
+  altar: { sprite: 'altar', used: 'altar_usat', r: 9, solid: true, use: 'altar', calm: true },
+  // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i espurnes
+  esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
   // Campament
   foguera: { sprite: 'foguera', r: 7.5, solid: true, warm: true },
   tenda: { sprite: 'tenda', r: 12, solid: true },
@@ -181,4 +185,6 @@ export const TIPS = {
   caliu: 'El caliu deixa foc allà d’on surt',
   braser: 'El braser cura els enemics del cercle verd',
   campio: 'Els campions porten un tret i deixen més or',
+  esquerda: 'Una paret esquerdada amaga un tresor: pica-hi dos cops',
+  altar: 'Neteja la sala: després, l’altar et canvia vida per una relíquia',
 };

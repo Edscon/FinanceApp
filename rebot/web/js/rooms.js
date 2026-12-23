@@ -29,6 +29,7 @@ function place(R, taken, n, r, o = {}) {
 // ---------- Formes de sala ----------
 // Peces fixes que es posen abans de repartir la resta a l'atzar. Cada forma té unes quantes variants.
 // Sempre queda lliure la part de baix (d'on surt l'heroi) i cap pas fa menys de 36 d'ample.
+// `keep(x, y, r)` reserva un tros de terra (els passos entre murs) perquè no hi caigui cap forat ni cap pedra.
 export const SHAPES = ['oberta', 'columnes', 'illes', 'passadis'];
 const CX = RW / 2;
 const LAYOUT = {
@@ -54,15 +55,21 @@ const LAYOUT = {
       for (let i = 0; i < 3; i++) put('roca', c.x + Math.cos(a0 + (i * Math.PI * 2) / 3) * 9.9, c.y + Math.sin(a0 + (i * Math.PI * 2) / 3) * 9.9, false);
     }
   },
-  passadis(R, put) {
+  passadis(R, put, spots, keep) {
     const v = Math.floor(R() * 3);
     const side = R() < 0.5 ? 1 : -1;
     if (v === 0) {
       // Dos murs travessats, un a cada banda: el camí fa una essa
-      for (const [k, y] of [[side, 192], [-side, 112]]) for (const i of [0, 1]) put('mur', k > 0 ? 25 + i * 52 : RW - 25 - i * 52, y);
+      for (const [k, y] of [[side, 192], [-side, 112]]) {
+        for (const i of [0, 1]) put('mur', k > 0 ? 25 + i * 52 : RW - 25 - i * 52, y);
+        keep(k > 0 ? RW - 38 : 38, y, 26);
+      }
     } else if (v === 1) {
       // Un mur al mig, amb pas pels dos costats
-      for (const k of [-1, 1]) put('mur', CX + k * 26, 150);
+      for (const k of [-1, 1]) {
+        put('mur', CX + k * 26, 150);
+        keep(CX + k * (CX - 18), 150, 16);
+      }
     } else {
       // Dos murs dempeus: tres carrers
       for (const x of [CX - 30, CX + 30]) for (const i of [0, 1]) put('mur_dret', x, 96 + i * 44);
@@ -72,12 +79,18 @@ const LAYOUT = {
 
 // Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes; `shape`, la forma de la sala.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, bumpers = 0, shape = 'oberta' } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, bumpers = 0, shape = 'oberta', secret = false, altar = false } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
   // Espai reservat al centre de dalt (cap final, cofre, botiga...)
   if (keepTop) taken.push({ x: RW / 2, y: RH * 0.34, r: 30 });
   const spec = { seed, shape, start: START.slice(), enemies: [], props: [], pits: [], traps: [] };
+  if (altar) {
+    // Altar al mig de la sala: els enemics el guarden i no s'hi pot fer cap ofrena fins que no en queda cap
+    const y = Math.round(RH * 0.42);
+    spec.props.push({ type: 'altar', x: RW / 2, y });
+    taken.push({ x: RW / 2, y, r: PROPS.altar.r + 9 });
+  }
   if (shape !== 'oberta') {
     // Generador propi, perquè la resta de la sala no depengui de la variant que surti
     const S = rng(seed * 29 + 7);
@@ -91,7 +104,20 @@ export function combatRoom(seed, o = {}) {
       const r = Math.min(hw, hh) + 2;
       for (let k = -Math.max(hw, hh) + r - 2; k <= Math.max(hw, hh) - r + 2.01; k += r) taken.push(hw > hh ? { x: x + k, y, r } : { x, y: y + k, r });
     };
-    LAYOUT[shape](S, put, (n, r, opt) => place(S, taken, n, r, opt));
+    LAYOUT[shape](S, put, (n, r, opt) => place(S, taken, n, r, opt), (x, y, r) => taken.push({ x, y, r }));
+  }
+  if (secret) {
+    // Secret: un tros de paret esquerdada en un dels costats, allà on no hi hagi cap mur
+    const S = rng(seed * 41 + 9);
+    const r = PROPS.esquerda.r;
+    for (let tries = 0; tries < 12; tries++) {
+      const x = S() < 0.5 ? 3 : RW - 3;
+      const y = Math.round(64 + S() * (RH - 160));
+      if (taken.some((t) => hyp(x - t.x, y - t.y) < r + t.r + 8)) continue;
+      spec.props.push({ type: 'esquerda', x, y });
+      taken.push({ x, y, r: r + 3 });
+      break;
+    }
   }
 
   for (const p of place(R, taken, pits, 17, { gap: 14, x0: 26, x1: RW - 26, y0: 40, y1: RH - 70, keep: 60 })) {

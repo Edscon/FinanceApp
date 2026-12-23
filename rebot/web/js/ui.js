@@ -194,6 +194,53 @@ export function relicChoice({ title = 'Tria una relíquia', sub = 'Només te’n
   show(body);
 }
 
+// Altar: dues ofrenes (més vida, millors relíquies) o passar de llarg. `offers`: [{ cost, luck, ok }]
+export function altar({ offers, onPick, onSkip }) {
+  const body = el('div', 'cos altar');
+  body.append(el('h2', 'titol', 'Altar'), el('p', 'sub', 'Deixa-hi vida i emporta’t una relíquia.'));
+  let done = false;
+  const armed = performance.now() + 350;
+  offers.forEach((a, i) => {
+    const c = el('button', `carta ofrena${a.ok ? '' : ' car'}`);
+    c.type = 'button';
+    c.style.setProperty('--i', i);
+    frame(c, { fill: '#201f26', inner: RAR_LINE[i ? 2 : 0], seed: 31 + i });
+    const ic = el('div', 'ic cors');
+    for (let k = 0; k < a.cost / 2; k++) ic.append(iconEl('heart', 26));
+    const tx = el('div', 'tx');
+    tx.append(el('div', 'nom', i ? 'Ofrena gran' : 'Ofrena petita'));
+    tx.append(el('div', 'desc', `Deixa-hi ${a.cost / 2 === 1 ? 'un cor' : a.cost / 2 === 2 ? 'dos cors' : `${a.cost / 2} cors`} i tria una relíquia${i ? '. És molt més fàcil que en surtin de rares' : ''}.`));
+    if (!a.ok) tx.append(el('div', 'rar', 'No tens prou vida'));
+    c.append(ic, tx);
+    c.addEventListener('click', () => {
+      if (done || performance.now() < armed) return;
+      if (!a.ok) {
+        A.play('deny');
+        c.classList.remove('no');
+        void c.offsetWidth;
+        c.classList.add('no');
+        return;
+      }
+      done = true;
+      A.play('tap');
+      c.classList.add('triada');
+      body.classList.add('fet');
+      setTimeout(() => {
+        close();
+        onPick(a);
+      }, 300);
+    });
+    body.append(c);
+  });
+  body.append(button('Passa de llarg', () => {
+    if (done || performance.now() < armed) return;
+    done = true;
+    close();
+    if (onSkip) onSkip();
+  }, 'fluix'));
+  show(body);
+}
+
 // El que ja portes, per triar o comprar sabent amb què combina (buit si no portes res)
 function ownedRow(ids, row = el('div', 'portes')) {
   row.textContent = '';

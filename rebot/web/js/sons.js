@@ -97,6 +97,13 @@ export function onEvent(ev, s) {
     case 'use':
       A.play(ev.kind === 'font' ? 'heal' : 'pick');
       break;
+    case 'crack':
+      A.play('smash', {}, 0.05);
+      A.buzz(20);
+      break;
+    case 'pay':
+      A.play('hurt');
+      break;
     case 'full':
       A.play('deny');
       break;

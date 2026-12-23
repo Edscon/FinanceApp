@@ -3,7 +3,7 @@
 // Ús: node tools/partida.mjs [partides] [habilitat 0..1] [llavor] [heroi] [nivell de l'heroi 1..10] [variant]
 //   `variant` al final fa jugar l'heroi amb la variant de la seva habilitat.
 //   habilitat 1 = tria sempre el millor llançament; 0.3 = jugador que encerta poc.
-import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, revive } from '../web/js/sim.js';
+import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, revive, pay, brake } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
 import { RELICS } from '../web/js/relics.js';
 import { score } from './bot.mjs';
@@ -52,6 +52,22 @@ function shoot(s, R, skill) {
   return { ...m, ang: m.ang + (R() - 0.5) * wobble, tap: m.tap ? Math.max(0.05, m.tap + (R() - 0.5) * (1 - skill) * 0.25) : 0 };
 }
 
+// Llançament contra un objecte (cofre, font, altar...): com al joc, l'heroi es clava en tocar-lo
+function fireUse(s, m, what) {
+  const rec = s.rec;
+  s.rec = true;
+  launch(s, m.ang, m.p);
+  for (let n = 0; s.phase === 'flight' && n < 6000; n++) {
+    step(s, DT);
+    if (s.events.some((e) => e.t === 'use' && e.kind === what)) {
+      brake(s);
+      break;
+    }
+  }
+  settle(s);
+  s.rec = rec;
+}
+
 // Surt per una porta (o toca un objecte) provant angles
 function reach(s, test) {
   for (const p of [1, 0.75, 0.55]) {
@@ -73,7 +89,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
   const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt);
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
-  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], byZone: [0, 0, 0].map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [] };
+  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], byZone: [0, 0, 0].map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
   let kind = 'combat';
   for (let guard = 0; guard < 60; guard++) {
     const r = RUN.enterRoom(run, kind);
@@ -124,27 +140,47 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       out.problems.push(`sala encallada (${r.kind}, fase ${s.phase})`);
       break;
     }
-    // Recompenses
-    const rw = RUN.rewardOf(run, r.kind);
+    // Recompenses (a les sales de repte, només si s'ha complert la condició)
+    out.kinds[r.kind] = (out.kinds[r.kind] || 0) + 1;
+    const ch = r.spec.challenge;
+    const ok = ch ? RUN.challengeDone(ch, { turns: s.turn, hurt }) : true;
+    if (ch) out.reptes.push({ kind: ch.kind, ok });
+    const rw = RUN.rewardOf(run, r.kind, ok);
     if (rw) {
       if (rw.sparks) run.sparks += rw.sparks;
       if (rw.heal) heal(s, rw.heal);
       const o = RUN.offer(run, rw.relics, rw.luck);
       if (o.length) take(o[Math.floor(R() * o.length)].id);
     }
-    for (const what of ['cofre', 'font', 'botiga']) {
+    for (const what of ['cofre', 'font', 'botiga', 'altar']) {
       if (r.kind !== what) continue;
       if (what === 'font' && s.hero.hp >= s.hero.maxHp) continue;
+      // A l'altar, el bot només hi deixa vida si en va sobrat (o.altar: 'mai', 'petit', 'gros' o, sense res, segons la vida)
+      let gift = null;
+      if (what === 'altar') {
+        const [a, b] = RUN.altarOffers(s.hero.hp);
+        const hp = s.hero.hp;
+        if (o.altar === 'mai') gift = null;
+        else if (o.altar === 'petit') gift = a.ok ? a : null;
+        else if (o.altar === 'gros') gift = b.ok ? b : a.ok ? a : null;
+        else gift = hp >= b.cost + 5 ? b : hp >= a.cost + 4 ? a : null;
+        if (!gift) continue;
+      }
       const m = reach(s, (c) => c.events.some((e) => e.t === 'use' && e.kind === what));
       if (!m) {
         out.problems.push(`no arriba a: ${what}`);
         continue;
       }
-      fire(s, m);
+      fireUse(s, m, what);
       if (s.phase === 'exit') out.problems.push(`ha sortit en tocar: ${what}`);
       if (what === 'cofre') {
         const o = RUN.offer(run, 3, 0.4);
         if (o.length) take(o[Math.floor(R() * o.length)].id);
+      }
+      if (what === 'altar') {
+        pay(s, gift.cost);
+        const o2 = RUN.offer(run, 3, gift.luck);
+        if (o2.length) take(o2[Math.floor(R() * o2.length)].id);
       }
       if (what === 'botiga') {
         for (const it of RUN.shopStock(run)) {
@@ -166,10 +202,29 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       kind = s.doors[s.exit].kind;
       continue;
     }
-    const d = s.doors[Math.floor(R() * s.doors.length)];
-    const m = reach(s, (c) => c.phase === 'exit' && c.exit === d.id) || reach(s, (c) => c.phase === 'exit');
+    // Per mesurar si un tipus de porta és sempre el bo, el bot en pot preferir un (o.doors '+repte') o evitar-lo ('-repte')
+    let pick = s.doors;
+    if (o.doors) {
+      const want = o.doors.slice(1).split(',');
+      const f = s.doors.filter((x) => want.includes(x.kind) === (o.doors[0] === '+'));
+      if (f.length) pick = f;
+    }
+    const d = pick[Math.floor(R() * pick.length)];
+    const door = () => reach(s, (c) => c.phase === 'exit' && c.exit === d.id) || reach(s, (c) => c.phase === 'exit');
+    let m = door();
+    // Si des d'on és no hi ha cap porta a tir (murs, forats), es mou per la sala neta i ho torna a provar, com faria un jugador
+    for (let k = 0; !m && k < 8 && s.phase !== 'exit'; k++) {
+      fire(s, { ang: R() * Math.PI * 2, p: 0.5 + R() * 0.5, tap: 0 });
+      if (s.phase !== 'exit') m = door();
+    }
+    if (s.phase === 'exit') {
+      sync();
+      kind = s.doors[s.exit].kind;
+      continue;
+    }
     if (!m) {
       out.problems.push(`cap porta a l'abast (${r.kind})`);
+      if (process.env.DEBUG) console.log(JSON.stringify({ seed, kind: r.kind, shape: r.spec.shape, hero: [s.hero.x, s.hero.y, s.hero.r], doors: s.doors, props: s.props.filter((p) => p.alive).map((p) => [p.type, p.x, p.y]), pits: s.pits, phase: s.phase }));
       break;
     }
     fire(s, m);
@@ -198,11 +253,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.env.DUR) RUN.RULES.tough = +process.env.DUR;
   if (process.env.MES) RUN.RULES.crowd = +process.env.MES; // MES=1: un enemic més per sala
   const t0 = Date.now();
-  const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, sparks: 0, problems: [] };
+  const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, sparks: 0, problems: [], reptes: {}, kinds: {} };
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, altar: process.env.ALTAR, doors: process.env.PORTES });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;
@@ -211,11 +266,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     tot.turns += o.turns;
     tot.sparks += o.sparks;
     for (const id of o.list) seen.add(id);
+    for (const k in o.kinds) tot.kinds[k] = (tot.kinds[k] || 0) + o.kinds[k];
+    for (const c of o.reptes) {
+      const t = (tot.reptes[c.kind] = tot.reptes[c.kind] || [0, 0]);
+      t[0] += c.ok ? 1 : 0;
+      t[1]++;
+    }
     for (const p of o.problems) tot.problems.push(`llavor ${o.seed}: ${p}`);
   }
   console.log(`${n} partides (${hero}, nivell ${hl}${alt ? ', variant' : ''}) amb habilitat ${skill} en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   console.log(`guanyades ${tot.won}/${n} · sales/partida ${(tot.rooms / n).toFixed(1)} · relíquies/partida ${(tot.relics / n).toFixed(1)} · mig cors perduts/partida ${(tot.hurt / n).toFixed(1)}`);
   console.log(`torns/sala ${(tot.turns / tot.rooms).toFixed(1)} · espurnes/partida ${(tot.sparks / n).toFixed(0)} · relíquies vistes ${seen.size}/${RELICS.length}`);
+  if (Object.keys(tot.reptes).length) console.log('reptes complerts:', Object.entries(tot.reptes).map(([k, t]) => `${k} ${t[0]}/${t[1]}`).join(' · '), '· sales:', Object.entries(tot.kinds).map(([k, t]) => `${k} ${t}`).join(' '));
   if (Object.keys(died).length) console.log('on moren (zona.sala):', Object.entries(died).sort().map(([k, v2]) => `${k}×${v2}`).join(' '));
   console.log(tot.problems.length ? `PROBLEMES:\n${tot.problems.join('\n')}` : 'cap problema d’estructura');
   if (tot.problems.length) process.exit(1);

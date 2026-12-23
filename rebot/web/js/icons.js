@@ -84,6 +84,28 @@ const DEFS = {
     shape(c, [[0, -6.6, 1], [4.6, 0.6], [3.2, 4.8], [0, 6.2], [-3.2, 4.8], [-4.6, 0.6]], { fill: PAL.spirit, line: 1.05, seed: 3, shade: 0.3, light: 0.5, brush: 0 });
     stroke(c, [[-2.2, 1.4], [-1.6, 3.4]], { w: 0.8, color: PAL.spiritHot, seed: 4 });
   },
+  // Repte: un rellotge de sorra
+  repte: (c) => {
+    line2(c, [[-4.6, -6.2], [4.6, -6.2]], 1.3, WOOD, 3);
+    line2(c, [[-4.6, 6.2], [4.6, 6.2]], 1.3, WOOD, 4);
+    shape(c, [[-3.8, -5.6, 1], [3.8, -5.6, 1], [0.7, 0], [3.8, 5.6, 1], [-3.8, 5.6, 1], [-0.7, 0]], { fill: PAL.bone, line: 0.9, seed: 5, shade: 0.3, brush: 0 });
+    shape(c, [[-2.6, 5, 1], [0, 1.6], [2.6, 5, 1]], { fill: PAL.gold, line: 0.4, seed: 6, ...flat });
+    shape(c, [[-2, -4.6, 1], [2, -4.6, 1], [0, -2.2]], { fill: PAL.gold, line: 0.4, seed: 7, ...flat });
+  },
+  // Maleïda: una calavera amb flama violeta
+  maleida: (c) => {
+    glow(c, 0, -1, 9, '#b06cff', 0.45);
+    shape(c, [[-2.4, -4.2], [-4.4, -7.4, 1], [-1.6, -6.4], [0, -9, 1], [1.6, -6.4], [4.4, -7.4, 1], [2.4, -4.2]], { fill: '#b06cff', line: 0.8, seed: 7, shade: 0.2, light: 0.4, brush: 0 });
+    skull(c, 0, 1.2, '#d9b8ff');
+  },
+  // Altar: una llosa amb una gota vermella a sobre
+  altar: (c) => {
+    glow(c, 0, -3, 8, '#ff5a6e', 0.4);
+    shape(c, [[-6.2, 6.2, 1], [-6.4, 3.8, 1], [6.4, 3.8, 1], [6.2, 6.2, 1]], { fill: '#4c4a53', line: 0.9, seed: 3, shade: 0.3, brush: 0 });
+    shape(c, [[-2.4, 3.8, 1], [-2, 1.2, 1], [2, 1.2, 1], [2.4, 3.8, 1]], { fill: PAL.stone, line: 0.9, seed: 4, shade: 0.3, brush: 0 });
+    shape(c, [[-5.4, 1.2, 1], [-5.6, -0.8, 1], [5.6, -0.8, 1], [5.4, 1.2, 1]], { fill: PAL.stone, line: 0.9, seed: 5, shade: 0.25, light: 0.2, brush: 0 });
+    shape(c, [[0, -7.4, 1], [2.6, -3.6], [1.6, -1.6], [0, -1.2], [-1.6, -1.6], [-2.6, -3.6]], { fill: '#ff5a6e', line: 0.8, seed: 6, shade: 0.2, light: 0.5, brush: 0 });
+  },
   cap: (c) => {
     glow(c, 0, 0, 9, PAL.ember, 0.35);
     shape(c, [[-6.2, 4.4, 1], [-6.8, -3.4, 1], [-3.2, 0.2, 1], [0, -5.8, 1], [3.2, 0.2, 1], [6.8, -3.4, 1], [6.2, 4.4, 1]], { fill: PAL.gold, line: 1.1, seed: 3, shade: 0.45, light: 0.35, brush: 2 });

@@ -851,7 +851,7 @@ function prop(v, ctx, p, boil) {
   const sq = a && !p.hw ? a.sq * 0.22 : 0;
   // Els companys del campament respiren i miren cap al foc
   const br = d.friend ? Math.sin(v.clock * 2.2 + p.id * 1.9) * 0.02 : 0;
-  drawSprite(ctx, p.used && d.used ? d.used : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
+  drawSprite(ctx, p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
 }
 
 // Icona del tret d'un campió: dues fletxes (ràpid), un escut (blindat) o un esclat (explosiu)
@@ -1124,7 +1124,7 @@ function hud(v, g) {
     ctx.fillStyle = withAlpha(INK, 0.55);
     for (const q of [0.25, 0.5, 0.75]) ctx.fillRect(Math.round(bx + bw * q - 0.5 * u), bby, Math.max(1, Math.round(u)), bh);
   } else {
-    ctx.fillStyle = withAlpha(PAL.pale, 0.78);
+    ctx.fillStyle = g.labelColor || withAlpha(PAL.pale, 0.78);
     ctx.fillText(g.label || '', W / 2, run ? cy - 8 * u : cy);
     if (run) {
       const gap = 15 * u;

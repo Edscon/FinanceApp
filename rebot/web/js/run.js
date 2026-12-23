@@ -16,7 +16,10 @@ export const RULES = {
   levelHp: 0.3, // vida extra dels enemics per cada nivell de fondària
   levelBigHp: 0.1, // el mateix per als elits i els caps finals (si no, els combats s'allarguen massa)
   levelSparks: 0.25, // espurnes extra per cada nivell de fondària
-  tough: 1.2, // vida de tots els enemics (dificultat general)
+  tough: 1.32, // vida de tots els enemics (dificultat general)
+  // Ofrenes de l'altar: mig cors que s'hi deixen i sort de les relíquies que dona a triar
+  altar: [{ cost: 2, luck: 0.6 }, { cost: 4, luck: 2.5 }],
+  secret: 0.2, // probabilitat que una sala de combat amagui una paret esquerdada
   crowd: 1, // enemics de més a cada sala de combat (tret de la primera de totes)
   shaped: 1, // enemics de més a les sales amb forma: entre columnes i murs hi ha més rebots i el combat és més fàcil
 };
@@ -31,14 +34,18 @@ export const ZONES = [
   { id: 'brasa', name: 'Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', feat: { lava: [1, 2], spikes: [0, 1] } },
 ];
 
+// Tipus de sala. `hint` és el que es diu de cada porta quan s'hi apunta (curt: ha de cabre en una línia).
 export const KINDS = {
-  combat: { name: 'Combat', icon: 'combat' },
+  combat: { name: 'Combat', icon: 'combat', hint: 'Un combat normal, sense premi.' },
   hard: { name: 'Combat dur', icon: 'hard', hint: 'Més enemics. Dona una relíquia.' },
   elite: { name: 'Elit', icon: 'elite', hint: 'Un enemic gros. Dona una relíquia millor.' },
-  cofre: { name: 'Tresor', icon: 'cofre' },
-  botiga: { name: 'Botiga', icon: 'botiga' },
-  font: { name: 'Font', icon: 'font' },
-  cap: { name: 'Cap final', icon: 'cap' },
+  repte: { name: 'Repte', icon: 'repte', hint: 'Compleix la condició i guanya una relíquia.' },
+  maleida: { name: 'Maleïda', icon: 'maleida', hint: 'Tot són campions. Dona una relíquia millor.' },
+  altar: { name: 'Altar', icon: 'altar', hint: 'Un combat i, després, vida a canvi d’una relíquia.' },
+  cofre: { name: 'Tresor', icon: 'cofre', hint: 'Una relíquia de franc.' },
+  botiga: { name: 'Botiga', icon: 'botiga', hint: 'Relíquies i pocions a canvi d’or.' },
+  font: { name: 'Font', icon: 'font', hint: 'Recupera dos cors.' },
+  cap: { name: 'Cap final', icon: 'cap', hint: 'El guardià de la zona.' },
   next: { name: 'Baixada', icon: 'next' },
 };
 
@@ -117,6 +124,11 @@ export function nextDoors(run) {
   if (next === ZONE_LEN - 1) return run.gold >= 28 ? ['font', 'botiga'] : ['font', 'hard'];
   const fight = [['combat', 5], ['hard', 3]];
   if (next >= 3) fight.push(['elite', 1.6]);
+  if (next >= 2) fight.push(['repte', 1.5]);
+  // La sala maleïda no surt fins que ja hi ha campions (a la Cripta, de la quarta sala endavant)
+  if (next >= (run.zone === 0 ? 4 : 2)) fight.push(['maleida', 1]);
+  // L'altar és un combat amb premi a canvi de vida: no surt si no n'hi ha per deixar-hi, ni dos de seguits
+  if (next >= 2 && run.hp > RULES.altar[0].cost && run.kind !== 'altar') fight.push(['altar', 1.2]);
   const other = [['cofre', 2.2], ['botiga', run.gold >= 28 ? 1.8 : 0.3], ['font', run.hp < maxHpOf(run) - 1 ? 1.2 : 0.1]].filter((t) => t[0] !== run.last);
   const out = [pick(run, fight)];
   const n = rrand(run) < 0.55 ? 3 : 2;
@@ -164,7 +176,10 @@ function champions(run, spec, seed, forced) {
   for (const e of spec.enemies) {
     const list = traitsFor(e.type);
     if (!list.length) continue;
-    if (forced) {
+    if (forced === 'maleida') {
+      // Sala maleïda: tothom qui pot porta un tret, triat a l'atzar entre els seus
+      e.trait = list[Math.floor(R() * list.length)];
+    } else if (forced) {
       // Per a proves: `tots` reparteix els tres trets per ordre; un nom concret el posa a tothom que el pugui portar
       const want = forced === 'tots' ? all[k++ % all.length] : forced;
       if (list.includes(want)) e.trait = want;
@@ -220,16 +235,18 @@ export function enterRoom(run, kind, o = {}) {
   const feat = {};
   for (const k in zone.feat) feat[k] = zone.feat[k][0] + ((seed >>> (k.length + 1)) % (zone.feat[k][1] - zone.feat[k][0] + 1));
   let spec;
-  if (kind === 'combat' || kind === 'hard') {
+  const fight = kind === 'combat' || kind === 'hard' || kind === 'repte' || kind === 'maleida' || kind === 'altar';
+  if (fight) {
     const { more } = levelPlus(run.level);
-    const shape = o.shape || shapeOf(run, seed);
+    // La sala de l'altar és sempre oberta: l'altar ja ocupa el mig
+    const shape = o.shape || (kind === 'altar' ? 'oberta' : shapeOf(run, seed));
     run.shape = shape;
     const crowd = (run.zone === 0 && run.step === 1 ? 0 : RULES.crowd) + (shape === 'oberta' ? 0 : RULES.shaped);
-    const count = o.count || Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + run.zone + (kind === 'hard' ? 2 : 0) + more + crowd);
+    const count = o.count || Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + run.zone + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd);
     if (run.zone === 0 && run.step === 1) feat.spikes = 0;
     // Les sales amb forma ja porten les seves pedres: de soltes, cap o una
     const rocks = shape === 'oberta' ? 2 + (seed % 2) - (feat.bumpers ? 1 : 0) : shape === 'passadis' ? seed % 2 : 0;
-    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), shape, ...feat });
+    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
   } else if (kind === 'elite' || kind === 'cap') {
     const boss = kind === 'cap';
     spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort, pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
@@ -241,7 +258,9 @@ export function enterRoom(run, kind, o = {}) {
     if (kind === 'font') spec.props.push({ type: 'font', x: RW / 2, y: RH * 0.4 });
     if (kind === 'botiga') spec.props.push({ type: 'mercader', x: RW / 2, y: RH * 0.36 });
   }
-  if (kind === 'combat' || kind === 'hard') champions(run, spec, seed, o.champ);
+  // A la sala maleïda, tots els enemics que poden ho són
+  if (fight) champions(run, spec, seed, o.champ || (kind === 'maleida' ? 'maleida' : null));
+  if (kind === 'repte') spec.challenge = challengeFor(run, spec, o.challenge === 'net' ? 1 : o.challenge === 'torns' ? 0 : seed);
   for (const e of spec.enemies) if (!e.hp) e.hp = Math.round(scaled(e.type, run) * (e.trait ? CHAMP.hp : 1));
   const h = HEROES[run.hero];
   spec.kind = kind;
@@ -256,8 +275,23 @@ export function enterRoom(run, kind, o = {}) {
   return { spec, seed, zone, kind, last };
 }
 
-// Recompensa en netejar una sala
-export function rewardOf(run, kind) {
+// Ofrenes que es poden fer a l'altar amb la vida que es té (mai no es pot quedar a zero)
+export const altarOffers = (hp) => RULES.altar.map((a) => ({ ...a, ok: hp > a.cost }));
+
+// ---------- Sales de repte ----------
+// La condició que s'ha de complir per endur-se el premi: netejar la sala en pocs torns o sense rebre cap cop
+export function challengeFor(run, spec, seed) {
+  if (seed % 2) return { kind: 'net', text: 'Neteja la sala sense perdre vida' };
+  const n = spec.enemies.length + 1 + run.zone;
+  return { kind: 'torns', n, text: `Neteja la sala en ${n} torns` };
+}
+// `r`: com ha anat la sala ({ turns: llançaments fets, hurt: mig cors perduts })
+export const challengeDone = (ch, r) => (ch.kind === 'net' ? r.hurt === 0 : r.turns <= ch.n);
+
+// Recompensa en netejar una sala. `ok`: si s'ha complert el repte (només per a les sales de repte)
+export function rewardOf(run, kind, ok = true) {
+  if (kind === 'repte') return ok ? { relics: 3, luck: 0.6, sparks: 3 } : null;
+  if (kind === 'maleida') return { relics: 3, luck: 1.5, sparks: 5 };
   if (kind === 'hard') return { relics: 3, luck: 0 };
   if (kind === 'elite') return { relics: 3, luck: 1, sparks: 3 };
   if (kind === 'cap') return { relics: 3, luck: 2, sparks: 10, heal: RULES.bossHeal + run.meta.rest };

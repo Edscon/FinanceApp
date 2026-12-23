@@ -1,6 +1,6 @@
 // Proves de les regles del combat, sense navegador. Ús: node tools/proves.mjs
 import assert from 'node:assert/strict';
-import { createRoom, launch, settle, step, inZone, inPit, threats, armed, spiky, skill, revive, guarded, free, touches, DT } from '../web/js/sim.js';
+import { createRoom, launch, settle, step, inZone, inPit, threats, armed, spiky, skill, revive, guarded, free, touches, pay, DT } from '../web/js/sim.js';
 import { SHAPES } from '../web/js/rooms.js';
 import { PROPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
@@ -454,7 +454,7 @@ test('la primera sala és oberta i no es repeteix la mateixa forma dues sales se
       const kind = kinds.includes('combat') ? 'combat' : kinds.includes('hard') ? 'hard' : kinds[0];
       const r = RUN.enterRoom(run, kind);
       if (k === 0) assert.equal(r.spec.shape, 'oberta', 'la primera sala');
-      if (kind === 'combat' || kind === 'hard') {
+      if (['combat', 'hard', 'repte', 'maleida', 'altar'].includes(kind)) {
         const sh = r.spec.shape;
         assert.ok(SHAPES.includes(sh));
         if (last && last !== 'oberta') assert.notEqual(sh, last, `partida ${i}, sala ${k}`);
@@ -1097,6 +1097,218 @@ test('els reptes de cada heroi compten el que fa i obren la variant', () => {
   assert.deepEqual(fixed.reptes, { fanaler: [10, 20, 8], roc: [5, 0, 0] });
   assert.deepEqual(fixed.alt, { fanaler: true });
   assert.deepEqual(META.normalize({}).reptes, {});
+});
+
+test('als passadissos, els passos entre murs queden lliures de forats i pedres', () => {
+  let checked = 0;
+  for (let seed = 1; seed <= 150; seed++) {
+    const run = RUN.newRun(seed);
+    run.zone = seed % 3;
+    run.step = 3;
+    const sp = RUN.enterRoom(run, 'hard', { shape: 'passadis' }).spec;
+    const walls = sp.props.filter((p) => p.type === 'mur');
+    // Els passos: a la essa, la banda que el mur deixa oberta; amb el mur al mig, els dos costats
+    const gaps = [];
+    for (const y of new Set(walls.map((w) => w.y))) {
+      const xs = walls.filter((w) => w.y === y).map((w) => w.x);
+      if (Math.min(...xs) < 30) gaps.push([178 - 38, y, 26]);
+      else if (Math.max(...xs) > 148) gaps.push([38, y, 26]);
+      else gaps.push([18, y, 16], [178 - 18, y, 16]);
+    }
+    for (const [gx, gy, gr] of gaps) {
+      checked++;
+      for (const pit of sp.pits) assert.ok(Math.hypot(pit.x - gx, pit.y - gy) >= gr, `forat al pas (llavor ${seed})`);
+      for (const p of sp.props) if (PROPS[p.type].solid && p.type !== 'mur' && p.type !== 'esquerda') assert.ok(Math.hypot(p.x - gx, p.y - gy) >= gr, `${p.type} al pas (llavor ${seed})`);
+    }
+  }
+  assert.ok(checked > 100, `passos comprovats: ${checked}`);
+});
+
+test('la paret esquerdada s’obre amb dos cops de l’heroi i dona or i espurnes', () => {
+  const s = room({ start: [60, 150], enemies: [{ type: 'rata', x: 150, y: 40, hp: 500 }], props: [{ type: 'esquerda', x: 3, y: 150 }] });
+  s.rec = true;
+  const wall = s.props.find((p) => p.type === 'esquerda');
+  s.events = [];
+  shoot(s, Math.PI, 0.5);
+  assert.ok(types(s).includes('crack'), 'el primer cop l’esquerda');
+  assert.equal(wall.alive, true);
+  assert.equal(wall.hp, 1);
+  assert.equal(s.gold, 0);
+  s.hero.x = 60;
+  s.hero.y = 150;
+  s.events = [];
+  shoot(s, Math.PI, 0.5);
+  const ev = s.events.find((e) => e.t === 'smash' && e.type === 'esquerda');
+  assert.ok(ev, 'el segon cop l’obre');
+  assert.equal(wall.alive, false);
+  assert.ok(ev.gold >= PROPS.esquerda.gold[0] && ev.gold <= PROPS.esquerda.gold[1] * 2, `or ${ev.gold}`);
+  assert.equal(s.sparks, PROPS.esquerda.sparks);
+  // Les sales la posen a la paret, on no hi hagi cap mur, i mai a la primera sala
+  let seen = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    for (const shape of SHAPES) {
+      const run = RUN.newRun(seed);
+      run.step = 2;
+      const r = RUN.enterRoom(run, 'combat', { shape, secret: true });
+      const st = createRoom(r.spec);
+      const w = st.props.filter((p) => p.type === 'esquerda');
+      assert.ok(w.length <= 1);
+      if (!w.length) continue;
+      seen++;
+      assert.ok(w[0].x === 3 || w[0].x === 175, `a la paret: x ${w[0].x}`);
+      for (const p of st.props) if (p !== w[0] && p.hw) assert.equal(touches(p, w[0].x, w[0].y, w[0].r + 2), false, `tapada per un mur (${shape}, llavor ${seed})`);
+      for (const e of st.enemies) assert.ok(Math.hypot(e.x - w[0].x, e.y - w[0].y) >= e.r + w[0].r - 0.5, 'un enemic a sobre');
+    }
+  }
+  assert.ok(seen > 200, `massa poques sales amb secret: ${seen}`);
+  const first = RUN.enterRoom(RUN.newRun(4), 'combat');
+  assert.equal(first.spec.props.some((p) => p.type === 'esquerda'), false, 'la primera sala no té secret');
+  let withSecret = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const run = RUN.newRun(seed);
+    run.step = 3;
+    if (RUN.enterRoom(run, 'combat').spec.props.some((p) => p.type === 'esquerda')) withSecret++;
+  }
+  assert.ok(withSecret > 400 * RUN.RULES.secret * 0.6 && withSecret < 400 * RUN.RULES.secret * 1.4, `sales amb secret: ${withSecret}/400`);
+});
+
+test('l’altar canvia vida per una relíquia, mai no mata i es fa servir un sol cop', () => {
+  const run = RUN.newRun(7);
+  run.step = 2;
+  const r = RUN.enterRoom(run, 'altar');
+  assert.ok(r.spec.enemies.length >= 3, 'l’altar és guardat per enemics');
+  assert.equal(r.spec.shape, 'oberta');
+  for (const e of r.spec.enemies) assert.ok(Math.hypot(e.x - 89, e.y - r.spec.props.find((p) => p.type === 'altar').y) > 14, 'un enemic a sobre de l’altar');
+  // Amb enemics a la sala, tocar l'altar no fa res
+  const bare = { ...r.spec, props: r.spec.props.filter((p) => p.type === 'altar'), pits: [], traps: [] };
+  const busy = createRoom({ ...bare, enemies: [{ type: 'rata', x: 20, y: 30, hp: 500 }] });
+  busy.rec = true;
+  const a0 = busy.props.find((p) => p.type === 'altar');
+  busy.events = [];
+  shoot(busy, Math.atan2(a0.y - busy.hero.y, a0.x - busy.hero.x), 0.8);
+  assert.equal(busy.events.some((e) => e.t === 'use'), false, 'no es pot fer cap ofrena fins que la sala és neta');
+  assert.ok(busy.events.some((e) => e.t === 'bounce' && e.what === 'altar'), 'l’altar fa de paret');
+  // Amb la sala neta, sí
+  const s = createRoom({ ...bare, enemies: [] });
+  s.rec = true;
+  const a = s.props.find((p) => p.type === 'altar');
+  assert.ok(a, 'la sala té un altar');
+  assert.equal(s.phase, 'clear');
+  const ang = Math.atan2(a.y - s.hero.y, a.x - s.hero.x);
+  s.events = [];
+  shoot(s, ang, 0.8);
+  assert.ok(s.events.some((e) => e.t === 'use' && e.kind === 'altar'), 'tocar-lo obre l’ofrena');
+  assert.ok(!a.used, 'mentre no es faci l’ofrena, s’hi pot tornar');
+  // Les ofrenes: mai no es pot quedar sense vida
+  const hp = s.hero.hp;
+  const [small, big] = RUN.altarOffers(hp);
+  assert.ok(small.cost < big.cost && small.luck < big.luck);
+  assert.deepEqual(RUN.altarOffers(2).map((o) => o.ok), [false, false]);
+  assert.deepEqual(RUN.altarOffers(3).map((o) => o.ok), [true, false]);
+  assert.deepEqual(RUN.altarOffers(5).map((o) => o.ok), [true, true]);
+  assert.equal(pay(s, hp), false, 'no es pot donar tota la vida');
+  assert.equal(s.hero.hp, hp);
+  assert.equal(pay(s, small.cost), true);
+  assert.equal(s.hero.hp, hp - small.cost);
+  assert.equal(s.stats.hurt, 0, 'l’ofrena no compta com a mal rebut');
+  a.used = true;
+  s.hero.x = r.spec.start[0];
+  s.hero.y = r.spec.start[1];
+  s.events = [];
+  shoot(s, ang, 0.8);
+  assert.equal(s.events.some((e) => e.t === 'use'), false, 'un cop fet servir, ja no dona res');
+  // L'ofrena gran dona relíquies més rares
+  const rare = (luck) => {
+    let c = 0;
+    for (let seed = 1; seed <= 300; seed++) c += RUN.offer(RUN.newRun(seed), 3, luck).filter((x) => x.rar > 1).length;
+    return c;
+  };
+  assert.ok(rare(big.luck) > rare(small.luck) * 1.25, `${rare(big.luck)} contra ${rare(small.luck)}`);
+});
+
+test('les sales de repte només donen premi si es compleix la condició', () => {
+  const kinds = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const run = RUN.newRun(seed);
+    run.step = 2;
+    const r = RUN.enterRoom(run, 'repte');
+    const ch = r.spec.challenge;
+    assert.ok(ch && ch.text, 'la sala porta la seva condició');
+    kinds.add(ch.kind);
+    if (ch.kind === 'torns') assert.ok(ch.n >= r.spec.enemies.length + 1, `torns ${ch.n} per a ${r.spec.enemies.length} enemics`);
+    const again = RUN.enterRoom(Object.assign(RUN.newRun(seed), { step: 2 }), 'repte').spec.challenge;
+    assert.deepEqual(again, ch, 'la mateixa llavor dona el mateix repte');
+  }
+  assert.deepEqual([...kinds].sort(), ['net', 'torns']);
+  assert.equal(RUN.challengeDone({ kind: 'net' }, { turns: 30, hurt: 0 }), true);
+  assert.equal(RUN.challengeDone({ kind: 'net' }, { turns: 2, hurt: 1 }), false);
+  assert.equal(RUN.challengeDone({ kind: 'torns', n: 6 }, { turns: 6, hurt: 5 }), true);
+  assert.equal(RUN.challengeDone({ kind: 'torns', n: 6 }, { turns: 7, hurt: 0 }), false);
+  const run = RUN.newRun(1);
+  assert.equal(RUN.rewardOf(run, 'repte', false), null, 'repte perdut: sense premi');
+  assert.ok(RUN.rewardOf(run, 'repte', true).relics > 0);
+  assert.equal(RUN.rewardOf(run, 'combat'), null);
+  // El torn que es compta és el del llançament que neteja la sala
+  const s = room({ enemies: [{ type: 'rata', x: 80, y: 120, hp: 1 }] });
+  shoot(s, UP, 1);
+  assert.equal(s.phase, 'clear');
+  assert.equal(s.turn, 1, 'netejar al primer llançament és el torn 1');
+  const t = room({ enemies: [{ type: 'rata', x: 80, y: 120, hp: 1 }] });
+  shoot(t, 0, 0.3);
+  const rat = t.enemies[0];
+  shoot(t, Math.atan2(rat.y - t.hero.y, rat.x - t.hero.x), 1);
+  assert.equal(t.phase, 'clear');
+  assert.equal(t.turn, 2);
+  // Les condicions es poden forçar per a les proves
+  assert.equal(RUN.enterRoom(Object.assign(RUN.newRun(2), { step: 2 }), 'repte', { challenge: 'net' }).spec.challenge.kind, 'net');
+  assert.equal(RUN.enterRoom(Object.assign(RUN.newRun(3), { step: 2 }), 'repte', { challenge: 'torns' }).spec.challenge.kind, 'torns');
+});
+
+test('a la sala maleïda tots els enemics que poden són campions i el premi és millor', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    for (let zone = 0; zone < 3; zone++) {
+      const run = RUN.newRun(seed);
+      run.zone = zone;
+      run.step = 3;
+      const r = RUN.enterRoom(run, 'maleida');
+      const plain = r.spec.enemies.filter((e) => !e.trait);
+      assert.ok(r.spec.enemies.length - plain.length >= 3, `massa pocs campions (zona ${zone + 1}, llavor ${seed})`);
+      for (const e of plain) assert.equal(RUN.traitsFor(e.type).length, 0, `${e.type} podia ser campió`);
+    }
+  }
+  const run = RUN.newRun(1);
+  const m = RUN.rewardOf(run, 'maleida');
+  const e = RUN.rewardOf(run, 'elite');
+  assert.ok(m.luck > e.luck && m.sparks > e.sparks);
+});
+
+test('les portes ofereixen els tipus nous quan toca', () => {
+  const count = (prep, runs = 400) => {
+    const c = {};
+    for (let seed = 1; seed <= runs; seed++) {
+      const run = RUN.newRun(seed);
+      prep(run);
+      for (const k of RUN.nextDoors(run)) c[k] = (c[k] || 0) + 1;
+    }
+    return c;
+  };
+  // Al principi de la Cripta no hi ha sales maleïdes (encara no hi ha campions) ni reptes a la primera porta
+  let c = count((run) => { run.step = 1; });
+  assert.ok(!c.maleida, 'maleïda massa aviat');
+  assert.ok(c.repte > 0, 'falta el repte');
+  c = count((run) => { run.step = 3; });
+  assert.ok(c.maleida > 0 && c.repte > 0 && c.altar > 0, JSON.stringify(c));
+  // Cap tipus nou no tapa els de sempre
+  for (const k of ['combat', 'hard', 'cofre']) assert.ok(c[k] > c.maleida, `${k} surt menys que la maleïda`);
+  // Amb un sol cor no hi ha altar, i mai dos altars seguits
+  c = count((run) => { run.step = 3; run.hp = 2; });
+  assert.ok(!c.altar, 'altar sense vida per deixar-hi');
+  c = count((run) => { run.step = 3; run.kind = 'altar'; });
+  assert.ok(!c.altar, 'dos altars seguits');
+  // Totes les portes tenen nom, icona i dibuix
+  for (const k in RUN.KINDS) assert.ok(RUN.KINDS[k].name && (k === 'next' || (RUN.KINDS[k].hint && RUN.KINDS[k].hint.length <= 50)), `porta ${k}`);
+  assert.equal(PROPS.font.heal, 4, 'la pista de la font diu dos cors');
+  for (const k of ['altar', 'altar_usat', 'esquerda', 'esquerda_tocada']) assert.ok(SPRITES[k], `falta el dibuix ${k}`);
 });
 
 console.log(`${n} proves correctes`);

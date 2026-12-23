@@ -1546,6 +1546,71 @@ function fontDraw(c, s, full) {
   stroke(c, [[-6.8, -6.6], [-5.6, -4.2]], { w: 0.4, seed: s + 5, alpha: 0.6 });
 }
 
+// Altar: una llosa sobre dos graons amb una flama vermella que demana vida. Un cop fet servir, queda apagat i esquerdat.
+function altar(c, s, lit2) {
+  if (lit2) glow(c, 0, -17, 20, '#ff5a6e', 0.4);
+  // Graons
+  shape(c, [[-10.4, 2, 1], [-10.8, -1.6, 1], [10.8, -1.6, 1], [10.4, 2, 1]], { fill: PAL.slate, line: L, seed: s + 1, shade: 0.5, brush: 4 });
+  form(c, [[-8.2, -1.4, 1], [-8.5, -4.6, 1], [8.5, -4.6, 1], [8.2, -1.4, 1]], { fill: '#4c4a53', line: L, seed: s + 2, shade: 0.3 });
+  // Peu i llosa
+  form(c, [[-4.6, -4.4, 1], [-3.6, -11.2, 1], [3.6, -11.2, 1], [4.6, -4.4, 1]], { fill: PAL.stone, line: L, seed: s + 3, shade: 0.25, light: 0.12 }, () => {
+    dark(c, [[1, -12, 1], [5.4, -12, 1], [5.4, -4, 1], [1.6, -4, 1]], 0.3);
+  });
+  form(c, [[-9, -10.8, 1], [-9.4, -14.2, 1], [9.4, -14.2, 1], [9, -10.8, 1]], { fill: PAL.stone, line: L, seed: s + 4, shade: 0.2, light: 0.2 }, () => {
+    dark(c, [[3.4, -15, 1], [10, -15, 1], [10, -10, 1], [4.2, -10, 1]], 0.26);
+  });
+  lit(c, [[-8.6, -13.6], [3, -13.7]], lit2 ? '#ffc2c8' : '#d5dbe8', 0.7, lit2 ? 0.6 : 0.4);
+  // Senyal gravat al peu: una gota
+  shape(c, [[0, -9.8, 1], [1.5, -7.4], [0, -5.9], [-1.5, -7.4]], { fill: lit2 ? '#ff5a6e' : PAL.pit, line: D, seed: s + 5, shade: 0, light: 0, brush: 0 });
+  if (lit2) {
+    // Flama que no crema: una gota de llum vermella sobre la llosa
+    shape(c, [[0, -24.4, 1], [3.5, -18.6], [2.4, -15.6], [0, -14.8], [-2.4, -15.6], [-3.5, -18.6]], { fill: '#ff5a6e', line: L, seed: s + 6, shade: 0.25, light: 0.5, brush: 0 });
+    ember(c, 0, -17.6, 1.1, '#ff8a94', { hot: '#fff0f0', slit: 2.2, halo: 3 });
+    stroke(c, [[-5.4, -20.6], [-4.6, -22.4]], { w: 0.4, seed: s + 7, color: '#ff8a94', alpha: 0.8 });
+    stroke(c, [[5.2, -22.2], [4.6, -24]], { w: 0.4, seed: s + 8, color: '#ff8a94', alpha: 0.8 });
+  } else {
+    stroke(c, [[-6.4, -14], [-3.8, -12.2], [-4.6, -10.6]], { w: 0.42, seed: s + 9, alpha: 0.75 });
+    stroke(c, [[-2.4, -15], [0, -14.4], [2.4, -15]], { w: 0.5, seed: s + 10, color: PAL.pit, alpha: 0.9 });
+  }
+}
+
+// Paret esquerdada (un secret): un forat de la paret tapat amb pedres. Per les escletxes s'hi veu claror d'or.
+function esquerda(c, s, worn) {
+  glow(c, 0, -7, worn ? 16 : 11, PAL.gold, worn ? 0.45 : 0.2);
+  // Claror del que hi ha darrere: només es veu entre pedra i pedra
+  shape(c, [[-6.2, 0.6, 1], [-6.4, -6, 1], [-3.6, -11.6], [0, -13.4], [3.6, -11.6], [6.4, -6, 1], [6.2, 0.6, 1]], { fill: worn ? '#ffe7a0' : '#e0aa48', line: 0, seed: s + 1, shade: 0, light: 0, brush: 0 });
+  const stones = [
+    [[-7.6, 1.6, 1], [-7.9, -3.4], [-6.4, -4.9], [-2.7, -4.6, 1], [-2.5, 1.7, 1]],
+    [[-1.7, 1.7, 1], [-1.9, -4.4, 1], [2.3, -4.7, 1], [2.5, 1.6, 1]],
+    [[3.3, 1.6, 1], [3.1, -4.6, 1], [6.5, -4.9], [7.9, -3.3], [7.6, 1.6, 1]],
+    [[-6.9, -5.6, 1], [-6.3, -9.6], [-4.2, -10.9], [-0.5, -10.4, 1], [-0.4, -5.4, 1]],
+    [[0.5, -5.5, 1], [0.4, -10.5, 1], [4.3, -10.8], [6.4, -9.4], [6.9, -5.7, 1]],
+    [[-3.9, -11.7, 1], [-2.6, -13.9], [0, -14.9], [2.7, -13.8], [3.9, -11.6, 1]],
+  ];
+  const tones = [PAL.stone, '#4c4a53', '#5a5862', '#5a5862', PAL.stone, '#4c4a53'];
+  stones.forEach((P, i) => {
+    // Amb el primer cop, una pedra ja ha caigut i es veu el forat
+    if (worn && i === 3) return;
+    const x1 = Math.max(...P.map((p) => p[0]));
+    form(c, P, { fill: tones[i], line: L * 0.9, seed: s + 3 + i, shade: 0.22, light: 0.1 }, () => {
+      dark(c, [[x1 - 1.5, -16, 1], [x1 + 1, -16, 1], [x1 + 1, 3, 1], [x1 - 0.9, 3, 1]], 0.26);
+    });
+  });
+  lit(c, [[-6.9, -3.6], [-3.4, -3.9]], '#d5dbe8', 0.5, 0.35);
+  lit(c, [[1.2, -9.6], [4, -9.9]], '#d5dbe8', 0.5, 0.35);
+  // Esquerdes
+  stroke(c, [[4.6, -3.4], [5.4, -1.6], [4.7, -0.2]], { w: 0.4, seed: s + 20, alpha: 0.8 });
+  stroke(c, [[-0.6, -3.2], [0.4, -1.4]], { w: 0.4, seed: s + 21, alpha: 0.7 });
+  if (worn) {
+    stroke(c, [[2.2, -9.2], [3.2, -7.6], [2.4, -6.2]], { w: 0.42, seed: s + 22, alpha: 0.85 });
+    stroke(c, [[-6, -2.6], [-4.6, -1.2], [-5.2, 0.4]], { w: 0.42, seed: s + 23, alpha: 0.85 });
+    ember(c, -3.6, -8, 0.8, PAL.gold, { hot: '#fff6d8', slit: 1.5, halo: 3 });
+    // Runa a terra
+    shape(c, oval(-9.4, 2.4, 1.9, 1.2, s + 24, 0.1, 6), { fill: '#5a5862', line: D, seed: s + 24, shade: 0.3, brush: 0 });
+    shape(c, oval(-5.8, 3.6, 1.2, 0.8, s + 25, 0.1, 6), { fill: PAL.stone, line: D, seed: s + 25, shade: 0.3, brush: 0 });
+  }
+}
+
 function mercader(c, s) {
   // Motxilla enorme
   shape(c, oval(-4.8, -11.4, 7.6, 8.8, s + 1, 0.07, 10), { fill: '#62483a', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 7 });
@@ -1636,6 +1701,10 @@ export const SPRITES = {
   cofre_obert: { draw: cofreObert, box: [-18, -27, 36, 31] },
   font: { draw: (c, s) => fontDraw(c, s, true), box: [-20, -29, 40, 33] },
   font_seca: { draw: (c, s) => fontDraw(c, s, false), box: [-13, -13, 26, 17] },
+  altar: { draw: (c, s) => altar(c, s, true), box: [-21, -38, 42, 43] },
+  altar_usat: { draw: (c, s) => altar(c, s, false), box: [-13, -17, 26, 21] },
+  esquerda: { draw: (c, s) => esquerda(c, s, false), box: [-12, -19, 24, 24] },
+  esquerda_tocada: { draw: (c, s) => esquerda(c, s, true), box: [-17, -24, 34, 31] },
   mercader: { draw: mercader, box: [-16, -22, 30, 26] },
   porta: { draw: porta, box: [-16, -25, 32, 28] },
   reixa: { draw: reixa, box: [-12, -20, 24, 23] },

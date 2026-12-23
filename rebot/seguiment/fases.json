@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.011",
+ "versio": "0.012",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -434,29 +434,78 @@
   {
    "nom": "Esdeveniments i sales de repte",
    "versio": "0.012",
-   "estat": "en_curs",
-   "resum": "Sales on no tot és combat: decisions amb risc i reptes amb premi.",
+   "estat": "fet",
+   "resum": "Tres portes noves amb risc i premi (repte, sala maleïda i altar) i un secret amagat a les parets.",
    "fet": [
-    "Les sales de combat ja tenen formes diferents (versió 0.011)."
+    "Repte: un combat amb una condició, netejar la sala en pocs torns o sense perdre vida. La condició es diu en entrar i es va seguint a dalt de tot. Si es compleix, dona una relíquia; si no, la sala s'acaba igual, però sense premi.",
+    "Sala maleïda: tots els enemics que poden són campions. A canvi, la relíquia és millor i hi ha més espurnes.",
+    "Altar: un combat amb un altar al mig. Amb la sala neta s'hi pot fer una ofrena: un cor per una relíquia, o dos cors per una relíquia amb moltes més opcions de ser rara. També es pot passar de llarg. L'ofrena mai no deixa l'heroi sense vida.",
+    "Un secret: algunes sales de combat tenen un forat de la paret tapat amb pedres, amb claror d'or entre les escletxes. S'obre amb dos cops de l'heroi i dona or i espurnes.",
+    "Ara, quan apuntes a una porta, a baix es llegeix què hi ha darrere (també a les portes de sempre).",
+    "Canvi respecte del pla: l'altar havia de ser una sala sense enemics. A les partides automàtiques era sempre la millor porta, perquè estalviava un combat, i per això ara és un combat amb l'altar al mig.",
+    "Cap porta és sempre la bona: fent que el bot prefereixi cada tipus de porta, en 200 partides en guanya 31 amb el repte, 34 amb la sala maleïda i 34 amb l'altar. A l'altar tampoc hi ha una ofrena que guanyi sempre.",
+    "Dificultat: les portes noves donen més relíquies i el joc quedava més fàcil (46 partides guanyades de 200 en lloc de 35). Per compensar-ho, els enemics tenen un 10 % més de vida: ara el bot en guanya 36, igual que abans.",
+    "Als passadissos, els passos entre murs queden sempre lliures: ja no hi pot caure cap forat ni cap pedra que els tapi.",
+    "L'aposta (jugar-se l'or) i les malediccions que duren tota la zona no han entrat en aquesta versió: passen a la fase següent, amb les relíquies maleïdes.",
+    "Proves passades: 45 proves de regles (sis de noves), 65 recorreguts automàtics al navegador (set de nous) i la prova del joc dins l'APK.",
+    "Versió 0.012: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta."
    ],
-   "falta": [
-    "Esdeveniments amb decisió: un altar (canviar vida per una relíquia), una aposta (jugar-se l'or) i una sala maleïda (més premi a canvi d'una maledicció fins al final de la zona).",
-    "Sales de repte: netejar la sala en pocs torns o sense rebre cap cop, amb premi si ho aconsegueixes.",
-    "Algun secret: una paret esquerdada que s'obre a cops i amaga un tresor.",
-    "Proves de regles, recorreguts al navegador i partides automàtiques per comprovar que cap opció és sempre la bona."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/103-portes-noves.jpg",
+     "peu": "Les tres portes noves. A baix, què hi ha darrere de la porta on s'apunta"
+    },
+    {
+     "fitxer": "shots/98-repte.jpg",
+     "peu": "Repte: la condició es diu en entrar"
+    },
+    {
+     "fitxer": "shots/99-repte-superat.jpg",
+     "peu": "Repte superat: el premi"
+    },
+    {
+     "fitxer": "shots/100-sala-maleida.jpg",
+     "peu": "Sala maleïda: tots són campions"
+    },
+    {
+     "fitxer": "shots/96-altar.jpg",
+     "peu": "L'altar, guardat pels enemics"
+    },
+    {
+     "fitxer": "shots/97-altar-ofrenes.jpg",
+     "peu": "Amb la sala neta: les dues ofrenes"
+    },
+    {
+     "fitxer": "shots/101-secret.jpg",
+     "peu": "Un secret a la paret de la dreta"
+    },
+    {
+     "fitxer": "shots/102-secret-tocat.jpg",
+     "peu": "Després del primer cop"
+    },
+    {
+     "fitxer": "shots/104-peces-esdeveniments.png",
+     "peu": "Les peces noves, ampliades: l'altar (encès i apagat) i el secret (sencer i tocat)"
+    }
+   ]
   },
   {
    "nom": "Relíquies i combinacions",
    "versio": "0.013",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Més maneres de construir una partida, i que les combinacions es notin.",
-   "inclou": [
+   "fet": [
+    "Ja hi ha tres maneres noves d'aconseguir relíquies: el repte, la sala maleïda i l'altar (versió 0.012)."
+   ],
+   "falta": [
     "De 26 a unes 45 relíquies.",
     "Relíquies maleïdes: un avantatge fort amb un preu.",
-    "Conjunts que es potencien entre ells i una raresa llegendària."
-   ]
+    "Conjunts que es potencien entre ells i una raresa llegendària.",
+    "Una aposta: jugar-se l'or per una relíquia a cegues.",
+    "Malediccions que durin fins al final de la zona, a canvi de més premi.",
+    "Proves de regles, recorreguts al navegador i partides automàtiques per comprovar que cap relíquia trenca el joc."
+   ],
+   "captures": []
   },
   {
    "nom": "Quarta zona i caps amb fases",
@@ -575,7 +624,10 @@
      "Campions: ara es distingeixen pel contorn i la icona. Falta que el dibuix també canviï: planxes per al blindat, una metxa encesa per a l'explosiu i un rastre per al ràpid.",
      "Les fletxes de les envestides i el cor dels cops forts: dibuixar-los a tinta, amb el mateix traç que la resta.",
      "Murs i columnes: una versió per a cada zona (molsa i arrels al Pantà, pedra cremada i brases a la Brasa). Ara són de pedra grisa a tot arreu.",
-     "Columnes que s'esquerdin i caiguin quan un enemic gros s'hi estampa."
+     "Columnes que s'esquerdin i caiguin quan un enemic gros s'hi estampa.",
+     "L'altar i el secret: una versió per a cada zona, com els murs i les columnes.",
+     "L'altar: que la flama es faci petita i s'apagui a la vista quan s'hi fa l'ofrena, en lloc de canviar de cop.",
+     "Les sales maleïdes: un to violeta a la llum de la sala, perquè es notin abans de mirar els enemics."
     ]
    },
    {
@@ -624,7 +676,11 @@
      "Una relíquia que tregui profit dels campions (més premi, o que l'esclat de l'explosiu sigui més gran).",
      "Formes noves: una sala amb un pou gran al mig, un pont entre dos forats llargs, reixes que s'obren i es tanquen cada torn.",
      "Sales d'elit i de cap final amb forma pròpia (per exemple, una arena amb columnes per al Banyut).",
-     "Que els murs aturin els trets dels enemics (el raig de l'ull, l'escopinada del tritó), per poder-s'hi amagar."
+     "Que els murs aturin els trets dels enemics (el raig de l'ull, l'escopinada del tritó), per poder-s'hi amagar.",
+     "Més condicions per als reptes: matar un enemic concret l'últim, no trencar cap gerra, fer un rebot de vuit.",
+     "Que darrere de la paret esquerdada hi pugui haver una sala petita amb un cofre, i no només el tresor.",
+     "Una tercera ofrena a l'altar: or en lloc de vida.",
+     "Al marcador, avisar amb el color de la porta quan una sala té risc (repte, maleïda, altar)."
     ]
    },
    {
@@ -667,7 +723,8 @@
      "23 de desembre: fase 7 tancada, versió 0.008. La variant del Fanaler havia de bloquejar un cop, però hauria deixat els caps finals sense perill: ara carrega el llançament següent. La variant de l'Arna queda apuntada per a la fase d'equilibri.",
      "23 de desembre: fase 8 tancada, versió 0.009, amb els sis enemics nous. Els enemics d'elit i els avisos més llegibles passen a una fase pròpia (la 9, versió 0.010), i les fases següents corren un número de versió.",
      "23 de desembre: fase 9 tancada, versió 0.010, amb els campions. Havia de posar una icona sobre cada enemic per dir què farà; ho he canviat per avisos a terra (fletxes a les envestides, un cor als cops forts), perquè amb vuit enemics i les icones dels campions una icona més a cada cap embrutava la sala.",
-     "23 de desembre: fase 10 tancada, versió 0.011, amb les formes de sala. Els esdeveniments amb decisió i les sales de repte passen a una fase pròpia (la 11, versió 0.012), i les fases següents corren un número de versió."
+     "23 de desembre: fase 10 tancada, versió 0.011, amb les formes de sala. Els esdeveniments amb decisió i les sales de repte passen a una fase pròpia (la 11, versió 0.012), i les fases següents corren un número de versió.",
+     "23 de desembre: fase 11 tancada, versió 0.012, amb el repte, la sala maleïda, l'altar i el secret. L'altar ha passat de sala sense enemics a combat amb l'altar al mig, perquè com a sala lliure era sempre la millor porta. L'aposta i les malediccions de zona passen a la fase 12 (relíquies), que queda en curs."
     ]
    },
    {

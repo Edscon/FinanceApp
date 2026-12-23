@@ -524,6 +524,15 @@ export function heal(s, n) {
   return got;
 }
 
+// Vida que l'heroi dona per voluntat pròpia (a l'altar): no compta com a mal rebut i mai no el deixa a zero
+export function pay(s, n) {
+  const h = s.hero;
+  if (n <= 0 || h.hp <= n) return false;
+  h.hp -= n;
+  emit(s, { t: 'pay', n, x: h.x, y: h.y });
+  return true;
+}
+
 // Un enemic en cura un altre
 function mend(s, e, n) {
   if (!e.alive || e.hp >= e.maxHp) return 0;
@@ -586,7 +595,8 @@ function smash(s, p) {
   p.alive = false;
   const d = PROPS[p.type];
   const g = d.gold ? gain(s, randInt(s, d.gold[0], d.gold[1])) : 0;
-  emit(s, { t: 'smash', id: p.id, type: p.type, x: p.x, y: p.y, gold: g });
+  if (d.sparks) s.sparks += d.sparks;
+  emit(s, { t: 'smash', id: p.id, type: p.type, x: p.x, y: p.y, gold: g, sparks: d.sparks || 0 });
 }
 
 function boom(s, p) {
@@ -681,8 +691,14 @@ function stepFlight(s, dt) {
           boom(s, p);
         } else {
           if (c.v > 20) rebound(s, h.x - c.nx * h.r, h.y - c.ny * h.r, c, p.type, p.id);
+          if (d.hits && c.v > 20) {
+            // Paret esquerdada: cada cop de l'heroi l'obre una mica més
+            p.hp = (p.hp || d.hits) - 1;
+            if (p.hp <= 0) smash(s, p);
+            else emit(s, { t: 'crack', id: p.id, x: p.x, y: p.y, left: p.hp });
+          }
           if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
-          if (d.use && c.v > 4 && !(d.once && p.used)) {
+          if (d.use && c.v > 4 && !p.used && (!d.calm || s.cleared)) {
             if (d.heal && h.hp >= h.maxHp) {
               if (!sh.told) emit(s, { t: 'full', id: p.id, x: p.x, y: p.y });
               sh.told = true;

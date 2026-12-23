@@ -260,6 +260,9 @@ function enter(kind, test = false) {
   if (test && q.get('campio')) o.champ = q.get('campio');
   // ?forma=columnes (o illes, passadis) tria la forma de la sala; sense res, la sala de proves és oberta
   if (test) o.shape = q.get('forma') || 'oberta';
+  // ?secret=1 posa una paret esquerdada a la sala (sense res, a la sala de proves no n'hi ha); ?repte=net (o torns) tria la condició del repte
+  if (test) o.secret = q.get('secret') === '1';
+  if (test && q.get('repte')) o.challenge = q.get('repte');
   // Es desa la partida tal com és abans d'entrar: si l'aplicació es tanca, es reprèn al començament d'aquesta sala
   if (!test) SAVE.storeRun({ run, kind });
   MESTRIA.enterRoom(run);
@@ -300,7 +303,16 @@ function enter(kind, test = false) {
   }
   // Cada campió diu el seu tret en entrar a la sala
   for (const e of champs) later(0.5, () => e.alive && FX.num(g.fx, e.x, e.y - e.r - 15, TRAITS[e.trait].name, TRAITS[e.trait].color, 6.5));
+  // Sala de repte: la condició es diu en entrar i es va seguint a dalt de tot
+  g.challenge = r.spec.challenge ? { ...r.spec.challenge, lost: false } : null;
+  g.labelColor = null;
+  if (r.kind === 'maleida') {
+    g.label = `${r.zone.name} · sala maleïda`;
+    g.labelColor = '#c79bff';
+  }
   if (r.kind === 'cap') g.banner = { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
+  else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
+  else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: `Zona ${run.zone + 1} de ${RUN.ZONES.length}${run.level ? ` · fondària ${run.level}` : ''}`, t: 0, dur: 1.8, color: PAL.bone };
   setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   A.music(r.zone.theme, r.kind === 'cap');
@@ -375,6 +387,27 @@ function choose(luck, title) {
       run.gold += 12;
       run.earned += 12;
       g.goldPop = 1;
+    },
+  });
+}
+
+// Altar: s'hi deixa vida i es tria una relíquia. Es pot passar de llarg i tornar-hi mentre no s'hagi fet cap ofrena.
+function openAltar(id) {
+  const s = g.s;
+  const p = s.props.find((x) => x.id === id);
+  if (!p || p.used) return;
+  drag = null;
+  g.aim = null;
+  UI.altar({
+    offers: RUN.altarOffers(s.hero.hp),
+    onPick: (a) => {
+      if (!SIM.pay(s, a.cost)) return;
+      p.used = true;
+      busy++;
+      later(0.7, () => {
+        busy--;
+        choose(a.luck, 'Regal de l’altar');
+      });
     },
   });
 }
@@ -581,10 +614,38 @@ function onEvent(ev) {
       break;
     }
     case 'smash':
+      if (ev.type === 'esquerda') {
+        // El secret s'obre: runa, claror i el tresor que hi havia darrere
+        FX.chips(fx, ev.x, ev.y - 6, 16, '#8f8b96', 130);
+        FX.dust(fx, ev.x, ev.y, 10, '#8f8b96', 44);
+        FX.sparks(fx, ev.x, ev.y - 8, 22, PAL.gold, 150);
+        FX.ring(fx, ev.x, ev.y - 6, 5, 30, PAL.gold, 0.45, 2);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.shake(fx, 3);
+        FX.num(fx, Math.max(26, Math.min(RW - 26, ev.x)), ev.y - 24, 'Secret', PAL.gold, 7.5);
+        if (ev.sparks) FX.num(fx, Math.max(26, Math.min(RW - 26, ev.x)), ev.y - 12, `+${ev.sparks}`, PAL.spirit, 6.5);
+        drop(ev.x, ev.y - 6, ev.gold);
+        break;
+      }
       FX.chips(fx, ev.x, ev.y - 3, 9, PAL.rust, 90);
       FX.dust(fx, ev.x, ev.y, 5, '#a08070', 30);
       FX.shake(fx, 1);
       drop(ev.x, ev.y - 3, ev.gold);
+      break;
+    case 'crack':
+      animOf(v, ev.id).sqv = 7;
+      FX.chips(fx, ev.x, ev.y - 6, 8, '#8f8b96', 100);
+      FX.dust(fx, ev.x, ev.y, 6, '#8f8b96', 36);
+      FX.sparks(fx, ev.x, ev.y - 8, 8, PAL.gold, 90);
+      FX.shake(fx, 1.6);
+      FX.num(fx, Math.max(26, Math.min(RW - 26, ev.x)), ev.y - 22, 'S’esquerda', PAL.pale, 5.5);
+      break;
+    case 'pay':
+      // Ofrena a l'altar: la vida se'n va cap a la pedra
+      animOf(v, 0).flash = 0.6;
+      FX.sparks(fx, ev.x, ev.y - 6, 14, '#ff5a6e', 110);
+      FX.ring(fx, ev.x, ev.y, 4, 22, '#ff5a6e', 0.35, 1.8);
+      FX.num(fx, ev.x, ev.y - 22, ev.n === 2 ? '−1 cor' : `−${ev.n / 2} cors`, '#ff8a94', 6.5);
       break;
     case 'boom': {
       FX.ring(fx, ev.x, ev.y, 4, ev.r, '#ff8a4a', 0.34, 2.4);
@@ -873,6 +934,15 @@ function onEvent(ev) {
         FX.ring(fx, ev.x, ev.y - 6, 5, 36, PAL.spirit, 0.5, 2);
         fx.rings[fx.rings.length - 1].light = true;
         FX.sparks(fx, ev.x, ev.y - 10, 22, PAL.spiritHot, 120);
+      } else if (ev.kind === 'altar') {
+        brake(s);
+        if (!blocked()) {
+          busy++;
+          later(0.32, () => {
+            busy--;
+            openAltar(ev.id);
+          });
+        }
       } else if (ev.kind === 'botiga') {
         brake(s);
         if (!blocked()) {
@@ -915,7 +985,14 @@ function onEvent(ev) {
         break;
       }
       g.banner = { text: 'Sala neta', t: 0, dur: 1.15, color: PAL.spiritHot };
-      const rw = RUN.rewardOf(run, s.kind);
+      // Sala de repte: només hi ha premi si s'ha complert la condició
+      let won = true;
+      if (g.challenge) {
+        won = !g.challenge.lost && RUN.challengeDone(g.challenge, { turns: s.turn, hurt: s.stats.hurt });
+        g.challenge.done = won;
+        g.banner = won ? { text: 'Repte superat', t: 0, dur: 1.3, color: PAL.gold } : { text: 'Sala neta', sub: 'El repte s’ha perdut', t: 0, dur: 1.5, color: PAL.pale };
+      }
+      const rw = RUN.rewardOf(run, s.kind, won);
       if (rw) {
         if (rw.sparks) {
           s.sparks += rw.sparks;
@@ -925,7 +1002,7 @@ function onEvent(ev) {
         busy++;
         later(1.2, () => {
           busy--;
-          choose(rw.luck, s.kind === 'cap' ? 'Botí del guardià' : 'Tria una relíquia');
+          choose(rw.luck, s.kind === 'cap' ? 'Botí del guardià' : s.kind === 'repte' ? 'Premi del repte' : 'Tria una relíquia');
         });
       }
       break;
@@ -1034,6 +1111,12 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 // ---------- Bucle ----------
 
 function hintOf(s) {
+  // Apuntant a una porta, es diu què hi ha darrere
+  if (g.aim && g.mode === 'run' && s.phase === 'clear' && !blocked()) {
+    const hit = g.aim.pv && g.aim.pv.hit;
+    const d = hit && hit.door != null ? s.doors.find((x) => x.id === hit.door) : null;
+    return (d && RUN.KINDS[d.kind] && RUN.KINDS[d.kind].hint) || '';
+  }
   if (blocked() || g.aim || g.mode === 'camp') return '';
   if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : s.turn <= 2 ? g.tip : '';
   if (s.phase === 'flight') return ses.skills < 2 && ses.shots < 6 && !s.shot.used && !s.hero.braking && !s.cleared ? (s.hero.alt ? HEROES[s.hero.type].alt : HEROES[s.hero.type]).tap : '';
@@ -1042,6 +1125,7 @@ function hintOf(s) {
     if (p && p.type === 'cofre') return 'Llança’t contra el cofre per obrir-lo';
     if (p && p.type === 'font' && s.hero.hp < s.hero.maxHp) return 'Llança’t contra la font per curar-te';
     if (p && p.type === 'mercader' && !g.stock) return 'Llança’t contra el mercader per comprar';
+    if (p && p.type === 'altar') return 'Llança’t contra l’altar per fer-hi una ofrena';
     return s.doors.length && ses.doors < 4 ? 'Llança’t per una porta per continuar' : '';
   }
   return '';
@@ -1165,6 +1249,18 @@ function tick(dt) {
   } else if (g.fade > 0 && !g.exiting) g.fade = Math.max(0, g.fade - dt / 0.4);
   g.goldShown = run ? Math.max(0, run.gold - ses.pending) : 0;
   g.hint = hintOf(g.s);
+  // Sala de repte: el rètol de dalt diu com va i avisa quan es perd
+  if (g.challenge && g.mode === 'run') {
+    const ch = g.challenge;
+    const s = g.s;
+    if (!ch.lost && !s.cleared && (ch.kind === 'net' ? s.stats.hurt > 0 : s.turn > ch.n)) {
+      ch.lost = true;
+      A.play('deny');
+      FX.num(g.fx, s.hero.x, s.hero.y - 26, 'Repte perdut', '#ff8a6a', 7);
+    }
+    g.label = ch.lost ? 'Repte perdut' : ch.done ? 'Repte superat' : ch.kind === 'net' ? 'Repte · sense perdre vida' : `Repte · torn ${Math.min(s.turn, ch.n)} de ${ch.n}`;
+    g.labelColor = ch.lost ? 'rgba(255,138,106,0.85)' : PAL.gold;
+  }
   // Gest d'ajuda fins al primer llançament del jugador
   g.demo = ses.shots === 0 && save.stats.runs === 0 && !drag && !blocked() && !g.hideHero && (g.s.phase === 'aim' || (g.mode === 'camp' && g.s.phase === 'clear'));
   if (g.banner) {
