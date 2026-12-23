@@ -33,6 +33,8 @@ export const ZONES = [
   { id: 'cripta', name: 'Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3], ['guardia', 1, 3, 1], ['taut', 0.9, 4, 1]], elite: 'banyut', boss: 'campana', adds: 'rata', feat: { spikes: [0, 2] } },
   { id: 'pantà', name: 'Pantà', theme: 'pantà', hp: 1.5, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2], ['mosquit', 1.8, 1, 3], ['trito', 1.6, 2, 3]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', feat: { bumpers: [1, 2], spikes: [0, 1] } },
   { id: 'brasa', name: 'Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', feat: { lava: [1, 2], spikes: [0, 1] } },
+  // `reflex` va sense màxim: la sala necessita algú sense límit per poder respectar els màxims dels altres (vegeu combatRoom)
+  { id: 'geoda', name: 'Geoda', theme: 'geoda', hp: 2.9, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', feat: { drusa: [1, 2], spikes: [0, 1] } },
 ];
 
 // Tipus de sala. `hint` és el que es diu de cada porta quan s'hi apunta (curt: ha de cabre en una línia).
@@ -166,7 +168,7 @@ export function traitsFor(type) {
 // Cap a les dues primeres sales de la Cripta; més sovint com més avall.
 export function champOdds(run) {
   if (run.zone === 0 && run.step <= 2) return { p: 0, max: 0 };
-  return { p: [0.06, 0.12, 0.18][Math.min(run.zone, 2)] + 0.03 * run.level, max: (run.zone === 0 ? 1 : 2) + (run.level >= 3 ? 1 : 0) };
+  return { p: [0.06, 0.12, 0.18, 0.22][Math.min(run.zone, 3)] + 0.03 * run.level, max: (run.zone === 0 ? 1 : 2) + (run.level >= 3 ? 1 : 0) };
 }
 function champions(run, spec, seed, forced) {
   const R = rng(seed * 31 + 11); // generador propi: no mou la resta de la partida
@@ -198,6 +200,7 @@ const SHAPE_ODDS = [
   { oberta: 3, columnes: 2.6, passadis: 2, illes: 0.6 },
   { oberta: 3, illes: 3, columnes: 1, passadis: 1 },
   { oberta: 2.4, columnes: 2, illes: 2, passadis: 2 },
+  { oberta: 2.2, columnes: 2.4, passadis: 2, illes: 1.6 },
 ];
 export function shapeOf(run, seed) {
   if (run.zone === 0 && run.step <= 1) return 'oberta';

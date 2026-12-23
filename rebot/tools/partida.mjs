@@ -90,7 +90,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt);
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
-  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], byZone: [0, 0, 0].map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
+  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], byZone: RUN.ZONES.map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
   let kind = 'combat';
   for (let guard = 0; guard < 60; guard++) {
     const r = RUN.enterRoom(run, kind);

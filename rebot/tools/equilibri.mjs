@@ -128,22 +128,20 @@ const med = (xs) => {
 
 export function row(name, rs) {
   const won = rs.filter((r) => r.won).length;
-  const z = [0, 1, 2].map((i) => {
+  const z = ZONES.map((_, i) => {
     const rooms = rs.reduce((a, r) => a + r.byZone[i].rooms, 0);
     return rooms ? (rs.reduce((a, r) => a + r.byZone[i].hurt, 0) / rooms).toFixed(1) : '  -';
   });
-  const reach = [2, 3].map((k) => pct(rs.filter((r) => r.zone >= k || r.won).length, rs.length));
+  const reach = ZONES.slice(1).map((_, i) => i + 2).map((k) => pct(rs.filter((r) => r.zone >= k || r.won).length, rs.length));
   const died = {};
   for (const r of rs) if (!r.won) died[`${r.zone}.${r.step}`] = (died[`${r.zone}.${r.step}`] || 0) + 1;
   const worst = Object.entries(died).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k}×${v}`).join(' ');
   // Caps finals, per zona: torns de mitjana / mig cors perduts / % de morts
-  const capT = [0, 1, 2]
-    .map((zi) => {
-      const cs = rs.flatMap((r) => r.caps).filter((c) => c.z === zi);
-      return cs.length ? `${avg(cs, (c) => c.turns).toFixed(0)}/${avg(cs, (c) => c.hurt).toFixed(1)}/${Math.round(100 * avg(cs, (c) => (c.dead ? 1 : 0)))}%` : '-';
-    })
-    .join(' ');
-  console.log(`${name.padEnd(26)} ${pct(won, rs.length)}  ${reach[0]}  ${reach[1]}  ${avg(rs, (r) => r.rooms).toFixed(1).padStart(5)}  ${avg(rs, (r) => r.sparks).toFixed(0).padStart(4)}   ${z.join(' ')}   ${capT.padEnd(34)} ${worst}`);
+  const capT = ZONES.map((_, zi) => {
+    const cs = rs.flatMap((r) => r.caps).filter((c) => c.z === zi);
+    return cs.length ? `${avg(cs, (c) => c.turns).toFixed(0)}/${avg(cs, (c) => c.hurt).toFixed(1)}/${Math.round(100 * avg(cs, (c) => (c.dead ? 1 : 0)))}%` : '-';
+  }).join(' ');
+  console.log(`${name.padEnd(26)} ${pct(won, rs.length)}  ${reach.join('  ')}  ${avg(rs, (r) => r.rooms).toFixed(1).padStart(5)}  ${avg(rs, (r) => r.sparks).toFixed(0).padStart(4)}   ${z.join(' ')}   ${capT.padEnd(11 * ZONES.length + 1)} ${worst}`);
   return { name, win: won / rs.length, sparks: avg(rs, (r) => r.sparks), rooms: avg(rs, (r) => r.rooms) };
 }
 
@@ -170,7 +168,8 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
   });
   const res = await runAll(jobs);
   console.log(`${N} partides per cas, ${C} carreres per jugador, en ${((Date.now() - t0) / 1000).toFixed(0)} s\n`);
-  console.log(`${'cas'.padEnd(26)} guanya  zona2  zona3  sales  esp.   mal/sala z1 z2 z3   caps: torns/mal/morts per zona      on mor més`);
+  const zs = ZONES.map((_, i) => i + 1);
+  console.log(`${'cas'.padEnd(26)} guanya  ${zs.slice(1).map((i) => `zona${i}`).join('  ')}  sales  esp.   mal/sala ${zs.map((i) => `z${i}`).join(' ')}   ${'caps: torns/mal/morts per zona'.padEnd(11 * ZONES.length + 1)} on mor més`);
   const problems = [];
   const seen = {};
   cases.forEach((c, k) => {

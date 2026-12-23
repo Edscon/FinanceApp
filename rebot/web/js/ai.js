@@ -155,6 +155,56 @@ function rows(api, odd) {
   return zones;
 }
 
+// ---------- Miralls (Geoda) ----------
+// Un enemic amb mirall desa a `mem.mir` l'angle cap on el té girat i a `mem.arc` l'amplada que tapa.
+
+// Té el mirall alçat ara mateix? Atordit, obert o canviant de fase, el porta abaixat
+export function mirrored(e) {
+  return e.alive && e.mem.mir != null && e.stun <= 0 && !e.open && !e.ward;
+}
+
+// El cop li ve de cara, contra el mirall? (nx, ny) va de l'enemic cap a l'heroi
+export function glances(e, nx, ny) {
+  if (!mirrored(e)) return false;
+  let d = Math.abs(Math.atan2(ny, nx) - e.mem.mir) % TAU;
+  if (d > Math.PI) d = TAU - d;
+  return d < e.mem.arc / 2;
+}
+
+// Raig que rebota a les parets: una franja per tram, cadascuna comença on acaba l'anterior. L'última fa `max` com a molt.
+function bounceRay(e, api, ang, hw, max, bounces) {
+  const zones = [];
+  let x = e.x;
+  let y = e.y;
+  let a = ang;
+  for (let i = 0; i <= bounces; i++) {
+    const reach = wallDist(x, y, a, api);
+    zones.push({ shape: 'band', x: x - e.x, y: y - e.y, ang: a, len: i < bounces ? reach : clamp(reach, 18, max), hw, follow: true });
+    x += Math.cos(a) * reach;
+    y += Math.sin(a) * reach;
+    // Les parets de costat giren l'angle en horitzontal; les de dalt i de baix, en vertical; un racó, totes dues coses
+    const side = x < 1 || x > api.RW - 1;
+    const end = y < 1 || y > api.RH - 1;
+    a = side && end ? a + Math.PI : side ? Math.PI - a : -a;
+    x = clamp(x, 0, api.RW);
+    y = clamp(y, 0, api.RH);
+  }
+  return zones;
+}
+
+// Un pas cap al mig de la sala (o cap a l'alçada `cy`), per no quedar-se d'esquena a la paret
+function inward(e, s, api, max, cy = api.RH / 2) {
+  const dx = api.RW / 2 - e.x;
+  const dy = cy - e.y;
+  const d = hyp(dx, dy);
+  if (d < 4) return null;
+  const k = Math.min(max, d) / d;
+  return api.spot(s, e, e.x + dx * k, e.y + dy * k);
+}
+
+// Rebots del darrer llançament de l'heroi, sense comptar els que ja portava en sortir
+const echoes = (s, max) => (s.shot ? clamp(s.shot.rebots - (s.shot.base || 0), 0, max) : 0);
+
 export const AI = {
   // Rata: salta cap a l'heroi i mossega tot el que té a prop.
   rata: {
@@ -392,6 +442,69 @@ export const AI = {
     },
   },
 
+  // ---------- Geoda ----------
+
+  // Mirall: s'acosta amb el mirall girat cap a tu i empeny. El cop de cara hi rellisca (vegeu `front` a data.js):
+  // cal picar-lo pels costats o per darrere, de carambola.
+  // Mirall major (elit): envesteix fins a la paret amb el mirall al davant i s'hi queda clavat un torn, sense mirall;
+  // si l'envestida no t'ha tocat, a més queda atordit.
+  mirall: {
+    move: (e, s, api) => (e.r > 9 ? (e.mem.k % 2 === 0 ? approach(e, s, api, 30, 0.2) : null) : approach(e, s, api, 26, 0.3)),
+    plan(e, s, api) {
+      const h = s.hero;
+      e.mem.arc = 2.44;
+      e.mem.mir = Math.atan2(h.y - e.y, h.x - e.x);
+      if (e.r <= 9) return { kind: 'shove', dmg: 1, zones: [band(e.mem.mir, 30, 9)] };
+      e.mem.k = (e.mem.k || 0) + 1;
+      if (e.mem.k % 2) return charge(e, s, api, 10, 400, 2);
+      e.mem.mir = null;
+      return e.mem.spent ? open() : { kind: 'rest' };
+    },
+    strike(e, s, api, hit) {
+      if (e.intent.kind !== 'charge') return;
+      dash(e, s, api);
+      e.mem.spent = !hit;
+    },
+  },
+
+  // Prisma: no es mou. Dos torns seguits dispara un raig cap on ets, que rebota un cop a la paret; el tercer descansa.
+  prisma: {
+    plan(e, s, api) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      if (e.mem.k % 3 === 0) return { kind: 'rest' };
+      return { kind: 'glint', dmg: 1, zones: bounceRay(e, api, Math.atan2(s.hero.y - e.y, s.hero.x - e.x), 5, 140, 1) };
+    },
+  },
+
+  // Reflex: s'acosta i mossega. Quan el toques i no mor, salta al punt emmirallat de l'altra banda de la sala
+  // (vegeu `mirrorSpot` a sim.js) i la mossegada va amb ell. Si allà no hi ha lloc, no salta.
+  reflex: {
+    move: (e, s, api) => approach(e, s, api, 30),
+    plan: () => bite(20),
+    hurt(e, s, api, src) {
+      if (src === 'hero') e.mem.leap = 1;
+    },
+    // Es crida quan l'heroi ja ha acabat de xocar amb tothom (vegeu heroVsEnemies a sim.js)
+    after(e, s, api) {
+      const p = api.mirrorSpot(s, e);
+      if (!p) return;
+      const x0 = e.x;
+      const y0 = e.y;
+      e.x = p[0];
+      e.y = p[1];
+      e.vx = e.vy = 0;
+      api.emit(s, { t: 'leap', id: e.id, x0, y0, x1: e.x, y1: e.y });
+    },
+  },
+
+  // Diapasó: no es mou. Canta un cercle que és més gros com més rebots ha fet el teu darrer llançament.
+  diapaso: {
+    plan(e, s) {
+      const n = echoes(s, 8);
+      return { kind: 'sing', dmg: 1, n, zones: [circle(20 + 7 * n)] };
+    },
+  },
+
   // ---------- Caps finals ----------
 
   // Campana Vella: toc curt (a prop), toc llarg (lluny), crida ratpenats i envesteix.
@@ -559,6 +672,64 @@ export const AI = {
         for (let d = 14; d < len - 16; d += 27) fire(s, api, x0 + ((e.x - x0) * d) / len, y0 + ((e.y - y0) * d) / len, 12);
       } else if (it.kind === 'summon') summon(e, s, api, it.what, it.n, 6);
       else if (it.kind === 'rain') for (const z of zones) fire(s, api, z.x, z.y, 13, 5);
+    },
+  },
+
+  // Mirallera: porta un mirall que para els cops de cara. Raig amb un rebot, cant (més gros com més has rebotat) i
+  // envestida fins a la paret, on queda clavada un torn sense mirall; si l'envestida no t'ha tocat, a més queda atordida.
+  // Segona fase (esberlada): el mirall tapa més i no l'abaixa mai. Raig amb dos rebots, cant, envestida amb rebot i un torn
+  // per recompondre's. Cada llançament que la toca per darrere li esquerda el mirall; amb prou esquerdes es trenca:
+  // perd l'atac que preparava i queda atordida fins que acaba el torn següent.
+  mirallera: {
+    move(e, s, api) {
+      const k = (e.mem.k || 0) % 4;
+      if (e.phase !== 2) return k === 0 ? inward(e, s, api, 45, 110) : null;
+      return k === 3 && !e.open && !e.mem.broken ? inward(e, s, api, 45) : null;
+    },
+    plan(e, s, api) {
+      const h = s.hero;
+      const two = e.phase === 2;
+      e.mem.arc = two ? 3.49 : 2.44;
+      if (two && e.mem.broken) {
+        // Mirall trencat: un torn atordida. Després el refà i segueix el cicle sense repetir l'atac que ha perdut
+        e.mem.broken = false;
+        e.mem.mir = null;
+        return open();
+      }
+      e.mem.k = (e.mem.k || 0) + 1;
+      const k = e.mem.k % 4;
+      const aim = Math.atan2(h.y - e.y, h.x - e.x);
+      e.mem.mir = aim;
+      if (k === 1) return { kind: 'glint', dmg: two ? 2 : 1, zones: bounceRay(e, api, aim, 7, two ? 120 : 150, two ? 2 : 1) };
+      if (k === 2) {
+        const n = echoes(s, 6);
+        return { kind: 'sing', dmg: two ? 2 : 1, n, zones: [circle((two ? 40 : 34) + 6 * n)] };
+      }
+      if (two) return k === 3 ? rebound(e, s, api, 13, 2) : { kind: 'rest' };
+      if (k === 3) return charge(e, s, api, 12, 400, 2);
+      // Clavada a la paret: sense mirall
+      e.mem.mir = null;
+      return e.mem.spent ? open() : { kind: 'rest' };
+    },
+    strike(e, s, api, hit) {
+      const it = e.intent;
+      if (it.kind === 'rebound') dash2(e, s, api);
+      if (it.kind !== 'charge') return;
+      dash(e, s, api);
+      e.mem.spent = !hit;
+    },
+    // A la segona fase, un cop de l'heroi que no topa amb el mirall l'esquerda (un cop per llançament)
+    hurt(e, s, api, src, dmg, nx, ny) {
+      if (e.phase !== 2 || src !== 'hero' || !mirrored(e) || glances(e, nx, ny) || e.mem.shotAt === s.stats.shots) return;
+      e.mem.shotAt = s.stats.shots;
+      e.mem.cracks = (e.mem.cracks || 0) + 1;
+      const left = ENEMIES[e.type].phase2.cracks - e.mem.cracks;
+      if (left > 0) return void api.emit(s, { t: 'fissure', id: e.id, x: e.x, y: e.y, left });
+      e.mem.broken = true;
+      e.mem.cracks = 0;
+      e.intent = open();
+      e.open = true;
+      api.emit(s, { t: 'break', id: e.id, x: e.x, y: e.y });
     },
   },
 };

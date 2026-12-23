@@ -23,6 +23,11 @@ export const PAL = {
   steel: '#a9c0d6', // l'escut del guardià
   balm: '#8fe07a', // el foc que cura
   balmHot: '#f2ffd8',
+  amethyst: '#d9a0ff', // la llum lila de la Geoda
+  amethystHot: '#f6e9ff',
+  magenta: '#ff6fd8', // nuclis petits: la drusa i el Reflex
+  magentaHot: '#ffd3f4',
+  glass: '#aeb6d6', // vidre fred dels miralls
 };
 
 const L = 0.62; // gruix del contorn principal
@@ -72,19 +77,19 @@ function eyes(c, x1, y1, x2, y2, r = 0.62, tilt = 0.3) {
   ember(c, x2, y2, r, PAL.spirit, { hot: PAL.spiritHot, slit: 0.62, tilt: -tilt, halo: 3.4 });
 }
 // Ull mig cluc: la parpella tapa la part de dalt de la llum (mirada de murri, o d'ull tocat)
-function lidEye(c, x, y, r, s, cut = 0.25, slope = 0) {
-  glow(c, x, y + r * 0.2, r * 2.7, PAL.spirit, 0.5);
+function lidEye(c, x, y, r, s, cut = 0.25, slope = 0, color = PAL.spirit, hot = PAL.spiritHot) {
+  glow(c, x, y + r * 0.2, r * 2.7, color, 0.5);
   c.save();
   c.translate(x, y);
   c.rotate(slope);
   c.beginPath();
   c.rect(-r * 2, -r * cut, r * 4, r * 3);
   c.clip();
-  c.fillStyle = PAL.spirit;
+  c.fillStyle = color;
   c.beginPath();
   c.ellipse(0, 0, r, r * 0.78, 0, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = PAL.spiritHot;
+  c.fillStyle = hot;
   c.beginPath();
   c.ellipse(-r * 0.1, r * 0.14, r * 0.5, r * 0.38, 0, 0, Math.PI * 2);
   c.fill();
@@ -1222,6 +1227,295 @@ function espinosDraw(c, s, out) {
   }
 }
 
+// ---------- Enemics de la Geoda ----------
+// Regla de la zona: el mirall (o el vidre) va al davant, fred i apagat, i la llum pròpia a l'esquena, que és per on s'han de picar.
+const GEODA = '#3a3350'; // cos fosc
+const GEODA2 = '#595475'; // caps i mans: més grisos, perquè no es fonguin amb el terra lila
+const AMET = '#6c58a6'; // cristall d'ametista
+const AMET2 = '#ab92e0'; // les cares i les puntes clares
+const VIDRE = '#8089a6'; // el vidre, a l'ombra
+
+// Gira una llista de punts al voltant de (cx, cy)
+function turn(P, cx, cy, a) {
+  const co = Math.cos(a);
+  const si = Math.sin(a);
+  return P.map(([x, y, k]) => [cx + (x - cx) * co - (y - cy) * si, cy + (x - cx) * si + (y - cy) * co, k]);
+}
+// Polígon de color pla (dins d'un `form`)
+function pla(c, P, color) {
+  c.fillStyle = color;
+  trace(c, P, true);
+  c.fill();
+}
+
+// Agulla d'ametista, de dues cares i punta clara: `a` és la inclinació (0, dreta amunt), `h` la llargada i `w` la mitja amplada
+function agulla(c, s, bx, by, a, h, w) {
+  const dx = Math.sin(a);
+  const dy = -Math.cos(a);
+  const P = (t, u, sharp = 1) => [bx + dx * h * t - dy * w * u, by + dy * h * t + dx * w * u, sharp];
+  form(c, [P(0, -1), P(0.72, -0.92), P(1, 0), P(0.72, 0.92), P(0, 1)], { fill: AMET, line: L * 0.95, seed: s, shade: 0.12, light: 0 }, () => {
+    pla(c, [P(-0.1, 0), P(1.1, 0), P(0.72, 2), P(-0.1, 2)], 'rgba(12,9,18,0.3)');
+    pla(c, [P(0.72, -2), P(1.2, 0), P(0.72, 2), P(0.6, 0)], withAlpha(PAL.amethystHot, 0.62));
+    lit(c, [P(0.05, -0.8), P(0.7, -0.75)], AMET2, 0.4, 0.7);
+  });
+  stroke(c, [P(0.04, 0, 0), P(0.97, 0, 0)], { w: 0.3, seed: s + 20, alpha: 0.55, taper: false });
+}
+
+// Volves de llum que pugen; canvien de lloc d'un fotograma a l'altre
+function volves(c, s, list, color, hot) {
+  list.forEach(([x, y, r], i) => {
+    const k = (s + i) % 3;
+    ember(c, x + (k - 1) * 0.25, y - k * 0.45, r, color, { hot, halo: 4 });
+  });
+}
+
+// Mirall oval: marc de ferro fosc i vidre fred i apagat, amb un reflex blanc fi de biaix
+function mirallOval(c, s, cx, cy, rx, ry, rot = 0, marc = 1.1) {
+  const o = (k, m) => turn(oval(cx, cy, rx - m, ry - m * 1.1, s + k, 0.02, 14), cx, cy, rot);
+  form(c, o(0, 0), { fill: '#4c4a62', line: L * 1.1, seed: s, shade: 0.3, light: 0.08 }, () => {
+    c.translate(cx, cy);
+    c.rotate(rot);
+    lit(c, [[-rx * 0.5, -ry * 0.8], [-rx * 0.9, -ry * 0.1], [-rx * 0.72, ry * 0.5]], '#a9a7c4', 0.5, 0.6);
+  });
+  form(c, o(1, marc), { fill: VIDRE, line: D * 1.1, seed: s + 1, shade: 0.15, light: 0 }, () => {
+    c.translate(cx, cy);
+    c.rotate(rot);
+    pla(c, [[-rx, ry * 0.1], [rx, -ry * 0.36], [rx, ry], [-rx, ry]], 'rgba(12,9,18,0.3)');
+    pla(c, [[-rx, -ry * 0.28], [rx, -ry * 0.74], [rx, -ry * 1.02], [-rx, -ry * 0.56]], withAlpha(PAL.glass, 0.75));
+    lit(c, [[-rx * 0.44, -ry * 0.1], [rx * 0.48, -ry * 0.45]], '#ffffff', 0.5, 0.95);
+    lit(c, [[-rx * 0.36, ry * 0.14], [rx * 0.1, -ry * 0.03]], '#ffffff', 0.3, 0.75);
+  });
+  // Reblons del marc, a dalt i a baix
+  for (const k of [-1, 1]) {
+    const [[x, y]] = turn([[cx, cy + k * (ry - marc / 2)]], cx, cy, rot);
+    shape(c, oval(x, y, marc / 3, marc / 3, s + 5 + k, 0, 6), { fill: '#b9b6c9', line: 0, shade: 0, light: 0, hatch: 0 });
+  }
+}
+
+// Mirall: un follet rodó que treu el cap per damunt d'un mirall més alt que ell. El fanalet, a l'esquena.
+// `low`: atordit, amb el mirall caigut contra les cames i el cos al descobert
+function mirallDraw(c, s, low) {
+  const fl = 1 + ((s % 3) - 1) * 0.1;
+  // Fanalet penjat d'un ganxo, a l'esquena
+  const ganxo = [[-3.4, -10.2], [-6.6, -12.4], [-9.1, -13.5], [-9.8, -12.3]];
+  stroke(c, ganxo, { w: 1.5, seed: s + 1, taper: false });
+  stroke(c, ganxo, { w: 0.65, seed: s + 1, color: '#8d8aa6', taper: false });
+  shape(c, [[-11.6, -10.8, 1], [-9.8, -12.3, 1], [-8, -10.8, 1]], { fill: '#3d3a4e', line: D, seed: s + 2, shade: 0.25, light: 0.2, hatch: 0 });
+  shape(c, [[-11.2, -10.8, 1], [-8.4, -10.8, 1], [-8.2, -6.9, 1], [-11.4, -6.9, 1]], { fill: '#2a1f3d', line: D, seed: s + 3, shade: 0, light: 0, hatch: 0 });
+  glow(c, -9.8, -8.8, 3, PAL.amethyst, 0.85);
+  flame(c, -9.8, -8.5, 1.75 * fl, PAL.amethyst, PAL.amethystHot);
+  stroke(c, [[-11.3, -10.8], [-11.5, -6.9]], { w: 0.4, seed: s + 4, taper: false });
+  stroke(c, [[-8.3, -10.8], [-8.1, -6.9]], { w: 0.4, seed: s + 5, taper: false });
+  shape(c, [[-11.9, -7, 1], [-7.7, -7, 1], [-8.3, -6, 1], [-11.3, -6, 1]], { fill: '#3d3a4e', line: D, seed: s + 6, shade: 0.3, hatch: 0 });
+  volves(c, s, [[-11.7, -13.9, 0.2], [-7.8, -15.3, 0.16]], PAL.amethyst, PAL.amethystHot);
+  // Peus
+  shape(c, oval(-2.8, -0.1, 2.1, 1.15, s + 7, 0.05, 8), { fill: '#221d30', line: D, seed: s + 7, shade: 0.3, hatch: 0 });
+  shape(c, oval(2.1, -0.1, 2.1, 1.15, s + 8, 0.05, 8), { fill: '#221d30', line: D, seed: s + 8, shade: 0.3, hatch: 0 });
+  // Cos curt i rodó, amb la panxa més clara
+  form(c, [[-5.4, -0.8, 1], [-6.1, -5.4], [-5, -10], [0, -11.2], [4.8, -10], [5.6, -5.4], [5, -0.8, 1]], { fill: GEODA, line: L * 1.1, seed: s + 9, shade: 0.2, light: 0.05 }, () => {
+    pla(c, curve([[-2.2, -0.2], [-3, -4.4], [-0.8, -8], [2.8, -8], [4.4, -4.4], [3.8, -0.2]], true), '#686285');
+    dark(c, [[2, -12], [7, -12], [7, 0], [2.6, 0], [3.4, -6]], 0.26);
+    dark(c, [[-7, -12], [7, -12], [7, -8.6], [0, -7.4], [-7, -8.6]], 0.3);
+    lit(c, [[-5, -9.8], [-6, -5.4], [-5.3, -1.2]], PAL.amethyst, 1.5, 0.6);
+  });
+  hatch(c, 2.4, -3.6, 3, 2, s + 50, 0.85, 0.45);
+  // Corretja del fanalet, amb la sivella
+  stroke(c, [[-5.2, -9.4], [-1, -6.4], [3.6, -4.2]], { w: 1.25, seed: s + 10, taper: false });
+  stroke(c, [[-5.2, -9.4], [-1, -6.4], [3.6, -4.2]], { w: 0.55, seed: s + 10, color: '#7d7696', taper: false });
+  shape(c, oval(-1.2, -6.5, 0.6, 0.6, s + 15, 0.04, 6), { fill: '#b9b6c9', line: 0.25, seed: s + 15, shade: 0.1, hatch: 0 });
+  // Cresta de tres agulles d'ametista, fins al clatell
+  agulla(c, s + 11, -5.6, -18.2, -1, 5.4, 1.5);
+  agulla(c, s + 12, -3.6, -20.4, -0.5, 5.2, 1.6);
+  agulla(c, s + 14, -1.1, -21.6, -0.06, 3.4, 1.3);
+  // Cap gros
+  form(c, [[-6.9, -12.6], [-7.3, -16.6], [-5.6, -20.6], [-1.4, -22.6], [3, -22], [6, -19.2], [6.9, -15.4], [6, -11.8], [2.4, -10.2], [-3, -10.2]], { fill: GEODA2, line: L * 1.1, seed: s + 13, shade: 0.2, light: 0.08 }, () => {
+    dark(c, [[3.6, -24], [8, -24], [8, -9], [2.8, -9], [4.8, -15]], 0.22);
+    dark(c, [[-8, -13.2], [0, -12.4], [8, -13.2], [8, -9], [-8, -9]], 0.22);
+    lit(c, [[-3.4, -21.6], [-6, -19.6], [-7, -16.4], [-6.6, -12.8]], PAL.amethyst, 1.6, 0.6);
+  });
+  stroke(c, [[-4.6, -14.4], [-5, -12.6]], { w: 0.34, seed: s + 16, alpha: 0.5 });
+  stroke(c, [[-3.4, -13.6], [-3.6, -12.2]], { w: 0.34, seed: s + 18, alpha: 0.5 });
+  if (low) {
+    // Mirall caigut, recolzat a les cames
+    mirallOval(c, s + 40, 7.6, -4.3, 4.3, 6, -1);
+    shape(c, oval(2.9, -7.3, 1.45, 1.35, s + 20, 0.06, 8), { fill: GEODA2, line: D, seed: s + 20, shade: 0.25, light: 0.15, hatch: 0 });
+    // Cara d'esglai: els ulls ben oberts
+    for (const [x, r] of [[0.5, 1.55], [4.6, 1.4]]) {
+      shape(c, oval(x, -16.6, r, r * 1.1, s + 30 + x, 0.04, 9), { fill: '#16121f', line: 0.3, seed: s + 30 + x, shade: 0, light: 0, hatch: 0 });
+      ember(c, x + 0.25, -16.5, r * 0.5, PAL.amethyst, { hot: PAL.amethystHot, halo: 3 });
+    }
+    stroke(c, [[1.4, -12.9], [2.3, -12.4], [3.2, -13], [4.1, -12.5]], { w: 0.42, seed: s + 23, color: '#a79cd0', taper: false });
+    return;
+  }
+  // Mirada de desconfiat, per damunt del mirall
+  lidEye(c, 0.9, -17, 1.1, s + 17, 0.16, 0.2, PAL.amethyst, PAL.amethystHot);
+  lidEye(c, 4.8, -16.9, 1, s + 21, 0.16, -0.2, PAL.amethyst, PAL.amethystHot);
+  // Mirall alçat, al davant, i la mà que l'aguanta
+  mirallOval(c, s + 40, 7, -7.8, 5.1, 7.9);
+  shape(c, oval(2, -8.8, 1.45, 1.4, s + 20, 0.06, 8), { fill: GEODA2, line: D, seed: s + 20, shade: 0.25, light: 0.15, hatch: 0 });
+}
+
+// Prisma: cos petit i rodó sota un cap enorme de tres cares. La llum hi entra blanca i en surt lila
+function prisma(c, s) {
+  const M = [0.9, -16.2]; // on es troben les tres arestes: el nucli
+  glow(c, -2.4, -16, 10, PAL.amethyst, 0.2);
+  // Peus i braços curts
+  shape(c, oval(-2.7, -0.1, 2, 1.1, s + 1, 0.05, 8), { fill: '#221d30', line: D, seed: s + 1, shade: 0.3, hatch: 0 });
+  shape(c, oval(2.7, -0.1, 2, 1.1, s + 2, 0.05, 8), { fill: '#221d30', line: D, seed: s + 2, shade: 0.3, hatch: 0 });
+  shape(c, oval(-5.2, -4.2, 1.5, 1.8, s + 3, 0.06, 8), { fill: GEODA2, line: D, seed: s + 3, shade: 0.3, hatch: 0 });
+  shape(c, oval(5.4, -4.2, 1.5, 1.8, s + 4, 0.06, 8), { fill: GEODA2, line: D, seed: s + 4, shade: 0.3, hatch: 0 });
+  // Cos
+  form(c, oval(0, -4.6, 4.9, 4.6, s + 5, 0.03, 12), { fill: GEODA, line: L * 1.1, seed: s + 5, shade: 0.2, light: 0.05 }, () => {
+    pla(c, curve([[-1.8, -0.4], [-2.6, -4], [0.4, -6.4], [3.4, -4], [2.8, -0.4]], true), '#686285');
+    dark(c, [[1.8, -10], [6, -10], [6, 0], [2.2, 0]], 0.26);
+    dark(c, [[-6, -10], [6, -10], [6, -6.6], [0, -5.6], [-6, -6.6]], 0.3);
+    lit(c, [[-3.4, -8], [-4.8, -4.7], [-3.6, -1.4]], PAL.amethyst, 1.4, 0.55);
+  });
+  // Cap: un cristall de tres cares, amb els cantells arrodonits
+  form(c, [[-8.4, -7.5], [-9.5, -9.6], [-2.5, -24.4], [-0.9, -25.8], [0.8, -24.6], [9.8, -9.6], [8.7, -7.5], [0.2, -6.9]], { fill: '#7c64b8', line: L * 1.1, seed: s + 6, shade: 0.12, light: 0.06 }, () => {
+    // Cara del darrere: la claror lila que s'obre des del nucli
+    glow(c, M[0], M[1], 12, PAL.amethyst, 0.75);
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.strokeStyle = withAlpha(PAL.amethystHot, 0.42);
+    c.lineWidth = 0.4;
+    for (const [x, y] of [[-3.2, -24], [-5.4, -19.6], [-7.4, -15.4], [-9.6, -11]]) {
+      c.beginPath();
+      c.moveTo(M[0], M[1]);
+      c.lineTo(x, y);
+      c.stroke();
+    }
+    c.restore();
+    // Cara del davant: vidre fred i apagat, amb el raig blanc que hi entra
+    pla(c, [M, [-1.3, -28], [13, -28], [13, -6], [11, -6.2]], VIDRE);
+    pla(c, [M, [6, -20.4], [13, -8], [11, -6.2]], 'rgba(12,9,18,0.24)');
+    pla(c, [[1.4, -22.6], [2.6, -22.6], [-0.6, -16.2], [-1.6, -16.6]], withAlpha(PAL.glass, 0.7));
+    lit(c, [[5.4, -19], M], '#ffffff', 0.38, 0.95);
+    // Cara de sota: la cara, sempre a l'ombra
+    pla(c, [M, [11, -6.2], [11, -4], [-11, -4], [-11, -6.2]], '#2a2340');
+    lit(c, [[-8.7, -9.8], [-2.4, -23.8]], PAL.amethystHot, 0.9, 0.5);
+    lit(c, [[-7.6, -7.6], [0.2, -7.2], [8, -7.6]], '#6f6693', 0.7, 0.6);
+  });
+  // Arestes
+  stroke(c, [M, [-0.8, -25.2]], { w: D, seed: s + 7, taper: false, alpha: 0.85 });
+  stroke(c, [M, [-8.7, -8.1]], { w: D, seed: s + 8, taper: false, alpha: 0.85 });
+  stroke(c, [M, [9, -8.1]], { w: D, seed: s + 9, taper: false, alpha: 0.85 });
+  // Nucli blanc
+  glow(c, M[0], M[1], 5, PAL.amethyst, 0.8);
+  ember(c, M[0], M[1], 1.35 * (1 + ((s % 3) - 1) * 0.08), PAL.amethystHot, { hot: '#ffffff', halo: 3.6 }); // batega
+  // Ulls: dues escletxes dretes
+  ember(c, -2.4, -11.2, 0.72, PAL.amethyst, { hot: PAL.amethystHot, slit: 1.85, halo: 2.8 });
+  ember(c, 4.1, -11.2, 0.72, PAL.amethyst, { hot: PAL.amethystHot, slit: 1.85, halo: 2.8 });
+}
+
+// Reflex: una gota partida en dos tons, la cosa i el seu reflex. Mossega, i quan el toquen salta a l'altra banda
+const REF1 = '#2c2540';
+const REF2 = '#8f84b5';
+function reflex(c, s) {
+  // Peus i mans, cadascun del color de la seva meitat
+  shape(c, oval(-3.1, -0.1, 2, 1.1, s + 1, 0.05, 8), { fill: '#1f1a2e', line: D, seed: s + 1, shade: 0.3, hatch: 0 });
+  shape(c, oval(3.5, -0.1, 2, 1.1, s + 2, 0.05, 8), { fill: '#6f6693', line: D, seed: s + 2, shade: 0.3, hatch: 0 });
+  shape(c, oval(-7.6, -5.6, 1.5, 1.7, s + 3, 0.06, 8), { fill: REF1, line: D * 1.1, seed: s + 3, shade: 0.2, hatch: 0 });
+  shape(c, oval(8, -5.6, 1.5, 1.7, s + 4, 0.06, 8), { fill: REF2, line: D * 1.1, seed: s + 4, shade: 0.3, hatch: 0 });
+  // Cos: una gota plena
+  form(
+    c,
+    [[-6.2, -0.7, 1], [-7.5, -5.2], [-7.1, -10.4], [-5, -14.8], [-2.2, -17.9], [-0.5, -20.6], [0.2, -23, 1], [0.9, -20.6], [2.6, -17.9], [5.4, -14.8], [7.5, -10.4], [7.9, -5.2], [6.6, -0.7, 1], [3.4, -1.6], [0.2, -0.5, 1], [-3, -1.6]],
+    { fill: REF1, line: L * 1.1, seed: s + 5, shade: 0.15, light: 0 },
+    () => {
+      pla(c, curve([[0.2, -24, 1], [0.5, -16], [-0.1, -8], [0.3, 1.5, 1], [10, 1.5, 1], [10, -24, 1]], true), REF2);
+      dark(c, [[4.8, -24], [9, -24], [9, 2], [3.8, 2], [5.8, -8]], 0.2);
+      dark(c, [[-9, -3.2], [0, -2.2], [9, -3.2], [9, 2], [-9, 2]], 0.2);
+      glow(c, 0.2, -4.2, 6, PAL.magenta, 0.4);
+      lit(c, [[-2.4, -17.6], [-5, -14.6], [-7, -10.4], [-7.3, -5.2], [-6.2, -1.2]], PAL.magenta, 1.5, 0.62);
+      lit(c, [[2.2, -17], [5.6, -13.2]], '#ffffff', 0.4, 0.7);
+      lit(c, [[3.4, -16.8], [5.2, -14.8]], '#ffffff', 0.26, 0.5);
+    },
+  );
+  stroke(c, [[0.2, -22.4], [0.5, -16], [-0.1, -8], [0.3, -0.9]], { w: D * 1.1, seed: s + 6, taper: false });
+  // Ulls d'ametlla, de mala bava: el clar a la meitat fosca i el fosc a la clara
+  shape(c, [[-5.3, -12.9, 1], [-3.4, -13.3], [-1.2, -11.3, 1], [-2.6, -9.8], [-4.7, -10.3]], { fill: '#e9e2f8', line: D, seed: s + 7, shade: 0.12, light: 0, hatch: 0 });
+  shape(c, oval(-2.9, -11.4, 0.72, 0.82, s + 8, 0, 8), { fill: '#16121f', line: 0, shade: 0, light: 0, hatch: 0 });
+  shape(c, [[5.8, -12.9, 1], [3.9, -13.3], [1.7, -11.3, 1], [3.1, -9.8], [5.2, -10.3]], { fill: '#16121f', line: D, seed: s + 9, shade: 0, light: 0, hatch: 0 });
+  shape(c, oval(3.4, -11.4, 0.72, 0.82, s + 10, 0, 8), { fill: '#f3ecff', line: 0, shade: 0, light: 0, hatch: 0 });
+  // Boca closa amb dos ullals, també de colors girats
+  stroke(c, [[-3.6, -8.3], [-1.6, -7.5], [0.2, -7.4]], { w: 0.5, seed: s + 11, color: '#d8cff2', taper: false });
+  stroke(c, [[0.2, -7.4], [2, -7.5], [4, -8.3]], { w: 0.5, seed: s + 12, taper: false });
+  shape(c, [[-2.3, -7.7, 1], [-1.5, -5.9, 1], [-0.8, -7.5, 1]], { fill: '#e9e2f8', line: 0.3, seed: s + 14, shade: 0, light: 0, hatch: 0 });
+  shape(c, [[1.2, -7.5, 1], [1.9, -5.9, 1], [2.7, -7.7, 1]], { fill: '#16121f', line: 0.3, seed: s + 15, shade: 0, light: 0, hatch: 0 });
+  // Cor magenta, damunt de la partió
+  shape(c, [[0.2, -5.8, 1], [1.7, -4, 1], [0.2, -2.2, 1], [-1.3, -4, 1]], { fill: '#1b1424', line: D, seed: s + 13, shade: 0, light: 0, hatch: 0 });
+  ember(c, 0.2, -4, 0.85 * (1 + ((s % 3) - 1) * 0.1), PAL.magenta, { hot: PAL.magentaHot, slit: 1.25, halo: 3.8 }); // batega
+}
+
+// Diapasó: un cantaire plantat a terra, amb dues banyes de cristall paral·leles. Com més rebots sent, més fort canta
+function diapaso(c, s) {
+  const v = ((s % 3) - 1) * 0.22; // les banyes vibren d'un fotograma a l'altre
+  // Agulles al peu: no es mou de lloc
+  agulla(c, s + 1, -6.6, 0.7, -0.62, 4.4, 1.3);
+  agulla(c, s + 2, 6.9, 0.7, 0.66, 4, 1.25);
+  // Forquilla de cristall: dues banyes, la U i la tija
+  glow(c, 0.1, -23, 9, PAL.amethyst, 0.3);
+  form(
+    c,
+    [[-1.6, -12.4, 1], [-1.6, -15.4], [-3.8, -16.4], [-5.6, -18.6], [-5.9 - v, -27.2, 1], [-4.2 - v, -29.8, 1], [-2.5 - v, -27.4, 1], [-2.4, -20.6], [-1.3, -19], [1.5, -19], [2.6, -20.6], [2.7 + v, -27.4, 1], [4.4 + v, -29.8, 1], [6.1 + v, -27.2, 1], [5.8, -18.6], [4, -16.4], [1.8, -15.4], [1.8, -12.4, 1]],
+    { fill: AMET, line: L * 1.1, seed: s + 3, shade: 0.15, light: 0 },
+    () => {
+      pla(c, [[-8, -31], [8, -31], [8, -25.4], [-8, -25.4]], AMET2);
+      pla(c, [[-7, -31], [-4.5, -31], [-4.3, -17.6], [0.1, -15.8], [0.1, -11], [-7, -11]], 'rgba(12,9,18,0.26)');
+      pla(c, [[4.5, -31], [7, -31], [7, -11], [0.1, -11], [0.1, -15.8], [4.6, -17.8]], 'rgba(12,9,18,0.32)');
+      lit(c, [[-2.5, -27], [-2.4, -20.8], [-1.3, -19.2], [1.5, -19.2], [2.6, -20.8], [2.7, -27]], PAL.amethyst, 1.1, 0.8);
+    },
+  );
+  stroke(c, [[-4.2 - v, -29.2], [-4.3, -18.4]], { w: 0.3, seed: s + 20, alpha: 0.5, taper: false });
+  stroke(c, [[4.4 + v, -29.2], [4.5, -18.4]], { w: 0.3, seed: s + 21, alpha: 0.5, taper: false });
+  // El ressò, entre totes dues
+  glow(c, 0.1, -23, 5.5, PAL.amethyst, 0.75);
+  const puja = (s % 3) * 0.55; // les ones pugen
+  [-20.6, -23.2, -25.8].forEach((y, i) => lit(c, [[-1.4, y - puja], [0.15, y - 0.8 - puja], [1.7, y - puja]], PAL.amethystHot, 0.42, 0.95 - i * 0.22));
+  lit(c, [[-7.4, -27.6], [-8.1, -25.6], [-7.4, -23.6]], PAL.amethyst, 0.36, 0.6);
+  lit(c, [[7.6, -27.6], [8.3, -25.6], [7.6, -23.6]], PAL.amethyst, 0.36, 0.6);
+  // Cos: un ou ple, ben plantat
+  form(c, [[-6.4, 0.1, 1], [-7.3, -4.4], [-6.6, -9], [-4.4, -12.4], [0.1, -13.6], [4.6, -12.4], [6.8, -9], [7.5, -4.4], [6.6, 0.1, 1], [0.1, 0.6]], { fill: '#4f4a6b', line: L * 1.1, seed: s + 4, shade: 0.2, light: 0.05 }, () => {
+    dark(c, [[3.2, -15], [8, -15], [8, 1], [3.6, 1], [4.8, -7]], 0.26);
+    dark(c, [[-8, -2.8], [0, -1.8], [8, -2.8], [8, 1], [-8, 1]], 0.22);
+    glow(c, 0.1, -15, 6.5, PAL.amethyst, 0.45);
+    lit(c, [[-4.2, -12.2], [-6.4, -9], [-7, -4.6]], PAL.amethyst, 1.3, 0.5);
+  });
+  hatch(c, 4.4, -5.6, 3, 2.2, s + 30, 0.85, 0.45);
+  // Anella de ferro on es clava la tija
+  form(c, [[-3, -14.5, 1], [3.2, -14.5, 1], [3.8, -12.3, 1], [-3.6, -12.3, 1]], { fill: '#5f5c74', line: D * 1.2, seed: s + 5, shade: 0.2, light: 0.15 }, () => {
+    lit(c, [[-2.8, -14.1], [3, -14.1]], PAL.amethyst, 0.6, 0.7);
+  });
+  // Cara: canta amb els ulls clucs i la boca rodona
+  for (const x of [-2.1, 3.3]) {
+    glow(c, x, -9, 2.2, PAL.amethyst, 0.35);
+    stroke(c, [[x - 1.2, -8.5], [x, -9.5], [x + 1.2, -8.5]], { w: 0.6, seed: s + 6 + x, color: PAL.amethyst, taper: false });
+  }
+  shape(c, oval(0.7, -5.4, 1.45, 1.75, s + 8, 0.04, 9), { fill: '#120e1a', line: D, seed: s + 8, shade: 0, light: 0, hatch: 0 });
+  ember(c, 0.7, -4.9, 0.5, PAL.amethyst, { hot: PAL.amethystHot, slit: 0.8, halo: 3.4 });
+  // Mans plegades, com un cantaire
+  shape(c, oval(-0.4, -1.9, 1.4, 1.2, s + 9, 0.06, 8), { fill: GEODA2, line: D, seed: s + 9, shade: 0.25, light: 0.15, hatch: 0 });
+  shape(c, oval(1.7, -1.8, 1.4, 1.2, s + 10, 0.06, 8), { fill: '#686285', line: D, seed: s + 10, shade: 0.25, light: 0.15, hatch: 0 });
+}
+
+// Drusa: un pom d'agulles d'ametista de puntes clares, amb un nucli magenta a la base. Punxa qui hi rebota
+function drusa(c, s) {
+  glow(c, 0, -2.4, 8.5, PAL.magenta, 0.28);
+  // Mare de roca
+  shape(c, oval(0, 0.7, 7.4, 2.3, s + 1, 0.08, 10), { fill: '#2a2438', line: L * 0.9, seed: s + 1, shade: 0.3, light: 0.05, hatch: 0 });
+  agulla(c, s + 2, -3, -0.8, -0.98, 7.2, 1.7);
+  agulla(c, s + 3, 3.2, -0.8, 1.04, 6.8, 1.6);
+  agulla(c, s + 4, -1.8, -1.2, -0.5, 10.6, 2);
+  agulla(c, s + 5, 2, -1.2, 0.58, 9.8, 1.9);
+  agulla(c, s + 6, 0.2, -1.4, 0.04, 13.6, 2.3);
+  agulla(c, s + 7, -3.4, 0.5, -0.62, 4.8, 1.5);
+  agulla(c, s + 8, 3.7, 0.6, 0.66, 4.4, 1.45);
+  // Nucli magenta, a la base
+  shape(c, oval(0.1, -0.5, 2.1, 1.7, s + 9, 0.06, 9), { fill: '#1b1424', line: D, seed: s + 9, shade: 0, light: 0, hatch: 0 });
+  ember(c, 0.1, -0.6, 0.95, PAL.magenta, { hot: PAL.magentaHot, slit: 0.8, halo: 4 });
+}
+
 // ---------- Caps finals ----------
 
 // Caliu: un tros de carbó que corre, amb la flama al cap i les esquerdes enceses
@@ -1474,6 +1768,229 @@ function forjador(c, s, two = false) {
   shape(c, [[9.8, -14.4, 1], [13.8, -19, 1], [18.2, -15.2, 1], [14.2, -10.6, 1]], { fill: two ? '#ff8a4a' : PAL.stone, line: L * 1.1, seed: s + 17, shade: two ? 0.25 : 0.5, light: two ? 0.5 : 0.25, brush: 3 });
   if (two) shape(c, [[11.6, -14.6, 1], [13.8, -17.2, 1], [16.4, -15, 1], [14.2, -12.4, 1]], { fill: '#ffd28a', line: 0, shade: 0, light: 0.3, brush: 0 });
   shape(c, oval(9, -4.6, 2.6, 2.4, s + 18, 0.07, 8), { fill: iron, line: L, seed: s + 18, shade: 0.4, brush: 1 });
+}
+
+// Placa d'ametista de la capa: un escut de punta avall, de dues cares
+function placa(c, s, x, y, w, h, fill) {
+  const m = y + h * 0.62;
+  pla(c, [[x - w, y], [x + w, y], [x + w, m], [x, y + h], [x - w, m]], fill);
+  pla(c, [[x - w, y], [x, y], [x, y + h], [x - w, m]], 'rgba(171,146,224,0.2)');
+  stroke(c, [[x - w, y + 1.4], [x - w, m, 1], [x, y + h, 1], [x + w, m, 1], [x + w, y + 1.4]], { w: 0.42, seed: s, taper: false, alpha: 0.9 });
+  stroke(c, [[x, y + h * 0.42], [x, y + h - 0.6]], { w: 0.25, seed: s + 1, alpha: 0.4, taper: false });
+}
+
+// Estella de mirall: vidre fred de cantells vius. `E` és el cantell trencat, que agafa la llum;
+// `B`, la caixa [x0, y0, x1, y1] que en reparteix el biaix (la de l'estella, si no es diu)
+function estella(c, s, P, E, B) {
+  const xs = P.map((p) => p[0]);
+  const ys = P.map((p) => p[1]);
+  const [x0, y0, x1, y1] = B || [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const w = x1 - x0;
+  const h = y1 - y0;
+  form(c, P, { fill: VIDRE, line: L * 1.1, seed: s, shade: 0.12, light: 0 }, () => {
+    pla(c, [[x0 - 1, y0 + h * 0.56], [x1 + 1, y0 + h * 0.32], [x1 + 1, y1 + 1], [x0 - 1, y1 + 1]], 'rgba(12,9,18,0.3)');
+    pla(c, [[x0 - 1, y0 + h * 0.36], [x1 + 1, y0 + h * 0.12], [x1 + 1, y0 - h * 0.02], [x0 - 1, y0 + h * 0.22]], withAlpha(PAL.glass, 0.75));
+    if (E) lit(c, E, '#e9ecfa', 0.9, 0.85);
+    else lit(c, [[x0 + w * 0.3, y0 + h * 0.52], [x0 + w * 0.72, y0 + h * 0.4]], '#ffffff', 0.34, 0.9);
+  });
+}
+
+// El gran mirall de la Mirallera: marc de ferro gruixut amb una cresta de tres agulles
+function mirallGran(c, s, cx, cy, rx, ry, rot = 0) {
+  c.save();
+  c.translate(cx, cy);
+  c.rotate(rot);
+  agulla(c, s + 10, -1.9, -ry + 0.8, -0.66, 3, 1);
+  agulla(c, s + 11, 1.9, -ry + 0.8, 0.66, 3, 1);
+  agulla(c, s + 12, 0, -ry + 0.5, 0, 4, 1.25);
+  mirallOval(c, s, 0, 0, rx, ry, 0, 1.6);
+  c.restore();
+}
+
+// La Mirallera: una senyora rodona amb capa de plaques d'ametista i el cap fet d'una geoda oberta, amb la cara al fons.
+// Porta un gran mirall al davant i el fanal a l'esquena. `mode`: 0, mirall alçat · 1, mirall abaixat ·
+// 2, segona fase: el mirall partit en tres estelles que suren i el nucli magenta al pit · 3, igual, amb una esquerda
+// de llum · 4, les estelles caigudes en corona i el nucli al descobert
+const PLACA = ['#5b4a86', '#66539a', '#524279'];
+function mirallera(c, s, mode = 0) {
+  const two = mode >= 2;
+  const low = mode === 1 || mode === 4;
+  const fl = 1 + ((s % 3) - 1) * 0.1;
+  const ma = (x, y, r = 1.9, fill = GEODA2) => shape(c, oval(x, y, r, r * 0.94, s + 90 + x, 0.06, 8), { fill, line: D * 1.1, seed: s + 90 + x, shade: 0.25, light: 0.15, hatch: 0 });
+  glow(c, -3, -17, two ? 24 : 21, PAL.amethyst, two ? 0.3 : 0.17);
+  // Fanal gros a l'esquena, penjat d'un ganxo de ferro
+  const ganxo = [[-6, -15.6], [-9.4, -19.8], [-12.4, -24.8], [-15, -26.8], [-17, -26], [-17, -24.2]];
+  stroke(c, ganxo, { w: 2.1, seed: s + 1, taper: false });
+  stroke(c, ganxo, { w: 0.95, seed: s + 1, color: '#8d8aa6', taper: false });
+  glow(c, -17, -17.6, two ? 10.5 : 9, PAL.amethyst, two ? 0.55 : 0.42);
+  if (two) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.strokeStyle = withAlpha(PAL.amethyst, 0.26);
+    c.lineCap = 'round';
+    c.lineWidth = 0.38;
+    for (const a of [-2.7, -2.1, -1.2, -0.4, 0.5, 2.2, 2.9]) {
+      c.beginPath();
+      c.moveTo(-17 + Math.cos(a) * 5.4, -17.6 + Math.sin(a) * 5.4);
+      c.lineTo(-17 + Math.cos(a) * 8.6, -17.6 + Math.sin(a) * 8.6);
+      c.stroke();
+    }
+    c.restore();
+  }
+  shape(c, [[-20.4, -21.2, 1], [-17, -24, 1], [-13.6, -21.2, 1]], { fill: '#3d3a4e', line: D * 1.1, seed: s + 2, shade: 0.25, light: 0.2, hatch: 0 });
+  shape(c, [[-19.7, -21.2, 1], [-14.3, -21.2, 1], [-13.9, -14.2, 1], [-20.1, -14.2, 1]], { fill: '#2a1f3d', line: D * 1.1, seed: s + 3, shade: 0, light: 0, hatch: 0 });
+  glow(c, -17, -17.4, 4.6, PAL.amethyst, 0.85);
+  flame(c, -17, -17, (two ? 3.3 : 2.7) * fl, PAL.amethyst, PAL.amethystHot);
+  stroke(c, [[-19.6, -21.2], [-20, -14.2]], { w: 0.45, seed: s + 4, taper: false });
+  stroke(c, [[-14.4, -21.2], [-14, -14.2]], { w: 0.45, seed: s + 5, taper: false });
+  shape(c, [[-20.8, -14.3, 1], [-13.2, -14.3, 1], [-14, -12.9, 1], [-20, -12.9, 1]], { fill: '#3d3a4e', line: D * 1.1, seed: s + 6, shade: 0.3, hatch: 0 });
+  volves(c, s, [[-20.2, -27, 0.24], [-13.2, -29, 0.18], [-22, -23.4, 0.16]], PAL.amethyst, PAL.amethystHot);
+  // Estelles caigudes en corona: les del darrere
+  if (mode === 4) {
+    estella(c, s + 70, [[-17.4, -1.6, 1], [-14, -3.4, 1], [-10.6, -2.2, 1], [-13.6, -0.4, 1]]);
+    estella(c, s + 71, [[10.4, -2.4, 1], [13.6, -3.8, 1], [17.6, -2.2, 1], [14.2, -0.6, 1]]);
+    estella(c, s + 76, [[-21.6, 0.2, 1], [-19.4, -1.2, 1], [-16.6, 0.4, 1], [-19.2, 1.6, 1]]);
+    ma(-10.9, -7.6);
+  }
+  // Peus
+  shape(c, oval(-4.4, -0.1, 3.1, 1.6, s + 7, 0.05, 8), { fill: '#221d30', line: D, seed: s + 7, shade: 0.3, hatch: 0 });
+  shape(c, oval(4.6, -0.1, 3.1, 1.6, s + 8, 0.05, 8), { fill: '#221d30', line: D, seed: s + 8, shade: 0.3, hatch: 0 });
+  // Capa: una campana de plaques d'ametista, amb la vora de puntes
+  form(
+    c,
+    [[-10.4, -1.2, 1], [-11.7, -6.4], [-10.8, -12], [-8, -16.4], [-2.4, -18.6], [3.6, -18], [8.2, -15], [10.6, -10], [11.2, -5], [10.2, -1.2, 1], [7.8, -2.5, 1], [5.2, 0, 1], [2.6, -2.5, 1], [0, 0.2, 1], [-2.6, -2.5, 1], [-5.2, 0, 1], [-7.8, -2.5, 1]],
+    { fill: PLACA[0], line: L * 1.25, seed: s + 9, shade: 0.2, light: 0.05 },
+    () => {
+      // Files d'escuts, cadascuna damunt de la de sota
+      for (let r = 0; r < 4; r++) {
+        for (let i = -3; i <= 3; i++) placa(c, s + 40 + r * 8 + i, i * 5.2 + (r % 2 ? 2.6 : 0), -6.5 - r * 4.3, 2.6, 6.6, PLACA[(i + r * 2 + 9) % 3]);
+      }
+      for (const [x, y] of [[-6.9, -9.3], [-1.7, -5], [-9.4, -4.9], [-4.3, -13.6]]) lit(c, [[x, y], [x + 1.2, y - 0.8]], '#ffffff', 0.3, 0.7); // quatre espurnes de cristall
+      dark(c, [[4.8, -20], [13, -20], [13, 2], [3.8, 2], [6.2, -9]], 0.28);
+      dark(c, [[-13, -20], [13, -20], [13, -14.8], [0, -13], [-13, -14.8]], 0.3);
+      if (two) glow(c, 1.4, -9.4, 9, PAL.magenta, 0.4);
+      lit(c, [[-8, -16.2], [-10.8, -12], [-11.7, -6.4], [-10.5, -1.6]], PAL.amethyst, 2, 0.6);
+    },
+  );
+  hatch(c, 6.6, -6.4, 4, 2.6, s + 60, 0.9, 0.45);
+  if (two) {
+    // La capa s'ha obert pel pit: esquerdes enceses i, al mig, el nucli
+    const k = mode === 4 ? 1.4 : 1;
+    for (const [pts, seed] of [[[[1.4, -5.6], [0.6, -3.6], [1.8, -1.8]], 61], [[[-1.4, -9.6], [-4, -8.4], [-5, -6.2]], 62], [[[3.6, -11.6], [5.4, -13.2]], 63]]) {
+      stroke(c, pts, { w: 1.1, seed: s + seed, taper: false });
+      stroke(c, pts, { w: 0.42, seed: s + seed, color: PAL.magenta, taper: false });
+    }
+    glow(c, 1.4, -9.4, mode === 4 ? 12 : 7, PAL.magenta, mode === 4 ? 0.6 : 0.4);
+    shape(c, [[1.4, -9.4 - 3.6 * k, 1], [1.4 + 2.8 * k, -9.4, 1], [1.4, -9.4 + 3.6 * k, 1], [1.4 - 2.8 * k, -9.4, 1]], { fill: '#1b1424', line: D * 1.3, seed: s + 64, shade: 0, light: 0, hatch: 0 });
+    ember(c, 1.4, -9.4, 1.3 * k * (1 + ((s % 3) - 1) * 0.08), PAL.magenta, { hot: PAL.magentaHot, slit: 1.2, halo: mode === 4 ? 5 : 4 }); // batega
+  }
+  // Coll de plaques clares
+  form(c, [[-8.6, -18.6], [-9.2, -14.6, 1], [-6.2, -16, 1], [-4.2, -12.9, 1], [-1.4, -15.2, 1], [1.4, -12.4, 1], [4, -15, 1], [6.4, -13, 1], [7.8, -15.8, 1], [8.6, -18.6]], { fill: '#7c64b8', line: D * 1.3, seed: s + 10, shade: 0.15, light: 0 }, () => {
+    dark(c, [[2.6, -20], [10, -20], [10, -11], [2, -11]], 0.28);
+    lit(c, [[-8.6, -18], [-9, -14.9], [-6.2, -16.1], [-4.2, -13.2]], PAL.amethystHot, 0.7, 0.6);
+  });
+  // Corona d'agulles
+  agulla(c, s + 21, -7.2, -27.2, -1.2, 5, 1.5);
+  agulla(c, s + 22, -5, -29.8, -0.7, 6.4, 1.7);
+  agulla(c, s + 23, -1.6, -31.2, -0.18, 7.4, 1.9);
+  agulla(c, s + 24, 2.2, -31, 0.3, 5.8, 1.6);
+  agulla(c, s + 25, 5.2, -29.4, 0.78, 4, 1.3);
+  if (two) for (const [x, y] of [[-9.6, -33], [-2.9, -38], [3.9, -36.2]]) glow(c, x, y, 2.8, PAL.amethyst, 0.6); // les puntes de la corona, enceses
+  // Cap: una geoda. Per fora, la crosta de roca…
+  form(c, [[-8.6, -21.4], [-9.3, -25.4], [-7.9, -29.3], [-4.5, -31.7], [-0.2, -32.4], [4, -31.6], [7, -29], [8.3, -25.2], [7.8, -21.2], [5.4, -18], [1, -16.7], [-3.8, -17.2], [-7, -19]], { fill: GEODA2, line: L * 1.25, seed: s + 30, shade: 0.2, light: 0.08 }, () => {
+    dark(c, [[4.6, -34], [10, -34], [10, -15], [3.6, -15], [5.8, -24]], 0.22);
+    dark(c, [[-10, -19.6], [0, -18.4], [10, -19.6], [10, -15], [-10, -15]], 0.22);
+    lit(c, [[-4.2, -31.6], [-7.6, -29], [-9, -25.2], [-8.3, -21.2]], PAL.amethyst, 1.9, 0.62);
+  });
+  stroke(c, [[-6.9, -28], [-5.7, -26], [-6.5, -24.2]], { w: 0.36, seed: s + 31, alpha: 0.55 });
+  stroke(c, [[-5.6, -20.6], [-4.4, -19.4]], { w: 0.34, seed: s + 32, alpha: 0.5 });
+  stroke(c, [[-2.6, -31], [-1.8, -30.2]], { w: 0.3, seed: s + 36, alpha: 0.45 });
+  // …i, per dins, oberta de biaix: la banda d'àgata, la corona de cristalls i, al fons del buit, la cara
+  const F = [1.7, -24.3];
+  const boca = (k) => [[-4.2, -24.9], [-3.3, -27.9, 1], [-0.6, -29.6], [2.8, -29.9, 1], [5.8, -28.2], [7.4, -25, 1], [6.6, -21.4], [4.2, -19.2, 1], [0.6, -18.7], [-2.4, -20, 1], [-3.9, -22.2]].map(([x, y, q]) => [F[0] + (x - F[0]) * k, F[1] + (y - F[1]) * k, q]);
+  form(c, boca(1), { fill: '#d3c7f2', line: D * 1.3, seed: s + 33, shade: 0.1, light: 0 }, () => {
+    pla(c, curve(boca(0.9), true), '#9a86d6');
+    pla(c, curve(boca(0.82), true), '#cfc2f0');
+    dark(c, [[4.6, -31], [9, -31], [9, -18], [3.8, -18], [5.6, -24]], 0.22);
+  });
+  form(c, boca(0.74), { fill: '#16121f', line: 0.34, seed: s + 34, shade: 0, light: 0 }, () => {
+    // Cristalls cap endins, de puntes clares: un serrell llarg i desigual a dalt, com unes celles, i quatre grans a baix
+    const llarg = [0.86, 0.88, 0.9, 0.86, 0.9, 0.88, 0.86, 0.9, 0.84, 0.7, 0.56, 0.66, 0.5, 0.62, 0.52, 0.68, 0.8];
+    for (let i = 0; i < 17; i++) {
+      const a = (i / 17) * Math.PI * 2 + 0.1;
+      const p = (k, r) => [F[0] + Math.cos(a + k) * 4.6 * r, F[1] + Math.sin(a + k) * 4.5 * r];
+      pla(c, [p(-0.2, 1.05), p(0, llarg[i]), p(0, 1.05)], AMET2);
+      pla(c, [p(0, 1.05), p(0, llarg[i]), p(0.2, 1.05)], AMET);
+      if (llarg[i] < 0.75) pla(c, [p(-0.06, llarg[i] + 0.14), p(0, llarg[i]), p(0.06, llarg[i] + 0.14)], PAL.amethystHot);
+    }
+  });
+  const ex = [-0.3, 3.6];
+  if (low) {
+    // Estabornida: dos ulls rodons, buits
+    ex.forEach((x, i) => {
+      const r = i ? 0.95 : 1.15;
+      glow(c, x, -24, 3, PAL.amethyst, 0.45);
+      c.strokeStyle = PAL.amethyst;
+      c.lineWidth = 0.42;
+      c.beginPath();
+      c.arc(x, -24, r, 0, Math.PI * 2);
+      c.stroke();
+      ember(c, x + 0.2, -23.8, 0.3, PAL.amethystHot, { hot: '#ffffff', halo: 2 });
+    });
+  } else {
+    // Mirada de senyora: dues ametlles amb la pestanya enlaire; a la segona fase, més grosses i estretes
+    const r = two ? 1.35 : 0.95;
+    ex.forEach((x, i) => {
+      const k = i ? 1 : -1;
+      ember(c, x, -24, r, PAL.amethyst, { hot: PAL.amethystHot, tilt: -k * (two ? 0.5 : 0.22), slit: two ? 0.44 : 0.62, halo: two ? 5 : 3.6 });
+      lit(c, [[x + k * r * 0.7, -24.2 - r * 0.2], [x + k * (r + 0.25), -24.5 - r * 0.3], [x + k * (r + 0.6), -25.2 - r * 0.4]], PAL.amethyst, 0.3, 0.9);
+    });
+  }
+  if (mode === 0) {
+    // Mirall alçat, al davant, i la mà que l'aguanta
+    mirallGran(c, s + 100, 13.8, -12.2, 7.6, 11.6);
+    shape(c, [[1.8, -15.4], [6.6, -14.6, 1], [6.8, -11, 1], [2.4, -10.6]], { fill: PLACA[1], line: D * 1.1, seed: s + 12, shade: 0.3, hatch: 0 });
+    ma(7, -12.7);
+  } else if (mode === 1) {
+    // Mirall abaixat, de cantell: el cos queda obert
+    mirallGran(c, s + 100, 12, -5.2, 4.2, 10.8, 1.22);
+    shape(c, [[4.6, -13.4], [8.2, -12, 1], [7.6, -7.6, 1], [4.2, -8.6]], { fill: PLACA[1], line: D * 1.1, seed: s + 12, shade: 0.3, hatch: 0 });
+    ma(6.6, -7.2);
+  } else if (mode < 4) {
+    // Tres estelles que suren davant seu; per les juntes hi passa la claror
+    glow(c, 13.4, -14.4, 11.5, PAL.amethyst, 0.5);
+    ma(6, -14.6);
+    pla(c, curve(oval(13.6, -14.2, 6.6, 10.6, s + 107, 0, 12), true), withAlpha(PAL.amethyst, 0.5));
+    glow(c, 13.2, -14.4, 5, PAL.amethystHot, 0.7);
+    const B = [5, -29, 24, -0.4];
+    const mou = (P, dx, dy, a) => turn(P, 14, -14, a).map(([x, y, k]) => [x + dx, y + dy, k]);
+    estella(c, s + 101, mou([[6, -15.1, 1], [6.5, -18.2], [7.9, -22], [10, -24.7], [14, -26.4], [18, -24.7, 1], [16.2, -20.8, 1], [14.4, -18.2, 1], [13, -14.4, 1], [9.6, -13.7, 1]], -1, -1.9, -0.05), mou([[18, -24.7, 1], [16.2, -20.8, 1], [14.4, -18.2, 1], [13, -14.4, 1], [9.6, -13.7, 1], [6, -15.1]], -1, -1.9, -0.05), B);
+    estella(c, s + 102, mou([[18, -24.7, 1], [20.1, -22], [21.5, -18.2], [22, -14], [21.5, -9.8], [20.1, -6], [19.1, -4.5, 1], [17.4, -7.8, 1], [14.8, -10, 1], [13, -14.4, 1], [14.4, -18.2, 1], [16.2, -20.8, 1]], 2, 0.2, 0.05), mou([[19.1, -4.5, 1], [17.4, -7.8, 1], [14.8, -10, 1], [13, -14.4, 1], [14.4, -18.2, 1], [16.2, -20.8, 1], [18, -24.7]], 2, 0.2, 0.05), B);
+    estella(c, s + 103, mou([[19.1, -4.5, 1], [18, -3.3], [14, -1.6], [10, -3.3], [7.9, -6], [6.5, -9.8], [6, -15.1, 1], [9.6, -13.7, 1], [13, -14.4, 1], [14.8, -10, 1], [17.4, -7.8, 1]], -0.7, 1.4, -0.03), mou([[6, -15.1, 1], [9.6, -13.7, 1], [13, -14.4, 1], [14.8, -10, 1], [17.4, -7.8, 1], [19.1, -4.5]], -0.7, 1.4, -0.03), B);
+    lit(c, [[9.2, -24.6], [15.4, -27]], '#ffffff', 0.5, 0.95);
+    lit(c, [[18.6, -15.6], [22.6, -17.2]], '#ffffff', 0.5, 0.95);
+    lit(c, [[8.6, -9.6], [12.6, -11]], '#ffffff', 0.36, 0.8);
+    // Esquirles soltes
+    for (const [x, y, a] of [[23.4, -25, 0.5], [24.2, -4.6, 1.2]]) pla(c, turn([[x - 0.8, y + 1.3], [x + 0.2, y - 1.7], [x + 0.9, y + 1.1]], x, y, a), PAL.glass);
+    if (mode === 3) {
+      // Una esquerda de llum travessa l'estella del davant: un cop més i es trenca
+      const crack = [[21.4, -22.4], [19.2, -18.6], [21, -15.4], [18, -12.2], [19.6, -8.8], [18.2, -6.4]];
+      glow(c, 19.2, -14, 6.8, PAL.amethyst, 0.6);
+      stroke(c, crack, { w: 2.4, seed: s + 104, taper: false });
+      stroke(c, crack, { w: 1.1, seed: s + 104, color: PAL.amethyst, taper: false });
+      stroke(c, crack, { w: 0.45, seed: s + 104, color: PAL.amethystHot, taper: false });
+      stroke(c, [[21, -15.4], [22.6, -13.6]], { w: 0.6, seed: s + 105 });
+      stroke(c, [[18, -12.2], [16.2, -13]], { w: 0.6, seed: s + 106 });
+    }
+  } else {
+    // Les estelles, ajagudes a terra al seu voltant (una, encara dreta, contra la capa), i les mans caigudes
+    ma(10.6, -8);
+    estella(c, s + 72, [[-13.4, 2.4, 1], [-9.6, 0.4, 1], [-5.6, 2, 1], [-9, 3.8, 1]]);
+    estella(c, s + 74, [[-3.4, 2.8, 1], [0.8, 1.2, 1], [4.6, 3, 1], [0.2, 4.3, 1]]);
+    const dreta = (P) => turn(P, 9.6, 2.4, 0.3);
+    estella(c, s + 73, dreta([[6.8, 2.4, 1], [6.6, -2.6], [7.8, -6], [10.2, -8.4, 1], [10.6, -5.4, 1], [12.6, -3.2, 1], [11.6, 0, 1], [12.4, 2.6, 1]]), dreta([[10.2, -8.4, 1], [10.6, -5.4, 1], [12.6, -3.2, 1], [11.6, 0, 1], [12.4, 2.6]]));
+    estella(c, s + 75, [[15.4, 2, 1], [19.6, 0, 1], [24, 1.6, 1], [19.8, 3.4, 1]]);
+  }
 }
 
 // ---------- Perills del terra ----------
@@ -1756,6 +2273,12 @@ export const SPRITES = {
   bomba: { draw: bomba, box: [-14, -27, 28, 30] },
   espinos: { draw: (c, s) => espinosDraw(c, s, false), box: [-12, -18, 24, 21] },
   espinos_fora: { draw: (c, s) => espinosDraw(c, s, true), box: [-19, -27, 38, 30] },
+  mirall: { draw: (c, s) => mirallDraw(c, s, false), box: [-14, -26, 28, 30] },
+  mirall_baix: { draw: (c, s) => mirallDraw(c, s, true), box: [-14, -26, 28, 30] },
+  prisma: { draw: prisma, box: [-13, -27, 26, 30] },
+  reflex: { draw: reflex, box: [-13, -24, 26, 28] },
+  diapaso: { draw: diapaso, box: [-13, -31, 26, 34] },
+  drusa: { draw: drusa, box: [-11, -17, 22, 20] },
   campana: { draw: campana, box: [-23, -33, 46, 38] },
   flor: { draw: flor, box: [-17, -34, 34, 38] },
   forjador: { draw: forjador, box: [-25, -34, 48, 38] },
@@ -1764,6 +2287,11 @@ export const SPRITES = {
   flor2: { draw: (c, s) => flor(c, s, 1), box: [-21, -38, 42, 42] },
   flor2_tancada: { draw: (c, s) => flor(c, s, 2), box: [-17, -34, 34, 38] },
   forjador2: { draw: (c, s) => forjador(c, s, true), box: [-25, -39, 48, 43] },
+  mirallera: { draw: (c, s) => mirallera(c, s, 0), box: [-27, -41, 53, 47] },
+  mirallera_baixa: { draw: (c, s) => mirallera(c, s, 1), box: [-27, -41, 53, 47] },
+  mirallera2: { draw: (c, s) => mirallera(c, s, 2), box: [-27, -41, 53, 47] },
+  mirallera2_esquerdada: { draw: (c, s) => mirallera(c, s, 3), box: [-27, -41, 53, 47] },
+  mirallera2_baixa: { draw: (c, s) => mirallera(c, s, 4), box: [-27, -41, 53, 47] },
   bolet_salt: { draw: boletSalt, box: [-15, -21, 30, 24] },
   punxes: { draw: (c, s) => punxesDraw(c, s, 0), box: [-12, -12, 24, 22] },
   punxes_mig: { draw: (c, s) => punxesDraw(c, s, 1), box: [-12, -12, 24, 22] },

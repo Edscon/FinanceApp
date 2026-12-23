@@ -2,7 +2,7 @@
 // es pot clonar amb structuredClone, desar en JSON i executar fora del navegador.
 import { RW, RH } from './scene.js';
 import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP } from './data.js';
-import { aiOf, reinforce } from './ai.js';
+import { aiOf, reinforce, mirrored, glances } from './ai.js';
 import { BASE_MODS } from './relics.js';
 
 export const DT = 1 / 240;
@@ -184,7 +184,9 @@ export function launch(s, ang, power) {
   h.vy = Math.sin(ang) * v;
   h.braking = false;
   if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
-  s.shot = { x0: h.x, y0: h.y, rebots: s.mods.comboStart + (s.carry || 0), hits: 0, dmg: 0, kills: 0, braked: false, t: 0, free: s.phase === 'clear', first: true, pierce: s.mods.pierce, through: 0 };
+  // base: rebots amb què surt (relíquies i clavada carregada); els de debò són els que hi passen de `base`
+  const base = s.mods.comboStart + (s.carry || 0);
+  s.shot = { x0: h.x, y0: h.y, rebots: base, base, hits: 0, dmg: 0, kills: 0, braked: false, t: 0, free: s.phase === 'clear', first: true, pierce: s.mods.pierce, through: 0 };
   s.carry = 0;
   s.stats.shots++;
   s.phase = 'flight';
@@ -507,7 +509,7 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
   if (e.hp <= 0) return kill(s, e, src);
   if (half && e.hp <= half) return shift(s, e);
   const ai = aiOf(ENEMIES[e.type].ai);
-  if (ai.hurt) ai.hurt(e, s, api, src, dmg);
+  if (ai.hurt) ai.hurt(e, s, api, src, dmg, nx, ny);
 }
 
 // Segona fase d'un cap: deixa córrer l'atac que preparava, queda protegit fins que s'acaba el torn
@@ -622,7 +624,8 @@ function bonk(s, e, nx, ny, what) {
   e.bonkAt = s.time;
   if (e.mass < P.stunMass) e.stun = Math.max(e.stun, 1);
   emit(s, { t: 'bonk', id: e.id, x: e.x - nx * e.r, y: e.y - ny * e.r, nx, ny, what, stun: e.stun > 0 });
-  hurt(s, e, Math.max(1, Math.round(s.hero.atk * P.bonkDmg * s.mods.bonk * (ENEMIES[e.type].bonk || 1))), 'bonk', nx, ny);
+  // Estampar-lo contra segons què (una drusa) fa més mal
+  hurt(s, e, Math.max(1, Math.round(s.hero.atk * P.bonkDmg * s.mods.bonk * (ENEMIES[e.type].bonk || 1) * ((PROPS[what] || {}).bonk || 1))), 'bonk', nx, ny);
 }
 
 function smash(s, p) {
@@ -747,6 +750,13 @@ function stepFlight(s, dt) {
             else emit(s, { t: 'crack', id: p.id, x: p.x, y: p.y, left: p.hp });
           }
           if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
+          if (d.thorn && c.v > 20 && !sh.free && p.pricked !== s.stats.shots) {
+            // Drusa: l'heroi hi rebota, però es punxa (un cop per llançament i drusa)
+            p.pricked = s.stats.shots;
+            emit(s, { t: 'prick', id: p.id, x: h.x - c.nx * h.r, y: h.y - c.ny * h.r, what: p.type });
+            damageHero(s, d.thorn, p.type);
+            if (s.phase !== 'flight') return;
+          }
           if (d.use && c.v > 4 && !p.used && (!d.calm || s.cleared)) {
             if (d.heal && h.hp >= h.maxHp) {
               if (!sh.told) emit(s, { t: 'full', id: p.id, x: p.x, y: p.y });
@@ -870,6 +880,17 @@ function zap(s) {
 }
 
 function heroVsEnemies(s, sp) {
+  contacts(s, sp);
+  // Qui ha de reaccionar al cop (el reflex, que salta) ho fa quan l'heroi ja ha acabat de xocar amb tothom
+  for (const e of s.enemies) {
+    if (!e.mem.leap) continue;
+    e.mem.leap = 0;
+    const ai = aiOf(ENEMIES[e.type].ai);
+    if (e.alive && ai.after) ai.after(e, s, api);
+  }
+}
+
+function contacts(s, sp) {
   const h = s.hero;
   const sh = s.shot;
   for (const e of s.enemies) {
@@ -895,7 +916,12 @@ function heroVsEnemies(s, sp) {
           if (s.phase !== 'flight') return;
         }
       } else if (s.time - e.hitAt > P.hitCd) {
-        const dmg = heroDmg(s, e);
+        let dmg = heroDmg(s, e);
+        if (glances(e, nx, ny)) {
+          // De cara al mirall: el cop hi rellisca i només n'entra una part
+          dmg = Math.max(1, Math.round(dmg * ENEMIES[e.type].front));
+          emit(s, { t: 'glance', id: e.id, x: h.x - nx * h.r, y: h.y - ny * h.r, nx, ny });
+        }
         sh.hits++;
         s.stats.hits++;
         addRebot(s);
@@ -979,6 +1005,16 @@ export function spiky(e) {
 // Està roent ara mateix? Qui el toca li fa mal igualment, però es crema
 export function scalding(e) {
   return !!e.mem.hot && e.stun <= 0 && e.alive;
+}
+
+// Miralls: `mirrored(e)` diu si el porta alçat i `glances(e, nx, ny)` si un cop li ve de cara (viuen a ai.js)
+export { mirrored, glances };
+
+// On aniria a parar un enemic si saltés al punt emmirallat de l'altra banda de la sala; null si és massa a prop
+// de l'eix (no es mouria gairebé gens) o si allà no hi ha lloc
+export function mirrorSpot(s, e) {
+  if (Math.abs(e.x - RW / 2) < 16 || !free(s, e, RW - e.x, e.y)) return null;
+  return [RW - e.x, e.y];
 }
 
 function enemyPairs(s) {
@@ -1185,7 +1221,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, spawn, damageHero, emit, hazard, heal, mend, burst, kill, RW, RH };
+const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, RW, RH };
 
 // ---------- Bucle ----------
 
@@ -1250,6 +1286,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       const c = hitProp(b, q, P.wallRest);
       if (!c) continue;
       if (d.boom) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r };
+      else if (d.thorn && !s.cleared) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r, bad: true };
       else {
         if (d.bump && c.v > 20) {
           const sp2 = hyp(b.vx, b.vy);
@@ -1266,10 +1303,13 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
     if (!hit) {
       for (const e of s.enemies) {
         if (!e.alive) continue;
-        if (hyp(b.x - e.x, b.y - e.y) < b.r + e.r) {
+        const d = hyp(b.x - e.x, b.y - e.y) || 0.001;
+        if (d < b.r + e.r) {
           const raw = heroDmg({ hero: h, mods: s.mods, shot: null, turn: s.turn }, e, bounces + s.mods.comboStart + (s.carry || 0), first);
-          const dmg = shielded(s, e, raw);
-          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' };
+          // De cara al mirall només n'entra una part
+          const glance = glances(e, (b.x - e.x) / d, (b.y - e.y) / d);
+          const dmg = shielded(s, e, glance ? Math.max(1, Math.round(raw * ENEMIES[e.type].front)) : raw);
+          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' || glance, glance };
           break;
         }
       }

@@ -119,10 +119,21 @@ export const ENEMIES = {
   braser: { name: 'Braser', sprite: 'braser', r: 8, mass: 3.2, hp: 38, gold: [3, 4], ai: 'braser', hot: true },
   espinos_gros: { name: 'Espinós gros', sprite: 'espinos', spiky: 'espinos_fora', scale: 1.5, r: 11, mass: 4, hp: 110, gold: [6, 9], ai: 'espinos', elite: true, hot: true },
 
+  // Geoda
+  // front: part del mal que entra quan el cop ve de cara al mirall (vegeu `glances` a ai.js). low: dibuix amb el mirall abaixat.
+  // glow: color de la llum pròpia, que porten a l'esquena.
+  mirall: { name: 'Mirall', sprite: 'mirall', low: 'mirall_baix', r: 7, mass: 1.6, hp: 30, gold: [2, 3], ai: 'mirall', front: 0.3, glow: '#d9a0ff' },
+  prisma: { name: 'Prisma', sprite: 'prisma', r: 6.5, mass: 1.2, hp: 24, gold: [2, 3], ai: 'prisma', glow: '#d9a0ff' },
+  reflex: { name: 'Reflex', sprite: 'reflex', r: 6.5, mass: 1, hp: 24, gold: [1, 2], ai: 'reflex', glow: '#ff6fd8' },
+  diapaso: { name: 'Diapasó', sprite: 'diapaso', r: 7, mass: 2.4, hp: 34, gold: [3, 4], ai: 'diapaso', glow: '#d9a0ff' },
+  mirall_gros: { name: 'Mirall major', sprite: 'mirall', low: 'mirall_baix', scale: 1.5, r: 11, mass: 4, hp: 120, gold: [7, 10], ai: 'mirall', front: 0.3, elite: true, glow: '#d9a0ff' },
+
   // Caps finals
   campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 155, gold: [14, 18], ai: 'campana', elite: true, sparks: 6, fem: true, phase2: { name: 'La Campana Esquerdada', sprite: 'campana2', adds: ['ratpenat', 1] } },
   flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 125, gold: [16, 20], ai: 'flor', elite: true, sparks: 8, rooted: true, fem: true, phase2: { name: 'La Flor Desclosa', sprite: 'flor2', shut: 'flor2_tancada', adds: ['llotet', 3] } },
   forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 240, gold: [20, 26], ai: 'forjador', elite: true, sparks: 10, hot: true, phase2: { name: 'El Forjador Roent', sprite: 'forjador2', adds: ['bomba', 2] } },
+  // phase2.cracked: dibuix amb el mirall esquerdat. phase2.cracks: cops per darrere que calen per trencar-li el mirall.
+  mirallera: { name: 'La Mirallera', sprite: 'mirallera', low: 'mirallera_baixa', r: 13.5, mass: 6, hp: 150, gold: [24, 30], ai: 'mirallera', elite: true, sparks: 12, fem: true, front: 0.35, glow: '#d9a0ff', phase2: { name: 'La Mirallera Esberlada', sprite: 'mirallera2', low: 'mirallera2_baixa', cracked: 'mirallera2_esquerdada', cracks: 2, adds: ['reflex', 2] } },
 };
 
 // Campions: enemics normals que surten amb un tret afegit, més vida i més or.
@@ -143,6 +154,8 @@ export const PROPS = {
   cristall: { sprite: 'cristall', r: 6, solid: true, boom: { r: 34, dmg: 16, push: 220 } },
   gerra: { sprite: 'gerra', r: 5, breakable: true, gold: [1, 3] },
   bolet_salt: { sprite: 'bolet_salt', r: 7.5, solid: true, bump: 150 },
+  // Drusa: un pom d'agulles. thorn: mig cors que perd l'heroi si hi rebota. bonk: multiplicador del mal d'estampar-hi un enemic
+  drusa: { sprite: 'drusa', r: 7, solid: true, thorn: 1, bonk: 2.5 },
   cofre: { sprite: 'cofre', used: 'cofre_obert', r: 8, solid: true, use: 'cofre', once: true },
   font: { sprite: 'font', used: 'font_seca', r: 9, solid: true, use: 'font', once: true, heal: 4 },
   mercader: { sprite: 'mercader', r: 8.5, solid: true, use: 'botiga' },
@@ -185,6 +198,11 @@ export const TIPS = {
   trito: 'El tritó escup tres línies cap on ets',
   caliu: 'El caliu deixa foc allà d’on surt',
   braser: 'El braser cura els enemics del cercle verd',
+  mirall: 'El mirall para els cops de cara: pica’l per darrere',
+  prisma: 'El raig del prisma rebota a la paret',
+  reflex: 'El reflex salta a l’altra banda quan el toques',
+  diapaso: 'Com més rebotes, més fort canta el diapasó',
+  drusa: 'No rebotis a la drusa: estampa-hi els enemics',
   campio: 'Els campions porten un tret i deixen més or',
   esquerda: 'Una paret esquerdada amaga un tresor: pica-hi dos cops',
   altar: 'Neteja la sala: després, l’altar et canvia vida per una relíquia',

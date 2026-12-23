@@ -1,8 +1,10 @@
 // Proves de les regles del combat, sense navegador. Ús: node tools/proves.mjs
 import assert from 'node:assert/strict';
 import { createRoom, launch, settle, step, inZone, inPit, threats, armed, spiky, skill, revive, guarded, free, touches, pay, DT } from '../web/js/sim.js';
+import { mirrored, glances, mirrorSpot, preview } from '../web/js/sim.js';
+import { aiOf } from '../web/js/ai.js';
 import { SHAPES } from '../web/js/rooms.js';
-import { PROPS } from '../web/js/data.js';
+import { PROPS, TIPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
 import { HEROES } from '../web/js/data.js';
 import { ENEMIES, TRAITS, CHAMP } from '../web/js/data.js';
@@ -273,12 +275,13 @@ test('els enemics nous surten a la seva zona, i dels que ajuden els altres n’h
       for (const [t, , , max] of RUN.ZONES[z].pool) if (max) assert.ok((count[t] || 0) <= max, `${t}: ${count[t]} a la zona ${z}`);
     }
   }
-  for (const t of ['guardia', 'taut', 'mosquit', 'trito', 'caliu', 'braser']) {
+  for (const t of ['guardia', 'taut', 'mosquit', 'trito', 'caliu', 'braser', 'mirall', 'prisma', 'reflex', 'diapaso']) {
     assert.ok(seen.has(t), t + ' no surt mai');
     assert.ok(SPRITES[ENEMIES[t].sprite], t + ' no té dibuix');
   }
   assert.equal(RUN.ZONES[0].pool.find((p) => p[0] === 'guardia')[3], 1);
   assert.equal(RUN.ZONES[2].pool.find((p) => p[0] === 'braser')[3], 1);
+  assert.equal(RUN.ZONES[3].pool.find((p) => p[0] === 'diapaso')[3], 1);
 });
 
 // ---------- Campions (versió 0.010) ----------
@@ -329,7 +332,7 @@ test('un campió explosiu esclata en morir: fa mal als veïns i deixa foc que cr
 
 test('els campions surten més sovint com més avall, mai a l’inici, i tenen més vida', () => {
   // Qui pot portar cada tret
-  for (const t of ['guardia', 'taut', 'braser', 'llotet', 'banyut', 'campana']) assert.deepEqual(RUN.traitsFor(t), [], t);
+  for (const t of ['guardia', 'taut', 'braser', 'llotet', 'banyut', 'campana', 'mirall_gros', 'mirallera']) assert.deepEqual(RUN.traitsFor(t), [], t);
   assert.deepEqual(RUN.traitsFor('rata'), ['rapid', 'blindat', 'explosiu']);
   assert.ok(!RUN.traitsFor('ull').includes('rapid'), 'l’ull no es mou');
   assert.ok(!RUN.traitsFor('cargol').includes('blindat'), 'el cargol ja té closca');
@@ -363,6 +366,9 @@ test('els campions surten més sovint com més avall, mai a l’inici, i tenen m
   assert.ok(brasa.rate > cripta.rate * 1.5 && brasa.top <= 2, JSON.stringify(brasa));
   assert.ok(fons.rate > brasa.rate && fons.top <= 3, JSON.stringify(fons));
   assert.equal(count(2, 4, 5, 'elite').rate, 0, 'a les sales d’elit no n’hi ha');
+  // Cada zona, una mica més que l'anterior
+  const odds = RUN.ZONES.map((_, zone) => RUN.champOdds({ zone, step: 4, level: 0 }).p);
+  for (let z = 1; z < odds.length; z++) assert.ok(odds[z] > odds[z - 1], odds.join(' '));
   // La mateixa llavor dona els mateixos campions, i les proves els poden forçar
   const traits = (o) => {
     const run = RUN.newRun(912);
@@ -422,7 +428,7 @@ test('les sales tenen formes diferents: columnes, illes i passadissos', () => {
   for (const shape of SHAPES) {
     for (let i = 0; i < 60; i++) {
       const run = RUN.newRun(300 + i);
-      run.zone = i % 3;
+      run.zone = i % RUN.ZONES.length;
       run.step = 2 + (i % 3);
       const { spec } = RUN.enterRoom(run, i % 2 ? 'hard' : 'combat', { shape });
       assert.equal(spec.shape, shape);
@@ -1718,6 +1724,540 @@ test('el forjador roent: tocar-lo crema un cop per llançament, la pluja deixa f
   pass(s);
   assert.equal(e.intent.kind, 'rain');
   assert.equal(threats(s).filter((z) => z.id === e.id).length, n1 + 1);
+});
+
+// ---------- Quarta zona: Geoda (versió 0.015) ----------
+
+// Llança i s'atura al primer esdeveniment del tipus `t` (o quan s'acaba el vol)
+const until = (s, ang, t, p = 1) => {
+  s.events.length = 0;
+  launch(s, ang, p);
+  for (let i = 0; i < 8000 && s.phase === 'flight' && !s.events.some((x) => x.t === t); i++) step(s, DT);
+  return s.events.find((x) => x.t === t);
+};
+// Hi ha algun racó de la sala on no piqui cap avís?
+const safeSpot = (s) => {
+  const zs = threats(s);
+  for (let y = 10; y < 280; y += 6) for (let x = 10; x < 170; x += 6) if (!zs.some((z) => inZone(z, x, y))) return true;
+  return false;
+};
+
+test('la Geoda: enemics, elit, cap i druses al seu lloc, i les altres zones no canvien', () => {
+  const z = RUN.ZONES[3];
+  assert.equal(RUN.ZONES.length, 4);
+  assert.deepEqual([z.id, z.name, z.theme, z.elite, z.boss, z.adds], ['geoda', 'Geoda', 'geoda', 'mirall_gros', 'mirallera', 'reflex']);
+  // Fitxes: el que hi llegeix la presentació
+  for (const t of ['mirall', 'mirall_gros', 'mirallera']) assert.ok(ENEMIES[t].front > 0 && ENEMIES[t].front < 1 && ENEMIES[t].low, t);
+  for (const t of ['mirall', 'prisma', 'reflex', 'diapaso', 'mirall_gros', 'mirallera']) assert.ok(/^#[0-9a-f]{6}$/.test(ENEMIES[t].glow), t);
+  const p2 = ENEMIES.mirallera.phase2;
+  assert.ok(p2.low && p2.cracked && p2.cracks >= 2);
+  for (const t of ['mirall', 'prisma', 'reflex', 'diapaso', 'drusa']) assert.ok(TIPS[t], 'consell: ' + t);
+  // Dibuixos del contracte
+  for (const d of [ENEMIES.mirall, ENEMIES.mirallera, p2]) for (const k of ['sprite', 'low', 'cracked']) if (d[k]) assert.ok(SPRITES[d[k]], 'falta el dibuix ' + d[k]);
+  assert.ok(SPRITES[PROPS.drusa.sprite], 'falta el dibuix drusa');
+  // Druses: una o dues a les sales de combat i d'elit, cap a la del cap, i mai fora de la Geoda
+  const druses = (zone, kind, i) => {
+    const run = RUN.newRun(700 + i);
+    run.zone = zone;
+    run.step = kind === 'cap' ? RUN.ZONE_LEN - 1 : 2 + (i % 3);
+    const { spec } = RUN.enterRoom(run, kind);
+    for (const p of spec.props.filter((q) => q.type === 'drusa')) {
+      assert.ok(Math.hypot(p.x - spec.start[0], p.y - spec.start[1]) > 58, 'drusa massa a prop de la sortida');
+      for (const q of spec.props) if (q !== p && PROPS[q.type].solid) assert.ok(!touches({ ...q, r: PROPS[q.type].r, hw: (PROPS[q.type].box || [])[0], hh: (PROPS[q.type].box || [])[1] }, p.x, p.y, PROPS.drusa.r), 'drusa sobre ' + q.type);
+    }
+    return spec.props.filter((q) => q.type === 'drusa').length;
+  };
+  const seen = new Set();
+  for (let i = 0; i < 60; i++) {
+    for (const kind of ['combat', 'hard', 'elite']) {
+      const n = druses(3, kind, i);
+      assert.ok(n >= 1 && n <= 2, `${kind}: ${n} druses`);
+      seen.add(n);
+    }
+    assert.equal(druses(3, 'cap', i), 0);
+    for (let zone = 0; zone < 3; zone++) assert.equal(druses(zone, 'hard', i), 0);
+  }
+  assert.equal(seen.size, 2);
+  // L'última sala de la partida és ara el cap de la Geoda
+  const run = RUN.newRun(5);
+  run.zone = 2;
+  run.step = RUN.ZONE_LEN - 1;
+  assert.equal(RUN.enterRoom(run, 'cap').last, false);
+  run.zone = 3;
+  run.step = RUN.ZONE_LEN - 1;
+  const end = RUN.enterRoom(run, 'cap');
+  assert.ok(end.last && end.spec.doors.length === 0);
+});
+
+test('el mirall para els cops de cara: n’entra el 30 %; pels costats, per darrere o estampat, sencer', () => {
+  const s0 = room({ enemies: [{ type: 'mirall', x: 80, y: 100, hp: 500 }] });
+  const e0 = s0.enemies[0];
+  // Gira el mirall cap on és l'heroi i empeny una franja curta al seu davant
+  assert.equal(e0.intent.kind, 'shove');
+  assert.ok(Math.abs(e0.mem.mir - Math.PI / 2) < 1e-9);
+  assert.equal(e0.mem.arc, 2.44);
+  assert.equal(mirrored(e0), true);
+  const z = threats(s0)[0];
+  assert.equal(z.shape, 'band');
+  assert.ok(inZone(z, 80, 125) && !inZone(z, 80, 85) && !inZone(z, 80, 135));
+  assert.equal(glances(e0, 0, 1), true);
+  assert.equal(glances(e0, 0, -1), false);
+  assert.equal(glances(e0, 1, 0), false, 'de costat no hi ha mirall');
+  // El mateix cop, amb el mirall girat cap a cada banda
+  const hitWith = (mir, o = {}) => {
+    const s = room({ enemies: [{ type: 'mirall', x: 80, y: 100, hp: 500 }] });
+    Object.assign(s.enemies[0], o).mem.mir = mir;
+    const hit = until(s, UP, 'hit');
+    return { dmg: hit.dmg, glance: s.events.filter((x) => x.t === 'glance') };
+  };
+  const back = hitWith(-Math.PI / 2);
+  const front = hitWith(Math.PI / 2);
+  assert.equal(back.glance.length, 0);
+  assert.equal(front.glance.length, 1);
+  assert.ok(front.glance[0].ny > 0.99, 'la normal va de l’enemic cap a l’heroi');
+  assert.equal(front.dmg, Math.max(1, Math.round(back.dmg * ENEMIES.mirall.front)));
+  assert.equal(ENEMIES.mirall.front, 0.3);
+  // La vora de l'arc: 140° en total, 70° a cada banda
+  assert.equal(hitWith(Math.PI / 2 + 1.2).glance.length, 1);
+  assert.equal(hitWith(Math.PI / 2 - 1.2).glance.length, 1);
+  assert.equal(hitWith(Math.PI / 2 + 1.25).dmg, back.dmg);
+  assert.equal(hitWith(Math.PI / 2 - 1.25).dmg, back.dmg);
+  // Atordit porta el mirall abaixat: el cop de cara entra sencer
+  const down = hitWith(Math.PI / 2, { stun: 1 });
+  assert.equal(down.dmg, back.dmg);
+  assert.equal(down.glance.length, 0);
+  // Estampat contra la paret rep el mateix que qualsevol altre, miri on miri
+  const bonked = (type) => {
+    const s = room({ start: [150, 250], enemies: [{ type, x: 20, y: 100, hp: 500 }] });
+    const e = s.enemies[0];
+    if (e.mem.mir !== undefined) e.mem.mir = Math.PI;
+    e.vx = -400;
+    until(s, 0, 'bonk', 0.2);
+    return s.events.find((x) => x.t === 'hit' && x.src === 'bonk').dmg;
+  };
+  assert.equal(bonked('mirall'), bonked('rata'));
+});
+
+test('el raig del prisma rebota a la paret: dues franges encadenades, i descansa un torn de cada tres', () => {
+  const s = room({ enemies: [{ type: 'prisma', x: 60, y: 100, hp: 500 }] });
+  const e = s.enemies[0];
+  assert.equal(e.intent.kind, 'glint');
+  const [z1, z2] = threats(s);
+  assert.equal(threats(s).length, 2);
+  assert.ok(inZone(z1, s.hero.x, s.hero.y), 'apunta cap on ets');
+  const ex = z1.x + Math.cos(z1.ang) * z1.len;
+  const ey = z1.y + Math.sin(z1.ang) * z1.len;
+  assert.ok(Math.abs(ey - 287) < 0.01, 'el primer tram arriba a la paret');
+  assert.ok(Math.hypot(ex - z2.x, ey - z2.y) < 0.01, 'el segon comença on acaba el primer');
+  assert.ok(Math.abs(Math.sin(z2.ang) + Math.sin(z1.ang)) < 1e-9 && Math.abs(Math.cos(z2.ang) - Math.cos(z1.ang)) < 1e-9, 'rebota com en un mirall');
+  assert.ok(z2.len <= 140);
+  assert.ok(inZone(z2, ex + Math.cos(z2.ang) * 30, ey + Math.sin(z2.ang) * 30));
+  // Contra una paret de costat gira en horitzontal
+  const s2 = room({ start: [170, 100], enemies: [{ type: 'prisma', x: 60, y: 60, hp: 500 }] });
+  const [a, b] = threats(s2);
+  assert.ok(Math.abs(a.x + Math.cos(a.ang) * a.len - 178) < 0.01);
+  assert.ok(Math.cos(b.ang) < 0 && Math.sin(b.ang) > 0);
+  // No es mou, i el cicle és raig, raig, descans
+  const kinds = [];
+  for (let i = 0; i < 6; i++) {
+    kinds.push(e.intent.kind);
+    assert.ok(safeSpot(s));
+    shoot(s, i % 2 ? Math.PI : 0, 0.17);
+  }
+  assert.deepEqual(kinds, ['glint', 'glint', 'rest', 'glint', 'glint', 'rest']);
+  assert.deepEqual([e.x, e.y], [60, 100]);
+  assert.ok(!RUN.traitsFor('prisma').includes('rapid'));
+});
+
+test('el reflex salta a l’altra banda quan el toques: l’heroi no se’n va amb ell, i el cop que el mata no el fa saltar', () => {
+  const s = room({ start: [40, 200], enemies: [{ type: 'reflex', x: 40, y: 100, hp: 500 }] });
+  const e = s.enemies[0];
+  assert.deepEqual(mirrorSpot(s, e), [138, 100]);
+  const leap = until(s, UP, 'leap');
+  assert.ok(leap && leap.id === e.id);
+  assert.deepEqual([leap.x1, leap.y1], [e.x, e.y]);
+  assert.ok(Math.abs(e.x - (178 - leap.x0)) < 1e-9 && e.y === leap.y0, 'cau al punt emmirallat');
+  assert.ok(Math.abs(leap.x0 - 40) < 1 && Math.abs(leap.y0 - 100) < 1, 'salta d’on era, sense que el cop l’empenyi');
+  assert.deepEqual([e.vx, e.vy], [0, 0]);
+  assert.equal(s.events.filter((x) => x.t === 'hit' && x.id === e.id).length, 1, 'el cop entra igualment');
+  assert.ok(s.hero.x < 60, 'l’heroi es queda a la seva banda');
+  assert.equal(s.phase, 'flight');
+  // La mossegada va amb ell
+  const zb = threats(s).find((q) => q.id === e.id);
+  assert.ok(Math.hypot(zb.x - e.x, zb.y - e.y) < 1e-9);
+  settle(s);
+  assert.equal(s.events.filter((x) => x.t === 'leap').length, 1, 'un sol salt per contacte');
+  // El cop que el mata no el fa saltar
+  const s2 = room({ start: [40, 200], enemies: [{ type: 'reflex', x: 40, y: 100, hp: 5 }, { type: 'rata', x: 160, y: 30, hp: 500 }] });
+  s2.events.length = 0;
+  shoot(s2, UP, 1);
+  assert.ok(s2.events.some((x) => x.t === 'kill' && x.type === 'reflex'));
+  assert.ok(!s2.events.some((x) => x.t === 'leap'));
+  // Massa a prop de l'eix, o amb el lloc ocupat, no salta: el cop l'empeny com a qualsevol altre
+  const s3 = room({ start: [80, 200], enemies: [{ type: 'reflex', x: 80, y: 100, hp: 500 }] });
+  assert.equal(mirrorSpot(s3, s3.enemies[0]), null);
+  until(s3, UP, 'hit');
+  assert.ok(!s3.events.some((x) => x.t === 'leap'));
+  assert.ok(s3.enemies[0].vy < 0, 'surt empès');
+  const s4 = room({ start: [40, 200], enemies: [{ type: 'reflex', x: 40, y: 100, hp: 500 }], props: [{ type: 'roca', x: 138, y: 100 }] });
+  assert.equal(mirrorSpot(s4, s4.enemies[0]), null);
+  until(s4, UP, 'hit');
+  assert.ok(!s4.events.some((x) => x.t === 'leap'));
+  // Només el contacte de l'heroi: un esclat no el fa saltar
+  assert.equal(aiOf('reflex').hurt({ mem: {} }, null, null, 'clavada'), undefined);
+});
+
+test('el diapasó canta més fort com més has rebotat: el radi surt dels rebots del darrer vol, sense comptar els d’inici', () => {
+  const s = room({ enemies: [{ type: 'diapaso', x: 89, y: 40, hp: 500 }] });
+  const e = s.enemies[0];
+  // Abans del primer llançament no hi ha cap vol per comptar
+  assert.equal(s.shot, null);
+  assert.equal(e.intent.kind, 'sing');
+  assert.equal(e.intent.n, 0);
+  assert.equal(threats(s)[0].r, 20);
+  // Un vol amb rebots de paret
+  s.hero.y = 250;
+  shoot(s, 0.2, 1);
+  const n = s.shot.rebots;
+  assert.ok(n >= 2 && n <= 8, 'rebots: ' + n);
+  assert.equal(s.shot.base, 0);
+  assert.equal(e.intent.n, n);
+  const z = threats(s)[0];
+  assert.equal(z.shape, 'circle');
+  assert.equal(z.r, 20 + 7 * n);
+  assert.deepEqual([z.x, z.y], [e.x, e.y]);
+  // Un vol sense rebots el torna a fer petit
+  shoot(s, s.hero.x < 89 ? 0 : Math.PI, 0.17);
+  assert.equal(e.intent.n, 0);
+  assert.deepEqual([e.x, e.y], [89, 40], 'no es mou');
+  // Els rebots amb què ja surt el llançament (relíquies, clavada carregada) no compten
+  const s2 = room({ mods: { comboStart: 3 }, enemies: [{ type: 'diapaso', x: 89, y: 40, hp: 500 }] });
+  shoot(s2, 0, 0.17);
+  assert.deepEqual([s2.shot.rebots, s2.shot.base], [3, 3]);
+  assert.equal(s2.enemies[0].intent.n, 0);
+  // Sostre: vuit rebots, radi 76
+  const top = aiOf('diapaso').plan({ mem: {} }, { shot: { rebots: 40, base: 2 } });
+  assert.equal(top.n, 8);
+  assert.equal(top.zones[0].r, 76);
+});
+
+test('la drusa: l’heroi hi rebota però es punxa un sol cop per llançament, i estampar-hi un enemic fa ×2,5', () => {
+  // Entre la paret de baix i la drusa: hi rebota uns quants cops
+  const mk = (enemies) => room({ start: [80, 262], enemies, props: [{ type: 'drusa', x: 80, y: 225 }] });
+  const s = mk([{ type: 'prisma', x: 20, y: 20, hp: 500 }]);
+  const id = s.props[0].id;
+  s.enemies[0].intent = { kind: 'rest' };
+  s.events.length = 0;
+  shoot(s, UP, 1);
+  const bounces = s.events.filter((x) => x.t === 'bounce' && x.what === 'drusa');
+  assert.ok(bounces.length >= 2, 'rebots a la drusa: ' + bounces.length);
+  assert.ok(s.shot.rebots >= bounces.length, 'compten per al combo');
+  const pricks = s.events.filter((x) => x.t === 'prick');
+  assert.equal(pricks.length, 1);
+  assert.deepEqual([pricks[0].what, pricks[0].id], ['drusa', id]);
+  const hurts = s.events.filter((x) => x.t === 'hurt' && x.src === 'drusa');
+  assert.equal(hurts.length, 1);
+  assert.equal(hurts[0].dmg, PROPS.drusa.thorn);
+  assert.equal(s.props[0].alive, true, 'no es trenca');
+  // Al llançament següent torna a punxar
+  s.hero.x = 80;
+  s.hero.y = 262;
+  s.events.length = 0;
+  shoot(s, UP, 1);
+  assert.equal(s.events.filter((x) => x.t === 'prick').length, 1);
+  // El cop que et deixa sense vida atura el vol
+  const s2 = mk([{ type: 'prisma', x: 20, y: 20, hp: 500 }]);
+  s2.hero.hp = 1;
+  shoot(s2, UP, 1);
+  assert.equal(s2.phase, 'dead');
+  // Amb la sala neta ja no punxa (com els forats)
+  const s3 = mk([]);
+  assert.equal(s3.phase, 'clear');
+  s3.events.length = 0;
+  shoot(s3, UP, 1);
+  assert.ok(s3.events.some((x) => x.t === 'bounce' && x.what === 'drusa'));
+  assert.ok(!s3.events.some((x) => x.t === 'prick' || x.t === 'hurt'));
+  // Un enemic estampat contra la drusa rep ×2,5; contra una roca, el de sempre
+  const bonked = (prop) => {
+    const q = room({ start: [150, 250], enemies: [{ type: 'rata', x: 60, y: 120, hp: 500 }], props: [{ type: prop, x: 100, y: 120 }] });
+    q.enemies[0].vx = 400;
+    const b = until(q, 0, 'bonk', 0.2);
+    assert.equal(b.what, prop);
+    return q.events.find((x) => x.t === 'hit' && x.src === 'bonk').dmg;
+  };
+  assert.equal(PROPS.drusa.bonk, 2.5);
+  assert.equal(bonked('roca'), 5);
+  assert.equal(bonked('drusa'), Math.round(5 * PROPS.drusa.bonk));
+  // La punteria s'hi atura i ho marca com a dolent; amb la sala neta hi rebota com en una roca
+  const pv = preview(s, UP, 1);
+  assert.deepEqual([pv.hit.prop, pv.hit.bad, pv.hit.tx, pv.hit.ty, pv.hit.tr], [id, true, 80, 225, 7]);
+  assert.equal(pv.bounces, 0);
+  const pv3 = preview(s3, UP, 1);
+  assert.ok(!pv3.hit && pv3.bounces >= 1);
+});
+
+test('el Mirall major envesteix fins a la paret i s’hi clava: atordit només si l’envestida falla', () => {
+  const mk = () => {
+    const s = room({ start: [89, 240], enemies: [{ type: 'mirall_gros', x: 89, y: 60, hp: 2000 }] });
+    s.hero.hp = s.hero.maxHp = 40;
+    return [s, s.enemies[0]];
+  };
+  const [s, e] = mk();
+  assert.equal(e.intent.kind, 'charge');
+  assert.equal(e.intent.dmg, 2);
+  assert.equal(mirrored(e), true);
+  const z = threats(s)[0];
+  assert.ok(Math.abs(z.len - (287 - 60 - e.r - 1)) < 0.01, 'la franja arriba a la paret');
+  assert.ok(safeSpot(s));
+  // L'heroi surt de la franja: l'envestida falla, queda clavat a la paret, sense mirall i atordit
+  s.events.length = 0;
+  shoot(s, 0, 0.3);
+  assert.ok(!s.events.some((x) => x.t === 'hurt'));
+  const d = s.events.find((x) => x.t === 'dash' && x.id === e.id);
+  assert.ok(d && e.y > 287 - e.r - 3, 'acaba a la paret');
+  assert.equal(e.intent.kind, 'open');
+  assert.equal(e.open, true);
+  assert.equal(e.mem.mir, null);
+  assert.equal(mirrored(e), false);
+  // Atordit rep el doble, vingui d'on vingui
+  s.hero.x = e.x;
+  s.hero.y = e.y - 60;
+  const hit = until(s, Math.PI / 2, 'hit');
+  assert.ok(hit.open && !s.events.some((x) => x.t === 'glance'));
+  assert.equal(hit.dmg, OPEN * heroDmg(s, e, 0, false));
+  settle(s);
+  // Després torna a acostar-se i a envestir, amb el mirall al davant
+  assert.ok(s.events.some((x) => x.t === 'move' && x.id === e.id));
+  assert.equal(e.intent.kind, 'charge');
+  assert.equal(mirrored(e), true);
+  assert.equal(e.open, false);
+  // Si l'envestida et toca, només descansa: clavat i sense mirall, però no atordit
+  const [s2, e2] = mk();
+  s2.events.length = 0;
+  shoot(s2, UP, 0.16);
+  const got = s2.events.find((x) => x.t === 'hurt');
+  assert.ok(got && got.dmg === 2 && got.src === 'mirall_gros');
+  assert.equal(e2.intent.kind, 'rest');
+  assert.equal(e2.open, false);
+  assert.equal(mirrored(e2), false);
+  pass(s2);
+  assert.equal(e2.intent.kind, 'charge');
+});
+
+test('la Mirallera: raig amb rebot, cant i envestida; clavada a la paret queda atordida només si no t’ha tocat', () => {
+  const [s, e] = bossRoom('mirallera');
+  // De cara només n'entra una part
+  const front = ENEMIES.mirallera.front;
+  assert.ok(front >= 0.25 && front <= 0.35);
+  assert.equal(mirrored(e), true);
+  assert.equal(e.mem.arc, 2.44);
+  assert.equal(e.intent.kind, 'glint');
+  assert.equal(e.intent.dmg, 1);
+  const ray = threats(s).filter((z) => z.id === e.id);
+  assert.equal(ray.length, 2);
+  assert.ok(inZone(ray[0], s.hero.x, s.hero.y) && ray[1].len <= 150);
+  assert.ok(safeSpot(s));
+  pass(s);
+  assert.equal(e.intent.kind, 'sing');
+  assert.equal(e.intent.n, Math.min(6, s.shot.rebots));
+  assert.equal(threats(s).find((z) => z.id === e.id).r, 34 + 6 * e.intent.n);
+  assert.ok(safeSpot(s));
+  pass(s);
+  assert.equal(e.intent.kind, 'charge');
+  assert.equal(e.intent.dmg, 2);
+  assert.equal(mirrored(e), true, 'envesteix amb el mirall al davant');
+  assert.ok(safeSpot(s));
+  // L'heroi surt de la franja: falla, es clava a la paret sense mirall i queda atordida
+  pass(s);
+  assert.ok(!s.events.some((x) => x.t === 'hurt'));
+  assert.ok(s.events.some((x) => x.t === 'dash' && x.id === e.id));
+  assert.equal(e.intent.kind, 'open');
+  assert.equal(e.open, true);
+  assert.equal(mirrored(e), false);
+  const at = [e.x, e.y];
+  // Després torna cap al mig de la sala i reprèn el cicle amb el mirall alçat (l'heroi, lluny, perquè no li barri el pas)
+  s.hero.x = 20;
+  s.hero.y = 30;
+  pass(s);
+  assert.equal(e.intent.kind, 'glint');
+  assert.equal(mirrored(e), true);
+  const d0 = Math.hypot(at[0] - 89, at[1] - 110);
+  const d1 = Math.hypot(e.x - 89, e.y - 110);
+  assert.ok(d0 - d1 > 30 && d0 - d1 < 45.01, `s’acosta al mig: ${d0.toFixed(1)} → ${d1.toFixed(1)}`);
+  // Si l'envestida et toca, descansa sense atordir-se
+  pass(s);
+  pass(s);
+  assert.equal(e.intent.kind, 'charge');
+  const hp = s.hero.hp;
+  s.events.length = 0;
+  shoot(s, Math.atan2(e.y - s.hero.y, e.x - s.hero.x), 0.16);
+  assert.equal(s.hero.hp, hp - 2);
+  assert.equal(e.intent.kind, 'rest');
+  assert.equal(e.open, false);
+  assert.equal(mirrored(e), false, 'clavada: sense mirall');
+  // El cop de cara, amb el mirall alçat i sense
+  const dmgOf = (mir) => {
+    const [q, b] = bossRoom('mirallera');
+    b.mem.mir = mir;
+    return until(q, UP, 'hit').dmg;
+  };
+  assert.equal(dmgOf(Math.PI / 2), Math.max(1, Math.round(dmgOf(null) * front)));
+  assert.equal(dmgOf(-Math.PI / 2), dmgOf(null));
+});
+
+test('la Mirallera esberlada: tres trams de raig, cant, envestida amb rebot i un torn per recompondre’s, sempre emmirallada', () => {
+  const [s, e] = bossRoom('mirallera');
+  shift(s, e);
+  const seen = [];
+  for (let i = 0; i < 9; i++) {
+    pass(s);
+    seen.push(e.intent.kind);
+    assert.equal(mirrored(e), true, 'no abaixa mai el mirall: ' + e.intent.kind);
+    assert.equal(e.mem.arc, 3.49);
+    assert.equal(e.open, false);
+    assert.ok(safeSpot(s), e.intent.kind);
+    const zs = threats(s).filter((z) => z.id === e.id);
+    if (e.intent.kind === 'glint') {
+      assert.equal(zs.length, 3);
+      assert.equal(e.intent.dmg, 2);
+      assert.ok(zs[2].len <= 120);
+      for (let k = 1; k < 3; k++) assert.ok(Math.hypot(zs[k - 1].x + Math.cos(zs[k - 1].ang) * zs[k - 1].len - zs[k].x, zs[k - 1].y + Math.sin(zs[k - 1].ang) * zs[k - 1].len - zs[k].y) < 0.01, 'trams encadenats');
+    }
+    if (e.intent.kind === 'sing') {
+      assert.equal(e.intent.dmg, 2);
+      assert.equal(zs[0].r, 40 + 6 * e.intent.n);
+    }
+    if (e.intent.kind === 'rebound') assert.equal(zs.length, 2);
+    if (e.intent.kind === 'rest') assert.ok(s.events.some((x) => x.t === 'dash' && x.id === e.id && x.via), 've de l’envestida amb rebot');
+  }
+  assert.deepEqual(seen, ['glint', 'sing', 'rebound', 'rest', 'glint', 'sing', 'rebound', 'rest', 'glint']);
+  // El cant arriba com a molt a 76
+  const top = aiOf('mirallera').plan({ phase: 2, x: 89, y: 60, r: 13.5, mem: { k: 1 } }, { hero: { x: 89, y: 240 }, shot: { rebots: 30, base: 0 } });
+  assert.deepEqual([top.kind, top.n, top.zones[0].r], ['sing', 6, 76]);
+});
+
+test('dos llançaments que toquen la Mirallera esberlada per darrere li trenquen el mirall: perd l’atac i queda atordida', () => {
+  const [s, e] = bossRoom('mirallera');
+  shift(s, e);
+  pass(s);
+  assert.equal(e.intent.kind, 'glint');
+  // Sense els reflexos que ha cridat, perquè no es posin entremig
+  s.enemies = s.enemies.filter((x) => x === e);
+  // De cara no s'esquerda
+  e.mem.mir = Math.PI / 2;
+  strikeBoss(s, e);
+  assert.ok(s.events.some((x) => x.t === 'glance'));
+  assert.ok(!s.events.some((x) => x.t === 'fissure' || x.t === 'break'));
+  assert.ok(!e.mem.cracks);
+  assert.equal(e.intent.kind, 'sing');
+  // Per darrere: una esquerda per llançament, per molts cops que hi entrin
+  e.mem.mir = -Math.PI / 2;
+  strikeBoss(s, e);
+  const fs = s.events.filter((x) => x.t === 'fissure');
+  assert.equal(fs.length, 1);
+  assert.deepEqual([fs[0].id, fs[0].left], [e.id, 1]);
+  assert.equal(e.mem.cracks, 1);
+  assert.ok(s.events.some((x) => x.t === 'strike' && x.id === e.id && x.kind === 'sing'), 'amb una esquerda encara ataca');
+  assert.equal(e.intent.kind, 'rebound');
+  // L'esquerda es conserva encara que passin torns
+  pass(s);
+  pass(s);
+  assert.equal(e.mem.cracks, 1);
+  assert.equal(e.intent.kind, 'glint');
+  // La segona el trenca: l'atac anunciat s'anul·la i queda atordida la resta del vol i tot el torn següent
+  e.mem.mir = -Math.PI / 2;
+  const hp = s.hero.hp;
+  strikeBoss(s, e);
+  assert.equal(s.events.filter((x) => x.t === 'break' && x.id === e.id).length, 1);
+  assert.ok(!s.events.some((x) => x.t === 'strike' && x.id === e.id), 'no fa l’atac que tenia anunciat');
+  assert.equal(s.hero.hp, hp);
+  const hits = s.events.filter((x) => x.t === 'hit' && x.id === e.id && x.src === 'hero');
+  assert.equal(hits[0].open, false);
+  for (const h of hits.slice(1)) assert.ok(h.open, 'des que es trenca, la resta del vol ja compta el doble');
+  assert.equal(e.intent.kind, 'open');
+  assert.equal(e.open, true);
+  assert.equal(e.mem.cracks, 0);
+  assert.equal(mirrored(e), false);
+  // El torn següent rep el doble, també de cara
+  const at = [e.x, e.y];
+  s.hero.x = e.x;
+  s.hero.y = e.y + 60;
+  const hit = until(s, UP, 'hit');
+  assert.ok(hit.open && !s.events.some((x) => x.t === 'glance'));
+  assert.equal(hit.dmg, OPEN * heroDmg(s, e, 0, false));
+  settle(s);
+  assert.ok(!s.events.some((x) => x.t === 'fissure' || x.t === 'break'), 'atordida no s’esquerda');
+  assert.ok(!s.events.some((x) => x.t === 'move' && x.id === e.id) && Math.hypot(e.x - at[0], e.y - at[1]) < 40, 'atordida no camina');
+  // Després refà el mirall, sense esquerdes, i segueix el cicle sense repetir l'atac perdut
+  assert.equal(e.intent.kind, 'sing');
+  assert.equal(e.open, false);
+  assert.equal(mirrored(e), true);
+  assert.equal(e.mem.cracks, 0);
+  // A la primera fase el mirall no s'esquerda
+  const [s1, e1] = bossRoom('mirallera');
+  e1.mem.mir = -Math.PI / 2;
+  strikeBoss(s1, e1);
+  assert.ok(!s1.events.some((x) => x.t === 'fissure' || x.t === 'break'));
+});
+
+test('a mitja vida la Mirallera crida dos reflexos, i cap dels seus avisos no deixa la sala sense racó segur', () => {
+  const [s, e] = bossRoom('mirallera', 100);
+  s.hero.atk = 400;
+  strikeBoss(s, e);
+  assert.equal(e.phase, 2);
+  assert.equal(e.hp, 50);
+  assert.deepEqual(s.events.filter((x) => x.t === 'strike' && x.id === e.id).map((x) => x.kind), ['shift']);
+  assert.equal(s.enemies.filter((x) => x.type === 'reflex').length, 2);
+  assert.deepEqual(ENEMIES.mirallera.phase2.adds, ['reflex', 2]);
+  assert.equal(e.intent.kind, 'glint');
+  assert.equal(mirrored(e), true);
+  // Una sala del cap sencera, amb escorta, jugada uns quants torns: sempre queda algun lloc on no pica res
+  for (let i = 0; i < 6; i++) {
+    const run = RUN.newRun(60 + i);
+    run.zone = 3;
+    run.step = RUN.ZONE_LEN - 1;
+    const q = createRoom(RUN.enterRoom(run, 'cap').spec);
+    q.hero.hp = q.hero.maxHp = 99;
+    if (i % 2) shift(q, q.enemies[0]);
+    for (let t = 0; t < 10 && q.phase === 'aim'; t++) {
+      assert.ok(safeSpot(q), `llavor ${i}, torn ${t}`);
+      shoot(q, t * 2.4 + i, 0.5 + (t % 3) * 0.25);
+    }
+  }
+  // I a les sales normals de la zona
+  for (let i = 0; i < 12; i++) {
+    const run = RUN.newRun(80 + i);
+    run.zone = 3;
+    run.step = 2 + (i % 3);
+    const q = createRoom(RUN.enterRoom(run, i % 3 ? 'hard' : 'elite').spec);
+    q.hero.hp = q.hero.maxHp = 99;
+    for (let t = 0; t < 8 && q.phase === 'aim'; t++) {
+      assert.ok(safeSpot(q), `sala ${i}, torn ${t}`);
+      shoot(q, t * 2.4 + i, 0.5 + (t % 3) * 0.25);
+    }
+  }
+});
+
+test('la punteria davant d’un mirall diu el mal que entrarà de debò', () => {
+  for (const [type, mir, ang] of [['mirall', Math.PI / 2, UP], ['mirall', -Math.PI / 2, UP], ['mirall', Math.PI / 2, UP + 0.05], ['mirall', 0, UP - 0.04], ['mirall_gros', Math.PI / 2, UP], ['mirallera', Math.PI / 2, UP + 0.08], ['mirallera', -Math.PI / 2, UP]]) {
+    const s = room({ enemies: [{ type, x: 80, y: 100, hp: 5000 }] });
+    const e = s.enemies[0];
+    e.mem.mir = mir;
+    const pv = preview(s, ang, 1);
+    assert.equal(pv.hit.id, e.id);
+    const front = glances(e, (pv.hit.x - e.x) / (s.hero.r + e.r), (pv.hit.y - e.y) / (s.hero.r + e.r));
+    assert.equal(pv.hit.glance, front, `${type} ${mir}`);
+    if (front) assert.equal(pv.hit.armor, true);
+    const hit = until(s, ang, 'hit');
+    assert.equal(pv.hit.dmg, hit.dmg, `${type} ${mir}: la punteria diu ${pv.hit.dmg} i n’entren ${hit.dmg}`);
+    assert.equal(s.events.some((x) => x.t === 'glance'), front);
+  }
+  // Amb el mirall abaixat (atordit), la punteria ja no el marca
+  const s = room({ enemies: [{ type: 'mirall', x: 80, y: 100, hp: 5000, }] });
+  s.enemies[0].stun = 1;
+  const pv = preview(s, UP, 1);
+  assert.equal(pv.hit.glance, false);
+  assert.equal(pv.hit.armor, false);
 });
 
 console.log(`${n} proves correctes`);

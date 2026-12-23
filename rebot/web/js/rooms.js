@@ -79,7 +79,7 @@ const LAYOUT = {
 
 // Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes; `shape`, la forma de la sala.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, bumpers = 0, shape = 'oberta', secret = false, altar = false } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, bumpers = 0, drusa = 0, shape = 'oberta', secret = false, altar = false } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
   // Espai reservat al centre de dalt (cap final, cofre, botiga...)
@@ -133,6 +133,8 @@ export function combatRoom(seed, o = {}) {
     spec.traps.push({ kind: 'punxes', x: p.x, y: p.y, phase: spec.traps.length % 2, seed: Math.floor(R() * 1e6) });
   }
   for (const p of place(R, taken, bumpers, PROPS.bolet_salt.r, { gap: 18, x0: 22, x1: RW - 22, y0: 44, y1: RH - 66, keep: 56 })) spec.props.push({ type: 'bolet_salt', x: p.x, y: p.y });
+  // Druses: lluny de la sortida i amb prou pas al voltant per estampar-hi algú sense haver-hi de rebotar
+  for (const p of place(R, taken, drusa, PROPS.drusa.r, { gap: 18, x0: 24, x1: RW - 24, y0: 48, y1: RH - 70, keep: 60 })) spec.props.push({ type: 'drusa', x: p.x, y: p.y });
   for (const p of place(R, taken, rocks, PROPS.roca.r, { gap: 16, y0: 40, y1: RH - 60 })) spec.props.push({ type: 'roca', x: p.x, y: p.y });
   for (const p of place(R, taken, crystals, PROPS.cristall.r, { gap: 14, y0: 34, y1: RH - 70 })) spec.props.push({ type: 'cristall', x: p.x, y: p.y });
   for (const p of place(R, taken, jars, PROPS.gerra.r, { gap: 3, keep: 30, y0: 34 })) spec.props.push({ type: 'gerra', x: p.x, y: p.y });
