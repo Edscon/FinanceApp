@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.034",
+ "versio": "0.035",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1341,19 +1341,16 @@
   {
    "nom": "Aspecte adult: tot l’art i la lletra, de nou",
    "versio": "0.035",
-   "estat": "en_curs",
-   "resum": "Tot el joc dibuixat amb un pinzell nou, més fosc i menys infantil, i una lletra nova. Continua obert fins que diguis que ja n’hi ha prou.",
+   "estat": "fet",
+   "resum": "Tot el joc dibuixat amb un pinzell nou, més fosc i menys infantil, i una lletra nova.",
    "fet": [
-    "Un pinzell nou: línia que canvia de gruix, colors apagats i un sol toc de llum a cada figura.",
+    "Un pinzell nou: línia de tinta neta que canvia de gruix, colors apagats, ombres de tall net i un sol toc de llum a cada figura.",
     "Els sis herois, redibuixats de zero.",
-    "Enemics, caps i objectes, passats al pinzell nou.",
-    "Lletra nova: gòtica per als títols i una de neta per a la resta."
-   ],
-   "falta": [
-    "Redibuixar un per un els caps finals, que encara tenen formes de joc infantil.",
-    "Repassar els enemics més simples.",
+    "Tots els caps finals i els enemics més simples, redibuixats un per un.",
     "Sales i pantalla d’inici, pintades amb el mateix pinzell.",
-    "Botons i requadres més sobris."
+    "Botons i requadres més sobris.",
+    "Lletra nova: gòtica per als títols i una de neta per a la resta.",
+    "Icona nova de l’aplicació."
    ],
    "captures": [
     {
@@ -1361,18 +1358,40 @@
      "peu": "Els sis herois"
     },
     {
+     "fitxer": "shots/233-caps-nous.jpg",
+     "peu": "Caps finals i enemics"
+    },
+    {
      "fitxer": "shots/231-inici-nou.jpg",
-     "peu": "L’inici amb la lletra nova"
+     "peu": "L’inici"
     },
     {
      "fitxer": "shots/232-sala-nova.jpg",
      "peu": "Una sala de la Cripta"
+    },
+    {
+     "fitxer": "shots/234-forjador-nou.jpg",
+     "peu": "El Forjador"
     }
    ]
   },
   {
-   "nom": "Fitxa de botiga",
+   "nom": "Personatges nous",
    "versio": "0.036",
+   "estat": "en_curs",
+   "resum": "Els personatges de les proves de dibuix entren al joc. Continua obert fins que diguis que l’art ja està bé.",
+   "fet": [
+    "Tretze personatges propis dibuixats i comparats un per un amb els exemples."
+   ],
+   "falta": [
+    "Triar quins són herois, quins enemics i quins caps finals.",
+    "Donar a cada un una manera pròpia de lluitar.",
+    "Repassar-los fins que l’art et convenci."
+   ]
+  },
+  {
+   "nom": "Fitxa de botiga",
+   "versio": "0.037",
    "estat": "pendent",
    "resum": "Tot el que demana Google Play, amb l'art definitiu.",
    "inclou": [

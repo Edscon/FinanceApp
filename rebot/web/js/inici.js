@@ -4,6 +4,8 @@ import { rng, curve, ink, paint, withAlpha, glow, noise1 } from './ink.js';
 import { drawSprite, sprite, llumDe, SPRITES } from './art.js';
 import { HEROES, ENEMIES } from './data.js';
 import { block, THEMES } from './scene.js';
+import { massa, fil, linia, negre, unta, pla, tret } from './ploma.js';
+import { gargots } from './pintura.js';
 import { DUNGEONS } from './run.js';
 import { ACC } from './acces.js';
 
@@ -61,6 +63,19 @@ function paintBack(ctx, L, t, seed) {
   ctx.fillStyle = g;
   ctx.fillRect(x0, -4, x1 - x0, base + 5);
 
+  // Passades de brotxa: la paret és pintura, no una quadrícula. El color del lloc hi entra per sota
+  const Q = rng(seed + 31);
+  for (let i = 0; i < 90; i++) {
+    const x = x0 + Q() * (x1 - x0);
+    const y = Q() * base;
+    const l = 16 + Q() * 44;
+    const a = 1.35 + (Q() - 0.5) * 0.5;
+    const baix = y / base;
+    tret(ctx, curve([[x, y], [x + Math.cos(a) * l * 0.5 + (Q() - 0.5) * 5, y + Math.sin(a) * l * 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], false, 2), 3 + Q() * 8, seed + i, { color: Q() < 0.2 ? t.accent : Q() < 0.55 ? t.wall : t.out, a: 0.03 + 0.07 * baix, ini: 0.4, fi: 0.15 });
+  }
+  gargots(ctx, seed + 3, 16, base * 0.3, 40, base * 0.6, 22, 1.4, 0.55);
+  gargots(ctx, seed + 4, 126, base * 0.3, 40, base * 0.6, 22, 1.75, 0.55);
+
   // Porta: un arc de dovelles amb unes escales que baixen
   const cx = UW / 2;
   const top = Math.max(34, base - 128);
@@ -109,6 +124,8 @@ function paintBack(ctx, L, t, seed) {
     ink(ctx, [[a, base + 4], [cx + (a - cx) * 1.8, base + 62]], { w: 0.7, seed: seed + 50 + i, closed: false, color: t.crack, amp: 0.4, passes: 1, alpha: 0.45 });
   }
 
+  trastos(ctx, seed, base, G, t);
+
   // Pilars foscos a primer terme, un a cada costat, amb arrels que baixen
   for (const s of [-1, 1]) {
     const ex = s < 0 ? x0 : x1;
@@ -129,6 +146,66 @@ function paintBack(ctx, L, t, seed) {
   d.addColorStop(1, 'rgba(11,10,13,1)');
   ctx.fillStyle = d;
   ctx.fillRect(x0, G + 14, x1 - x0, H - G);
+}
+
+// Els trastos de la sala: una taula amb pots a l'esquerra, armes i taulons a la dreta. Colors de la paret, perquè l'heroi mani
+function trastos(ctx, s, base, G, t) {
+  const F = '#3a3034';
+  const F2 = '#2c2529';
+  const L = t.lamp || t.accent;
+  ctx.save();
+  ctx.translate(0, base + 6);
+  const w = 1.1;
+  massa(ctx, s + 1, '12,-1* 14,-24* 19,-24* 18,1*', F2, { w }); massa(ctx, s + 2, '46,-24* 51,-24.4* 52,0* 47,1*', F2, { w });
+  massa(ctx, s + 3, '6,-29.6* 57,-31* 57.6,-24.6* 6,-23*', F, { w: 1.3 }, () => { pla(ctx, '6,-30* 58,-31.4* 58,-29.4* 6,-28*', L, 0.16); }); fil(ctx, s + 4, '20,-27 31,-27.6', 0.4); fil(ctx, s + 5, '40,-26.6 49,-27.4', 0.4); linia(ctx, s + 6, '17,-12 48,-13', 0.9);
+  // pots, una espelma i llibres
+  massa(ctx, s + 7, '14,-30* 12.6,-36 14,-40 15.4,-42* 21,-42* 22,-40 23.6,-36 22,-30.4*', '#433a40', { w }, () => pla(ctx, '20,-42* 22,-40 23.6,-36 22,-30* 20.4,-36', L, 0.2)); linia(ctx, s + 8, '14.6,-41.6 21.6,-41.8', 0.9); fil(ctx, s + 9, '16,-37 17,-33', 0.4);
+  massa(ctx, s + 10, '27,-30.6* 26.6,-34* 40,-34.6* 40.2,-31*', '#41303a', { w: 0.9 }); massa(ctx, s + 11, '28,-34* 28.4,-37.4* 39,-37* 38.6,-34.4*', '#35404a', { w: 0.9 }); fil(ctx, s + 12, '30,-32.4 37,-32.8', 0.4);
+  massa(ctx, s + 13, '45,-31* 45.2,-37.6 49,-38 49.4,-31*', '#7b7063', { w: 0.8 }); fil(ctx, s + 14, '47.2,-38 47.4,-39.6', 0.5); glow(ctx, 47.6, -42, 13, L, 0.3); unta(ctx, s + 15, '47.4,-39.4 46.6,-41.4 47.8,-43.4 47.4,-45', 1.4, L, 0.85); 
+  // gerra a terra
+  massa(ctx, s + 16, '23,3 20.6,-4 22.6,-10 26,-12* 32,-12* 35,-9.6 37,-4 34.6,3*', '#46383a', { w: 1.2 }, () => pla(ctx, '30,-12* 35,-9.6 37,-4 34.6,3* 32,-4', L, 0.14)); linia(ctx, s + 17, '24.8,-11.4 33,-11.6', 1); fil(ctx, s + 18, '25,-5 26.4,-1', 0.4);
+  // taulons i armes contra la paret
+  massa(ctx, s + 20, '137,2* 143,-56* 149,-55* 144.6,3*', F, { w: 1.2 }); fil(ctx, s + 21, '141,-10 144.6,-44', 0.4); massa(ctx, s + 22, '146,3* 159,-47* 164.4,-45* 152.6,4*', F2, { w: 1.2 }); fil(ctx, s + 23, '152,-8 159.6,-38', 0.4); linia(ctx, s + 24, '139.6,-24 160,-28', 1);
+  linia(ctx, s + 25, '131,3 135,-34 137,-52', 1.9); fil(ctx, s + 26, '131,2.4 135,-34 137,-51', 0.8, 1, { color: '#66544c' }); massa(ctx, s + 27, '137,-50* 132.6,-58* 138.6,-70* 141.4,-57.6*', '#6d696c', { w: 1 }, () => pla(ctx, '138.6,-70* 141.4,-57.6* 137.4,-51* 137.6,-60', L, 0.24));
+  massa(ctx, s + 28, '148,4 145,-4 147.4,-13 154,-16 160.6,-12.6 163,-4 160,4*', '#403c42', { w: 1.3 }, () => pla(ctx, '154,-16* 160.6,-12.6 163,-4 160,4* 157,-6', L, 0.14)); linia(ctx, s + 29, '154,-15.6 153.6,4', 0.8); linia(ctx, s + 30, '146,-5 162.4,-5.6', 0.8); massa(ctx, s + 31, '151,-5.6 153.8,-8.4 156.6,-5.6 153.8,-2.8', '#6d696c', { w: 0.8 });
+  ctx.restore();
+  // Tot plegat, a la penombra
+  const g = ctx.createLinearGradient(0, base - 66, 0, base + 14);
+  g.addColorStop(0, withAlpha(t.out, 0.5));
+  g.addColorStop(1, withAlpha(t.out, 0.22));
+  ctx.fillStyle = g;
+  ctx.fillRect(4, base - 66, 54, 80);
+  ctx.fillRect(128, base - 66, 48, 80);
+}
+
+// Bassal de llum pintat a passades, com pintura vessada. Es guarda fet per a cada color
+const basses = new Map();
+function bassa(clar, k) {
+  // El to de la llum, més dens: la pintura no és mai pastel
+  const color = `rgb(${[1, 3, 5].map((i) => parseInt(clar.slice(i, i + 2), 16)).map((q, _, A) => Math.round(Math.max(0, q - (Math.max(...A) - q) * 0.55) * 0.82)).join(',')})`;
+  const key = `${color}|${k}`;
+  if (basses.has(key)) return basses.get(key);
+  const cv = mk(Math.ceil(184 * k), Math.ceil(40 * k));
+  const c = cv.getContext('2d');
+  c.scale(k, k);
+  c.translate(92, 20);
+  const R = rng(9);
+  for (let i = 0; i < 44; i++) {
+    const v = (R() - 0.5) * 2;
+    const m = 74 * Math.sqrt(Math.max(0.02, 1 - v * v)) * (0.76 + R() * 0.36);
+    const y = v * 13;
+    const dx = (R() - 0.5) * 12;
+    tret(c, curve([[-m + dx, y + (R() - 0.5) * 1.4], [dx, y - 0.6], [m + dx, y + (R() - 0.5) * 1.4]], false, 3), 2.2 + R() * 3.4, i, { color, a: Math.abs(v) < 0.6 ? 0.5 : 0.24, ini: 0.1, fi: 0.1 });
+  }
+  for (let i = 0; i < 16; i++) {
+    const y = (R() - 0.5) * 24;
+    const x = (R() - 0.5) * 120;
+    const l = 6 + R() * 22;
+    tret(c, [[x, y], [x + l / 2, y - 0.3], [x + l, y]], 0.5 + R() * 0.9, 60 + i, { color: R() < 0.5 ? '#0b090c' : color, a: 0.5, ini: 0.1, fi: 0.1 });
+  }
+  if (basses.size > 8) basses.clear();
+  basses.set(key, cv);
+  return cv;
 }
 
 // Fanal penjat d'una cadena, que es gronxa
@@ -218,7 +295,8 @@ export function drawHome(v, g) {
     drawSprite(ctx, HEROES[id].sprite, x, G + dy, { res: Math.ceil(k * 1.2 * 2) / 2, scale: 1.2, flip: x > UW / 2, variant: 0, tint: '#0b0a10', tintA: 0.5, lean: ACC.calm ? 0 : Math.sin(time * 1.2 + i * 1.9) * 0.02 });
   });
 
-  // Bassa de llum als peus de l'heroi
+  // Bassa de llum als peus de l'heroi: la pintada i, a sobre, la que batega
+  { const cv = bassa(color, Math.ceil(k)); ctx.save(); ctx.globalAlpha = 0.8; ctx.drawImage(cv, UW / 2 - 92, G - 20 + 1, 184, 40); ctx.restore(); }
   const go = g.exiting ? Math.min(1, g.exiting.t / 0.34) : 0;
   const y = G - go * 24;
   const S = E * (1 - go * 0.45);
@@ -228,9 +306,9 @@ export function drawHome(v, g) {
   ctx.scale(1, 0.27);
   ctx.globalCompositeOperation = 'lighter';
   const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, 62);
-  pool.addColorStop(0, withAlpha(color, 0.62 * puls));
-  pool.addColorStop(0.55, withAlpha(color, 0.34 * puls));
-  pool.addColorStop(0.8, withAlpha(color, 0.13 * puls));
+  pool.addColorStop(0, withAlpha(color, 0.34 * puls));
+  pool.addColorStop(0.55, withAlpha(color, 0.18 * puls));
+  pool.addColorStop(0.8, withAlpha(color, 0.06 * puls));
   pool.addColorStop(1, withAlpha(color, 0));
   ctx.fillStyle = pool;
   ctx.fillRect(-64, -64, 128, 128);

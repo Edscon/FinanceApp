@@ -22,7 +22,7 @@ module.exports = async (page, shot) => {
     await page.click('.ala.mapes');
     await page.waitForTimeout(400);
     const tx = await page.$eval('.mapa.triat', (x) => x.textContent);
-    must(/Fosca/.test(tx) && /cap amagat al fons/.test(tx), `la targeta no avisa del cap amagat: ${tx}`);
+    must(/Abisme/.test(tx) && /cap amagat al fons/.test(tx), `la targeta no avisa del cap amagat: ${tx}`);
     await page.waitForTimeout(600);
     await shot('145-fons-campament.jpg');
     return;

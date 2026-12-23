@@ -52,19 +52,11 @@ const LAYER = { xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 }; // capa del davant de l
           c.fillRect(0, 0, size, size);
         }
         if (kind !== 'fons') {
-          // L'heroi, centrat. A la capa adaptativa ha de cabre dins el cercle central (el 61 %).
-          const def = ART.SPRITES.fanaler;
-          const [, , bw, bh] = def.body || def.box;
-          const fit = (whole ? 0.8 : 0.58) * size;
-          const scale = fit / Math.max(bw, bh);
+          // El cap del Fanaler, de prop: la caputxa i l'ull es reconeixen fins i tot en petit
+          const scale = size * (whole ? 0.0335 : 0.0228);
           const s = ART.sprite('fanaler', scale, 0);
-          const x = (size - s.cv.width) / 2;
-          const y = (size - s.cv.height) / 2 + size * (whole ? 0.02 : 0.01);
-          // (amb una il·lustració, es centra la figura i no el marge que deixa per a la claror)
-          const [ox, oy, ow, oh] = def.box;
-          const dx = def.body ? (ox + ow / 2 - (def.body[0] + bw / 2)) * scale : 0;
-          const dy = def.body ? (oy + oh / 2 - (def.body[1] + bh / 2)) * scale : 0;
-          c.drawImage(s.cv, x + dx, y + dy);
+          const [cx, cy] = whole ? [0.6, -21.4] : [0.6, -20.6];
+          c.drawImage(s.cv, size / 2 - (cx + s.ox) * scale, size / 2 - (cy + s.oy) * scale);
         }
         if (kind === 'mono') {
           // D'un sol color: la roba i la llum queden plenes; la foscor de la caputxa i les línies, buides

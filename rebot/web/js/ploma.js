@@ -3,7 +3,7 @@
 import { glow, halo, rng, noise1, withAlpha, setPinzell } from './ink.js';
 
 // La tinta: un marró gairebé negre
-export const INK = '#100d0e';
+export const INK = '#0b0908';
 
 const camins = new Map();
 const MAX = 4000;
@@ -87,7 +87,7 @@ export function trams(d, tancat, pas = 0.35) {
 // Una pinzellada: taca de tinta amb pressió, vora viva i puntes que s'aprimen o es parteixen en sec.
 // o.pes: 0 = igual a tot arreu, 1 = més gruixuda a la banda d'ombra (baix a l'esquerra)
 export function tret(c, pts, w0, s, o = {}) {
-  const w = w0 > 0.32 && !o.color ? w0 * 0.82 : w0;
+  const w = w0 > 0.32 && !o.color ? w0 * 0.7 : w0;
   const { color = INK, a = 1, pes = 0, ini = 0.35, fi = 0.25, sec = 0.5, passa = 0, tremola = 1 } = o;
   let Q = pts;
   if (passa) {
@@ -124,7 +124,7 @@ export function tret(c, pts, w0, s, o = {}) {
     const r1 = Math.min(1, ((1 - t) * T) / (w * 4.5));
     g *= (ini + (1 - ini) * Math.sqrt(r0)) * (fi + (1 - fi) * Math.sqrt(r1));
     const h = (w * g) / 2;
-    const e1 = 1 + noise1(L[i] * 1.1, s + 11) * 0.05;
+    const e1 = 1 + noise1(L[i] * 1.1, s + 11) * 0.05 + noise1(L[i] * 3.7, s + 17) * 0.05;
     const e2 = 1 + noise1(L[i] * 1.1, s + 13) * 0.05;
     E.push([x + nx * h * e1, y + ny * h * e1]);
     D.push([x - nx * h * e2, y - ny * h * e2]);
@@ -143,9 +143,9 @@ export function tret(c, pts, w0, s, o = {}) {
   };
   // Vora tova i cos ple: com un pinzell rodó amb una mica de paper
   if (w > 0.3) {
-    cos(0.6, 0.16);
-    cos(0.53, 0.38);
-    cos(0.45, 0.92);
+    cos(0.58, 0.14);
+    cos(0.52, 0.42);
+    cos(0.46, 0.95);
   } else cos(0.5, 0.88);
   // Caps rodons a les cantonades; els altres s'aprimen fins a no res
   c.fillStyle = color;
@@ -210,9 +210,9 @@ function full() {
     const l = 60 + R() * 170;
     const b = -1.25 + (R() - 0.5) * 0.5;
     const col = R() < 0.52 ? '255,246,238' : '10,6,10';
-    const w = 8 + R() * 26;
+    const w = 14 + R() * 44;
     for (const [ox, oy] of VOLTA) for (let j = 0; j < 5; j++) {
-      g.strokeStyle = `rgba(${col},0.0055)`;
+      g.strokeStyle = `rgba(${col},0.0085)`;
       g.lineWidth = w * (1 - j * 0.17);
       g.beginPath();
       g.moveTo(x + ox, y + oy);
@@ -226,7 +226,7 @@ function full() {
     if (v < 0.5) {
       const f = im.data[i * 4 + 3];
       const z = v < 0.25 ? 0 : 255;
-      const m = 4 + v * 8;
+      const m = 2 + v * 3.4;
       for (let k = 0; k < 3; k++) im.data[i * 4 + k] = (im.data[i * 4 + k] * f + z * m) / (f + m);
       im.data[i * 4 + 3] = f + m;
     }
@@ -265,10 +265,36 @@ function modela(c, P, k) {
   c.fillRect(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2);
 }
 
+// Ombra que una peça deixa sobre la que té a sota: curta, suau, cap a baix a l'esquerra. Només cau sobre el que ja hi ha pintat
+const mida = (runs) => {
+  let [x0, y0, x1, y1] = [1e9, 1e9, -1e9, -1e9];
+  for (const r of runs) for (const [x, y] of r) {
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  return Math.min(x1 - x0, y1 - y0);
+};
+function projecta(c, runs, k) {
+  const m = Math.min(0.95, mida(runs) * 0.1);
+  if (m < 0.12) return;
+  c.save();
+  c.globalCompositeOperation = 'source-atop';
+  c.fillStyle = c.strokeStyle = '#0c070b';
+  c.lineJoin = 'round';
+  c.translate(-m * 0.42, m * 0.9);
+  pinta(c, runs);
+  c.globalAlpha = 0.17 * k;
+  c.fill();
+  c.restore();
+}
 // Una peça: color pla, gra, els plans de llum i d'ombra que hi posi `dins`, i la vora a pinzell
 // o.w: gruix de la vora (0 = sense) · o.gra: força del gra · o.pes: diferència entre llum i ombra
 export function massa(c, s, d, color, o = {}, dins) {
   const runs = typeof d === 'string' ? trams(d, true) : d;
+  const viu = o.gra !== 0 && o.omb !== 0;
+  if (viu) projecta(c, runs, o.omb || 1);
   c.save();
   pinta(c, runs);
   c.fillStyle = color;
@@ -291,7 +317,7 @@ export function vora(c, s, runs, w, o = {}) {
       const k = Math.floor(n * (0.12 + 0.2 * Math.abs(noise1(s, 5))));
       const q = [...r.slice(k), ...r.slice(1, k + Math.ceil(n * 0.05))];
       tret(c, q, w, s + i * 7, { pes: o.pes === undefined ? 1 : o.pes, gir: g, ini: 0.5, fi: 0.3, a: o.a, color: o.color });
-    } else tret(c, r, w, s + i * 7, { pes: o.pes === undefined ? 1 : o.pes, gir: g, ini: 0.85, fi: 0.7, passa: o.passa === undefined ? w * 0.12 : o.passa, a: o.a, color: o.color });
+    } else tret(c, r, w, s + i * 7, { pes: o.pes === undefined ? 1 : o.pes, gir: g, ini: 0.62, fi: 0.22, passa: o.passa === undefined ? Math.min(w * [0.25, 0.95, 0.4, 0.15, 1.2, 0.3][(s + i * 5) % 6], r.length * 0.08) : o.passa, a: o.a, color: o.color });
   });
 }
 // Plans sense vora, dins d'una massa: un to més clar o més fosc, de tall net
@@ -308,13 +334,19 @@ export function llum(c, d, a = 0.13) {
   const P = runs.flat();
   let [x0, y0, x1, y1] = [1e9, 1e9, -1e9, -1e9];
   for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const g = c.createLinearGradient(x1, y0, x0 + (x1 - x0) * 0.2, y1);
-  g.addColorStop(0, `rgba(255,238,232,${Math.min(1, a * 1.35)})`);
-  g.addColorStop(0.55, `rgba(255,238,232,${a})`);
-  g.addColorStop(1, `rgba(255,238,232,${a * 0.35})`);
-  pinta(c, runs);
-  c.fillStyle = g;
-  c.fill();
+  // Dues capes: una que aclareix el mateix color i una mica de llum càlida a sobre
+  for (const [op, k] of [['overlay', 1.5], ['source-atop', 0.42]]) {
+    const g = c.createLinearGradient(x1, y0, x0 + (x1 - x0) * 0.2, y1);
+    g.addColorStop(0, `rgba(255,240,226,${Math.min(1, a * 1.35 * k)})`);
+    g.addColorStop(0.55, `rgba(255,240,226,${Math.min(1, a * k)})`);
+    g.addColorStop(1, `rgba(255,240,226,${a * 0.35 * k})`);
+    c.save();
+    c.globalCompositeOperation = op;
+    pinta(c, runs);
+    c.fillStyle = g;
+    c.fill();
+    c.restore();
+  }
 }
 export const ombra = (c, d, a = 0.28) => pla(c, d, '#0b0810', a);
 export const negre = (c, s, d, w = 0.35) => massa(c, s, d, '#0e0c10', { gra: 0, w, pes: 0 });

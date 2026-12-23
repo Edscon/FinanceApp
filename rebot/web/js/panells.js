@@ -121,7 +121,7 @@ function places(c, mode) {
         card.append(tabs);
         row.append(el('div', 'desc avisnivell', done ? 'Feta. Demà n’hi haurà una altra.' : 'Tria el premi. Es cobra un cop al dia.'));
       }
-      if (d.well) row.append(from(false, 'Tram 1', true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
+      if (d.well) row.append(from(false, T('Tram {n}', { n: 1 }), true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
       if (!d.at) {
         const tabs = el('div', 'nivells');
         LEVELS.forEach((_, n) => tabs.append(pickLevel(n)));

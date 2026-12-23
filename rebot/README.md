@@ -4,14 +4,16 @@ Roguelike de fona i rebots per a Android. Llances l'heroi arrossegant el dit, re
 
 ## Estil visual
 
-Dibuix a tinta fet a mà: traç negre fi, ombres amb ratllat, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics). Sales obertes, amb molt d'espai buit, i personatges petits. No és pixel art. Tots els personatges i objectes es dibuixen per codi amb les primitives de `web/js/ink.js`, de manera que no depenen de cap pack d'imatges. Passen per un acabat comú (`finish()`, a `web/js/art.js`): contorn gruixut, ombra i vora de llum.
+Dibuix a tinta fet a mà, fosc i adult: línia negra que canvia de gruix, colors apagats, ombres de tall net i un sol toc de llum a cada figura. No és pixel art. Tots els personatges, objectes i sales es dibuixen per codi amb el pinzell de `web/js/ploma.js`, sense cap pack d'imatges.
 
 ## Estructura
 
 | Carpeta | Què hi ha |
 |---|---|
 | `web/` | El joc: HTML, CSS i mòduls JavaScript sense empaquetar |
-| `web/js/ink.js` | Primitives de dibuix: traç de tinta, farcit pintat, brillantors |
+| `web/js/ploma.js` | El pinzell: línia de tinta, masses de color, ombres i llums |
+| `web/js/figures.js`, `bestiari.js`, `feres.js`, `caps.js` | Els dibuixos: herois, enemics i caps finals |
+| `web/js/ink.js`, `gravat.js`, `pintura.js` | Primitives antigues i textures que encara fan servir objectes, icones i sales |
 | `web/js/art.js` | Personatges i objectes, i el retrat il·lustrat de cada heroi |
 | `web/js/scene.js` | Terra i parets de les sales, temes de cada zona |
 | `web/js/sim.js` | Simulació del combat: físiques, torns i mal. Sense DOM, es pot executar amb Node |

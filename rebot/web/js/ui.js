@@ -98,7 +98,7 @@ export function button(text, onClick, cls = '') {
   const b = el('button', `boto ${cls}`);
   b.type = 'button';
   b.append(el('span', null, text));
-  frame(b, cls.includes('fluix') ? { fill: '#24232a', inner: false, line: 1, brush: 5, k: 2 } : { fill: '#ddd6c6', inner: false, line: 1.3, shade: 0.2, light: 0.2, brush: 7, dark: true, k: 2 });
+  frame(b, cls.includes('fluix') ? { fill: '#24232a', inner: false, line: 1, brush: 5, k: 2 } : { fill: '#474246', inner: '#a89f94', line: 1.5, shade: 0.2, light: 0.05, k: 2 });
   b.addEventListener('click', (e) => {
     A.play('tap');
     onClick(e);

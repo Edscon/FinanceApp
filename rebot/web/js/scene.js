@@ -1,5 +1,6 @@
 // scene.js — pinta el terra i les parets d'una sala (fons estàtic, es dibuixa un cop per sala).
 import { rng, curve, ink, paint, trace, withAlpha, glow, noise1, oval } from './ink.js';
+import { tret } from './ploma.js';
 
 export const RW = 178; // amplada del terra
 export const RH = 287; // alçada del terra
@@ -112,6 +113,34 @@ function agate(ctx, t, seed) {
   row(22, (u) => [RW, u * RH, -1, 0]);
 }
 
+// Pinzellades amples de terra: donen gest i to sense dibuixar res que es pugui confondre amb un obstacle
+function brotxa(ctx, t, seed) {
+  const R = rng(seed * 11 + 77);
+  const dir = -0.5 + R() * 0.5;
+  for (let i = 0; i < 74; i++) {
+    const x = -10 + R() * (RW + 20);
+    const y = -10 + R() * (RH + 20);
+    const a = dir + (R() - 0.5) * 0.7;
+    const l = 16 + R() * 40;
+    const b = (R() - 0.5) * 7;
+    const m = [x + Math.cos(a) * l * 0.5 - Math.sin(a) * b, y + Math.sin(a) * l * 0.5 + Math.cos(a) * b];
+    tret(ctx, curve([[x, y], m, [x + Math.cos(a) * l, y + Math.sin(a) * l]], false, 2), 2.4 + R() * 6, seed + i, { color: R() < 0.42 ? t.floorHi : t.floorLo, a: 0.1 + R() * 0.17, ini: 0.4, fi: 0.15 });
+  }
+  // Ratllats de ploma: grapats de quatre o cinc línies curtes
+  for (let i = 0; i < 9; i++) {
+    const x = 10 + R() * (RW - 20);
+    const y = 10 + R() * (RH - 20);
+    const a = dir + 1.2 + (R() - 0.5) * 0.5;
+    const n = 3 + Math.floor(R() * 4);
+    for (let k = 0; k < n; k++) {
+      const l = 3.4 + R() * 4.6;
+      const px = x + k * 1.7;
+      const py = y + (R() - 0.5) * 1.8;
+      tret(ctx, curve([[px, py], [px + Math.cos(a) * l * 0.5 + (R() - 0.5) * 0.6, py + Math.sin(a) * l * 0.5], [px + Math.cos(a) * l, py + Math.sin(a) * l]], false, 0.8), 0.42, seed + 300 + i * 9 + k, { color: t.crack, a: 0.5, sec: 0, ini: 0.4, fi: 0.05 });
+    }
+  }
+}
+
 // Carreu de paret: cantells escantonats, la cara amb la llum a dalt i a la dreta, i l'ombra al junt de baix
 export function block(ctx, x, y, w, h, t, R, seed, face) {
   const j = () => (R() - 0.5) * 1.3;
@@ -125,6 +154,16 @@ export function block(ctx, x, y, w, h, t, R, seed, face) {
   ctx.save();
   trace(ctx, pts, true);
   ctx.clip();
+  // Pinzellades de la pedra
+  const Q = rng(seed * 5 + 9);
+  for (let i = 0; i < (face ? 6 : 5); i++) {
+    const px = x + Q() * w;
+    const py = y + Q() * h;
+    const a = 1.1 + Q() * 0.9;
+    const l = 3 + Q() * 7;
+    tret(ctx, curve([[px, py], [px + Math.cos(a) * l * 0.5 + (Q() - 0.5), py + Math.sin(a) * l * 0.5], [px + Math.cos(a) * l, py + Math.sin(a) * l]], false, 1), 1 + Q() * 2.4, seed + 50 + i, { color: Q() < 0.5 ? t.wallHi : t.wallLo, a: 0.16 + Q() * 0.2, ini: 0.4, fi: 0.2 });
+  }
+  if (Q() < 0.5) for (let k = 0, n = 2 + Math.floor(Q() * 3), px = x + w * (0.2 + Q() * 0.5), py = y + h * (0.35 + Q() * 0.3); k < n; k++) tret(ctx, curve([[px + k * 1.1, py], [px + k * 1.1 - 0.7, py + 1.6], [px + k * 1.1 - 1.2, py + 2.6 + Q()]], false, 0.6), 0.34, seed + 70 + k, { color: '#0d0b0e', a: 0.6, sec: 0, ini: 0.4, fi: 0.05 });
   // Ombra de baix i de l'esquerra
   ctx.fillStyle = 'rgba(8,6,12,0.3)';
   ctx.beginPath();
@@ -496,6 +535,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
+  brotxa(ctx, t, seed);
   // Lloses: contorns irregulars i incomplets, com esquerdes dibuixades
   const cols = 5;
   const rows = 8;

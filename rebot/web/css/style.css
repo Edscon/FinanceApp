@@ -304,7 +304,7 @@ button {
   font-size: calc(var(--u) * 25);
   line-height: 1;
   text-align: center;
-  color: #17161b;
+  color: #f1eadc;
   cursor: pointer;
   transition: transform 0.1s ease;
 }
@@ -796,7 +796,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .final .avis { margin: calc(var(--u) * -4) 0 calc(var(--u) * 10); text-align: center; font-size: calc(var(--u) * 13 * var(--t, 1)); font-weight: 500; color: #ff9a72; }
 
 /* Pacte de zona: la maledicció i, a sota, el premi */
-.pacte .carta .premi { margin-top: calc(var(--u) * 5); font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 500; line-height: 1.25; color: var(--or); }
+.pacte .carta .premi { display: block; font-family: 'Barlow Semi Condensed', sans-serif; margin-top: calc(var(--u) * 5); font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 500; line-height: 1.25; color: var(--or); }
 .ajustos .pacte-actiu, .ajustos .pacte-actiu b { color: #c79bff; }
 /* Altar: les ofrenes es mostren amb els cors que costen */
 .carta.ofrena .ic.cors { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 1); }

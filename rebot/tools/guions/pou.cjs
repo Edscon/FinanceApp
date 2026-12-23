@@ -99,5 +99,5 @@ module.exports = async (page, shot) => {
   await shot('224-pou-pacte.jpg');
   await page.locator('.ofrena').first().click();
   await page.waitForTimeout(700);
-  must(await R(() => !!window.rebot.g.run.nextPact), 'el pacte no ha quedat triat');
+  must(await R(() => !!(window.rebot.g.run.nextPact || window.rebot.g.run.pact)), 'el pacte no ha quedat triat'); // (si ja s'ha baixat, ja és el que compta)
 };

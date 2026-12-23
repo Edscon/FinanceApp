@@ -29,6 +29,8 @@ module.exports = async (page, shot) => {
   };
   const fits = () => page.$$eval('.mapa', (els) => els.every((x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1));
   if (what === 'tria') {
+    // La Baixada, vençuda fins a Difícil: Infern és obert
+    await R(() => (window.rebot.save.won.baixada = 2));
     must(/La Torre del Rellotge/.test(await page.locator('.boto.baixa').textContent()), 'el botó de jugar no diu la Torre');
     await maps();
     must(/triat/.test(await card('torre').getAttribute('class')), 'no surt la Torre triada');
