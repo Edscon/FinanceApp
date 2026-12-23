@@ -3,7 +3,7 @@ import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } 
 import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
 import { noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES } from './data.js';
-import { threats, inZone, mult, armed, spiky, P } from './sim.js';
+import { threats, inZone, mult, armed, spiky, guarded, P } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN } from './run.js';
@@ -196,6 +196,7 @@ export function draw(v, g) {
     else if (hz.kind === 'lava') lava(ctx, hz, time);
     else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
   }
+  if (live) supports(ctx, s, time);
   if (live) for (const z of threats(s)) if (z.kind !== 'lava') zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
   for (const f of fx.zones) {
     const k = f.life / f.max;
@@ -622,6 +623,31 @@ function zonePath(ctx, z, wob) {
   ctx.closePath();
 }
 
+// Cercles dels enemics que ajuden els altres: l'escut del guardià (blau acer) i el foc que cura (verd).
+// No fan mal: per això no es dibuixen com les zones de perill.
+function supports(ctx, s, time) {
+  for (const e of s.enemies) {
+    if (!e.alive || e.stun > 0) continue;
+    const a = ENEMIES[e.type].aura;
+    const r = a ? a.r : e.intent && e.intent.kind === 'mend' ? e.intent.r : 0;
+    if (!r) continue;
+    const col = a ? PAL.steel : PAL.balm;
+    ctx.save();
+    ctx.fillStyle = withAlpha(col, 0.045);
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, r, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = withAlpha(col, 0.5 + 0.14 * Math.sin(time * 3 + e.id));
+    ctx.lineWidth = 0.7;
+    ctx.setLineDash([3.2, 2.6]);
+    ctx.lineDashOffset = time * (a ? -4 : 4);
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, r, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 function zone(ctx, z, time, boil, hot, vis) {
   const pulse = hot ? 0.5 + 0.5 * Math.sin(time * 9) : 0;
   ctx.save();
@@ -809,6 +835,14 @@ function enemy(v, ctx, it, time, boil, s) {
   const br = Math.sin(time * 2.6 + a.ph) * 0.025;
   const spawn = a.pop > 0 ? 1 - (a.pop / 0.25) * 0.5 : 1;
   const lx = a.lunge > 0 ? Math.sin(a.lunge * Math.PI) * 3 * e.face : 0;
+  if (guarded(s, e)) {
+    // Cobert per un guardià: un cèrcol d'acer als peus
+    ctx.strokeStyle = withAlpha(PAL.steel, 0.8);
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.ellipse(x, y + e.r * 0.45, e.r * 1.35, e.r * 0.68, 0, 0, TAU);
+    ctx.stroke();
+  }
   drawSprite(ctx, d.spiky && spiky(e) ? d.spiky : d.sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: v.res,
     flip: e.face < 0,
@@ -831,8 +865,8 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.fillStyle = PAL.ember;
     ctx.fillRect(bx, by, w * clamp(e.hp / e.maxHp, 0, 1), 1.6);
   }
-  if (e.intent && e.intent.kind === 'fuse' && e.stun <= 0) {
-    // Compte enrere de la bomba
+  if (e.intent && (e.intent.kind === 'fuse' || e.intent.kind === 'brood') && e.stun <= 0) {
+    // Compte enrere: la bomba fins que esclata, el taüt fins que s'obre
     const top = y - d.r * 3.4 - it.hop;
     const k = 1 + 0.12 * Math.sin(time * 10);
     ctx.save();
@@ -846,6 +880,23 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.fillStyle = e.intent.n <= 1 ? '#ff8a5c' : PAL.emberHot;
     ctx.fillText(e.intent.n, x + 6.5, top);
     ctx.restore();
+  }
+  if (e.intent && e.intent.kind === 'mend' && e.stun <= 0) {
+    // Cura: una creu verda que batega
+    const top = y - d.r * 3.6 - it.hop;
+    const k = 1 + 0.14 * Math.sin(time * 6);
+    ctx.strokeStyle = INK;
+    ctx.lineCap = 'round';
+    for (const [w, col] of [[2.6, INK], [1.3, PAL.balm]]) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w * 0.62;
+      ctx.beginPath();
+      ctx.moveTo(x + 8 - 2.2 * k, top);
+      ctx.lineTo(x + 8 + 2.2 * k, top);
+      ctx.moveTo(x + 8, top - 2.2 * k);
+      ctx.lineTo(x + 8, top + 2.2 * k);
+      ctx.stroke();
+    }
   }
   if (e.intent && e.intent.kind === 'summon' && e.stun <= 0) {
     // Crida: un anell que es tanca al seu voltant

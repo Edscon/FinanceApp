@@ -47,6 +47,7 @@ node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al na
 tools/regressio.sh                                        # tots els guions de prova, un darrere l'altre (uns 10 minuts)
 node tools/so.cjs                                         # mesura el nivell de cada so i de cada música
 node tools/fitxa.cjs herois herois.png                    # full amb els herois ampliats (o `retrats` per als retrats)
+node tools/fitxa.cjs guardia,taut enemics.png             # full amb qualsevol dibuix, pel seu nom
 ```
 
 El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
@@ -75,6 +76,8 @@ L'aplicació (`android/src/.../MainActivity.java`) és un WebView a pantalla com
 ## Equilibri
 
 La dificultat s'afina amb bots que juguen partides senceres sense pantalla (`tools/equilibri.mjs`). L'informe diu quantes partides guanya cada tipus de jugador (novell, mitjà, bo, expert) sense millores, amb la meitat i amb totes; què val cada heroi; com són els combats amb els caps finals; què passa a cada fondària, i quantes partides calen per guanyar per primer cop i per comprar-ho tot. Les regles que es poden afinar són a `RULES` (`web/js/run.js`), els preus a `web/js/meta.js`, les fitxes d'herois i enemics a `web/js/data.js` i el camí de nivells dels herois a `web/js/herois.js`.
+
+Cada zona té els seus enemics, i cadascun fa una sola cosa que s'anuncia a terra abans de fer-la. La majoria ataquen (zones de color brasa); uns quants ajuden els altres i es dibuixen amb un altre color perquè no es confonguin: el Guardià cobreix amb l'escut els enemics del seu cercle (blau acer, reben la meitat de mal) i el Braser cura els del seu (verd). El Taüt deixa anar rates fins que el trenques, el Mosquit vigila un cercle ample i se't tira a sobre si hi acabes a dins, el Tritó escup un ventall de tres línies i el Caliu deixa foc allà d'on surt. Per afegir un enemic cal la fitxa a `ENEMIES` (`web/js/data.js`), el comportament a `web/js/ai.js`, el dibuix a `web/js/art.js` i posar-lo a la llista de la seva zona (`ZONES`, a `web/js/run.js`: pes, sala a partir de la qual surt i màxim per sala). A les proves, `?enemics=rata,guardia:1&n=5` omple la sala només amb aquests enemics (el número de després dels dos punts és el màxim).
 
 Hi ha sis herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura) i Pescallunes (estira els enemics cap a ell). Per afegir-ne un cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, la forma de bola i el retrat a `web/js/art.js`; `tools/proves.mjs` comprova que no hi falti res.
 

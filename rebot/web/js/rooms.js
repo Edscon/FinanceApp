@@ -52,17 +52,22 @@ export function combatRoom(seed, o = {}) {
   for (const p of place(R, taken, crystals, PROPS.cristall.r, { gap: 14, y0: 34, y1: RH - 70 })) spec.props.push({ type: 'cristall', x: p.x, y: p.y });
   for (const p of place(R, taken, jars, PROPS.gerra.r, { gap: 3, keep: 30, y0: 34 })) spec.props.push({ type: 'gerra', x: p.x, y: p.y });
 
+  // Cada entrada de `pool` és [tipus, pes, màxim per sala]; sense màxim, tants com en surtin
   const total = pool.reduce((a, b) => a + b[1], 0);
+  const made = {};
   for (let i = 0; i < (total > 0 ? count : 0); i++) {
     let k = R() * total;
-    let type = pool[0][0];
-    for (const [t, w] of pool) {
-      k -= w;
+    let pick = pool[0];
+    for (const p of pool) {
+      k -= p[1];
       if (k <= 0) {
-        type = t;
+        pick = p;
         break;
       }
     }
+    if (pick[2] && (made[pick[0]] || 0) >= pick[2]) pick = pool.find((p) => !p[2]) || pick;
+    const type = pick[0];
+    made[type] = (made[type] || 0) + 1;
     const d = ENEMIES[type];
     const [p] = place(R, taken, 1, d.r, { gap: 9, y0: 22, y1: RH * 0.62, keep: 80 });
     if (p) spec.enemies.push({ type, x: p.x, y: p.y });

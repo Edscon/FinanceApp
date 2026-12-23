@@ -253,7 +253,8 @@ function startRun() {
 
 function enter(kind, test = false) {
   const o = {};
-  if (test && q.get('enemics')) o.pool = q.get('enemics').split(',').map((t) => [t, 1]);
+  // ?enemics=rata,guardia:1 → només aquests enemics; el número de després dels dos punts és el màxim per sala
+  if (test && q.get('enemics')) o.pool = q.get('enemics').split(',').map((t) => [t.split(':')[0], 1, +t.split(':')[1] || 0]);
   if (test && q.get('n')) o.count = +q.get('n');
   // Es desa la partida tal com és abans d'entrar: si l'aplicació es tanca, es reprèn al començament d'aquesta sala
   if (!test) SAVE.storeRun({ run, kind });
@@ -507,6 +508,13 @@ function onEvent(ev) {
       const cx = ev.x + ev.nx * r;
       const cy = ev.y + ev.ny * r;
       const away = Math.atan2(-ev.ny, -ev.nx);
+      if (ev.guard) {
+        // L'escut del guardià se n'emporta la meitat
+        FX.ring(fx, ev.x, ev.y, r * 0.8, r * 1.9, PAL.steel, 0.22, 1.5);
+        FX.sparks(fx, cx, cy, 6, PAL.steel, 110, away + Math.PI, 2.6);
+        if (!g.told.escut) FX.num(fx, ev.x, ev.y - r - 17, 'Protegit', PAL.steel, 6.5);
+        g.told.escut = true;
+      }
       if (ev.src === 'hero' && e && ENEMIES[e.type].armor) {
         // La closca atura el cop
         FX.sparks(fx, cx, cy, 9, PAL.stone, 130, away + Math.PI, 2.8);
@@ -744,6 +752,20 @@ function onEvent(ev) {
         FX.zoneFlash(fx, ev.zones);
         FX.sparks(fx, ev.x, ev.y - 4, 12, PAL.bone, 120);
         FX.ring(fx, ev.x, ev.y, 4, ev.zones[0].r, PAL.bone, 0.22, 1.4);
+      } else if (ev.kind === 'spit') {
+        for (const z of ev.zones) {
+          const x1 = z.x + Math.cos(z.ang) * z.len;
+          const y1 = z.y + Math.sin(z.ang) * z.len;
+          FX.streak(fx, ev.x, ev.y - 8, x1, y1, '#f0d27a', 0.2);
+          FX.splat(fx, x1, y1, 5, 46, z.ang + Math.PI, 2.4, '#5d6a3a');
+        }
+        FX.zoneFlash(fx, ev.zones, '#f0d27a');
+      } else if (ev.kind === 'sting') {
+        FX.zoneFlash(fx, ev.zones, ev.hit ? PAL.ember : '#7a3a34');
+      } else if (ev.kind === 'mend') {
+        FX.ring(fx, ev.x, ev.y, 6, 40, PAL.balm, 0.45, 1.6);
+        FX.sparks(fx, ev.x, ev.y - 16, 8, PAL.balmHot, 60, -Math.PI / 2, 1.8);
+        a.sqv = 8;
       } else if (ev.kind === 'summon') {
         FX.ring(fx, ev.x, ev.y, 30, 6, PAL.ember, 0.4, 1.6);
         FX.shake(fx, 2);
@@ -779,6 +801,11 @@ function onEvent(ev) {
     }
     case 'hazard':
       if (ev.kind === 'bassal') FX.splat(fx, ev.x, ev.y, 7, 40, null, 6.3, '#4d6238');
+      break;
+    case 'mend':
+      animOf(v, ev.id).sqv = 7;
+      FX.sparks(fx, ev.x, ev.y - 6, 7, PAL.balm, 55, -Math.PI / 2, 1.5);
+      FX.num(fx, ev.x, ev.y - 15, `+${ev.n}`, PAL.balm, 6);
       break;
     case 'burn':
       FX.sparks(fx, ev.x, ev.y, 10, ev.kind === 'punxes' ? PAL.bone : '#ffb070', 90);

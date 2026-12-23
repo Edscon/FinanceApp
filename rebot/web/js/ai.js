@@ -55,8 +55,30 @@ function dash(e, s, api) {
   api.emit(s, { t: 'dash', id: e.id, x0, y0, x1: e.x, y1: e.y });
 }
 
-// Fa aparèixer n enemics al voltant de qui els crida (si hi ha lloc i no n'hi ha massa)
-function summon(e, s, api, type, n, max) {
+// Va a tocar del company que més val la pena d'ajudar: el que té més vida i, si empaten, el més proper.
+// Sense companys, no es mou.
+function escort(e, s, api, max) {
+  let o = null;
+  let best = 1e9;
+  for (const q of s.enemies) {
+    if (q === e || !q.alive) continue;
+    const d = hyp(q.x - e.x, q.y - e.y);
+    if (!o || q.maxHp > o.maxHp || (q.maxHp === o.maxHp && d < best)) {
+      best = d;
+      o = q;
+    }
+  }
+  if (!o) return null;
+  const want = e.r + o.r + 8;
+  if (best <= want + 4) return null;
+  const a = Math.atan2(o.y - e.y, o.x - e.x);
+  const step = Math.min(max, best - want);
+  return api.spot(s, e, e.x + Math.cos(a) * step, e.y + Math.sin(a) * step);
+}
+
+// Fa aparèixer n enemics al voltant de qui els crida (si hi ha lloc i no n'hi ha massa).
+// `poor`: els que surten no porten or ni espurnes.
+function summon(e, s, api, type, n, max, poor = false) {
   const d = ENEMIES[type];
   let alive = 0;
   for (const o of s.enemies) if (o.alive) alive++;
@@ -70,6 +92,7 @@ function summon(e, s, api, type, n, max) {
     if (!api.free(s, { r: d.r, fly: !!d.fly, hot: !!d.hot }, x, y)) continue;
     const b = api.spawn(s, type, x, y);
     b.intent = { kind: 'rest' };
+    if (poor) b.poor = true;
     made++;
   }
   return made;
@@ -77,6 +100,8 @@ function summon(e, s, api, type, n, max) {
 
 // Foc que es queda cremant a terra
 const fire = (s, api, x, y, r = 14) => api.hazard(s, { kind: 'foc', shape: 'circle', x: clamp(x, 10, api.RW - 10), y: clamp(y, 10, api.RH - 10), r, turns: 3, dmg: 1 });
+
+const alone = (e, s) => !s.enemies.some((o) => o !== e && o.alive);
 
 const enraged = (e) => e.hp < e.maxHp * 0.5;
 
@@ -151,6 +176,25 @@ export const AI = {
     plan: () => bite(15),
   },
 
+  // Guardià: s'arrima als seus i els cobreix amb l'escut. Mentre està despert, els enemics de dins del seu
+  // cercle reben la meitat de mal (vegeu `guarded` a sim.js). Sol, ve cap a tu.
+  guardia: {
+    move: (e, s, api) => (alone(e, s) ? approach(e, s, api, 24, 0.3) : escort(e, s, api, 30)),
+    plan: () => bite(18),
+  },
+
+  // Taüt: no es mou. Un torn sí i un no s'obre i en surt una rata, que no porta or. Cal trencar-lo aviat.
+  taut: {
+    plan(e) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      if (e.mem.k % 2) return { kind: 'brood', n: 1 };
+      return { kind: 'summon', act: true, what: 'rata', n: 1 };
+    },
+    strike(e, s, api) {
+      if (e.intent.kind === 'summon') summon(e, s, api, e.intent.what, e.intent.n, 8, true);
+    },
+  },
+
   // Banyut: alterna un cop de terra enorme amb una envestida. Massa pesant per atordir-lo.
   banyut: {
     move: (e, s, api) => ((e.mem.k || 0) % 2 === 1 ? approach(e, s, api, 26, 0.2) : null),
@@ -200,7 +244,68 @@ export const AI = {
     plan: () => bite(18),
   },
 
+  // Mosquit: vola cap a tu i vigila un cercle molt ample. Si acabes el llançament a dins, se't tira a sobre.
+  mosquit: {
+    move: (e, s, api) => approach(e, s, api, 44, 0.8),
+    plan: () => ({ kind: 'sting', dmg: 1, zones: [circle(40)] }),
+    strike(e, s, api, hit) {
+      if (!hit) return;
+      const h = s.hero;
+      const a = Math.atan2(e.y - h.y, e.x - h.x);
+      const d = e.r + h.r + 2;
+      const p = api.spot(s, e, h.x + Math.cos(a) * d, h.y + Math.sin(a) * d);
+      if (!p) return;
+      const x0 = e.x;
+      const y0 = e.y;
+      e.x = p[0];
+      e.y = p[1];
+      api.emit(s, { t: 'dash', id: e.id, x0, y0, x1: e.x, y1: e.y });
+    },
+  },
+
+  // Tritó: es manté lluny i escup un ventall de tres línies cap on ets ara.
+  trito: {
+    move(e, s, api) {
+      const h = s.hero;
+      if (hyp(h.x - e.x, h.y - e.y) > 78) return null;
+      const a = Math.atan2(e.y - h.y, e.x - h.x) + (api.rand(s) - 0.5) * 1.2;
+      return api.spot(s, e, e.x + Math.cos(a) * 30, e.y + Math.sin(a) * 30);
+    },
+    plan(e, s, api) {
+      const ang = Math.atan2(s.hero.y - e.y, s.hero.x - e.x);
+      const zones = [];
+      for (const k of [-1, 0, 1]) {
+        const a = ang + k * 0.4;
+        zones.push(band(a, clamp(wallDist(e.x, e.y, a, api) - 2, 18, 150), 4.5));
+      }
+      return { kind: 'spit', dmg: 1, zones };
+    },
+  },
+
   // ---------- Brasa ----------
+
+  // Caliu: corre cap a tu i deixa foc allà d'on surt. El foc dura un torn.
+  caliu: {
+    move(e, s, api) {
+      const x = e.x;
+      const y = e.y;
+      const p = approach(e, s, api, 50, 0.5);
+      if (p && hyp(p[0] - x, p[1] - y) > 10) api.hazard(s, { kind: 'foc', shape: 'circle', x, y, r: 11, turns: 2, dmg: 1 });
+      return p;
+    },
+    plan: () => bite(19),
+  },
+
+  // Braser: no ataca. Cada torn cura els enemics que té a prop, i els segueix a poc a poc.
+  braser: {
+    move: (e, s, api) => escort(e, s, api, 16),
+    plan: (e, s) => (alone(e, s) ? { kind: 'rest' } : { kind: 'mend', act: true, r: 40, n: 9 }),
+    strike(e, s, api) {
+      const it = e.intent;
+      if (it.kind !== 'mend') return;
+      for (const o of s.enemies) if (o !== e && o.alive && hyp(o.x - e.x, o.y - e.y) < it.r) api.mend(s, o, Math.round(it.n * s.scale));
+    },
+  },
 
   // Bomba: s'acosta amb la metxa encesa i esclata al tercer torn. Si la mates abans, esclata igualment
   // i fa mal als enemics que té a prop.

@@ -1,6 +1,6 @@
 // Proves de les regles del combat, sense navegador. Ús: node tools/proves.mjs
 import assert from 'node:assert/strict';
-import { createRoom, launch, settle, step, inZone, threats, armed, spiky, skill, revive, DT } from '../web/js/sim.js';
+import { createRoom, launch, settle, step, inZone, threats, armed, spiky, skill, revive, guarded, DT } from '../web/js/sim.js';
 import * as META from '../web/js/meta.js';
 import { HEROES } from '../web/js/data.js';
 import { ENEMIES } from '../web/js/data.js';
@@ -122,6 +122,158 @@ test('el bolet saltador torna el cop amb més força', () => {
   assert.ok(s.events.some((e) => e.t === 'bump'), 'no ha tocat el bolet');
   assert.ok(Math.hypot(s.hero.vx, s.hero.vy) > v0 * 1.3);
   assert.ok(s.hero.vy > 0);
+});
+
+// ---------- Enemics de la versió 0.009 ----------
+
+test('el guardià cobreix els enemics del seu cercle: reben la meitat de mal', () => {
+  const firstHit = (enemies) => {
+    const s = room({ enemies });
+    launch(s, UP, 1);
+    for (let i = 0; i < 4000 && s.phase === 'flight' && !s.events.some((e) => e.t === 'hit'); i++) step(s, DT);
+    return s.events.find((e) => e.t === 'hit');
+  };
+  const rat = { type: 'rata', x: 80, y: 120, hp: 500 };
+  const alone = firstHit([rat]);
+  const covered = firstHit([rat, { type: 'guardia', x: 110, y: 110, hp: 500 }]);
+  assert.equal(alone.guard, false);
+  assert.equal(covered.guard, true);
+  assert.equal(covered.dmg, Math.round(alone.dmg / 2));
+  // Lluny del guardià, el cop entra sencer
+  assert.equal(firstHit([rat, { type: 'guardia', x: 150, y: 40, hp: 500 }]).dmg, alone.dmg);
+  // Atordit no cobreix ningú, i mai no es cobreix a ell mateix
+  const t = room({ enemies: [rat, { type: 'guardia', x: 110, y: 110, hp: 500 }] });
+  assert.equal(guarded(t, t.enemies[0]), t.enemies[1]);
+  assert.equal(guarded(t, t.enemies[1]), null);
+  t.enemies[1].stun = 1;
+  assert.equal(guarded(t, t.enemies[0]), null);
+});
+
+test('el taüt deixa anar una rata un torn sí i un no, i aquestes rates no porten or', () => {
+  const s = room({ start: [20, 240], enemies: [{ type: 'taut', x: 140, y: 40, hp: 500 }] });
+  const box = s.enemies[0];
+  assert.deepEqual([box.intent.kind, box.intent.n], ['brood', 1]);
+  shoot(s, 0, 0.17);
+  assert.equal(box.intent.kind, 'summon');
+  assert.equal(s.enemies.length, 1);
+  shoot(s, Math.PI, 0.17);
+  const rats = s.enemies.filter((e) => e.type === 'rata');
+  assert.equal(rats.length, 1);
+  assert.equal(rats[0].poor, true);
+  assert.equal(box.intent.kind, 'brood');
+  // Es posa la rata davant de l'heroi, a punt de morir: no deixa ni una moneda
+  rats[0].x = s.hero.x;
+  rats[0].y = s.hero.y - 60;
+  rats[0].hp = 1;
+  s.events.length = 0;
+  const gold = s.gold;
+  launch(s, UP, 1);
+  for (let i = 0; i < 4000 && s.phase === 'flight' && !s.events.some((e) => e.t === 'kill'); i++) step(s, DT);
+  assert.equal(s.events.find((e) => e.t === 'kill').gold, 0);
+  assert.equal(s.gold, gold);
+});
+
+test('el mosquit vigila un cercle ample i se’t tira a sobre si hi acabes a dins', () => {
+  const s = room({ start: [80, 175], enemies: [{ type: 'mosquit', x: 80, y: 150, hp: 500 }] });
+  const e = s.enemies[0];
+  const z = threats(s)[0];
+  assert.equal(z.kind, 'sting');
+  assert.ok(inZone(z, 80, 150 + 38) && !inZone(z, 80, 150 + 42));
+  assert.equal(e.fly, true);
+  // Un llançament curt cap al costat deixa l'heroi dins del cercle: el mosquit el pica i se li enganxa
+  const hp = s.hero.hp;
+  shoot(s, 0, 0.05);
+  assert.equal(s.hero.hp, hp - 1);
+  assert.ok(s.events.some((ev) => ev.t === 'dash' && ev.id === e.id));
+  assert.ok(Math.hypot(e.x - s.hero.x, e.y - s.hero.y) < e.r + s.hero.r + 5);
+  // Lluny del cercle no passa res, i el mosquit s'acosta volant
+  const t = room({ start: [80, 250], enemies: [{ type: 'mosquit', x: 80, y: 100, hp: 500 }] });
+  const hp2 = t.hero.hp;
+  shoot(t, 0, 0.05);
+  assert.equal(t.hero.hp, hp2);
+  const d = Math.hypot(t.enemies[0].x - 80, t.enemies[0].y - 100);
+  assert.ok(d > 20 && d <= 44.5, 'vola cap a l’heroi: ' + d);
+});
+
+test('el tritó escup tres línies en ventall cap on ets', () => {
+  const s = room({ start: [80, 150], enemies: [{ type: 'trito', x: 80, y: 60, hp: 500 }] });
+  const zs = threats(s);
+  assert.equal(zs.length, 3);
+  assert.ok(zs.every((z) => z.kind === 'spit' && z.shape === 'band'));
+  // La del mig apunta a l'heroi i les altres dues s'obren a banda i banda
+  assert.ok(Math.abs(zs[1].ang - Math.PI / 2) < 1e-9);
+  assert.ok(Math.abs(zs[0].ang - (Math.PI / 2 - 0.4)) < 1e-9 && Math.abs(zs[2].ang - (Math.PI / 2 + 0.4)) < 1e-9);
+  assert.ok(inZone(zs[1], 80, 200) && !inZone(zs[1], 80, 215), 'la línia fa 150 de llarg');
+  assert.ok(!zs.some((z) => inZone(z, 110, 190)), 'entre dues línies hi ha lloc');
+  // Qui es queda a la línia rep
+  const hp = s.hero.hp;
+  shoot(s, Math.PI / 2, 0.05);
+  assert.equal(s.hero.hp, hp - 1);
+});
+
+test('el caliu deixa foc allà d’on surt, i el foc dura un torn', () => {
+  const s = room({ start: [20, 250], enemies: [{ type: 'caliu', x: 140, y: 40, hp: 500 }] });
+  const e = s.enemies[0];
+  shoot(s, 0, 0.1);
+  let foc = s.hazards.filter((h) => h.kind === 'foc');
+  assert.equal(foc.length, 1);
+  assert.ok(Math.hypot(foc[0].x - 140, foc[0].y - 40) < 1, 'el foc és on era el caliu');
+  const moved = Math.hypot(e.x - 140, e.y - 40);
+  assert.ok(moved > 30 && moved <= 50.5, 'corre cap a l’heroi: ' + moved);
+  const [x1, y1] = [e.x, e.y];
+  shoot(s, Math.PI, 0.1);
+  // El primer foc s'ha apagat; en queda un de nou, d'on ha tornat a sortir
+  foc = s.hazards.filter((h) => h.kind === 'foc');
+  assert.equal(foc.length, 1);
+  assert.ok(Math.hypot(foc[0].x - x1, foc[0].y - y1) < 1);
+  assert.equal(e.hot, true);
+});
+
+test('el braser cura els enemics del seu voltant, però no a ell mateix ni més del compte', () => {
+  const s = room({
+    start: [20, 250],
+    enemies: [{ type: 'braser', x: 120, y: 50, hp: 100 }, { type: 'ull', x: 140, y: 60, hp: 100 }, { type: 'ull', x: 30, y: 60, hp: 100 }],
+  });
+  const [b, near, far] = s.enemies;
+  assert.equal(b.intent.kind, 'mend');
+  assert.equal(threats(s).some((z) => z.id === b.id), false, 'el seu cercle no fa mal');
+  near.hp = 60;
+  far.hp = 60;
+  b.hp = 50;
+  shoot(s, 0, 0.1);
+  assert.equal(near.hp, 69);
+  assert.equal(far.hp, 60);
+  assert.equal(b.hp, 50);
+  assert.ok(s.events.some((ev) => ev.t === 'mend' && ev.id === near.id && ev.n === 9));
+  near.hp = 96;
+  shoot(s, Math.PI, 0.1);
+  assert.equal(near.hp, 100);
+  // Sol, no té ningú per curar
+  assert.equal(room({ enemies: [{ type: 'braser', x: 120, y: 50 }] }).enemies[0].intent.kind, 'rest');
+});
+
+test('els enemics nous surten a la seva zona, i dels que ajuden els altres n’hi ha un per sala', () => {
+  const seen = new Set();
+  for (let z = 0; z < RUN.ZONES.length; z++) {
+    for (let i = 0; i < 80; i++) {
+      const run = RUN.newRun(500 + i);
+      run.zone = z;
+      run.step = 3 + (i % 2);
+      const r = RUN.enterRoom(run, i % 3 ? 'hard' : 'combat');
+      const count = {};
+      for (const e of r.spec.enemies) {
+        count[e.type] = (count[e.type] || 0) + 1;
+        seen.add(e.type);
+      }
+      for (const [t, , , max] of RUN.ZONES[z].pool) if (max) assert.ok((count[t] || 0) <= max, `${t}: ${count[t]} a la zona ${z}`);
+    }
+  }
+  for (const t of ['guardia', 'taut', 'mosquit', 'trito', 'caliu', 'braser']) {
+    assert.ok(seen.has(t), t + ' no surt mai');
+    assert.ok(SPRITES[ENEMIES[t].sprite], t + ' no té dibuix');
+  }
+  assert.equal(RUN.ZONES[0].pool.find((p) => p[0] === 'guardia')[3], 1);
+  assert.equal(RUN.ZONES[2].pool.find((p) => p[0] === 'braser')[3], 1);
 });
 
 test('cada zona té el seu cap final i els seus enemics', () => {

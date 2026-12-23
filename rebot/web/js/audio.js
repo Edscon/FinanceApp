@@ -282,6 +282,11 @@ export function createEngine(ctx) {
     seeds: (t) => {
       for (let i = 0; i < 3; i++) tone(t + i * 0.07, { f: 520 - i * 40, f1: 300, dur: 0.12, vol: 0.12 });
     },
+    spit: (t) => {
+      noise(t, { type: 'bandpass', f: 1800, f1: 600, q: 2, dur: 0.16, vol: 0.3 });
+      tone(t + 0.02, { f: 420, f1: 180, dur: 0.14, vol: 0.1 });
+    },
+    mend: (t) => [2, 5].forEach((n, i) => tone(t + i * 0.09, { type: 'triangle', f: note(n) * 0.5, dur: 0.34, vol: 0.1, send: 0.5 })),
     spikes: (t) => shing(t, 0.34),
     trap: (t) => shing(t, 0.22),
     summon: (t) => {

@@ -1,6 +1,7 @@
-// Full de dibuixos ampliats, per revisar l'art dels herois fora del joc. Cal el servidor local (vegeu el README).
+// Full de dibuixos ampliats, per revisar l'art fora del joc. Cal el servidor local (vegeu el README).
 // Ús: node tools/fitxa.cjs herois sortida.png [escala] [columnes]    # els herois drets i fets una bola
 //     node tools/fitxa.cjs retrats sortida.png [escala] [columnes]   # els retrats il·lustrats
+//     node tools/fitxa.cjs guardia,taut sortida.png [escala]         # qualsevol dibuix, pel seu nom
 const { chromium } = require('playwright');
 const [, , what = 'herois', out = 'fitxa.png', scale, cols] = process.argv;
 const base = process.env.REBOT_URL || 'http://127.0.0.1:8765/';
@@ -16,7 +17,7 @@ const base = process.env.REBOT_URL || 'http://127.0.0.1:8765/';
       const A = await import('/js/art.js');
       const { HEROES } = await import('/js/data.js');
       const ids = Object.keys(HEROES);
-      const C = cols || ids.length;
+      const C = cols || (what === 'herois' || what === 'retrats' ? ids.length : what.split(',').length);
       const cv = document.createElement('canvas');
       cv.id = 'fitxa';
       cv.style.cssText = 'position:fixed;left:0;top:0;z-index:99999';
@@ -38,7 +39,7 @@ const base = process.env.REBOT_URL || 'http://127.0.0.1:8765/';
           c.restore();
         });
       } else {
-        const names = [...ids.map((id) => HEROES[id].sprite), ...ids.map((id) => HEROES[id].ball)];
+        const names = what === 'herois' ? [...ids.map((id) => HEROES[id].sprite), ...ids.map((id) => HEROES[id].ball)] : what.split(',');
         const cw = Math.max(...names.map((n) => A.SPRITES[n].box[2])) * S + 20;
         const ch = Math.max(...names.map((n) => A.SPRITES[n].box[3])) * S + 20;
         cv.width = cw * C;

@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.008';
+export const VERSION = '0.009';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -99,17 +99,23 @@ export const ENEMIES = {
   llot: { name: 'Llot', sprite: 'llot', r: 7.5, mass: 1.6, hp: 34, gold: [2, 3], ai: 'llot' },
   llotet: { name: 'Llotet', sprite: 'llot', scale: 0.62, r: 4.6, mass: 0.5, hp: 10, gold: [0, 1], ai: 'llotet' },
   calavera: { name: 'Calavera', sprite: 'calavera', r: 6, mass: 1, hp: 22, gold: [2, 3], ai: 'calavera', hot: true },
+  guardia: { name: 'Guardià', sprite: 'guardia', r: 7.5, mass: 2.4, hp: 36, gold: [3, 4], ai: 'guardia', aura: { r: 40, armor: 0.5 } },
+  taut: { name: 'Taüt', sprite: 'taut', r: 8, mass: 3.4, hp: 42, gold: [3, 4], ai: 'taut' },
   banyut: { name: 'Banyut', sprite: 'banyut', scale: 1.15, r: 11, mass: 4, hp: 90, gold: [6, 9], ai: 'banyut', elite: true },
 
   // Pantà
   gripau: { name: 'Gripau', sprite: 'gripau', r: 7.5, mass: 1.4, hp: 30, gold: [2, 3], ai: 'gripau' },
   bolet: { name: 'Bolet', sprite: 'bolet', r: 6.5, mass: 2.2, hp: 26, gold: [2, 3], ai: 'bolet' },
   cargol: { name: 'Cargol', sprite: 'cargol', r: 7, mass: 0.7, hp: 24, gold: [2, 3], ai: 'cargol', armor: 0.2, bonk: 3, slide: 0.3 },
+  mosquit: { name: 'Mosquit', sprite: 'mosquit', r: 5, mass: 0.5, hp: 16, gold: [1, 2], ai: 'mosquit', fly: true },
+  trito: { name: 'Tritó', sprite: 'trito', r: 7, mass: 1.3, hp: 26, gold: [2, 3], ai: 'trito' },
   gripau_vell: { name: 'Gripau vell', sprite: 'gripau', scale: 1.5, r: 11.5, mass: 4, hp: 105, gold: [6, 9], ai: 'gripau', elite: true },
 
   // Brasa
   bomba: { name: 'Bomba', sprite: 'bomba', r: 6, mass: 0.9, hp: 18, gold: [1, 2], ai: 'bomba', hot: true },
   espinos: { name: 'Espinós', sprite: 'espinos', spiky: 'espinos_fora', r: 7, mass: 1.3, hp: 30, gold: [2, 3], ai: 'espinos', hot: true },
+  caliu: { name: 'Caliu', sprite: 'caliu', r: 5.5, mass: 0.7, hp: 18, gold: [1, 2], ai: 'caliu', hot: true },
+  braser: { name: 'Braser', sprite: 'braser', r: 8, mass: 3.2, hp: 38, gold: [3, 4], ai: 'braser', hot: true },
   espinos_gros: { name: 'Espinós gros', sprite: 'espinos', spiky: 'espinos_fora', scale: 1.5, r: 11, mass: 4, hp: 110, gold: [6, 9], ai: 'espinos', elite: true, hot: true },
 
   // Caps finals
@@ -155,4 +161,10 @@ export const TIPS = {
   bolet_salt: 'Els bolets verds et fan rebotar més fort',
   ull: 'El raig de l’ull gira cada torn',
   llot: 'Els bassals de llot et frenen',
+  guardia: 'El guardià protegeix els enemics del seu cercle',
+  taut: 'Del taüt surten rates fins que el trenques',
+  mosquit: 'No acabis el llançament dins del cercle del mosquit',
+  trito: 'El tritó escup tres línies cap on ets',
+  caliu: 'El caliu deixa foc allà d’on surt',
+  braser: 'El braser cura els enemics del cercle verd',
 };

@@ -438,12 +438,29 @@ export function danger(s, x, y) {
 
 // ---------- Mal i morts ----------
 
+// El guardià despert que cobreix aquest enemic, si n'hi ha cap. Un guardià no en cobreix un altre.
+export function guarded(s, e) {
+  if (ENEMIES[e.type].aura) return null;
+  for (const o of s.enemies) {
+    const a = ENEMIES[o.type].aura;
+    if (a && o.alive && o.stun <= 0 && hyp(o.x - e.x, o.y - e.y) < a.r) return o;
+  }
+  return null;
+}
+// Mal que queda després de passar per l'escut del guardià
+export function shielded(s, e, dmg) {
+  const g = guarded(s, e);
+  return g ? Math.max(1, Math.round(dmg * ENEMIES[g.type].aura.armor)) : dmg;
+}
+
 function hurt(s, e, dmg, src, nx = 0, ny = 0) {
   if (!e.alive) return;
+  const full = dmg;
+  dmg = shielded(s, e, dmg);
   e.hp -= dmg;
   e.hitAt = s.time;
   if (s.shot) s.shot.dmg += dmg;
-  emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: e.hp <= 0 });
+  emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: e.hp <= 0, guard: dmg < full });
   if (e.hp <= 0) return kill(s, e, src);
   const ai = aiOf(ENEMIES[e.type].ai);
   if (ai.hurt) ai.hurt(e, s, api, src);
@@ -451,12 +468,12 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
 
 function reward(s, e) {
   const d = ENEMIES[e.type];
-  const g = gain(s, randInt(s, d.gold[0], d.gold[1]));
+  const g = e.poor ? 0 : gain(s, randInt(s, d.gold[0], d.gold[1]));
   s.stats.kills++;
   if (s.shot) s.shot.kills++;
   s.vampN++;
   if (s.mods.vamp > 0 && s.vampN % s.mods.vamp === 0) heal(s, 1);
-  if (rand(s) < (d.elite ? 1 : 0.3)) {
+  if (!e.poor && rand(s) < (d.elite ? 1 : 0.3)) {
     const n = d.sparks || (d.elite ? 4 : 1);
     s.sparks += n;
     emit(s, { t: 'spark', x: e.x, y: e.y, n });
@@ -478,6 +495,15 @@ export function heal(s, n) {
   const got = Math.min(n, h.maxHp - h.hp);
   h.hp += got;
   emit(s, { t: 'heal', n: got, x: h.x, y: h.y });
+  return got;
+}
+
+// Un enemic en cura un altre
+function mend(s, e, n) {
+  if (!e.alive || e.hp >= e.maxHp) return 0;
+  const got = Math.min(n, e.maxHp - e.hp);
+  e.hp += got;
+  emit(s, { t: 'mend', id: e.id, x: e.x, y: e.y, n: got });
   return got;
 }
 
@@ -1025,7 +1051,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, spawn, damageHero, emit, hazard, heal, burst, kill, RW, RH };
+const api = { rand, randInt, spot, free, spawn, damageHero, emit, hazard, heal, mend, burst, kill, RW, RH };
 
 // ---------- Bucle ----------
 
@@ -1107,8 +1133,9 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       for (const e of s.enemies) {
         if (!e.alive) continue;
         if (hyp(b.x - e.x, b.y - e.y) < b.r + e.r) {
-          const dmg = heroDmg({ hero: h, mods: s.mods, shot: null }, e, bounces + s.mods.comboStart, first);
-          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor };
+          const raw = heroDmg({ hero: h, mods: s.mods, shot: null }, e, bounces + s.mods.comboStart + (s.carry || 0), first);
+          const dmg = shielded(s, e, raw);
+          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw };
           break;
         }
       }

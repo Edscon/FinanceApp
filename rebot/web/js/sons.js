@@ -2,7 +2,7 @@
 import * as A from './audio.js';
 import { ENEMIES } from './data.js';
 
-const STRIKE = { beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon' };
+const STRIKE = { beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
 
 export function onEvent(ev, s) {
   switch (ev.t) {
@@ -17,7 +17,7 @@ export function onEvent(ev, s) {
     case 'hit': {
       const e = s.enemies.find((o) => o.id === ev.id);
       if (ev.src !== 'hero') A.play('soft');
-      else if (e && ENEMIES[e.type].armor) A.play('clank');
+      else if (ev.guard || (e && ENEMIES[e.type].armor)) A.play('clank');
       else {
         // ev.f: força del cop, de 0 a 1
         const f = ev.f ?? 0.6;

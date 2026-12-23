@@ -100,10 +100,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-8">Ara: fase 8, més enemics</a></span>
-      <span>7 de 17 fases fetes · versió 0.008</span>
+      <span><a href="#fase-9">Ara: fase 9, enemics d'elit</a></span>
+      <span>8 de 18 fases fetes · versió 0.009</span>
     </div>
-    <div class="barra"><i style="width:41.17647058823529%"></i><b style="width:5.88235294117647%"></b></div>
+    <div class="barra"><i style="width:44.44444444444444%"></i><b style="width:5.555555555555555%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -461,32 +461,77 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-8">
+    <li class="fase fet" id="fase-8">
       <div class="cap">
         <span class="num">8</span>
         <h3>Més enemics</h3>
         <span class="versio">v0.009</span>
+        <span class="estat">Fet</span>
+      </div>
+      <p class="resum">Sis enemics nous, dos per zona. Cadascun fa una sola cosa i obliga a jugar diferent.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 4 captures</summary>
+      <ul class="fet">
+        <li>Sis enemics nous, dos per zona. Cadascun fa una sola cosa i l'anuncia a terra abans de fer-la.</li>
+        <li>Cripta · Guardià: cobreix amb l'escut els enemics del seu cercle, que reben la meitat de mal. Va a tocar del company més fort. Si l'atordeixes, l'escut cau.</li>
+        <li>Cripta · Taüt: no es mou. Un torn sí i un no s'obre i en surt una rata. Aquestes rates no porten or: cal trencar-lo aviat.</li>
+        <li>Pantà · Mosquit: vola cap a tu i vigila un cercle molt ample. Si acabes el llançament a dins, se't tira a sobre.</li>
+        <li>Pantà · Tritó: es manté lluny i escup un ventall de tres línies cap on ets.</li>
+        <li>Brasa · Caliu: corre cap a tu i deixa foc allà d'on surt.</li>
+        <li>Brasa · Braser: no ataca. Cada torn cura els enemics del seu cercle.</li>
+        <li>Els que ajuden els altres es distingeixen de les zones de perill: cercle blau per a l'escut, cercle verd per a la cura i un cèrcol als peus de qui està cobert. Com a molt n'hi ha un de cada per sala.</li>
+        <li>Dibuixats amb la mateixa tècnica que els herois: ombres planes, llum de vora i una llum pròpia per a cadascun (la pedra de l'escut, el pany del taüt, la gola del tritó, el foc verd del braser).</li>
+        <li>Un consell curt la primera vegada que te'n trobes un, i sons propis per a l'escopinada i la cura.</li>
+        <li>Equilibri mesurat amb 400 partides automàtiques, 200 abans i 200 després: el joc queda igual de difícil que abans (53 partides guanyades contra 49). Fer-lo més difícil és feina de la fase d'equilibri i del pla següent.</li>
+        <li>Proves passades: 31 proves de regles (set de noves), 50 recorreguts automàtics al navegador (tres de nous) i la prova del joc dins l'APK.</li>
+        <li>Versió 0.009: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/86-enemics-nous.png" alt="Els sis enemics nous, ampliats: Guardià, Taüt, Mosquit, Tritó, Caliu i Braser" loading="lazy">
+          <figcaption>Els sis enemics nous, ampliats: Guardià, Taüt, Mosquit, Tritó, Caliu i Braser</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/83-guardia-taut.jpg" alt="Cripta: el Guardià cobreix el Taüt, que compta els torns per obrir-se" loading="lazy">
+          <figcaption>Cripta: el Guardià cobreix el Taüt, que compta els torns per obrir-se</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/84-mosquit-trito.jpg" alt="Pantà: els cercles dels Mosquits i el ventall del Tritó" loading="lazy">
+          <figcaption>Pantà: els cercles dels Mosquits i el ventall del Tritó</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/85-caliu-braser.jpg" alt="Brasa: el Braser cura una calavera; els Calius deixen foc" loading="lazy">
+          <figcaption>Brasa: el Braser cura una calavera; els Calius deixen foc</figcaption>
+        </figure>
+      </div>
+      </details>
+    </li>
+    <li class="fase en_curs" id="fase-9">
+      <div class="cap">
+        <span class="num">9</span>
+        <h3>Enemics d'elit</h3>
+        <span class="versio">v0.010</span>
         <span class="estat">En curs</span>
       </div>
-      <p class="resum">Dos enemics nous per zona, amb intencions que obliguin a jugar diferent, i enemics d'elit.</p>
+      <p class="resum">Enemics normals que de tant en tant surten amb un tret afegit, i avisos encara més fàcils de llegir.</p>
       <p class="etq">Fet</p>
       <ul class="fet">
-        <li>Els enemics d'ara ja ensenyen a terra on pegaran; els nous faran servir el mateix sistema.</li>
+        <li>Els cercles dels enemics que ajuden (escut blau, cura verda) ja es dibuixen diferent de les zones de perill.</li>
       </ul>
       <p class="etq">Falta</p>
       <ul class="falta">
-        <li>Cripta, Pantà i Brasa: dos enemics nous a cadascuna, cadascun amb un sol comportament ben marcat (un que dispara de lluny, un que persegueix, un que protegeix els altres...).</li>
-        <li>Dibuixats amb la mateixa cura que els herois: ombres planes, llum de vora i detalls petits.</li>
-        <li>Enemics d'elit amb un tret afegit: ràpid, blindat o explosiu.</li>
-        <li>Intencions encara més fàcils de llegir d'un cop d'ull.</li>
-        <li>Proves de regles per a cada enemic nou i equilibri mesurat amb partides automàtiques.</li>
+        <li>Qualsevol enemic pot sortir, de tant en tant, amb un tret afegit: ràpid (es mou el doble), blindat (rep menys mal directe) o explosiu (esclata en morir).</li>
+        <li>Es reconeixen d'un cop d'ull, amb un contorn de color i una icona petita, i donen més or.</li>
+        <li>Surten més sovint com més avall: gairebé mai a la Cripta, sovint a la Brasa i a les fondàries altes.</li>
+        <li>Avisos més llegibles: una icona petita sobre cada enemic que digui què farà (mossegar, envestir, disparar, cridar).</li>
+        <li>Proves de regles per a cada tret i equilibri mesurat amb partides automàtiques.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-9">
+    <li class="fase pendent" id="fase-10">
       <div class="cap">
-        <span class="num">9</span>
+        <span class="num">10</span>
         <h3>Sales amb més varietat</h3>
-        <span class="versio">v0.010</span>
+        <span class="versio">v0.011</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que dues sales seguides no s'assemblin.</p>
@@ -496,11 +541,11 @@
         <li>Sales de repte amb premi i algun secret.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-10">
+    <li class="fase pendent" id="fase-11">
       <div class="cap">
-        <span class="num">10</span>
+        <span class="num">11</span>
         <h3>Relíquies i combinacions</h3>
-        <span class="versio">v0.011</span>
+        <span class="versio">v0.012</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Més maneres de construir una partida, i que les combinacions es notin.</p>
@@ -510,11 +555,11 @@
         <li>Conjunts que es potencien entre ells i una raresa llegendària.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-11">
+    <li class="fase pendent" id="fase-12">
       <div class="cap">
-        <span class="num">11</span>
+        <span class="num">12</span>
         <h3>Quarta zona i caps amb fases</h3>
-        <span class="versio">v0.012</span>
+        <span class="versio">v0.013</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Més recorregut i combats finals més memorables.</p>
@@ -525,11 +570,11 @@
         <li>Els caps es dissenyen amb atacs que s'aprenen i moments clars per pegar-los (vegeu l'última fase).</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-12">
+    <li class="fase pendent" id="fase-13">
       <div class="cap">
-        <span class="num">12</span>
+        <span class="num">13</span>
         <h3>Progressió a llarg termini</h3>
-        <span class="versio">v0.013</span>
+        <span class="versio">v0.014</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Motius per tornar-hi després de la primera victòria.</p>
@@ -540,11 +585,11 @@
         <li>Més millores permanents.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-13">
+    <li class="fase pendent" id="fase-14">
       <div class="cap">
-        <span class="num">13</span>
+        <span class="num">14</span>
         <h3>Primera partida i tutorial</h3>
-        <span class="versio">v0.014</span>
+        <span class="versio">v0.015</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que algú que no ha jugat mai ho entengui sense llegir.</p>
@@ -554,11 +599,11 @@
         <li>Primera partida una mica més amable.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-14">
+    <li class="fase pendent" id="fase-15">
       <div class="cap">
-        <span class="num">14</span>
+        <span class="num">15</span>
         <h3>So i música</h3>
-        <span class="versio">v0.015</span>
+        <span class="versio">v0.016</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Una banda sonora pròpia per a cada zona i efectes amb més cos.</p>
@@ -568,11 +613,11 @@
         <li>So d'ambient a cada zona.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-15">
+    <li class="fase pendent" id="fase-16">
       <div class="cap">
-        <span class="num">15</span>
+        <span class="num">16</span>
         <h3>Idiomes i accessibilitat</h3>
-        <span class="versio">v0.016</span>
+        <span class="versio">v0.017</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que el pugui jugar més gent i més còmodament.</p>
@@ -583,11 +628,11 @@
         <li>Opció per reduir o treure el moviment de càmera des del joc (ara només segueix l'ajust del telèfon).</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-16">
+    <li class="fase pendent" id="fase-17">
       <div class="cap">
-        <span class="num">16</span>
+        <span class="num">17</span>
         <h3>Equilibri a fons</h3>
-        <span class="versio">v0.017</span>
+        <span class="versio">v0.018</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Un joc més difícil que ara, però just a cada zona, mesurat amb moltes partides automàtiques.</p>
@@ -599,11 +644,11 @@
         <li>Pes dels nivells d'heroi: amb bots, un heroi de nivell 10 guanya unes tres vegades més partides que un de nivell 1. Cal mesurar-ho a cada fondària.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-17">
+    <li class="fase pendent" id="fase-18">
       <div class="cap">
-        <span class="num">17</span>
+        <span class="num">18</span>
         <h3>Android i publicació</h3>
-        <span class="versio">v0.018</span>
+        <span class="versio">v0.019</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Deixar-lo a punt per sortir.</p>
@@ -616,7 +661,7 @@
     </li>
     <li class="fase viu">
       <div class="cap">
-        <span class="num">18</span>
+        <span class="num">19</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
@@ -633,7 +678,7 @@
         <li>Herois en vol: estirar-los en la direcció del llançament i aixafar-los en rebotar, perquè es noti la velocitat.</li>
         <li>Un efecte propi per a cada rang de l'habilitat, perquè la Clavada III no es vegi igual que la Clavada II.</li>
         <li>Una insígnia al retrat de l'heroi que canviï amb el nivell.</li>
-        <li>Enemics: redibuixar-los amb la mateixa cura que els herois (ombres planes, llum de vora, detalls petits), zona per zona.</li>
+        <li>Enemics: els sis nous de la versió 0.009 ja estan fets amb la tècnica dels herois (ombres planes, llum de vora, una llum pròpia). Ara es nota la diferència amb els antics: redibuixar la rata, el ratpenat, l'ull, el llot, la calavera, el gripau, el bolet, el cargol, la bomba i l'espinós, zona per zona.</li>
         <li>El campament: que els herois que no has triat facin alguna cosa (seure al foc, dormir) en lloc d'estar drets.</li>
         <li>Herois: cada un amb la seva llum ben treballada, com el fanal del Fanaler (els ulls de les ales de l'Arna, el cristall del Roc), i que es mogui dins del joc.</li>
         <li>El campament: ensenyar l'heroi triat ben gros, amb el seu nivell a sota, i no només petit al costat del foc.</li>
@@ -643,6 +688,9 @@
         <li>Les flames que deixa el Cremallot: dibuixar-les a tinta, com la resta, i no només com una llum.</li>
         <li>Variants de l'habilitat: un detall al dibuix de l'heroi quan juga amb la variant (ara només canvien els efectes).</li>
         <li>Una insígnia de mestria al retrat de l'heroi que té els tres reptes fets.</li>
+        <li>El Guardià: que l'escut es vegi caure quan l'atordeixes i tornar a pujar quan es desperta.</li>
+        <li>El Taüt: que la tapa s'obri de debò quan surt la rata.</li>
+        <li>El Braser: que el foc verd s'apagui un moment després de curar.</li>
       </ul>
       <p class="etq">Quan s'acabi el pla: calabossos, dificultat i un segon mode (encàrrec teu)</p>
       <ul class="idees">
@@ -678,6 +726,8 @@
         <li>Reptes de la setmana amb un heroi i unes relíquies fixes.</li>
         <li>Més reptes per heroi, un cop fets els tres primers, amb premis petits (espurnes o un color nou).</li>
         <li>Ensenyar l'avenç del repte més proper dins la partida, discretament, a la pausa.</li>
+        <li>Més enemics que ajuden els altres (un que fa més ràpids els seus, un que els amaga l'avís), sempre un de sol per sala.</li>
+        <li>Que el Guardià pugui cobrir el cap final de la Cripta en fondàries altes.</li>
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
@@ -714,6 +764,7 @@
         <li>23 de desembre: la fase 5 es parteix en dues. El dibuix dels herois i els retrats es tanquen com a versió 0.006; els herois nous i la mestria passen a la fase 6. Les versions següents es renumeren.</li>
         <li>23 de desembre: la fase 6 es parteix en dues. Els dos herois nous es tanquen com a versió 0.007; la mestria passa a ser la fase 7 i queda en curs. Les versions següents es renumeren.</li>
         <li>23 de desembre: fase 7 tancada, versió 0.008. La variant del Fanaler havia de bloquejar un cop, però hauria deixat els caps finals sense perill: ara carrega el llançament següent. La variant de l'Arna queda apuntada per a la fase d'equilibri.</li>
+        <li>23 de desembre: fase 8 tancada, versió 0.009, amb els sis enemics nous. Els enemics d'elit i els avisos més llegibles passen a una fase pròpia (la 9, versió 0.010), i les fases següents corren un número de versió.</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">

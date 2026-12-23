@@ -21,11 +21,11 @@ export const MAX_LEVEL = 5; // nivells de fondària; cada victòria obre el seg�
 // Enemics de més a cada fondària: `more` per sala, `escort` amb els elits i els caps finals
 export const levelPlus = (n) => ({ more: (n >= 2 ? 1 : 0) + (n >= 4 ? 1 : 0), escort: (n >= 3 ? 1 : 0) + (n >= 5 ? 1 : 0) });
 
-// pool: [tipus, pes, sala a partir de la qual pot sortir]
+// pool: [tipus, pes, sala a partir de la qual pot sortir, màxim per sala (els que ajuden els altres: un de sol)]
 export const ZONES = [
-  { id: 'cripta', name: 'Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3]], elite: 'banyut', boss: 'campana', adds: 'rata', feat: { spikes: [0, 2] } },
-  { id: 'pantà', name: 'Pantà', theme: 'pantà', hp: 1.5, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', feat: { bumpers: [1, 2], spikes: [0, 1] } },
-  { id: 'brasa', name: 'Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', feat: { lava: [1, 2], spikes: [0, 1] } },
+  { id: 'cripta', name: 'Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3], ['guardia', 1, 3, 1], ['taut', 0.9, 4, 1]], elite: 'banyut', boss: 'campana', adds: 'rata', feat: { spikes: [0, 2] } },
+  { id: 'pantà', name: 'Pantà', theme: 'pantà', hp: 1.5, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2], ['mosquit', 1.8, 1, 3], ['trito', 1.6, 2, 3]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', feat: { bumpers: [1, 2], spikes: [0, 1] } },
+  { id: 'brasa', name: 'Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', feat: { lava: [1, 2], spikes: [0, 1] } },
 ];
 
 export const KINDS = {
@@ -152,7 +152,7 @@ export function enterRoom(run, kind, o = {}) {
   const zone = ZONES[run.zone];
   const seed = (Math.floor(rrand(run) * 1e9) | 0) + run.rooms;
   const depth = run.zone * ZONE_LEN + run.step;
-  const pool = o.pool || zone.pool.filter((p) => run.step >= (p[2] || 1)).map((p) => [p[0], p[1]]);
+  const pool = o.pool || zone.pool.filter((p) => run.step >= (p[2] || 1)).map((p) => [p[0], p[1], p[3] || 0]);
   // Perills propis de la zona: [mínim, màxim] per sala
   const feat = {};
   for (const k in zone.feat) feat[k] = zone.feat[k][0] + ((seed >>> (k.length + 1)) % (zone.feat[k][1] - zone.feat[k][0] + 1));
