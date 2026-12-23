@@ -1009,9 +1009,11 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
-    ctx.strokeText(e.intent.n, x, top);
+    ctx.strokeText(e.intent.n, x - 3.5, top);
     ctx.fillStyle = e.intent.n <= 1 ? '#ff8a5c' : PAL.emberHot;
-    ctx.fillText(e.intent.n, x, top);
+    ctx.fillText(e.intent.n, x - 3.5, top);
+    // El cor del costat diu què costa si arriba a sonar
+    ctx.drawImage(icon('heart', 28), x + 1.5, top - 4, 7.5, 7.5);
     const w = 22;
     const got = clamp((e.mem.got || 0) / e.intent.need, 0, 1);
     ctx.fillStyle = INK;

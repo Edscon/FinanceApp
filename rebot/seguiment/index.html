@@ -100,10 +100,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-13">Ara: fase 13, quarta zona i caps amb fases</a></span>
-      <span>12 de 19 fases fetes · versió 0.013</span>
+      <span><a href="#fase-14">Ara: fase 14, quarta zona i cap amagat</a></span>
+      <span>13 de 20 fases fetes · versió 0.014</span>
     </div>
-    <div class="barra"><i style="width:63.1578947368421%"></i><b style="width:5.263157894736842%"></b></div>
+    <div class="barra"><i style="width:65%"></i><b style="width:5%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -722,33 +722,102 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-13">
+    <li class="fase fet" id="fase-13">
       <div class="cap">
         <span class="num">13</span>
-        <h3>Quarta zona i caps amb fases</h3>
+        <h3>Caps amb dues fases</h3>
         <span class="versio">v0.014</span>
+        <span class="estat">Fet</span>
+      </div>
+      <p class="resum">Els tres caps finals canvien a mitja vida i passen a ser el combat difícil de cada zona.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 10 captures</summary>
+      <ul class="fet">
+        <li>Mesurat abans de tocar res: els caps eren el tros més fàcil de la partida. Al bot, que hi arribava amb la vida plena, li costaven poc més de mig cor cadascun, perquè tots els atacs s'esquiven aterrant fora de la zona marcada.</li>
+        <li>A mitja vida el cap canvia de fase: el cop s'atura a la meitat (ja no es pot matar d'una tirada), queda protegit fins al final del llançament, crida reforços i canvia de nom, de dibuix i d'atacs.</li>
+        <li>Cada cap té ara una regla que no es resol esquivant.</li>
+        <li>La Campana Esquerdada: dos repics que es complementen (on pica l'un no pica l'altre), una envestida que rebota a la paret i el toc de morts, un compte enrere de dos torns que arriba a tota la sala i treu un cor. Només es para fent-li prou mal abans que soni.</li>
+        <li>La Flor Desclosa: les arrels surten per files de banda a banda de la sala, una vegada unes i la següent les altres. Mentre les treu està tancada i punxa: qui la toca es fa mal i no li fa res.</li>
+        <li>El Forjador Roent: una pluja de brases que deixa foc on cau i que creix a cada volta, sis raigs en lloc de quatre i torns en què està roent: el cop entra, però tocar-lo crema.</li>
+        <li>Finestres clares: després del seu atac gros (o quan li trenques el toc de morts), el cap queda atordit un torn i rep el doble de mal.</li>
+        <li>Tot es llegeix a la pantalla: la línia de sobre la barra de vida diu en quin estat està el cap («Tancada: punxa, no la toquis»), el contorn canvia de color (daurat, atordit; taronja, roent; acer, protegit) i la barra té una osca on canvia de fase.</li>
+        <li>Dibuixos nous per a la segona fase: la campana esquerdada amb la brasa a dins, la flor amb una segona corona de pètals, el capoll tancat amb punxes i el forjador roent.</li>
+        <li>Més vida per a la campana i el forjador (un 19 % i un 14 % més); la flor es queda igual.</li>
+        <li>Dificultat, mesurada amb el bot: cada cap costa ara aproximadament el doble de vida que abans (de 1,1–1,7 mig cors a 2,1–3,3) i el primer mata el doble de partides. De 200 partides senceres en guanya 31 (30 a la versió anterior): les que ara perd als caps, abans les perdia més endavant.</li>
+        <li>Una eina nova, tools/caps.mjs, que juga només els combats contra els caps i diu quants es guanyen, quants torns duren i quanta vida costen.</li>
+        <li>Proves passades: 58 proves de regles (vuit de noves), 76 recorreguts automàtics al navegador (cinc de nous) i la prova del joc dins l'APK.</li>
+        <li>La zona nova, el cap amagat i els pactes de zona passen a la fase següent.</li>
+        <li>Versió 0.014: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/113-canvi-de-fase.jpg" alt="A mitja vida: el cop s'atura, el cap queda protegit i canvia de nom" loading="lazy">
+          <figcaption>A mitja vida: el cop s'atura, el cap queda protegit i canvia de nom</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/114-campana-repic.jpg" alt="El repic: pica a tocar i lluny; el lloc segur és la franja del mig" loading="lazy">
+          <figcaption>El repic: pica a tocar i lluny; el lloc segur és la franja del mig</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/115-toc-de-morts.jpg" alt="Toc de morts: dos torns per fer-li prou mal" loading="lazy">
+          <figcaption>Toc de morts: dos torns per fer-li prou mal</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/116-toc-de-morts-a-punt.jpg" alt="Si no es trenca, arriba a tota la sala" loading="lazy">
+          <figcaption>Si no es trenca, arriba a tota la sala</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/117-campana-atordida.jpg" alt="Trencat: la campana queda atordida i rep el doble de mal" loading="lazy">
+          <figcaption>Trencat: la campana queda atordida i rep el doble de mal</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/118-flor-files.jpg" alt="La flor, tancada i amb punxes, treu arrels per files" loading="lazy">
+          <figcaption>La flor, tancada i amb punxes, treu arrels per files</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/119-flor-oberta.jpg" alt="Després del núvol d'espores queda oberta un torn" loading="lazy">
+          <figcaption>Després del núvol d'espores queda oberta un torn</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/120-forjador-pluja.jpg" alt="El forjador roent fa ploure brases al teu voltant" loading="lazy">
+          <figcaption>El forjador roent fa ploure brases al teu voltant</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/121-forjador-raigs.jpg" alt="Sis raigs, i el foc de la pluja encara crema" loading="lazy">
+          <figcaption>Sis raigs, i el foc de la pluja encara crema</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/122-caps-segona-fase.png" alt="Els caps abans i després del canvi de fase" loading="lazy">
+          <figcaption>Els caps abans i després del canvi de fase</figcaption>
+        </figure>
+      </div>
+      </details>
+    </li>
+    <li class="fase en_curs" id="fase-14">
+      <div class="cap">
+        <span class="num">14</span>
+        <h3>Quarta zona i cap amagat</h3>
+        <span class="versio">v0.015</span>
         <span class="estat">En curs</span>
       </div>
-      <p class="resum">Més recorregut i combats finals més memorables.</p>
+      <p class="resum">Més recorregut: una zona nova i un últim cap per a qui baixa fins al fons.</p>
       <p class="etq">Fet</p>
       <ul class="fet">
-        <li>Els caps ja avisen cada atac amb la zona marcada a terra: és la base per afegir-hi fases.</li>
+        <li>Els caps ja tenen dues fases, amb protecció al canvi, reforços i torns atordits: la zona nova i el cap amagat es fan amb les mateixes peces.</li>
       </ul>
       <p class="etq">Falta</p>
       <ul class="falta">
         <li>Una zona nova amb enemics, perills i cap propis.</li>
-        <li>Segona fase per als tres caps actuals.</li>
         <li>Un cap final amagat a la fondària més alta.</li>
-        <li>Els caps es dissenyen amb atacs que s'aprenen i moments clars per pegar-los (vegeu l'última fase).</li>
-        <li>Pactes de zona: una maledicció que dura fins al cap, a canvi de més premi (ve de la fase de relíquies).</li>
+        <li>Pactes de zona: una maledicció que dura fins al cap, a canvi de més premi.</li>
         <li>Proves de regles, recorreguts al navegador i partides automàtiques perquè la zona nova no trenqui l'equilibri.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-14">
+    <li class="fase pendent" id="fase-15">
       <div class="cap">
-        <span class="num">14</span>
+        <span class="num">15</span>
         <h3>Progressió a llarg termini</h3>
-        <span class="versio">v0.015</span>
+        <span class="versio">v0.016</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Motius per tornar-hi després de la primera victòria.</p>
@@ -759,11 +828,11 @@
         <li>Més millores permanents.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-15">
+    <li class="fase pendent" id="fase-16">
       <div class="cap">
-        <span class="num">15</span>
+        <span class="num">16</span>
         <h3>Primera partida i tutorial</h3>
-        <span class="versio">v0.016</span>
+        <span class="versio">v0.017</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que algú que no ha jugat mai ho entengui sense llegir.</p>
@@ -773,11 +842,11 @@
         <li>Primera partida una mica més amable.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-16">
+    <li class="fase pendent" id="fase-17">
       <div class="cap">
-        <span class="num">16</span>
+        <span class="num">17</span>
         <h3>So i música</h3>
-        <span class="versio">v0.017</span>
+        <span class="versio">v0.018</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Una banda sonora pròpia per a cada zona i efectes amb més cos.</p>
@@ -787,11 +856,11 @@
         <li>So d'ambient a cada zona.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-17">
+    <li class="fase pendent" id="fase-18">
       <div class="cap">
-        <span class="num">17</span>
+        <span class="num">18</span>
         <h3>Idiomes i accessibilitat</h3>
-        <span class="versio">v0.018</span>
+        <span class="versio">v0.019</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que el pugui jugar més gent i més còmodament.</p>
@@ -802,11 +871,11 @@
         <li>Opció per reduir o treure el moviment de càmera des del joc (ara només segueix l'ajust del telèfon).</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-18">
+    <li class="fase pendent" id="fase-19">
       <div class="cap">
-        <span class="num">18</span>
+        <span class="num">19</span>
         <h3>Equilibri a fons</h3>
-        <span class="versio">v0.019</span>
+        <span class="versio">v0.020</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Un joc més difícil que ara, però just a cada zona, mesurat amb moltes partides automàtiques.</p>
@@ -818,11 +887,11 @@
         <li>Pes dels nivells d'heroi: amb bots, un heroi de nivell 10 guanya unes tres vegades més partides que un de nivell 1. Cal mesurar-ho a cada fondària.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-19">
+    <li class="fase pendent" id="fase-20">
       <div class="cap">
-        <span class="num">19</span>
+        <span class="num">20</span>
         <h3>Android i publicació</h3>
-        <span class="versio">v0.020</span>
+        <span class="versio">v0.021</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Deixar-lo a punt per sortir.</p>
@@ -835,7 +904,7 @@
     </li>
     <li class="fase viu">
       <div class="cap">
-        <span class="num">20</span>
+        <span class="num">21</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
@@ -875,6 +944,9 @@
         <li>Relíquies: un marc dibuixat propi per a les llegendàries i per a les maleïdes (ara només canvien el color de la vora i el de la lletra).</li>
         <li>Conjunts: quan se n'activa un, que les seves peces s'il·luminin un moment a la filera de baix.</li>
         <li>Tempesta i Eco: un efecte propi a cada cop (ara l'Eco només es veu al número de mal).</li>
+        <li>Caps: una animació pròpia del canvi de fase (la campana s'esquerda a la vista, la flor s'obre, el forjador s'encén) en lloc de canviar de dibuix de cop.</li>
+        <li>Caps: que el dibuix també canviï quan estan atordits (la campana tombada, la flor caiguda), no només el contorn.</li>
+        <li>El toc de morts: que la campana s'aixequi i es gronxi mentre corre el compte enrere.</li>
       </ul>
       <p class="etq">Quan s'acabi el pla: calabossos, dificultat i un segon mode (encàrrec teu)</p>
       <ul class="idees">
@@ -926,6 +998,10 @@
         <li>Que el còdex de la fase de progressió ensenyi els conjunts i quines peces falten.</li>
         <li>Una segona aposta: pagar la relíquia a cegues amb vida quan no hi ha prou or.</li>
         <li>Relíquies maleïdes que es puguin treure a l'altar a canvi d'una ofrena.</li>
+        <li>Caps: un foc que avança des de les parets a la segona fase del forjador, perquè la sala es vagi fent petita.</li>
+        <li>Caps: una tercera fase curta, a un quart de vida, només a les fondàries altes.</li>
+        <li>Que els enemics d'elit (banyut, gripau vell, espinós gros) tinguin també un torn atordit després del seu atac fort.</li>
+        <li>Ensenyar al campament quins caps s'han vençut i amb quants cors.</li>
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
@@ -967,6 +1043,7 @@
         <li>23 de desembre: fase 10 tancada, versió 0.011, amb les formes de sala. Els esdeveniments amb decisió i les sales de repte passen a una fase pròpia (la 11, versió 0.012), i les fases següents corren un número de versió.</li>
         <li>23 de desembre: fase 11 tancada, versió 0.012, amb el repte, la sala maleïda, l'altar i el secret. L'altar ha passat de sala sense enemics a combat amb l'altar al mig, perquè com a sala lliure era sempre la millor porta. L'aposta i les malediccions de zona passen a la fase 12 (relíquies), que queda en curs.</li>
         <li>23 de desembre: fase 12 tancada, versió 0.013, amb les relíquies maleïdes, les llegendàries, els conjunts i la relíquia a cegues de la botiga. El rellotge maleït cobrava vida a cada sala i era una trampa: ara cobra or. Les malediccions de zona passen a la fase 13 (quarta zona i caps amb fases), que queda en curs.</li>
+        <li>23 de desembre: fase 13 tancada, versió 0.014, amb la segona fase dels tres caps. En mesurar els combats es va veure que els caps eren el tros més fàcil de la partida, i la fase s'ha dedicat sencera a això. La zona nova, el cap amagat i els pactes de zona passen a una fase pròpia (la 14, versió 0.015), que queda en curs, i les fases següents corren un número de versió.</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">
