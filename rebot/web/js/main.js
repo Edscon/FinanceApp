@@ -10,6 +10,7 @@ import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
 import * as META from './meta.js';
+import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
@@ -127,6 +128,7 @@ function openCamp(gained = 0) {
     onSettings: openSettings,
     onChange: (kind) => {
       SAVE.store(save);
+      if (kind === 'alt') A.play('pick');
       if (kind !== 'hero') return;
       campRoom();
       const h = g.s.hero;
@@ -230,7 +232,7 @@ function startRun() {
   g.mode = 'run';
   g.leaving = false;
   paused = false;
-  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level);
+  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero));
   let kind = 'combat';
   if (test) {
     // Paràmetres per a proves: ?zona=2&pas=3&sala=botiga&reliquies=pedra,molla&or=80&hp=3
@@ -255,6 +257,7 @@ function enter(kind, test = false) {
   if (test && q.get('n')) o.count = +q.get('n');
   // Es desa la partida tal com és abans d'entrar: si l'aplicació es tanca, es reprèn al començament d'aquesta sala
   if (!test) SAVE.storeRun({ run, kind });
+  MESTRIA.enterRoom(run);
   const r = RUN.enterRoom(run, kind, o);
   const s = createRoom(r.spec);
   s.events.length = 0;
@@ -400,6 +403,8 @@ function finish(won, quit = false) {
   META.bankRun(save, run, sparks);
   // L'heroi amb què has jugat guanya experiència, fins i tot si has caigut
   const xp = META.bankXp(save, run);
+  // I l'avenç dels seus reptes passa al desat
+  const mastery = META.bankMastery(save, run);
   SAVE.store(save);
   UI.ending({
     won,
@@ -416,6 +421,7 @@ function finish(won, quit = false) {
     ],
     relics: run.relics,
     xp: { id: run.hero, name: HEROES[run.hero].name, ...xp, next: META.heroNext(save, run.hero) },
+    mastery,
     sparks,
     tip: META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
     onDone: () => openCamp(sparks),
@@ -452,6 +458,18 @@ function onEvent(ev) {
   // Força del cop, de 0 a 1, segons la velocitat amb què hi arriba l'heroi
   if (ev.t === 'hit' && ev.src === 'hero') ev.f = Math.min(1, heroV / (P.v0 * 0.85));
   SONS.onEvent(ev, g.s);
+  // Reptes de l'heroi: cada fet del combat hi pot sumar; en completar-ne un, s'avisa
+  if (g.mode === 'run' && run && !run.over) {
+    const i = MESTRIA.feed(run, ev, g.s, save.reptes[run.hero]);
+    if (i >= 0) {
+      // Un instant després, perquè passi per davant de l'avís de «Sala neta» si coincideixen
+      const name = MESTRIA.REPTES[run.hero][i].name;
+      later(0.02, () => {
+        g.banner = { text: name, sub: 'Repte superat', t: 0, dur: 1.8, color: PAL.spirit };
+        A.play('buy');
+      });
+    }
+  }
   log.push(ev.t);
   if (log.length > 400) log.shift();
   const fx = g.fx;
@@ -562,6 +580,12 @@ function onEvent(ev) {
       ses.skills++;
       FX.ring(fx, ev.x, ev.y, 3, 12, PAL.bone, 0.22, 1.1);
       FX.dust(fx, ev.x, ev.y + 3, 8, '#8f8b96', 36);
+      if (ev.alt) {
+        // Clavada carregada (variant): la llum es recull cap a l'heroi
+        FX.ring(fx, ev.x, ev.y, 26, 6, PAL.spirit, 0.34, 1.4);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.sparks(fx, ev.x, ev.y - 4, 8, PAL.spiritHot, 60);
+      }
       break;
     case 'skill':
       ses.skills++;
@@ -576,9 +600,17 @@ function onEvent(ev) {
         FX.dust(fx, ev.x, ev.y, 12, '#b9b2cf', 60, ev.ang + Math.PI, 1.5);
         FX.sparks(fx, ev.x, ev.y, 8, PAL.spirit, 110, ev.ang + Math.PI, 1.1);
       } else if (ev.kind === 'metxa') {
-        // Metxa del Cremallot: la flama queda encesa a terra (la dibuixa render.js)
-        FX.ring(fx, ev.x, ev.y, 2, 11, PAL.spirit, 0.24, 1.2);
-        FX.sparks(fx, ev.x, ev.y, 7, PAL.spiritHot, 70);
+        // Metxa del Cremallot: la flama queda encesa a terra (la dibuixa render.js). Amb la variant esclata a l'acte
+        if (!ev.alt) {
+          FX.ring(fx, ev.x, ev.y, 2, 11, PAL.spirit, 0.24, 1.2);
+          FX.sparks(fx, ev.x, ev.y, 7, PAL.spiritHot, 70);
+        }
+      } else if (ev.kind === 'estrebada' && ev.alt) {
+        // Reflux (variant): la rotllana s'obre cap enfora
+        FX.ring(fx, ev.x, ev.y, 7, ev.r, '#c9d2ff', 0.3, 1.8);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.ring(fx, ev.x, ev.y, 4, ev.r * 0.6, PAL.spiritHot, 0.22, 1.1);
+        FX.sparks(fx, ev.x, ev.y, 10, PAL.spiritHot, 120);
       } else if (ev.kind === 'estrebada') {
         // Estrebada del Pescallunes: una rotllana que es tanca cap a ell
         FX.ring(fx, ev.x, ev.y, ev.r, 9, '#c9d2ff', 0.3, 1.6);
@@ -964,7 +996,7 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 function hintOf(s) {
   if (blocked() || g.aim || g.mode === 'camp') return '';
   if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : s.turn <= 2 ? g.tip : '';
-  if (s.phase === 'flight') return ses.skills < 2 && ses.shots < 6 && !s.shot.used && !s.hero.braking && !s.cleared ? HEROES[s.hero.type].tap : '';
+  if (s.phase === 'flight') return ses.skills < 2 && ses.shots < 6 && !s.shot.used && !s.hero.braking && !s.cleared ? (s.hero.alt ? HEROES[s.hero.type].alt : HEROES[s.hero.type]).tap : '';
   if (s.phase === 'clear') {
     const p = s.props.find((o) => PROPS[o.type].use && !o.used);
     if (p && p.type === 'cofre') return 'Llança’t contra el cofre per obrir-lo';
@@ -1145,6 +1177,9 @@ async function boot() {
     save.hero = q.get('heroi');
   }
   if (q.get('millores') === 'max') for (const u of META.UPGRADES) save.up[u.id] = u.cost.length;
+  // ?mestria=feta dona per fets els reptes de l'heroi triat (o ?mestria=9,20,7 hi posa xifres); ?variant=1 li tria la variant
+  if (q.get('mestria')) META.setMastery(save, save.hero, q.get('mestria'));
+  if (q.get('variant')) META.setAlt(save, save.hero, q.get('variant') === '1');
   // ?nivell=6 posa l'heroi triat a aquest nivell; ?exp=120 li dona aquesta experiència
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
   if (q.get('exp')) save.xp[save.hero] = +q.get('exp');
@@ -1210,6 +1245,7 @@ window.rebot = {
   take: takeRelic,
   tick,
   log,
+  MESTRIA,
   SIM,
   RUN,
   UI,

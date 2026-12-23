@@ -446,6 +446,8 @@ function lighting(v, g) {
   };
   const h = g.s.hero;
   lamp(h.x, h.y - 4, 84 + Math.sin(g.time * 5) * 2, '#cdeef4', 0.5);
+  // Clavada carregada: mentre guarda rebots per al llançament següent, l'heroi fa més llum
+  if (g.s.carry > 0) lamp(h.x, h.y - 4, 30 + Math.sin(g.time * 7) * 3, PAL.spirit, 0.5);
   for (const p of g.s.props) {
     if (!p.alive) continue;
     const d = PROPS[p.type];

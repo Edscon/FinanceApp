@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.007';
+export const VERSION = '0.008';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -13,6 +13,8 @@ export const HEROES = {
       { desc: 'El cop de la clavada puja al 50 % i arriba més lluny.', now: 'En clavar-te, colpeges al voltant (50 % de l’atac).', burst: 0.5, burstR: 26 },
       { desc: 'El cop de la clavada fa el 65 % i atordeix un torn.', now: 'En clavar-te, colpeges al voltant (65 % de l’atac) i atordeixes un torn.', burst: 0.65, burstR: 30, stun: 1 },
     ],
+    // Variant de l'habilitat, que s'obre amb la mestria (vegeu mestria.js). carry: rebots amb què surt el llançament següent
+    alt: { name: 'Clavada carregada', tap: 'Toca per clavar-te', desc: 'En clavar-te no colpeges al voltant: el llançament següent comença amb 2 rebots ja comptats.', carry: 2 },
     perks: [
       { name: 'Ull de fanal', desc: 'La punteria és més llarga i mostra un rebot més.', add: { aim: 1 } },
       { name: 'Primer cop', desc: 'El primer cop de cada llançament fa un 25 % més de mal.', mul: { first: 1.25 } },
@@ -24,6 +26,8 @@ export const HEROES = {
       { desc: 'Dos girs per llançament.', now: 'Dos girs per llançament, amb més velocitat.', keep: 0.75, uses: 2 },
       { desc: 'El gir no perd velocitat i compta com un rebot.', now: 'Dos girs per llançament, sense perdre velocitat. Cada gir compta com un rebot.', keep: 1, uses: 2, combo: 1 },
     ],
+    // keep: part de la velocitat del gir que es conserva. pierce: enemics que travessa després de cada gir
+    alt: { name: 'Gir fantasma', tap: 'Toca on vulguis anar', desc: 'Després de cada gir travesses l’enemic següent, però el gir conserva menys velocitat.', keep: 0.8, pierce: 1 },
     perks: [
       { name: 'Ratxa', desc: 'Cada rebot suma un 3 % més de mal.', add: { comboStep: 0.03 } },
       { name: 'Cames lleugeres', desc: 'Surt un 6 % més ràpid.', mul: { speed: 1.06 } },
@@ -35,6 +39,8 @@ export const HEROES = {
       { desc: 'L’aleteig et deixa travessar un enemic més.', now: 'L’aleteig torna a tota velocitat, compta com un rebot i travessa un enemic més.', keep: 1, combo: 1, pierce: 1 },
       { desc: 'Dos aleteigs per llançament.', now: 'Dos aleteigs per llançament, a tota velocitat. Cadascun compta com un rebot i travessa un enemic més.', keep: 1, combo: 1, pierce: 1, uses: 2 },
     ],
+    // keep: part de l'embranzida de l'aleteig que queda en girar cua. uses: aleteigs per llançament, sigui quin sigui el rang
+    alt: { name: 'Mitja volta', tap: 'Toca per girar cua', desc: 'L’aleteig et fa girar cua i tornar pel mateix camí, amb menys embranzida. Un sol aleteig per llançament.', keep: 0.5, uses: 1 },
     perks: [
       { name: 'Ales fines', desc: 'Llisca un 10 % més lluny.', mul: { decel: 0.9 } },
       { name: 'Vol net', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
@@ -46,6 +52,8 @@ export const HEROES = {
       { desc: 'El terratrèmol fa el 60 % i arriba més lluny.', now: 'El terratrèmol fa el 60 % de l’atac.', quake: 0.6, quakeR: 36 },
       { desc: 'El terratrèmol fa el 70 % i atordeix un torn.', now: 'El terratrèmol fa el 70 % de l’atac i atordeix un torn.', quake: 0.7, quakeR: 38, stun: 1 },
     ],
+    // quake: part del mal del terratrèmol que queda
+    alt: { name: 'Rèplica', tap: 'Toca per fer tremolar el terra', desc: 'El terratrèmol no t’atura, però fa la meitat de mal.', quake: 0.5 },
     perks: [
       { name: 'Espatlla', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
       { name: 'Cop de mall', desc: 'Estampar fa un 30 % més de mal.', mul: { bonk: 1.3 } },
@@ -58,6 +66,8 @@ export const HEROES = {
       { desc: 'Dues flames per llançament.', now: 'Dues flames per llançament, amb el 100 % de l’atac.', blast: 1, blastR: 33, uses: 2 },
       { desc: 'Les flames fan el 120 % i atordeixen un torn.', now: 'Dues flames per llançament: fan el 120 % de l’atac i atordeixen un torn.', blast: 1.2, blastR: 36, uses: 2, stun: 1 },
     ],
+    // blast: part de la força de la flama que queda
+    alt: { name: 'Guspira', tap: 'Toca per fer esclatar una flama', desc: 'La flama esclata a l’acte, sense esperar que t’aturis, amb un 30 % menys de força.', blast: 0.7 },
     perks: [
       { name: 'Metxa llarga', desc: 'Comences cada llançament amb un rebot ja comptat.', add: { comboStart: 1 } },
       { name: 'Cera calenta', desc: 'Cada rebot suma un 3 % més de mal.', add: { comboStep: 0.03 } },
@@ -70,6 +80,8 @@ export const HEROES = {
       { desc: 'L’estrebada atordeix un torn.', now: 'L’estrebada fa el 30 % de l’atac i atordeix un torn.', pullR: 72, pull: 0.95, yank: 0.3, stun: 1 },
       { desc: 'Dues estrebades per llançament, amb el 40 % de l’atac.', now: 'Dues estrebades per llançament: fan el 40 % de l’atac i atordeixen un torn.', pullR: 76, pull: 1, yank: 0.4, stun: 1, uses: 2 },
     ],
+    // push: empenta de més que reben els enemics, en unitats de sala
+    alt: { name: 'Reflux', tap: 'Toca per empènyer els enemics', desc: 'En lloc d’estirar-los, empeny els enemics del voltant cap enfora.', push: 22 },
     perks: [
       { name: 'Fil fort', desc: 'Estampar fa un 25 % més de mal.', mul: { bonk: 1.25 } },
       { name: 'Bona pesca', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },

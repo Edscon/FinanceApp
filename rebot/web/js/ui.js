@@ -339,6 +339,7 @@ function heroCard(c, id) {
   const picked = save.hero === id;
   const card = el('button', `carta heroi${picked ? ' triat' : ''}${owned ? '' : ' tancat'}`);
   card.type = 'button';
+  card.dataset.id = id;
   frame(card, { fill: picked ? '#22262c' : '#201f26', inner: picked ? '#2f8fa0' : RAR_LINE[0], seed: hash(id) });
   const ic = el('div', 'retrat');
   ic.append(portraitEl(id, 76));
@@ -352,7 +353,9 @@ function heroCard(c, id) {
   for (let i = 0; i < (h.hp + gn.hp) / 2; i++) hearts.append(iconEl('heart', 13));
   stats.append(hearts, el('span', null, `Atac ${h.atk + gn.atk}`), el('span', null, h.speed > 1 ? 'Ràpida' : h.speed < 1 ? 'Lent' : ''));
   const skill = el('div', 'habilitat');
-  skill.append(el('b', null, `${h.skillName}${['', ' II', ' III', ' IV'][gn.rank]}`), ` ${h.skillDesc}${gn.rank ? ` ${h.ranks[gn.rank - 1].now}` : ''}`);
+  // Amb la variant triada, la targeta explica la variant
+  if (owned && META.usesAlt(save, id)) skill.append(el('b', null, h.alt.name), ` ${h.alt.desc}`);
+  else skill.append(el('b', null, `${h.skillName}${['', ' II', ' III', ' IV'][gn.rank]}`), ` ${h.skillDesc}${gn.rank ? ` ${h.ranks[gn.rank - 1].now}` : ''}`);
   tx.append(el('div', 'nom', h.name));
   if (owned) tx.append(levelRow(lv));
   tx.append(stats, el('div', 'desc', h.desc), skill);
@@ -367,6 +370,7 @@ function heroCard(c, id) {
     nx.append(`Nivell ${next.level}: `, el('b', null, next.title));
     tx.append(nx);
   }
+  if (owned) tx.append(masteryRow(c, id));
   const side = el('div', 'costat');
   if (picked) side.append(iconEl('check', 22), el('span', 'estat', 'Triat'));
   else if (owned) side.append(el('span', 'estat tria', 'Tria'));
@@ -384,6 +388,86 @@ function heroCard(c, id) {
     hubRefresh(owned ? null : id);
   });
   return card;
+}
+
+// Tres rombes: un per repte, ple si ja és fet
+function gems(m) {
+  const box = el('span', 'gemmes');
+  for (const r of m.list) box.append(el('i', r.done ? 'fet' : ''));
+  return box;
+}
+
+// Fila de mestria de la targeta d'un heroi: els tres reptes d'un cop d'ull. Tocar-la n'obre el detall sense triar l'heroi.
+function masteryRow(c, id) {
+  const { save } = c.o;
+  const m = META.mastery(save, id);
+  const row = el('span', `mestria${m.open ? ' oberta' : ''}`);
+  row.setAttribute('role', 'button');
+  row.setAttribute('aria-label', `Mestria de ${HEROES[id].name}`);
+  row.append(gems(m), el('span', 'etq', m.open ? (META.usesAlt(save, id) ? 'Variant triada' : 'Variant oberta') : `Mestria ${m.done}/${m.total}`), el('span', 'mes', '›'));
+  row.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    A.play('tap');
+    mastery({ save, id, onChange: () => c.o.onChange('alt', id), onClose: () => hubRefresh() });
+  });
+  return row;
+}
+
+// Panell de mestria d'un heroi: els tres reptes amb el seu avenç i la variant de l'habilitat que obren
+export function mastery({ save, id, onChange, onClose }) {
+  const h = HEROES[id];
+  const m = META.mastery(save, id);
+  const body = el('div', 'cos ajustos reptes');
+  body.append(el('h2', 'titol', `Mestria de ${h.name}`), el('p', 'sub', m.open ? 'Has superat els tres reptes.' : 'Supera els tres reptes per obrir una variant de l’habilitat.'));
+  const box = el('div', 'resum');
+  frame(box, { fill: '#1c1b21', seed: 53 });
+  for (const r of m.list) {
+    const row = el('div', `repte${r.done ? ' fet' : ''}`);
+    const head = el('div', 'fila');
+    const val = el('b');
+    if (r.done) val.append(iconEl('check', 18));
+    else val.textContent = `${r.n}/${r.goal}`;
+    head.append(el('span', null, r.name), val);
+    const bar = el('div', 'barra');
+    const fill = el('i');
+    fill.style.width = `${Math.round((r.n / r.goal) * 100)}%`;
+    bar.append(fill);
+    row.append(head, el('p', null, r.text), bar);
+    box.append(row);
+  }
+  body.append(box);
+  const alt = el('div', `resum variant${m.open ? '' : ' tancada'}`);
+  frame(alt, m.open ? { fill: '#1c1b21', inner: '#2f8fa0', seed: 59 } : { fill: '#1c1b21', seed: 59 });
+  const cap = el('div', 'fila');
+  const right = el('b');
+  if (!m.open) right.append(iconEl('lock', 18));
+  cap.append(el('span', null, `Variant: ${m.alt.name}`), right);
+  alt.append(cap, el('p', null, m.alt.desc));
+  if (m.open) {
+    const sw = el('button', 'fila commuta');
+    sw.type = 'button';
+    sw.setAttribute('role', 'switch');
+    const paint = () => {
+      const on = META.usesAlt(save, id);
+      sw.classList.toggle('si', on);
+      sw.setAttribute('aria-checked', String(on));
+    };
+    sw.append(el('span', null, 'Juga amb la variant'), el('i', 'interruptor'));
+    sw.addEventListener('click', () => {
+      META.setAlt(save, id, !META.usesAlt(save, id));
+      paint();
+      onChange();
+    });
+    paint();
+    alt.append(sw);
+  } else alt.append(el('p', 'nota', `S’obre amb els tres reptes. Mentrestant jugues amb ${h.skillName}.`));
+  body.append(alt);
+  const done = () => {
+    close();
+    if (onClose) onClose();
+  };
+  body.append(button('Torna', done));
+  show(body, 'fosc').back = done;
 }
 
 // Nivell d'un heroi amb la barra d'experiència. `from`: fracció des d'on s'omple (per animar-la).
@@ -681,7 +765,8 @@ export function settings(o) {
 // Final de partida: l'heroi, fins on has arribat, les xifres i les espurnes.
 // `path` = { zones: [noms], len, zone, step }; `stats` = [[xifra, etiqueta]]
 // xp: { name, xp, from, to, ups, next } — l'experiència que ha guanyat l'heroi i els nivells que ha pujat
-export function ending({ won, title, sub, note, hero, path, stats, relics, xp, sparks, tip, onAgain, onDone }) {
+// mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
+export function ending({ won, title, sub, note, hero, path, stats, relics, xp, mastery: mst, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
   if (hero) {
     const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
@@ -741,6 +826,23 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, s
     if (xp.id) ex.append(portraitEl(xp.id, 52));
     ex.append(col);
     box.append(ex);
+  }
+  if (mst && mst.rows.length) {
+    // Reptes de l'heroi que han avançat en aquesta partida
+    const rp = el('div', 'avenc');
+    for (const r of mst.rows) {
+      const row = el('div', `fila${r.fresh ? ' fet' : ''}`);
+      const val = el('b');
+      if (r.done) val.append(iconEl('check', 16));
+      else val.textContent = `${r.n}/${r.goal}`;
+      row.append(el('span', null, r.fresh ? `Repte superat: ${r.name}` : `Repte: ${r.name}`), val);
+      rp.append(row);
+    }
+    if (mst.opened) {
+      rp.append(el('p', 'oberta', `Variant oberta: ${mst.opened}. Tria-la a la targeta de l’heroi.`));
+      setTimeout(() => rp.isConnected && A.play('buy'), 1300);
+    }
+    box.append(rp);
   }
   const sp = el('div', 'fila espurnes');
   const num = el('span', null, '+0');

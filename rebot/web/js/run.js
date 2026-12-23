@@ -49,7 +49,8 @@ export function rrand(run) {
 // meta: el que donen les millores permanents (vegeu metaOf a meta.js)
 // level: fondària triada (0 = normal); com més fonda, enemics més durs i més espurnes
 // hl: nivell propi de l'heroi (1 a HERO_MAX; vegeu herois.js)
-export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1) {
+// alt: l'heroi juga amb la variant de la seva habilitat (vegeu mestria.js)
+export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt = false) {
   const h = HEROES[hero];
   const maxHp = h.hp + (meta.hp || 0) * 2 + gains(hero, hl).hp;
   return {
@@ -57,6 +58,7 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1) {
     rs: Math.imul(seed + 7, 2654435761) | 0,
     hero,
     hl,
+    alt: !!alt,
     level,
     meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, ...meta },
     revives: meta.revive || 0, // vegades que encara pot reviure
@@ -178,7 +180,7 @@ export function enterRoom(run, kind, o = {}) {
   spec.scale = hpScale(run);
   spec.start = START.slice();
   const gn = gains(run.hero, run.hl || 1);
-  spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk + gn.atk, speed: h.speed, rank: gn.rank };
+  spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk + gn.atk, speed: h.speed, rank: gn.rank, alt: !!run.alt };
   spec.mods = modsOf(run);
   spec.vampN = run.vampN;
   const last = run.zone === ZONES.length - 1 && kind === 'cap';

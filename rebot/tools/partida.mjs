@@ -1,6 +1,7 @@
 // Bot de partides senceres: juga de la primera sala al cap final sense navegador.
 // Serveix per comprovar que l'estructura no es trenca i per mesurar l'equilibri.
-// Ús: node tools/partida.mjs [partides] [habilitat 0..1] [llavor] [heroi] [nivell de l'heroi 1..10]
+// Ús: node tools/partida.mjs [partides] [habilitat 0..1] [llavor] [heroi] [nivell de l'heroi 1..10] [variant]
+//   `variant` al final fa jugar l'heroi amb la variant de la seva habilitat.
 //   habilitat 1 = tria sempre el millor llançament; 0.3 = jugador que encerta poc.
 import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, revive } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
@@ -70,7 +71,7 @@ function reach(s, test) {
 // o: { hero, meta, level, hl } — l'heroi, el que donen les millores permanents, la fondària i el nivell de l'heroi
 export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
-  const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1);
+  const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt);
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], byZone: [0, 0, 0].map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [] };
   let kind = 'combat';
@@ -192,6 +193,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const seed0 = +(process.argv[4] || 1);
   const hero = process.argv[5] || 'fanaler';
   const hl = +(process.argv[6] || 1);
+  const alt = process.argv[7] === 'variant';
   // Per provar canvis d'equilibri sense tocar el joc: DUR=1.2 multiplica la vida dels enemics
   if (process.env.DUR) RUN.RULES.tough = +process.env.DUR;
   if (process.env.MES) RUN.RULES.crowd = +process.env.MES; // MES=1: un enemic més per sala
@@ -200,7 +202,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;
@@ -211,7 +213,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const id of o.list) seen.add(id);
     for (const p of o.problems) tot.problems.push(`llavor ${o.seed}: ${p}`);
   }
-  console.log(`${n} partides (${hero}, nivell ${hl}) amb habilitat ${skill} en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`${n} partides (${hero}, nivell ${hl}${alt ? ', variant' : ''}) amb habilitat ${skill} en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   console.log(`guanyades ${tot.won}/${n} · sales/partida ${(tot.rooms / n).toFixed(1)} · relíquies/partida ${(tot.relics / n).toFixed(1)} · mig cors perduts/partida ${(tot.hurt / n).toFixed(1)}`);
   console.log(`torns/sala ${(tot.turns / tot.rooms).toFixed(1)} · espurnes/partida ${(tot.sparks / n).toFixed(0)} · relíquies vistes ${seen.size}/${RELICS.length}`);
   if (Object.keys(died).length) console.log('on moren (zona.sala):', Object.entries(died).sort().map(([k, v2]) => `${k}×${v2}`).join(' '));

@@ -448,6 +448,33 @@ button {
 .nivell span { flex: none; font-variant-numeric: tabular-nums; }
 .seguent { margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * 11.5); color: var(--apagat); }
 .seguent b { font-weight: 600; color: var(--text); }
+/* Mestria: fila de la targeta de l'heroi */
+.mestria { display: flex; align-items: center; gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 6); padding: calc(var(--u) * 5) calc(var(--u) * 8); border-radius: calc(var(--u) * 6); background: rgba(255, 255, 255, 0.045); font-size: calc(var(--u) * 11.5); color: var(--apagat); cursor: pointer; }
+.mestria .etq { flex: 1; min-width: 0; white-space: nowrap; }
+.mestria.oberta .etq { color: #58c9da; }
+.mestria .mes { flex: none; font-size: calc(var(--u) * 15); line-height: 0.8; font-weight: 600; color: var(--text); }
+.gemmes { flex: none; display: inline-flex; gap: calc(var(--u) * 5); padding: 0 calc(var(--u) * 2); }
+.gemmes i { width: calc(var(--u) * 7); height: calc(var(--u) * 7); transform: rotate(45deg); border: calc(var(--u) * 1.2) solid #6b665f; box-sizing: border-box; }
+.gemmes i.fet { border-color: var(--esperit); background: var(--esperit); box-shadow: 0 0 calc(var(--u) * 5) rgba(98, 234, 255, 0.55); }
+/* Panell de mestria */
+.reptes .resum { gap: calc(var(--u) * 10); padding: calc(var(--u) * 13) calc(var(--u) * 18); }
+.reptes .fila { min-height: 0; font-size: calc(var(--u) * 15); color: var(--text); }
+.reptes .fila b { font-size: calc(var(--u) * 13); font-weight: 600; color: var(--or); font-variant-numeric: tabular-nums; }
+.reptes p { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 12.5); line-height: 1.3; color: var(--apagat); }
+.repte .barra { margin-top: calc(var(--u) * 6); height: calc(var(--u) * 4); border-radius: calc(var(--u) * 2); background: #2e2c35; overflow: hidden; }
+.repte .barra i { display: block; height: 100%; border-radius: inherit; background: var(--or); }
+.repte.fet .barra i { background: var(--esperit); }
+.repte.fet .fila span { color: #58c9da; }
+.variant .fila span { color: #58c9da; }
+.variant.tancada .fila span { color: var(--text); }
+.variant .nota { color: #6b665f; }
+.variant .commuta { margin-top: calc(var(--u) * 4); padding-top: calc(var(--u) * 8); border-top: 1px solid rgba(255, 255, 255, 0.08); min-height: calc(var(--u) * 34); }
+/* Reptes que han avançat, al final de la partida */
+.avenc { display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
+.avenc .fila { min-height: 0; font-size: calc(var(--u) * 12.5); color: var(--apagat); }
+.avenc .fila b { font-size: calc(var(--u) * 12.5); font-weight: 600; color: var(--or); font-variant-numeric: tabular-nums; }
+.avenc .fila.fet span { color: var(--esperit); font-weight: 500; }
+.avenc .oberta { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 12.5); font-weight: 500; color: var(--esperit); }
 .carta.heroi .desc { margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 12.5); }
 .habilitat { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 12); line-height: 1.3; color: #a9a397; }
 .habilitat b { font-weight: 600; color: #58c9da; }

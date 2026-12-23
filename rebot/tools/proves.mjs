@@ -6,6 +6,7 @@ import { HEROES } from '../web/js/data.js';
 import { ENEMIES } from '../web/js/data.js';
 import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
+import * as MESTRIA from '../web/js/mestria.js';
 import { SPRITES, hasPortrait } from '../web/js/art.js';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
@@ -564,7 +565,186 @@ test('cada heroi té el seu dibuix, la seva forma de bola i el seu retrat', () =
     assert.ok(hasPortrait(id), `${id}: falta el retrat`);
     assert.equal(h.ranks.length, 3, `${id}: tres rangs d'habilitat`);
     assert.equal(h.perks.length, 2, `${id}: dos avantatges`);
+    assert.ok(h.alt && h.alt.name && h.alt.desc && h.alt.tap, `${id}: falta la variant de l'habilitat`);
+    assert.equal(MESTRIA.REPTES[id].length, 3, `${id}: tres reptes`);
   }
+});
+
+test('cada heroi té una variant de l’habilitat que canvia com es juga', () => {
+  const mk = (type, alt, rank, enemies = []) => room({ hero: { type, rank, alt }, enemies });
+  const speed = (s) => Math.hypot(s.hero.vx, s.hero.vy);
+  const bursts = (s, what) => s.events.filter((e) => e.t === 'burst' && e.what === what).length;
+  // Fanaler · Clavada carregada: no colpeja, i el llançament següent surt amb 2 rebots comptats
+  for (const alt of [false, true]) {
+    const s = mk('fanaler', alt, 2, [{ type: 'bolet', x: 80, y: 150, hp: 500 }]);
+    s.rec = true;
+    s.hero.y = 170;
+    launch(s, 0, 0.6);
+    step(s, DT);
+    assert.equal(skill(s, 0, 0), true);
+    assert.equal(bursts(s, 'clavada'), alt ? 0 : 1);
+    assert.equal(s.enemies[0].hp < 500, !alt);
+    assert.equal(s.carry || 0, alt ? 2 : 0);
+    settle(s);
+    launch(s, Math.PI, 0.3);
+    assert.equal(s.shot.rebots, alt ? 2 : 0, 'rebots de sortida');
+    assert.equal(s.carry, 0, 'la càrrega es gasta');
+  }
+  // Guilla · Gir fantasma: el gir conserva menys velocitat i travessa un enemic
+  const gir = (alt) => {
+    const s = mk('guilla', alt, 1);
+    launch(s, UP, 1);
+    step(s, DT);
+    skill(s, 150, s.hero.y);
+    return { v: speed(s), pierce: s.shot.pierce };
+  };
+  assert.ok(Math.abs(gir(true).v / gir(false).v - HEROES.guilla.alt.keep) < 0.01);
+  assert.equal(gir(true).pierce, gir(false).pierce + 1);
+  // Arna · Mitja volta: torna pel mateix camí, amb menys embranzida
+  const flap = (alt) => {
+    const s = mk('arna', alt, 0);
+    launch(s, UP, 1);
+    for (let i = 0; i < 30; i++) step(s, DT);
+    skill(s, 0, 0);
+    return s.hero;
+  };
+  assert.ok(flap(false).vy < 0 && flap(true).vy > 0, 'amb la variant ha de girar cua');
+  assert.ok(Math.abs(flap(true).vy + flap(false).vy * HEROES.arna.alt.keep) < 0.01);
+  const twice = (alt) => {
+    const s = mk('arna', alt, 3);
+    launch(s, UP, 1);
+    step(s, DT);
+    return [skill(s, 0, 0), skill(s, 0, 0)];
+  };
+  assert.deepEqual(twice(false), [true, true]);
+  assert.deepEqual(twice(true), [true, false], 'amb la variant, un sol aleteig per llançament');
+  // Roc · Rèplica: no s'atura, i el terratrèmol fa la meitat de mal
+  const quake = (alt) => {
+    const s = mk('roc', alt, 0, [{ type: 'bolet', x: 100, y: 190, hp: 500 }]);
+    launch(s, UP, 1);
+    step(s, DT);
+    skill(s, 0, 0);
+    return { lost: 500 - s.enemies[0].hp, braking: s.hero.braking };
+  };
+  assert.equal(quake(false).braking, true);
+  assert.equal(quake(true).braking, false);
+  assert.equal(quake(true).lost, Math.max(1, Math.round(quake(false).lost * 0.5)));
+  // Cremallot · Guspira: la flama esclata a l'acte, amb menys força, i no en queda cap a terra
+  const spark = (alt) => {
+    const s = mk('cremallot', alt, 0, [{ type: 'bolet', x: 80, y: 176, hp: 500 }]);
+    s.rec = true;
+    launch(s, Math.PI / 2, 0.2);
+    step(s, DT);
+    skill(s, 0, 0);
+    const now = bursts(s, 'metxa');
+    const left = (s.shot.flames || []).length;
+    settle(s);
+    return { now, left, lost: 500 - s.enemies[0].hp, total: bursts(s, 'metxa') };
+  };
+  const a = spark(false);
+  const b = spark(true);
+  assert.deepEqual([a.now, a.left, a.total], [0, 1, 1]);
+  assert.deepEqual([b.now, b.left, b.total], [1, 0, 1]);
+  assert.ok(b.lost > 0 && b.lost < a.lost, `la guspira fa menys mal: ${a.lost} / ${b.lost}`);
+  // Pescallunes · Reflux: empeny cap enfora en lloc d'estirar
+  const tide = (alt) => {
+    const s = mk('pescallunes', alt, 1, [{ type: 'rata', x: 120, y: 120, hp: 500 }]);
+    s.rec = true;
+    s.hero.y = 120;
+    launch(s, UP, 0.5);
+    step(s, DT);
+    skill(s, 0, 0);
+    const ev = s.events.find((e) => e.t === 'skill');
+    return { vx: s.enemies[0].vx, lost: 500 - s.enemies[0].hp, n: ev.n, alt: ev.alt };
+  };
+  assert.ok(tide(false).vx < -50 && tide(true).vx > 50, `${tide(false).vx} / ${tide(true).vx}`);
+  assert.equal(tide(true).lost, tide(false).lost, 'el mal del rang es manté');
+  assert.deepEqual([tide(true).n, tide(true).alt, tide(false).alt], [1, true, false]);
+  // La variant només entra a la sala si la partida la porta
+  const run = RUN.newRun(5, 'roc', {}, 0, 1, true);
+  assert.equal(createRoom(RUN.enterRoom(run, 'combat').spec).hero.alt, true);
+  assert.equal(createRoom(RUN.enterRoom(RUN.newRun(5, 'roc'), 'combat').spec).hero.alt, false);
+});
+
+test('els reptes de cada heroi compten el que fa i obren la variant', () => {
+  const feedAll = (run, s, base) => {
+    let done = -1;
+    for (const ev of s.events.splice(0)) {
+      const i = MESTRIA.feed(run, ev, s, base);
+      if (i >= 0) done = i;
+    }
+    return done;
+  };
+  // Pescallunes: una estrebada que mou tres enemics i en fa caure un al forat
+  let run = RUN.newRun(1, 'pescallunes');
+  MESTRIA.enterRoom(run);
+  let s = room({
+    hero: { type: 'pescallunes' },
+    enemies: [{ type: 'rata', x: 128, y: 120, hp: 500 }, { type: 'rata', x: 70, y: 80, hp: 500 }, { type: 'rata', x: 30, y: 120, hp: 500 }],
+    pits: [{ x: 102, y: 120, rx: 14, ry: 12 }],
+  });
+  s.rec = true;
+  s.events = [];
+  s.hero.x = 70;
+  s.hero.y = 120;
+  launch(s, UP, 0.5);
+  step(s, DT);
+  skill(s, 0, 0);
+  settle(s);
+  feedAll(run, s);
+  assert.equal(run.trk.add[0], 1, 'Bona pesca: tres enemics moguts');
+  assert.equal(run.trk.add[1], 1, 'Al cove: un enemic al forat');
+  // Cremallot: una flama que toca dos enemics, i els que mata
+  run = RUN.newRun(1, 'cremallot');
+  MESTRIA.enterRoom(run);
+  s = room({ hero: { type: 'cremallot' }, enemies: [{ type: 'rata', x: 70, y: 178, hp: 2 }, { type: 'rata', x: 92, y: 178, hp: 500 }] });
+  s.rec = true;
+  s.events = [];
+  launch(s, Math.PI / 2, 0.2);
+  step(s, DT);
+  skill(s, 0, 0);
+  settle(s);
+  feedAll(run, s);
+  assert.equal(run.trk.add[0], 1, 'Bona metxa: dos tocats amb una flama');
+  assert.equal(run.trk.add[2], 1, 'Cremat: un enemic mort per la flama');
+  // Fanaler: sales sense rebre mal, clavades a tocar d'un enemic i dos morts d'un llançament
+  run = RUN.newRun(1, 'fanaler');
+  MESTRIA.enterRoom(run);
+  const near = { enemies: [{ alive: true, x: 100, y: 100, r: 6 }] };
+  const say = (list, base, st = near) => list.map((ev) => MESTRIA.feed(run, ev, st, base)).find((i) => i >= 0) ?? -1;
+  say([{ t: 'launch' }, { t: 'brake', x: 100, y: 130 }, { t: 'kill', src: 'hero' }, { t: 'fall' }, { t: 'land', rebots: 3 }, { t: 'clear' }]);
+  assert.deepEqual(run.trk.add, [1, 1, 1]);
+  MESTRIA.enterRoom(run);
+  say([{ t: 'launch' }, { t: 'brake', x: 100, y: 190 }, { t: 'kill', src: 'hero' }, { t: 'hurt', dmg: 1 }, { t: 'land', rebots: 0 }, { t: 'clear' }]);
+  assert.deepEqual(run.trk.add, [1, 1, 1], 'amb mal rebut, lluny de l’enemic i un sol mort no suma res');
+  MESTRIA.enterRoom(run);
+  assert.equal(say([{ t: 'clear' }]), -1, 'una sala sense enemics no compta');
+  assert.deepEqual(run.trk.add, [1, 1, 1]);
+  // En arribar a la xifra, avisa de quin repte s'ha completat
+  MESTRIA.enterRoom(run);
+  assert.equal(say([{ t: 'launch' }, { t: 'kill', src: 'hero' }, { t: 'land', rebots: 0 }, { t: 'clear' }], [8, 0, 0]), 0);
+  // En acabar la partida l'avenç passa al desat; amb els tres reptes fets s'obre la variant
+  const save = META.newSave();
+  assert.equal(META.setAlt(save, 'fanaler', true), false, 'la variant no es pot triar abans d’obrir-la');
+  let got = META.bankMastery(save, run);
+  assert.deepEqual(save.reptes.fanaler, [2, 1, 1]);
+  assert.deepEqual(got.rows.map((r) => [r.name, r.n, r.gain, r.fresh]), [['Bon lloc', 2, 2, false], ['A tocar', 1, 1, false], ['Dos d’un cop', 1, 1, false]]);
+  assert.equal(got.opened, null);
+  assert.deepEqual(META.bankMastery(save, run).rows, [], 'no es compta dues vegades');
+  save.reptes.fanaler = [10, 20, 7];
+  run.trk.add = [3, 0, 1];
+  got = META.bankMastery(save, run);
+  assert.deepEqual(save.reptes.fanaler, [10, 20, 8], 'no passa de la xifra del repte');
+  assert.deepEqual(got.rows.map((r) => [r.name, r.fresh]), [['Dos d’un cop', true]]);
+  assert.equal(got.opened, 'Clavada carregada');
+  assert.equal(META.usesAlt(save, 'fanaler'), false, 'oberta, però encara no triada');
+  assert.equal(META.setAlt(save, 'fanaler', true), true);
+  assert.equal(META.usesAlt(save, 'fanaler'), true);
+  // El desat es repara: xifres fora de mida i variants que no són obertes
+  const fixed = META.normalize({ ...JSON.parse(JSON.stringify(save)), reptes: { fanaler: [99, 20, 8], roc: [5, 'x', -3], ningu: [1, 1, 1] }, alt: { fanaler: true, roc: true } });
+  assert.deepEqual(fixed.reptes, { fanaler: [10, 20, 8], roc: [5, 0, 0] });
+  assert.deepEqual(fixed.alt, { fanaler: true });
+  assert.deepEqual(META.normalize({}).reptes, {});
 });
 
 console.log(`${n} proves correctes`);

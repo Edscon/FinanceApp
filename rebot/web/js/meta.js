@@ -2,6 +2,7 @@
 import { HEROES } from './data.js';
 import { MAX_LEVEL, RULES, levelPlus } from './run.js';
 import { HERO_MAX, XP_MAX, levelOf as heroLevelOf, rewardAt, xpOf, xpForLevel } from './herois.js';
+import { REPTES, stateOf } from './mestria.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 export const UPGRADES = [
@@ -20,7 +21,8 @@ export const HERO_IDS = Object.keys(HEROES);
 export function newSave() {
   // depth: fondària més alta oberta; level: la triada per a la propera partida
   // xp: experiència de cada heroi (el seu nivell propi)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0 }, opts: { so: true, musica: true, vibra: true } };
+  // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0 }, opts: { so: true, musica: true, vibra: true } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -38,6 +40,12 @@ export function normalize(raw) {
   for (const id of HERO_IDS) {
     const xp = Math.min(XP_MAX, num(raw.xp && raw.xp[id]));
     if (xp) s.xp[id] = xp;
+    const got = raw.reptes && raw.reptes[id];
+    if (Array.isArray(got) && REPTES[id]) {
+      const counts = REPTES[id].map((r, i) => Math.min(r.goal, num(got[i])));
+      if (counts.some((n) => n > 0)) s.reptes[id] = counts;
+    }
+    if (raw.alt && raw.alt[id] === true && stateOf(id, s.reptes[id]).open) s.alt[id] = true;
   }
   s.depth = Math.min(MAX_LEVEL, num(raw.depth));
   s.level = Math.min(s.depth, num(raw.level));
@@ -92,6 +100,39 @@ export function bankXp(save, run) {
   for (let l = from.level + 1; l <= to.level; l++) ups.push({ level: l, ...rewardAt(run.hero, l) });
   return { xp, from, to, ups };
 }
+// Mestria d'un heroi: els tres reptes amb el seu avenç i si la variant ja és oberta (vegeu `stateOf` a mestria.js)
+export const mastery = (save, id) => stateOf(id, save.reptes[id]);
+// L'heroi juga amb la variant de l'habilitat?
+export const usesAlt = (save, id) => !!save.alt[id] && mastery(save, id).open;
+// Tria (o deixa) la variant; només si ja és oberta
+export function setAlt(save, id, on) {
+  if (!mastery(save, id).open) return false;
+  if (on) save.alt[id] = true;
+  else delete save.alt[id];
+  return true;
+}
+// Passa al desat l'avenç dels reptes fet durant la partida.
+// Retorna { rows: [{ name, n, goal, done, gain, fresh }], opened }: els reptes que han avançat i el nom de la variant si s'acaba d'obrir.
+export function bankMastery(save, run) {
+  const list = REPTES[run.hero];
+  const add = run.trk && run.trk.add;
+  const before = mastery(save, run.hero);
+  if (list && add && add.some((n) => n > 0)) {
+    const had = save.reptes[run.hero] || [];
+    save.reptes[run.hero] = list.map((r, i) => Math.min(r.goal, (had[i] || 0) + Math.max(0, Math.floor(add[i] || 0))));
+    run.trk.add = list.map(() => 0);
+  }
+  const after = mastery(save, run.hero);
+  const rows = after.list.map((r, i) => ({ ...r, gain: r.n - before.list[i].n, fresh: r.done && !before.list[i].done })).filter((r) => r.gain > 0);
+  return { rows, opened: after.open && !before.open && after.alt ? after.alt.name : null };
+}
+// Per a proves: dona per fets tots els reptes d'un heroi ('feta') o posa-hi unes xifres ('9,20,7')
+export const setMastery = (save, id, text) => {
+  if (!REPTES[id]) return;
+  const got = String(text).split(',').map(Number);
+  save.reptes[id] = REPTES[id].map((r, i) => (text === 'feta' ? r.goal : Math.min(r.goal, Math.max(0, Math.floor(got[i]) || 0))));
+};
+
 // Per a proves: posa un heroi a un nivell
 export const setHeroLevel = (save, id, level) => {
   save.xp[id] = xpForLevel(Math.max(1, Math.min(HERO_MAX, level)));

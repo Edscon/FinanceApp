@@ -100,10 +100,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-7">Ara: fase 7, mestria dels herois</a></span>
-      <span>6 de 17 fases fetes · versió 0.007</span>
+      <span><a href="#fase-8">Ara: fase 8, més enemics</a></span>
+      <span>7 de 17 fases fetes · versió 0.008</span>
     </div>
-    <div class="barra"><i style="width:35.294117647058826%"></i><b style="width:5.88235294117647%"></b></div>
+    <div class="barra"><i style="width:41.17647058823529%"></i><b style="width:5.88235294117647%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -404,38 +404,82 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-7">
+    <li class="fase fet" id="fase-7">
       <div class="cap">
         <span class="num">7</span>
         <h3>Mestria dels herois</h3>
         <span class="versio">v0.008</span>
-        <span class="estat">En curs</span>
+        <span class="estat">Fet</span>
       </div>
-      <p class="resum">Motius per dominar cada heroi: reptes propis que, en superar-los, obren una variant de la seva habilitat.</p>
-      <p class="etq">Fet</p>
+      <p class="resum">Tres reptes per a cada heroi, pensats per a la seva habilitat. En superar-los s'obre una variant de l'habilitat, que es pot triar al campament.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 7 captures</summary>
       <ul class="fet">
-        <li>Els sis herois ja tenen habilitat, tres rangs i dos avantatges; les variants es recolzen en això.</li>
+        <li>Tres reptes per heroi, divuit en total, que es compten sols mentre jugues i s'acumulen de partida en partida. Per exemple: clavar-se a tocar d'un enemic (Fanaler), matar després d'un gir (Guilla), travessar dos enemics d'un llançament (Arna), fer caure enemics als forats (Roc), tocar-ne dos amb una sola flama (Cremallot) o moure'n tres amb una estrebada (Pescallunes).</li>
+        <li>Amb els tres reptes fets s'obre una variant de l'habilitat. No substitueix la normal: es tria amb un interruptor i es pot tornar enrere quan vulguis.</li>
+        <li>Fanaler · Clavada carregada: en clavar-se no colpeja al voltant, però el llançament següent surt amb 2 rebots ja comptats.</li>
+        <li>Guilla · Gir fantasma: després de cada gir travessa l'enemic següent, a canvi de conservar menys velocitat.</li>
+        <li>Arna · Mitja volta: l'aleteig la fa girar cua i tornar pel mateix camí, amb menys embranzida i un sol cop per llançament.</li>
+        <li>Roc · Rèplica: el terratrèmol no l'atura, però fa la meitat de mal.</li>
+        <li>Cremallot · Guspira: la flama esclata a l'acte, sense esperar que s'aturi, amb un 30 % menys de força.</li>
+        <li>Pescallunes · Reflux: en lloc d'estirar els enemics, els empeny cap enfora.</li>
+        <li>A la targeta de cada heroi hi ha una fila de mestria amb tres rombes. Tocar-la obre el panell amb els tres reptes, el seu avenç i la variant.</li>
+        <li>Dins la partida, un avís quan superes un repte. Al final, el resum diu quins reptes han avançat i si s'ha obert la variant.</li>
+        <li>Equilibri mesurat amb un miler de partides automàtiques. Cinc variants guanyen més o menys les mateixes partides que l'habilitat normal: són una altra manera de jugar, no una millora. La de l'Arna, tot i haver-la rebaixat dues vegades, encara en guanya més; l'Arna era l'heroi més fluix, i queda apuntat per a la fase d'equilibri.</li>
+        <li>Proves passades: 24 proves de regles (dues de noves: les sis variants i el recompte dels reptes), 47 recorreguts automàtics al navegador (cinc de nous) i la prova del joc dins l'APK.</li>
+        <li>Versió 0.008: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta.</li>
       </ul>
-      <p class="etq">Falta</p>
-      <ul class="falta">
-        <li>Tres reptes per heroi, pensats per a la seva manera de jugar (per exemple, fer caure dos enemics a un forat amb una sola estrebada).</li>
-        <li>En superar-los s'obre una variant de l'habilitat, que es pot triar al campament en lloc de la normal.</li>
-        <li>Els reptes i el seu avenç es veuen a la targeta de l'heroi, i el joc avisa al final de la partida quan n'has superat un.</li>
-        <li>Proves de regles per a cada variant, i equilibri mesurat amb partides automàtiques.</li>
-      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/76-mestria-reptes.jpg" alt="Els tres reptes del Fanaler, amb la variant encara tancada" loading="lazy">
+          <figcaption>Els tres reptes del Fanaler, amb la variant encara tancada</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/77-mestria-variant.jpg" alt="Reptes superats: la variant es tria amb un interruptor" loading="lazy">
+          <figcaption>Reptes superats: la variant es tria amb un interruptor</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/78-targeta-variant.jpg" alt="La targeta de l'heroi, amb la fila de mestria" loading="lazy">
+          <figcaption>La targeta de l'heroi, amb la fila de mestria</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/81-repte-superat.jpg" alt="L'avís dins la partida" loading="lazy">
+          <figcaption>L'avís dins la partida</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/82-final-repte.jpg" alt="El resum del final: repte superat i variant oberta" loading="lazy">
+          <figcaption>El resum del final: repte superat i variant oberta</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/79-guspira.jpg" alt="Guspira: la flama del Cremallot esclata a l'acte" loading="lazy">
+          <figcaption>Guspira: la flama del Cremallot esclata a l'acte</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/80-reflux.jpg" alt="Reflux: el Pescallunes empeny cap enfora" loading="lazy">
+          <figcaption>Reflux: el Pescallunes empeny cap enfora</figcaption>
+        </figure>
+      </div>
+      </details>
     </li>
-    <li class="fase pendent" id="fase-8">
+    <li class="fase en_curs" id="fase-8">
       <div class="cap">
         <span class="num">8</span>
         <h3>Més enemics</h3>
         <span class="versio">v0.009</span>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
-      <p class="resum">Dos enemics nous per zona, amb intencions que obliguin a jugar diferent.</p>
-      <ul class="inclou">
-        <li>Cripta, Pantà i Brasa: dos enemics nous a cadascuna.</li>
+      <p class="resum">Dos enemics nous per zona, amb intencions que obliguin a jugar diferent, i enemics d'elit.</p>
+      <p class="etq">Fet</p>
+      <ul class="fet">
+        <li>Els enemics d'ara ja ensenyen a terra on pegaran; els nous faran servir el mateix sistema.</li>
+      </ul>
+      <p class="etq">Falta</p>
+      <ul class="falta">
+        <li>Cripta, Pantà i Brasa: dos enemics nous a cadascuna, cadascun amb un sol comportament ben marcat (un que dispara de lluny, un que persegueix, un que protegeix els altres...).</li>
+        <li>Dibuixats amb la mateixa cura que els herois: ombres planes, llum de vora i detalls petits.</li>
         <li>Enemics d'elit amb un tret afegit: ràpid, blindat o explosiu.</li>
         <li>Intencions encara més fàcils de llegir d'un cop d'ull.</li>
+        <li>Proves de regles per a cada enemic nou i equilibri mesurat amb partides automàtiques.</li>
       </ul>
     </li>
     <li class="fase pendent" id="fase-9">
@@ -597,6 +641,8 @@
         <li>El Cremallot: que la cera es vagi fonent al llarg de la partida (més regalims com menys vida li queda).</li>
         <li>El Pescallunes: que es vegi el fil de la canya quan fa l'estrebada, de la lluna fins a cada enemic que estira.</li>
         <li>Les flames que deixa el Cremallot: dibuixar-les a tinta, com la resta, i no només com una llum.</li>
+        <li>Variants de l'habilitat: un detall al dibuix de l'heroi quan juga amb la variant (ara només canvien els efectes).</li>
+        <li>Una insígnia de mestria al retrat de l'heroi que té els tres reptes fets.</li>
       </ul>
       <p class="etq">Quan s'acabi el pla: calabossos, dificultat i un segon mode (encàrrec teu)</p>
       <ul class="idees">
@@ -630,6 +676,8 @@
         <li>Experiència extra per jugar amb l'heroi que fa més que no toques.</li>
         <li>Un heroi que no reboti: que travessi els enemics i el mal sigui pel camí que fa.</li>
         <li>Reptes de la setmana amb un heroi i unes relíquies fixes.</li>
+        <li>Més reptes per heroi, un cop fets els tres primers, amb premis petits (espurnes o un color nou).</li>
+        <li>Ensenyar l'avenç del repte més proper dins la partida, discretament, a la pausa.</li>
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
@@ -665,6 +713,7 @@
         <li>23 de desembre: per compensar els nivells d'heroi, els enemics tenen més vida i n'hi ha un més per sala. La pujada forta de dificultat continua sent cosa de la fase d'equilibri.</li>
         <li>23 de desembre: la fase 5 es parteix en dues. El dibuix dels herois i els retrats es tanquen com a versió 0.006; els herois nous i la mestria passen a la fase 6. Les versions següents es renumeren.</li>
         <li>23 de desembre: la fase 6 es parteix en dues. Els dos herois nous es tanquen com a versió 0.007; la mestria passa a ser la fase 7 i queda en curs. Les versions següents es renumeren.</li>
+        <li>23 de desembre: fase 7 tancada, versió 0.008. La variant del Fanaler havia de bloquejar un cop, però hauria deixat els caps finals sense perill: ara carrega el llançament següent. La variant de l'Arna queda apuntada per a la fase d'equilibri.</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">

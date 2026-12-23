@@ -19,6 +19,7 @@ Dibuix a tinta fet a mà: traç negre fi, ombres amb ratllat, grisos apagats i u
 | `web/js/run.js`, `relics.js` | Estructura de la partida (zones, portes, recompenses) i relíquies. També sense DOM |
 | `web/js/meta.js`, `save.js` | Progressió permanent (espurnes, millores, herois, fondària) i desat al dispositiu, també de la partida a mitges |
 | `web/js/herois.js` | Nivell propi de cada heroi: experiència, nivells i el que dona cada un |
+| `web/js/mestria.js` | Mestria: els tres reptes de cada heroi, el recompte durant la partida i la variant de l'habilitat que obren |
 | `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones |
 | `web/js/audio.js`, `sons.js` | So i música sintetitzats amb WebAudio (cap fitxer d'àudio) i quin so toca a cada cosa que passa |
 | `web/js/ui.js` | Campament (herois, millores, ajustos) i panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
@@ -40,6 +41,7 @@ node tools/bot.mjs 30 4                                   # 30 sales jugades pel
 node tools/proves.mjs                                     # proves de les regles del combat
 node tools/partida.mjs 30 0.5                             # 30 partides senceres amb un bot d'habilitat mitjana
 node tools/partida.mjs 30 0.5 1 roc 10                    # el mateix amb el Roc de nivell 10
+node tools/partida.mjs 30 0.5 1 roc 10 variant            # i jugant amb la variant de la seva habilitat
 node tools/equilibri.mjs 60 10                            # informe d'equilibri (triga uns 15 minuts)
 node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
 tools/regressio.sh                                        # tots els guions de prova, un darrere l'altre (uns 10 minuts)
@@ -49,7 +51,7 @@ node tools/fitxa.cjs herois herois.png                    # full amb els herois 
 
 El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
-Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?millores=max` i `?fondaria=2` (es poden combinar amb els anteriors).
+Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?mestria=feta` (o `?mestria=9,20,3`: avenç dels tres reptes de l'heroi triat), `?variant=1` (juga amb la variant), `?millores=max` i `?fondaria=2` (es poden combinar amb els anteriors).
 `web/icontest.html` ensenya totes les icones, `web/spritetest.html` tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
 
 ## Aplicació Android
@@ -77,6 +79,8 @@ La dificultat s'afina amb bots que juguen partides senceres sense pantalla (`too
 Hi ha sis herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura) i Pescallunes (estira els enemics cap a ell). Per afegir-ne un cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, la forma de bola i el retrat a `web/js/art.js`; `tools/proves.mjs` comprova que no hi falti res.
 
 Cada heroi té un nivell propi, de l'1 al 10, que puja amb l'experiència de les partides jugades amb ell. Els nivells donen atac, un cor, tres rangs de la seva habilitat i dos avantatges propis. Les millores del campament són a part i valen per a tots els herois.
+
+Cada heroi té també tres reptes de mestria, pensats per a la seva habilitat (`REPTES` a `web/js/mestria.js`). L'avenç es compta a partir dels fets del combat i es desa en acabar la partida. Amb els tres reptes fets s'obre una variant de l'habilitat (`alt` a la fitxa de l'heroi, a `web/js/data.js`), que es tria a la targeta de l'heroi: Clavada carregada, Gir fantasma, Mitja volta, Rèplica, Guspira i Reflux.
 
 Els bots trien el millor d'uns quants llançaments provats sobre una còpia de la sala, i això els fa més precisos que una persona: els percentatges serveixen per comparar, no per predir què farà cada jugador.
 

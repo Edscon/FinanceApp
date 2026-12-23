@@ -88,6 +88,7 @@ export function createRoom(spec) {
       atk: hs.atk ?? base.atk,
       speed: hs.speed ?? base.speed,
       rank: hs.rank || 0, // rang de l'habilitat (0 a 3), segons el nivell de l'heroi
+      alt: !!hs.alt && !!base.alt, // juga amb la variant de l'habilitat (vegeu `alt` a data.js)
       braking: false,
       face: 1,
     },
@@ -176,7 +177,8 @@ export function launch(s, ang, power) {
   h.vy = Math.sin(ang) * v;
   h.braking = false;
   if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
-  s.shot = { x0: h.x, y0: h.y, rebots: s.mods.comboStart, hits: 0, dmg: 0, kills: 0, braked: false, t: 0, free: s.phase === 'clear', first: true, pierce: s.mods.pierce };
+  s.shot = { x0: h.x, y0: h.y, rebots: s.mods.comboStart + (s.carry || 0), hits: 0, dmg: 0, kills: 0, braked: false, t: 0, free: s.phase === 'clear', first: true, pierce: s.mods.pierce, through: 0 };
+  s.carry = 0;
   s.stats.shots++;
   s.phase = 'flight';
   emit(s, { t: 'launch', power: p, ang });
@@ -194,12 +196,15 @@ export function brake(s) {
   if (s.phase !== 'flight' || h.braking) return false;
   h.braking = true;
   s.shot.braked = true;
-  emit(s, { t: 'brake', x: h.x, y: h.y });
+  emit(s, { t: 'brake', x: h.x, y: h.y, alt: h.alt && !s.shot.used });
   if (!s.shot.used) {
     if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
     // Clavada millorada: en aturar-se, colpeja al voltant; com més rebots, més fort
     const k = rankOf(h);
-    if (k.burst && (HEROES[h.type].skill || 'clavada') === 'clavada') burst(s, h.x, h.y, k.burstR, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * k.burst)), 'clavada', k.stun);
+    const mine = (HEROES[h.type].skill || 'clavada') === 'clavada';
+    // Clavada carregada (variant): no colpeja, però el llançament següent surt amb rebots ja comptats
+    if (mine && h.alt) s.carry = HEROES[h.type].alt.carry;
+    else if (k.burst && mine) burst(s, h.x, h.y, k.burstR, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * k.burst)), 'clavada', k.stun);
   }
   s.shot.used = true;
   return true;
@@ -216,31 +221,39 @@ export function skill(s, tx, ty) {
   if (sp < P.stopV) return false;
   const full = P.v0 * h.speed;
   const k = rankOf(h);
+  const alt = h.alt ? HEROES[h.type].alt : null; // la variant, si l'heroi la porta triada
+  let n = 0; // enemics que ha mogut l'habilitat
   if (kind === 'gir') {
     // Gira cap al punt tocat sense perdre gaire velocitat
     const dx = tx - h.x;
     const dy = ty - h.y;
     const d = hyp(dx, dy);
     if (d < 4) return false;
-    const v = Math.max(sp, full * (k.keep || 0.55));
+    // Gir fantasma (variant): conserva menys velocitat, però travessa l'enemic següent
+    const v = alt ? Math.max(sp, full * (k.keep || 0.55)) * alt.keep : Math.max(sp, full * (k.keep || 0.55));
     h.vx = (dx / d) * v;
     h.vy = (dy / d) * v;
     if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
     if (k.combo) s.shot.rebots += k.combo;
+    if (alt) s.shot.pierce += alt.pierce;
   } else if (kind === 'aleteig') {
     // Torna a agafar embranzida en la mateixa direcció
-    const v = Math.max(sp, full * (k.keep || 0.9));
+    // Mitja volta (variant): torna pel mateix camí, amb menys embranzida
+    const v = Math.max(sp, full * (k.keep || 0.9)) * (alt ? -alt.keep : 1);
     h.vx *= v / sp;
     h.vy *= v / sp;
+    if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
     if (k.pierce) s.shot.pierce += k.pierce;
     if (k.combo) s.shot.rebots += k.combo;
   } else if (kind === 'terratremol') {
-    // S'atura en sec i colpeja al voltant; com més rebots, més fort
-    h.braking = true;
-    s.shot.braked = true;
+    // S'atura en sec i colpeja al voltant; com més rebots, més fort. Rèplica (variant): no s'atura
+    if (!alt) {
+      h.braking = true;
+      s.shot.braked = true;
+    }
   } else if (kind === 'metxa') {
-    // Deixa una flama a terra; esclatarà quan l'heroi s'aturi (vegeu stepFlight)
-    (s.shot.flames = s.shot.flames || []).push({ x: h.x, y: h.y });
+    // Deixa una flama a terra; esclatarà quan l'heroi s'aturi (vegeu stepFlight). Guspira (variant): esclata a l'acte
+    if (!alt) (s.shot.flames = s.shot.flames || []).push({ x: h.x, y: h.y });
   } else if (kind === 'estrebada') {
     // Estira cap a ell els enemics del voltant: surten amb la velocitat justa per arribar-hi (els pesants, menys)
     const base = HEROES[h.type];
@@ -252,18 +265,22 @@ export function skill(s, tx, ty) {
       const dy = h.y - e.y;
       const d = hyp(dx, dy);
       if (d > R + e.r || d < 1) continue;
-      const way = Math.max(0, d - e.r - h.r) * F;
-      const v = (Math.sqrt(2 * P.eDecel * way) + P.eDrag * way) / Math.max(1, e.mass);
+      // Reflux (variant): en lloc d'estirar-los, els empeny cap enfora, més fort com més a prop són
+      const way = alt ? (Math.max(0, R - d) + alt.push) * F : Math.max(0, d - e.r - h.r) * F;
+      const v = ((Math.sqrt(2 * P.eDecel * way) + P.eDrag * way) / Math.max(1, e.mass)) * (alt ? -1 : 1);
       e.vx += (dx / d) * v;
       e.vy += (dy / d) * v;
+      n++;
       if (k.yank) hurt(s, e, Math.max(1, Math.round(h.atk * s.mods.atkMul * k.yank)), 'estrebada', dx / d, dy / d);
       if (k.stun && e.alive && e.mass < P.stunMass) e.stun = Math.max(e.stun, k.stun);
     }
   }
   s.shot.uses = (s.shot.uses || 0) + 1;
-  s.shot.used = s.shot.uses >= (k.uses || 1);
-  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx), r: kind === 'estrebada' ? k.pullR || HEROES[h.type].pullR : 0 });
-  if (kind === 'terratremol') burst(s, h.x, h.y, k.quakeR || HEROES[h.type].quakeR || 38, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * (k.quake || HEROES[h.type].quake || 1))), 'roc', k.stun);
+  s.shot.used = s.shot.uses >= ((alt && alt.uses) || k.uses || 1);
+  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx), r: kind === 'estrebada' ? k.pullR || HEROES[h.type].pullR : 0, alt: !!alt, n });
+  const power = h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep);
+  if (kind === 'terratremol') burst(s, h.x, h.y, k.quakeR || HEROES[h.type].quakeR || 38, Math.max(1, Math.round(power * (k.quake || HEROES[h.type].quake || 1) * (alt ? alt.quake : 1))), 'roc', k.stun);
+  if (kind === 'metxa' && alt) burst(s, h.x, h.y, k.blastR || HEROES[h.type].blastR || 28, Math.max(1, Math.round(power * (k.blast || HEROES[h.type].blast || 0.8) * alt.blast)), 'metxa', k.stun);
   if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
   return true;
 }
@@ -766,6 +783,7 @@ function heroVsEnemies(s, sp) {
         }
         if (!e.alive) {
           // L'enemic mor: l'heroi el travessa sense rebotar
+          sh.through++;
           h.vx *= P.pierceKeep;
           h.vy *= P.pierceKeep;
           continue;
@@ -773,6 +791,7 @@ function heroVsEnemies(s, sp) {
         if (sh.pierce > 0) {
           // Pas de fantasma: el travessa igualment
           sh.pierce--;
+          sh.through++;
           e.ghostAt = s.time;
           continue;
         }
@@ -859,7 +878,7 @@ function enemyPairs(s) {
 
 function endFlight(s) {
   const sh = s.shot;
-  emit(s, { t: 'land', x: s.hero.x, y: s.hero.y, rebots: sh.rebots, hits: sh.hits, dmg: sh.dmg, kills: sh.kills });
+  emit(s, { t: 'land', x: s.hero.x, y: s.hero.y, rebots: sh.rebots, hits: sh.hits, dmg: sh.dmg, kills: sh.kills, through: sh.through });
   sweep(s);
   if (!s.enemies.length) {
     const first = !s.cleared;
