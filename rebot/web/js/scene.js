@@ -18,6 +18,8 @@ export const THEMES = {
   campanar: { name: 'Campanar', floor: '#262c3f', floorHi: '#39425e', floorLo: '#181c2a', crack: '#0b0d15', wall: '#4d5570', wallHi: '#6d7796', wallLo: '#30364a', out: '#06080e', mist: '#a9bcec', accent: '#ffd27a', lampara: 'oli' },
   // La Vetlla: un prat de nit, amb el foc al mig
   vetlla: { name: 'La Vetlla', floor: '#222e2f', floorHi: '#31443c', floorLo: '#161e22', crack: '#0a1012', wall: '#48555a', wallHi: '#677880', wallLo: '#2c363b', out: '#070a0c', mist: '#8fb4cf', accent: '#ffb35a', grass: true },
+  // La Mina: roca marró amb vies i vetes de mineral
+  mina: { name: 'La Mina', floor: '#2c2723', floorHi: '#3e3630', floorLo: '#1d1917', crack: '#0f0c0b', wall: '#57483c', wallHi: '#75614f', wallLo: '#382e27', out: '#0a0807', mist: '#d0b48c', accent: '#ff8fe0', terra: 'vies', lampara: 'oli' },
   // El Pou només en té la porta: les sales són trossos dels altres llocs
   pou: { name: 'El Pou', floor: '#26222e', floorHi: '#38313f', floorLo: '#19161f', crack: '#0c0a10', wall: '#4a4458', wallHi: '#696180', wallLo: '#2d293a', out: '#08070b', mist: '#a68fd8', accent: '#c79bff' },
   fons: { name: 'El fons', floor: '#1c1d2a', floorHi: '#2a2c40', floorLo: '#11121b', crack: '#07070c', wall: '#3a3d55', wallHi: '#565a7c', wallLo: '#23253a', out: '#050509', mist: '#8fa6d8', accent: '#8fb4ff' },
@@ -159,6 +161,73 @@ export function block(ctx, x, y, w, h, t, R, seed, face) {
 
 // Terres propis d'algunes zones. Fan servir un atzar a part i colors molt propers al del terra: donen lloc sense embrutar la lectura.
 const TERRES = {
+  // Una via que travessa la sala, amb travesses de fusta, i vetes de mineral que brillen a la roca
+  vies: {
+    draw(ctx, t, seed) {
+      const R = rng(seed + 311);
+      const x0 = RW * (0.22 + R() * 0.56);
+      const x1 = RW * (0.22 + R() * 0.56);
+      const b = (R() - 0.5) * 60;
+      const at = (k) => [x0 + (x1 - x0) * k + Math.sin(k * Math.PI) * b, -6 + k * (RH + 12)];
+      const side = (k, d) => {
+        const [x, y] = at(k);
+        const [u, v] = at(Math.min(1, k + 0.01));
+        const n = Math.hypot(u - x, v - y) || 1;
+        return [x - ((v - y) / n) * d, y + ((u - x) / n) * d];
+      };
+      // Travesses: algunes hi falten
+      for (let i = 0; i <= 26; i++) {
+        if (R() < 0.12) continue;
+        const k = Math.min(0.985, i / 26);
+        const w = 11.5 + R() * 2.5;
+        const [ax, ay] = side(k, w);
+        const [bx, by] = side(k, -w);
+        ctx.strokeStyle = withAlpha('#0d0a08', 0.75);
+        ctx.lineWidth = 5.6;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+        ctx.strokeStyle = withAlpha(R() < 0.5 ? '#4b3a2b' : '#3f3126', 0.95);
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+        ink(ctx, [[ax, ay], [bx, by]], { w: 0.4, seed: seed + i, closed: false, color: '#17100b', amp: 0.3, passes: 1, alpha: 0.6 });
+      }
+      for (const d of [-7.4, 7.4]) {
+        const P = [];
+        for (let i = 0; i <= 14; i++) P.push([...side(Math.min(0.99, i / 14), d), 1]);
+        const pts = curve(P, false, 3);
+        ink(ctx, pts, { w: 2.6, seed: seed + d, closed: false, color: '#0b0908', amp: 0.15, passes: 1, alpha: 0.9 });
+        ink(ctx, pts, { w: 1.1, seed: seed + d, closed: false, color: '#6d6a70', amp: 0.15, passes: 1, alpha: 0.8 });
+      }
+      // Vetes: grapats de cristalls petits, prop de les parets
+      for (let i = 0; i < 6; i++) {
+        const left = i % 2;
+        const x = left ? 6 + R() * 16 : RW - 6 - R() * 16;
+        const y = 24 + ((i + R() * 0.7) / 6) * (RH - 48);
+        glow(ctx, x, y, 17, t.accent, 0.16);
+        for (let k = 0; k < 4; k++) {
+          const px = x + (R() - 0.5) * 11;
+          const py = y + (R() - 0.5) * 8;
+          const h = 2.6 + R() * 3.4;
+          const w = 1 + R() * 0.9;
+          const tilt = (R() - 0.5) * 2.4;
+          ctx.beginPath();
+          ctx.moveTo(px - w, py);
+          ctx.lineTo(px - w * 0.7 + tilt * 0.7, py - h * 0.75);
+          ctx.lineTo(px + tilt, py - h);
+          ctx.lineTo(px + w * 0.8 + tilt * 0.6, py - h * 0.65);
+          ctx.lineTo(px + w, py);
+          ctx.closePath();
+          ctx.fillStyle = withAlpha(k % 2 ? '#a24b8f' : '#d678c0', 0.9);
+          ctx.fill();
+          ctx.strokeStyle = '#140a12';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+    },
+  },
   // Posts de fusta de paret a paret, amb nusos i claus
   posts: {
     instead: true,

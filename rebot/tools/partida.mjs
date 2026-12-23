@@ -116,16 +116,17 @@ function reach(s, test) {
   return null;
 }
 
-// o: { hero, meta, level, hl } — l'heroi, el que donen les millores permanents, si és la versió fosca (level: 1), el nivell de l'heroi i el calabós (dungeon)
+// o: { hero, meta, level, hl } — l'heroi, el que donen les millores permanents, la dificultat (level: 0 a 3), el nivell de l'heroi i el calabós (dungeon)
 export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
   const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt, o.dungeon || 0);
   run.gentle = !!o.gentle; // la primera partida de totes
+  if (RUN.isMine(run)) RUN.startMine(run, o.day || 1);
   if (o.from) RUN.startAt(run, o.from); // el Pou, des de més avall
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
   const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, byZone: Array.from({ length: Math.max(RUN.WELL_MAX * !!RUN.isWell(run), RUN.zonesOf(run).length) }, () => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
-  let kind = 'combat';
+  let kind = RUN.isMine(run) ? 'hard' : 'combat';
   for (let guard = 0; guard < (o.guard || 60); guard++) {
     const r = RUN.enterRoom(run, kind);
     const s = createRoom(r.spec);
@@ -315,8 +316,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // Per provar canvis d'equilibri sense tocar el joc: DUR=1.2 multiplica la vida dels enemics
   if (process.env.DUR) RUN.RULES.tough = +process.env.DUR;
   if (process.env.MES) RUN.RULES.crowd = +process.env.MES; // MES=1: un enemic més per sala
-  // CALABOS=2 juga al segon calabós; FOSC=1, en la versió fosca; MILLORES=max, amb totes les millores permanents
-  const level = +(process.env.FOSC || 0);
+  // CALABOS=2 juga al segon calabós; NIVELL=2, a Infern (0 a 3); MILLORES=max, amb totes les millores permanents
+  const level = +(process.env.NIVELL || 0);
   const dungeon = +(process.env.CALABOS || 1) - 1;
   const meta = process.env.MILLORES === 'max' ? META.metaOf({ up: Object.fromEntries(META.UPGRADES.map((u) => [u.id, u.cost.length])) }) : {};
   const t0 = Date.now();

@@ -1,6 +1,8 @@
 // art.js — personatges i objectes dibuixats a tinta. Cada sprite es dibuixa mirant a la dreta,
 // amb l'origen (0,0) al punt de contacte amb el terra i les unitats en píxels lògics.
 import { INK, shape, stroke, ember, glow, oval, curve, paint, ink, rng, trace, withAlpha } from './ink.js';
+import * as FIG from './figures.js';
+import * as BEST from './bestiari.js';
 
 export const PAL = {
   ink: INK,
@@ -3030,49 +3032,49 @@ function pesDraw(c, s, avall) {
 }
 
 export const SPRITES = {
-  fanaler: { draw: fanaler, box: [-12, -29, 39, 33] },
-  fanaler_bola: { draw: fanalerBola, box: [-12, -16, 24, 20] },
-  guilla: { draw: guilla, box: [-18, -34, 31, 37] },
-  guilla_bola: { draw: guillaBola, box: [-12, -17, 24, 21] },
-  arna: { draw: arna, box: [-12, -29, 24, 32] },
-  arna_bola: { draw: arnaBola, box: [-12, -17, 24, 21] },
-  roc: { draw: roc, box: [-12, -28, 26, 31] },
-  roc_bola: { draw: rocBola, box: [-12, -17, 24, 21] },
-  cremallot: { draw: cremallot, box: [-13, -33, 29, 36] },
-  cremallot_bola: { draw: cremallotBola, box: [-12, -17, 24, 21] },
-  pescallunes: { draw: pescallunes, box: [-14, -31, 38, 34] },
-  pescallunes_bola: { draw: pescallunesBola, box: [-12, -17, 24, 21] },
+  fanaler: { draw: FIG.fanaler, box: [-15.4, -33.6, 34, 35.6] },
+  fanaler_bola: { draw: (c, s) => FIG.bola(c, s, 'fanaler'), box: [-11, -18, 22, 20] },
+  guilla: { draw: FIG.guilla, box: [-18.8, -37.4, 33, 39] },
+  guilla_bola: { draw: (c, s) => FIG.bola(c, s, 'guilla'), box: [-11, -18, 22, 20] },
+  arna: { draw: FIG.arna, box: [-18.2, -40, 38.6, 42.4] },
+  arna_bola: { draw: (c, s) => FIG.bola(c, s, 'arna'), box: [-11, -18, 22, 20] },
+  roc: { draw: FIG.roc, box: [-15.4, -36.4, 35.4, 38] },
+  roc_bola: { draw: (c, s) => FIG.bola(c, s, 'roc'), box: [-11, -18, 22, 20] },
+  cremallot: { draw: FIG.cremallot, box: [-15, -39, 34.4, 41] },
+  cremallot_bola: { draw: (c, s) => FIG.bola(c, s, 'cremallot'), box: [-11, -18, 22, 20] },
+  pescallunes: { draw: FIG.pescallunes, box: [-15.6, -39, 37, 41] },
+  pescallunes_bola: { draw: (c, s) => FIG.bola(c, s, 'pescallunes'), box: [-11, -18, 22, 20] },
   foguera: { draw: foguera, box: [-22, -30, 44, 36] },
-  rata: { draw: rata, box: [-14, -22, 27, 25] },
-  ratpenat: { draw: ratpenat, box: [-15, -21, 30, 25] },
-  ull: { draw: ull, box: [-10, -21, 20, 25] },
-  llot: { draw: llot, box: [-12, -21, 24, 25] },
-  calavera: { draw: calavera, box: [-10, -27, 20, 28] },
-  banyut: { draw: banyut, box: [-15, -27, 30, 32] },
-  guardia: { draw: guardia, box: [-13, -31, 29, 35] },
-  taut: { draw: taut, box: [-13, -27, 27, 31] },
-  mosquit: { draw: mosquit, box: [-13, -26, 28, 29] },
-  trito: { draw: trito, box: [-14, -25, 27, 29] },
-  caliu: { draw: caliu, box: [-12, -24, 23, 28] },
-  braser: { draw: braser, box: [-14, -31, 28, 35] },
-  gripau: { draw: gripau, box: [-12, -17, 24, 21] },
-  bolet: { draw: bolet, box: [-16, -25, 32, 29] },
-  cargol: { draw: cargol, box: [-12, -19, 27, 23] },
-  bomba: { draw: bomba, box: [-14, -27, 28, 30] },
-  espinos: { draw: (c, s) => espinosDraw(c, s, false), box: [-12, -18, 24, 21] },
-  espinos_fora: { draw: (c, s) => espinosDraw(c, s, true), box: [-19, -27, 38, 30] },
-  mirall: { draw: (c, s) => mirallDraw(c, s, false), box: [-14, -26, 28, 30] },
-  mirall_baix: { draw: (c, s) => mirallDraw(c, s, true), box: [-14, -26, 28, 30] },
-  prisma: { draw: prisma, box: [-13, -27, 26, 30] },
-  reflex: { draw: reflex, box: [-13, -24, 26, 28] },
-  diapaso: { draw: diapaso, box: [-13, -31, 26, 34] },
-  drusa: { draw: drusa, box: [-11, -17, 22, 20] },
-  corda: { draw: corda, box: [-14, -30, 27, 33] },
-  cucut: { draw: (c, s) => cucutDraw(c, s, false), box: [-12, -25, 24, 29] },
-  cucut_fora: { draw: (c, s) => cucutDraw(c, s, true), box: [-12, -28, 34, 32] },
-  engranatge: { draw: engranatge, box: [-14, -26, 28, 29] },
-  sorra: { draw: sorra, box: [-11, -30, 22, 33] },
-  pendol: { draw: pendol, box: [-12, -39, 24, 43] },
+  rata: { draw: BEST.rata, box: [-15, -20, 29, 23] },
+  ratpenat: { draw: BEST.ratpenat, box: [-16, -24, 32, 24] },
+  ull: { draw: BEST.ull, box: [-11, -23, 22, 27] },
+  llot: { draw: BEST.llot, box: [-12, -24, 24, 27] },
+  calavera: { draw: BEST.calavera, box: [-13, -30, 26, 32] },
+  banyut: { draw: BEST.banyut, box: [-16, -34, 33, 36] },
+  guardia: { draw: BEST.guardia, box: [-12, -37, 28, 39] },
+  taut: { draw: BEST.taut, box: [-12, -29, 23, 31] },
+  mosquit: { draw: BEST.mosquit, box: [-15, -28, 31, 30] },
+  trito: { draw: BEST.trito, box: [-16, -29, 31, 31] },
+  caliu: { draw: BEST.caliu, box: [-12, -24, 24, 26] },
+  braser: { draw: BEST.braser, box: [-17, -36, 34, 39] },
+  gripau: { draw: BEST.gripau, box: [-13, -19, 26, 22] },
+  bolet: { draw: BEST.bolet, box: [-15, -25, 30, 27] },
+  cargol: { draw: BEST.cargol, box: [-13, -21, 30, 23] },
+  bomba: { draw: BEST.bomba, box: [-12, -28, 25, 30] },
+  espinos: { draw: (c, s) => BEST.espinos(c, s, false), box: [-13, -20, 26, 22] },
+  espinos_fora: { draw: (c, s) => BEST.espinos(c, s, true), box: [-20, -27, 40, 30] },
+  mirall: { draw: (c, s) => BEST.mirall(c, s, false), box: [-14, -31, 29, 34] },
+  mirall_baix: { draw: (c, s) => BEST.mirall(c, s, true), box: [-14, -31, 29, 34] },
+  prisma: { draw: BEST.prisma, box: [-13, -31, 26, 34] },
+  reflex: { draw: BEST.reflex, box: [-13, -26, 26, 29] },
+  diapaso: { draw: BEST.diapaso, box: [-13, -37, 26, 40] },
+  drusa: { draw: BEST.drusa, box: [-12, -18, 24, 21] },
+  corda: { draw: BEST.corda, box: [-14, -35, 27, 38] },
+  cucut: { draw: (c, s) => BEST.cucut(c, s, false), box: [-13, -30, 26, 33] },
+  cucut_fora: { draw: (c, s) => BEST.cucut(c, s, true), box: [-13, -30, 40, 33] },
+  engranatge: { draw: BEST.engranatge, box: [-15, -27, 30, 30] },
+  sorra: { draw: BEST.sorra, box: [-12, -30, 24, 33] },
+  pendol: { draw: BEST.pendol, box: [-12, -41, 24, 44] },
   cucut_rei: { draw: (c, s) => cucutRei(c, s, false, false), box: [-22, -51, 44, 56] },
   cucut_rei_fora: { draw: (c, s) => cucutRei(c, s, true, false), box: [-22, -51, 58, 56] },
   cucut_rei2: { draw: (c, s) => cucutRei(c, s, false, true), box: [-22, -51, 44, 56] },
@@ -3089,9 +3091,9 @@ export const SPRITES = {
   rellotger: { draw: (c, s) => rellotger(c, s, false), box: [-25, -63, 50, 69] },
   rellotger2: { draw: (c, s) => rellotger(c, s, true), box: [-25, -65, 50, 71] },
   roda: { draw: rodaDraw, box: [-18, -18, 36, 36], still: true },
-  enterramorts: { draw: enterramorts, box: [-13, -33, 36, 40] },
-  aranya: { draw: aranya, box: [-16, -23, 32, 27] },
-  follet: { draw: follet, box: [-18, -32, 36, 38] },
+  enterramorts: { draw: BEST.enterramorts, box: [-13, -35, 31, 37] },
+  aranya: { draw: BEST.aranya, box: [-18, -25, 36, 28] },
+  follet: { draw: BEST.follet, box: [-15, -32, 30, 35] },
   runa: { draw: runa, box: [-14, -17, 28, 23] },
   bota: { draw: bota, box: [-11, -18, 22, 22] },
   pes: { draw: (c, s) => pesDraw(c, s, false), box: [-10, -36, 20, 40] },
@@ -3316,76 +3318,17 @@ function plain(c, color) {
   c.fillRect(0, 0, c.canvas.width, c.canvas.height);
 }
 
-function finish(cv, k, color, soft = false) {
-  const w = cv.width;
-  const h = cv.height;
-  const layer = () => canvas(w, h).getContext('2d');
-  const around = (c, img, r, n = 12) => {
-    for (let i = 0; i < n; i++) c.drawImage(img, Math.cos((i * 2 * Math.PI) / n) * r, Math.sin((i * 2 * Math.PI) / n) * r);
-  };
-  // El cos, sense les clarors
-  const body = layer();
-  body.drawImage(cv, 0, 0);
-  const img = body.getImageData(0, 0, w, h);
-  const px = img.data;
-  // Les llums (flames, ulls, vidres encesos) es guarden a part per tornar-les a posar netes a sobre
-  const lit = new ImageData(new Uint8ClampedArray(px), w, h);
-  for (let i = 3; i < px.length; i += 4) {
-    const hi = Math.max(px[i - 3], px[i - 2], px[i - 1]);
-    const lo = Math.min(px[i - 3], px[i - 2], px[i - 1]);
-    lit.data[i] = px[i] > 190 ? Math.min(255, Math.max(0, hi - 200) * 8) * Math.min(1, Math.max(0, hi - lo - 70) / 40) : 0;
-    px[i] = px[i] > 190 ? 255 : px[i] > 150 ? (px[i] - 150) * 6 : 0;
-  }
-  body.putImageData(img, 0, 0);
-  const lights = layer();
-  lights.putImageData(lit, 0, 0);
-  // Fora del cos: serveix per encongir-lo
-  const out = layer();
-  out.fillStyle = '#000';
-  out.fillRect(0, 0, w, h);
-  out.globalCompositeOperation = 'destination-out';
-  out.drawImage(body.canvas, 0, 0);
-
+// L'acabat: només apaga una mica els peus, perquè la figura surti de la foscor del terra
+function finish(cv, k, by, bh) {
   const c = cv.getContext('2d');
   c.setTransform(1, 0, 0, 1, 0, 0);
-  // Volum: ombra tova al costat contrari de la llum
-  const shade = layer();
-  shade.drawImage(body.canvas, 0, 0);
-  shade.globalCompositeOperation = 'destination-out';
-  shade.globalAlpha = 0.32;
-  for (let i = 1; i <= 5; i++) shade.drawImage(body.canvas, i * 0.87 * k, -i * 0.7 * k);
-  shade.globalAlpha = 1;
-  plain(shade, '#0a0712');
-  c.globalAlpha = 0.62;
-  c.drawImage(shade.canvas, 0, 0);
-  // Vora de llum: una línia neta just a dins del contorn
-  const inner = layer();
-  inner.drawImage(body.canvas, 0, 0);
-  inner.globalCompositeOperation = 'destination-out';
-  around(inner, out.canvas, 0.8 * k, 12);
-  const rim = layer();
-  rim.drawImage(inner.canvas, 0, 0);
-  rim.globalCompositeOperation = 'destination-out';
-  rim.drawImage(inner.canvas, -0.62 * k, 0.5 * k);
-  plain(rim, color);
-  c.globalCompositeOperation = 'color-dodge'; // aclareix la pintura i deixa negres les línies i les cares a l'ombra
-  c.globalAlpha = soft ? 0.5 : 0.62;
-  c.drawImage(rim.canvas, 0, 0);
-  c.globalCompositeOperation = 'source-over';
-  c.globalAlpha = 0.9;
-  c.drawImage(lights.canvas, 0, 0);
-  // Contorn de fora: només engreixa les formes plenes; les línies fines (antenes, fils) es queden fines
-  const core = layer();
-  core.drawImage(body.canvas, 0, 0);
-  core.globalCompositeOperation = 'destination-out';
-  around(core, out.canvas, 0.6 * k, 10);
-  plain(core, INK);
-  c.globalCompositeOperation = 'destination-over';
-  c.globalAlpha = 1;
-  // (en dues passades: surt igual de rodó amb menys feina)
-  const fat = layer();
-  around(fat, core.canvas, (soft ? 0.3 : 0.55) * k, 8);
-  around(c, fat.canvas, (soft ? 0.4 : 0.7) * k, 10);
+  c.globalCompositeOperation = 'source-atop';
+  const y0 = (-by - Math.min(9, bh * 0.3)) * k;
+  const g = c.createLinearGradient(0, y0, 0, -by * k);
+  g.addColorStop(0, 'rgba(14,8,12,0)');
+  g.addColorStop(1, 'rgba(14,8,12,0.34)');
+  c.fillStyle = g;
+  c.fillRect(0, y0, cv.width, cv.height - y0);
 }
 
 const cache = new Map();
@@ -3407,7 +3350,7 @@ export function sprite(name, scale, variant = 0) {
   c.scale(scale, scale);
   c.translate(-bx, -by);
   def.draw(c, 11 + variant * 101);
-  if (rim) finish(cv, scale, rim, cosa);
+  if (rim) finish(cv, scale, by, bh);
   s = { cv, ox: -bx, oy: -by, w: bw, h: bh };
   cache.set(key, s);
   return s;

@@ -7,7 +7,7 @@ import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import * as PANELL from './panells.js';
-import { DUNGEONS, NIGHT } from './run.js';
+import { DUNGEONS, levelAt } from './run.js';
 import * as CODEX from './codex.js';
 import { gains } from './herois.js';
 import * as A from './audio.js';
@@ -869,7 +869,7 @@ function home(c) {
     const b = el('button', `ala ${cls}${off ? ' tancat' : ''}`);
     b.type = 'button';
     frame(b, { fill: '#26242d', inner: RAR_LINE[0], seed: hash(cls) });
-    b.append(iconEl(off ? 'lock' : icon, 26), el('span', null, label));
+    b.append(iconEl(off ? 'lock' : icon, 26), el('span', null, label), el('i', 'avis'));
     b.addEventListener('click', () => {
       if (!camp || camp.leaving) return;
       A.play('tab');
@@ -879,9 +879,12 @@ function home(c) {
   };
   const d = DUNGEONS[save.dungeon];
   const go = button('Juga', () => c.start(), 'baixa');
-  go.append(el('small', null, save.level ? T('{name} · fosca', { name: tr(d.name) }) : d.name));
+  go.append(el('small', null, save.level ? `${tr(d.name)} · ${tr(levelAt(save.level).name)}` : d.name));
   play.append(wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')), go, wing('modes', 'modes', 'Modes', () => hubOpen('modes'), !DUNGEONS.some((x, i) => x.at && META.isOpen(save, i))));
   play.children[d.at ? 2 : 0].classList.add('actiu');
+  // Punt vermell si la Mina d'avui encara està per fer
+  const mine = DUNGEONS.findIndex((x) => x.mine);
+  if (META.isOpen(save, mine) && !COFRES.mineDone(save, c.o.day)) play.lastChild.classList.add('pendent');
   if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
   c.mid.append(play);
 }

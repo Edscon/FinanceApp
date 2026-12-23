@@ -127,15 +127,15 @@ export function fillDex(save, how) {
     if (full || i % 5 < 2) d.r[r.id] = 1 + (i % 4);
   });
   if (full) save.rec.pou = 10;
-  save.won = full ? Object.fromEntries(DUNGEONS.map((x) => [x.id, 2])) : { baixada: 1 };
-  Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, fons: 2, pactes: 16 } : { runs: 9, wins: 2, kills: 140, best: 7, fons: 0, pactes: 1 });
+  save.won = full ? Object.fromEntries(DUNGEONS.map((x) => [x.id, 4])) : { baixada: 1 };
+  Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, fons: 2, pactes: 16, mines: 8 } : { runs: 9, wins: 2, kills: 140, best: 7, fons: 0, pactes: 1 });
 }
 
 // Fites: `of(save)` diu fins on s'ha arribat; en arribar a `goal` es pot cobrar el premi en espurnes, un sol cop
 const kills = (id) => (save) => dexOf(save).e[id] || 0;
 const wins = (save, id) => (save.won && save.won[id]) || 0;
 const PLACES = DUNGEONS.filter((d) => !d.at);
-const darks = (save) => PLACES.filter((d) => wins(save, d.id) > 1).length;
+const beat = (level) => (save) => PLACES.filter((d) => wins(save, d.id) > level).length;
 const well = (save) => (save.rec && save.rec.pou) || 0;
 const stat = (k) => (save) => save.stats[k] || 0;
 export const FITES = [
@@ -148,11 +148,14 @@ export const FITES = [
   { id: 'victoria5', name: 'Camí après', desc: 'Acaba 5 partides.', goal: 5, prize: 40, of: stat('wins') },
   { id: 'victoria15', name: 'Com a casa', desc: 'Acaba 15 partides.', goal: 15, prize: 80, of: stat('wins') },
   { id: 'torre', name: 'Fora d’hora', desc: 'Venç la Torre del Rellotge.', goal: 1, prize: 60, of: (save) => Math.min(1, wins(save, 'torre')) },
-  { id: 'fosc1', name: 'Més avall', desc: 'Venç un calabós en la versió fosca.', goal: 1, prize: 60, of: darks },
-  { id: 'fosc', name: 'Fins on s’acaba', desc: 'Venç tots els calabossos en la versió fosca.', goal: PLACES.length, prize: 120, of: darks },
+  { id: 'fosc1', name: 'Més avall', desc: 'Venç un calabós a Infern.', goal: 1, prize: 60, of: beat(2) },
+  { id: 'fosc', name: 'Fins on s’acaba', desc: 'Venç tots els calabossos a Infern.', goal: PLACES.length, prize: 100, of: beat(2) },
+  { id: 'abisme1', name: 'Res a perdre', desc: 'Venç un calabós a Abisme.', goal: 1, prize: 120, of: beat(3) },
   { id: 'pou3', name: 'Mal de fondària', desc: 'Supera el tram 3 del Pou.', goal: 3, prize: 30, of: well },
   { id: 'pou6', name: 'On no arriba la corda', desc: 'Supera el tram 6 del Pou.', goal: 6, prize: 70, of: well },
   { id: 'pou10', name: 'Sense fons', desc: 'Supera el tram 10 del Pou.', goal: 10, prize: 120, of: well },
+  { id: 'mina1', name: 'Primera veta', desc: 'Completa la Mina un dia.', goal: 1, prize: 15, of: stat('mines') },
+  { id: 'mina7', name: 'Miner de debò', desc: 'Completa la Mina 7 dies.', goal: 7, prize: 60, of: stat('mines') },
   { id: 'enemics100', name: 'Mà trencada', desc: 'Venç 100 enemics.', goal: 100, prize: 15, of: stat('kills') },
   { id: 'enemics500', name: 'Ofici', desc: 'Venç 500 enemics.', goal: 500, prize: 40, of: stat('kills') },
   { id: 'enemics2000', name: 'Plaga de plagues', desc: 'Venç 2.000 enemics.', goal: 2000, prize: 90, of: stat('kills') },

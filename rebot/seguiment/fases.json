@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.031",
+ "versio": "0.034",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1275,7 +1275,7 @@
   {
    "nom": "El Pou: tan avall com puguis",
    "versio": "0.032",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Un mode sense final: quatre sales i, a la cinquena, una de molt més forta. I torna a començar, més avall.",
    "inclou": [
     "Cada tram, un enemic gran o un cap diferent, amb més regles com més avall.",
@@ -1285,42 +1285,89 @@
    "fet": [
     "El mode ja es pot jugar: trams de quatre sales i un cap, amb llocs de tots els calabossos.",
     "Cada cop que es baixa s’ha de signar un pacte: dos per triar, i cap opció de passar de llarg.",
-    "Cofre a cada tram, rècord de fondària i començar des de l’últim tram superat."
-   ],
-   "falta": [
-    "Fer que com més avall, costi de debò: ara, amb un heroi al màxim, hi baixa massa fàcil.",
-    "Proves i lliurament."
+    "Cofre a cada tram, rècord de fondària i començar des de l’últim tram superat.",
+    "Mesurat amb partides de prova: qui comença arriba al tram 2 o 3; amb un heroi al nivell 10, entre el 6 i el 16."
    ]
   },
   {
    "nom": "Mapes amb quatre dificultats",
    "versio": "0.033",
-   "estat": "pendent",
+   "estat": "fet",
    "resum": "Cada calabós es tria en un mapa, amb quatre dificultats: Normal, Difícil, Infern i Abisme.",
    "inclou": [
     "Cada dificultat canvia el joc, no només la vida dels enemics: grups, regles i caps amb més atacs.",
     "Un cofre per la primera victòria de cada una."
+   ],
+   "fet": [
+    "Quatre dificultats a cada mapa: Normal, Difícil, Infern i Abisme.",
+    "Cada una canvia el joc: grups més grans, normes noves i caps amb més atacs.",
+    "Un cofre per la primera victòria de cada una."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/187-dificultats.jpg",
+     "peu": "La tria de dificultat"
+    }
    ]
   },
   {
    "nom": "La Mina",
    "versio": "0.034",
-   "estat": "pendent",
+   "estat": "fet",
    "resum": "Un repte curt, diferent cada dia, per aconseguir el que et falti.",
    "inclou": [
     "Tres sales amb una norma especial.",
     "Tries el premi abans d'entrar: vidres, espurnes o un cofre."
+   ],
+   "fet": [
+    "Un repte curt cada dia: tres sales amb una norma especial.",
+    "El premi es tria abans d'entrar: vidres, espurnes o un cofre."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/226-mina-targeta.jpg",
+     "peu": "La Mina, a Modes"
+    },
+    {
+     "fitxer": "shots/228-mina-norma.jpg",
+     "peu": "La norma del dia"
+    },
+    {
+     "fitxer": "shots/229-mina-final.jpg",
+     "peu": "El premi"
+    }
    ]
   },
   {
-   "nom": "Personatges: una altra passada d’art",
+   "nom": "Aspecte adult: tot l’art i la lletra, de nou",
    "versio": "0.035",
-   "estat": "pendent",
-   "resum": "Els mateixos personatges, dibuixats per mi al joc, més treballats.",
-   "inclou": [
-    "Els sis herois: mans, roba i objectes amb més detall, i cadascun amb la seva llum.",
-    "Els enemics i els caps més antics, al nivell dels últims.",
-    "Postures de llançament, de cop i de caiguda."
+   "estat": "en_curs",
+   "resum": "Tot el joc dibuixat amb un pinzell nou, més fosc i menys infantil, i una lletra nova. Continua obert fins que diguis que ja n’hi ha prou.",
+   "fet": [
+    "Un pinzell nou: línia que canvia de gruix, colors apagats i un sol toc de llum a cada figura.",
+    "Els sis herois, redibuixats de zero.",
+    "Enemics, caps i objectes, passats al pinzell nou.",
+    "Lletra nova: gòtica per als títols i una de neta per a la resta."
+   ],
+   "falta": [
+    "Redibuixar un per un els caps finals, que encara tenen formes de joc infantil.",
+    "Repassar els enemics més simples.",
+    "Sales i pantalla d’inici, pintades amb el mateix pinzell.",
+    "Botons i requadres més sobris."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/230-herois-nous.jpg",
+     "peu": "Els sis herois"
+    },
+    {
+     "fitxer": "shots/231-inici-nou.jpg",
+     "peu": "L’inici amb la lletra nova"
+    },
+    {
+     "fitxer": "shots/232-sala-nova.jpg",
+     "peu": "Una sala de la Cripta"
+    }
    ]
   },
   {

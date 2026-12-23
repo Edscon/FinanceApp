@@ -18,7 +18,7 @@ module.exports = async (page, shot) => {
   await page.waitForFunction(() => !document.getElementById('carrega'), null, { timeout: 20000 });
   await page.waitForTimeout(500);
   if (what === 'camp') {
-    // El campament avisa que a la versió fosca hi ha algú més
+    // El campament avisa que a Infern hi ha algú més
     await page.click('.ala.mapes');
     await page.waitForTimeout(400);
     const tx = await page.$eval('.mapa.triat', (x) => x.textContent);
@@ -95,7 +95,7 @@ module.exports = async (page, shot) => {
 
   if (what === 'porta') {
     const a = await state();
-    must(a.boss && a.boss.type === 'mirallera' && a.last === false, `a la versió fosca, la Mirallera no ha de ser l’última sala: ${JSON.stringify(a)}`);
+    must(a.boss && a.boss.type === 'mirallera' && a.last === false, `a Infern, la Mirallera no ha de ser l’última sala: ${JSON.stringify(a)}`);
     must((await clear()) === 'clear', 'la sala de la Mirallera no s’ha netejat');
     await R(() => window.rebot.steps(60));
     must(!(await page.locator('.final').count()), 'la partida s’ha acabat amb la Mirallera');
@@ -233,7 +233,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(900);
     await shot('146-fons-caiguda.jpg');
   } else if (what === 'normal') {
-    // Fora de la versió fosca, la Mirallera continua sent el final
+    // Per sota d’Infern, la Mirallera continua sent el final
     const a = await state();
     must(a.last === true, `a la versió normal, la Mirallera ha de ser l’última sala: ${JSON.stringify(a)}`);
     must((await clear()) === 'clear', 'la sala de la Mirallera no s’ha netejat');

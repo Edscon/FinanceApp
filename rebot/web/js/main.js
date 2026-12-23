@@ -272,18 +272,20 @@ function startRun() {
   g.mode = 'run';
   g.leaving = false;
   paused = false;
-  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero), save.dungeon);
+  const mine = !!RUN.DUNGEONS[save.dungeon].mine;
+  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : mine ? RUN.mineSeed(today()) : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero), save.dungeon);
+  if (mine) RUN.startMine(run, today());
   if (RUN.isWell(run) && !test) RUN.startAt(run, META.wellFrom(save));
   // La relíquia de sortida, si n'hi havia cap, ja és a la bossa
   if (run.meta.gift) {
     save.gifts--;
     SAVE.store(save);
   }
-  let kind = 'combat';
+  let kind = mine ? 'hard' : 'combat';
   // La primera vegada (o si es demana des dels ajustos), abans de la partida hi ha el tutorial
   if (!test && (ses.tutor || !save.tutor)) kind = 'guia';
   ses.tutor = false;
-  // La primera partida de totes, tret de la versió fosca, és una mica més amable (vegeu `gentle` a run.js)
+  // La primera partida de totes, tret de les dificultats altes, és una mica més amable (vegeu `gentle` a run.js)
   if (!test) run.gentle = save.stats.runs === 0 && run.level === 0;
   if (test) {
     // Paràmetres per a proves: ?zona=2&pas=3&sala=botiga&reliquies=pedra,molla&or=80&hp=3
@@ -352,8 +354,9 @@ function enter(kind, test = false, at = null) {
   g.fade = at ? 0 : 1;
   g.iris = { x: s.hero.x, y: s.hero.y - 8 };
   const pact = RUN.PACTS[run.pact];
-  g.label = run.level ? T('{zona} · versió fosca', { zona: r.zone.name }) : r.zone.name;
+  g.label = run.level ? `${I18N.tr(r.zone.name)} · ${I18N.tr(RUN.levelAt(run.level).name)}` : r.zone.name;
   const night = RUN.isVigil(run) && r.kind !== 'botiga' ? T('Hora {n} de {total}', { n: RUN.hourOf(run), total: RUN.NIGHT }) : '';
+  if (RUN.isMine(run)) g.label = `${I18N.tr('La Mina')} · ${I18N.tr(RUN.normaOf(run.day).name)}`;
   if (RUN.isWell(run)) g.label = `${r.zone.name} · ${I18N.tr(r.zone.place)}`;
   if (night) g.label = `${I18N.tr(r.zone.name)} · ${night}`;
   g.pact = pact ? pact.name : '';
@@ -387,6 +390,7 @@ function enter(kind, test = false, at = null) {
     g.tutorLen = RUN.TUTOR.length;
     g.banner = { text: t.name, sub: t.sub || skillOf(s.hero).tap, t: 0, dur: 2.2, color: PAL.spirit };
   } else if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: s.call ? 'Li arriben reforços' : 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
+  else if (RUN.isMine(run) && run.step === 1) g.banner = { text: RUN.normaOf(run.day).name, sub: RUN.normaOf(run.day).desc, t: 0, dur: 3.2, color: PAL.gold };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : RUN.isWell(run) ? r.zone.place : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
@@ -475,7 +479,7 @@ function openPact() {
   if (!zone || run.over) return;
   UI.pact({
     zone: zone.to,
-    forced: RUN.isWell(run),
+    forced: RUN.mustPact(run),
     offers: RUN.pactOffers(run).map((id) => ({ id, ...RUN.PACTS[id], prize: RUN.pactPrize(run.zone + 1, id, RUN.zoneCount(run)) })),
     onPick: (id) => RUN.setPact(run, id),
   });
@@ -551,9 +555,9 @@ function finish(won, quit = false) {
   SAVE.store(save);
   UI.ending({
     won,
-    title: won ? (vigil ? 'S’ha fet de dia' : 'Has vençut') : quit ? 'Retirada' : 'Has caigut',
-    sub: well ? T('Has arribat al tram {n} del Pou, sala {m} de {total}.', { n: run.zone + 1, m: run.step, total: RUN.lenOf(run) }) : vigil ? (won ? 'Has aguantat tota la nit vora el foc.' : T('Has aguantat {n} hores de {total}.', { n: run.hours || 0, total: RUN.NIGHT })) : won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} en la versió fosca.', { name: I18N.tr(RUN.dungeonOf(run).to) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
-    note: record ? 'Rècord nou!' : opened ? (opened.next ? T('S’ha obert {name}, i també la versió fosca del calabós que acabes de vèncer.', { name: I18N.tr(opened.next.to) }) : 'S’ha obert la versió fosca d’aquest calabós.') : null,
+    title: won ? (RUN.isMine(run) ? 'Veta trobada' : vigil ? 'S’ha fet de dia' : 'Has vençut') : quit ? 'Retirada' : 'Has caigut',
+    sub: RUN.isMine(run) ? (won ? (loot.paid ? 'Has buidat la mina d’avui. Demà, una altra.' : 'El premi d’avui ja el tenies.') : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: 3 })) : well ? T('Has arribat al tram {n} del Pou, sala {m} de {total}.', { n: run.zone + 1, m: run.step, total: RUN.lenOf(run) }) : vigil ? (won ? 'Has aguantat tota la nit vora el foc.' : T('Has aguantat {n} hores de {total}.', { n: run.hours || 0, total: RUN.NIGHT })) : won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} a {nivell}.', { name: I18N.tr(RUN.dungeonOf(run).to), nivell: I18N.tr(RUN.levelAt(run.level).name) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
+    note: record ? 'Rècord nou!' : opened ? (opened.next ? T('S’ha obert {name}, i també la dificultat {nivell} del mapa que acabes de vèncer.', { name: I18N.tr(opened.next.to), nivell: I18N.tr(RUN.levelAt(opened.level).name) }) : T('S’ha obert la dificultat {nivell} d’aquest mapa.', { nivell: I18N.tr(RUN.levelAt(opened.level).name) })) : null,
     hero: run.hero,
     path: { zones: (well ? RUN.zonesOf(run).slice(near, run.zone + 1) : RUN.zonesOf(run)).map((z) => z.name), len: RUN.lenOf(run), zone: run.zone - near, step: run.step, deep: run.deep ? 'Fons' : null },
     stats: [
@@ -565,7 +569,7 @@ function finish(won, quit = false) {
     relics: run.relics,
     loot: loot,
     mastery,
-    sparks,
+    sparks: sparks + loot.sparks,
     tip: CODEX.claimable(save) ? 'Tens una fita per cobrar al còdex.' : META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
     onDone: () => openCamp(sparks),
     // Drecera: una altra partida amb el mateix heroi, sense passar pel campament
@@ -1717,7 +1721,7 @@ function tick(dt) {
 
 async function boot() {
   try {
-    await Promise.all([document.fonts.load('20px "Caveat Brush"'), document.fonts.load('500 14px "Fredoka"')]);
+    await Promise.all([document.fonts.load('20px "Grenze Gotisch"'), document.fonts.load('500 14px "Barlow Semi Condensed"'), document.fonts.load('600 14px "Barlow Semi Condensed"'), document.fonts.load('400 14px "Barlow Semi Condensed"'), document.fonts.load('20px "Grenze Gotisch"', '12+')]);
   } catch (_) { /* es fa servir la lletra del sistema */ }
   resize(v);
   // Prepara els dibuixos abans de començar perquè no hi hagi estrebades; la barra de càrrega avança mentrestant
@@ -1743,7 +1747,7 @@ async function boot() {
     splash.classList.add('fora');
     setTimeout(() => splash.remove(), 500);
   }
-  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max&calabos=torre&fosc=si
+  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max&calabos=torre&dificultat=2
   if (q.get('espurnes')) save.sparks = +q.get('espurnes');
   if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);
   A.init(save.opts);
@@ -1767,11 +1771,13 @@ async function boot() {
   if (q.get('tutorial') === 'si') save.tutor = false;
   // ?codex=mig (o ple) omple el còdex i les estadístiques; ?panell=codex l'obre en arribar al campament
   if (q.get('codex')) CODEX.fillDex(save, q.get('codex'));
-  // ?calabos=torre (o el número) el tria, amb els d'abans vençuts; ?fosc=si, en la versió fosca
-  if (q.get('calabos') || q.get('fosc')) {
+  // ?calabos=torre (o el número) el tria, amb els d'abans vençuts; ?dificultat=1 (Difícil), 2 (Infern) o 3 (Abisme) la tria; ?fosc=si és Infern
+  const hard = q.get('fosc') === 'si' ? RUN.DEEP_LEVEL : Math.min(RUN.MAX_LEVEL, +q.get('dificultat') || 0);
+  if (q.get('calabos') || hard) {
     const i = Math.max(0, RUN.DUNGEONS.findIndex((d, k) => d.id === q.get('calabos') || k + 1 === +q.get('calabos')));
     RUN.DUNGEONS.forEach((d, k) => {
-      if (k < i || (k === i && q.get('fosc'))) save.won[d.id] = save.won[d.id] || 1;
+      if (k < i) save.won[d.id] = save.won[d.id] || 1;
+      if (k === i && hard) save.won[d.id] = Math.max(save.won[d.id] || 0, hard);
     });
     save.stats.runs = save.stats.runs || 1;
     if (RUN.DUNGEONS[i].at) save.stats.deepest = Math.max(save.stats.deepest, RUN.DUNGEONS[i].at);
@@ -1779,7 +1785,7 @@ async function boot() {
     if (q.get('record')) save.rec[RUN.DUNGEONS[i].id] = +q.get('record');
     if (q.get('avall') === 'si') save.pouAvall = true;
     META.setDungeon(save, i);
-    if (q.get('fosc') === 'si') META.setLevel(save, 1);
+    META.setLevel(save, hard);
   }
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   if (['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k))) startRun();

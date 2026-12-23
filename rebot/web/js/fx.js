@@ -407,7 +407,7 @@ export function drawTop(ctx, fx, res) {
     const k = n.life / n.max;
     const sc = k < 0.12 ? 0.4 + (k / 0.12) * 0.9 : k < 0.26 ? 1.3 - ((k - 0.12) / 0.14) * 0.3 : 1;
     ctx.globalAlpha = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
-    ctx.font = `${n.size * sc}px "Caveat Brush", "Fredoka", sans-serif`;
+    ctx.font = `${n.size * sc}px "Grenze Gotisch", "Barlow Semi Condensed", sans-serif`;
     ctx.lineWidth = n.size * 0.24;
     ctx.strokeStyle = INK;
     ctx.strokeText(n.text, n.x, n.y - easeOut(k) * 9);

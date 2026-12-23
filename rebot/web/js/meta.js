@@ -1,6 +1,6 @@
 // meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
-import { DUNGEONS, RULES, NIGHT, WELL_MAX, levelPlus, stretches } from './run.js';
+import { DUNGEONS, NIGHT, WELL_MAX, MAX_LEVEL, levelAt, DEEP_LEVEL, isMine, stretches } from './run.js';
 import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
 import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
@@ -23,12 +23,13 @@ export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
-  // won: calabossos vençuts (1, tal com són; 2, també la versió fosca). dungeon i level: el triat per a la propera partida (level 1: fosc)
+  // won: calabossos vençuts i fins a quina dificultat (1, Normal; 2, Difícil; 3, Infern; 4, Abisme). dungeon i level: el que s'ha triat per a la propera partida
+  // v: 2 des que hi ha quatre dificultats (abans, amb una de sola de més, won 2 era la versió fosca, que ara és Infern)
   // vidres: la moneda per pujar els herois; lvl: el nivell de cada un (si no hi és, l'1)
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // dex: enemics trobats (amb els vençuts de cada un) i relíquies agafades; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -70,15 +71,16 @@ export function normalize(raw) {
   if (raw.rec && num(raw.rec.vetlla)) s.rec.vetlla = Math.min(NIGHT, num(raw.rec.vetlla));
   if (raw.rec && num(raw.rec.pou)) s.rec.pou = Math.min(WELL_MAX, num(raw.rec.pou));
   s.pouAvall = !!raw.pouAvall;
+  if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'vidres' };
   for (const d of DUNGEONS) {
-    const n = Math.min(2, num(raw.won && raw.won[d.id]));
-    if (n) s.won[d.id] = n;
+    const n = Math.min(MAX_LEVEL + 1, num(raw.won && raw.won[d.id]));
+    if (n) s.won[d.id] = !(raw.v >= 2) && n > 1 ? DEEP_LEVEL + 1 : n;
   }
   // Desats d'abans dels calabossos: tenir oberta alguna fondària vol dir haver vençut la Baixada
-  if (num(raw.depth) > 0) s.won.baixada = Math.max(s.won.baixada || 0, num(raw.stats && raw.stats.fons) > 0 ? 2 : 1);
+  if (num(raw.depth) > 0) s.won.baixada = Math.max(s.won.baixada || 0, num(raw.stats && raw.stats.fons) > 0 ? DEEP_LEVEL + 1 : 1);
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
   setDungeon(s, num(raw.dungeon));
-  setLevel(s, raw.won ? num(raw.level) : 0);
+  setLevel(s, raw.won ? (raw.v >= 2 || !num(raw.level) ? num(raw.level) : DEEP_LEVEL) : 0);
   for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean' && typeof s.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
   // idioma: 'ca', 'es' o 'en'; si no s'ha triat mai, el del telèfon
   if (raw.opts && ['ca', 'es', 'en'].includes(raw.opts.idioma)) s.opts.idioma = raw.opts.idioma;
@@ -184,7 +186,7 @@ export const affordable = (save) =>
     return c !== null && c <= save.sparks;
   }) || HERO_IDS.some((id) => !save.heroes.includes(id) && HEROES[id].cost <= save.sparks);
 
-// Calabossos: cada un s'obre en vèncer l'anterior, i la seva versió fosca, en vèncer-lo a ell
+// Calabossos: cada un s'obre en vèncer l'anterior, i cada dificultat, en vèncer-lo en l'anterior
 export const wonAt = (save, i) => save.won[DUNGEONS[i].id] || 0;
 // La Vetlla i el Pou són modes a part: s'obren en passar unes quantes sales seguides en una partida (`at`), i no van a la cua dels calabossos
 export const isOpen = (save, i) => (DUNGEONS[i].at ? save.stats.deepest >= DUNGEONS[i].at || save.stats.wins > 0 : i === 0 || wonAt(save, i - 1) > 0);
@@ -198,21 +200,23 @@ export function setDungeon(save, i) {
   return true;
 }
 export function setLevel(save, n) {
-  if ((n !== 0 && n !== 1) || (n && !wonAt(save, save.dungeon))) return false;
+  if (!Number.isInteger(n) || n < 0 || n > MAX_LEVEL || wonAt(save, save.dungeon) < n) return false;
   save.level = n;
   return true;
 }
-// Què obre aquesta partida: { next: el calabós següent, dark: la versió fosca d'aquest }; null si res de nou
+// Què obre aquesta partida: { next: el calabós següent, level: la dificultat nova d'aquest }; null si res de nou
 export function opens(save, run) {
   const i = run.dungeon || 0;
-  if (!run.won || wonAt(save, i)) return null;
+  const lv = run.level || 0;
+  if (!run.won || DUNGEONS[i].at || wonAt(save, i) > lv) return null;
   const next = DUNGEONS[i + 1];
-  return { next: (next && !next.at && next) || null, dark: true };
+  const out = { next: (!wonAt(save, i) && next && !next.at && next) || null, level: lv < MAX_LEVEL ? lv + 1 : 0 };
+  return out.next || out.level ? out : null;
 }
-// Què canvia a la versió fosca d'un calabós, per explicar-ho al campament
-export function darkInfo(i) {
-  const p = levelPlus(1);
-  return { hp: Math.round(RULES.levelHp * 100), more: p.more, escort: p.escort, sparks: Math.round(RULES.levelSparks * 100), deep: !!DUNGEONS[i].deep };
+// Què canvia en una dificultat d'un calabós, per explicar-ho a la llista de mapes
+export function levelInfo(i, n) {
+  const p = levelAt(n);
+  return { name: p.name, rule: p.rule, hp: Math.round((p.hp - 1) * 100), sparks: Math.round(p.sparks * 100), deep: n >= DEEP_LEVEL && !!DUNGEONS[i].deep };
 }
 
 // El que les millores donen a una partida nova
@@ -222,18 +226,24 @@ export function metaOf(save) {
 }
 
 // Tanca una partida: suma les espurnes, els vidres i els cofres, i actualitza missions i estadístiques.
-// Retorna { vidres, chests }: el que s'ha guanyat a part de les espurnes
+// Retorna { vidres, chests, sparks }: el que s'ha guanyat a part de les espurnes de la partida (a la Mina, amb el premi triat)
 export function bankRun(save, run, sparks) {
   const open = opens(save, run);
-  const first = run.won && wonAt(save, run.dungeon || 0) < (run.level ? 2 : 1);
-  const vidres = COFRES.vidresOf(run);
+  const first = run.won && wonAt(save, run.dungeon || 0) <= (run.level || 0);
+  const mine = isMine(run);
+  const prize = mine && run.won && !COFRES.mineDone(save, run.day) ? COFRES.veta(save).prize : {};
+  const vidres = COFRES.vidresOf(run) + (prize.vidres || 0);
   const chests = COFRES.chestsOf(run, first, save.rec.pou || 0);
+  if (prize.cofre) chests.push(prize.cofre);
   save.vidres += vidres;
   for (const id of chests) COFRES.addChest(save, id);
   COFRES.progress(save, COFRES.progressOf(run));
-  if (run.won) {
+  if (mine && run.won) {
+    save.mina.day = Math.max(save.mina.day, run.day);
+    if (Object.keys(prize).length) save.stats.mines++;
+  } else if (run.won) {
     const d = DUNGEONS[run.dungeon || 0];
-    save.won[d.id] = Math.max(save.won[d.id] || 0, run.level ? 2 : 1);
+    save.won[d.id] = Math.max(save.won[d.id] || 0, (run.level || 0) + 1);
     // El següent queda triat per a la propera partida
     if (open && open.next) setDungeon(save, (run.dungeon || 0) + 1);
   }
@@ -241,10 +251,10 @@ export function bankRun(save, run, sparks) {
   // I del Pou: l'últim tram superat
   if (stretches(run) > 0) save.rec.pou = Math.max(save.rec.pou || 0, run.zone);
   if (run.hours) save.rec[DUNGEONS[run.dungeon].id] = Math.max(save.rec[DUNGEONS[run.dungeon].id] || 0, run.hours);
-  save.sparks += sparks;
+  save.sparks += sparks + (prize.sparks || 0);
   const st = save.stats;
   st.runs++;
-  if (run.won) {
+  if (run.won && !mine) {
     st.wins++;
     if (run.deep) st.fons++; // vegades que ha vençut el cap amagat
   }
@@ -253,5 +263,5 @@ export function bankRun(save, run, sparks) {
   bankDex(save, run);
   st.best = Math.max(st.best, run.best);
   st.deepest = Math.max(st.deepest, run.rooms - (run.won ? 0 : 1));
-  return { vidres, chests };
+  return { vidres, chests, sparks: prize.sparks || 0, paid: Object.keys(prize).length > 0 };
 }

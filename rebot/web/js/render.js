@@ -421,7 +421,7 @@ function doors(v, ctx, g, time) {
     if (open < 1) drawSprite(ctx, 'reixa', d.x, 0.5 - open * 8, { res: v.res, alpha: 1 - open });
     if (open > 0.6 && s.phase !== 'exit') {
       ctx.save();
-      ctx.font = '500 5.2px "Fredoka", sans-serif';
+      ctx.font = '500 5.2px "Barlow Semi Condensed", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
@@ -1128,7 +1128,7 @@ function aimLabel(ctx, aim) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
-  ctx.font = '7px "Caveat Brush", "Fredoka", sans-serif';
+  ctx.font = '7px "Grenze Gotisch", "Barlow Semi Condensed", sans-serif';
   ctx.lineWidth = 1.7;
   ctx.strokeStyle = INK;
   ctx.globalAlpha = 0.92;
@@ -1343,7 +1343,7 @@ function enemy(v, ctx, it, time, boil, s, intro) {
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `${11 * k}px "Caveat Brush", sans-serif`;
+    ctx.font = `${11 * k}px "Grenze Gotisch", sans-serif`;
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
@@ -1369,7 +1369,7 @@ function enemy(v, ctx, it, time, boil, s, intro) {
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `${9.5 * k}px "Caveat Brush", sans-serif`;
+    ctx.font = `${9.5 * k}px "Grenze Gotisch", sans-serif`;
     ctx.lineWidth = 1.9;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
@@ -1385,7 +1385,7 @@ function enemy(v, ctx, it, time, boil, s, intro) {
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `${7.5 * k}px "Caveat Brush", sans-serif`;
+    ctx.font = `${7.5 * k}px "Grenze Gotisch", sans-serif`;
     ctx.lineWidth = 1.6;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
@@ -1444,7 +1444,7 @@ function enemy(v, ctx, it, time, boil, s, intro) {
     for (let i = 0; i < 2; i++) {
       const k = (time * 0.6 + i * 0.5) % 1;
       ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9;
-      ctx.font = `${4 + k * 3}px "Caveat Brush", sans-serif`;
+      ctx.font = `${4 + k * 3}px "Grenze Gotisch", sans-serif`;
       ctx.fillText('z', x + 5 + k * 5, y - d.r * 2.2 - lift - k * 8);
     }
     ctx.restore();
@@ -1609,7 +1609,7 @@ function hud(v, g) {
   const run = g.run;
   const sparks = run ? run.sparks : 0;
   const gy = sparks > 0 ? cy - 9 * u : cy;
-  ctx.font = `${21 * u}px "Caveat Brush", sans-serif`;
+  ctx.font = `${21 * u}px "Grenze Gotisch", sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'right';
   const txt = String(Math.round(g.goldShown));
@@ -1623,7 +1623,7 @@ function hud(v, g) {
   if (sparks > 0) {
     const sy = cy + 12 * u;
     const ss = 15 * u * (1 + (g.sparkPop || 0) * 0.3);
-    ctx.font = `${16 * u}px "Caveat Brush", sans-serif`;
+    ctx.font = `${16 * u}px "Grenze Gotisch", sans-serif`;
     const st = String(sparks);
     ctx.fillStyle = PAL.spirit;
     ctx.fillText(st, gx, sy + 1 * u);
@@ -1631,7 +1631,7 @@ function hud(v, g) {
   }
   // Centre: nom de la zona i camí fins al cap final, o la vida del cap
   ctx.textAlign = 'center';
-  ctx.font = `500 ${11.5 * u * ACC.text}px "Fredoka", sans-serif`;
+  ctx.font = `500 ${11.5 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
   const boss = s.enemies.find((e) => e.boss && e.alive);
   if (boss) {
     const [line, col] = bossLine(boss, s);
@@ -1708,7 +1708,7 @@ function hud(v, g) {
       }
       // El pacte de la zona, sota el camí
       if (g.pact) {
-        ctx.font = `500 ${10 * u * ACC.text}px "Fredoka", sans-serif`;
+        ctx.font = `500 ${10 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
         ctx.fillStyle = withAlpha('#c79bff', 0.9);
         ctx.fillText(tr(g.pact), W / 2, py + 12.5 * u);
       }
@@ -1736,7 +1736,7 @@ function hud(v, g) {
     const k = g.combo.pop;
     const size = (26 + Math.min(g.combo.n, 12) * 1.4) * u * (1 + k * 0.3);
     ctx.globalAlpha = clamp(g.combo.fade, 0, 1);
-    ctx.font = `${size}px "Caveat Brush", sans-serif`;
+    ctx.font = `${size}px "Grenze Gotisch", sans-serif`;
     ctx.lineJoin = 'round';
     ctx.lineWidth = size * 0.16;
     ctx.strokeStyle = INK;
@@ -1745,12 +1745,12 @@ function hud(v, g) {
     ctx.strokeText(label, W / 2, by);
     ctx.fillStyle = col;
     ctx.fillText(label, W / 2, by);
-    ctx.font = `500 ${11 * u * ACC.text}px "Fredoka", sans-serif`;
+    ctx.font = `500 ${11 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
     ctx.fillStyle = withAlpha(PAL.pale, 0.8);
     ctx.fillText(T(g.combo.n === 1 ? '{n} rebot' : '{n} rebots', { n: g.combo.n }), W / 2, by + size * 0.62);
     ctx.globalAlpha = 1;
   } else if (g.hint) {
-    ctx.font = `500 ${13 * u * ACC.text}px "Fredoka", sans-serif`;
+    ctx.font = `500 ${13 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
     ctx.fillStyle = withAlpha(PAL.pale, 0.55 + 0.25 * Math.sin(g.time * 3));
     fit(ctx, tr(g.hint), W * 0.94);
     ctx.fillText(tr(g.hint), W / 2, by);
@@ -1765,7 +1765,7 @@ function hud(v, g) {
     ctx.fillStyle = 'rgba(6,5,9,0.62)';
     ctx.fillRect(0, midY - 44 * u, W, 88 * u);
     const size = 40 * u * (0.8 + 0.2 * k);
-    ctx.font = `${size}px "Caveat Brush", sans-serif`;
+    ctx.font = `${size}px "Grenze Gotisch", sans-serif`;
     ctx.lineJoin = 'round';
     ctx.lineWidth = size * 0.14;
     ctx.strokeStyle = INK;
@@ -1774,7 +1774,7 @@ function hud(v, g) {
     ctx.fillStyle = b.color || PAL.bone;
     ctx.fillText(tr(b.text), W / 2, midY - (b.sub ? 8 * u : 0));
     if (b.sub) {
-      ctx.font = `500 ${12.5 * u * ACC.text}px "Fredoka", sans-serif`;
+      ctx.font = `500 ${12.5 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
       ctx.fillStyle = withAlpha(PAL.pale, 0.85);
       fit(ctx, tr(b.sub), W * 0.94);
       ctx.fillText(tr(b.sub), W / 2, midY + 22 * u);

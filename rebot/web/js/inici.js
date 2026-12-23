@@ -176,6 +176,7 @@ function lantern(ctx, x, len, time, i, color) {
   ctx.restore();
 }
 
+const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
 // L'escena sencera. g.home = { save, chest: hi ha cofres per obrir }; g.exiting: l'heroi ja se'n va cap a la porta
 export function drawHome(v, g) {
   const { ctx } = v;
@@ -184,7 +185,9 @@ export function drawHome(v, g) {
   const L = layout(v);
   const { k, G, E } = L;
   const t = { ...THEMES.camp, ...pick(THEMES[DUNGEONS[save.dungeon].theme] || THEMES.cripta) };
-  const key = `${v.cv.width}x${v.cv.height}|${save.dungeon}`;
+  // La claror de la porta diu la dificultat triada
+  if (DOOR[save.level]) t.lamp = DOOR[save.level];
+  const key = `${v.cv.width}x${v.cv.height}|${save.dungeon}|${save.level}`;
   if (v.homeKey !== key) {
     v.homeKey = key;
     v.homeBg = mk(v.cv.width, v.cv.height);
@@ -199,7 +202,7 @@ export function drawHome(v, g) {
   // La claror de la porta batega
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  glow(ctx, UW / 2, G - 42, 62, t.lamp || t.accent, 0.1 + 0.03 * Math.sin(time * 1.7));
+  glow(ctx, UW / 2, G - 42, 62, t.lamp || t.accent, (save.level ? 0.26 : 0.1) + 0.03 * Math.sin(time * 1.7));
   ctx.restore();
   lantern(ctx, 47, L.H * 0.17, time, 0, color);
   lantern(ctx, 133, L.H * 0.2, time, 1, color);
@@ -312,6 +315,35 @@ export function prepareHome(v, id) {
 }
 
 // La vista d'un mapa per a la seva targeta: la porta amb la llum del lloc i la silueta de l'últim cap
+// La vista de la Mina: puntals de fusta, la via que se'n va endins i una vagoneta plena de cristalls
+function paintMine(ctx, t, closed) {
+  const A = closed ? 0.3 : 1;
+  glow(ctx, 48, 52, 34, t.lamp, 0.35 * A);
+  // La via, en perspectiva
+  for (let i = 0; i < 6; i++) {
+    const k = i / 6;
+    const y = 58 + k * k * 34;
+    const w = 6 + k * 17;
+    poly(ctx, [[48 - w, y, 1], [48 + w, y, 1], [48 + w + 1, y + 1.4 + k * 2, 1], [48 - w - 1, y + 1.4 + k * 2, 1]], '#4b3a2b', { line: 0.8, seed: 51 + i, shade: 0.3, light: 0 });
+  }
+  ctx.strokeStyle = '#6d6a70';
+  ctx.lineWidth = 1.6;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(48 + s * 3, 56);
+    ctx.lineTo(48 + s * 17, 88);
+    ctx.stroke();
+  }
+  // Puntals
+  for (const s of [-1, 1]) poly(ctx, [[48 + s * 23, 90, 1], [48 + s * 20, 30, 1], [48 + s * 15.5, 30, 1], [48 + s * 17.5, 90, 1]], '#5f4a36', { line: 1.2, seed: 61 + s, shade: 0.35, light: 0.1 });
+  poly(ctx, [[25, 27, 1], [71, 25, 1], [71.5, 31, 1], [24.5, 33, 1]], '#6d5640', { line: 1.2, seed: 64, shade: 0.35, light: 0.15 });
+  // Vagoneta
+  for (const [x, h, w, c] of [[40, 13, 4, '#a24b8f'], [47, 18, 4.6, '#d678c0'], [54, 14, 4.2, '#b75aa2'], [59, 9, 3, '#d678c0']]) poly(ctx, [[x - w, 66, 1], [x - w * 0.8, 66 - h * 0.7, 1], [x, 66 - h, 1], [x + w * 0.8, 66 - h * 0.65, 1], [x + w, 66, 1]], closed ? '#2b2833' : c, { line: 1, seed: 70 + x, shade: 0.3, light: closed ? 0 : 0.3 });
+  poly(ctx, [[33, 64, 1], [63, 64, 1], [59, 77, 1], [37, 77, 1]], '#55525c', { line: 1.3, seed: 81, shade: 0.4, light: 0.15 });
+  for (const x of [40.5, 55.5]) poly(ctx, [[x - 3.4, 79], [x, 75.6], [x + 3.4, 79], [x, 82.4]], '#37353d', { line: 1.1, seed: 82 + x, shade: 0.2, light: 0.1 });
+  if (!closed) glow(ctx, 48, 58, 26, t.lamp, 0.3);
+}
+
 // La vista del Pou: les parets que baixen cap a una claror, i la corda amb un fanal
 function paintWell(ctx, t, closed) {
   const dim = closed ? 0.25 : 1;
@@ -362,6 +394,11 @@ export function paintCard(cv, i, closed) {
   glow(ctx, 48, 74, 50, t.lamp, closed ? 0.12 : 0.6);
   if (d.well) {
     paintWell(ctx, t, closed);
+    ctx.restore();
+    return;
+  }
+  if (d.mine) {
+    paintMine(ctx, t, closed);
     ctx.restore();
     return;
   }

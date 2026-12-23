@@ -1,11 +1,11 @@
 // Només els caps finals: fa uns quants combats contra cada cap, amb l'heroi tal com hi arribaria
 // (vida plena i les relíquies que tocarien a aquella alçada de la partida), i diu quants en guanya,
 // quants torns duren i quanta vida costen. Serveix per ajustar els caps sense jugar partides senceres.
-// Ús: node tools/caps.mjs [combats] [habilitat 0..1] [heroi] [nivell de l'heroi 1..10] [fosc 0..1]
+// Ús: node tools/caps.mjs [combats] [habilitat 0..1] [heroi] [nivell de l'heroi 1..10] [dificultat 0..3]
 //   ZONA=4 fa només el cap d'aquella zona (els combats són els mateixos que sense); ZONA=5, només el cap amagat.
 //   CALABOS=2, els caps del segon calabós.
 //   PRUDENT=1 fa jugar el bot com una persona que mira on caurà (vegeu `steady` a partida.mjs).
-//   A la Baixada fosca s'hi afegeix el cap amagat del fons. MILLORES=max posa totes les millores permanents,
+//   A la Baixada, des d'Infern (2), s'hi afegeix el cap amagat del fons. MILLORES=max posa totes les millores permanents,
 //   que és com s'hi arriba de debò.
 import { createRoom, applyMods } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
@@ -28,10 +28,10 @@ if (process.env.MILLORES === 'max') for (const u of META.UPGRADES) save.up[u.id]
 const meta = META.metaOf(save);
 
 let bad = 0;
-console.log(`${n} combats per cap (${hero}, nivell ${hl}, ${level ? 'versió fosca' : 'normal'}, ${RUN.DUNGEONS[dungeon].name}) amb habilitat ${skill}`);
-// Els caps de cada zona i, a la Baixada fosca, el del fons (`deep`)
+console.log(`${n} combats per cap (${hero}, nivell ${hl}, ${RUN.levelAt(level).name}, ${RUN.DUNGEONS[dungeon].name}) amb habilitat ${skill}`);
+// Els caps de cada zona i, a la Baixada, des d'Infern, el del fons (`deep`)
 const fights = RUN.DUNGEONS[dungeon].zones.map((zone, z) => ({ z, boss: zone.boss, deep: false }));
-if (level && RUN.DUNGEONS[dungeon].deep) fights.push({ z: RUN.ZONES.length - 1, boss: RUN.DEEP.boss, deep: true });
+if (level >= RUN.DEEP_LEVEL && RUN.DUNGEONS[dungeon].deep) fights.push({ z: RUN.ZONES.length - 1, boss: RUN.DEEP.boss, deep: true });
 fights.forEach(({ z, boss, deep }, at) => {
   if (only && only !== at + 1) return;
   const t = { won: 0, turns: 0, hurt: 0, two: 0, stuck: 0, turns2: 0 };

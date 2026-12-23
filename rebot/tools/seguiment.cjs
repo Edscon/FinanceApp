@@ -68,7 +68,7 @@ const html = `<!DOCTYPE html>
 <title>Seguiment de Rebot</title>
 <meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
 <style>
   :root {
     /* Una sola columna de lectura sobre fons de tinta; l'estat de cada fase es veu al número i a l'etiqueta. */
@@ -81,8 +81,8 @@ const html = `<!DOCTYPE html>
     --brasa: #ff6a3d;
     --esperit: #62eaff;
     --or: #f4bb45;
-    --titol: 'Caveat Brush', 'Fredoka', system-ui, sans-serif;
-    --cos: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --titol: 'Grenze Gotisch', 'Barlow Semi Condensed', system-ui, sans-serif;
+    --cos: 'Barlow Semi Condensed', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   * { box-sizing: border-box; }
   html { background: var(--fons); }

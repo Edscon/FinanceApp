@@ -103,8 +103,13 @@ export function trace(ctx, pts, closed = true) {
   if (closed) ctx.closePath();
 }
 
+// El pinzell de debò (ploma.js) s'endolla aquí en carregar-se: així tot el joc dibuixa amb la mateixa mà
+let pinzell = null;
+export const setPinzell = (p) => { pinzell = p; };
+
 // Traç de tinta: gruix variable, tremolor i una segona passada fina (aspecte d'esbós).
 export function ink(ctx, pts, o = {}) {
+  if (pinzell) return pinzell.ink(ctx, pts, o);
   const { w = 1, color = INK, seed = 1, closed = true, taper = !closed, amp = 0.13, passes = 2, alpha = 1 } = o;
   const n = pts.length;
   if (n < 2) return;
@@ -169,6 +174,7 @@ function bounds(pts) {
 
 // Farcit pintat: color base, ombra suau, llum i pinzellades seques.
 export function paint(ctx, pts, o = {}) {
+  if (pinzell) return pinzell.paint(ctx, pts, o);
   const { fill = '#8d877e', shade = 0.42, light = 0.16, seed = 1 } = o;
   const b = bounds(pts);
   const r = Math.max(b.w, b.h);

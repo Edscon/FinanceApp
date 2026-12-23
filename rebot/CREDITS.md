@@ -12,7 +12,7 @@ Tots els efectes i la música es generen per codi (`web/js/audio.js`). No s'incl
 
 | Font | Autor | Llicència |
 |---|---|---|
-| Fredoka | The Fredoka Project Authors | SIL Open Font License 1.1 |
-| Caveat Brush | Impallari Type | SIL Open Font License 1.1 |
+| Grenze Gotisch | Omnibus-Type | SIL Open Font License 1.1 |
+| Barlow Semi Condensed | Jeremy Tribby | SIL Open Font License 1.1 |
 
 Les dues llicències permeten l'ús comercial i la distribució dins d'una aplicació.

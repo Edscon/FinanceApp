@@ -63,6 +63,7 @@ export function createRoom(spec) {
     scale: (spec.scale || 1) * mods.foeHp, // multiplicador de vida dels enemics de la zona
     mods,
     hit: { all: 1, big: 1, wide: 1, pace: 1, ...(spec.hit || {}) }, // mig cors que treu com a mínim un atac (de qualsevol, i dels grossos i els campions) i com són d'amples
+    half: spec.phase || HALF, // part de la vida en què un cap canvia de fase
     call: spec.call || null, // reforços periòdics del cap: { every, what, max } (vegeu `backup` a ai.js)
     shield: 0,
     extra: 0,
@@ -611,7 +612,7 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
   dmg = shielded(s, e, dmg);
   if (e.open) dmg *= OPEN;
   // Un cap amb dues fases no perd mai més de la primera d'una sola tirada: el cop s'atura a mitja vida
-  const half = ENEMIES[b.type].phase2 && b.phase === 1 ? Math.ceil(b.maxHp * HALF) : 0;
+  const half = ENEMIES[b.type].phase2 && b.phase === 1 ? Math.ceil(b.maxHp * s.half) : 0;
   if (half && b.hp - dmg <= half) dmg = Math.max(0, b.hp - half);
   b.hp -= dmg;
   e.hitAt = s.time;
@@ -628,7 +629,7 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
 export function shift(s, e) {
   if (e.phase !== 1 || !ENEMIES[e.type].phase2) return;
   e.phase = 2;
-  e.hp = Math.min(e.hp, Math.ceil(e.maxHp * HALF));
+  e.hp = Math.min(e.hp, Math.ceil(e.maxHp * s.half));
   e.ward = true;
   e.open = false;
   e.stun = 0;

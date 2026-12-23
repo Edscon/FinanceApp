@@ -41,13 +41,13 @@ function spend(save) {
   return false;
 }
 
-// Una carrera: partides seguides comprant millores i passant al calabós (i a la versió fosca) següent a cada victòria
+// Una carrera: partides seguides comprant millores i passant al calabós (i a la dificultat) següent a cada victòria
 function career(seed, skill, cap = 60, steady = false) {
   const save = META.newSave();
   const out = { firstWin: 0, all: 0, max: 0, first: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0, trace: [] }; // trace: nivell de l'heroi a les partides 3, 5, 10 i 20
   // Ordre: cada calabós tal com és i, després, les versions fosques
   const places = DUNGEONS.map((d, dungeon) => dungeon).filter((i) => !DUNGEONS[i].at);
-  const steps = [0, 1].flatMap((level) => places.map((dungeon) => ({ dungeon, level })));
+  const steps = [0, 1, 2, 3].flatMap((level) => places.map((dungeon) => ({ dungeon, level })));
   let at = 0;
   const chance = rng(seed * 31 + 5);
   for (let i = 1; i <= cap; i++) {
@@ -102,7 +102,7 @@ function patchData(patch) {
 function work(job) {
   patchData(job.patch);
   if (job.career) return career(job.seed, job.skill, job.cap, job.steady);
-  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level, dungeon: job.dungeon, hl: job.hl, alt: job.alt, relics: job.relics, pacts: job.pacts, from: job.from, guard: job.guard, gentle: job.gentle, steady: job.steady });
+  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level, dungeon: job.dungeon, hl: job.hl, alt: job.alt, relics: job.relics, pacts: job.pacts, from: job.from, day: job.day, guard: job.guard, gentle: job.gentle, steady: job.steady });
   return { won: r.won, zone: r.zone, step: r.step, rooms: r.rooms, sparks: r.sparks, hurt: r.hurt, turns: r.turns, byZone: r.byZone, killer: r.killer, caps: r.caps, list: r.list, problems: r.problems };
 }
 
@@ -172,8 +172,8 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
   for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · a mig camí`, skill, { frac: 0.5, hl: 5 });
   for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · amb tot`, skill, { frac: 1, hl: 10 });
   for (const dungeon of [1, 0, 1]) {
-    const level = cases.some((c) => c.dungeon) ? 1 : 0;
-    for (const who of ['mitjà', 'bo']) add(`${who} · ${level ? 'tot' : 'mig camí'} · ${DUNGEONS[dungeon].id}${level ? ' fosca' : ''}`, PLAYERS[who], { frac: level ? 1 : 0.6, hl: level ? 10 : 6, level, dungeon });
+    const level = cases.some((c) => c.dungeon) ? 2 : 0;
+    for (const who of ['mitjà', 'bo']) add(`${who} · ${level ? 'tot' : 'mig camí'} · ${DUNGEONS[dungeon].id}${level ? ' infern' : ''}`, PLAYERS[who], { frac: level ? 1 : 0.6, hl: level ? 10 : 6, level, dungeon });
   }
   for (const hero of META.HERO_IDS) add(`${hero} · mitjà, a mig camí`, PLAYERS['mitjà'], { hero, frac: 0.5, hl: 5 });
   const jobs = [];

@@ -6,7 +6,7 @@
 <title>Seguiment de Rebot</title>
 <meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
 <style>
   :root {
     /* Una sola columna de lectura sobre fons de tinta; l'estat de cada fase es veu al número i a l'etiqueta. */
@@ -19,8 +19,8 @@
     --brasa: #ff6a3d;
     --esperit: #62eaff;
     --or: #f4bb45;
-    --titol: 'Caveat Brush', 'Fredoka', system-ui, sans-serif;
-    --cos: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --titol: 'Grenze Gotisch', 'Barlow Semi Condensed', system-ui, sans-serif;
+    --cos: 'Barlow Semi Condensed', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   * { box-sizing: border-box; }
   html { background: var(--fons); }
@@ -100,10 +100,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-31">Ara: fase 31, el Pou: tan avall com puguis</a></span>
-      <span>30 de 35 fases fetes · versió 0.031</span>
+      <span><a href="#fase-34">Ara: fase 34, aspecte adult: tot l’art i la lletra, de nou</a></span>
+      <span>33 de 35 fases fetes · versió 0.034</span>
     </div>
-    <div class="barra"><i style="width:85.71428571428571%"></i><b style="width:2.857142857142857%"></b></div>
+    <div class="barra"><i style="width:94.28571428571428%"></i><b style="width:2.857142857142857%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -1555,70 +1555,126 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-31">
+    <li class="fase fet" id="fase-31">
       <div class="cap">
         <span class="num">31</span>
         <h3>El Pou: tan avall com puguis</h3>
         <span class="versio">v0.032</span>
-        <span class="estat">En curs</span>
+        <span class="estat">Fet</span>
       </div>
       <p class="resum">Un mode sense final: quatre sales i, a la cinquena, una de molt més forta. I torna a començar, més avall.</p>
-      <p class="etq">Fet</p>
+      <details class="detall">
+        <summary>Què s'ha fet</summary>
       <ul class="fet">
         <li>El mode ja es pot jugar: trams de quatre sales i un cap, amb llocs de tots els calabossos.</li>
         <li>Cada cop que es baixa s’ha de signar un pacte: dos per triar, i cap opció de passar de llarg.</li>
         <li>Cofre a cada tram, rècord de fondària i començar des de l’últim tram superat.</li>
-      </ul>
-      <p class="etq">Falta</p>
-      <ul class="falta">
-        <li>Fer que com més avall, costi de debò: ara, amb un heroi al màxim, hi baixa massa fàcil.</li>
-        <li>Proves i lliurament.</li>
+        <li>Mesurat amb partides de prova: qui comença arriba al tram 2 o 3; amb un heroi al nivell 10, entre el 6 i el 16.</li>
       </ul>
       <ul class="inclou">
         <li>Cada tram, un enemic gran o un cap diferent, amb més regles com més avall.</li>
         <li>Rècord de fondària i un cofre a cada tram nou.</li>
         <li>Es pot començar des de l'últim tram superat.</li>
       </ul>
+      </details>
     </li>
-    <li class="fase pendent" id="fase-32">
+    <li class="fase fet" id="fase-32">
       <div class="cap">
         <span class="num">32</span>
         <h3>Mapes amb quatre dificultats</h3>
         <span class="versio">v0.033</span>
-        <span class="estat">Pendent</span>
+        <span class="estat">Fet</span>
       </div>
       <p class="resum">Cada calabós es tria en un mapa, amb quatre dificultats: Normal, Difícil, Infern i Abisme.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 1 captures</summary>
+      <ul class="fet">
+        <li>Quatre dificultats a cada mapa: Normal, Difícil, Infern i Abisme.</li>
+        <li>Cada una canvia el joc: grups més grans, normes noves i caps amb més atacs.</li>
+        <li>Un cofre per la primera victòria de cada una.</li>
+      </ul>
       <ul class="inclou">
         <li>Cada dificultat canvia el joc, no només la vida dels enemics: grups, regles i caps amb més atacs.</li>
         <li>Un cofre per la primera victòria de cada una.</li>
       </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/187-dificultats.jpg" alt="La tria de dificultat" loading="lazy">
+          <figcaption>La tria de dificultat</figcaption>
+        </figure>
+      </div>
+      </details>
     </li>
-    <li class="fase pendent" id="fase-33">
+    <li class="fase fet" id="fase-33">
       <div class="cap">
         <span class="num">33</span>
         <h3>La Mina</h3>
         <span class="versio">v0.034</span>
-        <span class="estat">Pendent</span>
+        <span class="estat">Fet</span>
       </div>
       <p class="resum">Un repte curt, diferent cada dia, per aconseguir el que et falti.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
+      <ul class="fet">
+        <li>Un repte curt cada dia: tres sales amb una norma especial.</li>
+        <li>El premi es tria abans d'entrar: vidres, espurnes o un cofre.</li>
+      </ul>
       <ul class="inclou">
         <li>Tres sales amb una norma especial.</li>
         <li>Tries el premi abans d'entrar: vidres, espurnes o un cofre.</li>
       </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/226-mina-targeta.jpg" alt="La Mina, a Modes" loading="lazy">
+          <figcaption>La Mina, a Modes</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/228-mina-norma.jpg" alt="La norma del dia" loading="lazy">
+          <figcaption>La norma del dia</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/229-mina-final.jpg" alt="El premi" loading="lazy">
+          <figcaption>El premi</figcaption>
+        </figure>
+      </div>
+      </details>
     </li>
-    <li class="fase pendent" id="fase-34">
+    <li class="fase en_curs" id="fase-34">
       <div class="cap">
         <span class="num">34</span>
-        <h3>Personatges: una altra passada d’art</h3>
+        <h3>Aspecte adult: tot l’art i la lletra, de nou</h3>
         <span class="versio">v0.035</span>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
-      <p class="resum">Els mateixos personatges, dibuixats per mi al joc, més treballats.</p>
-      <ul class="inclou">
-        <li>Els sis herois: mans, roba i objectes amb més detall, i cadascun amb la seva llum.</li>
-        <li>Els enemics i els caps més antics, al nivell dels últims.</li>
-        <li>Postures de llançament, de cop i de caiguda.</li>
+      <p class="resum">Tot el joc dibuixat amb un pinzell nou, més fosc i menys infantil, i una lletra nova. Continua obert fins que diguis que ja n’hi ha prou.</p>
+      <p class="etq">Fet</p>
+      <ul class="fet">
+        <li>Un pinzell nou: línia que canvia de gruix, colors apagats i un sol toc de llum a cada figura.</li>
+        <li>Els sis herois, redibuixats de zero.</li>
+        <li>Enemics, caps i objectes, passats al pinzell nou.</li>
+        <li>Lletra nova: gòtica per als títols i una de neta per a la resta.</li>
       </ul>
+      <p class="etq">Falta</p>
+      <ul class="falta">
+        <li>Redibuixar un per un els caps finals, que encara tenen formes de joc infantil.</li>
+        <li>Repassar els enemics més simples.</li>
+        <li>Sales i pantalla d’inici, pintades amb el mateix pinzell.</li>
+        <li>Botons i requadres més sobris.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/230-herois-nous.jpg" alt="Els sis herois" loading="lazy">
+          <figcaption>Els sis herois</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/231-inici-nou.jpg" alt="L’inici amb la lletra nova" loading="lazy">
+          <figcaption>L’inici amb la lletra nova</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/232-sala-nova.jpg" alt="Una sala de la Cripta" loading="lazy">
+          <figcaption>Una sala de la Cripta</figcaption>
+        </figure>
+      </div>
     </li>
     <li class="fase pendent" id="fase-35">
       <div class="cap">

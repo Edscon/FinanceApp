@@ -1,7 +1,7 @@
 // cofres.js — vidres, cofres, missions del dia i regal diari. Només dades i regles (sense DOM).
 // Els vidres pugen els herois de nivell; les espurnes, en canvi, són per a les millores i per comprar herois.
 import { rng } from './ink.js';
-import { RULES, isWell, stretches } from './run.js';
+import { levelAt, isMine, isWell, stretches } from './run.js';
 
 // Què hi ha a cada cofre: vidres i espurnes (de…a) i la probabilitat que hi hagi una relíquia de sortida
 export const COFRES = {
@@ -31,12 +31,13 @@ export function openChest(save, id, rnd = Math.random) {
 }
 
 // Caps vençuts en una partida (també els de la Vetlla)
-export const bossesOf = (run) => (run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
-// Vidres que dona una partida: un per cada enemic d'elit i uns quants per cada cap. La versió fosca en dona més.
-export const vidresOf = (run) => Math.round(((run.elits || 0) + bossesOf(run) * 4) * (1 + RULES.levelSparks * (run.level || 0)));
+export const bossesOf = (run) => (isMine(run) ? 0 : run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
+// Vidres que dona una partida: un per cada enemic d'elit i uns quants per cada cap. Com més dificultat, més en dona.
+export const vidresOf = (run) => Math.round(((run.elits || 0) + bossesOf(run) * 4) * (1 + levelAt(run.level).sparks));
 // Cofres que dona una partida: un de fusta per cap; l'últim, de ferro, o d'or si és el primer cop que es venç
 // Al Pou, un per tram: cada tres, de ferro; cada cinc, d'or el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
 export function chestsOf(run, first, record = 0) {
+  if (isMine(run)) return [];
   if (isWell(run)) {
     const out = [];
     for (let n = (run.from || 0) + 1; n <= run.zone; n++) out.push(n % 5 === 0 ? (n > record ? 'or' : 'ferro') : n % 3 === 0 ? 'ferro' : 'fusta');
@@ -60,6 +61,7 @@ export const MISSIONS = {
   cofre: { text: 'Obre {n} cofres', n: 2, prize: { sparks: 15 } },
   puja: { text: 'Puja un heroi de nivell o compra una millora', n: 1, prize: { vidres: 3 } },
   hores: { text: 'Aguanta {n} hores a la Vetlla', n: 4, prize: { cofre: 'fusta' }, when: 'vetlla' },
+  mina: { text: 'Completa la Mina d’avui', n: 1, prize: { sparks: 25 }, when: 'mina' },
   trams: { text: 'Supera {n} trams del Pou', n: 2, prize: { cofre: 'fusta' }, when: 'pou' },
 };
 export const PER_DAY = 4;
@@ -83,7 +85,7 @@ export function refresh(save, day, open = []) {
   save.mis = { day, ids: pickDay(day, open), n: {}, paid: {}, all: false };
   return true;
 }
-// Suma avenços: { sales, enemics, elits, caps, ratxa, cofre, puja, hores, trams }
+// Suma avenços: { sales, enemics, elits, caps, ratxa, cofre, puja, hores, trams, mina }
 export function progress(save, add) {
   for (const id of save.mis.ids) {
     const m = MISSIONS[id];
@@ -91,7 +93,13 @@ export function progress(save, add) {
     if (got > 0) save.mis.n[id] = Math.min(m.n, m.max ? Math.max(save.mis.n[id] || 0, got) : (save.mis.n[id] || 0) + got);
   }
 }
-export const progressOf = (run) => ({ sales: run.rooms - (run.won ? 0 : 1), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best, hores: run.hours || 0, trams: stretches(run) });
+export const progressOf = (run) => ({ sales: run.rooms - (run.won ? 0 : 1), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best, hores: run.hours || 0, trams: stretches(run), mina: isMine(run) && run.won ? 1 : 0 });
+
+// ---------- La Mina ----------
+// El premi es tria abans d'entrar i es cobra un cop al dia
+export const VETES = [{ id: 'vidres', prize: { vidres: 18 } }, { id: 'espurnes', prize: { sparks: 70 } }, { id: 'cofre', prize: { cofre: 'ferro' } }];
+export const veta = (save) => VETES.find((v) => v.id === save.mina.pick) || VETES[0];
+export const mineDone = (save, day) => save.mina.day === day;
 export const missions = (save) =>
   save.mis.ids.map((id) => {
     const m = MISSIONS[id];

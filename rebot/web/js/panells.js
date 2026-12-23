@@ -3,7 +3,7 @@
 import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR_LINE } from './ui.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
-import { DUNGEONS, NIGHT } from './run.js';
+import { DUNGEONS, LEVELS, NIGHT, normaOf } from './run.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -26,6 +26,8 @@ const prizeSound = (p) => A.play(p.cofre ? 'pick' : 'buy');
 
 // ---------- Mapes ----------
 
+// Vora de la targeta segons la dificultat triada
+const LEVEL_LINE = ['#2f8fa0', '#b98a34', '#b04a2c', '#8358c4'];
 // Els mapes (calabossos) i els modes (la Vetlla i el Pou) comparteixen la mateixa llista de targetes
 export const maps = (c) => places(c, false);
 export const modes = (c) => places(c, true);
@@ -37,26 +39,36 @@ function places(c, mode) {
     const open = META.isOpen(save, i);
     const won = META.wonAt(save, i);
     const picked = save.dungeon === i;
-    const dark = picked && save.level > 0;
+    const level = picked ? save.level : 0;
     const card = el('div', `carta mapa${picked ? ' triat' : ''}${open ? '' : ' tancat'}`);
     card.dataset.id = d.id;
-    frame(card, { fill: dark ? '#1d1719' : '#1c1b21', inner: dark ? '#8a4a32' : picked ? '#2f8fa0' : RAR_LINE[0], seed: 53 + i });
+    frame(card, { fill: level > 1 ? '#1d1719' : '#1c1b21', inner: picked ? LEVEL_LINE[level] : RAR_LINE[0], seed: 53 + i });
     const art = el('canvas', 'vista');
     paintCard(art, i, !open);
     const tx = el('div', 'tx');
-    tx.append(el('div', 'nom', d.name), el('div', 'desc', !open ? (d.vigil ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : d.well ? 'Tancat. Venç dos caps en una partida per obrir-lo.' : T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })) : d.desc));
+    tx.append(el('div', 'nom', d.name), el('div', 'desc', !open ? (d.vigil ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : d.mine ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : d.well ? 'Tancat. Venç dos caps en una partida per obrir-lo.' : T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })) : d.desc));
     if (open && d.vigil && save.rec.vetlla) tx.append(el('div', 'record', T('Rècord: {n} hores de {total}', { n: save.rec.vetlla, total: NIGHT })));
+    const done = d.mine && COFRES.mineDone(save, c.o.day);
+    if (open && d.mine) {
+      const n = normaOf(c.o.day);
+      tx.lastChild.textContent = '';
+      tx.lastChild.append(el('b', 'norma', T('Avui: {name}', { name: tr(n.name) })), ` ${tr(n.desc)}`);
+    }
     if (open && d.well) tx.append(el('div', 'record', save.rec.pou ? T('Rècord: tram {n}', { n: save.rec.pou }) : 'Un cofre a cada tram.'));
     card.append(art, tx);
     if (open) {
       const row = el('div', 'peu');
-      // Dificultats: la normal i, un cop vençut, la versió fosca
-      const level = (n, label, free) => {
-        const b = el('button', `nivel${n ? ' fosc' : ''}${picked && save.level === n ? ' actiu' : ''}`);
+      // Les quatre dificultats: cada una s'obre vencent el mapa en l'anterior
+      const pickLevel = (n) => {
+        const b = el('button', `nivel n${n}${picked && save.level === n ? ' actiu' : ''}`);
+        const free = won >= n;
         b.type = 'button';
+        b.dataset.nivell = String(n);
         b.setAttribute('aria-pressed', String(picked && save.level === n));
-        if (free) b.append(el('span', null, label));
-        else b.append(iconEl('lock', 14), el('span', null, label));
+        b.setAttribute('aria-label', tr(LEVELS[n].name));
+        if (!free) b.append(iconEl('lock', 13));
+        b.append(el('span', null, LEVELS[n].name));
+        if (won > n) b.append(iconEl('check', 12));
         b.disabled = !free;
         b.addEventListener('click', () => {
           A.play('tab');
@@ -86,9 +98,38 @@ function places(c, mode) {
         });
         return b;
       };
+      if (d.mine) {
+        // El premi: es tria abans d'entrar
+        const tabs = el('div', 'nivells vetes');
+        for (const v of COFRES.VETES) {
+          const on = COFRES.veta(save).id === v.id;
+          const b = el('button', `nivel${on ? ' actiu' : ''}`);
+          b.type = 'button';
+          b.dataset.veta = v.id;
+          b.setAttribute('aria-pressed', String(on));
+          b.disabled = done;
+          b.append(prizeEl(v.prize, 16));
+          b.addEventListener('click', () => {
+            A.play('tab');
+            META.setDungeon(save, i);
+            save.mina.pick = v.id;
+            c.o.onChange('dungeon', i);
+            hubRefresh();
+          });
+          tabs.append(b);
+        }
+        card.append(tabs);
+        row.append(el('div', 'desc avisnivell', done ? 'Feta. Demà n’hi haurà una altra.' : 'Tria el premi. Es cobra un cop al dia.'));
+      }
       if (d.well) row.append(from(false, 'Tram 1', true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
-      else if (!d.vigil) row.append(level(0, 'Normal', true), level(1, 'Fosca', won > 0));
-      else row.append(level(0, 'Normal', true));
+      if (!d.at) {
+        const tabs = el('div', 'nivells');
+        LEVELS.forEach((_, n) => tabs.append(pickLevel(n)));
+        card.append(tabs);
+        const info = META.levelInfo(i, level);
+        const say = level ? `${tr(info.rule)} ${T('+{n} % de vida i +{m} % d’espurnes i vidres.', { n: info.hp, m: info.sparks })}${info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : ''}` : won > 0 ? 'Vençut. Prova’l en una dificultat més alta.' : 'El primer cop que el vencis, un cofre d’or.';
+        row.append(el('div', `desc avisnivell n${level}`, say));
+      }
       const go = button('Entra', () => {
         if (!picked) {
           META.setDungeon(save, i);
@@ -99,10 +140,6 @@ function places(c, mode) {
       row.append(go);
       card.append(row);
       if (d.well && picked && META.wellFrom(save)) tx.append(el('div', 'desc', 'Comences amb relíquies i or.'));
-      if (dark) {
-        const info = META.darkInfo(i);
-        tx.append(el('div', 'desc avisfosc', T('Més enemics, amb +{n} % de vida.', { n: info.hp }) + (info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : '') + ` ${T('+{n} % d’espurnes', { n: info.sparks })}.`));
-      }
     }
     list.append(card);
   });
