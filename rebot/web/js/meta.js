@@ -1,6 +1,6 @@
 // meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
-import { DUNGEONS, RULES, levelPlus } from './run.js';
+import { DUNGEONS, RULES, NIGHT, levelPlus } from './run.js';
 import { HERO_MAX, XP_MAX, levelOf as heroLevelOf, rewardAt, xpOf, xpForLevel } from './herois.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
@@ -26,7 +26,7 @@ export function newSave() {
   // xp: experiència de cada heroi (el seu nivell propi)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // dex: enemics trobats (amb els vençuts de cada un) i relíquies agafades; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, rec: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -55,15 +55,16 @@ export function normalize(raw) {
   s.tutor = raw.tutor === true || num(raw.stats && raw.stats.runs) > 0;
   s.dex = normalizeDex(raw.dex);
   for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
+  if (raw.rec && num(raw.rec.vetlla)) s.rec.vetlla = Math.min(NIGHT, num(raw.rec.vetlla));
   for (const d of DUNGEONS) {
     const n = Math.min(2, num(raw.won && raw.won[d.id]));
     if (n) s.won[d.id] = n;
   }
   // Desats d'abans dels calabossos: tenir oberta alguna fondària vol dir haver vençut la Baixada
   if (num(raw.depth) > 0) s.won.baixada = Math.max(s.won.baixada || 0, num(raw.stats && raw.stats.fons) > 0 ? 2 : 1);
+  for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
   setDungeon(s, num(raw.dungeon));
   setLevel(s, raw.won ? num(raw.level) : 0);
-  for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
   for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean' && typeof s.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
   // idioma: 'ca', 'es' o 'en'; si no s'ha triat mai, el del telèfon
   if (raw.opts && ['ca', 'es', 'en'].includes(raw.opts.idioma)) s.opts.idioma = raw.opts.idioma;
@@ -165,7 +166,9 @@ export const affordable = (save) =>
 
 // Calabossos: cada un s'obre en vèncer l'anterior, i la seva versió fosca, en vèncer-lo a ell
 export const wonAt = (save, i) => save.won[DUNGEONS[i].id] || 0;
-export const isOpen = (save, i) => i === 0 || wonAt(save, i - 1) > 0;
+// La Vetlla és un mode a part: s'obre en vèncer el primer cap, i no va a la cua dels calabossos
+export const VIGIL_AT = 6; // sales seguides que cal haver passat en una partida
+export const isOpen = (save, i) => (DUNGEONS[i].vigil ? save.stats.deepest >= VIGIL_AT || save.stats.wins > 0 : i === 0 || wonAt(save, i - 1) > 0);
 export function setDungeon(save, i) {
   if (!DUNGEONS[i] || !isOpen(save, i)) return false;
   save.dungeon = i;
@@ -181,7 +184,8 @@ export function setLevel(save, n) {
 export function opens(save, run) {
   const i = run.dungeon || 0;
   if (!run.won || wonAt(save, i)) return null;
-  return { next: DUNGEONS[i + 1] || null, dark: true };
+  const next = DUNGEONS[i + 1];
+  return { next: (next && !next.vigil && next) || null, dark: true };
 }
 // Què canvia a la versió fosca d'un calabós, per explicar-ho al campament
 export function darkInfo(i) {
@@ -204,6 +208,8 @@ export function bankRun(save, run, sparks) {
     // El següent queda triat per a la propera partida
     if (open && open.next) setDungeon(save, (run.dungeon || 0) + 1);
   }
+  // Rècord de la Vetlla: hores aguantades
+  if (run.hours) save.rec[DUNGEONS[run.dungeon].id] = Math.max(save.rec[DUNGEONS[run.dungeon].id] || 0, run.hours);
   save.sparks += sparks;
   const st = save.stats;
   st.runs++;

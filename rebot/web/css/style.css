@@ -779,6 +779,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .calabos .tx b { font-family: 'Caveat Brush', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21 * var(--t, 1)); line-height: 1; color: var(--text); }
 .calabos .tx span { font-size: calc(var(--u) * 11 * var(--t, 1)); line-height: 1.25; color: #a9a39a; }
 /* Tancat: s'apaga el text, no les fletxes */
+.calabos .tx .record { color: #ffcf8a; }
 .calabos.tancat .tx { opacity: 0.6; }
 .calabos .fosc {
   align-self: center;

@@ -176,6 +176,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       if (process.env.DEBUG) console.log(JSON.stringify({ seed, shape: r.spec.shape, hero: [s.hero.x, s.hero.y, s.hero.r, s.hero.atk], enemies: s.enemies.filter((e) => e.alive).map((e) => [e.type, e.trait, Math.round(e.x), Math.round(e.y), e.hp, e.maxHp, e.intent.kind]), props: s.props.filter((q) => q.alive).map((q) => [q.type, q.x, q.y, q.r]), hazards: s.hazards.length }));
       break;
     }
+    if (RUN.isVigil(run) && r.kind !== 'botiga') out.hours = run.hours = RUN.hourOf(run);
     // Recompenses (a les sales de repte, només si s'ha complert la condició)
     out.kinds[r.kind] = (out.kinds[r.kind] || 0) + 1;
     const ch = r.spec.challenge;
@@ -243,6 +244,12 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     if (r.last) {
       out.won = true;
       break;
+    }
+    // La Vetlla: la següent hora comença tota sola
+    if (r.auto) {
+      sync();
+      kind = 'hora';
+      continue;
     }
     // Abans de baixar a una altra zona, el pacte (o.pacts: 'sempre' en tria un a l'atzar; un nom, aquell; sense res, cap)
     if (r.kind === 'cap' && o.pacts && s.doors.some((d) => d.kind === 'next')) {

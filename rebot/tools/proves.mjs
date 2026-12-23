@@ -685,7 +685,7 @@ test('cada esdeveniment té un sol cas a la pantalla i al so', () => {
 
 test('cada cap té la seva manera d’entrar a la sala', () => {
   const ways = ['cau', 'brota', 'foc', 'vidre', 'fosca'];
-  for (const d of RUN.DUNGEONS) for (const z of d.zones) assert.ok(ways.includes(ENEMIES[z.boss].entry), z.boss);
+  for (const d of RUN.DUNGEONS) for (const z of d.zones) for (const b of z.bosses || [z.boss]) assert.ok(ways.includes(ENEMIES[b].entry), b);
   assert.ok(ways.includes(ENEMIES[RUN.DEEP.boss].entry));
 });
 
@@ -763,8 +763,106 @@ test('com més avall, abans arriben els enemics; els caps finals van al seu ritm
   for (const d of RUN.DUNGEONS) d.zones.forEach((z, i) => assert.ok(z.hit.pace >= 1 && (!i || z.hit.pace > d.zones[i - 1].hit.pace), z.name));
 });
 
+// ---------- La Vetlla ----------
+const VET = RUN.DUNGEONS.findIndex((d) => d.vigil);
+const vigilAt = (seed, zone, step, kind, o = {}) => {
+  const run = RUN.newRun(seed, 'fanaler', {}, o.level || 0, 1, false, VET);
+  run.zone = zone;
+  run.step = step - 1;
+  return [run, RUN.enterRoom(run, kind, o)];
+};
+
+test('la Vetlla: totes les hores al mateix lloc, amb el foc al mig, i cada hora més plena', () => {
+  let last = 0;
+  let floor = null;
+  for (let z = 0; z < 3; z++) {
+    for (let step = 1; step < 4; step++) {
+      const [run, r] = vigilAt(9, z, step, 'hora');
+      assert.equal(RUN.hourOf(run), z * 4 + step);
+      const rocks = JSON.stringify(r.spec.props.filter((p) => p.type === 'roca'));
+      if (floor === null) floor = rocks;
+      assert.equal(rocks, floor, 'les pedres no es mouen');
+      assert.ok(r.spec.props.some((p) => p.type === 'foc_viu'));
+      assert.ok(r.spec.horde.left.length > last || step === 1, 'cada hora n’hi ha d’haver més');
+      last = r.spec.horde.left.length;
+      assert.equal(r.auto, step < 3);
+      assert.deepEqual(r.spec.doors.map((d) => d.kind), step < 3 ? [] : ['cap']);
+    }
+  }
+  // Més enemics que a cap sala normal, i més fluixos
+  assert.ok(last >= 20);
+});
+
+test('la Vetlla: els que arriben s’anuncien un torn abans, mai a sobre de l’heroi, i l’hora no s’acaba fins que no en queda cap', () => {
+  const [, r] = vigilAt(5, 0, 1, 'hora');
+  const s = createRoom(r.spec);
+  s.hero.hp = s.hero.maxHp = 900;
+  const total = r.spec.horde.left.length;
+  let seen = s.enemies.length;
+  assert.equal(seen, r.spec.horde.first);
+  for (let n = 0; n < 60 && s.phase === 'aim'; n++) {
+    const marks = s.horde.marks.length;
+    for (const m of s.horde.marks) assert.ok(Math.hypot(m.x - s.hero.x, m.y - s.hero.y) > 20, 'anunciat massa a prop');
+    const ids = new Set(s.enemies.map((e) => e.id));
+    for (const e of s.enemies) e.hp = 1;
+    // Una volta per la sala que els va tombant
+    shoot(s, n * 2.4, 1);
+    const fresh = s.enemies.filter((e) => !ids.has(e.id)).length;
+    assert.ok(fresh <= marks, 'n’ha sortit un que no s’havia anunciat');
+    seen += fresh;
+    assert.ok(s.enemies.filter((e) => e.alive).length <= s.horde.cap + 1);
+  }
+  assert.equal(s.phase, 'clear', 'l’hora s’ha d’acabar');
+  assert.equal(s.horde.left.length + s.horde.marks.length, 0);
+  assert.equal(seen, total, 'n’han de sortir tots');
+});
+
+test('el foc de la Vetlla: qui el toca pica més fort en aquell llançament, i la punteria ho compta', () => {
+  const at = (props) => {
+    const s = room({ start: [89, 200], props, enemies: [{ type: 'rata', x: 89, y: 240, hp: 900 }] });
+    const pv = preview(s, UP, 1);
+    launch(s, UP, 1);
+    settle(s);
+    return { dmg: 900 - (s.enemies[0] ? s.enemies[0].hp : 0), heat: s.shot && s.shot.heat, pv };
+  };
+  const cold = at([{ type: 'roca', x: 89, y: 160 }]);
+  const hot = at([{ type: 'foc_viu', x: 89, y: 160 }]);
+  assert.ok(hot.heat && !cold.heat);
+  assert.ok(hot.dmg > cold.dmg * 1.3, `${hot.dmg} davant de ${cold.dmg}`);
+  if (cold.pv.hit && cold.pv.hit.dmg && hot.pv.hit && hot.pv.hit.dmg) assert.ok(hot.pv.hit.dmg > cold.pv.hit.dmg * 1.3);
+});
+
+test('la Vetlla no va a la cua dels calabossos: s’obre a part, no hi obre res i guarda el rècord', () => {
+  const save = META.newSave();
+  assert.equal(META.isOpen(save, VET), false);
+  save.stats.deepest = META.VIGIL_AT;
+  assert.equal(META.isOpen(save, VET), true);
+  const run = RUN.newRun(3, 'fanaler', {}, 0, 1, false, VET);
+  run.hours = 7;
+  META.bankRun(save, run, 10);
+  assert.equal(save.rec.vetlla, 7);
+  run.hours = 4;
+  META.bankRun(save, run, 10);
+  assert.equal(save.rec.vetlla, 7, 'el rècord no baixa');
+  save.dungeon = VET;
+  const back = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.equal(back.rec.vetlla, 7);
+  assert.equal(back.dungeon, VET);
+  // Vèncer la Torre no diu que s'hagi obert la Vetlla
+  assert.equal(META.opens(META.newSave(), { won: true, dungeon: VET - 1 }).next, null);
+  // Els caps canvien d'una nit a l'altra, però dins d'una nit són sempre els mateixos
+  const kings = new Set();
+  for (let seed = 1; seed < 30; seed++) {
+    const n = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, VET);
+    assert.equal(RUN.zonesOf(n).map((x) => x.boss).join(), RUN.zonesOf(n).map((x) => x.boss).join());
+    kings.add(RUN.zonesOf(n).map((x) => x.boss).join());
+  }
+  assert.ok(kings.size >= 5);
+});
+
 test('els grups pensats: surten sovint, sencers, i mai a la primera sala', () => {
   for (const [k, d] of RUN.DUNGEONS.entries()) {
+    if (d.vigil) continue;
     for (let z = 0; z < d.zones.length; z++) {
       const zone = d.zones[z];
       for (const q of zone.squads) for (const t of q) assert.ok(ENEMIES[t], t);

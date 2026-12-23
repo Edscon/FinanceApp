@@ -117,6 +117,10 @@ export function createRoom(spec) {
     s.hazards.push({ kind: t.kind, shape: 'circle', x: t.x, y: t.y, r: t.r || d.r, dmg: d.dmg, hurts: d.hurts, period: d.period, phase: t.phase || 0, turn: d.turn ? d.turn * (t.dir || 1) : 0, hot: !!d.hot, perm: true, seed: t.seed || 0 });
   }
   for (const e of spec.enemies || []) spawn(s, e.type, e.x, e.y, e);
+  if (spec.horde) {
+    s.horde = { n: 2, cap: 8, ...spec.horde, left: spec.horde.left.slice(), marks: [] };
+    for (let i = 0; i < (spec.horde.first || 0) && s.horde.left.length; i++) turnUp(s, 72);
+  }
   planAll(s);
   if (!s.enemies.length) {
     s.phase = 'clear';
@@ -880,6 +884,11 @@ function stepFlight(s, dt) {
           if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
           // Fanal: tocar-lo l'encén (o el torna a carregar)
           if (d.lamp && c.v > 20) kindle(s, p);
+          // El foc de la Vetlla: s'escalfa per a la resta del llançament
+          if (d.heat && c.v > 20 && !sh.heat && !sh.free) {
+            sh.heat = true;
+            emit(s, { t: 'heat', id: p.id, x: h.x, y: h.y });
+          }
           // Contrapès: baixa. Quan tots són avall, el Gran Rellotge s'atura
           if (d.weight && c.v > 20 && !p.down) lower(s, p);
           if (d.thorn && c.v > 20 && !sh.free && p.pricked !== s.stats.shots) {
@@ -1116,12 +1125,15 @@ function contacts(s, sp) {
   }
 }
 
+// Escalfat pel foc de la Vetlla: el mal dels cops es multiplica per això
+export const HEAT = 1.5;
 export function heroDmg(s, e, rebots = s.shot.rebots, first = s.shot.first) {
   const h = s.hero;
   let d = (h.atk + (s.shot ? s.mods.streak * s.shot.kills : 0)) * s.mods.atkMul * mult(rebots, s.mods.comboStep);
   if (first) d *= s.mods.first;
   if (s.turn === 1) d *= s.mods.opener;
   if (e.stun > 0) d *= s.mods.stunBonus;
+  if (s.shot && s.shot.heat) d *= HEAT;
   if (h.hp <= 2) d *= s.mods.lastStand;
   if (s.shot) s.shot.first = false;
   d *= ENEMIES[e.type].armor || 1;
@@ -1227,7 +1239,7 @@ function endFlight(s) {
   emit(s, { t: 'land', x: s.hero.x, y: s.hero.y, rebots: sh.rebots, hits: sh.hits, dmg: sh.dmg, kills: sh.kills, through: sh.through });
   if (!sh.free) orbit(s);
   sweep(s);
-  if (!s.enemies.length) {
+  if (!s.enemies.length && !coming(s)) {
     const first = !s.cleared;
     s.cleared = true;
     s.phase = 'clear';
@@ -1310,7 +1322,7 @@ function stepEnemy(s, dt) {
     sweep(s);
     s.ep = null;
     s.turn++;
-    if (!s.enemies.length) {
+    if (!s.enemies.length && !coming(s)) {
       s.cleared = true;
       s.phase = 'clear';
       heal(s, s.mods.healClear);
@@ -1370,7 +1382,58 @@ function widen(z, k) {
   else if (z.shape === 'band' && z.hw < 60) z.hw *= k;
 }
 
+// ---------- Onades (la Vetlla) ----------
+// `s.horde`: els que falten per arribar (`left`), quants n'arriben per torn (`n`), quants n'hi pot haver alhora (`cap`)
+// i els llocs ja anunciats a terra (`marks`), on surten el torn següent.
+
+// Lloc lliure per a un que arriba: lluny de l'heroi i, si pot ser, a la vora de la sala
+function berth(s, r, far) {
+  const h = s.hero;
+  for (let k = 0; k < 40; k++) {
+    const edge = rand(s) < 0.75;
+    const side = Math.floor(rand(s) * 3);
+    const x = edge && side < 2 ? (side ? RW - r - 5 : r + 5) : r + 6 + rand(s) * (RW - 2 * r - 12);
+    const y = edge && side === 2 ? r + 6 : r + 6 + rand(s) * (RH - 2 * r - 12);
+    if (hyp(x - h.x, y - h.y) < far * (k < 30 ? 1 : 0.6)) continue;
+    if ((s.horde.marks || []).some((m) => hyp(x - m.x, y - m.y) < r + 12)) continue;
+    if (free(s, { r, fly: false, hot: false }, x, y)) return [Math.round(x), Math.round(y)];
+  }
+  return null;
+}
+function turnUp(s, far, mark = null) {
+  const o = mark || s.horde.left[0];
+  const at = mark ? spot(s, { ...ENEMIES[o.type], x: o.x, y: o.y }, o.x, o.y) || berth(s, ENEMIES[o.type].r, 40) : berth(s, ENEMIES[o.type].r, far);
+  if (!at) return false;
+  if (!mark) s.horde.left.shift();
+  const e = spawn(s, o.type, at[0], at[1], { hp: o.hp, trait: o.trait });
+  // Només els primers de cada hora porten or: si no, la nit seria una mina
+  e.poor = !!mark;
+  return true;
+}
+// En acabar el torn dels enemics: surten els anunciats i s'anuncien els següents
+function tide(s) {
+  const w = s.horde;
+  if (!w) return;
+  const come = w.marks;
+  w.marks = [];
+  for (const m of come) if (!turnUp(s, 40, m)) w.left.unshift(m);
+  const alive = s.enemies.filter((e) => e.alive).length;
+  // Si en queden pocs, els que falten s'afanyen
+  let n = Math.min(w.n + (alive <= 2 ? 2 : 0), w.cap - alive, w.left.length);
+  while (n-- > 0) {
+    const o = w.left[0];
+    const at = berth(s, ENEMIES[o.type].r, 46);
+    if (!at) break;
+    w.left.shift();
+    w.marks.push({ ...o, x: at[0], y: at[1] });
+    emit(s, { t: 'omen', x: at[0], y: at[1] });
+  }
+}
+// Encara n'ha de venir algun?
+const coming = (s) => !!s.horde && s.horde.left.length + s.horde.marks.length > 0;
+
 function planAll(s) {
+  tide(s);
   backup(s, api);
   for (const e of s.enemies) {
     if (!e.alive) continue;
@@ -1444,6 +1507,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
   let bounces = 0;
   let hit = null;
   let stopped = false;
+  let heat = false; // ha tocat el foc pel camí?
   const kindled = []; // fanals que aquest llançament encendrà pel camí
   for (let i = 0; i < 1400; i++) {
     const sp = slow(b, P.decel * s.mods.decel * (inMud(s, b.x, b.y) ? P.mud : 1), P.drag, DT);
@@ -1480,6 +1544,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       else if (d.thorn && !s.cleared) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r, bad: true };
       else {
         if (d.lamp && c.v > 20) kindled.push(q);
+        if (d.heat && c.v > 20) heat = true;
         if (d.bump && c.v > 20) {
           const sp2 = hyp(b.vx, b.vy);
           const want = Math.min(Math.max(sp2 + d.bump * 0.5, d.bump * 1.6), P.v0 * 1.05);
@@ -1497,7 +1562,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
         if (!e.alive) continue;
         const d = hyp(b.x - e.x, b.y - e.y) || 0.001;
         if (d < b.r + e.r) {
-          const raw = heroDmg({ hero: h, mods: s.mods, shot: null, turn: s.turn }, e, bounces + s.mods.comboStart + (s.carry || 0), first);
+          const raw = Math.round(heroDmg({ hero: h, mods: s.mods, shot: null, turn: s.turn }, e, bounces + s.mods.comboStart + (s.carry || 0), first) * (heat ? HEAT : 1));
           // De cara al mirall només n'entra una part
           const glance = glances(e, (b.x - e.x) / d, (b.y - e.y) / d);
           const dmg = shielded(s, e, glance ? Math.max(1, Math.round(raw * ENEMIES[e.type].front)) : raw, kindled);

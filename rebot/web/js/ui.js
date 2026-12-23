@@ -5,7 +5,7 @@ import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, s
 import { SPRITES, PORTRAIT, portrait } from './art.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
-import { DUNGEONS } from './run.js';
+import { DUNGEONS, NIGHT } from './run.js';
 import * as CODEX from './codex.js';
 import { gains } from './herois.js';
 import * as A from './audio.js';
@@ -720,12 +720,14 @@ function dungeonPicker(c) {
   };
   const tx = el('div', 'tx');
   tx.append(el('b', null, d.name));
-  if (!open) tx.append(el('span', null, T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })));
+  if (!open && d.vigil) tx.append(el('span', null, 'Tancat. Venç el primer cap d’una partida per obrir-la.'));
+  else if (!open) tx.append(el('span', null, T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })));
   else if (dark) {
     const info = META.darkInfo(i);
     tx.append(el('span', null, T('Més enemics, amb +{n} % de vida.', { n: info.hp })));
     if (info.deep) tx.append(el('span', null, 'Hi ha un cap amagat al fons.'));
   } else tx.append(el('span', null, d.desc));
+  if (open && d.vigil && save.rec.vetlla) tx.append(el('span', 'record', T('Rècord: {n} hores de {total}', { n: save.rec.vetlla, total: NIGHT })));
   if (won) {
     const b = el('button', `fosc${dark ? ' actiu' : ''}`);
     b.type = 'button';
@@ -752,6 +754,7 @@ function hubRefresh(flash = null) {
   if (!c.counting) c.count.textContent = String(save.sparks);
   for (const [name, b] of Object.entries(c.tabs)) b.classList.toggle('actiu', c.tab === name);
   c.node.classList.toggle('panell', !!c.tab);
+  c.go.querySelector('span').textContent = tr(DUNGEONS[save.dungeon].go);
   c.book.classList.toggle('actiu', c.tab === 'codex');
   c.book.classList.toggle('pendent', CODEX.claimable(save) > 0);
   const keep = c.list && c.kept === `${c.tab}/${c.sub}` ? c.list.scrollTop : 0;
@@ -978,7 +981,7 @@ export function hub(o) {
   root().append(node);
   void node.offsetWidth;
   node.classList.add('on');
-  camp = { node, o, mid, count, chip, tabs, book, tab: null, sub: 'enemics', list: null, leaving: false, counting: o.gained > 0 };
+  camp = { node, o, mid, count, chip, go, tabs, book, tab: null, sub: 'enemics', list: null, leaving: false, counting: o.gained > 0 };
   hubRefresh();
   // Les espurnes de l'última partida es compten a la vista
   if (o.gained > 0) {
@@ -1303,6 +1306,6 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, m
     fn();
   };
   body.append(button('Torna al campament', leave(onDone)));
-  if (onAgain) body.append(button('Torna a baixar', leave(onAgain), 'fluix'));
+  if (onAgain) body.append(button('Torna-hi', leave(onAgain), 'fluix'));
   show(body, 'fosc');
 }

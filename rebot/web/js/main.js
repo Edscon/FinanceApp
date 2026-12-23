@@ -103,7 +103,7 @@ function campRoom() {
     start: CAMP.start.slice(),
     hero: { type: save.hero, hp, maxHp: hp, atk: h.atk + m.atk + gn.atk, speed: h.speed, rank: gn.rank },
     mods: computeMods([], h.mods, ...gn.mods, { add: { aim: m.aim } }),
-    doors: [{ x: RW / 2, kind: 'next' }],
+    doors: [{ x: RW / 2, kind: 'next', name: RUN.DUNGEONS[save.dungeon].gate }],
     props: [
       ...CAMP_PROPS.map(([type, fx, fy]) => ({ type, x: at(fx, fy)[0], y: at(fx, fy)[1] })),
       { type: 'foguera', x: CAMP.fire[0], y: CAMP.fire[1] },
@@ -151,6 +151,7 @@ function openCamp(gained = 0) {
     onChange: (kind) => {
       SAVE.store(save);
       if (kind === 'alt') A.play('pick');
+      if (kind === 'dungeon' && g.s.doors[0]) g.s.doors[0].name = RUN.DUNGEONS[save.dungeon].gate;
       if (kind !== 'hero') return;
       campRoom();
       const h = g.s.hero;
@@ -177,7 +178,8 @@ function openSettings() {
       ['Victòries', st.wins],
       ['Enemics vençuts', st.kills],
       ['Millor ratxa de rebots', st.best],
-      ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => save.won[d.id]).length}/${RUN.DUNGEONS.length}`]] : []),
+      ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => !d.vigil && save.won[d.id]).length}/${RUN.DUNGEONS.filter((d) => !d.vigil).length}`]] : []),
+      ...(save.rec.vetlla ? [['Rècord de la Vetlla (hores)', `${save.rec.vetlla}/${RUN.NIGHT}`]] : []),
       ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
     ],
     onTutor: () => {
@@ -303,8 +305,8 @@ function startRun() {
   enter(kind, test);
 }
 
-function enter(kind, test = false) {
-  const o = {};
+function enter(kind, test = false, at = null) {
+  const o = { at };
   // ?enemics=rata,guardia:1 → només aquests enemics; el número de després dels dos punts és el màxim per sala
   if (test && q.get('enemics')) o.pool = q.get('enemics').split(',').map((t) => [t.split(':')[0], 1, +t.split(':')[1] || 0]);
   if (test && q.get('n')) o.count = +q.get('n');
@@ -347,10 +349,13 @@ function enter(kind, test = false) {
   g.exiting = null;
   g.gate = s.cleared ? 1 : 0;
   g.intro = s.enemies.some((e) => e.boss) && !s.cleared ? { t: 0, done: false } : null;
-  g.fade = 1;
+  // D'hora en hora, a la Vetlla, no s'apaga res: la nit continua
+  g.fade = at ? 0 : 1;
   g.iris = { x: s.hero.x, y: s.hero.y - 8 };
   const pact = RUN.PACTS[run.pact];
   g.label = run.level ? T('{zona} · versió fosca', { zona: r.zone.name }) : r.zone.name;
+  const night = RUN.isVigil(run) && r.kind !== 'botiga' ? T('Hora {n} de {total}', { n: RUN.hourOf(run), total: RUN.NIGHT }) : '';
+  if (night) g.label = `${I18N.tr(r.zone.name)} · ${night}`;
   g.pact = pact ? pact.name : '';
   g.banner = null;
   g.told = {};
@@ -385,7 +390,8 @@ function enter(kind, test = false) {
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
-  setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
+  if (night && r.kind === 'hora' && run.step > 1) g.banner = { text: night, sub: '', t: 0, dur: 1.3, color: PAL.bone };
+  setRoom(v, { seed: RUN.isVigil(run) ? run.seed % 100000 : r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
   FX.ring(g.fx, s.hero.x, s.hero.y, 3, 18, PAL.spirit, 0.45, 1.2);
@@ -405,7 +411,7 @@ function resumeRun(snap) {
   timers.length = 0;
   busy = 0;
   enter(snap.kind);
-  if (g.room.kind !== 'cap') g.banner = { text: 'Partida represa', sub: T('{zona} · sala {n} de {total}', { zona: g.room.zone.name, n: run.step, total: RUN.ZONE_LEN }), t: 0, dur: 1.8, color: PAL.bone };
+  if (g.room.kind !== 'cap') g.banner = { text: 'Partida represa', sub: T('{zona} · sala {n} de {total}', { zona: g.room.zone.name, n: run.step, total: RUN.lenOf(run) }), t: 0, dur: 1.8, color: PAL.bone };
 }
 
 // Passa a la partida el que ha canviat a la sala
@@ -520,6 +526,9 @@ function openShop() {
   });
 }
 
+// És una hora de la Vetlla (el Mercader no compta)?
+const onVigil = () => RUN.isVigil(run) && g.room.kind !== 'botiga';
+
 function finish(won, quit = false) {
   run.won = won;
   run.over = true;
@@ -529,6 +538,8 @@ function finish(won, quit = false) {
   const zone = RUN.zonesOf(run)[run.zone];
   const sparks = RUN.payout(run);
   const opened = META.opens(save, run);
+  const vigil = RUN.isVigil(run);
+  const record = vigil && (run.hours || 0) > (save.rec.vetlla || 0);
   META.bankRun(save, run, sparks);
   // L'heroi amb què has jugat guanya experiència, fins i tot si has caigut
   const xp = META.bankXp(save, run);
@@ -537,13 +548,13 @@ function finish(won, quit = false) {
   SAVE.store(save);
   UI.ending({
     won,
-    title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
-    sub: won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} en la versió fosca.', { name: I18N.tr(RUN.dungeonOf(run).to) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
-    note: opened ? (opened.next ? T('S’ha obert {name}, i també la versió fosca del calabós que acabes de vèncer.', { name: I18N.tr(opened.next.to) }) : 'S’ha obert la versió fosca d’aquest calabós.') : null,
+    title: won ? (vigil ? 'S’ha fet de dia' : 'Has vençut') : quit ? 'Retirada' : 'Has caigut',
+    sub: vigil ? (won ? 'Has aguantat tota la nit vora el foc.' : T('Has aguantat {n} hores de {total}.', { n: run.hours || 0, total: RUN.NIGHT })) : won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} en la versió fosca.', { name: I18N.tr(RUN.dungeonOf(run).to) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
+    note: record ? 'Rècord nou!' : opened ? (opened.next ? T('S’ha obert {name}, i també la versió fosca del calabós que acabes de vèncer.', { name: I18N.tr(opened.next.to) }) : 'S’ha obert la versió fosca d’aquest calabós.') : null,
     hero: run.hero,
-    path: { zones: RUN.zonesOf(run).map((z) => z.name), len: RUN.ZONE_LEN, zone: run.zone, step: run.step, deep: run.deep ? 'Fons' : null },
+    path: { zones: RUN.zonesOf(run).map((z) => z.name), len: RUN.lenOf(run), zone: run.zone, step: run.step, deep: run.deep ? 'Fons' : null },
     stats: [
-      [run.rooms - (won ? 0 : 1), 'sales'],
+      vigil ? [run.hours || 0, 'hores'] : [run.rooms - (won ? 0 : 1), 'sales'],
       [run.kills, 'enemics'],
       [run.best, 'millor ratxa'],
       [run.earned, 'or'],
@@ -1129,6 +1140,13 @@ function onEvent(ev) {
     case 'wheel':
       FX.ring(fx, ev.x, ev.y, 6, ev.r, '#ffd890', 0.24, 1);
       break;
+    case 'heat':
+      // El foc de la Vetlla: l'heroi en surt encès
+      FX.ring(fx, ev.x, ev.y, 3, 22, '#ffb35a', 0.35, 1.8);
+      FX.sparks(fx, ev.x, ev.y, 12, '#ffd08a', 120);
+      if (!g.told.heat) FX.num(fx, ev.x, ev.y - 20, 'Escalfat!', '#ffb35a', 7);
+      g.told.heat = true;
+      break;
     case 'stuck':
       // Enganxat a la teranyina: s'esquinça i l'heroi queda clavat al mig
       FX.ring(fx, ev.x, ev.y, 4, ev.r + 8, '#dee6f2', 0.35, 1.6);
@@ -1289,6 +1307,7 @@ function onEvent(ev) {
       break;
     case 'clear': {
       slowmo = 0.5;
+      if (onVigil()) run.hours = RUN.hourOf(run);
       if (g.room.kind === 'cap') A.music(g.room.zone.theme, false);
       if (g.room.last) {
         g.banner = { text: 'Has vençut', t: 0, dur: 2, color: PAL.gold };
@@ -1299,7 +1318,7 @@ function onEvent(ev) {
         });
         break;
       }
-      g.banner = { text: 'Sala neta', t: 0, dur: 1.15, color: PAL.spiritHot };
+      g.banner = { text: onVigil() ? 'Una hora menys' : 'Sala neta', t: 0, dur: 1.15, color: PAL.spiritHot };
       // Sala de repte: només hi ha premi si s'ha complert la condició
       let won = true;
       if (g.challenge) {
@@ -1641,6 +1660,15 @@ function tick(dt) {
   const open = g.s.cleared && busy === 0 && !UI.isOpen() ? 1 : 0;
   g.gate += Math.max(-dt / 0.3, Math.min(dt / 0.45, open - g.gate));
   if (g.mode === 'camp') campTick(dt);
+  // Entre hora i hora de la Vetlla no hi ha portes: triada la relíquia, la següent comença sola
+  if (g.mode === 'run' && g.room.auto && g.s.cleared && g.s.phase === 'clear' && busy === 0 && !UI.isOpen() && !g.exiting && !run.over) {
+    g.restT = (g.restT || 0) + dt;
+    if (g.restT > 0.7) {
+      g.restT = 0;
+      bank(g.s);
+      return enter('hora', false, [g.s.hero.x, g.s.hero.y]);
+    }
+  } else g.restT = 0;
   if (g.exiting && busy === 0 && !UI.isOpen()) {
     g.exiting.t += dt;
     g.fade = Math.min(1, g.exiting.t / 0.3);
@@ -1742,6 +1770,9 @@ async function boot() {
       if (k < i || (k === i && q.get('fosc'))) save.won[d.id] = save.won[d.id] || 1;
     });
     save.stats.runs = save.stats.runs || 1;
+    if (RUN.DUNGEONS[i].vigil) save.stats.deepest = Math.max(save.stats.deepest, META.VIGIL_AT);
+    // ?record=7: hores del rècord de la Vetlla
+    if (q.get('record')) save.rec.vetlla = +q.get('record');
     META.setDungeon(save, i);
     if (q.get('fosc') === 'si') META.setLevel(save, 1);
   }

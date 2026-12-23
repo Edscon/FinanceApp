@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.028",
+ "versio": "0.029",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1170,23 +1170,45 @@
   {
    "nom": "Un segon mode",
    "versio": "0.029",
-   "estat": "en_curs",
-   "resum": "Una manera diferent de jugar, amb molts més enemics.",
+   "estat": "fet",
+   "resum": "La Vetlla: una nit sencera vora el foc, en una sola sala, amb molts més enemics.",
    "fet": [
-    "Decidit com serà: una nit sencera en una sola sala, amb onades cada hora i un cap cada quatre."
+    "Dotze hores seguides al mateix lloc, un prat de nit amb un foc al mig. Triada la relíquia, la següent hora comença sola.",
+    "Els enemics arriben a onades i s'anuncien un torn abans: un parell d'ulls que s'obren a les fosques.",
+    "Tocar el foc t'escalfa: en aquell llançament piques un 50 % més fort.",
+    "Cada quatre hores hi ha un cap final, i a cada nit poden ser uns altres. Després passa el Mercader.",
+    "Rècord propi, que surt al campament, i versió fosca quan l'has acabada.",
+    "S'obre quan vences el primer cap d'una partida.",
+    "Mesurat amb 36 nits automàtiques: qui comença arriba a la tercera hora; amb mitges millores s'arriba a l'alba un 17 % de les vegades, i amb totes, un 75 %."
    ],
-   "falta": [
-    "Onades en una sola sala, cada vegada més plena.",
-    "Rècord propi i recompenses pròpies.",
-    "Res de partida ràpida de 5 minuts."
+   "captures": [
+    {
+     "fitxer": "shots/208-vetlla-hora.jpg",
+     "peu": "La tercera hora: els ulls són els que arribaran el torn següent"
+    },
+    {
+     "fitxer": "shots/209-vetlla-matinada.jpg",
+     "peu": "La matinada, amb la sala plena"
+    },
+    {
+     "fitxer": "shots/210-vetlla-cap.jpg",
+     "peu": "Un cap a mitjanit"
+    },
+    {
+     "fitxer": "shots/207-vetlla-campament.jpg",
+     "peu": "Es tria al campament, i hi ha el rècord"
+    }
    ]
   },
   {
    "nom": "Sales a l'altura dels personatges",
    "versio": "0.030",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Millora de l'art: que el terra, els murs i els objectes tinguin la mateixa qualitat que les il·lustracions.",
-   "inclou": [
+   "fet": [
+    "El prat de la Vetlla, amb herba dibuixada i el foc envoltat de pedres, ja va en aquesta línia."
+   ],
+   "falta": [
     "Terres i murs amb més volum i textura, sense embrutar la lectura.",
     "Objectes redibuixats: pedres, gerres, cofres, cristalls i portes.",
     "Llum que toqui les coses, i més moviment als personatges."

@@ -16,6 +16,8 @@ export const THEMES = {
   taller: { name: 'Taller', floor: '#33291f', floorHi: '#46382a', floorLo: '#221a14', crack: '#120d09', wall: '#5e5044', wallHi: '#7f6b56', wallLo: '#3b3028', out: '#0c0906', mist: '#d8b27a', accent: '#ffc45a' },
   maquina: { name: 'Maquinària', floor: '#23292b', floorHi: '#33403f', floorLo: '#171c1e', crack: '#0a0e0f', wall: '#4a5654', wallHi: '#68797a', wallLo: '#2f3837', out: '#07090a', mist: '#a9c4b4', accent: '#ffc45a' },
   campanar: { name: 'Campanar', floor: '#262c3f', floorHi: '#39425e', floorLo: '#181c2a', crack: '#0b0d15', wall: '#4d5570', wallHi: '#6d7796', wallLo: '#30364a', out: '#06080e', mist: '#a9bcec', accent: '#ffd27a' },
+  // La Vetlla: un prat de nit, amb el foc al mig
+  vetlla: { name: 'La Vetlla', floor: '#222e2f', floorHi: '#31443c', floorLo: '#161e22', crack: '#0a1012', wall: '#48555a', wallHi: '#677880', wallLo: '#2c363b', out: '#070a0c', mist: '#8fb4cf', accent: '#ffb35a', grass: true },
   fons: { name: 'El fons', floor: '#1c1d2a', floorHi: '#2a2c40', floorLo: '#11121b', crack: '#07070c', wall: '#3a3d55', wallHi: '#565a7c', wallLo: '#23253a', out: '#050509', mist: '#8fa6d8', accent: '#8fb4ff' },
   geoda: { name: 'Geoda', floor: '#2b2140', floorHi: '#3d2f5a', floorLo: '#1b1529', crack: '#0f0a18', wall: '#56497a', wallHi: '#7765a3', wallLo: '#352c4f', out: '#0a0710', mist: '#b9a3e8', accent: '#d9a0ff', agate: true },
   brasa: { name: 'Brasa', floor: '#2f2526', floorHi: '#44302c', floorLo: '#1f1718', crack: '#100a0b', wall: '#5a4a4a', wallHi: '#7a5d55', wallLo: '#3a2c2d', out: '#0c0808', mist: '#d98a66', accent: '#ff8a4a' },
@@ -116,6 +118,55 @@ function block(ctx, x, y, w, h, t, R, seed, face) {
   if (R() < 0.14) ink(ctx, curve([[x + w * R(), y + 1], [x + w * R(), y + h * 0.6]], false, 1), { w: 0.3, seed: seed + 1, closed: false, alpha: 0.5 });
 }
 
+// Prat: mates d'herba a tinta, més espesses a les vores, i terra cremada al voltant del foc
+function meadow(ctx, t, seed) {
+  const R = rng(seed + 557);
+  const cx = RW / 2;
+  const cy = RH * 0.5;
+  const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 40);
+  g.addColorStop(0, 'rgba(20,14,12,0.75)');
+  g.addColorStop(0.55, 'rgba(38,28,22,0.45)');
+  g.addColorStop(1, 'rgba(38,28,22,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - 40, cy - 40, 80, 80);
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 150; i++) {
+    const x = R() * RW;
+    const y = R() * RH;
+    const rim = Math.min(x, RW - x, y, RH - y);
+    const fire = Math.hypot(x - cx, y - cy);
+    const tone = R();
+    if (fire < 34 || R() > (rim < 26 ? 0.95 : 0.42)) continue;
+    const n = 2 + Math.floor(R() * 3);
+    const h = 2.6 + R() * 3.4;
+    for (let k = 0; k < n; k++) {
+      const lean = (k - (n - 1) / 2) * 1.5 + (R() - 0.5) * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x + (k - (n - 1) / 2) * 0.7, y);
+      ctx.quadraticCurveTo(x + lean * 0.4, y - h * 0.6, x + lean, y - h * (0.8 + R() * 0.4));
+      ctx.lineWidth = 0.55;
+      // Les que miren al foc, amb un punt de càlid
+      ctx.strokeStyle = fire < 70 && tone < 0.6 ? withAlpha('#8a7448', 0.7) : withAlpha(tone < 0.5 ? t.floorHi : t.crack, 0.75);
+      ctx.stroke();
+    }
+  }
+  // Pedres que tanquen el foc
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + R() * 0.25;
+    const x = cx + Math.cos(a) * (13 + R());
+    const y = cy + 2 + Math.sin(a) * (10 + R());
+    ctx.beginPath();
+    ctx.ellipse(x, y, 2 + R() * 0.8, 1.5 + R() * 0.6, R() * 3, 0, 7);
+    ctx.fillStyle = t.wallLo;
+    ctx.fill();
+    ctx.lineWidth = 0.6;
+    ctx.strokeStyle = 'rgba(8,8,10,0.9)';
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function paintRoom(ctx, theme, seed = 1, o = {}) {
   const t = theme;
   const R = rng(seed);
@@ -200,6 +251,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
     ctx.fill();
   }
   if (t.agate) agate(ctx, t, seed);
+  if (t.grass) meadow(ctx, t, seed);
   // Ombra de les parets cap endins
   const edge = (x0, y0, x1, y1, a) => {
     const g = ctx.createLinearGradient(x0, y0, x1, y1);

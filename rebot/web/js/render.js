@@ -6,7 +6,7 @@ import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT } from './data.js';
 import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P, ORB_R } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
-import { KINDS, ZONE_LEN } from './run.js';
+import { KINDS, ZONE_LEN, lenOf } from './run.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
 
@@ -416,9 +416,9 @@ function doors(v, ctx, g, time) {
       ctx.globalAlpha = (open - 0.6) / 0.4;
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = 'rgba(8,7,10,0.85)';
-      ctx.strokeText(k.name, d.x, 8.4);
+      ctx.strokeText((d.name || k.name), d.x, 8.4);
       ctx.fillStyle = hot ? PAL.spiritHot : withAlpha(PAL.bone, 0.85);
-      ctx.fillText(k.name, d.x, 8.4);
+      ctx.fillText((d.name || k.name), d.x, 8.4);
       ctx.restore();
     }
   }
@@ -659,6 +659,39 @@ function wisp(ctx, x, y, time) {
 // Flames d'un foc que crema a terra
 // El que preparen alguns enemics: on aixecarà un caigut l'Enterramorts i on anirà la teranyina de l'Aranya
 function plots(v, ctx, s, time, boil) {
+  // Els que arribaran el torn següent (la Vetlla): un parell d'ulls que s'obren a les fosques
+  for (const m of (s.horde && s.horde.marks) || []) {
+    const r = ENEMIES[m.type].r;
+    const k = 0.5 + 0.5 * Math.sin(time * 4 + m.x);
+    ctx.save();
+    const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, r * 2);
+    g.addColorStop(0, 'rgba(6,5,9,0.85)');
+    g.addColorStop(0.6, 'rgba(6,5,9,0.6)');
+    g.addColorStop(1, 'rgba(6,5,9,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(m.x - r * 2, m.y - r * 2, r * 4, r * 4);
+    ctx.setLineDash([2, 2.6]);
+    ctx.lineDashOffset = -time * 4;
+    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = withAlpha(PAL.ember, 0.35 + 0.25 * k);
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, r * 1.25, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // De tant en tant fan l'ullet
+    const blink = (time * 0.7 + m.y * 0.13) % 1 > 0.93 ? 0.15 : 1;
+    for (const d of [-1, 1]) {
+      ctx.fillStyle = withAlpha(PAL.ember, 0.95);
+      ctx.beginPath();
+      ctx.ellipse(m.x + d * r * 0.36, m.y, 1.5, 1.15 * blink, d * 0.35, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = withAlpha(PAL.emberHot, 0.95);
+      ctx.beginPath();
+      ctx.ellipse(m.x + d * r * 0.36, m.y, 0.65, 0.6 * blink, 0, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
   for (const e of s.enemies) {
     const it = e.intent;
     if (!e.alive || !it || e.stun > 0) continue;
@@ -1602,7 +1635,7 @@ function hud(v, g) {
     if (run) {
       // Al tutorial, el camí són les seves sales; a la partida, les de la zona, amb el cap al final
       const guide = g.room && g.room.tutor;
-      const len = guide ? g.tutorLen : ZONE_LEN;
+      const len = guide ? g.tutorLen : run ? lenOf(run) : ZONE_LEN;
       const gap = 15 * u;
       const x0 = W / 2 - (gap * (len - 1)) / 2;
       const py = cy + 9 * u;

@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.028';
+export const VERSION = '0.029';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -204,6 +204,8 @@ export const PROPS = {
   esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
   // Campament
   foguera: { sprite: 'foguera', r: 7.5, solid: true, warm: true },
+  // El foc de la Vetlla: qui el toca s'escalfa i, en aquell llançament, pica més fort (vegeu HEAT a sim.js)
+  foc_viu: { sprite: 'foguera', r: 8, solid: true, warm: true, heat: true, bump: 110 },
   tenda: { sprite: 'tenda', r: 12, solid: true },
   tronc: { sprite: 'tronc', r: 7, solid: true },
   caixes: { sprite: 'caixes', r: 9.5, solid: true },
@@ -252,6 +254,7 @@ export const TIPS = {
   roda: 'Les rodes dentades corben el teu camí',
   rellotger: 'Toca els contrapesos per aturar el Gran Rellotge',
   enterramorts: 'L’Enterramorts torna a aixecar els caiguts: comença per ell',
+  foc_viu: 'Toca el foc: en aquell llançament piques més fort',
   aranya: 'Una teranyina t’atura en sec, però es trenca',
   follet: 'El Follet encén el terra allà on t’atures: no hi tornis',
   bessons: 'Toca tots dos bessons en un mateix llançament',

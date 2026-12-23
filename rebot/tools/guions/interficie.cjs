@@ -44,11 +44,11 @@ module.exports = async (page, shot) => {
       consell: document.querySelector('.final .consell')?.textContent || '',
     }));
     must(f.final === 1 && f.trams === 4 && f.aqui === 1 && f.xifres === 4 && f.figura === 1, `el resum no és complet: ${JSON.stringify(f)}`);
-    must(f.botons.join('|') === 'Torna al campament|Torna a baixar', `botons inesperats: ${f.botons}`);
+    must(f.botons.join('|') === 'Torna al campament|Torna-hi', `botons inesperats: ${f.botons}`);
     must(/^\+\d+$/.test(f.espurnes) && f.espurnes !== '+0', `les espurnes no han pujat: ${f.espurnes}`);
     must(f.consell.includes('millora'), 'amb 60 espurnes hauria d’avisar que hi ha una millora a l’abast');
     await shot('47-final.jpg');
-    // «Torna a baixar» comença una partida nova sense passar pel campament
+    // «Torna-hi» comença una partida nova sense passar pel campament
     await page.click('.final .boto.fluix');
     await page.waitForTimeout(1500);
     const s = await R(() => {
