@@ -74,6 +74,7 @@ let slowmo = 0;
 let drag = null;
 let busy = 0; // panells que s'han d'obrir d'aquí a un moment
 let paused = false;
+let blind = false; // les proves llargues avancen sense dibuixar cada fotograma
 let manual = false; // les proves avancen el joc fotograma a fotograma
 const timers = [];
 const log = [];
@@ -1675,7 +1676,7 @@ function tick(dt) {
     timers.splice(i, 1);
     tm.fn();
   }
-  draw(v, g);
+  if (!blind) draw(v, g);
 }
 
 async function boot() {
@@ -1821,13 +1822,20 @@ window.rebot = {
   manual: (m) => {
     manual = m;
   },
-  // Avança n fotogrames, o fins que `until(log)` sigui cert
-  steps: (n, until) => {
-    for (let i = 0; i < n; i++) {
-      tick(1 / 60);
-      if (until && until(log, g.s)) return i;
+  // Avança n fotogrames, o fins que `until(log)` sigui cert. Amb `fast` només es dibuixa l'últim
+  steps: (n, until, fast) => {
+    let i = 0;
+    blind = !!fast;
+    try {
+      for (; i < n; i++) {
+        tick(1 / 60);
+        if (until && until(log, g.s)) break;
+      }
+    } finally {
+      blind = false;
     }
-    return n;
+    if (fast) draw(v, g);
+    return i;
   },
 };
 

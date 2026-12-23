@@ -13,16 +13,16 @@ module.exports = async (page, shot) => {
   const max = +(q.get('torns') || 8);
   await page.waitForTimeout(400);
   await R(() => { window.rebot.manual(true); window.rebot.steps(150); });
-  const turn = () => R(() => {
+  const turn = (fast) => R((f) => {
     const rb = window.rebot;
     // Amb `acaba` es comprova que la sala es pot acabar, no que el bot sobrevisqui
     if (/acaba=1/.test(location.search)) rb.g.s.hero.hp = rb.g.s.hero.maxHp;
     const b = rb.bestShot();
     rb.launch(b.ang, b.p || 1);
-    rb.steps(2400, (log, s) => s.phase === 'aim' || s.phase === 'clear' || s.phase === 'dead');
-    rb.steps(40);
+    rb.steps(2400, (log, s) => s.phase === 'aim' || s.phase === 'clear' || s.phase === 'dead', f);
+    rb.steps(40, null, f);
     return rb.g.s.phase;
-  });
+  }, !!fast);
   const seen = () => R(() => window.rebot.g.s.enemies.filter((e) => e.alive && e.intent && e.stun <= 0).map((e) => e.intent.kind));
   for (let i = 0; i < max; i++) {
     if (!until || (await seen()).includes(until)) break;
@@ -36,7 +36,7 @@ module.exports = async (page, shot) => {
   if (q.get('nom')) await shot(q.get('nom') + '.jpg');
   if (q.get('acaba')) {
     let ph = 'aim';
-    for (let i = 0; i < 60 && ph === 'aim'; i++) ph = await turn();
+    for (let i = 0; i < 60 && ph === 'aim'; i++) ph = await turn(true);
     const st = await R(() => ({ phase: window.rebot.g.s.phase, hp: window.rebot.g.s.hero.hp, turn: window.rebot.g.s.turn }));
     console.log('final', JSON.stringify(st));
     if (st.phase !== 'clear') throw new Error('la sala no ha quedat neta: ' + st.phase);
