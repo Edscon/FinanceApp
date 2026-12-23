@@ -1,7 +1,7 @@
 // Captures i comprovacions de la interfície: final de partida, pausa, tria de relíquia i canvi de sala.
 // Ús (una captura per crida, segons el paràmetre `captura`):
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&espurnes=60" 360 760 2
-//   node tools/play.cjs tools/guions/interficie.cjs "captura=victoria&seed=4&zona=3&sala=cap&pas=6&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/interficie.cjs "captura=victoria&seed=4&zona=4&sala=cap&pas=6&millores=max" 360 760 2
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=pausa&seed=7&zona=2&pas=3&reliquies=pedra,molla,tall,espurna" 360 760 2
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=tria&seed=3&sala=hard&pas=2&reliquies=pedra,molla" 360 760 2
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=transicio&seed=5" 360 760 2
@@ -43,7 +43,7 @@ module.exports = async (page, shot) => {
       espurnes: document.querySelector('.final .espurnes b').textContent,
       consell: document.querySelector('.final .consell')?.textContent || '',
     }));
-    must(f.final === 1 && f.trams === 3 && f.aqui === 1 && f.xifres === 4 && f.figura === 1, `el resum no és complet: ${JSON.stringify(f)}`);
+    must(f.final === 1 && f.trams === 4 && f.aqui === 1 && f.xifres === 4 && f.figura === 1, `el resum no és complet: ${JSON.stringify(f)}`);
     must(f.botons.join('|') === 'Torna al campament|Torna a baixar', `botons inesperats: ${f.botons}`);
     must(/^\+\d+$/.test(f.espurnes) && f.espurnes !== '+0', `les espurnes no han pujat: ${f.espurnes}`);
     must(f.consell.includes('millora'), 'amb 60 espurnes hauria d’avisar que hi ha una millora a l’abast');
@@ -65,7 +65,7 @@ module.exports = async (page, shot) => {
       punts: document.querySelectorAll('.final .cami i').length,
       titol: document.querySelector('.final .titol')?.textContent,
     }));
-    must(f.final === 1 && f.fets === f.punts && f.punts === 18 && f.titol === 'Has vençut', `el resum de la victòria no és complet: ${JSON.stringify(f)}`);
+    must(f.final === 1 && f.fets === f.punts && f.punts === 24 && f.titol === 'Has vençut', `el resum de la victòria no és complet: ${JSON.stringify(f)}`);
     await shot('48-victoria.jpg');
     await page.click('.final .boto:not(.fluix)');
     await page.waitForTimeout(900);

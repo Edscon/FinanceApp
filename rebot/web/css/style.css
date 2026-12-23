@@ -676,10 +676,10 @@ button {
 .final .figura { display: flex; justify-content: center; margin-bottom: calc(var(--u) * -6); }
 .final .figura.derrota { filter: grayscale(0.85) brightness(0.7); }
 .final .figura.guany { filter: drop-shadow(0 0 calc(var(--u) * 10) rgba(244, 187, 69, 0.35)); }
-.cami { display: flex; justify-content: center; gap: calc(var(--u) * 14); margin: calc(var(--u) * 2) 0 calc(var(--u) * 10); }
+.cami { display: flex; justify-content: center; gap: calc(var(--u) * 9); margin: calc(var(--u) * 2) 0 calc(var(--u) * 10); }
 .tram { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 10.5); color: #6f6a62; }
 .tram.ara { color: var(--text); }
-.punts { display: flex; align-items: center; gap: calc(var(--u) * 4); }
+.punts { display: flex; align-items: center; gap: calc(var(--u) * 3); }
 .punts i { width: calc(var(--u) * 6); height: calc(var(--u) * 6); border-radius: 50%; background: #35333b; }
 .punts i.cap { width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: calc(var(--u) * 1); transform: rotate(45deg); margin-left: calc(var(--u) * 1); }
 .punts i.fet { background: #a9a295; }

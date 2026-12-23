@@ -3,7 +3,7 @@ import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } 
 import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
 import { noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS } from './data.js';
-import { threats, inZone, mult, armed, spiky, scalding, guarded, P } from './sim.js';
+import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, P } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN } from './run.js';
@@ -197,6 +197,7 @@ export function draw(v, g) {
     else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
   }
   if (live) supports(ctx, s, time);
+  if (live && s.phase === 'aim') echoes(v, ctx, s, time, boil);
   if (live) {
     for (const z of threats(s)) {
       if (z.kind === 'lava') continue;
@@ -470,6 +471,12 @@ function lighting(v, g) {
   }
   if (g.s.phase === 'flight' && g.s.shot && g.s.shot.flames) for (const f of g.s.shot.flames) lamp(f.x, f.y - 3, 30, PAL.spirit, 0.5 + Math.sin(g.time * 9 + f.x) * 0.06);
   for (const e of g.s.enemies) if (e.alive && ENEMIES[e.type].hot && e.type !== 'calavera') lamp(e.x, e.y - 4, e.r * 3.2, '#ff9a6a', 0.3);
+  // Geoda: cada enemic porta la seva llum (més viva quan té el mirall abaixat) i les druses fan una claror petita
+  for (const e of g.s.enemies) {
+    const glow = e.alive && ENEMIES[e.type].glow;
+    if (glow) lamp(e.x, e.y - 4, e.r * (e.boss ? 3.4 : 3), glow, (ENEMIES[e.type].front && !mirrored(e) ? 0.42 : 0.26) + Math.sin(g.time * 3 + e.id) * 0.03);
+  }
+  for (const p of g.s.props) if (p.alive && PROPS[p.type].thorn) lamp(p.x, p.y - 3, 22, '#ff6fd8', 0.3 + Math.sin(g.time * 2.6 + p.id) * 0.05);
   for (const z of g.fx.rings) if (z.light) lamp(z.x, z.y, z.r1 * 1.4, z.color, 0.6 * (1 - z.life / z.max));
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
@@ -664,6 +671,11 @@ function bossLine(boss) {
   if (it.kind === 'knell') return [`Toc de morts: trenca’l a cops (${Math.min(it.need, Math.round(boss.mem.got || 0))}/${it.need})`, '#ffd9a0'];
   if (spiky(boss)) return ['Tancada: punxa, no la toquis', '#d7efa0'];
   if (scalding(boss)) return ['Roent: si el toques, et cremes', '#ff9a5c'];
+  if (d.front) {
+    // La Mirallera: a la primera fase el mirall cau sol quan es clava a la paret; a la segona, s'ha de trencar per darrere
+    if (boss.phase !== 2) return mirrored(boss) ? ['Emmirallada: pica-la per darrere', '#e3c4ff'] : ['Clavada a la paret: sense mirall', PAL.gold];
+    if (mirrored(boss)) return [`Trenca-li el mirall per darrere (${boss.mem.cracks || 0}/${d.phase2.cracks})`, boss.mem.cracks ? '#ffb7ec' : '#e3c4ff'];
+  }
   return [name, '#ffb59c'];
 }
 
@@ -961,7 +973,13 @@ function enemy(v, ctx, it, time, boil, s) {
   }
   // Un cap a la segona fase té un altre dibuix; la flor, a més, un de tancada
   const two = e.phase === 2 ? d.phase2 : null;
-  const sprite = d.spiky && spiky(e) ? d.spiky : two ? (two.shut && spiky(e) ? two.shut : two.sprite) : d.sprite;
+  // Els que porten mirall tenen un dibuix amb el mirall abaixat (i, a la segona fase del cap, un d'esquerdat)
+  const up = mirrored(e);
+  const low = d.low && !up;
+  const sprite = d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
+  // Amb el mirall alçat mira cap on el té girat, i un arc d'acer a terra ensenya quina part tapa
+  const face = up ? (Math.cos(e.mem.mir) < 0 ? -1 : 1) : e.face;
+  if (up) mirrorArc(ctx, x, y, e, time);
   // L'estat del cap es llegeix al contorn: daurat si està atordit, taronja si crema, acer mentre canvia de fase
   const state = e.ward ? PAL.steel : e.open ? PAL.gold : scalding(e) ? '#ff7a3c' : null;
   if (scalding(e)) {
@@ -976,7 +994,7 @@ function enemy(v, ctx, it, time, boil, s) {
   const dizzy = e.open && a.flash < 0.05;
   drawSprite(ctx, sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: v.res,
-    flip: e.face < 0,
+    flip: face < 0,
     scale: SPR * spawn * (d.scale || 1),
     sx: 1 + a.sq * 0.28 - br,
     sy: 1 - a.sq * 0.28 + br,
@@ -1084,6 +1102,21 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
+  if (e.intent && e.intent.kind === 'sing' && e.stun <= 0) {
+    // El cant: tantes ones com rebots ha comptat
+    const top = y - d.r * (d.scale || 1) * 3.4 - lift;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < Math.max(1, e.intent.n || 0); i++) {
+      const on = i < (e.intent.n || 0);
+      ctx.strokeStyle = withAlpha(on ? '#e9c8ff' : PAL.pale, on ? 0.6 + 0.3 * Math.sin(time * 6 - i * 0.7) : 0.35);
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(x, top + 2, 2.2 + i * 1.5, Math.PI * 1.2, Math.PI * 1.8);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   if (e.intent && e.intent.kind === 'rest' && e.stun <= 0) {
     ctx.save();
     ctx.textAlign = 'center';
@@ -1106,6 +1139,52 @@ function enemy(v, ctx, it, time, boil, s) {
       ctx.fill();
     }
   }
+}
+
+// On saltarà un reflex si el toques: la seva ombra a l'altra banda de la sala, unida per un fil
+function echoes(v, ctx, s, time, boil) {
+  for (const e of s.enemies) {
+    if (!e.alive || e.stun > 0 || ENEMIES[e.type].ai !== 'reflex') continue;
+    const p = mirrorSpot(s, e);
+    if (!p) continue;
+    ctx.save();
+    ctx.strokeStyle = withAlpha('#ff9be4', 0.22);
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([1.6, 2.6]);
+    ctx.lineDashOffset = -time * 3;
+    ctx.beginPath();
+    ctx.moveTo(e.x, e.y - 2);
+    ctx.lineTo(p[0], p[1] - 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.24 + 0.06 * Math.sin(time * 3 + e.id);
+    drawSprite(ctx, ENEMIES[e.type].sprite, p[0], p[1] + e.r * 0.5, { res: v.res, flip: e.face > 0, scale: SPR, variant: (boil + e.id) % BOIL });
+    ctx.restore();
+  }
+}
+
+// L'arc que tapa un mirall alçat: acer a la banda protegida, amb dues osques als extrems
+function mirrorArc(ctx, x, y, e, time) {
+  const r = e.r + 3.6;
+  const a0 = e.mem.mir - e.mem.arc / 2;
+  const a1 = e.mem.mir + e.mem.arc / 2;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = withAlpha(INK, 0.7);
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(x, y, r, a0, a1);
+  ctx.stroke();
+  ctx.strokeStyle = withAlpha('#c9d2f0', 0.82 + 0.1 * Math.sin(time * 3 + e.id));
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x, y, r, a0, a1);
+  ctx.stroke();
+  ctx.strokeStyle = withAlpha('#ffffff', 0.55);
+  ctx.lineWidth = 0.45;
+  ctx.beginPath();
+  ctx.arc(x, y, r + 0.35, e.mem.mir - e.mem.arc * 0.2, e.mem.mir + e.mem.arc * 0.2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function hero(v, ctx, g, time, boil) {

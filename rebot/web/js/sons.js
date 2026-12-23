@@ -2,7 +2,7 @@
 import * as A from './audio.js';
 import { ENEMIES } from './data.js';
 
-const STRIKE = { peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
+const STRIKE = { glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
 
 export function onEvent(ev, s) {
   switch (ev.t) {
@@ -81,6 +81,16 @@ export function onEvent(ev, s) {
       break;
     case 'scald':
       A.play('flama');
+      break;
+    case 'glance':
+      A.play('clank');
+      break;
+    case 'fissure':
+      A.play('smash');
+      A.buzz(30);
+      break;
+    case 'leap':
+      A.play('dash');
       break;
     case 'phase':
       A.play('quake');

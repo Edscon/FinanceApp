@@ -1,7 +1,7 @@
 // Captures i comprovacions de la fase 7 (fondària: la dificultat que s'obre guanyant).
 // Ús:
 //   node tools/play.cjs tools/guions/fase7.cjs "captura=fondaria&fondaria=2&obertes=3&espurnes=240&herois=tots" 360 760 2
-//   node tools/play.cjs tools/guions/fase7.cjs "captura=victoria&seed=4&zona=3&sala=cap&pas=6&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/fase7.cjs "captura=victoria&seed=4&zona=4&sala=cap&pas=6&millores=max" 360 760 2
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;

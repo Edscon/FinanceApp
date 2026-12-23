@@ -10,8 +10,95 @@ export const THEMES = {
   cripta: { name: 'Cripta', floor: '#2a2a31', floorHi: '#3a3a44', floorLo: '#1c1c22', crack: '#0e0e12', wall: '#55525c', wallHi: '#6f6c77', wallLo: '#37353d', out: '#0b0b0e', mist: '#8fa3c4', accent: '#62eaff' },
   pantà: { name: 'Pantà', floor: '#262d27', floorHi: '#35402f', floorLo: '#191e1a', crack: '#0c100d', wall: '#4d5548', wallHi: '#69735b', wallLo: '#31372f', out: '#090b09', mist: '#9db88a', accent: '#b7f26a' },
   camp: { name: 'Campament', floor: '#2d2a28', floorHi: '#40382f', floorLo: '#1e1c1b', crack: '#110f0e', wall: '#58524c', wallHi: '#746c61', wallLo: '#393530', out: '#0b0a0a', mist: '#d9a86a', accent: '#62eaff' },
+  // agate: el terra porta les bandes concèntriques d'una pedra tallada i les parets tenen dents de cristall al peu
+  geoda: { name: 'Geoda', floor: '#2b2140', floorHi: '#3d2f5a', floorLo: '#1b1529', crack: '#0f0a18', wall: '#56497a', wallHi: '#7765a3', wallLo: '#352c4f', out: '#0a0710', mist: '#b9a3e8', accent: '#d9a0ff', agate: true },
   brasa: { name: 'Brasa', floor: '#2f2526', floorHi: '#44302c', floorLo: '#1f1718', crack: '#100a0b', wall: '#5a4a4a', wallHi: '#7a5d55', wallLo: '#3a2c2d', out: '#0c0808', mist: '#d98a66', accent: '#ff8a4a' },
 };
+
+// Terra de geoda: bandes d'àgata al voltant d'un cor descentrat, vetes clares i dents de cristall al peu de les parets.
+// Fa servir un atzar propi perquè la resta de la sala no canviï.
+function agate(ctx, t, seed) {
+  const R = rng(seed + 991);
+  const cx = RW * (0.3 + R() * 0.4);
+  const cy = RH * (0.34 + R() * 0.3);
+  const lobes = [R() * 6.28, R() * 6.28, R() * 6.28];
+  for (let b = 0; b < 5; b++) {
+    const r = 34 + b * 30 + R() * 8;
+    const P = [];
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      const w = 1 + 0.13 * Math.sin(a * 2 + lobes[0]) + 0.08 * Math.sin(a * 3 + lobes[1]) + 0.05 * Math.sin(a * 5 + lobes[2]);
+      P.push([cx + Math.cos(a) * r * w * 0.82, cy + Math.sin(a) * r * w * 1.12, 1]);
+    }
+    const pts = curve(P, true, 1.6);
+    ctx.save();
+    trace(ctx, pts, true);
+    ctx.lineWidth = 3.4 - b * 0.35;
+    ctx.strokeStyle = withAlpha(b % 2 ? t.floorLo : t.floorHi, 0.2);
+    ctx.stroke();
+    ctx.lineWidth = 0.45;
+    ctx.strokeStyle = withAlpha(t.mist, 0.1);
+    ctx.stroke();
+    ctx.restore();
+  }
+  glow(ctx, cx, cy, 30, t.accent, 0.05);
+  // Vetes: ratlles curtes i clares, com fils de quars
+  for (let i = 0; i < 7; i++) {
+    let x = R() * RW;
+    let y = R() * RH;
+    const a = R() * Math.PI * 2;
+    const P = [[x, y]];
+    for (let k = 0; k < 3; k++) {
+      x += Math.cos(a + (R() - 0.5) * 1.1) * (5 + R() * 8);
+      y += Math.sin(a + (R() - 0.5) * 1.1) * (5 + R() * 8);
+      P.push([x, y, 1]);
+    }
+    ink(ctx, curve(P, false, 1.2), { w: 0.3, seed: seed + 400 + i * 5, closed: false, color: t.mist, amp: 0.2, passes: 1, alpha: 0.16 });
+  }
+  // Dents de cristall que surten de sota les parets
+  const tooth = (x, y, dx, dy, len, w) => {
+    const px = -dy;
+    const py = dx;
+    const tip = [x + dx * len, y + dy * len];
+    ctx.beginPath();
+    ctx.moveTo(x - px * w, y - py * w);
+    ctx.lineTo(tip[0], tip[1]);
+    ctx.lineTo(x + px * w, y + py * w);
+    ctx.closePath();
+    ctx.fillStyle = t.wallLo;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - px * w, y - py * w);
+    ctx.lineTo(tip[0], tip[1]);
+    ctx.lineTo(x - px * w * 0.1, y - py * w * 0.1);
+    ctx.closePath();
+    ctx.fillStyle = withAlpha(t.wallHi, 0.75);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - px * w, y - py * w);
+    ctx.lineTo(tip[0], tip[1]);
+    ctx.lineTo(x + px * w, y + py * w);
+    ctx.lineWidth = 0.42;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = t.crack;
+    ctx.stroke();
+  };
+  const row = (n, at) => {
+    for (let i = 0; i < n; i++) {
+      if (R() < 0.3) continue;
+      const u = (i + 0.2 + R() * 0.6) / n;
+      const [x, y, dx, dy] = at(u);
+      const lean = (R() - 0.5) * 0.7;
+      const c = Math.cos(lean);
+      const s = Math.sin(lean);
+      tooth(x, y, dx * c - dy * s, dx * s + dy * c, 2.6 + R() * 4.2, 1.1 + R() * 1.1);
+    }
+  };
+  row(16, (u) => [u * RW, 0, 0, 1]);
+  row(12, (u) => [u * RW, RH, 0, -1]);
+  row(22, (u) => [0, u * RH, 1, 0]);
+  row(22, (u) => [RW, u * RH, -1, 0]);
+}
 
 function block(ctx, x, y, w, h, t, R, seed, face) {
   const j = () => (R() - 0.5) * 1.1;
@@ -106,6 +193,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
     ctx.ellipse(R() * RW, R() * RH, 0.4 + R() * 0.7, 0.3 + R() * 0.5, R() * 3, 0, 7);
     ctx.fill();
   }
+  if (t.agate) agate(ctx, t, seed);
   // Ombra de les parets cap endins
   const edge = (x0, y0, x1, y1, a) => {
     const g = ctx.createLinearGradient(x0, y0, x1, y1);

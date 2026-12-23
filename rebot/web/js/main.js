@@ -58,6 +58,8 @@ let paused = false;
 let manual = false; // les proves avancen el joc fotograma a fotograma
 const timers = [];
 const log = [];
+// El nombre de zones, amb lletres, per al resum de la victòria
+const ZONES_TXT = ['zero', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis'][RUN.ZONES.length] || RUN.ZONES.length;
 const later = (t, fn) => timers.push({ t, fn });
 const blocked = () => busy > 0 || UI.isOpen() || !!UI.hubTab() || g.leaving || !!g.exiting || g.fade > 0.6;
 
@@ -455,7 +457,7 @@ function finish(won, quit = false) {
   UI.ending({
     won,
     title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
-    sub: won ? (run.level ? `Has travessat les tres zones a la fondària ${run.level}.` : 'Has travessat les tres zones.') : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
+    sub: won ? (run.level ? `Has travessat les ${ZONES_TXT} zones a la fondària ${run.level}.` : `Has travessat les ${ZONES_TXT} zones.`) : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
     note: opened ? `S’ha obert la fondària ${opened}: enemics més durs i més espurnes.` : null,
     hero: run.hero,
     path: { zones: RUN.ZONES.map((z) => z.name), len: RUN.ZONE_LEN, zone: run.zone, step: run.step },
@@ -596,6 +598,12 @@ function onEvent(ev) {
       FX.dust(fx, ev.x, ev.y, 6, '#a39fa8', 34);
       FX.sparks(fx, ev.x, ev.y, 6, PAL.bone, 90);
       FX.shake(fx, 1.6);
+      if (ev.what === 'drusa') {
+        // Estampat contra una drusa: les agulles fan molt més mal
+        FX.sparks(fx, ev.x, ev.y, 14, '#ff9be4', 150);
+        FX.ring(fx, ev.x, ev.y, 3, 18, '#ff6fd8', 0.26, 1.8);
+        FX.shake(fx, 3);
+      }
       break;
     case 'kill':
     case 'fall': {
@@ -788,7 +796,30 @@ function onEvent(ev) {
       const a = animOf(v, ev.id);
       a.lunge = 1;
       a.sqv = 7;
-      if (ev.kind === 'beam') {
+      if (ev.kind === 'glint') {
+        // Raig de llum que rebota: un tram darrere l'altre, amb una espurna a cada paret
+        ev.zones.forEach((z, i) =>
+          later(i * 0.07, () => {
+            FX.zoneFlash(fx, [z], '#d9a0ff');
+            FX.zoneFlash(fx, [{ ...z, hw: z.hw * 0.35 }], '#f6e9ff');
+            if (i) FX.sparks(fx, z.x, z.y, 8, '#f6e9ff', 110);
+          })
+        );
+        FX.shake(fx, 2.2);
+      } else if (ev.kind === 'sing') {
+        // El cant: ones liles fins on arriba
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#d9a0ff');
+        for (let i = 0; i < 3; i++) later(i * 0.07, () => FX.ring(fx, z.x, z.y, 5, z.r, '#e9c8ff', 0.34, 1.6));
+        FX.shake(fx, 1.5 + z.r / 30);
+        a.sqv = 10;
+      } else if (ev.kind === 'shove') {
+        // Empenta amb el mirall
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#c9d2f0');
+        FX.sparks(fx, z.x + Math.cos(z.ang) * z.len * 0.6, z.y + Math.sin(z.ang) * z.len * 0.6, 7, '#e8eeff', 100, z.ang, 1.2);
+        a.sqv = 9;
+      } else if (ev.kind === 'beam') {
         FX.zoneFlash(fx, ev.zones, '#ff7a3c');
         FX.zoneFlash(fx, ev.zones.map((z) => ({ ...z, hw: z.hw * 0.4 })), '#fff3d6');
         FX.shake(fx, 2.4);
@@ -886,9 +917,40 @@ function onEvent(ev) {
       break;
     }
     case 'prick':
-      FX.sparks(fx, ev.x, ev.y, 10, PAL.bone, 130);
+      FX.sparks(fx, ev.x, ev.y, 10, ev.what === 'drusa' ? '#ff9be4' : PAL.bone, 130);
       FX.num(fx, ev.x, ev.y - 14, 'Punxes!', '#ff8a6a', 7);
       break;
+    case 'glance': {
+      // De cara al mirall: el cop hi rellisca
+      FX.sparks(fx, ev.x, ev.y, 9, '#e8eeff', 140, Math.atan2(ev.ny, ev.nx), 1.6);
+      FX.ring(fx, ev.x, ev.y, 2, 11, '#c9d2f0', 0.2, 1.2);
+      if (!g.told.glance) FX.num(fx, ev.x, ev.y - 15, 'Mirall!', '#c9d2f0', 7);
+      g.told.glance = true;
+      break;
+    }
+    case 'fissure': {
+      // Un cop per darrere: el mirall del cap s'esquerda
+      const e = s.enemies.find((o) => o.id === ev.id);
+      const r = e ? e.r : 12;
+      animOf(v, ev.id).flash = 1;
+      animOf(v, ev.id).sqv = -9;
+      FX.sparks(fx, ev.x, ev.y - r * 0.6, 16, '#ff9be4', 150);
+      FX.ring(fx, ev.x, ev.y, r, r + 26, '#e9c8ff', 0.3, 1.8);
+      FX.num(fx, ev.x, ev.y - r - 20, 'Esquerdat!', '#ffb7ec', 8.5);
+      FX.shake(fx, 3);
+      break;
+    }
+    case 'leap': {
+      // El reflex salta a l'altra banda: es desfà on era i apareix al punt mirall
+      const e = s.enemies.find((o) => o.id === ev.id);
+      const d = e ? ENEMIES[e.type] : null;
+      if (d) FX.ghost(fx, d.sprite, ev.x0, ev.y0 + d.r * 0.5, { flip: e.face < 0, scale: SPR * (d.scale || 1) });
+      FX.streak(fx, ev.x0, ev.y0 - 3, ev.x1, ev.y1 - 3, '#ff9be4', 0.14);
+      FX.ring(fx, ev.x1, ev.y1, 12, 3, '#ff9be4', 0.22, 1.4);
+      FX.sparks(fx, ev.x1, ev.y1 - 3, 7, '#ffd3f4', 80);
+      animOf(v, ev.id).pop = 0.25;
+      break;
+    }
     case 'scald':
       // El cap està roent: el cop ha entrat, però crema
       FX.sparks(fx, ev.x, ev.y, 12, '#ffb070', 130);

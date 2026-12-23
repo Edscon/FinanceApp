@@ -1112,7 +1112,7 @@ test('als passadissos, els passos entre murs queden lliures de forats i pedres',
   let checked = 0;
   for (let seed = 1; seed <= 150; seed++) {
     const run = RUN.newRun(seed);
-    run.zone = seed % 3;
+    run.zone = seed % RUN.ZONES.length;
     run.step = 3;
     const sp = RUN.enterRoom(run, 'hard', { shape: 'passadis' }).spec;
     const walls = sp.props.filter((p) => p.type === 'mur');
@@ -1275,7 +1275,7 @@ test('les sales de repte només donen premi si es compleix la condició', () => 
 
 test('a la sala maleïda tots els enemics que poden són campions i el premi és millor', () => {
   for (let seed = 1; seed <= 30; seed++) {
-    for (let zone = 0; zone < 3; zone++) {
+    for (let zone = 0; zone < RUN.ZONES.length; zone++) {
       const run = RUN.newRun(seed);
       run.zone = zone;
       run.step = 3;
@@ -2105,7 +2105,7 @@ test('la Mirallera: raig amb rebot, cant i envestida; clavada a la paret queda a
   assert.equal(dmgOf(-Math.PI / 2), dmgOf(null));
 });
 
-test('la Mirallera esberlada: tres trams de raig, cant, envestida amb rebot i un torn per recompondre’s, sempre emmirallada', () => {
+test('la Mirallera esberlada: tres trams de raig, cant, envestida amb rebot i un raig curt, sense cap torn de descans i sempre emmirallada', () => {
   const [s, e] = bossRoom('mirallera');
   shift(s, e);
   const seen = [];
@@ -2117,7 +2117,12 @@ test('la Mirallera esberlada: tres trams de raig, cant, envestida amb rebot i un
     assert.equal(e.open, false);
     assert.ok(safeSpot(s), e.intent.kind);
     const zs = threats(s).filter((z) => z.id === e.id);
-    if (e.intent.kind === 'glint') {
+    if (e.intent.kind === 'glint' && i % 4 === 3) {
+      // El raig curt de després de l'envestida: un sol rebot i la meitat de mal
+      assert.equal(zs.length, 2);
+      assert.equal(e.intent.dmg, 1);
+      assert.ok(s.events.some((x) => x.t === 'dash' && x.id === e.id && x.via), 've de l’envestida amb rebot');
+    } else if (e.intent.kind === 'glint') {
       assert.equal(zs.length, 3);
       assert.equal(e.intent.dmg, 2);
       assert.ok(zs[2].len <= 120);
@@ -2125,15 +2130,14 @@ test('la Mirallera esberlada: tres trams de raig, cant, envestida amb rebot i un
     }
     if (e.intent.kind === 'sing') {
       assert.equal(e.intent.dmg, 2);
-      assert.equal(zs[0].r, 40 + 6 * e.intent.n);
+      assert.equal(zs[0].r, 44 + 7 * e.intent.n);
     }
     if (e.intent.kind === 'rebound') assert.equal(zs.length, 2);
-    if (e.intent.kind === 'rest') assert.ok(s.events.some((x) => x.t === 'dash' && x.id === e.id && x.via), 've de l’envestida amb rebot');
   }
-  assert.deepEqual(seen, ['glint', 'sing', 'rebound', 'rest', 'glint', 'sing', 'rebound', 'rest', 'glint']);
-  // El cant arriba com a molt a 76
+  assert.deepEqual(seen, ['glint', 'sing', 'rebound', 'glint', 'glint', 'sing', 'rebound', 'glint', 'glint']);
+  // El cant arriba com a molt a 86
   const top = aiOf('mirallera').plan({ phase: 2, x: 89, y: 60, r: 13.5, mem: { k: 1 } }, { hero: { x: 89, y: 240 }, shot: { rebots: 30, base: 0 } });
-  assert.deepEqual([top.kind, top.n, top.zones[0].r], ['sing', 6, 76]);
+  assert.deepEqual([top.kind, top.n, top.zones[0].r], ['sing', 6, 86]);
 });
 
 test('dos llançaments que toquen la Mirallera esberlada per darrere li trenquen el mirall: perd l’atac i queda atordida', () => {

@@ -703,9 +703,10 @@ export const AI = {
       if (k === 1) return { kind: 'glint', dmg: two ? 2 : 1, zones: bounceRay(e, api, aim, 7, two ? 120 : 150, two ? 2 : 1) };
       if (k === 2) {
         const n = echoes(s, 6);
-        return { kind: 'sing', dmg: two ? 2 : 1, n, zones: [circle((two ? 40 : 34) + 6 * n)] };
+        return { kind: 'sing', dmg: two ? 2 : 1, n, zones: [circle(two ? 44 + 7 * n : 34 + 6 * n)] };
       }
-      if (two) return k === 3 ? rebound(e, s, api, 13, 2) : { kind: 'rest' };
+      // A la segona fase no descansa: després de l'envestida amb rebot, un raig curt
+      if (two) return k === 3 ? rebound(e, s, api, 13, 2) : { kind: 'glint', dmg: 1, zones: bounceRay(e, api, aim, 7, 150, 1) };
       if (k === 3) return charge(e, s, api, 12, 400, 2);
       // Clavada a la paret: sense mirall
       e.mem.mir = null;
