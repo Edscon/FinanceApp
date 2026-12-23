@@ -2781,4 +2781,26 @@ test('la primera partida és més amable només a la primera zona; el desat reco
   assert.equal(META.normalize({ tutor: 'si' }).tutor, false);
 });
 
+// ---------- So ----------
+import { THEMES as SONGS } from '../web/js/audio.js';
+
+test('cada zona té el seu so: instrument, motiu dins del compàs i ambient propi', () => {
+  const zones = [...RUN.ZONES.map((z) => z.theme), RUN.DEEP.theme, 'camp'];
+  for (const name of zones) assert.ok(SONGS[name], `falta el tema ${name}`);
+  const ambs = new Set();
+  for (const [name, th] of Object.entries(SONGS)) {
+    assert.ok(['pluck', 'bell', 'reed', 'glass', 'pick'].includes(th.voice), `${name}: instrument`);
+    assert.ok(th.motif.length >= 2 && th.motif.length <= 6, `${name}: motiu`);
+    for (const [step, deg] of th.motif) assert.ok(Number.isInteger(step) && step >= 0 && step < 8 && Number.isInteger(deg) && deg >= 0 && deg < 10, `${name}: nota fora del compàs`);
+    assert.ok(th.motif.every((m, i) => i === 0 || m[0] > th.motif[i - 1][0]), `${name}: el motiu ha d’anar endavant`);
+    assert.ok(th.amb && !ambs.has(th.amb), `${name}: ambient propi`);
+    ambs.add(th.amb);
+    assert.equal(th.scale.length, 5);
+    assert.ok(th.chords.length === 4 && th.chords.every((c) => c.length === 4));
+  }
+  // Les zones de combat no comparteixen instrument amb la del costat
+  const order = RUN.ZONES.map((z) => SONGS[z.theme].voice);
+  assert.ok(order.every((v, i) => i === 0 || v !== order[i - 1]), order.join(' '));
+});
+
 console.log(`${n} proves correctes`);

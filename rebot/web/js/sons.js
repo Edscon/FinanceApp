@@ -13,6 +13,8 @@ export function onEvent(ev, s) {
     case 'bounce':
       // Com més fort pica, més so
       A.play('bounce', { n: ev.n, k: Math.min(1, (ev.v ?? 200) / 300) });
+      // La ratxa se sent: un toc quan arriba a 4, 8 i 12 rebots
+      if (ev.n === 4 || ev.n === 8 || ev.n === 12) A.play('streak', { k: ev.n / 4 });
       break;
     case 'hit': {
       const e = s.enemies.find((o) => o.id === ev.id);
@@ -31,7 +33,7 @@ export function onEvent(ev, s) {
       break;
     case 'kill': {
       const big = !!ENEMIES[ev.type].elite;
-      A.play('kill', { big });
+      A.play('kill', { big, n: s.shot ? s.shot.rebots : 0 });
       A.buzz(big ? [30, 40, 60] : 22);
       break;
     }

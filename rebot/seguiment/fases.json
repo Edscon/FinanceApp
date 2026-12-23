@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.019",
+ "versio": "0.020",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -869,29 +869,37 @@
   {
    "nom": "So i música",
    "versio": "0.020",
-   "estat": "en_curs",
-   "resum": "Una banda sonora pròpia per a cada zona i efectes amb més cos.",
+   "estat": "fet",
+   "resum": "Cada zona sona diferent: instrument i motiu propis, una variació per al cap final, so d'ambient i efectes que canvien amb la força. Tot sintetitzat, sense cap fitxer de so.",
    "fet": [
-    "El joc ja té música generada per a cada zona, per al campament i per al fons, i efectes per als cops, els atacs i els menús."
+    "Cada zona té el seu instrument per a la melodia: campana a la Cripta, flauta de canya al Pantà, corda picada a la Brasa, vidre a la Geoda, campana greu al fons i corda suau al campament.",
+    "Cada zona té un motiu propi, una frase curta que torna un compàs sí i un no, perquè la reconeguis. Entremig continua el passeig lliure per l'escala.",
+    "Pols propi: un batec lent a la Cripta, cops de martell llunyans a la Brasa, un arpegi molt agut a la Geoda i un pas greu al fons.",
+    "Variació de cap final: el motiu sona a cada compàs, més greu i doblat, amb el tambor i un baix que no para.",
+    "So d'ambient a cada zona: gotes a la Cripta; granotes, insectes i bombolles al Pantà; foc que espetega i una forja a la Brasa; dringadissa de cristalls i aire a la Geoda; vent i una campana llunyana al fons; foguera i grills al campament. Va amb l'interruptor del so, no amb el de la música.",
+    "Efectes segons la força: el llançament, el rebot i el cop sonen més plens com més fort són. La ratxa de rebots té un toc propi en arribar a 4, 8 i 12, i un enemic vençut amb ratxa cau amb la nota que toca.",
+    "Repàs del volum. El coixí d'acords tapava la melodia: ara és la meitat de fort i la melodia i el ritme passen al davant. Amb música i uns quants cops forts alhora el so saturava: hi ha un marge al final i ara els pics queden per sota del límit.",
+    "Mesures fora de temps real de cada tema (volum, pics i activitat): l'ambient queda sempre molt per sota de la música, cap efecte és mut ni satura, i dues zones no sonen igual.",
+    "No es pot escoltar des d'aquí: el so està comprovat amb mesures, no d'orella. Si alguna cosa et sona malament al telèfon, digues-m'ho.",
+    "Proves: 1 prova de regles nova (83 en total) i 2 recorreguts nous al navegador."
    ],
-   "falta": [
-    "Música per zona amb més caràcter, i una variació pròpia quan hi ha el cap final.",
-    "Efectes que canvien amb la força del cop i amb la ratxa de rebots.",
-    "So d'ambient a cada zona (gotes a la Cripta, granotes al Pantà, brases, cristalls).",
-    "Repàs del volum de tot plegat perquè res no tapi res.",
-    "Proves i recorreguts al navegador."
-   ]
+   "captures": []
   },
   {
    "nom": "Idiomes i accessibilitat",
    "versio": "0.021",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Que el pugui jugar més gent i més còmodament.",
-   "inclou": [
-    "Castellà i anglès, a més del català.",
-    "Mida del text ajustable i mode per a daltònics.",
-    "Opció de menys moviment a la pantalla.",
-    "Opció per reduir o treure el moviment de càmera des del joc (ara només segueix l'ajust del telèfon)."
+   "fet": [
+    "El joc ja segueix l'ajust del telèfon de reduir el moviment.",
+    "Els avisos dels enemics es distingeixen per la forma i el ratllat, no només pel color."
+   ],
+   "falta": [
+    "Castellà i anglès, a més del català: tots els textos del joc en un sol lloc, amb l'idioma del telèfon per defecte i un selector als ajustos.",
+    "Mida del text ajustable.",
+    "Mode per a daltònics: els avisos i les rareses en colors que es distingeixin.",
+    "Opció per reduir o treure el moviment de càmera des dels ajustos.",
+    "Proves i recorreguts al navegador en els tres idiomes."
    ]
   },
   {
@@ -1062,7 +1070,10 @@
      "Fites de mestria: vèncer un cap sense rebre mal, o acabar una partida amb un pacte a cada zona.",
      "Tutorial: fer que la tercera sala no s'obri fins que hagis fet servir l'habilitat un cop. Ara només ho recomana.",
      "Tutorial per a cada heroi nou: una sala curta la primera vegada que el tries, per provar-ne l'habilitat.",
-     "Primera partida: mesurar amb bots quant ajuda l'enemic de menys, i si cal, treure-ho quan pugi la dificultat general."
+     "Primera partida: mesurar amb bots quant ajuda l'enemic de menys, i si cal, treure-ho quan pugi la dificultat general.",
+     "So: un motiu propi per a cada cap final, que soni en entrar a la seva sala.",
+     "So: que la música baixi un punt quan queda un sol enemic i pugi quan n'arriben més.",
+     "So: dos interruptors separats, un per als efectes i un per a l'ambient, si l'ambient molesta."
     ]
    },
    {
@@ -1115,7 +1126,8 @@
      "23 de desembre: fase 16 tancada, versió 0.017, amb el cap amagat, l'Apagallums. El repàs de la Geoda i dels pactes amb els teus comentaris queda obert fins que els tingui. La fase 17, progressió a llarg termini, queda en curs.",
      "23 de desembre: fase 17 tancada, versió 0.018, amb el còdex, les fites i dues millores noves. El repte diari surt de la fase i passa a les idees: és un mode nou i es decidirà amb el segon mode del pla següent. La fase 18, primera partida i tutorial, queda en curs.",
      "23 de desembre: fase 18 tancada, versió 0.019, amb el tutorial de tres sales, els consells que surten quan fan falta i la primera partida més amable. La fase 19, so i música, queda en curs.",
-     "23 de desembre: nou encàrrec teu per al pla següent, les millores del personatge que es combinen. És a l'última fase, en un bloc propi."
+     "23 de desembre: nou encàrrec teu per al pla següent, les millores del personatge que es combinen. És a l'última fase, en un bloc propi.",
+     "23 de desembre: fase 19 tancada, versió 0.020, amb la música per zona, la variació de cap, l'ambient i els efectes segons la força. La fase 20, idiomes i accessibilitat, queda en curs."
     ]
    },
    {

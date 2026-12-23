@@ -6,13 +6,16 @@ const semi = (n) => 2 ** (n / 12);
 
 // Cada zona té la seva tonalitat: la música i les notes dels rebots hi encaixen.
 // chords: semitons respecte de `root`. scale: escala pentatònica per a melodies i rebots.
+// voice: l'instrument de la melodia. motif: la frase pròpia de la zona, [pas del compàs (de 0 a 7), grau de l'escala];
+// sona un compàs sí i un no (contra el cap final, a cada compàs i més greu). beat: el pols propi de la zona.
+// amb: el so d'ambient (vegeu AMBIENT).
 export const THEMES = {
-  camp: { root: 146.83, bar: 6.4, scale: [0, 2, 4, 7, 9], chords: [[0, 7, 14, 16], [-7, 0, 9, 12], [-3, 4, 7, 12], [-5, 2, 7, 12]], pluck: 0.3, cut: 900, warm: true },
-  cripta: { root: 110, bar: 6.4, scale: [0, 3, 5, 7, 10], chords: [[0, 7, 15, 19], [-4, 3, 12, 19], [5, 12, 17, 20], [-5, 7, 14, 19]], pluck: 0.34, cut: 720 },
-  pantà: { root: 146.83, bar: 7.2, scale: [0, 3, 5, 7, 10], chords: [[0, 7, 15, 19], [-2, 5, 14, 17], [-7, 0, 8, 12], [0, 7, 12, 15]], pluck: 0.3, cut: 620 },
-  fons: { root: 98, bar: 7.6, scale: [0, 1, 5, 7, 8], chords: [[0, 7, 12, 15], [-4, 3, 8, 15], [1, 8, 13, 17], [-2, 5, 10, 13]], pluck: 0.3, cut: 760 },
-  geoda: { root: 123.47, bar: 6.8, scale: [0, 2, 5, 7, 9], chords: [[0, 7, 14, 17], [-5, 2, 9, 14], [5, 12, 14, 21], [-2, 5, 12, 17]], pluck: 0.36, cut: 1000 },
-  brasa: { root: 82.41, bar: 5.6, scale: [0, 3, 5, 7, 10], chords: [[12, 19, 24, 27], [13, 20, 25, 29], [12, 19, 27, 31], [10, 17, 22, 25]], pluck: 0.4, cut: 820 },
+  camp: { root: 146.83, bar: 6.4, scale: [0, 2, 4, 7, 9], chords: [[0, 7, 14, 16], [-7, 0, 9, 12], [-3, 4, 7, 12], [-5, 2, 7, 12]], pluck: 0.3, cut: 900, warm: true, voice: 'pluck', motif: [[0, 2], [2, 4], [4, 5], [6, 4]], amb: 'foc' },
+  cripta: { root: 110, bar: 6.4, scale: [0, 3, 5, 7, 10], chords: [[0, 7, 15, 19], [-4, 3, 12, 19], [5, 12, 17, 20], [-5, 7, 14, 19]], pluck: 0.34, cut: 720, voice: 'bell', motif: [[0, 4], [3, 2], [4, 3], [6, 0]], beat: 'cor', amb: 'gotes' },
+  pantà: { root: 146.83, bar: 7.2, scale: [0, 3, 5, 7, 10], chords: [[0, 7, 15, 19], [-2, 5, 14, 17], [-7, 0, 8, 12], [0, 7, 12, 15]], pluck: 0.3, cut: 620, voice: 'reed', motif: [[0, 0], [2, 2], [3, 1], [6, 3]], amb: 'aiguamoll' },
+  fons: { root: 98, bar: 7.6, scale: [0, 1, 5, 7, 8], chords: [[0, 7, 12, 15], [-4, 3, 8, 15], [1, 8, 13, 17], [-2, 5, 10, 13]], pluck: 0.3, cut: 760, voice: 'bell', motif: [[0, 1], [4, 0]], beat: 'pas', amb: 'buit' },
+  geoda: { root: 123.47, bar: 6.8, scale: [0, 2, 5, 7, 9], chords: [[0, 7, 14, 17], [-5, 2, 9, 14], [5, 12, 14, 21], [-2, 5, 12, 17]], pluck: 0.36, cut: 1000, voice: 'glass', motif: [[0, 5], [1, 7], [2, 6], [4, 8], [6, 5]], beat: 'arpegi', amb: 'cristalls' },
+  brasa: { root: 82.41, bar: 5.6, scale: [0, 3, 5, 7, 10], chords: [[12, 19, 24, 27], [13, 20, 25, 29], [12, 19, 27, 31], [10, 17, 22, 25]], pluck: 0.4, cut: 820, voice: 'pick', motif: [[0, 0], [1, 0], [3, 2], [4, 3], [6, 2]], beat: 'enclusa', amb: 'forja' },
 };
 
 function rng(seed) {
@@ -34,7 +37,11 @@ export function createEngine(ctx) {
   out.ratio.value = 5;
   out.attack.value = 0.004;
   out.release.value = 0.22;
-  out.connect(ctx.destination);
+  // Un marge al final: amb música, ambient i uns quants cops forts alhora, els pics no arriben al límit
+  const master = ctx.createGain();
+  master.gain.value = 0.82;
+  out.connect(master);
+  master.connect(ctx.destination);
   const mk = (v, dest) => {
     const g = ctx.createGain();
     g.gain.value = v;
@@ -43,8 +50,10 @@ export function createEngine(ctx) {
   };
   const SFXV = 1.4;
   const sfxBus = mk(SFXV, out);
-  const MUS = 0.15; // la música queda per sota dels efectes
+  const MUS = 0.26; // la música queda per sota dels efectes
   const musBus = mk(MUS, out);
+  const AMB = 1; // i l'ambient, per sota de tot (els seus sons ja són fluixos)
+  const ambBus = mk(AMB, out);
 
   // Soroll blanc i resposta de la reverberació (una cova fosca)
   const noiseBuf = ctx.createBuffer(1, sr * 2, sr);
@@ -72,6 +81,7 @@ export function createEngine(ctx) {
   rev.connect(mk(0.8, out));
   const sfxRev = mk(1, rev);
   const musRev = mk(1, rev);
+  const ambRev = mk(1, rev);
 
   // ---------- Peces ----------
 
@@ -100,7 +110,7 @@ export function createEngine(ctx) {
 
   // Soroll filtrat. f1: freqüència final del filtre.
   function noise(t, o) {
-    const { dur = 0.2, vol = 0.3, type = 'lowpass', f = 1200, f1 = 0, q = 0.8, a = 0.003, dest = sfxBus, send = 0 } = o;
+    const { dur = 0.2, vol = 0.3, type = 'lowpass', f = 1200, f1 = 0, q = 0.8, a = 0.003, dest = sfxBus, send = 0, sendTo = sfxRev } = o;
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     src.loop = true;
@@ -114,7 +124,7 @@ export function createEngine(ctx) {
     src.connect(fl);
     fl.connect(g);
     g.connect(dest);
-    if (send) g.connect(mk(send, sfxRev));
+    if (send) g.connect(mk(send, sendTo));
     src.start(t, (t * 7.31) % 1.7);
     src.stop(t + a + dur + 0.05);
   }
@@ -151,8 +161,10 @@ export function createEngine(ctx) {
   const SFX = {
     launch: (t, o) => {
       const p = o.power ?? 1;
-      noise(t, { type: 'bandpass', f: 480, f1: 2300, q: 0.9, dur: 0.16, vol: 0.12 + 0.14 * p });
-      tone(t, { f: 150, f1: 85, dur: 0.09, vol: 0.28 });
+      noise(t, { type: 'bandpass', f: 480, f1: 1500 + 1100 * p, q: 0.9, dur: 0.1 + 0.08 * p, vol: 0.12 + 0.14 * p });
+      tone(t, { f: 130 + 30 * p, f1: 85, dur: 0.09, vol: 0.2 + 0.1 * p });
+      // A tota força, la fona espetega
+      if (p > 0.85) noise(t + 0.01, { type: 'highpass', f: 3600, dur: 0.04, vol: 0.09 });
     },
     // k: força del rebot, de 0 a 1. Els rebots forts tenen un cop greu a sota.
     bounce: (t, o) => {
@@ -167,7 +179,13 @@ export function createEngine(ctx) {
       tone(t, { f: 205 - f * 40, f1: 74 - f * 16, dur: 0.08 + f * 0.06, vol: 0.26 + f * 0.24 });
       tone(t, { type: 'triangle', f: 430, f1: 170, dur: 0.07, vol: 0.12 + f * 0.12 });
       noise(t, { f: 700 + f * 500, dur: 0.05 + f * 0.04, vol: 0.14 + f * 0.16 });
-      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.2, vol: 0.17, send: 0.3 });
+      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.16 + f * 0.08, vol: 0.11 + f * 0.09, send: 0.3 });
+    },
+    // Ratxa de rebots: una escala que puja, més llarga com més alta és la ratxa (k: 1, 2 o 3)
+    streak: (t, o) => {
+      const k = o.k ?? 1;
+      for (let i = 0; i < 2 + k; i++) bell(t + i * 0.055, note(4 + k * 2 + i), 0.05 + k * 0.012, 0.5 + k * 0.12);
+      noise(t, { type: 'highpass', f: 5200, dur: 0.12 + k * 0.05, vol: 0.03 + k * 0.012, a: 0.02 });
     },
     soft: (t) => {
       tone(t, { f: 150, f1: 70, dur: 0.08, vol: 0.2 });
@@ -187,6 +205,8 @@ export function createEngine(ctx) {
     kill: (t, o) => {
       noise(t, { type: 'bandpass', f: 720, f1: 170, q: 1.2, dur: 0.22, vol: 0.42 });
       tone(t, { f: 140, f1: 44, dur: 0.2, vol: 0.45 });
+      // Amb ratxa, l'enemic cau amb la nota que toca: com més rebots, més aguda
+      if (o.n >= 3) bell(t + 0.02, note(Math.min(12, o.n)), 0.05, 0.6);
       if (o.big) boom(t + 0.03, 1.1);
     },
     fall: (t) => tone(t, { f: 520, f1: 90, dur: 0.4, vol: 0.16 }),
@@ -369,7 +389,7 @@ export function createEngine(ctx) {
     vg.connect(mk(0.45, musRev));
     chord.forEach((n, i) => {
       const f = th.root * semi(n);
-      for (const [type, det, vol] of [['triangle', -6, 0.075], ['sawtooth', 7, th.warm ? 0.022 : 0.03]]) {
+      for (const [type, det, vol] of [['triangle', -6, 0.034], ['sawtooth', 7, th.warm ? 0.011 : 0.015]]) {
         const o = ctx.createOscillator();
         o.type = type;
         o.frequency.value = f;
@@ -406,6 +426,57 @@ export function createEngine(ctx) {
     }
   }
 
+  // L'instrument de la melodia de cada zona
+  function voice(t, th, f, vol, g) {
+    const kind = th.voice || 'pluck';
+    if (kind === 'bell') return bell(t, f, vol * 0.8, 1.1, g, musRev);
+    if (kind === 'reed') {
+      // Flauta de canya: entra a poc a poc, amb una octava a sota
+      tone(t, { type: 'triangle', f, dur: 1.5, vol: vol * 0.85, a: 0.09, dest: g, send: 0.5, sendTo: musRev });
+      tone(t, { f: f / 2, dur: 1.2, vol: vol * 0.4, a: 0.12, dest: g });
+      return;
+    }
+    if (kind === 'glass') {
+      // Vidre: parcials aguts i llargs, amb eco
+      for (const [k, amp, d] of [[1, 1, 1.8], [2, 0.4, 1.2], [3, 0.16, 0.7], [4.2, 0.07, 0.4]]) {
+        tone(t, { f: f * k, dur: d, vol: vol * amp * 0.8, a: 0.004, dest: g, send: 0.6, sendTo: musRev });
+        tone(t, { f: f * k, dur: d * 0.6, vol: vol * amp * 0.45, a: 0.004, dest: mk(0.55, delay) });
+      }
+      return;
+    }
+    if (kind === 'pick') {
+      // Corda greu i seca, com picada amb ferro
+      tone(t, { type: 'sawtooth', f: f / 2, dur: 0.5, vol: vol * 0.32, a: 0.004, dest: g, send: 0.25, sendTo: musRev });
+      tone(t, { type: 'triangle', f, dur: 0.8, vol: vol * 0.9, a: 0.004, dest: g, send: 0.3, sendTo: musRev });
+      return;
+    }
+    pluck(t, f, vol, g);
+  }
+
+  // El pols propi de cada zona, fora dels caps finals
+  function beat(t, th, chord, i, sd, g) {
+    if (th.beat === 'cor') {
+      // Un batec lent, cada dos compassos
+      if (i % 2 === 0) for (const [s, v] of [[0, 0.15], [0.42, 0.1]]) drum(t + s, g, v);
+    } else if (th.beat === 'pas') {
+      drum(t, g, 0.12);
+    } else if (th.beat === 'enclusa') {
+      // Cops de martell llunyans
+      for (const s of [0, 4]) {
+        tone(t + s * sd, { type: 'square', f: 1250, dur: 0.05, vol: 0.02, dest: g, send: 0.5, sendTo: musRev });
+        noise(t + s * sd, { type: 'bandpass', f: 3200, q: 4, dur: 0.05, vol: 0.05, dest: g, send: 0.5, sendTo: musRev });
+        drum(t + s * sd, g, 0.1);
+      }
+    } else if (th.beat === 'arpegi') {
+      // Les notes de l'acord, una a una, molt amunt
+      for (const [k, s] of [[0, 1], [1, 3], [2, 5], [3, 7]]) {
+        let f = th.root * semi(chord[k % chord.length]);
+        while (f < 880) f *= 2;
+        tone(t + s * sd, { f, dur: 0.7, vol: 0.022, a: 0.004, dest: g, send: 0.7, sendTo: musRev });
+      }
+    }
+  }
+
   function drum(t, g, vol = 0.34) {
     tone(t, { f: 78, f1: 36, dur: 0.3, vol, dest: g });
     noise(t, { f: 180, dur: 0.12, vol: vol * 0.35, dest: g });
@@ -418,20 +489,39 @@ export function createEngine(ctx) {
     const R = m.R;
     const chord = th.chords[i % th.chords.length];
     pad(t, th, chord, m.gain, m.boss);
-    // Melodia: un passeig per l'escala, amb silencis
     const steps = 8;
     const sd = th.bar / steps;
+    const sc = th.scale;
+    const pitch = (deg, lo = 330, hi = 1320) => {
+      let f = th.root * semi(sc[deg % sc.length] + 12 * Math.floor(deg / sc.length));
+      while (f < lo) f *= 2;
+      while (f > hi) f /= 2;
+      return f;
+    };
+    // El motiu de la zona: un compàs sí i un no. Contra el cap final, sempre, més greu i doblat
+    const tune = th.motif && (m.boss || i % 2 === 0);
+    if (tune) {
+      for (const [s, deg] of th.motif) {
+        const f = pitch(deg + (i % 4 === 2 ? 1 : 0));
+        voice(t + s * sd, th, m.boss ? f / 2 : f, 0.13, m.gain);
+        if (m.boss) voice(t + s * sd + 0.02, th, f, 0.065, m.gain);
+      }
+    }
+    // Entremig, un passeig per l'escala, amb silencis (més escàs quan sona el motiu)
     for (let s = 0; s < steps; s++) {
-      const p = (m.boss ? 1.5 : 1) * th.pluck * (s % 2 ? 0.75 : 1.15);
+      const p = (m.boss ? 1.5 : 1) * th.pluck * (s % 2 ? 0.75 : 1.15) * (tune ? 0.35 : 1);
       if (R() > p) continue;
       m.walk = Math.max(0, Math.min(9, m.walk + Math.round((R() - 0.5) * 4.4)));
-      const sc = th.scale;
-      let f = th.root * semi(sc[m.walk % sc.length] + 12 * Math.floor(m.walk / sc.length));
-      while (f < 330) f *= 2;
-      while (f > 1320) f /= 2;
-      pluck(t + s * sd + (R() - 0.5) * 0.04, f, 0.085 + R() * 0.035, m.gain);
+      pluck(t + s * sd + (R() - 0.5) * 0.04, pitch(m.walk), 0.085 + R() * 0.035, m.gain);
     }
-    if (m.boss) for (const s of [0, 3, 4, 6]) drum(t + s * sd, m.gain, s === 0 ? 0.3 : 0.2);
+    if (m.boss) {
+      for (const s of [0, 3, 4, 6]) drum(t + s * sd, m.gain, s === 0 ? 0.3 : 0.2);
+      // Un baix que no para: setze pulsacions per compàs
+      let bf = (th.root * semi(chord[0])) / 2;
+      while (bf < 55) bf *= 2;
+      while (bf > 110) bf /= 2;
+      for (let s = 0; s < steps * 2; s++) tone(t + (s * sd) / 2, { type: 'triangle', f: s % 4 === 3 ? bf * 1.5 : bf, dur: 0.22, vol: s % 2 ? 0.14 : 0.2, a: 0.006, dest: m.gain });
+    } else beat(t, th, chord, i, sd, m.gain);
     m.next += th.bar;
     m.bar++;
   }
@@ -465,6 +555,88 @@ export function createEngine(ctx) {
     mus = { th, name, boss, gain, next: now + 0.15, bar: 0, walk: 4, R: rng(name.length * 97 + 5) };
   }
 
+  // ---------- Ambient ----------
+  // Sons solts que fan la sala: cada un surt de tant en tant (`every`, en segons de mitjana) i no és mai igual.
+  const U = (R, a, b) => a + R() * (b - a);
+  const amb1 = { dest: ambBus, sendTo: ambRev };
+  const crackle = (t, R, vol) => {
+    for (let k = 0, n = 1 + Math.floor(R() * 3); k < n; k++) noise(t + k * U(R, 0.03, 0.09), { type: 'highpass', f: U(R, 2200, 4200), dur: 0.014, vol: vol * U(R, 0.5, 1), a: 0.001, ...amb1 });
+  };
+  const AMBIENT = {
+    // Cripta: gotes que cauen lluny i un fons greu
+    gotes: [
+      { every: 2.3, make: (t, R) => {
+        const f = U(R, 1300, 2300);
+        tone(t, { f, f1: f * 0.62, dur: 0.07, vol: 0.06, send: 0.9, ...amb1 });
+        if (R() < 0.3) tone(t + U(R, 0.09, 0.16), { f: f * 1.2, f1: f * 0.8, dur: 0.05, vol: 0.035, send: 0.9, ...amb1 });
+      } },
+      { every: 8, make: (t, R) => noise(t, { f: U(R, 70, 110), dur: 3.6, vol: 0.05, a: 1.4, ...amb1 }) },
+    ],
+    // Pantà: granotes, insectes i bombolles
+    aiguamoll: [
+      { every: 3.4, make: (t, R) => {
+        const f = U(R, 140, 195);
+        for (let k = 0, n = 2 + Math.floor(R() * 2); k < n; k++) tone(t + k * 0.13, { type: 'square', f, f1: f * 1.25, dur: 0.07, vol: 0.016, a: 0.01, send: 0.4, ...amb1 });
+      } },
+      { every: 2.2, make: (t, R) => {
+        const f = U(R, 4800, 6400);
+        for (let k = 0; k < 4; k++) noise(t + k * 0.06, { type: 'bandpass', f, q: 9, dur: 0.035, vol: 0.02, a: 0.004, ...amb1 });
+      } },
+      { every: 4.2, make: (t, R) => tone(t, { f: U(R, 260, 380), f1: U(R, 560, 760), dur: 0.08, vol: 0.035, a: 0.01, send: 0.5, ...amb1 }) },
+    ],
+    // Brasa: el foc espetega, la forja bufa i algú pica ferro lluny
+    forja: [
+      { every: 0.45, make: (t, R) => crackle(t, R, 0.05) },
+      { every: 2.4, make: (t, R) => noise(t, { f: U(R, 180, 260), dur: 2.8, vol: 0.05, a: 1.1, ...amb1 }) },
+      { every: 7.5, make: (t, R) => {
+        tone(t, { type: 'square', f: U(R, 1100, 1400), dur: 0.06, vol: 0.012, send: 1, ...amb1 });
+        noise(t, { type: 'bandpass', f: 3000, q: 4, dur: 0.05, vol: 0.035, send: 1, ...amb1 });
+      } },
+    ],
+    // Geoda: dringadissa de cristalls i un aire que xiula
+    cristalls: [
+      { every: 1.7, make: (t, R) => {
+        const f = U(R, 2200, 4400);
+        tone(t, { f, dur: U(R, 0.3, 0.7), vol: 0.02, send: 1, ...amb1 });
+        if (R() < 0.4) tone(t + 0.07, { f: f * 1.5, dur: 0.3, vol: 0.012, send: 1, ...amb1 });
+      } },
+      { every: 5, make: (t, R) => noise(t, { type: 'bandpass', f: U(R, 600, 800), f1: U(R, 950, 1300), q: 2.2, dur: 3.2, vol: 0.03, a: 1.3, ...amb1 }) },
+    ],
+    // El fons: vent en un lloc molt gran i una campana que no se sap d'on ve
+    buit: [
+      { every: 3.8, make: (t, R) => noise(t, { type: 'bandpass', f: U(R, 260, 340), f1: U(R, 160, 210), q: 1.6, dur: 4.6, vol: 0.06, a: 1.8, ...amb1 }) },
+      { every: 11, make: (t, R) => bell(t, U(R, 180, 210), 0.018, 1.6, ambBus, ambRev) },
+    ],
+    // Campament: la foguera i els grills
+    foc: [
+      { every: 0.6, make: (t, R) => crackle(t, R, 0.04) },
+      { every: 3, make: (t, R) => noise(t, { f: U(R, 200, 300), dur: 2.6, vol: 0.03, a: 1, ...amb1 }) },
+      { every: 3.2, make: (t, R) => {
+        for (let k = 0; k < 3; k++) noise(t + k * 0.075, { type: 'bandpass', f: 4300, q: 11, dur: 0.045, vol: 0.013, a: 0.004, ...amb1 });
+      } },
+    ],
+  };
+  let amb = null;
+  function setAmbient(name) {
+    const th = THEMES[name];
+    const kind = th && AMBIENT[th.amb] ? th.amb : null;
+    if (amb && amb.kind === kind) return;
+    if (!kind) return void (amb = null);
+    const R = rng(kind.length * 131 + 3);
+    const now = ctx.currentTime;
+    amb = { kind, R, next: AMBIENT[kind].map((l) => now + 0.3 + R() * l.every) };
+  }
+  // Programa l'ambient fins al moment `until`
+  function ambientUntil(until) {
+    if (!amb) return;
+    AMBIENT[amb.kind].forEach((l, k) => {
+      for (let guard = 0; amb.next[k] < until && guard < 64; guard++) {
+        l.make(amb.next[k], amb.R);
+        amb.next[k] += l.every * (0.45 + amb.R() * 1.1);
+      }
+    });
+  }
+
   const fade = (bus, v, t = 0.25) => {
     const now = ctx.currentTime;
     bus.gain.cancelScheduledValues(now);
@@ -480,6 +652,12 @@ export function createEngine(ctx) {
     musicUntil,
     setKey: (name) => {
       if (THEMES[name]) key = THEMES[name];
+    },
+    setAmbient,
+    ambientUntil,
+    ambientVolume: (v) => fade(ambBus, v * AMB, 0.6),
+    get ambient() {
+      return amb ? amb.kind : null;
     },
     sfxVolume: (v) => fade(sfxBus, v * SFXV),
     musicVolume: (v) => fade(musBus, v * MUS, 0.6),
@@ -504,9 +682,13 @@ function ensure() {
     return null;
   }
   eng.sfxVolume(opts.so ? 1 : 0);
+  eng.ambientVolume(opts.so ? 1 : 0);
   eng.musicVolume(opts.musica ? 1 : 0);
   setInterval(() => {
-    if (eng.ctx.state === 'running' && opts.musica) eng.musicUntil(eng.ctx.currentTime + 1.5);
+    if (eng.ctx.state !== 'running') return;
+    if (opts.musica) eng.musicUntil(eng.ctx.currentTime + 1.5);
+    // L'ambient és so, no música: va amb l'interruptor del so
+    if (opts.so) eng.ambientUntil(eng.ctx.currentTime + 1.5);
   }, 300);
   return eng;
 }
@@ -517,6 +699,7 @@ export function unlock() {
   if (!e) return;
   if (e.ctx.state === 'suspended') e.ctx.resume().catch(() => {});
   if (opts.musica && want.theme && e.music !== want.theme) e.setMusic(want.theme, want.boss);
+  if (opts.so && want.theme) e.setAmbient(want.theme);
 }
 
 export function init(o) {
@@ -536,6 +719,8 @@ export function setOptions(o) {
   Object.assign(opts, o);
   if (!eng) return;
   eng.sfxVolume(opts.so ? 1 : 0);
+  eng.ambientVolume(opts.so ? 1 : 0);
+  eng.setAmbient(opts.so ? want.theme : null);
   eng.musicVolume(opts.musica ? 1 : 0);
   if (!opts.musica) eng.setMusic(null);
   else if (want.theme) eng.setMusic(want.theme, want.boss);
@@ -551,6 +736,7 @@ export function music(theme, boss = false) {
   want = { theme, boss };
   if (!eng) return;
   eng.setKey(theme);
+  if (opts.so) eng.setAmbient(theme);
   if (opts.musica && eng.ctx.state === 'running') eng.setMusic(theme, boss);
 }
 
@@ -561,4 +747,4 @@ export function buzz(ms) {
   } catch (_) { /* no hi ha vibració */ }
 }
 
-export const state = () => ({ on: !!eng, running: !!eng && eng.ctx.state === 'running', music: eng ? eng.music : null, want: want.theme, boss: want.boss, played: { ...played }, ...opts });
+export const state = () => ({ on: !!eng, running: !!eng && eng.ctx.state === 'running', music: eng ? eng.music : null, ambient: eng ? eng.ambient : null, want: want.theme, boss: want.boss, played: { ...played }, ...opts });

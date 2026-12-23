@@ -1651,6 +1651,7 @@ async function boot() {
 window.rebot = {
   g,
   v,
+  SONS,
   get run() {
     return run;
   },
