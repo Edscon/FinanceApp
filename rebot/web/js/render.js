@@ -193,7 +193,7 @@ export function draw(v, g) {
   const h = s.hero;
   const live = s.phase === 'aim' || s.phase === 'flight' || s.phase === 'enemy';
   for (const hz of s.hazards) {
-    if (hz.slow) puddle(ctx, hz, time);
+    if (hz.slow || hz.kind === 'aigua') puddle(ctx, hz, time);
     else if (hz.kind === 'lava') lava(ctx, hz, time);
     else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
     else if (hz.turn) cog(v, ctx, hz, time);
@@ -202,7 +202,8 @@ export function draw(v, g) {
   if (live) pools(ctx, s, time);
   if (live && s.phase === 'aim') echoes(v, ctx, s, time, boil);
   if (live) {
-    for (const z of threats(s)) {
+    // Mentre entra un cap no es pinta cap avís: surten quan ja s'hi pot jugar
+    for (const z of g.intro ? [] : threats(s)) {
       if (z.kind === 'lava' || z.kind === 'roda') continue;
       if (z.kind === 'knell') z.src = s.enemies.find((e) => e.id === z.id);
       zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
@@ -236,12 +237,13 @@ export function draw(v, g) {
 
   for (const it of list) {
     if (it.k === 0) prop(v, ctx, it.o, boil);
-    else if (it.k === 1) enemy(v, ctx, it, time, boil, s);
+    else if (it.k === 1) enemy(v, ctx, it, time, boil, s, g.intro);
     else hero(v, ctx, g, time, boil);
   }
 
   if (g.aim) aimLabel(ctx, g.aim);
   FX.drawTop(ctx, fx, v.res);
+  if (g.intro) spotlight(ctx, s, g.intro);
   mist(ctx, v.theme, time);
   vignette(v, g);
   if (g.fade > 0) {
@@ -571,12 +573,13 @@ function puddle(ctx, hz, time) {
     else ctx.moveTo(x, y);
   }
   ctx.closePath();
-  ctx.fillStyle = 'rgba(64,84,48,0.62)';
+  const wet = hz.kind === 'aigua';
+  ctx.fillStyle = wet ? 'rgba(46,104,128,0.6)' : 'rgba(64,84,48,0.62)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(12,11,14,0.75)';
   ctx.lineWidth = 0.8;
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(190,214,140,0.35)';
+  ctx.strokeStyle = wet ? 'rgba(190,236,244,0.5)' : 'rgba(190,214,140,0.35)';
   ctx.lineWidth = 0.7;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -746,6 +749,7 @@ function bossLine(boss, s) {
   const name = boss.phase === 2 && d.phase2 ? d.phase2.name : d.name;
   const it = boss.intent || {};
   if (boss.ward) return [name, '#ffb59c'];
+  if (boss.open && d.plural) return ['Atordits: reben el doble de mal', PAL.gold];
   if (boss.open) return [d.fem ? 'Atordida: rep el doble de mal' : 'Atordit: rep el doble de mal', PAL.gold];
   if (it.kind === 'knell') return [T('Toc de morts: trenca’l a cops ({n}/{total})', { n: Math.min(it.need, Math.round(boss.mem.got || 0)), total: it.need }), '#ffd9a0'];
   if (spiky(boss)) return ['Tancada: punxa, no la toquis', '#d7efa0'];
@@ -754,6 +758,10 @@ function bossLine(boss, s) {
     const left = s.props.filter((p) => PROPS[p.type].weight && !p.down).length;
     if (it.kind === 'midnight') return ['Les dotze: acosta’t al seu peu', '#ff9a7c'];
     return [T('Toca els contrapesos per aturar-lo ({n}/{total})', { n: 2 - left, total: 2 }), '#ffd890'];
+  }
+  if (d.twin) {
+    if (boss.mem.tired) return ['Refets: espera que tornin a picar', '#ffd890'];
+    return [T('Toca’ls tots dos en un llançament ({n}/{total})', { n: boss.mem.shot === s.stats.shots ? boss.mem.hit.length : 0, total: 2 }), '#ffd890'];
   }
   if (d.shut) return boss.mem.out ? ['Ha sortit: ara rep tot el mal', PAL.gold] : ['Tancat a casa: gairebé no rep mal', '#ffd890'];
   if (d.shade) {
@@ -1077,13 +1085,44 @@ function traitIcon(ctx, trait, x, y, color, t) {
   ctx.restore();
 }
 
-function enemy(v, ctx, it, time, boil, s) {
+// Mentre entra un cap, la sala s'enfosqueix i només queda clar el seu lloc
+function spotlight(ctx, s, intro) {
+  const e = s.enemies.find((o) => o.boss);
+  if (!e) return;
+  const k = Math.min(1, intro.t * 4) * clamp((INTRO.dur - intro.t) * 3, 0, 1);
+  // Amb dos bessons, el focus els agafa tots dos
+  const x = ENEMIES[e.type].twin ? RW / 2 : e.x;
+  const far = ENEMIES[e.type].twin ? 150 : 110;
+  const w = ctx.createRadialGradient(x, e.y - 8, far - 92, x, e.y - 8, far);
+  w.addColorStop(0, 'rgba(6,5,10,0)');
+  w.addColorStop(1, `rgba(6,5,10,${0.72 * k})`);
+  ctx.fillStyle = w;
+  ctx.fillRect(-60, -60, RW + 120, RH + 120);
+}
+
+// Entrada d'un cap: com es dibuixa a cada moment (k, de 0 a 1) fins que és del tot a la sala
+//   cau: cau del sostre · brota: surt de terra · foc: s'encén · vidre: gira com una fulla de mirall · fosca: surt de la foscor
+export const INTRO = { from: 0.4, len: 0.55, dur: 1.5 };
+function entrance(how, k) {
+  if (how === 'cau') return { lift: 230 * (1 - k * k), sx: 0.94, sy: 1.08, a: 1, glow: 0 };
+  if (how === 'brota') {
+    const b = 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
+    return { lift: 0, sx: 1.25 - 0.25 * k, sy: Math.max(0.02, b), a: 1, glow: 0 };
+  }
+  if (how === 'foc') return { lift: 0, sx: 0.6 + 0.4 * k, sy: 0.5 + 0.5 * k, a: Math.min(1, k * 2), glow: 1 - k };
+  if (how === 'vidre') return { lift: 0, sx: Math.max(0.03, Math.abs(Math.cos((1 - k) * Math.PI * 2.5))), sy: 1, a: Math.min(1, k * 3), glow: (1 - k) * 0.8 };
+  return { lift: 0, sx: 1, sy: 1, a: k, glow: 0 };
+}
+
+function enemy(v, ctx, it, time, boil, s, intro) {
   const e = it.o;
   const a = it.a;
   const d = ENEMIES[e.type];
   const x = it.x;
   const y = it.y;
-  const lift = e.fly ? 7 + Math.sin(time * 4 + a.ph) * 1.6 : 0;
+  const come = (e.boss || d.link) && intro ? entrance(ACC.calm ? 'fosca' : (d.link ? ENEMIES[d.link] : d).entry, clamp((intro.t - INTRO.from) / INTRO.len, 0, 1)) : null;
+  if (come && come.a < 0.02) return;
+  const lift = (e.fly ? 7 + Math.sin(time * 4 + a.ph) * 1.6 : 0) + (come ? come.lift : 0);
   shadow(ctx, x, y + e.r * 0.45, e.r * (e.fly ? 0.8 : 1.12), e.fly ? 0.28 : 0.42);
   const br = Math.sin(time * 2.6 + a.ph) * 0.025;
   const spawn = a.pop > 0 ? 1 - (a.pop / 0.25) * 0.5 : 1;
@@ -1097,7 +1136,7 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.stroke();
   }
   // Un cap a la segona fase té un altre dibuix; la flor, a més, un de tancada
-  const two = e.phase === 2 ? d.phase2 : null;
+  const two = e.phase === 2 ? d.phase2 || d.angry || null : null;
   // Els que porten mirall tenen un dibuix amb el mirall abaixat (i, a la segona fase del cap, un d'esquerdat)
   const up = mirrored(e);
   const low = d.low && !up;
@@ -1121,17 +1160,23 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.stroke();
   }
   const dizzy = e.open && a.flash < 0.05;
+  if (come) ctx.globalAlpha = come.a;
   drawSprite(ctx, sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: v.res,
     flip: face < 0,
     scale: SPR * spawn * (d.scale || 1),
-    sx: 1 + a.sq * 0.28 - br,
-    sy: 1 - a.sq * 0.28 + br,
+    sx: (1 + a.sq * 0.28 - br) * (come ? come.sx : 1),
+    sy: (1 - a.sq * 0.28 + br) * (come ? come.sy : 1),
     variant: (boil + e.id) % BOIL,
     tint: dizzy ? '#ffe9a8' : '#ffffff',
-    tintA: dizzy ? 0.14 + 0.1 * Math.sin(time * 6) : a.flash * 0.85,
+    tintA: dizzy ? 0.14 + 0.1 * Math.sin(time * 6) : Math.max(come ? come.glow : 0, a.flash * 0.85),
     outline: state || (e.trait ? TRAITS[e.trait].color : null),
   });
+  if (come) {
+    // Mentre entra, res més: ni barra de vida ni icones
+    ctx.globalAlpha = 1;
+    return;
+  }
   if (e.trait) traitIcon(ctx, e.trait, x - 7, y - (d.tall || d.r * 3.3) * (d.scale || 1) - lift - it.hop, TRAITS[e.trait].color, time + a.ph);
   // Barra de vida (només si està ferit)
   if (e.hp < e.maxHp) {

@@ -79,14 +79,14 @@ const LAYOUT = {
 
 // Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes; `shape`, la forma de la sala.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, fixed = [], room = null, drusa = 0, shape = 'oberta', secret = false, altar = false } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, fixed = [], room = [], drusa = 0, shape = 'oberta', secret = false, altar = false } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
   // Espai reservat al centre de dalt (cap final, cofre, botiga...)
   if (keepTop) taken.push({ x: RW / 2, y: RH * 0.34, r: 30 });
   const spec = { seed, shape, start: START.slice(), enemies: [], props: [], pits: [], traps: [] };
   // Peces que van sempre al mateix lloc (els contrapesos d'un cap) i l'espai d'un cap que no surt a dalt
-  if (room) taken.push({ x: room[0], y: room[1], r: 34 });
+  for (const [x, y] of room) taken.push({ x, y, r: 34 });
   for (const p of fixed) {
     spec.props.push({ ...p });
     taken.push({ x: p.x, y: p.y, r: PROPS[p.type].r + 10 });

@@ -174,6 +174,14 @@ function addProp(s, type, x, y) {
   const p = { id: s.nid++, type, x, y, r: d.r, alive: true, used: false };
   if (d.box) [p.hw, p.hh] = d.box;
   s.props.push(p);
+  return p;
+}
+
+// Un objecte que cau a la sala a mig combat
+function dropProp(s, type, x, y) {
+  const p = addProp(s, type, x, y);
+  emit(s, { t: 'rubble', id: p.id, type, x, y });
+  return p;
 }
 
 // ---------- Accions del jugador ----------
@@ -482,7 +490,6 @@ function kindle(s, p) {
   p.lit = PROPS[p.type].lamp;
   if (!was) emit(s, { t: 'light', id: p.id, x: p.x, y: p.y });
 }
-// Apaga un fanal (`by`: l'enemic que l'apaga; sense res, s'ha consumit sol)
 // Abaixa un contrapès; si era l'últim, el rellotge que aguantaven queda aturat i obert
 function lower(s, p) {
   p.down = true;
@@ -503,6 +510,30 @@ function raise(s) {
   emit(s, { t: 'raise' });
 }
 
+// Deixa un cap atordit fora del seu torn: perd l'atac que preparava i passa el torn següent obert (vegeu `dazed` a ai.js)
+function stagger(s, e, why = 'break') {
+  if (!e.alive || e.ward) return;
+  e.mem.dizzy = true;
+  e.mem.spikes = false;
+  e.mem.hot = false;
+  e.intent = { kind: 'open' };
+  e.open = true;
+  emit(s, { t: 'break', id: e.id, x: e.x, y: e.y, why });
+}
+
+// Aigua: apaga el foc que hi ha a sota i refreda el Forjador si la trepitja (el bassal se'n va en vapor)
+function soak(s) {
+  for (const hz of s.hazards.slice()) {
+    if (hz.kind !== 'aigua') continue;
+    const e = s.enemies.find((o) => o.alive && !o.ward && !o.open && ENEMIES[o.type].quench && hyp(o.x - hz.x, o.y - hz.y) < hz.r + o.r * 0.4);
+    s.hazards = s.hazards.filter((o) => (o !== hz || !e) && !(o.kind === 'foc' && hyp(o.x - hz.x, o.y - hz.y) < hz.r + o.r * 0.5));
+    if (!e) continue;
+    emit(s, { t: 'steam', id: e.id, x: hz.x, y: hz.y, r: hz.r });
+    stagger(s, e, 'steam');
+  }
+}
+
+// Apaga un fanal (`by`: l'enemic que l'apaga; sense res, s'ha consumit sol)
 function snuff(s, id, by = null) {
   const p = s.props.find((q) => q.id === id);
   if (!p || !(p.lit > 0)) return;
@@ -559,9 +590,13 @@ export const OPEN = 2;
 // Part de la vida en què un cap canvia de fase
 export const HALF = 0.5;
 
+// Un bessó no té vida pròpia: el que rep ho perd l'altre
+const bodyOf = (s, e) => (ENEMIES[e.type].link && s.enemies.find((o) => o.alive && o.type === ENEMIES[e.type].link)) || e;
+
 function hurt(s, e, dmg, src, nx = 0, ny = 0) {
   if (!e.alive) return;
-  if (e.ward) {
+  const b = bodyOf(s, e);
+  if (b.ward) {
     emit(s, { t: 'ward', id: e.id, x: e.x, y: e.y, nx, ny });
     return;
   }
@@ -569,14 +604,14 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
   dmg = shielded(s, e, dmg);
   if (e.open) dmg *= OPEN;
   // Un cap amb dues fases no perd mai més de la primera d'una sola tirada: el cop s'atura a mitja vida
-  const half = ENEMIES[e.type].phase2 && e.phase === 1 ? Math.ceil(e.maxHp * HALF) : 0;
-  if (half && e.hp - dmg <= half) dmg = Math.max(0, e.hp - half);
-  e.hp -= dmg;
+  const half = ENEMIES[b.type].phase2 && b.phase === 1 ? Math.ceil(b.maxHp * HALF) : 0;
+  if (half && b.hp - dmg <= half) dmg = Math.max(0, b.hp - half);
+  b.hp -= dmg;
   e.hitAt = s.time;
   if (s.shot) s.shot.dmg += dmg;
-  emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: e.hp <= 0, guard: dmg < full, open: e.open });
-  if (e.hp <= 0) return kill(s, e, src);
-  if (half && e.hp <= half) return shift(s, e);
+  emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: b.hp <= 0, guard: dmg < full, open: e.open });
+  if (b.hp <= 0) return kill(s, b, src);
+  if (half && b.hp <= half) return shift(s, b);
   const ai = aiOf(ENEMIES[e.type].ai);
   if (ai.hurt) ai.hurt(e, s, api, src, dmg, nx, ny);
 }
@@ -591,6 +626,7 @@ export function shift(s, e) {
   e.open = false;
   e.stun = 0;
   e.mem = {};
+  for (const o of s.enemies) if (o.alive && ENEMIES[o.type].link === e.type) Object.assign(o, { phase: 2, open: false, stun: 0, mem: {}, intent: { kind: 'rest' } });
   // En comptes d'atacar, aquest torn crida reforços (vegeu `shift` a ai.js)
   e.intent = { kind: 'shift', act: true };
   emit(s, { t: 'phase', id: e.id, type: e.type, x: e.x, y: e.y });
@@ -671,6 +707,8 @@ function kill(s, e, src) {
   e.vx = e.vy = 0;
   const g = reward(s, e);
   emit(s, { t: 'kill', id: e.id, type: e.type, x: e.x, y: e.y, gold: g, src, face: e.face });
+  // El bessó cau amb ell
+  for (const o of s.enemies) if (o.alive && ENEMIES[o.type].link === e.type) kill(s, o, src);
   const ai = aiOf(ENEMIES[e.type].ai);
   if (ai.death) ai.death(e, s, api);
   if (e.trait === 'explosiu') {
@@ -705,6 +743,10 @@ function smash(s, p) {
   const g = d.gold ? gain(s, randInt(s, d.gold[0], d.gold[1]) * s.mods.loot) : 0;
   if (d.sparks) s.sparks += d.sparks;
   emit(s, { t: 'smash', id: p.id, type: p.type, x: p.x, y: p.y, gold: g, sparks: d.sparks || 0 });
+  if (d.water) {
+    hazard(s, { kind: 'aigua', shape: 'circle', x: p.x, y: p.y, r: d.water, turns: 3 });
+    soak(s);
+  }
 }
 
 function boom(s, p) {
@@ -1074,7 +1116,7 @@ export function heroDmg(s, e, rebots = s.shot.rebots, first = s.shot.first) {
   if (e.trait === 'blindat') d *= TRAITS.blindat.armor;
   d = Math.max(1, Math.round(d));
   // Ganivet de rematar: si el cop el deixa gairebé mort, el mata (els guardians no)
-  if (s.mods.execute > 0 && !e.boss && e.hp - d <= e.maxHp * s.mods.execute) d = Math.max(d, e.hp);
+  if (s.mods.execute > 0 && !e.boss && !ENEMIES[e.type].link && e.hp - d <= e.maxHp * s.mods.execute) d = Math.max(d, e.hp);
   return d;
 }
 
@@ -1128,6 +1170,7 @@ function enemyPairs(s) {
       b.y -= ny * over * (ib / (ia + ib));
       const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
       if (rel >= 0) continue;
+      if (-rel > P.bonkV && (gulp(s, a, b) || gulp(s, b, a))) continue;
       const jimp = (-(1 + 0.6) * rel) / (ia + ib);
       a.vx += jimp * ia * nx;
       a.vy += jimp * ia * ny;
@@ -1139,6 +1182,15 @@ function enemyPairs(s) {
       }
     }
   }
+}
+
+// La Flor s'empassa un llotet que li estampen: se li ennuega i queda atordida
+function gulp(s, big, small) {
+  if (ENEMIES[big.type].eats !== small.type || big.open || big.ward || !big.alive || !small.alive) return false;
+  emit(s, { t: 'gulp', id: big.id, what: small.id, x: small.x, y: small.y });
+  kill(s, small, 'bonk');
+  stagger(s, big, 'gulp');
+  return true;
 }
 
 // Els orbes: quan l'heroi és quiet, piquen qui té a prop (en aturar-se i quan els enemics s'han mogut)
@@ -1232,6 +1284,7 @@ function stepEnemy(s, dt) {
       moves(s);
     }
   } else if (ep.t >= 0.34) {
+    soak(s);
     planAll(s);
     for (let i = s.hazards.length - 1; i >= 0; i--) if (!s.hazards[i].perm && --s.hazards[i].turns <= 0) s.hazards.splice(i, 1);
     // Els fanals encesos es van consumint
@@ -1340,7 +1393,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, RW, RH };
+const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, stagger, smash, prop: dropProp, RW, RH };
 
 // ---------- Bucle ----------
 

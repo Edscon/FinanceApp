@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.026",
+ "versio": "0.027",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1091,24 +1091,59 @@
   {
    "nom": "Caps finals de debò",
    "versio": "0.027",
-   "estat": "en_curs",
-   "resum": "Un cap bastant més complicat a cada calabós.",
+   "estat": "fet",
+   "resum": "Cada cap té la seva entrada i una manera pròpia de vèncer-lo, que s'ha de descobrir. I la Torre del Rellotge té una tercera planta.",
    "fet": [
-    "Els dos caps de la Torre ja segueixen aquesta idea: s'ha de descobrir com fer-los mal."
+    "El Campanar, tercera planta de la Torre, amb terra, llum, música i ambient propis.",
+    "Cap nou: els Bessons de l'Hora. El Sol i la Lluna comparteixen la vida i piquen per torns; si els toques tots dos en un mateix llançament, queden atordits.",
+    "La Campana Vella fa caure trossos de volta. Si et poses darrere d'un, hi topa i queda atordida.",
+    "La Flor del Fang enfanga la sala amb les arrels. Si li estampes un llotet, se li ennuega.",
+    "El Forjador ara té bótes d'aigua a la sala: trenca'n una a prop seu i es refreda. L'aigua també apaga el foc.",
+    "Cada cap entra a la seva manera: cau del sostre, brota de terra, s'encén o surt d'un mirall. Un toc salta l'entrada.",
+    "La Campana, la Flor i el Forjador aguanten més: el joc era massa fàcil.",
+    "Enemic nou: el Cucut de torre.",
+    "Arreglat: l'ambient del Taller gairebé no se sentia."
    ],
-   "falta": [
-    "Una tercera planta a la Torre, amb un cap nou.",
-    "Una entrada pròpia per a cada cap.",
-    "Refer els caps de la Baixada: atacs que canvien l'espai de la sala i un punt feble per descobrir.",
-    "Inspirats en com funcionen els de Moonlighter, amb idees i dissenys propis."
+   "captures": [
+    {
+     "fitxer": "shots/196-entrada-campana.jpg",
+     "peu": "L'entrada de la Campana"
+    },
+    {
+     "fitxer": "shots/197-campana-atordida.jpg",
+     "peu": "Ha topat amb la pedra"
+    },
+    {
+     "fitxer": "shots/198-flor-ennuegada.jpg",
+     "peu": "La Flor, ennuegada"
+    },
+    {
+     "fitxer": "shots/199-forjador-refredat.jpg",
+     "peu": "El Forjador, refredat"
+    },
+    {
+     "fitxer": "shots/200-campanar.jpg",
+     "peu": "El Campanar"
+    },
+    {
+     "fitxer": "shots/201-bessons.jpg",
+     "peu": "Els Bessons toquen la campana"
+    },
+    {
+     "fitxer": "shots/202-bessons-atordits.jpg",
+     "peu": "Tocats tots dos: el doble de mal"
+    }
    ]
   },
   {
    "nom": "Enemics que fan pensar",
    "versio": "0.028",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Un joc més difícil perquè els enemics actuen millor, no perquè tinguin més vida.",
-   "inclou": [
+   "fet": [
+    "Mesurada la dificultat de partida: els caps ja pugen de mica en mica; ara toca que ho facin les sales."
+   ],
+   "falta": [
     "Enemics que es protegeixen entre ells, que fugen, que preparen el terreny i que castiguen quedar-se quiet.",
     "Combinacions d'enemics pensades per a cada sala.",
     "Tornar a mesurar la dificultat amb partides automàtiques."
@@ -1147,7 +1182,7 @@
     "Primera prova pròpia: el Pescallunes, fet amb un generador obert que copia l'estil de les teves imatges. Els que falten es van fent de fons."
    ],
    "falta": [
-    "Pescallunes, els 28 enemics, els 7 caps finals i el Mercader.",
+    "Pescallunes, tots els enemics i caps finals (també els de la Torre) i el Mercader.",
     "Si tens totes les imatges abans, aquesta fase passa al davant."
    ],
    "captures": [

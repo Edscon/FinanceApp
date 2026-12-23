@@ -50,10 +50,11 @@ export const ZONES = [
 export const DUNGEONS = [
   { id: 'baixada', name: 'La Baixada', to: 'la Baixada', theme: 'cripta', desc: 'Quatre zones cap avall: Cripta, Pantà, Brasa i Geoda.', base: 0, sparks: 0, deep: true, zones: ZONES },
   {
-    id: 'torre', name: 'La Torre del Rellotge', to: 'la Torre del Rellotge', theme: 'taller', desc: 'Dues plantes de rodes i soldats de corda.', base: 1, sparks: 0.5,
+    id: 'torre', name: 'La Torre del Rellotge', to: 'la Torre del Rellotge', theme: 'taller', desc: 'Tres plantes de rodes, soldats de corda i campanes.', base: 1, sparks: 0.5,
     zones: [
       { id: 'taller', name: 'Taller', warn: 'Les rodes corben el teu camí', to: 'al Taller', theme: 'taller', hp: 1.6, pool: [['corda', 2.4, 1], ['cucut', 1.8, 1, 3], ['engranatge', 1.4, 2, 2], ['sorra', 0.9, 3, 1]], elite: 'corda_gros', boss: 'cucut_rei', adds: 'corda', hit: { all: 1, big: 2, wide: 1.08 }, feat: { rodes: [1, 2], spikes: [0, 1] } },
-      { id: 'maquina', name: 'Maquinària', warn: 'Aquí cada cop treu un cor', to: 'a la Maquinària', theme: 'maquina', hp: 2.1, pool: [['engranatge', 1.4, 1, 2], ['corda', 2, 1], ['pendol', 1.4, 2, 2], ['cucut', 1.4, 1, 2], ['sorra', 0.9, 2, 1]], elite: 'engranatge_gros', boss: 'rellotger', bossAt: [RW / 2, 112], adds: 'corda', hit: { all: 2, big: 2, wide: 1.2 }, feat: { rodes: [2, 3], spikes: [0, 1] } },
+      { id: 'maquina', name: 'Maquinària', warn: 'Aquí cada cop treu un cor', to: 'a la Maquinària', theme: 'maquina', hp: 1.95, pool: [['engranatge', 1.4, 1, 2], ['corda', 2, 1], ['pendol', 1.4, 2, 2], ['cucut', 1.4, 1, 2], ['sorra', 0.9, 2, 1]], elite: 'engranatge_gros', boss: 'rellotger', bossAt: [RW / 2, 112], adds: 'corda', hit: { all: 2, big: 2, wide: 1.2 }, feat: { rodes: [2, 3], spikes: [0, 1] } },
+      { id: 'campanar', name: 'Campanar', warn: 'Dos bessons esperen a dalt de tot', to: 'al Campanar', theme: 'campanar', hp: 2.4, pool: [['cucut', 1.8, 1, 2], ['pendol', 1.6, 1, 2], ['corda', 1.6, 1], ['ratpenat', 1.6, 1, 2], ['engranatge', 1.2, 2, 2], ['sorra', 0.9, 2, 1]], elite: 'cucut_gros', boss: 'bessons', bossAt: [44, 62], adds: 'corda', hit: { all: 2, big: 2, wide: 1.25 }, feat: { rodes: [1, 2], spikes: [1, 2] } },
     ],
   },
 ];
@@ -92,8 +93,14 @@ export const TUTOR = [
 
 // ---------- El fons ----------
 // A la versió fosca de la Baixada, després de l'últim cap hi ha una sala més: el fons, amb el cap amagat i tres fanals.
-// On pengen els contrapesos a la sala del Gran Rellotge
-const WEIGHTS = [[26, 62], [RW - 26, 178]];
+// Objectes fixos de la sala d'un cap: els contrapesos del Gran Rellotge i les bótes d'aigua del Forjador
+// Llocs que ha de deixar lliures la sala per al cap (i per al seu bessó)
+const bossSpots = (zone) => (!zone.bossAt ? [] : ENEMIES[zone.boss].twin ? [zone.bossAt, [RW - zone.bossAt[0], zone.bossAt[1]]] : [zone.bossAt]);
+const FIXED = {
+  rellotger: [['pes', 26, 62], ['pes', RW - 26, 178]],
+  bessons: [['bronze', RW / 2, 52]],
+  forjador: [['bota', 30, 96], ['bota', RW - 30, 96], ['bota', RW / 2, 172]],
+};
 export const DEEP = { name: 'El fons', theme: 'fons', boss: 'apagallums', lamps: [[38, 118], [RW - 38, 118], [RW / 2, 196]] };
 export const hasDeep = (run) => run.level >= MAX_LEVEL && !!dungeonOf(run).deep;
 
@@ -403,10 +410,12 @@ export function enterRoom(run, kind, o = {}) {
       // Al fons només hi ha el cap i tres fanals apagats
       spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: 0, keepTop: true });
       for (const [x, y] of DEEP.lamps) spec.props.push({ type: 'fanal', x, y });
-    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat), ...(boss && ENEMIES[zone.boss].weights ? { fixed: WEIGHTS.map(([x, y]) => ({ type: 'pes', x, y })), room: zone.bossAt } : {}) });
+    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat), ...(boss && FIXED[zone.boss] ? { fixed: FIXED[zone.boss].map(([type, x, y]) => ({ type, x, y })), room: bossSpots(zone) } : {}) });
     const type = run.deep ? DEEP.boss : boss ? zone.boss : zone.elite;
     const [bx, by] = (boss && !run.deep && zone.bossAt) || [RW / 2, 46];
     spec.enemies.unshift({ type, x: bx, y: by, hp: scaled(type, run, true), boss });
+    // El bessó, a l'altra banda de la sala
+    if (ENEMIES[type].twin) spec.enemies.splice(1, 0, { type: ENEMIES[type].twin, x: RW - bx, y: by, hp: scaled(type, run, true) });
     spec.boss = boss ? type : null;
   } else {
     spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: kind === 'cofre' ? 3 : 2, keepTop: true });

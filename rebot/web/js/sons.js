@@ -109,6 +109,12 @@ export function onEvent(ev, s) {
     case 'ward':
       A.play('block');
       break;
+    case 'rubble':
+      A.play('slam');
+      break;
+    case 'steam':
+      A.play('spores');
+      break;
     case 'weight':
       A.play('clank');
       A.buzz(18);

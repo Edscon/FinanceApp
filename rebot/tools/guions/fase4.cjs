@@ -15,6 +15,8 @@ module.exports = async (page, shot) => {
   await R(() => { window.rebot.manual(true); window.rebot.steps(150); });
   const turn = () => R(() => {
     const rb = window.rebot;
+    // Amb `acaba` es comprova que la sala es pot acabar, no que el bot sobrevisqui
+    if (/acaba=1/.test(location.search)) rb.g.s.hero.hp = rb.g.s.hero.maxHp;
     const b = rb.bestShot();
     rb.launch(b.ang, b.p || 1);
     rb.steps(2400, (log, s) => s.phase === 'aim' || s.phase === 'clear' || s.phase === 'dead');

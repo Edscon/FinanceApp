@@ -2761,6 +2761,154 @@ function rodaDraw(c, s) {
   shape(c, oval(0, 0, 1.3, 1.3, s + 9, 0, 8), { fill: '#1a1519', line: D * 0.8, seed: s + 9, shade: 0, light: 0, hatch: 0 });
 }
 
+// Els Bessons de l'Hora: dos autòmats de campanar, drets, amb túnica i martell. El Sol porta corona de raigs; la Lluna,
+// un quart creixent. despert: ulls encesos i martell enlaire; boig: segona fase
+const T_PLATA = '#8b93a8';
+const T_PLATA2 = '#c9d1e2';
+function besso(c, s, lluna, despert, boig) {
+  const met = lluna ? T_PLATA : T_LLAUTO;
+  const met2 = lluna ? T_PLATA2 : T_LLAUTO2;
+  const roba = lluna ? '#36446b' : '#7a3428';
+  const eye = boig ? PAL.ember : lluna ? '#8fc6ff' : T_OLI;
+  const hot = boig ? PAL.emberHot : lluna ? '#eef8ff' : T_OLI2;
+  const k = lluna ? -1 : 1;
+  const hy = -33;
+  if (despert) glow(c, 0, hy, 24, eye, 0.55);
+  // Peanya
+  form(c, [[-12.6, 3.4, 1], [-11, -2.6, 1], [11, -2.6, 1], [12.6, 3.4, 1]], { fill: '#4b4550', line: L * 1.1, seed: s + 1, shade: 0.36, light: 0.14 }, () => {
+    dark(c, [[-13, -3], [-5, -3], [-6, 4], [-13, 4]], 0.28);
+  });
+  stroke(c, [[-11.6, 0.2], [11.6, 0.2]], { w: 0.7, seed: s + 2, color: met2, alpha: 0.8, taper: false });
+  // Martell: enlaire si està despert, repenjat a terra si dorm
+  const hx = despert ? 16 * k : 14.4 * k;
+  const pal = despert ? [[14.4 * k, -14], [hx, -38]] : [[13 * k, -19], [hx, -1]];
+  stroke(c, pal, { w: 2.5, seed: s + 3, taper: false });
+  stroke(c, pal, { w: 1.3, seed: s + 3, color: '#7a5a3a', taper: false });
+  const my = despert ? -41 : -1;
+  form(c, [[hx - 6, my - 3.6, 1], [hx + 6, my - 3.6, 1], [hx + 6.6, my + 3.4, 1], [hx - 6.6, my + 3.4, 1]], { fill: met, line: L * 1.1, seed: s + 4, shade: 0.34, light: 0.2 }, () => dark(c, [[hx - 7, my], [hx + 7, my], [hx + 7, my + 4], [hx - 7, my + 4]], 0.28));
+  for (const d of [-3.6, 3.6]) stroke(c, [[hx + d, my - 3.4], [hx + d, my + 3.2]], { w: 0.6, seed: s + 5 + d, alpha: 0.7, taper: false });
+  // Túnica
+  form(c, [[-11, -2.2, 1], [-9.4, -11], [-8, -20], [-4, -24.4], [4, -24.4], [8, -20], [9.4, -11], [11, -2.2, 1]], { fill: roba, line: L * 1.2, seed: s + 8, shade: 0.36, light: 0.12 }, () => {
+    dark(c, [[-12, -25], [-4.4, -25], [-6, -1], [-12, -1]], 0.3);
+    for (const x of [-5.6, -1.6, 2.6, 6.4]) stroke(c, [[x * 0.62, -15], [x * 0.9, -8], [x * 1.15, -2.4]], { w: 0.7, seed: s + 9 + x, alpha: 0.65 });
+    lit(c, [[7.6, -20], [9.2, -11], [10.8, -2.4]], met2, 1.1, 0.4);
+  });
+  // Vora i faixa de metall
+  stroke(c, [[-10.7, -4.2], [0, -3.2], [10.7, -4.2]], { w: 1.9, seed: s + 14, taper: false });
+  stroke(c, [[-10.7, -4.2], [0, -3.2], [10.7, -4.2]], { w: 1, seed: s + 14, color: met2, taper: false });
+  stroke(c, [[-8.8, -14.4], [0, -13.2], [8.8, -14.4]], { w: 2.6, seed: s + 15, taper: false });
+  stroke(c, [[-8.8, -14.4], [0, -13.2], [8.8, -14.4]], { w: 1.5, seed: s + 15, color: met, taper: false });
+  shape(c, oval(0, -13.4, 2.4, 2.4, s + 16, 0.02, 12), { fill: met2, line: D, seed: s + 16, shade: 0.24, light: 0.2, hatch: 0 });
+  ember(c, 0, -13.4, despert ? 0.9 : 0.5, eye, { hot, halo: despert ? 4 : 1.6 });
+  // Braços articulats
+  const arm = (P, i) => {
+    stroke(c, P, { w: 4.6, seed: s + 17 + i, taper: false });
+    stroke(c, P, { w: 3.1, seed: s + 17 + i, color: met, taper: false });
+    shape(c, oval(P[1][0], P[1][1], 1.7, 1.7, s + 19 + i, 0.02, 10), { fill: met2, line: D, seed: s + 19 + i, shade: 0.3, hatch: 0 });
+    const q = P[P.length - 1];
+    shape(c, oval(q[0], q[1], 2.3, 2.2, s + 21 + i, 0.04, 10), { fill: met2, line: L * 0.9, seed: s + 21 + i, shade: 0.3, hatch: 0 });
+  };
+  arm([[-7 * k, -20.6], [-11.4 * k, -15.4], [-7.4 * k, -10.6]], 0);
+  arm(despert ? [[7 * k, -20.6], [12.6 * k, -17.4], [15 * k, -24]] : [[7 * k, -20.6], [11.6 * k, -17], [13.4 * k, -12.4]], 1);
+  // Cap
+  if (!lluna) {
+    // Corona de raigs, llargs i curts
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 - Math.PI / 2;
+      const [ux, uy] = [Math.cos(a), Math.sin(a)];
+      const far = (i % 2 ? 13.4 : 17.4) + (boig ? (i % 3) - 0.6 : 0);
+      shape(c, [[ux * 8 - uy * 2.3, hy + uy * 8 + ux * 2.3, 1], [ux * far, hy + uy * far, 1], [ux * 8 + uy * 2.3, hy + uy * 8 - ux * 2.3, 1]], { fill: i % 2 ? T_LLAUTO : T_LLAUTO2, line: L * 0.9, seed: s + 30 + i, shade: 0.28, light: 0.16, hatch: 0 });
+    }
+    form(c, oval(0, hy, 10, 10, s + 45, 0.01, 20), { fill: '#d8a94e', line: L * 1.2, seed: s + 45, shade: 0.3, light: 0.24 }, () => {
+      dark(c, [[-11, hy - 11], [-4.4, hy - 11], [-6.6, hy], [-2, hy + 11], [-11, hy + 11]], 0.24);
+      dark(c, [[-11, hy + 5.4], [0, hy + 7.6], [11, hy + 5.4], [11, hy + 11], [-11, hy + 11]], 0.2);
+    });
+  } else {
+    // Disc de nit amb el quart creixent de plata, i una estrella que hi penja
+    form(c, oval(0, hy, 12.4, 12.4, s + 45, 0.008, 24), { fill: '#3b4668', line: L * 1.2, seed: s + 45, shade: 0.3, light: 0.1 }, () => {
+      const q = [];
+      for (let i = 0; i <= 12; i++) {
+        const a = Math.PI * 0.32 + (i / 12) * Math.PI * 1.36;
+        q.push([Math.cos(a) * 12.6, hy + Math.sin(a) * 12.6]);
+      }
+      for (let i = 12; i >= 0; i--) {
+        const a = Math.PI * 0.36 + (i / 12) * Math.PI * 1.28;
+        q.push([5.4 + Math.cos(a) * 10, hy + Math.sin(a) * 10.4]);
+      }
+      c.fillStyle = met2;
+      trace(c, q, true);
+      c.fill();
+      dark(c, [[-13, hy + 5], [0, hy + 8], [13, hy + 5], [13, hy + 13], [-13, hy + 13]], 0.24);
+    });
+    stroke(c, [[8.6, hy - 9], [12.6, hy - 11.6], [14, hy - 6.4]], { w: 0.7, seed: s + 46, color: met, taper: false });
+    const st = [];
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      const r = i % 2 ? 1.1 : 2.7;
+      st.push([14 + Math.cos(a) * r, hy - 4 + Math.sin(a) * r, 1]);
+    }
+    shape(c, st, { fill: met2, line: D, seed: s + 47, shade: 0.1, hatch: 0 });
+  }
+  // Cara: severa si està desperta, tranquil·la si dorm
+  const ex = lluna ? 1.2 : 0;
+  const fosc = lluna ? '#eef3ff' : INK;
+  if (despert) {
+    for (const d of [-1, 1]) {
+      shape(c, [[ex + d * 1.6, hy - 0.8, 1], [ex + d * 5.4, hy - 3, 1], [ex + d * 5, hy + 0.9]], { fill: '#1c1418', line: 0.5, seed: s + 50 + d, shade: 0, light: 0, hatch: 0 });
+      ember(c, ex + d * 3.7, hy - 0.7, 1.15, eye, { hot, halo: 4.4 });
+      stroke(c, [[ex + d * 1, hy - 2], [ex + d * 6.4, hy - 4.8]], { w: 1.3, seed: s + 52 + d, taper: false, color: fosc });
+    }
+    stroke(c, [[ex - 2.8, hy + 5.4], [ex, hy + 4.6], [ex + 2.8, hy + 5.4]], { w: 0.9, seed: s + 54, taper: false, color: fosc });
+  } else {
+    for (const d of [-1, 1]) stroke(c, [[ex + d * 1.8, hy - 0.6], [ex + d * 3.7, hy + 0.7], [ex + d * 5.4, hy - 0.6]], { w: 0.9, seed: s + 50 + d, taper: false, color: fosc });
+    stroke(c, [[ex - 1.8, hy + 5], [ex + 1.8, hy + 5]], { w: 0.8, seed: s + 54, taper: false, color: fosc });
+  }
+  stroke(c, [[ex + 0.2, hy], [ex - 0.8, hy + 2.8], [ex + 0.6, hy + 3]], { w: 0.6, seed: s + 55, color: fosc, alpha: 0.8 });
+  if (boig) for (const P of [[[-9, hy - 4], [-5.4, hy - 6], [-5.8, hy - 9]], [[8.6, hy + 4], [6, hy + 6.4], [7, hy + 8.4]]]) stroke(c, P, { w: 0.9, seed: s + 56 + P[0][0], taper: false });
+}
+
+// Campana de bronze penjada d'un jou de fusta, entre els dos bessons
+function bronze(c, s) {
+  for (const x of [-9.6, 9.6]) {
+    stroke(c, [[x, 2.4], [x * 0.94, -30]], { w: 3.4, seed: s + 1 + x, taper: false });
+    stroke(c, [[x, 2.4], [x * 0.94, -30]], { w: 2, seed: s + 1 + x, color: T_CAIXA2, taper: false });
+  }
+  form(c, [[-12.4, -28.6, 1], [-11.4, -33.4, 1], [11.4, -33.4, 1], [12.4, -28.6, 1]], { fill: T_CAIXA2, line: L, seed: s + 4, shade: 0.34, light: 0.16 });
+  form(c, [[-8.8, -5.4, 1], [-6.8, -10.4], [-5.8, -19], [-3, -24.4], [3, -24.4], [5.8, -19], [6.8, -10.4], [8.8, -5.4, 1], [0, -3.8]], { fill: '#a87b3a', line: L * 1.1, seed: s + 5, shade: 0.34, light: 0.2 }, () => {
+    dark(c, [[-10, -26], [-2.6, -26], [-4, -4], [-10, -4]], 0.28);
+    lit(c, [[5.4, -19], [6.6, -10.4], [8.4, -5.8]], T_OLI2, 1.2, 0.5);
+  });
+  for (const [y, w] of [[-9.6, 6.6], [-19.4, 5.2]]) stroke(c, [[-w, y], [0, y + 1.2], [w, y]], { w: 0.8, seed: s + 7 + w, alpha: 0.8 });
+  stroke(c, [[-2, -25], [0, -28.6], [2, -25]], { w: 1.3, seed: s + 9 });
+  shape(c, oval(0, -3, 1.9, 1.8, s + 10, 0.03, 9), { fill: '#6b6673', line: D, seed: s + 10, shade: 0.3, hatch: 0 });
+}
+
+// Runa: un tros de volta de pedra, amb el motllurat trencat
+function runa(c, s) {
+  form(c, [[-9, 1.4, 1], [-9.6, -4.6, 1], [-6.2, -11.4], [0.6, -13.6, 1], [3.4, -10.4, 1], [6.6, -11.4, 1], [9.4, -4, 1], [8.2, 1.6, 1], [0, 2.4]], { fill: '#6c6674', line: L * 1.1, seed: s + 1, shade: 0.36, light: 0.16 }, () => {
+    dark(c, [[-10, -14], [-4.4, -14], [-5.6, -5], [-3.6, 3], [-10, 3]], 0.28);
+    dark(c, [[-10, -2.4], [10, -2], [10, 3], [-10, 3]], 0.24);
+  });
+  // Motllures corbes: era un arc
+  for (const [i, k] of [[0, 0], [1, 2.6]]) stroke(c, [[-7.4 + k, -4.4 + k * 0.3], [-4.2 + k * 0.8, -9.4 + k * 0.9], [1.4 + k * 0.3, -11.4 + k]], { w: 0.75, seed: s + 2 + i, alpha: 0.8 });
+  stroke(c, [[3.4, -10.4], [2.2, -6.6], [4.4, -3.8], [3.4, 0.6]], { w: 0.8, seed: s + 5 });
+  for (const [x, y, r] of [[-10.6, 2.2, 1.6], [10.4, 2, 1.9], [5.4, 3.4, 1.2]]) shape(c, oval(x, y, r, r * 0.8, s + 6 + x, 0.12, 7), { fill: '#7d7786', line: D, seed: s + 6 + x, shade: 0.35, hatch: 0 });
+}
+
+// Bóta d'aigua: dogues, dos cèrcols i l'aigua a ran de vora
+function bota(c, s) {
+  form(c, [[-5.6, 1, 1], [-7.4, -6], [-5.8, -13.4, 1], [5.8, -13.4, 1], [7.4, -6], [5.6, 1, 1]], { fill: T_CAIXA2, line: L, seed: s + 1, shade: 0.34, light: 0.14 }, () => {
+    dark(c, [[-8, -14], [-3.2, -14], [-4, 2], [-8, 2]], 0.28);
+    for (const x of [-3.4, 0, 3.4]) stroke(c, [[x, -13], [x * 1.25, -6], [x, 0.6]], { w: 0.4, seed: s + 2 + x, alpha: 0.6 });
+  });
+  for (const [i, y, w] of [[0, -10.6, 6.6], [1, -2.6, 6.6]]) {
+    stroke(c, [[-w, y], [0, y + 1], [w, y]], { w: 1.7, seed: s + 6 + i, taper: false });
+    stroke(c, [[-w, y], [0, y + 1], [w, y]], { w: 0.85, seed: s + 6 + i, color: '#8d8a96', taper: false });
+  }
+  shape(c, oval(0, -13.4, 5.9, 2.1, s + 8, 0.01, 14), { fill: '#2f6f86', line: L * 0.9, seed: s + 8, shade: 0, light: 0, hatch: 0 });
+  stroke(c, [[-3.4, -13.8], [-0.6, -14.4], [2.4, -13.9]], { w: 0.7, seed: s + 9, color: '#a9e6ee' });
+}
+
 // Contrapès: un cilindre de llautó penjat d'una cadena. `avall`: a terra, amb el llum apagat
 function pesDraw(c, s, avall) {
   const y = avall ? 0 : -7;
@@ -2824,9 +2972,20 @@ export const SPRITES = {
   cucut_rei_fora: { draw: (c, s) => cucutRei(c, s, true, false), box: [-22, -51, 58, 56] },
   cucut_rei2: { draw: (c, s) => cucutRei(c, s, false, true), box: [-22, -51, 44, 56] },
   cucut_rei2_fora: { draw: (c, s) => cucutRei(c, s, true, true), box: [-22, -51, 58, 56] },
+  sol: { draw: (c, s) => besso(c, s, false, false, false), box: [-21, -53, 42, 58] },
+  sol_despert: { draw: (c, s) => besso(c, s, false, true, false), box: [-21, -53, 46, 58] },
+  sol2: { draw: (c, s) => besso(c, s, false, false, true), box: [-21, -53, 42, 58] },
+  sol2_despert: { draw: (c, s) => besso(c, s, false, true, true), box: [-21, -53, 46, 58] },
+  lluna: { draw: (c, s) => besso(c, s, true, false, false), box: [-21, -53, 42, 58] },
+  lluna_desperta: { draw: (c, s) => besso(c, s, true, true, false), box: [-25, -53, 46, 58] },
+  lluna2: { draw: (c, s) => besso(c, s, true, false, true), box: [-21, -53, 42, 58] },
+  lluna2_desperta: { draw: (c, s) => besso(c, s, true, true, true), box: [-25, -53, 46, 58] },
+  bronze: { draw: bronze, box: [-15, -37, 30, 42] },
   rellotger: { draw: (c, s) => rellotger(c, s, false), box: [-25, -63, 50, 69] },
   rellotger2: { draw: (c, s) => rellotger(c, s, true), box: [-25, -65, 50, 71] },
   roda: { draw: rodaDraw, box: [-18, -18, 36, 36], still: true },
+  runa: { draw: runa, box: [-14, -17, 28, 23] },
+  bota: { draw: bota, box: [-11, -18, 22, 22] },
   pes: { draw: (c, s) => pesDraw(c, s, false), box: [-10, -36, 20, 40] },
   pes_avall: { draw: (c, s) => pesDraw(c, s, true), box: [-10, -36, 20, 40] },
   campana: { draw: campana, box: [-23, -33, 46, 38] },
@@ -3020,7 +3179,8 @@ const VORA = {
 for (const h of ['fanaler', 'guilla', 'cremallot', 'pescallunes']) VORA[h] = '#7fe6ff';
 for (const h of ['mirall', 'mirall_baix', 'prisma', 'diapaso', 'mirallera', 'mirallera_baixa', 'mirallera2', 'mirallera2_esquerdada', 'mirallera2_baixa']) VORA[h] = '#d9b0ff';
 for (const h of ['rata', 'ratpenat', 'ull', 'llot', 'calavera', 'banyut', 'guardia', 'taut', 'mosquit', 'trito', 'caliu', 'gripau', 'bolet', 'cargol', 'bomba', 'espinos', 'espinos_fora', 'campana', 'campana2', 'flor', 'flor2', 'flor2_tancada', 'forjador', 'forjador2']) VORA[h] = '#ffb27d';
-for (const h of ['corda', 'cucut', 'cucut_fora', 'engranatge', 'sorra', 'pendol', 'cucut_rei', 'cucut_rei_fora', 'cucut_rei2', 'cucut_rei2_fora', 'rellotger', 'rellotger2']) VORA[h] = '#ffd890';
+for (const h of ['corda', 'cucut', 'cucut_fora', 'engranatge', 'sorra', 'pendol', 'cucut_rei', 'cucut_rei_fora', 'cucut_rei2', 'cucut_rei2_fora', 'rellotger', 'rellotger2', 'sol', 'sol_despert', 'sol2', 'sol2_despert']) VORA[h] = '#ffd890';
+for (const h of ['lluna', 'lluna_desperta', 'lluna2', 'lluna2_desperta']) VORA[h] = '#b9d4ff';
 for (const h of ['fanaler', 'guilla', 'arna', 'roc', 'cremallot', 'pescallunes']) VORA[`${h}_bola`] = VORA[h];
 const MARGE = 1; // espai de més al voltant perquè hi càpiga el contorn
 

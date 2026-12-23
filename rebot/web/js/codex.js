@@ -66,7 +66,9 @@ export const BESTIARI = [
       ['corda_gros', 'Un soldat de corda enorme: envesteix més lluny i pica més fort.'],
       ['engranatge_gros', 'Un engranatge enorme, que ocupa mig passadís quan roda.'],
       ['cucut_rei', 'Pica en creu quan surt de casa. Si el bec no et toca, s’hi queda encallat.'],
+      ['cucut_gros', 'La casa més grossa de la torre: quan surt, el bec arriba molt més lluny.'],
       ['rellotger', 'Les agulles escombren la sala. Toca els dos contrapesos per aturar-lo.'],
+      ['bessons', 'El Sol i la Lluna piquen per torns i comparteixen la vida. Toca’ls tots dos en un mateix llançament.'],
     ],
   },
   {
@@ -75,7 +77,7 @@ export const BESTIARI = [
   },
 ];
 export const BEAST_IDS = BESTIARI.flatMap((z) => z.list.map((e) => e[0]));
-const BOSSES = ['campana', 'flor', 'forjador', 'mirallera', 'cucut_rei', 'rellotger'];
+const BOSSES = ['campana', 'flor', 'forjador', 'mirallera', 'cucut_rei', 'rellotger', 'bessons'];
 
 const empty = () => ({ e: {}, r: {} });
 const dexOf = (save) => save.dex || empty();
@@ -95,8 +97,8 @@ export function beast(save, id) {
 // Passa al desat el que la partida ha vist: enemics trobats (`run.seen`), vençuts (`run.slain`) i relíquies agafades
 export function bankDex(save, run) {
   const d = (save.dex = save.dex || empty());
-  for (const t of run.seen || []) if (ENEMIES[t] && !(t in d.e)) d.e[t] = 0;
-  for (const t in run.slain || {}) if (ENEMIES[t]) d.e[t] = (d.e[t] || 0) + run.slain[t];
+  for (const t of run.seen || []) if (ENEMIES[t] && !ENEMIES[t].link && !(t in d.e)) d.e[t] = 0;
+  for (const t in run.slain || {}) if (ENEMIES[t] && !ENEMIES[t].link) d.e[t] = (d.e[t] || 0) + run.slain[t];
   // Una fusió compta com les dues relíquies de què surt
   for (const x of run.relics || []) for (const id of (RELIC[x] || {}).from || [baseOf(x)]) d.r[id] = (d.r[id] || 0) + 1;
 }

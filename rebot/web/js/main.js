@@ -1,7 +1,7 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
 import { createRoom, step, launch, brake, skill, preview, applyMods, heal, shift, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality } from './render.js';
+import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality, INTRO } from './render.js';
 import * as FX from './fx.js';
 import { gains } from './herois.js';
 import { PAL, INK, sprite, prepare, SPRITES } from './art.js';
@@ -112,6 +112,7 @@ function campRoom() {
   s.events.length = 0;
   s.hero.face = -1;
   g.s = s;
+  g.intro = null;
   g.aim = null;
   drag = null;
   v.anim.clear();
@@ -344,6 +345,7 @@ function enter(kind, test = false) {
   g.hideHero = false;
   g.exiting = null;
   g.gate = s.cleared ? 1 : 0;
+  g.intro = s.enemies.some((e) => e.boss) && !s.cleared ? { t: 0, done: false } : null;
   g.fade = 1;
   g.iris = { x: s.hero.x, y: s.hero.y - 8 };
   const pact = RUN.PACTS[run.pact];
@@ -1103,7 +1105,7 @@ function onEvent(ev) {
       animOf(v, ev.id).sqv = -14;
       FX.ring(fx, ev.x, ev.y, r, r + 46, PAL.gold, 0.4, 2.4);
       FX.sparks(fx, ev.x, ev.y - r, 22, PAL.gold, 160);
-      FX.num(fx, ev.x, ev.y - r - 22, 'Trencat!', PAL.gold, 10);
+      FX.num(fx, ev.x, ev.y - r - 22, { steam: 'Refredat!', gulp: 'Ennuegada!', both: 'Atordits!', break: 'Trencat!' }[ev.why || 'break'], PAL.gold, 10);
       FX.shake(fx, 5);
       freeze = Math.max(freeze, 0.14);
       break;
@@ -1125,6 +1127,20 @@ function onEvent(ev) {
     }
     case 'wheel':
       FX.ring(fx, ev.x, ev.y, 6, ev.r, '#ffd890', 0.24, 1);
+      break;
+    case 'rubble':
+      // Un tros de volta que cau
+      FX.dust(fx, ev.x, ev.y, 10, '#8f8b96', 46);
+      FX.chips(fx, ev.x, ev.y, 7, '#8f8b96', 90);
+      FX.shake(fx, 3);
+      break;
+    case 'steam':
+      // L'aigua refreda el Forjador: tot el bassal se'n va en vapor
+      FX.dust(fx, ev.x, ev.y, 22, '#d6e6ea', 80);
+      FX.ring(fx, ev.x, ev.y, 8, ev.r + 14, '#bfe6ee', 0.5, 2.4);
+      break;
+    case 'gulp':
+      FX.splat(fx, ev.x, ev.y, 9, 60, null, 6.3, '#4d6238');
       break;
     case 'bump': {
       animOf(v, ev.id).sqv = 12;
@@ -1150,6 +1166,10 @@ function onEvent(ev) {
       break;
     }
     case 'hazard':
+      if (ev.kind === 'aigua') {
+        FX.splat(fx, ev.x, ev.y, 14, 90, null, 6.3, '#3f8aa3');
+        FX.ring(fx, ev.x, ev.y, 6, ev.r, '#a9e6ee', 0.35, 2);
+      }
       if (ev.kind === 'bassal') FX.splat(fx, ev.x, ev.y, 7, 40, null, 6.3, '#4d6238');
       break;
     case 'mend':
@@ -1337,7 +1357,45 @@ function onEvent(ev) {
 
 // ---------- Tacte ----------
 
-const canAim = (s) => (s.phase === 'aim' || s.phase === 'clear') && !g.hideHero && !blocked();
+// ---------- Entrada d'un cap ----------
+// El moment que ja és del tot a la sala: cada un ho fa notar a la seva manera
+function land() {
+  g.intro.done = true;
+  const boss = g.s.enemies.find((o) => o.boss);
+  if (!boss) return;
+  for (const e of g.s.enemies) if (e.boss || ENEMIES[e.type].link === boss.type) thud(e, ENEMIES[boss.type].entry);
+}
+function thud(e, how) {
+  const fx = g.fx;
+  const a = animOf(v, e.id);
+  if (how === 'cau' || how === 'brota') {
+    a.sqv = 15;
+    FX.dust(fx, e.x, e.y + e.r * 0.5, 16, '#8f8b96', 70);
+    FX.chips(fx, e.x, e.y, 10, how === 'cau' ? '#8f8b96' : '#6b5a43', 120);
+    FX.ring(fx, e.x, e.y, e.r, e.r + 60, PAL.bone, 0.45, 2);
+    FX.shake(fx, 7);
+    A.play('quake');
+    A.buzz([30, 20, 60]);
+  } else if (how === 'foc') {
+    FX.sparks(fx, e.x, e.y - 8, 30, PAL.emberHot, 170);
+    FX.ring(fx, e.x, e.y, e.r, e.r + 60, PAL.ember, 0.45, 2.4);
+    FX.shake(fx, 5);
+    A.play('boom');
+    A.buzz(50);
+  } else if (how === 'vidre') {
+    FX.chips(fx, e.x, e.y - 10, 18, '#d9c8ff', 150);
+    FX.ring(fx, e.x, e.y, e.r, e.r + 60, '#d9a0ff', 0.45, 2);
+    A.play('smash');
+    A.buzz(30);
+  } else A.play('toll');
+}
+// Salta el que queda de l'entrada
+function arrive() {
+  if (!g.intro.done) land();
+  g.intro = null;
+}
+
+const canAim = (s) => !g.intro && (s.phase === 'aim' || s.phase === 'clear') && !g.hideHero && !blocked();
 
 function setAim(x, y) {
   const dx = x - drag.x0;
@@ -1373,6 +1431,8 @@ cv.addEventListener('pointerdown', (e) => {
     if (!g.leaving) skill(s, ...toWorld(v, e.clientX - rect.left, e.clientY - rect.top));
     return;
   }
+  // Tocar la pantalla mentre entra un cap la salta
+  if (g.intro && !g.leaving) arrive();
   if (!canAim(s)) return;
   // Tocar la filera de relíquies n'obre la llista
   const box = v.relicBox;
@@ -1597,7 +1657,12 @@ function tick(dt) {
     g.labelColor = ch.lost ? 'rgba(255,138,106,0.85)' : PAL.gold;
   }
   // Gest d'ajuda fins al primer llançament del jugador
-  g.demo = ses.shots === 0 && save.stats.runs === 0 && !drag && !blocked() && !g.hideHero && (g.s.phase === 'aim' || (g.mode === 'camp' && g.s.phase === 'clear'));
+  g.demo = ses.shots === 0 && save.stats.runs === 0 && !drag && !blocked() && !g.intro && !g.hideHero && (g.s.phase === 'aim' || (g.mode === 'camp' && g.s.phase === 'clear'));
+  if (g.intro) {
+    g.intro.t += dt;
+    if (!g.intro.done && g.intro.t >= INTRO.from + INTRO.len) land();
+    if (g.intro && g.intro.t >= INTRO.dur) g.intro = null;
+  }
   if (g.banner) {
     g.banner.t += dt;
     if (g.banner.dur && g.banner.t > g.banner.dur) g.banner = null;

@@ -47,9 +47,9 @@ module.exports = async (page, shot) => {
     must(await page.locator('.camp .llibre.pendent').count(), 'el llibre no avisa que hi ha fites per cobrar');
     await openCodex();
     const c = await counts();
-    must(c.enemics === '26/39' && c.reliquies === '18/42' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
+    must(c.enemics === '28/41' && c.reliquies === '18/42' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
     const beasts = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length, zones: document.querySelectorAll('.rotlle.codex .zona').length }));
-    must(beasts.all === 39 && beasts.unknown === 13 && beasts.zones === 6, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
+    must(beasts.all === 41 && beasts.unknown === 13 && beasts.zones === 6, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
     // Un enemic desconegut no diu ni el nom ni què fa
     const hidden = await page.$eval('.rotlle.codex .carta.incognit', (e) => e.textContent);
     must(/\?\?\?/.test(hidden) && /no l’has trobat/.test(hidden), `un enemic desconegut ensenya massa: ${hidden}`);
@@ -80,7 +80,7 @@ module.exports = async (page, shot) => {
     await openCodex();
     must(!(await page.locator('.rotlle.codex .carta.incognit').count()), 'amb tot trobat no hi ha d’haver cap enemic desconegut');
     const c = await counts();
-    must(c.enemics === '39/39' && c.reliquies === '42/42', `els comptadors no són plens: ${JSON.stringify(c)}`);
+    must(c.enemics === '41/41' && c.reliquies === '42/42', `els comptadors no són plens: ${JSON.stringify(c)}`);
     await tab('enemics');
     await page.$eval('.rotlle.codex', (l) => { l.scrollTop = l.scrollHeight; });
     await page.waitForTimeout(300);
@@ -101,8 +101,8 @@ module.exports = async (page, shot) => {
     must(!(await page.locator('.camp .llibre.pendent').count()), 'en una partida nova no hi ha res per cobrar');
     await openCodex();
     const c = await counts();
-    must(c.enemics === '0/39' && c.reliquies === '0/42', `un desat nou no ha de conèixer res: ${JSON.stringify(c)}`);
-    must((await page.locator('.rotlle.codex .carta.incognit').count()) === 39, 'en un desat nou tots els enemics són desconeguts');
+    must(c.enemics === '0/41' && c.reliquies === '0/42', `un desat nou no ha de conèixer res: ${JSON.stringify(c)}`);
+    must((await page.locator('.rotlle.codex .carta.incognit').count()) === 41, 'en un desat nou tots els enemics són desconeguts');
     await tab('fites');
     must(!(await page.locator('.rotlle.codex .carta.cobra').count()), 'en un desat nou no hi ha fites fetes');
   } else if (what === 'partida') {
@@ -147,7 +147,7 @@ module.exports = async (page, shot) => {
     await openCodex();
     const card = await page.$eval('.rotlle.codex .carta[data-id="rata"]', (e) => e.textContent);
     must(/Rata/.test(card) && /2/.test(card) && /vençuts/.test(card), `la fitxa de la rata no diu el que toca: ${card}`);
-    must((await counts()).enemics === '1/39', 'el comptador d’enemics no ha pujat');
+    must((await counts()).enemics === '1/41', 'el comptador d’enemics no ha pujat');
   } else if (what === 'millores') {
     await page.click('.pestanya:last-child');
     await page.waitForSelector('.rotlle .carta.millora', { timeout: 5000 });

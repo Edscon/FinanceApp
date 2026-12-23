@@ -42,6 +42,47 @@ function charge(e, s, api, hw, max, dmg) {
 }
 
 // Envestida: l'enemic recorre la seva franja fins al final (o fins on hi hagi lloc)
+// La primera pedra o columna que hi ha al camí d'una envestida: { t: fins on arriba, id }, o null
+const HARD = new Set(['roca', 'columna', 'runa']);
+function inTheWay(e, s, ang, len) {
+  const cx = Math.cos(ang);
+  const cy = Math.sin(ang);
+  let top = null;
+  for (const p of s.props) {
+    if (!p.alive || !HARD.has(p.type)) continue;
+    const px = p.x - e.x;
+    const py = p.y - e.y;
+    const t = px * cx + py * cy;
+    if (t < e.r || t > len + e.r || Math.abs(py * cx - px * cy) > p.r + e.r * 0.55) continue;
+    if (!top || t < top.t) top = { t, id: p.id, r: p.r };
+  }
+  return top && { t: Math.max(12, top.t - top.r), id: top.id };
+}
+// Envestida que una pedra pot parar: si n'hi ha cap al mig, la franja s'acaba allà i qui envesteix hi topa
+function ram(e, s, api, hw, max, dmg) {
+  const it = charge(e, s, api, hw, max, dmg);
+  const z = it.zones[0];
+  const b = inTheWay(e, s, z.ang, z.len);
+  if (b) {
+    z.len = b.t;
+    it.into = b.id;
+  }
+  return it;
+}
+// Ha topat amb la pedra: la trenca i queda atordit fins que acaba el torn següent
+function crash(e, s, api) {
+  const p = s.props.find((q) => q.id === e.intent.into && q.alive);
+  if (!p) return;
+  api.smash(s, p);
+  api.stagger(s, e);
+}
+// Un cap que ha quedat atordit fora del seu torn passa el següent obert
+function dazed(e) {
+  if (!e.mem.dizzy) return false;
+  e.mem.dizzy = false;
+  return true;
+}
+
 function dash(e, s, api) {
   const z = e.intent.zones[0];
   const tx = clamp(e.x + Math.cos(z.ang) * z.len, e.r + 1, api.RW - e.r - 1);
@@ -119,6 +160,39 @@ const alone = (e, s) => !s.enemies.some((o) => o !== e && o.alive);
 
 // Atordit: el cap no ataca i rep el doble de mal fins que li torna a tocar (vegeu OPEN a sim.js)
 const open = () => ({ kind: 'open' });
+
+// Els bessons: si l'heroi els toca tots dos en un mateix llançament, queden atordits. Després, abans de poder-hi tornar,
+// han d'haver picat almenys un cop
+function both(e, s, api, src) {
+  const sol = s.enemies.find((o) => o.alive && o.type === 'bessons');
+  const lluna = s.enemies.find((o) => o.alive && o.type === 'lluna');
+  if (src !== 'hero' || !sol || !lluna || sol.open || sol.ward) return;
+  const m = sol.mem;
+  if (m.shot !== s.stats.shots) {
+    m.shot = s.stats.shots;
+    m.hit = [];
+  }
+  if (!m.hit.includes(e.type)) m.hit.push(e.type);
+  if (m.hit.length < 2 || m.tired) return;
+  m.tired = true;
+  api.stagger(s, sol, 'both');
+  lluna.intent = open();
+  lluna.open = true;
+}
+
+// On cauen els trossos de volta: a mig camí de l'heroi, un a cada costat (mai més de quatre a la sala)
+function rubble(e, s, api) {
+  const n = Math.min(2, 4 - s.props.filter((p) => p.alive && p.type === 'runa').length);
+  const h = s.hero;
+  const a = Math.atan2(h.y - e.y, h.x - e.x);
+  const d = clamp(hyp(h.x - e.x, h.y - e.y) * 0.55, 52, 110);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const w = a + (i ? 1 : -1) * (0.18 + api.rand(s) * 0.4);
+    out.push({ shape: 'circle', x: clamp(e.x + Math.cos(w) * d, 14, api.RW - 14), y: clamp(e.y + Math.sin(w) * d, 14, api.RH - 14), r: 12 });
+  }
+  return out;
+}
 
 // Mal que cal fer-li a la campana per trencar-li el toc de morts
 const KNELL = 0.13;
@@ -634,6 +708,53 @@ export const AI = {
   // Gran Rellotge: al mig de la sala, no es mou. Les agulles escombren la sala i avancen a cada torn; a les dotze, tota
   // la sala tret del seu peu. Només rep tot el mal quan els dos contrapesos són avall.
   // Boig: les agulles van més de pressa, n'hi ha una tercera i de tant en tant canvien de sentit.
+  // Els Bessons de l'Hora: el Sol porta el compte. Un torn pica ell, un altre la Lluna, i dos torns seguits toquen la
+  // campana i el so baixa per la sala. Adormits gairebé no reben mal; tocar-los tots dos en un llançament els atordeix
+  bessons: {
+    plan(e, s, api) {
+      const m = e.mem;
+      const two = e.phase === 2;
+      if (dazed(e)) return open();
+      m.k = (m.k || 0) + 1;
+      const k = (m.k - 1) % 4;
+      m.awake = k === 0 ? 'sol' : k === 1 ? 'lluna' : 'tots';
+      m.out = k !== 1;
+      const aim = Math.atan2(s.hero.y - e.y, s.hero.x - e.x);
+      const blow = () => (two ? bounceRay(e, api, aim, 11, 400, 1) : [band(aim, Math.min(210, wallDist(e.x, e.y, aim, api)), 13), circle(25)]);
+      if (k === 0) return { kind: 'maul', dmg: 2, zones: blow() };
+      if (k === 1) return { kind: 'rest' };
+      const [x, y] = [api.RW / 2, 52];
+      const wave = (r0, r1) => ({ shape: 'ring', x, y, r0, r1 });
+      const zones = k === 2 ? [wave(60, 84), wave(140, 158)] : [wave(100, 118), wave(190, 200)];
+      return { kind: 'chime', dmg: 2, zones: two && k === 2 ? [...zones, ...blow().slice(0, 1)] : zones };
+    },
+    strike(e) {
+      e.mem.tired = false;
+    },
+    hurt: (e, s, api, src) => both(e, s, api, src),
+  },
+  lluna: {
+    plan(e, s, api) {
+      const sol = s.enemies.find((o) => o.alive && o.type === 'bessons');
+      e.mem.out = false;
+      if (!sol) return { kind: 'rest' };
+      if (sol.open) return open();
+      const m = sol.mem;
+      e.mem.out = m.awake !== 'sol';
+      const two = sol.phase === 2;
+      const last = two && (m.k - 1) % 4 === 3;
+      if (m.awake !== 'lluna' && !last) return { kind: 'rest' };
+      // Pica als dos costats d'on ets: just davant seu és l'únic lloc segur
+      const aim = Math.atan2(s.hero.y - e.y, s.hero.x - e.x);
+      const side = (w) => band(aim + w, Math.min(two ? 400 : 210, wallDist(e.x, e.y, aim + w, api)), 12);
+      return { kind: 'scythe', dmg: 2, zones: [side(-0.36), side(0.36)] };
+    },
+    strike(e, s) {
+      const sol = s.enemies.find((o) => o.alive && o.type === 'bessons');
+      if (sol) sol.mem.tired = false;
+    },
+    hurt: (e, s, api, src) => both(e, s, api, src),
+  },
   rellotger: {
     plan(e, s, api) {
       const two = e.phase === 2;
@@ -666,8 +787,9 @@ export const AI = {
   },
 
   campana: {
-    move: (e, s, api) => ((e.mem.k || 0) % (e.phase === 2 ? 5 : 4) === 0 ? approach(e, s, api, 30, 0.2) : null),
+    move: (e, s, api) => (!e.open && (e.mem.k || 0) % (e.phase === 2 ? 5 : 4) === 0 ? approach(e, s, api, 30, 0.2) : null),
     plan(e, s, api) {
+      if (dazed(e)) return open();
       e.mem.k = (e.mem.k || 0) + 1;
       if (e.phase === 2) {
         if (e.mem.broken) {
@@ -684,17 +806,23 @@ export const AI = {
           return { kind: 'knell', n: 2, need: knellNeed(e) };
         }
         if (k === 4) return { kind: 'knell', n: 1, need: knellNeed(e), dmg: 2, zones: [{ shape: 'band', x: 0, y: api.RH / 2, ang: 0, len: api.RW, hw: api.RH / 2 }] };
-        return rebound(e, s, api, 13, 2);
+        const it = ram(e, s, api, 13, 400, 2);
+        return it.into ? it : rebound(e, s, api, 13, 2);
       }
       const k = e.mem.k % 4;
-      if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(38)] };
+      // El cop fa caure dos trossos de volta entre ella i l'heroi. Es queden a la sala
+      if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(38), ...rubble(e, s, api)] };
       if (k === 2) return { kind: 'toll', dmg: 1, zones: [ring(38, 80)] };
       if (k === 3) return { kind: 'summon', act: true, what: 'ratpenat', n: 1 };
-      return charge(e, s, api, 12, 150, 1);
+      return ram(e, s, api, 12, 190, 1);
     },
-    strike(e, s, api) {
+    strike(e, s, api, hit, zones) {
       const it = e.intent;
-      if (it.kind === 'charge') dash(e, s, api);
+      if (it.kind === 'slam') for (const z of zones.slice(1)) if (api.free(s, { r: 8.5 }, z.x, z.y)) api.prop(s, 'runa', z.x, z.y);
+      if (it.kind === 'charge') {
+        dash(e, s, api);
+        crash(e, s, api);
+      }
       if (it.kind === 'rebound') dash2(e, s, api);
       if (it.what) summon(e, s, api, it.what, it.n, 5);
     },
@@ -716,6 +844,10 @@ export const AI = {
   // les altres; després llavors, un núvol d'espores més gros, i es queda oberta un torn.
   flor: {
     plan(e, s, api) {
+      if (dazed(e)) {
+        e.mem.spikes = false;
+        return open();
+      }
       e.mem.k = (e.mem.k || 0) + 1;
       const two = e.phase === 2;
       const k = e.mem.k % (two ? 4 : 3);
@@ -752,6 +884,14 @@ export const AI = {
       return { kind: 'spores', dmg: 1, zones: [circle(48)] };
     },
     strike(e, s, api, hit, zones) {
+      // Les files d'arrels deixen el terra fangós: cada volta queda menys sala per córrer
+      if (e.intent.kind === 'rows') {
+        for (const z of zones) {
+          const [x, y] = [z.x + Math.cos(z.ang) * z.len * (0.25 + api.rand(s) * 0.5), z.y + Math.sin(z.ang) * z.len * (0.25 + api.rand(s) * 0.5)];
+          api.hazard(s, { kind: 'bassal', shape: 'circle', x: clamp(x, 16, api.RW - 16), y: clamp(y, 16, api.RH - 16), r: 17, turns: 5, slow: true });
+        }
+        return;
+      }
       if (e.intent.kind !== 'seeds') return;
       let alive = 0;
       for (const o of s.enemies) if (o.alive) alive++;
@@ -766,8 +906,12 @@ export const AI = {
   // Forjador: cop de martell que escampa foc, raigs en creu, envestida que deixa un rastre de foc i bombes.
   // Segona fase (roent): pluja de brases que deixa foc on cau, sis raigs, martellada, envestida i un torn atordit.
   forjador: {
-    move: (e, s, api) => ((e.mem.k || 0) % (e.phase === 2 ? 5 : 4) === 0 ? approach(e, s, api, 28, 0.2) : null),
+    move: (e, s, api) => (!e.open && (e.mem.k || 0) % (e.phase === 2 ? 5 : 4) === 0 ? approach(e, s, api, 28, 0.2) : null),
     plan(e, s, api) {
+      if (dazed(e)) {
+        e.mem.hot = false;
+        return open();
+      }
       e.mem.k = (e.mem.k || 0) + 1;
       if (e.phase === 2) {
         const k = e.mem.k % 5;

@@ -8,7 +8,7 @@
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=cucut&calabos=torre&seed=7&pas=6&sala=cap" 360 760 2
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=rellotge&calabos=torre&seed=9&zona=2&pas=6&sala=cap" 360 760 2
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=rellotge&calabos=torre&seed=9&zona=2&pas=6&sala=cap" 360 640 2
-//   node tools/play.cjs tools/guions/calabossos.cjs "captura=final&calabos=torre&seed=9&zona=2&pas=6&sala=cap&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=final&calabos=torre&seed=9&zona=3&pas=6&sala=cap&millores=max" 360 760 2
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -128,7 +128,7 @@ module.exports = async (page, shot) => {
     } else {
       must(/versió fosca/.test(note) && w.torre === 1, `la victòria no ha obert la versió fosca: ${note} ${JSON.stringify(w)}`);
       const way = await page.locator('.final .cami .tram').count();
-      must(way === 2, `el camí ha de tenir les dues plantes de la Torre: ${way}`);
+      must(way === 3, `el camí ha de tenir les tres plantes de la Torre: ${way}`);
     }
     await page.click('.final .boto:not(.fluix)');
     await page.waitForTimeout(900);

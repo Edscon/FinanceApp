@@ -595,7 +595,101 @@ test('els calabossos: cada un s’obre vencent l’anterior, i la versió fosca,
   assert.equal(META.darkInfo(1).deep, false);
 });
 
-test('la Torre del Rellotge: dues zones pròpies, amb rodes, i el Gran Rellotge al final', () => {
+// Una sala de cap sense escorta ni reforços, per provar-ne la regla
+const capRoom = (zone, dungeon = 0) => {
+  const run = RUN.newRun(5, 'fanaler', {}, 0, 1, false, dungeon);
+  run.zone = zone;
+  run.step = RUN.ZONE_LEN - 1;
+  const s = createRoom(RUN.enterRoom(run, 'cap').spec);
+  s.call = null;
+  s.enemies = s.enemies.filter((e) => e.boss);
+  s.pits = [];
+  return [s, s.enemies[0]];
+};
+const wait = (s) => {
+  s.hero.hp = s.hero.maxHp = 90;
+  launch(s, Math.PI / 2, 0.2);
+  settle(s);
+};
+
+test('la Campana: el cop fa caure pedres, i si envesteix amb una pedra al mig hi topa i queda atordida', () => {
+  const [s, e] = capRoom(0);
+  s.props = [];
+  assert.equal(e.intent.kind, 'slam');
+  assert.equal(e.intent.zones.length, 3);
+  s.hero.x = RW / 2;
+  s.hero.y = 270;
+  wait(s);
+  assert.equal(s.props.filter((p) => p.type === 'runa').length, 2, 'han de caure dues pedres');
+  // Una pedra just entre tots dos, i torns fins que envesteixi
+  let n = 0;
+  for (; n < 6; n++) {
+    s.props = [{ id: 900, type: 'runa', x: (e.x + s.hero.x) / 2, y: (e.y + s.hero.y) / 2, r: 8.5, alive: true }];
+    const at = e.intent.kind;
+    wait(s);
+    if (at === 'charge') break;
+  }
+  assert.ok(n < 6, 'no ha envestit');
+  assert.ok(e.open, 'hauria de quedar atordida');
+  assert.equal(s.props.filter((p) => p.type === 'runa').length, 0, 'la pedra es trenca');
+  wait(s);
+  assert.ok(!e.open, 'només un torn');
+});
+
+test('la Flor s’ennuega amb un llotet estampat', () => {
+  const [s, e] = capRoom(1);
+  s.props = [];
+  e.x = RW / 2;
+  e.y = 60;
+  const small = { type: 'llotet', x: RW / 2, y: 100, hp: 200 };
+  const t = createRoom({ seed: 3, start: [RW / 2, 200], enemies: [{ type: 'flor', x: RW / 2, y: 60, hp: 300, boss: true }, small], props: [], pits: [], traps: [], hero: { type: 'fanaler', hp: 20, maxHp: 20, atk: 10, speed: 1 } });
+  const f = t.enemies[0];
+  launch(t, UP, 1);
+  for (let n = 0; n < 1500 && t.phase === 'flight' && !f.open; n++) step(t, DT);
+  assert.ok(f.open, 'la Flor hauria d’estar atordida');
+  assert.ok(t.events.some((x) => x.t === 'gulp') || !t.rec);
+  settle(t);
+  assert.ok(f.open, 'i encara ho està el torn següent');
+});
+
+test('el Forjador es refreda si trenques una bóta a prop, i l’aigua apaga el foc', () => {
+  const [s, e] = capRoom(2);
+  assert.equal(s.props.filter((p) => p.type === 'bota').length, 3);
+  s.props = [{ id: 900, type: 'bota', x: e.x, y: e.y + 38, r: 7, alive: true }];
+  s.hazards = [{ kind: 'foc', shape: 'circle', x: e.x + 14, y: e.y + 44, r: 12, turns: 9, dmg: 1 }];
+  s.hero.x = e.x;
+  s.hero.y = e.y + 90;
+  s.hero.hp = s.hero.maxHp = 90;
+  launch(s, UP, 0.5);
+  for (let n = 0; n < 1500 && s.phase === 'flight' && s.props.length && s.props[0].alive; n++) step(s, DT);
+  assert.ok(e.open, 'hauria de quedar atordit');
+  assert.ok(!s.hazards.some((h) => h.kind === 'foc'), 'l’aigua apaga el foc');
+  // Lluny del Forjador, el bassal es queda uns torns esperant-lo
+  const [t, b] = capRoom(2);
+  t.props = [{ id: 900, type: 'bota', x: 30, y: 250, r: 7, alive: true }];
+  t.hero.x = 30;
+  t.hero.y = 275;
+  t.hero.hp = t.hero.maxHp = 90;
+  launch(t, UP, 0.3);
+  settle(t);
+  assert.ok(!b.open && t.hazards.some((h) => h.kind === 'aigua'));
+});
+
+test('cada esdeveniment té un sol cas a la pantalla i al so', () => {
+  for (const f of ['main', 'sons']) {
+    const src = fs.readFileSync(new URL(`../web/js/${f}.js`, import.meta.url), 'utf8');
+    const all = [...src.matchAll(/^    case '(\w+)':/gm)].map((m) => m[1]);
+    assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), [], f);
+  }
+});
+
+test('cada cap té la seva manera d’entrar a la sala', () => {
+  const ways = ['cau', 'brota', 'foc', 'vidre', 'fosca'];
+  for (const d of RUN.DUNGEONS) for (const z of d.zones) assert.ok(ways.includes(ENEMIES[z.boss].entry), z.boss);
+  assert.ok(ways.includes(ENEMIES[RUN.DEEP.boss].entry));
+});
+
+test('la Torre del Rellotge: tres zones pròpies, amb rodes, i els Bessons de l’Hora al final', () => {
   const at = (zone, step, kind, seed = 5) => {
     const run = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, 1);
     run.zone = zone;
@@ -603,7 +697,7 @@ test('la Torre del Rellotge: dues zones pròpies, amb rodes, i el Gran Rellotge 
     return RUN.enterRoom(run, kind);
   };
   const zones = RUN.DUNGEONS[1].zones;
-  assert.deepEqual([at(0, 2, 'combat').zone.theme, at(1, 2, 'combat').zone.theme], ['taller', 'maquina']);
+  assert.deepEqual([0, 1, 2].map((z) => at(z, 2, 'combat').zone.theme), ['taller', 'maquina', 'campanar']);
   let wheels = 0;
   for (let seed = 1; seed < 40; seed++) {
     for (let z = 0; z < zones.length; z++) {
@@ -614,15 +708,81 @@ test('la Torre del Rellotge: dues zones pròpies, amb rodes, i el Gran Rellotge 
     }
   }
   assert.ok(wheels > 60, `rodes: ${wheels}`);
-  const [c1, c2] = [at(0, RUN.ZONE_LEN, 'cap'), at(1, RUN.ZONE_LEN, 'cap')];
-  assert.deepEqual([c1.boss, c1.last, c2.boss, c2.last], ['cucut_rei', false, 'rellotger', true]);
+  const [c1, c2, c3] = [0, 1, 2].map((z) => at(z, RUN.ZONE_LEN, 'cap'));
+  assert.deepEqual([c1, c2, c3].map((c) => [c.boss, c.last]), [['cucut_rei', false], ['rellotger', false], ['bessons', true]]);
+  assert.deepEqual(c3.spec.enemies.slice(0, 2).map((e) => [e.type, e.x]), [['bessons', 44], ['lluna', RW - 44]]);
   assert.equal(c2.spec.props.filter((p) => p.type === 'pes').length, 2);
   // Una partida de la Torre es pot reprendre
   const run = RUN.newRun(5, 'fanaler', {}, 1, 1, false, 1);
   run.zone = 1;
   assert.ok(RUN.validRun(JSON.parse(JSON.stringify(run)), 'combat'));
+  run.zone = 3;
+  assert.ok(!RUN.validRun(JSON.parse(JSON.stringify(run)), 'combat'), 'la Torre només té tres zones');
+});
+
+test('els Bessons de l’Hora: una sola vida, piquen per torns i cauen alhora', () => {
+  const [s, sol] = capRoom(2, 1);
+  const lluna = s.enemies[1] || null;
+  assert.equal(lluna, null, 'capRoom només deixa el cap');
+  const run = RUN.newRun(5, 'fanaler', {}, 0, 1, false, 1);
   run.zone = 2;
-  assert.ok(!RUN.validRun(JSON.parse(JSON.stringify(run)), 'combat'), 'la Torre només té dues zones');
+  run.step = RUN.ZONE_LEN - 1;
+  const t = createRoom(RUN.enterRoom(run, 'cap').spec);
+  t.call = null;
+  t.enemies = t.enemies.slice(0, 2);
+  const [a, b] = t.enemies;
+  assert.ok(a.mem.out && !b.mem.out, 'comença el Sol');
+  // El que rep la Lluna ho perd el Sol
+  t.hero.x = b.x;
+  t.hero.y = b.y + 60;
+  t.hero.hp = t.hero.maxHp = 90;
+  t.props = [];
+  const hp = a.hp;
+  launch(t, UP, 0.5);
+  for (let n = 0; n < 1500 && t.phase === 'flight' && a.hp === hp; n++) step(t, DT);
+  assert.ok(a.hp < hp && b.hp === b.maxHp);
+  settle(t);
+  assert.ok(!a.mem.out && b.mem.out, 'ara li toca a la Lluna');
+  // A mitja vida es desfermen tots dos; en caure, cauen tots dos
+  shift(t, a);
+  assert.deepEqual([a.phase, b.phase], [2, 2]);
+  a.ward = false;
+  a.hp = 1;
+  t.hero.x = b.x;
+  t.hero.y = b.y + 60;
+  wait(t);
+  t.hero.x = b.x;
+  t.hero.y = b.y + 60;
+  a.ward = false;
+  a.hp = 1;
+  launch(t, UP, 0.8);
+  settle(t);
+  assert.ok(!a.alive && !b.alive, 'han de caure alhora');
+  assert.ok(sol);
+});
+
+test('els Bessons queden atordits si els toques tots dos en un llançament, i no dos cops seguits', () => {
+  const t = createRoom({ seed: 3, start: [RW / 2, 200], enemies: [{ type: 'bessons', x: RW / 2 - 24, y: 100, hp: 5000, boss: true }, { type: 'lluna', x: RW / 2 + 24, y: 100, hp: 5000 }], props: [], pits: [], traps: [], hero: { type: 'fanaler', hp: 90, maxHp: 90, atk: 10, speed: 1 } });
+  const [a, b] = t.enemies;
+  const go = () => {
+    // Entre tots dos: hi rebota d'un a l'altre
+    t.hero.x = RW / 2;
+    t.hero.y = 100;
+    t.hero.hp = 90;
+    launch(t, 0, 1);
+    for (let n = 0; n < 1500 && t.phase === 'flight'; n++) step(t, DT);
+  };
+  go();
+  assert.ok(a.open && b.open, 'atordits tots dos');
+  settle(t);
+  assert.ok(a.open && b.open, 'i tot el torn següent');
+  wait(t);
+  assert.ok(!a.open && !b.open);
+  assert.ok(a.mem.tired, 'encara no se’ls pot tornar a atordir');
+  go();
+  assert.ok(!a.open, 'primer han de tornar a picar');
+  settle(t);
+  assert.ok(!a.mem.tired);
 });
 
 test('les rodes dentades corben el camí cap al costat que giren', () => {
@@ -1752,6 +1912,7 @@ test('el toc de morts es trenca a cops: la campana queda atordida un torn sencer
   const need = e.intent.need;
   assert.equal(need, Math.round(e.maxHp * 0.13));
   s.hero.atk = need;
+  e.hp = 9000; // que no caigui, per molts cops que rebi en aquest llançament
   const hp = s.hero.hp;
   strikeBoss(s, e);
   assert.ok(s.events.some((x) => x.t === 'break'));
@@ -2678,7 +2839,8 @@ import * as CODEX from '../web/js/codex.js';
 
 test('el còdex: la partida apunta què ha trobat i vençut, i en acabar passa al desat', () => {
   // Tots els enemics del joc són al bestiari, un sol cop, amb text i dibuix
-  const all = Object.keys(ENEMIES).filter((t) => !TRAITS[t]);
+  // (la Lluna no hi té fitxa pròpia: va dins la dels Bessons)
+  const all = Object.keys(ENEMIES).filter((t) => !TRAITS[t] && !ENEMIES[t].link);
   assert.deepEqual([...CODEX.BEAST_IDS].sort(), all.sort());
   assert.equal(new Set(CODEX.BEAST_IDS).size, CODEX.BEAST_IDS.length);
   for (const z of CODEX.BESTIARI) for (const [id, text] of z.list) assert.ok(text.length > 12 && text.length < 110 && SPRITES[ENEMIES[id].sprite], id);
