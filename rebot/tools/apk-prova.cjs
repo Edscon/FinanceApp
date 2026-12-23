@@ -14,7 +14,7 @@ const built = fs.existsSync(dist) ? fs.readdirSync(dist).filter((f) => f.endsWit
 const apk = path.resolve(process.argv[2] || path.join(dist, built[built.length - 1] || 'rebot.apk'));
 const shotFile = process.argv[3];
 // Els mateixos tipus que MainActivity.java
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', ico: 'image/x-icon' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', svg: 'image/svg+xml', ico: 'image/x-icon' };
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rebot-apk-'));

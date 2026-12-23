@@ -5,6 +5,7 @@ import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, st
 import * as FX from './fx.js';
 import { gains } from './herois.js';
 import { PAL, INK, sprite, SPRITES, BOIL } from './art.js';
+import { loadImages } from './imatges.js';
 import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
@@ -1599,6 +1600,7 @@ async function boot() {
   try {
     await Promise.all([document.fonts.load('20px "Caveat Brush"'), document.fonts.load('500 14px "Fredoka"')]);
   } catch (_) { /* es fa servir la lletra del sistema */ }
+  await loadImages();
   resize(v);
   // Prepara els dibuixos abans de començar perquè no hi hagi estrebades; la barra de càrrega avança mentrestant
   const splash = document.getElementById('carrega');

@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
         TYPES.put("json", "application/json");
         TYPES.put("woff2", "font/woff2");
         TYPES.put("png", "image/png");
+        TYPES.put("webp", "image/webp");
         TYPES.put("jpg", "image/jpeg");
         TYPES.put("svg", "image/svg+xml");
         TYPES.put("ico", "image/x-icon");

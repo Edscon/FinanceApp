@@ -100,10 +100,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-22">Ara: fase 22, android i publicació</a></span>
-      <span>21 de 23 fases fetes · versió 0.022</span>
+      <span><a href="#fase-23">Ara: fase 23, personatges il·lustrats</a></span>
+      <span>22 de 30 fases fetes · versió 0.023</span>
     </div>
-    <div class="barra"><i style="width:91.30434782608695%"></i><b style="width:4.3478260869565215%"></b></div>
+    <div class="barra"><i style="width:73.33333333333333%"></i><b style="width:3.3333333333333335%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -1189,50 +1189,176 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-22">
+    <li class="fase fet" id="fase-22">
       <div class="cap">
         <span class="num">22</span>
         <h3>Android i publicació</h3>
         <span class="versio">v0.023</span>
-        <span class="estat">En curs</span>
+        <span class="estat">Fet</span>
       </div>
-      <p class="resum">Deixar-lo a punt per sortir.</p>
-      <p class="etq">Fet</p>
+      <p class="resum">L'aplicació queda a punt per a Android 16 i va més lleugera. La fitxa de la botiga es farà quan els dibuixos siguin els definitius, perquè les captures siguin les bones.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 1 captures</summary>
       <ul class="fet">
-        <li>L'APK es fa i es prova sol a cada versió, i no demana res a internet.</li>
         <li>Feta amb les eines oficials i preparada per a Android 16, que és el que demana Google Play des de l'agost de 2026. També es fa el paquet per a la botiga, sense signar.</li>
-        <li>Icona que s'adapta a la forma i al color de cada telèfon, i pantalla d'inici amb el Fanaler.</li>
+        <li>Icona nova amb el Fanaler il·lustrat, que s'adapta a la forma i al color de cada telèfon, i pantalla d'inici.</li>
+        <li>El gest d'enrere nou d'Android, un marge perquè la càmera no tapi els cors, i si el sistema tanca la pàgina per falta de memòria el joc es torna a obrir sol i segueix a la mateixa sala.</li>
+        <li>Dibuix més lleuger: les llums i els avisos d'atac es copien d'una imatge guardada en lloc de calcular-los a cada fotograma. El codi del joc gasta entre 1 i 2 mil·lisegons per fotograma.</li>
+        <li>En un Android 16 emulat s'instal·la i obre la pantalla d'inici. No s'ha pogut veure més enllà: sense acceleració, el mateix Android emulat es penja.</li>
+        <li>Queda per a tu: provar-la en un telèfon real i decidir la clau de signatura definitiva.</li>
       </ul>
-      <p class="etq">Falta</p>
-      <ul class="falta">
-        <li>Prova en telèfons reals: només la pots fer tu, des d'aquí no hi ha telèfon.</li>
-        <li>Acabar de mesurar el rendiment i provar l'aplicació en un Android 16 emulat.</li>
-        <li>Clau de signatura definitiva: cal decidir-la amb tu.</li>
-        <li>Fitxa de botiga: textos i captures.</li>
-      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/36-icona.png" alt="La icona nova, amb el Fanaler il·lustrat" loading="lazy">
+          <figcaption>La icona nova, amb el Fanaler il·lustrat</figcaption>
+        </figure>
+      </div>
+      </details>
     </li>
-    <li class="fase pendent" id="fase-23">
+    <li class="fase en_curs" id="fase-23">
       <div class="cap">
         <span class="num">23</span>
         <h3>Personatges il·lustrats</h3>
         <span class="versio">v0.024</span>
-        <span class="estat">Pendent</span>
+        <span class="estat">En curs</span>
       </div>
-      <p class="resum">Substituir els dibuixos dels personatges per les imatges que facis amb ChatGPT.</p>
+      <p class="resum">Les il·lustracions que has fet amb ChatGPT marquen l'estil. Tota la resta s'hi ha d'acostar.</p>
+      <p class="etq">Fet</p>
       <ul class="fet">
-        <li>L'encàrrec és a punt: un prompt i sis fulls amb els 50 dibuixos que calen, numerats.</li>
+        <li>Cinc herois amb les teves imatges: Fanaler, Guilla, Arna, Roc i Cremallot. Són al joc, al campament i als retrats.</li>
+        <li>La seva forma de bola, feta amb el cap de cada imatge perquè lligui.</li>
+        <li>Una eina que prepara qualsevol imatge nova en un moment: la retalla, n'iguala la mida i els peus i la fa lleugera.</li>
       </ul>
       <p class="etq">Falta</p>
       <ul class="falta">
-        <li>Les imatges: les fas tu amb ChatGPT i me les passes. Es poden posar per tandes, començant pels sis herois.</li>
-        <li>Retallar-les, igualar-ne la mida i els peus, i comprovar que es veuen bé a la mida del mòbil.</li>
-        <li>Que es moguin igual que ara: respirar, estirar-se en llançar, aixafar-se en rebotar i avisar abans d'atacar.</li>
-        <li>Que el joc continuï sent lleuger i carregui de pressa.</li>
+        <li>Pescallunes, l'últim heroi, amb el mateix estil.</li>
+        <li>Els 21 enemics: contorn gruixut, volum pintat, cara a l'ombra i llum de debò.</li>
+        <li>Els 5 caps finals amb les seves segones formes, i el Mercader.</li>
+        <li>Si em passes més imatges, tenen preferència sobre les que faci jo.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/176-campament-illustrat.jpg" alt="El campament, amb els cinc herois il·lustrats i el Pescallunes, que encara és el dibuix antic" loading="lazy">
+          <figcaption>El campament, amb els cinc herois il·lustrats i el Pescallunes, que encara és el dibuix antic</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/177-retrats-illustrats.jpg" alt="Els retrats" loading="lazy">
+          <figcaption>Els retrats</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/178-arna-sala.jpg" alt="L'Arna, en una sala de la Cripta" loading="lazy">
+          <figcaption>L'Arna, en una sala de la Cripta</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/179-guilla-bola.jpg" alt="La Guilla feta una bola" loading="lazy">
+          <figcaption>La Guilla feta una bola</figcaption>
+        </figure>
+      </div>
+    </li>
+    <li class="fase pendent" id="fase-24">
+      <div class="cap">
+        <span class="num">24</span>
+        <h3>Millores que es combinen</h3>
+        <span class="versio">v0.025</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Repensar totes les millores de la partida perquè triar-les sigui una estratègia.</p>
+      <ul class="inclou">
+        <li>Repassar-les una per una: fora les que no tenen sentit.</li>
+        <li>Millores amb nivells: agafar la mateixa dues vegades la fa pujar.</li>
+        <li>Quan dues arriben al nivell que toca, es fonen en una de molt més poderosa.</li>
+        <li>La teva idea: orbes que giren al voltant de l'heroi i piquen els enemics quan et quedes quiet.</li>
+        <li>Que el joc digui clarament què es pot combinar amb què.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-25">
+      <div class="cap">
+        <span class="num">25</span>
+        <h3>Calabossos</h3>
+        <span class="versio">v0.026</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Diversos calabossos en lloc d'una sola baixada. El primer és el que ja hi ha.</p>
+      <ul class="inclou">
+        <li>Cada calabós, amb la seva família d'enemics, les seves trampes i el seu cap final.</li>
+        <li>S'obren vencent l'anterior, i la pantalla d'entrada diu què hi trobaràs.</li>
+        <li>Repassar la fondària, que no t'acabava d'encaixar.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-26">
+      <div class="cap">
+        <span class="num">26</span>
+        <h3>Caps finals de debò</h3>
+        <span class="versio">v0.027</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Un cap bastant més complicat a cada calabós.</p>
+      <ul class="inclou">
+        <li>Atacs que canvien l'espai de la sala i obliguen a moure's, no només més vida.</li>
+        <li>Diverses fases amb regles diferents i un punt feble que s'ha de descobrir.</li>
+        <li>Una entrada pròpia per a cada cap.</li>
+        <li>Inspirats en com funcionen els de Moonlighter, amb idees i dissenys propis.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-27">
+      <div class="cap">
+        <span class="num">27</span>
+        <h3>Enemics que fan pensar</h3>
+        <span class="versio">v0.028</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Un joc més difícil perquè els enemics actuen millor, no perquè tinguin més vida.</p>
+      <ul class="inclou">
+        <li>Enemics que es protegeixen entre ells, que fugen, que preparen el terreny i que castiguen quedar-se quiet.</li>
+        <li>Combinacions d'enemics pensades per a cada sala.</li>
+        <li>Tornar a mesurar la dificultat amb partides automàtiques.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-28">
+      <div class="cap">
+        <span class="num">28</span>
+        <h3>Un segon mode</h3>
+        <span class="versio">v0.029</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Una manera diferent de jugar, amb molts més enemics.</p>
+      <ul class="inclou">
+        <li>Onades en una sola sala, cada vegada més plena.</li>
+        <li>Rècord propi i recompenses pròpies.</li>
+        <li>Res de partida ràpida de 5 minuts.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-29">
+      <div class="cap">
+        <span class="num">29</span>
+        <h3>Sales a l'altura dels personatges</h3>
+        <span class="versio">v0.030</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Millora de l'art: que el terra, els murs i els objectes tinguin la mateixa qualitat que les il·lustracions.</p>
+      <ul class="inclou">
+        <li>Terres i murs amb més volum i textura, sense embrutar la lectura.</li>
+        <li>Objectes redibuixats: pedres, gerres, cofres, cristalls i portes.</li>
+        <li>Llum que toqui les coses, i més moviment als personatges.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-30">
+      <div class="cap">
+        <span class="num">30</span>
+        <h3>Fitxa de botiga</h3>
+        <span class="versio">v0.031</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Tot el que demana Google Play, amb l'art definitiu.</p>
+      <ul class="inclou">
+        <li>Textos en català, castellà i anglès.</li>
+        <li>Captures i imatge de capçalera.</li>
+        <li>No es publica res sense que ho diguis tu.</li>
       </ul>
     </li>
     <li class="fase viu">
       <div class="cap">
-        <span class="num">24</span>
+        <span class="num">31</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
@@ -1379,6 +1505,7 @@
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
+        <li>Les imatges de cinc herois fetes amb ChatGPT: «fixa't amb l'estil, compara amb el que volia original i modifica el que consideris de la resta». És la fase «Personatges il·lustrats».</li>
         <li>L'art està bé i a prop del que vols, però ha de tirar cap a les referències: més net. Aplicat a la fase 1.</li>
         <li>El text estava bé. La lletra no es toca.</li>
         <li>Personatges una mica més petits i sales una mica més grans. Aplicat a la fase 1.</li>
@@ -1397,6 +1524,7 @@
       </ul>
       <p class="etq">Canvis al pla</p>
       <ul class="idees">
+        <li>0.023: el pla té set fases noves, fetes amb els teus encàrrecs. La fitxa de botiga passa al final, quan l'art sigui el definitiu.</li>
         <li>22 de desembre: pla nou de 15 fases a partir de la versió 0.001.</li>
         <li>22 de desembre: la mida de les sales i dels personatges entra a la fase 1.</li>
         <li>22 de desembre: fase 1 tancada, versió 0.002.</li>

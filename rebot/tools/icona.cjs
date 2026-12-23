@@ -19,6 +19,7 @@ const LAYER = { xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 }; // capa del davant de l
     page.evaluate(
       async ([size, kind]) => {
         const ART = await import('/js/art.js');
+        await (await import('/js/imatges.js')).loadImages();
         const cv = document.createElement('canvas');
         cv.width = cv.height = size;
         const c = cv.getContext('2d');
@@ -54,13 +55,17 @@ const LAYER = { xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 }; // capa del davant de l
         if (kind !== 'fons') {
           // L'heroi, centrat. A la capa adaptativa ha de cabre dins el cercle central (el 61 %).
           const def = ART.SPRITES.fanaler;
-          const [, , bw, bh] = def.box;
+          const [, , bw, bh] = def.body || def.box;
           const fit = (whole ? 0.8 : 0.58) * size;
           const scale = fit / Math.max(bw, bh);
           const s = ART.sprite('fanaler', scale, 0);
           const x = (size - s.cv.width) / 2;
           const y = (size - s.cv.height) / 2 + size * (whole ? 0.02 : 0.01);
-          c.drawImage(s.cv, x, y);
+          // (amb una il·lustració, es centra la figura i no el marge que deixa per a la claror)
+          const [ox, oy, ow, oh] = def.box;
+          const dx = def.body ? (ox + ow / 2 - (def.body[0] + bw / 2)) * scale : 0;
+          const dy = def.body ? (oy + oh / 2 - (def.body[1] + bh / 2)) * scale : 0;
+          c.drawImage(s.cv, x + dx, y + dy);
         }
         if (kind === 'mono') {
           // D'un sol color: la roba i la llum queden plenes; la foscor de la caputxa i les línies, buides

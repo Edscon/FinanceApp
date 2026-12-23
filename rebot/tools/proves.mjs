@@ -1,5 +1,6 @@
 // Proves de les regles del combat, sense navegador. Ús: node tools/proves.mjs
 import assert from 'node:assert/strict';
+import { IMATGES } from '../web/js/imatges-taula.js';
 import { createRoom, launch, settle, step, inZone, inPit, threats, armed, spiky, skill, revive, guarded, free, touches, pay, DT } from '../web/js/sim.js';
 import { mirrored, glances, mirrorSpot, preview } from '../web/js/sim.js';
 import { aiOf } from '../web/js/ai.js';
@@ -2945,6 +2946,23 @@ test('als caps, tret del primer i de l’amagat, els arriben reforços cada quat
     }
   }
   assert.ok(more >= 2, `${more} reforços`);
+});
+
+test('cada il·lustració té el seu fitxer, no pesa massa, toca a terra i correspon a un personatge del joc', () => {
+  const ids = Object.keys(IMATGES);
+  assert.ok(ids.length >= 10);
+  let total = 0;
+  for (const id of ids) {
+    const file = new URL(`../web/assets/personatges/${id}.webp`, import.meta.url);
+    const size = fs.statSync(file).size;
+    total += size;
+    assert.ok(size < 80 * 1024, `${id} pesa ${size}`);
+    assert.ok(SPRITES[id], `${id} no és cap personatge`);
+    const d = IMATGES[id];
+    assert.ok(d.x < 0 && d.x + d.w > 0, `${id} no queda damunt del seu lloc`);
+    assert.ok(d.y + d.h > 1 && d.y + d.h < 7, `${id} no toca a terra`);
+  }
+  assert.ok(total < 2500 * 1024, `en total pesen ${total}`);
 });
 
 console.log(`${n} proves correctes`);

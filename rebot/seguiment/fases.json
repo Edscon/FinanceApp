@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.022",
+ "versio": "0.023",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -963,33 +963,136 @@
   {
    "nom": "Android i publicació",
    "versio": "0.023",
-   "estat": "en_curs",
-   "resum": "Deixar-lo a punt per sortir.",
+   "estat": "fet",
+   "resum": "L'aplicació queda a punt per a Android 16 i va més lleugera. La fitxa de la botiga es farà quan els dibuixos siguin els definitius, perquè les captures siguin les bones.",
    "fet": [
-    "L'APK es fa i es prova sol a cada versió, i no demana res a internet.",
     "Feta amb les eines oficials i preparada per a Android 16, que és el que demana Google Play des de l'agost de 2026. També es fa el paquet per a la botiga, sense signar.",
-    "Icona que s'adapta a la forma i al color de cada telèfon, i pantalla d'inici amb el Fanaler."
+    "Icona nova amb el Fanaler il·lustrat, que s'adapta a la forma i al color de cada telèfon, i pantalla d'inici.",
+    "El gest d'enrere nou d'Android, un marge perquè la càmera no tapi els cors, i si el sistema tanca la pàgina per falta de memòria el joc es torna a obrir sol i segueix a la mateixa sala.",
+    "Dibuix més lleuger: les llums i els avisos d'atac es copien d'una imatge guardada en lloc de calcular-los a cada fotograma. El codi del joc gasta entre 1 i 2 mil·lisegons per fotograma.",
+    "En un Android 16 emulat s'instal·la i obre la pantalla d'inici. No s'ha pogut veure més enllà: sense acceleració, el mateix Android emulat es penja.",
+    "Queda per a tu: provar-la en un telèfon real i decidir la clau de signatura definitiva."
    ],
-   "falta": [
-    "Prova en telèfons reals: només la pots fer tu, des d'aquí no hi ha telèfon.",
-    "Acabar de mesurar el rendiment i provar l'aplicació en un Android 16 emulat.",
-    "Clau de signatura definitiva: cal decidir-la amb tu.",
-    "Fitxa de botiga: textos i captures."
+   "captures": [
+    {
+     "fitxer": "shots/36-icona.png",
+     "peu": "La icona nova, amb el Fanaler il·lustrat"
+    }
    ]
   },
   {
    "nom": "Personatges il·lustrats",
    "versio": "0.024",
-   "estat": "pendent",
-   "resum": "Substituir els dibuixos dels personatges per les imatges que facis amb ChatGPT.",
+   "estat": "en_curs",
+   "resum": "Les il·lustracions que has fet amb ChatGPT marquen l'estil. Tota la resta s'hi ha d'acostar.",
    "fet": [
-    "L'encàrrec és a punt: un prompt i sis fulls amb els 50 dibuixos que calen, numerats."
+    "Cinc herois amb les teves imatges: Fanaler, Guilla, Arna, Roc i Cremallot. Són al joc, al campament i als retrats.",
+    "La seva forma de bola, feta amb el cap de cada imatge perquè lligui.",
+    "Una eina que prepara qualsevol imatge nova en un moment: la retalla, n'iguala la mida i els peus i la fa lleugera."
    ],
    "falta": [
-    "Les imatges: les fas tu amb ChatGPT i me les passes. Es poden posar per tandes, començant pels sis herois.",
-    "Retallar-les, igualar-ne la mida i els peus, i comprovar que es veuen bé a la mida del mòbil.",
-    "Que es moguin igual que ara: respirar, estirar-se en llançar, aixafar-se en rebotar i avisar abans d'atacar.",
-    "Que el joc continuï sent lleuger i carregui de pressa."
+    "Pescallunes, l'últim heroi, amb el mateix estil.",
+    "Els 21 enemics: contorn gruixut, volum pintat, cara a l'ombra i llum de debò.",
+    "Els 5 caps finals amb les seves segones formes, i el Mercader.",
+    "Si em passes més imatges, tenen preferència sobre les que faci jo."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/176-campament-illustrat.jpg",
+     "peu": "El campament, amb els cinc herois il·lustrats i el Pescallunes, que encara és el dibuix antic"
+    },
+    {
+     "fitxer": "shots/177-retrats-illustrats.jpg",
+     "peu": "Els retrats"
+    },
+    {
+     "fitxer": "shots/178-arna-sala.jpg",
+     "peu": "L'Arna, en una sala de la Cripta"
+    },
+    {
+     "fitxer": "shots/179-guilla-bola.jpg",
+     "peu": "La Guilla feta una bola"
+    }
+   ]
+  },
+  {
+   "nom": "Millores que es combinen",
+   "versio": "0.025",
+   "estat": "pendent",
+   "resum": "Repensar totes les millores de la partida perquè triar-les sigui una estratègia.",
+   "inclou": [
+    "Repassar-les una per una: fora les que no tenen sentit.",
+    "Millores amb nivells: agafar la mateixa dues vegades la fa pujar.",
+    "Quan dues arriben al nivell que toca, es fonen en una de molt més poderosa.",
+    "La teva idea: orbes que giren al voltant de l'heroi i piquen els enemics quan et quedes quiet.",
+    "Que el joc digui clarament què es pot combinar amb què."
+   ]
+  },
+  {
+   "nom": "Calabossos",
+   "versio": "0.026",
+   "estat": "pendent",
+   "resum": "Diversos calabossos en lloc d'una sola baixada. El primer és el que ja hi ha.",
+   "inclou": [
+    "Cada calabós, amb la seva família d'enemics, les seves trampes i el seu cap final.",
+    "S'obren vencent l'anterior, i la pantalla d'entrada diu què hi trobaràs.",
+    "Repassar la fondària, que no t'acabava d'encaixar."
+   ]
+  },
+  {
+   "nom": "Caps finals de debò",
+   "versio": "0.027",
+   "estat": "pendent",
+   "resum": "Un cap bastant més complicat a cada calabós.",
+   "inclou": [
+    "Atacs que canvien l'espai de la sala i obliguen a moure's, no només més vida.",
+    "Diverses fases amb regles diferents i un punt feble que s'ha de descobrir.",
+    "Una entrada pròpia per a cada cap.",
+    "Inspirats en com funcionen els de Moonlighter, amb idees i dissenys propis."
+   ]
+  },
+  {
+   "nom": "Enemics que fan pensar",
+   "versio": "0.028",
+   "estat": "pendent",
+   "resum": "Un joc més difícil perquè els enemics actuen millor, no perquè tinguin més vida.",
+   "inclou": [
+    "Enemics que es protegeixen entre ells, que fugen, que preparen el terreny i que castiguen quedar-se quiet.",
+    "Combinacions d'enemics pensades per a cada sala.",
+    "Tornar a mesurar la dificultat amb partides automàtiques."
+   ]
+  },
+  {
+   "nom": "Un segon mode",
+   "versio": "0.029",
+   "estat": "pendent",
+   "resum": "Una manera diferent de jugar, amb molts més enemics.",
+   "inclou": [
+    "Onades en una sola sala, cada vegada més plena.",
+    "Rècord propi i recompenses pròpies.",
+    "Res de partida ràpida de 5 minuts."
+   ]
+  },
+  {
+   "nom": "Sales a l'altura dels personatges",
+   "versio": "0.030",
+   "estat": "pendent",
+   "resum": "Millora de l'art: que el terra, els murs i els objectes tinguin la mateixa qualitat que les il·lustracions.",
+   "inclou": [
+    "Terres i murs amb més volum i textura, sense embrutar la lectura.",
+    "Objectes redibuixats: pedres, gerres, cofres, cristalls i portes.",
+    "Llum que toqui les coses, i més moviment als personatges."
+   ]
+  },
+  {
+   "nom": "Fitxa de botiga",
+   "versio": "0.031",
+   "estat": "pendent",
+   "resum": "Tot el que demana Google Play, amb l'art definitiu.",
+   "inclou": [
+    "Textos en català, castellà i anglès.",
+    "Captures i imatge de capçalera.",
+    "No es publica res sense que ho diguis tu."
    ]
   }
  ],
@@ -1150,6 +1253,7 @@
    {
     "titol": "Comentaris teus recollits",
     "items": [
+     "Les imatges de cinc herois fetes amb ChatGPT: «fixa't amb l'estil, compara amb el que volia original i modifica el que consideris de la resta». És la fase «Personatges il·lustrats».",
      "L'art està bé i a prop del que vols, però ha de tirar cap a les referències: més net. Aplicat a la fase 1.",
      "El text estava bé. La lletra no es toca.",
      "Personatges una mica més petits i sales una mica més grans. Aplicat a la fase 1.",
@@ -1170,6 +1274,7 @@
    {
     "titol": "Canvis al pla",
     "items": [
+     "0.023: el pla té set fases noves, fetes amb els teus encàrrecs. La fitxa de botiga passa al final, quan l'art sigui el definitiu.",
      "22 de desembre: pla nou de 15 fases a partir de la versió 0.001.",
      "22 de desembre: la mida de les sales i dels personatges entra a la fase 1.",
      "22 de desembre: fase 1 tancada, versió 0.002.",

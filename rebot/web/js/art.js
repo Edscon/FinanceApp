@@ -2542,11 +2542,11 @@ function fonsEstany(c, s) {
 }
 
 const RETRATS = {
-  fanaler: { fons: fonsArc, llum: PAL.spirit, scale: 2.25, x: 25, y: 76, lx: 54, ly: 42 },
-  guilla: { fons: fonsBosc, llum: PAL.spirit, scale: 2.15, x: 36, y: 76, lx: 16, ly: 22 },
-  arna: { fons: fonsLluna, llum: '#9a94c4', scale: 2.3, x: 32, y: 74, lx: 32, ly: 38 },
-  roc: { fons: fonsPedres, llum: '#8aa07a', scale: 2.4, x: 32, y: 77, lx: 34, ly: 44 },
-  cremallot: { fons: fonsEspelmes, llum: PAL.spirit, scale: 2.2, x: 29, y: 76, lx: 30, ly: 23 },
+  fanaler: { fons: fonsArc, llum: PAL.spirit, scale: 2.2, x: 25, y: 76, lx: 55, ly: 46 },
+  guilla: { fons: fonsBosc, llum: PAL.spirit, scale: 1.98, x: 32.5, y: 76, lx: 56, ly: 40 },
+  arna: { fons: fonsLluna, llum: '#a98be0', scale: 2.02, x: 31.5, y: 76, lx: 32, ly: 36 },
+  roc: { fons: fonsPedres, llum: '#8aa07a', scale: 2.02, x: 32, y: 77, lx: 34, ly: 40 },
+  cremallot: { fons: fonsEspelmes, llum: PAL.spirit, scale: 1.95, x: 30, y: 76, lx: 28, ly: 22 },
   pescallunes: { fons: fonsEstany, llum: PAL.spirit, scale: 2.05, x: 26, y: 76, lx: 55, ly: 40 },
 };
 
@@ -2610,6 +2610,7 @@ export const BOIL = 3;
 
 // Retorna un canvas amb el sprite ja dibuixat a l'escala demanada (variant = "bullit" del traç).
 export function sprite(name, scale, variant = 0) {
+  if (SPRITES[name].still) variant = 0;
   const key = `${name}|${scale}|${variant}`;
   let s = cache.get(key);
   if (s) return s;
@@ -2631,6 +2632,7 @@ const masks = new Map();
 // Silueta d'un sprite en un sol color (per als centelleigs d'impacte).
 // Silueta d'un dibuix, d'un sol color. `hard`: només el cos, sense els halos de llum (per als contorns)
 function mask(name, scale, variant, color, hard = false) {
+  if (SPRITES[name].still) variant = 0;
   const key = `${name}|${scale}|${variant}|${color}|${hard ? 1 : 0}`;
   let m = masks.get(key);
   if (m) return m;

@@ -57,23 +57,35 @@ El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'ad
 Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?mestria=feta` (o `?mestria=9,20,3`: avenç dels tres reptes de l'heroi triat), `?variant=1` (juga amb la variant), `?millores=max` i `?fondaria=2` (es poden combinar amb els anteriors).
 `web/icontest.html` ensenya totes les icones, `web/spritetest.html` tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
 
+## Il·lustracions dels personatges
+
+Els personatges amb il·lustració pròpia són a `art/personatges/` (a mida completa) i a `web/assets/personatges/` (la còpia lleugera que fa servir el joc). Els que encara no en tenen es dibuixen per codi (`web/js/art.js`). Si una imatge no es pot llegir, es veu el dibuix per codi.
+
+```bash
+python3 -I tools/imatges.py fanaler imatge.png   # afegeix o canvia una il·lustració (PNG amb el fons transparent)
+python3 -I tools/imatges.py                      # les torna a preparar totes
+```
+
+La mida, el cap (d'on surt la forma de bola) i les llums de cada una són a `art/personatges.json`. L'encàrrec amb què es fan, amb l'estil i la llista de personatges, és a `art/encarrec/`.
+
 ## Aplicació Android
 
 ```bash
-apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23   # un sol cop (Debian/Ubuntu), més un JDK
-android/build.sh                                                                  # → android/dist/rebot-<versió>.apk
+android/build.sh                # → android/dist/rebot-<versió>.apk (el primer cop baixa les eines oficials amb android/eines.sh)
+android/build.sh botiga         # a més, el paquet per a Google Play (.aab), sense signar
 node tools/apk-prova.cjs                                                          # obre el joc de dins l'APK en un navegador de mida mòbil
 node tools/robustesa.cjs                                                          # què passa si falta un fitxer, falla un fotograma o l'aplicació s'amaga
-node tools/icona.cjs                                                              # torna a dibuixar la icona amb l'art del joc
+node tools/icona.cjs                                                              # torna a fer la icona amb l'heroi il·lustrat
 ```
 
 L'aplicació (`android/src/.../MainActivity.java`) és un WebView a pantalla completa. Els fitxers de `web/` van dins l'APK i se serveixen des d'una adreça interna (`https://rebot.joc/`), sense xarxa: així els mòduls, el desat i el so funcionen igual que al navegador. El botó «enrere» crida `window.rebotBack()`.
 
+- Cal un JDK 17 o posterior, `curl` i `unzip`. Es construeix amb la plataforma d'Android 16 (API 36), que és la que demana Google Play.
 - Funciona a partir d'Android 7 (API 24). Demana un sol permís, el de vibració: sense permís d'Internet, res no pot sortir a la xarxa.
 - La versió s'escriu a dos llocs que han de coincidir (`android/AndroidManifest.xml` i `VERSION` a `web/js/data.js`); `build.sh` s'atura si no coincideixen.
 - Per instal·lar-lo: copia l'APK al telèfon, obre'l i accepta instal·lar aplicacions d'aquest origen.
 - L'APK se signa amb una clau de proves que es crea al primer `build.sh` (`android/debug.keystore`, fora del repositori). Serveix per instal·lar-lo a mà. Un APK signat amb una altra clau no s'instal·la a sobre de l'anterior: cal desinstal·lar primer, i es perd el progrés. Per publicar a Google Play cal una clau pròpia.
-- No s'ha provat en cap telèfon: l'entorn on s'ha construït no en té. `tools/apk-prova.cjs` comprova el joc empaquetat, no el codi Java.
+- No s'ha provat en cap telèfon: l'entorn on s'ha construït no en té. En un Android 16 emulat s'instal·la i obre la pantalla d'inici, però sense acceleració no s'ha pogut veure el joc en marxa. `tools/apk-prova.cjs` comprova el joc empaquetat, no el codi Java.
 
 ## Equilibri
 
