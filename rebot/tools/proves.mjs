@@ -2558,4 +2558,142 @@ test('el fons: només a l’última fondària, després de la Mirallera, amb tre
   assert.equal(s.enemies[0].boss, true);
 });
 
+// ---------- Còdex, fites i millores noves ----------
+import * as CODEX from '../web/js/codex.js';
+
+test('el còdex: la partida apunta què ha trobat i vençut, i en acabar passa al desat', () => {
+  // Tots els enemics del joc són al bestiari, un sol cop, amb text i dibuix
+  const all = Object.keys(ENEMIES).filter((t) => !TRAITS[t]);
+  assert.deepEqual([...CODEX.BEAST_IDS].sort(), all.sort());
+  assert.equal(new Set(CODEX.BEAST_IDS).size, CODEX.BEAST_IDS.length);
+  for (const z of CODEX.BESTIARI) for (const [id, text] of z.list) assert.ok(text.length > 12 && text.length < 110 && SPRITES[ENEMIES[id].sprite], id);
+  const save = META.newSave();
+  assert.deepEqual(save.dex, { e: {}, r: {} });
+  assert.equal(CODEX.beast(save, 'rata'), null);
+  const run = RUN.newRun(3, 'fanaler');
+  RUN.note(run, 'rata');
+  RUN.note(run, 'rata');
+  RUN.note(run, 'ull');
+  RUN.slay(run, 'rata');
+  RUN.slay(run, 'rata');
+  RUN.slay(run, 'campana');
+  assert.deepEqual(run.seen, ['rata', 'ull', 'campana']);
+  assert.deepEqual(run.slain, { rata: 2, campana: 1 });
+  RUN.addRelic(run, 'pedra');
+  RUN.addRelic(run, 'molla');
+  run.pacts = 1;
+  // La partida a mitges es desa amb el que porta vist
+  assert.deepEqual(JSON.parse(JSON.stringify(run)).slain, { rata: 2, campana: 1 });
+  META.bankRun(save, run, 0);
+  assert.deepEqual(save.dex.e, { rata: 2, ull: 0, campana: 1 });
+  assert.deepEqual(save.dex.r, { pedra: 1, molla: 1 });
+  assert.equal(save.stats.pactes, 1);
+  assert.deepEqual(CODEX.beast(save, 'rata'), { id: 'rata', name: 'Rata', sprite: 'rata', kills: 2, boss: false, elite: false });
+  assert.equal(CODEX.beast(save, 'ull').kills, 0);
+  assert.equal(CODEX.beast(save, 'campana').boss, true);
+  assert.equal(CODEX.beast(save, 'gripau'), null);
+  assert.equal(CODEX.seenBeasts(save), 3);
+  assert.equal(CODEX.seenRelics(save), 2);
+  // Una segona partida suma, i una partida vella (sense registre) no trenca res
+  const again = RUN.newRun(4, 'fanaler');
+  RUN.slay(again, 'rata');
+  RUN.addRelic(again, 'pedra');
+  META.bankRun(save, again, 0);
+  assert.equal(save.dex.e.rata, 3);
+  assert.equal(save.dex.r.pedra, 2);
+  const old = RUN.newRun(5, 'fanaler');
+  delete old.seen;
+  delete old.slain;
+  delete old.pacts;
+  META.bankRun(save, old, 0);
+  RUN.slay(old, 'ull');
+  assert.deepEqual(old.slain, { ull: 1 });
+  // El desat es repara: només queda el que el joc coneix
+  const fixed = META.normalize({ ...JSON.parse(JSON.stringify(save)), dex: { e: { rata: 3, drac: 9, ull: -4 }, r: { pedra: 2, res: 5, molla: 0 } }, fites: { campana: true, res: true, flor: 'si' } });
+  assert.deepEqual(fixed.dex, { e: { rata: 3, ull: 0 }, r: { pedra: 2 } });
+  assert.deepEqual(fixed.fites, { campana: true });
+  assert.deepEqual(META.normalize({ sparks: 5 }).dex, { e: {}, r: {} });
+  assert.equal(META.normalize({ sparks: 5 }).stats.pactes, 0);
+});
+
+test('les fites: es fan amb el que diu el desat i el premi es cobra un sol cop', () => {
+  assert.equal(new Set(CODEX.FITES.map((f) => f.id)).size, CODEX.FITES.length);
+  for (const f of CODEX.FITES) assert.ok(f.name && f.desc.endsWith('.') && f.goal > 0 && f.prize >= 15 && f.prize <= 120, f.id);
+  const save = META.newSave();
+  assert.equal(CODEX.claimable(save), 0);
+  assert.ok(CODEX.fites(save).every((f) => !f.done && !f.paid && f.n <= f.goal));
+  assert.equal(CODEX.claim(save, 'campana'), 0);
+  // Vèncer la campana i acabar una partida en fan dues
+  const run = RUN.newRun(3, 'fanaler');
+  RUN.slay(run, 'campana');
+  run.won = true;
+  run.best = 7;
+  META.bankRun(save, run, 0);
+  const done = CODEX.fites(save).filter((f) => f.done).map((f) => f.id);
+  assert.deepEqual(done.sort(), ['campana', 'ratxa6', 'victoria1']);
+  assert.equal(CODEX.claimable(save), 3);
+  const before = save.sparks;
+  assert.equal(CODEX.claim(save, 'campana'), 15);
+  assert.equal(save.sparks, before + 15);
+  assert.equal(CODEX.claim(save, 'campana'), 0, 'no es cobra dues vegades');
+  assert.equal(CODEX.claim(save, 'flor'), 0, 'ni una que no està feta');
+  assert.equal(CODEX.claim(save, 'res'), 0);
+  assert.equal(save.sparks, before + 15);
+  assert.equal(CODEX.claimable(save), 2);
+  assert.equal(CODEX.fites(save).find((f) => f.id === 'campana').paid, true);
+  // Les de fondària compten la fondària superada, no l'estadística crua
+  const f1 = (s) => CODEX.fites(s).find((f) => f.id === 'fondaria1');
+  assert.deepEqual([f1(save).n, f1(save).goal, f1(save).done], [0, 1, false]);
+  save.stats.top = 2;
+  assert.deepEqual([f1(save).n, f1(save).goal, f1(save).done], [1, 1, true]);
+  // Amb tot fet, totes es poden cobrar i el total és el que diu la llista
+  const full = META.newSave();
+  CODEX.fillDex(full, 'ple');
+  full.heroes = Object.keys(HEROES);
+  META.setHeroLevel(full, 'fanaler', 10);
+  assert.equal(CODEX.claimable(full), CODEX.FITES.length);
+  let sum = 0;
+  for (const f of CODEX.FITES) sum += CODEX.claim(full, f.id);
+  assert.equal(sum, CODEX.FITES.reduce((a, f) => a + f.prize, 0));
+  assert.equal(full.sparks, sum);
+  assert.equal(CODEX.claimable(full), 0);
+  // El còdex a mitges, per a les captures, deixa coses per descobrir
+  const half = META.newSave();
+  CODEX.fillDex(half, 'mig');
+  assert.ok(CODEX.seenBeasts(half) > 10 && CODEX.seenBeasts(half) < CODEX.BEAST_IDS.length);
+  assert.ok(CODEX.claimable(half) >= 3);
+});
+
+test('les millores noves: la butxaca dona una relíquia comuna per començar i el regateig abarateix la botiga', () => {
+  for (const id of ['butxaca', 'regateig']) assert.ok(META.UPGRADE[id] && hasIcon(`m_${id}`), id);
+  assert.ok(hasIcon('llibre') && hasIcon('check'));
+  const save = META.newSave();
+  assert.deepEqual([META.metaOf(save).start, META.metaOf(save).price], [0, 0]);
+  save.up.butxaca = 1;
+  save.up.regateig = 2;
+  const meta = META.metaOf(save);
+  assert.deepEqual([meta.start, meta.price], [1, 0.2]);
+  // Sense la millora, la partida comença sense res i amb el mateix atzar de sempre
+  const plain = RUN.newRun(11, 'fanaler');
+  assert.deepEqual(plain.relics, []);
+  for (let sd = 1; sd <= 20; sd++) {
+    const run = RUN.newRun(sd, 'fanaler', meta);
+    assert.equal(run.relics.length, 1);
+    const r = RELIC[run.relics[0]];
+    assert.ok(r.rar === 1 && !r.curse, `llavor ${sd}: ${r.id}`);
+    assert.equal(run.rs, RUN.newRun(sd, 'fanaler').rs, 'la relíquia de sortida no mou l’atzar de la partida');
+    assert.equal(RUN.newRun(sd, 'fanaler', meta).relics[0], run.relics[0]);
+  }
+  assert.ok(new Set(Array.from({ length: 20 }, (_, i) => RUN.newRun(i + 1, 'fanaler', meta).relics[0])).size >= 4);
+  // La botiga: els mateixos articles, un 20 % més barats
+  const shop = (m) => {
+    const run = RUN.newRun(9, 'fanaler', m);
+    return RUN.shopStock(run);
+  };
+  const a = shop({});
+  const b = shop({ price: 0.2 });
+  assert.equal(a.length, b.length);
+  a.forEach((it, i) => assert.ok(Math.abs(b[i].price - it.price * 0.8) <= 1, `${it.price} → ${b[i].price}`));
+});
+
 console.log(`${n} proves correctes`);

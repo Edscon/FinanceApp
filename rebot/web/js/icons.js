@@ -434,6 +434,23 @@ const DEFS = {
     heart(c, 1);
     c.restore();
   },
+  m_regateig: (c) => {
+    // Etiqueta de preu amb un tall
+    shape(c, [[-6.4, -1.6, 1], [-1.4, -6.2, 1], [6.4, -5.4, 1], [6.2, 1.8, 1], [0.6, 6.4, 1]], { fill: '#c9a45c', line: 1.05, seed: 3, shade: 0.35, light: 0.2, brush: 2 });
+    shape(c, oval(3.9, -3.1, 1.15, 1.15, 4, 0.03, 8), { fill: '#17151b', line: 0.7, seed: 4, ...flat });
+    line2(c, [[-3.4, 1.8], [1.6, -2.6]], 1.1, PAL.spirit, 5);
+  },
+  m_butxaca: (c) => {
+    // Sarró amb una espurna que hi treu el cap
+    glow(c, 0, -4.4, 5, PAL.spirit, 0.35);
+    c.save();
+    c.translate(0, -4.6);
+    shape(c, star(4, 2.9, 1, -Math.PI / 2), { fill: PAL.spirit, line: 0.7, seed: 5, ...flat });
+    c.restore();
+    shape(c, [[-6, -2.4, 1], [6, -2.4, 1], [5.4, 3.6], [3, 6.2], [-3, 6.2], [-5.4, 3.6]], { fill: WOOD, line: 1.1, seed: 3, shade: 0.4, light: 0.2, brush: 2 });
+    shape(c, [[-6.2, -2.6, 1], [6.2, -2.6, 1], [4.6, 0.8], [0, 2.2, 1], [-4.6, 0.8]], { fill: '#8f6f55', line: 0.95, seed: 4, shade: 0.25, brush: 1 });
+    shape(c, oval(0, 1, 0.9, 0.9, 6, 0.03, 7), { fill: '#d8b15a', line: 0.6, seed: 6, ...flat });
+  },
 
   // --- Navegació del campament ---
   nav_camp: (c) => {
@@ -457,6 +474,13 @@ const DEFS = {
     shape(c, star(4, 2.8, 0.95), { fill: PAL.spirit, line: 0.7, seed: 5, ...flat });
     c.restore();
   },
+  llibre: (c) => {
+    // Llibre obert: el còdex
+    shape(c, [[-7, -4.4, 1], [-3.6, -5.4], [0, -3.8, 1], [3.6, -5.4], [7, -4.4, 1], [7, 4.6, 1], [3.6, 3.6], [0, 5.2, 1], [-3.6, 3.6], [-7, 4.6, 1]], { fill: PAL.bone, line: 1.05, seed: 3, shade: 0.35, light: 0.2, brush: 2 });
+    stroke(c, [[0, -3.8], [0, 5.2]], { w: 0.75, seed: 4, taper: false });
+    for (const k of [-1, 1]) for (const y of [-2.2, 0, 2.2]) stroke(c, [[1.5 * k, y + 0.5], [5.4 * k, y - 0.3]], { w: 0.45, seed: 5 + y + k, alpha: 0.55, taper: false });
+  },
+  check: (c) => line2(c, [[-4.6, 0.4, 1], [-1.4, 3.8, 1], [4.8, -4, 1]], 1.7, PAL.spirit, 3),
   lock: (c) => {
     stroke(c, [[-2.8, -0.6], [-2.8, -3.6], [0, -6], [2.8, -3.6], [2.8, -0.6]], { w: 2.4, seed: 3, taper: false });
     stroke(c, [[-2.8, -0.6], [-2.8, -3.6], [0, -6], [2.8, -3.6], [2.8, -0.6]], { w: 1.1, seed: 3, color: STEEL, taper: false });

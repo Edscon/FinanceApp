@@ -551,6 +551,87 @@ button {
 }
 .punts i.ple { border-color: #0f3a44; background: var(--esperit); box-shadow: 0 0 calc(var(--u) * 5) rgba(98, 234, 255, 0.55); }
 
+/* ---------- Còdex ---------- */
+
+.llibre { position: relative; padding: calc(var(--u) * 5); cursor: pointer; opacity: 0.8; transition: transform 0.2s ease, opacity 0.15s ease; }
+.llibre:active { transform: scale(0.9); opacity: 1; }
+.llibre.actiu { opacity: 1; filter: drop-shadow(0 0 calc(var(--u) * 5) rgba(98, 234, 255, 0.6)); }
+.llibre .avis {
+  display: none;
+  position: absolute;
+  top: calc(var(--u) * 2);
+  right: calc(var(--u) * 1);
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 8);
+  border-radius: 50%;
+  background: var(--or);
+  box-shadow: 0 0 0 calc(var(--u) * 1.5) #121116, 0 0 calc(var(--u) * 6) rgba(244, 187, 69, 0.7);
+}
+.llibre.pendent .avis { display: block; }
+.subpestanyes { display: flex; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 6); }
+.subpestanyes .sub {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 6) 0 calc(var(--u) * 5);
+  border-bottom: calc(var(--u) * 2) solid #35333b;
+  font-size: calc(var(--u) * 13.5);
+  color: var(--apagat);
+  cursor: pointer;
+}
+.subpestanyes .sub b { font-size: calc(var(--u) * 11); font-weight: 500; font-variant-numeric: tabular-nums; color: #7d786f; }
+.subpestanyes .sub.actiu { border-bottom-color: var(--esperit); color: var(--text); }
+.subpestanyes .sub.actiu b { color: var(--esperit); }
+.subpestanyes .sub.pendent b { color: var(--or); }
+.codex .zona {
+  flex: none;
+  margin: calc(var(--u) * 8) calc(var(--u) * 4) 0;
+  font-family: 'Fredoka', sans-serif;
+  font-size: calc(var(--u) * 10.5);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--apagat);
+}
+.codex .zona:first-child { margin-top: 0; }
+.carta.fitxa {
+  gap: calc(var(--u) * 11);
+  min-height: calc(var(--u) * 60);
+  padding: calc(var(--u) * 7) calc(var(--u) * 12) calc(var(--u) * 8) calc(var(--u) * 10);
+  text-align: left;
+}
+div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
+.carta.fitxa .ic { flex: none; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 48); }
+.carta.fitxa .nom { display: flex; align-items: baseline; gap: calc(var(--u) * 7); font-size: calc(var(--u) * 20); }
+.carta.fitxa .desc { margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 12.5); }
+.carta.fitxa .rar { margin-top: 0; }
+.carta.fitxa .conj { display: none; }
+.carta.fitxa .costat { min-width: calc(var(--u) * 44); }
+.carta.fitxa .xifra { font-family: 'Caveat Brush', 'Fredoka', sans-serif; font-size: calc(var(--u) * 22); font-weight: 400; line-height: 1; color: var(--text); }
+.carta.fitxa .costat .estat { color: var(--apagat); letter-spacing: 0.04em; }
+.carta.fitxa .rang {
+  font-family: 'Fredoka', sans-serif;
+  font-size: calc(var(--u) * 9.5);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--or);
+}
+.carta.fitxa .rang.cap { color: #ff8a5c; }
+.carta.fitxa.incognit .nom { color: #6f6a62; }
+.carta.fitxa.incognit .desc { color: #6f6a62; }
+.carta.fitxa.incognit .ic .icona { opacity: 0.45; }
+.carta.fita { min-height: calc(var(--u) * 58); padding-left: calc(var(--u) * 14); }
+.carta.fita .avanc { display: flex; align-items: center; gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 5); font-size: calc(var(--u) * 11); font-variant-numeric: tabular-nums; color: var(--apagat); }
+.carta.fita .barra { flex: 1; height: calc(var(--u) * 4); border-radius: calc(var(--u) * 2); background: #35333b; overflow: hidden; }
+.carta.fita .barra i { display: block; height: 100%; border-radius: inherit; background: #7d786f; }
+.carta.fita.cobra .barra i { background: var(--esperit); }
+.carta.fita.cobra .estat.tria { color: var(--esperit); }
+.carta.fita.cobrada { opacity: 0.62; }
+.carta.fita.cobrada .costat .estat { color: #58c9da; }
+
 @media (prefers-reduced-motion: reduce) {
   .camp, .camp .carta, .camp .pista, .xip, .pestanya .icona { transition: none; animation: none; }
 }

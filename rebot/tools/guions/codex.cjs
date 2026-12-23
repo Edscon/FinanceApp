@@ -1,0 +1,176 @@
+// Captures i comprovacions del còdex, les fites i les millores noves (fase 17).
+//   node tools/play.cjs tools/guions/codex.cjs "captura=codex&codex=mig&espurnes=90" 360 760 2
+//   node tools/play.cjs tools/guions/codex.cjs "captura=codex&codex=mig&espurnes=90" 360 640 2
+//   node tools/play.cjs tools/guions/codex.cjs "captura=ple&codex=ple&herois=tots&nivell=10" 360 760 2
+//   node tools/play.cjs tools/guions/codex.cjs "captura=buit" 360 760 2
+//   node tools/play.cjs tools/guions/codex.cjs "captura=partida&seed=4&enemics=rata&n=2" 360 760 2
+//   node tools/play.cjs tools/guions/codex.cjs "captura=millores&espurnes=400" 360 760 2
+const must = (ok, msg) => {
+  if (!ok) throw new Error(msg);
+};
+
+module.exports = async (page, shot) => {
+  const R = (fn, ...a) => page.evaluate(fn, ...a);
+  const what = new URL(page.url()).searchParams.get('captura');
+  const small = page.viewportSize().height < 700;
+  const snap = async (name) => {
+    if (!small) await shot(name);
+  };
+  await page.waitForFunction(() => !document.getElementById('carrega'), null, { timeout: 20000 });
+  await page.waitForTimeout(600);
+  // Obre el còdex i una de les seves pestanyes; res no ha de sortir de la pantalla
+  const openCodex = async () => {
+    await page.click('.camp .llibre');
+    await page.waitForSelector('.rotlle.codex', { timeout: 5000 });
+    await page.waitForTimeout(450);
+  };
+  const tab = async (name) => {
+    await page.click(`.subpestanyes .sub[data-sub="${name}"]`);
+    await page.waitForSelector(`.rotlle.codex.de-${name}`, { timeout: 5000 });
+    await page.waitForTimeout(400);
+    const fits = await page.$$eval('.rotlle.codex .carta, .subpestanyes .sub', (els) => els.every((c) => c.getBoundingClientRect().right <= innerWidth + 0.5 && c.getBoundingClientRect().left >= -0.5 && c.scrollWidth <= c.clientWidth + 1));
+    must(fits, `la pestanya ${name} del còdex no cap a l’amplada de la pantalla`);
+    // La llista es pot recórrer fins al final
+    const scroll = await page.$eval('.rotlle.codex', (l) => {
+      l.scrollTop = l.scrollHeight;
+      const last = l.lastElementChild.getBoundingClientRect();
+      const box = l.getBoundingClientRect();
+      const ok = last.top < box.bottom;
+      l.scrollTop = 0;
+      return ok;
+    });
+    must(scroll, `no es pot arribar al final de la pestanya ${name}`);
+  };
+  const counts = () => page.$$eval('.subpestanyes .sub', (els) => Object.fromEntries(els.map((b) => [b.dataset.sub, b.querySelector('b').textContent])));
+
+  if (what === 'codex') {
+    must(await page.locator('.camp .llibre.pendent').count(), 'el llibre no avisa que hi ha fites per cobrar');
+    await openCodex();
+    const c = await counts();
+    must(c.enemics === '20/30' && c.reliquies === '17/41' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
+    const beasts = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length, zones: document.querySelectorAll('.rotlle.codex .zona').length }));
+    must(beasts.all === 30 && beasts.unknown === 10 && beasts.zones === 5, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
+    // Un enemic desconegut no diu ni el nom ni què fa
+    const hidden = await page.$eval('.rotlle.codex .carta.incognit', (e) => e.textContent);
+    must(/\?\?\?/.test(hidden) && /no l’has trobat/.test(hidden), `un enemic desconegut ensenya massa: ${hidden}`);
+    await tab('enemics');
+    await snap('147-codex-enemics.jpg');
+    await tab('reliquies');
+    const rel = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length }));
+    must(rel.all === 41 && rel.unknown === 24, `les relíquies del còdex no són les que toquen: ${JSON.stringify(rel)}`);
+    await snap('148-codex-reliquies.jpg');
+    await tab('fites');
+    const fit = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, can: els.filter((e) => e.classList.contains('cobra')).length, first: els[0].classList.contains('cobra') }));
+    must(fit.all >= 20 && fit.can >= 3 && fit.first, `les fites no surten amb les cobrables al davant: ${JSON.stringify(fit)}`);
+    await snap('149-codex-fites.jpg');
+    // Cobrar-ne una: les espurnes pugen, la fita queda cobrada i es desa
+    const before = await R(() => window.rebot.save.sparks);
+    const id = await page.$eval('.rotlle.codex .carta.cobra', (e) => e.dataset.id);
+    await page.click('.rotlle.codex .carta.cobra');
+    await page.waitForTimeout(500);
+    const after = await R((id) => ({ sparks: window.rebot.save.sparks, paid: !!window.rebot.save.fites[id], chip: document.querySelector('.xip b').textContent, stored: Object.keys(localStorage).some((k) => localStorage.getItem(k).includes(`"${id}":true`)) }), id);
+    must(after.sparks > before && after.paid && after.chip === String(after.sparks) && after.stored, `la fita no s’ha cobrat bé: ${before} → ${JSON.stringify(after)}`);
+    must((await page.$$eval('.rotlle.codex .carta.cobra', (els) => els.length)) === fit.can - 1, 'la fita cobrada es pot tornar a cobrar');
+    must((await counts()).fites.startsWith('1/'), 'el comptador de fites no ha pujat');
+    // El còdex es tanca tornant a tocar el llibre
+    await page.click('.camp .llibre');
+    await page.waitForTimeout(400);
+    must(!(await page.locator('.rotlle.codex').count()), 'el còdex no es tanca');
+  } else if (what === 'ple') {
+    await openCodex();
+    must(!(await page.locator('.rotlle.codex .carta.incognit').count()), 'amb tot trobat no hi ha d’haver cap enemic desconegut');
+    const c = await counts();
+    must(c.enemics === '30/30' && c.reliquies === '41/41', `els comptadors no són plens: ${JSON.stringify(c)}`);
+    await tab('enemics');
+    await page.$eval('.rotlle.codex', (l) => { l.scrollTop = l.scrollHeight; });
+    await page.waitForTimeout(300);
+    await snap('150-codex-caps.jpg');
+    await tab('fites');
+    // Es cobren totes, una darrere l'altra: el punt d'avís s'apaga
+    let n = 0;
+    for (; n < 40 && (await page.locator('.rotlle.codex .carta.cobra').count()); n++) {
+      await page.click('.rotlle.codex .carta.cobra');
+      await page.waitForTimeout(120);
+    }
+    const st = await R(() => ({ sparks: window.rebot.save.sparks, paid: Object.keys(window.rebot.save.fites).length }));
+    must(n === st.paid && n >= 20 && st.sparks >= 1000, `no s’han cobrat totes les fites: ${n} · ${JSON.stringify(st)}`);
+    must(!(await page.locator('.camp .llibre.pendent').count()), 'el llibre continua avisant sense fites per cobrar');
+    await page.waitForTimeout(400);
+    await snap('151-codex-fites-cobrades.jpg');
+  } else if (what === 'buit') {
+    must(!(await page.locator('.camp .llibre.pendent').count()), 'en una partida nova no hi ha res per cobrar');
+    await openCodex();
+    const c = await counts();
+    must(c.enemics === '0/30' && c.reliquies === '0/41', `un desat nou no ha de conèixer res: ${JSON.stringify(c)}`);
+    must((await page.locator('.rotlle.codex .carta.incognit').count()) === 30, 'en un desat nou tots els enemics són desconeguts');
+    await tab('fites');
+    must(!(await page.locator('.rotlle.codex .carta.cobra').count()), 'en un desat nou no hi ha fites fetes');
+  } else if (what === 'partida') {
+    // En una partida de debò: els enemics de la sala queden apuntats i, en vèncer-los, compten
+    await R(() => {
+      window.rebot.manual(true);
+      window.rebot.steps(150);
+    });
+    const seen = await R(() => window.rebot.run.seen.slice());
+    must(seen.join() === 'rata', `la sala no ha apuntat els seus enemics: ${seen.join()}`);
+    const ph = await R(() => {
+      const rb = window.rebot;
+      const s = rb.g.s;
+      for (let k = 0; k < 8 && s.phase !== 'clear'; k++) {
+        const e = s.enemies.find((x) => x.alive);
+        if (!e) break;
+        e.hp = 1;
+        const h = s.hero;
+        h.hp = h.maxHp;
+        h.x = e.x;
+        h.y = Math.min(270, e.y + e.r + 24);
+        rb.launch(Math.atan2(e.y - h.y, e.x - h.x), 0.5);
+        rb.steps(2400, (l, st) => st.phase === 'aim' || st.phase === 'clear' || st.phase === 'dead');
+      }
+      rb.steps(60);
+      return { phase: s.phase, slain: rb.run.slain };
+    });
+    must(ph.phase === 'clear' && ph.slain.rata === 2, `les rates vençudes no s’han apuntat: ${JSON.stringify(ph)}`);
+    await R(() => window.rebot.manual(false));
+    // Abandona: el que s'ha vist passa al desat i el còdex ho ensenya
+    await page.click('.pausa');
+    await page.waitForTimeout(400);
+    await page.click('.ajustos .boto.fluix');
+    await page.waitForTimeout(200);
+    await page.click('.ajustos .boto.fluix');
+    await page.waitForSelector('.final', { timeout: 5000 });
+    await page.waitForTimeout(500);
+    await page.click('.final .boto:not(.fluix)');
+    await page.waitForTimeout(900);
+    const dex = await R(() => window.rebot.save.dex);
+    must(dex.e.rata === 2, `el desat no ha recollit les rates: ${JSON.stringify(dex)}`);
+    await openCodex();
+    const card = await page.$eval('.rotlle.codex .carta[data-id="rata"]', (e) => e.textContent);
+    must(/Rata/.test(card) && /2/.test(card) && /vençuts/.test(card), `la fitxa de la rata no diu el que toca: ${card}`);
+    must((await counts()).enemics === '1/30', 'el comptador d’enemics no ha pujat');
+  } else if (what === 'millores') {
+    await page.click('.pestanya:last-child');
+    await page.waitForSelector('.rotlle .carta.millora', { timeout: 5000 });
+    await page.waitForTimeout(400);
+    for (const id of ['regateig', 'butxaca']) {
+      await page.$eval(`.carta.millora[data-id="${id}"]`, (e) => e.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(150);
+      await page.click(`.carta.millora[data-id="${id}"]`);
+      await page.waitForTimeout(350);
+    }
+    const up = await R(() => ({ ...window.rebot.save.up, sparks: window.rebot.save.sparks }));
+    must(up.regateig === 1 && up.butxaca === 1 && up.sparks === 400 - 70 - 160, `no s’han comprat les millores noves: ${JSON.stringify(up)}`);
+    await page.$eval('.rotlle', (l) => { l.scrollTop = l.scrollHeight; });
+    await page.waitForTimeout(350);
+    await snap('152-millores-noves.jpg');
+    // La partida comença amb una relíquia comuna i la botiga és més barata
+    const run = await R(() => {
+      const rb = window.rebot;
+      const run = rb.RUN.newRun(9, rb.save.hero, rb.META.metaOf(rb.save));
+      const plain = rb.RUN.newRun(9, rb.save.hero);
+      return { relics: run.relics, price: run.meta.price, shop: rb.RUN.shopStock(run).map((i) => i.price), full: rb.RUN.shopStock(plain).map((i) => i.price) };
+    });
+    must(run.relics.length === 1 && Math.abs(run.price - 0.1) < 1e-9, `la partida no porta les millores noves: ${JSON.stringify(run)}`);
+    must(run.shop.reduce((a, b) => a + b, 0) < run.full.reduce((a, b) => a + b, 0), `la botiga no és més barata: ${JSON.stringify(run)}`);
+  } else throw new Error(`captura desconeguda: ${what}`);
+};

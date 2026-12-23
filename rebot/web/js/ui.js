@@ -1,10 +1,11 @@
 // ui.js — panells per sobre del joc (HTML), amb marcs dibuixats a tinta.
 import { shape, rng } from './ink.js';
 import { icon } from './icons.js';
-import { RELIC, SETS, rarityOf, setCounts, setGain, setState } from './relics.js';
+import { RELIC, RELICS, SETS, rarityOf, setCounts, setGain, setState } from './relics.js';
 import { SPRITES, PORTRAIT, portrait } from './art.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
+import * as CODEX from './codex.js';
 import { gains } from './herois.js';
 import * as A from './audio.js';
 
@@ -408,7 +409,8 @@ export function shop({ items, gold, full, owned, onBuy, onClose }) {
 }
 
 // Dibuix d'un personatge com a element; `size` en unitats de pantalla
-function spriteEl(name, size) {
+// `shadow`: només la silueta, per als enemics que encara no s'han trobat
+function spriteEl(name, size, shadow = false) {
   const px = Math.round(size * unit() * dprOf());
   const cv = el('canvas', 'icona');
   cv.width = cv.height = px;
@@ -420,6 +422,12 @@ function spriteEl(name, size) {
   c.scale(sc, sc);
   c.translate(-bx, -by);
   SPRITES[name].draw(c, 11);
+  if (shadow) {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = '#34313c';
+    c.fillRect(0, 0, px, px);
+  }
   return cv;
 }
 
@@ -696,13 +704,20 @@ function hubRefresh(flash = null) {
   if (!c.counting) c.count.textContent = String(save.sparks);
   for (const [name, b] of Object.entries(c.tabs)) b.classList.toggle('actiu', c.tab === name);
   c.node.classList.toggle('panell', !!c.tab);
-  const keep = c.list ? c.list.scrollTop : 0;
+  c.book.classList.toggle('actiu', c.tab === 'codex');
+  c.book.classList.toggle('pendent', CODEX.claimable(save) > 0);
+  const keep = c.list && c.kept === `${c.tab}/${c.sub}` ? c.list.scrollTop : 0;
+  c.kept = `${c.tab}/${c.sub}`;
   c.mid.textContent = '';
   c.list = null;
   if (!c.tab) {
     // Qui ja ha obert la fondària no necessita el consell de com es llança: el selector n'ocupa el lloc
     if (save.depth > 0) c.mid.append(levelPicker(c));
     else if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
+    return;
+  }
+  if (c.tab === 'codex') {
+    codexPanel(c, keep, flash);
     return;
   }
   const herois = c.tab === 'herois';
@@ -718,6 +733,135 @@ function hubRefresh(flash = null) {
     const hit = [...list.children].find((n) => n.dataset.id === flash) || list.querySelector('.triat');
     if (hit) hit.classList.add('comprat');
   }
+}
+
+// El còdex del campament: tres pestanyes (enemics, relíquies i fites) damunt d'una llista
+function codexPanel(c, keep, flash) {
+  const { save } = c.o;
+  const todo = CODEX.claimable(save);
+  const head = el('div', 'cap');
+  head.append(el('h2', 'titol', 'Còdex'));
+  const subs = el('div', 'subpestanyes');
+  const sub = (name, label, count, mark = false) => {
+    const b = el('button', `sub${c.sub === name ? ' actiu' : ''}${mark ? ' pendent' : ''}`);
+    b.type = 'button';
+    b.dataset.sub = name;
+    b.append(el('span', null, label), el('b', null, count));
+    b.addEventListener('click', () => {
+      if (!camp || camp.leaving || c.sub === name) return;
+      A.play('tab');
+      c.sub = name;
+      hubRefresh();
+    });
+    return b;
+  };
+  const fs = CODEX.fites(save);
+  subs.append(
+    sub('enemics', 'Enemics', `${CODEX.seenBeasts(save)}/${CODEX.BEAST_IDS.length}`),
+    sub('reliquies', 'Relíquies', `${CODEX.seenRelics(save)}/${RELICS.length}`),
+    sub('fites', 'Fites', `${fs.filter((f) => f.paid).length}/${fs.length}`, todo > 0),
+  );
+  head.append(subs);
+  const list = el('div', `rotlle codex de-${c.sub}`);
+  if (c.sub === 'enemics') {
+    for (const z of CODEX.BESTIARI) {
+      list.append(el('h3', 'zona', z.zone));
+      for (const [id, text] of z.list) list.append(beastCard(save, id, text));
+    }
+  } else if (c.sub === 'reliquies') {
+    for (const r of RELICS) list.append(relicEntry(save, r));
+  } else {
+    // Primer les que es poden cobrar, després les que falten i, al final, les cobrades
+    const rank = (f) => (f.done && !f.paid ? 0 : f.paid ? 2 : 1);
+    for (const f of [...fs].sort((a, b) => rank(a) - rank(b))) list.append(fitaCard(c, f));
+  }
+  c.mid.append(head, list);
+  c.list = list;
+  list.scrollTop = keep;
+  if (flash) {
+    const hit = [...list.children].find((n) => n.dataset.id === flash);
+    if (hit) hit.classList.add('comprat');
+  }
+}
+
+function beastCard(save, id, text) {
+  const b = CODEX.beast(save, id);
+  const card = el('div', `carta fitxa${b ? '' : ' incognit'}`);
+  card.dataset.id = id;
+  frame(card, { fill: '#201f26', inner: b && b.boss ? '#8a4a32' : b && b.elite ? RAR_LINE[3] : RAR_LINE[0], seed: hash(id) });
+  const d = CODEX.sheet(id);
+  const ic = el('div', 'ic');
+  ic.append(spriteEl(d.sprite, 46, !b));
+  const tx = el('div', 'tx');
+  const nom = el('div', 'nom', b ? b.name : '???');
+  if (b && (b.boss || b.elite)) nom.append(el('span', `rang${b.boss ? ' cap' : ''}`, b.boss ? 'Cap' : 'Elit'));
+  tx.append(nom, el('div', 'desc', b ? text : 'Encara no l’has trobat.'));
+  card.append(ic, tx);
+  if (b) {
+    const side = el('div', 'costat');
+    side.append(el('b', 'xifra', String(b.kills)), el('span', 'estat', b.kills === 1 ? 'vençut' : 'vençuts'));
+    card.append(side);
+  }
+  return card;
+}
+
+function relicEntry(save, r) {
+  const n = (save.dex && save.dex.r[r.id]) || 0;
+  if (n > 0) {
+    const side = el('div', 'costat');
+    side.append(el('b', 'xifra', String(n)), el('span', 'estat', n === 1 ? 'vegada' : 'vegades'));
+    const card = relicCard(r, side);
+    card.classList.add('fitxa');
+    card.dataset.id = r.id;
+    return card;
+  }
+  const card = el('div', `carta fitxa incognit r${r.rar || 0}${r.curse ? ' maleida' : ''}`);
+  card.dataset.id = r.id;
+  frame(card, { fill: '#201f26', inner: RAR_LINE[0], seed: hash(r.id) });
+  const ic = el('div', 'ic');
+  ic.append(iconEl('lock', 30));
+  const tx = el('div', 'tx');
+  tx.append(el('div', 'nom', '???'), el('div', 'rar', rarityOf(r)), el('div', 'desc', 'Encara no l’has trobat.'));
+  card.append(ic, tx);
+  return card;
+}
+
+function fitaCard(c, f) {
+  const { save } = c.o;
+  const can = f.done && !f.paid;
+  const card = el(can ? 'button' : 'div', `carta fitxa fita${can ? ' cobra' : f.paid ? ' cobrada' : ''}`);
+  if (can) card.type = 'button';
+  card.dataset.id = f.id;
+  frame(card, { fill: can ? '#22262c' : '#201f26', inner: can ? '#2f8fa0' : RAR_LINE[0], seed: hash(f.id) });
+  const tx = el('div', 'tx');
+  tx.append(el('div', 'nom', f.name), el('div', 'desc', f.desc));
+  if (!f.paid) {
+    const bar = el('div', 'barra');
+    const fill = el('i');
+    fill.style.width = `${Math.round((f.n / f.goal) * 100)}%`;
+    bar.append(fill);
+    const row = el('div', 'avanc');
+    row.append(bar, el('span', null, `${f.n.toLocaleString('ca')}/${f.goal.toLocaleString('ca')}`));
+    tx.append(row);
+  }
+  const side = el('div', 'costat');
+  if (f.paid) side.append(iconEl('check', 22), el('span', 'estat', 'Cobrada'));
+  else {
+    const p = el('div', `preu espurna${can ? '' : ' car'}`);
+    p.append(`+${f.prize}`, iconEl('spark', 18));
+    side.append(p);
+    if (can) side.append(el('span', 'estat tria', 'Cobra'));
+  }
+  card.append(tx, side);
+  if (can) {
+    card.addEventListener('click', () => {
+      if (!camp || camp.leaving || !CODEX.claim(save, f.id)) return;
+      A.play('buy');
+      c.o.onChange('fita', f.id);
+      hubRefresh(f.id);
+    });
+  }
+  return card;
 }
 
 // o: { save, gained, hint, onStart, onChange(kind, id), onSettings }
@@ -739,8 +883,19 @@ export function hub(o) {
     A.play('tap');
     o.onSettings();
   });
+  // El còdex: un llibre a la barra de dalt, amb un punt d'avís quan hi ha alguna fita per cobrar
+  const book = el('button', 'llibre');
+  book.type = 'button';
+  book.setAttribute('aria-label', 'Còdex');
+  book.append(iconEl('llibre', 24), el('i', 'avis'));
+  book.addEventListener('click', () => {
+    if (!camp || camp.leaving) return;
+    A.play('tab');
+    camp.tab = camp.tab === 'codex' ? null : 'codex';
+    hubRefresh();
+  });
   const right = el('div', 'dreta');
-  right.append(gear, chip);
+  right.append(book, gear, chip);
   top.append(el('div', 'marca', 'Rebot'), right);
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
@@ -768,7 +923,7 @@ export function hub(o) {
   root().append(node);
   void node.offsetWidth;
   node.classList.add('on');
-  camp = { node, o, mid, count, chip, tabs, tab: null, list: null, leaving: false, counting: o.gained > 0 };
+  camp = { node, o, mid, count, chip, tabs, book, tab: null, sub: 'enemics', list: null, leaving: false, counting: o.gained > 0 };
   hubRefresh();
   // Les espurnes de l'última partida es compten a la vista
   if (o.gained > 0) {

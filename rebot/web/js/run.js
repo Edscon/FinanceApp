@@ -109,14 +109,14 @@ export function rrand(run) {
 export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt = false) {
   const h = HEROES[hero];
   const maxHp = h.hp + (meta.hp || 0) * 2 + gains(hero, hl).hp;
-  return {
+  const run = {
     seed,
     rs: Math.imul(seed + 7, 2654435761) | 0,
     hero,
     hl,
     alt: !!alt,
     level,
-    meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, ...meta },
+    meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, price: 0, start: 0, ...meta },
     revives: meta.revive || 0, // vegades que encara pot reviure
     zone: 0,
     step: 0,
@@ -135,8 +135,28 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     deep: false, // ja és al fons, davant del cap amagat
     pact: null, // pacte de la zona on s'és (vegeu PACTS)
     nextPact: null, // el que s'ha triat per a la zona següent
+    pacts: 0, // pactes complerts
+    seen: [], // enemics trobats i vençuts en aquesta partida, per al còdex
+    slain: {},
     won: false,
   };
+  // Butxaca: una relíquia comuna per començar, triada amb un atzar propi que no mou la resta de la partida
+  if (run.meta.start > 0) {
+    const commons = RELICS.filter((r) => r.rar === 1 && !r.curse);
+    addRelic(run, commons[Math.floor(rng(seed * 61 + 17)() * commons.length)].id);
+  }
+  return run;
+}
+
+// Per al còdex: apunta un enemic trobat, o vençut, en aquesta partida
+export function note(run, type) {
+  run.seen = run.seen || [];
+  if (!run.seen.includes(type)) run.seen.push(type);
+}
+export function slay(run, type) {
+  note(run, type);
+  run.slain = run.slain || {};
+  run.slain[type] = (run.slain[type] || 0) + 1;
 }
 
 // Una partida desada es pot reprendre? (el desat pot venir d'una versió vella o estar malmès)
@@ -383,7 +403,7 @@ export function offer(run, n = 3, luck = 0, o = {}) {
 }
 
 export function shopStock(run) {
-  const cut = modsOf(run).price;
+  const cut = modsOf(run).price * (1 - (run.meta.price || 0));
   // Dues relíquies a la vista i una a cegues (l'aposta: no se sap quina és fins que es paga). Si en queden poques, totes a la vista.
   const blind = RELICS.length - run.relics.length > 3;
   const items = offer(run, blind ? 2 : 3, 0.5).map((r) => ({ relic: r.id, price: Math.round(PRICE[r.rar] * (0.9 + rrand(run) * 0.25) * cut) }));

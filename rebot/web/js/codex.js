@@ -1,0 +1,163 @@
+// codex.js — el còdex: què se sap de cada enemic i les fites amb premi. Només dades i regles (sense DOM).
+import { ENEMIES, HEROES } from './data.js';
+import { RELICS } from './relics.js';
+import { HERO_MAX, levelOf as heroLevelOf } from './herois.js';
+
+// Bestiari: els enemics per zones, en l'ordre en què es troben, amb una línia que diu què fan
+export const BESTIARI = [
+  {
+    zone: 'Cripta',
+    list: [
+      ['rata', 'Ve de dret cap a tu i mossega a tocar.'],
+      ['ratpenat', 'Envesteix en línia recta cap on ets. Descansa un torn de cada tres.'],
+      ['ull', 'No es mou. Dispara un raig que travessa la sala i gira cada torn.'],
+      ['guardia', 'Cobreix els enemics del seu cercle: reben la meitat de mal.'],
+      ['taut', 'En surten rates fins que el trenques.'],
+      ['banyut', 'Alterna un cop de terra al seu voltant i una envestida que treu un cor.'],
+      ['campana', 'Repica en anells i envesteix; esquerdada, fa un toc de morts que s’ha de trencar a cops.'],
+    ],
+  },
+  {
+    zone: 'Pantà',
+    list: [
+      ['llot', 'Lent. Deixa bassals que et frenen i, en morir, es parteix en llotets.'],
+      ['llotet', 'Un tros de llot: petit, ràpid i fluix.'],
+      ['gripau', 'Rauca en un anell: no toca qui és a tocar d’ell ni qui és lluny.'],
+      ['cargol', 'La closca para gairebé tot. Es trenca si l’estampes contra una paret.'],
+      ['bolet', 'El seu núvol creix cada torn. Un cop el torna a fer petit.'],
+      ['mosquit', 'Vigila un cercle ample: si hi acabes el llançament, se’t tira a sobre.'],
+      ['trito', 'Escup tres línies cap on ets.'],
+      ['gripau_vell', 'Un gripau enorme, amb un anell molt més ample.'],
+      ['flor', 'No es mou: fa sortir arrels en files i, desclosa, es tanca i punxa.'],
+    ],
+  },
+  {
+    zone: 'Brasa',
+    list: [
+      ['calavera', 'Fuig de tu i et llança foc de lluny.'],
+      ['bomba', 'S’acosta amb un compte enrere: quan arriba a zero, esclata.'],
+      ['espinos', 'Un torn sí i un no treu les punxes: llavors no el toquis.'],
+      ['caliu', 'Salta d’un lloc a l’altre i deixa foc allà d’on surt.'],
+      ['braser', 'Cura els enemics del seu cercle verd.'],
+      ['espinos_gros', 'Un espinós enorme: punxa més i aguanta molt més.'],
+      ['forjador', 'Pica amb el martell i fa ploure brases; roent, crema qui el toca.'],
+    ],
+  },
+  {
+    zone: 'Geoda',
+    list: [
+      ['mirall', 'Para els cops de cara amb el mirall: pica’l per darrere o pels costats.'],
+      ['reflex', 'Salta a l’altra banda de la sala quan el toques.'],
+      ['prisma', 'Dispara un raig que rebota a la paret. Descansa un torn de cada tres.'],
+      ['diapaso', 'Canta més fort com més has rebotat en el darrer llançament.'],
+      ['mirall_gros', 'Envesteix fins a la paret i s’hi clava: si falla, queda atordit.'],
+      ['mirallera', 'Raig amb rebot, cant i envestida; esberlada, cal trencar-li el mirall per darrere.'],
+    ],
+  },
+  {
+    zone: 'El fons',
+    list: [['apagallums', 'A les fosques gairebé no rep mal: encén un fanal i pica’l a la claror.']],
+  },
+];
+export const BEAST_IDS = BESTIARI.flatMap((z) => z.list.map((e) => e[0]));
+const BOSSES = ['campana', 'flor', 'forjador', 'mirallera'];
+
+const empty = () => ({ e: {}, r: {} });
+const dexOf = (save) => save.dex || empty();
+// Quants enemics i quantes relíquies del còdex ja es coneixen
+export const seenBeasts = (save) => BEAST_IDS.filter((id) => id in dexOf(save).e).length;
+export const seenRelics = (save) => RELICS.filter((r) => dexOf(save).r[r.id] > 0).length;
+// El que el còdex pot ensenyar de qualsevol enemic, trobat o no (per a la silueta)
+export const sheet = (id) => ENEMIES[id];
+// Fitxa d'un enemic per al còdex: null si encara no s'ha trobat
+export function beast(save, id) {
+  const d = dexOf(save);
+  if (!(id in d.e) || !ENEMIES[id]) return null;
+  const e = ENEMIES[id];
+  return { id, name: e.name, sprite: e.sprite, kills: d.e[id], boss: !!e.phase2, elite: !!e.elite && !e.phase2 };
+}
+
+// Passa al desat el que la partida ha vist: enemics trobats (`run.seen`), vençuts (`run.slain`) i relíquies agafades
+export function bankDex(save, run) {
+  const d = (save.dex = save.dex || empty());
+  for (const t of run.seen || []) if (ENEMIES[t] && !(t in d.e)) d.e[t] = 0;
+  for (const t in run.slain || {}) if (ENEMIES[t]) d.e[t] = (d.e[t] || 0) + run.slain[t];
+  for (const id of run.relics || []) d.r[id] = (d.r[id] || 0) + 1;
+}
+// Repara el còdex d'un desat: només el que el joc coneix
+export function normalizeDex(raw) {
+  const d = empty();
+  const num = (x) => (Number.isFinite(+x) ? Math.max(0, Math.floor(+x)) : 0);
+  if (raw && typeof raw === 'object') {
+    for (const t in raw.e || {}) if (ENEMIES[t]) d.e[t] = num(raw.e[t]);
+    for (const r of RELICS) if (num(raw.r && raw.r[r.id]) > 0) d.r[r.id] = num(raw.r[r.id]);
+  }
+  return d;
+}
+
+// Per a proves: omple el còdex a mitges ('mig') o del tot ('ple'), amb unes estadístiques que hi lliguin
+export function fillDex(save, how) {
+  const full = how === 'ple';
+  const d = (save.dex = empty());
+  BEAST_IDS.forEach((id, i) => {
+    if (full || i % 3 !== 2) d.e[id] = full ? 12 + i * 3 : ENEMIES[id].phase2 ? (i < 8 ? 2 : 0) : 4 + i * 2;
+  });
+  RELICS.forEach((r, i) => {
+    if (full || i % 5 < 2) d.r[r.id] = 1 + (i % 4);
+  });
+  Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, top: 6, fons: 2, pactes: 16 } : { runs: 9, wins: 2, kills: 140, best: 7, top: 1, fons: 0, pactes: 1 });
+}
+
+// Fites: `of(save)` diu fins on s'ha arribat; en arribar a `goal` es pot cobrar el premi en espurnes, un sol cop
+const kills = (id) => (save) => dexOf(save).e[id] || 0;
+const stat = (k) => (save) => save.stats[k] || 0;
+export const FITES = [
+  { id: 'campana', name: 'Fora campanes', desc: 'Venç la Campana Vella.', goal: 1, prize: 15, of: kills('campana') },
+  { id: 'flor', name: 'Males herbes', desc: 'Venç la Flor del Fang.', goal: 1, prize: 20, of: kills('flor') },
+  { id: 'forjador', name: 'Ferro fred', desc: 'Venç el Forjador.', goal: 1, prize: 25, of: kills('forjador') },
+  { id: 'mirallera', name: 'Set anys de mala sort', desc: 'Venç la Mirallera.', goal: 1, prize: 35, of: kills('mirallera') },
+  { id: 'apagallums', name: 'L’últim fanal', desc: 'Venç l’Apagallums, al fons de tot.', goal: 1, prize: 80, of: kills('apagallums') },
+  { id: 'victoria1', name: 'Primera sortida', desc: 'Acaba una partida.', goal: 1, prize: 20, of: stat('wins') },
+  { id: 'victoria5', name: 'Camí après', desc: 'Acaba 5 partides.', goal: 5, prize: 40, of: stat('wins') },
+  { id: 'victoria15', name: 'Com a casa', desc: 'Acaba 15 partides.', goal: 15, prize: 80, of: stat('wins') },
+  { id: 'fondaria1', name: 'Més avall', desc: 'Supera la fondària 1.', goal: 2, prize: 30, of: stat('top'), show: (n) => Math.max(0, n - 1), total: 1 },
+  { id: 'fondaria3', name: 'Sense corda', desc: 'Supera la fondària 3.', goal: 4, prize: 60, of: stat('top'), show: (n) => Math.max(0, n - 1), total: 3 },
+  { id: 'fondaria5', name: 'Fins on s’acaba', desc: 'Supera la fondària 5.', goal: 6, prize: 120, of: stat('top'), show: (n) => Math.max(0, n - 1), total: 5 },
+  { id: 'enemics100', name: 'Mà trencada', desc: 'Venç 100 enemics.', goal: 100, prize: 15, of: stat('kills') },
+  { id: 'enemics500', name: 'Ofici', desc: 'Venç 500 enemics.', goal: 500, prize: 40, of: stat('kills') },
+  { id: 'enemics2000', name: 'Plaga de plagues', desc: 'Venç 2.000 enemics.', goal: 2000, prize: 90, of: stat('kills') },
+  { id: 'ratxa6', name: 'Carambola', desc: 'Fes una ratxa de 6 rebots.', goal: 6, prize: 15, of: stat('best') },
+  { id: 'ratxa10', name: 'Pilota boja', desc: 'Fes una ratxa de 10 rebots.', goal: 10, prize: 40, of: stat('best') },
+  { id: 'pacte1', name: 'Paraula donada', desc: 'Compleix un pacte de zona.', goal: 1, prize: 15, of: stat('pactes') },
+  { id: 'pacte5', name: 'Bon pagador', desc: 'Compleix 5 pactes de zona.', goal: 5, prize: 30, of: stat('pactes') },
+  { id: 'pacte15', name: 'Signatura fàcil', desc: 'Compleix 15 pactes de zona.', goal: 15, prize: 60, of: stat('pactes') },
+  { id: 'reliquies15', name: 'Butxaques plenes', desc: 'Troba 15 relíquies diferents.', goal: 15, prize: 20, of: seenRelics },
+  { id: 'reliquies30', name: 'Col·leccionista', desc: 'Troba 30 relíquies diferents.', goal: 30, prize: 40, of: seenRelics },
+  { id: 'reliquies', name: 'Vitrina plena', desc: 'Troba totes les relíquies.', goal: RELICS.length, prize: 80, of: seenRelics },
+  { id: 'bestiari', name: 'Coneixes el veïnat', desc: 'Troba tots els enemics del còdex.', goal: BEAST_IDS.length, prize: 40, of: seenBeasts },
+  { id: 'caps', name: 'Tots quatre', desc: 'Venç els quatre caps de zona.', goal: BOSSES.length, prize: 40, of: (save) => BOSSES.filter((b) => kills(b)(save) > 0).length },
+  { id: 'herois', name: 'Colla completa', desc: 'Tingues tots els herois.', goal: Object.keys(HEROES).length, prize: 40, of: (save) => save.heroes.length },
+  { id: 'nivell10', name: 'Mestre d’ofici', desc: `Puja un heroi al nivell ${HERO_MAX}.`, goal: HERO_MAX, prize: 50, of: (save) => Math.max(1, ...Object.values(save.xp || {}).map((xp) => heroLevelOf(xp).level)) },
+];
+export const FITA = Object.fromEntries(FITES.map((f) => [f.id, f]));
+
+// Estat de cada fita: { id, name, desc, prize, n, goal, done, paid } (n i goal ja en la forma que es llegeix)
+export function fites(save) {
+  return FITES.map((f) => {
+    const raw = f.of(save);
+    const done = raw >= f.goal;
+    const goal = f.total || f.goal;
+    return { id: f.id, name: f.name, desc: f.desc, prize: f.prize, n: Math.min(goal, f.show ? f.show(raw) : raw), goal, done, paid: !!(save.fites && save.fites[f.id]) };
+  });
+}
+// Quantes fites es poden cobrar ara mateix
+export const claimable = (save) => fites(save).filter((f) => f.done && !f.paid).length;
+// Cobra una fita feta: suma el premi a les espurnes. Retorna el premi, o 0 si no es pot
+export function claim(save, id) {
+  const f = fites(save).find((x) => x.id === id);
+  if (!f || !f.done || f.paid) return 0;
+  save.fites = save.fites || {};
+  save.fites[id] = true;
+  save.sparks += f.prize;
+  return f.prize;
+}

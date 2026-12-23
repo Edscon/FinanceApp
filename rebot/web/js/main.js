@@ -10,6 +10,7 @@ import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
 import * as META from './meta.js';
+import * as CODEX from './codex.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
 import * as A from './audio.js';
@@ -273,6 +274,8 @@ function enter(kind, test = false) {
   MESTRIA.enterRoom(run);
   const r = RUN.enterRoom(run, kind, o);
   const s = createRoom(r.spec);
+  // Per al còdex: els enemics d'aquesta sala ja s'han trobat
+  for (const e of s.enemies) RUN.note(run, e.type);
   // ?fase=2 posa el cap directament a la segona fase (a mitja vida)
   if (test && q.get('fase') === '2') for (const e of s.enemies) if (e.boss) shift(s, e);
   s.events.length = 0;
@@ -488,7 +491,7 @@ function finish(won, quit = false) {
     xp: { id: run.hero, name: HEROES[run.hero].name, ...xp, next: META.heroNext(save, run.hero) },
     mastery,
     sparks,
-    tip: META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
+    tip: CODEX.claimable(save) ? 'Tens una fita per cobrar al còdex.' : META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
     onDone: () => openCamp(sparks),
     // Drecera: una altra partida amb el mateix heroi, sense passar pel campament
     onAgain: () => {
@@ -625,7 +628,10 @@ function onEvent(ev) {
     case 'kill':
     case 'fall': {
       const d = ENEMIES[ev.type];
-      if (run) run.kills++;
+      if (run) {
+        run.kills++;
+        RUN.slay(run, ev.type);
+      }
       if (ev.t === 'kill') {
         FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR * (d.scale || 1) });
         FX.splat(fx, ev.x, ev.y, d.elite ? 30 : 18, d.elite ? 150 : 120, null, TAU, INK, 0.6);
@@ -1103,9 +1109,12 @@ function onEvent(ev) {
       tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.3, ev.fly ? 1.5 : 5);
       FX.dust(fx, ev.x0, ev.y0 + 3, 3, '#8f8b96', 14);
       break;
-    case 'spawn':
+    case 'spawn': {
       animOf(v, ev.id).pop = 0.25;
+      const born = run && g.s.enemies.find((e) => e.id === ev.id);
+      if (born) RUN.note(run, born.type);
       break;
+    }
     case 'use': {
       animOf(v, ev.id).sqv = 9;
       if (ev.kind === 'cofre') {
@@ -1204,7 +1213,10 @@ function onEvent(ev) {
           s.gold += rw.gold;
           g.goldPop = 1;
         }
-        if (rw.pact) FX.num(fx, h.x, h.y - 24, 'Pacte complert', '#c79bff', 6.5);
+        if (rw.pact) {
+          run.pacts = (run.pacts || 0) + 1;
+          FX.num(fx, h.x, h.y - 24, 'Pacte complert', '#c79bff', 6.5);
+        }
         if (rw.heal) heal(s, rw.heal);
         busy++;
         later(1.2, () => {
@@ -1526,6 +1538,8 @@ async function boot() {
   // ?nivell=6 posa l'heroi triat a aquest nivell; ?exp=120 li dona aquesta experiència
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
   if (q.get('exp')) save.xp[save.hero] = +q.get('exp');
+  // ?codex=mig (o ple) omple el còdex i les estadístiques; ?panell=codex l'obre en arribar al campament
+  if (q.get('codex')) CODEX.fillDex(save, q.get('codex'));
   if (q.get('fondaria')) {
     save.depth = Math.min(RUN.MAX_LEVEL, Math.max(save.depth, +q.get('obertes') || +q.get('fondaria')));
     save.level = Math.min(save.depth, +q.get('fondaria'));

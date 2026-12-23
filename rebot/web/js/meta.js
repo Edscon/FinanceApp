@@ -3,6 +3,7 @@ import { HEROES } from './data.js';
 import { MAX_LEVEL, RULES, levelPlus } from './run.js';
 import { HERO_MAX, XP_MAX, levelOf as heroLevelOf, rewardAt, xpOf, xpForLevel } from './herois.js';
 import { REPTES, stateOf } from './mestria.js';
+import { FITA, bankDex, normalizeDex } from './codex.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 export const UPGRADES = [
@@ -14,6 +15,8 @@ export const UPGRADES = [
   { id: 'repos', name: 'Repòs', desc: 'Els caps finals curen 1 cor més.', cost: [50, 120] },
   { id: 'collita', name: 'Collita', desc: '+15 % d’espurnes a cada partida.', cost: [60, 130, 220] },
   { id: 'ale', name: 'Segon alè', desc: 'Revius un cop per partida.', cost: [220] },
+  { id: 'regateig', name: 'Regateig', desc: 'La botiga és un 10 % més barata.', cost: [70, 150] },
+  { id: 'butxaca', name: 'Butxaca', desc: 'Comences amb una relíquia comuna.', cost: [160] },
 ];
 export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 export const HERO_IDS = Object.keys(HEROES);
@@ -22,7 +25,8 @@ export function newSave() {
   // depth: fondària més alta oberta; level: la triada per a la propera partida
   // xp: experiència de cada heroi (el seu nivell propi)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0, fons: 0 }, opts: { so: true, musica: true, vibra: true } };
+  // dex: enemics trobats (amb els vençuts de cada un) i relíquies agafades; fites: les que ja s'han cobrat (vegeu codex.js)
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -47,6 +51,8 @@ export function normalize(raw) {
     }
     if (raw.alt && raw.alt[id] === true && stateOf(id, s.reptes[id]).open) s.alt[id] = true;
   }
+  s.dex = normalizeDex(raw.dex);
+  for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
   s.depth = Math.min(MAX_LEVEL, num(raw.depth));
   s.level = Math.min(s.depth, num(raw.level));
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
@@ -162,7 +168,7 @@ export function levelInfo(n) {
 // El que les millores donen a una partida nova
 export function metaOf(save) {
   const l = (id) => levelOf(save, id);
-  return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 10, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale') };
+  return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 10, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale'), price: l('regateig') * 0.1, start: l('butxaca') };
 }
 
 // Tanca una partida: suma les espurnes i actualitza les estadístiques. Retorna les espurnes guanyades.
@@ -178,6 +184,8 @@ export function bankRun(save, run, sparks) {
     st.top = Math.max(st.top, run.level + 1); // 1 = normal, 2 = fondària 1…
   }
   st.kills += run.kills;
+  st.pactes += run.pacts || 0;
+  bankDex(save, run);
   st.best = Math.max(st.best, run.best);
   st.deepest = Math.max(st.deepest, run.rooms - (run.won ? 0 : 1));
   return sparks;
