@@ -2191,15 +2191,22 @@ function punxesDraw(c, s, k) {
 // ---------- Objectes ----------
 
 function roca(c, s) {
-  shape(
+  // Còdol al peu, i la roca amb tres cares: la de dalt clara, la de davant i la de l'ombra
+  form(c, [[5.4, 2.6], [5, -0.6], [7.4, -2], [9.6, -0.4], [9.4, 2.4]], { fill: '#454550', line: D, seed: s + 7, shade: 0.3 });
+  form(
     c,
-    [[-7.6, 1.4, 1], [-8.4, -5, 1], [-5, -10.2, 1], [1.4, -11.6, 1], [7.2, -8.2, 1], [8.4, -1.6, 1], [5, 2, 1], [-3, 2.4, 1]],
-    { fill: PAL.slate, line: L * 1.1, seed: s + 1, shade: 0.55, light: 0.2, brush: 8, step: 0.9 },
+    [[-7.8, 2, 1], [-8.9, -4.6, 1], [-5.6, -10.6, 1], [0.8, -12.4, 1], [6.8, -9, 1], [8.2, -2, 1], [5.4, 2.4, 1], [-3, 2.9, 1]],
+    { fill: PAL.slate, line: L * 1.1, seed: s + 1, shade: 0.22 },
+    () => {
+      form(c, [[-6.8, -5.4, 1], [-5, -10, 1], [0.8, -11.8, 1], [6.2, -8.8, 1], [2, -5.6, 1], [-3, -4.6, 1]], { fill: PAL.stone, line: D, seed: s + 2, shade: 0.1, light: 0.12 });
+      dark(c, [[-10, -5.4, 1], [-3, -4.6, 1], [-2, 3.4, 1], [-10, 3.4, 1]], 0.34);
+      dark(c, [[-10, -0.2, 1], [9, 0.6, 1], [9, 4, 1], [-10, 4, 1]], 0.26);
+    },
   );
-  // Cara superior més clara
-  shape(c, [[-5.6, -6, 1], [-3.6, -9.2, 1], [1.4, -10.2, 1], [5.4, -7.6, 1], [1.6, -5.2, 1]], { fill: PAL.stone, line: 0.45, seed: s + 2, shade: 0.2, brush: 3 });
-  stroke(c, [[1.6, -5.2], [2.2, -1.8], [1.4, 1.6]], { w: 0.5, seed: s + 3, alpha: 0.75 });
-  stroke(c, [[-5.6, -6], [-4.6, -2.4]], { w: 0.4, seed: s + 4, alpha: 0.6 });
+  lit(c, [[-4.4, -9.8], [0.6, -11.3], [5.2, -8.9]], '#dfe6f2', 0.7, 0.55);
+  stroke(c, [[2, -5.6], [3, -2], [2.2, 1.6]], { w: 0.5, seed: s + 3, alpha: 0.8 });
+  stroke(c, [[-3, -4.6], [-2.2, -2.2]], { w: 0.4, seed: s + 4, alpha: 0.7 });
+  stroke(c, [[-1.6, -9.4], [-0.2, -8.2], [-0.6, -6.8]], { w: 0.36, seed: s + 5, alpha: 0.55 });
 }
 
 // Columna de pedra: sòcol, fust amb estries i un capitell escantonat
@@ -2249,43 +2256,83 @@ function murDret(c, s) {
 
 function cristall(c, s) {
   glow(c, 0, -6, 15, PAL.ember, 0.5);
-  const shard = (x, h, w, lean, k) =>
-    shape(c, [[x - w, 0.6, 1], [x - w * 0.7 + lean, -h * 0.7, 1], [x + lean * 1.4, -h, 1], [x + w * 0.8 + lean, -h * 0.62, 1], [x + w, 0.6, 1]], {
-      fill: k ? '#ff7a3c' : '#d9401f', line: L * 0.9, seed: s + x * 3, shade: 0.4, light: 0.35, brush: 2,
+  // Peu de pedra cremada
+  form(c, [[-6.8, 1.6, 1], [-6, -0.8, 1], [-1.6, -1.8, 1], [3, -1.4, 1], [6.8, -0.4, 1], [6.2, 1.8, 1]], { fill: '#3a2c2f', line: L * 0.9, seed: s + 7, shade: 0.4 });
+  // Cada punta té la cara clara a la dreta i la fosca a l'esquerra
+  const shard = (x, h, w, lean, k) => {
+    const tip = [x + lean * 1.4, -h, 1];
+    form(c, [[x - w, 0.4, 1], [x - w * 0.75 + lean, -h * 0.7, 1], tip, [x + w * 0.85 + lean, -h * 0.6, 1], [x + w, 0.4, 1]], { fill: k ? '#ff9450' : '#f0562a', line: L * 0.9, seed: s + x * 3, shade: 0 }, () => {
+      dark(c, [[x - w * 2, 1, 1], [x - w * 2, -h - 1, 1], tip, [x + lean * 0.6 - w * 0.1, 1, 1]], 0.2);
+      lit(c, [[x + lean * 1.2 + w * 0.2, -h * 0.86], [x + w * 0.42 + lean * 0.6, -h * 0.3]], PAL.emberHot, 0.7, 0.75);
     });
-  shard(-3.6, 8.4, 2.4, -1.2, 0);
-  shard(3.8, 7.2, 2.2, 1.1, 0);
-  shard(0.2, 12.6, 3, 0.3, 1);
-  stroke(c, [[0.3, -11.4], [0, -1]], { w: 0.4, seed: s + 9, color: PAL.emberHot, alpha: 0.8 });
+  };
+  shard(-4, 9, 2.4, -1.5, 0);
+  shard(4.1, 7.8, 2.2, 1.4, 0);
+  shard(0.1, 13.4, 3.1, 0.3, 1);
+  ember(c, 0.4, -4.4, 0.9, PAL.emberHot, { hot: '#fff3d8', slit: 1.7, halo: 2.6 });
 }
 
 function gerra(c, s) {
-  shape(
+  form(
     c,
-    [[-3.6, 0.6], [-5.4, -3.6], [-4.6, -8], [-2.2, -10.2], [-2.6, -12, 1], [2.6, -12, 1], [2.2, -10.2], [4.6, -8], [5.4, -3.6], [3.6, 0.6]],
-    { fill: PAL.rust, line: L, seed: s + 1, shade: 0.5, light: 0.22, brush: 5 },
+    [[-3.6, 1], [-5.8, -3.4], [-5, -8], [-2.5, -10.4], [-2.4, -11.6, 1], [2.4, -11.6, 1], [2.5, -10.4], [5, -8], [5.8, -3.4], [3.6, 1]],
+    { fill: PAL.rust, line: L, seed: s + 1, shade: 0.24 },
+    () => {
+      dark(c, [[-7, -12, 1], [-2.6, -12, 1], [-3.2, -6], [-1.6, 2, 1], [-7, 2, 1]], 0.3);
+      dark(c, [[-7, -1.6, 1], [7, -0.8, 1], [7, 2, 1], [-7, 2, 1]], 0.24);
+      // Sanefa pintada
+      stroke(c, [[-6, -6.6], [0, -5.6], [6, -6.6]], { w: 1.5, seed: s + 2, color: '#d9b48c', alpha: 0.7, taper: false });
+      stroke(c, [[-5.8, -5.4], [-3.4, -4], [-1.4, -4.8], [0.8, -3.7], [3, -4.7], [5.8, -4.2]], { w: 0.5, seed: s + 8, color: '#3b1f1a', alpha: 0.7 });
+    },
   );
-  stroke(c, [[-4.8, -6.4], [0, -5.6], [4.8, -6.4]], { w: 0.5, seed: s + 2, alpha: 0.75 });
-  stroke(c, [[-2.2, -10.2], [2.2, -10.2]], { w: 0.5, seed: s + 3, taper: false });
-  stroke(c, [[-1, -4.4], [0.4, -2.6], [-0.4, -1]], { w: 0.35, seed: s + 4, alpha: 0.6 });
+  lit(c, [[3.1, -8.6], [4.5, -5.2], [4, -2.2]], '#ffd9b4', 0.8, 0.5);
+  form(c, [[-3.4, -11.2, 1], [-3.5, -13, 1], [3.5, -13, 1], [3.4, -11.2, 1]], { fill: '#a8664d', line: L * 0.9, seed: s + 3, shade: 0.2, light: 0.2 });
+  stroke(c, [[-1.4, -3.2], [-0.2, -1.8], [-0.8, -0.2]], { w: 0.36, seed: s + 4, alpha: 0.6 });
 }
 
 // ---------- Sales especials ----------
 
 function cofre(c, s) {
-  shape(c, [[-7.6, 0.8, 1], [-7.9, -6.4, 1], [7.9, -6.4, 1], [7.6, 0.8, 1]], { fill: '#62483a', line: L, seed: s + 1, shade: 0.5, light: 0.12, brush: 5 });
-  shape(c, [[-8.4, -6.2, 1], [-8.2, -10.2], [-4.4, -13], [4.4, -13], [8.2, -10.2], [8.4, -6.2, 1]], { fill: '#765a45', line: L, seed: s + 2, shade: 0.45, light: 0.22, brush: 5 });
-  for (const x of [-4.4, 4.4]) stroke(c, [[x, -12.6], [x * 1.02, 0.6]], { w: 1.5, seed: s + 3 + x, color: '#34343c', taper: false });
-  stroke(c, [[-8.2, -6.3], [8.2, -6.3]], { w: 0.7, seed: s + 5, taper: false });
-  shape(c, oval(0, -5.6, 1.7, 2, s + 6, 0.05, 8), { fill: PAL.gold, line: D, seed: s + 6, shade: 0.4, light: 0.3, brush: 0 });
+  form(c, [[-7.8, 1.2, 1], [-8.2, -6.4, 1], [8.2, -6.4, 1], [7.8, 1.2, 1]], { fill: '#62483a', line: L, seed: s + 1, shade: 0.26 }, () => {
+    dark(c, [[-9, -7, 1], [9, -7, 1], [9, -4.6, 1], [-9, -4.6, 1]], 0.34);
+    dark(c, [[-9, -7, 1], [-3.4, -7, 1], [-4, 2, 1], [-9, 2, 1]], 0.2);
+    stroke(c, [[-8, -2.2], [8, -2]], { w: 0.4, seed: s + 9, alpha: 0.5, taper: false });
+  });
+  form(c, [[-8.8, -6.2, 1], [-8.6, -10.4], [-4.8, -13.4], [4.8, -13.4], [8.6, -10.4], [8.8, -6.2, 1]], { fill: '#7d5f48', line: L, seed: s + 2, shade: 0.2, light: 0.1 }, () => {
+    dark(c, [[-10, -14, 1], [-5.6, -14, 1], [-4.6, -6, 1], [-10, -6, 1]], 0.26);
+    stroke(c, [[-8.6, -9.4], [8.6, -9.2]], { w: 0.4, seed: s + 10, alpha: 0.45, taper: false });
+  });
+  // Ferros amb el cantell clar i els claus
+  for (const x of [-5, 5]) {
+    stroke(c, [[x * 0.96, -13], [x, -6.3], [x * 0.98, 0.8]], { w: 2.1, seed: s + 3 + x, color: '#2b2c35', taper: false });
+    lit(c, [[x * 0.96 + 0.6, -12.2], [x + 0.6, -7]], '#aab4c8', 0.45, 0.6);
+    for (const y of [-10, -3.6, -0.6]) lit(c, [[x - 0.2, y], [x + 0.2, y]], '#c9d2e4', 0.7, 0.6);
+  }
+  stroke(c, [[-8.6, -6.3], [8.6, -6.3]], { w: 0.9, seed: s + 5, taper: false });
+  lit(c, [[-3.4, -12.6], [3.4, -12.6]], '#ffdfb8', 0.7, 0.45);
+  form(c, [[-2.4, -8.6, 1], [2.4, -8.6, 1], [2.4, -4.4], [0, -2.8], [-2.4, -4.4]], { fill: PAL.gold, line: D * 1.1, seed: s + 6, shade: 0.24, light: 0.3 }, () => {
+    dark(c, [[-0.7, -7, 1], [0.7, -7, 1], [0.4, -4.4, 1], [-0.4, -4.4, 1]], 0.85);
+  });
 }
 
 function cofreObert(c, s) {
   glow(c, 0, -9, 17, PAL.gold, 0.5);
-  shape(c, [[-8, -6.4, 1], [-7.4, -14], [-3.4, -16.8], [3.4, -16.8], [7.4, -14], [8, -6.4, 1]], { fill: '#573a29', line: L, seed: s + 1, shade: 0.55, brush: 4 });
-  shape(c, [[-6.8, -6.2, 1], [-6.2, -9.4], [0, -10.6], [6.2, -9.4], [6.8, -6.2, 1]], { fill: PAL.gold, line: D, seed: s + 2, shade: 0.3, light: 0.5, brush: 2 });
-  shape(c, [[-7.6, 0.8, 1], [-7.9, -6.4, 1], [7.9, -6.4, 1], [7.6, 0.8, 1]], { fill: '#62483a', line: L, seed: s + 3, shade: 0.5, light: 0.12, brush: 5 });
-  for (const x of [-4.4, 4.4]) stroke(c, [[x, -6.2], [x * 1.02, 0.6]], { w: 1.5, seed: s + 4 + x, color: '#34343c', taper: false });
+  form(c, [[-8.4, -6.2, 1], [-8, -14.4], [-3.8, -17.6], [3.8, -17.6], [8, -14.4], [8.4, -6.2, 1]], { fill: '#573a29', line: L, seed: s + 1, shade: 0.2 }, () => {
+    form(c, [[-6.6, -6, 1], [-6.2, -13.4], [-2.8, -15.8], [2.8, -15.8], [6.2, -13.4], [6.6, -6, 1]], { fill: '#2c1a14', line: D, seed: s + 11, shade: 0.2 });
+  });
+  form(c, [[-7, -5.8, 1], [-6, -8.8], [-3, -10], [-0.4, -11.2], [2.6, -10], [5.6, -9.2], [7, -5.8, 1]], { fill: PAL.gold, line: D, seed: s + 2, shade: 0.24, light: 0.3 }, () => {
+    for (const [x, y] of [[-3.6, -7.8], [0.2, -9], [3.6, -7.6]]) stroke(c, oval(x, y, 1.3, 0.9, s + x, 0.05, 8), { w: 0.35, seed: s + x, alpha: 0.6 });
+  });
+  ember(c, 1.8, -9.4, 0.7, PAL.gold, { hot: '#fff6d8', slit: 1.8, halo: 2.4 });
+  form(c, [[-7.8, 1.2, 1], [-8.2, -6.4, 1], [8.2, -6.4, 1], [7.8, 1.2, 1]], { fill: '#6b4f3f', line: L, seed: s + 3, shade: 0.24 }, () => {
+    dark(c, [[-9, -7, 1], [-3.4, -7, 1], [-4, 2, 1], [-9, 2, 1]], 0.22);
+    stroke(c, [[-8, -2.2], [8, -2]], { w: 0.4, seed: s + 9, alpha: 0.5, taper: false });
+  });
+  lit(c, [[-7.4, -5.8], [7.4, -5.8]], '#ffe2a0', 0.7, 0.6);
+  for (const x of [-5, 5]) {
+    stroke(c, [[x, -6.2], [x * 0.98, 0.8]], { w: 2.1, seed: s + 4 + x, color: '#2b2c35', taper: false });
+    for (const y of [-3.6, -0.6]) lit(c, [[x - 0.2, y], [x + 0.2, y]], '#c9d2e4', 0.7, 0.6);
+  }
 }
 
 function fontDraw(c, s, full) {
@@ -2398,9 +2445,19 @@ function mercader(c, s) {
 }
 
 function porta(c, s) {
-  shape(c, [[-13.6, 0.4, 1], [-13.6, -13], [-9.6, -19.8], [0, -22.2], [9.6, -19.8], [13.6, -13], [13.6, 0.4, 1]], { fill: PAL.stone, line: L * 1.1, seed: s + 1, shade: 0.5, light: 0.18, brush: 7 });
-  for (const [x0, y0, x1, y1] of [[-13, -8, -9.8, -8.6], [13, -8, 9.8, -8.6], [-10.6, -17, -7.6, -14.6], [10.6, -17, 7.6, -14.6], [0, -21.8, 0, -18.4]]) stroke(c, [[x0, y0], [x1, y1]], { w: 0.5, seed: s + x0, alpha: 0.75, taper: false });
-  shape(c, [[-9.6, 0.4, 1], [-9.6, -12], [-6.4, -16.6], [0, -18.2], [6.4, -16.6], [9.6, -12], [9.6, 0.4, 1]], { fill: '#07060a', line: L, seed: s + 2, shade: 0, light: 0, brush: 0 });
+  // Arc de dovelles: cada pedra, la seva
+  const arc = [[-14.2, 0.6, 1], [-14.2, -13], [-10.2, -20.2], [0, -23], [10.2, -20.2], [14.2, -13], [14.2, 0.6, 1]];
+  form(c, arc, { fill: PAL.stone, line: L * 1.2, seed: s + 1, shade: 0.24, light: 0.12 }, () => {
+    dark(c, [[-15, -13, 1], [-12.6, -13, 1], [-12.6, 1, 1], [-15, 1, 1]], 0.26);
+    dark(c, [[9.6, -14, 1], [11, -14, 1], [11, 1, 1], [9.6, 1, 1]], 0.4);
+    dark(c, [[-10.4, -12], [-7, -17.4], [0, -19.4], [7, -17.4], [10.4, -12], [8.6, -10], [0, -17], [-8.6, -10]], 0.36);
+  });
+  for (const [x0, y0, x1, y1] of [[-14, -4.4, -9.8, -4.6], [14, -4.4, 9.8, -4.6], [-14, -10.4, -9.6, -10.6], [14, -10.4, 9.6, -10.6], [-11.6, -17.8, -8, -14.6], [11.6, -17.8, 8, -14.6], [-5.4, -21.8, -3.8, -17.4], [5.4, -21.8, 3.8, -17.4]]) stroke(c, [[x0, y0], [x1, y1]], { w: 0.55, seed: s + x0 + y0, alpha: 0.85, taper: false });
+  lit(c, [[-9.4, -19.8], [-5.8, -21.4]], '#dfe6f2', 0.6, 0.45);
+  lit(c, [[5.8, -21.4], [9.6, -19.6], [12.9, -13.4]], '#dfe6f2', 0.6, 0.5);
+  form(c, [[-9.6, 0.6, 1], [-9.6, -12], [-6.4, -16.6], [0, -18.2], [6.4, -16.6], [9.6, -12], [9.6, 0.6, 1]], { fill: '#07060a', line: L, seed: s + 2, shade: 0 });
+  // Clau de l'arc
+  form(c, [[-3.2, -17, 1], [-4, -24, 1], [4, -24, 1], [3.2, -17, 1]], { fill: '#a9a2a0', line: L, seed: s + 3, shade: 0.2, light: 0.16 }, () => dark(c, [[-5, -25, 1], [-1.4, -25, 1], [-1.2, -16, 1], [-5, -16, 1]], 0.26));
 }
 
 function reixa(c, s) {
@@ -3273,6 +3330,15 @@ for (const h of ['fanaler', 'guilla', 'cremallot', 'pescallunes']) VORA[h] = '#7
 for (const h of ['mirall', 'mirall_baix', 'prisma', 'diapaso', 'mirallera', 'mirallera_baixa', 'mirallera2', 'mirallera2_esquerdada', 'mirallera2_baixa']) VORA[h] = '#d9b0ff';
 for (const h of ['rata', 'ratpenat', 'ull', 'llot', 'calavera', 'banyut', 'guardia', 'taut', 'mosquit', 'trito', 'caliu', 'gripau', 'bolet', 'cargol', 'bomba', 'espinos', 'espinos_fora', 'campana', 'campana2', 'flor', 'flor2', 'flor2_tancada', 'forjador', 'forjador2']) VORA[h] = '#ffb27d';
 for (const h of ['corda', 'cucut', 'cucut_fora', 'engranatge', 'sorra', 'pendol', 'cucut_rei', 'cucut_rei_fora', 'cucut_rei2', 'cucut_rei2_fora', 'rellotger', 'rellotger2', 'sol', 'sol_despert', 'sol2', 'sol2_despert']) VORA[h] = '#ffd890';
+// Els objectes agafen la llum de la sala on són (`setLlum`), amb una vora més suau i el contorn més prim
+const COSES = new Set(['roca', 'columna', 'mur', 'mur_dret', 'gerra', 'cofre', 'cofre_obert', 'font', 'font_seca', 'altar', 'altar_usat', 'bota', 'runa', 'tenda', 'caixes', 'tronc', 'cartell', 'bolet_salt', 'fanal', 'fanal_ences', 'esquerda', 'pes', 'bronze', 'porta', 'drusa']);
+VORA.cristall = '#ffd0a0';
+let llum = '#cfd8ea';
+export const setLlum = (color) => {
+  if (color === llum) return;
+  llum = color;
+  for (const key of [...cache.keys()]) if (COSES.has(key.split('|')[0])) cache.delete(key);
+};
 VORA.enterramorts = '#a8f0a0';
 VORA.aranya = '#ff9a5c';
 for (const h of ['lluna', 'lluna_desperta', 'lluna2', 'lluna2_desperta']) VORA[h] = '#b9d4ff';
@@ -3293,7 +3359,7 @@ function plain(c, color) {
   c.fillRect(0, 0, c.canvas.width, c.canvas.height);
 }
 
-function finish(cv, k, color) {
+function finish(cv, k, color, soft = false) {
   const w = cv.width;
   const h = cv.height;
   const layer = () => canvas(w, h).getContext('2d');
@@ -3346,7 +3412,7 @@ function finish(cv, k, color) {
   rim.drawImage(inner.canvas, -0.62 * k, 0.5 * k);
   plain(rim, color);
   c.globalCompositeOperation = 'color-dodge'; // aclareix la pintura i deixa negres les línies i les cares a l'ombra
-  c.globalAlpha = 0.62;
+  c.globalAlpha = soft ? 0.5 : 0.62;
   c.drawImage(rim.canvas, 0, 0);
   c.globalCompositeOperation = 'source-over';
   c.globalAlpha = 0.9;
@@ -3361,8 +3427,8 @@ function finish(cv, k, color) {
   c.globalAlpha = 1;
   // (en dues passades: surt igual de rodó amb menys feina)
   const fat = layer();
-  around(fat, core.canvas, 0.55 * k, 8);
-  around(c, fat.canvas, 0.7 * k, 10);
+  around(fat, core.canvas, (soft ? 0.3 : 0.55) * k, 8);
+  around(c, fat.canvas, (soft ? 0.4 : 0.7) * k, 10);
 }
 
 const cache = new Map();
@@ -3371,11 +3437,12 @@ export const BOIL = 3;
 // Retorna un canvas amb el sprite ja dibuixat a l'escala demanada (variant = "bullit" del traç).
 export function sprite(name, scale, variant = 0) {
   if (SPRITES[name].still) variant = 0;
-  const key = `${name}|${scale}|${variant}`;
+  const cosa = COSES.has(name);
+  const key = `${name}|${scale}|${variant}${cosa ? llum : ''}`;
   let s = cache.get(key);
   if (s) return s;
   const def = SPRITES[name];
-  const rim = def.still ? null : VORA[name];
+  const rim = cosa ? llum : def.still ? null : VORA[name];
   const m = rim ? MARGE : 0;
   const [bx, by, bw, bh] = [def.box[0] - m, def.box[1] - m, def.box[2] + m * 2, def.box[3] + m * 2];
   const cv = canvas(Math.ceil(bw * scale), Math.ceil(bh * scale));
@@ -3383,7 +3450,7 @@ export function sprite(name, scale, variant = 0) {
   c.scale(scale, scale);
   c.translate(-bx, -by);
   def.draw(c, 11 + variant * 101);
-  if (rim) finish(cv, scale, rim);
+  if (rim) finish(cv, scale, rim, cosa);
   s = { cv, ox: -bx, oy: -by, w: bw, h: bh };
   cache.set(key, s);
   return s;
@@ -3404,7 +3471,7 @@ function next() {
 }
 // Demana que es prepari un dibuix de fons, quan hi hagi un moment
 export function prepare(name, scale, variant = 0) {
-  const key = `${name}|${scale}|${variant}`;
+  const key = `${name}|${scale}|${variant}${COSES.has(name) ? llum : ''}`;
   if (cache.has(key)) return true;
   queue.set(key, [name, scale, variant]);
   if (!busy) {
@@ -3451,12 +3518,13 @@ export function clearSprites() {
 
 // Dibuixa un sprite al món (unitats lògiques), amb gir i deformació opcionals.
 export function drawSprite(ctx, name, x, y, o = {}) {
-  const { scale = 1, flip = false, sx = 1, sy = 1, rot = 0, alpha = 1, res = 6, pivotY = 0, tint = null, tintA = 0, outline = null } = o;
+  const { scale = 1, flip = false, sx = 1, sy = 1, rot = 0, alpha = 1, res = 6, pivotY = 0, tint = null, tintA = 0, outline = null, lean = 0 } = o;
   const variant = ready(name, res, o.variant || 0);
   const s = sprite(name, res, variant);
   ctx.save();
   ctx.translate(x, y + pivotY);
   if (rot) ctx.rotate(rot);
+  if (lean) ctx.transform(1, 0, -lean, 1, 0, 0); // els peus no es mouen: el cap es decanta
   ctx.scale((flip ? -1 : 1) * scale * sx, scale * sy);
   ctx.translate(0, -pivotY);
   ctx.globalAlpha *= alpha;

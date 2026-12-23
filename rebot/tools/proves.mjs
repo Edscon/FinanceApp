@@ -6,7 +6,7 @@ import { mirrored, glances, mirrorSpot, preview } from '../web/js/sim.js';
 import { aiOf } from '../web/js/ai.js';
 import { SHAPES } from '../web/js/rooms.js';
 import { PROPS, TIPS } from '../web/js/data.js';
-import { RW } from '../web/js/scene.js';
+import { RW, THEMES, lamps as wallLamps } from '../web/js/scene.js';
 import * as META from '../web/js/meta.js';
 import { HEROES } from '../web/js/data.js';
 import { ENEMIES, TRAITS, CHAMP } from '../web/js/data.js';
@@ -761,6 +761,19 @@ test('com més avall, abans arriben els enemics; els caps finals van al seu ritm
   };
   assert.ok(run('espinos', 1.5) < run('espinos', 1) - 2, 'hauria d’haver arribat més a prop');
   for (const d of RUN.DUNGEONS) d.zones.forEach((z, i) => assert.ok(z.hit.pace >= 1 && (!i || z.hit.pace > d.zones[i - 1].hit.pace), z.name));
+});
+
+test('llums de paret: sempre els mateixos per a una sala, mai a sobre d’una porta, i cap al ras', () => {
+  for (const [id, t] of Object.entries(THEMES)) {
+    for (let seed = 1; seed < 40; seed++) {
+      const doors = [[89], [62, 116], [40, 89, 138]][seed % 3].map((x) => ({ x }));
+      const L = wallLamps(t, seed, doors);
+      assert.deepEqual(wallLamps(t, seed, doors), L);
+      if (t.grass) assert.equal(L.length, 0, id);
+      else assert.ok(L.length >= 2 && L.length <= 4, `${id}: ${L.length}`);
+      for (const l of L) assert.ok(l.side || doors.every((d) => Math.abs(d.x - l.x) > 16), `${id} ${seed}`);
+    }
+  }
 });
 
 // ---------- La Vetlla ----------

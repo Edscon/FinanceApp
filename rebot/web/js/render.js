@@ -1,6 +1,6 @@
 // render.js — pinta la sala, els personatges, les zones de perill, la punteria i el marcador.
-import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
-import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
+import { paintRoom, paintPit, paintLava, mist, lamps as wallLamps, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
+import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK, setLlum } from './art.js';
 import { glow, halo, noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT } from './data.js';
 import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P, ORB_R } from './sim.js';
@@ -55,6 +55,7 @@ export function resize(v) {
 export function setRoom(v, room) {
   v.room = room;
   v.theme = THEMES[room.theme] || THEMES.cripta;
+  setLlum(v.theme.mist);
   v.anim.clear();
   v.stains = [];
   v.specks = 0;
@@ -69,13 +70,14 @@ function buildBg(v) {
   const c = v.bg.getContext('2d');
   c.scale(S, S);
   c.translate(PADX, PADT);
-  paintRoom(c, v.theme, v.room.seed);
+  paintRoom(c, v.theme, v.room.seed, { doors: v.room.doors });
   for (const d of v.room.doors || []) drawSprite(c, 'porta', d.x, 0.6, { res: Math.ceil(S * 2) / 2 });
   for (const pit of v.room.pits || []) paintPit(c, pit, v.theme);
   for (const t of v.room.traps || []) if (t.kind === 'lava') paintLava(c, t);
   v.bgc = c;
   for (const st of v.stains) paintStain(c, st);
   v.light = mk(Math.ceil(w / 6), Math.ceil(h / 6));
+  v.lamps = wallLamps(v.theme, v.room.seed, v.room.doors);
 }
 
 // Taca de tinta permanent al terra (on ha mort un enemic)
@@ -474,6 +476,8 @@ function lighting(v, g) {
     else if (d.use === 'font') lamp(p.x, p.y - 6, p.used ? 24 : 52, '#9fe9f5', p.used ? 0.15 : 0.5 + Math.sin(g.time * 2.4) * 0.05);
     else if (d.use) lamp(p.x, p.y - 6, 46, '#f6d48e', (p.used ? 0.55 : 0.36) + Math.sin(g.time * 2.4) * 0.04);
   }
+  // Llums de paret: cadascun tremola al seu ritme
+  v.lamps.forEach((l, i) => lamp(l.x + l.side * 8, l.y + 5, 46 + noise1(g.time * 3.4, i * 7 + 3) * 4, v.theme.lamp || v.theme.accent, (deep ? 0.12 : 0.36) + noise1(g.time * 5.1, i * 5 + 1) * 0.06));
   if (g.gate > 0) for (const d of g.s.doors) lamp(d.x, 4, 34, v.theme.accent, 0.4 * g.gate);
   for (const hz of g.s.hazards) {
     if (hz.kind === 'foc') lamp(hz.x, hz.y, hz.r * 2.2, '#ff9a6a', 0.42 + Math.sin(g.time * 8 + hz.x) * 0.06);
@@ -1232,6 +1236,9 @@ function entrance(how, k) {
   return { lift: 0, sx: 1, sy: 1, a: k, glow: 0 };
 }
 
+// Els de la Torre van amb corda: es mouen a batzegades
+const CORDA = new Set(['corda', 'cucut', 'engranatge', 'sorra', 'cucut_rei', 'rellotger']);
+
 function enemy(v, ctx, it, time, boil, s, intro) {
   const e = it.o;
   const a = it.a;
@@ -1278,6 +1285,16 @@ function enemy(v, ctx, it, time, boil, s, intro) {
     ctx.stroke();
   }
   const dizzy = e.open && a.flash < 0.05;
+  // Vida pròpia: el cap es balanceja, camina fent tentines i, atordit, va d'un costat a l'altre. Els de rellotgeria, a batzegades.
+  let lean = 0;
+  let rot = 0;
+  if (!ACC.calm) {
+    const t = time * (dizzy ? 5 : 1.7) + a.ph * 2;
+    const w = CORDA.has(e.type) ? Math.sign(Math.sin(t * 1.6)) * Math.min(1, Math.abs(Math.sin(t * 1.6)) * 6) * 0.7 : Math.sin(t);
+    lean = w * (dizzy ? 0.12 : e.boss ? 0.018 : 0.035) + (a.lunge > 0 ? Math.sin(a.lunge * Math.PI) * 0.22 * face : 0);
+    if (it.hop > 0.05 && !e.fly) rot = Math.sin(time * 15 + a.ph) * 0.07;
+    if (e.fly) rot = Math.sin(time * 2.1 + a.ph) * 0.06;
+  }
   if (come) ctx.globalAlpha = come.a;
   drawSprite(ctx, sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: v.res,
@@ -1289,6 +1306,8 @@ function enemy(v, ctx, it, time, boil, s, intro) {
     tint: dizzy ? '#ffe9a8' : '#ffffff',
     tintA: dizzy ? 0.14 + 0.1 * Math.sin(time * 6) : Math.max(come ? come.glow : 0, a.flash * 0.85),
     outline: state || (e.trait ? TRAITS[e.trait].color : null),
+    lean,
+    rot,
   });
   if (come) {
     // Mentre entra, res més: ni barra de vida ni icones
@@ -1518,6 +1537,8 @@ function hero(v, ctx, g, time, boil) {
     variant: boil % BOIL,
     tint: PAL.ember,
     tintA: a.flash * 0.8,
+    // Quan apuntes, es tira enrere com una molla; quiet, es balanceja una mica
+    lean: ACC.calm ? 0 : pull ? -Math.cos(g.aim.ang) * pull * 0.3 : Math.sin(time * 1.5) * 0.03,
   });
   if (s.mods.orbs > 0 && g.mode !== 'camp') orbs(ctx, h, s.mods.orbs, time);
 }

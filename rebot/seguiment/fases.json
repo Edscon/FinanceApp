@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.029",
+ "versio": "0.030",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1203,28 +1203,48 @@
   {
    "nom": "Sales a l'altura dels personatges",
    "versio": "0.030",
-   "estat": "en_curs",
-   "resum": "Millora de l'art: que el terra, els murs i els objectes tinguin la mateixa qualitat que les il·lustracions.",
+   "estat": "fet",
+   "resum": "Millora de l'art: el terra, els murs i els objectes tenen el mateix acabat que els personatges.",
    "fet": [
-    "El prat de la Vetlla, amb herba dibuixada i el foc envoltat de pedres, ja va en aquesta línia."
+    "Pedres de paret amb volum: cantell il·luminat, ombra al junt i contorn gruixut.",
+    "Un terra propi per a cada zona: posts de fusta al Taller, planxes amb reblons a la Maquinària, bassals i molsa al Pantà, i brases dins de les esquerdes a la Brasa.",
+    "Llums a les parets que tremolen i il·luminen el terra: flames, bolets, cristalls o llums d'oli, segons la zona.",
+    "Objectes redibuixats: pedres, gerres, cofres, cristalls i portes. Tots agafen la llum de la sala on són.",
+    "Personatges més vius: es balancegen, caminen fent tentines, s'inclinen quan ataquen i l'heroi es tira enrere quan apuntes. Els de la Torre es mouen a batzegades, com joguines de corda."
    ],
-   "falta": [
-    "Terres i murs amb més volum i textura, sense embrutar la lectura.",
-    "Objectes redibuixats: pedres, gerres, cofres, cristalls i portes.",
-    "Llum que toqui les coses, i més moviment als personatges."
+   "captures": [
+    {
+     "fitxer": "shots/212-sala-panta.jpg",
+     "peu": "El Pantà"
+    },
+    {
+     "fitxer": "shots/213-sala-brasa.jpg",
+     "peu": "La Brasa"
+    },
+    {
+     "fitxer": "shots/214-sala-taller.jpg",
+     "peu": "El Taller"
+    },
+    {
+     "fitxer": "shots/215-sala-maquinaria.jpg",
+     "peu": "La Maquinària"
+    }
    ]
   },
   {
    "nom": "Pantalla d'inici nova, vidres i cofres",
    "versio": "0.031",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "L'inici amb l'heroi gran al mig, botons als costats i una barra a baix. I una altra manera de pujar els herois de nivell.",
-   "inclou": [
+   "falta": [
     "L'heroi triat, gran i amb la seva llum, al mig d'una cova.",
     "A l'esquerra, Missions, Cofres i Regal del dia; a la dreta, Còdex, Rècords i Configuració.",
     "A baix, cinc apartats: Herois, Millores, Jugar, Cofres i Missions.",
     "Vidres: una moneda nova que donen els enemics forts, els caps i els cofres. Serveix per pujar els herois de nivell, en lloc de l'experiència. No té res a veure amb les espurnes de les millores.",
     "Cofres que es guanyen jugant i s'obren al campament. Sense diners de veritat ni anuncis."
+   ],
+   "fet": [
+    "Mirades les captures: com es reparteix la pantalla i què hi ha a cada lloc."
    ]
   },
   {

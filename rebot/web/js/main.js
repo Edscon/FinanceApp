@@ -4,7 +4,7 @@ import * as SIM from './sim.js';
 import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality, INTRO } from './render.js';
 import * as FX from './fx.js';
 import { gains } from './herois.js';
-import { PAL, INK, sprite, prepare, SPRITES } from './art.js';
+import { PAL, INK, sprite, prepare, SPRITES, setLlum } from './art.js';
 import { loadImages } from './imatges.js';
 import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT } from './data.js';
 import * as RUN from './run.js';
@@ -1723,6 +1723,7 @@ async function boot() {
   const splash = document.getElementById('carrega');
   const bar = splash && splash.querySelector('i');
   // Ara, només els que es veuen al campament; la resta es van preparant de fons
+  setLlum(SCENES.camp.mist);
   const first = new Set(['foguera', 'tenda', 'tronc', 'caixes', 'cartell', 'roca', 'gerra', ...Object.values(HEROES).flatMap((h) => [h.sprite, h.ball])]);
   const names = Object.keys(SPRITES).filter((n) => first.has(n));
   let t0 = performance.now();

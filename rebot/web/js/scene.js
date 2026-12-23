@@ -8,19 +8,19 @@ export const WALL_TOP = 22; // alçada de la paret superior (es veu de cara)
 
 export const THEMES = {
   cripta: { name: 'Cripta', floor: '#2a2a31', floorHi: '#3a3a44', floorLo: '#1c1c22', crack: '#0e0e12', wall: '#55525c', wallHi: '#6f6c77', wallLo: '#37353d', out: '#0b0b0e', mist: '#8fa3c4', accent: '#62eaff' },
-  pantà: { name: 'Pantà', floor: '#262d27', floorHi: '#35402f', floorLo: '#191e1a', crack: '#0c100d', wall: '#4d5548', wallHi: '#69735b', wallLo: '#31372f', out: '#090b09', mist: '#9db88a', accent: '#b7f26a' },
-  camp: { name: 'Campament', floor: '#2d2a28', floorHi: '#40382f', floorLo: '#1e1c1b', crack: '#110f0e', wall: '#58524c', wallHi: '#746c61', wallLo: '#393530', out: '#0b0a0a', mist: '#d9a86a', accent: '#62eaff' },
+  pantà: { name: 'Pantà', floor: '#262d27', floorHi: '#35402f', floorLo: '#191e1a', crack: '#0c100d', wall: '#4d5548', wallHi: '#69735b', wallLo: '#31372f', out: '#090b09', mist: '#9db88a', accent: '#b7f26a', terra: 'bassals', lampara: 'bolet' },
+  camp: { name: 'Campament', floor: '#2d2a28', floorHi: '#40382f', floorLo: '#1e1c1b', crack: '#110f0e', wall: '#58524c', wallHi: '#746c61', wallLo: '#393530', out: '#0b0a0a', mist: '#d9a86a', accent: '#62eaff', lamp: '#ffb35a' },
   // agate: el terra porta les bandes concèntriques d'una pedra tallada i les parets tenen dents de cristall al peu
   // El fons: pedra gairebé negra, amb un punt de blau fred
   // Torre del Rellotge: posts de fusta i pedra calenta; la Maquinària, més fosca i amb el metall més verd
-  taller: { name: 'Taller', floor: '#33291f', floorHi: '#46382a', floorLo: '#221a14', crack: '#120d09', wall: '#5e5044', wallHi: '#7f6b56', wallLo: '#3b3028', out: '#0c0906', mist: '#d8b27a', accent: '#ffc45a' },
-  maquina: { name: 'Maquinària', floor: '#23292b', floorHi: '#33403f', floorLo: '#171c1e', crack: '#0a0e0f', wall: '#4a5654', wallHi: '#68797a', wallLo: '#2f3837', out: '#07090a', mist: '#a9c4b4', accent: '#ffc45a' },
-  campanar: { name: 'Campanar', floor: '#262c3f', floorHi: '#39425e', floorLo: '#181c2a', crack: '#0b0d15', wall: '#4d5570', wallHi: '#6d7796', wallLo: '#30364a', out: '#06080e', mist: '#a9bcec', accent: '#ffd27a' },
+  taller: { name: 'Taller', floor: '#33291f', floorHi: '#46382a', floorLo: '#221a14', crack: '#120d09', wall: '#5e5044', wallHi: '#7f6b56', wallLo: '#3b3028', out: '#0c0906', mist: '#d8b27a', accent: '#ffc45a', terra: 'posts', lampara: 'oli' },
+  maquina: { name: 'Maquinària', floor: '#23292b', floorHi: '#33403f', floorLo: '#171c1e', crack: '#0a0e0f', wall: '#4a5654', wallHi: '#68797a', wallLo: '#2f3837', out: '#07090a', mist: '#a9c4b4', accent: '#ffc45a', terra: 'planxes', lampara: 'oli' },
+  campanar: { name: 'Campanar', floor: '#262c3f', floorHi: '#39425e', floorLo: '#181c2a', crack: '#0b0d15', wall: '#4d5570', wallHi: '#6d7796', wallLo: '#30364a', out: '#06080e', mist: '#a9bcec', accent: '#ffd27a', lampara: 'oli' },
   // La Vetlla: un prat de nit, amb el foc al mig
   vetlla: { name: 'La Vetlla', floor: '#222e2f', floorHi: '#31443c', floorLo: '#161e22', crack: '#0a1012', wall: '#48555a', wallHi: '#677880', wallLo: '#2c363b', out: '#070a0c', mist: '#8fb4cf', accent: '#ffb35a', grass: true },
   fons: { name: 'El fons', floor: '#1c1d2a', floorHi: '#2a2c40', floorLo: '#11121b', crack: '#07070c', wall: '#3a3d55', wallHi: '#565a7c', wallLo: '#23253a', out: '#050509', mist: '#8fa6d8', accent: '#8fb4ff' },
-  geoda: { name: 'Geoda', floor: '#2b2140', floorHi: '#3d2f5a', floorLo: '#1b1529', crack: '#0f0a18', wall: '#56497a', wallHi: '#7765a3', wallLo: '#352c4f', out: '#0a0710', mist: '#b9a3e8', accent: '#d9a0ff', agate: true },
-  brasa: { name: 'Brasa', floor: '#2f2526', floorHi: '#44302c', floorLo: '#1f1718', crack: '#100a0b', wall: '#5a4a4a', wallHi: '#7a5d55', wallLo: '#3a2c2d', out: '#0c0808', mist: '#d98a66', accent: '#ff8a4a' },
+  geoda: { name: 'Geoda', floor: '#2b2140', floorHi: '#3d2f5a', floorLo: '#1b1529', crack: '#0f0a18', wall: '#56497a', wallHi: '#7765a3', wallLo: '#352c4f', out: '#0a0710', mist: '#b9a3e8', accent: '#d9a0ff', lampara: 'cristall', agate: true },
+  brasa: { name: 'Brasa', floor: '#2f2526', floorHi: '#44302c', floorLo: '#1f1718', crack: '#100a0b', wall: '#5a4a4a', wallHi: '#7a5d55', wallLo: '#3a2c2d', out: '#0c0808', mist: '#d98a66', accent: '#ff8a4a', terra: 'brases' },
 };
 
 // Terra de geoda: bandes d'àgata al voltant d'un cor descentrat, vetes clares i dents de cristall al peu de les parets.
@@ -108,14 +108,246 @@ function agate(ctx, t, seed) {
   row(22, (u) => [RW, u * RH, -1, 0]);
 }
 
+// Carreu de paret: cantells escantonats, la cara amb la llum a dalt i a la dreta, i l'ombra al junt de baix
 function block(ctx, x, y, w, h, t, R, seed, face) {
-  const j = () => (R() - 0.5) * 1.1;
-  const P = [[x + j(), y + j(), 1], [x + w + j(), y + j(), 1], [x + w + j(), y + h + j(), 1], [x + j(), y + h + j(), 1]];
-  const pts = curve(P, true, 1.2);
+  const j = () => (R() - 0.5) * 1.3;
+  const q = Math.min(2.2, w * 0.2, h * 0.2);
+  const P = [[x + q + j() * 0.4, y + 0.3], [x + w - q + j() * 0.4, y + 0.3], [x + w - 0.3, y + q + j() * 0.4], [x + w - 0.3, y + h - q + j() * 0.4], [x + w - q + j() * 0.4, y + h - 0.3], [x + q + j() * 0.4, y + h - 0.3], [x + 0.3, y + h - q + j() * 0.4], [x + 0.3, y + q + j() * 0.4]].map((p) => [...p, 1]);
+  const pts = curve(P, true, 1);
   const tone = R();
-  paint(ctx, pts, { fill: tone < 0.4 ? t.wallLo : t.wall, shade: face ? 0.42 : 0.3, light: 0.08, hatch: 0, seed });
-  ink(ctx, pts, { w: 0.5, seed, closed: true, amp: 0.18, alpha: 0.9 });
-  if (R() < 0.14) ink(ctx, curve([[x + w * R(), y + 1], [x + w * R(), y + h * 0.6]], false, 1), { w: 0.3, seed: seed + 1, closed: false, alpha: 0.5 });
+  ctx.fillStyle = t.out;
+  ctx.fillRect(x - 0.4, y - 0.4, w + 0.8, h + 0.8);
+  paint(ctx, pts, { fill: tone < 0.35 ? t.wallLo : t.wall, shade: face ? 0.3 : 0.2, light: 0.05, hatch: 0, seed });
+  ctx.save();
+  trace(ctx, pts, true);
+  ctx.clip();
+  // Ombra de baix i de l'esquerra
+  ctx.fillStyle = 'rgba(8,6,12,0.3)';
+  ctx.beginPath();
+  ctx.moveTo(x - 1, y - 1);
+  ctx.lineTo(x + q * 0.8, y - 1);
+  ctx.lineTo(x + q * 0.9, y + h - (face ? 3.4 : 2.6));
+  ctx.lineTo(x + w + 1, y + h - (face ? 2.6 : 1.8));
+  ctx.lineTo(x + w + 1, y + h + 1);
+  ctx.lineTo(x - 1, y + h + 1);
+  ctx.closePath();
+  ctx.fill();
+  // Cantell il·luminat
+  ctx.strokeStyle = withAlpha(t.wallHi, tone < 0.35 ? 0.4 : 0.75);
+  ctx.lineWidth = 0.7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x + q + w * 0.12, y + 1.1);
+  ctx.lineTo(x + w - q, y + 1.1);
+  ctx.lineTo(x + w - 1.1, y + q + 0.2);
+  ctx.lineTo(x + w - 1.1, y + h * 0.5);
+  ctx.stroke();
+  ctx.restore();
+  ink(ctx, pts, { w: 0.75, seed, closed: true, amp: 0.16, alpha: 0.95 });
+  const crack = R();
+  if (crack < 0.2) ink(ctx, curve([[x + w * (0.3 + crack * 2), y + 1.2, 1], [x + w * (0.36 + crack * 2), y + h * 0.35, 1], [x + w * (0.28 + crack * 2), y + h * 0.62, 1]], false, 1), { w: 0.38, seed: seed + 1, closed: false, alpha: 0.7 });
+  else if (crack > 0.86) {
+    // Un cantell escrostonat
+    ctx.fillStyle = withAlpha(t.wallHi, 0.35);
+    ctx.beginPath();
+    ctx.ellipse(x + w * (0.3 + R() * 0.4), y + h * 0.4, 1.5, 0.8, 0.3, 0, 7);
+    ctx.fill();
+  }
+}
+
+// Terres propis d'algunes zones. Fan servir un atzar a part i colors molt propers al del terra: donen lloc sense embrutar la lectura.
+const TERRES = {
+  // Posts de fusta de paret a paret, amb nusos i claus
+  posts: {
+    instead: true,
+    draw(ctx, t, seed) {
+      const R = rng(seed + 313);
+      let y = 0;
+      for (let row = 0; y < RH; row++) {
+        const h = 15 + R() * 5;
+        const cut = [0, RW * (0.2 + R() * 0.6), RW];
+        for (let k = 0; k < 2; k++) {
+          const x0 = cut[k];
+          const w = cut[k + 1] - x0;
+          ctx.fillStyle = withAlpha(R() < 0.5 ? t.floorHi : t.floorLo, 0.1 + R() * 0.24);
+          ctx.fillRect(x0, y, w, h);
+          for (let i = 0; i < 3; i++) {
+            const yy = y + h * (0.2 + R() * 0.6);
+            const xx = x0 + R() * w * 0.5;
+            ink(ctx, curve([[xx, yy], [xx + w * 0.2, yy + R() - 0.5], [xx + w * (0.3 + R() * 0.2), yy + (R() - 0.5) * 2]], false, 3), { w: 0.4, seed: seed + row * 9 + i, closed: false, color: t.crack, amp: 0.1, passes: 1, alpha: 0.35 });
+          }
+          if (R() < 0.3) ink(ctx, oval(x0 + w * (0.3 + R() * 0.4), y + h * 0.5, 2.2, 1.2, seed + row, 0.1, 10), { w: 0.45, seed: seed + row, closed: true, color: t.crack, amp: 0.1, passes: 1, alpha: 0.5 });
+          for (const nx of [x0 + 2.4, x0 + w - 2.4]) {
+            ctx.fillStyle = withAlpha(t.crack, 0.75);
+            ctx.beginPath();
+            ctx.arc(nx, y + h * 0.5, 0.6, 0, 7);
+            ctx.fill();
+          }
+        }
+        ink(ctx, [[cut[1], y], [cut[1], y + h]], { w: 0.7, seed: seed + row * 3, closed: false, color: t.crack, amp: 0.15, passes: 1, alpha: 0.8 });
+        y += h;
+        ink(ctx, curve([[0, y + 0.8], [RW, y + 0.8]], false, 8), { w: 0.4, seed: seed + row * 5, closed: false, color: t.wallHi, amp: 0.2, passes: 1, alpha: 0.2 });
+        ink(ctx, curve([[0, y], [RW, y]], false, 8), { w: 0.8, seed: seed + row * 5, closed: false, color: t.crack, amp: 0.2, passes: 1, alpha: 0.85 });
+      }
+    },
+  },
+  // Planxes de metall amb reblons i alguna de foradada
+  planxes: {
+    instead: true,
+    draw(ctx, t, seed) {
+      const R = rng(seed + 317);
+      const cw = RW / 3;
+      const ch = RH / 5;
+      for (let gy = 0; gy < 5; gy++) {
+        for (let gx = 0; gx < 3; gx++) {
+          const x = gx * cw;
+          const y = gy * ch;
+          ctx.fillStyle = withAlpha(R() < 0.5 ? t.floorHi : t.floorLo, 0.1 + R() * 0.2);
+          ctx.fillRect(x, y, cw, ch);
+          const P = curve([[x + 0.6, y + 0.6, 1], [x + cw - 0.6, y + 0.6, 1], [x + cw - 0.6, y + ch - 0.6, 1], [x + 0.6, y + ch - 0.6, 1]], true, 4);
+          ink(ctx, P.map((p) => [p[0] + 0.5, p[1] + 0.8]), { w: 0.4, seed: seed + gx + gy * 5, closed: true, color: t.wallHi, amp: 0.1, passes: 1, alpha: 0.2 });
+          ink(ctx, P, { w: 0.7, seed: seed + gx + gy * 5, closed: true, color: t.crack, amp: 0.1, passes: 1, alpha: 0.8 });
+          for (const [bx, by] of [[4, 4], [cw - 4, 4], [4, ch - 4], [cw - 4, ch - 4]]) {
+            ctx.fillStyle = withAlpha(t.crack, 0.8);
+            ctx.beginPath();
+            ctx.arc(x + bx, y + by, 1.1, 0, 7);
+            ctx.fill();
+            ctx.fillStyle = withAlpha(t.wallHi, 0.5);
+            ctx.beginPath();
+            ctx.arc(x + bx + 0.25, y + by - 0.25, 0.5, 0, 7);
+            ctx.fill();
+          }
+          if (R() < 0.22) {
+            for (let i = 0; i < 4; i++) ink(ctx, [[x + cw * 0.28, y + ch * (0.32 + i * 0.12)], [x + cw * 0.72, y + ch * (0.32 + i * 0.12)]], { w: 1.4, seed: seed + i, closed: false, color: t.crack, amp: 0.05, passes: 1, alpha: 0.6 });
+          }
+        }
+      }
+    },
+  },
+  // Bassals quiets amb un reflex, i molsa pels racons
+  bassals: {
+    draw(ctx, t, seed) {
+      const R = rng(seed + 331);
+      for (let i = 0; i < 4; i++) {
+        const x = RW * (0.12 + R() * 0.76);
+        const y = RH * (0.1 + R() * 0.8);
+        const rx = 10 + R() * 12;
+        const P = curve(oval(x, y, rx, rx * 0.5, seed + i * 3, 0.16, 12), true, 1.2);
+        ctx.save();
+        trace(ctx, P, true);
+        ctx.fillStyle = withAlpha(t.floorLo, 0.55);
+        ctx.fill();
+        ctx.clip();
+        glow(ctx, x + rx * 0.2, y + rx * 0.3, rx, t.mist, 0.1);
+        ctx.restore();
+        ink(ctx, P, { w: 0.45, seed: seed + i, closed: true, color: t.crack, amp: 0.15, passes: 1, alpha: 0.55 });
+        ink(ctx, curve([[x - rx * 0.1, y - rx * 0.2], [x + rx * 0.3, y - rx * 0.22], [x + rx * 0.55, y - rx * 0.1]], false, 1), { w: 0.4, seed: seed + i, closed: false, color: t.mist, amp: 0.1, passes: 1, alpha: 0.35 });
+      }
+      for (let i = 0; i < 26; i++) {
+        const side = R();
+        const x = side < 0.35 ? R() * 14 : side < 0.7 ? RW - R() * 14 : R() * RW;
+        const y = side < 0.7 ? R() * RH : RH - R() * 10;
+        ctx.fillStyle = withAlpha(R() < 0.5 ? '#5d7a3c' : '#47603a', 0.32);
+        ctx.beginPath();
+        ctx.ellipse(x, y, 1.5 + R() * 3.4, 1 + R() * 1.8, R() * 3, 0, 7);
+        ctx.fill();
+      }
+    },
+  },
+  // Esquerdes amb el foc a sota
+  brases: {
+    draw(ctx, t, seed) {
+      const R = rng(seed + 337);
+      for (let i = 0; i < 5; i++) {
+        let x = R() * RW;
+        let y = R() * RH;
+        const a = R() * Math.PI * 2;
+        const P = [[x, y]];
+        for (let k = 0; k < 4; k++) {
+          x += Math.cos(a + (R() - 0.5) * 1.5) * (5 + R() * 8);
+          y += Math.sin(a + (R() - 0.5) * 1.5) * (5 + R() * 8);
+          P.push([x, y, 1]);
+        }
+        const pts = curve(P, false, 1);
+        glow(ctx, P[2][0], P[2][1], 20, t.accent, 0.1);
+        ink(ctx, pts, { w: 1.3, seed: seed + i * 5, closed: false, color: t.crack, amp: 0.25, passes: 1, alpha: 0.9 });
+        ink(ctx, pts, { w: 0.5, seed: seed + i * 5, closed: false, color: '#ff7a38', amp: 0.25, passes: 1, alpha: 0.6 });
+      }
+    },
+  },
+};
+
+// Llums de paret: dues a dalt (entre les portes) i dues a cada costat. `paintRoom` les pinta i `render.js` les fa tremolar.
+export function lamps(theme, seed, doors = []) {
+  if (theme.grass || theme.dark) return [];
+  const R = rng(seed + 577);
+  const out = [];
+  for (const x of [RW * 0.17, RW * 0.5, RW * 0.83]) {
+    const px = x + (R() - 0.5) * 8;
+    if (doors.every((d) => Math.abs(d.x - px) > (d.w || 24) / 2 + 9)) out.push({ x: px, y: -9, side: 0 });
+  }
+  if (out.length > 2) out.splice(1, 1);
+  const y = RH * (0.34 + R() * 0.16);
+  out.push({ x: -1.5, y, side: 1 }, { x: RW + 1.5, y: RH * (0.52 + R() * 0.18), side: -1 });
+  return out;
+}
+
+function lamp(ctx, l, t, seed) {
+  ctx.save();
+  // La claror que cau al terra
+  ctx.globalCompositeOperation = 'lighter';
+  const fx = l.x + l.side * 16;
+  const fy = l.side ? l.y + 5 : 13;
+  const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, 46);
+  g.addColorStop(0, withAlpha(t.lamp || t.accent, 0.2));
+  g.addColorStop(0.45, withAlpha(t.lamp || t.accent, 0.07));
+  g.addColorStop(1, withAlpha(t.lamp || t.accent, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(fx - 46, fy - 46, 92, 92);
+  ctx.restore();
+  const x = l.x;
+  const y = l.y;
+  const color = t.lamp || t.accent;
+  const solid = (P, fill, w = 0.8, o = {}) => {
+    const pts = curve(P, true, 0.7);
+    paint(ctx, pts, { fill, shade: 0.2, light: 0.1, hatch: 0, seed, ...o });
+    ink(ctx, pts, { w, seed, closed: true, amp: 0.05 });
+  };
+  if (t.lampara === 'bolet') {
+    // Bolets que fan llum, arrelats al junt
+    for (const [dx, dy, q] of [[-3.4, 1.6, 0.75], [3.2, 0.8, 0.85], [0, -1.6, 1.15]]) {
+      solid([[x + dx - 0.9 * q, y + dy + 5 * q, 1], [x + dx - 0.7 * q, y + dy, 1], [x + dx + 0.7 * q, y + dy, 1], [x + dx + 0.9 * q, y + dy + 5 * q, 1]], '#cfd6b4', 0.7);
+      solid([[x + dx - 3 * q, y + dy + 0.8 * q, 1], [x + dx - 2 * q, y + dy - 2.2 * q], [x + dx + 2 * q, y + dy - 2.2 * q], [x + dx + 3 * q, y + dy + 0.8 * q, 1]], color, 0.8, { shade: 0, light: 0.4 });
+    }
+    return;
+  }
+  if (t.lampara === 'cristall') {
+    // Punxes de cristall que surten de la pedra
+    for (const [dx, h, w, lean] of [[-2.8, 5.6, 1.6, -1.8], [2.9, 5, 1.5, 1.7], [0, 8.4, 2.1, 0.2]]) {
+      solid([[x + dx - w, y + 5, 1], [x + dx - w * 0.8 + lean * 0.5, y + 5 - h * 0.65, 1], [x + dx + lean, y + 5 - h, 1], [x + dx + w * 0.8 + lean * 0.5, y + 5 - h * 0.6, 1], [x + dx + w, y + 5, 1]], color, 0.8, { shade: 0.2, light: 0.35 });
+      ink(ctx, [[x + dx + lean * 0.9, y + 6 - h], [x + dx, y + 3.6]], { w: 0.4, seed: seed + dx, closed: false, color: '#ffffff', alpha: 0.7, amp: 0.05 });
+    }
+    return;
+  }
+  if (t.lampara === 'oli') {
+    // Llum d'oli: vidre rodó dins d'una armadura de llautó
+    ink(ctx, [[x, y - 6.6], [x, y - 4]], { w: 0.9, seed, closed: false, amp: 0.05 });
+    solid([[x - 2.6, y - 2.6, 1], [x, y - 5, 1], [x + 2.6, y - 2.6, 1]], '#a87f42');
+    solid([[x - 2.4, y - 2.6, 1], [x + 2.4, y - 2.6, 1], [x + 3.2, y + 0.4], [x + 2.2, y + 3.4, 1], [x - 2.2, y + 3.4, 1], [x - 3.2, y + 0.4]], color, 0.8, { shade: 0, light: 0.3 });
+    solid([[x - 0.9, y + 2.2], [x, y - 1.8, 1], [x + 0.9, y + 2.2]], '#fffaf0', 0.01, { shade: 0, light: 0 });
+    solid([[x - 2.6, y + 3.2, 1], [x + 2.6, y + 3.2, 1], [x + 1.8, y + 5.4, 1], [x - 1.8, y + 5.4, 1]], '#a87f42');
+    return;
+  }
+  // Suport de ferro i la cassoleta
+  ink(ctx, [[x - 2.6, y + 4.6], [x, y + 7.4], [x + 2.6, y + 4.6]], { w: 1.1, seed, closed: false, alpha: 1, amp: 0.05 });
+  const cup = curve([[x - 3.2, y + 2, 1], [x + 3.2, y + 2, 1], [x + 2, y + 5, 1], [x - 2, y + 5, 1]], true, 0.8);
+  paint(ctx, cup, { fill: '#3a3a44', shade: 0.4, light: 0.15, hatch: 0, seed });
+  ink(ctx, cup, { w: 0.8, seed, closed: true, amp: 0.05 });
+  // Flama
+  const f = (k) => curve([[x - 2.4 * k, y + 1.6], [x - 1.8 * k, y - 1.8 * k], [x + 0.2, y - 5.8 * k, 1], [x + 1.9 * k, y - 1.6 * k], [x + 2.4 * k, y + 1.6]], true, 0.6);
+  paint(ctx, f(1), { fill: t.lamp || t.accent, shade: 0, light: 0, hatch: 0, seed });
+  ink(ctx, f(1), { w: 0.7, seed: seed + 3, closed: true, amp: 0.05 });
+  paint(ctx, f(0.5), { fill: '#fffaf0', shade: 0, light: 0, hatch: 0, seed });
 }
 
 // Prat: mates d'herba a tinta, més espesses a les vores, i terra cremada al voltant del foc
@@ -198,7 +430,9 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
   const rows = 8;
   const cw = RW / cols;
   const ch = RH / rows;
-  for (let gy = 0; gy < rows; gy++) {
+  const own = TERRES[t.terra];
+  if (own && own.instead) own.draw(ctx, t, seed);
+  for (let gy = 0; gy < (own && own.instead ? 0 : rows); gy++) {
     for (let gx = 0; gx < cols; gx++) {
       if (R() < 0.72) continue;
       const cx = (gx + 0.5) * cw + (R() - 0.5) * cw * 0.5;
@@ -227,7 +461,9 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
       const len = Math.floor(pts.length * (0.3 + R() * 0.35));
       const part = [];
       for (let k = 0; k < len; k++) part.push(pts[(a0 + k) % pts.length]);
-      ink(ctx, part, { w: 0.4, seed: seed + gx * 7 + gy * 13, closed: false, color: t.crack, amp: 0.25, passes: 1, alpha: 0.55 });
+      // El junt: la línia fosca i, just a sota, el cantell que agafa llum
+      ink(ctx, part.map((p) => [p[0] + 0.35, p[1] + 0.75]), { w: 0.5, seed: seed + gx * 7 + gy * 13, closed: false, color: t.wallHi, amp: 0.25, passes: 1, alpha: 0.22 });
+      ink(ctx, part, { w: 0.6, seed: seed + gx * 7 + gy * 13, closed: false, color: t.crack, amp: 0.25, passes: 1, alpha: 0.75 });
     }
   }
   // Esquerdes fines i pedretes
@@ -250,6 +486,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
     ctx.ellipse(R() * RW, R() * RH, 0.4 + R() * 0.7, 0.3 + R() * 0.5, R() * 3, 0, 7);
     ctx.fill();
   }
+  if (own && !own.instead) own.draw(ctx, t, seed);
   if (t.agate) agate(ctx, t, seed);
   if (t.grass) meadow(ctx, t, seed);
   // Ombra de les parets cap endins
@@ -291,7 +528,6 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
   }
   // Superior: dues filades de carreus vistes de cara
   const doors = o.doors || [];
-  const inDoor = (a, b) => doors.some((d) => a < d.x + d.w / 2 && b > d.x - d.w / 2);
   for (let row = 0; row < 2; row++) {
     x = row ? -6 : 0;
     const yy = -WALL_TOP + row * 11;
@@ -299,8 +535,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
       const w = 22 + R() * 18;
       const x0 = Math.max(0, x);
       const x1 = Math.min(RW, x + w);
-      if (x1 > x0 && !inDoor(x0, x1)) block(ctx, x0, yy, x1 - x0, 11, t, R, seed + 800 + k++, true);
-      else R();
+      if (x1 > x0) block(ctx, x0, yy, x1 - x0, 11, t, R, seed + 800 + k++, true);
       x += w;
     }
   }
@@ -310,6 +545,7 @@ export function paintRoom(ctx, theme, seed = 1, o = {}) {
   g.addColorStop(1, 'rgba(5,4,8,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, RW, 7);
+  lamps(t, seed, doors).forEach((l, i) => lamp(ctx, l, t, seed + 900 + i * 7));
   ctx.restore();
 }
 
