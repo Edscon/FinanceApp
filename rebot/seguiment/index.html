@@ -100,10 +100,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-4">Ara: fase 4, herois: nivell propi i més personatges</a></span>
-      <span>3 de 14 fases fetes · versió 0.004</span>
+      <span><a href="#fase-5">Ara: fase 5, herois nous i dibuix repassat</a></span>
+      <span>4 de 15 fases fetes · versió 0.005</span>
     </div>
-    <div class="barra"><i style="width:21.428571428571427%"></i><b style="width:7.142857142857142%"></b></div>
+    <div class="barra"><i style="width:26.666666666666668%"></i><b style="width:6.666666666666667%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -254,27 +254,69 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-4">
+    <li class="fase fet" id="fase-4">
       <div class="cap">
         <span class="num">4</span>
-        <h3>Herois: nivell propi i més personatges</h3>
+        <h3>Herois: nivell propi</h3>
         <span class="versio">v0.005</span>
+        <span class="estat">Fet</span>
+      </div>
+      <p class="resum">Que cada heroi creixi pel seu compte, a més de les millores del campament.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
+      <ul class="fet">
+        <li>Cada heroi té el seu nivell, de l'1 al 10. Puja amb l'experiència de les partides jugades amb ell: sales superades, enemics vençuts i caps finals. A més fondària, més experiència.</li>
+        <li>Cada nivell dona alguna cosa: tres punts d'atac, tres rangs de l'habilitat, dos avantatges propis de l'heroi i, al nivell 10, un cor més.</li>
+        <li>L'habilitat de cada heroi millora en tres rangs. Fanaler: en clavar-se colpeja al voltant i, al final, atordeix. Guilla: gira sense perdre velocitat, dos cops per llançament, i cada gir compta com un rebot. Arna: l'aleteig compta com un rebot, travessa un enemic més i, al final, en té dos per llançament. Roc: el terratrèmol fa més mal, arriba més lluny i, al final, atordeix.</li>
+        <li>Al campament, la targeta de cada heroi ensenya el nivell, la barra d'experiència, el que ja té i el que guanyarà al nivell següent.</li>
+        <li>Al final de cada partida es veu l'experiència guanyada i, si l'heroi puja de nivell, què ha guanyat.</li>
+        <li>El nivell global es manté: les millores del campament continuen valent per a tots els herois.</li>
+        <li>Joc una mica més difícil, per compensar: els enemics tenen un 20 % més de vida i hi ha un enemic més a cada sala de combat (tret de la primera). Mesurat amb bots de nivell mitjà i sense millores: amb el Fanaler de nivell 1 guanyen 9 partides de 50; amb el de nivell 10, 30 de 50.</li>
+        <li>Corregit: a les targetes d'heroi, els cors i l'atac quedaven massa separats des de la versió 0.003.</li>
+        <li>Proves passades: 19 proves de regles (3 de noves), 38 recorreguts automàtics al navegador (3 de nous per a aquesta fase), la prova del joc dins l'APK i partides de bots amb els quatre herois.</li>
+        <li>Versió 0.005: l'APK (379 KB) és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/58-herois-nivells.jpg" alt="Cada heroi amb el seu nivell i el que ve" loading="lazy">
+          <figcaption>Cada heroi amb el seu nivell i el que ve</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/59-final-experiencia.jpg" alt="Final de partida: experiència i pujada de nivell" loading="lazy">
+          <figcaption>Final de partida: experiència i pujada de nivell</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/60-clavada.jpg" alt="Clavada millorada: colpeja al voltant" loading="lazy">
+          <figcaption>Clavada millorada: colpeja al voltant</figcaption>
+        </figure>
+      </div>
+      </details>
+    </li>
+    <li class="fase en_curs" id="fase-5">
+      <div class="cap">
+        <span class="num">5</span>
+        <h3>Herois nous i dibuix repassat</h3>
+        <span class="versio">v0.006</span>
         <span class="estat">En curs</span>
       </div>
-      <p class="resum">Que cada heroi creixi pel seu compte i que triar-ne un canviï de debò la partida.</p>
+      <p class="resum">Més personatges jugables, i un dibuix amb més personalitat per als que ja hi ha.</p>
+      <p class="etq">Fet</p>
+      <ul class="fet">
+        <li>El camí de nivells ja està preparat per a herois nous: cadascun només ha de definir els seus tres rangs d'habilitat i els seus dos avantatges.</li>
+      </ul>
       <p class="etq">Falta</p>
       <ul class="falta">
-        <li>Nivell propi de cada heroi: puja jugant amb ell i en millora les estadístiques i l'habilitat. Es manté, a més, el nivell global de millores del campament.</li>
-        <li>Repàs del dibuix dels quatre herois actuals i retrat il·lustrat de cadascun.</li>
-        <li>Herois nous, amb habilitat i manera de jugar pròpies.</li>
+        <li>Repàs del dibuix dels quatre herois actuals, un per un, començant pel Fanaler.</li>
+        <li>Retrat il·lustrat de cada heroi per al campament i per al final de partida.</li>
+        <li>Dos herois nous, amb habilitat i manera de jugar pròpies.</li>
         <li>Mestria: reptes de cada heroi que obren variants de l'habilitat.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-5">
+    <li class="fase pendent" id="fase-6">
       <div class="cap">
-        <span class="num">5</span>
+        <span class="num">6</span>
         <h3>Més enemics</h3>
-        <span class="versio">v0.006</span>
+        <span class="versio">v0.007</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Dos enemics nous per zona, amb intencions que obliguin a jugar diferent.</p>
@@ -284,11 +326,11 @@
         <li>Intencions encara més fàcils de llegir d'un cop d'ull.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-6">
+    <li class="fase pendent" id="fase-7">
       <div class="cap">
-        <span class="num">6</span>
+        <span class="num">7</span>
         <h3>Sales amb més varietat</h3>
-        <span class="versio">v0.007</span>
+        <span class="versio">v0.008</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que dues sales seguides no s'assemblin.</p>
@@ -298,11 +340,11 @@
         <li>Sales de repte amb premi i algun secret.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-7">
+    <li class="fase pendent" id="fase-8">
       <div class="cap">
-        <span class="num">7</span>
+        <span class="num">8</span>
         <h3>Relíquies i combinacions</h3>
-        <span class="versio">v0.008</span>
+        <span class="versio">v0.009</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Més maneres de construir una partida, i que les combinacions es notin.</p>
@@ -312,11 +354,11 @@
         <li>Conjunts que es potencien entre ells i una raresa llegendària.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-8">
+    <li class="fase pendent" id="fase-9">
       <div class="cap">
-        <span class="num">8</span>
+        <span class="num">9</span>
         <h3>Quarta zona i caps amb fases</h3>
-        <span class="versio">v0.009</span>
+        <span class="versio">v0.010</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Més recorregut i combats finals més memorables.</p>
@@ -327,11 +369,11 @@
         <li>Els caps es dissenyen amb atacs que s'aprenen i moments clars per pegar-los (vegeu l'última fase).</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-9">
+    <li class="fase pendent" id="fase-10">
       <div class="cap">
-        <span class="num">9</span>
+        <span class="num">10</span>
         <h3>Progressió a llarg termini</h3>
-        <span class="versio">v0.010</span>
+        <span class="versio">v0.011</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Motius per tornar-hi després de la primera victòria.</p>
@@ -342,11 +384,11 @@
         <li>Més millores permanents.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-10">
+    <li class="fase pendent" id="fase-11">
       <div class="cap">
-        <span class="num">10</span>
+        <span class="num">11</span>
         <h3>Primera partida i tutorial</h3>
-        <span class="versio">v0.011</span>
+        <span class="versio">v0.012</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que algú que no ha jugat mai ho entengui sense llegir.</p>
@@ -356,11 +398,11 @@
         <li>Primera partida una mica més amable.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-11">
+    <li class="fase pendent" id="fase-12">
       <div class="cap">
-        <span class="num">11</span>
+        <span class="num">12</span>
         <h3>So i música</h3>
-        <span class="versio">v0.012</span>
+        <span class="versio">v0.013</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Una banda sonora pròpia per a cada zona i efectes amb més cos.</p>
@@ -370,11 +412,11 @@
         <li>So d'ambient a cada zona.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-12">
+    <li class="fase pendent" id="fase-13">
       <div class="cap">
-        <span class="num">12</span>
+        <span class="num">13</span>
         <h3>Idiomes i accessibilitat</h3>
-        <span class="versio">v0.013</span>
+        <span class="versio">v0.014</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que el pugui jugar més gent i més còmodament.</p>
@@ -385,11 +427,11 @@
         <li>Opció per reduir o treure el moviment de càmera des del joc (ara només segueix l'ajust del telèfon).</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-13">
+    <li class="fase pendent" id="fase-14">
       <div class="cap">
-        <span class="num">13</span>
+        <span class="num">14</span>
         <h3>Equilibri a fons</h3>
-        <span class="versio">v0.014</span>
+        <span class="versio">v0.015</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Un joc més difícil que ara, però just a cada zona, mesurat amb moltes partides automàtiques.</p>
@@ -398,13 +440,14 @@
         <li>Milers de partides jugades per bots de diferents nivells.</li>
         <li>Corba de dificultat, preus i premis.</li>
         <li>Relíquies massa fortes o massa fluixes.</li>
+        <li>Pes dels nivells d'heroi: amb bots, un heroi de nivell 10 guanya unes tres vegades més partides que un de nivell 1. Cal mesurar-ho a cada fondària.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-14">
+    <li class="fase pendent" id="fase-15">
       <div class="cap">
-        <span class="num">14</span>
+        <span class="num">15</span>
         <h3>Android i publicació</h3>
-        <span class="versio">v0.015</span>
+        <span class="versio">v0.016</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Deixar-lo a punt per sortir.</p>
@@ -417,14 +460,14 @@
     </li>
     <li class="fase viu">
       <div class="cap">
-        <span class="num">15</span>
+        <span class="num">16</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
       <p class="resum">L'última fase, sempre oberta. Quan s'acabin les fases d'aquí dalt, aquesta fase repassa totes les idees i en fa un pla nou de fases, que tornarà a acabar amb una fase com aquesta: el cicle no s'atura. Mentrestant, hi recullo la millora de l'art, l'encàrrec de quan s'acabi el pla, idees i comentaris.</p>
       <p class="etq">Millora de l'art (sempre oberta)</p>
       <ul class="idees">
-        <li>Herois jugables: redibuixar-los amb més detall i personalitat, un per un, començant pel Fanaler.</li>
+        <li>Herois jugables: redibuixar-los amb més detall i personalitat, un per un, començant pel Fanaler. En curs a la fase 5.</li>
         <li>Més herois jugables, cadascun amb una silueta que es reconegui d'un cop d'ull.</li>
         <li>Retrats grans dels herois per al campament i per al final de partida.</li>
         <li>Enemics: repassar els que encara tenen la cara massa dolça (espinós, llot) i fer-los més inquietants.</li>
@@ -432,6 +475,8 @@
         <li>Caps finals: més presència, amb una entrada pròpia.</li>
         <li>Sales: detalls propis de cada zona (arrels, cadenes, brases) sense embrutar el terra.</li>
         <li>Herois en vol: estirar-los en la direcció del llançament i aixafar-los en rebotar, perquè es noti la velocitat.</li>
+        <li>Un efecte propi per a cada rang de l'habilitat, perquè la Clavada III no es vegi igual que la Clavada II.</li>
+        <li>Una insígnia al retrat de l'heroi que canviï amb el nivell.</li>
       </ul>
       <p class="etq">Quan s'acabi el pla: calabossos, dificultat i un segon mode (encàrrec teu)</p>
       <ul class="idees">
@@ -461,6 +506,8 @@
         <li>Al camí del marcador, una icona petita del tipus de cada sala ja visitada.</li>
         <li>Càmera lenta i un petit apropament al darrer cop d'un cap final.</li>
         <li>Un so propi per a cada heroi en llançar-se.</li>
+        <li>Triar entre dos avantatges en alguns nivells de l'heroi, en lloc d'un camí fix.</li>
+        <li>Experiència extra per jugar amb l'heroi que fa més que no toques.</li>
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
@@ -470,9 +517,9 @@
         <li>L'última fase sempre ha de ser aquesta, i el pla es pot editar.</li>
         <li>A la web de seguiment sempre s'ha de veure quina fase està en curs. Aplicat.</li>
         <li>L'art mai és suficient: aquesta fase ha de tenir sempre una part de millora de l'art, amb canvis als personatges, sobretot els jugables, i personatges nous. Aplicat: és el primer bloc d'aquí sota.</li>
-        <li>Nivell propi per a cada heroi, a més del nivell global. Aplicat: és a la fase 4.</li>
+        <li>Nivell propi per a cada heroi, a més del nivell global. Aplicat a la fase 4 (versió 0.005).</li>
         <li>Res d'història de moment.</li>
-        <li>El joc és massa fàcil: ha de ser força més difícil.</li>
+        <li>El joc és massa fàcil: ha de ser força més difícil. Primer pas a la versió 0.005 (enemics amb més vida i un més per sala); la resta, a la fase d'equilibri i als calabossos.</li>
         <li>Calabossos amb un cap final molt més difícil a cada part, amb els enemics i els caps de Moonlighter com a referència.</li>
         <li>Un segon mode diferent del principal. Partida ràpida de cinc minuts, no.</li>
         <li>Primer s'acaba el pla actual; tot això es té en compte quan arribi aquesta fase.</li>
@@ -491,6 +538,8 @@
         <li>22 de desembre: la fase 13 (equilibri) ja no busca deixar el joc com estava: apunta a un joc més difícil. Els caps de la fase 8 es dissenyen amb la mateixa referència.</li>
         <li>22 de desembre: en acabar les 14 fases, l'última fase en genera un pla nou i el loop continua.</li>
         <li>22 de desembre: fase 3 tancada, versió 0.004. L'opció per treure el moviment de càmera passa a la fase 12 (accessibilitat).</li>
+        <li>23 de desembre: fase 4 tancada, versió 0.005. La fase es parteix en dues: el nivell propi ja està fet, i els herois nous i el repàs del dibuix passen a la fase 5. Les versions següents es renumeren.</li>
+        <li>23 de desembre: per compensar els nivells d'heroi, els enemics tenen més vida i n'hi ha un més per sala. La pujada forta de dificultat continua sent cosa de la fase d'equilibri.</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">
@@ -895,7 +944,7 @@
       </ol>
     </div>
   </details>
-  <footer>Actualitzat el 22 de desembre de 2026.</footer>
+  <footer>Actualitzat el 23 de desembre de 2026.</footer>
 </main>
 </body>
 </html>

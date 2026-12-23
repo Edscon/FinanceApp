@@ -1,0 +1,93 @@
+// Captures i comprovacions del nivell propi dels herois: targetes del campament, experiència al final i habilitat millorada.
+// Ús (una captura per crida, segons el paràmetre `captura`):
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nivells&espurnes=120&herois=tots" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=exp&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&exp=150" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=clavada&seed=7&pas=3&sala=hard&nivell=6" 360 760 2
+module.exports = async (page, shot) => {
+  const R = (fn, ...a) => page.evaluate(fn, ...a);
+  const what = new URL(page.url()).searchParams.get('captura');
+  const must = (ok, msg) => {
+    if (!ok) throw new Error(msg);
+  };
+  await page.waitForFunction(() => !document.getElementById('carrega'), null, { timeout: 20000 });
+  await page.waitForTimeout(700);
+
+  if (what === 'nivells') {
+    // Cada heroi té el seu nivell: es veu a la targeta, amb la barra i el que ve
+    await R(() => {
+      const rb = window.rebot;
+      Object.assign(rb.save.xp, { fanaler: 520, guilla: 90, roc: 1710 });
+      rb.camp();
+    });
+    await page.waitForTimeout(700);
+    await page.tap('.pestanya >> nth=0');
+    await page.waitForTimeout(700);
+    const a = await R(() => [...document.querySelectorAll('.carta.heroi')].map((c) => ({
+      nom: c.querySelector('.nom').textContent,
+      nivell: (c.querySelector('.nivell b') || {}).textContent,
+      barra: !!c.querySelector('.nivell .barra'),
+      seguent: (c.querySelector('.seguent') || {}).textContent,
+      habilitat: c.querySelector('.habilitat b').textContent,
+      atac: c.querySelector('.dades').textContent,
+    })));
+    console.log(JSON.stringify(a));
+    const by = Object.fromEntries(a.map((x) => [x.nom, x]));
+    must(by.Fanaler.nivell === 'Nivell 5' && by.Fanaler.habilitat === 'Clavada II' && by.Fanaler.atac.includes('Atac 12') && by.Fanaler.seguent === 'Nivell 6: Clavada III', `Fanaler: ${JSON.stringify(by.Fanaler)}`);
+    must(by.Guilla.nivell === 'Nivell 2' && by.Guilla.barra && by.Guilla.atac.includes('Atac 11'), `Guilla: ${JSON.stringify(by.Guilla)}`);
+    must(by.Arna.nivell === 'Nivell 1' && by.Arna.habilitat === 'Aleteig', `Arna: ${JSON.stringify(by.Arna)}`);
+    must(by.Roc.nivell === 'Nivell 10' && !by.Roc.barra && !by.Roc.seguent && by.Roc.habilitat === 'Terratrèmol IV', `Roc: ${JSON.stringify(by.Roc)}`);
+    await shot('58-herois-nivells.jpg');
+  } else if (what === 'exp') {
+    // En acabar una partida, l'heroi guanya experiència i, si puja de nivell, diu què ha guanyat
+    const before = await R(() => window.rebot.save.xp.fanaler);
+    await R(() => {
+      const rb = window.rebot;
+      rb.manual(true);
+      rb.steps(30);
+      rb.run.kills = 31;
+      rb.g.s.hero.hp = 1;
+      let n = 0;
+      while (rb.g.s.phase !== 'dead' && n++ < 40) {
+        rb.launch(Math.PI / 2, 0.2);
+        rb.steps(1800, (log, s) => s.phase === 'aim' || s.phase === 'dead');
+      }
+      rb.steps(200);
+      rb.manual(false);
+    });
+    await page.waitForTimeout(3200);
+    const a = await R(() => ({
+      xp: window.rebot.save.xp.fanaler,
+      cap: (document.querySelector('.exp .fila span') || {}).textContent,
+      guany: (document.querySelector('.exp .fila b') || {}).textContent,
+      nivell: (document.querySelector('.exp .nivell b') || {}).textContent,
+      puja: [...document.querySelectorAll('.exp .puja b')].map((n) => n.textContent),
+    }));
+    console.log(JSON.stringify(a));
+    must(before === 150 && a.xp > before && a.guany === `+${a.xp - before}`, `l’experiència no s’ha sumat: ${JSON.stringify(a)}`);
+    must(a.cap === 'Fanaler puja al nivell 3' && a.nivell === 'Nivell 3' && a.puja.length === 1 && a.puja[0] === 'Nivell 3: Clavada II', `no ha pujat de nivell: ${JSON.stringify(a)}`);
+    await shot('59-final-experiencia.jpg');
+  } else if (what === 'clavada') {
+    // Fanaler de nivell 6: la clavada colpeja al voltant
+    const a = await R(() => {
+      const rb = window.rebot;
+      rb.manual(true);
+      rb.steps(40);
+      const s = rb.g.s;
+      const rank = s.hero.rank;
+      const atk = s.hero.atk;
+      // Llança cap a l'enemic més proper i es clava just abans de tocar-lo
+      const e = s.enemies.filter((o) => o.alive).sort((p, q) => Math.hypot(p.x - s.hero.x, p.y - s.hero.y) - Math.hypot(q.x - s.hero.x, q.y - s.hero.y))[0];
+      const hp = e.hp;
+      rb.launch(Math.atan2(e.y - s.hero.y, e.x - s.hero.x), 1);
+      rb.steps(600, () => Math.hypot(e.x - s.hero.x, e.y - s.hero.y) < e.r + s.hero.r + 12 || s.phase !== 'flight');
+      const ok = rb.skill(0, 0);
+      rb.steps(4);
+      return { rank, atk, ok, hurt: hp - e.hp, burst: rb.log.includes('burst'), hits: rb.log.filter((t) => t === 'hit').length };
+    });
+    console.log(JSON.stringify(a));
+    must(a.rank === 2 && a.atk === 12, `el nivell no ha entrat a la sala: ${JSON.stringify(a)}`);
+    must(a.ok && a.burst && a.hurt >= 5, `la clavada no ha colpejat: ${JSON.stringify(a)}`);
+    await page.waitForTimeout(120);
+    await shot('60-clavada.jpg');
+  } else throw new Error('captura desconeguda: ' + what);
+};

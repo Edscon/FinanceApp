@@ -5,6 +5,7 @@ import { RELIC, RARITY } from './relics.js';
 import { SPRITES } from './art.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
+import { gains } from './herois.js';
 import * as A from './audio.js';
 
 const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c'];
@@ -329,13 +330,29 @@ function heroCard(c, id) {
   ic.append(spriteEl(h.sprite, 62));
   if (!owned) ic.append(iconEl('lock', 24));
   const tx = el('div', 'tx');
-  const stats = el('div', 'xifres');
+  // El nivell propi de l'heroi: el que ja ha guanyat i el que ve
+  const lv = META.heroLevel(save, id);
+  const gn = gains(id, lv.level);
+  const stats = el('div', 'dades');
   const hearts = el('span', 'cors');
-  for (let i = 0; i < h.hp / 2; i++) hearts.append(iconEl('heart', 13));
-  stats.append(hearts, el('span', null, `Atac ${h.atk}`), el('span', null, h.speed > 1 ? 'Ràpida' : h.speed < 1 ? 'Lent' : ''));
+  for (let i = 0; i < (h.hp + gn.hp) / 2; i++) hearts.append(iconEl('heart', 13));
+  stats.append(hearts, el('span', null, `Atac ${h.atk + gn.atk}`), el('span', null, h.speed > 1 ? 'Ràpida' : h.speed < 1 ? 'Lent' : ''));
   const skill = el('div', 'habilitat');
-  skill.append(el('b', null, h.skillName), ` ${h.skillDesc}`);
-  tx.append(el('div', 'nom', h.name), stats, el('div', 'desc', h.desc), skill);
+  skill.append(el('b', null, `${h.skillName}${['', ' II', ' III', ' IV'][gn.rank]}`), ` ${h.skillDesc}${gn.rank ? ` ${h.ranks[gn.rank - 1].now}` : ''}`);
+  tx.append(el('div', 'nom', h.name));
+  if (owned) tx.append(levelRow(lv));
+  tx.append(stats, el('div', 'desc', h.desc), skill);
+  for (const p of gn.mods) {
+    const perk = el('div', 'habilitat');
+    perk.append(el('b', null, p.name), ` ${p.desc}`);
+    tx.append(perk);
+  }
+  const next = owned ? META.heroNext(save, id) : null;
+  if (next) {
+    const nx = el('div', 'seguent');
+    nx.append(`Nivell ${next.level}: `, el('b', null, next.title));
+    tx.append(nx);
+  }
   const side = el('div', 'costat');
   if (picked) side.append(iconEl('check', 22), el('span', 'estat', 'Triat'));
   else if (owned) side.append(el('span', 'estat tria', 'Tria'));
@@ -353,6 +370,23 @@ function heroCard(c, id) {
     hubRefresh(owned ? null : id);
   });
   return card;
+}
+
+// Nivell d'un heroi amb la barra d'experiència. `from`: fracció des d'on s'omple (per animar-la).
+function levelRow(lv, from = null) {
+  const row = el('div', 'nivell');
+  row.append(el('b', null, `Nivell ${lv.level}`));
+  if (lv.need === null) row.append(el('span', null, 'màxim'));
+  else {
+    const bar = el('div', 'barra');
+    const fill = el('i');
+    const to = lv.into / lv.need;
+    fill.style.width = `${Math.round((from ?? to) * 100)}%`;
+    if (from !== null) setTimeout(() => { fill.style.width = `${Math.round(to * 100)}%`; }, 500);
+    bar.append(fill);
+    row.append(bar, el('span', null, `${lv.into}/${lv.need}`));
+  }
+  return row;
 }
 
 function upgradeCard(c, u) {
@@ -632,7 +666,8 @@ export function settings(o) {
 
 // Final de partida: l'heroi, fins on has arribat, les xifres i les espurnes.
 // `path` = { zones: [noms], len, zone, step }; `stats` = [[xifra, etiqueta]]
-export function ending({ won, title, sub, note, hero, path, stats, relics, sparks, tip, onAgain, onDone }) {
+// xp: { name, xp, from, to, ups, next } — l'experiència que ha guanyat l'heroi i els nivells que ha pujat
+export function ending({ won, title, sub, note, hero, path, stats, relics, xp, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
   if (hero) {
     const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
@@ -670,6 +705,25 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, spark
     const rr = el('div', 'reliquies');
     for (const id of relics) rr.append(iconEl(id, 26));
     box.append(rr);
+  }
+  if (xp) {
+    const ex = el('div', 'exp');
+    const head = el('div', 'fila');
+    const up = xp.to.level > xp.from.level;
+    head.append(el('span', null, up ? `${xp.name} puja al nivell ${xp.to.level}` : `Experiència de ${xp.name}`), el('b', null, `+${xp.xp}`));
+    if (up) setTimeout(() => ex.isConnected && A.play('buy'), 900);
+    ex.append(head, levelRow(xp.to, up || xp.from.need === null ? 0 : xp.from.into / xp.from.need));
+    for (const u of xp.ups) {
+      const up = el('p', 'puja');
+      up.append(el('b', null, `Nivell ${u.level}: ${u.title}`), u.desc ? ` ${u.desc}` : '');
+      ex.append(up);
+    }
+    if (!xp.ups.length && xp.next) {
+      const nx = el('p', 'seguent');
+      nx.append(`Nivell ${xp.next.level}: `, el('b', null, xp.next.title));
+      ex.append(nx);
+    }
+    box.append(ex);
   }
   const sp = el('div', 'fila espurnes');
   const num = el('span', null, '+0');

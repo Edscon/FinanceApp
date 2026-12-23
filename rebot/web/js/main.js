@@ -3,6 +3,7 @@ import { createRoom, step, launch, brake, skill, preview, applyMods, heal, DT, P
 import * as SIM from './sim.js';
 import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality } from './render.js';
 import * as FX from './fx.js';
+import { gains } from './herois.js';
 import { PAL, INK, sprite, SPRITES, BOIL } from './art.js';
 import { ENEMIES, PROPS, HEROES, TIPS } from './data.js';
 import * as RUN from './run.js';
@@ -71,14 +72,15 @@ const CAMP_PROPS = [['cartell', 0.325, 0.1], ['tenda', 0.21, 0.3], ['caixes', 0.
 function campRoom() {
   const h = HEROES[save.hero];
   const m = META.metaOf(save);
-  const hp = h.hp + m.hp * 2;
+  const gn = gains(save.hero, META.heroLevel(save, save.hero).level);
+  const hp = h.hp + m.hp * 2 + gn.hp;
   const friends = save.heroes.filter((id) => id !== save.hero);
   const s = createRoom({
     kind: 'camp',
     seed: 4242,
     start: CAMP.start.slice(),
-    hero: { type: save.hero, hp, maxHp: hp, atk: h.atk + m.atk, speed: h.speed },
-    mods: computeMods([], h.mods, { add: { aim: m.aim } }),
+    hero: { type: save.hero, hp, maxHp: hp, atk: h.atk + m.atk + gn.atk, speed: h.speed, rank: gn.rank },
+    mods: computeMods([], h.mods, ...gn.mods, { add: { aim: m.aim } }),
     doors: [{ x: RW / 2, kind: 'next' }],
     props: [
       ...CAMP_PROPS.map(([type, fx, fy]) => ({ type, x: at(fx, fy)[0], y: at(fx, fy)[1] })),
@@ -228,7 +230,7 @@ function startRun() {
   g.mode = 'run';
   g.leaving = false;
   paused = false;
-  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level);
+  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level);
   let kind = 'combat';
   if (test) {
     // Paràmetres per a proves: ?zona=2&pas=3&sala=botiga&reliquies=pedra,molla&or=80&hp=3
@@ -396,6 +398,8 @@ function finish(won, quit = false) {
   const sparks = RUN.payout(run);
   const opened = META.opens(save, run);
   META.bankRun(save, run, sparks);
+  // L'heroi amb què has jugat guanya experiència, fins i tot si has caigut
+  const xp = META.bankXp(save, run);
   SAVE.store(save);
   UI.ending({
     won,
@@ -411,6 +415,7 @@ function finish(won, quit = false) {
       [run.earned, 'or'],
     ],
     relics: run.relics,
+    xp: { name: HEROES[run.hero].name, ...xp, next: META.heroNext(save, run.hero) },
     sparks,
     tip: META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
     onDone: () => openCamp(sparks),
@@ -1119,6 +1124,9 @@ async function boot() {
     save.hero = q.get('heroi');
   }
   if (q.get('millores') === 'max') for (const u of META.UPGRADES) save.up[u.id] = u.cost.length;
+  // ?nivell=6 posa l'heroi triat a aquest nivell; ?exp=120 li dona aquesta experiència
+  if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
+  if (q.get('exp')) save.xp[save.hero] = +q.get('exp');
   if (q.get('fondaria')) {
     save.depth = Math.min(RUN.MAX_LEVEL, Math.max(save.depth, +q.get('obertes') || +q.get('fondaria')));
     save.level = Math.min(save.depth, +q.get('fondaria'));

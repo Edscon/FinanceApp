@@ -87,6 +87,7 @@ export function createRoom(spec) {
       maxHp: hs.maxHp ?? base.hp,
       atk: hs.atk ?? base.atk,
       speed: hs.speed ?? base.speed,
+      rank: hs.rank || 0, // rang de l'habilitat (0 a 3), segons el nivell de l'heroi
       braking: false,
       face: 1,
     },
@@ -182,18 +183,30 @@ export function launch(s, ang, power) {
   return true;
 }
 
+// El que el rang de l'habilitat hi afegeix (vegeu `ranks` a data.js); buit al rang 0
+const rankOf = (h) => {
+  const R = HEROES[h.type].ranks;
+  return (h.rank > 0 && R && R[Math.min(h.rank, R.length) - 1]) || {};
+};
+
 export function brake(s) {
-  if (s.phase !== 'flight' || s.hero.braking) return false;
-  s.hero.braking = true;
+  const h = s.hero;
+  if (s.phase !== 'flight' || h.braking) return false;
+  h.braking = true;
   s.shot.braked = true;
-  emit(s, { t: 'brake', x: s.hero.x, y: s.hero.y });
-  if (s.mods.brakeBurst > 0 && !s.shot.used) burst(s, s.hero.x, s.hero.y, 36, s.mods.brakeBurst, 'tro');
+  emit(s, { t: 'brake', x: h.x, y: h.y });
+  if (!s.shot.used) {
+    if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
+    // Clavada millorada: en aturar-se, colpeja al voltant; com més rebots, més fort
+    const k = rankOf(h);
+    if (k.burst && (HEROES[h.type].skill || 'clavada') === 'clavada') burst(s, h.x, h.y, k.burstR, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * k.burst)), 'clavada', k.stun);
+  }
   s.shot.used = true;
   return true;
 }
 
 // Habilitat de l'heroi: el que passa quan el jugador toca la pantalla en ple vol.
-// (tx, ty) és el punt tocat; només la Guilla el fa servir. Una vegada per llançament.
+// (tx, ty) és el punt tocat; només la Guilla el fa servir. Una vegada per llançament (dues amb alguns rangs).
 export function skill(s, tx, ty) {
   const h = s.hero;
   const kind = HEROES[h.type].skill || 'clavada';
@@ -202,29 +215,34 @@ export function skill(s, tx, ty) {
   const sp = hyp(h.vx, h.vy);
   if (sp < P.stopV) return false;
   const full = P.v0 * h.speed;
+  const k = rankOf(h);
   if (kind === 'gir') {
     // Gira cap al punt tocat sense perdre gaire velocitat
     const dx = tx - h.x;
     const dy = ty - h.y;
     const d = hyp(dx, dy);
     if (d < 4) return false;
-    const v = Math.max(sp, full * 0.55);
+    const v = Math.max(sp, full * (k.keep || 0.55));
     h.vx = (dx / d) * v;
     h.vy = (dy / d) * v;
     if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
+    if (k.combo) s.shot.rebots += k.combo;
   } else if (kind === 'aleteig') {
     // Torna a agafar embranzida en la mateixa direcció
-    const v = Math.max(sp, full * 0.9);
+    const v = Math.max(sp, full * (k.keep || 0.9));
     h.vx *= v / sp;
     h.vy *= v / sp;
+    if (k.pierce) s.shot.pierce += k.pierce;
+    if (k.combo) s.shot.rebots += k.combo;
   } else if (kind === 'terratremol') {
     // S'atura en sec i colpeja al voltant; com més rebots, més fort
     h.braking = true;
     s.shot.braked = true;
   }
-  s.shot.used = true;
+  s.shot.uses = (s.shot.uses || 0) + 1;
+  s.shot.used = s.shot.uses >= (k.uses || 1);
   emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx) });
-  if (kind === 'terratremol') burst(s, h.x, h.y, HEROES[h.type].quakeR || 38, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * (HEROES[h.type].quake || 1))), 'roc');
+  if (kind === 'terratremol') burst(s, h.x, h.y, k.quakeR || HEROES[h.type].quakeR || 38, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * (k.quake || HEROES[h.type].quake || 1))), 'roc', k.stun);
   if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
   return true;
 }
@@ -426,7 +444,8 @@ export function heal(s, n) {
 }
 
 // Ona que fa mal a tots els enemics d'un radi
-function burst(s, x, y, r, dmg, what) {
+// `stun`: torns que queden atordits els enemics lleugers que toca
+function burst(s, x, y, r, dmg, what, stun = 0) {
   emit(s, { t: 'burst', x, y, r, what });
   const push = s.phase === 'flight' ? 110 : 0; // fora del vol ningú no es mou
   for (const e of s.enemies.slice()) {
@@ -438,6 +457,7 @@ function burst(s, x, y, r, dmg, what) {
     e.vx += (nx * push) / e.mass;
     e.vy += (ny * push) / e.mass;
     hurt(s, e, dmg, what, -nx, -ny);
+    if (stun && e.alive && e.mass < P.stunMass) e.stun = Math.max(e.stun, stun);
   }
 }
 

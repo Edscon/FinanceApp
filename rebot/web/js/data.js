@@ -2,14 +2,55 @@
 
 // skill: què fa quan toques la pantalla en ple vol. mods: avantatges propis (com una relíquia).
 // cost: espurnes per desbloquejar-lo.
+// ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.004';
+export const VERSION = '0.005';
 
 export const HEROES = {
-  fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.' },
-  guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 4, atk: 10, speed: 1.1, cost: 80, trail: '#ffb27a', skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.05 } }, desc: 'Ràpida i fràgil. Cada rebot suma un 20 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.' },
-  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 11, speed: 1, cost: 150, trail: '#cfc8e4', skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1 } }, desc: 'Travessa el primer enemic que toca.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.' },
-  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 6, atk: 10, speed: 0.9, quake: 0.4, quakeR: 32, cost: 250, trail: '#d8d2c6', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.5, bonk: 1.5 } }, desc: 'Lent i pesant. Empeny fort i estampar fa més mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.' },
+  fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
+    ranks: [
+      { desc: 'En clavar-te, colpeges al voltant amb el 35 % de l’atac.', now: 'En clavar-te, colpeges al voltant (35 % de l’atac).', burst: 0.35, burstR: 22 },
+      { desc: 'El cop de la clavada puja al 50 % i arriba més lluny.', now: 'En clavar-te, colpeges al voltant (50 % de l’atac).', burst: 0.5, burstR: 26 },
+      { desc: 'El cop de la clavada fa el 65 % i atordeix un torn.', now: 'En clavar-te, colpeges al voltant (65 % de l’atac) i atordeixes un torn.', burst: 0.65, burstR: 30, stun: 1 },
+    ],
+    perks: [
+      { name: 'Ull de fanal', desc: 'La punteria és més llarga i mostra un rebot més.', add: { aim: 1 } },
+      { name: 'Primer cop', desc: 'El primer cop de cada llançament fa un 25 % més de mal.', mul: { first: 1.25 } },
+    ],
+  },
+  guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 4, atk: 10, speed: 1.1, cost: 80, trail: '#ffb27a', skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.05 } }, desc: 'Ràpida i fràgil. Cada rebot suma un 20 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.',
+    ranks: [
+      { desc: 'El gir conserva més velocitat.', now: 'El gir conserva més velocitat.', keep: 0.75 },
+      { desc: 'Dos girs per llançament.', now: 'Dos girs per llançament, amb més velocitat.', keep: 0.75, uses: 2 },
+      { desc: 'El gir no perd velocitat i compta com un rebot.', now: 'Dos girs per llançament, sense perdre velocitat. Cada gir compta com un rebot.', keep: 1, uses: 2, combo: 1 },
+    ],
+    perks: [
+      { name: 'Ratxa', desc: 'Cada rebot suma un 3 % més de mal.', add: { comboStep: 0.03 } },
+      { name: 'Cames lleugeres', desc: 'Surt un 6 % més ràpid.', mul: { speed: 1.06 } },
+    ],
+  },
+  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 11, speed: 1, cost: 150, trail: '#cfc8e4', skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1 } }, desc: 'Travessa el primer enemic que toca.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.',
+    ranks: [
+      { desc: 'L’aleteig torna a tota velocitat i compta com un rebot.', now: 'L’aleteig torna a tota velocitat i compta com un rebot.', keep: 1, combo: 1 },
+      { desc: 'L’aleteig et deixa travessar un enemic més.', now: 'L’aleteig torna a tota velocitat, compta com un rebot i travessa un enemic més.', keep: 1, combo: 1, pierce: 1 },
+      { desc: 'Dos aleteigs per llançament.', now: 'Dos aleteigs per llançament, a tota velocitat. Cadascun compta com un rebot i travessa un enemic més.', keep: 1, combo: 1, pierce: 1, uses: 2 },
+    ],
+    perks: [
+      { name: 'Ales fines', desc: 'Llisca un 10 % més lluny.', mul: { decel: 0.9 } },
+      { name: 'Vol net', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
+    ],
+  },
+  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 6, atk: 10, speed: 0.9, quake: 0.4, quakeR: 32, cost: 250, trail: '#d8d2c6', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.5, bonk: 1.5 } }, desc: 'Lent i pesant. Empeny fort i estampar fa més mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.',
+    ranks: [
+      { desc: 'El terratrèmol fa el 50 % de l’atac i arriba més lluny.', now: 'El terratrèmol fa el 50 % de l’atac.', quake: 0.5, quakeR: 34 },
+      { desc: 'El terratrèmol fa el 60 % i arriba més lluny.', now: 'El terratrèmol fa el 60 % de l’atac.', quake: 0.6, quakeR: 36 },
+      { desc: 'El terratrèmol fa el 70 % i atordeix un torn.', now: 'El terratrèmol fa el 70 % de l’atac i atordeix un torn.', quake: 0.7, quakeR: 38, stun: 1 },
+    ],
+    perks: [
+      { name: 'Espatlla', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
+      { name: 'Cop de mall', desc: 'Estampar fa un 30 % més de mal.', mul: { bonk: 1.3 } },
+    ],
+  },
 };
 
 // mass: com costa d'empènyer. gold: monedes que deixa [mín, màx].

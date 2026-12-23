@@ -1,6 +1,7 @@
 // meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
 import { MAX_LEVEL, RULES, levelPlus } from './run.js';
+import { HERO_MAX, XP_MAX, levelOf as heroLevelOf, rewardAt, xpOf, xpForLevel } from './herois.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 export const UPGRADES = [
@@ -18,7 +19,8 @@ export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
   // depth: fondària més alta oberta; level: la triada per a la propera partida
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0 }, opts: { so: true, musica: true, vibra: true } };
+  // xp: experiència de cada heroi (el seu nivell propi)
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0 }, opts: { so: true, musica: true, vibra: true } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -33,6 +35,10 @@ export function normalize(raw) {
   }
   for (const id of Array.isArray(raw.heroes) ? raw.heroes : []) if (HEROES[id] && !s.heroes.includes(id)) s.heroes.push(id);
   if (s.heroes.includes(raw.hero)) s.hero = raw.hero;
+  for (const id of HERO_IDS) {
+    const xp = Math.min(XP_MAX, num(raw.xp && raw.xp[id]));
+    if (xp) s.xp[id] = xp;
+  }
   s.depth = Math.min(MAX_LEVEL, num(raw.depth));
   s.level = Math.min(s.depth, num(raw.level));
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
@@ -66,6 +72,30 @@ export function pickHero(save, id) {
   save.hero = id;
   return true;
 }
+
+// Nivell propi d'un heroi: { level, into, need } (need és null al nivell màxim)
+export const heroLevel = (save, id) => heroLevelOf(save.xp[id] || 0);
+// El que donarà el nivell següent, o null al màxim
+export const heroNext = (save, id) => {
+  const { level } = heroLevel(save, id);
+  return level < HERO_MAX ? { level: level + 1, ...rewardAt(id, level + 1) } : null;
+};
+
+// Suma a l'heroi l'experiència de la partida.
+// Retorna { xp, from, to, ups }: el nivell d'abans i el de després, i el que ha guanyat a cada nivell pujat.
+export function bankXp(save, run) {
+  const from = heroLevel(save, run.hero);
+  const xp = xpOf(run);
+  save.xp[run.hero] = Math.min(XP_MAX, (save.xp[run.hero] || 0) + xp);
+  const to = heroLevel(save, run.hero);
+  const ups = [];
+  for (let l = from.level + 1; l <= to.level; l++) ups.push({ level: l, ...rewardAt(run.hero, l) });
+  return { xp, from, to, ups };
+}
+// Per a proves: posa un heroi a un nivell
+export const setHeroLevel = (save, id, level) => {
+  save.xp[id] = xpForLevel(Math.max(1, Math.min(HERO_MAX, level)));
+};
 
 // Hi ha alguna millora o algun heroi que es pugui pagar ara mateix?
 export const affordable = (save) =>

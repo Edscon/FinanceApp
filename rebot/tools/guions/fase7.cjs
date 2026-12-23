@@ -36,7 +36,7 @@ module.exports = async (page, shot) => {
     const r = await R(() => {
       const rb = window.rebot;
       const e = rb.g.s.enemies[0];
-      return { level: rb.run.level, label: rb.g.label, n: rb.g.s.enemies.length, hp: e.maxHp, base: Math.round(20 * (1 + rb.RUN.RULES.levelHp * 2)) };
+      return { level: rb.run.level, label: rb.g.label, n: rb.g.s.enemies.length, hp: e.maxHp, base: Math.round(20 * rb.RUN.RULES.tough * (1 + rb.RUN.RULES.levelHp * 2)) };
     });
     must(r.level === 2 && r.label.includes('fondària 2') && r.n === 4 && r.hp === r.base, `la sala no és de fondària 2: ${JSON.stringify(r)}`);
     await shot('32-fondaria-sala.jpg');

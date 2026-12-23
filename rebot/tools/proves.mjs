@@ -5,6 +5,7 @@ import * as META from '../web/js/meta.js';
 import { HEROES } from '../web/js/data.js';
 import { ENEMIES } from '../web/js/data.js';
 import * as RUN from '../web/js/run.js';
+import * as HL from '../web/js/herois.js';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
 const shoot = (s, ang, p = 1) => {
@@ -308,6 +309,128 @@ test('el segon alè aixeca l’heroi i atordeix els enemics', () => {
   assert.equal(s.hero.hp, RUN.RULES.reviveHp);
   assert.ok(s.enemies.every((e) => e.stun > 0));
   assert.equal(threats(s).length, 0);
+});
+
+test('cada heroi puja de nivell amb l’experiència de les seves partides', () => {
+  const save = META.newSave();
+  assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: 1, into: 0, need: HL.xpNeed(1) });
+  // Una partida curta dona experiència per sales, enemics i caps finals; la fondària hi suma
+  const run = { hero: 'fanaler', rooms: 5, kills: 12, zone: 0, won: false, level: 0 };
+  assert.equal(HL.xpOf(run), 4 * 4 + 12);
+  assert.equal(HL.xpOf({ ...run, zone: 1 }), 4 * 4 + 12 + 20);
+  assert.equal(HL.xpOf({ ...run, level: 2 }), Math.round((4 * 4 + 12) * 1.5));
+  assert.equal(HL.xpOf({ ...run, zone: 2, rooms: 18, won: true }), 18 * 4 + 12 + 60);
+  // Amb prou experiència puja de nivell i diu què ha guanyat
+  const r = META.bankXp(save, { ...run, kills: 160 });
+  assert.equal(r.from.level, 1);
+  assert.equal(r.to.level, 3);
+  assert.deepEqual(r.ups.map((u) => u.kind), ['atk', 'rank']);
+  assert.equal(r.ups[1].title, 'Clavada II');
+  assert.equal(META.heroLevel(save, 'guilla').level, 1, 'l’experiència és de cada heroi');
+  assert.equal(META.heroNext(save, 'fanaler').level, 4);
+  // El nivell té un màxim i el desat el respecta
+  save.xp.fanaler = 1e9;
+  const fixed = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.equal(fixed.xp.fanaler, HL.XP_MAX);
+  assert.deepEqual(META.heroLevel(fixed, 'fanaler'), { level: HL.HERO_MAX, into: 0, need: null });
+  assert.equal(META.heroNext(fixed, 'fanaler'), null);
+  assert.deepEqual(META.normalize({ xp: { fanaler: -5, ningu: 40, roc: 'x' } }).xp, {});
+  // Cada nivell dona alguna cosa, i tots els herois tenen el camí sencer
+  for (const id of META.HERO_IDS) {
+    for (let l = 2; l <= HL.HERO_MAX; l++) assert.ok(HL.rewardAt(id, l).title, `${id} nivell ${l}`);
+    const g = HL.gains(id, HL.HERO_MAX);
+    assert.deepEqual([g.atk, g.hp, g.rank, g.mods.length], [3, 2, 3, 2]);
+    assert.deepEqual(HL.gains(id, 1), { atk: 0, hp: 0, rank: 0, mods: [] });
+  }
+});
+
+test('el nivell de l’heroi entra a la partida: atac, cors, avantatges i rang de l’habilitat', () => {
+  const base = RUN.newRun(5, 'fanaler', {}, 0);
+  const top = RUN.newRun(5, 'fanaler', {}, 0, HL.HERO_MAX);
+  assert.equal(base.hl, 1);
+  assert.equal(top.baseMaxHp, base.baseMaxHp + 2);
+  const a = RUN.enterRoom(base, 'combat').spec;
+  const b = RUN.enterRoom(top, 'combat').spec;
+  assert.equal(b.hero.atk, a.hero.atk + 3);
+  assert.equal(a.hero.rank, 0);
+  assert.equal(b.hero.rank, 3);
+  assert.equal(b.mods.aim, a.mods.aim + 1);
+  assert.equal(b.mods.first, 1.25);
+  // Una partida desada abans dels nivells d'heroi es pot reprendre igualment
+  const old = JSON.parse(JSON.stringify(base));
+  delete old.hl;
+  assert.equal(RUN.validRun(old, 'combat'), true);
+  assert.equal(RUN.enterRoom(old, 'combat').spec.hero.rank, 0);
+  assert.equal(RUN.validRun({ ...old, hl: 99 }, 'combat'), false);
+});
+
+test('els rangs milloren l’habilitat de cada heroi', () => {
+  const mk = (type, rank, enemies) => room({ hero: { type, rank }, start: [80, 200], enemies });
+  const fly = (s, steps, ang = UP) => {
+    launch(s, ang, 1);
+    for (let i = 0; i < steps && s.phase === 'flight'; i++) step(s, DT);
+  };
+  // Fanaler: sense rang la clavada no fa mal; amb rang colpeja al voltant, i al rang 3 atordeix
+  const near = () => [{ type: 'rata', x: 100, y: 150, hp: 500 }];
+  const stab = (rank) => {
+    s = mk('fanaler', rank, near());
+    s.hero.y = 150;
+    launch(s, UP, 0.3);
+    step(s, DT);
+    assert.equal(skill(s, 0, 0), true);
+    return 500 - s.enemies[0].hp;
+  };
+  let s;
+  assert.equal(stab(0), 0);
+  assert.equal(s.hero.braking, true);
+  assert.deepEqual([stab(1), stab(2)], [4, 5]);
+  assert.equal(s.enemies[0].stun, 0);
+  assert.equal(stab(3), 7);
+  assert.ok(s.enemies[0].stun > 0, 'al rang 3 atordeix');
+  // Guilla: al rang 2 gira dues vegades per llançament; al rang 3 cada gir compta com un rebot
+  s = mk('guilla', 0, []);
+  fly(s, 10);
+  assert.equal(skill(s, 150, s.hero.y), true);
+  assert.equal(skill(s, 10, s.hero.y), false);
+  s = mk('guilla', 2, []);
+  fly(s, 10);
+  assert.equal(skill(s, 150, s.hero.y), true);
+  assert.equal(skill(s, 10, s.hero.y), true);
+  assert.ok(s.hero.vx < 0);
+  assert.equal(skill(s, 150, s.hero.y), false);
+  s = mk('guilla', 3, []);
+  fly(s, 10);
+  const r0 = s.shot.rebots;
+  skill(s, 150, s.hero.y);
+  assert.equal(s.shot.rebots, r0 + 1);
+  // Arna: l'aleteig compta com un rebot; al rang 2 deixa travessar un enemic més; al rang 3 n'hi ha dos per llançament
+  s = mk('arna', 2, []);
+  fly(s, 10);
+  const p0 = s.shot.pierce;
+  const a0 = s.shot.rebots;
+  assert.equal(skill(s, 0, 0), true);
+  assert.equal(s.shot.pierce, p0 + 1);
+  assert.equal(s.shot.rebots, a0 + 1);
+  assert.equal(skill(s, 0, 0), false);
+  s = mk('arna', 3, []);
+  fly(s, 10);
+  assert.equal(skill(s, 0, 0), true);
+  assert.equal(skill(s, 0, 0), true);
+  assert.equal(skill(s, 0, 0), false);
+  // Roc: el terratrèmol fa més mal i arriba més lluny a cada rang
+  const far = () => [{ type: 'rata', x: 80 + 42, y: 150, hp: 500 }];
+  const quake = (rank) => {
+    s = mk('roc', rank, far());
+    s.hero.y = 150;
+    launch(s, UP, 0.3);
+    step(s, DT);
+    skill(s, 0, 0);
+    return 500 - s.enemies[0].hp;
+  };
+  assert.equal(quake(0), 0, 'sense rang no hi arriba');
+  assert.equal(quake(1), 0, 'al rang 1 encara no');
+  assert.equal(quake(2), 6);
+  assert.equal(quake(3), 7);
 });
 
 console.log(`${n} proves correctes`);
