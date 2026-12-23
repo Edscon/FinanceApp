@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.009",
+ "versio": "0.010",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -357,30 +357,55 @@
   {
    "nom": "Enemics d'elit",
    "versio": "0.010",
-   "estat": "en_curs",
-   "resum": "Enemics normals que de tant en tant surten amb un tret afegit, i avisos encara més fàcils de llegir.",
+   "estat": "fet",
+   "resum": "Campions: enemics normals que de tant en tant surten amb un tret afegit, més vida i més premi. I avisos més fàcils de llegir.",
    "fet": [
-    "Els cercles dels enemics que ajuden (escut blau, cura verda) ja es dibuixen diferent de les zones de perill."
+    "Qualsevol enemic normal pot sortir com a campió: porta un tret, té la meitat més de vida i deixa el doble d'or i dues espurnes segures. Al joc es diuen campions per no confondre'ls amb les sales d'elit.",
+    "Ràpid (groc): es mou dos cops per torn.",
+    "Blindat (blau acer): rep menys mal dels cops directes. Estampar-lo contra una paret fa el mateix mal de sempre.",
+    "Explosiu (taronja): en morir esclata, fa mal als enemics del voltant i deixa foc, que no crema fins al torn següent.",
+    "Es reconeixen d'un cop d'ull: un contorn del color del tret i una icona petita a sobre (dues fletxes, un escut, un esclat). En entrar a la sala, cada campió diu el seu tret.",
+    "Surten més sovint com més avall. A les dues primeres sales de la Cripta no n'hi ha cap, i a la resta de la Cripta, un com a molt. Al Pantà i a la Brasa, fins a dos, i fins a tres a les fondàries altes. A les sales d'elit i als caps finals no n'hi ha.",
+    "Cada enemic només porta trets que li escauen: l'ull no pot ser ràpid perquè no es mou, el cargol no pot ser blindat perquè ja té closca i la bomba no pot ser explosiva perquè ja esclata. Els que ajuden els altres (Guardià, Taüt, Braser) no són mai campions.",
+    "Avisos més llegibles a terra: les envestides porten fletxes que corren cap on anirà l'enemic, i les zones que treuen un cor sencer porten un cor.",
+    "Equilibri mesurat amb 400 partides automàtiques, 200 abans i 200 després: el bot en guanya 42 en lloc de 53. El joc queda una mica més difícil.",
+    "Proves passades: 35 proves de regles (quatre de noves), 53 recorreguts automàtics al navegador (tres de nous) i la prova del joc dins l'APK.",
+    "Versió 0.010: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta."
    ],
-   "falta": [
-    "Qualsevol enemic pot sortir, de tant en tant, amb un tret afegit: ràpid (es mou el doble), blindat (rep menys mal directe) o explosiu (esclata en morir).",
-    "Es reconeixen d'un cop d'ull, amb un contorn de color i una icona petita, i donen més or.",
-    "Surten més sovint com més avall: gairebé mai a la Cripta, sovint a la Brasa i a les fondàries altes.",
-    "Avisos més llegibles: una icona petita sobre cada enemic que digui què farà (mossegar, envestir, disparar, cridar).",
-    "Proves de regles per a cada tret i equilibri mesurat amb partides automàtiques."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/87-campions.jpg",
+     "peu": "Cripta: una rata ràpida (groc), dos blindats (blau) i dos explosius (taronja)"
+    },
+    {
+     "fitxer": "shots/88-campio-explosiu.jpg",
+     "peu": "Un campió explosiu esclata en morir"
+    },
+    {
+     "fitxer": "shots/90-campions-zones.jpg",
+     "peu": "Campions al Pantà i a la Brasa"
+    },
+    {
+     "fitxer": "shots/89-avisos.jpg",
+     "peu": "Avisos: fletxes a l'envestida del Banyut i un cor que diu que el cop és fort"
+    }
+   ]
   },
   {
    "nom": "Sales amb més varietat",
    "versio": "0.011",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Que dues sales seguides no s'assemblin.",
-   "inclou": [
-    "Formes de sala diferents: columnes, illes i passadissos.",
+   "fet": [
+    "Les sales ja canvien d'enemics, de perills i d'objectes segons la zona, i des de la versió 0.010 hi poden sortir campions."
+   ],
+   "falta": [
+    "Formes de sala diferents: columnes, illes i passadissos, en lloc de repartir sempre les pedres a l'atzar.",
     "Esdeveniments amb decisió: altar, aposta i sala maleïda.",
-    "Sales de repte amb premi i algun secret."
-   ]
+    "Sales de repte amb premi i algun secret.",
+    "Proves de regles i recorreguts per a cada forma de sala, i partides automàtiques per comprovar que cap forma deixa l'heroi encallat."
+   ],
+   "captures": []
   },
   {
    "nom": "Relíquies i combinacions",
@@ -506,7 +531,9 @@
      "Una insígnia de mestria al retrat de l'heroi que té els tres reptes fets.",
      "El Guardià: que l'escut es vegi caure quan l'atordeixes i tornar a pujar quan es desperta.",
      "El Taüt: que la tapa s'obri de debò quan surt la rata.",
-     "El Braser: que el foc verd s'apagui un moment després de curar."
+     "El Braser: que el foc verd s'apagui un moment després de curar.",
+     "Campions: ara es distingeixen pel contorn i la icona. Falta que el dibuix també canviï: planxes per al blindat, una metxa encesa per a l'explosiu i un rastre per al ràpid.",
+     "Les fletxes de les envestides i el cor dels cops forts: dibuixar-los a tinta, amb el mateix traç que la resta."
     ]
    },
    {
@@ -549,7 +576,10 @@
      "Més reptes per heroi, un cop fets els tres primers, amb premis petits (espurnes o un color nou).",
      "Ensenyar l'avenç del repte més proper dins la partida, discretament, a la pausa.",
      "Més enemics que ajuden els altres (un que fa més ràpids els seus, un que els amaga l'avís), sempre un de sol per sala.",
-     "Que el Guardià pugui cobrir el cap final de la Cripta en fondàries altes."
+     "Que el Guardià pugui cobrir el cap final de la Cripta en fondàries altes.",
+     "Més trets per als campions: un que es cura, un que es parteix en dos en morir, un que deixa un bassal que frena.",
+     "Campions amb dos trets alhora a les fondàries altes.",
+     "Una relíquia que tregui profit dels campions (més premi, o que l'esclat de l'explosiu sigui més gran)."
     ]
    },
    {
@@ -590,7 +620,8 @@
      "23 de desembre: la fase 5 es parteix en dues. El dibuix dels herois i els retrats es tanquen com a versió 0.006; els herois nous i la mestria passen a la fase 6. Les versions següents es renumeren.",
      "23 de desembre: la fase 6 es parteix en dues. Els dos herois nous es tanquen com a versió 0.007; la mestria passa a ser la fase 7 i queda en curs. Les versions següents es renumeren.",
      "23 de desembre: fase 7 tancada, versió 0.008. La variant del Fanaler havia de bloquejar un cop, però hauria deixat els caps finals sense perill: ara carrega el llançament següent. La variant de l'Arna queda apuntada per a la fase d'equilibri.",
-     "23 de desembre: fase 8 tancada, versió 0.009, amb els sis enemics nous. Els enemics d'elit i els avisos més llegibles passen a una fase pròpia (la 9, versió 0.010), i les fases següents corren un número de versió."
+     "23 de desembre: fase 8 tancada, versió 0.009, amb els sis enemics nous. Els enemics d'elit i els avisos més llegibles passen a una fase pròpia (la 9, versió 0.010), i les fases següents corren un número de versió.",
+     "23 de desembre: fase 9 tancada, versió 0.010, amb els campions. Havia de posar una icona sobre cada enemic per dir què farà; ho he canviat per avisos a terra (fletxes a les envestides, un cor als cops forts), perquè amb vuit enemics i les icones dels campions una icona més a cada cap embrutava la sala."
     ]
    },
    {

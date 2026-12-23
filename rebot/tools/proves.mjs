@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRoom, launch, settle, step, inZone, threats, armed, spiky, skill, revive, guarded, DT } from '../web/js/sim.js';
 import * as META from '../web/js/meta.js';
 import { HEROES } from '../web/js/data.js';
-import { ENEMIES } from '../web/js/data.js';
+import { ENEMIES, TRAITS, CHAMP } from '../web/js/data.js';
 import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
@@ -274,6 +274,100 @@ test('els enemics nous surten a la seva zona, i dels que ajuden els altres n’h
   }
   assert.equal(RUN.ZONES[0].pool.find((p) => p[0] === 'guardia')[3], 1);
   assert.equal(RUN.ZONES[2].pool.find((p) => p[0] === 'braser')[3], 1);
+});
+
+// ---------- Campions (versió 0.010) ----------
+
+test('un campió ràpid es mou dos cops per torn', () => {
+  const moved = (trait) => {
+    const s = room({ start: [80, 250], enemies: [{ type: 'rata', x: 80, y: 40, hp: 500, trait }] });
+    shoot(s, 0, 0.05);
+    return { d: Math.hypot(s.enemies[0].x - 80, s.enemies[0].y - 40), moves: s.events.filter((e) => e.t === 'move').length };
+  };
+  const plain = moved(null);
+  const fast = moved('rapid');
+  assert.ok(plain.d > 30 && plain.d <= 38.5, 'una rata fa un salt: ' + plain.d);
+  assert.ok(fast.d > plain.d * 1.7, 'la ràpida en fa dos: ' + fast.d);
+  assert.equal(fast.moves, 1, 'i es veu com un sol moviment');
+});
+
+test('un campió blindat rep menys mal directe, i estampar-lo fa el mateix mal de sempre', () => {
+  const hits = (trait) => {
+    const s = room({ enemies: [{ type: 'rata', x: 80, y: 28, hp: 500, trait }] });
+    shoot(s, UP, 1);
+    return { direct: s.events.find((e) => e.t === 'hit' && e.src === 'hero').dmg, bonk: (s.events.find((e) => e.t === 'hit' && e.src === 'bonk') || {}).dmg };
+  };
+  const plain = hits(null);
+  const plated = hits('blindat');
+  assert.equal(plated.direct, Math.round(plain.direct * TRAITS.blindat.armor));
+  assert.ok(plain.bonk > 0);
+  assert.equal(plated.bonk, plain.bonk);
+});
+
+test('un campió explosiu esclata en morir: fa mal als veïns i deixa foc que crema al torn següent', () => {
+  const s = room({ enemies: [{ type: 'rata', x: 80, y: 120, hp: 1, trait: 'explosiu' }, { type: 'ull', x: 104, y: 120, hp: 500 }] });
+  launch(s, UP, 1);
+  for (let i = 0; i < 4000 && s.phase === 'flight' && !s.events.some((e) => e.t === 'kill'); i++) step(s, DT);
+  assert.ok(s.events.some((e) => e.t === 'burst' && e.what === 'campio'));
+  assert.equal(s.enemies.find((e) => e.type === 'ull').hp, 500 - TRAITS.explosiu.dmg);
+  const foc = s.hazards.find((h) => h.kind === 'foc');
+  assert.ok(foc && foc.fresh && Math.hypot(foc.x - 80, foc.y - 120) < 1);
+  assert.equal(threats(s).some((z) => z.kind === 'foc'), false, 'acabat d’encendre encara no és un perill');
+  settle(s);
+  assert.equal(foc.fresh, false);
+  assert.ok(threats(s).some((z) => z.kind === 'foc'), 'al torn següent sí');
+  // Dona el doble d'or i espurnes segures
+  const kill = s.events.find((e) => e.t === 'kill');
+  assert.ok(kill.gold >= ENEMIES.rata.gold[0] * CHAMP.gold);
+  assert.ok(s.events.some((e) => e.t === 'spark' && e.n === CHAMP.sparks));
+});
+
+test('els campions surten més sovint com més avall, mai a l’inici, i tenen més vida', () => {
+  // Qui pot portar cada tret
+  for (const t of ['guardia', 'taut', 'braser', 'llotet', 'banyut', 'campana']) assert.deepEqual(RUN.traitsFor(t), [], t);
+  assert.deepEqual(RUN.traitsFor('rata'), ['rapid', 'blindat', 'explosiu']);
+  assert.ok(!RUN.traitsFor('ull').includes('rapid'), 'l’ull no es mou');
+  assert.ok(!RUN.traitsFor('cargol').includes('blindat'), 'el cargol ja té closca');
+  assert.ok(!RUN.traitsFor('bomba').includes('explosiu'), 'la bomba ja esclata');
+  const count = (zone, step, level, kind = 'hard') => {
+    let champs = 0;
+    let rooms = 0;
+    let top = 0;
+    for (let i = 0; i < 150; i++) {
+      const run = RUN.newRun(900 + i, 'fanaler', undefined, level);
+      run.zone = zone;
+      run.step = step - 1;
+      const r = RUN.enterRoom(run, kind);
+      const list = r.spec.enemies.filter((e) => e.trait);
+      for (const e of list) {
+        assert.ok(RUN.traitsFor(e.type).includes(e.trait), `${e.type} no pot ser ${e.trait}`);
+        assert.equal(e.hp, Math.round(Math.round(ENEMIES[e.type].hp * RUN.hpScale(run)) * CHAMP.hp));
+      }
+      champs += list.length;
+      top = Math.max(top, list.length);
+      rooms++;
+    }
+    return { rate: champs / rooms, top };
+  };
+  assert.equal(count(0, 1, 0).rate, 0);
+  assert.equal(count(0, 2, 0).rate, 0);
+  const cripta = count(0, 4, 0);
+  const brasa = count(2, 4, 0);
+  const fons = count(2, 4, 5);
+  assert.ok(cripta.rate > 0 && cripta.top <= 1, 'a la Cripta, un com a molt: ' + JSON.stringify(cripta));
+  assert.ok(brasa.rate > cripta.rate * 1.5 && brasa.top <= 2, JSON.stringify(brasa));
+  assert.ok(fons.rate > brasa.rate && fons.top <= 3, JSON.stringify(fons));
+  assert.equal(count(2, 4, 5, 'elite').rate, 0, 'a les sales d’elit no n’hi ha');
+  // La mateixa llavor dona els mateixos campions, i les proves els poden forçar
+  const traits = (o) => {
+    const run = RUN.newRun(912);
+    run.zone = 2;
+    run.step = 3;
+    return RUN.enterRoom(run, 'hard', o).spec.enemies.map((e) => e.trait || '-').join(',');
+  };
+  assert.equal(traits(), traits());
+  const all = traits({ champ: 'tots' }).split(',');
+  for (const t of Object.keys(TRAITS)) assert.ok(all.includes(t), t);
 });
 
 test('cada zona té el seu cap final i els seus enemics', () => {

@@ -17,7 +17,7 @@ export function onEvent(ev, s) {
     case 'hit': {
       const e = s.enemies.find((o) => o.id === ev.id);
       if (ev.src !== 'hero') A.play('soft');
-      else if (ev.guard || (e && ENEMIES[e.type].armor)) A.play('clank');
+      else if (ev.guard || (e && (ENEMIES[e.type].armor || e.trait === 'blindat'))) A.play('clank');
       else {
         // ev.f: força del cop, de 0 a 1
         const f = ev.f ?? 0.6;
@@ -54,8 +54,8 @@ export function onEvent(ev, s) {
       break;
     case 'burst':
       if (ev.what === 'roc') A.play('quake');
-      else A.play(ev.what === 'bomba' ? 'boom' : ev.what === 'metxa' ? 'flama' : 'burst');
-      if (ev.what === 'roc' || ev.what === 'bomba' || ev.what === 'metxa') A.buzz(30);
+      else A.play(ev.what === 'bomba' || ev.what === 'campio' ? 'boom' : ev.what === 'metxa' ? 'flama' : 'burst');
+      if (ev.what === 'roc' || ev.what === 'bomba' || ev.what === 'campio' || ev.what === 'metxa') A.buzz(30);
       break;
     case 'zap':
       A.play('zap');

@@ -1749,8 +1749,9 @@ export function sprite(name, scale, variant = 0) {
 
 const masks = new Map();
 // Silueta d'un sprite en un sol color (per als centelleigs d'impacte).
-function mask(name, scale, variant, color) {
-  const key = `${name}|${scale}|${variant}|${color}`;
+// Silueta d'un dibuix, d'un sol color. `hard`: només el cos, sense els halos de llum (per als contorns)
+function mask(name, scale, variant, color, hard = false) {
+  const key = `${name}|${scale}|${variant}|${color}|${hard ? 1 : 0}`;
   let m = masks.get(key);
   if (m) return m;
   const s = sprite(name, scale, variant);
@@ -1762,6 +1763,12 @@ function mask(name, scale, variant, color) {
   c.globalCompositeOperation = 'source-in';
   c.fillStyle = color;
   c.fillRect(0, 0, cv.width, cv.height);
+  if (hard) {
+    const img = c.getImageData(0, 0, cv.width, cv.height);
+    const px = img.data;
+    for (let i = 3; i < px.length; i += 4) px[i] = px[i] > 170 ? 255 : 0;
+    c.putImageData(img, 0, 0);
+  }
   m = { cv };
   masks.set(key, m);
   return m;
@@ -1774,7 +1781,7 @@ export function clearSprites() {
 
 // Dibuixa un sprite al món (unitats lògiques), amb gir i deformació opcionals.
 export function drawSprite(ctx, name, x, y, o = {}) {
-  const { scale = 1, flip = false, variant = 0, sx = 1, sy = 1, rot = 0, alpha = 1, res = 6, pivotY = 0, tint = null, tintA = 0 } = o;
+  const { scale = 1, flip = false, variant = 0, sx = 1, sy = 1, rot = 0, alpha = 1, res = 6, pivotY = 0, tint = null, tintA = 0, outline = null } = o;
   const s = sprite(name, res, variant);
   ctx.save();
   ctx.translate(x, y + pivotY);
@@ -1782,6 +1789,12 @@ export function drawSprite(ctx, name, x, y, o = {}) {
   ctx.scale((flip ? -1 : 1) * scale * sx, scale * sy);
   ctx.translate(0, -pivotY);
   ctx.globalAlpha *= alpha;
+  if (outline) {
+    // Contorn de color: la silueta, repetida al voltant, per sota del dibuix
+    const m = mask(name, res, variant, outline, true).cv;
+    const d = 0.62;
+    for (let i = 0; i < 8; i++) ctx.drawImage(m, -s.ox + Math.cos((i * Math.PI) / 4) * d, -s.oy + Math.sin((i * Math.PI) / 4) * d, s.w, s.h);
+  }
   ctx.drawImage(s.cv, -s.ox, -s.oy, s.w, s.h);
   if (tint && tintA > 0.01) {
     ctx.globalAlpha *= Math.min(1, tintA);

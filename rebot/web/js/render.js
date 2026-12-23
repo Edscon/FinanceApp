@@ -2,7 +2,7 @@
 import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
 import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
 import { noise1 } from './ink.js';
-import { ENEMIES, PROPS, HEROES } from './data.js';
+import { ENEMIES, PROPS, HEROES, TRAITS } from './data.js';
 import { threats, inZone, mult, armed, spiky, guarded, P } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
@@ -677,6 +677,32 @@ function zone(ctx, z, time, boil, hot, vis) {
   ctx.strokeStyle = withAlpha(hot ? '#ff8a5c' : PAL.ember, (0.6 + pulse * 0.4) * vis);
   ctx.lineWidth = hot ? 0.85 : 0.6;
   ctx.stroke();
+  ctx.setLineDash([]);
+  if (z.kind === 'charge' && z.shape === 'band') {
+    // Envestida: unes fletxes que corren cap on anirà l'enemic
+    const ux = Math.cos(z.ang);
+    const uy = Math.sin(z.ang);
+    const w = Math.min(z.hw * 0.55, 4.5);
+    ctx.strokeStyle = withAlpha('#ffb48a', 0.75 * vis);
+    ctx.lineWidth = 0.8;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let d = 12 + ((time * 12) % 16); d < z.len - 3; d += 16) {
+      const px = z.x + ux * d;
+      const py = z.y + uy * d;
+      ctx.moveTo(px - ux * 2.8 - uy * w, py - uy * 2.8 + ux * w);
+      ctx.lineTo(px, py);
+      ctx.lineTo(px - ux * 2.8 + uy * w, py - uy * 2.8 - ux * w);
+    }
+    ctx.stroke();
+  }
+  if (z.dmg >= 2 && vis >= 1) {
+    // Cop fort: un cor sencer a la vora de la zona diu que en treu un de sencer
+    const sz = 7.5;
+    const [mx, my] = z.shape === 'band' ? [z.x + Math.cos(z.ang) * z.len * 0.5, z.y + Math.sin(z.ang) * z.len * 0.5] : [z.x, z.y + (z.shape === 'ring' ? (z.r0 + z.r1) / 2 : z.r - 6)];
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(icon('heart', 28), mx - sz / 2, my - sz / 2, sz, sz);
+  }
   ctx.restore();
 }
 
@@ -824,6 +850,52 @@ function prop(v, ctx, p, boil) {
   drawSprite(ctx, p.used && d.used ? d.used : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
 }
 
+// Icona del tret d'un campió: dues fletxes (ràpid), un escut (blindat) o un esclat (explosiu)
+function traitIcon(ctx, trait, x, y, color, t) {
+  ctx.save();
+  ctx.translate(x, y + Math.sin(t * 3) * 0.5);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const path = () => {
+    ctx.beginPath();
+    if (trait === 'rapid') {
+      for (const k of [-2.6, 0.2]) {
+        ctx.moveTo(k, -2.2);
+        ctx.lineTo(k + 2.2, 0);
+        ctx.lineTo(k, 2.2);
+      }
+    } else if (trait === 'blindat') {
+      ctx.moveTo(-2.3, -2.4);
+      ctx.lineTo(2.3, -2.4);
+      ctx.lineTo(2.3, 0.3);
+      ctx.quadraticCurveTo(1.9, 2.3, 0, 3);
+      ctx.quadraticCurveTo(-1.9, 2.3, -2.3, 0.3);
+      ctx.closePath();
+    } else {
+      for (let i = 0; i < 16; i++) {
+        const r = i % 2 ? 1.3 : 3;
+        const a = (i * Math.PI) / 8 - Math.PI / 2;
+        if (i) ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+    }
+  };
+  path();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = trait === 'rapid' ? 2.1 : 1.2;
+  ctx.stroke();
+  if (trait === 'rapid') {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.05;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function enemy(v, ctx, it, time, boil, s) {
   const e = it.o;
   const a = it.a;
@@ -852,7 +924,9 @@ function enemy(v, ctx, it, time, boil, s) {
     variant: (boil + e.id) % BOIL,
     tint: '#ffffff',
     tintA: a.flash * 0.85,
+    outline: e.trait ? TRAITS[e.trait].color : null,
   });
+  if (e.trait) traitIcon(ctx, e.trait, x - 7, y - d.r * (d.scale || 1) * 3.3 - lift - it.hop, TRAITS[e.trait].color, time + a.ph);
   // Barra de vida (només si està ferit)
   if (e.hp < e.maxHp) {
     const w = Math.max(11, e.r * 1.9);

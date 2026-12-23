@@ -5,7 +5,7 @@ import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, st
 import * as FX from './fx.js';
 import { gains } from './herois.js';
 import { PAL, INK, sprite, SPRITES, BOIL } from './art.js';
-import { ENEMIES, PROPS, HEROES, TIPS } from './data.js';
+import { ENEMIES, PROPS, HEROES, TIPS, TRAITS } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
@@ -256,6 +256,8 @@ function enter(kind, test = false) {
   // ?enemics=rata,guardia:1 → només aquests enemics; el número de després dels dos punts és el màxim per sala
   if (test && q.get('enemics')) o.pool = q.get('enemics').split(',').map((t) => [t.split(':')[0], 1, +t.split(':')[1] || 0]);
   if (test && q.get('n')) o.count = +q.get('n');
+  // ?campio=tots reparteix els tres trets entre els enemics; ?campio=rapid (o blindat, explosiu) el posa a tots
+  if (test && q.get('campio')) o.champ = q.get('campio');
   // Es desa la partida tal com és abans d'entrar: si l'aplicació es tanca, es reprèn al començament d'aquesta sala
   if (!test) SAVE.storeRun({ run, kind });
   MESTRIA.enterRoom(run);
@@ -286,13 +288,16 @@ function enter(kind, test = false) {
   g.told = {};
   // Consell sobre la primera cosa nova que hi hagi a la sala
   g.tip = '';
-  for (const t of [...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
+  const champs = s.enemies.filter((e) => e.trait);
+  for (const t of [...(champs.length ? ['campio'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
     const k = t.replace(/_(vell|gros)$/, '');
     if (!TIPS[k] || (ses.tips[k] || 0) >= 2) continue;
     ses.tips[k] = (ses.tips[k] || 0) + 1;
     g.tip = TIPS[k];
     break;
   }
+  // Cada campió diu el seu tret en entrar a la sala
+  for (const e of champs) later(0.5, () => e.alive && FX.num(g.fx, e.x, e.y - e.r - 15, TRAITS[e.trait].name, TRAITS[e.trait].color, 6.5));
   if (r.kind === 'cap') g.banner = { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: `Zona ${run.zone + 1} de ${RUN.ZONES.length}${run.level ? ` · fondària ${run.level}` : ''}`, t: 0, dur: 1.8, color: PAL.bone };
   setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
@@ -508,6 +513,12 @@ function onEvent(ev) {
       const cx = ev.x + ev.nx * r;
       const cy = ev.y + ev.ny * r;
       const away = Math.atan2(-ev.ny, -ev.nx);
+      if (ev.src === 'hero' && e && e.trait === 'blindat') {
+        // Campió blindat: la planxa esmorteeix el cop
+        FX.sparks(fx, cx, cy, 6, TRAITS.blindat.color, 120, away + Math.PI, 2.6);
+        if (!g.told.blindat) FX.num(fx, ev.x, ev.y - r - 17, 'Blindat', TRAITS.blindat.color, 6.5);
+        g.told.blindat = true;
+      }
       if (ev.guard) {
         // L'escut del guardià se n'emporta la meitat
         FX.ring(fx, ev.x, ev.y, r * 0.8, r * 1.9, PAL.steel, 0.22, 1.5);
@@ -658,7 +669,7 @@ function onEvent(ev) {
         freeze = Math.max(freeze, 0.05);
         break;
       }
-      if (ev.what === 'bomba') {
+      if (ev.what === 'bomba' || ev.what === 'campio') {
         FX.ring(fx, ev.x, ev.y, 4, ev.r, '#ff8a4a', 0.36, 2.6);
         fx.rings[fx.rings.length - 1].light = true;
         FX.ring(fx, ev.x, ev.y, 2, ev.r * 0.6, '#ffe6b0', 0.22, 1.8);

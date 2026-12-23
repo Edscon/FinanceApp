@@ -1,7 +1,7 @@
 // sim.js — simulació pura del combat (sense DOM). L'estat només conté dades:
 // es pot clonar amb structuredClone, desar en JSON i executar fora del navegador.
 import { RW, RH } from './scene.js';
-import { ENEMIES, PROPS, HEROES, TRAPS } from './data.js';
+import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP } from './data.js';
 import { aiOf } from './ai.js';
 import { BASE_MODS } from './relics.js';
 
@@ -148,6 +148,7 @@ export function spawn(s, type, x, y, o = {}) {
     fly: !!d.fly,
     hot: !!d.hot,
     boss: !!o.boss,
+    trait: o.trait || null, // campió: 'rapid', 'blindat' o 'explosiu'
     alive: true,
     stun: 0,
     hitAt: -9,
@@ -421,7 +422,7 @@ export function threats(s) {
     if (!e.alive || !e.intent || e.stun > 0) continue;
     for (const z of e.intent.zones || []) out.push({ ...zoneAbs(e, z), id: e.id, kind: e.intent.kind, dmg: e.intent.dmg || 1 });
   }
-  for (const hz of s.hazards) if (hz.dmg && armed(s, hz)) out.push({ ...hz, id: -1, kind: hz.kind });
+  for (const hz of s.hazards) if (hz.dmg && !hz.fresh && armed(s, hz)) out.push({ ...hz, id: -1, kind: hz.kind });
   return out;
 }
 
@@ -468,13 +469,13 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
 
 function reward(s, e) {
   const d = ENEMIES[e.type];
-  const g = e.poor ? 0 : gain(s, randInt(s, d.gold[0], d.gold[1]));
+  const g = e.poor ? 0 : gain(s, randInt(s, d.gold[0], d.gold[1]) * (e.trait ? CHAMP.gold : 1));
   s.stats.kills++;
   if (s.shot) s.shot.kills++;
   s.vampN++;
   if (s.mods.vamp > 0 && s.vampN % s.mods.vamp === 0) heal(s, 1);
-  if (!e.poor && rand(s) < (d.elite ? 1 : 0.3)) {
-    const n = d.sparks || (d.elite ? 4 : 1);
+  if (!e.poor && rand(s) < (d.elite || e.trait ? 1 : 0.3)) {
+    const n = d.sparks || (d.elite ? 4 : e.trait ? CHAMP.sparks : 1);
     s.sparks += n;
     emit(s, { t: 'spark', x: e.x, y: e.y, n });
   }
@@ -532,6 +533,12 @@ function kill(s, e, src) {
   emit(s, { t: 'kill', id: e.id, type: e.type, x: e.x, y: e.y, gold: g, src, face: e.face });
   const ai = aiOf(ENEMIES[e.type].ai);
   if (ai.death) ai.death(e, s, api);
+  if (e.trait === 'explosiu') {
+    // Campió explosiu: l'esclat fa mal als enemics del voltant i deixa foc, que no crema fins al torn següent
+    const t = TRAITS.explosiu;
+    burst(s, e.x, e.y, t.r, Math.round(t.dmg * s.scale), 'campio');
+    hazard(s, { kind: 'foc', shape: 'circle', x: e.x, y: e.y, r: 13, turns: 2, dmg: 1, fresh: true });
+  }
 }
 
 function fall(s, e, pit) {
@@ -856,6 +863,7 @@ export function heroDmg(s, e, rebots = s.shot.rebots, first = s.shot.first) {
   if (h.hp <= 2) d *= s.mods.lastStand;
   if (s.shot) s.shot.first = false;
   d *= ENEMIES[e.type].armor || 1;
+  if (e.trait === 'blindat') d *= TRAITS.blindat.armor;
   return Math.max(1, Math.round(d));
 }
 
@@ -934,6 +942,11 @@ function endFlight(s) {
   }
   s.ep = { t: 0, stage: 0, i: 0, acts, end: t + 0.2 };
   for (const hz of s.hazards) {
+    if (hz.fresh) {
+      // Acabat d'encendre en aquest mateix llançament: encara no crema
+      hz.fresh = false;
+      continue;
+    }
     if (!armed(s, hz)) continue;
     if (hz.perm) emit(s, { t: 'trap', kind: hz.kind, x: hz.x, y: hz.y, r: hz.r });
     if (hz.dmg && inZone(hz, s.hero.x, s.hero.y)) {
@@ -1010,12 +1023,19 @@ function moves(s) {
       continue;
     }
     const ai = aiOf(ENEMIES[e.type].ai);
-    const m = ai.move ? ai.move(e, s, api) : null;
-    if (!m) continue;
+    if (!ai.move) continue;
     const x0 = e.x;
     const y0 = e.y;
-    e.x = m[0];
-    e.y = m[1];
+    // Un campió ràpid es mou dos cops
+    let moved = false;
+    for (let k = e.trait === 'rapid' ? 2 : 1; k > 0; k--) {
+      const m = ai.move(e, s, api);
+      if (!m) continue;
+      e.x = m[0];
+      e.y = m[1];
+      moved = true;
+    }
+    if (!moved) continue;
     if (Math.abs(e.x - x0) > 0.5) e.face = e.x > x0 ? 1 : -1;
     emit(s, { t: 'move', id: e.id, x0, y0, x1: e.x, y1: e.y, fly: e.fly });
   }
@@ -1135,7 +1155,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
         if (hyp(b.x - e.x, b.y - e.y) < b.r + e.r) {
           const raw = heroDmg({ hero: h, mods: s.mods, shot: null }, e, bounces + s.mods.comboStart + (s.carry || 0), first);
           const dmg = shielded(s, e, raw);
-          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw };
+          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' };
           break;
         }
       }

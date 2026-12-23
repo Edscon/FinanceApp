@@ -1,7 +1,9 @@
 // run.js — estructura d'una partida: zones, sales, portes i recompenses. Només dades i regles.
 import { RW, RH } from './scene.js';
 import { combatRoom, START } from './rooms.js';
-import { HEROES, ENEMIES } from './data.js';
+import { HEROES, ENEMIES, TRAITS, CHAMP } from './data.js';
+import { aiOf } from './ai.js';
+import { rng } from './ink.js';
 import { computeMods, rollRelics, PRICE, RELIC } from './relics.js';
 import { gains, HERO_MAX } from './herois.js';
 
@@ -133,12 +135,51 @@ export function doorSlots(kinds) {
   return kinds.map((kind, i) => ({ kind, x: Math.round((RW * (i + 1)) / (kinds.length + 1)), w: 24 }));
 }
 
+// ---------- Campions ----------
+// Enemics que no surten mai com a campions: els que ajuden els altres i els que neixen d'un altre
+const NO_CHAMP = new Set(['guardia', 'taut', 'braser', 'llotet']);
+// Trets que pot portar cada enemic: ràpid només si es mou, blindat si no té closca, explosiu si no esclata ja
+export function traitsFor(type) {
+  const d = ENEMIES[type];
+  if (!d || d.elite || NO_CHAMP.has(type)) return [];
+  const out = [];
+  if (aiOf(d.ai).move) out.push('rapid');
+  if (!d.armor) out.push('blindat');
+  if (d.ai !== 'bomba') out.push('explosiu');
+  return out;
+}
+// Probabilitat que un enemic surti com a campió, i quants n'hi pot haver a la sala.
+// Cap a les dues primeres sales de la Cripta; més sovint com més avall.
+export function champOdds(run) {
+  if (run.zone === 0 && run.step <= 2) return { p: 0, max: 0 };
+  return { p: [0.06, 0.12, 0.18][Math.min(run.zone, 2)] + 0.03 * run.level, max: (run.zone === 0 ? 1 : 2) + (run.level >= 3 ? 1 : 0) };
+}
+function champions(run, spec, seed, forced) {
+  const R = rng(seed * 31 + 11); // generador propi: no mou la resta de la partida
+  const { p, max } = champOdds(run);
+  const all = Object.keys(TRAITS);
+  let left = max;
+  let k = 0;
+  for (const e of spec.enemies) {
+    const list = traitsFor(e.type);
+    if (!list.length) continue;
+    if (forced) {
+      // Per a proves: `tots` reparteix els tres trets per ordre; un nom concret el posa a tothom que el pugui portar
+      const want = forced === 'tots' ? all[k++ % all.length] : forced;
+      if (list.includes(want)) e.trait = want;
+    } else if (left > 0 && R() < p) {
+      e.trait = list[Math.floor(R() * list.length)];
+      left--;
+    }
+  }
+}
+
 // Multiplicador de vida dels enemics: la zona i la fondària
 export const hpScale = (run, big = false) => ZONES[run.zone].hp * RULES.tough * (1 + (big ? RULES.levelBigHp : RULES.levelHp) * run.level);
 const scaled = (type, run, big = false) => Math.round(ENEMIES[type].hp * hpScale(run, big));
 
 // Entra a una sala del tipus triat i en construeix la descripció per a la simulació.
-// `o.pool` i `o.count` permeten forçar els enemics (per a proves).
+// `o.pool` i `o.count` permeten forçar els enemics, i `o.champ` els campions (per a proves).
 export function enterRoom(run, kind, o = {}) {
   if (kind === 'next') {
     run.zone++;
@@ -174,7 +215,8 @@ export function enterRoom(run, kind, o = {}) {
     if (kind === 'font') spec.props.push({ type: 'font', x: RW / 2, y: RH * 0.4 });
     if (kind === 'botiga') spec.props.push({ type: 'mercader', x: RW / 2, y: RH * 0.36 });
   }
-  for (const e of spec.enemies) if (!e.hp) e.hp = scaled(e.type, run);
+  if (kind === 'combat' || kind === 'hard') champions(run, spec, seed, o.champ);
+  for (const e of spec.enemies) if (!e.hp) e.hp = Math.round(scaled(e.type, run) * (e.trait ? CHAMP.hp : 1));
   const h = HEROES[run.hero];
   spec.kind = kind;
   spec.scale = hpScale(run);
