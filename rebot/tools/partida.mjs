@@ -121,11 +121,12 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
   const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt, o.dungeon || 0);
   run.gentle = !!o.gentle; // la primera partida de totes
+  if (o.from) RUN.startAt(run, o.from); // el Pou, des de més avall
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
-  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, byZone: RUN.zonesOf(run).map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
+  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, byZone: Array.from({ length: Math.max(RUN.WELL_MAX * !!RUN.isWell(run), RUN.zonesOf(run).length) }, () => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
   let kind = 'combat';
-  for (let guard = 0; guard < 60; guard++) {
+  for (let guard = 0; guard < (o.guard || 60); guard++) {
     const r = RUN.enterRoom(run, kind);
     const s = createRoom(r.spec);
     s.events.length = 0;

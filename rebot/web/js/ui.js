@@ -295,9 +295,10 @@ export function altar({ offers, onPick, onSkip }) {
 
 // Pacte de zona: abans de baixar, es pot acceptar una maledicció fins al cap a canvi de més botí.
 // `zone`: on es baixa, amb l'article («al Pantà»). `offers`: [{ id, name, icon, curse, prize: { gold, sparks } }]. `onPick(id)` rep null si es baixa sense pacte.
-export function pact({ zone, offers, onPick }) {
+// `forced`: s'ha de triar per força (el Pou)
+export function pact({ zone, offers, onPick, forced = false }) {
   const body = el('div', 'cos altar pacte');
-  body.append(el('h2', 'titol', 'Pacte'), el('p', 'sub', T('Abans de baixar {zona}: una maledicció fins al cap, a canvi de més botí.', { zona: zone })));
+  body.append(el('h2', 'titol', 'Pacte'), el('p', 'sub', T(forced ? 'Per baixar {zona} n’has de signar un. Tu tries quin.' : 'Abans de baixar {zona}: una maledicció fins al cap, a canvi de més botí.', { zona: zone })));
   let done = false;
   const armed = performance.now() + 350;
   const end = (id) => {
@@ -328,7 +329,7 @@ export function pact({ zone, offers, onPick }) {
     });
     body.append(c);
   });
-  body.append(button('Baixa sense pacte', () => {
+  if (!forced) body.append(button('Baixa sense pacte', () => {
     if (done || performance.now() < armed) return;
     end(null);
   }, 'fluix'));
@@ -702,7 +703,7 @@ function upgradeCard(c, u) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { mapes: PANELL.maps, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, records: PANELL.recordsPanel };
+const PANELS = { mapes: PANELL.maps, modes: PANELL.modes, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, records: PANELL.recordsPanel };
 
 // Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
 export function hubRefresh(flash = null) {
@@ -862,7 +863,7 @@ function home(c) {
   row.append(button('Canvia d’heroi', () => hubOpen('herois'), 'petit canvia'));
   c.mid.append(plate, row);
 
-  // Jugar: el mapa triat, i als costats, triar mapa i la Vetlla
+  // Jugar: el que s'ha triat, i als costats, els mapes i els altres modes
   const play = el('div', 'juga');
   const wing = (cls, icon, label, fn, off) => {
     const b = el('button', `ala ${cls}${off ? ' tancat' : ''}`);
@@ -879,17 +880,8 @@ function home(c) {
   const d = DUNGEONS[save.dungeon];
   const go = button('Juga', () => c.start(), 'baixa');
   go.append(el('small', null, save.level ? T('{name} · fosca', { name: tr(d.name) }) : d.name));
-  const night = DUNGEONS.findIndex((x) => x.vigil);
-  play.append(
-    wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')),
-    go,
-    wing('nit', 'rellotge', 'La Vetlla', () => {
-      // Tancada, la llista de mapes diu com s'obre; oberta, queda triada
-      if (META.setDungeon(save, night)) c.o.onChange('dungeon', night);
-      hubOpen(META.isOpen(save, night) && save.dungeon === night ? null : 'mapes');
-    }, !META.isOpen(save, night)),
-  );
-  if (save.dungeon === night) play.lastChild.classList.add('actiu');
+  play.append(wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')), go, wing('modes', 'modes', 'Modes', () => hubOpen('modes'), !DUNGEONS.some((x, i) => x.at && META.isOpen(save, i))));
+  play.children[d.at ? 2 : 0].classList.add('actiu');
   if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
   c.mid.append(play);
 }

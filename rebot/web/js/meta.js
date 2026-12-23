@@ -1,6 +1,6 @@
 // meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
-import { DUNGEONS, RULES, NIGHT, levelPlus } from './run.js';
+import { DUNGEONS, RULES, NIGHT, WELL_MAX, levelPlus, stretches } from './run.js';
 import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
 import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
@@ -68,6 +68,8 @@ export function normalize(raw) {
   s.dex = normalizeDex(raw.dex);
   for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
   if (raw.rec && num(raw.rec.vetlla)) s.rec.vetlla = Math.min(NIGHT, num(raw.rec.vetlla));
+  if (raw.rec && num(raw.rec.pou)) s.rec.pou = Math.min(WELL_MAX, num(raw.rec.pou));
+  s.pouAvall = !!raw.pouAvall;
   for (const d of DUNGEONS) {
     const n = Math.min(2, num(raw.won && raw.won[d.id]));
     if (n) s.won[d.id] = n;
@@ -184,9 +186,11 @@ export const affordable = (save) =>
 
 // Calabossos: cada un s'obre en vèncer l'anterior, i la seva versió fosca, en vèncer-lo a ell
 export const wonAt = (save, i) => save.won[DUNGEONS[i].id] || 0;
-// La Vetlla és un mode a part: s'obre en vèncer el primer cap, i no va a la cua dels calabossos
-export const VIGIL_AT = 6; // sales seguides que cal haver passat en una partida
-export const isOpen = (save, i) => (DUNGEONS[i].vigil ? save.stats.deepest >= VIGIL_AT || save.stats.wins > 0 : i === 0 || wonAt(save, i - 1) > 0);
+// La Vetlla i el Pou són modes a part: s'obren en passar unes quantes sales seguides en una partida (`at`), i no van a la cua dels calabossos
+export const isOpen = (save, i) => (DUNGEONS[i].at ? save.stats.deepest >= DUNGEONS[i].at || save.stats.wins > 0 : i === 0 || wonAt(save, i - 1) > 0);
+export const openIds = (save) => DUNGEONS.filter((d, i) => isOpen(save, i)).map((d) => d.id);
+// Tram del Pou des d'on comença la partida (0 = des de dalt): l'últim que s'ha superat, si s'ha triat així
+export const wellFrom = (save) => (save.pouAvall && save.rec.pou > 1 ? save.rec.pou - 1 : 0);
 export function setDungeon(save, i) {
   if (!DUNGEONS[i] || !isOpen(save, i)) return false;
   save.dungeon = i;
@@ -203,7 +207,7 @@ export function opens(save, run) {
   const i = run.dungeon || 0;
   if (!run.won || wonAt(save, i)) return null;
   const next = DUNGEONS[i + 1];
-  return { next: (next && !next.vigil && next) || null, dark: true };
+  return { next: (next && !next.at && next) || null, dark: true };
 }
 // Què canvia a la versió fosca d'un calabós, per explicar-ho al campament
 export function darkInfo(i) {
@@ -223,7 +227,7 @@ export function bankRun(save, run, sparks) {
   const open = opens(save, run);
   const first = run.won && wonAt(save, run.dungeon || 0) < (run.level ? 2 : 1);
   const vidres = COFRES.vidresOf(run);
-  const chests = COFRES.chestsOf(run, first);
+  const chests = COFRES.chestsOf(run, first, save.rec.pou || 0);
   save.vidres += vidres;
   for (const id of chests) COFRES.addChest(save, id);
   COFRES.progress(save, COFRES.progressOf(run));
@@ -234,6 +238,8 @@ export function bankRun(save, run, sparks) {
     if (open && open.next) setDungeon(save, (run.dungeon || 0) + 1);
   }
   // Rècord de la Vetlla: hores aguantades
+  // I del Pou: l'últim tram superat
+  if (stretches(run) > 0) save.rec.pou = Math.max(save.rec.pou || 0, run.zone);
   if (run.hours) save.rec[DUNGEONS[run.dungeon].id] = Math.max(save.rec[DUNGEONS[run.dungeon].id] || 0, run.hours);
   save.sparks += sparks;
   const st = save.stats;

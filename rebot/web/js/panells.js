@@ -26,10 +26,14 @@ const prizeSound = (p) => A.play(p.cofre ? 'pick' : 'buy');
 
 // ---------- Mapes ----------
 
-export function maps(c) {
+// Els mapes (calabossos) i els modes (la Vetlla i el Pou) comparteixen la mateixa llista de targetes
+export const maps = (c) => places(c, false);
+export const modes = (c) => places(c, true);
+function places(c, mode) {
   const { save } = c.o;
   const list = el('div', 'rotlle mapes');
   DUNGEONS.forEach((d, i) => {
+    if (!!d.at !== mode) return;
     const open = META.isOpen(save, i);
     const won = META.wonAt(save, i);
     const picked = save.dungeon === i;
@@ -40,8 +44,9 @@ export function maps(c) {
     const art = el('canvas', 'vista');
     paintCard(art, i, !open);
     const tx = el('div', 'tx');
-    tx.append(el('div', 'nom', d.name), el('div', 'desc', !open ? (d.vigil ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })) : d.desc));
+    tx.append(el('div', 'nom', d.name), el('div', 'desc', !open ? (d.vigil ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : d.well ? 'Tancat. Venç dos caps en una partida per obrir-lo.' : T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })) : d.desc));
     if (open && d.vigil && save.rec.vetlla) tx.append(el('div', 'record', T('Rècord: {n} hores de {total}', { n: save.rec.vetlla, total: NIGHT })));
+    if (open && d.well) tx.append(el('div', 'record', save.rec.pou ? T('Rècord: tram {n}', { n: save.rec.pou }) : 'Un cofre a cada tram.'));
     card.append(art, tx);
     if (open) {
       const row = el('div', 'peu');
@@ -62,8 +67,28 @@ export function maps(c) {
         });
         return b;
       };
-      row.append(level(0, 'Normal', true));
-      if (!d.vigil) row.append(level(1, 'Fosca', won > 0));
+      // El Pou es comença des de dalt o des de l'últim tram que s'ha superat
+      const from = (deep, label, free) => {
+        const on = picked && !!save.pouAvall === deep;
+        const b = el('button', `nivel${on ? ' actiu' : ''}`);
+        b.type = 'button';
+        b.dataset.avall = String(deep);
+        b.setAttribute('aria-pressed', String(on));
+        if (!free) b.append(iconEl('lock', 14));
+        b.append(el('span', null, label));
+        b.disabled = !free;
+        b.addEventListener('click', () => {
+          A.play('tab');
+          META.setDungeon(save, i);
+          save.pouAvall = deep;
+          c.o.onChange('dungeon', i);
+          hubRefresh();
+        });
+        return b;
+      };
+      if (d.well) row.append(from(false, 'Tram 1', true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
+      else if (!d.vigil) row.append(level(0, 'Normal', true), level(1, 'Fosca', won > 0));
+      else row.append(level(0, 'Normal', true));
       const go = button('Entra', () => {
         if (!picked) {
           META.setDungeon(save, i);
@@ -73,6 +98,7 @@ export function maps(c) {
       }, 'entra');
       row.append(go);
       card.append(row);
+      if (d.well && picked && META.wellFrom(save)) tx.append(el('div', 'desc', 'Comences amb relíquies i or.'));
       if (dark) {
         const info = META.darkInfo(i);
         tx.append(el('div', 'desc avisfosc', T('Més enemics, amb +{n} % de vida.', { n: info.hp }) + (info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : '') + ` ${T('+{n} % d’espurnes', { n: info.sparks })}.`));
@@ -80,7 +106,7 @@ export function maps(c) {
     }
     list.append(card);
   });
-  c.mid.append(head('Mapes', 'Tria on vas i amb quina dificultat.'), list);
+  c.mid.append(mode ? head('Modes', 'Altres maneres de jugar, amb el seu rècord.') : head('Mapes', 'Tria on vas i amb quina dificultat.'), list);
   return list;
 }
 

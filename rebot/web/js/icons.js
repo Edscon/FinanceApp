@@ -515,6 +515,15 @@ const DEFS = {
     line2(c, [[3.6, -3], [5.8, -0.8]], 0.8, '#c2452c', 7);
     line2(c, [[5.8, -3], [3.6, -0.8]], 0.8, '#c2452c', 8);
   },
+  modes: (c) => {
+    // Un pou de pedra amb la corda que baixa
+    shape(c, [[-5.6, -1, 1], [-5.2, -6.4, 1], [-3.8, -6.4, 1], [-3.8, -1, 1]], { fill: '#8a6a4a', line: 1, seed: 11, shade: 0.35, light: 0.2, brush: 0 });
+    shape(c, [[5.6, -1, 1], [5.2, -6.4, 1], [3.8, -6.4, 1], [3.8, -1, 1]], { fill: '#8a6a4a', line: 1, seed: 12, shade: 0.35, light: 0.2, brush: 0 });
+    shape(c, [[-6.6, -7, 1], [6.6, -7, 1], [6.2, -5, 1], [-6.2, -5, 1]], { fill: '#a88257', line: 1, seed: 13, shade: 0.3, light: 0.3, brush: 0 });
+    shape(c, [[-6.6, 0], [-3, -1.8], [3, -1.8], [6.6, 0], [6, 5.4], [2.6, 6.8], [-2.6, 6.8], [-6, 5.4]], { fill: '#8d8794', line: 1.05, seed: 14, shade: 0.4, light: 0.2, brush: 2 });
+    shape(c, [[-4.8, 0], [-2, -1], [2, -1], [4.8, 0], [2, 1.2], [-2, 1.2]], { fill: '#0d0b12', line: 0.8, seed: 15, shade: 0, light: 0, brush: 0 });
+    stroke(c, [[0, -5], [0, 0.4]], { w: 0.9, seed: 16, taper: false, color: '#c79bff' });
+  },
   records: (c) => {
     // Copa
     for (const k of [-1, 1]) stroke(c, [[3.8 * k, -4.8], [7 * k, -4.6], [6 * k, -0.8], [3 * k, 0.4]], { w: 1.5, seed: 8 + k, taper: false });

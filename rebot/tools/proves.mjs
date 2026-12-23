@@ -565,7 +565,7 @@ test('els calabossos: cada un s’obre vencent l’anterior, i la versió fosca,
   META.bankRun(save, run, 10);
   assert.equal(META.wonAt(save, 0), 2);
   // El darrer calabós no n'obre cap altre
-  run = RUN.newRun(3, 'fanaler', {}, 0, 1, false, RUN.DUNGEONS.length - 1);
+  run = RUN.newRun(3, 'fanaler', {}, 0, 1, false, 1);
   run.won = true;
   assert.equal(META.opens(save, run).next, null);
   // Desats trencats i d'abans dels calabossos
@@ -848,7 +848,7 @@ test('el foc de la Vetlla: qui el toca pica més fort en aquell llançament, i l
 test('la Vetlla no va a la cua dels calabossos: s’obre a part, no hi obre res i guarda el rècord', () => {
   const save = META.newSave();
   assert.equal(META.isOpen(save, VET), false);
-  save.stats.deepest = META.VIGIL_AT;
+  save.stats.deepest = RUN.DUNGEONS[VET].at;
   assert.equal(META.isOpen(save, VET), true);
   const run = RUN.newRun(3, 'fanaler', {}, 0, 1, false, VET);
   run.hours = 7;
@@ -1230,19 +1230,84 @@ test('els enemics d’elit vençuts es compten', () => {
   assert.equal(s.stats.elits, s.stats.kills);
 });
 
+const POU = RUN.DUNGEONS.findIndex((d) => d.well);
+test('el Pou: no s’acaba, cada tram pica més fort i no n’hi ha dos d’iguals de seguit', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const run = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, POU);
+    const seen = [];
+    for (let n = 0; n < 16; n++) {
+      run.zone = n;
+      const zones = RUN.zonesOf(run);
+      const z = zones[n];
+      assert.equal(RUN.lastZone(run), false, 'mai no és l’últim tram');
+      assert.ok(!n || (z.hp > zones[n - 1].hp && z.id !== zones[n - 1].id), `llavor ${seed}, tram ${n + 1}`);
+      if (n < 7) seen.push(z.id);
+    }
+    assert.equal(seen[0], 'cripta');
+    assert.equal(new Set(seen).size, 7, 'a la primera volta surten tots els llocs');
+    // Tornar a demanar-los, des de dalt, dona els mateixos
+    assert.deepEqual(RUN.zonesOf({ ...run, zone: 0 }).map((z) => z.id), RUN.zonesOf(run).slice(0, 2).map((z) => z.id));
+  }
+});
+test('el Pou: quatre sales i un cap, pacte obligat en baixar i partida desada vàlida', () => {
+  const run = RUN.newRun(4, 'fanaler', {}, 0, 1, false, POU);
+  for (let step = 1; step <= 5; step++) {
+    const r = RUN.enterRoom(run, step === 5 ? 'cap' : 'combat');
+    assert.equal(r.kind === 'cap', step === 5);
+    assert.equal(r.last, false);
+    assert.deepEqual(r.spec.doors.map((d) => d.kind).includes('cap'), step === 4, `sala ${step}`);
+  }
+  assert.deepEqual(RUN.nextDoors(run), ['next']);
+  RUN.setPact(run, 'ferro');
+  assert.ok(RUN.rewardOf({ ...run, zone: 6, pact: 'ferro' }, 'cap').gold > 0, 'al Pou l’or sempre serveix');
+  RUN.enterRoom(run, 'next');
+  assert.deepEqual([run.zone, run.step, run.pact], [1, 1, 'ferro']);
+  run.step = 5;
+  RUN.enterRoom(run, 'next');
+  assert.ok(RUN.PACTS[run.pact], 'si no se n’ha triat cap, en toca un');
+  assert.ok(RUN.validRun(JSON.parse(JSON.stringify(run)), 'combat'));
+  assert.ok(!RUN.validRun({ ...run, zone: 1e9 }, 'combat'));
+  assert.ok(!RUN.validRun({ ...run, zone: 1.5 }, 'combat'));
+});
+test('el Pou: començar més avall, cofres per tram i rècord', () => {
+  const save = META.newSave();
+  assert.equal(META.setDungeon(save, POU), false);
+  save.stats.deepest = 12;
+  assert.equal(META.setDungeon(save, POU), true);
+  save.pouAvall = true;
+  assert.equal(META.wellFrom(save), 0, 'sense rècord es comença des de dalt');
+  let run = RUN.newRun(6, 'fanaler', {}, 0, 1, false, POU);
+  run.zone = 5;
+  let got = META.bankRun(save, run, 10);
+  assert.deepEqual(got.chests, ['fusta', 'fusta', 'ferro', 'fusta', 'or']);
+  assert.equal(save.rec.pou, 5);
+  assert.equal(COFRES.bossesOf(run), 5);
+  // Ara es pot tornar a començar des del tram 5, amb relíquies, i el cofre d'or ja no hi és
+  run = RUN.startAt(RUN.newRun(7, 'fanaler', {}, 0, 1, false, POU), META.wellFrom(save));
+  assert.deepEqual([run.zone, run.from, RUN.stretches(run)], [4, 4, 0]);
+  assert.ok(run.relics.length >= 4, `${run.relics.length} relíquies`);
+  assert.equal(COFRES.bossesOf(run), 0);
+  assert.deepEqual(META.bankRun(save, run, 0).chests, []);
+  run.zone = 6;
+  assert.deepEqual(META.bankRun(save, run, 0).chests, ['ferro', 'ferro']);
+  const back = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual([back.rec.pou, back.pouAvall, META.wellFrom(back)], [6, true, 5]);
+  assert.equal(META.normalize({ rec: { pou: 1e9 } }).rec.pou, RUN.WELL_MAX);
+});
+
 test('missions del dia: quatre de diferents, canvien cada dia, i es cobren un sol cop', () => {
   const seen = new Set();
   for (let day = 1; day < 60; day++) {
-    const ids = COFRES.pickDay(day, false);
+    const ids = COFRES.pickDay(day);
     assert.equal(new Set(ids).size, COFRES.PER_DAY);
-    assert.ok(!ids.includes('hores'), 'sense la Vetlla oberta no se’n demanen hores');
-    assert.deepEqual(COFRES.pickDay(day, false), ids);
-    for (const id of COFRES.pickDay(day, true)) seen.add(id);
+    assert.ok(!ids.includes('hores') && !ids.includes('trams'), 'els modes tancats no surten a les missions');
+    assert.deepEqual(COFRES.pickDay(day), ids);
+    for (const id of COFRES.pickDay(day, ['vetlla', 'pou'])) seen.add(id);
   }
   assert.equal(seen.size, Object.keys(COFRES.MISSIONS).length, 'han de sortir totes');
   const save = META.newSave();
-  assert.equal(COFRES.refresh(save, 100, false), true);
-  assert.equal(COFRES.refresh(save, 100, false), false);
+  assert.equal(COFRES.refresh(save, 100), true);
+  assert.equal(COFRES.refresh(save, 100), false);
   assert.equal(COFRES.pending(save), 0);
   assert.equal(COFRES.claimMission(save, 'sales'), null, 'encara no és feta');
   COFRES.progress(save, { sales: 6 });
@@ -1262,7 +1327,7 @@ test('missions del dia: quatre de diferents, canvien cada dia, i es cobren un so
   const back = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.deepEqual(back.mis, save.mis);
   // L'endemà, missions noves
-  assert.equal(COFRES.refresh(save, 101, false), true);
+  assert.equal(COFRES.refresh(save, 101), true);
   assert.deepEqual([save.mis.n, save.mis.paid, save.mis.all], [{}, {}, false]);
 });
 

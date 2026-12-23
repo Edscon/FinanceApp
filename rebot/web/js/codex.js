@@ -126,6 +126,7 @@ export function fillDex(save, how) {
   RELICS.forEach((r, i) => {
     if (full || i % 5 < 2) d.r[r.id] = 1 + (i % 4);
   });
+  if (full) save.rec.pou = 10;
   save.won = full ? Object.fromEntries(DUNGEONS.map((x) => [x.id, 2])) : { baixada: 1 };
   Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, fons: 2, pactes: 16 } : { runs: 9, wins: 2, kills: 140, best: 7, fons: 0, pactes: 1 });
 }
@@ -133,8 +134,9 @@ export function fillDex(save, how) {
 // Fites: `of(save)` diu fins on s'ha arribat; en arribar a `goal` es pot cobrar el premi en espurnes, un sol cop
 const kills = (id) => (save) => dexOf(save).e[id] || 0;
 const wins = (save, id) => (save.won && save.won[id]) || 0;
-const PLACES = DUNGEONS.filter((d) => !d.vigil);
+const PLACES = DUNGEONS.filter((d) => !d.at);
 const darks = (save) => PLACES.filter((d) => wins(save, d.id) > 1).length;
+const well = (save) => (save.rec && save.rec.pou) || 0;
 const stat = (k) => (save) => save.stats[k] || 0;
 export const FITES = [
   { id: 'campana', name: 'Fora campanes', desc: 'Venç la Campana Vella.', goal: 1, prize: 15, of: kills('campana') },
@@ -148,6 +150,9 @@ export const FITES = [
   { id: 'torre', name: 'Fora d’hora', desc: 'Venç la Torre del Rellotge.', goal: 1, prize: 60, of: (save) => Math.min(1, wins(save, 'torre')) },
   { id: 'fosc1', name: 'Més avall', desc: 'Venç un calabós en la versió fosca.', goal: 1, prize: 60, of: darks },
   { id: 'fosc', name: 'Fins on s’acaba', desc: 'Venç tots els calabossos en la versió fosca.', goal: PLACES.length, prize: 120, of: darks },
+  { id: 'pou3', name: 'Mal de fondària', desc: 'Supera el tram 3 del Pou.', goal: 3, prize: 30, of: well },
+  { id: 'pou6', name: 'On no arriba la corda', desc: 'Supera el tram 6 del Pou.', goal: 6, prize: 70, of: well },
+  { id: 'pou10', name: 'Sense fons', desc: 'Supera el tram 10 del Pou.', goal: 10, prize: 120, of: well },
   { id: 'enemics100', name: 'Mà trencada', desc: 'Venç 100 enemics.', goal: 100, prize: 15, of: stat('kills') },
   { id: 'enemics500', name: 'Ofici', desc: 'Venç 500 enemics.', goal: 500, prize: 40, of: stat('kills') },
   { id: 'enemics2000', name: 'Plaga de plagues', desc: 'Venç 2.000 enemics.', goal: 2000, prize: 90, of: stat('kills') },

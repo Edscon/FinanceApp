@@ -105,7 +105,6 @@ function campRoom() {
   drag = null;
   v.anim.clear();
 }
-const vigilAt = RUN.DUNGEONS.findIndex((d) => d.vigil);
 // Dia d'avui, per a les missions i el regal (?dia=20000 el fixa a les proves)
 const today = () => +q.get('dia') || COFRES.dayOf();
 
@@ -128,7 +127,7 @@ function openCamp(gained = 0) {
   timers.length = 0;
   busy = 0;
   campRoom();
-  if (COFRES.refresh(save, today(), META.isOpen(save, vigilAt))) SAVE.store(save);
+  if (COFRES.refresh(save, today(), META.openIds(save))) SAVE.store(save);
   g.home = { save, chest: COFRES.chests(save) > 0 };
   paused = false;
   UI.pauseButton(false);
@@ -165,7 +164,8 @@ function records() {
     ['Victòries', st.wins],
     ['Enemics vençuts', st.kills],
     ['Millor ratxa de rebots', st.best],
-    ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => !d.vigil && save.won[d.id]).length}/${RUN.DUNGEONS.filter((d) => !d.vigil).length}`]] : []),
+    ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => !d.at && save.won[d.id]).length}/${RUN.DUNGEONS.filter((d) => !d.at).length}`]] : []),
+    ...(save.rec.pou ? [['Rècord del Pou (trams)', save.rec.pou]] : []),
     ...(save.rec.vetlla ? [['Rècord de la Vetlla (hores)', `${save.rec.vetlla}/${RUN.NIGHT}`]] : []),
     ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
   ];
@@ -273,6 +273,7 @@ function startRun() {
   g.leaving = false;
   paused = false;
   run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero), save.dungeon);
+  if (RUN.isWell(run) && !test) RUN.startAt(run, META.wellFrom(save));
   // La relíquia de sortida, si n'hi havia cap, ja és a la bossa
   if (run.meta.gift) {
     save.gifts--;
@@ -353,6 +354,7 @@ function enter(kind, test = false, at = null) {
   const pact = RUN.PACTS[run.pact];
   g.label = run.level ? T('{zona} · versió fosca', { zona: r.zone.name }) : r.zone.name;
   const night = RUN.isVigil(run) && r.kind !== 'botiga' ? T('Hora {n} de {total}', { n: RUN.hourOf(run), total: RUN.NIGHT }) : '';
+  if (RUN.isWell(run)) g.label = `${r.zone.name} · ${I18N.tr(r.zone.place)}`;
   if (night) g.label = `${I18N.tr(r.zone.name)} · ${night}`;
   g.pact = pact ? pact.name : '';
   g.banner = null;
@@ -387,7 +389,7 @@ function enter(kind, test = false, at = null) {
   } else if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: s.call ? 'Li arriben reforços' : 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
-  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
+  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : RUN.isWell(run) ? r.zone.place : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
   if (night && r.kind === 'hora' && run.step > 1) g.banner = { text: night, sub: '', t: 0, dur: 1.3, color: PAL.bone };
   setRoom(v, { seed: RUN.isVigil(run) ? run.seed % 100000 : r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   A.music(r.zone.theme, r.kind === 'cap');
@@ -473,7 +475,8 @@ function openPact() {
   if (!zone || run.over) return;
   UI.pact({
     zone: zone.to,
-    offers: RUN.pactOffers(run).map((id) => ({ id, ...RUN.PACTS[id], prize: RUN.pactPrize(run.zone + 1, id, RUN.zonesOf(run).length) })),
+    forced: RUN.isWell(run),
+    offers: RUN.pactOffers(run).map((id) => ({ id, ...RUN.PACTS[id], prize: RUN.pactPrize(run.zone + 1, id, RUN.zoneCount(run)) })),
     onPick: (id) => RUN.setPact(run, id),
   });
 }
@@ -537,8 +540,11 @@ function finish(won, quit = false) {
   const sparks = RUN.payout(run);
   const opened = META.opens(save, run);
   const vigil = RUN.isVigil(run);
-  const record = vigil && (run.hours || 0) > (save.rec.vetlla || 0);
-  COFRES.refresh(save, today(), META.isOpen(save, vigilAt));
+  const well = RUN.isWell(run);
+  const trams = RUN.stretches(run);
+  const record = vigil ? (run.hours || 0) > (save.rec.vetlla || 0) : well && trams > 0 && run.zone > (save.rec.pou || 0);
+  const near = well ? Math.max(0, run.zone - 3) : 0; // del Pou es dibuixen els quatre últims trams
+  COFRES.refresh(save, today(), META.openIds(save));
   const loot = META.bankRun(save, run, sparks);
   // I l'avenç dels seus reptes passa al desat
   const mastery = META.bankMastery(save, run);
@@ -546,10 +552,10 @@ function finish(won, quit = false) {
   UI.ending({
     won,
     title: won ? (vigil ? 'S’ha fet de dia' : 'Has vençut') : quit ? 'Retirada' : 'Has caigut',
-    sub: vigil ? (won ? 'Has aguantat tota la nit vora el foc.' : T('Has aguantat {n} hores de {total}.', { n: run.hours || 0, total: RUN.NIGHT })) : won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} en la versió fosca.', { name: I18N.tr(RUN.dungeonOf(run).to) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
+    sub: well ? T('Has arribat al tram {n} del Pou, sala {m} de {total}.', { n: run.zone + 1, m: run.step, total: RUN.lenOf(run) }) : vigil ? (won ? 'Has aguantat tota la nit vora el foc.' : T('Has aguantat {n} hores de {total}.', { n: run.hours || 0, total: RUN.NIGHT })) : won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} en la versió fosca.', { name: I18N.tr(RUN.dungeonOf(run).to) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
     note: record ? 'Rècord nou!' : opened ? (opened.next ? T('S’ha obert {name}, i també la versió fosca del calabós que acabes de vèncer.', { name: I18N.tr(opened.next.to) }) : 'S’ha obert la versió fosca d’aquest calabós.') : null,
     hero: run.hero,
-    path: { zones: RUN.zonesOf(run).map((z) => z.name), len: RUN.lenOf(run), zone: run.zone, step: run.step, deep: run.deep ? 'Fons' : null },
+    path: { zones: (well ? RUN.zonesOf(run).slice(near, run.zone + 1) : RUN.zonesOf(run)).map((z) => z.name), len: RUN.lenOf(run), zone: run.zone - near, step: run.step, deep: run.deep ? 'Fons' : null },
     stats: [
       vigil ? [run.hours || 0, 'hores'] : [run.rooms - (won ? 0 : 1), 'sales'],
       [run.kills, 'enemics'],
@@ -1768,9 +1774,10 @@ async function boot() {
       if (k < i || (k === i && q.get('fosc'))) save.won[d.id] = save.won[d.id] || 1;
     });
     save.stats.runs = save.stats.runs || 1;
-    if (RUN.DUNGEONS[i].vigil) save.stats.deepest = Math.max(save.stats.deepest, META.VIGIL_AT);
-    // ?record=7: hores del rècord de la Vetlla
-    if (q.get('record')) save.rec.vetlla = +q.get('record');
+    if (RUN.DUNGEONS[i].at) save.stats.deepest = Math.max(save.stats.deepest, RUN.DUNGEONS[i].at);
+    // ?record=7: hores del rècord de la Vetlla, o trams del Pou; ?avall=si comença el Pou des de l'últim tram
+    if (q.get('record')) save.rec[RUN.DUNGEONS[i].id] = +q.get('record');
+    if (q.get('avall') === 'si') save.pouAvall = true;
     META.setDungeon(save, i);
     if (q.get('fosc') === 'si') META.setLevel(save, 1);
   }

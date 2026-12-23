@@ -18,6 +18,8 @@ export const THEMES = {
   campanar: { name: 'Campanar', floor: '#262c3f', floorHi: '#39425e', floorLo: '#181c2a', crack: '#0b0d15', wall: '#4d5570', wallHi: '#6d7796', wallLo: '#30364a', out: '#06080e', mist: '#a9bcec', accent: '#ffd27a', lampara: 'oli' },
   // La Vetlla: un prat de nit, amb el foc al mig
   vetlla: { name: 'La Vetlla', floor: '#222e2f', floorHi: '#31443c', floorLo: '#161e22', crack: '#0a1012', wall: '#48555a', wallHi: '#677880', wallLo: '#2c363b', out: '#070a0c', mist: '#8fb4cf', accent: '#ffb35a', grass: true },
+  // El Pou només en té la porta: les sales són trossos dels altres llocs
+  pou: { name: 'El Pou', floor: '#26222e', floorHi: '#38313f', floorLo: '#19161f', crack: '#0c0a10', wall: '#4a4458', wallHi: '#696180', wallLo: '#2d293a', out: '#08070b', mist: '#a68fd8', accent: '#c79bff' },
   fons: { name: 'El fons', floor: '#1c1d2a', floorHi: '#2a2c40', floorLo: '#11121b', crack: '#07070c', wall: '#3a3d55', wallHi: '#565a7c', wallLo: '#23253a', out: '#050509', mist: '#8fa6d8', accent: '#8fb4ff' },
   geoda: { name: 'Geoda', floor: '#2b2140', floorHi: '#3d2f5a', floorLo: '#1b1529', crack: '#0f0a18', wall: '#56497a', wallHi: '#7765a3', wallLo: '#352c4f', out: '#0a0710', mist: '#b9a3e8', accent: '#d9a0ff', lampara: 'cristall', agate: true },
   brasa: { name: 'Brasa', floor: '#2f2526', floorHi: '#44302c', floorLo: '#1f1718', crack: '#100a0b', wall: '#5a4a4a', wallHi: '#7a5d55', wallLo: '#3a2c2d', out: '#0c0808', mist: '#d98a66', accent: '#ff8a4a', terra: 'brases' },

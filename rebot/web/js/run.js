@@ -63,19 +63,86 @@ export const DUNGEONS = [
   },
   {
     // La Vetlla: un mode a part. Una sola sala al ras, amb un foc al mig; cada sala de la partida és una hora de la nit
-    id: 'vetlla', name: 'La Vetlla', to: 'la Vetlla', theme: 'vetlla', desc: 'Una nit vora el foc: una sola sala i molts més enemics.', base: 1, sparks: 0.25, vigil: true, len: 4,
+    id: 'vetlla', name: 'La Vetlla', to: 'la Vetlla', theme: 'vetlla', desc: 'Una nit vora el foc: una sola sala i molts més enemics.', base: 1, sparks: 0.25, vigil: true, at: 6, len: 4,
     zones: [
       { id: 'vespre', name: 'Vespre', warn: 'Aguanta fins que es faci de dia', to: 'al Vespre', theme: 'vetlla', hp: 1.5, bosses: ['campana', 'flor'], adds: 'rata', hit: { all: 1, big: 2, wide: 1.1, pace: 1.3 }, pool: [['rata', 3, 1], ['ratpenat', 2, 1, 3], ['mosquit', 1.6, 2, 2], ['ull', 1, 2, 2], ['calavera', 1.2, 3, 2]] },
       { id: 'mitjanit', name: 'Mitjanit', warn: 'La part més llarga de la nit', to: 'a Mitjanit', theme: 'vetlla', hp: 2.15, bosses: ['forjador', 'cucut_rei'], adds: 'ratpenat', hit: { all: 1, big: 2, wide: 1.2, pace: 1.5 }, pool: [['rata', 1.6, 1], ['ratpenat', 2, 1, 3], ['corda', 2, 1, 3], ['bomba', 1.3, 1, 2], ['aranya', 0.8, 2, 1], ['caliu', 1.4, 2, 3], ['trito', 1, 2, 2]] },
       { id: 'matinada', name: 'Matinada', warn: 'L’hora més fosca és la d’abans de l’alba', to: 'a la Matinada', theme: 'vetlla', hp: 3.3, bosses: ['mirallera', 'rellotger'], adds: 'corda', hit: { all: 2, big: 2, wide: 1.3, pace: 1.6 }, pool: [['corda', 2, 1, 4], ['cucut', 1.6, 1, 3], ['caliu', 1.4, 1, 3], ['espinos', 1.2, 1, 2], ['prisma', 1, 2, 2], ['follet', 0.8, 2, 1], ['pendol', 1, 3, 1]] },
     ],
   },
+  {
+    // El Pou: un mode sense final. Trams de quatre sales i, a la cinquena, un cap; cada tram és un tros d'un altre lloc (vegeu wellZone)
+    id: 'pou', name: 'El Pou', to: 'el Pou', theme: 'pou', desc: 'No s’acaba mai: quatre sales i un cap, i cada cop més avall.', base: 0, sparks: 0, well: true, at: 12, len: 5, zones: [],
+  },
 ];
 export const dungeonOf = (run) => DUNGEONS[run.dungeon || 0] || DUNGEONS[0];
+
+// ---------- El Pou ----------
+// Els trams surten de les zones de tots els calabossos. El primer és sempre la Cripta; després, cada volta les barreja totes.
+const PLACES = DUNGEONS.filter((d) => !d.vigil && !d.well).flatMap((d) => d.zones);
+const HARD = PLACES.slice(1).filter((z) => z.hit.all > 1); // aquestes no surten fins que ja s'és una mica avall
+const SOFT = PLACES.slice(1).filter((z) => z.hit.all < 2);
+export const WELL_MAX = 99;
+export const WELL = {
+  // Vida dels enemics al tram n (0 = el primer). Les relíquies se sumen sense parar: a partir del quart, ha de créixer per multiplicació
+  hp: (n) => (n < 4 ? [1, 1.75, 2.8, 4][n] : 4 * 1.42 ** (n - 3)),
+  hit: (n) => ({ all: n >= 10 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : 1, big: n >= 10 ? 5 : n >= 6 ? 4 : n >= 1 ? 2 : 1, wide: Math.min(1.4, 1 + 0.07 * n), pace: Math.min(1.7, 1 + 0.12 * n) }),
+  relics: 3, // relíquies per cada tram que se salta qui no comença des de dalt
+  gold: 15,
+};
+const shuffle = (list, R) => {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(R() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const wells = new Map();
+// Els trams d'una partida, fins a un més avall d'on s'és: no n'hi ha mai cap que sigui l'últim
+function wellZones(run) {
+  const k = `${run.dungeon}:${run.seed}`;
+  if (!wells.has(k)) {
+    if (wells.size > 20) wells.clear();
+    const R = rng(run.seed * 83 + 11);
+    wells.set(k, { R, list: [], order: [PLACES[0], ...shuffle(SOFT, R), ...shuffle(HARD, R)] });
+  }
+  const w = wells.get(k);
+  const want = Math.min(WELL_MAX, Math.max(0, Math.floor(run.zone) || 0)) + 2;
+  while (w.list.length < want) {
+    const n = w.list.length;
+    if (n >= w.order.length) {
+      const again = shuffle(PLACES.slice(1), w.R);
+      // Mai dos trams iguals de seguit
+      if (again[0].id === w.order[n - 1].id) again.push(again.shift());
+      w.order.push(...again);
+    }
+    const z = w.order[n];
+    w.list.push({ ...z, name: T('Tram {n}', { n: n + 1 }), place: z.name, warn: null, to: T('al tram {n}', { n: n + 1 }), hp: WELL.hp(n), hit: WELL.hit(n) });
+  }
+  return w.list.slice(0, want);
+}
+export const isWell = (run) => !!dungeonOf(run).well;
+// Trams que s'han superat en aquesta partida, i l'últim (1, 2, 3…), que és el rècord
+export const stretches = (run) => (isWell(run) ? run.zone - (run.from || 0) : 0);
+// Comença més avall: amb relíquies i or per cada tram que se salta
+export function startAt(run, n) {
+  run.from = run.zone = Math.max(0, Math.min(WELL_MAX - 1, n));
+  const R = rng(run.seed * 89 + 7);
+  for (let i = 0; i < run.from * WELL.relics; i++) {
+    const [r] = rollRelics(R, run.relics, 1, 0.8 + run.meta.luck * 0.5, { level: RULES.levelUp });
+    if (r) addRelic(run, r.id);
+  }
+  run.gold += run.from * WELL.gold;
+  run.hp = maxHpOf(run);
+  return run;
+}
+
 // A la Vetlla, el cap de cada part de la nit surt d'una llista: cada partida n'encadena uns de diferents
 const nights = new Map();
 export function zonesOf(run) {
   const d = dungeonOf(run);
+  if (d.well) return wellZones(run);
   if (!d.vigil) return d.zones;
   const k = `${run.dungeon}:${run.seed}`;
   if (!nights.has(k)) {
@@ -91,7 +158,7 @@ export const isVigil = (run) => !!dungeonOf(run).vigil;
 export const hourOf = (run) => run.zone * lenOf(run) + Math.min(run.step, lenOf(run));
 export const NIGHT = 12;
 // Com de fonda és la zona on s'és, comptant d'on parteix el calabós: d'aquí surten els enemics de més i els campions
-const stage = (run) => run.zone + dungeonOf(run).base;
+const stage = (run) => (isWell(run) ? Math.min(4, run.zone) : run.zone + dungeonOf(run).base);
 export const lastZone = (run) => run.zone >= zonesOf(run).length - 1;
 
 // Tipus de sala. `hint` és el que es diu de cada porta quan s'hi apunta (curt: ha de cabre en una línia).
@@ -155,8 +222,10 @@ export const PACTS = {
 export function pactPrize(zone, id, zones = ZONES.length) {
   const k = (PACTS[id] || {}).prize || 1;
   const last = zone >= zones - 1;
-  return { gold: last ? 0 : Math.round((30 + 10 * zone) * k), sparks: Math.round((last ? 14 : 6) * k), luck: 1.5 };
+  return { gold: last ? 0 : Math.round((30 + 10 * Math.min(4, zone)) * k), sparks: Math.round((last ? 14 : 6) * k), luck: 1.5 };
 }
+// Zones que té la partida, per saber quina és l'última (el Pou no en té cap)
+export const zoneCount = (run) => (isWell(run) ? Infinity : zonesOf(run).length);
 const pactOf = (run) => (run.pact && PACTS[run.pact]) || null;
 // Els dos pactes que s'ofereixen en baixar a la zona `zone` (un atzar propi: no mou la resta de la partida).
 // Amb dos cors o menys no s'ofereix el de vidre.
@@ -277,9 +346,10 @@ export function nextDoors(run) {
   // La Vetlla: hores seguides, el cap, el Mercader i una altra part de la nit
   if (isVigil(run)) return run.kind === 'botiga' ? ['next'] : run.kind === 'cap' ? ['botiga'] : [next >= lenOf(run) ? 'cap' : 'hora'];
   // Després de l'últim cap, si el calabós té fons, encara hi ha una porta: el fons
-  if (run.step >= ZONE_LEN) return [lastZone(run) ? 'fons' : 'next'];
-  if (next === ZONE_LEN) return ['cap'];
-  if (next === ZONE_LEN - 1) return run.gold >= 28 ? ['font', 'botiga'] : ['font', 'hard'];
+  const len = lenOf(run);
+  if (run.step >= len) return [lastZone(run) ? 'fons' : 'next'];
+  if (next === len) return ['cap'];
+  if (next === len - 1) return run.gold >= 28 ? ['font', 'botiga'] : ['font', 'hard'];
   const fight = [['combat', 5], ['hard', 3]];
   if (next >= 3) fight.push(['elite', 1.6]);
   if (next >= 2) fight.push(['repte', 1.5]);
@@ -419,7 +489,7 @@ export function enterRoom(run, kind, o = {}) {
     run.step = 0;
     kind = isVigil(run) ? 'hora' : 'combat';
     // El pacte de la zona que es deixa s'acaba, i comença el que s'hagi triat per a aquesta
-    run.pact = run.nextPact || null;
+    run.pact = run.nextPact || (isWell(run) ? pactOffers(run, run.zone)[0] : null); // al Pou, sense pacte no es baixa
     run.nextPact = null;
     run.hp = Math.min(run.hp, maxHpOf(run));
   }
@@ -546,7 +616,7 @@ export function rewardOf(run, kind, ok = true) {
   if (kind === 'elite') return { relics: 3, luck: 1, sparks: 3 };
   if (kind === 'cap') {
     // Amb un pacte, el cap deixa més coses
-    const prize = pactOf(run) ? pactPrize(run.zone, run.pact) : { gold: 0, sparks: 0, luck: 0 };
+    const prize = pactOf(run) ? pactPrize(run.zone, run.pact, zoneCount(run)) : { gold: 0, sparks: 0, luck: 0 };
     return { relics: 3, luck: 2 + prize.luck, sparks: 10 + prize.sparks, gold: prize.gold, pact: !!pactOf(run), heal: RULES.bossHeal + run.meta.rest };
   }
   return null;

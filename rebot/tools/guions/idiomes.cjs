@@ -84,6 +84,9 @@ module.exports = async (page, shot) => {
     await page.click('.ala.mapes');
     await fits('mapes');
     await page.click('.pestanya[data-va=jugar]');
+    await page.click('.ala.modes');
+    await fits('modes');
+    await page.click('.pestanya[data-va=jugar]');
     await page.click('.rombe[data-va=codex]');
     for (const t of ['enemics', 'reliquies', 'fites']) {
       await page.click(`.subpestanyes .sub[data-sub="${t}"]`);

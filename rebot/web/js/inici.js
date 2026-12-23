@@ -312,6 +312,28 @@ export function prepareHome(v, id) {
 }
 
 // La vista d'un mapa per a la seva targeta: la porta amb la llum del lloc i la silueta de l'últim cap
+// La vista del Pou: les parets que baixen cap a una claror, i la corda amb un fanal
+function paintWell(ctx, t, closed) {
+  const dim = closed ? 0.25 : 1;
+  // Anelles de pedra cada cop més petites i més fosques
+  for (let i = 0; i < 5; i++) {
+    const r = 1 - i * 0.18;
+    const y = 50 + i * 7;
+    const ring = [[48 - 25 * r, y], [48 - 14 * r, y - 7 * r], [48 + 14 * r, y - 7 * r], [48 + 25 * r, y], [48 + 14 * r, y + 7 * r], [48 - 14 * r, y + 7 * r]];
+    poly(ctx, ring, ['#3b3547', '#2f2a3a', '#231f2c', '#191621', '#100d16'][i], { line: 1.3 - i * 0.15, seed: 31 + i, shade: 0.35, light: closed ? 0 : 0.08 });
+  }
+  glow(ctx, 48, 79, 20, t.lamp, 0.75 * dim);
+  ctx.strokeStyle = '#08070a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(48, 10);
+  ctx.lineTo(48, 42);
+  ctx.stroke();
+  poly(ctx, [[43, 44, 1], [48, 39, 1], [53, 44, 1]], '#3d3b46', { line: 1, seed: 41, shade: 0, light: 0 });
+  poly(ctx, [[44, 44, 1], [52, 44, 1], [51.4, 54, 1], [44.6, 54, 1]], closed ? '#2b2833' : t.lamp, { line: 1, seed: 42, shade: 0, light: 0.2 });
+  glow(ctx, 48, 49, 26, t.lamp, 0.5 * dim);
+}
+
 export function paintCard(cv, i, closed) {
   const d = DUNGEONS[i];
   const t = pick(THEMES[d.theme]);
@@ -338,6 +360,11 @@ export function paintCard(cv, i, closed) {
   hole.forEach((p, q) => (q ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
   ctx.clip();
   glow(ctx, 48, 74, 50, t.lamp, closed ? 0.12 : 0.6);
+  if (d.well) {
+    paintWell(ctx, t, closed);
+    ctx.restore();
+    return;
+  }
   const last = d.zones[d.zones.length - 1];
   const name = ENEMIES[last.boss || last.bosses[0]].sprite;
   const [bx, by, bw, bh] = SPRITES[name].box;

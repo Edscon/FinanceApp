@@ -1,7 +1,7 @@
 // cofres.js — vidres, cofres, missions del dia i regal diari. Només dades i regles (sense DOM).
 // Els vidres pugen els herois de nivell; les espurnes, en canvi, són per a les millores i per comprar herois.
 import { rng } from './ink.js';
-import { RULES } from './run.js';
+import { RULES, isWell, stretches } from './run.js';
 
 // Què hi ha a cada cofre: vidres i espurnes (de…a) i la probabilitat que hi hagi una relíquia de sortida
 export const COFRES = {
@@ -31,11 +31,17 @@ export function openChest(save, id, rnd = Math.random) {
 }
 
 // Caps vençuts en una partida (també els de la Vetlla)
-export const bossesOf = (run) => (run.won ? run.zone + 1 : run.zone) + (run.deep && run.won ? 1 : 0);
+export const bossesOf = (run) => (run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
 // Vidres que dona una partida: un per cada enemic d'elit i uns quants per cada cap. La versió fosca en dona més.
 export const vidresOf = (run) => Math.round(((run.elits || 0) + bossesOf(run) * 4) * (1 + RULES.levelSparks * (run.level || 0)));
 // Cofres que dona una partida: un de fusta per cap; l'últim, de ferro, o d'or si és el primer cop que es venç
-export function chestsOf(run, first) {
+// Al Pou, un per tram: cada tres, de ferro; cada cinc, d'or el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
+export function chestsOf(run, first, record = 0) {
+  if (isWell(run)) {
+    const out = [];
+    for (let n = (run.from || 0) + 1; n <= run.zone; n++) out.push(n % 5 === 0 ? (n > record ? 'or' : 'ferro') : n % 3 === 0 ? 'ferro' : 'fusta');
+    return out;
+  }
   const n = run.won ? run.zone + 1 : run.zone;
   const out = Array(run.won ? n - 1 : n).fill('fusta');
   if (run.won) out.push(first ? 'or' : 'ferro');
@@ -44,7 +50,7 @@ export function chestsOf(run, first) {
 
 // ---------- Missions del dia ----------
 
-// key: què compta; max: es queda amb el millor en lloc de sumar; n: el que es demana; when: si té sentit per a aquest desat
+// key: què compta; max: es queda amb el millor en lloc de sumar; n: el que es demana; when: el mode que cal tenir obert
 export const MISSIONS = {
   sales: { text: 'Supera {n} sales', n: 10, prize: { vidres: 4 } },
   enemics: { text: 'Venç {n} enemics', n: 40, prize: { vidres: 4 } },
@@ -53,7 +59,8 @@ export const MISSIONS = {
   ratxa: { text: 'Fes una ratxa de {n} rebots', n: 6, max: true, prize: { sparks: 20 } },
   cofre: { text: 'Obre {n} cofres', n: 2, prize: { sparks: 15 } },
   puja: { text: 'Puja un heroi de nivell o compra una millora', n: 1, prize: { vidres: 3 } },
-  hores: { text: 'Aguanta {n} hores a la Vetlla', n: 4, prize: { cofre: 'fusta' }, when: (save, open) => open },
+  hores: { text: 'Aguanta {n} hores a la Vetlla', n: 4, prize: { cofre: 'fusta' }, when: 'vetlla' },
+  trams: { text: 'Supera {n} trams del Pou', n: 2, prize: { cofre: 'fusta' }, when: 'pou' },
 };
 export const PER_DAY = 4;
 // En acabar-les totes
@@ -63,20 +70,20 @@ export const FULL_DAY = { cofre: 'ferro' };
 export const dayOf = (date = new Date()) => Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
 
 // Les missions d'un dia: sempre la de les sales i tres més, triades amb el dia com a llavor
-export function pickDay(day, vigil) {
+export function pickDay(day, open = []) {
   const R = rng(day * 7919 + 13);
-  const pool = Object.keys(MISSIONS).filter((id) => id !== 'sales' && (!MISSIONS[id].when || MISSIONS[id].when(null, vigil)));
+  const pool = Object.keys(MISSIONS).filter((id) => id !== 'sales' && (!MISSIONS[id].when || open.includes(MISSIONS[id].when)));
   const out = ['sales'];
   while (out.length < PER_DAY) out.push(pool.splice(Math.floor(R() * pool.length), 1)[0]);
   return out;
 }
-// Posa les missions d'avui si han canviat de dia. `vigil`: la Vetlla és oberta
-export function refresh(save, day, vigil) {
+// Posa les missions d'avui si han canviat de dia. `open`: noms dels calabossos i modes oberts
+export function refresh(save, day, open = []) {
   if (save.mis.day === day) return false;
-  save.mis = { day, ids: pickDay(day, vigil), n: {}, paid: {}, all: false };
+  save.mis = { day, ids: pickDay(day, open), n: {}, paid: {}, all: false };
   return true;
 }
-// Suma avenços: { sales, enemics, elits, caps, ratxa, cofre, puja, hores }
+// Suma avenços: { sales, enemics, elits, caps, ratxa, cofre, puja, hores, trams }
 export function progress(save, add) {
   for (const id of save.mis.ids) {
     const m = MISSIONS[id];
@@ -84,7 +91,7 @@ export function progress(save, add) {
     if (got > 0) save.mis.n[id] = Math.min(m.n, m.max ? Math.max(save.mis.n[id] || 0, got) : (save.mis.n[id] || 0) + got);
   }
 }
-export const progressOf = (run) => ({ sales: run.rooms - (run.won ? 0 : 1), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best, hores: run.hours || 0 });
+export const progressOf = (run) => ({ sales: run.rooms - (run.won ? 0 : 1), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best, hores: run.hours || 0, trams: stretches(run) });
 export const missions = (save) =>
   save.mis.ids.map((id) => {
     const m = MISSIONS[id];

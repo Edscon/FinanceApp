@@ -46,7 +46,7 @@ function career(seed, skill, cap = 60, steady = false) {
   const save = META.newSave();
   const out = { firstWin: 0, all: 0, max: 0, first: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0, trace: [] }; // trace: nivell de l'heroi a les partides 3, 5, 10 i 20
   // Ordre: cada calabós tal com és i, després, les versions fosques
-  const places = DUNGEONS.map((d, dungeon) => dungeon).filter((i) => !DUNGEONS[i].vigil);
+  const places = DUNGEONS.map((d, dungeon) => dungeon).filter((i) => !DUNGEONS[i].at);
   const steps = [0, 1].flatMap((level) => places.map((dungeon) => ({ dungeon, level })));
   let at = 0;
   const chance = rng(seed * 31 + 5);
@@ -102,7 +102,7 @@ function patchData(patch) {
 function work(job) {
   patchData(job.patch);
   if (job.career) return career(job.seed, job.skill, job.cap, job.steady);
-  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level, dungeon: job.dungeon, hl: job.hl, alt: job.alt, relics: job.relics, pacts: job.pacts, gentle: job.gentle, steady: job.steady });
+  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level, dungeon: job.dungeon, hl: job.hl, alt: job.alt, relics: job.relics, pacts: job.pacts, from: job.from, guard: job.guard, gentle: job.gentle, steady: job.steady });
   return { won: r.won, zone: r.zone, step: r.step, rooms: r.rooms, sparks: r.sparks, hurt: r.hurt, turns: r.turns, byZone: r.byZone, killer: r.killer, caps: r.caps, list: r.list, problems: r.problems };
 }
 
