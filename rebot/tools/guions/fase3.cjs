@@ -78,7 +78,7 @@ module.exports = async (page, shot) => {
     await page.locator('.boto').click();
     await page.waitForTimeout(350);
     await R(() => window.rebot.steps(30));
-    const st = await R(() => ({ gold: window.rebot.run.gold, n: window.rebot.run.relics.length, hp: window.rebot.g.s.hero.hp, open: window.rebot.UI.isOpen() }));
+    const st = await R(() => ({ gold: window.rebot.run.gold, n: window.rebot.run.relics.reduce((n, id) => n + (id.endsWith('+') ? 2 : 1), 0), hp: window.rebot.g.s.hero.hp, open: window.rebot.UI.isOpen() }));
     if (!(st.gold < gold) || st.n !== 3 || st.hp !== 5 || st.open) throw new Error('la botiga no ha funcionat: ' + JSON.stringify(st));
   } else if (what === 'cap') {
     await R(() => window.rebot.steps(30));

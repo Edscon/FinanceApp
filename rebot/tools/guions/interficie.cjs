@@ -144,7 +144,9 @@ module.exports = async (page, shot) => {
     await page.locator('.carta').nth(0).click();
     await page.waitForTimeout(400);
     const n1 = await page.locator('.portes .icona').count();
-    must(n1 === 3 && (await R(() => window.rebot.run.relics.length)) === 3, `la relíquia comprada no surt a la filera: ${n1}`);
+    // (o, si ja la portava, la de la filera puja a nivell 2)
+    const has = await R(() => window.rebot.run.relics);
+    must(n1 === has.length && (has.length === 3 || has.some((id) => id.endsWith('+'))), `la relíquia comprada no surt a la filera: ${n1}`);
     await shot('52-botiga.jpg');
   } else throw new Error('captura desconeguda: ' + what);
 };

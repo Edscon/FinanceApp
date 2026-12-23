@@ -148,28 +148,31 @@ export function back() {
   return false;
 }
 
-// La línia del conjunt d'una relíquia. Amb `owned` (el que ja es porta) diu què passaria en agafar-la.
+// La línia de sota de la targeta: amb què lliga la relíquia. Una de sola, la que més importa ara:
+// si es fon, si activa un conjunt, si s'acosta a una fusió o, si no, de quin conjunt és.
+// Sense `owned` (a les llistes) diu el conjunt i la parella.
 function setLine(node, r, owned) {
   node.className = 'conj';
-  const name = SETS[r.set].name;
+  const f = fusionOf(r.id, owned || []);
+  const v = f && { x: tr(f.with.name), y: tr(f.into.name) };
+  const name = r.set ? SETS[r.set].name : '';
   if (!owned || owned.includes(r.id)) {
-    node.textContent = name;
+    node.textContent = [tr(name), f ? T('Es pot fondre amb {x}', v) : ''].filter(Boolean).join(' · ');
     return;
   }
   const gain = setGain(owned, r.id);
-  node.classList.toggle('on', !!gain);
-  const have = setCounts(owned)[r.set] || 0;
-  node.textContent = gain ? T('Activa el {name}: {text}', { name: getLang() === 'ca' ? name.replace(/^C/, 'c') : name, text: gain.text }) : have ? T('{name} · ja en portes {n}', { name, n: have }) : name;
-}
-
-// Amb quina altra relíquia es pot fondre, i què en surt si ja la porta
-function fuseLine(r, owned) {
-  const f = fusionOf(r.id, owned || []);
-  if (!f) return null;
-  const v = { x: T(f.with.name), y: T(f.into.name) };
-  if (r.level === 2 && f.has === 2) return el('div', 'fus on', T('Es fon amb {x}: {y}', v));
-  if (f.has) return el('div', 'fus prop', T('Totes dues a nivell 2 es fonen: {y}', v));
-  return el('div', 'fus', T('Es pot fondre amb {x}', v));
+  const have = r.set ? setCounts(owned)[r.set] || 0 : 0;
+  if (r.level === 2 && f && f.has === 2) {
+    node.classList.add('on');
+    node.textContent = T('Es fon amb {x}: {y}', v);
+  } else if (gain) {
+    node.classList.add('on');
+    node.textContent = T('Activa el {name}: {text}', { name: getLang() === 'ca' ? name.replace(/^C/, 'c') : name, text: gain.text });
+  } else if (f && f.has) {
+    node.classList.add('prop');
+    node.textContent = T('Totes dues a nivell 2 es fonen: {y}', v);
+  } else if (name) node.textContent = have ? T('{name} · ja en portes {n}', { name, n: have }) : name;
+  else node.textContent = f ? T('Es pot fondre amb {x}', v) : '';
 }
 
 // L'avís d'una fusió: les dues relíquies s'ajunten i en surt la nova. No atura el joc.
@@ -193,15 +196,13 @@ function relicCard(r, right = null, owned = null) {
   ic.append(iconEl(r.icon || r.id, 50));
   const tx = el('div', 'tx');
   tx.append(el('div', 'nom', r.name));
-  if (r.rar) tx.append(el('div', 'rar', r.level === 2 ? T('{rar} · nivell 2', { rar: T(rarityOf(r)) }) : rarityOf(r)));
+  if (r.rar) tx.append(el('div', 'rar', r.level === 2 ? T('{rar} · nivell 2', { rar: tr(rarityOf(r)) }) : rarityOf(r)));
   tx.append(el('div', 'desc', r.desc));
-  if (r.set) {
+  if (r.set || fusionOf(r.id)) {
     c.conj = el('div', 'conj');
     setLine(c.conj, r, owned);
     tx.append(c.conj);
   }
-  const fus = fuseLine(r, owned);
-  if (fus) tx.append(fus);
   c.append(ic, tx);
   if (right) c.append(right);
   return c;
@@ -801,7 +802,7 @@ function codexPanel(c, keep, flash) {
     for (const f of FUSIONS) {
       const card = relicCard(f);
       card.classList.add('fitxa');
-      card.querySelector('.rar').textContent = f.from.map((id) => T(RELIC[id].name)).join(' + ');
+      card.querySelector('.rar').textContent = f.from.map((id) => tr(RELIC[id].name)).join(' + ');
       list.append(card);
     }
   } else {

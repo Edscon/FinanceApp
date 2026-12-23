@@ -86,7 +86,7 @@ module.exports = async (page, shot) => {
     console.log(JSON.stringify(c));
     must(c[0].activa && c[0].conj === 'Activa el conjunt del Ferro: +3 d’atac més.', `el Martell seria la tercera peça: «${c[0].conj}»`);
     must(c[1].activa && c[1].conj === 'Activa el conjunt de la Sang: Tens un cor màxim més.', `la Bena seria la segona de la Sang: «${c[1].conj}»`);
-    must(!c[2].conj, 'l’Oli no és de cap conjunt');
+    must(!c[2].activa && c[2].conj === 'Es pot fondre amb Fona nova', `l’Oli no és de cap conjunt i només avisa de la fusió: «${c[2].conj}»`);
     await shot('106-conjunt-tria.jpg');
     await tap(0);
     const b = await R(() => ({ atk: window.rebot.RUN.modsOf(window.rebot.run).atk, hero: window.rebot.g.s.hero.atk, relics: window.rebot.run.relics }));

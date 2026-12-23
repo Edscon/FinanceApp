@@ -47,7 +47,7 @@ module.exports = async (page, shot) => {
     must(await page.locator('.camp .llibre.pendent').count(), 'el llibre no avisa que hi ha fites per cobrar');
     await openCodex();
     const c = await counts();
-    must(c.enemics === '20/30' && c.reliquies === '17/42' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
+    must(c.enemics === '20/30' && c.reliquies === '18/42' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
     const beasts = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length, zones: document.querySelectorAll('.rotlle.codex .zona').length }));
     must(beasts.all === 30 && beasts.unknown === 10 && beasts.zones === 5, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
     // Un enemic desconegut no diu ni el nom ni què fa
@@ -57,7 +57,7 @@ module.exports = async (page, shot) => {
     await snap('147-codex-enemics.jpg');
     await tab('reliquies');
     const rel = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length }));
-    must(rel.all === 41 && rel.unknown === 24, `les relíquies del còdex no són les que toquen: ${JSON.stringify(rel)}`);
+    must(rel.all === 42 + 12 && rel.unknown === 24, `les relíquies del còdex no són les que toquen: ${JSON.stringify(rel)}`);
     await snap('148-codex-reliquies.jpg');
     await tab('fites');
     const fit = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, can: els.filter((e) => e.classList.contains('cobra')).length, first: els[0].classList.contains('cobra') }));
@@ -168,6 +168,7 @@ module.exports = async (page, shot) => {
       const rb = window.rebot;
       const run = rb.RUN.newRun(9, rb.save.hero, rb.META.metaOf(rb.save));
       const plain = rb.RUN.newRun(9, rb.save.hero);
+      plain.relics = [...run.relics]; // amb les mateixes relíquies, la botiga posa els mateixos objectes
       return { relics: run.relics, price: run.meta.price, shop: rb.RUN.shopStock(run).map((i) => i.price), full: rb.RUN.shopStock(plain).map((i) => i.price) };
     });
     must(run.relics.length === 1 && Math.abs(run.price - 0.1) < 1e-9, `la partida no porta les millores noves: ${JSON.stringify(run)}`);

@@ -25,8 +25,8 @@ module.exports = async (page, shot) => {
       });
     });
     await page.waitForTimeout(900);
-    must((await page.locator('.carta .fus.on').count()) === 1, 'la tria no avisa de la fusió');
-    must((await page.locator('.carta .fus.prop').count()) >= 1, 'la tria no diu què es pot fondre amb el que ja portes');
+    must((await page.locator('.carta .conj.on').count()) === 1, 'la tria no avisa de la fusió');
+    must((await page.locator('.carta .conj.prop').count()) >= 1, 'la tria no diu què es pot fondre amb el que ja portes');
     if (what === 'tria') {
       await shot('180-tria-fusio.jpg');
       return;
