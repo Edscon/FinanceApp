@@ -24,6 +24,7 @@ export const RULES = {
   secret: 0.2, // probabilitat que una sala de combat amagui una paret esquerdada
   levelUp: 0.8, // si porta relíquies de nivell 1, probabilitat que una oferta inclogui pujar-ne una
   crowd: 1, // enemics de més a cada sala de combat (tret de la primera de totes)
+  squad: 1, // enemics de més a les sales amb un grup pensat, des de la segona zona
   call: { zone: 1, every: 4, max: 4 }, // reforços dels caps: a partir de quina zona (0 = la primera), cada quants torns i fins a quants de vius
   shaped: 1, // enemics de més a les sales amb forma: entre columnes i murs hi ha més rebots i el combat és més fàcil
 };
@@ -34,13 +35,14 @@ export const levelPlus = (n) => ({ more: n ? 1 : 0, escort: n ? 1 : 0 });
 
 // pool: [tipus, pes, sala a partir de la qual pot sortir, màxim per sala (els que ajuden els altres: un de sol)]
 export const ZONES = [
+  // squads: grups pensats per ajudar-se. El primer va al davant (para els cops) i els altres, darrere
   // warn: el que es llegeix en entrar-hi si la zona pica més fort que l'anterior.
   // hit: mig cors que treu com a mínim un atac (all: de qualsevol enemic; big: dels grossos, els caps i els campions); wide: amplada dels atacs
-  { id: 'cripta', name: 'Cripta', to: 'a la Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3], ['guardia', 1, 3, 1], ['taut', 0.9, 4, 1]], elite: 'banyut', boss: 'campana', adds: 'rata', hit: { all: 1, big: 1, wide: 1 }, feat: { spikes: [0, 2] } },
-  { id: 'pantà', name: 'Pantà', warn: 'Grossos i campions treuen un cor', to: 'al Pantà', theme: 'pantà', hp: 1.75, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2], ['mosquit', 1.8, 1, 3], ['trito', 1.6, 2, 3]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', hit: { all: 1, big: 2, wide: 1.12 }, feat: { bumpers: [1, 2], spikes: [0, 1] } },
-  { id: 'brasa', name: 'Brasa', to: 'a la Brasa', theme: 'brasa', hp: 2.8, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', hit: { all: 1, big: 2, wide: 1.2 }, feat: { lava: [1, 2], spikes: [0, 1] } },
+  { id: 'cripta', name: 'Cripta', to: 'a la Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3], ['guardia', 1, 3, 1], ['taut', 0.9, 4, 1]], squads: [['guardia', 'ull'], ['guardia', 'enterramorts'], ['rata', 'enterramorts', 'rata'], ['guardia', 'taut', 'ull']], elite: 'banyut', boss: 'campana', adds: 'rata', hit: { all: 1, big: 1, wide: 1, pace: 1 }, feat: { spikes: [0, 2] } },
+  { id: 'pantà', name: 'Pantà', warn: 'Grossos i campions treuen un cor', to: 'al Pantà', theme: 'pantà', hp: 1.75, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2], ['mosquit', 1.8, 1, 3], ['trito', 1.6, 2, 3]], squads: [['aranya', 'gripau'], ['cargol', 'mosquit', 'mosquit'], ['bolet', 'aranya'], ['cargol', 'trito', 'aranya']], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', hit: { all: 1, big: 2, wide: 1.12, pace: 1.2 }, feat: { bumpers: [1, 2], spikes: [0, 1] } },
+  { id: 'brasa', name: 'Brasa', to: 'a la Brasa', theme: 'brasa', hp: 2.8, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], squads: [['espinos', 'braser'], ['bomba', 'follet', 'bomba'], ['caliu', 'follet'], ['espinos', 'braser', 'calavera']], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', hit: { all: 1, big: 2, wide: 1.2, pace: 1.35 }, feat: { lava: [1, 2], spikes: [0, 1] } },
   // `reflex` va sense màxim: la sala necessita algú sense límit per poder respectar els màxims dels altres (vegeu combatRoom)
-  { id: 'geoda', name: 'Geoda', warn: 'Aquí cada cop treu un cor', to: 'a la Geoda', theme: 'geoda', hp: 4, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', hit: { all: 2, big: 2, wide: 1.3 }, feat: { drusa: [1, 2], spikes: [0, 1] } },
+  { id: 'geoda', name: 'Geoda', warn: 'Aquí cada cop treu un cor', to: 'a la Geoda', theme: 'geoda', hp: 4, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], squads: [['mirall', 'diapaso'], ['mirall', 'prisma'], ['reflex', 'diapaso', 'prisma']], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', hit: { all: 2, big: 2, wide: 1.3, pace: 1.5 }, feat: { drusa: [1, 2], spikes: [0, 1] } },
 ];
 
 // ---------- Calabossos ----------
@@ -52,9 +54,9 @@ export const DUNGEONS = [
   {
     id: 'torre', name: 'La Torre del Rellotge', to: 'la Torre del Rellotge', theme: 'taller', desc: 'Tres plantes de rodes, soldats de corda i campanes.', base: 1, sparks: 0.5,
     zones: [
-      { id: 'taller', name: 'Taller', warn: 'Les rodes corben el teu camí', to: 'al Taller', theme: 'taller', hp: 1.6, pool: [['corda', 2.4, 1], ['cucut', 1.8, 1, 3], ['engranatge', 1.4, 2, 2], ['sorra', 0.9, 3, 1]], elite: 'corda_gros', boss: 'cucut_rei', adds: 'corda', hit: { all: 1, big: 2, wide: 1.08 }, feat: { rodes: [1, 2], spikes: [0, 1] } },
-      { id: 'maquina', name: 'Maquinària', warn: 'Aquí cada cop treu un cor', to: 'a la Maquinària', theme: 'maquina', hp: 1.95, pool: [['engranatge', 1.4, 1, 2], ['corda', 2, 1], ['pendol', 1.4, 2, 2], ['cucut', 1.4, 1, 2], ['sorra', 0.9, 2, 1]], elite: 'engranatge_gros', boss: 'rellotger', bossAt: [RW / 2, 112], adds: 'corda', hit: { all: 2, big: 2, wide: 1.2 }, feat: { rodes: [2, 3], spikes: [0, 1] } },
-      { id: 'campanar', name: 'Campanar', warn: 'Dos bessons esperen a dalt de tot', to: 'al Campanar', theme: 'campanar', hp: 2.4, pool: [['cucut', 1.8, 1, 2], ['pendol', 1.6, 1, 2], ['corda', 1.6, 1], ['ratpenat', 1.6, 1, 2], ['engranatge', 1.2, 2, 2], ['sorra', 0.9, 2, 1]], elite: 'cucut_gros', boss: 'bessons', bossAt: [44, 62], adds: 'corda', hit: { all: 2, big: 2, wide: 1.25 }, feat: { rodes: [1, 2], spikes: [1, 2] } },
+      { id: 'taller', name: 'Taller', warn: 'Les rodes corben el teu camí', to: 'al Taller', theme: 'taller', hp: 1.6, pool: [['corda', 2.4, 1], ['cucut', 1.8, 1, 3], ['engranatge', 1.4, 2, 2], ['sorra', 0.9, 3, 1]], squads: [['corda', 'sorra'], ['corda', 'cucut', 'corda'], ['engranatge', 'cucut']], elite: 'corda_gros', boss: 'cucut_rei', adds: 'corda', hit: { all: 1, big: 2, wide: 1.08, pace: 1.15 }, feat: { rodes: [1, 2], spikes: [0, 1] } },
+      { id: 'maquina', name: 'Maquinària', warn: 'Aquí cada cop treu un cor', to: 'a la Maquinària', theme: 'maquina', hp: 1.95, pool: [['engranatge', 1.4, 1, 2], ['corda', 2, 1], ['pendol', 1.4, 2, 2], ['cucut', 1.4, 1, 2], ['sorra', 0.9, 2, 1]], squads: [['pendol', 'sorra'], ['engranatge', 'cucut', 'cucut'], ['corda', 'sorra', 'corda']], elite: 'engranatge_gros', boss: 'rellotger', bossAt: [RW / 2, 112], adds: 'corda', hit: { all: 2, big: 2, wide: 1.2, pace: 1.35 }, feat: { rodes: [2, 3], spikes: [0, 1] } },
+      { id: 'campanar', name: 'Campanar', warn: 'Dos bessons esperen a dalt de tot', to: 'al Campanar', theme: 'campanar', hp: 2.4, pool: [['cucut', 1.8, 1, 2], ['pendol', 1.6, 1, 2], ['corda', 1.6, 1], ['ratpenat', 1.6, 1, 2], ['engranatge', 1.2, 2, 2], ['sorra', 0.9, 2, 1]], squads: [['pendol', 'sorra'], ['ratpenat', 'cucut', 'ratpenat'], ['corda', 'pendol', 'engranatge']], elite: 'cucut_gros', boss: 'bessons', bossAt: [44, 62], adds: 'corda', hit: { all: 2, big: 2, wide: 1.25, pace: 1.5 }, feat: { rodes: [1, 2], spikes: [1, 2] } },
     ],
   },
 ];
@@ -269,7 +271,7 @@ export function doorSlots(kinds) {
 
 // ---------- Campions ----------
 // Enemics que no surten mai com a campions: els que ajuden els altres i els que neixen d'un altre
-const NO_CHAMP = new Set(['guardia', 'taut', 'braser', 'llotet']);
+const NO_CHAMP = new Set(['guardia', 'taut', 'braser', 'llotet', 'enterramorts']);
 // Trets que pot portar cada enemic: ràpid només si es mou, blindat si no té closca, explosiu si no esclata ja
 export function traitsFor(type) {
   const d = ENEMIES[type];
@@ -325,6 +327,14 @@ const SHAPE_ODDS = [
   { oberta: 2.4, columnes: 2, illes: 2, passadis: 2 },
   { oberta: 2.2, columnes: 2.4, passadis: 2, illes: 1.6 },
 ];
+// El grup de la sala, si n'hi ha: a partir de la segona sala de la zona i no sempre
+const SQUAD = 0.6;
+export function squadOf(run, seed, zone) {
+  if (run.step < 2 || (stage(run) === 0 && run.step < 3)) return null;
+  const R = rng(seed * 53 + 17); // generador propi: no mou la resta de la partida
+  return R() < SQUAD ? zone.squads[Math.floor(R() * zone.squads.length)] : null;
+}
+
 export function shapeOf(run, seed) {
   if (stage(run) === 0 && run.step <= 1) return 'oberta';
   const odds = SHAPE_ODDS[Math.min(stage(run), SHAPE_ODDS.length - 1)];
@@ -398,12 +408,15 @@ export function enterRoom(run, kind, o = {}) {
     const crowd = (stage(run) === 0 && run.step === 1 ? 0 : RULES.crowd) + (shape === 'oberta' ? 0 : RULES.shaped);
     // `run.gentle` (la primera partida de totes): un enemic menys a cada sala de la primera zona
     const ease = run.gentle && run.zone === 0 ? 1 : 0;
-    const count = o.count || Math.max(2, Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + stage(run) + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd) - ease);
+    // Un grup pensat porta gent que ajuda i no pega: des de la segona zona, la sala té un enemic de més
+    const squad = o.pool ? null : squadOf(run, seed, zone);
+    const extra = squad && stage(run) > 0 ? RULES.squad : 0;
+    const count = o.count || Math.max(2, extra + Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + stage(run) + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd) - ease);
     if (stage(run) === 0 && run.step === 1) feat.spikes = 0;
     feat.spikes = (feat.spikes || 0) + ((pactOf(run) || {}).spikes || 0);
     // Les sales amb forma ja porten les seves pedres: de soltes, cap o una
     const rocks = shape === 'oberta' ? 2 + (seed % 2) - (feat.bumpers ? 1 : 0) : shape === 'passadis' ? seed % 2 : 0;
-    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
+    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', squad, secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
   } else if (kind === 'elite' || kind === 'cap') {
     const boss = kind === 'cap';
     if (run.deep) {

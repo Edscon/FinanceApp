@@ -62,7 +62,7 @@ export function createRoom(spec) {
     kind: spec.kind || 'combat',
     scale: (spec.scale || 1) * mods.foeHp, // multiplicador de vida dels enemics de la zona
     mods,
-    hit: { all: 1, big: 1, wide: 1, ...(spec.hit || {}) }, // mig cors que treu com a mínim un atac (de qualsevol, i dels grossos i els campions) i com són d'amples
+    hit: { all: 1, big: 1, wide: 1, pace: 1, ...(spec.hit || {}) }, // mig cors que treu com a mínim un atac (de qualsevol, i dels grossos i els campions) i com són d'amples
     call: spec.call || null, // reforços periòdics del cap: { every, what, max } (vegeu `backup` a ai.js)
     shield: 0,
     extra: 0,
@@ -444,6 +444,9 @@ function wheel(s, b, dt) {
   return null;
 }
 
+// Teranyina: qui hi entra (l'heroi) s'atura en sec i la trenca
+const webAt = (s, b) => s.hazards.find((hz) => hz.web && hyp(b.x - hz.x, b.y - hz.y) < hz.r + b.r * 0.4) || null;
+
 function hazard(s, hz) {
   s.hazards.push(hz);
   emit(s, { t: 'hazard', kind: hz.kind, x: hz.x, y: hz.y, r: hz.r });
@@ -707,6 +710,9 @@ function kill(s, e, src) {
   e.vx = e.vy = 0;
   const g = reward(s, e);
   emit(s, { t: 'kill', id: e.id, type: e.type, x: e.x, y: e.y, gold: g, src, face: e.face });
+  // On ha caigut: l'Enterramorts el pot tornar a aixecar (els grossos i els que ja ha aixecat, no)
+  const d = ENEMIES[e.type];
+  if (!e.poor && !e.boss && !d.elite && !d.link && !e.trait && d.ai !== 'enterramorts') s.graves = [...(s.graves || []).slice(-5), { type: e.type, x: Math.round(e.x), y: Math.round(e.y) }];
   // El bessó cau amb ell
   for (const o of s.enemies) if (o.alive && ENEMIES[o.type].link === e.type) kill(s, o, src);
   const ai = aiOf(ENEMIES[e.type].ai);
@@ -827,6 +833,13 @@ function stepFlight(s, dt) {
     const on = wheel(s, h, dt);
     if (on && sh.wheel !== on) emit(s, { t: 'wheel', x: on.x, y: on.y, r: on.r, dir: Math.sign(on.turn) });
     sh.wheel = on;
+    const web = webAt(s, h);
+    if (web) {
+      s.hazards.splice(s.hazards.indexOf(web), 1);
+      h.vx = h.vy = 0;
+      s.stuck = s.turn + 1; // el torn següent, l'Aranya sap que hi has quedat enganxat
+      emit(s, { t: 'stuck', x: web.x, y: web.y, r: web.r });
+    }
     // Porta oberta: l'heroi surt de la sala
     if (s.cleared && h.y < h.r && h.vy < 0) {
       for (const d of s.doors) {
@@ -1442,6 +1455,10 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
     b.y += b.vy * DT;
     if (wheel(s, b, DT) && i % 3 === 0) pts.push([b.x, b.y, 1]); // 1: hi gira, no hi rebota
     len += sp * DT;
+    if (webAt(s, b)) {
+      stopped = true;
+      break;
+    }
     if (s.cleared && b.y < b.r && b.vy < 0) {
       const d = s.doors.find((o) => Math.abs(b.x - o.x) < o.w / 2 - 1.5);
       if (d) {

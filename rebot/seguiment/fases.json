@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.027",
+ "versio": "0.028",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1138,23 +1138,44 @@
   {
    "nom": "Enemics que fan pensar",
    "versio": "0.028",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Un joc més difícil perquè els enemics actuen millor, no perquè tinguin més vida.",
    "fet": [
-    "Mesurada la dificultat de partida: els caps ja pugen de mica en mica; ara toca que ho facin les sales."
+    "Enterramorts, a la Cripta: fuig de tu i torna a aixecar l'últim enemic que has vençut. Si el fas caure en un forat, no el pot aixecar.",
+    "Aranya, al Pantà: posa teranyines entre tu i els altres. T'aturen en sec, i llavors ve a buscar-te.",
+    "Follet, a la Brasa: vola lluny i encén el terra allà on t'atures. Quedar-se al mateix lloc ja no és segur.",
+    "El Guardià ara es posa entre tu i el company que més li convé protegir.",
+    "Grups d'enemics pensats per ajudar-se a cada una de les set plantes, en lloc de barrejes a l'atzar.",
+    "Com més avall, més decidits: els enemics s'acosten més de pressa, sense tenir més vida. Mesurat amb partides automàtiques (26 i 16): amb mitges millores se'n guanyen un 31 %, i amb totes, un 69 %."
    ],
-   "falta": [
-    "Enemics que es protegeixen entre ells, que fugen, que preparen el terreny i que castiguen quedar-se quiet.",
-    "Combinacions d'enemics pensades per a cada sala.",
-    "Tornar a mesurar la dificultat amb partides automàtiques."
+   "captures": [
+    {
+     "fitxer": "shots/206-grup.jpg",
+     "peu": "Un grup pensat: el Guardià al davant i els altres, darrere"
+    },
+    {
+     "fitxer": "shots/203-enterramorts.jpg",
+     "peu": "L'Enterramorts a punt d'aixecar una rata"
+    },
+    {
+     "fitxer": "shots/204-aranya.jpg",
+     "peu": "L'Aranya i les seves teranyines"
+    },
+    {
+     "fitxer": "shots/205-follet.jpg",
+     "peu": "El Follet encén els llocs on t'has aturat"
+    }
    ]
   },
   {
    "nom": "Un segon mode",
    "versio": "0.029",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Una manera diferent de jugar, amb molts més enemics.",
-   "inclou": [
+   "fet": [
+    "Decidit com serà: una nit sencera en una sola sala, amb onades cada hora i un cap cada quatre."
+   ],
+   "falta": [
     "Onades en una sola sala, cada vegada més plena.",
     "Rècord propi i recompenses pròpies.",
     "Res de partida ràpida de 5 minuts."

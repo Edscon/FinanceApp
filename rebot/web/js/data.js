@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.027';
+export const VERSION = '0.028';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -104,6 +104,7 @@ export const ENEMIES = {
   calavera: { name: 'Calavera', sprite: 'calavera', r: 6, mass: 1, hp: 22, gold: [2, 3], ai: 'calavera', hot: true },
   guardia: { name: 'Guardià', sprite: 'guardia', r: 7.5, mass: 2.4, hp: 36, gold: [3, 4], ai: 'guardia', aura: { r: 40, armor: 0.5 } },
   taut: { name: 'Taüt', sprite: 'taut', r: 8, mass: 3.4, hp: 42, gold: [3, 4], ai: 'taut' },
+  enterramorts: { name: 'Enterramorts', sprite: 'enterramorts', tall: 27, r: 6.5, mass: 1, hp: 26, gold: [3, 4], ai: 'enterramorts', glow: '#a8f0a0' },
   banyut: { name: 'Banyut', sprite: 'banyut', scale: 1.15, r: 11, mass: 4, hp: 90, gold: [6, 9], ai: 'banyut', elite: true },
 
   // Pantà
@@ -112,12 +113,14 @@ export const ENEMIES = {
   cargol: { name: 'Cargol', sprite: 'cargol', r: 7, mass: 0.7, hp: 24, gold: [2, 3], ai: 'cargol', armor: 0.2, bonk: 3, slide: 0.3 },
   mosquit: { name: 'Mosquit', sprite: 'mosquit', r: 5, mass: 0.5, hp: 16, gold: [1, 2], ai: 'mosquit', fly: true },
   trito: { name: 'Tritó', sprite: 'trito', r: 7, mass: 1.3, hp: 26, gold: [2, 3], ai: 'trito' },
+  aranya: { name: 'Aranya', sprite: 'aranya', r: 7, mass: 1.1, hp: 28, gold: [2, 3], ai: 'aranya' },
   gripau_vell: { name: 'Gripau vell', sprite: 'gripau', scale: 1.5, r: 11.5, mass: 4, hp: 105, gold: [6, 9], ai: 'gripau', elite: true },
 
   // Brasa
   bomba: { name: 'Bomba', sprite: 'bomba', r: 6, mass: 0.9, hp: 18, gold: [1, 2], ai: 'bomba', hot: true },
   espinos: { name: 'Espinós', sprite: 'espinos', spiky: 'espinos_fora', r: 7, mass: 1.3, hp: 30, gold: [2, 3], ai: 'espinos', hot: true },
   caliu: { name: 'Caliu', sprite: 'caliu', r: 5.5, mass: 0.7, hp: 18, gold: [1, 2], ai: 'caliu', hot: true },
+  follet: { name: 'Follet', sprite: 'follet', tall: 24, r: 5.5, mass: 0.6, hp: 20, gold: [2, 3], ai: 'follet', fly: true, hot: true, glow: '#c9a0ff' },
   braser: { name: 'Braser', sprite: 'braser', r: 8, mass: 3.2, hp: 38, gold: [3, 4], ai: 'braser', hot: true },
   espinos_gros: { name: 'Espinós gros', sprite: 'espinos', spiky: 'espinos_fora', scale: 1.5, r: 11, mass: 4, hp: 110, gold: [6, 9], ai: 'espinos', elite: true, hot: true },
 
@@ -248,6 +251,9 @@ export const TIPS = {
   pendol: 'El pèndol canvia de costat a cada torn',
   roda: 'Les rodes dentades corben el teu camí',
   rellotger: 'Toca els contrapesos per aturar el Gran Rellotge',
+  enterramorts: 'L’Enterramorts torna a aixecar els caiguts: comença per ell',
+  aranya: 'Una teranyina t’atura en sec, però es trenca',
+  follet: 'El Follet encén el terra allà on t’atures: no hi tornis',
   bessons: 'Toca tots dos bessons en un mateix llançament',
   campana: 'Posa una pedra entre la Campana i tu: hi toparà',
   flor: 'Estampa un llotet contra la Flor i se li ennuegarà',

@@ -109,6 +109,10 @@ export function onEvent(ev, s) {
     case 'ward':
       A.play('block');
       break;
+    case 'stuck':
+      A.play('soft');
+      A.buzz(20);
+      break;
     case 'rubble':
       A.play('slam');
       break;

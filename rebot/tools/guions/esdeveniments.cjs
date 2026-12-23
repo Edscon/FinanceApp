@@ -272,7 +272,16 @@ module.exports = async (page, shot) => {
       rb.steps(120);
       const kinds = ['repte', 'maleida', 'altar'];
       s.doors.forEach((d, i) => (d.kind = kinds[i % kinds.length]));
-      const m = rb.shotTo(0);
+      // Un tir que la punteria ensenyi sencer (amb més de tres rebots, la porta no surt a la línia)
+      let m = rb.shotTo(0);
+      for (let k = 0; k < 180; k++) {
+        const ang = (k / 180) * Math.PI * 2;
+        const hit = rb.SIM.preview(s, ang, 1, 300, 3).hit;
+        if (hit && hit.door === 0) {
+          m = { ang, p: 1 };
+          break;
+        }
+      }
       rb.aim(m.ang, m.p);
       rb.steps(20);
       return { phase: s.phase, doors: s.doors.map((d) => d.kind), hint: rb.g.hint, m };

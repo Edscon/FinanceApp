@@ -1129,6 +1129,12 @@ function onEvent(ev) {
     case 'wheel':
       FX.ring(fx, ev.x, ev.y, 6, ev.r, '#ffd890', 0.24, 1);
       break;
+    case 'stuck':
+      // Enganxat a la teranyina: s'esquinça i l'heroi queda clavat al mig
+      FX.ring(fx, ev.x, ev.y, 4, ev.r + 8, '#dee6f2', 0.35, 1.6);
+      FX.chips(fx, ev.x, ev.y, 9, '#dee6f2', 60);
+      FX.num(fx, ev.x, ev.y - 18, 'Enganxat!', '#dee6f2', 7);
+      break;
     case 'rubble':
       // Un tros de volta que cau
       FX.dust(fx, ev.x, ev.y, 10, '#8f8b96', 46);

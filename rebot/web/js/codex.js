@@ -14,6 +14,7 @@ export const BESTIARI = [
       ['ull', 'No es mou. Dispara un raig que travessa la sala i gira cada torn.'],
       ['guardia', 'Cobreix els enemics del seu cercle: reben la meitat de mal.'],
       ['taut', 'En surten rates fins que el trenques.'],
+      ['enterramorts', 'Fuig de tu i torna a aixecar els que han caigut. Els que cauen en un forat, no.'],
       ['banyut', 'Alterna un cop de terra al seu voltant i una envestida que treu un cor.'],
       ['campana', 'Repica en anells i envesteix; esquerdada, fa un toc de morts que s’ha de trencar a cops.'],
     ],
@@ -22,6 +23,7 @@ export const BESTIARI = [
     zone: 'Pantà',
     list: [
       ['llot', 'Lent. Deixa bassals que et frenen i, en morir, es parteix en llotets.'],
+      ['aranya', 'Teixeix teranyines entre tu i els altres. T’hi quedes enganxat, i llavors ve.'],
       ['llotet', 'Un tros de llot: petit, ràpid i fluix.'],
       ['gripau', 'Rauca en un anell: no toca qui és a tocar d’ell ni qui és lluny.'],
       ['cargol', 'La closca para gairebé tot. Es trenca si l’estampes contra una paret.'],
@@ -39,6 +41,7 @@ export const BESTIARI = [
       ['bomba', 'S’acosta amb un compte enrere: quan arriba a zero, esclata.'],
       ['espinos', 'Un torn sí i un no treu les punxes: llavors no el toquis.'],
       ['caliu', 'Salta d’un lloc a l’altre i deixa foc allà d’on surt.'],
+      ['follet', 'Vola lluny i encén el terra allà on t’atures.'],
       ['braser', 'Cura els enemics del seu cercle verd.'],
       ['espinos_gros', 'Un espinós enorme: punxa més i aguanta molt més.'],
       ['forjador', 'Pica amb el martell i fa ploure brases; roent, crema qui el toca.'],

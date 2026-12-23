@@ -194,11 +194,13 @@ export function draw(v, g) {
   const live = s.phase === 'aim' || s.phase === 'flight' || s.phase === 'enemy';
   for (const hz of s.hazards) {
     if (hz.slow || hz.kind === 'aigua') puddle(ctx, hz, time);
+    if (hz.web) web(ctx, hz, time);
     else if (hz.kind === 'lava') lava(ctx, hz, time);
     else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
     else if (hz.turn) cog(v, ctx, hz, time);
   }
   if (live) supports(ctx, s, time);
+  if (live && !g.intro) plots(v, ctx, s, time, boil);
   if (live) pools(ctx, s, time);
   if (live && s.phase === 'aim') echoes(v, ctx, s, time, boil);
   if (live) {
@@ -561,6 +563,49 @@ function spikes(v, ctx, hz, s, fx, live) {
 }
 
 // Bassal de llot: frena l'heroi
+// Teranyina: fils que surten del mig i voltes que els lliguen
+function web(ctx, hz, time) {
+  const n = 9;
+  const at = (i, k) => {
+    const a = (i / n) * TAU + hz.x;
+    const r = hz.r * k * (0.92 + 0.16 * noise1(i * 1.3, Math.floor(hz.x * 3 + hz.y)));
+    return [hz.x + Math.cos(a) * r, hz.y + Math.sin(a) * r * 0.9];
+  };
+  ctx.save();
+  ctx.lineCap = 'round';
+  const path = () => {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      ctx.moveTo(hz.x, hz.y);
+      ctx.lineTo(...at(i, 1.08));
+    }
+    for (const k of [0.3, 0.58, 0.86]) {
+      for (let i = 0; i <= n; i++) {
+        const [x, y] = at(i % n, k);
+        if (!i) ctx.moveTo(x, y);
+        else {
+          const [px, py] = at(i - 1, k);
+          // Cada tram penja una mica cap al mig
+          ctx.quadraticCurveTo((x + px) / 2 + (hz.x - (x + px) / 2) * 0.16, (y + py) / 2 + (hz.y - (y + py) / 2) * 0.16, x, y);
+        }
+      }
+    }
+  };
+  ctx.fillStyle = 'rgba(214,222,236,0.07)';
+  ctx.beginPath();
+  ctx.ellipse(hz.x, hz.y, hz.r, hz.r * 0.9, 0, 0, TAU);
+  ctx.fill();
+  path();
+  ctx.strokeStyle = 'rgba(8,7,11,0.7)';
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+  path();
+  ctx.strokeStyle = `rgba(222,230,242,${(hz.turns > 1 ? 0.8 : 0.45) + 0.06 * Math.sin(time * 2 + hz.x)})`;
+  ctx.lineWidth = 0.55;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function puddle(ctx, hz, time) {
   const n = 28;
   ctx.beginPath();
@@ -612,6 +657,46 @@ function wisp(ctx, x, y, time) {
 }
 
 // Flames d'un foc que crema a terra
+// El que preparen alguns enemics: on aixecarà un caigut l'Enterramorts i on anirà la teranyina de l'Aranya
+function plots(v, ctx, s, time, boil) {
+  for (const e of s.enemies) {
+    const it = e.intent;
+    if (!e.alive || !it || e.stun > 0) continue;
+    if (it.kind === 'raise') {
+      const d = ENEMIES[it.what];
+      const k = 0.5 + 0.5 * Math.sin(time * 5);
+      ctx.save();
+      ctx.strokeStyle = withAlpha('#a8f0a0', 0.55 + 0.35 * k);
+      ctx.lineWidth = 0.9;
+      ctx.setLineDash([2.6, 2.2]);
+      ctx.beginPath();
+      ctx.ellipse(it.x, it.y + d.r * 0.3, d.r * 1.5, d.r * 0.85, 0, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([1.6, 3]);
+      ctx.strokeStyle = withAlpha('#a8f0a0', 0.4);
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y);
+      ctx.lineTo(it.x, it.y);
+      ctx.stroke();
+      ctx.globalAlpha = 0.28 + 0.16 * k;
+      drawSprite(ctx, d.sprite, it.x, it.y + d.r * 0.5, { res: v.res, scale: SPR * (d.scale || 1), variant: boil % BOIL, tint: '#a8f0a0', tintA: 0.75 });
+      ctx.restore();
+    } else if (it.kind === 'web') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(222,230,242,0.6)';
+      ctx.lineWidth = 0.7;
+      ctx.setLineDash([2.4, 2.4]);
+      ctx.lineDashOffset = time * 5;
+      ctx.beginPath();
+      ctx.arc(it.x, it.y, 14, 0, TAU);
+      ctx.moveTo(e.x, e.y);
+      ctx.lineTo(it.x, it.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
 function flames(ctx, hz, time) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';

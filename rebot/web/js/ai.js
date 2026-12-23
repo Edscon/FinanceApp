@@ -12,7 +12,8 @@ function approach(e, s, api, max, jitter = 0.5) {
   const d = hyp(h.x - e.x, h.y - e.y);
   const want = e.r + h.r + 4;
   if (d <= want + 2) return null;
-  const step = Math.min(max, d - want);
+  // Com més avall, més decidits: arriben abans (els caps finals, no: tenen el seu propi ritme)
+  const step = Math.min(max * (e.boss ? 1 : s.hit.pace), d - want);
   const a = Math.atan2(h.y - e.y, h.x - e.x) + (api.rand(s) - 0.5) * jitter;
   return api.spot(s, e, e.x + Math.cos(a) * step, e.y + Math.sin(a) * step);
 }
@@ -115,6 +116,29 @@ function escort(e, s, api, max) {
   const a = Math.atan2(o.y - e.y, o.x - e.x);
   const step = Math.min(max, best - want);
   return api.spot(s, e, e.x + Math.cos(a) * step, e.y + Math.sin(a) * step);
+}
+
+// A qui protegeix el Guardià: primer els que fan feina de lluny o ajuden els altres; si no n'hi ha, el que té més vida
+const WARDS = ['enterramorts', 'taut', 'ull'];
+// Es posa entre tu i ell, per rebre els cops
+function cover(e, s, api, max) {
+  const h = s.hero;
+  let o = null;
+  let top = -1;
+  for (const q of s.enemies) {
+    if (q === e || !q.alive) continue;
+    const i = WARDS.indexOf(q.type);
+    const val = (i < 0 ? 0 : 10 - i) * 1e6 + q.maxHp * 1e3 - hyp(q.x - e.x, q.y - e.y);
+    if (val > top) [o, top] = [q, val];
+  }
+  const a = Math.atan2(h.y - o.y, h.x - o.x);
+  const want = e.r + o.r + 7;
+  const x = clamp(o.x + Math.cos(a) * want, e.r + 1, api.RW - e.r - 1);
+  const y = clamp(o.y + Math.sin(a) * want, e.r + 1, api.RH - e.r - 1);
+  const d = hyp(x - e.x, y - e.y);
+  if (d < 5) return null;
+  const step = Math.min(max, d);
+  return api.spot(s, e, e.x + ((x - e.x) / d) * step, e.y + ((y - e.y) / d) * step);
 }
 
 // Fa aparèixer n enemics al voltant de qui els crida (si hi ha lloc i no n'hi ha massa).
@@ -302,6 +326,34 @@ function nearLamp(e, s, api) {
 // Cada quants torns fa l'eclipsi l'Apagallums a la segona fase
 const ECLIPSE = 3;
 
+// Els que no volen que els agafis: si et tenen a menys de `near`, fugen de tu; si no, volten
+function away(e, s, api, near, flee, stroll) {
+  const h = s.hero;
+  const close = hyp(h.x - e.x, h.y - e.y) < near;
+  const a = close ? Math.atan2(e.y - h.y, e.x - h.x) + (api.rand(s) - 0.5) * 1.1 : api.rand(s) * TAU;
+  const step = close ? flee : stroll;
+  // Acorralat contra una paret, s'escapa de costat
+  for (const w of [0, 0.9, -0.9, 1.7, -1.7]) {
+    const p = api.spot(s, e, clamp(e.x + Math.cos(a + w) * step, e.r + 1, api.RW - e.r - 1), clamp(e.y + Math.sin(a + w) * step, e.r + 1, api.RH - e.r - 1));
+    if (p && (!close || hyp(p[0] - e.x, p[1] - e.y) > step * 0.5)) return p;
+  }
+  return null;
+}
+// Teranyines: mida, i quantes n'hi pot haver alhora a la sala
+const WEB_R = 14;
+const WEBS = 4;
+// On la posa: al mig del camí entre tu i l'enemic que tens més a prop (que no sigui ella mateixa, si pot ser)
+function webSpot(e, s, api) {
+  const h = s.hero;
+  let o = e;
+  let best = 1e9;
+  for (const q of s.enemies) {
+    const d = hyp(q.x - h.x, q.y - h.y);
+    if (q !== e && q.alive && d < best && d > 50) [o, best] = [q, d];
+  }
+  return [clamp(h.x + (o.x - h.x) * 0.55, WEB_R, api.RW - WEB_R), clamp(h.y + (o.y - h.y) * 0.55, WEB_R, api.RH - WEB_R)];
+}
+
 export const AI = {
   // Rata: salta cap a l'heroi i mossega tot el que té a prop.
   rata: {
@@ -376,7 +428,7 @@ export const AI = {
   // Guardià: s'arrima als seus i els cobreix amb l'escut. Mentre està despert, els enemics de dins del seu
   // cercle reben la meitat de mal (vegeu `guarded` a sim.js). Sol, ve cap a tu.
   guardia: {
-    move: (e, s, api) => (alone(e, s) ? approach(e, s, api, 24, 0.3) : escort(e, s, api, 30)),
+    move: (e, s, api) => (alone(e, s) ? approach(e, s, api, 24, 0.3) : cover(e, s, api, 30)),
     plan: () => bite(18),
   },
 
@@ -389,6 +441,64 @@ export const AI = {
     },
     strike(e, s, api) {
       if (e.intent.kind === 'summon') summon(e, s, api, e.intent.what, e.intent.n, 8, true);
+    },
+  },
+
+  // Enterramorts: fuig de tu i, un torn sí i un no, torna a aixecar l'últim enemic que ha caigut (el lloc es veu a terra).
+  // Els que cauen en un forat no els pot aixecar. Sense feina, pica amb la pala qui té a tocar.
+  enterramorts: {
+    move: (e, s, api) => away(e, s, api, 90, 34, 14),
+    plan(e, s, api) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      const g = (s.graves || [])[(s.graves || []).length - 1];
+      if (!g || e.mem.k % 2 === 0) return bite(19);
+      return { kind: 'raise', act: true, what: g.type, x: g.x, y: g.y };
+    },
+    strike(e, s, api) {
+      const it = e.intent;
+      if (it.kind !== 'raise') return;
+      const d = ENEMIES[it.what];
+      s.graves = s.graves.filter((g) => g.x !== it.x || g.y !== it.y);
+      if (!api.free(s, { r: d.r, fly: !!d.fly, hot: !!d.hot }, it.x, it.y)) return;
+      const o = api.spawn(s, it.what, it.x, it.y);
+      o.hp = Math.max(1, Math.round(o.maxHp * 0.5));
+      o.poor = true;
+      o.intent = { kind: 'rest' };
+    },
+  },
+
+  // Aranya: un torn teixeix una teranyina entre tu i l'enemic que tens més a prop; el següent, si hi has quedat
+  // enganxat, se't tira a sobre, i si no, pica qui té al costat
+  aranya: {
+    move: (e, s, api) => (e.mem.caught ? null : away(e, s, api, 62, 26, 20)),
+    plan(e, s, api) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      const h = s.hero;
+      // planAll corre abans que el torn avanci
+      e.mem.caught = s.stuck === s.turn + 1;
+      if (e.mem.caught) return charge(e, s, api, 9, 170, 1);
+      if (e.mem.k % 2 === 0) return bite(21);
+      const [x, y] = webSpot(e, s, api);
+      if (hyp(x - h.x, y - h.y) < WEB_R + h.r + 4) return bite(21);
+      return { kind: 'web', act: true, x, y };
+    },
+    strike(e, s, api) {
+      const it = e.intent;
+      if (it.kind === 'charge') dash(e, s, api);
+      if (it.kind !== 'web') return;
+      const old = s.hazards.filter((h) => h.web);
+      if (old.length >= WEBS) s.hazards.splice(s.hazards.indexOf(old[0]), 1);
+      if (hyp(it.x - s.hero.x, it.y - s.hero.y) > WEB_R + s.hero.r + 2) api.hazard(s, { kind: 'teranyina', shape: 'circle', x: it.x, y: it.y, r: WEB_R, turns: 6, web: true });
+    },
+  },
+
+  // Follet: no pica. Vola lluny de tu i encén el terra allà on t'has aturat: el lloc d'on surts ja no és segur
+  follet: {
+    move: (e, s, api) => away(e, s, api, 100, 40, 26),
+    plan: () => ({ kind: 'trail', act: true }),
+    strike(e, s, api) {
+      const h = s.hero;
+      api.hazard(s, { kind: 'foc', shape: 'circle', x: h.x, y: h.y, r: 15, turns: 4, dmg: 1 });
     },
   },
 

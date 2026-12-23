@@ -689,6 +689,104 @@ test('cada cap té la seva manera d’entrar a la sala', () => {
   assert.ok(ways.includes(ENEMIES[RUN.DEEP.boss].entry));
 });
 
+test('l’Enterramorts aixeca l’últim que ha caigut, un sol cop, a mitja vida i sense or', () => {
+  const s = room({ start: [89, 250], enemies: [{ type: 'enterramorts', x: 30, y: 40, hp: 500 }, { type: 'rata', x: 89, y: 200, hp: 1 }, { type: 'ull', x: 150, y: 40, hp: 500 }] });
+  s.hero.hp = s.hero.maxHp = 90;
+  shoot(s, UP, 0.4);
+  assert.deepEqual(s.graves.map((g) => g.type), ['rata']);
+  const e = s.enemies.find((x) => x.type === 'enterramorts');
+  for (let n = 0; n < 4 && !s.enemies.some((x) => x.type === 'rata'); n++) {
+    s.hero.x = 20;
+    s.hero.y = 270;
+    if (e.intent.kind === 'raise') assert.equal(e.intent.what, 'rata');
+    wait(s);
+  }
+  const r = s.enemies.find((x) => x.type === 'rata');
+  assert.ok(r && r.poor && r.hp === Math.round(r.maxHp * 0.5), 'hauria d’haver tornat');
+  assert.equal(s.graves.length, 0);
+});
+
+test('l’Aranya posa teranyines que aturen l’heroi en sec, i la punteria ja ho ensenya', () => {
+  const s = room({ start: [89, 250], enemies: [{ type: 'ull', x: 89, y: 30, hp: 500 }] });
+  s.hazards.push({ kind: 'teranyina', shape: 'circle', x: 89, y: 180, r: 14, turns: 6, web: true });
+  const p = preview(s, UP, 1);
+  assert.ok(p.stopped && Math.abs(p.pts[p.pts.length - 1][1] - 180) < 24, JSON.stringify(p.pts[p.pts.length - 1]));
+  shoot(s, UP, 1);
+  assert.ok(Math.abs(s.hero.y - 180) < 24, `s’ha aturat a ${s.hero.y}`);
+  assert.ok(!s.hazards.some((h) => h.web), 'la teranyina es trenca');
+  // I en posa quan en té ocasió, mai damunt de l'heroi
+  const t = room({ start: [89, 250], enemies: [{ type: 'aranya', x: 60, y: 60, hp: 500 }, { type: 'ull', x: 120, y: 60, hp: 500 }] });
+  let webs = 0;
+  for (let n = 0; n < 8; n++) {
+    wait(t);
+    const w = t.hazards.filter((h) => h.web);
+    webs = Math.max(webs, w.length);
+    for (const h of w.slice(-1)) assert.ok(Math.hypot(h.x - t.hero.x, h.y - t.hero.y) > 14, 'li ha caigut a sobre');
+  }
+  assert.ok(webs > 0);
+});
+
+test('el Follet encén el lloc on t’has aturat, i no et crema fins que hi tornes', () => {
+  const s = room({ start: [89, 250], enemies: [{ type: 'follet', x: 40, y: 40, hp: 500 }] });
+  s.hero.hp = s.hero.maxHp = 20;
+  shoot(s, 0, 0.3);
+  const f = s.hazards.find((h) => h.kind === 'foc');
+  assert.ok(f && Math.hypot(f.x - s.hero.x, f.y - s.hero.y) < 1);
+  assert.equal(s.hero.hp, 20);
+  s.hero.x = 30;
+  shoot(s, UP, 0.3);
+  assert.equal(s.hero.hp, 20, 'si te’n vas, no passa res');
+});
+
+test('el Guardià es posa entre l’heroi i qui val més la pena de protegir', () => {
+  const s = room({ start: [89, 260], enemies: [{ type: 'guardia', x: 150, y: 90, hp: 900 }, { type: 'enterramorts', x: 60, y: 40, hp: 500 }, { type: 'rata', x: 160, y: 60, hp: 900 }] });
+  s.hero.hp = s.hero.maxHp = 90;
+  const [g, e] = s.enemies;
+  const d0 = Math.hypot(g.x - e.x, g.y - e.y);
+  for (let n = 0; n < 5; n++) {
+    s.hero.x = 89;
+    s.hero.y = 260;
+    wait(s);
+  }
+  assert.ok(Math.hypot(g.x - e.x, g.y - e.y) < d0 * 0.6, 'se li ha d’acostar');
+  assert.ok(g.y > e.y, 'ha de quedar entre tots dos');
+});
+
+test('com més avall, abans arriben els enemics; els caps finals van al seu ritme', () => {
+  const run = (type, pace) => {
+    const s = room({ start: [89, 270], enemies: [{ type, x: 89, y: 60, hp: 900 }], hit: { pace } });
+    s.hero.hp = s.hero.maxHp = 90;
+    wait(s);
+    return Math.hypot(s.hero.x - s.enemies[0].x, s.hero.y - s.enemies[0].y);
+  };
+  assert.ok(run('espinos', 1.5) < run('espinos', 1) - 2, 'hauria d’haver arribat més a prop');
+  for (const d of RUN.DUNGEONS) d.zones.forEach((z, i) => assert.ok(z.hit.pace >= 1 && (!i || z.hit.pace > d.zones[i - 1].hit.pace), z.name));
+});
+
+test('els grups pensats: surten sovint, sencers, i mai a la primera sala', () => {
+  for (const [k, d] of RUN.DUNGEONS.entries()) {
+    for (let z = 0; z < d.zones.length; z++) {
+      const zone = d.zones[z];
+      for (const q of zone.squads) for (const t of q) assert.ok(ENEMIES[t], t);
+      let n = 0;
+      for (let seed = 1; seed < 40; seed++) {
+        const run = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, k);
+        run.zone = z;
+        run.step = 3;
+        const r = RUN.enterRoom(run, 'combat');
+        const list = r.spec.enemies.map((e) => e.type);
+        const q = zone.squads.find((l) => l.every((t, i) => list[i] === t));
+        if (q) n++;
+        // Ningú no surt damunt d'un altre ni d'una paret
+        for (const e of r.spec.enemies) assert.ok(e.x > 4 && e.x < RW - 4 && e.y > 10, e.type);
+        run.step = 0;
+        assert.equal(RUN.squadOf({ ...run, step: 1 }, seed, zone), null);
+      }
+      assert.ok(n >= 12, `${zone.name}: ${n} de 39`);
+    }
+  }
+});
+
 test('la Torre del Rellotge: tres zones pròpies, amb rodes, i els Bessons de l’Hora al final', () => {
   const at = (zone, step, kind, seed = 5) => {
     const run = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, 1);
@@ -702,7 +800,7 @@ test('la Torre del Rellotge: tres zones pròpies, amb rodes, i els Bessons de l�
   for (let seed = 1; seed < 40; seed++) {
     for (let z = 0; z < zones.length; z++) {
       const r = at(z, 3, 'combat', seed);
-      const ok = new Set([...zones[z].pool.map((p) => p[0]), zones[z].elite]);
+      const ok = new Set([...zones[z].pool.map((p) => p[0]), ...zones[z].squads.flat(), zones[z].elite]);
       for (const e of r.spec.enemies) assert.ok(ok.has(e.type), `${e.type} no és de ${zones[z].name}`);
       wheels += (r.spec.traps || []).filter((t) => t.kind === 'roda').length;
     }

@@ -79,7 +79,7 @@ const LAYOUT = {
 
 // Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes; `shape`, la forma de la sala.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, fixed = [], room = [], drusa = 0, shape = 'oberta', secret = false, altar = false } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, fixed = [], room = [], drusa = 0, shape = 'oberta', secret = false, altar = false, squad = null } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
   // Espai reservat al centre de dalt (cap final, cofre, botiga...)
@@ -150,10 +150,33 @@ export function combatRoom(seed, o = {}) {
   for (const p of place(R, taken, crystals, PROPS.cristall.r, { gap: 14, y0: 34, y1: RH - 70 })) spec.props.push({ type: 'cristall', x: p.x, y: p.y });
   for (const p of place(R, taken, jars, PROPS.gerra.r, { gap: 3, keep: 30, y0: 34 })) spec.props.push({ type: 'gerra', x: p.x, y: p.y });
 
+  // Grup pensat: el primer va al davant i els altres, darrere seu. Té un generador propi, per no moure la resta de la sala
+  if (squad) {
+    const S = rng(seed * 47 + 21);
+    for (let tries = 0; tries < 40; tries++) {
+      const x = 34 + S() * (RW - 68);
+      const y = 92 + S() * (RH * 0.62 - 92);
+      const side = S() < 0.5 ? 1 : -1;
+      const at = squad.map((type, i) => {
+        const r = ENEMIES[type].r;
+        const back = Math.ceil(i / 2);
+        return { type, r, x: Math.round(x + (i === 0 ? 0 : (i % 2 ? side : -side) * (squad.length > 2 ? 17 : 9))), y: Math.round(y - back * 27) };
+      });
+      const bad = (p) => p.x < p.r + 5 || p.x > RW - p.r - 5 || p.y < 20 || hyp(p.x - START[0], p.y - START[1]) < 74 || taken.some((t) => hyp(p.x - t.x, p.y - t.y) < p.r + t.r + 4);
+      if (at.some(bad)) continue;
+      for (const p of at) {
+        spec.enemies.push({ type: p.type, x: p.x, y: p.y });
+        taken.push({ x: p.x, y: p.y, r: p.r });
+      }
+      break;
+    }
+  }
+
   // Cada entrada de `pool` és [tipus, pes, màxim per sala]; sense màxim, tants com en surtin
   const total = pool.reduce((a, b) => a + b[1], 0);
   const made = {};
-  for (let i = 0; i < (total > 0 ? count : 0); i++) {
+  for (const e of spec.enemies) made[e.type] = (made[e.type] || 0) + 1;
+  for (let i = spec.enemies.length; i < (total > 0 ? count : 0); i++) {
     let k = R() * total;
     let pick = pool[0];
     for (const p of pool) {
