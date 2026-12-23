@@ -205,6 +205,20 @@ export function createEngine(ctx) {
     aleteig: (t) => {
       for (let i = 0; i < 3; i++) noise(t + i * 0.06, { type: 'bandpass', f: 1500 + i * 300, q: 1.4, dur: 0.05, vol: 0.32 });
     },
+    // Cremallot: la flama s'encén (un buf curt) i, després, esclata
+    metxa: (t) => {
+      noise(t, { type: 'bandpass', f: 2600, f1: 900, q: 1.2, dur: 0.12, vol: 0.3 });
+      tone(t, { type: 'triangle', f: 700, f1: 1100, dur: 0.09, vol: 0.09 });
+    },
+    flama: (t) => {
+      boom(t, 0.7);
+      bell(t + 0.02, note(9), 0.07, 0.4);
+    },
+    // Pescallunes: el fil que xiula i l'estrebada
+    estrebada: (t) => {
+      noise(t, { type: 'bandpass', f: 3200, f1: 700, q: 2.4, dur: 0.2, vol: 0.34 });
+      tone(t + 0.05, { type: 'triangle', f: 420, f1: 180, dur: 0.14, vol: 0.14 });
+    },
     quake: (t) => {
       tone(t, { f: 96, f1: 30, dur: 0.6, vol: 0.75 });
       noise(t, { f: 520, f1: 80, dur: 0.6, vol: 0.55, send: 0.3 });

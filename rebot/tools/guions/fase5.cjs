@@ -25,7 +25,7 @@ module.exports = async (page, shot) => {
   } else if (what === 'herois') {
     await page.click('.pestanya:first-child');
     await page.waitForTimeout(400);
-    must((await R(() => document.querySelectorAll('.carta.heroi.tancat').length)) === 3, 'hi hauria d’haver tres herois tancats');
+    must((await R(() => document.querySelectorAll('.carta.heroi.tancat').length)) === (await R(() => window.rebot.META.HERO_IDS.length - 1)), 'tots els herois menys el primer haurien d’estar tancats');
     await page.click('.carta.heroi:nth-child(2)');
     await page.waitForTimeout(600);
     const s = await R(() => ({ hero: window.rebot.save.hero, sparks: window.rebot.save.sparks, room: window.rebot.g.s.hero.type }));

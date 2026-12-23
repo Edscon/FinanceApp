@@ -50,12 +50,12 @@ export function onEvent(ev, s) {
       A.play('brake');
       break;
     case 'skill':
-      A.play(ev.kind === 'gir' ? 'gir' : ev.kind === 'aleteig' ? 'aleteig' : 'brake');
+      A.play({ gir: 'gir', aleteig: 'aleteig', metxa: 'metxa', estrebada: 'estrebada' }[ev.kind] || 'brake');
       break;
     case 'burst':
       if (ev.what === 'roc') A.play('quake');
-      else A.play(ev.what === 'bomba' ? 'boom' : 'burst');
-      if (ev.what === 'roc' || ev.what === 'bomba') A.buzz(30);
+      else A.play(ev.what === 'bomba' ? 'boom' : ev.what === 'metxa' ? 'flama' : 'burst');
+      if (ev.what === 'roc' || ev.what === 'bomba' || ev.what === 'metxa') A.buzz(30);
       break;
     case 'zap':
       A.play('zap');

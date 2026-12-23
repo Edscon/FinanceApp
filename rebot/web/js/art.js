@@ -472,6 +472,227 @@ function rocBola(c, s) {
   stroke(c, [[0.6, -3.8], [-0.4, -2.6], [0.8, -1.6]], { w: 0.3, seed: s + 5, color: PAL.spirit, taper: false, alpha: 0.85 });
 }
 
+// Lluna minvant (o un ull que somriu, segons com es giri). `rot` 0: la panxa mira a l'esquerra
+function lluna(c, x, y, r, rot, fill, line = 0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.beginPath();
+  c.arc(0, 0, r, Math.PI / 3, (5 * Math.PI) / 3);
+  c.arc(r * 0.42, 0, r * 0.87, 4.805, 1.478, true);
+  c.closePath();
+  c.fillStyle = fill;
+  c.fill();
+  if (line) {
+    c.strokeStyle = PAL.ink;
+    c.lineWidth = line;
+    c.lineJoin = 'round';
+    c.stroke();
+  }
+  c.restore();
+}
+
+// Cremallot: un cap d'espelma de cera d'abella dins la seva palmatòria, amb la flama al cap i un llumí encès per bastó
+const CERA = '#cfa252';
+const CERA2 = '#ecd596';
+const LLAUTO = '#8f6f42';
+function cremallot(c, s) {
+  const fl = 1 + ((s % 3) - 1) * 0.1;
+  // Llumí encès
+  flame(c, 10.6, -18.9, 1.7 * fl, PAL.spirit, PAL.spiritHot);
+  const llumi = [[10, 0.4], [10.3, -8], [10.5, -16.4]];
+  stroke(c, llumi, { w: 1.5, seed: s + 1, taper: false });
+  stroke(c, llumi, { w: 0.7, seed: s + 1, color: '#cdb083', taper: false });
+  shape(c, oval(10.5, -16.8, 1.05, 1.3, s + 2, 0.05, 8), { fill: '#2b2931', line: 0.3, seed: s + 2, shade: 0.2, hatch: 0 });
+  // Flama del cap, amb les guspires
+  flame(c, 0.3, -24.3, 3.3 * fl, PAL.spirit, PAL.spiritHot);
+  motes(c, s, [[3.8, -28.2, 0.2], [-3.4, -29.2, 0.16], [12.8, -21.6, 0.14]]);
+  stroke(c, [[0.2, -18.6], [0.6, -20.2], [0.2, -21.6]], { w: 0.75, seed: s + 3, taper: false });
+  // Peus
+  shape(c, oval(-2.7, 0.2, 1.7, 1, s + 4, 0.05, 8), { fill: '#2b2931', line: D, seed: s + 4, shade: 0.3, hatch: 0 });
+  shape(c, oval(2.7, 0.2, 1.7, 1, s + 5, 0.05, 8), { fill: '#2b2931', line: D, seed: s + 5, shade: 0.3, hatch: 0 });
+  // Nansa de la palmatòria
+  const nansa = oval(-9.3, -3, 1.9, 1.8, s + 6, 0.03, 12);
+  stroke(c, [...nansa, nansa[0], nansa[1]], { w: 1.7, seed: s + 6, taper: false });
+  stroke(c, [...nansa, nansa[0], nansa[1]], { w: 0.8, seed: s + 6, color: LLAUTO, taper: false });
+  // Braç esquerre, curt
+  shape(c, [[-5.2, -8.8], [-7.8, -7.6, 1], [-7.5, -5.4, 1], [-5.2, -5.8]], { fill: CERA, line: D, seed: s + 7, shade: 0.45, hatch: 0 });
+  // Cos: una espelma gruixuda
+  form(
+    c,
+    [[-5.7, -1.6, 1], [-6, -8], [-5.5, -15.6], [-3.2, -17.8], [0.4, -18.4], [3.7, -17.7], [5.6, -15.4], [6, -8], [5.7, -1.6, 1]],
+    { fill: CERA, line: L, seed: s + 8, shade: 0.3, light: 0.12 },
+    () => {
+      dark(c, [[-7, -19], [-2.8, -19], [-3.4, -10], [-2.8, 0], [-7, 0]], 0.22);
+      dark(c, [[-7, -5], [0, -3.8], [7, -5], [7, 0], [-7, 0]], 0.22);
+      lit(c, [[5.3, -15.4], [5.8, -8], [5.5, -2]], PAL.spirit, 1.4, 0.5);
+    },
+  );
+  stroke(c, [[3.6, -7.6], [4, -5.4], [3.5, -3.8]], { w: 0.38, seed: s + 9, alpha: 0.5 });
+  hatch(c, -4.9, -7, 3, 2.2, s + 40);
+  // Cera fosa a dalt, amb els regalims
+  form(
+    c,
+    [[-6, -15.2], [-4.3, -18], [0.3, -19.1], [4.4, -18.1], [6, -15.2], [6.1, -12.2], [5.4, -11], [4.6, -12.2], [4.2, -14.2], [2.6, -14.9], [1.6, -13.9], [0.8, -13.2], [0, -14], [-0.9, -14.9], [-2.8, -14.4], [-3.6, -13.2], [-3.9, -9.2], [-4.9, -8], [-5.9, -9.2], [-6.1, -12.6]],
+    { fill: CERA2, line: D * 1.15, seed: s + 10, shade: 0.2, light: 0.18, step: 0.6 },
+    () => {
+      dark(c, [[-7, -20], [-3.6, -20], [-4, -7], [-7, -7]], 0.14);
+      glow(c, 0.3, -19.4, 5.5, PAL.spirit, 0.4);
+      lit(c, [[4.6, -17.8], [5.9, -15.2], [6, -12.2]], PAL.spirit, 1.2, 0.5);
+    },
+  );
+  // Cara: dos ulls foscos i buits, amb la flama que s'hi emmiralla
+  shape(c, oval(-1.9, -10, 1.3, 2, s + 11, 0.04, 10), { fill: '#16141b', line: 0.3, seed: s + 11, shade: 0, light: 0, hatch: 0 });
+  shape(c, oval(2.8, -10, 1.15, 1.8, s + 12, 0.04, 10), { fill: '#16141b', line: 0.3, seed: s + 12, shade: 0, light: 0, hatch: 0 });
+  // A cada ull hi crema una flama petita
+  flame(c, -1.85, -9.5, 1.25 * fl, PAL.spirit, PAL.spiritHot);
+  flame(c, 2.85, -9.55, 1.1 * fl, PAL.spirit, PAL.spiritHot);
+  stroke(c, [[-0.5, -6.5], [1.7, -6.6]], { w: 0.5, seed: s + 13, taper: false });
+  // Braç dret i mà que aguanta el llumí
+  shape(c, [[4.8, -9.2], [9, -9.6, 1], [9.4, -7.4, 1], [5, -6.8]], { fill: CERA, line: D, seed: s + 14, shade: 0.35, hatch: 0 });
+  shape(c, oval(10.3, -8.4, 1.4, 1.35, s + 15, 0.06, 8), { fill: CERA2, line: D, seed: s + 15, shade: 0.25, light: 0.2, hatch: 0 });
+  // Palmatòria de llautó, amb la cera que hi vessa
+  form(c, [[-8.9, -3.6, 1], [8.9, -3.6, 1], [7.7, -0.7], [4, 0.5], [-4, 0.5], [-7.7, -0.7]], { fill: LLAUTO, line: L, seed: s + 16, shade: 0.32, light: 0.16 }, () => {
+    dark(c, [[-10, -1.6], [0, -1], [10, -1.6], [10, 1], [-10, 1]], 0.28);
+    lit(c, [[-8.4, -3.2], [8.4, -3.2]], '#e2c483', 0.5, 0.7);
+    lit(c, [[8.4, -3.4], [7.5, -0.8], [4.2, 0.4]], PAL.spirit, 1, 0.45);
+  });
+  shape(c, oval(-3.1, -3.3, 1.7, 1.15, s + 17, 0.05, 9), { fill: CERA2, line: 0.3, seed: s + 17, shade: 0.2, hatch: 0 });
+  shape(c, oval(3.9, -3.4, 1.3, 0.9, s + 18, 0.05, 8), { fill: CERA2, line: 0.3, seed: s + 18, shade: 0.2, hatch: 0 });
+}
+
+function cremallotBola(c, s) {
+  flame(c, 0, -13.3, 1.5, PAL.spirit, PAL.spiritHot);
+  form(c, oval(0, -6.2, 6, 6, s + 1, 0.03, 14), { fill: CERA, line: L, seed: s + 1, shade: 0.3, light: 0.14 }, () => {
+    dark(c, [[-7, -1], [-5.4, -4.4], [0, -2.6], [5.4, -4.4], [7, -1], [7, 1], [-7, 1]], 0.26);
+    lit(c, [[3.8, -10.8], [5.9, -7.4], [5.6, -4]], PAL.spirit, 1.2, 0.45);
+  });
+  form(c, [[-5.7, -8.2], [-3.6, -11.4], [0, -12.3], [3.8, -11.4], [5.7, -8.2], [4.5, -7], [3.3, -8.5], [1.7, -8], [0.5, -6.6], [-0.7, -8], [-2.6, -8.6], [-4.3, -6.6]], { fill: CERA2, line: D, seed: s + 2, shade: 0.2, light: 0.15, step: 0.6 });
+  shape(c, oval(-1.9, -4.6, 1.05, 1.6, s + 3, 0.04, 8), { fill: '#16141b', line: 0.25, seed: s + 3, shade: 0, light: 0, hatch: 0 });
+  shape(c, oval(2.3, -4.6, 0.95, 1.45, s + 4, 0.04, 8), { fill: '#16141b', line: 0.25, seed: s + 4, shade: 0, light: 0, hatch: 0 });
+  flame(c, -1.9, -4.3, 0.95, PAL.spirit, PAL.spiritHot);
+  flame(c, 2.3, -4.35, 0.85, PAL.spirit, PAL.spiritHot);
+}
+
+// Pescallunes: un gat pescador amb barret de palla; per esquer porta una lluna, i té els ulls com dues llunes
+const GAT = '#4b4a6b';
+const GAT2 = '#d4cfdd';
+const PALLA = '#d6bf7c';
+const VI = '#7d4250';
+function pescallunes(c, s) {
+  // Canya (per darrere), fil i lluna
+  const canya = [[5.8, -5.2], [8.3, -14], [10.6, -22], [12.2, -28.6]];
+  stroke(c, canya, { w: 1.5, seed: s + 1, taper: false });
+  stroke(c, canya, { w: 0.7, seed: s + 1, color: '#b9a172', taper: false });
+  stroke(c, [[7.5, -12.5], [8.5, -12.9]], { w: 0.36, seed: s + 2, taper: false, alpha: 0.75 });
+  stroke(c, [[9.7, -20.3], [10.7, -20.7]], { w: 0.36, seed: s + 3, taper: false, alpha: 0.75 });
+  const gronxa = ((s % 3) - 1) * 0.35;
+  stroke(c, [[12.2, -28.6], [13.8 + gronxa * 0.5, -24], [14.2 + gronxa, -20.4]], { w: 0.32, seed: s + 4, color: '#dfe6f5', taper: false, alpha: 0.85 });
+  glow(c, 14.2 + gronxa, -17.6, 9, PAL.spirit, 0.5);
+  lluna(c, 14.2 + gronxa, -17.6, 2.9, -0.55, PAL.spiritHot, 0.45);
+  motes(c, s, [[17.6, -21.6, 0.18], [11.2, -14.2, 0.15], [18, -14.6, 0.14]]);
+  // Cua, que s'enrosca amunt com un ham
+  form(
+    c,
+    [[-3, -2.2], [-7.4, -1.4], [-10.5, -4.4], [-11.3, -9.4], [-9.8, -13.6], [-7, -14.8], [-5.4, -13.2], [-6.3, -11.4, 1], [-7.9, -11.6], [-8.6, -9], [-7.7, -6], [-5, -5]],
+    { fill: GAT, line: L, seed: s + 5, shade: 0.3, light: 0.08 },
+    () => {
+      dark(c, [[-12, -1], [-10, -6], [-7, -3.4], [-3, -4.2], [-2, 0], [-12, 0]], 0.28);
+      c.fillStyle = GAT2;
+      trace(c, curve([[-12, -12.4], [-9.6, -11.4], [-7.6, -12.2], [-4.6, -11], [-4, -16], [-12, -16]], true), true);
+      c.fill();
+    },
+  );
+  // Peus clars
+  shape(c, oval(-2.4, -0.2, 1.9, 1.1, s + 6, 0.05, 8), { fill: GAT2, line: D, seed: s + 6, shade: 0.35, hatch: 0 });
+  shape(c, oval(2.8, -0.2, 1.9, 1.1, s + 7, 0.05, 8), { fill: GAT2, line: D, seed: s + 7, shade: 0.35, hatch: 0 });
+  // Cos, amb l'armilla de color vi
+  form(
+    c,
+    [[-5.6, -1.2, 1], [-5.9, -5.2], [-4.4, -9.6], [0, -10.8], [4.4, -9.6], [6, -5.2], [5.7, -1.2, 1], [0, -0.6]],
+    { fill: VI, line: L, seed: s + 8, shade: 0.3, light: 0.08 },
+    () => {
+      dark(c, [[-7, -11], [7, -11], [7, -7.6], [0, -6.2], [-7, -7.6]], 0.32);
+      dark(c, [[-7, -11], [-2.8, -11], [-3.4, -5], [-2.6, 0], [-7, 0]], 0.2);
+      c.fillStyle = GAT2;
+      trace(c, curve([[-2.6, -11], [0.2, -6.6], [3, -11]], true), true);
+      c.fill();
+      lit(c, [[5.2, -8.8], [6, -5.2], [5.8, -1.4]], PAL.spirit, 1.5, 0.55);
+    },
+  );
+  stroke(c, [[0.2, -6.4], [0.3, -1]], { w: 0.4, seed: s + 9, alpha: 0.6 });
+  shape(c, oval(0.3, -4.6, 0.42, 0.42, s + 10, 0.04, 6), { fill: PALLA, line: 0.22, seed: s + 10, shade: 0.1, hatch: 0 });
+  shape(c, oval(0.3, -2.6, 0.42, 0.42, s + 11, 0.04, 6), { fill: PALLA, line: 0.22, seed: s + 11, shade: 0.1, hatch: 0 });
+  // Corretja i cistell de vímet
+  stroke(c, [[4.6, -9.4], [0, -6.4], [-4.8, -4.6]], { w: 1.2, seed: s + 12, taper: false });
+  stroke(c, [[4.6, -9.4], [0, -6.4], [-4.8, -4.6]], { w: 0.55, seed: s + 12, color: '#6a5038', taper: false });
+  form(c, [[-7.6, -5.6, 1], [-3.2, -5.9, 1], [-3.5, -1.5], [-7.2, -1.3]], { fill: '#a98b52', line: D, seed: s + 13, shade: 0.35, light: 0.1 }, () => {
+    for (const y of [-4.4, -3.2, -2.2]) lit(c, [[-8, y], [-3, y - 0.2]], '#5d4a2c', 0.28, 0.8);
+    for (const x of [-6.5, -5.4, -4.3]) lit(c, [[x, -6], [x - 0.1, -1.2]], '#5d4a2c', 0.24, 0.6);
+  });
+  stroke(c, [[-7.7, -5.1], [-3.1, -5.4]], { w: 0.5, seed: s + 14, taper: false });
+  // Pota que aguanta la canya
+  shape(c, oval(6, -5.4, 1.5, 1.4, s + 15, 0.06, 8), { fill: GAT2, line: D, seed: s + 15, shade: 0.3, hatch: 0 });
+  // Cap ample, amb les galtes en punta
+  form(
+    c,
+    [[-8.2, -11.6, 1], [-6.9, -14.6], [-6.4, -17.6], [-3.4, -20.2], [1, -20.6], [5, -19.4], [7.1, -16.6], [8.8, -12.4, 1], [6, -10.6], [2.6, -9.4], [-1.6, -9.3], [-5, -10]],
+    { fill: GAT, line: L, seed: s + 16, shade: 0.26, light: 0.1 },
+    () => {
+      c.fillStyle = GAT2;
+      trace(c, curve([[-3.2, -8.6], [-3.4, -11.9], [-1, -13.3], [0.9, -12.7], [2.8, -13.5], [5.5, -12.2], [5.7, -8.6]], true), true);
+      c.fill();
+      dark(c, [[-9, -21], [9, -21], [9, -16], [0, -15], [-9, -16]], 0.36);
+      dark(c, [[-9, -9], [-4, -10.4], [2, -10], [8, -11], [9, -9]], 0.18);
+      lit(c, [[6.6, -17], [8.4, -12.8], [6, -10.8]], PAL.spirit, 1.4, 0.55);
+    },
+  );
+  // Nas, boca i bigotis
+  shape(c, [[0.4, -12.5, 1], [1.9, -12.5, 1], [1.15, -11.6, 1]], { fill: '#2b2931', line: 0, shade: 0, light: 0, hatch: 0 });
+  stroke(c, [[1.15, -11.6], [1.15, -11], [0.2, -10.5]], { w: 0.36, seed: s + 17, taper: false });
+  stroke(c, [[1.15, -11], [2.1, -10.5]], { w: 0.36, seed: s + 18, taper: false });
+  for (const [x1, y1, x2, y2] of [[-2.8, -11.5, -7.6, -12.5], [-2.8, -10.8, -7.2, -9.9], [4.9, -11.5, 9.6, -12.9], [4.9, -10.8, 9.4, -10.2]]) stroke(c, [[x1, y1], [x2, y2]], { w: 0.26, seed: s + 19 + x2, color: '#efeaf7', alpha: 0.9 });
+  // Ulls: dues llunes de llum
+  for (const x of [-2.3, 3.7]) {
+    glow(c, x, -14.8, 2.5, PAL.spirit, 0.4);
+    lluna(c, x, -15.1, 1.45, -Math.PI / 2, PAL.spiritHot, 0);
+  }
+  // Barret de palla
+  form(
+    c,
+    [[-10.8, -17.2, 1], [-5, -21.6], [0.4, -26.8, 1], [5.6, -21.8], [11.2, -17, 1], [6, -15.8], [0.2, -15.4], [-5.6, -15.8]],
+    { fill: PALLA, line: L, seed: s + 23, shade: 0.28, light: 0.14 },
+    () => {
+      for (const x of [-9, -6.4, -3.6, -0.8, 2, 4.8, 7.6, 10]) lit(c, [[0.4, -26.6], [x, -15.6]], '#8a7440', 0.26, 0.6);
+      c.fillStyle = VI;
+      trace(c, [[-6.4, -20.5], [0.4, -21.6], [7, -20.6], [8.1, -19.5], [0.4, -20.4], [-7.5, -19.4]], true);
+      c.fill();
+      dark(c, [[-12, -28], [-3.6, -28], [-2.6, -21], [-4.2, -15], [-12, -15]], 0.22);
+      lit(c, [[1.4, -25.6], [5.8, -21.6], [11, -17.2]], PAL.spirit, 1.4, 0.6);
+    },
+  );
+  stroke(c, [[-10.6, -17.2], [-12, -16.6]], { w: 0.3, seed: s + 24, taper: true });
+  stroke(c, [[-8.6, -16.4], [-9.6, -15.4]], { w: 0.3, seed: s + 25, taper: true });
+  stroke(c, [[10.8, -17], [12, -16.2]], { w: 0.3, seed: s + 26, taper: true });
+  // Les puntes de les orelles surten pel barret
+  shape(c, [[-6.2, -20.6], [-6.9, -24.4, 1], [-3.6, -22.8]], { fill: GAT, line: D * 1.1, seed: s + 27, shade: 0.35, hatch: 0 });
+  shape(c, [[3.8, -23], [6.9, -24.8, 1], [6.6, -20.8]], { fill: GAT, line: D * 1.1, seed: s + 28, shade: 0.35, hatch: 0 });
+}
+
+function pescallunesBola(c, s) {
+  form(c, oval(0, -6.2, 6, 6, s + 1, 0.03, 14), { fill: GAT, line: L, seed: s + 1, shade: 0.3, light: 0.12 }, () => {
+    dark(c, [[-7, -1], [-5.4, -4.4], [0, -2.6], [5.4, -4.4], [7, -1], [7, 1], [-7, 1]], 0.28);
+    lit(c, [[3.8, -10.8], [5.9, -7.4], [5.6, -4]], PAL.spirit, 1.2, 0.4);
+  });
+  shape(c, [[-5.6, -3.4], [-2, -1], [2.6, -0.9], [5.6, -3.2], [6.3, -6.4, 1], [3.8, -4.6], [0.4, -3.4], [-3.6, -4.3]], { fill: '#5b5a80', line: D, seed: s + 2, shade: 0.35, hatch: 0 });
+  shape(c, [[4.4, -4.2], [6.3, -6.4, 1], [5.9, -3.5]], { fill: GAT2, line: 0.35, seed: s + 3, shade: 0.2, hatch: 0 });
+  shape(c, [[-6.2, -9.4, 1], [0.2, -14.6, 1], [6.4, -9.2, 1], [0.2, -8.6]], { fill: PALLA, line: D * 1.1, seed: s + 4, shade: 0.3, light: 0.15, hatch: 0 });
+  for (const x of [-1.6, 2.3]) {
+    glow(c, x, -6.2, 2.4, PAL.spirit, 0.5);
+    lluna(c, x, -6.7, 1.05, -Math.PI / 2, PAL.spiritHot, 0);
+  }
+}
+
 // ---------- Campament ----------
 
 function foguera(c, s) {
@@ -1065,6 +1286,10 @@ export const SPRITES = {
   arna_bola: { draw: arnaBola, box: [-12, -17, 24, 21] },
   roc: { draw: roc, box: [-12, -28, 26, 31] },
   roc_bola: { draw: rocBola, box: [-12, -17, 24, 21] },
+  cremallot: { draw: cremallot, box: [-13, -33, 29, 36] },
+  cremallot_bola: { draw: cremallotBola, box: [-12, -17, 24, 21] },
+  pescallunes: { draw: pescallunes, box: [-14, -31, 38, 34] },
+  pescallunes_bola: { draw: pescallunesBola, box: [-12, -17, 24, 21] },
   foguera: { draw: foguera, box: [-22, -30, 44, 36] },
   tenda: { draw: tenda, box: [-18, -24, 36, 28] },
   tronc: { draw: tronc, box: [-13, -11, 26, 14] },
@@ -1145,11 +1370,37 @@ function fonsPedres(c, s) {
   stroke(c, [[56, 28], [58.4, 40], [56.6, 50]], { w: 0.45, seed: s + 5, alpha: 0.7 });
 }
 
+// Fornícula: una lleixa de pedra amb espelmes mig foses
+function fonsEspelmes(c, s) {
+  shape(c, [[8, 86, 1], [8, 32], [14, 19], [32, 11], [50, 19], [56, 32], [56, 86, 1]], { fill: '#111016', line: 0.6, seed: s + 1, shade: 0, light: 0, brush: 0 });
+  shape(c, [[1, 57, 1], [63, 57, 1], [63, 61.5, 1], [1, 61.5, 1]], { fill: BACK, line: 0.6, seed: s + 2, shade: 0.3, light: 0.05, brush: 0, hatch: 0 });
+  for (const [x, h, w] of [[12, 17, 3], [20.5, 9, 2.4], [46, 21, 3.2], [54, 12, 2.6]]) {
+    shape(c, [[x - w, 57, 1], [x - w, 57 - h], [x - w * 0.3, 57 - h - 1.4], [x + w, 57 - h + 0.6], [x + w, 57, 1]], { fill: BACK, line: 0.5, seed: s + x, shade: 0.3, light: 0.06, brush: 0, hatch: 0 });
+    stroke(c, [[x - w * 0.5, 57 - h + 1], [x - w * 0.6, 57 - h + 5]], { w: 0.4, seed: s + x + 1, alpha: 0.6 });
+    ember(c, x, 57 - h - 4, 0.75, '#6fa9bb', { hot: '#dff6ff', slit: 1.7, halo: 3.2 });
+  }
+}
+
+// Estany de nit: la lluna, l'aigua quieta i les bogues
+function fonsEstany(c, s) {
+  glow(c, 12, 15, 20, '#8f9ac2', 0.2);
+  shape(c, oval(12, 15, 7.5, 7.5, s + 1, 0.015, 14), { fill: '#3a3c52', line: 0.5, seed: s + 1, shade: 0.3, light: 0.15, brush: 0, hatch: 0 });
+  for (const [x, y, r] of [[9.5, 13, 1.4], [14.5, 18, 2], [13.5, 11.5, 0.9]]) shape(c, oval(x, y, r, r * 0.9, s + x, 0.06, 8), { fill: '#30324a', line: 0.3, seed: s + x, shade: 0, light: 0, brush: 0 });
+  for (const [y, x0, x1] of [[58, 3, 30], [61, 24, 61], [64.5, 5, 40], [68, 28, 62]]) stroke(c, [[x0, y], [x1, y]], { w: 0.5, seed: s + y, color: '#474a66', alpha: 0.7 });
+  for (const [y, w] of [[57.5, 7], [60.5, 5.4], [63.5, 3.8], [66.5, 2.2]]) stroke(c, [[12 - w, y], [12 + w, y]], { w: 0.7, seed: s + y + 3, color: '#8f9ac2', alpha: 0.35, taper: true });
+  for (const [x, top, lean, k] of [[5, 30, 2, 1], [9.5, 39, -1.5, 2], [58, 28, -2.5, 3], [53.5, 40, 1.5, 4], [61, 44, -1, 5]]) {
+    stroke(c, [[x, 86], [x + lean * 0.5, 62], [x + lean, top]], { w: 0.9, seed: s + k, color: BACK, taper: false });
+    shape(c, oval(x + lean, top + 4, 1.35, 4.2, s + k + 9, 0.04, 9), { fill: BACK, line: 0.4, seed: s + k + 9, shade: 0.3, light: 0, brush: 0, hatch: 0 });
+  }
+}
+
 const RETRATS = {
   fanaler: { fons: fonsArc, llum: PAL.spirit, scale: 2.25, x: 25, y: 76, lx: 54, ly: 42 },
   guilla: { fons: fonsBosc, llum: PAL.spirit, scale: 2.15, x: 36, y: 76, lx: 16, ly: 22 },
   arna: { fons: fonsLluna, llum: '#9a94c4', scale: 2.3, x: 32, y: 74, lx: 32, ly: 38 },
   roc: { fons: fonsPedres, llum: '#8aa07a', scale: 2.4, x: 32, y: 77, lx: 34, ly: 44 },
+  cremallot: { fons: fonsEspelmes, llum: PAL.spirit, scale: 2.2, x: 29, y: 76, lx: 30, ly: 23 },
+  pescallunes: { fons: fonsEstany, llum: PAL.spirit, scale: 2.05, x: 26, y: 76, lx: 55, ly: 40 },
 };
 
 export const hasPortrait = (id) => !!RETRATS[id];

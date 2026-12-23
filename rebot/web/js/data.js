@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.006';
+export const VERSION = '0.007';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -49,6 +49,30 @@ export const HEROES = {
     perks: [
       { name: 'Espatlla', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
       { name: 'Cop de mall', desc: 'Estampar fa un 30 % més de mal.', mul: { bonk: 1.3 } },
+    ],
+  },
+  // blast: part de l'atac que fa cada flama en esclatar (com més rebots, més fort). blastR: fins on arriba.
+  cremallot: { name: 'Cremallot', sprite: 'cremallot', ball: 'cremallot_bola', r: 5.6, hp: 4, atk: 10, speed: 1.05, blast: 0.9, blastR: 30, cost: 350, trail: '#9fe8ff', skill: 'metxa', skillName: 'Metxa', tap: 'Toca per deixar una flama', desc: 'Fràgil. Com més rebots, més fort esclaten les flames.', skillDesc: 'Toca en ple vol per deixar una flama que esclata quan t’atures.',
+    ranks: [
+      { desc: 'La flama esclata amb el 100 % de l’atac i arriba més lluny.', now: 'La flama fa el 100 % de l’atac.', blast: 1, blastR: 33 },
+      { desc: 'Dues flames per llançament.', now: 'Dues flames per llançament, amb el 100 % de l’atac.', blast: 1, blastR: 33, uses: 2 },
+      { desc: 'Les flames fan el 120 % i atordeixen un torn.', now: 'Dues flames per llançament: fan el 120 % de l’atac i atordeixen un torn.', blast: 1.2, blastR: 36, uses: 2, stun: 1 },
+    ],
+    perks: [
+      { name: 'Metxa llarga', desc: 'Comences cada llançament amb un rebot ja comptat.', add: { comboStart: 1 } },
+      { name: 'Cera calenta', desc: 'Cada rebot suma un 3 % més de mal.', add: { comboStep: 0.03 } },
+    ],
+  },
+  // pullR: fins on arriba l'estrebada. pull: part del camí que fa un enemic lleuger cap a l'heroi. yank: part de l'atac que fa l'estrebada.
+  pescallunes: { name: 'Pescallunes', sprite: 'pescallunes', ball: 'pescallunes_bola', r: 6, hp: 6, atk: 9, speed: 1, pullR: 66, pull: 0.85, cost: 450, trail: '#c9d2ff', skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', desc: 'Aplega els enemics perquè xoquin entre ells.', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.',
+    ranks: [
+      { desc: 'L’estrebada arriba més lluny i fa el 30 % de l’atac.', now: 'L’estrebada fa el 30 % de l’atac.', pullR: 72, pull: 0.95, yank: 0.3 },
+      { desc: 'L’estrebada atordeix un torn.', now: 'L’estrebada fa el 30 % de l’atac i atordeix un torn.', pullR: 72, pull: 0.95, yank: 0.3, stun: 1 },
+      { desc: 'Dues estrebades per llançament, amb el 40 % de l’atac.', now: 'Dues estrebades per llançament: fan el 40 % de l’atac i atordeixen un torn.', pullR: 76, pull: 1, yank: 0.4, stun: 1, uses: 2 },
+    ],
+    perks: [
+      { name: 'Fil fort', desc: 'Estampar fa un 25 % més de mal.', mul: { bonk: 1.25 } },
+      { name: 'Bona pesca', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
     ],
   },
 };

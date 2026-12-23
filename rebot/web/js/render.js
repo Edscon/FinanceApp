@@ -204,6 +204,7 @@ export function draw(v, g) {
     ctx.fill();
   }
   for (const hz of s.hazards) if (hz.kind === 'foc') flames(ctx, hz, time);
+  if (s.phase === 'flight' && s.shot && s.shot.flames) for (const f of s.shot.flames) wisp(ctx, f.x, f.y, time);
   if (s.cleared) for (const p of s.props) if (p.alive && PROPS[p.type].use && !p.used) beacon(ctx, p, time);
   FX.drawFloor(ctx, fx);
   ctx.restore();
@@ -458,6 +459,7 @@ function lighting(v, g) {
     if (hz.kind === 'foc') lamp(hz.x, hz.y, hz.r * 2.2, '#ff9a6a', 0.42 + Math.sin(g.time * 8 + hz.x) * 0.06);
     else if (hz.kind === 'lava') lamp(hz.x, hz.y, hz.r * 2.6, '#ff8a4a', 0.5 + Math.sin(g.time * 2.2 + hz.x) * 0.07);
   }
+  if (g.s.phase === 'flight' && g.s.shot && g.s.shot.flames) for (const f of g.s.shot.flames) lamp(f.x, f.y - 3, 30, PAL.spirit, 0.5 + Math.sin(g.time * 9 + f.x) * 0.06);
   for (const e of g.s.enemies) if (e.alive && ENEMIES[e.type].hot && e.type !== 'calavera') lamp(e.x, e.y - 4, e.r * 3.2, '#ff9a6a', 0.3);
   for (const z of g.fx.rings) if (z.light) lamp(z.x, z.y, z.r1 * 1.4, z.color, 0.6 * (1 - z.life / z.max));
   ctx.save();
@@ -525,6 +527,30 @@ function puddle(ctx, hz, time) {
   ctx.beginPath();
   ctx.ellipse(hz.x - hz.r * 0.25, hz.y - hz.r * 0.3, hz.r * 0.36, hz.r * 0.14, -0.3, Math.PI, Math.PI * 1.7);
   ctx.stroke();
+}
+
+// Flama que el Cremallot deixa a terra i que esclatarà quan s'aturi
+function wisp(ctx, x, y, time) {
+  const k = 1 + Math.sin(time * 11 + x) * 0.12;
+  const hgt = 8.5 * k;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const halo = ctx.createRadialGradient(x, y - 3, 0, x, y - 3, 13);
+  halo.addColorStop(0, withAlpha(PAL.spirit, 0.5));
+  halo.addColorStop(1, withAlpha(PAL.spirit, 0));
+  ctx.fillStyle = halo;
+  ctx.fillRect(x - 13, y - 16, 26, 26);
+  for (const [w, top, color] of [[3.1, hgt, withAlpha(PAL.spirit, 0.85)], [1.6, hgt * 0.6, withAlpha(PAL.spiritHot, 0.95)]]) {
+    const sway = Math.sin(time * 7 + x) * 1.1;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x - w, y);
+    ctx.quadraticCurveTo(x - w * 0.9, y - top * 0.5, x + sway, y - top);
+    ctx.quadraticCurveTo(x + w * 0.9, y - top * 0.5, x + w, y);
+    ctx.quadraticCurveTo(x, y + w * 0.9, x - w, y);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 // Flames d'un foc que crema a terra

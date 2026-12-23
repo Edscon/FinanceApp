@@ -434,6 +434,129 @@ test('els rangs milloren l’habilitat de cada heroi', () => {
   assert.equal(quake(3), 7);
 });
 
+test('el Cremallot deixa flames que esclaten quan s’atura, més fort com més rebots', () => {
+  const mk = (rank, enemies) => room({ hero: { type: 'cremallot', rank }, enemies });
+  // La flama queda on era l'heroi i no fa res fins que s'atura
+  let s = mk(0, [{ type: 'bolet', x: 80, y: 160, hp: 500 }]);
+  s.rec = true;
+  s.hero.y = 170;
+  s.hero.x = 110;
+  launch(s, UP, 0.9);
+  step(s, DT);
+  assert.equal(skill(s, 0, 0), true);
+  assert.equal(s.shot.flames.length, 1);
+  assert.equal(skill(s, 0, 0), false, 'una sola flama sense rang');
+  assert.equal(s.enemies[0].hp, 500, 'encara no ha esclatat');
+  settle(s);
+  const boom = s.events.filter((e) => e.t === 'burst' && e.what === 'metxa');
+  assert.equal(boom.length, 1);
+  assert.ok(Math.abs(boom[0].x - 110) < 6 && Math.abs(boom[0].y - 170) < 8, 'esclata on es va deixar');
+  assert.ok(s.enemies[0].hp < 500, 'fa mal a qui té a prop');
+  assert.notEqual(s.phase, 'flight');
+  // Lluny de la flama no fa res
+  s = mk(0, [{ type: 'bolet', x: 20, y: 30, hp: 500 }]);
+  s.hero.y = 170;
+  launch(s, 0, 0.3);
+  step(s, DT);
+  skill(s, 0, 0);
+  settle(s);
+  assert.equal(s.enemies[0].hp, 500);
+  // Com més rebots, més fort: la mateixa flama amb més rebots comptats
+  const blast = (rank, rebots) => {
+    s = mk(rank, [{ type: 'bolet', x: 80, y: 176, hp: 500 }]);
+    s.hero.x = 80;
+    s.hero.y = 200;
+    launch(s, Math.PI / 2, 0.2);
+    step(s, DT);
+    skill(s, 0, 0);
+    s.shot.rebots = rebots;
+    s.rec = true;
+    s.events = [];
+    while (s.phase === 'flight' && !s.events.some((e) => e.t === 'burst')) step(s, DT);
+    return s;
+  };
+  const dmg = (rank, rebots) => {
+    const q = blast(rank, rebots);
+    return { lost: 500 - q.enemies[0].hp, stun: q.enemies[0].stun };
+  };
+  const a = dmg(0, 0);
+  const b = dmg(0, 6);
+  assert.ok(a.lost > 0 && b.lost > a.lost, `amb rebots ha de fer més mal: ${a.lost} → ${b.lost}`);
+  assert.ok(dmg(1, 0).lost > a.lost, 'el rang 1 fa més mal');
+  assert.equal(a.stun, 0);
+  // Rang 2: dues flames; rang 3: atordeix
+  s = mk(2, []);
+  s.hero.y = 170;
+  launch(s, UP, 0.9);
+  step(s, DT);
+  assert.equal(skill(s, 0, 0), true);
+  for (let i = 0; i < 20; i++) step(s, DT);
+  assert.equal(skill(s, 0, 0), true);
+  assert.equal(skill(s, 0, 0), false);
+  assert.equal(s.shot.flames.length, 2);
+  s.rec = true;
+  s.events = [];
+  settle(s);
+  assert.equal(s.events.filter((e) => e.t === 'burst' && e.what === 'metxa').length, 2, 'esclaten totes dues');
+  const r3 = mk(3, [{ type: 'rata', x: 80, y: 176, hp: 500 }]);
+  r3.hero.y = 200;
+  launch(r3, Math.PI / 2, 0.2);
+  step(r3, DT);
+  skill(r3, 0, 0);
+  while (r3.phase === 'flight') step(r3, DT);
+  assert.ok(r3.enemies[0].hp < 500);
+});
+
+test('el Pescallunes estira els enemics cap a ell; els pesants, menys', () => {
+  const mk = (rank, enemies) => room({ hero: { type: 'pescallunes', rank }, enemies });
+  const pull = (rank, type, dist, mass) => {
+    const s = mk(rank, [{ type, x: 80 + dist, y: 120, hp: 500 }]);
+    s.hero.y = 120;
+    launch(s, UP, 0.5);
+    step(s, DT);
+    const e = s.enemies[0];
+    if (mass) e.mass = mass;
+    const x0 = e.x;
+    const ok = skill(s, 0, 0);
+    return { ok, s, e, x0, vx: e.vx };
+  };
+  // Un enemic lleuger a prop surt cap a l'heroi; l'heroi no perd velocitat
+  let q = pull(0, 'rata', 40);
+  assert.equal(q.ok, true);
+  assert.ok(q.vx < -50, 'la rata ha de sortir cap a l’heroi: ' + q.vx);
+  assert.equal(q.s.hero.braking, false);
+  assert.equal(q.e.hp, 500, 'sense rang no fa mal');
+  assert.equal(skill(q.s, 0, 0), false, 'una estrebada per llançament');
+  settle(q.s);
+  assert.ok(q.e.x < q.x0 - 15, `ha d’acabar més a prop: ${q.x0} → ${q.e.x}`);
+  // Massa lluny no l'agafa
+  q = pull(0, 'rata', 90);
+  assert.equal(q.vx, 0);
+  // Un de pesant es mou molt menys
+  const light = pull(0, 'rata', 40).vx;
+  const heavy = pull(0, 'banyut', 40).vx;
+  assert.ok(Math.abs(heavy) < Math.abs(light) * 0.4, `el pesant s’ha de moure menys: ${light} / ${heavy}`);
+  // Rangs: fa mal, atordeix i n'hi ha dues
+  q = pull(1, 'rata', 40);
+  assert.equal(500 - q.e.hp, Math.round(HEROES.pescallunes.atk * 0.3));
+  assert.equal(q.e.stun, 0);
+  q = pull(2, 'rata', 40);
+  assert.ok(q.e.stun > 0);
+  q = pull(3, 'rata', 40);
+  assert.equal(skill(q.s, 0, 0), true);
+  assert.equal(skill(q.s, 0, 0), false);
+  // Estirar un enemic per sobre d'un forat el fa caure
+  const s = room({ hero: { type: 'pescallunes' }, enemies: [{ type: 'rata', x: 128, y: 120, hp: 500 }], pits: [{ x: 102, y: 120, rx: 14, ry: 12 }] });
+  s.hero.y = 120;
+  s.hero.x = 70;
+  s.rec = true;
+  launch(s, UP, 0.5);
+  step(s, DT);
+  skill(s, 0, 0);
+  settle(s);
+  assert.ok(s.events.some((e) => e.t === 'fall'), 'la rata ha de caure al forat');
+});
+
 test('cada heroi té el seu dibuix, la seva forma de bola i el seu retrat', () => {
   for (const id of META.HERO_IDS) {
     const h = HEROES[id];

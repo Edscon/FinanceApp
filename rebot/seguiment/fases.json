@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.006",
+ "versio": "0.007",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -213,22 +213,76 @@
    ]
   },
   {
-   "nom": "Herois nous i mestria",
+   "nom": "Dos herois nous",
    "versio": "0.007",
-   "estat": "en_curs",
-   "resum": "Més personatges jugables, i motius per dominar-ne cada un.",
+   "estat": "fet",
+   "resum": "El Cremallot i el Pescallunes: dos personatges jugables més, cadascun amb una manera de jugar que no tenia cap dels altres.",
    "fet": [
-    "El terreny ja està preparat per a herois nous: cadascun ha de portar el seu dibuix, el seu retrat, tres rangs d'habilitat i dos avantatges, i les proves ho comproven."
+    "Cremallot, un cap d'espelma dins la seva palmatòria. Habilitat «Metxa»: toca en ple vol i deixa una flama a terra; quan s'atura, la flama esclata i colpeja tot el que té a prop. Com més rebots porta el llançament, més fort esclata. És fràgil (dos cors) i ràpid.",
+    "Pescallunes, un gat pescador amb barret de palla i una lluna per esquer. Habilitat «Estrebada»: toca en ple vol i estira cap a ell els enemics del voltant, perquè xoquin entre ells, contra les parets o caiguin als forats. Els enemics pesants es mouen menys i els arrelats, gens.",
+    "Tots dos estan dibuixats drets i amb la mateixa cura que els quatre d'abans: ombres planes, llum de vora i detalls petits. Cadascun porta la seva llum (la flama del cap i el llumí encès; la lluna de la canya) i una cara pròpia (dues flames petites als ulls; dos ulls de mitja lluna sota el barret).",
+    "Un retrat il·lustrat per a cada un, amb fons propi: una fornícula amb espelmes mig foses i un estany de nit amb bogues.",
+    "Tres rangs d'habilitat i dos avantatges propis per a cada un, que es guanyen pujant-lo de nivell, com la resta. El Cremallot arriba a deixar dues flames que atordeixen; el Pescallunes, a fer dues estrebades que fan mal i atordeixen.",
+    "Efectes i sons propis: la flama es veu encesa a terra i fa llum mentre espera; l'estrebada es veu com una rotllana que es tanca.",
+    "Es compren al campament amb espurnes (350 i 450). Al voltant del foc ara hi caben els cinc companys que no has triat.",
+    "Equilibri mesurat amb 300 partides automàtiques: tots dos queden a l'altura dels altres herois. El Cremallot és dels més difícils de portar al principi i el Pescallunes, dels més forts quan arriba al nivell 10.",
+    "Proves passades: 22 proves de regles (dues de noves, una per habilitat), 42 recorreguts automàtics al navegador (quatre de nous) i la prova del joc dins l'APK.",
+    "Versió 0.007: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/75-herois-nous-detall.jpg",
+     "peu": "El Cremallot i el Pescallunes, drets i fets una bola"
+    },
+    {
+     "fitxer": "shots/73-herois-sis.jpg",
+     "peu": "Els sis herois junts"
+    },
+    {
+     "fitxer": "shots/74-retrats-sis.jpg",
+     "peu": "Els sis retrats"
+    },
+    {
+     "fitxer": "shots/68-cremallot-metxa.jpg",
+     "peu": "Cremallot: la flama queda encesa a terra"
+    },
+    {
+     "fitxer": "shots/69-cremallot-esclat.jpg",
+     "peu": "Cremallot: quan s'atura, la flama esclata"
+    },
+    {
+     "fitxer": "shots/70-pescallunes-estrebada.jpg",
+     "peu": "Pescallunes: l'estrebada aplega els enemics"
+    },
+    {
+     "fitxer": "shots/71-herois-nous.jpg",
+     "peu": "Les targetes dels herois nous"
+    },
+    {
+     "fitxer": "shots/72-campament-sis.jpg",
+     "peu": "Tots sis al campament"
+    }
+   ]
+  },
+  {
+   "nom": "Mestria dels herois",
+   "versio": "0.008",
+   "estat": "en_curs",
+   "resum": "Motius per dominar cada heroi: reptes propis que, en superar-los, obren una variant de la seva habilitat.",
+   "fet": [
+    "Els sis herois ja tenen habilitat, tres rangs i dos avantatges; les variants es recolzen en això."
    ],
    "falta": [
-    "Dos herois nous, amb habilitat i manera de jugar pròpies; drets i dibuixats amb la mateixa cura que els quatre d'ara.",
-    "Mestria: reptes de cada heroi que obren variants de l'habilitat."
+    "Tres reptes per heroi, pensats per a la seva manera de jugar (per exemple, fer caure dos enemics a un forat amb una sola estrebada).",
+    "En superar-los s'obre una variant de l'habilitat, que es pot triar al campament en lloc de la normal.",
+    "Els reptes i el seu avenç es veuen a la targeta de l'heroi, i el joc avisa al final de la partida quan n'has superat un.",
+    "Proves de regles per a cada variant, i equilibri mesurat amb partides automàtiques."
    ],
    "captures": []
   },
   {
    "nom": "Més enemics",
-   "versio": "0.008",
+   "versio": "0.009",
    "estat": "pendent",
    "resum": "Dos enemics nous per zona, amb intencions que obliguin a jugar diferent.",
    "inclou": [
@@ -239,7 +293,7 @@
   },
   {
    "nom": "Sales amb més varietat",
-   "versio": "0.009",
+   "versio": "0.010",
    "estat": "pendent",
    "resum": "Que dues sales seguides no s'assemblin.",
    "inclou": [
@@ -250,7 +304,7 @@
   },
   {
    "nom": "Relíquies i combinacions",
-   "versio": "0.010",
+   "versio": "0.011",
    "estat": "pendent",
    "resum": "Més maneres de construir una partida, i que les combinacions es notin.",
    "inclou": [
@@ -261,7 +315,7 @@
   },
   {
    "nom": "Quarta zona i caps amb fases",
-   "versio": "0.011",
+   "versio": "0.012",
    "estat": "pendent",
    "resum": "Més recorregut i combats finals més memorables.",
    "inclou": [
@@ -273,7 +327,7 @@
   },
   {
    "nom": "Progressió a llarg termini",
-   "versio": "0.012",
+   "versio": "0.013",
    "estat": "pendent",
    "resum": "Motius per tornar-hi després de la primera victòria.",
    "inclou": [
@@ -285,7 +339,7 @@
   },
   {
    "nom": "Primera partida i tutorial",
-   "versio": "0.013",
+   "versio": "0.014",
    "estat": "pendent",
    "resum": "Que algú que no ha jugat mai ho entengui sense llegir.",
    "inclou": [
@@ -296,7 +350,7 @@
   },
   {
    "nom": "So i música",
-   "versio": "0.014",
+   "versio": "0.015",
    "estat": "pendent",
    "resum": "Una banda sonora pròpia per a cada zona i efectes amb més cos.",
    "inclou": [
@@ -307,7 +361,7 @@
   },
   {
    "nom": "Idiomes i accessibilitat",
-   "versio": "0.015",
+   "versio": "0.016",
    "estat": "pendent",
    "resum": "Que el pugui jugar més gent i més còmodament.",
    "inclou": [
@@ -319,7 +373,7 @@
   },
   {
    "nom": "Equilibri a fons",
-   "versio": "0.016",
+   "versio": "0.017",
    "estat": "pendent",
    "resum": "Un joc més difícil que ara, però just a cada zona, mesurat amb moltes partides automàtiques.",
    "inclou": [
@@ -332,7 +386,7 @@
   },
   {
    "nom": "Android i publicació",
-   "versio": "0.017",
+   "versio": "0.018",
    "estat": "pendent",
    "resum": "Deixar-lo a punt per sortir.",
    "inclou": [
@@ -350,8 +404,8 @@
    {
     "titol": "Millora de l'art (sempre oberta)",
     "items": [
-     "Herois jugables: redibuixats a la versió 0.006. Continua obert: tornar-hi quan es vegin al costat dels herois nous.",
-     "Més herois jugables, cadascun amb una silueta que es reconegui d'un cop d'ull.",
+     "Herois jugables: redibuixats a la versió 0.006. Continua obert: repassar els quatre primers ara que es veuen al costat dels dos nous, i el que em diguis dels dibuixos.",
+     "Herois nous: dos de fets a la versió 0.007 (Cremallot i Pescallunes). Continua obert: més herois, cadascun amb una silueta que es reconegui d'un cop d'ull.",
      "Retrats dels herois: fets a la versió 0.006. Falta un retrat gran de l'heroi triat a la pantalla del campament.",
      "Enemics: repassar els que encara tenen la cara massa dolça (espinós, llot) i fer-los més inquietants.",
      "Moviment: postures de llançament, de cop i de caiguda per als herois.",
@@ -364,7 +418,10 @@
      "El campament: que els herois que no has triat facin alguna cosa (seure al foc, dormir) en lloc d'estar drets.",
      "Herois: cada un amb la seva llum ben treballada, com el fanal del Fanaler (els ulls de les ales de l'Arna, el cristall del Roc), i que es mogui dins del joc.",
      "El campament: ensenyar l'heroi triat ben gros, amb el seu nivell a sota, i no només petit al costat del foc.",
-     "Herois nous: que cadascun porti un objecte o un company que expliqui la seva habilitat, i una cara ben diferent de la dels altres."
+     "Herois nous: que cadascun porti un objecte o un company que expliqui la seva habilitat, i una cara ben diferent de la dels altres.",
+     "El Cremallot: que la cera es vagi fonent al llarg de la partida (més regalims com menys vida li queda).",
+     "El Pescallunes: que es vegi el fil de la canya quan fa l'estrebada, de la lluna fins a cada enemic que estira.",
+     "Les flames que deixa el Cremallot: dibuixar-les a tinta, com la resta, i no només com una llum."
     ]
    },
    {
@@ -401,7 +458,9 @@
      "Càmera lenta i un petit apropament al darrer cop d'un cap final.",
      "Un so propi per a cada heroi en llançar-se.",
      "Triar entre dos avantatges en alguns nivells de l'heroi, en lloc d'un camí fix.",
-     "Experiència extra per jugar amb l'heroi que fa més que no toques."
+     "Experiència extra per jugar amb l'heroi que fa més que no toques.",
+     "Un heroi que no reboti: que travessi els enemics i el mal sigui pel camí que fa.",
+     "Reptes de la setmana amb un heroi i unes relíquies fixes."
     ]
    },
    {
@@ -439,7 +498,8 @@
      "22 de desembre: fase 3 tancada, versió 0.004. L'opció per treure el moviment de càmera passa a la fase 12 (accessibilitat).",
      "23 de desembre: fase 4 tancada, versió 0.005. La fase es parteix en dues: el nivell propi ja està fet, i els herois nous i el repàs del dibuix passen a la fase 5. Les versions següents es renumeren.",
      "23 de desembre: per compensar els nivells d'heroi, els enemics tenen més vida i n'hi ha un més per sala. La pujada forta de dificultat continua sent cosa de la fase d'equilibri.",
-     "23 de desembre: la fase 5 es parteix en dues. El dibuix dels herois i els retrats es tanquen com a versió 0.006; els herois nous i la mestria passen a la fase 6. Les versions següents es renumeren."
+     "23 de desembre: la fase 5 es parteix en dues. El dibuix dels herois i els retrats es tanquen com a versió 0.006; els herois nous i la mestria passen a la fase 6. Les versions següents es renumeren.",
+     "23 de desembre: la fase 6 es parteix en dues. Els dos herois nous es tanquen com a versió 0.007; la mestria passa a ser la fase 7 i queda en curs. Les versions següents es renumeren."
     ]
    },
    {

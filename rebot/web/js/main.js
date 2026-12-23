@@ -65,7 +65,7 @@ const blocked = () => busy > 0 || UI.isOpen() || !!UI.hubTab() || g.leaving || !
 
 // Posicions del campament en fraccions de la sala, perquè s'adaptin a la seva mida
 const at = (fx, fy) => [Math.round(RW * fx), Math.round(RH * fy)];
-const CAMP = { fire: at(0.36, 0.54), start: at(0.71, 0.71), seats: [at(0.17, 0.57), at(0.54, 0.45), at(0.24, 0.68)] };
+const CAMP = { fire: at(0.36, 0.54), start: at(0.71, 0.71), seats: [at(0.17, 0.57), at(0.54, 0.45), at(0.24, 0.68), at(0.36, 0.39), at(0.84, 0.47)] };
 const CAMP_PROPS = [['cartell', 0.325, 0.1], ['tenda', 0.21, 0.3], ['caixes', 0.825, 0.24], ['tronc', 0.44, 0.66], ['roca', 0.175, 0.875]];
 
 // La sala del campament: l'heroi triat, la foguera i els companys que ja has desbloquejat
@@ -575,6 +575,16 @@ function onEvent(ev) {
         FX.ring(fx, ev.x, ev.y, 4, 20, '#cfc8e4', 0.3, 1.2);
         FX.dust(fx, ev.x, ev.y, 12, '#b9b2cf', 60, ev.ang + Math.PI, 1.5);
         FX.sparks(fx, ev.x, ev.y, 8, PAL.spirit, 110, ev.ang + Math.PI, 1.1);
+      } else if (ev.kind === 'metxa') {
+        // Metxa del Cremallot: la flama queda encesa a terra (la dibuixa render.js)
+        FX.ring(fx, ev.x, ev.y, 2, 11, PAL.spirit, 0.24, 1.2);
+        FX.sparks(fx, ev.x, ev.y, 7, PAL.spiritHot, 70);
+      } else if (ev.kind === 'estrebada') {
+        // Estrebada del Pescallunes: una rotllana que es tanca cap a ell
+        FX.ring(fx, ev.x, ev.y, ev.r, 9, '#c9d2ff', 0.3, 1.6);
+        FX.ring(fx, ev.x, ev.y, ev.r * 0.62, 5, PAL.spiritHot, 0.24, 1.1);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.sparks(fx, ev.x, ev.y, 8, PAL.spiritHot, 90);
       }
       animOf(v, 0).sqv = 9;
       break;
@@ -595,6 +605,17 @@ function onEvent(ev) {
         FX.chips(fx, ev.x, ev.y - 2, 10, PAL.stone, 130);
         FX.shake(fx, 6);
         freeze = Math.max(freeze, 0.06);
+        break;
+      }
+      if (ev.what === 'metxa') {
+        // La flama del Cremallot esclata
+        FX.ring(fx, ev.x, ev.y, 4, ev.r, PAL.spirit, 0.34, 2.6);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.ring(fx, ev.x, ev.y, 2, ev.r * 0.6, PAL.spiritHot, 0.22, 1.7);
+        FX.sparks(fx, ev.x, ev.y, 24, PAL.spiritHot, 180);
+        FX.dust(fx, ev.x, ev.y, 9, '#7d8a96', 50);
+        FX.shake(fx, 4.5);
+        freeze = Math.max(freeze, 0.05);
         break;
       }
       if (ev.what === 'bomba') {

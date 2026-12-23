@@ -238,10 +238,31 @@ export function skill(s, tx, ty) {
     // S'atura en sec i colpeja al voltant; com més rebots, més fort
     h.braking = true;
     s.shot.braked = true;
+  } else if (kind === 'metxa') {
+    // Deixa una flama a terra; esclatarà quan l'heroi s'aturi (vegeu stepFlight)
+    (s.shot.flames = s.shot.flames || []).push({ x: h.x, y: h.y });
+  } else if (kind === 'estrebada') {
+    // Estira cap a ell els enemics del voltant: surten amb la velocitat justa per arribar-hi (els pesants, menys)
+    const base = HEROES[h.type];
+    const R = k.pullR || base.pullR;
+    const F = k.pull || base.pull;
+    for (const e of s.enemies.slice()) {
+      if (!e.alive || ENEMIES[e.type].rooted) continue;
+      const dx = h.x - e.x;
+      const dy = h.y - e.y;
+      const d = hyp(dx, dy);
+      if (d > R + e.r || d < 1) continue;
+      const way = Math.max(0, d - e.r - h.r) * F;
+      const v = (Math.sqrt(2 * P.eDecel * way) + P.eDrag * way) / Math.max(1, e.mass);
+      e.vx += (dx / d) * v;
+      e.vy += (dy / d) * v;
+      if (k.yank) hurt(s, e, Math.max(1, Math.round(h.atk * s.mods.atkMul * k.yank)), 'estrebada', dx / d, dy / d);
+      if (k.stun && e.alive && e.mass < P.stunMass) e.stun = Math.max(e.stun, k.stun);
+    }
   }
   s.shot.uses = (s.shot.uses || 0) + 1;
   s.shot.used = s.shot.uses >= (k.uses || 1);
-  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx) });
+  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx), r: kind === 'estrebada' ? k.pullR || HEROES[h.type].pullR : 0 });
   if (kind === 'terratremol') burst(s, h.x, h.y, k.quakeR || HEROES[h.type].quakeR || 38, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * (k.quake || HEROES[h.type].quake || 1))), 'roc', k.stun);
   if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
   return true;
@@ -654,6 +675,14 @@ function stepFlight(s, dt) {
   if (moving) enemyPairs(s);
 
   if (hyp(h.vx, h.vy) < P.stopV && !moving && !s.timers.length) {
+    // Les flames del Cremallot esclaten d'una en una abans que s'acabi el llançament; com més rebots, més fort
+    if (sh.flames && sh.flames.length) {
+      const f = sh.flames.shift();
+      const k = rankOf(h);
+      const base = HEROES[h.type];
+      burst(s, f.x, f.y, k.blastR || base.blastR || 28, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(sh.rebots, s.mods.comboStep) * (k.blast || base.blast || 0.8))), 'metxa', k.stun);
+      return;
+    }
     h.vx = h.vy = 0;
     endFlight(s);
   }

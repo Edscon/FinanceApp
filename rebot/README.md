@@ -74,6 +74,8 @@ L'aplicació (`android/src/.../MainActivity.java`) és un WebView a pantalla com
 
 La dificultat s'afina amb bots que juguen partides senceres sense pantalla (`tools/equilibri.mjs`). L'informe diu quantes partides guanya cada tipus de jugador (novell, mitjà, bo, expert) sense millores, amb la meitat i amb totes; què val cada heroi; com són els combats amb els caps finals; què passa a cada fondària, i quantes partides calen per guanyar per primer cop i per comprar-ho tot. Les regles que es poden afinar són a `RULES` (`web/js/run.js`), els preus a `web/js/meta.js`, les fitxes d'herois i enemics a `web/js/data.js` i el camí de nivells dels herois a `web/js/herois.js`.
 
+Hi ha sis herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura) i Pescallunes (estira els enemics cap a ell). Per afegir-ne un cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, la forma de bola i el retrat a `web/js/art.js`; `tools/proves.mjs` comprova que no hi falti res.
+
 Cada heroi té un nivell propi, de l'1 al 10, que puja amb l'experiència de les partides jugades amb ell. Els nivells donen atac, un cor, tres rangs de la seva habilitat i dos avantatges propis. Les millores del campament són a part i valen per a tots els herois.
 
 Els bots trien el millor d'uns quants llançaments provats sobre una còpia de la sala, i això els fa més precisos que una persona: els percentatges serveixen per comparar, no per predir què farà cada jugador.
