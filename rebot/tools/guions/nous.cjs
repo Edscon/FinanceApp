@@ -73,9 +73,9 @@ module.exports = async (page, shot) => {
     await shot('70-pescallunes-estrebada.jpg');
   } else if (what === 'sis') {
     // Amb tots els herois oberts: cinc companys al campament i sis targetes, cadascuna amb el seu retrat
-    const camp = await R(() => ({ amics: window.rebot.g.s.props.filter((p) => p.type.startsWith('amic_')).map((p) => p.type), heroi: window.rebot.g.s.hero.type, total: window.rebot.META.HERO_IDS.length }));
+    const camp = await R(() => ({ amics: window.rebot.save.heroes.filter((id) => id !== window.rebot.save.hero), heroi: window.rebot.g.s.hero.type, total: window.rebot.META.HERO_IDS.length }));
     console.log(JSON.stringify(camp));
-    must(camp.total === 6 && camp.amics.length === 5 && camp.heroi === 'cremallot' && camp.amics.includes('amic_pescallunes'), `campament incorrecte: ${JSON.stringify(camp)}`);
+    must(camp.total === 6 && camp.amics.length === 5 && camp.heroi === 'cremallot' && camp.amics.includes('pescallunes'), `campament incorrecte: ${JSON.stringify(camp)}`);
     await shot('72-campament-sis.jpg');
     await page.tap('.pestanya >> nth=0');
     await page.waitForTimeout(700);

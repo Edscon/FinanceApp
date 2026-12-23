@@ -1,4 +1,4 @@
-// Captures i comprovacions dels calabossos: el selector del campament, la versió fosca i la Torre del Rellotge amb els seus caps.
+// Captures i comprovacions dels calabossos: la tria de mapa, la versió fosca i la Torre del Rellotge amb els seus caps.
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=tria&calabos=torre&espurnes=240&herois=tots" 360 760 2
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=tancat&espurnes=20&codex=mig" 360 640 2
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=victoria&seed=4&zona=4&sala=cap&pas=6&millores=max" 360 760 2
@@ -21,26 +21,28 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(700);
 
   // ---- Campament ----
-  const title = () => page.locator('.calabos b').textContent();
-  const prev = page.locator('.calabos .pas').nth(0);
-  const next = page.locator('.calabos .pas').nth(1);
-  const fits = () => page.$eval('.calabos', (x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1);
+  const card = (id) => page.locator(`.mapa[data-id="${id}"]`);
+  const maps = async () => {
+    await page.click('.ala.mapes');
+    await page.waitForSelector('.rotlle.mapes', { timeout: 4000 });
+    await page.waitForTimeout(300);
+  };
+  const fits = () => page.$$eval('.mapa', (els) => els.every((x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1));
   if (what === 'tria') {
-    must((await title()) === 'La Torre del Rellotge' && !(await next.isDisabled()), 'no surt la Torre triada');
-    must(!(await page.locator('.calabos .fosc').count()), 'sense vèncer-la, la Torre no té versió fosca');
-    must(await fits(), 'el selector de calabós no hi cap');
+    must(/La Torre del Rellotge/.test(await page.locator('.boto.baixa').textContent()), 'el botó de jugar no diu la Torre');
+    await maps();
+    must(/triat/.test(await card('torre').getAttribute('class')), 'no surt la Torre triada');
+    must(await card('torre').locator('.nivel.fosc').isDisabled(), 'sense vèncer-la, la Torre no té versió fosca');
+    must(await fits(), 'les targetes dels mapes no hi caben');
     await shot('186-calabossos.jpg');
-    await prev.click();
-    await page.waitForTimeout(250);
-    must((await title()) === 'La Baixada' && (await prev.isDisabled()), 'no torna a la Baixada');
-    await page.click('.calabos .fosc');
+    await card('baixada').locator('.nivel.fosc').click();
     await page.waitForTimeout(300);
     const s = await R(() => [window.rebot.save.dungeon, window.rebot.save.level, JSON.parse(localStorage.getItem('rebot.desat.v1')).level]);
     must(s.join() === '0,1,1', `la versió fosca no s’ha desat: ${s}`);
-    must(/cap amagat al fons/.test(await page.locator('.calabos .tx').textContent()) && (await fits()), 'la versió fosca no avisa del cap amagat, o no hi cap');
+    must(/cap amagat al fons/.test(await card('baixada').textContent()) && (await fits()), 'la versió fosca no avisa del cap amagat, o no hi cap');
     await shot('187-versio-fosca.jpg');
     // La partida surt amb la versió triada
-    await page.click('.boto.baixa');
+    await card('baixada').locator('.entra').click();
     await page.waitForTimeout(3200);
     const r = await R(() => ({ level: window.rebot.run.level, label: window.rebot.g.label }));
     must(r.level === 1 && /versió fosca/.test(r.label), `la sala no és de la versió fosca: ${JSON.stringify(r)}`);
@@ -53,10 +55,9 @@ module.exports = async (page, shot) => {
       window.rebot.camp();
     });
     await page.waitForTimeout(900);
-    await next.click();
-    await page.waitForTimeout(250);
-    must(/Tancat. Venç la Baixada/.test(await page.locator('.calabos .tx').textContent()) && (await fits()), 'no diu com s’obre la Torre');
-    must((await R(() => window.rebot.save.dungeon)) === 0, 'un calabós tancat no s’ha de poder triar');
+    await maps();
+    must(/Tancat. Venç la Baixada/.test(await card('torre').textContent()) && (await fits()), 'no diu com s’obre la Torre');
+    must(!(await card('torre').locator('button').count()), 'un mapa tancat no s’ha de poder triar');
     return;
   }
 
@@ -132,10 +133,10 @@ module.exports = async (page, shot) => {
     }
     await page.click('.final .boto:not(.fluix)');
     await page.waitForTimeout(900);
-    must((await title()) === 'La Torre del Rellotge', 'el campament no té triada la Torre');
-    if (what === 'victoria') await prev.click();
-    await page.waitForTimeout(200);
-    must(await page.locator('.calabos .fosc').count(), 'el campament no ofereix la versió fosca');
+    await maps();
+    must(/triat/.test(await card('torre').getAttribute('class')), 'no queda triada la Torre');
+    must(await card(what === 'victoria' ? 'baixada' : 'torre').locator('.nivel.fosc').isEnabled(), 'no s’ofereix la versió fosca');
+    must((await R(() => window.rebot.save.cofres.or)) === 1, 'el primer cop que es venç un mapa ha de donar un cofre d’or');
   } else if (what === 'taller' || what === 'maquina') {
     const s = await R(() => ({ rodes: window.rebot.g.s.hazards.filter((h) => h.turn).length, label: window.rebot.g.label }));
     must(s.rodes > 0 && s.label.includes(what === 'taller' ? 'Taller' : 'Maquinària'), `la sala no és la que toca: ${JSON.stringify(s)}`);

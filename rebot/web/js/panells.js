@@ -1,0 +1,262 @@
+// panells.js — els apartats nous de la pantalla d'inici: mapes, cofres, missions, regal del dia i rècords.
+// Cada funció omple `c.mid` amb una capçalera i una llista, com la resta de pestanyes del campament (vegeu ui.js).
+import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR_LINE } from './ui.js';
+import * as META from './meta.js';
+import * as COFRES from './cofres.js';
+import { DUNGEONS, NIGHT } from './run.js';
+import { T, tr, num } from './i18n.js';
+import { ACC } from './acces.js';
+import * as A from './audio.js';
+import { paintCard } from './inici.js';
+
+const head = (title, sub) => {
+  const h = el('div', 'cap');
+  h.append(el('h2', 'titol', title), el('p', 'sub', sub));
+  return h;
+};
+
+// Un premi amb la seva icona: { vidres } | { sparks } | { cofre }
+export function prizeEl(p, size = 18) {
+  const box = el('span', `premi ${p.vidres ? 'de-vidres' : p.sparks ? 'de-espurnes' : 'de-cofre'}`);
+  if (p.cofre) box.append(spriteEl(`cofre_${p.cofre}`, size * 1.7));
+  else box.append(el('b', null, `+${p.vidres || p.sparks}`), iconEl(p.vidres ? 'vidres' : 'spark', size));
+  return box;
+}
+const prizeSound = (p) => A.play(p.cofre ? 'pick' : 'buy');
+
+// ---------- Mapes ----------
+
+export function maps(c) {
+  const { save } = c.o;
+  const list = el('div', 'rotlle mapes');
+  DUNGEONS.forEach((d, i) => {
+    const open = META.isOpen(save, i);
+    const won = META.wonAt(save, i);
+    const picked = save.dungeon === i;
+    const dark = picked && save.level > 0;
+    const card = el('div', `carta mapa${picked ? ' triat' : ''}${open ? '' : ' tancat'}`);
+    card.dataset.id = d.id;
+    frame(card, { fill: dark ? '#1d1719' : '#1c1b21', inner: dark ? '#8a4a32' : picked ? '#2f8fa0' : RAR_LINE[0], seed: 53 + i });
+    const art = el('canvas', 'vista');
+    paintCard(art, i, !open);
+    const tx = el('div', 'tx');
+    tx.append(el('div', 'nom', d.name), el('div', 'desc', !open ? (d.vigil ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })) : d.desc));
+    if (open && d.vigil && save.rec.vetlla) tx.append(el('div', 'record', T('Rècord: {n} hores de {total}', { n: save.rec.vetlla, total: NIGHT })));
+    card.append(art, tx);
+    if (open) {
+      const row = el('div', 'peu');
+      // Dificultats: la normal i, un cop vençut, la versió fosca
+      const level = (n, label, free) => {
+        const b = el('button', `nivel${n ? ' fosc' : ''}${picked && save.level === n ? ' actiu' : ''}`);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(picked && save.level === n));
+        if (free) b.append(el('span', null, label));
+        else b.append(iconEl('lock', 14), el('span', null, label));
+        b.disabled = !free;
+        b.addEventListener('click', () => {
+          A.play('tab');
+          META.setDungeon(save, i);
+          META.setLevel(save, n);
+          c.o.onChange('dungeon', i);
+          hubRefresh();
+        });
+        return b;
+      };
+      row.append(level(0, 'Normal', true));
+      if (!d.vigil) row.append(level(1, 'Fosca', won > 0));
+      const go = button('Entra', () => {
+        if (!picked) {
+          META.setDungeon(save, i);
+          c.o.onChange('dungeon', i);
+        }
+        c.start();
+      }, 'entra');
+      row.append(go);
+      card.append(row);
+      if (dark) {
+        const info = META.darkInfo(i);
+        tx.append(el('div', 'desc avisfosc', T('Més enemics, amb +{n} % de vida.', { n: info.hp }) + (info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : '') + ` ${T('+{n} % d’espurnes', { n: info.sparks })}.`));
+      }
+    }
+    list.append(card);
+  });
+  c.mid.append(head('Mapes', 'Tria on vas i amb quina dificultat.'), list);
+  return list;
+}
+
+// ---------- Cofres ----------
+
+const DE_ON = { fusta: 'En deixa un cada cap de zona.', ferro: 'Per acabar una partida o totes les missions del dia.', or: 'El primer cop que vences un mapa.' };
+
+export function chestsPanel(c) {
+  const { save } = c.o;
+  const list = el('div', 'rotlle cofres');
+  for (const id of [...COFRES.COFRE_IDS].reverse()) {
+    const d = COFRES.COFRES[id];
+    const n = save.cofres[id] || 0;
+    const card = el('div', `carta cofre${n ? '' : ' buit'}`);
+    card.dataset.id = id;
+    frame(card, { fill: n ? '#22212a' : '#1c1b21', inner: n ? { fusta: '#8a6a4a', ferro: '#7f8da8', or: '#c9963a' }[id] : RAR_LINE[0], seed: hash(id) });
+    const ic = el('div', 'ic');
+    ic.append(spriteEl(`cofre_${id}`, 66));
+    if (n) ic.append(el('b', 'compte', `×${n}`));
+    const tx = el('div', 'tx');
+    tx.append(el('div', 'nom', d.name));
+    const what = el('div', 'dins');
+    what.append(el('span', null, `${d.vidres[0]}–${d.vidres[1]}`), iconEl('vidres', 15), el('span', null, `${d.sparks[0]}–${d.sparks[1]}`), iconEl('spark', 15));
+    tx.append(what);
+    if (d.gift) tx.append(el('div', 'desc', d.gift === 1 ? 'I una relíquia per començar la partida següent.' : 'A vegades, una relíquia per començar la partida.'));
+    if (!n) tx.append(el('div', 'desc', DE_ON[id]));
+    card.append(ic, tx);
+    if (n) card.append(button('Obre', () => openOne(c, id), 'obre'));
+    list.append(card);
+  }
+  c.mid.append(head('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'Es guanyen jugant. Els vidres pugen els herois de nivell.'), list);
+  return list;
+}
+
+// Obre un cofre a la vista: tremola, s'obre i surt el que hi ha
+export function openOne(c, id) {
+  const { save } = c.o;
+  const got = COFRES.openChest(save, id);
+  if (!got) return;
+  c.o.onChange('cofre', id);
+  const body = el('div', 'cos obertura');
+  const stage = el('div', 'escena');
+  const shut = spriteEl(`cofre_${id}`, 150);
+  stage.append(el('i', 'raig'), shut);
+  const loot = el('div', 'boti');
+  body.append(el('h2', 'titol', COFRES.COFRES[id].name), stage, loot);
+  const leave = () => {
+    close();
+    hubRefresh();
+  };
+  const reveal = () => {
+    if (!shut.isConnected) return;
+    A.play('buy');
+    stage.classList.add('obert');
+    shut.replaceWith(spriteEl(`cofre_${id}_obert`, 150));
+    const cell = (icon, n, label) => {
+      const x = el('div', 'troballa');
+      x.append(icon, el('b', null, n), el('span', null, label));
+      return x;
+    };
+    loot.append(cell(iconEl('vidres', 34), `+${got.vidres}`, 'vidres'), cell(iconEl('spark', 34), `+${got.sparks}`, 'espurnes'));
+    if (got.gift) loot.append(cell(iconEl('bossa', 34), '+1', 'relíquia de sortida'));
+    if (save.cofres[id] > 0) {
+      body.append(button(T('Obre’n un altre ({n})', { n: save.cofres[id] }), () => {
+        close(true);
+        openOne(c, id);
+      }));
+      body.append(button('Torna', leave, 'fluix'));
+    } else body.append(button('Recull-ho', leave));
+  };
+  show(body, 'fosc').back = leave;
+  A.play('pick');
+  if (ACC.calm) reveal();
+  else {
+    stage.classList.add('tremola');
+    setTimeout(reveal, 620);
+  }
+}
+
+// ---------- Missions ----------
+
+export function missionsPanel(c) {
+  const { save } = c.o;
+  const list = el('div', 'rotlle missions');
+  const all = COFRES.missions(save);
+  const rank = (m) => (m.done && !m.paid ? 0 : m.paid ? 2 : 1);
+  for (const m of [...all].sort((a, b) => rank(a) - rank(b))) list.append(missionCard(m.id, T(m.text, { n: m.goal }), m, () => COFRES.claimMission(save, m.id), c));
+  const paid = all.filter((m) => m.paid).length;
+  const full = { n: paid, goal: all.length, prize: COFRES.FULL_DAY, done: paid === all.length && paid > 0, paid: save.mis.all };
+  const last = missionCard('totes', 'Totes les missions d’avui', full, () => COFRES.claimAll(save), c);
+  last.classList.add('totes');
+  list.append(last);
+  c.mid.append(head('Missions', 'Cada dia n’hi ha quatre de noves.'), list);
+  return list;
+}
+
+function missionCard(id, text, m, claim, c) {
+  const can = m.done && !m.paid;
+  const card = el(can ? 'button' : 'div', `carta fitxa fita missio${can ? ' cobra' : m.paid ? ' cobrada' : ''}`);
+  if (can) card.type = 'button';
+  card.dataset.id = id;
+  frame(card, { fill: can ? '#22262c' : '#201f26', inner: can ? '#2f8fa0' : RAR_LINE[0], seed: hash(id) });
+  const tx = el('div', 'tx');
+  tx.append(el('div', 'nom', text), progressRow(m));
+  const side = el('div', 'costat');
+  if (m.paid) side.append(iconEl('check', 22), el('span', 'estat', 'Cobrada'));
+  else {
+    side.append(prizeEl(m.prize));
+    if (can) side.append(el('span', 'estat tria', 'Cobra'));
+  }
+  card.append(tx, side);
+  if (can) card.addEventListener('click', () => {
+    const p = claim();
+    if (!p) return;
+    prizeSound(p);
+    c.o.onChange('missio', id);
+    hubRefresh(id);
+  });
+  return card;
+}
+
+export function progressRow(m) {
+  const row = el('div', 'avanc');
+  const bar = el('div', 'barra');
+  const fill = el('i');
+  fill.style.width = `${Math.round((m.n / m.goal) * 100)}%`;
+  bar.append(fill);
+  row.append(bar, el('span', null, `${m.n}/${m.goal}`));
+  return row;
+}
+
+// ---------- Regal del dia ----------
+
+export function giftPanel(c) {
+  const { save, day } = c.o;
+  const ready = COFRES.giftReady(save, day);
+  const at = save.regal.n % COFRES.REGALS.length;
+  // Recollit el setè, la setmana es veu plena fins l'endemà
+  const done = !ready && at === 0 && save.regal.n > 0 ? COFRES.REGALS.length : at;
+  const grid = el('div', 'rotlle regals');
+  COFRES.REGALS.forEach((p, i) => {
+    const now = ready && i === at;
+    const cell = el(now ? 'button' : 'div', `carta regal${i < done ? ' recollit' : now ? ' ara' : ''}${i === COFRES.REGALS.length - 1 ? ' gran' : ''}`);
+    if (now) cell.type = 'button';
+    cell.dataset.id = `dia${i + 1}`;
+    frame(cell, { fill: now ? '#22262c' : '#1f1e25', inner: now ? '#2f8fa0' : RAR_LINE[0], seed: 31 + i });
+    cell.append(el('span', 'dia', T('Dia {n}', { n: i + 1 })), prizeEl(p, 24));
+    if (i < done) cell.append(iconEl('check', 24));
+    if (now) {
+      cell.append(el('span', 'estat tria', 'Recull'));
+      cell.addEventListener('click', () => {
+        const got = COFRES.claimGift(save, day);
+        if (!got) return;
+        prizeSound(got);
+        c.o.onChange('regal', i);
+        hubRefresh(cell.dataset.id);
+      });
+    }
+    grid.append(cell);
+  });
+  c.mid.append(head('Regal del dia', ready ? 'Si un dia no entres, no perds res.' : 'Ja tens el d’avui. Demà, un altre.'), grid);
+  return grid;
+}
+
+// ---------- Rècords ----------
+
+export function recordsPanel(c) {
+  const list = el('div', 'rotlle records');
+  const box = el('div', 'resum');
+  frame(box, { fill: '#1c1b21', seed: 61 });
+  for (const [label, value] of c.o.stats()) {
+    const row = el('div', 'fila');
+    row.append(el('span', null, label), el('b', null, typeof value === 'number' ? num(value) : value));
+    box.append(row);
+  }
+  list.append(box);
+  c.mid.append(head('Rècords', 'Tot el que has fet fins ara.'), list);
+  return list;
+}

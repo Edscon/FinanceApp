@@ -17,13 +17,13 @@ module.exports = async (page, shot) => {
   if (what === 'camp') {
     must((await R(() => window.rebot.g.mode)) === 'camp', 'no és al campament');
     await shot('22-campament.jpg');
-    // «Baixa» llança l'heroi per la porta i comença la partida
+    // «Juga» comença la partida
     await page.click('.boto.baixa');
     await page.waitForTimeout(2000);
     must((await R(() => window.rebot.g.mode)) === 'run', 'la partida no ha començat');
     must((await R(() => window.rebot.g.s.enemies.length)) > 0, 'la primera sala no té enemics');
   } else if (what === 'herois') {
-    await page.click('.pestanya:first-child');
+    await page.click('.pestanya[data-va=herois]');
     await page.waitForTimeout(400);
     must((await R(() => document.querySelectorAll('.carta.heroi.tancat').length)) === (await R(() => window.rebot.META.HERO_IDS.length - 1)), 'tots els herois menys el primer haurien d’estar tancats');
     await page.click('.carta.heroi:nth-child(2)');
@@ -33,7 +33,7 @@ module.exports = async (page, shot) => {
     must(s.hero === 'guilla' && s.sparks === left && s.room === 'guilla', `compra d’heroi incorrecta: ${JSON.stringify(s)}`);
     await shot('23-herois.jpg');
   } else if (what === 'millores') {
-    await page.click('.pestanya:last-child');
+    await page.click('.pestanya[data-va=millores]');
     await page.waitForTimeout(400);
     const bought = ['vida', 'forca', 'forca', 'estalvis', 'sort', 'repos'];
     const spent = await R((ids) => {

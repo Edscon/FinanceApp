@@ -483,6 +483,63 @@ const DEFS = {
     shape(c, star(4, 2.8, 0.95), { fill: PAL.spirit, line: 0.7, seed: 5, ...flat });
     c.restore();
   },
+  // --- Pantalla d'inici ---
+  vidres: (c) => {
+    // Vidres: tres cristalls junts, la moneda dels herois
+    glow(c, 0, 0, 8, '#ff7ad9', 0.4);
+    shape(c, [[-6.2, 5.2, 1], [-6.4, -0.6, 1], [-4.2, -3.6, 1], [-1.8, 0.4, 1], [-1.6, 5.4, 1]], { fill: '#a13f9a', line: 1, seed: 4, shade: 0.3, light: 0.25, brush: 0 });
+    shape(c, [[2, 5.4, 1], [2.2, 1, 1], [4.6, -1.8, 1], [6.4, 1, 1], [6, 5.2, 1]], { fill: '#8f3a98', line: 1, seed: 5, shade: 0.3, light: 0.25, brush: 0 });
+    shape(c, [[-2.8, 6.2, 1], [-3.2, -3, 1], [0.2, -7.4, 1], [3.4, -2.8, 1], [2.8, 6.2, 1]], { fill: '#ff7ad9', line: 1.1, seed: 3, shade: 0.35, light: 0.35, brush: 0 });
+    stroke(c, [[0.2, -7], [-0.2, -1.6], [-0.3, 5.6]], { w: 0.5, seed: 6, color: '#ffe3f8', taper: false, alpha: 0.9 });
+    stroke(c, [[-2.8, -2.6], [-0.2, -1.6], [3, -2.6]], { w: 0.5, seed: 7, color: '#ffe3f8', taper: false, alpha: 0.7 });
+  },
+  missions: (c) => {
+    // Full d'encàrrecs amb dues ratlles fetes
+    shape(c, [[-5, -6.6, 1], [5.2, -6.8, 1], [5, 6.6, 1], [2, 5.6], [-1.4, 6.8], [-5.2, 6, 1]], { fill: PAL.bone, line: 1.05, seed: 3, shade: 0.3, light: 0.2, brush: 2 });
+    for (const y of [-3.6, 0, 3.4]) stroke(c, [[-0.8, y], [3.4, y - 0.2]], { w: 0.75, seed: 9 + y, alpha: 0.7, taper: false });
+    for (const y of [-3.8, -0.2]) stroke(c, [[-3.8, y, 1], [-3, y + 1, 1], [-1.8, y - 1.2, 1]], { w: 0.95, seed: 12 + y, color: '#b8432e', taper: false });
+    shape(c, oval(-3, 3.2, 0.9, 0.9, 5, 0.05, 7), { fill: null, line: 0.8, seed: 5 });
+  },
+  regal: (c) => {
+    shape(c, [[-5.6, -1, 1], [5.6, -1, 1], [5.2, 6.2, 1], [-5.2, 6.2, 1]], { fill: '#8f3550', line: 1.05, seed: 3, shade: 0.4, light: 0.15, brush: 2 });
+    shape(c, [[-6.6, -3.8, 1], [6.6, -3.8, 1], [6.4, -0.6, 1], [-6.4, -0.6, 1]], { fill: '#b54663', line: 1.05, seed: 4, shade: 0.3, light: 0.25, brush: 2 });
+    shape(c, [[-1.3, -3.8, 1], [1.3, -3.8, 1], [1.2, 6.2, 1], [-1.2, 6.2, 1]], { fill: PAL.gold, line: 0.8, seed: 5, shade: 0.3, light: 0.3, brush: 0 });
+    for (const k of [-1, 1]) shape(c, [[0, -3.8, 1], [1.4 * k, -7.2], [4.6 * k, -7], [4 * k, -4.4]], { fill: PAL.gold, line: 0.9, seed: 6 + k, shade: 0.3, light: 0.2, brush: 0 });
+  },
+  mapes: (c) => {
+    // Mapa plegat amb un camí i una creu
+    shape(c, [[-7, -4.6, 1], [-2.4, -6, 1], [2.4, -4.4, 1], [7, -6, 1], [7, 4.4, 1], [2.4, 6, 1], [-2.4, 4.4, 1], [-7, 6, 1]], { fill: '#b9a27a', line: 1.05, seed: 3, shade: 0.35, light: 0.2, brush: 2 });
+    stroke(c, [[-2.4, -6], [-2.4, 4.4]], { w: 0.6, seed: 4, taper: false, alpha: 0.7 });
+    stroke(c, [[2.4, -4.4], [2.4, 6]], { w: 0.6, seed: 5, taper: false, alpha: 0.7 });
+    stroke(c, [[-5.4, 3.2], [-3.6, 0.6], [-0.6, 1.4], [1.4, -1.4]], { w: 0.8, seed: 6, color: '#5b3a22', taper: false });
+    line2(c, [[3.6, -3], [5.8, -0.8]], 0.8, '#c2452c', 7);
+    line2(c, [[5.8, -3], [3.6, -0.8]], 0.8, '#c2452c', 8);
+  },
+  records: (c) => {
+    // Copa
+    for (const k of [-1, 1]) stroke(c, [[3.8 * k, -4.8], [7 * k, -4.6], [6 * k, -0.8], [3 * k, 0.4]], { w: 1.5, seed: 8 + k, taper: false });
+    shape(c, [[-4.6, -6.6, 1], [4.6, -6.6, 1], [4, -1], [1.4, 2.2], [-1.4, 2.2], [-4, -1]], { fill: PAL.gold, line: 1.1, seed: 3, shade: 0.4, light: 0.35, brush: 2 });
+    shape(c, [[-1, 2, 1], [1, 2, 1], [1.2, 4.2, 1], [3.6, 6.4, 1], [-3.6, 6.4, 1], [-1.2, 4.2, 1]], { fill: '#a87a2a', line: 1, seed: 4, shade: 0.4, light: 0.2, brush: 0 });
+  },
+  fites: (c) => {
+    // Medalla amb cinta
+    shape(c, [[-4, -7, 1], [-0.6, -7, 1], [1.4, -0.6, 1], [-1.4, 0.4, 1]], { fill: '#2f8fa0', line: 0.95, seed: 3, shade: 0.35, light: 0.15, brush: 0 });
+    shape(c, [[4, -7, 1], [0.6, -7, 1], [-1.4, -0.6, 1], [1.4, 0.4, 1]], { fill: '#58c9da', line: 0.95, seed: 4, shade: 0.3, light: 0.15, brush: 0 });
+    shape(c, oval(0, 2.6, 4.2, 4.2, 5, 0.03, 12), { fill: PAL.gold, line: 1.1, seed: 5, shade: 0.4, light: 0.35, brush: 0 });
+    c.save();
+    c.translate(0, 2.7);
+    shape(c, star(5, 2.3, 1), { fill: '#fff1c4', line: 0.5, seed: 6, ...flat });
+    c.restore();
+  },
+  jugar: (c) => {
+    // Una bola llançada que rebota
+    stroke(c, [[-7, -4.4], [-3.4, 4.6, 1], [0.6, -0.8]], { w: 1.1, seed: 3, color: PAL.spirit, alpha: 0.55, taper: false });
+    line2(c, [[-6.6, 6.2], [6.6, 6.2]], 1, STEEL, 4);
+    glow(c, 2.2, -2.6, 7, PAL.spirit, 0.4);
+    shape(c, oval(2.2, -2.6, 4, 4, 6, 0.04, 12), { fill: PAL.pale, line: 1.1, seed: 7, shade: 0.45, light: 0.25, brush: 2 });
+    ember(c, 1.2, -2.4, 0.75, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 2.4 });
+    ember(c, 3.6, -2.4, 0.75, PAL.spirit, { hot: PAL.spiritHot, slit: 1.4, halo: 2.4 });
+  },
   llibre: (c) => {
     // Llibre obert: el còdex
     shape(c, [[-7, -4.4, 1], [-3.6, -5.4], [0, -3.8, 1], [3.6, -5.4], [7, -4.4, 1], [7, 4.6, 1], [3.6, 3.6], [0, 5.2, 1], [-3.6, 3.6], [-7, 4.6, 1]], { fill: PAL.bone, line: 1.05, seed: 3, shade: 0.35, light: 0.2, brush: 2 });

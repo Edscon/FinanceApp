@@ -22,8 +22,8 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(900);
 
   if (what === 'ajuda') {
-    // Jugador nou: el gest d'ajuda surt al campament i a la primera sala, fins al primer llançament
-    must(await R(() => window.rebot.g.demo), 'el gest d’ajuda no surt al campament');
+    // Jugador nou: el consell surt a l'inici, i el gest d'ajuda a la primera sala, fins al primer llançament
+    must(await page.locator('.camp .pista').count(), 'el consell per començar no surt a l’inici');
     await page.click('.boto.baixa');
     await page.waitForTimeout(2600);
     must(await R(() => window.rebot.g.demo && window.rebot.g.mode === 'run'), 'el gest d’ajuda no surt a la primera sala');

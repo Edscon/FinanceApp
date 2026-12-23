@@ -51,11 +51,10 @@ export const ZONES = [
 // Cada calabós té les seves zones, amb els enemics, les trampes i els caps que li toquen. S'obren vencent l'anterior.
 //   base: quantes zones «ja portes» en començar-lo (més enemics i més campions des de la primera sala)
 //   sparks: espurnes de més que dona. deep: a la versió fosca, darrere de l'últim cap encara hi ha el fons (vegeu DEEP)
-// gate: el que diu la porta del campament; go: el botó d'anar-hi
 export const DUNGEONS = [
-  { id: 'baixada', name: 'La Baixada', to: 'la Baixada', theme: 'cripta', gate: 'Baixada', go: 'Baixa', desc: 'Quatre zones cap avall: Cripta, Pantà, Brasa i Geoda.', base: 0, sparks: 0, deep: true, zones: ZONES },
+  { id: 'baixada', name: 'La Baixada', to: 'la Baixada', theme: 'cripta', desc: 'Quatre zones cap avall: Cripta, Pantà, Brasa i Geoda.', base: 0, sparks: 0, deep: true, zones: ZONES },
   {
-    id: 'torre', name: 'La Torre del Rellotge', to: 'la Torre del Rellotge', theme: 'taller', gate: 'Torre', go: 'Puja', desc: 'Tres plantes de rodes, soldats de corda i campanes.', base: 1, sparks: 0.5,
+    id: 'torre', name: 'La Torre del Rellotge', to: 'la Torre del Rellotge', theme: 'taller', desc: 'Tres plantes de rodes, soldats de corda i campanes.', base: 1, sparks: 0.5,
     zones: [
       { id: 'taller', name: 'Taller', warn: 'Les rodes corben el teu camí', to: 'al Taller', theme: 'taller', hp: 1.6, pool: [['corda', 2.4, 1], ['cucut', 1.8, 1, 3], ['engranatge', 1.4, 2, 2], ['sorra', 0.9, 3, 1]], squads: [['corda', 'sorra'], ['corda', 'cucut', 'corda'], ['engranatge', 'cucut']], elite: 'corda_gros', boss: 'cucut_rei', adds: 'corda', hit: { all: 1, big: 2, wide: 1.08, pace: 1.15 }, feat: { rodes: [1, 2], spikes: [0, 1] } },
       { id: 'maquina', name: 'Maquinària', warn: 'Aquí cada cop treu un cor', to: 'a la Maquinària', theme: 'maquina', hp: 1.95, pool: [['engranatge', 1.4, 1, 2], ['corda', 2, 1], ['pendol', 1.4, 2, 2], ['cucut', 1.4, 1, 2], ['sorra', 0.9, 2, 1]], squads: [['pendol', 'sorra'], ['engranatge', 'cucut', 'cucut'], ['corda', 'sorra', 'corda']], elite: 'engranatge_gros', boss: 'rellotger', bossAt: [RW / 2, 112], adds: 'corda', hit: { all: 2, big: 2, wide: 1.2, pace: 1.35 }, feat: { rodes: [2, 3], spikes: [0, 1] } },
@@ -64,7 +63,7 @@ export const DUNGEONS = [
   },
   {
     // La Vetlla: un mode a part. Una sola sala al ras, amb un foc al mig; cada sala de la partida és una hora de la nit
-    id: 'vetlla', name: 'La Vetlla', to: 'la Vetlla', theme: 'vetlla', gate: 'Vetlla', go: 'Vetlla', desc: 'Una nit vora el foc: una sola sala i molts més enemics.', base: 1, sparks: 0.25, vigil: true, len: 4,
+    id: 'vetlla', name: 'La Vetlla', to: 'la Vetlla', theme: 'vetlla', desc: 'Una nit vora el foc: una sola sala i molts més enemics.', base: 1, sparks: 0.25, vigil: true, len: 4,
     zones: [
       { id: 'vespre', name: 'Vespre', warn: 'Aguanta fins que es faci de dia', to: 'al Vespre', theme: 'vetlla', hp: 1.5, bosses: ['campana', 'flor'], adds: 'rata', hit: { all: 1, big: 2, wide: 1.1, pace: 1.3 }, pool: [['rata', 3, 1], ['ratpenat', 2, 1, 3], ['mosquit', 1.6, 2, 2], ['ull', 1, 2, 2], ['calavera', 1.2, 3, 2]] },
       { id: 'mitjanit', name: 'Mitjanit', warn: 'La part més llarga de la nit', to: 'a Mitjanit', theme: 'vetlla', hp: 2.15, bosses: ['forjador', 'cucut_rei'], adds: 'ratpenat', hit: { all: 1, big: 2, wide: 1.2, pace: 1.5 }, pool: [['rata', 1.6, 1], ['ratpenat', 2, 1, 3], ['corda', 2, 1, 3], ['bomba', 1.3, 1, 2], ['aranya', 0.8, 2, 1], ['caliu', 1.4, 2, 3], ['trito', 1, 2, 2]] },
@@ -195,7 +194,7 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     alt: !!alt,
     level,
     dungeon,
-    meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, price: 0, start: 0, ...meta },
+    meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, price: 0, start: 0, gift: 0, ...meta },
     revives: meta.revive || 0, // vegades que encara pot reviure
     zone: 0,
     step: 0,
@@ -208,6 +207,7 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     relics: [],
     vampN: 0,
     kills: 0,
+    elits: 0, // enemics d'elit vençuts: cada un deixa un vidre
     best: 0,
     kind: null,
     last: null, // tipus de l'última sala no de combat
@@ -223,6 +223,11 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
   if (run.meta.start > 0) {
     const commons = RELICS.filter((r) => r.rar === 1 && !r.curse);
     addRelic(run, commons[Math.floor(rng(seed * 61 + 17)() * commons.length)].id);
+  }
+  // Relíquia de sortida, d'un cofre: com a mínim, poc comuna
+  if (run.meta.gift > 0) {
+    const good = RELICS.filter((r) => r.rar >= 2 && !r.curse);
+    addRelic(run, good[Math.floor(rng(seed * 67 + 23)() * good.length)].id);
   }
   return run;
 }

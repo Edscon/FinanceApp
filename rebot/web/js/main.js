@@ -5,13 +5,13 @@ import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, st
 import * as FX from './fx.js';
 import { gains } from './herois.js';
 import { PAL, INK, sprite, prepare, SPRITES, setLlum } from './art.js';
-import { loadImages } from './imatges.js';
 import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
 import * as META from './meta.js';
 import * as CODEX from './codex.js';
+import * as COFRES from './cofres.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
 import * as A from './audio.js';
@@ -21,6 +21,7 @@ import * as I18N from './i18n.js';
 import { ALL as TAULES } from './taules.js';
 import { T, tr } from './i18n.js';
 import { setAcc } from './acces.js';
+import { hitHome, prepareHome } from './inici.js';
 
 window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
 const q = new URLSearchParams(location.search);
@@ -85,39 +86,28 @@ const blocked = () => busy > 0 || UI.isOpen() || !!UI.hubTab() || g.leaving || !
 
 // ---------- Campament ----------
 
-// Posicions del campament en fraccions de la sala, perquè s'adaptin a la seva mida
-const at = (fx, fy) => [Math.round(RW * fx), Math.round(RH * fy)];
-const CAMP = { fire: at(0.36, 0.54), start: at(0.71, 0.71), seats: [at(0.17, 0.57), at(0.54, 0.45), at(0.24, 0.68), at(0.36, 0.39), at(0.84, 0.47)] };
-const CAMP_PROPS = [['cartell', 0.325, 0.1], ['tenda', 0.21, 0.3], ['caixes', 0.825, 0.24], ['tronc', 0.44, 0.66], ['roca', 0.175, 0.875]];
-
-// La sala del campament: l'heroi triat, la foguera i els companys que ja has desbloquejat
+// A l'inici no hi ha sala de debò: l'escena la dibuixa inici.js. La simulació hi té una sala buida, neta, amb l'heroi triat.
 function campRoom() {
   const h = HEROES[save.hero];
-  const m = META.metaOf(save);
-  const gn = gains(save.hero, META.heroLevel(save, save.hero).level);
-  const hp = h.hp + m.hp * 2 + gn.hp;
-  const friends = save.heroes.filter((id) => id !== save.hero);
   const s = createRoom({
     kind: 'camp',
     seed: 4242,
-    start: CAMP.start.slice(),
-    hero: { type: save.hero, hp, maxHp: hp, atk: h.atk + m.atk + gn.atk, speed: h.speed, rank: gn.rank },
-    mods: computeMods([], h.mods, ...gn.mods, { add: { aim: m.aim } }),
-    doors: [{ x: RW / 2, kind: 'next', name: RUN.DUNGEONS[save.dungeon].gate }],
-    props: [
-      ...CAMP_PROPS.map(([type, fx, fy]) => ({ type, x: at(fx, fy)[0], y: at(fx, fy)[1] })),
-      { type: 'foguera', x: CAMP.fire[0], y: CAMP.fire[1] },
-      ...friends.map((id, i) => ({ type: `amic_${id}`, x: CAMP.seats[i][0], y: CAMP.seats[i][1] })),
-    ],
+    start: [Math.round(RW / 2), Math.round(RH * 0.6)],
+    hero: { type: save.hero, hp: h.hp, maxHp: h.hp, atk: h.atk, speed: h.speed },
+    mods: computeMods([], h.mods),
+    doors: [{ x: RW / 2, kind: 'next' }],
+    props: [],
   });
   s.events.length = 0;
-  s.hero.face = -1;
   g.s = s;
   g.intro = null;
   g.aim = null;
   drag = null;
   v.anim.clear();
 }
+const vigilAt = RUN.DUNGEONS.findIndex((d) => d.vigil);
+// Dia d'avui, per a les missions i el regal (?dia=20000 el fixa a les proves)
+const today = () => +q.get('dia') || COFRES.dayOf();
 
 function openCamp(gained = 0) {
   g.mode = 'camp';
@@ -138,25 +128,25 @@ function openCamp(gained = 0) {
   timers.length = 0;
   busy = 0;
   campRoom();
-  setRoom(v, { seed: 4242, theme: 'camp', pits: [], doors: g.s.doors, traps: [], focus: CAMP.fire[0] });
+  if (COFRES.refresh(save, today(), META.isOpen(save, vigilAt))) SAVE.store(save);
+  g.home = { save, chest: COFRES.chests(save) > 0 };
   paused = false;
   UI.pauseButton(false);
   A.music('camp');
   UI.hub({
     save,
+    day: today(),
     gained,
-    hint: save.stats.runs === 0 ? 'Arrossega l’heroi enrere i deixa’l anar' : '',
+    hint: save.stats.runs === 0 ? 'Toca «Juga» per començar' : '',
+    stats: records,
     onStart: descend,
     onSettings: openSettings,
     onChange: (kind) => {
       SAVE.store(save);
       if (kind === 'alt') A.play('pick');
-      if (kind === 'dungeon' && g.s.doors[0]) g.s.doors[0].name = RUN.DUNGEONS[save.dungeon].gate;
-      if (kind !== 'hero') return;
-      campRoom();
-      const h = g.s.hero;
-      FX.ring(g.fx, h.x, h.y, 3, 22, PAL.spirit, 0.45, 1.6);
-      FX.sparks(g.fx, h.x, h.y - 6, 14, PAL.spiritHot, 90);
+      g.home.chest = COFRES.chests(save) > 0;
+      if (kind === 'hero') campRoom();
+      if (kind === 'hero' || kind === 'nivell') g.home.flash = 1;
     },
   });
 }
@@ -167,21 +157,25 @@ const setOpt = () => {
   SAVE.store(save);
 };
 
+// Les xifres del panell de rècords
+function records() {
+  const st = save.stats;
+  return [
+    ['Partides', st.runs],
+    ['Victòries', st.wins],
+    ['Enemics vençuts', st.kills],
+    ['Millor ratxa de rebots', st.best],
+    ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => !d.vigil && save.won[d.id]).length}/${RUN.DUNGEONS.filter((d) => !d.vigil).length}`]] : []),
+    ...(save.rec.vetlla ? [['Rècord de la Vetlla (hores)', `${save.rec.vetlla}/${RUN.NIGHT}`]] : []),
+    ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
+  ];
+}
+
 // Ajustos, des del campament
 function openSettings() {
-  const st = save.stats;
   UI.settings({
     opts: save.opts,
     onOpts: setOpt,
-    stats: [
-      ['Partides', st.runs],
-      ['Victòries', st.wins],
-      ['Enemics vençuts', st.kills],
-      ['Millor ratxa de rebots', st.best],
-      ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => !d.vigil && save.won[d.id]).length}/${RUN.DUNGEONS.filter((d) => !d.vigil).length}`]] : []),
-      ...(save.rec.vetlla ? [['Rècord de la Vetlla (hores)', `${save.rec.vetlla}/${RUN.NIGHT}`]] : []),
-      ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
-    ],
     onTutor: () => {
       ses.tutor = true;
       descend();
@@ -239,14 +233,13 @@ function openPause() {
   });
 }
 
-// «Baixa»: l'heroi es llança sol per la porta
+// «Juga»: l'heroi se'n va cap a la porta i comença la partida
 function descend() {
   UI.hubClose();
   g.leaving = true;
   g.aim = null;
   drag = null;
-  const shot = g.s.phase === 'clear' ? shotTo(0) : null;
-  if (shot) launch(g.s, shot.ang, shot.p);
+  g.exiting = { kind: 'next', t: 0 };
 }
 
 // Un llançament que surt per la porta `id` (número) o que toca l'objecte d'un tipus (text)
@@ -280,6 +273,11 @@ function startRun() {
   g.leaving = false;
   paused = false;
   run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero), save.dungeon);
+  // La relíquia de sortida, si n'hi havia cap, ja és a la bossa
+  if (run.meta.gift) {
+    save.gifts--;
+    SAVE.store(save);
+  }
   let kind = 'combat';
   // La primera vegada (o si es demana des dels ajustos), abans de la partida hi ha el tutorial
   if (!test && (ses.tutor || !save.tutor)) kind = 'guia';
@@ -540,9 +538,8 @@ function finish(won, quit = false) {
   const opened = META.opens(save, run);
   const vigil = RUN.isVigil(run);
   const record = vigil && (run.hours || 0) > (save.rec.vetlla || 0);
-  META.bankRun(save, run, sparks);
-  // L'heroi amb què has jugat guanya experiència, fins i tot si has caigut
-  const xp = META.bankXp(save, run);
+  COFRES.refresh(save, today(), META.isOpen(save, vigilAt));
+  const loot = META.bankRun(save, run, sparks);
   // I l'avenç dels seus reptes passa al desat
   const mastery = META.bankMastery(save, run);
   SAVE.store(save);
@@ -560,7 +557,7 @@ function finish(won, quit = false) {
       [run.earned, 'or'],
     ],
     relics: run.relics,
-    xp: { id: run.hero, name: HEROES[run.hero].name, ...xp, next: META.heroNext(save, run.hero) },
+    loot: loot,
     mastery,
     sparks,
     tip: CODEX.claimable(save) ? 'Tens una fita per cobrar al còdex.' : META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
@@ -704,6 +701,10 @@ function onEvent(ev) {
       const d = ENEMIES[ev.type];
       if (run) {
         run.kills++;
+        if (ev.elit) {
+          run.elits = (run.elits || 0) + 1;
+          FX.num(fx, ev.x, ev.y - d.r - 10, '+1 vidre', PAL.rose || '#ff7ad9', 6.5);
+        }
         RUN.slay(run, ev.type);
       }
       if (ev.t === 'kill') {
@@ -1300,10 +1301,7 @@ function onEvent(ev) {
           openPact();
         });
       }
-      if (g.mode === 'camp') {
-        g.leaving = true;
-        UI.hubClose();
-      } else ses.doors++;
+      ses.doors++;
       break;
     case 'clear': {
       slowmo = 0.5;
@@ -1446,6 +1444,16 @@ function aimAt(ang, power) {
 }
 
 cv.addEventListener('pointerdown', (e) => {
+  // A l'inici, tocar l'heroi obre la llista d'herois i tocar el cofre, els cofres
+  if (g.mode === 'camp') {
+    if (blocked()) return;
+    const rect = cv.getBoundingClientRect();
+    const hit = hitHome(v, ((e.clientX - rect.left) * cv.width) / rect.width, ((e.clientY - rect.top) * cv.height) / rect.height, g.home.chest);
+    if (!hit) return;
+    A.play('tab');
+    UI.hubOpen(hit === 'heroi' ? 'herois' : 'cofres');
+    return;
+  }
   e.preventDefault();
   const s = g.s;
   if (!s) return;
@@ -1552,18 +1560,6 @@ function stung(src) {
   ses.nudges++;
 }
 
-let emberT = 0;
-function campTick(dt) {
-  // Guspires de la foguera
-  emberT -= dt;
-  if (emberT <= 0) {
-    emberT = 0.16 + Math.random() * 0.3;
-    FX.sparks(g.fx, CAMP.fire[0] + (Math.random() - 0.5) * 5, CAMP.fire[1] - 9, 1, Math.random() < 0.5 ? '#ffb070' : '#ffd9a0', 22 + Math.random() * 16, -Math.PI / 2, 0.8);
-  }
-  // Si l'heroi no ha encertat la porta en baixar, es baixa igualment
-  if (g.leaving && !g.exiting && g.s.phase === 'clear') g.exiting = { kind: 'next', t: 0 };
-}
-
 let last = 0;
 // Si el telèfon no arriba a uns 45 fotogrames per segon, es dibuixa a menys resolució (només en pantalles tàctils)
 const perf = { n: 0, sum: 0, wait: 3, on: navigator.maxTouchPoints > 0 && !navigator.webdriver };
@@ -1659,7 +1655,7 @@ function tick(dt) {
   // Les portes s'obren quan la sala és neta i ja s'ha triat la recompensa
   const open = g.s.cleared && busy === 0 && !UI.isOpen() ? 1 : 0;
   g.gate += Math.max(-dt / 0.3, Math.min(dt / 0.45, open - g.gate));
-  if (g.mode === 'camp') campTick(dt);
+  if (g.home && g.home.flash > 0) g.home.flash = Math.max(0, g.home.flash - dt * 1.6);
   // Entre hora i hora de la Vetlla no hi ha portes: triada la relíquia, la següent comença sola
   if (g.mode === 'run' && g.room.auto && g.s.cleared && g.s.phase === 'clear' && busy === 0 && !UI.isOpen() && !g.exiting && !run.over) {
     g.restT = (g.restT || 0) + dt;
@@ -1692,7 +1688,7 @@ function tick(dt) {
     g.labelColor = ch.lost ? 'rgba(255,138,106,0.85)' : PAL.gold;
   }
   // Gest d'ajuda fins al primer llançament del jugador
-  g.demo = ses.shots === 0 && save.stats.runs === 0 && !drag && !blocked() && !g.intro && !g.hideHero && (g.s.phase === 'aim' || (g.mode === 'camp' && g.s.phase === 'clear'));
+  g.demo = ses.shots === 0 && save.stats.runs === 0 && !drag && !blocked() && !g.intro && !g.hideHero && g.mode === 'run' && g.s.phase === 'aim';
   if (g.intro) {
     g.intro.t += dt;
     if (!g.intro.done && g.intro.t >= INTRO.from + INTRO.len) land();
@@ -1717,14 +1713,13 @@ async function boot() {
   try {
     await Promise.all([document.fonts.load('20px "Caveat Brush"'), document.fonts.load('500 14px "Fredoka"')]);
   } catch (_) { /* es fa servir la lletra del sistema */ }
-  await loadImages();
   resize(v);
   // Prepara els dibuixos abans de començar perquè no hi hagi estrebades; la barra de càrrega avança mentrestant
   const splash = document.getElementById('carrega');
   const bar = splash && splash.querySelector('i');
   // Ara, només els que es veuen al campament; la resta es van preparant de fons
-  setLlum(SCENES.camp.mist);
-  const first = new Set(['foguera', 'tenda', 'tronc', 'caixes', 'cartell', 'roca', 'gerra', ...Object.values(HEROES).flatMap((h) => [h.sprite, h.ball])]);
+  setLlum(SCENES.cripta.mist);
+  const first = new Set(['roca', 'gerra', ...Object.values(HEROES).flatMap((h) => [h.sprite, h.ball])]);
   const names = Object.keys(SPRITES).filter((n) => first.has(n));
   let t0 = performance.now();
   for (let i = 0; i < names.length; i++) {
@@ -1735,6 +1730,7 @@ async function boot() {
       t0 = performance.now();
     }
   }
+  prepareHome(v, save.hero);
   for (const n of Object.keys(SPRITES)) if (!first.has(n)) prepare(n, v.res);
   if (splash) {
     if (bar) bar.style.transform = 'scaleX(1)';
@@ -1756,9 +1752,10 @@ async function boot() {
   // ?mestria=feta dona per fets els reptes de l'heroi triat (o ?mestria=9,20,7 hi posa xifres); ?variant=1 li tria la variant
   if (q.get('mestria')) META.setMastery(save, save.hero, q.get('mestria'));
   if (q.get('variant')) META.setAlt(save, save.hero, q.get('variant') === '1');
-  // ?nivell=6 posa l'heroi triat a aquest nivell; ?exp=120 li dona aquesta experiència
+  // ?nivell=6 posa l'heroi triat a aquest nivell; ?vidres=120 i ?cofres=2,1,1 (fusta, ferro i or) en donen
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
-  if (q.get('exp')) save.xp[save.hero] = +q.get('exp');
+  if (q.get('vidres')) save.vidres = +q.get('vidres');
+  if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar
   if (q.get('tutorial') === 'no') save.tutor = true;
   if (q.get('tutorial') === 'si') save.tutor = false;

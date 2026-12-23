@@ -21,9 +21,12 @@ module.exports = async (page, shot) => {
     await shot(name);
   };
   if (what === 'campament') {
-    const txt = await page.locator('.calabos').innerText();
-    must(/La Vetlla/.test(txt) && /Rècord/.test(txt), `la targeta no és la de la Vetlla: ${txt}`);
+    must(/La Vetlla/.test(await page.locator('.boto.baixa').innerText()) && (await page.locator('.ala.nit.actiu').count()), 'la Vetlla no és el mode triat');
     await shot('207-vetlla-campament.jpg');
+    await page.click('.ala.mapes');
+    await page.waitForTimeout(400);
+    const txt = await page.locator('.mapa[data-id=vetlla]').innerText();
+    must(/Rècord: 7 hores/.test(txt), `la targeta no diu el rècord: ${txt}`);
     return;
   }
   await R(() => {

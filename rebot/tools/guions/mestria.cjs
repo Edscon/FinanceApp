@@ -71,6 +71,7 @@ module.exports = async (page, shot) => {
     await R((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), card('cremallot'));
     await page.waitForTimeout(300);
     await shot('78-targeta-variant.jpg');
+    await page.click('.pestanya[data-va=jugar]');
     await page.click('.boto.baixa');
     await page.waitForTimeout(2000);
     const run = await R(() => ({ mode: window.rebot.g.mode, alt: window.rebot.g.s.hero.alt, run: window.rebot.run.alt }));

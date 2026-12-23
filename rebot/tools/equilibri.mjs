@@ -6,6 +6,8 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { playRun } from './partida.mjs';
 import * as META from '../web/js/meta.js';
+import { addChest, openChest, COFRE_IDS } from '../web/js/cofres.js';
+import { rng } from '../web/js/ink.js';
 import { HEROES, ENEMIES } from '../web/js/data.js';
 import { ZONES, DUNGEONS, RULES } from '../web/js/run.js';
 
@@ -42,14 +44,21 @@ function spend(save) {
 // Una carrera: partides seguides comprant millores i passant al calabós (i a la versió fosca) següent a cada victòria
 function career(seed, skill, cap = 60, steady = false) {
   const save = META.newSave();
-  const out = { firstWin: 0, all: 0, max: 0, first: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0 };
+  const out = { firstWin: 0, all: 0, max: 0, first: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0, trace: [] }; // trace: nivell de l'heroi a les partides 3, 5, 10 i 20
   // Ordre: cada calabós tal com és i, després, les versions fosques
-  const steps = [...DUNGEONS.map((_, dungeon) => ({ dungeon, level: 0 })), ...DUNGEONS.map((_, dungeon) => ({ dungeon, level: 1 }))];
+  const places = DUNGEONS.map((d, dungeon) => dungeon).filter((i) => !DUNGEONS[i].vigil);
+  const steps = [0, 1].flatMap((level) => places.map((dungeon) => ({ dungeon, level })));
   let at = 0;
+  const chance = rng(seed * 31 + 5);
   for (let i = 1; i <= cap; i++) {
-    const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), ...steps[at], hl: META.heroLevel(save, save.hero).level, gentle: i === 1, steady });
+    const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), first: !out.top, ...steps[at], hl: META.heroLevel(save, save.hero).level, gentle: i === 1, steady });
+    if (save.gifts > 0) save.gifts--;
     save.sparks += r.sparks;
-    save.xp[save.hero] = (save.xp[save.hero] || 0) + r.xp;
+    save.vidres += r.vidres;
+    for (const id of r.chests) addChest(save, id);
+    for (const id of COFRE_IDS) while (openChest(save, id, chance));
+    while (META.levelUp(save, save.hero));
+    if ([3, 5, 10, 20].includes(i)) out.trace.push(META.heroLevel(save, save.hero).level);
     if (i === 1) out.first = r.zone * 6 + r.step;
     if (!out.max && META.heroLevel(save, save.hero).level >= 10) out.max = i;
     if (r.won) {

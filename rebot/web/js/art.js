@@ -722,50 +722,6 @@ function foguera(c, s) {
   shape(c, [[0.1, -8.4, 1], [1, -5.6], [0, -4], [-1, -5.6]], { fill: PAL.emberHot, line: 0, shade: 0, light: 0, brush: 0 });
 }
 
-function tenda(c, s) {
-  // Lona
-  shape(c, [[-13, 0.6, 1], [-1, -17.6, 1], [12, 0.6, 1]], { fill: '#6d655c', line: L * 1.1, seed: s + 1, shade: 0.55, light: 0.18, brush: 8 });
-  // Obertura fosca
-  shape(c, [[-4.6, 0.6, 1], [-1, -11.6, 1], [2.6, 0.6, 1]], { fill: '#0b0a0e', line: L * 0.9, seed: s + 2, shade: 0, light: 0, brush: 0 });
-  stroke(c, [[-1, -17.6], [-1, -21]], { w: 1, seed: s + 3, taper: false });
-  shape(c, [[-1, -21], [3.6, -19.6, 1], [-1, -18.2]], { fill: '#3f8f9c', line: D, seed: s + 4, shade: 0.3, brush: 0 });
-  // Pedaços i costures
-  shape(c, [[4.6, -6.4, 1], [7.2, -6, 1], [7.6, -3.4, 1], [4.8, -3.6, 1]], { fill: '#8a8174', line: 0.45, seed: s + 5, shade: 0.2, brush: 0 });
-  stroke(c, [[-8.6, -5], [-6.4, -2.6]], { w: 0.4, seed: s + 6, alpha: 0.6 });
-  stroke(c, [[-13, 0.6], [-15.4, 1.6]], { w: 0.6, seed: s + 7 });
-  stroke(c, [[12, 0.6], [14.4, 1.6]], { w: 0.6, seed: s + 8 });
-}
-
-function tronc(c, s) {
-  shape(c, [[-9, -6.2], [7.6, -6.6], [9.8, -3.4], [8, 0.2], [-9, 0.6], [-10.6, -2.8]], { fill: '#62483a', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 5 });
-  shape(c, [[-4.4, -6.2], [-3.8, -8.4, 1], [-2.2, -8.2, 1], [-2, -6.3]], { fill: '#765a45', line: D, seed: s + 6, shade: 0.3, brush: 0 });
-  shape(c, oval(7.9, -3.2, 2.1, 3.3, s + 2, 0.05, 9), { fill: '#c9a878', line: D, seed: s + 2, shade: 0.25, brush: 0 });
-  shape(c, oval(7.9, -3.2, 0.9, 1.5, s + 3, 0.05, 7), { fill: null, line: 0.4, seed: s + 3 });
-  stroke(c, [[-7.6, -4.2], [-2, -4.6], [3.4, -4.2]], { w: 0.45, seed: s + 4, alpha: 0.6 });
-  stroke(c, [[-6, -1.6], [0.6, -1.2]], { w: 0.45, seed: s + 5, alpha: 0.6 });
-}
-
-function caixes(c, s) {
-  // Caixa gran, caixa petita a sobre i un sac
-  shape(c, [[-9, 0.6, 1], [-9.4, -10.4, 1], [2.6, -10.8, 1], [3, 0.6, 1]], { fill: '#62483a', line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 5 });
-  stroke(c, [[-9, -7.6], [2.8, -7.9]], { w: 0.55, seed: s + 2, taper: false });
-  stroke(c, [[-9, -2.6], [2.8, -2.7]], { w: 0.55, seed: s + 3, taper: false });
-  stroke(c, [[-8.4, -7.2], [2.2, -3]], { w: 0.7, seed: s + 4, taper: false });
-  shape(c, [[-7, -10.4, 1], [-7.2, -17, 1], [0, -17.3, 1], [0.2, -10.6, 1]], { fill: '#765a45', line: L * 0.9, seed: s + 5, shade: 0.45, light: 0.2, brush: 3 });
-  stroke(c, [[-7, -13.8], [0, -14]], { w: 0.5, seed: s + 6, taper: false });
-  shape(c, [[3.4, 0.6], [2.6, -4.4], [4.6, -8], [6, -9.4, 1], [7.4, -9.6, 1], [8.6, -7.8], [10.6, -4], [10, 0.6]], { fill: '#8a8174', line: L * 0.9, seed: s + 7, shade: 0.5, light: 0.2, brush: 3 });
-  stroke(c, [[5.2, -8.2], [8, -8.4]], { w: 0.8, seed: s + 8, color: '#3f8f9c', taper: false });
-}
-
-function cartell(c, s) {
-  shape(c, [[-1.1, 0.6], [-1.3, -15.4], [1, -15.4], [1.2, 0.6]], { fill: '#62483a', line: D, seed: s + 1, shade: 0.4, brush: 1 });
-  // Post en forma de fletxa
-  shape(c, [[-7.6, -17, 1], [5, -17.6, 1], [9, -13.6, 1], [5.2, -9.8, 1], [-7.4, -10.4, 1]], { fill: '#765a45', line: L * 0.9, seed: s + 2, shade: 0.45, light: 0.2, brush: 3 });
-  stroke(c, [[-5.4, -14.9], [2.6, -15.2]], { w: 0.6, seed: s + 3, alpha: 0.75, taper: false });
-  stroke(c, [[-5.4, -12.5], [0.4, -12.7]], { w: 0.6, seed: s + 4, alpha: 0.75, taper: false });
-  shape(c, oval(-0.1, -13.7, 0.6, 0.6, s + 5, 0, 6), { fill: PAL.ink, line: 0, shade: 0, light: 0, brush: 0 });
-}
-
 // ---------- Enemics ----------
 
 // Dreta sobre les potes del darrere, encorbada, amb la caputxa esquinçada i les dents fora
@@ -2292,45 +2248,51 @@ function gerra(c, s) {
 
 // ---------- Sales especials ----------
 
-function cofre(c, s) {
-  form(c, [[-7.8, 1.2, 1], [-8.2, -6.4, 1], [8.2, -6.4, 1], [7.8, 1.2, 1]], { fill: '#62483a', line: L, seed: s + 1, shade: 0.26 }, () => {
+// Materials dels cofres: cos, tapa, ferros i pany
+const COFRE = {
+  fusta: { cos: '#62483a', tapa: '#7d5f48', dins: '#573a29', ferro: '#2b2c35', pany: PAL.gold, cantell: '#ffdfb8' },
+  ferro: { cos: '#4b5364', tapa: '#69738a', dins: '#3a4150', ferro: '#23262f', pany: '#a9e8ff', cantell: '#dfe9ff' },
+  or: { cos: '#8a5d23', tapa: '#c08a34', dins: '#6b4319', ferro: '#4a2a1c', pany: '#ff7ad9', cantell: '#fff0b8' },
+};
+function cofre(c, s, K = COFRE.fusta) {
+  form(c, [[-7.8, 1.2, 1], [-8.2, -6.4, 1], [8.2, -6.4, 1], [7.8, 1.2, 1]], { fill: K.cos, line: L, seed: s + 1, shade: 0.26 }, () => {
     dark(c, [[-9, -7, 1], [9, -7, 1], [9, -4.6, 1], [-9, -4.6, 1]], 0.34);
     dark(c, [[-9, -7, 1], [-3.4, -7, 1], [-4, 2, 1], [-9, 2, 1]], 0.2);
     stroke(c, [[-8, -2.2], [8, -2]], { w: 0.4, seed: s + 9, alpha: 0.5, taper: false });
   });
-  form(c, [[-8.8, -6.2, 1], [-8.6, -10.4], [-4.8, -13.4], [4.8, -13.4], [8.6, -10.4], [8.8, -6.2, 1]], { fill: '#7d5f48', line: L, seed: s + 2, shade: 0.2, light: 0.1 }, () => {
+  form(c, [[-8.8, -6.2, 1], [-8.6, -10.4], [-4.8, -13.4], [4.8, -13.4], [8.6, -10.4], [8.8, -6.2, 1]], { fill: K.tapa, line: L, seed: s + 2, shade: 0.2, light: 0.1 }, () => {
     dark(c, [[-10, -14, 1], [-5.6, -14, 1], [-4.6, -6, 1], [-10, -6, 1]], 0.26);
     stroke(c, [[-8.6, -9.4], [8.6, -9.2]], { w: 0.4, seed: s + 10, alpha: 0.45, taper: false });
   });
   // Ferros amb el cantell clar i els claus
   for (const x of [-5, 5]) {
-    stroke(c, [[x * 0.96, -13], [x, -6.3], [x * 0.98, 0.8]], { w: 2.1, seed: s + 3 + x, color: '#2b2c35', taper: false });
+    stroke(c, [[x * 0.96, -13], [x, -6.3], [x * 0.98, 0.8]], { w: 2.1, seed: s + 3 + x, color: K.ferro, taper: false });
     lit(c, [[x * 0.96 + 0.6, -12.2], [x + 0.6, -7]], '#aab4c8', 0.45, 0.6);
     for (const y of [-10, -3.6, -0.6]) lit(c, [[x - 0.2, y], [x + 0.2, y]], '#c9d2e4', 0.7, 0.6);
   }
   stroke(c, [[-8.6, -6.3], [8.6, -6.3]], { w: 0.9, seed: s + 5, taper: false });
-  lit(c, [[-3.4, -12.6], [3.4, -12.6]], '#ffdfb8', 0.7, 0.45);
-  form(c, [[-2.4, -8.6, 1], [2.4, -8.6, 1], [2.4, -4.4], [0, -2.8], [-2.4, -4.4]], { fill: PAL.gold, line: D * 1.1, seed: s + 6, shade: 0.24, light: 0.3 }, () => {
+  lit(c, [[-3.4, -12.6], [3.4, -12.6]], K.cantell, 0.7, 0.45);
+  form(c, [[-2.4, -8.6, 1], [2.4, -8.6, 1], [2.4, -4.4], [0, -2.8], [-2.4, -4.4]], { fill: K.pany, line: D * 1.1, seed: s + 6, shade: 0.24, light: 0.3 }, () => {
     dark(c, [[-0.7, -7, 1], [0.7, -7, 1], [0.4, -4.4, 1], [-0.4, -4.4, 1]], 0.85);
   });
 }
 
-function cofreObert(c, s) {
+function cofreObert(c, s, K = COFRE.fusta) {
   glow(c, 0, -9, 17, PAL.gold, 0.5);
-  form(c, [[-8.4, -6.2, 1], [-8, -14.4], [-3.8, -17.6], [3.8, -17.6], [8, -14.4], [8.4, -6.2, 1]], { fill: '#573a29', line: L, seed: s + 1, shade: 0.2 }, () => {
+  form(c, [[-8.4, -6.2, 1], [-8, -14.4], [-3.8, -17.6], [3.8, -17.6], [8, -14.4], [8.4, -6.2, 1]], { fill: K.dins, line: L, seed: s + 1, shade: 0.2 }, () => {
     form(c, [[-6.6, -6, 1], [-6.2, -13.4], [-2.8, -15.8], [2.8, -15.8], [6.2, -13.4], [6.6, -6, 1]], { fill: '#2c1a14', line: D, seed: s + 11, shade: 0.2 });
   });
   form(c, [[-7, -5.8, 1], [-6, -8.8], [-3, -10], [-0.4, -11.2], [2.6, -10], [5.6, -9.2], [7, -5.8, 1]], { fill: PAL.gold, line: D, seed: s + 2, shade: 0.24, light: 0.3 }, () => {
     for (const [x, y] of [[-3.6, -7.8], [0.2, -9], [3.6, -7.6]]) stroke(c, oval(x, y, 1.3, 0.9, s + x, 0.05, 8), { w: 0.35, seed: s + x, alpha: 0.6 });
   });
   ember(c, 1.8, -9.4, 0.7, PAL.gold, { hot: '#fff6d8', slit: 1.8, halo: 2.4 });
-  form(c, [[-7.8, 1.2, 1], [-8.2, -6.4, 1], [8.2, -6.4, 1], [7.8, 1.2, 1]], { fill: '#6b4f3f', line: L, seed: s + 3, shade: 0.24 }, () => {
+  form(c, [[-7.8, 1.2, 1], [-8.2, -6.4, 1], [8.2, -6.4, 1], [7.8, 1.2, 1]], { fill: K.cos, line: L, seed: s + 3, shade: 0.24 }, () => {
     dark(c, [[-9, -7, 1], [-3.4, -7, 1], [-4, 2, 1], [-9, 2, 1]], 0.22);
     stroke(c, [[-8, -2.2], [8, -2]], { w: 0.4, seed: s + 9, alpha: 0.5, taper: false });
   });
   lit(c, [[-7.4, -5.8], [7.4, -5.8]], '#ffe2a0', 0.7, 0.6);
   for (const x of [-5, 5]) {
-    stroke(c, [[x, -6.2], [x * 0.98, 0.8]], { w: 2.1, seed: s + 4 + x, color: '#2b2c35', taper: false });
+    stroke(c, [[x, -6.2], [x * 0.98, 0.8]], { w: 2.1, seed: s + 4 + x, color: K.ferro, taper: false });
     for (const y of [-3.6, -0.6]) lit(c, [[x - 0.2, y], [x + 0.2, y]], '#c9d2e4', 0.7, 0.6);
   }
 }
@@ -3081,10 +3043,6 @@ export const SPRITES = {
   pescallunes: { draw: pescallunes, box: [-14, -31, 38, 34] },
   pescallunes_bola: { draw: pescallunesBola, box: [-12, -17, 24, 21] },
   foguera: { draw: foguera, box: [-22, -30, 44, 36] },
-  tenda: { draw: tenda, box: [-18, -24, 36, 28] },
-  tronc: { draw: tronc, box: [-13, -11, 26, 14] },
-  caixes: { draw: caixes, box: [-12, -20, 25, 23] },
-  cartell: { draw: cartell, box: [-10, -20, 22, 23] },
   rata: { draw: rata, box: [-14, -22, 27, 25] },
   ratpenat: { draw: ratpenat, box: [-15, -21, 30, 25] },
   ull: { draw: ull, box: [-10, -21, 20, 25] },
@@ -3169,6 +3127,12 @@ export const SPRITES = {
   gerra: { draw: gerra, box: [-9, -16, 18, 20] },
   cofre: { draw: cofre, box: [-12, -17, 24, 21] },
   cofre_obert: { draw: cofreObert, box: [-18, -27, 36, 31] },
+  cofre_fusta: { draw: (c, s) => cofre(c, s, COFRE.fusta), box: [-12, -17, 24, 21] },
+  cofre_fusta_obert: { draw: (c, s) => cofreObert(c, s, COFRE.fusta), box: [-18, -27, 36, 31] },
+  cofre_ferro: { draw: (c, s) => cofre(c, s, COFRE.ferro), box: [-12, -17, 24, 21] },
+  cofre_ferro_obert: { draw: (c, s) => cofreObert(c, s, COFRE.ferro), box: [-18, -27, 36, 31] },
+  cofre_or: { draw: (c, s) => cofre(c, s, COFRE.or), box: [-12, -17, 24, 21] },
+  cofre_or_obert: { draw: (c, s) => cofreObert(c, s, COFRE.or), box: [-18, -27, 36, 31] },
   font: { draw: (c, s) => fontDraw(c, s, true), box: [-20, -29, 40, 33] },
   font_seca: { draw: (c, s) => fontDraw(c, s, false), box: [-13, -13, 26, 17] },
   altar: { draw: (c, s) => altar(c, s, true), box: [-21, -38, 42, 43] },
@@ -3256,20 +3220,11 @@ const RETRATS = {
   cremallot: { fons: fonsEspelmes, llum: PAL.spirit, scale: 2.2, x: 29, y: 76, lx: 30, ly: 23 },
   pescallunes: { fons: fonsEstany, llum: PAL.spirit, scale: 2.05, x: 26, y: 76, lx: 55, ly: 40 },
 };
-// El mateix, quan el personatge és una il·lustració
-const RETRATS_IMATGE = {
-  fanaler: { scale: 2.2, x: 25, y: 76, lx: 55, ly: 46 },
-  guilla: { scale: 1.98, x: 32.5, y: 76, lx: 56, ly: 40 },
-  arna: { llum: '#a98be0', scale: 2.02, x: 31.5, y: 76, lx: 32, ly: 36 },
-  roc: { scale: 2.02, x: 32, y: 77, lx: 34, ly: 40 },
-  cremallot: { scale: 1.95, x: 30, y: 76, lx: 28, ly: 22 },
-};
-
 export const hasPortrait = (id) => !!RETRATS[id];
 
 export function portrait(c, id, seed = 11) {
   const { w, h } = PORTRAIT;
-  const d = { ...(RETRATS[id] || RETRATS.fanaler), ...(SPRITES[id] && SPRITES[id].still ? RETRATS_IMATGE[id] : null) };
+  const d = RETRATS[id] || RETRATS.fanaler;
   c.save();
   c.beginPath();
   c.rect(0, 0, w, h);
@@ -3331,8 +3286,10 @@ for (const h of ['mirall', 'mirall_baix', 'prisma', 'diapaso', 'mirallera', 'mir
 for (const h of ['rata', 'ratpenat', 'ull', 'llot', 'calavera', 'banyut', 'guardia', 'taut', 'mosquit', 'trito', 'caliu', 'gripau', 'bolet', 'cargol', 'bomba', 'espinos', 'espinos_fora', 'campana', 'campana2', 'flor', 'flor2', 'flor2_tancada', 'forjador', 'forjador2']) VORA[h] = '#ffb27d';
 for (const h of ['corda', 'cucut', 'cucut_fora', 'engranatge', 'sorra', 'pendol', 'cucut_rei', 'cucut_rei_fora', 'cucut_rei2', 'cucut_rei2_fora', 'rellotger', 'rellotger2', 'sol', 'sol_despert', 'sol2', 'sol2_despert']) VORA[h] = '#ffd890';
 // Els objectes agafen la llum de la sala on són (`setLlum`), amb una vora més suau i el contorn més prim
-const COSES = new Set(['roca', 'columna', 'mur', 'mur_dret', 'gerra', 'cofre', 'cofre_obert', 'font', 'font_seca', 'altar', 'altar_usat', 'bota', 'runa', 'tenda', 'caixes', 'tronc', 'cartell', 'bolet_salt', 'fanal', 'fanal_ences', 'esquerda', 'pes', 'bronze', 'porta', 'drusa']);
+const COSES = new Set(['roca', 'columna', 'mur', 'mur_dret', 'gerra', 'cofre', 'cofre_obert', 'font', 'font_seca', 'altar', 'altar_usat', 'bota', 'runa', 'bolet_salt', 'fanal', 'fanal_ences', 'esquerda', 'pes', 'bronze', 'porta', 'drusa']);
 VORA.cristall = '#ffd0a0';
+// La llum pròpia d'un personatge
+export const llumDe = (name) => VORA[name] || '#7fe6ff';
 let llum = '#cfd8ea';
 export const setLlum = (color) => {
   if (color === llum) return;

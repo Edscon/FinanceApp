@@ -109,7 +109,7 @@ function agate(ctx, t, seed) {
 }
 
 // Carreu de paret: cantells escantonats, la cara amb la llum a dalt i a la dreta, i l'ombra al junt de baix
-function block(ctx, x, y, w, h, t, R, seed, face) {
+export function block(ctx, x, y, w, h, t, R, seed, face) {
   const j = () => (R() - 0.5) * 1.3;
   const q = Math.min(2.2, w * 0.2, h * 0.2);
   const P = [[x + q + j() * 0.4, y + 0.3], [x + w - q + j() * 0.4, y + 0.3], [x + w - 0.3, y + q + j() * 0.4], [x + w - 0.3, y + h - q + j() * 0.4], [x + w - q + j() * 0.4, y + h - 0.3], [x + q + j() * 0.4, y + h - 0.3], [x + 0.3, y + h - q + j() * 0.4], [x + 0.3, y + q + j() * 0.4]].map((p) => [...p, 1]);

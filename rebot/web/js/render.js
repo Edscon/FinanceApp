@@ -9,6 +9,7 @@ import { icon } from './icons.js';
 import { KINDS, ZONE_LEN, lenOf } from './run.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
+import { drawHome } from './inici.js';
 
 // Sense animacions si el sistema ho demana
 const PADX = WALL + 2;
@@ -179,6 +180,15 @@ export function draw(v, g) {
   const { s, fx, time } = g;
   const boil = Math.floor(time * 7);
   v.clock = time;
+  if (g.mode === 'camp' && g.home) {
+    drawHome(v, g);
+    if (g.fade > 0) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = withAlpha('#0b0a0d', g.fade);
+      ctx.fillRect(0, 0, v.cv.width, v.cv.height);
+    }
+    return;
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = v.theme.out;
   ctx.fillRect(0, 0, v.cv.width, v.cv.height);
@@ -1157,8 +1167,7 @@ function prop(v, ctx, p, boil) {
   } else shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.15, 0.38);
   const sq = a && !p.hw ? a.sq * 0.22 : 0;
   // Els companys del campament respiren i miren cap al foc
-  const br = d.friend ? Math.sin(v.clock * 2.2 + p.id * 1.9) * 0.02 : 0;
-  drawSprite(ctx, p.down && d.down ? d.down : p.lit > 0 && d.on ? d.on : p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
+  drawSprite(ctx, p.down && d.down ? d.down : p.lit > 0 && d.on ? d.on : p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, variant: d.boom || d.use || d.bump || d.warm ? boil % BOIL : 0 });
 }
 
 // Icona del tret d'un campió: dues fletxes (ràpid), un escut (blindat) o un esclat (explosiu)

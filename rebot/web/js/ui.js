@@ -5,6 +5,8 @@ import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, s
 import { SPRITES, PORTRAIT, portrait } from './art.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
+import * as COFRES from './cofres.js';
+import * as PANELL from './panells.js';
 import { DUNGEONS, NIGHT } from './run.js';
 import * as CODEX from './codex.js';
 import { gains } from './herois.js';
@@ -12,21 +14,21 @@ import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { ACC, SIZES } from './acces.js';
 
-const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c', '#c9613a'];
+export const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c', '#c9613a'];
 const CURSE_LINE = '#7d4fc2';
 const root = () => document.getElementById('ui');
 const unit = () => (document.getElementById('app').clientWidth || 360) / 360;
 const dprOf = () => Math.min(window.devicePixelRatio || 1, 3);
 let current = null;
 
-const el = (tag, cls, text) => {
+export const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text != null) e.textContent = tr(text);
   return e;
 };
 
-const hash = (str) => {
+export const hash = (str) => {
   let h = 7;
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 9973;
   return h + 1;
@@ -92,7 +94,7 @@ export function iconEl(name, size) {
   return cv;
 }
 
-function button(text, onClick, cls = '') {
+export function button(text, onClick, cls = '') {
   const b = el('button', `boto ${cls}`);
   b.type = 'button';
   b.append(el('span', null, text));
@@ -104,7 +106,7 @@ function button(text, onClick, cls = '') {
   return b;
 }
 
-function show(body, cls = '') {
+export function show(body, cls = '') {
   close(true);
   const veil = el('div', `vel ${cls}`);
   veil.append(body);
@@ -439,7 +441,7 @@ export function shop({ items, gold, full, owned, onBuy, onClose }) {
 
 // Dibuix d'un personatge com a element; `size` en unitats de pantalla
 // `shadow`: només la silueta, per als enemics que encara no s'han trobat
-function spriteEl(name, size, shadow = false) {
+export function spriteEl(name, size, shadow = false) {
   const px = Math.round(size * unit() * dprOf());
   const cv = el('canvas', 'icona');
   cv.width = cv.height = px;
@@ -538,9 +540,18 @@ function heroCard(c, id) {
   }
   const next = owned ? META.heroNext(save, id) : null;
   if (next) {
-    const nx = el('div', 'seguent');
+    // Botó dins la targeta: puja aquest heroi sense triar-lo
+    const up = el('span', `pujada${META.canLevel(save, id) ? ' pot' : ''}`);
+    up.setAttribute('role', 'button');
+    up.setAttribute('aria-label', T('Puja {name} al nivell {n}', { name: h.name, n: next.level }));
+    const nx = el('span', 'seguent');
     nx.append(T('Nivell {n}: ', { n: next.level }), el('b', null, next.title));
-    tx.append(nx);
+    up.append(nx, el('b', 'cost', String(lv.need)), iconEl('vidres', 15));
+    up.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      levelUp(c, id, up);
+    });
+    tx.append(up);
   }
   if (owned) tx.append(masteryRow(c, id));
   const side = el('div', 'costat');
@@ -642,17 +653,15 @@ export function mastery({ save, id, onChange, onClose }) {
   show(body, 'fosc').back = done;
 }
 
-// Nivell d'un heroi amb la barra d'experiència. `from`: fracció des d'on s'omple (per animar-la).
-function levelRow(lv, from = null) {
+// Nivell d'un heroi, amb la barra de vidres que té per pujar-lo
+function levelRow(lv) {
   const row = el('div', 'nivell');
   row.append(el('b', null, T('Nivell {n}', { n: lv.level })));
   if (lv.need === null) row.append(el('span', null, 'màxim'));
   else {
     const bar = el('div', 'barra');
     const fill = el('i');
-    const to = lv.into / lv.need;
-    fill.style.width = `${Math.round((from ?? to) * 100)}%`;
-    if (from !== null) setTimeout(() => { fill.style.width = `${Math.round(to * 100)}%`; }, 500);
+    fill.style.width = `${Math.round((lv.into / lv.need) * 100)}%`;
     bar.append(fill);
     row.append(bar, el('span', null, `${lv.into}/${lv.need}`));
   }
@@ -692,98 +701,197 @@ function upgradeCard(c, u) {
   return card;
 }
 
-// Tria de calabós: les fletxes passen de l'un a l'altre (també els tancats, que diuen com s'obren) i, si ja l'has
-// vençut, un botó l'enfosqueix. Tenir a la vista un de tancat no el tria: la partida surt amb el darrer d'obert.
-function dungeonPicker(c) {
-  const { save } = c.o;
-  const i = c.look ?? save.dungeon;
-  const d = DUNGEONS[i];
-  const open = META.isOpen(save, i);
-  const won = META.wonAt(save, i);
-  const dark = open && i === save.dungeon && save.level > 0;
-  const box = el('div', `calabos${open ? '' : ' tancat'}`);
-  frame(box, { fill: dark ? '#1d1719' : '#1c1b21', inner: dark ? '#8a4a32' : RAR_LINE[0], seed: 53 + i });
-  const arrow = (dir) => {
-    const b = el('button', 'pas');
-    b.type = 'button';
-    b.setAttribute('aria-label', tr(dir < 0 ? 'Calabós anterior' : 'Calabós següent'));
-    b.append(iconEl(dir < 0 ? 'fletxa_e' : 'fletxa_d', 22));
-    b.disabled = !DUNGEONS[i + dir];
-    b.addEventListener('click', () => {
-      if (!camp || camp.leaving || !DUNGEONS[i + dir]) return;
-      A.play('tab');
-      c.look = i + dir;
-      if (META.setDungeon(save, i + dir)) c.o.onChange('dungeon', i + dir);
-      hubRefresh();
-    });
-    return b;
-  };
-  const tx = el('div', 'tx');
-  tx.append(el('b', null, d.name));
-  if (!open && d.vigil) tx.append(el('span', null, 'Tancat. Venç el primer cap d’una partida per obrir-la.'));
-  else if (!open) tx.append(el('span', null, T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })));
-  else if (dark) {
-    const info = META.darkInfo(i);
-    tx.append(el('span', null, T('Més enemics, amb +{n} % de vida.', { n: info.hp })));
-    if (info.deep) tx.append(el('span', null, 'Hi ha un cap amagat al fons.'));
-  } else tx.append(el('span', null, d.desc));
-  if (open && d.vigil && save.rec.vetlla) tx.append(el('span', 'record', T('Rècord: {n} hores de {total}', { n: save.rec.vetlla, total: NIGHT })));
-  if (won) {
-    const b = el('button', `fosc${dark ? ' actiu' : ''}`);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(dark));
-    b.append(el('span', null, 'Versió fosca'), el('i', null, dark ? T('+{n} % d’espurnes', { n: META.darkInfo(i).sparks }) : won > 1 ? 'Superada' : 'Més difícil'));
-    b.addEventListener('click', () => {
-      if (!camp || camp.leaving || !META.setLevel(save, dark ? 0 : 1)) return;
-      A.play('tab');
-      c.o.onChange('level', save.level);
-      hubRefresh();
-    });
-    tx.append(b);
-  }
-  box.append(arrow(-1), tx, arrow(1));
-  return box;
-}
+// Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
+const PANELS = { mapes: PANELL.maps, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, records: PANELL.recordsPanel };
 
-// Torna a pintar el campament (després d'una compra o en canviar de pestanya). `flash`: la targeta que s'acaba de comprar.
-function hubRefresh(flash = null) {
+// Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
+export function hubRefresh(flash = null) {
   const c = camp;
   if (!c) return;
   const { save } = c.o;
   if (flash) c.counting = false;
   if (!c.counting) c.count.textContent = String(save.sparks);
-  for (const [name, b] of Object.entries(c.tabs)) b.classList.toggle('actiu', c.tab === name);
+  c.vidres.textContent = String(save.vidres);
+  // Punts d'avís: el que es pot recollir, obrir o pujar
+  const marks = {
+    missions: COFRES.pending(save) > 0,
+    cofres: COFRES.chests(save) > 0,
+    regal: COFRES.giftReady(save, c.o.day),
+    fites: CODEX.claimable(save) > 0,
+    herois: save.heroes.some((id) => META.canLevel(save, id)),
+    millores: META.UPGRADES.some((u) => META.costOf(save, u.id) !== null && META.costOf(save, u.id) <= save.sparks),
+  };
+  const mark = () => {
+    for (const b of c.node.querySelectorAll('[data-va]')) {
+      const va = b.dataset.va;
+      b.classList.toggle('actiu', va === 'fites' ? c.tab === 'codex' && c.sub === 'fites' : va === (c.tab || 'jugar'));
+      b.classList.toggle('pendent', !!marks[va]);
+    }
+  };
+  mark();
   c.node.classList.toggle('panell', !!c.tab);
-  c.go.querySelector('span').textContent = tr(DUNGEONS[save.dungeon].go);
-  c.book.classList.toggle('actiu', c.tab === 'codex');
-  c.book.classList.toggle('pendent', CODEX.claimable(save) > 0);
   const keep = c.list && c.kept === `${c.tab}/${c.sub}` ? c.list.scrollTop : 0;
   c.kept = `${c.tab}/${c.sub}`;
   c.mid.textContent = '';
   c.list = null;
   if (!c.tab) {
-    // Qui ja ha jugat no necessita el consell de com es llança: el selector de calabós n'ocupa el lloc
-    if (save.stats.runs > 0) c.mid.append(dungeonPicker(c));
-    else if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
+    home(c);
+    mark();
     return;
   }
   if (c.tab === 'codex') {
     codexPanel(c, keep, flash);
     return;
   }
-  const herois = c.tab === 'herois';
-  const head = el('div', 'cap');
-  head.append(el('h2', 'titol', herois ? 'Herois' : 'Millores'), el('p', 'sub', herois ? 'Cada heroi juga diferent i té la seva habilitat.' : 'Les millores valen per a totes les partides.'));
-  const list = el('div', 'rotlle');
-  if (herois) for (const id of Object.keys(HEROES)) list.append(heroCard(c, id));
-  else for (const u of META.UPGRADES) list.append(upgradeCard(c, u));
-  c.mid.append(head, list);
+  let list;
+  if (PANELS[c.tab]) list = PANELS[c.tab](c);
+  else {
+    const herois = c.tab === 'herois';
+    const head = el('div', 'cap');
+    head.append(el('h2', 'titol', herois ? 'Herois' : 'Millores'), el('p', 'sub', herois ? 'Cada heroi juga diferent. Els vidres el pugen de nivell.' : 'Les millores valen per a totes les partides.'));
+    list = el('div', 'rotlle');
+    if (herois) for (const id of Object.keys(HEROES)) list.append(heroCard(c, id));
+    else for (const u of META.UPGRADES) list.append(upgradeCard(c, u));
+    c.mid.append(head, list);
+  }
   c.list = list;
   list.scrollTop = keep;
   if (flash) {
     const hit = [...list.children].find((n) => n.dataset.id === flash) || list.querySelector('.triat');
     if (hit) hit.classList.add('comprat');
   }
+}
+
+// Obre un apartat (o torna a l'inici, amb null)
+export function hubOpen(tab, sub = null) {
+  const c = camp;
+  if (!c || c.leaving) return;
+  if (sub) c.sub = sub;
+  c.tab = tab;
+  hubRefresh();
+}
+
+// Puja un heroi de nivell amb vidres
+function levelUp(c, id, node) {
+  if (c.leaving) return;
+  const up = META.levelUp(c.o.save, id);
+  if (!up) {
+    shake(node);
+    return;
+  }
+  A.play('buy');
+  c.o.onChange('nivell', id);
+  c.fresh = up;
+  hubRefresh(c.tab ? id : null);
+}
+
+// L'inici: la missió que toca a dalt, els botons als costats, l'heroi (dibuixat a sota, vegeu inici.js) i el botó de jugar
+function home(c) {
+  const { save } = c.o;
+  const side = (cls, items) => {
+    const col = el('div', `lateral ${cls}`);
+    for (const [va, label, icon, open] of items) {
+      const b = el('button', 'rombe');
+      b.type = 'button';
+      b.dataset.va = va;
+      b.append(iconEl(icon, 30), el('span', null, label), el('i', 'avis'));
+      b.addEventListener('click', () => {
+        if (!camp || camp.leaving) return;
+        A.play('tab');
+        open();
+      });
+      col.append(b);
+    }
+    return col;
+  };
+  // Missió: primer la que es pot cobrar; si no, la que està més a prop
+  const list = COFRES.missions(save).filter((m) => !m.paid);
+  const m = list.find((x) => x.done) || [...list].sort((a, b) => b.n / b.goal - a.n / a.goal)[0];
+  if (m) {
+    const strip = el('button', `tira${m.done ? ' feta' : ''}`);
+    strip.type = 'button';
+    frame(strip, { fill: 'rgba(20,19,25,0.86)', inner: false, line: 1, brush: 4, k: 2, seed: 23 });
+    const tx = el('div', 'tx');
+    tx.append(el('b', null, T(m.text, { n: m.goal })), PANELL.progressRow(m));
+    strip.append(iconEl('missions', 22), tx, PANELL.prizeEl(m.prize, 17));
+    strip.addEventListener('click', () => {
+      A.play('tab');
+      hubOpen('missions');
+    });
+    c.mid.append(strip);
+  }
+  const cols = el('div', 'laterals');
+  cols.append(
+    side('esquerra', [
+      ['missions', 'Missions', 'missions', () => hubOpen('missions')],
+      ['cofres', 'Cofres', 'cofre', () => hubOpen('cofres')],
+      ['regal', 'Regal', 'regal', () => hubOpen('regal')],
+    ]),
+    side('dreta', [
+      ['fites', 'Fites', 'fites', () => hubOpen('codex', 'fites')],
+      ['codex', 'Còdex', 'llibre', () => hubOpen('codex', c.sub === 'fites' ? 'enemics' : null)],
+      ['records', 'Rècords', 'records', () => hubOpen('records')],
+    ]),
+  );
+  c.mid.append(cols, el('div', 'aire'));
+
+  // La placa de l'heroi: nom, nivell, vidres i els dos botons
+  const lv = META.heroLevel(save, save.hero);
+  const plate = el('div', 'placa');
+  const gem = el('div', 'gema');
+  gem.append(el('b', null, String(lv.level)));
+  const col = el('div', 'tx');
+  col.append(el('div', 'nom', HEROES[save.hero].name), levelRow(lv));
+  plate.append(gem, col);
+  const next = META.heroNext(save, save.hero);
+  if (c.fresh) {
+    // Acaba de pujar: es diu què ha guanyat
+    plate.classList.add('puja');
+    const p = el('p', 'guany');
+    p.append(T('Nivell {n}: ', { n: c.fresh.level }), el('b', null, c.fresh.title));
+    c.mid.append(p);
+    c.fresh = null;
+  }
+  const row = el('div', 'accions');
+  if (next) {
+    const can = META.canLevel(save, save.hero);
+    const up = button('Puja de nivell', () => levelUp(c, save.hero, up), `petit puja${can ? ' pot' : ''}`);
+    up.append(iconEl('vidres', 15), el('b', null, String(lv.need)));
+    row.append(up);
+  }
+  row.append(button('Canvia d’heroi', () => hubOpen('herois'), 'petit canvia'));
+  c.mid.append(plate, row);
+
+  // Jugar: el mapa triat, i als costats, triar mapa i la Vetlla
+  const play = el('div', 'juga');
+  const wing = (cls, icon, label, fn, off) => {
+    const b = el('button', `ala ${cls}${off ? ' tancat' : ''}`);
+    b.type = 'button';
+    frame(b, { fill: '#26242d', inner: RAR_LINE[0], seed: hash(cls) });
+    b.append(iconEl(off ? 'lock' : icon, 26), el('span', null, label));
+    b.addEventListener('click', () => {
+      if (!camp || camp.leaving) return;
+      A.play('tab');
+      fn();
+    });
+    return b;
+  };
+  const d = DUNGEONS[save.dungeon];
+  const go = button('Juga', () => c.start(), 'baixa');
+  go.append(el('small', null, save.level ? T('{name} · fosca', { name: tr(d.name) }) : d.name));
+  const night = DUNGEONS.findIndex((x) => x.vigil);
+  play.append(
+    wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')),
+    go,
+    wing('nit', 'rellotge', 'La Vetlla', () => {
+      // Tancada, la llista de mapes diu com s'obre; oberta, queda triada
+      if (META.setDungeon(save, night)) c.o.onChange('dungeon', night);
+      hubOpen(META.isOpen(save, night) && save.dungeon === night ? null : 'mapes');
+    }, !META.isOpen(save, night)),
+  );
+  if (save.dungeon === night) play.lastChild.classList.add('actiu');
+  if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
+  c.mid.append(play);
 }
 
 // El còdex del campament: tres pestanyes (enemics, relíquies i fites) damunt d'una llista
@@ -922,16 +1030,21 @@ function fitaCard(c, f) {
   return card;
 }
 
-// o: { save, gained, hint, onStart, onChange(kind, id), onSettings }
+// o: { save, day, gained, hint, stats(), onStart, onChange(kind, id), onSettings }
 export function hub(o) {
   hubClose();
   close(true);
   const node = el('div', 'camp');
   const top = el('header', 'dalt');
-  const chip = el('div', 'xip');
-  const count = el('b', null, String(o.save.sparks - (o.gained || 0)));
-  chip.append(iconEl('spark', 22), count);
-  frame(chip, { fill: '#1c1b21', inner: false, line: 1, brush: 4, k: 2, seed: 17 });
+  const coin = (cls, icon, value, seed) => {
+    const x = el('div', `xip ${cls}`);
+    const b = el('b', null, String(value));
+    x.append(iconEl(icon, 20), b);
+    frame(x, { fill: '#1c1b21', inner: false, line: 1, brush: 4, k: 2, seed });
+    return [x, b];
+  };
+  const [chip, count] = coin('espurnes', 'spark', o.save.sparks - (o.gained || 0), 17);
+  const [glass, vidres] = coin('vidres', 'vidres', o.save.vidres, 19);
   const gear = el('button', 'roda');
   gear.type = 'button';
   gear.setAttribute('aria-label', tr('Ajustos'));
@@ -941,47 +1054,33 @@ export function hub(o) {
     A.play('tap');
     o.onSettings();
   });
-  // El còdex: un llibre a la barra de dalt, amb un punt d'avís quan hi ha alguna fita per cobrar
-  const book = el('button', 'llibre');
-  book.type = 'button';
-  book.setAttribute('aria-label', tr('Còdex'));
-  book.append(iconEl('llibre', 24), el('i', 'avis'));
-  book.addEventListener('click', () => {
-    if (!camp || camp.leaving) return;
-    A.play('tab');
-    camp.tab = camp.tab === 'codex' ? null : 'codex';
-    hubRefresh();
-  });
   const right = el('div', 'dreta');
-  right.append(book, gear, chip);
+  right.append(chip, glass, gear);
   top.append(el('div', 'marca', 'Rebot'), right);
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
-  const tabs = {};
-  const tab = (name, label, icon) => {
+  for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'jugar'], ['cofres', 'Cofres', 'cofre'], ['missions', 'Missions', 'missions']]) {
     const b = el('button', 'pestanya');
     b.type = 'button';
-    b.append(iconEl(icon, 30), el('span', null, label));
+    b.dataset.va = name;
+    b.append(iconEl(icon, 30), el('span', null, label), el('i', 'avis'));
     b.addEventListener('click', () => {
-      if (!camp || camp.leaving) return;
+      if (!camp || camp.leaving || (name === 'jugar' && !camp.tab)) return;
       A.play('tab');
-      camp.tab = camp.tab === name ? null : name;
-      hubRefresh();
+      hubOpen(name === 'jugar' || camp.tab === name ? null : name);
     });
-    tabs[name] = b;
-    return b;
-  };
-  const go = button('Baixa', () => {
+    nav.append(b);
+  }
+  const start = () => {
     if (!camp || camp.leaving) return;
     camp.leaving = true;
     o.onStart();
-  }, 'baixa');
-  nav.append(tab('herois', 'Herois', 'nav_herois'), go, tab('millores', 'Millores', 'nav_millores'));
+  };
   node.append(top, mid, nav);
   root().append(node);
   void node.offsetWidth;
   node.classList.add('on');
-  camp = { node, o, mid, count, chip, go, tabs, book, tab: null, sub: 'enemics', list: null, leaving: false, counting: o.gained > 0 };
+  camp = { node, o, mid, count, vidres, chip, start, tab: null, sub: 'enemics', list: null, leaving: false, counting: o.gained > 0 };
   hubRefresh();
   // Les espurnes de l'última partida es compten a la vista
   if (o.gained > 0) {
@@ -1044,7 +1143,7 @@ function sureButton(text, sure, fn) {
 }
 
 // Pausa (dins la partida) o ajustos (al campament)
-// o: { run, opts, stats, note, onOpts, onQuit, onReset, onClose }
+// o: { run, opts, note, onOpts, onQuit, onReset, onClose }
 // Fila amb un interruptor lligat a un ajust
 function toggle(o, k, label, desc) {
   const row = el('button', 'fila commuta');
@@ -1170,16 +1269,6 @@ export function settings(o) {
     box.append(row);
   }
   body.append(box);
-  if (o.stats) {
-    const st = el('div', 'resum');
-    frame(st, { fill: '#1c1b21', seed: 29 });
-    for (const [k, val] of o.stats) {
-      const row = el('div', 'fila');
-      row.append(el('span', null, k), el('b', null, typeof val === 'number' ? num(val) : val));
-      st.append(row);
-    }
-    body.append(st);
-  }
   const done = (fn) => () => {
     close();
     if (fn) fn();
@@ -1193,9 +1282,9 @@ export function settings(o) {
 
 // Final de partida: l'heroi, fins on has arribat, les xifres i les espurnes.
 // `path` = { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }; `stats` = [[xifra, etiqueta]]
-// xp: { name, xp, from, to, ups, next } — l'experiència que ha guanyat l'heroi i els nivells que ha pujat
+// loot: { vidres, chests: [ids] } — els vidres i els cofres que s'han guanyat
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
-export function ending({ won, title, sub, note, hero, path, stats, relics, xp, mastery: mst, sparks, tip, onAgain, onDone }) {
+export function ending({ won, title, sub, note, hero, path, stats, relics, loot, mastery: mst, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
   if (hero) {
     const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
@@ -1242,28 +1331,6 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, m
     for (const id of relics) rr.append(iconEl(id, 26));
     box.append(rr);
   }
-  if (xp) {
-    const ex = el('div', 'exp');
-    const head = el('div', 'fila');
-    const up = xp.to.level > xp.from.level;
-    head.append(el('span', null, up ? T('{name} puja al nivell {n}', { name: xp.name, n: xp.to.level }) : T('Experiència de {name}', { name: xp.name })), el('b', null, `+${xp.xp}`));
-    if (up) setTimeout(() => ex.isConnected && A.play('buy'), 900);
-    const col = el('div', 'tx');
-    col.append(head, levelRow(xp.to, up || xp.from.need === null ? 0 : xp.from.into / xp.from.need));
-    for (const u of xp.ups) {
-      const up = el('p', 'puja');
-      up.append(el('b', null, T('Nivell {n}: {title}', { n: u.level, title: u.title })), u.desc ? ` ${u.desc}` : '');
-      col.append(up);
-    }
-    if (!xp.ups.length && xp.next) {
-      const nx = el('p', 'seguent');
-      nx.append(T('Nivell {n}: ', { n: xp.next.level }), el('b', null, xp.next.title));
-      col.append(nx);
-    }
-    if (xp.id) ex.append(portraitEl(xp.id, 52));
-    ex.append(col);
-    box.append(ex);
-  }
   if (mst && mst.rows.length) {
     // Reptes de l'heroi que han avançat en aquesta partida
     const rp = el('div', 'avenc');
@@ -1287,6 +1354,20 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, m
   val.append(num, iconEl('spark', 22));
   sp.append(el('span', null, 'Espurnes guanyades'), val);
   box.append(sp);
+  if (loot && loot.vidres) {
+    const vr = el('div', 'fila vidres');
+    const n = el('b');
+    n.append(`+${loot.vidres}`, iconEl('vidres', 22));
+    vr.append(el('span', null, 'Vidres guanyats'), n);
+    box.append(vr);
+  }
+  if (loot && loot.chests.length) {
+    const cr = el('div', 'fila cofres');
+    const n = el('b');
+    for (const id of loot.chests) n.append(spriteEl(`cofre_${id}`, 32));
+    cr.append(el('span', null, loot.chests.length === 1 ? 'Cofre per obrir' : 'Cofres per obrir'), n);
+    box.append(cr);
+  }
   if (tip) box.append(el('p', 'consell', tip));
   body.append(box);
   // Les espurnes pugen comptant; sense animacions, surten de cop

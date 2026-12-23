@@ -19,11 +19,10 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(500);
   if (what === 'camp') {
     // El campament avisa que a la versió fosca hi ha algú més
-    await page.waitForSelector('.calabos', { timeout: 8000 });
-    const tx = await page.$eval('.calabos .tx', (x) => x.textContent);
-    must(/Versió fosca/.test(tx) && /cap amagat al fons/.test(tx), `el campament no avisa del cap amagat: ${tx}`);
-    const fits = await page.$eval('.calabos', (x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1);
-    must(fits, 'el selector de calabós no cap a la pantalla');
+    await page.click('.ala.mapes');
+    await page.waitForTimeout(400);
+    const tx = await page.$eval('.mapa.triat', (x) => x.textContent);
+    must(/Fosca/.test(tx) && /cap amagat al fons/.test(tx), `la targeta no avisa del cap amagat: ${tx}`);
     await page.waitForTimeout(600);
     await shot('145-fons-campament.jpg');
     return;

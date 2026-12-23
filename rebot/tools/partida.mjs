@@ -8,7 +8,7 @@ import * as RUN from '../web/js/run.js';
 import { RELICS } from '../web/js/relics.js';
 import { ENEMIES, PROPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
-import { xpOf } from '../web/js/herois.js';
+import { vidresOf, chestsOf } from '../web/js/cofres.js';
 import { score } from './bot.mjs';
 
 export function rng(seed) {
@@ -158,6 +158,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     }
     out.turns += s.turn;
     run.kills += s.stats.kills;
+    run.elits += s.stats.elits;
     out.hurt += hurt;
     const z = out.byZone[run.zone];
     z.rooms++;
@@ -298,7 +299,8 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   out.list = run.relics;
   out.gold = run.earned;
   out.sparks = RUN.payout({ ...run, won: out.won });
-  out.xp = xpOf({ ...run, won: out.won });
+  out.vidres = vidresOf({ ...run, won: out.won });
+  out.chests = chestsOf({ ...run, won: out.won }, !!o.first);
   return out;
 }
 

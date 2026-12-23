@@ -105,7 +105,7 @@ export function createRoom(spec) {
     gold: 0,
     sparks: 0,
     nid: 1,
-    stats: { shots: 0, hits: 0, kills: 0, best: 0, hurt: 0 },
+    stats: { shots: 0, hits: 0, kills: 0, elits: 0, best: 0, hurt: 0 },
   };
   applyMods(s, mods);
   s.shield = s.mods.shield;
@@ -639,10 +639,14 @@ export function shift(s, e) {
   emit(s, { t: 'phase', id: e.id, type: e.type, x: e.x, y: e.y });
 }
 
+// Els d'elit (campions i fitxes `elite`) deixen un vidre
+const isElit = (e) => !!(e.trait || ENEMIES[e.type].elite);
+
 function reward(s, e) {
   const d = ENEMIES[e.type];
   const g = e.poor ? 0 : gain(s, randInt(s, d.gold[0], d.gold[1]) * (e.trait ? CHAMP.gold : 1));
   s.stats.kills++;
+  if (isElit(e)) s.stats.elits++;
   if (s.shot) s.shot.kills++;
   s.vampN++;
   if (s.mods.vamp > 0 && s.vampN % s.mods.vamp === 0) heal(s, 1);
@@ -713,7 +717,7 @@ function kill(s, e, src) {
   e.alive = false;
   e.vx = e.vy = 0;
   const g = reward(s, e);
-  emit(s, { t: 'kill', id: e.id, type: e.type, x: e.x, y: e.y, gold: g, src, face: e.face });
+  emit(s, { t: 'kill', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, gold: g, src, face: e.face });
   // On ha caigut: l'Enterramorts el pot tornar a aixecar (els grossos i els que ja ha aixecat, no)
   const d = ENEMIES[e.type];
   if (!e.poor && !e.boss && !d.elite && !d.link && !e.trait && d.ai !== 'enterramorts') s.graves = [...(s.graves || []).slice(-5), { type: e.type, x: Math.round(e.x), y: Math.round(e.y) }];
@@ -733,7 +737,7 @@ function fall(s, e, pit) {
   e.alive = false;
   e.vx = e.vy = 0;
   const g = reward(s, e);
-  emit(s, { t: 'fall', id: e.id, type: e.type, x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face });
+  emit(s, { t: 'fall', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face });
 }
 
 function bonk(s, e, nx, ny, what) {

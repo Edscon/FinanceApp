@@ -19,7 +19,6 @@ const LAYER = { xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 }; // capa del davant de l
     page.evaluate(
       async ([size, kind]) => {
         const ART = await import('/js/art.js');
-        await (await import('/js/imatges.js')).loadImages();
         const cv = document.createElement('canvas');
         cv.width = cv.height = size;
         const c = cv.getContext('2d');

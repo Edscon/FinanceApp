@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.030';
+export const VERSION = '0.031';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -202,17 +202,9 @@ export const PROPS = {
   pes: { sprite: 'pes', down: 'pes_avall', r: 7, solid: true, weight: true },
   // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i espurnes
   esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
-  // Campament
-  foguera: { sprite: 'foguera', r: 7.5, solid: true, warm: true },
   // El foc de la Vetlla: qui el toca s'escalfa i, en aquell llançament, pica més fort (vegeu HEAT a sim.js)
   foc_viu: { sprite: 'foguera', r: 8, solid: true, warm: true, heat: true, bump: 110 },
-  tenda: { sprite: 'tenda', r: 12, solid: true },
-  tronc: { sprite: 'tronc', r: 7, solid: true },
-  caixes: { sprite: 'caixes', r: 9.5, solid: true },
-  cartell: { sprite: 'cartell', r: 3.5, solid: true },
 };
-// Els herois que no has triat fan companyia al campament
-for (const id in HEROES) PROPS[`amic_${id}`] = { sprite: HEROES[id].sprite, r: HEROES[id].r, solid: true, friend: true };
 
 // Perills fixos del terra. dmg: mig cors que treu a l'heroi si s'hi atura. hurts: mal als enemics que hi són a sobre.
 // period 2: només piquen un torn de cada dos.

@@ -1,7 +1,8 @@
 // meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
 import { DUNGEONS, RULES, NIGHT, levelPlus } from './run.js';
-import { HERO_MAX, XP_MAX, levelOf as heroLevelOf, rewardAt, xpOf, xpForLevel } from './herois.js';
+import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
+import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
 
@@ -23,10 +24,11 @@ export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
   // won: calabossos vençuts (1, tal com són; 2, també la versió fosca). dungeon i level: el triat per a la propera partida (level 1: fosc)
-  // xp: experiència de cada heroi (el seu nivell propi)
+  // vidres: la moneda per pujar els herois; lvl: el nivell de cada un (si no hi és, l'1)
+  // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // dex: enemics trobats (amb els vençuts de cada un) i relíquies agafades; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, rec: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -41,9 +43,18 @@ export function normalize(raw) {
   }
   for (const id of Array.isArray(raw.heroes) ? raw.heroes : []) if (HEROES[id] && !s.heroes.includes(id)) s.heroes.push(id);
   if (s.heroes.includes(raw.hero)) s.hero = raw.hero;
+  let xpLeft = 0;
+  COFRES.normalizeChests(s, raw);
   for (const id of HERO_IDS) {
-    const xp = Math.min(XP_MAX, num(raw.xp && raw.xp[id]));
-    if (xp) s.xp[id] = xp;
+    const lv = Math.min(HERO_MAX, num(raw.lvl && raw.lvl[id]));
+    if (lv > 1) s.lvl[id] = lv;
+    // Desats d'abans dels vidres: es conserva el nivell, i l'experiència que sobrava es canvia per vidres
+    const old = !raw.lvl && raw.xp ? num(raw.xp[id]) : 0;
+    if (old) {
+      const { level, left } = fromXp(old);
+      if (level > 1) s.lvl[id] = level;
+      xpLeft += left;
+    }
     const got = raw.reptes && raw.reptes[id];
     if (Array.isArray(got) && REPTES[id]) {
       const counts = REPTES[id].map((r, i) => Math.min(r.goal, num(got[i])));
@@ -51,6 +62,7 @@ export function normalize(raw) {
     }
     if (raw.alt && raw.alt[id] === true && stateOf(id, s.reptes[id]).open) s.alt[id] = true;
   }
+  s.vidres += Math.round(xpLeft / 12);
   // Qui ja ha jugat alguna partida no torna a passar pel tutorial
   s.tutor = raw.tutor === true || num(raw.stats && raw.stats.runs) > 0;
   s.dex = normalizeDex(raw.dex);
@@ -82,6 +94,7 @@ export function buyUpgrade(save, id) {
   if (cost === null || save.sparks < cost) return false;
   save.sparks -= cost;
   save.up[id] = levelOf(save, id) + 1;
+  COFRES.progress(save, { puja: 1 });
   return true;
 }
 
@@ -100,24 +113,29 @@ export function pickHero(save, id) {
   return true;
 }
 
-// Nivell propi d'un heroi: { level, into, need } (need és null al nivell màxim)
-export const heroLevel = (save, id) => heroLevelOf(save.xp[id] || 0);
+// Nivell propi d'un heroi: { level, into, need }: els vidres que hi ha i els que calen (need és null al nivell màxim)
+export const heroLevel = (save, id) => {
+  const level = save.lvl[id] || 1;
+  const need = priceOf(level);
+  return { level, into: need === null ? 0 : Math.min(save.vidres, need), need };
+};
 // El que donarà el nivell següent, o null al màxim
 export const heroNext = (save, id) => {
   const { level } = heroLevel(save, id);
   return level < HERO_MAX ? { level: level + 1, ...rewardAt(id, level + 1) } : null;
 };
-
-// Suma a l'heroi l'experiència de la partida.
-// Retorna { xp, from, to, ups }: el nivell d'abans i el de després, i el que ha guanyat a cada nivell pujat.
-export function bankXp(save, run) {
-  const from = heroLevel(save, run.hero);
-  const xp = xpOf(run);
-  save.xp[run.hero] = Math.min(XP_MAX, (save.xp[run.hero] || 0) + xp);
-  const to = heroLevel(save, run.hero);
-  const ups = [];
-  for (let l = from.level + 1; l <= to.level; l++) ups.push({ level: l, ...rewardAt(run.hero, l) });
-  return { xp, from, to, ups };
+export const canLevel = (save, id) => {
+  const { level } = heroLevel(save, id);
+  return save.heroes.includes(id) && level < HERO_MAX && save.vidres >= priceOf(level);
+};
+// Puja un heroi de nivell pagant-ho amb vidres. Retorna el que ha guanyat, o null
+export function levelUp(save, id) {
+  if (!canLevel(save, id)) return null;
+  const { level, need } = heroLevel(save, id);
+  save.vidres -= need;
+  save.lvl[id] = level + 1;
+  COFRES.progress(save, { puja: 1 });
+  return { level: level + 1, ...rewardAt(id, level + 1) };
 }
 // Mestria d'un heroi: els tres reptes amb el seu avenç i si la variant ja és oberta (vegeu `stateOf` a mestria.js)
 export const mastery = (save, id) => stateOf(id, save.reptes[id]);
@@ -154,7 +172,7 @@ export const setMastery = (save, id, text) => {
 
 // Per a proves: posa un heroi a un nivell
 export const setHeroLevel = (save, id, level) => {
-  save.xp[id] = xpForLevel(Math.max(1, Math.min(HERO_MAX, level)));
+  save.lvl[id] = Math.max(1, Math.min(HERO_MAX, Math.floor(level)));
 };
 
 // Hi ha alguna millora o algun heroi que es pugui pagar ara mateix?
@@ -196,12 +214,19 @@ export function darkInfo(i) {
 // El que les millores donen a una partida nova
 export function metaOf(save) {
   const l = (id) => levelOf(save, id);
-  return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 10, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale'), price: l('regateig') * 0.1, start: l('butxaca') };
+  return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 10, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale'), price: l('regateig') * 0.1, start: l('butxaca'), gift: save.gifts > 0 ? 1 : 0 };
 }
 
-// Tanca una partida: suma les espurnes i actualitza les estadístiques. Retorna les espurnes guanyades.
+// Tanca una partida: suma les espurnes, els vidres i els cofres, i actualitza missions i estadístiques.
+// Retorna { vidres, chests }: el que s'ha guanyat a part de les espurnes
 export function bankRun(save, run, sparks) {
   const open = opens(save, run);
+  const first = run.won && wonAt(save, run.dungeon || 0) < (run.level ? 2 : 1);
+  const vidres = COFRES.vidresOf(run);
+  const chests = COFRES.chestsOf(run, first);
+  save.vidres += vidres;
+  for (const id of chests) COFRES.addChest(save, id);
+  COFRES.progress(save, COFRES.progressOf(run));
   if (run.won) {
     const d = DUNGEONS[run.dungeon || 0];
     save.won[d.id] = Math.max(save.won[d.id] || 0, run.level ? 2 : 1);
@@ -222,5 +247,5 @@ export function bankRun(save, run, sparks) {
   bankDex(save, run);
   st.best = Math.max(st.best, run.best);
   st.deepest = Math.max(st.deepest, run.rooms - (run.won ? 0 : 1));
-  return sparks;
+  return { vidres, chests };
 }

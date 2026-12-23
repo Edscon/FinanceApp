@@ -10,15 +10,13 @@ module.exports = async (page, shot) => {
   };
   await page.waitForTimeout(1200);
   if (what === 'petit') {
-    // En un mòbil curt, el selector de calabós no tapa l'heroi i la llista de millores es pot recórrer fins al final
-    const box = await page.locator('.calabos').boundingBox();
-    const hero = await page.evaluate(() => {
-      const rb = window.rebot;
-      const r = document.getElementById('game').getBoundingClientRect();
-      return r.top + (rb.v.oy + rb.g.s.hero.y * rb.v.S) / rb.v.dpr;
-    });
-    must(box && hero + 20 < box.y, `el selector de calabós tapa l’heroi (${Math.round(hero)} / ${box && Math.round(box.y)})`);
-    must((await page.locator('.camp .pista').count()) === 0, 'amb calabossos per triar no hi ha d’haver el consell de principiant');
+    // En un mòbil curt hi cap tot, sense trepitjar-se, i la llista de millores es pot recórrer fins al final
+    const boxes = await page.evaluate(() => ['.tira', '.laterals', '.placa', '.accions', '.juga', '.baix'].map((q) => {
+      const r = document.querySelector(`.camp ${q}`).getBoundingClientRect();
+      return [q, Math.round(r.top), Math.round(r.bottom)];
+    }));
+    for (let i = 1; i < boxes.length; i++) must(boxes[i][1] >= boxes[i - 1][2] - 2, `${boxes[i][0]} trepitja ${boxes[i - 1][0]}: ${JSON.stringify(boxes)}`);
+    must((await page.locator('.camp .pista').count()) === 0, 'a qui ja ha jugat no li cal el consell de principiant');
     await shot('37-mobil-petit.jpg');
     await page.click('.pestanya >> nth=1');
     await page.waitForTimeout(400);

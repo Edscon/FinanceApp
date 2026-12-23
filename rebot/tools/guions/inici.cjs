@@ -1,0 +1,104 @@
+// Captures i comprovacions de la pantalla d'inici: l'escena, els cofres, les missions i el regal del dia.
+//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=guilla&vidres=14&espurnes=90&cofres=2,1,1&calabos=torre" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=cofres&dia=20000&cofres=2,1,1" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=regal&dia=20000" 360 640 2
+module.exports = async (page, shot) => {
+  const R = (fn, ...a) => page.evaluate(fn, ...a);
+  const must = (ok, msg) => {
+    if (!ok) throw new Error(msg);
+  };
+  const what = new URL(page.url()).searchParams.get('captura');
+  await page.waitForSelector('.camp.on', { timeout: 20000 });
+  await page.waitForTimeout(900);
+  const dot = (q) => page.locator(`${q}.pendent`).count();
+  const home = () => page.click('.pestanya[data-va=jugar]');
+  const [w, h] = [page.viewportSize().width, page.viewportSize().height];
+
+  if (what === 'inici') {
+    // Tot cap a la pantalla, cada cosa al seu lloc, i els punts d'avís on toca
+    const out = await page.$$eval('.camp button', (els) => els.filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.width < 30 || r.height < 28; }).map((b) => b.textContent));
+    must(!out.length, `botons fora de lloc o massa petits: ${out}`);
+    must((await dot('.rombe[data-va=cofres]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.pestanya[data-va=herois]')) && !(await dot('.rombe[data-va=missions]')), 'els punts d’avís no lliguen');
+    await shot('216-inici.jpg');
+    // Tocar l'heroi obre els herois; tocar el cofre de l'escena, els cofres
+    await page.mouse.click(w / 2, h * 0.53);
+    await page.waitForTimeout(400);
+    must(await page.locator('.carta.heroi').count(), 'tocar l’heroi no obre la llista');
+    // Pujar un heroi des de la targeta no el tria
+    await page.click('.carta.heroi[data-id=roc] .pujada');
+    await page.waitForTimeout(300);
+    const s = await R(() => [window.rebot.save.hero, window.rebot.save.lvl.roc, window.rebot.save.vidres]);
+    must(s.join() === 'guilla,2,9', `pujar des de la targeta: ${s}`);
+    await home();
+    await page.mouse.click(w * 0.78, h * 0.6);
+    await page.waitForTimeout(400);
+    must(await page.locator('.rotlle.cofres').count(), 'tocar el cofre no obre els cofres');
+    await home();
+    // I «Juga» comença la partida al mapa triat
+    await page.click('.boto.baixa');
+    await page.waitForFunction(() => window.rebot.g.mode === 'run', null, { timeout: 5000 });
+    must((await R(() => window.rebot.run.dungeon)) === 1, 'la partida no és a la Torre');
+  } else if (what === 'cofres') {
+    await page.click('.rombe[data-va=cofres]');
+    await page.waitForTimeout(500);
+    await shot('217-cofres.jpg');
+    await page.click('.carta.cofre[data-id=or] .obre');
+    await page.waitForTimeout(1600);
+    await shot('218-cofre-obert.jpg');
+    const s = await R(() => ({ v: window.rebot.save.vidres, e: window.rebot.save.sparks, g: window.rebot.save.gifts, or: window.rebot.save.cofres.or, desat: JSON.parse(localStorage.getItem('rebot.desat.v1')).vidres }));
+    must(s.v >= 24 && s.e >= 55 && s.g === 1 && s.or === 0 && s.desat === s.v, `el cofre d’or: ${JSON.stringify(s)}`);
+    await page.click('.obertura .boto');
+    await page.waitForTimeout(400);
+    // Dos de fusta seguits, sense tornar a la llista
+    await page.click('.carta.cofre[data-id=fusta] .obre');
+    await page.waitForTimeout(1300);
+    await page.click('.obertura .boto:not(.fluix)');
+    await page.waitForTimeout(1300);
+    must((await R(() => window.rebot.save.cofres.fusta)) === 0 && (await page.locator('.obertura .boto').count()) === 1, 'no s’han obert els dos cofres');
+    await page.click('.obertura .boto');
+    await page.waitForTimeout(400);
+    // La relíquia de sortida és a la bossa i es gasta
+    await home();
+    await page.click('.boto.baixa');
+    await page.waitForFunction(() => window.rebot.g.mode === 'run', null, { timeout: 5000 });
+    const r = await R(() => [window.rebot.run.relics.length, window.rebot.save.gifts]);
+    must(r.join() === '1,0', `la relíquia de sortida: ${r}`);
+  } else if (what === 'missions') {
+    await R(() => {
+      const sv = window.rebot.save;
+      for (const id of sv.mis.ids) sv.mis.n[id] = 999;
+      sv.mis.n.sales = 6;
+      window.rebot.camp();
+    });
+    await page.waitForTimeout(700);
+    must((await dot('.rombe[data-va=missions]')) && (await page.locator('.tira.feta').count()), 'no avisa de les missions fetes');
+    await page.click('.tira');
+    await page.waitForTimeout(500);
+    await shot('219-missions.jpg');
+    must((await page.locator('.missio.cobra').count()) === 3, 'n’hi hauria d’haver tres per cobrar');
+    for (let i = 0; i < 3; i++) {
+      await page.click('.missio.cobra');
+      await page.waitForTimeout(200);
+    }
+    must(!(await page.locator('.missio.cobra').count()) && (await page.locator('.missio.cobrada').count()) === 3, 'no s’han cobrat bé');
+    await R(() => { window.rebot.save.mis.n.sales = 10; window.rebot.camp(); });
+    await page.waitForTimeout(500);
+    await page.click('.tira');
+    await page.waitForTimeout(300);
+    await page.click('.missio.cobra');
+    await page.waitForTimeout(200);
+    await page.click('.missio.totes.cobra');
+    await page.waitForTimeout(200);
+    must((await R(() => window.rebot.save.cofres.ferro)) === 1 && (await R(() => window.rebot.save.mis.all)), 'el premi de totes no ha arribat');
+  } else if (what === 'regal') {
+    await page.click('.rombe[data-va=regal]');
+    await page.waitForTimeout(400);
+    await page.click('.regal.ara');
+    await page.waitForTimeout(500);
+    must((await R(() => window.rebot.save.vidres)) === 6 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
+    await shot('220-regal.jpg');
+    await home();
+    must(!(await dot('.rombe[data-va=regal]')), 'continua avisant del regal ja recollit');
+  } else throw new Error('captura desconeguda: ' + what);
+};

@@ -2,7 +2,7 @@
 import { ENEMIES, HEROES } from './data.js';
 import { RELICS, RELIC, baseOf } from './relics.js';
 import { DUNGEONS } from './run.js';
-import { HERO_MAX, levelOf as heroLevelOf } from './herois.js';
+import { HERO_MAX } from './herois.js';
 
 // Bestiari: els enemics per zones, en l'ordre en què es troben, amb una línia que diu què fan
 export const BESTIARI = [
@@ -162,7 +162,7 @@ export const FITES = [
   { id: 'bestiari', name: 'Coneixes el veïnat', desc: 'Troba tots els enemics del còdex.', goal: BEAST_IDS.length, prize: 40, of: seenBeasts },
   { id: 'caps', name: 'Tots sis', desc: 'Venç els sis caps de zona.', goal: BOSSES.length, prize: 40, of: (save) => BOSSES.filter((b) => kills(b)(save) > 0).length },
   { id: 'herois', name: 'Colla completa', desc: 'Tingues tots els herois.', goal: Object.keys(HEROES).length, prize: 40, of: (save) => save.heroes.length },
-  { id: 'nivell10', name: 'Mestre d’ofici', desc: `Puja un heroi al nivell ${HERO_MAX}.`, goal: HERO_MAX, prize: 50, of: (save) => Math.max(1, ...Object.values(save.xp || {}).map((xp) => heroLevelOf(xp).level)) },
+  { id: 'nivell10', name: 'Mestre d’ofici', desc: `Puja un heroi al nivell ${HERO_MAX}.`, goal: HERO_MAX, prize: 50, of: (save) => Math.max(1, ...Object.values(save.lvl || {})) },
 ];
 export const FITA = Object.fromEntries(FITES.map((f) => [f.id, f]));
 

@@ -63,7 +63,7 @@ export function T(text, vals) {
 const roots = [];
 const orig = new WeakMap(); // objecte → { clau: text original }
 const SKIP = new Set(['id', 'icon', 'theme', 'type', 'kind', 'sprite', 'amb', 'voice', 'beat', 'hero', 'set', 'zoneId', 'key', 'color', 'art']);
-const TEXTY = new Set(['warn', 'name', 'gate', 'go', 'skillName', 'skillDesc', 'tap', 'desc', 'now', 'text', 'hint', 'curse', 'sub', 'to', 'zone', 'list', 'title']);
+const TEXTY = new Set(['warn', 'name', 'skillName', 'skillDesc', 'tap', 'desc', 'now', 'text', 'hint', 'curse', 'sub', 'to', 'zone', 'list', 'title']);
 
 export function tables(...list) {
   for (const r of list) if (r && typeof r === 'object' && !roots.includes(r)) roots.push(r);

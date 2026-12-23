@@ -72,7 +72,19 @@ module.exports = async (page, shot) => {
     await page.click('.camp .mestria >> nth=0');
     await fits('mestria');
     await R(() => window.rebot.UI.close(true));
-    await page.click('.camp .llibre');
+    for (const [q, name] of [['.pestanya[data-va=cofres]', 'cofres'], ['.pestanya[data-va=missions]', 'missions'], ['.pestanya[data-va=jugar]', 'inici']]) {
+      await page.click(q);
+      await fits(name);
+    }
+    for (const va of ['regal', 'records']) {
+      await page.click(`.rombe[data-va=${va}]`);
+      await fits(va);
+      await page.click('.pestanya[data-va=jugar]');
+    }
+    await page.click('.ala.mapes');
+    await fits('mapes');
+    await page.click('.pestanya[data-va=jugar]');
+    await page.click('.rombe[data-va=codex]');
     for (const t of ['enemics', 'reliquies', 'fites']) {
       await page.click(`.subpestanyes .sub[data-sub="${t}"]`);
       await fits(`còdex ${t}`);

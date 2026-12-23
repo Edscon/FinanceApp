@@ -1237,15 +1237,42 @@
    "estat": "en_curs",
    "resum": "L'inici amb l'heroi gran al mig, botons als costats i una barra a baix. I una altra manera de pujar els herois de nivell.",
    "falta": [
-    "Equilibrar quants vidres es guanyen.",
-    "Passar totes les proves en els tres idiomes."
+    "Passar totes les proves i lliurar-la."
    ],
    "fet": [
     "L’escena: l’heroi gran davant de la porta del mapa triat, amb la seva llum, els companys al fons i fanals que es gronxen.",
     "A l’esquerra, Missions, Cofres i Regal; a la dreta, Fites, Còdex i Rècords. A baix, cinc apartats.",
     "Vidres: la moneda nova per pujar els herois. En donen els enemics forts, els caps, els cofres i les missions.",
     "Cofres de fusta, de ferro i d’or, que s’obren a l’inici.",
-    "Quatre missions cada dia i un regal diari."
+    "Quatre missions cada dia i un regal diari: si te’n saltes un, no perds res.",
+    "Mapes amb una vista de cada lloc i la dificultat a triar.",
+    "Equilibri: amb el bot de prova, un heroi arriba al nivell 10 en unes 14 partides."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/216-inici.jpg",
+     "peu": "La pantalla d’inici nova"
+    },
+    {
+     "fitxer": "shots/217-cofres.jpg",
+     "peu": "Els cofres"
+    },
+    {
+     "fitxer": "shots/218-cofre-obert.jpg",
+     "peu": "Un cofre d’or obert"
+    },
+    {
+     "fitxer": "shots/219-missions.jpg",
+     "peu": "Les missions del dia"
+    },
+    {
+     "fitxer": "shots/220-regal.jpg",
+     "peu": "El regal del dia"
+    },
+    {
+     "fitxer": "shots/186-calabossos.jpg",
+     "peu": "La tria de mapa"
+    }
    ]
   },
   {

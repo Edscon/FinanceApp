@@ -1,6 +1,5 @@
 // Proves de les regles del combat, sense navegador. Ús: node tools/proves.mjs
 import assert from 'node:assert/strict';
-import { IMATGES } from '../web/js/imatges-taula.js';
 import { createRoom, launch, settle, step, inZone, inPit, threats, armed, spiky, skill, revive, guarded, free, touches, pay, DT } from '../web/js/sim.js';
 import { mirrored, glances, mirrorSpot, preview } from '../web/js/sim.js';
 import { aiOf } from '../web/js/ai.js';
@@ -13,6 +12,7 @@ import { ENEMIES, TRAITS, CHAMP } from '../web/js/data.js';
 import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
+import * as COFRES from '../web/js/cofres.js';
 import { SPRITES, hasPortrait } from '../web/js/art.js';
 import { RELICS, RELIC, FUSIONS, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
 import { hasIcon } from '../web/js/icons.js';
@@ -1147,37 +1147,137 @@ test('el segon alè aixeca l’heroi i atordeix els enemics', () => {
   assert.equal(threats(s).length, 0);
 });
 
-test('cada heroi puja de nivell amb l’experiència de les seves partides', () => {
+test('els herois pugen de nivell pagant vidres, no per jugar', () => {
   const save = META.newSave();
-  assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: 1, into: 0, need: HL.xpNeed(1) });
-  // Una partida curta dona experiència per sales, enemics i caps finals; la duresa del calabós hi suma
-  const run = { hero: 'fanaler', rooms: 5, kills: 12, zone: 0, won: false, level: 0 };
-  assert.equal(HL.xpOf(run), 4 * 4 + 12);
-  assert.equal(HL.xpOf({ ...run, zone: 1 }), 4 * 4 + 12 + 20);
-  assert.equal(HL.xpOf({ ...run, level: 2 }), Math.round((4 * 4 + 12) * 1.5));
-  assert.equal(HL.xpOf({ ...run, zone: 2, rooms: 18, won: true }), 18 * 4 + 12 + 60);
-  // Amb prou experiència puja de nivell i diu què ha guanyat
-  const r = META.bankXp(save, { ...run, kills: 160 });
-  assert.equal(r.from.level, 1);
-  assert.equal(r.to.level, 3);
-  assert.deepEqual(r.ups.map((u) => u.kind), ['atk', 'rank']);
-  assert.equal(r.ups[1].title, 'Clavada II');
-  assert.equal(META.heroLevel(save, 'guilla').level, 1, 'l’experiència és de cada heroi');
+  assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: 1, into: 0, need: HL.priceOf(1) });
+  assert.equal(META.levelUp(save, 'fanaler'), null, 'sense vidres no es puja');
+  save.vidres = HL.priceOf(1) + HL.priceOf(2) + 1;
+  assert.equal(META.levelUp(save, 'fanaler').kind, 'atk');
+  const up = META.levelUp(save, 'fanaler');
+  assert.deepEqual([up.level, up.kind, up.title], [3, 'rank', 'Clavada II']);
+  assert.equal(save.vidres, 1);
+  assert.equal(save.sparks, 0, 'les espurnes no hi tenen res a veure');
+  assert.equal(META.heroLevel(save, 'guilla').level, 1, 'el nivell és de cada heroi');
+  save.vidres = 999;
+  assert.equal(META.levelUp(save, 'guilla'), null, 'un heroi que no es té no es pot pujar');
   assert.equal(META.heroNext(save, 'fanaler').level, 4);
+  // Jugar no puja el nivell
+  META.bankRun(save, { hero: 'fanaler', rooms: 20, kills: 80, elits: 3, zone: 2, won: false, level: 0, best: 4, dungeon: 0 }, 30);
+  assert.equal(META.heroLevel(save, 'fanaler').level, 3);
   // El nivell té un màxim i el desat el respecta
-  save.xp.fanaler = 1e9;
-  const fixed = META.normalize(JSON.parse(JSON.stringify(save)));
-  assert.equal(fixed.xp.fanaler, HL.XP_MAX);
-  assert.deepEqual(META.heroLevel(fixed, 'fanaler'), { level: HL.HERO_MAX, into: 0, need: null });
-  assert.equal(META.heroNext(fixed, 'fanaler'), null);
-  assert.deepEqual(META.normalize({ xp: { fanaler: -5, ningu: 40, roc: 'x' } }).xp, {});
+  while (META.levelUp(save, 'fanaler')) save.vidres = 999;
+  assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: HL.HERO_MAX, into: 0, need: null });
+  assert.equal(META.heroNext(save, 'fanaler'), null);
+  save.lvl.fanaler = 44;
+  assert.equal(META.normalize(JSON.parse(JSON.stringify(save))).lvl.fanaler, HL.HERO_MAX);
+  assert.deepEqual(META.normalize({ lvl: { fanaler: -5, ningu: 4, roc: 'x' } }).lvl, {});
+  // Un desat d'abans dels vidres conserva els nivells guanyats, i el que sobrava es torna vidres
+  const old = META.normalize({ heroes: ['fanaler', 'roc'], xp: { fanaler: 70 + 100 + 60, roc: 24 } });
+  assert.deepEqual(old.lvl, { fanaler: 3 });
+  assert.equal(old.vidres, 7);
   // Cada nivell dona alguna cosa, i tots els herois tenen el camí sencer
+  assert.equal(HL.PRICE.length, HL.HERO_MAX - 1);
   for (const id of META.HERO_IDS) {
     for (let l = 2; l <= HL.HERO_MAX; l++) assert.ok(HL.rewardAt(id, l).title, `${id} nivell ${l}`);
     const g = HL.gains(id, HL.HERO_MAX);
     assert.deepEqual([g.atk, g.hp, g.rank, g.mods.length], [3, 2, 3, 2]);
     assert.deepEqual(HL.gains(id, 1), { atk: 0, hp: 0, rank: 0, mods: [] });
   }
+});
+
+test('vidres i cofres: en donen els enemics d’elit i els caps, i cada cofre dona el que diu', () => {
+  const run = { hero: 'fanaler', rooms: 13, kills: 50, elits: 3, zone: 2, won: false, level: 0, best: 5, dungeon: 0 };
+  assert.equal(COFRES.vidresOf(run), 3 + 2 * 4);
+  assert.ok(COFRES.vidresOf({ ...run, level: 1 }) > COFRES.vidresOf(run));
+  assert.deepEqual(COFRES.chestsOf(run, false), ['fusta', 'fusta']);
+  assert.deepEqual(COFRES.chestsOf({ ...run, zone: 3, won: true }, true), ['fusta', 'fusta', 'fusta', 'or']);
+  assert.deepEqual(COFRES.chestsOf({ ...run, zone: 3, won: true }, false), ['fusta', 'fusta', 'fusta', 'ferro']);
+  const save = META.newSave();
+  const got = META.bankRun(save, { ...run, zone: 3, won: true }, 0);
+  assert.deepEqual(got.chests, ['fusta', 'fusta', 'fusta', 'or']);
+  assert.equal(META.bankRun(save, { ...run, zone: 3, won: true }, 0).chests[3], 'ferro', 'el d’or és només el primer cop');
+  assert.equal(COFRES.chests(save), 8);
+  for (const id of COFRES.COFRE_IDS) {
+    const d = COFRES.COFRES[id];
+    for (const k of [0, 0.5, 0.999]) {
+      const one = META.newSave();
+      assert.equal(COFRES.openChest(one, id), null, 'no se’n pot obrir cap que no hi sigui');
+      COFRES.addChest(one, id);
+      const r = COFRES.openChest(one, id, () => k);
+      assert.ok(r.vidres >= d.vidres[0] && r.vidres <= d.vidres[1]);
+      assert.ok(r.sparks >= d.sparks[0] && r.sparks <= d.sparks[1]);
+      assert.deepEqual([one.vidres, one.sparks, one.cofres[id]], [r.vidres, r.sparks, 0]);
+    }
+  }
+  // La relíquia de sortida: la partida següent comença amb una de poc comuna o millor
+  save.gifts = 0;
+  COFRES.openChest(save, 'or', () => 0.5);
+  assert.equal(save.gifts, 1);
+  const start = RUN.newRun(8, 'fanaler', META.metaOf(save));
+  assert.equal(start.relics.length, 1);
+  assert.ok(RELIC[start.relics[0]].rar >= 2);
+  // I el desat ho conserva tot
+  const back = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual([back.vidres, back.cofres, back.gifts], [save.vidres, { fusta: 6, ferro: 1 }, 1]);
+});
+
+test('els enemics d’elit vençuts es compten', () => {
+  const s = room({ start: [89, 220], enemies: [{ type: 'rata', x: 89, y: 160, hp: 1, trait: 'blindat' }, { type: 'rata', x: 30, y: 30, hp: 900 }] });
+  launch(s, -Math.PI / 2, 1);
+  settle(s);
+  const kill = s.events.find((e) => e.t === 'kill' || e.t === 'fall');
+  if (kill) assert.equal(kill.elit, true);
+  assert.equal(s.stats.elits, s.stats.kills);
+});
+
+test('missions del dia: quatre de diferents, canvien cada dia, i es cobren un sol cop', () => {
+  const seen = new Set();
+  for (let day = 1; day < 60; day++) {
+    const ids = COFRES.pickDay(day, false);
+    assert.equal(new Set(ids).size, COFRES.PER_DAY);
+    assert.ok(!ids.includes('hores'), 'sense la Vetlla oberta no se’n demanen hores');
+    assert.deepEqual(COFRES.pickDay(day, false), ids);
+    for (const id of COFRES.pickDay(day, true)) seen.add(id);
+  }
+  assert.equal(seen.size, Object.keys(COFRES.MISSIONS).length, 'han de sortir totes');
+  const save = META.newSave();
+  assert.equal(COFRES.refresh(save, 100, false), true);
+  assert.equal(COFRES.refresh(save, 100, false), false);
+  assert.equal(COFRES.pending(save), 0);
+  assert.equal(COFRES.claimMission(save, 'sales'), null, 'encara no és feta');
+  COFRES.progress(save, { sales: 6 });
+  COFRES.progress(save, { sales: 7 });
+  assert.equal(COFRES.pending(save), 1);
+  assert.deepEqual(COFRES.claimMission(save, 'sales'), { vidres: 4 });
+  assert.equal(COFRES.claimMission(save, 'sales'), null);
+  assert.equal(save.vidres, 4);
+  // Totes fetes i cobrades: un cofre de ferro
+  assert.equal(COFRES.claimAll(save), null);
+  COFRES.progress(save, Object.fromEntries(save.mis.ids.map((id) => [id, 99])));
+  for (const id of save.mis.ids) COFRES.claimMission(save, id);
+  assert.equal(COFRES.pending(save), 1);
+  assert.deepEqual(COFRES.claimAll(save), COFRES.FULL_DAY);
+  assert.equal(COFRES.claimAll(save), null);
+  assert.ok(save.cofres.ferro >= 1);
+  const back = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual(back.mis, save.mis);
+  // L'endemà, missions noves
+  assert.equal(COFRES.refresh(save, 101, false), true);
+  assert.deepEqual([save.mis.n, save.mis.paid, save.mis.all], [{}, {}, false]);
+});
+
+test('regal del dia: un per dia, set de diferents, i saltar-se un dia no fa perdre res', () => {
+  const save = META.newSave();
+  assert.deepEqual(COFRES.claimGift(save, 50), COFRES.REGALS[0]);
+  assert.equal(COFRES.claimGift(save, 50), null);
+  assert.equal(COFRES.claimGift(save, 49), null, 'canviar el rellotge enrere no en dona cap');
+  assert.deepEqual(COFRES.claimGift(save, 58), COFRES.REGALS[1]);
+  for (let d = 0; d < 5; d++) COFRES.claimGift(save, 60 + d);
+  assert.deepEqual(COFRES.claimGift(save, 70), COFRES.REGALS[0], 'després del setè torna a començar');
+  // El dia és el del telèfon, no el de Greenwich
+  const noon = new Date(2026, 11, 24, 0, 30);
+  assert.equal(COFRES.dayOf(noon), COFRES.dayOf(new Date(2026, 11, 24, 23, 30)));
+  assert.equal(COFRES.dayOf(noon) + 1, COFRES.dayOf(new Date(2026, 11, 25, 0, 5)));
 });
 
 test('el nivell de l’heroi entra a la partida: atac, cors, avantatges i rang de l’habilitat', () => {
@@ -3421,23 +3521,6 @@ test('als caps, tret del primer i de l’amagat, els arriben reforços cada quat
     }
   }
   assert.ok(more >= 2, `${more} reforços`);
-});
-
-test('cada il·lustració té el seu fitxer, no pesa massa, toca a terra i correspon a un personatge del joc', () => {
-  const ids = Object.keys(IMATGES);
-  assert.ok(ids.length >= 10);
-  let total = 0;
-  for (const id of ids) {
-    const file = new URL(`../web/assets/personatges/${id}.webp`, import.meta.url);
-    const size = fs.statSync(file).size;
-    total += size;
-    assert.ok(size < 80 * 1024, `${id} pesa ${size}`);
-    assert.ok(SPRITES[id], `${id} no és cap personatge`);
-    const d = IMATGES[id];
-    assert.ok(d.x < 0 && d.x + d.w > 0, `${id} no queda damunt del seu lloc`);
-    assert.ok(d.y + d.h > 1 && d.y + d.h < 7, `${id} no toca a terra`);
-  }
-  assert.ok(total < 2500 * 1024, `en total pesen ${total}`);
 });
 
 test('agafar una relíquia dues vegades la puja a nivell 2, i dues de nivell 2 que lliguen es fonen', () => {

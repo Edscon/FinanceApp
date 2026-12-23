@@ -4,7 +4,7 @@ Roguelike de fona i rebots per a Android. Llances l'heroi arrossegant el dit, re
 
 ## Estil visual
 
-Dibuix a tinta fet a mà: traç negre fi, ombres amb ratllat, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics). Sales obertes, amb molt d'espai buit, i personatges petits. No és pixel art. Tots els personatges i objectes es dibuixen per codi amb les primitives de `web/js/ink.js`, de manera que no depenen de cap pack d'imatges.
+Dibuix a tinta fet a mà: traç negre fi, ombres amb ratllat, grisos apagats i un sol color que brilla (blau per a l'heroi, brasa per als enemics). Sales obertes, amb molt d'espai buit, i personatges petits. No és pixel art. Tots els personatges i objectes es dibuixen per codi amb les primitives de `web/js/ink.js`, de manera que no depenen de cap pack d'imatges. Passen per un acabat comú (`finish()`, a `web/js/art.js`): contorn gruixut, ombra i vora de llum.
 
 ## Estructura
 
@@ -18,11 +18,13 @@ Dibuix a tinta fet a mà: traç negre fi, ombres amb ratllat, grisos apagats i u
 | `web/js/ai.js`, `data.js`, `rooms.js` | Comportament dels enemics i caps finals, fitxes (enemics, objectes, perills) i generació de sales |
 | `web/js/run.js`, `relics.js` | Estructura de la partida (calabossos, zones, portes, recompenses) i relíquies. També sense DOM |
 | `web/js/meta.js`, `save.js` | Progressió permanent (espurnes, millores, herois, calabossos) i desat al dispositiu, també de la partida a mitges |
-| `web/js/herois.js` | Nivell propi de cada heroi: experiència, nivells i el que dona cada un |
+| `web/js/herois.js` | Nivell propi de cada heroi: què costa, en vidres, i què dona cada nivell |
+| `web/js/cofres.js` | Vidres, cofres, missions del dia i regal diari (només dades i regles) |
+| `web/js/inici.js`, `panells.js` | La pantalla d'inici: l'escena amb l'heroi, i els apartats de mapes, cofres, missions, regal i rècords |
 | `web/js/mestria.js` | Mestria: els tres reptes de cada heroi, el recompte durant la partida i la variant de l'habilitat que obren |
 | `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones |
 | `web/js/audio.js`, `sons.js` | So i música sintetitzats amb WebAudio (cap fitxer d'àudio) i quin so toca a cada cosa que passa |
-| `web/js/ui.js` | Campament (herois, millores, ajustos) i panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
+| `web/js/ui.js` | Els botons de la pantalla d'inici, herois, millores, còdex i ajustos, i els panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
 | `web/js/main.js` | Bucle principal, tacte i connexió entre totes les peces |
 | `android/` | L'aplicació Android: una sola pantalla que mostra el joc, i l'script que en fa l'APK |
 | `lliurament/` | L'APK de la versió lliurada, llest per instal·lar |
@@ -52,23 +54,10 @@ node tools/fitxa.cjs guardia,taut enemics.png             # full amb qualsevol d
 node tools/icones.cjs icones.png corona,eco,tempesta      # full amb les icones de les relíquies ampliades (sense noms, totes)
 ```
 
-El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
+El joc s'obre a la pantalla d'inici. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
-Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?mestria=feta` (o `?mestria=9,20,3`: avenç dels tres reptes de l'heroi triat), `?variant=1` (juga amb la variant), `?millores=max`, `?calabos=torre` (el calabós) i `?fosc=si` (la versió fosca; es poden combinar amb els anteriors).
+Per provar la progressió: `?espurnes=500`, `?vidres=40`, `?cofres=3,1,1` (fusta, ferro i or), `?dia=20000` (fixa el dia de les missions i del regal), `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?mestria=feta` (o `?mestria=9,20,3`: avenç dels tres reptes de l'heroi triat), `?variant=1` (juga amb la variant), `?millores=max`, `?calabos=torre` (el calabós) i `?fosc=si` (la versió fosca; es poden combinar amb els anteriors).
 `web/icontest.html` ensenya totes les icones, `web/spritetest.html` tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
-
-## Il·lustracions dels personatges
-
-Els personatges amb il·lustració pròpia són a `art/personatges/` (a mida completa) i a `web/assets/personatges/` (la còpia lleugera que fa servir el joc). De moment estan apagades: el joc fa servir els dibuixos per codi (`web/js/art.js`) fins que hi siguin tots els personatges. Per veure-les, `?illustrats=si`; per activar-les, `ACTIVES` a `web/js/imatges.js` (i `loadImages(true)` a `tools/icona.cjs` per a la icona). Si una imatge no es pot llegir, es veu el dibuix per codi.
-
-```bash
-python3 -I tools/imatges.py fanaler imatge.png   # afegeix o canvia una il·lustració (PNG amb el fons transparent)
-python3 -I tools/imatges.py                      # les torna a preparar totes
-```
-
-Si la imatge ve amb el fons blanc, l'eina el treu i conserva les clarors (cal `scipy`). Els dibuixos per codi passen per un acabat comú (`finish()`, a `web/js/art.js`): contorn gruixut, ombra i vora de llum.
-
-La mida, el cap (d'on surt la forma de bola) i les llums de cada una són a `art/personatges.json`. L'encàrrec amb què es fan, amb l'estil i la llista de personatges, és a `art/encarrec/`.
 
 ## Aplicació Android
 
@@ -129,7 +118,7 @@ Els **pactes de zona** (`PACTS` a `web/js/run.js`) són una manera de triar més
 
 El **cap amagat** (`DEEP` a `web/js/run.js`) només surt a la versió fosca de la Baixada: després de la Mirallera hi ha una porta més, «El fons», amb l'Apagallums i tres fanals de peu (`PROPS.fanal`). La seva regla és la claror: a les fosques només rep el 20 % del mal (`shade` a la fitxa, aplicat a `shielded`, de manera que la punteria ja ho diu), i dins la claror d'un fanal encès (`LIGHT`, `lamps`, `inLight`, `shaded` a `web/js/sim.js`) el rep sencer. Un fanal s'encén quan l'heroi el toca i crema tres torns; l'Apagallums hi va per ofegar-lo, i aquest torn és la finestra per picar-lo. A la segona fase fa un eclipsi cada tres torns (zona `dark`: tota la sala menys la claror dels fanals; el primer els apaga tots). Per mesurar-lo: `MILLORES=max ZONA=5 node tools/caps.mjs 20 0.6 fanaler 10 1`, i per jugar partides senceres fins al fons, `FOSC=1 MILLORES=max node tools/partida.mjs 30 0.6 1 fanaler 10`. Recorreguts al navegador: `tools/guions/fons.cjs`.
 
-El **còdex** (`web/js/codex.js`, només dades i regles) s'obre amb el llibre de la barra de dalt del campament i té tres pestanyes: enemics (per zones, amb silueta i «???» fins que es troben, i quants se n'han vençut), relíquies trobades i **fites**. La partida apunta el que troba i venç (`run.seen`, `run.slain`, amb `RUN.note` i `RUN.slay`) i `META.bankRun` ho passa al desat (`save.dex`, `save.fites`, `stats.pactes`). Cada fita (`FITES`) té un objectiu i un premi en espurnes que es cobra un sol cop tocant-la (`CODEX.claim`); el llibre porta un punt d'avís mentre n'hi ha alguna per cobrar. Dues millores permanents noves: **Regateig** (botiga un 10 % més barata per nivell, `meta.price`) i **Butxaca** (una relíquia comuna per començar, `meta.start`, triada amb un atzar propi que no mou la resta de la partida). Per a proves: `?codex=mig` o `?codex=ple` omplen el còdex i les estadístiques.
+El **còdex** (`web/js/codex.js`, només dades i regles) s'obre des de la pantalla d'inici i té tres pestanyes: enemics (per zones, amb silueta i «???» fins que es troben, i quants se n'han vençut), relíquies trobades i **fites**. La partida apunta el que troba i venç (`run.seen`, `run.slain`, amb `RUN.note` i `RUN.slay`) i `META.bankRun` ho passa al desat (`save.dex`, `save.fites`, `stats.pactes`). Cada fita (`FITES`) té un objectiu i un premi en espurnes que es cobra un sol cop tocant-la (`CODEX.claim`); el llibre porta un punt d'avís mentre n'hi ha alguna per cobrar. Dues millores permanents noves: **Regateig** (botiga un 10 % més barata per nivell, `meta.price`) i **Butxaca** (una relíquia comuna per començar, `meta.start`, triada amb un atzar propi que no mou la resta de la partida). Per a proves: `?codex=mig` o `?codex=ple` omplen el còdex i les estadístiques.
 
 El **tutorial** (`TUTOR` a `web/js/run.js`) són tres sales fixes de tipus `guia` abans de la primera partida: llançar, llegir els avisos i fer servir l'habilitat. No avancen la zona (`run.step` es queda a 0, `run.tutor` compta les sales), a dins no s'hi pot caure (`spec.safe`) i en sortir-ne la partida comença amb tots els cors. Surt sol mentre `save.tutor` és fals; es pot saltar des de la pausa i repetir des dels ajustos del campament. La línia de consell de cada sala és a `tutorHint` (`web/js/main.js`). La primera partida de totes (`run.gentle`) té un enemic menys per sala a la primera zona. A les tres primeres partides, si l'heroi rep dos cops a la mateixa sala o tres del mateix enemic, la línia de consell ho recorda (`stung`). Per a proves: `tools/play.cjs` afegeix `?tutorial=no` a tots els recorreguts; `?tutorial=si` el torna a posar.
 
@@ -141,7 +130,7 @@ L'**accessibilitat** (`web/js/acces.js`) té tres ajustos: mida del text (normal
 
 Hi ha sis herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura) i Pescallunes (estira els enemics cap a ell). Per afegir-ne un cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, la forma de bola i el retrat a `web/js/art.js`; `tools/proves.mjs` comprova que no hi falti res.
 
-Cada heroi té un nivell propi, de l'1 al 10, que puja amb l'experiència de les partides jugades amb ell. Els nivells donen atac, un cor, tres rangs de la seva habilitat i dos avantatges propis. Les millores del campament són a part i valen per a tots els herois.
+Cada heroi té un nivell propi, de l'1 al 10, que es paga amb **vidres** (`PRICE` a `web/js/herois.js`). Els vidres no tenen res a veure amb les espurnes de les millores: en deixen els enemics d'elit i els campions (un cada un), els caps (quatre), els cofres, les missions i el regal del dia. Els **cofres** (fusta, ferro i or) es guanyen vencent caps, partides i missions, i el d'or porta una relíquia per començar la partida següent. No es pot comprar res amb diners. Els nivells donen atac, un cor, tres rangs de la seva habilitat i dos avantatges propis. Les millores del campament són a part i valen per a tots els herois.
 
 Cada heroi té també tres reptes de mestria, pensats per a la seva habilitat (`REPTES` a `web/js/mestria.js`). L'avenç es compta a partir dels fets del combat i es desa en acabar la partida. Amb els tres reptes fets s'obre una variant de l'habilitat (`alt` a la fitxa de l'heroi, a `web/js/data.js`), que es tria a la targeta de l'heroi: Clavada carregada, Gir fantasma, Mitja volta, Rèplica, Guspira i Reflux.
 
