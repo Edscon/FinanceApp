@@ -1,7 +1,7 @@
 // render.js — pinta la sala, els personatges, les zones de perill, la punteria i el marcador.
 import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
 import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
-import { noise1 } from './ink.js';
+import { halo, noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT } from './data.js';
 import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P } from './sim.js';
 import * as FX from './fx.js';
@@ -442,6 +442,7 @@ function lighting(v, g) {
   const k = L.width / (v.bg.width / S);
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
   // Al fons, amb l'Apagallums, la sala és molt més fosca: només hi veus tu i els fanals encesos
   const deep = g.s.enemies.some((e) => e.alive && ENEMIES[e.type].shade);
   c.fillStyle = deep ? '#74728a' : '#b9b7c6';
@@ -449,12 +450,8 @@ function lighting(v, g) {
   c.setTransform(k, 0, 0, k, PADX * k, PADT * k);
   c.globalCompositeOperation = 'lighter';
   const lamp = (x, y, r, color, a) => {
-    const gr = c.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, withAlpha(color, a));
-    gr.addColorStop(0.5, withAlpha(color, a * 0.45));
-    gr.addColorStop(1, withAlpha(color, 0));
-    c.fillStyle = gr;
-    c.fillRect(x - r, y - r, r * 2, r * 2);
+    c.globalAlpha = Math.max(0, Math.min(1, a));
+    c.drawImage(halo(color, 0.5, 0.45), x - r, y - r, r * 2, r * 2);
   };
   const h = g.s.hero;
   lamp(h.x, h.y - 4, 84 + Math.sin(g.time * 5) * 2, '#cdeef4', 0.5);
@@ -732,6 +729,36 @@ function bossLine(boss, s) {
   return [name, '#ffb59c'];
 }
 
+// Omple el camí actual de ratlles inclinades. Van en una rajola que es repeteix: així no cal retallar cada zona, que és
+// el que més costava de pintar quan n'hi ha moltes alhora.
+const hatches = new Map();
+function hatch(ctx, gap, x, y, alpha) {
+  const key = ACC.warn.base + gap;
+  let h = hatches.get(key);
+  if (!h) {
+    const n = 64;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = n;
+    const c = cv.getContext('2d');
+    c.strokeStyle = ACC.warn.base;
+    c.lineWidth = (0.5 / gap) * n;
+    c.beginPath();
+    for (const d of [-n, 0, n]) {
+      c.moveTo(d - n, n * 2);
+      c.lineTo(d + n * 2, -n);
+    }
+    c.stroke();
+    h = { p: ctx.createPattern(cv, 'repeat'), k: gap / n };
+    hatches.set(key, h);
+  }
+  h.p.setTransform(new DOMMatrix([h.k, 0, 0, h.k, x, y]));
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.fillStyle = h.p;
+  ctx.fill();
+  ctx.restore();
+}
+
 function zone(ctx, z, time, boil, hot, vis) {
   const pulse = hot ? 0.5 + 0.5 * Math.sin(time * 9) : 0;
   if (z.shape === 'dark') {
@@ -740,16 +767,8 @@ function zone(ctx, z, time, boil, hot, vis) {
     zonePath(ctx, z, 0);
     ctx.fillStyle = withAlpha(ACC.warn.base, (0.1 + 0.05 * Math.sin(time * 6) + pulse * 0.06) * vis);
     ctx.fill();
-    ctx.clip();
     // Ratllat d'esbós, com a les altres zones
-    ctx.strokeStyle = withAlpha(ACC.warn.base, 0.11 * ACC.warn.hatch * vis);
-    ctx.lineWidth = 0.5;
-    ctx.beginPath();
-    for (let d = -RH; d < RW + RH; d += 7) {
-      ctx.moveTo(d, RH);
-      ctx.lineTo(d + RH, 0);
-    }
-    ctx.stroke();
+    hatch(ctx, 7, 0, RH, 0.11 * ACC.warn.hatch * vis);
     if (vis >= 1) {
       ctx.globalAlpha = 0.9;
       ctx.drawImage(icon('heart', 28), RW / 2 - 3.75, 22, 7.5, 7.5);
@@ -783,22 +802,8 @@ function zone(ctx, z, time, boil, hot, vis) {
   ctx.fillStyle = withAlpha(ACC.warn.base, (0.085 + pulse * 0.1) * vis);
   ctx.fill();
   // Ratllat d'esbós a dins
-  ctx.save();
-  ctx.clip();
-  ctx.strokeStyle = withAlpha(ACC.warn.base, 0.1 * ACC.warn.hatch * vis);
-  ctx.lineWidth = 0.5;
   const round = z.shape !== 'band';
-  const R = z.shape === 'ring' ? z.r1 : round ? z.r : z.len;
-  const cx = round ? z.x : z.x + (Math.cos(z.ang) * z.len) / 2;
-  const cy = round ? z.y : z.y + (Math.sin(z.ang) * z.len) / 2;
-  ctx.beginPath();
-  for (let d = -R * 2; d < R * 2; d += 5.5) {
-    ctx.moveTo(cx + d - R, cy + R);
-    ctx.lineTo(cx + d + R, cy - R);
-  }
-  ctx.stroke();
-  ctx.restore();
-  zonePath(ctx, z, boil % BOIL);
+  hatch(ctx, 5.5, round ? z.x : z.x + (Math.cos(z.ang) * z.len) / 2, round ? z.y : z.y + (Math.sin(z.ang) * z.len) / 2, 0.1 * ACC.warn.hatch * vis);
   ctx.setLineDash([3.2, 2.6]);
   ctx.lineDashOffset = -time * 5;
   ctx.lineCap = 'round';

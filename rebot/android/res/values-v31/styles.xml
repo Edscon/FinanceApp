@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 i posteriors posen la seva pròpia pantalla d'inici, amb la icona al mig -->
+<resources>
+    <style name="Joc" parent="Base">
+        <item name="android:windowBackground">@color/fons</item>
+        <item name="android:windowSplashScreenBackground">@color/fons</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_heroi</item>
+    </style>
+</resources>

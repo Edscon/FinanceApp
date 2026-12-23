@@ -3,15 +3,23 @@ package app.rebot.joc;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -82,20 +90,56 @@ public class MainActivity extends Activity {
                 return asset(request.getUrl().getPath());
             }
 
-            // El joc no surt mai de la seva pàgina. (Sense @Override: el mètode és de l'API 24 i es compila amb la 23.)
+            // El joc no surt mai de la seva pàgina
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !HOST.equals(request.getUrl().getHost());
             }
 
+            // Si Android tanca el procés que dibuixa la pàgina (falta de memòria), es torna a crear en lloc de caure.
+            // La partida es reprèn des de l'últim desat, que es fa a cada sala.
             @Override
-            @SuppressWarnings("deprecation")
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return !url.startsWith("https://" + HOST + "/");
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                recreate();
+                return true;
             }
         });
 
-        setContentView(web);
+        setContentView(frame(web));
+        backGesture();
         web.loadUrl(START);
+    }
+
+    /**
+     * El marc del joc. Amb Android 15 i posteriors l'aplicació ocupa tota la pantalla, també darrere de la càmera:
+     * el marc s'aparta d'aquest tros perquè no tapi els cors ni l'or. En versions anteriors ja ho fa el sistema.
+     */
+    private View frame(View game) {
+        FrameLayout box = new FrameLayout(this);
+        box.setBackgroundColor(Color.rgb(11, 11, 14));
+        box.addView(game, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (Build.VERSION.SDK_INT >= 30) {
+            box.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                public WindowInsets onApplyWindowInsets(View v, WindowInsets all) {
+                    Insets cut = all.getInsets(WindowInsets.Type.displayCutout());
+                    v.setPadding(cut.left, cut.top, cut.right, cut.bottom);
+                    return WindowInsets.CONSUMED;
+                }
+            });
+        }
+        return box;
+    }
+
+    /** Des d'Android 13 el gest d'enrere arriba per aquí; des d'Android 16, només per aquí. */
+    private void backGesture() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, new OnBackInvokedCallback() {
+            @Override
+            public void onBackInvoked() {
+                goBack();
+            }
+        });
     }
 
     /** Un fitxer del joc, llegit de dins l'aplicació. */
@@ -129,6 +173,14 @@ public class MainActivity extends Activity {
     /** Pantalla completa, sense barres del sistema. */
     @SuppressWarnings("deprecation")
     private void immersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController bars = getWindow().getInsetsController();
+            if (bars == null) return;
+            bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsets.Type.systemBars());
+            return;
+        }
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -169,9 +221,14 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** El botó «enrere» tanca panells o posa la pausa; des del campament, surt del joc. */
     @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        goBack(); // Android 12 i anteriors
+    }
+
+    /** El botó «enrere» tanca panells o posa la pausa; des del campament, surt del joc. */
+    private void goBack() {
         web.evaluateJavascript("(function(){try{return !!(window.rebotBack&&window.rebotBack())}catch(e){return false}})()", new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String handled) {

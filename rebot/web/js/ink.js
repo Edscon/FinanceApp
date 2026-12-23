@@ -234,13 +234,31 @@ export function stroke(ctx, P, o = {}) {
 export function glow(ctx, x, y, r, color, alpha = 1) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, withAlpha(color, alpha));
-  g.addColorStop(0.35, withAlpha(color, alpha * 0.35));
-  g.addColorStop(1, withAlpha(color, 0));
-  ctx.fillStyle = g;
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  ctx.globalAlpha *= Math.max(0, Math.min(1, alpha));
+  ctx.drawImage(halo(color, 0.35, 0.35), x - r, y - r, r * 2, r * 2);
   ctx.restore();
+}
+
+// Rodona de llum ja pintada: al mig, tota la claror; a `at` del radi, `mid`; a la vora, res.
+// Copiar-la costa molt menys que tornar a calcular el degradat a cada fotograma.
+const halos = new Map();
+export function halo(color, at, mid) {
+  const key = color + at + '/' + mid;
+  let cv = halos.get(key);
+  if (cv) return cv;
+  if (halos.size > 80) halos.clear();
+  const n = 128;
+  cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const c = cv.getContext('2d');
+  const g = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+  g.addColorStop(0, withAlpha(color, 1));
+  g.addColorStop(at, withAlpha(color, mid));
+  g.addColorStop(1, withAlpha(color, 0));
+  c.fillStyle = g;
+  c.fillRect(0, 0, n, n);
+  halos.set(key, cv);
+  return cv;
 }
 
 export function withAlpha(hex, a) {

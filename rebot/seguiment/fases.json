@@ -966,13 +966,30 @@
    "estat": "en_curs",
    "resum": "Deixar-lo a punt per sortir.",
    "fet": [
-    "L'APK es fa i es prova sol a cada versió, i no demana res a internet."
+    "L'APK es fa i es prova sol a cada versió, i no demana res a internet.",
+    "Feta amb les eines oficials i preparada per a Android 16, que és el que demana Google Play des de l'agost de 2026. També es fa el paquet per a la botiga, sense signar.",
+    "Icona que s'adapta a la forma i al color de cada telèfon, i pantalla d'inici amb el Fanaler."
    ],
    "falta": [
     "Prova en telèfons reals: només la pots fer tu, des d'aquí no hi ha telèfon.",
-    "Rendiment mesurat, icona adaptativa i pantalla d'inici.",
+    "Acabar de mesurar el rendiment i provar l'aplicació en un Android 16 emulat.",
     "Clau de signatura definitiva: cal decidir-la amb tu.",
     "Fitxa de botiga: textos i captures."
+   ]
+  },
+  {
+   "nom": "Personatges il·lustrats",
+   "versio": "0.024",
+   "estat": "pendent",
+   "resum": "Substituir els dibuixos dels personatges per les imatges que facis amb ChatGPT.",
+   "fet": [
+    "L'encàrrec és a punt: un prompt i sis fulls amb els 50 dibuixos que calen, numerats."
+   ],
+   "falta": [
+    "Les imatges: les fas tu amb ChatGPT i me les passes. Es poden posar per tandes, començant pels sis herois.",
+    "Retallar-les, igualar-ne la mida i els peus, i comprovar que es veuen bé a la mida del mòbil.",
+    "Que es moguin igual que ara: respirar, estirar-se en llançar, aixafar-se en rebotar i avisar abans d'atacar.",
+    "Que el joc continuï sent lleuger i carregui de pressa."
    ]
   }
  ],
