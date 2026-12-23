@@ -2,7 +2,7 @@
 import { shape, rng } from './ink.js';
 import { icon } from './icons.js';
 import { RELIC, RARITY } from './relics.js';
-import { SPRITES } from './art.js';
+import { SPRITES, PORTRAIT, portrait } from './art.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
 import { gains } from './herois.js';
@@ -288,6 +288,20 @@ function spriteEl(name, size) {
   return cv;
 }
 
+// Retrat il·lustrat d'un heroi com a element; `width` en unitats de pantalla
+function portraitEl(id, width) {
+  const k = (width * unit() * dprOf()) / PORTRAIT.w;
+  const cv = el('canvas', 'pintura');
+  cv.width = Math.round(PORTRAIT.w * k);
+  cv.height = Math.round(PORTRAIT.h * k);
+  cv.style.width = `calc(var(--u) * ${width})`;
+  cv.style.height = `calc(var(--u) * ${Math.round((width * PORTRAIT.h) / PORTRAIT.w)})`;
+  const c = cv.getContext('2d');
+  c.scale(cv.width / PORTRAIT.w, cv.height / PORTRAIT.h);
+  portrait(c, id, 11);
+  return cv;
+}
+
 // ---------- Campament: la pantalla d'entre partides ----------
 
 let camp = null;
@@ -327,7 +341,7 @@ function heroCard(c, id) {
   card.type = 'button';
   frame(card, { fill: picked ? '#22262c' : '#201f26', inner: picked ? '#2f8fa0' : RAR_LINE[0], seed: hash(id) });
   const ic = el('div', 'retrat');
-  ic.append(spriteEl(h.sprite, 62));
+  ic.append(portraitEl(id, 76));
   if (!owned) ic.append(iconEl('lock', 24));
   const tx = el('div', 'tx');
   // El nivell propi de l'heroi: el que ja ha guanyat i el que ve
@@ -712,17 +726,20 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, s
     const up = xp.to.level > xp.from.level;
     head.append(el('span', null, up ? `${xp.name} puja al nivell ${xp.to.level}` : `Experiència de ${xp.name}`), el('b', null, `+${xp.xp}`));
     if (up) setTimeout(() => ex.isConnected && A.play('buy'), 900);
-    ex.append(head, levelRow(xp.to, up || xp.from.need === null ? 0 : xp.from.into / xp.from.need));
+    const col = el('div', 'tx');
+    col.append(head, levelRow(xp.to, up || xp.from.need === null ? 0 : xp.from.into / xp.from.need));
     for (const u of xp.ups) {
       const up = el('p', 'puja');
       up.append(el('b', null, `Nivell ${u.level}: ${u.title}`), u.desc ? ` ${u.desc}` : '');
-      ex.append(up);
+      col.append(up);
     }
     if (!xp.ups.length && xp.next) {
       const nx = el('p', 'seguent');
       nx.append(`Nivell ${xp.next.level}: `, el('b', null, xp.next.title));
-      ex.append(nx);
+      col.append(nx);
     }
+    if (xp.id) ex.append(portraitEl(xp.id, 52));
+    ex.append(col);
     box.append(ex);
   }
   const sp = el('div', 'fila espurnes');

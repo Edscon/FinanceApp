@@ -12,7 +12,7 @@ Dibuix a tinta fet a mà: traç negre fi, ombres amb ratllat, grisos apagats i u
 |---|---|
 | `web/` | El joc: HTML, CSS i mòduls JavaScript sense empaquetar |
 | `web/js/ink.js` | Primitives de dibuix: traç de tinta, farcit pintat, brillantors |
-| `web/js/art.js` | Personatges i objectes |
+| `web/js/art.js` | Personatges i objectes, i el retrat il·lustrat de cada heroi |
 | `web/js/scene.js` | Terra i parets de les sales, temes de cada zona |
 | `web/js/sim.js` | Simulació del combat: físiques, torns i mal. Sense DOM, es pot executar amb Node |
 | `web/js/ai.js`, `data.js`, `rooms.js` | Comportament dels enemics i caps finals, fitxes (enemics, objectes, perills) i generació de sales |
@@ -44,6 +44,7 @@ node tools/equilibri.mjs 60 10                            # informe d'equilibri 
 node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
 tools/regressio.sh                                        # tots els guions de prova, un darrere l'altre (uns 10 minuts)
 node tools/so.cjs                                         # mesura el nivell de cada so i de cada música
+node tools/fitxa.cjs herois herois.png                    # full amb els herois ampliats (o `retrats` per als retrats)
 ```
 
 El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:

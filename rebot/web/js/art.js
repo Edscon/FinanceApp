@@ -26,158 +26,450 @@ const L = 0.62; // gruix del contorn principal
 const D = 0.42; // gruix dels detalls
 
 // ---------- Herois ----------
+// Tots drets i més alts que amples, amb el cap gros i una sola llum pròpia: l'esperit blau.
 
+// Forma amb l'interior treballat: farcit, després el que dibuixi `inner` (retallat a la forma) i, al final, el contorn
+function form(c, P, o, inner) {
+  const pts = curve(P, true, o.step || 0.8);
+  paint(c, pts, { hatch: 0, ...o });
+  if (inner) {
+    c.save();
+    trace(c, pts, true);
+    c.clip();
+    inner();
+    c.restore();
+  }
+  if (o.line !== 0) ink(c, pts, { w: o.line || L, seed: o.seed, closed: true, amp: o.amp });
+  return pts;
+}
+// Ombra plana (cel shading) i llum de vora; es fan servir dins de `form`
+function dark(c, S, a = 0.26) {
+  c.fillStyle = `rgba(12,9,18,${a})`;
+  trace(c, curve(S, true), true);
+  c.fill();
+}
+function lit(c, E, color, w = 1.2, a = 0.55) {
+  c.save();
+  c.globalAlpha = a;
+  c.strokeStyle = color;
+  c.lineWidth = w;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  trace(c, curve(E, false), false);
+  c.stroke();
+  c.restore();
+}
+// Ratlles d'ombra fetes a mà, totes en la mateixa direcció
+function hatch(c, x, y, n, len, s, gap = 0.95, a = 0.5) {
+  for (let i = 0; i < n; i++) stroke(c, [[x + i * gap, y + i * 0.3], [x + i * gap - len * 0.5, y + i * 0.3 + len]], { w: 0.3, seed: s + i, alpha: a, taper: false });
+}
+// Ulls dels herois: una ametlla de llum inclinada cap al nas (mirada seriosa), amb el cor blanc
+function eyes(c, x1, y1, x2, y2, r = 0.62, tilt = 0.3) {
+  ember(c, x1, y1, r, PAL.spirit, { hot: PAL.spiritHot, slit: 0.62, tilt, halo: 3.4 });
+  ember(c, x2, y2, r, PAL.spirit, { hot: PAL.spiritHot, slit: 0.62, tilt: -tilt, halo: 3.4 });
+}
+// Ull mig cluc: la parpella tapa la part de dalt de la llum (mirada de murri, o d'ull tocat)
+function lidEye(c, x, y, r, s, cut = 0.25, slope = 0) {
+  glow(c, x, y + r * 0.2, r * 2.7, PAL.spirit, 0.5);
+  c.save();
+  c.translate(x, y);
+  c.rotate(slope);
+  c.beginPath();
+  c.rect(-r * 2, -r * cut, r * 4, r * 3);
+  c.clip();
+  c.fillStyle = PAL.spirit;
+  c.beginPath();
+  c.ellipse(0, 0, r, r * 0.78, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = PAL.spiritHot;
+  c.beginPath();
+  c.ellipse(-r * 0.1, r * 0.14, r * 0.5, r * 0.38, 0, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+  const dx = Math.cos(slope) * r * 1.5;
+  const dy = Math.sin(slope) * r * 1.5;
+  const lx = x + Math.sin(slope) * r * cut;
+  const ly = y - Math.cos(slope) * r * cut;
+  stroke(c, [[lx - dx, ly - dy], [lx + dx, ly + dy]], { w: 0.62, seed: s, taper: false });
+}
+// Guspires de llum que s'enlairen o cauen; canvien de lloc d'un fotograma a l'altre
+function motes(c, s, list) {
+  list.forEach(([x, y, r], i) => {
+    const k = (s + i) % 3;
+    ember(c, x + (k - 1) * 0.25, y - k * 0.45, r, PAL.spirit, { hot: PAL.spiritHot, halo: 4 });
+  });
+}
+// Flama viva: una llàgrima de llum amb el cor blanc
+function flame(c, x, y, h, color, hot) {
+  const drop = (k) => {
+    const w = h * 0.4 * k;
+    const t = h * k;
+    c.beginPath();
+    c.moveTo(x, y - t);
+    c.bezierCurveTo(x + w * 0.5, y - t * 0.55, x + w * 1.25, y - t * 0.1, x + w * 0.55, y + t * 0.3);
+    c.bezierCurveTo(x + w * 0.2, y + t * 0.48, x - w * 0.5, y + t * 0.44, x - w * 0.75, y + t * 0.2);
+    c.bezierCurveTo(x - w * 1.2, y - t * 0.2, x - w * 0.2, y - t * 0.5, x, y - t);
+    c.fill();
+  };
+  glow(c, x, y, h * 2.4, color, 0.6);
+  c.fillStyle = color;
+  drop(1);
+  c.fillStyle = hot;
+  drop(0.55);
+}
+
+// Fanaler: encaputxat petit, amb un fanal de flama viva penjat d'un bastó tort
 function fanaler(c, s) {
-  // Bastó amb fanal (darrere del cos)
-  const pal = [[6.2, 0.2], [7.2, -7], [8.3, -15.2], [10.2, -16.6], [11.4, -15.2], [10.9, -13.6]];
-  stroke(c, pal, { w: 2.1, seed: s + 1, taper: false });
-  stroke(c, pal, { w: 1, seed: s + 1, color: '#a07a58', taper: false });
-  glow(c, 10.9, -11.1, 9, PAL.spirit, 0.55);
-  shape(c, [[9.5, -13.4, 1], [12.3, -13.4, 1], [12.1, -9.2, 1], [9.7, -9.2, 1]], { fill: '#2c3440', line: D, seed: s + 3, shade: 0.2, brush: 0 });
-  ember(c, 10.9, -11.2, 0.95, PAL.spirit, { hot: PAL.spiritHot, slit: 1.35, halo: 3 });
-  // Capa i caputxa: una sola silueta en forma de llàgrima
-  shape(
+  const CAPA = '#b9b2a4';
+  const LLUM = PAL.spirit;
+  // Bastó amb el ganxo
+  const pal = [[8, 0.4], [8.4, -6], [8, -12.5], [8.6, -18.8], [10.3, -21.6], [12.4, -21.4], [13.1, -19.8]];
+  stroke(c, pal, { w: 2, seed: s + 1, taper: false });
+  stroke(c, pal, { w: 0.95, seed: s + 1, color: '#8d6a4e', taper: false });
+  stroke(c, [[8.05, -4.4], [8.75, -4]], { w: 0.4, seed: s + 30, taper: false, alpha: 0.7 });
+  stroke(c, [[7.75, -14.6], [8.5, -14.2]], { w: 0.4, seed: s + 31, taper: false, alpha: 0.7 });
+  // Fanal: claror, raigs, gàbia i flama
+  glow(c, 13.1, -15, 13, LLUM, 0.4);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.strokeStyle = withAlpha(LLUM, 0.2);
+  c.lineCap = 'round';
+  c.lineWidth = 0.35;
+  for (const a of [-2.6, -2.05, -0.5, 0.15, 0.85, 2.3, 2.95]) {
+    c.beginPath();
+    c.moveTo(13.1 + Math.cos(a) * 4.2, -15 + Math.sin(a) * 4.2);
+    c.lineTo(13.1 + Math.cos(a) * 7.4, -15 + Math.sin(a) * 7.4);
+    c.stroke();
+  }
+  c.restore();
+  stroke(c, [[13.1, -19.8], [13.1, -18.7]], { w: 0.5, seed: s + 2, taper: false });
+  shape(c, [[10.8, -17.5, 1], [13.1, -19.1, 1], [15.4, -17.5, 1]], { fill: '#3d414e', line: D, seed: s + 3, shade: 0.25, light: 0.2, hatch: 0 });
+  shape(c, [[11.4, -17.5, 1], [14.8, -17.5, 1], [15.1, -12.7, 1], [11.1, -12.7, 1]], { fill: '#12303a', line: D, seed: s + 4, shade: 0, light: 0, hatch: 0 });
+  glow(c, 13.1, -14.8, 3.6, LLUM, 0.85);
+  flame(c, 13.1, -14.5, 2.2 * (1 + ((s % 3) - 1) * 0.1), LLUM, PAL.spiritHot); // la flama tremola d'un fotograma a l'altre
+  stroke(c, [[11.25, -17.5], [11.05, -12.7]], { w: 0.42, seed: s + 5, taper: false });
+  stroke(c, [[14.95, -17.5], [15.15, -12.7]], { w: 0.42, seed: s + 6, taper: false });
+  shape(c, [[10.6, -12.8, 1], [15.6, -12.8, 1], [15, -11.7, 1], [11.2, -11.7, 1]], { fill: '#3d414e', line: D, seed: s + 7, shade: 0.3, hatch: 0 });
+  motes(c, s, [[16.2, -21, 0.22], [10.6, -22.8, 0.17], [17.6, -17.6, 0.15]]);
+  // Botes
+  shape(c, oval(-2.5, -0.2, 2, 1.15, s + 8, 0.05, 8), { fill: '#2b2931', line: D, seed: s + 8, shade: 0.3, hatch: 0 });
+  shape(c, oval(2.7, -0.2, 2, 1.15, s + 9, 0.05, 8), { fill: '#2b2931', line: D, seed: s + 9, shade: 0.3, hatch: 0 });
+  // Capa: una campana curta, amb la vora ondulada
+  form(
     c,
-    [
-      [-5.6, 0.5, 1], [-3.7, -0.9], [-2.2, 0.8, 1], [-0.4, -0.7], [1.3, 0.9, 1], [3.1, -0.8], [5.3, 0.6, 1],
-      [5.7, -4], [5.2, -8], [5.9, -11.2], [4.7, -14.6], [1.4, -16.6], [-3.9, -19.8, 1],
-      [-4.3, -15.4], [-6.3, -11.4], [-5.7, -7], [-6.1, -3.4],
-    ],
-    { fill: PAL.pale, line: L, seed: s + 4, shade: 0.5, light: 0.22, brush: 7 },
+    [[-5.9, -0.7, 1], [-4.4, -1.7], [-2.9, -0.6, 1], [-1.4, -1.7], [0.1, -0.6, 1], [1.6, -1.7], [3.1, -0.6, 1], [4.6, -1.7], [6, -0.7, 1], [5.7, -4.6], [4.9, -8.6], [3.6, -10.8], [-3.6, -10.8], [-4.9, -8.6], [-5.8, -4.6]],
+    { fill: CAPA, line: L, seed: s + 10, shade: 0.3, light: 0.08 },
+    () => {
+      dark(c, [[-7, -12], [-2.2, -12], [-3, -6], [-2.2, 0.6], [-7, 0.6]], 0.24);
+      dark(c, [[-7, -12], [7, -12], [7, -8.2], [0, -6.6], [-7, -8.2]], 0.3);
+      lit(c, [[5.2, -8.6], [5.9, -4.6], [6.1, -0.9]], LLUM, 1.5, 0.5);
+    },
   );
-  // Plecs de la capa
-  stroke(c, [[-3.2, -6.5], [-3.6, -3.4], [-3.2, -1.2]], { w: 0.5, seed: s + 5, alpha: 0.75 });
-  stroke(c, [[2.6, -5.8], [3, -3], [2.7, -1]], { w: 0.5, seed: s + 6, alpha: 0.75 });
-  stroke(c, [[-4.8, -7.6], [-0.5, -6.6], [4.9, -7.4]], { w: 0.75, seed: s + 7, color: PAL.rust, taper: false });
-  // Obertura de la cara i ulls
-  shape(c, oval(1.7, -10.4, 3.7, 3.3, s + 8, 0.06), { fill: PAL.pit, line: D, seed: s + 8, shade: 0, light: 0, brush: 0 });
-  ember(c, 0.5, -10.4, 0.58, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  ember(c, 3.2, -10.4, 0.58, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  // Maneta que agafa el bastó
-  shape(c, oval(6.6, -5.6, 1.25, 1.1, s + 9, 0.08, 7), { fill: PAL.pale, line: D, seed: s + 9, shade: 0.3, brush: 0 });
+  stroke(c, [[-3, -6.4], [-3.5, -3.6], [-3, -1.6]], { w: 0.45, seed: s + 11, alpha: 0.7 });
+  stroke(c, [[0.2, -6], [0, -3.4], [0.2, -1.4]], { w: 0.4, seed: s + 12, alpha: 0.55 });
+  stroke(c, [[3.2, -6.2], [3.6, -3.6], [3.1, -1.6]], { w: 0.45, seed: s + 13, alpha: 0.7 });
+  hatch(c, -5, -5.2, 3, 2.2, s + 40);
+  // Bandolera i sarró
+  stroke(c, [[-4.6, -9.4], [0.4, -6.2], [4.2, -4.2]], { w: 1.25, seed: s + 14, taper: false });
+  stroke(c, [[-4.6, -9.4], [0.4, -6.2], [4.2, -4.2]], { w: 0.6, seed: s + 14, color: '#7b5a45', taper: false });
+  shape(c, [[2.6, -5.2, 1], [5.6, -4.6, 1], [5.4, -1.9], [2.6, -2.4]], { fill: '#7b5a45', line: D, seed: s + 15, shade: 0.35, hatch: 0 });
+  stroke(c, [[2.7, -4], [4.2, -3.3], [5.5, -3.7]], { w: 0.35, seed: s + 16, taper: false, alpha: 0.8 });
+  shape(c, oval(4.1, -3.2, 0.42, 0.42, s + 17, 0.04, 6), { fill: PAL.gold, line: 0.25, seed: s + 17, shade: 0.1, hatch: 0 });
+  // Màniga i guant al bastó
+  shape(c, [[4.4, -10.2], [9, -9.5, 1], [8.6, -6.9, 1], [4.8, -7]], { fill: CAPA, line: D, seed: s + 18, shade: 0.4, hatch: 0 });
+  shape(c, oval(8.3, -8.3, 1.5, 1.45, s + 19, 0.06, 8), { fill: '#34313b', line: D, seed: s + 19, shade: 0.25, light: 0.2, hatch: 0 });
+  // Esclavina fosca, cosida, amb un fermall
+  form(
+    c,
+    [[-6.6, -11.6], [-6.9, -8.5], [-3.6, -7.2], [0.2, -6.9], [3.9, -7.3], [6.9, -8.7], [6.5, -11.6]],
+    { fill: '#7f7a73', line: D, seed: s + 20, shade: 0.35, light: 0.05 },
+    () => {
+      dark(c, [[-8, -12], [8, -12], [8, -9.9], [0, -9.2], [-8, -9.9]], 0.3);
+      lit(c, [[6.4, -11.4], [6.8, -8.7], [4, -7.4]], LLUM, 1.2, 0.4);
+    },
+  );
+  for (let i = 0; i < 7; i++) {
+    const x = -5.2 + i * 1.75;
+    const y = -7.9 + Math.abs(i - 3) * 0.33 * -1 + 0.5;
+    stroke(c, [[x, y], [x + 0.75, y + 0.05]], { w: 0.3, seed: s + 21 + i, color: '#d9d2c2', taper: false, alpha: 0.85 });
+  }
+  shape(c, oval(3.2, -9.3, 0.85, 0.85, s + 28, 0.05, 7), { fill: PAL.rust, line: 0.3, seed: s + 28, shade: 0.25, light: 0.35, hatch: 0 });
+  // Caputxa: grossa i rodona, amb la punta caiguda enrere
+  form(
+    c,
+    [[-7, -11.2], [-7.7, -15.4], [-6.7, -19.6], [-7.5, -23], [-9.6, -26.4, 1], [-5.4, -25.1], [-1.5, -24.3], [2.6, -22.9], [5.8, -20.3], [7.5, -16.8], [7.5, -13.4], [6.4, -10.8], [2.5, -9.8], [-2.5, -9.8]],
+    { fill: '#cdc6b6', line: L, seed: s + 32, shade: 0.28, light: 0.14 },
+    () => {
+      dark(c, [[-11, -28], [-4.6, -28], [-5.4, -22], [-5.2, -16], [-3.6, -9], [-11, -9]], 0.22);
+      dark(c, [[-8, -12.6], [8, -12.6], [8, -9], [-8, -9]], 0.16);
+      lit(c, [[4.6, -21.4], [7.3, -16.9], [7.4, -13.4], [6.3, -11]], LLUM, 1.6, 0.6);
+    },
+  );
+  stroke(c, [[-8.4, -25.6], [-4.4, -23.9], [-0.6, -22.4], [1.2, -20.6]], { w: 0.4, seed: s + 33, alpha: 0.55 });
+  hatch(c, -6.4, -18.6, 3, 2.4, s + 44);
+  // Un pedaç cosit
+  shape(c, [[-5.3, -15.2, 1], [-3.2, -15.6, 1], [-2.9, -13.5, 1], [-5, -13.1, 1]], { fill: '#a39c8f', line: 0.3, seed: s + 34, shade: 0.2, hatch: 0 });
+  stroke(c, [[-5.6, -14.4], [-4.9, -14.3]], { w: 0.28, seed: s + 35, taper: false });
+  stroke(c, [[-3.4, -12.9], [-3.3, -13.6]], { w: 0.28, seed: s + 36, taper: false });
+  stroke(c, [[-4.4, -15.9], [-4.3, -15.2]], { w: 0.28, seed: s + 37, taper: false });
+  // La cara, sempre a l'ombra, amb el folre de la caputxa a la vora
+  form(c, oval(1.4, -15.5, 4.4, 4, s + 38, 0.04, 12), { fill: PAL.pit, line: D * 1.1, seed: s + 38, shade: 0, light: 0 }, () => {
+    lit(c, [[-2.6, -18.2], [-3.1, -15.4], [-2.4, -12.8]], '#4a4753', 1.5, 0.9);
+    lit(c, [[5.2, -17.2], [5.9, -15.2], [5.2, -13.2]], LLUM, 1, 0.3);
+  });
+  eyes(c, -0.3, -15.4, 3.2, -15.3, 0.86, 0.3);
 }
 
 function fanalerBola(c, s) {
   // Forma de bola: la capa enrotllada amb la punta de la caputxa fent de cua
-  shape(c, [[-4.6, -9.6], [-8.6, -12.4, 1], [-6, -6.4]], { fill: PAL.pale, line: L, seed: s + 1, shade: 0.5, brush: 2 });
-  shape(c, oval(0, -6.2, 6.2, 6.2, s + 2, 0.035, 12), { fill: PAL.pale, line: L, seed: s + 2, shade: 0.52, light: 0.24, brush: 7 });
-  stroke(c, [[-3.8, -3.2], [-1.6, -1.6], [1.6, -1.5], [3.9, -3.4], [4.4, -6.2], [3.2, -8.8]], { w: 0.55, seed: s + 3, alpha: 0.8 });
-  stroke(c, [[-4.9, -6.4], [-0.4, -5.4], [4.6, -6.6]], { w: 0.7, seed: s + 4, color: PAL.rust, taper: false });
-  shape(c, oval(1.8, -8.2, 3.2, 2.5, s + 5, 0.06), { fill: PAL.pit, line: D, seed: s + 5, shade: 0, light: 0, brush: 0 });
-  ember(c, 0.8, -8.2, 0.54, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  ember(c, 3.1, -8.2, 0.54, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  shape(c, [[-4.4, -9.8], [-9.2, -12.8, 1], [-6, -6.4]], { fill: '#cdc6b6', line: L, seed: s + 1, shade: 0.5, hatch: 0 });
+  form(c, oval(0, -6.2, 6.2, 6.2, s + 2, 0.03, 14), { fill: '#cdc6b6', line: L, seed: s + 2, shade: 0.3, light: 0.16 }, () => {
+    dark(c, [[-7, -1], [-5.4, -4.6], [0, -2.6], [5.4, -4.6], [7, -1], [7, 1], [-7, 1]], 0.26);
+    lit(c, [[3.6, -11], [6, -7.6], [5.8, -4]], PAL.spirit, 1.3, 0.45);
+  });
+  form(c, [[-5.8, -7.4], [-1, -5.6], [4.6, -6.4], [6, -4.2, 1], [1.2, -3.1], [-4.8, -4.5, 1]], { fill: '#7f7a73', line: D, seed: s + 4, shade: 0.35 });
+  stroke(c, [[-3.8, -2.6], [-1.6, -1.2], [1.6, -1.1], [3.9, -2.8]], { w: 0.5, seed: s + 3, alpha: 0.7 });
+  shape(c, oval(1.8, -8.7, 3.3, 2.5, s + 5, 0.05), { fill: PAL.pit, line: D, seed: s + 5, shade: 0, light: 0, hatch: 0 });
+  eyes(c, 0.6, -8.7, 3, -8.6, 0.62);
 }
 
-// Guilla: una guineu petita i ràpida
-const FOX = '#a8705a';
+// Guilla: una guineu dreta, de cap gros i cua alta, amb un ponxo curt
+const FOX = '#b06f50';
+const FOX2 = '#c98862';
+const SOCK = '#33282b';
+const TEAL = '#3b8795';
 function guilla(c, s) {
-  // Cua
-  shape(c, [[-3, -1.6], [-7.6, -2.4], [-10.8, -6.4], [-10.6, -11.6], [-7.6, -15, 1], [-5.4, -10.6], [-4.2, -5.6]], { fill: FOX, line: L, seed: s + 1, shade: 0.5, light: 0.15, brush: 5 });
-  shape(c, [[-10.4, -11.4], [-7.6, -15, 1], [-6.2, -11.6], [-8.2, -10]], { fill: PAL.bone, line: D, seed: s + 2, shade: 0.25, brush: 0 });
-  // Cos
-  shape(c, [[-4.4, 0.6], [-5, -4], [-3.8, -8.6], [0.4, -9.6], [4.2, -8.4], [5, -4], [4.4, 0.6], [1.6, 1.1], [-1.6, 1.1]], { fill: FOX, line: L, seed: s + 3, shade: 0.5, light: 0.18, brush: 6 });
-  shape(c, [[-1.4, -7.8], [2.8, -8], [3.6, -3.6], [1.2, -0.4], [-1, -3]], { fill: PAL.bone, line: 0.45, seed: s + 4, shade: 0.25, brush: 2 });
-  stroke(c, [[-2.2, -0.4], [-2.4, 1]], { w: 0.8, seed: s + 5 });
-  stroke(c, [[2.4, -0.4], [2.8, 1]], { w: 0.8, seed: s + 6 });
-  // Orelles
-  shape(c, [[-4.8, -15], [-5.6, -21.6, 1], [-1.2, -17.2]], { fill: FOX, line: L * 0.9, seed: s + 7, shade: 0.4, brush: 1 });
-  shape(c, [[2, -17.2], [4.8, -22.2, 1], [6.4, -15.2]], { fill: FOX, line: L * 0.9, seed: s + 8, shade: 0.4, brush: 1 });
-  shape(c, [[-4.4, -16.4], [-4.9, -19.6, 1], [-2.8, -17.4]], { fill: PAL.shade, line: 0, shade: 0, light: 0, brush: 0 });
-  shape(c, [[3.2, -17.4], [4.7, -20.2, 1], [5.4, -16.4]], { fill: PAL.shade, line: 0, shade: 0, light: 0, brush: 0 });
-  // Cap amb galtes
-  shape(c, [[-6.6, -11.4], [-5.2, -15.6], [-1, -17.6], [3.6, -17.2], [6.8, -14.4], [7.6, -11.2], [4.6, -8.6], [0.4, -8], [-4.2, -8.8]], { fill: '#bb7854', line: L, seed: s + 9, shade: 0.5, light: 0.22, brush: 6 });
-  // Musell
-  shape(c, [[1.2, -12], [6.4, -12.4], [8.8, -10.6, 1], [5.2, -8.5], [1, -8.8]], { fill: PAL.bone, line: 0.5, seed: s + 10, shade: 0.2, brush: 1 });
-  shape(c, oval(8.3, -10.8, 0.75, 0.65, s + 11, 0.05, 6), { fill: PAL.ink, line: 0, shade: 0, light: 0, brush: 0 });
-  ember(c, 0.4, -13.2, 0.64, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  ember(c, 4.4, -13.4, 0.64, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  // Mocador
-  stroke(c, [[-4.2, -8.8], [0.2, -7.6], [4.6, -8.4]], { w: 1.2, seed: s + 12, color: '#3f8f9c', taper: false });
-  shape(c, [[-3.8, -8.6], [-6.4, -6.4, 1], [-4.2, -5.6]], { fill: '#3f8f9c', line: D, seed: s + 13, shade: 0.3, brush: 0 });
+  // Foc follet a la punta de la cua: la llum pròpia de la Guilla
+  flame(c, -9.5, -25.3, 3.1 * (1 + ((s % 3) - 1) * 0.1), PAL.spirit, PAL.spiritHot);
+  motes(c, s, [[-13.2, -27.6, 0.2], [-6.4, -29.4, 0.17]]);
+  // Cua: puja per darrere fins a l'altura del cap, amb la punta clara
+  form(
+    c,
+    [[-2.4, -2.6], [-6.8, -1.5], [-10.8, -4.4], [-12.5, -9.4], [-12.2, -14.8], [-11.2, -19.4], [-9.3, -23, 1], [-7.7, -18], [-7.3, -13], [-6, -8], [-3.4, -5.2]],
+    { fill: FOX, line: L, seed: s + 1, shade: 0.3, light: 0.1 },
+    () => {
+      dark(c, [[-13, -1], [-10.4, -6.4], [-8.2, -3.8], [-3, -4.4], [-2, 0], [-13, 0]], 0.26);
+      c.fillStyle = PAL.bone;
+      trace(c, curve([[-14, -15.4], [-11.6, -17.4], [-9.8, -15.8], [-7.8, -17.8], [-6.4, -24], [-14, -24]], true), true);
+      c.fill();
+      lit(c, [[-12.4, -14.6], [-11.4, -19.4], [-9.6, -22.8]], PAL.spirit, 1.5, 0.55);
+      lit(c, [[-7.6, -18.2], [-8.6, -21], [-9.2, -22.8]], PAL.spirit, 1.1, 0.4);
+    },
+  );
+  stroke(c, [[-10.6, -8], [-8.6, -6.6], [-6.4, -7.2]], { w: 0.4, seed: s + 2, alpha: 0.55 });
+  stroke(c, [[-11, -12], [-9.2, -11], [-7.6, -11.6]], { w: 0.4, seed: s + 3, alpha: 0.55 });
+  // Peus foscos
+  shape(c, oval(-2.2, -0.2, 2, 1.15, s + 4, 0.05, 8), { fill: SOCK, line: D, seed: s + 4, shade: 0.3, hatch: 0 });
+  shape(c, oval(2.9, -0.2, 2, 1.15, s + 5, 0.05, 8), { fill: SOCK, line: D, seed: s + 5, shade: 0.3, hatch: 0 });
+  // Ponxo curt, amb la vora en punta i una sanefa
+  form(
+    c,
+    [[-5.2, -1.6, 1], [-5.3, -5.4], [-3.8, -9.4], [0, -10.6], [4, -9.4], [5.6, -5.4], [5.4, -1.6, 1], [2.8, -2.6], [0.1, -0.7, 1], [-2.6, -2.6]],
+    { fill: TEAL, line: L, seed: s + 6, shade: 0.3, light: 0.1 },
+    () => {
+      dark(c, [[-6, -11], [6, -11], [6, -8], [0, -6.4], [-6, -8]], 0.3);
+      dark(c, [[-6, -11], [-2.6, -11], [-3.2, -5], [-2.4, 0], [-6, 0]], 0.2);
+      lit(c, [[-5, -3.4], [-2.7, -4.2], [0.1, -2.5], [2.8, -4.2], [5.2, -3.4]], '#9fd6dc', 0.55, 0.75);
+    },
+  );
+  stroke(c, [[1.4, -7.2], [1.8, -4.8]], { w: 0.4, seed: s + 7, alpha: 0.55 });
+  // Pota que treu el cap
+  shape(c, oval(5.2, -5.2, 1.35, 1.25, s + 8, 0.06, 7), { fill: SOCK, line: D, seed: s + 8, shade: 0.25, hatch: 0 });
+  // Orelles grosses
+  for (const [P, Q, k] of [
+    [[[-6.2, -18.2], [-7.4, -26.2, 1], [-1.4, -21.6]], [[-5.6, -19.6], [-6.5, -24.2, 1], [-3, -21.4]], 9],
+    [[[2.4, -21.8], [6.2, -27, 1], [7.8, -18.6]], [[3.8, -21.6], [6, -25, 1], [6.8, -20]], 10],
+  ]) {
+    shape(c, P, { fill: FOX, line: L * 0.95, seed: s + k, shade: 0.35, hatch: 0 });
+    shape(c, Q, { fill: '#3a2a2c', line: 0, shade: 0, light: 0, hatch: 0 });
+  }
+  // Cap ample, amb les galtes en punta i la màscara clara
+  form(
+    c,
+    [[-8.6, -11.4, 1], [-7, -14.4], [-6.6, -18], [-3, -21.3], [1.6, -21.7], [5.6, -19.6], [7.6, -16.2], [10, -13.6, 1], [7.4, -11.2], [3.8, -9.5], [-1, -9.3], [-4.8, -10.2]],
+    { fill: FOX2, line: L, seed: s + 11, shade: 0.26, light: 0.16 },
+    () => {
+      c.fillStyle = PAL.bone;
+      trace(c, curve([[-9.4, -11.6], [-5.2, -13.4], [-1.2, -12.2], [1.6, -14.2], [4.8, -15], [10.4, -13.8], [10, -8], [-9.4, -8]], true), true);
+      c.fill();
+      dark(c, [[-10, -8.6], [-4, -11.6], [2, -11], [8, -12.2], [11, -11], [11, -8], [-10, -8]], 0.2);
+      dark(c, [[-9.4, -22], [-5.2, -22], [-5.6, -16], [-6.4, -11], [-9.4, -11]], 0.16);
+    },
+  );
+  stroke(c, [[-0.8, -20.6], [-0.2, -19.2]], { w: 0.4, seed: s + 12, alpha: 0.5 });
+  stroke(c, [[0.6, -20.8], [1, -19.5]], { w: 0.4, seed: s + 13, alpha: 0.5 });
+  // Nas, boca i celles
+  shape(c, oval(9.6, -13.7, 0.8, 0.7, s + 14, 0.04, 7), { fill: PAL.ink, line: 0, shade: 0, light: 0, hatch: 0 });
+  stroke(c, [[9, -12.8], [7.6, -11.9], [6.2, -12]], { w: 0.4, seed: s + 15, alpha: 0.85 });
+  shape(c, [[6.9, -12, 1], [7.8, -12.1, 1], [7.4, -10.8, 1]], { fill: '#fffaf0', line: 0.28, seed: s + 16, shade: 0, light: 0, hatch: 0 });
+  // Mirada de murri: els ulls mig clucs sota la parpella
+  lidEye(c, 0.1, -15.2, 1.05, s + 17, 0.22, 0.13);
+  lidEye(c, 4.9, -15.4, 1.05, s + 21, 0.22, -0.13);
+  // Mocador al coll, amb el nus i les puntes al vent
+  shape(c, [[-3.6, -10.6], [-6.8, -11.4], [-9.8, -10, 1], [-7, -9.4], [-8.6, -7.6, 1], [-4, -8.6]], { fill: '#2f6e7b', line: D, seed: s + 18, shade: 0.3, hatch: 0 });
+  shape(c, oval(-3.4, -9.7, 1.15, 1.05, s + 19, 0.06, 7), { fill: TEAL, line: D, seed: s + 19, shade: 0.25, light: 0.2, hatch: 0 });
 }
 
 function guillaBola(c, s) {
-  shape(c, oval(0, -6.2, 6, 6, s + 1, 0.04, 12), { fill: FOX, line: L, seed: s + 1, shade: 0.52, light: 0.22, brush: 7 });
+  form(c, oval(0, -6.2, 6, 6, s + 1, 0.03, 14), { fill: FOX, line: L, seed: s + 1, shade: 0.3, light: 0.16 }, () => {
+    dark(c, [[-7, -1], [-5.4, -4.6], [0, -2.8], [5.4, -4.6], [7, -1], [7, 1], [-7, 1]], 0.24);
+  });
   // Cua que l'envolta, amb la punta blanca
-  shape(c, [[-5.6, -3.6], [-2, -1.2], [2.6, -1], [5.6, -3.4], [6.2, -6.6, 1], [3.8, -4.6], [0.4, -3.4], [-3.6, -4.4]], { fill: '#bb7854', line: D, seed: s + 2, shade: 0.4, brush: 2 });
-  shape(c, [[4.4, -4.2], [6.2, -6.6, 1], [5.9, -3.6]], { fill: PAL.bone, line: 0.4, seed: s + 3, shade: 0.2, brush: 0 });
-  shape(c, [[-4.2, -10.4], [-5.4, -13.8, 1], [-1.8, -11.6]], { fill: FOX, line: D, seed: s + 4, shade: 0.4, brush: 0 });
-  shape(c, [[1.4, -11.8], [4, -14.2, 1], [4.6, -10.2]], { fill: FOX, line: D, seed: s + 5, shade: 0.4, brush: 0 });
-  ember(c, -0.6, -8, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  ember(c, 2.6, -8, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  shape(c, [[-5.6, -3.6], [-2, -1.2], [2.6, -1], [5.6, -3.4], [6.2, -6.6, 1], [3.8, -4.6], [0.4, -3.4], [-3.6, -4.4]], { fill: FOX2, line: D, seed: s + 2, shade: 0.35, hatch: 0 });
+  flame(c, 6.9, -7.9, 1.7, PAL.spirit, PAL.spiritHot);
+  shape(c, [[4.4, -4.2], [6.2, -6.6, 1], [5.9, -3.6]], { fill: PAL.bone, line: 0.4, seed: s + 3, shade: 0.2, hatch: 0 });
+  shape(c, [[-4.2, -10.4], [-5.6, -14.4, 1], [-1.8, -11.6]], { fill: FOX, line: D, seed: s + 4, shade: 0.4, hatch: 0 });
+  shape(c, [[1.4, -11.8], [4.2, -14.8, 1], [4.6, -10.2]], { fill: FOX, line: D, seed: s + 5, shade: 0.4, hatch: 0 });
+  shape(c, [[-4.9, -8.6], [-8.8, -9.8, 1], [-5.6, -6.2]], { fill: TEAL, line: D, seed: s + 6, shade: 0.3, hatch: 0 });
+  lidEye(c, -0.6, -8, 0.78, s + 7, 0.22, 0.13);
+  lidEye(c, 2.6, -8, 0.78, s + 8, 0.22, -0.13);
 }
 
-// Arna: lleugera, amb ales de pols
+// Arna: les ales plegades li fan de capa; coll de pèl, cap rodó i antenes de ploma
 const WING = '#8f8aa2';
+const WING2 = '#5d5870';
 function arna(c, s) {
+  // Antenes: llargues, cap amunt i enfora
   for (const k of [-1, 1]) {
-    // Ales de dalt i de baix
-    shape(c, [[1.4 * k, -9.4], [5.6 * k, -17.4], [11.4 * k, -16.2], [12.8 * k, -10.6], [8.8 * k, -6.6], [2.6 * k, -5.8]], { fill: WING, line: L, seed: s + 1 + k, shade: 0.5, light: 0.2, brush: 5 });
-    shape(c, [[2 * k, -5.6], [8.2 * k, -5.8], [9.6 * k, -1.8, 1], [5.4 * k, -0.2], [1.8 * k, -2]], { fill: '#746f86', line: L * 0.9, seed: s + 3 + k, shade: 0.45, brush: 3 });
-    // Ull de l'ala
-    shape(c, oval(8 * k, -12, 2.1, 2.1, s + 5 + k, 0.05, 9), { fill: '#2a2832', line: D, seed: s + 5 + k, shade: 0, light: 0, brush: 0 });
-    shape(c, oval(8 * k, -12, 1, 1, s + 7 + k, 0.05, 7), { fill: '#3f8f9c', line: 0, shade: 0, light: 0.3, brush: 0 });
-    stroke(c, [[2.6 * k, -9], [6.4 * k, -14.6], [9.8 * k, -15.4]], { w: 0.4, seed: s + 9 + k, alpha: 0.6 });
-    // Antenes plomoses
-    stroke(c, [[1.2 * k, -15.4], [2.6 * k, -19.4], [5.2 * k, -21.4]], { w: 0.8, seed: s + 11 + k });
-    for (let i = 0; i < 3; i++) stroke(c, [[(2.2 + i * 0.9) * k, -18.2 - i * 0.95], [(3.4 + i * 0.9) * k, -17.4 - i * 0.9]], { w: 0.4, seed: s + 13 + i + k, taper: false });
+    stroke(c, [[1.6 * k, -20.4], [3.2 * k, -24], [6 * k, -26.6], [8.4 * k, -26.2]], { w: 0.85, seed: s + 11 + k });
+    for (let i = 0; i < 5; i++) stroke(c, [[(2.5 + i * 1.05) * k, -22.4 - i * 0.95], [(3.9 + i * 1.05) * k, -21.6 - i * 0.85]], { w: 0.36, seed: s + 13 + i + k, taper: false });
   }
-  // Cos pelut
-  shape(c, oval(0, -5.6, 3.9, 5.8, s + 20, 0.1, 12), { fill: PAL.pale, line: L, seed: s + 20, shade: 0.5, light: 0.2, brush: 5 });
-  stroke(c, [[-2.4, -4], [0, -3.2], [2.4, -4]], { w: 0.45, seed: s + 21, alpha: 0.7 });
-  stroke(c, [[-2, -1.6], [0, -1], [2, -1.6]], { w: 0.45, seed: s + 22, alpha: 0.7 });
-  // Collar i cap
-  shape(c, [[-4.6, -9.2], [-3, -7.6, 1], [-1.4, -9], [0, -7.4, 1], [1.4, -9], [3, -7.6, 1], [4.6, -9.2], [3, -11], [-3, -11]], { fill: PAL.bone, line: D, seed: s + 23, shade: 0.3, brush: 1 });
-  shape(c, oval(0, -12.6, 4.5, 3.9, s + 24, 0.06, 11), { fill: PAL.pale, line: L, seed: s + 24, shade: 0.45, light: 0.22, brush: 4 });
-  ember(c, -1.8, -12.6, 0.84, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  ember(c, 1.9, -12.6, 0.84, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
+  // Peus i cos pelut, entre les ales
+  for (const k of [-1, 1]) stroke(c, [[1 * k, -1.6], [1.5 * k, 0.4], [2.6 * k, 0.6]], { w: 0.55, seed: s + 40 + k, taper: false });
+  shape(c, oval(0, -5.6, 2.9, 5.2, s + 20, 0.05, 12), { fill: '#d6cfbf', line: D, seed: s + 20, shade: 0.4, hatch: 0 });
+  for (const y of [-7.4, -5.4, -3.4, -1.6]) stroke(c, [[-2.4, y], [0, y + 0.6], [2.4, y]], { w: 0.4, seed: s + 21 + y, alpha: 0.65 });
+  // Ales plegades: dues peces que cauen des de les espatlles com una capa
+  for (const k of [-1, 1]) {
+    form(
+      c,
+      [[0.5 * k, -12.4], [5.6 * k, -13], [8.8 * k, -9.6], [9.6 * k, -4.6], [8.4 * k, -0.2, 1], [5.4 * k, -1.9], [2.9 * k, -0.5, 1], [1.5 * k, -4.6], [0.9 * k, -8.6]],
+      { fill: WING, line: L, seed: s + 1 + k, shade: 0.28, light: 0.1 },
+      () => {
+        // Franja fosca a la vora, i ombra del coll
+        dark(c, [[10 * k, -5.2], [5.4 * k, -3.6], [2.2 * k, -2.6], [1.6 * k, 1], [10 * k, 1]], 0.3);
+        dark(c, [[0, -13.4], [10 * k, -13.4], [10 * k, -10.6], [0, -9.6]], 0.26);
+        if (k > 0) dark(c, [[5.2, -14], [10, -14], [10, 1], [6.8, 1], [7.4, -6]], 0.16);
+        lit(c, [[9 * k, -4.8], [5.4 * k, -3.2], [2.4 * k, -2.2]], '#c9c4dc', 0.4, 0.6);
+      },
+    );
+    // Nervis
+    stroke(c, [[1.6 * k, -10.6], [4.4 * k, -7], [5.6 * k, -3.4]], { w: 0.38, seed: s + 9 + k, alpha: 0.55 });
+    stroke(c, [[3.4 * k, -11.6], [7 * k, -8.4], [8.4 * k, -4.6]], { w: 0.38, seed: s + 52 + k, alpha: 0.5 });
+    // Ull de l'ala, amb un punt de llum
+    shape(c, oval(5.4 * k, -7.2, 1.9, 2.1, s + 5 + k, 0.04, 10), { fill: '#23212b', line: D, seed: s + 5 + k, shade: 0, light: 0, hatch: 0 });
+    shape(c, oval(5.4 * k, -7.2, 1.15, 1.3, s + 7 + k, 0.04, 8), { fill: '#3f6f8a', line: 0, shade: 0, light: 0.2, hatch: 0 });
+    ember(c, 5.4 * k, -7.2, 0.5, PAL.spirit, { hot: PAL.spiritHot, slit: 1.2, halo: 2.6 });
+  }
+  // Coll de pèl, en flocs
+  form(c, [[-6.4, -13.4], [-4.6, -10.2, 1], [-2.4, -12.2], [0, -9.6, 1], [2.4, -12.2], [4.6, -10.2, 1], [6.4, -13.4], [4.4, -15.8], [-4.4, -15.8]], { fill: '#e4decf', line: L * 0.9, seed: s + 23, shade: 0.25 }, () => {
+    dark(c, [[-7, -16], [7, -16], [7, -13.4], [0, -12.8], [-7, -13.4]], 0.24);
+  });
+  stroke(c, [[-3.4, -13.2], [-3, -11.9]], { w: 0.35, seed: s + 24, alpha: 0.5 });
+  stroke(c, [[3.2, -13.2], [3.5, -11.9]], { w: 0.35, seed: s + 25, alpha: 0.5 });
+  // Cap rodó
+  form(c, oval(0, -18.2, 5.6, 5, s + 26, 0.03, 14), { fill: '#cfc8ba', line: L, seed: s + 26, shade: 0.26, light: 0.18 }, () => {
+    dark(c, [[2.6, -24], [6.4, -24], [6.4, -12.6], [-1, -12.6], [3.4, -15.6], [4.2, -19.6]], 0.18);
+    dark(c, [[-6, -14.6], [0, -13.6], [6, -14.6], [6, -12], [-6, -12]], 0.2);
+  });
+  stroke(c, [[-0.5, -22.4], [0, -21.2], [0.5, -22.4]], { w: 0.4, seed: s + 27, alpha: 0.55 });
+  // Ulls grossos i rodons, com els que porta pintats a les ales
+  for (const k of [-1, 1]) {
+    shape(c, oval(2.55 * k, -18.2, 1.95, 1.85, s + 29 + k, 0.04, 10), { fill: '#23212b', line: D, seed: s + 29 + k, shade: 0, light: 0, hatch: 0 });
+    ember(c, 2.55 * k, -18.2, 1.02, PAL.spirit, { hot: PAL.spiritHot, slit: 0.95, halo: 2.6 });
+  }
+  // Polsim de les ales, que cau fent llum
+  motes(c, s, [[-9.8, -0.6, 0.24], [7.6, 0.2, 0.2], [10.4, -3.6, 0.22], [-10.6, -6.2, 0.18]]);
 }
 
 function arnaBola(c, s) {
   // Les ales l'emboliquen
-  shape(c, oval(0, -6.2, 6.2, 6, s + 1, 0.04, 12), { fill: WING, line: L, seed: s + 1, shade: 0.52, light: 0.22, brush: 7 });
+  form(c, oval(0, -6.2, 6.2, 6, s + 1, 0.03, 14), { fill: WING, line: L, seed: s + 1, shade: 0.3, light: 0.16 }, () => {
+    dark(c, [[-7, -1], [-5.4, -4.2], [0, -2.4], [5.4, -4.2], [7, -1], [7, 1], [-7, 1]], 0.28);
+  });
   stroke(c, [[-0.4, -12], [0.6, -8.6], [-0.2, -4.6], [0.4, -0.6]], { w: 0.6, seed: s + 2, alpha: 0.8 });
-  shape(c, oval(-3.2, -5.2, 1.8, 1.8, s + 3, 0.05, 8), { fill: '#2a2832', line: 0.4, seed: s + 3, shade: 0, light: 0, brush: 0 });
-  shape(c, oval(-3.2, -5.2, 0.8, 0.8, s + 4, 0.05, 6), { fill: '#3f8f9c', line: 0, shade: 0, light: 0.3, brush: 0 });
-  shape(c, oval(3.4, -5.2, 1.8, 1.8, s + 5, 0.05, 8), { fill: '#2a2832', line: 0.4, seed: s + 5, shade: 0, light: 0, brush: 0 });
-  shape(c, oval(3.4, -5.2, 0.8, 0.8, s + 6, 0.05, 6), { fill: '#3f8f9c', line: 0, shade: 0, light: 0.3, brush: 0 });
-  ember(c, -1.2, -9.2, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  ember(c, 1.6, -9.2, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  stroke(c, [[-1, -12], [-2.6, -13.8]], { w: 0.5, seed: s + 7 });
-  stroke(c, [[1.2, -12], [2.8, -13.8]], { w: 0.5, seed: s + 8 });
+  for (const x of [-3.2, 3.4]) {
+    shape(c, oval(x, -5.2, 1.8, 1.9, s + 3 + x, 0.05, 8), { fill: '#23212b', line: 0.4, seed: s + 3, shade: 0, light: 0, hatch: 0 });
+    ember(c, x, -5.2, 0.5, PAL.spirit, { hot: PAL.spiritHot, slit: 1.2, halo: 2.4 });
+  }
+  for (const x of [-1.5, 1.7]) {
+    shape(c, oval(x, -9.2, 1.15, 1.1, s + 9 + x, 0.04, 8), { fill: '#23212b', line: 0.35, seed: s + 9, shade: 0, light: 0, hatch: 0 });
+    ember(c, x, -9.2, 0.58, PAL.spirit, { hot: PAL.spiritHot, slit: 0.95, halo: 2.4 });
+  }
+  stroke(c, [[-1, -12], [-2.8, -14.2]], { w: 0.5, seed: s + 7 });
+  stroke(c, [[1.2, -12], [3, -14.2]], { w: 0.5, seed: s + 8 });
 }
 
-// Roc: un tros de pedra amb punys
+// Roc: una pedra dreta amb cara, molsa al cim, un cristall a l'espatlla i dos punys
+const ROCA = '#96908a';
 function roc(c, s) {
-  // Punys i peus
-  shape(c, oval(-8.2, -4.4, 3, 3.5, s + 1, 0.08, 8), { fill: PAL.slate, line: L, seed: s + 1, shade: 0.5, brush: 2 });
-  shape(c, oval(8.4, -4.4, 3, 3.5, s + 2, 0.08, 8), { fill: PAL.slate, line: L, seed: s + 2, shade: 0.5, brush: 2 });
-  shape(c, oval(-3.2, 0, 2.6, 1.6, s + 3, 0.08, 7), { fill: PAL.shade, line: D, seed: s + 3, shade: 0.3, brush: 0 });
-  shape(c, oval(3.4, 0, 2.6, 1.6, s + 4, 0.08, 7), { fill: PAL.shade, line: D, seed: s + 4, shade: 0.3, brush: 0 });
-  // Cos
-  shape(
+  // Peus
+  shape(c, [[-5.6, -2.8, 1], [-1.2, -3, 1], [-0.8, 0.5, 1], [-6, 0.5, 1]], { fill: PAL.dusk, line: L * 0.9, seed: s + 3, shade: 0.35, hatch: 0 });
+  shape(c, [[1.2, -3, 1], [5.6, -2.8, 1], [6, 0.5, 1], [0.8, 0.5, 1]], { fill: PAL.dusk, line: L * 0.9, seed: s + 4, shade: 0.35, hatch: 0 });
+  // Cristall a l'espatlla (darrere del cos), amb la seva llum
+  glow(c, 6.4, -20.4, 6, PAL.spirit, 0.4);
+  shape(c, [[4.4, -17.6, 1], [5.6, -23.6, 1], [7.2, -18.4, 1]], { fill: '#3f8fa8', line: D, seed: s + 20, shade: 0.2, light: 0.4, hatch: 0 });
+  shape(c, [[6.4, -17, 1], [8.6, -21.4, 1], [9, -16.6, 1]], { fill: '#2f7088', line: D, seed: s + 21, shade: 0.2, light: 0.3, hatch: 0 });
+  // Cos: una pedra dreta, tallada a cops
+  form(
     c,
-    [[-6.4, 0.2, 1], [-7.6, -6, 1], [-5.6, -12.8, 1], [-0.8, -16, 1], [4.8, -14, 1], [7.6, -7.2, 1], [6.4, 0.2, 1], [0, 1, 1]],
-    { fill: PAL.stone, line: L * 1.15, seed: s + 5, shade: 0.55, light: 0.2, brush: 8, step: 0.9 },
+    [[-6.3, -1.8, 1], [-7.5, -8.6, 1], [-6.7, -15.6, 1], [-3.6, -20.4, 1], [1.8, -21.6, 1], [6, -18.2, 1], [7.5, -11.4, 1], [6.7, -1.8, 1], [0, -1.2, 1]],
+    { fill: ROCA, line: L * 1.15, seed: s + 5, shade: 0.3, light: 0.12, step: 0.9 },
+    () => {
+      c.fillStyle = 'rgba(255,248,235,0.13)';
+      trace(c, [[-7, -15.4], [-3.6, -20.6], [2, -21.8], [0.6, -16.4], [-3.4, -14.4]], true);
+      c.fill();
+      dark(c, [[3.4, -22], [8, -22], [8, 0], [3.8, 0], [4.8, -8], [3.6, -15]], 0.24);
+      dark(c, [[-8, -4.6], [0, -3.4], [8, -4.6], [8, 0], [-8, 0]], 0.2);
+      lit(c, [[4.6, -19.4], [6.2, -18], [7.2, -13.6]], PAL.spirit, 1.2, 0.45);
+    },
   );
-  shape(c, [[-4.6, -11.6, 1], [-0.8, -14.8, 1], [4, -13, 1], [0.6, -10.2, 1]], { fill: '#a8a298', line: 0.45, seed: s + 6, shade: 0.2, brush: 3 });
-  // Molsa
-  shape(c, [[-5.6, -12.2], [-3, -15.4], [0.6, -16.4], [2.4, -15], [-0.4, -13.6], [-3, -11.2]], { fill: PAL.moss, line: 0.5, seed: s + 7, shade: 0.4, brush: 2 });
-  // Escletxa amb els ulls
-  shape(c, [[-4.2, -8.8, 1], [4.8, -9, 1], [4.4, -5.4, 1], [-3.8, -5.2, 1]], { fill: PAL.pit, line: D, seed: s + 8, shade: 0, light: 0, brush: 0 });
-  ember(c, -1.2, -7.1, 0.68, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  ember(c, 2.5, -7.1, 0.68, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  stroke(c, [[0.6, -5.2], [1.4, -2.6], [0.6, -0.6]], { w: 0.5, seed: s + 9, alpha: 0.75 });
-  stroke(c, [[-6, -5], [-4.6, -3]], { w: 0.4, seed: s + 10, alpha: 0.6 });
+  stroke(c, [[-3.4, -14.4], [0.6, -16.4], [2, -21.6]], { w: 0.4, seed: s + 6, alpha: 0.5 });
+  stroke(c, [[3.6, -15], [4.8, -8], [3.9, -2]], { w: 0.4, seed: s + 7, alpha: 0.45 });
+  hatch(c, 4.6, -7.4, 3, 2.2, s + 44, 0.85);
+  // Molsa al cim, que regalima
+  form(c, [[-6.6, -16.2], [-4, -20.6], [1.7, -22.2], [5.8, -19.1], [6.8, -15.6, 1], [4.7, -17.1], [3.3, -15, 1], [1.3, -17.3], [-0.7, -15.4, 1], [-2.7, -17.5], [-4.6, -14.6, 1]], { fill: PAL.moss, line: D, seed: s + 8, shade: 0.3, light: 0.12 }, () => {
+    dark(c, [[2.6, -23], [7, -23], [7, -14], [3.6, -14]], 0.2);
+  });
+  stroke(c, [[-3, -19.2], [-2.4, -18.2]], { w: 0.3, seed: s + 9, alpha: 0.5 });
+  stroke(c, [[0.6, -20.2], [1, -19.2]], { w: 0.3, seed: s + 10, alpha: 0.5 });
+  // Cara: una escletxa fonda sota la cella
+  form(c, [[-5, -13.1, 1], [-1.7, -14.4, 1], [0.9, -13.2, 1], [5.3, -14, 1], [4.9, -9.8, 1], [1.2, -8.9, 1], [-4.5, -9.4, 1]], { fill: PAL.pit, line: D * 1.1, seed: s + 11, shade: 0, light: 0 }, () => {
+    lit(c, [[-4.6, -9.6], [1.2, -9.1], [4.8, -10]], '#55515c', 0.9, 0.9);
+  });
+  // Un ull ben obert i l'altre mig cluc: és una pedra vella
+  ember(c, -2, -11.6, 1.22, PAL.spirit, { hot: PAL.spiritHot, slit: 0.92, halo: 3 });
+  lidEye(c, 2.8, -11.5, 0.95, s + 31, 0.12, -0.1);
+  // Dues estelles del cristall que li floten a prop
+  const up = ((s % 3) - 1) * 0.3;
+  shape(c, [[9.6, -22.6 + up, 1], [10.5, -25.8 + up, 1], [11.3, -23 + up, 1]], { fill: '#3f8fa8', line: D * 0.9, seed: s + 33, shade: 0.2, light: 0.4, hatch: 0 });
+  shape(c, [[10.9, -19 - up, 1], [11.7, -21 - up, 1], [12.2, -19.2 - up, 1]], { fill: '#2f7088', line: D * 0.8, seed: s + 34, shade: 0.2, light: 0.3, hatch: 0 });
+  // Runa gravada al pit, amb un fil de llum
+  glow(c, 0.2, -5.4, 3.4, PAL.spirit, 0.28);
+  stroke(c, [[0.4, -7.6], [-1, -6], [0.8, -5], [-0.4, -3.4]], { w: 0.75, seed: s + 12, taper: false });
+  stroke(c, [[0.4, -7.6], [-1, -6], [0.8, -5], [-0.4, -3.4]], { w: 0.3, seed: s + 12, color: PAL.spirit, taper: false, alpha: 0.9 });
+  // Punys, a banda i banda
+  for (const k of [-1, 1]) {
+    form(c, [[5.2 * k, -7.9, 1], [9.4 * k, -7.5, 1], [10.1 * k, -3.8, 1], [9.1 * k, -0.3, 1], [5.6 * k, -0.5, 1], [4.4 * k, -3.6, 1]], { fill: PAL.slate, line: L, seed: s + 13 + k, shade: 0.3, light: 0.12, step: 0.9 }, () => {
+      dark(c, [[4 * k, -3], [11 * k, -3.6], [11 * k, 0], [4 * k, 0]], 0.26);
+    });
+    stroke(c, [[5.6 * k, -3.2], [7.4 * k, -2.7], [9.6 * k, -3.2]], { w: 0.4, seed: s + 15 + k, alpha: 0.65 });
+    stroke(c, [[6.8 * k, -2.8], [6.9 * k, -0.6]], { w: 0.36, seed: s + 17 + k, alpha: 0.55 });
+    stroke(c, [[8.4 * k, -2.9], [8.5 * k, -0.6]], { w: 0.36, seed: s + 19 + k, alpha: 0.55 });
+  }
 }
 
 function rocBola(c, s) {
-  shape(c, [[-6.6, -3, 1], [-5.2, -10.6, 1], [0.4, -13.2, 1], [6, -10.2, 1], [6.8, -3.4, 1], [2.6, 0.4, 1], [-3.2, 0.2, 1]], { fill: PAL.stone, line: L * 1.1, seed: s + 1, shade: 0.55, light: 0.2, brush: 7, step: 0.9 });
-  shape(c, [[-3.6, -9.6, 1], [0.4, -12, 1], [4, -9.8, 1], [0.6, -8, 1]], { fill: '#a8a298', line: 0.4, seed: s + 2, shade: 0.2, brush: 2 });
-  shape(c, [[-3.6, -7, 1], [4, -7.2, 1], [3.6, -4.4, 1], [-3.2, -4.2, 1]], { fill: PAL.pit, line: D, seed: s + 3, shade: 0, light: 0, brush: 0 });
-  ember(c, -1, -5.7, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  ember(c, 2, -5.7, 0.56, PAL.spirit, { hot: PAL.spiritHot, slit: 1.7, halo: 2.8 });
-  stroke(c, [[-5, -3], [-3.4, -1.4]], { w: 0.4, seed: s + 4, alpha: 0.6 });
+  form(c, [[-6.6, -3, 1], [-5.2, -10.6, 1], [0.4, -13.2, 1], [6, -10.2, 1], [6.8, -3.4, 1], [2.6, 0.4, 1], [-3.2, 0.2, 1]], { fill: ROCA, line: L * 1.1, seed: s + 1, shade: 0.3, light: 0.12, step: 0.9 }, () => {
+    c.fillStyle = 'rgba(255,248,235,0.13)';
+    trace(c, [[-5.4, -10.4], [0.4, -13.4], [4.2, -10], [0.6, -8]], true);
+    c.fill();
+    dark(c, [[3, -12], [8, -12], [8, 1], [2, 1], [4, -5]], 0.24);
+  });
+  shape(c, [[-3.8, -7.2, 1], [4.4, -7.4, 1], [4, -4.2, 1], [-3.4, -4, 1]], { fill: PAL.pit, line: D, seed: s + 3, shade: 0, light: 0, hatch: 0 });
+  ember(c, -1.1, -5.7, 0.85, PAL.spirit, { hot: PAL.spiritHot, slit: 0.92, halo: 2.8 });
+  lidEye(c, 2.3, -5.7, 0.68, s + 6, 0.12, -0.1);
+  shape(c, [[-5.4, -9.6], [-2.6, -12.4], [1, -13.4], [-0.6, -11.2], [-3.4, -9.2]], { fill: PAL.moss, line: 0.4, seed: s + 4, shade: 0.3, hatch: 0 });
+  stroke(c, [[0.6, -3.8], [-0.4, -2.6], [0.8, -1.6]], { w: 0.3, seed: s + 5, color: PAL.spirit, taper: false, alpha: 0.85 });
 }
 
 // ---------- Campament ----------
@@ -765,13 +1057,13 @@ function reixa(c, s) {
 }
 
 export const SPRITES = {
-  fanaler: { draw: fanaler, box: [-10, -23, 31, 27] },
+  fanaler: { draw: fanaler, box: [-12, -29, 39, 33] },
   fanaler_bola: { draw: fanalerBola, box: [-12, -16, 24, 20] },
-  guilla: { draw: guilla, box: [-14, -25, 28, 29] },
+  guilla: { draw: guilla, box: [-18, -34, 31, 37] },
   guilla_bola: { draw: guillaBola, box: [-12, -17, 24, 21] },
-  arna: { draw: arna, box: [-16, -25, 32, 29] },
+  arna: { draw: arna, box: [-12, -29, 24, 32] },
   arna_bola: { draw: arnaBola, box: [-12, -17, 24, 21] },
-  roc: { draw: roc, box: [-14, -20, 28, 24] },
+  roc: { draw: roc, box: [-12, -28, 26, 31] },
   roc_bola: { draw: rocBola, box: [-12, -17, 24, 21] },
   foguera: { draw: foguera, box: [-22, -30, 44, 36] },
   tenda: { draw: tenda, box: [-18, -24, 36, 28] },
@@ -808,6 +1100,112 @@ export const SPRITES = {
   porta: { draw: porta, box: [-16, -25, 32, 28] },
   reixa: { draw: reixa, box: [-12, -20, 24, 23] },
 };
+
+// ---------- Retrats ----------
+// Un retrat il·lustrat de cada heroi: un fons propi, claror i la figura gran.
+// Es dibuixa en un full de PORTRAIT.w × PORTRAIT.h unitats.
+
+export const PORTRAIT = { w: 64, h: 84 };
+const BACK = '#2a2933'; // siluetes del fons, només una mica més clares que la tinta
+const BACK2 = '#1c1b22';
+
+// Cripta: un arc de pedra amb la porta fosca
+function fonsArc(c, s) {
+  shape(c, [[7, 86, 1], [7, 36], [12, 22], [32, 12], [52, 22], [57, 36], [57, 86, 1]], { fill: BACK, line: 0.7, seed: s + 1, shade: 0.3, light: 0.05, brush: 0, hatch: 0 });
+  shape(c, [[16, 86, 1], [16, 40], [21, 29], [32, 23], [43, 29], [48, 40], [48, 86, 1]], { fill: '#111016', line: 0.6, seed: s + 2, shade: 0, light: 0, brush: 0 });
+  for (const [x1, y1, x2, y2] of [[7, 50, 16, 50], [48, 46, 57, 46], [7, 64, 16, 64], [48, 60, 57, 60], [11, 28, 18, 34], [46, 34, 53, 28], [26, 13.5, 27, 23.5], [38, 23.5, 39, 13.5]]) stroke(c, [[x1, y1], [x2, y2]], { w: 0.45, seed: s + x1 + y1, alpha: 0.7, taper: false });
+}
+
+// Bosc mort: troncs i branques nues
+function fonsBosc(c, s) {
+  const tree = (x, top, w, lean, k) => {
+    shape(c, [[x - w, 86, 1], [x - w * 0.7 + lean * 0.4, 50], [x - w * 0.3 + lean, top, 1], [x + w * 0.5 + lean, top + 6], [x + w * 0.8 + lean * 0.4, 52], [x + w, 86, 1]], { fill: BACK, line: 0.6, seed: s + k, shade: 0.3, light: 0, brush: 0, hatch: 0 });
+    stroke(c, [[x + lean * 0.6, top + 14], [x + lean + 7 * (k % 2 ? 1 : -1), top + 6], [x + lean + 11 * (k % 2 ? 1 : -1), top - 3]], { w: 1.3, seed: s + k + 5, color: BACK });
+    stroke(c, [[x + lean * 0.5, top + 24], [x + lean - 6 * (k % 2 ? 1 : -1), top + 15], [x + lean - 8 * (k % 2 ? 1 : -1), top + 7]], { w: 1.1, seed: s + k + 9, color: BACK });
+  };
+  tree(10, 8, 4.4, 3, 1);
+  tree(52, 2, 5.2, -4, 2);
+  tree(33, 18, 2.6, 1, 3);
+}
+
+// Nit: una lluna grossa i quatre estels
+function fonsLluna(c, s) {
+  glow(c, 32, 32, 34, '#8f8aa2', 0.16);
+  shape(c, oval(32, 32, 21, 21, s + 1, 0.015, 16), { fill: '#34323f', line: 0.6, seed: s + 1, shade: 0.35, light: 0.12, brush: 0, hatch: 0 });
+  for (const [x, y, r] of [[24, 24, 3.2], [40, 38, 4.4], [37, 22, 1.8], [25, 40, 2.2]]) shape(c, oval(x, y, r, r * 0.9, s + x, 0.06, 9), { fill: '#2b2a35', line: 0.35, seed: s + x, shade: 0, light: 0, brush: 0 });
+  for (const [x, y] of [[7, 12], [56, 8], [58, 30], [5, 44], [12, 28]]) ember(c, x, y, 0.42, '#b9b4cc', { hot: '#ffffff', slit: 1, halo: 2.6 });
+}
+
+// Muntanya: pedres dretes i una carena al fons
+function fonsPedres(c, s) {
+  shape(c, [[-2, 86, 1], [-2, 46], [12, 30, 1], [24, 44], [38, 26, 1], [52, 42], [66, 32], [66, 86, 1]], { fill: BACK2, line: 0.5, seed: s + 1, shade: 0.2, light: 0, brush: 0, hatch: 0 });
+  shape(c, [[1, 86, 1], [2, 38, 1], [7, 27, 1], [13, 32, 1], [14, 86, 1]], { fill: '#211f27', line: 0.65, seed: s + 2, shade: 0.35, light: 0.04, brush: 0, step: 0.9, hatch: 0 });
+  shape(c, [[50, 86, 1], [51, 26, 1], [57, 16, 1], [63, 22, 1], [63, 86, 1]], { fill: '#211f27', line: 0.65, seed: s + 3, shade: 0.35, light: 0.04, brush: 0, step: 0.9, hatch: 0 });
+  stroke(c, [[6, 40], [8, 50], [6.4, 58]], { w: 0.45, seed: s + 4, alpha: 0.7 });
+  stroke(c, [[56, 28], [58.4, 40], [56.6, 50]], { w: 0.45, seed: s + 5, alpha: 0.7 });
+}
+
+const RETRATS = {
+  fanaler: { fons: fonsArc, llum: PAL.spirit, scale: 2.25, x: 25, y: 76, lx: 54, ly: 42 },
+  guilla: { fons: fonsBosc, llum: PAL.spirit, scale: 2.15, x: 36, y: 76, lx: 16, ly: 22 },
+  arna: { fons: fonsLluna, llum: '#9a94c4', scale: 2.3, x: 32, y: 74, lx: 32, ly: 38 },
+  roc: { fons: fonsPedres, llum: '#8aa07a', scale: 2.4, x: 32, y: 77, lx: 34, ly: 44 },
+};
+
+export const hasPortrait = (id) => !!RETRATS[id];
+
+export function portrait(c, id, seed = 11) {
+  const { w, h } = PORTRAIT;
+  const d = RETRATS[id] || RETRATS.fanaler;
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, w, h);
+  c.clip();
+  // Fons de tinta, una mica més clar a dalt
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#1f1e26');
+  g.addColorStop(1, '#0e0d12');
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+  d.fons(c, seed);
+  // Claror del personatge
+  glow(c, d.lx, d.ly, 44, d.llum, 0.3);
+  // Terra: una franja fosca amb la vora a tinta i quatre herbes
+  shape(c, [[-2, 88, 1], [-2, 76], [14, 74.4], [34, 75.6], [50, 74.2], [66, 75.6], [66, 88, 1]], { fill: '#15141a', line: 0.7, seed: seed + 3, shade: 0.3, light: 0, brush: 0, hatch: 0 });
+  const R = rng(seed * 13 + id.length);
+  for (let i = 0; i < 7; i++) {
+    const x = 3 + R() * 58;
+    const y = 76.5 + R() * 5;
+    stroke(c, [[x, y], [x + (R() - 0.5) * 2.4, y - 1.6 - R() * 2.4]], { w: 0.4, seed: seed + i, alpha: 0.75 });
+  }
+  // Ombra a terra i la figura
+  c.fillStyle = 'rgba(5,4,8,0.5)';
+  c.beginPath();
+  c.ellipse(d.x + 1, 77, 8.5 * d.scale, 1.5 * d.scale, 0, 0, Math.PI * 2);
+  c.fill();
+  c.save();
+  c.translate(d.x, d.y);
+  c.scale(d.scale, d.scale);
+  SPRITES[id].draw(c, seed);
+  c.restore();
+  // Volves de llum
+  for (let i = 0; i < 6; i++) ember(c, 4 + R() * 56, 8 + R() * 60, 0.3 + R() * 0.3, d.llum, { hot: '#ffffff', slit: 1, halo: 2.4 });
+  // Vinyeta i ratllat de les cantonades, com en un gravat
+  const v = c.createRadialGradient(w / 2, h * 0.52, h * 0.3, w / 2, h * 0.52, h * 0.78);
+  v.addColorStop(0, 'rgba(6,5,9,0)');
+  v.addColorStop(1, 'rgba(6,5,9,0.8)');
+  c.fillStyle = v;
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9; i++) {
+    const t = 3 + i * 2.6;
+    stroke(c, [[0, t], [t, 0]], { w: 0.4, seed: seed + 20 + i, alpha: 0.55, taper: false });
+    stroke(c, [[w, h - t], [w - t, h]], { w: 0.4, seed: seed + 40 + i, alpha: 0.55, taper: false });
+  }
+  // Marc a tinta, amb un fil clar per dins
+  shape(c, [[2.1, 2.1, 1], [w - 2.1, 2.1, 1], [w - 2.1, h - 2.1, 1], [2.1, h - 2.1, 1]], { fill: null, line: 0.35, seed: seed + 60, stroke: '#5a5763', amp: 0.08, passes: 1 });
+  shape(c, [[0.7, 0.7, 1], [w - 0.7, 0.7, 1], [w - 0.7, h - 0.7, 1], [0.7, h - 0.7, 1]], { fill: null, line: 1.5, seed: seed + 61, amp: 0.1 });
+  c.restore();
+}
 
 const cache = new Map();
 export const BOIL = 3;

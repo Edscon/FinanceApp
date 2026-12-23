@@ -415,7 +415,7 @@ function finish(won, quit = false) {
       [run.earned, 'or'],
     ],
     relics: run.relics,
-    xp: { name: HEROES[run.hero].name, ...xp, next: META.heroNext(save, run.hero) },
+    xp: { id: run.hero, name: HEROES[run.hero].name, ...xp, next: META.heroNext(save, run.hero) },
     sparks,
     tip: META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
     onDone: () => openCamp(sparks),

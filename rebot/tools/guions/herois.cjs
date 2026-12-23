@@ -29,6 +29,15 @@ module.exports = async (page, shot) => {
       seguent: (c.querySelector('.seguent') || {}).textContent,
       habilitat: c.querySelector('.habilitat b').textContent,
       atac: c.querySelector('.dades').textContent,
+      // El retrat il·lustrat: quants punts no són foscos
+      retrat: (() => {
+        const cv = c.querySelector('.retrat .pintura');
+        if (!cv || !cv.width) return 0;
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 16) if (d[i] + d[i + 1] + d[i + 2] > 240) n++;
+        return Math.round((n / (d.length / 16)) * 100);
+      })(),
     })));
     console.log(JSON.stringify(a));
     const by = Object.fromEntries(a.map((x) => [x.nom, x]));
@@ -36,6 +45,7 @@ module.exports = async (page, shot) => {
     must(by.Guilla.nivell === 'Nivell 2' && by.Guilla.barra && by.Guilla.atac.includes('Atac 11'), `Guilla: ${JSON.stringify(by.Guilla)}`);
     must(by.Arna.nivell === 'Nivell 1' && by.Arna.habilitat === 'Aleteig', `Arna: ${JSON.stringify(by.Arna)}`);
     must(by.Roc.nivell === 'Nivell 10' && !by.Roc.barra && !by.Roc.seguent && by.Roc.habilitat === 'Terratrèmol IV', `Roc: ${JSON.stringify(by.Roc)}`);
+    must(a.every((x) => x.retrat >= 5), `hi ha algun retrat buit: ${JSON.stringify(a.map((x) => [x.nom, x.retrat]))}`);
     await shot('58-herois-nivells.jpg');
   } else if (what === 'exp') {
     // En acabar una partida, l'heroi guanya experiència i, si puja de nivell, diu què ha guanyat
@@ -61,10 +71,12 @@ module.exports = async (page, shot) => {
       guany: (document.querySelector('.exp .fila b') || {}).textContent,
       nivell: (document.querySelector('.exp .nivell b') || {}).textContent,
       puja: [...document.querySelectorAll('.exp .puja b')].map((n) => n.textContent),
+      retrat: !!document.querySelector('.exp .pintura'),
     }));
     console.log(JSON.stringify(a));
     must(before === 150 && a.xp > before && a.guany === `+${a.xp - before}`, `l’experiència no s’ha sumat: ${JSON.stringify(a)}`);
     must(a.cap === 'Fanaler puja al nivell 3' && a.nivell === 'Nivell 3' && a.puja.length === 1 && a.puja[0] === 'Nivell 3: Clavada II', `no ha pujat de nivell: ${JSON.stringify(a)}`);
+    must(a.retrat, 'falta el retrat de l’heroi al final de la partida');
     await shot('59-final-experiencia.jpg');
   } else if (what === 'clavada') {
     // Fanaler de nivell 6: la clavada colpeja al voltant

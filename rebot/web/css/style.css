@@ -424,10 +424,11 @@ button {
   padding: calc(var(--u) * 10) calc(var(--u) * 12) calc(var(--u) * 11) calc(var(--u) * 10);
 }
 .carta.heroi.triat { cursor: default; }
-.retrat { flex: none; display: grid; place-items: center; width: calc(var(--u) * 64); }
+.retrat { flex: none; display: grid; place-items: center; width: calc(var(--u) * 76); }
+.retrat .pintura { display: block; }
 .retrat > * { grid-area: 1 / 1; }
 .tancat .retrat > :first-child { filter: brightness(0.5) saturate(0.25); }
-.retrat > .icona + .icona { align-self: end; justify-self: end; }
+.retrat > .icona { align-self: center; justify-self: center; }
 .carta.heroi .nom { font-size: calc(var(--u) * 24); }
 .dades {
   display: flex;
@@ -625,7 +626,9 @@ button {
 .punts i.aqui { background: #ff6a3d; box-shadow: 0 0 0 calc(var(--u) * 2.5) rgba(255, 106, 61, 0.22); }
 .final .guany ~ .cami .punts i.fet { background: var(--or); }
 .final .xifres { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 4); }
-.exp { display: flex; flex-direction: column; gap: calc(var(--u) * 3); padding-top: calc(var(--u) * 4); }
+.exp { display: flex; align-items: center; gap: calc(var(--u) * 11); padding-top: calc(var(--u) * 4); }
+.exp .pintura { flex: none; }
+.exp .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
 .exp .fila b { color: var(--or); }
 .exp .nivell { margin: 0; }
 .exp .puja { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 12); line-height: 1.3; color: var(--apagat); }

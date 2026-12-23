@@ -6,6 +6,7 @@ import { HEROES } from '../web/js/data.js';
 import { ENEMIES } from '../web/js/data.js';
 import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
+import { SPRITES, hasPortrait } from '../web/js/art.js';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
 const shoot = (s, ang, p = 1) => {
@@ -431,6 +432,16 @@ test('els rangs milloren l’habilitat de cada heroi', () => {
   assert.equal(quake(1), 0, 'al rang 1 encara no');
   assert.equal(quake(2), 6);
   assert.equal(quake(3), 7);
+});
+
+test('cada heroi té el seu dibuix, la seva forma de bola i el seu retrat', () => {
+  for (const id of META.HERO_IDS) {
+    const h = HEROES[id];
+    assert.ok(SPRITES[h.sprite] && SPRITES[h.ball], `${id}: falta algun dibuix`);
+    assert.ok(hasPortrait(id), `${id}: falta el retrat`);
+    assert.equal(h.ranks.length, 3, `${id}: tres rangs d'habilitat`);
+    assert.equal(h.perks.length, 2, `${id}: dos avantatges`);
+  }
 });
 
 console.log(`${n} proves correctes`);
