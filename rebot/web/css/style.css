@@ -712,5 +712,8 @@ button {
 .resum.motxilla:active { transform: scale(0.98); }
 .final .avis { margin: calc(var(--u) * -4) 0 calc(var(--u) * 10); text-align: center; font-size: calc(var(--u) * 13); font-weight: 500; color: #ff9a72; }
 
+/* Pacte de zona: la maledicció i, a sota, el premi */
+.pacte .carta .premi { margin-top: calc(var(--u) * 5); font-size: calc(var(--u) * 12); font-weight: 500; line-height: 1.25; color: var(--or); }
+.ajustos .pacte-actiu, .ajustos .pacte-actiu b { color: #c79bff; }
 /* Altar: les ofrenes es mostren amb els cors que costen */
 .carta.ofrena .ic.cors { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 1); }

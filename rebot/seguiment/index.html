@@ -100,10 +100,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-15">Ara: fase 15, cap amagat i pactes de zona</a></span>
-      <span>14 de 21 fases fetes · versió 0.015</span>
+      <span><a href="#fase-16">Ara: fase 16, cap amagat</a></span>
+      <span>15 de 22 fases fetes · versió 0.016</span>
     </div>
-    <div class="barra"><i style="width:66.66666666666666%"></i><b style="width:4.761904761904762%"></b></div>
+    <div class="barra"><i style="width:68.18181818181817%"></i><b style="width:4.545454545454546%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -869,31 +869,79 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-15">
+    <li class="fase fet" id="fase-15">
       <div class="cap">
         <span class="num">15</span>
-        <h3>Cap amagat i pactes de zona</h3>
+        <h3>Pactes de zona</h3>
         <span class="versio">v0.016</span>
+        <span class="estat">Fet</span>
+      </div>
+      <p class="resum">Una manera de triar més risc a canvi de més premi: abans de baixar a cada zona pots acceptar una maledicció que dura fins al cap.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 6 captures</summary>
+      <ul class="fet">
+        <li>Abans de baixar al Pantà, a la Brasa i a la Geoda, un plafó ofereix dos pactes. També pots baixar sense cap.</li>
+        <li>Sis pactes: tres enemics més per sala, tres campions segurs, tres trampes de punxes més, punteria molt més curta, enemics amb un 30 % més de vida i un cor menys.</li>
+        <li>El pacte dura fins que cau el cap de la zona, que paga el premi: or, espurnes i un botí amb relíquies més rares.</li>
+        <li>Els pactes que costen més paguen més (+60 d'or i +9 espurnes al Pantà, davant de +40 i +6), i a l'última zona tot el premi són espurnes, perquè l'or ja no serveix.</li>
+        <li>El nom del pacte es veu sota el camí de la zona, a l'avís d'entrada i a la pausa.</li>
+        <li>El pacte es desa amb la partida: si tanques el joc, en tornar encara hi és.</li>
+        <li>Mesurat amb 200 partides automàtiques per pacte: sense pacte el bot en guanya 15; amb el de la colla o el dels campions, 8; amb el de ferro o el de vidre, 9. El de les punxes i el de la fosca gairebé no els nota (17 i 19): el bot esquiva bé les trampes i no fa servir la línia de punteria, de manera que aquests dos s'han de jutjar jugant.</li>
+        <li>Dues proves de regles noves (72 en total) i un guió de recorreguts nou al navegador, amb cinc recorreguts.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/133-pacte.jpg" alt="Abans de baixar al Pantà: dos pactes, o baixar sense cap" loading="lazy">
+          <figcaption>Abans de baixar al Pantà: dos pactes, o baixar sense cap</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/134-pacte-zona.jpg" alt="L'entrada a la zona diu quin pacte portes" loading="lazy">
+          <figcaption>L'entrada a la zona diu quin pacte portes</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/136-pacte-campions.jpg" alt="Pacte dels campions: tres enemics marcats a cada sala" loading="lazy">
+          <figcaption>Pacte dels campions: tres enemics marcats a cada sala</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/138-pacte-pausa.jpg" alt="La pausa recorda el pacte" loading="lazy">
+          <figcaption>La pausa recorda el pacte</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/135-pacte-complert.jpg" alt="Cau el cap: pacte complert i premi" loading="lazy">
+          <figcaption>Cau el cap: pacte complert i premi</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/137-pacte-ultima.jpg" alt="A l'última zona el premi són només espurnes" loading="lazy">
+          <figcaption>A l'última zona el premi són només espurnes</figcaption>
+        </figure>
+      </div>
+      </details>
+    </li>
+    <li class="fase en_curs" id="fase-16">
+      <div class="cap">
+        <span class="num">16</span>
+        <h3>Cap amagat</h3>
+        <span class="versio">v0.017</span>
         <span class="estat">En curs</span>
       </div>
-      <p class="resum">Un últim cap per a qui baixa fins al fons i una manera de triar més risc a canvi de més premi.</p>
+      <p class="resum">Un últim cap per a qui baixa fins al fons: més difícil que cap altre, amb una regla pròpia.</p>
       <p class="etq">Fet</p>
       <ul class="fet">
-        <li>La quarta zona ja hi és, amb el seu cap de dues fases: el cap amagat es fa amb les mateixes peces.</li>
+        <li>Les peces ja hi són: caps amb dues fases, la línia d'estat que diu què cal fer i l'eina que mesura cada combat.</li>
       </ul>
       <p class="etq">Falta</p>
       <ul class="falta">
-        <li>Un cap final amagat a la fondària més alta, després de la Mirallera.</li>
-        <li>Pactes de zona: en entrar a una zona, una maledicció que dura fins al cap a canvi de més premi.</li>
-        <li>Repassar la Geoda amb els teus comentaris: dibuixos, colors i dificultat.</li>
-        <li>Proves de regles, recorreguts al navegador i partides automàtiques.</li>
+        <li>Un cap final amagat a la fondària més alta, després de la Mirallera, dibuixat amb la mateixa cura que els altres.</li>
+        <li>Dues fases i una regla pròpia que no es resolgui només esquivant, amb pocs atacs molt llegibles i finestres clares per contraatacar.</li>
+        <li>Repassar la Geoda i els pactes amb els teus comentaris.</li>
+        <li>Proves de regles, recorreguts al navegador i mesura dels combats.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-16">
+    <li class="fase pendent" id="fase-17">
       <div class="cap">
-        <span class="num">16</span>
+        <span class="num">17</span>
         <h3>Progressió a llarg termini</h3>
-        <span class="versio">v0.017</span>
+        <span class="versio">v0.018</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Motius per tornar-hi després de la primera victòria.</p>
@@ -904,11 +952,11 @@
         <li>Més millores permanents.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-17">
+    <li class="fase pendent" id="fase-18">
       <div class="cap">
-        <span class="num">17</span>
+        <span class="num">18</span>
         <h3>Primera partida i tutorial</h3>
-        <span class="versio">v0.018</span>
+        <span class="versio">v0.019</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que algú que no ha jugat mai ho entengui sense llegir.</p>
@@ -918,11 +966,11 @@
         <li>Primera partida una mica més amable.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-18">
+    <li class="fase pendent" id="fase-19">
       <div class="cap">
-        <span class="num">18</span>
+        <span class="num">19</span>
         <h3>So i música</h3>
-        <span class="versio">v0.019</span>
+        <span class="versio">v0.020</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Una banda sonora pròpia per a cada zona i efectes amb més cos.</p>
@@ -932,11 +980,11 @@
         <li>So d'ambient a cada zona.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-19">
+    <li class="fase pendent" id="fase-20">
       <div class="cap">
-        <span class="num">19</span>
+        <span class="num">20</span>
         <h3>Idiomes i accessibilitat</h3>
-        <span class="versio">v0.020</span>
+        <span class="versio">v0.021</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que el pugui jugar més gent i més còmodament.</p>
@@ -947,11 +995,11 @@
         <li>Opció per reduir o treure el moviment de càmera des del joc (ara només segueix l'ajust del telèfon).</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-20">
+    <li class="fase pendent" id="fase-21">
       <div class="cap">
-        <span class="num">20</span>
+        <span class="num">21</span>
         <h3>Equilibri a fons</h3>
-        <span class="versio">v0.021</span>
+        <span class="versio">v0.022</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Un joc més difícil que ara, però just a cada zona, mesurat amb moltes partides automàtiques.</p>
@@ -963,11 +1011,11 @@
         <li>Pes dels nivells d'heroi: amb bots, un heroi de nivell 10 guanya unes tres vegades més partides que un de nivell 1. Cal mesurar-ho a cada fondària.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-21">
+    <li class="fase pendent" id="fase-22">
       <div class="cap">
-        <span class="num">21</span>
+        <span class="num">22</span>
         <h3>Android i publicació</h3>
-        <span class="versio">v0.022</span>
+        <span class="versio">v0.023</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Deixar-lo a punt per sortir.</p>
@@ -980,7 +1028,7 @@
     </li>
     <li class="fase viu">
       <div class="cap">
-        <span class="num">22</span>
+        <span class="num">23</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
@@ -1027,6 +1075,7 @@
         <li>Geoda: una animació del mirall quan gira cap a tu, en lloc de canviar de costat de cop.</li>
         <li>Geoda: que les bandes d'àgata del terra es vegin una mica més i que les parets tinguin vetes de cristall.</li>
         <li>Mirallera: que les estelles del mirall trencat surtin volant en el moment que es trenca.</li>
+        <li>Pactes: una icona pròpia per a cada pacte (ara fan servir les de les portes) i un segell lila al marc de la sala mentre dura.</li>
       </ul>
       <p class="etq">Quan s'acabi el pla: calabossos, dificultat i un segon mode (encàrrec teu)</p>
       <ul class="idees">
@@ -1082,10 +1131,13 @@
         <li>Caps: una tercera fase curta, a un quart de vida, només a les fondàries altes.</li>
         <li>Que els enemics d'elit (banyut, gripau vell, espinós gros) tinguin també un torn atordit després del seu atac fort.</li>
         <li>Ensenyar al campament quins caps s'han vençut i amb quants cors.</li>
-        <li>El Roc i la Guilla vencen la Mirallera amb massa facilitat (el terratrèmol i el gir salten el mirall): mirar si les habilitats també han de relliscar una mica de cara.</li>
+        <li>La Guilla venç tots els caps en 8 a 13 torns (el Fanaler en necessita uns 20), però és l'heroi que menys partides senceres guanya. No és cosa de la Mirallera: és de l'heroi, i es mira a la fase d'equilibri. El Roc, després d'afinar la Mirallera, ja va com els altres (uns 25 torns).</li>
         <li>Amb quatre zones la partida és un terç més llarga: mirar si cal una font o una botiga segura abans de la Geoda, o escurçar les zones a cinc sales.</li>
         <li>Relíquies pensades per a la Geoda: una que faci entrar sencer el primer cop de cara, una que faci mal quan estampes algú contra un objecte.</li>
         <li>Druses també com a arma a les altres zones (sales especials).</li>
+        <li>Pactes: el de les punxes i el de la fosca no costen res al bot. Si jugant tampoc costen, endurir-los (punxes que es mouen, punteria sense rebots) o abaixar-ne el premi.</li>
+        <li>Pactes: un comptador de pactes complerts al resum final i una fita de mestria per completar-ne.</li>
+        <li>Pactes dobles a la fondària alta: portar-ne dos alhora a canvi d'un premi més gros.</li>
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
@@ -1129,6 +1181,7 @@
         <li>23 de desembre: fase 12 tancada, versió 0.013, amb les relíquies maleïdes, les llegendàries, els conjunts i la relíquia a cegues de la botiga. El rellotge maleït cobrava vida a cada sala i era una trampa: ara cobra or. Les malediccions de zona passen a la fase 13 (quarta zona i caps amb fases), que queda en curs.</li>
         <li>23 de desembre: fase 13 tancada, versió 0.014, amb la segona fase dels tres caps. En mesurar els combats es va veure que els caps eren el tros més fàcil de la partida, i la fase s'ha dedicat sencera a això. La zona nova, el cap amagat i els pactes de zona passen a una fase pròpia (la 14, versió 0.015), que queda en curs, i les fases següents corren un número de versió.</li>
         <li>23 de desembre: fase 14 tancada, versió 0.015, amb la quarta zona, la Geoda. El cap amagat i els pactes de zona passen a una fase pròpia (la 15, versió 0.016), que queda en curs, i les fases següents corren un número de versió.</li>
+        <li>23 de desembre: fase 15 tancada, versió 0.016, només amb els pactes de zona, mesurats un per un amb partides automàtiques. El pacte que reduïa les cures es va descartar perquè feia perdre gairebé totes les partides (2 de 200) i s'ha canviat pel de les punxes. El cap amagat passa a una fase pròpia (la 16, versió 0.017), que queda en curs, i les fases següents corren un número de versió.</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">

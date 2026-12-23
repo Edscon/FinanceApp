@@ -30,11 +30,11 @@ export const levelPlus = (n) => ({ more: (n >= 2 ? 1 : 0) + (n >= 4 ? 1 : 0), es
 
 // pool: [tipus, pes, sala a partir de la qual pot sortir, màxim per sala (els que ajuden els altres: un de sol)]
 export const ZONES = [
-  { id: 'cripta', name: 'Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3], ['guardia', 1, 3, 1], ['taut', 0.9, 4, 1]], elite: 'banyut', boss: 'campana', adds: 'rata', feat: { spikes: [0, 2] } },
-  { id: 'pantà', name: 'Pantà', theme: 'pantà', hp: 1.5, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2], ['mosquit', 1.8, 1, 3], ['trito', 1.6, 2, 3]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', feat: { bumpers: [1, 2], spikes: [0, 1] } },
-  { id: 'brasa', name: 'Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', feat: { lava: [1, 2], spikes: [0, 1] } },
+  { id: 'cripta', name: 'Cripta', to: 'a la Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3], ['guardia', 1, 3, 1], ['taut', 0.9, 4, 1]], elite: 'banyut', boss: 'campana', adds: 'rata', feat: { spikes: [0, 2] } },
+  { id: 'pantà', name: 'Pantà', to: 'al Pantà', theme: 'pantà', hp: 1.5, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2], ['mosquit', 1.8, 1, 3], ['trito', 1.6, 2, 3]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', feat: { bumpers: [1, 2], spikes: [0, 1] } },
+  { id: 'brasa', name: 'Brasa', to: 'a la Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', feat: { lava: [1, 2], spikes: [0, 1] } },
   // `reflex` va sense màxim: la sala necessita algú sense límit per poder respectar els màxims dels altres (vegeu combatRoom)
-  { id: 'geoda', name: 'Geoda', theme: 'geoda', hp: 2.9, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', feat: { drusa: [1, 2], spikes: [0, 1] } },
+  { id: 'geoda', name: 'Geoda', to: 'a la Geoda', theme: 'geoda', hp: 2.9, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', feat: { drusa: [1, 2], spikes: [0, 1] } },
 ];
 
 // Tipus de sala. `hint` és el que es diu de cada porta quan s'hi apunta (curt: ha de cabre en una línia).
@@ -51,6 +51,43 @@ export const KINDS = {
   cap: { name: 'Cap final', icon: 'cap', hint: 'El guardià de la zona.' },
   next: { name: 'Baixada', icon: 'next' },
 };
+
+// ---------- Pactes de zona ----------
+// En baixar a una zona nova es pot fer un pacte: una maledicció que dura fins que cau el cap de la zona, a canvi de més premi.
+// more: enemics de més a cada sala de combat. hp: multiplicador de la vida dels enemics. champ: campions segurs per sala.
+// spikes: trampes de punxes de més per sala. mods: el mateix que una relíquia (vegeu relics.js).
+// prize: multiplicador del premi (els pactes que costen més, paguen més).
+// Mesurat amb el bot (200 partides, nivell 6, sempre el mateix pacte): sense pacte en guanya 15; amb el de la colla o el dels
+// campions, 8; amb el de ferro o el de vidre, 9; amb el de les punxes, 17 (el bot les esquiva bé), i el de la fosca no el nota.
+export const PACTS = {
+  colla: { name: 'Pacte de la colla', icon: 'hard', curse: 'Tres enemics més a cada sala de combat.', more: 3, prize: 1.5 },
+  campions: { name: 'Pacte dels campions', icon: 'maleida', curse: 'A cada sala de combat hi ha tres campions segurs.', champ: 3, prize: 1.5 },
+  punxes: { name: 'Pacte de les punxes', icon: 'repte', curse: 'Tres trampes de punxes més a cada sala de combat.', spikes: 3 },
+  fosca: { name: 'Pacte de la fosca', icon: 'altar', curse: 'La línia de punteria és molt més curta.', mods: { add: { aim: -1 } } },
+  ferro: { name: 'Pacte de ferro', icon: 'elite', curse: 'Tots els enemics tenen un 30 % més de vida.', hp: 1.3, prize: 1.5 },
+  vidre: { name: 'Pacte de vidre', icon: 'heart', curse: 'Jugues amb un cor menys.', mods: { add: { maxHp: -2 } }, prize: 1.5 },
+};
+// El premi, quan cau el cap de la zona: or, espurnes i relíquies més rares al botí.
+// A l'última zona l'or ja no serveix de res: tot el premi són espurnes.
+export function pactPrize(zone, id) {
+  const k = (PACTS[id] || {}).prize || 1;
+  const last = zone >= ZONES.length - 1;
+  return { gold: last ? 0 : Math.round((30 + 10 * zone) * k), sparks: Math.round((last ? 14 : 6) * k), luck: 1.5 };
+}
+const pactOf = (run) => (run.pact && PACTS[run.pact]) || null;
+// Els dos pactes que s'ofereixen en baixar a la zona `zone` (un atzar propi: no mou la resta de la partida).
+// Amb dos cors o menys no s'ofereix el de vidre.
+export function pactOffers(run, zone = run.zone + 1) {
+  const R = rng(run.seed * 97 + zone * 13 + 5);
+  const ids = Object.keys(PACTS).filter((id) => id !== 'vidre' || run.baseMaxHp > 4);
+  const out = [];
+  while (out.length < 2 && ids.length) out.push(ids.splice(Math.floor(R() * ids.length), 1)[0]);
+  return out;
+}
+// Tria el pacte de la zona on s'està a punt de baixar (o cap): comença a comptar en entrar-hi
+export function setPact(run, id) {
+  run.nextPact = PACTS[id] ? id : null;
+}
 
 export function rrand(run) {
   const a = (run.rs = (run.rs + 0x6d2b79f5) | 0);
@@ -89,6 +126,8 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     best: 0,
     kind: null,
     last: null, // tipus de l'última sala no de combat
+    pact: null, // pacte de la zona on s'és (vegeu PACTS)
+    nextPact: null, // el que s'ha triat per a la zona següent
     won: false,
   };
 }
@@ -101,11 +140,12 @@ export function validRun(r, kind) {
     int(r.zone, 0, ZONES.length - 1) && int(r.step, 0, ZONE_LEN) && int(r.level, 0, MAX_LEVEL) && Number.isInteger(r.rs) &&
     (r.hl === undefined || int(r.hl, 1, HERO_MAX)) && // les partides desades abans dels nivells d'heroi no en porten
     int(r.hp, 1, 99) && int(r.baseMaxHp, 2, 99) && int(r.rooms, 0, 999) && Number.isFinite(r.gold) && Number.isFinite(r.sparks) &&
+    (r.pact == null || !!PACTS[r.pact]) && (r.nextPact == null || !!PACTS[r.nextPact]) &&
     Array.isArray(r.relics) && r.relics.every((id) => RELIC[id]) && !!r.meta && typeof r.meta === 'object' && ['hp', 'atk', 'gold', 'luck', 'aim', 'rest', 'harvest', 'revive'].every((k) => Number.isFinite(r.meta[k]))
   );
 }
 
-export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { add: { aim: run.meta.aim } });
+export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { add: { aim: run.meta.aim } }, (pactOf(run) || {}).mods);
 export const maxHpOf = (run) => Math.max(2, run.baseMaxHp + modsOf(run).maxHp);
 
 const pick = (run, table) => {
@@ -170,7 +210,8 @@ export function champOdds(run) {
   if (run.zone === 0 && run.step <= 2) return { p: 0, max: 0 };
   return { p: [0.06, 0.12, 0.18, 0.22][Math.min(run.zone, 3)] + 0.03 * run.level, max: (run.zone === 0 ? 1 : 2) + (run.level >= 3 ? 1 : 0) };
 }
-function champions(run, spec, seed, forced) {
+// `sure`: campions que hi ha d'haver segur (pacte dels campions)
+function champions(run, spec, seed, forced, sure = 0) {
   const R = rng(seed * 31 + 11); // generador propi: no mou la resta de la partida
   const { p, max } = champOdds(run);
   const all = Object.keys(TRAITS);
@@ -190,6 +231,11 @@ function champions(run, spec, seed, forced) {
       e.trait = list[Math.floor(R() * list.length)];
       left--;
     }
+  }
+  for (const e of spec.enemies) {
+    if (spec.enemies.filter((x) => x.trait).length >= sure) break;
+    const list = traitsFor(e.type);
+    if (!e.trait && list.length) e.trait = list[Math.floor(R() * list.length)];
   }
 }
 
@@ -216,7 +262,7 @@ export function shapeOf(run, seed) {
 }
 
 // Multiplicador de vida dels enemics: la zona i la fondària
-export const hpScale = (run, big = false) => ZONES[run.zone].hp * RULES.tough * (1 + (big ? RULES.levelBigHp : RULES.levelHp) * run.level);
+export const hpScale = (run, big = false) => ZONES[run.zone].hp * RULES.tough * (1 + (big ? RULES.levelBigHp : RULES.levelHp) * run.level) * ((pactOf(run) || {}).hp || 1);
 const scaled = (type, run, big = false) => Math.round(ENEMIES[type].hp * hpScale(run, big));
 
 // Entra a una sala del tipus triat i en construeix la descripció per a la simulació.
@@ -226,6 +272,10 @@ export function enterRoom(run, kind, o = {}) {
     run.zone++;
     run.step = 0;
     kind = 'combat';
+    // El pacte de la zona que es deixa s'acaba, i comença el que s'hagi triat per a aquesta
+    run.pact = run.nextPact || null;
+    run.nextPact = null;
+    run.hp = Math.min(run.hp, maxHpOf(run));
   }
   run.step++;
   run.rooms++;
@@ -241,13 +291,14 @@ export function enterRoom(run, kind, o = {}) {
   let spec;
   const fight = kind === 'combat' || kind === 'hard' || kind === 'repte' || kind === 'maleida' || kind === 'altar';
   if (fight) {
-    const { more } = levelPlus(run.level);
+    const more = levelPlus(run.level).more + ((pactOf(run) || {}).more || 0);
     // La sala de l'altar és sempre oberta: l'altar ja ocupa el mig
     const shape = o.shape || (kind === 'altar' ? 'oberta' : shapeOf(run, seed));
     run.shape = shape;
     const crowd = (run.zone === 0 && run.step === 1 ? 0 : RULES.crowd) + (shape === 'oberta' ? 0 : RULES.shaped);
     const count = o.count || Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + run.zone + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd);
     if (run.zone === 0 && run.step === 1) feat.spikes = 0;
+    feat.spikes = (feat.spikes || 0) + ((pactOf(run) || {}).spikes || 0);
     // Les sales amb forma ja porten les seves pedres: de soltes, cap o una
     const rocks = shape === 'oberta' ? 2 + (seed % 2) - (feat.bumpers ? 1 : 0) : shape === 'passadis' ? seed % 2 : 0;
     spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
@@ -263,7 +314,7 @@ export function enterRoom(run, kind, o = {}) {
     if (kind === 'botiga') spec.props.push({ type: 'mercader', x: RW / 2, y: RH * 0.36 });
   }
   // A la sala maleïda, tots els enemics que poden ho són
-  if (fight) champions(run, spec, seed, o.champ || (kind === 'maleida' ? 'maleida' : null));
+  if (fight) champions(run, spec, seed, o.champ || (kind === 'maleida' ? 'maleida' : null), (pactOf(run) || {}).champ || 0);
   if (kind === 'repte') spec.challenge = challengeFor(run, spec, o.challenge === 'net' ? 1 : o.challenge === 'torns' ? 0 : seed);
   for (const e of spec.enemies) if (!e.hp) e.hp = Math.round(scaled(e.type, run) * (e.trait ? CHAMP.hp : 1));
   const h = HEROES[run.hero];
@@ -298,7 +349,11 @@ export function rewardOf(run, kind, ok = true) {
   if (kind === 'maleida') return { relics: 3, luck: 1.5, sparks: 5, curse: true };
   if (kind === 'hard') return { relics: 3, luck: 0 };
   if (kind === 'elite') return { relics: 3, luck: 1, sparks: 3 };
-  if (kind === 'cap') return { relics: 3, luck: 2, sparks: 10, heal: RULES.bossHeal + run.meta.rest };
+  if (kind === 'cap') {
+    // Amb un pacte, el cap deixa més coses
+    const prize = pactOf(run) ? pactPrize(run.zone, run.pact) : { gold: 0, sparks: 0, luck: 0 };
+    return { relics: 3, luck: 2 + prize.luck, sparks: 10 + prize.sparks, gold: prize.gold, pact: !!pactOf(run), heal: RULES.bossHeal + run.meta.rest };
+  }
   return null;
 }
 

@@ -90,7 +90,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt);
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
-  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], byZone: RUN.ZONES.map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
+  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, byZone: RUN.ZONES.map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
   let kind = 'combat';
   for (let guard = 0; guard < 60; guard++) {
     const r = RUN.enterRoom(run, kind);
@@ -149,6 +149,11 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     const rw = RUN.rewardOf(run, r.kind, ok);
     if (rw) {
       if (rw.sparks) run.sparks += rw.sparks;
+      if (rw.gold) {
+        run.gold += rw.gold;
+        run.earned += rw.gold;
+      }
+      if (rw.pact) out.pactes++;
       if (rw.heal) heal(s, rw.heal);
       const o = RUN.offer(run, rw.relics, rw.luck, { curse: rw.curse });
       if (o.length) take(o[Math.floor(R() * o.length)].id);
@@ -203,6 +208,11 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     if (r.last) {
       out.won = true;
       break;
+    }
+    // Abans de baixar a una altra zona, el pacte (o.pacts: 'sempre' en tria un a l'atzar; un nom, aquell; sense res, cap)
+    if (r.kind === 'cap' && o.pacts) {
+      const ids = RUN.pactOffers(run);
+      RUN.setPact(run, o.pacts === 'sempre' ? ids[Math.floor(R() * ids.length)] : o.pacts);
     }
     // Tria una porta a l'atzar i hi surt
     if (s.phase === 'exit') {
@@ -264,7 +274,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, altar: process.env.ALTAR, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;

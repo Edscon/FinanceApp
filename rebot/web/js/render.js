@@ -1349,6 +1349,12 @@ function hud(v, g) {
         ctx.strokeStyle = INK;
         ctx.stroke();
       }
+      // El pacte de la zona, sota el camí
+      if (g.pact) {
+        ctx.font = `500 ${10 * u}px "Fredoka", sans-serif`;
+        ctx.fillStyle = withAlpha('#c79bff', 0.9);
+        ctx.fillText(g.pact, W / 2, py + 12.5 * u);
+      }
     }
   }
 

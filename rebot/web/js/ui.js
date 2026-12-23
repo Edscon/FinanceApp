@@ -261,6 +261,48 @@ export function altar({ offers, onPick, onSkip }) {
   show(body);
 }
 
+// Pacte de zona: abans de baixar, es pot acceptar una maledicció fins al cap a canvi de més botí.
+// `zone`: on es baixa, amb l'article («al Pantà»). `offers`: [{ id, name, icon, curse, prize: { gold, sparks } }]. `onPick(id)` rep null si es baixa sense pacte.
+export function pact({ zone, offers, onPick }) {
+  const body = el('div', 'cos altar pacte');
+  body.append(el('h2', 'titol', 'Pacte'), el('p', 'sub', `Abans de baixar ${zone}: una maledicció fins al cap, a canvi de més botí.`));
+  let done = false;
+  const armed = performance.now() + 350;
+  const end = (id) => {
+    done = true;
+    setTimeout(() => {
+      close();
+      onPick(id);
+    }, id ? 300 : 0);
+  };
+  offers.forEach((p, i) => {
+    const c = el('button', 'carta ofrena');
+    c.type = 'button';
+    c.dataset.pacte = p.id;
+    c.style.setProperty('--i', i);
+    frame(c, { fill: '#201f26', inner: '#7b5aa8', seed: 47 + i });
+    const ic = el('div', 'ic');
+    ic.append(iconEl(p.icon, 40));
+    const tx = el('div', 'tx');
+    tx.append(el('div', 'nom', p.name), el('div', 'desc', p.curse));
+    tx.append(el('div', 'premi', p.prize.gold ? `Quan caigui el cap: +${p.prize.gold} d’or, +${p.prize.sparks} espurnes i un botí més rar` : `Quan caigui el cap: +${p.prize.sparks} espurnes`));
+    c.append(ic, tx);
+    c.addEventListener('click', () => {
+      if (done || performance.now() < armed) return;
+      A.play('tap');
+      c.classList.add('triada');
+      body.classList.add('fet');
+      end(p.id);
+    });
+    body.append(c);
+  });
+  body.append(button('Baixa sense pacte', () => {
+    if (done || performance.now() < armed) return;
+    end(null);
+  }, 'fluix'));
+  show(body);
+}
+
 // El que ja portes, per triar o comprar sabent amb què combina (buit si no portes res)
 function ownedRow(ids, row = el('div', 'portes')) {
   row.textContent = '';
@@ -796,6 +838,12 @@ export function settings(o) {
     const note = el('p', 'sub');
     note.append(el('b', null, o.note[0]), ` ${o.note[1]}`);
     body.append(note);
+  }
+  // El pacte de la zona, si n'hi ha
+  if (o.pact) {
+    const p = el('p', 'sub pacte-actiu');
+    p.append(el('b', null, `${o.pact[0]}.`), ` ${o.pact[1]}`);
+    body.append(p);
   }
   if (o.relics && o.relics.length) {
     // Les relíquies de la partida: tocar-les n'obre la llista amb el que fa cadascuna

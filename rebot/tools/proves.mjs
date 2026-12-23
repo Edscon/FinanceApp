@@ -2264,4 +2264,89 @@ test('la punteria davant d’un mirall diu el mal que entrarà de debò', () => 
   assert.equal(pv.hit.armor, false);
 });
 
+test('els pactes de zona: s’ofereixen dos, duren una zona i el cap paga el premi', () => {
+  const run = RUN.newRun(11, 'fanaler');
+  // Sempre dos pactes diferents, i els mateixos si es torna a mirar (la partida desada ensenya el mateix)
+  for (let z = 1; z < RUN.ZONES.length; z++) {
+    const a = RUN.pactOffers(run, z);
+    assert.equal(a.length, 2);
+    assert.notEqual(a[0], a[1]);
+    assert.ok(a.every((id) => RUN.PACTS[id]));
+    assert.deepEqual(RUN.pactOffers(run, z), a);
+  }
+  // Amb dos cors no s'ofereix el pacte de vidre
+  const poor = { ...run, baseMaxHp: 4 };
+  for (let sd = 0; sd < 40; sd++) assert.ok(!RUN.pactOffers({ ...poor, seed: sd }, 1).includes('vidre'));
+  // Sense pacte, el cap no paga res de més
+  run.step = RUN.ZONE_LEN - 1;
+  RUN.enterRoom(run, 'cap');
+  const plain = RUN.rewardOf(run, 'cap');
+  assert.equal(plain.gold, 0);
+  assert.equal(plain.pact, false);
+  // El pacte triat comença a comptar en baixar
+  RUN.setPact(run, 'ferro');
+  assert.equal(run.pact, null);
+  const base = RUN.hpScale({ ...run, zone: 1 });
+  RUN.enterRoom(run, 'next');
+  assert.equal(run.zone, 1);
+  assert.equal(run.pact, 'ferro');
+  assert.equal(run.nextPact, null);
+  assert.ok(Math.abs(RUN.hpScale(run) - base * 1.3) < 1e-9);
+  assert.ok(RUN.validRun(run, 'combat'));
+  // El cap de la zona paga el premi
+  const rw = RUN.rewardOf(run, 'cap');
+  const prize = RUN.pactPrize(1, 'ferro');
+  assert.deepEqual([rw.gold, rw.sparks, rw.pact], [prize.gold, plain.sparks + prize.sparks, true]);
+  // Els pactes que costen més paguen més, i a l'última zona tot són espurnes
+  assert.ok(prize.gold > RUN.pactPrize(1, 'fosca').gold && prize.sparks > RUN.pactPrize(1, 'fosca').sparks);
+  const end = RUN.pactPrize(RUN.ZONES.length - 1, 'fosca');
+  assert.equal(end.gold, 0);
+  assert.ok(end.sparks > RUN.pactPrize(1, 'fosca').sparks);
+  assert.ok(rw.luck > plain.luck);
+  // I a la zona següent ja no hi és
+  RUN.setPact(run, null);
+  run.step = RUN.ZONE_LEN;
+  RUN.enterRoom(run, 'next');
+  assert.equal(run.pact, null);
+  assert.ok(Math.abs(RUN.hpScale(run) - RUN.hpScale({ ...run, pact: 'ferro' }) / 1.3) < 1e-9);
+  // Un pacte que no existeix no es desa ni es reprèn
+  RUN.setPact(run, 'res');
+  assert.equal(run.nextPact, null);
+  assert.ok(!RUN.validRun({ ...run, pact: 'res' }, 'combat'));
+});
+
+test('cada pacte fa el que diu', () => {
+  const at = (pact, seed = 5) => {
+    const run = RUN.newRun(seed, 'fanaler');
+    run.zone = 1;
+    run.step = 2;
+    run.pact = pact;
+    return { run, room: RUN.enterRoom(run, 'combat', { shape: 'oberta' }) };
+  };
+  for (let sd = 1; sd <= 12; sd++) {
+    const plain = at(null, sd);
+    // Colla: un enemic més
+    assert.equal(at('colla', sd).room.spec.enemies.length, plain.room.spec.enemies.length + 3, `colla ${sd}`);
+    // Campions: n'hi ha tres com a mínim
+    assert.ok(at('campions', sd).room.spec.enemies.filter((e) => e.trait).length >= 3, `campions ${sd}`);
+    // Punxes: tres trampes més
+    const traps = (x) => x.room.spec.traps.length;
+    assert.equal(traps(at('punxes', sd)), traps(plain) + 3, `punxes ${sd}`);
+    // Ferro: tothom té més vida
+    const iron = at('ferro', sd).room.spec.enemies;
+    plain.room.spec.enemies.forEach((e, i) => assert.ok(iron[i].hp > e.hp, `ferro ${sd}`));
+  }
+  // Vidre: un cor menys, i la vida que es porta no passa del màxim
+  const glass = RUN.newRun(3, 'fanaler');
+  const full = RUN.maxHpOf(glass);
+  RUN.setPact(glass, 'vidre');
+  glass.step = RUN.ZONE_LEN;
+  const r = RUN.enterRoom(glass, 'next');
+  assert.equal(RUN.maxHpOf(glass), full - 2);
+  assert.equal(glass.hp, full - 2);
+  assert.equal(createRoom(r.spec).hero.maxHp, full - 2);
+  // Fosca: la punteria és més curta
+  assert.equal(RUN.modsOf(at('fosca').run).aim, RUN.modsOf(at(null).run).aim - 1);
+});
+
 console.log(`${n} proves correctes`);

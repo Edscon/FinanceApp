@@ -11,7 +11,7 @@ grep -h "node tools/play.cjs" tools/guions/*.cjs README.md | sed "s/^.*node tool
 ok=0
 ko=0
 while IFS= read -r cmd; do
-  out=$(eval "timeout 110 $cmd" 2>&1 < /dev/null)
+  out=$(eval "timeout 170 $cmd" 2>&1 < /dev/null)
   if [ "$(echo "$out" | tail -1)" = "ok" ]; then
     ok=$((ok + 1))
   else

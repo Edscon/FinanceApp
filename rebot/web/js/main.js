@@ -179,6 +179,7 @@ function openPause() {
     run: true,
     opts: save.opts,
     note: [`${h.name} · ${h.skillName}.`, h.skillDesc],
+    pact: RUN.PACTS[run.pact] ? [RUN.PACTS[run.pact].name, RUN.PACTS[run.pact].curse] : null,
     relics: run.relics,
     // La llista de relíquies s'obre per sobre de la pausa i hi torna
     onRelics: () => UI.relicList({ relics: run.relics, onClose: () => { paused = false; openPause(); } }),
@@ -242,6 +243,8 @@ function startRun() {
     if (q.get('or')) run.gold = +q.get('or');
     if (q.get('reliquies')) for (const id of q.get('reliquies').split(',')) if (RELIC[id]) RUN.addRelic(run, id);
     if (q.get('hp')) run.hp = +q.get('hp');
+    // ?pacte=ferro comença amb aquest pacte de zona
+    if (RUN.PACTS[q.get('pacte')]) run.pact = q.get('pacte');
     if (q.get('sala')) kind = q.get('sala');
   }
   g.run = run;
@@ -290,7 +293,9 @@ function enter(kind, test = false) {
   g.gate = s.cleared ? 1 : 0;
   g.fade = 1;
   g.iris = { x: s.hero.x, y: s.hero.y - 8 };
+  const pact = RUN.PACTS[run.pact];
   g.label = run.level ? `${r.zone.name} · fondària ${run.level}` : r.zone.name;
+  g.pact = pact ? pact.name : '';
   g.banner = null;
   g.told = {};
   // Consell sobre la primera cosa nova que hi hagi a la sala
@@ -315,7 +320,7 @@ function enter(kind, test = false) {
   if (r.kind === 'cap') g.banner = { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
-  else if (run.step === 1) g.banner = { text: r.zone.name, sub: `Zona ${run.zone + 1} de ${RUN.ZONES.length}${run.level ? ` · fondària ${run.level}` : ''}`, t: 0, dur: 1.8, color: PAL.bone };
+  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? `${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}` : `Zona ${run.zone + 1} de ${RUN.ZONES.length}${run.level ? ` · fondària ${run.level}` : ''}`, t: 0, dur: pact ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
   setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
@@ -390,6 +395,17 @@ function choose(luck, title, o = {}) {
       run.earned += 12;
       g.goldPop = 1;
     },
+  });
+}
+
+// Pacte de zona: es tria (o no) just abans de baixar; la sortida espera que es tanqui el plafó
+function openPact() {
+  const zone = RUN.ZONES[run.zone + 1];
+  if (!zone || run.over) return;
+  UI.pact({
+    zone: zone.to,
+    offers: RUN.pactOffers(run).map((id) => ({ id, ...RUN.PACTS[id], prize: RUN.pactPrize(run.zone + 1, id) })),
+    onPick: (id) => RUN.setPact(run, id),
   });
 }
 
@@ -1117,6 +1133,14 @@ function onEvent(ev) {
       FX.sparks(fx, ev.x, 2, 10, v.theme.accent, 80, Math.PI / 2, 2);
       g.exiting = { kind: ev.kind, t: 0 };
       g.iris = { x: ev.x, y: 0 };
+      // Abans de baixar a una zona nova s'ofereix un pacte
+      if (g.mode === 'run' && ev.kind === 'next') {
+        busy++;
+        later(0.2, () => {
+          busy--;
+          openPact();
+        });
+      }
       if (g.mode === 'camp') {
         g.leaving = true;
         UI.hubClose();
@@ -1148,6 +1172,11 @@ function onEvent(ev) {
           s.sparks += rw.sparks;
           FX.num(fx, h.x + 8, h.y - 12, `+${rw.sparks}`, PAL.spirit, 7);
         }
+        if (rw.gold) {
+          s.gold += rw.gold;
+          g.goldPop = 1;
+        }
+        if (rw.pact) FX.num(fx, h.x, h.y - 24, 'Pacte complert', '#c79bff', 6.5);
         if (rw.heal) heal(s, rw.heal);
         busy++;
         later(1.2, () => {

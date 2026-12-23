@@ -88,12 +88,21 @@ module.exports = async (page, shot) => {
     if ((await page.locator('.titol').first().textContent()) !== 'Botí del guardià') throw new Error('el cap final no ha donat botí');
     await page.locator('.carta').nth(0).click();
     await page.waitForTimeout(500);
-    const next = await R(() => {
+    await R(() => {
       const rb = window.rebot;
       rb.steps(60);
       const t = rb.shotTo(0);
       rb.launch(t.ang, t.p);
       rb.steps(700, (log) => log.includes('exit'));
+      rb.steps(30);
+    });
+    // Abans de baixar s'ofereix un pacte: aquí es baixa sense
+    await page.waitForSelector('.vel.on .pacte', { timeout: 5000 });
+    await page.waitForTimeout(450);
+    await page.click('.pacte .boto.fluix');
+    await page.waitForTimeout(400);
+    const next = await R(() => {
+      const rb = window.rebot;
       rb.steps(90);
       return { zone: rb.run.zone, step: rb.run.step };
     });
