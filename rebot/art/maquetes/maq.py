@@ -231,11 +231,11 @@ def rugos(a, amp=0.15, mida=2.0, s=1):
     return S(lambda P: a(P) + amp * soroll3(P / mida, s).astype(f4), a.lo - amp, a.hi + amp)
 
 
-def cares(a, mida=1.6, amp=0.35, s=3, n=26):
-    """Talla la forma amb plans, com si fos fusta desbastada: treu l'aire de bola."""
+def cares(a, mida=1.6, amp=0.35, s=3, n=26, bloc=False):
+    """Talla la forma amb plans, com si fos fusta desbastada: treu l'aire de bola. bloc: la forma és una caixa i només se n'escantonen els cantells."""
     R = np.random.default_rng(s); D = R.normal(size=(n, 3)); D /= np.linalg.norm(D, axis=1)[:, None]
     m = (a.lo + a.hi) / 2; h = (a.hi - a.lo) / 2
-    sup = np.linalg.norm(D * h, axis=1)
+    sup = np.abs(D * h).sum(1) if bloc else np.linalg.norm(D * h, axis=1)
     def f(P):
         d = a(P); q = (P - m).astype(f4)
         t = (q @ D.T.astype(f4) - (sup * (1 - amp * R_[None]))).max(1)
