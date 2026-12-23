@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     const { icon } = await import('./js/icons.js');
     const { RELICS } = await import('./js/relics.js');
     const list = ids ? ids.split(',') : RELICS.map((r) => r.id);
-    document.body.innerHTML = '<div id="g" style="display:grid;grid-template-columns:repeat(' + Math.min(list.length, 8) + ',1fr);gap:8px;padding:12px;background:#201f26;position:fixed;inset:0;z-index:99;align-content:start"></div>';
+    document.body.innerHTML = '<div id="g" style="display:grid;grid-template-columns:repeat(' + Math.min(list.length, 8) + ',1fr);gap:8px;padding:12px;background:#201f26;position:fixed;left:0;top:0;width:100%;box-sizing:border-box;z-index:99"></div>';
     const g = document.getElementById('g');
     for (const n of list) {
       const d = document.createElement('div');
@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
     }
   }, ids);
   await p.waitForTimeout(300);
-  await p.screenshot({ path: out });
+  await p.locator('#g').screenshot({ path: out });
   console.log('errors:', errs.length, errs.slice(0, 3).join(' | '));
   await b.close();
 })();
