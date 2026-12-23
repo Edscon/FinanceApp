@@ -57,6 +57,8 @@ module.exports = async (page, shot) => {
     });
     must(s.mode === 'run' && s.zone === 0 && s.step === 1 && s.runs === 1 && s.final === 0 && s.hub === 0 && s.pausa === 1, `no ha començat una partida nova: ${JSON.stringify(s)}`);
   } else if (what === 'victoria') {
+    // Amb poca vida als enemics: aquí es mira el resum de la victòria, no el combat
+    await R(() => window.rebot.g.s.enemies.forEach((e) => { e.hp = Math.ceil(e.hp / 4); }));
     must((await play(false)) === 'clear', 'no s’ha vençut el cap final');
     await page.waitForTimeout(2800);
     const f = await R(() => ({

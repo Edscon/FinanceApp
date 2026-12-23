@@ -42,7 +42,7 @@ module.exports = async (page, shot) => {
     console.log(JSON.stringify(a));
     const by = Object.fromEntries(a.map((x) => [x.nom, x]));
     must(by.Fanaler.nivell === 'Nivell 5' && by.Fanaler.habilitat === 'Clavada II' && by.Fanaler.atac.includes('Atac 12') && by.Fanaler.seguent === 'Nivell 6: Clavada III', `Fanaler: ${JSON.stringify(by.Fanaler)}`);
-    must(by.Guilla.nivell === 'Nivell 2' && by.Guilla.barra && by.Guilla.atac.includes('Atac 11'), `Guilla: ${JSON.stringify(by.Guilla)}`);
+    must(by.Guilla.nivell === 'Nivell 2' && by.Guilla.barra && by.Guilla.atac.includes('Atac 12'), `Guilla: ${JSON.stringify(by.Guilla)}`);
     must(by.Arna.nivell === 'Nivell 1' && by.Arna.habilitat === 'Aleteig', `Arna: ${JSON.stringify(by.Arna)}`);
     must(by.Roc.nivell === 'Nivell 10' && !by.Roc.barra && !by.Roc.seguent && by.Roc.habilitat === 'Terratrèmol IV', `Roc: ${JSON.stringify(by.Roc)}`);
     must(a.every((x) => x.retrat >= 5), `hi ha algun retrat buit: ${JSON.stringify(a.map((x) => [x.nom, x.retrat]))}`);

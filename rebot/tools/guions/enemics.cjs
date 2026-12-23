@@ -92,7 +92,7 @@ module.exports = async (page, shot) => {
       const s = rb.g.s;
       const zs = rb.SIM.threats(s);
       const out = { mosquits: window.vius().filter((e) => e.type === 'mosquit').length, tritons: window.vius().filter((e) => e.type === 'trito').length };
-      out.sting = zs.filter((z) => z.kind === 'sting' && z.shape === 'circle' && z.r === 40).length;
+      out.sting = zs.filter((z) => z.kind === 'sting' && z.shape === 'circle' && z.r >= 40).length;
       out.spit = zs.filter((z) => z.kind === 'spit' && z.shape === 'band').length;
       return out;
     });

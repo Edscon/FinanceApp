@@ -354,7 +354,7 @@ export const AI = {
     hurt(e, s, api, src) {
       if (src !== 'hero') return;
       e.mem.k = 0;
-      if (e.intent && e.intent.zones) e.intent.zones[0].r = 16;
+      if (e.intent && e.intent.zones) e.intent.zones[0].r = 16 * s.hit.wide;
     },
   },
 

@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.021",
+ "versio": "0.022",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -930,25 +930,45 @@
   {
    "nom": "Equilibri a fons",
    "versio": "0.022",
-   "estat": "en_curs",
-   "resum": "Un joc més difícil que ara, però just a cada zona, mesurat amb moltes partides automàtiques.",
+   "estat": "fet",
+   "resum": "El joc és més difícil a partir de la segona zona i als caps finals, i els sis herois queden més igualats. Tot mesurat amb milers de partides automàtiques.",
    "fet": [
-    "Hi ha bots que juguen partides senceres amb les regles del joc i en mesuren el resultat."
+    "El que passava: començar ja era difícil, però amb la meitat de les millores un jugador mitjà guanyava 92 partides de cada 100. Tenies raó: es tornava massa fàcil.",
+    "Una manera millor de mesurar-ho: els bots ara juguen amb prudència, com una persona que mira on caurà. Abans triaven tirs impossibles, fallaven per un pèl i feien creure que el joc era més difícil del que és.",
+    "Ara, amb la meitat de les millores el jugador mitjà en guanya 54 de cada 100. Amb tot comprat, 92 a la fondària 1, 42 a la 3 i 8 a la 5 (33 si juga bé).",
+    "Els cops piquen més fort com més avall: al Pantà i a la Brasa, els enemics grossos, els caps i els campions treuen un cor sencer; a la Geoda, tothom. La zona ho diu en entrar-hi i cada atac porta un cor dibuixat.",
+    "Els atacs són més amples a cada zona: queda menys lloc segur per aterrar, sense que els combats s'allarguin.",
+    "Als caps finals, a partir del segon, els arriba un reforç cada quatre torns.",
+    "La primera partida continua sent amable: a les proves es passa el primer cap i s'arriba al Pantà, la segona zona. La primera victòria cau cap a la partida 9, i cap a la 16 si s'és novell.",
+    "Herois més igualats: a mig camí en guanyen entre 42 i 79 de cada 100. L'Arna esquiva el primer cop de cada sala i atordeix els que travessa, la Guilla té un cor més, el Pescallunes un de menys i el Roc empeny menys.",
+    "Quatre relíquies que gairebé no servien ara valen la pena: Emboscada, Estrella de billar, Set de tinta i Capa d'espines.",
+    "Un pacte que no costava res, el de les punxes, ara posa quatre trampes. Els preus i els premis s'han repassat i es queden igual.",
+    "Proves: 2 de noves (89 en total) i 4 recorreguts nous. Els 120 recorreguts del navegador passen."
    ],
-   "falta": [
-    "Pujar la dificultat: ara el joc és massa fàcil (comentari teu), i encara més des que les sales són més grans.",
-    "Milers de partides jugades per bots de diferents nivells.",
-    "Corba de dificultat, preus i premis.",
-    "Relíquies massa fortes o massa fluixes.",
-    "Pes dels nivells d'heroi: amb bots, un heroi de nivell 10 guanya unes tres vegades més partides que un de nivell 1. Cal mesurar-ho a cada fondària."
+   "captures": [
+    {
+     "fitxer": "shots/172-avis-zona.jpg",
+     "peu": "El Pantà avisa: els grossos i els campions treuen un cor"
+    },
+    {
+     "fitxer": "shots/174-geoda-cops.jpg",
+     "peu": "La Geoda: cada cop treu un cor i queda poc lloc segur"
+    },
+    {
+     "fitxer": "shots/175-reforcos.jpg",
+     "peu": "El Forjador, amb reforços"
+    }
    ]
   },
   {
    "nom": "Android i publicació",
    "versio": "0.023",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Deixar-lo a punt per sortir.",
-   "inclou": [
+   "fet": [
+    "L'APK es fa i es prova sol a cada versió, i no demana res a internet."
+   ],
+   "falta": [
     "Prova en telèfons reals: només la pots fer tu, des d'aquí no hi ha telèfon.",
     "Rendiment mesurat, icona adaptativa i pantalla d'inici.",
     "Clau de signatura definitiva: cal decidir-la amb tu.",
@@ -1019,7 +1039,9 @@
      "Caps finals de debò: uns quants atacs amb avís que s'han d'aprendre, moments curts per pegar-los i fases que canvien el combat.",
      "Joc força més difícil. Ara és massa fàcil: enemics que pressionin més i menys marge per equivocar-se.",
      "Un segon mode, diferent del principal: per exemple, sales amb molts més enemics alhora.",
-     "La «fondària» (tornar a baixar amb enemics més forts i més premi) funciona, però no acaba d'encaixar: els calabossos l'han de substituir o absorbir."
+     "La «fondària» (tornar a baixar amb enemics més forts i més premi) funciona, però no acaba d'encaixar: els calabossos l'han de substituir o absorbir.",
+     "Dificultat, segon pas: la versió 0.022 l'ha pujada amb cops més forts, atacs més amples i reforços. Falten enemics i caps amb comportaments nous, que és on hi ha més marge: els caps encara costen de mitjana entre mig cor i un cor i mig.",
+     "Combats eterns: esquivant sempre es pot allargar una sala tant com es vulgui. Provar una pressió que creixi amb els torns."
     ]
    },
    {
@@ -1031,7 +1053,8 @@
      "Exemple teu: uns orbes que giren al voltant de l'heroi i piquen els enemics quan et quedes quiet, en comptes de quan et mous. Encaixa amb el torn dels enemics: l'heroi quiet també fa mal.",
      "Primeres parelles a provar: atac i ratxa de rebots (els rebots carreguen els orbes), vida i repòs (curar-se fa un escut), punteria i sort (el primer cop de cada sala és crític).",
      "Que es vegi abans de comprar: cada millora ha de dir amb quina es combina i a quin nivell, i la combinada ha de tenir el seu dibuix al campament i sobre l'heroi.",
-     "Entra al pla següent com una fase pròpia, juntament amb els calabossos i la dificultat."
+     "Entra al pla següent com una fase pròpia, juntament amb els calabossos i la dificultat.",
+     "Mesurat a la 0.022: pujar l'atac d'un heroi gairebé no canvia quantes partides guanya; el que pesa és el control (atordir, estirar, aturar-se on vol) i els cors. Les combinades han de donar maneres noves de jugar, no només números."
     ]
    },
    {
@@ -1159,7 +1182,8 @@
      "23 de desembre: fase 18 tancada, versió 0.019, amb el tutorial de tres sales, els consells que surten quan fan falta i la primera partida més amable. La fase 19, so i música, queda en curs.",
      "23 de desembre: nou encàrrec teu per al pla següent, les millores del personatge que es combinen. És a l'última fase, en un bloc propi.",
      "23 de desembre: fase 19 tancada, versió 0.020, amb la música per zona, la variació de cap, l'ambient i els efectes segons la força. La fase 20, idiomes i accessibilitat, queda en curs.",
-     "23 de desembre: fase 20 tancada, versió 0.021, amb castellà, anglès i els ajustos d'accessibilitat. La fase 21, equilibri a fons, queda en curs: és on el joc es fa més difícil."
+     "23 de desembre: fase 20 tancada, versió 0.021, amb castellà, anglès i els ajustos d'accessibilitat. La fase 21, equilibri a fons, queda en curs: és on el joc es fa més difícil.",
+     "23 de desembre: fase 21 tancada, versió 0.022, amb la dificultat apujada i els herois igualats. La fase 22, Android i publicació, queda en curs i és l'última abans del pla nou."
     ]
    },
    {
