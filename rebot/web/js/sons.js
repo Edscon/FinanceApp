@@ -57,6 +57,7 @@ export function onEvent(ev, s) {
       else A.play(ev.what === 'bomba' || ev.what === 'campio' ? 'boom' : ev.what === 'metxa' ? 'flama' : 'burst');
       if (ev.what === 'roc' || ev.what === 'bomba' || ev.what === 'campio' || ev.what === 'metxa') A.buzz(30);
       break;
+    case 'storm':
     case 'zap':
       A.play('zap');
       break;

@@ -4,7 +4,7 @@ import { combatRoom, START } from './rooms.js';
 import { HEROES, ENEMIES, TRAITS, CHAMP } from './data.js';
 import { aiOf } from './ai.js';
 import { rng } from './ink.js';
-import { computeMods, rollRelics, PRICE, RELIC } from './relics.js';
+import { computeMods, rollRelics, PRICE, RELIC, RELICS } from './relics.js';
 import { gains, HERO_MAX } from './herois.js';
 
 export const ZONE_LEN = 6; // sales per zona; l'última és el cap final
@@ -19,6 +19,7 @@ export const RULES = {
   tough: 1.32, // vida de tots els enemics (dificultat general)
   // Ofrenes de l'altar: mig cors que s'hi deixen i sort de les relíquies que dona a triar
   altar: [{ cost: 2, luck: 0.6 }, { cost: 4, luck: 2.5 }],
+  blind: { price: 36, luck: 1 }, // la relíquia a cegues de la botiga
   secret: 0.2, // probabilitat que una sala de combat amagui una paret esquerdada
   crowd: 1, // enemics de més a cada sala de combat (tret de la primera de totes)
   shaped: 1, // enemics de més a les sales amb forma: entre columnes i murs hi ha més rebots i el combat és més fàcil
@@ -40,7 +41,7 @@ export const KINDS = {
   hard: { name: 'Combat dur', icon: 'hard', hint: 'Més enemics. Dona una relíquia.' },
   elite: { name: 'Elit', icon: 'elite', hint: 'Un enemic gros. Dona una relíquia millor.' },
   repte: { name: 'Repte', icon: 'repte', hint: 'Compleix la condició i guanya una relíquia.' },
-  maleida: { name: 'Maleïda', icon: 'maleida', hint: 'Tot són campions. Dona una relíquia millor.' },
+  maleida: { name: 'Maleïda', icon: 'maleida', hint: 'Tots campions. Premi millor, amb una de maleïda.' },
   altar: { name: 'Altar', icon: 'altar', hint: 'Un combat i, després, vida a canvi d’una relíquia.' },
   cofre: { name: 'Tresor', icon: 'cofre', hint: 'Una relíquia de franc.' },
   botiga: { name: 'Botiga', icon: 'botiga', hint: 'Relíquies i pocions a canvi d’or.' },
@@ -103,7 +104,7 @@ export function validRun(r, kind) {
 }
 
 export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { add: { aim: run.meta.aim } });
-export const maxHpOf = (run) => run.baseMaxHp + modsOf(run).maxHp;
+export const maxHpOf = (run) => Math.max(2, run.baseMaxHp + modsOf(run).maxHp);
 
 const pick = (run, table) => {
   let total = 0;
@@ -291,28 +292,39 @@ export const challengeDone = (ch, r) => (ch.kind === 'net' ? r.hurt === 0 : r.tu
 // Recompensa en netejar una sala. `ok`: si s'ha complert el repte (només per a les sales de repte)
 export function rewardOf(run, kind, ok = true) {
   if (kind === 'repte') return ok ? { relics: 3, luck: 0.6, sparks: 3 } : null;
-  if (kind === 'maleida') return { relics: 3, luck: 1.5, sparks: 5 };
+  if (kind === 'maleida') return { relics: 3, luck: 1.5, sparks: 5, curse: true };
   if (kind === 'hard') return { relics: 3, luck: 0 };
   if (kind === 'elite') return { relics: 3, luck: 1, sparks: 3 };
   if (kind === 'cap') return { relics: 3, luck: 2, sparks: 10, heal: RULES.bossHeal + run.meta.rest };
   return null;
 }
 
-export function offer(run, n = 3, luck = 0) {
-  return rollRelics(() => rrand(run), run.relics, n, luck + run.meta.luck * 0.5);
+// `o.curse`: una de les relíquies que surten és segur maleïda
+export function offer(run, n = 3, luck = 0, o = {}) {
+  return rollRelics(() => rrand(run), run.relics, n, luck + run.meta.luck * 0.5 + modsOf(run).luck, o);
 }
 
 export function shopStock(run) {
-  const items = offer(run, 3, 0.5).map((r) => ({ relic: r.id, price: Math.round(PRICE[r.rar] * (0.9 + rrand(run) * 0.25)) }));
-  items.push({ heal: 2, price: 12 + run.zone * 5 });
+  const cut = modsOf(run).price;
+  // Dues relíquies a la vista i una a cegues (l'aposta: no se sap quina és fins que es paga). Si en queden poques, totes a la vista.
+  const blind = RELICS.length - run.relics.length > 3;
+  const items = offer(run, blind ? 2 : 3, 0.5).map((r) => ({ relic: r.id, price: Math.round(PRICE[r.rar] * (0.9 + rrand(run) * 0.25) * cut) }));
+  if (blind) items.push({ blind: true, price: Math.round(RULES.blind.price * cut) });
+  items.push({ heal: 2, price: Math.round((12 + run.zone * 5) * cut) });
   return items;
 }
 
+// La relíquia que surt en comprar-ne una a cegues (cap de les que la botiga ja ensenya: `skip`)
+export function blindRelic(run, skip = []) {
+  return rollRelics(() => rrand(run), [...run.relics, ...skip], 1, RULES.blind.luck + run.meta.luck * 0.5 + modsOf(run).luck)[0] || null;
+}
+
 export function addRelic(run, id) {
-  if (run.relics.includes(id)) return;
+  if (!RELIC[id] || run.relics.includes(id)) return;
+  const mul = modsOf(run).healMul; // les cures valen el que valien abans d'agafar-la
   run.relics.push(id);
   const r = RELIC[id];
-  if (r.heal) run.hp = Math.min(maxHpOf(run), run.hp + r.heal);
+  run.hp = Math.min(maxHpOf(run), run.hp + Math.floor((r.heal || 0) * mul));
 }
 
 // Espurnes que s'emporta el jugador en acabar la partida

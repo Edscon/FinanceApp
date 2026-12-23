@@ -177,6 +177,38 @@ button {
 }
 .carta.r2 .rar { color: #58c9da; }
 .carta.r3 .rar { color: var(--or); }
+.carta.r4 .rar { color: #ff8a5c; }
+.carta.maleida .rar { color: #c79bff; }
+.carta .conj {
+  margin-top: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 11.5);
+  line-height: 1.25;
+  color: var(--apagat);
+}
+.carta .conj.on { color: var(--or); }
+.conjunts {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+  width: 100%;
+  padding: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 6);
+  text-align: left;
+}
+.conjunt {
+  padding-left: calc(var(--u) * 10);
+  border-left: 2px solid #4a4750;
+  font-size: calc(var(--u) * 12.5);
+  line-height: 1.35;
+  color: var(--apagat);
+}
+.conjunt .cap { display: flex; justify-content: space-between; gap: calc(var(--u) * 8); color: var(--text); }
+.conjunt .cap span { color: var(--apagat); }
+.conjunt .pas.on { color: var(--or); }
+/* Pantalles baixes (16:9): les targetes dels panells, una mica més ajustades perquè la botiga hi càpiga */
+@media (min-aspect-ratio: 10/19) {
+  .vel .carta { min-height: calc(var(--u) * 76); padding: calc(var(--u) * 10) calc(var(--u) * 14); }
+  .vel .carta .desc, .vel .carta .conj { margin-top: calc(var(--u) * 2); }
+}
 .carta .desc {
   margin-top: calc(var(--u) * 4);
   font-size: calc(var(--u) * 13.5);
@@ -202,6 +234,7 @@ button {
 .carta.car .ic, .carta.car .tx { opacity: 0.55; }
 .carta.venut { pointer-events: none; }
 .vel.on .carta.venut { opacity: 0.35; }
+.vel.on .carta.venut.destapada { opacity: 1; }
 .carta.venut .preu { font-size: calc(var(--u) * 17); color: var(--apagat); }
 .carta.no { animation: no 0.3s ease; }
 @keyframes no {

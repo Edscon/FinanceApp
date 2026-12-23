@@ -60,7 +60,7 @@ export function createRoom(spec) {
   const mods = { ...BASE_MODS, ...(spec.mods || {}) };
   const s = {
     kind: spec.kind || 'combat',
-    scale: spec.scale || 1, // multiplicador de vida dels enemics de la zona
+    scale: (spec.scale || 1) * mods.foeHp, // multiplicador de vida dels enemics de la zona
     mods,
     shield: 0,
     extra: 0,
@@ -107,6 +107,7 @@ export function createRoom(spec) {
   applyMods(s, mods);
   s.shield = s.mods.shield;
   s.extra = s.mods.extra;
+  s.frail = s.mods.frail;
   for (const p of spec.props || []) addProp(s, p.type, p.x, p.y);
   for (const t of spec.traps || []) {
     const d = TRAPS[t.kind];
@@ -128,7 +129,7 @@ export function applyMods(s, mods) {
   h.atk = h.base.atk + s.mods.atk;
   h.speed = h.base.speed * s.mods.speed;
   h.r = h.base.r + s.mods.big;
-  h.maxHp = h.base.maxHp + s.mods.maxHp;
+  h.maxHp = Math.max(2, h.base.maxHp + s.mods.maxHp);
   if (h.hp > h.maxHp) h.hp = h.maxHp;
 }
 
@@ -515,8 +516,10 @@ function gain(s, g) {
   return n;
 }
 
-export function heal(s, n) {
+// `raw`: la cura ja ve comptada (la d'una relíquia en agafar-la) i no es torna a reduir
+export function heal(s, n, raw = false) {
   const h = s.hero;
+  if (!raw) n = Math.floor(n * s.mods.healMul); // Cor de plom: les cures curen la meitat
   if (n <= 0 || h.hp <= 0 || h.hp >= h.maxHp) return 0;
   const got = Math.min(n, h.maxHp - h.hp);
   h.hp += got;
@@ -594,7 +597,7 @@ function smash(s, p) {
   if (!p.alive) return;
   p.alive = false;
   const d = PROPS[p.type];
-  const g = d.gold ? gain(s, randInt(s, d.gold[0], d.gold[1])) : 0;
+  const g = d.gold ? gain(s, randInt(s, d.gold[0], d.gold[1]) * s.mods.loot) : 0;
   if (d.sparks) s.sparks += d.sparks;
   emit(s, { t: 'smash', id: p.id, type: p.type, x: p.x, y: p.y, gold: g, sparks: d.sparks || 0 });
 }
@@ -633,6 +636,11 @@ function damageHero(s, dmg, src, by = null) {
     return;
   }
   if (by && by.alive && s.mods.thorns > 0) hurt(s, by, s.mods.thorns, 'thorns');
+  // Ràbia: els primers cops de cada sala fan més mal
+  if (s.frail > 0) {
+    s.frail--;
+    dmg += 1;
+  }
   h.hp = Math.max(0, h.hp - dmg);
   s.stats.hurt += dmg;
   emit(s, { t: 'hurt', dmg, hp: h.hp, src, x: h.x, y: h.y });
@@ -643,6 +651,14 @@ function damageHero(s, dmg, src, by = null) {
 }
 
 // ---------- Vol ----------
+
+// Tempesta: cada rebot de paret fa mal a tots els enemics
+function storm(s) {
+  const all = s.enemies.filter((e) => e.alive);
+  if (!all.length) return;
+  emit(s, { t: 'storm', x: s.hero.x, y: s.hero.y, to: all.map((e) => [e.x, e.y]) });
+  for (const e of all) hurt(s, e, s.mods.storm, 'storm');
+}
 
 function stepFlight(s, dt) {
   const h = s.hero;
@@ -676,6 +692,7 @@ function stepFlight(s, dt) {
     if (w && w.v > 20) {
       rebound(s, h.x - w.nx * h.r, h.y - w.ny * h.r, w, 'wall');
       if (s.mods.wallSpark > 0) zap(s);
+      if (s.mods.storm > 0) storm(s);
     }
     for (const p of s.props) {
       if (!p.alive) continue;
@@ -851,6 +868,7 @@ function heroVsEnemies(s, sp) {
         s.stats.hits++;
         addRebot(s);
         hurt(s, e, dmg, 'hero', nx, ny);
+        if (s.mods.echo > 0 && e.alive) hurt(s, e, Math.max(1, Math.round(dmg * s.mods.echo)), 'eco', nx, ny);
         if (s.mods.splash > 0) {
           const part = Math.max(1, Math.round(dmg * s.mods.splash));
           for (const o of s.enemies) if (o !== e && o.alive && hyp(o.x - e.x, o.y - e.y) < 30 + o.r) hurt(s, o, part, 'splash');
@@ -877,8 +895,9 @@ function heroVsEnemies(s, sp) {
         e.face = nx > 0 ? 1 : -1;
       }
       if (vn < 0) {
-        h.vx -= (1 + P.hitRest) * vn * nx;
-        h.vy -= (1 + P.hitRest) * vn * ny;
+        const rest = Math.min(1, P.hitRest + s.mods.hitRest);
+        h.vx -= (1 + rest) * vn * nx;
+        h.vy -= (1 + rest) * vn * ny;
       }
       h.x = e.x + nx * R;
       h.y = e.y + ny * R;
@@ -898,14 +917,18 @@ function heroVsEnemies(s, sp) {
 
 export function heroDmg(s, e, rebots = s.shot.rebots, first = s.shot.first) {
   const h = s.hero;
-  let d = h.atk * s.mods.atkMul * mult(rebots, s.mods.comboStep);
+  let d = (h.atk + (s.shot ? s.mods.streak * s.shot.kills : 0)) * s.mods.atkMul * mult(rebots, s.mods.comboStep);
   if (first) d *= s.mods.first;
+  if (s.turn === 1) d *= s.mods.opener;
   if (e.stun > 0) d *= s.mods.stunBonus;
   if (h.hp <= 2) d *= s.mods.lastStand;
   if (s.shot) s.shot.first = false;
   d *= ENEMIES[e.type].armor || 1;
   if (e.trait === 'blindat') d *= TRAITS.blindat.armor;
-  return Math.max(1, Math.round(d));
+  d = Math.max(1, Math.round(d));
+  // Ganivet de rematar: si el cop el deixa gairebé mort, el mata (els guardians no)
+  if (s.mods.execute > 0 && !e.boss && e.hp - d <= e.maxHp * s.mods.execute) d = Math.max(d, e.hp);
+  return d;
 }
 
 // Té les punxes fora ara mateix?
@@ -1194,7 +1217,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       for (const e of s.enemies) {
         if (!e.alive) continue;
         if (hyp(b.x - e.x, b.y - e.y) < b.r + e.r) {
-          const raw = heroDmg({ hero: h, mods: s.mods, shot: null }, e, bounces + s.mods.comboStart + (s.carry || 0), first);
+          const raw = heroDmg({ hero: h, mods: s.mods, shot: null, turn: s.turn }, e, bounces + s.mods.comboStart + (s.carry || 0), first);
           const dmg = shielded(s, e, raw);
           hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' };
           break;

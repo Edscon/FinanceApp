@@ -218,7 +218,7 @@ module.exports = async (page, shot) => {
     const t = await text();
     console.log(JSON.stringify(b), t);
     must(b.phase === 'clear' || b.phase === 'dead', `fase inesperada: ${b.phase}`);
-    if (b.phase === 'clear') must(t === 'Tria una relíquia', `la sala maleïda dona una relíquia: «${t}»`);
+    if (b.phase === 'clear') must(t === 'Botí maleït', `la sala maleïda dona una relíquia: «${t}»`);
   } else if (what === 'secret') {
     const a = await R(() => {
       const rb = window.rebot;

@@ -361,15 +361,15 @@ function takeRelic(id) {
   run.hp = h.hp;
   RUN.addRelic(run, id);
   applyMods(s, RUN.modsOf(run));
-  if (run.hp > h.hp) heal(s, run.hp - h.hp);
+  if (run.hp > h.hp) heal(s, run.hp - h.hp, true);
   g.relicPop = { id, t: 0 };
   A.play('relic');
   FX.ring(g.fx, h.x, h.y, 4, 26, PAL.gold, 0.5, 2);
   FX.sparks(g.fx, h.x, h.y - 6, 18, PAL.gold, 110);
 }
 
-function choose(luck, title) {
-  const offer = RUN.offer(run, 3, luck);
+function choose(luck, title, o = {}) {
+  const offer = RUN.offer(run, 3, luck, o);
   if (!offer.length) {
     run.gold += 25;
     g.goldPop = 1;
@@ -424,6 +424,11 @@ function openShop() {
     onBuy: (it) => {
       if (run.gold < it.price) return false;
       if (it.heal && g.s.hero.hp >= g.s.hero.maxHp) return false;
+      if (it.blind) {
+        const r = RUN.blindRelic(run, g.stock.map((x) => x.relic).filter(Boolean));
+        if (!r) return false;
+        it.relic = r.id;
+      }
       run.gold -= it.price;
       if (it.relic) takeRelic(it.relic);
       else heal(g.s, it.heal);
@@ -583,7 +588,7 @@ function onEvent(ev) {
       } else {
         FX.splat(fx, ev.x, ev.y, 4, 60);
       }
-      const col = ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' ? PAL.spirit : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
+      const col = ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
       FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45);
       break;
     }
@@ -751,6 +756,10 @@ function onEvent(ev) {
     case 'zap':
       FX.bolt(fx, ev.x0, ev.y0, ev.x1, ev.y1, PAL.spirit);
       FX.sparks(fx, ev.x1, ev.y1, 6, PAL.spiritHot, 90);
+      break;
+    case 'storm':
+      for (const [x, y] of ev.to) FX.bolt(fx, ev.x, ev.y, x, y, PAL.spiritHot);
+      FX.ring(fx, ev.x, ev.y, 4, 20, PAL.spirit, 0.3, 1.5);
       break;
     case 'block':
       FX.ring(fx, ev.x, ev.y, 5, 18, PAL.bone, 0.35, 2);
@@ -1002,7 +1011,7 @@ function onEvent(ev) {
         busy++;
         later(1.2, () => {
           busy--;
-          choose(rw.luck, s.kind === 'cap' ? 'Botí del guardià' : s.kind === 'repte' ? 'Premi del repte' : 'Tria una relíquia');
+          choose(rw.luck, s.kind === 'cap' ? 'Botí del guardià' : s.kind === 'repte' ? 'Premi del repte' : s.kind === 'maleida' ? 'Botí maleït' : 'Tria una relíquia', { curse: rw.curse });
         });
       }
       break;

@@ -48,6 +48,7 @@ tools/regressio.sh                                        # tots els guions de p
 node tools/so.cjs                                         # mesura el nivell de cada so i de cada música
 node tools/fitxa.cjs herois herois.png                    # full amb els herois ampliats (o `retrats` per als retrats)
 node tools/fitxa.cjs guardia,taut enemics.png             # full amb qualsevol dibuix, pel seu nom (també `columna,mur,altar,esquerda`)
+node tools/icones.cjs icones.png corona,eco,tempesta      # full amb les icones de les relíquies ampliades (sense noms, totes)
 ```
 
 El joc s'obre al campament. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
@@ -86,6 +87,10 @@ Les sales de combat tenen **formes**: oberta (pedres repartides a l'atzar), colu
 A més del combat normal, el dur i l'elit, hi ha tres **portes amb risc** (`KINDS`, a `web/js/run.js`): el *repte* (un combat amb una condició, netejar la sala en pocs torns o sense perdre vida; només dona relíquia si es compleix: `challengeFor()` i `challengeDone()`), la sala *maleïda* (tots els enemics que poden són campions, a canvi d'una relíquia millor) i l'*altar* (un combat i, amb la sala neta, una ofrena: un cor o dos a canvi d'una relíquia, `RULES.altar` i `altarOffers()`; `pay()`, a `web/js/sim.js`, treu la vida sense comptar-la com a mal rebut). Cada porta té una línia (`hint`) que es llegeix a baix quan s'hi apunta. Les sales de combat també poden amagar un **secret**: un forat de la paret tapat amb pedres (`esquerda`, a `PROPS`) que s'obre amb dos cops i dona or i espurnes (`RULES.secret` diu cada quan). A les proves: `?sala=repte&repte=torns` (o `net`), `?sala=maleida`, `?sala=altar` i `?secret=1`.
 
 Per comprovar que cap porta és sempre la bona, el bot de partides pot preferir-ne o evitar-ne un tipus: `PORTES=+repte node tools/partida.mjs 50 0.6` (o `PORTES=-altar,maleida`), i `ALTAR=mai` (o `petit`, `gros`) li fixa què fa a l'altar.
+
+Les **relíquies** són a `web/js/relics.js`: cada una suma (`add`) o multiplica (`mul`) valors de `BASE_MODS`, que la simulació llegeix a `s.mods`. Hi ha quatre rareses (l'última, la llegendària, gairebé només surt amb sort) i les **maleïdes** (`curse`), que donen un avantatge fort amb un preu: surten de tant en tant i la sala maleïda en posa sempre una a la tria (`rewardOf()` amb `curse`). Els **conjunts** (`SETS`) agrupen relíquies: amb dues peces del mateix conjunt s'activa un avantatge i amb tres, un altre. `computeMods()` els suma, `setGain()` diu què s'activaria en agafar una relíquia (la targeta ho ensenya abans de triar) i `setState()` fa el resum que surt a la llista de relíquies. La botiga ven dues relíquies a la vista i una **a cegues** (`RULES.blind` i `blindRelic()`, a `web/js/run.js`), que es destapa en pagar-la. Per afegir una relíquia cal la fitxa a `RELICS`, la icona a `web/js/icons.js` i, si porta un efecte nou, el valor a `BASE_MODS` i el seu ús a `web/js/sim.js`; `tools/proves.mjs` comprova que no hi falti res.
+
+Per mesurar què fa una relíquia, el bot pot començar la partida amb les que es diguin: `RELIQUIES=eco,tempesta node tools/partida.mjs 50 0.6`.
 
 Hi ha sis herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura) i Pescallunes (estira els enemics cap a ell). Per afegir-ne un cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, la forma de bola i el retrat a `web/js/art.js`; `tools/proves.mjs` comprova que no hi falti res.
 

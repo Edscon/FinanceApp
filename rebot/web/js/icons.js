@@ -263,6 +263,109 @@ const DEFS = {
     for (const [x, y] of [[-6.4, -6.4], [-6.8, -2.6], [-2.6, -6.8]]) stroke(c, [[x, y], [0.6, 0.6]], { w: 1.3, color: PAL.spirit, seed: 3 + x, alpha: 0.85 });
     shape(c, oval(2.6, 2.6, 3.4, 3.4, 4, 0.03, 10), { fill: PAL.spiritHot, line: 1.05, seed: 4, shade: 0.3, light: 0.4, brush: 0 });
   },
+  pic: (c) => {
+    line2(c, [[-5.2, 6.4], [2.4, -2.6]], 1.6, WOOD, 3);
+    shape(c, [[-2.8, -7, 1], [2.2, -6.2], [5.6, -3.6], [7.2, 1.8, 1], [4.2, -1.4], [1.2, -3.6]], { fill: STEEL, line: 1.05, seed: 4, shade: 0.45, light: 0.35, brush: 2 });
+    for (const [x, y] of [[-5.8, -0.6], [2.6, 5.4]]) shape(c, oval(x, y, 1.1, 1.1, 5 + x, 0.06, 6), { fill: PAL.gold, line: 0.6, seed: 6 + x, ...flat });
+  },
+  segell: (c) => {
+    shape(c, [[-3.4, 1, 1], [-5.4, 7.2, 1], [-2.6, 5.6], [-0.6, 7.4, 1], [0, 2]], { fill: '#8f2f35', line: 0.9, seed: 5, shade: 0.4, brush: 0 });
+    shape(c, [[3.4, 1, 1], [5.4, 7.2, 1], [2.6, 5.6], [0.6, 7.4, 1], [0, 2]], { fill: '#8f2f35', line: 0.9, seed: 6, shade: 0.4, brush: 0 });
+    shape(c, star(9, 6, 5.1, 0.2).map((p) => [p[0], p[1] - 1.6]), { fill: '#d9353f', line: 1.05, seed: 3, shade: 0.4, light: 0.3, brush: 2 });
+    shape(c, oval(0, -1.6, 2.9, 2.9, 4, 0.04, 9), { fill: PAL.gold, line: 0.7, seed: 4, shade: 0.3, light: 0.3, brush: 0 });
+  },
+  trevol: (c) => {
+    stroke(c, [[0.4, 1], [1.4, 4.6], [3.8, 7]], { w: 1.1, seed: 7 });
+    for (const [x, y, k] of [[-3, -3.2, 1], [3, -3.2, 2], [-3, 2, 3], [3, 2, 4]]) shape(c, oval(x, y, 3, 2.9, k, 0.05, 8), { fill: '#6f9a58', line: 1, seed: 3 + k, shade: 0.4, light: 0.3, brush: 1 });
+    shape(c, oval(0, -0.6, 1.2, 1.2, 9, 0.04, 6), { fill: '#3f6f3a', line: 0, ...flat });
+  },
+  baldufa: (c) => {
+    stroke(c, [[0, -7.4], [0, -4.4]], { w: 1.3, seed: 5, taper: false });
+    shape(c, [[-5.6, -3.6, 1], [5.6, -3.6, 1], [5.2, -0.6], [0, 6.8, 1], [-5.2, -0.6]], { fill: '#c9553f', line: 1.05, seed: 3, shade: 0.45, light: 0.3, brush: 2 });
+    stroke(c, [[-5.2, -1], [0, 0.2], [5.2, -1]], { w: 0.8, color: PAL.bone, seed: 4, taper: false });
+    stroke(c, [[-7, 4.4], [-4.6, 5.8]], { w: 0.6, seed: 6, alpha: 0.7 });
+    stroke(c, [[7, 4.4], [4.6, 5.8]], { w: 0.6, seed: 7, alpha: 0.7 });
+  },
+  ganivet: (c) => {
+    shape(c, [[-1.4, 1.4, 1], [5.8, -7.2, 1], [5.4, -2], [1.4, 3.8, 1]], { fill: STEEL, line: 1.05, seed: 3, shade: 0.4, light: 0.4, brush: 1 });
+    line2(c, [[-1.2, 3.6], [-5.4, 7]], 1.9, WOOD, 5);
+    line2(c, [[-2.8, 0.2], [2.6, 4.8]], 1.3, PAL.gold, 4);
+    shape(c, [[5.2, 1.4, 1], [6.4, 4, 1], [5.2, 5.2], [4, 4, 1]], { fill: '#d9353f', line: 0.6, seed: 6, ...flat });
+  },
+  ratxa: (c) => {
+    for (const [x, k, col] of [[-5.2, 0.6, PAL.bone], [-1, 0.8, PAL.gold], [3.8, 1, PAL.ember]]) line2(c, [[x - 1.6 * k, -5.6 * k], [x + 2.6 * k, 0], [x - 1.6 * k, 5.6 * k]], 1.5, col, 4 + x);
+  },
+  emboscada: (c) => {
+    shape(c, [[-6.6, 6.4, 1], [-5.8, -1.6], [-2.6, -6.2], [0, -7.2, 1], [2.6, -6.2], [5.8, -1.6], [6.6, 6.4, 1], [0, 4.8]], { fill: '#3b3848', line: 1.05, seed: 3, shade: 0.5, light: 0.2, brush: 3 });
+    shape(c, [[-4, 3.6, 1], [-3.2, -1.4], [0, -3.6], [3.2, -1.4], [4, 3.6, 1], [0, 2.8]], { fill: PAL.ink, line: 0, ...flat });
+    for (const x of [-1.7, 1.7]) {
+      glow(c, x, 0.4, 2.6, PAL.gold, 0.5);
+      shape(c, oval(x, 0.4, 0.95, 0.6, 4 + x, 0.04, 6), { fill: PAL.gold, line: 0, ...flat });
+    }
+  },
+  vidre: (c) => {
+    glow(c, 0, 0, 7.5, '#b06cff', 0.4);
+    shape(c, [[0, -7.2, 1], [4.6, -2.4, 1], [3, 5, 1], [0, 7, 1], [-3, 5, 1], [-4.6, -2.4, 1]], { fill: '#cdb8f2', line: 1.05, seed: 3, shade: 0.45, light: 0.45, brush: 1 });
+    stroke(c, [[0, -7.2], [-0.8, -1.6], [1.2, 1], [0, 7]], { w: 0.6, seed: 4, taper: false });
+    stroke(c, [[-0.8, -1.6], [-4.6, -2.4]], { w: 0.45, seed: 5, alpha: 0.8 });
+    stroke(c, [[1.2, 1], [3, 5]], { w: 0.45, seed: 6, alpha: 0.8 });
+  },
+  rabia: (c) => {
+    shape(c, [[-5.4, -2.4, 1], [-7, -7, 1], [-2.6, -4.6]], { fill: PAL.bone, line: 0.9, seed: 5, shade: 0.3, brush: 0 });
+    shape(c, [[5.4, -2.4, 1], [7, -7, 1], [2.6, -4.6]], { fill: PAL.bone, line: 0.9, seed: 6, shade: 0.3, brush: 0 });
+    shape(c, [[-5.4, -3.4], [0, -5], [5.4, -3.4], [5.6, 1.6], [2.8, 6.2, 1], [-2.8, 6.2, 1], [-5.6, 1.6]], { fill: '#b9343c', line: 1.05, seed: 3, shade: 0.5, light: 0.25, brush: 3 });
+    stroke(c, [[-4.2, -1.8], [-1.2, -0.2]], { w: 1.1, seed: 7, taper: false });
+    stroke(c, [[4.2, -1.8], [1.2, -0.2]], { w: 1.1, seed: 8, taper: false });
+    for (const x of [-2.4, 2.4]) shape(c, oval(x, 0.8, 0.8, 0.7, 9 + x, 0.04, 6), { fill: PAL.gold, line: 0, ...flat });
+    stroke(c, [[-2, 3.8], [-0.7, 3], [0.7, 3.8], [2, 3]], { w: 0.7, seed: 11, taper: false });
+  },
+  avar: (c) => {
+    glow(c, 0, 0, 7.8, '#b06cff', 0.4);
+    shape(c, oval(0, 0, 6.2, 6.2, 3, 0.04, 14), { fill: PAL.gold, line: 1.05, seed: 3, shade: 0.45, light: 0.35, brush: 2 });
+    shape(c, oval(0, -0.8, 3.3, 3, 4, 0.04, 10), { fill: PAL.ink, line: 0, ...flat });
+    shape(c, [[-1.7, 1.2, 1], [1.7, 1.2, 1], [1.5, 3.8, 1], [-1.5, 3.8, 1]], { fill: PAL.ink, line: 0, ...flat });
+    for (const x of [-1.3, 1.3]) shape(c, oval(x, -0.9, 0.85, 0.95, 5 + x, 0.04, 6), { fill: PAL.gold, line: 0, ...flat });
+  },
+  plom: (c) => {
+    shape(c, HEART, { fill: '#6e7380', line: 1.1, seed: 2, shade: 0.5, light: 0.3, brush: 3 });
+    stroke(c, [[-3.9, -2.6], [-3, -3.6], [-1.9, -3.5]], { w: 0.8, color: '#c9ced8', alpha: 0.9, seed: 5 });
+    for (const [x, y] of [[-2.8, 0.8], [2.9, -0.6], [0.2, 3.2]]) shape(c, oval(x, y, 0.7, 0.7, 6 + x, 0.04, 6), { fill: '#3d4049', line: 0, ...flat });
+  },
+  rellotge: (c) => {
+    shape(c, [[-3.8, -5.6, 1], [3.8, -5.6, 1], [0.7, 0, 1], [3.8, 5.6, 1], [-3.8, 5.6, 1], [-0.7, 0, 1]], { fill: '#d5eef2', line: 1, seed: 5, shade: 0.3, light: 0.3, brush: 0 });
+    shape(c, [[-2.2, -3.6, 1], [2.2, -3.6, 1], [0.3, -0.6, 1], [-0.3, -0.6, 1]], { fill: PAL.gold, line: 0, ...flat });
+    shape(c, [[-3, 5, 1], [3, 5, 1], [0, 2.2]], { fill: PAL.gold, line: 0, ...flat });
+    line2(c, [[-4.8, -6.4], [4.8, -6.4]], 1.3, WOOD, 3);
+    line2(c, [[-4.8, 6.4], [4.8, 6.4]], 1.3, WOOD, 4);
+  },
+  corona: (c) => {
+    glow(c, 0, 0, 7.6, PAL.gold, 0.5);
+    shape(c, [[-6.2, 4.8, 1], [-6.6, -3.6, 1], [-3.2, 0.2, 1], [0, -5.8, 1], [3.2, 0.2, 1], [6.6, -3.6, 1], [6.2, 4.8, 1]], { fill: PAL.gold, line: 1.05, seed: 3, shade: 0.45, light: 0.4, brush: 2 });
+    stroke(c, [[-6, 2.2], [6, 2.2]], { w: 0.6, seed: 4, alpha: 0.8, taper: false });
+    for (const [x, col] of [[-3.4, PAL.spirit], [0, '#d9353f'], [3.4, PAL.spirit]]) shape(c, oval(x, 3.6, 0.9, 0.9, 5 + x, 0.04, 6), { fill: col, line: 0.5, seed: 6 + x, ...flat });
+  },
+  eco: (c) => {
+    glow(c, 0, 0, 7.5, PAL.spirit, 0.4);
+    shape(c, oval(-4.8, 0, 2, 2, 3, 0.04, 8), { fill: PAL.spiritHot, line: 0.9, seed: 3, shade: 0.2, light: 0.4, brush: 0 });
+    for (const [r, w, a] of [[4.4, 1.5, 1], [7.2, 1.3, 0.9], [10, 1.1, 0.7]]) {
+      const P = [];
+      for (let i = -3; i <= 3; i++) P.push([-4.8 + Math.cos(i * 0.21) * r, Math.sin(i * 0.21) * r]);
+      stroke(c, P, { w: w + 0.8, seed: 4 + r, taper: false, alpha: a });
+      stroke(c, P, { w, seed: 4 + r, color: PAL.spirit, taper: false, alpha: a });
+    }
+  },
+  tempesta: (c) => {
+    glow(c, 0, 1, 7.5, PAL.spirit, 0.4);
+    shape(c, [[-6.4, 0.4, 1], [-6.6, -2.6], [-4, -4.6], [-1.6, -4], [0.6, -6.6], [4.2, -5.6], [5, -3.2], [6.8, -1.8], [6.2, 0.6, 1]], { fill: '#5d6068', line: 1.05, seed: 3, shade: 0.5, light: 0.25, brush: 3 });
+    shape(c, [[0.8, 0.4, 1], [-2.6, 4, 1], [-0.2, 4, 1], [-1.6, 7.6, 1], [3, 2.6, 1], [0.6, 2.6, 1], [2.6, 0.4, 1]], { fill: PAL.spiritHot, line: 0.8, seed: 4, ...flat });
+  },
+  // Relíquia a cegues de la botiga
+  cega: (c) => {
+    shape(c, [[-5.4, 6, 1], [-6.2, 0.6], [-3, -3], [-2.2, -5.8, 1], [2.2, -5.8, 1], [3, -3], [6.2, 0.6], [5.4, 6, 1], [0, 6.8]], { fill: '#4b4658', line: 1.05, seed: 3, shade: 0.5, light: 0.2, brush: 3 });
+    stroke(c, [[-3, -3], [0, -2.4], [3, -3]], { w: 0.8, seed: 4, color: PAL.gold, taper: false });
+    stroke(c, [[-1.7, 0], [-0.6, -1.1], [1, -0.9], [1.6, 0.3], [0.2, 1.7], [0.1, 2.7]], { w: 1.1, seed: 5, color: PAL.pale, taper: false });
+    shape(c, oval(0.1, 4.4, 0.65, 0.65, 6, 0.04, 6), { fill: PAL.pale, line: 0, ...flat });
+  },
 
   // --- Millores permanents ---
   m_vida: (c) => {

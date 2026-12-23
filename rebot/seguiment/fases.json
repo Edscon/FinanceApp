@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.012",
+ "versio": "0.013",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -492,32 +492,77 @@
   {
    "nom": "Relíquies i combinacions",
    "versio": "0.013",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Més maneres de construir una partida, i que les combinacions es notin.",
    "fet": [
-    "Ja hi ha tres maneres noves d'aconseguir relíquies: el repte, la sala maleïda i l'altar (versió 0.012)."
+    "De 26 a 41 relíquies: quinze de noves, cadascuna amb la seva icona dibuixada.",
+    "Cinc relíquies maleïdes: un avantatge fort amb un preu. Per exemple, el Pacte de vidre fa un 60 % més de mal a canvi d'un cor màxim, i el Rellotge empenyorat dona dos llançaments de franc a cada sala a canvi de la meitat de l'or.",
+    "La sala maleïda ara ofereix sempre una relíquia maleïda entre les tres del premi.",
+    "Una raresa nova, la llegendària, amb tres relíquies que canvien la partida: Corona del col·leccionista (+1 d'atac per cada relíquia), Eco (cada cop es repeteix amb la meitat de mal) i Tempesta (cada rebot a la paret fa mal a tots els enemics). Gairebé només surten amb sort.",
+    "Quatre conjunts (Rebot, Ferro, Sang i Fortuna): amb dues relíquies del mateix conjunt s'activa un avantatge, i amb tres, un altre.",
+    "La targeta de cada relíquia diu de quin conjunt és i, abans de triar-la, què s'activaria. La llista de relíquies fa el resum dels conjunts començats.",
+    "L'aposta: la botiga ven dues relíquies a la vista i una a cegues, més barata, que es destapa en pagar-la.",
+    "Efectes nous a les relíquies comunes i poc comunes: rematar enemics gairebé morts, ratxes de morts en un mateix llançament, més mal al primer torn de cada sala, descompte a la botiga, el doble d'or del que es trenca i més sort a les tries.",
+    "Equilibri: cada relíquia nova s'ha provat començant-hi 100 partides automàtiques. Quatre s'han hagut de canviar: la Tempesta i el Cor de plom eren massa forts (guanyaven 59 i 46 partides de 100, quan el normal són unes 17), i la Ràbia i el rellotge castigaven massa (5 i 12).",
+    "Dificultat: amb les relíquies noves, el bot guanya 30 partides de 200 (36 a la versió anterior). No s'ha tocat la vida dels enemics.",
+    "Corregit: en obrir la botiga, totes les targetes sortien apagades, com si no es poguessin pagar, fins a la primera compra.",
+    "A les pantalles baixes (16:9), les targetes dels panells són una mica més ajustades perquè la botiga hi càpiga sencera.",
+    "Les malediccions que duren tota la zona no han entrat en aquesta versió: passen a la fase següent, amb la zona nova.",
+    "Proves passades: 50 proves de regles (cinc de noves), 71 recorreguts automàtics al navegador (sis de nous) i la prova del joc dins l'APK.",
+    "Versió 0.013: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta."
    ],
-   "falta": [
-    "De 26 a unes 45 relíquies.",
-    "Relíquies maleïdes: un avantatge fort amb un preu.",
-    "Conjunts que es potencien entre ells i una raresa llegendària.",
-    "Una aposta: jugar-se l'or per una relíquia a cegues.",
-    "Malediccions que durin fins al final de la zona, a canvi de més premi.",
-    "Proves de regles, recorreguts al navegador i partides automàtiques per comprovar que cap relíquia trenca el joc."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/105-reliquies-noves.jpg",
+     "peu": "Una llegendària, una maleïda i una comuna nova: cada una es llegeix diferent"
+    },
+    {
+     "fitxer": "shots/106-conjunt-tria.jpg",
+     "peu": "Abans de triar, la targeta diu què s'activaria del conjunt"
+    },
+    {
+     "fitxer": "shots/107-conjunts.jpg",
+     "peu": "La llista de relíquies, amb el resum dels conjunts"
+    },
+    {
+     "fitxer": "shots/108-boti-maleit.jpg",
+     "peu": "El premi de la sala maleïda: l'última sempre és maleïda"
+    },
+    {
+     "fitxer": "shots/109-tempesta.jpg",
+     "peu": "Tempesta: un rebot a la paret fa mal a tots els enemics"
+    },
+    {
+     "fitxer": "shots/110-botiga-a-cegues.jpg",
+     "peu": "La botiga: dues relíquies a la vista i una a cegues"
+    },
+    {
+     "fitxer": "shots/111-a-cegues-destapada.jpg",
+     "peu": "En pagar-la, la relíquia es destapa"
+    },
+    {
+     "fitxer": "shots/112-icones-reliquies.png",
+     "peu": "Les icones noves, ampliades"
+    }
+   ]
   },
   {
    "nom": "Quarta zona i caps amb fases",
    "versio": "0.014",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Més recorregut i combats finals més memorables.",
-   "inclou": [
+   "fet": [
+    "Els caps ja avisen cada atac amb la zona marcada a terra: és la base per afegir-hi fases."
+   ],
+   "falta": [
     "Una zona nova amb enemics, perills i cap propis.",
     "Segona fase per als tres caps actuals.",
     "Un cap final amagat a la fondària més alta.",
-    "Els caps es dissenyen amb atacs que s'aprenen i moments clars per pegar-los (vegeu l'última fase)."
-   ]
+    "Els caps es dissenyen amb atacs que s'aprenen i moments clars per pegar-los (vegeu l'última fase).",
+    "Pactes de zona: una maledicció que dura fins al cap, a canvi de més premi (ve de la fase de relíquies).",
+    "Proves de regles, recorreguts al navegador i partides automàtiques perquè la zona nova no trenqui l'equilibri."
+   ],
+   "captures": []
   },
   {
    "nom": "Progressió a llarg termini",
@@ -627,7 +672,10 @@
      "Columnes que s'esquerdin i caiguin quan un enemic gros s'hi estampa.",
      "L'altar i el secret: una versió per a cada zona, com els murs i les columnes.",
      "L'altar: que la flama es faci petita i s'apagui a la vista quan s'hi fa l'ofrena, en lloc de canviar de cop.",
-     "Les sales maleïdes: un to violeta a la llum de la sala, perquè es notin abans de mirar els enemics."
+     "Les sales maleïdes: un to violeta a la llum de la sala, perquè es notin abans de mirar els enemics.",
+     "Relíquies: un marc dibuixat propi per a les llegendàries i per a les maleïdes (ara només canvien el color de la vora i el de la lletra).",
+     "Conjunts: quan se n'activa un, que les seves peces s'il·luminin un moment a la filera de baix.",
+     "Tempesta i Eco: un efecte propi a cada cop (ara l'Eco només es veu al número de mal)."
     ]
    },
    {
@@ -680,7 +728,11 @@
      "Més condicions per als reptes: matar un enemic concret l'últim, no trencar cap gerra, fer un rebot de vuit.",
      "Que darrere de la paret esquerdada hi pugui haver una sala petita amb un cofre, i no només el tresor.",
      "Una tercera ofrena a l'altar: or en lloc de vida.",
-     "Al marcador, avisar amb el color de la porta quan una sala té risc (repte, maleïda, altar)."
+     "Al marcador, avisar amb el color de la porta quan una sala té risc (repte, maleïda, altar).",
+     "Més conjunts (pólvora, atordiment) i relíquies pròpies de cada heroi.",
+     "Que el còdex de la fase de progressió ensenyi els conjunts i quines peces falten.",
+     "Una segona aposta: pagar la relíquia a cegues amb vida quan no hi ha prou or.",
+     "Relíquies maleïdes que es puguin treure a l'altar a canvi d'una ofrena."
     ]
    },
    {
@@ -724,7 +776,8 @@
      "23 de desembre: fase 8 tancada, versió 0.009, amb els sis enemics nous. Els enemics d'elit i els avisos més llegibles passen a una fase pròpia (la 9, versió 0.010), i les fases següents corren un número de versió.",
      "23 de desembre: fase 9 tancada, versió 0.010, amb els campions. Havia de posar una icona sobre cada enemic per dir què farà; ho he canviat per avisos a terra (fletxes a les envestides, un cor als cops forts), perquè amb vuit enemics i les icones dels campions una icona més a cada cap embrutava la sala.",
      "23 de desembre: fase 10 tancada, versió 0.011, amb les formes de sala. Els esdeveniments amb decisió i les sales de repte passen a una fase pròpia (la 11, versió 0.012), i les fases següents corren un número de versió.",
-     "23 de desembre: fase 11 tancada, versió 0.012, amb el repte, la sala maleïda, l'altar i el secret. L'altar ha passat de sala sense enemics a combat amb l'altar al mig, perquè com a sala lliure era sempre la millor porta. L'aposta i les malediccions de zona passen a la fase 12 (relíquies), que queda en curs."
+     "23 de desembre: fase 11 tancada, versió 0.012, amb el repte, la sala maleïda, l'altar i el secret. L'altar ha passat de sala sense enemics a combat amb l'altar al mig, perquè com a sala lliure era sempre la millor porta. L'aposta i les malediccions de zona passen a la fase 12 (relíquies), que queda en curs.",
+     "23 de desembre: fase 12 tancada, versió 0.013, amb les relíquies maleïdes, les llegendàries, els conjunts i la relíquia a cegues de la botiga. El rellotge maleït cobrava vida a cada sala i era una trampa: ara cobra or. Les malediccions de zona passen a la fase 13 (quarta zona i caps amb fases), que queda en curs."
     ]
    },
    {

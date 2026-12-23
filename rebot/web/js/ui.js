@@ -1,14 +1,15 @@
 // ui.js — panells per sobre del joc (HTML), amb marcs dibuixats a tinta.
 import { shape, rng } from './ink.js';
 import { icon } from './icons.js';
-import { RELIC, RARITY } from './relics.js';
+import { RELIC, SETS, rarityOf, setCounts, setGain, setState } from './relics.js';
 import { SPRITES, PORTRAIT, portrait } from './art.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
 import { gains } from './herois.js';
 import * as A from './audio.js';
 
-const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c'];
+const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c', '#c9613a'];
+const CURSE_LINE = '#7d4fc2';
 const root = () => document.getElementById('ui');
 const unit = () => (document.getElementById('app').clientWidth || 360) / 360;
 const dprOf = () => Math.min(window.devicePixelRatio || 1, 3);
@@ -144,16 +145,35 @@ export function back() {
   return false;
 }
 
-function relicCard(r, right = null) {
-  const c = el('button', `carta r${r.rar || 0}`);
+// La línia del conjunt d'una relíquia. Amb `owned` (el que ja es porta) diu què passaria en agafar-la.
+function setLine(node, r, owned) {
+  node.className = 'conj';
+  const name = SETS[r.set].name;
+  if (!owned || owned.includes(r.id)) {
+    node.textContent = name;
+    return;
+  }
+  const gain = setGain(owned, r.id);
+  node.classList.toggle('on', !!gain);
+  const have = setCounts(owned)[r.set] || 0;
+  node.textContent = gain ? `Activa el ${name.replace(/^C/, 'c')}: ${gain.text}` : have ? `${name} · ja en portes ${have}` : name;
+}
+
+function relicCard(r, right = null, owned = null) {
+  const c = el('button', `carta r${r.rar || 0}${r.curse ? ' maleida' : ''}`);
   c.type = 'button';
-  frame(c, { fill: '#201f26', inner: RAR_LINE[r.rar || 0], seed: hash(r.id) });
+  frame(c, { fill: r.curse ? '#221d2b' : '#201f26', inner: r.curse ? CURSE_LINE : RAR_LINE[r.rar || 0], seed: hash(r.id) });
   const ic = el('div', 'ic');
   ic.append(iconEl(r.icon || r.id, 50));
   const tx = el('div', 'tx');
   tx.append(el('div', 'nom', r.name));
-  if (r.rar) tx.append(el('div', 'rar', RARITY[r.rar]));
+  if (r.rar) tx.append(el('div', 'rar', rarityOf(r)));
   tx.append(el('div', 'desc', r.desc));
+  if (r.set) {
+    c.conj = el('div', 'conj');
+    setLine(c.conj, r, owned);
+    tx.append(c.conj);
+  }
   c.append(ic, tx);
   if (right) c.append(right);
   return c;
@@ -166,7 +186,7 @@ export function relicChoice({ title = 'Tria una relíquia', sub = 'Només te’n
   let done = false;
   const armed = performance.now() + 350; // evita triar sense voler si el dit ja era a la pantalla
   relics.forEach((r, i) => {
-    const c = relicCard(r);
+    const c = relicCard(r, null, owned);
     c.style.setProperty('--i', i);
     c.addEventListener('click', () => {
       if (done || performance.now() < armed) return;
@@ -257,6 +277,20 @@ export function relicList({ relics, onClose }) {
   const body = el('div', 'cos llista');
   body.append(el('h2', 'titol', 'Relíquies'), el('p', 'sub', relics.length === 1 ? 'En portes una.' : `En portes ${relics.length}.`));
   const list = el('div', 'rotlle');
+  // Conjunts començats: quantes peces se'n porten i què donen
+  const sets = setState(relics);
+  if (sets.length) {
+    const box = el('div', 'conjunts');
+    for (const st of sets) {
+      const row = el('div', 'conjunt');
+      const cap = el('div', 'cap');
+      cap.append(el('b', null, st.name), el('span', null, st.n === 1 ? '1 peça' : `${st.n} peces`));
+      row.append(cap);
+      for (const p of st.steps) row.append(el('div', p.on ? 'pas on' : 'pas', `Amb ${p.need}: ${p.text}`));
+      box.append(row);
+    }
+    list.append(box);
+  }
   relics.forEach((id, i) => {
     const c = relicCard(RELIC[id]);
     c.style.setProperty('--i', Math.min(i, 6));
@@ -270,7 +304,10 @@ export function relicList({ relics, onClose }) {
   show(body).back = leave;
 }
 
-// Botiga: `items` = [{ relic | heal, price, sold }]
+const POTION = { id: 'pocio', icon: 'heart', name: 'Poció', desc: 'Recupera un cor.' };
+const BLIND = { id: 'cega', icon: 'cega', name: 'Relíquia a cegues', desc: 'No saps quina és fins que la pagues. Pot sortir de qualsevol mena.' };
+
+// Botiga: `items` = [{ relic | heal | blind, price, sold }]. En comprar la relíquia a cegues, `onBuy` hi posa `relic`.
 export function shop({ items, gold, full, owned, onBuy, onClose }) {
   const body = el('div', 'cos');
   const purse = el('p', 'sub bossa');
@@ -280,26 +317,35 @@ export function shop({ items, gold, full, owned, onBuy, onClose }) {
     purse.textContent = '';
     purse.append('Tens ', el('b', null, String(gold())), iconEl('coin', 17));
     for (const [it, c, tag] of rows) {
-      const no = !it.sold && (gold() < it.price || (it.heal && full()));
+      const no = !it.sold && (gold() < it.price || !!(it.heal && full())); // ha de ser cert o fals: amb `undefined`, toggle() faria anar la classe endavant i endarrere
       c.classList.toggle('venut', !!it.sold);
       c.classList.toggle('car', no);
       tag.textContent = '';
       if (it.sold) tag.append('Venut');
       else tag.append(String(it.price), iconEl('coin', 17));
+      if (c.conj && owned && !it.sold) setLine(c.conj, RELIC[it.relic], owned());
     }
     if (owned) ownedRow(owned(), mine);
   };
   const mine = el('div', 'portes');
   items.forEach((it, i) => {
-    const r = it.relic ? RELIC[it.relic] : { id: 'pocio', icon: 'heart', name: 'Poció', desc: 'Recupera un cor.' };
+    const r = it.relic ? RELIC[it.relic] : it.blind ? BLIND : POTION;
     const tag = el('div', 'preu');
-    const c = relicCard(r, tag);
+    const c = relicCard(r, tag, owned ? owned() : null);
+    const row = [it, c, tag];
     c.style.setProperty('--i', i);
     c.addEventListener('click', () => {
       if (it.sold) return;
       if (onBuy(it)) {
         it.sold = true;
         c.classList.add('comprat');
+        if (it.blind && it.relic) {
+          // Es destapa: la targeta passa a ser la de la relíquia que ha sortit
+          const seen = relicCard(RELIC[it.relic], tag);
+          seen.classList.add('comprat', 'destapada');
+          c.replaceWith(seen);
+          row[1] = seen;
+        }
       } else {
         A.play('deny');
         c.classList.remove('no');
@@ -308,7 +354,7 @@ export function shop({ items, gold, full, owned, onBuy, onClose }) {
       }
       refresh();
     });
-    rows.push([it, c, tag]);
+    rows.push(row);
     body.append(c);
   });
   body.append(button('Surt', () => {

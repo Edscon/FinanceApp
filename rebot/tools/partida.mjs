@@ -89,6 +89,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
   const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt);
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
+  for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
   const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], byZone: [0, 0, 0].map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
   let kind = 'combat';
   for (let guard = 0; guard < 60; guard++) {
@@ -109,7 +110,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       run.hp = s.hero.hp;
       RUN.addRelic(run, id);
       applyMods(s, RUN.modsOf(run));
-      if (run.hp > s.hero.hp) heal(s, run.hp - s.hero.hp);
+      if (run.hp > s.hero.hp) heal(s, run.hp - s.hero.hp, true);
     };
     let hurt = 0;
     while (s.phase === 'aim' && s.turn <= 60) {
@@ -149,7 +150,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     if (rw) {
       if (rw.sparks) run.sparks += rw.sparks;
       if (rw.heal) heal(s, rw.heal);
-      const o = RUN.offer(run, rw.relics, rw.luck);
+      const o = RUN.offer(run, rw.relics, rw.luck, { curse: rw.curse });
       if (o.length) take(o[Math.floor(R() * o.length)].id);
     }
     for (const what of ['cofre', 'font', 'botiga', 'altar']) {
@@ -183,9 +184,15 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
         if (o2.length) take(o2[Math.floor(R() * o2.length)].id);
       }
       if (what === 'botiga') {
-        for (const it of RUN.shopStock(run)) {
+        const stock = RUN.shopStock(run);
+        for (const it of stock) {
           if (run.gold < it.price) continue;
           if (it.heal && s.hero.hp >= s.hero.maxHp) continue;
+          if (it.blind) {
+            const b = RUN.blindRelic(run, stock.map((x) => x.relic).filter(Boolean));
+            if (!b) continue;
+            it.relic = b.id;
+          }
           run.gold -= it.price;
           if (it.relic) take(it.relic);
           else heal(s, it.heal);
@@ -257,7 +264,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, altar: process.env.ALTAR, doors: process.env.PORTES });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, altar: process.env.ALTAR, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;

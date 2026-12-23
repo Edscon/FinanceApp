@@ -10,6 +10,9 @@ import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
 import { SPRITES, hasPortrait } from '../web/js/art.js';
+import { RELICS, RELIC, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
+import { hasIcon } from '../web/js/icons.js';
+import { heroDmg, heal } from '../web/js/sim.js';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
 const shoot = (s, ang, p = 1) => {
@@ -1309,6 +1312,212 @@ test('les portes ofereixen els tipus nous quan toca', () => {
   for (const k in RUN.KINDS) assert.ok(RUN.KINDS[k].name && (k === 'next' || (RUN.KINDS[k].hint && RUN.KINDS[k].hint.length <= 50)), `porta ${k}`);
   assert.equal(PROPS.font.heal, 4, 'la pista de la font diu dos cors');
   for (const k of ['altar', 'altar_usat', 'esquerda', 'esquerda_tocada']) assert.ok(SPRITES[k], `falta el dibuix ${k}`);
+});
+
+test('cada relíquia té nom, icona, preu i un efecte que la simulació coneix', () => {
+  assert.ok(RELICS.length >= 40, `només hi ha ${RELICS.length} relíquies`);
+  assert.equal(new Set(RELICS.map((r) => r.id)).size, RELICS.length, 'hi ha identificadors repetits');
+  for (const r of RELICS) {
+    assert.ok(r.name && r.desc && r.desc.length <= 110, `${r.id}: nom i descripció`);
+    assert.ok(r.rar >= 1 && r.rar <= 4 && PRICE[r.rar] > 0 && rarityOf(r), `${r.id}: raresa`);
+    assert.ok(hasIcon(r.id), `${r.id}: falta la icona`);
+    for (const k of [...Object.keys(r.add || {}), ...Object.keys(r.mul || {})]) assert.ok(k in BASE_MODS, `${r.id}: efecte desconegut ${k}`);
+    assert.ok(r.add || r.mul, `${r.id}: no fa res`);
+    if (r.set) assert.ok(SETS[r.set], `${r.id}: conjunt desconegut`);
+  }
+  assert.ok(RELICS.filter((r) => r.curse).length >= 5, 'falten relíquies maleïdes');
+  assert.ok(RELICS.filter((r) => r.rar === 4).length >= 3, 'falten relíquies llegendàries');
+  for (const k in SETS) assert.ok(RELICS.filter((r) => r.set === k).length >= 5, `el conjunt ${k} té poques peces`);
+  // Les partides desades amb relíquies noves es poden reprendre
+  const run = RUN.newRun(3);
+  for (const r of RELICS) RUN.addRelic(run, r.id);
+  assert.equal(RUN.validRun(JSON.parse(JSON.stringify(run)), 'combat'), true);
+});
+
+test('les relíquies noves fan el que diuen', () => {
+  const mods = (...ids) => computeMods(ids);
+  const foe = (o = {}) => ({ type: 'rata', x: 80, y: 80, hp: 100, ...o });
+  // Pic de miner: el doble d'or del que es trenca
+  const gold = (m) => {
+    const s = room({ start: [80, 200], props: [{ type: 'gerra', x: 80, y: 150 }], enemies: [foe({ x: 150, y: 30, hp: 900 })], mods: m });
+    shoot(s, UP, 0.5);
+    return s.gold;
+  };
+  assert.ok(gold(mods()) > 0 && gold(mods('pic')) === gold(mods()) * 2, `or ${gold(mods())} i ${gold(mods('pic'))}`);
+  // Ganivet de rematar: mata qui quedaria per sota del 20 %, però no els guardians
+  let s = room({ enemies: [foe()], mods: mods('ganivet') });
+  const e = s.enemies[0];
+  const base = heroDmg({ ...s, mods: mods(), shot: null }, e, 0, false);
+  e.hp = base + 30;
+  assert.equal(heroDmg({ ...s, shot: null }, e, 0, false), base, 'encara li queda massa vida');
+  e.hp = base + 15;
+  assert.equal(heroDmg({ ...s, shot: null }, e, 0, false), e.hp, 'el remata');
+  e.boss = true;
+  assert.equal(heroDmg({ ...s, shot: null }, e, 0, false), base, 'els guardians no es rematen');
+  e.boss = false;
+  e.hp = 100;
+  // Ratxa: cada mort del mateix llançament suma atac
+  const d0 = heroDmg({ ...s, mods: mods('ratxa'), shot: { kills: 0 } }, e, 0, false);
+  const d2 = heroDmg({ ...s, mods: mods('ratxa'), shot: { kills: 2 } }, e, 0, false);
+  assert.equal(d2 - d0, 8);
+  // Emboscada: només el primer torn
+  const first = heroDmg({ ...s, mods: mods('emboscada'), shot: null, turn: 1 }, e, 0, false);
+  const later = heroDmg({ ...s, mods: mods('emboscada'), shot: null, turn: 2 }, e, 0, false);
+  assert.ok(Math.abs(first - later * 1.6) <= 1 && later === base, `${first} i ${later}`);
+  // Corona: un punt d'atac per relíquia (ella inclosa)
+  assert.equal(mods('corona', 'oli', 'botes').atk, 3);
+  // Moneda de l'avar: enemics amb un 20 % més de vida i el doble d'or
+  s = room({ enemies: [{ type: 'rata', x: 80, y: 80 }], mods: mods('avar') });
+  const plain = room({ enemies: [{ type: 'rata', x: 80, y: 80 }] });
+  assert.equal(s.enemies[0].hp, Math.round(plain.enemies[0].hp * 1.2));
+  assert.equal(mods('avar').gold, 2);
+  // Rellotge empenyorat: dos llançaments de franc a cada sala i la meitat d'or
+  s = room({ enemies: [foe()], mods: mods('rellotge') });
+  assert.deepEqual([s.extra, s.mods.gold], [2, 0.5]);
+  assert.equal(mods('rellotge', 'avar').gold, 0.5 * 2 * 1.25, 'amb la Moneda de l’avar es compensen, i totes dues són de la Fortuna');
+  // Pacte de vidre i Cor de plom: canvien la vida màxima, que mai baixa d'un cor
+  let run = RUN.newRun(4);
+  const max0 = RUN.maxHpOf(run);
+  RUN.addRelic(run, 'vidre');
+  assert.deepEqual([RUN.maxHpOf(run), run.hp], [max0 - 2, max0 - 2]);
+  assert.equal(RUN.modsOf(run).atkMul, 1.6);
+  run.baseMaxHp = 2;
+  assert.equal(RUN.maxHpOf(run), 2, 'la vida màxima no pot baixar d’un cor');
+  run = RUN.newRun(4);
+  run.hp = 2;
+  RUN.addRelic(run, 'plom');
+  assert.deepEqual([RUN.maxHpOf(run), run.hp, RUN.modsOf(run).healMul], [max0 + 4, 6, 0.5]);
+  // ...i des de llavors les cures curen la meitat (una font de dos cors en dona un; mig cor no dona res)
+  s = room({ mods: mods('plom'), hero: { hp: 2, maxHp: 6 } });
+  assert.deepEqual([heal(s, 4), heal(s, 1), s.hero.hp], [2, 0, 4]);
+  RUN.addRelic(run, 'cor');
+  assert.equal(run.hp, 7, 'el Cor de vidre, després del de plom, cura mig cor en lloc d’un');
+  // Ràbia: a cada sala, el primer cop rebut treu mig cor més (els altres, no)
+  const prick = (m) => {
+    const r = room({ enemies: [{ type: 'espinos', x: 80, y: 100, hp: 600 }], mods: m, hero: { hp: 6, maxHp: 6 } });
+    const sp = r.enemies[0];
+    if (!spiky(sp)) shoot(r, 0, 0.2); // si comença descansant, es deixa passar un torn lluny d'ell
+    const hp = r.hero.hp;
+    launch(r, Math.atan2(sp.y - r.hero.y, sp.x - r.hero.x), 1);
+    for (let i = 0; i < 4000 && r.phase === 'flight' && !r.events.some((ev) => ev.t === 'prick'); i++) step(r, DT);
+    return hp - r.hero.hp;
+  };
+  assert.ok(prick(mods()) > 0, 'l’espinós hauria de punxar');
+  assert.equal(prick(mods('rabia')), prick(mods()) + 1);
+  s = room({ enemies: [foe()], mods: mods('rabia') });
+  assert.equal(s.frail, 1, 'un sol cop per sala');
+  // Eco: cada cop es repeteix amb la meitat de mal
+  s = room({ enemies: [foe({ x: 80, y: 100, hp: 900 })], mods: mods('eco') });
+  shoot(s, UP, 0.6);
+  const hits = s.events.filter((ev) => ev.t === 'hit');
+  const hi = hits.findIndex((ev) => ev.src === 'hero');
+  assert.ok(hi >= 0 && hits[hi + 1].src === 'eco' && hits[hi + 1].dmg === Math.max(1, Math.round(hits[hi].dmg * 0.5)), JSON.stringify(hits.slice(0, 3).map((h) => [h.src, h.dmg])));
+  // Tempesta: cada rebot de paret fa mal a tots els enemics
+  s = room({ start: [80, 200], enemies: [foe({ x: 30, y: 40, hp: 900 }), foe({ x: 150, y: 60, hp: 900 })], mods: mods('tempesta') });
+  shoot(s, UP + 0.05, 1);
+  const storms = s.events.filter((ev) => ev.t === 'storm').length;
+  const zaps = s.events.filter((ev) => ev.t === 'hit' && ev.src === 'storm');
+  assert.ok(storms >= 1 && zaps.length === storms * 2 && zaps.every((z) => z.dmg === 2), `${storms} rebots, ${zaps.length} cops`);
+  // Baldufa: rebotar contra un enemic no frena
+  const after = (m) => {
+    const r = room({ enemies: [{ type: 'guardia', x: 80, y: 100, hp: 900 }], mods: m });
+    launch(r, UP, 0.6);
+    for (let i = 0; i < 4000 && r.phase === 'flight' && !r.events.some((ev) => ev.t === 'hit'); i++) step(r, DT);
+    return Math.hypot(r.hero.vx, r.hero.vy);
+  };
+  assert.ok(after(mods('baldufa')) > after(mods()) * 1.04, `${after(mods('baldufa'))} contra ${after(mods())}`);
+  // Segell del mercader: la botiga és més barata
+  run = RUN.newRun(8);
+  const potion = RUN.shopStock(run).find((it) => it.heal).price;
+  RUN.addRelic(run, 'segell');
+  assert.equal(RUN.shopStock(run).find((it) => it.heal).price, Math.round(potion * 0.75));
+  // Trèvol: surten més relíquies bones
+  const good = (ids) => {
+    let c = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const r = RUN.newRun(seed);
+      r.relics = ids.slice();
+      c += RUN.offer(r, 3, 0).filter((x) => x.rar > 1 && !x.curse).length;
+    }
+    return c;
+  };
+  assert.ok(good(['trevol']) > good(['oli']) * 1.15, `${good(['trevol'])} contra ${good(['oli'])}`);
+});
+
+test('els conjunts donen un avantatge amb dues peces i un altre amb tres', () => {
+  assert.equal(computeMods(['pedra']).atk, 3);
+  assert.equal(computeMods(['pedra', 'guant']).atk, 3 + 2);
+  assert.equal(computeMods(['pedra', 'guant', 'martell']).atk, 3 + 2 + 3);
+  assert.equal(computeMods(['cor', 'bena']).maxHp, 2 + 2);
+  assert.equal(computeMods(['cor', 'bena', 'escut']).healClear, 2);
+  assert.ok(Math.abs(computeMods(['molla', 'mussol']).comboStep - 0.09) < 1e-9);
+  assert.equal(computeMods(['bossa', 'pic']).gold, 1.3 * 1.25);
+  assert.equal(computeMods(['bossa', 'rellotge']).gold, 1.3 * 0.5 * 1.25);
+  // Peces de conjunts diferents no s'ajuden
+  assert.equal(computeMods(['pedra', 'cor']).atk, 3);
+  // El que diu la targeta abans d'agafar-la
+  assert.equal(setGain(['pedra'], 'guant'), SETS.ferro.steps[0]);
+  assert.equal(setGain(['pedra', 'guant'], 'martell'), SETS.ferro.steps[1]);
+  assert.equal(setGain([], 'pedra'), null);
+  assert.equal(setGain(['pedra', 'guant', 'martell'], 'tall'), null, 'amb quatre peces no hi ha cap pas nou');
+  assert.equal(setGain(['pedra'], 'oli'), null, 'una relíquia sense conjunt');
+  const st = setState(['pedra', 'guant', 'cor']);
+  assert.deepEqual(st.map((x) => [x.id, x.n, x.steps.map((p) => p.on)]), [['ferro', 2, [true, false]], ['sang', 1, [false, false]]]);
+  for (const k in SETS) assert.ok(SETS[k].name.startsWith('Conjunt ') && SETS[k].steps.length === 2 && SETS[k].steps[0].need === 2 && SETS[k].steps[1].need === 3, k);
+});
+
+test('les ofertes: una de maleïda a la sala maleïda i llegendàries només amb sort', () => {
+  const count = (luck, o, runs = 600) => {
+    const c = { curse: 0, leg: 0, n: 0 };
+    for (let seed = 1; seed <= runs; seed++) {
+      const list = RUN.offer(RUN.newRun(seed), 3, luck, o);
+      assert.equal(new Set(list.map((r) => r.id)).size, 3);
+      c.n += 3;
+      c.curse += list.filter((r) => r.curse).length;
+      c.leg += list.filter((r) => r.rar === 4).length;
+      if (o && o.curse) assert.ok(list[2].curse && !list[0].curse && !list[1].curse, 'la maleïda ha de ser l’última i l’única');
+    }
+    return c;
+  };
+  const plain = count(0);
+  assert.ok(plain.curse > 0 && plain.curse / plain.n < 0.12, `maleïdes ${plain.curse}/${plain.n}`);
+  assert.ok(plain.leg / plain.n < 0.012, `llegendàries sense sort ${plain.leg}/${plain.n}`);
+  const lucky = count(2.5);
+  assert.ok(lucky.leg > plain.leg && lucky.leg / lucky.n > 0.012 && lucky.leg / lucky.n < 0.1, `llegendàries amb sort ${lucky.leg}/${lucky.n}`);
+  assert.equal(count(1.5, { curse: true }).curse, 600);
+  assert.equal(RUN.rewardOf(RUN.newRun(1), 'maleida').curse, true);
+  // Si ja es porten totes les maleïdes, la sala maleïda ofereix relíquies normals
+  const owned = RELICS.filter((r) => r.curse).map((r) => r.id);
+  assert.equal(rollRelics(Math.random, owned, 3, 1, { curse: true }).filter((r) => r.curse).length, 0);
+  // Quan en queden poques, se n'ofereixen les que hi ha
+  assert.equal(rollRelics(Math.random, RELICS.slice(2).map((r) => r.id), 3, 0).length, 2);
+});
+
+test('la botiga ven una relíquia a cegues que no repeteix cap de les que ensenya', () => {
+  let seen = 0;
+  for (let seed = 1; seed <= 120; seed++) {
+    const run = RUN.newRun(seed);
+    run.gold = 500;
+    const stock = RUN.shopStock(run);
+    const blind = stock.find((it) => it.blind);
+    assert.ok(blind && blind.price === RUN.RULES.blind.price, 'la botiga ha de tenir la relíquia a cegues');
+    const shown = stock.map((it) => it.relic).filter(Boolean);
+    const r = RUN.blindRelic(run, shown);
+    assert.ok(r && !shown.includes(r.id) && !run.relics.includes(r.id), `llavor ${seed}: ${r && r.id}`);
+    if (r.rar > 1) seen++;
+  }
+  assert.ok(seen > 30 && seen < 110, `a cegues ha de sortir de tot: ${seen}/120 no comunes`);
+  // El preu queda a prop del que costa una relíquia de mitjana: és una aposta, no una ganga
+  assert.ok(RUN.RULES.blind.price > PRICE[1] && RUN.RULES.blind.price < PRICE[2]);
+  // La botiga: dues relíquies a la vista, la relíquia a cegues i la poció
+  assert.deepEqual(RUN.shopStock(RUN.newRun(2)).map((it) => (it.relic ? 'r' : it.blind ? 'cega' : 'pocio')), ['r', 'r', 'cega', 'pocio']);
+  // Si ja es porten gairebé totes, no se'n ven cap a cegues
+  const full = RUN.newRun(1);
+  for (const r of RELICS.slice(0, RELICS.length - 3)) RUN.addRelic(full, r.id);
+  assert.deepEqual(RUN.shopStock(full).map((it) => (it.relic ? 'r' : it.blind ? 'cega' : 'pocio')), ['r', 'r', 'r', 'pocio']);
+  // Una relíquia que no existeix no s'afegeix
+  RUN.addRelic(full, 'inventada');
+  assert.equal(full.relics.includes('inventada'), false);
 });
 
 console.log(`${n} proves correctes`);
