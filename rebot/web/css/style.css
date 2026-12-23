@@ -188,6 +188,37 @@ button {
   color: var(--apagat);
 }
 .carta .conj.on { color: var(--or); }
+.carta .fus {
+  margin-top: calc(var(--u) * 3);
+  font-size: calc(var(--u) * 11.5);
+  color: var(--apagat);
+}
+.carta .fus.prop { color: var(--text); }
+.carta .fus.on { color: var(--or); }
+.fusio {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  top: 34%;
+  width: calc(var(--u) * 280);
+  transform: translate(-50%, -50%);
+  padding: calc(var(--u) * 16);
+  text-align: center;
+  pointer-events: none;
+  background: rgba(10, 9, 14, 0.9);
+  border-radius: calc(var(--u) * 14);
+  box-shadow: 0 0 calc(var(--u) * 34) calc(var(--u) * 12) rgba(10, 9, 14, 0.9);
+  animation: fusio 3.8s ease both;
+}
+.fusio .peces { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); margin: calc(var(--u) * 6) 0; }
+.fusio .rar { color: var(--or); font-size: calc(var(--u) * 12); }
+.fusio .nom { font-family: 'Caveat Brush', 'Fredoka', sans-serif; font-size: calc(var(--u) * 26); color: var(--text); }
+.fusio .desc { font-size: calc(var(--u) * 12.5); line-height: 1.35; color: var(--text); }
+@keyframes fusio {
+  0% { opacity: 0; transform: translate(-50%, -44%) scale(0.94); }
+  8%, 86% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -54%); }
+}
 .conjunts {
   display: flex;
   flex-direction: column;

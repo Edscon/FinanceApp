@@ -5,7 +5,7 @@ import { combatRoom, START } from './rooms.js';
 import { HEROES, ENEMIES, TRAITS, CHAMP } from './data.js';
 import { aiOf } from './ai.js';
 import { rng } from './ink.js';
-import { computeMods, rollRelics, PRICE, RELIC, RELICS } from './relics.js';
+import { computeMods, rollRelics, PRICE, RELIC, RELICS, gain as gainRelic } from './relics.js';
 import { gains, HERO_MAX } from './herois.js';
 
 export const ZONE_LEN = 6; // sales per zona; l'última és el cap final
@@ -22,6 +22,7 @@ export const RULES = {
   altar: [{ cost: 2, luck: 0.6 }, { cost: 4, luck: 2.5 }],
   blind: { price: 36, luck: 1 }, // la relíquia a cegues de la botiga
   secret: 0.2, // probabilitat que una sala de combat amagui una paret esquerdada
+  levelUp: 0.8, // si porta relíquies de nivell 1, probabilitat que una oferta inclogui pujar-ne una
   crowd: 1, // enemics de més a cada sala de combat (tret de la primera de totes)
   call: { zone: 1, every: 4, max: 4 }, // reforços dels caps: a partir de quina zona (0 = la primera), cada quants torns i fins a quants de vius
   shaped: 1, // enemics de més a les sales amb forma: entre columnes i murs hi ha més rebots i el combat és més fàcil
@@ -435,7 +436,7 @@ export function rewardOf(run, kind, ok = true) {
 
 // `o.curse`: una de les relíquies que surten és segur maleïda
 export function offer(run, n = 3, luck = 0, o = {}) {
-  return rollRelics(() => rrand(run), run.relics, n, luck + run.meta.luck * 0.5 + modsOf(run).luck, o);
+  return rollRelics(() => rrand(run), run.relics, n, luck + run.meta.luck * 0.5 + modsOf(run).luck, { level: RULES.levelUp, ...o });
 }
 
 export function shopStock(run) {
@@ -454,11 +455,13 @@ export function blindRelic(run, skip = []) {
 }
 
 export function addRelic(run, id) {
-  if (!RELIC[id] || run.relics.includes(id)) return;
+  const res = gainRelic(run.relics, id);
+  if (!res.got) return res;
   const mul = modsOf(run).healMul; // les cures valen el que valien abans d'agafar-la
-  run.relics.push(id);
-  const r = RELIC[id];
+  run.relics = res.ids;
+  const r = res.fused || res.got;
   run.hp = Math.min(maxHpOf(run), run.hp + Math.floor((r.heal || 0) * mul));
+  return res;
 }
 
 // Espurnes que s'emporta el jugador en acabar la partida

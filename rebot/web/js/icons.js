@@ -1,5 +1,6 @@
 // icons.js — icones de la interfície dibuixades a tinta, com la resta del joc.
 // Cada icona es dibuixa en una caixa de 16×16 unitats centrada a (0,0).
+import { FUSIONS } from './relics.js';
 import { shape as inkShape, stroke, oval, PAL, glow, ember } from './art.js';
 
 // Les icones fan servir la mateixa línia fina que els personatges
@@ -171,6 +172,14 @@ const DEFS = {
     shape(c, [[-2.2, -2.2, 1], [2.2, -2.2, 1], [2.2, 2.2, 1], [-2.2, 2.2, 1]], { fill: PAL.pale, line: 0.5, seed: 4, ...flat });
     c.restore();
     for (const [x, y] of [[-0.8, -0.2], [0.6, 0.8], [0.4, -1]]) shape(c, oval(x, y, 0.4, 0.4, 5, 0, 5), { fill: PAL.ink, line: 0, ...flat });
+  },
+  orbes: (c) => {
+    stroke(c, [[-6, 1.4], [0, 3.4], [6, 1.4], [5.6, -1.2], [0, -2.6], [-5.6, -1.2], [-6, 1.4]], { w: 0.7, color: PAL.spirit, seed: 3, alpha: 0.7, taper: false });
+    shape(c, [[-2.4, 4.4], [-2.8, -0.6], [0, -5, 1], [2.8, -0.6], [2.4, 4.4]], { fill: PAL.boneShade || '#8f897e', line: 1.1, seed: 4, shade: 0.45, light: 0.2, brush: 0 });
+    for (const [x, y] of [[-5.6, 0.8], [5.6, 0.4]]) {
+      glow(c, x, y, 4.5, PAL.spirit, 0.7);
+      shape(c, oval(x, y, 1.9, 1.9, 5, 0.03, 9), { fill: PAL.spirit, line: 0.9, seed: 6, shade: 0.2, light: 0.5, brush: 0 });
+    }
   },
   espurna: (c) => {
     glow(c, 0, 0, 8, PAL.spirit, 0.4);
@@ -522,7 +531,27 @@ function skull(c, dx = 0, dy = 0, eye = null) {
 
 const cache = new Map();
 
-export const hasIcon = (name) => !!DEFS[name];
+// La icona d'una fusió: les dues relíquies juntes dins d'un cercle daurat
+for (const f of FUSIONS) {
+  DEFS[f.id] = (c) => {
+    glow(c, 0, 0, 8, PAL.gold, 0.5);
+    shape(c, oval(0, 0, 7, 7, 5, 0.02, 14), { fill: '#2b2630', line: 1.9, seed: 5, shade: 0.35, light: 0.25, brush: 0 });
+    c.lineWidth = 0.7;
+    c.strokeStyle = PAL.gold;
+    c.beginPath();
+    c.arc(0, 0, 6.5, 0, Math.PI * 2);
+    c.stroke();
+    for (const [i, k] of [[0, -1], [1, 1]]) {
+      c.save();
+      c.translate(k * 2.5, k * 1.7);
+      c.scale(0.56, 0.56);
+      DEFS[f.from[i]](c);
+      c.restore();
+    }
+  };
+}
+
+export const hasIcon = (name) => !!DEFS[name.replace('+', '')];
 
 export function icon(name, px) {
   const size = Math.max(8, Math.round(px));
@@ -535,7 +564,13 @@ export function icon(name, px) {
   const c = cv.getContext('2d');
   c.scale(size / 16, size / 16);
   c.translate(8, 8);
-  DEFS[name](c);
+  DEFS[name.replace('+', '')](c);
+  // Nivell 2: una creu daurada a la cantonada
+  if (name.endsWith('+')) {
+    line2(c, [[5, 2.4], [5, 7]], 1.5, PAL.gold, 3);
+    line2(c, [[2.7, 4.7], [7.3, 4.7]], 1.5, PAL.gold, 4);
+    stroke(c, [[5, 2.4], [5, 7]], { w: 1.5, seed: 3, color: PAL.gold, taper: false });
+  }
   cache.set(key, cv);
   return cv;
 }

@@ -662,6 +662,7 @@ function bonk(s, e, nx, ny, what) {
   emit(s, { t: 'bonk', id: e.id, x: e.x - nx * e.r, y: e.y - ny * e.r, nx, ny, what, stun: e.stun > 0 });
   // Estampar-lo contra segons què (una drusa) fa més mal
   hurt(s, e, Math.max(1, Math.round(s.hero.atk * P.bonkDmg * s.mods.bonk * (ENEMIES[e.type].bonk || 1) * ((PROPS[what] || {}).bonk || 1))), 'bonk', nx, ny);
+  if (s.mods.quake > 0) burst(s, e.x, e.y, 28, s.mods.quake, 'roc');
 }
 
 function smash(s, p) {
@@ -891,7 +892,7 @@ function addRebot(s) {
   const sh = s.shot;
   sh.rebots++;
   if (sh.rebots > s.stats.best) s.stats.best = sh.rebots;
-  if (s.mods.comet > 0 && sh.rebots % s.mods.comet === 0) burst(s, s.hero.x, s.hero.y, 30, 18, 'cometa');
+  if (s.mods.comet > 0 && sh.rebots % s.mods.comet === 0) burst(s, s.hero.x, s.hero.y, 30, s.mods.cometDmg, 'cometa');
 }
 
 function rebound(s, x, y, c, what, id = 0) {
@@ -1095,11 +1096,26 @@ function enemyPairs(s) {
   }
 }
 
+// Els orbes: quan l'heroi és quiet, piquen qui té a prop (en aturar-se i quan els enemics s'han mogut)
+export const ORB_R = 34;
+function orbit(s) {
+  const h = s.hero;
+  if (!(s.mods.orbs > 0) || h.hp <= 0) return;
+  const near = s.enemies.filter((e) => e.alive && hyp(e.x - h.x, e.y - h.y) < ORB_R + e.r);
+  if (!near.length) return;
+  emit(s, { t: 'orbs', x: h.x, y: h.y, to: near.map((e) => [e.x, e.y]) });
+  for (const e of near) {
+    const d = hyp(e.x - h.x, e.y - h.y) || 1;
+    hurt(s, e, s.mods.orbDmg, 'orbes', (e.x - h.x) / d, (e.y - h.y) / d);
+  }
+}
+
 function endFlight(s) {
   const sh = s.shot;
   // La protecció del canvi de fase només dura el llançament en què passa
   for (const e of s.enemies) e.ward = false;
   emit(s, { t: 'land', x: s.hero.x, y: s.hero.y, rebots: sh.rebots, hits: sh.hits, dmg: sh.dmg, kills: sh.kills, through: sh.through });
+  if (!sh.free) orbit(s);
   sweep(s);
   if (!s.enemies.length) {
     const first = !s.cleared;
@@ -1136,7 +1152,7 @@ function endFlight(s) {
     }
     if (!armed(s, hz)) continue;
     if (hz.perm) emit(s, { t: 'trap', kind: hz.kind, x: hz.x, y: hz.y, r: hz.r });
-    if (hz.dmg && inZone(hz, s.hero.x, s.hero.y)) {
+    if (hz.dmg && !(hz.perm && s.mods.soles) && inZone(hz, s.hero.x, s.hero.y)) {
       emit(s, { t: 'burn', x: s.hero.x, y: s.hero.y, kind: hz.kind });
       damageHero(s, hz.dmg, hz.kind);
     }
@@ -1179,6 +1195,7 @@ function stepEnemy(s, dt) {
       if (p.lit > 1) p.lit--;
       else snuff(s, p.id);
     }
+    orbit(s);
     sweep(s);
     s.ep = null;
     s.turn++;

@@ -4,7 +4,7 @@ import * as SIM from './sim.js';
 import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality } from './render.js';
 import * as FX from './fx.js';
 import { gains } from './herois.js';
-import { PAL, INK, sprite, SPRITES, BOIL } from './art.js';
+import { PAL, INK, sprite, prepare, SPRITES } from './art.js';
 import { loadImages } from './imatges.js';
 import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT } from './data.js';
 import * as RUN from './run.js';
@@ -427,11 +427,12 @@ function takeRelic(id) {
   const s = g.s;
   const h = s.hero;
   run.hp = h.hp;
-  RUN.addRelic(run, id);
+  const { got, fused } = RUN.addRelic(run, id);
   applyMods(s, RUN.modsOf(run));
   if (run.hp > h.hp) heal(s, run.hp - h.hp, true);
-  g.relicPop = { id, t: 0 };
+  g.relicPop = { id: (fused || got || { id }).id, t: 0 };
   A.play('relic');
+  if (fused) setTimeout(() => UI.fused(fused), 420);
   FX.ring(g.fx, h.x, h.y, 4, 26, PAL.gold, 0.5, 2);
   FX.sparks(g.fx, h.x, h.y - 6, 18, PAL.gold, 110);
 }
@@ -846,6 +847,10 @@ function onEvent(ev) {
     case 'zap':
       FX.bolt(fx, ev.x0, ev.y0, ev.x1, ev.y1, PAL.spirit);
       FX.sparks(fx, ev.x1, ev.y1, 6, PAL.spiritHot, 90);
+      break;
+    case 'orbs':
+      for (const [x, y] of ev.to) FX.bolt(fx, ev.x, ev.y - 6, x, y, PAL.spirit);
+      FX.ring(fx, ev.x, ev.y, 10, 34, PAL.spirit, 0.3, 1.6);
       break;
     case 'storm':
       for (const [x, y] of ev.to) FX.bolt(fx, ev.x, ev.y, x, y, PAL.spiritHot);
@@ -1605,16 +1610,19 @@ async function boot() {
   // Prepara els dibuixos abans de començar perquè no hi hagi estrebades; la barra de càrrega avança mentrestant
   const splash = document.getElementById('carrega');
   const bar = splash && splash.querySelector('i');
-  const names = Object.keys(SPRITES);
+  // Ara, només els que es veuen al campament; la resta es van preparant de fons
+  const first = new Set(['foguera', 'tenda', 'tronc', 'caixes', 'cartell', 'roca', 'gerra', ...Object.values(HEROES).flatMap((h) => [h.sprite, h.ball])]);
+  const names = Object.keys(SPRITES).filter((n) => first.has(n));
   let t0 = performance.now();
   for (let i = 0; i < names.length; i++) {
-    for (let k = 0; k < BOIL; k++) sprite(names[i], v.res, k);
+    sprite(names[i], v.res, 0);
     if (bar && performance.now() - t0 > 24) {
       bar.style.transform = `scaleX(${(i + 1) / names.length})`;
       await new Promise((r) => requestAnimationFrame(r));
       t0 = performance.now();
     }
   }
+  for (const n of Object.keys(SPRITES)) if (!first.has(n)) prepare(n, v.res);
   if (splash) {
     if (bar) bar.style.transform = 'scaleX(1)';
     splash.classList.add('fora');
@@ -1687,6 +1695,7 @@ window.rebot = {
   launch: (a, p) => launch(g.s, a, p),
   brake: () => brake(g.s),
   skill: (x, y) => skill(g.s, x, y),
+  take: (id) => takeRelic(id),
   save,
   META,
   RUN,

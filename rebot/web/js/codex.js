@@ -1,6 +1,6 @@
 // codex.js — el còdex: què se sap de cada enemic i les fites amb premi. Només dades i regles (sense DOM).
 import { ENEMIES, HEROES } from './data.js';
-import { RELICS } from './relics.js';
+import { RELICS, RELIC, baseOf } from './relics.js';
 import { HERO_MAX, levelOf as heroLevelOf } from './herois.js';
 
 // Bestiari: els enemics per zones, en l'ordre en què es troben, amb una línia que diu què fan
@@ -82,7 +82,8 @@ export function bankDex(save, run) {
   const d = (save.dex = save.dex || empty());
   for (const t of run.seen || []) if (ENEMIES[t] && !(t in d.e)) d.e[t] = 0;
   for (const t in run.slain || {}) if (ENEMIES[t]) d.e[t] = (d.e[t] || 0) + run.slain[t];
-  for (const id of run.relics || []) d.r[id] = (d.r[id] || 0) + 1;
+  // Una fusió compta com les dues relíquies de què surt
+  for (const x of run.relics || []) for (const id of (RELIC[x] || {}).from || [baseOf(x)]) d.r[id] = (d.r[id] || 0) + 1;
 }
 // Repara el còdex d'un desat: només el que el joc coneix
 export function normalizeDex(raw) {

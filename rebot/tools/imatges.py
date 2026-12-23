@@ -25,6 +25,29 @@ CONF = os.path.join(ROOT, 'art', 'personatges.json')
 PX = 13  # píxels per unitat del joc: prou per al retrat del campament en una pantalla fina
 
 
+def sense_fons(im):
+    """Si la imatge ve amb el fons blanc, el treu. Les clarors es queden, mig transparents."""
+    from scipy import ndimage
+    im = im.convert('RGBA')
+    a = np.array(im).astype(np.float32)
+    if a[..., 3].min() < 250:
+        return im
+    lo = a[..., :3].min(axis=2)
+    # Blanc de fora, i els forats grans que han quedat tancats entre un braç i el cos
+    lab, n = ndimage.label(lo > 246)
+    mides = np.bincount(lab.ravel())
+    vora = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    minim = a.shape[0] * a.shape[1] * 0.0005
+    fora = np.isin(lab, [i for i in range(1, n + 1) if i in vora or mides[i] > minim])
+    # El fons arriba fins al contorn: també la claror i la vora suavitzada
+    zona = ndimage.binary_propagation(fora, mask=lo > 40)
+    prop = ndimage.distance_transform_edt(~fora) < a.shape[0] * 0.09
+    zona &= prop
+    al = np.where(zona, 1 - lo / 255, 1)[..., None]
+    rgb = np.where(zona[..., None], (a[..., :3] - (1 - al) * 255) / np.maximum(al, 0.02), a[..., :3])
+    return Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), al * 255], axis=2).round().astype(np.uint8))
+
+
 def neta(im):
     """Treu la boira que envolta la figura i la retalla."""
     a = np.array(im.convert('RGBA')).astype(np.float32)
@@ -92,7 +115,7 @@ def main():
         ident, path = sys.argv[1:]
         if ident not in conf:
             sys.exit(f'{ident} no és a art/personatges.json')
-        neta(Image.open(path)).save(os.path.join(SRC, ident + '.webp'), quality=95, method=6, exact=True)
+        neta(sense_fons(Image.open(path))).save(os.path.join(SRC, ident + '.webp'), quality=95, method=6, exact=True)
     rows = []
 
     def desa(ident, im, h, base, cx, llums, centre=False):

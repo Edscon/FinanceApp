@@ -13,7 +13,7 @@ import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
 import { SPRITES, hasPortrait } from '../web/js/art.js';
-import { RELICS, RELIC, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
+import { RELICS, RELIC, FUSIONS, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
 import { hasIcon } from '../web/js/icons.js';
 import { heroDmg, heal, shift, scalding, OPEN } from '../web/js/sim.js';
 
@@ -2963,6 +2963,69 @@ test('cada il·lustració té el seu fitxer, no pesa massa, toca a terra i corre
     assert.ok(d.y + d.h > 1 && d.y + d.h < 7, `${id} no toca a terra`);
   }
   assert.ok(total < 2500 * 1024, `en total pesen ${total}`);
+});
+
+test('agafar una relíquia dues vegades la puja a nivell 2, i dues de nivell 2 que lliguen es fonen', () => {
+  const run = RUN.newRun({ seed: 4 });
+  run.relics = [];
+  RUN.addRelic(run, 'pedra');
+  assert.deepEqual(run.relics, ['pedra']);
+  assert.equal(RUN.modsOf(run).atk, 3);
+  RUN.addRelic(run, 'corona');
+  RUN.addRelic(run, 'pedra');
+  assert.deepEqual(run.relics, ['pedra+', 'corona'], 'el nivell 2 ocupa el mateix lloc');
+  assert.equal(RUN.modsOf(run).atk, 6 + 2, 'el nivell 2 substitueix el nivell 1');
+  assert.equal(RUN.addRelic(run, 'pedra').got, null, 'del nivell 2 no passa');
+  assert.equal(RUN.addRelic(run, 'corona').got, null, 'les llegendàries no pugen');
+  RUN.addRelic(run, 'tall');
+  assert.equal(RUN.addRelic(run, 'tall+').fused.id, 'fil');
+  assert.deepEqual(run.relics, ['corona', 'fil']);
+  assert.equal(RUN.modsOf(run).first, 4);
+  // Les que ha gastat la fusió no tornen a sortir
+  for (let i = 0; i < 40; i++) for (const r of RUN.offer(run, 3, 1)) assert.ok(!['pedra', 'tall', 'pedra+', 'tall+', 'fil', 'corona'].includes(r.id), r.id);
+});
+
+test('totes les fusions lliguen dues relíquies que pugen de nivell, i són millors que les dues juntes', () => {
+  assert.ok(FUSIONS.length >= 12);
+  const parts = FUSIONS.flatMap((f) => f.from);
+  assert.equal(new Set(parts).size, parts.length, 'una relíquia només es fon d’una manera');
+  for (const f of FUSIONS) {
+    assert.ok(hasIcon(f.id) && f.name && f.desc);
+    const two = computeMods(f.from.map((id) => `${id}+`));
+    const one = computeMods([f.id]);
+    let better = 0;
+    for (const k in one) {
+      if (one[k] === two[k]) continue;
+      const less = k === 'decel' || k === 'price' || k === 'comet' || k === 'vamp';
+      assert.ok(less ? one[k] < two[k] : one[k] > two[k], `${f.id}: ${k} passa de ${two[k]} a ${one[k]}`);
+      better++;
+    }
+    assert.ok(better >= 1, `${f.id} no millora res`);
+  }
+  for (const r of RELICS) assert.equal(!!RELIC[`${r.id}+`], !r.curse && r.rar < 4, r.id);
+});
+
+test('les ofertes deixen pujar sovint una relíquia que ja es porta', () => {
+  const run = RUN.newRun({ seed: 9 });
+  run.relics = ['molla', 'baldufa+', 'eco'];
+  let ups = 0;
+  for (let i = 0; i < 400; i++) {
+    const o = RUN.offer(run, 3, 0);
+    assert.equal(new Set(o.map((r) => r.base || r.id)).size, 3, 'no es repeteixen');
+    for (const r of o) assert.ok(!['molla', 'baldufa', 'baldufa+', 'eco'].includes(r.id));
+    if (o.some((r) => r.id === 'molla+')) ups++;
+  }
+  assert.ok(ups > 280 && ups < 360, `${ups} de 400`);
+});
+
+test('els orbes piquen qui és a prop quan l’heroi s’atura, i després del torn dels enemics', () => {
+  const s = room({ start: [80, 200], mods: computeMods(['orbes']), enemies: [{ type: 'banyut', x: 80, y: 160 }, { type: 'banyut', x: 80, y: 40 }] });
+  const [near, far] = s.enemies;
+  const h0 = near.hp;
+  shoot(s, Math.PI / 2, 0.05);
+  assert.ok(near.hp <= h0 - 7, 'pica qui és a prop');
+  assert.ok(s.events.some((e) => e.t === 'orbs') || near.hp < h0);
+  assert.equal(far.hp, far.maxHp, 'no arriba a qui és lluny');
 });
 
 console.log(`${n} proves correctes`);

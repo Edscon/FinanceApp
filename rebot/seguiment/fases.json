@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.023",
+ "versio": "0.025",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -983,40 +983,69 @@
   {
    "nom": "Dibuixos més a prop de les il·lustracions",
    "versio": "0.024",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Millorar els dibuixos d'ara perquè s'assemblin a les imatges que has passat.",
    "fet": [
-    "El joc torna a tenir els dibuixos d'abans a tot arreu: sales, campament, retrats i icona."
+    "El joc torna a tenir els dibuixos d'abans a tot arreu, i tots passen per un acabat nou.",
+    "Contorn de fora gruixut i net, com el de les teves imatges.",
+    "Volum pintat: ombra tova a un costat i una vora de llum a l'altre, del color de la llum de cada personatge.",
+    "La Rata, el Llot i el Mercader, redibuixats: ara són drets, amb més presència.",
+    "El joc arrenca preparant només el que es veu, i la resta es prepara de fons."
    ],
-   "falta": [
-    "Contorn més gruixut i net a tots els personatges.",
-    "Volum pintat: ombra a un costat i una vora de llum a l'altre.",
-    "Repassar un per un els que quedin més plans."
+   "captures": [
+    {
+     "fitxer": "shots/183-dibuix-campament.jpg",
+     "peu": "El campament amb els dibuixos nous"
+    },
+    {
+     "fitxer": "shots/184-dibuix-panta.jpg",
+     "peu": "El Pantà, amb el Llot dret"
+    },
+    {
+     "fitxer": "shots/185-dibuix-geoda.jpg",
+     "peu": "La Geoda"
+    }
    ]
   },
   {
    "nom": "Millores que es combinen",
    "versio": "0.025",
-   "estat": "pendent",
+   "estat": "fet",
    "resum": "Repensar totes les millores de la partida perquè triar-les sigui una estratègia.",
-   "inclou": [
-    "Repassar-les una per una: fora les que no tenen sentit.",
-    "Millores amb nivells: agafar la mateixa dues vegades la fa pujar.",
-    "Quan dues arriben al nivell que toca, es fonen en una de molt més poderosa.",
-    "La teva idea: orbes que giren al voltant de l'heroi i piquen els enemics quan et quedes quiet.",
-    "Que el joc digui clarament què es pot combinar amb què."
+   "fet": [
+    "Si tornes a agafar una relíquia que ja portes, puja a nivell 2 i fa molt més.",
+    "Dotze fusions: quan dues relíquies que lliguen són de nivell 2, es fonen en una de nova. Per exemple, Pedra d'esmolar i Primer tall fan el Fil perfecte.",
+    "La teva idea: orbes que giren al teu voltant quan estàs quiet i piquen qui tens a prop. Fosos amb l'Espurna de paret fan la Constel·lació.",
+    "Cada targeta diu amb què es pot fondre i què en sortirà. Totes les fusions són al còdex.",
+    "Les que ja portes, i les seves parelles, surten més sovint: ara es pot buscar una combinació.",
+    "Repassades les que no tenien prou sentit: les Botes de pantà ara també et salven de les trampes."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/180-tria-fusio.jpg",
+     "peu": "La targeta avisa de la fusió abans de triar"
+    },
+    {
+     "fitxer": "shots/181-fusio.jpg",
+     "peu": "Una fusió"
+    },
+    {
+     "fitxer": "shots/182-orbes.jpg",
+     "peu": "Els orbes piquen qui és a prop"
+    }
    ]
   },
   {
    "nom": "Calabossos",
    "versio": "0.026",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Diversos calabossos en lloc d'una sola baixada. El primer és el que ja hi ha.",
-   "inclou": [
+   "falta": [
     "Cada calabós, amb la seva família d'enemics, les seves trampes i el seu cap final.",
     "S'obren vencent l'anterior, i la pantalla d'entrada diu què hi trobaràs.",
     "Repassar la fondària, que no t'acabava d'encaixar."
-   ]
+   ],
+   "fet": []
   },
   {
    "nom": "Caps finals de debò",
@@ -1070,7 +1099,8 @@
    "resum": "Quan hi siguin totes les imatges, es canvien tots els personatges de cop. Fins llavors el joc segueix amb els dibuixos d'ara.",
    "fet": [
     "Cinc imatges a punt i guardades: Fanaler, Guilla, Arna, Roc i Cremallot.",
-    "L'eina que prepara cada imatge nova, i les proves perquè el canvi es faci d'un sol cop."
+    "L'eina que prepara cada imatge nova, i les proves perquè el canvi es faci d'un sol cop.",
+    "Primera prova pròpia: el Pescallunes, fet amb un generador obert que copia l'estil de les teves imatges. Els que falten es van fent de fons."
    ],
    "falta": [
     "Pescallunes, els 21 enemics, els 5 caps finals i el Mercader.",

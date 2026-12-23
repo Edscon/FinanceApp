@@ -1,9 +1,9 @@
 // render.js — pinta la sala, els personatges, les zones de perill, la punteria i el marcador.
 import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
 import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
-import { halo, noise1 } from './ink.js';
+import { glow, halo, noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT } from './data.js';
-import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P } from './sim.js';
+import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P, ORB_R } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN } from './run.js';
@@ -1310,6 +1310,37 @@ function hero(v, ctx, g, time, boil) {
     tint: PAL.ember,
     tintA: a.flash * 0.8,
   });
+  if (s.mods.orbs > 0 && g.mode !== 'camp') orbs(ctx, h, s.mods.orbs, time);
+}
+
+// Els orbes que giren al voltant de l'heroi quan està quiet, i fins on arriben
+function orbs(ctx, h, n, time) {
+  ctx.save();
+  ctx.strokeStyle = withAlpha(PAL.spirit, 0.16);
+  ctx.lineWidth = 0.7;
+  ctx.setLineDash([3, 4]);
+  ctx.beginPath();
+  ctx.arc(h.x, h.y, ORB_R, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  for (let i = 0; i < n; i++) {
+    const a = time * 2.1 + (i * Math.PI * 2) / n;
+    const x = h.x + Math.cos(a) * 19;
+    const y = h.y - 5 + Math.sin(a) * 13;
+    glow(ctx, x, y, 7, PAL.spirit, 0.75);
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(x, y, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PAL.spirit;
+    ctx.beginPath();
+    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PAL.spiritHot;
+    ctx.beginPath();
+    ctx.arc(x + 0.5, y - 0.6, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 // ---------- Marcador ----------

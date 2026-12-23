@@ -47,7 +47,7 @@ module.exports = async (page, shot) => {
     must(await page.locator('.camp .llibre.pendent').count(), 'el llibre no avisa que hi ha fites per cobrar');
     await openCodex();
     const c = await counts();
-    must(c.enemics === '20/30' && c.reliquies === '17/41' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
+    must(c.enemics === '20/30' && c.reliquies === '17/42' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
     const beasts = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length, zones: document.querySelectorAll('.rotlle.codex .zona').length }));
     must(beasts.all === 30 && beasts.unknown === 10 && beasts.zones === 5, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
     // Un enemic desconegut no diu ni el nom ni què fa
@@ -80,7 +80,7 @@ module.exports = async (page, shot) => {
     await openCodex();
     must(!(await page.locator('.rotlle.codex .carta.incognit').count()), 'amb tot trobat no hi ha d’haver cap enemic desconegut');
     const c = await counts();
-    must(c.enemics === '30/30' && c.reliquies === '41/41', `els comptadors no són plens: ${JSON.stringify(c)}`);
+    must(c.enemics === '30/30' && c.reliquies === '42/42', `els comptadors no són plens: ${JSON.stringify(c)}`);
     await tab('enemics');
     await page.$eval('.rotlle.codex', (l) => { l.scrollTop = l.scrollHeight; });
     await page.waitForTimeout(300);
@@ -101,7 +101,7 @@ module.exports = async (page, shot) => {
     must(!(await page.locator('.camp .llibre.pendent').count()), 'en una partida nova no hi ha res per cobrar');
     await openCodex();
     const c = await counts();
-    must(c.enemics === '0/30' && c.reliquies === '0/41', `un desat nou no ha de conèixer res: ${JSON.stringify(c)}`);
+    must(c.enemics === '0/30' && c.reliquies === '0/42', `un desat nou no ha de conèixer res: ${JSON.stringify(c)}`);
     must((await page.locator('.rotlle.codex .carta.incognit').count()) === 30, 'en un desat nou tots els enemics són desconeguts');
     await tab('fites');
     must(!(await page.locator('.rotlle.codex .carta.cobra').count()), 'en un desat nou no hi ha fites fetes');

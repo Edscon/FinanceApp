@@ -1,7 +1,7 @@
 // ui.js — panells per sobre del joc (HTML), amb marcs dibuixats a tinta.
 import { shape, rng } from './ink.js';
 import { icon } from './icons.js';
-import { RELIC, RELICS, SETS, rarityOf, setCounts, setGain, setState } from './relics.js';
+import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, setState } from './relics.js';
 import { SPRITES, PORTRAIT, portrait } from './art.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
@@ -162,6 +162,29 @@ function setLine(node, r, owned) {
   node.textContent = gain ? T('Activa el {name}: {text}', { name: getLang() === 'ca' ? name.replace(/^C/, 'c') : name, text: gain.text }) : have ? T('{name} · ja en portes {n}', { name, n: have }) : name;
 }
 
+// Amb quina altra relíquia es pot fondre, i què en surt si ja la porta
+function fuseLine(r, owned) {
+  const f = fusionOf(r.id, owned || []);
+  if (!f) return null;
+  const v = { x: T(f.with.name), y: T(f.into.name) };
+  if (r.level === 2 && f.has === 2) return el('div', 'fus on', T('Es fon amb {x}: {y}', v));
+  if (f.has) return el('div', 'fus prop', T('Totes dues a nivell 2 es fonen: {y}', v));
+  return el('div', 'fus', T('Es pot fondre amb {x}', v));
+}
+
+// L'avís d'una fusió: les dues relíquies s'ajunten i en surt la nova. No atura el joc.
+export function fused(f) {
+  const old = document.querySelector('.fusio');
+  if (old) old.remove();
+  const box = el('div', 'fusio');
+  const row = el('div', 'peces');
+  row.append(iconEl(`${f.from[0]}+`, 44), iconEl(f.id, 84), iconEl(`${f.from[1]}+`, 44));
+  box.append(el('div', 'rar', 'Fusió'), row, el('div', 'nom', f.name), el('div', 'desc', f.desc));
+  document.body.append(box);
+  A.play('relic');
+  setTimeout(() => box.remove(), 3800);
+}
+
 function relicCard(r, right = null, owned = null) {
   const c = el('button', `carta r${r.rar || 0}${r.curse ? ' maleida' : ''}`);
   c.type = 'button';
@@ -170,13 +193,15 @@ function relicCard(r, right = null, owned = null) {
   ic.append(iconEl(r.icon || r.id, 50));
   const tx = el('div', 'tx');
   tx.append(el('div', 'nom', r.name));
-  if (r.rar) tx.append(el('div', 'rar', rarityOf(r)));
+  if (r.rar) tx.append(el('div', 'rar', r.level === 2 ? T('{rar} · nivell 2', { rar: T(rarityOf(r)) }) : rarityOf(r)));
   tx.append(el('div', 'desc', r.desc));
   if (r.set) {
     c.conj = el('div', 'conj');
     setLine(c.conj, r, owned);
     tx.append(c.conj);
   }
+  const fus = fuseLine(r, owned);
+  if (fus) tx.append(fus);
   c.append(ic, tx);
   if (right) c.append(right);
   return c;
@@ -772,6 +797,13 @@ function codexPanel(c, keep, flash) {
     }
   } else if (c.sub === 'reliquies') {
     for (const r of RELICS) list.append(relicEntry(save, r));
+    list.append(el('h3', 'zona', 'Fusions'));
+    for (const f of FUSIONS) {
+      const card = relicCard(f);
+      card.classList.add('fitxa');
+      card.querySelector('.rar').textContent = f.from.map((id) => T(RELIC[id].name)).join(' + ');
+      list.append(card);
+    }
   } else {
     // Primer les que es poden cobrar, després les que falten i, al final, les cobrades
     const rank = (f) => (f.done && !f.paid ? 0 : f.paid ? 2 : 1);

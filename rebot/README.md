@@ -66,6 +66,8 @@ python3 -I tools/imatges.py fanaler imatge.png   # afegeix o canvia una il·lust
 python3 -I tools/imatges.py                      # les torna a preparar totes
 ```
 
+Si la imatge ve amb el fons blanc, l'eina el treu i conserva les clarors (cal `scipy`). Els dibuixos per codi passen per un acabat comú (`finish()`, a `web/js/art.js`): contorn gruixut, ombra i vora de llum.
+
 La mida, el cap (d'on surt la forma de bola) i les llums de cada una són a `art/personatges.json`. L'encàrrec amb què es fan, amb l'estil i la llista de personatges, és a `art/encarrec/`.
 
 ## Aplicació Android
@@ -105,7 +107,7 @@ A més del combat normal, el dur i l'elit, hi ha tres **portes amb risc** (`KIND
 
 Per comprovar que cap porta és sempre la bona, el bot de partides pot preferir-ne o evitar-ne un tipus: `PORTES=+repte node tools/partida.mjs 50 0.6` (o `PORTES=-altar,maleida`), i `ALTAR=mai` (o `petit`, `gros`) li fixa què fa a l'altar.
 
-Les **relíquies** són a `web/js/relics.js`: cada una suma (`add`) o multiplica (`mul`) valors de `BASE_MODS`, que la simulació llegeix a `s.mods`. Hi ha quatre rareses (l'última, la llegendària, gairebé només surt amb sort) i les **maleïdes** (`curse`), que donen un avantatge fort amb un preu: surten de tant en tant i la sala maleïda en posa sempre una a la tria (`rewardOf()` amb `curse`). Els **conjunts** (`SETS`) agrupen relíquies: amb dues peces del mateix conjunt s'activa un avantatge i amb tres, un altre. `computeMods()` els suma, `setGain()` diu què s'activaria en agafar una relíquia (la targeta ho ensenya abans de triar) i `setState()` fa el resum que surt a la llista de relíquies. La botiga ven dues relíquies a la vista i una **a cegues** (`RULES.blind` i `blindRelic()`, a `web/js/run.js`), que es destapa en pagar-la. Per afegir una relíquia cal la fitxa a `RELICS`, la icona a `web/js/icons.js` i, si porta un efecte nou, el valor a `BASE_MODS` i el seu ús a `web/js/sim.js`; `tools/proves.mjs` comprova que no hi falti res.
+Les **relíquies** són a `web/js/relics.js`: cada una suma (`add`) o multiplica (`mul`) valors de `BASE_MODS`, que la simulació llegeix a `s.mods`. Hi ha quatre rareses (l'última, la llegendària, gairebé només surt amb sort) i les **maleïdes** (`curse`), que donen un avantatge fort amb un preu: surten de tant en tant i la sala maleïda en posa sempre una a la tria (`rewardOf()` amb `curse`). Els **conjunts** (`SETS`) agrupen relíquies: amb dues peces del mateix conjunt s'activa un avantatge i amb tres, un altre. `computeMods()` els suma, `setGain()` diu què s'activaria en agafar una relíquia (la targeta ho ensenya abans de triar) i `setState()` fa el resum que surt a la llista de relíquies. La botiga ven dues relíquies a la vista i una **a cegues** (`RULES.blind` i `blindRelic()`, a `web/js/run.js`), que es destapa en pagar-la. Agafar una relíquia que ja es porta la puja a **nivell 2** (`LEVEL2`; es desa amb un `+` al final de l'identificador), i quan dues que lliguen són de nivell 2 es **fonen** (`FUSIONS`, `gain()`): la fusió compta com les dues peces per als conjunts i per al còdex. `RULES.levelUp` diu cada quant una oferta inclou pujar-ne una, i la parella d'una que ja es porta surt més sovint. Per afegir una relíquia cal la fitxa a `RELICS`, la icona a `web/js/icons.js` i, si porta un efecte nou, el valor a `BASE_MODS` i el seu ús a `web/js/sim.js`; `tools/proves.mjs` comprova que no hi falti res.
 
 Per mesurar què fa una relíquia, el bot pot començar la partida amb les que es diguin: `RELIQUIES=eco,tempesta node tools/partida.mjs 50 0.6`.
 
