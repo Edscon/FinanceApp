@@ -28,6 +28,10 @@ export const PAL = {
   magenta: '#ff6fd8', // nuclis petits: la drusa i el Reflex
   magentaHot: '#ffd3f4',
   glass: '#aeb6d6', // vidre fred dels miralls
+  corona: '#8fb4ff', // la corona de l'eclipsi: la llum freda de l'Apagallums
+  coronaHot: '#eef4ff',
+  lamp: '#ffc45a', // la flama dels fanals de peu
+  lampHot: '#fff4cf',
 };
 
 const L = 0.62; // gruix del contorn principal
@@ -1812,6 +1816,154 @@ function mirallGran(c, s, cx, cy, rx, ry, rot = 0) {
 // 2, segona fase: el mirall partit en tres estelles que suren i el nucli magenta al pit · 3, igual, amb una esquerda
 // de llum · 4, les estelles caigudes en corona i el nucli al descobert
 const PLACA = ['#5b4a86', '#66539a', '#524279'];
+// ---------- El fons ----------
+// L'Apagallums: una figura alta amb caputxa i, per cara, un eclipsi: un disc negre amb la corona de llum freda.
+// Porta l'apagallums (la perxa amb la campaneta per ofegar flames) i, penjats del cinyell, dos fanalets que ja ha apagat.
+// mode 0: a les fosques · 1: dins la claror d'un fanal (enlluernat) · 2 i 3: el mateix, eclipsat (segona fase)
+function apagallums(c, s, mode = 0) {
+  const two = mode >= 2;
+  const clar = mode === 1 || mode === 3;
+  const fl = 1 + ((s % 3) - 1) * 0.06;
+  const CO = PAL.corona;
+  const HX = 0;
+  const HY = -33.4;
+  glow(c, HX, HY + 4, two ? 27 : 21, CO, clar ? 0.1 : two ? 0.3 : 0.18);
+  // La perxa, darrere el cos, amb el ganxo i la campaneta
+  const perxa = [[12.6, -0.6], [13.3, -15], [13.9, -31], [14.4, -47.5]];
+  stroke(c, perxa, { w: 2, seed: s + 1, taper: false });
+  stroke(c, perxa, { w: 0.85, seed: s + 1, color: '#8d8aa6', taper: false });
+  const ganxo = [[14.4, -47.5], [13.7, -51], [10.9, -52.4], [8.7, -50.6]];
+  stroke(c, ganxo, { w: 1.7, seed: s + 2, taper: false });
+  stroke(c, ganxo, { w: 0.7, seed: s + 2, color: '#8d8aa6', taper: false });
+  if (two) glow(c, 8.7, -46, 6, CO, 0.5);
+  form(c, [[4.9, -43.2, 1], [6.4, -47.6], [8.7, -50.6, 1], [11, -47.6], [12.5, -43.2, 1]], { fill: '#3d3a4e', line: L, seed: s + 3, shade: 0.2, light: 0.1 }, () => {
+    dark(c, [[9.5, -52], [13.4, -52], [13.4, -42], [9.9, -42]], 0.3);
+    lit(c, [[8.5, -50], [6.5, -47.4], [5.2, -43.6]], two ? CO : '#b9b4cc', 0.8, 0.7);
+  });
+  stroke(c, [[4.4, -43.1], [13, -43.1]], { w: 0.9, seed: s + 4, color: two ? CO : '#6d6a80', taper: false });
+  // El fum de l'última flama que ha ofegat
+  for (const [pts, a] of [[[[8, -42.2], [6.9, -39.8], [8.1, -37.8]], 0.34], [[[10.4, -42], [11.2, -40], [10.6, -38.4]], 0.24]]) stroke(c, pts, { w: 0.55, seed: s + 5 + pts.length, color: PAL.pale, alpha: a });
+  // Capa: una campana de roba de nit, amb la vora esfilagarsada
+  form(
+    c,
+    [[-11, -0.6, 1], [-12.3, -8], [-10.8, -17], [-8.2, -23.4], [-3, -26.4], [3, -26.2], [8, -23], [10.6, -16.6], [12.1, -8], [10.9, -0.6, 1], [8.3, -2.9, 1], [5.6, 0.3, 1], [2.9, -2.6, 1], [0, 0.5, 1], [-2.8, -2.6, 1], [-5.6, 0.3, 1], [-8.3, -2.9, 1]],
+    { fill: clar ? '#35324a' : '#211f2e', line: L * 1.25, seed: s + 9, shade: 0.2, light: 0.04 },
+    () => {
+      // Plecs llargs
+      for (const [x, y0, y1] of [[-6.2, -20, -3], [-1.6, -22, -2.4], [3.4, -21, -3], [7.4, -18, -3.4]]) stroke(c, [[x, y0], [x - 0.5, (y0 + y1) / 2], [x + 0.2, y1]], { w: 0.42, seed: s + 20 + x, alpha: 0.6 });
+      dark(c, [[3.6, -28], [14, -28], [14, 2], [2.6, 2], [5.4, -12]], 0.3);
+      dark(c, [[-13, -28], [13, -28], [13, -22.4], [0, -20.6], [-13, -22.4]], 0.32);
+      // Estels cosits a la roba
+      const stars = [[-7.6, -9.4, 0.26], [-3.4, -14.6, 0.2], [-8.8, -15.2, 0.17], [-4.6, -5.4, 0.2], [0.8, -8.6, 0.24], [-1, -17.8, 0.16]].concat(two ? [[2.4, -14, 0.22], [-9.6, -4.4, 0.18], [5.8, -6.4, 0.18]] : []);
+      stars.forEach(([x, y, r], i) => ember(c, x, y, r * ((s + i) % 3 === 0 ? 1.25 : 1), CO, { hot: '#ffffff', halo: two ? 4.4 : 3.4 }));
+      // Llum de vora: freda a les fosques, càlida quan el toca la claror d'un fanal
+      if (clar) {
+        lit(c, [[-8, -23.2], [-10.8, -17], [-12.3, -8], [-11, -1]], PAL.lamp, 3, 0.75);
+        glow(c, -12, -12, 12, PAL.lamp, 0.3);
+      } else lit(c, [[-8, -23.2], [-10.8, -17], [-12.3, -8], [-11, -1]], CO, 1.7, 0.5);
+    },
+  );
+  hatch(c, 6.8, -9.4, 4, 2.8, s + 30, 0.9, 0.45);
+  // Cinyell de corda i els dos fanalets apagats que hi porta penjats
+  stroke(c, [[-11.2, -13.6], [-5, -12.2], [2, -12], [11.3, -13.4]], { w: 1.25, seed: s + 31, taper: false });
+  stroke(c, [[-11.2, -13.6], [-5, -12.2], [2, -12], [11.3, -13.4]], { w: 0.5, seed: s + 31, color: '#8a7a5c', taper: false });
+  for (const [x, y, k] of [[-6.4, -8.4, 32], [4.6, -7.6, 36]]) {
+    stroke(c, [[x, y - 4], [x, y - 1.9]], { w: 0.4, seed: s + k, taper: false });
+    shape(c, [[x - 1.9, y - 1.9, 1], [x, y - 3.3, 1], [x + 1.9, y - 1.9, 1]], { fill: '#4a4760', line: D, seed: s + k + 1, shade: 0.2, hatch: 0 });
+    shape(c, [[x - 1.6, y - 1.9, 1], [x + 1.6, y - 1.9, 1], [x + 1.3, y + 1.5, 1], [x - 1.3, y + 1.5, 1]], { fill: '#0f0e15', line: D, seed: s + k + 2, shade: 0, light: 0, hatch: 0 });
+    shape(c, [[x - 1.9, y + 1.5, 1], [x + 1.9, y + 1.5, 1], [x + 1.4, y + 2.3, 1], [x - 1.4, y + 2.3, 1]], { fill: '#4a4760', line: D, seed: s + k + 3, shade: 0.3, hatch: 0 });
+  }
+  // Màniga i mà, agafada a la perxa
+  form(c, [[6.2, -22.4], [12.4, -21.2, 1], [15, -17.2, 1], [13.2, -14.4, 1], [8, -15.6]], { fill: clar ? '#3d3a54' : '#2a2839', line: L, seed: s + 40, shade: 0.2, light: 0.05 }, () => {
+    dark(c, [[8, -18.4], [16, -18], [16, -13], [7, -13]], 0.3);
+  });
+  shape(c, oval(13.7, -17.2, 1.7, 1.45, s + 41, 0.06, 8), { fill: '#b9b2c9', line: D * 1.1, seed: s + 41, shade: 0.25, light: 0.15, hatch: 0 });
+  // Esclavina: puntes sobre les espatlles
+  form(c, [[-9.4, -26.4], [-10.6, -20, 1], [-6.6, -21.8, 1], [-3.4, -18.8, 1], [0, -21.4, 1], [3.4, -18.8, 1], [6.6, -21.8, 1], [10.4, -20, 1], [9.4, -26.4]], { fill: clar ? '#4b4766' : '#34324a', line: D * 1.3, seed: s + 42, shade: 0.15, light: 0 }, () => {
+    dark(c, [[2.6, -28], [12, -28], [12, -17], [2, -17]], 0.3);
+    lit(c, [[-9.4, -25.8], [-10.4, -20.4], [-6.6, -22], [-3.5, -19.1]], clar ? PAL.lamp : CO, clar ? 1.2 : 0.8, 0.65);
+  });
+  // Caputxa: punxeguda i una mica caiguda cap enrere
+  form(c, [[-9.2, -25.2], [-10.3, -32], [-8, -38.6], [-3, -42.6], [1.2, -45.2, 1], [3, -42], [7.8, -38.2], [10.2, -32], [9.2, -25.2], [0, -23.2]], { fill: clar ? '#2f2c42' : '#1a1924', line: L * 1.25, seed: s + 50, shade: 0.2, light: 0.04 }, () => {
+    dark(c, [[4.4, -46], [12, -46], [12, -22], [3.6, -22], [6, -34]], 0.3);
+    lit(c, [[-3.2, -42.2], [-8, -38.4], [-10.2, -32], [-9.2, -25.8]], clar ? PAL.lamp : CO, clar ? 2.6 : 1.6, clar ? 0.75 : 0.5);
+  });
+  stroke(c, [[-1.4, -43.4], [-0.2, -41.2]], { w: 0.36, seed: s + 51, alpha: 0.55 });
+  // Cara: un eclipsi. Primer la corona…
+  const R = 7.4;
+  glow(c, HX, HY, (two ? 15 : 12.5) * fl, CO, clar ? 0.3 : two ? 0.75 : 0.6);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  if (two) {
+    // …que a la segona fase s'esbandeix en raigs
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.2;
+      const r1 = R + (i % 2 ? 5.6 : 3.4) * (1 + (((s + i) % 3) - 1) * 0.14);
+      c.strokeStyle = withAlpha(CO, clar ? 0.2 : 0.42);
+      c.lineWidth = i % 2 ? 0.75 : 0.5;
+      c.beginPath();
+      c.moveTo(HX + Math.cos(a) * (R + 0.6), HY + Math.sin(a) * (R + 0.6));
+      c.lineTo(HX + Math.cos(a) * r1, HY + Math.sin(a) * r1);
+      c.stroke();
+    }
+  }
+  c.strokeStyle = withAlpha(CO, clar ? 0.2 : 0.4);
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.arc(HX, HY, R + 0.9, 0, Math.PI * 2);
+  c.stroke();
+  c.strokeStyle = withAlpha(PAL.coronaHot, clar ? 0.5 : 0.95);
+  c.lineWidth = clar ? 0.7 : 1.15;
+  c.beginPath();
+  c.arc(HX, HY, R + 0.55, 0, Math.PI * 2);
+  c.stroke();
+  c.restore();
+  // …i al damunt, el disc negre
+  shape(c, oval(HX, HY, R, R, s + 60, 0.012, 18), { fill: '#08070d', line: D, seed: s + 60, shade: 0, light: 0, brush: 0, hatch: 0 });
+  // L'anell de diamant: el punt on la llum s'escapa
+  if (!clar) ember(c, HX - 5.4, HY - 5.6, 0.95 * fl, CO, { hot: '#ffffff', halo: 5.2 });
+  // Ulls: dues escletxes de llum freda; enlluernat, els mig tanca
+  if (clar) {
+    lidEye(c, HX - 2.8, HY - 0.2, 0.9, s + 61, 0.05, 0.2, CO, PAL.coronaHot);
+    lidEye(c, HX + 3, HY - 0.2, 0.9, s + 62, 0.05, -0.2, CO, PAL.coronaHot);
+  } else {
+    ember(c, HX - 2.8, HY - 0.4, two ? 0.9 : 0.78, CO, { hot: '#ffffff', slit: 0.5, tilt: 0.38, halo: two ? 4.2 : 3.4 });
+    ember(c, HX + 3, HY - 0.4, two ? 0.9 : 0.78, CO, { hot: '#ffffff', slit: 0.5, tilt: -0.38, halo: two ? 4.2 : 3.4 });
+  }
+  if (two && !clar) volves(c, s, [[-13.6, -40, 0.22], [12.4, -30.4, 0.18], [-14.4, -27, 0.16], [3.2, -50.6, 0.18]], CO, '#ffffff');
+}
+
+// Fanal de peu: un fanal de ferro damunt d'un peu de pedra. Apagat fumeja; encès, fa la claror que desemmascara l'Apagallums
+function fanalPeu(c, s, on) {
+  const fl = 1 + ((s % 3) - 1) * 0.1;
+  if (on) glow(c, 0, -17.4, 15, PAL.lamp, 0.34);
+  shape(c, [[-5.2, 0.8, 1], [-4.2, -2.6, 1], [4.2, -2.6, 1], [5.2, 0.8, 1]], { fill: PAL.slate, line: L, seed: s + 1, shade: 0.3, light: 0.1, hatch: 0 });
+  stroke(c, [[-3.2, -1], [2.2, -1]], { w: 0.35, seed: s + 2, alpha: 0.5 });
+  const pal = [[0, -2.6], [0.2, -8], [0, -12.8]];
+  stroke(c, pal, { w: 2.1, seed: s + 3, taper: false });
+  stroke(c, pal, { w: 0.9, seed: s + 3, color: '#8d8aa6', taper: false });
+  shape(c, [[-4.8, -12.8, 1], [4.8, -12.8, 1], [3.7, -14.4, 1], [-3.7, -14.4, 1]], { fill: '#3d3a4e', line: D * 1.1, seed: s + 4, shade: 0.3, hatch: 0 });
+  shape(c, [[-3.7, -14.4, 1], [3.7, -14.4, 1], [4.3, -21.8, 1], [-4.3, -21.8, 1]], { fill: on ? '#6b4212' : '#15141c', line: D * 1.1, seed: s + 5, shade: 0, light: 0, hatch: 0 });
+  if (on) {
+    glow(c, 0, -17.8, 5.4, PAL.lamp, 0.95);
+    flame(c, 0, -17.2, 3.1 * fl, PAL.lamp, PAL.lampHot);
+  } else {
+    // El ble encara roent i un fil de fum
+    ember(c, 0, -15.6, 0.34, '#b5532c', { hot: '#ffb37a', halo: 2 });
+    stroke(c, [[0.2, -23.4], [-1, -26.6], [0.6, -29.4], [-0.4, -32]], { w: 0.5, seed: s + 9, color: PAL.pale, alpha: 0.26 });
+  }
+  stroke(c, [[-4.2, -21.6], [-3.6, -14.6]], { w: 0.5, seed: s + 6, taper: false });
+  stroke(c, [[4.2, -21.6], [3.6, -14.6]], { w: 0.5, seed: s + 7, taper: false });
+  stroke(c, [[0, -21.6], [0, -19.6]], { w: 0.4, seed: s + 8, taper: false, alpha: on ? 0.5 : 0.8 });
+  form(c, [[-5.4, -21.8, 1], [-2.6, -24.6], [0, -26.4, 1], [2.6, -24.6], [5.4, -21.8, 1]], { fill: '#3d3a4e', line: L, seed: s + 10, shade: 0.2, light: 0.1 }, () => {
+    dark(c, [[1, -27], [6, -27], [6, -21], [1.6, -21]], 0.3);
+    lit(c, [[-0.4, -26], [-2.8, -24.4], [-5, -22.2]], on ? PAL.lampHot : '#b9b4cc', 0.7, 0.7);
+  });
+  shape(c, oval(0, -27.4, 1.05, 1.05, s + 11, 0.05, 8), { fill: '#3d3a4e', line: D, seed: s + 11, shade: 0.2, hatch: 0 });
+  if (on) volves(c, s, [[-4.6, -27.4, 0.2], [4.8, -25, 0.16], [1.6, -30.6, 0.15]], PAL.lamp, PAL.lampHot);
+}
+
 function mirallera(c, s, mode = 0) {
   const two = mode >= 2;
   const low = mode === 1 || mode === 4;
@@ -2292,6 +2444,12 @@ export const SPRITES = {
   mirallera2: { draw: (c, s) => mirallera(c, s, 2), box: [-27, -41, 53, 47] },
   mirallera2_esquerdada: { draw: (c, s) => mirallera(c, s, 3), box: [-27, -41, 53, 47] },
   mirallera2_baixa: { draw: (c, s) => mirallera(c, s, 4), box: [-27, -41, 53, 47] },
+  apagallums: { draw: (c, s) => apagallums(c, s, 0), box: [-26, -57, 52, 63] },
+  apagallums_clar: { draw: (c, s) => apagallums(c, s, 1), box: [-26, -57, 52, 63] },
+  apagallums2: { draw: (c, s) => apagallums(c, s, 2), box: [-28, -58, 56, 64] },
+  apagallums2_clar: { draw: (c, s) => apagallums(c, s, 3), box: [-28, -58, 56, 64] },
+  fanal: { draw: (c, s) => fanalPeu(c, s, false), box: [-9, -35, 18, 39] },
+  fanal_ences: { draw: (c, s) => fanalPeu(c, s, true), box: [-17, -35, 34, 39] },
   bolet_salt: { draw: boletSalt, box: [-15, -21, 30, 24] },
   punxes: { draw: (c, s) => punxesDraw(c, s, 0), box: [-12, -12, 24, 22] },
   punxes_mig: { draw: (c, s) => punxesDraw(c, s, 1), box: [-12, -12, 24, 22] },

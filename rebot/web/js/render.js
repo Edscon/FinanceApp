@@ -2,8 +2,8 @@
 import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
 import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
 import { noise1 } from './ink.js';
-import { ENEMIES, PROPS, HEROES, TRAITS } from './data.js';
-import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, P } from './sim.js';
+import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT } from './data.js';
+import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN } from './run.js';
@@ -197,6 +197,7 @@ export function draw(v, g) {
     else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
   }
   if (live) supports(ctx, s, time);
+  if (live) pools(ctx, s, time);
   if (live && s.phase === 'aim') echoes(v, ctx, s, time, boil);
   if (live) {
     for (const z of threats(s)) {
@@ -440,7 +441,9 @@ function lighting(v, g) {
   const k = L.width / (v.bg.width / S);
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalCompositeOperation = 'source-over';
-  c.fillStyle = '#b9b7c6';
+  // Al fons, amb l'Apagallums, la sala és molt més fosca: només hi veus tu i els fanals encesos
+  const deep = g.s.enemies.some((e) => e.alive && ENEMIES[e.type].shade);
+  c.fillStyle = deep ? '#74728a' : '#b9b7c6';
   c.fillRect(0, 0, L.width, L.height);
   c.setTransform(k, 0, 0, k, PADX * k, PADT * k);
   c.globalCompositeOperation = 'lighter';
@@ -459,7 +462,11 @@ function lighting(v, g) {
   for (const p of g.s.props) {
     if (!p.alive) continue;
     const d = PROPS[p.type];
-    if (d.boom) lamp(p.x, p.y - 3, 34, '#ff9a6a', 0.45 + Math.sin(g.time * 3 + p.id) * 0.06);
+    if (d.lamp) {
+      // Fanal de peu: encès, una bassa de claror càlida; apagat, només el ble
+      if (p.lit > 0) lamp(p.x, p.y - 4, LIGHT * 1.7 + noise1(g.time * 3.3, p.id) * 4, '#ffd08a', 0.95);
+      else lamp(p.x, p.y - 8, 12, '#ffb37a', 0.2);
+    } else if (d.boom) lamp(p.x, p.y - 3, 34, '#ff9a6a', 0.45 + Math.sin(g.time * 3 + p.id) * 0.06);
     else if (d.warm) lamp(p.x, p.y - 6, 104 + noise1(g.time * 3.1, 5) * 7, '#ffb878', 0.62 + noise1(g.time * 4.3, 9) * 0.07);
     else if (d.use === 'font') lamp(p.x, p.y - 6, p.used ? 24 : 52, '#9fe9f5', p.used ? 0.15 : 0.5 + Math.sin(g.time * 2.4) * 0.05);
     else if (d.use) lamp(p.x, p.y - 6, 46, '#f6d48e', (p.used ? 0.55 : 0.36) + Math.sin(g.time * 2.4) * 0.04);
@@ -597,6 +604,15 @@ function flames(ctx, hz, time) {
 
 function zonePath(ctx, z, wob) {
   ctx.beginPath();
+  if (z.shape === 'dark') {
+    // Foscor: tota la sala, amb un forat a cada claror
+    ctx.rect(0, 0, RW, RH);
+    for (const l of z.holes || []) {
+      ctx.moveTo(l.x + l.r, l.y);
+      ctx.arc(l.x, l.y, l.r, 0, TAU, true);
+    }
+    return;
+  }
   if (z.shape === 'ring') {
     // Anell: el cercle de dins va en sentit contrari i fa de forat
     const n = 48;
@@ -661,8 +677,33 @@ function supports(ctx, s, time) {
   }
 }
 
+// La claror dels fanals encesos: fins on arriba (el que compta per a les regles) i quants torns li queden
+function pools(ctx, s, time) {
+  for (const l of lamps(s)) {
+    ctx.save();
+    // Una bassa de llum càlida damunt del terra fosc, més viva al peu del fanal
+    const gr = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+    gr.addColorStop(0, withAlpha(PAL.lamp, 0.3));
+    gr.addColorStop(0.6, withAlpha(PAL.lamp, 0.13));
+    gr.addColorStop(1, withAlpha(PAL.lamp, 0.06));
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, l.r, 0, TAU);
+    ctx.fill();
+    // A l'últim torn, la vora parpelleja
+    ctx.strokeStyle = withAlpha(PAL.lamp, l.left > 1 ? 0.6 + 0.12 * Math.sin(time * 3 + l.id) : 0.35 + 0.3 * Math.sin(time * 9));
+    ctx.lineWidth = 0.75;
+    ctx.setLineDash([3.2, 2.6]);
+    ctx.lineDashOffset = time * 4;
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, l.r, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 // El que diu la línia de sobre la barra de vida del cap: el nom o, si està en un estat especial, què vol dir
-function bossLine(boss) {
+function bossLine(boss, s) {
   const d = ENEMIES[boss.type];
   const name = boss.phase === 2 && d.phase2 ? d.phase2.name : d.name;
   const it = boss.intent || {};
@@ -671,6 +712,11 @@ function bossLine(boss) {
   if (it.kind === 'knell') return [`Toc de morts: trenca’l a cops (${Math.min(it.need, Math.round(boss.mem.got || 0))}/${it.need})`, '#ffd9a0'];
   if (spiky(boss)) return ['Tancada: punxa, no la toquis', '#d7efa0'];
   if (scalding(boss)) return ['Roent: si el toques, et cremes', '#ff9a5c'];
+  if (d.shade) {
+    // L'Apagallums: què cal fer depèn de si és a les fosques o dins la claror d'un fanal
+    if (it.kind === 'eclipse') return ['Eclipsi: refugia’t a la claror', '#ffd9a0'];
+    return shaded(s, boss) ? ['A les fosques: encén un fanal', '#a9c6ff'] : ['A la claror: rep tot el mal', PAL.gold];
+  }
   if (d.front) {
     // La Mirallera: a la primera fase el mirall cau sol quan es clava a la paret; a la segona, s'ha de trencar per darrere
     if (boss.phase !== 2) return mirrored(boss) ? ['Emmirallada: pica-la per darrere', '#e3c4ff'] : ['Clavada a la paret: sense mirall', PAL.gold];
@@ -681,6 +727,29 @@ function bossLine(boss) {
 
 function zone(ctx, z, time, boil, hot, vis) {
   const pulse = hot ? 0.5 + 0.5 * Math.sin(time * 9) : 0;
+  if (z.shape === 'dark') {
+    // Eclipsi: tota la sala és perill, tret de la claror dels fanals encesos
+    ctx.save();
+    zonePath(ctx, z, 0);
+    ctx.fillStyle = withAlpha(PAL.ember, (0.1 + 0.05 * Math.sin(time * 6) + pulse * 0.06) * vis);
+    ctx.fill();
+    ctx.clip();
+    // Ratllat d'esbós, com a les altres zones
+    ctx.strokeStyle = withAlpha(PAL.ember, 0.11 * vis);
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    for (let d = -RH; d < RW + RH; d += 7) {
+      ctx.moveTo(d, RH);
+      ctx.lineTo(d + RH, 0);
+    }
+    ctx.stroke();
+    if (vis >= 1) {
+      ctx.globalAlpha = 0.9;
+      ctx.drawImage(icon('heart', 28), RW / 2 - 3.75, 22, 7.5, 7.5);
+    }
+    ctx.restore();
+    return;
+  }
   if (z.kind === 'knell') {
     // Toc de morts: arriba a tota la sala. En lloc d'omplir-la de ratlles, un vel vermell i les ones que surten de la campana
     const e = z.src;
@@ -903,7 +972,7 @@ function prop(v, ctx, p, boil) {
   const sq = a && !p.hw ? a.sq * 0.22 : 0;
   // Els companys del campament respiren i miren cap al foc
   const br = d.friend ? Math.sin(v.clock * 2.2 + p.id * 1.9) * 0.02 : 0;
-  drawSprite(ctx, p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
+  drawSprite(ctx, p.lit > 0 && d.on ? d.on : p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
 }
 
 // Icona del tret d'un campió: dues fletxes (ràpid), un escut (blindat) o un esclat (explosiu)
@@ -976,7 +1045,9 @@ function enemy(v, ctx, it, time, boil, s) {
   // Els que porten mirall tenen un dibuix amb el mirall abaixat (i, a la segona fase del cap, un d'esquerdat)
   const up = mirrored(e);
   const low = d.low && !up;
-  const sprite = d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
+  // L'Apagallums té un dibuix per quan és dins la claror d'un fanal
+  const bright = d.shade && !shaded(s, e) ? (two && two.lit) || d.lit : null;
+  const sprite = bright ? bright : d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
   // Amb el mirall alçat mira cap on el té girat, i un arc d'acer a terra ensenya quina part tapa
   const face = up ? (Math.cos(e.mem.mir) < 0 ? -1 : 1) : e.face;
   if (up) mirrorArc(ctx, x, y, e, time);
@@ -1281,7 +1352,7 @@ function hud(v, g) {
   ctx.font = `500 ${11.5 * u}px "Fredoka", sans-serif`;
   const boss = s.enemies.find((e) => e.boss && e.alive);
   if (boss) {
-    const [line, col] = bossLine(boss);
+    const [line, col] = bossLine(boss, s);
     ctx.fillStyle = withAlpha(col, 0.95);
     ctx.fillText(line, W / 2, cy - 9 * u);
     const bw = 120 * u;

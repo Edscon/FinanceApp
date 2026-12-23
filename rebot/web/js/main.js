@@ -5,7 +5,7 @@ import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, st
 import * as FX from './fx.js';
 import { gains } from './herois.js';
 import { PAL, INK, sprite, SPRITES, BOIL } from './art.js';
-import { ENEMIES, PROPS, HEROES, TIPS, TRAITS } from './data.js';
+import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
@@ -156,6 +156,7 @@ function openSettings() {
       ['Enemics vençuts', st.kills],
       ['Millor ratxa de rebots', st.best],
       ...(st.top > 0 ? [['Fondària més alta superada', st.top > 1 ? st.top - 1 : 'Normal']] : []),
+      ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
     ],
     onReset: () => {
       const fresh = META.newSave();
@@ -317,7 +318,7 @@ function enter(kind, test = false) {
     g.label = `${r.zone.name} · sala maleïda`;
     g.labelColor = '#c79bff';
   }
-  if (r.kind === 'cap') g.banner = { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
+  if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? `${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}` : `Zona ${run.zone + 1} de ${RUN.ZONES.length}${run.level ? ` · fondària ${run.level}` : ''}`, t: 0, dur: pact ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
@@ -473,10 +474,10 @@ function finish(won, quit = false) {
   UI.ending({
     won,
     title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
-    sub: won ? (run.level ? `Has travessat les ${ZONES_TXT} zones a la fondària ${run.level}.` : `Has travessat les ${ZONES_TXT} zones.`) : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
+    sub: won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? `Has travessat les ${ZONES_TXT} zones a la fondària ${run.level}.` : `Has travessat les ${ZONES_TXT} zones.`) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
     note: opened ? `S’ha obert la fondària ${opened}: enemics més durs i més espurnes.` : null,
     hero: run.hero,
-    path: { zones: RUN.ZONES.map((z) => z.name), len: RUN.ZONE_LEN, zone: run.zone, step: run.step },
+    path: { zones: RUN.ZONES.map((z) => z.name), len: RUN.ZONE_LEN, zone: run.zone, step: run.step, deep: run.deep ? 'Fons' : null },
     stats: [
       [run.rooms - (won ? 0 : 1), 'sales'],
       [run.kills, 'enemics'],
@@ -829,6 +830,21 @@ function onEvent(ev) {
         for (let i = 0; i < 3; i++) later(i * 0.07, () => FX.ring(fx, z.x, z.y, 5, z.r, '#e9c8ff', 0.34, 1.6));
         FX.shake(fx, 1.5 + z.r / 30);
         a.sqv = 10;
+      } else if (ev.kind === 'snuff') {
+        // L'Apagallums ofega el fanal: un cop sec al seu voltant
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#8fb4ff');
+        FX.ring(fx, z.x, z.y, 4, z.r, '#cfe0ff', 0.3, 1.6);
+        FX.shake(fx, 2.4);
+      } else if (ev.kind === 'eclipse') {
+        // Eclipsi: la sala sencera es fa negra un instant; a la claror dels fanals no passa res
+        FX.zoneFlash(fx, ev.zones, '#020208');
+        FX.ring(fx, ev.x, ev.y - 20, 8, 240, '#8fb4ff', 0.6, 2.2);
+        FX.shake(fx, 4);
+        a.sqv = 12;
+      } else if (ev.kind === 'gloom') {
+        FX.zoneFlash(fx, ev.zones, '#8fb4ff');
+        FX.shake(fx, 2);
       } else if (ev.kind === 'shove') {
         // Empenta amb el mirall
         const z = ev.zones[0];
@@ -935,6 +951,18 @@ function onEvent(ev) {
     case 'prick':
       FX.sparks(fx, ev.x, ev.y, 10, ev.what === 'drusa' ? '#ff9be4' : PAL.bone, 130);
       FX.num(fx, ev.x, ev.y - 14, 'Punxes!', '#ff8a6a', 7);
+      break;
+    case 'light':
+      // Un fanal que s'encén: la claror s'obre fins on arribarà
+      FX.ring(fx, ev.x, ev.y, 4, LIGHT, '#ffd08a', 0.4, 1.8);
+      FX.sparks(fx, ev.x, ev.y - 17, 9, '#fff4cf', 90, -Math.PI / 2, 1.4);
+      if (!g.told.light) FX.num(fx, ev.x, ev.y - 30, 'Encès!', '#ffd08a', 7);
+      g.told.light = true;
+      break;
+    case 'snuff':
+    case 'dim':
+      FX.sparks(fx, ev.x, ev.y - 17, 6, '#8d8aa6', 50, -Math.PI / 2, 0.9);
+      FX.ring(fx, ev.x, ev.y, LIGHT * 0.5, LIGHT, '#8d8aa6', 0.35, 1.1);
       break;
     case 'glance': {
       // De cara al mirall: el cop hi rellisca

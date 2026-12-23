@@ -2,7 +2,7 @@
 import * as A from './audio.js';
 import { ENEMIES } from './data.js';
 
-const STRIKE = { glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
+const STRIKE = { snuff: 'slam', eclipse: 'toll', gloom: 'slam', glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
 
 export function onEvent(ev, s) {
   switch (ev.t) {
@@ -84,6 +84,14 @@ export function onEvent(ev, s) {
       break;
     case 'glance':
       A.play('clank');
+      break;
+    case 'light':
+      A.play('flama');
+      A.buzz(12);
+      break;
+    case 'snuff':
+    case 'dim':
+      A.play('deny', {}, 0.1);
       break;
     case 'fissure':
       A.play('smash');

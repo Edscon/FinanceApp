@@ -680,6 +680,7 @@ function levelPicker(c) {
   const parts = [`Enemics amb +${info.hp} % de vida`];
   if (info.more) parts.push(info.more > 1 ? `${info.more} més per sala` : '1 més per sala');
   if (info.escort) parts.push('caps finals amb més escorta');
+  if (info.deep) parts.push('un cap amagat al fons');
   tx.append(el('b', null, n ? `Fondària ${n}` : 'Baixada normal'), el('span', null, n ? parts.join(' · ') : 'Sense cap dificultat afegida.'));
   if (n) tx.append(el('span', 'premi', `+${info.sparks} % d’espurnes`));
   box.append(arrow(-1), tx, arrow(1));
@@ -904,7 +905,7 @@ export function settings(o) {
 }
 
 // Final de partida: l'heroi, fins on has arribat, les xifres i les espurnes.
-// `path` = { zones: [noms], len, zone, step }; `stats` = [[xifra, etiqueta]]
+// `path` = { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }; `stats` = [[xifra, etiqueta]]
 // xp: { name, xp, from, to, ups, next } — l'experiència que ha guanyat l'heroi i els nivells que ha pujat
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
 export function ending({ won, title, sub, note, hero, path, stats, relics, xp, mastery: mst, sparks, tip, onAgain, onDone }) {
@@ -920,7 +921,7 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, m
     // Un punt per sala i un rombe per cada cap final
     const way = el('div', 'cami');
     path.zones.forEach((name, z) => {
-      const part = el('div', `tram${z === path.zone && !won ? ' ara' : ''}`);
+      const part = el('div', `tram${z === path.zone && !won && !path.deep ? ' ara' : ''}`);
       const dots = el('div', 'punts');
       for (let i = 0; i < path.len; i++) {
         const done = won || z < path.zone || (z === path.zone && i < path.step - 1);
@@ -930,6 +931,14 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, m
       part.append(dots, el('span', null, name));
       way.append(part);
     });
+    if (path.deep) {
+      // El fons: una sola sala, la del cap amagat
+      const part = el('div', `tram${won ? '' : ' ara'}`);
+      const dots = el('div', 'punts');
+      dots.append(el('i', `cap ${won ? 'fet' : 'aqui'}`));
+      part.append(dots, el('span', null, path.deep));
+      way.append(part);
+    }
     body.append(way);
   }
   const box = el('div', 'resum');

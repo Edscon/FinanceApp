@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.016';
+export const VERSION = '0.017';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -133,6 +133,8 @@ export const ENEMIES = {
   flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 125, gold: [16, 20], ai: 'flor', elite: true, sparks: 8, rooted: true, fem: true, phase2: { name: 'La Flor Desclosa', sprite: 'flor2', shut: 'flor2_tancada', adds: ['llotet', 3] } },
   forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 240, gold: [20, 26], ai: 'forjador', elite: true, sparks: 10, hot: true, phase2: { name: 'El Forjador Roent', sprite: 'forjador2', adds: ['bomba', 2] } },
   // phase2.cracked: dibuix amb el mirall esquerdat. phase2.cracks: cops per darrere que calen per trencar-li el mirall.
+  // L'Apagallums: el cap amagat, al fons de tot. `shade`: part del mal que rep quan no és dins la claror de cap fanal encès
+  apagallums: { name: 'L’Apagallums', sprite: 'apagallums', lit: 'apagallums_clar', r: 13.5, mass: 6, hp: 150, gold: [40, 50], ai: 'apagallums', elite: true, sparks: 20, shade: 0.2, glow: '#8fb4ff', phase2: { name: 'L’Apagallums Eclipsat', sprite: 'apagallums2', lit: 'apagallums2_clar', adds: ['ratpenat', 2] } },
   mirallera: { name: 'La Mirallera', sprite: 'mirallera', low: 'mirallera_baixa', r: 13.5, mass: 6, hp: 170, gold: [24, 30], ai: 'mirallera', elite: true, sparks: 12, fem: true, front: 0.35, glow: '#d9a0ff', phase2: { name: 'La Mirallera Esberlada', sprite: 'mirallera2', low: 'mirallera2_baixa', cracked: 'mirallera2_esquerdada', cracks: 2, adds: ['reflex', 2] } },
 };
 
@@ -145,6 +147,9 @@ export const TRAITS = {
 };
 export const CHAMP = { hp: 1.5, gold: 2, sparks: 2 };
 
+// Radi de la claror d'un fanal encès
+export const LIGHT = 46;
+
 export const PROPS = {
   roca: { sprite: 'roca', r: 8.5, solid: true },
   columna: { sprite: 'columna', r: 7.5, solid: true },
@@ -156,6 +161,8 @@ export const PROPS = {
   bolet_salt: { sprite: 'bolet_salt', r: 7.5, solid: true, bump: 150 },
   // Drusa: un pom d'agulles. thorn: mig cors que perd l'heroi si hi rebota. bonk: multiplicador del mal d'estampar-hi un enemic
   drusa: { sprite: 'drusa', r: 7, solid: true, thorn: 1, bonk: 2.5 },
+  // Fanal de peu: l'heroi l'encén en tocar-lo. `lamp`: torns que crema. La seva claror arriba fins a LIGHT
+  fanal: { sprite: 'fanal', on: 'fanal_ences', r: 6.5, solid: true, lamp: 3 },
   cofre: { sprite: 'cofre', used: 'cofre_obert', r: 8, solid: true, use: 'cofre', once: true },
   font: { sprite: 'font', used: 'font_seca', r: 9, solid: true, use: 'font', once: true, heal: 4 },
   mercader: { sprite: 'mercader', r: 8.5, solid: true, use: 'botiga' },
@@ -203,6 +210,7 @@ export const TIPS = {
   reflex: 'El reflex salta a l’altra banda quan el toques',
   diapaso: 'Com més rebotes, més fort canta el diapasó',
   drusa: 'No rebotis a la drusa: estampa-hi els enemics',
+  apagallums: 'Toca un fanal: a la claror rep tot el mal',
   campio: 'Els campions porten un tret i deixen més or',
   esquerda: 'Una paret esquerdada amaga un tresor: pica-hi dos cops',
   altar: 'Neteja la sala: després, l’altar et canvia vida per una relíquia',

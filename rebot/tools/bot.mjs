@@ -1,7 +1,8 @@
 // Bot de proves: juga sales senceres sense navegador per comprovar el motor i l'equilibri.
 // Ús: node tools/bot.mjs [sales] [enemics]
-import { createRoom, clone, launch, settle, danger, step, DT, brake } from '../web/js/sim.js';
+import { createRoom, clone, launch, settle, danger, step, DT, brake, lamps, shaded } from '../web/js/sim.js';
 import { combatRoom } from '../web/js/rooms.js';
+import { ENEMIES, PROPS } from '../web/js/data.js';
 
 const hyp = Math.hypot;
 
@@ -10,6 +11,9 @@ export function score(c, hp0) {
   let v = c.shot.dmg + c.shot.kills * 25 - (hp0 - h.hp) * 120;
   if (c.phase === 'dead') v -= 1000;
   if (c.phase === 'clear') v += 200;
+  // Contra un enemic que viu a les fosques, val la pena deixar un fanal encès, i més si ell queda dins la claror
+  const dark = c.enemies.find((e) => e.alive && ENEMIES[e.type].shade);
+  if (dark) v += (lamps(c).length ? 14 : 0) + (shaded(c, dark) ? 0 : 10);
   return v;
 }
 

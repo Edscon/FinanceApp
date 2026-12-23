@@ -22,7 +22,7 @@ export function newSave() {
   // depth: fondària més alta oberta; level: la triada per a la propera partida
   // xp: experiència de cada heroi (el seu nivell propi)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0 }, opts: { so: true, musica: true, vibra: true } };
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0, fons: 0 }, opts: { so: true, musica: true, vibra: true } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -156,7 +156,7 @@ export const opens = (save, run) => (run.won && run.level >= save.depth && save.
 // Què canvia a cada fondària, per explicar-ho al campament
 export function levelInfo(n) {
   const p = levelPlus(n);
-  return { hp: Math.round(RULES.levelHp * n * 100), more: p.more, escort: p.escort, sparks: Math.round(RULES.levelSparks * n * 100) };
+  return { hp: Math.round(RULES.levelHp * n * 100), more: p.more, escort: p.escort, sparks: Math.round(RULES.levelSparks * n * 100), deep: n >= MAX_LEVEL };
 }
 
 // El que les millores donen a una partida nova
@@ -174,6 +174,7 @@ export function bankRun(save, run, sparks) {
   st.runs++;
   if (run.won) {
     st.wins++;
+    if (run.deep) st.fons++; // vegades que ha vençut el cap amagat
     st.top = Math.max(st.top, run.level + 1); // 1 = normal, 2 = fondària 1…
   }
   st.kills += run.kills;

@@ -11,6 +11,8 @@ export const THEMES = {
   pantà: { name: 'Pantà', floor: '#262d27', floorHi: '#35402f', floorLo: '#191e1a', crack: '#0c100d', wall: '#4d5548', wallHi: '#69735b', wallLo: '#31372f', out: '#090b09', mist: '#9db88a', accent: '#b7f26a' },
   camp: { name: 'Campament', floor: '#2d2a28', floorHi: '#40382f', floorLo: '#1e1c1b', crack: '#110f0e', wall: '#58524c', wallHi: '#746c61', wallLo: '#393530', out: '#0b0a0a', mist: '#d9a86a', accent: '#62eaff' },
   // agate: el terra porta les bandes concèntriques d'una pedra tallada i les parets tenen dents de cristall al peu
+  // El fons: pedra gairebé negra, amb un punt de blau fred
+  fons: { name: 'El fons', floor: '#1c1d2a', floorHi: '#2a2c40', floorLo: '#11121b', crack: '#07070c', wall: '#3a3d55', wallHi: '#565a7c', wallLo: '#23253a', out: '#050509', mist: '#8fa6d8', accent: '#8fb4ff' },
   geoda: { name: 'Geoda', floor: '#2b2140', floorHi: '#3d2f5a', floorLo: '#1b1529', crack: '#0f0a18', wall: '#56497a', wallHi: '#7765a3', wallLo: '#352c4f', out: '#0a0710', mist: '#b9a3e8', accent: '#d9a0ff', agate: true },
   brasa: { name: 'Brasa', floor: '#2f2526', floorHi: '#44302c', floorLo: '#1f1718', crack: '#100a0b', wall: '#5a4a4a', wallHi: '#7a5d55', wallLo: '#3a2c2d', out: '#0c0808', mist: '#d98a66', accent: '#ff8a4a' },
 };

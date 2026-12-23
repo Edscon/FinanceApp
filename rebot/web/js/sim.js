@@ -1,7 +1,7 @@
 // sim.js — simulació pura del combat (sense DOM). L'estat només conté dades:
 // es pot clonar amb structuredClone, desar en JSON i executar fora del navegador.
 import { RW, RH } from './scene.js';
-import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP } from './data.js';
+import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP, LIGHT } from './data.js';
 import { aiOf, reinforce, mirrored, glances } from './ai.js';
 import { BASE_MODS } from './relics.js';
 
@@ -429,6 +429,8 @@ export function zoneAbs(e, z) {
 }
 
 export function inZone(z, x, y) {
+  // Foscor: tota la sala, tret de la claror dels fanals encesos (`holes`, que hi posa `live`)
+  if (z.shape === 'dark') return !(z.holes || []).some((h) => hyp(x - h.x, y - h.y) < h.r);
   if (z.shape === 'circle') return hyp(x - z.x, y - z.y) < z.r;
   if (z.shape === 'ring') {
     const d = hyp(x - z.x, y - z.y);
@@ -446,12 +448,39 @@ export function inZone(z, x, y) {
   return false;
 }
 
+// ---------- Fanals ----------
+// Fanals encesos de la sala, amb el radi de la seva claror
+export function lamps(s) {
+  const out = [];
+  for (const p of s.props) if (p.alive && p.lit > 0) out.push({ id: p.id, x: p.x, y: p.y, r: LIGHT, left: p.lit });
+  return out;
+}
+// Aquest punt és dins la claror d'algun fanal encès?
+export const inLight = (s, x, y, pad = 0) => s.props.some((p) => p.alive && p.lit > 0 && hyp(x - p.x, y - p.y) < LIGHT + pad);
+// A les fosques: un enemic amb `shade` a la fitxa que no és dins la claror de cap fanal (rep només aquella part del mal)
+// `more`: fanals que la previsió de la punteria sap que s'encendran abans del cop
+export const shaded = (s, e, more = null) => !!ENEMIES[e.type].shade && !inLight(s, e.x, e.y, e.r * 0.5) && !(more || []).some((p) => hyp(e.x - p.x, e.y - p.y) < LIGHT + e.r * 0.5);
+function kindle(s, p) {
+  const was = p.lit > 0;
+  p.lit = PROPS[p.type].lamp;
+  if (!was) emit(s, { t: 'light', id: p.id, x: p.x, y: p.y });
+}
+// Apaga un fanal (`by`: l'enemic que l'apaga; sense res, s'ha consumit sol)
+function snuff(s, id, by = null) {
+  const p = s.props.find((q) => q.id === id);
+  if (!p || !(p.lit > 0)) return;
+  p.lit = 0;
+  emit(s, { t: by ? 'snuff' : 'dim', id: p.id, x: p.x, y: p.y, by: by ? by.id : -1 });
+}
+// La zona tal com és ara mateix: la foscor porta els forats de claror d'aquest moment
+const live = (s, e, z) => (z.shape === 'dark' ? { ...z, holes: lamps(s) } : zoneAbs(e, z));
+
 // Zones de perill actives (coordenades absolutes), per pintar-les i per als bots.
 export function threats(s) {
   const out = [];
   for (const e of s.enemies) {
     if (!e.alive || !e.intent || e.stun > 0) continue;
-    for (const z of e.intent.zones || []) out.push({ ...zoneAbs(e, z), id: e.id, kind: e.intent.kind, dmg: e.intent.dmg || 1 });
+    for (const z of e.intent.zones || []) out.push({ ...live(s, e, z), id: e.id, kind: e.intent.kind, dmg: e.intent.dmg || 1 });
   }
   for (const hz of s.hazards) if (hz.dmg && !hz.fresh && armed(s, hz)) out.push({ ...hz, id: -1, kind: hz.kind });
   return out;
@@ -480,9 +509,12 @@ export function guarded(s, e) {
   return null;
 }
 // Mal que queda després de passar per l'escut del guardià
-export function shielded(s, e, dmg) {
+export function shielded(s, e, dmg, more = null) {
   const g = guarded(s, e);
-  return g ? Math.max(1, Math.round(dmg * ENEMIES[g.type].aura.armor)) : dmg;
+  if (g) dmg = Math.max(1, Math.round(dmg * ENEMIES[g.type].aura.armor));
+  // A les fosques (l'Apagallums fora de la claror de cap fanal) el cop gairebé no entra
+  if (shaded(s, e, more)) dmg = Math.max(1, Math.round(dmg * ENEMIES[e.type].shade));
+  return dmg;
 }
 
 // Un cap atordit rep el doble de mal, vingui d'on vingui
@@ -750,6 +782,8 @@ function stepFlight(s, dt) {
             else emit(s, { t: 'crack', id: p.id, x: p.x, y: p.y, left: p.hp });
           }
           if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
+          // Fanal: tocar-lo l'encén (o el torna a carregar)
+          if (d.lamp && c.v > 20) kindle(s, p);
           if (d.thorn && c.v > 20 && !sh.free && p.pricked !== s.stats.shots) {
             // Drusa: l'heroi hi rebota, però es punxa (un cop per llançament i drusa)
             p.pricked = s.stats.shots;
@@ -1133,6 +1167,12 @@ function stepEnemy(s, dt) {
   } else if (ep.t >= 0.34) {
     planAll(s);
     for (let i = s.hazards.length - 1; i >= 0; i--) if (!s.hazards[i].perm && --s.hazards[i].turns <= 0) s.hazards.splice(i, 1);
+    // Els fanals encesos es van consumint
+    for (const p of s.props) {
+      if (!(p.lit > 0)) continue;
+      if (p.lit > 1) p.lit--;
+      else snuff(s, p.id);
+    }
     sweep(s);
     s.ep = null;
     s.turn++;
@@ -1151,7 +1191,7 @@ function stepEnemy(s, dt) {
 function resolve(s, e) {
   const it = e.intent;
   const h = s.hero;
-  const zones = (it.zones || []).map((z) => zoneAbs(e, z));
+  const zones = (it.zones || []).map((z) => live(s, e, z));
   let hit = false;
   for (const z of zones) if (inZone(z, h.x, h.y)) hit = true;
   if (h.x !== e.x) e.face = h.x > e.x ? 1 : -1;
@@ -1221,7 +1261,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, RW, RH };
+const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, RW, RH };
 
 // ---------- Bucle ----------
 
@@ -1259,6 +1299,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
   let bounces = 0;
   let hit = null;
   let stopped = false;
+  const kindled = []; // fanals que aquest llançament encendrà pel camí
   for (let i = 0; i < 1400; i++) {
     const sp = slow(b, P.decel * s.mods.decel * (inMud(s, b.x, b.y) ? P.mud : 1), P.drag, DT);
     if (sp < P.stopV) {
@@ -1288,6 +1329,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       if (d.boom) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r };
       else if (d.thorn && !s.cleared) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r, bad: true };
       else {
+        if (d.lamp && c.v > 20) kindled.push(q);
         if (d.bump && c.v > 20) {
           const sp2 = hyp(b.vx, b.vy);
           const want = Math.min(Math.max(sp2 + d.bump * 0.5, d.bump * 1.6), P.v0 * 1.05);
@@ -1308,7 +1350,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
           const raw = heroDmg({ hero: h, mods: s.mods, shot: null, turn: s.turn }, e, bounces + s.mods.comboStart + (s.carry || 0), first);
           // De cara al mirall només n'entra una part
           const glance = glances(e, (b.x - e.x) / d, (b.y - e.y) / d);
-          const dmg = shielded(s, e, glance ? Math.max(1, Math.round(raw * ENEMIES[e.type].front)) : raw);
+          const dmg = shielded(s, e, glance ? Math.max(1, Math.round(raw * ENEMIES[e.type].front)) : raw, kindled);
           hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' || glance, glance };
           break;
         }

@@ -205,6 +205,18 @@ function inward(e, s, api, max, cy = api.RH / 2) {
 // Rebots del darrer llançament de l'heroi, sense comptar els que ja portava en sortir
 const echoes = (s, max) => (s.shot ? clamp(s.shot.rebots - (s.shot.base || 0), 0, max) : 0);
 
+// El fanal encès més proper a aquest enemic
+function nearLamp(e, s, api) {
+  let top = null;
+  for (const l of api.lamps(s)) {
+    const d = hyp(l.x - e.x, l.y - e.y);
+    if (!top || d < top.d) top = { ...l, d };
+  }
+  return top;
+}
+// Cada quants torns fa l'eclipsi l'Apagallums a la segona fase
+const ECLIPSE = 3;
+
 export const AI = {
   // Rata: salta cap a l'heroi i mossega tot el que té a prop.
   rata: {
@@ -680,6 +692,43 @@ export const AI = {
   // Segona fase (esberlada): el mirall tapa més i no l'abaixa mai. Raig amb dos rebots, cant, envestida amb rebot i un torn
   // per recompondre's. Cada llançament que la toca per darrere li esquerda el mirall; amb prou esquerdes es trenca:
   // perd l'atac que preparava i queda atordida fins que acaba el torn següent.
+  // L'Apagallums: viu a les fosques, on gairebé no rep mal (vegeu `shade` a la fitxa i `shaded` a sim.js).
+  // A la sala hi ha fanals que l'heroi encén en tocar-los. Quan n'hi ha un d'encès, hi va per apagar-lo: avisa amb un cercle
+  // al voltant del fanal i, mentre hi és, queda dins la claror i rep el mal sencer. Sense cap fanal encès, persegueix l'heroi
+  // i alterna una envestida i un cop al seu voltant.
+  // Segona fase (eclipsat): cada tres torns fa un eclipsi que pica a tota la sala tret de la claror dels fanals encesos;
+  // el torn de l'eclipsi no es mou ni apaga res. A les fosques, envesteix amb rebot.
+  apagallums: {
+    move(e, s, api) {
+      const two = e.phase === 2;
+      if (two && ((e.mem.k || 0) + 1) % ECLIPSE === 1) return null;
+      const l = nearLamp(e, s, api);
+      if (!l) return approach(e, s, api, two ? 34 : 26, 0.3);
+      const want = e.r + 10;
+      if (l.d <= want + 2) return null;
+      return api.spot(s, e, l.x + ((e.x - l.x) / l.d) * want, l.y + ((e.y - l.y) / l.d) * want);
+    },
+    plan(e, s, api) {
+      e.mem.k = (e.mem.k || 0) + 1;
+      const two = e.phase === 2;
+      if (two && e.mem.k % ECLIPSE === 1) {
+        // En eclipsar-se per primer cop, apaga tots els fanals d'una bufada
+        if (e.mem.k === 1) for (const l of api.lamps(s)) api.snuff(s, l.id, e);
+        return { kind: 'eclipse', dmg: 2, zones: [{ shape: 'dark' }] };
+      }
+      const l = nearLamp(e, s, api);
+      if (l) return { kind: 'snuff', dmg: two ? 2 : 1, lamp: l.id, zones: [{ shape: 'circle', x: l.x, y: l.y, r: two ? 34 : 30 }] };
+      if (two) return rebound(e, s, api, 12, 2);
+      return e.mem.k % 2 ? charge(e, s, api, 12, 150, 1) : { kind: 'gloom', dmg: 1, zones: [circle(40)] };
+    },
+    strike(e, s, api) {
+      const it = e.intent;
+      if (it.kind === 'charge') dash(e, s, api);
+      if (it.kind === 'rebound') dash2(e, s, api);
+      if (it.kind === 'snuff') api.snuff(s, it.lamp, e);
+    },
+  },
+
   mirallera: {
     move(e, s, api) {
       const k = (e.mem.k || 0) % 4;

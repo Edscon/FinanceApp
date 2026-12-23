@@ -49,8 +49,14 @@ export const KINDS = {
   botiga: { name: 'Botiga', icon: 'botiga', hint: 'Relíquies i pocions a canvi d’or.' },
   font: { name: 'Font', icon: 'font', hint: 'Recupera dos cors.' },
   cap: { name: 'Cap final', icon: 'cap', hint: 'El guardià de la zona.' },
+  fons: { name: 'El fons', icon: 'cap', hint: 'Encara hi ha algú més avall.' },
   next: { name: 'Baixada', icon: 'next' },
 };
+
+// ---------- El fons ----------
+// A la fondària més alta, després de l'últim cap hi ha una sala més: el fons, amb el cap amagat i tres fanals.
+export const DEEP = { name: 'El fons', theme: 'fons', boss: 'apagallums', lamps: [[38, 118], [RW - 38, 118], [RW / 2, 196]] };
+export const hasDeep = (run) => run.level >= MAX_LEVEL;
 
 // ---------- Pactes de zona ----------
 // En baixar a una zona nova es pot fer un pacte: una maledicció que dura fins que cau el cap de la zona, a canvi de més premi.
@@ -126,6 +132,7 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     best: 0,
     kind: null,
     last: null, // tipus de l'última sala no de combat
+    deep: false, // ja és al fons, davant del cap amagat
     pact: null, // pacte de la zona on s'és (vegeu PACTS)
     nextPact: null, // el que s'ha triat per a la zona següent
     won: false,
@@ -162,7 +169,8 @@ const pick = (run, table) => {
 // Portes que s'oferiran en acabar la sala actual
 export function nextDoors(run) {
   const next = run.step + 1;
-  if (run.step >= ZONE_LEN) return ['next'];
+  // Després de l'últim cap, a la fondària més alta, encara hi ha una porta: el fons
+  if (run.step >= ZONE_LEN) return [run.zone === ZONES.length - 1 ? 'fons' : 'next'];
   if (next === ZONE_LEN) return ['cap'];
   if (next === ZONE_LEN - 1) return run.gold >= 28 ? ['font', 'botiga'] : ['font', 'hard'];
   const fight = [['combat', 5], ['hard', 3]];
@@ -277,6 +285,12 @@ export function enterRoom(run, kind, o = {}) {
     run.nextPact = null;
     run.hp = Math.min(run.hp, maxHpOf(run));
   }
+  // El fons: una sala més, amb el cap amagat. Per a la resta del joc és una sala de cap
+  if (kind === 'fons') {
+    run.deep = true;
+    run.pact = null;
+    kind = 'cap';
+  }
   run.step++;
   run.rooms++;
   run.kind = kind;
@@ -304,9 +318,14 @@ export function enterRoom(run, kind, o = {}) {
     spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
   } else if (kind === 'elite' || kind === 'cap') {
     const boss = kind === 'cap';
-    spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort, pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
-    const type = boss ? zone.boss : zone.elite;
+    if (run.deep) {
+      // Al fons només hi ha el cap i tres fanals apagats
+      spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: 0, keepTop: true });
+      for (const [x, y] of DEEP.lamps) spec.props.push({ type: 'fanal', x, y });
+    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort, pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
+    const type = run.deep ? DEEP.boss : boss ? zone.boss : zone.elite;
     spec.enemies.unshift({ type, x: RW / 2, y: 46, hp: scaled(type, run, true), boss });
+    spec.boss = boss ? type : null;
   } else {
     spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: kind === 'cofre' ? 3 : 2, keepTop: true });
     if (kind === 'cofre') spec.props.push({ type: 'cofre', x: RW / 2, y: RH * 0.4 });
@@ -325,9 +344,10 @@ export function enterRoom(run, kind, o = {}) {
   spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk + gn.atk, speed: h.speed, rank: gn.rank, alt: !!run.alt };
   spec.mods = modsOf(run);
   spec.vampN = run.vampN;
-  const last = run.zone === ZONES.length - 1 && kind === 'cap';
+  // La partida s'acaba amb l'últim cap; a la fondària més alta, amb el cap amagat del fons
+  const last = run.zone === ZONES.length - 1 && kind === 'cap' && (run.deep || !hasDeep(run));
   spec.doors = last ? [] : doorSlots(nextDoors(run));
-  return { spec, seed, zone, kind, last };
+  return { spec, seed, zone: run.deep ? { ...zone, name: DEEP.name, theme: DEEP.theme } : zone, kind, last, boss: spec.boss || null, deep: !!run.deep };
 }
 
 // Ofrenes que es poden fer a l'altar amb la vida que es té (mai no es pot quedar a zero)

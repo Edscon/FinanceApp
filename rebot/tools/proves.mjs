@@ -575,7 +575,8 @@ test('la fondària s’obre guanyant i fa els enemics més durs', () => {
   run = RUN.newRun(3, 'fanaler', {}, 2);
   run.sparks = 100;
   assert.equal(RUN.payout(run), 150);
-  assert.deepEqual(META.levelInfo(4), { hp: 120, more: 2, escort: 1, sparks: 100 });
+  assert.deepEqual(META.levelInfo(4), { hp: 120, more: 2, escort: 1, sparks: 100, deep: false });
+  assert.equal(META.levelInfo(RUN.MAX_LEVEL).deep, true);
 });
 
 test('una partida a mitges es pot reprendre a la mateixa sala', () => {
@@ -2347,6 +2348,214 @@ test('cada pacte fa el que diu', () => {
   assert.equal(createRoom(r.spec).hero.maxHp, full - 2);
   // Fosca: la punteria és més curta
   assert.equal(RUN.modsOf(at('fosca').run).aim, RUN.modsOf(at(null).run).aim - 1);
+});
+
+// ---------- El fons: l'Apagallums ----------
+import { lamps, inLight, shaded, shielded } from '../web/js/sim.js';
+import { LIGHT } from '../web/js/data.js';
+
+// Sala del cap amagat: tres fanals apagats i l'Apagallums al mig de dalt
+const deepRoom = (hp = 1000) => {
+  const s = room({
+    start: [89, 250],
+    enemies: [{ type: 'apagallums', x: 89, y: 60, hp, boss: true }],
+    props: RUN.DEEP.lamps.map(([x, y]) => ({ type: 'fanal', x, y })),
+  });
+  s.hero.hp = s.hero.maxHp = 60;
+  return [s, s.enemies[0], s.props.filter((p) => p.type === 'fanal')];
+};
+// Llança l'heroi contra un fanal des de sota, fluix, perquè només l'encengui
+const lightUp = (s, l) => {
+  s.hero.x = l.x;
+  s.hero.y = l.y + 30;
+  s.events.length = 0;
+  shoot(s, UP, 0.2);
+};
+
+test('el fanal de peu s’encén quan el toques, fa claror tres torns i després s’apaga sol', () => {
+  const [s, , ls] = deepRoom();
+  assert.equal(PROPS.fanal.lamp, 3);
+  assert.ok(SPRITES.fanal && SPRITES.fanal_ences);
+  assert.equal(lamps(s).length, 0);
+  // L'Apagallums no hi és a prop: es treu del mig perquè no l'apagui
+  s.enemies[0].alive = false;
+  s.enemies.push({ ...s.enemies[0], id: 99, type: 'rata', alive: true, x: 20, y: 20, hp: 500, r: 6, intent: null, mem: {}, stun: 99 });
+  lightUp(s, ls[2]);
+  assert.ok(s.events.some((x) => x.t === 'light' && x.id === ls[2].id));
+  // En acabar el torn dels enemics ja n'ha cremat un
+  assert.deepEqual(lamps(s).map((l) => [l.id, l.left, l.r]), [[ls[2].id, 2, LIGHT]]);
+  assert.ok(inLight(s, ls[2].x + LIGHT - 2, ls[2].y) && !inLight(s, ls[2].x + LIGHT + 2, ls[2].y));
+  pass(s);
+  assert.equal(lamps(s)[0].left, 1);
+  pass(s);
+  assert.equal(lamps(s).length, 0);
+  assert.ok(s.events.some((x) => x.t === 'dim' && x.id === ls[2].id));
+  // Tornar-lo a tocar mentre crema el torna a omplir, sense tornar a avisar
+  lightUp(s, ls[0]);
+  s.events.length = 0;
+  ls[0].lit = 1;
+  s.hero.x = ls[0].x;
+  s.hero.y = ls[0].y + 40;
+  launch(s, UP, 0.3);
+  while (s.phase === 'flight') step(s);
+  assert.equal(ls[0].lit, 3);
+  assert.ok(!s.events.some((x) => x.t === 'light'));
+});
+
+test('l’Apagallums a les fosques rep el 20 % del mal i a la claror d’un fanal, sencer; la punteria diu el mateix', () => {
+  const [s, e, ls] = deepRoom();
+  assert.equal(ENEMIES.apagallums.shade, 0.2);
+  assert.equal(shaded(s, e), true);
+  assert.equal(shielded(s, e, 10), 2);
+  assert.equal(shielded(s, e, 2), 1);
+  // Cop directe a les fosques
+  e.x = 60;
+  e.y = 160;
+  s.hero.x = 60;
+  s.hero.y = 250;
+  const dark = preview(s, UP, 1).hit;
+  assert.equal(dark.id, e.id);
+  s.events.length = 0;
+  const hp0 = e.hp;
+  launch(s, UP, 1);
+  while (s.phase === 'flight') step(s);
+  assert.equal(s.events.find((x) => x.t === 'hit' && x.id === e.id).dmg, dark.dmg);
+  assert.ok(hp0 - e.hp < 10, 'a les fosques, un llançament sencer amb prou feines el toca');
+  // El mateix cop amb el fanal del costat encès: cinc vegades més
+  const [s2, e2, ls2] = deepRoom();
+  e2.x = ls2[2].x;
+  e2.y = ls2[2].y - 30;
+  ls2[2].lit = 3;
+  assert.equal(shaded(s2, e2), false);
+  assert.equal(shielded(s2, e2, 10), 10);
+  // Fora de la claror torna a ser a les fosques
+  e2.y = ls2[2].y - LIGHT - e2.r;
+  assert.equal(shaded(s2, e2), true);
+  // La punteria: si el llançament encén el fanal abans de picar el cap, ja compta el mal sencer
+  // (el llançament frega el fanal de baix pel costat i continua cap al cap, que és just darrere)
+  let checked = 0;
+  for (let dx = 7; dx <= 13; dx++) {
+    const [s3, e3, ls3] = deepRoom();
+    const l = ls3[2];
+    e3.x = l.x + 16;
+    e3.y = l.y - 36;
+    s3.hero.x = l.x + dx;
+    s3.hero.y = l.y + 50;
+    const pv = preview(s3, UP, 1);
+    if (!pv.hit || pv.hit.id !== e3.id || pv.bounces < 1) continue;
+    launch(s3, UP, 1);
+    while (s3.phase === 'flight') step(s3);
+    assert.ok(l.lit > 0, `dx ${dx}`);
+    assert.equal(s3.events.find((x) => x.t === 'hit' && x.id === e3.id).dmg, pv.hit.dmg, `dx ${dx}`);
+    assert.ok(pv.hit.dmg >= 5, `dx ${dx}`);
+    checked++;
+  }
+  assert.ok(checked > 0, 'cap llançament de prova frega el fanal i pica el cap');
+  void ls;
+});
+
+test('l’Apagallums va cap al fanal encès i l’ofega: l’avís és un cercle al voltant del fanal i ell hi queda dins la claror', () => {
+  const [s, e, ls] = deepRoom();
+  // A les fosques alterna envestida i ombra
+  assert.equal(e.intent.kind, 'charge');
+  pass(s);
+  assert.equal(e.intent.kind, 'gloom');
+  assert.ok(safeSpot(s));
+  // S'encén el fanal de baix: en aquell torn s'hi acosta i avisa que l'ofegarà
+  lightUp(s, ls[2]);
+  assert.equal(e.intent.kind, 'snuff');
+  assert.equal(e.intent.lamp, ls[2].id);
+  const z = threats(s).find((t) => t.id === e.id);
+  assert.deepEqual([z.shape, z.x, z.y, z.r], ['circle', ls[2].x, ls[2].y, 30]);
+  assert.equal(shaded(s, e), false, 'mentre el fanal crema, és a la claror: la finestra per picar-lo');
+  assert.ok(Math.hypot(e.x - ls[2].x, e.y - ls[2].y) < LIGHT);
+  // El cop següent l'apaga, i torna a ser a les fosques
+  s.hero.x = 20;
+  s.hero.y = 270;
+  pass(s);
+  assert.ok(s.events.some((x) => x.t === 'snuff' && x.id === ls[2].id && x.by === e.id));
+  assert.equal(lamps(s).length, 0);
+  assert.equal(shaded(s, e), true);
+  assert.notEqual(e.intent.kind, 'snuff');
+});
+
+test('l’Apagallums eclipsat: un eclipsi cada tres torns que només perdona la claror dels fanals; el primer els apaga tots', () => {
+  const [s, e, ls] = deepRoom();
+  ls[0].lit = 3;
+  ls[1].lit = 3;
+  shift(s, e);
+  assert.equal(e.phase, 2);
+  assert.equal(ENEMIES.apagallums.phase2.name, 'L’Apagallums Eclipsat');
+  pass(s); // el torn del canvi de fase no ataca
+  assert.equal(e.intent.kind, 'eclipse');
+  assert.equal(e.intent.dmg, 2);
+  assert.equal(lamps(s).length, 0, 'en començar l’eclipsi apaga tots els fanals');
+  const z = threats(s).find((t) => t.id === e.id);
+  assert.equal(z.shape, 'dark');
+  assert.ok(inZone(z, 20, 270) && inZone(z, ls[2].x, ls[2].y + 20));
+  assert.ok(!safeSpot(s), 'sense cap fanal encès no hi ha racó segur');
+  // L'heroi encén un fanal i es queda dins la claror: l'eclipsi no el toca
+  const hp = s.hero.hp;
+  lightUp(s, ls[2]);
+  assert.ok(inLight(s, s.hero.x, s.hero.y), 'l’heroi ha quedat dins la claror');
+  assert.ok(s.events.some((x) => x.t === 'strike' && x.kind === 'eclipse'));
+  assert.equal(s.hero.hp, hp);
+  // Els dos torns següents no són eclipsi, i el tercer torna a ser-ho (sense apagar res)
+  const kinds = [e.intent.kind];
+  pass(s);
+  kinds.push(e.intent.kind);
+  assert.ok(!kinds.includes('eclipse'), kinds.join());
+  ls[1].lit = 3;
+  pass(s);
+  assert.equal(e.intent.kind, 'eclipse');
+  assert.ok(lamps(s).some((l) => l.id === ls[1].id), 'el segon eclipsi no apaga res');
+  // A les fosques, l'eclipsi treu un cor sencer
+  const [s2, e2] = deepRoom();
+  shift(s2, e2);
+  pass(s2);
+  const hp2 = s2.hero.hp;
+  pass(s2);
+  assert.equal(hp2 - s2.hero.hp >= 2, true);
+});
+
+test('el fons: només a l’última fondària, després de la Mirallera, amb tres fanals i sense cap altre enemic', () => {
+  assert.equal(RUN.DEEP.boss, 'apagallums');
+  for (const k of ['apagallums', 'apagallums_clar', 'apagallums2', 'apagallums2_clar']) assert.ok(SPRITES[k], k);
+  assert.ok(TIPS.apagallums);
+  const at = (level) => {
+    const run = RUN.newRun(7, 'fanaler', {}, level);
+    run.zone = RUN.ZONES.length - 1;
+    run.step = RUN.ZONE_LEN - 1;
+    return run;
+  };
+  // Per sota de l'última fondària, la Mirallera és el final
+  const low = at(RUN.MAX_LEVEL - 1);
+  assert.equal(RUN.hasDeep(low), false);
+  assert.equal(RUN.enterRoom(low, 'cap').last, true);
+  // A l'última, després de la Mirallera hi ha una porta més
+  const run = at(RUN.MAX_LEVEL);
+  assert.equal(RUN.hasDeep(run), true);
+  const boss = RUN.enterRoom(run, 'cap');
+  assert.equal(boss.last, false);
+  assert.equal(boss.boss, 'mirallera');
+  assert.deepEqual(RUN.nextDoors(run), ['fons']);
+  assert.ok(RUN.KINDS.fons && hasIcon(RUN.KINDS.fons.icon));
+  run.pact = 'ferro';
+  // La partida es desa abans d'entrar a la sala: al fons també es pot reprendre
+  assert.ok(RUN.validRun(JSON.parse(JSON.stringify(run)), 'fons'));
+  const deep = RUN.enterRoom(run, 'fons');
+  assert.equal(run.deep, true);
+  assert.equal(run.pact, null, 'al fons no hi ha pacte');
+  assert.equal(deep.last, true);
+  assert.equal(deep.kind, 'cap');
+  assert.equal(deep.boss, 'apagallums');
+  assert.equal(deep.deep, true);
+  assert.deepEqual([deep.zone.name, deep.zone.theme], ['El fons', 'fons']);
+  assert.deepEqual(deep.spec.enemies.map((e) => e.type), ['apagallums']);
+  assert.equal(deep.spec.props.filter((p) => p.type === 'fanal').length, 3);
+  assert.equal(deep.spec.pits.length, 0);
+  const s = createRoom(deep.spec);
+  assert.equal(s.enemies[0].boss, true);
 });
 
 console.log(`${n} proves correctes`);

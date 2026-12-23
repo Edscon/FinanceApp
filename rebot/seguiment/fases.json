@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.016",
+ "versio": "0.017",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -726,29 +726,69 @@
   {
    "nom": "Cap amagat",
    "versio": "0.017",
-   "estat": "en_curs",
-   "resum": "Un últim cap per a qui baixa fins al fons: més difícil que cap altre, amb una regla pròpia.",
+   "estat": "fet",
+   "resum": "Un últim cap per a qui baixa fins al fons: l'Apagallums, que viu a les fosques i només es pot ferir de debò a la claror d'un fanal.",
    "fet": [
-    "Les peces ja hi són: caps amb dues fases, la línia d'estat que diu què cal fer i l'eina que mesura cada combat."
+    "A la fondària 5, després de la Mirallera hi ha una porta més: «El fons». A dins, una sala fosca amb tres fanals apagats i l'Apagallums. A les altres fondàries la partida acaba com sempre.",
+    "La regla és la claror. A les fosques l'Apagallums només rep el 20 % del mal. Si toques un fanal, s'encén tres torns, i dins d'aquella claror rep el mal sencer.",
+    "Ell va cap al fanal encès per ofegar-lo, i avisa amb un cercle al voltant del fanal. Aquest torn és la finestra per picar-lo. A les fosques alterna una envestida i un cop d'ombra al seu voltant.",
+    "Segona fase, l'Apagallums Eclipsat: crida dos ratpenats i fa un eclipsi cada tres torns. L'eclipsi omple tota la sala i treu un cor sencer, tret de dins la claror d'un fanal; el primer apaga tots els fanals, de manera que n'has d'encendre un i quedar-t'hi.",
+    "Un llançament fluix contra el fanal et deixa dins la claror; un de fort et fa rebotar fora. La línia de punteria ja compta el mal sencer si el llançament encén el fanal abans de tocar el cap.",
+    "Dibuix nou: figura alta amb caputxa, la cara és un eclipsi amb corona de llum freda, porta la perxa d'apagar flames i dos fanalets apagats al cinyell. Quatre estats (a les fosques, a la claror, i els mateixos eclipsat) i el fanal de peu, encès i apagat.",
+    "La línia de sobre la barra de vida diu què cal fer a cada moment: «A les fosques: encén un fanal», «A la claror: rep tot el mal», «Eclipsi: refugia't a la claror».",
+    "El campament avisa que a la fondària 5 hi ha un cap amagat, el resum final afegeix el tram «Fons» al camí i les estadístiques compten les vegades que hi has arribat.",
+    "Mesurat amb combats automàtics (totes les millores, heroi de nivell 10): l'Apagallums es guanya 18 de 20 vegades en 30 torns i costa 6,5 mig cors; la Mirallera, en les mateixes condicions, 20 de 20 i 2,9. Sense millores permanents, 5 de 20. En partides senceres a la fondària 5 el bot arriba al final 2 vegades de 30.",
+    "Cinc proves de regles noves (77 en total) i un guió nou al navegador amb set recorreguts."
    ],
-   "falta": [
-    "Un cap final amagat a la fondària més alta, després de la Mirallera, dibuixat amb la mateixa cura que els altres.",
-    "Dues fases i una regla pròpia que no es resolgui només esquivant, amb pocs atacs molt llegibles i finestres clares per contraatacar.",
-    "Repassar la Geoda i els pactes amb els teus comentaris.",
-    "Proves de regles, recorreguts al navegador i mesura dels combats."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/140-fons-arribada.jpg",
+     "peu": "El fons: l'Apagallums, a les fosques, i tres fanals apagats"
+    },
+    {
+     "fitxer": "shots/141-fons-claror.jpg",
+     "peu": "Fanal encès: ell hi va per ofegar-lo i queda a la claror"
+    },
+    {
+     "fitxer": "shots/142-fons-eclipsi.jpg",
+     "peu": "Segona fase: l'eclipsi omple tota la sala"
+    },
+    {
+     "fitxer": "shots/143-fons-refugi.jpg",
+     "peu": "Dins la claror d'un fanal, l'eclipsi no et toca"
+    },
+    {
+     "fitxer": "shots/139-fons-porta.jpg",
+     "peu": "Després de la Mirallera, una porta més: «El fons»"
+    },
+    {
+     "fitxer": "shots/144-fons-final.jpg",
+     "peu": "El final de debò, amb el tram «Fons» al camí"
+    },
+    {
+     "fitxer": "shots/146-fons-caiguda.jpg",
+     "peu": "Si hi caus, el resum diu on"
+    },
+    {
+     "fitxer": "shots/145-fons-campament.jpg",
+     "peu": "El campament avisa del cap amagat a la fondària 5"
+    }
+   ]
   },
   {
    "nom": "Progressió a llarg termini",
    "versio": "0.018",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Motius per tornar-hi després de la primera victòria.",
-   "inclou": [
-    "Còdex d'enemics i relíquies trobats.",
-    "Fites amb premi i estadístiques de les partides.",
-    "Repte diari: la mateixa partida per a tothom.",
-    "Més millores permanents."
+   "fet": [
+    "Ja es compten les partides, les victòries, els enemics vençuts, la millor ratxa, la fondària més alta i les vegades que has arribat al fons."
+   ],
+   "falta": [
+    "Còdex: una pàgina al campament amb els enemics, els caps i les relíquies que ja has trobat, cadascun amb el seu dibuix i què fa.",
+    "Fites amb premi en espurnes (per exemple: vèncer cada cap, completar pactes, arribar al fons).",
+    "Més millores permanents on gastar les espurnes quan ja tens les vuit actuals.",
+    "Repte diari: la mateixa partida per a tothom. Si no hi cap, passa a una fase pròpia.",
+    "Proves de regles i recorreguts al navegador."
    ]
   },
   {
@@ -858,7 +898,9 @@
      "Geoda: una animació del mirall quan gira cap a tu, en lloc de canviar de costat de cop.",
      "Geoda: que les bandes d'àgata del terra es vegin una mica més i que les parets tinguin vetes de cristall.",
      "Mirallera: que les estelles del mirall trencat surtin volant en el moment que es trenca.",
-     "Pactes: una icona pròpia per a cada pacte (ara fan servir les de les portes) i un segell lila al marc de la sala mentre dura."
+     "Pactes: una icona pròpia per a cada pacte (ara fan servir les de les portes) i un segell lila al marc de la sala mentre dura.",
+     "Apagallums: una entrada pròpia (la sala s'enfosqueix i s'encén la corona) i que la perxa es mogui quan ofega un fanal.",
+     "El fons: que la sala tingui detalls propis (fanals trencats per terra, cera, cadenes) i que la claror dels fanals faci ombres llargues."
     ]
    },
    {
@@ -926,7 +968,10 @@
      "Druses també com a arma a les altres zones (sales especials).",
      "Pactes: el de les punxes i el de la fosca no costen res al bot. Si jugant tampoc costen, endurir-los (punxes que es mouen, punteria sense rebots) o abaixar-ne el premi.",
      "Pactes: un comptador de pactes complerts al resum final i una fita de mestria per completar-ne.",
-     "Pactes dobles a la fondària alta: portar-ne dos alhora a canvi d'un premi més gros."
+     "Pactes dobles a la fondària alta: portar-ne dos alhora a canvi d'un premi més gros.",
+     "Apagallums: la Guilla el venç en 15 torns i la resta en 30. Mirar-ho a la fase d'equilibri juntament amb la resta de caps.",
+     "Apagallums: una fita de mestria per vèncer-lo sense que apagui cap fanal, i un quart fanal a les fondàries futures.",
+     "Fanals de peu en sales normals de combat: enemics que només es veuen a la claror."
     ]
    },
    {
@@ -974,7 +1019,8 @@
      "23 de desembre: fase 12 tancada, versió 0.013, amb les relíquies maleïdes, les llegendàries, els conjunts i la relíquia a cegues de la botiga. El rellotge maleït cobrava vida a cada sala i era una trampa: ara cobra or. Les malediccions de zona passen a la fase 13 (quarta zona i caps amb fases), que queda en curs.",
      "23 de desembre: fase 13 tancada, versió 0.014, amb la segona fase dels tres caps. En mesurar els combats es va veure que els caps eren el tros més fàcil de la partida, i la fase s'ha dedicat sencera a això. La zona nova, el cap amagat i els pactes de zona passen a una fase pròpia (la 14, versió 0.015), que queda en curs, i les fases següents corren un número de versió.",
      "23 de desembre: fase 14 tancada, versió 0.015, amb la quarta zona, la Geoda. El cap amagat i els pactes de zona passen a una fase pròpia (la 15, versió 0.016), que queda en curs, i les fases següents corren un número de versió.",
-     "23 de desembre: fase 15 tancada, versió 0.016, només amb els pactes de zona, mesurats un per un amb partides automàtiques. El pacte que reduïa les cures es va descartar perquè feia perdre gairebé totes les partides (2 de 200) i s'ha canviat pel de les punxes. El cap amagat passa a una fase pròpia (la 16, versió 0.017), que queda en curs, i les fases següents corren un número de versió."
+     "23 de desembre: fase 15 tancada, versió 0.016, només amb els pactes de zona, mesurats un per un amb partides automàtiques. El pacte que reduïa les cures es va descartar perquè feia perdre gairebé totes les partides (2 de 200) i s'ha canviat pel de les punxes. El cap amagat passa a una fase pròpia (la 16, versió 0.017), que queda en curs, i les fases següents corren un número de versió.",
+     "23 de desembre: fase 16 tancada, versió 0.017, amb el cap amagat, l'Apagallums. El repàs de la Geoda i dels pactes amb els teus comentaris queda obert fins que els tingui. La fase 17, progressió a llarg termini, queda en curs."
     ]
    },
    {

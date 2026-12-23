@@ -2,11 +2,14 @@
 // (vida plena i les relíquies que tocarien a aquella alçada de la partida), i diu quants en guanya,
 // quants torns duren i quanta vida costen. Serveix per ajustar els caps sense jugar partides senceres.
 // Ús: node tools/caps.mjs [combats] [habilitat 0..1] [heroi] [nivell de l'heroi 1..10] [fondària 0..5]
-//   ZONA=4 fa només el cap d'aquella zona (els combats són els mateixos que sense).
+//   ZONA=4 fa només el cap d'aquella zona (els combats són els mateixos que sense); ZONA=5, només el cap amagat.
+//   A la fondària més alta s'hi afegeix el cap amagat del fons. MILLORES=max posa totes les millores permanents,
+//   que és com s'hi arriba de debò.
 import { createRoom, applyMods } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
 import { ENEMIES } from '../web/js/data.js';
 import { fire, shoot, rng } from './partida.mjs';
+import * as META from '../web/js/meta.js';
 
 const n = +(process.argv[2] || 40);
 const skill = +(process.argv[3] ?? 0.6);
@@ -17,24 +20,30 @@ const level = +(process.argv[6] || 0);
 const RELICS_AT = [3, 6, 9, 12];
 const MAX_TURNS = 60;
 const only = +(process.env.ZONA || 0);
+const save = META.newSave();
+if (process.env.MILLORES === 'max') for (const u of META.UPGRADES) save.up[u.id] = u.cost.length;
+const meta = META.metaOf(save);
 
 let bad = 0;
 console.log(`${n} combats per cap (${hero}, nivell ${hl}, fondària ${level}) amb habilitat ${skill}`);
-RUN.ZONES.forEach((zone, z) => {
-  if (only && only !== z + 1) return;
+// Els caps de cada zona i, a la fondària més alta, el del fons (`deep`)
+const fights = RUN.ZONES.map((zone, z) => ({ z, boss: zone.boss, deep: false }));
+if (level >= RUN.MAX_LEVEL) fights.push({ z: RUN.ZONES.length - 1, boss: RUN.DEEP.boss, deep: true });
+fights.forEach(({ z, boss, deep }, at) => {
+  if (only && only !== at + 1) return;
   const t = { won: 0, turns: 0, hurt: 0, two: 0, stuck: 0, turns2: 0 };
   for (let i = 0; i < n; i++) {
-    const seed = 1000 * (z + 1) + i;
+    const seed = 1000 * (at + 1) + i;
     const R = rng(seed * 31 + 7);
-    const run = RUN.newRun(seed, hero, {}, level, hl, false);
+    const run = RUN.newRun(seed, hero, meta, level, hl, false);
     run.zone = z;
-    run.step = RUN.ZONE_LEN - 1;
-    for (let k = 0; k < RELICS_AT[z]; k++) {
+    run.step = deep ? RUN.ZONE_LEN : RUN.ZONE_LEN - 1;
+    for (let k = 0; k < RELICS_AT[z] + (deep ? 1 : 0); k++) {
       const o = RUN.offer(run, 3, 0.3);
       if (o.length) RUN.addRelic(run, o[Math.floor(R() * o.length)].id);
     }
     run.hp = RUN.maxHpOf(run);
-    const s = createRoom(RUN.enterRoom(run, 'cap').spec);
+    const s = createRoom(RUN.enterRoom(run, deep ? 'fons' : 'cap').spec);
     applyMods(s, RUN.modsOf(run));
     s.events.length = 0;
     const hp0 = s.hero.hp;
@@ -54,7 +63,7 @@ RUN.ZONES.forEach((zone, z) => {
   }
   bad += t.stuck;
   console.log(
-    `${ENEMIES[zone.boss].name.padEnd(18)} guanyats ${String(t.won).padStart(3)}/${n} · torns ${(t.turns / n).toFixed(1)} (${t.two ? (t.turns2 / t.two).toFixed(1) : '-'} a la segona fase) · ` +
+    `${ENEMIES[boss].name.padEnd(18)} guanyats ${String(t.won).padStart(3)}/${n} · torns ${(t.turns / n).toFixed(1)} (${t.two ? (t.turns2 / t.two).toFixed(1) : '-'} a la segona fase) · ` +
       `mig cors perduts ${(t.hurt / n).toFixed(1)} · arriben a la segona fase ${t.two}/${n}${t.stuck ? ` · ENCALLATS ${t.stuck}` : ''}`,
   );
 });

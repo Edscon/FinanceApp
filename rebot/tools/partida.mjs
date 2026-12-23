@@ -6,6 +6,8 @@
 import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, revive, pay, brake } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
 import { RELICS } from '../web/js/relics.js';
+import { PROPS } from '../web/js/data.js';
+import * as META from '../web/js/meta.js';
 import { score } from './bot.mjs';
 
 export function rng(seed) {
@@ -36,7 +38,13 @@ export function shoot(s, R, skill) {
   let top = null;
   for (let i = 0; i < tries; i++) {
     const m = { ang: R() * Math.PI * 2, p: 0.45 + R() * 0.55, tap: 0, tx: 0, ty: 0 };
-    if (i % 2 && s.enemies.length) {
+    // Si a la sala hi ha fanals, un de cada tres intents hi apunta de dret, com faria qui els vol encendre
+    const lamps = s.props.filter((p) => p.alive && PROPS[p.type].lamp);
+    if (lamps.length && i % 3 === 0) {
+      const l = lamps[Math.floor(R() * lamps.length)];
+      m.ang = Math.atan2(l.y - s.hero.y, l.x - s.hero.x) + (R() - 0.5) * 0.12;
+      m.p = 0.3 + R() * 0.5;
+    } else if (i % 2 && s.enemies.length) {
       const e = s.enemies[Math.floor(R() * s.enemies.length)];
       m.tap = 0.15 + R() * 1.6;
       m.tx = e.x;
@@ -210,7 +218,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       break;
     }
     // Abans de baixar a una altra zona, el pacte (o.pacts: 'sempre' en tria un a l'atzar; un nom, aquell; sense res, cap)
-    if (r.kind === 'cap' && o.pacts) {
+    if (r.kind === 'cap' && o.pacts && s.doors.some((d) => d.kind === 'next')) {
       const ids = RUN.pactOffers(run);
       RUN.setPact(run, o.pacts === 'sempre' ? ids[Math.floor(R() * ids.length)] : o.pacts);
     }
@@ -269,12 +277,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // Per provar canvis d'equilibri sense tocar el joc: DUR=1.2 multiplica la vida dels enemics
   if (process.env.DUR) RUN.RULES.tough = +process.env.DUR;
   if (process.env.MES) RUN.RULES.crowd = +process.env.MES; // MES=1: un enemic més per sala
+  // FONDARIA=5 juga a aquella fondària; MILLORES=max, amb totes les millores permanents comprades
+  const level = +(process.env.FONDARIA || 0);
+  const meta = process.env.MILLORES === 'max' ? META.metaOf({ up: Object.fromEntries(META.UPGRADES.map((u) => [u.id, u.cost.length])) }) : {};
   const t0 = Date.now();
   const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, sparks: 0, problems: [], reptes: {}, kinds: {} };
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, meta, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;
