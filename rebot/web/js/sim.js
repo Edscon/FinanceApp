@@ -2,7 +2,7 @@
 // es pot clonar amb structuredClone, desar en JSON i executar fora del navegador.
 import { RW, RH } from './scene.js';
 import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP, LIGHT } from './data.js';
-import { aiOf, reinforce, mirrored, glances } from './ai.js';
+import { aiOf, reinforce, backup, mirrored, glances } from './ai.js';
 import { BASE_MODS } from './relics.js';
 
 export const DT = 1 / 240;
@@ -62,6 +62,8 @@ export function createRoom(spec) {
     kind: spec.kind || 'combat',
     scale: (spec.scale || 1) * mods.foeHp, // multiplicador de vida dels enemics de la zona
     mods,
+    hit: { all: 1, big: 1, wide: 1, ...(spec.hit || {}) }, // mig cors que treu com a mínim un atac (de qualsevol, i dels grossos i els campions) i com són d'amples
+    call: spec.call || null, // reforços periòdics del cap: { every, what, max } (vegeu `backup` a ai.js)
     shield: 0,
     extra: 0,
     vampN: spec.vampN || 0,
@@ -254,6 +256,7 @@ export function skill(s, tx, ty) {
     h.vy *= v / sp;
     if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
     if (k.pierce) s.shot.pierce += k.pierce;
+    if (k.dust) s.shot.dust = true;
     if (k.combo) s.shot.rebots += k.combo;
   } else if (kind === 'terratremol') {
     // S'atura en sec i colpeja al voltant; com més rebots, més fort. Rèplica (variant): no s'atura
@@ -985,6 +988,8 @@ function contacts(s, sp) {
           // Pas de fantasma: el travessa igualment
           sh.pierce--;
           sh.through++;
+          // Pols d'arna: el que travessa queda atordit, si no és massa pesant
+          if (s.shot.dust && e.mass < P.stunMass) e.stun = Math.max(e.stun, 1);
           e.ghostAt = s.time;
           continue;
         }
@@ -1230,11 +1235,22 @@ function moves(s) {
   }
 }
 
+// Atacs més amples a les zones fondes: creixen els cercles, la vora de fora dels anells i el gruix de les franges
+function widen(z, k) {
+  if (z.shape === 'circle') z.r *= k;
+  else if (z.shape === 'ring') z.r1 *= k;
+  else if (z.shape === 'band' && z.hw < 60) z.hw *= k;
+}
+
 function planAll(s) {
+  backup(s, api);
   for (const e of s.enemies) {
     if (!e.alive) continue;
     e.ward = false;
     e.intent = aiOf(ENEMIES[e.type].ai).plan(e, s, api);
+    // Zones fondes: cap cop treu menys de `hit` mig cors (els grossos i els campions, `hit.big`; la resta, `hit.all`)
+    if (e.intent.dmg) e.intent.dmg = Math.max(e.intent.dmg, ENEMIES[e.type].elite || e.trait ? s.hit.big : s.hit.all);
+    if (s.hit.wide !== 1) for (const z of e.intent.zones || []) widen(z, s.hit.wide);
     e.open = e.intent.kind === 'open';
     if (s.hero.x !== e.x) e.face = s.hero.x > e.x ? 1 : -1;
   }

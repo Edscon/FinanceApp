@@ -104,6 +104,14 @@ export function reinforce(e, s, api) {
   if (a) summon(e, s, api, a[0], a[1], 8);
 }
 
+// Reforços periòdics d'un cap: cada `every` torns en ve un, si no n'hi ha ja `max` de vius. No porten or ni espurnes.
+export function backup(s, api) {
+  const c = s.call;
+  if (!c || s.turn % c.every) return;
+  const boss = s.enemies.find((e) => e.alive && e.boss);
+  if (boss) summon(boss, s, api, c.what, 1, c.max, true);
+}
+
 // Foc que es queda cremant a terra
 const fire = (s, api, x, y, r = 14, turns = 3) => api.hazard(s, { kind: 'foc', shape: 'circle', x: clamp(x, 10, api.RW - 10), y: clamp(y, 10, api.RH - 10), r, turns, dmg: 1 });
 

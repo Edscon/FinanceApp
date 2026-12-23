@@ -571,11 +571,11 @@ test('la fondària s’obre guanyant i fa els enemics més durs', () => {
     return RUN.enterRoom(r, 'cap').spec.enemies;
   };
   assert.equal(cap(5).length, cap(0).length + 2);
-  assert.ok(cap(5)[0].hp < cap(0)[0].hp * 1.6, 'els caps finals no han de ser esponges');
+  assert.ok(cap(5)[0].hp < cap(0)[0].hp * 2, 'els caps finals no han de ser esponges');
   run = RUN.newRun(3, 'fanaler', {}, 2);
   run.sparks = 100;
   assert.equal(RUN.payout(run), 150);
-  assert.deepEqual(META.levelInfo(4), { hp: 120, more: 2, escort: 1, sparks: 100, deep: false });
+  assert.deepEqual(META.levelInfo(4), { hp: 160, more: 2, escort: 1, sparks: 100, deep: false });
   assert.equal(META.levelInfo(RUN.MAX_LEVEL).deep, true);
 });
 
@@ -776,6 +776,18 @@ test('els rangs milloren l’habilitat de cada heroi', () => {
   assert.equal(s.shot.pierce, p0 + 1);
   assert.equal(s.shot.rebots, a0 + 1);
   assert.equal(skill(s, 0, 0), false);
+  // Pols: després de l'aleteig, l'enemic que travessa queda atordit; sense aleteig, no
+  for (const flap of [true, false]) {
+    s = mk('arna', 2, [{ type: 'rata', x: 80, y: 150, hp: 500 }]);
+    s.hero.x = 80;
+    s.hero.y = 230;
+    launch(s, UP, 1);
+    for (let i = 0; i < 2; i++) step(s, DT);
+    if (flap) skill(s, 0, 0);
+    for (let i = 0; i < 600 && s.phase === 'flight' && s.enemies[0].hp === 500; i++) step(s, DT);
+    assert.ok(s.enemies[0].hp < 500);
+    assert.equal(s.enemies[0].stun, flap ? 1 : 0);
+  }
   s = mk('arna', 3, []);
   fly(s, 10);
   assert.equal(skill(s, 0, 0), true);
@@ -793,8 +805,8 @@ test('els rangs milloren l’habilitat de cada heroi', () => {
   };
   assert.equal(quake(0), 0, 'sense rang no hi arriba');
   assert.equal(quake(1), 0, 'al rang 1 encara no');
-  assert.equal(quake(2), 6);
-  assert.equal(quake(3), 7);
+  assert.equal(quake(2), Math.round(HEROES.roc.atk * 0.6));
+  assert.equal(quake(3), Math.round(HEROES.roc.atk * 0.7));
 });
 
 test('el Cremallot deixa flames que esclaten quan s’atura, més fort com més rebots', () => {
@@ -946,10 +958,10 @@ test('cada heroi té una variant de l’habilitat que canvia com es juga', () =>
     assert.equal(skill(s, 0, 0), true);
     assert.equal(bursts(s, 'clavada'), alt ? 0 : 1);
     assert.equal(s.enemies[0].hp < 500, !alt);
-    assert.equal(s.carry || 0, alt ? 2 : 0);
+    assert.equal(s.carry || 0, alt ? HEROES.fanaler.alt.carry : 0);
     settle(s);
     launch(s, Math.PI, 0.3);
-    assert.equal(s.shot.rebots, alt ? 2 : 0, 'rebots de sortida');
+    assert.equal(s.shot.rebots, alt ? HEROES.fanaler.alt.carry : 0, 'rebots de sortida');
     assert.equal(s.carry, 0, 'la càrrega es gasta');
   }
   // Guilla · Gir fantasma: el gir conserva menys velocitat i travessa un enemic
@@ -1370,7 +1382,7 @@ test('les relíquies noves fan el que diuen', () => {
   // Emboscada: només el primer torn
   const first = heroDmg({ ...s, mods: mods('emboscada'), shot: null, turn: 1 }, e, 0, false);
   const later = heroDmg({ ...s, mods: mods('emboscada'), shot: null, turn: 2 }, e, 0, false);
-  assert.ok(Math.abs(first - later * 1.6) <= 1 && later === base, `${first} i ${later}`);
+  assert.ok(Math.abs(first - later * RELIC.emboscada.mul.opener) <= 1 && later === base, `${first} i ${later}`);
   // Corona: un punt d'atac per relíquia (ella inclosa)
   assert.equal(mods('corona', 'oli', 'botes').atk, 3);
   // Moneda de l'avar: enemics amb un 20 % més de vida i el doble d'or
@@ -2330,9 +2342,9 @@ test('cada pacte fa el que diu', () => {
     assert.equal(at('colla', sd).room.spec.enemies.length, plain.room.spec.enemies.length + 3, `colla ${sd}`);
     // Campions: n'hi ha tres com a mínim
     assert.ok(at('campions', sd).room.spec.enemies.filter((e) => e.trait).length >= 3, `campions ${sd}`);
-    // Punxes: tres trampes més
+    // Punxes: les trampes del pacte
     const traps = (x) => x.room.spec.traps.length;
-    assert.equal(traps(at('punxes', sd)), traps(plain) + 3, `punxes ${sd}`);
+    assert.equal(traps(at('punxes', sd)), traps(plain) + RUN.PACTS.punxes.spikes, `punxes ${sd}`);
     // Ferro: tothom té més vida
     const iron = at('ferro', sd).room.spec.enemies;
     plain.room.spec.enemies.forEach((e, i) => assert.ok(iron[i].hp > e.hp, `ferro ${sd}`));
@@ -2871,6 +2883,68 @@ test('accessibilitat: el mode per a daltònics no parla de vermell ni de verd, i
   const o = META.normalize({ v: 1, opts: { idioma: 'xx', text: 9, daltonic: 'sí', calma: true, so: false } }).opts;
   assert.deepEqual([o.idioma, o.text, o.daltonic, o.calma, o.so], [null, 0, false, true, false]);
   assert.equal(META.normalize({ v: 1, opts: { idioma: 'en', text: 2 } }).opts.idioma, 'en');
+});
+
+// ---------- Dificultat ----------
+
+test('com més avall, més fort piquen: al Pantà i a la Brasa els grossos i els campions, i a la Geoda tothom', () => {
+  const dmg = (zone, kind, o) => {
+    const run = RUN.newRun(21, 'fanaler');
+    run.zone = zone;
+    run.step = kind === 'cap' ? RUN.ZONE_LEN - 1 : 2;
+    const s = createRoom(RUN.enterRoom(run, kind, o).spec);
+    const out = [];
+    for (let t = 0; t < 6 && s.phase === 'aim'; t++) {
+      for (const e of s.enemies) if (e.alive && e.intent.dmg) out.push([!!(ENEMIES[e.type].elite || e.trait), e.intent.dmg]);
+      s.hero.hp = s.hero.maxHp = 60;
+      launch(s, 1 + t, 0.4);
+      settle(s);
+    }
+    assert.ok(out.length, `zona ${zone}: ningú no ataca`);
+    return out;
+  };
+  const rats = { pool: [['rata', 1, 0]], count: 4 };
+  assert.ok(dmg(0, 'combat', { ...rats, champ: 'rapid' }).every(([, d]) => d === 1));
+  assert.ok(dmg(1, 'combat', { ...rats, champ: 'rapid' }).every(([big, d]) => d === (big ? 2 : 1)));
+  assert.ok(dmg(1, 'cap').every(([big, d]) => !big || d >= 2));
+  assert.ok(dmg(2, 'cap').every(([big, d]) => !big || d >= 2));
+  assert.ok(dmg(3, 'combat', rats).every(([, d]) => d >= 2));
+  // La zona que pica més fort que l'anterior ho diu en entrar-hi
+  RUN.ZONES.forEach((z, i) => {
+    const p = RUN.ZONES[i - 1];
+    assert.equal(!!z.warn, !!p && (z.hit.all > p.hit.all || z.hit.big > p.hit.big), z.id);
+  });
+});
+
+test('als caps, tret del primer i de l’amagat, els arriben reforços cada quatre torns, sense or i sense passar del límit', () => {
+  const enter = (zone, o = {}) => {
+    const run = RUN.newRun(5, 'fanaler', {}, o.level || 0);
+    run.zone = zone;
+    run.step = RUN.ZONE_LEN - 1;
+    return createRoom(RUN.enterRoom(run, o.kind || 'cap').spec);
+  };
+  assert.equal(enter(0).call, null);
+  assert.equal(enter(3, { kind: 'fons', level: RUN.MAX_LEVEL }).call, null);
+  const s = enter(3);
+  assert.deepEqual(s.call, { every: RUN.RULES.call.every, max: RUN.RULES.call.max, what: 'reflex' });
+  for (const e of s.enemies) if (!e.boss) e.alive = false;
+  let more = 0;
+  for (let t = 0; t < 16 && s.phase === 'aim'; t++) {
+    s.hero.hp = s.hero.maxHp = 90;
+    const boss = s.enemies.find((e) => e.boss);
+    boss.hp = boss.maxHp = 1e6; // que no canviï de fase
+    const n0 = s.enemies.length;
+    launch(s, 0.3 + t, 0.3);
+    settle(s);
+    const alive = s.enemies.filter((e) => e.alive).length;
+    const fresh = s.enemies.slice(n0);
+    if (fresh.length) {
+      assert.equal((s.turn - 1) % s.call.every, 0);
+      assert.ok(alive <= s.call.max && fresh.every((e) => e.poor && e.type === 'reflex'));
+      more += fresh.length;
+    }
+  }
+  assert.ok(more >= 2, `${more} reforços`);
 });
 
 console.log(`${n} proves correctes`);

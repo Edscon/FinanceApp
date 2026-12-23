@@ -9,8 +9,9 @@ import * as META from '../web/js/meta.js';
 import { HEROES, ENEMIES } from '../web/js/data.js';
 import { ZONES, RULES, MAX_LEVEL } from '../web/js/run.js';
 
-// Jugadors de referència: l'habilitat del bot (0..1) que millor s'hi assembla
-export const PLAYERS = { novell: 0.15, mitjà: 0.4, bo: 0.65, expert: 0.9 };
+// Jugadors de referència. Tots són prudents (`steady` a partida.mjs): es queden els llançaments que surten bé encara que
+// la mà tremoli una mica. L'habilitat (0..1) diu quants llançaments miren abans de triar i com els tremola la mà.
+export const PLAYERS = { novell: 0.2, mitjà: 0.5, bo: 0.8 };
 
 // Un desat amb totes les millores a una part del màxim (0..1)
 export function saveAt(frac) {
@@ -39,13 +40,16 @@ function spend(save) {
 }
 
 // Una carrera: partides seguides comprant millores i baixant a la fondària més alta que té oberta
-function career(seed, skill, cap = 60) {
+function career(seed, skill, cap = 60, steady = false) {
   const save = META.newSave();
-  const out = { firstWin: 0, all: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0 };
+  const out = { firstWin: 0, all: 0, max: 0, first: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0 };
   let level = 0;
   for (let i = 1; i <= cap; i++) {
-    const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), level });
+    const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), level, hl: META.heroLevel(save, save.hero), gentle: i === 1, steady });
     save.sparks += r.sparks;
+    save.xp[save.hero] = (save.xp[save.hero] || 0) + r.xp;
+    if (i === 1) out.first = r.zone * 6 + r.step;
+    if (!out.max && META.heroLevel(save, save.hero) >= 10) out.max = i;
     if (r.won) {
       out.wins++;
       if (!out.firstWin) out.firstWin = i;
@@ -86,8 +90,8 @@ function patchData(patch) {
 
 function work(job) {
   patchData(job.patch);
-  if (job.career) return career(job.seed, job.skill);
-  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level });
+  if (job.career) return career(job.seed, job.skill, job.cap, job.steady);
+  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level, hl: job.hl, alt: job.alt, relics: job.relics, pacts: job.pacts, gentle: job.gentle, steady: job.steady });
   return { won: r.won, zone: r.zone, step: r.step, rooms: r.rooms, sparks: r.sparks, hurt: r.hurt, turns: r.turns, byZone: r.byZone, killer: r.killer, caps: r.caps, list: r.list, problems: r.problems };
 }
 
@@ -151,20 +155,20 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
   const seed0 = +(process.argv[4] || 1);
   const t0 = Date.now();
   const cases = [];
-  const add = (name, skill, hero = 'fanaler', frac = 0, level = 0) => cases.push({ name, skill, hero, level, meta: META.metaOf(saveAt(frac)) });
-  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · sense millores`, skill);
-  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · mitges millores`, skill, 'fanaler', 0.5);
-  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · totes les millores`, skill, 'fanaler', 1);
-  for (const hero of META.HERO_IDS) add(`${hero} · mitjà`, PLAYERS['mitjà'], hero);
-  for (const hero of META.HERO_IDS) add(`${hero} · bo`, PLAYERS.bo, hero);
-  for (const level of [1, 3, 5]) for (const who of ['mitjà', 'bo', 'expert']) add(`${who} · tot · fondària ${level}`, PLAYERS[who], 'fanaler', 1, level);
+  const add = (name, skill, o = {}) => cases.push({ name, skill, hero: 'fanaler', level: 0, hl: 1, frac: 0, ...o });
+  // Els tres moments d'una partida guardada: acabada de començar, a mig camí i amb tot comprat i l'heroi al màxim
+  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · al començament`, skill);
+  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · a mig camí`, skill, { frac: 0.5, hl: 5 });
+  for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · amb tot`, skill, { frac: 1, hl: 10 });
+  for (const level of [1, 3, 5]) for (const who of ['mitjà', 'bo']) add(`${who} · tot · fondària ${level}`, PLAYERS[who], { frac: 1, hl: 10, level });
+  for (const hero of META.HERO_IDS) add(`${hero} · mitjà, a mig camí`, PLAYERS['mitjà'], { hero, frac: 0.5, hl: 5 });
   const jobs = [];
   cases.forEach((c, k) => {
-    for (let i = 0; i < N; i++) jobs.push({ k, seed: seed0 + i, skill: c.skill, hero: c.hero, meta: c.meta, level: c.level });
+    for (let i = 0; i < N; i++) jobs.push({ k, seed: seed0 + i, skill: c.skill, hero: c.hero, meta: META.metaOf(saveAt(c.frac)), level: c.level, hl: c.hl, steady: true });
   });
   const who = Object.entries(PLAYERS);
   who.forEach(([, skill], k) => {
-    for (let i = 0; i < C; i++) jobs.push({ career: true, k, seed: seed0 + i, skill });
+    for (let i = 0; i < C; i++) jobs.push({ career: true, steady: true, cap: 25, k, seed: seed0 + i, skill });
   });
   const res = await runAll(jobs);
   console.log(`${N} partides per cas, ${C} carreres per jugador, en ${((Date.now() - t0) / 1000).toFixed(0)} s\n`);
@@ -183,11 +187,11 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
         if (r.won) e.won++;
       }
     }
-    if (k % 4 === 3 && k < 20) console.log('');
+    if (k % 3 === 2) console.log('');
   });
   console.log('');
-  console.log('carreres de 60 partides seguides, comprant millores i baixant cada cop més fondo (medianes)');
-  console.log(`${'jugador'.padEnd(10)} 1a victòria   tot comprat   fondària a la partida 60   victòries   espurnes a les 10 primeres`);
+  console.log('carreres de 25 partides seguides, comprant millores i baixant cada cop més fondo (medianes)');
+  console.log(`${'jugador'.padEnd(10)} 1a victòria   tot comprat   fondària a la partida 25   victòries   espurnes a les 10 primeres`);
   who.forEach(([name], k) => {
     const cs = res.filter((_, j) => jobs[j].career && jobs[j].k === k);
     const show = (xs) => {

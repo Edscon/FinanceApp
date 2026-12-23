@@ -8,6 +8,7 @@ import * as RUN from '../web/js/run.js';
 import { RELICS } from '../web/js/relics.js';
 import { PROPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
+import { xpOf } from '../web/js/herois.js';
 import { score } from './bot.mjs';
 
 export function rng(seed) {
@@ -33,9 +34,15 @@ export function fire(s, m) {
 
 // Prova uns quants llançaments i es queda el millor; amb poca habilitat en prova pocs i apunta malament.
 // La meitat dels intents fan servir l'habilitat de l'heroi en algun moment del vol.
-export function shoot(s, R, skill) {
+// `steady`: juga com una persona que mira on caurà. Sense, el bot tria llançaments que només surten bé per un pèl i, en
+// desviar-se gens, falla: guanya molt menys que un jugador de debò.
+export function shoot(s, R, skill, steady = false) {
   const tries = Math.max(2, Math.round(3 + skill * 30));
   let top = null;
+  const all = [];
+  const wobble = steady ? 0.06 - 0.05 * skill : (1 - skill) * 0.16;
+  const slip = steady ? 0.1 : (1 - skill) * 0.25;
+  const shaky = (m) => ({ ...m, ang: m.ang + (R() - 0.5) * wobble, tap: m.tap ? Math.max(0.05, m.tap + (R() - 0.5) * slip) : 0 });
   for (let i = 0; i < tries; i++) {
     const m = { ang: R() * Math.PI * 2, p: 0.45 + R() * 0.55, tap: 0, tx: 0, ty: 0 };
     // Si a la sala hi ha fanals, un de cada tres intents hi apunta de dret, com faria qui els vol encendre
@@ -52,12 +59,25 @@ export function shoot(s, R, skill) {
     }
     const c = clone(s);
     fire(c, m);
-    const v = score(c, s.hero.hp);
+    // El prudent, si el combat s'allarga, dona més valor a picar: si no, esquivaria sempre i no acabaria mai
+    const v = score(c, s.hero.hp) + (steady ? (c.shot.dmg * s.turn) / 10 : 0);
+    if (steady) all.push({ v, m });
     if (!top || v > top.v) top = { v, m };
   }
-  const wobble = (1 - skill) * 0.16;
-  const m = top.m;
-  return { ...m, ang: m.ang + (R() - 0.5) * wobble, tap: m.tap ? Math.max(0.05, m.tap + (R() - 0.5) * (1 - skill) * 0.25) : 0 };
+  // Jugador prudent: dels millors llançaments, es queda el que surt més bé encara que la mà li tremoli una mica
+  if (steady) {
+    top = null;
+    for (const a of all.sort((x, y) => y.v - x.v).slice(0, 6)) {
+      let v = a.v;
+      for (let k = 0; k < 4; k++) {
+        const c = clone(s);
+        fire(c, shaky(a.m));
+        v += score(c, s.hero.hp) + (c.shot.dmg * s.turn) / 10;
+      }
+      if (!top || v > top.v) top = { v, m: a.m };
+    }
+  }
+  return shaky(top.m);
 }
 
 // Llançament contra un objecte (cofre, font, altar...): com al joc, l'heroi es clava en tocar-lo
@@ -96,6 +116,7 @@ function reach(s, test) {
 export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
   const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt);
+  run.gentle = !!o.gentle; // la primera partida de totes
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
   const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, byZone: RUN.ZONES.map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
@@ -123,7 +144,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     let hurt = 0;
     while (s.phase === 'aim' && s.turn <= 60) {
       const hp0 = s.hero.hp;
-      fire(s, shoot(s, R, skill));
+      fire(s, shoot(s, R, skill, o.steady));
       hurt += Math.max(0, hp0 - s.hero.hp);
       // Segon alè
       if (s.phase === 'dead' && run.revives > 0) {
@@ -132,6 +153,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       }
     }
     out.turns += s.turn;
+    run.kills += s.stats.kills;
     out.hurt += hurt;
     const z = out.byZone[run.zone];
     z.rooms++;
@@ -147,6 +169,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     if (s.phase === 'dead') break;
     if (s.phase !== 'clear') {
       out.problems.push(`sala encallada (${r.kind}, fase ${s.phase})`);
+      if (process.env.DEBUG) console.log(JSON.stringify({ seed, shape: r.spec.shape, hero: [s.hero.x, s.hero.y, s.hero.r, s.hero.atk], enemies: s.enemies.filter((e) => e.alive).map((e) => [e.type, e.trait, Math.round(e.x), Math.round(e.y), e.hp, e.maxHp, e.intent.kind]), props: s.props.filter((q) => q.alive).map((q) => [q.type, q.x, q.y, q.r]), hazards: s.hazards.length }));
       break;
     }
     // Recompenses (a les sales de repte, només si s'ha complert la condició)
@@ -264,6 +287,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   out.list = run.relics;
   out.gold = run.earned;
   out.sparks = RUN.payout({ ...run, won: out.won });
+  out.xp = xpOf({ ...run, won: out.won });
   return out;
 }
 
@@ -285,7 +309,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, meta, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, meta, steady: !!process.env.PRUDENT, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;

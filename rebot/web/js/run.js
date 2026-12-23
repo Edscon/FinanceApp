@@ -14,8 +14,8 @@ export const ZONE_LEN = 6; // sales per zona; l'última és el cap final
 export const RULES = {
   bossHeal: 2, // mig cors que recuperes en vèncer un cap final (la millora Repòs n'hi suma)
   reviveHp: 2, // mig cors amb què et torna a aixecar el Segon alè
-  levelHp: 0.3, // vida extra dels enemics per cada nivell de fondària
-  levelBigHp: 0.1, // el mateix per als elits i els caps finals (si no, els combats s'allarguen massa)
+  levelHp: 0.4, // vida extra dels enemics per cada nivell de fondària
+  levelBigHp: 0.18, // el mateix per als elits i els caps finals (si no, els combats s'allarguen massa)
   levelSparks: 0.25, // espurnes extra per cada nivell de fondària
   tough: 1.32, // vida de tots els enemics (dificultat general)
   // Ofrenes de l'altar: mig cors que s'hi deixen i sort de les relíquies que dona a triar
@@ -23,6 +23,7 @@ export const RULES = {
   blind: { price: 36, luck: 1 }, // la relíquia a cegues de la botiga
   secret: 0.2, // probabilitat que una sala de combat amagui una paret esquerdada
   crowd: 1, // enemics de més a cada sala de combat (tret de la primera de totes)
+  call: { zone: 1, every: 4, max: 4 }, // reforços dels caps: a partir de quina zona (0 = la primera), cada quants torns i fins a quants de vius
   shaped: 1, // enemics de més a les sales amb forma: entre columnes i murs hi ha més rebots i el combat és més fàcil
 };
 export const MAX_LEVEL = 5; // nivells de fondària; cada victòria obre el següent
@@ -31,11 +32,13 @@ export const levelPlus = (n) => ({ more: (n >= 2 ? 1 : 0) + (n >= 4 ? 1 : 0), es
 
 // pool: [tipus, pes, sala a partir de la qual pot sortir, màxim per sala (els que ajuden els altres: un de sol)]
 export const ZONES = [
-  { id: 'cripta', name: 'Cripta', to: 'a la Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3], ['guardia', 1, 3, 1], ['taut', 0.9, 4, 1]], elite: 'banyut', boss: 'campana', adds: 'rata', feat: { spikes: [0, 2] } },
-  { id: 'pantà', name: 'Pantà', to: 'al Pantà', theme: 'pantà', hp: 1.5, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2], ['mosquit', 1.8, 1, 3], ['trito', 1.6, 2, 3]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', feat: { bumpers: [1, 2], spikes: [0, 1] } },
-  { id: 'brasa', name: 'Brasa', to: 'a la Brasa', theme: 'brasa', hp: 2.2, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', feat: { lava: [1, 2], spikes: [0, 1] } },
+  // warn: el que es llegeix en entrar-hi si la zona pica més fort que l'anterior.
+  // hit: mig cors que treu com a mínim un atac (all: de qualsevol enemic; big: dels grossos, els caps i els campions); wide: amplada dels atacs
+  { id: 'cripta', name: 'Cripta', to: 'a la Cripta', theme: 'cripta', hp: 1, pool: [['rata', 3, 1], ['ratpenat', 2, 2], ['ull', 1.2, 3], ['guardia', 1, 3, 1], ['taut', 0.9, 4, 1]], elite: 'banyut', boss: 'campana', adds: 'rata', hit: { all: 1, big: 1, wide: 1 }, feat: { spikes: [0, 2] } },
+  { id: 'pantà', name: 'Pantà', warn: 'Grossos i campions treuen un cor', to: 'al Pantà', theme: 'pantà', hp: 1.75, pool: [['llot', 2.2, 1], ['gripau', 2, 1], ['cargol', 1.8, 1], ['bolet', 1.2, 2], ['ratpenat', 1, 2], ['mosquit', 1.8, 1, 3], ['trito', 1.6, 2, 3]], elite: 'gripau_vell', boss: 'flor', adds: 'cargol', hit: { all: 1, big: 2, wide: 1.12 }, feat: { bumpers: [1, 2], spikes: [0, 1] } },
+  { id: 'brasa', name: 'Brasa', to: 'a la Brasa', theme: 'brasa', hp: 2.8, pool: [['calavera', 2, 1], ['bomba', 2, 1], ['espinos', 1.8, 1], ['ull', 1.2, 2], ['ratpenat', 1.2, 1], ['caliu', 2, 1, 3], ['braser', 0.9, 2, 1]], elite: 'espinos_gros', boss: 'forjador', adds: 'bomba', hit: { all: 1, big: 2, wide: 1.2 }, feat: { lava: [1, 2], spikes: [0, 1] } },
   // `reflex` va sense màxim: la sala necessita algú sense límit per poder respectar els màxims dels altres (vegeu combatRoom)
-  { id: 'geoda', name: 'Geoda', to: 'a la Geoda', theme: 'geoda', hp: 2.9, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', feat: { drusa: [1, 2], spikes: [0, 1] } },
+  { id: 'geoda', name: 'Geoda', warn: 'Aquí cada cop treu un cor', to: 'a la Geoda', theme: 'geoda', hp: 4, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', hit: { all: 2, big: 2, wide: 1.3 }, feat: { drusa: [1, 2], spikes: [0, 1] } },
 ];
 
 // Tipus de sala. `hint` és el que es diu de cada porta quan s'hi apunta (curt: ha de cabre en una línia).
@@ -80,7 +83,7 @@ export const hasDeep = (run) => run.level >= MAX_LEVEL;
 export const PACTS = {
   colla: { name: 'Pacte de la colla', icon: 'hard', curse: 'Tres enemics més a cada sala de combat.', more: 3, prize: 1.5 },
   campions: { name: 'Pacte dels campions', icon: 'maleida', curse: 'A cada sala de combat hi ha tres campions segurs.', champ: 3, prize: 1.5 },
-  punxes: { name: 'Pacte de les punxes', icon: 'repte', curse: 'Tres trampes de punxes més a cada sala de combat.', spikes: 3 },
+  punxes: { name: 'Pacte de les punxes', icon: 'repte', curse: 'Quatre trampes de punxes més a cada sala de combat.', spikes: 4 },
   fosca: { name: 'Pacte de la fosca', icon: 'altar', curse: 'La línia de punteria és molt més curta.', mods: { add: { aim: -1 } } },
   ferro: { name: 'Pacte de ferro', icon: 'elite', curse: 'Tots els enemics tenen un 30 % més de vida.', hp: 1.3, prize: 1.5 },
   vidre: { name: 'Pacte de vidre', icon: 'heart', curse: 'Jugues amb un cor menys.', mods: { add: { maxHp: -2 } }, prize: 1.5 },
@@ -390,6 +393,8 @@ export function enterRoom(run, kind, o = {}) {
   const h = HEROES[run.hero];
   spec.kind = kind;
   spec.scale = hpScale(run);
+  spec.hit = zone.hit;
+  if (kind === 'cap' && !run.deep && run.zone >= RULES.call.zone) spec.call = { every: RULES.call.every, max: RULES.call.max, what: zone.adds };
   spec.start = START.slice();
   const gn = gains(run.hero, run.hl || 1);
   spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk + gn.atk, speed: h.speed, rank: gn.rank, alt: !!run.alt };

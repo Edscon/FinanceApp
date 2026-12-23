@@ -3,6 +3,7 @@
 // quants torns duren i quanta vida costen. Serveix per ajustar els caps sense jugar partides senceres.
 // Ús: node tools/caps.mjs [combats] [habilitat 0..1] [heroi] [nivell de l'heroi 1..10] [fondària 0..5]
 //   ZONA=4 fa només el cap d'aquella zona (els combats són els mateixos que sense); ZONA=5, només el cap amagat.
+//   PRUDENT=1 fa jugar el bot com una persona que mira on caurà (vegeu `steady` a partida.mjs).
 //   A la fondària més alta s'hi afegeix el cap amagat del fons. MILLORES=max posa totes les millores permanents,
 //   que és com s'hi arriba de debò.
 import { createRoom, applyMods } from '../web/js/sim.js';
@@ -49,7 +50,7 @@ fights.forEach(({ z, boss, deep }, at) => {
     const hp0 = s.hero.hp;
     let at2 = 0;
     while (s.phase === 'aim' && s.turn <= MAX_TURNS) {
-      fire(s, shoot(s, R, skill));
+      fire(s, shoot(s, R, skill, !!process.env.PRUDENT));
       if (!at2 && s.enemies.some((e) => e.boss && e.phase === 2)) at2 = s.turn;
     }
     if (s.phase === 'clear') t.won++;
