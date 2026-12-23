@@ -1,5 +1,5 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
-import { createRoom, step, launch, brake, skill, preview, applyMods, heal, DT, P } from './sim.js';
+import { createRoom, step, launch, brake, skill, preview, applyMods, heal, shift, DT, P } from './sim.js';
 import * as SIM from './sim.js';
 import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality } from './render.js';
 import * as FX from './fx.js';
@@ -36,7 +36,6 @@ const g = {
   hurtT: 0,
   combo: { n: 0, pop: 0, fade: 0 },
   label: '',
-  bossName: '',
   hint: '',
   banner: null,
   hideHero: false,
@@ -268,6 +267,8 @@ function enter(kind, test = false) {
   MESTRIA.enterRoom(run);
   const r = RUN.enterRoom(run, kind, o);
   const s = createRoom(r.spec);
+  // ?fase=2 posa el cap directament a la segona fase (a mitja vida)
+  if (test && q.get('fase') === '2') for (const e of s.enemies) if (e.boss) shift(s, e);
   s.events.length = 0;
   g.room = r;
   g.s = s;
@@ -288,7 +289,6 @@ function enter(kind, test = false) {
   g.fade = 1;
   g.iris = { x: s.hero.x, y: s.hero.y - 8 };
   g.label = run.level ? `${r.zone.name} · fondària ${run.level}` : r.zone.name;
-  g.bossName = ENEMIES[r.zone.boss].name;
   g.banner = null;
   g.told = {};
   // Consell sobre la primera cosa nova que hi hagi a la sala
@@ -588,8 +588,8 @@ function onEvent(ev) {
       } else {
         FX.splat(fx, ev.x, ev.y, 4, 60);
       }
-      const col = ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
-      FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45);
+      const col = ev.open ? PAL.gold : ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
+      if (ev.dmg > 0) FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45 + (ev.open ? 1.5 : 0));
       break;
     }
     case 'bonk':
@@ -805,6 +805,33 @@ function onEvent(ev) {
         FX.dust(fx, z.x, z.y, 16, '#8f8b96', 70);
         FX.shake(fx, 4);
         a.sqv = 12;
+      } else if (ev.kind === 'peal') {
+        // Repic: una ona per cada zona, de dins cap enfora
+        FX.zoneFlash(fx, ev.zones, PAL.ember);
+        ev.zones.forEach((z, i) => later(i * 0.08, () => FX.ring(fx, z.x, z.y, (z.r0 || 4) * 0.8, z.r1 || z.r, '#ffcf8a', 0.34, 1.8)));
+        FX.shake(fx, 4);
+        a.sqv = 11;
+      } else if (ev.kind === 'knell') {
+        // Toc de morts: omple la sala
+        FX.zoneFlash(fx, ev.zones, PAL.ember);
+        for (let i = 0; i < 5; i++) later(i * 0.07, () => FX.ring(fx, ev.x, ev.y, 10, 90 + i * 55, '#ffcf8a', 0.5, 2.6 - i * 0.4));
+        FX.shake(fx, 7);
+        freeze = Math.max(freeze, 0.1);
+        a.sqv = 14;
+      } else if (ev.kind === 'rain') {
+        // Pluja de brases: cada una cau del cel al seu cercle
+        ev.zones.forEach((z, i) => {
+          later(i * 0.04, () => {
+            FX.streak(fx, z.x + 14, z.y - 120, z.x, z.y, '#ff9a5c', 0.16);
+            FX.sparks(fx, z.x, z.y, 9, '#ffb070', 110);
+            FX.ring(fx, z.x, z.y, 3, z.r, '#ff8a4a', 0.3, 1.6);
+          });
+        });
+        FX.zoneFlash(fx, ev.zones, '#ff7a3c');
+        FX.shake(fx, 3);
+      } else if (ev.kind === 'shift') {
+        FX.ring(fx, ev.x, ev.y, 30, 6, PAL.ember, 0.4, 1.6);
+        a.sqv = 10;
       } else if (ev.kind === 'toll' || ev.kind === 'croak') {
         // Ona de so: anells que s'obren fins a la vora de la zona
         const z = ev.zones[0];
@@ -818,7 +845,7 @@ function onEvent(ev) {
         FX.zoneFlash(fx, ev.zones, '#b78ad0');
         FX.dust(fx, z.x, z.y - 4, 18, '#b9a2c8', 16 + z.r * 1.1);
         FX.ring(fx, z.x, z.y, 4, z.r, '#cdb4e0', 0.4, 1.4);
-      } else if (ev.kind === 'roots') {
+      } else if (ev.kind === 'roots' || ev.kind === 'rows') {
         FX.zoneFlash(fx, ev.zones, '#9db36a');
         for (const z of ev.zones) {
           for (let d = 16; d < z.len; d += 16) FX.dust(fx, z.x + Math.cos(z.ang) * d, z.y + Math.sin(z.ang) * d, 2, '#6f7a55', 22);
@@ -862,6 +889,49 @@ function onEvent(ev) {
       FX.sparks(fx, ev.x, ev.y, 10, PAL.bone, 130);
       FX.num(fx, ev.x, ev.y - 14, 'Punxes!', '#ff8a6a', 7);
       break;
+    case 'scald':
+      // El cap està roent: el cop ha entrat, però crema
+      FX.sparks(fx, ev.x, ev.y, 12, '#ffb070', 130);
+      FX.num(fx, ev.x, ev.y - 14, 'Crema!', '#ff9a5c', 7);
+      break;
+    case 'phase': {
+      // El cap canvia de fase: s'atura tot un instant i surt el nom nou
+      const d = ENEMIES[ev.type];
+      animOf(v, ev.id).flash = 1;
+      animOf(v, ev.id).sqv = 16;
+      FX.ring(fx, ev.x, ev.y, d.r, d.r + 70, '#ffcf8a', 0.5, 2.6);
+      later(0.1, () => FX.ring(fx, ev.x, ev.y, d.r, d.r + 110, PAL.ember, 0.6, 1.8));
+      FX.sparks(fx, ev.x, ev.y - d.r, 26, PAL.emberHot, 170);
+      FX.splat(fx, ev.x, ev.y, 16, 130, null, TAU, INK, 0.5);
+      FX.shake(fx, 7);
+      freeze = Math.max(freeze, 0.22);
+      g.banner = { text: d.phase2.name, sub: 'Segona fase', t: 0, dur: 2, color: '#ff8a6a' };
+      g.told.ward = false;
+      break;
+    }
+    case 'ward': {
+      // Mentre canvia de fase, els cops no li fan res
+      const e = s.enemies.find((o) => o.id === ev.id);
+      const r = e ? e.r : 10;
+      FX.ring(fx, ev.x, ev.y, r * 0.8, r * 1.8, PAL.steel, 0.22, 1.5);
+      FX.sparks(fx, ev.x + ev.nx * r, ev.y + ev.ny * r, 6, PAL.steel, 110);
+      if (!g.told.ward) FX.num(fx, ev.x, ev.y - r - 17, 'Protegit', PAL.steel, 6.5);
+      g.told.ward = true;
+      break;
+    }
+    case 'break': {
+      // Li han trencat el toc de morts: queda atordida
+      const e = s.enemies.find((o) => o.id === ev.id);
+      const r = e ? e.r : 10;
+      animOf(v, ev.id).flash = 1;
+      animOf(v, ev.id).sqv = -14;
+      FX.ring(fx, ev.x, ev.y, r, r + 46, PAL.gold, 0.4, 2.4);
+      FX.sparks(fx, ev.x, ev.y - r, 22, PAL.gold, 160);
+      FX.num(fx, ev.x, ev.y - r - 22, 'Trencat!', PAL.gold, 10);
+      FX.shake(fx, 5);
+      freeze = Math.max(freeze, 0.14);
+      break;
+    }
     case 'trap':
       if (ev.kind === 'punxes') {
         FX.trap(fx, ev.x, ev.y);
@@ -876,10 +946,19 @@ function onEvent(ev) {
       break;
     }
     case 'dash': {
-      tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.17, 0);
-      const n = Math.ceil(Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) / 12);
-      for (let i = 0; i <= n; i++) FX.dust(fx, ev.x0 + ((ev.x1 - ev.x0) * i) / n, ev.y0 + ((ev.y1 - ev.y0) * i) / n, 2, '#8f8b96', 18);
-      FX.shake(fx, 1.6);
+      // Amb `via`, l'envestida rebota a la paret: dos trams seguits
+      const legs = ev.via ? [[ev.x0, ev.y0, ev.via[0], ev.via[1]], [ev.via[0], ev.via[1], ev.x1, ev.y1]] : [[ev.x0, ev.y0, ev.x1, ev.y1]];
+      legs.forEach(([x0, y0, x1, y1], i) => {
+        const go = () => {
+          tween(v, ev.id, x0, y0, x1, y1, i < legs.length - 1 ? 0.19 : 0.17, 0);
+          const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 12);
+          for (let k = 0; k <= n; k++) FX.dust(fx, x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, 2, '#8f8b96', 18);
+          FX.shake(fx, 1.6);
+          if (i) FX.sparks(fx, x0, y0, 10, PAL.bone, 120);
+        };
+        if (i) later(0.17 * i, go);
+        else go();
+      });
       break;
     }
     case 'hazard':

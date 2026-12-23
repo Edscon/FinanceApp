@@ -8,7 +8,7 @@ import * as RUN from '../web/js/run.js';
 import { RELICS } from '../web/js/relics.js';
 import { score } from './bot.mjs';
 
-function rng(seed) {
+export function rng(seed) {
   let a = seed | 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -31,7 +31,7 @@ export function fire(s, m) {
 
 // Prova uns quants llançaments i es queda el millor; amb poca habilitat en prova pocs i apunta malament.
 // La meitat dels intents fan servir l'habilitat de l'heroi en algun moment del vol.
-function shoot(s, R, skill) {
+export function shoot(s, R, skill) {
   const tries = Math.max(2, Math.round(3 + skill * 30));
   let top = null;
   for (let i = 0; i < tries; i++) {

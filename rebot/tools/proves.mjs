@@ -12,7 +12,7 @@ import * as MESTRIA from '../web/js/mestria.js';
 import { SPRITES, hasPortrait } from '../web/js/art.js';
 import { RELICS, RELIC, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
 import { hasIcon } from '../web/js/icons.js';
-import { heroDmg, heal } from '../web/js/sim.js';
+import { heroDmg, heal, shift, scalding, OPEN } from '../web/js/sim.js';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
 const shoot = (s, ang, p = 1) => {
@@ -1518,6 +1518,206 @@ test('la botiga ven una relíquia a cegues que no repeteix cap de les que enseny
   // Una relíquia que no existeix no s'afegeix
   RUN.addRelic(full, 'inventada');
   assert.equal(full.relics.includes('inventada'), false);
+});
+
+// ---------- Caps amb dues fases ----------
+
+// Un cap a la sala, amb l'heroi a sota mateix i molta vida perquè les proves no depenguin dels reforços
+const bossRoom = (type, hp = 1000) => {
+  const s = room({ start: [89, 240], enemies: [{ type, x: 89, y: 60, hp, boss: true }] });
+  s.hero.hp = s.hero.maxHp = 60;
+  return [s, s.enemies[0]];
+};
+// Deixa passar un torn sense tocar el cap: un llançament curt cap a un costat
+const pass = (s) => {
+  s.events.length = 0;
+  shoot(s, s.hero.x < 89 ? 0 : Math.PI, 0.2);
+};
+// Posa l'heroi sota el cap i el llança cap amunt
+const strikeBoss = (s, e) => {
+  s.hero.x = e.x;
+  s.hero.y = Math.min(270, e.y + 90);
+  s.events.length = 0;
+  shoot(s, UP, 1);
+};
+
+test('tots els caps tenen segona fase, amb nom i dibuix propis', () => {
+  for (const z of RUN.ZONES) {
+    const p = ENEMIES[z.boss].phase2;
+    assert.ok(p && p.name && SPRITES[p.sprite], z.boss);
+    if (p.shut) assert.ok(SPRITES[p.shut], z.boss);
+    assert.ok(ENEMIES[p.adds[0]] && p.adds[1] > 0, z.boss);
+  }
+});
+
+test('a mitja vida el cap canvia de fase: el cop s’atura a la meitat, queda protegit i aquell torn no ataca', () => {
+  const [s, e] = bossRoom('campana', 100);
+  s.hero.atk = 400;
+  const first = e.intent.kind;
+  strikeBoss(s, e);
+  assert.equal(e.phase, 2);
+  assert.equal(e.hp, 50, 'un sol llançament no li treu més de la meitat');
+  assert.ok(s.events.some((x) => x.t === 'phase'));
+  const hits = s.events.filter((x) => x.t === 'hit' && x.id === e.id);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].dmg, 50);
+  // No fa l'atac que tenia anunciat: crida reforços
+  const strikes = s.events.filter((x) => x.t === 'strike' && x.id === e.id).map((x) => x.kind);
+  assert.deepEqual(strikes, ['shift']);
+  assert.notEqual(first, 'shift');
+  assert.ok(s.enemies.some((x) => x.type === 'ratpenat'), 'reforços');
+  // Quan li torna a tocar ja no està protegit i comença el segon repertori
+  assert.equal(e.ward, false);
+  assert.equal(e.intent.kind, 'peal');
+  // Mentre canvia, la resta de cops del mateix llançament no li fan res
+  const [s2, e2] = bossRoom('campana', 100);
+  shift(s2, e2);
+  s2.hero.x = e2.x;
+  s2.hero.y = e2.y + 60;
+  s2.events.length = 0;
+  launch(s2, UP, 1);
+  for (let i = 0; i < 4000 && s2.phase === 'flight' && !s2.events.some((x) => x.t === 'ward'); i++) step(s2, DT);
+  assert.ok(s2.events.some((x) => x.t === 'ward'));
+  assert.equal(e2.hp, 50);
+});
+
+test('un cap atordit rep el doble de mal', () => {
+  const dmgOf = (open) => {
+    const [s, e] = bossRoom('flor');
+    e.phase = 2;
+    e.open = open;
+    s.events.length = 0;
+    launch(s, UP, 1);
+    for (let i = 0; i < 4000 && s.phase === 'flight' && !s.events.some((x) => x.t === 'hit'); i++) step(s, DT);
+    return s.events.find((x) => x.t === 'hit').dmg;
+  };
+  assert.equal(OPEN, 2);
+  assert.equal(dmgOf(true), dmgOf(false) * OPEN);
+});
+
+test('la campana esquerdada: dos repics que es complementen i un toc de morts que arriba a tot arreu', () => {
+  const [s, e] = bossRoom('campana');
+  shift(s, e);
+  pass(s);
+  assert.equal(e.intent.kind, 'peal');
+  const a = threats(s).filter((z) => z.id === e.id);
+  pass(s);
+  assert.equal(e.intent.kind, 'peal');
+  const b = threats(s).filter((z) => z.id === e.id);
+  // On pica el primer repic no pica el segon, i a l'inrevés
+  for (const d of [10, 45, 80]) assert.notEqual(a.some((z) => inZone(z, e.x, e.y + d)), b.some((z) => inZone(z, e.x, e.y + d)), `a ${d}`);
+  pass(s);
+  assert.equal(e.intent.kind, 'knell');
+  assert.equal(e.intent.n, 2);
+  assert.equal(threats(s).filter((z) => z.id === e.id).length, 0, 'el primer torn del compte enrere encara no pica');
+  pass(s);
+  assert.equal(e.intent.n, 1);
+  const k = threats(s).find((z) => z.id === e.id);
+  for (const [x, y] of [[4, 4], [174, 283], [89, 140]]) assert.ok(inZone(k, x, y));
+  pass(s);
+  const hurt = s.events.find((x) => x.t === 'hurt' && x.src === 'campana');
+  assert.ok(hurt && hurt.dmg === 2, 'el toc de morts treu un cor');
+  assert.equal(e.intent.kind, 'rebound');
+});
+
+test('el toc de morts es trenca a cops: la campana queda atordida un torn sencer', () => {
+  const [s, e] = bossRoom('campana');
+  shift(s, e);
+  pass(s);
+  pass(s);
+  pass(s);
+  assert.equal(e.intent.kind, 'knell');
+  const need = e.intent.need;
+  assert.equal(need, Math.round(e.maxHp * 0.13));
+  s.hero.atk = need;
+  const hp = s.hero.hp;
+  strikeBoss(s, e);
+  assert.ok(s.events.some((x) => x.t === 'break'));
+  // Des que es trenca, els cops que queden del llançament ja compten el doble
+  const hits = s.events.filter((x) => x.t === 'hit' && x.id === e.id && x.src === 'hero');
+  if (hits.length > 1) assert.ok(hits[1].open);
+  assert.equal(e.intent.kind, 'open');
+  assert.equal(e.open, true);
+  assert.ok(!s.events.some((x) => x.t === 'strike' && x.kind === 'knell'));
+  assert.ok(!s.events.some((x) => x.t === 'hurt' && x.src === 'campana'), `vida ${hp} → ${s.hero.hp}`);
+  pass(s);
+  assert.equal(e.open, false);
+  assert.equal(e.intent.kind, 'rebound');
+});
+
+test('l’envestida amb rebot: dues franges, la segona surt de la paret, i la campana acaba al final', () => {
+  const [s, e] = bossRoom('campana');
+  shift(s, e);
+  e.mem.k = 4;
+  pass(s);
+  assert.equal(e.intent.kind, 'rebound');
+  const [z1, z2] = threats(s).filter((z) => z.id === e.id);
+  const ex = z1.x + Math.cos(z1.ang) * z1.len;
+  const ey = z1.y + Math.sin(z1.ang) * z1.len;
+  assert.ok(Math.hypot(ex - z2.x, ey - z2.y) < 0.01, 'la segona comença on acaba la primera');
+  assert.ok(Math.abs(Math.cos(z1.ang) - Math.cos(z2.ang)) > 0.01 || Math.abs(Math.sin(z1.ang) - Math.sin(z2.ang)) > 0.01, 'canvia de direcció');
+  const tx = z2.x + Math.cos(z2.ang) * z2.len;
+  const ty = z2.y + Math.sin(z2.ang) * z2.len;
+  pass(s);
+  const d = s.events.find((x) => x.t === 'dash' && x.id === e.id);
+  assert.ok(d && d.via, 'el salt passa pel punt de rebot');
+  assert.ok(Math.hypot(d.x1 - tx, d.y1 - ty) < 30, 'acaba prop del final de la segona franja');
+});
+
+test('la flor desclosa: files d’arrels alternes, tancada punxa i després queda oberta', () => {
+  const [s, e] = bossRoom('flor');
+  shift(s, e);
+  pass(s);
+  assert.equal(e.intent.kind, 'rows');
+  assert.equal(spiky(e), true);
+  const rows1 = threats(s).filter((z) => z.id === e.id).map((z) => z.y);
+  // Tancada: qui la toca es punxa i no li fa res
+  const hp = e.hp;
+  strikeBoss(s, e);
+  assert.ok(s.events.some((x) => x.t === 'prick'));
+  assert.equal(e.hp, hp);
+  assert.equal(e.intent.kind, 'seeds');
+  assert.equal(spiky(e), false);
+  pass(s);
+  assert.equal(e.intent.kind, 'spores');
+  pass(s);
+  assert.equal(e.intent.kind, 'open');
+  assert.equal(e.open, true);
+  pass(s);
+  assert.equal(e.intent.kind, 'rows');
+  const rows2 = threats(s).filter((z) => z.id === e.id).map((z) => z.y);
+  assert.ok(rows1.length >= 6 && rows2.length >= 6);
+  // Les files de la segona vegada cauen als passadissos que la primera deixava lliures
+  for (const y of rows2) assert.ok(rows1.every((y1) => Math.abs(y1 - y) > 15), `fila ${y}`);
+});
+
+test('el forjador roent: tocar-lo crema un cop per llançament, la pluja deixa foc i cada volta en cauen més', () => {
+  const [s, e] = bossRoom('forjador');
+  shift(s, e);
+  pass(s);
+  assert.equal(e.intent.kind, 'rain');
+  assert.equal(scalding(e), true);
+  const n1 = threats(s).filter((z) => z.id === e.id).length;
+  const hp = s.hero.hp;
+  const boss = e.hp;
+  s.hazards.length = 0;
+  strikeBoss(s, e);
+  assert.equal(s.events.filter((x) => x.t === 'scald').length, 1);
+  assert.ok(e.hp < boss, 'el cop entra igualment');
+  assert.ok(s.hero.hp <= hp - 1);
+  assert.ok(s.hazards.filter((z) => z.kind === 'foc').length >= n1 - 1, 'cada brasa deixa foc');
+  assert.equal(e.intent.kind, 'beam');
+  assert.equal(threats(s).filter((z) => z.id === e.id).length, 6);
+  pass(s);
+  assert.equal(e.intent.kind, 'slam');
+  assert.equal(scalding(e), false);
+  pass(s);
+  assert.equal(e.intent.kind, 'charge');
+  pass(s);
+  assert.equal(e.intent.kind, 'open');
+  pass(s);
+  assert.equal(e.intent.kind, 'rain');
+  assert.equal(threats(s).filter((z) => z.id === e.id).length, n1 + 1);
 });
 
 console.log(`${n} proves correctes`);

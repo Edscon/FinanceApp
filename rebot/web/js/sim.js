@@ -2,7 +2,7 @@
 // es pot clonar amb structuredClone, desar en JSON i executar fora del navegador.
 import { RW, RH } from './scene.js';
 import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP } from './data.js';
-import { aiOf } from './ai.js';
+import { aiOf, reinforce } from './ai.js';
 import { BASE_MODS } from './relics.js';
 
 export const DT = 1 / 240;
@@ -149,6 +149,9 @@ export function spawn(s, type, x, y, o = {}) {
     fly: !!d.fly,
     hot: !!d.hot,
     boss: !!o.boss,
+    phase: 1, // els caps finals en tenen dues (vegeu `shift`)
+    open: false, // atordit després del seu atac gros: rep el doble de mal
+    ward: false, // protegit mentre canvia de fase
     trait: o.trait || null, // campió: 'rapid', 'blindat' o 'explosiu'
     alive: true,
     stun: 0,
@@ -480,17 +483,46 @@ export function shielded(s, e, dmg) {
   return g ? Math.max(1, Math.round(dmg * ENEMIES[g.type].aura.armor)) : dmg;
 }
 
+// Un cap atordit rep el doble de mal, vingui d'on vingui
+export const OPEN = 2;
+// Part de la vida en què un cap canvia de fase
+export const HALF = 0.5;
+
 function hurt(s, e, dmg, src, nx = 0, ny = 0) {
   if (!e.alive) return;
+  if (e.ward) {
+    emit(s, { t: 'ward', id: e.id, x: e.x, y: e.y, nx, ny });
+    return;
+  }
   const full = dmg;
   dmg = shielded(s, e, dmg);
+  if (e.open) dmg *= OPEN;
+  // Un cap amb dues fases no perd mai més de la primera d'una sola tirada: el cop s'atura a mitja vida
+  const half = ENEMIES[e.type].phase2 && e.phase === 1 ? Math.ceil(e.maxHp * HALF) : 0;
+  if (half && e.hp - dmg <= half) dmg = Math.max(0, e.hp - half);
   e.hp -= dmg;
   e.hitAt = s.time;
   if (s.shot) s.shot.dmg += dmg;
-  emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: e.hp <= 0, guard: dmg < full });
+  emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: e.hp <= 0, guard: dmg < full, open: e.open });
   if (e.hp <= 0) return kill(s, e, src);
+  if (half && e.hp <= half) return shift(s, e);
   const ai = aiOf(ENEMIES[e.type].ai);
-  if (ai.hurt) ai.hurt(e, s, api, src);
+  if (ai.hurt) ai.hurt(e, s, api, src, dmg);
+}
+
+// Segona fase d'un cap: deixa córrer l'atac que preparava, queda protegit fins que s'acaba el torn
+// i, quan li torna a tocar, comença el seu segon repertori d'atacs.
+export function shift(s, e) {
+  if (e.phase !== 1 || !ENEMIES[e.type].phase2) return;
+  e.phase = 2;
+  e.hp = Math.min(e.hp, Math.ceil(e.maxHp * HALF));
+  e.ward = true;
+  e.open = false;
+  e.stun = 0;
+  e.mem = {};
+  // En comptes d'atacar, aquest torn crida reforços (vegeu `shift` a ai.js)
+  e.intent = { kind: 'shift', act: true };
+  emit(s, { t: 'phase', id: e.id, type: e.type, x: e.x, y: e.y });
 }
 
 function reward(s, e) {
@@ -867,7 +899,15 @@ function heroVsEnemies(s, sp) {
         sh.hits++;
         s.stats.hits++;
         addRebot(s);
+        // Roent: el cop entra, però l'heroi es crema (un cop per llançament)
+        const hot = scalding(e) && e.scald !== s.stats.shots;
+        if (hot) e.scald = s.stats.shots;
         hurt(s, e, dmg, 'hero', nx, ny);
+        if (hot) {
+          emit(s, { t: 'scald', id: e.id, x: h.x - nx * h.r, y: h.y - ny * h.r });
+          damageHero(s, 1, e.type, e);
+          if (s.phase !== 'flight') return;
+        }
         if (s.mods.echo > 0 && e.alive) hurt(s, e, Math.max(1, Math.round(dmg * s.mods.echo)), 'eco', nx, ny);
         if (s.mods.splash > 0) {
           const part = Math.max(1, Math.round(dmg * s.mods.splash));
@@ -936,6 +976,11 @@ export function spiky(e) {
   return !!e.mem.spikes && e.stun <= 0 && e.alive;
 }
 
+// Està roent ara mateix? Qui el toca li fa mal igualment, però es crema
+export function scalding(e) {
+  return !!e.mem.hot && e.stun <= 0 && e.alive;
+}
+
 function enemyPairs(s) {
   const L = s.enemies;
   for (let i = 0; i < L.length; i++) {
@@ -976,6 +1021,8 @@ function enemyPairs(s) {
 
 function endFlight(s) {
   const sh = s.shot;
+  // La protecció del canvi de fase només dura el llançament en què passa
+  for (const e of s.enemies) e.ward = false;
   emit(s, { t: 'land', x: s.hero.x, y: s.hero.y, rebots: sh.rebots, hits: sh.hits, dmg: sh.dmg, kills: sh.kills, through: sh.through });
   sweep(s);
   if (!s.enemies.length) {
@@ -1074,7 +1121,8 @@ function resolve(s, e) {
   if (h.x !== e.x) e.face = h.x > e.x ? 1 : -1;
   emit(s, { t: 'strike', id: e.id, kind: it.kind, hit, zones, x: e.x, y: e.y });
   const ai = aiOf(ENEMIES[e.type].ai);
-  if (ai.strike) ai.strike(e, s, api, hit, zones);
+  if (it.kind === 'shift') reinforce(e, s, api);
+  else if (ai.strike) ai.strike(e, s, api, hit, zones);
   if (hit) damageHero(s, it.dmg || 1, e.type, e);
 }
 
@@ -1108,7 +1156,9 @@ function moves(s) {
 function planAll(s) {
   for (const e of s.enemies) {
     if (!e.alive) continue;
+    e.ward = false;
     e.intent = aiOf(ENEMIES[e.type].ai).plan(e, s, api);
+    e.open = e.intent.kind === 'open';
     if (s.hero.x !== e.x) e.face = s.hero.x > e.x ? 1 : -1;
   }
 }

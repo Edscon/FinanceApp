@@ -92,6 +92,7 @@ export const HEROES = {
 // mass: com costa d'empènyer. gold: monedes que deixa [mín, màx].
 // armor: part del mal directe que rep (la resta rebota a la closca). bonk: multiplicador del mal d'estampar-lo.
 // slide: com llisca quan l'empenyen (menys = més lluny). hot: no li fan res el foc ni la lava. boss: nom que surt a la barra de vida.
+// phase2: a mitja vida, el cap canvia de nom, de dibuix i d'atacs (els atacs són a ai.js) i crida reforços (`adds`: quins i quants).
 export const ENEMIES = {
   rata: { name: 'Rata', sprite: 'rata', r: 6.5, mass: 0.8, hp: 20, gold: [1, 2], ai: 'rata' },
   ratpenat: { name: 'Ratpenat', sprite: 'ratpenat', r: 6, mass: 0.6, hp: 16, gold: [1, 2], ai: 'ratpenat', fly: true },
@@ -119,9 +120,9 @@ export const ENEMIES = {
   espinos_gros: { name: 'Espinós gros', sprite: 'espinos', spiky: 'espinos_fora', scale: 1.5, r: 11, mass: 4, hp: 110, gold: [6, 9], ai: 'espinos', elite: true, hot: true },
 
   // Caps finals
-  campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 130, gold: [14, 18], ai: 'campana', elite: true, sparks: 6 },
-  flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 125, gold: [16, 20], ai: 'flor', elite: true, sparks: 8, rooted: true },
-  forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 210, gold: [20, 26], ai: 'forjador', elite: true, sparks: 10, hot: true },
+  campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 155, gold: [14, 18], ai: 'campana', elite: true, sparks: 6, fem: true, phase2: { name: 'La Campana Esquerdada', sprite: 'campana2', adds: ['ratpenat', 1] } },
+  flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 125, gold: [16, 20], ai: 'flor', elite: true, sparks: 8, rooted: true, fem: true, phase2: { name: 'La Flor Desclosa', sprite: 'flor2', shut: 'flor2_tancada', adds: ['llotet', 3] } },
+  forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 240, gold: [20, 26], ai: 'forjador', elite: true, sparks: 10, hot: true, phase2: { name: 'El Forjador Roent', sprite: 'forjador2', adds: ['bomba', 2] } },
 };
 
 // Campions: enemics normals que surten amb un tret afegit, més vida i més or.

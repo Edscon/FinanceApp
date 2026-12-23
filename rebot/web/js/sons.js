@@ -2,7 +2,7 @@
 import * as A from './audio.js';
 import { ENEMIES } from './data.js';
 
-const STRIKE = { beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
+const STRIKE = { peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
 
 export function onEvent(ev, s) {
   switch (ev.t) {
@@ -78,6 +78,20 @@ export function onEvent(ev, s) {
       break;
     case 'prick':
       A.play('spikes');
+      break;
+    case 'scald':
+      A.play('flama');
+      break;
+    case 'phase':
+      A.play('quake');
+      A.buzz([40, 40, 80]);
+      break;
+    case 'ward':
+      A.play('block');
+      break;
+    case 'break':
+      A.play('smash');
+      A.buzz([30, 30, 60]);
       break;
     case 'trap':
       if (ev.kind === 'punxes') A.play('trap');

@@ -3,7 +3,7 @@ import { paintRoom, paintPit, paintLava, mist, THEMES, RW, RH, WALL, WALL_TOP } 
 import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK } from './art.js';
 import { noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS } from './data.js';
-import { threats, inZone, mult, armed, spiky, guarded, P } from './sim.js';
+import { threats, inZone, mult, armed, spiky, scalding, guarded, P } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN } from './run.js';
@@ -197,7 +197,13 @@ export function draw(v, g) {
     else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
   }
   if (live) supports(ctx, s, time);
-  if (live) for (const z of threats(s)) if (z.kind !== 'lava') zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
+  if (live) {
+    for (const z of threats(s)) {
+      if (z.kind === 'lava') continue;
+      if (z.kind === 'knell') z.src = s.enemies.find((e) => e.id === z.id);
+      zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
+    }
+  }
   for (const f of fx.zones) {
     const k = f.life / f.max;
     zonePath(ctx, f.z, 0);
@@ -648,8 +654,42 @@ function supports(ctx, s, time) {
   }
 }
 
+// El que diu la línia de sobre la barra de vida del cap: el nom o, si està en un estat especial, què vol dir
+function bossLine(boss) {
+  const d = ENEMIES[boss.type];
+  const name = boss.phase === 2 && d.phase2 ? d.phase2.name : d.name;
+  const it = boss.intent || {};
+  if (boss.ward) return [name, '#ffb59c'];
+  if (boss.open) return [`${d.fem ? 'Atordida' : 'Atordit'}: rep el doble de mal`, PAL.gold];
+  if (it.kind === 'knell') return [`Toc de morts: trenca’l a cops (${Math.min(it.need, Math.round(boss.mem.got || 0))}/${it.need})`, '#ffd9a0'];
+  if (spiky(boss)) return ['Tancada: punxa, no la toquis', '#d7efa0'];
+  if (scalding(boss)) return ['Roent: si el toques, et cremes', '#ff9a5c'];
+  return [name, '#ffb59c'];
+}
+
 function zone(ctx, z, time, boil, hot, vis) {
   const pulse = hot ? 0.5 + 0.5 * Math.sin(time * 9) : 0;
+  if (z.kind === 'knell') {
+    // Toc de morts: arriba a tota la sala. En lloc d'omplir-la de ratlles, un vel vermell i les ones que surten de la campana
+    const e = z.src;
+    ctx.save();
+    ctx.fillStyle = withAlpha(PAL.ember, (0.07 + 0.05 * Math.sin(time * 6)) * vis);
+    ctx.fillRect(0, 0, RW, RH);
+    if (e) {
+      ctx.strokeStyle = withAlpha('#ff8a5c', 0.5 * vis);
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([3.2, 2.6]);
+      for (let i = 0; i < 4; i++) {
+        const r = 24 + ((time * 26 + i * 60) % 240);
+        ctx.globalAlpha = clamp(1 - r / 264, 0, 1);
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, r, 0, TAU);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    return;
+  }
   ctx.save();
   zonePath(ctx, z, boil % BOIL);
   ctx.fillStyle = withAlpha(PAL.ember, (0.085 + pulse * 0.1) * vis);
@@ -678,7 +718,7 @@ function zone(ctx, z, time, boil, hot, vis) {
   ctx.lineWidth = hot ? 0.85 : 0.6;
   ctx.stroke();
   ctx.setLineDash([]);
-  if (z.kind === 'charge' && z.shape === 'band') {
+  if ((z.kind === 'charge' || z.kind === 'rebound') && z.shape === 'band') {
     // Envestida: unes fletxes que corren cap on anirà l'enemic
     const ux = Math.cos(z.ang);
     const uy = Math.sin(z.ang);
@@ -919,16 +959,31 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.ellipse(x, y + e.r * 0.45, e.r * 1.35, e.r * 0.68, 0, 0, TAU);
     ctx.stroke();
   }
-  drawSprite(ctx, d.spiky && spiky(e) ? d.spiky : d.sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
+  // Un cap a la segona fase té un altre dibuix; la flor, a més, un de tancada
+  const two = e.phase === 2 ? d.phase2 : null;
+  const sprite = d.spiky && spiky(e) ? d.spiky : two ? (two.shut && spiky(e) ? two.shut : two.sprite) : d.sprite;
+  // L'estat del cap es llegeix al contorn: daurat si està atordit, taronja si crema, acer mentre canvia de fase
+  const state = e.ward ? PAL.steel : e.open ? PAL.gold : scalding(e) ? '#ff7a3c' : null;
+  if (scalding(e)) {
+    // Roent: un cèrcol de calor que batega als peus
+    const k = 0.5 + 0.5 * Math.sin(time * 5);
+    ctx.strokeStyle = withAlpha('#ff8a3c', 0.45 + 0.35 * k);
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(x, y + e.r * 0.45, e.r * (1.45 + k * 0.12), e.r * (0.74 + k * 0.06), 0, 0, TAU);
+    ctx.stroke();
+  }
+  const dizzy = e.open && a.flash < 0.05;
+  drawSprite(ctx, sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: v.res,
     flip: e.face < 0,
     scale: SPR * spawn * (d.scale || 1),
     sx: 1 + a.sq * 0.28 - br,
     sy: 1 - a.sq * 0.28 + br,
     variant: (boil + e.id) % BOIL,
-    tint: '#ffffff',
-    tintA: a.flash * 0.85,
-    outline: e.trait ? TRAITS[e.trait].color : null,
+    tint: dizzy ? '#ffe9a8' : '#ffffff',
+    tintA: dizzy ? 0.14 + 0.1 * Math.sin(time * 6) : a.flash * 0.85,
+    outline: state || (e.trait ? TRAITS[e.trait].color : null),
   });
   if (e.trait) traitIcon(ctx, e.trait, x - 7, y - d.r * (d.scale || 1) * 3.3 - lift - it.hop, TRAITS[e.trait].color, time + a.ph);
   // Barra de vida (només si està ferit)
@@ -942,6 +997,46 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.fillRect(bx, by, w, 1.6);
     ctx.fillStyle = PAL.ember;
     ctx.fillRect(bx, by, w * clamp(e.hp / e.maxHp, 0, 1), 1.6);
+  }
+  if (e.intent && e.intent.kind === 'knell') {
+    // Toc de morts: els torns que falten i, a sota, quant falta per trencar-lo
+    const top = y - d.r * 3.5 - it.hop;
+    const k = 1 + 0.1 * Math.sin(time * 9);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${11 * k}px "Caveat Brush", sans-serif`;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK;
+    ctx.strokeText(e.intent.n, x, top);
+    ctx.fillStyle = e.intent.n <= 1 ? '#ff8a5c' : PAL.emberHot;
+    ctx.fillText(e.intent.n, x, top);
+    const w = 22;
+    const got = clamp((e.mem.got || 0) / e.intent.need, 0, 1);
+    ctx.fillStyle = INK;
+    ctx.fillRect(x - w / 2 - 0.7, top + 6.3, w + 1.4, 3.2);
+    ctx.fillStyle = '#3a2f22';
+    ctx.fillRect(x - w / 2, top + 7, w, 1.8);
+    ctx.fillStyle = PAL.gold;
+    ctx.fillRect(x - w / 2, top + 7, w * got, 1.8);
+    ctx.restore();
+  }
+  if (e.open) {
+    // Atordit: el doble de mal, ben a la vista
+    const top = y - d.r * 3.3 - it.hop;
+    const k = 1 + 0.1 * Math.sin(time * 7);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${9.5 * k}px "Caveat Brush", sans-serif`;
+    ctx.lineWidth = 1.9;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK;
+    ctx.strokeText('×2', x + 9, top);
+    ctx.fillStyle = PAL.gold;
+    ctx.fillText('×2', x + 9, top);
+    ctx.restore();
   }
   if (e.intent && (e.intent.kind === 'fuse' || e.intent.kind === 'brood') && e.stun <= 0) {
     // Compte enrere: la bomba fins que esclata, el taüt fins que s'obre
@@ -999,7 +1094,7 @@ function enemy(v, ctx, it, time, boil, s) {
     }
     ctx.restore();
   }
-  if (e.stun > 0) {
+  if (e.stun > 0 || e.open) {
     const top = y - d.r * 2.6 - lift;
     for (let i = 0; i < 3; i++) {
       const ang = time * 5 + (i * TAU) / 3;
@@ -1105,8 +1200,9 @@ function hud(v, g) {
   ctx.font = `500 ${11.5 * u}px "Fredoka", sans-serif`;
   const boss = s.enemies.find((e) => e.boss && e.alive);
   if (boss) {
-    ctx.fillStyle = withAlpha('#ffb59c', 0.95);
-    ctx.fillText(g.bossName || '', W / 2, cy - 9 * u);
+    const [line, col] = bossLine(boss);
+    ctx.fillStyle = withAlpha(col, 0.95);
+    ctx.fillText(line, W / 2, cy - 9 * u);
     const bw = 120 * u;
     const bh = 5 * u;
     const bx = Math.round(W / 2 - bw / 2);
@@ -1123,6 +1219,11 @@ function hud(v, g) {
     // Marques a cada quart, per llegir d'un cop d'ull quant queda
     ctx.fillStyle = withAlpha(INK, 0.55);
     for (const q of [0.25, 0.5, 0.75]) ctx.fillRect(Math.round(bx + bw * q - 0.5 * u), bby, Math.max(1, Math.round(u)), bh);
+    if (ENEMIES[boss.type].phase2 && boss.phase === 1) {
+      // A mitja vida canvia de fase: una osca que surt de la barra
+      ctx.fillStyle = '#ffd9a0';
+      ctx.fillRect(Math.round(bx + bw * 0.5 - 0.75 * u), bby - 2.5 * u, Math.max(1, Math.round(1.5 * u)), bh + 5 * u);
+    }
   } else {
     ctx.fillStyle = g.labelColor || withAlpha(PAL.pale, 0.78);
     ctx.fillText(g.label || '', W / 2, run ? cy - 8 * u : cy);

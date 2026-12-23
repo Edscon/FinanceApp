@@ -1293,9 +1293,10 @@ function braser(c, s) {
   stroke(c, [[-1, -5.9], [0.2, -5.5], [1.4, -5.9]], { w: 0.42, seed: s + 14, taper: false });
 }
 
-function campana(c, s) {
-  const bronze = '#7d6c50';
-  glow(c, 0, -6, 22, PAL.ember, 0.2);
+// `two`: la segona fase. Esquerdada de dalt a baix, amb el foc de dins que surt per l'esquerda i un tros de vora trencat.
+function campana(c, s, two = false) {
+  const bronze = two ? '#75603f' : '#7d6c50';
+  glow(c, 0, -6, two ? 25 : 22, PAL.ember, two ? 0.34 : 0.2);
   // Peus
   shape(c, oval(-5.4, 0, 3, 1.8, s + 1, 0.08, 7), { fill: PAL.shade, line: D, seed: s + 1, shade: 0.3, brush: 0 });
   shape(c, oval(5.8, 0, 3, 1.8, s + 2, 0.08, 7), { fill: PAL.shade, line: D, seed: s + 2, shade: 0.3, brush: 0 });
@@ -1314,21 +1315,35 @@ function campana(c, s) {
   stroke(c, [[-7.2, -19.6], [0, -18.6], [7.2, -19.6]], { w: 0.6, seed: s + 8, alpha: 0.8, taper: false });
   stroke(c, [[-6, -22.4], [-3, -24.2]], { w: 0.5, seed: s + 9, color: '#b7a37c', alpha: 0.7 });
   // Esquerda
-  stroke(c, [[4.2, -24.4], [3, -21.4], [4.8, -19.4], [3.8, -17.2]], { w: 0.65, seed: s + 10 });
+  if (two) {
+    // Baixa de la nansa fins a la vora, passant entre els ulls; per dins s'hi veu la brasa
+    const crack = [[4.2, -24.6], [2.6, -21.2], [4.6, -18.6], [1.2, -15.6], [-0.4, -12], [1.8, -9.2], [0.2, -6.4]];
+    glow(c, 1.6, -15, 9, PAL.ember, 0.5);
+    stroke(c, crack, { w: 2.5, seed: s + 10, taper: false });
+    stroke(c, crack, { w: 1.15, seed: s + 10, color: PAL.ember, taper: false });
+    stroke(c, crack, { w: 0.45, seed: s + 10, color: PAL.emberHot, taper: false });
+    stroke(c, [[4.6, -18.6], [7, -17.2], [7.8, -14.6]], { w: 0.7, seed: s + 14 });
+    stroke(c, [[-0.4, -12], [-3.2, -10.6]], { w: 0.6, seed: s + 15 });
+    // Tros de vora que ha saltat
+    shape(c, [[-11.4, -3.6, 1], [-9.6, -7.2, 1], [-7.4, -4.4, 1]], { fill: PAL.pit, line: D, seed: s + 16, shade: 0, light: 0, brush: 0 });
+  } else stroke(c, [[4.2, -24.4], [3, -21.4], [4.8, -19.4], [3.8, -17.2]], { w: 0.65, seed: s + 10 });
   // Ulls dins de conques fosques
   shape(c, oval(-3.4, -14, 2.4, 2.8, s + 11, 0.08, 8), { fill: PAL.pit, line: D, seed: s + 11, shade: 0, light: 0, brush: 0 });
   shape(c, oval(3.6, -14, 2.4, 2.8, s + 12, 0.08, 8), { fill: PAL.pit, line: D, seed: s + 12, shade: 0, light: 0, brush: 0 });
-  ember(c, -3.2, -13.8, 1.05, PAL.ember, { hot: PAL.emberHot, tilt: 0.4, slit: 0.7, halo: 3.6 });
-  ember(c, 3.8, -13.8, 1.05, PAL.ember, { hot: PAL.emberHot, tilt: -0.4, slit: 0.7, halo: 3.6 });
+  const eye = two ? 1.4 : 1.05;
+  ember(c, -3.2, -13.8, eye, PAL.ember, { hot: PAL.emberHot, tilt: 0.4, slit: two ? 0.5 : 0.7, halo: two ? 5 : 3.6 });
+  ember(c, 3.8, -13.8, eye, PAL.ember, { hot: PAL.emberHot, tilt: -0.4, slit: two ? 0.5 : 0.7, halo: two ? 5 : 3.6 });
   // Nansa
   const nansa = [[-2.6, -24.8], [-3, -28.6], [0, -30.4], [3, -28.6], [2.6, -24.8]];
   stroke(c, nansa, { w: 2.2, seed: s + 13, taper: false });
   stroke(c, nansa, { w: 0.9, seed: s + 13, color: '#9a876a', taper: false });
 }
 
-function flor(c, s) {
+// `mode`: 0, la de sempre · 1, desclosa (segona fase): una segona corona de pètals i el cor encès ·
+// 2, tancada: un capoll amb punxes, i només se li veuen els ulls per una escletxa
+function flor(c, s, mode = 0) {
   const stem = '#5f6f4b';
-  const head = '#74465f';
+  const head = mode ? '#7d3f5c' : '#74465f';
   // Arrels
   for (const [k, seed] of [[-1, 1], [1, 2]]) {
     stroke(c, [[k * 1.6, 0], [k * 6.4, -1], [k * 10.4, 0.6], [k * 13.4, -0.4]], { w: 1.3, seed: s + seed, color: '#3d4632' });
@@ -1341,6 +1356,46 @@ function flor(c, s) {
   stroke(c, [[3, -2.6], [8, -5.4], [12.4, -5.8]], { w: 0.4, seed: s + 8, alpha: 0.7 });
   // Tija
   shape(c, [[-3.2, 0.7], [-2.6, -5], [-3.4, -10.4], [3.4, -10.4], [2.6, -5], [3.2, 0.7], [0, 1.1]], { fill: stem, line: L, seed: s + 9, shade: 0.5, brush: 3 });
+  if (mode) {
+    // Punxes a la tija
+    for (const [x, y, k] of [[-2.8, -3.4, -1], [2.8, -5.6, 1], [-2.9, -7.8, -1]]) {
+      shape(c, [[x, y - 0.9, 1], [x + k * 2.6, y - 1.5, 1], [x, y + 0.9, 1]], { fill: PAL.bone, line: 0.35, seed: s + 40 + y, shade: 0.2, brush: 0 });
+    }
+  }
+  if (mode === 2) {
+    // Capoll tancat: tres pètals grossos plegats cap amunt
+    glow(c, 0, -17, 12, PAL.ember, 0.22);
+    for (const [k, seed] of [[-1, 50], [1, 51]]) {
+      // Punxes que surten del capoll
+      for (const [x, y, a] of [[9.2, -22, -0.5], [10.6, -16.6, 0], [9, -11.4, 0.5]]) {
+        const px = k * x;
+        const dx = k * Math.cos(a) * 4.4;
+        const dy = Math.sin(a) * 4.4;
+        shape(c, [[px - dy * 0.26, y + dx * 0.26, 1], [px + dx, y + dy, 1], [px + dy * 0.26, y - dx * 0.26, 1]], { fill: PAL.bone, line: 0.4, seed: s + seed + y, shade: 0.25, brush: 0 });
+      }
+    }
+    shape(c, [[-9.6, -9.4], [-11, -17], [-7, -25.4], [0, -30.6, 1], [7, -25.4], [11, -17], [9.6, -9.4], [0, -7.6]], { fill: head, line: L * 1.25, seed: s + 52, shade: 0.58, light: 0.2, brush: 9 });
+    shape(c, [[-9.4, -9.8], [-10.6, -17], [-6.4, -24.6], [-1.4, -28.6, 1], [-3.2, -17], [-1.2, -8.2]], { fill: '#93566f', line: L * 0.9, seed: s + 53, shade: 0.5, light: 0.15, brush: 3 });
+    shape(c, [[9.4, -9.8], [10.6, -17], [6.4, -24.6], [1.4, -28.6, 1], [3.2, -17], [1.2, -8.2]], { fill: '#a2627a', line: L * 0.9, seed: s + 54, shade: 0.5, light: 0.15, brush: 3 });
+    // L'escletxa, amb els ulls a dins
+    shape(c, [[-1.3, -9, 1], [-3, -17, 1], [0, -26.4, 1], [3, -17, 1], [1.3, -9, 1]], { fill: '#1a0d12', line: D, seed: s + 55, shade: 0, light: 0, brush: 0 });
+    ember(c, -1.1, -17.4, 0.75, PAL.ember, { hot: PAL.emberHot, slit: 0.6, halo: 3 });
+    ember(c, 1.1, -17.4, 0.75, PAL.ember, { hot: PAL.emberHot, slit: 0.6, halo: 3 });
+    return;
+  }
+  if (mode === 1) {
+    // Segona corona: pètals més llargs i més clars, per darrere dels de sempre
+    for (let i = 0; i < 8; i++) {
+      const a = 0.22 + Math.PI / 8 + (i * Math.PI * 2) / 8;
+      const cx = Math.cos(a);
+      const cy = Math.sin(a);
+      shape(
+        c,
+        [[cx * 6 - cy * 3, -18 + cy * 5.4 + cx * 3], [cx * 17.4, -18 + cy * 15.6, 1], [cx * 6 + cy * 3, -18 + cy * 5.4 - cx * 3]],
+        { fill: i % 2 ? '#c46a7e' : '#d98a8f', line: L * 0.9, seed: s + 60 + i, shade: 0.45, light: 0.2, brush: 2 },
+      );
+    }
+  }
   // Pètals al voltant del cap
   for (let i = 0; i < 8; i++) {
     const a = 0.22 + (i * Math.PI * 2) / 8;
@@ -1360,7 +1415,7 @@ function flor(c, s) {
     shape(c, oval(x, y, r, r * 0.85, s + x, 0.1, 6), { fill: '#a87c94', line: 0.3, seed: s + 21 + x, shade: 0.2, brush: 0 });
   }
   // Boca amb dents
-  glow(c, 0, -14, 9, PAL.ember, 0.35);
+  glow(c, 0, -14, mode ? 12 : 9, PAL.ember, mode ? 0.6 : 0.35);
   shape(c, [[-7, -16.6], [-3.4, -14.6], [0, -14.2], [3.4, -14.6], [7, -16.6], [5, -11.8], [0, -10], [-5, -11.8]], { fill: '#1a0d12', line: L * 0.9, seed: s + 26, shade: 0, light: 0, brush: 0 });
   for (const x of [-4.4, -2.2, 0, 2.2, 4.4]) {
     const y = -15.4 + Math.abs(x) * 0.16;
@@ -1368,24 +1423,39 @@ function flor(c, s) {
   }
   for (const x of [-2.6, 0, 2.6]) shape(c, [[x - 0.9, -11, 1], [x, -13, 1], [x + 0.9, -11, 1]], { fill: PAL.bone, line: 0.35, seed: s + 36 + x, shade: 0, brush: 0 });
   // Ulls
-  ember(c, -3.6, -20.4, 1, PAL.ember, { hot: PAL.emberHot, tilt: 0.45, slit: 0.65, halo: 3.6 });
-  ember(c, 3.6, -20.4, 1, PAL.ember, { hot: PAL.emberHot, tilt: -0.45, slit: 0.65, halo: 3.6 });
+  const eye = mode ? 1.3 : 1;
+  ember(c, -3.6, -20.4, eye, PAL.ember, { hot: PAL.emberHot, tilt: 0.45, slit: mode ? 0.5 : 0.65, halo: mode ? 4.8 : 3.6 });
+  ember(c, 3.6, -20.4, eye, PAL.ember, { hot: PAL.emberHot, tilt: -0.45, slit: mode ? 0.5 : 0.65, halo: mode ? 4.8 : 3.6 });
 }
 
-function forjador(c, s) {
-  const iron = '#4c4349';
-  glow(c, 0, -7, 24, PAL.ember, 0.28);
+// `two`: la segona fase. El ferro, roent de baix; flama a la xemeneia i el cap del martell encès.
+function forjador(c, s, two = false) {
+  const iron = two ? '#5a3a3a' : '#4c4349';
+  glow(c, 0, -7, two ? 28 : 24, PAL.ember, two ? 0.46 : 0.28);
   // Braç del fons i xemeneia
   shape(c, oval(-10.6, -7, 3.6, 5.6, s + 1, 0.07, 9), { fill: PAL.shade, line: L, seed: s + 1, shade: 0.45, brush: 2 });
   shape(c, [[-8.6, -17.6, 1], [-9.2, -25.2, 1], [-4.4, -25.6, 1], [-4.6, -18.4, 1]], { fill: PAL.slate, line: L, seed: s + 2, shade: 0.5, brush: 2 });
   stroke(c, [[-9.6, -23.4], [-4.2, -23.8]], { w: 0.7, seed: s + 3, taper: false });
-  glow(c, -6.8, -27, 6, '#ff9a5c', 0.6);
+  glow(c, -6.8, -27, two ? 9 : 6, '#ff9a5c', two ? 0.8 : 0.6);
+  if (two) {
+    // Flama que surt de la xemeneia
+    shape(c, [[-9, -25.4, 1], [-9.8, -29.4], [-7.6, -31.6], [-7.2, -35.6, 1], [-4.6, -31.4], [-3.8, -28.4], [-4.6, -25.6, 1]], { fill: PAL.ember, line: L * 0.9, seed: s + 30, shade: 0.1, light: 0.4, brush: 0 });
+    shape(c, [[-7.8, -25.8, 1], [-7.9, -28.6], [-6.8, -31.2, 1], [-5.6, -28.2], [-5.8, -25.8, 1]], { fill: '#ffd28a', line: 0, shade: 0, light: 0.3, brush: 0 });
+  }
   // Cos
   shape(
     c,
     [[-9.2, 0.5], [-10.6, -8], [-9.2, -16.2], [-5, -19.8], [5, -19.8], [9.2, -16.2], [10.6, -8], [9.2, 0.5], [4, 1.1], [0, 0.5], [-4, 1.1]],
     { fill: iron, line: L * 1.25, seed: s + 4, shade: 0.6, light: 0.18, brush: 10 },
   );
+  if (two) {
+    // El ferro es posa vermell per baix i s'esquerda
+    glow(c, 0, -2, 13, '#ff7a3c', 0.5);
+    for (const [pts, seed] of [[[[-8.6, -1.4], [-7.4, -4.6], [-8.4, -7.4]], 31], [[[8.4, -1], [7.2, -5.2], [8.6, -8.6], [7.6, -11]], 32], [[[-2, 0.2], [-1.2, -1.6]], 33]]) {
+      stroke(c, pts, { w: 1.1, seed: s + seed, color: PAL.ember, taper: false });
+      stroke(c, pts, { w: 0.4, seed: s + seed, color: PAL.emberHot, taper: false });
+    }
+  }
   // Graella amb la brasa a dins
   shape(c, [[-5.8, -2.2, 1], [-6.2, -9, 1], [6.2, -9, 1], [5.8, -2.2, 1]], { fill: PAL.ember, line: L, seed: s + 5, shade: 0.15, light: 0.5, brush: 0 });
   shape(c, [[-3.6, -3.4], [-4, -7.6], [4, -7.6], [3.6, -3.4]], { fill: '#ffd28a', line: 0, shade: 0, light: 0.4, brush: 0 });
@@ -1393,14 +1463,16 @@ function forjador(c, s) {
   // Visera
   shape(c, [[-5.4, -11.4, 1], [-4.8, -17.8], [4.8, -17.8], [5.4, -11.4, 1]], { fill: '#6a5c5e', line: L, seed: s + 10, shade: 0.5, light: 0.15, brush: 3 });
   shape(c, [[-4, -15.2, 1], [4, -15.2, 1], [3.6, -13.2, 1], [-3.6, -13.2, 1]], { fill: PAL.pit, line: D, seed: s + 11, shade: 0, light: 0, brush: 0 });
-  ember(c, -1.8, -14.2, 0.9, PAL.ember, { hot: PAL.emberHot, slit: 0.6, halo: 3.6 });
-  ember(c, 1.9, -14.2, 0.9, PAL.ember, { hot: PAL.emberHot, slit: 0.6, halo: 3.6 });
+  ember(c, -1.8, -14.2, two ? 1.15 : 0.9, PAL.ember, { hot: PAL.emberHot, slit: two ? 0.45 : 0.6, halo: two ? 4.8 : 3.6 });
+  ember(c, 1.9, -14.2, two ? 1.15 : 0.9, PAL.ember, { hot: PAL.emberHot, slit: two ? 0.45 : 0.6, halo: two ? 4.8 : 3.6 });
   // Reblons
   for (const [x, y] of [[-8.2, -13], [8.2, -13], [-8.6, -4], [8.6, -4]]) shape(c, oval(x, y, 0.7, 0.7, s + x, 0, 6), { fill: PAL.stone, line: 0.3, seed: s + 12 + x, shade: 0.2, brush: 0 });
   // Martell
   stroke(c, [[8.4, -5.2], [13.6, -12.6]], { w: 2.2, seed: s + 16, taper: false });
   stroke(c, [[8.4, -5.2], [13.6, -12.6]], { w: 0.9, seed: s + 16, color: '#a07a58', taper: false });
-  shape(c, [[9.8, -14.4, 1], [13.8, -19, 1], [18.2, -15.2, 1], [14.2, -10.6, 1]], { fill: PAL.stone, line: L * 1.1, seed: s + 17, shade: 0.5, light: 0.25, brush: 3 });
+  if (two) glow(c, 14, -14.8, 9, '#ff8a3c', 0.75);
+  shape(c, [[9.8, -14.4, 1], [13.8, -19, 1], [18.2, -15.2, 1], [14.2, -10.6, 1]], { fill: two ? '#ff8a4a' : PAL.stone, line: L * 1.1, seed: s + 17, shade: two ? 0.25 : 0.5, light: two ? 0.5 : 0.25, brush: 3 });
+  if (two) shape(c, [[11.6, -14.6, 1], [13.8, -17.2, 1], [16.4, -15, 1], [14.2, -12.4, 1]], { fill: '#ffd28a', line: 0, shade: 0, light: 0.3, brush: 0 });
   shape(c, oval(9, -4.6, 2.6, 2.4, s + 18, 0.07, 8), { fill: iron, line: L, seed: s + 18, shade: 0.4, brush: 1 });
 }
 
@@ -1687,6 +1759,11 @@ export const SPRITES = {
   campana: { draw: campana, box: [-23, -33, 46, 38] },
   flor: { draw: flor, box: [-17, -34, 34, 38] },
   forjador: { draw: forjador, box: [-25, -34, 48, 38] },
+  // Els caps a la segona fase
+  campana2: { draw: (c, s) => campana(c, s, true), box: [-23, -33, 46, 38] },
+  flor2: { draw: (c, s) => flor(c, s, 1), box: [-21, -38, 42, 42] },
+  flor2_tancada: { draw: (c, s) => flor(c, s, 2), box: [-17, -34, 34, 38] },
+  forjador2: { draw: (c, s) => forjador(c, s, true), box: [-25, -39, 48, 43] },
   bolet_salt: { draw: boletSalt, box: [-15, -21, 30, 24] },
   punxes: { draw: (c, s) => punxesDraw(c, s, 0), box: [-12, -12, 24, 22] },
   punxes_mig: { draw: (c, s) => punxesDraw(c, s, 1), box: [-12, -12, 24, 22] },

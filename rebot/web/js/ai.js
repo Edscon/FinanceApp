@@ -98,12 +98,62 @@ function summon(e, s, api, type, n, max, poor = false) {
   return made;
 }
 
+// Reforços que un cap crida quan canvia de fase
+export function reinforce(e, s, api) {
+  const a = ENEMIES[e.type].phase2.adds;
+  if (a) summon(e, s, api, a[0], a[1], 8);
+}
+
 // Foc que es queda cremant a terra
-const fire = (s, api, x, y, r = 14) => api.hazard(s, { kind: 'foc', shape: 'circle', x: clamp(x, 10, api.RW - 10), y: clamp(y, 10, api.RH - 10), r, turns: 3, dmg: 1 });
+const fire = (s, api, x, y, r = 14, turns = 3) => api.hazard(s, { kind: 'foc', shape: 'circle', x: clamp(x, 10, api.RW - 10), y: clamp(y, 10, api.RH - 10), r, turns, dmg: 1 });
 
 const alone = (e, s) => !s.enemies.some((o) => o !== e && o.alive);
 
-const enraged = (e) => e.hp < e.maxHp * 0.5;
+// Atordit: el cap no ataca i rep el doble de mal fins que li torna a tocar (vegeu OPEN a sim.js)
+const open = () => ({ kind: 'open' });
+
+// Mal que cal fer-li a la campana per trencar-li el toc de morts
+const KNELL = 0.13;
+const knellNeed = (e) => Math.max(1, Math.round(e.maxHp * KNELL));
+
+// Envestida amb rebot: va fins a la paret i surt rebotada. Dues franges; la segona comença on acaba la primera.
+function rebound(e, s, api, hw, dmg, max2 = 120) {
+  const h = s.hero;
+  const a1 = Math.atan2(h.y - e.y, h.x - e.x);
+  const reach = wallDist(e.x, e.y, a1, api);
+  const l1 = Math.max(18, reach - e.r - 1);
+  const bx = e.x + Math.cos(a1) * l1;
+  const by = e.y + Math.sin(a1) * l1;
+  // Quina paret toca: les de costat giren l'angle en horitzontal; les de dalt i de baix, en vertical
+  const ex = e.x + Math.cos(a1) * reach;
+  const side = ex < 1 || ex > api.RW - 1;
+  const a2 = side ? Math.PI - a1 : -a1;
+  const l2 = clamp(wallDist(bx, by, a2, api) - e.r - 1, 18, max2);
+  return { kind: 'rebound', dmg, zones: [band(a1, l1, hw), { shape: 'band', x: bx - e.x, y: by - e.y, ang: a2, len: l2, hw, follow: true }] };
+}
+
+// Recorre les dues franges de l'envestida amb rebot
+function dash2(e, s, api) {
+  const [z1, z2] = e.intent.zones;
+  const x0 = e.x;
+  const y0 = e.y;
+  const fit = (v, max) => clamp(v, e.r + 1, max - e.r - 1);
+  const bx = fit(x0 + z2.x, api.RW);
+  const by = fit(y0 + z2.y, api.RH);
+  const p = api.spot(s, e, fit(bx + Math.cos(z2.ang) * z2.len, api.RW), fit(by + Math.sin(z2.ang) * z2.len, api.RH));
+  if (!p) return dash(e, s, api);
+  e.x = p[0];
+  e.y = p[1];
+  api.emit(s, { t: 'dash', id: e.id, x0, y0, x1: e.x, y1: e.y, via: [bx, by] });
+}
+
+// Files d'arrels de banda a banda de la sala. `odd` tria les files senars o les parelles: una vegada unes, la següent les altres.
+const ROWS = { gap: 42, hw: 10 };
+function rows(api, odd) {
+  const zones = [];
+  for (let y = ROWS.gap / 2 + (odd ? ROWS.gap / 2 : 0); y < api.RH - 4; y += ROWS.gap) zones.push({ shape: 'band', x: 0, y, ang: 0, len: api.RW, hw: ROWS.hw });
+  return zones;
+}
 
 export const AI = {
   // Rata: salta cap a l'heroi i mossega tot el que té a prop.
@@ -345,35 +395,76 @@ export const AI = {
   // ---------- Caps finals ----------
 
   // Campana Vella: toc curt (a prop), toc llarg (lluny), crida ratpenats i envesteix.
+  // Segona fase (esquerdada): repica dos cops seguits (primer a tocar i lluny, després al mig), envesteix
+  // rebotant a la paret i queda atordida un torn.
+  // Després ve el toc de morts: un compte enrere de dos torns que acaba amb un toc que arriba a tota la sala.
+  // Només es para fent-li prou mal abans que soni: llavors s'atordeix i queda oberta un torn sencer.
   campana: {
-    move: (e, s, api) => ((e.mem.k || 0) % 4 === 0 ? approach(e, s, api, 30, 0.2) : null),
+    move: (e, s, api) => ((e.mem.k || 0) % (e.phase === 2 ? 5 : 4) === 0 ? approach(e, s, api, 30, 0.2) : null),
     plan(e, s, api) {
       e.mem.k = (e.mem.k || 0) + 1;
+      if (e.phase === 2) {
+        if (e.mem.broken) {
+          // Li han trencat el toc: un torn atordida i, després, torna a començar per l'envestida
+          e.mem.broken = false;
+          e.mem.k = 4;
+          return open();
+        }
+        const k = e.mem.k % 5;
+        if (k === 1) return { kind: 'peal', dmg: 1, zones: [circle(32), ring(62, 108)] };
+        if (k === 2) return { kind: 'peal', dmg: 1, zones: [ring(32, 62)], what: 'ratpenat', n: 1 };
+        if (k === 3) {
+          e.mem.got = 0;
+          return { kind: 'knell', n: 2, need: knellNeed(e) };
+        }
+        if (k === 4) return { kind: 'knell', n: 1, need: knellNeed(e), dmg: 2, zones: [{ shape: 'band', x: 0, y: api.RH / 2, ang: 0, len: api.RW, hw: api.RH / 2 }] };
+        return rebound(e, s, api, 13, 2);
+      }
       const k = e.mem.k % 4;
-      const big = enraged(e) ? 6 : 0;
-      if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(38 + big)] };
-      if (k === 2) return { kind: 'toll', dmg: 1, zones: [ring(38 + big, 80 + big * 2)] };
-      if (k === 3) return { kind: 'summon', act: true, what: 'ratpenat', n: enraged(e) ? 2 : 1 };
+      if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(38)] };
+      if (k === 2) return { kind: 'toll', dmg: 1, zones: [ring(38, 80)] };
+      if (k === 3) return { kind: 'summon', act: true, what: 'ratpenat', n: 1 };
       return charge(e, s, api, 12, 150, 1);
     },
     strike(e, s, api) {
       const it = e.intent;
       if (it.kind === 'charge') dash(e, s, api);
-      if (it.kind === 'summon') summon(e, s, api, it.what, it.n, 5);
+      if (it.kind === 'rebound') dash2(e, s, api);
+      if (it.what) summon(e, s, api, it.what, it.n, 5);
+    },
+    // Mentre prepara el toc de morts, el mal que rep es va sumant; si arriba al que cal, el toc es trenca
+    hurt(e, s, api, src, dmg) {
+      if (!e.intent || e.intent.kind !== 'knell') return;
+      e.mem.got = (e.mem.got || 0) + dmg;
+      if (e.mem.got < e.intent.need) return;
+      e.mem.broken = true;
+      e.intent = open();
+      e.open = true;
+      api.emit(s, { t: 'break', id: e.id, x: e.x, y: e.y });
     },
   },
 
   // Flor del Fang: arrelada, no es mou ni es pot empènyer. Arrels en ventall, llavors que es tornen llotets
   // i un núvol d'espores que t'obliga a allunyar-te.
+  // Segona fase (florida): les arrels surten per files de banda a banda de la sala, una vegada unes i la següent
+  // les altres; després llavors, un núvol d'espores més gros, i es queda oberta un torn.
   flor: {
     plan(e, s, api) {
       e.mem.k = (e.mem.k || 0) + 1;
-      const k = e.mem.k % 3;
-      const rage = enraged(e);
+      const two = e.phase === 2;
+      const k = e.mem.k % (two ? 4 : 3);
       const h = s.hero;
       const ang = Math.atan2(h.y - e.y, h.x - e.x);
+      // Mentre treu les arrels està tancada i punxa: qui la toca es fa mal i no li fa res
+      e.mem.spikes = two && k === 1;
+      if (two && k === 1) {
+        e.mem.odd = !e.mem.odd;
+        return { kind: 'rows', dmg: 1, zones: rows(api, e.mem.odd) };
+      }
+      if (two && k === 3) return { kind: 'spores', dmg: 2, zones: [circle(68)] };
+      if (two && k === 0) return open();
       if (k === 1) {
-        const n = rage ? 6 : 4;
+        const n = 4;
         const zones = [];
         for (let i = 0; i < n; i++) {
           const a = ang + (i - (n - 1) / 2) * 0.4;
@@ -384,14 +475,15 @@ export const AI = {
       if (k === 2) {
         const zones = [];
         const a0 = api.rand(s) * TAU;
-        for (let i = 0; i < (rage ? 4 : 3); i++) {
-          const a = a0 + (i * TAU) / (rage ? 4 : 3);
+        const n = two ? 4 : 3;
+        for (let i = 0; i < n; i++) {
+          const a = a0 + (i * TAU) / n;
           const r = 10 + api.rand(s) * 26;
           zones.push({ shape: 'circle', x: clamp(h.x + Math.cos(a) * r, 16, api.RW - 16), y: clamp(h.y + Math.sin(a) * r, 16, api.RH - 16), r: 13 });
         }
         return { kind: 'seeds', dmg: 1, zones };
       }
-      return { kind: 'spores', dmg: 1, zones: [circle(rage ? 58 : 48)] };
+      return { kind: 'spores', dmg: 1, zones: [circle(48)] };
     },
     strike(e, s, api, hit, zones) {
       if (e.intent.kind !== 'seeds') return;
@@ -406,22 +498,49 @@ export const AI = {
   },
 
   // Forjador: cop de martell que escampa foc, raigs en creu, envestida que deixa un rastre de foc i bombes.
+  // Segona fase (roent): pluja de brases que deixa foc on cau, sis raigs, martellada, envestida i un torn atordit.
   forjador: {
-    move: (e, s, api) => ((e.mem.k || 0) % 4 === 0 ? approach(e, s, api, 28, 0.2) : null),
+    move: (e, s, api) => ((e.mem.k || 0) % (e.phase === 2 ? 5 : 4) === 0 ? approach(e, s, api, 28, 0.2) : null),
     plan(e, s, api) {
       e.mem.k = (e.mem.k || 0) + 1;
+      if (e.phase === 2) {
+        const k = e.mem.k % 5;
+        // Mentre fa ploure brases i llança raigs està roent: tocar-lo crema
+        e.mem.hot = k === 1 || k === 2;
+        if (k === 1) {
+          // Una brasa et cau a sobre i les altres, al teu voltant. A cada volta en cauen més.
+          const h = s.hero;
+          const zones = [{ shape: 'circle', x: h.x, y: h.y, r: 15 }];
+          const a0 = api.rand(s) * TAU;
+          const n = Math.min(8, 5 + (e.mem.heat || 0));
+          e.mem.heat = (e.mem.heat || 0) + 1;
+          for (let i = 0; i < n; i++) {
+            const a = a0 + (i * TAU) / n + (api.rand(s) - 0.5) * 0.6;
+            const d = 30 + api.rand(s) * 30;
+            zones.push({ shape: 'circle', x: clamp(h.x + Math.cos(a) * d, 14, api.RW - 14), y: clamp(h.y + Math.sin(a) * d, 14, api.RH - 14), r: 15 });
+          }
+          return { kind: 'rain', dmg: 1, zones };
+        }
+        if (k === 2) {
+          e.mem.x = !e.mem.x;
+          const zones = [];
+          for (let i = 0; i < 6; i++) zones.push(band((e.mem.x ? Math.PI / 6 : 0) + (i * TAU) / 6, 420, 6));
+          return { kind: 'beam', dmg: 2, zones };
+        }
+        if (k === 3) return { kind: 'slam', dmg: 2, zones: [circle(50)] };
+        if (k === 4) return charge(e, s, api, 12, 160, 2);
+        return open();
+      }
       const k = e.mem.k % 4;
-      const rage = enraged(e);
-      if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(rage ? 46 : 40)] };
+      if (k === 1) return { kind: 'slam', dmg: 2, zones: [circle(40)] };
       if (k === 2) {
         e.mem.x = !e.mem.x;
         const zones = [];
-        const n = rage ? 6 : 4;
-        for (let i = 0; i < n; i++) zones.push(band((e.mem.x ? Math.PI / n : 0) + (i * TAU) / n, 420, 5));
+        for (let i = 0; i < 4; i++) zones.push(band((e.mem.x ? Math.PI / 4 : 0) + (i * TAU) / 4, 420, 5));
         return { kind: 'beam', dmg: 1, zones };
       }
       if (k === 3) return charge(e, s, api, 12, 160, 2);
-      return { kind: 'summon', act: true, what: 'bomba', n: rage ? 3 : 2 };
+      return { kind: 'summon', act: true, what: 'bomba', n: 2 };
     },
     strike(e, s, api, hit, zones) {
       const it = e.intent;
@@ -439,6 +558,7 @@ export const AI = {
         const len = hyp(e.x - x0, e.y - y0);
         for (let d = 14; d < len - 16; d += 27) fire(s, api, x0 + ((e.x - x0) * d) / len, y0 + ((e.y - y0) * d) / len, 12);
       } else if (it.kind === 'summon') summon(e, s, api, it.what, it.n, 6);
+      else if (it.kind === 'rain') for (const z of zones) fire(s, api, z.x, z.y, 13, 5);
     },
   },
 };
