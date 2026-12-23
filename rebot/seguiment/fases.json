@@ -155,7 +155,7 @@
      "peu": "Cada heroi amb el seu nivell i el que ve"
     },
     {
-     "fitxer": "shots/59-final-experiencia.jpg",
+     "fitxer": "shots/59-final-vidres.jpg",
      "peu": "Final de partida: experiència i pujada de nivell"
     },
     {
@@ -1234,11 +1234,8 @@
   {
    "nom": "Pantalla d’inici nova, vidres, cofres i missions",
    "versio": "0.031",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "L'inici amb l'heroi gran al mig, botons als costats i una barra a baix. I una altra manera de pujar els herois de nivell.",
-   "falta": [
-    "Passar totes les proves i lliurar-la."
-   ],
    "fet": [
     "L’escena: l’heroi gran davant de la porta del mapa triat, amb la seva llum, els companys al fons i fanals que es gronxen.",
     "A l’esquerra, Missions, Cofres i Regal; a la dreta, Fites, Còdex i Rècords. A baix, cinc apartats.",
@@ -1278,12 +1275,21 @@
   {
    "nom": "El Pou: tan avall com puguis",
    "versio": "0.032",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Un mode sense final: quatre sales i, a la cinquena, una de molt més forta. I torna a començar, més avall.",
    "inclou": [
     "Cada tram, un enemic gran o un cap diferent, amb més regles com més avall.",
     "Rècord de fondària i un cofre a cada tram nou.",
     "Es pot començar des de l'últim tram superat."
+   ],
+   "fet": [
+    "El mode ja es pot jugar: trams de quatre sales i un cap, amb llocs de tots els calabossos.",
+    "Cada cop que es baixa s’ha de signar un pacte: dos per triar, i cap opció de passar de llarg.",
+    "Cofre a cada tram, rècord de fondària i començar des de l’últim tram superat."
+   ],
+   "falta": [
+    "Fer que com més avall, costi de debò: ara, amb un heroi al màxim, hi baixa massa fàcil.",
+    "Proves i lliurament."
    ]
   },
   {
