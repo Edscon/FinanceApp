@@ -45,7 +45,7 @@ const g = {
   exiting: null,
   stock: null,
 };
-const ses = { pending: 0, shots: 0, doors: 0, skills: 0, first: true, tips: {} };
+const ses = { pending: 0, shots: 0, doors: 0, skills: 0, first: true, tips: {}, tutor: false, nudges: 0, stung: {} };
 const save = SAVE.load();
 let run = null;
 let acc = 0;
@@ -159,6 +159,10 @@ function openSettings() {
       ...(st.top > 0 ? [['Fondària més alta superada', st.top > 1 ? st.top - 1 : 'Normal']] : []),
       ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
     ],
+    onTutor: () => {
+      ses.tutor = true;
+      descend();
+    },
     onReset: () => {
       const fresh = META.newSave();
       fresh.opts = save.opts;
@@ -193,6 +197,14 @@ function openPause() {
       paused = false;
       finish(false, true);
     },
+    // Al tutorial, en comptes d'abandonar, es pot saltar: comença la partida de debò
+    onSkip: g.room && g.room.tutor ? () => {
+      paused = false;
+      run.tutor = RUN.TUTOR.length;
+      g.aim = null;
+      drag = null;
+      g.exiting = { kind: 'combat', t: 0 };
+    } : null,
   });
 }
 
@@ -238,6 +250,11 @@ function startRun() {
   paused = false;
   run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero));
   let kind = 'combat';
+  // La primera vegada (o si es demana des dels ajustos), abans de la partida hi ha el tutorial
+  if (!test && (ses.tutor || !save.tutor)) kind = 'guia';
+  ses.tutor = false;
+  // La primera partida de totes, a la fondària normal, és una mica més amable (vegeu `gentle` a run.js)
+  if (!test) run.gentle = save.stats.runs === 0 && run.level === 0;
   if (test) {
     // Paràmetres per a proves: ?zona=2&pas=3&sala=botiga&reliquies=pedra,molla&or=80&hp=3
     if (q.get('zona')) run.zone = +q.get('zona') - 1;
@@ -273,6 +290,11 @@ function enter(kind, test = false) {
   if (!test) SAVE.storeRun({ run, kind });
   MESTRIA.enterRoom(run);
   const r = RUN.enterRoom(run, kind, o);
+  // Un cop passat (o saltat) el tutorial, no torna a sortir sol
+  if (!r.tutor && run.tutor && !save.tutor) {
+    save.tutor = true;
+    SAVE.store(save);
+  }
   const s = createRoom(r.spec);
   // Per al còdex: els enemics d'aquesta sala ja s'han trobat
   for (const e of s.enemies) RUN.note(run, e.type);
@@ -302,10 +324,13 @@ function enter(kind, test = false) {
   g.pact = pact ? pact.name : '';
   g.banner = null;
   g.told = {};
+  g.stings = 0;
+  g.stung = false;
+  g.nudge = '';
   // Consell sobre la primera cosa nova que hi hagi a la sala
   g.tip = '';
   const champs = s.enemies.filter((e) => e.trait);
-  for (const t of [...(champs.length ? ['campio'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
+  for (const t of r.tutor ? [] : [...(champs.length ? ['campio'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
     const k = t.replace(/_(vell|gros)$/, '');
     if (!TIPS[k] || (ses.tips[k] || 0) >= 2) continue;
     ses.tips[k] = (ses.tips[k] || 0) + 1;
@@ -321,7 +346,12 @@ function enter(kind, test = false) {
     g.label = `${r.zone.name} · sala maleïda`;
     g.labelColor = '#c79bff';
   }
-  if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
+  if (r.tutor) {
+    const t = RUN.TUTOR[r.tutor - 1];
+    g.label = `Tutorial · ${r.tutor} de ${RUN.TUTOR.length}`;
+    g.tutorLen = RUN.TUTOR.length;
+    g.banner = { text: t.name, sub: t.sub || skillOf(s.hero).tap, t: 0, dur: 2.2, color: PAL.spirit };
+  } else if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? `${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}` : `Zona ${run.zone + 1} de ${RUN.ZONES.length}${run.level ? ` · fondària ${run.level}` : ''}`, t: 0, dur: pact ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
@@ -545,6 +575,8 @@ function onEvent(ev) {
   const h = s.hero;
   switch (ev.t) {
     case 'launch': {
+      g.stung = false;
+      g.nudge = '';
       const p = ev.power ?? 1;
       FX.dust(fx, h.x, h.y + 3, 5 + Math.round(p * 5), '#8f8b96', 22 + p * 16, ev.ang + Math.PI, 1.6);
       FX.sparks(fx, h.x, h.y, Math.round(p * 6), PAL.spirit, 60 + p * 60, ev.ang + Math.PI, 0.9);
@@ -1094,6 +1126,7 @@ function onEvent(ev) {
       FX.kick(fx, 0, 1, 1.6);
       g.hurtT = 0.5;
       freeze = Math.max(freeze, 0.09);
+      stung(ev.src);
       break;
     case 'heroFall':
       FX.ghost(fx, HEROES[h.type].ball, ev.x, ev.y + 6, { kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
@@ -1337,8 +1370,11 @@ function hintOf(s) {
     return (d && RUN.KINDS[d.kind] && RUN.KINDS[d.kind].hint) || '';
   }
   if (blocked() || g.aim || g.mode === 'camp') return '';
-  if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : s.turn <= 2 ? g.tip : '';
-  if (s.phase === 'flight') return ses.skills < 2 && ses.shots < 6 && !s.shot.used && !s.hero.braking && !s.cleared ? (s.hero.alt ? HEROES[s.hero.type].alt : HEROES[s.hero.type]).tap : '';
+  if (g.room && g.room.tutor) return tutorHint(s, g.room.tutor);
+  if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : g.nudge || (s.turn <= 2 ? g.tip : '');
+  // El gest de l'habilitat: les primeres vegades i, a les primeres partides, mentre no s'hagi fet servir mai
+  const untried = ses.skills === 0 ? ses.shots < 6 || early() : ses.skills < 2 && ses.shots < 6;
+  if (s.phase === 'flight') return untried && !s.shot.used && !s.hero.braking && !s.cleared ? skillOf(s.hero).tap : '';
   if (s.phase === 'clear') {
     const p = s.props.find((o) => PROPS[o.type].use && !o.used);
     if (p && p.type === 'cofre') return 'Llança’t contra el cofre per obrir-lo';
@@ -1348,6 +1384,42 @@ function hintOf(s) {
     return s.doors.length && ses.doors < 4 ? 'Llança’t per una porta per continuar' : '';
   }
   return '';
+}
+
+// L'habilitat que porta l'heroi (la de sempre o la variant)
+const skillOf = (h) => (h.alt ? HEROES[h.type].alt : HEROES[h.type]);
+// Les primeres partides: encara s'expliquen coses
+const early = () => save.stats.runs < 3;
+
+// La línia de consell de cada sala del tutorial
+function tutorHint(s, n) {
+  if (s.phase === 'clear') return s.doors.length ? 'Llança’t per la porta per continuar' : '';
+  const sk = skillOf(s.hero);
+  if (n === 1) {
+    if (s.phase === 'aim') return s.turn <= 1 ? 'Arrossega enrere i deixa anar' : 'Com més rebots, més fort piques';
+    return '';
+  }
+  if (n === 2) {
+    if (s.phase === 'aim') return g.stung ? 'T’han tocat: acaba el llançament fora del vermell' : 'El vermell és on picaran: no hi acabis';
+    return '';
+  }
+  if (s.phase === 'aim') return `En ple vol, toca la pantalla: ${HEROES[s.hero.type].skillName}`;
+  if (s.phase === 'flight') return !s.shot.used && !s.hero.braking && !s.cleared ? sk.tap : '';
+  return '';
+}
+
+// L'heroi ha rebut mal: a les primeres partides, si es repeteix, es recorda com evitar-ho
+function stung(src) {
+  g.stung = true;
+  g.stings = (g.stings || 0) + 1;
+  if ((g.room && g.room.tutor) || !early() || ses.nudges >= 4) return;
+  const k = String(src || '').replace(/_(vell|gros)$/, '');
+  ses.stung[k] = (ses.stung[k] || 0) + 1;
+  // El mateix enemic t'ha tocat tres cops: es torna a dir què fa. Dos cops a la mateixa sala: es recorda què vol dir el vermell
+  const text = ses.stung[k] === 3 && TIPS[k] ? TIPS[k] : g.stings === 2 ? 'El vermell és on picaran: acaba el llançament a fora' : '';
+  if (!text) return;
+  g.nudge = text;
+  ses.nudges++;
 }
 
 let emberT = 0;
@@ -1538,6 +1610,9 @@ async function boot() {
   // ?nivell=6 posa l'heroi triat a aquest nivell; ?exp=120 li dona aquesta experiència
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
   if (q.get('exp')) save.xp[save.hero] = +q.get('exp');
+  // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar
+  if (q.get('tutorial') === 'no') save.tutor = true;
+  if (q.get('tutorial') === 'si') save.tutor = false;
   // ?codex=mig (o ple) omple el còdex i les estadístiques; ?panell=codex l'obre en arribar al campament
   if (q.get('codex')) CODEX.fillDex(save, q.get('codex'));
   if (q.get('fondaria')) {

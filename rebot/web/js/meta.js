@@ -26,7 +26,7 @@ export function newSave() {
   // xp: experiència de cada heroi (el seu nivell propi)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // dex: enemics trobats (amb els vençuts de cada un) i relíquies agafades; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true } };
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -51,6 +51,8 @@ export function normalize(raw) {
     }
     if (raw.alt && raw.alt[id] === true && stateOf(id, s.reptes[id]).open) s.alt[id] = true;
   }
+  // Qui ja ha jugat alguna partida no torna a passar pel tutorial
+  s.tutor = raw.tutor === true || num(raw.stats && raw.stats.runs) > 0;
   s.dex = normalizeDex(raw.dex);
   for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
   s.depth = Math.min(MAX_LEVEL, num(raw.depth));

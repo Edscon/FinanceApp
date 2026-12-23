@@ -657,6 +657,9 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .ajustos .fila { min-height: calc(var(--u) * 34); }
 .ajustos .versio { margin: calc(var(--u) * 2) 0 0; text-align: center; font-size: calc(var(--u) * 10.5); color: #6b665f; }
 .fila.commuta { width: 100%; cursor: pointer; color: var(--text); font-size: calc(var(--u) * 16); }
+.fila.enllac { width: 100%; cursor: pointer; color: var(--text); font-size: calc(var(--u) * 16); }
+.fila.enllac b { font-family: 'Fredoka', sans-serif; font-size: calc(var(--u) * 13); font-weight: 500; color: var(--esperit); }
+.fila.enllac:active b { opacity: 0.6; }
 .interruptor {
   position: relative;
   flex: none;

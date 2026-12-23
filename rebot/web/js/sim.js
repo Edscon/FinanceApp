@@ -65,6 +65,7 @@ export function createRoom(spec) {
     shield: 0,
     extra: 0,
     vampN: spec.vampN || 0,
+    safe: !!spec.safe, // sala de tutorial: l'heroi no hi pot caure
     doors: (spec.doors || []).map((d, i) => ({ id: i, ...d })),
     cleared: false,
     exit: -1,
@@ -708,7 +709,7 @@ function damageHero(s, dmg, src, by = null) {
     s.frail--;
     dmg += 1;
   }
-  h.hp = Math.max(0, h.hp - dmg);
+  h.hp = Math.max(s.safe ? 1 : 0, h.hp - dmg);
   s.stats.hurt += dmg;
   emit(s, { t: 'hurt', dmg, hp: h.hp, src, x: h.x, y: h.y });
   if (h.hp <= 0) {

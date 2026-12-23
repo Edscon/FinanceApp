@@ -13,7 +13,9 @@ const outDir = process.env.REBOT_OUT || path.join(__dirname, '..', 'seguiment', 
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
-  await page.goto(base + 'index.html' + (query ? '?' + query : ''));
+  // Els recorreguts donen el tutorial per fet, tret dels que el demanen (?tutorial=si)
+  const full = /(^|&)tutorial=/.test(query) ? query : `${query}${query ? '&' : ''}tutorial=no`;
+  await page.goto(base + 'index.html?' + full);
   await page.waitForFunction(() => window.rebot && window.rebot.g.s, null, { timeout: 15000 }).catch(() => errors.push('el joc no ha arrencat'));
   const shot = async (name, opts = {}) => {
     const file = path.join(outDir, name);

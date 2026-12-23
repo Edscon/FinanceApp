@@ -51,7 +51,18 @@ export const KINDS = {
   cap: { name: 'Cap final', icon: 'cap', hint: 'El guardià de la zona.' },
   fons: { name: 'El fons', icon: 'cap', hint: 'Encara hi ha algú més avall.' },
   next: { name: 'Baixada', icon: 'next' },
+  guia: { name: 'Tutorial', icon: 'next', hint: 'El pas següent.' },
 };
+
+// ---------- Tutorial ----------
+// Tres sales fixes abans de la primera partida: llançar, llegir els avisos i fer servir l'habilitat.
+// No compten com a sales de la zona, no s'hi pot morir i en acabar comença la partida de debò, amb tots els cors.
+// `sub: null` vol dir que el subtítol és el gest de l'habilitat de l'heroi.
+export const TUTOR = [
+  { name: 'Llança’t', sub: 'Arrossega enrere i deixa anar', enemies: [['rata', 58, 92], ['rata', 122, 132]] },
+  { name: 'Els avisos', sub: 'El vermell és on picaran', enemies: [['ull', RW / 2, 118], ['rata', 46, 64]] },
+  { name: 'L’habilitat', sub: null, enemies: [['rata', 50, 84], ['rata', 128, 84], ['rata', RW / 2, 150], ['guardia', RW / 2, 104]] },
+];
 
 // ---------- El fons ----------
 // A la fondària més alta, després de l'últim cap hi ha una sala més: el fons, amb el cap amagat i tres fanals.
@@ -311,7 +322,16 @@ export function enterRoom(run, kind, o = {}) {
     run.pact = null;
     kind = 'cap';
   }
-  run.step++;
+  const guide = kind === 'guia';
+  if (guide) {
+    run.tutor = (run.tutor || 0) + 1;
+    run.hp = maxHpOf(run);
+  } else {
+    // En sortir del tutorial, la partida comença amb tots els cors
+    if (run.tutor && !run.taught) run.hp = maxHpOf(run);
+    if (run.tutor) run.taught = true;
+    run.step++;
+  }
   run.rooms++;
   run.kind = kind;
   if (kind === 'cofre' || kind === 'botiga' || kind === 'font') run.last = kind;
@@ -323,14 +343,24 @@ export function enterRoom(run, kind, o = {}) {
   const feat = {};
   for (const k in zone.feat) feat[k] = zone.feat[k][0] + ((seed >>> (k.length + 1)) % (zone.feat[k][1] - zone.feat[k][0] + 1));
   let spec;
+  if (guide) {
+    const t = TUTOR[Math.min(TUTOR.length, run.tutor) - 1];
+    spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: 0 });
+    spec.enemies = t.enemies.map(([type, x, y]) => ({ type, x, y, hp: ENEMIES[type].hp }));
+    spec.safe = true;
+  }
   const fight = kind === 'combat' || kind === 'hard' || kind === 'repte' || kind === 'maleida' || kind === 'altar';
-  if (fight) {
+  if (guide) {
+    // la sala ja està feta
+  } else if (fight) {
     const more = levelPlus(run.level).more + ((pactOf(run) || {}).more || 0);
     // La sala de l'altar és sempre oberta: l'altar ja ocupa el mig
     const shape = o.shape || (kind === 'altar' ? 'oberta' : shapeOf(run, seed));
     run.shape = shape;
     const crowd = (run.zone === 0 && run.step === 1 ? 0 : RULES.crowd) + (shape === 'oberta' ? 0 : RULES.shaped);
-    const count = o.count || Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + run.zone + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd);
+    // `run.gentle` (la primera partida de totes): un enemic menys a cada sala de la primera zona
+    const ease = run.gentle && run.zone === 0 ? 1 : 0;
+    const count = o.count || Math.max(2, Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + run.zone + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd) - ease);
     if (run.zone === 0 && run.step === 1) feat.spikes = 0;
     feat.spikes = (feat.spikes || 0) + ((pactOf(run) || {}).spikes || 0);
     // Les sales amb forma ja porten les seves pedres: de soltes, cap o una
@@ -342,7 +372,7 @@ export function enterRoom(run, kind, o = {}) {
       // Al fons només hi ha el cap i tres fanals apagats
       spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: 0, keepTop: true });
       for (const [x, y] of DEEP.lamps) spec.props.push({ type: 'fanal', x, y });
-    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort, pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
+    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
     const type = run.deep ? DEEP.boss : boss ? zone.boss : zone.elite;
     spec.enemies.unshift({ type, x: RW / 2, y: 46, hp: scaled(type, run, true), boss });
     spec.boss = boss ? type : null;
@@ -353,7 +383,7 @@ export function enterRoom(run, kind, o = {}) {
     if (kind === 'botiga') spec.props.push({ type: 'mercader', x: RW / 2, y: RH * 0.36 });
   }
   // A la sala maleïda, tots els enemics que poden ho són
-  if (fight) champions(run, spec, seed, o.champ || (kind === 'maleida' ? 'maleida' : null), (pactOf(run) || {}).champ || 0);
+  if (fight && !(run.gentle && run.zone === 0)) champions(run, spec, seed, o.champ || (kind === 'maleida' ? 'maleida' : null), (pactOf(run) || {}).champ || 0);
   if (kind === 'repte') spec.challenge = challengeFor(run, spec, o.challenge === 'net' ? 1 : o.challenge === 'torns' ? 0 : seed);
   for (const e of spec.enemies) if (!e.hp) e.hp = Math.round(scaled(e.type, run) * (e.trait ? CHAMP.hp : 1));
   const h = HEROES[run.hero];
@@ -366,8 +396,8 @@ export function enterRoom(run, kind, o = {}) {
   spec.vampN = run.vampN;
   // La partida s'acaba amb l'últim cap; a la fondària més alta, amb el cap amagat del fons
   const last = run.zone === ZONES.length - 1 && kind === 'cap' && (run.deep || !hasDeep(run));
-  spec.doors = last ? [] : doorSlots(nextDoors(run));
-  return { spec, seed, zone: run.deep ? { ...zone, name: DEEP.name, theme: DEEP.theme } : zone, kind, last, boss: spec.boss || null, deep: !!run.deep };
+  spec.doors = last ? [] : doorSlots(guide ? [run.tutor < TUTOR.length ? 'guia' : 'combat'] : nextDoors(run));
+  return { spec, seed, zone: run.deep ? { ...zone, name: DEEP.name, theme: DEEP.theme } : zone, kind, last, boss: spec.boss || null, deep: !!run.deep, tutor: guide ? run.tutor : 0 };
 }
 
 // Ofrenes que es poden fer a l'altar amb la vida que es té (mai no es pot quedar a zero)

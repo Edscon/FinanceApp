@@ -2696,4 +2696,89 @@ test('les millores noves: la butxaca dona una relíquia comuna per començar i e
   a.forEach((it, i) => assert.ok(Math.abs(b[i].price - it.price * 0.8) <= 1, `${it.price} → ${b[i].price}`));
 });
 
+// ---------- Tutorial i primera partida ----------
+
+test('el tutorial: tres sales fixes abans de la partida, sense comptar com a sales de la zona i sense poder-hi caure', () => {
+  assert.equal(RUN.TUTOR.length, 3);
+  const run = RUN.newRun(21, 'fanaler');
+  assert.ok(RUN.validRun(run, 'guia'));
+  const rooms = [];
+  for (let i = 1; i <= 3; i++) {
+    run.hp = 2; // arriba tocat: cada sala del tutorial el torna a omplir
+    const r = RUN.enterRoom(run, 'guia');
+    rooms.push(r);
+    assert.equal(r.tutor, i);
+    assert.equal(r.kind, 'guia');
+    assert.equal(run.step, 0, 'el tutorial no avança la zona');
+    assert.equal(run.zone, 0);
+    assert.equal(r.spec.safe, true);
+    assert.equal(r.spec.hero.hp, RUN.maxHpOf(run));
+    assert.deepEqual(r.spec.doors.map((d) => d.kind), [i < 3 ? 'guia' : 'combat']);
+    assert.deepEqual(r.spec.enemies.map((e) => e.type), RUN.TUTOR[i - 1].enemies.map((e) => e[0]));
+    assert.ok(r.spec.enemies.every((e) => !e.trait && e.hp === ENEMIES[e.type].hp));
+    assert.equal(r.spec.props.length, 0);
+    assert.equal(RUN.rewardOf(run, 'guia'), null);
+    // La partida a mitges es pot reprendre a la mateixa sala
+    assert.ok(RUN.validRun(JSON.parse(JSON.stringify(run)), i < 3 ? 'guia' : 'combat'));
+  }
+  // La segona sala ensenya un avís: l'ull marca una banda abans de disparar
+  const s2 = createRoom(rooms[1].spec);
+  assert.ok(threats(s2).some((z) => z.shape === 'band'), 'l’ull ha d’avisar amb una banda');
+  // A dins no s'hi pot caure: el mal deixa l'heroi amb mig cor
+  const eye = s2.enemies.find((e) => e.type === 'ull');
+  s2.hero.hp = 1;
+  const z = eye.intent.zones[0];
+  s2.hero.x = eye.x + Math.cos(z.ang) * 40;
+  s2.hero.y = eye.y + Math.sin(z.ang) * 40;
+  launch(s2, z.ang, 0.05);
+  settle(s2);
+  assert.equal(s2.hero.hp, 1);
+  assert.ok(s2.stats.hurt > 0, 'l’ull l’ha d’haver tocat');
+  assert.notEqual(s2.phase, 'dead');
+  // Fora del tutorial, el mateix cop el fa caure
+  const real = createRoom({ ...rooms[1].spec, safe: false });
+  const eye2 = real.enemies.find((e) => e.type === 'ull');
+  real.hero.hp = 1;
+  const z2 = eye2.intent.zones[0];
+  real.hero.x = eye2.x + Math.cos(z2.ang) * 40;
+  real.hero.y = eye2.y + Math.sin(z2.ang) * 40;
+  launch(real, z2.ang, 0.05);
+  settle(real);
+  assert.equal(real.phase, 'dead');
+  // En sortir, comença la partida de debò: primera sala de la zona, amb tots els cors
+  run.hp = 1;
+  const first = RUN.enterRoom(run, 'combat');
+  assert.equal(first.tutor, 0);
+  assert.equal(run.step, 1);
+  assert.equal(first.spec.hero.hp, RUN.maxHpOf(run));
+  assert.ok(!first.spec.safe);
+  // Els cors només es tornen a omplir un cop
+  run.hp = 3;
+  assert.equal(RUN.enterRoom(run, 'combat').spec.hero.hp, 3);
+});
+
+test('la primera partida és més amable només a la primera zona; el desat recorda el tutorial', () => {
+  const count = (gentle, zone, step, kind = 'combat') => {
+    const run = RUN.newRun(33, 'fanaler');
+    run.gentle = gentle;
+    run.zone = zone;
+    run.step = step - 1;
+    return RUN.enterRoom(run, kind).spec.enemies.length;
+  };
+  for (const step of [1, 2, 3, 4]) assert.equal(count(true, 0, step), Math.max(2, count(false, 0, step) - 1), `sala ${step}`);
+  assert.equal(count(true, 0, 5, 'cap'), count(false, 0, 5, 'cap') - 1, 'el primer cap porta un acompanyant menys');
+  assert.equal(count(true, 1, 2), count(false, 1, 2), 'a partir de la segona zona, tot igual');
+  // Sense campions a la primera zona de la primera partida
+  const run = RUN.newRun(8, 'fanaler');
+  run.gentle = true;
+  run.step = 4;
+  assert.ok(RUN.enterRoom(run, 'maleida').spec.enemies.every((e) => !e.trait));
+  // El desat: nou, tutorial per fer; amb partides jugades (desats d'abans), fet
+  assert.equal(META.newSave().tutor, false);
+  assert.equal(META.normalize({ sparks: 3 }).tutor, false);
+  assert.equal(META.normalize({ stats: { runs: 4 } }).tutor, true);
+  assert.equal(META.normalize({ tutor: true }).tutor, true);
+  assert.equal(META.normalize({ tutor: 'si' }).tutor, false);
+});
+
 console.log(`${n} proves correctes`);

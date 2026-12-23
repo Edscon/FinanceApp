@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.018",
+ "versio": "0.019",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -822,30 +822,64 @@
   {
    "nom": "Primera partida i tutorial",
    "versio": "0.019",
-   "estat": "en_curs",
-   "resum": "Que algú que no ha jugat mai ho entengui sense llegir.",
+   "estat": "fet",
+   "resum": "Que algú que no ha jugat mai ho entengui jugant: tres sales de tutorial abans de la primera partida, i consells només quan fan falta.",
    "fet": [
-    "El campament ja ensenya el gest amb una mà que arrossega l'heroi mentre no has fet cap llançament.",
-    "Cada enemic nou porta un consell d'una línia les dues primeres vegades que el trobes.",
-    "El còdex explica què fa cada enemic un cop l'has trobat."
+    "Tutorial jugable de tres sales la primera vegada que baixes. Sala 1, «Llança't»: dues rates i el gest d'arrossegar i deixar anar. Sala 2, «Els avisos»: un ull que marca en vermell on dispararà. Sala 3, «L'habilitat»: un guardià amb tres rates i el gest de tocar la pantalla en ple vol.",
+    "Res no tapa el joc: cada sala s'explica amb el seu títol en entrar i amb una línia de consell a sota que canvia segons el que fas (abans de llançar, després de rebre un cop, amb la sala neta).",
+    "Al tutorial no s'hi pot caure: per molt que et toquin, sempre et queda mig cor. En acabar, comença la partida de debò a la primera sala de la Cripta, amb tots els cors.",
+    "A dalt hi diu «Tutorial · 1 de 3» i el camí ensenya tres punts en comptes de les sales de la zona.",
+    "Es pot saltar des de la pausa («Salta el tutorial») i repetir des dels ajustos del campament («Tutorial · Repeteix»). Si tanques el joc a mig tutorial, es reprèn a la mateixa sala.",
+    "Qui ja tenia partides jugades no el veu: el desat antic el dona per fet.",
+    "Consells que surten només quan fan falta, a les tres primeres partides: si reps dos cops a la mateixa sala, es recorda què vol dir el vermell; si el mateix enemic et toca tres vegades, es torna a dir què fa; i el gest de l'habilitat continua sortint en ple vol mentre no l'hagis fet servir mai.",
+    "La primera partida de totes és una mica més amable: un enemic menys a cada sala de la Cripta i un acompanyant menys al primer cap. De la segona zona endavant i a totes les partides següents, res no canvia.",
+    "Proves: 2 proves de regles noves (82 en total) i 6 recorreguts nous al navegador, també a 360×640."
    ],
-   "falta": [
-    "Tutorial jugable de tres sales la primera vegada: llançar i rebotar, llegir l'avís d'un atac i sortir-ne, i fer servir l'habilitat.",
-    "Consells que surten només quan fan falta: si reps el mateix atac diverses vegades, si no fas servir l'habilitat, si acabes el torn dins d'una zona marcada.",
-    "Primera partida una mica més amable, sense tocar la dificultat de les següents.",
-    "Poder repetir el tutorial des dels ajustos.",
-    "Proves de regles i recorreguts al navegador."
+   "captures": [
+    {
+     "fitxer": "shots/153-tutorial-llanca.jpg",
+     "peu": "Tutorial, sala 1: llançar"
+    },
+    {
+     "fitxer": "shots/154-tutorial-avisos.jpg",
+     "peu": "Sala 2: el vermell és on picaran"
+    },
+    {
+     "fitxer": "shots/155-tutorial-habilitat.jpg",
+     "peu": "Sala 3: l'habilitat, en ple vol"
+    },
+    {
+     "fitxer": "shots/156-primera-sala.jpg",
+     "peu": "I comença la partida de debò, una mica més amable"
+    },
+    {
+     "fitxer": "shots/157-tutorial-salta.jpg",
+     "peu": "Es pot saltar des de la pausa"
+    },
+    {
+     "fitxer": "shots/158-ajustos-tutorial.jpg",
+     "peu": "I repetir des dels ajustos"
+    },
+    {
+     "fitxer": "shots/159-consell-vermell.jpg",
+     "peu": "Consell que surt només després de rebre dos cops"
+    }
    ]
   },
   {
    "nom": "So i música",
    "versio": "0.020",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Una banda sonora pròpia per a cada zona i efectes amb més cos.",
-   "inclou": [
-    "Música per zona i per cap final.",
-    "Efectes que canvien amb la força del cop.",
-    "So d'ambient a cada zona."
+   "fet": [
+    "El joc ja té música generada per a cada zona, per al campament i per al fons, i efectes per als cops, els atacs i els menús."
+   ],
+   "falta": [
+    "Música per zona amb més caràcter, i una variació pròpia quan hi ha el cap final.",
+    "Efectes que canvien amb la força del cop i amb la ratxa de rebots.",
+    "So d'ambient a cada zona (gotes a la Cripta, granotes al Pantà, brases, cristalls).",
+    "Repàs del volum de tot plegat perquè res no tapi res.",
+    "Proves i recorreguts al navegador."
    ]
   },
   {
@@ -937,7 +971,8 @@
      "Apagallums: una entrada pròpia (la sala s'enfosqueix i s'encén la corona) i que la perxa es mogui quan ofega un fanal.",
      "El fons: que la sala tingui detalls propis (fanals trencats per terra, cera, cadenes) i que la claror dels fanals faci ombres llargues.",
      "Còdex: una fitxa gran en tocar un enemic, amb el dibuix a mida gran, la vida i els atacs dibuixats com a la sala.",
-     "Còdex: que la silueta dels enemics no trobats sigui un dibuix a tinta amb un interrogant, i no només una ombra plana."
+     "Còdex: que la silueta dels enemics no trobats sigui un dibuix a tinta amb un interrogant, i no només una ombra plana.",
+     "Tutorial: un ninot d'entrenament dibuixat expressament per a la primera sala, en comptes de rates, i una mà que ensenyi el gest de tocar la pantalla a la tercera."
     ]
    },
    {
@@ -948,6 +983,18 @@
      "Joc força més difícil. Ara és massa fàcil: enemics que pressionin més i menys marge per equivocar-se.",
      "Un segon mode, diferent del principal: per exemple, sales amb molts més enemics alhora.",
      "La «fondària» (tornar a baixar amb enemics més forts i més premi) funciona, però no acaba d'encaixar: els calabossos l'han de substituir o absorbir."
+    ]
+   },
+   {
+    "titol": "Millores del personatge que es combinen (encàrrec teu)",
+    "items": [
+     "Repassar totes les millores del personatge, una per una (millores permanents, nivells d'heroi, mestria i relíquies): quines tenen sentit, quines sobren i quines cal canviar.",
+     "Millores que es combinen: quan dues o més arriben a un nivell concret, es fonen en una de més poderosa, amb nom i efecte propis.",
+     "Que el mateix passi en pujar de nivell: si diverses millores de l'heroi coincideixen a un cert nivell, en surt una de combinada.",
+     "Exemple teu: uns orbes que giren al voltant de l'heroi i piquen els enemics quan et quedes quiet, en comptes de quan et mous. Encaixa amb el torn dels enemics: l'heroi quiet també fa mal.",
+     "Primeres parelles a provar: atac i ratxa de rebots (els rebots carreguen els orbes), vida i repòs (curar-se fa un escut), punteria i sort (el primer cop de cada sala és crític).",
+     "Que es vegi abans de comprar: cada millora ha de dir amb quina es combina i a quin nivell, i la combinada ha de tenir el seu dibuix al campament i sobre l'heroi.",
+     "Entra al pla següent com una fase pròpia, juntament amb els calabossos i la dificultat."
     ]
    },
    {
@@ -1012,7 +1059,10 @@
      "Repte diari: la mateixa partida per a tothom cada dia. Es decidirà amb el segon mode del pla següent.",
      "Fites: en total donen 1.140 espurnes. Cal mirar-ho a la fase d'equilibri, perquè el joc ja et sembla massa fàcil.",
      "Còdex: fitxes dels herois i de les variants, i un apartat amb els pactes complerts.",
-     "Fites de mestria: vèncer un cap sense rebre mal, o acabar una partida amb un pacte a cada zona."
+     "Fites de mestria: vèncer un cap sense rebre mal, o acabar una partida amb un pacte a cada zona.",
+     "Tutorial: fer que la tercera sala no s'obri fins que hagis fet servir l'habilitat un cop. Ara només ho recomana.",
+     "Tutorial per a cada heroi nou: una sala curta la primera vegada que el tries, per provar-ne l'habilitat.",
+     "Primera partida: mesurar amb bots quant ajuda l'enemic de menys, i si cal, treure-ho quan pugi la dificultat general."
     ]
    },
    {
@@ -1031,7 +1081,8 @@
      "Un segon mode diferent del principal. Partida ràpida de cinc minuts, no.",
      "Primer s'acaba el pla actual; tot això es té en compte quan arribi aquesta fase.",
      "L'última fase, a més de pensar les millores, ha de crear el pla següent, que acabarà amb una altra fase com aquesta.",
-     "Els herois han de ser verticals i estar dibuixats amb molta més cura, com els de la referència, i el fanal del Fanaler ha de fer llum de debò. Després vas enviar més exemples de personatges. Aplicat a la versió 0.006; continua obert al bloc d'art."
+     "Els herois han de ser verticals i estar dibuixats amb molta més cura, com els de la referència, i el fanal del Fanaler ha de fer llum de debò. Després vas enviar més exemples de personatges. Aplicat a la versió 0.006; continua obert al bloc d'art.",
+     "Les millores del personatge s'han de repensar totes, i algunes s'han de combinar entre elles en una de més poderosa quan arriben a un nivell concret. Exemple teu: orbes al voltant de l'heroi que piquen quan et quedes quiet. Recollit al bloc «Millores del personatge que es combinen», per al pla següent."
     ]
    },
    {
@@ -1062,7 +1113,9 @@
      "23 de desembre: fase 14 tancada, versió 0.015, amb la quarta zona, la Geoda. El cap amagat i els pactes de zona passen a una fase pròpia (la 15, versió 0.016), que queda en curs, i les fases següents corren un número de versió.",
      "23 de desembre: fase 15 tancada, versió 0.016, només amb els pactes de zona, mesurats un per un amb partides automàtiques. El pacte que reduïa les cures es va descartar perquè feia perdre gairebé totes les partides (2 de 200) i s'ha canviat pel de les punxes. El cap amagat passa a una fase pròpia (la 16, versió 0.017), que queda en curs, i les fases següents corren un número de versió.",
      "23 de desembre: fase 16 tancada, versió 0.017, amb el cap amagat, l'Apagallums. El repàs de la Geoda i dels pactes amb els teus comentaris queda obert fins que els tingui. La fase 17, progressió a llarg termini, queda en curs.",
-     "23 de desembre: fase 17 tancada, versió 0.018, amb el còdex, les fites i dues millores noves. El repte diari surt de la fase i passa a les idees: és un mode nou i es decidirà amb el segon mode del pla següent. La fase 18, primera partida i tutorial, queda en curs."
+     "23 de desembre: fase 17 tancada, versió 0.018, amb el còdex, les fites i dues millores noves. El repte diari surt de la fase i passa a les idees: és un mode nou i es decidirà amb el segon mode del pla següent. La fase 18, primera partida i tutorial, queda en curs.",
+     "23 de desembre: fase 18 tancada, versió 0.019, amb el tutorial de tres sales, els consells que surten quan fan falta i la primera partida més amable. La fase 19, so i música, queda en curs.",
+     "23 de desembre: nou encàrrec teu per al pla següent, les millores del personatge que es combinen. És a l'última fase, en un bloc propi."
     ]
    },
    {

@@ -1380,23 +1380,26 @@ function hud(v, g) {
     ctx.fillStyle = g.labelColor || withAlpha(PAL.pale, 0.78);
     ctx.fillText(g.label || '', W / 2, run ? cy - 8 * u : cy);
     if (run) {
+      // Al tutorial, el camí són les seves sales; a la partida, les de la zona, amb el cap al final
+      const guide = g.room && g.room.tutor;
+      const len = guide ? g.tutorLen : ZONE_LEN;
       const gap = 15 * u;
-      const x0 = W / 2 - (gap * (ZONE_LEN - 1)) / 2;
+      const x0 = W / 2 - (gap * (len - 1)) / 2;
       const py = cy + 9 * u;
-      const at = clamp(run.step - 1, 0, ZONE_LEN - 1);
+      const at = clamp((guide || run.step) - 1, 0, len - 1);
       // El tros ja fet, clar; el que queda, apagat
       ctx.lineWidth = 1 * u;
       ctx.strokeStyle = withAlpha(PAL.pale, 0.2);
       ctx.beginPath();
       ctx.moveTo(x0, py);
-      ctx.lineTo(x0 + gap * (ZONE_LEN - 1), py);
+      ctx.lineTo(x0 + gap * (len - 1), py);
       ctx.stroke();
       ctx.strokeStyle = withAlpha(PAL.pale, 0.7);
       ctx.beginPath();
       ctx.moveTo(x0, py);
       ctx.lineTo(x0 + gap * at, py);
       ctx.stroke();
-      for (let i = 0; i < ZONE_LEN; i++) {
+      for (let i = 0; i < len; i++) {
         const px = x0 + gap * i;
         const cur = i === at;
         if (cur) {
@@ -1405,7 +1408,7 @@ function hud(v, g) {
           ctx.arc(px, py, 7.5 * u, 0, TAU);
           ctx.fill();
         }
-        if (i === ZONE_LEN - 1) {
+        if (!guide && i === len - 1) {
           const cs2 = (cur ? 15 : 12) * u;
           ctx.globalAlpha = cur ? 1 : 0.7;
           ctx.drawImage(icon('cap', cs2), Math.round(px - cs2 / 2), Math.round(py - cs2 / 2 - 1 * u));

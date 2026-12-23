@@ -1038,6 +1038,18 @@ export function settings(o) {
     paint();
     box.append(row);
   }
+  if (o.onTutor) {
+    // Al campament: tornar a fer el tutorial abans de la propera partida
+    const row = el('button', 'fila enllac');
+    row.type = 'button';
+    row.append(el('span', null, 'Tutorial'), el('b', null, 'Repeteix'));
+    row.addEventListener('click', () => {
+      A.play('tap');
+      close();
+      o.onTutor();
+    });
+    box.append(row);
+  }
   body.append(box);
   if (o.stats) {
     const st = el('div', 'resum');
@@ -1054,7 +1066,8 @@ export function settings(o) {
     if (fn) fn();
   };
   body.append(button(o.run ? 'Continua' : 'Torna', done(o.onClose)));
-  if (o.run) body.append(sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit)));
+  if (o.onSkip) body.append(button('Salta el tutorial', done(o.onSkip), 'fluix'));
+  else if (o.run) body.append(sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit)));
   else body.append(sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset)), el('p', 'versio', `Rebot ${VERSION}`));
   show(body, 'fosc').back = done(o.onClose);
 }
