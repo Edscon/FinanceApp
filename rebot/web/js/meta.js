@@ -1,6 +1,6 @@
 // meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
-import { MAX_LEVEL, RULES, levelPlus } from './run.js';
+import { DUNGEONS, RULES, levelPlus } from './run.js';
 import { HERO_MAX, XP_MAX, levelOf as heroLevelOf, rewardAt, xpOf, xpForLevel } from './herois.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
@@ -22,11 +22,11 @@ export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
-  // depth: fondària més alta oberta; level: la triada per a la propera partida
+  // won: calabossos vençuts (1, tal com són; 2, també la versió fosca). dungeon i level: el triat per a la propera partida (level 1: fosc)
   // xp: experiència de cada heroi (el seu nivell propi)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // dex: enemics trobats (amb els vençuts de cada un) i relíquies agafades; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -55,8 +55,14 @@ export function normalize(raw) {
   s.tutor = raw.tutor === true || num(raw.stats && raw.stats.runs) > 0;
   s.dex = normalizeDex(raw.dex);
   for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
-  s.depth = Math.min(MAX_LEVEL, num(raw.depth));
-  s.level = Math.min(s.depth, num(raw.level));
+  for (const d of DUNGEONS) {
+    const n = Math.min(2, num(raw.won && raw.won[d.id]));
+    if (n) s.won[d.id] = n;
+  }
+  // Desats d'abans dels calabossos: tenir oberta alguna fondària vol dir haver vençut la Baixada
+  if (num(raw.depth) > 0) s.won.baixada = Math.max(s.won.baixada || 0, num(raw.stats && raw.stats.fons) > 0 ? 2 : 1);
+  setDungeon(s, num(raw.dungeon));
+  setLevel(s, raw.won ? num(raw.level) : 0);
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
   for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean' && typeof s.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
   // idioma: 'ca', 'es' o 'en'; si no s'ha triat mai, el del telèfon
@@ -157,18 +163,30 @@ export const affordable = (save) =>
     return c !== null && c <= save.sparks;
   }) || HERO_IDS.some((id) => !save.heroes.includes(id) && HEROES[id].cost <= save.sparks);
 
-// Fondària: cada victòria a la més fonda que tens oberta n'obre una altra
+// Calabossos: cada un s'obre en vèncer l'anterior, i la seva versió fosca, en vèncer-lo a ell
+export const wonAt = (save, i) => save.won[DUNGEONS[i].id] || 0;
+export const isOpen = (save, i) => i === 0 || wonAt(save, i - 1) > 0;
+export function setDungeon(save, i) {
+  if (!DUNGEONS[i] || !isOpen(save, i)) return false;
+  save.dungeon = i;
+  save.level = 0;
+  return true;
+}
 export function setLevel(save, n) {
-  if (!Number.isInteger(n) || n < 0 || n > save.depth) return false;
+  if ((n !== 0 && n !== 1) || (n && !wonAt(save, save.dungeon))) return false;
   save.level = n;
   return true;
 }
-// La fondària que obriria aquesta partida (0 si cap)
-export const opens = (save, run) => (run.won && run.level >= save.depth && save.depth < MAX_LEVEL ? save.depth + 1 : 0);
-// Què canvia a cada fondària, per explicar-ho al campament
-export function levelInfo(n) {
-  const p = levelPlus(n);
-  return { hp: Math.round(RULES.levelHp * n * 100), more: p.more, escort: p.escort, sparks: Math.round(RULES.levelSparks * n * 100), deep: n >= MAX_LEVEL };
+// Què obre aquesta partida: { next: el calabós següent, dark: la versió fosca d'aquest }; null si res de nou
+export function opens(save, run) {
+  const i = run.dungeon || 0;
+  if (!run.won || wonAt(save, i)) return null;
+  return { next: DUNGEONS[i + 1] || null, dark: true };
+}
+// Què canvia a la versió fosca d'un calabós, per explicar-ho al campament
+export function darkInfo(i) {
+  const p = levelPlus(1);
+  return { hp: Math.round(RULES.levelHp * 100), more: p.more, escort: p.escort, sparks: Math.round(RULES.levelSparks * 100), deep: !!DUNGEONS[i].deep };
 }
 
 // El que les millores donen a una partida nova
@@ -180,14 +198,18 @@ export function metaOf(save) {
 // Tanca una partida: suma les espurnes i actualitza les estadístiques. Retorna les espurnes guanyades.
 export function bankRun(save, run, sparks) {
   const open = opens(save, run);
-  if (open) save.depth = save.level = open;
+  if (run.won) {
+    const d = DUNGEONS[run.dungeon || 0];
+    save.won[d.id] = Math.max(save.won[d.id] || 0, run.level ? 2 : 1);
+    // El següent queda triat per a la propera partida
+    if (open && open.next) setDungeon(save, (run.dungeon || 0) + 1);
+  }
   save.sparks += sparks;
   const st = save.stats;
   st.runs++;
   if (run.won) {
     st.wins++;
     if (run.deep) st.fons++; // vegades que ha vençut el cap amagat
-    st.top = Math.max(st.top, run.level + 1); // 1 = normal, 2 = fondària 1…
   }
   st.kills += run.kills;
   st.pactes += run.pacts || 0;

@@ -78,7 +78,7 @@ let manual = false; // les proves avancen el joc fotograma a fotograma
 const timers = [];
 const log = [];
 // El nombre de zones, amb lletres, per al resum de la victòria
-const zonesTxt = () => (I18N.getLang() === 'ca' && ['zero', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis'][RUN.ZONES.length]) || RUN.ZONES.length;
+const zonesTxt = () => (I18N.getLang() === 'ca' && ['zero', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis'][RUN.zonesOf(run).length]) || RUN.zonesOf(run).length;
 const later = (t, fn) => timers.push({ t, fn });
 const blocked = () => busy > 0 || UI.isOpen() || !!UI.hubTab() || g.leaving || !!g.exiting || g.fade > 0.6;
 
@@ -175,7 +175,7 @@ function openSettings() {
       ['Victòries', st.wins],
       ['Enemics vençuts', st.kills],
       ['Millor ratxa de rebots', st.best],
-      ...(st.top > 0 ? [['Fondària més alta superada', st.top > 1 ? st.top - 1 : 'Normal']] : []),
+      ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => save.won[d.id]).length}/${RUN.DUNGEONS.length}`]] : []),
       ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
     ],
     onTutor: () => {
@@ -275,12 +275,12 @@ function startRun() {
   g.mode = 'run';
   g.leaving = false;
   paused = false;
-  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero));
+  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero), save.dungeon);
   let kind = 'combat';
   // La primera vegada (o si es demana des dels ajustos), abans de la partida hi ha el tutorial
   if (!test && (ses.tutor || !save.tutor)) kind = 'guia';
   ses.tutor = false;
-  // La primera partida de totes, a la fondària normal, és una mica més amable (vegeu `gentle` a run.js)
+  // La primera partida de totes, tret de la versió fosca, és una mica més amable (vegeu `gentle` a run.js)
   if (!test) run.gentle = save.stats.runs === 0 && run.level === 0;
   if (test) {
     // Paràmetres per a proves: ?zona=2&pas=3&sala=botiga&reliquies=pedra,molla&or=80&hp=3
@@ -347,7 +347,7 @@ function enter(kind, test = false) {
   g.fade = 1;
   g.iris = { x: s.hero.x, y: s.hero.y - 8 };
   const pact = RUN.PACTS[run.pact];
-  g.label = run.level ? T('{zona} · fondària {n}', { zona: r.zone.name, n: run.level }) : r.zone.name;
+  g.label = run.level ? T('{zona} · versió fosca', { zona: r.zone.name }) : r.zone.name;
   g.pact = pact ? pact.name : '';
   g.banner = null;
   g.told = {};
@@ -381,7 +381,7 @@ function enter(kind, test = false) {
   } else if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: s.call ? 'Li arriben reforços' : 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
-  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : run.level ? T('Zona {n} de {total} · fondària {f}', { n: run.zone + 1, total: RUN.ZONES.length, f: run.level }) : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.ZONES.length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
+  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
   setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
@@ -462,11 +462,11 @@ function choose(luck, title, o = {}) {
 
 // Pacte de zona: es tria (o no) just abans de baixar; la sortida espera que es tanqui el plafó
 function openPact() {
-  const zone = RUN.ZONES[run.zone + 1];
+  const zone = RUN.zonesOf(run)[run.zone + 1];
   if (!zone || run.over) return;
   UI.pact({
     zone: zone.to,
-    offers: RUN.pactOffers(run).map((id) => ({ id, ...RUN.PACTS[id], prize: RUN.pactPrize(run.zone + 1, id) })),
+    offers: RUN.pactOffers(run).map((id) => ({ id, ...RUN.PACTS[id], prize: RUN.pactPrize(run.zone + 1, id, RUN.zonesOf(run).length) })),
     onPick: (id) => RUN.setPact(run, id),
   });
 }
@@ -523,7 +523,7 @@ function finish(won, quit = false) {
   SAVE.clearRun();
   UI.pauseButton(false);
   if (won) A.play('victory');
-  const zone = RUN.ZONES[run.zone];
+  const zone = RUN.zonesOf(run)[run.zone];
   const sparks = RUN.payout(run);
   const opened = META.opens(save, run);
   META.bankRun(save, run, sparks);
@@ -535,10 +535,10 @@ function finish(won, quit = false) {
   UI.ending({
     won,
     title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
-    sub: won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has travessat les {n} zones a la fondària {f}.', { n: zonesTxt(), f: run.level }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
-    note: opened ? T('S’ha obert la fondària {n}: enemics més durs i més espurnes.', { n: opened }) : null,
+    sub: won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} en la versió fosca.', { name: I18N.tr(RUN.dungeonOf(run).to) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
+    note: opened ? (opened.next ? T('S’ha obert {name}, i també la versió fosca del calabós que acabes de vèncer.', { name: I18N.tr(opened.next.to) }) : 'S’ha obert la versió fosca d’aquest calabós.') : null,
     hero: run.hero,
-    path: { zones: RUN.ZONES.map((z) => z.name), len: RUN.ZONE_LEN, zone: run.zone, step: run.step, deep: run.deep ? 'Fons' : null },
+    path: { zones: RUN.zonesOf(run).map((z) => z.name), len: RUN.ZONE_LEN, zone: run.zone, step: run.step, deep: run.deep ? 'Fons' : null },
     stats: [
       [run.rooms - (won ? 0 : 1), 'sales'],
       [run.kills, 'enemics'],
@@ -1114,6 +1114,18 @@ function onEvent(ev) {
         FX.dust(fx, ev.x, ev.y, 4, '#8f8b96', 20);
       }
       break;
+    case 'weight': {
+      // Contrapès avall: diu quants en queden
+      animOf(v, ev.id).sqv = 10;
+      FX.ring(fx, ev.x, ev.y - 3, 5, 20, '#ffd890', 0.3, 1.6);
+      FX.sparks(fx, ev.x, ev.y - 6, 9, '#ffd890', 110);
+      FX.num(fx, ev.x, ev.y - 20, ev.left ? T('En falta {n}', { n: ev.left }) : 'Aturat!', '#ffd890', 7);
+      FX.shake(fx, 1.6);
+      break;
+    }
+    case 'wheel':
+      FX.ring(fx, ev.x, ev.y, 6, ev.r, '#ffd890', 0.24, 1);
+      break;
     case 'bump': {
       animOf(v, ev.id).sqv = 12;
       FX.ring(fx, ev.x, ev.y - 3, 5, 17, '#b7f26a', 0.26, 1.6);
@@ -1628,7 +1640,7 @@ async function boot() {
     splash.classList.add('fora');
     setTimeout(() => splash.remove(), 500);
   }
-  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max&fondaria=2
+  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max&calabos=torre&fosc=si
   if (q.get('espurnes')) save.sparks = +q.get('espurnes');
   if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);
   A.init(save.opts);
@@ -1651,9 +1663,15 @@ async function boot() {
   if (q.get('tutorial') === 'si') save.tutor = false;
   // ?codex=mig (o ple) omple el còdex i les estadístiques; ?panell=codex l'obre en arribar al campament
   if (q.get('codex')) CODEX.fillDex(save, q.get('codex'));
-  if (q.get('fondaria')) {
-    save.depth = Math.min(RUN.MAX_LEVEL, Math.max(save.depth, +q.get('obertes') || +q.get('fondaria')));
-    save.level = Math.min(save.depth, +q.get('fondaria'));
+  // ?calabos=torre (o el número) el tria, amb els d'abans vençuts; ?fosc=si, en la versió fosca
+  if (q.get('calabos') || q.get('fosc')) {
+    const i = Math.max(0, RUN.DUNGEONS.findIndex((d, k) => d.id === q.get('calabos') || k + 1 === +q.get('calabos')));
+    RUN.DUNGEONS.forEach((d, k) => {
+      if (k < i || (k === i && q.get('fosc'))) save.won[d.id] = save.won[d.id] || 1;
+    });
+    save.stats.runs = save.stats.runs || 1;
+    META.setDungeon(save, i);
+    if (q.get('fosc') === 'si') META.setLevel(save, 1);
   }
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   if (['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k))) startRun();

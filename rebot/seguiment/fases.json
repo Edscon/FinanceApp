@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.025",
+ "versio": "0.026",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1038,24 +1038,68 @@
   {
    "nom": "Calabossos",
    "versio": "0.026",
-   "estat": "en_curs",
-   "resum": "Diversos calabossos en lloc d'una sola baixada. El primer és el que ja hi ha.",
-   "falta": [
-    "Cada calabós, amb la seva família d'enemics, les seves trampes i el seu cap final.",
-    "S'obren vencent l'anterior, i la pantalla d'entrada diu què hi trobaràs.",
-    "Repassar la fondària, que no t'acabava d'encaixar."
+   "estat": "fet",
+   "resum": "El joc ja no és una sola baixada: es tria calabós. El primer és el de sempre i el segon, la Torre del Rellotge, és nou de dalt a baix.",
+   "fet": [
+    "Al campament es tria calabós. Vèncer la Baixada obre la Torre del Rellotge.",
+    "Fora la fondària, que no t'acabava d'encaixar. Ara cada calabós té una sola versió fosca, que s'obre quan el vences: més enemics, més durs i més premi.",
+    "La Torre té dues plantes, el Taller i la Maquinària, amb terra, llum, música i ambient propis.",
+    "Rodes dentades al terra que corben el teu camí. La línia de punteria ja ho ensenya.",
+    "Set enemics nous: Soldat de corda, Cucut, Engranatge, Rellotge de sorra, Pèndol, Capità de corda i Roda mestra.",
+    "Dos caps nous, amb dues fases cada un. El Cucut Major només es pot picar bé quan surt de casa. El Gran Rellotge escombra la sala amb les agulles i s'atura si toques els seus dos contrapesos.",
+    "Les partides desades d'abans es conserven."
    ],
-   "fet": []
+   "captures": [
+    {
+     "fitxer": "shots/186-calabossos.jpg",
+     "peu": "Tria de calabós"
+    },
+    {
+     "fitxer": "shots/187-versio-fosca.jpg",
+     "peu": "La versió fosca"
+    },
+    {
+     "fitxer": "shots/188-taller.jpg",
+     "peu": "El Taller"
+    },
+    {
+     "fitxer": "shots/189-maquinaria.jpg",
+     "peu": "La Maquinària"
+    },
+    {
+     "fitxer": "shots/190-roda.jpg",
+     "peu": "La roda corba el camí"
+    },
+    {
+     "fitxer": "shots/191-cucut-major.jpg",
+     "peu": "El Cucut Major, fora de casa"
+    },
+    {
+     "fitxer": "shots/193-gran-rellotge.jpg",
+     "peu": "El Gran Rellotge i els contrapesos"
+    },
+    {
+     "fitxer": "shots/194-rellotge-aturat.jpg",
+     "peu": "Aturat: rep el doble de mal"
+    },
+    {
+     "fitxer": "shots/195-les-dotze.jpg",
+     "peu": "Les dotze: només se salva qui és al seu peu"
+    }
+   ]
   },
   {
    "nom": "Caps finals de debò",
    "versio": "0.027",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Un cap bastant més complicat a cada calabós.",
-   "inclou": [
-    "Atacs que canvien l'espai de la sala i obliguen a moure's, no només més vida.",
-    "Diverses fases amb regles diferents i un punt feble que s'ha de descobrir.",
+   "fet": [
+    "Els dos caps de la Torre ja segueixen aquesta idea: s'ha de descobrir com fer-los mal."
+   ],
+   "falta": [
+    "Una tercera planta a la Torre, amb un cap nou.",
     "Una entrada pròpia per a cada cap.",
+    "Refer els caps de la Baixada: atacs que canvien l'espai de la sala i un punt feble per descobrir.",
     "Inspirats en com funcionen els de Moonlighter, amb idees i dissenys propis."
    ]
   },
@@ -1103,7 +1147,7 @@
     "Primera prova pròpia: el Pescallunes, fet amb un generador obert que copia l'estil de les teves imatges. Els que falten es van fent de fons."
    ],
    "falta": [
-    "Pescallunes, els 21 enemics, els 5 caps finals i el Mercader.",
+    "Pescallunes, els 28 enemics, els 7 caps finals i el Mercader.",
     "Si tens totes les imatges abans, aquesta fase passa al davant."
    ],
    "captures": [

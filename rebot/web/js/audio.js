@@ -13,6 +13,8 @@ export const THEMES = {
   camp: { root: 146.83, bar: 6.4, scale: [0, 2, 4, 7, 9], chords: [[0, 7, 14, 16], [-7, 0, 9, 12], [-3, 4, 7, 12], [-5, 2, 7, 12]], pluck: 0.3, cut: 900, warm: true, voice: 'pluck', motif: [[0, 2], [2, 4], [4, 5], [6, 4]], amb: 'foc' },
   cripta: { root: 110, bar: 6.4, scale: [0, 3, 5, 7, 10], chords: [[0, 7, 15, 19], [-4, 3, 12, 19], [5, 12, 17, 20], [-5, 7, 14, 19]], pluck: 0.34, cut: 720, voice: 'bell', motif: [[0, 4], [3, 2], [4, 3], [6, 0]], beat: 'cor', amb: 'gotes' },
   pantà: { root: 146.83, bar: 7.2, scale: [0, 3, 5, 7, 10], chords: [[0, 7, 15, 19], [-2, 5, 14, 17], [-7, 0, 8, 12], [0, 7, 12, 15]], pluck: 0.3, cut: 620, voice: 'reed', motif: [[0, 0], [2, 2], [3, 1], [6, 3]], amb: 'aiguamoll' },
+  taller: { root: 130.81, bar: 5.8, scale: [0, 2, 3, 7, 9], chords: [[0, 7, 14, 15], [-3, 4, 7, 12], [5, 12, 14, 21], [-5, 2, 7, 14]], pluck: 0.4, cut: 900, voice: 'pick', motif: [[0, 4], [1, 2], [2, 4], [4, 6], [6, 2]], beat: 'pas', amb: 'rellotge' },
+  maquina: { root: 103.83, bar: 5.4, scale: [0, 2, 3, 7, 8], chords: [[0, 7, 15, 19], [-4, 3, 12, 14], [3, 10, 15, 20], [-5, 2, 11, 14]], pluck: 0.36, cut: 860, voice: 'bell', motif: [[0, 0], [2, 3], [4, 4], [6, 3]], beat: 'enclusa', amb: 'maquina' },
   fons: { root: 98, bar: 7.6, scale: [0, 1, 5, 7, 8], chords: [[0, 7, 12, 15], [-4, 3, 8, 15], [1, 8, 13, 17], [-2, 5, 10, 13]], pluck: 0.3, cut: 760, voice: 'bell', motif: [[0, 1], [4, 0]], beat: 'pas', amb: 'buit' },
   geoda: { root: 123.47, bar: 6.8, scale: [0, 2, 5, 7, 9], chords: [[0, 7, 14, 17], [-5, 2, 9, 14], [5, 12, 14, 21], [-2, 5, 12, 17]], pluck: 0.36, cut: 1000, voice: 'glass', motif: [[0, 5], [1, 7], [2, 6], [4, 8], [6, 5]], beat: 'arpegi', amb: 'cristalls' },
   brasa: { root: 82.41, bar: 5.6, scale: [0, 3, 5, 7, 10], chords: [[12, 19, 24, 27], [13, 20, 25, 29], [12, 19, 27, 31], [10, 17, 22, 25]], pluck: 0.4, cut: 820, voice: 'pick', motif: [[0, 0], [1, 0], [3, 2], [4, 3], [6, 2]], beat: 'enclusa', amb: 'forja' },
@@ -601,6 +603,21 @@ export function createEngine(ctx) {
         if (R() < 0.4) tone(t + 0.07, { f: f * 1.5, dur: 0.3, vol: 0.012, send: 1, ...amb1 });
       } },
       { every: 5, make: (t, R) => noise(t, { type: 'bandpass', f: U(R, 600, 800), f1: U(R, 950, 1300), q: 2.2, dur: 3.2, vol: 0.03, a: 1.3, ...amb1 }) },
+    ],
+    // Taller: un tic-tac de paret i, de tant en tant, un que dona corda
+    rellotge: [
+      { every: 2.2, make: (t, R) => {
+        for (let k = 0; k < 2; k++) noise(t + k * 0.5, { type: 'bandpass', f: k ? 1500 : 2100, q: 9, dur: 0.035, vol: 0.045, a: 0.002, send: 1, ...amb1 });
+      } },
+      { every: 8, make: (t, R) => {
+        for (let k = 0; k < 7; k++) noise(t + k * 0.09, { type: 'bandpass', f: U(R, 2400, 3000), q: 7, dur: 0.03, vol: 0.02, a: 0.002, ...amb1 });
+      } },
+    ],
+    // Maquinària: rodes grosses que giren lluny i metall que cruix
+    maquina: [
+      { every: 1.5, make: (t, R) => noise(t, { f: U(R, 130, 170), dur: 1, vol: 0.07, a: 0.35, ...amb1 }) },
+      { every: 3.1, make: (t, R) => noise(t, { type: 'bandpass', f: U(R, 850, 1100), q: 6, dur: 0.09, vol: 0.05, a: 0.003, send: 1, ...amb1 }) },
+      { every: 9, make: (t, R) => bell(t, U(R, 130, 150), 0.02, 2.2, ambBus, ambRev) },
     ],
     // El fons: vent en un lloc molt gran i una campana que no se sap d'on ve
     buit: [

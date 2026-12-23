@@ -6,7 +6,7 @@
 import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, revive, pay, brake } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
 import { RELICS } from '../web/js/relics.js';
-import { PROPS } from '../web/js/data.js';
+import { ENEMIES, PROPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
 import { xpOf } from '../web/js/herois.js';
 import { score } from './bot.mjs';
@@ -32,6 +32,10 @@ export function fire(s, m) {
   settle(s);
 }
 
+// Contrapesos abaixats en aquest llançament: el bot sap que val la pena (i no els torna a comptar quan ja pugen)
+const down = (s) => s.props.filter((p) => p.down).length;
+const pull = (c, s) => (c.enemies.some((e) => e.open && ENEMIES[e.type].weights) ? 30 : Math.max(0, down(c) - down(s)) * 14);
+
 // Prova uns quants llançaments i es queda el millor; amb poca habilitat en prova pocs i apunta malament.
 // La meitat dels intents fan servir l'habilitat de l'heroi en algun moment del vol.
 // `steady`: juga com una persona que mira on caurà. Sense, el bot tria llançaments que només surten bé per un pèl i, en
@@ -45,8 +49,8 @@ export function shoot(s, R, skill, steady = false) {
   const shaky = (m) => ({ ...m, ang: m.ang + (R() - 0.5) * wobble, tap: m.tap ? Math.max(0.05, m.tap + (R() - 0.5) * slip) : 0 });
   for (let i = 0; i < tries; i++) {
     const m = { ang: R() * Math.PI * 2, p: 0.45 + R() * 0.55, tap: 0, tx: 0, ty: 0 };
-    // Si a la sala hi ha fanals, un de cada tres intents hi apunta de dret, com faria qui els vol encendre
-    const lamps = s.props.filter((p) => p.alive && PROPS[p.type].lamp);
+    // Si a la sala hi ha fanals o contrapesos, un de cada tres intents hi apunta de dret, com faria qui els vol tocar
+    const lamps = s.props.filter((p) => p.alive && (PROPS[p.type].lamp || (PROPS[p.type].weight && !p.down)));
     if (lamps.length && i % 3 === 0) {
       const l = lamps[Math.floor(R() * lamps.length)];
       m.ang = Math.atan2(l.y - s.hero.y, l.x - s.hero.x) + (R() - 0.5) * 0.12;
@@ -60,7 +64,7 @@ export function shoot(s, R, skill, steady = false) {
     const c = clone(s);
     fire(c, m);
     // El prudent, si el combat s'allarga, dona més valor a picar: si no, esquivaria sempre i no acabaria mai
-    const v = score(c, s.hero.hp) + (steady ? (c.shot.dmg * s.turn) / 10 : 0);
+    const v = score(c, s.hero.hp) + pull(c, s) + (steady ? (c.shot.dmg * s.turn) / 10 : 0);
     if (steady) all.push({ v, m });
     if (!top || v > top.v) top = { v, m };
   }
@@ -112,14 +116,14 @@ function reach(s, test) {
   return null;
 }
 
-// o: { hero, meta, level, hl } — l'heroi, el que donen les millores permanents, la fondària i el nivell de l'heroi
+// o: { hero, meta, level, hl } — l'heroi, el que donen les millores permanents, si és la versió fosca (level: 1), el nivell de l'heroi i el calabós (dungeon)
 export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
-  const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt);
+  const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt, o.dungeon || 0);
   run.gentle = !!o.gentle; // la primera partida de totes
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
-  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, byZone: RUN.ZONES.map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
+  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, byZone: RUN.zonesOf(run).map(() => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
   let kind = 'combat';
   for (let guard = 0; guard < 60; guard++) {
     const r = RUN.enterRoom(run, kind);
@@ -301,15 +305,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // Per provar canvis d'equilibri sense tocar el joc: DUR=1.2 multiplica la vida dels enemics
   if (process.env.DUR) RUN.RULES.tough = +process.env.DUR;
   if (process.env.MES) RUN.RULES.crowd = +process.env.MES; // MES=1: un enemic més per sala
-  // FONDARIA=5 juga a aquella fondària; MILLORES=max, amb totes les millores permanents comprades
-  const level = +(process.env.FONDARIA || 0);
+  // CALABOS=2 juga al segon calabós; FOSC=1, en la versió fosca; MILLORES=max, amb totes les millores permanents
+  const level = +(process.env.FOSC || 0);
+  const dungeon = +(process.env.CALABOS || 1) - 1;
   const meta = process.env.MILLORES === 'max' ? META.metaOf({ up: Object.fromEntries(META.UPGRADES.map((u) => [u.id, u.cost.length])) }) : {};
   const t0 = Date.now();
   const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, sparks: 0, problems: [], reptes: {}, kinds: {} };
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, meta, steady: !!process.env.PRUDENT, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, dungeon, meta, steady: !!process.env.PRUDENT, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;

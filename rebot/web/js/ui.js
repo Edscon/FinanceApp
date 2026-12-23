@@ -5,6 +5,7 @@ import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, s
 import { SPRITES, PORTRAIT, portrait } from './art.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
+import { DUNGEONS } from './run.js';
 import * as CODEX from './codex.js';
 import { gains } from './herois.js';
 import * as A from './audio.js';
@@ -691,34 +692,53 @@ function upgradeCard(c, u) {
   return card;
 }
 
-// Tria de fondària: només surt quan ja se n'ha obert alguna
-function levelPicker(c) {
+// Tria de calabós: les fletxes passen de l'un a l'altre (també els tancats, que diuen com s'obren) i, si ja l'has
+// vençut, un botó l'enfosqueix. Tenir a la vista un de tancat no el tria: la partida surt amb el darrer d'obert.
+function dungeonPicker(c) {
   const { save } = c.o;
-  const n = save.level;
-  const box = el('div', 'fondaria');
-  frame(box, { fill: '#1c1b21', inner: n ? '#8a4a32' : RAR_LINE[0], seed: 53 });
+  const i = c.look ?? save.dungeon;
+  const d = DUNGEONS[i];
+  const open = META.isOpen(save, i);
+  const won = META.wonAt(save, i);
+  const dark = open && i === save.dungeon && save.level > 0;
+  const box = el('div', `calabos${open ? '' : ' tancat'}`);
+  frame(box, { fill: dark ? '#1d1719' : '#1c1b21', inner: dark ? '#8a4a32' : RAR_LINE[0], seed: 53 + i });
   const arrow = (dir) => {
     const b = el('button', 'pas');
     b.type = 'button';
-    b.setAttribute('aria-label', tr(dir < 0 ? 'Menys fondària' : 'Més fondària'));
+    b.setAttribute('aria-label', tr(dir < 0 ? 'Calabós anterior' : 'Calabós següent'));
     b.append(iconEl(dir < 0 ? 'fletxa_e' : 'fletxa_d', 22));
-    b.disabled = n + dir < 0 || n + dir > save.depth;
+    b.disabled = !DUNGEONS[i + dir];
     b.addEventListener('click', () => {
-      if (!camp || camp.leaving || !META.setLevel(save, n + dir)) return;
+      if (!camp || camp.leaving || !DUNGEONS[i + dir]) return;
       A.play('tab');
-      c.o.onChange('level', n + dir);
+      c.look = i + dir;
+      if (META.setDungeon(save, i + dir)) c.o.onChange('dungeon', i + dir);
       hubRefresh();
     });
     return b;
   };
   const tx = el('div', 'tx');
-  const info = META.levelInfo(n);
-  const parts = [T('Enemics amb +{n} % de vida', { n: info.hp })];
-  if (info.more) parts.push(info.more > 1 ? T('{n} més per sala', { n: info.more }) : tr('1 més per sala'));
-  if (info.escort) parts.push(tr('caps finals amb més escorta'));
-  if (info.deep) parts.push(tr('un cap amagat al fons'));
-  tx.append(el('b', null, n ? T('Fondària {n}', { n }) : 'Baixada normal'), el('span', null, n ? parts.join(' · ') : 'Sense cap dificultat afegida.'));
-  if (n) tx.append(el('span', 'premi', T('+{n} % d’espurnes', { n: info.sparks })));
+  tx.append(el('b', null, d.name));
+  if (!open) tx.append(el('span', null, T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })));
+  else if (dark) {
+    const info = META.darkInfo(i);
+    tx.append(el('span', null, T('Més enemics, amb +{n} % de vida.', { n: info.hp })));
+    if (info.deep) tx.append(el('span', null, 'Hi ha un cap amagat al fons.'));
+  } else tx.append(el('span', null, d.desc));
+  if (won) {
+    const b = el('button', `fosc${dark ? ' actiu' : ''}`);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(dark));
+    b.append(el('span', null, 'Versió fosca'), el('i', null, dark ? T('+{n} % d’espurnes', { n: META.darkInfo(i).sparks }) : won > 1 ? 'Superada' : 'Més difícil'));
+    b.addEventListener('click', () => {
+      if (!camp || camp.leaving || !META.setLevel(save, dark ? 0 : 1)) return;
+      A.play('tab');
+      c.o.onChange('level', save.level);
+      hubRefresh();
+    });
+    tx.append(b);
+  }
   box.append(arrow(-1), tx, arrow(1));
   return box;
 }
@@ -739,8 +759,8 @@ function hubRefresh(flash = null) {
   c.mid.textContent = '';
   c.list = null;
   if (!c.tab) {
-    // Qui ja ha obert la fondària no necessita el consell de com es llança: el selector n'ocupa el lloc
-    if (save.depth > 0) c.mid.append(levelPicker(c));
+    // Qui ja ha jugat no necessita el consell de com es llança: el selector de calabós n'ocupa el lloc
+    if (save.stats.runs > 0) c.mid.append(dungeonPicker(c));
     else if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
     return;
   }

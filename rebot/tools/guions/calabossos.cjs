@@ -1,0 +1,203 @@
+// Captures i comprovacions dels calabossos: el selector del campament, la versió fosca i la Torre del Rellotge amb els seus caps.
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=tria&calabos=torre&espurnes=240&herois=tots" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=tancat&espurnes=20&codex=mig" 360 640 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=victoria&seed=4&zona=4&sala=cap&pas=6&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=taller&calabos=torre&seed=7&pas=3&sala=hard" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=maquina&calabos=torre&seed=12&zona=2&pas=3&sala=hard" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=roda&calabos=torre&seed=7&pas=2" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=cucut&calabos=torre&seed=7&pas=6&sala=cap" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=rellotge&calabos=torre&seed=9&zona=2&pas=6&sala=cap" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=rellotge&calabos=torre&seed=9&zona=2&pas=6&sala=cap" 360 640 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=final&calabos=torre&seed=9&zona=2&pas=6&sala=cap&millores=max" 360 760 2
+const must = (ok, msg) => {
+  if (!ok) throw new Error(msg);
+};
+
+module.exports = async (page, shot) => {
+  const R = (fn, ...a) => page.evaluate(fn, ...a);
+  const what = new URL(page.url()).searchParams.get('captura');
+  const small = page.viewportSize().height < 700;
+  await page.waitForFunction(() => !document.getElementById('carrega'), null, { timeout: 20000 });
+  await page.waitForTimeout(700);
+
+  // ---- Campament ----
+  const title = () => page.locator('.calabos b').textContent();
+  const prev = page.locator('.calabos .pas').nth(0);
+  const next = page.locator('.calabos .pas').nth(1);
+  const fits = () => page.$eval('.calabos', (x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1);
+  if (what === 'tria') {
+    must((await title()) === 'La Torre del Rellotge' && (await next.isDisabled()), 'no surt la Torre triada');
+    must(!(await page.locator('.calabos .fosc').count()), 'sense vèncer-la, la Torre no té versió fosca');
+    must(await fits(), 'el selector de calabós no hi cap');
+    await shot('186-calabossos.jpg');
+    await prev.click();
+    await page.waitForTimeout(250);
+    must((await title()) === 'La Baixada' && (await prev.isDisabled()), 'no torna a la Baixada');
+    await page.click('.calabos .fosc');
+    await page.waitForTimeout(300);
+    const s = await R(() => [window.rebot.save.dungeon, window.rebot.save.level, JSON.parse(localStorage.getItem('rebot.desat.v1')).level]);
+    must(s.join() === '0,1,1', `la versió fosca no s’ha desat: ${s}`);
+    must(/cap amagat al fons/.test(await page.locator('.calabos .tx').textContent()) && (await fits()), 'la versió fosca no avisa del cap amagat, o no hi cap');
+    await shot('187-versio-fosca.jpg');
+    // La partida surt amb la versió triada
+    await page.click('.boto.baixa');
+    await page.waitForTimeout(3200);
+    const r = await R(() => ({ level: window.rebot.run.level, label: window.rebot.g.label }));
+    must(r.level === 1 && /versió fosca/.test(r.label), `la sala no és de la versió fosca: ${JSON.stringify(r)}`);
+    return;
+  }
+  if (what === 'tancat') {
+    // Un desat que encara no ha vençut res: la Torre es veu, però no es pot triar
+    await R(() => {
+      window.rebot.save.won = {};
+      window.rebot.camp();
+    });
+    await page.waitForTimeout(900);
+    await next.click();
+    await page.waitForTimeout(250);
+    must(/Tancat. Venç la Baixada/.test(await page.locator('.calabos .tx').textContent()) && (await fits()), 'no diu com s’obre la Torre');
+    must((await R(() => window.rebot.save.dungeon)) === 0, 'un calabós tancat no s’ha de poder triar');
+    return;
+  }
+
+  // ---- Sales ----
+  await R(() => {
+    window.rebot.manual(true);
+    window.rebot.steps(150);
+  });
+  const snap = async (name, n = 30) => {
+    await R((k) => window.rebot.steps(k), n);
+    await page.waitForTimeout(250);
+    await R(() => window.rebot.steps(2));
+    if (!small) await shot(name);
+  };
+  // Neteja la sala: tots els enemics a un cop de caure
+  const clear = () =>
+    R(() => {
+      const rb = window.rebot;
+      const s = rb.g.s;
+      for (let n = 0; s.phase !== 'clear' && s.phase !== 'dead' && n < 30; n++) {
+        for (const e of s.enemies) {
+          e.hp = 1;
+          e.phase = 2;
+        }
+        s.hero.hp = s.hero.maxHp;
+        rb.launch(rb.bestShot().ang, 1);
+        rb.steps(1800, (log, st) => st.phase === 'aim' || st.phase === 'clear' || st.phase === 'dead');
+      }
+      rb.steps(200);
+      return s.phase;
+    });
+  const boss = () =>
+    R(() => {
+      const s = window.rebot.g.s;
+      const e = s.enemies.find((x) => x.boss);
+      return e && { kind: e.intent.kind, open: !!e.open, out: !!e.mem.out, down: s.props.filter((p) => p.down).length, line: document.querySelector('.cap-info, .avis-cap')?.textContent };
+    });
+  // Un torn curt, lluny del cap i amb la vida plena
+  const pass = () =>
+    R(() => {
+      const rb = window.rebot;
+      const s = rb.g.s;
+      s.hero.hp = s.hero.maxHp;
+      s.call = null;
+      rb.launch(s.hero.x < 89 ? 0 : Math.PI, 0.2);
+      rb.steps(2400, (log, st) => st.phase === 'aim' || st.phase === 'clear' || st.phase === 'dead');
+      rb.steps(40);
+      return s.phase;
+    });
+  const until = async (kind, max = 8) => {
+    for (let i = 0; i < max; i++) {
+      const b = await boss();
+      if (b.kind === kind) return b;
+      must((await pass()) === 'aim', `la sala s’ha acabat abans de veure «${kind}»`);
+    }
+    throw new Error(`el cap no anuncia «${kind}»`);
+  };
+
+  if (what === 'victoria' || what === 'final') {
+    must((await clear()) === 'clear', 'la sala del cap no s’ha netejat');
+    await R(() => window.rebot.manual(false));
+    await page.waitForSelector('.final', { timeout: 9000 });
+    await page.waitForTimeout(900);
+    const note = await page.locator('.final .avis').textContent();
+    const w = await R(() => window.rebot.save.won);
+    if (what === 'victoria') {
+      must(/Torre del Rellotge/.test(note) && w.baixada === 1, `la victòria no ha obert la Torre: ${note} ${JSON.stringify(w)}`);
+      await shot('33-victoria.jpg');
+    } else {
+      must(/versió fosca/.test(note) && w.torre === 1, `la victòria no ha obert la versió fosca: ${note} ${JSON.stringify(w)}`);
+      const way = await page.locator('.final .cami .tram').count();
+      must(way === 2, `el camí ha de tenir les dues plantes de la Torre: ${way}`);
+    }
+    await page.click('.final .boto:not(.fluix)');
+    await page.waitForTimeout(900);
+    must((await title()) === 'La Torre del Rellotge', 'el campament no té triada la Torre');
+    if (what === 'victoria') await prev.click();
+    await page.waitForTimeout(200);
+    must(await page.locator('.calabos .fosc').count(), 'el campament no ofereix la versió fosca');
+  } else if (what === 'taller' || what === 'maquina') {
+    const s = await R(() => ({ rodes: window.rebot.g.s.hazards.filter((h) => h.turn).length, label: window.rebot.g.label }));
+    must(s.rodes > 0 && s.label.includes(what === 'taller' ? 'Taller' : 'Maquinària'), `la sala no és la que toca: ${JSON.stringify(s)}`);
+    await snap(what === 'taller' ? '188-taller.jpg' : '189-maquinaria.jpg');
+    must((await clear()) === 'clear', 'la sala no s’ha pogut netejar');
+  } else if (what === 'roda') {
+    // La punteria ja ensenya com la roda corba el camí
+    const bend = await R(() => {
+      const rb = window.rebot;
+      const s = rb.g.s;
+      s.enemies.length = 1;
+      s.enemies[0].x = 30;
+      s.enemies[0].y = 40;
+      for (const p of s.props) p.alive = false;
+      const w = s.hazards.filter((h) => h.turn);
+      s.hazards = w.slice(0, 1);
+      w[0].x = 89;
+      w[0].y = 190;
+      s.hero.x = 89;
+      s.hero.y = 270;
+      rb.aim(-Math.PI / 2, 0.95);
+      const xs = rb.g.aim.pv.pts.map((p) => (Array.isArray(p) ? p[0] : p.x));
+      return Math.max(...xs.map((x) => Math.abs(x - 89)));
+    });
+    must(bend > 10, `el camí no es corba: ${bend}`);
+    await R(() => window.rebot.aim(-Math.PI / 2, 0.95));
+    await snap('190-roda.jpg', 4);
+  } else if (what === 'cucut') {
+    let b = await until('cuckoo');
+    must(b.out, 'el Cucut Major hauria de ser fora');
+    await snap('191-cucut-major.jpg');
+    b = await until('beak');
+    await snap('192-cucut-bec.jpg');
+    await pass();
+    b = await boss();
+    must(b.kind === 'open' || b.kind === 'rest', `després del bec ha de descansar: ${JSON.stringify(b)}`);
+  } else if (what === 'rellotge') {
+    await until('hands');
+    await snap('193-gran-rellotge.jpg');
+    // Tocar els dos contrapesos l'atura
+    await R(() => {
+      const rb = window.rebot;
+      const s = rb.g.s;
+      s.call = null;
+      for (const e of s.enemies) if (!e.boss) e.alive = false;
+      s.enemies = s.enemies.filter((e) => e.boss);
+      for (const p of s.props.filter((x) => x.type === 'pes')) {
+        s.hero.hp = s.hero.maxHp;
+        s.hero.x = p.x;
+        s.hero.y = p.y + p.r + 24;
+        rb.launch(-Math.PI / 2, 0.5);
+        rb.steps(2400, (log, st) => st.phase === 'aim' || st.phase === 'clear' || st.phase === 'dead');
+      }
+    });
+    let b = await boss();
+    must(b.open && b.down === 2, `els contrapesos no l’han aturat: ${JSON.stringify(b)}`);
+    await snap('194-rellotge-aturat.jpg');
+    await pass();
+    await pass();
+    b = await boss();
+    must(!b.open && b.down === 0, `ha de tornar a donar-se corda: ${JSON.stringify(b)}`);
+    await until('midnight');
+    await snap('195-les-dotze.jpg');
+  } else throw new Error(`captura desconeguda: ${what}`);
+};

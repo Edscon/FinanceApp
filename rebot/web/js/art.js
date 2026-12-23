@@ -2415,6 +2415,363 @@ function reixa(c, s) {
   }
 }
 
+// ---------- La Torre del Rellotge ----------
+// Fusta fosca, llautó i ivori. Tots porten la mateixa llum: la d'un llum d'oli darrere del vidre.
+const T_LLAUTO = '#a87f42';
+const T_LLAUTO2 = '#c79d58';
+const T_CAIXA = '#5d4033';
+const T_CAIXA2 = '#7a5643';
+const T_IVORI = '#cfc5ae';
+const T_OLI = '#ffc45a';
+const T_OLI2 = '#fff1c4';
+
+// Anell de llautó amb dents: rodes, i la vora de les esferes
+function dents(c, x, y, r, n, tall, s, fill, a0 = 0, k = 1) {
+  const P = [];
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (i / n) * Math.PI * 2;
+    const w = (Math.PI / n) * 0.5;
+    for (const [da, q] of [[-w * 1.5, r], [-w * 0.8, r + tall], [w * 0.8, r + tall], [w * 1.5, r]]) P.push([x + Math.cos(a + da) * q, y + Math.sin(a + da) * q * k, 1]);
+  }
+  return form(c, P, { fill, line: L, seed: s, shade: 0.34, light: 0.16 }, () => {
+    dark(c, [[x - r * 1.6, y - r * 1.6], [x - r * 0.2, y - r * 1.6], [x - r * 0.5, y], [x, y + r * 1.6], [x - r * 1.6, y + r * 1.6]], 0.2);
+  });
+}
+// Esfera de rellotge amb cara: els ulls encesos i les agulles que fan de celles
+function esfera(c, x, y, r, s, o = {}) {
+  const { eye = T_OLI, hot = T_OLI2, fill = T_IVORI, boig = false, k = 1 } = o;
+  form(c, oval(x, y, r, r * k, s, 0.012, 18), { fill, line: D, seed: s, shade: 0.34, light: 0.1 }, () => {
+    dark(c, [[x - r, y - r], [x - r * 0.25, y - r], [x - r * 0.5, y], [x - r * 0.1, y + r], [x - r, y + r]], 0.24);
+    dark(c, [[x - r, y + r * 0.5], [x + r, y + r * 0.62], [x + r, y + r], [x - r, y + r]], 0.2);
+  });
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    const q = i % 3 ? 0.84 : 0.76;
+    stroke(c, [[x + Math.cos(a) * r * q, y + Math.sin(a) * r * q * k], [x + Math.cos(a) * r * 0.93, y + Math.sin(a) * r * 0.93 * k]], { w: i % 3 ? 0.3 : 0.55, seed: s + i, taper: false, alpha: 0.85 });
+  }
+  // Conques fosques i ulls
+  const ex = r * 0.36;
+  const ey = y + r * 0.08;
+  const er = r * 0.2;
+  for (const [i, dx] of [[0, -ex], [1, ex]]) {
+    shape(c, oval(x + dx + r * 0.08, ey, er * 1.5, er * 1.3, s + 20 + i, 0.04, 10), { fill: '#1b1418', line: D * 0.8, seed: s + 20 + i, shade: 0, light: 0, hatch: 0 });
+    ember(c, x + dx + r * 0.12, ey, er * 0.8, eye, { hot, slit: 0.72, tilt: i ? -0.3 : 0.3, halo: 3.6 });
+  }
+  // Agulles: celles enfadades que surten del mig
+  const cx = x + r * 0.08;
+  const cy = y - r * 0.1;
+  stroke(c, [[cx, cy], [cx - r * 0.66, cy - r * (boig ? 0.62 : 0.42)]], { w: r * 0.11, seed: s + 30, taper: false });
+  stroke(c, [[cx, cy], [cx + r * 0.6, cy - r * (boig ? 0.2 : 0.46)]], { w: r * 0.11, seed: s + 31, taper: false });
+  shape(c, oval(cx, cy, r * 0.12, r * 0.12, s + 32, 0, 8), { fill: T_LLAUTO2, line: D * 0.8, seed: s + 32, shade: 0.2, hatch: 0 });
+  // Boca: una ranura
+  stroke(c, [[x - r * 0.22, y + r * 0.55], [x + r * 0.12, y + r * 0.47], [x + r * 0.44, y + r * 0.56]], { w: r * 0.07, seed: s + 33 });
+}
+
+// Soldat de corda: casaca, morrió alt i la clau de donar corda a l'esquena
+function corda(c, s) {
+  // Clau, darrere
+  stroke(c, [[-4.6, -8.4], [-8.4, -9]], { w: 1.5, seed: s + 1, taper: false });
+  stroke(c, [[-4.6, -8.4], [-8.4, -9]], { w: 0.7, seed: s + 1, color: T_LLAUTO2, taper: false });
+  for (const [i, y] of [[0, -11.4], [1, -6.6]]) {
+    shape(c, oval(-9.8, y, 2, 2.5, s + 2 + i, 0.03, 12), { fill: T_LLAUTO2, line: L * 0.9, seed: s + 2 + i, shade: 0.35, light: 0.15, hatch: 0 });
+    shape(c, oval(-9.8, y, 0.8, 1.1, s + 4 + i, 0.03, 8), { fill: '#1a1519', line: D * 0.7, seed: s + 4 + i, shade: 0, light: 0, hatch: 0 });
+  }
+  // Botes
+  for (const [i, x] of [[0, -2.6], [1, 2.4]]) shape(c, [[x - 1.7, -4, 1], [x + 1.4, -4, 1], [x + 1.7, -1.4], [x + 3, 0], [x + 2.4, 1, 1], [x - 1.8, 1, 1]], { fill: '#2b262c', line: D, seed: s + 6 + i, shade: 0.35, hatch: 0 });
+  // Casaca
+  form(c, [[-4.6, -2.4, 1], [-5.4, -7], [-4.4, -11.4], [0.2, -12.4], [4.4, -11.4], [5.4, -7], [4.8, -2.4, 1]], { fill: '#7c3238', line: L, seed: s + 8, shade: 0.34, light: 0.1 }, () => {
+    dark(c, [[-6, -13], [-1.8, -13], [-2.8, -2], [-6, -2]], 0.28);
+    dark(c, [[-6, -4.6], [6, -4.2], [6, -2], [-6, -2]], 0.24);
+  });
+  stroke(c, [[-3.8, -11], [3.8, -4.2]], { w: 1.2, seed: s + 9, color: T_IVORI, taper: false });
+  stroke(c, [[4.2, -11], [-3, -4.2]], { w: 1.2, seed: s + 10, color: T_IVORI, taper: false });
+  shape(c, oval(0.5, -7.6, 1.3, 1.3, s + 11, 0, 9), { fill: T_LLAUTO2, line: D, seed: s + 11, shade: 0.25, hatch: 0 });
+  stroke(c, [[-5, -3.2], [0, -2.6], [5, -3.2]], { w: 1.1, seed: s + 12, taper: false });
+  // Llança, dreta al davant
+  stroke(c, [[8.8, 1], [8.6, -21]], { w: 1.7, seed: s + 13, taper: false });
+  stroke(c, [[8.8, 1], [8.6, -21]], { w: 0.8, seed: s + 13, color: T_CAIXA2, taper: false });
+  shape(c, [[8.6, -27.4, 1], [10.6, -22.6], [8.6, -20.6, 1], [6.6, -22.6]], { fill: '#a9a8b6', line: D, seed: s + 14, shade: 0.3, light: 0.2, hatch: 0 });
+  // Braç i guant
+  shape(c, [[3.4, -11], [6.2, -10.6], [8.4, -7.4], [7.4, -5.6], [4, -7.6]], { fill: '#8c3b40', line: D, seed: s + 15, shade: 0.3, hatch: 0 });
+  shape(c, oval(8.4, -6.4, 1.7, 1.7, s + 16, 0.04, 9), { fill: T_IVORI, line: D, seed: s + 16, shade: 0.3, hatch: 0 });
+  // Cap de fusta
+  form(c, [[-5.4, -12.6], [-5.8, -16.6], [-3.8, -19], [3.6, -19], [5.8, -16.4], [5.2, -12.4], [2, -11], [-2.4, -11]], { fill: '#c9a883', line: L, seed: s + 17, shade: 0.3, light: 0.12 }, () => {
+    dark(c, [[-7, -20], [-2.4, -20], [-3.4, -10], [-7, -10]], 0.28);
+    dark(c, [[-7, -19.4], [7, -19.4], [7, -17.4], [-7, -17.6]], 0.36);
+  });
+  ember(c, -0.2, -15.4, 0.95, T_OLI, { hot: T_OLI2, slit: 0.66, tilt: 0.25, halo: 3.6 });
+  ember(c, 3.8, -15.4, 0.95, T_OLI, { hot: T_OLI2, slit: 0.66, tilt: -0.25, halo: 3.6 });
+  // Mandíbula de ninot
+  stroke(c, [[-0.6, -13.2], [-0.4, -11.2]], { w: 0.4, seed: s + 18, taper: false });
+  stroke(c, [[4.2, -13.2], [4, -11.4]], { w: 0.4, seed: s + 19, taper: false });
+  stroke(c, [[-0.6, -13.2], [1.8, -12.9], [4.2, -13.2]], { w: 0.5, seed: s + 20, taper: false });
+  // Morrió
+  form(c, [[-5.6, -18, 1], [-5.8, -25.4], [-3, -27.4], [2.8, -27.4], [5.6, -25.2], [5.2, -18, 1]], { fill: '#2f2a38', line: L, seed: s + 21, shade: 0.34, light: 0.12 }, () => dark(c, [[-7, -28], [-2.2, -28], [-3, -17], [-7, -17]], 0.3));
+  stroke(c, [[-6, -18.2], [0, -17.4], [6.6, -18]], { w: 1.7, seed: s + 22, taper: false });
+  shape(c, [[1, -25.2, 1], [3.6, -23, 1], [1, -19.8, 1], [-1.2, -23, 1]], { fill: T_LLAUTO2, line: D, seed: s + 23, shade: 0.25, light: 0.2, hatch: 0 });
+}
+
+// Cucut: una caseta amb potes. `fora`: la porta oberta i l'ocell que surt amb la molla
+function cucutDraw(c, s, fora) {
+  // Potes d'ocell
+  for (const [i, x] of [[0, -3], [1, 2.6]]) {
+    stroke(c, [[x, -4.4], [x + 0.3, -0.2]], { w: 1.3, seed: s + i, taper: false });
+    stroke(c, [[x, -4.4], [x + 0.3, -0.2]], { w: 0.55, seed: s + i, color: T_LLAUTO2, taper: false });
+    for (const dx of [-1.6, 0.4, 2.2]) stroke(c, [[x + 0.3, -0.3], [x + 0.3 + dx, 0.9]], { w: 0.9, seed: s + i + dx });
+  }
+  // Caixa
+  form(c, [[-6.6, -3.6, 1], [-7, -14.6, 1], [0.2, -19.4, 1], [7, -14.6, 1], [6.6, -3.6, 1]], { fill: T_CAIXA2, line: L, seed: s + 3, shade: 0.32, light: 0.12 }, () => {
+    dark(c, [[-8, -20], [-2.8, -20], [-4, -3], [-8, -3]], 0.28);
+    dark(c, [[-8, -5.4], [8, -5.2], [8, -3], [-8, -3]], 0.26);
+    dark(c, [[-8, -15.2], [0.2, -20], [8, -15.2], [8, -12.6], [0.2, -17], [-8, -12.6]], 0.34);
+  });
+  if (fora) {
+    // Interior encès
+    shape(c, [[-2.6, -14, 1], [-2.6, -17, 1], [0.2, -18.8], [3.2, -17, 1], [3.2, -14, 1]], { fill: '#2a1a12', line: D, seed: s + 4, shade: 0, light: 0, hatch: 0 });
+    glow(c, 0.6, -16, 7, T_OLI, 0.7);
+  } else {
+    // Dues portelletes tancades
+    shape(c, [[-2.6, -13.9, 1], [-2.6, -17, 1], [0.2, -18.8], [3.2, -17, 1], [3.2, -13.9, 1]], { fill: T_CAIXA, line: D, seed: s + 4, shade: 0.25, hatch: 0 });
+    stroke(c, [[0.3, -18.6], [0.3, -14]], { w: 0.45, seed: s + 5, taper: false });
+    for (const x of [-0.5, 1.1]) shape(c, oval(x, -15.8, 0.35, 0.35, s + 6, 0, 6), { fill: T_OLI, line: 0, shade: 0, light: 0, hatch: 0 });
+  }
+  esfera(c, 0.1, -9, 4.7, s + 7);
+  // Teulada
+  form(c, [[-9.6, -12.8, 1], [0, -21.6, 1], [9.6, -12.8, 1], [8.4, -10.8, 1], [0, -18, 1], [-8.4, -10.8, 1]], { fill: '#46303a', line: L, seed: s + 50, shade: 0.3, light: 0.16 }, () => dark(c, [[-10, -23], [-0.6, -23], [-0.6, -17], [-10, -9]], 0.26));
+  for (const [x, y] of [[-6.4, -14], [-3.4, -16.8], [3.4, -16.8], [6.4, -14]]) stroke(c, [[x, y], [x + (x < 0 ? -0.6 : 0.6), y + 2]], { w: 0.35, seed: s + 51 + x, alpha: 0.7 });
+  // Dos contrapesos de pinya
+  for (const [i, x, y] of [[0, -4.8, 1.4], [1, 4.8, -0.2]]) {
+    stroke(c, [[x, -4], [x, y - 2]], { w: 0.4, seed: s + 54 + i, color: T_LLAUTO, taper: false });
+    shape(c, oval(x, y - 1, 1, 1.7, s + 56 + i, 0.05, 9), { fill: T_LLAUTO, line: D * 0.9, seed: s + 56 + i, shade: 0.35, hatch: 0 });
+  }
+  if (!fora) return;
+  // Molla i ocell, cap endavant
+  const spring = [[1, -16]];
+  for (let i = 0; i < 6; i++) spring.push([2.6 + i * 1.15, -16.4 + (i % 2 ? 1.6 : -1.6), 1]);
+  spring.push([10, -16.8]);
+  stroke(c, spring, { w: 1.5, seed: s + 60, taper: false });
+  stroke(c, spring, { w: 0.65, seed: s + 60, color: T_LLAUTO2, taper: false });
+  shape(c, [[8.6, -19.6], [6.6, -23.4, 1], [9.4, -22.2], [10, -25, 1], [12, -21.6]], { fill: '#8c3b40', line: D, seed: s + 61, shade: 0.3, hatch: 0 });
+  form(c, oval(11.6, -18, 4, 3.8, s + 62, 0.03, 12), { fill: '#b7564b', line: L, seed: s + 62, shade: 0.32, light: 0.14 }, () => dark(c, [[7, -23], [10.6, -23], [9.8, -18], [11.4, -13], [7, -13]], 0.24));
+  shape(c, [[14.6, -20.2, 1], [19.4, -17.6, 1], [14.8, -16.2, 1]], { fill: T_LLAUTO2, line: D, seed: s + 63, shade: 0.3, light: 0.2, hatch: 0 });
+  stroke(c, [[14.8, -18], [19, -17.6]], { w: 0.35, seed: s + 64 });
+  ember(c, 13, -18.8, 1.1, T_OLI, { hot: T_OLI2, slit: 0.7, tilt: 0.35, halo: 3.6 });
+}
+
+// Engranatge: una roda dentada amb cara, que corre damunt de dues potetes
+function engranatge(c, s) {
+  for (const [i, x] of [[0, -3.4], [1, 3]]) shape(c, [[x - 1.2, -4, 1], [x + 1.2, -4, 1], [x + 1.4, -1.2], [x + 2.8, 0], [x + 2.2, 1, 1], [x - 1.6, 1, 1]], { fill: '#2b262c', line: D, seed: s + i, shade: 0.3, hatch: 0 });
+  dents(c, 0, -12.4, 9, 11, 2.5, s + 3, T_LLAUTO, 0.14 + (s % 3) * 0.05);
+  // Cercle de dins, amb reblons
+  form(c, oval(0, -12.4, 6.8, 6.8, s + 4, 0.012, 16), { fill: '#3a2c30', line: L, seed: s + 4, shade: 0.3, light: 0.06 }, () => glow(c, 1, -11, 8, T_OLI, 0.18));
+  for (let i = 0; i < 6; i++) {
+    const a = 0.3 + (i * Math.PI) / 3;
+    shape(c, oval(Math.cos(a) * 7.9, -12.4 + Math.sin(a) * 7.9, 0.5, 0.5, s + 5 + i, 0, 6), { fill: '#e3c184', line: 0, shade: 0, light: 0, hatch: 0 });
+  }
+  // Cara: ulls grossos i dents serrades
+  ember(c, -1.7, -13.8, 1.45, T_OLI, { hot: T_OLI2, slit: 0.7, tilt: 0.35, halo: 3.4 });
+  ember(c, 3.5, -13.8, 1.45, T_OLI, { hot: T_OLI2, slit: 0.7, tilt: -0.35, halo: 3.4 });
+  shape(c, [[-3.4, -9.6, 1], [-2, -10.5, 1], [-0.6, -9.6, 1], [0.8, -10.5, 1], [2.2, -9.6, 1], [3.6, -10.5, 1], [5, -9.6, 1], [3.8, -7.8], [0.8, -7.2], [-2.4, -7.8]], { fill: T_OLI, line: D, seed: s + 12, shade: 0.4, light: 0, hatch: 0 });
+}
+
+// Rellotge de sorra: dues ampolles de vidre amb la sorra encesa, braços i peus
+function sorra(c, s) {
+  for (const [i, x] of [[0, -3.4], [1, 2.8]]) shape(c, oval(x + 0.4, 0, 2.4, 1.3, s + i, 0.05, 8), { fill: '#2b262c', line: D, seed: s + i, shade: 0.3, hatch: 0 });
+  // Muntants, darrere
+  for (const x of [-6, 6]) {
+    stroke(c, [[x, -2.6], [x, -22.4]], { w: 2, seed: s + 3, taper: false });
+    stroke(c, [[x, -2.6], [x, -22.4]], { w: 1, seed: s + 3, color: T_LLAUTO, taper: false });
+  }
+  // Vidre
+  form(c, [[-4.8, -3], [-5, -7.4], [-1.2, -11.6], [-1.2, -13], [-5.2, -17], [-5, -22], [5, -22], [5.2, -17], [1.2, -13], [1.2, -11.6], [5, -7.4], [4.8, -3]], { fill: '#43404f', line: L, seed: s + 5, shade: 0.3, light: 0.16 }, () => {
+    // Sorra: munt a baix i el que queda a dalt
+    c.fillStyle = T_OLI;
+    trace(c, curve([[-6, -2], [-4.6, -4.8], [0, -7.6], [4.6, -4.8], [6, -2]], true), true);
+    c.fill();
+    trace(c, curve([[-3.6, -15.6, 1], [3.6, -15.6, 1], [0.5, -12.4], [0.3, -7, 1], [-0.3, -7, 1], [-0.5, -12.4]], true), true);
+    c.fill();
+    glow(c, 0, -4.6, 9, T_OLI, 0.55);
+    dark(c, [[-7, -24], [-3, -24], [-3.6, -17], [-1, -12.4], [-3.4, -7], [-3, -1], [-7, -1]], 0.26);
+    lit(c, [[3.6, -21], [4, -17.6]], '#ffffff', 0.9, 0.4);
+  });
+  // Ulls, a l'ampolla de dalt
+  ember(c, -1.3, -18.6, 1.15, T_OLI, { hot: T_OLI2, slit: 0.8, tilt: 0.2, halo: 3.6 });
+  ember(c, 2.9, -18.6, 1.15, T_OLI, { hot: T_OLI2, slit: 0.8, tilt: -0.2, halo: 3.6 });
+  // Tapes de fusta
+  for (const [i, y] of [[0, -3.4], [1, -24.6]]) form(c, [[-7.6, y, 1], [7.6, y, 1], [8, y + 1.6], [7.4, y + 3.2, 1], [-7.4, y + 3.2, 1], [-8, y + 1.6]], { fill: T_CAIXA2, line: L, seed: s + 8 + i, shade: 0.32, light: 0.16 }, () => dark(c, [[-9, y - 1], [-3, y - 1], [-3.6, y + 4], [-9, y + 4]], 0.26));
+  shape(c, oval(0, -25.8, 1.7, 1.5, s + 10, 0.03, 9), { fill: T_LLAUTO2, line: D, seed: s + 10, shade: 0.3, hatch: 0 });
+  // Braços creuats a l'alçada del coll
+  for (const [i, P] of [[[-6, -14], [-7.6, -10.6], [-3.4, -9.4]], [[6, -14], [7.6, -10.6], [3.4, -9.4]]].entries()) {
+    stroke(c, P, { w: 2.3, seed: s + 11 + i, taper: false });
+    stroke(c, P, { w: 1.2, seed: s + 11 + i, color: T_LLAUTO2, taper: false });
+    shape(c, oval(P[2][0], P[2][1], 1.2, 1.1, s + 13 + i, 0.04, 8), { fill: T_IVORI, line: D, seed: s + 13 + i, shade: 0.3, hatch: 0 });
+  }
+}
+
+// Pèndol: un rellotge de caixa alta, amb el pes encès al darrere del vidre
+function pendol(c, s) {
+  // Sòcol
+  form(c, [[-7.4, 1.2, 1], [-7.4, -4.4, 1], [7.4, -4.4, 1], [7.4, 1.2, 1]], { fill: T_CAIXA, line: L, seed: s + 1, shade: 0.34, light: 0.12 }, () => dark(c, [[-8, -5], [-3, -5], [-3.6, 2], [-8, 2]], 0.28));
+  // Caixa
+  form(c, [[-5.6, -4, 1], [-5.8, -20, 1], [5.8, -20, 1], [5.6, -4, 1]], { fill: T_CAIXA2, line: L, seed: s + 2, shade: 0.32, light: 0.12 }, () => dark(c, [[-7, -21], [-3.4, -21], [-3.8, -3], [-7, -3]], 0.28));
+  shape(c, [[-3.4, -5.4, 1], [-3.4, -16], [0, -18.4], [3.4, -16], [3.4, -5.4, 1]], { fill: '#1c1418', line: D, seed: s + 3, shade: 0, light: 0, hatch: 0 });
+  // El pes va d'un costat a l'altre
+  const k = ((s % 3) - 1) * 0.9;
+  stroke(c, [[0, -17.6], [k, -9.6]], { w: 0.6, seed: s + 4, color: T_LLAUTO2, taper: false });
+  glow(c, k, -8.6, 9, T_OLI, 0.6);
+  shape(c, oval(k, -8.6, 2.1, 2.1, s + 5, 0, 12), { fill: T_OLI, line: D, seed: s + 5, shade: 0.12, light: 0.3, hatch: 0 });
+  shape(c, oval(k + 0.3, -8.9, 0.9, 0.9, s + 6, 0, 8), { fill: T_OLI2, line: 0, shade: 0, light: 0, hatch: 0 });
+  // Cap: l'esfera dins d'una caixa amb frontó
+  form(c, [[-8, -19, 1], [-8.2, -29], [-5, -32.6], [0, -34.6, 1], [5, -32.6], [8.2, -29], [8, -19, 1]], { fill: T_CAIXA2, line: L, seed: s + 7, shade: 0.32, light: 0.14 }, () => {
+    dark(c, [[-9, -35], [-4, -35], [-5, -18], [-9, -18]], 0.28);
+    dark(c, [[-9, -20.8], [9, -20.8], [9, -18], [-9, -18]], 0.26);
+  });
+  esfera(c, 0, -26, 6, s + 8);
+  shape(c, oval(0, -35.4, 1.5, 1.8, s + 60, 0.03, 9), { fill: T_LLAUTO2, line: D, seed: s + 60, shade: 0.3, hatch: 0 });
+  for (const x of [-7.4, 7.4]) shape(c, oval(x, -31.2, 1.1, 1.4, s + 61 + x, 0.03, 8), { fill: T_LLAUTO2, line: D, seed: s + 61, shade: 0.3, hatch: 0 });
+}
+
+// Cucut Major: una casa de rellotge de paret, sencera i amb banyes. fora: el bec ha sortit; boig: segona fase
+function cucutRei(c, s, fora, boig) {
+  const eye = boig ? PAL.ember : T_OLI;
+  const hot = boig ? PAL.emberHot : T_OLI2;
+  // Banyes de cérvol, darrere de la teulada
+  for (const k of [-1, 1]) {
+    const horn = [[2 * k, -35], [7 * k, -40.6], [12.6 * k, -43], [14 * k, -48]];
+    for (const [w, color] of [[2.6, INK], [1.4, '#b59f7c']]) {
+      stroke(c, horn, { w, seed: s + 1 + k, color, taper: false });
+      stroke(c, [[7 * k, -40.6], [6.4 * k, -46]], { w: w * 0.85, seed: s + 3 + k, color, taper: false });
+      stroke(c, [[11.4 * k, -42.6], [16.6 * k, -41.6]], { w: w * 0.8, seed: s + 5 + k, color, taper: false });
+    }
+  }
+  // Potes gruixudes d'ocell
+  for (const [i, x] of [[0, -6], [1, 5.4]]) {
+    stroke(c, [[x, -7], [x + 0.6, -0.4]], { w: 2.8, seed: s + 7 + i, taper: false });
+    stroke(c, [[x, -7], [x + 0.6, -0.4]], { w: 1.5, seed: s + 7 + i, color: T_LLAUTO, taper: false });
+    for (const dx of [-3.6, 0.4, 4.2]) stroke(c, [[x + 0.6, -0.6], [x + 0.6 + dx, 1.7]], { w: 1.8, seed: s + 9 + i + dx });
+  }
+  // Caixa
+  form(c, [[-13, -5.6, 1], [-14, -26, 1], [0, -36, 1], [14, -26, 1], [13, -5.6, 1]], { fill: T_CAIXA2, line: L * 1.2, seed: s + 11, shade: 0.34, light: 0.12 }, () => {
+    dark(c, [[-15, -37], [-5.4, -37], [-7.6, -5], [-15, -5]], 0.28);
+    dark(c, [[-15, -9.4], [15, -9], [15, -5], [-15, -5]], 0.26);
+    dark(c, [[-15, -26.6], [0, -37], [15, -26.6], [15, -22.4], [0, -32], [-15, -22.4]], 0.34);
+    for (const x of [-9, -4.4, 4.4, 9]) stroke(c, [[x, -30], [x * 0.96, -5]], { w: 0.4, seed: s + 12 + x, alpha: 0.4 });
+    if (boig) for (const P of [[[-12, -22], [-8, -19], [-9.4, -15], [-6.4, -12]], [[11, -14], [8, -11], [9, -7]]]) stroke(c, P, { w: 0.9, seed: s + 14 });
+  });
+  // Porta de l'ocell
+  const door = [[-4.6, -25.4, 1], [-4.6, -31], [0, -34.2], [4.8, -31], [4.8, -25.4, 1]];
+  if (fora) {
+    shape(c, door, { fill: '#2a1a12', line: L, seed: s + 15, shade: 0, light: 0, hatch: 0 });
+    glow(c, 0.6, -29, 13, eye, 0.8);
+  } else {
+    shape(c, door, { fill: T_CAIXA, line: L, seed: s + 15, shade: 0.28, hatch: 0 });
+    stroke(c, [[0.1, -34], [0.1, -25.4]], { w: 0.7, seed: s + 16, taper: false });
+    for (const x of [-1.3, 1.5]) ember(c, x, -29, 0.6, eye, { hot, halo: 3 });
+  }
+  // Fulles tallades als costats de l'esfera
+  for (const k of [-1, 1]) for (const [i, y] of [[0, -21], [1, -14.6]]) shape(c, [[9 * k, y], [12 * k, y - 3.4], [16.4 * k, y - 2.4, 1], [14.6 * k, y + 1.6], [11 * k, y + 2.4]], { fill: i ? '#5c6a45' : '#6d7d52', line: D, seed: s + 17 + i + k, shade: 0.34, light: 0.12, hatch: 0 });
+  esfera(c, 0.2, -16, 8.8, s + 20, { eye, hot, boig });
+  // Teulada
+  form(c, [[-19, -23, 1], [0, -40, 1], [19, -23, 1], [16.8, -19.6, 1], [0, -33.8, 1], [-16.8, -19.6, 1]], { fill: '#46303a', line: L * 1.2, seed: s + 60, shade: 0.32, light: 0.18 }, () => {
+    dark(c, [[-20, -42], [-0.6, -42], [-0.6, -32], [-20, -17]], 0.26);
+    for (let i = 1; i < 6; i++) for (const k of [-1, 1]) stroke(c, [[i * 3.1 * k, -38.6 + i * 2.8], [i * 3.1 * k - k * 0.6, -33.6 + i * 2.7]], { w: 0.5, seed: s + 61 + i, alpha: 0.7 });
+  });
+  // Pinyes que pengen de les cadenes
+  for (const [i, x, y] of [[0, -9.4, 0.6], [1, 9.4, -1.8]]) {
+    stroke(c, [[x, -6], [x, y - 4]], { w: 0.7, seed: s + 68 + i, color: T_LLAUTO, taper: false });
+    shape(c, oval(x, y - 1.6, 2, 3.2, s + 70 + i, 0.05, 10), { fill: T_LLAUTO, line: D, seed: s + 70 + i, shade: 0.36, light: 0.12, hatch: 0 });
+    for (const dy of [-3, -1.4, 0.2]) stroke(c, [[x - 1.6, y + dy - 0.4], [x, y + dy + 0.6], [x + 1.6, y + dy - 0.4]], { w: 0.35, seed: s + 72 + dy, alpha: 0.7 });
+  }
+  if (boig) {
+    // Una molla que ha saltat per dalt
+    const M = [[-9, -31]];
+    for (let i = 0; i < 6; i++) M.push([-10 - i * 0.7 + (i % 2 ? 2.2 : -2.2), -33 - i * 1.8, 1]);
+    stroke(c, M, { w: 1.5, seed: s + 76, taper: false });
+    stroke(c, M, { w: 0.65, seed: s + 76, color: T_LLAUTO2, taper: false });
+  }
+  if (!fora) return;
+  // Molla gruixuda i l'ocell, que surt disparat endavant
+  const spring = [[1, -29]];
+  for (let i = 0; i < 7; i++) spring.push([3.4 + i * 1.7, -29.4 + (i % 2 ? 3 : -3), 1]);
+  spring.push([15.6, -29.6]);
+  stroke(c, spring, { w: 2.6, seed: s + 80, taper: false });
+  stroke(c, spring, { w: 1.2, seed: s + 80, color: T_LLAUTO2, taper: false });
+  shape(c, [[14, -35], [9.6, -41.6, 1], [15, -39.6], [15.4, -45.4, 1], [19.4, -40], [22.4, -43.4, 1], [22.4, -36]], { fill: boig ? '#a33327' : '#8c3b40', line: L, seed: s + 81, shade: 0.32, hatch: 0 });
+  form(c, oval(19, -32, 7, 6.6, s + 82, 0.03, 14), { fill: boig ? '#c44a36' : '#b7564b', line: L * 1.1, seed: s + 82, shade: 0.34, light: 0.14 }, () => dark(c, [[11, -40], [17, -40], [15.6, -32], [18.4, -24], [11, -24]], 0.26));
+  shape(c, [[24, -35.6, 1], [33.6, -32.2, 1], [24.4, -31, 1]], { fill: T_LLAUTO2, line: L, seed: s + 83, shade: 0.3, light: 0.22, hatch: 0 });
+  shape(c, [[24.2, -30.8, 1], [31, -29.4, 1], [23.4, -27.4, 1]], { fill: T_LLAUTO, line: L, seed: s + 84, shade: 0.34, light: 0.12, hatch: 0 });
+  ember(c, 21, -33.8, 1.9, eye, { hot, slit: 0.68, tilt: 0.4, halo: 3.8 });
+}
+
+// Gran Rellotge: una torre amb l'esfera per cara, la maquinària encesa al pit i dos braços de campana. boig: segona fase
+function rellotger(c, s, boig) {
+  const eye = boig ? PAL.ember : T_OLI;
+  const hot = boig ? PAL.emberHot : T_OLI2;
+  // Peu
+  form(c, [[-15, 3, 1], [-13.4, -4, 1], [13.4, -4, 1], [15, 3, 1]], { fill: '#4b4550', line: L * 1.2, seed: s + 1, shade: 0.36, light: 0.12 }, () => dark(c, [[-16, -5], [-6, -5], [-7, 4], [-16, 4]], 0.28));
+  // Cos
+  form(c, [[-11, -3, 1], [-10, -23, 1], [10, -23, 1], [11, -3, 1]], { fill: T_CAIXA2, line: L * 1.2, seed: s + 2, shade: 0.34, light: 0.12 }, () => {
+    dark(c, [[-12, -24], [-5, -24], [-6, -2], [-12, -2]], 0.3);
+    for (const x of [-8.6, 8.6]) stroke(c, [[x, -22], [x * 1.05, -4]], { w: 0.5, seed: s + 3 + x, alpha: 0.5 });
+  });
+  // El pit: una finestra rodona amb la maquinària encesa
+  form(c, oval(0, -12, 7, 7, s + 5, 0.01, 18), { fill: '#1c1418', line: L, seed: s + 5, shade: 0, light: 0 }, () => {
+    glow(c, 0, -12, 14, eye, 0.6);
+    dents(c, -2, -11, 3.6, 9, 1.3, s + 6, T_LLAUTO, 0.2 + (s % 3) * 0.12);
+    dents(c, 3.8, -15, 2.2, 7, 1, s + 7, T_LLAUTO2, 0.1 - (s % 3) * 0.16);
+    ember(c, -2, -11, 1.5, eye, { hot, halo: 3.6 });
+  });
+  // Braços: columnes de llautó acabades en martell
+  for (const k of [-1, 1]) {
+    const arm = [[10 * k, -20], [15.4 * k, -18], [17.4 * k, -11]];
+    stroke(c, arm, { w: 4.4, seed: s + 10 + k, taper: false });
+    stroke(c, arm, { w: 2.9, seed: s + 10 + k, color: T_LLAUTO, taper: false });
+    shape(c, [[14 * k, -11, 1], [21.4 * k, -11, 1], [21 * k, -4.6, 1], [14.4 * k, -4.6, 1]], { fill: '#6b6673', line: L, seed: s + 12 + k, shade: 0.34, light: 0.2, hatch: 0 });
+    stroke(c, [[14.4 * k, -7.8], [21 * k, -7.8]], { w: 0.5, seed: s + 14 + k, alpha: 0.6, taper: false });
+  }
+  // Corona de punxes, darrere de l'esfera
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i - 2) * 0.46;
+    const [ux, uy] = [Math.cos(a), Math.sin(a)];
+    shape(c, [[ux * 14 - uy * 2, -37 + uy * 14 + ux * 2, 1], [ux * (i === 2 ? 23 : 20), -37 + uy * (i === 2 ? 23 : 20), 1], [ux * 14 + uy * 2, -37 + uy * 14 - ux * 2, 1]], { fill: T_LLAUTO, line: L, seed: s + 16 + i, shade: 0.32, light: 0.16, hatch: 0 });
+  }
+  // Esfera
+  dents(c, 0, -37, 14.6, 24, 1.5, s + 22, T_LLAUTO, 0.05);
+  esfera(c, 0, -37, 12.4, s + 23, { eye, hot, boig, fill: boig ? '#c9b79c' : '#d8ceb8' });
+  if (boig) {
+    // Vidre esberlat i una molla fora
+    for (const P of [[[10.6, -42], [6, -40], [7, -36], [3.6, -34.4]], [[6, -40], [4.6, -45]], [[-11, -33], [-7.4, -31.6], [-8, -28.6]]]) stroke(c, P, { w: 0.7, seed: s + 60 + P[0][0], taper: false });
+    const M = [[9, -48]];
+    for (let i = 0; i < 6; i++) M.push([10.4 + i * 0.9 + (i % 2 ? 2 : -2), -49.6 - i * 1.7, 1]);
+    stroke(c, M, { w: 1.6, seed: s + 66, taper: false });
+    stroke(c, M, { w: 0.7, seed: s + 66, color: T_LLAUTO2, taper: false });
+  }
+}
+
+// Roda dentada del terra: gira amb la sala (el dibuix és pla; la rotació la posa render.js)
+function rodaDraw(c, s) {
+  dents(c, 0, 0, 13.4, 14, 2.6, s, '#5c4b3c', 0);
+  form(c, oval(0, 0, 10.6, 10.6, s + 1, 0.008, 20), { fill: '#3a3130', line: D, seed: s + 1, shade: 0.24, light: 0.08 });
+  for (let i = 0; i < 5; i++) {
+    const a = (i * Math.PI * 2) / 5;
+    const [ux, uy] = [Math.cos(a), Math.sin(a)];
+    shape(c, [[ux * 3 - uy * 1, uy * 3 + ux * 1, 1], [ux * 11 - uy * 1.6, uy * 11 + ux * 1.6, 1], [ux * 11 + uy * 1.6, uy * 11 - ux * 1.6, 1], [ux * 3 + uy * 1, uy * 3 - ux * 1, 1]], { fill: '#6d5a45', line: D, seed: s + 2 + i, shade: 0.2, light: 0.1, hatch: 0 });
+  }
+  shape(c, oval(0, 0, 3.6, 3.6, s + 8, 0.01, 12), { fill: T_LLAUTO, line: D, seed: s + 8, shade: 0.3, light: 0.16, hatch: 0 });
+  shape(c, oval(0, 0, 1.3, 1.3, s + 9, 0, 8), { fill: '#1a1519', line: D * 0.8, seed: s + 9, shade: 0, light: 0, hatch: 0 });
+}
+
+// Contrapès: un cilindre de llautó penjat d'una cadena. `avall`: a terra, amb el llum apagat
+function pesDraw(c, s, avall) {
+  const y = avall ? 0 : -7;
+  stroke(c, [[0, -34], [0, y - 11]], { w: 1.3, seed: s, taper: false });
+  for (let k = -33; k < y - 12; k += 2.4) stroke(c, [[-0.5, k], [0.5, k + 1.4]], { w: 0.7, seed: s + k, color: T_LLAUTO2, taper: false });
+  form(c, [[-5.4, y - 10, 1], [5.4, y - 10, 1], [5.8, y - 0.6], [3, y + 1.4], [-3, y + 1.4], [-5.8, y - 0.6]], { fill: avall ? '#6f5a3e' : T_LLAUTO, line: L, seed: s + 1, shade: 0.34, light: 0.18 }, () => dark(c, [[-7, y - 11], [-2.4, y - 11], [-3, y + 2], [-7, y + 2]], 0.28));
+  form(c, [[-3.4, y - 11.6, 1], [3.4, y - 11.6, 1], [5, y - 9.6, 1], [-5, y - 9.6, 1]], { fill: T_LLAUTO2, line: D, seed: s + 2, shade: 0.3, light: 0.2 });
+  shape(c, oval(0, y - 5, 2.6, 2.6, s + 3, 0.01, 12), { fill: '#1c1418', line: D, seed: s + 3, shade: 0, light: 0, hatch: 0 });
+  if (!avall) ember(c, 0, y - 5, 1.7, T_OLI, { hot: T_OLI2, halo: 4 });
+}
+
 export const SPRITES = {
   fanaler: { draw: fanaler, box: [-12, -29, 39, 33] },
   fanaler_bola: { draw: fanalerBola, box: [-12, -16, 24, 20] },
@@ -2457,6 +2814,21 @@ export const SPRITES = {
   reflex: { draw: reflex, box: [-13, -24, 26, 28] },
   diapaso: { draw: diapaso, box: [-13, -31, 26, 34] },
   drusa: { draw: drusa, box: [-11, -17, 22, 20] },
+  corda: { draw: corda, box: [-14, -30, 27, 33] },
+  cucut: { draw: (c, s) => cucutDraw(c, s, false), box: [-12, -25, 24, 29] },
+  cucut_fora: { draw: (c, s) => cucutDraw(c, s, true), box: [-12, -28, 34, 32] },
+  engranatge: { draw: engranatge, box: [-14, -26, 28, 29] },
+  sorra: { draw: sorra, box: [-11, -30, 22, 33] },
+  pendol: { draw: pendol, box: [-12, -39, 24, 43] },
+  cucut_rei: { draw: (c, s) => cucutRei(c, s, false, false), box: [-22, -51, 44, 56] },
+  cucut_rei_fora: { draw: (c, s) => cucutRei(c, s, true, false), box: [-22, -51, 58, 56] },
+  cucut_rei2: { draw: (c, s) => cucutRei(c, s, false, true), box: [-22, -51, 44, 56] },
+  cucut_rei2_fora: { draw: (c, s) => cucutRei(c, s, true, true), box: [-22, -51, 58, 56] },
+  rellotger: { draw: (c, s) => rellotger(c, s, false), box: [-25, -63, 50, 69] },
+  rellotger2: { draw: (c, s) => rellotger(c, s, true), box: [-25, -65, 50, 71] },
+  roda: { draw: rodaDraw, box: [-18, -18, 36, 36], still: true },
+  pes: { draw: (c, s) => pesDraw(c, s, false), box: [-10, -36, 20, 40] },
+  pes_avall: { draw: (c, s) => pesDraw(c, s, true), box: [-10, -36, 20, 40] },
   campana: { draw: campana, box: [-23, -33, 46, 38] },
   flor: { draw: flor, box: [-17, -34, 34, 38] },
   forjador: { draw: forjador, box: [-25, -34, 48, 38] },
@@ -2648,6 +3020,7 @@ const VORA = {
 for (const h of ['fanaler', 'guilla', 'cremallot', 'pescallunes']) VORA[h] = '#7fe6ff';
 for (const h of ['mirall', 'mirall_baix', 'prisma', 'diapaso', 'mirallera', 'mirallera_baixa', 'mirallera2', 'mirallera2_esquerdada', 'mirallera2_baixa']) VORA[h] = '#d9b0ff';
 for (const h of ['rata', 'ratpenat', 'ull', 'llot', 'calavera', 'banyut', 'guardia', 'taut', 'mosquit', 'trito', 'caliu', 'gripau', 'bolet', 'cargol', 'bomba', 'espinos', 'espinos_fora', 'campana', 'campana2', 'flor', 'flor2', 'flor2_tancada', 'forjador', 'forjador2']) VORA[h] = '#ffb27d';
+for (const h of ['corda', 'cucut', 'cucut_fora', 'engranatge', 'sorra', 'pendol', 'cucut_rei', 'cucut_rei_fora', 'cucut_rei2', 'cucut_rei2_fora', 'rellotger', 'rellotger2']) VORA[h] = '#ffd890';
 for (const h of ['fanaler', 'guilla', 'arna', 'roc', 'cremallot', 'pescallunes']) VORA[`${h}_bola`] = VORA[h];
 const MARGE = 1; // espai de més al voltant perquè hi càpiga el contorn
 

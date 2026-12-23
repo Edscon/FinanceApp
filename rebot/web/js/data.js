@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.025';
+export const VERSION = '0.026';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -129,7 +129,20 @@ export const ENEMIES = {
   diapaso: { name: 'Diapasó', sprite: 'diapaso', r: 7, mass: 2.4, hp: 34, gold: [3, 4], ai: 'diapaso', glow: '#d9a0ff' },
   mirall_gros: { name: 'Mirall major', sprite: 'mirall', low: 'mirall_baix', scale: 1.5, r: 11, mass: 4, hp: 120, gold: [7, 10], ai: 'mirall', front: 0.3, elite: true, glow: '#d9a0ff' },
 
+  // La Torre del Rellotge
+  // out: dibuix de quan surt de casa. shut: part del mal que rep mentre és tancat a dins (vegeu `closed` a sim.js)
+  corda: { name: 'Soldat de corda', sprite: 'corda', tall: 29, r: 6.5, mass: 1.1, hp: 28, gold: [2, 3], ai: 'corda', glow: '#ffcf6b' },
+  cucut: { name: 'Cucut', sprite: 'cucut', out: 'cucut_fora', r: 6.5, mass: 1, hp: 22, gold: [2, 3], ai: 'cucut', shut: 0.3, glow: '#ffcf6b' },
+  engranatge: { name: 'Engranatge', sprite: 'engranatge', r: 7, mass: 1.8, hp: 30, gold: [2, 3], ai: 'engranatge', glow: '#ffcf6b' },
+  sorra: { name: 'Rellotge de sorra', sprite: 'sorra', tall: 27, r: 7, mass: 2.6, hp: 30, gold: [3, 4], ai: 'sorra', glow: '#ffcf6b' },
+  pendol: { name: 'Pèndol', sprite: 'pendol', tall: 36, r: 7.5, mass: 60, hp: 38, gold: [3, 4], ai: 'pendol', rooted: true, glow: '#ffcf6b' },
+  corda_gros: { name: 'Capità de corda', sprite: 'corda', scale: 1.5, r: 10.5, mass: 4, hp: 110, gold: [6, 9], ai: 'corda', elite: true, glow: '#ffcf6b' },
+  engranatge_gros: { name: 'Roda mestra', sprite: 'engranatge', scale: 1.5, r: 11, mass: 5, hp: 120, gold: [7, 10], ai: 'engranatge', elite: true, glow: '#ffcf6b' },
+
   // Caps finals
+  cucut_rei: { name: 'El Cucut Major', sprite: 'cucut_rei', tall: 48, out: 'cucut_rei_fora', r: 13, mass: 6, hp: 125, gold: [18, 24], ai: 'cucut_rei', elite: true, sparks: 10, shut: 0.45, glow: '#ffcf6b', phase2: { name: 'El Cucut Desbocat', sprite: 'cucut_rei2', out: 'cucut_rei2_fora', adds: ['cucut', 2] } },
+  // weights: contrapesos que cal tocar per aturar-lo. Mentre en queda cap d'alçat, només rep `shut` del mal
+  rellotger: { name: 'El Gran Rellotge', sprite: 'rellotger', tall: 62, r: 15, mass: 60, hp: 95, gold: [26, 32], ai: 'rellotger', elite: true, sparks: 16, rooted: true, shut: 0.35, weights: true, glow: '#ffcf6b', phase2: { name: 'El Gran Rellotge Boig', sprite: 'rellotger2', adds: ['corda', 1] } },
   campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 155, gold: [14, 18], ai: 'campana', elite: true, sparks: 6, fem: true, phase2: { name: 'La Campana Esquerdada', sprite: 'campana2', adds: ['ratpenat', 1] } },
   flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 125, gold: [16, 20], ai: 'flor', elite: true, sparks: 8, rooted: true, fem: true, phase2: { name: 'La Flor Desclosa', sprite: 'flor2', shut: 'flor2_tancada', adds: ['llotet', 3] } },
   forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 240, gold: [20, 26], ai: 'forjador', elite: true, sparks: 10, hot: true, phase2: { name: 'El Forjador Roent', sprite: 'forjador2', adds: ['bomba', 2] } },
@@ -169,6 +182,8 @@ export const PROPS = {
   mercader: { sprite: 'mercader', r: 8.5, solid: true, use: 'botiga' },
   // Altar: s'hi deixa vida a canvi d'una relíquia (el panell el porta main.js). `calm`: només es pot fer servir amb la sala neta
   altar: { sprite: 'altar', used: 'altar_usat', r: 9, solid: true, use: 'altar', calm: true },
+  // Contrapès del Gran Rellotge: l'heroi l'abaixa en tocar-lo
+  pes: { sprite: 'pes', down: 'pes_avall', r: 7, solid: true, weight: true },
   // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i espurnes
   esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
   // Campament
@@ -186,6 +201,8 @@ for (const id in HEROES) PROPS[`amic_${id}`] = { sprite: HEROES[id].sprite, r: H
 export const TRAPS = {
   punxes: { r: 10.5, dmg: 1, hurts: 14, period: 2 },
   lava: { r: 15, dmg: 1, hurts: 10, period: 1, hot: true },
+  // Roda dentada: no fa mal, però corba el camí de tot el que hi passa per sobre. turn: quant gira per cada unitat de camí
+  roda: { r: 17, dmg: 0, turn: 0.075 },
 };
 
 // Consells que surten les primeres vegades que apareix cada cosa
@@ -211,6 +228,13 @@ export const TIPS = {
   reflex: 'El reflex salta a l’altra banda quan el toques',
   diapaso: 'Com més rebotes, més fort canta el diapasó',
   drusa: 'No rebotis a la drusa: estampa-hi els enemics',
+  corda: 'El soldat de corda s’atura cada quatre torns: aprofita-ho',
+  cucut: 'Pica el cucut quan surt de casa',
+  engranatge: 'L’engranatge només va en línia recta',
+  sorra: 'Quan s’acaba la sorra, tots els enemics es curen',
+  pendol: 'El pèndol canvia de costat a cada torn',
+  roda: 'Les rodes dentades corben el teu camí',
+  rellotger: 'Toca els contrapesos per aturar el Gran Rellotge',
   apagallums: 'Toca un fanal: a la claror rep tot el mal',
   campio: 'Els campions porten un tret i deixen més or',
   esquerda: 'Una paret esquerdada amaga un tresor: pica-hi dos cops',

@@ -79,12 +79,18 @@ const LAYOUT = {
 
 // Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes; `shape`, la forma de la sala.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, bumpers = 0, drusa = 0, shape = 'oberta', secret = false, altar = false } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, fixed = [], room = null, drusa = 0, shape = 'oberta', secret = false, altar = false } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
   // Espai reservat al centre de dalt (cap final, cofre, botiga...)
   if (keepTop) taken.push({ x: RW / 2, y: RH * 0.34, r: 30 });
   const spec = { seed, shape, start: START.slice(), enemies: [], props: [], pits: [], traps: [] };
+  // Peces que van sempre al mateix lloc (els contrapesos d'un cap) i l'espai d'un cap que no surt a dalt
+  if (room) taken.push({ x: room[0], y: room[1], r: 34 });
+  for (const p of fixed) {
+    spec.props.push({ ...p });
+    taken.push({ x: p.x, y: p.y, r: PROPS[p.type].r + 10 });
+  }
   if (altar) {
     // Altar al mig de la sala: els enemics el guarden i no s'hi pot fer cap ofrena fins que no en queda cap
     const y = Math.round(RH * 0.42);
@@ -131,6 +137,11 @@ export function combatRoom(seed, o = {}) {
   }
   for (const p of place(R, taken, spikes, TRAPS.punxes.r, { gap: 10, x0: 20, x1: RW - 20, y0: 40, y1: RH - 64, keep: 54 })) {
     spec.traps.push({ kind: 'punxes', x: p.x, y: p.y, phase: spec.traps.length % 2, seed: Math.floor(R() * 1e6) });
+  }
+  // Rodes dentades: a prop del mig, que és per on passen més llançaments. dir: cap on giren
+  for (const p of place(R, taken, rodes, TRAPS.roda.r, { gap: 9, x0: 30, x1: RW - 30, y0: 56, y1: RH - 78, keep: 62 })) {
+    const n = Math.floor(R() * 1e6);
+    spec.traps.push({ kind: 'roda', x: p.x, y: p.y, dir: n % 2 ? 1 : -1, seed: n });
   }
   for (const p of place(R, taken, bumpers, PROPS.bolet_salt.r, { gap: 18, x0: 22, x1: RW - 22, y0: 44, y1: RH - 66, keep: 56 })) spec.props.push({ type: 'bolet_salt', x: p.x, y: p.y });
   // Druses: lluny de la sortida i amb prou pas al voltant per estampar-hi algú sense haver-hi de rebotar

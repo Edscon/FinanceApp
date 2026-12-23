@@ -196,13 +196,14 @@ export function draw(v, g) {
     if (hz.slow) puddle(ctx, hz, time);
     else if (hz.kind === 'lava') lava(ctx, hz, time);
     else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
+    else if (hz.turn) cog(v, ctx, hz, time);
   }
   if (live) supports(ctx, s, time);
   if (live) pools(ctx, s, time);
   if (live && s.phase === 'aim') echoes(v, ctx, s, time, boil);
   if (live) {
     for (const z of threats(s)) {
-      if (z.kind === 'lava') continue;
+      if (z.kind === 'lava' || z.kind === 'roda') continue;
       if (z.kind === 'knell') z.src = s.enemies.find((e) => e.id === z.id);
       zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
     }
@@ -517,6 +518,39 @@ function lava(ctx, hz, time) {
   ctx.restore();
 }
 
+// Roda dentada: gira a poc a poc cap al costat que corba el camí, amb dues fletxes que ho diuen
+function cog(v, ctx, hz, time) {
+  const dir = Math.sign(hz.turn);
+  ctx.save();
+  ctx.translate(hz.x, hz.y);
+  ctx.fillStyle = 'rgba(4,3,8,0.4)';
+  ctx.beginPath();
+  ctx.arc(0, 1.4, hz.r - 0.4, 0, TAU);
+  ctx.fill();
+  ctx.rotate(dir * time * 0.5);
+  drawSprite(ctx, 'roda', 0, 0, { res: v.res, scale: (hz.r / 16) * 0.98 });
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = withAlpha('#ffd890', 0.6);
+  ctx.lineWidth = 1;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const k of [0, 1]) {
+    const a0 = k * Math.PI - 0.6 * dir + dir * time * 0.5;
+    const a1 = a0 + 1.2 * dir;
+    const R = 7.6;
+    ctx.beginPath();
+    ctx.arc(hz.x, hz.y, R, a0, a1, dir < 0);
+    const [x, y] = [hz.x + Math.cos(a1) * R, hz.y + Math.sin(a1) * R];
+    const t = a1 + (dir * Math.PI) / 2;
+    ctx.moveTo(x + Math.cos(t + 2.4) * 3, y + Math.sin(t + 2.4) * 3);
+    ctx.lineTo(x + Math.cos(t) * 0.8, y + Math.sin(t) * 0.8);
+    ctx.lineTo(x + Math.cos(t - 2.4) * 3, y + Math.sin(t - 2.4) * 3);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // Placa de punxes: treu la punta el torn que picarà i surt del tot quan pica
 function spikes(v, ctx, hz, s, fx, live) {
   const up = fx.traps.some((t) => t.x === hz.x && t.y === hz.y);
@@ -716,6 +750,12 @@ function bossLine(boss, s) {
   if (it.kind === 'knell') return [T('Toc de morts: trenca’l a cops ({n}/{total})', { n: Math.min(it.need, Math.round(boss.mem.got || 0)), total: it.need }), '#ffd9a0'];
   if (spiky(boss)) return ['Tancada: punxa, no la toquis', '#d7efa0'];
   if (scalding(boss)) return ['Roent: si el toques, et cremes', '#ff9a5c'];
+  if (d.weights) {
+    const left = s.props.filter((p) => PROPS[p.type].weight && !p.down).length;
+    if (it.kind === 'midnight') return ['Les dotze: acosta’t al seu peu', '#ff9a7c'];
+    return [T('Toca els contrapesos per aturar-lo ({n}/{total})', { n: 2 - left, total: 2 }), '#ffd890'];
+  }
+  if (d.shut) return boss.mem.out ? ['Ha sortit: ara rep tot el mal', PAL.gold] : ['Tancat a casa: gairebé no rep mal', '#ffd890'];
   if (d.shade) {
     // L'Apagallums: què cal fer depèn de si és a les fosques o dins la claror d'un fanal
     if (it.kind === 'eclipse') return ['Eclipsi: refugia’t a la claror', '#ffd9a0'];
@@ -872,12 +912,14 @@ function aimLine(ctx, s, aim, time) {
   let d = 9 + ((time * 16) % gap);
   ctx.globalCompositeOperation = 'lighter';
   let acc = 0;
+  let turns = 0; // rebots fins aquí (els punts d'una roda no ho són)
   for (let i = 1; i < pts.length; i++) {
+    if (i > 1 && !pts[i - 1][2]) turns++;
     const ax = pts[i - 1][0];
     const ay = pts[i - 1][1];
     const L = Math.hypot(pts[i][0] - ax, pts[i][1] - ay);
     // El primer tram és el més segur: després de cada rebot els punts s'apaguen una mica
-    const dim = Math.max(0.45, 1 - (i - 1) * 0.22);
+    const dim = Math.max(0.45, 1 - turns * 0.22);
     while (d < acc + L) {
       const t = (d - acc) / L;
       const k = d / total;
@@ -890,9 +932,11 @@ function aimLine(ctx, s, aim, time) {
     acc += L;
   }
   // On rebota: una marca a cada punt de contacte
+  turns = 0;
   for (let i = 1; i < pts.length - 1; i++) {
-    const [x, y] = pts[i];
-    const dim = Math.max(0.5, 1 - (i - 1) * 0.22);
+    const [x, y, bent] = pts[i];
+    if (bent) continue;
+    const dim = Math.max(0.5, 1 - turns++ * 0.22);
     ctx.strokeStyle = withAlpha(col, 0.85 * dim);
     ctx.lineWidth = 0.7;
     ctx.beginPath();
@@ -984,7 +1028,7 @@ function prop(v, ctx, p, boil) {
   const sq = a && !p.hw ? a.sq * 0.22 : 0;
   // Els companys del campament respiren i miren cap al foc
   const br = d.friend ? Math.sin(v.clock * 2.2 + p.id * 1.9) * 0.02 : 0;
-  drawSprite(ctx, p.lit > 0 && d.on ? d.on : p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
+  drawSprite(ctx, p.down && d.down ? d.down : p.lit > 0 && d.on ? d.on : p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });
 }
 
 // Icona del tret d'un campió: dues fletxes (ràpid), un escut (blindat) o un esclat (explosiu)
@@ -1059,7 +1103,9 @@ function enemy(v, ctx, it, time, boil, s) {
   const low = d.low && !up;
   // L'Apagallums té un dibuix per quan és dins la claror d'un fanal
   const bright = d.shade && !shaded(s, e) ? (two && two.lit) || d.lit : null;
-  const sprite = bright ? bright : d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
+  // El cucut i la seva casa: un dibuix per quan ha sortit
+  const form = two || d;
+  const sprite = e.mem.out && form.out ? form.out : bright ? bright : d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
   // Amb el mirall alçat mira cap on el té girat, i un arc d'acer a terra ensenya quina part tapa
   const face = up ? (Math.cos(e.mem.mir) < 0 ? -1 : 1) : e.face;
   if (up) mirrorArc(ctx, x, y, e, time);
@@ -1086,7 +1132,7 @@ function enemy(v, ctx, it, time, boil, s) {
     tintA: dizzy ? 0.14 + 0.1 * Math.sin(time * 6) : a.flash * 0.85,
     outline: state || (e.trait ? TRAITS[e.trait].color : null),
   });
-  if (e.trait) traitIcon(ctx, e.trait, x - 7, y - d.r * (d.scale || 1) * 3.3 - lift - it.hop, TRAITS[e.trait].color, time + a.ph);
+  if (e.trait) traitIcon(ctx, e.trait, x - 7, y - (d.tall || d.r * 3.3) * (d.scale || 1) - lift - it.hop, TRAITS[e.trait].color, time + a.ph);
   // Barra de vida (només si està ferit)
   if (e.hp < e.maxHp) {
     const w = Math.max(11, e.r * 1.9);
@@ -1127,7 +1173,7 @@ function enemy(v, ctx, it, time, boil, s) {
   }
   if (e.open) {
     // Atordit: el doble de mal, ben a la vista
-    const top = y - d.r * 3.3 - it.hop;
+    const top = y - (d.tall || d.r * 3.3) - it.hop;
     const k = 1 + 0.1 * Math.sin(time * 7);
     ctx.save();
     ctx.textAlign = 'center';
@@ -1141,9 +1187,9 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.fillText('×2', x + 9, top);
     ctx.restore();
   }
-  if (e.intent && (e.intent.kind === 'fuse' || e.intent.kind === 'brood') && e.stun <= 0) {
-    // Compte enrere: la bomba fins que esclata, el taüt fins que s'obre
-    const top = y - d.r * 3.4 - it.hop;
+  if (e.intent && (e.intent.kind === 'fuse' || e.intent.kind === 'brood' || e.intent.kind === 'sand' || e.intent.kind === 'rewind') && e.stun <= 0) {
+    // Compte enrere: la bomba fins que esclata, el taüt fins que s'obre, el rellotge de sorra fins que ho cura tot
+    const top = y - (d.tall || d.r * 3.4) - it.hop;
     const k = 1 + 0.12 * Math.sin(time * 10);
     ctx.save();
     ctx.textAlign = 'center';

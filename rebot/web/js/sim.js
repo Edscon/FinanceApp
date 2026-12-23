@@ -114,7 +114,7 @@ export function createRoom(spec) {
   for (const p of spec.props || []) addProp(s, p.type, p.x, p.y);
   for (const t of spec.traps || []) {
     const d = TRAPS[t.kind];
-    s.hazards.push({ kind: t.kind, shape: 'circle', x: t.x, y: t.y, r: t.r || d.r, dmg: d.dmg, hurts: d.hurts, period: d.period, phase: t.phase || 0, hot: !!d.hot, perm: true, seed: t.seed || 0 });
+    s.hazards.push({ kind: t.kind, shape: 'circle', x: t.x, y: t.y, r: t.r || d.r, dmg: d.dmg, hurts: d.hurts, period: d.period, phase: t.phase || 0, turn: d.turn ? d.turn * (t.dir || 1) : 0, hot: !!d.hot, perm: true, seed: t.seed || 0 });
   }
   for (const e of spec.enemies || []) spawn(s, e.type, e.x, e.y, e);
   planAll(s);
@@ -423,6 +423,19 @@ function inMud(s, x, y) {
   return false;
 }
 
+// Rodes dentades: qui hi passa per sobre corba el camí, sempre igual vagi a la velocitat que vagi
+function wheel(s, b, dt) {
+  for (const hz of s.hazards) {
+    if (!hz.turn || hyp(b.x - hz.x, b.y - hz.y) > hz.r) continue;
+    const a = hz.turn * hyp(b.vx, b.vy) * dt;
+    const cx = Math.cos(a);
+    const sx = Math.sin(a);
+    [b.vx, b.vy] = [b.vx * cx - b.vy * sx, b.vx * sx + b.vy * cx];
+    return hz;
+  }
+  return null;
+}
+
 function hazard(s, hz) {
   s.hazards.push(hz);
   emit(s, { t: 'hazard', kind: hz.kind, x: hz.x, y: hz.y, r: hz.r });
@@ -470,6 +483,26 @@ function kindle(s, p) {
   if (!was) emit(s, { t: 'light', id: p.id, x: p.x, y: p.y });
 }
 // Apaga un fanal (`by`: l'enemic que l'apaga; sense res, s'ha consumit sol)
+// Abaixa un contrapès; si era l'últim, el rellotge que aguantaven queda aturat i obert
+function lower(s, p) {
+  p.down = true;
+  const left = s.props.filter((q) => PROPS[q.type].weight && !q.down).length;
+  emit(s, { t: 'weight', id: p.id, x: p.x, y: p.y, left });
+  if (left) return;
+  const e = s.enemies.find((q) => q.alive && ENEMIES[q.type].weights);
+  if (!e || e.ward) return;
+  e.intent = { kind: 'open' };
+  e.open = true;
+  e.mem.halted = true;
+  emit(s, { t: 'break', id: e.id, x: e.x, y: e.y });
+}
+// Torna a pujar els contrapesos
+function raise(s) {
+  if (!s.props.some((p) => p.down)) return;
+  for (const p of s.props) p.down = false;
+  emit(s, { t: 'raise' });
+}
+
 function snuff(s, id, by = null) {
   const p = s.props.find((q) => q.id === id);
   if (!p || !(p.lit > 0)) return;
@@ -497,7 +530,7 @@ export function armed(s, hz) {
 
 export function danger(s, x, y) {
   let d = 0;
-  for (const z of threats(s)) if (inZone(z, x, y)) d += z.dmg;
+  for (const z of threats(s)) if (z.dmg && inZone(z, x, y)) d += z.dmg;
   return d;
 }
 
@@ -749,6 +782,9 @@ function stepFlight(s, dt) {
   if (sp > 0) {
     h.x += h.vx * dt;
     h.y += h.vy * dt;
+    const on = wheel(s, h, dt);
+    if (on && sh.wheel !== on) emit(s, { t: 'wheel', x: on.x, y: on.y, r: on.r, dir: Math.sign(on.turn) });
+    sh.wheel = on;
     // Porta oberta: l'heroi surt de la sala
     if (s.cleared && h.y < h.r && h.vy < 0) {
       for (const d of s.doors) {
@@ -789,6 +825,8 @@ function stepFlight(s, dt) {
           if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
           // Fanal: tocar-lo l'encén (o el torna a carregar)
           if (d.lamp && c.v > 20) kindle(s, p);
+          // Contrapès: baixa. Quan tots són avall, el Gran Rellotge s'atura
+          if (d.weight && c.v > 20 && !p.down) lower(s, p);
           if (d.thorn && c.v > 20 && !sh.free && p.pricked !== s.stats.shots) {
             // Drusa: l'heroi hi rebota, però es punxa (un cop per llançament i drusa)
             p.pricked = s.stats.shots;
@@ -837,6 +875,7 @@ function stepFlight(s, dt) {
     moving = true;
     e.x += e.vx * dt;
     e.y += e.vy * dt;
+    if (!e.fly) wheel(s, e, dt);
     const w = walls(e, P.eRest);
     if (w && w.v > P.bonkV) bonk(s, e, w.nx, w.ny, 'wall');
     if (!e.alive || e.fly) continue;
@@ -1031,11 +1070,17 @@ export function heroDmg(s, e, rebots = s.shot.rebots, first = s.shot.first) {
   if (h.hp <= 2) d *= s.mods.lastStand;
   if (s.shot) s.shot.first = false;
   d *= ENEMIES[e.type].armor || 1;
+  if (closed(e)) d *= ENEMIES[e.type].shut;
   if (e.trait === 'blindat') d *= TRAITS.blindat.armor;
   d = Math.max(1, Math.round(d));
   // Ganivet de rematar: si el cop el deixa gairebé mort, el mata (els guardians no)
   if (s.mods.execute > 0 && !e.boss && e.hp - d <= e.maxHp * s.mods.execute) d = Math.max(d, e.hp);
   return d;
+}
+
+// Tancat: el cucut, dins de casa; el Gran Rellotge, mentre no li aturen els contrapesos. Gairebé no rep mal
+export function closed(e) {
+  return !!ENEMIES[e.type].shut && !e.open && e.stun <= 0 && !e.mem.out;
 }
 
 // Té les punxes fora ara mateix?
@@ -1151,7 +1196,7 @@ function endFlight(s) {
       continue;
     }
     if (!armed(s, hz)) continue;
-    if (hz.perm) emit(s, { t: 'trap', kind: hz.kind, x: hz.x, y: hz.y, r: hz.r });
+    if (hz.perm && !hz.turn) emit(s, { t: 'trap', kind: hz.kind, x: hz.x, y: hz.y, r: hz.r });
     if (hz.dmg && !(hz.perm && s.mods.soles) && inZone(hz, s.hero.x, s.hero.y)) {
       emit(s, { t: 'burn', x: s.hero.x, y: s.hero.y, kind: hz.kind });
       damageHero(s, hz.dmg, hz.kind);
@@ -1295,7 +1340,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, RW, RH };
+const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, RW, RH };
 
 // ---------- Bucle ----------
 
@@ -1342,6 +1387,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
     }
     b.x += b.vx * DT;
     b.y += b.vy * DT;
+    if (wheel(s, b, DT) && i % 3 === 0) pts.push([b.x, b.y, 1]); // 1: hi gira, no hi rebota
     len += sp * DT;
     if (s.cleared && b.y < b.r && b.vy < 0) {
       const d = s.doors.find((o) => Math.abs(b.x - o.x) < o.w / 2 - 1.5);
@@ -1385,7 +1431,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
           // De cara al mirall només n'entra una part
           const glance = glances(e, (b.x - e.x) / d, (b.y - e.y) / d);
           const dmg = shielded(s, e, glance ? Math.max(1, Math.round(raw * ENEMIES[e.type].front)) : raw, kindled);
-          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' || glance, glance };
+          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' || closed(e) || glance, glance };
           break;
         }
       }

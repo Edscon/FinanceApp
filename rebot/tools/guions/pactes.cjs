@@ -2,7 +2,7 @@
 //   node tools/play.cjs tools/guions/pactes.cjs "captura=tria&seed=4&zona=1&sala=cap&pas=6" 360 760 2
 //   node tools/play.cjs tools/guions/pactes.cjs "captura=tria&seed=4&zona=1&sala=cap&pas=6" 360 640 2
 //   node tools/play.cjs tools/guions/pactes.cjs "captura=premi&seed=4&zona=2&sala=cap&pas=6&pacte=ferro" 360 760 2
-//   node tools/play.cjs tools/guions/pactes.cjs "captura=sala&seed=6&zona=3&pas=3&pacte=campions&fondaria=3" 360 760 2
+//   node tools/play.cjs tools/guions/pactes.cjs "captura=sala&seed=6&zona=3&pas=3&pacte=campions&fosc=si" 360 760 2
 //   node tools/play.cjs tools/guions/pactes.cjs "captura=ultima&seed=4&zona=3&sala=cap&pas=6" 360 760 2
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);

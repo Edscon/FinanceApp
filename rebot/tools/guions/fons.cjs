@@ -1,11 +1,11 @@
 // Captures i comprovacions del cap amagat (fase 16): la porta del fons després de la Mirallera, els fanals, la claror, l'eclipsi i el final.
-//   node tools/play.cjs tools/guions/fons.cjs "captura=porta&seed=4&zona=4&sala=cap&pas=6&fondaria=5&millores=max" 360 760 2
-//   node tools/play.cjs tools/guions/fons.cjs "captura=combat&seed=4&zona=4&sala=fons&pas=7&fondaria=5&millores=max" 360 760 2
-//   node tools/play.cjs tools/guions/fons.cjs "captura=combat&seed=4&zona=4&sala=fons&pas=7&fondaria=5&millores=max" 360 640 2
-//   node tools/play.cjs tools/guions/fons.cjs "captura=final&seed=4&zona=4&sala=fons&pas=7&fondaria=5&millores=max" 360 760 2
-//   node tools/play.cjs tools/guions/fons.cjs "captura=caiguda&seed=4&zona=4&sala=fons&pas=7&fondaria=5&hp=1" 360 760 2
-//   node tools/play.cjs tools/guions/fons.cjs "captura=quatre&seed=4&zona=4&sala=cap&pas=6&fondaria=4&millores=max" 360 760 2
-//   node tools/play.cjs tools/guions/fons.cjs "captura=camp&fondaria=5" 360 760 2
+//   node tools/play.cjs tools/guions/fons.cjs "captura=porta&seed=4&zona=4&sala=cap&pas=6&fosc=si&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/fons.cjs "captura=combat&seed=4&zona=4&sala=fons&pas=7&fosc=si&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/fons.cjs "captura=combat&seed=4&zona=4&sala=fons&pas=7&fosc=si&millores=max" 360 640 2
+//   node tools/play.cjs tools/guions/fons.cjs "captura=final&seed=4&zona=4&sala=fons&pas=7&fosc=si&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/fons.cjs "captura=caiguda&seed=4&zona=4&sala=fons&pas=7&fosc=si&hp=1" 360 760 2
+//   node tools/play.cjs tools/guions/fons.cjs "captura=normal&seed=4&zona=4&sala=cap&pas=6&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/fons.cjs "captura=camp&fosc=si" 360 760 2
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -18,12 +18,12 @@ module.exports = async (page, shot) => {
   await page.waitForFunction(() => !document.getElementById('carrega'), null, { timeout: 20000 });
   await page.waitForTimeout(500);
   if (what === 'camp') {
-    // El campament avisa que a l'última fondària hi ha algú més
-    await page.waitForSelector('.fondaria', { timeout: 8000 });
-    const tx = await page.$eval('.fondaria .tx', (x) => x.textContent);
-    must(/Fondària 5/.test(tx) && /cap amagat al fons/.test(tx), `el campament no avisa del cap amagat: ${tx}`);
-    const fits = await page.$eval('.fondaria', (x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1);
-    must(fits, 'el selector de fondària no cap a la pantalla');
+    // El campament avisa que a la versió fosca hi ha algú més
+    await page.waitForSelector('.calabos', { timeout: 8000 });
+    const tx = await page.$eval('.calabos .tx', (x) => x.textContent);
+    must(/Versió fosca/.test(tx) && /cap amagat al fons/.test(tx), `el campament no avisa del cap amagat: ${tx}`);
+    const fits = await page.$eval('.calabos', (x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1);
+    must(fits, 'el selector de calabós no cap a la pantalla');
     await page.waitForTimeout(600);
     await shot('145-fons-campament.jpg');
     return;
@@ -96,7 +96,7 @@ module.exports = async (page, shot) => {
 
   if (what === 'porta') {
     const a = await state();
-    must(a.boss && a.boss.type === 'mirallera' && a.last === false, `a la fondària 5 la Mirallera no ha de ser l’última sala: ${JSON.stringify(a)}`);
+    must(a.boss && a.boss.type === 'mirallera' && a.last === false, `a la versió fosca, la Mirallera no ha de ser l’última sala: ${JSON.stringify(a)}`);
     must((await clear()) === 'clear', 'la sala de la Mirallera no s’ha netejat');
     await R(() => window.rebot.steps(60));
     must(!(await page.locator('.final').count()), 'la partida s’ha acabat amb la Mirallera');
@@ -233,10 +233,10 @@ module.exports = async (page, shot) => {
     must(way.length === 5 && way[3][1] === 6 && way[3][2] === 0 && way[4][2] === 1 && / ara/.test(way[4][3]) && !/ ara/.test(way[3][3]), `el camí no diu que has caigut al fons: ${JSON.stringify(way)}`);
     await page.waitForTimeout(900);
     await shot('146-fons-caiguda.jpg');
-  } else if (what === 'quatre') {
-    // Per sota de l'última fondària, la Mirallera continua sent el final
+  } else if (what === 'normal') {
+    // Fora de la versió fosca, la Mirallera continua sent el final
     const a = await state();
-    must(a.last === true, `a la fondària 4 la Mirallera ha de ser l’última sala: ${JSON.stringify(a)}`);
+    must(a.last === true, `a la versió normal, la Mirallera ha de ser l’última sala: ${JSON.stringify(a)}`);
     must((await clear()) === 'clear', 'la sala de la Mirallera no s’ha netejat');
     await R(() => window.rebot.steps(200));
     await page.waitForSelector('.final', { timeout: 8000 });

@@ -163,6 +163,9 @@ function rows(api, odd) {
   return zones;
 }
 
+// Quatre franges en creu; `a0` les tomba (0: drets; un vuitè de volta: de biaix)
+const cross = (len, hw, a0) => [0, 1, 2, 3].map((i) => band(a0 + (i * Math.PI) / 2, len, hw));
+
 // ---------- Miralls (Geoda) ----------
 // Un enemic amb mirall desa a `mem.mir` l'angle cap on el té girat i a `mem.arc` l'amplada que tapa.
 
@@ -532,6 +535,136 @@ export const AI = {
   // rebotant a la paret i queda atordida un torn.
   // Després ve el toc de morts: un compte enrere de dos torns que acaba amb un toc que arriba a tota la sala.
   // Només es para fent-li prou mal abans que soni: llavors s'atordeix i queda oberta un torn sencer.
+  // ---------- La Torre del Rellotge ----------
+  // Soldat de corda: tres envestides, cada una més llarga, i s'atura un torn a donar-se corda (rep el doble de mal).
+  corda: {
+    plan(e, s, api) {
+      const big = !!ENEMIES[e.type].elite;
+      if (e.mem.k === undefined) e.mem.k = big ? 0 : api.randInt(s, 0, 2);
+      e.mem.k++;
+      const k = ((e.mem.k - 1) % 4) + 1;
+      e.mem.wind = 4 - k; // la corda que li queda
+      if (k === 4) return open();
+      return charge(e, s, api, big ? 11 : 7.5, (big ? 60 : 38) + 34 * (k - 1), big ? 2 : 1);
+    },
+    strike: dash,
+  },
+  // Cucut: un torn tancat a casa seva (gairebé no rep mal, i camina) i el següent surt i pica en creu.
+  cucut: {
+    move: (e, s, api) => (e.mem.out ? null : approach(e, s, api, 30, 0.9)),
+    plan(e, s, api) {
+      if (e.mem.k === undefined) e.mem.k = api.randInt(s, 0, 1);
+      e.mem.out = ++e.mem.k % 2 === 0;
+      return e.mem.out ? { kind: 'cuckoo', dmg: 1, zones: cross(46, 7, 0) } : { kind: 'rest' };
+    },
+  },
+  // Engranatge: roda en línia recta, de dalt a baix o de costat a costat, fins a la paret.
+  engranatge: {
+    plan(e, s, api) {
+      const h = s.hero;
+      const big = !!ENEMIES[e.type].elite;
+      const dx = h.x - e.x;
+      const dy = h.y - e.y;
+      const ang = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : Math.PI) : dy > 0 ? Math.PI / 2 : -Math.PI / 2;
+      // Si ja és tocant a la paret d'aquell costat, un torn de descans
+      const len = wallDist(e.x, e.y, ang, api) - e.r - 1;
+      if (len < 14) return { kind: 'rest' };
+      return { kind: 'charge', dmg: big ? 2 : 1, zones: [band(ang, len, big ? 12 : 8)] };
+    },
+    strike: dash,
+  },
+  // Rellotge de sorra: no ataca, però quan s'acaba la sorra cura tots els altres. S'allunya de l'heroi.
+  sorra: {
+    move(e, s, api) {
+      const a = Math.atan2(e.y - s.hero.y, e.x - s.hero.x) + (api.rand(s) - 0.5);
+      return hyp(s.hero.x - e.x, s.hero.y - e.y) < 80 ? api.spot(s, e, clamp(e.x + Math.cos(a) * 26, e.r + 2, api.RW - e.r - 2), clamp(e.y + Math.sin(a) * 26, e.r + 2, api.RH - e.r - 2)) : null;
+    },
+    plan(e, s) {
+      if (alone(e, s)) {
+        e.mem.k = 0;
+        return bite(26);
+      }
+      e.mem.k = ((e.mem.k || 0) % 3) + 1;
+      const n = 3 - e.mem.k;
+      return n > 0 ? { kind: 'sand', n } : { kind: 'rewind', n: 0, act: true };
+    },
+    strike(e, s, api) {
+      if (e.intent.kind !== 'rewind') return;
+      for (const o of s.enemies) if (o !== e && o.alive) api.mend(s, o, Math.round((o.maxHp - o.hp) * (o.boss ? 0.15 : 0.5)));
+    },
+    // Un cop li torna a girar la sorra: el compte comença de nou
+    hurt(e) {
+      if (!e.intent || (e.intent.kind !== 'sand' && e.intent.kind !== 'rewind')) return;
+      e.mem.k = 0;
+      e.intent = { kind: 'sand', n: 3 };
+    },
+  },
+  // Pèndol: plantat a terra. Un torn escombra de costat a costat de la sala i el següent de dalt a baix.
+  pendol: {
+    plan(e, s, api) {
+      if (e.mem.k === undefined) e.mem.k = api.randInt(s, 0, 1);
+      const a = ++e.mem.k % 2 ? 0 : Math.PI / 2;
+      return { kind: 'swing', dmg: 1, zones: [a, a + Math.PI].map((g) => band(g, wallDist(e.x, e.y, g, api), 8.5)) };
+    },
+  },
+  // Cucut Major: la casa sencera. Tancat gairebé no rep mal. Surt a picar en creu, crida cucuts i llança el bec
+  // amb la molla fins a la paret: si falla, s'hi queda encallat un torn.
+  // Desbocat: creus dretes i de biaix, seguides, i el bec rebota a la paret.
+  cucut_rei: {
+    move: (e, s, api) => (e.mem.out || e.open ? null : inward(e, s, api, 40, 120)),
+    plan(e, s, api) {
+      const two = e.phase === 2;
+      e.mem.k = (e.mem.k || 0) + 1;
+      const k = (e.mem.k - 1) % (two ? 5 : 4);
+      e.mem.out = false;
+      if (k === 0) return { kind: 'summon', act: true, what: 'cucut', n: 1 };
+      if (k === (two ? 4 : 3)) return e.mem.spent ? open() : { kind: 'rest' };
+      e.mem.out = true;
+      if (k === 1) return { kind: 'cuckoo', dmg: 2, zones: cross(two ? 300 : 96, 11, 0) };
+      if (two && k === 2) return { kind: 'cuckoo', dmg: 2, zones: cross(300, 11, Math.PI / 4) };
+      const aim = Math.atan2(s.hero.y - e.y, s.hero.x - e.x);
+      return { kind: 'beak', dmg: 2, zones: bounceRay(e, api, aim, two ? 11 : 13, 170, two ? 1 : 0) };
+    },
+    strike(e, s, api, hit) {
+      const it = e.intent;
+      if (it.what) summon(e, s, api, it.what, it.n, 6, true);
+      if (it.kind === 'beak') e.mem.spent = !hit;
+    },
+  },
+  // Gran Rellotge: al mig de la sala, no es mou. Les agulles escombren la sala i avancen a cada torn; a les dotze, tota
+  // la sala tret del seu peu. Només rep tot el mal quan els dos contrapesos són avall.
+  // Boig: les agulles van més de pressa, n'hi ha una tercera i de tant en tant canvien de sentit.
+  rellotger: {
+    plan(e, s, api) {
+      const two = e.phase === 2;
+      const m = e.mem;
+      if (m.halted) {
+        // Aturat: tot un torn atordit. Al següent, torna a pujar els contrapesos
+        m.halted = false;
+        m.back = true;
+        return open();
+      }
+      if (m.back || m.long === undefined) {
+        m.back = false;
+        api.raise(s);
+      }
+      m.k = (m.k || 0) + 1;
+      if (m.long === undefined) {
+        m.long = -Math.PI / 2;
+        m.short = 0;
+        m.dir = 1;
+      }
+      if (two && m.k % 4 === 0) m.dir = -m.dir;
+      m.long += m.dir * (Math.PI / (two ? 3 : 4));
+      m.short += m.dir * (Math.PI / 6);
+      if (m.k % (two ? 5 : 6) === 0) return { kind: 'midnight', dmg: 2, zones: [ring(46, 400)] };
+      const hand = (a, len, hw) => band(a, Math.min(len, wallDist(e.x, e.y, a, api)), hw);
+      const zones = [hand(m.long, 400, 10), hand(m.short, 88, 15)];
+      if (two) zones.push(hand(m.long + Math.PI, 400, 8));
+      return { kind: 'hands', dmg: two ? 2 : 1, zones };
+    },
+  },
+
   campana: {
     move: (e, s, api) => ((e.mem.k || 0) % (e.phase === 2 ? 5 : 4) === 0 ? approach(e, s, api, 30, 0.2) : null),
     plan(e, s, api) {

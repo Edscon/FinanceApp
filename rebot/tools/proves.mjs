@@ -6,6 +6,7 @@ import { mirrored, glances, mirrorSpot, preview } from '../web/js/sim.js';
 import { aiOf } from '../web/js/ai.js';
 import { SHAPES } from '../web/js/rooms.js';
 import { PROPS, TIPS } from '../web/js/data.js';
+import { RW } from '../web/js/scene.js';
 import * as META from '../web/js/meta.js';
 import { HEROES } from '../web/js/data.js';
 import { ENEMIES, TRAITS, CHAMP } from '../web/js/data.js';
@@ -362,11 +363,11 @@ test('els campions surten més sovint com més avall, mai a l’inici, i tenen m
   assert.equal(count(0, 2, 0).rate, 0);
   const cripta = count(0, 4, 0);
   const brasa = count(2, 4, 0);
-  const fons = count(2, 4, 5);
+  const fons = count(2, 4, 1);
   assert.ok(cripta.rate > 0 && cripta.top <= 1, 'a la Cripta, un com a molt: ' + JSON.stringify(cripta));
   assert.ok(brasa.rate > cripta.rate * 1.5 && brasa.top <= 2, JSON.stringify(brasa));
   assert.ok(fons.rate > brasa.rate && fons.top <= 3, JSON.stringify(fons));
-  assert.equal(count(2, 4, 5, 'elite').rate, 0, 'a les sales d’elit no n’hi ha');
+  assert.equal(count(2, 4, 1, 'elite').rate, 0, 'a les sales d’elit no n’hi ha');
   // Cada zona, una mica més que l'anterior
   const odds = RUN.ZONES.map((_, zone) => RUN.champOdds({ zone, step: 4, level: 0 }).p);
   for (let z = 1; z < odds.length; z++) assert.ok(odds[z] > odds[z - 1], odds.join(' '));
@@ -538,46 +539,147 @@ test('les millores costen espurnes, tenen un màxim i canvien la partida', () =>
   assert.equal(RUN.rewardOf(RUN.newRun(5, 'fanaler', META.metaOf(save)), 'cap').heal, RUN.RULES.bossHeal + 2);
 });
 
-test('la fondària s’obre guanyant i fa els enemics més durs', () => {
+test('els calabossos: cada un s’obre vencent l’anterior, i la versió fosca, vencent-lo a ell', () => {
   const save = META.newSave();
+  assert.equal(META.setDungeon(save, 1), false);
   assert.equal(META.setLevel(save, 1), false);
-  // Perdre no obre res; guanyar obre la següent i la deixa triada
-  let run = RUN.newRun(3, 'fanaler', {}, 0);
+  // Perdre no obre res
+  let run = RUN.newRun(3);
   META.bankRun(save, run, 10);
-  assert.equal(save.depth, 0);
+  assert.deepEqual(save.won, {});
+  // Vèncer la Baixada obre la Torre i la versió fosca de la Baixada
   run.won = true;
-  assert.equal(META.opens(save, run), 1);
+  assert.deepEqual([META.opens(save, run).next.id, META.opens(save, run).dark], ['torre', true]);
   META.bankRun(save, run, 10);
-  assert.deepEqual([save.depth, save.level, save.stats.top], [1, 1, 1]);
-  // Tornar a guanyar a una fondària ja superada no n'obre cap més
-  META.bankRun(save, run, 10);
-  assert.equal(save.depth, 1);
-  assert.equal(META.setLevel(save, 0), true);
-  assert.equal(META.setLevel(save, 2), false);
-  // Mai no passa del màxim
-  save.depth = RUN.MAX_LEVEL;
-  run = RUN.newRun(3, 'fanaler', {}, RUN.MAX_LEVEL);
+  assert.equal(META.wonAt(save, 0), 1);
+  assert.equal(META.opens(save, run), null, 'tornar-la a vèncer no obre res més');
+  assert.equal(META.setDungeon(save, 0), true);
+  assert.equal(META.setLevel(save, 1), true);
+  assert.equal(META.setDungeon(save, 1), true);
+  assert.equal(save.level, 0, 'canviar de calabós torna a la versió normal');
+  assert.equal(META.setLevel(save, 1), false, 'la Torre fosca encara no');
+  assert.equal(META.setDungeon(save, 9), false);
+  // Vèncer la versió fosca
+  run = RUN.newRun(3, 'fanaler', {}, 1);
   run.won = true;
-  assert.equal(META.opens(save, run), 0);
-  assert.equal(META.normalize({ depth: 99, level: 99 }).level, RUN.MAX_LEVEL);
-  assert.equal(META.normalize({ depth: 1, level: 4 }).level, 1);
-  // Enemics: més vida, més per sala i més escorta; i més espurnes
+  META.bankRun(save, run, 10);
+  assert.equal(META.wonAt(save, 0), 2);
+  // El darrer calabós no n'obre cap altre
+  run = RUN.newRun(3, 'fanaler', {}, 0, 1, false, RUN.DUNGEONS.length - 1);
+  run.won = true;
+  assert.equal(META.opens(save, run).next, null);
+  // Desats trencats i d'abans dels calabossos
+  assert.deepEqual(META.normalize({ won: { baixada: 99, res: 3 }, dungeon: 7, level: 9 }).won, { baixada: 2 });
+  const old = META.normalize({ depth: 3, level: 3, stats: { runs: 9 } });
+  assert.deepEqual([old.won.baixada, old.dungeon, old.level], [1, 0, 0]);
+  assert.equal(META.normalize({ depth: 5, stats: { runs: 9, fons: 1 } }).won.baixada, 2);
+  // La versió fosca: més vida, un enemic més per sala i un d'escorta; i més espurnes
   const a = RUN.enterRoom(RUN.newRun(8, 'fanaler', {}, 0), 'combat').spec;
-  const b = RUN.enterRoom(RUN.newRun(8, 'fanaler', {}, 4), 'combat').spec;
-  assert.equal(b.enemies.length, a.enemies.length + 2);
-  assert.ok(b.enemies[0].hp > a.enemies[0].hp * 2);
+  const b = RUN.enterRoom(RUN.newRun(8, 'fanaler', {}, 1), 'combat').spec;
+  assert.equal(b.enemies.length, a.enemies.length + 1);
+  assert.ok(b.enemies[0].hp >= a.enemies[0].hp * 1.8);
   const cap = (level) => {
     const r = RUN.newRun(8, 'fanaler', {}, level);
     r.step = RUN.ZONE_LEN - 1;
     return RUN.enterRoom(r, 'cap').spec.enemies;
   };
-  assert.equal(cap(5).length, cap(0).length + 2);
-  assert.ok(cap(5)[0].hp < cap(0)[0].hp * 2, 'els caps finals no han de ser esponges');
-  run = RUN.newRun(3, 'fanaler', {}, 2);
-  run.sparks = 100;
-  assert.equal(RUN.payout(run), 150);
-  assert.deepEqual(META.levelInfo(4), { hp: 160, more: 2, escort: 1, sparks: 100, deep: false });
-  assert.equal(META.levelInfo(RUN.MAX_LEVEL).deep, true);
+  assert.equal(cap(1).length, cap(0).length + 1);
+  assert.ok(cap(1)[0].hp < cap(0)[0].hp * 2, 'els caps finals no han de ser esponges');
+  const pay = (level, dungeon) => {
+    const r = RUN.newRun(3, 'fanaler', {}, level, 1, false, dungeon);
+    r.sparks = 100;
+    return RUN.payout(r);
+  };
+  assert.ok(pay(1, 0) > pay(0, 0) && pay(0, 1) > pay(0, 0), 'el que costa més, paga més');
+  assert.deepEqual(META.darkInfo(0), { hp: 100, more: 1, escort: 1, sparks: 75, deep: true });
+  assert.equal(META.darkInfo(1).deep, false);
+});
+
+test('la Torre del Rellotge: dues zones pròpies, amb rodes, i el Gran Rellotge al final', () => {
+  const at = (zone, step, kind, seed = 5) => {
+    const run = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, 1);
+    run.zone = zone;
+    run.step = step - 1;
+    return RUN.enterRoom(run, kind);
+  };
+  const zones = RUN.DUNGEONS[1].zones;
+  assert.deepEqual([at(0, 2, 'combat').zone.theme, at(1, 2, 'combat').zone.theme], ['taller', 'maquina']);
+  let wheels = 0;
+  for (let seed = 1; seed < 40; seed++) {
+    for (let z = 0; z < zones.length; z++) {
+      const r = at(z, 3, 'combat', seed);
+      const ok = new Set([...zones[z].pool.map((p) => p[0]), zones[z].elite]);
+      for (const e of r.spec.enemies) assert.ok(ok.has(e.type), `${e.type} no és de ${zones[z].name}`);
+      wheels += (r.spec.traps || []).filter((t) => t.kind === 'roda').length;
+    }
+  }
+  assert.ok(wheels > 60, `rodes: ${wheels}`);
+  const [c1, c2] = [at(0, RUN.ZONE_LEN, 'cap'), at(1, RUN.ZONE_LEN, 'cap')];
+  assert.deepEqual([c1.boss, c1.last, c2.boss, c2.last], ['cucut_rei', false, 'rellotger', true]);
+  assert.equal(c2.spec.props.filter((p) => p.type === 'pes').length, 2);
+  // Una partida de la Torre es pot reprendre
+  const run = RUN.newRun(5, 'fanaler', {}, 1, 1, false, 1);
+  run.zone = 1;
+  assert.ok(RUN.validRun(JSON.parse(JSON.stringify(run)), 'combat'));
+  run.zone = 2;
+  assert.ok(!RUN.validRun(JSON.parse(JSON.stringify(run)), 'combat'), 'la Torre només té dues zones');
+});
+
+test('les rodes dentades corben el camí cap al costat que giren', () => {
+  const fly = (dir) => {
+    const s = room({ traps: dir ? [{ kind: 'roda', x: RW / 2, y: 180, dir }] : [], hero: { x: RW / 2, y: 260 } });
+    s.hero.x = RW / 2;
+    s.hero.y = 260;
+    launch(s, -Math.PI / 2, 1);
+    for (let n = 0; n < 4000 && s.phase === 'flight' && s.hero.y > 140; n++) step(s, DT);
+    return s.hero.x - RW / 2;
+  };
+  assert.ok(Math.abs(fly(0)) < 1);
+  assert.ok(fly(1) > 4 && fly(-1) < -4, `${fly(1)} ${fly(-1)}`);
+});
+
+test('el cucut gairebé no rep mal tancat a casa i sí quan surt', () => {
+  const hurt = (out) => {
+    const s = room({ enemies: [{ type: 'cucut', x: 80, y: 100, hp: 200 }] });
+    const e = s.enemies[0];
+    e.mem.out = out;
+    s.hero.x = 80;
+    s.hero.y = 180;
+    launch(s, -Math.PI / 2, 1);
+    for (let n = 0; n < 2000 && e.hp === 200 && s.phase === 'flight'; n++) step(s, DT);
+    return 200 - e.hp;
+  };
+  assert.ok(hurt(false) > 0 && hurt(true) > hurt(false) * 2.2, `${hurt(false)} ${hurt(true)}`);
+});
+
+test('el Gran Rellotge: tocar els dos contrapesos l’atura un torn sencer, i després tornen a pujar', () => {
+  const run = RUN.newRun(5, 'fanaler', {}, 0, 1, false, 1);
+  run.zone = 1;
+  run.step = RUN.ZONE_LEN - 1;
+  const s = createRoom(RUN.enterRoom(run, 'cap').spec);
+  s.call = null;
+  for (const e of s.enemies) if (!e.boss) e.alive = false;
+  const boss = s.enemies.find((e) => e.boss);
+  const pes = s.props.filter((p) => p.type === 'pes');
+  const go = (ang, p = 0.2) => {
+    s.hero.hp = s.hero.maxHp = 90;
+    launch(s, ang, p);
+    settle(s);
+  };
+  const touch = (p) => {
+    s.hero.x = p.x;
+    s.hero.y = p.y + p.r + 24;
+    go(-Math.PI / 2, 0.5);
+  };
+  assert.ok(!boss.open);
+  touch(pes[0]);
+  assert.ok(pes[0].down && !pes[1].down && !boss.open, 'amb un no n’hi ha prou');
+  touch(pes[1]);
+  assert.ok(boss.open, 'amb tots dos s’atura');
+  let n = 0;
+  for (; n < 5 && boss.open; n++) go(Math.PI / 2);
+  assert.ok(n >= 1 && n <= 2, `aturat ${n} torns`);
+  assert.ok(pes.every((p) => !p.down), 'els contrapesos tornen a pujar');
 });
 
 test('una partida a mitges es pot reprendre a la mateixa sala', () => {
@@ -679,7 +781,7 @@ test('el segon alè aixeca l’heroi i atordeix els enemics', () => {
 test('cada heroi puja de nivell amb l’experiència de les seves partides', () => {
   const save = META.newSave();
   assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: 1, into: 0, need: HL.xpNeed(1) });
-  // Una partida curta dona experiència per sales, enemics i caps finals; la fondària hi suma
+  // Una partida curta dona experiència per sales, enemics i caps finals; la duresa del calabós hi suma
   const run = { hero: 'fanaler', rooms: 5, kills: 12, zone: 0, won: false, level: 0 };
   assert.equal(HL.xpOf(run), 4 * 4 + 12);
   assert.equal(HL.xpOf({ ...run, zone: 1 }), 4 * 4 + 12 + 20);
@@ -2531,7 +2633,7 @@ test('l’Apagallums eclipsat: un eclipsi cada tres torns que només perdona la 
   assert.equal(hp2 - s2.hero.hp >= 2, true);
 });
 
-test('el fons: només a l’última fondària, després de la Mirallera, amb tres fanals i sense cap altre enemic', () => {
+test('el fons: només a la Baixada fosca, després de la Mirallera, amb tres fanals i sense cap altre enemic', () => {
   assert.equal(RUN.DEEP.boss, 'apagallums');
   for (const k of ['apagallums', 'apagallums_clar', 'apagallums2', 'apagallums2_clar']) assert.ok(SPRITES[k], k);
   assert.ok(TIPS.apagallums);
@@ -2541,7 +2643,7 @@ test('el fons: només a l’última fondària, després de la Mirallera, amb tre
     run.step = RUN.ZONE_LEN - 1;
     return run;
   };
-  // Per sota de l'última fondària, la Mirallera és el final
+  // A la versió normal, la Mirallera és el final
   const low = at(RUN.MAX_LEVEL - 1);
   assert.equal(RUN.hasDeep(low), false);
   assert.equal(RUN.enterRoom(low, 'cap').last, true);
@@ -2654,10 +2756,12 @@ test('les fites: es fan amb el que diu el desat i el premi es cobra un sol cop',
   assert.equal(save.sparks, before + 15);
   assert.equal(CODEX.claimable(save), 2);
   assert.equal(CODEX.fites(save).find((f) => f.id === 'campana').paid, true);
-  // Les de fondària compten la fondària superada, no l'estadística crua
-  const f1 = (s) => CODEX.fites(s).find((f) => f.id === 'fondaria1');
+  // Les dels calabossos compten els vençuts en la versió fosca
+  const f1 = (s) => CODEX.fites(s).find((f) => f.id === 'fosc1');
   assert.deepEqual([f1(save).n, f1(save).goal, f1(save).done], [0, 1, false]);
-  save.stats.top = 2;
+  save.won.baixada = 1;
+  assert.equal(f1(save).n, 0, 'vençut tal com és no hi compta');
+  save.won.baixada = 2;
   assert.deepEqual([f1(save).n, f1(save).goal, f1(save).done], [1, 1, true]);
   // Amb tot fet, totes es poden cobrar i el total és el que diu la llista
   const full = META.newSave();
@@ -2798,7 +2902,7 @@ test('la primera partida és més amable només a la primera zona; el desat reco
 import { THEMES as SONGS } from '../web/js/audio.js';
 
 test('cada zona té el seu so: instrument, motiu dins del compàs i ambient propi', () => {
-  const zones = [...RUN.ZONES.map((z) => z.theme), RUN.DEEP.theme, 'camp'];
+  const zones = [...RUN.DUNGEONS.flatMap((d) => d.zones.map((z) => z.theme)), RUN.DEEP.theme, 'camp'];
   for (const name of zones) assert.ok(SONGS[name], `falta el tema ${name}`);
   const ambs = new Set();
   for (const [name, th] of Object.entries(SONGS)) {

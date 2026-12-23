@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { playRun } from './partida.mjs';
 import * as META from '../web/js/meta.js';
 import { HEROES, ENEMIES } from '../web/js/data.js';
-import { ZONES, RULES, MAX_LEVEL } from '../web/js/run.js';
+import { ZONES, DUNGEONS, RULES } from '../web/js/run.js';
 
 // Jugadors de referència. Tots són prudents (`steady` a partida.mjs): es queden els llançaments que surten bé encara que
 // la mà tremoli una mica. L'habilitat (0..1) diu quants llançaments miren abans de triar i com els tremola la mà.
@@ -39,27 +39,29 @@ function spend(save) {
   return false;
 }
 
-// Una carrera: partides seguides comprant millores i baixant a la fondària més alta que té oberta
+// Una carrera: partides seguides comprant millores i passant al calabós (i a la versió fosca) següent a cada victòria
 function career(seed, skill, cap = 60, steady = false) {
   const save = META.newSave();
   const out = { firstWin: 0, all: 0, max: 0, first: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0 };
-  let level = 0;
+  // Ordre: cada calabós tal com és i, després, les versions fosques
+  const steps = [...DUNGEONS.map((_, dungeon) => ({ dungeon, level: 0 })), ...DUNGEONS.map((_, dungeon) => ({ dungeon, level: 1 }))];
+  let at = 0;
   for (let i = 1; i <= cap; i++) {
-    const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), level, hl: META.heroLevel(save, save.hero), gentle: i === 1, steady });
+    const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), ...steps[at], hl: META.heroLevel(save, save.hero).level, gentle: i === 1, steady });
     save.sparks += r.sparks;
     save.xp[save.hero] = (save.xp[save.hero] || 0) + r.xp;
     if (i === 1) out.first = r.zone * 6 + r.step;
-    if (!out.max && META.heroLevel(save, save.hero) >= 10) out.max = i;
+    if (!out.max && META.heroLevel(save, save.hero).level >= 10) out.max = i;
     if (r.won) {
       out.wins++;
       if (!out.firstWin) out.firstWin = i;
-      if (level === MAX_LEVEL && !out.top) out.top = i;
-      level = Math.min(MAX_LEVEL, level + 1);
+      if (at === steps.length - 1 && !out.top) out.top = i;
+      at = Math.min(steps.length - 1, at + 1);
     }
     if (i <= 10) out.first10 += r.sparks;
     if (spend(save) && !out.all) out.all = i;
   }
-  out.level = level;
+  out.level = at;
   return out;
 }
 
@@ -91,7 +93,7 @@ function patchData(patch) {
 function work(job) {
   patchData(job.patch);
   if (job.career) return career(job.seed, job.skill, job.cap, job.steady);
-  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level, hl: job.hl, alt: job.alt, relics: job.relics, pacts: job.pacts, gentle: job.gentle, steady: job.steady });
+  const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level, dungeon: job.dungeon, hl: job.hl, alt: job.alt, relics: job.relics, pacts: job.pacts, gentle: job.gentle, steady: job.steady });
   return { won: r.won, zone: r.zone, step: r.step, rooms: r.rooms, sparks: r.sparks, hurt: r.hurt, turns: r.turns, byZone: r.byZone, killer: r.killer, caps: r.caps, list: r.list, problems: r.problems };
 }
 
@@ -133,8 +135,8 @@ const med = (xs) => {
 export function row(name, rs) {
   const won = rs.filter((r) => r.won).length;
   const z = ZONES.map((_, i) => {
-    const rooms = rs.reduce((a, r) => a + r.byZone[i].rooms, 0);
-    return rooms ? (rs.reduce((a, r) => a + r.byZone[i].hurt, 0) / rooms).toFixed(1) : '  -';
+    const rooms = rs.reduce((a, r) => a + (r.byZone[i] ? r.byZone[i].rooms : 0), 0);
+    return rooms ? (rs.reduce((a, r) => a + (r.byZone[i] ? r.byZone[i].hurt : 0), 0) / rooms).toFixed(1) : '  -';
   });
   const reach = ZONES.slice(1).map((_, i) => i + 2).map((k) => pct(rs.filter((r) => r.zone >= k || r.won).length, rs.length));
   const died = {};
@@ -160,11 +162,14 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
   for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · al començament`, skill);
   for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · a mig camí`, skill, { frac: 0.5, hl: 5 });
   for (const [who, skill] of Object.entries(PLAYERS)) add(`${who} · amb tot`, skill, { frac: 1, hl: 10 });
-  for (const level of [1, 3, 5]) for (const who of ['mitjà', 'bo']) add(`${who} · tot · fondària ${level}`, PLAYERS[who], { frac: 1, hl: 10, level });
+  for (const dungeon of [1, 0, 1]) {
+    const level = cases.some((c) => c.dungeon) ? 1 : 0;
+    for (const who of ['mitjà', 'bo']) add(`${who} · ${level ? 'tot' : 'mig camí'} · ${DUNGEONS[dungeon].id}${level ? ' fosca' : ''}`, PLAYERS[who], { frac: level ? 1 : 0.6, hl: level ? 10 : 6, level, dungeon });
+  }
   for (const hero of META.HERO_IDS) add(`${hero} · mitjà, a mig camí`, PLAYERS['mitjà'], { hero, frac: 0.5, hl: 5 });
   const jobs = [];
   cases.forEach((c, k) => {
-    for (let i = 0; i < N; i++) jobs.push({ k, seed: seed0 + i, skill: c.skill, hero: c.hero, meta: META.metaOf(saveAt(c.frac)), level: c.level, hl: c.hl, steady: true });
+    for (let i = 0; i < N; i++) jobs.push({ k, seed: seed0 + i, skill: c.skill, hero: c.hero, meta: META.metaOf(saveAt(c.frac)), level: c.level, dungeon: c.dungeon, hl: c.hl, steady: true });
   });
   const who = Object.entries(PLAYERS);
   who.forEach(([, skill], k) => {
@@ -190,8 +195,8 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
     if (k % 3 === 2) console.log('');
   });
   console.log('');
-  console.log('carreres de 25 partides seguides, comprant millores i baixant cada cop més fondo (medianes)');
-  console.log(`${'jugador'.padEnd(10)} 1a victòria   tot comprat   fondària a la partida 25   victòries   espurnes a les 10 primeres`);
+  console.log('carreres de 25 partides seguides, comprant millores i passant de calabós (medianes)');
+  console.log(`${'jugador'.padEnd(10)} 1a victòria   tot comprat   calabossos vençuts         victòries   espurnes a les 10 primeres`);
   who.forEach(([name], k) => {
     const cs = res.filter((_, j) => jobs[j].career && jobs[j].k === k);
     const show = (xs) => {

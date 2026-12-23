@@ -57,7 +57,7 @@ export function rewardAt(id, level) {
   return { kind: k, title: h.perks[n - 1].name, desc: h.perks[n - 1].desc };
 }
 
-// Experiència que dona una partida: sales, enemics i caps finals vençuts; la fondària hi suma
+// Experiència que dona una partida: sales, enemics i caps finals vençuts; la duresa del calabós hi suma
 export function xpOf(run) {
   const bosses = run.won ? run.zone + 1 : run.zone;
   const rooms = Math.max(0, run.rooms - (run.won ? 0 : 1));

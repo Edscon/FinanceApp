@@ -14,9 +14,9 @@ export const ZONE_LEN = 6; // sales per zona; l'última és el cap final
 export const RULES = {
   bossHeal: 2, // mig cors que recuperes en vèncer un cap final (la millora Repòs n'hi suma)
   reviveHp: 2, // mig cors amb què et torna a aixecar el Segon alè
-  levelHp: 0.4, // vida extra dels enemics per cada nivell de fondària
-  levelBigHp: 0.18, // el mateix per als elits i els caps finals (si no, els combats s'allarguen massa)
-  levelSparks: 0.25, // espurnes extra per cada nivell de fondària
+  levelHp: 1, // vida extra dels enemics a la versió fosca
+  levelBigHp: 0.6, // el mateix per als elits i els caps finals (si no, els combats s'allarguen massa)
+  levelSparks: 0.75, // espurnes extra a la versió fosca
   tough: 1.32, // vida de tots els enemics (dificultat general)
   // Ofrenes de l'altar: mig cors que s'hi deixen i sort de les relíquies que dona a triar
   altar: [{ cost: 2, luck: 0.6 }, { cost: 4, luck: 2.5 }],
@@ -27,9 +27,10 @@ export const RULES = {
   call: { zone: 1, every: 4, max: 4 }, // reforços dels caps: a partir de quina zona (0 = la primera), cada quants torns i fins a quants de vius
   shaped: 1, // enemics de més a les sales amb forma: entre columnes i murs hi ha més rebots i el combat és més fàcil
 };
-export const MAX_LEVEL = 5; // nivells de fondària; cada victòria obre el següent
-// Enemics de més a cada fondària: `more` per sala, `escort` amb els elits i els caps finals
-export const levelPlus = (n) => ({ more: (n >= 2 ? 1 : 0) + (n >= 4 ? 1 : 0), escort: (n >= 3 ? 1 : 0) + (n >= 5 ? 1 : 0) });
+// `run.level`: 0, el calabós tal com és; 1, la versió fosca, que s'obre en vèncer-lo
+export const MAX_LEVEL = 1;
+// Enemics de més a la versió fosca: `more` per sala, `escort` amb els elits i els caps finals
+export const levelPlus = (n) => ({ more: n ? 1 : 0, escort: n ? 1 : 0 });
 
 // pool: [tipus, pes, sala a partir de la qual pot sortir, màxim per sala (els que ajuden els altres: un de sol)]
 export const ZONES = [
@@ -41,6 +42,26 @@ export const ZONES = [
   // `reflex` va sense màxim: la sala necessita algú sense límit per poder respectar els màxims dels altres (vegeu combatRoom)
   { id: 'geoda', name: 'Geoda', warn: 'Aquí cada cop treu un cor', to: 'a la Geoda', theme: 'geoda', hp: 4, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', hit: { all: 2, big: 2, wide: 1.3 }, feat: { drusa: [1, 2], spikes: [0, 1] } },
 ];
+
+// ---------- Calabossos ----------
+// Cada calabós té les seves zones, amb els enemics, les trampes i els caps que li toquen. S'obren vencent l'anterior.
+//   base: quantes zones «ja portes» en començar-lo (més enemics i més campions des de la primera sala)
+//   sparks: espurnes de més que dona. deep: a la versió fosca, darrere de l'últim cap encara hi ha el fons (vegeu DEEP)
+export const DUNGEONS = [
+  { id: 'baixada', name: 'La Baixada', to: 'la Baixada', theme: 'cripta', desc: 'Quatre zones cap avall: Cripta, Pantà, Brasa i Geoda.', base: 0, sparks: 0, deep: true, zones: ZONES },
+  {
+    id: 'torre', name: 'La Torre del Rellotge', to: 'la Torre del Rellotge', theme: 'taller', desc: 'Dues plantes de rodes i soldats de corda.', base: 1, sparks: 0.5,
+    zones: [
+      { id: 'taller', name: 'Taller', warn: 'Les rodes corben el teu camí', to: 'al Taller', theme: 'taller', hp: 1.6, pool: [['corda', 2.4, 1], ['cucut', 1.8, 1, 3], ['engranatge', 1.4, 2, 2], ['sorra', 0.9, 3, 1]], elite: 'corda_gros', boss: 'cucut_rei', adds: 'corda', hit: { all: 1, big: 2, wide: 1.08 }, feat: { rodes: [1, 2], spikes: [0, 1] } },
+      { id: 'maquina', name: 'Maquinària', warn: 'Aquí cada cop treu un cor', to: 'a la Maquinària', theme: 'maquina', hp: 2.1, pool: [['engranatge', 1.4, 1, 2], ['corda', 2, 1], ['pendol', 1.4, 2, 2], ['cucut', 1.4, 1, 2], ['sorra', 0.9, 2, 1]], elite: 'engranatge_gros', boss: 'rellotger', bossAt: [RW / 2, 112], adds: 'corda', hit: { all: 2, big: 2, wide: 1.2 }, feat: { rodes: [2, 3], spikes: [0, 1] } },
+    ],
+  },
+];
+export const dungeonOf = (run) => DUNGEONS[run.dungeon || 0] || DUNGEONS[0];
+export const zonesOf = (run) => dungeonOf(run).zones;
+// Com de fonda és la zona on s'és, comptant d'on parteix el calabós: d'aquí surten els enemics de més i els campions
+const stage = (run) => run.zone + dungeonOf(run).base;
+export const lastZone = (run) => run.zone >= zonesOf(run).length - 1;
 
 // Tipus de sala. `hint` és el que es diu de cada porta quan s'hi apunta (curt: ha de cabre en una línia).
 export const KINDS = {
@@ -70,9 +91,11 @@ export const TUTOR = [
 ];
 
 // ---------- El fons ----------
-// A la fondària més alta, després de l'últim cap hi ha una sala més: el fons, amb el cap amagat i tres fanals.
+// A la versió fosca de la Baixada, després de l'últim cap hi ha una sala més: el fons, amb el cap amagat i tres fanals.
+// On pengen els contrapesos a la sala del Gran Rellotge
+const WEIGHTS = [[26, 62], [RW - 26, 178]];
 export const DEEP = { name: 'El fons', theme: 'fons', boss: 'apagallums', lamps: [[38, 118], [RW - 38, 118], [RW / 2, 196]] };
-export const hasDeep = (run) => run.level >= MAX_LEVEL;
+export const hasDeep = (run) => run.level >= MAX_LEVEL && !!dungeonOf(run).deep;
 
 // ---------- Pactes de zona ----------
 // En baixar a una zona nova es pot fer un pacte: una maledicció que dura fins que cau el cap de la zona, a canvi de més premi.
@@ -91,9 +114,9 @@ export const PACTS = {
 };
 // El premi, quan cau el cap de la zona: or, espurnes i relíquies més rares al botí.
 // A l'última zona l'or ja no serveix de res: tot el premi són espurnes.
-export function pactPrize(zone, id) {
+export function pactPrize(zone, id, zones = ZONES.length) {
   const k = (PACTS[id] || {}).prize || 1;
-  const last = zone >= ZONES.length - 1;
+  const last = zone >= zones - 1;
   return { gold: last ? 0 : Math.round((30 + 10 * zone) * k), sparks: Math.round((last ? 14 : 6) * k), luck: 1.5 };
 }
 const pactOf = (run) => (run.pact && PACTS[run.pact]) || null;
@@ -119,10 +142,10 @@ export function rrand(run) {
 }
 
 // meta: el que donen les millores permanents (vegeu metaOf a meta.js)
-// level: fondària triada (0 = normal); com més fonda, enemics més durs i més espurnes
+// level: 1 si és la versió fosca del calabós (enemics més durs i més espurnes). dungeon: quin calabós (vegeu DUNGEONS)
 // hl: nivell propi de l'heroi (1 a HERO_MAX; vegeu herois.js)
 // alt: l'heroi juga amb la variant de la seva habilitat (vegeu mestria.js)
-export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt = false) {
+export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt = false, dungeon = 0) {
   const h = HEROES[hero];
   const maxHp = h.hp + (meta.hp || 0) * 2 + gains(hero, hl).hp;
   const run = {
@@ -132,6 +155,7 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     hl,
     alt: !!alt,
     level,
+    dungeon,
     meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, price: 0, start: 0, ...meta },
     revives: meta.revive || 0, // vegades que encara pot reviure
     zone: 0,
@@ -180,7 +204,8 @@ export function validRun(r, kind) {
   const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
   return (
     !!r && typeof r === 'object' && !!KINDS[kind] && !!HEROES[r.hero] && !r.over &&
-    int(r.zone, 0, ZONES.length - 1) && int(r.step, 0, ZONE_LEN) && int(r.level, 0, MAX_LEVEL) && Number.isInteger(r.rs) &&
+    (r.dungeon === undefined || int(r.dungeon, 0, DUNGEONS.length - 1)) && // les d'abans dels calabossos no en porten
+    int(r.zone, 0, zonesOf(r).length - 1) && int(r.step, 0, ZONE_LEN) && int(r.level, 0, 5) && Number.isInteger(r.rs) &&
     (r.hl === undefined || int(r.hl, 1, HERO_MAX)) && // les partides desades abans dels nivells d'heroi no en porten
     int(r.hp, 1, 99) && int(r.baseMaxHp, 2, 99) && int(r.rooms, 0, 999) && Number.isFinite(r.gold) && Number.isFinite(r.sparks) &&
     (r.pact == null || !!PACTS[r.pact]) && (r.nextPact == null || !!PACTS[r.nextPact]) &&
@@ -205,15 +230,15 @@ const pick = (run, table) => {
 // Portes que s'oferiran en acabar la sala actual
 export function nextDoors(run) {
   const next = run.step + 1;
-  // Després de l'últim cap, a la fondària més alta, encara hi ha una porta: el fons
-  if (run.step >= ZONE_LEN) return [run.zone === ZONES.length - 1 ? 'fons' : 'next'];
+  // Després de l'últim cap, si el calabós té fons, encara hi ha una porta: el fons
+  if (run.step >= ZONE_LEN) return [lastZone(run) ? 'fons' : 'next'];
   if (next === ZONE_LEN) return ['cap'];
   if (next === ZONE_LEN - 1) return run.gold >= 28 ? ['font', 'botiga'] : ['font', 'hard'];
   const fight = [['combat', 5], ['hard', 3]];
   if (next >= 3) fight.push(['elite', 1.6]);
   if (next >= 2) fight.push(['repte', 1.5]);
   // La sala maleïda no surt fins que ja hi ha campions (a la Cripta, de la quarta sala endavant)
-  if (next >= (run.zone === 0 ? 4 : 2)) fight.push(['maleida', 1]);
+  if (next >= (stage(run) === 0 ? 4 : 2)) fight.push(['maleida', 1]);
   // L'altar és un combat amb premi a canvi de vida: no surt si no n'hi ha per deixar-hi, ni dos de seguits
   if (next >= 2 && run.hp > RULES.altar[0].cost && run.kind !== 'altar') fight.push(['altar', 1.2]);
   const other = [['cofre', 2.2], ['botiga', run.gold >= 28 ? 1.8 : 0.3], ['font', run.hp < maxHpOf(run) - 1 ? 1.2 : 0.1]].filter((t) => t[0] !== run.last);
@@ -251,8 +276,9 @@ export function traitsFor(type) {
 // Probabilitat que un enemic surti com a campió, i quants n'hi pot haver a la sala.
 // Cap a les dues primeres sales de la Cripta; més sovint com més avall.
 export function champOdds(run) {
-  if (run.zone === 0 && run.step <= 2) return { p: 0, max: 0 };
-  return { p: [0.06, 0.12, 0.18, 0.22][Math.min(run.zone, 3)] + 0.03 * run.level, max: (run.zone === 0 ? 1 : 2) + (run.level >= 3 ? 1 : 0) };
+  const z = stage(run);
+  if (z === 0 && run.step <= 2) return { p: 0, max: 0 };
+  return { p: [0.06, 0.12, 0.18, 0.22][Math.min(z, 3)] + 0.12 * run.level, max: (z === 0 ? 1 : 2) + run.level };
 }
 // `sure`: campions que hi ha d'haver segur (pacte dels campions)
 function champions(run, spec, seed, forced, sure = 0) {
@@ -293,8 +319,8 @@ const SHAPE_ODDS = [
   { oberta: 2.2, columnes: 2.4, passadis: 2, illes: 1.6 },
 ];
 export function shapeOf(run, seed) {
-  if (run.zone === 0 && run.step <= 1) return 'oberta';
-  const odds = SHAPE_ODDS[Math.min(run.zone, SHAPE_ODDS.length - 1)];
+  if (stage(run) === 0 && run.step <= 1) return 'oberta';
+  const odds = SHAPE_ODDS[Math.min(stage(run), SHAPE_ODDS.length - 1)];
   const list = Object.keys(odds).filter((k) => k === 'oberta' || k !== run.shape);
   const R = rng(seed * 17 + 3); // generador propi: no mou la resta de la partida
   let k = R() * list.reduce((a, b) => a + odds[b], 0);
@@ -305,8 +331,8 @@ export function shapeOf(run, seed) {
   return 'oberta';
 }
 
-// Multiplicador de vida dels enemics: la zona i la fondària
-export const hpScale = (run, big = false) => ZONES[run.zone].hp * RULES.tough * (1 + (big ? RULES.levelBigHp : RULES.levelHp) * run.level) * ((pactOf(run) || {}).hp || 1);
+// Multiplicador de vida dels enemics: la zona i la versió fosca
+export const hpScale = (run, big = false) => zonesOf(run)[run.zone].hp * RULES.tough * (1 + (big ? RULES.levelBigHp : RULES.levelHp) * run.level) * ((pactOf(run) || {}).hp || 1);
 const scaled = (type, run, big = false) => Math.round(ENEMIES[type].hp * hpScale(run, big));
 
 // Entra a una sala del tipus triat i en construeix la descripció per a la simulació.
@@ -340,7 +366,7 @@ export function enterRoom(run, kind, o = {}) {
   run.rooms++;
   run.kind = kind;
   if (kind === 'cofre' || kind === 'botiga' || kind === 'font') run.last = kind;
-  const zone = ZONES[run.zone];
+  const zone = zonesOf(run)[run.zone];
   const seed = (Math.floor(rrand(run) * 1e9) | 0) + run.rooms;
   const depth = run.zone * ZONE_LEN + run.step;
   const pool = o.pool || zone.pool.filter((p) => run.step >= (p[2] || 1)).map((p) => [p[0], p[1], p[3] || 0]);
@@ -362,11 +388,11 @@ export function enterRoom(run, kind, o = {}) {
     // La sala de l'altar és sempre oberta: l'altar ja ocupa el mig
     const shape = o.shape || (kind === 'altar' ? 'oberta' : shapeOf(run, seed));
     run.shape = shape;
-    const crowd = (run.zone === 0 && run.step === 1 ? 0 : RULES.crowd) + (shape === 'oberta' ? 0 : RULES.shaped);
+    const crowd = (stage(run) === 0 && run.step === 1 ? 0 : RULES.crowd) + (shape === 'oberta' ? 0 : RULES.shaped);
     // `run.gentle` (la primera partida de totes): un enemic menys a cada sala de la primera zona
     const ease = run.gentle && run.zone === 0 ? 1 : 0;
-    const count = o.count || Math.max(2, Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + run.zone + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd) - ease);
-    if (run.zone === 0 && run.step === 1) feat.spikes = 0;
+    const count = o.count || Math.max(2, Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + stage(run) + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd) - ease);
+    if (stage(run) === 0 && run.step === 1) feat.spikes = 0;
     feat.spikes = (feat.spikes || 0) + ((pactOf(run) || {}).spikes || 0);
     // Les sales amb forma ja porten les seves pedres: de soltes, cap o una
     const rocks = shape === 'oberta' ? 2 + (seed % 2) - (feat.bumpers ? 1 : 0) : shape === 'passadis' ? seed % 2 : 0;
@@ -377,9 +403,10 @@ export function enterRoom(run, kind, o = {}) {
       // Al fons només hi ha el cap i tres fanals apagats
       spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: 0, keepTop: true });
       for (const [x, y] of DEEP.lamps) spec.props.push({ type: 'fanal', x, y });
-    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });
+    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat), ...(boss && ENEMIES[zone.boss].weights ? { fixed: WEIGHTS.map(([x, y]) => ({ type: 'pes', x, y })), room: zone.bossAt } : {}) });
     const type = run.deep ? DEEP.boss : boss ? zone.boss : zone.elite;
-    spec.enemies.unshift({ type, x: RW / 2, y: 46, hp: scaled(type, run, true), boss });
+    const [bx, by] = (boss && !run.deep && zone.bossAt) || [RW / 2, 46];
+    spec.enemies.unshift({ type, x: bx, y: by, hp: scaled(type, run, true), boss });
     spec.boss = boss ? type : null;
   } else {
     spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: kind === 'cofre' ? 3 : 2, keepTop: true });
@@ -395,14 +422,14 @@ export function enterRoom(run, kind, o = {}) {
   spec.kind = kind;
   spec.scale = hpScale(run);
   spec.hit = zone.hit;
-  if (kind === 'cap' && !run.deep && run.zone >= RULES.call.zone) spec.call = { every: RULES.call.every, max: RULES.call.max, what: zone.adds };
+  if (kind === 'cap' && !run.deep && stage(run) >= RULES.call.zone) spec.call = { every: RULES.call.every, max: RULES.call.max, what: zone.adds };
   spec.start = START.slice();
   const gn = gains(run.hero, run.hl || 1);
   spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk + gn.atk, speed: h.speed, rank: gn.rank, alt: !!run.alt };
   spec.mods = modsOf(run);
   spec.vampN = run.vampN;
-  // La partida s'acaba amb l'últim cap; a la fondària més alta, amb el cap amagat del fons
-  const last = run.zone === ZONES.length - 1 && kind === 'cap' && (run.deep || !hasDeep(run));
+  // La partida s'acaba amb l'últim cap; a la Baixada fosca, amb el cap amagat del fons
+  const last = lastZone(run) && kind === 'cap' && (run.deep || !hasDeep(run));
   spec.doors = last ? [] : doorSlots(guide ? [run.tutor < TUTOR.length ? 'guia' : 'combat'] : nextDoors(run));
   return { spec, seed, zone: run.deep ? { ...zone, name: DEEP.name, theme: DEEP.theme } : zone, kind, last, boss: spec.boss || null, deep: !!run.deep, tutor: guide ? run.tutor : 0 };
 }
@@ -414,7 +441,7 @@ export const altarOffers = (hp) => RULES.altar.map((a) => ({ ...a, ok: hp > a.co
 // La condició que s'ha de complir per endur-se el premi: netejar la sala en pocs torns o sense rebre cap cop
 export function challengeFor(run, spec, seed) {
   if (seed % 2) return { kind: 'net', text: 'Neteja la sala sense perdre vida' };
-  const n = spec.enemies.length + 1 + run.zone;
+  const n = spec.enemies.length + 1 + stage(run);
   return { kind: 'torns', n, text: T('Neteja la sala en {n} torns', { n }) };
 }
 // `r`: com ha anat la sala ({ turns: llançaments fets, hurt: mig cors perduts })
@@ -466,5 +493,5 @@ export function addRelic(run, id) {
 
 // Espurnes que s'emporta el jugador en acabar la partida
 export function payout(run) {
-  return Math.round((run.sparks + run.rooms + (run.won ? 20 : 0)) * (1 + run.meta.harvest + RULES.levelSparks * run.level));
+  return Math.round((run.sparks + run.rooms + (run.won ? 20 : 0)) * (1 + run.meta.harvest + RULES.levelSparks * run.level + dungeonOf(run).sparks));
 }
