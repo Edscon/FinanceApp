@@ -26,7 +26,7 @@ module.exports = async (page, shot) => {
   const next = page.locator('.calabos .pas').nth(1);
   const fits = () => page.$eval('.calabos', (x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1);
   if (what === 'tria') {
-    must((await title()) === 'La Torre del Rellotge' && (await next.isDisabled()), 'no surt la Torre triada');
+    must((await title()) === 'La Torre del Rellotge' && !(await next.isDisabled()), 'no surt la Torre triada');
     must(!(await page.locator('.calabos .fosc').count()), 'sense vèncer-la, la Torre no té versió fosca');
     must(await fits(), 'el selector de calabós no hi cap');
     await shot('186-calabossos.jpg');

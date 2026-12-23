@@ -1215,8 +1215,63 @@
    ]
   },
   {
-   "nom": "El canvi total: personatges il·lustrats",
+   "nom": "Pantalla d'inici nova, vidres i cofres",
    "versio": "0.031",
+   "estat": "pendent",
+   "resum": "L'inici amb l'heroi gran al mig, botons als costats i una barra a baix. I una altra manera de pujar els herois de nivell.",
+   "inclou": [
+    "L'heroi triat, gran i amb la seva llum, al mig d'una cova.",
+    "A l'esquerra, Missions, Cofres i Regal del dia; a la dreta, Còdex, Rècords i Configuració.",
+    "A baix, cinc apartats: Herois, Millores, Jugar, Cofres i Missions.",
+    "Vidres: una moneda nova que donen els enemics forts, els caps i els cofres. Serveix per pujar els herois de nivell, en lloc de l'experiència. No té res a veure amb les espurnes de les millores.",
+    "Cofres que es guanyen jugant i s'obren al campament. Sense diners de veritat ni anuncis."
+   ]
+  },
+  {
+   "nom": "Missions i regal del dia",
+   "versio": "0.032",
+   "estat": "pendent",
+   "resum": "Un motiu per tornar cada dia.",
+   "inclou": [
+    "Missions del dia i de la setmana, amb punts i una fila de cofres.",
+    "Regal del dia, set dies seguits. Si te'n saltes un, no perds res.",
+    "Avís vermell quan hi ha alguna cosa per recollir."
+   ]
+  },
+  {
+   "nom": "El Pou: tan avall com puguis",
+   "versio": "0.033",
+   "estat": "pendent",
+   "resum": "Un mode sense final: quatre sales i, a la cinquena, una de molt més forta. I torna a començar, més avall.",
+   "inclou": [
+    "Cada tram, un enemic gran o un cap diferent, amb més regles com més avall.",
+    "Rècord de fondària i un cofre a cada tram nou.",
+    "Es pot començar des de l'últim tram superat."
+   ]
+  },
+  {
+   "nom": "Mapes amb quatre dificultats",
+   "versio": "0.034",
+   "estat": "pendent",
+   "resum": "Cada calabós es tria en un mapa, amb quatre dificultats: Normal, Difícil, Infern i Abisme.",
+   "inclou": [
+    "Cada dificultat canvia el joc, no només la vida dels enemics: grups, regles i caps amb més atacs.",
+    "Un cofre per la primera victòria de cada una."
+   ]
+  },
+  {
+   "nom": "La Mina",
+   "versio": "0.035",
+   "estat": "pendent",
+   "resum": "Un repte curt, diferent cada dia, per aconseguir el que et falti.",
+   "inclou": [
+    "Tres sales amb una norma especial.",
+    "Tries el premi abans d'entrar: vidres, espurnes o un cofre."
+   ]
+  },
+  {
+   "nom": "El canvi total: personatges il·lustrats",
+   "versio": "0.036",
    "estat": "pendent",
    "resum": "Quan hi siguin totes les imatges, es canvien tots els personatges de cop. Fins llavors el joc segueix amb els dibuixos d'ara.",
    "fet": [
@@ -1249,7 +1304,7 @@
   },
   {
    "nom": "Fitxa de botiga",
-   "versio": "0.032",
+   "versio": "0.037",
    "estat": "pendent",
    "resum": "Tot el que demana Google Play, amb l'art definitiu.",
    "inclou": [
