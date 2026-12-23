@@ -121,11 +121,12 @@ def flama3(fig, nom, p, h, cols=('#ff7a1e', '#ffc24a', '#fff3c4'), k=1.0, inc=0.
 
 
 def toca(s, o, d, lluny=40.0):
-    """Primer punt de la superfície venint de fora: raig que passa per o i va en direcció d. Torna (punt, normal)."""
-    d = np.asarray(d, float); d /= np.linalg.norm(d); p = np.asarray(o, float) - d * lluny; f = lambda q: float(s(np.asarray(q, f4)[None])[0])
+    """Primer punt de la superfície venint de fora: raig que passa per o i va en direcció d. Torna (punt, normal). Si no toca res, el punt del raig que hi passa més a prop."""
+    d = np.asarray(d, float); d /= np.linalg.norm(d); p = np.asarray(o, float) - d * lluny; f = lambda q: float(s(np.asarray(q, f4)[None])[0]); prop = (1e9, p)
     for _ in range(400):
-        v = f(p)
-        if v < 0.004 or np.linalg.norm(p - o) > 3 * lluny: break
+        v = f(p); prop = min(prop, (v, p), key=lambda t: t[0])
+        if v < 0.004: break
+        if np.linalg.norm(p - o) > 3 * lluny: p = prop[1]; break
         p = p + d * max(v * 0.7, 0.004)
     n = A(*[f(p + e) - f(p - e) for e in np.eye(3) * 0.12]); return p, n / max(np.linalg.norm(n), 1e-9)
 
@@ -225,3 +226,12 @@ def llanterna(fig, nom, o, T, k, fe, cols, f=1.0, posts=5, w=0.85, a0=0.3, ansa=
     flama3(fig, nom + 'f', q(0, -2.3, 0), 4.2 * k * foc, cols)
     if ansa: fig.posa(nom + 'a', anella(q(0, 5.55, 0), 1.0 * k, 0.22 * k, T @ A(0.35, 0, 1)), fe, w=0.6 * w, brill=0.3)
     fig.fanal(q(0, -0.4, 0), cols[0], f, 7.0 * max(k, 0.8)); fig.glow(q(0, -0.4, 0), 6.5 * k, cols[0], 0.42); fig.glow(q(0, -0.8, 0), 3.0 * k, cols[1], 0.4); return q
+
+
+def dentat(n, r1, r2, gir=0.12, ample=0.19):
+    """Contorn d'una roda de n dents, per fer-ne una placa."""
+    P = []; w = 2 * np.pi / n
+    for i in range(n):
+        a = i * w + gir
+        for f, r in ((-ample - 0.07, r1), (-ample, r2), (ample, r2), (ample + 0.07, r1)): P.append((np.sin(a + f * w) * r, np.cos(a + f * w) * r))
+    return P[::-1]

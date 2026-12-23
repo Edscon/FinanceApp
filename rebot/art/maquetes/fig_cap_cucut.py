@@ -31,9 +31,8 @@ def fes(v=0):
     if boig:
         for L in ([(-0.6, 4.2), (-0.2, 2.4), (-1.4, 0.8), (-0.6, -0.8), (-2.2, -2.2), (-2.6, -3.2)], [(-1.4, 0.8), (-3.0, 1.2)], [(-0.6, -0.8), (0.8, -1.8), (0.9, -3.8)]): g.raya([e + T @ A(x, y, 0.88) for x, y in L], 0.44, marge=0.8)
         a0 = e + T @ A(2.6, -2.2, 0.6); L = np.linspace(0, 1, 90); g.posa('mol', tubm(np.array([a0 + T @ A(2.6 * t + 0.75 * np.cos(t * 34) * (0.5 + t * 0.6), -1.4 * t + 1.0 * np.sin(t * 34) * (0.5 + t * 0.6), 4.0 * t) for t in L]), 0.22, 7), FE, w=0.5, brill=0.5)
-    # crani de cérvol amb la corona i les banyes, i dues alabardes creuades
+    # crani de cérvol amb la corona i les banyes
     c = h(0, 18.6, 7.2); Tc = T @ rot((1, 0, 0), 4); q = lambda *k: c + Tc @ A(*k)
-    for s in (-1, 1): a = np.radians(52 * s); d = T @ A(np.sin(a), np.cos(a), 0); p = h(0, 19.6, 3.2 + 0.5 * s); B = base(d, T @ A(0, 0, 1)); g.posa('asta%d' % s, con(p - d * 7.0, p + d * 13.0, 0.42, 0.42), FUS2, w=0.8, res=0.1); g.posa('fulla%d' % s, placa([(-0.55, 10.6), (0.55, 10.6), (3.0 * s, 10.2), (3.4 * s, 12.0), (2.8 * s, 13.8), (0.55, 12.8), (0.45, 14.4), (0, 17.6), (-0.45, 14.4)][::1 if s > 0 else 1], 0.34, p, B, r=0.03, bisell=0.4), '#a8a6ad', w=0.85, brill=0.55, res=0.1)
     cs = treu(U(ovoide(q(0, 0.8, -0.8), (2.9, 2.6, 2.9), Tc), con(q(0, 0.2, 0.8), q(0, -4.8, 3.0), 2.05, 1.2), *[con(q(1.4 * s, 1.2, 1.2), q(2.7 * s, 0.7, 0.2), 0.8, 0.7) for s in (-1, 1)], k=1.0), *[ovoide(q(2.05 * s, -0.2, 1.8), (0.95, 0.95, 1.3), Tc) for s in (-1, 1)], *[con(q(0.42 * s, -4.6, 4.2), q(0.5 * s, -5.6, 3.9), 0.3, 0.4) for s in (-1, 1)], k=0.2); g.posa('cs', cs, OS, w=1.0, res=0.11, rev=NEG, pell=taques(OS, '#a4917a', 2.0, 0.26, 4, 0.1))
     for s in (-1, 1):
         g.posa('csf%d' % s, ovoide(q(1.75 * s, -0.2, 0.9), (0.95, 0.95, 0.8), Tc), NEG, w=0, pla=1, res=0.09); u = q(2.1 * s, -0.15, 1.75); g.posa('csu%d' % s, esfera(u, 0.42), LL, w=0, emet=1, res=0.06); g.glow(u, 1.8, LL, 0.45)

@@ -1,0 +1,67 @@
+# El Gran Rellotge: el rei que va voler aturar el temps i s'hi va quedar a dins. Les agulles són el seu bigoti i les seves espases.
+from peces import *
+from mira import Figura, hexa, st
+
+def fes(v=0):
+    boig = v == 1; g = Figura(gir=-16, cap=4, U=64, y0=59.5); FUS, FUS2, FUS3, OR, OR2, IVO, FE, FE2, NEG, CAB = ('#5e3a30', '#3f2723', '#7c5040', '#d0a048', '#8c6030', '#eadfc6', '#7d7f8c', '#50525f', '#171013', '#c9c3c6') if not boig else ('#6b352f', '#472322', '#8c4a3c', '#d0a048', '#8c5a30', '#e8cdb4', '#7d7a86', '#524e5a', '#190d0f', '#cbbab8'); LL, LL2 = ('#ffb03a', '#fff2c0') if not boig else ('#ff4a22', '#ffdca0')
+    vet = lambda c1, c2, s: lambda V, N: hexa(c1) + (hexa(c2) - hexa(c1)) * st(0.0, 0.35, soroll3(V * A(1.2, 0.2, 0.9), s))[:, None]; pat = lambda s: taques(OR, OR2, 2.0, 0.24, s, 0.1); Rx = rot((1, 0, 0), 90)
+    # rodes i arrels on s'ha plantat
+    for i, (x, y, z, r, n, a) in enumerate(((-10.6, 2.8, 3.6, 4.6, 11, 14), (10.8, 2.2, 4.4, 4.0, 10, -18), (-6.0, 1.2, 8.6, 2.8, 9, 30))): T = rot((0, 0, 1), a) @ rot((0, 1, 0), 24 * np.sign(x)); p = A(x, y, z); g.posa('ro%d' % i, comu(treu(placa(dentat(n, r * 0.78, r), 0.9, p, T, r=0.12), esfera(p, r * 0.34), torn([(r * 0.44, 0.45), (r * 0.62, 0.45), (r * 0.62, 3), (r * 0.44, 3)], p, T @ Rx)), pla((0, 0.05, 0), (0, -1, 0))), (OR, FE, FE)[i], w=1.0, brill=0.45, res=0.12, pell=pat(i) if i == 0 else taques(FE, '#8a5a40', 1.8, 0.3, i, 0.06), rev=OR2)
+    for i, (a, L) in enumerate(((-78, 14), (-48, 13), (82, 14))): a = np.radians(a); e = A(np.sin(a), 0, np.cos(a) * 0.8); f = A(np.cos(a), 0, -np.sin(a)) * (1.5 if i % 2 else -1.5); dit(g, 'ar%d' % i, [e * 6 + A(0, 3.0, 0), e * 9 + A(0, 1.7, 0) + f * 0.5, e * L * 0.92 + A(0, 0.8, 0) + f, e * (L + 2.4) + A(0, 0.35, 0)], 1.7, 0.4, FUS2, w=0.95)
+    # caixa del rellotge: peu, cos i cornisa
+    g.posa('peu', rugos(U(caixa((0, 2.6, 0), (9.6, 2.5, 6.4), 0.3), caixa((0, 5.4, 0), (8.8, 0.7, 5.8), 0.25)), 0.06, 1.2, 3), FUS2, w=1.15, res=0.17); arc = lambda w_, y0, y1, k=0: [(w_ * np.cos(t), y1 + w_ * 1.1 * np.sin(t)) for t in np.linspace(0, np.pi, 17)] + [(-w_, y0), (w_, y0)]
+    cx = treu(caixa((0, 13.4, 0), (8.0, 8.0, 5.2), 0.25), placa(arc(4.4, 7.6, 14.4), 3.6, (0, 0, 5.6), r=0.05)); g.posa('caixa', rugos(cx, 0.06, 1.2, 4), FUS, w=1.15, res=0.17, rev=NEG, pell=vet(FUS, FUS2, 4)); g.posa('fons', placa(arc(4.6, 7.4, 14.4), 0.2, (0, 0, 2.3)), NEG if not boig else '#4a120c', w=0, pla=1, emet=0 if not boig else 0.7)
+    P = np.array([(x, y, 5.45) for x, y in arc(4.4, 7.6, 14.4)]); P = np.vstack([P, P[:1]]); g.posa('marp', tubm(corba(P[:-2], pas=4), 0.5, 8), OR, w=0.7, brill=0.5); g.posa('marb', caixa((0, 7.4, 5.5), (5.2, 0.55, 0.7), 0.15), OR, w=0.7, brill=0.5, res=0.1)
+    for s in (-1, 1):
+        g.posa('col%d' % s, torn([(0, 5.8), (1.5, 5.8), (1.5, 6.6), (1.0, 7.2), (0.9, 12), (1.05, 18.6), (1.6, 19.4), (1.6, 20.2), (0, 20.2)], (7.2 * s, 0, 4.8)), FUS3, w=0.9, res=0.12); C = np.array([(7.2 * s + 1.02 * np.sin(t * 9), 7.4 + 11 * t, 4.8 + 1.02 * np.cos(t * 9)) for t in np.linspace(0, 1, 90)]); g.raya(list(C), 0.34, marge=0.35)
+    # el pèndol és el seu cor
+    a = 11 if not boig else -17; Bp = rot((0, 0, 1), a); o = A(0, 18.4, 4.2); q = o + Bp @ A(0, -7.0, 0); g.posa('ver', con(o, q, 0.3, 0.3), OR, w=0.6, brill=0.5, res=0.08); g.posa('len', torn([(0, -0.6), (1.9, -0.6), (2.35, 0), (1.9, 0.6), (0, 0.6)], q, Bp @ Rx), OR, w=0.9, brill=0.6, res=0.1); g.posa('lcr', ovoide(q + A(0, 0, 0.55), (1.2, 1.2, 0.3)), LL, w=0.5, emet=0.8, ombra=0, res=0.07); g.glow(q + A(0, 0, 1), 4.4, LL, 0.5); g.fanal(q + A(0, 0, 2), LL, 0.7, 5.5)
+    g.posa('corn', rugos(U(caixa((0, 21.0, 0), (9.0, 0.7, 6.0), 0.2), caixa((0, 22.2, 0), (9.9, 0.75, 6.7), 0.3)), 0.05, 1.2, 5), FUS3, w=1.1, res=0.16)
+    # espatlles: rodes grosses
+    for s in (-1, 1):
+        p = A(10.8 * s, 24.0, 0.6); T = rot((0, 1, 0), 24 * s) @ rot((0, 0, 1), 9); g.posa('es%d' % s, treu(placa(dentat(12, 4.3, 5.5), 1.5, p, T, r=0.14), torn([(2.3, 0.9), (3.4, 0.9), (3.4, 3), (2.3, 3)], p, T @ Rx)), OR, w=1.1, brill=0.45, res=0.14, rev=OR2, pell=pat(6 + s)); g.posa('eb%d' % s, torn([(0, 0), (1.9, 0), (1.7, 1.0), (0, 1.5)], p + T @ A(0, 0, 1.3), T @ Rx), FE, w=0.8, brill=0.45, res=0.1)
+    # cap: l'esfera
+    c = A(0, 33.4, 2.4); T = rot((0, 0, 1), -3 if not boig else 6) @ rot((1, 0, 0), 4); h = lambda *k: c + T @ A(*k); R = 9.6
+    g.posa('cos', torn([(0, -4.6), (8.0, -4.6), (9.4, -3.4), (9.6, 0.8), (0, 0.8)], c, T @ Rx), FUS, w=1.0, res=0.17, pell=vet(FUS, FUS2, 6)); cara = U(torn([(0, 0), (8.7, 0), (8.7, 0.7), (6.0, 1.15), (0, 1.35)], h(0, 0, 0.5), T @ Rx), con(h(0, 2.2, 1.9), h(0, -1.0, 3.6), 0.75, 1.25), *[ovoide(h(0.95 * s, -1.25, 2.8), (0.85, 0.65, 0.8), T) for s in (-1, 1)], *[ovoide(h(3.9 * s, -1.0, 1.5), (2.2, 1.6, 1.3), T) for s in (-1, 1)], k=0.6)
+    cara = treu(cara, *[ovoide(h(3.1 * s, 1.5, 2.6), (1.75, 1.15 if not boig else 1.55, 1.6), T @ rot((0, 0, 1), (-9 if not boig else 13) * s)) for s in (-1, 1)], k=0.18)
+    if boig: cara = treu(cara, ovoide(h(0, -5.4, 2.0), (2.7, 1.5, 1.7), T), k=0.15)
+    g.posa('cara', cara, IVO, w=0.8, res=0.12, rev=NEG, pell=lambda V, N: (lambda q: taques(IVO, '#c8ab88', 2.2, 0.30 if not boig else 0.14, 5, 0.1)(V, N) * (1 - 0.16 * st(7.4, 8.6, np.hypot(q[:, 0], q[:, 1])))[:, None])((V - c) @ T)); f = lambda x, y: (lambda p: p if np.linalg.norm(p - c) < 12 else h(x, y, 1.6))(toca(cara, h(x, y, 0), T @ A(0, 0, -1))[0])
+    g.posa('dins', ovoide(h(0, -0.6, 0.85), (7.0, 6.2, 0.3), T), NEG, w=0, pla=1, res=0.12); g.posa('marc', torn([(8.4, -0.8), (9.9, -0.8), (10.5, 0.0), (10.3, 1.2), (9.4, 1.9), (8.5, 1.5)][::1] + [(8.4, 0.4)], h(0, 0, 0.6), T @ Rx), OR, w=0, res=0.2) if False else g.posa('marc', treu(torn([(0, -0.8), (9.9, -0.8), (10.5, 0.0), (10.3, 1.2), (9.4, 1.9), (8.5, 1.5), (0, 1.5)], h(0, 0, 0.6), T @ Rx), torn([(0, -3), (8.45, -3), (8.45, 4), (0, 4)], h(0, 0, 0.6), T @ Rx)), OR, w=1.15, brill=0.5, res=0.14, pell=pat(3))
+    for i in range(12):   # hores en romans, fetes a ratlles
+        a = i * np.pi / 6; e = lambda r, u: f(np.sin(a) * r + np.cos(a) * u, np.cos(a) * r - np.sin(a) * u); [g.raya([e(6.6, u), e(8.0, u)], 0.42, marge=0.7) for u in ((0,) if i % 3 else (-0.55, 0.0, 0.55))]; i % 3 and g.raya([e(8.15, -0.45), e(8.15, 0.45)], 0.24, marge=0.7)
+    for s in (-1, 1):   # els ulls són els forats de la corda
+        u = h(3.1 * s, 1.4, 1.35); g.posa('ull%d' % s, ovoide(u, (0.95, 0.72 if not boig else 1.05, 0.3), T), LL, w=0, emet=1, res=0.07); g.posa('um%d' % s, ovoide(u + T @ A(0.1, 0, 0.25), (0.4, 0.4, 0.15), T), LL2, w=0, emet=1, res=0.05); g.glow(u + T @ A(0, 0, 1), 3.4, LL, 0.6)
+        P = corba([h(1.0 * s, 2.5 if not boig else 1.9, 2.5), h(3.2 * s, 3.7, 2.4), h(5.8 * s, 3.3 if not boig else 5.4, 1.8), h(7.6 * s, 1.6 if not boig else 7.4, 1.6)], pas=9); g.posa('ce%d' % s, tubm(P, np.interp(np.linspace(0, 1, len(P)), [0, 0.35, 1], [0.6, 1.05, 0.08]), 10), CAB, w=0.8)
+        for k in (0.35, -0.3): g.raya([p + T @ A(0, k, 0.75) for p in P[4:-8]], 0.24, marge=0.6)
+        for d_ in (0.0, 0.7): g.raya([f((4.6 + d_) * s, 0.2 - d_), f((4.2 + d_) * s, -0.7 - d_ * 0.6), f((3.2 + d_) * s, -1.2 - d_ * 0.7)], 0.24, marge=0.6)
+    g.fanal(h(0, 0, 7), LL, 0.4, 7.0)
+    # bigoti: les dues agulles, que marquen les vuit i vint
+    for s, an, L in ((-1, -118 if not boig else -72, 7.4), (1, 118 if not boig else 104, 9.6)): a = np.radians(an); d = T @ A(np.sin(a), np.cos(a), 0); B = base(d, T @ A(0, 0, 1)); w_ = 0.8 if s < 0 else 0.62; g.posa('ag%d' % s, placa([(-w_ * 0.45, -0.6), (w_ * 0.45, -0.6), (w_ * 0.8, L * 0.42), (w_ * 0.5, L * 0.56), (w_ * 1.75, L * 0.66), (w_ * 1.2, L * 0.80), (0, L), (-w_ * 1.2, L * 0.80), (-w_ * 1.75, L * 0.66), (-w_ * 0.5, L * 0.56), (-w_ * 0.8, L * 0.42)], 0.3, h(0, -2.2, 3.15), B, r=0.04), '#2a2430', w=0.85, brill=0.4, res=0.08)
+    g.posa('eix', ovoide(h(0, -2.2, 3.55), (1.0, 1.0, 0.6), T), OR, w=0.7, brill=0.55, res=0.09)
+    if boig:
+        for i in range(7): x = -1.95 + 0.65 * i; g.posa('de%d' % i, con(h(x, -4.35 - 0.05 * x * x, 1.9), h(x, -5.35 + 0.04 * x * x, 2.1), 0.32, 0.05), '#d9c08a', w=0.5, res=0.07); i < 6 and g.posa('db%d' % i, con(h(x + 0.32, -6.6 + 0.10 * x * x, 1.8), h(x + 0.32, -5.6, 2.0), 0.32, 0.05), '#d9c08a', w=0.5, res=0.07)
+        g.posa('bf', ovoide(h(0, -5.4, 1.2), (2.5, 1.3, 0.25), T), LL, w=0, emet=0.9, res=0.09); g.glow(h(0, -5.4, 2), 3.6, LL, 0.4)
+        for L in ([(-1.2, 8.2), (-1.8, 6.2), (-0.8, 4.8), (-1.6, 3.2)], [(-1.8, 6.2), (-3.4, 5.4)], [(5.4, -2.2), (6.6, -3.4), (6.2, -5.0), (7.2, -6.2)], [(6.6, -3.4), (7.9, -3.0)], [(-5.6, -2.0), (-6.4, -3.6), (-5.6, -4.8)]): g.raya([f(*q) for q in L], 0.6, marge=1.0)
+        L = np.linspace(0, 1, 110); a0 = h(7.0, 5.0, 1.6); g.posa('mol', tubm(np.array([a0 + T @ A(4.6 * t + 0.95 * np.cos(t * 40) * (0.5 + t * 0.6), 4.0 * t + 1.1 * np.sin(t * 40) * (0.5 + t * 0.6), 3.0 * t) for t in L]), 0.26, 7), FE, w=0.55, brill=0.5)
+    # barba: flocs i cadenes amb pesos
+    F = ((-6.6, -5.4, 9.8, 1.35, -1.2), (-4.4, -6.4, 12.6, 1.6, -0.5), (-1.9, -7.0, 15.4, 1.75, 0.3), (0.9, -7.0, 16.4, 1.8, -0.2), (3.5, -6.6, 13.4, 1.65, 0.6), (5.9, -5.7, 10.4, 1.4, 1.2))
+    for i, (x, y, L, r, dx) in enumerate(F):
+        a = h(x, y, 2.2); P = corba([a, a + A(dx * 0.8, -L * 0.3, 2.0 + 0.3 * (i % 2)), a + A(dx * 1.6 + 0.5 * (-1) ** i, -L * 0.68, 2.1), a + A(dx * 0.7 + 1.1 * (-1) ** i, -L, 2.6)], pas=9); g.posa('ba%d' % i, tubm(P, np.interp(np.linspace(0, 1, len(P)), [0, 0.3, 0.75, 1], [r * 0.75, r, r * 0.7, 0.08]), 11), CAB, w=0.95, pell=taques(CAB, '#9d97a6', 1.6, 0.18, i, 0.12, (0.6, 2.6, 0.6)))
+        for k in (-0.45, 0.35): g.raya([p + A(k * r, 0, r * 0.86) for p in P[3:-5]], 0.26, marge=0.7)
+    for i, (x, y, L) in enumerate(((-5.4, -6.4, 9.0), (4.9, -6.4, 10.4))): a = h(x, y, 4.0); b = a + A(0.2, -L, 1.4); cadena(g, 'cad%d' % i, np.array([a, a * 0.5 + b * 0.5 + A(0, 0, 0.5), b]), OR, 0.82, w=0.42); g.posa('pes%d' % i, torn([(0, -3.2), (0.95, -3.2), (1.2, -2.6), (1.2, 0.2), (0.8, 0.8), (0.3, 1.1), (0, 1.1)], b + A(0, -1.0, 0)), FE, w=0.8, brill=0.5, res=0.1)
+    # corona d'agulles de catedral i una campaneta
+    for i, (a, L, r) in enumerate(((-62, 5.4, 1.05), (-32, 7.4, 1.25), (0, 10.4, 1.55), (32, 7.4, 1.25), (62, 5.4, 1.05))):
+        a = np.radians(a); d = T @ A(np.sin(a), np.cos(a), 0); p = h(9.7 * np.sin(a), 9.7 * np.cos(a), -0.6); B = base(T @ A(np.sin(a) * 0.5, 1, 0) / np.linalg.norm(A(np.sin(a) * 0.5, 1, 0)), T @ A(0, 0, 1)); qd = lambda a_, r_, y_: 0.92 / np.cos((a_ + np.pi / 4) % (np.pi / 2) - np.pi / 4)
+        if boig and i == 3: L = 3.4
+        g.posa('to%d' % i, torn([(0, -1.4), (r, -1.4), (r, L * 0.28), (r * 1.35, L * 0.32), (r * 1.35, L * 0.42), (r * 0.9, L * 0.44), (0.10 if not (boig and i == 3) else r * 0.6, L), (0, L)], p, B, ang=qd), FUS3 if i % 2 else FUS, w=0.95, res=0.12, pell=vet(FUS3, FUS, i)); not (boig and i == 3) and g.posa('tb%d' % i, esfera(p + B @ A(0, L + 0.2, 0), 0.42), OR, w=0.55, brill=0.6, res=0.07); g.posa('tf%d' % i, ovoide(p + B @ A(0, L * 0.08, r * 0.95), (0.36, 0.85, 0.2), B), LL if i % 2 == 0 or boig else NEG, w=0.4, emet=0.9 if i % 2 == 0 or boig else 0, ombra=0, res=0.06)
+    # braços: pistons, i a cada mà una agulla com una arma
+    for n, sh, co, m, d, dalt, baix, mm in ((1, A(-10.8, 24.0, 2.0), A(-16.4, 17.4, 1.6), A(-17.2, 18.6, 8.6), A(-0.06, 1, 0.02), 19.6, 15.2, -1), (2, A(10.8, 24.0, 2.0), A(16.2, 17.6, 2.8), A(15.6, 20.0, 9.4), A(0.16, 1, 0.05) if not boig else A(0.42, 1, 0.1), 23.0, 17.0, 1)):
+        d = d / np.linalg.norm(d); B = base(d, (0.12, 0, 1)); q = lambda *k: m + B @ A(*k); g.posa('hu%d' % n, con(sh, co, 1.7, 1.5), FE, w=0.95, brill=0.45, res=0.12); g.posa('hc%d' % n, con(sh * 0.62 + co * 0.38, sh * 0.2 + co * 0.8, 2.15, 2.0), FE2, w=0.9, brill=0.4, res=0.12); g.posa('cz%d' % n, torn([(0, -1.3), (2.1, -1.3), (2.3, 0), (2.1, 1.3), (0, 1.3)], co, rot((0, 1, 0), 20) @ Rx), OR, w=0.9, brill=0.5, res=0.11, pell=pat(n)); wr = puny(g, 'ma%d' % n, m, d, m - co, FE2, 0.62, 1.45, w=0.9, ma=mm); u = wr - co; u /= np.linalg.norm(u); g.posa('av%d' % n, con(co, wr, 1.25, 1.4), FE, w=0.95, brill=0.45, res=0.12); g.posa('pu%d' % n, torn([(0, -1.2), (1.9, -1.2), (2.2, 0.2), (2.2, 0.8), (0, 0.8)], wr - u * 0.2, base(u, (0.1, 0.2, 1))), OR, w=0.8, brill=0.5, res=0.11)
+        g.posa('va%d' % n, con(q(0, -baix * 0.99, 0) if n == 1 else q(0, -baix, 0), q(0, dalt * 0.5, 0), 0.55, 0.55), '#2a2430', w=0.95, brill=0.45, res=0.1)
+        if n == 1: g.posa('ful1', placa([(-0.5, dalt * 0.42), (0.5, dalt * 0.42), (0.8, dalt * 0.52), (2.9, dalt * 0.60), (3.3, dalt * 0.72), (1.8, dalt * 0.84), (0, dalt * 1.02), (-1.8, dalt * 0.84), (-3.3, dalt * 0.72), (-2.9, dalt * 0.60), (-0.8, dalt * 0.52)], 0.5, m, B, r=0.05, bisell=0.42), '#3a3444', w=1.05, brill=0.6, res=0.11); g.posa('for1', aro(q(0, dalt * 0.72, 0), 0.62, 1.15, 0.65, B @ Rx), OR, w=0.65, brill=0.5, res=0.08)
+        else: g.posa('ful2', placa([(-0.5, dalt * 0.30), (0.5, dalt * 0.30), (1.5, dalt * 0.40), (1.0, dalt * 0.50), (1.25, dalt * 0.80), (0, dalt * 1.04), (-1.25, dalt * 0.80), (-1.0, dalt * 0.50), (-1.5, dalt * 0.40)], 0.5, m, B, r=0.05, bisell=0.42), '#3a3444', w=1.05, brill=0.6, res=0.11); g.posa('for2', aro(q(0, dalt * 0.40, 0), 0.5, 1.0, 0.65, B @ Rx), OR, w=0.65, brill=0.5, res=0.08)
+        g.posa('pom%d' % n, ovoide(q(0, -baix * 0.99 if n == 1 else -baix, 0), (0.9, 0.7, 0.9), B), OR, w=0.65, brill=0.5, res=0.09)
+    return g
+
+NOMS = {'rellotger': 0, 'rellotger2': 1}
+if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]
