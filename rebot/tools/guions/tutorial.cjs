@@ -168,7 +168,7 @@ module.exports = async (page, shot) => {
     await page.waitForSelector('.ajustos', { timeout: 4000 });
     await page.waitForTimeout(400);
     await snap('158-ajustos-tutorial.jpg');
-    await page.click('.ajustos .fila.enllac');
+    await page.click('.ajustos .fila.repeteix');
     await page.waitForFunction(() => window.rebot.g.mode === 'run' && window.rebot.g.s.phase === 'aim' && !window.rebot.g.exiting, null, { timeout: 8000 });
     const s = await st();
     must(s.tutor === 1 && s.kind === 'guia', `els ajustos no tornen a obrir el tutorial: ${JSON.stringify(s)}`);

@@ -7,9 +7,10 @@ import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirro
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN } from './run.js';
+import { T, tr, num } from './i18n.js';
+import { ACC } from './acces.js';
 
 // Sense animacions si el sistema ho demana
-const CALM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PADX = WALL + 2;
 const PADT = WALL_TOP + 2;
 const PADB = WALL + 2;
@@ -246,7 +247,7 @@ export function draw(v, g) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const W = v.cv.width;
     const H = v.cv.height;
-    if (g.iris && !CALM) {
+    if (g.iris && !ACC.calm) {
       // Canvi de sala: un cercle que es tanca sobre la porta i s'obre sobre l'heroi
       const cx = v.ox + g.iris.x * v.S;
       const cy = v.oy + g.iris.y * v.S;
@@ -660,7 +661,7 @@ function supports(ctx, s, time) {
     const a = ENEMIES[e.type].aura;
     const r = a ? a.r : e.intent && e.intent.kind === 'mend' ? e.intent.r : 0;
     if (!r) continue;
-    const col = a ? PAL.steel : PAL.balm;
+    const col = a ? PAL.steel : ACC.warn.heal;
     ctx.save();
     ctx.fillStyle = withAlpha(col, 0.045);
     ctx.beginPath();
@@ -702,14 +703,20 @@ function pools(ctx, s, time) {
   }
 }
 
+// Encongeix la lletra que hi ha posada fins que el text cap a l'amplada `max`
+function fit(ctx, text, max) {
+  const w = ctx.measureText(text).width;
+  if (w > max) ctx.font = ctx.font.replace(/([\d.]+)px/, (m, n) => `${(n * max) / w}px`);
+}
+
 // El que diu la línia de sobre la barra de vida del cap: el nom o, si està en un estat especial, què vol dir
 function bossLine(boss, s) {
   const d = ENEMIES[boss.type];
   const name = boss.phase === 2 && d.phase2 ? d.phase2.name : d.name;
   const it = boss.intent || {};
   if (boss.ward) return [name, '#ffb59c'];
-  if (boss.open) return [`${d.fem ? 'Atordida' : 'Atordit'}: rep el doble de mal`, PAL.gold];
-  if (it.kind === 'knell') return [`Toc de morts: trenca’l a cops (${Math.min(it.need, Math.round(boss.mem.got || 0))}/${it.need})`, '#ffd9a0'];
+  if (boss.open) return [d.fem ? 'Atordida: rep el doble de mal' : 'Atordit: rep el doble de mal', PAL.gold];
+  if (it.kind === 'knell') return [T('Toc de morts: trenca’l a cops ({n}/{total})', { n: Math.min(it.need, Math.round(boss.mem.got || 0)), total: it.need }), '#ffd9a0'];
   if (spiky(boss)) return ['Tancada: punxa, no la toquis', '#d7efa0'];
   if (scalding(boss)) return ['Roent: si el toques, et cremes', '#ff9a5c'];
   if (d.shade) {
@@ -720,7 +727,7 @@ function bossLine(boss, s) {
   if (d.front) {
     // La Mirallera: a la primera fase el mirall cau sol quan es clava a la paret; a la segona, s'ha de trencar per darrere
     if (boss.phase !== 2) return mirrored(boss) ? ['Emmirallada: pica-la per darrere', '#e3c4ff'] : ['Clavada a la paret: sense mirall', PAL.gold];
-    if (mirrored(boss)) return [`Trenca-li el mirall per darrere (${boss.mem.cracks || 0}/${d.phase2.cracks})`, boss.mem.cracks ? '#ffb7ec' : '#e3c4ff'];
+    if (mirrored(boss)) return [T('Trenca-li el mirall per darrere ({n}/{total})', { n: boss.mem.cracks || 0, total: d.phase2.cracks }), boss.mem.cracks ? '#ffb7ec' : '#e3c4ff'];
   }
   return [name, '#ffb59c'];
 }
@@ -731,11 +738,11 @@ function zone(ctx, z, time, boil, hot, vis) {
     // Eclipsi: tota la sala és perill, tret de la claror dels fanals encesos
     ctx.save();
     zonePath(ctx, z, 0);
-    ctx.fillStyle = withAlpha(PAL.ember, (0.1 + 0.05 * Math.sin(time * 6) + pulse * 0.06) * vis);
+    ctx.fillStyle = withAlpha(ACC.warn.base, (0.1 + 0.05 * Math.sin(time * 6) + pulse * 0.06) * vis);
     ctx.fill();
     ctx.clip();
     // Ratllat d'esbós, com a les altres zones
-    ctx.strokeStyle = withAlpha(PAL.ember, 0.11 * vis);
+    ctx.strokeStyle = withAlpha(ACC.warn.base, 0.11 * ACC.warn.hatch * vis);
     ctx.lineWidth = 0.5;
     ctx.beginPath();
     for (let d = -RH; d < RW + RH; d += 7) {
@@ -754,10 +761,10 @@ function zone(ctx, z, time, boil, hot, vis) {
     // Toc de morts: arriba a tota la sala. En lloc d'omplir-la de ratlles, un vel vermell i les ones que surten de la campana
     const e = z.src;
     ctx.save();
-    ctx.fillStyle = withAlpha(PAL.ember, (0.07 + 0.05 * Math.sin(time * 6)) * vis);
+    ctx.fillStyle = withAlpha(ACC.warn.base, (0.07 + 0.05 * Math.sin(time * 6)) * vis);
     ctx.fillRect(0, 0, RW, RH);
     if (e) {
-      ctx.strokeStyle = withAlpha('#ff8a5c', 0.5 * vis);
+      ctx.strokeStyle = withAlpha(ACC.warn.hot, 0.5 * vis);
       ctx.lineWidth = 0.8;
       ctx.setLineDash([3.2, 2.6]);
       for (let i = 0; i < 4; i++) {
@@ -773,12 +780,12 @@ function zone(ctx, z, time, boil, hot, vis) {
   }
   ctx.save();
   zonePath(ctx, z, boil % BOIL);
-  ctx.fillStyle = withAlpha(PAL.ember, (0.085 + pulse * 0.1) * vis);
+  ctx.fillStyle = withAlpha(ACC.warn.base, (0.085 + pulse * 0.1) * vis);
   ctx.fill();
   // Ratllat d'esbós a dins
   ctx.save();
   ctx.clip();
-  ctx.strokeStyle = withAlpha(PAL.ember, 0.1 * vis);
+  ctx.strokeStyle = withAlpha(ACC.warn.base, 0.1 * ACC.warn.hatch * vis);
   ctx.lineWidth = 0.5;
   const round = z.shape !== 'band';
   const R = z.shape === 'ring' ? z.r1 : round ? z.r : z.len;
@@ -795,8 +802,8 @@ function zone(ctx, z, time, boil, hot, vis) {
   ctx.setLineDash([3.2, 2.6]);
   ctx.lineDashOffset = -time * 5;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = withAlpha(hot ? '#ff8a5c' : PAL.ember, (0.6 + pulse * 0.4) * vis);
-  ctx.lineWidth = hot ? 0.85 : 0.6;
+  ctx.strokeStyle = withAlpha(hot ? ACC.warn.hot : ACC.warn.base, (0.6 + pulse * 0.4) * vis);
+  ctx.lineWidth = (hot ? 0.85 : 0.6) * ACC.warn.edge;
   ctx.stroke();
   ctx.setLineDash([]);
   if ((z.kind === 'charge' || z.kind === 'rebound') && z.shape === 'band') {
@@ -804,7 +811,7 @@ function zone(ctx, z, time, boil, hot, vis) {
     const ux = Math.cos(z.ang);
     const uy = Math.sin(z.ang);
     const w = Math.min(z.hw * 0.55, 4.5);
-    ctx.strokeStyle = withAlpha('#ffb48a', 0.75 * vis);
+    ctx.strokeStyle = withAlpha(ACC.warn.arrow, 0.75 * vis);
     ctx.lineWidth = 0.8;
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -895,7 +902,7 @@ function aimLine(ctx, s, aim, time) {
   const hit = aim.pv.hit;
   if (hit && hit.tr) {
     // Objectiu: l'anell queda fix i sencer si el cop l'acaba
-    ctx.strokeStyle = withAlpha(hit.bad ? PAL.ember : hit.armor ? PAL.stone : hit.kill ? PAL.gold : col, 0.9);
+    ctx.strokeStyle = withAlpha(hit.bad ? ACC.warn.base : hit.armor ? PAL.stone : hit.kill ? PAL.gold : col, 0.9);
     ctx.lineWidth = hit.kill ? 1 : 0.8;
     if (!hit.kill) {
       ctx.setLineDash([2.4, 2]);
@@ -1099,7 +1106,7 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
     ctx.strokeText(e.intent.n, x - 3.5, top);
-    ctx.fillStyle = e.intent.n <= 1 ? '#ff8a5c' : PAL.emberHot;
+    ctx.fillStyle = e.intent.n <= 1 ? ACC.warn.hot : PAL.emberHot;
     ctx.fillText(e.intent.n, x - 3.5, top);
     // El cor del costat diu què costa si arriba a sonar
     ctx.drawImage(icon('heart', 28), x + 1.5, top - 4, 7.5, 7.5);
@@ -1141,7 +1148,7 @@ function enemy(v, ctx, it, time, boil, s) {
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
     ctx.strokeText(e.intent.n, x + 6.5, top);
-    ctx.fillStyle = e.intent.n <= 1 ? '#ff8a5c' : PAL.emberHot;
+    ctx.fillStyle = e.intent.n <= 1 ? ACC.warn.hot : PAL.emberHot;
     ctx.fillText(e.intent.n, x + 6.5, top);
     ctx.restore();
   }
@@ -1151,7 +1158,7 @@ function enemy(v, ctx, it, time, boil, s) {
     const k = 1 + 0.14 * Math.sin(time * 6);
     ctx.strokeStyle = INK;
     ctx.lineCap = 'round';
-    for (const [w, col] of [[2.6, INK], [1.3, PAL.balm]]) {
+    for (const [w, col] of [[2.6, INK], [1.3, ACC.warn.heal]]) {
       ctx.strokeStyle = col;
       ctx.lineWidth = w * 0.62;
       ctx.beginPath();
@@ -1349,12 +1356,13 @@ function hud(v, g) {
   }
   // Centre: nom de la zona i camí fins al cap final, o la vida del cap
   ctx.textAlign = 'center';
-  ctx.font = `500 ${11.5 * u}px "Fredoka", sans-serif`;
+  ctx.font = `500 ${11.5 * u * ACC.text}px "Fredoka", sans-serif`;
   const boss = s.enemies.find((e) => e.boss && e.alive);
   if (boss) {
     const [line, col] = bossLine(boss, s);
     ctx.fillStyle = withAlpha(col, 0.95);
-    ctx.fillText(line, W / 2, cy - 9 * u);
+    fit(ctx, tr(line), W * 0.46);
+    ctx.fillText(tr(line), W / 2, cy - 9 * u);
     const bw = 120 * u;
     const bh = 5 * u;
     const bx = Math.round(W / 2 - bw / 2);
@@ -1378,7 +1386,7 @@ function hud(v, g) {
     }
   } else {
     ctx.fillStyle = g.labelColor || withAlpha(PAL.pale, 0.78);
-    ctx.fillText(g.label || '', W / 2, run ? cy - 8 * u : cy);
+    ctx.fillText(tr(g.label || ''), W / 2, run ? cy - 8 * u : cy);
     if (run) {
       // Al tutorial, el camí són les seves sales; a la partida, les de la zona, amb el cap al final
       const guide = g.room && g.room.tutor;
@@ -1425,9 +1433,9 @@ function hud(v, g) {
       }
       // El pacte de la zona, sota el camí
       if (g.pact) {
-        ctx.font = `500 ${10 * u}px "Fredoka", sans-serif`;
+        ctx.font = `500 ${10 * u * ACC.text}px "Fredoka", sans-serif`;
         ctx.fillStyle = withAlpha('#c79bff', 0.9);
-        ctx.fillText(g.pact, W / 2, py + 12.5 * u);
+        ctx.fillText(tr(g.pact), W / 2, py + 12.5 * u);
       }
     }
   }
@@ -1458,18 +1466,19 @@ function hud(v, g) {
     ctx.lineWidth = size * 0.16;
     ctx.strokeStyle = INK;
     const col = g.combo.n >= 8 ? PAL.gold : g.combo.n >= 4 ? PAL.spiritHot : PAL.spirit;
-    const label = `×${mult(g.combo.n, s.mods.comboStep).toFixed(2).replace('.', ',')}`;
+    const label = `×${num(mult(g.combo.n, s.mods.comboStep), 2)}`;
     ctx.strokeText(label, W / 2, by);
     ctx.fillStyle = col;
     ctx.fillText(label, W / 2, by);
-    ctx.font = `500 ${11 * u}px "Fredoka", sans-serif`;
+    ctx.font = `500 ${11 * u * ACC.text}px "Fredoka", sans-serif`;
     ctx.fillStyle = withAlpha(PAL.pale, 0.8);
-    ctx.fillText(`${g.combo.n} ${g.combo.n === 1 ? 'rebot' : 'rebots'}`, W / 2, by + size * 0.62);
+    ctx.fillText(T(g.combo.n === 1 ? '{n} rebot' : '{n} rebots', { n: g.combo.n }), W / 2, by + size * 0.62);
     ctx.globalAlpha = 1;
   } else if (g.hint) {
-    ctx.font = `500 ${13 * u}px "Fredoka", sans-serif`;
+    ctx.font = `500 ${13 * u * ACC.text}px "Fredoka", sans-serif`;
     ctx.fillStyle = withAlpha(PAL.pale, 0.55 + 0.25 * Math.sin(g.time * 3));
-    ctx.fillText(g.hint, W / 2, by);
+    fit(ctx, tr(g.hint), W * 0.94);
+    ctx.fillText(tr(g.hint), W / 2, by);
   }
 
   if (g.banner) {
@@ -1485,13 +1494,15 @@ function hud(v, g) {
     ctx.lineJoin = 'round';
     ctx.lineWidth = size * 0.14;
     ctx.strokeStyle = INK;
-    ctx.strokeText(b.text, W / 2, midY - (b.sub ? 8 * u : 0));
+    fit(ctx, tr(b.text), W * 0.92);
+    ctx.strokeText(tr(b.text), W / 2, midY - (b.sub ? 8 * u : 0));
     ctx.fillStyle = b.color || PAL.bone;
-    ctx.fillText(b.text, W / 2, midY - (b.sub ? 8 * u : 0));
+    ctx.fillText(tr(b.text), W / 2, midY - (b.sub ? 8 * u : 0));
     if (b.sub) {
-      ctx.font = `500 ${12.5 * u}px "Fredoka", sans-serif`;
+      ctx.font = `500 ${12.5 * u * ACC.text}px "Fredoka", sans-serif`;
       ctx.fillStyle = withAlpha(PAL.pale, 0.85);
-      ctx.fillText(b.sub, W / 2, midY + 22 * u);
+      fit(ctx, tr(b.sub), W * 0.94);
+      ctx.fillText(tr(b.sub), W / 2, midY + 22 * u);
     }
     ctx.globalAlpha = 1;
   }

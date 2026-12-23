@@ -26,7 +26,7 @@ export function newSave() {
   // xp: experiència de cada heroi (el seu nivell propi)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // dex: enemics trobats (amb els vençuts de cada un) i relíquies agafades; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true } };
+  return { v: 1, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', xp: {}, reptes: {}, alt: {}, dex: { e: {}, r: {} }, fites: {}, tutor: false, depth: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, top: 0, fons: 0, pactes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -58,7 +58,11 @@ export function normalize(raw) {
   s.depth = Math.min(MAX_LEVEL, num(raw.depth));
   s.level = Math.min(s.depth, num(raw.level));
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
-  for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
+  for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean' && typeof s.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
+  // idioma: 'ca', 'es' o 'en'; si no s'ha triat mai, el del telèfon
+  if (raw.opts && ['ca', 'es', 'en'].includes(raw.opts.idioma)) s.opts.idioma = raw.opts.idioma;
+  // text: mida de la lletra (0 normal, 1 gran, 2 molt gran)
+  if (raw.opts && [1, 2].includes(raw.opts.text)) s.opts.text = raw.opts.text;
   return s;
 }
 

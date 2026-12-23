@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "23 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.020",
+ "versio": "0.021",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -888,26 +888,54 @@
   {
    "nom": "Idiomes i accessibilitat",
    "versio": "0.021",
-   "estat": "en_curs",
-   "resum": "Que el pugui jugar més gent i més còmodament.",
+   "estat": "fet",
+   "resum": "El joc parla català, castellà i anglès, i té ajustos perquè el pugui jugar més gent: lletra més gran, colors per a daltònics i menys moviment.",
    "fet": [
-    "El joc ja segueix l'ajust del telèfon de reduir el moviment.",
-    "Els avisos dels enemics es distingeixen per la forma i el ratllat, no només pel color."
+    "Castellà i anglès a més del català: uns 650 textos, de la interfície a les relíquies i el còdex. Surt l'idioma del telèfon i es canvia als ajustos, a l'acte.",
+    "Mida del text: normal, gran i molt gran. Si un text no cap, s'encongeix sol; si un panell és més alt que la pantalla, es pot recórrer amb el dit.",
+    "Colors per a daltònics: els avisos passen a ambre amb el ratllat més marcat, la cura passa a blau i les rareses porten punts. Els consells que parlaven del vermell parlen de les ratlles.",
+    "Menys moviment: la càmera no tremola i els panells no s'animen. Si el telèfon ja demana menys moviment, el joc li fa cas.",
+    "Tot és en un panell nou, Accessibilitat, als ajustos i a la pausa.",
+    "Els números s'escriuen com toca a cada idioma (2.000 o 2,000; 1,5 o 1.5).",
+    "La traducció és meva i no l'ha llegida cap parlant natiu d'anglès: val la pena que algú se la miri abans de publicar.",
+    "Proves: 4 de noves (87 en total) i 8 recorreguts que passen per totes les pantalles en cada idioma i avisen si queda res per traduir o si un text surt del seu marc."
    ],
-   "falta": [
-    "Castellà i anglès, a més del català: tots els textos del joc en un sol lloc, amb l'idioma del telèfon per defecte i un selector als ajustos.",
-    "Mida del text ajustable.",
-    "Mode per a daltònics: els avisos i les rareses en colors que es distingeixin.",
-    "Opció per reduir o treure el moviment de càmera des dels ajustos.",
-    "Proves i recorreguts al navegador en els tres idiomes."
+   "captures": [
+    {
+     "fitxer": "shots/162-es-millores.jpg",
+     "peu": "Les millores, en castellà"
+    },
+    {
+     "fitxer": "shots/163-en-millores.jpg",
+     "peu": "Les millores, en anglès"
+    },
+    {
+     "fitxer": "shots/165-en-ajustos.jpg",
+     "peu": "Els ajustos, amb l'idioma i l'accessibilitat"
+    },
+    {
+     "fitxer": "shots/170-accessibilitat.jpg",
+     "peu": "Accessibilitat, amb la lletra molt gran"
+    },
+    {
+     "fitxer": "shots/171-daltonic.jpg",
+     "peu": "Colors per a daltònics: perill en ambre, cura en blau"
+    },
+    {
+     "fitxer": "shots/168-en-cap.jpg",
+     "peu": "La Campana Vella, en anglès"
+    }
    ]
   },
   {
    "nom": "Equilibri a fons",
    "versio": "0.022",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Un joc més difícil que ara, però just a cada zona, mesurat amb moltes partides automàtiques.",
-   "inclou": [
+   "fet": [
+    "Hi ha bots que juguen partides senceres amb les regles del joc i en mesuren el resultat."
+   ],
+   "falta": [
     "Pujar la dificultat: ara el joc és massa fàcil (comentari teu), i encara més des que les sales són més grans.",
     "Milers de partides jugades per bots de diferents nivells.",
     "Corba de dificultat, preus i premis.",
@@ -980,7 +1008,8 @@
      "El fons: que la sala tingui detalls propis (fanals trencats per terra, cera, cadenes) i que la claror dels fanals faci ombres llargues.",
      "Còdex: una fitxa gran en tocar un enemic, amb el dibuix a mida gran, la vida i els atacs dibuixats com a la sala.",
      "Còdex: que la silueta dels enemics no trobats sigui un dibuix a tinta amb un interrogant, i no només una ombra plana.",
-     "Tutorial: un ninot d'entrenament dibuixat expressament per a la primera sala, en comptes de rates, i una mà que ensenyi el gest de tocar la pantalla a la tercera."
+     "Tutorial: un ninot d'entrenament dibuixat expressament per a la primera sala, en comptes de rates, i una mà que ensenyi el gest de tocar la pantalla a la tercera.",
+     "Mode per a daltònics: que els cristalls que esclaten i el foc del terra també canviïn de color, no només els avisos."
     ]
    },
    {
@@ -1073,7 +1102,9 @@
      "Primera partida: mesurar amb bots quant ajuda l'enemic de menys, i si cal, treure-ho quan pugi la dificultat general.",
      "So: un motiu propi per a cada cap final, que soni en entrar a la seva sala.",
      "So: que la música baixi un punt quan queda un sol enemic i pugi quan n'arriben més.",
-     "So: dos interruptors separats, un per als efectes i un per a l'ambient, si l'ambient molesta."
+     "So: dos interruptors separats, un per als efectes i un per a l'ambient, si l'ambient molesta.",
+     "Idiomes: la fitxa de la botiga en els tres idiomes, i que un parlant natiu repassi l'anglès.",
+     "Accessibilitat: jugar amb una sola mà i un mode sense límit de temps als consells de pantalla."
     ]
    },
    {
@@ -1127,7 +1158,8 @@
      "23 de desembre: fase 17 tancada, versió 0.018, amb el còdex, les fites i dues millores noves. El repte diari surt de la fase i passa a les idees: és un mode nou i es decidirà amb el segon mode del pla següent. La fase 18, primera partida i tutorial, queda en curs.",
      "23 de desembre: fase 18 tancada, versió 0.019, amb el tutorial de tres sales, els consells que surten quan fan falta i la primera partida més amable. La fase 19, so i música, queda en curs.",
      "23 de desembre: nou encàrrec teu per al pla següent, les millores del personatge que es combinen. És a l'última fase, en un bloc propi.",
-     "23 de desembre: fase 19 tancada, versió 0.020, amb la música per zona, la variació de cap, l'ambient i els efectes segons la força. La fase 20, idiomes i accessibilitat, queda en curs."
+     "23 de desembre: fase 19 tancada, versió 0.020, amb la música per zona, la variació de cap, l'ambient i els efectes segons la força. La fase 20, idiomes i accessibilitat, queda en curs.",
+     "23 de desembre: fase 20 tancada, versió 0.021, amb castellà, anglès i els ajustos d'accessibilitat. La fase 21, equilibri a fons, queda en curs: és on el joc es fa més difícil."
     ]
    },
    {

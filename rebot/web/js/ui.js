@@ -8,6 +8,8 @@ import * as META from './meta.js';
 import * as CODEX from './codex.js';
 import { gains } from './herois.js';
 import * as A from './audio.js';
+import { T, tr, num, put, LANGS, getLang } from './i18n.js';
+import { ACC, SIZES } from './acces.js';
 
 const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c', '#c9613a'];
 const CURSE_LINE = '#7d4fc2';
@@ -19,7 +21,7 @@ let current = null;
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
+  if (text != null) e.textContent = tr(text);
   return e;
 };
 
@@ -157,7 +159,7 @@ function setLine(node, r, owned) {
   const gain = setGain(owned, r.id);
   node.classList.toggle('on', !!gain);
   const have = setCounts(owned)[r.set] || 0;
-  node.textContent = gain ? `Activa el ${name.replace(/^C/, 'c')}: ${gain.text}` : have ? `${name} · ja en portes ${have}` : name;
+  node.textContent = gain ? T('Activa el {name}: {text}', { name: getLang() === 'ca' ? name.replace(/^C/, 'c') : name, text: gain.text }) : have ? T('{name} · ja en portes {n}', { name, n: have }) : name;
 }
 
 function relicCard(r, right = null, owned = null) {
@@ -203,7 +205,7 @@ export function relicChoice({ title = 'Tria una relíquia', sub = 'Només te’n
     body.append(c);
   });
   if (skip) {
-    const b = button(`Passa i queda’t ${skip} d’or`, () => {
+    const b = button(T('Passa i queda’t {n} d’or', { n: skip }), () => {
       if (done || performance.now() < armed) return;
       done = true;
       close();
@@ -230,7 +232,7 @@ export function altar({ offers, onPick, onSkip }) {
     for (let k = 0; k < a.cost / 2; k++) ic.append(iconEl('heart', 26));
     const tx = el('div', 'tx');
     tx.append(el('div', 'nom', i ? 'Ofrena gran' : 'Ofrena petita'));
-    tx.append(el('div', 'desc', `Deixa-hi ${a.cost / 2 === 1 ? 'un cor' : a.cost / 2 === 2 ? 'dos cors' : `${a.cost / 2} cors`} i tria una relíquia${i ? '. És molt més fàcil que en surtin de rares' : ''}.`));
+    tx.append(el('div', 'desc', T(i ? 'Deixa-hi {cors} i tria una relíquia. És molt més fàcil que en surtin de rares.' : 'Deixa-hi {cors} i tria una relíquia.', { cors: a.cost / 2 === 1 ? tr('un cor') : a.cost / 2 === 2 ? tr('dos cors') : T('{n} cors', { n: a.cost / 2 }) })));
     if (!a.ok) tx.append(el('div', 'rar', 'No tens prou vida'));
     c.append(ic, tx);
     c.addEventListener('click', () => {
@@ -266,7 +268,7 @@ export function altar({ offers, onPick, onSkip }) {
 // `zone`: on es baixa, amb l'article («al Pantà»). `offers`: [{ id, name, icon, curse, prize: { gold, sparks } }]. `onPick(id)` rep null si es baixa sense pacte.
 export function pact({ zone, offers, onPick }) {
   const body = el('div', 'cos altar pacte');
-  body.append(el('h2', 'titol', 'Pacte'), el('p', 'sub', `Abans de baixar ${zone}: una maledicció fins al cap, a canvi de més botí.`));
+  body.append(el('h2', 'titol', 'Pacte'), el('p', 'sub', T('Abans de baixar {zona}: una maledicció fins al cap, a canvi de més botí.', { zona: zone })));
   let done = false;
   const armed = performance.now() + 350;
   const end = (id) => {
@@ -286,7 +288,7 @@ export function pact({ zone, offers, onPick }) {
     ic.append(iconEl(p.icon, 40));
     const tx = el('div', 'tx');
     tx.append(el('div', 'nom', p.name), el('div', 'desc', p.curse));
-    tx.append(el('div', 'premi', p.prize.gold ? `Quan caigui el cap: +${p.prize.gold} d’or, +${p.prize.sparks} espurnes i un botí més rar` : `Quan caigui el cap: +${p.prize.sparks} espurnes`));
+    tx.append(el('div', 'premi', p.prize.gold ? T('Quan caigui el cap: +{or} d’or, +{esp} espurnes i un botí més rar', { or: p.prize.gold, esp: p.prize.sparks }) : T('Quan caigui el cap: +{esp} espurnes', { esp: p.prize.sparks })));
     c.append(ic, tx);
     c.addEventListener('click', () => {
       if (done || performance.now() < armed) return;
@@ -318,7 +320,7 @@ function ownedRow(ids, row = el('div', 'portes')) {
 // Llista de les relíquies que portes (es pot fer córrer amb el dit)
 export function relicList({ relics, onClose }) {
   const body = el('div', 'cos llista');
-  body.append(el('h2', 'titol', 'Relíquies'), el('p', 'sub', relics.length === 1 ? 'En portes una.' : `En portes ${relics.length}.`));
+  body.append(el('h2', 'titol', 'Relíquies'), el('p', 'sub', relics.length === 1 ? 'En portes una.' : T('En portes {n}.', { n: relics.length })));
   const list = el('div', 'rotlle');
   // Conjunts començats: quantes peces se'n porten i què donen
   const sets = setState(relics);
@@ -327,9 +329,9 @@ export function relicList({ relics, onClose }) {
     for (const st of sets) {
       const row = el('div', 'conjunt');
       const cap = el('div', 'cap');
-      cap.append(el('b', null, st.name), el('span', null, st.n === 1 ? '1 peça' : `${st.n} peces`));
+      cap.append(el('b', null, st.name), el('span', null, st.n === 1 ? '1 peça' : T('{n} peces', { n: st.n })));
       row.append(cap);
-      for (const p of st.steps) row.append(el('div', p.on ? 'pas on' : 'pas', `Amb ${p.need}: ${p.text}`));
+      for (const p of st.steps) row.append(el('div', p.on ? 'pas on' : 'pas', T('Amb {n}: {text}', { n: p.need, text: p.text })));
       box.append(row);
     }
     list.append(box);
@@ -358,7 +360,7 @@ export function shop({ items, gold, full, owned, onBuy, onClose }) {
   const rows = [];
   const refresh = () => {
     purse.textContent = '';
-    purse.append('Tens ', el('b', null, String(gold())), iconEl('coin', 17));
+    purse.append(tr('Tens '), el('b', null, String(gold())), iconEl('coin', 17));
     for (const [it, c, tag] of rows) {
       const no = !it.sold && (gold() < it.price || !!(it.heal && full())); // ha de ser cert o fals: amb `undefined`, toggle() faria anar la classe endavant i endarrere
       c.classList.toggle('venut', !!it.sold);
@@ -494,7 +496,7 @@ function heroCard(c, id) {
   const stats = el('div', 'dades');
   const hearts = el('span', 'cors');
   for (let i = 0; i < (h.hp + gn.hp) / 2; i++) hearts.append(iconEl('heart', 13));
-  stats.append(hearts, el('span', null, `Atac ${h.atk + gn.atk}`), el('span', null, h.speed > 1 ? 'Ràpida' : h.speed < 1 ? 'Lent' : ''));
+  stats.append(hearts, el('span', null, T('Atac {n}', { n: h.atk + gn.atk })), el('span', null, h.speed > 1 ? 'Ràpida' : h.speed < 1 ? 'Lent' : ''));
   const skill = el('div', 'habilitat');
   // Amb la variant triada, la targeta explica la variant
   if (owned && META.usesAlt(save, id)) skill.append(el('b', null, h.alt.name), ` ${h.alt.desc}`);
@@ -510,7 +512,7 @@ function heroCard(c, id) {
   const next = owned ? META.heroNext(save, id) : null;
   if (next) {
     const nx = el('div', 'seguent');
-    nx.append(`Nivell ${next.level}: `, el('b', null, next.title));
+    nx.append(T('Nivell {n}: ', { n: next.level }), el('b', null, next.title));
     tx.append(nx);
   }
   if (owned) tx.append(masteryRow(c, id));
@@ -546,8 +548,8 @@ function masteryRow(c, id) {
   const m = META.mastery(save, id);
   const row = el('span', `mestria${m.open ? ' oberta' : ''}`);
   row.setAttribute('role', 'button');
-  row.setAttribute('aria-label', `Mestria de ${HEROES[id].name}`);
-  row.append(gems(m), el('span', 'etq', m.open ? (META.usesAlt(save, id) ? 'Variant triada' : 'Variant oberta') : `Mestria ${m.done}/${m.total}`), el('span', 'mes', '›'));
+  row.setAttribute('aria-label', T('Mestria de {name}', { name: HEROES[id].name }));
+  row.append(gems(m), el('span', 'etq', m.open ? (META.usesAlt(save, id) ? 'Variant triada' : 'Variant oberta') : T('Mestria {n}/{total}', { n: m.done, total: m.total })), el('span', 'mes', '›'));
   row.addEventListener('click', (ev) => {
     ev.stopPropagation();
     A.play('tap');
@@ -561,7 +563,7 @@ export function mastery({ save, id, onChange, onClose }) {
   const h = HEROES[id];
   const m = META.mastery(save, id);
   const body = el('div', 'cos ajustos reptes');
-  body.append(el('h2', 'titol', `Mestria de ${h.name}`), el('p', 'sub', m.open ? 'Has superat els tres reptes.' : 'Supera els tres reptes per obrir una variant de l’habilitat.'));
+  body.append(el('h2', 'titol', T('Mestria de {name}', { name: h.name })), el('p', 'sub', m.open ? 'Has superat els tres reptes.' : 'Supera els tres reptes per obrir una variant de l’habilitat.'));
   const box = el('div', 'resum');
   frame(box, { fill: '#1c1b21', seed: 53 });
   for (const r of m.list) {
@@ -584,7 +586,7 @@ export function mastery({ save, id, onChange, onClose }) {
   const cap = el('div', 'fila');
   const right = el('b');
   if (!m.open) right.append(iconEl('lock', 18));
-  cap.append(el('span', null, `Variant: ${m.alt.name}`), right);
+  cap.append(el('span', null, T('Variant: {name}', { name: m.alt.name })), right);
   alt.append(cap, el('p', null, m.alt.desc));
   if (m.open) {
     const sw = el('button', 'fila commuta');
@@ -603,7 +605,7 @@ export function mastery({ save, id, onChange, onClose }) {
     });
     paint();
     alt.append(sw);
-  } else alt.append(el('p', 'nota', `S’obre amb els tres reptes. Mentrestant jugues amb ${h.skillName}.`));
+  } else alt.append(el('p', 'nota', T('S’obre amb els tres reptes. Mentrestant jugues amb {name}.', { name: h.skillName })));
   body.append(alt);
   const done = () => {
     close();
@@ -616,7 +618,7 @@ export function mastery({ save, id, onChange, onClose }) {
 // Nivell d'un heroi amb la barra d'experiència. `from`: fracció des d'on s'omple (per animar-la).
 function levelRow(lv, from = null) {
   const row = el('div', 'nivell');
-  row.append(el('b', null, `Nivell ${lv.level}`));
+  row.append(el('b', null, T('Nivell {n}', { n: lv.level })));
   if (lv.need === null) row.append(el('span', null, 'màxim'));
   else {
     const bar = el('div', 'barra');
@@ -672,7 +674,7 @@ function levelPicker(c) {
   const arrow = (dir) => {
     const b = el('button', 'pas');
     b.type = 'button';
-    b.setAttribute('aria-label', dir < 0 ? 'Menys fondària' : 'Més fondària');
+    b.setAttribute('aria-label', tr(dir < 0 ? 'Menys fondària' : 'Més fondària'));
     b.append(iconEl(dir < 0 ? 'fletxa_e' : 'fletxa_d', 22));
     b.disabled = n + dir < 0 || n + dir > save.depth;
     b.addEventListener('click', () => {
@@ -685,12 +687,12 @@ function levelPicker(c) {
   };
   const tx = el('div', 'tx');
   const info = META.levelInfo(n);
-  const parts = [`Enemics amb +${info.hp} % de vida`];
-  if (info.more) parts.push(info.more > 1 ? `${info.more} més per sala` : '1 més per sala');
-  if (info.escort) parts.push('caps finals amb més escorta');
-  if (info.deep) parts.push('un cap amagat al fons');
-  tx.append(el('b', null, n ? `Fondària ${n}` : 'Baixada normal'), el('span', null, n ? parts.join(' · ') : 'Sense cap dificultat afegida.'));
-  if (n) tx.append(el('span', 'premi', `+${info.sparks} % d’espurnes`));
+  const parts = [T('Enemics amb +{n} % de vida', { n: info.hp })];
+  if (info.more) parts.push(info.more > 1 ? T('{n} més per sala', { n: info.more }) : tr('1 més per sala'));
+  if (info.escort) parts.push(tr('caps finals amb més escorta'));
+  if (info.deep) parts.push(tr('un cap amagat al fons'));
+  tx.append(el('b', null, n ? T('Fondària {n}', { n }) : 'Baixada normal'), el('span', null, n ? parts.join(' · ') : 'Sense cap dificultat afegida.'));
+  if (n) tx.append(el('span', 'premi', T('+{n} % d’espurnes', { n: info.sparks })));
   box.append(arrow(-1), tx, arrow(1));
   return box;
 }
@@ -841,7 +843,7 @@ function fitaCard(c, f) {
     fill.style.width = `${Math.round((f.n / f.goal) * 100)}%`;
     bar.append(fill);
     const row = el('div', 'avanc');
-    row.append(bar, el('span', null, `${f.n.toLocaleString('ca')}/${f.goal.toLocaleString('ca')}`));
+    row.append(bar, el('span', null, `${num(f.n)}/${num(f.goal)}`));
     tx.append(row);
   }
   const side = el('div', 'costat');
@@ -876,7 +878,7 @@ export function hub(o) {
   frame(chip, { fill: '#1c1b21', inner: false, line: 1, brush: 4, k: 2, seed: 17 });
   const gear = el('button', 'roda');
   gear.type = 'button';
-  gear.setAttribute('aria-label', 'Ajustos');
+  gear.setAttribute('aria-label', tr('Ajustos'));
   gear.append(iconEl('gear', 24));
   gear.addEventListener('click', () => {
     if (!camp || camp.leaving) return;
@@ -886,7 +888,7 @@ export function hub(o) {
   // El còdex: un llibre a la barra de dalt, amb un punt d'avís quan hi ha alguna fita per cobrar
   const book = el('button', 'llibre');
   book.type = 'button';
-  book.setAttribute('aria-label', 'Còdex');
+  book.setAttribute('aria-label', tr('Còdex'));
   book.append(iconEl('llibre', 24), el('i', 'avis'));
   book.addEventListener('click', () => {
     if (!camp || camp.leaving) return;
@@ -955,7 +957,7 @@ export function pauseButton(on, onClick) {
   if (!on) return;
   const b = el('button', 'pausa');
   b.type = 'button';
-  b.setAttribute('aria-label', 'Pausa');
+  b.setAttribute('aria-label', tr('Pausa'));
   b.append(iconEl('pause', 20));
   b.addEventListener('click', () => {
     A.play('tap');
@@ -974,11 +976,11 @@ function sureButton(text, sure, fn) {
       return;
     }
     armed = performance.now() + 3500;
-    b.querySelector('span').textContent = sure;
+    b.querySelector('span').textContent = tr(sure);
     b.classList.add('segur');
     setTimeout(() => {
       if (!b.isConnected) return;
-      b.querySelector('span').textContent = text;
+      b.querySelector('span').textContent = tr(text);
       b.classList.remove('segur');
     }, 3500);
   }, 'fluix');
@@ -987,7 +989,64 @@ function sureButton(text, sure, fn) {
 
 // Pausa (dins la partida) o ajustos (al campament)
 // o: { run, opts, stats, note, onOpts, onQuit, onReset, onClose }
+// Fila amb un interruptor lligat a un ajust
+function toggle(o, k, label, desc) {
+  const row = el('button', 'fila commuta');
+  row.type = 'button';
+  row.setAttribute('role', 'switch');
+  const paint = () => {
+    row.classList.toggle('si', !!o.opts[k]);
+    row.setAttribute('aria-checked', String(!!o.opts[k]));
+  };
+  const name = el('span', null, label);
+  if (desc) name.append(el('small', null, desc));
+  row.append(name, el('i', 'interruptor'));
+  row.addEventListener('click', () => {
+    o.opts[k] = !o.opts[k];
+    paint();
+    o.onOpts(k);
+    A.play('tab');
+    if (k === 'vibra' && o.opts[k]) A.buzz(30);
+  });
+  paint();
+  return row;
+}
+
+// Mida del text, colors i moviment. S'obre des dels ajustos o la pausa i hi torna
+function access(o) {
+  const body = el('div', 'cos ajustos accessibilitat');
+  body.append(el('h2', 'titol', 'Accessibilitat'));
+  const box = el('div', 'resum');
+  frame(box, { fill: '#1c1b21', seed: 37 });
+  box.append(el('span', 'cap', 'Mida del text'));
+  const sizes = el('div', 'mides');
+  SIZES.forEach(([name], i) => {
+    const b = el('button', `mida${(o.opts.text || 0) === i ? ' actiu' : ''}`, name);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String((o.opts.text || 0) === i));
+    b.addEventListener('click', () => {
+      o.opts.text = i;
+      o.onOpts('text');
+      A.play('tab');
+      for (const [k, x] of [...sizes.children].entries()) {
+        x.classList.toggle('actiu', k === i);
+        x.setAttribute('aria-pressed', String(k === i));
+      }
+    });
+    sizes.append(b);
+  });
+  box.append(sizes, toggle(o, 'daltonic', 'Colors per a daltònics', 'Avisos en ambre i blau, amb el ratllat més marcat.'), toggle(o, 'calma', 'Menys moviment', 'La càmera no tremola i els panells no s’animen.'));
+  body.append(box);
+  const back = () => {
+    close();
+    o.reopen();
+  };
+  body.append(button('Torna', back));
+  show(body, 'fosc').back = back;
+}
+
 export function settings(o) {
+  o.reopen = o.reopen || (() => settings(o));
   const body = el('div', 'cos ajustos');
   body.append(el('h2', 'titol', o.run ? 'Pausa' : 'Ajustos'));
   if (o.note) {
@@ -998,7 +1057,7 @@ export function settings(o) {
   // El pacte de la zona, si n'hi ha
   if (o.pact) {
     const p = el('p', 'sub pacte-actiu');
-    p.append(el('b', null, `${o.pact[0]}.`), ` ${o.pact[1]}`);
+    p.append(el('b', null, put(`${o.pact[0]}.`)), ` ${o.pact[1]}`);
     body.append(p);
   }
   if (o.relics && o.relics.length) {
@@ -1019,28 +1078,32 @@ export function settings(o) {
   }
   const box = el('div', 'resum');
   frame(box, { fill: '#1c1b21', seed: 23 });
-  for (const [k, label] of [['so', 'So'], ['musica', 'Música'], ['vibra', 'Vibració']]) {
-    const row = el('button', 'fila commuta');
+  for (const [k, label] of [['so', 'So'], ['musica', 'Música'], ['vibra', 'Vibració']]) box.append(toggle(o, k, label));
+  if (o.onLang) {
+    // Al campament: l'idioma. Cada toc passa al següent
+    const row = el('button', 'fila enllac idioma');
     row.type = 'button';
-    row.setAttribute('role', 'switch');
-    const paint = () => {
-      row.classList.toggle('si', !!o.opts[k]);
-      row.setAttribute('aria-checked', String(!!o.opts[k]));
-    };
-    row.append(el('span', null, label), el('i', 'interruptor'));
+    const at = Math.max(0, LANGS.findIndex((l) => l[0] === getLang()));
+    row.append(el('span', null, 'Idioma'), el('b', null, LANGS[at][1]));
     row.addEventListener('click', () => {
-      o.opts[k] = !o.opts[k];
-      paint();
-      o.onOpts(k);
       A.play('tab');
-      if (k === 'vibra' && o.opts[k]) A.buzz(30);
+      o.onLang(LANGS[(at + 1) % LANGS.length][0]);
     });
-    paint();
+    box.append(row);
+  }
+  {
+    const row = el('button', 'fila enllac acces');
+    row.type = 'button';
+    row.append(el('span', null, 'Accessibilitat'), el('b', null, '›'));
+    row.addEventListener('click', () => {
+      A.play('tap');
+      access(o);
+    });
     box.append(row);
   }
   if (o.onTutor) {
     // Al campament: tornar a fer el tutorial abans de la propera partida
-    const row = el('button', 'fila enllac');
+    const row = el('button', 'fila enllac repeteix');
     row.type = 'button';
     row.append(el('span', null, 'Tutorial'), el('b', null, 'Repeteix'));
     row.addEventListener('click', () => {
@@ -1056,7 +1119,7 @@ export function settings(o) {
     frame(st, { fill: '#1c1b21', seed: 29 });
     for (const [k, val] of o.stats) {
       const row = el('div', 'fila');
-      row.append(el('span', null, k), el('b', null, String(val)));
+      row.append(el('span', null, k), el('b', null, typeof val === 'number' ? num(val) : val));
       st.append(row);
     }
     body.append(st);
@@ -1127,18 +1190,18 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, m
     const ex = el('div', 'exp');
     const head = el('div', 'fila');
     const up = xp.to.level > xp.from.level;
-    head.append(el('span', null, up ? `${xp.name} puja al nivell ${xp.to.level}` : `Experiència de ${xp.name}`), el('b', null, `+${xp.xp}`));
+    head.append(el('span', null, up ? T('{name} puja al nivell {n}', { name: xp.name, n: xp.to.level }) : T('Experiència de {name}', { name: xp.name })), el('b', null, `+${xp.xp}`));
     if (up) setTimeout(() => ex.isConnected && A.play('buy'), 900);
     const col = el('div', 'tx');
     col.append(head, levelRow(xp.to, up || xp.from.need === null ? 0 : xp.from.into / xp.from.need));
     for (const u of xp.ups) {
       const up = el('p', 'puja');
-      up.append(el('b', null, `Nivell ${u.level}: ${u.title}`), u.desc ? ` ${u.desc}` : '');
+      up.append(el('b', null, T('Nivell {n}: {title}', { n: u.level, title: u.title })), u.desc ? ` ${u.desc}` : '');
       col.append(up);
     }
     if (!xp.ups.length && xp.next) {
       const nx = el('p', 'seguent');
-      nx.append(`Nivell ${xp.next.level}: `, el('b', null, xp.next.title));
+      nx.append(T('Nivell {n}: ', { n: xp.next.level }), el('b', null, xp.next.title));
       col.append(nx);
     }
     if (xp.id) ex.append(portraitEl(xp.id, 52));
@@ -1153,11 +1216,11 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, m
       const val = el('b');
       if (r.done) val.append(iconEl('check', 16));
       else val.textContent = `${r.n}/${r.goal}`;
-      row.append(el('span', null, r.fresh ? `Repte superat: ${r.name}` : `Repte: ${r.name}`), val);
+      row.append(el('span', null, r.fresh ? T('Repte superat: {name}', { name: r.name }) : T('Repte: {name}', { name: r.name })), val);
       rp.append(row);
     }
     if (mst.opened) {
-      rp.append(el('p', 'oberta', `Variant oberta: ${mst.opened}. Tria-la a la targeta de l’heroi.`));
+      rp.append(el('p', 'oberta', T('Variant oberta: {name}. Tria-la a la targeta de l’heroi.', { name: mst.opened })));
       setTimeout(() => rp.isConnected && A.play('buy'), 1300);
     }
     box.append(rp);
@@ -1171,7 +1234,7 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, xp, m
   if (tip) box.append(el('p', 'consell', tip));
   body.append(box);
   // Les espurnes pugen comptant; sense animacions, surten de cop
-  const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = ACC.calm;
   const t0 = performance.now();
   const count = () => {
     const k = calm ? 1 : Math.min(1, (performance.now() - t0 - 350) / 700);

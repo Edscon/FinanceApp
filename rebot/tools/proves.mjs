@@ -2803,4 +2803,74 @@ test('cada zona té el seu so: instrument, motiu dins del compàs i ambient prop
   assert.ok(order.every((v, i) => i === 0 || v !== order[i - 1]), order.join(' '));
 });
 
+// ---------- Idiomes i accessibilitat ----------
+import fs from 'node:fs';
+import * as I18N from '../web/js/i18n.js';
+import { TEXTS } from '../web/js/lang.js';
+import { ALL as TAULES } from '../web/js/taules.js';
+import { ACC, setAcc } from '../web/js/acces.js';
+
+test('tots els textos del joc tenen castellà i anglès, amb els mateixos forats i les mateixes xifres', () => {
+  const holes = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+  const digits = (s) => (s.replace(/[.,]/g, '').match(/\d+/g) || []).sort().join();
+  for (const [ca, t] of Object.entries(TEXTS)) {
+    assert.equal(t.length, 2, ca);
+    for (const x of t) {
+      assert.ok(x && x.trim(), `buit: ${ca}`);
+      assert.equal(holes(x), holes(ca), `forats: ${ca} → ${x}`);
+      assert.equal(digits(x), digits(ca), `xifres: ${ca} → ${x}`);
+    }
+  }
+  // El codi: tot el que passa per T('…') o tr('…')
+  for (const f of ['ui', 'main', 'render', 'run', 'fx']) {
+    const src = fs.readFileSync(new URL(`../web/js/${f}.js`, import.meta.url), 'utf8');
+    for (const m of src.matchAll(/\b(?:T|tr)\(\s*'((?:[^'\\]|\\.)*)'/g)) assert.ok(TEXTS[m[1]], `sense traducció a ${f}.js: ${m[1]}`);
+  }
+});
+
+test('les taules es tradueixen al seu lloc i tornen al català sense perdre res', () => {
+  I18N.tables(...TAULES);
+  const abans = JSON.stringify(TAULES);
+  for (const l of ['es', 'en']) {
+    I18N.setLang(l);
+    assert.deepEqual(I18N.missing(), [], `textos de les taules sense traducció (${l})`);
+    assert.notEqual(JSON.stringify(TAULES), abans);
+  }
+  assert.equal(HEROES.fanaler.name, 'Lamplighter');
+  assert.equal(I18N.T('Nivell {n}', { n: 3 }), 'Level 3');
+  assert.equal(I18N.num(2000), '2,000');
+  I18N.setLang('ca');
+  assert.equal(JSON.stringify(TAULES), abans);
+  assert.equal(I18N.num(1.5), '1,5');
+  assert.equal(I18N.num(1234567), '1.234.567');
+});
+
+test('l’idioma surt dels del telèfon: el primer que hi hagi i, si no, anglès', () => {
+  assert.equal(I18N.pick(['ca-ES', 'es']), 'ca');
+  assert.equal(I18N.pick(['es-MX']), 'es');
+  assert.equal(I18N.pick(['fr-FR', 'es-ES']), 'es');
+  assert.equal(I18N.pick(['gl-ES']), 'es');
+  assert.equal(I18N.pick(['de-DE']), 'en');
+  assert.equal(I18N.pick([]), 'en');
+});
+
+test('accessibilitat: el mode per a daltònics no parla de vermell ni de verd, i els ajustos es desen nets', () => {
+  setAcc({ daltonic: true, text: 2, calma: true });
+  for (const l of ['ca', 'es', 'en']) {
+    I18N.setLang(l);
+    assert.ok(!/vermell|rojo|\bred\b/i.test(RUN.TUTOR[1].sub), RUN.TUTOR[1].sub);
+    assert.ok(!/verd|green/i.test(JSON.stringify(CODEX.BESTIARI)), l);
+    for (const k of ['El vermell és on picaran: no hi acabis', 'T’han tocat: acaba el llançament fora del vermell']) assert.ok(!/vermell|rojo|\bred\b/i.test(I18N.tr(k)), I18N.tr(k));
+  }
+  I18N.setLang('ca');
+  assert.equal(ACC.shake, 0);
+  assert.ok(ACC.text > 1.2);
+  setAcc({});
+  assert.equal(RUN.TUTOR[1].sub, 'El vermell és on picaran');
+  assert.ok(ACC.text === 1 && ACC.shake === 1);
+  const o = META.normalize({ v: 1, opts: { idioma: 'xx', text: 9, daltonic: 'sí', calma: true, so: false } }).opts;
+  assert.deepEqual([o.idioma, o.text, o.daltonic, o.calma, o.so], [null, 0, false, true, false]);
+  assert.equal(META.normalize({ v: 1, opts: { idioma: 'en', text: 2 } }).opts.idioma, 'en');
+});
+
 console.log(`${n} proves correctes`);

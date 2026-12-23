@@ -1,4 +1,5 @@
 // run.js — estructura d'una partida: zones, sales, portes i recompenses. Només dades i regles.
+import { T } from './i18n.js';
 import { RW, RH } from './scene.js';
 import { combatRoom, START } from './rooms.js';
 import { HEROES, ENEMIES, TRAITS, CHAMP } from './data.js';
@@ -408,7 +409,7 @@ export const altarOffers = (hp) => RULES.altar.map((a) => ({ ...a, ok: hp > a.co
 export function challengeFor(run, spec, seed) {
   if (seed % 2) return { kind: 'net', text: 'Neteja la sala sense perdre vida' };
   const n = spec.enemies.length + 1 + run.zone;
-  return { kind: 'torns', n, text: `Neteja la sala en ${n} torns` };
+  return { kind: 'torns', n, text: T('Neteja la sala en {n} torns', { n }) };
 }
 // `r`: com ha anat la sala ({ turns: llançaments fets, hurt: mig cors perduts })
 export const challengeDone = (ch, r) => (ch.kind === 'net' ? r.hurt === 0 : r.turns <= ch.n);

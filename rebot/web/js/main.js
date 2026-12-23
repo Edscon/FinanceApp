@@ -15,7 +15,11 @@ import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
-import { RW, RH } from './scene.js';
+import { RW, RH, THEMES as SCENES } from './scene.js';
+import * as I18N from './i18n.js';
+import { ALL as TAULES } from './taules.js';
+import { T, tr } from './i18n.js';
+import { setAcc } from './acces.js';
 
 window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
 const q = new URLSearchParams(location.search);
@@ -47,6 +51,19 @@ const g = {
 };
 const ses = { pending: 0, shots: 0, doors: 0, skills: 0, first: true, tips: {}, tutor: false, nudges: 0, stung: {} };
 const save = SAVE.load();
+// Idioma: el que s'ha triat als ajustos; si no, el del telèfon. Les proves automàtiques (navigator.webdriver) van en català,
+// que és la llengua dels textos que comproven; ?idioma=es|en|ca|auto el força.
+I18N.tables(...TAULES, SCENES);
+{
+  const asked = q.get('idioma');
+  const auto = () => I18N.pick(navigator.languages || [navigator.language]);
+  I18N.setLang(asked === 'auto' ? auto() : asked || save.opts.idioma || (navigator.webdriver ? 'ca' : auto()));
+  // ?text=1|2, ?daltonic=1 i ?calma=1: els ajustos d'accessibilitat, per a proves
+  if (q.get('text')) save.opts.text = +q.get('text');
+  if (q.get('daltonic')) save.opts.daltonic = true;
+  if (q.get('calma')) save.opts.calma = true;
+  setAcc(save.opts);
+}
 let run = null;
 let acc = 0;
 const TAU = Math.PI * 2;
@@ -60,7 +77,7 @@ let manual = false; // les proves avancen el joc fotograma a fotograma
 const timers = [];
 const log = [];
 // El nombre de zones, amb lletres, per al resum de la victòria
-const ZONES_TXT = ['zero', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis'][RUN.ZONES.length] || RUN.ZONES.length;
+const zonesTxt = () => (I18N.getLang() === 'ca' && ['zero', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis'][RUN.ZONES.length]) || RUN.ZONES.length;
 const later = (t, fn) => timers.push({ t, fn });
 const blocked = () => busy > 0 || UI.isOpen() || !!UI.hubTab() || g.leaving || !!g.exiting || g.fade > 0.6;
 
@@ -142,6 +159,7 @@ function openCamp(gained = 0) {
 
 const setOpt = () => {
   A.setOptions(save.opts);
+  setAcc(save.opts);
   SAVE.store(save);
 };
 
@@ -162,6 +180,14 @@ function openSettings() {
     onTutor: () => {
       ses.tutor = true;
       descend();
+    },
+    // Canvi d'idioma: es desa, es tradueixen les taules i es torna a pintar el campament i els ajustos
+    onLang: (code) => {
+      save.opts.idioma = code;
+      I18N.setLang(code);
+      SAVE.store(save);
+      openCamp();
+      openSettings();
     },
     onReset: () => {
       const fresh = META.newSave();
@@ -184,7 +210,7 @@ function openPause() {
   UI.settings({
     run: true,
     opts: save.opts,
-    note: [`${h.name} · ${h.skillName}.`, h.skillDesc],
+    note: [I18N.put(`${h.name} · ${h.skillName}.`), h.skillDesc],
     pact: RUN.PACTS[run.pact] ? [RUN.PACTS[run.pact].name, RUN.PACTS[run.pact].curse] : null,
     relics: run.relics,
     // La llista de relíquies s'obre per sobre de la pausa i hi torna
@@ -320,7 +346,7 @@ function enter(kind, test = false) {
   g.fade = 1;
   g.iris = { x: s.hero.x, y: s.hero.y - 8 };
   const pact = RUN.PACTS[run.pact];
-  g.label = run.level ? `${r.zone.name} · fondària ${run.level}` : r.zone.name;
+  g.label = run.level ? T('{zona} · fondària {n}', { zona: r.zone.name, n: run.level }) : r.zone.name;
   g.pact = pact ? pact.name : '';
   g.banner = null;
   g.told = {};
@@ -343,18 +369,18 @@ function enter(kind, test = false) {
   g.challenge = r.spec.challenge ? { ...r.spec.challenge, lost: false } : null;
   g.labelColor = null;
   if (r.kind === 'maleida') {
-    g.label = `${r.zone.name} · sala maleïda`;
+    g.label = T('{zona} · sala maleïda', { zona: r.zone.name });
     g.labelColor = '#c79bff';
   }
   if (r.tutor) {
     const t = RUN.TUTOR[r.tutor - 1];
-    g.label = `Tutorial · ${r.tutor} de ${RUN.TUTOR.length}`;
+    g.label = T('Tutorial · {n} de {total}', { n: r.tutor, total: RUN.TUTOR.length });
     g.tutorLen = RUN.TUTOR.length;
     g.banner = { text: t.name, sub: t.sub || skillOf(s.hero).tap, t: 0, dur: 2.2, color: PAL.spirit };
   } else if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
-  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? `${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}` : `Zona ${run.zone + 1} de ${RUN.ZONES.length}${run.level ? ` · fondària ${run.level}` : ''}`, t: 0, dur: pact ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
+  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : run.level ? T('Zona {n} de {total} · fondària {f}', { n: run.zone + 1, total: RUN.ZONES.length, f: run.level }) : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.ZONES.length }), t: 0, dur: pact ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
   setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
   A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
@@ -375,7 +401,7 @@ function resumeRun(snap) {
   timers.length = 0;
   busy = 0;
   enter(snap.kind);
-  if (g.room.kind !== 'cap') g.banner = { text: 'Partida represa', sub: `${g.room.zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`, t: 0, dur: 1.8, color: PAL.bone };
+  if (g.room.kind !== 'cap') g.banner = { text: 'Partida represa', sub: T('{zona} · sala {n} de {total}', { zona: g.room.zone.name, n: run.step, total: RUN.ZONE_LEN }), t: 0, dur: 1.8, color: PAL.bone };
 }
 
 // Passa a la partida el que ha canviat a la sala
@@ -507,8 +533,8 @@ function finish(won, quit = false) {
   UI.ending({
     won,
     title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
-    sub: won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? `Has travessat les ${ZONES_TXT} zones a la fondària ${run.level}.` : `Has travessat les ${ZONES_TXT} zones.`) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : `${zone.name} · sala ${run.step} de ${RUN.ZONE_LEN}`,
-    note: opened ? `S’ha obert la fondària ${opened}: enemics més durs i més espurnes.` : null,
+    sub: won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has travessat les {n} zones a la fondària {f}.', { n: zonesTxt(), f: run.level }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
+    note: opened ? T('S’ha obert la fondària {n}: enemics més durs i més espurnes.', { n: opened }) : null,
     hero: run.hero,
     path: { zones: RUN.ZONES.map((z) => z.name), len: RUN.ZONE_LEN, zone: run.zone, step: run.step, deep: run.deep ? 'Fons' : null },
     stats: [
@@ -713,7 +739,7 @@ function onEvent(ev) {
       animOf(v, 0).flash = 0.6;
       FX.sparks(fx, ev.x, ev.y - 6, 14, '#ff5a6e', 110);
       FX.ring(fx, ev.x, ev.y, 4, 22, '#ff5a6e', 0.35, 1.8);
-      FX.num(fx, ev.x, ev.y - 22, ev.n === 2 ? '−1 cor' : `−${ev.n / 2} cors`, '#ff8a94', 6.5);
+      FX.num(fx, ev.x, ev.y - 22, ev.n === 2 ? '−1 cor' : T('−{n} cors', { n: I18N.num(ev.n / 2) }), '#ff8a94', 6.5);
       break;
     case 'boom': {
       FX.ring(fx, ev.x, ev.y, 4, ev.r, '#ff8a4a', 0.34, 2.4);
@@ -831,7 +857,7 @@ function onEvent(ev) {
     case 'heal':
       FX.ring(fx, ev.x, ev.y, 4, 20, '#ff8a94', 0.4, 1.6);
       FX.sparks(fx, ev.x, ev.y - 6, 10, '#ffc2c8', 70, -Math.PI / 2, 1.6);
-      FX.num(fx, ev.x, ev.y - 16, ev.n === 1 ? '+mig cor' : `+${String(ev.n / 2).replace('.', ',')} ${ev.n === 2 ? 'cor' : 'cors'}`, '#ff9aa2', 6.5);
+      FX.num(fx, ev.x, ev.y - 16, ev.n === 1 ? '+mig cor' : ev.n === 2 ? '+1 cor' : T('+{n} cors', { n: I18N.num(ev.n / 2) }), '#ff9aa2', 6.5);
       g.hurtT = 0;
       break;
     case 'spark':
@@ -1403,7 +1429,7 @@ function tutorHint(s, n) {
     if (s.phase === 'aim') return g.stung ? 'T’han tocat: acaba el llançament fora del vermell' : 'El vermell és on picaran: no hi acabis';
     return '';
   }
-  if (s.phase === 'aim') return `En ple vol, toca la pantalla: ${HEROES[s.hero.type].skillName}`;
+  if (s.phase === 'aim') return T('En ple vol, toca la pantalla: {name}', { name: HEROES[s.hero.type].skillName });
   if (s.phase === 'flight') return !s.shot.used && !s.hero.braking && !s.cleared ? sk.tap : '';
   return '';
 }
@@ -1549,7 +1575,7 @@ function tick(dt) {
       A.play('deny');
       FX.num(g.fx, s.hero.x, s.hero.y - 26, 'Repte perdut', '#ff8a6a', 7);
     }
-    g.label = ch.lost ? 'Repte perdut' : ch.done ? 'Repte superat' : ch.kind === 'net' ? 'Repte · sense perdre vida' : `Repte · torn ${Math.min(s.turn, ch.n)} de ${ch.n}`;
+    g.label = ch.lost ? 'Repte perdut' : ch.done ? 'Repte superat' : ch.kind === 'net' ? 'Repte · sense perdre vida' : T('Repte · torn {n} de {total}', { n: Math.min(s.turn, ch.n), total: ch.n });
     g.labelColor = ch.lost ? 'rgba(255,138,106,0.85)' : PAL.gold;
   }
   // Gest d'ajuda fins al primer llançament del jugador
@@ -1652,6 +1678,7 @@ window.rebot = {
   g,
   v,
   SONS,
+  I18N,
   get run() {
     return run;
   },

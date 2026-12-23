@@ -1,12 +1,13 @@
 // fx.js — efectes visuals: espurnes, esquitxos de tinta, pols, anells, números i monedes.
 // Tot en unitats de la sala; no afecta la simulació.
 import { PAL, withAlpha, drawSprite, INK } from './art.js';
+import { tr } from './i18n.js';
+import { ACC } from './acces.js';
 
 const R = Math.random;
 const TAU = Math.PI * 2;
 
 // Amb «reduir el moviment» activat al sistema, la càmera gairebé no es mou
-const CALM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
 
 export function createFx() {
   return {
@@ -58,7 +59,7 @@ export function ring(fx, x, y, r0, r1, color, dur = 0.32, w = 1.3) {
 }
 
 export function num(fx, x, y, text, color = PAL.bone, size = 8) {
-  fx.nums.push({ x: x + (R() - 0.5) * 4, y, text: String(text), color, size, life: 0, max: 0.75 });
+  fx.nums.push({ x: x + (R() - 0.5) * 4, y, text: tr(String(text)), color, size, life: 0, max: 0.75 });
 }
 
 export function ghost(fx, name, x, y, o = {}) {
@@ -194,8 +195,8 @@ export function update(fx, dt) {
     ny = (R() - 0.5) * 2 * fx.amp;
     fx.amp *= Math.exp(-dt * 13);
   } else fx.amp = 0;
-  fx.sx = (nx + fx.kx) * CALM;
-  fx.sy = (ny + fx.ky) * CALM;
+  fx.sx = (nx + fx.kx) * ACC.shake;
+  fx.sy = (ny + fx.ky) * ACC.shake;
 }
 
 const easeOut = (k) => 1 - (1 - k) * (1 - k);
