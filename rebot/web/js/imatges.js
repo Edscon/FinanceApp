@@ -4,6 +4,11 @@ import { SPRITES } from './art.js';
 import { glow } from './ink.js';
 import { IMATGES } from './imatges-taula.js';
 
+// Apagades fins que hi siguin tots els personatges: barrejar els dos estils queda malament.
+// Per veure-les abans d'hora: ?illustrats=si
+const ACTIVES = false;
+const wanted = () => ACTIVES || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('illustrats') === 'si');
+
 const HALO = 1.5; // marge al voltant de la figura
 
 async function load(id) {
@@ -33,7 +38,8 @@ async function load(id) {
 }
 
 // S'ha de cridar abans de preparar els dibuixos
-export async function loadImages() {
+export async function loadImages(force = false) {
+  if (!force && !wanted()) return 0;
   const res = await Promise.allSettled(Object.keys(IMATGES).map(load));
   return res.filter((r) => r.status === 'fulfilled').length;
 }

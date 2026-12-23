@@ -2542,19 +2542,27 @@ function fonsEstany(c, s) {
 }
 
 const RETRATS = {
-  fanaler: { fons: fonsArc, llum: PAL.spirit, scale: 2.2, x: 25, y: 76, lx: 55, ly: 46 },
-  guilla: { fons: fonsBosc, llum: PAL.spirit, scale: 1.98, x: 32.5, y: 76, lx: 56, ly: 40 },
-  arna: { fons: fonsLluna, llum: '#a98be0', scale: 2.02, x: 31.5, y: 76, lx: 32, ly: 36 },
-  roc: { fons: fonsPedres, llum: '#8aa07a', scale: 2.02, x: 32, y: 77, lx: 34, ly: 40 },
-  cremallot: { fons: fonsEspelmes, llum: PAL.spirit, scale: 1.95, x: 30, y: 76, lx: 28, ly: 22 },
+  fanaler: { fons: fonsArc, llum: PAL.spirit, scale: 2.25, x: 25, y: 76, lx: 54, ly: 42 },
+  guilla: { fons: fonsBosc, llum: PAL.spirit, scale: 2.15, x: 36, y: 76, lx: 16, ly: 22 },
+  arna: { fons: fonsLluna, llum: '#9a94c4', scale: 2.3, x: 32, y: 74, lx: 32, ly: 38 },
+  roc: { fons: fonsPedres, llum: '#8aa07a', scale: 2.4, x: 32, y: 77, lx: 34, ly: 44 },
+  cremallot: { fons: fonsEspelmes, llum: PAL.spirit, scale: 2.2, x: 29, y: 76, lx: 30, ly: 23 },
   pescallunes: { fons: fonsEstany, llum: PAL.spirit, scale: 2.05, x: 26, y: 76, lx: 55, ly: 40 },
+};
+// El mateix, quan el personatge és una il·lustració
+const RETRATS_IMATGE = {
+  fanaler: { scale: 2.2, x: 25, y: 76, lx: 55, ly: 46 },
+  guilla: { scale: 1.98, x: 32.5, y: 76, lx: 56, ly: 40 },
+  arna: { llum: '#a98be0', scale: 2.02, x: 31.5, y: 76, lx: 32, ly: 36 },
+  roc: { scale: 2.02, x: 32, y: 77, lx: 34, ly: 40 },
+  cremallot: { scale: 1.95, x: 30, y: 76, lx: 28, ly: 22 },
 };
 
 export const hasPortrait = (id) => !!RETRATS[id];
 
 export function portrait(c, id, seed = 11) {
   const { w, h } = PORTRAIT;
-  const d = RETRATS[id] || RETRATS.fanaler;
+  const d = { ...(RETRATS[id] || RETRATS.fanaler), ...(SPRITES[id] && SPRITES[id].still ? RETRATS_IMATGE[id] : null) };
   c.save();
   c.beginPath();
   c.rect(0, 0, w, h);

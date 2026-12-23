@@ -59,7 +59,7 @@ Per provar la progressió: `?espurnes=500`, `?herois=tots`, `?heroi=guilla`, `?n
 
 ## Il·lustracions dels personatges
 
-Els personatges amb il·lustració pròpia són a `art/personatges/` (a mida completa) i a `web/assets/personatges/` (la còpia lleugera que fa servir el joc). Els que encara no en tenen es dibuixen per codi (`web/js/art.js`). Si una imatge no es pot llegir, es veu el dibuix per codi.
+Els personatges amb il·lustració pròpia són a `art/personatges/` (a mida completa) i a `web/assets/personatges/` (la còpia lleugera que fa servir el joc). De moment estan apagades: el joc fa servir els dibuixos per codi (`web/js/art.js`) fins que hi siguin tots els personatges. Per veure-les, `?illustrats=si`; per activar-les, `ACTIVES` a `web/js/imatges.js` (i `loadImages(true)` a `tools/icona.cjs` per a la icona). Si una imatge no es pot llegir, es veu el dibuix per codi.
 
 ```bash
 python3 -I tools/imatges.py fanaler imatge.png   # afegeix o canvia una il·lustració (PNG amb el fons transparent)
@@ -75,7 +75,7 @@ android/build.sh                # → android/dist/rebot-<versió>.apk (el prime
 android/build.sh botiga         # a més, el paquet per a Google Play (.aab), sense signar
 node tools/apk-prova.cjs                                                          # obre el joc de dins l'APK en un navegador de mida mòbil
 node tools/robustesa.cjs                                                          # què passa si falta un fitxer, falla un fotograma o l'aplicació s'amaga
-node tools/icona.cjs                                                              # torna a fer la icona amb l'heroi il·lustrat
+node tools/icona.cjs                                                              # torna a dibuixar la icona amb l'art del joc
 ```
 
 L'aplicació (`android/src/.../MainActivity.java`) és un WebView a pantalla completa. Els fitxers de `web/` van dins l'APK i se serveixen des d'una adreça interna (`https://rebot.joc/`), sense xarxa: així els mòduls, el desat i el so funcionen igual que al navegador. El botó «enrere» crida `window.rebotBack()`.

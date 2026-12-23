@@ -1,9 +1,9 @@
 // Els personatges il·lustrats: que les imatges es carreguin, que substitueixin el dibuix i que es vegin bé.
 // Ús (una captura per crida, segons el paràmetre `captura`):
-//   node tools/play.cjs tools/guions/illustrats.cjs "captura=campament&herois=tots&heroi=fanaler" 360 760 2
-//   node tools/play.cjs tools/guions/illustrats.cjs "captura=retrats&herois=tots&heroi=roc" 360 1500 2
-//   node tools/play.cjs tools/guions/illustrats.cjs "captura=sala&heroi=arna&seed=5&pas=3" 360 760 2
-//   node tools/play.cjs tools/guions/illustrats.cjs "captura=bola&heroi=guilla&seed=5&pas=3" 360 760 2
+//   node tools/play.cjs tools/guions/illustrats.cjs "illustrats=si&captura=campament&herois=tots&heroi=fanaler" 360 760 2
+//   node tools/play.cjs tools/guions/illustrats.cjs "illustrats=si&captura=retrats&herois=tots&heroi=roc" 360 1500 2
+//   node tools/play.cjs tools/guions/illustrats.cjs "illustrats=si&captura=sala&heroi=arna&seed=5&pas=3" 360 760 2
+//   node tools/play.cjs tools/guions/illustrats.cjs "illustrats=si&captura=bola&heroi=guilla&seed=5&pas=3" 360 760 2
 module.exports = async (page, shot) => {
   const what = new URL(page.url()).searchParams.get('captura');
   const must = (ok, msg) => {

@@ -967,7 +967,7 @@
    "resum": "L'aplicació queda a punt per a Android 16 i va més lleugera. La fitxa de la botiga es farà quan els dibuixos siguin els definitius, perquè les captures siguin les bones.",
    "fet": [
     "Feta amb les eines oficials i preparada per a Android 16, que és el que demana Google Play des de l'agost de 2026. També es fa el paquet per a la botiga, sense signar.",
-    "Icona nova amb el Fanaler il·lustrat, que s'adapta a la forma i al color de cada telèfon, i pantalla d'inici.",
+    "Icona que s'adapta a la forma i al color de cada telèfon, i pantalla d'inici, amb el Fanaler.",
     "El gest d'enrere nou d'Android, un marge perquè la càmera no tapi els cors, i si el sistema tanca la pàgina per falta de memòria el joc es torna a obrir sol i segueix a la mateixa sala.",
     "Dibuix més lleuger: les llums i els avisos d'atac es copien d'una imatge guardada en lloc de calcular-los a cada fotograma. El codi del joc gasta entre 1 i 2 mil·lisegons per fotograma.",
     "En un Android 16 emulat s'instal·la i obre la pantalla d'inici. No s'ha pogut veure més enllà: sense acceleració, el mateix Android emulat es penja.",
@@ -976,43 +976,22 @@
    "captures": [
     {
      "fitxer": "shots/36-icona.png",
-     "peu": "La icona nova, amb el Fanaler il·lustrat"
+     "peu": "La icona nova, amb el Fanaler"
     }
    ]
   },
   {
-   "nom": "Personatges il·lustrats",
+   "nom": "Dibuixos més a prop de les il·lustracions",
    "versio": "0.024",
    "estat": "en_curs",
-   "resum": "Les il·lustracions que has fet amb ChatGPT marquen l'estil. Tota la resta s'hi ha d'acostar.",
+   "resum": "Millorar els dibuixos d'ara perquè s'assemblin a les imatges que has passat.",
    "fet": [
-    "Cinc herois amb les teves imatges: Fanaler, Guilla, Arna, Roc i Cremallot. Són al joc, al campament i als retrats.",
-    "La seva forma de bola, feta amb el cap de cada imatge perquè lligui.",
-    "Una eina que prepara qualsevol imatge nova en un moment: la retalla, n'iguala la mida i els peus i la fa lleugera."
+    "El joc torna a tenir els dibuixos d'abans a tot arreu: sales, campament, retrats i icona."
    ],
    "falta": [
-    "Pescallunes, l'últim heroi, amb el mateix estil.",
-    "Els 21 enemics: contorn gruixut, volum pintat, cara a l'ombra i llum de debò.",
-    "Els 5 caps finals amb les seves segones formes, i el Mercader.",
-    "Si em passes més imatges, tenen preferència sobre les que faci jo."
-   ],
-   "captures": [
-    {
-     "fitxer": "shots/176-campament-illustrat.jpg",
-     "peu": "El campament, amb els cinc herois il·lustrats i el Pescallunes, que encara és el dibuix antic"
-    },
-    {
-     "fitxer": "shots/177-retrats-illustrats.jpg",
-     "peu": "Els retrats"
-    },
-    {
-     "fitxer": "shots/178-arna-sala.jpg",
-     "peu": "L'Arna, en una sala de la Cripta"
-    },
-    {
-     "fitxer": "shots/179-guilla-bola.jpg",
-     "peu": "La Guilla feta una bola"
-    }
+    "Contorn més gruixut i net a tots els personatges.",
+    "Volum pintat: ombra a un costat i una vora de llum a l'altre.",
+    "Repassar un per un els que quedin més plans."
    ]
   },
   {
@@ -1085,8 +1064,40 @@
    ]
   },
   {
-   "nom": "Fitxa de botiga",
+   "nom": "El canvi total: personatges il·lustrats",
    "versio": "0.031",
+   "estat": "pendent",
+   "resum": "Quan hi siguin totes les imatges, es canvien tots els personatges de cop. Fins llavors el joc segueix amb els dibuixos d'ara.",
+   "fet": [
+    "Cinc imatges a punt i guardades: Fanaler, Guilla, Arna, Roc i Cremallot.",
+    "L'eina que prepara cada imatge nova, i les proves perquè el canvi es faci d'un sol cop."
+   ],
+   "falta": [
+    "Pescallunes, els 21 enemics, els 5 caps finals i el Mercader.",
+    "Si tens totes les imatges abans, aquesta fase passa al davant."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/176-campament-illustrat.jpg",
+     "peu": "Prova: el campament amb els cinc herois il·lustrats"
+    },
+    {
+     "fitxer": "shots/177-retrats-illustrats.jpg",
+     "peu": "Prova: els retrats"
+    },
+    {
+     "fitxer": "shots/178-arna-sala.jpg",
+     "peu": "Prova: l'Arna, en una sala de la Cripta"
+    },
+    {
+     "fitxer": "shots/179-guilla-bola.jpg",
+     "peu": "Prova: la Guilla feta una bola"
+    }
+   ]
+  },
+  {
+   "nom": "Fitxa de botiga",
+   "versio": "0.032",
    "estat": "pendent",
    "resum": "Tot el que demana Google Play, amb l'art definitiu.",
    "inclou": [
@@ -1253,6 +1264,7 @@
    {
     "titol": "Comentaris teus recollits",
     "items": [
+     "«Torna al dibuix anterior fins que els tinguem tots, que llavors farem el canvi total. Continua les fases»; i, si es pot, acostar el dibuix d'ara a l'estil de les imatges.",
      "Les imatges de cinc herois fetes amb ChatGPT: «fixa't amb l'estil, compara amb el que volia original i modifica el que consideris de la resta». És la fase «Personatges il·lustrats».",
      "L'art està bé i a prop del que vols, però ha de tirar cap a les referències: més net. Aplicat a la fase 1.",
      "El text estava bé. La lletra no es toca.",
@@ -1274,6 +1286,7 @@
    {
     "titol": "Canvis al pla",
     "items": [
+     "0.024: les il·lustracions s'aparten fins que hi siguin totes, com has demanat. Mentrestant es milloren els dibuixos d'ara i el pla continua.",
      "0.023: el pla té set fases noves, fetes amb els teus encàrrecs. La fitxa de botiga passa al final, quan l'art sigui el definitiu.",
      "22 de desembre: pla nou de 15 fases a partir de la versió 0.001.",
      "22 de desembre: la mida de les sales i dels personatges entra a la fase 1.",
