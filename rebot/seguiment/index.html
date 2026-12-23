@@ -100,10 +100,10 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-10">Ara: fase 10, sales amb més varietat</a></span>
-      <span>9 de 18 fases fetes · versió 0.010</span>
+      <span><a href="#fase-11">Ara: fase 11, esdeveniments i sales de repte</a></span>
+      <span>10 de 19 fases fetes · versió 0.011</span>
     </div>
-    <div class="barra"><i style="width:50%"></i><b style="width:5.555555555555555%"></b></div>
+    <div class="barra"><i style="width:52.63157894736842%"></i><b style="width:5.263157894736842%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -549,31 +549,77 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-10">
+    <li class="fase fet" id="fase-10">
       <div class="cap">
         <span class="num">10</span>
         <h3>Sales amb més varietat</h3>
         <span class="versio">v0.011</span>
+        <span class="estat">Fet</span>
+      </div>
+      <p class="resum">Que dues sales seguides no s'assemblin: les sales de combat tenen quatre formes.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 5 captures</summary>
+      <ul class="fet">
+        <li>Les sales de combat ja no són totes iguals: n'hi ha de quatre formes. L'oberta és la de sempre, amb les pedres repartides a l'atzar.</li>
+        <li>Columnes: cinc o sis columnes de pedra, en dues fileres, com el cinc d'un dau o en rotllana.</li>
+        <li>Illes: dues o tres piles de roques.</li>
+        <li>Passadís: murs de carreus que fan una essa, un mur al mig o tres carrers.</li>
+        <li>Els murs són una peça nova: l'heroi hi rebota de pla, com a les parets de la sala, i els enemics s'hi estampen.</li>
+        <li>Cada zona té les seves formes preferides: columnes i passadissos a la Cripta, illes al Pantà i de tot a la Brasa. La primera sala és sempre oberta i no en surten dues d'iguals seguides.</li>
+        <li>La sortida de l'heroi queda sempre lliure i cap pas és prou estret per quedar-hi encallat. El bot ha jugat 360 sales, 30 de cada forma a cada zona, i les ha netejat totes.</li>
+        <li>Les sales amb forma tenen un enemic més. Entre columnes i murs hi ha més rebots i el combat hi era més fàcil: en 200 partides automàtiques el bot en guanyava 53 en lloc de 42. Amb l'enemic de més en guanya 35, una mica menys que abans.</li>
+        <li>Proves passades: 39 proves de regles (quatre de noves), 58 recorreguts automàtics al navegador (cinc de nous) i la prova del joc dins l'APK.</li>
+        <li>Versió 0.011: l'APK és a la carpeta rebot/lliurament i la versió jugable de l'enllaç de dalt ja és aquesta.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/91-sala-columnes.jpg" alt="Columnes" loading="lazy">
+          <figcaption>Columnes</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/92-sala-passadis.jpg" alt="Passadís: dos murs fan una essa" loading="lazy">
+          <figcaption>Passadís: dos murs fan una essa</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/93-sala-carrers.jpg" alt="Passadís: dos murs dempeus fan tres carrers" loading="lazy">
+          <figcaption>Passadís: dos murs dempeus fan tres carrers</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/94-sala-illes.jpg" alt="Illes de roques al Pantà" loading="lazy">
+          <figcaption>Illes de roques al Pantà</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/95-peces-noves.png" alt="Les peces noves, ampliades: columna i murs, al costat de la roca de sempre" loading="lazy">
+          <figcaption>Les peces noves, ampliades: columna i murs, al costat de la roca de sempre</figcaption>
+        </figure>
+      </div>
+      </details>
+    </li>
+    <li class="fase en_curs" id="fase-11">
+      <div class="cap">
+        <span class="num">11</span>
+        <h3>Esdeveniments i sales de repte</h3>
+        <span class="versio">v0.012</span>
         <span class="estat">En curs</span>
       </div>
-      <p class="resum">Que dues sales seguides no s'assemblin.</p>
+      <p class="resum">Sales on no tot és combat: decisions amb risc i reptes amb premi.</p>
       <p class="etq">Fet</p>
       <ul class="fet">
-        <li>Les sales ja canvien d'enemics, de perills i d'objectes segons la zona, i des de la versió 0.010 hi poden sortir campions.</li>
+        <li>Les sales de combat ja tenen formes diferents (versió 0.011).</li>
       </ul>
       <p class="etq">Falta</p>
       <ul class="falta">
-        <li>Formes de sala diferents: columnes, illes i passadissos, en lloc de repartir sempre les pedres a l'atzar.</li>
-        <li>Esdeveniments amb decisió: altar, aposta i sala maleïda.</li>
-        <li>Sales de repte amb premi i algun secret.</li>
-        <li>Proves de regles i recorreguts per a cada forma de sala, i partides automàtiques per comprovar que cap forma deixa l'heroi encallat.</li>
+        <li>Esdeveniments amb decisió: un altar (canviar vida per una relíquia), una aposta (jugar-se l'or) i una sala maleïda (més premi a canvi d'una maledicció fins al final de la zona).</li>
+        <li>Sales de repte: netejar la sala en pocs torns o sense rebre cap cop, amb premi si ho aconsegueixes.</li>
+        <li>Algun secret: una paret esquerdada que s'obre a cops i amaga un tresor.</li>
+        <li>Proves de regles, recorreguts al navegador i partides automàtiques per comprovar que cap opció és sempre la bona.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-11">
+    <li class="fase pendent" id="fase-12">
       <div class="cap">
-        <span class="num">11</span>
+        <span class="num">12</span>
         <h3>Relíquies i combinacions</h3>
-        <span class="versio">v0.012</span>
+        <span class="versio">v0.013</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Més maneres de construir una partida, i que les combinacions es notin.</p>
@@ -583,11 +629,11 @@
         <li>Conjunts que es potencien entre ells i una raresa llegendària.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-12">
+    <li class="fase pendent" id="fase-13">
       <div class="cap">
-        <span class="num">12</span>
+        <span class="num">13</span>
         <h3>Quarta zona i caps amb fases</h3>
-        <span class="versio">v0.013</span>
+        <span class="versio">v0.014</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Més recorregut i combats finals més memorables.</p>
@@ -598,11 +644,11 @@
         <li>Els caps es dissenyen amb atacs que s'aprenen i moments clars per pegar-los (vegeu l'última fase).</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-13">
+    <li class="fase pendent" id="fase-14">
       <div class="cap">
-        <span class="num">13</span>
+        <span class="num">14</span>
         <h3>Progressió a llarg termini</h3>
-        <span class="versio">v0.014</span>
+        <span class="versio">v0.015</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Motius per tornar-hi després de la primera victòria.</p>
@@ -613,11 +659,11 @@
         <li>Més millores permanents.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-14">
+    <li class="fase pendent" id="fase-15">
       <div class="cap">
-        <span class="num">14</span>
+        <span class="num">15</span>
         <h3>Primera partida i tutorial</h3>
-        <span class="versio">v0.015</span>
+        <span class="versio">v0.016</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que algú que no ha jugat mai ho entengui sense llegir.</p>
@@ -627,11 +673,11 @@
         <li>Primera partida una mica més amable.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-15">
+    <li class="fase pendent" id="fase-16">
       <div class="cap">
-        <span class="num">15</span>
+        <span class="num">16</span>
         <h3>So i música</h3>
-        <span class="versio">v0.016</span>
+        <span class="versio">v0.017</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Una banda sonora pròpia per a cada zona i efectes amb més cos.</p>
@@ -641,11 +687,11 @@
         <li>So d'ambient a cada zona.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-16">
+    <li class="fase pendent" id="fase-17">
       <div class="cap">
-        <span class="num">16</span>
+        <span class="num">17</span>
         <h3>Idiomes i accessibilitat</h3>
-        <span class="versio">v0.017</span>
+        <span class="versio">v0.018</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Que el pugui jugar més gent i més còmodament.</p>
@@ -656,11 +702,11 @@
         <li>Opció per reduir o treure el moviment de càmera des del joc (ara només segueix l'ajust del telèfon).</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-17">
+    <li class="fase pendent" id="fase-18">
       <div class="cap">
-        <span class="num">17</span>
+        <span class="num">18</span>
         <h3>Equilibri a fons</h3>
-        <span class="versio">v0.018</span>
+        <span class="versio">v0.019</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Un joc més difícil que ara, però just a cada zona, mesurat amb moltes partides automàtiques.</p>
@@ -672,11 +718,11 @@
         <li>Pes dels nivells d'heroi: amb bots, un heroi de nivell 10 guanya unes tres vegades més partides que un de nivell 1. Cal mesurar-ho a cada fondària.</li>
       </ul>
     </li>
-    <li class="fase pendent" id="fase-18">
+    <li class="fase pendent" id="fase-19">
       <div class="cap">
-        <span class="num">18</span>
+        <span class="num">19</span>
         <h3>Android i publicació</h3>
-        <span class="versio">v0.019</span>
+        <span class="versio">v0.020</span>
         <span class="estat">Pendent</span>
       </div>
       <p class="resum">Deixar-lo a punt per sortir.</p>
@@ -689,7 +735,7 @@
     </li>
     <li class="fase viu">
       <div class="cap">
-        <span class="num">19</span>
+        <span class="num">20</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
@@ -721,6 +767,8 @@
         <li>El Braser: que el foc verd s'apagui un moment després de curar.</li>
         <li>Campions: ara es distingeixen pel contorn i la icona. Falta que el dibuix també canviï: planxes per al blindat, una metxa encesa per a l'explosiu i un rastre per al ràpid.</li>
         <li>Les fletxes de les envestides i el cor dels cops forts: dibuixar-los a tinta, amb el mateix traç que la resta.</li>
+        <li>Murs i columnes: una versió per a cada zona (molsa i arrels al Pantà, pedra cremada i brases a la Brasa). Ara són de pedra grisa a tot arreu.</li>
+        <li>Columnes que s'esquerdin i caiguin quan un enemic gros s'hi estampa.</li>
       </ul>
       <p class="etq">Quan s'acabi el pla: calabossos, dificultat i un segon mode (encàrrec teu)</p>
       <ul class="idees">
@@ -761,6 +809,9 @@
         <li>Més trets per als campions: un que es cura, un que es parteix en dos en morir, un que deixa un bassal que frena.</li>
         <li>Campions amb dos trets alhora a les fondàries altes.</li>
         <li>Una relíquia que tregui profit dels campions (més premi, o que l'esclat de l'explosiu sigui més gran).</li>
+        <li>Formes noves: una sala amb un pou gran al mig, un pont entre dos forats llargs, reixes que s'obren i es tanquen cada torn.</li>
+        <li>Sales d'elit i de cap final amb forma pròpia (per exemple, una arena amb columnes per al Banyut).</li>
+        <li>Que els murs aturin els trets dels enemics (el raig de l'ull, l'escopinada del tritó), per poder-s'hi amagar.</li>
       </ul>
       <p class="etq">Comentaris teus recollits</p>
       <ul class="idees">
@@ -799,6 +850,7 @@
         <li>23 de desembre: fase 7 tancada, versió 0.008. La variant del Fanaler havia de bloquejar un cop, però hauria deixat els caps finals sense perill: ara carrega el llançament següent. La variant de l'Arna queda apuntada per a la fase d'equilibri.</li>
         <li>23 de desembre: fase 8 tancada, versió 0.009, amb els sis enemics nous. Els enemics d'elit i els avisos més llegibles passen a una fase pròpia (la 9, versió 0.010), i les fases següents corren un número de versió.</li>
         <li>23 de desembre: fase 9 tancada, versió 0.010, amb els campions. Havia de posar una icona sobre cada enemic per dir què farà; ho he canviat per avisos a terra (fletxes a les envestides, un cor als cops forts), perquè amb vuit enemics i les icones dels campions una icona més a cada cap embrutava la sala.</li>
+        <li>23 de desembre: fase 10 tancada, versió 0.011, amb les formes de sala. Els esdeveniments amb decisió i les sales de repte passen a una fase pròpia (la 11, versió 0.012), i les fases següents corren un número de versió.</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">

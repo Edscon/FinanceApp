@@ -164,7 +164,9 @@ export function spawn(s, type, x, y, o = {}) {
 
 function addProp(s, type, x, y) {
   const d = PROPS[type];
-  s.props.push({ id: s.nid++, type, x, y, r: d.r, alive: true, used: false });
+  const p = { id: s.nid++, type, x, y, r: d.r, alive: true, used: false };
+  if (d.box) [p.hw, p.hh] = d.box;
+  s.props.push(p);
 }
 
 // ---------- Accions del jugador ----------
@@ -375,6 +377,29 @@ function bounceOff(b, ox, oy, rr, rest) {
   }
   return { v: 0, nx, ny };
 }
+
+// Rebot contra un mur (rectangle): com contra el punt de la vora que queda més a prop
+function bounceBox(b, p, rest) {
+  const qx = Math.max(p.x - p.hw, Math.min(p.x + p.hw, b.x));
+  const qy = Math.max(p.y - p.hh, Math.min(p.y + p.hh, b.y));
+  if (qx !== b.x || qy !== b.y) return bounceOff(b, qx, qy, 0, rest);
+  // El centre ha quedat a dins: surt per la cara més propera
+  const sides = [b.x - (p.x - p.hw), p.x + p.hw - b.x, b.y - (p.y - p.hh), p.y + p.hh - b.y];
+  const k = sides.indexOf(Math.min(...sides));
+  const nx = k === 0 ? -1 : k === 1 ? 1 : 0;
+  const ny = k === 2 ? -1 : k === 3 ? 1 : 0;
+  if (nx) b.x = p.x + nx * (p.hw + b.r);
+  else b.y = p.y + ny * (p.hh + b.r);
+  const vn = b.vx * nx + b.vy * ny;
+  if (vn >= 0) return { v: 0, nx, ny };
+  b.vx -= (1 + rest) * vn * nx;
+  b.vy -= (1 + rest) * vn * ny;
+  return { v: -vn, nx, ny };
+}
+// Rebot contra un objecte sòlid, rodó o mur
+const hitProp = (b, p, rest) => (p.hw ? bounceBox(b, p, rest) : bounceOff(b, p.x, p.y, p.r, rest));
+// Un cos de radi r a (x, y) toca l'objecte?
+export const touches = (p, x, y, r) => (p.hw ? Math.abs(x - p.x) < p.hw + r && Math.abs(y - p.y) < p.hh + r : hyp(x - p.x, y - p.y) < p.r + r);
 
 export function inPit(pit, x, y, k = 1) {
   const dx = (x - pit.x) / (pit.rx * k);
@@ -646,7 +671,7 @@ function stepFlight(s, dt) {
       if (!p.alive) continue;
       const d = PROPS[p.type];
       if (d.solid) {
-        const c = bounceOff(h, p.x, p.y, p.r, P.wallRest);
+        const c = hitProp(h, p, P.wallRest);
         if (!c) continue;
         if (d.boom) {
           // El cristall esclata i empeny l'heroi
@@ -655,7 +680,7 @@ function stepFlight(s, dt) {
           addRebot(s);
           boom(s, p);
         } else {
-          if (c.v > 20) rebound(s, p.x + c.nx * p.r, p.y + c.ny * p.r, c, p.type, p.id);
+          if (c.v > 20) rebound(s, h.x - c.nx * h.r, h.y - c.ny * h.r, c, p.type, p.id);
           if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
           if (d.use && c.v > 4 && !(d.once && p.used)) {
             if (d.heal && h.hp >= h.maxHp) {
@@ -705,7 +730,7 @@ function stepFlight(s, dt) {
       if (!p.alive) continue;
       const d = PROPS[p.type];
       if (d.solid) {
-        const c = bounceOff(e, p.x, p.y, p.r, P.eRest);
+        const c = hitProp(e, p, P.eRest);
         if (c && c.v > P.bonkV) {
           if (d.boom) boom(s, p);
           else bonk(s, e, c.nx, c.ny, p.type);
@@ -1055,7 +1080,7 @@ export function free(s, e, x, y) {
   if (hyp(x - s.hero.x, y - s.hero.y) < e.r + s.hero.r + 2) return false;
   for (const o of s.enemies) if (o !== e && o.alive && hyp(x - o.x, y - o.y) < e.r + o.r + 1.5) return false;
   if (e.fly) return true;
-  for (const p of s.props) if (p.alive && hyp(x - p.x, y - p.y) < e.r + p.r + 1) return false;
+  for (const p of s.props) if (p.alive && touches(p, x, y, e.r + 1)) return false;
   for (const pit of s.pits) if (inPit(pit, x, y, 1 + (e.r + 2) / Math.min(pit.rx, pit.ry))) return false;
   for (const hz of s.hazards) if (hz.perm && !(hz.hot && e.hot) && hyp(x - hz.x, y - hz.y) < hz.r + e.r * 0.5) return false;
   return true;
@@ -1133,7 +1158,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       if (!q.alive) continue;
       const d = PROPS[q.type];
       if (!d.solid) continue;
-      const c = bounceOff(b, q.x, q.y, q.r, P.wallRest);
+      const c = hitProp(b, q, P.wallRest);
       if (!c) continue;
       if (d.boom) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r };
       else {

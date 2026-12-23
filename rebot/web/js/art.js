@@ -1448,6 +1448,51 @@ function roca(c, s) {
   stroke(c, [[-5.6, -6], [-4.6, -2.4]], { w: 0.4, seed: s + 4, alpha: 0.6 });
 }
 
+// Columna de pedra: sòcol, fust amb estries i un capitell escantonat
+function columna(c, s) {
+  shape(c, [[-7.2, 2.2, 1], [-7.7, -1.2, 1], [-6, -2.6, 1], [6, -2.6, 1], [7.7, -1.2, 1], [7.2, 2.2, 1]], { fill: PAL.slate, line: L, seed: s + 1, shade: 0.5, brush: 4 });
+  form(c, [[-5.2, -2.4, 1], [-4.8, -19.8, 1], [4.8, -19.8, 1], [5.2, -2.4, 1]], { fill: PAL.stone, line: L, seed: s + 2, shade: 0.25, light: 0.16 }, () => {
+    dark(c, [[1.4, -20.4, 1], [6, -20.4, 1], [6, -1.8, 1], [2, -1.8, 1]], 0.3);
+    dark(c, [[-6, -20.4, 1], [6, -20.4, 1], [6, -17.4, 1], [-6, -18, 1]], 0.22);
+  });
+  for (const x of [-2.5, -0.2]) stroke(c, [[x, -16.6], [x + 0.25, -4.2]], { w: 0.34, seed: s + 5 + x, alpha: 0.5 });
+  lit(c, [[-4.3, -17.4], [-4.6, -3.6]], '#d5dbe8', 0.7, 0.4);
+  // Capitell: li falta un cantó
+  form(c, [[-7.3, -19.6, 1], [-7.8, -23.6, 1], [2.6, -24.2, 1], [4.4, -22.6, 1], [7.4, -21.8, 1], [6.9, -19.6, 1]], { fill: PAL.stone, line: L, seed: s + 3, shade: 0.2, light: 0.2 }, () => {
+    dark(c, [[2.2, -25, 1], [8, -25, 1], [8, -19, 1], [3, -19, 1]], 0.26);
+  });
+  lit(c, [[-7, -23.1], [1.8, -23.6]], '#d5dbe8', 0.7, 0.45);
+  stroke(c, [[1.2, -12.6], [2.6, -9.8], [1.8, -7.4]], { w: 0.4, seed: s + 9, alpha: 0.7 });
+}
+
+// Mur de carreus. La peça fa de rectangle a terra; a sobre es veu la cara de dalt i, a baix, la del davant.
+function carreus(c, s, x0, y0, x1, y1, front) {
+  const top = y0 - front;
+  // Cara del davant
+  form(c, [[x0, y1, 1], [x0, y1 - front, 1], [x1, y1 - front, 1], [x1, y1, 1]], { fill: '#4c4a53', line: L, seed: s + 1, shade: 0.35 });
+  // Cara de dalt
+  form(c, [[x0, y1 - front, 1], [x0, top, 1], [x1, top, 1], [x1, y1 - front, 1]], { fill: PAL.stone, line: L, seed: s + 2, shade: 0.16, light: 0.14 }, () => {
+    dark(c, [[x1 - 2.2, top - 1, 1], [x1 + 1, top - 1, 1], [x1 + 1, y1, 1], [x1 - 1.4, y1, 1]], 0.2);
+  });
+  lit(c, [[x0 + 0.9, top + 1], [x1 - 1.2, top + 1]], '#d5dbe8', 0.6, 0.35);
+}
+function mur(c, s) {
+  carreus(c, s, -26, -8.5, 26, 2.5, 8);
+  // Junts: dues filades a trencajunt al davant i els carreus de dalt
+  stroke(c, [[-25.4, -1.6], [25.4, -1.4]], { w: 0.34, seed: s + 3, alpha: 0.55, taper: false });
+  for (const x of [-16.5, -3.5, 9.5, 20.5]) stroke(c, [[x, -5.2], [x + 0.2, -1.8]], { w: 0.34, seed: s + x, alpha: 0.5, taper: false });
+  for (const x of [-21.5, -9.5, 3, 15.5]) stroke(c, [[x, -1.2], [x - 0.2, 2.1]], { w: 0.34, seed: s + x + 40, alpha: 0.5, taper: false });
+  for (const x of [-13.2, 0.4, 13.6]) stroke(c, [[x, -15.8], [x + 0.4, -6]], { w: 0.34, seed: s + x + 80, alpha: 0.42, taper: false });
+  stroke(c, [[-20, -12.4], [-17.4, -10.6], [-18.2, -8.4]], { w: 0.36, seed: s + 7, alpha: 0.6 });
+}
+function murDret(c, s) {
+  carreus(c, s, -5.5, -25, 5.5, 19, 8);
+  for (const y of [-22.4, -11.2, 0]) stroke(c, [[-5, y], [5, y + 0.3]], { w: 0.34, seed: s + y + 30, alpha: 0.42, taper: false });
+  stroke(c, [[-5, 15], [5, 15.1]], { w: 0.34, seed: s + 4, alpha: 0.55, taper: false });
+  stroke(c, [[0.2, 11.4], [0.3, 14.6]], { w: 0.34, seed: s + 5, alpha: 0.5, taper: false });
+  stroke(c, [[-2.6, -17.6], [-0.8, -15.4], [-1.6, -13]], { w: 0.36, seed: s + 7, alpha: 0.6 });
+}
+
 function cristall(c, s) {
   glow(c, 0, -6, 15, PAL.ember, 0.5);
   const shard = (x, h, w, lean, k) =>
@@ -1582,6 +1627,9 @@ export const SPRITES = {
   punxes_mig: { draw: (c, s) => punxesDraw(c, s, 1), box: [-12, -12, 24, 22] },
   punxes_fora: { draw: (c, s) => punxesDraw(c, s, 2), box: [-12, -14, 24, 24] },
   roca: { draw: roca, box: [-12, -15, 24, 21] },
+  columna: { draw: columna, box: [-11, -28, 22, 34] },
+  mur: { draw: mur, box: [-29, -20, 58, 26] },
+  mur_dret: { draw: murDret, box: [-9, -36, 18, 59] },
   cristall: { draw: cristall, box: [-17, -24, 34, 34] },
   gerra: { draw: gerra, box: [-9, -16, 18, 20] },
   cofre: { draw: cofre, box: [-12, -17, 24, 21] },

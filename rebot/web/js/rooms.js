@@ -1,4 +1,4 @@
-// rooms.js — generació de sales: col·loca roques, cristalls, gerres, forats i enemics.
+// rooms.js — generació de sales: la forma (columnes, illes, murs) i, al voltant, roques, cristalls, gerres, forats i enemics.
 import { RW, RH } from './scene.js';
 import { rng } from './ink.js';
 import { ENEMIES, PROPS, TRAPS } from './data.js';
@@ -26,14 +26,73 @@ function place(R, taken, n, r, o = {}) {
   return out;
 }
 
-// Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes.
+// ---------- Formes de sala ----------
+// Peces fixes que es posen abans de repartir la resta a l'atzar. Cada forma té unes quantes variants.
+// Sempre queda lliure la part de baix (d'on surt l'heroi) i cap pas fa menys de 36 d'ample.
+export const SHAPES = ['oberta', 'columnes', 'illes', 'passadis'];
+const CX = RW / 2;
+const LAYOUT = {
+  oberta() {},
+  columnes(R, put) {
+    const v = Math.floor(R() * 3);
+    if (v === 0) {
+      // Dues fileres
+      for (const y of [72, 130, 188]) for (const x of [CX - 38, CX + 38]) put('columna', x, y);
+    } else if (v === 1) {
+      // Com el cinc d'un dau
+      for (const [x, y] of [[CX - 42, 76], [CX + 42, 76], [CX, 132], [CX - 42, 188], [CX + 42, 188]]) put('columna', x, y);
+    } else {
+      // Rotllana
+      for (let i = 0; i < 6; i++) put('columna', CX + Math.cos((i * Math.PI) / 3 + Math.PI / 6) * 50, 132 + Math.sin((i * Math.PI) / 3 + Math.PI / 6) * 58);
+    }
+  },
+  illes(R, put, spots) {
+    // Dues o tres illes de pedra: tres roques que es toquen
+    const n = R() < 0.45 ? 3 : 2;
+    for (const c of spots(n, 20, { gap: 24, x0: 30, x1: RW - 30, y0: 64, y1: RH - 96, keep: 70 })) {
+      const a0 = R() * Math.PI * 2;
+      for (let i = 0; i < 3; i++) put('roca', c.x + Math.cos(a0 + (i * Math.PI * 2) / 3) * 9.9, c.y + Math.sin(a0 + (i * Math.PI * 2) / 3) * 9.9, false);
+    }
+  },
+  passadis(R, put) {
+    const v = Math.floor(R() * 3);
+    const side = R() < 0.5 ? 1 : -1;
+    if (v === 0) {
+      // Dos murs travessats, un a cada banda: el camí fa una essa
+      for (const [k, y] of [[side, 192], [-side, 112]]) for (const i of [0, 1]) put('mur', k > 0 ? 25 + i * 52 : RW - 25 - i * 52, y);
+    } else if (v === 1) {
+      // Un mur al mig, amb pas pels dos costats
+      for (const k of [-1, 1]) put('mur', CX + k * 26, 150);
+    } else {
+      // Dos murs dempeus: tres carrers
+      for (const x of [CX - 30, CX + 30]) for (const i of [0, 1]) put('mur_dret', x, 96 + i * 44);
+    }
+  },
+};
+
+// Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes; `shape`, la forma de la sala.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, bumpers = 0 } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, bumpers = 0, shape = 'oberta' } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
   // Espai reservat al centre de dalt (cap final, cofre, botiga...)
   if (keepTop) taken.push({ x: RW / 2, y: RH * 0.34, r: 30 });
-  const spec = { seed, start: START.slice(), enemies: [], props: [], pits: [], traps: [] };
+  const spec = { seed, shape, start: START.slice(), enemies: [], props: [], pits: [], traps: [] };
+  if (shape !== 'oberta') {
+    // Generador propi, perquè la resta de la sala no depengui de la variant que surti
+    const S = rng(seed * 29 + 7);
+    const put = (type, x, y, mark = true) => {
+      const d = PROPS[type];
+      spec.props.push({ type, x: Math.round(x), y: Math.round(y) });
+      if (!mark) return;
+      if (!d.box) return void taken.push({ x, y, r: d.r });
+      // Un mur ocupa una tira: uns quants cercles al llarg
+      const [hw, hh] = d.box;
+      const r = Math.min(hw, hh) + 2;
+      for (let k = -Math.max(hw, hh) + r - 2; k <= Math.max(hw, hh) - r + 2.01; k += r) taken.push(hw > hh ? { x: x + k, y, r } : { x, y: y + k, r });
+    };
+    LAYOUT[shape](S, put, (n, r, opt) => place(S, taken, n, r, opt));
+  }
 
   for (const p of place(R, taken, pits, 17, { gap: 14, x0: 26, x1: RW - 26, y0: 40, y1: RH - 70, keep: 60 })) {
     const rx = 13 + R() * 6;

@@ -18,6 +18,7 @@ export const RULES = {
   levelSparks: 0.25, // espurnes extra per cada nivell de fondària
   tough: 1.2, // vida de tots els enemics (dificultat general)
   crowd: 1, // enemics de més a cada sala de combat (tret de la primera de totes)
+  shaped: 1, // enemics de més a les sales amb forma: entre columnes i murs hi ha més rebots i el combat és més fàcil
 };
 export const MAX_LEVEL = 5; // nivells de fondària; cada victòria obre el següent
 // Enemics de més a cada fondària: `more` per sala, `escort` amb els elits i els caps finals
@@ -174,12 +175,33 @@ function champions(run, spec, seed, forced) {
   }
 }
 
+// ---------- Formes de sala ----------
+// Pes de cada forma a cada zona. La primera sala de la partida és sempre oberta, i no se'n repeteixen dues de seguides
+// (tret de l'oberta, que és la sala de sempre).
+const SHAPE_ODDS = [
+  { oberta: 3, columnes: 2.6, passadis: 2, illes: 0.6 },
+  { oberta: 3, illes: 3, columnes: 1, passadis: 1 },
+  { oberta: 2.4, columnes: 2, illes: 2, passadis: 2 },
+];
+export function shapeOf(run, seed) {
+  if (run.zone === 0 && run.step <= 1) return 'oberta';
+  const odds = SHAPE_ODDS[Math.min(run.zone, SHAPE_ODDS.length - 1)];
+  const list = Object.keys(odds).filter((k) => k === 'oberta' || k !== run.shape);
+  const R = rng(seed * 17 + 3); // generador propi: no mou la resta de la partida
+  let k = R() * list.reduce((a, b) => a + odds[b], 0);
+  for (const name of list) {
+    k -= odds[name];
+    if (k <= 0) return name;
+  }
+  return 'oberta';
+}
+
 // Multiplicador de vida dels enemics: la zona i la fondària
 export const hpScale = (run, big = false) => ZONES[run.zone].hp * RULES.tough * (1 + (big ? RULES.levelBigHp : RULES.levelHp) * run.level);
 const scaled = (type, run, big = false) => Math.round(ENEMIES[type].hp * hpScale(run, big));
 
 // Entra a una sala del tipus triat i en construeix la descripció per a la simulació.
-// `o.pool` i `o.count` permeten forçar els enemics, i `o.champ` els campions (per a proves).
+// `o.pool` i `o.count` permeten forçar els enemics, `o.champ` els campions i `o.shape` la forma de la sala (per a proves).
 export function enterRoom(run, kind, o = {}) {
   if (kind === 'next') {
     run.zone++;
@@ -200,10 +222,14 @@ export function enterRoom(run, kind, o = {}) {
   let spec;
   if (kind === 'combat' || kind === 'hard') {
     const { more } = levelPlus(run.level);
-    const crowd = run.zone === 0 && run.step === 1 ? 0 : RULES.crowd;
+    const shape = o.shape || shapeOf(run, seed);
+    run.shape = shape;
+    const crowd = (run.zone === 0 && run.step === 1 ? 0 : RULES.crowd) + (shape === 'oberta' ? 0 : RULES.shaped);
     const count = o.count || Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + run.zone + (kind === 'hard' ? 2 : 0) + more + crowd);
     if (run.zone === 0 && run.step === 1) feat.spikes = 0;
-    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks: 2 + (seed % 2) - (feat.bumpers ? 1 : 0), crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), ...feat });
+    // Les sales amb forma ja porten les seves pedres: de soltes, cap o una
+    const rocks = shape === 'oberta' ? 2 + (seed % 2) - (feat.bumpers ? 1 : 0) : shape === 'passadis' ? seed % 2 : 0;
+    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), shape, ...feat });
   } else if (kind === 'elite' || kind === 'cap') {
     const boss = kind === 'cap';
     spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelPlus(run.level).escort, pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat) });

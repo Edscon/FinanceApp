@@ -843,8 +843,12 @@ function prop(v, ctx, p, boil) {
     ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
     ctx.restore();
   }
-  shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.15, 0.38);
-  const sq = a ? a.sq * 0.22 : 0;
+  if (p.hw) {
+    // Mur: l'ombra és una tira al peu
+    ctx.fillStyle = 'rgba(4,3,8,0.34)';
+    ctx.fillRect(p.x - p.hw - 1.5, p.y + p.hh - 2, p.hw * 2 + 3, 5);
+  } else shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.15, 0.38);
+  const sq = a && !p.hw ? a.sq * 0.22 : 0;
   // Els companys del campament respiren i miren cap al foc
   const br = d.friend ? Math.sin(v.clock * 2.2 + p.id * 1.9) * 0.02 : 0;
   drawSprite(ctx, p.used && d.used ? d.used : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, flip: !!d.friend && p.x > (v.room.focus ?? RW / 2), sx: 1 + sq - br, sy: 1 - sq + br, variant: d.boom || d.use || d.bump || d.warm || d.friend ? boil % BOIL : 0 });

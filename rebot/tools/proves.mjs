@@ -1,6 +1,8 @@
 // Proves de les regles del combat, sense navegador. Ús: node tools/proves.mjs
 import assert from 'node:assert/strict';
-import { createRoom, launch, settle, step, inZone, threats, armed, spiky, skill, revive, guarded, DT } from '../web/js/sim.js';
+import { createRoom, launch, settle, step, inZone, inPit, threats, armed, spiky, skill, revive, guarded, free, touches, DT } from '../web/js/sim.js';
+import { SHAPES } from '../web/js/rooms.js';
+import { PROPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
 import { HEROES } from '../web/js/data.js';
 import { ENEMIES, TRAITS, CHAMP } from '../web/js/data.js';
@@ -368,6 +370,110 @@ test('els campions surten més sovint com més avall, mai a l’inici, i tenen m
   assert.equal(traits(), traits());
   const all = traits({ champ: 'tots' }).split(',');
   for (const t of Object.keys(TRAITS)) assert.ok(all.includes(t), t);
+});
+
+// ---------- Formes de sala (versió 0.011) ----------
+
+test('un mur fa rebotar l’heroi de pla, i un enemic que s’hi estampa rep el cop', () => {
+  // Mur travessat davant de l'heroi: un llançament recte amunt torna recte avall
+  const s = room({ props: [{ type: 'mur', x: 80, y: 120 }] });
+  launch(s, UP, 0.6);
+  let top = 999;
+  for (let i = 0; i < 4000 && s.phase === 'flight'; i++) {
+    step(s, DT);
+    top = Math.min(top, s.hero.y);
+  }
+  const wall = s.props[0];
+  assert.ok(Math.abs(top - (wall.y + wall.hh + s.hero.r)) < 0.6, 'l’heroi s’atura a la cara del mur: ' + top);
+  assert.ok(Math.abs(s.hero.x - 80) < 0.5, 'i torna recte: ' + s.hero.x);
+  assert.ok(s.events.some((e) => e.t === 'rebot' || e.t === 'rebound' || e.t === 'bounce'), 'compta com un rebot: ' + [...new Set(types(s))].join(','));
+  // Un enemic empès contra el mur s'hi estampa
+  const b = room({ props: [{ type: 'mur', x: 80, y: 60 }], enemies: [{ type: 'rata', x: 80, y: 88, hp: 500 }] });
+  shoot(b, UP, 1);
+  const bonk = b.events.find((e) => e.t === 'bonk');
+  assert.ok(bonk && bonk.what === 'mur', 'estampada contra el mur');
+  assert.ok(b.enemies[0].y > 60 + 5.5, 'no el travessa');
+  // Cap cos no pot quedar dins d'un mur ni d'una columna
+  const c = room({ props: [{ type: 'mur_dret', x: 80, y: 120 }, { type: 'columna', x: 30, y: 60 }], enemies: [{ type: 'rata', x: 140, y: 40, hp: 9 }] });
+  const e = c.enemies[0];
+  assert.equal(free(c, e, 80, 110), false);
+  assert.equal(free(c, e, 80 + 5.5 + e.r, 120), false);
+  assert.equal(free(c, e, 80 + 5.5 + e.r + 2, 120), true);
+  assert.equal(free(c, e, 30, 60), false);
+});
+
+test('cap llançament deixa l’heroi dins d’un mur', () => {
+  for (const type of ['mur', 'mur_dret']) {
+    for (let i = 0; i < 48; i++) {
+      const s = room({ start: [80, 200], props: [{ type, x: 80, y: 130 }, { type, x: 40, y: 80 }, { type, x: 130, y: 70 }] });
+      shoot(s, (i / 48) * Math.PI * 2, 1);
+      for (const p of s.props) assert.ok(!touches(p, s.hero.x, s.hero.y, s.hero.r - 0.6), `${type} angle ${i}: (${s.hero.x.toFixed(1)}, ${s.hero.y.toFixed(1)})`);
+    }
+  }
+});
+
+test('les sales tenen formes diferents: columnes, illes i passadissos', () => {
+  assert.deepEqual(SHAPES, ['oberta', 'columnes', 'illes', 'passadis']);
+  const fixedOf = { columnes: ['columna'], illes: ['roca'], passadis: ['mur', 'mur_dret'] };
+  const seen = {};
+  for (const shape of SHAPES) {
+    for (let i = 0; i < 60; i++) {
+      const run = RUN.newRun(300 + i);
+      run.zone = i % 3;
+      run.step = 2 + (i % 3);
+      const { spec } = RUN.enterRoom(run, i % 2 ? 'hard' : 'combat', { shape });
+      assert.equal(spec.shape, shape);
+      const solid = spec.props.filter((p) => PROPS[p.type].solid).map((p) => ({ ...p, r: PROPS[p.type].r, hw: (PROPS[p.type].box || [])[0], hh: (PROPS[p.type].box || [])[1] }));
+      const fixed = solid.filter((p) => (fixedOf[shape] || []).includes(p.type));
+      if (shape === 'columnes') assert.ok(fixed.length >= 5 && fixed.length <= 6, 'columnes: ' + fixed.length);
+      if (shape === 'illes') assert.ok(fixed.length === 6 || fixed.length === 9, 'roques de les illes: ' + fixed.length);
+      if (shape === 'passadis') assert.ok(fixed.length === 2 || fixed.length === 4, 'murs: ' + fixed.length);
+      if (shape === 'oberta') assert.ok(!solid.some((p) => p.hw || p.type === 'columna'));
+      if (shape !== 'oberta') seen[shape + fixed.map((p) => p.type[0] + Math.round(p.x / 20)).join('')] = 1;
+      // La sortida de l'heroi queda lliure, i res no neix dins d'un mur ni d'una columna
+      for (const p of solid) assert.ok(!touches(p, spec.start[0], spec.start[1], 30), `${shape}: una peça tapa la sortida`);
+      for (const e of spec.enemies) for (const p of solid) assert.ok(!touches(p, e.x, e.y, ENEMIES[e.type].r), `${shape}: ${e.type} dins de ${p.type}`);
+      for (const pit of spec.pits) for (const p of solid) assert.ok(!inPit(pit, p.x, p.y, 1), `${shape}: ${p.type} sobre un forat`);
+      // Es pot jugar: la sala s'aixeca sense errors i l'heroi es pot llançar
+      const s = createRoom(spec);
+      launch(s, UP, 1);
+      settle(s);
+      assert.ok(s.phase === 'aim' || s.phase === 'clear' || s.phase === 'dead');
+    }
+  }
+  assert.ok(Object.keys(seen).length >= 8, 'hi ha d’haver variants de cada forma: ' + Object.keys(seen).length);
+});
+
+test('la primera sala és oberta i no es repeteix la mateixa forma dues sales seguides', () => {
+  const count = {};
+  for (let i = 0; i < 60; i++) {
+    const run = RUN.newRun(40 + i);
+    let last = null;
+    let kinds = ['combat'];
+    for (let k = 0; k < 14 && !run.over; k++) {
+      const kind = kinds.includes('combat') ? 'combat' : kinds.includes('hard') ? 'hard' : kinds[0];
+      const r = RUN.enterRoom(run, kind);
+      if (k === 0) assert.equal(r.spec.shape, 'oberta', 'la primera sala');
+      if (kind === 'combat' || kind === 'hard') {
+        const sh = r.spec.shape;
+        assert.ok(SHAPES.includes(sh));
+        if (last && last !== 'oberta') assert.notEqual(sh, last, `partida ${i}, sala ${k}`);
+        last = sh;
+        count[sh] = (count[sh] || 0) + 1;
+      }
+      kinds = RUN.nextDoors(run);
+      if (kinds[0] === 'next' || kinds[0] === 'cap') break;
+    }
+  }
+  for (const sh of SHAPES) assert.ok(count[sh] > 10, `${sh}: ${count[sh]}`);
+  // La mateixa llavor dona la mateixa sala
+  const again = () => {
+    const run = RUN.newRun(77);
+    run.zone = 2;
+    run.step = 3;
+    return JSON.stringify(RUN.enterRoom(run, 'hard').spec.props);
+  };
+  assert.equal(again(), again());
 });
 
 test('cada zona té el seu cap final i els seus enemics', () => {

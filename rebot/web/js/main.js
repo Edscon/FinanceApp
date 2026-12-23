@@ -258,6 +258,8 @@ function enter(kind, test = false) {
   if (test && q.get('n')) o.count = +q.get('n');
   // ?campio=tots reparteix els tres trets entre els enemics; ?campio=rapid (o blindat, explosiu) el posa a tots
   if (test && q.get('campio')) o.champ = q.get('campio');
+  // ?forma=columnes (o illes, passadis) tria la forma de la sala; sense res, la sala de proves és oberta
+  if (test) o.shape = q.get('forma') || 'oberta';
   // Es desa la partida tal com és abans d'entrar: si l'aplicació es tanca, es reprèn al començament d'aquesta sala
   if (!test) SAVE.storeRun({ run, kind });
   MESTRIA.enterRoom(run);

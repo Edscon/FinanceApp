@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.010';
+export const VERSION = '0.011';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -135,6 +135,10 @@ export const CHAMP = { hp: 1.5, gold: 2, sparks: 2 };
 
 export const PROPS = {
   roca: { sprite: 'roca', r: 8.5, solid: true },
+  columna: { sprite: 'columna', r: 7.5, solid: true },
+  // Murs: rectangles (`box`: mitja amplada i mitja alçada). Travessat i dempeus
+  mur: { sprite: 'mur', r: 6, solid: true, box: [26, 5.5] },
+  mur_dret: { sprite: 'mur_dret', r: 6, solid: true, box: [5.5, 22] },
   cristall: { sprite: 'cristall', r: 6, solid: true, boom: { r: 34, dmg: 16, push: 220 } },
   gerra: { sprite: 'gerra', r: 5, breakable: true, gold: [1, 3] },
   bolet_salt: { sprite: 'bolet_salt', r: 7.5, solid: true, bump: 150 },
