@@ -247,12 +247,12 @@ class Figura:
     def linies(s, ib, zb, N, M):
         H, W, px = s.H, s.W, s.px; grup = {}; g = np.zeros(len(s.P) + 1, int)
         for i, p in enumerate(s.P): g[i + 1] = grup.setdefault(p['grup'] or p['nom'] + str(i), len(grup) + 1)
-        z = np.where(M, zb, -60.0); nz = np.maximum(np.abs(N[..., 2]) / np.maximum(np.linalg.norm(N, axis=2), 1e-9), 0.12); sl = np.where(M, np.sqrt(1 - np.minimum(nz, 1) ** 2) / nz, 0) / px
+        z = np.where(M, zb, min(-60.0, float(zb[M].min()) - 20) if M.any() else -60.0); nz = np.maximum(np.abs(N[..., 2]) / np.maximum(np.linalg.norm(N, axis=2), 1e-9), 0.12); sl = np.where(M, np.sqrt(1 - np.minimum(nz, 1) ** 2) / nz, 0) / px
         gi = g[ib]; E, K, D = [], [], []
         # talls entre cel·les veïnes: horitzontals i verticals. A cada tall, les dues peces i qui queda davant
         for eix in (0, 1):
             a = (slice(None, -1), slice(None)) if eix == 0 else (slice(None), slice(None, -1)); b = (slice(1, None), slice(None)) if eix == 0 else (slice(None), slice(1, None))
-            dz = z[b] - z[a]; dif = gi[b] != gi[a]; salt = np.abs(dz) - 1.6 * np.minimum(sl[a], sl[b]); jo = (~dif) & M[a] & M[b] & (salt > 0.13)
+            dz = z[b] - z[a]; dif = gi[b] != gi[a]; salt = np.abs(dz) - 1.6 * np.minimum(sl[a], sl[b]); jo = (~dif) & M[a] & M[b] & (salt > getattr(s, 'salt', 0.13))
             y, x = np.nonzero(dif | jo); d = np.where(dif[y, x], dz[y, x], np.sign(dz[y, x]) * salt[y, x]); A_, B_ = ib[a][y, x], ib[b][y, x]
             E.append(np.c_[(y + 1) * (W + 1) + x, (y + 1) * (W + 1) + x + 1] if eix == 0 else np.c_[y * (W + 1) + x + 1, (y + 1) * (W + 1) + x + 1]); K.append(np.c_[A_, B_]); D.append(d)
         E, K, D = np.vstack(E), np.vstack(K), np.concatenate(D); GA, GB = g[K[:, 0]], g[K[:, 1]]; mig = GA == GB

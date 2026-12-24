@@ -11,7 +11,7 @@ PARET, KP = -150.0, 4.7   # on és la paret del fons i quant s'engrandeix la por
 class Escena(Peca):
     def __init__(s, U=200, alt=380, y0=240, px=9):
         s.pal, s.llav, s.rg, s.n, s.calma = PAL['inici'], 5, np.random.default_rng(5), 0, 0.0
-        Figura.__init__(s, gir=0, cap=13, D=420, px=px, U=U, alt=alt, y0=y0, llum=(0.34, 0.80, 0.52), fi=0.5); s.L = s.R @ s.L
+        Figura.__init__(s, gir=0, cap=13, D=420, px=px, U=U, alt=alt, y0=y0, llum=(0.34, 0.80, 0.52), fi=0.5); s.L = s.R @ s.L; s.salt = 1.0
     def encasta(s, g, k, o):
         """Hi posa una altra maqueta, engrandida k vegades i amb l'origen a o."""
         o = np.asarray(o, float)
@@ -58,21 +58,21 @@ def fons():
     # banc de treball, a l'esquerra
     fu = lambda m, col=T[0], eix=(3, 0.5, 0.5), w=0.85, res=0.6, s_=4: g.posa(g.nom('b_'), m, col, w=w, res=res, pell=taques(col, T[1], 7, 0.16, s_, 0.14, eix)); o = A(-98, 0, PARET + 34)
     fu(cares(rugos(caixa(o + A(0, 39, 0), (39, 2.4, 15), 0.8), 0.25, 5, 3), 6, 0.5, 3, bloc=True), eix=(3.4, 0.5, 0.6)); [fu(cares(rugos(caixa(o + A(x, 15, z), (3.0, 23, 3.0), 0.8), 0.25, 5, 4), 6, 0.4, 4, bloc=True), eix=(0.5, 3, 0.5), s_=int(x)) for x in (-34, 34) for z in (-11, 11)]; fu(rugos(caixa(o + A(0, 6, 0), (33, 1.6, 11), 0.6), 0.2, 5, 5), T[1])
-    L = lambda x, z, k, cols, y=41.4: fig_portes.llanterna(g, g.nom('l_'), o + A(x, y + 3.5 * k, z), rot((0, 1, 0), 20 * x), k, '#5d5a58', cols, 0.7, w=0.8, ansa=True); L(-24, 2, 2.6, CALID); L(27, -4, 2.0, BLAU)
-    c = o + A(4, 41.8, 5); nu, nv = 30, 20; G = np.zeros((nu, nv, 3))   # el mapa
+    L = lambda x, z, k, cols, y=41.4: fig_portes.llanterna(g, g.nom('l_'), o + A(x, y + 3.5 * k, z), rot((0, 1, 0), 20 * x), k, '#5d5a58', cols, 0.7, w=0.8, ansa=True); L(-9, 1, 2.6, CALID); L(24, -6, 1.9, CALID)
+    c = o + A(10, 41.8, 6); nu, nv = 30, 20; G = np.zeros((nu, nv, 3))   # el mapa
     for i in range(nu):
         for j in range(nv): u, v = i / (nu - 1) - 0.5, j / (nv - 1) - 0.5; G[i, j] = c + A(u * 30, 0.4 + 5.0 * st(0.36, 0.5, abs(u)) ** 1.5 + 0.4 * np.sin(u * 9 + v * 3), v * 17 + u * 2)
     g.posa('ma', graella(G[::-1]), '#cdb98e', w=0.7, rev='#a89468', pell=taques('#cdb98e', '#a98f62', 7, 0.2, 5, 0.18)); g.raya([c + A(u * 22, 1.4, 4 * np.sin(u * 7) + u * 3) for u in np.linspace(-0.45, 0.4, 20)], 0.7, marge=2, c='#7a3a28', a=0.8)
-    for x, z, r, h, col in ((-12, -8, 3.6, 10, '#4f7a78'), (12, -9, 3.0, 8, '#8a5a3a'), (-34, -6, 3.0, 12, '#6a5a80')): g.posa(g.nom('v_'), torn([(0, 0), (r * 0.9, 0), (r, 1), (r, h * 0.62), (r * 0.5, h * 0.8), (r * 0.5, h), (0, h)], o + A(x, 41.4, z)), col, w=0.75, brill=0.45, res=0.4)
-    crani(g, 'cr', o + A(-14, 13.2, 6), rot((0, 1, 0), 28), 1.25, '#b9ad96', w=0.9, ull=None); bloc(g, o + A(14, 13.6, 2), A(9, 6, 7), 77, w=0.85, col=T, res=0.8)
-    for k in range(3): g.posa(g.nom('ll_'), caixa(o + A(16 - k, 42.6 + 2.2 * k, 10 - k), (6.4 - 0.5 * k, 1.0, 4.4), 0.3, rot((0, 1, 0), 8 * k - 6)), ('#6b3a34', '#3c5160', '#7a6a3e')[k], w=0.65, res=0.4)
+    for x, z, r, h, col in ((1, -9, 3.4, 11, '#4f7a78'), (9, -10, 2.8, 8, '#8a5a3a'), (-18, -6, 3.0, 12, '#6a5a80'), (15.5, -9, 2.4, 10, '#6a5a80')): g.posa(g.nom('v_'), torn([(0, 0), (r * 0.9, 0), (r, 1), (r, h * 0.62), (r * 0.5, h * 0.8), (r * 0.5, h), (0, h)], o + A(x, 41.4, z)), col, w=0.75, brill=0.45, res=0.4)
+    crani(g, 'cr', o + A(-9, 13.2, 6), rot((0, 1, 0), 28), 1.25, '#b9ad96', w=0.9, ull=None); bloc(g, o + A(12, 13.6, 2), A(9, 6, 7), 77, w=0.85, col=T, res=0.8)
+    for k in range(3): g.posa(g.nom('ll_'), caixa(o + A(29 - k, 42.6 + 2.2 * k, 7 - k), (6.4 - 0.5 * k, 1.0, 4.4), 0.3, rot((0, 1, 0), 8 * k - 6)), ('#6b3a34', '#3c5160', '#7a6a3e')[k], w=0.65, res=0.4)
     # armer, a la dreta
-    o = A(100, 0, PARET + 26); [fu(cares(rugos(caixa(o + A(x, 34, 0), (2.8, 42, 3.4), 0.8), 0.25, 5, 6), 6, 0.4, 6, bloc=True), eix=(0.5, 3, 0.5), s_=int(x) + 90) for x in (-32, 32)]; [fu(cares(rugos(caixa(o + A(0, y, 1.5), (36, 2.6, 2.6), 0.8), 0.25, 5, 7), 6, 0.4, 7, bloc=True), eix=(3, 0.5, 0.5), s_=int(y)) for y in (22, 62)]; M = '#7d808b'
+    o = A(96, 0, PARET + 26); [fu(cares(rugos(caixa(o + A(x, 34, 0), (2.8, 42, 3.4), 0.8), 0.25, 5, 6), 6, 0.4, 6, bloc=True), eix=(0.5, 3, 0.5), s_=int(x) + 90) for x in (-32, 32)]; [fu(cares(rugos(caixa(o + A(0, y, 1.5), (36, 2.6, 2.6), 0.8), 0.25, 5, 7), 6, 0.4, 7, bloc=True), eix=(3, 0.5, 0.5), s_=int(y)) for y in (22, 62)]; M = '#7d808b'
     ac = dict(w=0.75, brill=0.45, res=0.4, pell=taques(M, FE2, 7, 0.28, 5, 0.13))
-    g.posa('a1', con(o + A(-20, -4, 8), o + A(-22, 92, 5), 1.5, 1.3), FU, **fusta(5, (0.5, 3, 0.5))); g.posa('a2', placa([(-1, 0), (1, 0), (4.0, 5), (0, 17), (-4.0, 5)], 0.9, o + A(-22, 91, 5), r=0.2, bisell=0.8), M, **ac)   # llança
+    g.posa('a1', con(o + A(-15, -4, 8), o + A(-17, 92, 5), 1.5, 1.3), FU, **fusta(5, (0.5, 3, 0.5))); g.posa('a2', placa([(-1, 0), (1, 0), (4.0, 5), (0, 17), (-4.0, 5)], 0.9, o + A(-17, 91, 5), r=0.2, bisell=0.8), M, **ac)   # llança
     g.posa('b1', con(o + A(-4, -4, 9), o + A(-3, 60, 6), 1.8, 1.6), FU, **fusta(6, (0.5, 3, 0.5))); g.posa('b2', placa([(1, -9), (14, -12), (17, 0), (14, 12), (1, 8)], 1.3, o + A(-3, 60, 6), r=0.3, bisell=1.2), M, **ac); g.posa('b3', placa([(-1, -8), (-13, -11), (-16, 0), (-13, 11), (-1, 8)][::-1], 1.3, o + A(-3, 60, 6), r=0.3, bisell=1.2), M, **ac)   # destral
     g.posa('c1', placa([(-3.4, 0), (3.4, 0), (3.0, 44), (0, 51), (-3.0, 44)], 0.8, o + A(15, 11, 8), rot((0, 0, 1), 3), r=0.2, bisell=0.7), M, **ac); g.posa('c2', caixa(o + A(15, 60, 8), (9, 1.6, 1.8), 0.6), OR, w=0.75, brill=0.4, res=0.4) if False else None; g.posa('c2', caixa(o + A(15.2, 9.6, 8.4), (9, 1.7, 1.9), 0.6), OR, w=0.75, brill=0.4, res=0.4); g.posa('c3', con(o + A(15.4, 8, 8.6), o + A(15.8, -4, 9), 1.5, 1.7), '#4a332a', w=0.7, res=0.4)   # espasa
-    c = o + A(-46, 0, 20); g.posa('br', torn([(0, -4), (10.5, -4), (12.6, 6), (13.0, 11), (12.4, 17), (10.6, 26), (0, 26)], c), T[0], w=0.95, res=0.55, pell=taques(T[0], T[1], 6, 0.16, 8, 0.14, (0.4, 3.2, 0.4))); [g.posa(g.nom('br'), aro(c + A(0, y, 0), r - 0.4, r + 0.5, 1.2), FE, w=0.7, brill=0.35, res=0.4) for y, r in ((1.5, 12.1), (20.5, 12.0))]; g.posa('bt', torn([(0, 0), (9.6, 0), (9.6, 0.6), (0, 0.6)], c + A(0, 25.4, 0)), T[1], w=0.6, res=0.5)
+    c = o + A(8, 0, 34); g.posa('br', torn([(0, -4), (10.5, -4), (12.6, 6), (13.0, 11), (12.4, 17), (10.6, 26), (0, 26)], c), T[0], w=0.95, res=0.55, pell=taques(T[0], T[1], 6, 0.16, 8, 0.14, (0.4, 3.2, 0.4))); [g.posa(g.nom('br'), aro(c + A(0, y, 0), r - 0.4, r + 0.5, 1.2), FE, w=0.7, brill=0.35, res=0.4) for y, r in ((1.5, 12.1), (20.5, 12.0))]; g.posa('bt', torn([(0, 0), (9.6, 0), (9.6, 0.6), (0, 0.6)], c + A(0, 25.4, 0)), T[1], w=0.6, res=0.5)
     # pilars de primer terme amb arrels, i runa al peu
     D1 = ('#2e2a33', '#221f27')
     for q in (-1, 1):

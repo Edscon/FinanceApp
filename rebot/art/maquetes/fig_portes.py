@@ -10,7 +10,7 @@ def dins(g, a='#2b2833', b='#07060a', c=None, fons=27.0, ample=10.6, graons=4):
         t = np.radians(np.linspace(-90, 90, 20)); f = lambda r: np.r_[[(-r, -1)], np.c_[np.sin(t) * r, IMP + np.cos(t) * r], [(r, -1)]]
         for i in range(6):
             z = -3.5 - i * 7.0; k = mescla(a, b, min(1, 0.10 + i * 0.22)); g.posa(g.nom('d_'), placa(np.r_[f(13.0), f(8.7)[::-1]][::-1], 0.9, (0, 0, z), r=0.3), k, w=0.5 if i < 4 else 0, emet=0.7, res=0.4, pell=lambda V, N, k=k: hexa(k) * (1 + 0.25 * soroll3(V * 0.24, 3))[:, None]); g.posa(g.nom('d_'), caixa((0, -0.8, z - 2.6), (10.6, 0.8, 3.6), 0.2), k, w=0, emet=0.7, res=0.5)
-        g.posa(g.nom('d_'), caixa((0, 12, -45), (14, 16, 0.5), 0.2), b, w=0, emet=1, res=1.0); return
+        return   # el fons queda obert: el joc hi pinta la claror de la dificultat triada
     for i in range(graons + 1):
         z0 = 1.6 - i * fons / (graons + 1); z1 = z0 - fons / (graons + 1); t = i / max(graons, 1); k = mescla(a, b, min(1, t * 1.25)); g.posa(g.nom('d_'), caixa((0, -0.8 - 0.9 * i, (z0 + z1) / 2), (ample, 0.8, (z0 - z1) / 2 + 0.9), 0.25), k, w=0.42 if i < 3 else 0, emet=0.75, res=0.35, pell=lambda V, N, k=k, t=t: ((hexa(k) + (hexa(b) - hexa(k)) * (st(0, -15, V[:, 2]) if not graons else 0 * V[:, 2])[:, None]) * (1 + 0.22 * soroll3(V * (0.22, 0.4, 0.3), 3 + i))[:, None]) + (0 if c is None else hexa(c) * (0.30 * st(-18, -2, V[:, 2]) * (1 - np.abs(V[:, 0]) / (ample + 3)))[:, None]))
 
@@ -36,7 +36,8 @@ def espelma(g, p, h=2.6, r=0.62, c=('#3fd2ff', '#a8f2ff', '#ffffff'), cera='#d9d
 
 def porta_cripta():
     """Arc de pedra amb una calavera a la clau: és la porta d'un panteó."""
-    g = Peca(PAL['cripta'], 5); dins(g); llindar(g); brancals(g); dovelles(g); crani(g, 'k', A(0, 28.8, 4.7), rot((1, 0, 0), -26), 0.66, '#cfc4ae', w=0.75, ull='#62eaff')
+    g = Peca(PAL['cripta'], 5); dins(g); llindar(g); brancals(g); dovelles(g); de_cara = Peca.CAP < 40; crani(g, 'k', A(0, 28.0 if de_cara else 28.8, 4.7), rot((1, 0, 0), 6 if de_cara else -26), 0.60 if de_cara else 0.66, '#b9ad95' if de_cara else '#cfc4ae', w=0.75, ull='#62eaff', rug=0.13 if de_cara else 0.07)
+    if de_cara: [g.raya([A(x, y, 40) for x, y in L], 0.3, marge=60) for L in ()]
     [espelma(g, A(x, 2.5, 3.75), h, 0.55) for x, h in ((-13.2, 3.4), (-11.6, 2.2), (12.9, 2.9))]
     return g
 
@@ -165,7 +166,7 @@ def llum(tipus, costat=False, cols=CALID):
         for k, (dx, dy, r, h) in enumerate(L):
             if costat: p = A(1.2 + r * 0.75 + (0.9 if k == 0 else 0), 23.4 - k * 0.3, dx * 1.5); a = A(-1.0, p[1] - 3.4, p[2])
             else: p = o + A(dx, dy, r * 0.62); a = A(p[0] * 0.6, p[1] - 3.2 * h, 0.2)
-            g.posa(g.nom('p_'), tub([a, (a + p) / 2 + A(0, -0.7, 0.3), p + A(0, -0.5, 0)], (r * 0.30, r * 0.26, r * 0.24), k=0.2), '#c9c7a0', w=0.6, res=0.15); g.posa(g.nom('b_'), torn([(0, -0.35 * r), (r * 0.55, -0.32 * r), (r, -0.12 * r), (r * 0.94, 0.18 * r), (r * 0.6, 0.52 * r), (0, 0.66 * r)], p, rot((1, 0, 0), 12)), '#a8d05a', w=0.72, emet=0.45, res=0.15, pell=lambda V, N, p=p, r=r: hexa('#7fae48') + (hexa('#e6f9a0') - hexa('#7fae48')) * np.maximum(st(0.62, 1.0, np.hypot(V[:, 0] - p[0], V[:, 2] - p[2]) / r), st(0.30, 0.36, soroll3(V * 0.9, 5 + k)))[:, None]); g.glow(p, r * 2.6, '#b7f26a', 0.36)
+            g.posa(g.nom('p_'), tub([a, (a + p) / 2 + A(0, -0.7, 0.3), p + A(0, -0.5, 0)], (r * 0.30, r * 0.26, r * 0.24), k=0.2), '#c9c7a0', w=0.6, res=0.15); g.posa(g.nom('b_'), torn([(0, -0.35 * r), (r * 0.55, -0.32 * r), (r, -0.12 * r), (r * 0.94, 0.18 * r), (r * 0.6, 0.52 * r), (0, 0.66 * r)], p, rot((1, 0, 0), 12)), '#86a83e', w=0.72, emet=0.12, res=0.13, pell=lambda V, N, p=p, r=r: hexa('#5f8436') + (hexa('#ecfbb0') - hexa('#5f8436')) * np.maximum(0.55 * st(0.80, 1.0, np.hypot(V[:, 0] - p[0], V[:, 2] - p[2]) / r), st(0.26, 0.31, soroll3(V * 1.25, 5 + k)))[:, None]); g.glow(p, r * 2.6, '#b7f26a', 0.36)
         g.fanal((A(5, 25, 6) if costat else o + A(0, 1, 6)), '#b7f26a', 0.6, 8)
     elif tipus == 'cristall':
         if costat: o = A(6.6, 19.0, 0); C = ((0, 0, 0, -1.0, 0, 8.2, 1.7), (-1.6, 0.4, 0.4, -0.9, -0.25, 5.6, 1.2), (1.5, 0.5, 0.3, -0.9, 0.3, 5.0, 1.1)); g.posa('ar', aro(o + A(0, 1.2, 0), 1.7, 2.4, 0.5), F, **fe); [g.posa(g.nom('c_'), con(o + A(np.sin(a) * 2.0, 1.4, np.cos(a) * 2.0), (6.6, 23.6, 0), 0.22, 0.22), F, w=0.5, brill=0.3, res=0.12) for a in (0.5, 2.6, 4.7)]
