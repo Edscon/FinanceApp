@@ -10,7 +10,10 @@ def mapa():
     return M
 def figura(n, M):
     # «rata_a» és la rata, amb la postura d'atac de postures.py
-    if n not in M and n.endswith('_a'): m, v = M[n[:-2]]; g = importlib.import_module(m).fes(v); importlib.import_module('postures').POSES[n[:-2]](g); return g
+    if n not in M and n.endswith('_a'):
+        f = importlib.import_module('postures').POSES[n[:-2]]
+        if not f.__code__.co_argcount: return f()
+        m, v = M[n[:-2]]; g = importlib.import_module(m).fes(v); f(g); return g
     m, v = M[n]; return importlib.import_module(m).fes(v)
 if __name__ == '__main__':
     M = mapa(); L = sys.argv[1:]
