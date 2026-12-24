@@ -25,7 +25,7 @@ def pou_(g, rx, rz, h, c0, c1, tipus='pedra', sd=3):
         else: c = c * (1 + 0.5 * (n[:, None] - 0.05))
         return c * (1 + 0.25 * n[:, None])
     # només el que es veu per l'obertura: la resta queda sota el terra
-    t = np.linspace(0, 2 * np.pi, 73)[:-1]; D = np.array([[(np.sin(a) * rx * 1.12 * q, -h, np.cos(a) * rz * 1.12 * q) for a in t] for q in np.linspace(0.02, 1, 30)]); fons = graella(D, tancat_v=True); m = graella(G, tancat_u=True)
+    t = np.linspace(0, 2 * np.pi, 73)[:-1]; D = np.array([[(np.sin(a) * rx * 1.12 * q, -h, np.cos(a) * rz * 1.12 * q) for a in t] for q in np.linspace(0.001, 1, 30)]); fons = graella(D, tancat_v=True); m = graella(G, tancat_u=True)
     for n, M_, q in (('fo', fons, dict(col=c1)), ('pa', m, dict(col=c0, pell=pell))): V = M_.V; z = V[:, 2] - V[:, 1]; dins = (V[:, 0] / rx) ** 2 + (z / rz) ** 2 < 1.13 ** 2; F = M_.F[dins[M_.F].all(1)]; col = q.pop('col'); g.posa(n, Malla(V, F, M_.N, M_.C), col, w=0, emet=1, **q)
 
 def N_(pal, sd, U=58, alt=52, y0=26): return Peca(PAL[pal], sd, U=U, alt=alt, y0=y0)

@@ -14,6 +14,7 @@ PAL = {
     'pou': dict(terra1='#544c68', terra2='#433c54', terra3='#322c40', junt='#0f0c16', fang='#1c1826', fred='#5f5a94', paret1='#6a6280', paret2='#524a66', paret3='#3a344a'),
     'inici': dict(terra1='#565058', terra2='#454048', terra3='#343038', junt='#100d12', fang='#1c191e', fred='#565c78', paret1='#625c68', paret2='#4d4853', paret3='#37333c'),
     'fons': dict(terra1='#3b3e50', terra2='#2f3242', terra3='#232532', junt='#06070c', fang='#10121b', fred='#46558c', paret1='#474b60', paret2='#363a4c', paret3='#262938'),
+    'hort': dict(terra1='#75604a', terra2='#5b4837', terra3='#40322a', junt='#17100c', fang='#2c2119', fred='#6d6488', paret1='#857a6e', paret2='#685e55', paret3='#48403c', molsa='#7c7a3c', molsa2='#59602e', mol=0.70, molp=1.10, molc=0.92),
 }
 
 def cripta():
