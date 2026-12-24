@@ -7,12 +7,12 @@
 export const ARTEFACTES = {
   // --- Armes: ataquen soles ---
   orbes: { name: 'Orbes', desc: 'Dos orbes. Quan t’atures, giren al teu voltant i piquen qui toquen.', up: ['Tres orbes, més forts i més lluny.', 'Quatre orbes, més forts i més lluny.'], q: { n: [2, 3, 4], dmg: [11, 15, 21], r: [36, 42, 48] } },
-  espurna: { name: 'Espurna', desc: 'Llança un llampec a l’enemic més proper.', up: ['Més forta, i salta a dos enemics més.', 'Més forta, i salta a cinc enemics més.'], q: { cd: [1, 0.85, 0.7], dmg: [26, 32, 38], far: [78, 90, 102], salts: [0, 2, 5] } },
+  espurna: { name: 'Llampec', desc: 'Fulmina l’enemic més proper.', up: ['Més fort, i salta a dos enemics més.', 'Més fort, i salta a cinc enemics més.'], q: { cd: [1, 0.85, 0.7], dmg: [26, 32, 38], far: [78, 90, 102], salts: [0, 2, 5] } },
   baldufa: { name: 'Baldufa', desc: 'Surt rodant i va d’un enemic a l’altre.', up: ['Pica més fort i en toca més.', 'Pica més fort i encara en toca més.'], q: { cd: [2.4, 2, 1.6], dmg: [18, 26, 36], salts: [7, 10, 14] } },
   polvora: { name: 'Pólvora', desc: 'Deixa barrils a terra que esclaten quan algú els toca.', up: ['Esclats més grossos i més sovint.', 'Esclats encara més grossos i més sovint.'], q: { cd: [2.6, 2.2, 1.8], dmg: [30, 50, 76], r: [25, 29, 34] } },
   tro: { name: 'Clavada de tro', desc: 'Quan t’atures, una ona pica tot el que tens a prop.', up: ['L’ona arriba més lluny i pica més fort.', 'L’ona arriba molt lluny i atordeix.'], q: { cd: [2.4, 2.2, 2], dmg: [14, 22, 34], r: [50, 60, 72], stun: [0, 0, 0.7] } },
   martell: { name: 'Martell', desc: 'Cops amples que envien els enemics lluny.', up: ['Més ample i més fort.', 'Encara més ample i més fort.'], q: { cd: [1.7, 1.5, 1.3], dmg: [32, 48, 66], r: [23, 27, 32] } },
-  escut: { name: 'Escut d’os', desc: 'Para els trets i, de tant en tant, un cop sencer.', up: ['Es refà abans i pica més.', 'Es refà molt abans i pica més.'], q: { cd: [14, 11, 8], touch: [2, 2.4, 2.8] } },
+  escut: { name: 'Escut d’os', desc: 'Para els trets i, de tant en tant, un cop sencer.', up: ['Es refà abans i pica més.', 'Es refà molt abans i pica més.'], q: { cd: [15, 12, 9], touch: [2, 2.4, 2.8] } },
   tall: { name: 'Tall', desc: 'Una fulla de llum talla el que tens al davant.', up: ['Més ampla i més forta.', 'Encara més ampla i més forta.'], q: { cd: [1.2, 1.05, 0.9], dmg: [14, 19, 24], r: [44, 52, 60], ang: [0.84, 0.96, 1.12] } },
   oli: { name: 'Oli de llàntia', desc: 'Deixa bassals que cremen i fan anar a poc a poc.', up: ['Bassals més grossos i més calents.', 'Bassals encara més grossos i més calents.'], q: { cd: [1.5, 1.3, 1.1], dmg: [14, 21, 31], r: [13, 16, 19] } },
   fona: { name: 'Fona', desc: 'Carrega pedres mentre camines. Quan t’atures, surten totes alhora.', up: ['Fins a nou pedres, i més fortes.', 'Fins a tretze pedres, i encara més fortes.'], q: { cd: [0.32, 0.26, 0.2], n: [6, 9, 13], dmg: [18, 25, 34], pierce: [1, 2, 3] } },
@@ -27,7 +27,7 @@ export const ARTEFACTES = {
   bena: { name: 'Bena', tal: true, desc: 'Recuperes mig cor cada 30 segons.', up: ['Cada 20 segons.', 'Cada 13 segons.'], st: { regen: [30, 20, 13] } },
   pedra: { name: 'Pedra d’esmolar', tal: true, desc: 'Fas un 15 % més de mal.', up: ['Un 30 % més de mal.', 'Un 45 % més de mal.'], st: { dmg: [0.15, 0.3, 0.45] } },
   bossa: { name: 'Bossa de cuir', tal: true, desc: 'Les cuques de llum et donen un 15 % més.', up: ['Un 30 % més.', 'Un 45 % més.'], st: { xp: [0.15, 0.3, 0.45] } },
-  pic: { name: 'Pic de miner', tal: true, desc: 'Cada 70 enemics morts, cau un cor o un imant.', up: ['Cada 50 enemics.', 'Cada 35 enemics.'], st: { loot: [70, 50, 35] } },
+  pic: { name: 'Pic de miner', tal: true, desc: 'Cada 110 enemics morts, cau un cor o un imant.', up: ['Cada 80 enemics.', 'Cada 55 enemics.'], st: { loot: [110, 80, 55] } },
   esquitx: { name: 'Esquitx', tal: true, desc: 'Tots els esclats i les ones són un 15 % més amples.', up: ['Un 30 % més amples.', 'Un 45 % més amples.'], st: { area: [0.15, 0.3, 0.45] } },
   ratxa: { name: 'Ratxa', tal: true, desc: 'Cada mort et dona un 1 % de mal, fins al 25 %. Si et toquen, es perd.', up: ['Fins al 45 %.', 'Fins al 70 %.'], st: { heat: [0.25, 0.45, 0.7] } },
   emboscada: { name: 'Emboscada', tal: true, desc: 'El primer cop a cada enemic fa un 50 % més de mal.', up: ['Un 90 % més.', 'Un 140 % més.'], st: { first: [0.5, 0.9, 1.4] } },
@@ -43,10 +43,10 @@ export const RECEPTES = {
   perpetu: { name: 'Moviment perpetu', from: ['molla', 'baldufa'], desc: 'Tres baldufes que no s’aturen mai, i tot ataca un 30 % més de pressa.', q: { n: 3, dmg: 21 }, st: { cad: 0.3 } },
   volca: { name: 'Cor de volcà', from: ['polvora', 'tro'], desc: 'Quan t’atures, plouen bombes de lava al teu voltant.', q: { n: 9, dmg: 72, r: 23, cd: 2.4 } },
   puny: { name: 'Puny de gegant', from: ['guant', 'martell'], desc: 'Un puny de pedra cau on hi ha més enemics.', q: { cd: 1.7, dmg: 98, r: 36 }, st: { touch: 0.6, knock: 1 } },
-  cuirassa: { name: 'Cuirassa viva', from: ['escut', 'espines'], desc: 'Para un cop cada 5 segons i esclata en punxes. Qui et toca rep 140 de mal.', q: { cd: 5, dmg: 130, r: 52, touch: 3.2 }, st: { thorns: 140 } },
-  batec: { name: 'Cor que batega', from: ['cor', 'bena'], desc: 'Quatre cors més. Cada batec pica al voltant, i cada dotze et cura.', q: { cd: 1.15, dmg: 36, r: 56, cura: 12 }, st: { maxHp: 8 } },
+  cuirassa: { name: 'Cuirassa viva', from: ['escut', 'espines'], desc: 'Para un cop cada 6 segons i esclata en punxes. Qui et toca rep 140 de mal.', q: { cd: 6, dmg: 130, r: 52, touch: 3.2 }, st: { thorns: 140 } },
+  batec: { name: 'Cor que batega', from: ['cor', 'bena'], desc: 'Quatre cors més. Cada batec pica al voltant, i cada setze et cura.', q: { cd: 1.15, dmg: 36, r: 56, cura: 16 }, st: { maxHp: 8 } },
   fil: { name: 'Fil perfecte', from: ['pedra', 'tall'], desc: 'Un tall travessa tota la pantalla. Fas un 45 % més de mal.', q: { cd: 1.3, dmg: 72, ample: 9 }, st: { dmg: 0.45 } },
-  tresor: { name: 'Butxaca sense fons', from: ['bossa', 'pic'], desc: 'Cada cuca de llum que reculls dispara una moneda a un enemic, i val un 60 % més.', q: { dmg: 60, pierce: 3 }, st: { xp: 0.6, loot: 30 } },
+  tresor: { name: 'Butxaca sense fons', from: ['bossa', 'pic'], desc: 'Cada cuca de llum que reculls dispara una moneda a un enemic, i val un 60 % més.', q: { dmg: 50, pierce: 3 }, st: { xp: 0.6, loot: 50 } },
   vendaval: { name: 'Vendaval', from: ['oli', 'fona'], desc: 'Dos remolins corren pel camp i s’enduen tot el que troben.', q: { n: 2, dmg: 46, r: 25 } },
   pluja: { name: 'Pluja d’estels', from: ['esquitx', 'cometa'], desc: 'No paren de caure estels. Tot és un 50 % més ample.', q: { cd: 0.5, dmg: 38, r: 25 }, st: { area: 0.5 } },
   carnisser: { name: 'Carnisser', from: ['ganivet', 'ratxa'], desc: 'Sis ganivets surten i tornen. Rematen qui queda a una tercera part de la vida.', q: { cd: 1.5, n: 6, dmg: 22, remata: 0.34 }, st: { heat: 0.7 } },
@@ -67,7 +67,7 @@ for (const [id, f] of Object.entries(RECEPTES)) {
 
 // El que surt en pujar de nivell quan ja no queden artefactes per triar
 export const EXTRES = {
-  foc: { name: 'Brasa viva', icon: 'polvora', desc: 'Fas un 6 % més de mal fins que s’acabi la nit.' },
+  foc: { name: 'Brasa viva', icon: 'm_repos', desc: 'Fas un 6 % més de mal fins que s’acabi la nit.' },
   cura: { name: 'Un respir', icon: 'heart', desc: 'Recuperes dos cors.' },
   or: { name: 'Un grapat de monedes', icon: 'coin', desc: 'Quinze monedes.' },
 };
@@ -89,7 +89,7 @@ export const FOES = {
   enterramorts: { sprite: 'enterramorts', r: 6.6, hp: 34, spd: 20, mass: 1, xp: 4, ai: 'aixeca', far: 130, avis: 1, cd: 6 },
   banyut: { sprite: 'banyut', scale: 1.32, r: 13, hp: 210, spd: 21, mass: 6, xp: 8, dmg: 2, ai: 'envesteix', far: 105, avis: 0.85, cd: 3.4, corre: 175, elit: true, llum: 12 },
   // Cap final de la primera nit
-  campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 24000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
+  campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 28000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
 };
 
 // La nit, per etapes: una per cada fanal encès. mix: quins enemics surten i amb quin pes.

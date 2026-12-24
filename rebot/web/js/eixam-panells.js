@@ -2,7 +2,7 @@
 // el que portes. Els marcs, els botons i les targetes són els de tot el joc (ui.js).
 import { el, frame, iconEl, button, show, close, hash } from './ui.js';
 import * as A from './audio.js';
-import { T, tr } from './i18n.js';
+import { T, tr, put } from './i18n.js';
 import { ARTEFACTES, RECEPTES, PARELLA, JUNTS, EXTRES } from './eixam-dades.js';
 import { MAX_LVL, SLOTS, isMax, nameOf } from './eixam.js';
 
@@ -79,7 +79,7 @@ function escolta(fn) {
 // Pujada de nivell: tria una targeta. `queden`: quantes tries més vindran darrere
 export function tria({ slots, level, ofertes, queden, onPick }) {
   const body = el('div', 'cos eixam-tria');
-  body.append(el('h2', 'titol', T('Nivell {n}', { n: level })), el('p', 'sub', queden ? T('Tria’n un. Te’n queden {n} més.', { n: queden }) : 'Tria’n un.'));
+  body.append(el('h2', 'titol', T('Nivell {n}', { n: level })), el('p', 'sub', queden > 1 ? T('Tria’n un. Te’n queden {n} més.', { n: queden }) : queden ? 'Tria’n un. Te’n queda un altre.' : 'Tria’n un.'));
   let done = false;
   const armed = performance.now() + 260; // evita triar sense voler si el dit ja era a la pantalla
   const pick = (o, c) => {
@@ -164,7 +164,7 @@ export function fornal({ slots, premi, parelles, onFuse, onSkip }) {
     if (f.own) ic.append(iconEl(f.own, 60));
     else ic.append(iconEl(f.ids[0], 36), iconEl(f.ids[1], 36));
     const tx = el('div', 'tx');
-    tx.append(el('div', 'nom', f.own ? RECEPTES[f.own].name : nameOf({ ids: f.ids }).map(tr).join(' + ')), el('div', 'rar', f.own ? 'Fusió pròpia' : 'Fusió lliure'));
+    tx.append(el('div', 'nom', f.own ? RECEPTES[f.own].name : put(nameOf({ ids: f.ids }).map(tr).join(' + '))), el('div', 'rar', f.own ? 'Fusió pròpia' : 'Fusió lliure'));
     tx.append(el('div', 'desc', f.own ? RECEPTES[f.own].desc : T('Fa el que feien tots dos, un {n} % més fort, i et deixa un lloc lliure.', { n: Math.round((JUNTS - 1) * 100) })));
     cos.append(ic, tx);
   };

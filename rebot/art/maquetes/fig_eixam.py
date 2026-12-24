@@ -102,6 +102,38 @@ def camp(pal='nit', llav=11):
     for i, (x, y) in enumerate(dispers(R, 16, 40)): g.solc(x, y, R.uniform(0, 3.14), R.uniform(8, 22), 900 + i)
     print('mates', n); return g
 
+def porta():
+    """La porta del camp: una reixa de ferro que algú ha deixat oberta, entre dos pilars amb un fanal encès i una campana que no toca ningú."""
+    from fig_sales import PAL as PS
+    from fig_portes import llindar, CALID
+    from fig_guarnits import FE, FE2
+    g = Peca(PS['cripta'], 17, U=56, alt=50, y0=40); R = g.rg; fe = lambda s_=3, w=0.7, res=0.17: dict(w=w, brill=0.35, res=res, pell=taques(FE, FE2, 2.0, 0.24, s_, 0.13)); llindar(g, 10.5)
+    for q in (-1, 1):   # pilars
+        h = 18.0 / 4
+        for i in range(4): e = 0.3 if i % 2 else 0.0; g.bloc(A((12.3 + e / 2) * q, h * (i + 0.5), 0), A(2.75 + e / 2 + R.uniform(-0.1, 0.1), h / 2 - 0.08, 3.0), w=0.8, inc=1.4)
+        g.bloc(A(12.4 * q, 1.3, 0.6), A(3.6, 1.3, 3.8), w=0.8); g.bloc(A(12.3 * q, 18.9, 0), A(3.7, 0.95, 3.9), w=0.8, inc=0.8); g.bloc(A(12.3 * q, 20.3, 0), A(2.6, 0.55, 2.8), w=0.7, inc=0.8)
+        llanterna(g, 'l%d' % (q + 1), A(12.3 * q, 24.6, 0.4), rot((0, 1, 0), 14 * q), 1.08, '#5d5a58', CALID, 0.8, w=0.8, ansa=False)
+    y0 = 13.2; ar = lambda r, a, z=1.6: A(np.sin(a) * r, y0 + np.cos(a) * r, z); lim = np.radians(88)
+    for r, k in ((10.3, 0.62), (8.3, 0.5)): g.posa(g.nom('a_'), tubm(np.array([ar(r, t) for t in np.linspace(-lim, lim, 44)]), k, 9), FE, **fe(int(r)))
+    for i, t in enumerate(np.radians(np.linspace(-80, 80, 15))):
+        g.posa(g.nom('b_'), con(ar(8.3, t), ar(10.3, t), 0.3, 0.3), FE, **fe(5, 0.5, 0.14))
+        if i % 2 == 1 and abs(t) < 1.25: d = ar(1, t, 0) - A(0, y0, 0); g.posa(g.nom('p_'), U(con(ar(10.3, t), ar(12.0, t), 0.34, 0.34), con(ar(11.7, t), ar(12.5, t), 0.35, 0.92), con(ar(12.5, t), ar(15.0, t), 0.92, 0.04), k=0.12), FE, **fe(i, 0.65, 0.15))
+    for q in (-1, 1):   # els batents, oberts cap enfora
+        a = np.radians(66 if q < 0 else 74); d = A(np.cos(a) * -q, 0, np.sin(a)); o = A(9.0 * q, 0, 2.2); pt = lambda s_, y: o + d * s_ + A(0, y, 0); dalt = lambda s_: 12.6 + 7.0 * np.sqrt(max(0, 1 - (1 - s_ / 8.4) ** 2))
+        for i, s_ in enumerate(np.linspace(0.3, 8.4, 6)): y1 = dalt(s_); gx = 0.5 if i in (0, 5) else 0.36; g.posa(g.nom('v_'), U(con(pt(s_, 0.9), pt(s_, y1), gx, gx), con(pt(s_, y1), pt(s_, y1 + 0.7), gx, 0.8), con(pt(s_, y1 + 0.7), pt(s_, y1 + 2.5), 0.8, 0.04), k=0.1), FE, **fe(i + 7, 0.66, 0.16))
+        for y in (2.0, 7.6, 12.2): g.posa(g.nom('h_'), con(pt(0.1, y), pt(8.6, y), 0.42, 0.42), FE, **fe(int(y) + 3, 0.62, 0.16))
+        for s0 in (2.0, 5.2, 7.4): g.posa(g.nom('c_'), anella(pt(s0, 9.9), 1.35 if s0 < 7 else 0.8, 0.24, np.cross(d, A(0, 1, 0))), FE, **fe(4, 0.5, 0.14))
+    # campana petita, amb verdet, penjada de la clau de l'arc
+    c = A(0.2, 15.9, 1.7); T = rot((0, 0, 1), 7); g.posa('an', anella(A(0, 20.9, 1.7), 0.85, 0.24, A(1, 0, 0.2)), FE, w=0.5, brill=0.3); g.posa('ca', torn([(0, 0.4), (2.2, 0.3), (2.75, 0), (2.8, 0.45), (2.15, 1.4), (1.75, 2.8), (1.35, 3.8), (0.6, 4.3), (0, 4.35)], c, T), '#a07c3e', w=0.78, brill=0.5, res=0.16, pell=taques('#a98444', '#5d8272', 1.6, 0.22, 6, 0.13)); g.posa('ba', esfera(c + T @ A(0.5, -0.45, 0.4), 0.72), '#6d5a3c', w=0.55, brill=0.4, res=0.14)
+    # l'esbarzer que puja pel pilar de la dreta, i herba als peus
+    for P_, r in ((((16.6, 0, 3.4), (14.6, 4.5, 3.9), (11.0, 8.0, 3.7), (12.8, 12.5, 3.6), (15.0, 16.0, 3.4), (13.0, 19.8, 4.3)), 0.42), (((9.6, 0, 3.6), (12.6, 3.8, 4.0), (15.6, 8.4, 3.4), (13.8, 11.0, 3.6)), 0.34)):
+        C = corba([A(*v) for v in P_], pas=9); g.posa(g.nom('e_'), tubm(C, np.linspace(r, 0.12, len(C)), 7), '#4a3a30', w=0.55, res=0.14)
+        for j in range(4, len(C) - 1, 4): s_ = 1 if j % 8 else -1; v = C[j]; fulla(g, g.nom('f_'), [v, v + A(0.9 * s_, 0.5, 0.7), v + A(1.9 * s_, 0.0, 0.9)], 0.8, ('#6b7a3c', '#7d5a34', '#53632f')[j % 3], (0, 0.5, 1), nervi=0, w=0.42)
+    for x, z, n, H in ((-16.2, 3.0, 6, 5.0), (-9.6, 4.4, 5, 3.4), (16.8, 3.6, 5, 3.8), (9.0, 4.6, 4, 2.8)):
+        for j in range(n): t = (j - (n - 1) / 2) * 0.34 + R.uniform(-0.1, 0.1); e = A(x + (j - (n - 1) / 2) * 0.7, 0, z + R.uniform(-0.5, 0.5)); l = H * R.uniform(0.65, 1.1); g.posa(g.nom('g_'), tubm(corba([e, e + A(np.sin(t) * l * 0.3, l * 0.6, 0.3), e + A(np.sin(t) * l, l * 0.95, 0.9)], pas=4), np.r_[np.linspace(0.55, 0.42, 4), np.linspace(0.36, 0.04, 5)], 5), ('#6f8250', '#566a45', '#45573a')[j % 3], w=0.36, res=0.14)
+    for x, y, z in ((-17.6, 12.0, 4.0), (-6.4, 9.0, 11.0), (6.0, 4.6, 12.0), (17.4, 21.6, 4.0), (-8.4, 26.4, 4.0)): g.posa(g.nom('u_'), esfera(A(x, y, z), 0.34), '#d9fff0', w=0, emet=1, res=0.12); g.glow(A(x, y, z), 1.9, '#8dffd0', 0.75)   # cuques de llum
+    return g
+
 FA = dict(camp_nit=lambda: camp('nit', 11))
 def fes(v): return FA[v]()
 NOMS = {'camp_nit': 'camp_nit'}

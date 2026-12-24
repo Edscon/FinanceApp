@@ -500,14 +500,24 @@ function fanal(E, l) {
 }
 
 // A sobre de cada fanal apagat, el que dona i quants enemics li falten. Va per damunt de tot.
+// Si el que hi ha en un punt del camp es veu a la pantalla. Si no, una fletxa a la vora diu cap a on és.
+function esVeu(E, gx, gy) {
+  const { cv, u } = E.v;
+  const x = (gx - E.cam.x) * E.S + E.ox;
+  const y = (gy - E.cam.y) * E.S + E.oy;
+  return x > 6 * u && x < cv.width - 6 * u && y > 66 * u && y < cv.height - 30 * u;
+}
+
 function plaques(E) {
-  const { ctx } = E.v;
+  const { ctx, cv, u } = E.v;
+  const { cam, S } = E;
   for (const l of E.s.lamps) {
-    if (l.lit || Math.abs(l.x - E.cam.x) > E.w + 24 || Math.abs(l.y - 40 - E.cam.y) > E.h + 40) continue;
+    if (l.lit || !esVeu(E, l.x, l.y - 20)) continue;
     const n = String(Math.max(1, Math.ceil(l.need - l.fill)));
-    const y = l.y - 66 + (ACC.calm ? 0 : Math.sin(E.time * 2.4 + l.id) * 1.4);
     const w = 23 + n.length * 6;
-    const x = l.x - w / 2;
+    // Sempre sencera dins de la pantalla i per sota del marcador
+    const x = clamp(l.x - w / 2, cam.x + (6 * u - E.ox) / S, cam.x + (cv.width - 6 * u - E.ox) / S - w);
+    const y = Math.max(l.y - 66 + (ACC.calm ? 0 : Math.sin(E.time * 2.4 + l.id) * 1.4), cam.y + (62 * u - E.oy) / S + 8);
     ctx.beginPath();
     ctx.roundRect(x, y - 8, w, 16, 8);
     ctx.fillStyle = 'rgba(20,18,26,0.88)';
@@ -1180,9 +1190,9 @@ function fletxes(E) {
   for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
   if (s.boss) L.push([s.boss.x, s.boss.y - 20, 'skull', '#ff7a5a']);
   for (const [gx, gy, dibuix, color] of L) {
+    if (esVeu(E, gx, gy)) continue;
     const x = (gx - cam.x) * S + E.ox;
     const y = (gy - cam.y) * S + E.oy;
-    if (x > 6 * u && x < cv.width - 6 * u && y > 66 * u && y < cv.height - 30 * u) continue;
     const cx = E.ox;
     const cy = E.oy;
     const dx = x - cx;

@@ -3,7 +3,7 @@
 // l'alçada que toqui.
 import { withAlpha, glow, noise1 } from './ink.js';
 import { drawSprite, sprite, llumDe, SPRITES } from './art.js';
-import { posa, carrega, quanArribi } from './imatges.js';
+import { posa, carrega, quanArribi, imatge, hiEs } from './imatges.js';
 import { HEROES, ENEMIES } from './data.js';
 import { THEMES } from './scene.js';
 import { DUNGEONS } from './run.js';
@@ -29,12 +29,15 @@ export function layout(v) {
 }
 
 // La porta de cada calabós
-const PORTA = { baixada: 'inici_cripta', torre: 'inici_torre', vetlla: 'inici_vetlla', pou: 'inici_pou', mina: 'inici_mina', vila: 'inici_vila', eixam: 'inici_vetlla' };
+const PORTA = { baixada: 'inici_cripta', torre: 'inici_torre', vetlla: 'inici_vetlla', pou: 'inici_pou', mina: 'inici_mina', vila: 'inici_vila', eixam: 'inici_eixam' };
+// El que es veu per la reixa de l'Eixam: el camp, un fanal encès i qui hi ronda
+const CAMP = ['camp_nit', 'fanal_ences', 'rata', 'calavera'];
+const dinsDe = (d) => (d.swarm ? CAMP : []);
 // La claror de la porta diu la dificultat triada; a la normal, és la del lloc
 const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
 const claror = (i, level = 0) => DOOR[level] || THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent;
 // Les imatges que cal tenir per ensenyar l'escena
-export const imatgesInici = (save) => ['icones', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], 'cofre_fusta', ...save.heroes.map((id) => HEROES[id].sprite)];
+export const imatgesInici = (save) => ['icones', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', ...save.heroes.map((id) => HEROES[id].sprite)];
 
 // La porta i el que s'hi veu a dins: el buit fosc i la claror. L'origen és als peus de l'heroi, al mig.
 function porta(c, i, color, a = 1) {
@@ -46,12 +49,54 @@ function porta(c, i, color, a = 1) {
   c.lineTo(33, -30);
   c.closePath();
   c.fill();
-  c.save();
-  c.globalCompositeOperation = 'lighter';
-  glow(c, 0, -44, 56, color, 0.8 * a);
-  glow(c, 0, -40, 30, color, 0.55 * a);
-  c.restore();
+  if (DUNGEONS[i].swarm) camp(c, color, a);
+  else {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    glow(c, 0, -44, 56, color, 0.8 * a);
+    glow(c, 0, -40, 30, color, 0.55 * a);
+    c.restore();
+  }
   posa(c, PORTA[DUNGEONS[i].id]);
+}
+
+// El camp de l'Eixam, vist des de la porta: l'herba que s'allunya, un fanal encès al mig i els que hi ronden, a contrallum
+function camp(c, color, a) {
+  c.save();
+  c.clip();
+  let g = c.createLinearGradient(0, -118, 0, -66);
+  g.addColorStop(0, '#0a0f14');
+  g.addColorStop(1, '#1d2b31');
+  c.fillStyle = g;
+  c.fillRect(-34, -120, 68, 92);
+  const im = imatge('camp_nit');
+  if (im) {
+    c.save();
+    c.translate(0, -70);
+    c.scale(0.5, 0.24);
+    for (let x = -1; x < 1; x++) c.drawImage(im, x * 256, 0, 256, 256);
+    c.restore();
+  }
+  // La fosca cau per lluny i pels costats
+  g = c.createLinearGradient(0, -74, 0, -34);
+  g.addColorStop(0, 'rgba(14,20,26,0.95)');
+  g.addColorStop(1, 'rgba(14,20,26,0)');
+  c.fillStyle = g;
+  c.fillRect(-34, -74, 68, 40);
+  c.globalCompositeOperation = 'lighter';
+  glow(c, 2, -72, 46, color, 0.55 * a);
+  c.globalCompositeOperation = 'source-over';
+  const qui = (n, x, y, m, flip) => drawSprite(c, n, x, y, { scale: m, flip, res: 6, tint: '#0b0d12', tintA: 0.72 });
+  qui('rata', -17, -53, 0.42, false);
+  qui('calavera', 18, -56, 0.38, true);
+  if (hiEs('fanal_ences')) drawSprite(c, 'fanal_ences', 2, -46, { scale: 0.98, res: 8 });
+  c.globalCompositeOperation = 'lighter';
+  glow(c, 2, -76, 17, color, 0.6 * a);
+  glow(c, 2, -47, 20, color, 0.22 * a);
+  c.globalCompositeOperation = 'source-over';
+  qui('rata', -21, -36, 0.7, false);
+  qui('rata', 22, -33, 0.78, true);
+  c.restore();
 }
 
 // El que no es mou: la paret, la porta i el terra, que es perden en la fosca cap amunt i cap avall
@@ -108,7 +153,7 @@ function lantern(ctx, x, y, time, i) {
 // Quan arriba un dibuix que faltava, l'escena es torna a muntar
 let arribades = 0;
 quanArribi((nom) => {
-  if (nom.startsWith('inici_')) arribades++;
+  if (nom.startsWith('inici_') || CAMP.includes(nom)) arribades++;
 });
 
 // L'escena sencera. g.home = { save, chest: hi ha cofres per obrir }; g.exiting: l'heroi ja se'n va cap a la porta
@@ -275,5 +320,5 @@ export function paintCard(cv, i, closed) {
     }
   };
   pinta();
-  carrega(['inici_fons', PORTA[d.id], ...(cap ? [SPRITES[cap].img] : [])]).then(pinta);
+  carrega(['inici_fons', PORTA[d.id], ...dinsDe(d), ...(cap ? [SPRITES[cap].img] : [])]).then(pinta);
 }

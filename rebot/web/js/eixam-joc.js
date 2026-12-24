@@ -130,7 +130,7 @@ export function pausa() {
   UI.settings({
     run: true,
     opts: E.save.opts,
-    note: [put(`${h.name}.`), 'Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.'],
+    note: [put(`${h.name}.`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
     relics: E.s.slots.flatMap((a) => a.ids),
     relicsName: 'Artefactes',
     onRelics: () => PANELL.llista({ slots: E.s.slots, onClose: () => { E.pausat = false; pausa(); } }),

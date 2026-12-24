@@ -973,7 +973,7 @@ function flying(s, dt) {
 
 // Com de dura és la nit ara mateix: puja sobretot amb cada fanal, i una mica amb el temps
 export const pressure = (s) => 0.7 * s.lit + s.t / 150;
-const hpAt = (p) => 1 + 0.3 * p + 0.15 * p * p;
+const hpAt = (p) => 1 + 0.32 * p + 0.17 * p * p;
 
 function spawn(s, type, x, y, o = {}) {
   if (s.foes.length >= R.max && !o.force) return null;
@@ -983,7 +983,7 @@ function spawn(s, type, x, y, o = {}) {
   const hp = d.hp * hpk;
   const e = {
     id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
-    fast: 0.92 + s.rnd() * 0.16 + Math.min(0.5, 0.05 * p), face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
+    fast: 0.92 + s.rnd() * 0.16 + Math.min(0.6, 0.065 * p), face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
     stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: new Float32Array(8), boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
   };
   if (o.kick) {
@@ -1035,7 +1035,7 @@ function director(s, dt) {
     flock(s, 6 + Math.floor(p * 1.1));
   }
   if (s.lit > 0 && !s.boss && (c.elite -= dt) <= 0) {
-    c.elite = 56;
+    c.elite = 50;
     const [x, y] = edge(s, 26);
     const e = spawn(s, 'banyut', x, y, { force: true });
     if (e) s.events.push({ t: 'elit', id: e.id });
