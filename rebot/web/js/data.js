@@ -29,8 +29,8 @@ export const HEROES = {
     // keep: part de la velocitat del gir que es conserva. pierce: enemics que travessa després de cada gir
     alt: { name: 'Gir fantasma', tap: 'Toca on vulguis anar', desc: 'Després de cada gir travesses l’enemic següent, però el gir conserva menys velocitat.', keep: 0.8, pierce: 1 },
     perks: [
-      { name: 'Ratxa', desc: 'Cada rebot suma un 3 % més de mal.', add: { comboStep: 0.03 } },
-      { name: 'Cames lleugeres', desc: 'Surt un 6 % més ràpid.', mul: { speed: 1.06 } },
+      { name: 'Ratxa', desc: 'Cada rebot suma un 5 % més de mal.', add: { comboStep: 0.05 } },
+      { name: 'Cames lleugeres', desc: 'Surt un 10 % més ràpid.', mul: { speed: 1.1 } },
     ],
   },
   arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 13, speed: 1, cost: 150, trail: '#cfc8e4', skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1, shield: 1 } }, desc: 'Travessa el primer enemic que toca. El primer cop de cada sala no li fa mal.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.',
@@ -49,15 +49,15 @@ export const HEROES = {
   },
   roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 6, atk: 9, speed: 0.9, quake: 0.4, quakeR: 32, cost: 250, trail: '#d8d2c6', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.2, bonk: 1.5 } }, desc: 'Lent i pesant. Empeny fort i estampar fa més mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.',
     ranks: [
-      { desc: 'El terratrèmol fa el 50 % de l’atac i arriba més lluny.', now: 'El terratrèmol fa el 50 % de l’atac.', quake: 0.5, quakeR: 34 },
-      { desc: 'El terratrèmol fa el 60 % i arriba més lluny.', now: 'El terratrèmol fa el 60 % de l’atac.', quake: 0.6, quakeR: 36 },
-      { desc: 'El terratrèmol fa el 70 % i atordeix un torn.', now: 'El terratrèmol fa el 70 % de l’atac i atordeix un torn.', quake: 0.7, quakeR: 38, stun: 1 },
+      { desc: 'El terratrèmol fa el 45 % de l’atac i arriba més lluny.', now: 'El terratrèmol fa el 45 % de l’atac.', quake: 0.45, quakeR: 34 },
+      { desc: 'El terratrèmol fa el 50 % i arriba més lluny.', now: 'El terratrèmol fa el 50 % de l’atac.', quake: 0.5, quakeR: 36 },
+      { desc: 'El terratrèmol fa el 60 % i atordeix un torn.', now: 'El terratrèmol fa el 60 % de l’atac i atordeix un torn.', quake: 0.6, quakeR: 38, stun: 1 },
     ],
     // quake: part del mal del terratrèmol que queda
     alt: { name: 'Rèplica', tap: 'Toca per fer tremolar el terra', desc: 'El terratrèmol no t’atura, però fa la meitat de mal.', quake: 0.5 },
     perks: [
       { name: 'Espatlla', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
-      { name: 'Cop de mall', desc: 'Estampar fa un 30 % més de mal.', mul: { bonk: 1.3 } },
+      { name: 'Cop de mall', desc: 'Estampar fa un 15 % més de mal.', mul: { bonk: 1.15 } },
     ],
   },
   // blast: part de l'atac que fa cada flama en esclatar (com més rebots, més fort). blastR: fins on arriba.
@@ -65,7 +65,7 @@ export const HEROES = {
     ranks: [
       { desc: 'La flama esclata amb el 100 % de l’atac i arriba més lluny.', now: 'La flama fa el 100 % de l’atac.', blast: 1, blastR: 33 },
       { desc: 'Dues flames per llançament.', now: 'Dues flames per llançament, amb el 100 % de l’atac.', blast: 1, blastR: 33, uses: 2 },
-      { desc: 'Les flames fan el 120 % i atordeixen un torn.', now: 'Dues flames per llançament: fan el 120 % de l’atac i atordeixen un torn.', blast: 1.2, blastR: 36, uses: 2, stun: 1 },
+      { desc: 'Les flames fan el 120 % i arriben més lluny.', now: 'Dues flames per llançament, amb el 120 % de l’atac.', blast: 1.2, blastR: 36, uses: 2 },
     ],
     // blast: part de la força de la flama que queda
     alt: { name: 'Guspira', tap: 'Toca per fer esclatar una flama', desc: 'La flama esclata a l’acte, sense esperar que t’aturis, amb un 30 % menys de força.', blast: 0.7 },
@@ -78,8 +78,8 @@ export const HEROES = {
   pescallunes: { name: 'Pescallunes', sprite: 'pescallunes', ball: 'pescallunes_bola', r: 6, hp: 4, atk: 9, speed: 1, pullR: 56, pull: 0.75, cost: 450, trail: '#c9d2ff', skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', desc: 'Fràgil. Aplega els enemics perquè xoquin entre ells.', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.',
     ranks: [
       { desc: 'L’estrebada arriba més lluny i fa el 30 % de l’atac.', now: 'L’estrebada fa el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3 },
-      { desc: 'L’estrebada atordeix un torn.', now: 'L’estrebada fa el 30 % de l’atac i atordeix un torn.', pullR: 62, pull: 0.85, yank: 0.3, stun: 1 },
-      { desc: 'Dues estrebades per llançament, amb el 40 % de l’atac.', now: 'Dues estrebades per llançament: fan el 40 % de l’atac i atordeixen un torn.', pullR: 68, pull: 0.95, yank: 0.4, stun: 1, uses: 2 },
+      { desc: 'Dues estrebades per llançament.', now: 'Dues estrebades per llançament, amb el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3, uses: 2 },
+      { desc: 'Les estrebades fan el 40 % i arriben més lluny.', now: 'Dues estrebades per llançament, amb el 40 % de l’atac.', pullR: 68, pull: 0.95, yank: 0.4, uses: 2 },
     ],
     // push: empenta de més que reben els enemics, en unitats de sala
     alt: { name: 'Reflux', tap: 'Toca per empènyer els enemics', desc: 'En lloc d’estirar-los, empeny els enemics del voltant cap enfora.', push: 22 },
@@ -90,12 +90,12 @@ export const HEROES = {
   },
   // bare: com és quan ha saltat de l'armadura (mida, velocitat, part del mal i dibuixos). keep: velocitat del salt.
   // hold: cops que aguanta l'armadura plantada. back: velocitat amb què surt, com a mínim, quan la recupera al vol.
-  escuder: { name: 'Escuder', sprite: 'escuder', ball: 'escuder_bola', r: 6.3, hp: 6, atk: 10, speed: 0.95, cost: 550, trail: '#e2c27a', keep: 0.65, hold: 2, back: 0.6, bare: { r: 4.5, speed: 1.2, dmg: 0.8, sprite: 'escuder_sol', ball: 'escuder_sol_bola' }, skill: 'salt', skillName: 'Salt', tap: 'Toca on vulguis saltar', desc: 'Deixa l’armadura plantada i els enemics l’ataquen a ella.', skillDesc: 'Toca en ple vol i salta de l’armadura cap on toques. Per recuperar-la, passa-hi per sobre.',
+  escuder: { name: 'Escuder', sprite: 'escuder', ball: 'escuder_bola', r: 6.3, hp: 6, atk: 11, speed: 0.95, cost: 550, trail: '#e2c27a', keep: 0.65, hold: 2, back: 0.6, bare: { r: 4.5, speed: 1.2, dmg: 0.9, sprite: 'escuder_sol', ball: 'escuder_sol_bola' }, skill: 'salt', skillName: 'Salt', tap: 'Toca on vulguis saltar', desc: 'Deixa l’armadura plantada i els enemics l’ataquen a ella.', skillDesc: 'Toca en ple vol i salta de l’armadura cap on toques. Per recuperar-la, passa-hi per sobre.',
     // slam: part de l'atac que fa l'armadura al voltant en plantar-se i en recuperar-la. stun: torns que atordeix quan cau
     ranks: [
       { desc: 'L’armadura aguanta 3 cops.', now: 'L’armadura aguanta 3 cops.', hold: 3 },
       { desc: 'En plantar-se i en recuperar-la, l’armadura colpeja al voltant amb el 50 % de l’atac.', now: 'L’armadura aguanta 3 cops i, en plantar-se i en recuperar-la, colpeja al voltant (50 % de l’atac).', hold: 3, slam: 0.5, slamR: 28 },
-      { desc: 'Quan cau, l’armadura atordeix un torn els enemics del voltant.', now: 'L’armadura aguanta 3 cops, colpeja al voltant (50 % de l’atac) i, quan cau, atordeix un torn els del voltant.', hold: 3, slam: 0.5, slamR: 28, stun: 1, stunR: 44 },
+      { desc: 'L’armadura aguanta 4 cops, colpeja més fort i, quan cau, atordeix un torn els enemics del voltant.', now: 'L’armadura aguanta 4 cops, colpeja al voltant (60 % de l’atac) i, quan cau, atordeix un torn els del voltant.', hold: 4, slam: 0.6, slamR: 28, stun: 1, stunR: 44 },
     ],
     // walk: fins on camina l'armadura cada torn. part: part de l'atac que fa quan arriba a un enemic
     alt: { name: 'Armadura encantada', tap: 'Toca on vulguis saltar', desc: 'L’armadura ja no atrau els enemics: camina sola cap al més proper i el colpeja.', walk: 46, part: 0.8 },
@@ -105,11 +105,11 @@ export const HEROES = {
     ],
   },
   // letter: part de l'atac que fa la carta a cada enemic que toca, a l'anada i a la tornada (com més rebots, més fort)
-  carter: { name: 'Carter', sprite: 'carter', ball: 'carter_bola', r: 6, hp: 6, atk: 9, speed: 1, letter: 0.5, cost: 650, trail: '#8fb4e8', skill: 'carta', skillName: 'Carta', tap: 'Toca on vulguis enviar la carta', desc: 'Pica de lluny: la carta va i torna.', skillDesc: 'Toca en ple vol i envia una carta cap on toques. Quan t’atures, torna cap a tu i pica tot el que troba.',
+  carter: { name: 'Carter', sprite: 'carter', ball: 'carter_bola', r: 6, hp: 6, atk: 8, speed: 1, letter: 0.5, cost: 650, trail: '#8fb4e8', skill: 'carta', skillName: 'Carta', tap: 'Toca on vulguis enviar la carta', desc: 'Pica de lluny: la carta va i torna.', skillDesc: 'Toca en ple vol i envia una carta cap on toques. Quan t’atures, torna cap a tu i pica tot el que troba.',
     ranks: [
-      { desc: 'La carta fa el 65 % de l’atac.', now: 'La carta fa el 65 % de l’atac.', letter: 0.65 },
-      { desc: 'Dues cartes per llançament.', now: 'Dues cartes per llançament, amb el 65 % de l’atac.', letter: 0.65, uses: 2 },
-      { desc: 'Les cartes fan el 75 % i, en tornar, atordeixen un torn.', now: 'Dues cartes per llançament: fan el 75 % de l’atac i, en tornar, atordeixen un torn.', letter: 0.75, uses: 2, stun: 1 },
+      { desc: 'La carta fa el 60 % de l’atac.', now: 'La carta fa el 60 % de l’atac.', letter: 0.6 },
+      { desc: 'En tornar, la carta atordeix un torn.', now: 'La carta fa el 60 % de l’atac i, en tornar, atordeix un torn.', letter: 0.6, stun: 1 },
+      { desc: 'Dues cartes per llançament.', now: 'Dues cartes per llançament: fan el 60 % de l’atac i, en tornar, atordeixen un torn.', letter: 0.6, uses: 2, stun: 1 },
     ],
     // letter: part de la força de la carta que queda
     alt: { name: 'Correu urgent', tap: 'Toca on vulguis enviar la carta', desc: 'La carta no torna: rebota per la sala fins que t’atures, amb la meitat de força.', letter: 0.5 },

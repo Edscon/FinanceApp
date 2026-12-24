@@ -168,7 +168,7 @@ export const FITES = [
   { id: 'reliquies30', name: 'Col·leccionista', desc: 'Troba 30 relíquies diferents.', goal: 30, prize: 40, of: seenRelics },
   { id: 'reliquies', name: 'Vitrina plena', desc: 'Troba totes les relíquies.', goal: RELICS.length, prize: 80, of: seenRelics },
   { id: 'bestiari', name: 'Coneixes el veïnat', desc: 'Troba tots els enemics del còdex.', goal: BEAST_IDS.length, prize: 40, of: seenBeasts },
-  { id: 'caps', name: 'Tots sis', desc: 'Venç els sis caps de zona.', goal: BOSSES.length, prize: 40, of: (save) => BOSSES.filter((b) => kills(b)(save) > 0).length },
+  { id: 'caps', name: 'Cap per cap', desc: 'Venç tots els caps de zona.', goal: BOSSES.length, prize: 40, of: (save) => BOSSES.filter((b) => kills(b)(save) > 0).length },
   { id: 'herois', name: 'Colla completa', desc: 'Tingues tots els herois.', goal: Object.keys(HEROES).length, prize: 40, of: (save) => save.heroes.length },
   { id: 'nivell10', name: 'Mestre d’ofici', desc: `Puja un heroi al nivell ${HERO_MAX}.`, goal: HERO_MAX, prize: 50, of: (save) => Math.max(1, ...Object.values(save.lvl || {})) },
 ];

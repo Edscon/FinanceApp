@@ -1542,8 +1542,7 @@ test('els rangs milloren l’habilitat de cada heroi', () => {
   };
   assert.equal(quake(0), 0, 'sense rang no hi arriba');
   assert.equal(quake(1), 0, 'al rang 1 encara no');
-  assert.equal(quake(2), Math.round(HEROES.roc.atk * 0.6));
-  assert.equal(quake(3), Math.round(HEROES.roc.atk * 0.7));
+  for (const n of [2, 3]) assert.equal(quake(n), Math.round(HEROES.roc.atk * HEROES.roc.ranks[n - 1].quake));
 });
 
 test('el Cremallot deixa flames que esclaten quan s’atura, més fort com més rebots', () => {
@@ -1648,15 +1647,13 @@ test('el Pescallunes estira els enemics cap a ell; els pesants, menys', () => {
   const light = pull(0, 'rata', 40).vx;
   const heavy = pull(0, 'banyut', 40).vx;
   assert.ok(Math.abs(heavy) < Math.abs(light) * 0.4, `el pesant s’ha de moure menys: ${light} / ${heavy}`);
-  // Rangs: fa mal, atordeix i n'hi ha dues
-  q = pull(1, 'rata', 40);
-  assert.equal(500 - q.e.hp, Math.round(HEROES.pescallunes.atk * 0.3));
-  assert.equal(q.e.stun, 0);
-  q = pull(2, 'rata', 40);
-  assert.ok(q.e.stun > 0);
-  q = pull(3, 'rata', 40);
-  assert.equal(skill(q.s, 0, 0), true);
-  assert.equal(skill(q.s, 0, 0), false);
+  // Rangs: fa mal i, des del segon, n'hi ha dues
+  for (const [rank, twice] of [[1, false], [2, true], [3, true]]) {
+    q = pull(rank, 'rata', 40);
+    assert.equal(500 - q.e.hp, Math.round(HEROES.pescallunes.atk * HEROES.pescallunes.ranks[rank - 1].yank));
+    assert.equal(skill(q.s, 0, 0), twice);
+    assert.equal(skill(q.s, 0, 0), false);
+  }
   // Estirar un enemic per sobre d'un forat el fa caure
   const s = room({ hero: { type: 'pescallunes' }, enemies: [{ type: 'rata', x: 128, y: 120, hp: 500 }], pits: [{ x: 102, y: 120, rx: 14, ry: 12 }] });
   s.hero.y = 120;
@@ -1842,7 +1839,8 @@ test('el Carter envia una carta que travessa tothom, es clava a la paret i, quan
   };
   const ranks = base.ranks;
   assert.deepEqual(send(1), { k: 1, go: Math.round(base.atk * ranks[0].letter), stun: 0 });
-  assert.deepEqual(send(2, 3), { k: 2, go: 2 * Math.round(base.atk * ranks[1].letter), stun: 0 });
+  const r2 = send(2, 3);
+  assert.ok(r2.k === 1 && r2.go === Math.round(base.atk * ranks[1].letter) && r2.stun > 0, `rang 2: ${JSON.stringify(r2)}`);
   const r3 = send(3, 3);
   assert.ok(r3.k === 2 && r3.go === 2 * Math.round(base.atk * ranks[2].letter) && r3.stun > 0, `rang 3: ${JSON.stringify(r3)}`);
   // Correu urgent (variant): no torna, rebota i pot tornar a picar el mateix enemic
