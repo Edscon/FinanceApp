@@ -68,8 +68,8 @@ class Camp(Sala):
             def pell(V_, N, o=o, f0=f0): q = V_ - o; c = f0(q, N); m = st(0.05, 0.22, soroll3(q * 0.16, sd % 89) + 0.35 * soroll3(q * 0.5, 3) - 0.10)[:, None]; return c + (mo - c) * m * 0.7
             s.terra(rugos(placa(V, 1.3, o + A(0, -0.75 + R.uniform(-0.2, 0.35), 0), T, r=0.7), 0.13, 2.6, sd % 83), c1, res=0.42, pell=pell, w=0.42, ta=0.75)
 
-    def pedreta(s, x, y, k, sd):
-        for a, b in s.copies(x, y, 3): R = np.random.default_rng(sd); c = mescla(s.pal['pedra2'], s.pal['pedra1'], R.random()); s.terra(cares(ovoide(lloc(a, b) + A(0, k * 0.35, 0), (k, k * 0.7, k * R.uniform(0.8, 1.2)), rot((0, 1, 0), R.uniform(0, 180))), 1.6, 0.4, sd % 61), c, w=0.40, res=0.22, ta=0.85)
+    def pedreta(s, x, y, k, sd, col=None):
+        for a, b in s.copies(x, y, 3): R = np.random.default_rng(sd); c = mescla(s.pal['pedra2'], s.pal['pedra1'], R.random()) if col is None else col; s.terra(cares(ovoide(lloc(a, b) + A(0, k * 0.35, 0), (k, k * 0.7, k * R.uniform(0.8, 1.2)), rot((0, 1, 0), R.uniform(0, 180))), 1.6, 0.4, sd % 61), c, w=0.40, res=0.22, ta=0.85)
 
     def mata(s, x, y, H, sd):
         """Una mata d'herba."""
@@ -102,6 +102,7 @@ def dispers(R, n, d, mida=L):
 
 PAL_CAMP = dict(
     nit=dict(terra1='#4b524f', terra2='#3e4645', terra3='#2e3639', junt='#0d1316', fang='#333c3b', fred='#4a6a78', molsa='#55633f', molsa2='#414f3b', herba='#75875a', herba2='#566a45', pedra1='#6c7078', pedra2='#545862', pedra3='#3b3f49'),
+    farga=dict(terra1='#544c49', terra2='#463f3e', terra3='#322d2f', junt='#120e10', fang='#3a3232', fred='#6a5a58', molsa='#302a2d', molsa2='#272327', herba='#8a7858', herba2='#665a44', pedra1='#66626c', pedra2='#504d58', pedra3='#383640', carbo='#1f1c22'),
     panta=dict(terra1='#505641', terra2='#414736', terra3='#2f352b', junt='#0e130f', fang='#2e3023', fred='#55776a', molsa='#4d5b37', molsa2='#3c4830', herba='#7f8f58', herba2='#586b40', pedra1='#6b7166', pedra2='#535950', pedra3='#3a403a', aigua1='#34594f', aigua2='#213e3f', aigua3='#9fd0bd'),
 )
 
@@ -113,11 +114,12 @@ def camp(pal='nit', llav=11):
         for j in range(int(R.integers(2, 5))):
             r = R.uniform(5.0, 10.5); u, v = x + np.cos(a) * j * 17 + R.uniform(-3, 3), y + np.sin(a) * j * 14 + R.uniform(-3, 3)
             if max(bs(u + dx, v + dy) for dx, dy in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r))) < -0.03: g.pedra(u, v, r, 100 + i * 10 + j)
-    for i, (x, y) in enumerate(dispers(R, 46, 18)):
+    sec = 'carbo' in g.pal   # a la Farga: terra cremada, bocins de carbó i quatre herbes seques
+    for i, (x, y) in enumerate(dispers(R, 74 if sec else 46, 14 if sec else 18)):
         k = R.uniform(0.6, 1.7)
-        if bs(x, y) < -0.02: g.pedreta(x, y, k, 400 + i)
+        if bs(x, y) < -0.02: g.pedreta(x, y, k, 400 + i, g.pal['carbo'] if sec and i % 5 < 3 else None)
     n = 0
-    for i, (x, y) in enumerate(dispers(R, 300 if aig else 260, 8)):
+    for i, (x, y) in enumerate(dispers(R, 300 if aig else 120 if sec else 260, 8)):
         v = float(g.verd(A(x), A(y))[0]); q = bs(x, y); r1, r2, h1, h2 = R.random(), R.random(), R.uniform(4.6, 7.6), R.uniform(3.2, 5.0)   # l'herba alta és a les vores de la molsa; a dins, curta
         if q > -0.035: continue
         if q > -0.13 and r1 < 0.8: g.mata(x, y, h1 * 1.1, 600 + i); n += 1; continue   # i a la vora de l'aigua, espessa
@@ -163,6 +165,6 @@ def porta():
     for x, y, z in ((-17.6, 12.0, 4.0), (-6.4, 9.0, 11.0), (6.0, 4.6, 12.0), (17.4, 21.6, 4.0), (-8.4, 26.4, 4.0)): g.posa(g.nom('u_'), esfera(A(x, y, z), 0.34), '#d9fff0', w=0, emet=1, res=0.12); g.glow(A(x, y, z), 1.9, '#8dffd0', 0.75)   # cuques de llum
     return g
 
-FA = dict(camp_nit=lambda: camp('nit', 11), camp_panta=lambda: camp('panta', 23))
+FA = dict(camp_nit=lambda: camp('nit', 11), camp_panta=lambda: camp('panta', 23), camp_farga=lambda: camp('farga', 37))
 def fes(v): return FA[v]()
-NOMS = {'camp_nit': 'camp_nit', 'camp_panta': 'camp_panta'}
+NOMS = {'camp_nit': 'camp_nit', 'camp_panta': 'camp_panta', 'camp_farga': 'camp_farga'}

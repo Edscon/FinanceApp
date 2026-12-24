@@ -5,6 +5,7 @@ import { ARTEFACTES, PARELLA, FOES } from '../web/js/eixam-dades.js';
 import { vora } from '../web/js/eixam-camp.js';
 
 const hyp = Math.hypot;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const TAU = Math.PI * 2;
 
 // reflexos: cada quants segons torna a decidir. calma: com de lluny vol tenir els enemics.
@@ -67,6 +68,8 @@ export function think(b) {
 function imminent(s, x, y) {
   for (const m of s.marks) if (m.t > 0 && hyp(m.x - x, m.y - y) < m.r + 6) return true;
   for (const g of s.gasos) if (hyp(g.x - x, g.y - y) < g.r + 2) return true;
+  for (const g of s.brases) if (hyp(g.x - x, g.y - y) < g.r + 1) return true;
+  for (const e of s.foes) if (e.st === 'metxa' && hyp(e.x - x, e.y - y) < FOES[e.type].esclat[0] + 5) return true;
   for (const w of s.waves) if (Math.abs(hyp(w.x - x, w.y - y) - w.r) < 26 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) return true;
   for (const b of s.bolts) for (const q of [0.15, 0.3, 0.45, 0.6]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) return true;
   const c = s.boss;
@@ -100,7 +103,14 @@ function danger(s, x, y, T) {
       if (hyp(e.tx - x, e.ty - y) < d.tela + 2) v += 2.5;
     }
     if (e.cloud && hyp(e.x - x, e.y - y) < e.cloud + 2) v += 3.5;
+    // La Farga: la bomba amb la metxa encesa (si encara hi serà quan peti) i les punxes de l'espinós
+    if (e.st === 'metxa') {
+      if (e.wait < T + 0.35 && hyp(e.x - x, e.y - y) < d.esclat[0] + 6) v += 7;
+    } else if (e.st === 'avis' && d.ai === 'punxes') {
+      if (hyp(e.x - x, e.y - y) < d.punxes[1] * d.punxes[2] + e.r + 4) v += 3;
+    }
   }
+  for (const g of s.brases) if (hyp(g.x - x, g.y - y) < g.r + 2) v += 5;
   for (const g of s.gasos) if (hyp(g.x - x, g.y - y) < g.r + 3) v += 3.5;
   for (const w of s.webs) if (hyp(w.x - x, w.y - y) < w.r + 2) v += 2;
   if (s.arena && hyp(s.arena.x - x, s.arena.y - y) > s.arena.r - 9) v += 4;
@@ -151,6 +161,15 @@ function wish(s, lamp) {
       vx += (-w * (c.y - h.y)) / d;
       vy += (w * (c.x - h.x)) / d;
     }
+  }
+  // El Forjador camina a poc a poc: l'heroi no se'n va lluny, que el que porta no hi arribaria. I roent només s'esquerda
+  // si una bomba li esclata a tocar: quan n'hi ha, encara s'hi acosta més.
+  if (c && FOES[c.type].ai === 'forjador' && c.st !== 'entra') {
+    const d = hyp(c.x - h.x, c.y - h.y) || 1;
+    const bombes = c.roent && s.foes.some((e) => FOES[e.type].esclat && hyp(e.x - c.x, e.y - c.y) < 120);
+    const w = clamp((d - (c.r + (bombes ? 34 : 48))) / 12, bombes ? -1 : 0, 1) * (bombes ? 4 : 3);
+    vx += (w * (c.x - h.x)) / d;
+    vy += (w * (c.y - h.y)) / d;
   }
   if (lamp) {
     // De lluny hi va de dret; a dins del cercle, s'hi mou com vol sense sortir-ne

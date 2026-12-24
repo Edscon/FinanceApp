@@ -3,7 +3,8 @@
 //
 // El camp és una graella de solars. Uns quants solars junts fan un barri (al Cementiri: tombes, bosc, ruïnes, batalla o camí),
 // amb una cosa gran en un d'ells i escenes petites, compostes a mà, als altres. També hi ha solars buits, per poder córrer.
-// Cada nit té el seu lloc, amb cinc barris (vegeu LLOCS): al Pantà, canyar, embarcador, bolets, ídols i arbres negats.
+// Cada nit té el seu lloc, amb cinc barris (vegeu LLOCS): al Pantà, canyar, embarcador, bolets, ídols i arbres negats;
+// a la Farga, obrador, carbonera, ferralla, fosa i martinet.
 
 export const SOLAR = 150;
 
@@ -52,6 +53,25 @@ export const COSES = {
   panta_idol: { a: 15, r: 8, dx: 1, dy: -2, alt: 42, ferm: true, llums: [[-6, -35, 26, '#ff9a3a', 0.5], [0, 2, 42, '#ffb35a', 0.55]], flames: [[-9.8, 0, 1], [-14.1, 3.6, 0.8], [-6.9, 3.6, 0.7], [17.3, -3.4, 1], [15.1, -0.1, 0.8], [0.3, -39.2, 0.9]] },
   panta_bolet_gros: { a: 5, r: 7, dy: -2, alt: 62, ferm: true, llums: [[2, -38, 60, '#b7f26a', 0.6], [0, -4, 34, '#b7f26a', 0.4]] },
   panta_arbre: { a: 9, r: 7, dx: 1, dy: -3, alt: 88, ferm: true, fusta: true, llums: [[-21, -52, 30, '#e6f08a', 0.5], [22, -49, 28, '#e6f08a', 0.45], [12, -34, 30, '#e6f08a', 0.5], [-13, -27, 28, '#e6f08a', 0.45], [20, -3, 18, '#e6f08a', 0.35]] },
+  // La Farga
+  farga_forn: { a: 15, r: 9.5, dx: -5, dy: 1, alt: 50, ferm: true, llums: [[3, 0, 48, '#ff8a3a', 0.6], [-5, -45, 18, '#ff8a3a', 0.3]], flames: [[2.2, 0.4, 1.9]] },
+  farga_martinet: { a: 24, r: 6, dy: 2, alt: 30, ferm: true, fusta: true, llums: [[-21, -7, 30, '#ff8a3a', 0.5]] },
+  farga_carbonera: { a: 16, r: 8.5, dy: 1, alt: 20, ferm: true, llums: [[3, -17, 30, '#ff8a3a', 0.5], [0, -2, 38, '#ff8a3a', 0.3]], flames: [[3.6, -18.4, 0.8]] },
+  farga_ferralla: { a: 16, r: 8, dy: 2, alt: 26, ferm: true },
+  farga_gresol: { a: 15, r: 6.5, dx: 2, dy: 1, alt: 30, ferm: true, llums: [[-9, -13, 34, '#ff8a3a', 0.55], [-9, 0, 30, '#ff8a3a', 0.45], [15, 0, 22, '#ff8a3a', 0.3]], flames: [[-11.6, -0.6, 1.1], [-7.2, 0, 1.3]] },
+  farga_vagoneta: { a: 14, r: 5, dx: 1, alt: 13, ferm: true, fusta: true },
+  farga_teiera: { a: 0, r: 4, dy: -1, alt: 38, ferm: true, llums: [[1, -30, 62, '#ffa24a', 0.7]], flames: [[0.8, -31.6, 1.7]] },
+  farga_enclusa: { a: 2, r: 5.5, dy: -1, alt: 20, ferm: true, llums: [[2, -15, 30, '#ff8a3a', 0.5]] },
+  farga_abeurador: { a: 12, r: 4.5, dy: -2, alt: 10, ferm: true, llums: [[0, -6, 22, '#7fd8ff', 0.22]] },
+  farga_eines: { a: 11, r: 3.5, dy: -1, alt: 30, fusta: true },
+  farga_mola: { a: 4, r: 5, dy: -1, alt: 17, fusta: true },
+  farga_llenya: { a: 13, r: 5, dx: 1, dy: -1, alt: 14, fusta: true },
+  farga_sacs: { a: 11, r: 4.5, dx: 1, dy: -2, alt: 13, fusta: true },
+  farga_lingots: { a: 10, r: 4, dy: -1, alt: 7, ferm: true, llums: [[4, -4, 26, '#ff8a3a', 0.45]] },
+  farga_espases: { a: 1, r: 5.5, dx: -2, dy: -1, alt: 28, fusta: true },
+  roca_brasa: { a: 4, r: 5, dy: -2, alt: 11, ferm: true, llums: [[1, -5, 24, '#ff8a3a', 0.35]] },
+  carbo: { a: 2, r: 5.5, dy: -1, alt: 14, fusta: true, llums: [[0, -3, 18, '#ff8a3a', 0.3]] },
+  armadura: { a: 0, r: 4.5, dy: -1, alt: 30, ferm: true, llums: [[0, -13, 20, '#ff9a3a', 0.35]] },
 };
 
 // Els barris. gran: les escenes amb la cosa gran. petites: les altres. terra: el que hi ha escampat pel terra, que es trepitja.
@@ -183,10 +203,74 @@ const PANTA = {
     ],
   },
 };
+// La Farga: focs que no s'apaguen i la feina a mitges
+const FARGA = {
+  obrador: {
+    to: '#a8785a',
+    terra: ['terra_claus', 'terra_cendra', 'terra_oli', 'terra_petjades', 'terra_carbo'],
+    gran: [[['farga_forn', 4, -14], ['farga_enclusa', -42, 34], ['farga_abeurador', 40, 38]]],
+    petites: [
+      [['farga_enclusa', -6, -8], ['farga_eines', 36, -26], ['farga_abeurador', -30, 28]],
+      [['farga_eines', -4, -18], ['farga_enclusa', 34, 20, 1]],
+      [['farga_abeurador', 0, -6], ['farga_sacs', -40, 26], ['farga_teiera', 44, -24]],
+      [['farga_enclusa', -30, -12], ['farga_enclusa', 28, 14, 1]],
+      [['farga_teiera', 0, -8], ['farga_eines', -38, 22], ['bota', 40, 20]],
+    ],
+  },
+  carbonera: {
+    to: '#8a7a70',
+    terra: ['terra_carbo', 'terra_encenalls', 'terra_cendra', 'terra_carbo', 'terra_petjades'],
+    gran: [[['farga_carbonera', 0, -12], ['farga_llenya', -46, 34], ['farga_sacs', 44, 36]]],
+    petites: [
+      [['farga_llenya', -4, -14], ['farga_sacs', 36, 24]],
+      [['farga_sacs', -34, -16], ['carbo', 6, 2], ['farga_sacs', 38, 20, 1]],
+      [['farga_llenya', -28, 10], ['farga_llenya', 26, -18, 1]],
+      [['carbo', -30, -14], ['farga_llenya', 14, 16], ['carbo', 46, -22]],
+      [['farga_teiera', -2, -6], ['farga_sacs', -40, 24], ['carbo', 38, 18]],
+    ],
+  },
+  ferralla: {
+    to: '#7d8490',
+    terra: ['terra_ferros', 'terra_claus', 'terra_oli', 'terra_ferros', 'terra_petjades'],
+    gran: [[['farga_ferralla', 0, -12], ['farga_espases', -48, 30], ['armadura', 46, 32]]],
+    petites: [
+      [['farga_espases', -30, -14], ['armadura', 4, -22], ['farga_espases', 36, 12, 1]],
+      [['farga_mola', -4, -6], ['farga_espases', 38, 24]],
+      [['armadura', -36, -18], ['armadura', 0, -22], ['armadura', 36, -18], ['farga_mola', -8, 26]],
+      [['farga_espases', -10, -6], ['farga_vagoneta', 30, 26]],
+      [['farga_mola', 28, -14, 1], ['armadura', -30, 18]],
+    ],
+  },
+  fosa: {
+    to: '#b0704a',
+    terra: ['terra_cendra', 'terra_claus', 'terra_carbo', 'terra_cendra', 'terra_oli'],
+    gran: [[['farga_gresol', 0, -12], ['farga_lingots', -46, 32], ['roca_brasa', 48, 28]]],
+    petites: [
+      [['farga_lingots', -8, -10], ['roca_brasa', 36, 22]],
+      [['roca_brasa', -32, -18], ['farga_lingots', 6, 8, 1], ['roca_brasa', 40, -24, 1]],
+      [['farga_teiera', 0, -10], ['farga_lingots', -38, 22], ['farga_sacs', 38, 24]],
+      [['farga_lingots', -30, -10], ['farga_teiera', 8, -22], ['roca_brasa', 36, 18]],
+      [['roca_brasa', -8, 3], ['roca_brasa', 9, 0, 1]],
+    ],
+  },
+  martinet: {
+    to: '#96805e',
+    terra: ['terra_carro', 'terra_claus', 'terra_petjades', 'terra_carbo', 'terra_ferros'],
+    gran: [[['farga_martinet', 0, -10], ['farga_vagoneta', -44, 40], ['farga_teiera', 52, 28]]],
+    petites: [
+      [['farga_vagoneta', 0, -8], ['farga_teiera', 42, 24]],
+      [['farga_vagoneta', -24, -16], ['farga_vagoneta', 26, 12, 1]],
+      [['farga_eines', -6, -14], ['farga_lingots', 34, 22]],
+      [['farga_teiera', -34, -18], ['farga_enclusa', 6, 4], ['farga_teiera', 42, -18]],
+      [['farga_llenya', -6, 2], ['farga_vagoneta', 40, -32]],
+    ],
+  },
+};
 // Els llocs: un per nit, cadascun amb cinc barris. fons: la imatge del terra, que es repeteix. nit: el color de la fosca.
 export const LLOCS = {
   cementiri: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
   panta: { fons: 'camp_panta', base: '#414736', nit: '#6a8a7c', barris: PANTA },
+  farga: { fons: 'camp_farga', base: '#463f3e', nit: '#9a7a6a', barris: FARGA },
 };
 const NOMS = {};
 for (const id in LLOCS) NOMS[id] = Object.keys(LLOCS[id].barris);

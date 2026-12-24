@@ -56,6 +56,10 @@ NIT = dict(
 PANTA = dict(
     panta_canyes=1, panta_nansa=.95, panta_pal=1, panta_passera=1.05, panta_barca=1.2, panta_cabana=1.2, panta_bolet_gros=1.25, panta_bolets=1, panta_tronc=1,
     panta_idol=1.25, panta_totem=1, panta_bol=1, panta_arbre=1.1, panta_soca=1, panta_xarxes=1)
+# La Farga de L'Eixam (fig_farga.py)
+FARGA = dict(
+    farga_forn=1.15, farga_martinet=1.1, farga_carbonera=1.15, farga_ferralla=1.1, farga_gresol=1.1, farga_vagoneta=1, farga_teiera=1, farga_enclusa=1,
+    farga_abeurador=1, farga_eines=1, farga_mola=1, farga_llenya=1, farga_sacs=1, farga_lingots=1, farga_espases=1)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
 
 
@@ -72,7 +76,7 @@ def de(prefix):
 GRUPS = [
     ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
     ('fin', 8, 84, POSTURES),
-    ('fin', 7, 84, {**NIT, **PANTA}),
+    ('fin', 7, 84, {**NIT, **PANTA, **FARGA}),
     ('gran', 17, 86, HEROIS),
     ('fin', 5, 80, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
     ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
@@ -103,7 +107,7 @@ def passa(carpeta, nom, K, e, q):
 
 
 # Terres que es repeteixen (fig_eixam.py): el dibuix sobra M unitats per banda, i allà es fon amb l'altra vora
-CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76)}  # costat, marge i qualitat
+CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76), 'camp_farga': (256, 8, 76)}  # costat, marge i qualitat
 
 
 def camp(nom, L, M, q):

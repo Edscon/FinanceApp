@@ -109,6 +109,25 @@ export const FOES = {
   gripau_vell: { sprite: 'gripau', pista: 'El Gripau vell rauca més lluny:\nenganxa-t’hi o surt de l’anell', name: 'Gripau vell', scale: 1.5, r: 12.5, hp: 250, spd: 23, mass: 6, xp: 8, dmg: 2, salta: true, ai: 'rauca', far: 70, avis: 1.05, cd: 3.6, anell: [30, 62], elit: true, llum: 12 },
   // Cap final del Pantà: no es mou
   flor: { sprite: 'flor', name: 'La Flor del Fang', scale: 1.8, r: 22, hp: 46000, spd: 0, mass: 999, xp: 0, dmg: 2, ai: 'flor', cap: true },
+
+  // --- La Farga ---
+  caliu: { sprite: 'caliu', r: 5.4, hp: 9, spd: 36, mass: 0.8, xp: 1 },
+  // Esclata quan mor, i també quan té l'heroi a tocar i se li acaba la metxa. L'esclat fa mal a tothom: a l'heroi i als altres.
+  // esclat: el radi, el mal que fa als enemics (per la mida que tenen aquella hora de la nit), la metxa quan arriba a l'heroi
+  // i la metxa quan mor.
+  bomba: { sprite: 'bomba', pista: 'La bomba esclata i fa mal a tothom:\nque s’emporti els altres', r: 5.8, hp: 14, spd: 30, mass: 0.9, xp: 2, max: 7, ai: 'bomba', far: 24, esclat: [30, 20, 0.95, 0.55] },
+  // punxes: quantes en dispara al voltant, a quina velocitat i quant duren (no arriben gaire lluny). fora: el dibuix amb les punxes dretes.
+  espinos: { sprite: 'espinos', fora: 'espinos_fora', pista: 'L’espinós dispara punxes curtes al voltant:\nno t’hi quedis a prop', r: 7, hp: 40, spd: 15, mass: 2, xp: 3, max: 6, ai: 'punxes', far: 62, avis: 0.75, cd: 4, torn: 0.9, punxes: [10, 68, 0.85] },
+  // Llança un carbó allà on vas. vol: els segons que tarda a caure. brasa: el radi del foc que deixa i el que dura.
+  braser: { sprite: 'braser', pista: 'El braser llança carbons que deixen foc:\nsurt del cercle i no trepitgis les brases', r: 8, hp: 52, spd: 12, mass: 3, xp: 4, max: 4, ai: 'carbons', far: 118, avis: 0.9, cd: 4.4, torn: 1.4, vol: 1.05, brasa: [14, 4.5] },
+  // Passen volant tots junts. encen: fins on encenen la metxa de les bombes que troben
+  follet: { sprite: 'follet', pista: 'Els follets encenen les bombes\nper on passen: aparta-te’n', r: 5, hp: 8, spd: 64, mass: 0.5, xp: 1, fly: true, encen: 12 },
+  // dues: en dispara una segona tanda al cap d'aquests segons, pels forats de la primera
+  espinos_gros: { sprite: 'espinos', fora: 'espinos_fora', pista: 'L’Espinós gros dispara dues tandes:\nla segona, pels forats de la primera', name: 'Espinós gros', scale: 1.5, r: 12, hp: 280, spd: 19, mass: 6, xp: 8, dmg: 2, ai: 'punxes', far: 76, avis: 0.95, cd: 3.8, punxes: [12, 66, 1.25], dues: 0.5, elit: true, llum: 12 },
+  // Cap final de la Farga. bombes: quantes vegades més de mal li fa una bomba que a un enemic qualsevol.
+  // roent: la part del mal que passa mentre és roent; i, quan una bomba li esclata a tocar, els segons que es queda esquerdat
+  // (sense fer res) i els que triga a tornar-se a escalfar, comptats des de l'esclat.
+  forjador: { sprite: 'forjador', name: 'El Forjador', scale: 1.8, r: 23, hp: 56000, spd: 16, mass: 60, xp: 0, dmg: 2, ai: 'forjador', cap: true, bombes: 2.5, roent: [0.3, 2.6, 5.5] },
 };
 
 // Les nits. Cada una té el seu lloc (vegeu LLOCS a eixam-camp.js), els seus enemics i el seu cap final.
@@ -143,6 +162,20 @@ export const NITS = {
       { mix: { gripau: 6, mosquit: 2, bolet: 1, trito: 1.5, cargol: 1, aranya: 1 }, esbart: 1.3 },
       { mix: { gripau: 6, mosquit: 3, bolet: 1.2, trito: 2, cargol: 1.5, aranya: 1.5 }, esbart: 1.5 },
       { mix: { gripau: 7, mosquit: 2 }, esbart: 1 },
+    ],
+  },
+  farga: {
+    name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents. Al final, el Forjador.',
+    inici: 'Encén els sis fanals abans que el foc et tanqui', final: 'Els sis fanals cremen i el Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…',
+    musica: 'brasa', obre: 'panta', dur: 1.25, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
+    etapes: [
+      { mix: { caliu: 1 } },
+      { mix: { caliu: 6, bomba: 1 }, esbart: 1 },
+      { mix: { caliu: 6, bomba: 1.2, espinos: 1 }, esbart: 1 },
+      { mix: { caliu: 6, bomba: 1.4, espinos: 1, braser: 0.8 }, esbart: 1 },
+      { mix: { caliu: 6, bomba: 1.6, espinos: 1.6, braser: 1.2 }, esbart: 1.3 },
+      { mix: { caliu: 6, bomba: 2, espinos: 2.2, braser: 1.6 }, esbart: 1.5 },
+      { mix: { caliu: 1 }, esbart: 1 }, // amb el Forjador, les úniques bombes són les seves
     ],
   },
 };

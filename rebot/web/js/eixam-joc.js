@@ -242,6 +242,13 @@ const ESCLAT = {
   polvora: ['#ffb35a', 'boom', 1, '#4a3b30'], lava: ['#ff8a3a', 'flama', 0.5, '#3b2a26'], cometa: ['#8cc4ff', 'burst', 0.4, '#6b7788'], pluja: ['#ffd27a', 'burst', 0.3, '#6b6258'],
   puny: ['#e6dfd0', 'slam', 1.8, '#6c7078'], tro: ['#7ddcff', 'quake', 1, '#545862'], martell: ['#f0e6d2', 'bonk', 0.5, '#6c7078'], batec: ['#ff7a7a', 'bump', 0, null],
   escut: ['#a9c0d6', 'block', 0.8, null], cuirassa: ['#cfe0f0', 'spikes', 1, null], fanal: ['#ffcf8a', 'flama', 1.6, null],
+  bomba: ['#ff8a4a', 'boom', 1.5, '#3b2a26'], // la dels enemics de la Farga
+};
+// El que es diu quan ve cada enemic fort: el nom, el seu truc (a partir de la segona vegada) i el so
+const FORTS = {
+  banyut: ['Ve un Banyut', () => (E.apres.xocs < 1 ? 'Si xoca contra una pedra, queda estabornit' : null), 'toll'],
+  gripau_vell: ['Ve un Gripau vell', () => 'Quan rauqui, enganxa-t’hi o fuig lluny', 'croak'],
+  espinos_gros: ['Ve un Espinós gros', () => 'La segona tanda surt pels forats de la primera', 'spikes'],
 };
 
 function passa(ev) {
@@ -257,7 +264,7 @@ function passa(ev) {
       const d = FOES[ev.type];
       E.ratxa = Math.min(24, E.ratxa + 1);
       E.ratxaT = 1.2;
-      if (fx.ghosts.length < 26) FX.ghost(fx, d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: 0.92 * (d.scale || 1) });
+      if (fx.ghosts.length < 26 && !d.esclat) FX.ghost(fx, d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: 0.92 * (d.scale || 1) }); // la bomba no se'n va: peta
       if (fx.parts.length < 220) FX.splat(fx, ev.x, ev.y - 5, ev.elit || ev.boss ? 26 : 5, ev.elit ? 120 : 62);
       A.play('kill', { big: ev.elit || ev.boss, n: Math.floor(E.ratxa / 3) }, 0.065);
       if (ev.elit) {
@@ -284,6 +291,11 @@ function passa(ev) {
       if (ev.by === 'cuirassa') E.punxes.push({ x: ev.x, y: ev.y, r: ev.r, s: RND() * 50, life: 0, max: 0.36 });
       else if (ev.k === 'batec') E.batecs.push({ x: ev.x, y: ev.y, life: 0, max: 0.42 });
       else if (ev.k === 'puny' || ev.k === 'martell') E.esquerdes.push({ x: ev.x, y: ev.y, r: ev.r * (ev.k === 'puny' ? 1.05 : 0.75), s: RND() * 50, life: 0, max: ev.k === 'puny' ? 1.6 : 0.9 });
+      else if (ev.k === 'bomba') {
+        if (E.esquerdes.length < 14) E.esquerdes.push({ x: ev.x, y: ev.y, r: ev.r * 0.62, s: RND() * 50, life: 0, max: 1.3 });
+        if (fx.parts.length < 230) FX.dust(fx, ev.x, ev.y - 6, 7, '#3a3236', ev.r * 2.2);
+        A.buzz(18);
+      }
       FX.shake(fx, sac);
       A.play(so, undefined, 0.11);
       break;
@@ -357,13 +369,17 @@ function passa(ev) {
       break;
     case 'elit': {
       // La primera vegada, el premi; després, el truc (el del Banyut, fins que l'ha fet servir)
-      const truc = ev.type === 'gripau_vell' ? 'Quan rauqui, enganxa-t’hi o fuig lluny' : E.apres.xocs < 1 ? 'Si xoca contra una pedra, queda estabornit' : null;
-      avisa({ text: ev.type === 'gripau_vell' ? 'Ve un Gripau vell' : 'Ve un Banyut', sub: (E.s.elits > 0 && truc) || 'Si el vences, deixa un cofre', icones: ['elite'], dur: E.s.elits > 0 ? 2.4 : 1.9 });
-      A.play(ev.type === 'gripau_vell' ? 'croak' : 'toll');
+      const [text, truc, so] = FORTS[ev.type] || FORTS.banyut;
+      avisa({ text, sub: (E.s.elits > 0 && truc()) || 'Si el vences, deixa un cofre', icones: ['elite'], dur: E.s.elits > 0 ? 2.4 : 1.9 });
+      A.play(so);
       break;
     }
     case 'cap':
-      if (ev.type === 'flor') {
+      if (ev.type === 'forjador') {
+        avisa({ text: FOES.forjador.name, sub: 'Venç-lo i es farà de dia', color: '#ffb48a', dur: 2.6, y: 0.38 });
+        FX.shake(fx, 2);
+        A.play('enclusa');
+      } else if (ev.type === 'flor') {
         avisa({ text: FOES.flor.name, sub: 'No es mou, però no et deixa marxar', color: '#ffb48a', dur: 2.6, y: 0.38 });
         FX.dust(fx, ev.x, ev.y, 16, '#5a4a3a', 90);
         FX.chips(fx, ev.x, ev.y, 10, '#3f5a2c', 110);
@@ -448,6 +464,38 @@ function passa(ev) {
     case 'capfa':
       if (ev.what === 'arrels' || ev.what === 'tija') A.play('roots', undefined, 0.2);
       else if (ev.what === 'espores') A.play('spores', undefined, 0.2);
+      else if (ev.what === 'martell') A.play('cadena', undefined, 0.2);
+      else if (ev.what === 'ferro') A.play('ferralla', undefined, 0.2);
+      else if (ev.what === 'bombes') A.play('lob', undefined, 0.2);
+      break;
+    // ----- La Farga -----
+    case 'metxa':
+      if (fx.parts.length < 200) FX.sparks(fx, ev.x, ev.y - 16, 4, '#ffd98a', 60);
+      A.play('metxa', undefined, 0.12);
+      break;
+    case 'pues':
+      if (ev.elit) FX.shake(fx, 1);
+      A.play('spikes', undefined, 0.15);
+      break;
+    case 'llança':
+      FX.sparks(fx, ev.x, ev.y - 30, 5, '#ffb35a', 70);
+      A.play('lob', undefined, 0.15);
+      break;
+    case 'esquerda':
+      // Una bomba ha esclatat a tocar del Forjador roent: s'esquerda, es refreda i queda aturat
+      FX.shake(fx, 4);
+      E.gel = ACC.calm ? 0 : 0.1;
+      anell(ev.x, ev.y - 14, 12, 90, '#bfe6ff', 0.55, 3.2, true);
+      FX.chips(fx, ev.x, ev.y - 16, 14, '#4a4d58', 140);
+      FX.dust(fx, ev.x, ev.y - 18, 12, '#c9d6de', 70);
+      FX.num(fx, ev.x, ev.y - 64, T('Esquerdat'), PAL.gold, 10);
+      A.play('smash');
+      A.buzz(30);
+      break;
+    case 'roent':
+      anell(ev.x, ev.y - 14, 10, 70, '#ff8a3a', 0.5, 2.8, true);
+      FX.num(fx, ev.x, ev.y - 64, T('Roent'), '#ff9a4a', 9);
+      A.play('flama', undefined, 0.2);
       break;
     case 'obre':
       FX.dust(fx, ev.x, ev.y, 9, '#7a6a58', 50);
@@ -465,7 +513,8 @@ function passa(ev) {
       A.play('dash', undefined, 0.1);
       break;
     case 'fase2':
-      avisa({ text: ev.type === 'flor' ? 'La Flor es desclou' : 'La Campana s’esquerda', dur: 1.6, color: '#ffb48a' });
+      if (ev.type === 'forjador') avisa({ text: 'El Forjador es posa roent', sub: 'Fes-li esclatar una bomba a tocar', dur: 3, color: '#ffb48a' });
+      else avisa({ text: ev.type === 'flor' ? 'La Flor es desclou' : 'La Campana s’esquerda', dur: 1.6, color: '#ffb48a' });
       FX.shake(fx, 4);
       E.gel = 0.12;
       anell(ev.x, ev.y, 10, 140, '#ff9a6a', 0.8, 3.4, true);
@@ -504,6 +553,28 @@ function passa(ev) {
       if (ev.k === 'espora') {
         FX.splat(fx, ev.x, ev.y - 3, 6, 50, null, undefined, '#9bbf4a');
         A.play('spores', undefined, 0.15);
+        break;
+      }
+      if (ev.martell) {
+        // El martell del Forjador: el cop més fort de la nit
+        anell(ev.x, ev.y, ev.r * 0.4, ev.r * 1.5, '#ffb35a', 0.45, 3.6, true);
+        FX.sparks(fx, ev.x, ev.y - 4, 14, '#ffd98a', 170);
+        FX.chips(fx, ev.x, ev.y, 10, '#3b2a26', 130);
+        FX.dust(fx, ev.x, ev.y, 12, '#5a4a44', ev.r * 2.4);
+        FX.shake(fx, 4.2);
+        A.play('enclusa');
+        A.buzz(40);
+        break;
+      }
+      if (ev.k === 'carbo' || ev.k === 'ferro') {
+        const foc = ev.k === 'carbo';
+        anell(ev.x, ev.y, ev.r * 0.4, ev.r * 1.2, foc ? '#ff8a3a' : '#c9d2dc', 0.34, 2, foc);
+        if (fx.parts.length < 200) {
+          if (foc) FX.sparks(fx, ev.x, ev.y - 3, 7, '#ffb35a', 90);
+          else FX.chips(fx, ev.x, ev.y, 5, '#4a4d58', 90);
+          FX.dust(fx, ev.x, ev.y, 4, foc ? '#5a3a30' : '#8f8b96', ev.r * 2);
+        }
+        A.play(foc ? 'flama' : 'clank', undefined, 0.12);
         break;
       }
       anell(ev.x, ev.y, ev.r * 0.4, ev.r * 1.25, ev.small ? '#ff9a6a' : '#ffd9a0', 0.38, ev.small ? 1.8 : 3.2, true);
