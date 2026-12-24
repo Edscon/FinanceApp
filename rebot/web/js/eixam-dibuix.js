@@ -566,8 +566,10 @@ function cuca(tipus, ales, px) {
   cv.width = cv.height = px;
   const c = cv.getContext('2d');
   const color = LLUMS[tipus];
-  c.scale(px / 20, px / 20);
-  c.drawImage(halo(color, 0.3, 0.5), 0, 2.4, 20, 20);
+  // El full fa 26 unitats i té la cua al mig: el resplendor hi cap sencer
+  c.scale(px / 26, px / 26);
+  c.translate(3, 0.6);
+  c.drawImage(halo(color, 0.3, 0.5), -1, 1.4, 22, 22);
   // Ales
   for (const m of [-1, 1]) {
     c.save();
@@ -620,7 +622,7 @@ function llumetes(E) {
   for (const g of s.gems) {
     if (Math.abs(g.x - cam.x) > E.w + 8 || Math.abs(g.y - cam.y) > E.h + 8) continue;
     const t = g.v >= 12 ? 2 : g.v >= 4 ? 1 : 0;
-    const m = [10.5, 13, 16][t];
+    const m = [13.6, 17, 21][t];
     const f = g.x * 1.7 + g.y;
     const bat = ACC.calm ? 1 : Math.sin(time * 26 + f) > 0 ? 1 : 0;
     const im = cuca(t, bat, Math.round((m * S) / 6) * 6);
@@ -632,7 +634,7 @@ function llumetes(E) {
       ctx.rotate(Math.atan2(H.y - g.y, H.x - g.x) + Math.PI / 2);
       ctx.drawImage(im, -m / 2, -m / 2, m, m);
       ctx.restore();
-    } else ctx.drawImage(im, g.x - m / 2, y - m / 2, m, m);
+    } else ctx.drawImage(im, g.x - m / 2, y - m * 0.41, m, m);
   }
 }
 

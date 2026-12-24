@@ -2,6 +2,8 @@
 
 Roguelike de fona i rebots per a Android. Llances l'heroi arrossegant el dit, rebota per la sala i colpeja els enemics. El combat és per torns: després del teu llançament, els enemics fan el que han anunciat.
 
+Hi ha també un altre tipus de joc, encara a prova: **L'Eixam**, sense rebots ni sales. Camines per un camp de nit i els artefactes que portes ataquen sols.
+
 ## Estil visual
 
 Còmic fosc a tinta i pintura: contorn negre i gruixut, colors treballats, ombra pintada i una llum pròpia a cada figura. No és pixel art. Cada personatge, objecte, sala i icona es modela primer en volum i després es passa a tinta (vegeu `art/README.md`); el joc fa servir les imatges que en surten. No hi ha cap pack d'imatges ni cap dibuix d'altres.
@@ -26,6 +28,7 @@ Còmic fosc a tinta i pintura: contorn negre i gruixut, colors treballats, ombra
 | `web/js/inici.js`, `panells.js` | La pantalla d'inici: l'escena amb l'heroi, i els apartats de mapes, cofres, missions, regal i rècords |
 | `web/js/mestria.js` | Mestria: els tres reptes de cada heroi, el recompte durant la partida i la variant de l'habilitat que obren |
 | `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones (totes en una sola imatge) |
+| `web/js/eixam*.js` | L'Eixam, el mode sense rebots: dades (`eixam-dades.js`), regles i simulació sense DOM (`eixam.js`), dibuix (`eixam-dibuix.js`), panells (`eixam-panells.js`) i la partida, que ho lliga tot (`eixam-joc.js`) |
 | `web/js/audio.js`, `sons.js` | So i música sintetitzats amb WebAudio (cap fitxer d'àudio) i quin so toca a cada cosa que passa |
 | `web/js/ui.js` | Els botons de la pantalla d'inici, herois, millores, còdex i ajustos, i els panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
 | `web/js/main.js` | Bucle principal, tacte i connexió entre totes les peces |
@@ -49,6 +52,7 @@ node tools/partida.mjs 30 0.5 1 roc 10                    # el mateix amb el Roc
 node tools/partida.mjs 30 0.5 1 roc 10 variant            # i jugant amb la variant de la seva habilitat
 node tools/caps.mjs 40 0.6 fanaler 6                      # només els combats contra els caps finals: guanyats, torns i vida que costen
 node tools/equilibri.mjs 24 4                             # informe d'equilibri (triga uns 10 minuts)
+node tools/eixam.mjs 12                                   # L'Eixam: 12 nits per heroi amb un jugador automàtic (FILS=4 en paral·lel; REFLEXOS=0.4, un de més lent)
 node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
 tools/regressio.sh                                        # tots els guions de prova, un darrere l'altre (uns 10 minuts)
 node tools/so.cjs                                         # mesura el nivell de cada so i de cada música
@@ -126,6 +130,12 @@ La **Vetlla** és el segon mode: una nit de dotze hores en una sola sala al ras,
 El **Pou** és el tercer mode i no s'acaba mai: trams de quatre sales i un cap (`well: true` a `DUNGEONS`). `wellZones()` (a `web/js/run.js`) hi fa sortir les zones de tots els calabossos, amb la vida i els cops que diu `WELL` segons el tram. En baixar s'ha de signar un pacte per força. Cada tram deixa un cofre (`chestsOf` a `web/js/cofres.js`), i es pot començar des de l'últim que s'ha superat (`startAt`), amb relíquies i or. Mesurat amb el bot: qui comença arriba al tram 2 o 3; amb l'heroi al nivell 10 i totes les millores, entre el 6 i el 16. Per provar-lo: `?calabos=pou&record=4`, i `&avall=si` per començar avall.
 
 La **Mina** és un repte curt: tres sales amb una norma especial que canvia cada dia (`NORMES`, `normaOf()` a `web/js/run.js`), i el premi es tria abans d'entrar. Recorregut: `tools/guions/mina.cjs`.
+
+**L'Eixam** és el mode sense rebots i no comparteix regles amb els altres: `main.js` només hi entra i en surt (`startSwarm()`). L'heroi camina arrossegant el dit i no ataca: ho fan els artefactes. Quan camina, els artefactes el segueixen en filera (`trail()`); quan s'atura, la filera s'enrosca de cop (`whip()`, la fuetada, més forta com més s'ha caminat) i es queden girant al seu voltant. Els enemics deixen cuques de llum; amb prou llum es puja de nivell i es tria un artefacte de tres (`offers()`), que es poden canviar per unes altres pagant monedes (`canvia()`). Hi ha 13 armes i 13 talismans, de tres nivells, i se'n porten sis alhora.
+
+La nit avança encenent sis fanals (`lamps()`): cada enemic que cau al cercle d'un fanal, o mentre l'heroi hi és, l'encén una mica (`LLUM`, quants en calen). Un fanal encès dona un premi i deixa fondre dos artefactes de nivell III en un de sol, que en deixa un lloc lliure (`fuse()`): amb les dotze parelles de `RECEPTES` surt una fusió pròpia, i qualsevol altra parella fa el que feien totes dues, un 50 % més fort. Amb el sisè fanal ve la Campana Vella, i quan cau es fa de dia. La duresa puja sobretot amb els fanals (`pressure()`), i si se'n tarda massa a encendre un, s'acaba encenent sol. La nit es desa quan l'aplicació s'amaga (`desa()` i `repren()`).
+
+Per mesurar-lo, `tools/eixam.mjs` juga nits senceres amb un jugador automàtic (`tools/eixam-bot.mjs`), que només veu el que es veu a la pantalla. A l'adreça: `?mode=eixam&seed=3&arts=orbes:3,tall:2&fusio=fil&temps=200&fanals=3&nivell=12&cap=si&hp=4`. Recorreguts: `tools/guions/eixam.cjs`.
 
 Les **trobades** (`TROBADES` a `web/js/run.js`) són gent que no es vol barallar i proposa un tracte. A cada zona se n'ofereix una porta, i només una, entre la segona sala i l'antepenúltima (`meets()` i `withMeet()`, amb un atzar propi que no mou la resta de la partida); `whoOf()` tria qui hi ha sense repetir ningú fins que han sortit tots. `dealsOf()` diu què proposa cadascú i `strike()` ho fa. L'**Eriçó de les espases** convida a te (cura) o deixa que li arrenquis una de les armes (`ARMES`): és com una relíquia més, però es trenca al cap de quatre combats (`run.arma`, `wearArma()`). La **Dispesera** lloga llits: el racó de palla és de franc i cura del tot, però et buiden la bossa. La **Fornal** puja una relíquia al nivell 2, o en fon dues encara que no hi hagin arribat; se li poden comprar uns quants tractes mentre quedi or, i els que ja no es poden fer s'apaguen (`lostDeal()`). La punteria (`preview().thru`) marca tots els enemics que es travessaran i el mal que rebrà cadascun. Per provar-les: `?sala=trobada&qui=fornal`, `?arma=fletxa`, i `TROBADES=mai node tools/partida.mjs 50 0.6` per comparar amb partides sense tractes. Recorregut: `tools/guions/trobades.cjs`.
 

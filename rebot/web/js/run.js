@@ -181,7 +181,7 @@ export function startAt(run, n) {
 // mods: el mateix que una relíquia (vegeu relics.js)
 export const NORMES = [
   { id: 'fosca', name: 'A les fosques', desc: 'No veus on rebotaràs: la línia de punteria és curtíssima.', mods: { add: { aim: -3 } } },
-  { id: 'eixam', name: 'Eixam', desc: 'El doble d’enemics, amb la meitat de vida.', count: 2, hp: 0.5 },
+  { id: 'eixam', name: 'Multitud', desc: 'El doble d’enemics, amb la meitat de vida.', count: 2, hp: 0.5 },
   { id: 'gel', name: 'Terra gelat', desc: 'Llisques molt més lluny. Vigila on t’atures.', mods: { mul: { decel: 0.42 } } },
   { id: 'cristalls', name: 'Mina de cristall', desc: 'Cristalls pertot, i exploten amb el triple de força.', crystals: 5, hp: 1.25, mods: { mul: { boom: 3 } } },
   { id: 'gegants', name: 'Pocs i durs', desc: 'La meitat d’enemics, amb el doble de vida.', count: 0.5, hp: 2 },

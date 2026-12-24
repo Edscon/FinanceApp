@@ -969,6 +969,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
   transition: transform 0.12s ease;
 }
 .ala > *:not(.marc) { position: relative; }
+.ala > .avis:is(i) { position: absolute; top: calc(var(--u) * 5); right: calc(var(--u) * 14); }
 .ala:active { transform: scale(0.95); }
 .ala.tancat { color: var(--apagat); }
 .ala.actiu { color: var(--esperit); }
@@ -1099,3 +1100,9 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .carta.resultat .dins { display: flex; align-items: center; gap: calc(var(--u) * 12); width: 100%; min-height: calc(var(--u) * 66); }
 .carta.resultat .rar { color: #ff9a5c; }
 .boto.no-pot { opacity: 0.4; pointer-events: none; }
+/* Canviar les targetes per unes altres */
+.boto.canvi { display: flex; align-items: center; gap: calc(var(--u) * 10); margin: 0; padding: calc(var(--u) * 7) calc(var(--u) * 16) calc(var(--u) * 9); font-size: calc(var(--u) * 17); }
+.peu-tria { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); }
+.boto.canvi .preu { min-width: 0; font-size: calc(var(--u) * 18); }
+.boto.canvi .preu b { font-weight: 400; }
+.vel.altres .carta { transition-delay: calc(var(--i, 0) * 70ms); }

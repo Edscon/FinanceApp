@@ -23,13 +23,14 @@ export const actiu = () => !!E;
 
 // ---------- Començar i acabar ----------
 
-// o: { v, save, seed, store: desa, opts: ajustos, onFi(gained, torna): cap al campament, prova: paràmetres de prova }
+// o: { v, save, seed, nit: la que s'ha de reprendre, guarda(text): desa la nit (null, l'esborra), store: desa la progressió,
+//      onOpts: ajustos, onFi(gained, torna): cap al campament, prova: paràmetres de prova }
 export function inicia(o) {
   const { v, save } = o;
   const id = save.hero;
   const m = META.metaOf(save);
   const g = gains(id, META.heroLevel(save, id).level);
-  const s = X.create({
+  const s = o.nit || X.create({
     seed: o.seed ?? Math.floor(RND() * 1e9),
     hero: id,
     hp: HEROES[id].hp + m.hp * 2 + g.hp,
@@ -40,18 +41,30 @@ export function inicia(o) {
     v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
     xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [],
     avis: null, cua: [], pista: '', fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
-    elits: 0, ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0 },
+    ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0 },
   };
   mida(E);
   s.view = [E.w, E.h];
   if (o.prova) prova(o.prova);
   UI.pauseButton(true, pausa);
   A.music('vetlla');
-  avisa({ text: 'L’Eixam', sub: 'Encén els sis fanals abans que et trobin', dur: 2.6, y: 0.3 });
+  if (o.nit) {
+    E.cam.x = s.hero.x;
+    E.cam.y = s.hero.y;
+    E.capHp = s.boss ? s.boss.hp / s.boss.maxHp : 1;
+  } else avisa({ text: 'L’Eixam', sub: 'Encén els sis fanals abans que et trobin', dur: 2.6, y: 0.3 });
   window.addEventListener('keydown', tecla);
   window.addEventListener('keyup', tecla);
+  // Una nit represa comença en pausa, perquè doni temps de tornar-s'hi a posar
+  if (o.nit) pausa();
   return E;
 }
+
+// Desa la nit tal com és ara, per si el sistema tanca l'aplicació
+export function guarda() {
+  if (E && !E.fet && E.o.guarda && E.s.phase === 'joc') E.o.guarda(X.desa(E.s));
+}
+export const repren = (text) => X.repren(text);
 
 export function tanca() {
   if (!E) return;
@@ -92,7 +105,8 @@ function acaba(won, quit = false) {
   E.fet = true;
   const { s, save, o } = E;
   UI.pauseButton(false);
-  const got = META.bankSwarm(save, { won, hero: s.hero.type, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: E.elits });
+  if (o.guarda) o.guarda(null);
+  const got = META.bankSwarm(save, { won, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: s.elits });
   o.store();
   const surt = (again) => {
     tanca();
@@ -120,6 +134,7 @@ const rellotge = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padS
 export function pausa() {
   if (!E || E.fet || UI.isOpen() || E.s.phase !== 'joc') return;
   const h = HEROES[E.s.hero.type];
+  guarda();
   E.pausat = true;
   E.joy = null;
   E.tecles.clear();
@@ -234,9 +249,8 @@ function passa(ev) {
       E.ratxaT = 1.2;
       if (fx.ghosts.length < 26) FX.ghost(fx, d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: 0.92 * (d.scale || 1) });
       if (fx.parts.length < 220) FX.splat(fx, ev.x, ev.y - 5, ev.elit || ev.boss ? 26 : 5, ev.elit ? 120 : 62);
-      A.play('kill', { big: ev.elit || ev.boss, n: E.ratxa / 3 }, 0.065);
+      A.play('kill', { big: ev.elit || ev.boss, n: Math.floor(E.ratxa / 3) }, 0.065);
       if (ev.elit) {
-        E.elits++;
         FX.shake(fx, 2.2);
         A.buzz(30);
         anell(ev.x, ev.y, 6, 46, PAL.gold, 0.5, 2.4, true);
@@ -448,24 +462,35 @@ function panells() {
   }
   if (s.forge) {
     const r = X.claim(s);
-    const premi = r.k === 'cofre' ? { icones: r.got.map((o) => (o.id === 'or' ? 'coin' : o.id)), text: pujats(r.got) } : r.k === 'font' ? { icones: ['font'], text: tr(r.n ? 'La font t’ha curat' : 'Ja tens tota la vida') } : { icones: ['bossa'], text: T('+{n} monedes', { n: r.n }) };
+    const premi = r.k === 'cofre' ? { icones: r.got.map((o) => (o.id === 'or' ? 'coin' : o.id)), text: pujats(r.got) } : r.k === 'font' ? { icones: ['font'], text: r.n ? tr('La font t’ha curat') : T('Ja tens tota la vida: +{n} monedes', { n: r.or }) } : { icones: ['bossa'], text: T('+{n} monedes', { n: r.n }) };
     for (const o of r.got || []) E.pops[o.id] = 1;
     const L = X.fusions(s);
-    if (L.length && !E.auto) {
-      E.joy = null;
-      PANELL.fornal({
-        slots: s.slots, premi, parelles: L,
-        onFuse: (f) => {
-          X.fuse(s, f);
-          E.arrenca = 0;
-        },
-        onSkip: () => (E.arrenca = 0),
-      });
-      return;
+    s.fondre = L.length > 0;
+    E.premi = premi;
+    if (L.length && E.auto) {
+      X.fuse(s, L[0]);
+      s.fondre = false;
     }
-    if (L.length && E.auto) X.fuse(s, L[0]);
-    avisa({ text: T('Fanal {n} de {total}', { n: s.lit, total: FANALS }), sub: premi.text, icones: premi.icones, color: '#ffcf8a', dur: 2.2 });
+    if (!s.fondre) avisa({ text: T('Fanal {n} de {total}', { n: s.lit, total: FANALS }), sub: premi.text, icones: premi.icones, color: '#ffcf8a', dur: 2.2 });
     if (s.lit >= FANALS) avisa({ text: 'Sents una campana…', dur: 1.8, color: '#ffb48a' });
+    guarda();
+  }
+  if (s.fondre) {
+    const surt = () => {
+      s.fondre = false;
+      E.arrenca = 0;
+    };
+    E.joy = null;
+    E.tecles.clear();
+    PANELL.fornal({
+      slots: s.slots, premi: E.premi, parelles: X.fusions(s),
+      onFuse: (f) => {
+        X.fuse(s, f);
+        surt();
+      },
+      onSkip: surt,
+    });
+    return;
   }
   if (s.pending > 0) {
     const L = X.offers(s);
@@ -478,7 +503,15 @@ function panells() {
     E.joy = null;
     E.tecles.clear();
     A.play('pick');
-    PANELL.tria({ slots: s.slots, level: s.level - s.pending + 1, ofertes: L, queden: s.pending - 1, onPick: pren });
+    const obre = (ofertes, rapid) => PANELL.tria({
+      slots: s.slots, level: s.level - s.pending + 1, ofertes, queden: s.pending - 1, onPick: pren, rapid,
+      or: s.gold, preu: X.preuCanvi(s),
+      onCanvi: X.hiHaAltres(s, ofertes) ? () => {
+        const n = X.canvia(s, ofertes);
+        if (n) obre(n, true);
+      } : null,
+    });
+    obre(L);
   }
 }
 

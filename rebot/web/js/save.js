@@ -44,6 +44,29 @@ export function clearRun() {
   } catch (_) { /* res a esborrar */ }
 }
 
+// La nit de l'Eixam a mitges: es desa quan l'aplicació s'amaga, en fer pausa i a cada fanal
+const NIT_KEY = 'rebot.nit.v1';
+
+export function storeNit(text) {
+  try {
+    localStorage.setItem(NIT_KEY, text);
+  } catch (_) { /* sense desat, la nit continua igual */ }
+}
+
+export function loadNit() {
+  try {
+    return localStorage.getItem(NIT_KEY);
+  } catch (_) {
+    return null;
+  }
+}
+
+export function clearNit() {
+  try {
+    localStorage.removeItem(NIT_KEY);
+  } catch (_) { /* res a esborrar */ }
+}
+
 export function wipe() {
   try {
     localStorage.removeItem(KEY);

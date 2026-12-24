@@ -58,6 +58,7 @@ function places(c, mode) {
       tx.lastChild.append(el('b', 'norma', T('Avui: {name}', { name: tr(n.name) })), ` ${tr(n.desc)}`);
     }
     if (open && d.well) tx.append(el('div', 'record', save.rec.pou ? T('Rècord: tram {n}', { n: save.rec.pou }) : 'Un cofre a cada tram.'));
+    if (d.swarm && !save.stats.nits) tx.append(el('div', 'record', 'Mode nou'));
     if (d.swarm && save.rec.eixam) tx.append(el('div', 'record', save.rec.alba ? T('Rècord: s’ha fet de dia en {t}', { t: `${Math.floor(save.rec.alba / 60)}:${String(save.rec.alba % 60).padStart(2, '0')}` }) : T('Rècord: {n} fanals de {total}', { n: save.rec.eixam, total: FANALS })));
     card.append(art, tx);
     if (open) {

@@ -170,6 +170,7 @@ function records() {
     ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => !d.at && save.won[d.id]).length}/${RUN.DUNGEONS.filter((d) => !d.at).length}`]] : []),
     ...(save.rec.pou ? [['Rècord del Pou (trams)', save.rec.pou]] : []),
     ...(save.rec.vetlla ? [['Rècord de la Vetlla (hores)', `${save.rec.vetlla}/${RUN.NIGHT}`]] : []),
+    ...(st.nits > 0 ? [['Nits de l’Eixam acabades', `${st.albes}/${st.nits}`]] : []),
     ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
   ];
 }
@@ -181,6 +182,7 @@ function openSettings() {
     onOpts: setOpt,
     onTutor: () => {
       ses.tutor = true;
+      if (RUN.DUNGEONS[save.dungeon].swarm) META.setDungeon(save, 0); // el tutorial és del mode de rebots
       descend();
     },
     // Canvi d'idioma: es desa, es tradueixen les taules i es torna a pintar el campament i els ajustos
@@ -204,7 +206,10 @@ function openSettings() {
 
 // Pausa, dins la partida
 function openPause() {
-  if (g.mode === 'eixam') return EIXAM.pausa();
+  if (g.mode === 'eixam') {
+    EIXAM.guarda(); // també amb un panell obert
+    return EIXAM.pausa();
+  }
   if (g.mode !== 'run' || UI.isOpen() || busy > 0 || g.exiting || !run || run.over) return;
   const h = HEROES[run.hero];
   paused = true;
@@ -269,7 +274,8 @@ function shotTo(target) {
 // ---------- Partida ----------
 
 // L'Eixam no té sales ni rebots: la partida la porta eixam-joc.js, i aquí només s'hi entra i se'n surt
-function startSwarm(test = false) {
+// nit: la que s'ha de reprendre, si n'hi havia una a mitges
+function startSwarm(test = false, nit = null) {
   ses.first = false;
   UI.hubClose();
   run = null;
@@ -280,6 +286,8 @@ function startSwarm(test = false) {
     save,
     seed: test && q.get('seed') ? +q.get('seed') : undefined,
     prova: test ? q : null,
+    nit,
+    guarda: test ? null : (text) => (text ? SAVE.storeNit(text) : SAVE.clearNit()),
     store: () => {
       COFRES.refresh(save, today(), META.openIds(save));
       SAVE.store(save);
@@ -2291,7 +2299,7 @@ async function boot() {
   // Si es va de dret a la partida (proves), cal tenir-ho tot.
   const splash = document.getElementById('carrega');
   const bar = splash && splash.querySelector('i');
-  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida', 'mode'].some((k) => q.has(k)) || !!SAVE.loadRun();
+  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida', 'mode'].some((k) => q.has(k)) || !!SAVE.loadRun() || !!SAVE.loadNit();
   await carrega(directe ? TOTES : imatgesInici(save), (k) => {
     if (bar) bar.style.transform = `scaleX(${k})`;
   });
@@ -2361,8 +2369,12 @@ async function boot() {
         g.run = null;
       }
     }
-    if (!resumed) {
+    // I el mateix amb una nit de l'Eixam
+    const nit = !resumed && EIXAM.repren(SAVE.loadNit());
+    if (nit) startSwarm(false, nit);
+    else if (!resumed) {
       SAVE.clearRun();
+      SAVE.clearNit();
       openCamp();
     }
   }

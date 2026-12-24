@@ -29,14 +29,19 @@ const FUSED = 3.4;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hyp = Math.hypot;
 function rng(seed) {
-  let a = (seed * 2654435761) >>> 0;
-  return () => {
+  return azar((seed * 2654435761) >>> 0);
+}
+// a: per on va la sèrie (es desa amb la nit, vegeu `desa`)
+function azar(a) {
+  const f = () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  f.on = () => a;
+  return f;
 }
 
 export const needOf = (level) => Math.round(4 + 1.7 * level ** 1.75);
@@ -54,8 +59,8 @@ export function create({ seed = 1, hero = 'fanaler', hp = 6, power = 1, speed = 
     bolts: [], marks: [], waves: [], // el que llancen els enemics
     gems: [], picks: [], jars: [], broken: new Set(), graves: [],
     lamps: [], lit: 0, stageT: 0,
-    level: 1, xp: 0, need: needOf(1), pending: 0, forge: null, chests: 0,
-    kills: 0, gold: 0, hurtN: 0, by: {}, loot: 0,
+    level: 1, xp: 0, need: needOf(1), pending: 0, forge: null, fondre: false, chests: 0,
+    kills: 0, elits: 0, gold: 0, hurtN: 0, by: {}, loot: 0, canvis: 0,
     clock: { spawn: 0, flock: 26, elite: 48, regen: 0, boss: 0, win: 0, turn: 0 },
     boss: null, ids: 1, events: [],
     head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160),
@@ -101,9 +106,10 @@ function stats(s) {
 const owned = (s, id) => s.slots.find((a) => a.ids.includes(id) || (a.own && RECEPTES[a.ids[0]].from.includes(id)));
 
 const isArm = (a) => a.ids.some((id) => !defOf(id).tal);
+const surt = (L, id) => L.some((o) => o.id === id);
 
-// Què es pot triar en pujar de nivell. Cada oferta: { id, lvl } (lvl 1: nou) o { id: 'foc' | 'cura' | 'or', lvl: 0 } (vegeu EXTRES)
-export function offers(s, n = 3) {
+// Tot el que es pot oferir ara mateix, amb el pes de cada cosa
+function possibles(s) {
   const list = [];
   const room = s.slots.length < SLOTS;
   const arms = s.slots.filter(isArm).length;
@@ -119,13 +125,25 @@ export function offers(s, n = 3) {
     if (!a) w *= ARTEFACTES[id].tal ? [0, 0.5, 0.75, 1][Math.min(3, arms)] * (s.slots.length - arms >= 3 ? 0.4 : 1) : arms < 3 ? 1.5 : 1;
     if (w > 0) list.push({ id, lvl: a ? a.lvl + 1 : 1, w });
   }
+  return list;
+}
+
+// Què es pot triar en pujar de nivell. Cada oferta: { id, lvl } (lvl 1: nou) o { id: 'foc' | 'cura' | 'or', lvl: 0 } (vegeu EXTRES).
+// `ara`: les targetes que es volen canviar; no tornen a sortir si n'hi ha prou d'altres.
+export function offers(s, n = 3, ara = []) {
+  const arms = s.slots.filter(isArm).length;
+  const tot = possibles(s);
+  const list = tot.filter((o) => !surt(ara, o.id));
+  const vistes = tot.filter((o) => surt(ara, o.id));
   const out = [];
   const treu = (L) => {
     let k = s.rnd() * L.reduce((t, o) => t + o.w, 0);
     let i = 0;
     while (i < L.length - 1 && (k -= L[i].w) > 0) i++;
-    out.push(L[i]);
-    list.splice(list.indexOf(L[i]), 1);
+    const o = L[i];
+    out.push(o);
+    const Q = list.includes(o) ? list : vistes;
+    Q.splice(Q.indexOf(o), 1);
   };
   // Al començament, sempre hi ha armes per triar: dues la primera vegada, una fins que se'n portin tres
   const armes = arms < 2 ? 2 : arms < 3 ? 1 : 0;
@@ -135,6 +153,7 @@ export function offers(s, n = 3) {
     treu(L);
   }
   while (out.length < n && list.length) treu(list);
+  while (out.length < n && vistes.length) treu(vistes);
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(s.rnd() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
@@ -160,6 +179,17 @@ export function take(s, o) {
     stats(s);
   }
   if (s.pending > 0) s.pending--;
+}
+
+// Canviar les targetes per unes altres costa monedes, i cada vegada una mica més. `ara`: les que hi ha a la taula.
+export const preuCanvi = (s) => 10 + 10 * s.canvis;
+export const hiHaAltres = (s, ara) => possibles(s).some((o) => !surt(ara, o.id));
+export function canvia(s, ara = []) {
+  const n = preuCanvi(s);
+  if (s.gold < n) return null;
+  s.gold -= n;
+  s.canvis++;
+  return offers(s, 3, ara);
 }
 
 // Un cofre puja artefactes a l'atzar, un nivell cadascun. Retorna el que ha pujat.
@@ -312,7 +342,10 @@ function kill(s, e, quiet = false) {
     pick(s, s.rnd() < 0.6 ? 'cor' : 'iman', e.x, e.y);
   }
   if (d.parts) for (let i = 0; i < d.parts[1]; i++) spawn(s, d.parts[0], e.x + (s.rnd() - 0.5) * 10, e.y + (s.rnd() - 0.5) * 10, { kick: 60, hpk: e.hpk });
-  if (d.elit) pick(s, 'cofre', e.x, e.y);
+  if (d.elit) {
+    s.elits++;
+    pick(s, 'cofre', e.x, e.y);
+  }
   if (e.boss) {
     s.boss = null;
     s.clock.win = 2.6;
@@ -716,7 +749,7 @@ const ACTS = {
     });
   },
   perpetu(s, a, q, L, k) {
-    while (s.tops.filter((t) => t.by === 'perpetu').length < q.n) s.tops.push({ x: a.x, y: a.y, left: Infinity, dmg: q.dmg, to: 0, last: [], life: Infinity, by: 'perpetu' });
+    while (s.tops.filter((t) => t.by === 'perpetu').length < q.n) s.tops.push({ x: a.x, y: a.y, left: 1e9, dmg: q.dmg, to: 0, last: [], life: 1e9, by: 'perpetu' });
   },
   volca(s, a, q, L, k, dt) {
     if (s.hero.walk || s.whip) return;
@@ -799,7 +832,7 @@ const ACTS = {
     a.shadeLast = e.id;
     s.events.push({ t: 'ombra', x0: o.fx, y0: o.fy, x1: o.x, y1: o.y });
     // Talla tot el que hi ha pel camí
-    for (const f of s.foes) if (!f.dead && segD(f.x, f.y, [o.fx, o.fy], [o.x, o.y]) < 5 + f.r) hurt(s, f, q.dmg, { by: 'ombra' });
+    for (const f of s.foes) if (!f.dead && segD(f.x, f.y, [o.fx, o.fy], [o.x, o.y]) < 9 + f.r) hurt(s, f, q.dmg, { by: 'ombra' });
   },
 };
 
@@ -973,7 +1006,7 @@ function flying(s, dt) {
 
 // Com de dura és la nit ara mateix: puja sobretot amb cada fanal, i una mica amb el temps
 export const pressure = (s) => 0.7 * s.lit + s.t / 150;
-const hpAt = (p) => 1 + 0.32 * p + 0.17 * p * p;
+const hpAt = (p) => 1 + 0.32 * p + 0.2 * p * p;
 
 function spawn(s, type, x, y, o = {}) {
   if (s.foes.length >= R.max && !o.force) return null;
@@ -984,7 +1017,7 @@ function spawn(s, type, x, y, o = {}) {
   const e = {
     id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
     fast: 0.92 + s.rnd() * 0.16 + Math.min(0.6, 0.065 * p), face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
-    stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: new Float32Array(8), boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
+    stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: [0, 0, 0, 0, 0, 0, 0, 0], boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
   };
   if (o.kick) {
     const an = s.rnd() * TAU;
@@ -1022,7 +1055,7 @@ function director(s, dt) {
   const stage = ETAPES[Math.min(s.lit, ETAPES.length - 1)];
   const busy = s.boss ? 0.4 : 1;
   const cap = Math.min(R.max - 30, (15 + 16 * p) * busy);
-  c.spawn += dt * (1.4 + 1.05 * p) * busy;
+  c.spawn += dt * (1.4 + 1.3 * p) * busy;
   while (c.spawn >= 1) {
     c.spawn--;
     if (s.foes.length >= cap) continue;
@@ -1468,7 +1501,11 @@ function lamps(s, dt) {
 export function claim(s) {
   const k = s.forge && s.forge.prize;
   s.forge = null;
-  if (k === 'font') return { k, n: heal(s, 6) };
+  if (k === 'font') {
+    const n = heal(s, 6);
+    if (!n) s.gold += 15; // amb la vida plena, la font no es perd: dona monedes
+    return { k, n, or: n ? 0 : 15 };
+  }
   if (k === 'bossa') {
     s.gold += 30;
     return { k, n: 30 };
@@ -1488,6 +1525,30 @@ export function avanca(s, n) {
   if (n >= FANALS) s.clock.boss = 5;
   else if (n) nextLamps(s);
   else lampAt(s, 118, -Math.PI / 2, 'cofre');
+}
+
+// ---------- Desar i reprendre ----------
+
+// La nit sencera, en text. El que es refà sol (les taules de veïns) i el que és de la pantalla no hi va.
+const FORMAT = 1;
+const SOLS = new Set(['rnd', 'head', 'next', 'events', 'boss', 'broken', 'view']);
+export function desa(s) {
+  const o = { format: FORMAT, atzar: s.rnd.on(), cap: s.boss ? s.boss.id : 0, trencades: [...s.broken] };
+  for (const k in s) if (!SOLS.has(k)) o[k] = s[k];
+  return JSON.stringify(o);
+}
+// Retorna la nit tal com era, o null si el text no és bo (d'una altra versió, o malmès)
+export function repren(text, view = [125, 262]) {
+  try {
+    const { format, atzar, cap, trencades, ...o } = JSON.parse(text);
+    if (format !== FORMAT || o.phase !== 'joc' || !INICI[o.hero.type] || !o.slots.every((a) => a.ids.every(defOf)) || !o.foes.every((e) => FOES[e.type])) return null;
+    const s = { ...o, view, rnd: azar(atzar), broken: new Set(trencades), events: [], head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160) };
+    s.boss = (cap && s.foes.find((e) => e.id === cap)) || null;
+    stats(s);
+    return s;
+  } catch (_) {
+    return null;
+  }
 }
 
 // ---------- Un pas ----------

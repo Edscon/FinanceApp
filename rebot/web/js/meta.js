@@ -240,7 +240,7 @@ export function bankSwarm(save, n) {
   save.sparks += sparks;
   save.vidres += vidres;
   for (const id of chests) COFRES.addChest(save, id);
-  COFRES.progress(save, { enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0 });
+  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0 });
   if (n.lit) save.rec.eixam = Math.max(save.rec.eixam || 0, n.lit);
   if (n.won) save.rec.alba = Math.min(save.rec.alba || Infinity, Math.floor(n.t));
   st.nits++;

@@ -22,10 +22,13 @@ const unit = () => (document.getElementById('app').clientWidth || 360) / 360;
 const dprOf = () => Math.min(window.devicePixelRatio || 1, 3);
 let current = null;
 
+// El signe de percentatge no se separa mai del seu número en canviar de línia
+const junt = (t) => (typeof t === 'string' ? t.replace(/(\d) %/g, '$1\u00a0%') : t);
+
 export const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
-  if (text != null) e.textContent = tr(text);
+  if (text != null) e.textContent = junt(tr(text));
   return e;
 };
 
@@ -985,9 +988,9 @@ function home(c) {
   go.append(el('small', null, save.level ? `${tr(d.name)} · ${tr(levelAt(save.level).name)}` : d.name));
   play.append(wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')), go, wing('modes', 'modes', 'Modes', () => hubOpen('modes'), !DUNGEONS.some((x, i) => x.at && META.isOpen(save, i))));
   play.children[d.at ? 2 : 0].classList.add('actiu');
-  // Punt vermell si la Mina d'avui encara està per fer
+  // Punt vermell si la Mina d'avui encara està per fer, o si l'Eixam encara no s'ha provat mai
   const mine = DUNGEONS.findIndex((x) => x.mine);
-  if (META.isOpen(save, mine) && !COFRES.mineDone(save, c.o.day)) play.lastChild.classList.add('pendent');
+  if (!save.stats.nits || (META.isOpen(save, mine) && !COFRES.mineDone(save, c.o.day))) play.lastChild.classList.add('pendent');
   if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
   c.mid.append(play);
 }

@@ -160,7 +160,7 @@ export function fillDex(save, how) {
   });
   if (full) save.rec.pou = 10;
   save.won = full ? Object.fromEntries(DUNGEONS.map((x) => [x.id, 4])) : { baixada: 1 };
-  Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, fons: 2, pactes: 16, mines: 8 } : { runs: 9, wins: 2, kills: 140, best: 7, fons: 0, pactes: 1 });
+  Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, fons: 2, pactes: 16, mines: 8, nits: 9, albes: 6 } : { runs: 9, wins: 2, kills: 140, best: 7, fons: 0, pactes: 1 });
 }
 
 // Fites: `of(save)` diu fins on s'ha arribat; en arribar a `goal` es pot cobrar el premi en espurnes, un sol cop
@@ -189,6 +189,8 @@ export const FITES = [
   { id: 'pou10', name: 'Sense fons', desc: 'Supera el tram 10 del Pou.', goal: 10, prize: 120, of: well },
   { id: 'mina1', name: 'Primera veta', desc: 'Completa la Mina un dia.', goal: 1, prize: 15, of: stat('mines') },
   { id: 'mina7', name: 'Miner de debò', desc: 'Completa la Mina 7 dies.', goal: 7, prize: 60, of: stat('mines') },
+  { id: 'nit1', name: 'Primera llum', desc: 'Acaba una nit de l’Eixam.', goal: 1, prize: 30, of: stat('albes') },
+  { id: 'nit5', name: 'Nits en blanc', desc: 'Acaba 5 nits de l’Eixam.', goal: 5, prize: 70, of: stat('albes') },
   { id: 'enemics100', name: 'Mà trencada', desc: 'Venç 100 enemics.', goal: 100, prize: 15, of: stat('kills') },
   { id: 'enemics500', name: 'Ofici', desc: 'Venç 500 enemics.', goal: 500, prize: 40, of: stat('kills') },
   { id: 'enemics2000', name: 'Plaga de plagues', desc: 'Venç 2.000 enemics.', goal: 2000, prize: 90, of: stat('kills') },

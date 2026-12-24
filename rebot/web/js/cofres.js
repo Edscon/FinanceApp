@@ -51,9 +51,10 @@ export function chestsOf(run, first, record = 0) {
 
 // ---------- Missions del dia ----------
 
+// A l'Eixam, cada fanal encès compta com una sala.
 // key: què compta; max: es queda amb el millor en lloc de sumar; n: el que es demana; when: el mode que cal tenir obert
 export const MISSIONS = {
-  sales: { text: 'Supera {n} sales', n: 10, prize: { vidres: 4 } },
+  sales: { text: 'Supera {n} sales o fanals', n: 10, prize: { vidres: 4 } },
   enemics: { text: 'Venç {n} enemics', n: 40, prize: { vidres: 4 } },
   elits: { text: 'Venç {n} enemics d’elit', n: 3, prize: { vidres: 5 } },
   caps: { text: 'Venç {n} caps', n: 2, prize: { cofre: 'fusta' } },

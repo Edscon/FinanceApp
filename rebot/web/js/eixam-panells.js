@@ -76,8 +76,8 @@ function escolta(fn) {
   if (fn) window.addEventListener('keydown', fn);
 }
 
-// Pujada de nivell: tria una targeta. `queden`: quantes tries més vindran darrere
-export function tria({ slots, level, ofertes, queden, onPick }) {
+// Pujada de nivell: tria una targeta, o paga per canviar-les. `queden`: quantes tries més vindran darrere
+export function tria({ slots, level, ofertes, queden, onPick, or = 0, preu = 0, onCanvi = null, rapid = false }) {
   const body = el('div', 'cos eixam-tria');
   body.append(el('h2', 'titol', T('Nivell {n}', { n: level })), el('p', 'sub', queden > 1 ? T('Tria’n un. Te’n queden {n} més.', { n: queden }) : queden ? 'Tria’n un. Te’n queda un altre.' : 'Tria’n un.'));
   let done = false;
@@ -101,7 +101,23 @@ export function tria({ slots, level, ofertes, queden, onPick }) {
     return c;
   });
   body.append(filera(slots));
-  show(body, 'rapid');
+  if (onCanvi) {
+    const b = button('Canvia-les', () => {
+      if (done || or < preu) return;
+      done = true;
+      escolta(null);
+      A.play('coin');
+      close(true);
+      onCanvi();
+    }, `fluix canvi${or < preu ? ' no-pot' : ''}`);
+    const p = el('span', 'preu');
+    p.append(iconEl('coin', 17), el('b', null, String(preu)));
+    b.append(p);
+    const peu = el('div', 'peu-tria');
+    peu.append(b, el('span', null, T('En tens {n}', { n: or })));
+    body.append(peu);
+  }
+  show(body, `rapid${rapid ? ' altres' : ''}`);
   escolta((e) => {
     const i = ['1', '2', '3', '4'].indexOf(e.key);
     if (i >= 0 && L[i]) pick(ofertes[i], L[i]);

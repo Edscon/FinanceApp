@@ -962,7 +962,12 @@ export function setOptions(o) {
 const played = {}; // quants cops ha sonat cada efecte (per a proves)
 export function play(name, o, gap) {
   if (!eng || !opts.so || eng.ctx.state !== 'running') return;
-  if (eng.sfx(name, o, gap)) played[name] = (played[name] || 0) + 1;
+  // Un so que falla no ha d'aturar mai el joc
+  try {
+    if (eng.sfx(name, o, gap)) played[name] = (played[name] || 0) + 1;
+  } catch (e) {
+    console.error('so', name, e);
+  }
 }
 
 export function music(theme, boss = false) {

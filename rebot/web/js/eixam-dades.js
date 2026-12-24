@@ -36,21 +36,21 @@ export const ARTEFACTES = {
 };
 
 // Dos artefactes a nivell III es poden fondre en encendre un fanal. Qualsevol parella val: el nou fa el que feien tots dos,
-// un 30 % més fort (JUNTS). Aquestes dotze parelles, a més, tenen fusió pròpia: les mateixes receptes que al mode de rebots.
-export const JUNTS = 1.3;
+// un 50 % més fort (JUNTS). Aquestes dotze parelles, a més, tenen fusió pròpia: les mateixes receptes que al mode de rebots.
+export const JUNTS = 1.5;
 export const RECEPTES = {
-  constellacio: { name: 'Constel·lació', from: ['orbes', 'espurna'], desc: 'Cinc orbes lligats amb llampecs: qui toca el fil, crema.', q: { n: 5, dmg: 30, fil: 52, r: 46 } },
-  perpetu: { name: 'Moviment perpetu', from: ['molla', 'baldufa'], desc: 'Tres baldufes que no s’aturen mai, i tot ataca un 30 % més de pressa.', q: { n: 3, dmg: 21 }, st: { cad: 0.3 } },
-  volca: { name: 'Cor de volcà', from: ['polvora', 'tro'], desc: 'Quan t’atures, plouen bombes de lava al teu voltant.', q: { n: 9, dmg: 72, r: 23, cd: 2.4 } },
-  puny: { name: 'Puny de gegant', from: ['guant', 'martell'], desc: 'Un puny de pedra cau on hi ha més enemics.', q: { cd: 1.7, dmg: 98, r: 36 }, st: { touch: 0.6, knock: 1 } },
-  cuirassa: { name: 'Cuirassa viva', from: ['escut', 'espines'], desc: 'Para un cop cada 6 segons i esclata en punxes. Qui et toca rep 140 de mal.', q: { cd: 6, dmg: 130, r: 52, touch: 3.2 }, st: { thorns: 140 } },
-  batec: { name: 'Cor que batega', from: ['cor', 'bena'], desc: 'Quatre cors més. Cada batec pica al voltant, i cada setze et cura.', q: { cd: 1.15, dmg: 36, r: 56, cura: 16 }, st: { maxHp: 8 } },
-  fil: { name: 'Fil perfecte', from: ['pedra', 'tall'], desc: 'Un tall travessa tota la pantalla. Fas un 45 % més de mal.', q: { cd: 1.3, dmg: 72, ample: 9 }, st: { dmg: 0.45 } },
-  tresor: { name: 'Butxaca sense fons', from: ['bossa', 'pic'], desc: 'Cada cuca de llum que reculls dispara una moneda a un enemic, i val un 60 % més.', q: { dmg: 50, pierce: 3 }, st: { xp: 0.6, loot: 50 } },
-  vendaval: { name: 'Vendaval', from: ['oli', 'fona'], desc: 'Dos remolins corren pel camp i s’enduen tot el que troben.', q: { n: 2, dmg: 46, r: 25 } },
-  pluja: { name: 'Pluja d’estels', from: ['esquitx', 'cometa'], desc: 'No paren de caure estels. Tot és un 50 % més ample.', q: { cd: 0.5, dmg: 38, r: 25 }, st: { area: 0.5 } },
-  carnisser: { name: 'Carnisser', from: ['ganivet', 'ratxa'], desc: 'Sis ganivets surten i tornen. Rematen qui queda a una tercera part de la vida.', q: { cd: 1.5, n: 6, dmg: 22, remata: 0.34 }, st: { heat: 0.7 } },
-  ombra: { name: 'Ombra', from: ['fantasma', 'emboscada'], desc: 'La teva ombra caça sola, d’enemic en enemic.', q: { cd: 0.4, dmg: 84 }, st: { first: 1.4 } },
+  constellacio: { name: 'Constel·lació', from: ['orbes', 'espurna'], desc: 'Cinc orbes lligats amb llampecs: qui toca el fil, crema.', q: { n: 5, dmg: 76, fil: 170, r: 50 } },
+  perpetu: { name: 'Moviment perpetu', from: ['molla', 'baldufa'], desc: 'Tres baldufes que no s’aturen mai, i tot ataca un 30 % més de pressa.', q: { n: 3, dmg: 36 }, st: { cad: 0.3 } },
+  volca: { name: 'Cor de volcà', from: ['polvora', 'tro'], desc: 'Quan t’atures, plouen bombes de lava al teu voltant.', q: { n: 11, dmg: 88, r: 24, cd: 2.2 } },
+  puny: { name: 'Puny de gegant', from: ['guant', 'martell'], desc: 'Un puny de pedra cau on hi ha més enemics.', q: { cd: 1.5, dmg: 120, r: 38 }, st: { touch: 0.6, knock: 1 } },
+  cuirassa: { name: 'Cuirassa viva', from: ['escut', 'espines'], desc: 'Para un cop cada 6 segons i esclata en punxes. Qui et toca rep 200 de mal.', q: { cd: 6, dmg: 190, r: 56, touch: 4.6 }, st: { thorns: 200 } },
+  batec: { name: 'Cor que batega', from: ['cor', 'bena'], desc: 'Quatre cors més. Cada batec pica al voltant, i cada setze et cura.', q: { cd: 1.1, dmg: 48, r: 58, cura: 16 }, st: { maxHp: 8 } },
+  fil: { name: 'Fil perfecte', from: ['pedra', 'tall'], desc: 'Un tall travessa tota la pantalla. Fas un 45 % més de mal.', q: { cd: 1.2, dmg: 112, ample: 10 }, st: { dmg: 0.45 } },
+  tresor: { name: 'Butxaca sense fons', from: ['bossa', 'pic'], desc: 'Cada cuca de llum que reculls dispara una moneda a un enemic, i val un 60 % més.', q: { dmg: 72, pierce: 4 }, st: { xp: 0.6, loot: 50 } },
+  vendaval: { name: 'Vendaval', from: ['oli', 'fona'], desc: 'Tres remolins corren pel camp i s’enduen tot el que troben.', q: { n: 3, dmg: 74, r: 26 } },
+  pluja: { name: 'Pluja d’estels', from: ['esquitx', 'cometa'], desc: 'No paren de caure estels. Tot és un 50 % més ample.', q: { cd: 0.45, dmg: 60, r: 25 }, st: { area: 0.5 } },
+  carnisser: { name: 'Carnisser', from: ['ganivet', 'ratxa'], desc: 'Vuit ganivets surten i tornen. Rematen qui queda a una tercera part de la vida.', q: { cd: 1.4, n: 8, dmg: 34, remata: 0.34 }, st: { heat: 0.7 } },
+  ombra: { name: 'Ombra', from: ['fantasma', 'emboscada'], desc: 'La teva ombra caça sola, d’enemic en enemic.', q: { cd: 0.3, dmg: 112 }, st: { first: 1.4 } },
 };
 const RECEPTA = {};
 for (const [id, f] of Object.entries(RECEPTES)) {
@@ -89,7 +89,7 @@ export const FOES = {
   enterramorts: { sprite: 'enterramorts', r: 6.6, hp: 34, spd: 20, mass: 1, xp: 4, ai: 'aixeca', far: 130, avis: 1, cd: 6 },
   banyut: { sprite: 'banyut', scale: 1.32, r: 13, hp: 210, spd: 21, mass: 6, xp: 8, dmg: 2, ai: 'envesteix', far: 105, avis: 0.85, cd: 3.4, corre: 175, elit: true, llum: 12 },
   // Cap final de la primera nit
-  campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 28000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
+  campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 36000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
 };
 
 // La nit, per etapes: una per cada fanal encès. mix: quins enemics surten i amb quin pes.
@@ -103,7 +103,7 @@ export const ETAPES = [
   { mix: { rata: 7, calavera: 2, llot: 1, enterramorts: 1 }, esbart: 1 },
 ];
 export const FANALS = 6; // els que cal encendre perquè surti el cap
-export const LLUM = [25, 130, 300, 540, 820, 1150]; // enemics que has de vèncer sent dins del cercle de cada fanal per encendre'l
+export const LLUM = [25, 130, 320, 600, 950, 1350]; // enemics que has de vèncer sent dins del cercle de cada fanal per encendre'l
 
 // El que dona cada fanal, a més de deixar fondre
 export const PREMIS = {

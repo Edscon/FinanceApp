@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "24 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.041",
+ "versio": "0.042",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1701,28 +1701,65 @@
   {
    "nom": "L’Eixam: un mode sense rebots",
    "versio": "0.042",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "L’encàrrec teu: molts enemics que cauen de pressa, millores seguides i artefactes que es combinen. El mode de rebots es queda, i al final tries.",
    "fet": [
     "Analitzat com ho fan altres jocs del gènere: Vampire Survivors, Brotato, SNKRX, BALL x PIT, Archero 2. Tots coincideixen en una cosa: es millora cada pocs segons, i el més divertit és veure com dues coses es converteixen en una de més forta.",
-    "Mesurat què passa ara al mode de rebots: una sala costa entre 4 i 10 torns, segons l’heroi, i una partida sencera dona entre 8 i 13 relíquies. L’Eixam en donarà unes 40.",
-    "Triada la idea que el fa diferent, a partir d’una de teva (els orbes que piquen quan estàs quiet): els artefactes et segueixen en filera mentre camines i, quan t’atures, s’enrosquen de cop i es queden girant al teu voltant. Es juga amb un sol dit."
+    "Mesurat què passa ara al mode de rebots: una sala costa entre 4 i 10 torns, segons l’heroi, i una partida sencera dona entre 8 i 13 relíquies. Una nit de l’Eixam en dona unes 43.",
+    "Triada la idea que el fa diferent, a partir d’una de teva (els orbes que piquen quan estàs quiet): els artefactes et segueixen en filera mentre camines i, quan t’atures, s’enrosquen de cop i es queden girant al teu voltant. Es juga amb un sol dit.",
+    "La primera nit ja es juga sencera, en uns vuit minuts: sis fanals per encendre i, al final, la Campana Vella. Un fanal s’omple lluitant dins del seu cercle.",
+    "26 artefactes de tres nivells. A cada fanal encès, dos de nivell III es fonen en un de més fort: hi ha 12 fusions pròpies, i qualsevol altra parella també es pot fondre.",
+    "Costa, però es guanya: el jugador automàtic acaba dues de cada tres nits; amb reflexos lents, una de cada dues.",
+    "Si tanques el joc a mitja nit, la pots continuar. I si les tres targetes no t’agraden, les canvies per monedes.",
+    "Es troba a Modes. Té porta pròpia a l’inici i els textos en els tres idiomes.",
+    "Proves passades: 174 proves de regles, 208 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "La primera nit, jugable de cap a cap: artefactes, fusions, enemics i un cap final.",
-    "Que el ritme sigui bo, mesurat amb partides automàtiques.",
-    "Menú, textos en els tres idiomes, sons i proves."
+   "captures": [
+    {
+     "fitxer": "shots/292-eixam-plena.jpg",
+     "peu": "A mitja nit, amb la Constel·lació"
+    },
+    {
+     "fitxer": "shots/290-eixam-tria.jpg",
+     "peu": "Cada nivell, tres targetes"
+    },
+    {
+     "fitxer": "shots/291-eixam-fornal.jpg",
+     "peu": "Al fanal encès, dos artefactes es fonen"
+    },
+    {
+     "fitxer": "shots/293-eixam-cap.jpg",
+     "peu": "La Campana Vella"
+    },
+    {
+     "fitxer": "shots/289-eixam-porta.jpg",
+     "peu": "L’Eixam, a l’inici"
+    },
+    {
+     "fitxer": "shots/294-eixam-alba.jpg",
+     "peu": "Quan es fa de dia"
+    }
    ]
   },
   {
    "nom": "L’art de l’Eixam",
    "versio": "0.043",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "El camp de nit i tot el que hi vola, amb el mateix traç que la resta del joc.",
-   "inclou": [
-    "El terreny pintat: terra, làpides, arbres secs i tanques.",
-    "Els artefactes, dibuixats per veure’s volant i girant, i un efecte propi per a cada fusió.",
-    "Enemics forts que es distingeixin d’un cop d’ull."
+   "fet": [
+    "Dibuixades les peces del camp: làpides, creus, un àngel que es tapa la cara, un panteó, un pou, el finestral d’una capella, arbres morts, reixes i el carro dels taüts."
+   ],
+   "falta": [
+    "Posar-les al camp per zones (cementiri, bosc, ruïnes), perquè sempre sàpigues on ets, i que s’aclareixin si et tapen.",
+    "Els artefactes i els projectils en vol, i un efecte propi per a cada fusió.",
+    "Enemics forts que es distingeixin d’un cop d’ull.",
+    "Proves i tancament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/295-peces-camp.jpg",
+     "peu": "Peces del camp, encara fora del joc"
+    }
    ]
   },
   {
@@ -1788,7 +1825,8 @@
      "Fondre una fusió amb una altra.",
      "Un camp amb rius, ponts i camins estrets, que obligui a triar per on passar.",
      "Nits diferents: boira, lluna plena, vent.",
-     "Una nit sense final, per al rècord."
+     "Una nit sense final, per al rècord.",
+     "Que algunes peces del camp facin alguna cosa: un pou que dona vida un cop, un sarcòfag que s’obre amb un enemic fort i un premi a dins."
     ]
    },
    {
@@ -1951,7 +1989,8 @@
      "23 de desembre: fase 19 tancada, versió 0.020, amb la música per zona, la variació de cap, l'ambient i els efectes segons la força. La fase 20, idiomes i accessibilitat, queda en curs.",
      "23 de desembre: fase 20 tancada, versió 0.021, amb castellà, anglès i els ajustos d'accessibilitat. La fase 21, equilibri a fons, queda en curs: és on el joc es fa més difícil.",
      "23 de desembre: fase 21 tancada, versió 0.022, amb la dificultat apujada i els herois igualats. La fase 22, Android i publicació, queda en curs i és l'última abans del pla nou.",
-     "24 de desembre: fase 40 tancada, versió 0.041, i pla nou. El primer és l’Eixam, el mode sense rebots. La fitxa de botiga surt del pla fins que triïs quin mode es queda, perquè el joc encara és una demo."
+     "24 de desembre: fase 40 tancada, versió 0.041, i pla nou. El primer és l’Eixam, el mode sense rebots. La fitxa de botiga surt del pla fins que triïs quin mode es queda, perquè el joc encara és una demo.",
+     "24 de desembre: fase 41 tancada, versió 0.042. L’Eixam ja es pot jugar. Ara, l’art: el camp, el que hi vola i els enemics forts."
     ]
    },
    {
