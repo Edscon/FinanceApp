@@ -7,8 +7,12 @@ def carta(g, nom, p, B, k=1.0, emet=0.0, col='#d9cfbd', segell=True):
     g.raya([f(-0.95, 0.92), f(0, -0.12), f(0.95, 0.92)], 0.26, marge=0.5); g.raya([f(-0.95, -0.9), f(-0.22, 0.02)], 0.18, marge=0.5); g.raya([f(0.95, -0.9), f(0.22, 0.02)], 0.18, marge=0.5)
     if segell: g.posa(nom + 's', ovoide(f(0, -0.12), (0.5 * k, 0.48 * k, 0.16), B), '#a5342e', w=0.45, brill=0.4, res=0.07)
 
-def fes(v=0):
-    g = Figura(gir=-26, cap=8); PLO, PLO2, BLAU, BLAU2, OCRE, LLAU, BEC, LLUM, POTA = '#3b3846', '#4d485a', '#52677a', '#3f5061', '#a87c42', '#c79d4a', '#6a5f57', '#8fdcff', '#8d6f4c'
+PLO, PLO2, BLAU, BLAU2, OCRE, LLAU, BEC, LLUM, POTA, VERM = '#3b3846', '#4d485a', '#52677a', '#3f5061', '#a87c42', '#c79d4a', '#6a5f57', '#8fdcff', '#8d6f4c', '#8b3f37'
+
+def fes(v=0):  # 1: la carta que vola
+    if v == 1:
+        g = Figura(gir=0, cap=0, U=16, y0=8, alt=16); B = euler(0, -14, 0); carta(g, 'c', A(0, 0, 0), B, 2.0, 0.55, '#e4f6ff'); g.glow(A(0, 0, 0.6), 6.6, LLUM, 0.6); return g
+    g = Figura(gir=-26, cap=8, U=42, y0=33.5, alt=36)
     # --- potes d'ocell
     for s, x, z, a in ((-1, -2.8, 0.0, -24), (1, 3.0, 1.8, 20)):
         Q = rot((0, 1, 0), a); p = A(x, 0, z); g.posa('cany%d' % s, tubm(corba([p + A(0, 5.6, -0.2), p + A(0, 3.0, -0.5), p + A(0, 0.7, 0)], pas=7), 0.55, 9), POTA, w=0.8)
@@ -39,7 +43,7 @@ def fes(v=0):
     b = w3(0, 1.1, 4.55); g.posa('corn', tubm(np.array([b + Tg @ A(0.62 * np.cos(t), 0.62 * np.sin(t), 0.1 + 0.02 * t) for t in np.linspace(-0.6, 5.6, 30)]), np.linspace(0.36, 0.16, 30), 8), LLAU, w=0.45, brill=0.5)
     # --- bossa plena de cartes, a l'esquena i al costat
     Bb = rot((0, 0, 1), 7) @ rot((0, 1, 0), -40); bp = A(-8.0, 8.4, 2.2); bs = lambda *v: bp + Bb @ A(*v)
-    for i, (x, y, z, a, k) in enumerate(((-2.2, 4.4, -0.7, 12, 1.0), (0.6, 5.0, -0.9, -10, 1.05), (2.3, 4.0, -0.2, -24, 0.95), (-0.9, 4.2, 0.5, 5, 0.9))): carta(g, 'cb%d' % i, bs(x, y, z), Bb @ rot((0, 0, 1), a + 82), k, segell=i % 2 == 0)
+    for i, (x, y, z, a, k) in enumerate(((-2.5, 5.2, -0.7, 14, 1.0), (2.5, 4.3, -0.2, -24, 0.95), (-0.9, 3.4, 0.5, 5, 0.9))): carta(g, 'cb%d' % i, bs(x, y, z), Bb @ rot((0, 0, 1), a + 82), k, segell=i % 2 == 0)
     g.posa('bossa', U(caixa(bs(0, 0, 0), (3.9, 3.7, 1.9), 1.0, Bb), ovoide(bs(0, -1.0, 0.6), (3.9, 3.0, 2.0), Bb), k=0.8), OCRE, w=1.05, res=0.15, pell=taques('#a87c42', '#8b6236', 2.0, 0.25, 6, 0.08)); sol = placa([(-4.0, 1.5), (4.0, 1.5), (4.1, -0.6), (2.4, -2.4), (0, -3.0), (-2.4, -2.4), (-4.1, -0.6)], 0.28, bs(0, 2.2, 2.35), Bb @ rot((1, 0, 0), -4), r=0.1); g.posa('solapa', sol, '#96693a', w=0.9, res=0.12)
     g.posa('civ', caixa(bs(0, -0.4, 2.75), (0.6, 0.8, 0.22), 0.1, Bb), LLAU, w=0.6, brill=0.45, res=0.09); g.raya([bs(x, y, 2.75) for x, y in ((-3.5, -0.3), (-2.1, -1.8), (0, -2.35), (2.1, -1.8), (3.5, -0.3))], 0.2, marge=0.6)
     Pc = [toca(cos.infla(0.5), (x, y, 0), (0, 0, -1)) for x, y in ((-5.0, 10.4), (-2.6, 12.6), (0.2, 15.0), (2.6, 17.0), (3.8, 18.0))]; g.posa('corretja', cinta(corba([p for p, n in Pc], pas=8), 1.35, np.array([Pc[min(4, int(round(i / 8)))][1] for i in range(33)]), 0.35), '#7a5330', w=0.8)
@@ -52,13 +56,8 @@ def fes(v=0):
     g.posa('dpp', tubm(corba([wr + A(-0.7, 0.2, 0.4), wr + A(-1.6, 1.2, 1.2), wr + A(-1.6, 2.2, 1.6)], pas=7), np.interp(np.linspace(0, 1, 15), [0, 0.6, 1], [0.75, 0.55, 0.12]), 10), PLO, w=0.7)
     sh, co, wr = A(-4.8, 16.2, 0.8), A(-9.2, 13.4, 1.2), A(-8.4, 12.6, 5.4); g.posa('br1', tub([sh, co, wr], [2.2, 2.2, 1.9], k=0.6), BLAU, w=1.05); g.posa('pu1', torn([(0, -0.9), (2.1, -0.9), (2.35, 0.9), (0, 0.9)], wr, base(wr - co, (0, 1, 0))), '#8b3f37', w=0.8, res=0.13)
     for i in range(4): p = wr + A(-1.1 + 0.75 * i, -0.2, 0.7); g.posa('dq%d' % i, tubm(corba([p, p + A(0.05, -0.6, 1.2), p + A(0.0, -2.2, 1.3)], pas=7), np.interp(np.linspace(0, 1, 15), [0, 0.6, 1], [0.78, 0.62, 0.12]), 10), PLO if i % 2 else PLO2, w=0.75)
-    # --- cartes que tornen soles
-    carta(g, 'v1', A(-11.4, 26.4, 1.0), g.R.T @ euler(14, 24, 20), 1.25, 0.25, '#d6eef7'); carta(g, 'v2', A(12.6, 28.6, -1.0), g.R.T @ euler(-10, -26, -16), 1.1, 0.25, '#d6eef7')
-    for p, r_ in ((A(-11.4, 26.4, 1.0), 4.6), (A(12.6, 28.6, -1.0), 4.2)): g.glow(p, r_, LLUM, 0.34)
-    for p, s in ((A(-11.4, 26.4, 1.0), -1), (A(12.6, 28.6, -1.0), 1)):
-        for k in range(2): g.raya([p + g.R.T @ A(s * (3.4 + 0.9 * k + 0.5 * np.sin(t * 3)), -2.6 + 3.2 * t + 1.0 * k, 0) for t in np.linspace(0, 1, 10)], 0.22, c='#8fdcff', marge=40)
     g.fanal(lp + A(-0.9, 0.3, -0.6), LLUM, 0.95, 5.5); g.glow(lp, 6.5, LLUM, 0.4)
     return g
 
-NOMS = {'carter': 0}
-if __name__ == '__main__': fes().fes('carter')
+NOMS = {'carter': 0, 'carta': 1}
+if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

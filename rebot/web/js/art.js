@@ -50,7 +50,7 @@ SPRITES.cofre = SPRITES.cofre_fusta;
 SPRITES.cofre_obert = SPRITES.cofre_fusta_obert;
 
 // La llum pròpia de cada heroi: la bassa de claror de la pantalla d'inici, l'estela i el retrat
-const LLUM = { fanaler: '#62eaff', guilla: '#8fe9d0', arna: '#c79bff', roc: '#7df0c0', cremallot: '#62eaff', pescallunes: '#bfd4ff' };
+const LLUM = { fanaler: '#62eaff', guilla: '#8fe9d0', arna: '#c79bff', roc: '#7df0c0', cremallot: '#62eaff', pescallunes: '#bfd4ff', escuder: '#ffb450', carter: '#8fdcff' };
 export const llumDe = (name) => LLUM[name] || PAL.spirit;
 
 function canvas(w, h) {
@@ -167,6 +167,8 @@ const RETRATS = {
   roc: { scale: 2.05, x: 30, y: 79 },
   cremallot: { scale: 2, x: 28, y: 79 },
   pescallunes: { scale: 2, x: 28, y: 78 },
+  escuder: { scale: 2, x: 34, y: 80 },
+  carter: { scale: 2, x: 29, y: 79 },
 };
 export const hasPortrait = (id) => !!RETRATS[id];
 // Les imatges que calen per pintar-lo

@@ -23,13 +23,18 @@ def cap_r(g, c, k, T, mira_=0.0, mocador=True):
         for i in range(3): g.raya(corba([q(0.55 * s, -0.9 - 0.12 * i, 3.6), q(1.7 * s, -0.75 - 0.35 * i, 3.6), q(3.1 * s, -0.6 - 0.62 * i, 3.0)], pas=6), 0.15, marge=40)
     g.raya([q(-0.42, -1.45, 3.75), q(0, -1.28, 4.15), q(0.42, -1.45, 3.75)], 0.2, marge=1.0)
     # mitja gla per casc
-    cl = ovoide(q(0, 1.15, -0.25), r3(2.9, 2.6, 2.9), T); g.posa('gla', comu(rugos(cl, 0.1 * k, 0.5 * k, 4), pla(q(0, 1.25, 0), T @ A(0, -1, 0.16))), '#7d5736', w=0.95, res=fi); g.posa('glav', torn([(r * k, y * k) for r, y in ((2.35, -0.3), (2.98, -0.32), (3.1, 0.05), (2.9, 0.42), (2.3, 0.4))], q(0, 1.35, -0.25), T @ rot((1, 0, 0), 9)), '#5f4028', w=0.75, res=fi)
+    cl = ovoide(q(0, 1.15, -0.25), r3(2.9, 2.6, 2.9), T); g.posa('gla', comu(rugos(cl, 0.1 * k, 0.5 * k, 4), pla(q(0, 0.95, 0), T @ A(0, -1, 0.16))), '#7d5736', w=0.95, res=fi); g.posa('glav', torn([(r * k, y * k) for r, y in ((2.35, -0.3), (2.98, -0.32), (3.1, 0.05), (2.9, 0.42), (2.3, 0.4))], q(0, 1.35, -0.25), T @ rot((1, 0, 0), 9)), '#5f4028', w=0.75, res=fi)
     g.posa('cuag', tubm(corba([q(0, 3.4, -0.3), q(0.1, 4.4, -0.4), q(0.75, 5.2, -0.6)], pas=6), np.linspace(0.44, 0.3, 13) * k), '#5a3c26', w=0.65)
-    for f, (y, rr) in enumerate(((1.95, 2.76), (2.6, 2.34), (3.15, 1.64))):
-        for i in range(9): a = np.radians(-88 + 22 * i + 11 * (f % 2)); e_ = np.radians(8); f_ = lambda t, h: q(np.sin(t) * rr * 1.03, h, np.cos(t) * rr * 1.03 - 0.25); g.raya([f_(a - e_, y + 0.32), f_(a, y - 0.1), f_(a + e_, y + 0.32)], 0.2, marge=0.5)
+    escates(g, q, 1.15, (2.95, 2.68, 2.95), -0.25, (1.95, 2.6, 3.12), 0.42, 0.2)
     if mocador:
         t = np.linspace(0, 2 * np.pi, 41); g.posa('moc', tubm(np.array([q(2.15 * np.sin(a), -2.75 - 0.35 * np.cos(a) + 0.12 * np.sin(3 * a), 0.1 + 2.0 * np.cos(a)) for a in t]), 0.72 * k * (1 + 0.12 * np.sin(5 * t)), 10), OCRE, w=0.85)
     return q
+
+def escates(g, q, y0, r3, z0, files, h, w, n=9):
+    """Escates de la gla: cada punta es dibuixa a sobre mateix de la closca. q: del cap a la maqueta."""
+    k_ = lambda t, y: (lambda m: q(np.sin(t) * r3[0] * m, y, np.cos(t) * r3[2] * m + z0))(np.sqrt(max(0.02, 1 - ((y - y0) / r3[1]) ** 2)) * 1.015)
+    for f, y in enumerate(files):
+        for i in range(n): a = np.radians(-72 + 144 / (n - 1) * i + 9 * (f % 2)); e = np.radians(8); g.raya([k_(a - e, y + h), k_((a), y - h * 0.3), k_(a + e, y + h)], w, marge=0.35)
 
 def elm(g, e, Te, ences=False):
     """L'elm: visera d'una ranxa, forats per respirar i plomall. ences: posat al coll, amb el llum a dins."""
@@ -60,7 +65,7 @@ def arnes(g, buida):
     g.posa('coll', torn([(2.9, 19.4), (3.5, 19.3), (3.8, 20.4), (4.35, 21.5), (4.05, 21.7), (3.25, 20.6)], (0, 0, 0)), FE2, w=0.9, brill=0.3, res=0.13, rev='#17151a'); g.posa('fosca', torn([(0, 19.8), (3.2, 19.8), (3.2, 20.0), (0, 20.0)], (0, 0, 0)), LL, w=0, emet=1)
     # llança amb gallardet
     lx, lz = -10.6, 4.4; g.posa('llanca', con((lx, 0.2, lz), (lx + 0.4, 33.5, lz - 0.5), 0.52, 0.42), '#75543c', w=0.85); g.posa('punta', placa([(-1.05, 0), (0, 4.6), (1.05, 0), (0.4, -0.7), (-0.4, -0.7)], 0.5, (lx + 0.4, 33.5, lz - 0.5), euler(0, 28, 0), bisell=0.6), FE, w=0.85, brill=0.4, res=0.12)
-    u = np.linspace(0, 1, 26); v = np.linspace(-1, 1, 9); dx = -1 if not buida else 1; G = np.array([[(lx + 0.35 * dx + dx * 8.6 * a_, 30.4 - 1.5 * a_ + 2.0 * b * (1 - 0.7 * a_) + 0.5 * np.sin(a_ * 7) * a_, lz - 0.5 + 1.0 * np.sin(a_ * 7.5 + 0.6) * a_ ** 0.6) for b in v] for a_ in u]); g.posa('gallardet', graella(fina(G[::dx], 3)), OCRE, rev=OCRE2 if dx > 0 else OCRE, w=0.9, plec=0.4)
+    u = np.linspace(0, 1, 26); v = np.linspace(-1, 1, 9); dx = -1; G = np.array([[(lx + 0.35 * dx + dx * 6.6 * a_, 31.0 - 1.2 * a_ + 1.9 * b * (1 - 0.7 * a_) + 0.5 * np.sin(a_ * 7) * a_, lz - 0.5 + 1.0 * np.sin(a_ * 7.5 + 0.6) * a_ ** 0.6) for b in v] for a_ in u]); g.posa('gallardet', graella(fina(G[::dx], 3)), OCRE, rev=OCRE2 if dx > 0 else OCRE, w=0.9, plec=0.4)
     # braç de la llança
     mL = A(lx + 0.18, 15.2, lz - 0.1); c1 = puny(g, 'ma1', mL, (0.012, 1, 0), mL - A(-8.6, 12.2, 0.6), FE2, 0.52, 1.25, guant=FE, ma=1, w=0.8); co1 = A(-9.0, 13.4, 0.2); g.posa('brac1', tub([(-6.6, 18.0, 0), co1], [1.75, 1.6]), CUIR, w=0.8); g.posa('avant1', tub([co1, c1], [1.65, 1.3]), FE, w=0.85, brill=0.18); g.posa('colze1', ovoide(co1 + A(-0.4, -0.2, -0.2), (1.95, 1.95, 1.95)), FE2, w=0.8, brill=0.25)
     if buida:
@@ -81,31 +86,31 @@ def arnes(g, buida):
 
 def sol(g):
     """El ratolí tot sol, plantat igual que la seva armadura: un clau per llança i l'altra mà a la cintura."""
-    k = 2.0; c = A(0.2, 18.4, 0.8); T = rot((0, 1, 0), 6) @ rot((1, 0, 0), 2); pell = taques(PEL, PEL2, 2.4, 0.28, 4, 0.1)
+    k = 2.0; c = A(0.2, 18.4, 0.8); T = rot((0, 1, 0), -8) @ rot((1, 0, 0), 2); pell = taques(PEL, PEL2, 2.4, 0.28, 4, 0.1)
     # cua: surt del darrere i es corba amunt
-    C = corba([(-0.6, 4.4, -2.4), (-3.6, 2.2, -4.0), (-8.6, 1.4, -3.4), (-11.4, 4.6, -2.6), (-10.6, 8.4, -2.4), (-12.4, 11.6, -2.6)], pas=9); R = np.linspace(0.95, 0.22, len(C)); g.posa('cua', tubm(C, R, 10), ROSA, w=0.85); anells(g, C, R, 3, 0.2)
+    C = corba([(-0.6, 4.4, -2.4), (-3.6, 2.2, -4.0), (-8.6, 1.4, -3.4), (-11.4, 4.6, -2.6), (-10.6, 8.4, -2.4), (-12.4, 11.6, -2.6)], pas=9); R = np.linspace(1.05, 0.5, len(C)); g.posa('cua', tubm(C, R, 10), ROSA, w=0.85); anells(g, C, R, 3, 0.2)
     # potes i cuixes
     for s, z in ((-1, 0.2), (1, 1.4)):
         x = 2.7 * s; a = 20 * s; Q = rot((0, 1, 0), a); p = A(x, 0, z); g.posa('peu%d' % s, U(ovoide(p + Q @ A(0, 0.75, 1.1), (1.15, 0.8, 2.3), Q), *[ovoide(p + Q @ A(0.68 * i, 0.55, 3.1 - 0.2 * abs(i)), (0.48, 0.46, 0.95), Q) for i in (-1, 0, 1)], k=0.35), ROSA, w=0.85, res=0.11); g.posa('cuix%d' % s, ovoide((x * 0.86, 3.5, z - 0.3), (1.9, 2.7, 2.2), Q), PEL, w=0.9, res=0.13, pell=pell)
     # cos, amb una armilla de cuir feta d'un guant
     cos = U(ovoide((0, 6.2, 0), (3.6, 3.7, 3.2)), ovoide((0.05, 10.2, 0.2), (3.0, 3.6, 2.7)), k=1.6); g.posa('cos', rugos(cos, 0.07, 1.2, 3), PEL, w=1.0, res=0.13, pell=pell)
-    arm = treu(cos.infla(0.42), pla((0, 6.0, 0), (0, 1, 0)), con((0, 13.8, 4.4), (0.1, 5.6, 4.6), 1.2, 0.5)); g.posa('armilla', arm, CUIR, w=0.95, res=0.13, rev='#3a241b', pell=taques(CUIR, '#543628', 2.0, 0.25, 6, 0.1)); g.posa('ventre', comu(cos.infla(0.12), pla((0, 0, 2.0), (0, 0, -1))), PIT, w=0.4, res=0.13)
-    g.posa('cint', torn([(0, -0.55), (3.75, -0.55), (3.9, 0), (3.75, 0.55), (0, 0.55)], (0, 6.4, 0)).escala((1, 1, 0.92), (0, 6.4, 0)), '#3f2a20', w=0.75, res=0.12); p, n = toca(torn([(0, -0.55), (3.9, -0.55), (3.9, 0.55), (0, 0.55)], (0, 6.4, 0)), (0.3, 6.4, 0), (0, 0, -1)); g.posa('sivella', anella(p + n * 0.1, 0.72, 0.24, n), OR, w=0.55, brill=0.5)
+    arm = treu(U(cos.infla(0.42), con((0, 6.4, 0), (0, 3.6, 0.1), 3.7, 4.5), k=0.6), pla((0, 4.1, 0), (0, 1, 0)), con((0, 13.8, 4.4), (0.1, 7.6, 4.8), 1.3, 0.4)); g.posa('armilla', arm, CUIR, w=0.95, res=0.13, rev='#3a241b', pell=taques(CUIR, '#543628', 2.0, 0.25, 6, 0.1)); g.posa('ventre', comu(comu(cos.infla(0.12), pla((0, 0, 2.0), (0, 0, -1))), pla((0, 7.0, 0), (0, -1, 0))), PIT, w=0.4, res=0.13)
+    g.posa('cint', torn([(0, -0.55), (4.2, -0.55), (4.35, 0), (4.2, 0.55), (0, 0.55)], (0, 6.4, 0)).escala((1, 1, 0.95), (0, 6.4, 0)), '#3f2a20', w=0.75, res=0.12); p, n = toca(torn([(0, -0.55), (4.3, -0.55), (4.3, 0.55), (0, 0.55)], (0, 6.4, 0)), (0.3, 6.4, 0), (0, 0, -1)); g.posa('sivella', anella(p + n * 0.1, 0.72, 0.24, n), OR, w=0.55, brill=0.5)
     # clau de ferradura com a llança
     lx, lz = -7.2, 3.4; g.posa('clau', torn([(0, -0.1), (0.12, 0.0), (0.62, 2.6), (0.72, 15.4), (0, 15.4)], (lx, 0.0, lz), ang=lambda a, r, y: 1 + 0.10 * np.cos(4 * a)), FE, w=0.85, brill=0.45, res=0.1, pell=taques(FE, '#7a5f50', 1.6, 0.3, 4, 0.1)); g.posa('clauc', caixa((lx, 15.9, lz), (1.5, 0.55, 1.5), 0.2, rot((0, 1, 0), 24)), FE2, w=0.85, brill=0.4, res=0.1)
     m = A(lx, 9.4, lz); c1 = puny(g, 'ma1', m, (0, 1, 0), m - A(-4.6, 9.0, 0.8), ROSA, 0.66, 0.82, w=0.75); g.posa('br1', tub([(-2.6, 11.6, 0.3), (-5.6, 8.9, -0.2), c1], [1.35, 1.1, 0.8], k=0.5), PEL, w=0.9, res=0.12, pell=pell)
     # l'altra mà a la cintura
     h = A(3.7, 7.1, 1.9); g.posa('br2', tub([(2.6, 11.6, 0.4), (6.8, 9.2, -0.6), h + A(0.5, 0.25, -0.5)], [1.35, 1.15, 0.8], k=0.5), PEL, w=0.9, res=0.12, pell=pell); g.posa('ma2', ovoide(h, (0.9, 0.95, 0.9)), ROSA, w=0.75, res=0.1)
     for i in range(4): q0 = h + A(0.05, 0.62 - 0.42 * i, 0.6); g.posa('md%d' % i, tub([q0, q0 + A(-0.55, -0.05, 0.42), q0 + A(-1.05, -0.05, 0.12)], [0.36, 0.34, 0.28], k=0.15), ROSA, w=0.6, res=0.08)
-    q = cap_r(g, c, k, T); L = [q(-1.5, -3.0, 1.4), q(-1.9, -4.1, 1.7), q(-1.4, -5.0, 1.9)]
-    for d in (-0.35, 0.3): P = np.array([p + A(d * 3.2 * i / 2, 0, 0.2) for i, p in enumerate(L)]); P = corba(P, pas=8); W = np.linspace(0.5, 1.25, len(P)); g.posa('puntam%d' % (d > 0), graella(np.stack([P + np.stack([v * W, 0 * W, 0.25 * np.abs(v) * W], 1) for v in np.linspace(-1, 1, 7)], 0)[::-1]), OCRE, rev=OCRE2, w=0.8)
+    q = cap_r(g, c, k, T); P = corba([q(-1.2, -2.9, 1.9), q(-1.75, -4.0, 2.0), q(-1.35, -5.1, 1.9)], pas=9); W = np.linspace(0.75, 1.75, len(P)); a = T @ A(1, -0.12, 0); n = T @ A(0, 0, 1)
+    g.posa('punta', graella(esparraca(fina(np.stack([P + a * (W * v)[:, None] + n * (0.3 * np.cos(v * 5) * W)[:, None] for v in np.linspace(1, -1, 11)], 0), 2), 0.12, 3, 4)), OCRE, rev=OCRE2, w=0.85, plec=0.4)
 
 def fes(v=0):  # 0: a dins de l'armadura; 1: l'armadura buida; 2: el ratolí tot sol
     if v == 2: g = Figura(gir=-28, cap=7, U=38, y0=35, alt=38); sol(g); return g
     g = Figura(gir=-28, cap=7, U=48, y0=43.5, alt=46); arnes(g, v == 1)
     if v == 1: elm(g, A(0.1, 23.6, 0.7), rot((0, 0, 1), 5) @ rot((0, 1, 0), 4) @ rot((1, 0, 0), 5), True); return g
     # el ratolí, abocat al coll i amb les regnes a les mans
-    k = 1.42; c = A(0.2, 27.2, 1.4); T = rot((0, 1, 0), 8) @ rot((1, 0, 0), 5)
+    k = 1.42; c = A(0.2, 27.2, 1.4); T = rot((0, 1, 0), -9) @ rot((1, 0, 0), 5)
     g.posa('rcos', ovoide((0.1, 21.9, 0.4), (3.0, 3.4, 2.5)), PEL, w=0.9, res=0.14); g.posa('rarm', treu(ovoide((0.1, 21.9, 0.4), (3.3, 3.5, 2.8)), con((0, 25, 3.4), (0, 19, 3.6), 1.0, 0.7)), CUIR, w=0.85, res=0.13); g.posa('rpit', ovoide((0.1, 21.9, 1.0), (1.6, 2.8, 2.05)), PIT, w=0.4, res=0.13)
     for s in (-1, 1):
         m = A(3.5 * s, 22.7, 4.0); g.posa('rbrac%d' % s, tub([(2.4 * s, 23.6, 0.9), (4.2 * s, 22.4, 2.0), m], [1.05, 0.92, 0.72], k=0.4), PEL, w=0.85, res=0.12); g.posa('rma%d' % s, U(ovoide(m, (0.85, 0.8, 0.85)), *[ovoide(m + A(-0.3 * s, 0.42 - 0.42 * i, 0.55), (0.5, 0.24, 0.4)) for i in range(3)], k=0.12), ROSA, w=0.7, res=0.09)

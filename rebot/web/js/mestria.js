@@ -127,7 +127,7 @@ export function feed(run, ev, s, base = []) {
         k.room.kills++;
         if (ev.t === 'fall') t.falls++;
         if (t.skill) t.after++;
-        if (s.hero.bare) t.bare++;
+        if (s.hero?.bare) t.bare++;
         if (ev.src === mine) t.skillKills++;
         break;
       // L'Escuder recupera l'armadura; una carta del Carter torna a les seves mans
