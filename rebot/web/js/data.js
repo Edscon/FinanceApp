@@ -104,7 +104,7 @@ export const ENEMIES = {
   calavera: { name: 'Calavera', sprite: 'calavera', r: 6, mass: 1, hp: 22, gold: [2, 3], ai: 'calavera', hot: true },
   guardia: { name: 'Guardià', sprite: 'guardia', r: 7.5, mass: 2.4, hp: 36, gold: [3, 4], ai: 'guardia', aura: { r: 40, armor: 0.5 } },
   taut: { name: 'Taüt', sprite: 'taut', r: 8, mass: 3.4, hp: 42, gold: [3, 4], ai: 'taut' },
-  enterramorts: { name: 'Enterramorts', sprite: 'enterramorts', tall: 27, r: 6.5, mass: 1, hp: 26, gold: [3, 4], ai: 'enterramorts', glow: '#a8f0a0' },
+  enterramorts: { name: 'Enterramorts', sprite: 'enterramorts', r: 6.5, mass: 1, hp: 26, gold: [3, 4], ai: 'enterramorts', glow: '#a8f0a0' },
   banyut: { name: 'Banyut', sprite: 'banyut', scale: 1.15, r: 11, mass: 4, hp: 90, gold: [6, 9], ai: 'banyut', elite: true },
 
   // Pantà
@@ -120,7 +120,7 @@ export const ENEMIES = {
   bomba: { name: 'Bomba', sprite: 'bomba', r: 6, mass: 0.9, hp: 18, gold: [1, 2], ai: 'bomba', hot: true },
   espinos: { name: 'Espinós', sprite: 'espinos', spiky: 'espinos_fora', r: 7, mass: 1.3, hp: 30, gold: [2, 3], ai: 'espinos', hot: true },
   caliu: { name: 'Caliu', sprite: 'caliu', r: 5.5, mass: 0.7, hp: 18, gold: [1, 2], ai: 'caliu', hot: true },
-  follet: { name: 'Follet', sprite: 'follet', tall: 24, r: 5.5, mass: 0.6, hp: 20, gold: [2, 3], ai: 'follet', fly: true, hot: true, glow: '#c9a0ff' },
+  follet: { name: 'Follet', sprite: 'follet', r: 5.5, mass: 0.6, hp: 20, gold: [2, 3], ai: 'follet', fly: true, hot: true, glow: '#c9a0ff' },
   braser: { name: 'Braser', sprite: 'braser', r: 8, mass: 3.2, hp: 38, gold: [3, 4], ai: 'braser', hot: true },
   espinos_gros: { name: 'Espinós gros', sprite: 'espinos', spiky: 'espinos_fora', scale: 1.5, r: 11, mass: 4, hp: 110, gold: [6, 9], ai: 'espinos', elite: true, hot: true },
 
@@ -135,31 +135,31 @@ export const ENEMIES = {
 
   // La Torre del Rellotge
   // out: dibuix de quan surt de casa. shut: part del mal que rep mentre és tancat a dins (vegeu `closed` a sim.js)
-  corda: { name: 'Soldat de corda', sprite: 'corda', tall: 29, r: 6.5, mass: 1.1, hp: 28, gold: [2, 3], ai: 'corda', glow: '#ffcf6b' },
+  corda: { name: 'Soldat de corda', sprite: 'corda', r: 6.5, mass: 1.1, hp: 28, gold: [2, 3], ai: 'corda', glow: '#ffcf6b' },
   cucut: { name: 'Cucut', sprite: 'cucut', out: 'cucut_fora', r: 6.5, mass: 1, hp: 22, gold: [2, 3], ai: 'cucut', shut: 0.3, glow: '#ffcf6b' },
   engranatge: { name: 'Engranatge', sprite: 'engranatge', r: 7, mass: 1.8, hp: 30, gold: [2, 3], ai: 'engranatge', glow: '#ffcf6b' },
-  sorra: { name: 'Rellotge de sorra', sprite: 'sorra', tall: 27, r: 7, mass: 2.6, hp: 30, gold: [3, 4], ai: 'sorra', glow: '#ffcf6b' },
-  pendol: { name: 'Pèndol', sprite: 'pendol', tall: 36, r: 7.5, mass: 60, hp: 38, gold: [3, 4], ai: 'pendol', rooted: true, glow: '#ffcf6b' },
+  sorra: { name: 'Rellotge de sorra', sprite: 'sorra', r: 7, mass: 2.6, hp: 30, gold: [3, 4], ai: 'sorra', glow: '#ffcf6b' },
+  pendol: { name: 'Pèndol', sprite: 'pendol', r: 7.5, mass: 60, hp: 38, gold: [3, 4], ai: 'pendol', rooted: true, glow: '#ffcf6b' },
   corda_gros: { name: 'Capità de corda', sprite: 'corda', scale: 1.5, r: 10.5, mass: 4, hp: 110, gold: [6, 9], ai: 'corda', elite: true, glow: '#ffcf6b' },
   engranatge_gros: { name: 'Roda mestra', sprite: 'engranatge', scale: 1.5, r: 11, mass: 5, hp: 120, gold: [7, 10], ai: 'engranatge', elite: true, glow: '#ffcf6b' },
 
   cucut_gros: { name: 'Cucut de torre', sprite: 'cucut', out: 'cucut_fora', scale: 1.5, r: 10, mass: 4, hp: 115, gold: [7, 10], ai: 'cucut', shut: 0.35, elite: true, glow: '#ffcf6b' },
 
   // Caps finals
-  cucut_rei: { name: 'El Cucut Major', sprite: 'cucut_rei', tall: 49, out: 'cucut_rei_fora', r: 13, mass: 6, hp: 125, gold: [18, 24], ai: 'cucut_rei', entry: 'cau', elite: true, sparks: 10, shut: 0.45, glow: '#ffcf6b', phase2: { name: 'El Cucut Desbocat', sprite: 'cucut_rei2', out: 'cucut_rei2_fora', adds: ['cucut', 2] } },
+  cucut_rei: { name: 'El Cucut Major', sprite: 'cucut_rei', out: 'cucut_rei_fora', r: 13, mass: 6, hp: 125, gold: [18, 24], ai: 'cucut_rei', entry: 'cau', elite: true, sparks: 10, shut: 0.45, glow: '#ffcf6b', phase2: { name: 'El Cucut Desbocat', sprite: 'cucut_rei2', out: 'cucut_rei2_fora', adds: ['cucut', 2] } },
   // weights: contrapesos que cal tocar per aturar-lo. Mentre en queda cap d'alçat, només rep `shut` del mal
-  rellotger: { name: 'El Gran Rellotge', sprite: 'rellotger', tall: 62, r: 15, mass: 60, hp: 95, gold: [26, 32], ai: 'rellotger', entry: 'brota', elite: true, sparks: 16, rooted: true, shut: 0.35, weights: true, glow: '#ffcf6b', phase2: { name: 'El Gran Rellotge Boig', sprite: 'rellotger2', adds: ['corda', 1] } },
+  rellotger: { name: 'El Gran Rellotge', sprite: 'rellotger', r: 15, mass: 60, hp: 95, gold: [26, 32], ai: 'rellotger', entry: 'brota', elite: true, sparks: 16, rooted: true, shut: 0.35, weights: true, glow: '#ffcf6b', phase2: { name: 'El Gran Rellotge Boig', sprite: 'rellotger2', adds: ['corda', 1] } },
   // twin: el bessó que entra amb ell, a l'altra banda. link: no té vida pròpia, tot el mal que rep el perd l'altre.
   // angry: dibuixos del bessó a la segona fase
-  bessons: { name: 'Els Bessons de l’Hora', sprite: 'sol', tall: 57, out: 'sol_despert', r: 12, mass: 60, hp: 200, gold: [28, 34], ai: 'bessons', entry: 'cau', elite: true, sparks: 18, rooted: true, plural: true, shut: 0.35, twin: 'lluna', glow: '#ffcf6b', phase2: { name: 'Els Bessons Desfermats', sprite: 'sol2', out: 'sol2_despert', adds: ['cucut', 1] } },
-  lluna: { name: 'La Lluna', sprite: 'lluna', tall: 57, out: 'lluna_desperta', r: 12, mass: 60, hp: 200, gold: [0, 0], ai: 'lluna', elite: true, rooted: true, shut: 0.35, link: 'bessons', glow: '#9fc4ff', angry: { sprite: 'lluna2', out: 'lluna2_desperta' } },
-  campana: { name: 'La Campana Vella', sprite: 'campana', tall: 38, r: 13, mass: 6, hp: 185, gold: [14, 18], ai: 'campana', entry: 'cau', elite: true, sparks: 6, fem: true, phase2: { name: 'La Campana Esquerdada', sprite: 'campana2', adds: ['ratpenat', 1] } },
-  flor: { name: 'La Flor del Fang', sprite: 'flor', tall: 40, r: 13, mass: 60, hp: 155, gold: [16, 20], ai: 'flor', entry: 'brota', eats: 'llotet', elite: true, sparks: 8, rooted: true, fem: true, phase2: { name: 'La Flor Desclosa', sprite: 'flor2', shut: 'flor2_tancada', adds: ['llotet', 3] } },
-  forjador: { name: 'El Forjador', sprite: 'forjador', tall: 42, r: 13.5, mass: 6, hp: 275, gold: [20, 26], ai: 'forjador', entry: 'foc', quench: true, elite: true, sparks: 10, hot: true, phase2: { name: 'El Forjador Roent', sprite: 'forjador2', adds: ['bomba', 2] } },
+  bessons: { name: 'Els Bessons de l’Hora', sprite: 'sol', out: 'sol_despert', r: 12, mass: 60, hp: 200, gold: [28, 34], ai: 'bessons', entry: 'cau', elite: true, sparks: 18, rooted: true, plural: true, shut: 0.35, twin: 'lluna', glow: '#ffcf6b', phase2: { name: 'Els Bessons Desfermats', sprite: 'sol2', out: 'sol2_despert', adds: ['cucut', 1] } },
+  lluna: { name: 'La Lluna', sprite: 'lluna', out: 'lluna_desperta', r: 12, mass: 60, hp: 200, gold: [0, 0], ai: 'lluna', elite: true, rooted: true, shut: 0.35, link: 'bessons', glow: '#9fc4ff', angry: { sprite: 'lluna2', out: 'lluna2_desperta' } },
+  campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 185, gold: [14, 18], ai: 'campana', entry: 'cau', elite: true, sparks: 6, fem: true, phase2: { name: 'La Campana Esquerdada', sprite: 'campana2', adds: ['ratpenat', 1] } },
+  flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 155, gold: [16, 20], ai: 'flor', entry: 'brota', eats: 'llotet', elite: true, sparks: 8, rooted: true, fem: true, phase2: { name: 'La Flor Desclosa', sprite: 'flor2', shut: 'flor2_tancada', adds: ['llotet', 3] } },
+  forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 275, gold: [20, 26], ai: 'forjador', entry: 'foc', quench: true, elite: true, sparks: 10, hot: true, phase2: { name: 'El Forjador Roent', sprite: 'forjador2', adds: ['bomba', 2] } },
   // phase2.cracked: dibuix amb el mirall esquerdat. phase2.cracks: cops per darrere que calen per trencar-li el mirall.
   // L'Apagallums: el cap amagat, al fons de tot. `shade`: part del mal que rep quan no és dins la claror de cap fanal encès
-  apagallums: { name: 'L’Apagallums', sprite: 'apagallums', tall: 56, lit: 'apagallums_clar', r: 13.5, mass: 6, hp: 90, gold: [40, 50], ai: 'apagallums', entry: 'fosca', elite: true, sparks: 20, shade: 0.2, glow: '#8fb4ff', phase2: { name: 'L’Apagallums Eclipsat', sprite: 'apagallums2', lit: 'apagallums2_clar', adds: ['ratpenat', 2] } },
-  mirallera: { name: 'La Mirallera', sprite: 'mirallera', tall: 55, low: 'mirallera_baixa', r: 13.5, mass: 6, hp: 170, gold: [24, 30], ai: 'mirallera', entry: 'vidre', elite: true, sparks: 12, fem: true, front: 0.35, glow: '#d9a0ff', phase2: { name: 'La Mirallera Esberlada', sprite: 'mirallera2', low: 'mirallera2_baixa', cracked: 'mirallera2_esquerdada', cracks: 2, adds: ['reflex', 2] } },
+  apagallums: { name: 'L’Apagallums', sprite: 'apagallums', lit: 'apagallums_clar', r: 13.5, mass: 6, hp: 90, gold: [40, 50], ai: 'apagallums', entry: 'fosca', elite: true, sparks: 20, shade: 0.2, glow: '#8fb4ff', phase2: { name: 'L’Apagallums Eclipsat', sprite: 'apagallums2', lit: 'apagallums2_clar', adds: ['ratpenat', 2] } },
+  mirallera: { name: 'La Mirallera', sprite: 'mirallera', low: 'mirallera_baixa', r: 13.5, mass: 6, hp: 170, gold: [24, 30], ai: 'mirallera', entry: 'vidre', elite: true, sparks: 12, fem: true, front: 0.35, glow: '#d9a0ff', phase2: { name: 'La Mirallera Esberlada', sprite: 'mirallera2', low: 'mirallera2_baixa', cracked: 'mirallera2_esquerdada', cracks: 2, adds: ['reflex', 2] } },
 };
 
 // Campions: enemics normals que surten amb un tret afegit, més vida i més or.

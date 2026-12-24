@@ -27,9 +27,9 @@ def soroll(h, w, lx, ly, R):
     return a / max(a.std(), 1e-9)
 
 
-def taca(ft, ch, k, marge, sota, ample):
+def taca(ft, ch, k, marge, sota, ample, baix):
     """La lletra pintada en gran: matriu 0..1 amb l'origen a (marge, sota)."""
-    im = Image.new('L', (ample + 2 * marge, sota + marge)); ImageDraw.Draw(im).text((marge, sota), ch, font=ft, fill=255, anchor='ls'); return np.asarray(im, float) / 255
+    im = Image.new('L', (ample + 2 * marge, sota + baix)); ImageDraw.Draw(im).text((marge, sota), ch, font=ft, fill=255, anchor='ls'); return np.asarray(im, float) / 255
 
 
 def contorns(F, k, marge, sota, tol, minim):
@@ -73,7 +73,7 @@ def entinta(base, sortida, nom, estil='Regular', css=400, **o):
     noms = {c: 'u%04X' % ord(c) for c in chars}
     for c in chars:
         g0 = cm[ord(c)]; adv = int(round(src['hmtx'][g0][0] * es * (p['espai'] if c == ' ' else 1))); w = int(max(adv, 200 * u) * k)
-        M = taca(ft, c, k, marge, sota, w + int(q(260))); ple = M.max() > 0.5; M = np.pad(M, ((0, int(q(330))), (0, 0)))
+        M = taca(ft, c, k, marge, sota, w + int(q(260)), int(q(450))); ple = M.max() > 0.5
         if ple: Sd = nd.distance_transform_edt(M > 0.5) - nd.distance_transform_edt(M <= 0.5)
         for v in range(V if ple and c.isalnum() else 1):
             n = noms[c] + ('' if v == 0 else '.%d' % (v + 1)); ordre.append(n); pen = TTGlyphPen(None)

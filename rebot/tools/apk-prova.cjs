@@ -49,7 +49,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
   await page.goto('https://rebot.joc/index.html');
   await page.waitForFunction(() => window.rebot && window.rebot.g.s && !document.getElementById('carrega'), null, { timeout: 20000 }).catch(() => errors.push('el joc no ha arrencat'));
   await page.waitForTimeout(800);
-  must(await R(() => document.fonts.check('20px "Grenze Gotisch"') && document.fonts.check('14px "Barlow Semi Condensed"')), 'les lletres no s’han carregat');
+  must(await R(() => document.fonts.check('20px "Rebot Tinta"') && document.fonts.check('14px "Rebot Text"')), 'les lletres no s’han carregat');
   must((await R(() => window.rebot.g.mode)) === 'camp', 'no arrenca al campament');
   // Botó «enrere»: al campament surt; amb una pestanya oberta, la tanca
   must((await R(() => window.rebotBack())) === false, 'enrere al campament hauria de sortir de l’aplicació');

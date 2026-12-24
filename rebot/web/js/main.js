@@ -4,7 +4,8 @@ import * as SIM from './sim.js';
 import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality, INTRO } from './render.js';
 import * as FX from './fx.js';
 import { gains } from './herois.js';
-import { PAL, INK, sprite, prepare, SPRITES, setLlum } from './art.js';
+import { PAL, INK, sprite } from './art.js';
+import { carrega, totCarregat, TOTES } from './imatges.js';
 import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
@@ -21,7 +22,7 @@ import * as I18N from './i18n.js';
 import { ALL as TAULES } from './taules.js';
 import { T, tr } from './i18n.js';
 import { setAcc } from './acces.js';
-import { hitHome, prepareHome } from './inici.js';
+import { hitHome, prepareHome, imatgesInici } from './inici.js';
 
 window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
 const q = new URLSearchParams(location.search);
@@ -1679,7 +1680,10 @@ function tick(dt) {
     g.exiting.t += dt;
     g.fade = Math.min(1, g.exiting.t / 0.3);
     if (g.exiting.t >= 0.36) {
-      if (g.mode === 'camp') startRun();
+      if (g.mode === 'camp') {
+        // Si encara arriben dibuixos (connexió lenta), s'espera a les fosques
+        if (totCarregat()) startRun();
+      }
       else enter(g.exiting.kind);
     }
   } else if (g.fade > 0 && !g.exiting) g.fade = Math.max(0, g.fade - dt / 0.4);
@@ -1721,27 +1725,20 @@ function tick(dt) {
 
 async function boot() {
   try {
-    await Promise.all([document.fonts.load('20px "Grenze Gotisch"'), document.fonts.load('500 14px "Barlow Semi Condensed"'), document.fonts.load('600 14px "Barlow Semi Condensed"'), document.fonts.load('400 14px "Barlow Semi Condensed"'), document.fonts.load('20px "Grenze Gotisch"', '12+')]);
+    await Promise.all([document.fonts.load('20px "Rebot Tinta"'), document.fonts.load('500 14px "Rebot Text"'), document.fonts.load('600 14px "Rebot Text"'), document.fonts.load('400 14px "Rebot Text"'), document.fonts.load('20px "Rebot Tinta"', '12+')]);
   } catch (_) { /* es fa servir la lletra del sistema */ }
   resize(v);
-  // Prepara els dibuixos abans de començar perquè no hi hagi estrebades; la barra de càrrega avança mentrestant
+  // Primer es carrega el que es veu a la pantalla d'inici, amb la barra; la resta arriba de fons mentre es tria.
+  // Si es va de dret a la partida (proves), cal tenir-ho tot.
   const splash = document.getElementById('carrega');
   const bar = splash && splash.querySelector('i');
-  // Ara, només els que es veuen al campament; la resta es van preparant de fons
-  setLlum(SCENES.cripta.mist);
-  const first = new Set(['roca', 'gerra', ...Object.values(HEROES).flatMap((h) => [h.sprite, h.ball])]);
-  const names = Object.keys(SPRITES).filter((n) => first.has(n));
-  let t0 = performance.now();
-  for (let i = 0; i < names.length; i++) {
-    sprite(names[i], v.res, 0);
-    if (bar && performance.now() - t0 > 24) {
-      bar.style.transform = `scaleX(${(i + 1) / names.length})`;
-      await new Promise((r) => requestAnimationFrame(r));
-      t0 = performance.now();
-    }
-  }
+  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k)) || !!SAVE.loadRun();
+  await carrega(directe ? TOTES : imatgesInici(save), (k) => {
+    if (bar) bar.style.transform = `scaleX(${k})`;
+  });
   prepareHome(v, save.hero);
-  for (const n of Object.keys(SPRITES)) if (!first.has(n)) prepare(n, v.res);
+  sprite(HEROES[save.hero].ball, v.res);
+  carrega(TOTES);
   if (splash) {
     if (bar) bar.style.transform = 'scaleX(1)';
     splash.classList.add('fora');

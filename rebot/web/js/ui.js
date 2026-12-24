@@ -2,7 +2,8 @@
 import { shape, rng } from './ink.js';
 import { icon } from './icons.js';
 import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, setState } from './relics.js';
-import { SPRITES, PORTRAIT, portrait } from './art.js';
+import { SPRITES, PORTRAIT, portrait, imatgesRetrat } from './art.js';
+import { carrega, hiEs } from './imatges.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
@@ -450,16 +451,17 @@ export function spriteEl(name, size, shadow = false) {
   const [bx, by, bw, bh] = SPRITES[name].box;
   const sc = px / Math.max(bw, bh);
   const c = cv.getContext('2d');
-  c.translate((px - bw * sc) / 2, (px - bh * sc) / 2);
-  c.scale(sc, sc);
-  c.translate(-bx, -by);
-  SPRITES[name].draw(c, 11);
-  if (shadow) {
+  const pinta = () => {
+    c.setTransform(sc, 0, 0, sc, (px - bw * sc) / 2 - bx * sc, (px - bh * sc) / 2 - by * sc);
+    SPRITES[name].draw(c);
+    if (!shadow) return;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'source-in';
     c.fillStyle = '#34313c';
     c.fillRect(0, 0, px, px);
-  }
+  };
+  if (hiEs(SPRITES[name].img)) pinta();
+  else carrega([SPRITES[name].img]).then(pinta);
   return cv;
 }
 
@@ -473,7 +475,8 @@ function portraitEl(id, width) {
   cv.style.height = `calc(var(--u) * ${Math.round((width * PORTRAIT.h) / PORTRAIT.w)})`;
   const c = cv.getContext('2d');
   c.scale(cv.width / PORTRAIT.w, cv.height / PORTRAIT.h);
-  portrait(c, id, 11);
+  portrait(c, id);
+  if (!imatgesRetrat(id).every(hiEs)) carrega(imatgesRetrat(id)).then(() => portrait(c, id));
   return cv;
 }
 

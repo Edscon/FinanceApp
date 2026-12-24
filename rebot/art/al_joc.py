@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""al_joc.py — passa els dibuixos fets (sortida/fin, sortida/gran i sortida/inici) al joc.
+
+Retalla cada dibuix, el posa a la mida del joc i el desa en WebP a web/assets/art; i escriu web/js/taula-art.js, que diu
+quant fa cada imatge i on hi té els peus. Aquí és on es decideix com de gros es veu cada personatge.
+
+  python3 -I art/al_joc.py            # tots
+  python3 -I art/al_joc.py rata ull   # només aquests (la taula es torna a escriure sencera)
+"""
+import json, os, sys
+from PIL import Image
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+SORTIDA = os.path.join(AQUI, 'sortida')
+ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
+TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-art.js')
+
+# Mida de cada dibuix: unitats del joc per cada unitat de la maqueta
+ENEMICS = dict(
+    rata=.94, ratpenat=.88, ull=.95, llot=.95, calavera=.92, banyut=1.02, guardia=.97, taut=.97, enterramorts=1.02,
+    gripau=1.06, bolet=1, cargol=1, mosquit=.94, trito=1, aranya=1.05,
+    bomba=.97, espinos=1.02, espinos_fora=1.02, caliu=.94, follet=.9, braser=.96,
+    mirall=1.02, mirall_baix=1.02, prisma=1, reflex=.92, diapaso=1,
+    corda=.94, cucut=.96, cucut_fora=.96, engranatge=.96, sorra=.94, pendol=1)
+CAPS = dict(
+    campana=1.18, campana2=1.18, flor=1.1, flor2=1.12, flor2_tancada=1.12, forjador=1.38, forjador2=1.38,
+    cucut_rei=1.1, cucut_rei_fora=1.1, cucut_rei2=1.1, cucut_rei2_fora=1.1, rellotger=1.14, rellotger2=1.14,
+    sol=1.16, sol_despert=1.16, sol2=1.16, sol2_despert=1.16, lluna=1.16, lluna_desperta=1.16, lluna2=1.16, lluna2_desperta=1.16,
+    mirallera=1.16, mirallera_baixa=1.16, mirallera2=1.16, mirallera2_esquerdada=1.16, mirallera2_baixa=1.16,
+    apagallums=1.18, apagallums_clar=1.18, apagallums2=1.18, apagallums2_clar=1.18)
+HEROIS = dict(fanaler=.95, guilla=1.02, arna=.93, roc=1, cremallot=.93, pescallunes=1.02)
+BOLES = {f'{h}_bola': .82 for h in HEROIS}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
+OBJECTES = dict(
+    roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68,
+    columna=.66, mur=.6, mur_dret=.6, cristall=.76, gerra=.68, runa=.6, bronze=.66, bota=.7, bolet_salt=.76, drusa=.76,
+    fanal=.66, fanal_ences=.66, foguera=.8, altar=.72, altar_usat=.72, font=.72, font_seca=.72, pes=.7, pes_avall=.7,
+    esquerda=.68, esquerda_tocada=.68, mercader=.84, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
+    cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74)
+TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons'.split()
+
+
+def peces(*noms):
+    return {n: 1 for n in noms}
+
+
+def de(prefix):
+    fin = os.path.join(SORTIDA, 'fin')
+    return peces(*sorted(f[:-4] for f in os.listdir(fin) if f.startswith(prefix) and f.endswith('.png')))
+
+
+# (carpeta d'on surten, píxels per unitat del joc, qualitat, dibuixos)
+GRUPS = [
+    ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
+    ('gran', 17, 86, HEROIS),
+    ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
+    ('fin', 8, 82, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **peces('lava')}),
+    ('inici', 7, 80, peces(*[f'inici_{n}' for n in 'fons cripta torre vetlla pou mina'.split()])),
+    ('fin', 12, 86, peces('inici_fanal')),
+]
+RETALL = {'inici_fons': (None, 62)}  # fins a quantes unitats per sota dels peus interessa
+
+
+def passa(carpeta, nom, K, e, q):
+    f = os.path.join(SORTIDA, carpeta, nom)
+    im = Image.open(f + '.png').convert('RGBA')
+    m = json.load(open(f + '.meta.json'))
+    k = m['k']
+    if nom in RETALL:
+        im = im.crop((0, 0, im.width, min(im.height, round((m['oy'] + RETALL[nom][1]) * k))))
+    b = im.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
+    x0, y0, x1, y1 = max(0, b[0] - 2), max(0, b[1] - 2), min(im.width, b[2] + 2), min(im.height, b[3] + 2)
+    z = K * e / k
+    w, h = max(1, round((x1 - x0) * z)), max(1, round((y1 - y0) * z))
+    # amb el color multiplicat per la transparència, que si no les vores agafen un fil fosc
+    r = im.convert('RGBa').resize((w, h), Image.LANCZOS, box=(x0, y0, x1, y1)).convert('RGBA')
+    r.save(os.path.join(ART, nom + '.webp'), quality=q, alpha_quality=90, method=6)
+    oy = m['oy'] - (9 if nom.endswith('_bola') else 0)
+    return [w, h, K, round((m['ox'] * k - x0) * w / (x1 - x0), 1), round((oy * k - y0) * h / (y1 - y0), 1)]
+
+
+def main():
+    os.makedirs(ART, exist_ok=True)
+    tria = set(sys.argv[1:])
+    vella = {}
+    if tria and os.path.exists(TAULA):
+        s = open(TAULA, encoding='utf8').read()
+        vella = json.loads('{' + s[s.index('{') + 1:s.rindex('}')].strip().rstrip(',').replace('  ', '') + '}')
+    files, falten = [], []
+    for carpeta, K, q, noms in GRUPS:
+        for nom, e in noms.items():
+            if tria and nom not in tria and nom in vella:
+                files.append((nom, vella[nom]))
+                continue
+            if not os.path.exists(os.path.join(SORTIDA, carpeta, nom + '.png')):
+                falten.append(f'{carpeta}/{nom}')
+                continue
+            files.append((nom, passa(carpeta, nom, K, e, q)))
+    with open(TAULA, 'w', encoding='utf8') as f:
+        f.write('// Fitxer fet per art/al_joc.py: no s’edita a mà.\n// nom: [amplada, alçada, píxels per unitat, x i y del punt d’on penja (els peus)], tot en píxels de la imatge\nexport const TAULA = {\n')
+        for nom, v in files:
+            f.write(f'  "{nom}": {json.dumps(v)},\n')
+        f.write('};\n')
+    vius = {n + '.webp' for n, _ in files}
+    for x in os.listdir(ART):
+        if x.endswith('.webp') and x not in vius and not x.startswith('icones'):
+            os.remove(os.path.join(ART, x))
+    pes = sum(os.path.getsize(os.path.join(ART, x)) for x in os.listdir(ART))
+    print(f'{len(files)} dibuixos, {pes / 1e6:.2f} MB')
+    if falten:
+        print('falten:', ' '.join(falten))
+
+
+main()

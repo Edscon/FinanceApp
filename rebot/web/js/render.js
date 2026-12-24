@@ -1,6 +1,7 @@
 // render.js — pinta la sala, els personatges, les zones de perill, la punteria i el marcador.
-import { paintRoom, paintPit, paintLava, mist, lamps as wallLamps, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
-import { drawSprite, PAL, withAlpha, BOIL, clearSprites, INK, setLlum } from './art.js';
+import { paintRoom, paintPit, paintLava, mist, lamps as wallLamps, imatgesDe, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
+import { drawSprite, PAL, withAlpha, clearSprites, INK, SPRITES } from './art.js';
+import { quanArribi, hiEs } from './imatges.js';
 import { glow, halo, noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT } from './data.js';
 import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P, ORB_R } from './sim.js';
@@ -26,7 +27,12 @@ const mk = (w, h) => {
 };
 
 export function createView(cv) {
-  return { cv, ctx: cv.getContext('2d', { alpha: false }), W: 0, H: 0, dpr: 1, S: 1, ox: 0, oy: 0, u: 1, top: 0, bot: 0, bg: null, light: null, theme: THEMES.cripta, room: null, anim: new Map(), stains: [], rot: 0 };
+  const v = { cv, ctx: cv.getContext('2d', { alpha: false }), W: 0, H: 0, dpr: 1, S: 1, ox: 0, oy: 0, u: 1, top: 0, bot: 0, bg: null, light: null, theme: THEMES.cripta, room: null, anim: new Map(), stains: [], rot: 0 };
+  // Si la sala s'ha muntat abans que arribessin totes les peces, es torna a muntar quan hi són
+  quanArribi((nom) => {
+    if (v.falten && v.falten.delete(nom) && !v.falten.size && v.room) buildBg(v);
+  });
+  return v;
 }
 
 // Resolució màxima del dibuix (píxels per punt). Es pot abaixar si el dispositiu va just.
@@ -56,7 +62,6 @@ export function resize(v) {
 export function setRoom(v, room) {
   v.room = room;
   v.theme = THEMES[room.theme] || THEMES.cripta;
-  setLlum(v.theme.mist);
   v.anim.clear();
   v.stains = [];
   v.specks = 0;
@@ -64,6 +69,7 @@ export function setRoom(v, room) {
 }
 
 function buildBg(v) {
+  v.falten = new Set([...imatgesDe(v.theme), 'lava'].filter((n) => !hiEs(n)));
   const S = v.S;
   const w = Math.ceil((RW + PADX * 2) * S);
   const h = Math.ceil((RH + PADT + PADB) * S);
@@ -72,7 +78,6 @@ function buildBg(v) {
   c.scale(S, S);
   c.translate(PADX, PADT);
   paintRoom(c, v.theme, v.room.seed, { doors: v.room.doors });
-  for (const d of v.room.doors || []) drawSprite(c, 'porta', d.x, 0.6, { res: Math.ceil(S * 2) / 2 });
   for (const pit of v.room.pits || []) paintPit(c, pit, v.theme);
   for (const t of v.room.traps || []) if (t.kind === 'lava') paintLava(c, t);
   v.bgc = c;
@@ -186,6 +191,14 @@ export function draw(v, g) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = withAlpha('#0b0a0d', g.fade);
       ctx.fillRect(0, 0, v.cv.width, v.cv.height);
+      if (g.exiting && g.exiting.t > 0.9) {
+        // Amb una connexió lenta, encara arriben dibuixos
+        ctx.font = `500 ${14 * v.u * ACC.text}px "Rebot Text", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = withAlpha(PAL.bone, 0.5 + 0.25 * Math.sin(time * 3));
+        ctx.fillText(T('Carregant…'), v.cv.width / 2, v.cv.height / 2);
+        ctx.textAlign = 'start';
+      }
     }
     return;
   }
@@ -212,9 +225,9 @@ export function draw(v, g) {
     else if (hz.turn) cog(v, ctx, hz, time);
   }
   if (live) supports(ctx, s, time);
-  if (live && !g.intro) plots(v, ctx, s, time, boil);
+  if (live && !g.intro) plots(v, ctx, s, time);
   if (live) pools(ctx, s, time);
-  if (live && s.phase === 'aim') echoes(v, ctx, s, time, boil);
+  if (live && s.phase === 'aim') echoes(v, ctx, s, time);
   if (live) {
     // Mentre entra un cap no es pinta cap avís: surten quan ja s'hi pot jugar
     for (const z of g.intro ? [] : threats(s)) {
@@ -250,9 +263,9 @@ export function draw(v, g) {
   list.sort((p, q) => p.y - q.y);
 
   for (const it of list) {
-    if (it.k === 0) prop(v, ctx, it.o, boil);
-    else if (it.k === 1) enemy(v, ctx, it, time, boil, s, g.intro);
-    else hero(v, ctx, g, time, boil);
+    if (it.k === 0) prop(v, ctx, it.o);
+    else if (it.k === 1) enemy(v, ctx, it, time, s, g.intro);
+    else hero(v, ctx, g, time);
   }
 
   if (g.aim) aimLabel(ctx, g.aim);
@@ -418,10 +431,22 @@ function doors(v, ctx, g, time) {
     ctx.globalAlpha = 0.5 + 0.5 * open;
     ctx.drawImage(icon(k.icon, Math.round(14 * v.S)), d.x - sz / 2, -8.6 - sz / 2 + bob, sz, sz);
     ctx.globalAlpha = 1;
-    if (open < 1) drawSprite(ctx, 'reixa', d.x, 0.5 - open * 8, { res: v.res, alpha: 1 - open });
+    if (open < 1) {
+      // La reixa puja i s'amaga darrere de l'arc
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(d.x - 9, 1);
+      ctx.lineTo(d.x - 9, -8.5);
+      ctx.ellipse(d.x, -8.5, 9, 6.4, 0, Math.PI, TAU);
+      ctx.lineTo(d.x + 9, 1);
+      ctx.closePath();
+      ctx.clip();
+      drawSprite(ctx, 'reixa', d.x, 0.5 - open * 17, { res: v.res });
+      ctx.restore();
+    }
     if (open > 0.6 && s.phase !== 'exit') {
       ctx.save();
-      ctx.font = '500 5.2px "Barlow Semi Condensed", sans-serif';
+      ctx.font = '500 5.2px "Rebot Text", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
@@ -672,7 +697,7 @@ function wisp(ctx, x, y, time) {
 
 // Flames d'un foc que crema a terra
 // El que preparen alguns enemics: on aixecarà un caigut l'Enterramorts i on anirà la teranyina de l'Aranya
-function plots(v, ctx, s, time, boil) {
+function plots(v, ctx, s, time) {
   // Els que arribaran el torn següent (la Vetlla): un parell d'ulls que s'obren a les fosques
   for (const m of (s.horde && s.horde.marks) || []) {
     const r = ENEMIES[m.type].r;
@@ -726,7 +751,7 @@ function plots(v, ctx, s, time, boil) {
       ctx.lineTo(it.x, it.y);
       ctx.stroke();
       ctx.globalAlpha = 0.28 + 0.16 * k;
-      drawSprite(ctx, d.sprite, it.x, it.y + d.r * 0.5, { res: v.res, scale: SPR * (d.scale || 1), variant: boil % BOIL, tint: '#a8f0a0', tintA: 0.75 });
+      drawSprite(ctx, d.sprite, it.x, it.y + d.r * 0.5, { res: v.res, scale: SPR * (d.scale || 1), tint: '#a8f0a0', tintA: 0.75 });
       ctx.restore();
     } else if (it.kind === 'web') {
       ctx.save();
@@ -978,7 +1003,7 @@ function zone(ctx, z, time, boil, hot, vis) {
     return;
   }
   ctx.save();
-  zonePath(ctx, z, boil % BOIL);
+  zonePath(ctx, z, boil % 3);
   ctx.fillStyle = withAlpha(ACC.warn.base, (0.085 + pulse * 0.1) * vis);
   ctx.fill();
   // Ratllat d'esbós a dins
@@ -1128,7 +1153,7 @@ function aimLabel(ctx, aim) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
-  ctx.font = '7px "Grenze Gotisch", "Barlow Semi Condensed", sans-serif';
+  ctx.font = '7px "Rebot Tinta", "Rebot Text", sans-serif';
   ctx.lineWidth = 1.7;
   ctx.strokeStyle = INK;
   ctx.globalAlpha = 0.92;
@@ -1145,7 +1170,8 @@ function shadow(ctx, x, y, r, a = 0.42) {
   ctx.fill();
 }
 
-function prop(v, ctx, p, boil) {
+const MIRA = new Set(['roca', 'columna', 'runa', 'esquerda', 'cristall', 'drusa', 'bolet_salt', 'gerra']);
+function prop(v, ctx, p) {
   const d = PROPS[p.type];
   const a = v.anim.get(p.id);
   if (d.warm) {
@@ -1166,8 +1192,10 @@ function prop(v, ctx, p, boil) {
     ctx.fillRect(p.x - p.hw - 1.5, p.y + p.hh - 2, p.hw * 2 + 3, 5);
   } else shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.15, 0.38);
   const sq = a && !p.hw ? a.sq * 0.22 : 0;
-  // Els companys del campament respiren i miren cap al foc
-  drawSprite(ctx, p.down && d.down ? d.down : p.lit > 0 && d.on ? d.on : p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, variant: d.boom || d.use || d.bump || d.warm ? boil % BOIL : 0 });
+  const nom = p.down && d.down ? d.down : p.lit > 0 && d.on ? d.on : p.used && d.used ? d.used : d.worn && p.hp < d.hits ? d.worn : d.sprite === 'roca' ? v.theme.peces.roca : d.sprite;
+  // Les pedres i les runes, cadascuna mirant cap a un costat
+  const flip = MIRA.has(p.type) && (p.id * 7) % 3 === 1;
+  drawSprite(ctx, nom, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, flip });
 }
 
 // Icona del tret d'un campió: dues fletxes (ràpid), un escut (blindat) o un esclat (explosiu)
@@ -1248,7 +1276,7 @@ function entrance(how, k) {
 // Els de la Torre van amb corda: es mouen a batzegades
 const CORDA = new Set(['corda', 'cucut', 'engranatge', 'sorra', 'cucut_rei', 'rellotger']);
 
-function enemy(v, ctx, it, time, boil, s, intro) {
+function enemy(v, ctx, it, time, s, intro) {
   const e = it.o;
   const a = it.a;
   const d = ENEMIES[e.type];
@@ -1306,12 +1334,11 @@ function enemy(v, ctx, it, time, boil, s, intro) {
   }
   if (come) ctx.globalAlpha = come.a;
   drawSprite(ctx, sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
-    res: v.res,
+    res: (d.scale || 1) > 1.2 ? Math.ceil(v.res * d.scale) : v.res,
     flip: face < 0,
     scale: SPR * spawn * (d.scale || 1),
     sx: (1 + a.sq * 0.28 - br) * (come ? come.sx : 1),
     sy: (1 - a.sq * 0.28 + br) * (come ? come.sy : 1),
-    variant: (boil + e.id) % BOIL,
     tint: dizzy ? '#ffe9a8' : '#ffffff',
     tintA: dizzy ? 0.14 + 0.1 * Math.sin(time * 6) : Math.max(come ? come.glow : 0, a.flash * 0.85),
     outline: state || (e.trait ? TRAITS[e.trait].color : null),
@@ -1323,7 +1350,9 @@ function enemy(v, ctx, it, time, boil, s, intro) {
     ctx.globalAlpha = 1;
     return;
   }
-  if (e.trait) traitIcon(ctx, e.trait, x - 7, y - (d.tall || d.r * 3.3) * (d.scale || 1) - lift - it.hop, TRAITS[e.trait].color, time + a.ph);
+  // On acaba el dibuix per dalt: els números i les marques van just a sobre del cap, faci l'alçada que faci
+  const cap = Math.max(-WALL_TOP + 6, y + e.r * 0.5 - lift - it.hop + SPRITES[sprite].box[1] * SPR * (d.scale || 1));
+  if (e.trait) traitIcon(ctx, e.trait, x - 8, cap + 4, TRAITS[e.trait].color, time + a.ph);
   // Barra de vida (només si està ferit)
   if (e.hp < e.maxHp) {
     const w = Math.max(11, e.r * 1.9);
@@ -1338,12 +1367,12 @@ function enemy(v, ctx, it, time, boil, s, intro) {
   }
   if (e.intent && e.intent.kind === 'knell') {
     // Toc de morts: els torns que falten i, a sota, quant falta per trencar-lo
-    const top = y - d.r * 3.5 - it.hop;
+    const top = cap - 9;
     const k = 1 + 0.1 * Math.sin(time * 9);
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `${11 * k}px "Grenze Gotisch", sans-serif`;
+    ctx.font = `${11 * k}px "Rebot Tinta", sans-serif`;
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
@@ -1364,12 +1393,12 @@ function enemy(v, ctx, it, time, boil, s, intro) {
   }
   if (e.open) {
     // Atordit: el doble de mal, ben a la vista
-    const top = y - (d.tall || d.r * 3.3) - it.hop;
+    const top = cap + 1;
     const k = 1 + 0.1 * Math.sin(time * 7);
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `${9.5 * k}px "Grenze Gotisch", sans-serif`;
+    ctx.font = `${9.5 * k}px "Rebot Tinta", sans-serif`;
     ctx.lineWidth = 1.9;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
@@ -1380,23 +1409,23 @@ function enemy(v, ctx, it, time, boil, s, intro) {
   }
   if (e.intent && (e.intent.kind === 'fuse' || e.intent.kind === 'brood' || e.intent.kind === 'sand' || e.intent.kind === 'rewind') && e.stun <= 0) {
     // Compte enrere: la bomba fins que esclata, el taüt fins que s'obre, el rellotge de sorra fins que ho cura tot
-    const top = y - (d.tall || d.r * 3.4) - it.hop;
+    const top = cap - 1.5;
     const k = 1 + 0.12 * Math.sin(time * 10);
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `${7.5 * k}px "Grenze Gotisch", sans-serif`;
-    ctx.lineWidth = 1.6;
+    ctx.font = `${9 * k}px "Rebot Tinta", sans-serif`;
+    ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
-    ctx.strokeText(e.intent.n, x + 6.5, top);
+    ctx.strokeText(e.intent.n, x, top);
     ctx.fillStyle = e.intent.n <= 1 ? ACC.warn.hot : PAL.emberHot;
-    ctx.fillText(e.intent.n, x + 6.5, top);
+    ctx.fillText(e.intent.n, x, top);
     ctx.restore();
   }
   if (e.intent && e.intent.kind === 'mend' && e.stun <= 0) {
     // Cura: una creu verda que batega
-    const top = y - d.r * 3.6 - it.hop;
+    const top = cap + 3;
     const k = 1 + 0.14 * Math.sin(time * 6);
     ctx.strokeStyle = INK;
     ctx.lineCap = 'round';
@@ -1404,10 +1433,10 @@ function enemy(v, ctx, it, time, boil, s, intro) {
       ctx.strokeStyle = col;
       ctx.lineWidth = w * 0.62;
       ctx.beginPath();
-      ctx.moveTo(x + 8 - 2.2 * k, top);
-      ctx.lineTo(x + 8 + 2.2 * k, top);
-      ctx.moveTo(x + 8, top - 2.2 * k);
-      ctx.lineTo(x + 8, top + 2.2 * k);
+      ctx.moveTo(x - 2.2 * k, top - 5);
+      ctx.lineTo(x + 2.2 * k, top - 5);
+      ctx.moveTo(x, top - 5 - 2.2 * k);
+      ctx.lineTo(x, top - 5 + 2.2 * k);
       ctx.stroke();
     }
   }
@@ -1424,7 +1453,7 @@ function enemy(v, ctx, it, time, boil, s, intro) {
   }
   if (e.intent && e.intent.kind === 'sing' && e.stun <= 0) {
     // El cant: tantes ones com rebots ha comptat
-    const top = y - d.r * (d.scale || 1) * 3.4 - lift;
+    const top = cap + 1;
     ctx.save();
     ctx.lineCap = 'round';
     for (let i = 0; i < Math.max(1, e.intent.n || 0); i++) {
@@ -1444,13 +1473,13 @@ function enemy(v, ctx, it, time, boil, s, intro) {
     for (let i = 0; i < 2; i++) {
       const k = (time * 0.6 + i * 0.5) % 1;
       ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9;
-      ctx.font = `${4 + k * 3}px "Grenze Gotisch", sans-serif`;
-      ctx.fillText('z', x + 5 + k * 5, y - d.r * 2.2 - lift - k * 8);
+      ctx.font = `${4 + k * 3}px "Rebot Tinta", sans-serif`;
+      ctx.fillText('z', x + 5 + k * 5, cap + 5 - k * 8);
     }
     ctx.restore();
   }
   if (e.stun > 0 || e.open) {
-    const top = y - d.r * 2.6 - lift;
+    const top = cap + 2;
     for (let i = 0; i < 3; i++) {
       const ang = time * 5 + (i * TAU) / 3;
       ctx.fillStyle = withAlpha(PAL.bone, 0.9);
@@ -1462,7 +1491,7 @@ function enemy(v, ctx, it, time, boil, s, intro) {
 }
 
 // On saltarà un reflex si el toques: la seva ombra a l'altra banda de la sala, unida per un fil
-function echoes(v, ctx, s, time, boil) {
+function echoes(v, ctx, s, time) {
   for (const e of s.enemies) {
     if (!e.alive || e.stun > 0 || ENEMIES[e.type].ai !== 'reflex') continue;
     const p = mirrorSpot(s, e);
@@ -1477,7 +1506,7 @@ function echoes(v, ctx, s, time, boil) {
     ctx.lineTo(p[0], p[1] - 2);
     ctx.stroke();
     ctx.globalAlpha = 0.24 + 0.06 * Math.sin(time * 3 + e.id);
-    drawSprite(ctx, ENEMIES[e.type].sprite, p[0], p[1] + e.r * 0.5, { res: v.res, flip: e.face > 0, scale: SPR, variant: (boil + e.id) % BOIL });
+    drawSprite(ctx, ENEMIES[e.type].sprite, p[0], p[1] + e.r * 0.5, { res: v.res, flip: e.face > 0, scale: SPR });
     ctx.restore();
   }
 }
@@ -1507,7 +1536,7 @@ function mirrorArc(ctx, x, y, e, time) {
   ctx.restore();
 }
 
-function hero(v, ctx, g, time, boil) {
+function hero(v, ctx, g, time) {
   const s = g.s;
   const h = s.hero;
   const d = HEROES[h.type];
@@ -1526,7 +1555,16 @@ function hero(v, ctx, g, time, boil) {
   if (flying) {
     FX.drawTrail(ctx, g.fx, d.trail || PAL.spirit);
     shadow(ctx, h.x, h.y + h.r * 0.75, h.r * 0.95, 0.35);
-    drawSprite(ctx, d.ball, h.x, h.y + 6.2, { res: v.res, scale: SPR, rot: v.rot, pivotY: -6.2, variant: boil % BOIL, sx: 1 + a.sq * 0.25, sy: 1 - a.sq * 0.25 });
+    drawSprite(ctx, d.ball, h.x, h.y, { res: v.res, scale: SPR, rot: v.rot, sx: 1 + a.sq * 0.25, sy: 1 - a.sq * 0.25 });
+    // La bola gira, la llum no: una claror fixa a dalt a la dreta i l'ombra a baix
+    const vol = ctx.createRadialGradient(h.x + 2.6, h.y - 3, 0.5, h.x, h.y, 8.2);
+    vol.addColorStop(0, 'rgba(255,248,230,0.26)');
+    vol.addColorStop(0.45, 'rgba(255,248,230,0)');
+    vol.addColorStop(1, 'rgba(10,6,16,0.34)');
+    ctx.fillStyle = vol;
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, 8, 0, TAU);
+    ctx.fill();
     return;
   }
   const pull = g.aim ? g.aim.power : 0;
@@ -1534,7 +1572,7 @@ function hero(v, ctx, g, time, boil) {
   shadow(ctx, h.x, h.y + h.r * 0.45, h.r * 1.15);
   if (s.phase === 'dead') {
     // Abatut: aixafat a terra
-    drawSprite(ctx, d.sprite, h.x, h.y + h.r * 0.5, { res: v.res, flip: h.face < 0, scale: SPR, sx: 1.18, sy: 0.55, variant: 0, tint: PAL.ember, tintA: 0.35 });
+    drawSprite(ctx, d.sprite, h.x, h.y + h.r * 0.5, { res: v.res, flip: h.face < 0, scale: SPR, sx: 1.18, sy: 0.55, tint: PAL.ember, tintA: 0.35 });
     return;
   }
   drawSprite(ctx, d.sprite, h.x, h.y + h.r * 0.5, {
@@ -1543,7 +1581,6 @@ function hero(v, ctx, g, time, boil) {
     scale: SPR,
     sx: 1 + pull * 0.1 + a.sq * 0.25 - br,
     sy: 1 - pull * 0.14 - a.sq * 0.25 + br,
-    variant: boil % BOIL,
     tint: PAL.ember,
     tintA: a.flash * 0.8,
     // Quan apuntes, es tira enrere com una molla; quiet, es balanceja una mica
@@ -1609,7 +1646,7 @@ function hud(v, g) {
   const run = g.run;
   const sparks = run ? run.sparks : 0;
   const gy = sparks > 0 ? cy - 9 * u : cy;
-  ctx.font = `${21 * u}px "Grenze Gotisch", sans-serif`;
+  ctx.font = `${21 * u}px "Rebot Tinta", sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'right';
   const txt = String(Math.round(g.goldShown));
@@ -1623,7 +1660,7 @@ function hud(v, g) {
   if (sparks > 0) {
     const sy = cy + 12 * u;
     const ss = 15 * u * (1 + (g.sparkPop || 0) * 0.3);
-    ctx.font = `${16 * u}px "Grenze Gotisch", sans-serif`;
+    ctx.font = `${16 * u}px "Rebot Tinta", sans-serif`;
     const st = String(sparks);
     ctx.fillStyle = PAL.spirit;
     ctx.fillText(st, gx, sy + 1 * u);
@@ -1631,7 +1668,7 @@ function hud(v, g) {
   }
   // Centre: nom de la zona i camí fins al cap final, o la vida del cap
   ctx.textAlign = 'center';
-  ctx.font = `500 ${11.5 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
+  ctx.font = `500 ${11.5 * u * ACC.text}px "Rebot Text", sans-serif`;
   const boss = s.enemies.find((e) => e.boss && e.alive);
   if (boss) {
     const [line, col] = bossLine(boss, s);
@@ -1708,7 +1745,7 @@ function hud(v, g) {
       }
       // El pacte de la zona, sota el camí
       if (g.pact) {
-        ctx.font = `500 ${10 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
+        ctx.font = `500 ${10 * u * ACC.text}px "Rebot Text", sans-serif`;
         ctx.fillStyle = withAlpha('#c79bff', 0.9);
         ctx.fillText(tr(g.pact), W / 2, py + 12.5 * u);
       }
@@ -1736,7 +1773,7 @@ function hud(v, g) {
     const k = g.combo.pop;
     const size = (26 + Math.min(g.combo.n, 12) * 1.4) * u * (1 + k * 0.3);
     ctx.globalAlpha = clamp(g.combo.fade, 0, 1);
-    ctx.font = `${size}px "Grenze Gotisch", sans-serif`;
+    ctx.font = `${size}px "Rebot Tinta", sans-serif`;
     ctx.lineJoin = 'round';
     ctx.lineWidth = size * 0.16;
     ctx.strokeStyle = INK;
@@ -1745,12 +1782,12 @@ function hud(v, g) {
     ctx.strokeText(label, W / 2, by);
     ctx.fillStyle = col;
     ctx.fillText(label, W / 2, by);
-    ctx.font = `500 ${11 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
+    ctx.font = `500 ${11 * u * ACC.text}px "Rebot Text", sans-serif`;
     ctx.fillStyle = withAlpha(PAL.pale, 0.8);
     ctx.fillText(T(g.combo.n === 1 ? '{n} rebot' : '{n} rebots', { n: g.combo.n }), W / 2, by + size * 0.62);
     ctx.globalAlpha = 1;
   } else if (g.hint) {
-    ctx.font = `500 ${13 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
+    ctx.font = `500 ${13 * u * ACC.text}px "Rebot Text", sans-serif`;
     ctx.fillStyle = withAlpha(PAL.pale, 0.55 + 0.25 * Math.sin(g.time * 3));
     fit(ctx, tr(g.hint), W * 0.94);
     ctx.fillText(tr(g.hint), W / 2, by);
@@ -1765,7 +1802,7 @@ function hud(v, g) {
     ctx.fillStyle = 'rgba(6,5,9,0.62)';
     ctx.fillRect(0, midY - 44 * u, W, 88 * u);
     const size = 40 * u * (0.8 + 0.2 * k);
-    ctx.font = `${size}px "Grenze Gotisch", sans-serif`;
+    ctx.font = `${size}px "Rebot Tinta", sans-serif`;
     ctx.lineJoin = 'round';
     ctx.lineWidth = size * 0.14;
     ctx.strokeStyle = INK;
@@ -1774,7 +1811,7 @@ function hud(v, g) {
     ctx.fillStyle = b.color || PAL.bone;
     ctx.fillText(tr(b.text), W / 2, midY - (b.sub ? 8 * u : 0));
     if (b.sub) {
-      ctx.font = `500 ${12.5 * u * ACC.text}px "Barlow Semi Condensed", sans-serif`;
+      ctx.font = `500 ${12.5 * u * ACC.text}px "Rebot Text", sans-serif`;
       ctx.fillStyle = withAlpha(PAL.pale, 0.85);
       fit(ctx, tr(b.sub), W * 0.94);
       ctx.fillText(tr(b.sub), W / 2, midY + 22 * u);

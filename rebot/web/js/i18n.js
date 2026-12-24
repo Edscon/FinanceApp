@@ -98,7 +98,7 @@ function apply() {
         } catch (e) {
           /* propietat de només lectura: es queda en català */
         }
-      } else if (v && typeof v === 'object') walk(v, Array.isArray(o) ? texty : TEXTY.has(k));
+      } else if (v && typeof v === 'object' && k !== 'peces') walk(v, Array.isArray(o) ? texty : TEXTY.has(k));
     }
   };
   for (const r of roots) walk(r, r.__text === true);

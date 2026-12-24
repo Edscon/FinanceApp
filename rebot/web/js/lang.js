@@ -921,6 +921,7 @@ export const TEXTS = {
   'Puja de nivell': ['Subir de nivel', 'Level up'],
   'Canvia d’heroi': ['Cambiar de héroe', 'Change hero'],
   'Juga': ['Jugar', 'Play'],
+  'Carregant…': ['Cargando…', 'Loading…'],
   'Jugar': ['Jugar', 'Play'],
   'Toca «Juga» per començar': ['Toca «Jugar» para empezar', 'Tap “Play” to start'],
   'Vidres guanyats': ['Cristales ganados', 'Shards earned'],
