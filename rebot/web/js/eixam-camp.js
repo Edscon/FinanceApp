@@ -1,8 +1,9 @@
 // eixam-camp.js — el camp de la nit a L'Eixam: quines coses hi ha i on. No sap res de la pantalla ni de la partida: tot surt
-// de la llavor, i el mateix lloc de la mateixa nit sempre és igual.
+// de la llavor i del lloc, i el mateix lloc de la mateixa nit sempre és igual.
 //
-// El camp és una graella de solars. Uns quants solars junts fan un barri (cementiri, bosc, ruïnes, batalla o camí), amb una
-// cosa gran en un d'ells i escenes petites, compostes a mà, als altres. També hi ha solars buits, per poder córrer.
+// El camp és una graella de solars. Uns quants solars junts fan un barri (al Cementiri: tombes, bosc, ruïnes, batalla o camí),
+// amb una cosa gran en un d'ells i escenes petites, compostes a mà, als altres. També hi ha solars buits, per poder córrer.
+// Cada nit té el seu lloc, amb cinc barris (vegeu LLOCS).
 
 export const SOLAR = 150;
 
@@ -39,7 +40,7 @@ export const COSES = {
 
 // Els barris. gran: les escenes amb la cosa gran. petites: les altres. terra: el que hi ha escampat pel terra, que es trepitja.
 // to: el color que hi agafa la nit. Cada escena és una llista de [cosa, x, y, girada?], amb el (0, 0) al mig del solar.
-export const BARRIS = {
+const CEMENTIRI = {
   cementiri: {
     to: '#7a74a4',
     terra: ['terra_ossos', 'terra_plomes', 'terra_ossos', 'terra_petjades'],
@@ -103,7 +104,13 @@ export const BARRIS = {
     ],
   },
 };
-const NOMS = Object.keys(BARRIS);
+// Els llocs: un per nit, cadascun amb cinc barris. fons: la imatge del terra, que es repeteix. nit: el color de la fosca.
+export const LLOCS = {
+  cementiri: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
+  panta: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
+};
+const NOMS = {};
+for (const id in LLOCS) NOMS[id] = Object.keys(LLOCS[id].barris);
 const BUITS = 0.3; // part dels solars que queden buits
 const [AMPLE, ALT] = [3, 4]; // solars que fa un barri
 
@@ -115,23 +122,23 @@ export const hash = (a, b, c) => {
 export const solarDe = (v) => Math.floor(v / SOLAR + 0.5);
 
 // El barri de la casella (a, b): de quina mena és i a quin solar té la cosa gran. Els veïns sempre són de menes diferents.
-function casella(seed, a, b) {
+function casella(seed, a, b, lloc) {
   const gir = hash(seed, 3, 11) < 0.5 ? 1 : -1;
-  const nom = NOMS[(((gir * a + 2 * b + Math.floor(hash(seed, 5, 13) * 5)) % 5) + 5) % 5];
+  const nom = NOMS[lloc][(((gir * a + 2 * b + Math.floor(hash(seed, 5, 13) * 5)) % 5) + 5) % 5];
   let i = Math.floor(hash(a, b, seed + 21) * 2);
   const j = Math.floor(hash(a, b, seed + 22) * 3) - 2;
   if (!a && !b) i = hash(seed, 7, 17) < 0.5 ? -1 : 1; // la nit comença al solar (0, 0), que ha de ser buit
   return { nom, i: a * AMPLE + i, j: b * ALT + j };
 }
 // De quin barri és un solar: del que té la cosa gran més a prop
-export function barri(seed, i, j) {
+export function barri(seed, i, j, lloc = 'cementiri') {
   const a0 = Math.floor((i + 1) / AMPLE);
   const b0 = Math.floor((j + 2) / ALT);
   let best = null;
   let bd = 1e9;
   for (let a = a0 - 1; a <= a0 + 1; a++) {
     for (let b = b0 - 1; b <= b0 + 1; b++) {
-      const c = casella(seed, a, b);
+      const c = casella(seed, a, b, lloc);
       const d = (c.i - i) ** 2 + (c.j - j) ** 2;
       if (d < bd) {
         bd = d;
@@ -143,10 +150,10 @@ export function barri(seed, i, j) {
 }
 
 // Les coses d'un solar. id: per recordar quines s'han trencat.
-export function solar(seed, i, j) {
+export function solar(seed, i, j, lloc = 'cementiri') {
   if (!i && !j) return [];
-  const b = barri(seed, i, j);
-  const B = BARRIS[b.nom];
+  const b = barri(seed, i, j, lloc);
+  const B = LLOCS[lloc].barris[b.nom];
   const gran = b.i === i && b.j === j;
   if (!gran && hash(i, j, seed + 31) < BUITS) return [];
   const L = gran ? B.gran : B.petites;
@@ -192,12 +199,12 @@ export function vora(c, x, y) {
 export const amaga = (c, x, y, m = 12) => COSES[c.nom].alt > 26 && y < c.cy && y > c.y - COSES[c.nom].alt && Math.abs(x - c.x) < c.a + m;
 
 // Quant d'espai lliure hi ha al voltant d'un punt, sense comptar el que ja és trencat
-export function espai(seed, x, y, trencades) {
+export function espai(seed, x, y, trencades, lloc = 'cementiri') {
   let d = 99;
   const i0 = solarDe(x);
   const j0 = solarDe(y);
   for (let i = i0 - 1; i <= i0 + 1; i++) {
-    for (let j = j0 - 1; j <= j0 + 1; j++) for (const c of solar(seed, i, j)) if (!trencades.has(c.id)) d = Math.min(d, vora(c, x, y).d);
+    for (let j = j0 - 1; j <= j0 + 1; j++) for (const c of solar(seed, i, j, lloc)) if (!trencades.has(c.id)) d = Math.min(d, vora(c, x, y).d);
   }
   return d;
 }

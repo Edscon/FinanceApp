@@ -75,7 +75,8 @@ export const EXTRES = {
 // Amb quin artefacte comença cada heroi
 export const INICI = { fanaler: 'orbes', guilla: 'fantasma', arna: 'espurna', roc: 'martell', cremallot: 'oli', pescallunes: 'fona', escuder: 'escut', carter: 'ganivet' };
 
-// Enemics. mass: com costa d'empènyer. xp: el que val la cuca de llum que deixa. dmg: mig cors. far: a quina distància ataca.
+// Enemics. Cap no ataca amb un raig: en aquest mode, amb tanta gent a sobre, un raig que travessa la pantalla només fa nosa.
+// mass: com costa d'empènyer. xp: el que val la cuca de llum que deixa. dmg: mig cors. far: a quina distància ataca.
 // avis: segons que avisa abans d'atacar (amb la postura d'atac). cd: segons entre atacs.
 export const FOES = {
   rata: { sprite: 'rata', r: 5.6, hp: 9, spd: 30, mass: 0.8, xp: 1 },
@@ -83,25 +84,70 @@ export const FOES = {
   llotet: { sprite: 'llot', scale: 0.62, r: 4.6, hp: 8, spd: 25, mass: 0.5, xp: 1 },
   calavera: { sprite: 'calavera', r: 5.8, hp: 16, spd: 23, mass: 1, xp: 2, ai: 'tira', far: 84, avis: 0.7, cd: 3.4, tret: 60 },
   llot: { sprite: 'llot', r: 7.2, hp: 42, spd: 15, mass: 2, xp: 3, parts: ['llotet', 3] },
-  ull: { sprite: 'ull', r: 6.6, hp: 26, spd: 20, mass: 1.2, xp: 3, ai: 'raig', far: 104, avis: 1, cd: 4.2, llarg: 150 },
   taut: { sprite: 'taut', r: 8, hp: 70, spd: 12, mass: 3.4, xp: 4, ai: 'obre', avis: 0.8, cd: 5.5 },
   guardia: { sprite: 'guardia', r: 7.5, hp: 58, spd: 18, mass: 2.6, xp: 4, aura: 38 },
   enterramorts: { sprite: 'enterramorts', r: 6.6, hp: 34, spd: 20, mass: 1, xp: 4, ai: 'aixeca', far: 130, avis: 1, cd: 6 },
-  banyut: { sprite: 'banyut', scale: 1.32, r: 13, hp: 210, spd: 21, mass: 6, xp: 8, dmg: 2, ai: 'envesteix', far: 105, avis: 0.85, cd: 3.4, corre: 175, elit: true, llum: 12 },
+  banyut: { sprite: 'banyut', name: 'Banyut', scale: 1.32, r: 13, hp: 210, spd: 21, mass: 6, xp: 8, dmg: 2, ai: 'envesteix', far: 105, avis: 0.85, cd: 3.4, corre: 175, elit: true, llum: 12 },
   // Cap final de la primera nit
   campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 36000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
+
+  // --- El Pantà ---
+  // salta: va a bots. anell: el rauc toca qui és entre aquestes dues distàncies; ni qui té a tocar ni qui és lluny.
+  // torn: segons que han de passar entre dos atacs d'aquesta mena, els faci qui els faci. max: quants n'hi pot haver alhora.
+  gripau: { sprite: 'gripau', r: 6.2, hp: 13, spd: 34, mass: 0.9, xp: 1, salta: true, ai: 'rauca', far: 40, avis: 0.8, cd: 6, torn: 1.6, anell: [20, 32] },
+  // Volta a prop sense acostar-se, i es llança sobre qui s'atura
+  mosquit: { sprite: 'mosquit', r: 4.4, hp: 6, spd: 60, mass: 0.4, xp: 1, fly: true, ai: 'pica', far: 76, avis: 0.45, cd: 3, corre: 190 },
+  // nuvol: el radi del núvol d'espores, de petit a gros, i el que creix per segon. Cada cop que rep, s'encongeix.
+  bolet: { sprite: 'bolet', r: 6.2, hp: 44, spd: 9, mass: 2.4, xp: 3, max: 4, nuvol: [12, 36, 3] },
+  // closca: la part del mal que passa mentre la té sencera. Es trenca amb una fuetada ben carregada o un cop molt fort.
+  cargol: { sprite: 'cargol', r: 6.8, hp: 46, spd: 13, mass: 1.5, xp: 4, max: 5, closca: 0.3 },
+  // Escup tres gotes en ventall: obert, l'angle entre l'una i l'altra
+  trito: { sprite: 'trito', r: 6.4, hp: 24, spd: 21, mass: 1.1, xp: 3, ai: 'escup', far: 98, avis: 0.8, cd: 6, torn: 1.3, max: 3, tret: 62, obert: 0.24 },
+  // Teixeix una teranyina allà on vas. tela: el radi. Qui la trepitja camina a poc a poc, i llavors l'aranya ve.
+  aranya: { sprite: 'aranya', r: 6.6, hp: 30, spd: 25, mass: 1, xp: 4, max: 3, ai: 'teixeix', far: 112, avis: 0.7, cd: 5.5, tela: 16 },
+  gripau_vell: { sprite: 'gripau', name: 'Gripau vell', scale: 1.5, r: 12.5, hp: 250, spd: 26, mass: 6, xp: 8, dmg: 2, salta: true, ai: 'rauca', far: 70, avis: 1.05, cd: 3.6, anell: [30, 62], elit: true, llum: 12 },
+  // Cap final del Pantà: no es mou
+  flor: { sprite: 'flor', name: 'La Flor del Fang', scale: 1.8, r: 22, hp: 46000, spd: 0, mass: 999, xp: 0, dmg: 2, ai: 'flor', cap: true },
 };
 
-// La nit, per etapes: una per cada fanal encès. mix: quins enemics surten i amb quin pes.
-export const ETAPES = [
-  { mix: { rata: 1 } },
-  { mix: { rata: 6, calavera: 1 }, esbart: 1 },
-  { mix: { rata: 6, calavera: 2, llot: 1 }, esbart: 1 },
-  { mix: { rata: 6, calavera: 2, llot: 2, ull: 1 }, esbart: 1 },
-  { mix: { rata: 6, calavera: 2, llot: 2, ull: 1, taut: 1 }, esbart: 1.3 },
-  { mix: { rata: 6, calavera: 3, llot: 2, ull: 1, taut: 1, guardia: 1 }, esbart: 1.5 },
-  { mix: { rata: 7, calavera: 2, llot: 1, enterramorts: 1 }, esbart: 1 },
-];
+// Les nits. Cada una té el seu lloc (vegeu LLOCS a eixam-camp.js), els seus enemics i el seu cap final.
+// obre: la nit que s'ha de guanyar per poder-hi entrar. dur: quant més aguanten els enemics que a la primera nit.
+// primers: els que ja hi ha en començar. esbart: els que arriben de cop, tots junts. elit: l'enemic fort. cap: el cap final.
+// etapes: una per cada fanal encès; mix: quins enemics surten i amb quin pes; esbart: cada quant arriben els de cop.
+export const NITS = {
+  cementiri: {
+    name: 'El Cementiri', desc: 'Rates, ossos i ratpenats entre les tombes. Al final, la Campana Vella.',
+    inici: 'Encén els sis fanals abans que et trobin', final: 'Els sis fanals cremen i la Campana Vella ha callat.', ve: 'Sents una campana…',
+    musica: 'vetlla', dur: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
+    etapes: [
+      { mix: { rata: 1 } },
+      { mix: { rata: 6, calavera: 1 }, esbart: 1 },
+      { mix: { rata: 6, calavera: 2, llot: 1 }, esbart: 1 },
+      { mix: { rata: 6, calavera: 2, llot: 2, taut: 1 }, esbart: 1 },
+      { mix: { rata: 6, calavera: 2, llot: 2, taut: 1, guardia: 1 }, esbart: 1.3 },
+      { mix: { rata: 6, calavera: 3, llot: 2, taut: 1, guardia: 1, enterramorts: 1 }, esbart: 1.5 },
+      { mix: { rata: 7, calavera: 2, llot: 1, enterramorts: 1 }, esbart: 1 },
+    ],
+  },
+  panta: {
+    name: 'El Pantà', desc: 'Gripaus que rauquen en anell, mosquits que es llancen sobre qui s’atura, i el terra que t’enganxa. Al final, la Flor del Fang.',
+    inici: 'Encén els sis fanals abans que el fang se t’empassi', final: 'Els sis fanals cremen i la Flor del Fang s’ha pansit.', ve: 'El fang bull sota els teus peus…',
+    // aviat: encara no es pot triar (se n'està acabant el lloc); es veu a la llista, amb el cadenat
+    musica: 'pantà', obre: 'cementiri', aviat: true, dur: 1.08, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
+    etapes: [
+      { mix: { gripau: 1 } },
+      { mix: { gripau: 6, mosquit: 2 }, esbart: 1 },
+      { mix: { gripau: 6, mosquit: 2, bolet: 1 }, esbart: 1 },
+      { mix: { gripau: 6, mosquit: 2, bolet: 1, trito: 1, cargol: 1 }, esbart: 1 },
+      { mix: { gripau: 6, mosquit: 2, bolet: 1, trito: 1.5, cargol: 1, aranya: 1 }, esbart: 1.3 },
+      { mix: { gripau: 6, mosquit: 3, bolet: 1.2, trito: 2, cargol: 1.5, aranya: 1.5 }, esbart: 1.5 },
+      { mix: { gripau: 7, mosquit: 2 }, esbart: 1 },
+    ],
+  },
+};
+export const ORDRE = Object.keys(NITS);
+// Enemics que hi havia hagut i ja no hi són: si una nit desada en té, es reprèn sense ells
+export const RETIRATS = ['ull'];
 export const FANALS = 6; // els que cal encendre perquè surti el cap
 export const LLUM = [25, 130, 320, 600, 950, 1350]; // enemics que has de vèncer sent dins del cercle de cada fanal per encendre'l
 

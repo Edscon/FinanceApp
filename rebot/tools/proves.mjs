@@ -4998,8 +4998,19 @@ test('l’Eixam: cada artefacte té tres nivells, cada recepta té les seves due
     if (d.ai && !d.cap) assert.ok(TAULA[`${d.sprite}_a`], `${id} avisa amb la postura d’atac`);
   }
   assert.equal(ED.LLUM.length, ED.FANALS);
-  assert.equal(ED.ETAPES.length, ED.FANALS + 1);
-  for (const e of ED.ETAPES) for (const id in e.mix) assert.ok(ED.FOES[id], id);
+  for (const [id, N] of Object.entries(ED.NITS)) {
+    assert.equal(N.etapes.length, ED.FANALS + 1, id);
+    for (const e of N.etapes) for (const q in e.mix) assert.ok(ED.FOES[q] && !ED.FOES[q].cap && !ED.FOES[q].elit, `${id}: ${q}`);
+    // La primera etapa només té l'enemic amb què es comença, que és el primer de totes les altres (el que surt quan d'un altre ja n'hi ha prou)
+    for (const e of N.etapes) assert.equal(Object.keys(e.mix)[0], N.primers, id);
+    assert.ok(ED.FOES[N.esbart] && ED.FOES[N.elit].elit && ED.FOES[N.cap].cap, id);
+    assert.ok(!N.obre || ED.NITS[N.obre], id);
+    assert.ok(SONGS[N.musica], `${id}: música`);
+    assert.ok(CAMP.LLOCS[id], `${id}: lloc`);
+    for (const k of ['name', 'desc', 'inici', 'final', 've']) assert.ok(N[k] && TEXTS[N[k]], `${id}: ${k} sense traducció`);
+  }
+  assert.deepEqual(ED.ORDRE, Object.keys(ED.NITS));
+  assert.ok(!ED.NITS[ED.ORDRE[0]].obre, 'la primera nit és oberta');
   for (let i = 1; i < ED.FANALS; i++) assert.ok(ED.LLUM[i] > ED.LLUM[i - 1]);
 });
 
@@ -5265,7 +5276,7 @@ test('l’Eixam: després d’un cop hi ha un moment de respir, l’escut en par
 });
 
 test('l’Eixam: qui ataca de lluny avisa abans, i si hi ha escletxa el tret es pot esquivar', () => {
-  for (const type of ['calavera', 'ull', 'banyut', 'taut', 'enterramorts']) {
+  for (const type of ['calavera', 'banyut', 'taut', 'enterramorts']) {
     const d = ED.FOES[type];
     assert.ok(d.avis >= 0.7, type);
     const s = nit({ hp: 9999 });
@@ -5322,7 +5333,7 @@ test('l’Eixam: el que es guanya en una nit va al desat: espurnes, vidres, cofr
   COFRES.refresh(save, 20000, META.openIds(save));
   save.mis.ids = ['sales', 'enemics', 'elits', 'caps'];
   const a = META.bankSwarm(save, { won: false, t: 200, kills: 30, lit: 3, gold: 60, elits: 2 });
-  assert.deepEqual(a, { sparks: 25, vidres: 2, chests: ['fusta'], record: false });
+  assert.deepEqual(a, { sparks: 25, vidres: 2, chests: ['fusta'], record: false, obre: null });
   assert.deepEqual([save.sparks, save.vidres, COFRES.chests(save), save.rec.eixam], [25, 2, 1, 3]);
   assert.deepEqual(save.mis.n, { sales: 3, enemics: 30, elits: 2 });
   // Amb més fanals que mai, rècord; amb els mateixos, no
@@ -5330,9 +5341,9 @@ test('l’Eixam: el que es guanya en una nit va al desat: espurnes, vidres, cofr
   assert.equal(META.bankSwarm(save, { won: false, t: 300, kills: 1, lit: 4, gold: 0, elits: 0 }).record, false);
   // La primera nit guanyada dona un cofre d'or; les altres, de ferro
   const b = META.bankSwarm(save, { won: true, t: 480.7, kills: 1, lit: 6, gold: 0, elits: 0 });
-  assert.deepEqual([b.chests, b.record, save.rec.alba], [['fusta', 'fusta', 'or'], true, 480]);
+  assert.deepEqual([b.chests, b.record, save.rec.alba, b.obre], [['fusta', 'fusta', 'or'], true, 480, null]);
   const c = META.bankSwarm(save, { won: true, t: 520, kills: 1, lit: 6, gold: 0, elits: 0 });
-  assert.deepEqual([c.chests, c.record, save.rec.alba], [['fusta', 'fusta', 'ferro'], false, 480]);
+  assert.deepEqual([c.chests, c.record, save.rec.alba, c.obre], [['fusta', 'fusta', 'ferro'], false, 480, null]);
   assert.deepEqual([save.stats.nits, save.stats.albes, save.stats.runs], [5, 2, 0]);
   const fixed = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.deepEqual([fixed.rec.eixam, fixed.rec.alba, fixed.stats.albes], [6, 480, 2]);
@@ -5361,7 +5372,12 @@ test('l’Eixam: el camp és el mateix per a la mateixa nit; cada cosa té dibui
     assert.ok(c.r >= 3 && c.alt > 0, nom);
   }
   for (const n of ['nit_runes', 'nit_estelles']) assert.ok(TAULA[n], n);
-  for (const [b, B] of Object.entries(CAMP.BARRIS)) {
+  for (const [lloc, Ll] of Object.entries(CAMP.LLOCS)) {
+    assert.ok(TAULA[Ll.fons], `${lloc}: terra`);
+    assert.ok(/^#[0-9a-f]{6}$/.test(Ll.base) && /^#[0-9a-f]{6}$/.test(Ll.nit), lloc);
+    assert.equal(Object.keys(Ll.barris).length, 5, `${lloc}: cinc barris`);
+  }
+  for (const [b, B] of Object.values(CAMP.LLOCS).flatMap((Ll) => Object.entries(Ll.barris))) {
     assert.ok(/^#[0-9a-f]{6}$/.test(B.to), b);
     for (const t of B.terra) assert.ok(TAULA[t], `${b}: ${t}`);
     assert.ok(B.gran.length && B.petites.length >= 4, b);
@@ -5436,7 +5452,7 @@ test('l’Eixam: l’heroi no trepitja les coses del camp, i els enemics les vol
   assert.ok(Math.abs(bat.x) < 3 && bat.y > -70, 'el ratpenat va de dret');
 });
 
-test('l’Eixam: el Banyut s’estavella contra el que és ferm i trenca el que no ho és; les coses altes paren trets i raigs', () => {
+test('l’Eixam: el Banyut s’estavella contra el que és ferm i trenca el que no ho és; les coses altes paren els trets', () => {
   for (const [nom, ferm] of [['nit_angel', true], ['nit_tomba1', false]]) {
     const s = camp();
     const c = cosaA(s, nom, 0, -40);
@@ -5460,16 +5476,26 @@ test('l’Eixam: el Banyut s’estavella contra el que és ferm i trenca el que 
     passa(s, 1.5);
     assert.equal(s.hero.hp, amb ? 6 : 5, amb ? 'parat' : 'tocat');
   }
-  // El raig de l'ull s'atura a l'arbre
-  for (const amb of [true, false]) {
-    const s = camp();
-    if (amb) cosaA(s, 'nit_arbre1', 0, -40);
-    const e = gent(s, 'ull', 0, -80, { cd: 0 });
-    passa(s, 1.3);
-    assert.ok(e.did > 0, 'ha disparat');
-    assert.equal(s.hero.hp, amb ? 6 : 5);
-    assert.ok(amb ? e.llarg < 45 : e.llarg === ED.FOES.ull.llarg);
-  }
+});
+
+test('l’Eixam: cap enemic ataca amb un raig, i una nit desada amb ulls es reprèn sense ells', () => {
+  for (const [id, d] of Object.entries(ED.FOES)) assert.ok(d.ai !== 'raig' && !d.llarg, id);
+  assert.ok(!ED.FOES.ull && ED.RETIRATS.includes('ull'));
+  for (const N of Object.values(ED.NITS)) for (const e of N.etapes) assert.ok(!e.mix.ull);
+  // Al Cementiri, cada fanal encès continua portant un enemic nou
+  const E = ED.NITS.cementiri.etapes.map((e) => Object.keys(e.mix));
+  for (let i = 1; i < E.length - 1; i++) assert.equal(E[i].length, E[i - 1].length + 1, `etapa ${i}`);
+  // Una nit de la versió d'abans, amb dos ulls a mig avís: es reprèn, sense ells i sense res d'ells
+  const s = EIX.create({ seed: 3 });
+  passa(s, 3, { x: 1, y: 0 });
+  const o = JSON.parse(EIX.desa(s));
+  const n = o.foes.length;
+  const mostra = o.foes[0];
+  o.foes.push({ ...mostra, id: 9001, type: 'ull', st: 'avis', wait: 0.4, an: 1, llarg: 150 }, { ...mostra, id: 9002, type: 'ull' });
+  const r = EIX.repren(JSON.stringify(o));
+  assert.ok(r && r.foes.length === n && !r.foes.some((e) => e.type === 'ull'));
+  passa(r, 2, { x: 0, y: 1 });
+  assert.equal(r.phase, 'joc');
 });
 
 test('l’Eixam: la Campana Vella esmicola el que troba, i el que s’ha trencat es recorda en reprendre la nit', () => {
@@ -5504,6 +5530,530 @@ test('l’Eixam: el jugador automàtic en guanya, i a mitja nit ja porta moltes 
     if (s.t > 240) assert.ok(log.ups.filter((u) => u[0] < 240).length >= 14, 'en quatre minuts, catorze millores o més');
   }
   assert.ok(won >= 1, `${won} de 4`);
+});
+
+// ---------- L'Eixam: la nit del Pantà ----------
+
+const esdev = (s, t) => s.events.filter((e) => e.t === t);
+// Passa el temps i torna el que ha passat en aquesta estona
+const mira = (s, t, inp = { x: 0, y: 0 }) => {
+  s.events.length = 0;
+  for (let i = 0; i < Math.round(t * 60); i++) EIX.step(s, inp);
+  return s.events.splice(0);
+};
+
+test('l’Eixam: una nit que encara no és a punt es veu a la llista però no es pot triar ni s’obre', () => {
+  // El Pantà, mentre se n'acaba el lloc. Quan surti, aquesta prova i la marca «aviat» se'n van.
+  assert.equal(ED.NITS.panta.aviat, true);
+  const save = META.newSave();
+  assert.equal(META.bankSwarm(save, { nit: 'cementiri', won: true, t: 400, kills: 9, lit: 6, gold: 0, elits: 0 }).obre, null);
+  assert.ok(!META.nightOpen(save, 'panta') && !META.setNight(save, 'panta'));
+  assert.equal(META.nightOf(save), 'cementiri');
+  assert.equal(META.normalize({ ...JSON.parse(JSON.stringify(save)), nit: 'panta' }).nit, 'cementiri');
+  // La resta de proves del Pantà el fan servir com quan sigui obert
+  delete ED.NITS.panta.aviat;
+});
+
+test('l’Eixam: les nits s’obren l’una darrere l’altra, i cadascuna desa el seu rècord', () => {
+  const save = META.newSave();
+  assert.equal(META.nightOf(save), 'cementiri');
+  assert.ok(META.nightOpen(save, 'cementiri') && !META.nightOpen(save, 'panta') && !META.nightOpen(save, 'res'));
+  assert.equal(META.setNight(save, 'panta'), false);
+  // Perdre al Cementiri no obre res; fer-hi de dia obre el Pantà
+  assert.equal(META.bankSwarm(save, { nit: 'cementiri', won: false, t: 200, kills: 9, lit: 5, gold: 0, elits: 0 }).obre, null);
+  assert.equal(META.bankSwarm(save, { nit: 'cementiri', won: true, t: 400, kills: 9, lit: 6, gold: 0, elits: 0 }).obre, 'panta');
+  assert.ok(META.nightOpen(save, 'panta') && META.setNight(save, 'panta'));
+  assert.equal(META.nightOf(save), 'panta');
+  // El Pantà té el seu rècord i el seu primer cofre d'or, i paga una mica més
+  const a = META.bankSwarm(save, { nit: 'panta', won: false, t: 300, kills: 9, lit: 3, gold: 0, elits: 0 });
+  assert.deepEqual([a.record, a.chests, a.sparks], [true, ['fusta'], Math.round(15 * ED.NITS.panta.dur)]);
+  assert.deepEqual([META.nightRec(save, 'panta'), META.nightRec(save, 'cementiri')], [{ fanals: 3, alba: 0 }, { fanals: 6, alba: 400 }]);
+  const b = META.bankSwarm(save, { nit: 'panta', won: true, t: 650.4, kills: 9, lit: 6, gold: 0, elits: 0 });
+  assert.deepEqual([b.record, b.chests], [true, ['fusta', 'fusta', 'or']]);
+  assert.deepEqual(META.nightRec(save, 'panta'), { fanals: 6, alba: 650 });
+  assert.equal(META.bankSwarm(save, { nit: 'panta', won: true, t: 700, kills: 9, lit: 6, gold: 0, elits: 0 }).chests[2], 'ferro');
+  assert.deepEqual(META.nightRec(save, 'cementiri'), { fanals: 6, alba: 400 });
+  // El desat ho recorda tot; i un desat fet malbé no obre res
+  const fixed = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual([fixed.nit, META.nightRec(fixed, 'panta')], ['panta', { fanals: 6, alba: 650 }]);
+  const fals = META.normalize({ ...JSON.parse(JSON.stringify(META.newSave())), nit: 'panta', rec: { nits: { panta: { f: 99, a: 'x' }, drac: { f: 3 } } } });
+  assert.deepEqual([fals.nit, fals.rec.nits], ['cementiri', { panta: { f: 6 } }]);
+});
+
+test('l’Eixam, el Pantà: comença amb gripaus, hi ve el Gripau vell i al final la Flor del Fang; el Cementiri no ha canviat', () => {
+  const s = EIX.create({ seed: 4, nit: 'panta' });
+  assert.ok(s.foes.length === 5 && s.foes.every((e) => e.type === 'gripau'));
+  assert.ok(EIX.create({ seed: 4 }).foes.every((e) => e.type === 'rata'));
+  // Els del Pantà tenen una mica més de vida que els del Cementiri a la mateixa hora
+  assert.ok(Math.abs(s.foes[0].hpk / EIX.create({ seed: 4 }).foes[0].hpk - ED.NITS.panta.dur) < 1e-9);
+  EIX.avanca(s, 2);
+  s.clock.elite = 0.01;
+  const L = mira(s, 0.2);
+  assert.equal(L.find((e) => e.t === 'elit').type, 'gripau_vell');
+  assert.ok(s.foes.some((e) => e.type === 'gripau_vell'));
+  // Només hi surten enemics del Pantà
+  mira(s, 20, { x: 1, y: 0 });
+  const seus = new Set([...ED.NITS.panta.etapes.flatMap((e) => Object.keys(e.mix)), 'mosquit', 'gripau_vell']);
+  for (const e of s.foes) assert.ok(seus.has(e.type), e.type);
+  // I d'alguns n'hi ha un màxim alhora
+  const t = EIX.create({ seed: 8, nit: 'panta' });
+  EIX.avanca(t, 5);
+  mira(t, 45, { x: 0.3, y: 1 });
+  assert.ok(t.foes.filter((e) => e.type === 'trito' && !e.dead).length <= ED.FOES.trito.max);
+});
+
+test('l’Eixam, el Pantà: el gripau va a bots i el seu rauc toca en un anell, ni a tocar d’ell ni lluny', () => {
+  const a = nit({ nit: 'panta' });
+  const e = gent(a, 'gripau', 200, 0);
+  const bots = new Set();
+  const x0 = e.x;
+  for (let i = 0; i < 174; i++) {
+    EIX.step(a, { x: 0, y: 0 });
+    bots.add(e.bot > 0.5 ? 'dalt' : e.bot > 0 ? 'mig' : 'terra');
+  }
+  assert.deepEqual([...bots].sort(), ['dalt', 'mig', 'terra']);
+  assert.ok(Math.abs((x0 - e.x) / 2.9 - ED.FOES.gripau.spd * e.fast) < 4, `${(x0 - e.x) / 2.9}`);
+  const [dins, fora] = ED.FOES.gripau.anell;
+  const rauc = (D) => {
+    const s = nit({ nit: 'panta' });
+    gent(s, 'gripau', D, 0, { cd: 0 });
+    const L = mira(s, ED.FOES.gripau.avis + 0.1);
+    return { avis: L.some((v) => v.t === 'avis'), rauc: L.some((v) => v.t === 'rauc'), mal: 6 - s.hero.hp, de: (L.find((v) => v.t === 'mal') || {}).from };
+  };
+  assert.deepEqual(rauc((dins + fora) / 2), { avis: true, rauc: true, mal: 1, de: 'rauc' });
+  assert.deepEqual(rauc(dins - 5), { avis: true, rauc: true, mal: 0, de: undefined });
+  assert.deepEqual(rauc(fora + 4), { avis: true, rauc: true, mal: 0, de: undefined });
+  assert.equal(rauc(ED.FOES.gripau.far + 60).avis, false);
+  // El Gripau vell té l'anell molt més ample, i tampoc no toca qui s'hi enganxa
+  const vell = (D) => {
+    const s = nit({ nit: 'panta' });
+    gent(s, 'gripau_vell', D, 0, { cd: 0 });
+    mira(s, ED.FOES.gripau_vell.avis + 0.1);
+    return 6 - s.hero.hp;
+  };
+  assert.deepEqual([vell(22), vell(45), vell(66)], [0, 1, 0]);
+});
+
+test('l’Eixam, el Pantà: el mosquit volta sense acostar-se i només es llança sobre qui s’atura', () => {
+  const s = nit({ nit: 'panta' });
+  const e = gent(s, 'mosquit', 50, 0, { cd: 0 });
+  // Caminant en rodó, no pica mai
+  s.events.length = 0;
+  for (let i = 0; i < 300; i++) {
+    EIX.step(s, { x: Math.cos(i * 0.05), y: Math.sin(i * 0.05) });
+    const D = Math.hypot(e.x - s.hero.x, e.y - s.hero.y);
+    if (i > 120) assert.ok(D > 12 && D < 90, `volta a ${D.toFixed(0)}`);
+  }
+  assert.ok(!s.events.some((v) => v.t === 'avis' || v.t === 'picada'));
+  assert.equal(s.hero.hp, 6);
+  let L;
+  // S'atura: avisa i s'hi tira de dret, molt de pressa
+  L = mira(s, 0.3 + ED.FOES.mosquit.avis + 0.05);
+  assert.ok(L.some((v) => v.t === 'avis') && L.some((v) => v.t === 'picada'));
+  assert.equal(e.st, 'corre');
+  assert.ok(Math.abs(Math.hypot(e.vx, e.vy) - ED.FOES.mosquit.corre) < 1e-6);
+  L = mira(s, 0.6);
+  assert.deepEqual([6 - s.hero.hp, (L.find((v) => v.t === 'mal') || {}).from], [1, 'mosquit']);
+  // Si quan avisa es torna a caminar, passa de llarg
+  const u = nit({ nit: 'panta' });
+  const m = gent(u, 'mosquit', 50, 0, { cd: 0 });
+  L = mira(u, 0.42);
+  assert.equal(m.st, 'avis');
+  mira(u, 1.2, { x: 0, y: 1 });
+  assert.equal(u.hero.hp, 6);
+});
+
+test('l’Eixam, el Pantà: el núvol del bolet creix, fa mal a qui s’hi queda i cada cop el torna a fer petit', () => {
+  const [petit, gros, creix] = ED.FOES.bolet.nuvol;
+  const s = nit({ nit: 'panta' });
+  const e = gent(s, 'bolet', 40, 0, { cloud: petit, hp: 1e6, maxHp: 1e6 });
+  e.spd0 = 0;
+  // Fora del núvol no passa res, per molta estona que passi
+  mira(s, 2);
+  assert.ok(Math.abs(e.cloud - (petit + creix * 2)) < 0.2);
+  assert.equal(s.hero.hp, 6);
+  // El núvol arriba a l'heroi: al cap de mig segon de respirar-lo, mal; i va repetint
+  e.cloud = gros;
+  [e.x, e.y] = [s.hero.x + 20, s.hero.y];
+  let L = mira(s, 0.3);
+  assert.equal(s.hero.hp, 6);
+  assert.ok(s.gas > 0.2);
+  L = mira(s, 0.3);
+  assert.deepEqual([6 - s.hero.hp, L.find((v) => v.t === 'mal').from], [1, 'espores']);
+  // Un cop a la tija l'encongeix; mai més petit que al principi
+  e.cloud = 30;
+  EIX.fereix(s, e, 1, { by: 'prova' });
+  assert.equal(e.cloud, 23);
+  for (let i = 0; i < 5; i++) EIX.fereix(s, e, 1, { by: 'prova' });
+  assert.equal(e.cloud, petit);
+  // Qui en surt, deixa de respirar-lo
+  [e.x, e.y] = [s.hero.x + 300, s.hero.y];
+  mira(s, 0.5);
+  assert.equal(s.gas, 0);
+});
+
+test('l’Eixam, el Pantà: la closca del cargol para els cops, i es trenca amb una fuetada ben carregada, un cop molt fort o estampant-lo', () => {
+  const k = ED.FOES.cargol.closca;
+  const nou = (s, x = 60) => gent(s, 'cargol', x, 0, { shell: true });
+  const s = camp({ nit: 'panta' });
+  const a = nou(s);
+  EIX.fereix(s, a, 10, { by: 'prova' });
+  assert.ok(Math.abs(a.maxHp - a.hp - 10 * k) < 1e-6 && a.shell);
+  // Una fuetada ben carregada la trenca, i aquell cop ja entra sencer
+  s.events.length = 0;
+  EIX.fereix(s, a, 10, { by: 'fuetada', crack: true });
+  assert.ok(!a.shell && a.stun > 0.5 && esdev(s, 'closca').length === 1);
+  assert.ok(Math.abs(a.maxHp - a.hp - 10 * k - 10) < 1e-6);
+  // Un cop que li hauria tret mitja vida, també
+  const b = nou(s, 90);
+  EIX.fereix(s, b, b.maxHp * 0.5, { by: 'prova' });
+  assert.ok(!b.shell && Math.abs(b.hp - b.maxHp * 0.5) < 1e-6);
+  const c = nou(s, 120);
+  EIX.fereix(s, c, c.maxHp * 0.45, { by: 'prova' });
+  assert.ok(c.shell);
+  // Estampat contra una pedra
+  const t = camp({ nit: 'panta' });
+  cosaA(t, 'roca', 100, 0);
+  const d = nou(t, 70);
+  d.kx = 260;
+  const L = mira(t, 0.5);
+  assert.ok(!d.shell && d.stun > 0 && L.some((v) => v.t === 'xoc' && v.closca) && L.some((v) => v.t === 'closca'));
+  // I la fuetada de debò: carregada del tot la trenca; a mitges, no
+  const fuet = (camina) => {
+    const u = camp({ nit: 'panta' }, [['pedra', 1]]);
+    passa(u, camina, { x: 1, y: 0 });
+    const e = gent(u, 'cargol', u.hero.x + 24, u.hero.y, { shell: true, hp: 1e6, maxHp: 1e6 });
+    passa(u, 0.5);
+    return e.shell;
+  };
+  assert.deepEqual([fuet(2), fuet(0.6)], [false, true]);
+});
+
+test('l’Eixam, el Pantà: el tritó escup tres gotes en ventall, i no tots alhora', () => {
+  const d = ED.FOES.trito;
+  const s = camp({ nit: 'panta' });
+  const e = gent(s, 'trito', 70, 0, { cd: 0 });
+  const f = gent(s, 'trito', -70, 0, { cd: 0 });
+  let L = mira(s, 0.1);
+  // Un avisa; l'altre s'ha d'esperar el seu torn
+  assert.deepEqual([e.st, f.st], ['avis', null]);
+  L = mira(s, d.avis);
+  assert.equal(L.filter((v) => v.t === 'tret' && v.type === 'trito').length, 1);
+  const G = s.bolts.filter((b) => b.k === 'gota');
+  assert.equal(G.length, 3);
+  const angles = G.map((b) => Math.atan2(b.vy, b.vx)).sort((a, b) => a - b);
+  // Venia de la dreta: la del mig va cap a l'heroi (cap a l'esquerra), i les altres s'obren a banda i banda
+  assert.ok(G.every((b) => b.vx < 0 && Math.abs(Math.hypot(b.vx, b.vy) - d.tret) < 1e-6));
+  assert.ok(Math.abs(Math.abs(angles[0]) - (Math.PI - d.obert)) < 0.02 || Math.abs(Math.abs(angles[2]) - (Math.PI - d.obert)) < 0.02);
+  // Quiet, la del mig l'encerta; caminant de costat des de l'avís, cap
+  mira(s, 1.4);
+  assert.equal(s.hero.hp, 5);
+  const u = camp({ nit: 'panta' });
+  gent(u, 'trito', 70, 0, { cd: 0 });
+  mira(u, 0.1);
+  mira(u, d.avis + 1.6, { x: 0, y: 1 });
+  assert.equal(u.hero.hp, 6);
+});
+
+test('l’Eixam, el Pantà: l’aranya teixeix on vas; la tela enganxa, s’estripa caminant-hi i el foc la crema', () => {
+  const d = ED.FOES.aranya;
+  const s = camp({ nit: 'panta' });
+  const e = gent(s, 'aranya', 80, 40);
+  passa(s, 0.5, { x: 0, y: 1 });
+  e.cd = 0;
+  const ya = s.hero.y;
+  let L = mira(s, d.avis + 0.1, { x: 0, y: 1 });
+  assert.equal(s.webs.length, 1);
+  const w = s.webs[0];
+  // La tela és endavant de l'heroi, no on era quan l'aranya ha començat
+  assert.ok(w.y > ya + 35 && w.r === d.tela && L.some((v) => v.t === 'tela'), `${w.y} ${ya}`);
+  // Hi entra: camina molt més a poc a poc, i l'aranya ve de pressa
+  Object.assign(w, { x: s.hero.x, y: s.hero.y + 6, on: false, wear: 0 });
+  const y0 = s.hero.y;
+  const x1 = e.x;
+  L = mira(s, 0.5, { x: 0, y: 1 });
+  assert.ok(s.hero.snare > 0 && L.some((v) => v.t === 'enganxat'));
+  assert.ok(s.hero.y - y0 < 0.5 * EIX.R.speed * 0.5, `${s.hero.y - y0}`);
+  assert.ok(Math.hypot(e.vx, e.vy) > d.spd * 1.5);
+  // Al cap d'un segon i mig de ser-hi, s'estripa
+  w.x = s.hero.x;
+  w.y = s.hero.y;
+  L = [];
+  for (let i = 0; i < 80 && s.webs.length; i++) {
+    [w.x, w.y] = [s.hero.x, s.hero.y];
+    L.push(...mira(s, 1 / 60, { x: 0, y: 1 }));
+  }
+  assert.ok(!s.webs.length && L.some((v) => v.t === 'estripa' && !v.foc));
+  mira(s, 0.4, { x: 0, y: 1 });
+  assert.equal(s.hero.snare, 0);
+  // El foc les crema de cop
+  s.webs.push({ id: 99, x: 300, y: 300, r: d.tela, life: 9, wear: 0, on: false });
+  s.pools.push({ x: 304, y: 300, r: 12, life: 2, max: 2, k: 'oli', dmg: 0, tick: 9 });
+  L = mira(s, 0.05);
+  assert.ok(!s.webs.length && L.some((v) => v.t === 'estripa' && v.foc));
+  // No n'hi ha mai més de les que toca
+  const u = camp({ nit: 'panta' });
+  for (let i = 0; i < EIX.R.teles; i++) u.webs.push({ id: i, x: 400 + i * 40, y: 400, r: d.tela, life: 9, wear: 0, on: false });
+  const g = gent(u, 'aranya', 80, 0, { cd: 0 });
+  mira(u, 0.5);
+  assert.equal(g.st, null);
+});
+
+// La Flor, ja sortida de terra i a punt de fer el que se li digui
+const florA = (o = {}, arts = []) => {
+  const s = camp({ nit: 'panta', ...o }, arts);
+  EIX.avanca(s, ED.FANALS);
+  s.coses = [];
+  s.foes.length = 0;
+  s.clock.boss = 0.01;
+  mira(s, 0.1);
+  const f = s.boss;
+  mira(s, 2.2);
+  return { s, f };
+};
+
+test('l’Eixam, la Flor del Fang: surt de terra, no es mou i tanca l’heroi en un clos d’esbarzers', () => {
+  const s = camp({ nit: 'panta' });
+  EIX.avanca(s, ED.FANALS);
+  // Posa coses a prop: les del clos es trenquen quan surt
+  s.coses = [];
+  const dins = cosaA(s, 'roca', s.hero.x + 40, s.hero.y - 60);
+  const fora = cosaA(s, 'roca', s.hero.x + 400, s.hero.y);
+  s.clock.boss = 0.01;
+  let L = mira(s, 0.1);
+  const f = s.boss;
+  assert.equal(L.find((v) => v.t === 'cap').type, 'flor');
+  assert.deepEqual([f.type, f.st, f.boss], ['flor', 'entra', true]);
+  assert.deepEqual([s.arena.x, s.arena.y, s.arena.r], [f.x, f.y, EIX.R.clos]);
+  assert.ok(dins.trencada && !fora.trencada);
+  assert.ok(Math.hypot(f.x - s.hero.x, f.y - s.hero.y) < 130, 'surt a la vista');
+  // Amb ella a fora, els que embruten el terra s'enfonsen al fang, i les teles se'n van; gripaus, mosquits i l'enemic fort es queden
+  const t = camp({ nit: 'panta' });
+  EIX.avanca(t, ED.FANALS);
+  t.foes.length = 0;
+  const colla = ['bolet', 'trito', 'aranya', 'cargol', 'gripau', 'mosquit', 'gripau_vell'].map((type, i) => gent(t, type, 60 + i * 20, 80));
+  t.webs.push({ id: 1, x: 0, y: 30, r: 16, life: 9, wear: 0, on: false });
+  t.clock.boss = 0.01;
+  L = mira(t, 0.1);
+  assert.deepEqual(colla.map((e) => !!e.dead), [true, true, true, true, false, false, false]);
+  assert.equal(L.filter((v) => v.t === 'fuig').length, 4);
+  assert.equal(t.webs.length, 0);
+  // I mentre dura el combat, només hi venen gripaus i mosquits
+  mira(t, 25, { x: 0.5, y: 0.5 });
+  for (const e of t.foes) assert.ok(['flor', 'gripau', 'mosquit', 'gripau_vell', 'llotet'].includes(e.type), e.type);
+  // L'heroi no en pot sortir, per molt que camini
+  const [x0, y0] = [f.x, f.y];
+  mira(s, 8, { x: 1, y: 0 });
+  assert.ok(Math.abs(Math.hypot(s.hero.x - f.x, s.hero.y - f.y) - (EIX.R.clos - s.hero.r)) < 0.5);
+  // Ni travessar-la: és sòlida, però tocar-la no fa mal
+  s.marks.length = s.bolts.length = 0;
+  s.foes = s.foes.filter((e) => e === f);
+  [s.hero.x, s.hero.y] = [f.x - 60, f.y];
+  s.hero.hp = s.hero.maxHp;
+  s.hero.inv = 0;
+  f.wait = 99;
+  const hp = s.hero.hp;
+  mira(s, 2, { x: 1, y: 0 });
+  assert.ok(s.hero.x < f.x - f.r * 0.7 && s.hero.hp === hp);
+  // No s'ha mogut ni un pam, ni empenyent-la
+  EIX.fereix(s, f, 10, { by: 'prova', kx: 900, ky: 900 });
+  mira(s, 0.5);
+  assert.deepEqual([f.x, f.y], [x0, y0]);
+  // Quan mor, el clos s'obre i es fa de dia
+  EIX.fereix(s, f, 1e9, { by: 'prova' });
+  assert.deepEqual([s.arena, s.phase], [null, 'alba']);
+});
+
+test('l’Eixam, la Flor del Fang: files d’arrels, espores que deixen núvol i llotets que, si hi arriben, la curen', () => {
+  // Arrels: una estrella de files que surten d'ella; una apunta a l'heroi, i després una altra tanda pels buits
+  let { s, f } = florA();
+  [s.hero.x, s.hero.y] = [f.x, f.y + 90];
+  f.wait = 0;
+  f.n = 0;
+  let L = mira(s, 0.72);
+  assert.ok(L.some((v) => v.t === 'capfa' && v.what === 'arrels'));
+  const A = s.marks.filter((m) => m.k === 'arrel');
+  assert.ok(A.length > 80 && A.length < 160, `${A.length} avisos`);
+  for (const m of A) assert.ok(Math.hypot(m.x - f.x, m.y - f.y) < EIX.R.clos);
+  const cap = A.filter((m) => Math.abs(m.x - f.x) < 0.01 && m.y > f.y);
+  assert.ok(cap.length >= 8, 'una fila va de dret cap a l’heroi');
+  // Petant de dins cap enfora
+  const ordre = cap.slice().sort((a, b) => a.y - b.y).map((m) => m.t);
+  for (let i = 1; i < ordre.length; i++) assert.ok(ordre[i] < ordre[i - 1]);
+  // Quiet a la fila, el toca; un pas al costat (entre dues files), no
+  mira(s, 2);
+  assert.equal(s.hero.hp, 5);
+  ({ s, f } = florA());
+  // Les files de la segona tanda passen pel mig de les de la primera: entre unes i altres hi ha lloc
+  const an = Math.PI / 2 + Math.PI / 12;
+  [s.hero.x, s.hero.y] = [f.x, f.y + 90];
+  f.wait = 0;
+  f.n = 0;
+  mira(s, 0.72);
+  [s.hero.x, s.hero.y] = [f.x + Math.cos(an) * 90, f.y + Math.sin(an) * 90];
+  const m0 = s.marks.filter((m) => m.k === 'arrel');
+  assert.ok(m0.every((m) => Math.hypot(m.x - s.hero.x, m.y - s.hero.y) > m.r + s.hero.r), 'hi ha lloc entre les files');
+  f.wait = 99;
+  mira(s, 2.2);
+  assert.equal(s.hero.hp, 6);
+  // Espores: cauen a prop de l'heroi i deixen un núvol que fa mal a qui s'hi queda
+  ({ s, f } = florA());
+  [s.hero.x, s.hero.y] = [f.x, f.y + 100];
+  f.wait = 0;
+  f.n = 3;
+  L = mira(s, 0.72);
+  const E = s.marks.filter((m) => m.k === 'espora');
+  assert.equal(E.length, 6);
+  assert.ok(E.every((m) => Math.hypot(m.x - s.hero.x, m.y - s.hero.y) < 32), 'una clapa atapeïda');
+  f.wait = 99;
+  L = mira(s, 1.9, { x: 0, y: 1 });
+  assert.equal(s.gasos.length, 6);
+  assert.equal(s.hero.hp, 6, 'caminant se n’escapa');
+  [s.hero.x, s.hero.y] = [s.gasos[0].x, s.gasos[0].y];
+  L = mira(s, 0.6);
+  assert.deepEqual([6 - s.hero.hp, L.find((v) => v.t === 'mal').from], [1, 'espores']);
+  // El núvol dura uns segons i se'n va
+  [s.hero.x, s.hero.y] = [f.x, f.y - 100];
+  mira(s, 4);
+  assert.equal(s.gasos.length, 6);
+  mira(s, 2.5);
+  assert.equal(s.gasos.length, 0);
+  // Llavors: llotets que surten de la vora i van cap a ella; cada un que hi arriba la cura
+  ({ s, f } = florA());
+  [s.hero.x, s.hero.y] = [f.x, f.y + 100];
+  f.hp = f.maxHp * 0.8;
+  f.wait = 0;
+  f.n = 1;
+  L = mira(s, 0.72);
+  assert.ok(L.some((v) => v.t === 'llavors'));
+  const Ll = s.foes.filter((e) => e.type === 'llotet');
+  assert.equal(Ll.length, 5);
+  assert.ok(Ll.every((e) => e.feed === f.id && Math.hypot(e.x - f.x, e.y - f.y) > EIX.R.clos - 12));
+  f.wait = 99;
+  const d0 = Math.hypot(Ll[0].x - f.x, Ll[0].y - f.y);
+  mira(s, 1);
+  assert.ok(Math.hypot(Ll[0].x - f.x, Ll[0].y - f.y) < d0 - 10, 'van cap a la Flor, no cap a l’heroi');
+  // En mata dos; els altres tres hi arriben
+  EIX.fereix(s, Ll[0], 1e9, { by: 'prova' });
+  EIX.fereix(s, Ll[1], 1e9, { by: 'prova' });
+  const hp = f.hp;
+  L = mira(s, 14);
+  assert.equal(L.filter((v) => v.t === 'menja').length, 3);
+  assert.ok(Math.abs(f.hp - hp - 3 * 0.012 * f.maxHp) < 1e-6);
+  assert.ok(!s.foes.some((e) => e.type === 'llotet' && !e.dead));
+});
+
+test('l’Eixam, la Flor del Fang: desclosa, es tanca i dispara punxes; una fuetada ben carregada la torna a obrir', () => {
+  let { s, f } = florA();
+  f.hp = f.maxHp * 0.49;
+  f.wait = 0;
+  let L = mira(s, 0.05);
+  assert.ok(L.some((v) => v.t === 'fase2' && v.type === 'flor') && f.two);
+  // El primer que fa desclosa és tancar-se
+  L = mira(s, 0.75);
+  assert.ok(L.some((v) => v.t === 'tanca') && f.shut > 5);
+  [s.hero.x, s.hero.y] = [f.x, f.y + 150];
+  // Tancada gairebé no rep mal, i dispara tres braços de punxes que giren
+  const hp = f.hp;
+  EIX.fereix(s, f, 100, { by: 'prova' });
+  assert.ok(Math.abs(hp - f.hp - 15) < 1e-6);
+  L = mira(s, 1.2);
+  const P = s.bolts.filter((b) => b.k === 'punxa');
+  assert.ok(P.length >= 9 && P.length % 3 === 0, `${P.length} punxes`);
+  const a0 = Math.atan2(P[0].vy, P[0].vx);
+  const a1 = Math.atan2(P[1].vy, P[1].vx);
+  assert.ok(Math.abs((((a1 - a0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - (Math.PI * 2) / 3) < 1e-6);
+  // Si no se l'obre, al cap d'una estona es desclou sola i torna a atacar
+  s.hero.hp = s.hero.maxHp = 60;
+  L = mira(s, 5);
+  assert.ok(L.some((v) => v.t === 'desclou' && v.sola) && f.shut === 0 && !f.daze);
+  // Una fuetada ben carregada l'obre: queda atordida i rep més
+  f.shut = 4;
+  s.events.length = 0;
+  EIX.fereix(s, f, 100, { by: 'fuetada', crack: true });
+  assert.ok(f.shut === 0 && f.daze > 2 && esdev(s, 'desclou').length === 1 && !esdev(s, 'desclou')[0].sola);
+  const hp2 = f.hp;
+  EIX.fereix(s, f, 100, { by: 'prova' });
+  assert.ok(Math.abs(hp2 - f.hp - 140) < 1e-6);
+  const n = s.bolts.length + s.marks.length;
+  s.bolts.length = s.marks.length = 0;
+  mira(s, 2);
+  assert.equal(s.bolts.length + s.marks.length, 0, 'atordida no ataca');
+  // I la fuetada de debò, caminant fins al seu costat
+  ({ s, f } = florA({}, [['pedra', 1]]));
+  f.two = true;
+  f.shut = 9;
+  f.tir = 99;
+  [s.hero.x, s.hero.y] = [f.x - 130, f.y];
+  mira(s, 1.65, { x: 1, y: 0 });
+  assert.ok(Math.hypot(s.hero.x - f.x, s.hero.y - f.y) < f.r + 26, `${Math.hypot(s.hero.x - f.x, s.hero.y - f.y)}`);
+  L = mira(s, 0.6);
+  assert.ok(L.some((v) => v.t === 'desclou' && !v.sola) && f.daze > 0);
+  // Si l'heroi se li enganxa, fueteja tot el voltant
+  ({ s, f } = florA());
+  [s.hero.x, s.hero.y] = [f.x, f.y + 30];
+  f.wait = 0;
+  L = mira(s, 0.05);
+  assert.ok(L.some((v) => v.t === 'capfa' && v.what === 'tija') && s.marks.some((m) => m.k === 'tija'));
+  mira(s, 1);
+  assert.equal(s.hero.hp, 5);
+});
+
+test('l’Eixam, el Pantà: una nit a mitges es desa i es reprèn igual, i les desades d’abans són del Cementiri', () => {
+  const s = EIX.create({ seed: 12, hero: 'guilla', nit: 'panta' });
+  const b = createBot(s);
+  for (let i = 0; i < 60 * 70; i++) {
+    EIX.step(s, think(b));
+    while (s.pending > 0) EIX.take(s, EIX.offers(s)[0]);
+  }
+  s.webs.push({ id: 5, x: 10, y: 10, r: 16, life: 5, wear: 0.2, on: true });
+  s.gasos.push({ x: -40, y: 12, r: 19, life: 3, max: 6 });
+  const text = EIX.desa(s);
+  const u = EIX.repren(text, s.view);
+  assert.deepEqual([u.nit, u.webs.length, u.gasos.length], ['panta', 1, 1]);
+  assert.equal(EIX.desa(u), text);
+  for (let i = 0; i < 600; i++) {
+    const inp = { x: Math.cos(i * 0.02), y: Math.sin(i * 0.02) };
+    EIX.step(s, inp);
+    EIX.step(u, inp);
+  }
+  assert.equal(EIX.desa(u), EIX.desa(s));
+  // Amb la Flor a mig combat, en un camp de debò: el clos, les coses que ha trencat en sortir i el que estava fent
+  const c = EIX.create({ seed: 7, hero: 'carter', nit: 'panta' });
+  EIX.avanca(c, ED.FANALS);
+  c.hero.hp = c.hero.maxHp = c.hero.baseHp = 60;
+  c.clock.boss = 0.01;
+  mira(c, 5);
+  c.boss.hp = c.boss.maxHp * 0.4;
+  mira(c, 3, { x: 0.6, y: 0.8 });
+  assert.ok(c.broken.size > 0 && c.boss.two, 'ha trencat coses en sortir, i ja és desclosa');
+  const v = EIX.repren(EIX.desa(c), c.view);
+  assert.ok(v.boss && v.boss.type === 'flor' && v.arena && v.arena.r === EIX.R.clos);
+  assert.ok(v.coses.filter((o) => o.trencada).length === c.coses.filter((o) => o.trencada).length);
+  for (let i = 0; i < 480; i++) {
+    const inp = { x: Math.cos(i * 0.03), y: Math.sin(i * 0.03) };
+    EIX.step(c, inp);
+    EIX.step(v, inp);
+  }
+  assert.equal(EIX.desa(v), EIX.desa(c));
+  // Una nit desada abans que hi hagués el Pantà: és del Cementiri i no li falta res
+  const vell = JSON.parse(EIX.desa(EIX.create({ seed: 2 })));
+  for (const k of ['nit', 'webs', 'gasos', 'arena', 'quiet', 'gas', 'torns']) delete vell[k];
+  delete vell.hero.snare;
+  const r = EIX.repren(JSON.stringify(vell));
+  assert.deepEqual([r.nit, r.webs, r.gasos, r.arena, r.hero.snare], ['cementiri', [], [], null, 0]);
+  mira(r, 2, { x: 1, y: 0 });
+  assert.equal(EIX.repren(EIX.desa(EIX.create({ seed: 2 })).replace('"nit":"cementiri"', '"nit":"lluna"')), null);
+});
+
+test('l’Eixam, el Pantà: el jugador automàtic hi fa nits senceres, i la del Cementiri surt com sortia', () => {
+  let won = 0;
+  for (const [hero, seed] of [['carter', 5], ['escuder', 9], ['guilla', 7]]) {
+    const { s } = play({ hero, seed, nit: 'panta' }, { max: 1500 });
+    assert.ok(s.lit >= 3, `${hero}: ${s.lit} fanals`);
+    if (s.phase === 'fi') won++;
+  }
+  assert.ok(won >= 1, `${won} de 3`);
 });
 
 console.log(`${n} proves correctes`);

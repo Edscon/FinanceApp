@@ -4,7 +4,7 @@
 // efectes · marcador. La càmera segueix l'heroi. Totes les mides són en unitats del camp, tret del marcador.
 import { PAL, INK, SPRITES, sprite, drawSprite, postura, llumDe, withAlpha } from './art.js';
 import { halo, noise1 } from './ink.js';
-import { imatge, posa } from './imatges.js';
+import { imatge, posa, caixa } from './imatges.js';
 import { icon } from './icons.js';
 import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
@@ -12,7 +12,7 @@ import * as FX from './fx.js';
 import { HEROES } from './data.js';
 import { FOES, FANALS, PREMIS } from './eixam-dades.js';
 import { R, SLOTS } from './eixam.js';
-import { COSES, BARRIS, SOLAR, barri, solarDe, amaga, hash } from './eixam-camp.js';
+import { COSES, LLOCS, SOLAR, barri, solarDe, amaga, hash } from './eixam-camp.js';
 import * as PZ from './pinzell.js';
 
 const TAU = Math.PI * 2;
@@ -21,8 +21,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const AMPLE = 232; // unitats del camp que es veuen d'esquerra a dreta
 const ESC = 0.92; // els dibuixos són els del mode de rebots, una mica més petits: aquí n'hi ha molts més
 const TROS = 256; // costat del terra que es repeteix
-const NIT = '#767c9e'; // el color que agafa el que no té llum a prop
 const FOC = '#ffb35a';
+const VERI = '#b7e36a';
+const BOIRA = '#4c6426'; // el verd de les espores del Pantà
 const LLAC = 9; // la llum es pinta en un full tantes vegades més petit
 
 // El que canvia amb la mida de la pantalla
@@ -93,13 +94,14 @@ function polsim(ctx, x, y, r) {
 
 // De quin barri és cada solar que es veu (es guarda, que surt a cada fotograma)
 function barriDe(E, i, j) {
-  if (E.barrisDe !== E.s.seed) {
+  const { seed, nit } = E.s;
+  if (E.barrisDe !== nit + seed) {
     E.barris = new Map();
-    E.barrisDe = E.s.seed;
+    E.barrisDe = nit + seed;
   }
   const k = i * 4096 + j;
   let b = E.barris.get(k);
-  if (!b) E.barris.set(k, (b = BARRIS[barri(E.s.seed, i, j).nom]));
+  if (!b) E.barris.set(k, (b = LLOCS[nit].barris[barri(seed, i, j, nit).nom]));
   return b;
 }
 const RUNES = { true: 'nit_estelles', false: 'nit_runes' }; // el que queda d'una cosa trencada: de fusta o de pedra
@@ -107,9 +109,10 @@ const RUNES = { true: 'nit_estelles', false: 'nit_runes' }; // el que queda d'un
 function terra(E) {
   const { ctx, cv } = E.v;
   const { S, cam } = E;
-  const im = imatge('camp_nit');
+  const lloc = LLOCS[E.s.nit];
+  const im = imatge(lloc.fons);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#3e4645';
+  ctx.fillStyle = lloc.base;
   ctx.fillRect(0, 0, cv.width, cv.height);
   if (im) {
     ctx.imageSmoothingEnabled = true;
@@ -163,7 +166,7 @@ function llum(E) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalCompositeOperation = 'source-over';
   c.globalAlpha = 1;
-  c.fillStyle = NIT;
+  c.fillStyle = LLOCS[s.nit].nit; // el color que agafa el que no té llum a prop
   c.fillRect(0, 0, llac.width, llac.height);
   c.setTransform(E.S * k, 0, 0, E.S * k, (E.ox - cam.x * E.S) * k, (E.oy - cam.y * E.S) * k);
   // Cada barri té el seu color de nit, i es fonen l'un amb l'altre
@@ -289,6 +292,204 @@ function banda(ctx, x, y, an, llarg, w, k, time, fletxes) {
   ctx.restore();
 }
 
+// L'anell on toca el rauc d'un gripau: entre dues distàncies. A tocar d'ell i lluny, no fa res.
+// El tritó: un ventall curt davant de la boca. Res de línies llargues: les gotes van a poc a poc i ja es veuen venir.
+function ventall(ctx, x, y, an, obert, llarg, k, time) {
+  const R = llarg * (0.55 + 0.45 * k);
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.arc(x, y, R, an - obert - 0.12, an + obert + 0.12);
+  ctx.closePath();
+  ctx.fillStyle = withAlpha(ACC.warn.base, 0.14 + 0.2 * k);
+  ctx.fill();
+  ctx.setLineDash([3.2, 2.6]);
+  ctx.lineDashOffset = -time * 6;
+  ctx.strokeStyle = withAlpha(ACC.warn.hot, 0.9);
+  ctx.lineWidth = 0.8 * ACC.warn.edge;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Tres puntes: cap on sortirà cada gota
+  ctx.fillStyle = withAlpha(ACC.warn.arrow, 0.55 + 0.4 * k);
+  for (const q of [-1, 0, 1]) {
+    const a = an + q * obert;
+    const px = x + Math.cos(a) * (R + 3);
+    const py = y + Math.sin(a) * (R + 3);
+    ctx.beginPath();
+    ctx.moveTo(px + Math.cos(a) * 3.2, py + Math.sin(a) * 3.2);
+    ctx.lineTo(px + Math.cos(a + 2.4) * 2.4, py + Math.sin(a + 2.4) * 2.4);
+    ctx.lineTo(px + Math.cos(a - 2.4) * 2.4, py + Math.sin(a - 2.4) * 2.4);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+// El mosquit: tres puntes de fletxa curtes davant seu, que s'encenen l'una darrere l'altra. Tampoc cap línia llarga.
+function puntes(ctx, x, y, an, k) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(an);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (let i = 0; i < 3; i++) {
+    const on = Math.max(0, Math.min(1, k * 3.4 - i * 0.8));
+    if (on <= 0) continue;
+    const d = 9 + i * 6.5;
+    ctx.strokeStyle = withAlpha(i === 2 ? ACC.warn.hot : ACC.warn.arrow, 0.35 + 0.6 * on);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(d - 3, -3.4);
+    ctx.lineTo(d, 0);
+    ctx.lineTo(d - 3, 3.4);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Una fila d'arrels: clapes sense vora que, juntes, fan una franja. El mig s'encén quan són a punt de sortir.
+function arrelAvis(ctx, x, y, r, k) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = withAlpha(ACC.warn.base, 0.1 + 0.16 * k);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(0.1, r * 0.55 * k), 0, TAU);
+  ctx.fillStyle = withAlpha(ACC.warn.hot, 0.2 + 0.4 * k * k);
+  ctx.fill();
+}
+
+function anellAvis(ctx, x, y, a, b, k, time) {
+  ctx.beginPath();
+  ctx.arc(x, y, b, 0, TAU);
+  ctx.moveTo(x + a, y);
+  ctx.arc(x, y, a, 0, TAU, true);
+  ctx.fillStyle = withAlpha(ACC.warn.base, 0.13 + 0.2 * k);
+  ctx.fill();
+  ctx.setLineDash([3.2, 2.6]);
+  ctx.lineDashOffset = -time * 6;
+  ctx.strokeStyle = withAlpha(ACC.warn.hot, 0.95);
+  ctx.lineWidth = 0.9 * ACC.warn.edge;
+  for (const r of [a, b]) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // El rauc s'infla de dins cap enfora
+  ctx.beginPath();
+  ctx.arc(x, y, a + (b - a) * k, 0, TAU);
+  ctx.strokeStyle = withAlpha(ACC.warn.hot, 0.5);
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// Un núvol d'espores, vist des de dalt: la taca i la vora, perquè es vegi fins on fa mal
+function nuvol(E, x, y, r, a, llavor) {
+  const { ctx } = E.v;
+  const t = ACC.calm ? 0 : E.time;
+  // Una taca tèrbola, no un llum: fosca, amb dos borralls més clars que es mouen a poc a poc perquè no sigui un disc perfecte
+  ctx.globalAlpha = 0.6 * a;
+  ctx.drawImage(halo(BOIRA, 0.8, 0.72), x - r * 1.08, y - r * 1.08, r * 2.16, r * 2.16);
+  ctx.globalAlpha = 0.17 * a;
+  for (let i = 0; i < 2; i++) {
+    const an = llavor + i * 3.1 + t * 0.25 * (i ? -1 : 1);
+    const q = r * 0.6;
+    ctx.drawImage(halo(VERI, 0.5, 0.5), x + Math.cos(an) * r * 0.3 - q, y + Math.sin(an) * r * 0.3 - q, q * 2, q * 2);
+  }
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([2.4, 3]);
+  ctx.lineDashOffset = t * 3 + llavor;
+  ctx.strokeStyle = withAlpha(VERI, 0.55 * a);
+  ctx.lineWidth = 0.8 * ACC.warn.edge;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+// Les espores que hi suren, per sobre de qui hi és a dins
+function espores(E, x, y, r, a, llavor) {
+  const { ctx } = E.v;
+  const t = ACC.calm ? 0 : E.time;
+  const n = Math.round(4 + r * 0.42);
+  ctx.fillStyle = withAlpha('#e6ffb0', 0.85 * a);
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const an = llavor + i * 2.399 + t * (0.22 + 0.09 * (i % 3)) * (i % 2 ? 1 : -1);
+    const q = r * Math.sqrt(((i * 0.618) % 1) * 0.86 + 0.04);
+    const px = x + Math.cos(an) * q;
+    const py = y + Math.sin(an) * q - 5 - 3 * Math.sin(t * 1.3 + i);
+    const m = 0.55 + 0.5 * ((i * 0.37) % 1);
+    ctx.moveTo(px + m, py);
+    ctx.arc(px, py, m, 0, TAU);
+  }
+  ctx.fill();
+}
+
+// El clos de la Flor del Fang: un cercle d'esbarzers. El tros es pinta un cop i es repeteix tot al voltant.
+const brins = new Map();
+function bri(E, v) {
+  const k = Math.round(E.S * 2) / 2;
+  const clau = v + '|' + k;
+  let cv = brins.get(clau);
+  if (cv) return cv;
+  if (brins.size > 12) brins.clear();
+  cv = document.createElement('canvas');
+  cv.width = Math.ceil(20 * k);
+  cv.height = Math.ceil(16 * k);
+  const c = cv.getContext('2d');
+  c.setTransform(k, 0, 0, k, 10 * k, 8 * k);
+  c.lineCap = 'round';
+  const ona = (y0, am, fase) => Array.from({ length: 9 }, (_, i) => [-8 + i * 2, y0 + am * Math.sin((i / 8) * TAU + fase) * Math.sin((i / 8) * Math.PI)]);
+  PZ.pinta(c, ona(0.9, 1.7, v), 2.5, () => 1, '#2f4423', 1, v * 7 + 1, { tinta: 0.9, clar: '#6f8a44', clarA: 0.7, tremola: 0.12, vora: 1 });
+  PZ.pinta(c, ona(-0.9, -1.9, v * 2 + 1), 1.9, () => 1, '#3d5629', 1, v * 7 + 2, { tinta: 0.9, clar: '#86a34f', clarA: 0.7, tremola: 0.12, vora: 1 });
+  for (let i = 0; i < 5; i++) {
+    const x = -6.4 + i * 3.2 + noise1(i * 2.1 + v, 3) * 0.8;
+    const cap = i % 2 ? 1 : -1;
+    const an = (cap * Math.PI) / 2 + noise1(i * 3.7 + v * 5, 7) * 0.7;
+    PZ.punxa(c, x, cap * 0.8, an, 3.6 + 1.6 * ((i * 0.618 + v * 0.3) % 1), 1.5, '#d9cba4', 1, i + v * 9);
+  }
+  brins.set(clau, cv);
+  return cv;
+}
+function esbarzers(E) {
+  const a = E.s.arena;
+  if (!a) return;
+  const { ctx } = E.v;
+  const { cam } = E;
+  const n = Math.round((TAU * a.r) / 15.4);
+  const creix = clamp((E.s.t - a.t) / 1.3, 0, 1);
+  // Fora del clos, la fosca: es veu d'un cop d'ull fins on es pot anar
+  ctx.beginPath();
+  ctx.arc(a.x, a.y, a.r + 1, 0, TAU);
+  ctx.strokeStyle = `rgba(6,10,8,${0.34 * creix})`;
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const an = (i / n) * TAU;
+    const x = a.x + Math.cos(an) * a.r;
+    const y = a.y + Math.sin(an) * a.r;
+    if (Math.abs(x - cam.x) > E.w + 14 || Math.abs(y - cam.y) > E.h + 14) continue;
+    const k = clamp(creix * 1.7 - hash(i, 3, 7) * 0.7, 0, 1);
+    if (k <= 0) continue;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(an + Math.PI / 2);
+    ctx.scale(i % 2 ? 1 : -1, k * (hash(i, 5, 9) < 0.5 ? 1 : -1));
+    ctx.drawImage(bri(E, i % 3), -10, -8, 20, 16);
+    ctx.restore();
+  }
+}
+
+// Les teranyines, a terra: s'esfilagarsen a mesura que es gasten
+function teles(E) {
+  const { ctx } = E.v;
+  const ample = caixa('teranyina')[2];
+  for (const w of E.s.webs) {
+    const neix = Math.min(1, (11 - w.life) * 5);
+    ctx.globalAlpha = Math.min(1, w.life * 1.5) * (1 - 0.45 * (w.wear / 1.5)) * neix;
+    posa(ctx, 'teranyina', w.x, w.y, ((w.r * 2.1) / ample) * (0.6 + 0.4 * neix), Math.floor(w.x) % 2 === 0);
+  }
+  ctx.globalAlpha = 1;
+}
+
 // Una flama petita del foc de terra
 function flama(E, x, y, h, seed) {
   const t = ACC.calm ? 0 : E.time;
@@ -392,11 +593,26 @@ function perills(E) {
     for (const m of [0, Math.PI]) PZ.arc(ctx, e.x, e.y + 1, r, r * 0.5, g + m, g + m + 2.45, 1.45, PZ.FULLA, PAL.gold, 0.92, e.id + m, { tinta: 0.65, clar: '#fff3c9', vora: 1 });
   }
   for (const l of s.lamps) if (!l.lit) cercle(E, l);
+  esbarzers(E);
+  teles(E);
   bassals(E);
-  for (const m of s.marks) if (m.t > 0) avis(ctx, m.x, m.y, m.r, m.t / m.T, time);
+  for (const g of s.gasos) nuvol(E, g.x, g.y, g.r, Math.min(1, g.life * 1.6) * Math.min(1, (g.max - g.life) * 5 + 0.2), g.x);
+  for (const m of s.marks) {
+    if (m.t <= 0) continue;
+    if (m.k === 'arrel') arrelAvis(ctx, m.x, m.y, m.r, m.t / m.T);
+    else avis(ctx, m.x, m.y, m.r, m.t / m.T, time);
+  }
   for (const e of s.foes) {
     if (e.dead) continue;
     const d = FOES[e.type];
+    if (e.cloud) nuvol(E, e.x, e.y, e.cloud, 1, e.id);
+    if (e.feed) {
+      // Els llotets que la Flor crida per menjar-se'ls: un cercle verd als peus
+      ctx.beginPath();
+      ctx.ellipse(e.x, e.y + 1, e.r * 1.7, e.r * 0.85, 0, 0, TAU);
+      ctx.fillStyle = withAlpha(VERI, 0.3);
+      ctx.fill();
+    }
     if (e.mark) avis(ctx, e.mark.x, e.mark.y, e.mark.r, e.st === 'salta' ? 1 : clamp(1 - e.wait, 0, 1), time, true);
     if (d.aura) {
       // L'empara del banderer: una taca clara i, a la vora, tres pinzellades que volten a poc a poc
@@ -408,9 +624,19 @@ function perills(E) {
     }
     if (e.st !== 'avis' || e.boss) continue;
     const k = 1 - e.wait / d.avis;
-    if (d.ai === 'raig') banda(ctx, e.x, e.y - 4, e.an, e.llarg || d.llarg, 4.2, k, time);
-    else if (d.ai === 'envesteix') banda(ctx, e.x, e.y, e.an, d.corre * 0.62 + e.r, e.r, k, time, true);
-    else if (e.dig) for (const [x, y] of e.dig) avis(ctx, x, y, 6, k, time);
+    if (d.ai === 'envesteix') banda(ctx, e.x, e.y, e.an, d.corre * 0.62 + e.r, e.r, k, time, true);
+    else if (d.ai === 'rauca') anellAvis(ctx, e.x, e.y, d.anell[0], d.anell[1], k, time);
+    else if (d.ai === 'pica') puntes(ctx, e.x, e.y, e.an, k);
+    else if (d.ai === 'escup') ventall(ctx, e.x, e.y - 3, e.an, d.obert, 30, k, time);
+    else if (d.ai === 'teixeix') {
+      avis(ctx, e.tx, e.ty, d.tela, k, time);
+      ctx.strokeStyle = withAlpha('#f1f4ff', 0.25 + 0.5 * k);
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y - 6);
+      ctx.lineTo(e.tx, e.ty);
+      ctx.stroke();
+    } else if (e.dig) for (const [x, y] of e.dig) avis(ctx, x, y, 6, k, time);
   }
   ones(E);
 }
@@ -423,8 +649,9 @@ function enemic(E, e) {
   const d = FOES[e.type];
   const esc = ESC * (d.scale || 1);
   const alerta = e.st === 'avis' || e.st === 'corre' || e.st === 'toca' || e.st === 'salta' || (e.did && E.s.t - e.did < 0.22);
-  const base = e.boss && e.two ? `${d.sprite}2` : d.sprite;
-  const nom = alerta ? postura(base, '_a') : base;
+  // La Flor, tancada, és un capoll; el cargol sense closca en té un altre dibuix
+  const base = e.shut > 0 ? `${d.sprite}2_tancada` : e.boss && e.two ? `${d.sprite}2` : d.nu && !e.shell ? d.nu : d.sprite;
+  const nom = alerta && !(e.shut > 0) ? postura(base, '_a') : base;
   const neix = Math.min(1, (E.s.t - e.born) * 4);
   let sx = 1;
   let sy = neix;
@@ -432,7 +659,13 @@ function enemic(E, e) {
   let y = e.y;
   const mou = hyp(e.vx, e.vy) > 3 && e.st !== 'avis';
   if (d.fly) y -= 9 + Math.sin(time * 7 + e.ph) * 2.2;
-  else if (mou && !ACC.calm) {
+  else if (d.salta) {
+    // A bots: s'estira en l'aire i s'aixafa quan cau
+    const b = e.bot || 0;
+    y -= b * 9;
+    sy *= 1 + 0.1 * b - (b ? 0 : 0.04);
+    sx = 1 - 0.06 * b + (b ? 0 : 0.03);
+  } else if (mou && !ACC.calm) {
     const p = time * (5 + d.spd * 0.13) + e.ph;
     const b = Math.abs(Math.sin(p));
     y -= b * (e.boss ? 1.6 : 1.9);
@@ -448,7 +681,14 @@ function enemic(E, e) {
     lean += Math.sin(time * 38) * 0.02 * k;
   }
   if (e.air) y -= e.air * 46;
-  if (e.st === 'entra') y -= Math.max(0, e.wait - 0.9) * 170;
+  if (e.st === 'entra') {
+    // La Campana cau del cel; la Flor surt de terra
+    if (d.ai === 'flor') sy *= clamp(1 - e.wait / 2, 0.03, 1) ** 0.65;
+    else y -= Math.max(0, e.wait - 0.9) * 170;
+  }
+  if (e.daze > 0 && !ACC.calm) lean += Math.sin(time * 6.5) * 0.05;
+  if (e.shut > 0 && !ACC.calm) sx *= 1 + Math.sin(time * 31) * 0.012;
+  if (e.st === 'corre' && d.ai === 'pica') PZ.estela(ctx, e.x, y - 9, e.an, 20, 2.2, '#ff7a6a', 0.7, e.id, { llum: true, tinta: 0.3, clar: '#ffe2d6' });
   if (e.flash > 0) {
     drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx: sx * 1.06, sy: sy * 0.96, lean, tint: '#ffffff', tintA: (e.flash / 0.12) * (e.boss || d.elit ? 0.4 : 0.7), outline: d.elit ? PAL.gold : null });
     return;
@@ -792,7 +1032,27 @@ function vol(E) {
     else if (p.k === 'moneda') cosa(E, 'coin', p.x, p.y - 5, 7.5, 0, Math.max(0.2, Math.abs(Math.cos(time * 16))));
     else pedra(ctx, p.x, p.y - 5, 3.1, time * 9);
   }
-  for (const b of s.bolts) os(E, b);
+  for (const b of s.bolts) {
+    if (b.k === 'gota') {
+      // L'escopinada del tritó
+      const an = Math.atan2(b.vy, b.vx);
+      PZ.estela(ctx, b.x, b.y, an, 13, 3.4, '#5fd6c9', 0.85, b.vx * 0.2 + bull, { llum: true, tinta: 0.5, clar: '#e6fffb' });
+      ctx.globalCompositeOperation = 'lighter';
+      lluir(ctx, b.x, b.y, 9, ACC.warn.hot, 0.7);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    } else if (b.k === 'punxa') {
+      const an = Math.atan2(b.vy, b.vx);
+      ctx.globalCompositeOperation = 'lighter';
+      lluir(ctx, b.x, b.y, 8, ACC.warn.hot, 0.6);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      PZ.punxa(ctx, b.x + Math.cos(an) * 4.5, b.y + Math.sin(an) * 4.5, an + Math.PI, 9.5, 2.3, '#e8dcb8', 1, b.x * 0.1);
+    } else os(E, b);
+  }
+  // Les espores, per sobre de qui hi és a dins
+  for (const e of s.foes) if (!e.dead && e.cloud) espores(E, e.x, e.y, e.cloud, 1, e.id);
+  for (const g of s.gasos) espores(E, g.x, g.y, g.r, Math.min(1, g.life * 1.6), g.x);
   for (const g of s.ghosts) {
     const a = Math.min(1, g.life * 3) * 0.88;
     ctx.globalCompositeOperation = 'lighter';
@@ -953,10 +1213,6 @@ function tallades(E) {
   for (const t of E.talls) mitjaLluna(ctx, t.x, t.y - 6, t.r, t.an, t.w, t.life / t.max, '#dff3ff');
   for (const f of E.fils) {
     const k = f.life / f.max;
-    if (f.ull) {
-      ratlla(ctx, f.x0, f.y0, f.x1, f.y1, 4.6, k, ACC.warn.hot);
-      continue;
-    }
     // Un sol cop de pinzell de banda a banda: entra gruixut i surt esfilat
     const L = hyp(E.w, E.h) * 1.08;
     const P = [];
@@ -973,6 +1229,23 @@ function tallades(E) {
       const an = (i / 12) * TAU + noise1(i * 1.3 + p.s, 3) * 0.16;
       const m = 0.7 + 0.3 * (0.5 + 0.5 * noise1(i * 2.1 + p.s, 5));
       PZ.punxa(ctx, p.x + Math.cos(an) * 12, p.y - 6 + Math.sin(an) * 12, an, llarg * m, 2.2, '#cfe0f0', a, i + p.s);
+    }
+  }
+  // Les arrels de la Flor: surten de terra de cop, tortes, i s'hi tornen a enfonsar
+  for (const p of E.arrels) {
+    const k = p.life / p.max;
+    const surt = 1 - (1 - Math.min(1, k * 4)) ** 2;
+    const a = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
+    const n = p.k === 'tija' ? 16 : 3;
+    for (let i = 0; i < n; i++) {
+      const volta = p.k === 'tija';
+      const an0 = (i / n) * TAU + p.s;
+      const x = p.x + (volta ? Math.cos(an0) * p.r * 0.86 : (i - 1) * 3.4);
+      const y = p.y + (volta ? Math.sin(an0) * p.r * 0.86 : (i === 1 ? 1.5 : -1));
+      const an = -Math.PI / 2 + noise1(i * 2.3 + p.s, 3) * 0.5 + (volta ? Math.cos(an0) * 0.45 : (i - 1) * 0.3);
+      const llarg = (volta ? 15 : 9 + 5 * (i === 1)) * surt * (0.8 + 0.2 * noise1(i * 1.7 + p.s, 5));
+      PZ.punxa(ctx, x, y, an, llarg, volta ? 3 : 2.5, '#6a4b33', a, i + p.s);
+      PZ.punxa(ctx, x + Math.cos(an) * llarg * 0.45, y + Math.sin(an) * llarg * 0.45, an + (i % 2 ? 1 : -1) * 0.9, llarg * 0.34, 1.3, '#d9cba4', a, i + p.s + 9);
     }
   }
   // El cor que batega: s'infla i s'esvaeix
@@ -994,7 +1267,7 @@ function escena(E) {
   const L = [];
   for (const e of s.foes) {
     if (e.dead || !dins(e)) continue;
-    polsim(ctx, e.x, e.y, e.r * (FOES[e.type].fly ? 0.85 : 1.12) * (1 - 0.3 * (e.air || 0)));
+    polsim(ctx, e.x, e.y, e.r * (FOES[e.type].fly ? 0.85 : 1.12) * (1 - 0.3 * (e.air || e.bot || 0)));
     L.push([e.y, 0, e]);
   }
   for (const o of s.coses) {
@@ -1026,6 +1299,27 @@ function escena(E) {
     ctx.ellipse(h.x, h.y, 11.5, 5.4, 0, -Math.PI / 2, -Math.PI / 2 + TAU * s.load);
     ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
+  }
+  if (s.gas > 0.02 || s.hero.snare > 0) {
+    // Respirant espores (el cercle es va omplint: cal sortir-ne) o enganxat en una teranyina
+    const h = s.hero;
+    ctx.lineCap = 'round';
+    if (s.hero.snare > 0) {
+      ctx.strokeStyle = withAlpha('#f1f4ff', 0.75);
+      ctx.lineWidth = 0.9;
+      for (const q of [0.7, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(h.x, h.y, 9 * q, 4.4 * q, 0, 0, TAU);
+        ctx.stroke();
+      }
+    }
+    if (s.gas > 0.02) {
+      ctx.strokeStyle = withAlpha(VERI, 0.95);
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.ellipse(h.x, h.y, 14, 6.6, 0, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(s.gas / 0.45, 0, 1));
+      ctx.stroke();
+    }
   }
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
@@ -1062,6 +1356,7 @@ function escena(E) {
       if (e.stun <= 0.1) cosa(E, 'elite', e.x, dalt - 11 + (ACC.calm ? 0 : Math.sin(time * 3 + e.id) * 0.8), 12);
     }
     if (e.stun > 0.1) cosa(E, 'stun', e.x, e.y - 30, 9, Math.sin(time * 9) * 0.3);
+    else if (e.daze > 0) cosa(E, 'stun', e.x, e.y - sprite(d.sprite, E.res).oy * ESC * (d.scale || 1) - 4, 13, Math.sin(time * 9) * 0.3);
   }
 }
 
@@ -1424,8 +1719,8 @@ export function pinta(E) {
 }
 
 // Els dibuixos que farà servir la nit, per tenir-los a punt abans de començar
-export function dibuixos(hero) {
-  const L = ['camp_nit', 'icones', 'fanal', 'fanal_ences', 'gerra', 'cofre_or', 'orbe', 'toll_cera', 'foc1', 'foc2', 'foc3', 'campana2', 'campana2_a', ...Object.keys(COSES), ...Object.values(RUNES), ...Object.values(BARRIS).flatMap((b) => b.terra)];
+export function dibuixos(hero, nit = 'cementiri') {
+  const L = [LLOCS[nit].fons, 'icones', 'fanal', 'fanal_ences', 'gerra', 'cofre_or', 'orbe', 'toll_cera', 'foc1', 'foc2', 'foc3', 'campana2', 'campana2_a', 'flor2', 'flor2_a', 'flor2_tancada', 'teranyina', ...Object.keys(COSES), ...Object.values(RUNES), ...Object.values(LLOCS[nit].barris).flatMap((b) => b.terra)];
   for (const d of Object.values(FOES)) L.push(d.sprite, `${d.sprite}_a`);
   const h = HEROES[hero].sprite;
   L.push(h, `${h}_a`, `${h}_f`);

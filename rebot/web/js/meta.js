@@ -5,6 +5,7 @@ import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
 import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
+import { NITS, FANALS } from './eixam-dades.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 export const UPGRADES = [
@@ -29,7 +30,7 @@ export function newSave() {
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, nit: 'cementiri', mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -73,6 +74,16 @@ export function normalize(raw) {
   // L'Eixam: els fanals de la millor nit i, si se n'ha guanyat cap, els segons de la més curta
   if (raw.rec && num(raw.rec.eixam)) s.rec.eixam = Math.min(6, num(raw.rec.eixam));
   if (raw.rec && num(raw.rec.alba)) s.rec.alba = num(raw.rec.alba);
+  // Les altres nits de l'Eixam, cadascuna amb el seu rècord: { f: fanals, a: segons de la nit guanyada més curta }
+  for (const id in NITS) {
+    const r = raw.rec && raw.rec.nits && raw.rec.nits[id];
+    if (id === 'cementiri' || !r || typeof r !== 'object') continue;
+    const o = {};
+    if (num(r.f)) o.f = Math.min(FANALS, num(r.f));
+    if (num(r.a)) o.a = num(r.a);
+    if (o.f || o.a) (s.rec.nits = s.rec.nits || {})[id] = o;
+  }
+  s.nit = setNight(s, raw.nit) ? raw.nit : 'cementiri';
   s.pouAvall = !!raw.pouAvall;
   if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'vidres' };
   for (const d of DUNGEONS) {
@@ -228,24 +239,53 @@ export function metaOf(save) {
   return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 10, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale'), price: l('regateig') * 0.1, start: l('butxaca'), gift: save.gifts > 0 ? 1 : 0 };
 }
 
-// Tanca una nit de l'Eixam. n: { won, t, kills, lit, gold, elits }. Retorna { sparks, vidres, chests, record }
-// Un cofre de fusta per cada tres fanals i, si es fa de dia, un de ferro (d'or el primer cop).
+// ---------- Les nits de l'Eixam ----------
+
+// El rècord d'una nit: { fanals: els de la millor, alba: segons de la nit guanyada més curta (0 si encara no s'hi ha fet de dia) }
+// El del Cementiri es desa on es desava quan era l'única nit.
+export function nightRec(save, id) {
+  const r = id === 'cementiri' ? { f: save.rec.eixam, a: save.rec.alba } : (save.rec.nits && save.rec.nits[id]) || {};
+  return { fanals: r.f || 0, alba: r.a || 0 };
+}
+// Cada nit s'obre fent-se de dia a l'anterior
+export const nightOpen = (save, id) => !!NITS[id] && !NITS[id].aviat && (!NITS[id].obre || nightRec(save, NITS[id].obre).alba > 0);
+export const nightOf = (save) => (nightOpen(save, save.nit) ? save.nit : 'cementiri');
+export function setNight(save, id) {
+  if (!nightOpen(save, id)) return false;
+  save.nit = id;
+  return true;
+}
+
+// Tanca una nit de l'Eixam. n: { nit, won, t, kills, lit, gold, elits }. Retorna { sparks, vidres, chests, record, obre }
+// Un cofre de fusta per cada tres fanals i, si es fa de dia, un de ferro (d'or el primer cop que s'hi fa en aquella nit).
+// obre: la nit que s'acaba d'obrir, si n'hi ha.
 export function bankSwarm(save, n) {
   const st = save.stats;
-  const sparks = Math.round((n.lit * 5 + n.gold / 6 + (n.won ? 25 : 0)) * (1 + metaOf(save).harvest));
+  const nit = NITS[n.nit] ? n.nit : 'cementiri';
+  const abans = nightRec(save, nit);
+  const sparks = Math.round((n.lit * 5 + n.gold / 6 + (n.won ? 25 : 0)) * NITS[nit].dur * (1 + metaOf(save).harvest));
   const vidres = n.elits + (n.won ? 8 : 0);
   const chests = Array(Math.floor(n.lit / 3)).fill('fusta');
-  if (n.won) chests.push(st.albes ? 'ferro' : 'or');
-  const record = n.won ? !save.rec.alba || n.t < save.rec.alba : n.lit > (save.rec.eixam || 0) && st.nits > 0;
+  if (n.won) chests.push(abans.alba ? 'ferro' : 'or');
+  const record = n.won ? !abans.alba || n.t < abans.alba : n.lit > abans.fanals && st.nits > 0;
   save.sparks += sparks;
   save.vidres += vidres;
   for (const id of chests) COFRES.addChest(save, id);
   COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0 });
-  if (n.lit) save.rec.eixam = Math.max(save.rec.eixam || 0, n.lit);
-  if (n.won) save.rec.alba = Math.min(save.rec.alba || Infinity, Math.floor(n.t));
+  const fanals = Math.max(abans.fanals, n.lit);
+  const alba = n.won ? Math.min(abans.alba || Infinity, Math.max(1, Math.floor(n.t))) : abans.alba;
+  if (nit === 'cementiri') {
+    if (fanals) save.rec.eixam = fanals;
+    if (alba) save.rec.alba = alba;
+  } else if (fanals || alba) {
+    const r = ((save.rec.nits = save.rec.nits || {})[nit] = {});
+    if (fanals) r.f = fanals;
+    if (alba) r.a = alba;
+  }
   st.nits++;
   if (n.won) st.albes++;
-  return { sparks, vidres, chests, record };
+  const obre = n.won && !abans.alba ? Object.keys(NITS).find((id) => NITS[id].obre === nit && !NITS[id].aviat) || null : null;
+  return { sparks, vidres, chests, record, obre };
 }
 
 // Tanca una partida: suma les espurnes, els vidres i els cofres, i actualitza missions i estadístiques.

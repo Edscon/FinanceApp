@@ -4,7 +4,8 @@
 // seu voltant (la roda). En aturar-se, la cua s'enrosca de cop: és la fuetada, i pica més fort com més s'ha caminat (s.load).
 // Les cuques de llum que deixen els enemics fan pujar de nivell, cada nivell deixa triar un artefacte, i dos a nivell III es poden fondre
 // quan s'encén un fanal. Els fanals s'encenen lluitant al seu cercle; encesos tots, ve el cap final.
-import { ARTEFACTES, RECEPTES, PARELLA, recepta, JUNTS, INICI, FOES, ETAPES, FANALS, LLUM } from './eixam-dades.js';
+// Cada nit (NITS) té el seu lloc, els seus enemics i el seu cap: el Cementiri i la Campana Vella, el Pantà i la Flor del Fang.
+import { ARTEFACTES, RECEPTES, PARELLA, recepta, JUNTS, INICI, FOES, NITS, RETIRATS, FANALS, LLUM } from './eixam-dades.js';
 import { COSES, SOLAR, barri, solar, solarDe, vora, amaga, espai, hash } from './eixam-camp.js';
 
 export const DT = 1 / 60;
@@ -23,6 +24,8 @@ export const R = {
   lampR: 66, glow: 74, // fanals: el cercle on compten les morts, i fins on arriba la claror un cop encesos
   late: 100, alone: 220, // segons en una mateixa etapa fins que els fanals es comencen a encendre sols, i el que hi tarden
   max: 230, // enemics alhora
+  clos: 165, // radi del cercle d'esbarzers on la Flor del Fang tanca l'heroi
+  teles: 7, // teranyines que hi pot haver alhora
 };
 const LV = [1, 1.5, 2.1]; // el que pica en tocar un artefacte, segons el nivell
 const FUSED = 3.4;
@@ -50,19 +53,21 @@ export const defOf = (id) => ARTEFACTES[id] || RECEPTES[id];
 const HN = 2048;
 
 // view: mitja amplada i mitja alçada del que es veu. power, hp, speed i revives: el que ja porta l'heroi de fora (nivell i millores)
-export function create({ seed = 1, hero = 'fanaler', hp = 6, power = 1, speed = 1, revives = 0, view = [125, 262], first = INICI[hero] } = {}) {
+export function create({ seed = 1, nit = 'cementiri', hero = 'fanaler', hp = 6, power = 1, speed = 1, revives = 0, view = [125, 262], first = INICI[hero] } = {}) {
   const s = {
-    seed, rnd: rng(seed), t: 0, phase: 'joc', view, power, power0: power, pace: speed, revives,
-    hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, r: 5.6, inv: 0, walk: false },
+    seed, nit, rnd: rng(seed), t: 0, phase: 'joc', view, power, power0: power, pace: speed, revives,
+    hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, r: 5.6, inv: 0, walk: false, snare: 0 },
     path: [[0, 0]], load: 0, whip: null, spin: 0, sense: 1,
     slots: [], st: null, heat: 0,
     foes: [], shots: [], bombs: [], pools: [], ghosts: [], tops: [], winds: [], // el que llancen els artefactes
     bolts: [], marks: [], waves: [], // el que llancen els enemics
+    webs: [], gasos: [], arena: null, quiet: 0, gas: 0, // teranyines, núvols d'espores, el clos del cap, i quant fa que l'heroi és quiet o respira espores
     gems: [], picks: [], jars: [], coses: [], broken: new Set(), graves: [],
     lamps: [], lit: 0, stageT: 0,
     level: 1, xp: 0, need: needOf(1), pending: 0, forge: null, fondre: false, chests: 0,
     kills: 0, elits: 0, gold: 0, hurtN: 0, by: {}, loot: 0, canvis: 0,
     clock: { spawn: 0, flock: 26, elite: 48, regen: 0, boss: 0, win: 0, turn: 0 },
+    torns: {}, // fins quan s'ha d'esperar cada mena d'atac (els que tenen `torn`)
     boss: null, ids: 1, events: [],
     head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160),
   };
@@ -72,7 +77,7 @@ export function create({ seed = 1, hero = 'fanaler', hp = 6, power = 1, speed = 
   entorn(s, true);
   // Ja n'hi ha uns quants a la vora, perquè la nit comenci de seguida
   const a0 = s.rnd() * TAU;
-  for (let i = 0; i < 5; i++) spawn(s, 'rata', Math.cos(a0 + i * 1.26) * (92 + 9 * i), Math.sin(a0 + i * 1.26) * (112 + 9 * i));
+  for (let i = 0; i < 5; i++) spawn(s, NITS[nit].primers, Math.cos(a0 + i * 1.26) * (92 + 9 * i), Math.sin(a0 + i * 1.26) * (112 + 9 * i));
   return s;
 }
 
@@ -295,7 +300,8 @@ function anyone(s, far = 130) {
 
 // ---------- Mal ----------
 
-// o: { by: artefacte que pica, kx, ky: empenta, stun, slow, finish: remata per sota d'aquesta part de vida }
+// o: { by: artefacte que pica, kx, ky: empenta, stun, slow, finish: remata per sota d'aquesta part de vida,
+//      crack: és una fuetada ben carregada, que trenca closques i obre la Flor quan es tanca }
 function hurt(s, e, n, o) {
   if (e.dead) return;
   const st = s.st;
@@ -303,6 +309,20 @@ function hurt(s, e, n, o) {
   if (st.first && !e.hit) d *= 1 + st.first;
   e.hit = true;
   if (e.cover > s.t && !FOES[e.type].aura) d *= 0.5;
+  if (e.shell) {
+    // La closca del cargol: es trenca amb una fuetada ben carregada o amb un cop que li hauria tret mitja vida
+    if (o.crack || d >= e.maxHp * 0.5) esclofolla(s, e);
+    else d *= FOES[e.type].closca;
+  }
+  if (e.shut > 0) {
+    if (o.crack) {
+      e.shut = 0;
+      e.daze = 2.8;
+      s.events.push({ t: 'desclou', x: e.x, y: e.y });
+    } else d *= 0.15;
+  }
+  if (e.daze > 0) d *= 1.4;
+  if (e.cloud) e.cloud = Math.max(FOES[e.type].nuvol[0], e.cloud - 7); // cada cop encongeix el núvol del bolet
   const real = Math.min(d, e.hp);
   e.hp -= d;
   // El cap i els elits reben cops seguits: si fessin llum a cada un, no es veurien mai
@@ -324,6 +344,12 @@ function hurt(s, e, n, o) {
   s.by[o.by] = (s.by[o.by] || 0) + real;
   s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big });
   if (e.hp <= 0) kill(s, e);
+}
+
+function esclofolla(s, e) {
+  e.shell = false;
+  e.stun = Math.max(e.stun, 0.9);
+  s.events.push({ t: 'closca', x: e.x, y: e.y, id: e.id });
 }
 
 function kill(s, e, quiet = false) {
@@ -355,7 +381,8 @@ function kill(s, e, quiet = false) {
     s.clock.win = 2.6;
     s.phase = 'alba';
     for (const f of s.foes) if (!f.dead) kill(s, f, true);
-    s.bolts.length = s.marks.length = s.waves.length = 0;
+    s.bolts.length = s.marks.length = s.waves.length = s.webs.length = s.gasos.length = 0;
+    s.arena = null;
     s.events.push({ t: 'alba' });
     return;
   }
@@ -418,7 +445,9 @@ function walk(s, inp, dt) {
   const h = s.hero;
   const m = Math.min(1, hyp(inp.x, inp.y));
   const on = m > 0.12;
-  const v = R.speed * s.pace * s.st.spd * (on ? 0.55 + 0.45 * m : 0);
+  const v = R.speed * s.pace * s.st.spd * (on ? 0.55 + 0.45 * m : 0) * (h.snare > 0 ? 0.34 : 1);
+  h.snare = Math.max(0, h.snare - dt);
+  s.quiet = on ? 0 : s.quiet + dt;
   const tx = on ? (inp.x / hyp(inp.x, inp.y)) * v : 0;
   const ty = on ? (inp.y / hyp(inp.x, inp.y)) * v : 0;
   const k = Math.min(1, (on ? 13 : 20) * dt);
@@ -427,6 +456,7 @@ function walk(s, inp, dt) {
   h.x += h.vx * dt;
   h.y += h.vy * dt;
   topa(s, h, dt);
+  clos(s, h);
   if (on) {
     const dir = Math.atan2(ty, tx);
     const turn = Math.atan2(Math.sin(dir - h.dir), Math.cos(dir - h.dir));
@@ -538,7 +568,7 @@ function follow(s, dt) {
         if (q > span + 0.25) return;
         b.hit.push(f.id);
         const push = 90 + 90 * W.pow;
-        hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow), { by: 'fuetada', kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * push, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * push, big: W.pow > 0.9 });
+        hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow), { by: 'fuetada', crack: W.pow >= 0.7, kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * push, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * push, big: W.pow > 0.9 });
       });
       b.last = an;
     }
@@ -1017,7 +1047,7 @@ function spawn(s, type, x, y, o = {}) {
   if (s.foes.length >= R.max && !o.force) return null;
   const d = FOES[type];
   const p = pressure(s);
-  const hpk = o.hpk ?? hpAt(p);
+  const hpk = o.hpk ?? hpAt(p) * NITS[s.nit].dur;
   const hp = d.hp * hpk;
   const e = {
     id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
@@ -1030,6 +1060,8 @@ function spawn(s, type, x, y, o = {}) {
     e.ky = Math.sin(an) * o.kick;
   }
   if (o.dir != null) e.dir = o.dir;
+  if (d.closca) e.shell = true;
+  if (d.nuvol) e.cloud = d.nuvol[0];
   s.foes.push(e);
   return e;
 }
@@ -1049,15 +1081,25 @@ function edge(s, m = 16) {
 
 function draft(s, mix) {
   let k = s.rnd() * Object.values(mix).reduce((a, b) => a + b, 0);
-  for (const id in mix) if ((k -= mix[id]) <= 0) return id;
-  return Object.keys(mix)[0];
+  let id = Object.keys(mix)[0];
+  for (const q in mix) {
+    if ((k -= mix[q]) <= 0) {
+      id = q;
+      break;
+    }
+  }
+  // D'alguns n'hi ha prou amb uns quants alhora: si ja hi són, en surt un dels de sempre
+  const max = FOES[id].max;
+  if (max && s.foes.reduce((n, e) => n + (e.type === id && !e.dead ? 1 : 0), 0) >= max) return Object.keys(mix)[0];
+  return id;
 }
 
 function director(s, dt) {
   if (s.phase !== 'joc') return;
   const p = pressure(s);
   const c = s.clock;
-  const stage = ETAPES[Math.min(s.lit, ETAPES.length - 1)];
+  const N = NITS[s.nit];
+  const stage = N.etapes[Math.min(s.lit, N.etapes.length - 1)];
   const busy = s.boss ? 0.4 : 1;
   const cap = Math.min(R.max - 30, (15 + 16 * p) * busy);
   c.spawn += dt * (1.4 + 1.3 * p) * busy;
@@ -1067,7 +1109,7 @@ function director(s, dt) {
     const [x, y] = edge(s);
     spawn(s, draft(s, stage.mix), x, y);
   }
-  // Un esbart de ratpenats creua la pantalla
+  // Un esbart de ratpenats creua la pantalla; al Pantà, arriba un núvol de mosquits
   if (stage.esbart && !s.boss && (c.flock -= dt * stage.esbart) <= 0) {
     c.flock = 21 + s.rnd() * 8;
     flock(s, 6 + Math.floor(p * 1.1));
@@ -1075,26 +1117,36 @@ function director(s, dt) {
   if (s.lit > 0 && !s.boss && (c.elite -= dt) <= 0) {
     c.elite = 50;
     const [x, y] = edge(s, 26);
-    const e = spawn(s, 'banyut', x, y, { force: true });
-    if (e) s.events.push({ t: 'elit', id: e.id });
+    const e = spawn(s, N.elit, x, y, { force: true });
+    if (e) s.events.push({ t: 'elit', id: e.id, type: e.type });
   }
   if (c.boss > 0 && (c.boss -= dt) <= 0) {
     const h = s.hero;
-    const e = spawn(s, 'campana', h.x, h.y - Math.min(s.view[1] * 0.6, 135), { force: true, hpk: 1 });
-    Object.assign(e, { st: 'entra', wait: 1.6, n: 0 });
+    const arrelat = FOES[N.cap].ai === 'flor';
+    const e = spawn(s, N.cap, h.x, h.y - Math.min(s.view[1] * (arrelat ? 0.45 : 0.6), arrelat ? 112 : 135), { force: true, hpk: 1 });
+    Object.assign(e, { st: 'entra', wait: arrelat ? 2 : 1.6, n: 0 });
     s.boss = e;
-    s.events.push({ t: 'cap', id: e.id, x: e.x, y: e.y });
+    if (arrelat) arrela(s, e);
+    s.events.push({ t: 'cap', id: e.id, x: e.x, y: e.y, type: e.type });
   }
 }
 
 function flock(s, n) {
   const h = s.hero;
+  const qui = NITS[s.nit].esbart;
+  if (FOES[qui].ai === 'pica') {
+    // Els mosquits no passen de llarg: arriben junts i es queden
+    const [x, y] = edge(s, 22);
+    for (let i = 0; i < n; i++) spawn(s, qui, x + (s.rnd() - 0.5) * 44, y + (s.rnd() - 0.5) * 44, { force: true });
+    s.events.push({ t: 'esbart', x, y, type: qui });
+    return;
+  }
   const side = s.rnd() < 0.5 ? -1 : 1;
   const x = h.x + side * (s.view[0] + 26);
   const y = h.y + (s.rnd() - 0.5) * s.view[1] * 1.1;
   const dir = Math.atan2(h.y - y, h.x - x);
-  for (let i = 0; i < n; i++) spawn(s, 'ratpenat', x + side * (i % 3) * 13 + s.rnd() * 6, y + (i - n / 2) * 9, { dir, force: true });
-  s.events.push({ t: 'esbart', x, y });
+  for (let i = 0; i < n; i++) spawn(s, qui, x + side * (i % 3) * 13 + s.rnd() * 6, y + (i - n / 2) * 9, { dir, force: true });
+  s.events.push({ t: 'esbart', x, y, type: qui });
 }
 
 function foes(s, dt) {
@@ -1116,6 +1168,7 @@ function foes(s, dt) {
     if (e.stun > 0) {
       e.stun -= dt;
       e.vx = e.vy = 0;
+      if (e.bot) e.bot = 0;
       if (e.st === 'avis') e.st = null;
       continue;
     }
@@ -1123,7 +1176,7 @@ function foes(s, dt) {
     const dy = h.y - e.y;
     const D = hyp(dx, dy) || 1;
     if (e.boss) {
-      boss(s, e, d, dx, dy, D, dt);
+      (d.ai === 'flor' ? flor : boss)(s, e, d, dx, dy, D, dt);
       touch(s, e, d, D);
       continue;
     }
@@ -1131,6 +1184,22 @@ function foes(s, dt) {
     for (const l of lit) if (hyp(l.x - e.x, l.y - e.y) < R.glow) v *= 0.72;
     let ux = dx / D;
     let uy = dy / D;
+    if (e.feed) {
+      // Els llotets que crida la Flor no van cap a l'heroi: van cap a ella, i si hi arriben se'ls menja i es cura
+      const B = s.boss;
+      if (!B || B.id !== e.feed) e.feed = 0;
+      else {
+        const q = hyp(B.x - e.x, B.y - e.y) || 1;
+        ux = (B.x - e.x) / q;
+        uy = (B.y - e.y) / q;
+        if (q < B.r + e.r + 2) {
+          e.dead = e.left = true;
+          B.hp = Math.min(B.maxHp, B.hp + B.maxHp * 0.012);
+          s.events.push({ t: 'menja', x: e.x, y: e.y });
+          continue;
+        }
+      }
+    }
     if (e.dir != null) {
       // Els ratpenats van de dret i fan ziga-zaga; quan ja són lluny, se'n van
       ux = Math.cos(e.dir) - Math.sin(e.dir) * Math.sin(s.t * 5 + e.ph) * 0.55;
@@ -1142,7 +1211,25 @@ function foes(s, dt) {
       ux = Math.cos(e.an);
       uy = Math.sin(e.an);
       v = d.corre;
-    }
+    } else if (d.ai === 'pica') {
+      // El mosquit no s'acosta: volta a una certa distància, cadascun a la seva
+      const vol = 44 + 14 * Math.sin(e.ph * 3);
+      const cap = clamp((D - vol) / 16, -1, 1); // més d'1: massa lluny, s'acosta
+      const costat = e.id & 1 ? 1 : -1;
+      const gir = 1 - 0.7 * Math.abs(cap);
+      const zig = Math.sin(s.t * 6 + e.ph) * 0.35;
+      const x = ux * (cap + zig) - uy * costat * gir;
+      const y = uy * (cap + zig) + ux * costat * gir;
+      const q = hyp(x, y) || 1;
+      ux = x / q;
+      uy = y / q;
+    } else if (d.salta && e.st == null) {
+      // A bots: mig cicle saltant de pressa, mig cicle quiet
+      const k = (s.t * 1.15 + e.ph) % 1;
+      e.bot = k < 0.42 ? Math.sin((k / 0.42) * Math.PI) : 0;
+      v *= k < 0.42 ? 2.38 : 0;
+    } else if (e.bot) e.bot = 0;
+    if (d.ai === 'teixeix' && h.snare > 0) v *= 1.9; // amb l'heroi enganxat, l'aranya ve de pressa
     e.vx = ux * v;
     e.vy = uy * v;
     e.x += e.vx * dt;
@@ -1188,6 +1275,7 @@ function touch(s, e, d, D) {
 
 // Els que ataquen de lluny: s'acosten, avisen (amb la postura d'atac) i ataquen. Retorna quina part de la velocitat fan.
 function mind(s, e, d, dx, dy, D, dt) {
+  const h = s.hero;
   if (e.st === 'avis') {
     e.wait -= dt;
     if (e.wait <= 0) strike(s, e, d);
@@ -1204,18 +1292,26 @@ function mind(s, e, d, dx, dy, D, dt) {
     return 0;
   }
   const inside = seen(s, e, -8);
-  if (e.cd <= 0 && s.clock.turn <= s.t && inside && D < (d.far || 1e9) && (d.ai !== 'aixeca' || s.graves.length > 2)) {
+  // Cadascú té les seves condicions: l'enterramorts necessita tombes, el mosquit que l'heroi s'hagi aturat, l'aranya que hi càpiga una altra tela
+  const pot = d.ai === 'aixeca' ? s.graves.length > 2 : d.ai === 'pica' ? s.quiet > 0.3 : d.ai === 'teixeix' ? s.webs.length < R.teles && h.snare <= 0 : true;
+  if (e.cd <= 0 && s.clock.turn <= s.t && inside && D < (d.far || 1e9) && pot && !(d.torn && s.torns[d.ai] > s.t)) {
     if (!d.elit) s.clock.turn = s.t + Math.max(0.35, 1.1 - 0.12 * s.lit);
+    if (d.torn) s.torns[d.ai] = s.t + d.torn;
     e.st = 'avis';
     e.wait = d.avis;
     e.an = Math.atan2(dy, dx);
     e.face = dx < 0 ? -1 : 1;
-    if (d.ai === 'raig') e.llarg = abast(s, e.x, e.y, e.an, d.llarg);
     if (d.ai === 'aixeca') e.dig = s.graves.splice(-3).map(([x, y]) => [x, y]);
-    s.events.push({ t: 'avis', type: e.type });
+    if (d.ai === 'teixeix') {
+      // La tela, allà on va l'heroi
+      e.tx = h.x + h.vx * 0.8;
+      e.ty = h.y + h.vy * 0.8;
+    }
+    s.events.push({ t: 'avis', type: e.type, x: e.x, y: e.y });
     return 0;
   }
-  if ((d.ai === 'tira' || d.ai === 'raig') && D < d.far * 0.62) return 0;
+  if (d.ai === 'teixeix' && h.snare > 0) return 1;
+  if ((d.ai === 'tira' || d.ai === 'escup' || d.ai === 'teixeix') && D < d.far * 0.62) return 0;
   return 1;
 }
 
@@ -1228,11 +1324,6 @@ function strike(s, e, d) {
     const an = Math.atan2(h.y - e.y, h.x - e.x);
     s.bolts.push({ k: 'os', x: e.x, y: e.y - 6, vx: Math.cos(an) * d.tret, vy: Math.sin(an) * d.tret, r: 3.4, life: 4, dmg: 1 });
     s.events.push({ t: 'tret', x: e.x, y: e.y });
-  } else if (d.ai === 'raig') {
-    const L = e.llarg || d.llarg;
-    const b = [e.x + Math.cos(e.an) * L, e.y + Math.sin(e.an) * L];
-    s.events.push({ t: 'raig', x0: e.x, y0: e.y, x1: b[0], y1: b[1] });
-    if (segD(h.x, h.y, [e.x, e.y], b) < h.r + 2) hitHero(s, 1, e);
   } else if (d.ai === 'obre') {
     for (let i = 0; i < 3; i++) spawn(s, 'rata', e.x + (i - 1) * 8, e.y + 6, { kick: 80 });
     s.events.push({ t: 'obre', x: e.x, y: e.y });
@@ -1244,6 +1335,24 @@ function strike(s, e, d) {
     e.st = 'corre';
     e.wait = 0.62;
     s.events.push({ t: 'envesteix', x: e.x, y: e.y });
+  } else if (d.ai === 'pica') {
+    e.st = 'corre';
+    e.wait = 0.5;
+    s.events.push({ t: 'picada', x: e.x, y: e.y });
+  } else if (d.ai === 'rauca') {
+    const [a, b] = d.anell;
+    const D = hyp(h.x - e.x, h.y - e.y);
+    s.events.push({ t: 'rauc', x: e.x, y: e.y, a, b, elit: !!d.elit });
+    if (D > a && D < b) hitHero(s, 1, { type: 'rauc' });
+  } else if (d.ai === 'escup') {
+    for (const k of [-1, 0, 1]) {
+      const an = e.an + k * d.obert;
+      s.bolts.push({ k: 'gota', x: e.x, y: e.y - 5, vx: Math.cos(an) * d.tret, vy: Math.sin(an) * d.tret, r: 3.2, life: 2.6, dmg: 1 });
+    }
+    s.events.push({ t: 'tret', x: e.x, y: e.y, type: e.type });
+  } else if (d.ai === 'teixeix') {
+    s.webs.push({ id: s.ids++, x: e.tx, y: e.ty, r: d.tela, life: 11, wear: 0, on: false });
+    s.events.push({ t: 'tela', x: e.tx, y: e.ty, x0: e.x, y0: e.y });
   }
 }
 
@@ -1323,6 +1432,186 @@ function boss(s, e, d, dx, dy, D, dt) {
   s.events.push({ t: 'capfa', what: next });
 }
 
+// ---------- El cap final del Pantà: la Flor del Fang ----------
+
+// No es mou. Tanca l'heroi dins d'un cercle d'esbarzers i, des del mig, fa sortir arrels en files, escampa espores i crida
+// llotets per menjar-se'ls. A mitja vida es desclou: de tant en tant es tanca i dispara punxes, i gairebé no rep mal fins que
+// una fuetada ben carregada la torna a obrir.
+function arrela(s, e) {
+  s.arena = { x: e.x, y: e.y, r: R.clos, t: s.t };
+  // Amb ella a fora, els que embruten el terra s'enfonsen al fang: el combat és amb ella, i amb gripaus i mosquits
+  for (const f of s.foes) {
+    const d = FOES[f.type];
+    if (f.dead || f.boss || d.elit || !(d.nuvol || d.closca || d.ai === 'escup' || d.ai === 'teixeix')) continue;
+    f.dead = f.left = true;
+    s.events.push({ t: 'fuig', x: f.x, y: f.y });
+  }
+  s.webs = [];
+  for (const c of s.coses) if (!c.trencada && hyp(c.cx - e.x, c.cy - e.y) < R.clos + c.a + 14) trenca(s, c);
+}
+// L'heroi no surt del clos, ni travessa la Flor
+function clos(s, h) {
+  const a = s.arena;
+  if (!a) return;
+  const dx = h.x - a.x;
+  const dy = h.y - a.y;
+  const D = hyp(dx, dy) || 1;
+  const B = s.boss;
+  const dins = B ? B.r * 0.72 + h.r + 1.5 : 0;
+  const k = D > a.r - h.r ? (a.r - h.r) / D : D < dins ? dins / D : 1;
+  if (k === 1) return;
+  h.x = a.x + dx * k;
+  h.y = a.y + dy * k;
+}
+
+function flor(s, e, d, dx, dy, D, dt) {
+  const h = s.hero;
+  const two = e.hp < e.maxHp * 0.5;
+  if (two && !e.two) {
+    e.two = true;
+    e.n = 0;
+    s.events.push({ t: 'fase2', x: e.x, y: e.y, type: e.type });
+  }
+  // Arrelada: res no la mou de lloc
+  if (s.arena) [e.x, e.y] = [s.arena.x, s.arena.y];
+  e.vx = e.vy = e.kx = e.ky = 0;
+  e.wait -= dt;
+  if (e.daze > 0) {
+    // Oberta a la força: una estona sense fer res, i rebent més
+    e.daze -= dt;
+    if (e.daze <= 0) e.wait = 0.8;
+    return;
+  }
+  if (e.st === 'entra') {
+    if (e.wait <= 0) Object.assign(e, { st: null, wait: 1 });
+    return;
+  }
+  if (e.shut > 0) {
+    // Tancada: dispara punxes que giren
+    e.shut -= dt;
+    e.tir -= dt;
+    while (e.tir <= 0) {
+      e.tir += 0.16;
+      e.gir += 0.26 * e.sentit;
+      // Tres braços de punxes que giren com un far: es poden esquivar voltant-la en el mateix sentit
+      for (const m of [0, TAU / 3, (2 * TAU) / 3]) s.bolts.push({ k: 'punxa', x: e.x + Math.cos(e.gir + m) * e.r * 0.8, y: e.y + Math.sin(e.gir + m) * e.r * 0.8, vx: Math.cos(e.gir + m) * 58, vy: Math.sin(e.gir + m) * 58, r: 3, life: 3.1, dmg: 1 });
+      s.events.push({ t: 'punxa', x: e.x, y: e.y });
+    }
+    if (e.shut <= 0) {
+      e.shut = 0;
+      e.wait = 1.1;
+      s.events.push({ t: 'desclou', x: e.x, y: e.y, sola: true });
+    }
+    return;
+  }
+  if (e.st === 'avis') {
+    if (e.wait > 0) return;
+    e.st = null;
+    e.did = s.t;
+    if (e.next === 'arrels') {
+      // Una estrella de files, amb una que apunta a l'heroi; i al cap d'un moment, una altra pels buits de la primera
+      const n = two ? 8 : 6;
+      const a0 = Math.atan2(dy, dx);
+      arrels(s, e, n, a0, 0);
+      if (two) {
+        // Desclosa, tres tandes que van girant, i l'última torna a apuntar
+        arrels(s, e, n, a0 + ((TAU / n) * 2) / 3, 0.5);
+        arrels(s, e, n, Math.atan2(h.y + h.vy * 1 - e.y, h.x + h.vx * 1 - e.x), 1);
+      } else arrels(s, e, n, a0 + Math.PI / n, 0.65);
+      e.wait = two ? 2.4 : 2.5;
+    } else if (e.next === 'llavors') {
+      const n = two ? 7 : 5;
+      const a0 = s.rnd() * TAU;
+      for (let i = 0; i < n; i++) {
+        const an = a0 + (i / n) * TAU;
+        const f = spawn(s, 'llotet', e.x + Math.cos(an) * (R.clos - 8), e.y + Math.sin(an) * (R.clos - 8), { force: true, hpk: hpAt(pressure(s)) * 2.2 });
+        if (f) f.feed = e.id;
+      }
+      s.events.push({ t: 'llavors', x: e.x, y: e.y });
+      e.wait = two ? 1.6 : 2.2;
+    } else if (e.next === 'espores') {
+      const n = two ? 8 : 6;
+      const a0 = s.rnd() * TAU;
+      for (let i = 0; i < n; i++) {
+        const an = a0 + (i / (n - 1)) * TAU;
+        // Una clapa atapeïda al voltant d'on és l'heroi: se'n surt caminant de dret cap a qualsevol banda
+        const q = i ? 20 + s.rnd() * 10 : 0;
+        s.marks.push({ x: h.x + Math.cos(an) * q, y: h.y + Math.sin(an) * q, r: 14, t: -i * 0.1, T: 1.15, dmg: 1, k: 'espora' });
+      }
+      e.wait = two ? 1.5 : 2;
+    } else {
+      Object.assign(e, { shut: 5.5, tir: 0.5, gir: Math.atan2(dy, dx) + 1.2, sentit: s.rnd() < 0.5 ? -1 : 1 });
+      s.events.push({ t: 'tanca', x: e.x, y: e.y });
+    }
+    return;
+  }
+  if (e.wait > 0) return;
+  // Si l'heroi se li enganxa, de tant en tant fueteja tot el voltant
+  if (D < 48 && s.t > (e.fuet || 0)) {
+    e.fuet = s.t + (two ? 4.5 : 6);
+    s.marks.push({ x: e.x, y: e.y, r: 54, t: 0, T: 0.85, dmg: 1, k: 'tija' });
+    e.wait = 1.1;
+    e.did = s.t + 0.85;
+    s.events.push({ t: 'capfa', what: 'tija' });
+    return;
+  }
+  const plan = two ? ['tanca', 'arrels', 'espores', 'llavors', 'arrels'] : ['arrels', 'llavors', 'arrels', 'espores'];
+  e.next = plan[e.n++ % plan.length];
+  e.st = 'avis';
+  e.wait = 0.7;
+  s.events.push({ t: 'capfa', what: e.next });
+}
+
+// n files d'arrels que surten de la Flor en estrella, la primera cap a `a0`: cada fila és un rosari d'avisos que van petant
+// de dins cap enfora. t0: segons que tarda a començar.
+function arrels(s, e, n, a0, t0) {
+  for (let k = 0; k < n; k++) {
+    const an = a0 + (k / n) * TAU;
+    for (let i = 0, q = e.r + 6; q < R.clos - 4; i++, q += 15) s.marks.push({ x: e.x + Math.cos(an) * q, y: e.y + Math.sin(an) * q, r: 8, t: -t0 - i * 0.06, T: 0.64, dmg: 1, k: 'arrel' });
+  }
+}
+
+// El que hi ha a terra contra l'heroi: els núvols dels bolets, les espores de la Flor i les teranyines
+function fang(s, dt) {
+  const h = s.hero;
+  let dins = false;
+  for (const e of s.foes) {
+    if (e.dead || !e.cloud) continue;
+    const d = FOES[e.type].nuvol;
+    if (e.stun <= 0) e.cloud = Math.min(d[1], e.cloud + d[2] * dt);
+    if (hyp(h.x - e.x, h.y - e.y) < e.cloud - 2) dins = true;
+  }
+  for (const g of s.gasos) {
+    g.life -= dt;
+    if (g.life <= 0) g.gone = true;
+    else if (hyp(h.x - g.x, h.y - g.y) < g.r - 2) dins = true;
+  }
+  // Les espores no piquen de cop: cal respirar-les una mica
+  s.gas = dins ? s.gas + dt : Math.max(0, s.gas - dt * 2);
+  if (s.gas > 0.45) {
+    hitHero(s, 1, { type: 'espores' });
+    s.gas = 0.15;
+  }
+  for (const w of s.webs) {
+    w.life -= dt;
+    if (hyp(h.x - w.x, h.y - w.y) < w.r) {
+      h.snare = 0.3;
+      w.wear += dt;
+      if (!w.on) {
+        w.on = true;
+        s.events.push({ t: 'enganxat', x: w.x, y: w.y });
+      }
+    }
+    // El foc les crema
+    if (!w.gone) for (const p of s.pools) if (hyp(p.x - w.x, p.y - w.y) < p.r + w.r * 0.6) w.wear = 9;
+    if (w.life <= 0 || w.wear > 1.5) {
+      w.gone = true;
+      if (w.wear > 1.5) s.events.push({ t: 'estripa', x: w.x, y: w.y, foc: w.wear >= 9 });
+    }
+  }
+  for (const k of ['gasos', 'webs']) if (s[k].some((o) => o.gone)) s[k] = s[k].filter((o) => !o.gone);
+}
+
 // Una ona de so que s'eixampla, amb dues esquerdes per on passar. Les esquerdes es van movent de mica en mica d'una ona
 // a la següent, i així es poden seguir caminant.
 function toll(s, e, n) {
@@ -1354,7 +1643,8 @@ function dangers(s, dt) {
     if (m.t < m.T) continue;
     m.gone = true;
     if (hyp(m.x - h.x, m.y - h.y) < m.r + h.r * 0.4) hitHero(s, m.dmg, { type: m.k });
-    s.events.push({ t: 'cau', x: m.x, y: m.y, r: m.r, small: true });
+    if (m.k === 'espora') s.gasos.push({ x: m.x, y: m.y, r: 19, life: 6, max: 6 });
+    s.events.push({ t: 'cau', x: m.x, y: m.y, r: m.r, small: true, k: m.k });
   }
   for (const w of s.waves) {
     w.r += w.v * dt;
@@ -1447,7 +1737,7 @@ function entorn(s, force = false) {
   s.coses = [];
   for (let i = i0 - 2; i <= i0 + 2; i++) {
     for (let j = j0 - 3; j <= j0 + 3; j++) {
-      const L = solar(s.seed, i, j);
+      const L = solar(s.seed, i, j, s.nit);
       for (const c of L) if (s.broken.has(c.id)) c.trencada = true;
       s.coses.push(...L);
       if (s.broken.has(`${i},${j}`) || hash(i, j, s.seed) > 0.62 || (i === 0 && j === 0)) continue;
@@ -1483,17 +1773,6 @@ function topa(s, h, dt) {
     if (cap < -8 && Math.abs(v.y) > 0.9 && Math.abs(h.vx) < -cap * 0.6) h.x += (h.x < (c.x0 + c.x1) / 2 ? -1 : 1) * -cap * 0.7 * dt;
   }
 }
-// Fins on arriba un raig que surt de (x, y): les coses altes el paren
-function abast(s, x, y, an, L) {
-  const c = Math.cos(an);
-  const g = Math.sin(an);
-  for (let d = 8; d < L; d += 3) {
-    const px = x + c * d;
-    const py = y + g * d;
-    for (const o of s.coses) if (!o.trencada && COSES[o.nom].alt > 26 && Math.abs(px - o.cx) < o.a + o.r && Math.abs(py - o.cy) < o.r && vora(o, px, py).d < 0) return d;
-  }
-  return L;
-}
 // Els enemics de peu les volten. Qui envesteix, s'hi estavella. I el cap final les esmicola.
 function volten(s, dt) {
   const h = s.hero;
@@ -1514,6 +1793,14 @@ function volten(s, dt) {
       const cap = e.vx * nx + e.vy * ny; // negatiu si hi va de cara
       e.x += nx * p;
       e.y += ny * p;
+      if (e.shell && e.kx * nx + e.ky * ny < -45) {
+        // Un cargol estampat contra una cosa del camp: se li trenca la closca
+        esclofolla(s, e);
+        e.stun = 1.3;
+        e.kx = e.ky = 0;
+        s.events.push({ t: 'xoc', x: e.x - nx * e.r, y: e.y - ny * e.r, id: e.id, ferm: true, closca: true });
+        return;
+      }
       if (e.st === 'corre' && cap < -40) {
         const ferm = COSES[c.nom].ferm;
         Object.assign(e, { st: null, stun: ferm ? 2.4 : 1.5, vx: 0, vy: 0 });
@@ -1568,7 +1855,7 @@ function lampAt(s, d, an, prize) {
     const e = d + (k ? (s.rnd() - 0.5) * 50 : 0);
     const x = h.x + Math.cos(a) * e;
     const y = h.y + Math.sin(a) * e;
-    const l = espai(s.seed, x, y, s.broken);
+    const l = espai(s.seed, x, y, s.broken, s.nit);
     if (l <= q) continue;
     q = l;
     lloc = [x, y];
@@ -1622,6 +1909,7 @@ export function claim(s) {
 // ---------- Per a proves ----------
 
 export const refresca = stats;
+export const fereix = hurt;
 export const fusio = (id) => slot([id], MAX_LVL, true);
 // Porta l'heroi al davant de la cosa gran del barri d'aquesta mena que li queda més a prop
 export function porta(s, nom) {
@@ -1629,7 +1917,7 @@ export function porta(s, nom) {
   for (let d = 1; d < 14; d++) {
     for (let i = -d; i <= d; i++) {
       for (let j = -d; j <= d; j++) {
-        const b = barri(s.seed, i, j);
+        const b = barri(s.seed, i, j, s.nit);
         if (b.nom !== nom || b.i !== i || b.j !== j) continue;
         [h.x, h.y] = [i * SOLAR, j * SOLAR + 34];
         s.path = [[h.x, h.y]];
@@ -1665,9 +1953,13 @@ export function desa(s) {
 export function repren(text, view = [125, 262]) {
   try {
     const { format, atzar, cap, trencades, ...o } = JSON.parse(text);
-    if (format !== FORMAT || o.phase !== 'joc' || !INICI[o.hero.type] || !o.slots.every((a) => a.ids.every(defOf)) || !o.foes.every((e) => FOES[e.type])) return null;
+    o.foes = o.foes.filter((e) => !RETIRATS.includes(e.type));
+    if (format !== FORMAT || o.phase !== 'joc' || !INICI[o.hero.type] || !o.slots.every((a) => a.ids.every(defOf)) || !o.foes.every((e) => FOES[e.type]) || (o.nit && !NITS[o.nit])) return null;
+    // Una nit desada abans que n'hi hagués més d'una és del Cementiri, i no té res del que ha vingut després
     const s = { ...o, view, rnd: azar(atzar), broken: new Set(trencades), events: [], head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160) };
+    for (const [k, v] of Object.entries({ nit: 'cementiri', webs: [], gasos: [], arena: null, quiet: 0, gas: 0, torns: {} })) if (s[k] === undefined) s[k] = v;
     s.boss = (cap && s.foes.find((e) => e.id === cap)) || null;
+    s.hero.snare = s.hero.snare || 0;
     stats(s);
     entorn(s, true);
     for (const l of s.lamps) for (const c of s.coses) if (vora(c, l.x, l.y).d < 12) c.trencada = true; // una nit d'abans que hi hagués coses al camp
@@ -1695,6 +1987,7 @@ export function step(s, inp, dt = DT) {
   foes(s, dt);
   volten(s, dt);
   dangers(s, dt);
+  fang(s, dt);
   gems(s, dt);
   entorn(s);
   smash(s);

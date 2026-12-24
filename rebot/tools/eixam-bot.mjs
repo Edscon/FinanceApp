@@ -31,6 +31,12 @@ export function think(b) {
     if (risk < 2.6 * b.calma || s.whip) return (b.inp = { x: 0, y: 0 });
     b.still = 0;
   }
+  // La Flor tancada només s'obre amb una fuetada ben carregada: s'hi acosta caminant i s'atura al seu costat
+  const c = s.boss;
+  if (c && c.shut > 0 && s.load >= 0.72 && hyp(c.x - h.x, c.y - h.y) < c.r + 26 && !imminent(s, h.x, h.y)) {
+    b.still = 0.5;
+    return (b.inp = { x: 0, y: 0 });
+  }
   const want = s.load > 0.85 && close >= Math.min(4, 1 + s.lit) && min > 1;
   if (want && !imminent(s, h.x, h.y)) {
     b.still = 0.7 + 0.12 * s.slots.length;
@@ -59,7 +65,8 @@ export function think(b) {
 }
 
 function imminent(s, x, y) {
-  for (const m of s.marks) if (hyp(m.x - x, m.y - y) < m.r + 6) return true;
+  for (const m of s.marks) if (m.t > 0 && hyp(m.x - x, m.y - y) < m.r + 6) return true;
+  for (const g of s.gasos) if (hyp(g.x - x, g.y - y) < g.r + 2) return true;
   for (const w of s.waves) if (Math.abs(hyp(w.x - x, w.y - y) - w.r) < 26 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) return true;
   for (const b of s.bolts) for (const q of [0.15, 0.3, 0.45, 0.6]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) return true;
   const c = s.boss;
@@ -77,13 +84,28 @@ function danger(s, x, y, T) {
     const q = hyp(ex - x, ey - y) - e.r - 5.6;
     if (q < 3) v += 5 * (d.dmg || 1);
     else if (q < 26) v += (1 - (q - 3) / 23) ** 2 * 1.5 * (d.dmg || 1);
-    if (e.st === 'avis' && e.an != null && (d.ai === 'raig' || d.ai === 'envesteix')) {
-      const L = e.llarg || d.llarg || 130;
+    if (e.st === 'avis' && e.an != null && d.ai === 'envesteix') {
+      const L = d.llarg || 130;
       if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an) * L, e.y + Math.sin(e.an) * L]) < 6 + (d.elit ? e.r : 3)) v += 5;
     }
+    // El Pantà: l'anell del gripau, la picada del mosquit, el ventall del tritó, la tela de l'aranya i el núvol del bolet
+    if (e.st === 'avis' && d.ai === 'rauca') {
+      const D = hyp(e.x - x, e.y - y);
+      if (D > d.anell[0] - 3 && D < d.anell[1] + 3) v += 5 * (d.dmg || 1);
+    } else if (e.st === 'avis' && d.ai === 'pica') {
+      if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an) * 95, e.y + Math.sin(e.an) * 95]) < 7) v += 3;
+    } else if (e.st === 'avis' && d.ai === 'escup') {
+      for (const k of [-1, 0, 1]) if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an + k * d.obert) * 150, e.y + Math.sin(e.an + k * d.obert) * 150]) < 6.5) v += 3;
+    } else if (e.st === 'avis' && d.ai === 'teixeix') {
+      if (hyp(e.tx - x, e.ty - y) < d.tela + 2) v += 2.5;
+    }
+    if (e.cloud && hyp(e.x - x, e.y - y) < e.cloud + 2) v += 3.5;
   }
+  for (const g of s.gasos) if (hyp(g.x - x, g.y - y) < g.r + 3) v += 3.5;
+  for (const w of s.webs) if (hyp(w.x - x, w.y - y) < w.r + 2) v += 2;
+  if (s.arena && hyp(s.arena.x - x, s.arena.y - y) > s.arena.r - 9) v += 4;
   for (const b of s.bolts) for (const q of [T - 0.15, T, T + 0.15]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) v += 2.2;
-  for (const m of s.marks) if (hyp(m.x - x, m.y - y) < m.r + 7) v += 6;
+  for (const m of s.marks) if (m.t > 0 && hyp(m.x - x, m.y - y) < m.r + 7) v += 6;
   for (const w of s.waves) {
     const r = w.r + w.v * T;
     if (Math.abs(hyp(w.x - x, w.y - y) - r) < 9 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) v += 5;
@@ -115,6 +137,21 @@ function wish(s, lamp) {
   const hurt = 1 - h.hp / h.maxHp;
   for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'cor' ? 5 * hurt : 1);
   for (const j of s.jars) if (Math.abs(j.x - h.x) < s.view[0] && Math.abs(j.y - h.y) < s.view[1]) to(j.x, j.y, 0.5 + hurt);
+  // La Flor no es mou: és l'heroi qui hi ha d'anar. Tancada, encara més, per obrir-la d'una fuetada
+  const c = s.boss;
+  if (c && FOES[c.type].ai === 'flor') {
+    const d = hyp(c.x - h.x, c.y - h.y) || 1;
+    const prop = c.r + 16;
+    const w = c.shut > 0 ? 7 : 3.2;
+    if (d > prop + 6) {
+      vx += (w * (c.x - h.x)) / d;
+      vy += (w * (c.y - h.y)) / d;
+    } else if (c.shut > 0 && s.load < 0.72) {
+      // Ja hi és: volta al seu costat fins que la fuetada sigui a punt
+      vx += (-w * (c.y - h.y)) / d;
+      vy += (w * (c.x - h.x)) / d;
+    }
+  }
   if (lamp) {
     // De lluny hi va de dret; a dins del cercle, s'hi mou com vol sense sortir-ne
     const d = hyp(lamp.x - h.x, lamp.y - h.y) || 1;

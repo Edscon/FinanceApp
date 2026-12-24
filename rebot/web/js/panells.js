@@ -4,7 +4,7 @@ import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
-import { FANALS } from './eixam-dades.js';
+import { FANALS, NITS, ORDRE } from './eixam-dades.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -58,8 +58,11 @@ function places(c, mode) {
       tx.lastChild.append(el('b', 'norma', T('Avui: {name}', { name: tr(n.name) })), ` ${tr(n.desc)}`);
     }
     if (open && d.well) tx.append(el('div', 'record', save.rec.pou ? T('Rècord: tram {n}', { n: save.rec.pou }) : 'Un cofre a cada tram.'));
+    // L'Eixam: el rècord és el de la nit triada
+    const nit = d.swarm ? META.nightOf(save) : null;
+    const rec = d.swarm ? META.nightRec(save, nit) : null;
     if (d.swarm && !save.stats.nits) tx.append(el('div', 'record', 'Mode nou'));
-    if (d.swarm && save.rec.eixam) tx.append(el('div', 'record', save.rec.alba ? T('Rècord: s’ha fet de dia en {t}', { t: `${Math.floor(save.rec.alba / 60)}:${String(save.rec.alba % 60).padStart(2, '0')}` }) : T('Rècord: {n} fanals de {total}', { n: save.rec.eixam, total: FANALS })));
+    if (d.swarm && rec.fanals) tx.append(el('div', 'record', rec.alba ? T('Rècord: s’ha fet de dia en {t}', { t: `${Math.floor(rec.alba / 60)}:${String(rec.alba % 60).padStart(2, '0')}` }) : T('Rècord: {n} fanals de {total}', { n: rec.fanals, total: FANALS })));
     card.append(art, tx);
     if (open) {
       const row = el('div', 'peu');
@@ -125,6 +128,34 @@ function places(c, mode) {
         }
         card.append(tabs);
         row.append(el('div', 'desc avisnivell', done ? 'Feta. Demà n’hi haurà una altra.' : 'Tria el premi. Es cobra un cop al dia.'));
+      }
+      if (d.swarm) {
+        // Les nits: cada una s'obre fent-se de dia a l'anterior
+        const tabs = el('div', 'nivells nits');
+        for (const id of ORDRE) {
+          const free = META.nightOpen(save, id);
+          const on = nit === id;
+          const b = el('button', `nivel${on ? ' actiu' : ''}`);
+          b.type = 'button';
+          b.dataset.nit = id;
+          b.setAttribute('aria-pressed', String(on));
+          if (!free) b.append(iconEl('lock', 13));
+          b.append(el('span', null, NITS[id].name));
+          if (NITS[id].aviat) b.append(el('small', 'aviat', 'aviat'));
+          if (META.nightRec(save, id).alba) b.append(iconEl('check', 12));
+          b.disabled = !free;
+          b.addEventListener('click', () => {
+            A.play('tab');
+            META.setDungeon(save, i);
+            META.setNight(save, id);
+            c.o.onChange('dungeon', i);
+            hubRefresh();
+          });
+          tabs.append(b);
+        }
+        card.append(tabs);
+        const tancada = ORDRE.find((id) => !META.nightOpen(save, id) && !NITS[id].aviat);
+        row.append(el('div', 'desc avisnivell', `${tr(NITS[nit].desc)}${tancada ? ` ${T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[tancada].name) })}` : ''}`));
       }
       if (d.well) row.append(from(false, T('Tram {n}', { n: 1 }), true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
       if (!d.at) {

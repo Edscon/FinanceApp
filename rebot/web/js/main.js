@@ -286,6 +286,7 @@ function startSwarm(test = false, nit = null) {
     save,
     seed: test && q.get('seed') ? +q.get('seed') : undefined,
     prova: test ? q : null,
+    quina: test && q.get('nit') ? q.get('nit') : META.nightOf(save),
     nit,
     guarda: test ? null : (text) => (text ? SAVE.storeNit(text) : SAVE.clearNit()),
     store: () => {

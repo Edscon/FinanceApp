@@ -1,5 +1,5 @@
 // eixam.mjs — juga moltes nits de L'Eixam sense pantalla i en treu els números: qui guanya, quant dura i què pica més.
-// Ús: node tools/eixam.mjs [nits per heroi] [heroi,heroi…|tots] [llavor inicial]     (FILS=4: processos alhora; REFLEXOS=0.35: un jugador més lent)
+// Ús: node tools/eixam.mjs [nits per heroi] [heroi,heroi…|tots] [llavor inicial]     (NIT=panta: quina nit; FILS=4: processos alhora; REFLEXOS=0.35: un jugador més lent)
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { INICI } from '../web/js/eixam-dades.js';
@@ -13,7 +13,7 @@ if (process.send) {
   process.on('message', ({ hero, seed }) => {
     const corba = []; // una mostra per minut
     let dealt = 0;
-    const { s, log } = play({ hero, seed }, { reflexos: +process.env.REFLEXOS || undefined, onStep: (s) => {
+    const { s, log } = play({ hero, seed, nit: process.env.NIT || 'cementiri' }, { reflexos: +process.env.REFLEXOS || undefined, onStep: (s) => {
       if (s.t < (corba.length + 1) * 60) return;
       const all = Object.values(s.by).reduce((a, b) => a + b, 0);
       corba.push([s.level, s.foes.length, s.kills, (all - dealt) / 60, s.hero.hp / s.hero.maxHp, s.lit, s.hurtN]);
