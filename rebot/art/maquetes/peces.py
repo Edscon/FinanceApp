@@ -30,6 +30,18 @@ def puny(fig, nom, p, eix, avant, col, r=0.55, k=1.0, dits=4, gira=0.0, guant=No
     return can
 
 
+def marca(fig): return len(fig.P), len(fig.T), len(fig.fan), len(fig.halo)
+
+
+def mou(fig, n, T, c=(0, 0, 0), t=(0, 0, 0)):
+    """Gira (T, al voltant de c) i mou (t) tot el que s'ha posat des de la marca n. Torna la mateixa transformació, per a un punt."""
+    c, t = A(*c), A(*t); f = lambda V: (np.asarray(V, float) - c) @ T.T + c + t
+    for p in fig.P[n[0]:]: m = p['m']; p['m'] = Malla(f(m.V), m.F, m.N @ T.T, m.C)
+    for q in fig.T[n[1]:]: q['P'] = f(q['P'])
+    for q in fig.fan[n[2]:] + fig.halo[n[3]:]: q['p'] = f(q['p'])
+    return f
+
+
 def bota(fig, nom, p, ang, col, k=1.0, alt=3.0, w=0.9, sola=None, punta=1.0, R=None):
     """Bota plantada a terra. p: turmell a terra; ang: cap on apunta la punta (graus, 0 = endavant)."""
     Q = rot((0, 1, 0), ang); p = np.asarray(p, float); q = lambda *v: p + Q @ (np.array(v, float) * k)
