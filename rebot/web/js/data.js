@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.036';
+export const VERSION = '0.037';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -109,7 +109,7 @@ export const HEROES = {
     ranks: [
       { desc: 'La carta fa el 60 % de l’atac.', now: 'La carta fa el 60 % de l’atac.', letter: 0.6 },
       { desc: 'En tornar, la carta atordeix un torn.', now: 'La carta fa el 60 % de l’atac i, en tornar, atordeix un torn.', letter: 0.6, stun: 1 },
-      { desc: 'Dues cartes per llançament.', now: 'Dues cartes per llançament: fan el 60 % de l’atac i, en tornar, atordeixen un torn.', letter: 0.6, uses: 2, stun: 1 },
+      { desc: 'La carta fa el 75 % de l’atac.', now: 'La carta fa el 75 % de l’atac i, en tornar, atordeix un torn.', letter: 0.75, stun: 1 },
     ],
     // letter: part de la força de la carta que queda
     alt: { name: 'Correu urgent', tap: 'Toca on vulguis enviar la carta', desc: 'La carta no torna: rebota per la sala fins que t’atures, amb la meitat de força.', letter: 0.5 },

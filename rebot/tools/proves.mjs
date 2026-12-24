@@ -1823,7 +1823,7 @@ test('el Carter envia una carta que travessa tothom, es clava a la paret i, quan
   assert.ok(s.events.some((e) => e.t === 'smash' && e.type === 'gerra'), 'trenca la gerra');
   assert.ok(s.shot.mail[0].y > 95, 'es clava a la pedra');
   assert.equal(s.enemies[0].hp, 500, 'la pedra tapa l’enemic');
-  // Rangs: més força, dues cartes, i al 3 atordeixen quan tornen
+  // Rangs: al 2 la carta atordeix quan torna, i al 3 pica més fort. Només se n'envia una per llançament
   const send = (rank, n = 1) => {
     const q = mk({ rank }, [{ type: 'rata', x: 80, y: 120, hp: 5000 }]);
     q.rec = true;
@@ -1842,7 +1842,7 @@ test('el Carter envia una carta que travessa tothom, es clava a la paret i, quan
   const r2 = send(2, 3);
   assert.ok(r2.k === 1 && r2.go === Math.round(base.atk * ranks[1].letter) && r2.stun > 0, `rang 2: ${JSON.stringify(r2)}`);
   const r3 = send(3, 3);
-  assert.ok(r3.k === 2 && r3.go === 2 * Math.round(base.atk * ranks[2].letter) && r3.stun > 0, `rang 3: ${JSON.stringify(r3)}`);
+  assert.ok(r3.k === 1 && r3.go === Math.round(base.atk * ranks[2].letter) && r3.go > r2.go && r3.stun > 0, `rang 3: ${JSON.stringify(r3)}`);
   // Correu urgent (variant): no torna, rebota i pot tornar a picar el mateix enemic
   s = mk({ alt: true }, [{ type: 'bolet', x: 80, y: 120, hp: 500 }]);
   s.rec = true;
