@@ -1,6 +1,6 @@
 // Bot de proves: juga sales senceres sense navegador per comprovar el motor i l'equilibri.
 // Ús: node tools/bot.mjs [sales] [enemics]
-import { createRoom, clone, launch, settle, danger, step, DT, brake, lamps, shaded } from '../web/js/sim.js';
+import { createRoom, clone, launch, settle, danger, step, DT, brake, lamps, shaded, dropping } from '../web/js/sim.js';
 import { combatRoom } from '../web/js/rooms.js';
 import { ENEMIES, PROPS } from '../web/js/data.js';
 
@@ -16,6 +16,9 @@ export function score(c, hp0) {
   if (dark) v += (lamps(c).length ? 14 : 0) + (shaded(c, dark) ? 0 : 10);
   // Un cap de palla decapitat rep el doble tot el llançament següent: val la pena tirar-li carbasses
   if (c.enemies.some((e) => e.alive && e.open && ENEMIES[e.type].straw)) v += 40;
+  // El Pont: qui envesteix cap on falta barana hi caurà sol; i el Troll que ja és a la vora rep el doble
+  for (const e of c.enemies) if (e.alive && dropping(c, e)) v += e.boss ? 35 : 12;
+  if (c.enemies.some((e) => e.alive && e.boss && e.open && ENEMIES[e.type].stone)) v += 40;
   return v;
 }
 

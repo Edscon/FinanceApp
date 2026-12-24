@@ -35,10 +35,30 @@ const ring = (r0, r1) => ({ shape: 'ring', x: 0, y: 0, r0, r1, follow: true });
 const band = (ang, len, hw) => ({ shape: 'band', x: 0, y: 0, ang, len, hw, follow: true });
 const bite = (r, dmg = 1) => ({ kind: 'bite', dmg, zones: [circle(r)] });
 
+// Una línia recta que surt de l'enemic: si acaba on falta un tros de barana i ell hi cap, { side, y, t }; si no, null.
+// Els que volen no cauen; a un cap n'hi ha prou de tocar el forat amb mig cos perquè cedeixi la vora.
+function edgeAt(e, s, ang, room) {
+  if (e.fly || !s.gaps.length) return null;
+  const t = wallDist(e.x, e.y, ang, room);
+  const x = e.x + Math.cos(ang) * t;
+  const y = e.y + Math.sin(ang) * t;
+  const m = e.r * (e.boss ? -0.15 : 0.6);
+  const g = s.gaps.find((o) => (o.side < 0 ? x < 1 : x > room.RW - 1) && y > o.y0 + m && y < o.y1 - m);
+  return g ? { side: g.side, y: clamp(y, g.y0 + e.r * 0.6, g.y1 - e.r * 0.6), t } : null;
+}
+// Per on caurà l'enemic en acabar l'envestida que prepara, o null. Es mira sempre des d'on és ara: si l'empenys, pot canviar
+export function dropOf(e, s, room) {
+  const z = e.intent && e.intent.kind === 'charge' && e.stun <= 0 ? e.intent.zones[0] : null;
+  const g = z ? edgeAt(e, s, z.ang, room) : null;
+  return g && g.t <= z.len + 3 ? g : null;
+}
+
 function charge(e, s, api, hw, max, dmg) {
   const h = s.hero;
   const ang = Math.atan2(h.y - e.y, h.x - e.x);
-  const len = clamp(wallDist(e.x, e.y, ang, api) - e.r - 1, 18, max);
+  // Si al final no hi ha barana, la franja arriba fins a la vora
+  const g = edgeAt(e, s, ang, api);
+  const len = clamp(g && g.t <= max ? g.t : wallDist(e.x, e.y, ang, api) - e.r - 1, 18, max);
   return { kind: 'charge', dmg, zones: [band(ang, len, hw)] };
 }
 
@@ -84,17 +104,23 @@ function dazed(e) {
   return true;
 }
 
+// Torna per on ha sortit de la sala, si a l'altre cap de la franja no hi havia barana: els caps finals s'hi agafen; la resta, cau
 function dash(e, s, api) {
   const z = e.intent.zones[0];
+  const out = dropOf(e, s, api);
   const tx = clamp(e.x + Math.cos(z.ang) * z.len, e.r + 1, api.RW - e.r - 1);
   const ty = clamp(e.y + Math.sin(z.ang) * z.len, e.r + 1, api.RH - e.r - 1);
   const p = api.spot(s, e, tx, ty);
-  if (!p) return;
+  if (!p) return null;
   const x0 = e.x;
   const y0 = e.y;
   e.x = p[0];
   e.y = p[1];
-  api.emit(s, { t: 'dash', id: e.id, x0, y0, x1: e.x, y1: e.y });
+  const gone = out && hyp(p[0] - tx, p[1] - ty) < 1; // ningú no li ha tallat el pas
+  api.emit(s, { t: 'dash', id: e.id, x0, y0, x1: gone ? (out.side < 0 ? 0 : api.RW) : e.x, y1: gone ? out.y : e.y });
+  if (!gone) return null;
+  if (!e.boss) api.fall(s, e, { x: out.side < 0 ? -7 : api.RW + 7, y: out.y + 5 }, true);
+  return out;
 }
 
 // Va a tocar del company que més val la pena d'ajudar: el que té més vida i, si empaten, el més proper.
@@ -162,6 +188,9 @@ function summon(e, s, api, type, n, max, poor = false) {
   }
   return made;
 }
+
+// Ha sonat la campana del Cavaller: un pas de dret cap a l'heroi
+export const called = (e, s, api) => approach(e, s, api, 22, 0);
 
 // Reforços que un cap crida quan canvia de fase
 export function reinforce(e, s, api) {
@@ -373,6 +402,46 @@ function seeds(e, s, api, n) {
   return out;
 }
 
+// L'altra marca de la Titella: un lloc lliure a un salt d'on és, ni a tocar de l'heroi ni enganxat a la primera
+function otherMark(e, s, api) {
+  const h = s.hero;
+  for (let i = 0; i < 40; i++) {
+    const a = api.rand(s) * TAU;
+    const d = 54 + api.rand(s) * (i < 24 ? 44 : 90);
+    const x = Math.round(e.x + Math.cos(a) * d);
+    const y = Math.round(e.y + Math.sin(a) * d);
+    if (hyp(x - h.x, y - h.y) > 42 && api.free(s, e, x, y)) return [x, y];
+  }
+  return null;
+}
+
+// ---------- Troll del Peatge ----------
+// El que costa travessar la corda a cada fase, i quants trossos de barana i forats a terra hi pot haver
+const TOLL = [2, 4];
+const BREACH = 4;
+const HOLES = 2;
+// Ha topat amb la barana de costat i l'ha rebentada: hi queda un forat, al tros que li toca (vegeu GAP a sim.js)
+function breach(e, s, api) {
+  const side = e.x < e.r + 4 ? -1 : e.x > api.RW - e.r - 4 ? 1 : 0;
+  if (!side || s.gaps.length >= BREACH) return;
+  const y = api.GAP.at.reduce((a, b) => (Math.abs(b - e.y) < Math.abs(a - e.y) ? b : a));
+  if (Math.abs(y - e.y) > 34 || s.gaps.some((g) => g.side === side && g.y0 < y && g.y1 > y)) return;
+  api.gap(s, side, y);
+}
+// Trossos de pont que cauen: un sobre l'heroi i la resta al voltant
+function chunks(s, api, n) {
+  const h = s.hero;
+  const out = [{ shape: 'circle', x: h.x, y: h.y, r: 16 }];
+  for (let i = 0; i < 40 && out.length < n; i++) {
+    const a = api.rand(s) * TAU;
+    const d = 40 + api.rand(s) * 54;
+    const x = clamp(h.x + Math.cos(a) * d, 26, api.RW - 26);
+    const y = clamp(h.y + Math.sin(a) * d, 36, api.RH - 60);
+    if (out.every((z) => hyp(z.x - x, z.y - y) > 36)) out.push({ shape: 'circle', x, y, r: 16 });
+  }
+  return out;
+}
+
 // Teranyines: mida, i quantes n'hi pot haver alhora a la sala
 const WEB_R = 14;
 const WEBS = 4;
@@ -558,8 +627,7 @@ export const AI = {
     strike(e, s, api, hit, zones) {
       if (e.intent.kind !== 'charge') return;
       api.plough(s, zones[0], e.r);
-      dash(e, s, api);
-      if (hit) return;
+      if (dash(e, s, api) || hit) return;
       e.mem.blind = true;
       api.emit(s, { t: 'clonk', id: e.id, x: e.x, y: e.y, ang: zones[0].ang });
     },
@@ -636,6 +704,89 @@ export const AI = {
       // Sense cap, el foc que ha deixat s'apaga
       for (const z of s.hazards) if (z.kind === 'foc') api.emit(s, { t: 'douse', x: z.x, y: z.y, r: z.r });
       s.hazards = s.hazards.filter((z) => z.kind !== 'foc');
+    },
+  },
+
+  // Titella: es mou els fils ella mateixa. Té dues marques a terra i, a cada rebot teu que no és contra ella, salta de l'una a
+  // l'altra amb l'atac i tot (vegeu `tug` a sim.js): comptant els rebots se sap on serà. Atordida, no salta.
+  titella: {
+    move: (e, s, api) => approach(e, s, api, 30, 0.6),
+    plan(e, s, api) {
+      e.mem.b = otherMark(e, s, api);
+      return { kind: 'lash', dmg: 1, zones: [circle(27)] };
+    },
+    after(e, s, api) {
+      const b = e.mem.b;
+      if (!b || !api.free(s, e, b[0], b[1])) return;
+      const x0 = e.x;
+      const y0 = e.y;
+      e.mem.b = [x0, y0];
+      e.x = b[0];
+      e.y = b[1];
+      e.vx = e.vy = 0;
+      api.emit(s, { t: 'tug', id: e.id, x0, y0, x1: e.x, y1: e.y });
+    },
+  },
+
+  // Cavaller de la campana: la porta posada, sense batall. El primer cop de cada llançament la fa sonar: ell queda atordit (mai dos
+  // torns seguits), però en aturar-te tots els altres fan un pas cap a tu (vegeu `answer` a sim.js). El gros no s'atordeix.
+  cavaller: {
+    move: (e, s, api) => approach(e, s, api, 21, 0.2),
+    plan(e) {
+      const big = e.r > 9;
+      e.mem.k = (e.mem.k || 0) + 1;
+      if (big && e.mem.k % 2 === 0) return { kind: 'toll', dmg: 2, zones: [ring(36, 70)] };
+      return { kind: 'clapper', dmg: 2, zones: [circle(big ? 42 : 33)] };
+    },
+    hurt(e, s, api, src) {
+      if (src !== 'hero' || e.mem.rang === s.stats.shots) return;
+      e.mem.rang = s.stats.shots;
+      if (e.r <= 9 && s.turn - (e.mem.numb ?? -9) > 1) {
+        e.mem.numb = s.turn;
+        e.stun = Math.max(e.stun, 1);
+      }
+      s.shot.bell = e.id;
+      api.emit(s, { t: 'bell', id: e.id, x: e.x, y: e.y });
+    },
+  },
+
+  // Troll del Peatge: té la pell de pedra i els cops gairebé no hi entren. Envesteix fins a la barana i la rebenta; si allà ja no n'hi
+  // ha, s'hi queda penjant i passa el torn següent obert (`hung` a sim.js). Entre envestida i envestida, un cop de barrera al voltant,
+  // o la barrera de banda a banda amb una corda al mig: qui la travessa volant paga peatge (`toll` a sim.js).
+  // Segona fase: envesteix dos cops seguits, tira trossos de pont que foraden el terra i apuja el peatge.
+  troll: {
+    move(e, s, api) {
+      if (api.hung(e)) return e.mem.dizzy ? null : inward(e, s, api, 44, e.y); // tot just s'hi ha agafat, o ja torna a pujar
+      return e.intent.kind === 'charge' ? null : inward(e, s, api, 56); // torna al mig: des d'allà arriba a tots dos costats
+    },
+    plan(e, s, api) {
+      const h = s.hero;
+      const two = e.phase === 2;
+      if (dazed(e)) return open();
+      const cycle = two ? ['charge', 'charge', 'chunks', 'gate', 'slam'] : ['slam', 'charge', 'gate', 'charge'];
+      const k = e.mem.k || 0;
+      e.mem.k = k + 1;
+      const what = cycle[k % cycle.length];
+      e.mem.next = cycle[(k + 1) % cycle.length];
+      if (what === 'charge') return charge(e, s, api, 12, 400, 2);
+      if (what === 'slam') return { kind: 'slam', dmg: 2, zones: [circle(two ? 46 : 40)] };
+      if (what === 'chunks') return { kind: 'chunks', dmg: 2, zones: chunks(s, api, 3) };
+      const it = { kind: 'gate', dmg: 1, zones: [{ shape: 'band', x: 0, y: h.y, ang: 0, len: api.RW, hw: 9 }] };
+      // La corda va entre tots dos; si són massa a prop, no hi cap
+      if (Math.abs(h.y - e.y) > 54) Object.assign(it, { rope: Math.round((h.y + e.y) / 2), price: TOLL[two ? 1 : 0] });
+      return it;
+    },
+    strike(e, s, api, hit, zones) {
+      const it = e.intent;
+      if (it.kind === 'charge') {
+        const out = dash(e, s, api);
+        if (!out) return breach(e, s, api);
+        e.x = out.side < 0 ? 5 : api.RW - 5;
+        e.y = out.y;
+        api.stagger(s, e, 'hang');
+      }
+      if (it.kind !== 'chunks') return;
+      for (const z of zones) if (s.pits.length < HOLES && api.free(s, { r: 13 }, z.x, z.y)) api.hole(s, z.x, z.y);
     },
   },
 

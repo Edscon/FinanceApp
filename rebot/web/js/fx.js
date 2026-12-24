@@ -63,8 +63,9 @@ export function num(fx, x, y, text, color = PAL.bone, size = 8) {
   fx.nums.push({ x: x + (R() - 0.5) * 4, y, text: tr(String(text)), color, size, life: 0, max: 0.75 });
 }
 
+// `from`: abans de caure, ve corrent d'allà
 export function ghost(fx, name, x, y, o = {}) {
-  fx.ghosts.push({ name, x, y, flip: !!o.flip, kind: o.kind || 'pop', tx: o.tx ?? x, ty: o.ty ?? y, life: 0, max: o.kind === 'fall' ? 0.5 : 0.24, scale: o.scale || 1 });
+  fx.ghosts.push({ name, x, y, flip: !!o.flip, kind: o.kind || 'pop', tx: o.tx ?? x, ty: o.ty ?? y, from: o.from || null, run: o.from ? 0.17 : 0, life: 0, max: (o.kind === 'fall' ? 0.5 : 0.24) + (o.from ? 0.17 : 0), scale: o.scale || 1 });
 }
 
 export function coins(fx, x, y, n, tx, ty) {
@@ -254,7 +255,12 @@ export const TRAIL = 0.3; // segons que dura un punt de l'estela
 // Efectes per sobre dels personatges
 export function drawTop(ctx, fx, res) {
   for (const g of fx.ghosts) {
-    const k = g.life / g.max;
+    if (g.life < g.run) {
+      const r = g.life / g.run;
+      drawSprite(ctx, g.name, g.from[0] + (g.x - g.from[0]) * r, g.from[1] + (g.y - g.from[1]) * r, { flip: g.flip, scale: g.scale, res });
+      continue;
+    }
+    const k = (g.life - g.run) / (g.max - g.run);
     if (g.kind === 'fall') {
       const e = k * k;
       drawSprite(ctx, g.name, g.x + (g.tx - g.x) * e, g.y + (g.ty - g.y) * e + 4, { flip: g.flip, scale: g.scale * (1 - e * 0.95), rot: e * 3, alpha: 1 - e * 0.7, res, pivotY: -6 });

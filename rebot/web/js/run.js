@@ -89,9 +89,11 @@ export const DUNGEONS = [
   },
   {
     // El tercer calabós. Va al final de la llista perquè les partides desades diuen el calabós pel número
-    id: 'vila', name: 'La Vila Buida', to: 'la Vila Buida', theme: 'hort', desc: 'Els horts d’un poble on ja no hi viu ningú.', base: 2, sparks: 0.75, after: 'torre',
+    id: 'vila', name: 'La Vila Buida', to: 'la Vila Buida', theme: 'hort', desc: 'Un poble on ja no hi viu ningú: els horts i el pont.', base: 2, sparks: 0.75, after: 'torre',
     zones: [
       { id: 'hort', name: 'Hort', warn: 'Les carbasses rodolen: fes-les servir', to: 'a l’Hort', theme: 'hort', hp: 2, pool: [['porquet', 2.4, 1, 3], ['rata', 1.6, 1], ['cargol', 1.6, 1, 2], ['mandragora', 1.3, 2, 1], ['ratpenat', 1.2, 2, 2], ['espinos', 1.2, 2, 2]], squads: [['porquet', 'mandragora'], ['cargol', 'mandragora', 'porquet'], ['espinos', 'porquet']], elite: 'porquet_gros', boss: 'espantall', bossAt: [RW / 2, 58], adds: 'rata', hit: { all: 1, big: 2, wide: 1.12, pace: 1.25 }, feat: { carbasses: [2, 4], spikes: [0, 1] } },
+      // bossFeat: el que hi ha a la sala del cap
+      { id: 'pont', name: 'Pont', warn: 'Falten trossos de barana: per allà s’hi cau', to: 'al Pont', theme: 'pont', hp: 2.4, pool: [['titella', 2.2, 1, 3], ['porquet', 1.8, 1, 2], ['rata', 1.6, 1], ['cavaller', 1.3, 2, 1], ['trito', 1.3, 2, 2], ['corda', 1.3, 1, 2]], squads: [['cavaller', 'titella', 'titella'], ['cavaller', 'porquet'], ['porquet', 'titella', 'trito']], elite: 'cavaller_gros', boss: 'troll', bossAt: [RW / 2, 58], bossFeat: { gaps: 2 }, adds: 'titella', hit: { all: 1, big: 2, wide: 1.2, pace: 1.35 }, feat: { gaps: [2, 3], spikes: [0, 1] } },
     ],
   },
 ];
@@ -184,7 +186,7 @@ function mineZones(run) {
   const all = [...PLACES.slice(1)];
   const z = all[Math.floor(rng(day * 131 + 7)() * all.length)];
   const n = (run.hl || 1) - 1;
-  return [{ ...z, name: 'La Mina', place: z.name, warn: null, to: 'a la Mina', theme: 'mina', hp: 1.35 + 0.22 * n, hit: { all: n >= 5 ? 2 : 1, big: 2, wide: 1.12, pace: 1.25 } }];
+  return [{ ...z, name: 'La Mina', place: z.name, warn: null, to: 'a la Mina', theme: 'mina', feat: { ...z.feat, gaps: 0 }, hp: 1.35 + 0.22 * n, hit: { all: n >= 5 ? 2 : 1, big: 2, wide: 1.12, pace: 1.25 } }];
 }
 // Prepara una partida per a la mina d'un dia: tothom hi troba les mateixes sales
 export function startMine(run, day) {
@@ -262,6 +264,7 @@ const FIXED = {
   bessons: [['bronze', RW / 2, 52]],
   forjador: [['bota', 30, 96], ['bota', RW - 30, 96], ['bota', RW / 2, 172]],
   espantall: [['carbassa', 44, 132], ['carbassa', RW - 44, 132], ['carbassa', RW / 2, 186]],
+  troll: [],
 };
 export const DEEP = { name: 'El fons', theme: 'fons', boss: 'apagallums', lamps: [[38, 118], [RW - 38, 118], [RW / 2, 196]] };
 export const hasDeep = (run) => run.level >= DEEP_LEVEL && !!dungeonOf(run).deep;
@@ -617,14 +620,14 @@ export function enterRoom(run, kind, o = {}) {
     feat.spikes = (feat.spikes || 0) + ((pactOf(run) || {}).spikes || 0);
     // Les sales amb forma ja porten les seves pedres: de soltes, cap o una
     const rocks = shape === 'oberta' ? 2 + (seed % 2) - (feat.bumpers ? 1 : 0) : shape === 'passadis' ? seed % 2 : 0;
-    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0) + (norm.crystals || 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', squad, secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
+    spec = combatRoom(seed, { pool, count, pits: !feat.gaps && (depth % 2 === 0 || kind === 'hard') ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0) + (norm.crystals || 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', squad, secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
   } else if (kind === 'elite' || kind === 'cap') {
     const boss = kind === 'cap';
     if (run.deep) {
       // Al fons només hi ha el cap i tres fanals apagats
       spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: 0, keepTop: true });
       for (const [x, y] of DEEP.lamps) spec.props.push({ type: 'fanal', x, y });
-    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelAt(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? (isVigil(run) ? { fixed: FIRE } : {}) : feat), ...(boss && FIXED[zone.boss] ? { fixed: [...FIXED[zone.boss].filter(([, x, y]) => !isVigil(run) || Math.hypot(x - FIRE[0].x, y - FIRE[0].y) > 30).map(([type, x, y]) => ({ type, x, y })), ...(isVigil(run) ? FIRE : [])], room: bossSpots(zone) } : {}) });
+    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelAt(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? (isVigil(run) ? { fixed: FIRE } : zone.bossFeat) : feat), ...(boss && FIXED[zone.boss] ? { fixed: [...FIXED[zone.boss].filter(([, x, y]) => !isVigil(run) || Math.hypot(x - FIRE[0].x, y - FIRE[0].y) > 30).map(([type, x, y]) => ({ type, x, y })), ...(isVigil(run) ? FIRE : [])], room: bossSpots(zone) } : {}) });
     const type = run.deep ? DEEP.boss : boss ? zone.boss : zone.elite;
     const [bx, by] = (boss && !run.deep && zone.bossAt) || [RW / 2, 46];
     spec.enemies.unshift({ type, x: bx, y: by, hp: scaled(type, run, true), boss });
@@ -655,6 +658,7 @@ export function enterRoom(run, kind, o = {}) {
   spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk + gn.atk, speed: h.speed, rank: gn.rank, alt: !!run.alt };
   spec.mods = modsOf(run);
   spec.vampN = run.vampN;
+  spec.purse = run.gold; // d'aquí surt el peatge del Troll
   // La partida s'acaba amb l'últim cap; a la Baixada, a Infern i a Abisme, amb el cap amagat del fons
   const last = isMine(run) ? run.step >= 3 : lastZone(run) && kind === 'cap' && (run.deep || !hasDeep(run));
   // Entre hora i hora no hi ha portes: la següent comença tota sola (`auto`)

@@ -2,7 +2,7 @@
 // es pot clonar amb structuredClone, desar en JSON i executar fora del navegador.
 import { RW, RH } from './scene.js';
 import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP, LIGHT } from './data.js';
-import { aiOf, reinforce, backup, mirrored, glances } from './ai.js';
+import { aiOf, reinforce, backup, mirrored, glances, called, dropOf } from './ai.js';
 import { BASE_MODS } from './relics.js';
 
 export const DT = 1 / 240;
@@ -30,6 +30,11 @@ export const P = {
   hitCd: 0.09,
   mud: 6, // quant frena un bassal
 };
+
+// Barana trencada (`s.gaps`, al Pont): { side: -1 | 1, y0, y1 }, un tros de paret de costat que falta. Qui hi treu el centre
+// més enllà de la vora (EDGE), cau. La llargada i els llocs on n'hi pot haver, a cada banda
+export const EDGE = 4;
+export const GAP = { len: 44, at: [43, 101, 159, 217] };
 
 // Una carbassa rodolant. hero: velocitat que conserva l'heroi en picar-la; kick: la que se n'endú ella; hitV: a partir de quina fa mal
 export const ROLL = { decel: 120, drag: 0.7, stop: 8, rest: 0.72, hero: 0.9, kick: 1.05, hitV: 60, dmg: 0.8, push: 0.5 };
@@ -103,6 +108,7 @@ export function createRoom(spec) {
     enemies: [],
     props: [],
     pits: (spec.pits || []).map((p) => ({ ...p })),
+    gaps: (spec.gaps || []).map((g) => ({ ...g })),
     hazards: [],
     timers: [],
     shot: null,
@@ -110,6 +116,9 @@ export function createRoom(spec) {
     suit: 0, // identificador de l'armadura que l'Escuder ha deixat plantada (vegeu `plant`)
     me: null, // l'heroi de debò, mentre els enemics es pensen que és l'armadura (vegeu `fooled`)
     gold: 0,
+    purse: spec.purse || 0, // les monedes que porta l'heroi: d'aquí surt el peatge del Troll
+    owed: 0, // les que ja li ha pagat; en vèncer-lo, les torna
+    fee: 0, // peatge pagat o tornat que encara s'ha de comptar fora de la sala
     sparks: 0,
     nid: 1,
     stats: { shots: 0, hits: 0, kills: 0, elits: 0, best: 0, hurt: 0 },
@@ -538,7 +547,10 @@ function post(s, dt) {
         emit(s, { t: 'pinned', x: m.x, y: m.y, ang: Math.atan2(m.vy, m.vx), alt: true });
       }
     } else if (hit || m.x < MAIL.r || m.x > RW - MAIL.r || m.y < MAIL.r || m.y > RH - MAIL.r) {
-      m.x = Math.max(MAIL.r, Math.min(RW - MAIL.r, m.x));
+      // Per on falta la barana, la carta surt una mica enfora i s'hi espera
+      const out = !hit && gapAt(s.gaps, { x: m.x, y: m.y, r: MAIL.r }) ? 8 : 0;
+      if (out && m.x > MAIL.r - out && m.x < RW - MAIL.r + out) continue;
+      m.x = Math.max(MAIL.r - out, Math.min(RW - MAIL.r + out, m.x));
       m.y = Math.max(MAIL.r, Math.min(RH - MAIL.r, m.y));
       m.st = 'stuck';
       emit(s, { t: 'pinned', x: m.x, y: m.y, ang: Math.atan2(m.vy, m.vx) });
@@ -595,10 +607,23 @@ function slow(b, dec, drag, dt) {
   return n;
 }
 
-function walls(b, rest) {
+// El tros de barana que falta i que aquest cos té al davant, si n'hi ha cap
+export const gapAt = (gaps, b) => gaps.find((g) => (g.side < 0 ? b.x < b.r : b.x > RW - b.r) && b.y > g.y0 && b.y < g.y1) || null;
+// Hi ha caigut? (fora de la vora, allà on falta la barana)
+export const over = (gaps, x, y) => gaps.some((g) => (g.side < 0 ? x < EDGE : x > RW - EDGE) && y > g.y0 && y < g.y1);
+// Cap on cau, per a la vista
+const below = (b) => ({ x: b.x < RW / 2 ? -7 : RW + 7, y: b.y + 5 });
+
+// `gaps`: els trossos de barana que falten, per a qui hi pot caure. Allà només topa amb les dues puntes que queden dretes
+function walls(b, rest, gaps = null) {
   let v = 0;
   let nx = 0;
   let ny = 0;
+  const g = gaps && gaps.length ? gapAt(gaps, b) : null;
+  if (g) {
+    const x = g.side < 0 ? 0 : RW;
+    return bounceOff(b, x, g.y0, 0, rest) || bounceOff(b, x, g.y1, 0, rest);
+  }
   if (b.x < b.r) {
     b.x = b.r;
     if (b.vx < 0) {
@@ -916,6 +941,7 @@ function gain(s, g) {
   const v = g * s.mods.gold;
   const n = Math.floor(v) + (rand(s) < v - Math.floor(v) ? 1 : 0);
   s.gold += n;
+  s.purse += n;
   return n;
 }
 
@@ -980,7 +1006,15 @@ function kill(s, e, src) {
   e.alive = false;
   e.vx = e.vy = 0;
   const g = reward(s, e);
-  emit(s, { t: 'kill', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, gold: g, src, face: e.face });
+  // El Troll, si l'última pinya li ve penjant de la vora, cau daltabaix
+  emit(s, { t: 'kill', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, gold: g, src, face: e.face, off: hung(e) ? below(e) : null });
+  if (s.owed && e.boss) {
+    // Torna tot el peatge que havia cobrat
+    emit(s, { t: 'refund', x: e.x, y: e.y, n: s.owed });
+    s.fee += s.owed;
+    s.purse += s.owed;
+    s.owed = 0;
+  }
   // On ha caigut: l'Enterramorts el pot tornar a aixecar (els grossos i els que ja ha aixecat, no)
   const d = ENEMIES[e.type];
   if (!e.poor && !e.boss && !d.elite && !d.link && !e.trait && d.ai !== 'enterramorts') s.graves = [...(s.graves || []).slice(-5), { type: e.type, x: Math.round(e.x), y: Math.round(e.y) }];
@@ -996,12 +1030,71 @@ function kill(s, e, src) {
   }
 }
 
-function fall(s, e, pit) {
+// `late`: hi arriba corrent, al final d'una envestida
+function fall(s, e, pit, late = false) {
   e.alive = false;
   e.vx = e.vy = 0;
   const g = reward(s, e);
-  emit(s, { t: 'fall', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face });
+  emit(s, { t: 'fall', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face, late });
 }
+
+// ---------- El Pont ----------
+// Un cap agafat a la vora, amb mig cos a fora: ningú no el mou d'allà fins que torna a pujar
+export const hung = (e) => e.boss && (e.x < 9 || e.x > RW - 9);
+// No es pot empènyer
+const stuck = (e) => !!ENEMIES[e.type].rooted || hung(e);
+
+// Es trenca un altre tros de barana, centrat en aquesta alçada
+function gap(s, side, y) {
+  const g = { side, y0: y - GAP.len / 2, y1: y + GAP.len / 2 };
+  s.gaps.push(g);
+  emit(s, { t: 'breach', ...g, x: side < 0 ? 0 : RW, y });
+}
+// S'obre un forat a terra
+function hole(s, x, y) {
+  const pit = { x: Math.round(x), y: Math.round(y), rx: 14, ry: 11, seed: randInt(s, 1, 1e6) };
+  s.pits.push(pit);
+  emit(s, { t: 'hole', ...pit });
+}
+
+// La corda del Troll: qui la travessa volant paga. Si no li queda cap moneda, li costa mig cor (un cop per llançament)
+export const ropeOf = (s) => s.enemies.find((e) => e.alive && e.intent && e.intent.rope) || null;
+function toll(s, e) {
+  const h = s.hero;
+  const n = Math.min(e.intent.price, s.purse);
+  if (n > 0) {
+    s.purse -= n;
+    s.owed += n;
+    s.fee -= n;
+    emit(s, { t: 'toll', x: h.x, y: e.intent.rope, n });
+  } else if (!s.shot.broke) {
+    s.shot.broke = true;
+    emit(s, { t: 'toll', x: h.x, y: e.intent.rope, n: 0 });
+    damageHero(s, 1, 'peatge', e);
+  }
+}
+
+// Ha sonat la campana del Cavaller: en aturar-se l'heroi, tots els altres hi fan un pas. Diu si algú s'ha mogut
+function answer(s, id) {
+  let any = false;
+  for (const e of s.enemies) {
+    if (!e.alive || e.id === id || e.stun > 0 || e.boss || ENEMIES[e.type].rooted) continue;
+    const at = fooled(s, () => called(e, s, api));
+    if (!at) continue;
+    const [x0, y0] = [e.x, e.y];
+    [e.x, e.y] = at;
+    emit(s, { t: 'move', id: e.id, x0, y0, x1: e.x, y1: e.y, fly: e.fly, bell: true });
+    any = true;
+  }
+  return any;
+}
+
+// Cada rebot estira els fils de les Titelles, tret de la que l'ha rebut
+function tug(s, who) {
+  for (const e of s.enemies) if (e.mem.b && e !== who && e.alive && e.stun <= 0) e.mem.hop = (e.mem.hop || 0) + 1;
+}
+// On serà una Titella després d'aquests rebots
+const markOf = (e, beats) => (e.mem.b && e.stun <= 0 && beats % 2 ? e.mem.b : [e.x, e.y]);
 
 function bonk(s, e, nx, ny, what) {
   if (s.time - e.bonkAt < 0.15) return;
@@ -1100,6 +1193,7 @@ function stepFlight(s, dt) {
   }
 
   const sp = slow(h, h.braking ? P.brake : P.decel * s.mods.decel * (inMud(s, h.x, h.y) ? P.mud : 1), P.drag, dt);
+  const y0 = h.y;
   if (sp > 0) {
     h.x += h.vx * dt;
     h.y += h.vy * dt;
@@ -1124,7 +1218,7 @@ function stepFlight(s, dt) {
         }
       }
     }
-    const w = walls(h, P.wallRest);
+    const w = walls(h, P.wallRest, s.gaps);
     if (w && w.v > 20) {
       rebound(s, h.x - w.nx * h.r, h.y - w.ny * h.r, w, 'wall');
       if (s.mods.wallSpark > 0) zap(s);
@@ -1179,16 +1273,19 @@ function stepFlight(s, dt) {
     }
   }
   heroVsEnemies(s, sp);
+  if (sp > 0 && s.phase === 'flight' && !sh.free) {
+    const e = ropeOf(s);
+    if (e && (y0 - e.intent.rope) * (h.y - e.intent.rope) < 0) toll(s, e);
+  }
   if (sp > 0 && s.phase === 'flight') {
-    for (const pit of s.pits) {
-      if (inPit(pit, h.x, h.y, 0.92)) {
-        emit(s, { t: 'heroFall', x: h.x, y: h.y, px: pit.x, py: pit.y });
-        h.x = sh.x0;
-        h.y = sh.y0;
-        h.vx = h.vy = 0;
-        if (!sh.free) damageHero(s, 1, 'pit');
-        break;
-      }
+    const pit = s.pits.find((o) => inPit(o, h.x, h.y, 0.92)) || (over(s.gaps, h.x, h.y) ? below(h) : null);
+    if (pit) {
+      emit(s, { t: 'heroFall', x: h.x, y: h.y, px: pit.x, py: pit.y });
+      h.x = sh.x0;
+      h.y = sh.y0;
+      h.vx = h.vy = 0;
+      // Si ja no queda ningú (l'últim cop de vegades et llança a tu també), la caiguda no fa mal
+      if (!sh.free && (s.enemies.some((e) => e.alive) || coming(s))) damageHero(s, 1, 'pit');
     }
   }
   if (s.phase !== 'flight') return;
@@ -1197,6 +1294,10 @@ function stepFlight(s, dt) {
   let moving = false;
   for (const e of s.enemies) {
     if (!e.alive || (!e.vx && !e.vy)) continue;
+    if (hung(e)) {
+      e.vx = e.vy = 0;
+      continue;
+    }
     const sl = ENEMIES[e.type].slide || 1;
     const esp = slow(e, P.eDecel * sl, P.eDrag * sl, dt);
     if (esp < P.eStop) {
@@ -1207,9 +1308,14 @@ function stepFlight(s, dt) {
     e.x += e.vx * dt;
     e.y += e.vy * dt;
     if (!e.fly) wheel(s, e, dt);
-    const w = walls(e, P.eRest);
+    const drops = !e.fly && !e.boss; // els que volen no cauen, i els caps finals s'hi saben agafar
+    const w = walls(e, P.eRest, drops ? s.gaps : null);
     if (w && w.v > P.bonkV) bonk(s, e, w.nx, w.ny, 'wall');
     if (!e.alive || e.fly) continue;
+    if (drops && over(s.gaps, e.x, e.y)) {
+      fall(s, e, below(e));
+      continue;
+    }
     for (const p of s.props) {
       if (!p.alive) continue;
       const d = PROPS[p.type];
@@ -1225,12 +1331,8 @@ function stepFlight(s, dt) {
       if (!e.alive) break;
     }
     if (!e.alive) continue;
-    for (const pit of s.pits) {
-      if (inPit(pit, e.x, e.y, 0.85)) {
-        fall(s, e, pit);
-        break;
-      }
-    }
+    const pit = drops && s.pits.find((o) => inPit(o, e.x, e.y, 0.85));
+    if (pit) fall(s, e, pit);
   }
   if (moving) enemyPairs(s);
   if (rollers(s, dt)) moving = true;
@@ -1335,7 +1437,7 @@ function bowl(s, p, e) {
   if (v <= 1) return;
   const m = PROPS[p.type].roll;
   const flight = s.phase === 'flight';
-  const solid = ENEMIES[e.type].rooted || !flight; // fora del vol ningú no es mou
+  const solid = stuck(e) || !flight; // fora del vol ningú no es mou
   if (pn > ROLL.hitV && s.time - (p.hitAt || -9) > 0.1) {
     p.hitAt = s.time;
     const n = flight && s.shot ? s.shot.rebots : 0;
@@ -1378,7 +1480,7 @@ function rollers(s, dt) {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         wheel(s, p, dt);
-        const w = walls(p, ROLL.rest);
+        const w = walls(p, ROLL.rest, s.gaps);
         if (w && w.v > 45) emit(s, { t: 'thud', id: p.id, x: p.x - w.nx * p.r, y: p.y - w.ny * p.r, nx: w.nx, ny: w.ny, v: w.v });
         for (const q of s.props) {
           if (q === p || !q.alive) continue;
@@ -1406,7 +1508,7 @@ function rollers(s, dt) {
             else emit(s, { t: 'thud', id: p.id, x: p.x - c.nx * p.r, y: p.y - c.ny * p.r, nx: c.nx, ny: c.ny, v: c.v });
           } else if (o.breakable && hyp(p.x - q.x, p.y - q.y) < p.r + q.r) smash(s, q);
         }
-        const pit = s.pits.find((o) => inPit(o, p.x, p.y, 0.85));
+        const pit = s.pits.find((o) => inPit(o, p.x, p.y, 0.85)) || (over(s.gaps, p.x, p.y) ? below(p) : null);
         if (pit) {
           p.alive = false;
           emit(s, { t: 'sink', id: p.id, type: p.type, x: p.x, y: p.y, px: pit.x, py: pit.y });
@@ -1487,6 +1589,7 @@ function addRebot(s, who = null) {
   sh.rebots++;
   if (sh.rebots > s.stats.best) s.stats.best = sh.rebots;
   if (s.mods.comet > 0 && sh.rebots % s.mods.comet === 0) burst(s, s.hero.x, s.hero.y, 30, s.mods.cometDmg, 'cometa');
+  tug(s, who);
   listen(s, who);
 }
 
@@ -1517,7 +1620,9 @@ function heroVsEnemies(s, sp) {
   contacts(s, sp);
   // Qui ha de reaccionar al cop (el reflex, que salta) ho fa quan l'heroi ja ha acabat de xocar amb tothom
   for (const e of s.enemies) {
-    if (!e.mem.leap) continue;
+    const go = e.mem.leap || (e.mem.hop || 0) % 2;
+    if (e.mem.hop) e.mem.hop = 0;
+    if (!go) continue;
     e.mem.leap = 0;
     const ai = aiOf(ENEMIES[e.type].ai);
     if (e.alive && ai.after) ai.after(e, s, api);
@@ -1589,7 +1694,7 @@ function contacts(s, sp) {
           e.ghostAt = s.time;
           continue;
         }
-        if (!ENEMIES[e.type].rooted) {
+        if (!stuck(e)) {
           const kv = (sp * P.knock * s.mods.knock) / e.mass;
           e.vx -= nx * kv;
           e.vy -= ny * kv;
@@ -1603,7 +1708,7 @@ function contacts(s, sp) {
       }
       h.x = e.x + nx * R;
       h.y = e.y + ny * R;
-    } else if (ENEMIES[e.type].rooted) {
+    } else if (stuck(e)) {
       h.x = e.x + nx * R;
       h.y = e.y + ny * R;
     } else {
@@ -1729,6 +1834,8 @@ function endFlight(s) {
   const sh = s.shot;
   // La protecció del canvi de fase només dura el llançament en què passa
   for (const e of s.enemies) e.ward = false;
+  // Aturat a la mateixa vora, s'hi aguanta: només cau qui hi va volant
+  if (over(s.gaps, s.hero.x, s.hero.y)) s.hero.x = s.hero.x < RW / 2 ? EDGE + 0.5 : RW - EDGE - 0.5;
   emit(s, { t: 'land', x: s.hero.x, y: s.hero.y, rebots: sh.rebots, hits: sh.hits, dmg: sh.dmg, kills: sh.kills, through: sh.through });
   if (!sh.free) {
     orbit(s);
@@ -1756,7 +1863,7 @@ function endFlight(s) {
   // Torn dels enemics: primer els perills del terra, després cada atac anunciat
   s.phase = 'enemy';
   const acts = [];
-  let t = 0.22;
+  let t = sh.bell && answer(s, sh.bell) ? 0.55 : 0.22;
   for (const e of s.enemies) {
     if (e.stun > 0 || !e.intent || !(e.intent.zones || e.intent.act)) continue;
     acts.push({ t, id: e.id });
@@ -1974,7 +2081,9 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, stagger, smash, blow, plough, sprout, prop: dropProp, RW, RH };
+const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, stagger, smash, blow, plough, sprout, prop: dropProp, fall, gap, hole, hung, GAP, RW, RH };
+// Per on caurà un enemic en acabar l'envestida que anuncia: { side, y }, o null (per pintar-ho i per als bots)
+export const dropping = (s, e) => dropOf(e, s, api);
 
 // ---------- Bucle ----------
 
@@ -2010,6 +2119,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
   const pts = [[b.x, b.y]];
   let len = 0;
   let bounces = 0;
+  let beats = 0; // els que estiren els fils de les Titelles
   let hit = null;
   let stopped = false;
   let heat = false; // ha tocat el foc pel camí?
@@ -2036,9 +2146,11 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
         break;
       }
     }
-    if (walls(b, P.wallRest)) {
+    const w = walls(b, P.wallRest, s.gaps);
+    if (w) {
       pts.push([b.x, b.y]);
       bounces++;
+      if (w.v > 20) beats++;
     }
     for (const q of s.props) {
       if (!q.alive) continue;
@@ -2063,25 +2175,27 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
         }
         pts.push([b.x, b.y]);
         bounces++;
+        if (c.v > 20) beats++;
       }
     }
     if (!hit) {
       for (const e of s.enemies) {
         if (!e.alive) continue;
-        const d = hyp(b.x - e.x, b.y - e.y) || 0.001;
+        const [ex, ey] = markOf(e, beats);
+        const d = hyp(b.x - ex, b.y - ey) || 0.001;
         if (d < b.r + e.r) {
           const raw = Math.round(heroDmg({ hero: h, mods: s.mods, shot: null, turn: s.turn }, e, bounces + s.mods.comboStart + (s.carry || 0), first) * (heat ? HEAT : 1));
           // De cara al mirall només n'entra una part
-          const glance = glances(e, (b.x - e.x) / d, (b.y - e.y) / d);
+          const glance = glances(e, (b.x - ex) / d, (b.y - ey) / d);
           const dmg = shielded(s, e, glance ? Math.max(1, Math.round(raw * ENEMIES[e.type].front)) : raw, kindled);
-          hit = { x: b.x, y: b.y, id: e.id, tx: e.x, ty: e.y, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' || closed(e) || glance, glance };
+          hit = { x: b.x, y: b.y, id: e.id, tx: ex, ty: ey, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' || closed(e) || glance, glance };
           break;
         }
       }
     }
-    if (!hit) for (const pit of s.pits) if (inPit(pit, b.x, b.y, 0.92)) hit = { x: b.x, y: b.y, pit: true };
+    if (!hit && (s.pits.some((pit) => inPit(pit, b.x, b.y, 0.92)) || over(s.gaps, b.x, b.y))) hit = { x: b.x, y: b.y, pit: true };
     if (hit || len > maxLen || bounces > maxBounces) break;
   }
   pts.push([b.x, b.y]);
-  return { pts, hit, stopped, bounces, rolls };
+  return { pts, hit, stopped, bounces, beats, rolls };
 }

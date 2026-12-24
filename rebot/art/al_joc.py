@@ -22,23 +22,24 @@ ENEMICS = dict(
     bomba=.97, espinos=1.02, espinos_fora=1.02, caliu=.94, follet=.9, braser=.96,
     mirall=1.02, mirall_baix=1.02, prisma=1, reflex=.92, diapaso=1,
     corda=.94, cucut=.96, cucut_fora=.96, engranatge=.96, sorra=.94, pendol=1,
-    porquet=1, porquet_cec=1, mandragora=1, mandragora_crida=1)
+    porquet=1, porquet_cec=1, mandragora=1, mandragora_crida=1, titella=1, cavaller=1)
 CAPS = dict(
     campana=1.18, campana2=1.18, flor=1.1, flor2=1.12, flor2_tancada=1.12, forjador=1.38, forjador2=1.38,
     cucut_rei=1.1, cucut_rei_fora=1.1, cucut_rei2=1.1, cucut_rei2_fora=1.1, rellotger=1.14, rellotger2=1.14,
     sol=1.16, sol_despert=1.16, sol2=1.16, sol2_despert=1.16, lluna=1.16, lluna_desperta=1.16, lluna2=1.16, lluna2_desperta=1.16,
     mirallera=1.16, mirallera_baixa=1.16, mirallera2=1.16, mirallera2_esquerdada=1.16, mirallera2_baixa=1.16,
     apagallums=1.18, apagallums_clar=1.18, apagallums2=1.18, apagallums2_clar=1.18,
-    espantall=1.42, espantall_caigut=1.42, espantall2=1.42, espantall2_caigut=1.42)
+    espantall=1.42, espantall_caigut=1.42, espantall2=1.42, espantall2_caigut=1.42,
+    troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3)
 HEROIS = dict(fanaler=.95, guilla=1.02, arna=.93, roc=1, cremallot=.93, pescallunes=1.02, escuder=1, escuder_sol=.8, carter=1.14)
 BOLES = {f'{h}_bola': .82 for h in HEROIS} | {'escuder_sol_bola': .62, 'carbassa_bola': .76}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
 OBJECTES = dict(
-    roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68, roca_hort=.7,
+    roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68, roca_hort=.7, roca_pont=.7,
     columna=.66, mur=.6, mur_dret=.6, cristall=.76, gerra=.68, carbassa=.76, carbassa_tocada=.76, runa=.6, bronze=.66, bota=.7, bolet_salt=.76, drusa=.76,
     fanal=.66, fanal_ences=.66, foguera=.8, altar=.72, altar_usat=.72, font=.72, font_seca=.72, pes=.7, pes_avall=.7,
     esquerda=.68, esquerda_tocada=.68, mercader=.84, armadura=1, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
     cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74)
-TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort'.split()
+TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont'.split()
 
 
 def peces(*noms):
@@ -55,7 +56,7 @@ GRUPS = [
     ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
     ('gran', 17, 86, HEROIS),
     ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
-    ('fin', 8, 82, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **peces('lava')}),
+    ('fin', 8, 82, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **de('barana_'), **peces('lava')}),
     ('fin', 10, 86, {**peces('toll_llot', 'toll_aigua', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),
     ('inici', 7, 80, peces(*[f'inici_{n}' for n in 'fons cripta torre vetlla pou mina vila'.split()])),
     ('fin', 12, 86, peces('inici_fanal')),

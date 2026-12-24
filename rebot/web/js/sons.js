@@ -2,7 +2,7 @@
 import * as A from './audio.js';
 import { ENEMIES } from './data.js';
 
-const STRIKE = { grab: 'roots', fork: 'forca', crows: 'corbs', hop: 'slam', sow: 'seeds', hush: 'soft', snuff: 'slam', cuckoo: 'bite', beak: 'beam', hands: 'beam', swing: 'toll', midnight: 'toll', rewind: 'summon', eclipse: 'toll', gloom: 'slam', glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
+const STRIKE = { lash: 'fils', clapper: 'dong', gate: 'forca', chunks: 'slam', grab: 'roots', fork: 'forca', crows: 'corbs', hop: 'slam', sow: 'seeds', hush: 'soft', snuff: 'slam', cuckoo: 'bite', beak: 'beam', hands: 'beam', swing: 'toll', midnight: 'toll', rewind: 'summon', eclipse: 'toll', gloom: 'slam', glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
 
 export function onEvent(ev, s) {
   switch (ev.t) {
@@ -70,6 +70,26 @@ export function onEvent(ev, s) {
       break;
     case 'sprout':
       A.play('brot', {}, 0.05);
+      break;
+    // El Pont: els fils de la Titella, la campana del Cavaller i el Troll, que trenca i cobra
+    case 'tug':
+      A.play('fils', {}, 0.03);
+      break;
+    case 'bell':
+      A.play('dong');
+      A.buzz([20, 20, 40]);
+      break;
+    case 'breach':
+    case 'hole':
+      A.play('runa', {}, 0.05);
+      A.buzz([40, 30, 60]);
+      break;
+    case 'toll':
+      A.play(ev.n ? 'peatge' : 'deny');
+      A.buzz(18);
+      break;
+    case 'refund':
+      A.play('peatge', { back: true });
       break;
     case 'boom':
       A.play('boom');

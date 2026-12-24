@@ -1540,12 +1540,12 @@
    "fet": [
     "El disseny de les dues zones: què té de diferent cada una i com es guanya cada cap final.",
     "Els personatges dibuixats: el Titella, el Cavaller de la campana, la Dama de cera, el Troll del Peatge i el Carceller.",
-    "El Pont, dibuixat: la sala, la barana trencada, la porta amb la barrera, els fanals i els objectes."
+    "El Pont, dibuixat: la sala, la barana trencada, la porta amb la barrera, els fanals i els objectes.",
+    "El Pont, jugable: per on falta la barana es cau, tu i els enemics. Amb el Titella, que balla lligat a dos fils que es poden tallar, i el Cavaller, que crida els altres amb la campana.",
+    "El Troll del Peatge, amb dues fases: cobra per passar, trenca baranes i, si envesteix cap a un tros sense barana, s'hi queda penjat."
    ],
    "falta": [
-    "Fer jugable el Pont: per on falta la barana es cau, tu i els enemics.",
-    "El Troll del Peatge, que cobra per passar, amb dues fases.",
-    "La Presó: reixes que pugen i baixen, i el Carceller.",
+    "La Presó: reixes que pugen i baixen, la Vetlladora, el Grilló i el Carceller.",
     "Mesurar-ho, provar-ho tot i tancar la versió."
    ]
   },

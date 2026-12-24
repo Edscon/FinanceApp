@@ -4,7 +4,7 @@ import { drawSprite, PAL, withAlpha, clearSprites, INK, SPRITES } from './art.js
 import { quanArribi, hiEs } from './imatges.js';
 import { glow, halo, noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT, lookOf } from './data.js';
-import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P, ORB_R, ROLL } from './sim.js';
+import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, hung, dropping, ropeOf, P, ORB_R, ROLL } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN, lenOf } from './run.js';
@@ -77,13 +77,23 @@ function buildBg(v) {
   const c = v.bg.getContext('2d');
   c.scale(S, S);
   c.translate(PADX, PADT);
-  paintRoom(c, v.theme, v.room.seed, { doors: v.room.doors });
+  paintRoom(c, v.theme, v.room.seed, { doors: v.room.doors, gaps: v.room.gaps });
   for (const pit of v.room.pits || []) paintPit(c, pit, v.theme);
   for (const t of v.room.traps || []) if (t.kind === 'lava') paintLava(c, t);
   v.bgc = c;
   for (const st of v.stains) paintStain(c, st);
   v.light = mk(Math.ceil(w / 6), Math.ceil(h / 6));
   v.lamps = wallLamps(v.theme, v.room.seed, v.room.doors);
+}
+
+// El que trenca el Troll a mitja baralla: un tros més de barana o un forat a terra
+export function addGap(v, g) {
+  v.room.gaps = [...(v.room.gaps || []), g];
+  buildBg(v);
+}
+export function addPit(v, pit) {
+  v.room.pits = [...(v.room.pits || []), pit];
+  buildBg(v);
 }
 
 // Taca de tinta permanent al terra (on ha mort un enemic)
@@ -225,7 +235,7 @@ export function draw(v, g) {
     else if (hz.turn) cog(v, ctx, hz, time);
   }
   if (live) supports(ctx, s, time);
-  if (live && !g.intro) plots(v, ctx, s, time);
+  if (live && !g.intro) plots(v, ctx, s, time, g.aim);
   if (live) pools(ctx, s, time);
   if (live && s.phase === 'aim') echoes(v, ctx, s, time);
   if (live) {
@@ -247,6 +257,10 @@ export function draw(v, g) {
   if (s.cleared) for (const p of s.props) if (p.alive && PROPS[p.type].use && !p.used) beacon(ctx, p, time);
   FX.drawFloor(ctx, fx);
   ctx.restore();
+  if (live && !g.intro) {
+    tollRope(ctx, s, time);
+    if (s.gaps.length) drops(ctx, s, time);
+  }
   doors(v, ctx, g, time);
   if (g.aim) aimLine(ctx, s, g.aim, time);
 
@@ -272,7 +286,7 @@ export function draw(v, g) {
   if (g.aim) aimLabel(ctx, g.aim);
   FX.drawTop(ctx, fx, v.res);
   if (g.intro) spotlight(ctx, s, g.intro);
-  mist(ctx, v.theme, time);
+  mist(ctx, v.theme, time, s.gaps);
   vignette(v, g);
   if (g.fade > 0) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -638,7 +652,7 @@ function wisp(v, ctx, x, y, time) {
 
 // Flames d'un foc que crema a terra
 // El que preparen alguns enemics: on aixecarà un caigut l'Enterramorts i on anirà la teranyina de l'Aranya
-function plots(v, ctx, s, time) {
+function plots(v, ctx, s, time, aim) {
   // Els que arribaran el torn següent (la Vetlla): un parell d'ulls que s'obren a les fosques
   for (const m of (s.horde && s.horde.marks) || []) {
     const r = ENEMIES[m.type].r;
@@ -675,6 +689,7 @@ function plots(v, ctx, s, time) {
   for (const e of s.enemies) {
     const it = e.intent;
     if (!e.alive || !it || e.stun > 0) continue;
+    if (e.mem.b) strings(v, ctx, e, time, !!aim && aim.pv.beats % 2 === 1);
     // On sortiran les carbasses que sembra l'Espantall
     for (const [x, y] of it.seeds || []) {
       const k = 0.5 + 0.5 * Math.sin(time * 5 + x);
@@ -722,6 +737,169 @@ function plots(v, ctx, s, time) {
       ctx.stroke();
       ctx.restore();
     }
+  }
+}
+
+// Titella: l'altra marca on pot saltar, amb el fil que hi va, la seva silueta i fins on picaria des d'allà.
+// `there`: amb el llançament que s'apunta, és on acabarà
+function strings(v, ctx, e, time, there) {
+  const [bx, by] = e.mem.b;
+  const d = ENEMIES[e.type];
+  const z = (e.intent.zones || [])[0];
+  const y0 = e.y + e.r * 0.45;
+  const y1 = by + e.r * 0.45;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = withAlpha(d.glow, there ? 0.85 : 0.42);
+  ctx.lineWidth = there ? 0.8 : 0.6;
+  ctx.setLineDash([1.2, 2.6]);
+  ctx.lineDashOffset = -time * (there ? 14 : 5);
+  ctx.beginPath();
+  ctx.moveTo(e.x, y0);
+  ctx.quadraticCurveTo((e.x + bx) / 2, (y0 + y1) / 2 - 9, bx, y1);
+  ctx.stroke();
+  if (z && z.r) {
+    ctx.strokeStyle = withAlpha(ACC.warn.base, there ? 0.6 : 0.2);
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([2, 3.4]);
+    ctx.beginPath();
+    ctx.arc(bx, by, z.r, 0, TAU);
+    ctx.stroke();
+  }
+  // La marca: la creu de fusta de qui la mou, dibuixada a terra
+  ctx.setLineDash([]);
+  for (const [w, col] of [[2.1, 'rgba(8,7,10,0.6)'], [1, withAlpha(d.glow, there ? 0.95 : 0.6)]]) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(bx - 5.4, y1 - 1.6);
+    ctx.lineTo(bx + 5.4, y1 + 1.6);
+    ctx.moveTo(bx - 4, y1 + 2.4);
+    ctx.lineTo(bx + 4, y1 - 2.4);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = there ? 0.5 : 0.17 + 0.05 * Math.sin(time * 3 + e.id);
+  drawSprite(ctx, d.sprite, bx, by + e.r * 0.5, { res: v.res, scale: SPR * (d.scale || 1), flip: e.face < 0, tint: d.glow, tintA: 0.7 });
+  ctx.restore();
+}
+
+// On penja l'etiqueta del preu: al mig o, si allà la taparia algú, on hi hagi més lloc. No es mou fins que canvia la corda
+const TAGS = new WeakMap();
+function tagAt(s, e, y) {
+  if (TAGS.has(e.intent)) return TAGS.get(e.intent);
+  const near = [s.hero, ...s.enemies.filter((o) => o.alive), ...s.props.filter((p) => p.alive)].filter((o) => o.y > y - 6 && o.y < y + 40);
+  let best = null;
+  for (const k of [0.5, 0.36, 0.64, 0.22, 0.78, 0.13, 0.87]) {
+    const room = near.reduce((m, o) => Math.min(m, Math.abs(o.x - RW * k) - (o.r || 8)), 14);
+    if (!best || room > best.room) best = { x: RW * k, room };
+  }
+  TAGS.set(e.intent, best.x);
+  return best.x;
+}
+
+// La corda del Troll, de banda a banda, amb el preu penjat: qui la travessa volant paga
+function tollRope(ctx, s, time) {
+  const e = ropeOf(s);
+  if (!e || e.stun > 0) return;
+  const y = e.intent.rope;
+  const sag = ACC.calm ? 0 : Math.sin(time * 2.1) * 0.7;
+  const pals = [5, RW - 5];
+  ctx.save();
+  ctx.lineCap = 'round';
+  // L'ombra a terra diu exactament on és la ratlla
+  ctx.strokeStyle = 'rgba(4,3,8,0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(pals[0], y);
+  ctx.lineTo(pals[1], y);
+  ctx.stroke();
+  const path = () => {
+    ctx.beginPath();
+    ctx.moveTo(pals[0], y - 7);
+    ctx.quadraticCurveTo(RW / 2, y + 2 + sag, pals[1], y - 7);
+    ctx.stroke();
+  };
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  path();
+  ctx.strokeStyle = '#d9b27a';
+  ctx.lineWidth = 1.2;
+  path();
+  ctx.strokeStyle = 'rgba(110,64,34,0.85)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([0.4, 2.4]);
+  path();
+  ctx.setLineDash([]);
+  for (const x of pals) {
+    // Pals de barrera, amb franges
+    ctx.fillStyle = INK;
+    ctx.fillRect(x - 1.8, y - 10.6, 3.6, 12);
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i % 2 ? '#e6ddcb' : '#b8322f';
+      ctx.fillRect(x - 1.1, y - 9.9 + i * 2.7, 2.2, 2.7);
+    }
+  }
+  // El preu: les monedes o, si no te'n queda cap, mig cor
+  const px = tagAt(s, e, y);
+  const up = -Math.abs(px - RW / 2) / 46;
+  const poor = s.purse <= 0;
+  const n = poor ? 1 : Math.min(e.intent.price, s.purse);
+  const ty = y + 3.2 + up + sag * 0.5;
+  const w = 15.5;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  ctx.moveTo(px, y - 2.4 + up + sag * 0.5);
+  ctx.lineTo(px, ty - 1);
+  ctx.stroke();
+  ctx.fillStyle = '#e9d8b2';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(px - w / 2 + 2, ty - 1.6);
+  ctx.lineTo(px + w / 2 - 2, ty - 1.6);
+  ctx.lineTo(px + w / 2, ty + 0.6);
+  ctx.lineTo(px + w / 2, ty + 7.4);
+  ctx.lineTo(px - w / 2, ty + 7.4);
+  ctx.lineTo(px - w / 2, ty + 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = '6.4px "Rebot Tinta", "Rebot Text", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#3a1714';
+  ctx.fillText(poor ? '−½' : `−${n}`, px + 1.2, ty + 3.5);
+  ctx.drawImage(icon(poor ? 'heart' : 'coin', 28), px + 1.7, ty + 0.4, 5.4, 5.4);
+  ctx.restore();
+}
+
+// Qui envestirà cap a un tros sense barana: una fletxa que diu que caurà
+function drops(ctx, s, time) {
+  for (const e of s.enemies) {
+    const g = e.alive && dropping(s, e);
+    if (!g) continue;
+    const x = g.side < 0 ? 0 : RW;
+    const k = ACC.calm ? 0.5 : (time * 1.3) % 1;
+    ctx.save();
+    ctx.translate(x + g.side * (1.5 + k * 2.2), g.y + k * 3.4);
+    ctx.scale(g.side, 1);
+    ctx.globalAlpha = 0.55 + 0.45 * Math.sin(k * Math.PI);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const [w, col] of [[3.2, 'rgba(8,7,10,0.85)'], [1.5, PAL.gold]]) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(-7, -4.5);
+      ctx.quadraticCurveTo(1.6, -5.5, 2, 3.6);
+      ctx.moveTo(-1.4, 0.8);
+      ctx.lineTo(2, 4.6);
+      ctx.lineTo(5.2, 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 }
 
@@ -855,6 +1033,12 @@ function bossLine(boss, s) {
   const name = boss.phase === 2 && d.phase2 ? d.phase2.name : d.name;
   const it = boss.intent || {};
   if (boss.ward) return [name, '#ffb59c'];
+  if (d.stone) {
+    // El Troll del Peatge: només obre la guàrdia si queda penjant d'on falta la barana
+    if (boss.open) return ['A la vora: rep el doble de mal', PAL.gold];
+    if (it.kind === 'charge') return dropping(s, boss) ? ['Caurà per la vora!', PAL.gold] : ['Pell de pedra: gairebé no rep mal', '#ffd890'];
+    return boss.mem.next === 'charge' ? ['Envestirà: posa’t davant d’un forat', '#ffd9a0'] : ['Pell de pedra: gairebé no rep mal', '#ffd890'];
+  }
   if (boss.open && d.plural) return ['Atordits: reben el doble de mal', PAL.gold];
   if (boss.open) return [d.fem ? 'Atordida: rep el doble de mal' : 'Atordit: rep el doble de mal', PAL.gold];
   if (it.kind === 'knell') return [T('Toc de morts: trenca’l a cops ({n}/{total})', { n: Math.min(it.need, Math.round(boss.mem.got || 0)), total: it.need }), '#ffd9a0'];
@@ -1333,10 +1517,11 @@ function enemy(v, ctx, it, time, s, intro) {
   const come = (e.boss || d.link) && intro ? entrance(ACC.calm ? 'fosca' : (d.link ? ENEMIES[d.link] : d).entry, clamp((intro.t - INTRO.from) / INTRO.len, 0, 1)) : null;
   if (come && come.a < 0.02) return;
   const lift = (e.fly ? 7 + Math.sin(time * 4 + a.ph) * 1.6 : 0) + (come ? come.lift : 0);
-  shadow(ctx, x, y + e.r * 0.45, e.r * (e.fly ? 0.8 : 1.12), e.fly ? 0.28 : 0.42);
+  const off = hung(e) && !a.tw; // agafat a la vora, amb mig cos a fora
+  if (!off) shadow(ctx, x, y + e.r * 0.45, e.r * (e.fly ? 0.8 : 1.12), e.fly ? 0.28 : 0.42);
   const br = Math.sin(time * 2.6 + a.ph) * 0.025;
   const spawn = a.pop > 0 ? 1 - (a.pop / 0.25) * 0.5 : 1;
-  const lx = a.lunge > 0 ? Math.sin(a.lunge * Math.PI) * 3 * e.face : 0;
+  const lx = off ? (e.x < RW / 2 ? 9 : -9) : a.lunge > 0 ? Math.sin(a.lunge * Math.PI) * 3 * e.face : 0; // penjant, que se li vegi la cara
   if (guarded(s, e)) {
     // Cobert per un guardià: un cèrcol d'acer als peus
     ctx.strokeStyle = withAlpha(PAL.steel, 0.8);
@@ -1355,10 +1540,10 @@ function enemy(v, ctx, it, time, s, intro) {
   // El cucut i la seva casa: un dibuix per quan ha sortit
   const form = two || d;
   // El Porquet amb l'olla als ulls i l'Espantall sense cap; la Mandràgora, mentre crida
-  const gone = e.open && form.dazed ? form.dazed : e.mem.hoarse && d.cries ? d.cries : null;
+  const gone = e.open && form.dazed && (off || !d.stone) ? form.dazed : e.mem.hoarse && d.cries ? d.cries : null;
   const sprite = gone ? gone : e.mem.out && form.out ? form.out : bright ? bright : d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
   // Amb el mirall alçat mira cap on el té girat, i un arc d'acer a terra ensenya quina part tapa
-  const face = up ? (Math.cos(e.mem.mir) < 0 ? -1 : 1) : e.face;
+  const face = up ? (Math.cos(e.mem.mir) < 0 ? -1 : 1) : off ? (e.x < RW / 2 ? -1 : 1) : e.face;
   if (up) mirrorArc(ctx, x, y, e, time);
   // L'estat del cap es llegeix al contorn: daurat si està atordit, taronja si crema, acer mentre canvia de fase
   const state = e.ward ? PAL.steel : e.open ? PAL.gold : scalding(e) ? '#ff7a3c' : null;
@@ -1402,6 +1587,7 @@ function enemy(v, ctx, it, time, s, intro) {
   }
   // On acaba el dibuix per dalt: els números i les marques van just a sobre del cap, faci l'alçada que faci
   const cap = Math.max(-WALL_TOP + 6, y + e.r * 0.5 - lift - it.hop + SPRITES[sprite].box[1] * SPR * (d.scale || 1));
+  const mid = off ? lx : 0;
   if (e.trait) traitIcon(ctx, e.trait, x - 8, cap + 4, TRAITS[e.trait].color, time + a.ph);
   // Barra de vida (només si està ferit)
   if (e.hp < e.maxHp) {
@@ -1452,9 +1638,9 @@ function enemy(v, ctx, it, time, s, intro) {
     ctx.lineWidth = 1.9;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
-    ctx.strokeText('×2', x + 9, top);
+    ctx.strokeText('×2', x + mid + 12, top);
     ctx.fillStyle = PAL.gold;
-    ctx.fillText('×2', x + 9, top);
+    ctx.fillText('×2', x + mid + 12, top);
     ctx.restore();
   }
   if (e.intent && (e.intent.kind === 'fuse' || e.intent.kind === 'brood' || e.intent.kind === 'sand' || e.intent.kind === 'rewind') && e.stun <= 0) {
@@ -1565,10 +1751,11 @@ function enemy(v, ctx, it, time, s, intro) {
   }
   if (e.stun > 0 || e.open) {
     const top = cap + 2;
+    const cx = e.open ? x + mid - 5 : x; // que no tapin el «×2»
     for (let i = 0; i < 3; i++) {
       const ang = time * 5 + (i * TAU) / 3;
       const w = 5.6 + Math.sin(ang) * 0.9;
-      ctx.drawImage(icon('estrella', Math.round(6 * v.S)), x + Math.cos(ang) * 7 - w / 2, top - 2 + Math.sin(ang) * 2.1 - w / 2, w, w);
+      ctx.drawImage(icon('estrella', Math.round(6 * v.S)), cx + Math.cos(ang) * 7 - w / 2, top - 2 + Math.sin(ang) * 2.1 - w / 2, w, w);
     }
   }
 }

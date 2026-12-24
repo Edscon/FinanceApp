@@ -1,7 +1,7 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
 import { createRoom, step, launch, brake, skill, preview, applyMods, heal, shift, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality, INTRO } from './render.js';
+import { createView, resize, setRoom, addGap, addPit, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality, INTRO } from './render.js';
 import * as FX from './fx.js';
 import { gains } from './herois.js';
 import { PAL, INK, sprite } from './art.js';
@@ -369,7 +369,7 @@ function enter(kind, test = false, at = null) {
   // Consell sobre la primera cosa nova que hi hagi a la sala
   g.tip = '';
   const champs = s.enemies.filter((e) => e.trait);
-  for (const t of r.tutor ? [] : [...(champs.length ? ['campio'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
+  for (const t of r.tutor ? [] : [...(champs.length ? ['campio'] : []), ...(s.gaps.length ? ['barana'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
     const k = t.replace(/_(vell|gros)$/, '');
     if (!TIPS[k] || (ses.tips[k] || 0) >= 2) continue;
     ses.tips[k] = (ses.tips[k] || 0) + 1;
@@ -396,7 +396,7 @@ function enter(kind, test = false, at = null) {
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : RUN.isWell(run) ? r.zone.place : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
   if (night && r.kind === 'hora' && run.step > 1) g.banner = { text: night, sub: '', t: 0, dur: 1.3, color: PAL.bone };
-  setRoom(v, { seed: RUN.isVigil(run) ? run.seed % 100000 : r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
+  setRoom(v, { seed: RUN.isVigil(run) ? run.seed % 100000 : r.seed, theme: r.zone.theme, pits: r.spec.pits, gaps: r.spec.gaps, doors: s.doors, traps: r.spec.traps });
   A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
   FX.ring(g.fx, s.hero.x, s.hero.y, 3, 18, PAL.spirit, 0.45, 1.2);
@@ -426,6 +426,11 @@ function bank(s) {
     run.gold += s.gold;
     run.earned += s.gold;
     s.gold = 0;
+  }
+  // El peatge del Troll: el que ha cobrat o el que ha tornat. No són monedes guanyades
+  if (s.fee) {
+    run.gold += s.fee;
+    s.fee = 0;
   }
   if (s.sparks) {
     run.sparks += s.sparks;
@@ -692,6 +697,12 @@ function onEvent(ev) {
       } else {
         FX.splat(fx, ev.x, ev.y, 4, 60);
       }
+      if (e && ENEMIES[e.type].stone && !e.open) {
+        // Troll: la pell de pedra se'n menja gairebé tot el cop
+        FX.chips(fx, cx, cy, 6, PAL.stone, 100);
+        if (ev.src === 'hero' && !g.told.stone) FX.num(fx, ev.x, ev.y - r - 18, 'Pell de pedra', PAL.stone, 6.5);
+        if (ev.src === 'hero') g.told.stone = true;
+      }
       const col = ev.open ? PAL.gold : ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.src === 'carta' ? '#ffe2a6' : ev.src === 'carbassa' ? '#ffb35a' : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
       if (ev.dmg > 0) FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45 + (ev.open ? 1.5 : 0));
       break;
@@ -718,7 +729,16 @@ function onEvent(ev) {
         }
         RUN.slay(run, ev.type);
       }
-      if (ev.t === 'kill') {
+      if (ev.off) {
+        // El Troll penjava de la vora: l'últim cop li fa deixar anar les mans
+        const dins = ev.x < RW / 2 ? -1 : 1;
+        FX.ghost(fx, 'troll2_vora', ev.x, ev.y + d.r * 0.5, { flip: dins < 0, kind: 'fall', tx: ev.off.x + dins * 12, ty: ev.off.y + 30, scale: SPR * (d.scale || 1) });
+        FX.dust(fx, ev.x, ev.y, 18, '#8f8b96', 60);
+        FX.chips(fx, ev.x, ev.y, 12, PAL.stone, 130);
+        FX.ring(fx, ev.x, ev.y, d.r, d.r + 26, PAL.ember, 0.36, 2);
+        FX.shake(fx, 6);
+        freeze = Math.max(freeze, 0.16);
+      } else if (ev.t === 'kill') {
         FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR * (d.scale || 1) });
         FX.splat(fx, ev.x, ev.y, d.elite ? 30 : 18, d.elite ? 150 : 120, null, TAU, INK, 0.6);
         FX.ring(fx, ev.x, ev.y, d.r, d.r + 16, PAL.ember, 0.3, 1.6);
@@ -728,8 +748,10 @@ function onEvent(ev) {
         FX.shake(fx, d.elite ? 5 : 2.2);
         freeze = Math.max(freeze, d.elite ? 0.16 : 0.075);
       } else {
-        FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR * (d.scale || 1) });
+        const run0 = ev.late && g.dashed && g.dashed.id === ev.id ? [g.dashed.x0, g.dashed.y0 + d.r * 0.5] : null;
+        FX.ghost(fx, d.sprite, run0 ? g.dashed.x1 : ev.x, (run0 ? g.dashed.y1 : ev.y) + d.r * 0.5, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, from: run0, scale: SPR * (d.scale || 1) });
         FX.dust(fx, ev.px, ev.py, 8, '#6f6b78', 30);
+        if (run0) FX.num(fx, Math.max(22, Math.min(RW - 22, ev.x)), ev.y - 18, 'A baix!', PAL.gold, 8);
       }
       drop(ev.x, ev.y - 4, ev.gold);
       v.anim.delete(ev.id);
@@ -1148,6 +1170,42 @@ function onEvent(ev) {
         );
         FX.zoneFlash(fx, ev.zones, '#8a90a8');
         FX.shake(fx, 2.2);
+      } else if (ev.kind === 'lash') {
+        // Titella: gira com una baldufa, amb els fils tibats
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#ffb35a');
+        FX.ring(fx, z.x, z.y, z.r * 0.4, z.r, '#ffe6b0', 0.24, 1.6);
+        FX.sparks(fx, z.x, z.y, 7, '#ffe6b0', 90);
+        a.sqv = 10;
+      } else if (ev.kind === 'clapper') {
+        // Cavaller de la campana: cop de batall
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#ffb070');
+        for (let i = 0; i < 2; i++) later(i * 0.07, () => FX.ring(g.fx, z.x, z.y, 5, z.r, i ? '#ffe6b0' : '#ffcf8a', 0.3, 2.2 - i * 0.8));
+        FX.dust(fx, z.x, z.y + 3, 12, '#8f8b96', 60);
+        FX.shake(fx, 3);
+        a.sqv = 11;
+      } else if (ev.kind === 'gate') {
+        // La barrera escombra el pont de banda a banda
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#e6ddcb');
+        FX.zoneFlash(fx, [{ ...z, hw: z.hw * 0.35 }], '#d8443c');
+        for (let x = 14; x < RW; x += 18) later((x / RW) * 0.12, () => FX.dust(g.fx, x, z.y + 3, 2, '#8f8b96', 34));
+        FX.shake(fx, 2.6);
+        a.sqv = 10;
+      } else if (ev.kind === 'chunks') {
+        // Trossos de pont que cauen a sobre
+        ev.zones.forEach((z, i) =>
+          later(i * 0.05, () => {
+            FX.streak(g.fx, ev.x, ev.y - 26, z.x, z.y, '#c9c4d0', 0.2);
+            FX.chips(g.fx, z.x, z.y - 3, 8, '#8b8a93', 120);
+            FX.dust(g.fx, z.x, z.y, 8, '#8f8b96', 52);
+            FX.ring(g.fx, z.x, z.y, 3, z.r, '#e6e1ea', 0.26, 1.6);
+          })
+        );
+        FX.zoneFlash(fx, ev.zones, '#a9a6b2');
+        FX.shake(fx, 4);
+        a.sqv = 12;
       } else if (ev.kind === 'hop') {
         const z = ev.zones[0];
         later(0.16, () => {
@@ -1279,7 +1337,7 @@ function onEvent(ev) {
       animOf(v, ev.id).sqv = -14;
       FX.ring(fx, ev.x, ev.y, r, r + 46, PAL.gold, 0.4, 2.4);
       FX.sparks(fx, ev.x, ev.y - r, 22, PAL.gold, 160);
-      FX.num(fx, ev.x, ev.y - r - 22, { steam: 'Refredat!', gulp: 'Ennuegada!', both: 'Atordits!', head: 'Sense cap!', break: 'Trencat!' }[ev.why || 'break'], PAL.gold, 10);
+      FX.num(fx, Math.max(30, Math.min(RW - 30, ev.x)), ev.y - r - 22, { steam: 'Refredat!', gulp: 'Ennuegada!', both: 'Atordits!', head: 'Sense cap!', hang: 'A la vora!', break: 'Trencat!' }[ev.why || 'break'], PAL.gold, 10);
       FX.shake(fx, 5);
       freeze = Math.max(freeze, 0.14);
       break;
@@ -1341,6 +1399,7 @@ function onEvent(ev) {
     }
     case 'dash': {
       // Amb `via`, l'envestida rebota a la paret: dos trams seguits
+      g.dashed = ev;
       const legs = ev.via ? [[ev.x0, ev.y0, ev.via[0], ev.via[1]], [ev.via[0], ev.via[1], ev.x1, ev.y1]] : [[ev.x0, ev.y0, ev.x1, ev.y1]];
       legs.forEach(([x0, y0, x1, y1], i) => {
         const go = () => {
@@ -1389,6 +1448,58 @@ function onEvent(ev) {
       g.told.shriek = true;
       break;
     }
+    // ---------- El Pont ----------
+    case 'tug': {
+      // Un rebot ha estirat els fils: la Titella fa un salt fins a l'altra marca
+      const e = s.enemies.find((o) => o.id === ev.id);
+      tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.2, 22);
+      for (const d of [-3.4, 0, 3.4]) FX.streak(fx, ev.x0 + d, ev.y0 - 12, ev.x1 + d, ev.y1 - 14, '#ffe6b0', 0.2);
+      FX.dust(fx, ev.x0, ev.y0 + 4, 4, '#8f8b96', 24);
+      if (e) FX.ring(fx, ev.x1, ev.y1 + e.r * 0.45, 9, 3, '#ffd98a', 0.24, 1.1);
+      break;
+    }
+    case 'bell':
+      // La campana del Cavaller: les ones van fins a tots els altres
+      punch(v, ev.id, 1.4);
+      for (let i = 0; i < 4; i++) later(i * 0.06, () => FX.ring(g.fx, ev.x, ev.y - 12, 8, 46 + i * 42, '#ffcf8a', 0.42, 2 - i * 0.35));
+      FX.num(fx, ev.x, ev.y - 34, 'Dong!', '#ffcf8a', 9);
+      FX.shake(fx, 2.2);
+      for (const e of s.enemies) if (e.alive && e.id !== ev.id) animOf(v, e.id).sqv = 5;
+      break;
+    case 'breach':
+    case 'hole': {
+      // El Troll rebenta un tros de barana o fa un forat a terra: cau quan ell hi arriba
+      const wall = ev.t === 'breach';
+      const [x, y] = [ev.x, ev.y];
+      later(wall ? 0.17 : 0.05, () => {
+        if (g.s !== s) return;
+        if (wall) addGap(v, { side: ev.side, y0: ev.y0, y1: ev.y1 });
+        else addPit(v, { x: ev.x, y: ev.y, rx: ev.rx, ry: ev.ry, seed: ev.seed });
+        for (let k = 0; k < 5; k++) {
+          const at = wall ? [x, ev.y0 + ((k + 0.5) / 5) * (ev.y1 - ev.y0)] : [x + (k - 2) * 5, y];
+          FX.dust(g.fx, at[0], at[1], 4, '#8f8b96', 46);
+          FX.chips(g.fx, at[0], at[1], 4, k % 2 ? '#8b8a93' : '#6c6b75', 120);
+        }
+        FX.shake(g.fx, wall ? 6 : 4);
+        freeze = Math.max(freeze, 0.06);
+      });
+      break;
+    }
+    case 'toll':
+      // Ha travessat la corda: el Troll cobra
+      if (ev.n) {
+        FX.num(fx, ev.x, ev.y - 12, `−${ev.n}`, PAL.gold, 9);
+        FX.chips(fx, ev.x, ev.y - 4, ev.n * 2, '#f2c14e', 90);
+        FX.ring(fx, ev.x, ev.y, 3, 14, PAL.gold, 0.26, 1.4);
+        if (!g.told.toll) FX.num(fx, ev.x, ev.y - 24, 'Peatge', PAL.pale, 6.5);
+        g.told.toll = true;
+      } else FX.num(fx, ev.x, ev.y - 24, 'Sense monedes!', '#ff8a6a', 7);
+      break;
+    case 'refund':
+      // Vençut, torna tot el que havia cobrat
+      drop(ev.x, ev.y - 8, ev.n);
+      FX.num(fx, Math.max(40, Math.min(RW - 40, ev.x)), ev.y - 44, 'Et torna el peatge', PAL.gold, 7.5);
+      break;
     case 'sprout':
       animOf(v, ev.id).sqv = -11;
       FX.dust(fx, ev.x, ev.y + 3, 8, '#7a6448', 40);

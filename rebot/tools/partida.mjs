@@ -145,9 +145,9 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     const s = createRoom(r.spec);
     s.events.length = 0;
     const sync = () => {
-      run.gold += s.gold;
+      run.gold += s.gold + s.fee; // el peatge del Troll no són monedes guanyades
       run.earned += s.gold;
-      s.gold = 0;
+      s.gold = s.fee = 0;
       run.sparks += s.sparks;
       s.sparks = 0;
       run.hp = s.hero.hp;
@@ -288,7 +288,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     const door = () => reach(s, (c) => c.phase === 'exit' && c.exit === d.id) || reach(s, (c) => c.phase === 'exit');
     let m = door();
     // Si des d'on és no hi ha cap porta a tir (murs, forats), es mou per la sala neta i ho torna a provar, com faria un jugador
-    for (let k = 0; !m && k < 8 && s.phase !== 'exit'; k++) {
+    for (let k = 0; !m && k < 24 && s.phase !== 'exit'; k++) {
       fire(s, { ang: R() * Math.PI * 2, p: 0.5 + R() * 0.5 });
       if (s.phase !== 'exit') m = door();
     }

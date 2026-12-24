@@ -1,7 +1,7 @@
 // Proves de les regles del combat, sense navegador. Ús: node tools/proves.mjs
 import assert from 'node:assert/strict';
 import { createRoom, launch, settle, step, inZone, inPit, threats, armed, spiky, skill, revive, guarded, free, touches, pay, DT } from '../web/js/sim.js';
-import { mirrored, glances, mirrorSpot, preview } from '../web/js/sim.js';
+import { mirrored, glances, mirrorSpot, preview, dropping, hung, GAP } from '../web/js/sim.js';
 import { aiOf } from '../web/js/ai.js';
 import { SHAPES } from '../web/js/rooms.js';
 import { PROPS, TIPS } from '../web/js/data.js';
@@ -3952,6 +3952,220 @@ test('l’Hort: sempre hi ha carbasses, i com a molt una Mandràgora per sala', 
   }
   assert.ok(n > 120, `${n}`);
   for (const t of ['porquet', 'mandragora', 'cargol']) assert.ok(kinds.has(t), t);
+});
+
+// ---------- El Pont ----------
+const barana = (side, y) => ({ side, y0: y - GAP.len / 2, y1: y + GAP.len / 2 });
+
+test('on falta la barana s’hi cau: tu perds mig cor i tornes; els enemics, no tornen', () => {
+  const s = room({ start: [89, 159], enemies: [{ type: 'ull', x: 89, y: 30 }], gaps: [barana(1, 159)] });
+  assert.equal(preview(s, 0, 1).hit.pit, true, 'la guia de punteria ha de dir que cauràs');
+  s.rec = true;
+  const hp = s.hero.hp;
+  shoot(s, 0);
+  assert.ok(types(s).includes('heroFall') && !types(s).includes('bounce'), types(s).join(' '));
+  assert.deepEqual([s.hero.hp, s.hero.x, s.hero.y], [hp - 1, 89, 159]);
+  // A l'altra banda i a les puntes que queden dretes, es rebota com sempre
+  s.events.length = 0;
+  shoot(s, Math.PI, 0.5);
+  assert.ok(types(s).includes('bounce') && !types(s).includes('heroFall'));
+  const t = room({ start: [89, 190], enemies: [{ type: 'ull', x: 89, y: 30 }], gaps: [barana(1, 159)] });
+  t.rec = true;
+  shoot(t, Math.atan2(183 - 190, RW - 89), 0.5);
+  assert.ok(types(t).includes('bounce') && !types(t).includes('heroFall'), types(t).join(' '));
+  // Un enemic empès cap allà cau i deixa la recompensa
+  const u = room({ start: [100, 159], enemies: [{ type: 'rata', x: 150, y: 159, hp: 9000 }, { type: 'ull', x: 20, y: 20 }], gaps: [barana(1, 159)] });
+  u.rec = true;
+  shoot(u, 0);
+  const f = one(u, 'fall');
+  assert.ok(f && f.px > RW && f.gold > 0, types(u).join(' '));
+  // Si era l'últim, que tu hi caiguis al darrere ja no fa mal
+  const w = room({ start: [100, 159], enemies: [{ type: 'rata', x: 150, y: 159, hp: 9000 }], gaps: [barana(1, 159)] });
+  w.rec = true;
+  shoot(w, 0);
+  assert.ok(one(w, 'fall') && one(w, 'heroFall') && !one(w, 'hurt'), types(w).join(' '));
+});
+
+test('qui envesteix cap on falta la barana cau sol, i es veu abans; els que volen i els caps, no', () => {
+  const mk = (type, more = {}) => room({ start: [140, 159], enemies: [{ type, x: 60, y: 159, hp: 9000, ...more }, { type: 'ull', x: 20, y: 20 }], gaps: [barana(1, 159)] });
+  const s = mk('porquet');
+  const e = s.enemies[0];
+  assert.equal(e.intent.kind, 'charge');
+  assert.equal(dropping(s, e).side, 1);
+  s.rec = true;
+  shoot(s, UP, 0.4);
+  assert.equal(one(s, 'fall').late, true, types(s).join(' '));
+  assert.ok(!s.enemies.includes(e) && !one(s, 'clonk'));
+  // Un ratpenat hi envesteix igual, però vola
+  const b = mk('ratpenat');
+  for (let i = 0; i < 4 && b.enemies[0].intent.kind !== 'charge'; i++) wait(b);
+  assert.equal(dropping(b, b.enemies[0]), null);
+});
+
+test('la Titella salta a l’altra marca a cada rebot, i la guia de punteria hi compta', () => {
+  let parells = 0;
+  let senars = 0;
+  for (let i = 0; i < 24; i++) {
+    const s = room({ start: [89, 250], enemies: [{ type: 'titella', x: 40, y: 60, hp: 9000 }] });
+    const e = s.enemies[0];
+    const [a, b] = [[e.x, e.y], e.mem.b];
+    assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 50, 'les dues marques han d’estar separades');
+    s.rec = true;
+    launch(s, Math.PI * (0.06 + (i / 24) * 0.88), 0.35 + (i % 4) * 0.12);
+    while (s.phase === 'flight') step(s, DT);
+    const tocs = s.events.filter((o) => o.t === 'tug').length;
+    if (types(s).includes('hit')) continue;
+    assert.equal(tocs, s.events.filter((o) => o.t === 'bounce' && o.v > 20).length);
+    const vol = s.events.filter((o) => o.t === 'tug').pop();
+    if (!tocs) continue;
+    assert.deepEqual([vol.x1, vol.y1], tocs % 2 ? b : a);
+    if (tocs % 2) senars++;
+    else parells++;
+  }
+  assert.ok(senars > 2 && parells > 2, `${senars} ${parells}`);
+  // Es pica on serà, no on és: després d'un rebot, l'objectiu de la guia és l'altra marca
+  const t = room({ start: [89, 250], enemies: [{ type: 'titella', x: 150, y: 40, hp: 9000 }] });
+  const e = t.enemies[0];
+  e.mem.b = [89, 200];
+  const pv = preview(t, Math.PI / 2, 1);
+  assert.equal(pv.beats, 1);
+  assert.deepEqual([pv.hit.id, pv.hit.tx, pv.hit.ty], [e.id, 89, 200]);
+});
+
+test('la campana del Cavaller: el primer cop de cada llançament l’atordeix i fa acostar tots els altres', () => {
+  const mk = (type) => {
+    const s = room({ start: [89, 250], enemies: [{ type, x: 89, y: 150, hp: 9000 }, { type: 'rata', x: 30, y: 60, hp: 9000 }, { type: 'mandragora', x: 150, y: 60, hp: 9000 }] });
+    s.rec = true;
+    launch(s, UP, 1);
+    while (s.phase === 'flight') step(s, DT);
+    return s;
+  };
+  const s = mk('cavaller');
+  assert.equal(s.events.filter((o) => o.t === 'bell').length, 1);
+  assert.equal(s.enemies[0].stun > 0, true);
+  settle(s);
+  const passes = s.events.filter((o) => o.t === 'move' && o.bell);
+  assert.deepEqual(passes.map((o) => o.id), [s.enemies[1].id], 'la rata s’acosta; la Mandràgora té arrels');
+  assert.ok(Math.hypot(passes[0].x1 - s.hero.x, passes[0].y1 - s.hero.y) < Math.hypot(passes[0].x0 - s.hero.x, passes[0].y0 - s.hero.y));
+  // Mai dos torns seguits atordit, i el gros no s'atordeix
+  assert.equal(mk('cavaller_gros').enemies[0].stun, 0);
+});
+
+test('el Troll del Peatge: la pell de pedra atura els cops, i si envesteix cap a un forat queda a la vora i rep el doble', () => {
+  const [s, e] = capRoom(1, VILA);
+  assert.equal(e.type, 'troll');
+  assert.equal(s.gaps.length, 2, 'a la sala del cap hi falten dos trossos de barana');
+  s.props = [];
+  const direct = (open) => {
+    e.open = open;
+    return heroDmg(s, e, 0, -1);
+  };
+  assert.ok(direct(false) <= Math.ceil(HEROES.fanaler.atk * 0.5) && direct(true) >= HEROES.fanaler.atk, `${direct(false)} ${direct(true)}`);
+  e.open = false;
+  s.rec = true;
+  s.gaps = [barana(1, 159)];
+  // Fins que li toca envestir; tu, davant del forat
+  for (let i = 0; i < 6 && e.mem.next !== 'charge'; i++) wait(s);
+  Object.assign(e, { x: 60, y: 159 });
+  s.hero.x = 120;
+  s.hero.y = 159;
+  s.hero.hp = s.hero.maxHp = 90;
+  e.intent = { kind: 'charge', dmg: 2, zones: [{ shape: 'band', x: 0, y: 0, ang: 0, len: RW - 60, hw: 12, follow: true }] };
+  assert.equal(dropping(s, e).side, 1);
+  shoot(s, UP, 0.6);
+  assert.equal(one(s, 'break').why, 'hang');
+  assert.deepEqual([e.open, hung(e), e.x > RW - 9], [true, true, true]);
+  // Penjant, ningú no el mou; i en acabar el torn, torna a pujar
+  Object.assign(s.hero, { x: 120, y: e.y });
+  s.events.length = 0;
+  launch(s, 0, 1);
+  while (s.phase === 'flight') step(s, DT);
+  assert.ok(one(s, 'hit').open && hung(e), types(s).join(' '));
+  settle(s);
+  assert.deepEqual([e.open, hung(e)], [false, false]);
+  // Contra una barana sencera, la rebenta: com més envesteix, més forats; però mai més de quatre
+  for (let i = 0; i < 40; i++) {
+    s.hero.y = 60 + ((i * 53) % 190);
+    s.hero.x = i % 2 ? 40 : RW - 40;
+    wait(s);
+  }
+  assert.ok(types(s).includes('breach') && s.gaps.length > 1 && s.gaps.length <= 4, `${s.gaps.length}`);
+  for (const g of s.gaps) assert.ok(s.gaps.every((o) => o === g || o.side !== g.side || o.y0 >= g.y1 || o.y1 <= g.y0), 'dos forats no es trepitgen');
+});
+
+test('el peatge: travessar la corda volant costa monedes o mig cor, i en vèncer el Troll les torna', () => {
+  const mk = (purse) => {
+    const s = room({ start: [89, 250], purse, enemies: [{ type: 'troll', x: 89, y: 60, hp: 9000, boss: true }] });
+    s.enemies[0].intent = { kind: 'gate', dmg: 1, zones: [{ shape: 'band', x: 0, y: 250, ang: 0, len: RW, hw: 9 }], rope: 155, price: 2 };
+    s.rec = true;
+    launch(s, UP, 1);
+    while (s.phase === 'flight') step(s, DT);
+    return s;
+  };
+  const s = mk(9);
+  const vegades = s.events.filter((o) => o.t === 'toll').length;
+  assert.ok(vegades >= 1);
+  assert.deepEqual([s.purse, s.owed, s.fee], [9 - 2 * vegades, 2 * vegades, -2 * vegades]);
+  assert.ok(!one(s, 'hurt'));
+  const pobre = mk(0);
+  assert.equal(pobre.events.filter((o) => o.t === 'hurt' && o.src === 'peatge').length, 1, 'sense monedes, mig cor; un sol cop per llançament');
+  // Vençut, ho torna tot
+  settle(s);
+  const deute = s.owed;
+  Object.assign(s.enemies[0], { hp: 1, phase: 2, ward: 0 });
+  Object.assign(s.hero, { x: s.enemies[0].x, y: s.enemies[0].y + 40 });
+  s.enemies[0].intent = { kind: 'slam', dmg: 1, zones: [] };
+  s.fee = 0;
+  shoot(s, UP);
+  assert.deepEqual([one(s, 'refund').n, s.fee, s.owed], [deute, deute, 0]);
+});
+
+test('el Troll Sense Pont: envesteix dos cops, tira trossos de pont que foraden el terra i apuja el peatge', () => {
+  const [s, e] = capRoom(1, VILA);
+  s.props = [];
+  s.rec = true;
+  shift(s, e);
+  e.ward = 0;
+  wait(s);
+  assert.equal(e.phase, 2);
+  const kinds = [];
+  let price = 0;
+  for (let i = 0; i < 15; i++) {
+    kinds.push(e.intent.kind);
+    price = Math.max(price, e.intent.price || 0);
+    wait(s);
+    assert.ok(s.pits.length <= 2, 'com a molt dos forats a terra');
+  }
+  for (const k of ['charge', 'chunks', 'gate', 'slam']) assert.ok(kinds.includes(k), `${k}: ${kinds}`);
+  assert.ok(kinds.join().includes('charge,charge') || kinds.join().includes('charge,open,charge'), kinds.join());
+  assert.equal(price, 4);
+  assert.ok(types(s).includes('hole'), 'els trossos de pont foraden el terra');
+});
+
+test('les sales del Pont: hi falten dos o tres trossos de barana, sense trepitjar-se i sense cap altre forat; a la Mina, cap', () => {
+  const kinds = new Set();
+  let bells = 0;
+  for (let seed = 1; seed < 80; seed++) {
+    const run = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, VILA);
+    run.zone = 1;
+    run.step = 2 + (seed % 3);
+    const { spec, zone } = RUN.enterRoom(run, seed % 4 ? 'combat' : 'hard');
+    assert.equal(zone.theme, 'pont');
+    assert.ok(spec.gaps.length >= 1 && spec.gaps.length <= 3 && !spec.pits.length, `llavor ${seed}: ${spec.gaps.length} ${spec.pits.length}`);
+    for (const g of spec.gaps) {
+      assert.equal(g.y1 - g.y0, GAP.len);
+      assert.ok(spec.gaps.every((o) => o === g || o.side !== g.side || o.y0 >= g.y1 || o.y1 <= g.y0), `llavor ${seed}`);
+    }
+    for (const e of spec.enemies) kinds.add(e.type);
+    bells += spec.enemies.filter((e) => e.type === 'cavaller').length > 1 ? 1 : 0;
+  }
+  assert.equal(bells, 0, 'com a molt un Cavaller de la campana per sala');
+  for (const t of ['titella', 'cavaller', 'porquet']) assert.ok(kinds.has(t), t);
+  const mina = RUN.DUNGEONS.findIndex((d) => d.id === 'mina');
+  for (let day = 1; day < 40; day++) {
+    const run = RUN.startMine(RUN.newRun(RUN.mineSeed(day), 'fanaler', {}, 0, 1, false, mina), day);
+    assert.equal(RUN.enterRoom(run, 'hard').spec.gaps.length, 0, `dia ${day}`);
+  }
 });
 
 // ---------- Idiomes i accessibilitat ----------

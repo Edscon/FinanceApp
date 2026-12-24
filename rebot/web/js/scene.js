@@ -10,7 +10,8 @@ export const WALL_TOP = 22; // alçada de la paret superior (es veu de cara)
 
 // Cada lloc: el color de fora, la boira, la llum pròpia (accent) i les peces amb què es munta:
 //   sala (també el seu forat), porta, llum i roca · paret: guarniments de la paret de dalt · terra: detalls plans ·
-//   dalt: què hi ha damunt de les parets dels costats. `grass`: prat sense llums de paret
+//   dalt: què hi ha damunt de les parets dels costats · barana: la peça d'un tros de paret de costat que falta (`_e` i `_d`).
+// `grass`: prat sense llums de paret. `pilars`: a quines alçades hi ha pilar a les baranes, que és on van els llums i els corbs
 export const THEMES = {
   cripta: { name: 'Cripta', out: '#0b0b0e', mist: '#8fa3c4', accent: '#62eaff', peces: { sala: 'cripta', porta: 'cripta', llum: 'blau', paret: ['ninxol', 'cadenes', 'estendard'], terra: ['ossos', 'claveguera', 'cera'], dalt: ['crani'], roca: 'roca' } },
   pantà: { name: 'Pantà', out: '#090b09', mist: '#9db88a', accent: '#b7f26a', peces: { sala: 'panta', porta: 'panta', llum: 'bolet', paret: ['cara', 'bolets'], terra: ['fulles', 'cercle'], dalt: ['herba'], roca: 'roca_panta' } },
@@ -23,13 +24,14 @@ export const THEMES = {
   vetlla: { name: 'La Vetlla', out: '#070a0c', mist: '#8fb4cf', accent: '#ffb35a', grass: true, peces: { sala: 'vetlla', porta: 'vetlla', llum: 'calid', paret: ['escut', 'pell'], terra: ['petjades', 'manta'], dalt: [], roca: 'roca_vetlla' } },
   mina: { name: 'La Mina', out: '#0a0807', mist: '#d0b48c', accent: '#ff8fe0', peces: { sala: 'mina', porta: 'mina', llum: 'oli', paret: ['vena', 'penjador'], terra: ['pic'], dalt: ['gerra'], roca: 'roca_mina' } },
   hort: { name: 'Hort', out: '#0c0908', mist: '#d8a878', accent: '#ffb45a', peces: { sala: 'hort', porta: 'hort', llum: 'nap', paret: ['dalla', 'forcs', 'canyes'], terra: ['rasclet', 'tardor'], dalt: ['corb'], roca: 'roca_hort' } },
+  pont: { name: 'Pont', out: '#070a10', mist: '#8fb4d8', accent: '#ffc764', pilars: [72, 130, 188], peces: { sala: 'pont', porta: 'pont', llum: 'farola', paret: ['peatge', 'bustia', 'rems'], terra: ['carro', 'tardor'], dalt: ['corb'], roca: 'roca_pont', barana: 'barana' } },
   // El Pou només en té la porta: les sales són trossos dels altres llocs
   pou: { name: 'El Pou', out: '#08070b', mist: '#a68fd8', accent: '#c79bff', peces: { sala: 'cripta', porta: 'pou', llum: 'fred', paret: [], terra: [], dalt: [], roca: 'roca' } },
   fons: { name: 'El fons', out: '#050509', mist: '#8fa6d8', accent: '#8fb4ff', peces: { sala: 'fons', porta: 'fons', llum: 'fred', paret: ['fanals', 'gravat'], terra: ['vidres', 'grillo', 'cera_f'], dalt: [], roca: 'roca' } },
 };
 
 // Les imatges que necessita un lloc
-export const imatgesDe = ({ peces: t }) => [`sala_${t.sala}`, `porta_${t.porta}`, `llum_${t.llum}`, `llum_${t.llum}_c`, `forat_${t.sala}`, t.roca, ...t.paret.map((n) => `paret_${n}`), ...t.terra.map((n) => `terra_${n}`), ...t.dalt.map((n) => `dalt_${n}`)];
+export const imatgesDe = ({ peces: t }) => [`sala_${t.sala}`, `porta_${t.porta}`, `llum_${t.llum}`, `llum_${t.llum}_c`, `forat_${t.sala}`, t.roca, ...t.paret.map((n) => `paret_${n}`), ...t.terra.map((n) => `terra_${n}`), ...t.dalt.map((n) => `dalt_${n}`), ...(t.barana ? [`${t.barana}_e`, `${t.barana}_d`] : [])];
 
 // Llums de paret: dues a dalt (entre les portes) i dues a cada costat. La sala les pinta i `render.js` les fa tremolar.
 export function lamps(theme, seed, doors = []) {
@@ -43,12 +45,13 @@ export function lamps(theme, seed, doors = []) {
   if (out.length > 2) out.splice(1, 1);
   const y = RH * (0.34 + R() * 0.16);
   out.push({ x: -1.5, y, side: 1 }, { x: RW + 1.5, y: RH * (0.52 + R() * 0.18), side: -1 });
+  if (theme.pilars) for (const l of out) if (l.side) l.y = theme.pilars.reduce((a, b) => (Math.abs(b - l.y - 14) < Math.abs(a - l.y - 14) ? b : a)) - 14;
   return out;
 }
 
 // Quins guarniments hi ha i on. A la paret de dalt, un a cada tram lliure entre portes i llums; al terra, detalls plans i a tocar
-// de les parets (res que es pugui confondre amb un obstacle); i alguna cosa damunt d'una paret lateral.
-export function guarniments(theme, seed, doors = [], llums = lamps(theme, seed, doors)) {
+// de les parets (res que es pugui confondre amb un obstacle); i alguna cosa damunt d'una paret lateral. Res d'això no va on falta barana.
+export function guarniments(theme, seed, doors = [], llums = lamps(theme, seed, doors), gaps = []) {
   const { paret, terra, dalt } = theme.peces;
   const R = rng(seed * 7 + 131);
   const pick = (L) => L[Math.floor(R() * L.length)];
@@ -77,8 +80,11 @@ export function guarniments(theme, seed, doors = [], llums = lamps(theme, seed, 
     const llocs = [[15, 0.16, 0.9, 0], [RW - 15, 0.16, 0.9, 0], [0, 0, 0, 1]].sort(() => R() - 0.5);
     for (let i = 0; i < n; i++) {
       const [x, a, b, baix] = llocs[i];
-      if (baix) out.push({ nom: `terra_${quins[i]}`, x: 24 + R() * (RW - 48), y: RH - 11, m: R() < 0.5, pla: true });
-      else out.push({ nom: `terra_${quins[i]}`, x, y: RH * (a + R() * (b - a)), m: R() < 0.5, pla: true });
+      const cau = (y) => gaps.some((g) => g.side < 0 === x < RW / 2 && y > g.y0 - 13 && y < g.y1 + 13);
+      let y = baix ? RH - 11 : RH * (a + R() * (b - a));
+      for (let k = 0; k < 8 && !baix && cau(y); k++) y = RH * (a + R() * (b - a));
+      if (baix) out.push({ nom: `terra_${quins[i]}`, x: 24 + R() * (RW - 48), y, m: R() < 0.5, pla: true });
+      else if (!cau(y)) out.push({ nom: `terra_${quins[i]}`, x, y, m: R() < 0.5, pla: true });
     }
   }
   if (dalt.length && R() < 0.75) {
@@ -86,6 +92,7 @@ export function guarniments(theme, seed, doors = [], llums = lamps(theme, seed, 
     const l = llums.find((q) => q.side === (m ? -1 : 1));
     let y = 50 + R() * 190;
     if (l && Math.abs(l.y + 6 - y) < 30) y = l.y > RH / 2 ? y - 60 : y + 60;
+    if (theme.pilars) y = theme.pilars.filter((p) => !l || Math.abs(p - l.y - 14) > 1).reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
     out.push({ nom: `dalt_${pick(dalt)}`, x: m ? RW : 0, y, m });
   }
   return out;
@@ -106,14 +113,18 @@ function claror(ctx, x, y, r, color, a) {
 
 export function paintRoom(ctx, theme, seed = 1, o = {}) {
   const doors = o.doors || [];
+  const gaps = o.gaps || [];
   const llums = lamps(theme, seed, doors);
   const color = theme.lamp || theme.accent;
   ctx.fillStyle = theme.out;
   ctx.fillRect(-WALL - 4, -WALL_TOP - 4, RW + WALL * 2 + 8, RH + WALL + WALL_TOP + 8);
   // Cada sala és el mateix lloc vist d'un costat o de l'altre
-  posa(ctx, `sala_${theme.peces.sala}`, RW / 2, 0, 1, rng(seed + 41)() < 0.5);
-  const peces = guarniments(theme, seed, doors, llums);
+  const gira = rng(seed + 41)() < 0.5;
+  posa(ctx, `sala_${theme.peces.sala}`, RW / 2, 0, 1, gira);
+  const peces = guarniments(theme, seed, doors, llums, gaps);
   for (const p of peces) if (p.pla) posa(ctx, p.nom, p.x, p.y, 1, p.m);
+  // Trossos de barana que falten: la peça del mateix costat de la sala, girada si la sala també ho està
+  if (theme.peces.barana) for (const g of gaps) posa(ctx, `${theme.peces.barana}_${g.side < 0 !== gira ? 'e' : 'd'}`, g.side < 0 ? 0 : RW, (g.y0 + g.y1) / 2, 1, gira);
   for (const p of peces) if (!p.pla) posa(ctx, p.nom, p.x, p.y, 1, p.m);
   for (const d of doors) posa(ctx, `porta_${theme.peces.porta}`, d.x, 0);
   for (const l of llums) {
@@ -137,7 +148,15 @@ export function paintLava(ctx, lv) {
 }
 
 // Boira suau que es mou (es dibuixa cada fotograma, per sobre del terra)
-export function mist(ctx, theme, time) {
+export function mist(ctx, theme, time, gaps = []) {
+  // Del buit de sota el pont en puja una mica pels trossos sense barana
+  gaps.forEach((g, i) => {
+    for (let k = 0; k < 2; k++) {
+      const t = (time * 0.09 + i * 0.37 + k * 0.5) % 1;
+      const y = g.y0 + (g.y1 - g.y0) * (0.25 + 0.5 * k) - t * 9;
+      glow(ctx, (g.side < 0 ? 0 : RW) + g.side * (6 - t * 9), y, 13 + t * 9, theme.mist, 0.17 * Math.sin(t * Math.PI));
+    }
+  });
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, RW, RH);

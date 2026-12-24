@@ -2,6 +2,7 @@
 import { RW, RH } from './scene.js';
 import { rng } from './ink.js';
 import { ENEMIES, PROPS, TRAPS } from './data.js';
+import { GAP } from './sim.js';
 
 export const START = [RW / 2, RH - 28];
 
@@ -79,12 +80,12 @@ const LAYOUT = {
 
 // Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes; `shape`, la forma de la sala.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, carbasses = 0, fixed = [], room = [], drusa = 0, shape = 'oberta', secret = false, altar = false, squad = null } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, carbasses = 0, gaps = 0, fixed = [], room = [], drusa = 0, shape = 'oberta', secret = false, altar = false, squad = null } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
   // Espai reservat al centre de dalt (cap final, cofre, botiga...)
   if (keepTop) taken.push({ x: RW / 2, y: RH * 0.34, r: 30 });
-  const spec = { seed, shape, start: START.slice(), enemies: [], props: [], pits: [], traps: [] };
+  const spec = { seed, shape, start: START.slice(), enemies: [], props: [], pits: [], gaps: [], traps: [] };
   // Peces que van sempre al mateix lloc (els contrapesos d'un cap) i l'espai d'un cap que no surt a dalt
   for (const [x, y] of room) taken.push({ x, y, r: 34 });
   for (const p of fixed) {
@@ -111,6 +112,21 @@ export function combatRoom(seed, o = {}) {
       for (let k = -Math.max(hw, hh) + r - 2; k <= Math.max(hw, hh) - r + 2.01; k += r) taken.push(hw > hh ? { x: x + k, y, r } : { x, y: y + k, r });
     };
     LAYOUT[shape](S, put, (n, r, opt) => place(S, taken, n, r, opt), (x, y, r) => taken.push({ x, y, r }));
+  }
+  if (gaps) {
+    // Trossos de barana que falten, una vegada a cada banda, on cap mur no els tapi
+    const S = rng(seed * 53 + 17);
+    let side = S() < 0.5 ? -1 : 1;
+    for (let tries = 0; tries < 40 && spec.gaps.length < gaps; tries++) {
+      const y = GAP.at[Math.floor(S() * GAP.at.length)];
+      const x = side < 0 ? 0 : RW;
+      const near = (t) => Math.abs(t.y - y) < GAP.len / 2 + t.r && Math.abs(t.x - x) < 20 + t.r;
+      if (!taken.some(near)) {
+        spec.gaps.push({ side, y0: y - GAP.len / 2, y1: y + GAP.len / 2 });
+        taken.push({ x, y, r: 20 });
+      }
+      side = -side;
+    }
   }
   if (secret) {
     // Secret: un tros de paret esquerdada en un dels costats, allà on no hi hagi cap mur

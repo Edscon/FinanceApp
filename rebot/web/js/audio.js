@@ -20,6 +20,7 @@ export const THEMES = {
   fons: { root: 98, bar: 7.6, scale: [0, 1, 5, 7, 8], chords: [[0, 7, 12, 15], [-4, 3, 8, 15], [1, 8, 13, 17], [-2, 5, 10, 13]], pluck: 0.3, cut: 760, voice: 'bell', motif: [[0, 1], [4, 0]], beat: 'pas', amb: 'buit' },
   geoda: { root: 123.47, bar: 6.8, scale: [0, 2, 5, 7, 9], chords: [[0, 7, 14, 17], [-5, 2, 9, 14], [5, 12, 14, 21], [-2, 5, 12, 17]], pluck: 0.36, cut: 1000, voice: 'glass', motif: [[0, 5], [1, 7], [2, 6], [4, 8], [6, 5]], beat: 'arpegi', amb: 'cristalls' },
   hort: { root: 98, bar: 6, scale: [0, 2, 3, 7, 10], chords: [[0, 7, 15, 19], [-2, 5, 10, 17], [-4, 3, 8, 15], [-5, 2, 7, 14]], pluck: 0.36, cut: 760, voice: 'reed', motif: [[0, 4], [1, 5], [2, 4], [4, 2], [5, 3], [6, 0]], beat: 'pas', amb: 'tardor' },
+  pont: { root: 87.31, bar: 6.2, scale: [0, 2, 3, 7, 9], chords: [[0, 7, 14, 15], [3, 10, 15, 19], [-2, 5, 10, 17], [-5, 2, 9, 14]], pluck: 0.34, cut: 820, voice: 'pluck', motif: [[0, 3], [2, 4], [3, 5], [4, 3], [6, 1]], beat: 'pas', amb: 'riu' },
   brasa: { root: 82.41, bar: 5.6, scale: [0, 3, 5, 7, 10], chords: [[12, 19, 24, 27], [13, 20, 25, 29], [12, 19, 27, 31], [10, 17, 22, 25]], pluck: 0.4, cut: 820, voice: 'pick', motif: [[0, 0], [1, 0], [3, 2], [4, 3], [6, 2]], beat: 'enclusa', amb: 'forja' },
 };
 
@@ -244,6 +245,26 @@ export function createEngine(ctx) {
       for (const [f, d] of [[1040, 0], [1108, 0.012], [1568, 0.02]]) tone(t + d, { type: 'sawtooth', f: f * 0.72, f1: f, dur: 0.5, vol: 0.085, a: 0.03, send: 0.5 });
       noise(t, { type: 'bandpass', f: 2300, f1: 3400, q: 1.1, dur: 0.5, vol: 0.34, a: 0.03, send: 0.4 });
       tone(t + 0.42, { type: 'sawtooth', f: 900, f1: 260, dur: 0.3, vol: 0.05 });
+    },
+    // El Pont: la fusta i els fils de la Titella, la campana, la pedra que cau al buit i les monedes que canvien de mans
+    fils: (t) => {
+      tone(t, { type: 'triangle', f: 540, f1: 1080, dur: 0.07, vol: 0.12 });
+      for (let i = 0; i < 3; i++) noise(t + 0.05 + i * 0.035, { type: 'bandpass', f: 1500 + ((i * 521) % 900), q: 6, dur: 0.03, vol: 0.2 });
+    },
+    dong: (t) => {
+      bell(t, 233, 0.19, 1.3);
+      tone(t, { f: 116.5, dur: 0.7, vol: 0.2 });
+      noise(t, { type: 'bandpass', f: 2400, q: 3, dur: 0.04, vol: 0.14 });
+    },
+    runa: (t) => {
+      noise(t, { f: 1500, f1: 120, dur: 0.4, vol: 0.55, send: 0.3 });
+      tone(t, { f: 105, f1: 38, dur: 0.36, vol: 0.55 });
+      for (let i = 0; i < 7; i++) noise(t + 0.12 + i * 0.075, { type: 'bandpass', f: 1300 - i * 120, q: 4, dur: 0.05, vol: 0.2 - i * 0.022, send: 0.6 });
+    },
+    peatge: (t, o) => {
+      const up = o.back ? 1 : -1;
+      for (let i = 0; i < 3; i++) tone(t + i * 0.055, { f: 1760 * semi(up * i * 3), dur: 0.09, vol: 0.1, send: 0.2 });
+      noise(t + 0.15, { type: 'bandpass', f: 1900, q: 4, dur: 0.04, vol: 0.18 });
     },
     // L'Espantall: la forca que xiula, els corbs que es deixen caure i les llavors que broten
     forca: (t) => {
@@ -730,6 +751,15 @@ export function createEngine(ctx) {
           tone(t + k * 0.34, { type: 'sawtooth', f, f1: f * 0.74, dur: 0.2, vol: 0.011, a: 0.03, send: 1, ...amb1 });
           noise(t + k * 0.34, { type: 'bandpass', f: f * 2.4, q: 2, dur: 0.18, vol: 0.02, a: 0.03, send: 1, ...amb1 });
         }
+      } },
+    ],
+    // El Pont: el riu molt avall, el vent entre les pedres i una cadena que grinyola
+    riu: [
+      { every: 1.6, make: (t, R) => noise(t, { type: 'bandpass', f: U(R, 380, 520), q: 0.6, dur: 2.4, vol: 0.045, a: 0.9, ...amb1 }) },
+      { every: 4.6, make: (t, R) => noise(t, { type: 'bandpass', f: U(R, 640, 820), f1: U(R, 340, 460), q: 1.5, dur: 3.6, vol: 0.045, a: 1.4, ...amb1 }) },
+      { every: 7.5, make: (t, R) => {
+        const f = U(R, 620, 760);
+        for (let k = 0; k < 2; k++) tone(t + k * 0.55, { type: 'sawtooth', f: f * (k ? 0.9 : 1), f1: f * (k ? 1.02 : 0.88), dur: 0.26, vol: 0.006, a: 0.08, send: 1, ...amb1 });
       } },
     ],
     // La Vetlla: grills, el foc i un mussol lluny

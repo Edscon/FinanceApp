@@ -183,7 +183,13 @@ export const ENEMIES = {
   mandragora: { name: 'Mandràgora', sprite: 'mandragora', cries: 'mandragora_crida', r: 6.5, mass: 60, hp: 26, gold: [3, 4], ai: 'mandragora', rooted: true, ears: 3, cry: { r: 62, dmg: 14 } },
   porquet_gros: { name: 'Verro', sprite: 'porquet', dazed: 'porquet_cec', scale: 1.45, r: 11, mass: 4, hp: 115, gold: [7, 10], ai: 'porquet', elite: true },
 
+  titella: { name: 'Titella', sprite: 'titella', r: 6, mass: 0.7, hp: 22, gold: [2, 3], ai: 'titella', strings: true, glow: '#ffd98a' },
+  cavaller: { name: 'Cavaller de la campana', sprite: 'cavaller', r: 7.5, mass: 2, hp: 42, gold: [3, 4], ai: 'cavaller' },
+  cavaller_gros: { name: 'Campaner major', sprite: 'cavaller', scale: 1.42, r: 11, mass: 4, hp: 125, gold: [7, 10], ai: 'cavaller', elite: true },
+
   // Caps finals
+  // stone: pell de pedra. Només rep tot el mal penjat de la vora, on falta la barana
+  troll: { name: 'El Troll del Peatge', sprite: 'troll', dazed: 'troll_vora', r: 13.5, mass: 6, hp: 76, gold: [24, 30], ai: 'troll', entry: 'cau', elite: true, sparks: 14, shut: 0.45, stone: true, glow: '#ffc764', phase2: { name: 'El Troll Sense Pont', sprite: 'troll2', dazed: 'troll2_vora', adds: ['titella', 1] } },
   // straw: el cos és de palla. Mentre no li fan saltar el cap amb una carbassa, només rep `shut` del mal
   espantall: { name: 'L’Espantall', sprite: 'espantall', dazed: 'espantall_caigut', r: 13, mass: 6, hp: 92, gold: [22, 28], ai: 'espantall', entry: 'brota', elite: true, sparks: 12, shut: 0.35, straw: true, phase2: { name: 'L’Espantall Encès', sprite: 'espantall2', dazed: 'espantall2_caigut', adds: ['porquet', 1] } },
   cucut_rei: { name: 'El Cucut Major', sprite: 'cucut_rei', out: 'cucut_rei_fora', r: 13, mass: 6, hp: 125, gold: [18, 24], ai: 'cucut_rei', entry: 'cau', elite: true, sparks: 10, shut: 0.45, glow: '#ffcf6b', phase2: { name: 'El Cucut Desbocat', sprite: 'cucut_rei2', out: 'cucut_rei2_fora', adds: ['cucut', 2] } },
@@ -305,4 +311,8 @@ export const TIPS = {
   porquet: 'Aparta’t del Porquet: si topa amb la paret, l’olla li tapa els ulls',
   mandragora: 'Si rebotes més de tres cops, la Mandràgora crida i caus en sec',
   espantall: 'Fes-li saltar el cap amb una carbassa',
+  barana: 'On falta la barana s’hi cau: fes que hi caiguin ells',
+  titella: 'La Titella salta d’una marca a l’altra a cada rebot teu',
+  cavaller: 'Si fas sonar la campana, tots els altres fan un pas cap a tu',
+  troll: 'Fes que el Troll envesteixi cap on falta la barana',
 };
