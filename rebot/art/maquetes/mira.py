@@ -150,8 +150,9 @@ def remostra(P, pas):
 
 
 class Figura:
-    def __init__(s, gir=-26, cap=9, D=150, px=40, U=46, y0=42.6, llum=(0.5, 0.78, 0.62)):
-        s.R = rot((1, 0, 0), cap) @ rot((0, 1, 0), -gir); s.D, s.px, s.U, s.y0 = D, px, U, y0; s.H = s.W = int(U * px); s.P = []; s.T = []; s.T2 = []; s.L = np.array(llum) / np.linalg.norm(llum); s.fan = []; s.halo = []
+    def __init__(s, gir=-26, cap=9, D=150, px=40, U=46, y0=42.6, llum=(0.5, 0.78, 0.62), alt=None, fi=1.0):
+        # alt: alçada del full si no és quadrat; fi: detall de les ombres (les sales senceres en volen menys)
+        s.R = rot((1, 0, 0), cap) @ rot((0, 1, 0), -gir); s.D, s.px, s.U, s.y0, s.alt, s.fi = D, px, U, y0, alt or U, fi; s.W = int(U * px); s.H = int(s.alt * px); s.P = []; s.T = []; s.T2 = []; s.L = np.array(llum) / np.linalg.norm(llum); s.fan = []; s.halo = []
 
     # --- la maqueta
     def posa(s, nom, m, col, **o):
@@ -183,7 +184,7 @@ class Figura:
         for i, p in enumerate(s.P):
             m = p['m']; Q = s.cam(m.V); X, Y = s.pantalla(Q); Nc = m.N @ s.R.T; col = hexa(p['col']); K = np.broadcast_to(col, (len(Q), 3)) if m.C is None else m.C
             _ras(X, Y, Q[:, 2].copy(), Nc.copy(), m.F, np.ascontiguousarray(K), i + 1, zb, ib, N, C, bk)
-            if p['ombra'] and not p['emet']: VS.append(Q); FS.append(m.F + n0); n0 += len(Q)
+            if p['ombra'] and p['emet'] < 0.3: VS.append(Q); FS.append(m.F + n0); n0 += len(Q)
         V = np.vstack(VS); F = np.vstack(FS); M = ib > 0; s.ib, s.zb = ib, zb
         yy, xx = np.nonzero(M); z = zb[M]; k = s.D / (s.D - z); PP = np.stack([(xx + 0.5 - W / 2) / px / k, (s.y0 * px - yy - 0.5) / px / k, z], 1)
         n = N[M]; n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; n[n[:, 2] < 0] *= -1; id_ = ib[M]; c = C[M].copy(); back = bk[M]
@@ -195,11 +196,11 @@ class Figura:
         def tou(v, r):
             a = nd.gaussian_filter(im(v), r); b = nd.gaussian_filter(M.astype(float), r); return (a / np.maximum(b, 1e-3))[M]
         PN = PP + n * 0.12
-        ll = tou(ombra_dir(V, F, PN, s.L).astype(float), 0.05 * px); ll = 1 - (1 - ll) * at('omb', 1.0)
+        ll = tou(ombra_dir(V, F, PN, s.L, 14 * s.fi, 0.3 / s.fi ** 0.5).astype(float), 0.05 * px); ll = 1 - (1 - ll) * at('omb', 1.0)
         ao = np.zeros(len(PP)); ws = np.zeros(len(PP)); g = np.pi * (3 - 5 ** 0.5); Up = s.R @ np.array([0, 1.0, 0])
         for i in range(56):
             y = 1 - (i + 0.5) / 56 * 2; r = np.sqrt(1 - y * y); d = np.array([np.cos(g * i) * r, y, np.sin(g * i) * r]); w = np.maximum(n @ d, 0); q = w > 0
-            vis = ombra_dir(V, F, PN[q], d, 7, 0.4) * (0.45 if d @ Up < -0.1 else 1.0); ao[q] += w[q] * vis; ws += w
+            vis = ombra_dir(V, F, PN[q], d, 7 * s.fi, 0.4 / s.fi ** 0.5) * (0.45 if d @ Up < -0.1 else 1.0); ao[q] += w[q] * vis; ws += w
         ao = tou(ao / np.maximum(ws, 1e-6), 0.05 * px)
         # --- pintat
         t1 = (0.8 * brotxa(H, W, 62, 46, 6, 1) + 0.5 * brotxa(H, W, 24, 40, 9, 4))[M]; t2 = brotxa(H, W, 40, 60, 26, 2)[M]; t3 = brotxa(H, W, 58, 20, 2, 3)[M]
@@ -236,7 +237,7 @@ class Figura:
         # --- línies
         S_ = s.linies(ib, zb, N, M) + s.sobre(zb)
         X = lambda P: np.c_[(P[:, 0] - W / 2) / px, P[:, 1] / px - s.y0]
-        J = dict(U=s.U, y0=s.y0, linies=[dict(p=np.round(np.c_[X(q['P']), q['g']], 3).tolist(), w=round(float(q['w']), 3), t=q['t'], v=int(q['v']), **({'c': q['c']} if q.get('c') else {})) for q in S_], halos=[])
+        J = dict(U=s.U, H=s.alt, y0=s.y0, linies=[dict(p=np.round(np.c_[X(q['P']), q['g']], 3).tolist(), w=round(float(q['w']), 3), t=q['t'], v=int(q['v']), **{k: q[k] for k in 'ca' if q.get(k)}) for q in S_], halos=[])
         for h in s.halo: q = s.cam(np.array([h['p']], float)); x, y = s.pantalla(q); J['halos'].append([round(float(x[0] - W / 2) / px, 3), round(float(y[0]) / px - s.y0, 3), h['r'], h['col'], h['a']])
         json.dump(J, open(SORT + nom + '.json', 'w'))
         if not quiet: print(nom, 'cares', sum(len(p['m'].F) for p in s.P), 'línies', len(S_))
@@ -315,7 +316,7 @@ class Figura:
             tg = np.gradient(Q[:, :2], axis=0); tg /= np.maximum(np.hypot(*tg.T), 1e-9)[:, None]; nn = np.c_[tg[:, 1], -tg[:, 0]]
             q = (Q[:, :2] + nn * 4).astype(int); ok = (q[:, 0] >= 0) & (q[:, 1] >= 0) & (q[:, 0] < W) & (q[:, 1] < H); din = np.zeros(len(Q)); din[ok] = gi[q[ok, 1], q[ok, 0]] == fg; sg = 1 if din.mean() > 0.5 else -1
             nf = -nn * sg; pes = -(nf[:, 0] * ls[0] - nf[:, 1] * ls[1]); Q[:, 2] *= 1 + 0.3 * nd.gaussian_filter1d(pes, 3)
-            for R in talla(Q, v, px): out.append(dict(P=R[0][:, :2], g=R[0][:, 2], w=1.08 * p['w'], t=t, v=R[1], f=f))
+            for R in talla(Q, v, px): out.append(dict(P=R[0][:, :2], g=R[0][:, 2], w=1.08 * p['w'], t=t, v=R[1], f=f, c=p.get('tinta'), a=p.get('ta')))
         # plecs: valls marcades de la superfície
         for i, p in enumerate(s.P):
             if p['plec'] > 0: out += s.plecs(ib == i + 1, zb, N, p)
@@ -350,7 +351,7 @@ class Figura:
             lab, n = nd.label(vis)
             for k in range(1, n + 1):
                 q = lab == k
-                if q.sum() >= 4: out.append(dict(P=remostra(np.c_[x[q], y[q]], px * 0.12), g=np.ones(len(remostra(np.c_[x[q], y[q]], px * 0.12))), w=t['w'], t=4, v=False, c=t.get('c')))
+                if q.sum() >= 4: out.append(dict(P=remostra(np.c_[x[q], y[q]], px * 0.12), g=np.ones(len(remostra(np.c_[x[q], y[q]], px * 0.12))), w=t['w'], t=4, v=False, c=t.get('c'), a=t.get('a')))
         for t in s.T:
             P = remostra(t['P'], 0.12) if len(t['P']) > 1 else t['P']; Q = s.cam(P); x, y = s.pantalla(Q); xi, yi = np.clip(x.astype(int), 0, s.W - 1), np.clip(y.astype(int), 0, s.H - 1)
             vis = Q[:, 2] > zb[yi, xi] - t.get('marge', 0.35); vis = nd.binary_closing(np.r_[False, vis, False], iterations=3)[1:-1] | vis; lab, n = nd.label(vis)
@@ -358,7 +359,7 @@ class Figura:
                 q = lab == k
                 if q.sum() < 4: continue
                 R = remostra(np.c_[x[q], y[q], np.ones(q.sum())], px * 0.12)
-                if len(R) > 2: out.append(dict(P=R[:, :2], g=R[:, 2], w=t['w'], t=t.get('t', 4), v=False, c=t.get('c')))
+                if len(R) > 2: out.append(dict(P=R[:, :2], g=R[:, 2], w=t['w'], t=t.get('t', 4), v=False, c=t.get('c'), a=t.get('a')))
         return out
 
 

@@ -22,7 +22,7 @@ const llarg = (P) => P.reduce((t, p, i) => (i ? t + Math.hypot(p[0] - P[i - 1][0
 export function dibuixa(c, d, o = {}) {
   const g = o.gruix || 1;
   c.imageSmoothingQuality = 'high';
-  c.drawImage(d.im, -d.U / 2, -d.y0, d.U, d.U);
+  c.drawImage(d.im, -d.U / 2, -d.y0, d.U, d.H || d.U);
   const L = d.linies.map((l, i) => ({ ...l, i, m: l.p.reduce((t, p) => t + p[2], 0) / l.p.length }));
   // primer els plecs, després les juntes i al final el contorn
   L.sort((a, b) => (b.t > 2) - (a.t > 2) || b.t - a.t || a.i - b.i);
@@ -40,11 +40,11 @@ export function dibuixa(c, d, o = {}) {
     const w = l.w * g;
     if (w * l.m < 0.56) {
       // línia de dins: prima, de llapis tou, i repassada
-      vora(c, s, [P], w * 0.86, { pes: 0, color: l.c, a: 0.9, passa: l.v ? undefined : l.w * 0.2 });
+      vora(c, s, [P], w * 0.86, { pes: 0, color: l.c, a: l.a ?? 0.9, passa: l.v ? undefined : l.w * 0.2 });
       if (T > 1.6 && R() < 0.75) tret(c, corre(P, (R() < 0.5 ? -1 : 1) * (0.14 + R() * 0.12), R() * 0.35, 0.55 + R() * 0.45), 0.14, s + 3, { ini: 0.4, fi: 0.05, sec: 0, a: 0.42 });
       continue;
     }
-    vora(c, s, [P], w, { pes: 0, color: l.c, passa: l.v ? undefined : l.w * 0.2 });
+    vora(c, s, [P], w, { pes: 0, color: l.c, a: l.a, passa: l.v ? undefined : l.w * 0.2 });
     // el pinzell sec deixa pèls clars al llarg del traç, i algun de fosc a fora
     if (T > 2.5) for (let k = 0; k < 2 + T / 6; k++) {
       const a = R() * 0.7;
