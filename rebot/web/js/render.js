@@ -1114,7 +1114,7 @@ function suit(v, ctx, p, time) {
   drawSprite(ctx, 'armadura', x, y + p.r * 0.5 - hop, { res: v.res, scale: SPR, flip: p.face < 0, sx: 1 + sq, sy: 1 - sq, lean: jig, tint: PAL.bone, tintA: a.flash * 0.75 });
   for (let i = 0; i < p.top; i++) {
     const cx = x + (i - (p.top - 1) / 2) * 5.4;
-    const cy = y - 27;
+    const cy = y + p.r * 0.5 + 6; // sota els peus, com la vida dels enemics
     const full = i < p.hp;
     ctx.beginPath();
     ctx.moveTo(cx - 2, cy - 2.2);

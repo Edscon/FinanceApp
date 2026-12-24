@@ -47,7 +47,7 @@ module.exports = async (page, shot) => {
     await shot('76-mestria-reptes.jpg');
     await page.tap('.reptes .boto');
     await page.waitForTimeout(500);
-    must(await R(() => !document.querySelector('.reptes') && document.querySelectorAll('.carta.heroi').length === 6), 'en tornar s’ha de veure la llista d’herois');
+    must(await R(() => !document.querySelector('.reptes') && document.querySelectorAll('.carta.heroi').length === 8), 'en tornar s’ha de veure la llista d’herois');
   } else if (what === 'variant') {
     // Amb els tres reptes fets, la variant es pot triar; la targeta ho diu i la partida la porta
     await page.tap('.pestanya >> nth=0');

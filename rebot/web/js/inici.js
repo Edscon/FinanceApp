@@ -140,7 +140,7 @@ export function drawHome(v, g) {
   lantern(ctx, 139, G - 108, time, 1);
 
   // Els companys que ja tens esperen al fons, a la penombra
-  const seats = [[45, -13], [136, -14], [62, -22], [119, -22], [31, -20]];
+  const seats = [[45, -13], [136, -14], [62, -22], [119, -22], [31, -20], [150, -21], [18, -26]];
   save.heroes.filter((id) => id !== save.hero).slice(0, seats.length).forEach((id, i) => {
     const [x, dy] = seats[i];
     ctx.fillStyle = 'rgba(5,4,8,0.5)';

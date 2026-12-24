@@ -848,12 +848,6 @@ function onEvent(ev) {
       break;
     case 'crumble':
       v.anim.delete(ev.id);
-      if (ev.px != null) {
-        // Plantada damunt d'un forat: hi cau sencera
-        FX.ghost(fx, 'armadura', ev.x, ev.y + 3, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
-        FX.dust(fx, ev.px, ev.py, 8, '#6f6b78', 30);
-        break;
-      }
       FX.chips(fx, ev.x, ev.y - 6, 14, PAL.steel, 130);
       FX.chips(fx, ev.x, ev.y - 4, 6, '#6d5a48', 90);
       FX.dust(fx, ev.x, ev.y, 12, '#8f8b96', 50);

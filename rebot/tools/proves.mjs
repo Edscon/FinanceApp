@@ -16,7 +16,7 @@ import * as COFRES from '../web/js/cofres.js';
 import { SPRITES, hasPortrait } from '../web/js/art.js';
 import { RELICS, RELIC, FUSIONS, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
 import { hasIcon } from '../web/js/icons.js';
-import { heroDmg, heal, shift, scalding, OPEN } from '../web/js/sim.js';
+import { heroDmg, heal, shift, scalding, mult, OPEN } from '../web/js/sim.js';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
 const shoot = (s, ang, p = 1) => {
@@ -1669,6 +1669,195 @@ test('el Pescallunes estira els enemics cap a ell; els pesants, menys', () => {
   assert.ok(s.events.some((e) => e.t === 'fall'), 'la rata ha de caure al forat');
 });
 
+test('l’Escuder salta de l’armadura i la deixa plantada: els enemics hi van i l’ataquen a ella', () => {
+  const mk = (o, enemies, more = {}) => room({ hero: { type: 'escuder', ...o }, enemies, ...more });
+  const fly = (s, n) => {
+    for (let i = 0; i < n && s.phase === 'flight'; i++) step(s, DT);
+  };
+  const suitOf = (s) => s.props.find((p) => p.id === s.suit);
+  // Surt cap on toca; l'armadura es queda on era i ell, sense, és més petit i més ràpid, però pica més fluix
+  let s = mk({}, [{ type: 'rata', x: 150, y: 60, hp: 500 }]);
+  launch(s, UP, 0.6);
+  const [r0, v0, d0] = [s.hero.r, s.hero.speed, heroDmg(s, s.enemies[0])];
+  fly(s, 12);
+  const at = [s.hero.x, s.hero.y];
+  assert.equal(skill(s, 20, 280), true);
+  let suit = suitOf(s);
+  assert.deepEqual([suit.type, suit.x, suit.y, suit.hp], ['armadura', ...at, HEROES.escuder.hold]);
+  assert.ok(s.hero.bare && s.hero.r < r0 && s.hero.speed > v0 && heroDmg(s, s.enemies[0]) < d0, 'sense l’armadura: més petit, més ràpid i més fluix');
+  assert.ok(s.hero.vx < 0 && s.hero.vy > 0, 'surt cap al punt tocat');
+  assert.equal(skill(s, 20, 20), false, 'un salt per llançament');
+  // La rata va cap a l'armadura; amb la variant, cap a l'heroi
+  for (const alt of [false, true]) {
+    s = mk({ alt }, [{ type: 'rata', x: 100, y: 60, hp: 500 }], { start: [50, 200] });
+    launch(s, UP, 0.4);
+    fly(s, 12);
+    skill(s, 175, 270);
+    while (s.phase === 'flight') step(s, DT);
+    s.hero.x = 165;
+    s.hero.y = 230;
+    const e = s.enemies[0];
+    const [x0, y0] = [e.x, e.y];
+    suit = suitOf(s);
+    const way = (o) => {
+      const [ax, ay, bx, by] = [e.x - x0, e.y - y0, o.x - x0, o.y - y0];
+      return (ax * bx + ay * by) / Math.hypot(ax, ay) / Math.hypot(bx, by);
+    };
+    settle(s);
+    assert.ok(Math.hypot(e.x - x0, e.y - y0) > 5, 'la rata s’ha de moure');
+    const [w1, w2] = [way(alt ? s.hero : suit), way(alt ? suit : s.hero)];
+    assert.ok(w1 > 0.93 && w1 > w2 + 0.05, `${alt ? 'variant' : 'normal'}: va cap ${alt ? 'a l’heroi' : 'a l’armadura'} (${w1.toFixed(2)} / ${w2.toFixed(2)})`);
+  }
+  // Aguanta dos cops i cau; l'heroi no rep mal i, acabat el torn, la torna a portar
+  s = mk({}, [{ type: 'rata', x: 84, y: 150, hp: 500 }]);
+  s.rec = true;
+  launch(s, UP, 0.12);
+  fly(s, 3);
+  skill(s, 10, 250);
+  settle(s);
+  const hp = s.hero.hp;
+  for (let i = 0; i < 6 && s.hero.bare; i++) {
+    s.hero.x = 20;
+    s.hero.y = 270;
+    shoot(s, Math.PI / 2, 0.12);
+  }
+  const L = types(s);
+  assert.equal(L.filter((t) => t === 'clank').length, HEROES.escuder.hold, 'dos cops');
+  assert.equal(L.filter((t) => t === 'crumble').length, 1);
+  assert.deepEqual([s.hero.bare, s.suit, s.hero.hp, s.hero.r], [false, 0, hp, r0]);
+  assert.equal(s.events.find((e) => e.t === 'wear').how, 'cau');
+  // Si s'hi atura al davant, l'atac li fa mal a ell i no a l'armadura
+  assert.equal(L.includes('hurt'), false);
+  // La recupera passant-hi per sobre: surt amb embranzida i compta com un rebot
+  s = mk({}, [{ type: 'bolet', x: 20, y: 30, hp: 500 }]);
+  launch(s, UP, 0.5);
+  fly(s, 20);
+  skill(s, 10, 250);
+  settle(s);
+  suit = suitOf(s);
+  s.events.length = 0;
+  launch(s, Math.atan2(suit.y - s.hero.y, suit.x - s.hero.x), 0.5);
+  while (s.phase === 'flight' && s.hero.bare) step(s, DT);
+  assert.equal(s.events.find((e) => e.t === 'wear').how, 'vol');
+  assert.ok(!s.hero.bare && s.shot.rebots === 1 && Math.hypot(s.hero.vx, s.hero.vy) > 200, 'torna a ser a dins');
+  assert.equal(skill(s, 20, 20), true, 'i en pot tornar a saltar');
+  // Amb la sala neta la torna a portar tot seguit
+  s = mk({}, [{ type: 'rata', x: 30, y: 236, hp: 1 }]);
+  launch(s, UP, 0.5);
+  fly(s, 10);
+  skill(s, 10, 250);
+  settle(s);
+  assert.deepEqual([s.phase, s.hero.bare, s.suit], ['clear', false, 0]);
+  assert.equal(s.events.find((e) => e.t === 'wear').how, 'net');
+  // Rang 1: aguanta tres cops. Rang 2: colpeja en plantar-se i en recuperar-la. Rang 3: en caure, atordeix
+  const slam = (rank) => {
+    const q = mk({ rank }, [{ type: 'bolet', x: 104, y: 196, hp: 500 }]);
+    launch(q, UP, 0.2);
+    step(q, DT);
+    skill(q, 20, 285);
+    return { hold: suitOf(q).hp, lost: 500 - q.enemies[0].hp };
+  };
+  assert.deepEqual([slam(0), slam(1), slam(2)], [{ hold: 2, lost: 0 }, { hold: 3, lost: 0 }, { hold: 3, lost: Math.round(HEROES.escuder.atk * 0.5) }]);
+  for (const rank of [2, 3]) {
+    s = mk({ rank }, [{ type: 'rata', x: 84, y: 150, hp: 5000 }]);
+    s.rec = true;
+    launch(s, UP, 0.12);
+    fly(s, 3);
+    skill(s, 10, 250);
+    settle(s);
+    for (let i = 0; i < 9 && !types(s).includes('crumble'); i++) {
+      s.hero.x = 20;
+      s.hero.y = 270;
+      launch(s, Math.PI / 2, 0.12);
+      while (s.phase === 'flight') step(s, DT);
+      while (s.phase === 'enemy' && !types(s).includes('crumble')) step(s, DT);
+    }
+    assert.ok(types(s).includes('crumble'));
+    assert.equal(s.enemies[0].stun > 0, rank === 3, `rang ${rank}: ${rank === 3 ? 'atordeix' : 'no atordeix'}`);
+  }
+  // Armadura encantada (variant): camina cap a l'enemic més proper i, si hi arriba, el colpeja
+  s = mk({ alt: true }, [{ type: 'bolet', x: 80, y: 138, hp: 500 }]);
+  s.rec = true;
+  launch(s, UP, 0.12);
+  fly(s, 3);
+  skill(s, 10, 250);
+  suit = suitOf(s);
+  const y1 = suit.y;
+  while (s.phase === 'flight') step(s, DT);
+  const m = s.events.find((e) => e.t === 'march');
+  assert.ok(m && suit.y < y1 - 20 && m.hit === true, `ha de caminar i colpejar: ${JSON.stringify(m)}`);
+  const want = HEROES.escuder.atk * HEROES.escuder.alt.part * mult(s.shot.rebots, 0);
+  assert.equal(500 - s.enemies[0].hp, Math.round(want), 'la força compta els rebots');
+});
+
+test('el Carter envia una carta que travessa tothom, es clava a la paret i, quan ell s’atura, torna i torna a picar', () => {
+  const mk = (o, enemies, more = {}) => room({ hero: { type: 'carter', ...o }, enemies, ...more });
+  const two = () => [{ type: 'bolet', x: 80, y: 120, hp: 500 }, { type: 'bolet', x: 80, y: 70, hp: 500 }];
+  const base = HEROES.carter;
+  const lost = (s) => s.enemies.map((e) => 500 - e.hp);
+  // Llança cap a la dreta i envia la carta amunt: pica els dos de la filera i es clava a la paret
+  let s = mk({}, two());
+  s.rec = true;
+  launch(s, 0, 0.12);
+  step(s, DT);
+  assert.equal(skill(s, s.hero.x, 20), true);
+  assert.equal(skill(s, s.hero.x, 20), false, 'una carta per llançament');
+  for (let i = 0; i < 400 && s.shot.mail[0].st === 'out'; i++) step(s, DT);
+  assert.equal(s.shot.mail[0].st, 'stuck');
+  assert.ok(s.shot.mail[0].y < 8 || s.phase !== 'flight', 'clavada a la paret de dalt');
+  const one = Math.round(base.atk * base.letter);
+  assert.deepEqual(lost(s), [one, one], 'travessa tots dos enemics');
+  // En aturar-se, la carta torna a les seves mans i pica altre cop
+  while (s.phase === 'flight' && !types(s).includes('recall')) step(s, DT);
+  s.hero.x = 80; // al davant de la filera
+  while (s.phase === 'flight') step(s, DT);
+  assert.ok(types(s).includes('recall'));
+  const p = s.events.find((e) => e.t === 'posted');
+  assert.ok(p && p.n === 2 && p.both === 2, `la carta ha de tornar havent tocat els dos: ${JSON.stringify(p)}`);
+  assert.deepEqual(lost(s), [one * 2, one * 2]);
+  assert.equal(s.shot.mail.length, 0);
+  // Una gerra al mig es trenca; una pedra l'atura i s'hi clava
+  s = mk({}, [{ type: 'bolet', x: 80, y: 60, hp: 500 }], { props: [{ type: 'gerra', x: 80, y: 150 }, { type: 'roca', x: 80, y: 100 }] });
+  s.rec = true;
+  launch(s, 0, 0.12);
+  step(s, DT);
+  skill(s, 80, 20);
+  for (let i = 0; i < 400 && s.shot.mail[0]?.st === 'out'; i++) step(s, DT);
+  assert.ok(s.events.some((e) => e.t === 'smash' && e.type === 'gerra'), 'trenca la gerra');
+  assert.ok(s.shot.mail[0].y > 95, 'es clava a la pedra');
+  assert.equal(s.enemies[0].hp, 500, 'la pedra tapa l’enemic');
+  // Rangs: més força, dues cartes, i al 3 atordeixen quan tornen
+  const send = (rank, n = 1) => {
+    const q = mk({ rank }, [{ type: 'rata', x: 80, y: 120, hp: 5000 }]);
+    q.rec = true;
+    launch(q, 0, 0.12);
+    step(q, DT);
+    let k = 0;
+    for (let i = 0; i < n; i++) if (skill(q, q.hero.x, 20)) k++;
+    for (let i = 0; i < 400 && q.phase === 'flight' && !types(q).includes('recall'); i++) step(q, DT);
+    const go = 5000 - q.enemies[0].hp;
+    q.hero.x = 80; // al davant de la rata
+    while (q.phase === 'flight') step(q, DT);
+    return { k, go, stun: q.enemies[0].stun };
+  };
+  const ranks = base.ranks;
+  assert.deepEqual(send(1), { k: 1, go: Math.round(base.atk * ranks[0].letter), stun: 0 });
+  assert.deepEqual(send(2, 3), { k: 2, go: 2 * Math.round(base.atk * ranks[1].letter), stun: 0 });
+  const r3 = send(3, 3);
+  assert.ok(r3.k === 2 && r3.go === 2 * Math.round(base.atk * ranks[2].letter) && r3.stun > 0, `rang 3: ${JSON.stringify(r3)}`);
+  // Correu urgent (variant): no torna, rebota i pot tornar a picar el mateix enemic
+  s = mk({ alt: true }, [{ type: 'bolet', x: 80, y: 120, hp: 500 }]);
+  s.rec = true;
+  launch(s, 0, 0.9);
+  step(s, DT);
+  skill(s, s.hero.x, 20);
+  while (s.phase === 'flight') step(s, DT);
+  assert.ok(s.events.filter((e) => e.t === 'pinned' && e.alt).length >= 2, 'ha de rebotar');
+  assert.equal(types(s).includes('recall'), false, 'no torna');
+  const hits = s.events.filter((e) => e.t === 'hit' && e.src === 'carta');
+  assert.ok(hits.length >= 2 && hits[0].dmg < one, `pica més d’un cop i amb menys força: ${hits.map((e) => e.dmg)}`);
+});
+
 test('cada heroi té el seu dibuix, la seva forma de bola i el seu retrat', () => {
   for (const id of META.HERO_IDS) {
     const h = HEROES[id];
@@ -1831,6 +2020,21 @@ test('els reptes de cada heroi compten el que fa i obren la variant', () => {
   MESTRIA.enterRoom(run);
   assert.equal(say([{ t: 'clear' }]), -1, 'una sala sense enemics no compta');
   assert.deepEqual(run.trk.add, [1, 1, 1]);
+  // Escuder: cops que para l'armadura, morts sense portar-la i recuperar-la al vol
+  const home = run;
+  run = RUN.newRun(1, 'escuder');
+  MESTRIA.enterRoom(run);
+  const bare = { enemies: [], hero: { bare: true } };
+  say([{ t: 'launch' }, { t: 'skill', kind: 'salt', out: true }, { t: 'kill', src: 'hero' }, { t: 'land', rebots: 0 }, { t: 'clank' }, { t: 'clank' }], [0, 0, 0], bare);
+  say([{ t: 'launch' }, { t: 'wear', how: 'vol' }, { t: 'kill', src: 'hero' }, { t: 'land', rebots: 1 }, { t: 'wear', how: 'net' }, { t: 'clear' }], [0, 0, 0], { enemies: [], hero: { bare: false } });
+  assert.deepEqual(run.trk.add, [2, 1, 1]);
+  // Carter: el mateix enemic en anar i en tornar, tres enemics amb una carta i morts amb les cartes
+  run = RUN.newRun(1, 'carter');
+  MESTRIA.enterRoom(run);
+  say([{ t: 'launch' }, { t: 'skill', kind: 'carta' }, { t: 'kill', src: 'carta' }, { t: 'posted', n: 3, both: 2 }, { t: 'land', rebots: 0 }]);
+  say([{ t: 'launch' }, { t: 'skill', kind: 'carta' }, { t: 'kill', src: 'hero' }, { t: 'posted', n: 2, both: 0 }, { t: 'land', rebots: 0 }]);
+  assert.deepEqual(run.trk.add, [2, 1, 1]);
+  run = home;
   // En arribar a la xifra, avisa de quin repte s'ha completat
   MESTRIA.enterRoom(run);
   assert.equal(say([{ t: 'launch' }, { t: 'kill', src: 'hero' }, { t: 'land', rebots: 0 }, { t: 'clear' }], [8, 0, 0]), 0);

@@ -352,11 +352,6 @@ function plant(s, k) {
   h.bare = true;
   applyMods(s, s.mods);
   emit(s, { t: 'plant', id: p.id, x: p.x, y: p.y });
-  // Plantada damunt d'un forat, hi cau (i la recupera el torn següent)
-  const pit = s.pits.find((q) => inPit(q, p.x, p.y, 0.85));
-  if (!pit) return;
-  p.alive = false;
-  emit(s, { t: 'crumble', id: p.id, x: p.x, y: p.y, face: p.face, r: 0, px: pit.x, py: pit.y });
 }
 
 // Torna a portar l'armadura. `how`: 'vol' (hi ha passat per sobre), 'cau' (li havien tombat) o 'net' (la sala és neta)

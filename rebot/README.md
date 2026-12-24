@@ -135,11 +135,15 @@ Els **idiomes** (`web/js/i18n.js`) són tres: català, castellà i anglès. El t
 
 L'**accessibilitat** (`web/js/acces.js`) té tres ajustos: mida del text (normal, gran i molt gran), colors per a daltònics (avisos en ambre i blau, amb el ratllat més marcat, i punts a les rareses) i menys moviment. Per provar-los: `?text=2&daltonic=1&calma=1`.
 
-Hi ha sis herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura) i Pescallunes (estira els enemics cap a ell). Per afegir-ne un cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, dret i fet una bola, a `art/maquetes`; `tools/proves.mjs` comprova que no hi falti res.
+Hi ha vuit herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura), Pescallunes (estira els enemics cap a ell), Escuder (salta de l'armadura i la deixa plantada: els enemics l'ataquen a ella) i Carter (envia una carta que va i torna).
+
+L'**armadura** de l'Escuder és un objecte de la sala (`s.suit`): mentre és dreta, els enemics decideixen com si l'heroi fos allà (`fooled` a `web/js/sim.js`), aguanta uns quants cops (`clank`) i l'Escuder la recupera passant-hi per sobre, quan cau o quan la sala és neta (`wear`). Les **cartes** del Carter (`s.shot.mail`) les mou `post`: travessen els enemics, es claven a la paret i tornen quan ell s'atura (`recall`).
+
+Per afegir un heroi cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, dret i fet una bola, a `art/maquetes`; `tools/proves.mjs` comprova que no hi falti res.
 
 Cada heroi té un nivell propi, de l'1 al 10, que es paga amb **vidres** (`PRICE` a `web/js/herois.js`). Els vidres no tenen res a veure amb les espurnes de les millores: en deixen els enemics d'elit i els campions (un cada un), els caps (quatre), els cofres, les missions i el regal del dia. Els **cofres** (fusta, ferro i or) es guanyen vencent caps, partides i missions, i el d'or porta una relíquia per començar la partida següent. No es pot comprar res amb diners. Els nivells donen atac, un cor, tres rangs de la seva habilitat i dos avantatges propis. Les millores del campament són a part i valen per a tots els herois.
 
-Cada heroi té també tres reptes de mestria, pensats per a la seva habilitat (`REPTES` a `web/js/mestria.js`). L'avenç es compta a partir dels fets del combat i es desa en acabar la partida. Amb els tres reptes fets s'obre una variant de l'habilitat (`alt` a la fitxa de l'heroi, a `web/js/data.js`), que es tria a la targeta de l'heroi: Clavada carregada, Gir fantasma, Mitja volta, Rèplica, Guspira i Reflux.
+Cada heroi té també tres reptes de mestria, pensats per a la seva habilitat (`REPTES` a `web/js/mestria.js`). L'avenç es compta a partir dels fets del combat i es desa en acabar la partida. Amb els tres reptes fets s'obre una variant de l'habilitat (`alt` a la fitxa de l'heroi, a `web/js/data.js`), que es tria a la targeta de l'heroi: Clavada carregada, Gir fantasma, Mitja volta, Rèplica, Guspira, Reflux, Armadura encantada i Correu urgent.
 
 Els bots trien el millor d'uns quants llançaments provats sobre una còpia de la sala, i això els fa més precisos que una persona: els percentatges serveixen per comparar, no per predir què farà cada jugador.
 

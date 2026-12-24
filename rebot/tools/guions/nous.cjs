@@ -1,8 +1,7 @@
-// Captures i comprovacions dels dos herois nous: el Cremallot (flames que esclaten) i el Pescallunes (estrebada).
+// Captures i comprovacions del Cremallot (flames que esclaten), el Pescallunes (estrebada) i la compra d'un heroi.
 // Ús (una captura per crida, segons el paràmetre `captura`):
 //   node tools/play.cjs tools/guions/nous.cjs "captura=metxa&heroi=cremallot&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/nous.cjs "captura=estrebada&heroi=pescallunes&seed=7&pas=3&sala=hard" 360 760 2
-//   node tools/play.cjs tools/guions/nous.cjs "captura=sis&herois=tots&heroi=cremallot" 360 760 2
 //   node tools/play.cjs tools/guions/nous.cjs "captura=compra&espurnes=400" 360 760 2
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
@@ -71,33 +70,6 @@ module.exports = async (page, shot) => {
     must(a.type === 'pescallunes' && a.ok && a.pulled >= 1 && a.kept, `l’estrebada no ha estirat ningú: ${JSON.stringify(a)}`);
     await page.waitForTimeout(120);
     await shot('70-pescallunes-estrebada.jpg');
-  } else if (what === 'sis') {
-    // Amb tots els herois oberts: cinc companys al campament i sis targetes, cadascuna amb el seu retrat
-    const camp = await R(() => ({ amics: window.rebot.save.heroes.filter((id) => id !== window.rebot.save.hero), heroi: window.rebot.g.s.hero.type, total: window.rebot.META.HERO_IDS.length }));
-    console.log(JSON.stringify(camp));
-    must(camp.total === 6 && camp.amics.length === 5 && camp.heroi === 'cremallot' && camp.amics.includes('pescallunes'), `campament incorrecte: ${JSON.stringify(camp)}`);
-    await shot('72-campament-sis.jpg');
-    await page.tap('.pestanya >> nth=0');
-    await page.waitForTimeout(700);
-    const a = await R(() => [...document.querySelectorAll('.carta.heroi')].map((c) => ({
-      nom: c.querySelector('.nom').textContent,
-      habilitat: c.querySelector('.habilitat b').textContent,
-      retrat: (() => {
-        const cv = c.querySelector('.retrat .pintura');
-        if (!cv || !cv.width) return 0;
-        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-        let n = 0;
-        for (let i = 0; i < d.length; i += 16) if (d[i] + d[i + 1] + d[i + 2] > 240) n++;
-        return Math.round((n / (d.length / 16)) * 100);
-      })(),
-    })));
-    console.log(JSON.stringify(a));
-    const by = Object.fromEntries(a.map((x) => [x.nom, x]));
-    must(a.length === 6 && by.Cremallot && by.Cremallot.habilitat === 'Metxa' && by.Pescallunes && by.Pescallunes.habilitat === 'Estrebada', `falten herois: ${JSON.stringify(a)}`);
-    must(a.every((x) => x.retrat >= 5), `hi ha algun retrat buit: ${JSON.stringify(a.map((x) => [x.nom, x.retrat]))}`);
-    await R(() => document.querySelector('.carta.heroi:last-child').scrollIntoView({ block: 'end' }));
-    await page.waitForTimeout(300);
-    await shot('71-herois-nous.jpg');
   } else if (what === 'compra') {
     // Amb 400 espurnes es pot comprar el Cremallot (350) però no el Pescallunes (450)
     await page.tap('.pestanya >> nth=0');
