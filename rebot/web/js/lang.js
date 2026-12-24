@@ -473,6 +473,7 @@ export const TEXTS = {
   'Colla completa': ['Cuadrilla completa', 'Full crew'],
   'Tingues tots els herois.': ['Ten todos los héroes.', 'Own every hero.'],
   'Mestre d’ofici': ['Maestro de oficio', 'Master of the craft'],
+  'Puja un heroi al nivell 10.': ['Sube un héroe al nivel 10.', 'Raise a hero to level 10.'],
   'Bon lloc': ['Buen sitio', 'Good spot'],
   'Neteja 10 sales sense rebre mal.': ['Limpia 10 salas sin recibir daño.', 'Clear 10 rooms without taking damage.'],
   'A tocar': ['De cerca', 'Up close'],
