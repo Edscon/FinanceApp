@@ -39,7 +39,7 @@ OBJECTES = dict(
     roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68, roca_hort=.7, roca_pont=.7, roca_preso=.7,
     columna=.66, mur=.6, mur_dret=.6, cristall=.76, gerra=.68, carbassa=.76, carbassa_tocada=.76, runa=.6, bronze=.66, bota=.7, bolet_salt=.76, drusa=.76,
     fanal=.66, fanal_ences=.66, foguera=.8, altar=.72, altar_usat=.72, font=.72, font_seca=.72, pes=.7, pes_avall=.7,
-    esquerda=.68, esquerda_tocada=.68, mercader=.84, armadura=1, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
+    esquerda=.68, esquerda_tocada=.68, mercader=.84, erico=.98, casera=.88, fornal=.9, taula_te=.62, llit=.86, carbo=.66, armadura=1, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
     barrots=.6, barrots_baix=.6, barrots_dret=.6, barrots_dret_baix=.6, gabia=.7,
     cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()

@@ -20,7 +20,8 @@ pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tal
 ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa emboscada vidre rabia avar plom rellotge corona eco tempesta cega
 m_vida m_forca m_estalvis m_sort m_ull m_repos m_collita m_ale m_regateig m_butxaca
 nav_herois nav_millores missions regal mapes modes records fites jugar llibre check lock gear fletxa_d pause
-constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra'''.split()
+constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra
+trobada a_espasa a_fletxa a_daga a_maca palla llit cambra'''.split()
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 

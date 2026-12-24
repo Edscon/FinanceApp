@@ -162,15 +162,15 @@ class Figura:
 
     def raya(s, P, w=0.32, de=None, **o):
         """Línia dibuixada sobre la superfície (costures, esquerdes, ossos de la mà)."""
-        s.T.append(dict(P=np.asarray(P, float), w=w, de=de, **o))
+        s.T.append(dict(P=np.asarray(P, float), w=w, de=de, darrere=len(s.P), **o))   # `darrere`: quantes peces hi havia, per saber de quina és
 
     def tinta(s, P, w=0.3, de=None, **o):
         """Línia en coordenades del dibuix (x, y amb y negativa cap amunt), retallada a les peces `de`."""
         s.T2.append(dict(P=P, w=w, de=de, **o))
 
-    def fanal(s, p, col, f=1.0, r=9.0): s.fan.append(dict(p=np.asarray(p, float), col=col, f=f, r=r))
+    def fanal(s, p, col, f=1.0, r=9.0): s.fan.append(dict(p=np.asarray(p, float), col=col, f=f, r=r, darrere=len(s.P)))
 
-    def glow(s, p, r, col, a): s.halo.append(dict(p=p, r=r, col=col, a=a))
+    def glow(s, p, r, col, a): s.halo.append(dict(p=p, r=r, col=col, a=a, darrere=len(s.P)))
 
     # --- càmera
     def cam(s, V): return np.asarray(V, float) @ s.R.T
