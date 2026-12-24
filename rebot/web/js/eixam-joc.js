@@ -42,7 +42,7 @@ export function inicia(o) {
   E = {
     v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
     xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [],
-    avis: null, cua: [], pista: '', fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
+    avis: null, cua: [], pista: '', enemic: null, assenyalat: 0, fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
     ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, flor: {} },
     tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
     forts: [],
@@ -84,7 +84,7 @@ export function remida() {
   E.s.view = [E.w, E.h];
 }
 
-// Proves: ?mode=eixam&fanals=3&temps=200&arts=orbes:3,tall:2&fusio=fil&cap=si&nivell=5&lloc=cementiri
+// Proves: ?mode=eixam&nit=panta&fanals=3&temps=200&morts=400&arts=orbes:3,tall:2&fusio=fil&cap=si&nivell=5&lloc=canyar
 function prova(q) {
   const { s } = E;
   if (q.get('arts')) {
@@ -102,6 +102,7 @@ function prova(q) {
   if (q.get('nivell')) while (s.level < +q.get('nivell')) s.need = X.needOf(++s.level);
   if (q.get('cap')) X.avanca(s, FANALS), (s.clock.boss = 1);
   if (q.get('hp')) s.hero.hp = +q.get('hp');
+  if (q.get('morts')) s.kills = +q.get('morts');
   if (LLOCS[s.nit].barris[q.get('lloc')]) X.porta(s, q.get('lloc')), (E.cam.x = s.hero.x), (E.cam.y = s.hero.y);
 }
 
@@ -635,10 +636,40 @@ function panells() {
   }
 }
 
-// Les primeres nits, quatre indicacions a mesura que calen
+// El que surt escrit a baix: les primeres nits, com es juga; i sempre, el que cal saber d'un enemic que no s'havia vist mai
 function pista() {
+  const { s } = E;
+  E.assenyalat = 0;
+  if (s.phase !== 'joc' || s.boss) return '';
+  const p = E.save.stats.nits > 1 ? '' : primeres();
+  if (p) return p;
+  const q = pistaEnemic();
+  if (q) E.assenyalat = E.enemic.id;
+  return q;
+}
+
+// La primera vegada que es veu de prop un enemic que té el seu què, una línia ho explica (una vegada per partida desada).
+// Mentre es llegeix, l'enemic de qui parla porta un cercle (E.assenyalat).
+function pistaEnemic() {
+  const { s } = E;
+  const P = E.save.pistes || (E.save.pistes = {});
+  const dins = (e, m) => !e.dead && Math.abs(e.x - s.hero.x) < s.view[0] - m && Math.abs(e.y - s.hero.y) < s.view[1] - m;
+  let q = E.enemic;
+  if (q && (q.t += 1 / 60) > 6.5) q = E.enemic = null;
+  if (!q) {
+    const e = s.foes.find((f) => FOES[f.type].pista && !P[f.type] && dins(f, 14));
+    if (!e) return '';
+    P[e.type] = 1;
+    q = E.enemic = { type: e.type, id: e.id, t: 0 };
+  }
+  // Si aquell ja no hi és, n'assenyala un altre de la mateixa mena
+  if (!s.foes.some((f) => f.id === q.id && !f.dead)) q.id = (s.foes.find((f) => f.type === q.type && dins(f, 0)) || { id: 0 }).id;
+  return FOES[q.type].pista;
+}
+
+// Les primeres nits, quatre indicacions a mesura que calen
+function primeres() {
   const { s, apres } = E;
-  if (s.phase !== 'joc' || s.boss || E.save.stats.nits > 1) return '';
   if (s.hero.walk) apres.camina += 1 / 60;
   if (apres.camina < 0.6) return s.t > 0.6 ? 'Arrossega el dit per caminar' : '';
   if (apres.fuets < 1) return s.load > 0.7 ? 'Ara deixa anar el dit:\nels artefactes s’enrosquen i piquen fort' : '';

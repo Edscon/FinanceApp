@@ -688,6 +688,19 @@ function enemic(E, e) {
   }
   if (e.daze > 0 && !ACC.calm) lean += Math.sin(time * 6.5) * 0.05;
   if (e.shut > 0 && !ACC.calm) sx *= 1 + Math.sin(time * 31) * 0.012;
+  if (E.assenyalat === e.id && E.pista && !E.avis) {
+    // L'enemic de qui parla la pista de baix
+    const k = ACC.calm ? 0.5 : 0.5 + 0.5 * Math.sin(time * 6);
+    const r = e.r * (d.scale || 1) + 5 + k * 1.5;
+    ctx.save();
+    ctx.strokeStyle = withAlpha(PAL.bone, 0.5 + 0.35 * k);
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([3, 2.4]);
+    ctx.beginPath();
+    ctx.ellipse(e.x, e.y - 1, r, r * 0.62, 0, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
   if (e.st === 'corre' && d.ai === 'pica') PZ.estela(ctx, e.x, y - 9, e.an, 20, 2.2, '#ff7a6a', 0.7, e.id, { llum: true, tinta: 0.3, clar: '#ffe2d6' });
   if (e.flash > 0) {
     drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx: sx * 1.06, sy: sy * 0.96, lean, tint: '#ffffff', tintA: (e.flash / 0.12) * (e.boss || d.elit ? 0.4 : 0.7), outline: d.elit ? PAL.gold : null });
@@ -1480,14 +1493,18 @@ function marcador(E) {
   fletxes(E);
   if (E.avis && !E.obert) cartell(E, E.avis);
   if (E.pista && !E.avis) {
-    ctx.font = `600 ${14 * u * ACC.text}px "Rebot Text", sans-serif`;
+    const L = tr(E.pista).split('\n');
+    // Amb la lletra grossa o en un idioma de paraules llargues, s'encongeix fins que hi cap
+    const mida = 14 * u * ACC.text;
+    ctx.font = `600 ${mida}px "Rebot Text", sans-serif`;
+    const ample = Math.max(...L.map((t) => ctx.measureText(t).width));
+    if (ample > W - 18 * u) ctx.font = `600 ${(mida * (W - 18 * u)) / ample}px "Rebot Text", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 4 * u;
     ctx.strokeStyle = 'rgba(11,10,13,0.85)';
     ctx.globalAlpha = 0.8 + 0.2 * Math.sin(time * 3);
-    const L = tr(E.pista).split('\n');
     L.forEach((t, i) => {
       const y = cv.height - (86 - i * 19) * u;
       ctx.strokeText(t, W / 2, y);
@@ -1721,7 +1738,7 @@ export function pinta(E) {
 // Els dibuixos que farà servir la nit, per tenir-los a punt abans de començar
 export function dibuixos(hero, nit = 'cementiri') {
   const L = [LLOCS[nit].fons, 'icones', 'fanal', 'fanal_ences', 'gerra', 'cofre_or', 'orbe', 'toll_cera', 'foc1', 'foc2', 'foc3', 'campana2', 'campana2_a', 'flor2', 'flor2_a', 'flor2_tancada', 'teranyina', ...Object.keys(COSES), ...Object.values(RUNES), ...Object.values(LLOCS[nit].barris).flatMap((b) => b.terra)];
-  for (const d of Object.values(FOES)) L.push(d.sprite, `${d.sprite}_a`);
+  for (const d of Object.values(FOES)) L.push(d.sprite, `${d.sprite}_a`, ...(d.nu ? [d.nu] : []));
   const h = HEROES[hero].sprite;
   L.push(h, `${h}_a`, `${h}_f`);
   return [...new Set(L)].filter((n) => n === 'icones' || n.startsWith('camp') || n.startsWith('terra_') || SPRITES[n]);

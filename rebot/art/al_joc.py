@@ -18,7 +18,7 @@ TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-art.js')
 # Mida de cada dibuix: unitats del joc per cada unitat de la maqueta
 ENEMICS = dict(
     rata=.94, ratpenat=.88, ull=.95, llot=.95, calavera=.92, banyut=1.02, guardia=.97, taut=.97, enterramorts=1.02,
-    gripau=1.06, bolet=1, cargol=1, mosquit=.94, trito=1, aranya=1.05,
+    gripau=1.06, bolet=1, cargol=1, cargol_nu=1, mosquit=.94, trito=1, aranya=1.05,
     bomba=.97, espinos=1.02, espinos_fora=1.02, caliu=.94, follet=.9, braser=.96,
     mirall=1.02, mirall_baix=1.02, prisma=1, reflex=.92, diapaso=1,
     corda=.94, cucut=.96, cucut_fora=.96, engranatge=.96, sorra=.94, pendol=1,
@@ -52,6 +52,10 @@ OBJECTES = dict(
 NIT = dict(
     nit_tomba1=.92, nit_tomba2=.88, nit_creu1=.95, nit_creu2=.9, nit_angel=1.05, nit_arbre1=1.25, nit_arbre2=1, nit_tanca1=.88, nit_tanca2=.88, nit_tanca3=.88,
     nit_sarcofag=.95, nit_espelmes=.8, nit_senyal=.95, nit_llances=.9, nit_pante=1.1, nit_arc=1.1, nit_pou=1, nit_carro=1, nit_gabia=1.05, nit_runes=.9, nit_estelles=.9)
+# El Pantà de L'Eixam (fig_panta.py)
+PANTA = dict(
+    panta_canyes=1, panta_nansa=.95, panta_pal=1, panta_passera=1.05, panta_barca=1.2, panta_cabana=1.2, panta_bolet_gros=1.25, panta_bolets=1, panta_tronc=1,
+    panta_idol=1.25, panta_totem=1, panta_bol=1, panta_arbre=1.1, panta_soca=1, panta_xarxes=1)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
 
 
@@ -68,7 +72,7 @@ def de(prefix):
 GRUPS = [
     ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
     ('fin', 8, 84, POSTURES),
-    ('fin', 7, 84, NIT),
+    ('fin', 7, 84, {**NIT, **PANTA}),
     ('gran', 17, 86, HEROIS),
     ('fin', 5, 80, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
     ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
@@ -99,7 +103,7 @@ def passa(carpeta, nom, K, e, q):
 
 
 # Terres que es repeteixen (fig_eixam.py): el dibuix sobra M unitats per banda, i allà es fon amb l'altra vora
-CAMPS = {'camp_nit': (256, 8, 76)}  # costat, marge i qualitat
+CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76)}  # costat, marge i qualitat
 
 
 def camp(nom, L, M, q):

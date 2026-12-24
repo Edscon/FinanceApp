@@ -148,7 +148,61 @@ def teranyina():
     g = Peca(PAL['cripta'], 77, U=60, alt=44, y0=22); g.posa('x', esfera((0, -60, 0), 0.1), '#000000', w=0); f = lambda a, r: ((r * np.cos(a)), (r * np.sin(a)))
     P = lambda x, y: (lambda t: A(x, 20 * (1 - t) ** 1.6 + 0.3, 0) + A(0, 0, y / K))(min(1, np.hypot(x, y) / 24)); g.tela = [[P(*f(a, r)) for r in np.linspace(0, R_, 14)] for a, R_ in zip(np.radians((2, 20, 40, 60, 80, 90)), (24, 22, 19, 20, 22, 24))]; return g
 
-FA = dict(ossos=ossos, claveguera=claveguera, cera=cera, cera_f=lambda: cera(FRED), fulles=fulles_, cercle=cercle, cendra=cendra, ferros=ferros, esquerdills=esquerdills, llesca=llesca, encenalls=encenalls, oli=oli, planol=planol, rodetes=rodetes, rotllo=rotllo, plomes=plomes, petjades=petjades, manta=manta, pic=pic, vidres=vidres, grillo=grillo, d_crani=d_crani, d_corb=d_corb, d_herba=d_herba, d_cristalls=d_cristalls, d_oliera=d_oliera, d_gerra=d_gerra)
+def nenufars():
+    """Un toll amb nenúfars. Dos han florit: algú s'hi deu haver fixat, perquè no n'hi ha cap de trepitjat."""
+    g = T_('panta', 71); R = g.rg; g.posa('ai', torn([(0, -0.06), (11.4, -0.06), (11.0, 0.07), (0, 0.09)], q(0, 0, 0), ang=lambda a, r, y: 1 + 0.13 * np.sin(3 * a + 0.6) + 0.07 * np.sin(5 * a + 2)), '#1b2f30', w=0.34, pla=0.85, res=0.2, pell=lambda V, N: hexa('#1b2f30') + (hexa('#2e4c47') - hexa('#1b2f30')) * st(0.0, 0.5, soroll3(V * (0.2, 1, 0.8), 4))[:, None])
+    for i, (x, y, r_, a, fl) in enumerate(((-5.4, -1.6, 2.6, 0.6, True), (-1.0, 2.6, 2.1, 2.4, False), (3.4, -2.4, 2.9, 4.0, False), (6.4, 2.2, 1.8, 1.2, True), (-7.2, 3.0, 1.5, 5.2, False), (0.6, -4.4, 1.6, 3.0, False))):
+        an = np.linspace(a + 0.32, a + 6.28 - 0.32, 15); P = np.r_[[(0.0, 0.0)], np.c_[np.cos(an) * r_, np.sin(an) * r_]]; c = ('#5f8a48', '#6d9450', '#557d44')[i % 3]; o = q(x, y, 0.22); g.posa(g.nom('n_'), placa(P, 0.18, o, PLA, r=0.06), c, w=0.5, res=0.1, pell=taques(c, '#3f6038', 1.5, 0.2, i, 0.14)); [g.raya([o + A(0, 0.2, 0), o + A(np.cos(t) * r_ * 0.8, 0.2, -np.sin(t) * r_ * 0.8)], 0.16, marge=0.5, c='#33502f', a=0.7) for t in an[2::3]]
+        if fl:
+            f0 = o + A(0.3 * r_, 0.3, 0.1)
+            for j in range(7): t = 2 * np.pi * j / 7; d = A(np.cos(t), 0.55, np.sin(t)); fulla(g, g.nom('f_'), [f0, f0 + d * 0.75, f0 + d * 1.45 + A(0, 0.2, 0)], 0.5, ('#e9e2d3', '#d9c9d6')[j % 2], A(-np.sin(t), 0, np.cos(t)), nervi=0, w=0.34, plec=0.2)
+            g.posa(g.nom('f_'), esfera(f0 + A(0, 0.6, 0), 0.4), '#e9c35a', w=0.3, res=0.06)
+    for x, y, l in ((-2.6, -0.4, 3.4), (2.0, 0.9, 2.6), (5.0, -0.2, 1.8)): g.raya([q(x - l / 2, y, 0.12), q(x + l / 2, y, 0.12)], 0.2, marge=0.5, c='#8fbfae', a=0.6)
+    return g
+
+def canyes_t():
+    """Canyes trencades i trepitjades: per aquí hi ha passat alguna cosa grossa, i tenia pressa."""
+    g = T_('panta', 72); R = g.rg
+    for i in range(10):
+        x, y = R.uniform(-8.5, 8.5), R.uniform(-5.5, 5.5); a = R.uniform(-0.45, 0.45) + (1.25 if i % 4 == 0 else 0.0); l = R.uniform(8.0, 13.0); d = A(np.cos(a), 0, np.sin(a)); p = q(x, y, 0.3) - d * l / 2; c = ('#8a9652', '#a9a868', '#62743c')[i % 3]; C = corba([p, p + d * l * 0.5 + A(0, 0.35, 0) + A(-d[2], 0, d[0]) * R.uniform(-0.6, 0.6), p + d * l], pas=5)
+        g.posa(g.nom('c_'), tubm(C, np.linspace(0.36, 0.2, len(C)), 6), c, w=0.45, res=0.1)
+        for u in (0.3, 0.62): g.raya([C[int(u * (len(C) - 1))] + A(0, 0.3, 0.3), C[int(u * (len(C) - 1))] + A(0, -0.3, -0.3)], 0.2, marge=0.5)
+        if i % 3 == 0: e = C[-1]; g.posa(g.nom('p_'), con(e - d * 2.6, e - d * 0.4, 0.62, 0.55), '#6a4630', w=0.5, res=0.09, pell=taques('#70492f', '#3f2a1f', 0.6, 0.2, i, 0.1)); g.posa(g.nom('p_'), con(e - d * 0.4, e + d * 0.7, 0.12, 0.05), c, w=0.3, res=0.07)
+        if i % 2: m = C[len(C) // 3]; s_ = 1 if i % 4 == 1 else -1; fulla(g, g.nom('l_'), [m, m + d * 2.0 + A(-d[2], 0, d[0]) * 1.6 * s_ + A(0, 0.3, 0), m + d * 4.4 + A(-d[2], 0, d[0]) * 2.6 * s_], 0.5, c, A(0, 1, 0), nervi=0.12, w=0.36, plec=0.2)
+    return g
+
+def raspa():
+    """La raspa d'un peix gros i quatre escates. Algú ha sopat aquí, i no ha fet servir plat."""
+    g = T_('panta', 73); R = g.rg; T = rot((0, 1, 0), -22); f = lambda u, v, h=0.35: q(0, 0, 0) + T @ A(u, h, v); on = lambda u: 0.5 * np.sin(u * 0.45)
+    g.posa('es', tubm(np.array([f(u, on(u)) for u in np.linspace(-7.6, 5.2, 16)]), 0.3, 6), OS, w=0.42, res=0.09)
+    for i, u in enumerate(np.linspace(-5.6, 3.8, 10)):
+        l = 3.0 - 0.26 * abs(i - 6)
+        for s_ in (-1, 1): g.posa(g.nom('r_'), tubm(corba([f(u, on(u)), f(u - 0.6, on(u) + s_ * l * 0.6, 0.6), f(u - 1.4, on(u) + s_ * l, 0.3)], pas=4), np.linspace(0.19, 0.06, 9), 5), OS, w=0.34, res=0.08)
+    c = f(6.6, on(5.2), 0.75); g.posa('cap', treu(ovoide(c, (2.2, 0.95, 1.5), T), ovoide(f(8.3, on(5.2) + 0.2, 0.5), (1.2, 0.5, 0.36), T), k=0.15), OS, w=0.55, res=0.08, rev='#3a342c'); g.posa('ull', esfera(f(6.3, on(5.2) - 0.35, 1.5), 0.42), '#1c1814', w=0, pla=1, res=0.06, ombra=0)
+    g.posa('cua', placa([(0, 0), (-2.6, 1.9), (-1.7, 0), (-2.6, -1.9)], 0.16, f(-7.4, on(-7.6), 0.3), T @ PLA, r=0.04), '#a89c84', w=0.42, res=0.07); [g.raya([f(-7.6, on(-7.6), 0.5), f(-9.6, on(-7.6) + v, 0.5)], 0.16, marge=0.5) for v in (-1.2, 0, 1.2)]
+    for i in range(7): x, y = R.uniform(-9, 9), R.uniform(-6, 6); g.posa(g.nom('e_'), torn([(0, -0.05), (0.55, -0.05), (0.5, 0.07), (0, 0.1)], q(x, y, 0.1)), ('#9eaaa3', '#c3cbc4', '#7f8f8a')[i % 3], w=0.26, res=0.06, brill=0.6)
+    return g
+
+def closques():
+    """Closques buides de cargol. Són les cases que van deixar per una de més grossa."""
+    g = T_('panta', 74); R = g.rg
+    for i, (x, y, r_, a) in enumerate(((-6.4, -1.4, 2.3, 0.4), (-1.0, 3.0, 1.7, 2.6), (3.6, -2.6, 2.6, 4.4), (7.0, 2.4, 1.5, 1.4), (0.8, -0.6, 1.2, 5.6))):
+        c1 = ('#b59a6a', '#8f7a56', '#c4ad7e')[i % 3]; c = q(x, y, r_ * 0.62); T = rot((0, 1, 0), np.degrees(a)) @ rot((0, 0, 1), 18); g.posa(g.nom('k_'), rugos(U(ovoide(c, (r_, r_ * 0.66, r_ * 0.9), T), ovoide(c + T @ A(r_ * 0.85, -r_ * 0.2, 0), (r_ * 0.62, r_ * 0.46, r_ * 0.6), T), k=0.5), 0.04, 0.8, i), c1, w=0.62, res=0.08, pell=taques(c1, '#6a573e', 0.9, 0.22, i, 0.12, (0.4, 2.0, 0.4)))
+        g.raya([c + T @ A(r_ * 0.9 * (1 - u) * np.cos(u * 11.0), r_ * 0.66 * (0.35 + 0.65 * u), r_ * 0.9 * (1 - u) * np.sin(u * 11.0)) * 1.0 for u in np.linspace(0.0, 0.9, 30)], 0.26, marge=0.8)
+        g.posa(g.nom('k_'), ovoide(c + T @ A(r_ * 1.32, -r_ * 0.22, 0), (r_ * 0.2, r_ * 0.34, r_ * 0.42), T), '#221a14', w=0, pla=1, res=0.06, ombra=0)
+    for i in range(5): x, y = R.uniform(-9, 9), R.uniform(-5.5, 5.5); g.posa(g.nom('t_'), placa([(-0.7, -0.3), (0.6, -0.5), (0.8, 0.3), (-0.2, 0.6)], 0.14, q(x, y, 0.1), rot((0, 1, 0), R.uniform(0, 180)) @ PLA, r=0.04), '#c4ad7e', w=0.3, res=0.06)
+    return g
+
+def rotllana():
+    """Una rotllana de bolets que fan llum. Diuen que no s'hi ha d'entrar. Al mig hi ha una sabata."""
+    g = T_('panta', 75, 40, 34, 17); R = g.rg
+    for i in range(11):
+        t = 2 * np.pi * i / 11 + R.uniform(-0.12, 0.12); r_ = 9.2 * R.uniform(0.92, 1.06); p = q(np.cos(t) * r_, np.sin(t) * r_ * 0.86, 0); h = R.uniform(1.3, 2.4); k = R.uniform(0.75, 1.15); d = A(R.uniform(-0.2, 0.2), 1, R.uniform(-0.1, 0.2)); d /= np.linalg.norm(d); e = p + d * h
+        g.posa(g.nom('t_'), con(p, e, 0.3 * k, 0.24 * k), '#d8cfae', w=0.4, res=0.07); g.posa(g.nom('k_'), torn([(0, 0.0), (1.25 * k, -0.25 * k), (1.3 * k, 0.05 * k), (0.75 * k, 0.75 * k), (0, 0.95 * k)], e, base(d), suau=False), '#c9e07a', w=0.5, res=0.07, emet=0.3, pell=lambda V, N, e=e, k=k: hexa('#93bb4c') + (hexa('#e6f8a4') - hexa('#93bb4c')) * st(0.2, 1.2, np.linalg.norm(V - e, axis=1) / k)[:, None]); g.glow(e, 2.6 * k, '#b7f26a', 0.3)
+    T = rot((0, 1, 0), 30) @ rot((0, 0, 1), 78); c = q(0.6, -0.4, 0.9); g.posa('sb', rugos(U(ovoide(c, (2.6, 0.95, 1.1), rot((0, 1, 0), 30)), con(c + A(-1.6, 0.2, 0.7), c + A(-1.9, 1.9, 0.9), 1.0, 1.05), k=0.6), 0.05, 0.7, 3), '#5a4433', w=0.6, res=0.08, pell=taques('#604a37', '#33271e', 0.8, 0.22, 4, 0.12)); g.posa('sf', ovoide(c + A(-1.9, 1.95, 0.9), (0.8, 0.2, 0.8)), '#1c1512', w=0, pla=1, res=0.06, ombra=0)
+    return g
+
+FA = dict(nenufars=nenufars, canyes_t=canyes_t, raspa=raspa, closques=closques, rotllana=rotllana, ossos=ossos, claveguera=claveguera, cera=cera, cera_f=lambda: cera(FRED), fulles=fulles_, cercle=cercle, cendra=cendra, ferros=ferros, esquerdills=esquerdills, llesca=llesca, encenalls=encenalls, oli=oli, planol=planol, rodetes=rodetes, rotllo=rotllo, plomes=plomes, petjades=petjades, manta=manta, pic=pic, vidres=vidres, grillo=grillo, d_crani=d_crani, d_corb=d_corb, d_herba=d_herba, d_cristalls=d_cristalls, d_oliera=d_oliera, d_gerra=d_gerra)
 def fes(v): return FA[v]()
-NOMS = {'terra_ossos': 'ossos', 'terra_claveguera': 'claveguera', 'terra_cera': 'cera', 'terra_cera_f': 'cera_f', 'terra_fulles': 'fulles', 'terra_cercle': 'cercle', 'terra_cendra': 'cendra', 'terra_ferros': 'ferros', 'terra_esquerdills': 'esquerdills', 'terra_llesca': 'llesca', 'terra_encenalls': 'encenalls', 'terra_oli': 'oli', 'terra_planol': 'planol', 'terra_rodetes': 'rodetes', 'terra_rotllo': 'rotllo', 'terra_plomes': 'plomes', 'terra_petjades': 'petjades', 'terra_manta': 'manta', 'terra_pic': 'pic', 'terra_vidres': 'vidres', 'terra_grillo': 'grillo', 'dalt_crani': 'd_crani', 'dalt_corb': 'd_corb', 'dalt_herba': 'd_herba', 'dalt_cristalls': 'd_cristalls', 'dalt_oliera': 'd_oliera', 'dalt_gerra': 'd_gerra'}
+NOMS = {'terra_nenufars': 'nenufars', 'terra_canyes': 'canyes_t', 'terra_raspa': 'raspa', 'terra_closques': 'closques', 'terra_rotllana': 'rotllana', 'terra_ossos': 'ossos', 'terra_claveguera': 'claveguera', 'terra_cera': 'cera', 'terra_cera_f': 'cera_f', 'terra_fulles': 'fulles', 'terra_cercle': 'cercle', 'terra_cendra': 'cendra', 'terra_ferros': 'ferros', 'terra_esquerdills': 'esquerdills', 'terra_llesca': 'llesca', 'terra_encenalls': 'encenalls', 'terra_oli': 'oli', 'terra_planol': 'planol', 'terra_rodetes': 'rodetes', 'terra_rotllo': 'rotllo', 'terra_plomes': 'plomes', 'terra_petjades': 'petjades', 'terra_manta': 'manta', 'terra_pic': 'pic', 'terra_vidres': 'vidres', 'terra_grillo': 'grillo', 'dalt_crani': 'd_crani', 'dalt_corb': 'd_corb', 'dalt_herba': 'd_herba', 'dalt_cristalls': 'd_cristalls', 'dalt_oliera': 'd_oliera', 'dalt_gerra': 'd_gerra'}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

@@ -5339,9 +5339,9 @@ test('l’Eixam: el que es guanya en una nit va al desat: espurnes, vidres, cofr
   // Amb més fanals que mai, rècord; amb els mateixos, no
   assert.equal(META.bankSwarm(save, { won: false, t: 300, kills: 1, lit: 4, gold: 0, elits: 0 }).record, true);
   assert.equal(META.bankSwarm(save, { won: false, t: 300, kills: 1, lit: 4, gold: 0, elits: 0 }).record, false);
-  // La primera nit guanyada dona un cofre d'or; les altres, de ferro
+  // La primera nit guanyada dona un cofre d'or i obre la nit següent; les altres, un de ferro
   const b = META.bankSwarm(save, { won: true, t: 480.7, kills: 1, lit: 6, gold: 0, elits: 0 });
-  assert.deepEqual([b.chests, b.record, save.rec.alba, b.obre], [['fusta', 'fusta', 'or'], true, 480, null]);
+  assert.deepEqual([b.chests, b.record, save.rec.alba, b.obre], [['fusta', 'fusta', 'or'], true, 480, 'panta']);
   const c = META.bankSwarm(save, { won: true, t: 520, kills: 1, lit: 6, gold: 0, elits: 0 });
   assert.deepEqual([c.chests, c.record, save.rec.alba, c.obre], [['fusta', 'fusta', 'ferro'], false, 480, null]);
   assert.deepEqual([save.stats.nits, save.stats.albes, save.stats.runs], [5, 2, 0]);
@@ -5543,15 +5543,39 @@ const mira = (s, t, inp = { x: 0, y: 0 }) => {
 };
 
 test('l’Eixam: una nit que encara no és a punt es veu a la llista però no es pot triar ni s’obre', () => {
-  // El Pantà, mentre se n'acaba el lloc. Quan surti, aquesta prova i la marca «aviat» se'n van.
-  assert.equal(ED.NITS.panta.aviat, true);
+  // Cap nit de les que hi ha porta la marca «aviat»: és per a la que s'estigui fent. Aquí es prova posant-la al Pantà.
+  for (const id of ED.ORDRE) assert.ok(!ED.NITS[id].aviat, id);
+  ED.NITS.panta.aviat = true;
+  try {
+    const save = META.newSave();
+    assert.equal(META.bankSwarm(save, { nit: 'cementiri', won: true, t: 400, kills: 9, lit: 6, gold: 0, elits: 0 }).obre, null);
+    assert.ok(!META.nightOpen(save, 'panta') && !META.setNight(save, 'panta'));
+    assert.equal(META.nightOf(save), 'cementiri');
+    assert.equal(META.normalize({ ...JSON.parse(JSON.stringify(save)), nit: 'panta' }).nit, 'cementiri');
+  } finally {
+    delete ED.NITS.panta.aviat;
+  }
+});
+
+test('l’Eixam: cada enemic que té el seu què porta una pista de dues ratlles, traduïda, i el desat recorda les que ja s’han ensenyat', () => {
+  // Tots els que fan alguna cosa més que venir a tocar, i els forts; els caps finals no (ja tenen el seu cartell)
+  for (const [id, d] of Object.entries(ED.FOES)) {
+    const cal = !d.cap && !!(d.ai || d.parts || d.aura || d.nuvol || d.closca || d.elit);
+    assert.equal(!!d.pista, cal, id);
+    if (!d.pista) continue;
+    const L = d.pista.split('\n');
+    assert.ok(L.length === 2 && L.every((t) => t.length > 8 && t.length <= 46), `${id}: ${d.pista}`);
+    const t = TEXTS[d.pista];
+    assert.ok(t && t.length === 2, `${id}: sense traducció`);
+    for (const x of t) assert.ok(x.split('\n').length === 2 && x.split('\n').every((r) => r.length > 8 && r.length <= 46), `${id}: ${x}`);
+  }
+  // Cap pista no parla de raigs (en aquest mode no n'hi ha)
+  for (const d of Object.values(ED.FOES)) assert.ok(!/\b(raigs?|rayos?|beams?)\b/i.test(`${d.pista || ''} ${(TEXTS[d.pista] || []).join(' ')}`));
   const save = META.newSave();
-  assert.equal(META.bankSwarm(save, { nit: 'cementiri', won: true, t: 400, kills: 9, lit: 6, gold: 0, elits: 0 }).obre, null);
-  assert.ok(!META.nightOpen(save, 'panta') && !META.setNight(save, 'panta'));
-  assert.equal(META.nightOf(save), 'cementiri');
-  assert.equal(META.normalize({ ...JSON.parse(JSON.stringify(save)), nit: 'panta' }).nit, 'cementiri');
-  // La resta de proves del Pantà el fan servir com quan sigui obert
-  delete ED.NITS.panta.aviat;
+  assert.deepEqual(save.pistes, {});
+  const fixed = META.normalize({ ...JSON.parse(JSON.stringify(save)), pistes: { gripau: 1, cargol: true, rata: 1, ull: 1, drac: 1, calavera: 0 } });
+  assert.deepEqual(fixed.pistes, { gripau: 1, cargol: 1 });
+  assert.deepEqual(META.normalize({ pistes: 'x' }).pistes, {});
 });
 
 test('l’Eixam: les nits s’obren l’una darrere l’altra, i cadascuna desa el seu rècord', () => {

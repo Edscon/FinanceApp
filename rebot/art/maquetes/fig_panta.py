@@ -30,11 +30,11 @@ def bassal(g, cx, cz, rx, rz, s=1, c=AIG):
     g.posa(g.nom('w_'), placa(P(0, 1.0), 0.3, (cx, -0.06, cz), PLA, r=0.12), c[0], w=0.3, res=0.22, emet=0.25, pla=0.85, pell=pell, ombra=0)
     for a0, a1, k, w in ((2.05, 2.9, 0.78, 0.42), (1.55, 1.85, 0.82, 0.3), (5.0, 5.5, 0.84, 0.26)): t = np.linspace(a0, a1, 18); g.posa(g.nom('w_'), tubm(np.array([(cx + np.cos(a) * rx * k, 0.3, cz - np.sin(a) * rz * k) for a in t]), w * np.sin(np.linspace(0.1, np.pi - 0.1, 18)) ** 0.7, 6), c[2], w=0, emet=0.8, ombra=0)
 
-def nenufar(g, x, z, r, a=0.0, flor=False):
+def nenufar(g, x, z, r, a=0.0, flor=False, y=0.2):
     """Una fulla de nenúfar, amb el tall; i de vegades, la flor."""
-    t = a + np.linspace(0.3, 2 * np.pi - 0.3, 22); P = [(0, 0)] + [(np.cos(u) * r, np.sin(u) * r * 0.9) for u in t]; g.posa(g.nom('nf_'), placa(P, 0.16, (x, 0.2, z), PLA, r=0.05), '#5f8a48', w=0.5, res=0.1, pla=0.5, pell=taques('#6a964e', '#446c3c', 1.2, 0.2, int(abs(x) * 7) % 50, 0.12))
+    t = a + np.linspace(0.3, 2 * np.pi - 0.3, 22); P = [(0, 0)] + [(np.cos(u) * r, np.sin(u) * r * 0.9) for u in t]; g.posa(g.nom('nf_'), placa(P, 0.16, (x, y, z), PLA, r=0.05), '#5f8a48', w=0.5, res=0.1, pla=0.5, pell=taques('#6a964e', '#446c3c', 1.2, 0.2, int(abs(x) * 7) % 50, 0.12))
     if flor:
-        o = A(x + 0.2 * r, 0.5, z)
+        o = A(x + 0.2 * r, y + 0.3, z)
         for i in range(6): u = i * np.pi / 3 + 0.3; g.posa(g.nom('nf_'), ovoide(o + A(np.cos(u) * 0.55 * r, 0.25, np.sin(u) * 0.5 * r), (0.34 * r, 0.16 * r, 0.2 * r), rot((0, 1, 0), -np.degrees(u)) @ rot((0, 0, 1), 28)), '#e9dccb', w=0.4, res=0.07, emet=0.2)
         g.posa(g.nom('nf_'), esfera(o + A(0, 0.4, 0), 0.24 * r), '#e2b04a', w=0.35, res=0.06, emet=0.3)
 
@@ -54,7 +54,9 @@ def bolet_soca(g, p, r):
 
 def bolet(g, p, h, k, inc=(0.1, 0.3), llum=0.35):
     """Un bolet de peu que fa llum, com els de les roques del pantà."""
-    p = A(*p); d = A(inc[0], 1, inc[1]); d /= np.linalg.norm(d); B = base(d); e = p + d * h; g.posa(g.nom('t_'), con(p - d * 0.4, e, 0.55 * k, 0.42 * k), '#d8cfae', w=0.65, res=0.08); g.posa(g.nom('k_'), torn([(0, 1.5 * k), (1.3 * k, 1.1 * k), (2.3 * k, 0.1 * k), (2.2 * k, -0.35 * k), (0, 0.0)][::-1], e, B, suau=False), '#c9e07a', w=0.8, res=0.09, emet=0.25); g.glow(e, 3.6 * k, '#b7f26a', llum); return e
+    p = A(*p); d = A(inc[0], 1, inc[1]); d /= np.linalg.norm(d); B = base(d); e = p + d * h; g.posa(g.nom('t_'), con(p - d * 0.4, e, 0.55 * k, 0.42 * k), '#d8cfae', w=0.65, res=0.08, pell=taques('#ddd4b4', '#a59c7c', 1.2 * k, 0.2, 3, 0.12, (2.2, 0.4, 2.2)))
+    def pc(V, N): q = (V - e) @ B; r_ = np.hypot(q[:, 0], q[:, 2]) / k; c = hexa('#93bb4c') + (hexa('#e6f8a4') - hexa('#93bb4c')) * st(0.3, 2.1, r_)[:, None]; return c + (hexa('#f6ffd6') - c) * (0.85 * st(0.34, 0.42, soroll3(V * (1.3 / k), 5)) * st(1.9, 0.9, r_))[:, None]
+    g.posa(g.nom('k_'), torn([(0, 1.5 * k), (1.3 * k, 1.1 * k), (2.3 * k, 0.1 * k), (2.2 * k, -0.35 * k), (0, 0.0)][::-1], e, B, suau=False), '#c9e07a', w=0.8, res=0.09, emet=0.22, pell=pc); g.glow(e, 3.6 * k, '#b7f26a', llum); return e
 
 def niu(g, c, r=4.4):
     """Un niu de branquillons amb tres ous: un ja s'ha obert."""
@@ -236,10 +238,11 @@ def bolets():
     """Tres bolets de llum, de petit a gros. El petit ha crescut a dins d'un casc rovellat."""
     g = cosa(48, 39); R = np.random.default_rng(14); sorra(g, (0.4, 0, 1.2), (11.4, 1.8, 5.6), 3, 0.85)
     bolet(g, (-4.8, 0.9, 0.0), 15.5, 3.5, (-0.12, 0.2), 0.42); bolet(g, (2.6, 0.9, -1.2), 10.0, 2.6, (0.16, 0.25))
-    T = rot((0, 0, 1), 26) @ rot((0, 1, 0), -24) @ rot((1, 0, 0), -10); c = A(6.8, 3.0, 4.6); up = T[:, 1]; w = lambda *v: c + T @ A(*v)
-    casc = comu(comu(treu(ovoide(c, (4.1, 4.3, 4.3), T), ovoide(w(0, -0.5, 0), (3.5, 3.8, 3.7), T), caixa(w(-1.75, 0.2, 3.6), (1.2, 0.55, 1.8), 0.1, T), caixa(w(1.75, 0.2, 3.6), (1.2, 0.55, 1.8), 0.1, T)), pla(w(0, -2.2, 0), -up)), TERRA)
-    g.posa('cs', rugos(casc, 0.07, 0.9, 3), FER, w=1.0, res=0.12, brill=0.3, rev='#191418', pell=ferro_(5, 0.02)); g.posa('cr', comu(tub([w(0, 4.4, -2.6), w(0, 4.75, 0), w(0, 3.9, 2.6), w(0, 1.4, 4.2)], 0.42, k=0.3), TERRA), FER, w=0.6, res=0.1, brill=0.35, pell=ferro_(8, 0.1))
-    bolet(g, w(1.7, 0.1, 3.3), 4.6, 1.3, (0.35, 0.7), 0.3); pedres(g, ((-10.6, 3.4, 1.6), (11.6, 0.4, 1.3))); herba(g, ((-11.6, 0.6, 5, 5.0), (-0.6, 5.6, 4, 3.4), (12.6, 3.0, 4, 4.0)), ('#7d8f4c', '#5c7040', '#93a05c')); return g
+    T = rot((0, 0, 1), 20) @ rot((0, 1, 0), 16) @ rot((1, 0, 0), -4); c = A(8.6, 3.6, 5.0); up = T[:, 1]; w = lambda *v: c + T @ A(*v)
+    casc = comu(comu(treu(ovoide(c, (5.0, 5.3, 5.3), T), ovoide(w(0, -0.6, 0), (4.3, 4.7, 4.6), T), caixa(w(-2.2, 0.2, 4.4), (1.45, 0.6, 2.2), 0.1, T), caixa(w(2.2, 0.2, 4.4), (1.45, 0.6, 2.2), 0.1, T)), pla(w(0, -2.6, 0), -up)), TERRA)
+    g.posa('cs', rugos(casc, 0.07, 0.9, 3), FER, w=1.05, res=0.12, brill=0.3, rev='#191418', pell=ferro_(5, 0.06)); g.posa('cr', comu(tub([w(0, 5.4, -3.2), w(0, 5.8, 0), w(0, 4.8, 3.2), w(0, 1.2, 5.3), w(0, -2.2, 5.4)], 0.48, k=0.3), TERRA), FER, w=0.6, res=0.1, brill=0.35, pell=ferro_(8, 0.1))
+    g.raya([w(x, y, np.sqrt(max(0.1, 1 - (x / 5.0) ** 2 - (y / 5.3) ** 2)) * 5.32) for x, y in ((-3.6, 3.0), (-2.6, 2.2), (-3.0, 1.4), (-1.8, 0.9))], 0.4, marge=1.0)
+    bolet(g, w(2.4, 0.2, 4.0), 4.4, 0.95, (0.5, 0.6), 0.3); pedres(g, ((-10.6, 3.4, 1.6), (-12.6, 1.0, 1.1))); herba(g, ((-11.6, 0.6, 5, 5.0), (-0.6, 5.6, 4, 3.4), (14.6, 2.0, 4, 4.0)), ('#7d8f4c', '#5c7040', '#93a05c')); return g
 
 def motxilla(g, c, T, k=1.0):
     """Una motxilla de cuir amb la tapa cordada i la manta enrotllada a sobre."""
@@ -268,6 +271,164 @@ def tronc():
     for i, (x, z, h) in enumerate(((-27.0, -2.2, 19), (-29.0, -0.2, 24), (-25.4, 1.4, 12), (25.4, -2.6, 21), (27.2, -0.6, 14))): canya(g, (x, 0, z), h, R, cap=i in (1, 3))
     nenufar(g, -15.0, 9.0, 1.8, 0.7); nenufar(g, -11.0, 9.8, 1.2, 2.0); nenufar(g, 2.0, 9.6, 1.6, 1.2); return g
 
-FA = dict(canyes=canyes, nansa=nansa, pal=pal, passera=passera, barca=barca, cabana=cabana, bolet_gros=bolet_gros, bolets=bolets, tronc=tronc)
+def idol():
+    """L'ídol del gripau. És més vell que el pantà. Les espelmes, en canvi, són d'aquesta setmana."""
+    g = cosa(90, 74, gir=-12); R = np.random.default_rng(16); bassal(g, 0.0, 12.6, 22.0, 5.6, 10)
+    PD = lambda s_=3, t=0.55: pedra('#858a80', '#535a54', '#5d7338', t, s_, m2='#44592f'); C = '#858a80'
+    g.posa('ll', cares(rugos(caixa((0, 1.4, 2.4), (17.4, 1.5, 13.6), 0.5, rot((0, 1, 0), 2)), 0.12, 1.4, 5), 2.0, 0.14, 6, bloc=True), C, w=1.1, res=0.2, pell=PD(5, 0.84))
+    # el cos: assegut, amb la panxa endavant i les mans sobre la panxa
+    cos_ = U(ovoide((0, 14.0, -1.0), (13.6, 11.6, 10.6)), ovoide((0, 11.0, 3.4), (10.6, 8.0, 8.4)), k=3.0); cap_ = ovoide((0, 25.4, 2.6), (11.6, 6.8, 9.0), rot((1, 0, 0), 8)); ulls = [ovoide((6.0 * s_, 30.6, 3.0), (3.6, 3.5, 3.7)) for s_ in (-1, 1)]
+    potes = [U(ovoide((11.8 * s_, 9.0, 2.0), (4.6, 7.6, 5.8), rot((0, 0, 1), -12 * s_)), ovoide((12.8 * s_, 4.6, 9.0), (4.4, 2.8, 5.8), rot((0, 1, 0), 18 * s_)), k=1.6) for s_ in (-1, 1)]
+    bracos = [U(con((8.6 * s_, 19.6, 6.4), (6.2 * s_, 9.6, 11.2), 2.9, 2.5), ovoide((5.4 * s_, 6.0, 12.4), (3.6, 2.1, 3.6)), k=1.2) for s_ in (-1, 1)]
+    f = U(cos_, cap_, *ulls, *potes, *bracos, k=1.5); f = treu(f, ovoide((0, 23.4, 12.0), (9.0, 0.75, 3.4), rot((1, 0, 0), 6)), ovoide((6.0, 30.9, 6.0), (1.9, 1.7, 1.6)), *[esfera((1.7 * s_, 26.9, 11.3), 0.6) for s_ in (-1, 1)], k=0.4)
+    f = comu(f, pla((0, 2.6, 0), (0, -1, 0))); g.posa('co', cares(rugos(f, 0.16, 1.8, 7), 2.4, 0.12, 8), C, w=1.25, res=0.22, rev='#1c211c', pell=PD(7, 0.78))
+    # l'ull que li queda fa llum; l'altre és un forat
+    g.posa('u1', ovoide((-6.0, 30.9, 6.3), (1.9, 1.7, 0.6), rot((1, 0, 0), -14) @ rot((0, 1, 0), -10)), '#ffc25a', w=0.6, emet=1, res=0.09, ombra=0); g.posa('u1n', ovoide((-6.05, 30.9, 6.9), (0.42, 1.3, 0.2), rot((1, 0, 0), -14)), '#2a1a10', w=0, pla=1, res=0.07, ombra=0); g.glow(A(-6.0, 31.0, 7.0), 5.6, '#ff9a3a', 0.4)
+    g.posa('u2', ovoide((6.0, 30.9, 5.2), (1.6, 1.4, 0.6)), '#11140f', w=0, pla=1, res=0.09, ombra=0)
+    # el que hi ha tallat: l'espiral de la panxa, els dits i una esquerda
+    t = np.linspace(0, 1, 60); g.raya([toca(f, (5.6 * (0.12 + 0.88 * u) * np.cos(u * 15.0), 11.6 + 5.2 * (0.12 + 0.88 * u) * np.sin(u * 15.0), 0), (0, 0, -1))[0] for u in t], 0.55, marge=1.4)
+    for s_ in (-1, 1):
+        for dx in (-1.6, 0, 1.6): g.raya([toca(f, (5.4 * s_ + dx, y, 0), (0, 0, -1))[0] for y in np.linspace(4.2, 6.6, 5)], 0.42, marge=1.2); g.raya([toca(f, (12.8 * s_ + dx * 1.2, y, 0), (0, 0, -1))[0] for y in np.linspace(3.4, 5.6, 5)], 0.42, marge=1.2)
+    clivella(g, f, [(7.4, 28.0), (6.0, 25.2), (7.6, 22.6), (5.6, 19.6), (6.6, 16.4), (4.6, 14.0)], 0.5); clivella(g, f, [(7.6, 22.6), (9.6, 21.4)], 0.36)
+    # les ofrenes: un bol amb monedes, un peix sobre una fulla i espelmes que algú encén
+    o = A(0.2, 2.9, 14.6); g.posa('bo', treu(torn([(0, 0), (1.6, 0), (3.2, 1.3), (3.4, 1.7), (0, 1.7)], o), torn([(0, 0.5), (1.4, 0.5), (2.9, 1.5), (2.9, 2.2), (0, 2.2)], o)), '#8f6a3a', w=0.85, brill=0.5, res=0.1, rev='#4a3520', pell=taques('#9a7440', '#5d8272', 1.0, 0.25, 4, 0.12))
+    for i, (x, z, a) in enumerate(((-0.8, 0.2, 10), (0.7, -0.3, -14), (0.1, 0.8, 6), (-1.4, -0.8, 20))): g.posa(g.nom('m_'), torn([(0, -0.2), (0.95, -0.2), (0.95, 0.2), (0, 0.2)], o + A(x, 0.9 + 0.22 * i, z), rot((0, 0, 1), a)), '#caa04a', w=0.5, brill=0.6, res=0.07)
+    g.posa('mf', torn([(0, -0.2), (0.95, -0.2), (0.95, 0.2), (0, 0.2)], (4.6, 3.1, 15.2), rot((0, 0, 1), 4)), '#caa04a', w=0.5, brill=0.6, res=0.07)
+    nenufar(g, -5.4, 14.6, 2.6, 0.9, y=3.0); g.posa('px', ovoide((-5.4, 3.7, 14.6), (2.4, 0.6, 0.85), rot((0, 1, 0), 20)), '#93a09a', w=0.6, res=0.08, brill=0.4, pell=taques('#9eaaa3', '#5f6f6c', 0.6, 0.2, 2, 0.1)); g.posa('pc', placa([(0, 0), (1.3, 0.8), (1.0, 0), (1.3, -0.8)], 0.16, (-3.2, 3.7, 15.5), rot((0, 1, 0), 20) @ PLA, r=0.04), '#7d8a86', w=0.42, res=0.07)
+    for x, y, z, h, r_ in ((-10.6, 2.9, 14.6, 3.6, 1.05), (-12.6, 2.9, 12.8, 2.0, 0.95), (9.6, 2.9, 14.8, 2.8, 1.0), (11.8, 2.9, 13.0, 4.4, 1.1), (-8.4, 2.9, 15.4, 1.5, 0.9)): candela(g, (x, y, z), h, r_)
+    pt = toca(f, (0.2, 40, 4.4), (0, -1, 0))[0]; candela(g, pt + A(0, -0.2, 0), 2.4, 0.95)
+    heura(g, 'h', [toca(f, (x, y, 0), (0, 0, -1))[0] + A(0, 0, 0.25) for x, y in ((-13.0, 4.0), (-11.6, 9.0), (-12.6, 14.0), (-10.4, 19.0), (-10.6, 24.0))], 9, 1.15, s=6)
+    for i, (x, z, h) in enumerate(((-21.0, 1.0, 22), (-23.0, 3.0, 16), (21.4, 0.6, 24), (23.4, 2.6, 15))): canya(g, (x, 0, z), h, R, cap=i in (0, 2))
+    return g
+
+def totem():
+    """Un pal tallat amb tres cares: la garsa, el gripau i el peix. Només la de dalt té els ulls pintats de fresc, i fan llum."""
+    g = cosa(58, 52, gir=-12); R = np.random.default_rng(17); sorra(g, (0, 0, 0.6), (8.0, 2.2, 5.2), 3, 0.85)
+    T = rot((0, 0, 1), -5) @ rot((1, 0, 0), -3); w = lambda x, y, z=0.0: T @ A(x, y, z); FU1, FU2 = '#6b5a45', '#3f342a'
+    f = U(con(w(0, -1, 0), w(0, 31, 0), 3.5, 3.0), ovoide(w(0, 6.6, 0), (4.4, 5.8, 4.1), T), ovoide(w(0, 17.2, 0.2), (5.0, 5.0, 4.4), T), ovoide(w(0, 27.6, 0.2), (3.8, 5.2, 3.8), T), *[esfera(w(2.7 * s_, 20.6, 2.7), 1.7) for s_ in (-1, 1)], k=0.8)
+    f = treu(f, ovoide(w(0, 15.6, 4.4), (4.3, 0.55, 2.0), T), *[esfera(w(2.2 * s_, 29.0, 3.2), 1.15) for s_ in (-1, 1)], esfera(w(0, 4.4, 4.2), 1.0), *[esfera(w(2.3 * s_, 8.4, 3.5), 1.05) for s_ in (-1, 1)], *[ovoide(w(0, y, 0), (5.6, 0.45, 5.6), T) for y in (11.7, 22.5)], k=0.3)
+    f = comu(f, TERRA); g.posa('to', cares(rugos(f, 0.11, 1.2, 4), 1.5, 0.1, 5, bloc=True), FU1, w=1.15, res=0.15, rev='#1a1512', pell=xopa(FU1, FU2, 6, T[:, 1], 0.62))
+    # la garsa: el bec, la cresta i els ulls pintats
+    g.posa('bc', rugos(con(w(0, 27.4, 3.2), w(0.9, 23.6, 11.4), 1.3, 0.18), 0.05, 0.9, 3), '#b8923c', w=0.9, res=0.1, pell=taques('#c09a44', '#7a5f2c', 1.2, 0.2, 4, 0.12)); g.raya([w(0.1 + 0.8 * u, 27.2 - 3.6 * u, 3.6 + 7.4 * u + 0.05) + T @ A(1.05 * (1 - u), 0, 0) for u in np.linspace(0.05, 0.9, 8)], 0.3, marge=0.9)
+    for s_ in (-1, 1): g.posa(g.nom('ul_'), esfera(w(2.2 * s_, 29.0, 2.75), 0.8), '#dff59a', w=0.5, emet=1, res=0.07, ombra=0); g.posa(g.nom('ul_'), esfera(w(2.3 * s_, 29.0, 3.4), 0.32), '#1a1512', w=0, pla=1, res=0.06, ombra=0); g.glow(w(2.2 * s_, 29.0, 3.4), 3.0, '#b7f26a', 0.5)
+    for i, (dx, l, a) in enumerate(((-1.0, 7.4, 14), (0.6, 9.0, -4), (2.0, 6.6, -22))): fulles(g, g.nom('cr_'), w(dx, 31.4, -1.0), T @ rot((0, 0, 1), a) @ A(0, 1, -0.25), T @ A(0, 0.2, 1), [(-0.9, 0), (0.9, 0), (1.15, l * 0.5), (0, l), (-1.15, l * 0.5)], 0.42, ('#7a4a3a', '#8a5a40', '#6a4034')[i], w=0.75, res=0.1)
+    # el gripau: les parpelles, i el peix: les escates i les aletes
+    for s_ in (-1, 1): g.posa(g.nom('ug_'), ovoide(w(2.5 * s_, 20.6, 3.3), (1.55, 1.3, 1.2), T), '#7a6850', w=0.8, res=0.09, pell=xopa('#7a6850', FU2, 9, T[:, 1], 0.8)); g.posa(g.nom('ug_'), ovoide(w(2.5 * s_, 20.45, 4.45), (1.05, 0.2, 0.2), T @ rot((0, 0, 1), -8 * s_)), '#1a1512', w=0, pla=1, res=0.06, ombra=0)
+    for fila, y in enumerate((9.6, 7.2, 4.8, 2.6)):
+        for x in np.arange(-2.4 + 0.7 * (fila % 2), 3.0, 1.4):
+            if abs(x) < 3.2 and not (fila == 0 and abs(abs(x) - 2.3) < 0.9) and not (fila == 2 and abs(x) < 0.9): g.raya([toca(f, w(x + 0.65 * np.cos(a), y - 0.9 * np.sin(a) - 1.0, 0), (0, 0, -1))[0] for a in np.linspace(0.1, 3.04, 7)], 0.26, marge=0.9)
+    for s_ in (-1, 1): l = 7.6 if s_ < 0 else 4.2; fulles(g, g.nom('al_'), w(3.6 * s_, 5.4, -0.4), T @ A(s_, 0.42, 0), T @ A(0, 0, 1), [(-2.0, 0), (2.0, 0), (1.2, l * 0.6), (0.3 if s_ < 0 else 1.0, l), (-1.4, l * (0.8 if s_ < 0 else 0.7))], 0.5, '#5f5040', w=0.85, res=0.11, pell=xopa('#665440', FU2, 8, (1, 0, 0), 0.7))
+    # el travesser de dalt, amb una punta trencada, i la corda amb plomes
+    taulo(g, w(-12.4, 24.6, -2.6), w(9.6, 25.6, -2.6), 2.0, 0.6, 61, n=T @ A(0, 0, 1), c='#6e5b45', c2=FU2, trenc=(0, 1), claus=((0, 11.6), (0, 13.4)), w=0.95)
+    corda(g, 'c1', np.array([w(3.75 * np.sin(u), 11.3 + 0.07 * u, 3.75 * np.cos(u)) for u in np.linspace(0, 6.28 * 2.2, 120)]), 0.36, '#a88f62', w=0.45)
+    for i, (a, l) in enumerate(((-0.7, 4.4), (0.0, 5.4), (0.75, 3.8))): q0 = w(3.9 * np.sin(a), 11.0, 3.9 * np.cos(a)); g.posa(g.nom('fi_'), con(q0, q0 + A(0, -1.4, 0.1), 0.09, 0.09), '#a88f62', w=0.3, res=0.06); fulla(g, g.nom('pl_'), [q0 + A(0, -1.4, 0.1), q0 + A(0.3 * (i - 1), -1.4 - l * 0.5, 0.4), q0 + A(0.7 * (i - 1), -1.4 - l, 0.5)], 0.8, ('#8f97b0', '#a9a08c', '#c8494a')[i], (1, 0, 0.3), nervi=0.2, w=0.42, plec=0.12, forma=((0, 0.10), (0.18, 0.10), (0.24, 0.7), (0.6, 1.0), (0.85, 0.7), (1, 0.05)))
+    pedres(g, ((-7.0, 3.6, 1.7), (6.6, 4.6, 1.9), (9.4, 2.0, 1.2))); herba(g, ((-9.6, 0.6, 5, 5.2), (10.6, 0.8, 5, 5.6), (1.4, 5.8, 4, 3.2)), ('#7d8f4c', '#5c7040', '#93a05c')); return g
+
+def bol():
+    """Una pica de pedra amb aigua que fa llum. Diuen que qui en beu hi veu de nit. Ningú diu què més hi veu."""
+    g = cosa(46, 36, gir=-12); R = np.random.default_rng(18); PD = lambda s_=3, t=0.6: pedra('#7c8372', '#4f574c', VERD, t, s_, m2=VERD2); C = '#7c8372'
+    g.posa('pe', cares(rugos(torn([(0, 0), (5.8, 0), (6.1, 1.2), (4.3, 2.4), (3.3, 5.0), (3.5, 7.4), (4.8, 8.6), (0, 8.8)]), 0.12, 1.3, 4), 1.8, 0.14, 5), C, w=1.1, res=0.16, pell=PD(4))
+    T = rot((0, 0, 1), 3); c = A(0, 8.4, 0); fora = torn([(0, 0), (4.4, 0), (8.2, 2.2), (9.4, 5.2), (9.0, 6.0), (0, 6.0)], c, T, ang=lambda a, r, y: 1 + 0.03 * np.sin(5 * a + 1))
+    g.posa('pi', cares(rugos(treu(fora, torn([(0, 2.0), (4.0, 2.0), (7.4, 3.6), (8.2, 6.6), (0, 6.6)], c, T)), 0.12, 1.3, 6), 1.8, 0.14, 7), C, w=1.2, res=0.16, rev='#2f352c', pell=PD(6, 0.74))
+    g.posa('ai', torn([(0, 4.6), (7.75, 4.6), (7.75, 5.25), (0, 5.25)], c, T), '#c8f08a', w=0, emet=1, res=0.14, pla=1, ombra=0, pell=lambda V, N: hexa('#a6d862') + (hexa('#f2ffbc') - hexa('#a6d862')) * st(-0.2, 0.5, soroll3(V * (0.35, 1, 0.5), 3))[:, None]); g.glow(c + A(0, 5.6, 0), 12.5, '#b7f26a', 0.5)
+    # la sanefa tallada, i el que en regalima
+    g.raya([toca(fora, (x, c[1] + 3.5 + 0.75 * (1 if int(np.floor((x + 9) / 1.3)) % 2 else -1), 0), (0, 0, -1))[0] for x in np.arange(-7.4, 7.5, 0.65)], 0.38, marge=1.1)
+    D = [toca(fora, (-4.4, c[1] + y, 0), (0, 0, -1))[0] + A(0, 0, 0.12) for y in (5.6, 4.4, 3.0, 1.6)] + [A(-4.0, 7.6, 5.0), A(-3.8, 4.6, 5.4), A(-4.6, 1.6, 6.4), A(-5.6, 0.4, 7.6)]; g.posa('rg', tubm(corba(D, pas=6), np.interp(np.linspace(0, 1, len(corba(D, pas=6))), [0, 0.5, 1], [0.5, 0.3, 0.42]), 6), '#dff59a', w=0, emet=1, res=0.07, ombra=0)
+    g.posa('tl', comu(ovoide((-6.6, 0.1, 8.2), (3.0, 0.4, 1.9), rot((0, 1, 0), 20)), TERRA), '#c8f08a', w=0.3, emet=1, res=0.08, ombra=0); g.glow(A(-6.6, 0.4, 8.2), 4.6, '#b7f26a', 0.45)
+    # el cullerot, penjat de la vora, i dues arnes que hi han vingut a morir
+    h0 = toca(fora, (8.0, c[1] + 5.9, 0), (-1, 0, 0))[0]; tros(g, h0 + A(0.5, 0.6, 1.6), h0 + A(3.4, -7.6, 3.4), 0.42, 5, 0.36, w=0.7, c='#8a7458', c2='#5a4a3a'); e = h0 + A(3.5, -8.4, 3.5); g.posa('cu', treu(esfera(e, 1.7), esfera(e + A(-0.3, 0.5, 0.4), 1.35), pla(e + A(0, 0.3, 0), (0.2, -1, -0.3))), '#8a7458', w=0.75, res=0.09, rev='#4a3c30'); g.posa('cg', tub([h0 + A(0.4, 0.5, 1.5), h0 + A(-0.5, 1.1, 1.4), h0 + A(-1.0, 0.2, 1.2)], 0.3, k=0.2), '#8a7458', w=0.5, res=0.08)
+    for i, (x, z, a) in enumerate(((4.6, 8.6, 0.5), (-10.6, 5.0, 2.2))):
+        for s_ in (-1, 1): d = A(np.cos(a + 1.0 * s_), 0, np.sin(a + 1.0 * s_)); p = A(x, 0.25, z); fulla(g, g.nom('ar_'), [p, p + d * 1.0 + A(0, 0.25, 0), p + d * 2.0], 0.85, ('#c9c2a8', '#b3ad98')[i], A(-d[2], 0, d[0]), nervi=0, w=0.4, plec=0.1, forma=((0, 0.3), (0.5, 1.0), (0.85, 0.8), (1, 0.1)))
+        g.posa(g.nom('ar_'), ovoide((x, 0.35, z), (0.3, 0.3, 0.8), rot((0, 1, 0), -np.degrees(a) + 90)), '#6f6a58', w=0.3, res=0.06)
+    pedres(g, ((8.6, 3.6, 1.6), (-9.0, -1.0, 1.3))); herba(g, ((-10.6, 1.4, 5, 5.2), (10.8, 0.6, 5, 5.4), (6.0, 6.4, 3, 3.0)), ('#7d8f4c', '#5c7040', '#93a05c')); return g
+
+def molsa_p(g, p, l, R, n=3, col=('#7d8a62', '#66744e', '#8f9a70')):
+    """Molsa que penja d'una branca, a blens."""
+    p = A(*p)
+    for i in range(n): o = p + A(R.uniform(-0.9, 0.9), 0, R.uniform(-0.3, 0.6)); ll = l * R.uniform(0.55, 1.1); sw = R.uniform(-0.7, 0.7); C = corba([o, o + A(sw * 0.3, -ll * 0.5, 0.2), o + A(sw, -ll, 0.3)], pas=5); g.posa(g.nom('ms_'), tubm(C, np.linspace(0.46, 0.06, len(C)), 5), col[i % 3], w=0.36, res=0.1)
+
+def pot(g, b, l, k=1.0, col='#e6f08a'):
+    """Un pot de vidre amb cuques de llum, penjat d'un cordill. b: on és lligat; l: llargada del cordill."""
+    b = A(*b); p = b + A(0, -l - 2.4 * k, 0.5); g.posa(g.nom('pt_'), con(b, p + A(0, 2.4 * k, 0), 0.1, 0.1), '#a88f62', w=0.3, res=0.06)
+    g.posa(g.nom('pt_'), torn([(0, -2.0 * k), (1.3 * k, -2.0 * k), (1.6 * k, -1.4 * k), (1.6 * k, 1.0 * k), (1.05 * k, 1.7 * k), (1.05 * k, 2.2 * k), (0, 2.2 * k)], p), '#cfe6a8', w=0.62, res=0.09, emet=0.8, brill=0.5, pell=lambda V, N: hexa('#b7d68e') + (hexa('#f6ffd0') - hexa('#b7d68e')) * st(0.1, -0.5, (V[:, 1] - p[1]) / k + 0.5 * soroll3(V * 0.9, 4))[:, None])
+    g.posa(g.nom('pt_'), torn([(0, 2.1 * k), (1.25 * k, 2.1 * k), (1.25 * k, 2.65 * k), (0, 2.65 * k)], p), '#6d5a3c', w=0.5, res=0.08)
+    for x, y in ((-0.5, -0.7), (0.55, 0.2), (0.0, -1.2), (-0.3, 0.6)): g.posa(g.nom('pt_'), esfera(p + A(x * k, y * k, 1.62 * k), 0.26 * k), '#ffffe6', w=0, emet=1, res=0.06, ombra=0)
+    g.glow(p, 5.0 * k, col, 0.5); return p
+
+def arbre():
+    """Un arbre amb les arrels a l'aire, com si volgués marxar. Algú hi penja pots de cuques de llum per marcar el camí. N'hi ha un a terra, trencat."""
+    g = cosa(108, 94, gir=-10); R = np.random.default_rng(19); bassal(g, 0.0, 5.4, 24.0, 8.4, 11); T1, T2 = '#5c5145', '#3a332c'
+    P = [(0.6, 12.0, 0), (-1.6, 20.0, 0.4), (1.4, 30.0, 0.2), (-0.4, 40.0, -0.4), (-2.6, 47.0, -0.6)]; tr = tub(P, (5.8, 4.7, 4.0, 3.3, 2.6), k=1.4); arr = []
+    for i in range(8): a = 2 * np.pi * i / 8 + R.uniform(-0.2, 0.2) + 0.3; e = A(np.sin(a), 0, np.cos(a)); l = R.uniform(11.5, 15.5) * (1.12 if e[2] > 0.3 else 1.0); h0 = R.uniform(13.0, 18.0); arr.append(tub([A(0.4, h0, 0) + e * 2.6, A(0, h0 - 1.0, 0) + e * (l * 0.55) + A(0, 2.4, 0), e * (l * 0.9) + A(0, 5.4, 0), e * l + A(0, -1.0, 0)], (2.4, 1.9, 1.5, 1.0), k=0.9))
+    f = comu(U(tr, *arr, k=1.5), TERRA)
+    vet = lambda V, N: (lambda c: c + (hexa(VERD2) - c) * (0.75 * st(0.42, 0.6, N[:, 1] * 0.7 + 0.5 * soroll3(V * 0.3, 7)))[:, None])(hexa(T1) + (hexa(T2) - hexa(T1)) * st(-0.02, 0.26, 0.7 * soroll3(V * (0.9, 0.12, 0.9), 4) + 0.3 * soroll3(V * (2.2, 0.3, 2.2), 6))[:, None])
+    g.posa('t', S(lambda V: f(V) + (0.28 * soroll3(V * (0.8, 0.10, 0.8), 3) + 0.11 * soroll3(V * 0.9, 5)).astype(f4), f.lo - 0.5, f.hi + 0.5), T1, w=1.2, res=0.22, rev='#14100f', grup='arb', pell=vet)
+    [g.raya([toca(f, (x + 0.3 * np.sin(y * 0.4), y, 0), (0, 0, -1))[0] for y in np.linspace(y0, y1, 12)], 0.34, marge=1.2) for x, y0, y1 in ((-2.6, 19.0, 28.0), (1.8, 17.0, 26.0), (-0.6, 31.0, 40.0), (1.9, 30.6, 36.0))]
+    C1 = branca(g, (-2.6, 46.4, -0.6), (-0.8, 0.7, 0.1), 25, 2.4, 2, R, T1, T2); C2 = branca(g, (-1.8, 45.0, -0.5), (0.25, 1, -0.1), 21, 2.1, 2, R, T1, T2); C3 = branca(g, (0.6, 38.0, 0.2), (0.9, 0.5, 0.15), 26, 2.1, 2, R, T1, T2, puja=0.06); C4 = branca(g, (-0.8, 32.0, 0.4), (-1, 0.32, 0.3), 19, 1.7, 1, R, T1, T2, puja=0.04)
+    for C, L in ((C1, ((0.45, 7.5), (0.7, 9.5), (0.93, 6.0))), (C2, ((0.6, 6.0), (0.9, 5.0))), (C3, ((0.4, 8.0), (0.62, 10.5), (0.86, 7.0))), (C4, ((0.55, 8.5), (0.85, 6.0)))):
+        for u, l in L: molsa_p(g, C[int(u * (len(C) - 1))], l, R, int(R.integers(3, 5)))
+    pot(g, C1[int(0.82 * (len(C1) - 1))], 7.0, 1.15); pot(g, C3[int(0.5 * (len(C3) - 1))], 9.5, 1.3); pot(g, C3[int(0.95 * (len(C3) - 1))], 5.0, 1.0); pot(g, C4[int(0.72 * (len(C4) - 1))], 5.5, 1.1)
+    # el pot que va caure
+    q = A(14.6, 1.3, 10.4); Tq = rot((0, 0, 1), 78) @ rot((0, 1, 0), 30); g.posa('pc', treu(torn([(0, -2.0), (1.4, -2.0), (1.75, -1.4), (1.75, 1.0), (1.1, 1.8), (1.1, 2.3), (0, 2.3)], q, Tq), torn([(0, -1.7), (1.15, -1.7), (1.5, -1.3), (1.5, 0.9), (0.9, 1.7), (0.9, 2.6), (0, 2.6)], q, Tq), pla(q + A(0.6, 0, 0), (-1, 0.3, -0.2))), '#b7d68e', w=0.6, res=0.08, brill=0.5, rev='#7f9a6a')
+    for i, (dx, dz, a) in enumerate(((2.6, 0.6, 20), (3.6, -0.8, -40), (1.8, 1.9, 70))): g.posa(g.nom('vd_'), placa([(-0.6, -0.3), (0.7, -0.4), (0.2, 0.6)], 0.12, q + A(dx, -1.05, dz), rot((0, 1, 0), a) @ PLA, r=0.03), '#cfe6a8', w=0.4, res=0.06, brill=0.5)
+    for i, (dx, dy, dz) in enumerate(((1.0, 3.6, 0.4), (3.4, 6.4, -0.6), (-0.8, 8.0, 0.6), (4.6, 2.6, 1.0))): p = q + A(dx, dy, dz); g.posa(g.nom('cu_'), esfera(p, 0.3), '#ffffe6', w=0, emet=1, res=0.08, ombra=0); g.glow(p, 1.7, '#e6f08a', 0.65)
+    for i, (x, z, h) in enumerate(((-22.6, -2.0, 24), (-24.8, 0.4, 30), (-20.4, 1.6, 16), (23.6, -2.4, 25), (25.6, -0.4, 18))): canya(g, (x, 0, z), h, R, cap=i in (1, 3))
+    nenufar(g, -12.6, 11.4, 2.0, 0.5); nenufar(g, -8.6, 12.6, 1.4, 2.3, flor=True); nenufar(g, 5.6, 12.4, 1.7, 1.1); return g
+
+def galleda(g, o, T, k=1.0):
+    """Una galleda de fusta amb dos cèrcols de ferro i la nansa."""
+    o = A(*o); w = lambda *v: o + T @ (A(*v) * k); g.posa(g.nom('ga_'), treu(torn([(0, 0), (2.5 * k, 0), (3.4 * k, 6.0 * k), (0, 6.0 * k)], o, T), torn([(0, 0.7 * k), (2.1 * k, 0.7 * k), (3.0 * k, 6.4 * k), (0, 6.4 * k)], o, T)), '#7d6148', w=0.95, res=0.13, rev='#2a1f1a', pell=fusta_('#80644a', BOG2, 4))
+    [g.posa(g.nom('ga_'), aro(w(0, y, 0), (r_ - 0.2) * k, (r_ + 0.28) * k, 0.42 * k, T), FER, w=0.6, brill=0.4, res=0.1, pell=ferro_(3)) for y, r_ in ((1.2, 2.7), (4.7, 3.2))]
+    g.posa(g.nom('ga_'), tubm(corba([w(-3.4, 5.6, 0), w(-3.0, 8.6, 1.6), w(0, 10.0, 2.4), w(3.0, 8.6, 1.6), w(3.4, 5.6, 0)], pas=7), 0.28 * k, 7), FER, w=0.55, brill=0.4)
+    for i in range(7): a = 2 * np.pi * i / 7; g.raya([w(2.75 * np.sin(a) * (1 + 0.05 * t), 0.2 + 5.6 * t, 2.75 * np.cos(a) * (1 + 0.05 * t) + 0.35 * t) for t in np.linspace(0, 1, 5)], 0.22, marge=0.7)
+    return w
+
+def peix(g, c, T, l=3.6, col=('#9eaaa3', '#5f6f6c')):
+    """Un peix sencer, de costat."""
+    c = A(*c); w = lambda *v: c + T @ A(*v); g.posa(g.nom('px_'), ovoide(c, (l, l * 0.3, l * 0.17), T), col[0], w=0.62, res=0.08, brill=0.45, pell=lambda V, N: (lambda q: hexa(col[0]) + (hexa(col[1]) - hexa(col[0])) * st(-0.1, 0.5, q[:, 1] / (l * 0.3) + 0.4 * soroll3(V * 1.4, 3))[:, None])((V - c) @ T))
+    g.posa(g.nom('px_'), placa([(0, 0), (l * 0.42, l * 0.3), (l * 0.3, 0), (l * 0.42, -l * 0.3)], 0.14, w(-l * 1.3, 0, 0), T, r=0.04), '#7d8a86', w=0.45, res=0.07); g.posa(g.nom('px_'), esfera(w(l * 0.66, l * 0.06, l * 0.15), 0.2 + 0.03 * l), '#17131a', w=0, pla=1, res=0.05, ombra=0)
+    g.raya([w(l * 0.42, y, l * 0.165) for y in np.linspace(-l * 0.2, l * 0.22, 5)], 0.2, marge=0.6)
+
+def soca():
+    """Una soca on algú hi neteja el peix. El ganivet hi és clavat, i fa dies que ningú el ve a buscar."""
+    g = cosa(50, 37, gir=-14); R = np.random.default_rng(20)
+    f = comu(torn([(0, -1), (8.6, -1), (7.2, 2.0), (6.5, 5.0), (6.4, 8.8), (6.0, 9.3), (0, 9.5)], ang=lambda a, r, y: 1 + 0.07 * np.sin(5 * a + 0.5) + 0.04 * np.sin(9 * a)), TERRA)
+    def pe(V, N):
+        c = xopa('#665440', BOG2, 5, (0, 1, 0), 0.9, 0.5)(V, N); r_ = np.hypot(V[:, 0], V[:, 2]) + 0.5 * soroll3(V * 0.5, 4); tall = hexa('#a48e68') + (hexa('#7c6a4e') - hexa('#a48e68')) * (0.5 + 0.5 * np.sin(r_ * 3.6))[:, None]; tall = tall + (hexa('#6a3a32') - tall) * (0.55 * st(0.1, 0.4, soroll3(V * 0.3 + 4, 9)))[:, None]
+        return np.where(((N[:, 1] > 0.75) & (V[:, 1] > 8.0))[:, None], tall, c)
+    g.posa('so', S(lambda V: f(V) + (0.2 * soroll3(V * (0.8, 0.12, 0.8), 3) * (V[:, 1] < 8.6)).astype(f4), f.lo - 0.5, f.hi + 0.5), BOG, w=1.15, res=0.17, pell=pe); arrels(g, 6.4, 6, R, BOG, BOG2, a0=0.4)
+    [g.raya([toca(f, (x + 0.3 * np.sin(y * 0.6), y, 0), (0, 0, -1))[0] for y in np.linspace(y0, y1, 8)], 0.34, marge=1.2) for x, y0, y1 in ((-3.6, 1.6, 7.6), (0.6, 2.0, 8.0), (3.9, 1.4, 6.6))]
+    # el ganivet clavat i el peix
+    Tk = rot((0, 0, 1), -16) @ rot((1, 0, 0), 12) @ rot((0, 1, 0), 30); k0 = A(2.4, 8.6, 0.4); wk = lambda *v: k0 + Tk @ A(*v); g.posa('gf', placa([(-0.75, 0), (0.75, 0), (0.8, 4.4), (0.1, 5.2), (-0.7, 4.6)], 0.22, wk(0, 0, -0.11), Tk, r=0.05), '#a3a8b0', w=0.6, brill=0.7, res=0.07, pell=taques('#aab0b8', '#6f737c', 1.0, 0.3, 3, 0.1)); g.posa('gg', caixa(wk(0, 5.4, 0), (1.25, 0.3, 0.42), 0.1, Tk), '#6d5a3c', w=0.5, res=0.07, brill=0.4); g.posa('gm', rugos(con(wk(0, 5.7, 0), wk(0, 9.6, 0), 0.62, 0.72), 0.04, 0.6, 3), '#4f382c', w=0.7, res=0.08, pell=taques('#573f31', '#2f211c', 0.7, 0.2, 4, 0.1)); [reblo(g, g.nom('c_'), wk(0, y, 0.66), Tk[:, 2], '#b9a36a', 0.2, 0.3) for y in (6.6, 8.6)]
+    peix(g, (-2.2, 9.95, 1.4), rot((0, 1, 0), 22) @ rot((1, 0, 0), -78), 3.0)
+    # la galleda, amb dues cues que en surten
+    wg = galleda(g, (12.4, 0, 3.4), rot((0, 0, 1), -4) @ rot((0, 1, 0), 30), 0.95); g.posa('ga', torn([(0, 4.4), (2.7, 4.4), (2.7, 4.8), (0, 4.8)], wg(0, 0, 0), rot((0, 0, 1), -4)), AIG[1], w=0, pla=0.9, emet=0.3, res=0.1, ombra=0)
+    for i, (x, z, a) in enumerate(((-0.9, 0.3, -14), (0.9, -0.4, 20))): g.posa(g.nom('cu_'), placa([(-0.25, 0), (0.25, 0), (1.25, 2.4), (0, 1.7), (-1.25, 2.4)], 0.16, wg(x, 4.6, z), rot((0, 0, 1), a) @ rot((0, 1, 0), 40 * i), r=0.05), '#8a9892', w=0.5, res=0.07, brill=0.4)
+    herba(g, ((-10.8, 0.6, 5, 5.2), (6.6, 6.4, 4, 3.4), (-4.6, 6.8, 3, 2.8)), ('#7d8f4c', '#5c7040', '#93a05c')); canya(g, (-13.0, 0, -1.4), 19, R, True); canya(g, (-14.8, 0, 0.6), 13, R, False); return g
+
+def xarxes():
+    """Xarxes esteses a eixugar entre tres pals. Hi ha quedat presa una cosa que no és cap peix."""
+    g = cosa(78, 52, gir=-8); R = np.random.default_rng(21); bassal(g, 0.0, 4.2, 30.0, 5.4, 12); X = (-21.0, 0.6, 21.4); Hs = (22.0, 27.0, 21.0); D = ((0.8, 0, -0.3), (-0.4, 0, -0.3), (-0.9, 0, -0.3))
+    for i, (x, h) in enumerate(zip(X, Hs)): pilo(g, (x, 0, 0), A(x, h, 0) + A(*D[i]), 1.25, 3 + i, 1.0, w=0.95)
+    seg = lambda u: (min(int(u * 2), 1), u * 2 - min(int(u * 2), 1))
+    def dalt(u): i, t = seg(u); a = A(X[i], Hs[i] - 1.8, 0) + A(*D[i]); b = A(X[i + 1], Hs[i + 1] - 1.8, 0) + A(*D[i + 1]); return a + (b - a) * t + A(0, -3.6 * np.sin(np.pi * t) ** 0.9, 1.0)
+    corda(g, 'co', np.array([dalt(u) for u in np.linspace(0, 1, 70)]), 0.36, '#a88f62', w=0.45)
+    for i in range(3): corda(g, 'cl%d' % i, np.array([A(X[i], Hs[i] - 2.4 + 0.2 * t, 0) + A(*D[i]) + A(1.15 * np.sin(t * 2.4), 0, 1.15 * np.cos(t * 2.4)) for t in np.linspace(0, 5, 44)]), 0.3, '#a88f62', w=0.4)
+    Hx = lambda u: 12.6 + 2.2 * np.sin(u * 7 + 1); pt = lambda u, v: dalt(u) + A(0.5 * np.sin(v * 3 + u * 9) * v, -v * Hx(u), 0.5 * v + 0.45 * np.sin(u * 14) * v); n = 30
+    for s_ in (1, -1):
+        for i in range(-9, n + 9):
+            u0 = i / n; P = [pt(u0 + s_ * v * 0.24, v) for v in np.linspace(0, 1, 9) if 0 <= u0 + s_ * v * 0.24 <= 1]
+            if len(P) > 2: g.posa(g.nom('x_'), tubm(np.array(P), 0.13, 4), '#8f845f', w=0.3, res=0.08)
+    g.posa('xv', tubm(np.array([pt(u, 1.0) for u in np.linspace(0, 1, 60)]), 0.2, 5), '#8f845f', w=0.34, res=0.08)
+    for i, u in enumerate((0.06, 0.2, 0.34, 0.5, 0.8, 0.94)): p = pt(u, 1.0); g.posa(g.nom('su_'), ovoide(p + A(0, -0.2, 0.3), (1.0, 0.7, 0.8), rot((0, 0, 1), 10 * (-1) ** i)), '#b8926a', w=0.55, res=0.08, pell=taques('#c19b72', '#8a6a4a', 0.7, 0.2, i, 0.1))
+    for u in (0.27, 0.62): p = pt(u, 1.0); g.posa(g.nom('ps_'), con(p, p + A(0, -2.2, 0.2), 0.09, 0.09), '#a88f62', w=0.3, res=0.06); g.posa(g.nom('ps_'), roc(p + A(0, -3.2, 0.2), (1.1, 1.3, 1.0), int(u * 50), 0.4), PED, w=0.7, res=0.1, pell=pedra(s=4))
+    # el que hi ha quedat pres: un crani amb banyes
+    c = pt(0.67, 0.5) + A(0, 0.4, 1.5); Tc = rot((0, 0, 1), -18) @ rot((1, 0, 0), 10) @ rot((0, 1, 0), -14); _, qk = crani(g, 'k', c, Tc, 0.62, OS_, w=0.85, ull=None)
+    for s_ in (-1, 1): C = corba([qk(2.6 * s_, 3.4, -0.6), qk(5.4 * s_, 5.6, -1.0), qk(6.6 * s_, 8.6, 0.2), qk(5.2 * s_, 10.6, 1.4)], pas=7); g.posa(g.nom('bn_'), tubm(C, np.linspace(0.95, 0.16, len(C)), 7), '#b3a384', w=0.7, res=0.09, pell=taques('#bcad8e', '#7d705c', 0.6, 0.2, 4, 0.1, (0.5, 3.0, 0.5)))
+    for dx in (-2.2, 0.4, 2.6): g.raya([c + Tc @ (A(dx + 0.5 * np.sin(y), y, 2.75 + 0.06 * y) * 0.62) for y in np.linspace(-5.4, 4.6, 9)], 0.2, marge=0.8, c='#6f6648')
+    for i, (x, z, h) in enumerate(((-26.6, -1.6, 20), (-28.6, 0.6, 26), (-25.2, 1.6, 13), (26.8, -1.2, 23), (28.6, 0.8, 15))): canya(g, (x, 0, z), h, R, cap=i in (1, 3))
+    nenufar(g, -12.0, 7.4, 1.7, 0.6); nenufar(g, 9.6, 7.8, 1.5, 2.2, flor=True); return g
+
+FA = dict(canyes=canyes, nansa=nansa, pal=pal, passera=passera, barca=barca, cabana=cabana, bolet_gros=bolet_gros, bolets=bolets, tronc=tronc, idol=idol, totem=totem, bol=bol, arbre=arbre, soca=soca, xarxes=xarxes)
 def fes(v): return FA[v]()
-NOMS = {'panta_canyes': 'canyes', 'panta_nansa': 'nansa', 'panta_pal': 'pal', 'panta_passera': 'passera', 'panta_barca': 'barca', 'panta_cabana': 'cabana', 'panta_bolet_gros': 'bolet_gros', 'panta_bolets': 'bolets', 'panta_tronc': 'tronc'}
+NOMS = {'panta_canyes': 'canyes', 'panta_nansa': 'nansa', 'panta_pal': 'pal', 'panta_passera': 'passera', 'panta_barca': 'barca', 'panta_cabana': 'cabana', 'panta_bolet_gros': 'bolet_gros', 'panta_bolets': 'bolets', 'panta_tronc': 'tronc', 'panta_idol': 'idol', 'panta_totem': 'totem', 'panta_bol': 'bol', 'panta_arbre': 'arbre', 'panta_soca': 'soca', 'panta_xarxes': 'xarxes'}

@@ -2352,6 +2352,8 @@ async function boot() {
     META.setDungeon(save, i);
     META.setLevel(save, hard);
   }
+  // ?alba=cementiri: nits de l'Eixam on ja s'ha fet de dia (i per tant la següent és oberta)
+  for (const id of (q.get('alba') || '').split(',')) if (META.nightOpen(save, id)) META.bankSwarm(save, { nit: id, won: true, t: 540, kills: 0, lit: 6, gold: 0, elits: 0 });
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   // ?mode=eixam: una nit de l'Eixam (vegeu `prova` a eixam-joc.js per a la resta de paràmetres)
   if (q.get('mode') === 'eixam') startSwarm(true);

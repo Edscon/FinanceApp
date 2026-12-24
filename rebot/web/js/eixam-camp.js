@@ -3,7 +3,7 @@
 //
 // El camp és una graella de solars. Uns quants solars junts fan un barri (al Cementiri: tombes, bosc, ruïnes, batalla o camí),
 // amb una cosa gran en un d'ells i escenes petites, compostes a mà, als altres. També hi ha solars buits, per poder córrer.
-// Cada nit té el seu lloc, amb cinc barris (vegeu LLOCS).
+// Cada nit té el seu lloc, amb cinc barris (vegeu LLOCS): al Pantà, canyar, embarcador, bolets, ídols i arbres negats.
 
 export const SOLAR = 150;
 
@@ -36,6 +36,22 @@ export const COSES = {
   runa: { a: 7, r: 4, dx: -2, dy: -2, alt: 10 },
   columna: { a: 2, r: 5.5, dy: -2, alt: 22, ferm: true },
   bota: { a: 0, r: 5, dy: -1, alt: 17, fusta: true },
+  // El Pantà
+  panta_canyes: { a: 5, r: 4.5, dy: -2, alt: 33, fusta: true },
+  panta_nansa: { a: 10, r: 4, dx: -3, dy: -3, alt: 22, fusta: true },
+  panta_pal: { a: 2, r: 4.5, dx: -2, dy: -2, alt: 30, ferm: true, fusta: true, llums: [[8.5, -17, 34, '#ffb35a', 0.6], [-3, -7, 16, '#b7f26a', 0.3]] },
+  panta_bolets: { a: 8, r: 4.5, dx: 1, dy: -2, alt: 20, fusta: true, llums: [[-5, -14, 32, '#b7f26a', 0.45]] },
+  panta_bol: { a: 3.5, r: 5, dy: -2, alt: 17, ferm: true, llums: [[0, -13, 40, '#b7f26a', 0.6]] },
+  panta_soca: { a: 7, r: 5, dx: 2, dy: -2, alt: 14, ferm: true, fusta: true },
+  panta_totem: { a: 1, r: 5, dy: -2, alt: 40, ferm: true, fusta: true, llums: [[1, -29, 22, '#b7f26a', 0.4]] },
+  panta_passera: { a: 19, r: 4.5, dx: -1, dy: -3, alt: 20, fusta: true },
+  panta_tronc: { a: 20, r: 5, dx: -3, dy: -3, alt: 13, ferm: true, fusta: true, llums: [[-3, -4, 30, '#b7f26a', 0.4], [21, -11, 16, '#b7f26a', 0.3]] },
+  panta_xarxes: { a: 20, r: 3.5, dy: -2, alt: 27, fusta: true },
+  panta_barca: { a: 19, r: 6, dx: 1, dy: -4, alt: 16, ferm: true, fusta: true, llums: [[26, -10, 36, '#ffb35a', 0.6]] },
+  panta_cabana: { a: 12, r: 5, dx: -2, dy: -2, alt: 48, ferm: true, fusta: true, llums: [[6, -27, 40, '#ffc96a', 0.6]] },
+  panta_idol: { a: 15, r: 8, dx: 1, dy: -2, alt: 42, ferm: true, llums: [[-6, -35, 26, '#ff9a3a', 0.5], [0, 2, 42, '#ffb35a', 0.55]], flames: [[-9.8, 0, 1], [-14.1, 3.6, 0.8], [-6.9, 3.6, 0.7], [17.3, -3.4, 1], [15.1, -0.1, 0.8], [0.3, -39.2, 0.9]] },
+  panta_bolet_gros: { a: 5, r: 7, dy: -2, alt: 62, ferm: true, llums: [[2, -38, 60, '#b7f26a', 0.6], [0, -4, 34, '#b7f26a', 0.4]] },
+  panta_arbre: { a: 9, r: 7, dx: 1, dy: -3, alt: 88, ferm: true, fusta: true, llums: [[-21, -52, 30, '#e6f08a', 0.5], [22, -49, 28, '#e6f08a', 0.45], [12, -34, 30, '#e6f08a', 0.5], [-13, -27, 28, '#e6f08a', 0.45], [20, -3, 18, '#e6f08a', 0.35]] },
 };
 
 // Els barris. gran: les escenes amb la cosa gran. petites: les altres. terra: el que hi ha escampat pel terra, que es trepitja.
@@ -104,10 +120,73 @@ const CEMENTIRI = {
     ],
   },
 };
+// El Pantà: aigua quieta, canyes i llums que no són de ningú
+const PANTA = {
+  canyar: {
+    to: '#6f9a86',
+    terra: ['terra_canyes', 'terra_nenufars', 'terra_closques', 'terra_canyes', 'terra_petjades'],
+    gran: [[['panta_barca', 0, -10], ['panta_canyes', -52, 28], ['panta_nansa', 46, 36]]],
+    petites: [
+      [['panta_canyes', -38, -20], ['panta_canyes', 4, -28, 1], ['panta_canyes', 40, -14], ['panta_nansa', -6, 28]],
+      [['panta_nansa', -24, -6], ['panta_canyes', 30, 18, 1]],
+      [['panta_canyes', -40, 4], ['panta_canyes', -8, -10, 1], ['roca_panta', 34, 22]],
+      [['panta_pal', 0, -6], ['panta_canyes', -40, 26], ['panta_canyes', 42, -26, 1]],
+      [['panta_canyes', -20, 20], ['panta_canyes', 24, -18, 1]],
+    ],
+  },
+  embarcador: {
+    to: '#93906e',
+    terra: ['terra_raspa', 'terra_petjades', 'terra_canyes', 'terra_rotllo', 'terra_raspa'],
+    gran: [[['panta_cabana', 0, -16], ['panta_pal', -46, 28], ['panta_soca', 40, 34]]],
+    petites: [
+      [['panta_passera', 0, -10], ['panta_pal', 44, 26]],
+      [['panta_xarxes', -4, -14], ['panta_soca', 30, 28, 1]],
+      [['panta_pal', -30, -16], ['panta_nansa', 28, 14]],
+      [['panta_passera', -6, 8, 1], ['panta_canyes', 44, -26]],
+      [['panta_soca', -6, 0], ['bota', 34, 20]],
+    ],
+  },
+  bolets: {
+    to: '#7fa06a',
+    terra: ['terra_rotllana', 'terra_fulles', 'terra_closques', 'terra_rotllana', 'terra_fulles'],
+    gran: [[['panta_bolet_gros', 0, -12], ['panta_bolets', -46, 28], ['panta_tronc', 34, 42]]],
+    petites: [
+      [['panta_bolets', -30, -16], ['panta_bolets', 26, 18, 1], ['roca_panta', 40, -28]],
+      [['panta_tronc', 0, -4], ['panta_bolets', -40, 28]],
+      [['roca_panta', -32, -20], ['panta_bolets', 4, 2], ['roca_panta', 38, 24, 1]],
+      [['panta_tronc', -8, 12, 1], ['panta_bolets', 40, -24]],
+      [['panta_bolets', -8, -4], ['panta_canyes', 34, 20]],
+    ],
+  },
+  idols: {
+    to: '#8a8290',
+    terra: ['terra_ossos', 'terra_cera', 'terra_closques', 'terra_petjades', 'terra_nenufars'],
+    gran: [[['panta_idol', 0, -12], ['panta_totem', -50, 24], ['panta_bol', 48, 30]]],
+    petites: [
+      [['panta_totem', -34, -18], ['panta_totem', 34, -18, 1], ['panta_bol', 0, 16]],
+      [['panta_bol', -6, -2], ['roca_panta', 36, 22], ['roca', -38, 24]],
+      [['panta_totem', 0, -8], ['roca', -34, 20], ['roca', 36, 16, 1]],
+      [['roca', -30, -20], ['panta_totem', 28, 8, 1]],
+      [['panta_bol', -28, 10], ['panta_canyes', 30, -16]],
+    ],
+  },
+  negats: {
+    to: '#5f8a94',
+    terra: ['terra_nenufars', 'terra_fulles', 'terra_plomes', 'terra_nenufars', 'terra_ossos'],
+    gran: [[['panta_arbre', 0, -8], ['panta_xarxes', -8, 46], ['roca_panta', 52, 6]]],
+    petites: [
+      [['panta_arbre', -20, -6], ['roca_panta', 40, 26]],
+      [['panta_xarxes', 0, -10], ['panta_canyes', -44, 26], ['panta_canyes', 46, 22, 1]],
+      [['panta_arbre', 24, -12, 1], ['panta_soca', -34, 26]],
+      [['panta_tronc', -4, 0], ['panta_canyes', 40, -26]],
+      [['panta_canyes', -30, -10], ['roca_panta', 6, 12], ['panta_canyes', 36, 6, 1]],
+    ],
+  },
+};
 // Els llocs: un per nit, cadascun amb cinc barris. fons: la imatge del terra, que es repeteix. nit: el color de la fosca.
 export const LLOCS = {
   cementiri: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
-  panta: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
+  panta: { fons: 'camp_panta', base: '#414736', nit: '#6a8a7c', barris: PANTA },
 };
 const NOMS = {};
 for (const id in LLOCS) NOMS[id] = Object.keys(LLOCS[id].barris);
