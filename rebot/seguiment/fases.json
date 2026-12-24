@@ -1752,10 +1752,13 @@
     "Les peces són de debò: no les pots trepitjar i els enemics les han de voltar. Les altes paren els trets i els raigs enemics, i es tornen mig transparents si t’amaguen a tu o a un enemic fort.",
     "El Banyut, si envesteix i xoca contra una pedra, queda estabornit; el que no és ferm es trenca i deixa runa. La Campana Vella ho esmicola tot al seu pas.",
     "Les espelmes i els bolets fan llum pròpia. El que es trenca es recorda si deses la nit i la reprens.",
-    "Mesurat amb el jugador automàtic: amb el camp ple, les nits es guanyen igual que abans (66 de 96, i abans 63)."
+    "Mesurat amb el jugador automàtic: amb el camp ple, les nits es guanyen igual que abans (66 de 96, i abans 63).",
+    "Tot el que vola es pinta ara a pinzell: els ganivets, les monedes, les pedres, els estels i les bombes de lava deixen un traç que comença gruixut i acaba en punta, en comptes d’una barra plana.",
+    "Els anells dels cops, els llampecs, el fuet dels artefactes i els remolins també són pinzellades, amb tinta a sota. Això val per als dos modes de joc.",
+    "Cada fusió té el seu gest: la Cuirassa esclata en punxes, el Cor que batega infla un cor, el Puny de gegant deixa el terra esquerdat, el Fil perfecte és un sol traç de banda a banda, el Carnisser marca amb una creu qui remata i l’Ombra deixa imatges enrere quan salta.",
+    "Amb «menys moviment» activat, el traç no tremola. El temps de pintar cada fotograma és el mateix que abans."
    ],
    "falta": [
-    "Els artefactes i els projectils en vol, i un efecte propi per a cada fusió.",
     "Enemics forts que es distingeixin d’un cop d’ull.",
     "Proves i tancament."
    ],
@@ -1771,6 +1774,14 @@
     {
      "fitxer": "shots/297-xoc.jpg",
      "peu": "El Banyut s’estavella contra una làpida, que es trenca, i queda estabornit; l’àngel i el panteó s’aclareixen per no amagar-lo"
+    },
+    {
+     "fitxer": "shots/298-pinzell.jpg",
+     "peu": "Els ganivets del Carnisser, abans i ara: de barres planes a pinzellades"
+    },
+    {
+     "fitxer": "shots/299-fusions.jpg",
+     "peu": "Les dotze fusions, cada una amb el seu efecte"
     }
    ]
   },

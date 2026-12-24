@@ -317,7 +317,10 @@ function hurt(s, e, n, o) {
   }
   if (o.stun) e.stun = Math.max(e.stun, e.boss ? 0 : o.stun);
   if (o.slow) e.slow = Math.max(e.slow, o.slow);
-  if (o.finish && e.hp > 0 && !e.boss && e.hp < e.maxHp * o.finish) e.hp = 0;
+  if (o.finish && e.hp > 0 && !e.boss && e.hp < e.maxHp * o.finish) {
+    e.hp = 0;
+    s.events.push({ t: 'remata', x: e.x, y: e.y });
+  }
   s.by[o.by] = (s.by[o.by] || 0) + real;
   s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big });
   if (e.hp <= 0) kill(s, e);

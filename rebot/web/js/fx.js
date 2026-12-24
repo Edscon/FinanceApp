@@ -4,6 +4,7 @@ import { PAL, withAlpha, drawSprite, INK } from './art.js';
 import { tr } from './i18n.js';
 import { ACC } from './acces.js';
 import { icon } from './icons.js';
+import * as PZ from './pinzell.js';
 
 const R = Math.random;
 const TAU = Math.PI * 2;
@@ -56,7 +57,7 @@ export function chips(fx, x, y, n, color, speed = 80) {
 }
 
 export function ring(fx, x, y, r0, r1, color, dur = 0.32, w = 1.3) {
-  fx.rings.push({ x, y, r0, r1, color, life: 0, max: dur, w });
+  fx.rings.push({ x, y, r0, r1, color, life: 0, max: dur, w, s: R() * 60 });
 }
 
 export function num(fx, x, y, text, color = PAL.bone, size = 8) {
@@ -202,16 +203,14 @@ export function update(fx, dt) {
 }
 
 const easeOut = (k) => 1 - (1 - k) * (1 - k);
+const LLAMP = (t) => 0.5 + 0.5 * Math.sin(Math.PI * t);
 
 // Efectes que van enganxats a terra (per sota dels personatges)
 export function drawFloor(ctx, fx) {
+  // Cada anell és un cop de pinzell que s'obre i es trenca, no un cercle fet amb compàs
   for (const r of fx.rings) {
     const k = r.life / r.max;
-    ctx.strokeStyle = withAlpha(r.color, (1 - k) * 0.9);
-    ctx.lineWidth = Math.max(0.15, r.w * (1 - k));
-    ctx.beginPath();
-    ctx.arc(r.x, r.y, r.r0 + (r.r1 - r.r0) * easeOut(k), 0, TAU);
-    ctx.stroke();
+    PZ.anell(ctx, r.x, r.y, r.r0 + (r.r1 - r.r0) * easeOut(k), k, r.color, r.w * 0.62, r.s ?? r.x * 0.37 + r.y * 0.61, !!r.light);
   }
 }
 
@@ -296,24 +295,10 @@ export function drawTop(ctx, fx, res) {
     }
     ctx.restore();
   }
-  if (fx.bolts.length) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (const b of fx.bolts) {
-      const k = b.life / b.max;
-      ctx.beginPath();
-      ctx.moveTo(b.pts[0][0], b.pts[0][1]);
-      for (let i = 1; i < b.pts.length; i++) ctx.lineTo(b.pts[i][0], b.pts[i][1]);
-      ctx.strokeStyle = withAlpha(b.color, 0.55 * (1 - k));
-      ctx.lineWidth = 3.2 * (1 - k * 0.5);
-      ctx.stroke();
-      ctx.strokeStyle = withAlpha('#ffffff', 0.95 * (1 - k));
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-    ctx.restore();
+  // Llampecs: gruixuts al mig, en punta als caps, amb tinta a sota perquè es vegin també sobre el clar
+  for (const b of fx.bolts) {
+    const k = b.life / b.max;
+    PZ.pinta(ctx, b.pts, 1.45 * (1 - k * 0.5), LLAMP, b.color, 0.6 * (1 - k), b.pts[0][0], { llum: true, tinta: 0.4, vora: 0.6, tremola: 0.35, clarA: 1.55 });
   }
   if (fx.bursts.length) {
     ctx.save();

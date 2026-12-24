@@ -40,7 +40,7 @@ export function inicia(o) {
   });
   E = {
     v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
-    xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [],
+    xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [],
     avis: null, cua: [], pista: '', fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
     ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0 },
     tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
@@ -229,7 +229,7 @@ const avisa = (a) => {
     E.avis.dur = Math.min(E.avis.dur, E.avis.t + 0.6);
   }
 };
-const anell = (x, y, r0, r1, color, dur = 0.34, w = 1.8, light = false) => E.fx.rings.push({ x, y, r0, r1, color, life: 0, max: dur, w, light });
+const anell = (x, y, r0, r1, color, dur = 0.34, w = 1.8, light = false) => E.fx.rings.push({ x, y, r0, r1, color, life: 0, max: dur, w, light, s: RND() * 60 });
 
 // Com es veu i com sona cada esclat: color, so, tremolor, enderrocs
 const ESCLAT = {
@@ -274,10 +274,18 @@ function passa(ev) {
         const a = RND() * 6.28;
         FX.bolt(fx, ev.x + Math.cos(a) * 8, ev.y + Math.sin(a) * 8, ev.x + Math.cos(a) * ev.r * 0.95, ev.y + Math.sin(a) * ev.r * 0.95, '#7ddcff', 0.22);
       }
+      // El que té de propi cada un: punxes, un cor que s'infla, o el terra que s'esquerda
+      if (ev.by === 'cuirassa') E.punxes.push({ x: ev.x, y: ev.y, r: ev.r, s: RND() * 50, life: 0, max: 0.36 });
+      else if (ev.k === 'batec') E.batecs.push({ x: ev.x, y: ev.y, life: 0, max: 0.42 });
+      else if (ev.k === 'puny' || ev.k === 'martell') E.esquerdes.push({ x: ev.x, y: ev.y, r: ev.r * (ev.k === 'puny' ? 1.05 : 0.75), s: RND() * 50, life: 0, max: ev.k === 'puny' ? 1.6 : 0.9 });
       FX.shake(fx, sac);
       A.play(so, undefined, 0.11);
       break;
     }
+    case 'remata':
+      // El Carnisser remata: una creu vermella sobre qui cau
+      if (E.creus.length < 14) E.creus.push({ x: ev.x, y: ev.y - 12, s: RND() * 40, life: 0, max: 0.34 });
+      break;
     case 'fuetada':
       E.apres.fuets++;
       FX.shake(fx, 0.3 + ev.pow * 0.9);
@@ -299,6 +307,8 @@ function passa(ev) {
       break;
     case 'fil':
       E.fils.push({ ...ev, life: 0, max: 0.26 });
+      // Gotes de tinta que salten al llarg del tall
+      if (fx.parts.length < 200) for (const d of [-70, -25, 25, 70]) FX.splat(fx, ev.x + Math.cos(ev.an) * d, ev.y - 5 + Math.sin(ev.an) * d, 2, 55, ev.an + Math.PI / 2, 0.9, '#ffe6b0');
       A.play('beam', undefined, 0.2);
       break;
     case 'ombra':
@@ -572,7 +582,7 @@ function anima(dt) {
   if ((E.ratxaT -= dt) <= 0) E.ratxa = 0;
   if (s.boss) E.capHp = Math.max(s.boss.hp / s.boss.maxHp, E.capHp - dt * 0.12);
   for (const id in E.pops) if ((E.pops[id] -= dt * 1.6) <= 0) delete E.pops[id];
-  for (const L of [E.talls, E.fils, E.ratlles]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
+  for (const L of [E.talls, E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
   for (let i = E.brases.length - 1; i >= 0; i--) if ((E.brases[i].t += dt) >= E.brases[i].T) E.brases.splice(i, 1);
   E.fosa = Math.max(0, E.fosa - dt / 0.5);
   if (E.albaT > 0) E.albaT += dt;
