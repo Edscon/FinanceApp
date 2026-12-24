@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "24 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.038",
+ "versio": "0.039",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1535,29 +1535,92 @@
   {
    "nom": "Tercer calabós, segona part: el Pont i la Presó",
    "versio": "0.039",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "El camí cap al castell: un pont amb peatge i, al fons, les cel·les.",
    "fet": [
-    "El disseny de les dues zones: què té de diferent cada una i com es guanya cada cap final.",
-    "Els personatges dibuixats: la Titella, el Cavaller de la campana, la Vetlladora, el Grilló, el Troll del Peatge i el Carceller.",
-    "El Pont, dibuixat: la sala, la barana trencada, la porta amb la barrera, els fanals i els objectes.",
-    "El Pont, jugable: per on falta la barana es cau, tu i els enemics. Amb la Titella, que salta d’una marca a l’altra a cada rebot teu, i el Cavaller, que en rebre fa sonar la campana i acosta tots els altres.",
-    "El Troll del Peatge, amb dues fases: cobra per passar, trenca baranes i, si envesteix cap a un tros sense barana, s'hi queda penjat.",
-    "La Presó, dibuixada: la sala, les reixes, les gàbies, la cera i tots els personatges."
+    "El Pont: hi falten trossos de barana, i per allà es cau. Hi pots caure tu, i hi pots fer caure els enemics.",
+    "La Titella, que salta d’una marca a l’altra a cada rebot teu, i el Cavaller de la campana, que en rebre la fa sonar i acosta tots els altres.",
+    "El Troll del Peatge: et cobra per passar i té la pell de pedra. Només li fas mal de debò si envesteix cap a un forat i s’hi queda penjat.",
+    "La Presó: cada cop que t’atures, les reixes alçades baixen i les abaixades pugen. Qui hi és a sobre, hi queda enxampat.",
+    "El Grilló, que t’encadena i t’estira, i la Vetlladora, que es fon mentre viu i beu la vida dels seus.",
+    "El Carceller, cap final del calabós: porta el davant de ferro i et surt a buscar. Si s’atura damunt d’un rail, la reixa el clava.",
+    "Els dos caps finals tenen segona fase, amb un altre dibuix i atacs nous.",
+    "Música, sons, pàgines del còdex i tot traduït al castellà i a l’anglès.",
+    "Mesurat amb partides automàtiques: amb un heroi de nivell 8 i les millores comprades, es passa sencer 7 vegades de cada deu.",
+    "Proves passades: 153 proves de regles, 187 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Acabar la Presó jugable: reixes que canvien cada cop que t’atures, la Vetlladora, el Grilló i el Carceller.",
-    "Mesurar-ho, provar-ho tot i tancar la versió."
+   "captures": [
+    {
+     "fitxer": "shots/260-titella-marques.jpg",
+     "peu": "La Titella i l’altra marca on pot saltar"
+    },
+    {
+     "fitxer": "shots/261-cavaller-campana.jpg",
+     "peu": "El Cavaller fa sonar la campana"
+    },
+    {
+     "fitxer": "shots/262-pont-caura.jpg",
+     "peu": "El Porquet envestirà cap al forat"
+    },
+    {
+     "fitxer": "shots/263-pont-caiguda.jpg",
+     "peu": "I cau del pont"
+    },
+    {
+     "fitxer": "shots/264-troll-corda.jpg",
+     "peu": "El Troll para la corda del peatge"
+    },
+    {
+     "fitxer": "shots/265-troll-vora.jpg",
+     "peu": "Penjat de la vora: rep el doble"
+    },
+    {
+     "fitxer": "shots/267-troll-sense-pont.jpg",
+     "peu": "Segona fase: sense pont"
+    },
+    {
+     "fitxer": "shots/268-preso-reixes.jpg",
+     "peu": "La Presó: els rails marcats pujaran"
+    },
+    {
+     "fitxer": "shots/269-preso-enxampat.jpg",
+     "peu": "Una reixa enxampa una rata"
+    },
+    {
+     "fitxer": "shots/270-grillo-encadenat.jpg",
+     "peu": "El Grilló t’ha encadenat"
+    },
+    {
+     "fitxer": "shots/271-vetlladora-beu.jpg",
+     "peu": "La Vetlladora beu la vida d’una rata"
+    },
+    {
+     "fitxer": "shots/272-carceller.jpg",
+     "peu": "El Carceller surt a buscar-te"
+    },
+    {
+     "fitxer": "shots/273-carceller-clavat.jpg",
+     "peu": "Clavat a la seva pròpia reixa"
+    },
+    {
+     "fitxer": "shots/274-carceller-sense-presos.jpg",
+     "peu": "Segona fase: sense presos"
+    }
    ]
   },
   {
    "nom": "Trobades pel camí",
    "versio": "0.040",
-   "estat": "pendent",
-   "resum": "No tothom vol barallar-se: sales amb personatges que ofereixen un tracte.",
-   "inclou": [
-    "L’Eriçó de les espases, que convida a te: li pots arrencar una de les armes que porta clavades.",
-    "La Dispesera, que porta la casa posada de barret i lloga llits."
+   "estat": "en_curs",
+   "resum": "No tothom vol barallar-se: sales amb personatges que ofereixen un tracte per fer-te més fort.",
+   "fet": [
+    "Els tres personatges, dibuixats i amb els seus trastos: l’Eriçó de les espases, la Dispesera i la Fornal.",
+    "La sala nova i el plafó on t’ofereixen el tracte, amb els preus.",
+    "Les quatre armes de l’Eriçó. La guia de punteria ja marca tots els enemics que travessaràs."
+   ],
+   "falta": [
+    "Els textos en castellà i en anglès.",
+    "Mesurar quant ajuda cada tracte, provar-ho tot i tancar la versió."
    ]
   },
   {
