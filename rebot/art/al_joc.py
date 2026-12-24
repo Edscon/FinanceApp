@@ -48,6 +48,10 @@ OBJECTES = dict(
     esquerda=.68, esquerda_tocada=.68, mercader=.84, erico=.98, casera=.88, fornal=.9, taula_te=.62, llit=.86, carbo=.66, armadura=1, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
     barrots=.6, barrots_baix=.6, barrots_dret=.6, barrots_dret_baix=.6, gabia=.7,
     cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74)
+# El camp de nit de L'Eixam (fig_camp.py)
+NIT = dict(
+    nit_tomba1=.92, nit_tomba2=.88, nit_creu1=.95, nit_creu2=.9, nit_angel=1.05, nit_arbre1=1.25, nit_arbre2=1, nit_tanca1=.88, nit_tanca2=.88, nit_tanca3=.88,
+    nit_sarcofag=.95, nit_espelmes=.8, nit_senyal=.95, nit_llances=.9, nit_pante=1.1, nit_arc=1.1, nit_pou=1, nit_carro=1, nit_gabia=1.05, nit_runes=.9, nit_estelles=.9)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
 
 
@@ -64,6 +68,7 @@ def de(prefix):
 GRUPS = [
     ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
     ('fin', 8, 84, POSTURES),
+    ('fin', 7, 84, NIT),
     ('gran', 17, 86, HEROIS),
     ('fin', 5, 80, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
     ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),

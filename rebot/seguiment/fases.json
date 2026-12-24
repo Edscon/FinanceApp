@@ -1747,10 +1747,14 @@
    "estat": "en_curs",
    "resum": "El camp de nit i tot el que hi vola, amb el mateix traç que la resta del joc.",
    "fet": [
-    "Dibuixades les peces del camp: làpides, creus, un àngel que es tapa la cara, un panteó, un pou, el finestral d’una capella, arbres morts, reixes i el carro dels taüts."
+    "Dibuixades les peces del camp: làpides, creus, un àngel que es tapa la cara, un panteó, un pou, el finestral d’una capella, arbres morts, reixes, una forca amb gàbia i el carro dels taüts.",
+    "El camp ja no és buit: té cinc menes de lloc (cementiri, bosc mort, ruïnes, camp de batalla i camí), cada una amb les seves peces, la seva llum i el seu terra, perquè sempre sàpigues on ets.",
+    "Les peces són de debò: no les pots trepitjar i els enemics les han de voltar. Les altes paren els trets i els raigs enemics, i es tornen mig transparents si t’amaguen a tu o a un enemic fort.",
+    "El Banyut, si envesteix i xoca contra una pedra, queda estabornit; el que no és ferm es trenca i deixa runa. La Campana Vella ho esmicola tot al seu pas.",
+    "Les espelmes i els bolets fan llum pròpia. El que es trenca es recorda si deses la nit i la reprens.",
+    "Mesurat amb el jugador automàtic: amb el camp ple, les nits es guanyen igual que abans (66 de 96, i abans 63)."
    ],
    "falta": [
-    "Posar-les al camp per zones (cementiri, bosc, ruïnes), perquè sempre sàpigues on ets, i que s’aclareixin si et tapen.",
     "Els artefactes i els projectils en vol, i un efecte propi per a cada fusió.",
     "Enemics forts que es distingeixin d’un cop d’ull.",
     "Proves i tancament."
@@ -1758,7 +1762,15 @@
    "captures": [
     {
      "fitxer": "shots/295-peces-camp.jpg",
-     "peu": "Peces del camp, encara fora del joc"
+     "peu": "Les peces del camp, dibuixades una per una"
+    },
+    {
+     "fitxer": "shots/296-barris.jpg",
+     "peu": "Els cinc llocs del camp de nit: cementiri, bosc mort, ruïnes, camp de batalla i camí"
+    },
+    {
+     "fitxer": "shots/297-xoc.jpg",
+     "peu": "El Banyut s’estavella contra una làpida, que es trenca, i queda estabornit; l’àngel i el panteó s’aclareixen per no amagar-lo"
     }
    ]
   },

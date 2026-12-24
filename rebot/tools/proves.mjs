@@ -20,6 +20,7 @@ import { hasIcon } from '../web/js/icons.js';
 import { heroDmg, heal, shift, scalding, mult, OPEN } from '../web/js/sim.js';
 import * as EIX from '../web/js/eixam.js';
 import * as ED from '../web/js/eixam-dades.js';
+import * as CAMP from '../web/js/eixam-camp.js';
 import { createBot, think, play } from './eixam-bot.mjs';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
@@ -5336,6 +5337,162 @@ test('l’Eixam: el que es guanya en una nit va al desat: espurnes, vidres, cofr
   const fixed = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.deepEqual([fixed.rec.eixam, fixed.rec.alba, fixed.stats.albes], [6, 480, 2]);
   assert.ok(CODEX.fites(save).find((f) => f.id === 'nit1').done);
+});
+
+// Una cosa del camp posada a mà, i cap altra
+const cosaA = (s, nom, x, y) => {
+  const c = CAMP.COSES[nom];
+  const cx = x + (c.dx || 0);
+  const o = { id: `p${s.coses.length}`, nom, x, y, m: false, a: c.a, r: c.r, cx, cy: y + (c.dy || 0), x0: cx - c.a - c.r, x1: cx + c.a + c.r };
+  s.coses.push(o);
+  return o;
+};
+const camp = (o, arts) => {
+  const s = nit(o, arts);
+  s.coses = [];
+  s.jars = [];
+  s.lamps.length = 0;
+  return s;
+};
+
+test('l’Eixam: el camp és el mateix per a la mateixa nit; cada cosa té dibuix, i on es comença no n’hi ha cap', () => {
+  for (const [nom, c] of Object.entries(CAMP.COSES)) {
+    assert.ok(TAULA[nom] && SPRITES[nom], `${nom}: dibuix`);
+    assert.ok(c.r >= 3 && c.alt > 0, nom);
+  }
+  for (const n of ['nit_runes', 'nit_estelles']) assert.ok(TAULA[n], n);
+  for (const [b, B] of Object.entries(CAMP.BARRIS)) {
+    assert.ok(/^#[0-9a-f]{6}$/.test(B.to), b);
+    for (const t of B.terra) assert.ok(TAULA[t], `${b}: ${t}`);
+    assert.ok(B.gran.length && B.petites.length >= 4, b);
+    for (const E of [...B.gran, ...B.petites]) {
+      for (const [nom] of E) assert.ok(CAMP.COSES[nom], `${b}: ${nom}`);
+      // Dues coses d'una escena, o es toquen (i fan paret) o deixen passar
+      const C = E.map(([nom, x, y, gir]) => ({ nom, cx: x + (CAMP.COSES[nom].dx || 0) * (gir ? -1 : 1), cy: y + (CAMP.COSES[nom].dy || 0), a: CAMP.COSES[nom].a, r: CAMP.COSES[nom].r }));
+      for (let i = 0; i < C.length; i++) {
+        for (let j = i + 1; j < C.length; j++) {
+          const d = Math.hypot(Math.max(0, Math.abs(C[i].cx - C[j].cx) - C[i].a - C[j].a), C[i].cy - C[j].cy) - C[i].r - C[j].r;
+          assert.ok(d <= 1 || d >= 10, `${b}: ${C[i].nom} i ${C[j].nom} deixen un pas de ${d.toFixed(1)}`);
+        }
+      }
+      // I cap escena surt del seu solar
+      for (const c of C) assert.ok(Math.abs(c.cx) + c.a + c.r < CAMP.SOLAR / 2 - 9 && Math.abs(c.cy) + c.r < CAMP.SOLAR / 2 - 9, `${b}: ${c.nom} surt del solar`);
+    }
+  }
+  for (const seed of [1, 2, 3, 40, 77]) {
+    assert.deepEqual(CAMP.solar(seed, 0, 0), []);
+    assert.deepEqual(CAMP.solar(seed, 2, -3), CAMP.solar(seed, 2, -3));
+    const noms = new Set();
+    let grans = 0;
+    for (let i = -6; i <= 6; i++) {
+      for (let j = -6; j <= 6; j++) {
+        const b = CAMP.barri(seed, i, j);
+        noms.add(b.nom);
+        if (b.i === i && b.j === j) grans++;
+      }
+    }
+    assert.equal(noms.size, 5, 'a prop hi ha barris de totes les menes');
+    assert.ok(grans >= 10 && grans <= 18, `${grans} coses grans en 169 solars`);
+    // Una nit de debò: ni els fanals ni les gerres queden a dins de res, ni amagats al darrere
+    const s = EIX.create({ seed, hero: 'roc' });
+    assert.ok(s.coses.length > 30);
+    for (let k = 0; k < 4; k++) {
+      for (const l of s.lamps) assert.ok(CAMP.espai(seed, l.x, l.y, s.broken) > 9, `fanal ${k} massa a prop d’una cosa`);
+      for (const j of s.jars) for (const c of s.coses) assert.ok(CAMP.vora(c, j.x, j.y).d >= 11 && !CAMP.amaga(c, j.x, j.y), 'gerra tapada');
+      EIX.avanca(s, k + 1);
+    }
+  }
+  assert.notDeepEqual(CAMP.solar(1, 2, -3), CAMP.solar(2, 2, -3));
+});
+
+test('l’Eixam: l’heroi no trepitja les coses del camp, i els enemics les volten', () => {
+  // Va de dret contra un panteó: no hi entra, i acaba passant pel costat
+  const s = camp();
+  const p = cosaA(s, 'nit_pante', 6, -50);
+  passa(s, 4, { x: 0, y: -1 });
+  assert.ok(s.hero.y < p.cy - p.r, `ha passat a l’altra banda (${s.hero.y.toFixed(0)})`);
+  // En cap moment hi és a dins
+  const t = camp();
+  const q = cosaA(t, 'nit_tanca1', 0, -30);
+  for (let i = 0; i < 240; i++) {
+    EIX.step(t, { x: 0.3, y: -1 });
+    assert.ok(CAMP.vora(q, t.hero.x, t.hero.y).d > t.hero.r * 0.75 - 0.01);
+  }
+  // Dues tanques de costat fan paret: les rates surten de darrere i arriben igualment, voltant-la
+  const u = camp();
+  u.hero.hp = u.hero.maxHp = 99;
+  const a = cosaA(u, 'nit_tanca1', -22, -40);
+  const b = cosaA(u, 'nit_tanca1', 22, -40);
+  a.x0 = b.x0 = Math.min(a.x0, b.x0);
+  a.x1 = b.x1 = Math.max(a.x1, b.x1);
+  const R = [-24, -6, 12, 26].map((x) => gent(u, 'rata', x, -100));
+  passa(u, 9);
+  for (const e of R) assert.ok(Math.hypot(e.x - u.hero.x, e.y - u.hero.y) < 30, `la rata ha arribat (${e.x.toFixed(0)}, ${e.y.toFixed(0)})`);
+  // Els que volen passen per sobre
+  const v = camp();
+  cosaA(v, 'nit_pante', 0, -50);
+  const bat = gent(v, 'ratpenat', 0, -90);
+  passa(v, 0.8);
+  assert.ok(Math.abs(bat.x) < 3 && bat.y > -70, 'el ratpenat va de dret');
+});
+
+test('l’Eixam: el Banyut s’estavella contra el que és ferm i trenca el que no ho és; les coses altes paren trets i raigs', () => {
+  for (const [nom, ferm] of [['nit_angel', true], ['nit_tomba1', false]]) {
+    const s = camp();
+    const c = cosaA(s, nom, 0, -40);
+    const e = gent(s, 'banyut', 0, -90, { st: 'corre', wait: 0.62, an: Math.PI / 2 });
+    passa(s, 0.5);
+    assert.equal(!!c.trencada, !ferm, nom);
+    assert.equal(s.broken.has(c.id), !ferm);
+    assert.ok(e.stun > (ferm ? 1.9 : 1) && e.st === null, `${nom}: queda estabornit (${e.stun.toFixed(1)})`);
+    assert.ok(e.y < c.cy, 'no ha passat');
+    if (!ferm) {
+      // El que s'ha trencat ja no fa nosa
+      passa(s, 2, { x: 0, y: -1 });
+      assert.ok(s.hero.y < -45);
+    }
+  }
+  // Un os que ve de cara: amb una làpida al mig, no arriba
+  for (const amb of [true, false]) {
+    const s = camp();
+    if (amb) cosaA(s, 'nit_tomba1', 0, -30);
+    s.bolts.push({ k: 'os', x: 0, y: -70, vx: 0, vy: 60, r: 3.4, life: 4, dmg: 1 });
+    passa(s, 1.5);
+    assert.equal(s.hero.hp, amb ? 6 : 5, amb ? 'parat' : 'tocat');
+  }
+  // El raig de l'ull s'atura a l'arbre
+  for (const amb of [true, false]) {
+    const s = camp();
+    if (amb) cosaA(s, 'nit_arbre1', 0, -40);
+    const e = gent(s, 'ull', 0, -80, { cd: 0 });
+    passa(s, 1.3);
+    assert.ok(e.did > 0, 'ha disparat');
+    assert.equal(s.hero.hp, amb ? 6 : 5);
+    assert.ok(amb ? e.llarg < 45 : e.llarg === ED.FOES.ull.llarg);
+  }
+});
+
+test('l’Eixam: la Campana Vella esmicola el que troba, i el que s’ha trencat es recorda en reprendre la nit', () => {
+  const s = camp();
+  const lluny = cosaA(s, 'nit_creu1', 90, 60);
+  const sota = cosaA(s, 'nit_pante', 0, -60);
+  const e = gent(s, 'campana', 0, -60, { st: null, wait: 9, n: 0 });
+  s.boss = e;
+  passa(s, 0.2);
+  assert.ok(sota.trencada && !lluny.trencada);
+  // Una nit de debò: se'n trenca una, es desa, i en reprendre continua trencada
+  const n = EIX.create({ seed: 4, hero: 'roc' });
+  const prop = (o) => Math.hypot(o.cx, o.cy);
+  const c = n.coses.filter((o) => !CAMP.COSES[o.nom].ferm).sort((a, b) => prop(a) - prop(b))[0];
+  assert.ok(prop(c) < 200, 'n’hi ha una a la vora');
+  const b = gent(n, 'banyut', c.cx, c.cy - 40, { st: 'corre', wait: 0.62, an: Math.PI / 2 });
+  for (let i = 0; i < 40 && !c.trencada; i++) EIX.step(n, { x: 0, y: 0 });
+  assert.ok(c.trencada, 'trencada');
+  assert.ok(b.stun > 0);
+  const r = EIX.repren(EIX.desa(n));
+  assert.ok(r.coses.find((o) => o.id === c.id).trencada);
+  assert.equal(r.coses.length, n.coses.length);
+  assert.deepEqual(r.jars, n.jars);
 });
 
 test('l’Eixam: el jugador automàtic en guanya, i a mitja nit ja porta moltes millores', () => {

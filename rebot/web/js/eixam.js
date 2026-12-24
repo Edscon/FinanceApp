@@ -5,6 +5,7 @@
 // Les cuques de llum que deixen els enemics fan pujar de nivell, cada nivell deixa triar un artefacte, i dos a nivell III es poden fondre
 // quan s'encén un fanal. Els fanals s'encenen lluitant al seu cercle; encesos tots, ve el cap final.
 import { ARTEFACTES, RECEPTES, PARELLA, recepta, JUNTS, INICI, FOES, ETAPES, FANALS, LLUM } from './eixam-dades.js';
+import { COSES, SOLAR, barri, solar, solarDe, vora, amaga, espai, hash } from './eixam-camp.js';
 
 export const DT = 1 / 60;
 export const SLOTS = 6; // artefactes que es poden portar alhora
@@ -57,7 +58,7 @@ export function create({ seed = 1, hero = 'fanaler', hp = 6, power = 1, speed = 
     slots: [], st: null, heat: 0,
     foes: [], shots: [], bombs: [], pools: [], ghosts: [], tops: [], winds: [], // el que llancen els artefactes
     bolts: [], marks: [], waves: [], // el que llancen els enemics
-    gems: [], picks: [], jars: [], broken: new Set(), graves: [],
+    gems: [], picks: [], jars: [], coses: [], broken: new Set(), graves: [],
     lamps: [], lit: 0, stageT: 0,
     level: 1, xp: 0, need: needOf(1), pending: 0, forge: null, fondre: false, chests: 0,
     kills: 0, elits: 0, gold: 0, hurtN: 0, by: {}, loot: 0, canvis: 0,
@@ -68,7 +69,7 @@ export function create({ seed = 1, hero = 'fanaler', hp = 6, power = 1, speed = 
   if (first) s.slots.push(slot([first]));
   stats(s);
   lampAt(s, 118, -Math.PI / 2 + (s.rnd() - 0.5) * 1.2, 'cofre');
-  jars(s, true);
+  entorn(s, true);
   // Ja n'hi ha uns quants a la vora, perquè la nit comenci de seguida
   const a0 = s.rnd() * TAU;
   for (let i = 0; i < 5; i++) spawn(s, 'rata', Math.cos(a0 + i * 1.26) * (92 + 9 * i), Math.sin(a0 + i * 1.26) * (112 + 9 * i));
@@ -422,6 +423,7 @@ function walk(s, inp, dt) {
   h.vy += (ty - h.vy) * k;
   h.x += h.vx * dt;
   h.y += h.vy * dt;
+  topa(s, h, dt);
   if (on) {
     const dir = Math.atan2(ty, tx);
     const turn = Math.atan2(Math.sin(dir - h.dir), Math.cos(dir - h.dir));
@@ -1205,6 +1207,7 @@ function mind(s, e, d, dx, dy, D, dt) {
     e.wait = d.avis;
     e.an = Math.atan2(dy, dx);
     e.face = dx < 0 ? -1 : 1;
+    if (d.ai === 'raig') e.llarg = abast(s, e.x, e.y, e.an, d.llarg);
     if (d.ai === 'aixeca') e.dig = s.graves.splice(-3).map(([x, y]) => [x, y]);
     s.events.push({ t: 'avis', type: e.type });
     return 0;
@@ -1223,7 +1226,8 @@ function strike(s, e, d) {
     s.bolts.push({ k: 'os', x: e.x, y: e.y - 6, vx: Math.cos(an) * d.tret, vy: Math.sin(an) * d.tret, r: 3.4, life: 4, dmg: 1 });
     s.events.push({ t: 'tret', x: e.x, y: e.y });
   } else if (d.ai === 'raig') {
-    const b = [e.x + Math.cos(e.an) * d.llarg, e.y + Math.sin(e.an) * d.llarg];
+    const L = e.llarg || d.llarg;
+    const b = [e.x + Math.cos(e.an) * L, e.y + Math.sin(e.an) * L];
     s.events.push({ t: 'raig', x0: e.x, y0: e.y, x1: b[0], y1: b[1] });
     if (segD(h.x, h.y, [e.x, e.y], b) < h.r + 2) hitHero(s, 1, e);
   } else if (d.ai === 'obre') {
@@ -1274,6 +1278,7 @@ function boss(s, e, d, dx, dy, D, dt) {
       e.wait = two ? 0.9 : 1.3;
       if (hyp(h.x - e.x, h.y - e.y) < e.mark.r + h.r * 0.5) hitHero(s, 2, e);
       s.events.push({ t: 'cau', x: e.x, y: e.y, r: e.mark.r });
+      for (const c of s.coses) if (!c.trencada && vora(c, e.x, e.y).d < e.mark.r * 0.7) trenca(s, c);
       toll(s, e, two ? 2 : 1);
       e.mark = null;
     }
@@ -1335,6 +1340,10 @@ function dangers(s, dt) {
     else if (!b.gone && hyp(b.x - h.x, b.y - h.y) < b.r + h.r * 0.75) {
       b.gone = true;
       hitHero(s, b.dmg, { type: b.k });
+    } else if (!b.gone && s.coses.some((c) => !c.trencada && COSES[c.nom].alt >= 16 && Math.abs(b.x - c.cx) < c.a + c.r && Math.abs(b.y - c.cy) < c.r && vora(c, b.x, b.y).d < 0)) {
+      // Les coses del camp fan de parapet
+      b.gone = true;
+      s.events.push({ t: 'para', x: b.x, y: b.y + 6, small: true });
     }
   }
   for (const m of s.marks) {
@@ -1425,27 +1434,108 @@ function gems(s, dt) {
   if (s.picks.some((p) => p.gone)) s.picks = s.picks.filter((p) => !p.gone);
 }
 
-// Gerres escampades pel camp: sempre al mateix lloc per a la mateixa llavor
-const PLOT = 150;
-const hash = (a, b, c) => {
-  let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
-function jars(s, force = false) {
-  const h = s.hero;
-  const cx = Math.floor(h.x / PLOT);
-  const cy = Math.floor(h.y / PLOT);
-  if (!force && s.jarAt === `${cx},${cy}`) return;
-  s.jarAt = `${cx},${cy}`;
+// Les coses del camp i les gerres que hi ha a prop de l'heroi: per a la mateixa llavor, sempre són al mateix lloc
+function entorn(s, force = false) {
+  const i0 = solarDe(s.hero.x);
+  const j0 = solarDe(s.hero.y);
+  if (!force && s.on === `${i0},${j0}`) return;
+  s.on = `${i0},${j0}`;
   s.jars = [];
-  for (let i = cx - 2; i <= cx + 2; i++) {
-    for (let j = cy - 3; j <= cy + 3; j++) {
+  s.coses = [];
+  for (let i = i0 - 2; i <= i0 + 2; i++) {
+    for (let j = j0 - 3; j <= j0 + 3; j++) {
+      const L = solar(s.seed, i, j);
+      for (const c of L) if (s.broken.has(c.id)) c.trencada = true;
+      s.coses.push(...L);
       if (s.broken.has(`${i},${j}`) || hash(i, j, s.seed) > 0.62 || (i === 0 && j === 0)) continue;
-      s.jars.push({ id: `${i},${j}`, x: (i + 0.15 + 0.7 * hash(i, j, s.seed + 1)) * PLOT, y: (j + 0.15 + 0.7 * hash(i, j, s.seed + 2)) * PLOT });
+      // La gerra, en un racó lliure del solar
+      for (let k = 0; k < 6; k++) {
+        const x = (i - 0.36 + 0.72 * hash(i, j, s.seed + 1 + 2 * k)) * SOLAR;
+        const y = (j - 0.36 + 0.72 * hash(i, j, s.seed + 2 + 2 * k)) * SOLAR;
+        if (L.some((c) => vora(c, x, y).d < 11 || amaga(c, x, y))) continue;
+        s.jars.push({ id: `${i},${j}`, x, y });
+        break;
+      }
     }
   }
 }
+
+// ---------- Topar amb les coses ----------
+
+function trenca(s, c) {
+  c.trencada = true;
+  s.broken.add(c.id);
+  s.events.push({ t: 'trenca', x: c.cx, y: c.cy, nom: c.nom, a: c.a });
+}
+// L'heroi no les pot trepitjar. Si hi empeny de cara, rellisca cap al cap que té més a prop: amb el dit no cal filar prim.
+function topa(s, h, dt) {
+  for (const c of s.coses) {
+    if (c.trencada || Math.abs(h.x - c.cx) > c.a + c.r + h.r || Math.abs(h.y - c.cy) > c.r + h.r) continue;
+    const v = vora(c, h.x, h.y);
+    const p = h.r * 0.75 - v.d;
+    if (p <= 0) continue;
+    h.x += v.x * p;
+    h.y += v.y * p;
+    const cap = h.vx * v.x + h.vy * v.y;
+    if (cap < -8 && Math.abs(v.y) > 0.9 && Math.abs(h.vx) < -cap * 0.6) h.x += (h.x < (c.x0 + c.x1) / 2 ? -1 : 1) * -cap * 0.7 * dt;
+  }
+}
+// Fins on arriba un raig que surt de (x, y): les coses altes el paren
+function abast(s, x, y, an, L) {
+  const c = Math.cos(an);
+  const g = Math.sin(an);
+  for (let d = 8; d < L; d += 3) {
+    const px = x + c * d;
+    const py = y + g * d;
+    for (const o of s.coses) if (!o.trencada && COSES[o.nom].alt > 26 && Math.abs(px - o.cx) < o.a + o.r && Math.abs(py - o.cy) < o.r && vora(o, px, py).d < 0) return d;
+  }
+  return L;
+}
+// Els enemics de peu les volten. Qui envesteix, s'hi estavella. I el cap final les esmicola.
+function volten(s, dt) {
+  const h = s.hero;
+  const B = s.boss;
+  for (const c of s.coses) {
+    if (c.trencada) continue;
+    if (B && !B.dead && (B.air || 0) < 0.2 && B.st !== 'entra' && vora(c, B.x, B.y).d < B.r * 0.7) {
+      trenca(s, c);
+      continue;
+    }
+    near(s, c.cx, c.cy, c.a + c.r, (e) => {
+      if (c.trencada || e.boss || e.dir != null || FOES[e.type].fly) return;
+      const v = vora(c, e.x, e.y);
+      const p = e.r * 0.7 - v.d;
+      if (p <= 0) return;
+      const nx = v.x;
+      const ny = v.y;
+      const cap = e.vx * nx + e.vy * ny; // negatiu si hi va de cara
+      e.x += nx * p;
+      e.y += ny * p;
+      if (e.st === 'corre' && cap < -40) {
+        const ferm = COSES[c.nom].ferm;
+        Object.assign(e, { st: null, stun: ferm ? 2.4 : 1.5, vx: 0, vy: 0 });
+        s.events.push({ t: 'xoc', x: e.x - nx * e.r, y: e.y - ny * e.r, id: e.id, ferm });
+        if (!ferm) trenca(s, c);
+        return;
+      }
+      if (cap > -1) return;
+      // Tria un costat i no en canvia fins que se n'ha sortit
+      const al = e.vy * nx - e.vx * ny;
+      if (!(s.t < e.volta)) {
+        // Pel cap que faci menys marrada, d'aquí fins a l'heroi
+        const esq = Math.abs(e.x - c.x0) + Math.abs(h.x - c.x0);
+        const dre = Math.abs(c.x1 - e.x) + Math.abs(c.x1 - h.x);
+        const cap = Math.abs(esq - dre) < 1 ? (e.id & 1 ? 1 : -1) : esq < dre ? -1 : 1;
+        e.costat = Math.abs(ny) > 0.3 ? cap * (ny < 0 ? 1 : -1) : Math.sign(al) || 1;
+      }
+      e.volta = s.t + 0.35;
+      const w = (Math.abs(cap) + Math.abs(al)) * dt;
+      e.x -= ny * e.costat * w;
+      e.y += nx * e.costat * w;
+    });
+  }
+}
+
 function smash(s) {
   const h = s.hero;
   for (const j of s.jars) {
@@ -1467,7 +1557,20 @@ function smash(s) {
 
 function lampAt(s, d, an, prize) {
   const h = s.hero;
-  s.lamps.push({ id: s.ids++, x: h.x + Math.cos(an) * d, y: h.y + Math.sin(an) * d, prize, lit: false, fill: 0, need: LLUM[s.lit] });
+  // Busca un lloc sense coses al davant, a la vora d'on tocaria
+  let lloc = null;
+  let q = -99;
+  for (let k = 0; k < 16 && q < 24; k++) {
+    const a = an + (k ? (s.rnd() - 0.5) * 0.9 : 0);
+    const e = d + (k ? (s.rnd() - 0.5) * 50 : 0);
+    const x = h.x + Math.cos(a) * e;
+    const y = h.y + Math.sin(a) * e;
+    const l = espai(s.seed, x, y, s.broken);
+    if (l <= q) continue;
+    q = l;
+    lloc = [x, y];
+  }
+  s.lamps.push({ id: s.ids++, x: lloc[0], y: lloc[1], prize, lit: false, fill: 0, need: LLUM[s.lit] });
 }
 // Dos camins per triar, cap a bandes diferents i amb un premi diferent
 function nextLamps(s) {
@@ -1517,6 +1620,24 @@ export function claim(s) {
 
 export const refresca = stats;
 export const fusio = (id) => slot([id], MAX_LVL, true);
+// Porta l'heroi al davant de la cosa gran del barri d'aquesta mena que li queda més a prop
+export function porta(s, nom) {
+  const h = s.hero;
+  for (let d = 1; d < 14; d++) {
+    for (let i = -d; i <= d; i++) {
+      for (let j = -d; j <= d; j++) {
+        const b = barri(s.seed, i, j);
+        if (b.nom !== nom || b.i !== i || b.j !== j) continue;
+        [h.x, h.y] = [i * SOLAR, j * SOLAR + 34];
+        s.path = [[h.x, h.y]];
+        s.lamps.length = s.foes.length = 0;
+        entorn(s, true);
+        lampAt(s, 118, Math.PI / 2, 'cofre');
+        return;
+      }
+    }
+  }
+}
 // Dona per encesos els primers n fanals
 export function avanca(s, n) {
   s.lit = n;
@@ -1531,7 +1652,7 @@ export function avanca(s, n) {
 
 // La nit sencera, en text. El que es refà sol (les taules de veïns) i el que és de la pantalla no hi va.
 const FORMAT = 1;
-const SOLS = new Set(['rnd', 'head', 'next', 'events', 'boss', 'broken', 'view']);
+const SOLS = new Set(['rnd', 'head', 'next', 'events', 'boss', 'broken', 'view', 'jars', 'coses']);
 export function desa(s) {
   const o = { format: FORMAT, atzar: s.rnd.on(), cap: s.boss ? s.boss.id : 0, trencades: [...s.broken] };
   for (const k in s) if (!SOLS.has(k)) o[k] = s[k];
@@ -1545,6 +1666,8 @@ export function repren(text, view = [125, 262]) {
     const s = { ...o, view, rnd: azar(atzar), broken: new Set(trencades), events: [], head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160) };
     s.boss = (cap && s.foes.find((e) => e.id === cap)) || null;
     stats(s);
+    entorn(s, true);
+    for (const l of s.lamps) for (const c of s.coses) if (vora(c, l.x, l.y).d < 12) c.trencada = true; // una nit d'abans que hi hagués coses al camp
     return s;
   } catch (_) {
     return null;
@@ -1567,9 +1690,10 @@ export function step(s, inp, dt = DT) {
   acts(s, dt);
   flying(s, dt);
   foes(s, dt);
+  volten(s, dt);
   dangers(s, dt);
   gems(s, dt);
-  jars(s);
+  entorn(s);
   smash(s);
   lamps(s, dt);
   director(s, dt);

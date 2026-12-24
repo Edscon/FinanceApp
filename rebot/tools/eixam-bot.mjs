@@ -2,6 +2,7 @@
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
 import { ARTEFACTES, PARELLA, FOES } from '../web/js/eixam-dades.js';
+import { vora } from '../web/js/eixam-camp.js';
 
 const hyp = Math.hypot;
 const TAU = Math.PI * 2;
@@ -77,7 +78,7 @@ function danger(s, x, y, T) {
     if (q < 3) v += 5 * (d.dmg || 1);
     else if (q < 26) v += (1 - (q - 3) / 23) ** 2 * 1.5 * (d.dmg || 1);
     if (e.st === 'avis' && e.an != null && (d.ai === 'raig' || d.ai === 'envesteix')) {
-      const L = d.llarg || 130;
+      const L = e.llarg || d.llarg || 130;
       if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an) * L, e.y + Math.sin(e.an) * L]) < 6 + (d.elit ? e.r : 3)) v += 5;
     }
   }
@@ -89,6 +90,8 @@ function danger(s, x, y, T) {
   }
   const c = s.boss;
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 9) v += 8;
+  // Les coses del camp no es travessen: millor donar la volta
+  for (const o of s.coses) if (!o.trencada && Math.abs(o.cx - x) < 40 && Math.abs(o.cy - y) < 24 && vora(o, x, y).d < 4) v += 2.4;
   return v;
 }
 

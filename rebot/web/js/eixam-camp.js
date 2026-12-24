@@ -1,0 +1,203 @@
+// eixam-camp.js — el camp de la nit a L'Eixam: quines coses hi ha i on. No sap res de la pantalla ni de la partida: tot surt
+// de la llavor, i el mateix lloc de la mateixa nit sempre és igual.
+//
+// El camp és una graella de solars. Uns quants solars junts fan un barri (cementiri, bosc, ruïnes, batalla o camí), amb una
+// cosa gran en un d'ells i escenes petites, compostes a mà, als altres. També hi ha solars buits, per poder córrer.
+
+export const SOLAR = 150;
+
+// Les coses que no es poden trepitjar. El peu és una barra de caps rodons: a, mitja llargada; r, gruix; dx i dy, on té el centre.
+// alt: fins on puja el dibuix (amagaria qui passa pel darrere). ferm: no es trenca quan hi envesteixen. fusta: en trencar-se fa estelles.
+// llums: [x, y, radi, color, força], la claror que fa. flames: [x, y, mida], espelmes que cremen.
+export const COSES = {
+  nit_tomba1: { a: 5.5, r: 5, dy: -1, alt: 24, llums: [[-3, -2, 34, '#ffb35a', 0.5]], flames: [[-3.9, 0.3, 1], [-1.7, 1.7, 0.8]] },
+  nit_tomba2: { a: 10, r: 5, dy: -1, alt: 20 },
+  nit_creu1: { a: 3, r: 5, dx: 1.5, dy: -2, alt: 32 },
+  nit_creu2: { a: 3, r: 5, dy: -1, alt: 28, fusta: true },
+  nit_angel: { a: 4.5, r: 6.5, dy: -2, alt: 48, ferm: true },
+  nit_arbre1: { a: 2, r: 7, dy: -2, alt: 82, ferm: true, fusta: true },
+  nit_arbre2: { a: 2, r: 6.5, dy: -2, alt: 30, ferm: true, fusta: true, llums: [[1, -13, 30, '#ff8a3a', 0.45]] },
+  nit_tanca1: { a: 18, r: 3.2, dx: -1, dy: -1, alt: 24 },
+  nit_tanca2: { a: 8, r: 3.2, dx: -11, dy: -1, alt: 22 },
+  nit_tanca3: { a: 17, r: 3.2, dy: -1, alt: 16, fusta: true },
+  nit_sarcofag: { a: 12, r: 6.5, dy: -2, alt: 20, ferm: true, llums: [[-9, -9, 30, '#7fd8ff', 0.4]] },
+  nit_espelmes: { a: 2.5, r: 4.5, dy: -1, alt: 10, llums: [[0, -4, 52, '#ffb35a', 0.75]], flames: [[0, -9.6, 1.2], [-8, -2.6, 0.9], [-6, -3.6, 0.8], [6.3, -4, 0.8], [8.2, -3.2, 0.9], [4.6, 0, 0.9], [-4.3, 1.1, 0.9]] },
+  nit_senyal: { a: 0, r: 3.6, dy: -1, alt: 32, fusta: true },
+  nit_llances: { a: 4.5, r: 4, dx: -1.5, dy: -1, alt: 32, fusta: true },
+  nit_pante: { a: 19, r: 11.5, dx: 2, dy: 3, alt: 80, ferm: true },
+  nit_arc: { a: 22, r: 5, dx: -1, alt: 70, ferm: true, llums: [[-12, 10, 26, '#7fc46a', 0.3], [2, 12, 24, '#e0a34a', 0.28], [12, 9, 22, '#c8494a', 0.3]] },
+  nit_pou: { a: 3, r: 10, alt: 44, ferm: true, llums: [[0, -9, 36, '#6fb7d8', 0.4]] },
+  nit_carro: { a: 17, r: 6.5, dx: 4, dy: 1, alt: 30, ferm: true, fusta: true },
+  nit_gabia: { a: 1, r: 5.5, dx: -7.5, dy: -1, alt: 58, ferm: true, fusta: true },
+  roca: { a: 4, r: 5, dy: -2, alt: 11, ferm: true },
+  roca_panta: { a: 4, r: 5, dy: -2, alt: 10, ferm: true, llums: [[2, -5, 24, '#d8e07a', 0.3]] },
+  roca_vetlla: { a: 0, r: 5.5, dy: -1, alt: 16, fusta: true },
+  runa: { a: 7, r: 4, dx: -2, dy: -2, alt: 10 },
+  columna: { a: 2, r: 5.5, dy: -2, alt: 22, ferm: true },
+  bota: { a: 0, r: 5, dy: -1, alt: 17, fusta: true },
+};
+
+// Els barris. gran: les escenes amb la cosa gran. petites: les altres. terra: el que hi ha escampat pel terra, que es trepitja.
+// to: el color que hi agafa la nit. Cada escena és una llista de [cosa, x, y, girada?], amb el (0, 0) al mig del solar.
+export const BARRIS = {
+  cementiri: {
+    to: '#7a74a4',
+    terra: ['terra_ossos', 'terra_plomes', 'terra_ossos', 'terra_petjades'],
+    gran: [[['nit_pante', 0, -14], ['nit_espelmes', -44, 26], ['nit_creu1', 47, 32]]],
+    petites: [
+      [['nit_tomba1', -40, -22], ['nit_creu1', 2, -26], ['nit_tomba1', 42, -20, 1], ['nit_tomba2', -20, 26], ['nit_tomba1', 30, 28]],
+      [['nit_tanca1', -22, -40], ['nit_tanca1', 19, -40], ['nit_tomba1', -26, -6], ['nit_creu1', 18, -4, 1], ['nit_espelmes', -4, 30]],
+      [['nit_angel', 4, -12], ['nit_tomba2', -40, 24], ['nit_tomba1', 42, 26]],
+      [['nit_tomba2', -14, 4], ['nit_creu1', 38, -28, 1]],
+      [['nit_tanca2', -6, -26], ['nit_tomba1', -32, 14], ['nit_tomba1', 6, 18, 1]],
+      [['nit_tomba1', -42, 0], ['nit_tomba1', 0, 4, 1], ['nit_tomba1', 42, 0]],
+    ],
+  },
+  bosc: {
+    to: '#66897f',
+    terra: ['terra_fulles', 'terra_tardor', 'terra_cercle', 'terra_fulles', 'terra_petjades'],
+    gran: [[['nit_arbre1', 22, -12, 1], ['nit_gabia', -34, 4], ['roca_vetlla', 22, 40]]],
+    petites: [
+      [['nit_arbre1', -18, -8], ['roca_panta', 34, 26]],
+      [['nit_arbre2', 2, -4], ['roca_panta', -42, -28], ['roca_vetlla', 42, 26]],
+      [['nit_arbre1', 26, -18, 1], ['nit_arbre2', -32, 22]],
+      [['roca_panta', -8, 8], ['roca', 10, 4, 1]],
+      [['nit_arbre1', -32, -30], ['nit_arbre1', 34, 20, 1]],
+      [['nit_arbre2', -26, -14, 1], ['roca', 30, 18]],
+    ],
+  },
+  ruines: {
+    to: '#8b8076',
+    terra: ['terra_ossos', 'terra_cera', 'terra_fulles', 'terra_petjades'],
+    gran: [[['nit_arc', 0, -20], ['columna', -46, 18], ['nit_sarcofag', 30, 34]]],
+    petites: [
+      [['columna', -42, -24], ['columna', 0, -28], ['columna', 42, -24], ['runa', 26, 28]],
+      [['nit_sarcofag', -8, -4], ['nit_espelmes', 40, 26]],
+      [['runa', -30, 16], ['columna', 26, -20]],
+      [['nit_angel', -30, -12, 1], ['runa', 28, 22, 1]],
+      [['columna', -16, 6], ['roca', 13, 15]],
+    ],
+  },
+  batalla: {
+    to: '#8f6d72',
+    terra: ['terra_ferros', 'terra_petjades', 'terra_ossos', 'terra_ferros', 'terra_cendra', 'terra_plomes'],
+    gran: [[['nit_carro', 2, -14], ['nit_llances', -44, 30], ['nit_creu2', 44, 28]]],
+    petites: [
+      [['nit_llances', -28, -14], ['nit_creu2', 28, 14]],
+      [['nit_creu2', -42, -20], ['nit_creu2', 0, -24], ['nit_creu2', 42, -20], ['nit_llances', 10, 28]],
+      [['nit_arbre2', -28, 4], ['nit_llances', 34, -14, 1]],
+      [['nit_tanca3', -4, -16], ['nit_llances', -36, 26]],
+      [['nit_creu2', 6, 0]],
+    ],
+  },
+  cami: {
+    to: '#767c9e',
+    terra: ['terra_petjades', 'terra_carro', 'terra_palla', 'terra_rotllo', 'terra_tardor', 'terra_petjades'],
+    gran: [[['nit_pou', 0, -14], ['nit_senyal', -44, 22], ['nit_tanca3', 34, 40]]],
+    petites: [
+      [['nit_tanca3', -28, -30], ['nit_tanca3', 28, -30, 1], ['roca_vetlla', 32, 12]],
+      [['nit_senyal', 0, -4], ['bota', 40, 24]],
+      [['nit_tanca3', -18, 18, 1], ['nit_arbre2', 34, -22]],
+      [['bota', -8, -2], ['bota', 0, 3], ['nit_tanca3', 36, -30]],
+      [['nit_carro', -4, 4, 1]],
+    ],
+  },
+};
+const NOMS = Object.keys(BARRIS);
+const BUITS = 0.3; // part dels solars que queden buits
+const [AMPLE, ALT] = [3, 4]; // solars que fa un barri
+
+export const hash = (a, b, c) => {
+  let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+export const solarDe = (v) => Math.floor(v / SOLAR + 0.5);
+
+// El barri de la casella (a, b): de quina mena és i a quin solar té la cosa gran. Els veïns sempre són de menes diferents.
+function casella(seed, a, b) {
+  const gir = hash(seed, 3, 11) < 0.5 ? 1 : -1;
+  const nom = NOMS[(((gir * a + 2 * b + Math.floor(hash(seed, 5, 13) * 5)) % 5) + 5) % 5];
+  let i = Math.floor(hash(a, b, seed + 21) * 2);
+  const j = Math.floor(hash(a, b, seed + 22) * 3) - 2;
+  if (!a && !b) i = hash(seed, 7, 17) < 0.5 ? -1 : 1; // la nit comença al solar (0, 0), que ha de ser buit
+  return { nom, i: a * AMPLE + i, j: b * ALT + j };
+}
+// De quin barri és un solar: del que té la cosa gran més a prop
+export function barri(seed, i, j) {
+  const a0 = Math.floor((i + 1) / AMPLE);
+  const b0 = Math.floor((j + 2) / ALT);
+  let best = null;
+  let bd = 1e9;
+  for (let a = a0 - 1; a <= a0 + 1; a++) {
+    for (let b = b0 - 1; b <= b0 + 1; b++) {
+      const c = casella(seed, a, b);
+      const d = (c.i - i) ** 2 + (c.j - j) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = c;
+      }
+    }
+  }
+  return best;
+}
+
+// Les coses d'un solar. id: per recordar quines s'han trencat.
+export function solar(seed, i, j) {
+  if (!i && !j) return [];
+  const b = barri(seed, i, j);
+  const B = BARRIS[b.nom];
+  const gran = b.i === i && b.j === j;
+  if (!gran && hash(i, j, seed + 31) < BUITS) return [];
+  const L = gran ? B.gran : B.petites;
+  const E = L[Math.floor(hash(i, j, seed + 32) * L.length)];
+  const m = hash(i, j, seed + 33) < 0.5 ? -1 : 1;
+  const x0 = i * SOLAR + (hash(i, j, seed + 34) - 0.5) * 16;
+  const y0 = j * SOLAR + (hash(i, j, seed + 35) - 0.5) * 16;
+  const coses = E.map(([nom, x, y, girada], n) => {
+    const c = COSES[nom];
+    const g = m * (girada ? -1 : 1);
+    const px = x0 + x * m;
+    const py = y0 + y;
+    const cx = px + (c.dx || 0) * g;
+    return { id: `c${i},${j},${n}`, nom, x: px, y: py, m: g < 0, a: c.a, r: c.r, cx, cy: py + (c.dy || 0), x0: cx - c.a - c.r, x1: cx + c.a + c.r };
+  });
+  // x0 i x1: per on es pot voltar. Les que es toquen (dues tanques de costat) es volten juntes.
+  for (let k = 1; k < coses.length; k++) {
+    for (const a of coses) {
+      for (const b of coses) {
+        if (a === b || Math.abs(a.cy - b.cy) > a.r + b.r + 9 || a.x0 > b.x1 + 11 || b.x0 > a.x1 + 11) continue;
+        a.x0 = b.x0 = Math.min(a.x0, b.x0);
+        a.x1 = b.x1 = Math.max(a.x1, b.x1);
+      }
+    }
+  }
+  return coses;
+}
+
+// Distància d'un punt a la vora d'una cosa (negativa si hi és a dins), i cap on cau la sortida més curta
+const surt = { d: 0, x: 0, y: 0 };
+export function vora(c, x, y) {
+  const dx = x - c.cx;
+  const px = dx - Math.max(-c.a, Math.min(c.a, dx));
+  const py = y - c.cy;
+  const q = Math.hypot(px, py);
+  surt.d = q - c.r;
+  surt.x = q > 0.001 ? px / q : 0;
+  surt.y = q > 0.001 ? py / q : 1;
+  return surt;
+}
+
+// Si una cosa alta amagaria el que hi ha en un punt, perquè li queda just al darrere
+export const amaga = (c, x, y, m = 12) => COSES[c.nom].alt > 26 && y < c.cy && y > c.y - COSES[c.nom].alt && Math.abs(x - c.x) < c.a + m;
+
+// Quant d'espai lliure hi ha al voltant d'un punt, sense comptar el que ja és trencat
+export function espai(seed, x, y, trencades) {
+  let d = 99;
+  const i0 = solarDe(x);
+  const j0 = solarDe(y);
+  for (let i = i0 - 1; i <= i0 + 1; i++) {
+    for (let j = j0 - 1; j <= j0 + 1; j++) for (const c of solar(seed, i, j)) if (!trencades.has(c.id)) d = Math.min(d, vora(c, x, y).d);
+  }
+  return d;
+}

@@ -363,6 +363,22 @@ def gabia_():
     fulla(g, 'dr', [w(-2.0, -13.0, 2.6), w(-3.4, -17.0, 4.4), w(-3.8, -21.6, 5.8), w(-5.0, -26.6, 6.0)], 2.2, '#5d4a52', (1, 0, 0.3), rev='#3b2e36', plec=0.25, nervi=0, w=0.75, forma=((0, 0.5), (0.3, 0.9), (0.7, 0.9), (0.86, 1.0), (0.93, 0.5), (1, 0.8)), ona=0.12); corb(g, A(-9.2, 49.2, 0.2), rot((0, 1, 0), 60))
     pedres(g, ((-13.6, 5.0, 2.0), (-8.6, 6.6, 2.3), (-3.2, 5.2, 1.9), (0.4, 2.6, 1.4))); herba(g, ((-18.0, 1.0, 5, 5.4), (2.6, 0.6, 5, 5.4))); return g
 
-FA = dict(tomba1=tomba1, tomba2=tomba2, creu1=creu1, creu2=creu2, angel=angel, arbre1=arbre1, arbre2=arbre2, tanca1=tanca1, tanca2=tanca2, tanca3=tanca3, sarcofag=sarcofag, espelmes=espelmes, senyal=senyal, llances=llances, pante=pante, arc=arc_, pou=pou, carro=carro, gabia=gabia_)
+def runes_():
+    """El que queda d'una pedra quan hi passa la Campana: mitja creu gravada, i ningú que sàpiga de qui era."""
+    g = cosa(44, 24); sorra(g, (0.4, -0.9, 1.0), (12.6, 1.7, 6.6), 4, 0.7)
+    T = rot((0, 1, 0), 18) @ rot((1, 0, 0), -70) @ rot((0, 0, 1), 12); f, q = lapida(g, [(-5.4, -3.2), (-1.4, -4.4), (3.6, -3.4), (5.6, 0.6), (2.6, 4.4), (-1.0, 3.2), (-4.6, 4.0), (-6.2, 0.4)], A(-5.4, 1.5, 2.6), T, 1.9, 6, tall=0.88)
+    g.raya([q(-0.8, -3.4), q(-0.9, 2.6)], 0.42, marge=1.2); g.raya([q(-3.6, 0.7), q(2.6, 0.9)], 0.42, marge=1.2)
+    T = rot((0, 1, 0), -30) @ rot((1, 0, 0), -52) @ rot((0, 0, 1), -20); lapida(g, [(-4.2, -2.6), (0.6, -3.8), (4.0, -1.6), (3.0, 2.8), (-1.6, 3.6), (-4.6, 1.2)], A(6.2, 1.9, -0.6), T, 2.0, 9, tall=0.9, col='#98939d', col2='#6a6574')
+    for i, (x, z, r) in enumerate(((1.6, 5.4, 2.1), (11.4, 4.2, 1.7), (-12.0, -1.6, 1.8), (-1.0, -3.4, 2.4), (5.4, 6.8, 1.2), (-9.6, 7.2, 1.3), (13.4, 0.4, 1.1), (-3.2, 8.0, 0.9))): g.posa(g.nom('r_'), roc((x, r * 0.5, z), (r, r * 0.75, r * 0.9), 21 + i, 0.55), PED, w=0.8, res=0.11, pell=pedra(s=5 + i))
+    return g
+
+def estelles():
+    """El que queda d'una tanca o d'un rètol: taulons esberlats, claus i estelles."""
+    g = cosa(44, 24); sorra(g, (0, -1.0, 1.0), (11.0, 1.4, 5.4), 6, 0.6)
+    taulo(g, (-12.4, 0.7, -0.6), (1.6, 1.5, 3.4), 1.5, 0.45, 5, n=(0.1, 1, 0.25), trenc=(0, 1), claus=((0, 2.2),), c='#78614d'); taulo(g, (2.2, 0.8, 5.6), (12.6, 0.9, 1.2), 1.4, 0.45, 9, n=(-0.1, 1, 0.3), trenc=(1, 0), claus=((0, 7.6),), c='#6d5745'); taulo(g, (-4.4, 0.6, 7.6), (4.6, 2.4, -2.6), 1.2, 0.4, 13, n=(0.2, 1, 0.2), trenc=(1, 1), c='#7f6751')
+    for i, (x, z, a, l) in enumerate(((-9.4, 6.2, 0.6, 3.2), (8.6, 7.4, -0.5, 2.8), (10.6, -2.6, 0.2, 3.0), (-6.0, -3.2, -0.3, 2.6), (-13.0, 3.4, 1.0, 2.0), (0.4, 9.4, 0.1, 2.2))): g.posa(g.nom('e_'), con((x - np.cos(a) * l / 2, 0.35, z - np.sin(a) * l / 2), (x + np.cos(a) * l / 2, 0.4, z + np.sin(a) * l / 2), 0.42, 0.1), ('#8a6f57', '#6d5745')[i % 2], w=0.6, res=0.09)
+    pedres(g, ((6.6, -3.6, 0.9), (-11.4, 7.8, 0.8))); return g
+
+FA = dict(runes=runes_, estelles=estelles, tomba1=tomba1, tomba2=tomba2, creu1=creu1, creu2=creu2, angel=angel, arbre1=arbre1, arbre2=arbre2, tanca1=tanca1, tanca2=tanca2, tanca3=tanca3, sarcofag=sarcofag, espelmes=espelmes, senyal=senyal, llances=llances, pante=pante, arc=arc_, pou=pou, carro=carro, gabia=gabia_)
 def fes(v): return FA[v]()
-NOMS = {'nit_tomba1': 'tomba1', 'nit_tomba2': 'tomba2', 'nit_creu1': 'creu1', 'nit_creu2': 'creu2', 'nit_angel': 'angel', 'nit_arbre1': 'arbre1', 'nit_arbre2': 'arbre2', 'nit_tanca1': 'tanca1', 'nit_tanca2': 'tanca2', 'nit_tanca3': 'tanca3', 'nit_sarcofag': 'sarcofag', 'nit_espelmes': 'espelmes', 'nit_senyal': 'senyal', 'nit_llances': 'llances', 'nit_pante': 'pante', 'nit_arc': 'arc', 'nit_pou': 'pou', 'nit_carro': 'carro', 'nit_gabia': 'gabia'}
+NOMS = {'nit_runes': 'runes', 'nit_estelles': 'estelles', 'nit_tomba1': 'tomba1', 'nit_tomba2': 'tomba2', 'nit_creu1': 'creu1', 'nit_creu2': 'creu2', 'nit_angel': 'angel', 'nit_arbre1': 'arbre1', 'nit_arbre2': 'arbre2', 'nit_tanca1': 'tanca1', 'nit_tanca2': 'tanca2', 'nit_tanca3': 'tanca3', 'nit_sarcofag': 'sarcofag', 'nit_espelmes': 'espelmes', 'nit_senyal': 'senyal', 'nit_llances': 'llances', 'nit_pante': 'pante', 'nit_arc': 'arc', 'nit_pou': 'pou', 'nit_carro': 'carro', 'nit_gabia': 'gabia'}

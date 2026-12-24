@@ -12,6 +12,7 @@ import * as FX from './fx.js';
 import { HEROES } from './data.js';
 import { FOES, FANALS, PREMIS } from './eixam-dades.js';
 import { R, SLOTS } from './eixam.js';
+import { COSES, BARRIS, SOLAR, barri, solarDe, amaga, hash } from './eixam-camp.js';
 
 const TAU = Math.PI * 2;
 const hyp = Math.hypot;
@@ -40,12 +41,6 @@ export function mida(E) {
 }
 
 // ---------- Ajudes ----------
-
-const hash = (a, b, c) => {
-  let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
 
 // Un dibuix enfosquit, en quatre graons: així qui és lluny de la llum es veu, però de nit
 const foscos = new Map();
@@ -95,7 +90,18 @@ function polsim(ctx, x, y, r) {
 
 // ---------- Terra i llum ----------
 
-const GUARNIMENTS = ['terra_ossos', 'terra_fulles', 'terra_plomes', 'terra_tardor', 'terra_petjades', 'terra_ossos'];
+// De quin barri és cada solar que es veu (es guarda, que surt a cada fotograma)
+function barriDe(E, i, j) {
+  if (E.barrisDe !== E.s.seed) {
+    E.barris = new Map();
+    E.barrisDe = E.s.seed;
+  }
+  const k = i * 4096 + j;
+  let b = E.barris.get(k);
+  if (!b) E.barris.set(k, (b = BARRIS[barri(E.s.seed, i, j).nom]));
+  return b;
+}
+const RUNES = { true: 'nit_estelles', false: 'nit_runes' }; // el que queda d'una cosa trencada: de fusta o de pedra
 
 function terra(E) {
   const { ctx, cv } = E.v;
@@ -122,10 +128,21 @@ function terra(E) {
   const P = 104;
   for (let i = Math.floor((cam.x - E.w - 24) / P); i <= (cam.x + E.w + 24) / P; i++) {
     for (let j = Math.floor((cam.y - E.h - 24) / P); j <= (cam.y + E.h + 24) / P; j++) {
-      if (hash(i, j, 5) > 0.55) continue;
+      if (hash(i, j, 5) > 0.6) continue;
+      const x = (i + 0.2 + 0.6 * hash(i, j, 7)) * P;
+      const y = (j + 0.2 + 0.6 * hash(i, j, 8)) * P;
+      const L = barriDe(E, solarDe(x), solarDe(y)).terra;
       ctx.globalAlpha = 0.85;
-      posa(ctx, GUARNIMENTS[Math.floor(hash(i, j, 6) * GUARNIMENTS.length)], (i + 0.2 + 0.6 * hash(i, j, 7)) * P, (j + 0.2 + 0.6 * hash(i, j, 8)) * P, 0.85, hash(i, j, 9) < 0.5);
+      posa(ctx, L[Math.floor(hash(i, j, 6) * L.length)], x, y, 0.92, hash(i, j, 9) < 0.5);
     }
+  }
+  ctx.globalAlpha = 1;
+  // El que queda del que s'ha trencat
+  for (const c of E.s.coses) {
+    if (!c.trencada || Math.abs(c.cx - cam.x) > E.w + 50 || Math.abs(c.cy - cam.y) > E.h + 40) continue;
+    const nom = RUNES[!!COSES[c.nom].fusta];
+    const n = c.a > 12 ? 2 : 1;
+    for (let i = 0; i < n; i++) posa(ctx, nom, c.cx + (n > 1 ? (i - 0.5) * c.a * 1.3 : 0), c.cy, 0.92 + 0.12 * i, c.m !== !!i);
   }
   ctx.globalAlpha = 1;
 }
@@ -148,6 +165,11 @@ function llum(E) {
   c.fillStyle = NIT;
   c.fillRect(0, 0, llac.width, llac.height);
   c.setTransform(E.S * k, 0, 0, E.S * k, (E.ox - cam.x * E.S) * k, (E.oy - cam.y * E.S) * k);
+  // Cada barri té el seu color de nit, i es fonen l'un amb l'altre
+  const q = SOLAR * 1.15;
+  for (let i = solarDe(cam.x - E.w - q); i <= solarDe(cam.x + E.w + q); i++) {
+    for (let j = solarDe(cam.y - E.h - q); j <= solarDe(cam.y + E.h + q); j++) c.drawImage(halo(barriDe(E, i, j).to, 0.6, 0.4), i * SOLAR - q, j * SOLAR - q, q * 2, q * 2);
+  }
   c.globalCompositeOperation = 'lighter';
   const lamp = (x, y, r, color, a) => {
     if (Math.abs(x - cam.x) > E.w + r || Math.abs(y - cam.y) > E.h + r) return;
@@ -157,6 +179,10 @@ function llum(E) {
   const h = s.hero;
   lamp(h.x, h.y - 6, 112 + Math.sin(time * 5) * 2, '#cfe9ee', 0.62);
   lamp(h.x, h.y - 6, 44 + 14 * s.load, llumDe(h.type), 0.16 + 0.2 * s.load);
+  for (const o of s.coses) {
+    if (o.trencada || !COSES[o.nom].llums) continue;
+    for (const [x, y, r, color, a] of COSES[o.nom].llums) lamp(o.x + (o.m ? -x : x), o.y + y, r + noise1(time * 4.1, o.x) * 3, color, a);
+  }
   for (const l of s.lamps) lamp(l.x, l.y - 10, llumFanal(l) + noise1(time * 3.3, l.id) * 4, '#ffcf8a', l.lit ? 0.95 : 0.3 + 0.4 * (l.fill / l.need));
   for (const p of s.pools) lamp(p.x, p.y, p.r * 2.4, '#ff9a4a', 0.5 * Math.min(1, p.life * 2));
   for (const p of s.shots) if (p.k === 'lava' || p.drop) lamp(p.x, p.y, 34, p.k === 'lava' ? '#ff9a4a' : '#9fdcff', 0.4);
@@ -171,11 +197,37 @@ function llum(E) {
 }
 
 // Quant de fosc es veu un personatge en aquest punt: 0 (a la llum) … GRAONS − 1
-function ombrat(E, x, y) {
+const ombrat = (E, x, y) => Math.round(foscor(E, x, y) * (GRAONS - 1));
+function foscor(E, x, y) {
   const h = E.s.hero;
   let k = clamp((hyp(x - h.x, y - h.y) - 62) / 62, 0, 1);
   for (const l of E.s.lamps) if (l.lit) k = Math.min(k, clamp((hyp(x - l.x, y - l.y) - 60) / 55, 0, 1));
-  return Math.round(k * (GRAONS - 1));
+  return k;
+}
+
+// Una cosa del camp. De la llum a la fosca hi passa sense graons; si tapa l'heroi, es torna mig transparent.
+function objecte(E, o) {
+  const { ctx } = E.v;
+  const d = COSES[o.nom];
+  const h = E.s.hero;
+  // Es torna mig transparent si amaga l'heroi, o algú que val la pena no perdre de vista
+  const tapa = amaga(o, h.x, h.y, 14) || E.forts.some((e) => amaga(o, e.x, e.y, 8));
+  const a = (E.tapes.get(o.id) ?? 1) + ((tapa ? 0.38 : 1) - (E.tapes.get(o.id) ?? 1)) * 0.14;
+  if (a > 0.99) E.tapes.delete(o.id);
+  else E.tapes.set(o.id, a);
+  const k = foscor(E, o.cx, o.cy);
+  ctx.save();
+  ctx.translate(o.x, o.y);
+  ctx.scale(o.m ? -ESC : ESC, ESC);
+  ctx.globalAlpha = a > 0.99 ? 1 : a;
+  const posat = (q) => ctx.drawImage(q.cv, -q.ox, -q.oy, q.w, q.h);
+  if (k > 0.03) posat(fosc(o.nom, E.res, GRAONS - 2)); // un graó menys que els enemics: de lluny se n'ha de veure la forma
+  if (k < 0.97) {
+    if (k > 0.03) ctx.globalAlpha *= 1 - k;
+    posat(sprite(o.nom, E.res));
+  }
+  ctx.restore();
+  if (d.flames) for (const [x, y, m] of d.flames) flama(E, o.x + (o.m ? -x : x), o.y + y + 0.6, 4.2 * m, Math.floor(o.x + x * 7));
 }
 
 // ---------- Avisos i coses del terra ----------
@@ -335,7 +387,7 @@ function perills(E) {
     }
     if (e.st !== 'avis' || e.boss) continue;
     const k = 1 - e.wait / d.avis;
-    if (d.ai === 'raig') banda(ctx, e.x, e.y - 4, e.an, d.llarg, 4.2, k, time);
+    if (d.ai === 'raig') banda(ctx, e.x, e.y - 4, e.an, e.llarg || d.llarg, 4.2, k, time);
     else if (d.ai === 'envesteix') banda(ctx, e.x, e.y, e.an, d.corre * 0.62 + e.r, e.r, k, time, true);
     else if (e.dig) for (const [x, y] of e.dig) avis(ctx, x, y, 6, k, time);
   }
@@ -954,6 +1006,12 @@ function escena(E) {
     polsim(ctx, e.x, e.y, e.r * (FOES[e.type].fly ? 0.85 : 1.12) * (1 - 0.3 * (e.air || 0)));
     L.push([e.y, 0, e]);
   }
+  for (const o of s.coses) {
+    if (o.trencada || Math.abs(o.x - cam.x) > E.w + 48 || o.y - cam.y < -E.h - 24 || o.y - cam.y > E.h + 100) continue;
+    L.push([o.cy, 6, o]);
+    ctx.moveTo(o.cx + o.a + o.r * 1.25, o.cy + 1);
+    ctx.ellipse(o.cx, o.cy + 1, o.a + o.r * 1.25, o.r * 0.95, 0, 0, TAU);
+  }
   for (const l of s.lamps) if (dins(l, 60)) L.push([l.y, 1, l]), polsim(ctx, l.x, l.y, 9);
   for (const j of s.jars) if (dins(j)) L.push([j.y, 2, j]), polsim(ctx, j.x, j.y, 7);
   for (const p of s.picks) if (dins(p)) L.push([p.y, 3, p]), polsim(ctx, p.x, p.y, 5);
@@ -978,6 +1036,7 @@ function escena(E) {
     ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
   }
+  E.forts = s.foes.filter((e) => !e.dead && (e.boss || FOES[e.type].elit));
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
     if (k === 0) enemic(E, o);
@@ -985,11 +1044,16 @@ function escena(E) {
     else if (k === 2) drawSprite(ctx, 'gerra', o.x, o.y, { res: E.res, scale: ESC });
     else if (k === 3) recollible(E, o);
     else if (k === 4) artefacte(E, o, i);
+    else if (k === 6) objecte(E, o);
     else heroi(E);
   }
   // Les llums, per sobre de tot
   ctx.globalCompositeOperation = 'lighter';
   for (const a of s.slots) lluir(ctx, a.x, a.y - 8, (a.own ? 17 : 12) + 6 * s.load, colorDe(a), 0.2 + 0.3 * s.load + (s.whip ? 0.25 : 0));
+  for (const o of s.coses) {
+    if (o.trencada || !COSES[o.nom].llums || !dins(o, 60)) continue;
+    for (const [x, y, r, color, a] of COSES[o.nom].llums) lluir(ctx, o.x + (o.m ? -x : x), o.y + y, r * 0.8 + noise1(time * 4.1, o.x) * 2, color, a * 0.42);
+  }
   for (const l of s.lamps) if (l.lit && dins(l, 60)) lluir(ctx, l.x, l.y - 44, 30 + noise1(time * 4, l.id) * 2, '#ffcf8a', 0.55);
   for (const p of s.picks) if (dins(p)) lluir(ctx, p.x, p.y - 6, p.k === 'cofre' ? 24 : 12, p.k === 'cor' ? '#ff7a6a' : '#ffd98a', 0.4);
   ctx.globalAlpha = 1;
@@ -1331,7 +1395,7 @@ export function pinta(E) {
 
 // Els dibuixos que farà servir la nit, per tenir-los a punt abans de començar
 export function dibuixos(hero) {
-  const L = ['camp_nit', 'icones', 'fanal', 'fanal_ences', 'gerra', 'cofre_or', 'orbe', 'toll_cera', 'foc1', 'foc2', 'foc3', 'campana2', 'campana2_a', ...new Set(GUARNIMENTS)];
+  const L = ['camp_nit', 'icones', 'fanal', 'fanal_ences', 'gerra', 'cofre_or', 'orbe', 'toll_cera', 'foc1', 'foc2', 'foc3', 'campana2', 'campana2_a', ...Object.keys(COSES), ...Object.values(RUNES), ...Object.values(BARRIS).flatMap((b) => b.terra)];
   for (const d of Object.values(FOES)) L.push(d.sprite, `${d.sprite}_a`);
   const h = HEROES[hero].sprite;
   L.push(h, `${h}_a`, `${h}_f`);

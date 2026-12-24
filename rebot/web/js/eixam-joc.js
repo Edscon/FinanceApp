@@ -1,6 +1,7 @@
 // eixam-joc.js — L'Eixam: la partida. Connecta les regles (eixam.js) amb el dit, la pantalla (eixam-dibuix.js), els sons i
 // els panells (eixam-panells.js). En surt quan es fa de dia, quan l'heroi cau o quan es plega.
 import * as X from './eixam.js';
+import { COSES, BARRIS } from './eixam-camp.js';
 import { ARTEFACTES, RECEPTES, FOES, FANALS } from './eixam-dades.js';
 import { mida, pinta } from './eixam-dibuix.js';
 import * as PANELL from './eixam-panells.js';
@@ -41,7 +42,9 @@ export function inicia(o) {
     v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
     xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [],
     avis: null, cua: [], pista: '', fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
-    ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0 },
+    ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0 },
+    tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
+    forts: [],
   };
   mida(E);
   s.view = [E.w, E.h];
@@ -80,7 +83,7 @@ export function remida() {
   E.s.view = [E.w, E.h];
 }
 
-// Proves: ?mode=eixam&fanals=3&temps=200&arts=orbes:3,tall:2&fusio=fil&cap=si&nivells=5
+// Proves: ?mode=eixam&fanals=3&temps=200&arts=orbes:3,tall:2&fusio=fil&cap=si&nivell=5&lloc=cementiri
 function prova(q) {
   const { s } = E;
   if (q.get('arts')) {
@@ -98,6 +101,7 @@ function prova(q) {
   if (q.get('nivell')) while (s.level < +q.get('nivell')) s.need = X.needOf(++s.level);
   if (q.get('cap')) X.avanca(s, FANALS), (s.clock.boss = 1);
   if (q.get('hp')) s.hero.hp = +q.get('hp');
+  if (BARRIS[q.get('lloc')]) X.porta(s, q.get('lloc')), (E.cam.x = s.hero.x), (E.cam.y = s.hero.y);
 }
 
 function acaba(won, quit = false) {
@@ -312,7 +316,7 @@ function passa(ev) {
     case 'para':
       FX.sparks(fx, ev.x, ev.y - 6, 6, PAL.steel, 90);
       A.play('clank', undefined, 0.08);
-      if (!ev.small) FX.num(fx, ev.x, ev.y - 26, 'Parat', PAL.steel, 10);
+      if (!ev.small) FX.num(fx, ev.x, ev.y - 26, T('Parat'), PAL.steel, 10);
       break;
     case 'mal':
       E.malT = 0.5;
@@ -336,7 +340,8 @@ function passa(ev) {
       A.buzz([60, 60, 120]);
       break;
     case 'elit':
-      avisa({ text: 'Ve un Banyut', sub: 'Si el vences, deixa un cofre', icones: ['elite'], dur: 1.9 });
+      // La primera vegada, el premi; després, el truc, fins que l'ha fet servir
+      avisa({ text: 'Ve un Banyut', sub: E.s.elits > 0 && E.apres.xocs < 1 ? 'Si xoca contra una pedra, queda estabornit' : 'Si el vences, deixa un cofre', icones: ['elite'], dur: E.s.elits > 0 ? 2.4 : 1.9 });
       A.play('toll');
       break;
     case 'cap':
@@ -380,6 +385,28 @@ function passa(ev) {
       anell(ev.x, ev.y, 10, 140, '#ff9a6a', 0.8, 3.4, true);
       A.play('toll');
       break;
+    case 'xoc':
+      // El que envestia s'ha estavellat contra una cosa del camp
+      FX.shake(fx, 1.6);
+      FX.sparks(fx, ev.x, ev.y - 8, 8, '#fff3d6', 110);
+      FX.dust(fx, ev.x, ev.y, 7, '#9a97a4', 60);
+      A.play('slam', undefined, 0.1);
+      A.buzz(22);
+      FX.num(fx, ev.x, ev.y - 54, T('Estabornit'), PAL.gold, 10);
+      E.apres.xocs++;
+      break;
+    case 'trenca': {
+      const fusta = !!COSES[ev.nom].fusta;
+      const n = 1 + Math.round(ev.a / 9);
+      for (let i = 0; i < n; i++) {
+        const x = ev.x + (n > 1 ? (i / (n - 1) - 0.5) * ev.a * 1.6 : 0);
+        FX.chips(fx, x, ev.y - 8, 7, fusta ? '#6b4a34' : '#7d7f92', 95);
+        FX.dust(fx, x, ev.y - 2, 6, fusta ? '#8a7763' : '#9a97a4', 48);
+      }
+      FX.shake(fx, 1.4);
+      A.play(fusta ? 'bonk' : 'slam', undefined, 0.12);
+      break;
+    }
     case 'cau':
       anell(ev.x, ev.y, ev.r * 0.4, ev.r * 1.25, ev.small ? '#ff9a6a' : '#ffd9a0', 0.38, ev.small ? 1.8 : 3.2, true);
       FX.dust(fx, ev.x, ev.y, ev.small ? 5 : 14, '#8f8b96', ev.r * 2.4);
