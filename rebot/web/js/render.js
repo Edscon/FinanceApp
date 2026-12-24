@@ -3,7 +3,7 @@ import { paintRoom, paintPit, paintLava, mist, lamps as wallLamps, imatgesDe, TH
 import { drawSprite, PAL, withAlpha, clearSprites, INK, SPRITES } from './art.js';
 import { quanArribi, hiEs } from './imatges.js';
 import { glow, halo, noise1 } from './ink.js';
-import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT } from './data.js';
+import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT, lookOf } from './data.js';
 import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P, ORB_R } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
@@ -268,6 +268,7 @@ export function draw(v, g) {
     else hero(v, ctx, g, time);
   }
 
+  if (s.phase === 'flight' && s.shot && s.shot.mail) letters(v, ctx, s, time);
   if (g.aim) aimLabel(ctx, g.aim);
   FX.drawTop(ctx, fx, v.res);
   if (g.intro) spotlight(ctx, s, g.intro);
@@ -519,6 +520,7 @@ function lighting(v, g) {
     else if (hz.kind === 'lava') lamp(hz.x, hz.y, hz.r * 2.6, '#ff8a4a', 0.5 + Math.sin(g.time * 2.2 + hz.x) * 0.07);
   }
   if (g.s.phase === 'flight' && g.s.shot && g.s.shot.flames) for (const f of g.s.shot.flames) lamp(f.x, f.y - 3, 30, PAL.spirit, 0.5 + Math.sin(g.time * 9 + f.x) * 0.06);
+  if (g.s.phase === 'flight' && g.s.shot && g.s.shot.mail) for (const m of g.s.shot.mail) lamp(m.x, m.y, 26, POST, 0.5);
   for (const e of g.s.enemies) if (e.alive && ENEMIES[e.type].hot && e.type !== 'calavera') lamp(e.x, e.y - 4, e.r * 3.2, '#ff9a6a', 0.3);
   // Geoda: cada enemic porta la seva llum (més viva quan té el mirall abaixat) i les druses fan una claror petita
   for (const e of g.s.enemies) {
@@ -1102,9 +1104,66 @@ function shadow(ctx, x, y, r, a = 0.42) {
   ctx.fill();
 }
 
+// L'armadura que l'Escuder ha deixat plantada: dreta, i amb un escut a sobre per cada cop que encara pot parar
+function suit(v, ctx, p, time) {
+  const a = animOf(v, p.id);
+  const [x, y, hop] = posOf(a, p);
+  shadow(ctx, x, y + p.r * 0.45, p.r * 1.15);
+  const sq = a.sq * 0.25;
+  const jig = a.tw && !ACC.calm ? Math.sin(time * 26) * 0.08 : 0; // quan camina sola (variant), trontolla
+  drawSprite(ctx, 'armadura', x, y + p.r * 0.5 - hop, { res: v.res, scale: SPR, flip: p.face < 0, sx: 1 + sq, sy: 1 - sq, lean: jig, tint: PAL.bone, tintA: a.flash * 0.75 });
+  for (let i = 0; i < p.top; i++) {
+    const cx = x + (i - (p.top - 1) / 2) * 5.4;
+    const cy = y - 27;
+    const full = i < p.hp;
+    ctx.beginPath();
+    ctx.moveTo(cx - 2, cy - 2.2);
+    ctx.lineTo(cx + 2, cy - 2.2);
+    ctx.lineTo(cx + 2, cy + 0.3);
+    ctx.quadraticCurveTo(cx + 1.7, cy + 2.1, cx, cy + 2.9);
+    ctx.quadraticCurveTo(cx - 1.7, cy + 2.1, cx - 2, cy + 0.3);
+    ctx.closePath();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = full ? PAL.steel : '#26232c';
+    ctx.fill();
+  }
+}
+
+// Les cartes del Carter: giren a l'aire i es queden clavades a la paret fins que tornen
+const POST = '#ffe2a6';
+function letters(v, ctx, s, time) {
+  for (const m of s.shot.mail) {
+    const ang = Math.atan2(m.vy, m.vx);
+    if (m.st === 'stuck') {
+      drawSprite(ctx, 'carta', m.x - Math.cos(ang) * 1.5, m.y - Math.sin(ang) * 1.5, { res: v.res, scale: SPR, rot: ang + 0.35 + Math.sin(time * 5 + m.x) * 0.05 });
+      continue;
+    }
+    // Estela: una pinzellada que s'aprima cap enrere
+    const len = 26;
+    const x1 = m.x - Math.cos(ang) * len;
+    const y1 = m.y - Math.sin(ang) * len;
+    const nx = -Math.sin(ang) * 2.1;
+    const ny = Math.cos(ang) * 2.1;
+    const gr = ctx.createLinearGradient(m.x, m.y, x1, y1);
+    gr.addColorStop(0, withAlpha(POST, 0.62));
+    gr.addColorStop(1, withAlpha(POST, 0));
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.moveTo(m.x + nx, m.y + ny);
+    ctx.lineTo(x1, y1);
+    ctx.lineTo(m.x - nx, m.y - ny);
+    ctx.fill();
+    shadow(ctx, m.x, m.y + 9, 3.4, 0.24);
+    drawSprite(ctx, 'carta', m.x, m.y, { res: v.res, scale: SPR, rot: m.st === 'back' ? -time * 22 : time * 22 });
+  }
+}
+
 const MIRA = new Set(['roca', 'columna', 'runa', 'esquerda', 'cristall', 'drusa', 'bolet_salt', 'gerra']);
 function prop(v, ctx, p) {
   const d = PROPS[p.type];
+  if (d.suit) return suit(v, ctx, p, v.clock);
   const a = v.anim.get(p.id);
   if (d.warm) {
     // Claror de la foguera a terra
@@ -1469,7 +1528,7 @@ function mirrorArc(ctx, x, y, e, time) {
 function hero(v, ctx, g, time) {
   const s = g.s;
   const h = s.hero;
-  const d = HEROES[h.type];
+  const d = lookOf(h);
   const a = animOf(v, 0);
   if (g.hideHero) return;
   const flying = s.phase === 'flight' && Math.hypot(h.vx, h.vy) > P.stopV;
@@ -1483,17 +1542,18 @@ function hero(v, ctx, g, time) {
   ctx.fillRect(h.x - 26, h.y - 26, 52, 52);
   ctx.restore();
   if (flying) {
-    FX.drawTrail(ctx, g.fx, d.trail || PAL.spirit);
+    FX.drawTrail(ctx, g.fx, HEROES[h.type].trail || PAL.spirit);
     shadow(ctx, h.x, h.y + h.r * 0.75, h.r * 0.95, 0.35);
     drawSprite(ctx, d.ball, h.x, h.y, { res: v.res, scale: SPR, rot: v.rot, sx: 1 + a.sq * 0.25, sy: 1 - a.sq * 0.25 });
     // La bola gira, la llum no: una claror fixa a dalt a la dreta i l'ombra a baix
-    const vol = ctx.createRadialGradient(h.x + 2.6, h.y - 3, 0.5, h.x, h.y, 8.2);
+    const R = h.bare ? 5.8 : 8;
+    const vol = ctx.createRadialGradient(h.x + 2.6, h.y - 3, 0.5, h.x, h.y, R + 0.2);
     vol.addColorStop(0, 'rgba(255,248,230,0.26)');
     vol.addColorStop(0.45, 'rgba(255,248,230,0)');
     vol.addColorStop(1, 'rgba(10,6,16,0.34)');
     ctx.fillStyle = vol;
     ctx.beginPath();
-    ctx.arc(h.x, h.y, 8, 0, TAU);
+    ctx.arc(h.x, h.y, R, 0, TAU);
     ctx.fill();
     return;
   }

@@ -6,7 +6,7 @@ import * as FX from './fx.js';
 import { gains } from './herois.js';
 import { PAL, INK, sprite } from './art.js';
 import { carrega, totCarregat, TOTES } from './imatges.js';
-import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT } from './data.js';
+import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT, lookOf } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
@@ -692,7 +692,7 @@ function onEvent(ev) {
       } else {
         FX.splat(fx, ev.x, ev.y, 4, 60);
       }
-      const col = ev.open ? PAL.gold : ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
+      const col = ev.open ? PAL.gold : ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.src === 'carta' ? '#ffe2a6' : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
       if (ev.dmg > 0) FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45 + (ev.open ? 1.5 : 0));
       break;
     }
@@ -821,8 +821,75 @@ function onEvent(ev) {
         FX.ring(fx, ev.x, ev.y, ev.r * 0.62, 5, PAL.spiritHot, 0.24, 1.1);
         fx.rings[fx.rings.length - 1].light = true;
         FX.sparks(fx, ev.x, ev.y, 8, PAL.spiritHot, 90);
+      } else if (ev.kind === 'salt') {
+        // Salt de l'Escuder: surt per la visera cap on has tocat
+        FX.ring(fx, ev.x, ev.y - 6, 3, 14, PAL.bone, 0.24, 1.3);
+        FX.sparks(fx, ev.x, ev.y - 5, 9, '#ffe2a6', 130, ev.ang, 0.8);
+        FX.dust(fx, ev.x, ev.y + 3, 6, '#8f8b96', 40, ev.ang + Math.PI, 1.2);
+      } else if (ev.kind === 'carta') {
+        // El Carter envia la carta (la dibuixa render.js)
+        FX.ring(fx, ev.x, ev.y, 2, 10, '#ffe2a6', 0.22, 1.1);
+        FX.sparks(fx, ev.x, ev.y, 5, '#ffe2a6', 80);
       }
       animOf(v, 0).sqv = 9;
+      break;
+    // ---------- L'armadura de l'Escuder ----------
+    case 'plant':
+      animOf(v, ev.id).sqv = 8;
+      FX.dust(fx, ev.x, ev.y + 3, 9, '#8f8b96', 40);
+      FX.ring(fx, ev.x, ev.y + 2, 4, 15, PAL.steel, 0.28, 1.4);
+      break;
+    case 'clank':
+      punch(v, ev.id, 1);
+      FX.sparks(fx, ev.x, ev.y - 8, 12, '#ffe6b0', 130);
+      FX.ring(fx, ev.x, ev.y - 6, 4, 15, PAL.steel, 0.26, 1.8);
+      FX.num(fx, ev.x, ev.y - 34, 'Aturat', PAL.steel, 6.5);
+      FX.shake(fx, 1.6);
+      break;
+    case 'crumble':
+      v.anim.delete(ev.id);
+      if (ev.px != null) {
+        // Plantada damunt d'un forat: hi cau sencera
+        FX.ghost(fx, 'armadura', ev.x, ev.y + 3, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
+        FX.dust(fx, ev.px, ev.py, 8, '#6f6b78', 30);
+        break;
+      }
+      FX.chips(fx, ev.x, ev.y - 6, 14, PAL.steel, 130);
+      FX.chips(fx, ev.x, ev.y - 4, 6, '#6d5a48', 90);
+      FX.dust(fx, ev.x, ev.y, 12, '#8f8b96', 50);
+      FX.ring(fx, ev.x, ev.y - 2, 4, ev.r || 18, ev.r ? PAL.spirit : PAL.steel, 0.34, ev.r ? 2.4 : 1.6);
+      FX.shake(fx, 3);
+      break;
+    case 'wear':
+      // Se la torna a posar: les peces van cap a ell
+      if (ev.id) v.anim.delete(ev.id);
+      if (ev.how !== 'vol' && (ev.x !== ev.hx || ev.y !== ev.hy)) FX.streak(fx, ev.x, ev.y - 6, ev.hx, ev.hy - 4, PAL.steel, 0.24);
+      FX.ring(fx, ev.hx, ev.hy, 16, 5, PAL.steel, 0.26, 1.6);
+      FX.sparks(fx, ev.hx, ev.hy - 4, ev.how === 'vol' ? 12 : 6, '#ffe6b0', ev.how === 'vol' ? 120 : 70);
+      animOf(v, 0).sqv = 8;
+      break;
+    case 'march':
+      // Armadura encantada (variant): camina sola fins a l'enemic i el colpeja
+      if (ev.x0 !== ev.x1 || ev.y0 !== ev.y1) tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.26, 3);
+      FX.dust(fx, ev.x0, ev.y0 + 3, 5, '#8f8b96', 26);
+      if (ev.hit) {
+        FX.streak(fx, ev.x1, ev.y1 - 6, ev.ex, ev.ey - 4, PAL.steel, 0.18);
+        FX.ring(fx, ev.ex, ev.ey, 3, 14, PAL.bone, 0.24, 1.6);
+        FX.shake(fx, 2);
+      }
+      break;
+    // ---------- Les cartes del Carter ----------
+    case 'pinned':
+      FX.dust(fx, ev.x, ev.y, 3, '#a39fa8', 20, ev.ang + Math.PI, 2);
+      FX.sparks(fx, ev.x, ev.y, 5, '#ffe2a6', 80, ev.ang + (ev.alt ? 0 : Math.PI), 2);
+      break;
+    case 'recall':
+      FX.ring(fx, ev.x, ev.y, 2, 9, '#ffe2a6', 0.22, 1.1);
+      break;
+    case 'posted':
+      if (!ev.alt) animOf(v, 0).sqv = 6;
+      FX.ring(fx, ev.x, ev.y, 9, 3, '#ffe2a6', 0.22, 1.2);
+      FX.sparks(fx, ev.x, ev.y, 5, '#ffe2a6', 60);
       break;
     case 'revive':
       FX.ring(fx, ev.x, ev.y, 4, 44, PAL.spiritHot, 0.6, 2.6);
@@ -841,6 +908,16 @@ function onEvent(ev) {
         FX.chips(fx, ev.x, ev.y - 2, 10, PAL.stone, 130);
         FX.shake(fx, 6);
         freeze = Math.max(freeze, 0.06);
+        break;
+      }
+      if (ev.what === 'armadura') {
+        // L'armadura de l'Escuder colpeja al voltant
+        FX.ring(fx, ev.x, ev.y, 5, ev.r, PAL.steel, 0.3, 2.4);
+        FX.ring(fx, ev.x, ev.y, 3, ev.r * 0.6, PAL.bone, 0.2, 1.4);
+        FX.sparks(fx, ev.x, ev.y - 4, 14, '#ffe6b0', 150);
+        FX.dust(fx, ev.x, ev.y + 2, 8, '#8f8b96', 60);
+        FX.shake(fx, 3.4);
+        freeze = Math.max(freeze, 0.04);
         break;
       }
       if (ev.what === 'metxa') {
@@ -1230,7 +1307,7 @@ function onEvent(ev) {
       stung(ev.src);
       break;
     case 'heroFall':
-      FX.ghost(fx, HEROES[h.type].ball, ev.x, ev.y + 6, { kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
+      FX.ghost(fx, lookOf(h).ball, ev.x, ev.y + 6, { kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
       g.hideHero = true;
       later(0.5, () => {
         if (g.exiting) return;
@@ -1374,7 +1451,7 @@ function onEvent(ev) {
       // L'heroi s'esvaeix i deixa una taca de tinta
       later(0.5, () => {
         const hero = g.s.hero;
-        FX.ghost(g.fx, HEROES[hero.type].sprite, hero.x, hero.y + hero.r * 0.5, { flip: hero.face < 0, scale: SPR });
+        FX.ghost(g.fx, lookOf(hero).sprite, hero.x, hero.y + hero.r * 0.5, { flip: hero.face < 0, scale: SPR });
         FX.splat(g.fx, hero.x, hero.y, 18, 110);
         FX.ring(g.fx, hero.x, hero.y, 4, 26, PAL.spirit, 0.4, 1.6);
         stain(v, hero.x, hero.y + 2);

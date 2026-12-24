@@ -245,6 +245,45 @@ export function createEngine(ctx) {
       noise(t, { type: 'bandpass', f: 3200, f1: 700, q: 2.4, dur: 0.2, vol: 0.34 });
       tone(t + 0.05, { type: 'triangle', f: 420, f1: 180, dur: 0.14, vol: 0.14 });
     },
+    // Escuder: surt de l'armadura d'un bot; la ferralla que cau, i quan se la torna a posar
+    salt: (t) => {
+      tone(t, { type: 'triangle', f: 380, f1: 900, dur: 0.12, vol: 0.16 });
+      noise(t, { type: 'bandpass', f: 2400, q: 3, dur: 0.06, vol: 0.26 });
+      tone(t + 0.02, { type: 'square', f: 1210, dur: 0.08, vol: 0.04 });
+    },
+    ferralla: (t) => {
+      for (let i = 0; i < 6; i++) {
+        const at = t + i * 0.055 + (i % 2) * 0.012;
+        noise(at, { type: 'bandpass', f: 1500 + ((i * 911) % 2600), q: 5, dur: 0.07, vol: 0.3 - i * 0.03 });
+        tone(at, { type: 'square', f: 640 + ((i * 377) % 900), dur: 0.06, vol: 0.04 });
+      }
+      tone(t, { f: 140, f1: 60, dur: 0.16, vol: 0.3 });
+    },
+    vestir: (t) => {
+      for (let i = 0; i < 3; i++) {
+        noise(t + i * 0.05, { type: 'bandpass', f: 1700 + i * 500, q: 4, dur: 0.05, vol: 0.24 });
+        tone(t + i * 0.05, { type: 'square', f: 900 + i * 260, dur: 0.05, vol: 0.035 });
+      }
+    },
+    passos: (t) => {
+      for (let i = 0; i < 3; i++) {
+        noise(t + i * 0.1, { type: 'bandpass', f: 1300, q: 3, dur: 0.05, vol: 0.16 });
+        tone(t + i * 0.1, { f: 110, f1: 60, dur: 0.07, vol: 0.2 });
+      }
+    },
+    // Carter: el paper que talla l'aire, el cop sec en clavar-se i quan li torna a la mà
+    carta: (t, o) => {
+      noise(t, { type: 'bandpass', f: o.back ? 2200 : 1500, f1: o.back ? 1200 : 4200, q: 2, dur: 0.16, vol: 0.3 });
+      tone(t, { type: 'triangle', f: o.back ? 760 : 520, f1: o.back ? 420 : 980, dur: 0.1, vol: 0.07 });
+    },
+    clavat: (t) => {
+      tone(t, { type: 'triangle', f: 420, f1: 210, dur: 0.06, vol: 0.2 });
+      noise(t, { type: 'bandpass', f: 1900, q: 2, dur: 0.035, vol: 0.24 });
+    },
+    paper: (t) => {
+      noise(t, { type: 'highpass', f: 2600, dur: 0.05, vol: 0.16 });
+      tone(t + 0.02, { f: note(5), dur: 0.09, vol: 0.09 });
+    },
     quake: (t) => {
       tone(t, { f: 96, f1: 30, dur: 0.6, vol: 0.75 });
       noise(t, { f: 520, f1: 80, dur: 0.6, vol: 0.55, send: 0.3 });

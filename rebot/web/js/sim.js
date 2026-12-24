@@ -93,6 +93,7 @@ export function createRoom(spec) {
       speed: hs.speed ?? base.speed,
       rank: hs.rank || 0, // rang de l'habilitat (0 a 3), segons el nivell de l'heroi
       alt: !!hs.alt && !!base.alt, // juga amb la variant de l'habilitat (vegeu `alt` a data.js)
+      bare: false, // l'Escuder, quan ha saltat de l'armadura (vegeu `plant`)
       braking: false,
       face: 1,
     },
@@ -103,6 +104,8 @@ export function createRoom(spec) {
     timers: [],
     shot: null,
     ep: null,
+    suit: 0, // identificador de l'armadura que l'Escuder ha deixat plantada (vegeu `plant`)
+    me: null, // l'heroi de debò, mentre els enemics es pensen que és l'armadura (vegeu `fooled`)
     gold: 0,
     sparks: 0,
     nid: 1,
@@ -135,8 +138,9 @@ export function applyMods(s, mods) {
   const h = s.hero;
   s.mods = { ...BASE_MODS, ...mods };
   h.atk = h.base.atk + s.mods.atk;
-  h.speed = h.base.speed * s.mods.speed;
-  h.r = h.base.r + s.mods.big;
+  const bare = h.bare ? HEROES[h.type].bare : null;
+  h.speed = h.base.speed * s.mods.speed * (bare ? bare.speed : 1);
+  h.r = (bare ? bare.r : h.base.r) + s.mods.big;
   h.maxHp = Math.max(2, h.base.maxHp + s.mods.maxHp);
   if (h.hp > h.maxHp) h.hp = h.maxHp;
 }
@@ -248,6 +252,7 @@ export function skill(s, tx, ty) {
   const k = rankOf(h);
   const alt = h.alt ? HEROES[h.type].alt : null; // la variant, si l'heroi la porta triada
   let n = 0; // enemics que ha mogut l'habilitat
+  let out = false; // l'Escuder ha deixat l'armadura
   if (kind === 'gir') {
     // Gira cap al punt tocat sense perdre gaire velocitat
     const dx = tx - h.x;
@@ -261,6 +266,25 @@ export function skill(s, tx, ty) {
     if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
     if (k.combo) s.shot.rebots += k.combo;
     if (alt) s.shot.pierce += alt.pierce;
+  } else if (kind === 'salt') {
+    // Salta cap al punt tocat. Si porta l'armadura, es queda plantada on era
+    const dx = tx - h.x;
+    const dy = ty - h.y;
+    const d = hyp(dx, dy);
+    if (d < 4) return false;
+    out = !h.bare && !s.shot.free;
+    if (out) plant(s, k);
+    const v = Math.max(sp, P.v0 * h.speed * HEROES[h.type].keep);
+    h.vx = (dx / d) * v;
+    h.vy = (dy / d) * v;
+    if (Math.abs(h.vx) > 1) h.face = h.vx > 0 ? 1 : -1;
+  } else if (kind === 'carta') {
+    // Envia una carta cap al punt tocat (si és a sobre seu, cap endavant). Vegeu `post`
+    let dx = tx - h.x;
+    let dy = ty - h.y;
+    if (hyp(dx, dy) < 4) [dx, dy] = [h.vx, h.vy];
+    const d = hyp(dx, dy);
+    (s.shot.mail = s.shot.mail || []).push({ x: h.x, y: h.y, vx: (dx / d) * MAIL.out, vy: (dy / d) * MAIL.out, st: 'out', seen: [], back: [], alt: !!alt });
   } else if (kind === 'aleteig') {
     // Torna a agafar embranzida en la mateixa direcció
     // Mitja volta (variant): torna pel mateix camí, amb menys embranzida
@@ -303,12 +327,198 @@ export function skill(s, tx, ty) {
   }
   s.shot.uses = (s.shot.uses || 0) + 1;
   s.shot.used = s.shot.uses >= ((alt && alt.uses) || k.uses || 1);
-  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx), r: kind === 'estrebada' ? k.pullR || HEROES[h.type].pullR : 0, alt: !!alt, n });
+  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx), r: kind === 'estrebada' ? k.pullR || HEROES[h.type].pullR : 0, alt: !!alt, n, out });
   const power = h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep);
   if (kind === 'terratremol') burst(s, h.x, h.y, k.quakeR || HEROES[h.type].quakeR || 38, Math.max(1, Math.round(power * (k.quake || HEROES[h.type].quake || 1) * (alt ? alt.quake : 1))), 'roc', k.stun);
   if (kind === 'metxa' && alt) burst(s, h.x, h.y, k.blastR || HEROES[h.type].blastR || 28, Math.max(1, Math.round(power * (k.blast || HEROES[h.type].blast || 0.8) * alt.blast)), 'metxa', k.stun);
+  if (out && k.slam) burst(s, h.x, h.y, k.slamR, Math.max(1, Math.round(power * k.slam)), 'armadura');
   if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
   return true;
+}
+
+// ---------- L'armadura de l'Escuder ----------
+// En saltar, l'armadura es queda a la sala com un objecte (`s.suit` en desa l'identificador) i l'Escuder va sense: més
+// petit, més ràpid i amb menys força (`bare` a data.js). Mentre és dreta, els enemics hi van i hi apunten (vegeu `fooled`).
+
+const suitOf = (s) => (s.suit ? s.props.find((p) => p.id === s.suit && p.alive) || null : null);
+
+function plant(s, k) {
+  const h = s.hero;
+  const p = addProp(s, 'armadura', h.x, h.y);
+  p.hp = p.top = k.hold || HEROES[h.type].hold;
+  p.face = h.face;
+  p.left = false; // encara hi és a sobre: fins que no se n'allunya no hi pot tornar a entrar
+  s.suit = p.id;
+  h.bare = true;
+  applyMods(s, s.mods);
+  emit(s, { t: 'plant', id: p.id, x: p.x, y: p.y });
+  // Plantada damunt d'un forat, hi cau (i la recupera el torn següent)
+  const pit = s.pits.find((q) => inPit(q, p.x, p.y, 0.85));
+  if (!pit) return;
+  p.alive = false;
+  emit(s, { t: 'crumble', id: p.id, x: p.x, y: p.y, face: p.face, r: 0, px: pit.x, py: pit.y });
+}
+
+// Torna a portar l'armadura. `how`: 'vol' (hi ha passat per sobre), 'cau' (li havien tombat) o 'net' (la sala és neta)
+function wear(s, how) {
+  const h = s.hero;
+  if (!h.bare) return;
+  const p = suitOf(s);
+  if (p) p.alive = false;
+  s.suit = 0;
+  h.bare = false;
+  applyMods(s, s.mods);
+  emit(s, { t: 'wear', id: p ? p.id : 0, x: p ? p.x : h.x, y: p ? p.y : h.y, hx: h.x, hy: h.y, how });
+}
+
+// En ple vol: si passa per sobre de l'armadura, hi entra i surt amb embranzida
+function rewear(s, p) {
+  const h = s.hero;
+  const near = hyp(h.x - p.x, h.y - p.y) < h.r + p.r;
+  if (!near) p.left = true;
+  if (!near || !p.left) return;
+  wear(s, 'vol');
+  const sp = hyp(h.vx, h.vy);
+  const v = Math.max(sp, P.v0 * h.speed * HEROES[h.type].back);
+  if (sp > 0) {
+    h.vx *= v / sp;
+    h.vy *= v / sp;
+  }
+  addRebot(s);
+  const k = rankOf(h);
+  if (k.slam) burst(s, p.x, p.y, k.slamR, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * k.slam)), 'armadura');
+}
+
+// Un atac toca l'armadura: aguanta uns quants cops i, després, cau a trossos (l'Escuder la torna a portar el torn següent)
+function clank(s, p, by) {
+  p.hp--;
+  emit(s, { t: 'clank', id: p.id, x: p.x, y: p.y, left: p.hp });
+  if (by && by.alive && s.mods.thorns > 0) hurt(s, by, s.mods.thorns, 'thorns');
+  if (p.hp > 0) return;
+  p.alive = false;
+  const k = rankOf(s.hero);
+  emit(s, { t: 'crumble', id: p.id, x: p.x, y: p.y, face: p.face, r: k.stun ? k.stunR : 0 });
+  if (k.stun) for (const e of s.enemies) if (e.alive && e.mass < P.stunMass && hyp(e.x - p.x, e.y - p.y) < k.stunR + e.r) e.stun = Math.max(e.stun, k.stun);
+}
+
+// Fa `f` com si l'heroi fos on hi ha l'armadura plantada: així els enemics hi van i hi apunten. L'encantada no enganya ningú
+function fooled(s, f) {
+  const p = s.hero.alt ? null : suitOf(s);
+  if (!p) return f();
+  const me = s.hero;
+  s.me = me;
+  s.hero = { ...me, x: p.x, y: p.y, r: p.r, vx: 0, vy: 0 };
+  try {
+    return f();
+  } finally {
+    s.hero = me;
+    s.me = null;
+  }
+}
+
+// Armadura encantada (variant): quan l'heroi s'atura, camina cap a l'enemic més proper i, si hi arriba, el colpeja
+function march(s) {
+  const h = s.hero;
+  const p = h.alt ? suitOf(s) : null;
+  if (!p) return;
+  const a = HEROES[h.type].alt;
+  let e = null;
+  let far = 1e9;
+  for (const o of s.enemies) {
+    const d = hyp(o.x - p.x, o.y - p.y) - o.r;
+    if (o.alive && d < far) [e, far] = [o, d];
+  }
+  if (!e) return;
+  const d = hyp(e.x - p.x, e.y - p.y) || 1;
+  const nx = (e.x - p.x) / d;
+  const ny = (e.y - p.y) / d;
+  const x0 = p.x;
+  const y0 = p.y;
+  const go = Math.min(a.walk, Math.max(0, far - p.r - 2.5));
+  p.alive = false; // no es fa nosa a ella mateixa
+  const at = go > 3 ? spot(s, { x: x0, y: y0, r: p.r, fly: false, hot: true }, x0 + nx * go, y0 + ny * go) : null;
+  p.alive = true;
+  if (at) [p.x, p.y] = at;
+  p.face = nx < 0 ? -1 : 1;
+  const hit = hyp(e.x - p.x, e.y - p.y) - e.r - p.r < 7;
+  if (at || hit) emit(s, { t: 'march', id: p.id, x0, y0, x1: p.x, y1: p.y, hit, ex: e.x, ey: e.y });
+  if (hit) hurt(s, e, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep) * a.part)), 'armadura', -nx, -ny);
+}
+
+// ---------- Les cartes del Carter ----------
+// Cada carta (`s.shot.mail`) surt cap al punt tocat, travessa tothom i es clava a la paret ('out' → 'stuck'). Quan l'heroi
+// s'atura, torna de dret cap a ell ('back') i torna a picar tot el que troba. Correu urgent (variant): no torna, rebota.
+const MAIL = { out: 430, back: 540, r: 3 };
+
+function post(s, dt) {
+  const h = s.hero;
+  const sh = s.shot;
+  const k = rankOf(h);
+  for (const m of sh.mail.slice()) {
+    if (m.st === 'stuck') continue;
+    if (m.st === 'back') {
+      const d = hyp(h.x - m.x, h.y - m.y);
+      if (d < h.r + 1) {
+        sh.mail.splice(sh.mail.indexOf(m), 1);
+        const both = m.back.filter((id) => m.seen.includes(id)).length;
+        emit(s, { t: 'posted', x: m.x, y: m.y, n: new Set([...m.seen, ...m.back]).size, both });
+        continue;
+      }
+      m.vx = ((h.x - m.x) / d) * MAIL.back;
+      m.vy = ((h.y - m.y) / d) * MAIL.back;
+    }
+    m.x += m.vx * dt;
+    m.y += m.vy * dt;
+    const seen = m.st === 'back' ? m.back : m.seen;
+    for (const e of s.enemies) {
+      if (!e.alive || seen.includes(e.id) || hyp(e.x - m.x, e.y - m.y) > e.r + MAIL.r) continue;
+      seen.push(e.id);
+      const v = hyp(m.vx, m.vy);
+      const part = (k.letter || HEROES[h.type].letter) * (m.alt ? HEROES[h.type].alt.letter : 1);
+      hurt(s, e, Math.max(1, Math.round(h.atk * s.mods.atkMul * mult(sh.rebots, s.mods.comboStep) * part)), 'carta', -m.vx / v, -m.vy / v);
+      if (k.stun && m.st === 'back' && e.alive && e.mass < P.stunMass) e.stun = Math.max(e.stun, k.stun);
+    }
+    let hit = null;
+    for (const p of s.props) {
+      if (!p.alive || !touches(p, m.x, m.y, MAIL.r * 0.6)) continue;
+      const d = PROPS[p.type];
+      if (d.breakable) smash(s, p);
+      else if (d.boom) boom(s, p);
+      else if (d.solid && m.st === 'out') hit = p;
+    }
+    if (m.st !== 'out') continue;
+    if (m.alt) {
+      // Rebota a parets i objectes, i pot tornar a picar els mateixos
+      const b = { x: m.x, y: m.y, vx: m.vx, vy: m.vy, r: MAIL.r };
+      const c = walls(b, 1) || (hit && hitProp(b, hit, 1));
+      Object.assign(m, { x: b.x, y: b.y, vx: b.vx, vy: b.vy });
+      if (c) {
+        m.seen = [];
+        emit(s, { t: 'pinned', x: m.x, y: m.y, ang: Math.atan2(m.vy, m.vx), alt: true });
+      }
+    } else if (hit || m.x < MAIL.r || m.x > RW - MAIL.r || m.y < MAIL.r || m.y > RH - MAIL.r) {
+      m.x = Math.max(MAIL.r, Math.min(RW - MAIL.r, m.x));
+      m.y = Math.max(MAIL.r, Math.min(RH - MAIL.r, m.y));
+      m.st = 'stuck';
+      emit(s, { t: 'pinned', x: m.x, y: m.y, ang: Math.atan2(m.vy, m.vx) });
+    }
+  }
+}
+
+// L'heroi s'ha aturat: les cartes clavades tornen (les urgents s'acaben). Diu si encara n'hi ha cap a l'aire
+function recall(s) {
+  const L = s.shot.mail;
+  if (!L || !L.length) return false;
+  for (const m of L.slice()) {
+    if (m.alt) {
+      L.splice(L.indexOf(m), 1);
+      emit(s, { t: 'posted', x: m.x, y: m.y, n: 0, both: 0, alt: true });
+    } else if (m.st === 'stuck') {
+      m.st = 'back';
+      emit(s, { t: 'recall', x: m.x, y: m.y });
+    }
+  }
+  return L.length > 0;
 }
 
 // Segon alè: l'heroi torna a aixecar-se i els enemics queden atordits un torn
@@ -321,6 +531,7 @@ export function revive(s, hp) {
   s.ep = null;
   s.timers.length = 0;
   sweep(s);
+  if (!suitOf(s)) wear(s, 'cau');
   for (const e of s.enemies) {
     e.vx = e.vy = 0;
     e.stun = Math.max(e.stun, 1);
@@ -869,7 +1080,8 @@ function stepFlight(s, dt) {
     for (const p of s.props) {
       if (!p.alive) continue;
       const d = PROPS[p.type];
-      if (d.solid) {
+      if (d.suit) rewear(s, p);
+      else if (d.solid) {
         const c = hitProp(h, p, P.wallRest);
         if (!c) continue;
         if (d.boom) {
@@ -931,6 +1143,7 @@ function stepFlight(s, dt) {
     }
   }
   if (s.phase !== 'flight') return;
+  if (sh.mail && sh.mail.length) post(s, dt);
 
   let moving = false;
   for (const e of s.enemies) {
@@ -981,6 +1194,8 @@ function stepFlight(s, dt) {
       return;
     }
     h.vx = h.vy = 0;
+    // Les cartes tornen abans que s'acabi el llançament
+    if (recall(s)) return;
     endFlight(s);
   }
 }
@@ -1139,6 +1354,7 @@ export function heroDmg(s, e, rebots = s.shot.rebots, first = s.shot.first) {
   if (s.turn === 1) d *= s.mods.opener;
   if (e.stun > 0) d *= s.mods.stunBonus;
   if (s.shot && s.shot.heat) d *= HEAT;
+  if (h.bare) d *= HEROES[h.type].bare.dmg;
   if (h.hp <= 2) d *= s.mods.lastStand;
   if (s.shot) s.shot.first = false;
   d *= ENEMIES[e.type].armor || 1;
@@ -1242,12 +1458,16 @@ function endFlight(s) {
   // La protecció del canvi de fase només dura el llançament en què passa
   for (const e of s.enemies) e.ward = false;
   emit(s, { t: 'land', x: s.hero.x, y: s.hero.y, rebots: sh.rebots, hits: sh.hits, dmg: sh.dmg, kills: sh.kills, through: sh.through });
-  if (!sh.free) orbit(s);
+  if (!sh.free) {
+    orbit(s);
+    march(s);
+  }
   sweep(s);
   if (!s.enemies.length && !coming(s)) {
     const first = !s.cleared;
     s.cleared = true;
     s.phase = 'clear';
+    wear(s, 'net');
     if (first) {
       heal(s, s.mods.healClear);
       emit(s, { t: 'clear', kind: s.kind });
@@ -1315,6 +1535,8 @@ function stepEnemy(s, dt) {
     }
   } else if (ep.t >= 0.34) {
     soak(s);
+    // Si li han tombat l'armadura, la torna a portar
+    if (s.hero.bare && !suitOf(s)) wear(s, 'cau');
     planAll(s);
     for (let i = s.hazards.length - 1; i >= 0; i--) if (!s.hazards[i].perm && --s.hazards[i].turns <= 0) s.hazards.splice(i, 1);
     // Els fanals encesos es van consumint
@@ -1330,6 +1552,7 @@ function stepEnemy(s, dt) {
     if (!s.enemies.length && !coming(s)) {
       s.cleared = true;
       s.phase = 'clear';
+      wear(s, 'net');
       heal(s, s.mods.healClear);
       emit(s, { t: 'clear', kind: s.kind });
     } else {
@@ -1351,6 +1574,8 @@ function resolve(s, e) {
   if (it.kind === 'shift') reinforce(e, s, api);
   else if (ai.strike) ai.strike(e, s, api, hit, zones);
   if (hit) damageHero(s, it.dmg || 1, e.type, e);
+  const p = suitOf(s);
+  if (p && zones.some((z) => inZone(z, p.x, p.y))) clank(s, p, e);
 }
 
 function moves(s) {
@@ -1368,7 +1593,7 @@ function moves(s) {
     // Un campió ràpid es mou dos cops
     let moved = false;
     for (let k = e.trait === 'rapid' ? 2 : 1; k > 0; k--) {
-      const m = ai.move(e, s, api);
+      const m = fooled(s, () => ai.move(e, s, api));
       if (!m) continue;
       e.x = m[0];
       e.y = m[1];
@@ -1443,12 +1668,13 @@ function planAll(s) {
   for (const e of s.enemies) {
     if (!e.alive) continue;
     e.ward = false;
-    e.intent = aiOf(ENEMIES[e.type].ai).plan(e, s, api);
+    e.intent = fooled(s, () => aiOf(ENEMIES[e.type].ai).plan(e, s, api));
     // Zones fondes: cap cop treu menys de `hit` mig cors (els grossos i els campions, `hit.big`; la resta, `hit.all`)
     if (e.intent.dmg) e.intent.dmg = Math.max(e.intent.dmg, ENEMIES[e.type].elite || e.trait ? s.hit.big : s.hit.all);
     if (s.hit.wide !== 1) for (const z of e.intent.zones || []) widen(z, s.hit.wide);
     e.open = e.intent.kind === 'open';
-    if (s.hero.x !== e.x) e.face = s.hero.x > e.x ? 1 : -1;
+    const tx = fooled(s, () => s.hero.x); // cap on mira: l'heroi o l'armadura plantada
+    if (tx !== e.x) e.face = tx > e.x ? 1 : -1;
   }
 }
 
@@ -1456,6 +1682,7 @@ function planAll(s) {
 export function free(s, e, x, y) {
   if (x < e.r + 1 || x > RW - e.r - 1 || y < e.r + 1 || y > RH - e.r - 1) return false;
   if (hyp(x - s.hero.x, y - s.hero.y) < e.r + s.hero.r + 2) return false;
+  if (s.me && hyp(x - s.me.x, y - s.me.y) < e.r + s.me.r + 2) return false;
   for (const o of s.enemies) if (o !== e && o.alive && hyp(x - o.x, y - o.y) < e.r + o.r + 1.5) return false;
   if (e.fly) return true;
   for (const p of s.props) if (p.alive && touches(p, x, y, e.r + 1)) return false;
@@ -1542,7 +1769,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
     for (const q of s.props) {
       if (!q.alive) continue;
       const d = PROPS[q.type];
-      if (!d.solid) continue;
+      if (!d.solid || d.suit) continue;
       const c = hitProp(b, q, P.wallRest);
       if (!c) continue;
       if (d.boom) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r };

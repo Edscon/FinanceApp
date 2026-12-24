@@ -88,7 +88,39 @@ export const HEROES = {
       { name: 'Bona pesca', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
     ],
   },
+  // bare: com és quan ha saltat de l'armadura (mida, velocitat, part del mal i dibuixos). keep: velocitat del salt.
+  // hold: cops que aguanta l'armadura plantada. back: velocitat amb què surt, com a mínim, quan la recupera al vol.
+  escuder: { name: 'Escuder', sprite: 'escuder', ball: 'escuder_bola', r: 6.3, hp: 6, atk: 10, speed: 0.95, cost: 550, trail: '#e2c27a', keep: 0.65, hold: 2, back: 0.6, bare: { r: 4.5, speed: 1.2, dmg: 0.8, sprite: 'escuder_sol', ball: 'escuder_sol_bola' }, skill: 'salt', skillName: 'Salt', tap: 'Toca on vulguis saltar', desc: 'Deixa l’armadura plantada i els enemics l’ataquen a ella.', skillDesc: 'Toca en ple vol i salta de l’armadura cap on toques. Per recuperar-la, passa-hi per sobre.',
+    // slam: part de l'atac que fa l'armadura al voltant en plantar-se i en recuperar-la. stun: torns que atordeix quan cau
+    ranks: [
+      { desc: 'L’armadura aguanta 3 cops.', now: 'L’armadura aguanta 3 cops.', hold: 3 },
+      { desc: 'En plantar-se i en recuperar-la, l’armadura colpeja al voltant amb el 50 % de l’atac.', now: 'L’armadura aguanta 3 cops i, en plantar-se i en recuperar-la, colpeja al voltant (50 % de l’atac).', hold: 3, slam: 0.5, slamR: 28 },
+      { desc: 'Quan cau, l’armadura atordeix un torn els enemics del voltant.', now: 'L’armadura aguanta 3 cops, colpeja al voltant (50 % de l’atac) i, quan cau, atordeix un torn els del voltant.', hold: 3, slam: 0.5, slamR: 28, stun: 1, stunR: 44 },
+    ],
+    // walk: fins on camina l'armadura cada torn. part: part de l'atac que fa quan arriba a un enemic
+    alt: { name: 'Armadura encantada', tap: 'Toca on vulguis saltar', desc: 'L’armadura ja no atrau els enemics: camina sola cap al més proper i el colpeja.', walk: 46, part: 0.8 },
+    perks: [
+      { name: 'Reblons', desc: 'Qui et colpeja, a tu o a l’armadura, rep 6 de mal.', add: { thorns: 6 } },
+      { name: 'Oportunista', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
+    ],
+  },
+  // letter: part de l'atac que fa la carta a cada enemic que toca, a l'anada i a la tornada (com més rebots, més fort)
+  carter: { name: 'Carter', sprite: 'carter', ball: 'carter_bola', r: 6, hp: 6, atk: 9, speed: 1, letter: 0.5, cost: 650, trail: '#8fb4e8', skill: 'carta', skillName: 'Carta', tap: 'Toca on vulguis enviar la carta', desc: 'Pica de lluny: la carta va i torna.', skillDesc: 'Toca en ple vol i envia una carta cap on toques. Quan t’atures, torna cap a tu i pica tot el que troba.',
+    ranks: [
+      { desc: 'La carta fa el 65 % de l’atac.', now: 'La carta fa el 65 % de l’atac.', letter: 0.65 },
+      { desc: 'Dues cartes per llançament.', now: 'Dues cartes per llançament, amb el 65 % de l’atac.', letter: 0.65, uses: 2 },
+      { desc: 'Les cartes fan el 75 % i, en tornar, atordeixen un torn.', now: 'Dues cartes per llançament: fan el 75 % de l’atac i, en tornar, atordeixen un torn.', letter: 0.75, uses: 2, stun: 1 },
+    ],
+    // letter: part de la força de la carta que queda
+    alt: { name: 'Correu urgent', tap: 'Toca on vulguis enviar la carta', desc: 'La carta no torna: rebota per la sala fins que t’atures, amb la meitat de força.', letter: 0.5 },
+    perks: [
+      { name: 'Ruta', desc: 'En un mateix llançament, cada enemic que mates et dona +2 d’atac.', add: { streak: 2 } },
+      { name: 'Client de sempre', desc: 'La botiga et fa un 15 % de descompte.', mul: { price: 0.85 } },
+    ],
+  },
 };
+// Els dibuixos (dret i en bola) que porta l'heroi ara mateix: l'Escuder, sense l'armadura, en té uns altres
+export const lookOf = (h) => (h.bare ? HEROES[h.type].bare : HEROES[h.type]);
 
 // mass: com costa d'empènyer. gold: monedes que deixa [mín, màx].
 // armor: part del mal directe que rep (la resta rebota a la closca). bonk: multiplicador del mal d'estampar-lo.
@@ -200,6 +232,8 @@ export const PROPS = {
   altar: { sprite: 'altar', used: 'altar_usat', r: 9, solid: true, use: 'altar', calm: true },
   // Contrapès del Gran Rellotge: l'heroi l'abaixa en tocar-lo
   pes: { sprite: 'pes', down: 'pes_avall', r: 7, solid: true, weight: true },
+  // L'armadura que l'Escuder deixa plantada (vegeu `plant` a sim.js)
+  armadura: { sprite: 'armadura', r: 6.3, solid: true, suit: true },
   // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i espurnes
   esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
   // El foc de la Vetlla: qui el toca s'escalfa i, en aquell llançament, pica més fort (vegeu HEAT a sim.js)
