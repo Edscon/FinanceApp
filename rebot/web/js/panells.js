@@ -154,7 +154,8 @@ function places(c, mode) {
           tabs.append(b);
         }
         card.append(tabs);
-        const tancada = ORDRE.find((id) => !META.nightOpen(save, id) && !NITS[id].aviat);
+        // Com s'obre la nit següent, si encara és tancada: fent de dia en aquesta
+        const tancada = ORDRE.find((id) => NITS[id].obre === nit && !META.nightOpen(save, id) && !NITS[id].aviat);
         row.append(el('div', 'desc avisnivell', put(`${tr(NITS[nit].desc)}${tancada ? ` ${T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[tancada].name) })}` : ''}`)));
       }
       if (d.well) row.append(from(false, T('Tram {n}', { n: 1 }), true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
