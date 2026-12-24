@@ -1,0 +1,1520 @@
+// eixam.js — L'Eixam, el mode sense rebots: regles i simulació. No sap res de la pantalla: el que passa surt a s.events.
+//
+// L'heroi camina per un camp de nit i els artefactes el segueixen. Quan camina van en filera (la cua); quan s'atura giren al
+// seu voltant (la roda). En aturar-se, la cua s'enrosca de cop: és la fuetada, i pica més fort com més s'ha caminat (s.load).
+// Les cuques de llum que deixen els enemics fan pujar de nivell, cada nivell deixa triar un artefacte, i dos a nivell III es poden fondre
+// quan s'encén un fanal. Els fanals s'encenen lluitant al seu cercle; encesos tots, ve el cap final.
+import { ARTEFACTES, RECEPTES, PARELLA, recepta, JUNTS, INICI, FOES, ETAPES, FANALS, LLUM } from './eixam-dades.js';
+
+export const DT = 1 / 60;
+export const SLOTS = 6; // artefactes que es poden portar alhora
+export const MAX_LVL = 3;
+const TAU = Math.PI * 2;
+export const R = {
+  speed: 55, // el que camina l'heroi, en unitats per segon
+  first: 13, gap: 12.5, // separació dels artefactes a la cua
+  load: 1.5, min: 0.3, // segons caminant per carregar la fuetada del tot, i part mínima perquè n'hi hagi
+  whip: 0.44, turns: 1.5, // el que dura la fuetada i les voltes que fa
+  ring: 25, spin: 3.7, // radi i velocitat de la roda
+  touch: 9, touchR: 7.4, every: 0.42, // mal, radi i segons entre toc i toc d'un artefacte
+  inv: 0.95, // segons sense rebre després d'un cop
+  magnet: 30,
+  lampR: 66, glow: 74, // fanals: el cercle on compten les morts, i fins on arriba la claror un cop encesos
+  late: 100, alone: 220, // segons en una mateixa etapa fins que els fanals es comencen a encendre sols, i el que hi tarden
+  max: 230, // enemics alhora
+};
+const LV = [1, 1.5, 2.1]; // el que pica en tocar un artefacte, segons el nivell
+const FUSED = 3.4;
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hyp = Math.hypot;
+function rng(seed) {
+  let a = (seed * 2654435761) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const needOf = (level) => Math.round(4 + 1.7 * level ** 1.75);
+export const defOf = (id) => ARTEFACTES[id] || RECEPTES[id];
+const HN = 2048;
+
+// view: mitja amplada i mitja alçada del que es veu. power, hp, speed i revives: el que ja porta l'heroi de fora (nivell i millores)
+export function create({ seed = 1, hero = 'fanaler', hp = 6, power = 1, speed = 1, revives = 0, view = [125, 262], first = INICI[hero] } = {}) {
+  const s = {
+    seed, rnd: rng(seed), t: 0, phase: 'joc', view, power, power0: power, pace: speed, revives,
+    hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, r: 5.6, inv: 0, walk: false },
+    path: [[0, 0]], load: 0, whip: null, spin: 0, sense: 1,
+    slots: [], st: null, heat: 0,
+    foes: [], shots: [], bombs: [], pools: [], ghosts: [], tops: [], winds: [], // el que llancen els artefactes
+    bolts: [], marks: [], waves: [], // el que llancen els enemics
+    gems: [], picks: [], jars: [], broken: new Set(), graves: [],
+    lamps: [], lit: 0, stageT: 0,
+    level: 1, xp: 0, need: needOf(1), pending: 0, forge: null, chests: 0,
+    kills: 0, gold: 0, hurtN: 0, by: {}, loot: 0,
+    clock: { spawn: 0, flock: 26, elite: 48, regen: 0, boss: 0, win: 0, turn: 0 },
+    boss: null, ids: 1, events: [],
+    head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160),
+  };
+  if (first) s.slots.push(slot([first]));
+  stats(s);
+  lampAt(s, 118, -Math.PI / 2 + (s.rnd() - 0.5) * 1.2, 'cofre');
+  jars(s, true);
+  // Ja n'hi ha uns quants a la vora, perquè la nit comenci de seguida
+  const a0 = s.rnd() * TAU;
+  for (let i = 0; i < 5; i++) spawn(s, 'rata', Math.cos(a0 + i * 1.26) * (92 + 9 * i), Math.sin(a0 + i * 1.26) * (112 + 9 * i));
+  return s;
+}
+
+const slot = (ids, lvl = 1, own = false) => ({ ids, lvl, own, cd: {}, x: 0, y: 6, shield: true });
+export const nameOf = (a) => a.ids.map((id) => defOf(id).name);
+export const isMax = (a) => a.lvl >= MAX_LVL;
+const fused = (a) => a.own || a.ids.length > 1;
+
+// ---------- El que porta l'heroi ----------
+
+// Suma els talismans. Les xifres on menys és millor (cada quants segons, cada quants morts) es combinen a l'inrevés.
+function stats(s) {
+  const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0 };
+  for (const a of s.slots) {
+    for (const id of a.ids) {
+      const own = defOf(id).st;
+      for (const k in own) {
+        const v = Array.isArray(own[k]) ? own[k][a.lvl - 1] : own[k];
+        if (k === 'regen' || k === 'loot') st[k] = st[k] ? 1 / (1 / st[k] + 1 / v) : v;
+        else st[k] += v;
+      }
+    }
+  }
+  const h = s.hero;
+  const max = h.baseHp + st.maxHp;
+  if (max > h.maxHp) h.hp += max - h.maxHp;
+  h.maxHp = max;
+  h.hp = Math.min(h.hp, max);
+  s.st = st;
+}
+
+const owned = (s, id) => s.slots.find((a) => a.ids.includes(id) || (a.own && RECEPTES[a.ids[0]].from.includes(id)));
+
+const isArm = (a) => a.ids.some((id) => !defOf(id).tal);
+
+// Què es pot triar en pujar de nivell. Cada oferta: { id, lvl } (lvl 1: nou) o { id: 'foc' | 'cura' | 'or', lvl: 0 } (vegeu EXTRES)
+export function offers(s, n = 3) {
+  const list = [];
+  const room = s.slots.length < SLOTS;
+  const arms = s.slots.filter(isArm).length;
+  for (const id in ARTEFACTES) {
+    const a = owned(s, id);
+    if (a && (fused(a) || isMax(a))) continue;
+    if (!a && !room) continue;
+    // El que ja portes surt més sovint; i també el que lliga amb alguna cosa que portes
+    const mate = PARELLA[id] && owned(s, PARELLA[id].amb);
+    let w = a ? 3.2 : 1;
+    if (mate && !fused(mate)) w += a ? 0.6 : 1.6;
+    // Perquè no quedi una motxilla sense res que ataqui: primer surten més armes
+    if (!a) w *= ARTEFACTES[id].tal ? [0, 0.5, 0.75, 1][Math.min(3, arms)] * (s.slots.length - arms >= 3 ? 0.4 : 1) : arms < 3 ? 1.5 : 1;
+    if (w > 0) list.push({ id, lvl: a ? a.lvl + 1 : 1, w });
+  }
+  const out = [];
+  const treu = (L) => {
+    let k = s.rnd() * L.reduce((t, o) => t + o.w, 0);
+    let i = 0;
+    while (i < L.length - 1 && (k -= L[i].w) > 0) i++;
+    out.push(L[i]);
+    list.splice(list.indexOf(L[i]), 1);
+  };
+  // Al començament, sempre hi ha armes per triar: dues la primera vegada, una fins que se'n portin tres
+  const armes = arms < 2 ? 2 : arms < 3 ? 1 : 0;
+  while (out.length < Math.min(n, armes)) {
+    const L = list.filter((o) => !ARTEFACTES[o.id].tal);
+    if (!L.length) break;
+    treu(L);
+  }
+  while (out.length < n && list.length) treu(list);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(s.rnd() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  // Quan ja no hi ha res per pujar (o ben poc), s'omple amb el que sempre va bé
+  for (const id of ['foc', 'cura', 'or']) if (out.length < n) out.push({ id, lvl: 0 });
+  return out.map(({ id, lvl }) => ({ id, lvl }));
+}
+
+export function take(s, o) {
+  if (o.id === 'cura') heal(s, 4);
+  else if (o.id === 'or') s.gold += 15;
+  else if (o.id === 'foc') s.power += 0.06 * s.power0;
+  else {
+    const a = owned(s, o.id);
+    if (a) a.lvl = Math.min(MAX_LVL, a.lvl + 1);
+    else if (s.slots.length < SLOTS) {
+      const b = slot([o.id]);
+      b.x = s.hero.x;
+      b.y = s.hero.y;
+      s.slots.push(b);
+    }
+    stats(s);
+  }
+  if (s.pending > 0) s.pending--;
+}
+
+// Un cofre puja artefactes a l'atzar, un nivell cadascun. Retorna el que ha pujat.
+export function openChest(s, n) {
+  const got = [];
+  for (let i = 0; i < n; i++) {
+    const L = s.slots.filter((a) => !isMax(a) && !fused(a) && !got.some((g) => g.id === a.ids[0]));
+    if (!L.length) {
+      s.gold += 12;
+      got.push({ id: 'or', lvl: 0 });
+      continue;
+    }
+    const a = L[Math.floor(s.rnd() * L.length)];
+    a.lvl++;
+    got.push({ id: a.ids[0], lvl: a.lvl });
+  }
+  stats(s);
+  return got;
+}
+
+// Parelles que es poden fondre ara: primer les que tenen fusió pròpia
+export function fusions(s) {
+  const L = s.slots.map((a, i) => [a, i]).filter(([a]) => isMax(a) && !fused(a));
+  const out = [];
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) out.push({ i: L[i][1], j: L[j][1], ids: [L[i][0].ids[0], L[j][0].ids[0]], own: recepta(L[i][0].ids[0], L[j][0].ids[0]) });
+  return out.sort((a, b) => (b.own ? 1 : 0) - (a.own ? 1 : 0));
+}
+export function fuse(s, f) {
+  const a = s.slots[f.i];
+  const b = slot(f.own ? [f.own] : [...f.ids], MAX_LVL, !!f.own);
+  b.x = a.x;
+  b.y = a.y;
+  s.slots = s.slots.filter((_, k) => k !== f.i && k !== f.j);
+  s.slots.splice(Math.min(f.i, f.j), 0, b);
+  s.tops.length = s.winds.length = 0;
+  stats(s);
+  s.events.push({ t: 'fusio', id: f.own, ids: f.ids });
+  return b;
+}
+
+export function heal(s, n) {
+  const h = s.hero;
+  const got = Math.min(n, h.maxHp - h.hp);
+  h.hp += got;
+  if (got) s.events.push({ t: 'cura', x: h.x, y: h.y, n: got });
+  return got;
+}
+
+// ---------- Qui hi ha a prop ----------
+
+const CELL = 24;
+const key = (cx, cy) => ((cx * 73856093) ^ (cy * 19349663)) & (HN - 1);
+function index(s) {
+  s.head.fill(-1);
+  const F = s.foes;
+  for (let i = 0; i < F.length; i++) {
+    const e = F[i];
+    e.cx = Math.floor(e.x / CELL);
+    e.cy = Math.floor(e.y / CELL);
+    const k = key(e.cx, e.cy);
+    s.next[i] = s.head[k];
+    s.head[k] = i;
+  }
+}
+// Crida fn(e, dx, dy) amb cada enemic que toca el cercle
+export function near(s, x, y, r, fn) {
+  const m = r + 16;
+  const F = s.foes;
+  const x1 = Math.floor((x + m) / CELL);
+  const y1 = Math.floor((y + m) / CELL);
+  for (let cx = Math.floor((x - m) / CELL); cx <= x1; cx++) {
+    for (let cy = Math.floor((y - m) / CELL); cy <= y1; cy++) {
+      for (let i = s.head[key(cx, cy)]; i >= 0; i = s.next[i]) {
+        const e = F[i];
+        if (!e || e.dead || e.cx !== cx || e.cy !== cy) continue;
+        const dx = e.x - x;
+        const dy = e.y - y;
+        const q = r + e.r;
+        if (dx * dx + dy * dy < q * q) fn(e, dx, dy);
+      }
+    }
+  }
+}
+function closest(s, x, y, far, skip) {
+  let best = null;
+  let bd = far;
+  for (const e of s.foes) {
+    if (e.dead || (skip && skip.includes(e.id))) continue;
+    const d = hyp(e.x - x, e.y - y) - e.r;
+    if (d < bd) {
+      bd = d;
+      best = e;
+    }
+  }
+  return best;
+}
+const seen = (s, e, m = 0) => Math.abs(e.x - s.hero.x) < s.view[0] + m && Math.abs(e.y - s.hero.y) < s.view[1] + m;
+function anyone(s, far = 130) {
+  const L = s.foes.filter((e) => !e.dead && seen(s, e, -4) && hyp(e.x - s.hero.x, e.y - s.hero.y) < far);
+  return L.length ? L[Math.floor(s.rnd() * L.length)] : null;
+}
+
+// ---------- Mal ----------
+
+// o: { by: artefacte que pica, kx, ky: empenta, stun, slow, finish: remata per sota d'aquesta part de vida }
+function hurt(s, e, n, o) {
+  if (e.dead) return;
+  const st = s.st;
+  let d = n * s.power * st.dmg * (1 + s.heat);
+  if (st.first && !e.hit) d *= 1 + st.first;
+  e.hit = true;
+  if (e.cover > s.t && !FOES[e.type].aura) d *= 0.5;
+  const real = Math.min(d, e.hp);
+  e.hp -= d;
+  // El cap i els elits reben cops seguits: si fessin llum a cada un, no es veurien mai
+  if (e.mass < 5 || s.t - (e.lit || -1) > 0.32) {
+    e.flash = 0.12;
+    e.lit = s.t;
+  }
+  if (o.kx || o.ky) {
+    const m = st.knock / e.mass;
+    e.kx += o.kx * m;
+    e.ky += o.ky * m;
+  }
+  if (o.stun) e.stun = Math.max(e.stun, e.boss ? 0 : o.stun);
+  if (o.slow) e.slow = Math.max(e.slow, o.slow);
+  if (o.finish && e.hp > 0 && !e.boss && e.hp < e.maxHp * o.finish) e.hp = 0;
+  s.by[o.by] = (s.by[o.by] || 0) + real;
+  s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big });
+  if (e.hp <= 0) kill(s, e);
+}
+
+function kill(s, e, quiet = false) {
+  if (e.dead) return;
+  const d = FOES[e.type];
+  e.dead = true;
+  s.kills++;
+  s.events.push({ t: 'mort', x: e.x, y: e.y, type: e.type, id: e.id, face: e.face, elit: !!d.elit, boss: !!e.boss });
+  if (quiet) return;
+  if (d.xp) gem(s, e.x, e.y, e.xp);
+  // Cada mort encén una mica el fanal: si l'heroi és al seu cercle, sigui on sigui; si no, només si ha caigut a dins
+  for (const l of s.lamps) {
+    if (l.lit || (!l.near && hyp(l.x - e.x, l.y - e.y) > R.lampR)) continue;
+    l.fill = Math.min(l.need, l.fill + (d.llum || 1));
+    s.events.push({ t: 'llum', x: e.x, y: e.y, x1: l.x, y1: l.y });
+  }
+  if (s.st.heat) s.heat = Math.min(s.st.heat, s.heat + 0.01);
+  if (s.st.loot && ++s.loot >= s.st.loot) {
+    s.loot = 0;
+    pick(s, s.rnd() < 0.6 ? 'cor' : 'iman', e.x, e.y);
+  }
+  if (d.parts) for (let i = 0; i < d.parts[1]; i++) spawn(s, d.parts[0], e.x + (s.rnd() - 0.5) * 10, e.y + (s.rnd() - 0.5) * 10, { kick: 60, hpk: e.hpk });
+  if (d.elit) pick(s, 'cofre', e.x, e.y);
+  if (e.boss) {
+    s.boss = null;
+    s.clock.win = 2.6;
+    s.phase = 'alba';
+    for (const f of s.foes) if (!f.dead) kill(s, f, true);
+    s.bolts.length = s.marks.length = s.waves.length = 0;
+    s.events.push({ t: 'alba' });
+    return;
+  }
+  s.graves.push([e.x, e.y]);
+  if (s.graves.length > 26) s.graves.shift();
+}
+
+function blast(s, x, y, r, n, o) {
+  const rr = r * s.st.area;
+  const push = o.push ?? 60;
+  near(s, x, y, rr, (e, dx, dy) => {
+    const d = hyp(dx, dy) || 1;
+    hurt(s, e, n, { ...o, kx: (dx / d) * push, ky: (dy / d) * push });
+  });
+  s.events.push({ t: 'esclat', k: o.k || o.by, by: o.by, x, y, r: rr });
+}
+
+function hitHero(s, n, e) {
+  const h = s.hero;
+  if (h.inv > 0 || s.phase !== 'joc') return false;
+  const sh = s.slots.find((a) => a.shield && (a.ids.includes('escut') || a.ids.includes('cuirassa')));
+  if (sh) {
+    sh.shield = false;
+    const own = sh.ids.includes('cuirassa');
+    const q = own ? RECEPTES.cuirassa.q : ARTEFACTES.escut.q;
+    sh.cd.shield = own ? q.cd : q.cd[sh.lvl - 1];
+    h.inv = 0.7;
+    s.events.push({ t: 'para', x: h.x, y: h.y });
+    blast(s, h.x, h.y, own ? q.r : 34, own ? q.dmg : 14, { by: own ? 'cuirassa' : 'escut', push: 150 });
+    return false;
+  }
+  h.hp -= n;
+  h.inv = R.inv;
+  s.heat = 0;
+  s.hurtN++;
+  s.events.push({ t: 'mal', x: h.x, y: h.y, n, from: e ? e.type : null });
+  near(s, h.x, h.y, 34, (f, dx, dy) => {
+    const d = hyp(dx, dy) || 1;
+    f.kx += ((dx / d) * 130) / f.mass;
+    f.ky += ((dy / d) * 130) / f.mass;
+  });
+  if (h.hp <= 0 && s.revives > 0) {
+    // Segon alè: s'aixeca amb la meitat de la vida i aparta tothom
+    s.revives--;
+    h.hp = Math.max(2, Math.ceil(h.maxHp / 2));
+    h.inv = 2;
+    blast(s, h.x, h.y, 100, 30, { by: 'fanal', push: 220 });
+    s.events.push({ t: 'reviu', x: h.x, y: h.y });
+  } else if (h.hp <= 0) {
+    h.hp = 0;
+    s.phase = 'mort';
+    s.events.push({ t: 'fi', x: h.x, y: h.y });
+  }
+  return true;
+}
+
+// ---------- La cua, la fuetada i la roda ----------
+
+function walk(s, inp, dt) {
+  const h = s.hero;
+  const m = Math.min(1, hyp(inp.x, inp.y));
+  const on = m > 0.12;
+  const v = R.speed * s.pace * s.st.spd * (on ? 0.55 + 0.45 * m : 0);
+  const tx = on ? (inp.x / hyp(inp.x, inp.y)) * v : 0;
+  const ty = on ? (inp.y / hyp(inp.x, inp.y)) * v : 0;
+  const k = Math.min(1, (on ? 13 : 20) * dt);
+  h.vx += (tx - h.vx) * k;
+  h.vy += (ty - h.vy) * k;
+  h.x += h.vx * dt;
+  h.y += h.vy * dt;
+  if (on) {
+    const dir = Math.atan2(ty, tx);
+    const turn = Math.atan2(Math.sin(dir - h.dir), Math.cos(dir - h.dir));
+    if (Math.abs(turn) > 0.02) s.sense = turn > 0 ? 1 : -1; // la cua s'enrosca cap on giraves
+    h.dir = dir;
+    if (Math.abs(tx) > 4) h.face = tx < 0 ? -1 : 1;
+  }
+  const last = s.path[s.path.length - 1];
+  if (hyp(h.x - last[0], h.y - last[1]) > 1.5) {
+    s.path.push([h.x, h.y]);
+    if (s.path.length > 90) s.path.shift();
+  }
+  if (on) {
+    s.load = Math.min(1, s.load + dt / R.load);
+    s.whip = null;
+  } else if (h.walk) whip(s);
+  h.walk = on;
+  h.inv = Math.max(0, h.inv - dt);
+}
+
+// Punt de la cua a una distància donada, enrere pel camí que ha fet l'heroi
+function trail(s, d) {
+  const P = s.path;
+  let x = s.hero.x;
+  let y = s.hero.y;
+  for (let i = P.length - 1; i >= 0; i--) {
+    const q = hyp(P[i][0] - x, P[i][1] - y);
+    if (q >= d) return [x + ((P[i][0] - x) * d) / q, y + ((P[i][1] - y) * d) / q];
+    d -= q;
+    x = P[i][0];
+    y = P[i][1];
+  }
+  return [x, y];
+}
+
+function whip(s) {
+  const pow = s.load;
+  s.load = 0;
+  const h = s.hero;
+  const n = s.slots.length;
+  const a0 = s.slots.map((a) => Math.atan2(a.y - h.y, a.x - h.x));
+  const base = a0[0] || 0;
+  if (pow < R.min || !n) {
+    s.spin = base;
+    return;
+  }
+  const by = s.slots.map((a, i) => {
+    const end = base + (i * TAU * s.sense) / n;
+    const more = (((end - a0[i]) * s.sense) % TAU + TAU) % TAU; // el que falta per quedar repartits
+    return { a0: a0[i], r0: hyp(a.x - h.x, a.y - h.y), sweep: s.sense * (R.turns * TAU + more), last: a0[i], hit: [] };
+  });
+  s.whip = { t: 0, pow, by };
+  s.events.push({ t: 'fuetada', x: h.x, y: h.y, pow, r: Math.max(...by.map((b) => b.r0)) });
+  // Artefactes que fan alguna cosa en el moment d'aturar-se
+  for (const a of s.slots) {
+    for (const id of a.ids) {
+      const L = a.lvl - 1;
+      const q = defOf(id).q;
+      const k = more(a);
+      if (id === 'tro') {
+        blast(s, h.x, h.y, q.r[L] * (0.7 + 0.3 * pow), q.dmg[L] * k * (0.5 + 0.7 * pow), { by: 'tro', push: 90, stun: q.stun[L] });
+        a.cd.tro = q.cd[L];
+      } else if (id === 'volca') {
+        lava(s, q, k);
+        a.cd.volca = q.cd;
+      }
+    }
+  }
+  if (pow > 0.5) for (const b of s.bombs) b.life = Math.min(b.life, 0.12 + s.rnd() * 0.25);
+}
+
+function lava(s, q, k) {
+  const h = s.hero;
+  for (let i = 0; i < q.n; i++) {
+    const an = (i / q.n) * TAU + s.rnd() * 0.5;
+    const d = 26 + s.rnd() * 58;
+    s.shots.push({ k: 'lava', x0: h.x, y0: h.y, x: h.x, y: h.y, tx: h.x + Math.cos(an) * d, ty: h.y + Math.sin(an) * d, t: 0, T: 0.38 + s.rnd() * 0.35, r: q.r, dmg: q.dmg * k, by: 'volca', arc: true });
+  }
+}
+
+// Un artefacte fos de dos en dos fa tot el que feien, un 30 % més fort
+const more = (a) => (a.ids.length > 1 ? JUNTS : 1);
+const touchOf = (s, a) => R.touch * s.st.touch * (fused(a) ? FUSED : LV[a.lvl - 1]) * (a.ids.includes('escut') ? ARTEFACTES.escut.q.touch[a.lvl - 1] : a.ids.includes('cuirassa') ? RECEPTES.cuirassa.q.touch : 1);
+
+function follow(s, dt) {
+  const h = s.hero;
+  const n = s.slots.length;
+  const W = s.whip;
+  if (W) {
+    W.t += dt;
+    const k = Math.min(1, W.t / R.whip);
+    const e = 1 - (1 - k) * (1 - k);
+    for (let i = 0; i < n; i++) {
+      const a = s.slots[i];
+      const b = W.by[i];
+      if (!b) continue;
+      const an = b.a0 + b.sweep * e;
+      const r = b.r0 + (R.ring - b.r0) * e * e + Math.sin(k * Math.PI) * 15 * W.pow;
+      a.x = h.x + Math.cos(an) * r;
+      a.y = h.y + Math.sin(an) * r;
+      // Escombra tot l'arc que ha fet en aquest pas
+      const from = b.last;
+      const span = Math.abs(an - from);
+      near(s, h.x, h.y, r + R.touchR, (f, dx, dy) => {
+        if (b.hit.includes(f.id)) return;
+        const d = hyp(dx, dy) || 1;
+        if (Math.abs(d - r) > R.touchR + f.r + 3) return;
+        const q = (((Math.atan2(dy, dx) - from) * s.sense) % TAU + TAU) % TAU;
+        if (q > span + 0.25) return;
+        b.hit.push(f.id);
+        const push = 90 + 90 * W.pow;
+        hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow), { by: 'fuetada', kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * push, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * push, big: W.pow > 0.9 });
+      });
+      b.last = an;
+    }
+    if (k >= 1) {
+      s.spin = W.by[0].a0 + W.by[0].sweep;
+      s.whip = null;
+    }
+    return;
+  }
+  if (!h.walk) s.spin += s.sense * R.spin * dt;
+  const f = Math.min(1, (h.walk ? 11 : 15) * dt);
+  for (let i = 0; i < n; i++) {
+    const a = s.slots[i];
+    let x;
+    let y;
+    if (h.walk) [x, y] = trail(s, R.first + i * R.gap);
+    else {
+      const an = s.spin + (i * TAU * s.sense) / n;
+      const r = R.ring + Math.max(0, n - 4) * 2;
+      x = h.x + Math.cos(an) * r;
+      y = h.y + Math.sin(an) * r;
+    }
+    a.x += (x - a.x) * f;
+    a.y += (y - a.y) * f;
+    near(s, a.x, a.y, R.touchR, (e, dx, dy) => {
+      if (e.tick[i] > s.t) return;
+      e.tick[i] = s.t + R.every;
+      // A la roda, empeny cap enfora; a la cua, cap als costats
+      let ux = dx;
+      let uy = dy;
+      if (!h.walk) {
+        ux = e.x - h.x;
+        uy = e.y - h.y;
+      }
+      const d = hyp(ux, uy) || 1;
+      hurt(s, e, touchOf(s, a) * (h.walk ? 1 : 1.5), { by: h.walk ? 'cua' : 'roda', kx: (ux / d) * 55, ky: (uy / d) * 55 });
+    });
+  }
+}
+
+// ---------- Què fa cada artefacte ----------
+
+const shot = (s, k, x, y, an, v, dmg, o = {}) => s.shots.push({ k, x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, r: 4, dmg, pierce: 0, life: 1.1, by: k, hit: [], ...o });
+
+// Compta enrere i diu si ja toca. Si no troba contra qui anar, es queda a punt.
+function ready(s, a, id, cd, dt) {
+  a.cd[id] = (a.cd[id] ?? cd * 0.4) - dt * s.st.cad;
+  if (a.cd[id] > 0) return false;
+  a.cd[id] = cd;
+  return true;
+}
+const hold = (a, id) => {
+  a.cd[id] = 0.05;
+};
+
+function zap(s, x, y, e, n, by) {
+  s.events.push({ t: 'llampec', x0: x, y0: y, x1: e.x, y1: e.y });
+  hurt(s, e, n, { by, kx: 0, ky: 0 });
+}
+
+const ACTS = {
+  // Mentre camines volten l'artefacte; quan t'atures, s'eixamplen i et volten a tu
+  orbes(s, a, q, L, k, dt) {
+    const n = q.n[L];
+    const h = s.hero;
+    const f = Math.min(1, 7 * dt);
+    a.wide = (a.wide || 0) + ((h.walk ? 0 : 1) - (a.wide || 0)) * f;
+    a.orb = (a.orb || 0) + dt * 4.6;
+    a.orbs = [];
+    const cx = a.x + (h.x - a.x) * a.wide;
+    const cy = a.y + (h.y - a.y) * a.wide;
+    const far = 13 + (q.r[L] - 13) * a.wide;
+    for (let i = 0; i < n; i++) {
+      const an = a.orb + (i * TAU) / n;
+      const x = cx + Math.cos(an) * far;
+      const y = cy + Math.sin(an) * far;
+      a.orbs.push([x, y]);
+      near(s, x, y, 5, (e, dx, dy) => {
+        if (e.tick[7] > s.t) return;
+        e.tick[7] = s.t + 0.3;
+        const d = hyp(dx, dy) || 1;
+        hurt(s, e, q.dmg[L] * k, { by: 'orbes', kx: (dx / d) * 30, ky: (dy / d) * 30 });
+      });
+    }
+  },
+  espurna(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'espurna', q.cd[L], dt)) return;
+    let e = closest(s, a.x, a.y, q.far[L]);
+    if (!e) return hold(a, 'espurna');
+    const hit = [e.id];
+    let x = a.x;
+    let y = a.y;
+    for (let i = 0; e && i <= q.salts[L]; i++) {
+      zap(s, x, y, e, q.dmg[L] * k, 'espurna');
+      x = e.x;
+      y = e.y;
+      e = closest(s, x, y, 44, hit);
+      if (e) hit.push(e.id);
+    }
+  },
+  baldufa(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'baldufa', q.cd[L], dt)) return;
+    const e = closest(s, a.x, a.y, 95);
+    if (!e) return hold(a, 'baldufa');
+    s.tops.push({ x: a.x, y: a.y, left: q.salts[L], dmg: q.dmg[L] * k, to: e.id, last: [], life: 5, by: 'baldufa' });
+  },
+  polvora(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'polvora', q.cd[L], dt)) return;
+    if (s.bombs.length > 9) s.bombs[0].life = 0;
+    s.bombs.push({ x: a.x, y: a.y, arm: 0.25, life: 9, r: q.r[L], dmg: q.dmg[L] * k });
+  },
+  tro(s, a, q, L, k, dt) {
+    if (s.hero.walk || s.whip) return;
+    if (ready(s, a, 'tro', q.cd[L], dt)) blast(s, s.hero.x, s.hero.y, q.r[L] * 0.8, q.dmg[L] * k * 0.55, { by: 'tro', push: 60, stun: q.stun[L] / 2 });
+  },
+  martell(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'martell', q.cd[L], dt)) return;
+    if (!closest(s, a.x, a.y, q.r[L] * s.st.area)) return hold(a, 'martell');
+    a.swing = 0.3;
+    blast(s, a.x, a.y, q.r[L], q.dmg[L] * k, { by: 'martell', push: 150 });
+  },
+  escut(s, a, q, L, k, dt) {
+    if (!a.shield && (a.cd.shield -= dt) <= 0) {
+      a.shield = true;
+      s.events.push({ t: 'escut', x: a.x, y: a.y });
+    }
+    guard(s, a, 9);
+  },
+  tall(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'tall', q.cd[L], dt)) return;
+    const h = s.hero;
+    const r = q.r[L] * s.st.area;
+    const e = closest(s, h.x, h.y, r);
+    if (!e) return hold(a, 'tall');
+    const an = Math.atan2(e.y - h.y, e.x - h.x);
+    near(s, h.x, h.y, r, (f, dx, dy) => {
+      const w = Math.atan2(dy, dx) - an;
+      if (Math.abs(Math.atan2(Math.sin(w), Math.cos(w))) > q.ang[L]) return;
+      const d = hyp(dx, dy) || 1;
+      hurt(s, f, q.dmg[L] * k, { by: 'tall', kx: (dx / d) * 50, ky: (dy / d) * 50 });
+    });
+    s.events.push({ t: 'tall', x: h.x, y: h.y, an, r, w: q.ang[L] });
+  },
+  oli(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'oli', q.cd[L], dt)) return;
+    s.pools.push({ k: 'oli', x: a.x, y: a.y, r: q.r[L] * s.st.area, dps: q.dmg[L] * k, life: 2.8, max: 2.8, tick: 0, by: 'oli', slow: 0.4 });
+  },
+  // Caminant es carrega de pedres; en aturar-se surten totes. Quiet, en tira una de tant en tant.
+  fona(s, a, q, L, k, dt) {
+    const h = s.hero;
+    const one = (an) => shot(s, 'fona', a.x, a.y, an, 200, q.dmg[L] * k, { pierce: q.pierce[L], r: 4.4, push: 70 });
+    a.stones = a.stones || 0;
+    if (h.walk) {
+      if (a.stones < q.n[L] && ready(s, a, 'fona', q.cd[L], dt)) a.stones++;
+      return;
+    }
+    if (a.stones) {
+      // Cada pedra va cap a un enemic diferent; si no n'hi ha prou, repeteixen
+      const L = s.foes.filter((e) => !e.dead).map((e) => [hyp(e.x - a.x, e.y - a.y), e]).filter((o) => o[0] < 135).sort((p, o) => p[0] - o[0]).slice(0, a.stones);
+      const an = s.rnd() * TAU;
+      for (let i = 0; i < a.stones; i++) one(L.length ? Math.atan2(L[i % L.length][1].y - a.y, L[i % L.length][1].x - a.x) + (i < L.length ? 0 : (s.rnd() - 0.5) * 0.5) : an + (i * TAU) / a.stones);
+      s.events.push({ t: 'fona', x: a.x, y: a.y, n: a.stones });
+      a.stones = 0;
+      a.cd.fona = q.cd[L] * 3;
+    } else if (ready(s, a, 'fona', q.cd[L] * 3, dt)) {
+      const e = closest(s, a.x, a.y, 120);
+      if (!e) return hold(a, 'fona');
+      one(Math.atan2(e.y - a.y, e.x - a.x));
+    }
+  },
+  cometa(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'cometa', q.cd[L], dt)) return;
+    const e = anyone(s);
+    if (!e) return hold(a, 'cometa');
+    comet(s, e, q.r[L], q.dmg[L] * k, 'cometa');
+  },
+  ganivet(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'ganivet', q.cd[L], dt)) return;
+    const to = [];
+    for (let i = 0; i < q.n[L]; i++) {
+      const e = closest(s, a.x, a.y, 105, to);
+      if (!e) break;
+      to.push(e.id);
+      shot(s, 'ganivet', a.x, a.y, Math.atan2(e.y - a.y, e.x - a.x), 215, q.dmg[L] * k, { pierce: q.pierce[L], push: 30 });
+    }
+    if (!to.length) hold(a, 'ganivet');
+  },
+  fantasma(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'fantasma', q.cd[L], dt)) return;
+    s.ghosts.push({ x: a.x, y: a.y, vx: 0, vy: -20, life: 3.4, dmg: q.dmg[L] * k, last: [], by: 'fantasma', face: 1 });
+  },
+  // --- Fusions pròpies ---
+  constellacio(s, a, q, L, k, dt) {
+    a.orb = (a.orb || 0) + dt * 1.9;
+    const h = s.hero;
+    const r = (h.walk ? q.r * 0.72 : q.r) * Math.sqrt(s.st.area);
+    a.R = (a.R || r) + (r - (a.R || r)) * Math.min(1, dt * 5);
+    a.net = [];
+    for (let i = 0; i < q.n; i++) a.net.push([h.x + Math.cos(a.orb + (i * TAU) / q.n) * a.R, h.y + Math.sin(a.orb + (i * TAU) / q.n) * a.R]);
+    a.cd.fil = (a.cd.fil ?? 0) - dt;
+    const wire = a.cd.fil <= 0;
+    if (wire) a.cd.fil = 0.3;
+    near(s, h.x, h.y, a.R + 8, (e, dx, dy) => {
+      for (let i = 0; i < q.n; i++) {
+        const p = a.net[i];
+        if (hyp(e.x - p[0], e.y - p[1]) < 5 + e.r && e.tick[7] < s.t) {
+          e.tick[7] = s.t + 0.3;
+          const d = hyp(dx, dy) || 1;
+          hurt(s, e, q.dmg, { by: 'constellacio', kx: (dx / d) * 60, ky: (dy / d) * 60 });
+        }
+        if (wire && !e.dead && segD(e.x, e.y, p, a.net[(i + 1) % q.n]) < 3 + e.r) hurt(s, e, q.fil * 0.3, { by: 'constellacio', slow: 0.4 });
+      }
+    });
+  },
+  perpetu(s, a, q, L, k) {
+    while (s.tops.filter((t) => t.by === 'perpetu').length < q.n) s.tops.push({ x: a.x, y: a.y, left: Infinity, dmg: q.dmg, to: 0, last: [], life: Infinity, by: 'perpetu' });
+  },
+  volca(s, a, q, L, k, dt) {
+    if (s.hero.walk || s.whip) return;
+    if (ready(s, a, 'volca', q.cd, dt)) lava(s, { ...q, n: 5 }, 1);
+  },
+  puny(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'puny', q.cd, dt)) return;
+    // Busca on n'hi ha més de junts
+    let best = null;
+    let most = 0;
+    for (let i = 0; i < 7; i++) {
+      const e = anyone(s, 115);
+      if (!e) break;
+      let n = 0;
+      near(s, e.x, e.y, q.r, () => n++);
+      if (n > most) {
+        most = n;
+        best = e;
+      }
+    }
+    if (!best) return hold(a, 'puny');
+    s.shots.push({ k: 'puny', x: best.x, y: best.y, tx: best.x, ty: best.y, t: 0, T: 0.34, r: q.r, dmg: q.dmg, by: 'puny', drop: true, push: 170 });
+  },
+  cuirassa(s, a, q, L, k, dt) {
+    if (!a.shield && (a.cd.shield -= dt) <= 0) {
+      a.shield = true;
+      s.events.push({ t: 'escut', x: a.x, y: a.y });
+    }
+    guard(s, a, 13);
+  },
+  batec(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'batec', q.cd, dt)) return;
+    a.beats = (a.beats || 0) + 1;
+    blast(s, s.hero.x, s.hero.y, q.r, q.dmg, { by: 'batec', push: 40 });
+    if (a.beats % q.cura === 0) heal(s, 1);
+  },
+  fil(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'fil', q.cd, dt)) return;
+    const h = s.hero;
+    const e = closest(s, h.x, h.y, 110);
+    if (!e) return hold(a, 'fil');
+    const an = Math.atan2(e.y - h.y, e.x - h.x);
+    const c = Math.cos(an);
+    const g = Math.sin(an);
+    const w = q.ample * s.st.area;
+    for (const f of s.foes) {
+      if (f.dead || !seen(s, f, 20)) continue;
+      if (Math.abs((f.x - h.x) * g - (f.y - h.y) * c) < w + f.r) hurt(s, f, q.dmg, { by: 'fil', kx: 0, ky: 0 });
+    }
+    s.events.push({ t: 'fil', x: h.x, y: h.y, an, w });
+  },
+  tresor() {}, // es dispara en recollir cuques de llum (vegeu gems)
+  vendaval(s, a, q) {
+    while (s.winds.length < q.n) s.winds.push({ x: a.x, y: a.y, an: s.rnd() * TAU, r: q.r, dps: q.dmg, tick: 0, by: 'vendaval' });
+  },
+  pluja(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'pluja', q.cd, dt)) return;
+    const e = anyone(s, 140);
+    if (!e) return hold(a, 'pluja');
+    comet(s, e, q.r, q.dmg, 'pluja');
+  },
+  carnisser(s, a, q, L, k, dt) {
+    if (!ready(s, a, 'carnisser', q.cd, dt)) return;
+    const b = s.rnd() * TAU;
+    for (let i = 0; i < q.n; i++) shot(s, 'carnisser', a.x, a.y, b + (i * TAU) / q.n, 190, q.dmg, { pierce: 99, life: 1.5, back: true, r: 5.5, finish: q.remata, push: 20 });
+  },
+  ombra(s, a, q, L, k, dt) {
+    const o = a.shade || (a.shade = { x: a.x, y: a.y, fx: a.x, fy: a.y, t: 0, face: 1 });
+    o.t = Math.max(0, o.t - dt);
+    if (!ready(s, a, 'ombra', q.cd, dt)) return;
+    const e = closest(s, o.x, o.y, 90, a.shadeLast ? [a.shadeLast] : null) || closest(s, s.hero.x, s.hero.y, 120);
+    if (!e) {
+      o.fx = o.x;
+      o.fy = o.y;
+      o.x = s.hero.x;
+      o.y = s.hero.y;
+      return hold(a, 'ombra');
+    }
+    Object.assign(o, { fx: o.x, fy: o.y, x: e.x, y: e.y, t: 0.16, face: e.x < o.x ? -1 : 1 });
+    a.shadeLast = e.id;
+    s.events.push({ t: 'ombra', x0: o.fx, y0: o.fy, x1: o.x, y1: o.y });
+    // Talla tot el que hi ha pel camí
+    for (const f of s.foes) if (!f.dead && segD(f.x, f.y, [o.fx, o.fy], [o.x, o.y]) < 5 + f.r) hurt(s, f, q.dmg, { by: 'ombra' });
+  },
+};
+
+// L'escut para els trets que el toquen
+function guard(s, a, r) {
+  for (const b of s.bolts) {
+    if (!b.gone && hyp(b.x - a.x, b.y - a.y) < r) {
+      b.gone = true;
+      s.events.push({ t: 'para', x: b.x, y: b.y, small: true });
+    }
+  }
+}
+const comet = (s, e, r, dmg, by) => s.shots.push({ k: 'cometa', x: e.x, y: e.y, tx: e.x + e.vx * 0.3, ty: e.y + e.vy * 0.3, t: 0, T: 0.42, r, dmg, by, drop: true, push: 80 });
+
+export function segD(x, y, a, b) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const q = dx * dx + dy * dy || 1;
+  const k = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / q, 0, 1);
+  return hyp(x - a[0] - dx * k, y - a[1] - dy * k);
+}
+
+function acts(s, dt) {
+  for (const a of s.slots) {
+    if (a.swing) a.swing = Math.max(0, a.swing - dt);
+    for (const id of a.ids) if (ACTS[id]) ACTS[id](s, a, defOf(id).q, a.lvl - 1, more(a), dt);
+  }
+}
+
+// El que ja volta pel camp: trets, barrils, bassals, esperits, baldufes i remolins
+function flying(s, dt) {
+  const h = s.hero;
+  for (const p of s.shots) {
+    if (p.arc || p.drop) {
+      p.t += dt;
+      const k = Math.min(1, p.t / p.T);
+      if (p.arc) {
+        p.x = p.x0 + (p.tx - p.x0) * k;
+        p.y = p.y0 + (p.ty - p.y0) * k;
+      }
+      if (k >= 1) {
+        p.gone = true;
+        blast(s, p.tx, p.ty, p.r, p.dmg, { by: p.by, k: p.k, push: p.push ?? 60 });
+        if (p.k === 'lava') s.pools.push({ k: 'foc', x: p.tx, y: p.ty, r: p.r * 0.62, dps: p.dmg * 0.22, life: 1.8, max: 1.8, tick: 0, by: p.by, slow: 0 });
+      }
+      continue;
+    }
+    p.life -= dt;
+    if (p.life <= 0) {
+      p.gone = true;
+      continue;
+    }
+    if (p.back && p.life < 0.95) {
+      // Torna cap a l'heroi, i torna a picar
+      if (!p.turned) {
+        p.turned = true;
+        p.hit.length = 0;
+      }
+      const d = hyp(h.x - p.x, h.y - p.y) || 1;
+      p.vx += ((h.x - p.x) / d) * 900 * dt;
+      p.vy += ((h.y - p.y) / d) * 900 * dt;
+      const v = hyp(p.vx, p.vy);
+      if (v > 230) {
+        p.vx *= 230 / v;
+        p.vy *= 230 / v;
+      }
+      if (d < 9) p.gone = true;
+    }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    near(s, p.x, p.y, p.r, (e) => {
+      if (p.gone || p.hit.includes(e.id)) return;
+      p.hit.push(e.id);
+      const v = hyp(p.vx, p.vy) || 1;
+      const push = p.push ?? 30;
+      hurt(s, e, p.dmg, { by: p.by, kx: (p.vx / v) * push, ky: (p.vy / v) * push, finish: p.finish });
+      if (p.pierce-- <= 0) p.gone = true;
+    });
+  }
+  for (const b of s.bombs) {
+    b.arm -= dt;
+    b.life -= dt;
+    let boom = b.life <= 0;
+    if (!boom && b.arm <= 0) near(s, b.x, b.y, 6, () => (boom = true));
+    if (boom) {
+      b.gone = true;
+      blast(s, b.x, b.y, b.r, b.dmg, { by: 'polvora', push: 110 });
+    }
+  }
+  for (const p of s.pools) {
+    p.life -= dt;
+    p.tick -= dt;
+    if (p.life <= 0) p.gone = true;
+    else if (p.tick <= 0) {
+      p.tick = 0.3;
+      near(s, p.x, p.y, p.r, (e) => {
+        if (!FOES[e.type].fly) hurt(s, e, p.dps * 0.3, { by: p.by, slow: p.slow ? 0.45 : 0 });
+      });
+    }
+  }
+  for (const g of s.ghosts) {
+    g.life -= dt;
+    if (g.life <= 0) g.gone = true;
+    const e = closest(s, g.x, g.y, 130, g.last);
+    const tx = e ? e.x : h.x;
+    const ty = e ? e.y : h.y;
+    const d = hyp(tx - g.x, ty - g.y) || 1;
+    g.vx += (((tx - g.x) / d) * 105 - g.vx) * Math.min(1, 6 * dt);
+    g.vy += (((ty - g.y) / d) * 105 - g.vy) * Math.min(1, 6 * dt);
+    g.x += g.vx * dt;
+    g.y += g.vy * dt;
+    if (Math.abs(g.vx) > 6) g.face = g.vx < 0 ? -1 : 1;
+    near(s, g.x, g.y, 6, (f) => {
+      if (f.tick[6] > s.t) return;
+      f.tick[6] = s.t + 0.4;
+      g.last.push(f.id);
+      if (g.last.length > 3) g.last.shift();
+      hurt(s, f, g.dmg, { by: g.by, slow: 0.4 });
+    });
+  }
+  for (const t of s.tops) {
+    t.life -= dt;
+    let e = t.to && s.foes.find((f) => f.id === t.to && !f.dead);
+    if (!e) {
+      e = closest(s, t.x, t.y, 110, t.last);
+      t.to = e ? e.id : 0;
+    }
+    const far = hyp(h.x - t.x, h.y - t.y) > 150;
+    const tx = e && !far ? e.x : h.x;
+    const ty = e && !far ? e.y : h.y;
+    const d = hyp(tx - t.x, ty - t.y) || 1;
+    if (e || d > 26) {
+      t.x += ((tx - t.x) / d) * Math.min(d, 165 * dt);
+      t.y += ((ty - t.y) / d) * Math.min(d, 165 * dt);
+    }
+    if (e && !far && d < 5 + e.r) {
+      hurt(s, e, t.dmg, { by: t.by, kx: ((tx - t.x) / d) * 60, ky: ((ty - t.y) / d) * 60 });
+      t.last.push(e.id);
+      if (t.last.length > 3) t.last.shift();
+      t.to = 0;
+      t.left--;
+    }
+    if (t.left <= 0 || t.life <= 0) t.gone = true;
+  }
+  for (const w of s.winds) {
+    w.an += (s.rnd() - 0.5) * 3 * dt;
+    const d = hyp(h.x - w.x, h.y - w.y);
+    if (d > 95) {
+      const to = Math.atan2(h.y - w.y, h.x - w.x);
+      w.an += Math.atan2(Math.sin(to - w.an), Math.cos(to - w.an)) * Math.min(1, 3 * dt);
+    }
+    w.x += Math.cos(w.an) * 58 * dt;
+    w.y += Math.sin(w.an) * 58 * dt;
+    w.tick -= dt;
+    const bite = w.tick <= 0;
+    if (bite) w.tick = 0.3;
+    near(s, w.x, w.y, w.r * s.st.area, (e, dx, dy) => {
+      const q = hyp(dx, dy) || 1;
+      if (!e.boss) {
+        const pull = 150 / Math.sqrt(e.mass);
+        e.kx += (-dx / q - (dy / q) * 0.9) * pull * dt * 6;
+        e.ky += (-dy / q + (dx / q) * 0.9) * pull * dt * 6;
+      }
+      if (bite) hurt(s, e, w.dps * 0.3, { by: w.by });
+    });
+  }
+  for (const k of ['shots', 'bombs', 'pools', 'ghosts', 'tops']) if (s[k].some((o) => o.gone)) s[k] = s[k].filter((o) => !o.gone);
+}
+
+// ---------- Enemics ----------
+
+// Com de dura és la nit ara mateix: puja sobretot amb cada fanal, i una mica amb el temps
+export const pressure = (s) => 0.7 * s.lit + s.t / 150;
+const hpAt = (p) => 1 + 0.3 * p + 0.15 * p * p;
+
+function spawn(s, type, x, y, o = {}) {
+  if (s.foes.length >= R.max && !o.force) return null;
+  const d = FOES[type];
+  const p = pressure(s);
+  const hpk = o.hpk ?? hpAt(p);
+  const hp = d.hp * hpk;
+  const e = {
+    id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
+    fast: 0.92 + s.rnd() * 0.16 + Math.min(0.5, 0.05 * p), face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
+    stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: new Float32Array(8), boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
+  };
+  if (o.kick) {
+    const an = s.rnd() * TAU;
+    e.kx = Math.cos(an) * o.kick;
+    e.ky = Math.sin(an) * o.kick;
+  }
+  if (o.dir != null) e.dir = o.dir;
+  s.foes.push(e);
+  return e;
+}
+
+// Un punt just fora de la pantalla. Si l'heroi camina, la meitat surten per davant.
+function edge(s, m = 16) {
+  const h = s.hero;
+  const [w, t] = [s.view[0] + m, s.view[1] + m];
+  let an = s.rnd() * TAU;
+  if (h.walk && s.rnd() < 0.5) an = h.dir + (s.rnd() - 0.5) * 1.7;
+  // Els costats són més a prop que dalt i baix (la pantalla és alta): s'hi reparteixen igual
+  const c = Math.cos(an);
+  const g = Math.sin(an);
+  if (s.rnd() < 0.55) return [h.x + Math.sign(c || 1) * w, h.y + g * t * 0.8];
+  return [h.x + c * w, h.y + Math.sign(g || 1) * t];
+}
+
+function draft(s, mix) {
+  let k = s.rnd() * Object.values(mix).reduce((a, b) => a + b, 0);
+  for (const id in mix) if ((k -= mix[id]) <= 0) return id;
+  return Object.keys(mix)[0];
+}
+
+function director(s, dt) {
+  if (s.phase !== 'joc') return;
+  const p = pressure(s);
+  const c = s.clock;
+  const stage = ETAPES[Math.min(s.lit, ETAPES.length - 1)];
+  const busy = s.boss ? 0.4 : 1;
+  const cap = Math.min(R.max - 30, (15 + 16 * p) * busy);
+  c.spawn += dt * (1.4 + 1.05 * p) * busy;
+  while (c.spawn >= 1) {
+    c.spawn--;
+    if (s.foes.length >= cap) continue;
+    const [x, y] = edge(s);
+    spawn(s, draft(s, stage.mix), x, y);
+  }
+  // Un esbart de ratpenats creua la pantalla
+  if (stage.esbart && !s.boss && (c.flock -= dt * stage.esbart) <= 0) {
+    c.flock = 21 + s.rnd() * 8;
+    flock(s, 6 + Math.floor(p * 1.1));
+  }
+  if (s.lit > 0 && !s.boss && (c.elite -= dt) <= 0) {
+    c.elite = 56;
+    const [x, y] = edge(s, 26);
+    const e = spawn(s, 'banyut', x, y, { force: true });
+    if (e) s.events.push({ t: 'elit', id: e.id });
+  }
+  if (c.boss > 0 && (c.boss -= dt) <= 0) {
+    const h = s.hero;
+    const e = spawn(s, 'campana', h.x, h.y - Math.min(s.view[1] * 0.6, 135), { force: true, hpk: 1 });
+    Object.assign(e, { st: 'entra', wait: 1.6, n: 0 });
+    s.boss = e;
+    s.events.push({ t: 'cap', id: e.id, x: e.x, y: e.y });
+  }
+}
+
+function flock(s, n) {
+  const h = s.hero;
+  const side = s.rnd() < 0.5 ? -1 : 1;
+  const x = h.x + side * (s.view[0] + 26);
+  const y = h.y + (s.rnd() - 0.5) * s.view[1] * 1.1;
+  const dir = Math.atan2(h.y - y, h.x - x);
+  for (let i = 0; i < n; i++) spawn(s, 'ratpenat', x + side * (i % 3) * 13 + s.rnd() * 6, y + (i - n / 2) * 9, { dir, force: true });
+  s.events.push({ t: 'esbart', x, y });
+}
+
+function foes(s, dt) {
+  const h = s.hero;
+  const F = s.foes;
+  const lit = s.lamps.filter((l) => l.lit);
+  const drag = Math.exp(-7.5 * dt);
+  const [w, t] = [s.view[0] + 170, s.view[1] + 150];
+  for (const e of F) {
+    if (e.dead) continue;
+    const d = FOES[e.type];
+    e.flash = Math.max(0, e.flash - dt);
+    e.slow = Math.max(0, e.slow - dt);
+    e.cd -= dt;
+    e.x += e.kx * dt;
+    e.y += e.ky * dt;
+    e.kx *= drag;
+    e.ky *= drag;
+    if (e.stun > 0) {
+      e.stun -= dt;
+      e.vx = e.vy = 0;
+      if (e.st === 'avis') e.st = null;
+      continue;
+    }
+    const dx = h.x - e.x;
+    const dy = h.y - e.y;
+    const D = hyp(dx, dy) || 1;
+    if (e.boss) {
+      boss(s, e, d, dx, dy, D, dt);
+      touch(s, e, d, D);
+      continue;
+    }
+    let v = d.spd * e.fast * (e.slow > 0 ? 0.6 : 1);
+    for (const l of lit) if (hyp(l.x - e.x, l.y - e.y) < R.glow) v *= 0.72;
+    let ux = dx / D;
+    let uy = dy / D;
+    if (e.dir != null) {
+      // Els ratpenats van de dret i fan ziga-zaga; quan ja són lluny, se'n van
+      ux = Math.cos(e.dir) - Math.sin(e.dir) * Math.sin(s.t * 5 + e.ph) * 0.55;
+      uy = Math.sin(e.dir) + Math.cos(e.dir) * Math.sin(s.t * 5 + e.ph) * 0.55;
+      if (s.t - e.born > 3 && (Math.abs(dx) > s.view[0] + 40 || Math.abs(dy) > s.view[1] + 40)) e.dead = e.left = true;
+    }
+    if (d.ai) v *= mind(s, e, d, dx, dy, D, dt);
+    if (e.st === 'corre') {
+      ux = Math.cos(e.an);
+      uy = Math.sin(e.an);
+      v = d.corre;
+    }
+    e.vx = ux * v;
+    e.vy = uy * v;
+    e.x += e.vx * dt;
+    e.y += e.vy * dt;
+    if (e.st !== 'avis' && Math.abs(e.vx) > 2) e.face = e.vx < 0 ? -1 : 1;
+    touch(s, e, d, D);
+    // Els que es queden molt enrere tornen a sortir per davant
+    if (e.dir == null && (Math.abs(dx) > w || Math.abs(dy) > t)) [e.x, e.y] = edge(s);
+  }
+  // Es fan lloc entre ells
+  for (let i = 0; i < F.length; i++) {
+    const e = F[i];
+    if (e.dead || e.dir != null || e.boss) continue;
+    for (let cx = e.cx - 1; cx <= e.cx + 1; cx++) {
+      for (let cy = e.cy - 1; cy <= e.cy + 1; cy++) {
+        for (let j = s.head[key(cx, cy)]; j > i; j = s.next[j]) {
+          const o = F[j];
+          if (!o || o.dead || o.dir != null || o.cx !== cx || o.cy !== cy) continue;
+          const dx = o.x - e.x;
+          const dy = o.y - e.y;
+          const min = (e.r + o.r) * 0.86;
+          const q = dx * dx + dy * dy;
+          if (q >= min * min) continue;
+          const D = Math.sqrt(q) || 0.01;
+          const k = ((min - D) / D) * 0.5;
+          const m = o.boss ? 0 : e.mass / (e.mass + o.mass);
+          e.x -= dx * k * 2 * (1 - m) * 0.6;
+          e.y -= dy * k * 2 * (1 - m) * 0.6;
+          o.x += dx * k * 2 * m * 0.6;
+          o.y += dy * k * 2 * m * 0.6;
+        }
+      }
+    }
+  }
+  for (const e of F) if (!e.dead && FOES[e.type].aura) near(s, e.x, e.y, FOES[e.type].aura, (o) => (o.cover = s.t + 0.05));
+}
+
+function touch(s, e, d, D) {
+  if (D > s.hero.r + e.r * 0.72 || e.st === 'salta') return;
+  if (s.hero.inv <= 0 && s.st.thorns) hurt(s, e, s.st.thorns, { by: 'espines' });
+  if (!e.dead) hitHero(s, d.dmg || 1, e);
+}
+
+// Els que ataquen de lluny: s'acosten, avisen (amb la postura d'atac) i ataquen. Retorna quina part de la velocitat fan.
+function mind(s, e, d, dx, dy, D, dt) {
+  if (e.st === 'avis') {
+    e.wait -= dt;
+    if (e.wait <= 0) strike(s, e, d);
+    return 0;
+  }
+  if (e.st === 'corre') {
+    e.wait -= dt;
+    if (e.wait <= 0) Object.assign(e, { st: 'cansat', wait: 1.1 });
+    return 1;
+  }
+  if (e.st === 'cansat') {
+    e.wait -= dt;
+    if (e.wait <= 0) e.st = null;
+    return 0;
+  }
+  const inside = seen(s, e, -8);
+  if (e.cd <= 0 && s.clock.turn <= s.t && inside && D < (d.far || 1e9) && (d.ai !== 'aixeca' || s.graves.length > 2)) {
+    if (!d.elit) s.clock.turn = s.t + Math.max(0.35, 1.1 - 0.12 * s.lit);
+    e.st = 'avis';
+    e.wait = d.avis;
+    e.an = Math.atan2(dy, dx);
+    e.face = dx < 0 ? -1 : 1;
+    if (d.ai === 'aixeca') e.dig = s.graves.splice(-3).map(([x, y]) => [x, y]);
+    s.events.push({ t: 'avis', type: e.type });
+    return 0;
+  }
+  if ((d.ai === 'tira' || d.ai === 'raig') && D < d.far * 0.62) return 0;
+  return 1;
+}
+
+function strike(s, e, d) {
+  const h = s.hero;
+  e.st = null;
+  e.cd = d.cd * (0.85 + 0.3 * s.rnd());
+  e.did = s.t;
+  if (d.ai === 'tira') {
+    const an = Math.atan2(h.y - e.y, h.x - e.x);
+    s.bolts.push({ k: 'os', x: e.x, y: e.y - 6, vx: Math.cos(an) * d.tret, vy: Math.sin(an) * d.tret, r: 3.4, life: 4, dmg: 1 });
+    s.events.push({ t: 'tret', x: e.x, y: e.y });
+  } else if (d.ai === 'raig') {
+    const b = [e.x + Math.cos(e.an) * d.llarg, e.y + Math.sin(e.an) * d.llarg];
+    s.events.push({ t: 'raig', x0: e.x, y0: e.y, x1: b[0], y1: b[1] });
+    if (segD(h.x, h.y, [e.x, e.y], b) < h.r + 2) hitHero(s, 1, e);
+  } else if (d.ai === 'obre') {
+    for (let i = 0; i < 3; i++) spawn(s, 'rata', e.x + (i - 1) * 8, e.y + 6, { kick: 80 });
+    s.events.push({ t: 'obre', x: e.x, y: e.y });
+  } else if (d.ai === 'aixeca') {
+    for (const [x, y] of e.dig || []) spawn(s, 'calavera', x, y, { hpk: hpAt(pressure(s)) * 0.6 });
+    s.events.push({ t: 'aixeca', at: e.dig });
+    e.dig = null;
+  } else if (d.ai === 'envesteix') {
+    e.st = 'corre';
+    e.wait = 0.62;
+    s.events.push({ t: 'envesteix', x: e.x, y: e.y });
+  }
+}
+
+// ---------- El cap final: la Campana Vella ----------
+
+function boss(s, e, d, dx, dy, D, dt) {
+  const h = s.hero;
+  const two = e.hp < e.maxHp * 0.5;
+  if (two && !e.two) {
+    e.two = true;
+    s.events.push({ t: 'fase2', x: e.x, y: e.y });
+  }
+  e.wait -= dt;
+  if (e.st === 'entra') {
+    if (e.wait <= 0) Object.assign(e, { st: null, wait: 1.2 });
+    return;
+  }
+  if (e.st === 'avis') {
+    // Marca on caurà: el primer mig segon encara et segueix
+    if (e.wait > 0.5) {
+      e.mark.x = h.x;
+      e.mark.y = h.y;
+    }
+    if (e.wait <= 0) Object.assign(e, { st: 'salta', wait: 0.45, x0: e.x, y0: e.y });
+    return;
+  }
+  if (e.st === 'salta') {
+    const k = 1 - Math.max(0, e.wait) / 0.45;
+    e.x = e.x0 + (e.mark.x - e.x0) * k;
+    e.y = e.y0 + (e.mark.y - e.y0) * k;
+    e.air = Math.sin(k * Math.PI);
+    if (e.wait <= 0) {
+      e.air = 0;
+      e.st = null;
+      e.wait = two ? 0.9 : 1.3;
+      if (hyp(h.x - e.x, h.y - e.y) < e.mark.r + h.r * 0.5) hitHero(s, 2, e);
+      s.events.push({ t: 'cau', x: e.x, y: e.y, r: e.mark.r });
+      toll(s, e, two ? 2 : 1);
+      e.mark = null;
+    }
+    return;
+  }
+  if (e.st === 'toca') {
+    if (e.wait <= 0) {
+      toll(s, e, 1);
+      e.left--;
+      e.wait = two ? 0.72 : 0.9;
+      if (e.left <= 0) Object.assign(e, { st: null, wait: two ? 1.1 : 1.6 });
+    }
+    return;
+  }
+  // Entre atac i atac, s'acosta
+  e.vx = (dx / D) * d.spd;
+  e.vy = (dy / D) * d.spd;
+  e.x += e.vx * dt;
+  e.y += e.vy * dt;
+  if (e.wait > 0) return;
+  const plan = two ? ['salta', 'runa', 'toca', 'salta', 'crida', 'runa'] : ['salta', 'toca', 'salta', 'crida'];
+  let next = plan[e.n % plan.length];
+  if (next !== 'salta' && !seen(s, e, -10)) next = 'salta'; // si l'has deixada enrere, primer torna
+  else e.n++;
+  if (next === 'salta') Object.assign(e, { st: 'avis', wait: two ? 0.85 : 1.05, mark: { x: h.x, y: h.y, r: 37 } });
+  else if (next === 'toca') Object.assign(e, { st: 'toca', wait: 0.7, left: two ? 4 : 3 });
+  else if (next === 'crida') {
+    flock(s, 9);
+    flock(s, 9);
+    e.wait = 1.8;
+  } else {
+    for (let i = 0; i < 7; i++) {
+      const an = s.rnd() * TAU;
+      const q = i ? 18 + s.rnd() * 60 : 0;
+      s.marks.push({ x: h.x + Math.cos(an) * q, y: h.y + Math.sin(an) * q, r: 15, t: -i * 0.13, T: 1, dmg: 1, k: 'runa' });
+    }
+    e.wait = 1.6;
+  }
+  s.events.push({ t: 'capfa', what: next });
+}
+
+// Una ona de so que s'eixampla, amb dues esquerdes per on passar. Les esquerdes es van movent de mica en mica d'una ona
+// a la següent, i així es poden seguir caminant.
+function toll(s, e, n) {
+  for (let i = 0; i < n; i++) {
+    e.gap = e.gap == null ? s.rnd() * TAU : e.gap + (s.rnd() < 0.5 ? -1 : 1) * (0.25 + 0.3 * s.rnd());
+    s.waves.push({ x: e.x, y: e.y, r: 14 - i * 34, v: 62, max: 175, gap: e.gap, w: 0.62, dmg: 1 });
+  }
+  s.events.push({ t: 'toc', x: e.x, y: e.y });
+}
+
+function dangers(s, dt) {
+  const h = s.hero;
+  for (const b of s.bolts) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.life -= dt;
+    if (b.life <= 0) b.gone = true;
+    else if (!b.gone && hyp(b.x - h.x, b.y - h.y) < b.r + h.r * 0.75) {
+      b.gone = true;
+      hitHero(s, b.dmg, { type: b.k });
+    }
+  }
+  for (const m of s.marks) {
+    m.t += dt;
+    if (m.t < m.T) continue;
+    m.gone = true;
+    if (hyp(m.x - h.x, m.y - h.y) < m.r + h.r * 0.4) hitHero(s, m.dmg, { type: m.k });
+    s.events.push({ t: 'cau', x: m.x, y: m.y, r: m.r, small: true });
+  }
+  for (const w of s.waves) {
+    w.r += w.v * dt;
+    if (w.r > w.max) w.gone = true;
+    if (w.r < 2) continue;
+    const d = hyp(h.x - w.x, h.y - w.y);
+    if (Math.abs(d - w.r) < 3.4 && !inGap(w, Math.atan2(h.y - w.y, h.x - w.x))) hitHero(s, w.dmg, { type: 'ona' });
+  }
+  for (const k of ['bolts', 'marks', 'waves']) if (s[k].some((o) => o.gone)) s[k] = s[k].filter((o) => !o.gone);
+}
+export function inGap(w, an) {
+  const a = Math.abs(Math.atan2(Math.sin(an - w.gap), Math.cos(an - w.gap)));
+  return a < w.w || a > Math.PI - w.w;
+}
+
+// ---------- El que es recull ----------
+
+function gem(s, x, y, v) {
+  if (s.gems.length > 60) {
+    const g = s.gems.find((o) => !o.on && Math.abs(o.x - x) < 11 && Math.abs(o.y - y) < 11);
+    if (g) return void (g.v += v);
+  }
+  if (s.gems.length > 160) {
+    const old = s.gems.shift();
+    s.gems[s.gems.length - 1].v += old.v;
+  }
+  s.gems.push({ x: x + (s.rnd() - 0.5) * 6, y: y + (s.rnd() - 0.5) * 6, v, sp: 0, on: false });
+}
+const pick = (s, k, x, y) => s.picks.push({ k, x, y, t: 0 });
+
+function gems(s, dt) {
+  const h = s.hero;
+  const mag = R.magnet * s.st.mag;
+  let got = 0;
+  for (const g of s.gems) {
+    const dx = h.x - g.x;
+    const dy = h.y - g.y;
+    const d = hyp(dx, dy) || 1;
+    if (!g.on && d < mag) {
+      g.on = true;
+      g.sp = -45; // primer s'aparten una mica i després venen
+    }
+    if (!g.on) continue;
+    g.sp = Math.min(330, g.sp + 520 * dt);
+    g.x += (dx / d) * g.sp * dt;
+    g.y += (dy / d) * g.sp * dt;
+    if (d < 8) {
+      g.gone = true;
+      got += g.v;
+      const a = s.slots.find((o) => o.ids.includes('tresor'));
+      if (a) {
+        const e = closest(s, h.x, h.y, 120);
+        const q = RECEPTES.tresor.q;
+        if (e) shot(s, 'moneda', h.x, h.y - 4, Math.atan2(e.y - h.y, e.x - h.x), 220, q.dmg * Math.sqrt(g.v), { by: 'tresor', pierce: q.pierce });
+      }
+    }
+  }
+  if (got) {
+    s.gems = s.gems.filter((g) => !g.gone);
+    s.xp += got * s.st.xp;
+    s.events.push({ t: 'cuca', n: got });
+    while (s.xp >= s.need) {
+      s.xp -= s.need;
+      s.level++;
+      s.need = needOf(s.level);
+      s.pending++;
+      s.events.push({ t: 'nivell', n: s.level });
+    }
+  }
+  for (const p of s.picks) {
+    p.t += dt;
+    if (p.t < 0.25 || hyp(p.x - h.x, p.y - h.y) > (p.k === 'cofre' ? 13 : 11)) continue;
+    p.gone = true;
+    if (p.k === 'cor') heal(s, 2);
+    else if (p.k === 'iman') for (const g of s.gems) g.on = true;
+    else if (p.k === 'moneda') s.gold += 5;
+    else if (p.k === 'cofre') s.chests++;
+    s.events.push({ t: 'recull', k: p.k, x: p.x, y: p.y });
+  }
+  if (s.picks.some((p) => p.gone)) s.picks = s.picks.filter((p) => !p.gone);
+}
+
+// Gerres escampades pel camp: sempre al mateix lloc per a la mateixa llavor
+const PLOT = 150;
+const hash = (a, b, c) => {
+  let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+function jars(s, force = false) {
+  const h = s.hero;
+  const cx = Math.floor(h.x / PLOT);
+  const cy = Math.floor(h.y / PLOT);
+  if (!force && s.jarAt === `${cx},${cy}`) return;
+  s.jarAt = `${cx},${cy}`;
+  s.jars = [];
+  for (let i = cx - 2; i <= cx + 2; i++) {
+    for (let j = cy - 3; j <= cy + 3; j++) {
+      if (s.broken.has(`${i},${j}`) || hash(i, j, s.seed) > 0.62 || (i === 0 && j === 0)) continue;
+      s.jars.push({ id: `${i},${j}`, x: (i + 0.15 + 0.7 * hash(i, j, s.seed + 1)) * PLOT, y: (j + 0.15 + 0.7 * hash(i, j, s.seed + 2)) * PLOT });
+    }
+  }
+}
+function smash(s) {
+  const h = s.hero;
+  for (const j of s.jars) {
+    const by = (x, y, r) => hyp(j.x - x, j.y - y) < r;
+    if (!by(h.x, h.y, 11) && !s.slots.some((a) => by(a.x, a.y, 11))) continue;
+    j.gone = true;
+    s.broken.add(j.id);
+    s.events.push({ t: 'gerra', x: j.x, y: j.y });
+    const k = hash(s.kills + 3, s.broken.size, s.seed + 7);
+    if (k < 0.24) pick(s, 'cor', j.x, j.y);
+    else if (k < 0.4) pick(s, 'iman', j.x, j.y);
+    else if (k < 0.62) for (let i = 0; i < 4; i++) gem(s, j.x + (i - 1.5) * 4, j.y, 2);
+    else pick(s, 'moneda', j.x, j.y);
+  }
+  if (s.jars.some((j) => j.gone)) s.jars = s.jars.filter((j) => !j.gone);
+}
+
+// ---------- Fanals ----------
+
+function lampAt(s, d, an, prize) {
+  const h = s.hero;
+  s.lamps.push({ id: s.ids++, x: h.x + Math.cos(an) * d, y: h.y + Math.sin(an) * d, prize, lit: false, fill: 0, need: LLUM[s.lit] });
+}
+// Dos camins per triar, cap a bandes diferents i amb un premi diferent
+function nextLamps(s) {
+  const L = Object.keys({ cofre: 1, font: 1, bossa: 1 });
+  const a = s.rnd() * TAU;
+  const i = Math.floor(s.rnd() * 3);
+  lampAt(s, 215 + s.rnd() * 50, a, L[i]);
+  lampAt(s, 215 + s.rnd() * 50, a + Math.PI * (0.7 + 0.6 * s.rnd()), L[(i + 1 + Math.floor(s.rnd() * 2)) % 3]);
+}
+function lamps(s, dt) {
+  if (s.phase !== 'joc') return;
+  const h = s.hero;
+  for (const l of s.lamps) {
+    if (l.lit) continue;
+    l.near = hyp(l.x - h.x, l.y - h.y) < R.lampR;
+    if (s.t - s.stageT > R.late) l.fill = Math.min(l.need, l.fill + (l.need * dt) / R.alone); // si costa molt, s'acaba encenent sol
+    if (l.fill < l.need) continue;
+    l.lit = true;
+    s.lit++;
+    s.stageT = s.t;
+    s.lamps = s.lamps.filter((o) => o.lit);
+    s.forge = { prize: l.prize };
+    s.events.push({ t: 'fanal', x: l.x, y: l.y, n: s.lit });
+    blast(s, l.x, l.y, 95, 40, { by: 'fanal', push: 190 });
+    if (s.lit < FANALS) nextLamps(s);
+    else s.clock.boss = 5;
+    break;
+  }
+}
+// Es cobra el premi del fanal. Retorna el que n'ha sortit (per ensenyar-ho).
+export function claim(s) {
+  const k = s.forge && s.forge.prize;
+  s.forge = null;
+  if (k === 'font') return { k, n: heal(s, 6) };
+  if (k === 'bossa') {
+    s.gold += 30;
+    return { k, n: 30 };
+  }
+  return { k: 'cofre', got: openChest(s, 2) };
+}
+
+// ---------- Per a proves ----------
+
+export const refresca = stats;
+export const fusio = (id) => slot([id], MAX_LVL, true);
+// Dona per encesos els primers n fanals
+export function avanca(s, n) {
+  s.lit = n;
+  s.stageT = s.t;
+  s.lamps.length = 0;
+  if (n >= FANALS) s.clock.boss = 5;
+  else if (n) nextLamps(s);
+  else lampAt(s, 118, -Math.PI / 2, 'cofre');
+}
+
+// ---------- Un pas ----------
+
+export function step(s, inp, dt = DT) {
+  if (s.phase === 'mort' || s.phase === 'fi') return;
+  s.t += dt;
+  if (s.phase === 'alba' && (s.clock.win -= dt) <= 0) {
+    s.phase = 'fi';
+    s.events.push({ t: 'guanyada' });
+    return;
+  }
+  index(s);
+  walk(s, inp, dt);
+  follow(s, dt);
+  acts(s, dt);
+  flying(s, dt);
+  foes(s, dt);
+  dangers(s, dt);
+  gems(s, dt);
+  jars(s);
+  smash(s);
+  lamps(s, dt);
+  director(s, dt);
+  if (s.st.regen && (s.clock.regen += dt) >= s.st.regen) {
+    s.clock.regen = 0;
+    heal(s, 1);
+  }
+  if (s.foes.some((e) => e.dead)) s.foes = s.foes.filter((e) => !e.dead);
+}

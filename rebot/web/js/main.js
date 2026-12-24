@@ -17,6 +17,7 @@ import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
+import * as EIXAM from './eixam-joc.js';
 import { RW, RH, THEMES as SCENES } from './scene.js';
 import * as I18N from './i18n.js';
 import { ALL as TAULES } from './taules.js';
@@ -29,7 +30,7 @@ const q = new URLSearchParams(location.search);
 const cv = document.getElementById('game');
 const v = createView(cv);
 const g = {
-  mode: 'camp', // camp | run
+  mode: 'camp', // camp | run | eixam
   leaving: false, // l'heroi ja surt del campament
   s: null,
   run: null,
@@ -203,6 +204,7 @@ function openSettings() {
 
 // Pausa, dins la partida
 function openPause() {
+  if (g.mode === 'eixam') return EIXAM.pausa();
   if (g.mode !== 'run' || UI.isOpen() || busy > 0 || g.exiting || !run || run.over) return;
   const h = HEROES[run.hero];
   paused = true;
@@ -265,6 +267,31 @@ function shotTo(target) {
 }
 
 // ---------- Partida ----------
+
+// L'Eixam no té sales ni rebots: la partida la porta eixam-joc.js, i aquí només s'hi entra i se'n surt
+function startSwarm(test = false) {
+  ses.first = false;
+  UI.hubClose();
+  run = null;
+  Object.assign(g, { mode: 'eixam', run: null, room: null, leaving: false, exiting: null, fade: 0 });
+  paused = false;
+  EIXAM.inicia({
+    v,
+    save,
+    seed: test && q.get('seed') ? +q.get('seed') : undefined,
+    prova: test ? q : null,
+    store: () => {
+      COFRES.refresh(save, today(), META.openIds(save));
+      SAVE.store(save);
+    },
+    onOpts: setOpt,
+    onFi: (sparks, again) => {
+      openCamp(sparks);
+      if (again) startSwarm();
+    },
+  });
+}
+const partida = () => (RUN.DUNGEONS[save.dungeon].swarm ? startSwarm() : startRun());
 
 function startRun() {
   const test = ses.first;
@@ -1977,6 +2004,7 @@ function aimAt(ang, power) {
 }
 
 cv.addEventListener('pointerdown', (e) => {
+  if (g.mode === 'eixam') return EIXAM.dit(e, cv.getBoundingClientRect());
   // A l'inici, tocar l'heroi obre la llista d'herois i tocar el cofre, els cofres
   if (g.mode === 'camp') {
     if (blocked()) return;
@@ -2013,6 +2041,7 @@ cv.addEventListener('pointerdown', (e) => {
   drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
 });
 cv.addEventListener('pointermove', (e) => {
+  if (g.mode === 'eixam') return EIXAM.dit(e, cv.getBoundingClientRect());
   if (!drag || e.pointerId !== drag.id) return;
   if (!canAim(g.s)) {
     drag = null;
@@ -2022,6 +2051,7 @@ cv.addEventListener('pointermove', (e) => {
   setAim(e.clientX, e.clientY);
 });
 const release = (e) => {
+  if (g.mode === 'eixam') return EIXAM.dit(e, cv.getBoundingClientRect());
   if (!drag || e.pointerId !== drag.id) return;
   if (e.type === 'pointerup' && g.aim && canAim(g.s)) launch(g.s, g.aim.ang, g.aim.power);
   drag = null;
@@ -2117,8 +2147,12 @@ function watchSpeed(raw) {
   }
   quality.cap = next;
   perf.wait = 3;
-  resize(v);
+  remida();
 }
+const remida = () => {
+  resize(v);
+  EIXAM.remida();
+};
 
 function frame(now) {
   requestAnimationFrame(frame); // primer de tot: si un fotograma falla, el joc no es queda congelat
@@ -2139,7 +2173,7 @@ window.rebotTorna = () => A.sleep(false);
 // Botó «enrere» d'Android: tanca panells o posa la pausa. Retorna false si l'aplicació ha de sortir.
 window.rebotBack = () => {
   if (UI.back()) return true;
-  if (g.mode === 'run' && !run.over) {
+  if (g.mode === 'eixam' || (g.mode === 'run' && !run.over)) {
     openPause();
     return true;
   }
@@ -2147,6 +2181,7 @@ window.rebotBack = () => {
 };
 
 function tick(dt) {
+  if (g.mode === 'eixam') return EIXAM.tick(dt, blind);
   const s = g.s;
   g.time += dt;
   if (freeze > 0) freeze -= dt;
@@ -2205,7 +2240,7 @@ function tick(dt) {
     if (g.exiting.t >= 0.36) {
       if (g.mode === 'camp') {
         // Si encara arriben dibuixos (connexió lenta), s'espera a les fosques
-        if (totCarregat()) startRun();
+        if (totCarregat()) partida();
       }
       else enter(g.exiting.kind);
     }
@@ -2243,7 +2278,8 @@ function tick(dt) {
     timers.splice(i, 1);
     tm.fn();
   }
-  if (!blind) draw(v, g);
+  // Un temporitzador pot haver començat una nit de l'Eixam, que es dibuixa a part
+  if (!blind && g.mode !== 'eixam') draw(v, g);
 }
 
 async function boot() {
@@ -2255,7 +2291,7 @@ async function boot() {
   // Si es va de dret a la partida (proves), cal tenir-ho tot.
   const splash = document.getElementById('carrega');
   const bar = splash && splash.querySelector('i');
-  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k)) || !!SAVE.loadRun();
+  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida', 'mode'].some((k) => q.has(k)) || !!SAVE.loadRun();
   await carrega(directe ? TOTES : imatgesInici(save), (k) => {
     if (bar) bar.style.transform = `scaleX(${k})`;
   });
@@ -2308,7 +2344,9 @@ async function boot() {
     META.setLevel(save, hard);
   }
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
-  if (['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k))) startRun();
+  // ?mode=eixam: una nit de l'Eixam (vegeu `prova` a eixam-joc.js per a la resta de paràmetres)
+  if (q.get('mode') === 'eixam') startSwarm(true);
+  else if (['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k))) startRun();
   else {
     ses.first = false;
     // Si hi havia una partida a mitges (el sistema va tancar l'aplicació), es reprèn
@@ -2328,7 +2366,7 @@ async function boot() {
       openCamp();
     }
   }
-  window.addEventListener('resize', () => resize(v));
+  window.addEventListener('resize', remida);
   requestAnimationFrame((t) => {
     last = t;
     requestAnimationFrame(frame);
@@ -2341,6 +2379,7 @@ window.rebot = {
   v,
   SONS,
   I18N,
+  EIXAM,
   get run() {
     return run;
   },
@@ -2402,7 +2441,7 @@ window.rebot = {
     } finally {
       blind = false;
     }
-    if (fast) draw(v, g);
+    if (fast) g.mode === 'eixam' ? EIXAM.tick(0) : draw(v, g);
     return i;
   },
 };

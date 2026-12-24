@@ -96,7 +96,7 @@ export const DUNGEONS = [
     id: 'mina', name: 'La Mina', to: 'la Mina', theme: 'mina', desc: 'Tres sales, una norma diferent cada dia i un premi per triar.', base: 1, sparks: 0, mine: true, at: 6, len: 3, zones: [],
   },
   {
-    // El tercer calabós. Va al final de la llista perquè les partides desades diuen el calabós pel número
+    // El tercer calabós. Els nous sempre van al final de la llista, perquè les partides desades diuen el calabós pel número
     id: 'vila', name: 'La Vila Buida', to: 'la Vila Buida', theme: 'hort', desc: 'Un poble on ja no hi viu ningú: l’hort, el pont i la presó.', base: 2, sparks: 0.75, after: 'torre',
     zones: [
       { id: 'hort', name: 'Hort', warn: 'Les carbasses rodolen: fes-les servir', to: 'a l’Hort', theme: 'hort', hp: 2, pool: [['porquet', 2.4, 1, 3], ['rata', 1.6, 1], ['cargol', 1.6, 1, 2], ['mandragora', 1.3, 2, 1], ['ratpenat', 1.2, 2, 2], ['espinos', 1.2, 2, 2]], squads: [['porquet', 'mandragora'], ['cargol', 'mandragora', 'porquet'], ['espinos', 'porquet']], elite: 'porquet_gros', boss: 'espantall', bossAt: [RW / 2, 58], adds: 'rata', hit: { all: 1, big: 2, wide: 1.12, pace: 1.25 }, feat: { carbasses: [2, 4], spikes: [0, 1] } },
@@ -104,6 +104,10 @@ export const DUNGEONS = [
       { id: 'pont', name: 'Pont', warn: 'Falten trossos de barana: per allà s’hi cau', to: 'al Pont', theme: 'pont', hp: 2.4, pool: [['titella', 2.2, 1, 3], ['porquet', 1.8, 1, 2], ['rata', 1.6, 1], ['cavaller', 1.3, 2, 1], ['trito', 1.3, 2, 2], ['corda', 1.3, 1, 2]], squads: [['cavaller', 'titella', 'titella'], ['cavaller', 'porquet'], ['porquet', 'titella', 'trito']], elite: 'cavaller_gros', boss: 'troll', bossAt: [RW / 2, 58], bossFeat: { gaps: 2 }, adds: 'titella', hit: { all: 1, big: 2, wide: 1.2, pace: 1.35 }, feat: { gaps: [2, 3], spikes: [0, 1] } },
       { id: 'preso', name: 'Presó', warn: 'Cada cop que t’atures, les reixes canvien', to: 'a la Presó', theme: 'preso', hp: 2.9, pool: [['grillo', 2, 1, 2], ['rata', 1.8, 1], ['cera', 1.6, 1, 2], ['calavera', 1.3, 1, 2], ['guardia', 1.1, 2, 1], ['ull', 1, 2, 1]], squads: [['guardia', 'cera'], ['guardia', 'cera', 'rata'], ['grillo', 'cera', 'grillo']], elite: 'cera_gros', boss: 'carceller', bossAt: [RW / 2, 58], adds: 'rata', hit: { all: 2, big: 2, wide: 1.28, pace: 1.5 }, feat: { reixes: [3, 5], spikes: [0, 1] } },
     ],
+  },
+  {
+    // L'Eixam: un mode sense rebots ni sales, amb les seves pròpies regles (vegeu eixam.js). Obert des del principi
+    id: 'eixam', name: 'L’Eixam', to: 'l’Eixam', theme: 'vetlla', desc: 'Sense rebots: camines per un camp de nit i els artefactes et segueixen. Fon-los i encén els sis fanals.', base: 0, sparks: 0, swarm: true, at: -1, len: 1, zones: [],
   },
 ];
 export const dungeonOf = (run) => DUNGEONS[run.dungeon || 0] || DUNGEONS[0];

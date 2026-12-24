@@ -1,0 +1,552 @@
+// eixam-joc.js — L'Eixam: la partida. Connecta les regles (eixam.js) amb el dit, la pantalla (eixam-dibuix.js), els sons i
+// els panells (eixam-panells.js). En surt quan es fa de dia, quan l'heroi cau o quan es plega.
+import * as X from './eixam.js';
+import { ARTEFACTES, RECEPTES, FOES, FANALS } from './eixam-dades.js';
+import { mida, pinta } from './eixam-dibuix.js';
+import * as PANELL from './eixam-panells.js';
+import * as FX from './fx.js';
+import * as UI from './ui.js';
+import * as A from './audio.js';
+import * as META from './meta.js';
+import { HEROES } from './data.js';
+import { gains } from './herois.js';
+import { PAL, llumDe } from './art.js';
+import { T, tr, put } from './i18n.js';
+import { ACC } from './acces.js';
+
+const RND = Math.random;
+const PASSOS = 1 / 40; // el pas més llarg que es fa d'un sol cop, en segons
+let E = null;
+
+export const estat = () => E;
+export const actiu = () => !!E;
+
+// ---------- Començar i acabar ----------
+
+// o: { v, save, seed, store: desa, opts: ajustos, onFi(gained, torna): cap al campament, prova: paràmetres de prova }
+export function inicia(o) {
+  const { v, save } = o;
+  const id = save.hero;
+  const m = META.metaOf(save);
+  const g = gains(id, META.heroLevel(save, id).level);
+  const s = X.create({
+    seed: o.seed ?? Math.floor(RND() * 1e9),
+    hero: id,
+    hp: HEROES[id].hp + m.hp * 2 + g.hp,
+    power: 1 + 0.06 * (m.atk + g.atk) + 0.03 * g.rank,
+    revives: m.revive,
+  });
+  E = {
+    v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
+    xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [],
+    avis: null, cua: [], pista: '', fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
+    elits: 0, ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0 },
+  };
+  mida(E);
+  s.view = [E.w, E.h];
+  if (o.prova) prova(o.prova);
+  UI.pauseButton(true, pausa);
+  A.music('vetlla');
+  avisa({ text: 'L’Eixam', sub: 'Encén els sis fanals abans que et trobin', dur: 2.6, y: 0.3 });
+  window.addEventListener('keydown', tecla);
+  window.addEventListener('keyup', tecla);
+  return E;
+}
+
+export function tanca() {
+  if (!E) return;
+  E = null;
+  window.removeEventListener('keydown', tecla);
+  window.removeEventListener('keyup', tecla);
+  UI.pauseButton(false);
+}
+
+export function remida() {
+  if (!E) return;
+  mida(E);
+  E.s.view = [E.w, E.h];
+}
+
+// Proves: ?mode=eixam&fanals=3&temps=200&arts=orbes:3,tall:2&fusio=fil&cap=si&nivells=5
+function prova(q) {
+  const { s } = E;
+  if (q.get('arts')) {
+    s.slots.length = 0;
+    for (const a of q.get('arts').split(',')) {
+      const [id, lvl] = a.split(':');
+      if (!ARTEFACTES[id]) continue;
+      for (let i = 0; i < (+lvl || 1); i++) X.take(s, { id });
+    }
+  }
+  for (const id of (q.get('fusio') || '').split(',')) if (RECEPTES[id]) s.slots.push(X.fusio(id));
+  X.refresca(s);
+  if (q.get('temps')) s.t = +q.get('temps');
+  if (q.get('fanals')) X.avanca(s, Math.min(FANALS, +q.get('fanals')));
+  if (q.get('nivell')) while (s.level < +q.get('nivell')) s.need = X.needOf(++s.level);
+  if (q.get('cap')) X.avanca(s, FANALS), (s.clock.boss = 1);
+  if (q.get('hp')) s.hero.hp = +q.get('hp');
+}
+
+function acaba(won, quit = false) {
+  if (E.fet) return;
+  E.fet = true;
+  const { s, save, o } = E;
+  UI.pauseButton(false);
+  const got = META.bankSwarm(save, { won, hero: s.hero.type, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: E.elits });
+  o.store();
+  const surt = (again) => {
+    tanca();
+    o.onFi(got.sparks, again);
+  };
+  UI.ending({
+    won,
+    title: won ? 'S’ha fet de dia' : quit ? 'Retirada' : 'Has caigut',
+    sub: won ? 'Els sis fanals cremen i la Campana Vella ha callat.' : T('Has encès {n} de {total} fanals.', { n: s.lit, total: FANALS }),
+    note: got.record ? 'Rècord nou!' : null,
+    hero: s.hero.type,
+    path: null,
+    stats: [[rellotge(s.t), 'temps'], [s.kills, 'enemics'], [s.level, 'nivell'], [s.gold, 'monedes']],
+    relics: s.slots.flatMap((a) => a.ids),
+    loot: got,
+    mastery: null,
+    sparks: got.sparks,
+    tip: null,
+    onDone: () => surt(false),
+    onAgain: () => surt(true),
+  });
+}
+const rellotge = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+export function pausa() {
+  if (!E || E.fet || UI.isOpen() || E.s.phase !== 'joc') return;
+  const h = HEROES[E.s.hero.type];
+  E.pausat = true;
+  E.joy = null;
+  E.tecles.clear();
+  const torna = () => {
+    E.pausat = false;
+    E.arrenca = 0;
+  };
+  UI.settings({
+    run: true,
+    opts: E.save.opts,
+    note: [put(`${h.name}.`), 'Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.'],
+    relics: E.s.slots.flatMap((a) => a.ids),
+    relicsName: 'Artefactes',
+    onRelics: () => PANELL.llista({ slots: E.s.slots, onClose: () => { E.pausat = false; pausa(); } }),
+    onOpts: E.o.onOpts,
+    onClose: torna,
+    onQuit: () => {
+      torna();
+      acaba(false, true);
+    },
+  });
+}
+
+// ---------- El dit i el teclat ----------
+
+const radi = () => 40 * (E.v.u / E.v.dpr);
+
+export function dit(e, rect) {
+  if (!E) return;
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const j = E.joy;
+  if (e.type === 'pointerdown') {
+    e.preventDefault();
+    if (j || E.pausat || UI.isOpen()) return;
+    E.joy = { id: e.pointerId, x0: x, y0: y, x: 0, y: 0 };
+    try {
+      E.v.cv.setPointerCapture(e.pointerId);
+    } catch (_) { /* no passa res */ }
+    return;
+  }
+  if (!j || e.pointerId !== j.id) return;
+  if (e.type !== 'pointermove') {
+    E.joy = null;
+    return;
+  }
+  const r = radi();
+  const dx = x - j.x0;
+  const dy = y - j.y0;
+  const d = Math.hypot(dx, dy);
+  if (d > r * 1.4) {
+    // Si el dit se'n va lluny, la palanca el segueix
+    j.x0 = x - (dx / d) * r * 1.4;
+    j.y0 = y - (dy / d) * r * 1.4;
+  }
+  const k = d < r * 0.16 ? 0 : 1 / r;
+  j.x = (x - j.x0) * k;
+  j.y = (y - j.y0) * k;
+}
+
+const CAP_A = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+function tecla(e) {
+  if (!E || !CAP_A[e.code]) return;
+  if (e.type === 'keydown' && !UI.isOpen()) E.tecles.add(e.code);
+  else E.tecles.delete(e.code);
+}
+
+function entrada() {
+  if (E.pilot) return E.pilot(E.s);
+  if (E.joy) return E.joy;
+  let x = 0;
+  let y = 0;
+  for (const k of E.tecles) {
+    x += CAP_A[k][0];
+    y += CAP_A[k][1];
+  }
+  return { x, y };
+}
+
+// ---------- El que passa, en imatge i so ----------
+
+const avisa = (a) => {
+  // Els avisos es posen a la cua; si se n'acumulen, els vells passen de pressa
+  const b = { t: 0, dur: 1.7, ...a };
+  if (!E.avis) E.avis = b;
+  else {
+    E.cua.push(b);
+    E.avis.dur = Math.min(E.avis.dur, E.avis.t + 0.6);
+  }
+};
+const anell = (x, y, r0, r1, color, dur = 0.34, w = 1.8, light = false) => E.fx.rings.push({ x, y, r0, r1, color, life: 0, max: dur, w, light });
+
+// Com es veu i com sona cada esclat: color, so, tremolor, enderrocs
+const ESCLAT = {
+  polvora: ['#ffb35a', 'boom', 1, '#4a3b30'], lava: ['#ff8a3a', 'flama', 0.5, '#3b2a26'], cometa: ['#8cc4ff', 'burst', 0.4, '#6b7788'], pluja: ['#ffd27a', 'burst', 0.3, '#6b6258'],
+  puny: ['#e6dfd0', 'slam', 1.8, '#6c7078'], tro: ['#7ddcff', 'quake', 1, '#545862'], martell: ['#f0e6d2', 'bonk', 0.5, '#6c7078'], batec: ['#ff7a7a', 'bump', 0, null],
+  escut: ['#a9c0d6', 'block', 0.8, null], cuirassa: ['#cfe0f0', 'spikes', 1, null], fanal: ['#ffcf8a', 'flama', 1.6, null],
+};
+
+function passa(ev) {
+  const { fx, s } = E;
+  const h = s.hero;
+  switch (ev.t) {
+    case 'cop':
+      if (fx.parts.length < 170) FX.sparks(fx, ev.x, ev.y - 6, ev.big ? 4 : 2, '#fff3d6', 70);
+      if (fx.nums.length < 12 || (ev.big && fx.nums.length < 20)) FX.num(fx, ev.x, ev.y - 17, Math.max(1, Math.round(ev.n)), ev.big ? PAL.gold : PAL.bone, ev.big ? 9.5 : 7);
+      A.play('soft', undefined, 0.075);
+      break;
+    case 'mort': {
+      const d = FOES[ev.type];
+      E.ratxa = Math.min(24, E.ratxa + 1);
+      E.ratxaT = 1.2;
+      if (fx.ghosts.length < 26) FX.ghost(fx, d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: 0.92 * (d.scale || 1) });
+      if (fx.parts.length < 220) FX.splat(fx, ev.x, ev.y - 5, ev.elit || ev.boss ? 26 : 5, ev.elit ? 120 : 62);
+      A.play('kill', { big: ev.elit || ev.boss, n: E.ratxa / 3 }, 0.065);
+      if (ev.elit) {
+        E.elits++;
+        FX.shake(fx, 2.2);
+        A.buzz(30);
+        anell(ev.x, ev.y, 6, 46, PAL.gold, 0.5, 2.4, true);
+      }
+      break;
+    }
+    case 'esclat': {
+      const [col, so, sac, runa] = ESCLAT[ev.by] && ev.k !== 'lava' ? ESCLAT[ev.by] : ESCLAT[ev.k] || ESCLAT.martell;
+      anell(ev.x, ev.y, ev.r * 0.3, ev.r, col, 0.32, 2.6, ev.r > 20);
+      if (ev.k !== 'batec' && ev.k !== 'tro') FX.burst(fx, ev.x, ev.y - 4, ev.r * 0.62, col, RND() * 6.28, 0.17);
+      if (fx.parts.length < 210) {
+        FX.sparks(fx, ev.x, ev.y - 4, 7, col, ev.r * 5);
+        if (runa) FX.chips(fx, ev.x, ev.y - 3, 4, runa, ev.r * 3.6);
+        if (ev.k !== 'batec') FX.dust(fx, ev.x, ev.y, 4, '#8f8b96', ev.r * 1.6);
+      }
+      if (ev.k === 'tro') for (let i = 0; i < 5; i++) {
+        const a = RND() * 6.28;
+        FX.bolt(fx, ev.x + Math.cos(a) * 8, ev.y + Math.sin(a) * 8, ev.x + Math.cos(a) * ev.r * 0.95, ev.y + Math.sin(a) * ev.r * 0.95, '#7ddcff', 0.22);
+      }
+      FX.shake(fx, sac);
+      A.play(so, undefined, 0.11);
+      break;
+    }
+    case 'fuetada':
+      E.apres.fuets++;
+      FX.shake(fx, 0.3 + ev.pow * 0.9);
+      FX.dust(fx, ev.x, ev.y, 4 + Math.round(ev.pow * 5), '#9a97a4', 46);
+      A.play('gir', undefined, 0.1);
+      if (ev.pow > 0.85) {
+        A.play('launch', { power: 0.8 }, 0.1);
+        A.buzz(14);
+        anell(ev.x, ev.y - 6, 12, 46, llumDe(h.type), 0.42, 2.2, true);
+      }
+      break;
+    case 'llampec':
+      FX.bolt(fx, ev.x0, ev.y0 - 7, ev.x1, ev.y1 - 7, PAL.spirit, 0.17);
+      A.play('zap', undefined, 0.12);
+      break;
+    case 'tall':
+      E.talls.push({ ...ev, life: 0, max: 0.2 });
+      A.play('gir', undefined, 0.14);
+      break;
+    case 'fil':
+      E.fils.push({ ...ev, life: 0, max: 0.26 });
+      A.play('beam', undefined, 0.2);
+      break;
+    case 'ombra':
+      E.ratlles.push({ ...ev, life: 0, max: 0.24 });
+      A.play('dash', undefined, 0.16);
+      break;
+    case 'fona':
+      FX.dust(fx, ev.x, ev.y, 3 + Math.round(ev.n / 2), '#b9ab92', 60);
+      A.play('launch', { power: 0.5 }, 0.1);
+      break;
+    case 'escut':
+      anell(ev.x, ev.y - 6, 3, 13, PAL.steel, 0.3, 1.4);
+      A.play('vestir', undefined, 0.2);
+      break;
+    case 'para':
+      FX.sparks(fx, ev.x, ev.y - 6, 6, PAL.steel, 90);
+      A.play('clank', undefined, 0.08);
+      if (!ev.small) FX.num(fx, ev.x, ev.y - 26, 'Parat', PAL.steel, 10);
+      break;
+    case 'mal':
+      E.malT = 0.5;
+      E.gel = ACC.calm ? 0 : 0.055;
+      FX.shake(fx, 3);
+      FX.splat(fx, ev.x, ev.y - 8, 8, 80, null, undefined, '#b8262e');
+      A.play('hurt');
+      A.buzz(45);
+      break;
+    case 'reviu':
+      avisa({ text: 'Segon alè', dur: 1.6 });
+      anell(ev.x, ev.y, 8, 100, PAL.spirit, 0.7, 3, true);
+      A.play('revive');
+      break;
+    case 'fi':
+      E.lent = 0.5;
+      E.avis = null;
+      E.cua.length = 0;
+      FX.splat(fx, ev.x, ev.y - 8, 22, 90);
+      A.play('dead');
+      A.buzz([60, 60, 120]);
+      break;
+    case 'elit':
+      avisa({ text: 'Ve un Banyut', sub: 'Si el vences, deixa un cofre', icones: ['elite'], dur: 1.9 });
+      A.play('toll');
+      break;
+    case 'cap':
+      avisa({ text: FOES.campana.name, sub: 'Venç-la i es farà de dia', color: '#ffb48a', dur: 2.4, y: 0.38 });
+      A.music('vetlla', true);
+      A.play('toll');
+      break;
+    case 'esbart':
+      A.play('aleteig', undefined, 0.3);
+      break;
+    case 'avis':
+      if (ev.type === 'ull') A.play('metxa', undefined, 0.25);
+      else if (ev.type === 'banyut') A.play('bite', undefined, 0.25);
+      break;
+    case 'tret':
+      A.play('lob', undefined, 0.1);
+      break;
+    case 'raig':
+      E.fils.push({ x0: ev.x0, y0: ev.y0 - 14, x1: ev.x1, y1: ev.y1 - 4, life: 0, max: 0.3, ull: true });
+      A.play('beam', undefined, 0.1);
+      break;
+    case 'obre':
+      FX.dust(fx, ev.x, ev.y, 9, '#7a6a58', 50);
+      A.play('bonk', undefined, 0.1);
+      break;
+    case 'aixeca':
+      for (const [x, y] of ev.at || []) {
+        FX.dust(fx, x, y, 7, '#6a5c4c', 40);
+        FX.chips(fx, x, y, 3, '#4a3f36', 60);
+      }
+      A.play('summon', undefined, 0.2);
+      break;
+    case 'envesteix':
+      FX.dust(fx, ev.x, ev.y, 8, '#8f8b96', 50);
+      A.play('dash', undefined, 0.1);
+      break;
+    case 'fase2':
+      avisa({ text: 'La Campana s’esquerda', dur: 1.6, color: '#ffb48a' });
+      FX.shake(fx, 4);
+      E.gel = 0.12;
+      anell(ev.x, ev.y, 10, 140, '#ff9a6a', 0.8, 3.4, true);
+      A.play('toll');
+      break;
+    case 'cau':
+      anell(ev.x, ev.y, ev.r * 0.4, ev.r * 1.25, ev.small ? '#ff9a6a' : '#ffd9a0', 0.38, ev.small ? 1.8 : 3.2, true);
+      FX.dust(fx, ev.x, ev.y, ev.small ? 5 : 14, '#8f8b96', ev.r * 2.4);
+      if (!ev.small) {
+        FX.chips(fx, ev.x, ev.y, 9, '#545862', 120);
+        FX.shake(fx, 3.4);
+        A.play('slam');
+        A.buzz(35);
+      } else A.play('runa', undefined, 0.12);
+      break;
+    case 'toc':
+      A.play('dong', undefined, 0.2);
+      break;
+    case 'cuca':
+      A.play('spark', undefined, 0.09);
+      break;
+    case 'nivell':
+      E.nivellT = 1;
+      anell(h.x, h.y, 6, 40, PAL.spirit, 0.5, 2.2, true);
+      break;
+    case 'recull':
+      A.play(ev.k === 'cor' ? 'heal' : ev.k === 'iman' ? 'xucla' : ev.k === 'cofre' ? 'relic' : 'coin');
+      if (ev.k === 'moneda') FX.num(fx, ev.x, ev.y - 14, '+5', PAL.gold, 8);
+      else if (ev.k === 'iman') anell(ev.x, ev.y, 100, 8, PAL.spirit, 0.45, 2, true);
+      break;
+    case 'gerra':
+      FX.chips(fx, ev.x, ev.y - 6, 7, '#8a6a4c', 80);
+      A.play('smash', undefined, 0.08);
+      break;
+    case 'llum':
+      if (E.brases.length < 40) E.brases.push({ x0: ev.x, y0: ev.y - 8, x1: ev.x1, y1: ev.y1 - 46, t: 0, T: 0.5 + RND() * 0.22, cx: (RND() - 0.5) * 34, cy: 12 + RND() * 22 });
+      break;
+    case 'fanal':
+      FX.shake(fx, 2.4);
+      anell(ev.x, ev.y - 40, 10, 170, '#ffcf8a', 0.9, 4, true);
+      FX.sparks(fx, ev.x, ev.y - 44, 26, '#ffcf8a', 150);
+      A.play('clear');
+      A.buzz([25, 40, 60]);
+      break;
+    case 'fusio':
+      for (const id of [ev.id, ...(ev.ids || [])]) if (id) E.pops[id] = 1;
+      E.lent = 0.35;
+      anell(h.x, h.y - 6, 8, 120, '#ffd98a', 0.8, 4, true);
+      FX.sparks(fx, h.x, h.y - 8, 30, '#ffd98a', 170);
+      FX.shake(fx, 2.6);
+      A.play('relic');
+      avisa({ text: ev.id ? RECEPTES[ev.id].name : 'Fusió', sub: ev.id ? 'Fusió pròpia' : ev.ids.map((id) => tr(ARTEFACTES[id].name)).join(' + '), icones: [ev.id || 'segell'], color: '#ffd98a', dur: 2 });
+      break;
+    case 'cura':
+      FX.num(fx, ev.x, ev.y - 28, '+', '#ff8a8a', 14);
+      A.play('mend', undefined, 0.2);
+      break;
+    case 'alba':
+      E.albaT = 0.01;
+      E.lent = 0.9;
+      E.avis = null;
+      E.cua.length = 0;
+      A.music('camp');
+      A.play('victory');
+      break;
+    case 'guanyada':
+      E.guanyada = true;
+      break;
+    default:
+  }
+}
+
+const ROMA = ['', 'I', 'II', 'III'];
+const pujats = (got) => got.map((o) => (o.id === 'or' ? tr('monedes') : `${tr(ARTEFACTES[o.id].name)} ${ROMA[o.lvl]}`)).join(' · ');
+
+// Els panells: la tria de cada nivell, el que surt dels cofres i les fusions dels fanals
+function panells() {
+  const { s } = E;
+  if (UI.isOpen() || E.pausat || E.fet || s.phase === 'mort' || s.phase === 'fi') return;
+  while (s.chests > 0) {
+    s.chests--;
+    const got = X.openChest(s, 1);
+    for (const o of got) E.pops[o.id] = 1;
+    avisa({ text: 'Cofre', sub: pujats(got), icones: got.map((o) => (o.id === 'or' ? 'coin' : o.id)), color: PAL.gold, dur: 1.9 });
+  }
+  if (s.forge) {
+    const r = X.claim(s);
+    const premi = r.k === 'cofre' ? { icones: r.got.map((o) => (o.id === 'or' ? 'coin' : o.id)), text: pujats(r.got) } : r.k === 'font' ? { icones: ['font'], text: tr(r.n ? 'La font t’ha curat' : 'Ja tens tota la vida') } : { icones: ['bossa'], text: T('+{n} monedes', { n: r.n }) };
+    for (const o of r.got || []) E.pops[o.id] = 1;
+    const L = X.fusions(s);
+    if (L.length && !E.auto) {
+      E.joy = null;
+      PANELL.fornal({
+        slots: s.slots, premi, parelles: L,
+        onFuse: (f) => {
+          X.fuse(s, f);
+          E.arrenca = 0;
+        },
+        onSkip: () => (E.arrenca = 0),
+      });
+      return;
+    }
+    if (L.length && E.auto) X.fuse(s, L[0]);
+    avisa({ text: T('Fanal {n} de {total}', { n: s.lit, total: FANALS }), sub: premi.text, icones: premi.icones, color: '#ffcf8a', dur: 2.2 });
+    if (s.lit >= FANALS) avisa({ text: 'Sents una campana…', dur: 1.8, color: '#ffb48a' });
+  }
+  if (s.pending > 0) {
+    const L = X.offers(s);
+    const pren = (o) => {
+      X.take(s, o);
+      E.pops[o.id] = 1;
+      E.arrenca = 0;
+    };
+    if (E.auto) return pren(E.auto(s, L));
+    E.joy = null;
+    E.tecles.clear();
+    A.play('pick');
+    PANELL.tria({ slots: s.slots, level: s.level - s.pending + 1, ofertes: L, queden: s.pending - 1, onPick: pren });
+  }
+}
+
+// Les primeres nits, quatre indicacions a mesura que calen
+function pista() {
+  const { s, apres } = E;
+  if (s.phase !== 'joc' || s.boss || E.save.stats.nits > 1) return '';
+  if (s.hero.walk) apres.camina += 1 / 60;
+  if (apres.camina < 0.6) return s.t > 0.6 ? 'Arrossega el dit per caminar' : '';
+  if (apres.fuets < 1) return s.load > 0.7 ? 'Ara deixa anar el dit:\nels artefactes s’enrosquen i piquen fort' : '';
+  if (s.level < 2 && s.gems.length > 1) return 'Recull les cuques de llum:\namb prou llum puges de nivell';
+  const l = s.lamps.find((o) => !o.lit && o.near);
+  if (l && s.lit < 1) return 'Lluita dins del cercle:\ncada enemic vençut encén una mica el fanal';
+  if (s.lit === 1 && s.t - s.stageT < 9 && s.t - s.stageT > 3) return 'Tria cap a quin fanal vas:\ncadascun dona un premi diferent';
+  if (!l && s.lit > 0 && X.fusions(s).length) return 'Tens dos artefactes a nivell III:\nencén un fanal per fondre’ls';
+  return '';
+}
+
+// ---------- Bucle ----------
+
+function anima(dt) {
+  const { s, fx } = E;
+  const h = s.hero;
+  const k = 1 - Math.exp(-7 * dt);
+  E.cam.x += (h.x + h.vx * 0.14 - E.cam.x) * k;
+  E.cam.y += (h.y - 8 + h.vy * 0.14 - E.cam.y) * k;
+  FX.update(fx, dt);
+  E.xp += (s.xp / s.need - E.xp) * Math.min(1, 12 * dt);
+  if (E.nivellT > 0 && !UI.isOpen()) E.nivellT = Math.max(0, E.nivellT - dt * 2);
+  E.malT = Math.max(0, E.malT - dt);
+  if ((E.ratxaT -= dt) <= 0) E.ratxa = 0;
+  if (s.boss) E.capHp = Math.max(s.boss.hp / s.boss.maxHp, E.capHp - dt * 0.12);
+  for (const id in E.pops) if ((E.pops[id] -= dt * 1.6) <= 0) delete E.pops[id];
+  for (const L of [E.talls, E.fils, E.ratlles]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
+  for (let i = E.brases.length - 1; i >= 0; i--) if ((E.brases[i].t += dt) >= E.brases[i].T) E.brases.splice(i, 1);
+  E.fosa = Math.max(0, E.fosa - dt / 0.5);
+  if (E.albaT > 0) E.albaT += dt;
+  if (s.phase === 'mort') E.fiT += dt;
+  E.obert = UI.isOpen(); // amb un panell obert, els avisos s'esperen
+  if (E.avis && !E.obert && (E.avis.t += dt) > E.avis.dur) E.avis = E.cua.shift() || null;
+  E.pista = E.obert ? '' : pista();
+}
+
+// Un fotograma. `cec`: les proves llargues avancen sense dibuixar
+export function tick(dt, cec = false) {
+  if (!E) return;
+  const { s } = E;
+  E.time += dt;
+  if (!E.pausat && !UI.isOpen()) {
+    if (E.gel > 0) E.gel -= dt;
+    else {
+      // En tancar un panell, el temps torna a poc a poc, perquè doni temps de posar-hi el dit
+      E.arrenca = Math.min(1, E.arrenca + dt / 0.5);
+      let q = dt * (0.2 + 0.8 * E.arrenca);
+      if (E.lent > 0) {
+        E.lent -= dt;
+        q *= 0.3;
+      }
+      const n = Math.max(1, Math.ceil(q / PASSOS));
+      for (let i = 0; i < n; i++) X.step(s, entrada(), q / n);
+      for (const ev of s.events.splice(0)) passa(ev);
+    }
+  }
+  panells();
+  if (!E) return;
+  for (const ev of s.events.splice(0)) passa(ev);
+  anima(dt);
+  if (s.phase === 'mort' && E.fiT > 1.5) acaba(false);
+  else if (E.guanyada) acaba(true);
+  if (E && !cec) pinta(E);
+}

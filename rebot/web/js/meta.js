@@ -29,7 +29,7 @@ export function newSave() {
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -70,6 +70,9 @@ export function normalize(raw) {
   for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
   if (raw.rec && num(raw.rec.vetlla)) s.rec.vetlla = Math.min(NIGHT, num(raw.rec.vetlla));
   if (raw.rec && num(raw.rec.pou)) s.rec.pou = Math.min(WELL_MAX, num(raw.rec.pou));
+  // L'Eixam: els fanals de la millor nit i, si se n'ha guanyat cap, els segons de la més curta
+  if (raw.rec && num(raw.rec.eixam)) s.rec.eixam = Math.min(6, num(raw.rec.eixam));
+  if (raw.rec && num(raw.rec.alba)) s.rec.alba = num(raw.rec.alba);
   s.pouAvall = !!raw.pouAvall;
   if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'vidres' };
   for (const d of DUNGEONS) {
@@ -223,6 +226,26 @@ export function levelInfo(i, n) {
 export function metaOf(save) {
   const l = (id) => levelOf(save, id);
   return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 10, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale'), price: l('regateig') * 0.1, start: l('butxaca'), gift: save.gifts > 0 ? 1 : 0 };
+}
+
+// Tanca una nit de l'Eixam. n: { won, t, kills, lit, gold, elits }. Retorna { sparks, vidres, chests, record }
+// Un cofre de fusta per cada tres fanals i, si es fa de dia, un de ferro (d'or el primer cop).
+export function bankSwarm(save, n) {
+  const st = save.stats;
+  const sparks = Math.round((n.lit * 5 + n.gold / 6 + (n.won ? 25 : 0)) * (1 + metaOf(save).harvest));
+  const vidres = n.elits + (n.won ? 8 : 0);
+  const chests = Array(Math.floor(n.lit / 3)).fill('fusta');
+  if (n.won) chests.push(st.albes ? 'ferro' : 'or');
+  const record = n.won ? !save.rec.alba || n.t < save.rec.alba : n.lit > (save.rec.eixam || 0) && st.nits > 0;
+  save.sparks += sparks;
+  save.vidres += vidres;
+  for (const id of chests) COFRES.addChest(save, id);
+  COFRES.progress(save, { enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0 });
+  if (n.lit) save.rec.eixam = Math.max(save.rec.eixam || 0, n.lit);
+  if (n.won) save.rec.alba = Math.min(save.rec.alba || Infinity, Math.floor(n.t));
+  st.nits++;
+  if (n.won) st.albes++;
+  return { sparks, vidres, chests, record };
 }
 
 // Tanca una partida: suma les espurnes, els vidres i els cofres, i actualitza missions i estadístiques.

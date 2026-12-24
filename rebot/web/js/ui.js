@@ -1342,7 +1342,7 @@ export function settings(o) {
     const icons = el('div', 'reliquies');
     for (const id of o.relics.slice(-8)) icons.append(iconEl(id, 24));
     const cap = el('div', 'fila');
-    cap.append(el('span', null, 'Relíquies'), el('b', null, String(o.relics.length)));
+    cap.append(el('span', null, o.relicsName || 'Relíquies'), el('b', null, String(o.relics.length)));
     rel.append(cap, icons);
     rel.addEventListener('click', () => {
       A.play('tap');

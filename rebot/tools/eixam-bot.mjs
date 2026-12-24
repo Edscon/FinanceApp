@@ -1,0 +1,186 @@
+// eixam-bot.mjs — un jugador automàtic per a L'Eixam: camina, esquiva, recull, s'atura per fer la fuetada i encén fanals.
+// No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
+import * as X from '../web/js/eixam.js';
+import { ARTEFACTES, PARELLA, FOES } from '../web/js/eixam-dades.js';
+
+const hyp = Math.hypot;
+const TAU = Math.PI * 2;
+
+// reflexos: cada quants segons torna a decidir. calma: com de lluny vol tenir els enemics.
+export function createBot(s, { reflexos = 0.2, calma = 1 } = {}) {
+  return { s, reflexos, calma, next: 0, inp: { x: 0, y: 0 }, still: 0, tria: triaArtefacte };
+}
+
+export function think(b) {
+  const s = b.s;
+  if (s.t < b.next) return b.inp;
+  b.next = s.t + b.reflexos;
+  const h = s.hero;
+  const near = s.foes.filter((e) => Math.abs(e.x - h.x) < s.view[0] && Math.abs(e.y - h.y) < s.view[1]);
+  const dist = (e) => hyp(e.x - h.x, e.y - h.y) - e.r - h.r;
+  const close = near.filter((e) => dist(e) < 34).length;
+  const min = Math.min(99, ...near.map(dist));
+  const lamp = target(s);
+  const atLamp = lamp && hyp(lamp.x - h.x, lamp.y - h.y) < X.R.lampR * 0.6;
+  const risk = danger(s, h.x, h.y, 0.45);
+
+  // Quan val la pena quedar-se quiet: si la fuetada és a punt i n'hi ha uns quants a tocar, o si és a dins d'un fanal
+  if (b.still > 0) {
+    b.still -= b.reflexos;
+    if (risk < 2.6 * b.calma || s.whip) return (b.inp = { x: 0, y: 0 });
+    b.still = 0;
+  }
+  const want = s.load > 0.85 && close >= Math.min(4, 1 + s.lit) && min > 1;
+  if (want && !imminent(s, h.x, h.y)) {
+    b.still = 0.7 + 0.12 * s.slots.length;
+    return (b.inp = { x: 0, y: 0 });
+  }
+  // A la claror del fanal, si hi ha poca gent, espera que vinguin
+  if (atLamp && risk < 0.5 && !close && !s.gems.some((m) => hyp(m.x - h.x, m.y - h.y) < 80)) return (b.inp = { x: 0, y: 0 });
+
+  const [wx, wy] = wish(s, lamp);
+  let best = null;
+  let top = -1e9;
+  for (let i = 0; i < 16; i++) {
+    const an = (i / 16) * TAU;
+    const c = Math.cos(an);
+    const g = Math.sin(an);
+    let v = 0;
+    for (const T of [0.25, 0.55, 0.9]) v -= danger(s, h.x + c * 55 * T, h.y + g * 55 * T, T) * (T < 0.5 ? 1.5 : 1);
+    v += wx * c + wy * g;
+    v += 0.35 * (c * b.inp.x + g * b.inp.y); // no va fent ziga-zaga perquè sí
+    if (v > top) {
+      top = v;
+      best = { x: c, y: g };
+    }
+  }
+  return (b.inp = best);
+}
+
+function imminent(s, x, y) {
+  for (const m of s.marks) if (hyp(m.x - x, m.y - y) < m.r + 6) return true;
+  for (const w of s.waves) if (Math.abs(hyp(w.x - x, w.y - y) - w.r) < 26 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) return true;
+  for (const b of s.bolts) for (const q of [0.15, 0.3, 0.45, 0.6]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) return true;
+  const c = s.boss;
+  if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 6) return true;
+  return false;
+}
+
+// Com de perillós és ser en un punt d'aquí a T segons
+function danger(s, x, y, T) {
+  let v = 0;
+  for (const e of s.foes) {
+    const d = FOES[e.type];
+    const ex = e.x + e.vx * T;
+    const ey = e.y + e.vy * T;
+    const q = hyp(ex - x, ey - y) - e.r - 5.6;
+    if (q < 3) v += 5 * (d.dmg || 1);
+    else if (q < 26) v += (1 - (q - 3) / 23) ** 2 * 1.5 * (d.dmg || 1);
+    if (e.st === 'avis' && e.an != null && (d.ai === 'raig' || d.ai === 'envesteix')) {
+      const L = d.llarg || 130;
+      if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an) * L, e.y + Math.sin(e.an) * L]) < 6 + (d.elit ? e.r : 3)) v += 5;
+    }
+  }
+  for (const b of s.bolts) for (const q of [T - 0.15, T, T + 0.15]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) v += 2.2;
+  for (const m of s.marks) if (hyp(m.x - x, m.y - y) < m.r + 7) v += 6;
+  for (const w of s.waves) {
+    const r = w.r + w.v * T;
+    if (Math.abs(hyp(w.x - x, w.y - y) - r) < 9 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) v += 5;
+  }
+  const c = s.boss;
+  if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 9) v += 8;
+  return v;
+}
+
+// Cap on té ganes d'anar: cuques de llum, cors, cofres i, per damunt de tot, el fanal. Surt un vector.
+function wish(s, lamp) {
+  const h = s.hero;
+  let vx = 0;
+  let vy = 0;
+  const to = (x, y, w) => {
+    const d = hyp(x - h.x, y - h.y) || 1;
+    const k = w / d / (1 + d / 60);
+    vx += (x - h.x) * k;
+    vy += (y - h.y) * k;
+  };
+  for (const m of s.gems) if (!m.on && Math.abs(m.x - h.x) < s.view[0] && Math.abs(m.y - h.y) < s.view[1]) to(m.x, m.y, 0.22 * Math.min(4, m.v));
+  const much = hyp(vx, vy);
+  if (much > 1.6) {
+    vx *= 1.6 / much;
+    vy *= 1.6 / much;
+  }
+  const hurt = 1 - h.hp / h.maxHp;
+  for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'cor' ? 5 * hurt : 1);
+  for (const j of s.jars) if (Math.abs(j.x - h.x) < s.view[0] && Math.abs(j.y - h.y) < s.view[1]) to(j.x, j.y, 0.5 + hurt);
+  if (lamp) {
+    // De lluny hi va de dret; a dins del cercle, s'hi mou com vol sense sortir-ne
+    const d = hyp(lamp.x - h.x, lamp.y - h.y) || 1;
+    const w = d > X.R.lampR * 0.7 ? Math.min(9, 2.6 + (d - X.R.lampR * 0.7) / 45) : 2.6 * (d / X.R.lampR) ** 2;
+    vx += (w * (lamp.x - h.x)) / d;
+    vy += (w * (lamp.y - h.y)) / d;
+  }
+  return [vx, vy];
+}
+
+function target(s) {
+  const h = s.hero;
+  const L = s.lamps.filter((l) => !l.lit);
+  const full = s.slots.filter((a) => a.lvl < 3).length;
+  const w = (l) => hyp(l.x - h.x, l.y - h.y) - (l.prize === 'cofre' && full ? 90 : 0) - (l.prize === 'font' && h.hp < h.maxHp * 0.6 ? 160 : 0);
+  return L.sort((a, b) => w(a) - w(b))[0] || null;
+}
+
+// Tria com un jugador que sap què fa: puja el que ja porta i busca parelles amb fusió
+export function triaArtefacte(s, list) {
+  const mine = new Set(s.slots.flatMap((a) => a.ids));
+  const arms = s.slots.filter((a) => a.ids.some((id) => ARTEFACTES[id] ? !ARTEFACTES[id].tal : true)).length;
+  const val = (o) => {
+    if (o.id === 'cura') return s.hero.hp <= 2 ? 9 : 0.1;
+    if (o.id === 'or') return 0.2;
+    if (o.id === 'foc') return 1;
+    const d = ARTEFACTES[o.id];
+    const p = PARELLA[o.id];
+    let v = o.lvl > 1 ? 3 + o.lvl : 2;
+    if (p && mine.has(p.amb)) v += 2.5;
+    if (o.lvl === 1 && d.tal && arms < 2) v -= 1.5;
+    if (o.id === 'cor' && s.hero.hp < s.hero.maxHp * 0.5) v += 1.5;
+    return v;
+  };
+  return [...list].sort((a, b) => val(b) - val(a))[0];
+}
+
+// Juga una nit sencera. onStep serveix per mirar com va.
+export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1500, onStep } = {}) {
+  const s = X.create(opts);
+  const b = createBot(s, { reflexos, calma });
+  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0 };
+  while (s.phase !== 'mort' && s.phase !== 'fi' && s.t < max) {
+    X.step(s, think(b));
+    for (const e of s.events) {
+      if (e.t === 'fanal') log.lamps.push(s.t);
+      else if (e.t === 'mal') log.hurt.push([s.t, e.from, e.n]);
+      else if (e.t === 'cap') log.boss = s.t;
+    }
+    s.events.length = 0;
+    while (s.pending > 0) {
+      const o = tria(s, X.offers(s));
+      X.take(s, o);
+      log.ups.push([s.t, o.id, o.lvl]);
+    }
+    while (s.chests > 0) {
+      s.chests--;
+      for (const o of X.openChest(s, 1)) log.ups.push([s.t, o.id, o.lvl]);
+    }
+    if (s.forge) {
+      const c = X.claim(s);
+      for (const o of c.got || []) log.ups.push([s.t, o.id, o.lvl]);
+      for (let F = X.fusions(s); F.length && (F[0].own || s.slots.length >= X.SLOTS); F = X.fusions(s)) {
+        X.fuse(s, F[0]);
+        log.fus.push([s.t, F[0].own || F[0].ids.join('+')]);
+      }
+      s.events.length = 0;
+    }
+    if (onStep) onStep(s);
+  }
+  return { s, log };
+}

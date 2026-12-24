@@ -93,6 +93,29 @@ def passa(carpeta, nom, K, e, q):
     return [w, h, K, round((m['ox'] * k - x0) * w / (x1 - x0), 1), round((oy * k - y0) * h / (y1 - y0), 1)]
 
 
+# Terres que es repeteixen (fig_eixam.py): el dibuix sobra M unitats per banda, i allà es fon amb l'altra vora
+CAMPS = {'camp_nit': (256, 8, 76)}  # costat, marge i qualitat
+
+
+def camp(nom, L, M, q):
+    import numpy as np
+    fin = os.path.join(SORTIDA, 'fin')
+    k = json.load(open(os.path.join(fin, nom + '.meta.json')))['k']  # píxels per unitat; exporta.cjs hi deixa una unitat de marge
+    im = np.asarray(Image.open(os.path.join(fin, nom + '.png')).convert('RGB')).astype(np.float32)[k:, k:]
+    l, m = L * k, M * k
+
+    def lliga(a):
+        t = a[m:m + l].copy()
+        w = .5 + .5 * (np.arange(m) + .5) / m
+        w = (w * w * (3 - 2 * w)).reshape((-1, 1, 1))
+        t[:m] = a[m:2 * m] * w + a[m + l:l + 2 * m] * (1 - w)
+        t[-m:] = a[l:l + m] * w[::-1] + a[:m] * (1 - w[::-1])
+        return t
+    t = lliga(lliga(im).transpose(1, 0, 2)).transpose(1, 0, 2)
+    Image.fromarray(t.clip(0, 255).round().astype('uint8')).save(os.path.join(ART, nom + '.webp'), quality=q, method=6)
+    return [l, l, k, 0, 0]
+
+
 def main():
     os.makedirs(ART, exist_ok=True)
     tria = set(sys.argv[1:])
@@ -110,6 +133,8 @@ def main():
                 falten.append(f'{carpeta}/{nom}')
                 continue
             files.append((nom, passa(carpeta, nom, K, e, q)))
+    for nom, (L, M, q) in CAMPS.items():
+        files.append((nom, vella[nom] if tria and nom not in tria and nom in vella else camp(nom, L, M, q)))
     with open(TAULA, 'w', encoding='utf8') as f:
         f.write('// Fitxer fet per art/al_joc.py: no s’edita a mà.\n// nom: [amplada, alçada, píxels per unitat, x i y del punt d’on penja (els peus)], tot en píxels de la imatge\nexport const TAULA = {\n')
         for nom, v in files:

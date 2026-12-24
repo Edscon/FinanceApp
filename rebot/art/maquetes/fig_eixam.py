@@ -1,0 +1,107 @@
+# L'Eixam: el terra del camp de nit. És un quadrat de L × L unitats que es repeteix sense costures: tot el que toca una vora
+# es torna a posar a l'altra banda, i el soroll dels colors dona la volta. El tall net de les vores el fa art/terrenys.py.
+from sala import *
+from maq import _hash3
+
+L, M = 256.0, 8.0   # costat i marge que sobra per lligar les vores
+
+def lloc(x, y, h=0.0): return A(x - L / 2, h, (y + h * K) / K)
+
+def sp(x, y, mida, s=1):
+    """Soroll que es repeteix cada L unitats."""
+    n = int(round(L / mida)); u, v = np.asarray(x) / L * n, np.asarray(y) / L * n; i, j = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64); f, g = u - i, v - j; f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g); out = 0
+    for a in (0, 1):
+        for b in (0, 1): out = out + (f if a else 1 - f) * (g if b else 1 - g) * _hash3((i + a) % n, (j + b) % n, 0 * i + 7, s)
+    return out * 2 - 1
+
+def torca(x, y, s, k=15.0):
+    """Els mateixos punts, empesos d'aquí i d'allà: així les taques no surten a escaire."""
+    x, y = np.asarray(x), np.asarray(y); return x + k * sp(x, y, 42.67, s + 31) + 0.4 * k * sp(x, y, 14.2, s + 32), y + k * sp(x, y, 42.67, s + 33) + 0.4 * k * sp(x, y, 14.2, s + 34)
+
+class Camp(Sala):
+    def __init__(s, pal, llav=1, px=8):
+        Figura.__init__(s, gir=0, cap=45, D=1e7, px=px, U=L + 2 * M, alt=L + 2 * M, y0=M, llum=(0.20, 0.80, 0.66), fi=0.5); s.L = s.R @ s.L; s.pal, s.llav, s.rg, s.n, s.calma = pal, llav, np.random.default_rng(llav), 0, 0.0
+
+    def linies(s, ib, zb, N, M_):
+        """La línia del que hi ha a terra es trenca i s'afina: el camp ha de fer de fons."""
+        out = []
+        for q in Figura.linies(s, ib, zb, N, M_):
+            if 'f' not in q or not s.P[q['f'] - 1]['nom'].startswith('t_') or len(q['P']) < 4: out.append(q); continue
+            P = q['P']; x, y = P[:, 0] / s.px - M, P[:, 1] / s.px - M; v = 0.6 * sp(x, y, 21.33, s.llav + 4) + 0.4 * sp(x, y, 6.4, s.llav + 5) + 0.22; g = q['g'] * (0.40 + 0.60 * st(0, 0.5, v)); ok = np.r_[False, v > 0, False]; i0 = np.nonzero(ok[1:] & ~ok[:-1])[0]; i1 = np.nonzero(~ok[1:] & ok[:-1])[0]
+            for a, b in zip(i0, i1):
+                if b - a >= 6: out.append({**q, 'P': P[a:b], 'g': g[a:b], 'v': bool(q['v']) and a == 0 and b == len(P)})
+        return out
+
+    def copies(s, x, y, r):
+        """El lloc i les seves repeticions que es veuen al full."""
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                a, b = x + i * L, y + j * L
+                if -M - r < a < L + M + r and -M - r < b < L + M + r: yield a, b
+
+    def verd(s, x, y): a, b = torca(x, y, s.llav, 20); return 0.66 * sp(a, b, 64, s.llav + 2) + 0.34 * sp(a, b, 25.6, s.llav + 3)   # on creix l'herba
+
+    def sol(s):
+        """Terra xopa trepitjada, a grans pinzellades, amb clapes de molsa."""
+        p = s.pal; h = lambda k: hexa(p[k])
+        def f(V, N):
+            x, y = V[:, 0] + L / 2, V[:, 2] * K; a, b = torca(x, y, s.llav + 50, 17); n1 = 0.6 * sp(a, b, 36.57, s.llav) + 0.4 * sp(a, b, 12.8, s.llav + 1); n2 = 0.7 * sp(b, a, 28.44, s.llav + 6) + 0.3 * sp(b, a, 9.14, s.llav + 7); v = s.verd(x, y) + 0.10 * sp(x, y, 4.0, s.llav + 8); w = lambda t: t[:, None]
+            c = h('terra2') + (h('terra1') - h('terra2')) * w(st(-0.14, 0.14, n1)); c = c + (h('terra3') - c) * w(0.62 * st(0.16, 0.34, n2)); m = h('molsa2') + (h('molsa') - h('molsa2')) * w(st(0.0, 0.34, v + 0.25 * sp(a, b, 9.85, s.llav + 9)))
+            c = c + (h('terra3') - c) * w(0.55 * st(0.02, 0.09, v) * (1 - st(0.10, 0.17, v)))   # la vora de la molsa fa una mica d'ombra
+            return c + (m - c) * w(0.86 * st(0.07, 0.13, v))
+        s.terra(caixa((0, -2.6, (L / 2) / K), (L / 2 + M + 1, 2.6, (L / 2 + M) / K + 5), 0.2), p['terra2'], w=0, res=0.8, pell=f)
+
+    def pedra(s, x, y, r, sd, col=None):
+        """Una pedra plana mig enterrada."""
+        for a, b in s.copies(x, y, r + 2):
+            R = np.random.default_rng(sd); n = int(R.integers(5, 8)); an = np.sort(R.uniform(0, 2 * np.pi, n) * 0.35 + np.linspace(0, 2 * np.pi, n, False)); P = np.c_[np.cos(an) * r * R.uniform(0.82, 1.12, n), np.sin(an) * r * 0.86 * R.uniform(0.82, 1.12, n)]; V = np.c_[P[:, 0], -P[:, 1] / K]; k = R.random()
+            c1 = mescla(s.pal['pedra2'], s.pal['pedra1'], k); c2 = mescla(c1, s.pal['pedra3'], 0.42); T = rot((1, 0, 0), R.uniform(-2.5, 2.5)) @ rot((0, 0, 1), R.uniform(-2.5, 2.5)) @ PLA; f0 = taques(c1, c2, 5.0, 0.16, sd % 97, 0.18); o = lloc(a, b); mo = hexa(s.pal['molsa2'])
+            def pell(V_, N, o=o, f0=f0): q = V_ - o; c = f0(q, N); m = st(0.05, 0.22, soroll3(q * 0.16, sd % 89) + 0.35 * soroll3(q * 0.5, 3) - 0.10)[:, None]; return c + (mo - c) * m * 0.7
+            s.terra(rugos(placa(V, 1.3, o + A(0, -0.75 + R.uniform(-0.2, 0.35), 0), T, r=0.7), 0.13, 2.6, sd % 83), c1, res=0.42, pell=pell, w=0.42, ta=0.75)
+
+    def pedreta(s, x, y, k, sd):
+        for a, b in s.copies(x, y, 3): R = np.random.default_rng(sd); c = mescla(s.pal['pedra2'], s.pal['pedra1'], R.random()); s.terra(cares(ovoide(lloc(a, b) + A(0, k * 0.35, 0), (k, k * 0.7, k * R.uniform(0.8, 1.2)), rot((0, 1, 0), R.uniform(0, 180))), 1.6, 0.4, sd % 61), c, w=0.40, res=0.22, ta=0.85)
+
+    def mata(s, x, y, H, sd):
+        """Una mata d'herba."""
+        for a, b in s.copies(x, y, H + 3):
+            R = np.random.default_rng(sd); m = int(R.integers(4, 8)); P = lloc(a, b); C = [s.pal[k] for k in ('herba', 'herba2', 'herba2')]; vent = R.uniform(-0.25, 0.25)
+            for j in range(m):
+                t = (j - (m - 1) / 2) * 0.36 + vent + R.uniform(-0.12, 0.12); e = P + A((j - (m - 1) / 2) * 1.15, 0, R.uniform(-0.7, 0.7)); l = H * R.uniform(0.6, 1.1) * (1 - 0.32 * abs(j - (m - 1) / 2) / m * 2)
+                s.posa(s.nom('h_'), tubm(corba([e, e + A(np.sin(t) * l * 0.30, l * 0.6, 0.4), e + A(np.sin(t) * l * 1.0, l * 0.95, 1.3)], pas=4), np.r_[np.linspace(0.85, 0.7, 4), np.linspace(0.6, 0.05, 5)], 5), C[int(R.integers(3))], w=0.26, tinta=s.pal['junt'], ta=0.5, canto=0.5)
+
+    def solc(s, x, y, a, l, sd):
+        """Una esquerda de la terra."""
+        for u, v in s.copies(x, y, l + 2):
+            R = np.random.default_rng(sd); n = 12; t = np.linspace(0, 1, n); d = A(np.cos(a), np.sin(a)); z = np.cumsum(R.normal(0, 0.55, n)) * np.sin(np.pi * t) ** 0.5; s.raya([lloc(u + d[0] * l * (q - 0.5) - d[1] * k, v + (d[1] * l * (q - 0.5) + d[0] * k) * 0.8, 0.05) for q, k in zip(t, z)], 0.34, marge=1.0, c=s.pal['junt'], a=0.42)
+
+def dispers(R, n, d, mida=L):
+    """n punts que no s'acosten a menys de d (comptant que el camp dona la volta)."""
+    P = []
+    for _ in range(6000):
+        q = R.uniform(0, mida, 2)
+        if all(np.hypot(*((q - p + mida / 2) % mida - mida / 2)) > d for p in P): P.append(q)
+        if len(P) == n: break
+    return P
+
+PAL_CAMP = dict(
+    nit=dict(terra1='#4b524f', terra2='#3e4645', terra3='#2e3639', junt='#0d1316', fang='#333c3b', fred='#4a6a78', molsa='#55633f', molsa2='#414f3b', herba='#75875a', herba2='#566a45', pedra1='#6c7078', pedra2='#545862', pedra3='#3b3f49'),
+)
+
+def camp(pal='nit', llav=11):
+    g = Camp(PAL_CAMP[pal], llav); R = g.rg; g.sol()
+    # Pedres en rengles trencats, com un camí que ja no hi és
+    for i, (x, y) in enumerate(dispers(R, 7, 62)):
+        a = R.uniform(0, 6.28)
+        for j in range(int(R.integers(2, 5))): r = R.uniform(5.0, 10.5); g.pedra(x + np.cos(a) * j * 17 + R.uniform(-3, 3), y + np.sin(a) * j * 14 + R.uniform(-3, 3), r, 100 + i * 10 + j)
+    for i, (x, y) in enumerate(dispers(R, 46, 18)): g.pedreta(x, y, R.uniform(0.6, 1.7), 400 + i)
+    n = 0
+    for i, (x, y) in enumerate(dispers(R, 260, 8)):
+        v = float(g.verd(A(x), A(y))[0])   # l'herba alta és a les vores de la molsa; a dins, curta
+        if 0.03 < v < 0.17 or (v >= 0.17 and R.random() < 0.45) or (v > -0.12 and R.random() < 0.07): g.mata(x, y, R.uniform(4.6, 7.6) if v < 0.17 else R.uniform(3.2, 5.0), 600 + i); n += 1
+    for i, (x, y) in enumerate(dispers(R, 16, 40)): g.solc(x, y, R.uniform(0, 3.14), R.uniform(8, 22), 900 + i)
+    print('mates', n); return g
+
+FA = dict(camp_nit=lambda: camp('nit', 11))
+def fes(v): return FA[v]()
+NOMS = {'camp_nit': 'camp_nit'}

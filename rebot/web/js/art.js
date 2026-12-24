@@ -37,7 +37,7 @@ export const PAL = {
 };
 
 // Els dibuixos que es mouen o es toquen. Les peces de les sales (portes, llums, terres) les col·loca scene.js.
-const PECA = /^(sala|porta|llum|paret|terra|dalt|forat|inici|lava|retrat)(_|$)/;
+const PECA = /^(sala|porta|llum|paret|terra|dalt|forat|inici|lava|retrat|camp)(_|$)/;
 const fer = (nom) => ({
   box: caixa(nom),
   img: nom,

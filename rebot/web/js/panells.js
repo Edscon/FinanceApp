@@ -4,6 +4,7 @@ import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
+import { FANALS } from './eixam-dades.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -34,7 +35,9 @@ export const modes = (c) => places(c, true);
 function places(c, mode) {
   const { save } = c.o;
   const list = el('div', 'rotlle mapes');
-  DUNGEONS.forEach((d, i) => {
+  // L'Eixam va al davant dels altres modes: és el que es pot jugar des del primer dia
+  const L = DUNGEONS.map((d, i) => [d, i]).sort((a, b) => (b[0].swarm ? 1 : 0) - (a[0].swarm ? 1 : 0));
+  L.forEach(([d, i]) => {
     if (!!d.at !== mode) return;
     const open = META.isOpen(save, i);
     const won = META.wonAt(save, i);
@@ -55,6 +58,7 @@ function places(c, mode) {
       tx.lastChild.append(el('b', 'norma', T('Avui: {name}', { name: tr(n.name) })), ` ${tr(n.desc)}`);
     }
     if (open && d.well) tx.append(el('div', 'record', save.rec.pou ? T('Rècord: tram {n}', { n: save.rec.pou }) : 'Un cofre a cada tram.'));
+    if (d.swarm && save.rec.eixam) tx.append(el('div', 'record', save.rec.alba ? T('Rècord: s’ha fet de dia en {t}', { t: `${Math.floor(save.rec.alba / 60)}:${String(save.rec.alba % 60).padStart(2, '0')}` }) : T('Rècord: {n} fanals de {total}', { n: save.rec.eixam, total: FANALS })));
     card.append(art, tx);
     if (open) {
       const row = el('div', 'peu');
