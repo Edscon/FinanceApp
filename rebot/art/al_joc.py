@@ -34,6 +34,12 @@ CAPS = dict(
     troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3,
     carceller=1.3, carceller_pres=1.3, carceller2=1.3, carceller2_pres=1.3)
 HEROIS = dict(fanaler=.95, guilla=1.02, arna=.93, roc=1, cremallot=.93, pescallunes=1.02, escuder=1, escuder_sol=.8, carter=1.14)
+# Les postures (art/maquetes/postures.py) van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop
+AMB_ATAC = '''rata ratpenat ull llot calavera banyut guardia taut enterramorts gripau bolet cargol mosquit trito aranya
+    bomba caliu follet braser mirall prisma reflex diapaso corda engranatge sorra pendol porquet mandragora titella cavaller cera grillo
+    campana campana2 flor flor2 forjador forjador2 cucut_rei cucut_rei2 rellotger rellotger2 mirallera mirallera2
+    apagallums apagallums_clar apagallums2 apagallums2_clar espantall espantall2 troll troll2 carceller carceller2'''.split()
+POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e for h, e in HEROIS.items() for s in ('_a', '_f')}
 BOLES = {f'{h}_bola': .82 for h in HEROIS} | {'escuder_sol_bola': .62, 'carbassa_bola': .76}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
 OBJECTES = dict(
     roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68, roca_hort=.7, roca_pont=.7, roca_preso=.7,
@@ -57,7 +63,9 @@ def de(prefix):
 # (carpeta d'on surten, píxels per unitat del joc, qualitat, dibuixos)
 GRUPS = [
     ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
+    ('fin', 8, 84, POSTURES),
     ('gran', 17, 86, HEROIS),
+    ('fin', 5, 80, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
     ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
     ('fin', 8, 82, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **de('barana_'), **peces('lava')}),
     ('fin', 10, 86, {**peces('toll_llot', 'toll_aigua', 'toll_cera', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),

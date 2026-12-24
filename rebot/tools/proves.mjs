@@ -14,6 +14,7 @@ import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
 import * as COFRES from '../web/js/cofres.js';
 import { SPRITES, hasPortrait } from '../web/js/art.js';
+import { TAULA } from '../web/js/taula-art.js';
 import { RELICS, RELIC, FUSIONS, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
 import { hasIcon } from '../web/js/icons.js';
 import { heroDmg, heal, shift, scalding, mult, OPEN } from '../web/js/sim.js';
@@ -4922,6 +4923,22 @@ test('la gent del camí surt al còdex quan hi has fet un tracte, i amb tots hi 
   // El desat es repara: només queda la gent que el joc coneix
   const fixed = META.normalize({ ...JSON.parse(JSON.stringify(save)), dex: { ...save.dex, g: { erico: 2, bruixa: 4, casera: -1 } } });
   assert.deepEqual(fixed.dex.g, { erico: 2 });
+});
+
+test('cada personatge té dibuixada la postura del que està a punt de fer', () => {
+  const falten = [];
+  const cal = (nom) => nom in TAULA || falten.push(nom);
+  // Els que ja canvien de dibuix quan es posen a punt (punxes fora, el cucut que surt, l'astre que obre els ulls) no en necessiten cap altra
+  const apunt = (d) => d.spiky || d.out;
+  for (const d of Object.values(ENEMIES)) {
+    if (!apunt(d)) cal(`${d.sprite}_a`);
+    if (d.lit) cal(`${d.lit}_a`);
+    const dos = d.phase2;
+    if (dos && !apunt({ ...d, ...dos })) cal(`${dos.sprite}_a`);
+    if (dos && dos.lit) cal(`${dos.lit}_a`);
+  }
+  for (const h of Object.values(HEROES)) for (const nom of [`${h.sprite}_a`, `${h.sprite}_f`, `retrat_${h.sprite}`]) cal(nom);
+  assert.deepEqual(falten, []);
 });
 
 console.log(`${n} proves correctes`);

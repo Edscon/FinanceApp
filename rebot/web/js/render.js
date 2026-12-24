@@ -1,6 +1,6 @@
 // render.js — pinta la sala, els personatges, les zones de perill, la punteria i el marcador.
 import { paintRoom, paintPit, paintLava, mist, lamps as wallLamps, imatgesDe, THEMES, RW, RH, WALL, WALL_TOP } from './scene.js';
-import { drawSprite, PAL, withAlpha, clearSprites, INK, SPRITES } from './art.js';
+import { drawSprite, PAL, withAlpha, clearSprites, INK, SPRITES, postura, prepare } from './art.js';
 import { quanArribi, hiEs } from './imatges.js';
 import { glow, halo, noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT, lookOf } from './data.js';
@@ -151,7 +151,7 @@ export function toScreen(v, x, y) {
 export function animOf(v, id) {
   let a = v.anim.get(id);
   if (!a) {
-    a = { flash: 0, sq: 0, sqv: 0, tw: null, ph: Math.random() * TAU, lunge: 0, pop: 0.25 };
+    a = { flash: 0, sq: 0, sqv: 0, tw: null, ph: Math.random() * TAU, lunge: 0, pop: 0.25, atac: 0, mal: 0, pose: null, cos: null };
     v.anim.set(id, a);
   }
   return a;
@@ -174,12 +174,23 @@ export function updateAnim(v, dt) {
     a.sq += a.sqv * dt;
     a.lunge = Math.max(0, a.lunge - dt * 4);
     a.pop = Math.max(0, a.pop - dt);
+    a.atac = Math.max(0, a.atac - dt);
+    a.mal = Math.max(0, a.mal - dt);
     if (a.drop) a.drop = Math.max(0, a.drop - dt);
     if (a.tw) {
       a.tw.t += dt;
       if (a.tw.t >= a.tw.dur) a.tw = null;
     }
   }
+}
+
+// Els enemics que et tenen a tret ara mateix: ets dins d'una zona seva, o al seu compte enrere només li queda un torn
+function armats(s, zones) {
+  const ids = new Set();
+  const h = s.hero;
+  for (const z of zones) if (z.id >= 0 && !ids.has(z.id) && inZone(z, h.x, h.y)) ids.add(z.id);
+  for (const e of s.enemies) if (e.alive && e.intent && e.intent.n <= 1 && e.stun <= 0) ids.add(e.id);
+  return ids;
 }
 
 function posOf(a, o) {
@@ -240,9 +251,12 @@ export function draw(v, g) {
   if (live && !g.intro) plots(v, ctx, s, time, g.aim);
   if (live) pools(ctx, s, time);
   if (live && s.phase === 'aim') echoes(v, ctx, s, time);
+  v.armats = null;
   if (live) {
     // Mentre entra un cap no es pinta cap avís: surten quan ja s'hi pot jugar
-    for (const z of g.intro ? [] : threats(s)) {
+    const zones = g.intro ? [] : threats(s);
+    if (!g.intro) v.armats = armats(s, zones);
+    for (const z of zones) {
       if (z.kind === 'lava' || z.kind === 'roda') continue;
       if (z.kind === 'knell') z.src = s.enemies.find((e) => e.id === z.id);
       zone(ctx, z, time, boil, s.phase === 'aim' && inZone(z, h.x, h.y) ? 1 : 0, s.phase === 'aim' ? 1 : 0.55);
@@ -1847,6 +1861,14 @@ function enemy(v, ctx, it, time, s, intro) {
   // El Porquet amb l'olla als ulls i l'Espantall sense cap; la Mandràgora, mentre crida; el Grilló, quan t'aguanta; la Vetlladora, mig fosa
   const gone = e.open && form.dazed && (off || !d.stone) ? form.dazed : e.mem.hoarse && d.cries ? d.cries : d.holds && s.leash && s.leash.id === e.id ? d.holds : d.worn && e.hp < e.maxHp * 0.45 ? d.worn : null;
   const sprite = gone ? gone : e.mem.out && form.out ? form.out : bright ? bright : d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
+  // Quan et té a tret, i mentre colpeja, la seva postura d'atac. En canviar, una estrebada.
+  if (v.armats && v.armats.has(e.id) && !e.open && !e.ward) a.atac = Math.max(a.atac, 0.25);
+  if (a.cos !== sprite) prepare(`${(a.cos = sprite)}_a`, (d.scale || 1) > 1.2 ? Math.ceil(v.res * d.scale) : v.res);
+  const pose = a.atac > 0 && !come && !e.open ? postura(sprite, '_a') : sprite;
+  if (a.pose !== pose) {
+    if (a.pose && !ACC.calm) a.sqv += pose === sprite ? 3 : -5;
+    a.pose = pose;
+  }
   // Amb el mirall alçat mira cap on el té girat, i un arc d'acer a terra ensenya quina part tapa
   const face = up ? (Math.cos(e.mem.mir) < 0 ? -1 : 1) : off ? (e.x < RW / 2 ? -1 : 1) : e.face;
   if (up) mirrorArc(ctx, x, y, e, time);
@@ -1873,7 +1895,7 @@ function enemy(v, ctx, it, time, s, intro) {
     if (e.fly) rot = Math.sin(time * 2.1 + a.ph) * 0.06;
   }
   if (come) ctx.globalAlpha = come.a;
-  drawSprite(ctx, sprite, x + lx, y + e.r * 0.5 - lift - it.hop, {
+  drawSprite(ctx, pose, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: (d.scale || 1) > 1.2 ? Math.ceil(v.res * d.scale) : v.res,
     flip: face < 0,
     scale: SPR * spawn * (d.scale || 1),
@@ -2155,16 +2177,25 @@ function hero(v, ctx, g, time) {
     drawSprite(ctx, d.sprite, x, y + h.r * 0.5, { res: v.res, flip: h.face < 0, scale: SPR, sx: 1.18, sy: 0.55, tint: PAL.ember, tintA: 0.35 });
     return;
   }
-  drawSprite(ctx, d.sprite, x, y + h.r * 0.5 - hop, {
+  // Quan apunta s'ajup, amb l'arma a punt; quan rep, es doblega enrere
+  if (a.cos !== d.sprite) {
+    a.cos = d.sprite;
+    prepare(`${d.sprite}_a`, v.res);
+    prepare(`${d.sprite}_f`, v.res);
+  }
+  const pose = a.mal > 0 ? postura(d.sprite, '_f') : pull ? postura(d.sprite, '_a') : d.sprite;
+  const bent = pose !== d.sprite;
+  a.pose = pose;
+  drawSprite(ctx, pose, x, y + h.r * 0.5 - hop, {
     res: v.res,
     flip: h.face < 0,
     scale: SPR,
-    sx: 1 + pull * 0.1 + a.sq * 0.25 - br,
-    sy: 1 - pull * 0.14 - a.sq * 0.25 + br,
+    sx: 1 + pull * (bent ? 0.05 : 0.1) + a.sq * 0.25 - br,
+    sy: 1 - pull * (bent ? 0.07 : 0.14) - a.sq * 0.25 + br,
     tint: PAL.ember,
     tintA: a.flash * 0.8,
     // Quan apuntes, es tira enrere com una molla; quiet, es balanceja una mica
-    lean: ACC.calm ? 0 : pull ? -Math.cos(g.aim.ang) * pull * 0.3 : Math.sin(time * 1.5) * 0.03,
+    lean: ACC.calm ? 0 : pull ? -Math.cos(g.aim.ang) * pull * (bent ? 0.16 : 0.3) : Math.sin(time * 1.5) * 0.03,
   });
   if (s.mods.orbs > 0 && g.mode !== 'camp') orbs(v, ctx, h, s.mods.orbs, time);
 }

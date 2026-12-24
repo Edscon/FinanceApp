@@ -596,6 +596,7 @@ MES = {'arna': _ales, 'pescallunes': lambda g: mouN(g, 'can no lluna ham =fil', 
 def _heroi(nom, ferit):
     y0, E, e0, D, d0 = HEROIS[nom]
     def f(g):
+        full(g, U=g.U + 10, alt=g.alt + 4)  # inclinats, el canelobre i la llança sortien del full
         Re, Rd = (_gir(0, 0, -24), _gir(0, 0, 24)) if ferit else APUNTA[nom]; d = y0 * (0.10 if ferit else 0.24); L = [(n, R, p) for n, R, p in ((E, Re, e0), (D, Rd, d0)) if n]
         for n, R, p in L: mouN(g, n, R, p)
         if nom in MES and not ferit: MES[nom](g)

@@ -25,6 +25,8 @@ python3 -I al_joc.py                                                # → web/as
 python3 -I icones.py                                                # → web/assets/art/icones.webp i web/js/taula-icones.js
 ```
 
+Les **postures** (`maquetes/postures.py`) surten de la mateixa maqueta, moguda: `<nom>_a` és el personatge a punt d'atacar (un heroi, apuntant) i `<nom>_f`, un heroi que rep un cop. El joc les busca pel nom i, si no hi són, ensenya el dibuix de sempre. `fig_retrats.py` pinta el lloc que hi ha darrere de cada heroi al seu retrat (`retrat_<nom>`).
+
 La icona de l'aplicació surt de la maqueta `icona_heroi` i la fa `icona.py`. Com de gros es veu cada personatge es decideix a `al_joc.py`. La lletra del joc es fa a part, amb `lletra/fes.sh`.
 
 Unitats: x cap a la dreta, y cap amunt amb el terra a 0, z cap a qui mira. Tot és disseny propi.

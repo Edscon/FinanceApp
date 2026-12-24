@@ -49,6 +49,12 @@ export const SPRITES = Object.fromEntries(Object.keys(TAULA).filter((n) => !PECA
 SPRITES.cofre = SPRITES.cofre_fusta;
 SPRITES.cofre_obert = SPRITES.cofre_fusta_obert;
 
+// La postura d'un personatge: «rata» + «_a» (a punt d'atacar) o «_f» (rebent un cop). Si no en té, o encara no ha arribat, el dibuix de sempre.
+export function postura(nom, sufix) {
+  const p = nom + sufix;
+  return SPRITES[p] && hiEs(p) ? p : nom;
+}
+
 // La llum pròpia de cada heroi: la bassa de claror de la pantalla d'inici, l'estela i el retrat
 const LLUM = { fanaler: '#62eaff', guilla: '#8fe9d0', arna: '#c79bff', roc: '#7df0c0', cremallot: '#62eaff', pescallunes: '#bfd4ff', escuder: '#ffb450', carter: '#8fdcff' };
 export const llumDe = (name) => LLUM[name] || PAL.spirit;
@@ -101,7 +107,7 @@ function next() {
 }
 export function prepare(name, scale) {
   const key = `${name}|${scale}`;
-  if (cache.has(key)) return;
+  if (!SPRITES[name] || cache.has(key)) return;
   queue.set(key, [name, scale]);
   if (!busy) {
     busy = true;
@@ -172,7 +178,7 @@ const RETRATS = {
 };
 export const hasPortrait = (id) => !!RETRATS[id];
 // Les imatges que calen per pintar-lo
-export const imatgesRetrat = (id) => [id, 'inici_fons'];
+export const imatgesRetrat = (id) => [id, 'retrat_' + id];
 
 export function portrait(c, id) {
   const { w, h } = PORTRAIT;
@@ -184,8 +190,8 @@ export function portrait(c, id) {
   c.clip();
   c.fillStyle = '#14121a';
   c.fillRect(0, 0, w, h);
-  posa(c, 'inici_fons', 32, 74, 0.62);
-  c.fillStyle = 'rgba(10,9,14,0.35)';
+  posa(c, 'retrat_' + id, 32, 75.6, 64 / 110); // el lloc de cada heroi (art/maquetes/fig_retrats.py)
+  c.fillStyle = 'rgba(10,9,14,0.22)'; // una mica més fosc, que l'heroi se'n desenganxi
   c.fillRect(0, 0, w, h);
   c.save();
   c.globalCompositeOperation = 'lighter';

@@ -1094,6 +1094,7 @@ function onEvent(ev) {
     case 'strike': {
       const a = animOf(v, ev.id);
       a.lunge = 1;
+      a.atac = 0.45; // la postura d'atac, fins que ha acabat el cop
       a.sqv = 7;
       if (ev.kind === 'glint') {
         // Raig de llum que rebota: un tram darrere l'altre, amb una espurna a cada paret
@@ -1720,6 +1721,7 @@ function onEvent(ev) {
       break;
     case 'hurt':
       animOf(v, 0).flash = 1;
+      animOf(v, 0).mal = 0.5;
       animOf(v, 0).sqv = -8;
       FX.sparks(fx, ev.x, ev.y - 4, 12, PAL.ember, 120);
       FX.ring(fx, ev.x, ev.y, 4, 20, PAL.ember, 0.3, 1.8);
