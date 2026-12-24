@@ -380,6 +380,17 @@ function perills(E) {
       PZ.esquerda(ctx, q.x + Math.cos(an) * 2.5, q.y + Math.sin(an) * 2, an, q.r * (0.42 + 0.58 * (0.5 + 0.5 * noise1(i * 3.3 + q.s, 5))) * surt, 1.25, a, i * 3 + q.s);
     }
   }
+  // Els enemics forts trepitgen un cercle daurat que volta: se'ls veu d'un cop d'ull encara que els tapi la colla
+  for (const e of E.forts) {
+    if (e.boss || Math.abs(e.x - E.cam.x) > E.w + 40 || Math.abs(e.y - E.cam.y) > E.h + 40) continue;
+    const r = e.r * 1.8;
+    const g = (ACC.calm ? 0 : time * 1.25) + e.id;
+    ctx.beginPath();
+    ctx.ellipse(e.x, e.y + 1, r, r * 0.5, 0, 0, TAU);
+    ctx.fillStyle = withAlpha(PAL.gold, 0.14);
+    ctx.fill();
+    for (const m of [0, Math.PI]) PZ.arc(ctx, e.x, e.y + 1, r, r * 0.5, g + m, g + m + 2.45, 1.45, PZ.FULLA, PAL.gold, 0.92, e.id + m, { tinta: 0.65, clar: '#fff3c9', vora: 1 });
+  }
   for (const l of s.lamps) if (!l.lit) cercle(E, l);
   bassals(E);
   for (const m of s.marks) if (m.t > 0) avis(ctx, m.x, m.y, m.r, m.t / m.T, time);
@@ -1016,7 +1027,6 @@ function escena(E) {
     ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
   }
-  E.forts = s.foes.filter((e) => !e.dead && (e.boss || FOES[e.type].elit));
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
     if (k === 0) enemic(E, o);
@@ -1044,7 +1054,13 @@ function escena(E) {
   // La vida del que porta premi, i qui està atordit
   for (const e of s.foes) {
     if (e.dead || !dins(e)) continue;
-    if (FOES[e.type].elit && e.hp < e.maxHp) barreta(ctx, e.x, e.y + 5, 22, e.hp / e.maxHp);
+    const d = FOES[e.type];
+    if (d.elit) {
+      // Damunt del cap, per sobre de tothom: la marca dels forts i la vida que li queda
+      const dalt = e.y - sprite(d.sprite, E.res).oy * ESC * (d.scale || 1);
+      barreta(ctx, e.x, dalt - 3, 24, e.hp / e.maxHp);
+      if (e.stun <= 0.1) cosa(E, 'elite', e.x, dalt - 11 + (ACC.calm ? 0 : Math.sin(time * 3 + e.id) * 0.8), 12);
+    }
     if (e.stun > 0.1) cosa(E, 'stun', e.x, e.y - 30, 9, Math.sin(time * 9) * 0.3);
   }
 }
@@ -1231,10 +1247,15 @@ function fletxes(E) {
   const { s, cam, S } = E;
   const m = { x0: 22 * u, x1: cv.width - 22 * u, y0: 84 * u, y1: cv.height - 72 * u };
   if (E.obert) return;
+  // Per ordre d'importància: el cap, els enemics forts, els fanals i els dos cofres de més a prop
   const L = [];
-  for (const p of s.picks) if (p.k === 'cofre') L.push([p.x, p.y, 'cofre', PAL.gold]);
-  for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
+  const h = s.hero;
   if (s.boss) L.push([s.boss.x, s.boss.y - 20, 'skull', '#ff7a5a']);
+  for (const e of E.forts) if (!e.boss) L.push([e.x, e.y - 14, 'elite', '#ff7a5a']);
+  for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
+  const cofres = s.picks.filter((p) => p.k === 'cofre').sort((a, b) => hyp(a.x - h.x, a.y - h.y) - hyp(b.x - h.x, b.y - h.y));
+  for (const p of cofres.slice(0, 2)) L.push([p.x, p.y, 'cofre', PAL.gold]);
+  const posades = [];
   for (const [gx, gy, dibuix, color] of L) {
     if (esVeu(E, gx, gy)) continue;
     const x = (gx - cam.x) * S + E.ox;
@@ -1244,9 +1265,17 @@ function fletxes(E) {
     const dx = x - cx;
     const dy = y - cy;
     const k = Math.min(dx > 0 ? (m.x1 - cx) / dx : dx < 0 ? (m.x0 - cx) / dx : 9, dy > 0 ? (m.y1 - cy) / dy : dy < 0 ? (m.y0 - cy) / dy : 9);
-    const px = cx + dx * k;
-    const py = cy + dy * k;
-    const an = Math.atan2(dy, dx);
+    let px = cx + dx * k;
+    let py = cy + dy * k;
+    // Si en trepitja una altra, es fa a un costat seguint la vora de la pantalla
+    for (let i = 0; i < 6; i++) {
+      const t = posades.find(([x, y]) => hyp(px - x, py - y) < 31 * u);
+      if (!t) break;
+      if (Math.abs(px - m.x0) < 1 || Math.abs(px - m.x1) < 1) py = clamp(t[1] + (py >= t[1] ? 31 : -31) * u, m.y0, m.y1);
+      else px = clamp(t[0] + (px >= t[0] ? 31 : -31) * u, m.x0, m.x1);
+    }
+    posades.push([px, py]);
+    const an = Math.atan2(gy - cam.y - (py - cy) / S, gx - cam.x - (px - cx) / S);
     const b = 1 + 0.06 * Math.sin(E.time * 4);
     ctx.save();
     ctx.translate(px, py);
@@ -1359,6 +1388,7 @@ export function pinta(E) {
   const { s, fx } = E;
   E.ox = cv.width / 2 + Math.round(fx.sx * E.S);
   E.oy = cv.height * 0.5 + Math.round(fx.sy * E.S);
+  E.forts = s.foes.filter((e) => !e.dead && (e.boss || FOES[e.type].elit));
   terra(E);
   llum(E);
   perills(E);
