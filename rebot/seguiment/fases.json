@@ -1539,13 +1539,14 @@
    "resum": "El camí cap al castell: un pont amb peatge i, al fons, les cel·les.",
    "fet": [
     "El disseny de les dues zones: què té de diferent cada una i com es guanya cada cap final.",
-    "Els personatges dibuixats: el Titella, el Cavaller de la campana, la Dama de cera, el Troll del Peatge i el Carceller.",
+    "Els personatges dibuixats: la Titella, el Cavaller de la campana, la Vetlladora, el Grilló, el Troll del Peatge i el Carceller.",
     "El Pont, dibuixat: la sala, la barana trencada, la porta amb la barrera, els fanals i els objectes.",
-    "El Pont, jugable: per on falta la barana es cau, tu i els enemics. Amb el Titella, que balla lligat a dos fils que es poden tallar, i el Cavaller, que crida els altres amb la campana.",
-    "El Troll del Peatge, amb dues fases: cobra per passar, trenca baranes i, si envesteix cap a un tros sense barana, s'hi queda penjat."
+    "El Pont, jugable: per on falta la barana es cau, tu i els enemics. Amb la Titella, que salta d’una marca a l’altra a cada rebot teu, i el Cavaller, que en rebre fa sonar la campana i acosta tots els altres.",
+    "El Troll del Peatge, amb dues fases: cobra per passar, trenca baranes i, si envesteix cap a un tros sense barana, s'hi queda penjat.",
+    "La Presó, dibuixada: la sala, les reixes, les gàbies, la cera i tots els personatges."
    ],
    "falta": [
-    "La Presó: reixes que pugen i baixen, la Vetlladora, el Grilló i el Carceller.",
+    "Acabar la Presó jugable: reixes que canvien cada cop que t’atures, la Vetlladora, el Grilló i el Carceller.",
     "Mesurar-ho, provar-ho tot i tancar la versió."
    ]
   },
@@ -1569,23 +1570,22 @@
     "Postures dels herois.",
     "Un fons pintat propi per al retrat de cada heroi."
    ]
-  },
-  {
-   "nom": "Fitxa de botiga",
-   "versio": "0.042",
-   "estat": "pendent",
-   "resum": "Tot el que demana Google Play, amb l’art definitiu.",
-   "inclou": [
-    "Textos en català, castellà i anglès.",
-    "Captures i imatge de capçalera.",
-    "No es publica res sense que ho diguis tu."
-   ]
   }
  ],
  "idees": {
   "nom": "Pensar com millorar el joc",
   "resum": "L'última fase, sempre oberta. Quan s'acabin les fases d'aquí dalt, aquesta fase repassa totes les idees i en fa un pla nou de fases, que tornarà a acabar amb una fase com aquesta: el cicle no s'atura. Mentrestant, hi recullo la millora de l'art, l'encàrrec de quan s'acabi el pla, idees i comentaris.",
   "grups": [
+   {
+    "titol": "El primer que es farà: repensar la jugabilitat (encàrrec teu)",
+    "items": [
+     "El que has dit: el rebot està força bé, però no t’acaba de convèncer. Costa molt buidar cada sala, n’hi ha poques i no dona temps de millorar gaire el personatge.",
+     "Analitzar com ho fan els jocs tipus Vampire Survivors i altres roguelikes d’acció: cada quant donen una millora, quantes n’hi ha per partida i com es combinen els artefactes.",
+     "Un mode de joc nou, original i sense rebots: molts enemics que cauen de pressa, millores seguides i artefactes que es combinen en coses molt més fortes.",
+     "Fer dues o tres proves petites que es puguin jugar i quedar-se amb la que funcioni millor, abans de fer-la sencera.",
+     "El mode de rebots es queda. Al final podràs provar-los tots i triar."
+    ]
+   },
    {
     "titol": "Millora de l'art (sempre oberta)",
     "items": [
@@ -1622,6 +1622,7 @@
    {
     "titol": "Idees en estudi",
     "items": [
+     "Fitxa de botiga, per al pla següent: textos en català, castellà i anglès, captures i imatge de capçalera. No es publica res sense que ho diguis tu.",
      "Combats eterns: esquivant sempre es pot allargar una sala tant com es vulgui. Provar una pressió que creixi amb els torns.",
      "Llançament carregat: un cop especial per sala si mantens premut.",
      "Un company que rebota amb tu.",
@@ -1686,6 +1687,7 @@
    {
     "titol": "Comentaris teus recollits",
     "items": [
+     "«El rebot està bastant bé, però no m’acaba de convèncer del tot… Amb les sales tardo molt a matar tots els enemics… no tinc temps mai de millorar molt el meu personatge… un altre tipus de mode de joc tipus Vampire Survivors, algo original, però que no sigui tema del rebot.» És el primer bloc d’aquesta fase, i el primer que es farà quan s’acabin les d’aquí dalt.",
      "«M’agrada, has millorat moltíssim. Fes-ho amb els enemics que tenim ara i modifica tots els assets del joc… I modifica també el text… I els fondos… No ho deixis tancat: bastant avançat, però que es pot millorar.» Aplicat a la versió 0.036. L’apartat d’art d’aquí sobre continua obert.",
      "«Seguim amb els personatges que hagis creat tu. Millores d’art, el que sigui, però ho fas tu»: descartades les imatges fetes amb ChatGPT. L’art del joc és tot dibuixat aquí.",
      "L'art està bé i a prop del que vols, però ha de tirar cap a les referències: més net. Aplicat a la fase 1.",
@@ -1707,6 +1709,7 @@
    {
     "titol": "Canvis al pla",
     "items": [
+     "24 de desembre: el pla següent comença per la jugabilitat i un mode nou sense rebots, com has demanat. La fitxa de botiga passa a aquell pla: el joc encara és una demo i, amb un altre mode, caldria refer-la.",
      "0.036: la fase «Personatges nous» s’ha convertit en refer tot l’art del joc, com vas demanar. Els personatges nous passen a tenir fases pròpies: dos seran herois, tres seran caps finals d’un calabós nou i la resta, enemics i trobades.",
      "0.036: surten d’aquí els encàrrecs que ja estan fets (calabossos, dificultat, segon mode i millores que es combinen: versions 0.025 a 0.034).",
      "0.024: les il·lustracions s'aparten fins que hi siguin totes, com has demanat. Mentrestant es milloren els dibuixos d'ara i el pla continua.",
