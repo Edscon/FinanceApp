@@ -42,7 +42,7 @@ export function inicia(o) {
   E = {
     v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
     xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [],
-    avis: null, cua: [], pista: '', enemic: null, assenyalat: 0, fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
+    avis: null, cua: [], pista: '', enemic: null, assenyalat: 0, desar: false, fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
     ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, flor: {} },
     tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
     forts: [],
@@ -66,7 +66,11 @@ export function inicia(o) {
 
 // Desa la nit tal com és ara, per si el sistema tanca l'aplicació
 export function guarda() {
-  if (E && !E.fet && E.o.guarda && E.s.phase === 'joc') E.o.guarda(X.desa(E.s));
+  if (!E || E.fet || !E.o.guarda || E.s.phase !== 'joc') return;
+  E.o.guarda(X.desa(E.s));
+  // I les pistes que s'han ensenyat aquesta nit, perquè no tornin a sortir si la nit es reprèn
+  if (E.desar) E.o.store();
+  E.desar = false;
 }
 export const repren = (text) => X.repren(text);
 
@@ -660,6 +664,7 @@ function pistaEnemic() {
     const e = s.foes.find((f) => FOES[f.type].pista && !P[f.type] && dins(f, 14));
     if (!e) return '';
     P[e.type] = 1;
+    E.desar = true;
     q = E.enemic = { type: e.type, id: e.id, t: 0 };
   }
   // Si aquell ja no hi és, n'assenyala un altre de la mateixa mena

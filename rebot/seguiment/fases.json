@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "24 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.043.1",
+ "versio": "0.044",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1791,7 +1791,7 @@
   {
    "nom": "La nit del Pantà",
    "versio": "0.044",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "La segona nit de l’Eixam: un lloc nou, enemics que fan servir el terra contra tu i un cap final que no es mou.",
    "fet": [
     "Trets de l’Eixam els enemics que ataquen amb un raig, com has demanat: els ulls ja no surten al Cementiri i cap nit en tindrà. Els enemics que ja hi havia arriben un fanal abans, perquè cada fanal encès continuï portant-ne un de nou. Ja es pot jugar: és la versió 0.043.1.",
@@ -1799,40 +1799,81 @@
     "Les regles del Pantà, fetes i provades: gripaus que avancen a bots i rauquen en anell (a tocar d’ells no fa mal), mosquits que volten i només es llancen sobre qui s’atura, bolets amb un núvol d’espores que creix i s’encongeix a cops, cargols amb una closca que es trenca amb un cop ben carregat, tritons que escupen tres gotes lentes i aranyes que teixeixen on vas.",
     "Els avisos dels enemics del Pantà són curts i a tocar de qui ataca: cap línia que travessi la pantalla.",
     "La Flor del Fang: surt de terra, no es mou i tanca el combat dins d’un cercle d’esbarzers. Treu files d’arrels, espores que deixen núvol i llotets que, si li arriben, la curen. A mitja vida es tanca i dispara punxes: s’obre caminant fins a ella i deixant anar el dit.",
-    "Cada nit desa el seu rècord, i a «Modes» ja es veuen les dues. El Pantà hi surt amb el cadenat i la paraula «aviat» fins que tingui el seu lloc.",
-    "El jugador automàtic ja hi juga nits senceres, i la nit es desa i es reprèn igual que la del Cementiri."
+    "Cada nit desa el seu rècord i es tria a «Modes», a la targeta de l’Eixam. El Pantà s’obre el primer cop que es fa de dia al Cementiri.",
+    "El jugador automàtic ja hi juga nits senceres, i la nit es desa i es reprèn igual que la del Cementiri.",
+    "El lloc del Pantà, dibuixat peça a peça: l’ídol del gripau amb les espelmes, la cabana sobre pilons, el bolet gegant, l’arbre dels pots de cuques de llum, la barca, les xarxes amb un crani enganxat, la passera, el tòtem… Quinze peces, cinc taques de terra i un terra nou, amb basses i nenúfars.",
+    "Dins del Pantà hi ha cinc llocs: el canyar, l’embarcador, els bolets, els ídols i els negats. Cada un té la seva llum: verda la dels bolets, càlida la dels fanals i les espelmes.",
+    "Quan li trenques la closca, el cargol es queda nu i es veu: sense castell a l’esquena i suant.",
+    "La primera vegada que surt cada enemic, una ratlla a baix diu què fa i un cercle l’assenyala. Val per a totes dues nits i només surt un cop.",
+    "Mesurat amb el jugador automàtic: al Pantà es guanyen 57 nits de 96; al Cementiri, 35 de 48. Hi havia un mur en encendre el tercer fanal: ara els gripaus aguanten una mica menys, el Gripau vell és més lent i mai no hi ha més de dos tritons escopint alhora.",
+    "Proves passades: 194 proves de regles, 214 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "El lloc: canyes, aigua, troncs i llums pròpies. Ara es prova amb el terreny del Cementiri, i per això encara no es pot triar.",
-    "El cargol sense closca, i una pista la primera vegada que surt cada enemic.",
-    "Obrir la tria de nit: el Pantà s’obre fent-se de dia al Cementiri.",
-    "Mesurar-ho amb el jugador automàtic, captures, proves i tancament."
+   "captures": [
+    {
+     "fitxer": "shots/303-panta-peces.jpg",
+     "peu": "Les quinze peces del Pantà, dibuixades una per una"
+    },
+    {
+     "fitxer": "shots/305-panta-barris.jpg",
+     "peu": "Els cinc llocs del Pantà: el canyar, l’embarcador, els bolets, els ídols i els negats"
+    },
+    {
+     "fitxer": "shots/306-panta-enemics.jpg",
+     "peu": "Els enemics del Pantà: el gripau, el mosquit, el bolet, el tritó, el cargol amb closca i sense, l’aranya i la Flor del Fang"
+    },
+    {
+     "fitxer": "shots/301-eixam-panta.jpg",
+     "peu": "A mitja nit: la primera vegada que surt un enemic, una ratlla a baix diu què fa"
+    },
+    {
+     "fitxer": "shots/302-eixam-flor.jpg",
+     "peu": "La Flor del Fang tanca el combat dins d’un cercle d’esbarzers"
+    },
+    {
+     "fitxer": "shots/304-eixam-nits.jpg",
+     "peu": "La tria de nit, a «Modes»"
+    }
    ]
   },
   {
    "nom": "La nit de la Farga",
    "versio": "0.045",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "La tercera nit de l’Eixam: la Farga, amb el Forjador.",
+   "fet": [
+    "Els enemics de la Farga ja estan dibuixats: són els de la tercera zona del mode de rebots."
+   ],
+   "falta": [
+    "Les regles: bombes que també fan mal als enemics, punxes, rastres de foc i un enemic fort. Sense raigs.",
+    "El Forjador, cap final de la nit.",
+    "El lloc: encluses, carbó, esquerdes de foc i abeuradors.",
+    "Mesurar-ho amb el jugador automàtic, captures, proves i tancament."
+   ]
+  },
+  {
+   "nom": "Nits que no es repeteixen",
+   "versio": "0.046",
+   "estat": "pendent",
+   "resum": "Que cada nit tingui sorpreses i que es pugui tornar a jugar més difícil.",
    "inclou": [
-    "El lloc (encluses, carbó, esquerdes de foc), els seus enemics, un enemic fort i el Forjador.",
-    "Sense raigs: bombes que també fan mal als enemics, punxes i rastres de foc.",
-    "Esdeveniments a mitja nit i nivells de dificultat."
+    "Esdeveniments a mitja nit, a totes tres nits.",
+    "Nivells de dificultat: guanyar una nit n’obre una de més dura, amb més premi."
    ]
   },
   {
    "nom": "Cada heroi, a la seva manera",
-   "versio": "0.046",
+   "versio": "0.047",
    "estat": "pendent",
    "resum": "Que triar heroi canviï com es juga a l’Eixam.",
    "inclou": [
     "Artefacte de sortida i habilitat pròpia per a cada un dels vuit.",
-    "Que el nivell de l’heroi i les millores de fora també comptin aquí, sense fer-ho fàcil."
+    "Que el nivell de l’heroi i les millores de fora també comptin aquí, sense fer-ho fàcil.",
+    "Igualar els herois al Pantà: el Cremallot i el Pescallunes hi guanyen menys nits que la resta, i l’Escuder, gairebé totes."
    ]
   },
   {
    "nom": "Premis i receptari",
-   "versio": "0.047",
+   "versio": "0.048",
    "estat": "pendent",
    "resum": "Motius per tornar-hi.",
    "inclou": [
@@ -1842,7 +1883,7 @@
   },
   {
    "nom": "El mode de rebots, més àgil",
-   "versio": "0.048",
+   "versio": "0.049",
    "estat": "pendent",
    "resum": "El que has dit del mode actual: costa massa buidar cada sala i no dona temps de millorar.",
    "inclou": [
@@ -1852,7 +1893,7 @@
   },
   {
    "nom": "Comparar i triar",
-   "versio": "0.049",
+   "versio": "0.050",
    "estat": "pendent",
    "resum": "Els dos modes polits, de costat, perquè decideixis què ha de ser el joc.",
    "inclou": [
@@ -2041,7 +2082,9 @@
      "24 de desembre: fase 41 tancada, versió 0.042. L’Eixam ja es pot jugar. Ara, l’art: el camp, el que hi vola i els enemics forts.",
      "24 de desembre: fase 42 tancada, versió 0.043. L’Eixam ja té el seu art: camp, pinzellades i enemics forts. Ara, dues nits més.",
      "24 de desembre: «Més nits» es parteix en dues fases, una per nit, perquè cada nit tingui el seu lloc i el seu cap final ben fets: primer el Pantà (0.044) i després la Farga (0.045). La resta de fases es mouen un número.",
-     "24 de desembre: versió 0.043.1, feta a mitja fase perquè ho puguis provar de seguida: a l’Eixam ja no hi ha enemics que ataquin amb un raig."
+     "24 de desembre: versió 0.043.1, feta a mitja fase perquè ho puguis provar de seguida: a l’Eixam ja no hi ha enemics que ataquin amb un raig.",
+     "24 de desembre: fase 43 tancada, versió 0.044. L’Eixam ja té dues nits, el Cementiri i el Pantà. Ara, la Farga.",
+     "24 de desembre: els esdeveniments a mitja nit i els nivells de dificultat surten de la fase de la Farga i passen a una fase pròpia (0.046), perquè valguin per a totes tres nits. La resta de fases es mouen un número."
     ]
    },
    {

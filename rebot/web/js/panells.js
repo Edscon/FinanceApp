@@ -5,7 +5,7 @@ import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
 import { FANALS, NITS, ORDRE } from './eixam-dades.js';
-import { T, tr, num } from './i18n.js';
+import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 import { paintCard } from './inici.js';
@@ -155,7 +155,7 @@ function places(c, mode) {
         }
         card.append(tabs);
         const tancada = ORDRE.find((id) => !META.nightOpen(save, id) && !NITS[id].aviat);
-        row.append(el('div', 'desc avisnivell', `${tr(NITS[nit].desc)}${tancada ? ` ${T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[tancada].name) })}` : ''}`));
+        row.append(el('div', 'desc avisnivell', put(`${tr(NITS[nit].desc)}${tancada ? ` ${T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[tancada].name) })}` : ''}`)));
       }
       if (d.well) row.append(from(false, T('Tram {n}', { n: 1 }), true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
       if (!d.at) {

@@ -164,14 +164,18 @@ module.exports = async (page, shot) => {
     await R(() => window.rebot.manual(true));
     await pilot(true);
     await fins(50);
-    const mira = () => R(() => { const { s, pausat } = window.rebot.EIXAM.estat(); return { t: s.t, n: s.level, k: s.kills, a: s.slots.map((x) => x.ids.join('+') + x.lvl).join(' '), pausat }; });
+    // Que ja hagi sortit la pista d'algun enemic: també s'ha de recordar
+    for (let i = 0; i < 8 && !(await R(() => Object.keys(window.rebot.save.pistes).length)); i++) await fins(15);
+    const mira = () => R(() => { const { s, pausat } = window.rebot.EIXAM.estat(); return { t: s.t, n: s.level, k: s.kills, a: s.slots.map((x) => x.ids.join('+') + x.lvl).join(' '), pausat, pistes: Object.keys(window.rebot.save.pistes).join() }; });
     await R(() => window.rebotAmaga());
     const a = await mira();
+    must(a.pistes, 'en dos minuts no ha sortit cap pista d’enemic');
     await page.reload();
     await page.waitForFunction(() => window.rebot && window.rebot.EIXAM.estat(), null, { timeout: 20000 });
     await page.waitForTimeout(400);
     const b = await mira();
     must(b.t === a.t && b.n === a.n && b.k === a.k && b.a === a.a, `no és la mateixa nit: ${JSON.stringify([a, b])}`);
+    must(b.pistes === a.pistes, `les pistes ensenyades no es recorden: ${JSON.stringify([a.pistes, b.pistes])}`);
     must(b.pausat, 'no comença en pausa');
     await page.locator('.vel.on .boto', { hasText: 'Continua' }).click();
     await page.waitForFunction((t) => window.rebot.EIXAM.estat().s.t > t + 0.3, b.t, { timeout: 8000 });
