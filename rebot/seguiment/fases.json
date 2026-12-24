@@ -1,9 +1,9 @@
 {
  "titol": "Rebot",
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
- "actualitzat": "23 de desembre de 2026",
+ "actualitzat": "24 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.035",
+ "versio": "0.036",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1376,27 +1376,123 @@
    ]
   },
   {
-   "nom": "Personatges nous",
+   "nom": "Tot el joc amb l’art que t’agrada",
    "versio": "0.036",
-   "estat": "en_curs",
-   "resum": "Els personatges de les proves de dibuix entren al joc. Continua obert fins que diguis que l’art ja està bé.",
+   "estat": "fet",
+   "resum": "El mètode que vas aprovar, aplicat a tot: cada dibuix es munta primer com una maqueta en volum i a sobre s’hi passa la tinta i el color.",
    "fet": [
-    "Tretze personatges propis dibuixats i comparats un per un amb els exemples.",
-    "Pinzell refet: cantonades netes, traç que canvia de pressió i farciments més plans. Ja es veu a tot el joc.",
-    "Quatre personatges pensats des de la seva història: l’escuder que protegeix l’última brasa, el corb carter, la rata contrabandista i l’enterrador."
+    "Els sis herois, drets i fets una bola. La roba cau de debò i les mans agafen el que porten.",
+    "Tots els enemics i tots els caps finals, amb les seves variants: segona fase, atordits, amb la llum encesa.",
+    "Objectes, cofres, portes, llums, trampes, tolls, teranyines i focs.",
+    "Deu sales, cadascuna amb la seva pedra, les seves parets i la seva llum, i la pantalla d’inici.",
+    "Cent icones noves.",
+    "Lletra nova, passada a tinta perquè lligui amb el dibuix. La gòtica ja no hi és.",
+    "Icona nova de l’aplicació i pantalla d’arrencada nova.",
+    "Com a pràctica, es van dibuixar els tretze personatges de les teves captures. Són només un estudi: al joc no n’hi ha cap, tot el que hi surt és disseny propi.",
+    "Proves passades: 126 proves de regles, 165 recorreguts automàtics al navegador i la prova del joc dins de l’APK.",
+    "L’art queda força avançat, però no tancat: a l’última fase hi ha sempre un apartat per continuar millorant-lo."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/235-abans-ara-inici.jpg",
+     "peu": "L’inici: abans i ara"
+    },
+    {
+     "fitxer": "shots/236-abans-ara-panta.jpg",
+     "peu": "El Pantà: abans i ara"
+    },
+    {
+     "fitxer": "shots/237-abans-ara-brasa.jpg",
+     "peu": "El Forjador: abans i ara"
+    },
+    {
+     "fitxer": "shots/238-herois-definitius.jpg",
+     "peu": "Els sis herois"
+    },
+    {
+     "fitxer": "shots/239-enemics-nous.jpg",
+     "peu": "Els enemics i el Mercader"
+    },
+    {
+     "fitxer": "shots/240-caps-definitius.jpg",
+     "peu": "Els caps finals"
+    },
+    {
+     "fitxer": "shots/241-sales-noves.jpg",
+     "peu": "L’inici i les deu sales"
+    },
+    {
+     "fitxer": "shots/242-icones-noves.jpg",
+     "peu": "Les icones"
+    },
+    {
+     "fitxer": "shots/36-icona.png",
+     "peu": "La icona de l’aplicació"
+    }
+   ]
+  },
+  {
+   "nom": "Dos herois nous: l’Escuder i el Carter",
+   "versio": "0.037",
+   "estat": "en_curs",
+   "resum": "Dos dels personatges que ja has vist entren al joc com a herois, cadascun amb una manera de jugar que no té cap altre.",
+   "fet": [
+    "Els dos dibuixos, drets."
    ],
    "falta": [
-    "Redibuixar els altres nou amb el mateix criteri: què vol, què pensa i què fa amb les mans.",
-    "Triar quins són herois, quins enemics i quins caps finals.",
-    "Donar a cada un una manera pròpia de lluitar.",
-    "Repassar-los fins que l’art et convenci."
+    "L’Escuder: un ratolí que porta l’armadura del seu cavaller. En ple vol salta a fora i surt disparat; l’armadura es queda plantada i atrau els enemics.",
+    "El Carter: un corb vell. En ple vol envia una carta on toques; pica a l’anada i, quan t’atures, torna cap a tu i pica tot el que troba.",
+    "La forma de bola, el retrat, els nivells i els reptes de mestria de cadascun.",
+    "Mesurar-los perquè no siguin ni millors ni pitjors que els altres sis."
+   ]
+  },
+  {
+   "nom": "Tercer calabós, primera part: l’Hort",
+   "versio": "0.038",
+   "estat": "pendent",
+   "resum": "La Vila Buida, un poble on ja no queda ningú. S’hi entra pels camps.",
+   "inclou": [
+    "Zona nova amb el seu terra, les seves parets i la seva música.",
+    "El Porquet, que carrega amb l’ast, i la Mandràgora, que demana silenci i crida si no n’hi ha.",
+    "Cap final: l’Espantall."
+   ]
+  },
+  {
+   "nom": "Tercer calabós, segona part: el Pont i la Presó",
+   "versio": "0.039",
+   "estat": "pendent",
+   "resum": "El camí cap al castell: un pont amb peatge i, al fons, les cel·les.",
+   "inclou": [
+    "El Titella, el Cavaller de la campana i la Dama de cera.",
+    "Caps finals: el Troll del Peatge, que cobra per passar, i el Carceller, que tanca."
+   ]
+  },
+  {
+   "nom": "Trobades pel camí",
+   "versio": "0.040",
+   "estat": "pendent",
+   "resum": "No tothom vol barallar-se: sales amb personatges que ofereixen un tracte.",
+   "inclou": [
+    "L’Eriçó de les espases, que convida a te: li pots arrencar una de les armes que porta clavades.",
+    "La Dispesera, que porta la casa posada de barret i lloga llits."
+   ]
+  },
+  {
+   "nom": "Dibuixos que es mouen",
+   "versio": "0.041",
+   "estat": "pendent",
+   "resum": "Una postura d’atac per a cada enemic, perquè es vegi al cos què està a punt de fer, i postures de llançament i de caiguda per als herois.",
+   "inclou": [
+    "Postura d’atac dels enemics i dels caps finals.",
+    "Postures dels herois.",
+    "Un fons pintat propi per al retrat de cada heroi."
    ]
   },
   {
    "nom": "Fitxa de botiga",
-   "versio": "0.037",
+   "versio": "0.042",
    "estat": "pendent",
-   "resum": "Tot el que demana Google Play, amb l'art definitiu.",
+   "resum": "Tot el que demana Google Play, amb l’art definitiu.",
    "inclou": [
     "Textos en català, castellà i anglès.",
     "Captures i imatge de capçalera.",
@@ -1411,78 +1507,25 @@
    {
     "titol": "Millora de l'art (sempre oberta)",
     "items": [
-     "Herois jugables: redibuixats a la versió 0.006. Continua obert: repassar els quatre primers ara que es veuen al costat dels dos nous, i el que em diguis dels dibuixos.",
-     "Herois nous: dos de fets a la versió 0.007 (Cremallot i Pescallunes). Continua obert: més herois, cadascun amb una silueta que es reconegui d'un cop d'ull.",
-     "Retrats dels herois: fets a la versió 0.006. Falta un retrat gran de l'heroi triat a la pantalla del campament.",
-     "Enemics: repassar els que encara tenen la cara massa dolça (espinós, llot) i fer-los més inquietants.",
-     "Moviment: postures de llançament, de cop i de caiguda per als herois.",
-     "Caps finals: més presència, amb una entrada pròpia i un retrat il·lustrat com el dels herois.",
-     "Sales: detalls propis de cada zona (arrels, cadenes, brases) sense embrutar el terra.",
-     "Herois en vol: estirar-los en la direcció del llançament i aixafar-los en rebotar, perquè es noti la velocitat.",
-     "Un efecte propi per a cada rang de l'habilitat, perquè la Clavada III no es vegi igual que la Clavada II.",
-     "Una insígnia al retrat de l'heroi que canviï amb el nivell.",
-     "Enemics: els sis nous de la versió 0.009 ja estan fets amb la tècnica dels herois (ombres planes, llum de vora, una llum pròpia). Ara es nota la diferència amb els antics: redibuixar la rata, el ratpenat, l'ull, el llot, la calavera, el gripau, el bolet, el cargol, la bomba i l'espinós, zona per zona.",
-     "El campament: que els herois que no has triat facin alguna cosa (seure al foc, dormir) en lloc d'estar drets.",
-     "Herois: cada un amb la seva llum ben treballada, com el fanal del Fanaler (els ulls de les ales de l'Arna, el cristall del Roc), i que es mogui dins del joc.",
-     "El campament: ensenyar l'heroi triat ben gros, amb el seu nivell a sota, i no només petit al costat del foc.",
-     "Herois nous: que cadascun porti un objecte o un company que expliqui la seva habilitat, i una cara ben diferent de la dels altres.",
-     "El Cremallot: que la cera es vagi fonent al llarg de la partida (més regalims com menys vida li queda).",
-     "El Pescallunes: que es vegi el fil de la canya quan fa l'estrebada, de la lluna fins a cada enemic que estira.",
-     "Les flames que deixa el Cremallot: dibuixar-les a tinta, com la resta, i no només com una llum.",
-     "Variants de l'habilitat: un detall al dibuix de l'heroi quan juga amb la variant (ara només canvien els efectes).",
-     "Una insígnia de mestria al retrat de l'heroi que té els tres reptes fets.",
-     "El Guardià: que l'escut es vegi caure quan l'atordeixes i tornar a pujar quan es desperta.",
-     "El Taüt: que la tapa s'obri de debò quan surt la rata.",
-     "El Braser: que el foc verd s'apagui un moment després de curar.",
-     "Campions: ara es distingeixen pel contorn i la icona. Falta que el dibuix també canviï: planxes per al blindat, una metxa encesa per a l'explosiu i un rastre per al ràpid.",
-     "Les fletxes de les envestides i el cor dels cops forts: dibuixar-los a tinta, amb el mateix traç que la resta.",
-     "Murs i columnes: una versió per a cada zona (molsa i arrels al Pantà, pedra cremada i brases a la Brasa). Ara són de pedra grisa a tot arreu.",
-     "Columnes que s'esquerdin i caiguin quan un enemic gros s'hi estampa.",
-     "L'altar i el secret: una versió per a cada zona, com els murs i les columnes.",
-     "L'altar: que la flama es faci petita i s'apagui a la vista quan s'hi fa l'ofrena, en lloc de canviar de cop.",
-     "Les sales maleïdes: un to violeta a la llum de la sala, perquè es notin abans de mirar els enemics.",
-     "Relíquies: un marc dibuixat propi per a les llegendàries i per a les maleïdes (ara només canvien el color de la vora i el de la lletra).",
-     "Conjunts: quan se n'activa un, que les seves peces s'il·luminin un moment a la filera de baix.",
-     "Tempesta i Eco: un efecte propi a cada cop (ara l'Eco només es veu al número de mal).",
-     "Caps: una animació pròpia del canvi de fase (la campana s'esquerda a la vista, la flor s'obre, el forjador s'encén) en lloc de canviar de dibuix de cop.",
-     "Caps: que el dibuix també canviï quan estan atordits (la campana tombada, la flor caiguda), no només el contorn.",
-     "El toc de morts: que la campana s'aixequi i es gronxi mentre corre el compte enrere.",
-     "Geoda: que els cristalls que esclaten (ara taronja, com a totes les zones) tinguin el color de cada zona.",
-     "Geoda: una animació del mirall quan gira cap a tu, en lloc de canviar de costat de cop.",
-     "Geoda: que les bandes d'àgata del terra es vegin una mica més i que les parets tinguin vetes de cristall.",
-     "Mirallera: que les estelles del mirall trencat surtin volant en el moment que es trenca.",
-     "Pactes: una icona pròpia per a cada pacte (ara fan servir les de les portes) i un segell lila al marc de la sala mentre dura.",
-     "Apagallums: una entrada pròpia (la sala s'enfosqueix i s'encén la corona) i que la perxa es mogui quan ofega un fanal.",
-     "El fons: que la sala tingui detalls propis (fanals trencats per terra, cera, cadenes) i que la claror dels fanals faci ombres llargues.",
-     "Còdex: una fitxa gran en tocar un enemic, amb el dibuix a mida gran, la vida i els atacs dibuixats com a la sala.",
-     "Còdex: que la silueta dels enemics no trobats sigui un dibuix a tinta amb un interrogant, i no només una ombra plana.",
-     "Tutorial: un ninot d'entrenament dibuixat expressament per a la primera sala, en comptes de rates, i una mà que ensenyi el gest de tocar la pantalla a la tercera.",
-     "Mode per a daltònics: que els cristalls que esclaten i el foc del terra també canviïn de color, no només els avisos."
-    ]
-   },
-   {
-    "titol": "Quan s'acabi el pla: calabossos, dificultat i un segon mode (encàrrec teu)",
-    "items": [
-     "Calabossos en lloc de zones seguides. Cada calabós té la seva família d'enemics, uns quants pisos i, al fons, un cap final molt més difícil que la resta. El primer calabós és la Cripta d'ara, amb els enemics que ja hi ha.",
-     "Caps finals de debò: uns quants atacs amb avís que s'han d'aprendre, moments curts per pegar-los i fases que canvien el combat.",
-     "Joc força més difícil. Ara és massa fàcil: enemics que pressionin més i menys marge per equivocar-se.",
-     "Un segon mode, diferent del principal: per exemple, sales amb molts més enemics alhora.",
-     "La «fondària» (tornar a baixar amb enemics més forts i més premi) funciona, però no acaba d'encaixar: els calabossos l'han de substituir o absorbir.",
-     "Dificultat, segon pas: la versió 0.022 l'ha pujada amb cops més forts, atacs més amples i reforços. Falten enemics i caps amb comportaments nous, que és on hi ha més marge: els caps encara costen de mitjana entre mig cor i un cor i mig.",
-     "Combats eterns: esquivant sempre es pot allargar una sala tant com es vulgui. Provar una pressió que creixi amb els torns."
-    ]
-   },
-   {
-    "titol": "Millores del personatge que es combinen (encàrrec teu)",
-    "items": [
-     "Repassar totes les millores del personatge, una per una (millores permanents, nivells d'heroi, mestria i relíquies): quines tenen sentit, quines sobren i quines cal canviar.",
-     "Millores que es combinen: quan dues o més arriben a un nivell concret, es fonen en una de més poderosa, amb nom i efecte propis.",
-     "Que el mateix passi en pujar de nivell: si diverses millores de l'heroi coincideixen a un cert nivell, en surt una de combinada.",
-     "Exemple teu: uns orbes que giren al voltant de l'heroi i piquen els enemics quan et quedes quiet, en comptes de quan et mous. Encaixa amb el torn dels enemics: l'heroi quiet també fa mal.",
-     "Primeres parelles a provar: atac i ratxa de rebots (els rebots carreguen els orbes), vida i repòs (curar-se fa un escut), punteria i sort (el primer cop de cada sala és crític).",
-     "Que es vegi abans de comprar: cada millora ha de dir amb quina es combina i a quin nivell, i la combinada ha de tenir el seu dibuix al campament i sobre l'heroi.",
-     "Entra al pla següent com una fase pròpia, juntament amb els calabossos i la dificultat.",
-     "Mesurat a la 0.022: pujar l'atac d'un heroi gairebé no canvia quantes partides guanya; el que pesa és el control (atordir, estirar, aturar-se on vol) i els cors. Les combinades han de donar maneres noves de jugar, no només números."
+     "Què ha quedat fet a la 0.036: tot. Personatges, enemics, caps, objectes, sales, icones, lletra i icona de l’aplicació. A partir d’aquí, millores sobre aquesta base.",
+     "El títol del joc, dibuixat: la flama del fanal dins de la «o».",
+     "Racons de les sales: teranyines, arrels i cadenes que pengen, sense embrutar el terra.",
+     "Caps finals: una animació del canvi de fase (la campana s’esquerda a la vista, la flor s’obre, el forjador s’encén) en lloc de canviar de dibuix de cop.",
+     "Campions: que el dibuix també canviï. Planxes per al blindat, una metxa per a l’explosiu i un rastre per al ràpid.",
+     "El Cremallot: que la cera es vagi fonent al llarg de la partida, com menys vida li queda.",
+     "El Pescallunes: que es vegi el fil de la canya quan fa l’estrebada.",
+     "Un efecte propi per a cada rang de l’habilitat, perquè la Clavada III no es vegi igual que la Clavada II.",
+     "Una insígnia al retrat de l’heroi que canviï amb el nivell, i una altra quan té els tres reptes fets.",
+     "Els herois que no has triat, a l’inici: que facin alguna cosa (seure, dormir, esmolar) en lloc d’estar drets.",
+     "Columnes que s’esquerdin i caiguin quan un enemic gros s’hi estampa. Murs i columnes amb una versió per a cada zona.",
+     "Les sales maleïdes: un to violeta a la llum, perquè es notin abans de mirar els enemics.",
+     "Relíquies llegendàries i maleïdes: un marc dibuixat propi.",
+     "Conjunts: quan se n’activa un, que les seves peces s’il·luminin un moment.",
+     "Tempesta i Eco: un efecte propi a cada cop.",
+     "Mirallera: que les estelles del mirall surtin volant en el moment que es trenca.",
+     "Còdex: una fitxa gran en tocar un enemic, amb el dibuix a mida gran i els atacs dibuixats com a la sala.",
+     "Tutorial: un ninot d’entrenament en lloc de rates, i una mà que ensenyi el gest.",
+     "Mode per a daltònics: que els cristalls que esclaten i el foc del terra també canviïn de color."
     ]
    },
    {
@@ -1497,12 +1540,12 @@
    {
     "titol": "Idees en estudi",
     "items": [
+     "Combats eterns: esquivant sempre es pot allargar una sala tant com es vulgui. Provar una pressió que creixi amb els torns.",
      "Llançament carregat: un cop especial per sala si mantens premut.",
      "Un company que rebota amb tu.",
      "Sales amb vent o corrent que desvien el llançament.",
      "Rècords locals i, més endavant, compartits.",
      "Enemics que aprofitin l'espai de les sales més grans: tiradors de lluny i enemics que persegueixen.",
-     "L'espinós adormit encara té una cara massa dolça: repassar-la quan toqui fer enemics nous.",
      "Comprar una millora directament des del resum de la partida, quan n'hi ha una a l'abast.",
      "Un mapa de la zona amb els camins a la vista, en lloc de triar porta a porta.",
      "Al camí del marcador, una icona petita del tipus de cada sala ja visitada.",
@@ -1561,9 +1604,9 @@
    {
     "titol": "Comentaris teus recollits",
     "items": [
+     "«M’agrada, has millorat moltíssim. Fes-ho amb els enemics que tenim ara i modifica tots els assets del joc… I modifica també el text… I els fondos… No ho deixis tancat: bastant avançat, però que es pot millorar.» Aplicat a la versió 0.036. L’apartat d’art d’aquí sobre continua obert.",
      "«Seguim amb els personatges que hagis creat tu. Millores d’art, el que sigui, però ho fas tu»: descartades les imatges fetes amb ChatGPT. L’art del joc és tot dibuixat aquí.",
      "L'art està bé i a prop del que vols, però ha de tirar cap a les referències: més net. Aplicat a la fase 1.",
-     "El text estava bé. La lletra no es toca.",
      "Personatges una mica més petits i sales una mica més grans. Aplicat a la fase 1.",
      "L'última fase sempre ha de ser aquesta, i el pla es pot editar.",
      "A la web de seguiment sempre s'ha de veure quina fase està en curs. Aplicat.",
@@ -1582,6 +1625,8 @@
    {
     "titol": "Canvis al pla",
     "items": [
+     "0.036: la fase «Personatges nous» s’ha convertit en refer tot l’art del joc, com vas demanar. Els personatges nous passen a tenir fases pròpies: dos seran herois, tres seran caps finals d’un calabós nou i la resta, enemics i trobades.",
+     "0.036: surten d’aquí els encàrrecs que ja estan fets (calabossos, dificultat, segon mode i millores que es combinen: versions 0.025 a 0.034).",
      "0.024: les il·lustracions s'aparten fins que hi siguin totes, com has demanat. Mentrestant es milloren els dibuixos d'ara i el pla continua.",
      "0.023: el pla té set fases noves, fetes amb els teus encàrrecs. La fitxa de botiga passa al final, quan l'art sigui el definitiu.",
      "22 de desembre: pla nou de 15 fases a partir de la versió 0.001.",
@@ -1622,7 +1667,10 @@
     "items": [
      "Canviar la lletra del joc per una de geomètrica.",
      "Història o narrativa: de moment no, fins que diguis el contrari.",
-     "Partida ràpida de cinc minuts."
+     "Partida ràpida de cinc minuts.",
+     "La lletra gòtica de la versió 0.035.",
+     "Les imatges fetes amb ChatGPT.",
+     "Posar al joc personatges copiats d’altres jocs o d’artistes: només serveixen per practicar."
     ]
    }
   ]
