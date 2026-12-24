@@ -29,7 +29,7 @@ export function layout(v) {
 }
 
 // La porta de cada calabós
-const PORTA = { baixada: 'inici_cripta', torre: 'inici_torre', vetlla: 'inici_vetlla', pou: 'inici_pou', mina: 'inici_mina' };
+const PORTA = { baixada: 'inici_cripta', torre: 'inici_torre', vetlla: 'inici_vetlla', pou: 'inici_pou', mina: 'inici_mina', vila: 'inici_vila' };
 // La claror de la porta diu la dificultat triada; a la normal, és la del lloc
 const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
 const claror = (i, level = 0) => DOOR[level] || THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent;

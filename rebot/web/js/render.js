@@ -4,7 +4,7 @@ import { drawSprite, PAL, withAlpha, clearSprites, INK, SPRITES } from './art.js
 import { quanArribi, hiEs } from './imatges.js';
 import { glow, halo, noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT, lookOf } from './data.js';
-import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P, ORB_R } from './sim.js';
+import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, P, ORB_R, ROLL } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN, lenOf } from './run.js';
@@ -675,6 +675,21 @@ function plots(v, ctx, s, time) {
   for (const e of s.enemies) {
     const it = e.intent;
     if (!e.alive || !it || e.stun > 0) continue;
+    // On sortiran les carbasses que sembra l'Espantall
+    for (const [x, y] of it.seeds || []) {
+      const k = 0.5 + 0.5 * Math.sin(time * 5 + x);
+      ctx.save();
+      ctx.strokeStyle = withAlpha('#ffb35a', 0.45 + 0.35 * k);
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([2.4, 2.2]);
+      ctx.lineDashOffset = -time * 4;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 2, 8.5, 6, 0, 0, TAU);
+      ctx.stroke();
+      ctx.globalAlpha = 0.22 + 0.12 * k;
+      drawSprite(ctx, 'carbassa', x, y + 5, { res: v.res, scale: SPR * 0.9 });
+      ctx.restore();
+    }
     if (it.kind === 'raise') {
       const d = ENEMIES[it.what];
       const k = 0.5 + 0.5 * Math.sin(time * 5);
@@ -843,6 +858,7 @@ function bossLine(boss, s) {
   if (boss.open && d.plural) return ['Atordits: reben el doble de mal', PAL.gold];
   if (boss.open) return [d.fem ? 'Atordida: rep el doble de mal' : 'Atordit: rep el doble de mal', PAL.gold];
   if (it.kind === 'knell') return [T('Toc de morts: trenca’l a cops ({n}/{total})', { n: Math.min(it.need, Math.round(boss.mem.got || 0)), total: it.need }), '#ffd9a0'];
+  if (d.straw) return scalding(boss) ? ['Encès: crema. Tira-li una carbassa', '#ff9a5c'] : ['De palla: tira-li una carbassa', '#ffd890'];
   if (spiky(boss)) return ['Tancada: punxa, no la toquis', '#d7efa0'];
   if (scalding(boss)) return ['Roent: si el toques, et cremes', '#ff9a5c'];
   if (d.weights) {
@@ -978,6 +994,7 @@ function zone(ctx, z, time, boil, hot, vis) {
   ctx.restore();
 }
 
+const ROLLING = '#ffb35a'; // el color de les carbasses
 function aimLine(ctx, s, aim, time) {
   const h = s.hero;
   const cx = Math.cos(aim.ang);
@@ -1029,6 +1046,22 @@ function aimLine(ctx, s, aim, time) {
       d += gap;
     }
     acc += L;
+  }
+  // Una carbassa que picarà: cap on sortirà rodolant i on s'aturarà o amb qui toparà
+  for (const r of aim.pv.rolls || []) {
+    const L = Math.hypot(r.x1 - r.x0, r.y1 - r.y0);
+    for (let q = r.r + 2 + ((time * 16) % gap); q < L; q += gap) {
+      const t = q / L;
+      ctx.fillStyle = withAlpha(ROLLING, 0.85 - t * 0.35);
+      ctx.beginPath();
+      ctx.arc(r.x0 + (r.x1 - r.x0) * t, r.y0 + (r.y1 - r.y0) * t, 1.15, 0, TAU);
+      ctx.fill();
+    }
+    ctx.strokeStyle = withAlpha(ROLLING, r.hit ? 0.9 : 0.5);
+    ctx.lineWidth = r.hit ? 0.9 : 0.6;
+    ctx.beginPath();
+    ctx.arc(r.x1, r.y1, r.r, 0, TAU);
+    ctx.stroke();
   }
   // On rebota: una marca a cada punt de contacte
   turns = 0;
@@ -1160,10 +1193,34 @@ function letters(v, ctx, s, time) {
   }
 }
 
+// Una carbassa: dreta quan és quieta, feta una bola quan rodola
+function pumpkin(v, ctx, p, d) {
+  const a = animOf(v, p.id);
+  const sp = Math.hypot(p.vx || 0, p.vy || 0);
+  const going = sp > ROLL.stop;
+  const step = Math.hypot(p.x - (a.px ?? p.x), p.y - (a.py ?? p.y));
+  a.rot = going ? (a.rot || 0) + (step / p.r) * 0.9 * (p.vx >= 0 ? 1 : -1) : 0;
+  a.px = p.x;
+  a.py = p.y;
+  // En aturar-se s'asseu a terra
+  if (a.going && !going) a.sqv = 9;
+  a.going = going;
+  const sq = a.sq * 0.22;
+  if (going) {
+    shadow(ctx, p.x, p.y + p.r * 0.7, p.r, 0.36);
+    drawSprite(ctx, d.ball, p.x, p.y, { res: v.res, scale: SPR, rot: a.rot, sx: 1 + sq, sy: 1 - sq });
+    volume(ctx, p.x, p.y, p.r + 0.6);
+    return;
+  }
+  shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.2, 0.4);
+  drawSprite(ctx, p.worn ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, flip: p.id % 2 === 1 });
+}
+
 const MIRA = new Set(['roca', 'columna', 'runa', 'esquerda', 'cristall', 'drusa', 'bolet_salt', 'gerra']);
 function prop(v, ctx, p) {
   const d = PROPS[p.type];
   if (d.suit) return suit(v, ctx, p, v.clock);
+  if (d.roll) return pumpkin(v, ctx, p, d);
   const a = v.anim.get(p.id);
   if (d.warm) {
     // Claror de la foguera a terra
@@ -1297,7 +1354,9 @@ function enemy(v, ctx, it, time, s, intro) {
   const bright = d.shade && !shaded(s, e) ? (two && two.lit) || d.lit : null;
   // El cucut i la seva casa: un dibuix per quan ha sortit
   const form = two || d;
-  const sprite = e.mem.out && form.out ? form.out : bright ? bright : d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
+  // El Porquet amb l'olla als ulls i l'Espantall sense cap; la Mandràgora, mentre crida
+  const gone = e.open && form.dazed ? form.dazed : e.mem.hoarse && d.cries ? d.cries : null;
+  const sprite = gone ? gone : e.mem.out && form.out ? form.out : bright ? bright : d.spiky && spiky(e) ? d.spiky : two ? (low && two.low ? two.low : up && two.cracked && e.mem.cracks ? two.cracked : two.shut && spiky(e) ? two.shut : two.sprite) : low ? d.low : d.sprite;
   // Amb el mirall alçat mira cap on el té girat, i un arc d'acer a terra ensenya quina part tapa
   const face = up ? (Math.cos(e.mem.mir) < 0 ? -1 : 1) : e.face;
   if (up) mirrorArc(ctx, x, y, e, time);
@@ -1414,6 +1473,41 @@ function enemy(v, ctx, it, time, s, intro) {
     ctx.fillText(e.intent.n, x, top);
     ctx.restore();
   }
+  if (d.ears && e.stun <= 0 && !e.mem.hoarse && e.intent) {
+    // La Mandràgora escolta: els rebots que encara aguanta, entre dues ones. Al límit, un crit d'avís. Ronca, tres punts.
+    const hush = e.intent.kind === 'hush';
+    const left = s.phase === 'flight' ? (e.mem.left ?? d.ears) : d.ears;
+    const top = cap - 1.5;
+    const k = !hush && left === 0 ? 1.25 + 0.2 * Math.sin(time * 14) : 1;
+    const col = hush ? PAL.pale : left === 0 ? ACC.warn.hot : left === 1 ? PAL.emberHot : '#d7e8a0';
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${(hush ? 7 : 9) * k}px "Rebot Tinta", sans-serif`;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = INK;
+    const text = hush ? '...' : left === 0 ? '!' : String(left);
+    ctx.strokeText(text, x, top);
+    ctx.fillStyle = col;
+    ctx.fillText(text, x, top);
+    if (!hush) {
+      for (const [w, c] of [[2, INK], [0.9, col]]) {
+        ctx.strokeStyle = c;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        for (const r of [5.4, 7.8]) {
+          ctx.moveTo(x + Math.cos(-0.5) * r, top + Math.sin(-0.5) * r);
+          ctx.arc(x, top, r, -0.5, 0.5);
+          ctx.moveTo(x + Math.cos(Math.PI - 0.5) * r, top + Math.sin(Math.PI - 0.5) * r);
+          ctx.arc(x, top, r, Math.PI - 0.5, Math.PI + 0.5);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
   if (e.intent && e.intent.kind === 'mend' && e.stun <= 0) {
     // Cura: una creu verda que batega
     const top = cap + 3;
@@ -1525,6 +1619,18 @@ function mirrorArc(ctx, x, y, e, time) {
   ctx.restore();
 }
 
+// Una bola gira, però la llum no: una claror fixa a dalt a la dreta i l'ombra a baix
+function volume(ctx, x, y, R) {
+  const vol = ctx.createRadialGradient(x + 2.6, y - 3, 0.5, x, y, R + 0.2);
+  vol.addColorStop(0, 'rgba(255,248,230,0.26)');
+  vol.addColorStop(0.45, 'rgba(255,248,230,0)');
+  vol.addColorStop(1, 'rgba(10,6,16,0.34)');
+  ctx.fillStyle = vol;
+  ctx.beginPath();
+  ctx.arc(x, y, R, 0, TAU);
+  ctx.fill();
+}
+
 function hero(v, ctx, g, time) {
   const s = g.s;
   const h = s.hero;
@@ -1545,16 +1651,7 @@ function hero(v, ctx, g, time) {
     FX.drawTrail(ctx, g.fx, HEROES[h.type].trail || PAL.spirit);
     shadow(ctx, h.x, h.y + h.r * 0.75, h.r * 0.95, 0.35);
     drawSprite(ctx, d.ball, h.x, h.y, { res: v.res, scale: SPR, rot: v.rot, sx: 1 + a.sq * 0.25, sy: 1 - a.sq * 0.25 });
-    // La bola gira, la llum no: una claror fixa a dalt a la dreta i l'ombra a baix
-    const R = h.bare ? 5.8 : 8;
-    const vol = ctx.createRadialGradient(h.x + 2.6, h.y - 3, 0.5, h.x, h.y, R + 0.2);
-    vol.addColorStop(0, 'rgba(255,248,230,0.26)');
-    vol.addColorStop(0.45, 'rgba(255,248,230,0)');
-    vol.addColorStop(1, 'rgba(10,6,16,0.34)');
-    ctx.fillStyle = vol;
-    ctx.beginPath();
-    ctx.arc(h.x, h.y, R, 0, TAU);
-    ctx.fill();
+    volume(ctx, h.x, h.y, h.bare ? 5.8 : 8);
     return;
   }
   const pull = g.aim ? g.aim.power : 0;

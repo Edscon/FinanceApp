@@ -21,7 +21,7 @@ import { RW, RH, THEMES as SCENES } from './scene.js';
 import * as I18N from './i18n.js';
 import { ALL as TAULES } from './taules.js';
 import { T, tr } from './i18n.js';
-import { setAcc } from './acces.js';
+import { ACC, setAcc } from './acces.js';
 import { hitHome, prepareHome, imatgesInici } from './inici.js';
 
 window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
@@ -692,7 +692,7 @@ function onEvent(ev) {
       } else {
         FX.splat(fx, ev.x, ev.y, 4, 60);
       }
-      const col = ev.open ? PAL.gold : ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.src === 'carta' ? '#ffe2a6' : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
+      const col = ev.open ? PAL.gold : ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.src === 'carta' ? '#ffe2a6' : ev.src === 'carbassa' ? '#ffb35a' : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
       if (ev.dmg > 0) FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45 + (ev.open ? 1.5 : 0));
       break;
     }
@@ -749,10 +749,44 @@ function onEvent(ev) {
         drop(ev.x, ev.y - 6, ev.gold);
         break;
       }
+      if (PROPS[ev.type].roll) {
+        // La carbassa rebenta: polpa, llavors i alguna moneda
+        FX.splat(fx, ev.x, ev.y, 16, 110, null, TAU, '#d9742c', 0.7);
+        FX.chips(fx, ev.x, ev.y - 3, 14, '#e8873a', 130);
+        FX.chips(fx, ev.x, ev.y - 3, 8, '#f3e3b0', 90);
+        FX.shake(fx, 2.4);
+        drop(ev.x, ev.y - 3, ev.gold);
+        v.anim.delete(ev.id);
+        break;
+      }
       FX.chips(fx, ev.x, ev.y - 3, 9, PAL.rust, 90);
       FX.dust(fx, ev.x, ev.y, 5, '#a08070', 30);
       FX.shake(fx, 1);
       drop(ev.x, ev.y - 3, ev.gold);
+      break;
+    case 'roll':
+      FX.dust(fx, ev.x, ev.y + 4, 5, '#8c7a62', 34, ev.ang + Math.PI, 1.4);
+      break;
+    case 'thud':
+      FX.dust(fx, ev.x, ev.y, 3 + Math.round(Math.min(1, ev.v / 300) * 4), '#8c7a62', 24, Math.atan2(ev.ny, ev.nx), 2);
+      animOf(v, ev.id).sqv = 6;
+      if (ev.v > 160) FX.shake(fx, 0.7);
+      break;
+    case 'bowl':
+      // Una carbassa enxampa un enemic
+      FX.burst(fx, ev.x, ev.y, 6 + Math.min(1, ev.v / 300) * 4, '#ffd9a0', Math.atan2(ev.ny, ev.nx) + Math.PI / 2, 0.14);
+      FX.chips(fx, ev.x, ev.y - 2, 7, '#e8873a', 110);
+      FX.shake(fx, 1.8);
+      freeze = Math.max(freeze, 0.04);
+      animOf(v, ev.id).sqv = 9;
+      break;
+    case 'dent':
+      FX.chips(fx, ev.x, ev.y - 3, 5, '#f3e3b0', 70);
+      break;
+    case 'sink':
+      FX.ghost(fx, PROPS[ev.type].sprite, ev.x, ev.y + 4, { kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
+      FX.dust(fx, ev.px, ev.py, 6, '#6f6b78', 26);
+      v.anim.delete(ev.id);
       break;
     case 'crack':
       animOf(v, ev.id).sqv = 7;
@@ -1081,6 +1115,51 @@ function onEvent(ev) {
           for (let d = 16; d < z.len; d += 16) FX.dust(fx, z.x + Math.cos(z.ang) * d, z.y + Math.sin(z.ang) * d, 2, '#6f7a55', 22);
         }
         FX.shake(fx, 3);
+      } else if (ev.kind === 'grab') {
+        // Mandràgora: una arrel que surt de terra
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#c9b27a');
+        FX.dust(fx, z.x, z.y, 10, '#7a6448', 46);
+        FX.chips(fx, z.x, z.y - 2, 7, '#8a6a44', 90);
+        FX.ring(fx, z.x, z.y, 3, z.r, '#e2cf9a', 0.26, 1.6);
+        FX.shake(fx, 1.2);
+      } else if (ev.kind === 'fork') {
+        // L'Espantall clava la forca: tres carrers que s'obren de cop
+        FX.zoneFlash(fx, ev.zones, '#ffb35a');
+        ev.zones.forEach((z, i) =>
+          later(i * 0.03, () => {
+            const [x1, y1] = [z.x + Math.cos(z.ang) * z.len, z.y + Math.sin(z.ang) * z.len];
+            FX.streak(fx, z.x, z.y, x1, y1, '#ffe2ae', 0.18);
+            for (let d = 14; d < z.len; d += 20) FX.dust(fx, z.x + Math.cos(z.ang) * d, z.y + Math.sin(z.ang) * d, 2, '#8c7a62', 26);
+          })
+        );
+        FX.shake(fx, 3);
+        a.sqv = 10;
+      } else if (ev.kind === 'crows') {
+        // Els corbs es deixen caure, cadascun al seu cercle
+        ev.zones.forEach((z, i) =>
+          later(i * 0.05, () => {
+            FX.streak(fx, z.x + (i % 2 ? 26 : -26), z.y - 96, z.x, z.y, '#15131c', 0.2);
+            FX.streak(fx, z.x + (i % 2 ? 22 : -22), z.y - 92, z.x, z.y, '#4a4f63', 0.14);
+            FX.dust(fx, z.x, z.y, 7, '#2a2833', 52);
+            FX.chips(fx, z.x, z.y - 3, 5, '#1c1a24', 90);
+            FX.ring(fx, z.x, z.y, 3, z.r, '#c9d2f0', 0.24, 1.4);
+          })
+        );
+        FX.zoneFlash(fx, ev.zones, '#8a90a8');
+        FX.shake(fx, 2.2);
+      } else if (ev.kind === 'hop') {
+        const z = ev.zones[0];
+        later(0.16, () => {
+          FX.zoneFlash(g.fx, ev.zones);
+          FX.ring(g.fx, z.x, z.y, 6, ev.zones[1].r1, '#ffcf8a', 0.36, 2.4);
+          FX.dust(g.fx, z.x, z.y, 18, '#8c7a62', 80);
+          FX.chips(g.fx, z.x, z.y, 8, '#d8b25e', 120);
+          FX.shake(g.fx, 4.5);
+        });
+      } else if (ev.kind === 'sow') {
+        FX.chips(fx, ev.x, ev.y - 18, 12, '#d8b25e', 110);
+        a.sqv = 11;
       } else if (ev.kind === 'seeds') {
         for (const z of ev.zones) {
           FX.streak(fx, ev.x, ev.y - 20, z.x, z.y, '#b7f26a', 0.22);
@@ -1200,7 +1279,7 @@ function onEvent(ev) {
       animOf(v, ev.id).sqv = -14;
       FX.ring(fx, ev.x, ev.y, r, r + 46, PAL.gold, 0.4, 2.4);
       FX.sparks(fx, ev.x, ev.y - r, 22, PAL.gold, 160);
-      FX.num(fx, ev.x, ev.y - r - 22, { steam: 'Refredat!', gulp: 'Ennuegada!', both: 'Atordits!', break: 'Trencat!' }[ev.why || 'break'], PAL.gold, 10);
+      FX.num(fx, ev.x, ev.y - r - 22, { steam: 'Refredat!', gulp: 'Ennuegada!', both: 'Atordits!', head: 'Sense cap!', break: 'Trencat!' }[ev.why || 'break'], PAL.gold, 10);
       FX.shake(fx, 5);
       freeze = Math.max(freeze, 0.14);
       break;
@@ -1247,6 +1326,9 @@ function onEvent(ev) {
       FX.dust(fx, ev.x, ev.y, 22, '#d6e6ea', 80);
       FX.ring(fx, ev.x, ev.y, 8, ev.r + 14, '#bfe6ee', 0.5, 2.4);
       break;
+    case 'douse':
+      FX.dust(fx, ev.x, ev.y - 3, 9, '#8f8790', 34);
+      break;
     case 'gulp':
       FX.splat(fx, ev.x, ev.y, 9, 60, null, 6.3, '#4d6238');
       break;
@@ -1273,6 +1355,46 @@ function onEvent(ev) {
       });
       break;
     }
+    case 'hop':
+      tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.26, 34);
+      FX.dust(fx, ev.x0, ev.y0 + 4, 9, '#8c7a62', 40);
+      break;
+    case 'clonk': {
+      // El Porquet s'ha estampat i l'olla li ha caigut als ulls
+      const [px, py] = [ev.x + Math.cos(ev.ang) * 8, ev.y + Math.sin(ev.ang) * 8 - 4];
+      later(0.17, () => {
+        FX.sparks(g.fx, px, py, 12, '#ffe2ae', 130, ev.ang + Math.PI, 2.4);
+        FX.ring(g.fx, px, py, 3, 18, '#ffe2ae', 0.24, 1.5);
+        FX.shake(g.fx, 2.4);
+        animOf(v, ev.id).sqv = -12;
+        if (!g.told.clonk) FX.num(g.fx, ev.x, ev.y - 24, 'Encegat!', '#ffd890', 7);
+        g.told.clonk = true;
+      });
+      break;
+    }
+    case 'count':
+      // Ha sentit un rebot
+      FX.ring(fx, ev.x, ev.y - 10, 16, 6, ev.left ? '#d7e8a0' : ACC.warn.hot, 0.22, 1.1);
+      animOf(v, ev.id).sqv = 4 + (3 - ev.left) * 2;
+      break;
+    case 'shriek': {
+      FX.zoneFlash(fx, [{ shape: 'circle', x: ev.x, y: ev.y, r: ev.r }], '#e8f0a8');
+      for (let i = 0; i < 4; i++) later(i * 0.06, () => FX.ring(g.fx, ev.x, ev.y - 6, 5, ev.r * (1 + i * 0.45), i % 2 ? '#d7e8a0' : '#fff6d0', 0.42, 2.2 - i * 0.4));
+      FX.ring(fx, ev.hx, ev.hy, 14, 3, '#fff6d0', 0.26, 1.6);
+      FX.dust(fx, ev.hx, ev.hy, 6, '#8f8b96', 30);
+      FX.shake(fx, 6);
+      freeze = Math.max(freeze, 0.12);
+      animOf(v, ev.id).sqv = 14;
+      if (!g.told.shriek) FX.num(fx, ev.x, ev.y - 30, 'Massa soroll!', '#fff6d0', 8);
+      g.told.shriek = true;
+      break;
+    }
+    case 'sprout':
+      animOf(v, ev.id).sqv = -11;
+      FX.dust(fx, ev.x, ev.y + 3, 8, '#7a6448', 40);
+      FX.chips(fx, ev.x, ev.y, 5, '#8fa35a', 70);
+      FX.ring(fx, ev.x, ev.y, 3, 14, '#ffb35a', 0.28, 1.4);
+      break;
     case 'hazard':
       if (ev.kind === 'aigua') {
         FX.splat(fx, ev.x, ev.y, 14, 90, null, 6.3, '#3f8aa3');

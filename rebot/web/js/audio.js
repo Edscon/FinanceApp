@@ -19,6 +19,7 @@ export const THEMES = {
   campanar: { root: 116.54, bar: 6, scale: [0, 2, 3, 7, 10], chords: [[0, 7, 14, 19], [-2, 5, 10, 17], [3, 10, 15, 22], [-5, 2, 10, 14]], pluck: 0.32, cut: 980, voice: 'bell', motif: [[0, 4], [2, 3], [4, 1], [6, 0]], beat: 'cor', amb: 'altura' },
   fons: { root: 98, bar: 7.6, scale: [0, 1, 5, 7, 8], chords: [[0, 7, 12, 15], [-4, 3, 8, 15], [1, 8, 13, 17], [-2, 5, 10, 13]], pluck: 0.3, cut: 760, voice: 'bell', motif: [[0, 1], [4, 0]], beat: 'pas', amb: 'buit' },
   geoda: { root: 123.47, bar: 6.8, scale: [0, 2, 5, 7, 9], chords: [[0, 7, 14, 17], [-5, 2, 9, 14], [5, 12, 14, 21], [-2, 5, 12, 17]], pluck: 0.36, cut: 1000, voice: 'glass', motif: [[0, 5], [1, 7], [2, 6], [4, 8], [6, 5]], beat: 'arpegi', amb: 'cristalls' },
+  hort: { root: 98, bar: 6, scale: [0, 2, 3, 7, 10], chords: [[0, 7, 15, 19], [-2, 5, 10, 17], [-4, 3, 8, 15], [-5, 2, 7, 14]], pluck: 0.36, cut: 760, voice: 'reed', motif: [[0, 4], [1, 5], [2, 4], [4, 2], [5, 3], [6, 0]], beat: 'pas', amb: 'tardor' },
   brasa: { root: 82.41, bar: 5.6, scale: [0, 3, 5, 7, 10], chords: [[12, 19, 24, 27], [13, 20, 25, 29], [12, 19, 27, 31], [10, 17, 22, 25]], pluck: 0.4, cut: 820, voice: 'pick', motif: [[0, 0], [1, 0], [3, 2], [4, 3], [6, 2]], beat: 'enclusa', amb: 'forja' },
 };
 
@@ -218,6 +219,47 @@ export function createEngine(ctx) {
       noise(t, { type: 'highpass', f: 2200, dur: 0.12, vol: 0.26 });
       tone(t, { type: 'triangle', f: 900, f1: 480, dur: 0.05, vol: 0.1 });
       for (let i = 0; i < 3; i++) tone(t + 0.03 + i * 0.035, { f: 2300 + ((i * 577) % 1400), dur: 0.05, vol: 0.05 });
+    },
+    // Carbassa: un cop buit, més greu com més fort; i com rebenta
+    carbassa: (t, o) => {
+      const k = o.k ?? 0.6;
+      tone(t, { f: 230 - k * 50, f1: 92, dur: 0.13, vol: 0.18 + k * 0.3 });
+      tone(t, { type: 'triangle', f: 410, f1: 240, dur: 0.05, vol: 0.05 + k * 0.08 });
+      noise(t, { type: 'bandpass', f: 620, q: 1.6, dur: 0.05, vol: 0.08 + k * 0.14 });
+    },
+    xof: (t) => {
+      tone(t, { f: 170, f1: 60, dur: 0.16, vol: 0.42 });
+      noise(t, { type: 'bandpass', f: 1300, f1: 380, q: 0.9, dur: 0.2, vol: 0.4 });
+      for (let i = 0; i < 4; i++) noise(t + 0.06 + i * 0.04, { type: 'bandpass', f: 900 + ((i * 431) % 700), q: 3, dur: 0.03, vol: 0.12 });
+    },
+    // El Porquet topa amb la paret i l'olla li cau als ulls
+    olla: (t) => {
+      tone(t, { f: 130, f1: 60, dur: 0.12, vol: 0.36 });
+      for (const [k, amp, d] of [[1, 0.13, 0.5], [2.76, 0.07, 0.3], [5.4, 0.035, 0.18]]) tone(t + 0.02, { f: 610 * k, dur: d, vol: amp, a: 0.002, send: 0.4 });
+      noise(t, { type: 'bandpass', f: 2600, q: 3, dur: 0.05, vol: 0.2 });
+    },
+    // La Mandràgora: compta un rebot (left: els que li queden de paciència) i, quan no en pot més, crida
+    compta: (t, o) => tone(t, { type: 'triangle', f: 520 + (3 - (o.left ?? 2)) * 110, f1: 480 + (3 - (o.left ?? 2)) * 100, dur: 0.09, vol: 0.1, a: 0.006 }),
+    crit: (t) => {
+      for (const [f, d] of [[1040, 0], [1108, 0.012], [1568, 0.02]]) tone(t + d, { type: 'sawtooth', f: f * 0.72, f1: f, dur: 0.5, vol: 0.085, a: 0.03, send: 0.5 });
+      noise(t, { type: 'bandpass', f: 2300, f1: 3400, q: 1.1, dur: 0.5, vol: 0.34, a: 0.03, send: 0.4 });
+      tone(t + 0.42, { type: 'sawtooth', f: 900, f1: 260, dur: 0.3, vol: 0.05 });
+    },
+    // L'Espantall: la forca que xiula, els corbs que es deixen caure i les llavors que broten
+    forca: (t) => {
+      for (let i = 0; i < 3; i++) noise(t + i * 0.03, { type: 'bandpass', f: 900 + i * 500, f1: 3400 + i * 300, q: 2.2, dur: 0.17, vol: 0.26 });
+      tone(t + 0.12, { f: 150, f1: 60, dur: 0.14, vol: 0.34 });
+    },
+    corbs: (t) => {
+      for (let i = 0; i < 4; i++) {
+        const f = 560 + ((i * 97) % 160);
+        tone(t + i * 0.075, { type: 'sawtooth', f, f1: f * 0.7, dur: 0.14, vol: 0.075, a: 0.012, send: 0.3 });
+        noise(t + i * 0.075, { type: 'bandpass', f: 1700, q: 1.6, dur: 0.09, vol: 0.14, a: 0.01 });
+      }
+    },
+    brot: (t) => {
+      noise(t, { f: 420, f1: 160, dur: 0.16, vol: 0.3 });
+      tone(t + 0.04, { f: 170, f1: 330, dur: 0.12, vol: 0.18 });
     },
     boom: (t) => boom(t, 1),
     brake: (t) => {
@@ -671,6 +713,24 @@ export function createEngine(ctx) {
     buit: [
       { every: 3.8, make: (t, R) => noise(t, { type: 'bandpass', f: U(R, 260, 340), f1: U(R, 160, 210), q: 1.6, dur: 4.6, vol: 0.06, a: 1.8, ...amb1 }) },
       { every: 11, make: (t, R) => bell(t, U(R, 180, 210), 0.018, 1.6, ambBus, ambRev) },
+    ],
+    // L'Hort: el vent entre les canyes seques, grills i algun corb lluny
+    tardor: [
+      { every: 3.1, make: (t, R) => {
+        noise(t, { type: 'bandpass', f: U(R, 700, 950), f1: U(R, 420, 600), q: 0.8, dur: 3.4, vol: 0.05, a: 1.3, ...amb1 });
+        for (let k = 0, n = 3 + Math.floor(R() * 4); k < n; k++) noise(t + 0.8 + k * U(R, 0.1, 0.24), { type: 'bandpass', f: U(R, 2600, 3800), q: 2.5, dur: 0.05, vol: 0.022, a: 0.012, ...amb1 });
+      } },
+      { every: 2.6, make: (t, R) => {
+        const f = U(R, 3500, 4100);
+        for (let k = 0; k < 3; k++) noise(t + k * 0.08, { type: 'bandpass', f, q: 11, dur: 0.05, vol: 0.013, a: 0.004, ...amb1 });
+      } },
+      { every: 8.5, make: (t, R) => {
+        const f = U(R, 520, 640);
+        for (let k = 0, n = 2 + Math.floor(R() * 2); k < n; k++) {
+          tone(t + k * 0.34, { type: 'sawtooth', f, f1: f * 0.74, dur: 0.2, vol: 0.011, a: 0.03, send: 1, ...amb1 });
+          noise(t + k * 0.34, { type: 'bandpass', f: f * 2.4, q: 2, dur: 0.18, vol: 0.02, a: 0.03, send: 1, ...amb1 });
+        }
+      } },
     ],
     // La Vetlla: grills, el foc i un mussol lluny
     nit: [

@@ -734,7 +734,8 @@ export function hubRefresh(flash = null) {
   };
   mark();
   c.node.classList.toggle('panell', !!c.tab);
-  const keep = c.list && c.kept === `${c.tab}/${c.sub}` ? c.list.scrollTop : 0;
+  const again = !!c.list && c.kept === `${c.tab}/${c.sub}`;
+  const keep = again ? c.list.scrollTop : 0;
   c.kept = `${c.tab}/${c.sub}`;
   c.mid.textContent = '';
   c.list = null;
@@ -760,6 +761,9 @@ export function hubRefresh(flash = null) {
   }
   c.list = list;
   list.scrollTop = keep;
+  // En obrir una llista, el que hi ha triat s'ha de veure sencer
+  const on = !again && list.querySelector('.carta.triat');
+  if (on) list.scrollTop = Math.max(0, on.offsetTop - (on.offsetParent === list ? 0 : list.offsetTop) + on.offsetHeight + 14 - list.clientHeight);
   if (flash) {
     const hit = [...list.children].find((n) => n.dataset.id === flash) || list.querySelector('.triat');
     if (hit) hit.classList.add('comprat');

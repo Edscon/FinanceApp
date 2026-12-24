@@ -31,6 +31,9 @@ export const P = {
   mud: 6, // quant frena un bassal
 };
 
+// Una carbassa rodolant. hero: velocitat que conserva l'heroi en picar-la; kick: la que se n'endú ella; hitV: a partir de quina fa mal
+export const ROLL = { decel: 120, drag: 0.7, stop: 8, rest: 0.72, hero: 0.9, kick: 1.05, hitV: 60, dmg: 0.8, push: 0.5 };
+
 const hyp = Math.hypot;
 
 export function mult(rebots, extra = 0) {
@@ -186,6 +189,27 @@ function addProp(s, type, x, y) {
   return p;
 }
 
+// Una carbassa que surt de terra
+function sprout(s, type, x, y) {
+  const p = addProp(s, type, x, y);
+  emit(s, { t: 'sprout', id: p.id, type, x, y });
+  return p;
+}
+
+// Qui envesteix aparta les carbasses de la seva franja: surten de costat, cap on li queden
+function plough(s, z, r) {
+  const cx = Math.cos(z.ang);
+  const cy = Math.sin(z.ang);
+  for (const p of s.props) {
+    if (!p.alive || !PROPS[p.type].roll) continue;
+    const t = (p.x - z.x) * cx + (p.y - z.y) * cy;
+    const off = (p.y - z.y) * cx - (p.x - z.x) * cy;
+    if (t < 0 || t > z.len + r + p.r || Math.abs(off) > r + p.r) continue;
+    const side = off < 0 ? -1 : 1;
+    shove(s, p, cx * 130 - cy * side * 190, cy * 130 + cx * side * 190);
+  }
+}
+
 // Un objecte que cau a la sala a mig combat
 function dropProp(s, type, x, y) {
   const p = addProp(s, type, x, y);
@@ -210,6 +234,8 @@ export function launch(s, ang, power) {
   s.carry = 0;
   s.stats.shots++;
   s.phase = 'flight';
+  // La Mandràgora comença a comptar
+  for (const e of s.enemies) if (ENEMIES[e.type].ears) e.mem.left = e.intent && e.intent.kind === 'hush' ? null : ENEMIES[e.type].ears;
   emit(s, { t: 'launch', power: p, ang });
   return true;
 }
@@ -326,6 +352,19 @@ export function skill(s, tx, ty) {
       n++;
       if (k.yank) hurt(s, e, Math.max(1, Math.round(h.atk * s.mods.atkMul * k.yank)), 'estrebada', dx / d, dy / d);
       if (k.stun && e.alive && e.mass < P.stunMass) e.stun = Math.max(e.stun, k.stun);
+    }
+  }
+  if (kind === 'estrebada') {
+    // Les carbasses del voltant també hi van (o en fugen)
+    const R = k.pullR || HEROES[h.type].pullR;
+    const F = k.pull || HEROES[h.type].pull;
+    for (const p of s.props) {
+      const m = PROPS[p.type].roll;
+      const d = hyp(h.x - p.x, h.y - p.y);
+      if (!m || !p.alive || d > R + p.r || d < 1) continue;
+      const way = alt ? (Math.max(0, R - d) + alt.push) * F : Math.max(0, d - p.r - h.r) * F;
+      const v = ((Math.sqrt(2 * ROLL.decel * way) + ROLL.drag * way) / Math.max(1, m)) * (alt ? -1 : 1);
+      shove(s, p, ((h.x - p.x) / d) * v, ((h.y - p.y) / d) * v);
     }
   }
   s.shot.uses = (s.shot.uses || 0) + 1;
@@ -482,7 +521,11 @@ function post(s, dt) {
       const d = PROPS[p.type];
       if (d.breakable) smash(s, p);
       else if (d.boom) boom(s, p);
-      else if (d.solid && m.st === 'out') hit = p;
+      else if (d.roll) {
+        // Una carbassa no para la carta: l'empeny i segueix
+        if (m.nudged !== p.id) shove(s, p, m.vx * 0.4, m.vy * 0.4);
+        m.nudged = p.id;
+      } else if (d.solid && m.st === 'out') hit = p;
     }
     if (m.st !== 'out') continue;
     if (m.alt) {
@@ -921,6 +964,16 @@ function burst(s, x, y, r, dmg, what, stun = 0) {
     hurt(s, e, dmg, what, -nx, -ny);
     if (stun && e.alive && e.mass < P.stunMass) e.stun = Math.max(e.stun, stun);
   }
+  if (push) blow(s, x, y, r, push);
+}
+
+// Una ona o un esclat fa rodolar les carbasses del voltant
+function blow(s, x, y, r, push) {
+  for (const p of s.props) {
+    const m = PROPS[p.type].roll;
+    const d = hyp(p.x - x, p.y - y);
+    if (m && p.alive && d <= r + p.r) shove(s, p, (((p.x - x) / (d || 1)) * push) / m, (((p.y - y) / (d || 1)) * push) / m);
+  }
 }
 
 function kill(s, e, src) {
@@ -989,6 +1042,7 @@ function boom(s, p) {
       hurt(s, e, Math.round(b.dmg * s.mods.boom), 'boom', -nx, -ny);
     }
   }
+  blow(s, p.x, p.y, b.r, b.push);
   for (const q of s.props) {
     if (!q.alive || q === p) continue;
     if (hyp(q.x - p.x, q.y - p.y) > b.r + q.r) continue;
@@ -1035,6 +1089,7 @@ function stepFlight(s, dt) {
   const h = s.hero;
   const sh = s.shot;
   sh.t += dt;
+  if (sh.halt) h.vx = h.vy = 0; // l'ha aturat un crit
   for (let i = s.timers.length - 1; i >= 0; i--) {
     if (s.timers[i].t > s.time) continue;
     const tm = s.timers.splice(i, 1)[0];
@@ -1078,6 +1133,7 @@ function stepFlight(s, dt) {
     for (const p of s.props) {
       if (!p.alive) continue;
       const d = PROPS[p.type];
+      if (d.roll) continue; // les carbasses també es mouen: vegeu `rollers`
       if (d.suit) rewear(s, p);
       else if (d.solid) {
         const c = hitProp(h, p, P.wallRest);
@@ -1090,12 +1146,7 @@ function stepFlight(s, dt) {
           boom(s, p);
         } else {
           if (c.v > 20) rebound(s, h.x - c.nx * h.r, h.y - c.ny * h.r, c, p.type, p.id);
-          if (d.hits && c.v > 20) {
-            // Paret esquerdada: cada cop de l'heroi l'obre una mica més
-            p.hp = (p.hp || d.hits) - 1;
-            if (p.hp <= 0) smash(s, p);
-            else emit(s, { t: 'crack', id: p.id, x: p.x, y: p.y, left: p.hp });
-          }
+          if (d.hits && c.v > 20) crack(s, p);
           if (d.bump && c.v > 20) bump(s, h, p, c, d.bump);
           // Fanal: tocar-lo l'encén (o el torna a carregar)
           if (d.lamp && c.v > 20) kindle(s, p);
@@ -1162,6 +1213,7 @@ function stepFlight(s, dt) {
     for (const p of s.props) {
       if (!p.alive) continue;
       const d = PROPS[p.type];
+      if (d.roll) continue;
       if (d.solid) {
         const c = hitProp(e, p, P.eRest);
         if (c && c.v > P.bonkV) {
@@ -1181,6 +1233,8 @@ function stepFlight(s, dt) {
     }
   }
   if (moving) enemyPairs(s);
+  if (rollers(s, dt)) moving = true;
+  if (s.phase !== 'flight') return;
 
   if (hyp(h.vx, h.vy) < P.stopV && !moving && !s.timers.length) {
     // Les flames del Cremallot esclaten d'una en una abans que s'acabi el llançament; com més rebots, més fort
@@ -1198,6 +1252,195 @@ function stepFlight(s, dt) {
   }
 }
 
+// Paret esquerdada: cada cop l'obre una mica més
+function crack(s, p) {
+  p.hp = (p.hp || PROPS[p.type].hits) - 1;
+  if (p.hp <= 0) smash(s, p);
+  else emit(s, { t: 'crack', id: p.id, x: p.x, y: p.y, left: p.hp });
+}
+
+// ---------- Carbasses ----------
+// Una carbassa (`roll` a la fitxa) és una bola més de la sala: es posa a rodolar quan algú la pica o l'empeny, rebota a les
+// parets, trenca les gerres i fa mal als enemics que troba. Cada xoc contra un enemic la desgasta i, a l'últim, es trenca.
+
+const speedOf = (p) => hyp(p.vx || 0, p.vy || 0);
+
+// Li dona aquesta empenta (si ja rodola, s'hi suma)
+function shove(s, p, vx, vy) {
+  const was = speedOf(p);
+  p.vx = (p.vx || 0) + vx;
+  p.vy = (p.vy || 0) + vy;
+  const v = speedOf(p);
+  const top = P.v0 * 1.05;
+  if (v > top) {
+    p.vx *= top / v;
+    p.vy *= top / v;
+  }
+  if (was < ROLL.stop && v >= ROLL.stop) emit(s, { t: 'roll', id: p.id, x: p.x, y: p.y, ang: Math.atan2(p.vy, p.vx), v });
+}
+
+// Un xoc contra un enemic la fa malbé
+function wearOut(s, p) {
+  p.worn = (p.worn || 0) + 1;
+  if (p.worn >= PROPS[p.type].wear) smash(s, p);
+  else emit(s, { t: 'dent', id: p.id, x: p.x, y: p.y, left: PROPS[p.type].wear - p.worn });
+}
+
+// L'heroi i una carbassa: ell hi rebota com contra un enemic i ella surt empesa en línia recta, com una bola de billar
+function putt(s, h, p) {
+  const dx = h.x - p.x;
+  const dy = h.y - p.y;
+  const R = h.r + p.r;
+  const d = hyp(dx, dy) || 0.001;
+  if (d >= R) return;
+  const nx = dx / d;
+  const ny = dy / d;
+  const vn = h.vx * nx + h.vy * ny;
+  const pn = (p.vx || 0) * nx + (p.vy || 0) * ny;
+  const v = pn - vn; // a quina velocitat s'acosten
+  if (vn < -1 && v > 0) {
+    h.x = p.x + nx * R;
+    h.y = p.y + ny * R;
+    h.vx -= (1 + ROLL.hero) * vn * nx;
+    h.vy -= (1 + ROLL.hero) * vn * ny;
+    // Se'n va amb la velocitat del cop, en la direcció que uneix els dos centres
+    const want = Math.max(-pn, -vn * ROLL.kick);
+    shove(s, p, -nx * (want + pn), -ny * (want + pn));
+    if (v > 20 && s.phase === 'flight') rebound(s, h.x - nx * h.r, h.y - ny * h.r, { v, nx, ny }, p.type, p.id);
+    return;
+  }
+  // L'heroi és quiet o se'n va: és ella qui hi rebota
+  p.x = h.x - nx * R;
+  p.y = h.y - ny * R;
+  if (v > 0) {
+    p.vx -= (1 + ROLL.rest) * v * nx;
+    p.vy -= (1 + ROLL.rest) * v * ny;
+  }
+}
+
+// Una carbassa i un enemic
+function bowl(s, p, e) {
+  const dx = e.x - p.x;
+  const dy = e.y - p.y;
+  const R = p.r + e.r;
+  const d = hyp(dx, dy) || 0.001;
+  if (d >= R) return;
+  const nx = dx / d; // de la carbassa cap a l'enemic
+  const ny = dy / d;
+  const pn = (p.vx || 0) * nx + (p.vy || 0) * ny;
+  const en = e.vx * nx + e.vy * ny;
+  const v = pn - en;
+  p.x = e.x - nx * R;
+  p.y = e.y - ny * R;
+  if (v <= 1) return;
+  const m = PROPS[p.type].roll;
+  const flight = s.phase === 'flight';
+  const solid = ENEMIES[e.type].rooted || !flight; // fora del vol ningú no es mou
+  if (pn > ROLL.hitV && s.time - (p.hitAt || -9) > 0.1) {
+    p.hitAt = s.time;
+    const n = flight && s.shot ? s.shot.rebots : 0;
+    emit(s, { t: 'bowl', id: p.id, to: e.id, x: p.x + nx * p.r, y: p.y + ny * p.r, nx, ny, v });
+    hurt(s, e, Math.max(1, Math.round(s.hero.atk * s.mods.atkMul * mult(n, s.mods.comboStep) * ROLL.dmg)), p.type, -nx, -ny);
+    wearOut(s, p);
+    if (!e.alive) {
+      // El tomba i segueix, com una bola de bitlles
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+      return;
+    }
+  } else if (!solid && -en > P.bonkV) {
+    bonk(s, e, nx, ny, p.type);
+    if (p.alive) wearOut(s, p);
+    if (!e.alive) return;
+  }
+  const im = 1 / m;
+  const ie = solid ? 0 : 1 / e.mass;
+  const j = ((1 + ROLL.push) * v) / (im + ie);
+  if (p.alive) {
+    p.vx -= j * im * nx;
+    p.vy -= j * im * ny;
+  }
+  e.vx += j * ie * nx;
+  e.vy += j * ie * ny;
+}
+
+// Fa rodolar les carbasses. Diu si encara se'n mou cap
+function rollers(s, dt) {
+  let any = false;
+  const h = s.hero;
+  for (const p of s.props) {
+    const d = PROPS[p.type];
+    if (!d.roll || !p.alive) continue;
+    if (p.vx || p.vy) {
+      if (slow(p, ROLL.decel * (inMud(s, p.x, p.y) ? 3 : 1), ROLL.drag, dt) < ROLL.stop) p.vx = p.vy = 0;
+      else {
+        any = true;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        wheel(s, p, dt);
+        const w = walls(p, ROLL.rest);
+        if (w && w.v > 45) emit(s, { t: 'thud', id: p.id, x: p.x - w.nx * p.r, y: p.y - w.ny * p.r, nx: w.nx, ny: w.ny, v: w.v });
+        for (const q of s.props) {
+          if (q === p || !q.alive) continue;
+          const o = PROPS[q.type];
+          if (o.roll) {
+            // Dues carbasses: s'intercanvien la velocitat
+            const gap = hyp(p.x - q.x, p.y - q.y) || 0.001;
+            if (gap >= p.r + q.r) continue;
+            const nx = (p.x - q.x) / gap;
+            const ny = (p.y - q.y) / gap;
+            p.x = q.x + nx * (p.r + q.r);
+            p.y = q.y + ny * (p.r + q.r);
+            const v = (p.vx - (q.vx || 0)) * nx + (p.vy - (q.vy || 0)) * ny;
+            if (v >= 0) continue;
+            const k = v * 0.92;
+            p.vx -= k * nx;
+            p.vy -= k * ny;
+            shove(s, q, k * nx, k * ny);
+            if (-v > 45) emit(s, { t: 'thud', id: q.id, x: q.x + nx * q.r, y: q.y + ny * q.r, nx, ny, v: -v });
+          } else if (o.solid) {
+            const c = hitProp(p, q, ROLL.rest);
+            if (!c || c.v < 45) continue;
+            if (o.boom) boom(s, q);
+            else if (o.hits) crack(s, q);
+            else emit(s, { t: 'thud', id: p.id, x: p.x - c.nx * p.r, y: p.y - c.ny * p.r, nx: c.nx, ny: c.ny, v: c.v });
+          } else if (o.breakable && hyp(p.x - q.x, p.y - q.y) < p.r + q.r) smash(s, q);
+        }
+        const pit = s.pits.find((o) => inPit(o, p.x, p.y, 0.85));
+        if (pit) {
+          p.alive = false;
+          emit(s, { t: 'sink', id: p.id, type: p.type, x: p.x, y: p.y, px: pit.x, py: pit.y });
+          continue;
+        }
+      }
+    }
+    for (const e of s.enemies) if (e.alive && p.alive) bowl(s, p, e);
+    if (p.alive && h.hp > 0) putt(s, h, p);
+    if (s.phase === 'dead') return false;
+  }
+  return any;
+}
+
+// On anirà a parar una carbassa picada en aquesta direcció: fins que s'atura, topa amb la paret o troba un enemic
+function rollPath(s, p, nx, ny, v) {
+  const a = ROLL.decel;
+  const k = ROLL.drag;
+  let len = v / k - (a / (k * k)) * Math.log(1 + (k * v) / a);
+  if (nx) len = Math.min(len, ((nx > 0 ? RW - p.r : p.r) - p.x) / nx);
+  if (ny) len = Math.min(len, ((ny > 0 ? RH - p.r : p.r) - p.y) / ny);
+  let hit = 0;
+  for (const e of s.enemies) {
+    if (!e.alive) continue;
+    const t = (e.x - p.x) * nx + (e.y - p.y) * ny;
+    const off = Math.abs((e.x - p.x) * ny - (e.y - p.y) * nx);
+    const R = e.r + p.r;
+    if (t <= 0 || off >= R) continue;
+    const at = t - Math.sqrt(R * R - off * off);
+    if (at < len) [len, hit] = [Math.max(0, at), e.id];
+  }
+  return { x0: p.x, y0: p.y, x1: p.x + nx * len, y1: p.y + ny * len, id: p.id, r: p.r, hit };
+}
+
 // Bolet saltador: torna el cop amb més força
 function bump(s, b, p, c, kick) {
   const sp = hyp(b.vx, b.vy);
@@ -1209,11 +1452,42 @@ function bump(s, b, p, c, kick) {
   emit(s, { t: 'bump', id: p.id, x: p.x, y: p.y, nx: c.nx, ny: c.ny });
 }
 
-function addRebot(s) {
+// Sent un rebot més. `who`: l'enemic que l'ha rebut, si n'hi ha (si és ella, el cop la fa callar)
+function listen(s, who) {
+  if (s.shot.free || s.shot.halt) return;
+  for (const e of s.enemies.slice()) {
+    if (!e.alive || e === who || e.mem.left == null || e.stun > 0) continue;
+    if (e.mem.left > 0) {
+      e.mem.left--;
+      emit(s, { t: 'count', id: e.id, x: e.x, y: e.y, left: e.mem.left });
+    } else shriek(s, e);
+  }
+}
+
+// El crit de la Mandràgora: atura l'heroi en sec, sigui on sigui, i fa mal a tothom que té a prop, enemics inclosos
+function shriek(s, e) {
+  const h = s.hero;
+  const c = ENEMIES[e.type].cry;
+  e.mem.left = null;
+  e.mem.hoarse = true;
+  e.intent = { kind: 'rest' };
+  s.shot.halt = true;
+  s.shot.used = true;
+  h.vx = h.vy = 0;
+  emit(s, { t: 'shriek', id: e.id, x: e.x, y: e.y, r: c.r, hx: h.x, hy: h.y });
+  for (const o of s.enemies.slice()) {
+    const d = hyp(o.x - e.x, o.y - e.y) || 1;
+    if (o !== e && o.alive && d < c.r + o.r) hurt(s, o, Math.max(1, Math.round(c.dmg * s.scale)), 'crit', (e.x - o.x) / d, (e.y - o.y) / d);
+  }
+  if (hyp(h.x - e.x, h.y - e.y) < c.r) damageHero(s, Math.max(1, s.hit.all), e.type, e);
+}
+
+function addRebot(s, who = null) {
   const sh = s.shot;
   sh.rebots++;
   if (sh.rebots > s.stats.best) s.stats.best = sh.rebots;
   if (s.mods.comet > 0 && sh.rebots % s.mods.comet === 0) burst(s, s.hero.x, s.hero.y, 30, s.mods.cometDmg, 'cometa');
+  listen(s, who);
 }
 
 function rebound(s, x, y, c, what, id = 0) {
@@ -1284,7 +1558,7 @@ function contacts(s, sp) {
         }
         sh.hits++;
         s.stats.hits++;
-        addRebot(s);
+        addRebot(s, e);
         // Roent: el cop entra, però l'heroi es crema (un cop per llançament)
         const hot = scalding(e) && e.scald !== s.stats.shots;
         if (hot) e.scald = s.stats.shots;
@@ -1519,6 +1793,7 @@ function sweep(s) {
 function stepEnemy(s, dt) {
   const ep = s.ep;
   ep.t += dt;
+  const rolling = rollers(s, dt); // les que algú ha empès en atacar
   if (ep.stage === 0) {
     while (ep.i < ep.acts.length && ep.acts[ep.i].t <= ep.t) {
       const e = s.enemies.find((q) => q.id === ep.acts[ep.i].id);
@@ -1526,12 +1801,12 @@ function stepEnemy(s, dt) {
       if (e && e.alive) resolve(s, e);
       if (s.phase !== 'enemy') return;
     }
-    if (ep.i >= ep.acts.length && ep.t >= ep.end) {
+    if (ep.i >= ep.acts.length && ep.t >= ep.end && !rolling) {
       ep.stage = 1;
       ep.t = 0;
       moves(s);
     }
-  } else if (ep.t >= 0.34) {
+  } else if (ep.t >= 0.34 && !rolling) {
     soak(s);
     // Si li han tombat l'armadura, la torna a portar
     if (s.hero.bare && !suitOf(s)) wear(s, 'cau');
@@ -1699,7 +1974,7 @@ function spot(s, e, tx, ty) {
   return null;
 }
 
-const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, stagger, smash, prop: dropProp, RW, RH };
+const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, stagger, smash, blow, plough, sprout, prop: dropProp, RW, RH };
 
 // ---------- Bucle ----------
 
@@ -1739,6 +2014,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
   let stopped = false;
   let heat = false; // ha tocat el foc pel camí?
   const kindled = []; // fanals que aquest llançament encendrà pel camí
+  const rolls = []; // carbasses que picarà, i cap on aniran
   for (let i = 0; i < 1400; i++) {
     const sp = slow(b, P.decel * s.mods.decel * (inMud(s, b.x, b.y) ? P.mud : 1), P.drag, DT);
     if (sp < P.stopV) {
@@ -1768,8 +2044,10 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       if (!q.alive) continue;
       const d = PROPS[q.type];
       if (!d.solid || d.suit) continue;
-      const c = hitProp(b, q, P.wallRest);
+      if (d.roll && rolls.some((o) => o.id === q.id)) continue; // ja no hi serà
+      const c = hitProp(b, q, d.roll ? ROLL.hero : P.wallRest);
       if (!c) continue;
+      if (d.roll && c.v > 1) rolls.push(rollPath(s, q, -c.nx, -c.ny, c.v * ROLL.kick));
       if (d.boom) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r };
       else if (d.thorn && !s.cleared) hit = { x: b.x, y: b.y, prop: q.id, tx: q.x, ty: q.y, tr: q.r, bad: true };
       else {
@@ -1805,5 +2083,5 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
     if (hit || len > maxLen || bounces > maxBounces) break;
   }
   pts.push([b.x, b.y]);
-  return { pts, hit, stopped, bounces };
+  return { pts, hit, stopped, bounces, rolls };
 }

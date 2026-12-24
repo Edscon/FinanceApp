@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.037';
+export const VERSION = '0.038';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -177,7 +177,15 @@ export const ENEMIES = {
 
   cucut_gros: { name: 'Cucut de torre', sprite: 'cucut', out: 'cucut_fora', scale: 1.5, r: 10, mass: 4, hp: 115, gold: [7, 10], ai: 'cucut', shut: 0.35, elite: true, glow: '#ffcf6b' },
 
+  // La Vila Buida
+  // dazed: dibuix de quan és obert. ears: rebots que aguanta la Mandràgora abans de cridar; cry: fins on arriba el crit i el mal que fa
+  porquet: { name: 'Porquet', sprite: 'porquet', dazed: 'porquet_cec', r: 7.5, mass: 1.5, hp: 30, gold: [2, 3], ai: 'porquet' },
+  mandragora: { name: 'Mandràgora', sprite: 'mandragora', cries: 'mandragora_crida', r: 6.5, mass: 60, hp: 26, gold: [3, 4], ai: 'mandragora', rooted: true, ears: 3, cry: { r: 62, dmg: 14 } },
+  porquet_gros: { name: 'Verro', sprite: 'porquet', dazed: 'porquet_cec', scale: 1.45, r: 11, mass: 4, hp: 115, gold: [7, 10], ai: 'porquet', elite: true },
+
   // Caps finals
+  // straw: el cos és de palla. Mentre no li fan saltar el cap amb una carbassa, només rep `shut` del mal
+  espantall: { name: 'L’Espantall', sprite: 'espantall', dazed: 'espantall_caigut', r: 13, mass: 6, hp: 92, gold: [22, 28], ai: 'espantall', entry: 'brota', elite: true, sparks: 12, shut: 0.35, straw: true, phase2: { name: 'L’Espantall Encès', sprite: 'espantall2', dazed: 'espantall2_caigut', adds: ['porquet', 1] } },
   cucut_rei: { name: 'El Cucut Major', sprite: 'cucut_rei', out: 'cucut_rei_fora', r: 13, mass: 6, hp: 125, gold: [18, 24], ai: 'cucut_rei', entry: 'cau', elite: true, sparks: 10, shut: 0.45, glow: '#ffcf6b', phase2: { name: 'El Cucut Desbocat', sprite: 'cucut_rei2', out: 'cucut_rei2_fora', adds: ['cucut', 2] } },
   // weights: contrapesos que cal tocar per aturar-lo. Mentre en queda cap d'alçat, només rep `shut` del mal
   rellotger: { name: 'El Gran Rellotge', sprite: 'rellotger', r: 15, mass: 60, hp: 95, gold: [26, 32], ai: 'rellotger', entry: 'brota', elite: true, sparks: 16, rooted: true, shut: 0.35, weights: true, glow: '#ffcf6b', phase2: { name: 'El Gran Rellotge Boig', sprite: 'rellotger2', adds: ['corda', 1] } },
@@ -236,6 +244,8 @@ export const PROPS = {
   armadura: { sprite: 'armadura', r: 6.3, solid: true, suit: true },
   // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i espurnes
   esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
+  // Carbassa: l'heroi la pica i surt rodolant contra qui trobi (vegeu `rollers` a sim.js). roll: què pesa; wear: xocs que aguanta
+  carbassa: { sprite: 'carbassa', worn: 'carbassa_tocada', ball: 'carbassa_bola', r: 7.5, solid: true, roll: 0.9, wear: 3, gold: [1, 3] },
   // El foc de la Vetlla: qui el toca s'escalfa i, en aquell llançament, pica més fort (vegeu HEAT a sim.js)
   foc_viu: { sprite: 'foguera', r: 8, solid: true, warm: true, heat: true, bump: 110 },
 };
@@ -291,4 +301,8 @@ export const TIPS = {
   campio: 'Els campions porten un tret i deixen més or',
   esquerda: 'Una paret esquerdada amaga un tresor: pica-hi dos cops',
   altar: 'Neteja la sala: després, l’altar et canvia vida per una relíquia',
+  carbassa: 'Pica una carbassa: rodola i fa mal a qui troba',
+  porquet: 'Aparta’t del Porquet: si topa amb la paret, l’olla li tapa els ulls',
+  mandragora: 'Si rebotes més de tres cops, la Mandràgora crida i caus en sec',
+  espantall: 'Fes-li saltar el cap amb una carbassa',
 };

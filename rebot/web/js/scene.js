@@ -22,6 +22,7 @@ export const THEMES = {
   // La Vetlla: un prat de nit, amb el foc al mig
   vetlla: { name: 'La Vetlla', out: '#070a0c', mist: '#8fb4cf', accent: '#ffb35a', grass: true, peces: { sala: 'vetlla', porta: 'vetlla', llum: 'calid', paret: ['escut', 'pell'], terra: ['petjades', 'manta'], dalt: [], roca: 'roca_vetlla' } },
   mina: { name: 'La Mina', out: '#0a0807', mist: '#d0b48c', accent: '#ff8fe0', peces: { sala: 'mina', porta: 'mina', llum: 'oli', paret: ['vena', 'penjador'], terra: ['pic'], dalt: ['gerra'], roca: 'roca_mina' } },
+  hort: { name: 'Hort', out: '#0c0908', mist: '#d8a878', accent: '#ffb45a', peces: { sala: 'hort', porta: 'hort', llum: 'nap', paret: ['dalla', 'forcs', 'canyes'], terra: ['rasclet', 'tardor'], dalt: ['corb'], roca: 'roca_hort' } },
   // El Pou només en té la porta: les sales són trossos dels altres llocs
   pou: { name: 'El Pou', out: '#08070b', mist: '#a68fd8', accent: '#c79bff', peces: { sala: 'cripta', porta: 'pou', llum: 'fred', paret: [], terra: [], dalt: [], roca: 'roca' } },
   fons: { name: 'El fons', out: '#050509', mist: '#8fa6d8', accent: '#8fb4ff', peces: { sala: 'fons', porta: 'fons', llum: 'fred', paret: ['fanals', 'gravat'], terra: ['vidres', 'grillo', 'cera_f'], dalt: [], roca: 'roca' } },

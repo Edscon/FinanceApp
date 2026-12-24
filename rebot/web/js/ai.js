@@ -339,6 +339,40 @@ function away(e, s, api, near, flee, stroll) {
   }
   return null;
 }
+// La forca de l'Espantall: tres carrers paral·lels cap a l'heroi, amb `gap` entre un i l'altre
+function lanes(e, api, ang, gap, hw) {
+  return [-1, 0, 1].map((k) => {
+    const x = -Math.sin(ang) * gap * k;
+    const y = Math.cos(ang) * gap * k;
+    return { ...band(ang, clamp(wallDist(clamp(e.x + x, 1, api.RW - 1), clamp(e.y + y, 1, api.RH - 1), ang, api) - 1, 20, 400), hw), x, y };
+  });
+}
+// Els corbs: un cercle sobre l'heroi i la resta al voltant, sense trepitjar-se
+function crows(s, api, n) {
+  const h = s.hero;
+  const out = [{ shape: 'circle', x: h.x, y: h.y, r: 15 }];
+  for (let i = 0; i < 40 && out.length < n; i++) {
+    const a = api.rand(s) * TAU;
+    const d = 32 + api.rand(s) * 58;
+    const x = clamp(h.x + Math.cos(a) * d, 14, api.RW - 14);
+    const y = clamp(h.y + Math.sin(a) * d, 14, api.RH - 14);
+    if (out.every((z) => hyp(z.x - x, z.y - y) > 30)) out.push({ shape: 'circle', x, y, r: 14 });
+  }
+  return out;
+}
+// On sortiran les carbasses noves: llocs lliures, ni a tocar de l'heroi ni enganxats a l'Espantall
+function seeds(e, s, api, n) {
+  const h = s.hero;
+  const out = [];
+  for (let i = 0; i < 60 && out.length < n; i++) {
+    const x = Math.round(20 + api.rand(s) * (api.RW - 40));
+    const y = Math.round(34 + api.rand(s) * (api.RH - 74));
+    if (hyp(x - h.x, y - h.y) < 34 || hyp(x - e.x, y - e.y) < e.r + 22 || out.some((p) => hyp(p[0] - x, p[1] - y) < 40)) continue;
+    if (api.free(s, { r: 9 }, x, y)) out.push([x, y]);
+  }
+  return out;
+}
+
 // Teranyines: mida, i quantes n'hi pot haver alhora a la sala
 const WEB_R = 14;
 const WEBS = 4;
@@ -499,6 +533,109 @@ export const AI = {
     strike(e, s, api) {
       const h = s.hero;
       api.hazard(s, { kind: 'foc', shape: 'circle', x: h.x, y: h.y, r: 15, turns: 4, dmg: 1 });
+    },
+  },
+
+  // ---------- La Vila Buida ----------
+
+  // Porquet: envesteix amb l'ast de rostir fins a la paret i aparta les carbasses que troba. Si no t'enxampa, hi topa i l'olla
+  // li cau als ulls: passa el torn següent obert. Després fa un mos i recula per agafar embranzida.
+  porquet: {
+    move(e, s, api) {
+      const k = e.intent.kind;
+      if (e.mem.blind || k === 'charge') return null;
+      return k === 'open' ? approach(e, s, api, 26, 0.4) : away(e, s, api, 70, 30, 18);
+    },
+    plan(e, s, api) {
+      if (e.mem.blind) {
+        e.mem.blind = false;
+        return open();
+      }
+      e.mem.k = (e.mem.k || 0) + 1;
+      const big = e.r > 9;
+      return e.mem.k % 2 ? ram(e, s, api, big ? 10 : 7.5, 400, big ? 2 : 1) : bite(big ? 28 : 20);
+    },
+    strike(e, s, api, hit, zones) {
+      if (e.intent.kind !== 'charge') return;
+      api.plough(s, zones[0], e.r);
+      dash(e, s, api);
+      if (hit) return;
+      e.mem.blind = true;
+      api.emit(s, { t: 'clonk', id: e.id, x: e.x, y: e.y, ang: zones[0].ang });
+    },
+  },
+
+  // Mandràgora: arrelada. Mentre té veu compta els rebots de cada llançament i, si passen dels que aguanta, crida: vegeu
+  // `shriek` a sim.js. Un torn sí i un no, treu una arrel sota els teus peus.
+  mandragora: {
+    plan(e, s) {
+      if (e.mem.hoarse) {
+        e.mem.hoarse = false;
+        e.mem.k = 0;
+        return { kind: 'hush' };
+      }
+      e.mem.k = (e.mem.k || 0) + 1;
+      if (e.mem.k % 2) return { kind: 'hark' };
+      return { kind: 'grab', dmg: 1, zones: [{ shape: 'circle', x: s.hero.x, y: s.hero.y, r: 15 }] };
+    },
+    // Un cop la fa callar: torna a comptar des de zero
+    hurt(e, s, api, src) {
+      if (src === 'hero' && e.mem.left != null) e.mem.left = ENEMIES[e.type].ears;
+    },
+  },
+
+  // Espantall: el cos és de palla i els cops gairebé no hi entren. Una carbassa que li rodoli a sobre li fa saltar el cap: queda
+  // obert fins que s'acaba el torn següent. Forca de tres carrers, corbs que cauen en cercles, un salt amb ona i sembra carbasses.
+  // Segona fase (encès): qui el toca es crema; els carrers i el salt deixen foc, i sembra mentre els corbs cauen.
+  espantall: {
+    plan(e, s, api) {
+      const h = s.hero;
+      const two = e.phase === 2;
+      if (dazed(e)) {
+        e.mem.hot = false;
+        e.mem.tired = true;
+        return open();
+      }
+      e.mem.tired = false;
+      e.mem.hot = two;
+      e.mem.k = (e.mem.k || 0) + 1;
+      const few = s.props.filter((p) => p.alive && p.type === 'carbassa').length;
+      // Amb quatre carbasses a la sala ja no en sembra més: torna a la forca
+      const k = e.mem.k % 4 || (few > 3 ? 1 : 0);
+      const ang = Math.atan2(h.y - e.y, h.x - e.x);
+      if (k === 1) return { kind: 'fork', dmg: two ? 2 : 1, zones: lanes(e, api, ang, two ? 24 : 22, two ? 6 : 5.5) };
+      if (k === 2) {
+        const zones = crows(s, api, two ? 5 : 4);
+        return two && few < 4 ? { kind: 'crows', dmg: 1, zones, seeds: seeds(e, s, api, few < 2 ? 2 : 1) } : { kind: 'crows', dmg: 1, zones };
+      }
+      if (k === 3) {
+        const x = clamp(h.x, e.r + 2, api.RW - e.r - 2);
+        const y = clamp(h.y, e.r + 2, api.RH - e.r - 2);
+        return { kind: 'hop', dmg: 2, x, y, zones: [{ shape: 'circle', x, y, r: 24 }, { shape: 'ring', x, y, r0: 46, r1: two ? 74 : 64 }] };
+      }
+      return { kind: 'sow', act: true, seeds: seeds(e, s, api, Math.min(3, 4 - few)) };
+    },
+    strike(e, s, api, hit, zones) {
+      const it = e.intent;
+      for (const p of it.seeds || []) if (api.free(s, { r: 7.5 }, p[0], p[1])) api.sprout(s, 'carbassa', p[0], p[1]);
+      if (it.kind === 'hop') {
+        const p = api.spot(s, e, it.x, it.y);
+        const [x0, y0] = [e.x, e.y];
+        if (p) [e.x, e.y] = p;
+        api.emit(s, { t: 'hop', id: e.id, x0, y0, x1: e.x, y1: e.y });
+        api.blow(s, e.x, e.y, 60, 230);
+      }
+      if (e.phase !== 2) return;
+      // Encès: per on passa la forca, i al voltant d'on cau, hi queda foc
+      if (it.kind === 'fork') for (const z of zones) fire(s, api, z.x + Math.cos(z.ang) * z.len * (0.35 + api.rand(s) * 0.5), z.y + Math.sin(z.ang) * z.len * (0.35 + api.rand(s) * 0.5), 12, 2);
+      if (it.kind === 'hop') for (const a of [0.5, 2.6, 4.7]) fire(s, api, e.x + Math.cos(a) * 30, e.y + Math.sin(a) * 30, 11, 2);
+    },
+    hurt(e, s, api, src) {
+      if (src !== 'carbassa' || e.open || e.ward) return;
+      api.stagger(s, e, 'head');
+      // Sense cap, el foc que ha deixat s'apaga
+      for (const z of s.hazards) if (z.kind === 'foc') api.emit(s, { t: 'douse', x: z.x, y: z.y, r: z.r });
+      s.hazards = s.hazards.filter((z) => z.kind !== 'foc');
     },
   },
 

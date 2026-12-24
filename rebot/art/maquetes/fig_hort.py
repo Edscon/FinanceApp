@@ -95,9 +95,17 @@ def panotxa(g, P, d, l=4.2, col='#d99a34', sd=1):
     P = np.asarray(P, float); d = np.asarray(d, float); d /= np.linalg.norm(d); B = base(d, (0, 0, 1)); g.posa(g.nom('b_'), ovoide(P + d * l * 0.5, (1.15, l * 0.52, 1.15), B), col, w=0.55, res=0.12, brill=0.2, pell=lambda V, N: (lambda L: hexa(col) * (0.72 + 0.42 * np.clip(np.sin(L[:, 1] * 5.4) * 0.5 + 0.5, 0, 1) * np.clip(np.sin(np.arctan2(L[:, 0], L[:, 2]) * 9) * 0.5 + 0.8, 0, 1))[:, None])((V - P) @ B))
     for k in range(3): a = k * 2.1 + sd; o = B @ A(np.sin(a), 0, np.cos(a)); fulla(g, g.nom('f_'), [P + d * 0.2, P + o * 1.5 - d * 0.8, P + o * 2.6 - d * 2.6], 0.75, ('#c9ad72', '#a98c54')[k % 2], np.cross(d, o), nervi=0.12, w=0.42)
 
+def corb(g, p, B, NE='#4a4658', ala='#5b566e'):
+    """Un corb arraulit, que mira de reüll."""
+    p = np.asarray(p, float); q_ = lambda *v: p + B @ A(*v)
+    g.posa('ccos', U(ovoide(q_(0, 3.0, 0.1), (1.75, 2.3, 1.9), B @ rot((1, 0, 0), 24)), ovoide(q_(0, 5.3, 1.1), (1.4, 1.35, 1.45), B), k=1.1), NE, w=0.9, res=0.12); g.posa('cbec', U(con(q_(0, 5.35, 2.0), q_(0, 4.85, 4.7), 0.66, 0.12), k=0.1), '#4a4346', w=0.75, res=0.08, brill=0.3); g.raya([q_(0.45, 5.15, 2.4), q_(0.2, 4.95, 3.8)], 0.22, marge=0.5)
+    for s in (-1, 1):
+        g.posa('cala%d' % s, placa([(-0.9, 1.7), (0.5, 2.0), (1.15, 0.8), (0.9, -1.0), (0.1, -3.2), (-0.4, -1.8), (-1.0, -2.4), (-1.1, -0.6)], 0.25, q_(1.55 * s, 3.2, -0.3), B @ rot((0, 1, 0), 90) @ rot((0, 0, 1), -20), r=0.08, suau=True), ala, w=0.7, res=0.1); g.posa('cull%d' % s, esfera(q_(1.02 * s, 5.65, 1.85), 0.34), '#ffd27a', w=0.35, emet=1, res=0.05); g.posa('cnin%d' % s, esfera(q_(1.12 * s, 5.65, 2.12), 0.15), '#141016', w=0, emet=1, res=0.04); g.posa('cpot%d' % s, con(q_(0.55 * s, 1.4, 0.3), q_(0.55 * s, 0.1, 0.5), 0.2, 0.2), '#6b5a48', w=0.4, res=0.08)
+    g.posa('ccua', placa([(-0.8, 0), (0.8, 0), (1.1, -3.4), (0.3, -2.9), (0, -3.8), (-0.4, -2.9), (-1.1, -3.3)], 0.2, q_(0, 2.0, -1.5), B @ rot((1, 0, 0), 28), r=0.05), NE, w=0.75, res=0.1)
+
 def porta():
     """Dos pals, una teuladeta de palla i panotxes que ningú no ha entrat."""
-    g = Peca(PAL['hort'], 12, U=56, alt=56, y0=46); R = g.rg; dins(g, '#2f251c', '#070504')
+    g = Peca(PAL['hort'], 12, U=56, alt=56, y0=46); R = g.rg; dins(g, '#2f251c', '#070504'); de_cara = Peca.CAP < 40
     def pal(a, b, r, sd, w=0.85):
         a, b = A(*a), A(*b); d = (b - a) / np.linalg.norm(b - a); c1, c2 = mescla('#7d5f43', '#6a4f38', R.random()), '#46331f'; g.paret(cares(rugos(con(a, b, r, r * 0.92), 0.16, 1.3, sd), 1.6, 0.12, sd, bloc=True), c1, w=w, res=0.22, pell=taques(c1, c2, 1.7, 0.16, sd, 0.14, tuple(0.5 + 3.0 * np.abs(d)))); X = base(d, (0, 0.3, 1))
         for i in range(3): u = R.uniform(-0.6, 0.6); k0 = R.uniform(0.08, 0.5); L = np.linalg.norm(b - a); g.raya([a + d * L * (k0 + t * 0.4) + X @ A(np.sin(u + 0.1 * np.sin(t * 6)), 0, np.cos(u)) * r * 0.985 for t in np.linspace(0, 1, 9)], 0.28, marge=1.0)
@@ -106,6 +114,16 @@ def porta():
         for k, y in enumerate((3.4, 7.0, 10.6, 14.2)): g.posa(g.nom('v_'), tubm(np.array([(12.0 * q + (4.8 * t) * q, y + 0.5 * np.sin(t * 6 + k), (1.7 if (k % 2) else 0.2) + 1.2 * np.sin(t * 3.1)) for t in np.linspace(-0.05, 1.12, 14)]), 0.72, 8), ('#8a6c49', '#72573a')[k % 2], w=0.5)   # vímets
         [g.paret(cares(rugos(ovoide(((12.4 + dx) * q, 0.9, z), (r, r * 0.8, r)), 0.12, 1.4, int(9 + dx)), 1.8, 0.35, int(8 + dx)), '#7b7066', w=0.7, res=0.2) for dx, z, r in ((-0.6, 4.0, 1.8), (2.6, 4.0, 2.1), (5.2, 3.0, 1.6))]
     pal((-18.6, 25.2, 2.2), (18.4, 25.9, 2.2), 1.9, 21)
+    if de_cara:   # a la pantalla d'inici: la palla més fina, un nap encès penjat i un corb al carener
+        P_ = ('#a98a4a', '#8d6f35', '#bfa05e', '#735a30')
+        for f, (y0, y1, z0, z1, n, w_) in enumerate(((21.4, 26.4, 7.4, 3.0, 96, 36), (24.0, 28.8, 5.4, 1.0, 88, 34), (26.4, 31.0, 3.2, -1.6, 80, 32))):
+            for i in range(n):
+                x = (i / (n - 1) - 0.5) * w_ + R.uniform(-0.3, 0.3); cau = 0.9 * np.sin(x * 0.21 + f) ; o = R.uniform(-1.5, 1.3) + cau; a, b = A(x + R.uniform(-0.8, 0.8), y0 + o, z0 + R.uniform(-0.6, 0.7)), A(x * 0.97, y1, z1); c = P_[int(R.integers(4))]; r_ = R.uniform(0.34, 0.52); g.posa(g.nom('t_'), tubm(corba([b, (a + b) / 2 + A(R.uniform(-0.3, 0.3), 0.4, 0.5), a], pas=5), np.interp(np.linspace(0, 1, 11), [0, 0.6, 1], [r_, r_, 0.08]), 6), c, w=0.36, pell=lambda V, N, c=c, i=i, y0=y0, y1=y1: hexa(c) * ((0.80 + 0.34 * st(-0.2, 0.3, soroll3(V * (2.2, 0.3, 1.0), i))) * (0.62 + 0.38 * st(y1, y0 + 1.5, V[:, 1])))[:, None])
+        g.posa('car', rugos(tub([(-17.0, 30.9, -1.0), (-6, 31.7, -1.0), (6, 31.2, -1.0), (16.8, 31.6, -1.0)], (1.25, 1.5, 1.5, 1.25)), 0.2, 1.4, 3), '#8d6f35', w=0.8, res=0.24, pell=taques('#9c7c40', '#6b5129', 1.4, 0.16, 6, 0.14, (3, 0.5, 0.5))); [corda(g, g.nom('c_'), np.array([(x + 0.3 * np.sin(t), 31.3 + 1.75 * np.cos(t), -1.0 + 1.75 * np.sin(t)) for t in np.linspace(-1.2, 3.2, 20)]), 0.42, '#5d4629', w=0.4) for x in (-13.6, -4.6, 4.8, 13.2)]
+        corb(g, A(9.0, 32.5, -0.8), rot((0, 1, 0), -38))
+        c = A(-12.2, 13.4, 6.6); T0 = A(-12.2, 23.4, 5.6); nap(g, c, 0.86, fi=True); [g.posa(g.nom('c_'), tubm(corba([c + A(2.7 * e, 1.5, 0), c + A(1.9 * e, 4.0, 0), c + A(0, 5.9, -0.2)], pas=6), 0.2, 6), FE, w=0.42, brill=0.3) for e in (-1, 1)]; cadena(g, 'cad', [c + A(0, 5.9, -0.2), T0], FE, 1.5, w=0.5); g.fanal(c + A(0, 0, 6), '#ff9a3a', 0.42, 10); g.glow(c + A(0, -0.4, 2), 7, '#ff9a3a', 0.30)
+        for k in range(3): panotxa(g, (13.9 + 0.8 * (k % 2 * 2 - 1) * 0.8, 21.4 - 3.0 * k, 4.6), (0.35 * (k % 2 * 2 - 1), -1, 0.1), 4.0, ('#c98d34', '#a8552c', '#c99a44')[k], k + 1)
+        return g
     P_ = ('#c4a052', '#a78338', '#d9ba6e', '#8a6c34')   # teulada: manats de palla, de baix a dalt
     for f, (y0, y1, z0, z1, n) in enumerate(((22.6, 31.2, 7.6, 2.8, 58), (27.2, 35.4, 5.2, 0.4, 52), (31.6, 38.6, 2.8, -2.0, 46))):
         for i in range(n):
@@ -115,13 +133,13 @@ def porta():
         for k in range(n): panotxa(g, (x + 0.8 * (k % 2 * 2 - 1) * 0.8, 23.0 - 3.2 * k, 4.4), (0.35 * (k % 2 * 2 - 1), -1, 0.1), 4.4, ('#d99a34', '#c4622c', '#e0b04a')[k % 3], k + 1)
     return g
 
-def nap(g, o, k=1.0, cara=True):
+def nap(g, o, k=1.0, cara=True, fi=False):
     """Un nap buidat amb una cara a cops de ganivet i un ble encès a dins."""
-    o = np.asarray(o, float); q = lambda *v: o + A(*v) * k; C1, C2 = '#d8c6ae', '#8c4a68'; perf = [(0, -4.6), (0.5, -4.5), (1.3, -3.7), (3.0, -2.4), (3.9, -0.4), (3.8, 1.3), (2.9, 2.6), (1.4, 3.1), (0, 3.1)]; cos = torn([(r * k, y * k) for r, y in perf], o, ang=lambda a, r, y: 1 + 0.03 * np.sin(5 * a + 1))
+    o = np.asarray(o, float); q = lambda *v: o + A(*v) * k; C1, C2 = '#d8c6ae', '#8c4a68'; perf = [(0, -4.6), (0.5, -4.5), (1.3, -3.7), (3.0, -2.4), (3.9, -0.4), (3.8, 1.3), (2.9, 2.6), (1.4, 3.1), (0, 3.1)]; cos = torn([(r * k, y * k) for r, y in perf], o, suau=fi, ang=lambda a, r, y: 1 + 0.03 * np.sin(5 * a + 1))
     F = []
     if cara: F = [placa([(-0.95, -0.55), (0.95, -0.15), (0.75, 0.75), (-0.5, 0.75)][::1] if e > 0 else [(-0.95, -0.15), (0.95, -0.55), (0.5, 0.75), (-0.75, 0.75)], 3.4 * k, q(1.55 * e, 0.75, 3.0), np.eye(3) * 1.0, r=0.05) for e in (-1, 1)] + [placa([(-2.2, 0.35), (-1.5, -0.5), (-0.9, 0.0), (-0.3, -0.75), (0.35, -0.05), (0.95, -0.7), (1.5, -0.1), (2.2, 0.35), (1.3, 0.1), (0.5, 0.45), (-0.4, 0.15), (-1.2, 0.5)], 3.4 * k, q(0, -1.35, 3.0), np.eye(3), r=0.05)]
     pe = lambda V, N: hexa(C1) + (hexa(C2) - hexa(C1)) * st(0.0, 1.4, (V[:, 1] - o[1]) / k + 0.5 * soroll3(V * 0.9, 4))[:, None]
-    g.posa(g.nom('n_'), rugos(treu(cos, *F), 0.05, 1.2, 3) if F else rugos(cos, 0.05, 1.2, 3), C1, w=0.72, res=0.12, pell=pe); g.posa(g.nom('n_'), ovoide(q(0, -0.4, 1.3), (3.0 * k, 2.4 * k, 1.9 * k)), '#ffb23a', w=0, emet=1, res=0.2, pell=lambda V, N: hexa('#ff8a22') + (hexa('#ffe9a0') - hexa('#ff8a22')) * st(3.0, 0.2, np.hypot(V[:, 0] - o[0], V[:, 1] - o[1] + 0.6) / k)[:, None])
+    g.posa(g.nom('n_'), rugos(treu(cos, *F), 0.05, 1.2, 3) if F else rugos(cos, 0.05, 1.2, 3), C1, w=0.72, res=0.07 if fi else 0.12, pell=pe); g.posa(g.nom('n_'), ovoide(q(0, -0.4, 1.3), (3.0 * k, 2.4 * k, 1.9 * k)), '#ffb23a', w=0, emet=1, res=0.2, pell=lambda V, N: hexa('#ff8a22') + (hexa('#ffe9a0') - hexa('#ff8a22')) * st(3.0, 0.2, np.hypot(V[:, 0] - o[0], V[:, 1] - o[1] + 0.6) / k)[:, None])
     [g.posa(g.nom('n_'), tubm(corba([q(0.3 * a, 2.9, 0), q(0.9 * a, 4.2, 0.2 * b), q(1.9 * a, 5.2 - 0.4 * abs(a), 0.5 * b)], pas=5), np.linspace(0.42, 0.16, 11) * k, 6), ('#7f8f4a', '#66753a')[i % 2], w=0.45) for i, (a, b) in enumerate(((-1, 1), (0.1, -1), (1, 1)))]; g.posa(g.nom('n_'), tubm(corba([q(0, -4.5, 0), q(0.3, -5.6, 0.2), q(-0.2, -6.5, 0.1)], pas=5), np.linspace(0.36, 0.08, 11) * k, 6), C1, w=0.45)
 
 def llum(costat=False):

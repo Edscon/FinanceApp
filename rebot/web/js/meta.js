@@ -1,6 +1,6 @@
 // meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
-import { DUNGEONS, NIGHT, WELL_MAX, MAX_LEVEL, levelAt, DEEP_LEVEL, isMine, stretches } from './run.js';
+import { DUNGEONS, beforeOf, nextOf, NIGHT, WELL_MAX, MAX_LEVEL, levelAt, DEEP_LEVEL, isMine, stretches } from './run.js';
 import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
 import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
@@ -189,7 +189,7 @@ export const affordable = (save) =>
 // Calabossos: cada un s'obre en vèncer l'anterior, i cada dificultat, en vèncer-lo en l'anterior
 export const wonAt = (save, i) => save.won[DUNGEONS[i].id] || 0;
 // La Vetlla i el Pou són modes a part: s'obren en passar unes quantes sales seguides en una partida (`at`), i no van a la cua dels calabossos
-export const isOpen = (save, i) => (DUNGEONS[i].at ? save.stats.deepest >= DUNGEONS[i].at || save.stats.wins > 0 : i === 0 || wonAt(save, i - 1) > 0);
+export const isOpen = (save, i) => (DUNGEONS[i].at ? save.stats.deepest >= DUNGEONS[i].at || save.stats.wins > 0 : i === 0 || wonAt(save, beforeOf(i)) > 0);
 export const openIds = (save) => DUNGEONS.filter((d, i) => isOpen(save, i)).map((d) => d.id);
 // Tram del Pou des d'on comença la partida (0 = des de dalt): l'últim que s'ha superat, si s'ha triat així
 export const wellFrom = (save) => (save.pouAvall && save.rec.pou > 1 ? save.rec.pou - 1 : 0);
@@ -209,8 +209,8 @@ export function opens(save, run) {
   const i = run.dungeon || 0;
   const lv = run.level || 0;
   if (!run.won || DUNGEONS[i].at || wonAt(save, i) > lv) return null;
-  const next = DUNGEONS[i + 1];
-  const out = { next: (!wonAt(save, i) && next && !next.at && next) || null, level: lv < MAX_LEVEL ? lv + 1 : 0 };
+  const next = DUNGEONS[nextOf(i)];
+  const out = { next: (!wonAt(save, i) && next) || null, level: lv < MAX_LEVEL ? lv + 1 : 0 };
   return out.next || out.level ? out : null;
 }
 // Què canvia en una dificultat d'un calabós, per explicar-ho a la llista de mapes

@@ -75,12 +75,21 @@ export const BESTIARI = [
     ],
   },
   {
+    zone: 'La Vila Buida',
+    list: [
+      ['porquet', 'Envesteix fins a la paret. Si hi topa sense enxampar-te, l’olla li tapa els ulls i rep el doble de mal.'],
+      ['mandragora', 'Compta els teus rebots: al quart, crida, t’atura en sec i fa mal a tothom que té a prop.'],
+      ['porquet_gros', 'Un porquet enorme: envesteix més ample i treu un cor.'],
+      ['espantall', 'És de palla i els cops gairebé no hi entren: una carbassa li fa saltar el cap. Encès, crema qui el toca.'],
+    ],
+  },
+  {
     zone: 'El fons',
     list: [['apagallums', 'A les fosques gairebé no rep mal: encén un fanal i pica’l a la claror.']],
   },
 ];
 export const BEAST_IDS = BESTIARI.flatMap((z) => z.list.map((e) => e[0]));
-const BOSSES = ['campana', 'flor', 'forjador', 'mirallera', 'cucut_rei', 'rellotger', 'bessons'];
+const BOSSES = ['campana', 'flor', 'forjador', 'mirallera', 'cucut_rei', 'rellotger', 'bessons', 'espantall'];
 
 const empty = () => ({ e: {}, r: {} });
 const dexOf = (save) => save.dex || empty();
@@ -148,6 +157,7 @@ export const FITES = [
   { id: 'victoria5', name: 'Camí après', desc: 'Acaba 5 partides.', goal: 5, prize: 40, of: stat('wins') },
   { id: 'victoria15', name: 'Com a casa', desc: 'Acaba 15 partides.', goal: 15, prize: 80, of: stat('wins') },
   { id: 'torre', name: 'Fora d’hora', desc: 'Venç la Torre del Rellotge.', goal: 1, prize: 60, of: (save) => Math.min(1, wins(save, 'torre')) },
+  { id: 'vila', name: 'Fora de temporada', desc: 'Venç la Vila Buida.', goal: 1, prize: 70, of: (save) => Math.min(1, wins(save, 'vila')) },
   { id: 'fosc1', name: 'Més avall', desc: 'Venç un calabós a Infern.', goal: 1, prize: 60, of: beat(2) },
   { id: 'fosc', name: 'Fins on s’acaba', desc: 'Venç tots els calabossos a Infern.', goal: PLACES.length, prize: 100, of: beat(2) },
   { id: 'abisme1', name: 'Res a perdre', desc: 'Venç un calabós a Abisme.', goal: 1, prize: 120, of: beat(3) },

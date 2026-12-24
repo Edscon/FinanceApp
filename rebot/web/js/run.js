@@ -59,6 +59,7 @@ export const ZONES = [
 // Cada calabós té les seves zones, amb els enemics, les trampes i els caps que li toquen. S'obren vencent l'anterior.
 //   base: quantes zones «ja portes» en començar-lo (més enemics i més campions des de la primera sala)
 //   sparks: espurnes de més que dona. deep: a Infern i a Abisme, darrere de l'últim cap encara hi ha el fons (vegeu DEEP)
+//   after: el calabós que s'ha de vèncer per obrir-lo, si no és el de sobre a la llista
 export const DUNGEONS = [
   { id: 'baixada', name: 'La Baixada', to: 'la Baixada', theme: 'cripta', desc: 'Quatre zones cap avall: Cripta, Pantà, Brasa i Geoda.', base: 0, sparks: 0, deep: true, zones: ZONES },
   {
@@ -86,8 +87,18 @@ export const DUNGEONS = [
     // La Mina: tres sales curtes, amb una norma que canvia cada dia (vegeu NORMES), i un premi que es tria abans d'entrar
     id: 'mina', name: 'La Mina', to: 'la Mina', theme: 'mina', desc: 'Tres sales, una norma diferent cada dia i un premi per triar.', base: 1, sparks: 0, mine: true, at: 6, len: 3, zones: [],
   },
+  {
+    // El tercer calabós. Va al final de la llista perquè les partides desades diuen el calabós pel número
+    id: 'vila', name: 'La Vila Buida', to: 'la Vila Buida', theme: 'hort', desc: 'Els horts d’un poble on ja no hi viu ningú.', base: 2, sparks: 0.75, after: 'torre',
+    zones: [
+      { id: 'hort', name: 'Hort', warn: 'Les carbasses rodolen: fes-les servir', to: 'a l’Hort', theme: 'hort', hp: 2, pool: [['porquet', 2.4, 1, 3], ['rata', 1.6, 1], ['cargol', 1.6, 1, 2], ['mandragora', 1.3, 2, 1], ['ratpenat', 1.2, 2, 2], ['espinos', 1.2, 2, 2]], squads: [['porquet', 'mandragora'], ['cargol', 'mandragora', 'porquet'], ['espinos', 'porquet']], elite: 'porquet_gros', boss: 'espantall', bossAt: [RW / 2, 58], adds: 'rata', hit: { all: 1, big: 2, wide: 1.12, pace: 1.25 }, feat: { carbasses: [2, 4], spikes: [0, 1] } },
+    ],
+  },
 ];
 export const dungeonOf = (run) => DUNGEONS[run.dungeon || 0] || DUNGEONS[0];
+// El calabós que obre aquest, i el que s'obre en vèncer aquest (-1 si cap). Els modes a part no hi compten.
+export const beforeOf = (i) => (DUNGEONS[i].after ? DUNGEONS.findIndex((d) => d.id === DUNGEONS[i].after) : i - 1);
+export const nextOf = (i) => DUNGEONS.findIndex((d, j) => j > 0 && !d.at && beforeOf(j) === i);
 
 // ---------- El Pou ----------
 // Els trams surten de les zones de tots els calabossos. El primer és sempre la Cripta; després, cada volta les barreja totes.
@@ -250,6 +261,7 @@ const FIXED = {
   rellotger: [['pes', 26, 62], ['pes', RW - 26, 178]],
   bessons: [['bronze', RW / 2, 52]],
   forjador: [['bota', 30, 96], ['bota', RW - 30, 96], ['bota', RW / 2, 172]],
+  espantall: [['carbassa', 44, 132], ['carbassa', RW - 44, 132], ['carbassa', RW / 2, 186]],
 };
 export const DEEP = { name: 'El fons', theme: 'fons', boss: 'apagallums', lamps: [[38, 118], [RW - 38, 118], [RW / 2, 196]] };
 export const hasDeep = (run) => run.level >= DEEP_LEVEL && !!dungeonOf(run).deep;

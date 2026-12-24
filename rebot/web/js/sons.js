@@ -2,7 +2,7 @@
 import * as A from './audio.js';
 import { ENEMIES } from './data.js';
 
-const STRIKE = { snuff: 'slam', cuckoo: 'bite', beak: 'beam', hands: 'beam', swing: 'toll', midnight: 'toll', rewind: 'summon', eclipse: 'toll', gloom: 'slam', glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
+const STRIKE = { grab: 'roots', fork: 'forca', crows: 'corbs', hop: 'slam', sow: 'seeds', hush: 'soft', snuff: 'slam', cuckoo: 'bite', beak: 'beam', hands: 'beam', swing: 'toll', midnight: 'toll', rewind: 'summon', eclipse: 'toll', gloom: 'slam', glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
 
 export function onEvent(ev, s) {
   switch (ev.t) {
@@ -13,6 +13,7 @@ export function onEvent(ev, s) {
     case 'bounce':
       // Com més fort pica, més so
       A.play('bounce', { n: ev.n, k: Math.min(1, (ev.v ?? 200) / 300) });
+      if (ev.what === 'carbassa') A.play('carbassa', { k: Math.min(1, (ev.v ?? 200) / 300) });
       // La ratxa se sent: un toc quan arriba a 4, 8 i 12 rebots
       if (ev.n === 4 || ev.n === 8 || ev.n === 12) A.play('streak', { k: ev.n / 4 });
       break;
@@ -42,7 +43,33 @@ export function onEvent(ev, s) {
       A.play('fall');
       break;
     case 'smash':
-      A.play('smash');
+      A.play(ev.type === 'carbassa' ? 'xof' : 'smash');
+      break;
+    // Les carbasses: topen amb una paret, enxampen algú o cauen a un forat
+    case 'thud':
+      A.play('carbassa', { k: Math.min(1, ev.v / 300) * 0.6 }, 0.05);
+      break;
+    case 'bowl':
+      A.play('carbassa', { k: 1 });
+      A.buzz(24);
+      break;
+    case 'sink':
+      A.play('fall');
+      break;
+    // L'Hort: el Porquet s'estampa, la Mandràgora compta i crida, i les carbasses que broten
+    case 'clonk':
+      A.play('olla');
+      A.buzz(30);
+      break;
+    case 'count':
+      A.play('compta', { left: ev.left }, 0.02);
+      break;
+    case 'shriek':
+      A.play('crit');
+      A.buzz([50, 20, 90]);
+      break;
+    case 'sprout':
+      A.play('brot', {}, 0.05);
       break;
     case 'boom':
       A.play('boom');

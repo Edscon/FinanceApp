@@ -14,6 +14,8 @@ export function score(c, hp0) {
   // Contra un enemic que viu a les fosques, val la pena deixar un fanal encès, i més si ell queda dins la claror
   const dark = c.enemies.find((e) => e.alive && ENEMIES[e.type].shade);
   if (dark) v += (lamps(c).length ? 14 : 0) + (shaded(c, dark) ? 0 : 10);
+  // Un cap de palla decapitat rep el doble tot el llançament següent: val la pena tirar-li carbasses
+  if (c.enemies.some((e) => e.alive && e.open && ENEMIES[e.type].straw)) v += 40;
   return v;
 }
 

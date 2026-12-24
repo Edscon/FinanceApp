@@ -53,7 +53,16 @@ export function shoot(s, R, skill, steady = false) {
     const m = { ang: R() * Math.PI * 2, p: 0.45 + R() * 0.55, taps: [] };
     // Si a la sala hi ha fanals o contrapesos, un de cada tres intents hi apunta de dret, com faria qui els vol tocar
     const lamps = s.props.filter((p) => p.alive && (PROPS[p.type].lamp || (PROPS[p.type].weight && !p.down)));
-    if (lamps.length && i % 3 === 0) {
+    // Contra un cap de palla, un de cada tres intents envia una carbassa cap a ell: la pica pel costat contrari
+    const straw = s.enemies.find((e) => e.alive && !e.open && ENEMIES[e.type].straw);
+    const balls = straw ? s.props.filter((p) => p.alive && PROPS[p.type].roll) : [];
+    if (balls.length && i % 3 === 0) {
+      const b = balls[Math.floor(R() * balls.length)];
+      const d = Math.hypot(straw.x - b.x, straw.y - b.y) || 1;
+      const off = PROPS[b.type].r + s.hero.r;
+      m.ang = Math.atan2(b.y - ((straw.y - b.y) / d) * off - s.hero.y, b.x - ((straw.x - b.x) / d) * off - s.hero.x) + (R() - 0.5) * 0.06;
+      m.p = 0.8 + R() * 0.2;
+    } else if (lamps.length && i % 3 === 0) {
       const l = lamps[Math.floor(R() * lamps.length)];
       m.ang = Math.atan2(l.y - s.hero.y, l.x - s.hero.x) + (R() - 0.5) * 0.12;
       m.p = 0.3 + R() * 0.5;

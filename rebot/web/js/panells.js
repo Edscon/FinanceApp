@@ -3,7 +3,7 @@
 import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR_LINE } from './ui.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
-import { DUNGEONS, LEVELS, NIGHT, normaOf } from './run.js';
+import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -46,7 +46,7 @@ function places(c, mode) {
     const art = el('canvas', 'vista');
     paintCard(art, i, !open);
     const tx = el('div', 'tx');
-    tx.append(el('div', 'nom', d.name), el('div', 'desc', !open ? (d.vigil ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : d.mine ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : d.well ? 'Tancat. Venç dos caps en una partida per obrir-lo.' : T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[i - 1].to) })) : d.desc));
+    tx.append(el('div', 'nom', d.name), el('div', 'desc', !open ? (d.vigil ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : d.mine ? 'Tancat. Venç el primer cap d’una partida per obrir-la.' : d.well ? 'Tancat. Venç dos caps en una partida per obrir-lo.' : T('Tancat. Venç {name} per obrir-lo.', { name: tr(DUNGEONS[beforeOf(i)].to) })) : d.desc));
     if (open && d.vigil && save.rec.vetlla) tx.append(el('div', 'record', T('Rècord: {n} hores de {total}', { n: save.rec.vetlla, total: NIGHT })));
     const done = d.mine && COFRES.mineDone(save, c.o.day);
     if (open && d.mine) {

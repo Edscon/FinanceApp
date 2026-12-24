@@ -570,8 +570,15 @@ test('els calabossos: cada un s’obre vencent l’anterior, i cada dificultat, 
     assert.equal(META.wonAt(save, 0), n + 1);
     assert.equal(META.bankRun(save, run, 10).chests.at(-1), 'ferro');
   }
-  // El darrer calabós no n'obre cap altre
+  // La Torre obre la Vila Buida, encara que a la llista hi hagi altres modes entremig; i l'últim calabós no n'obre cap
+  const VILA = RUN.DUNGEONS.findIndex((d) => d.id === 'vila');
+  assert.equal(META.isOpen(save, VILA), false);
   run = RUN.newRun(3, 'fanaler', {}, 0, 1, false, 1);
+  run.won = true;
+  assert.equal(META.opens(save, run).next.id, 'vila');
+  META.bankRun(save, run, 10);
+  assert.equal(META.isOpen(save, VILA), true);
+  run = RUN.newRun(3, 'fanaler', {}, 0, 1, false, VILA);
   run.won = true;
   assert.equal(META.opens(save, run).next, null);
   // Desats trencats i d'abans dels calabossos
@@ -904,8 +911,8 @@ test('la Vetlla no va a la cua dels calabossos: s’obre a part, no hi obre res 
   const back = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.equal(back.rec.vetlla, 7);
   assert.equal(back.dungeon, VET);
-  // Vèncer la Torre no diu que s'hagi obert la Vetlla
-  assert.equal(META.opens(META.newSave(), { won: true, dungeon: VET - 1 }).next, null);
+  // Vèncer la Torre no diu que s'hagi obert la Vetlla, sinó el calabós que ve després
+  assert.equal(META.opens(META.newSave(), { won: true, dungeon: VET - 1 }).next.id, 'vila');
   // Els caps canvien d'una nit a l'altra, però dins d'una nit són sempre els mateixos
   const kings = new Set();
   for (let seed = 1; seed < 30; seed++) {
@@ -3756,6 +3763,195 @@ test('cada zona té el seu so: instrument, motiu dins del compàs i ambient prop
   // Les zones de combat no comparteixen instrument amb la del costat
   const order = RUN.ZONES.map((z) => SONGS[z.theme].voice);
   assert.ok(order.every((v, i) => i === 0 || v !== order[i - 1]), order.join(' '));
+});
+
+// ---------- La Vila Buida ----------
+const VILA = RUN.DUNGEONS.findIndex((d) => d.id === 'vila');
+const one = (s, t) => s.events.find((e) => e.t === t);
+
+test('les carbasses rodolen quan les piques: la closca no les para, i fan més mal com més rebots', () => {
+  const bowl = (rebots) => {
+    const s = room({ start: [80, 240], props: [{ type: 'carbassa', x: 80, y: 205 }], enemies: [{ type: 'cargol', x: 80, y: 120, hp: 500 }] });
+    s.rec = true;
+    launch(s, UP, 1);
+    s.shot.rebots = rebots;
+    while (s.phase === 'flight') step(s, DT);
+    return [s, s.events.find((e) => e.t === 'hit' && e.src === 'carbassa')];
+  };
+  const [s, hit] = bowl(0);
+  assert.ok(one(s, 'roll') && one(s, 'bowl') && one(s, 'dent'), types(s).join(' '));
+  assert.ok(hit.dmg >= Math.round(HEROES.fanaler.atk * 0.8), `poc mal: ${hit.dmg}`);
+  assert.ok(bowl(5)[1].dmg > hit.dmg);
+  // El torn no passa fins que tot s'atura, i la carbassa es queda on ha parat
+  const p = s.props[0];
+  assert.ok(Math.hypot(p.vx || 0, p.vy || 0) < 1 && Math.hypot(p.x - 80, p.y - 205) > 20, `${p.x} ${p.y}`);
+  // La guia de punteria ja diu qui enxamparà
+  const t = room({ start: [80, 240], props: [{ type: 'carbassa', x: 80, y: 205 }], enemies: [{ type: 'rata', x: 80, y: 120, hp: 500 }] });
+  const rolls = preview(t, UP, 1).rolls;
+  assert.equal(rolls.length, 1);
+  assert.equal(rolls[0].hit, t.enemies[0].id);
+  assert.equal(preview(t, 0, 1).rolls.length, 0);
+});
+
+test('una carbassa aguanta tres topades; llavors rebenta i deixa monedes. Als forats, hi cau', () => {
+  const s = room({ start: [80, 240], props: [{ type: 'carbassa', x: 80, y: 205 }], enemies: [{ type: 'bolet', x: 80, y: 170, hp: 9000 }] });
+  s.rec = true;
+  s.hero.maxHp = s.hero.hp = 90;
+  const p = s.props[0];
+  for (let i = 0; i < 12 && p.alive; i++) {
+    const e = s.enemies[0];
+    const a = Math.atan2(e.y - p.y, e.x - p.x);
+    s.hero.x = p.x - Math.cos(a) * 22;
+    s.hero.y = p.y - Math.sin(a) * 22;
+    if (s.hero.x < 8 || s.hero.x > RW - 8 || s.hero.y < 8 || s.hero.y > 278) Object.assign(p, { x: 80, y: 205 });
+    launch(s, a, 0.8);
+    settle(s);
+  }
+  assert.deepEqual(s.events.filter((ev) => ev.t === 'dent').map((ev) => ev.left), [2, 1]);
+  const end = s.events.find((ev) => ev.t === 'smash' && ev.type === 'carbassa');
+  assert.ok(end && end.gold >= 1 && !p.alive);
+  const t = room({ start: [80, 240], props: [{ type: 'carbassa', x: 80, y: 205 }], pits: [{ x: 80, y: 150, rx: 16, ry: 14 }] });
+  t.rec = true;
+  launch(t, UP, 0.7);
+  settle(t);
+  assert.ok(one(t, 'sink') && !t.props.length, types(t).join(' '));
+});
+
+test('el Porquet: si no t’enxampa, l’olla li tapa els ulls un torn; i aparta les carbasses', () => {
+  const s = room({ start: [80, 240], enemies: [{ type: 'porquet', x: 80, y: 60, hp: 5000 }], props: [{ type: 'carbassa', x: 84, y: 150 }] });
+  s.rec = true;
+  const e = s.enemies[0];
+  assert.equal(e.intent.kind, 'charge');
+  launch(s, 0, 0.3);
+  settle(s);
+  assert.ok(one(s, 'clonk') && one(s, 'roll'), types(s).join(' '));
+  assert.deepEqual([e.intent.kind, e.open], ['open', true]);
+  assert.ok(e.y > 200, 'ha d’arribar a la paret');
+  assert.ok(Math.abs(s.props[0].x - 84) > 14, 'la carbassa ha d’apartar-se');
+  s.hero.hp = 20;
+  launch(s, UP, 0.12);
+  settle(s);
+  assert.equal(e.open, false);
+  assert.equal(e.intent.kind, 'bite');
+  // Si t'enxampa, no s'encega
+  const t = room({ start: [80, 240], enemies: [{ type: 'porquet', x: 80, y: 60, hp: 5000 }] });
+  t.rec = true;
+  t.hero.hp = 20;
+  launch(t, Math.PI / 2, 0.12);
+  settle(t);
+  assert.ok(one(t, 'hurt') && !one(t, 'clonk'));
+  assert.notEqual(t.enemies[0].intent.kind, 'open');
+});
+
+test('la Mandràgora aguanta tres rebots: al quart crida, t’atura en sec i fa mal al voltant; després queda ronca', () => {
+  const s = room({ start: [80, 200], enemies: [{ type: 'mandragora', x: 80, y: 60, hp: 5000 }, { type: 'bolet', x: 110, y: 60, hp: 5000 }, { type: 'bolet', x: 150, y: 262, hp: 5000 }] });
+  s.rec = true;
+  const [m, near, far] = s.enemies;
+  // De paret a paret, amb força de sobres per rebotar més de quatre cops
+  const zigzag = () => {
+    Object.assign(s.hero, { x: 80, y: 180 });
+    launch(s, 0.05, 1);
+    s.hero.vx *= 2;
+  };
+  zigzag();
+  while (s.phase === 'flight' && !one(s, 'shriek')) step(s, DT);
+  assert.deepEqual(s.events.filter((e) => e.t === 'count').map((e) => e.left), [2, 1, 0]);
+  assert.equal(s.shot.rebots, 4);
+  step(s, DT);
+  assert.equal(Math.hypot(s.hero.vx, s.hero.vy), 0);
+  assert.equal(near.hp, 5000 - ENEMIES.mandragora.cry.dmg);
+  assert.equal(far.hp, 5000);
+  settle(s);
+  assert.equal(m.intent.kind, 'hush');
+  // Ronca: el llançament següent no el compta
+  s.hero.hp = 40;
+  const before = types(s).filter((t) => t === 'count').length;
+  zigzag();
+  settle(s);
+  assert.equal(types(s).filter((t) => t === 'count').length, before);
+  assert.equal(types(s).filter((t) => t === 'shriek').length, 1);
+  // Un cop la fa callar i torna a comptar; i atordida no sent res
+  const t = room({ start: [80, 200], enemies: [{ type: 'mandragora', x: 80, y: 100, hp: 5000 }] });
+  t.rec = true;
+  launch(t, UP, 1);
+  t.enemies[0].mem.left = 0;
+  while (t.phase === 'flight' && !one(t, 'hit')) step(t, DT);
+  assert.equal(t.enemies[0].mem.left, ENEMIES.mandragora.ears);
+  assert.ok(!one(t, 'shriek'));
+});
+
+test('l’Espantall és de palla: només una carbassa li fa saltar el cap, i llavors rep el doble', () => {
+  const [s, e] = capRoom(0, VILA);
+  assert.equal(e.type, 'espantall');
+  assert.equal(s.props.filter((p) => p.type === 'carbassa').length, 3);
+  s.rec = true;
+  s.props = s.props.filter((p) => p.type === 'carbassa').slice(0, 1);
+  s.hero.hp = s.hero.maxHp = 90;
+  // Un cop directe gairebé no hi entra
+  const direct = (open) => {
+    e.open = open;
+    return heroDmg(s, e, 0, -1);
+  };
+  assert.ok(direct(false) <= Math.ceil(HEROES.fanaler.atk * 0.4) && direct(true) >= HEROES.fanaler.atk, `${direct(false)} ${direct(true)}`);
+  e.open = false;
+  // La carbassa sí
+  const p = s.props[0];
+  Object.assign(p, { x: e.x, y: e.y + 70 });
+  Object.assign(s.hero, { x: e.x, y: e.y + 100 });
+  launch(s, UP, 1);
+  while (s.phase === 'flight' && !one(s, 'break')) step(s, DT);
+  assert.equal(one(s, 'break').why, 'head');
+  settle(s);
+  assert.deepEqual([e.open, e.intent.kind], [true, 'open'], 'queda obert tot el llançament següent');
+  wait(s);
+  assert.equal(e.open, false);
+  // Encès: crema qui el toca, tret de quan no té cap
+  shift(s, e);
+  e.ward = 0;
+  wait(s);
+  assert.equal(e.phase, 2);
+  assert.equal(scalding(e), true);
+  const kinds = new Set();
+  for (let i = 0; i < 10; i++) {
+    kinds.add(e.intent.kind);
+    wait(s);
+  }
+  for (const k of ['fork', 'crows', 'hop', 'sow']) assert.ok(kinds.has(k), k);
+  assert.ok(s.props.filter((q) => q.alive && q.type === 'carbassa').length >= 1, 'sempre hi ha d’haver alguna carbassa per tirar-li');
+  assert.ok(types(s).includes('hazard'), 'encès, deixa foc');
+  assert.ok(s.props.filter((q) => q.alive && q.type === 'carbassa').length <= 5, 'no ha d’omplir la sala de carbasses');
+  // Sense cap, el foc que ha deixat s'apaga: es pot aprofitar el torn que queda obert
+  const q = s.props.find((o) => o.alive && o.type === 'carbassa');
+  s.props = [q];
+  s.enemies = [e];
+  Object.assign(e, { x: 80, y: 80, open: false, ward: 0 });
+  Object.assign(q, { x: 80, y: 140, vx: 0, vy: 0 });
+  Object.assign(s.hero, { x: 80, y: 180, hp: 90 });
+  s.hazards = [{ id: 9001, kind: 'foc', x: 30, y: 240, r: 11, ttl: 3 }];
+  const before = types(s).filter((t) => t === 'break').length;
+  launch(s, UP, 1);
+  while (s.phase === 'flight' && types(s).filter((t) => t === 'break').length === before) step(s, DT);
+  assert.equal(types(s).filter((t) => t === 'break').length, before + 1);
+  assert.ok(types(s).includes('douse') && !s.hazards.some((z) => z.kind === 'foc'), 'el foc s’ha d’apagar');
+});
+
+test('l’Hort: sempre hi ha carbasses, i com a molt una Mandràgora per sala', () => {
+  let n = 0;
+  const kinds = new Set();
+  for (let seed = 1; seed < 60; seed++) {
+    const run = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, VILA);
+    run.step = 2 + (seed % 3);
+    const { spec, zone } = RUN.enterRoom(run, 'combat');
+    assert.equal(zone.theme, 'hort');
+    const balls = spec.props.filter((p) => p.type === 'carbassa');
+    assert.ok(balls.length >= 1, `llavor ${seed}: ${balls.length} carbasses`);
+    n += balls.length;
+    assert.ok(spec.enemies.filter((e) => e.type === 'mandragora').length <= 1, `llavor ${seed}`);
+    for (const e of spec.enemies) kinds.add(e.type);
+    for (const b of balls) for (const e of spec.enemies) assert.ok(Math.hypot(b.x - e.x, b.y - e.y) > PROPS.carbassa.r + ENEMIES[e.type].r, `llavor ${seed}: ${e.type} damunt d’una carbassa`);
+  }
+  assert.ok(n > 120, `${n}`);
+  for (const t of ['porquet', 'mandragora', 'cargol']) assert.ok(kinds.has(t), t);
 });
 
 // ---------- Idiomes i accessibilitat ----------

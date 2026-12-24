@@ -1,7 +1,7 @@
 # L'escena d'inici: la cambra dels fanalers, vista de cara i amb perspectiva. Unitats: 200 d'ample; l'heroi trepitja (0, 0, 0).
 # La porta es fa a part, perquè canvia amb el lloc triat, i encaixa al mateix lloc de la mateixa escena.
 from sala import *
-import sala, fig_portes
+import sala, fig_portes, fig_hort
 from fig_sales import PAL
 from fig_portes import espelma, BLAU, CALID, FRED
 from fig_guarnits import FE, FE2, OR, FU, FU2, fe, fusta
@@ -84,7 +84,7 @@ def fons():
 
 def porta(k):
     Peca.CAP = 13
-    try: d = getattr(fig_portes, 'porta_' + k)()
+    try: d = fig_hort.porta() if k == 'vila' else getattr(fig_portes, 'porta_' + k)()
     finally: Peca.CAP = 45
     g = Escena(alt=230, y0=200); g.encasta(d, KP, A(0, 4.4, PARET + 6)); return g
 
@@ -93,5 +93,5 @@ def fanal():
     g = Figura(gir=-14, cap=-4, D=150, px=22, U=40, alt=60, y0=52, llum=(0.4, 0.8, 0.5)); fig_portes.llanterna(g, 'l', (0, 11, 0), np.eye(3), 2.3, '#4a4852', CALID, 1.0, posts=6, w=1.0); cadena(g, 'c', [(0, 25.6, 0), (0, 51, 0)], '#4a4852', 3.0, w=0.8); return g
 
 def fes(v): return fons() if v == 'fons' else fanal() if v == 'fanal' else porta(v)
-NOMS = {'inici_fons': 'fons', 'inici_fanal': 'fanal', 'inici_cripta': 'cripta', 'inici_torre': 'torre', 'inici_vetlla': 'vetlla', 'inici_pou': 'pou', 'inici_mina': 'mina'}
+NOMS = {'inici_fons': 'fons', 'inici_fanal': 'fanal', 'inici_cripta': 'cripta', 'inici_torre': 'torre', 'inici_vetlla': 'vetlla', 'inici_pou': 'pou', 'inici_mina': 'mina', 'inici_vila': 'vila'}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]
