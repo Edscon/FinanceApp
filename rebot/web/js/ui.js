@@ -8,7 +8,7 @@ import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import * as PANELL from './panells.js';
-import { DUNGEONS, levelAt } from './run.js';
+import { DUNGEONS, levelAt, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains } from './herois.js';
 import * as A from './audio.js';
@@ -348,8 +348,103 @@ function ownedRow(ids, row = el('div', 'portes')) {
   return row;
 }
 
+// Trobades: algú que no es vol barallar i proposa uns quants tractes (vegeu `dealsOf` a run.js)
+function dealCard(d, tag, owned) {
+  if (d.up) return relicCard(RELIC[`${d.up}+`], tag, owned);
+  if (d.fuse) {
+    const c = relicCard(RELIC[d.into], tag);
+    const how = el('div', 'conj on');
+    how.textContent = T('Fon {x} i {y}', { x: tr(RELIC[d.fuse[0]].name), y: tr(RELIC[d.fuse[1]].name) });
+    c.querySelector('.tx').append(how);
+    return c;
+  }
+  if (d.arma) return armaCard(d.arma, RULES.arma, tag);
+  return relicCard({ id: d.id, ...TRACTES[d.id] }, tag);
+}
+// L'arma de l'Eriçó, amb els combats que li queden
+function armaCard(id, left, right = null) {
+  const c = relicCard({ id, icon: `a_${id}`, name: ARMES[id].name, desc: ARMES[id].desc }, right);
+  c.querySelector('.nom').after(el('div', 'rar arma', left === 1 ? 'Li queda un combat' : T('Dura {n} combats', { n: left })));
+  return c;
+}
+
+// `can(d)`: si el tracte es pot pagar. `many`: se'n poden fer uns quants, mentre quedi or; si no, un i prou.
+export function deal({ who, name, sub, deals, gold, owned, can, lost, many = false, onPick, onSkip }) {
+  const body = el('div', 'cos tracte');
+  const cap = el('div', 'qui');
+  cap.append(spriteEl(who, 112));
+  const tx = el('div', 'tx');
+  const purse = el('p', 'sub bossa');
+  tx.append(el('h2', 'titol', name), el('p', 'sub', sub));
+  const paid = deals.some((d) => d.price);
+  if (paid) tx.append(purse);
+  cap.append(tx);
+  body.append(cap);
+  const rows = [];
+  const mine = el('div', 'portes');
+  const refresh = () => {
+    purse.textContent = '';
+    purse.append(tr('Tens '), el('b', null, String(gold())), iconEl('coin', 17));
+    for (const [d, c, tag] of rows) {
+      const off = lost(d);
+      c.classList.toggle('venut', !!d.done || off);
+      c.classList.toggle('car', !d.done && !can(d));
+      tag.textContent = '';
+      if (d.done) tag.append(tr('Fet'));
+      else if (off) tag.append(tr('Ja no'));
+      else if (d.price) tag.append(String(d.price), iconEl('coin', 17));
+      else if (paid) tag.append(tr('De franc'));
+    }
+    if (many) ownedRow(owned(), mine);
+  };
+  let done = false;
+  const armed = performance.now() + 350;
+  deals.forEach((d, i) => {
+    const tag = el('div', d.price ? 'preu' : 'preu franc');
+    const c = dealCard(d, tag, many ? owned() : null);
+    c.dataset.tracte = d.id;
+    c.style.setProperty('--i', i);
+    c.addEventListener('click', () => {
+      if (done || d.done || lost(d) || performance.now() < armed) return;
+      if (!can(d)) {
+        A.play('deny');
+        c.classList.remove('no');
+        void c.offsetWidth;
+        c.classList.add('no');
+        return;
+      }
+      if (many) {
+        onPick(d);
+        c.classList.add('comprat');
+        refresh();
+        if (!deals.every((x) => x.done || lost(x))) return;
+      }
+      done = true;
+      A.play('tap');
+      c.classList.add('triada');
+      body.classList.add('fet');
+      setTimeout(() => {
+        close();
+        if (!many) onPick(d);
+        else if (onSkip) onSkip();
+      }, many ? 700 : 300);
+    });
+    rows.push([d, c, tag]);
+    body.append(c);
+  });
+  body.append(button(many ? 'Surt' : 'Passa de llarg', () => {
+    if (done || performance.now() < armed) return;
+    done = true;
+    close();
+    if (onSkip) onSkip();
+  }, 'fluix'), mine);
+  mine.hidden = !many;
+  refresh();
+  show(body);
+}
+
 // Llista de les relíquies que portes (es pot fer córrer amb el dit)
-export function relicList({ relics, onClose }) {
+export function relicList({ relics, arma = null, onClose }) {
   const body = el('div', 'cos llista');
   body.append(el('h2', 'titol', 'Relíquies'), el('p', 'sub', relics.length === 1 ? 'En portes una.' : T('En portes {n}.', { n: relics.length })));
   const list = el('div', 'rotlle');
@@ -367,6 +462,7 @@ export function relicList({ relics, onClose }) {
     }
     list.append(box);
   }
+  if (arma) list.append(armaCard(arma.id, arma.left));
   relics.forEach((id, i) => {
     const c = relicCard(RELIC[id]);
     c.style.setProperty('--i', Math.min(i, 6));
@@ -929,6 +1025,8 @@ function codexPanel(c, keep, flash) {
       list.append(el('h3', 'zona', z.zone));
       for (const [id, text] of z.list) list.append(beastCard(save, id, text));
     }
+    list.append(el('h3', 'zona', 'Gent del camí'));
+    for (const [id, text] of CODEX.GENT) list.append(folkCard(save, id, text));
   } else if (c.sub === 'reliquies') {
     for (const r of RELICS) list.append(relicEntry(save, r));
     list.append(el('h3', 'zona', 'Fusions'));
@@ -968,6 +1066,25 @@ function beastCard(save, id, text) {
   if (b) {
     const side = el('div', 'costat');
     side.append(el('b', 'xifra', String(b.kills)), el('span', 'estat', b.kills === 1 ? 'vençut' : 'vençuts'));
+    card.append(side);
+  }
+  return card;
+}
+
+// La gent del camí: es coneixen en fer-hi un tracte
+function folkCard(save, id, text) {
+  const n = CODEX.dealt(save, id);
+  const card = el('div', `carta fitxa gent${n ? '' : ' incognit'}`);
+  card.dataset.id = id;
+  frame(card, { fill: '#201f26', inner: RAR_LINE[0], seed: hash(id) });
+  const ic = el('div', 'ic');
+  ic.append(spriteEl(id, 46, !n));
+  const tx = el('div', 'tx');
+  tx.append(el('div', 'nom', n ? TROBADES[id].name : '???'), el('div', 'desc', n ? text : 'Encara no hi has fet cap tracte.'));
+  card.append(ic, tx);
+  if (n) {
+    const side = el('div', 'costat');
+    side.append(el('b', 'xifra', String(n)), el('span', 'estat', n === 1 ? 'tracte' : 'tractes'));
     card.append(side);
   }
   return card;

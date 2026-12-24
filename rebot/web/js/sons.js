@@ -240,7 +240,7 @@ export function onEvent(ev, s) {
       A.buzz(60);
       break;
     case 'use':
-      A.play(ev.kind === 'font' ? 'heal' : 'pick');
+      A.play(ev.kind === 'font' ? 'heal' : ev.kind === 'trobada' ? 'tap' : 'pick');
       break;
     case 'crack':
       A.play('smash', {}, 0.05);

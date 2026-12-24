@@ -296,6 +296,7 @@ function startRun() {
     if (q.get('or')) run.gold = +q.get('or');
     if (q.get('reliquies')) for (const id of q.get('reliquies').split(',')) if (RELIC[id]) RUN.addRelic(run, id);
     if (q.get('hp')) run.hp = +q.get('hp');
+    if (RUN.ARMES[q.get('arma')]) run.arma = { id: q.get('arma'), left: RUN.RULES.arma }; // ?arma=espasa, fletxa, daga o maca
     // ?pacte=ferro comença amb aquest pacte de zona
     if (RUN.PACTS[q.get('pacte')]) run.pact = q.get('pacte');
     if (q.get('sala')) kind = q.get('sala');
@@ -320,6 +321,7 @@ function enter(kind, test = false, at = null) {
   // ?secret=1 posa una paret esquerdada a la sala (sense res, a la sala de proves no n'hi ha); ?repte=net (o torns) tria la condició del repte
   if (test) o.secret = q.get('secret') === '1';
   if (test && q.get('repte')) o.challenge = q.get('repte');
+  if (test && q.get('qui')) o.who = q.get('qui'); // ?sala=trobada&qui=erico, casera o fornal
   // Es desa la partida tal com és abans d'entrar: si l'aplicació es tanca, es reprèn al començament d'aquesta sala
   if (!test) SAVE.storeRun({ run, kind });
   MESTRIA.enterRoom(run);
@@ -338,6 +340,7 @@ function enter(kind, test = false, at = null) {
   g.room = r;
   g.s = s;
   g.stock = null;
+  g.deals = null;
   g.fx = FX.createFx();
   g.fx.onDrop = (x, y, r) => speck(v, x, y, r);
   g.fx.onCoin = () => {
@@ -394,6 +397,7 @@ function enter(kind, test = false, at = null) {
   } else if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: s.call ? 'Li arriben reforços' : 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
   else if (RUN.isMine(run) && run.step === 1) g.banner = { text: RUN.normaOf(run.day).name, sub: RUN.normaOf(run.day).desc, t: 0, dur: 3.2, color: PAL.gold };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
+  else if (r.who) g.banner = { text: RUN.TROBADES[r.who].name, t: 0, dur: 1.6, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
   else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : RUN.isWell(run) ? r.zone.place : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
   if (night && r.kind === 'hora' && run.step > 1) g.banner = { text: night, sub: '', t: 0, dur: 1.3, color: PAL.bone };
@@ -534,6 +538,46 @@ function openShop() {
       if (it.relic) takeRelic(it.relic);
       else heal(g.s, it.heal);
       return true;
+    },
+  });
+}
+
+// Trobada: algú proposa els seus tractes. Es pot passar de llarg i tornar-hi mentre no se n'hagi fet cap
+function openDeal(id) {
+  const s = g.s;
+  const p = s.props.find((x) => x.id === id);
+  const { who } = g.room;
+  if (!p || p.used || !who) return;
+  drag = null;
+  g.aim = null;
+  g.deals = g.deals || RUN.dealsOf(run, who);
+  const many = who === 'fornal';
+  UI.deal({
+    who,
+    ...RUN.TROBADES[who],
+    deals: g.deals,
+    many,
+    gold: () => run.gold,
+    owned: () => run.relics,
+    can: (d) => RUN.canDeal(run, d),
+    lost: (d) => !d.done && RUN.lostDeal(run, d),
+    onPick: (d) => {
+      const h = s.hero;
+      run.hp = h.hp;
+      const got = RUN.strike(run, d);
+      d.done = true;
+      p.used = !many || g.deals.every((x) => x.done || RUN.lostDeal(run, x));
+      if (d.hp) h.base.maxHp += d.hp;
+      applyMods(s, RUN.modsOf(run));
+      if (got.heal) heal(s, got.heal);
+      if (run.hp > h.hp) heal(s, run.hp - h.hp, true);
+      if (got.got) g.relicPop = { id: got.got.id, t: 0 };
+      if (d.arma) g.relicPop = { id: `a_${d.arma}`, t: 0 };
+      if (got.fused) setTimeout(() => UI.fused(got.fused), 420);
+      A.play({ erico: d.arma ? 'desenfunda' : 'heal', casera: 'son', fornal: 'enclusa' }[who]);
+      FX.ring(g.fx, h.x, h.y, 4, 26, PAL.gold, 0.5, 2);
+      FX.sparks(g.fx, h.x, h.y - 6, 18, who === 'fornal' ? '#ff9a4a' : PAL.gold, 110);
+      if (d.price || d.purse) g.goldPop = 1;
     },
   });
 }
@@ -1746,6 +1790,15 @@ function onEvent(ev) {
             openShop();
           });
         }
+      } else if (ev.kind === 'trobada') {
+        brake(s);
+        if (!blocked()) {
+          busy++;
+          later(0.32, () => {
+            busy--;
+            openDeal(ev.id);
+          });
+        }
       }
       break;
     }
@@ -1775,6 +1828,16 @@ function onEvent(ev) {
       slowmo = 0.5;
       if (onVigil()) run.hours = RUN.hourOf(run);
       if (g.room.kind === 'cap') A.music(g.room.zone.theme, false);
+      // L'arma de l'Eriçó gasta un ús i, si era l'últim, es trenca
+      const worn = RUN.wearArma(run, g.room.kind);
+      if (worn) {
+        applyMods(s, RUN.modsOf(run));
+        later(0.5, () => {
+          A.play('smash', {}, 0.05);
+          FX.num(g.fx, h.x, h.y - 24, 'L’arma s’ha trencat', PAL.pale, 6);
+          FX.sparks(g.fx, h.x, h.y - 6, 14, PAL.steel, 120);
+        });
+      }
       if (g.room.last) {
         g.banner = { text: 'Has vençut', t: 0, dur: 2, color: PAL.gold };
         busy++;
@@ -1939,7 +2002,7 @@ cv.addEventListener('pointerdown', (e) => {
   // Tocar la filera de relíquies n'obre la llista
   const box = v.relicBox;
   if (box && px >= box[0] && px <= box[2] && py >= box[1] && py <= box[3]) {
-    UI.relicList({ relics: run.relics });
+    UI.relicList({ relics: run.relics, arma: run.arma });
     return;
   }
   try {
@@ -1986,6 +2049,7 @@ function hintOf(s) {
     if (p && p.type === 'cofre') return 'Llança’t contra el cofre per obrir-lo';
     if (p && p.type === 'font' && s.hero.hp < s.hero.maxHp) return 'Llança’t contra la font per curar-te';
     if (p && p.type === 'mercader' && !g.stock) return 'Llança’t contra el mercader per comprar';
+    if (p && PROPS[p.type].use === 'trobada' && !g.deals) return 'Acosta-t’hi: et vol proposar un tracte';
     if (p && p.type === 'altar') return 'Llança’t contra l’altar per fer-hi una ofrena';
     return s.doors.length && ses.doors < 4 ? 'Llança’t per una porta per continuar' : '';
   }

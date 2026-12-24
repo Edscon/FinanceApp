@@ -7,7 +7,7 @@ import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT, lookOf } from './data.js';
 import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, hung, dropping, ropeOf, holder, shuts, touches, rimAt, P, ORB_R, ROLL } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
-import { KINDS, ZONE_LEN, lenOf } from './run.js';
+import { KINDS, ZONE_LEN, RULES, lenOf } from './run.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
 import { drawHome } from './inici.js';
@@ -293,7 +293,7 @@ export function draw(v, g) {
     }
   }
   if (s.phase === 'flight' && s.shot && s.shot.mail) letters(v, ctx, s, time);
-  if (g.aim) aimLabel(ctx, g.aim);
+  if (g.aim) for (const o of marksOf(g.aim)) aimLabel(ctx, o);
   FX.drawTop(ctx, fx, v.res);
   if (g.intro) spotlight(ctx, s, g.intro);
   mist(ctx, v.theme, time, s.gaps);
@@ -534,7 +534,11 @@ function lighting(v, g) {
     } else if (d.boom) lamp(p.x, p.y - 3, 34, '#ff9a6a', 0.45 + Math.sin(g.time * 3 + p.id) * 0.06);
     else if (d.warm) lamp(p.x, p.y - 6, 104 + noise1(g.time * 3.1, 5) * 7, '#ffb878', 0.62 + noise1(g.time * 4.3, 9) * 0.07);
     else if (d.use === 'font') lamp(p.x, p.y - 6, p.used ? 24 : 52, '#9fe9f5', p.used ? 0.15 : 0.5 + Math.sin(g.time * 2.4) * 0.05);
-    else if (d.use) lamp(p.x, p.y - 6, 46, '#f6d48e', (p.used ? 0.55 : 0.36) + Math.sin(g.time * 2.4) * 0.04);
+    else if (LLUMS[p.type]) {
+      // La gent del camí porta la seva llum: la finestra de la Dispesera, el foc de la Fornal, l'espelma del te
+      const [dy, r, col, a] = LLUMS[p.type];
+      lamp(p.x, p.y + dy, r + noise1(g.time * 3.1, p.id) * 4, col, a + noise1(g.time * 4.6, p.id + 3) * 0.07);
+    } else if (d.use) lamp(p.x, p.y - 6, 46, '#f6d48e', (p.used ? 0.55 : 0.36) + Math.sin(g.time * 2.4) * 0.04);
   }
   // Llums de paret: cadascun tremola al seu ritme
   v.lamps.forEach((l, i) => lamp(l.x + l.side * 8, l.y + 5, 46 + noise1(g.time * 3.4, i * 7 + 3) * 4, v.theme.lamp || v.theme.accent, (deep ? 0.12 : 0.36) + noise1(g.time * 5.1, i * 5 + 1) * 0.06));
@@ -902,6 +906,8 @@ const facing = (e) => (mirrored(e) ? (Math.cos(e.mem.mir) < 0 ? -1 : 1) : e.face
 
 // La cadena, de la mà de qui l'aguanta al peu de l'heroi: baules de cara i de perfil. Fluixa, fa panxa; tibada, va recta
 const LINK = 3.5;
+// Llum de la gent del camí i dels seus trastos: alçada, radi, color i força
+const LLUMS = { casera: [-33, 60, '#ffcf73', 0.62], fornal: [-11, 74, '#ff9a4a', 0.7], taula_te: [-9, 52, '#ffd08a', 0.6], carbo: [-3, 24, '#ff8a4a', 0.4] };
 const CUFF = [6.6, 2.7]; // mig ample i mig alt de l'argolla del turmell
 function leash(v, ctx, s, time) {
   const e = holder(s);
@@ -1563,7 +1569,7 @@ function aimLine(ctx, s, aim, time) {
   }
   ctx.globalCompositeOperation = 'source-over';
   const hit = aim.pv.hit;
-  if (hit && hit.tr) {
+  for (const hit of marksOf(aim)) {
     // Objectiu: l'anell queda fix i sencer si el cop l'acaba
     ctx.strokeStyle = withAlpha(hit.bad ? ACC.warn.base : hit.armor ? PAL.stone : hit.kill ? PAL.gold : col, 0.9);
     ctx.lineWidth = hit.kill ? 1 : 0.8;
@@ -1593,10 +1599,12 @@ function aimLine(ctx, s, aim, time) {
   ctx.restore();
 }
 
+// Tots els que la guia toca: els que travessarà i l'últim, on s'atura
+const marksOf = (aim) => [...aim.pv.thru, aim.pv.hit].filter((o) => o && o.tr);
+
 // El mal que farà el cop, escrit sobre l'objectiu (es dibuixa per sobre dels personatges)
-function aimLabel(ctx, aim) {
-  const hit = aim.pv.hit;
-  if (!hit || !hit.id || hit.armor || !hit.dmg) return;
+function aimLabel(ctx, hit) {
+  if (!hit.id || hit.armor || !hit.dmg) return;
   const y = hit.ty - hit.tr - 15;
   ctx.save();
   ctx.textAlign = 'center';
@@ -2313,18 +2321,39 @@ function hud(v, g) {
     }
   }
 
-  // Relíquies que portes (si les toques, s'obre la llista)
+  // Relíquies que portes (si les toques, s'obre la llista). Al davant de tot, l'arma de l'Eriçó, amb els combats que li queden
   v.relicBox = null;
-  if (run && run.relics.length) {
-    const n2 = run.relics.length;
+  const arma = run && run.arma;
+  const carried = run ? [...(arma ? [`a_${arma.id}`] : []), ...run.relics] : [];
+  if (carried.length) {
+    const n2 = carried.length;
     const rs = 21 * u;
     const stepX = Math.min(rs + 3 * u, (W - 24 * u - rs) / Math.max(1, n2 - 1));
     const ry = v.cv.height - 17 * u;
     v.relicBox = [0, ry - rs, 12 * u + (n2 - 1) * stepX + rs + 10 * u, v.cv.height];
+    if (arma) {
+      // L'arma va dins d'un cercle, amb un punt per cada combat que aguantarà
+      ctx.beginPath();
+      ctx.arc(12 * u + rs / 2, ry, rs * 0.62, 0, TAU);
+      ctx.fillStyle = '#23202a';
+      ctx.fill();
+      ctx.lineWidth = 1.1 * u;
+      ctx.strokeStyle = withAlpha(PAL.gold, 0.6);
+      ctx.stroke();
+    }
     for (let i = 0; i < n2; i++) {
-      const pop = g.relicPop && g.relicPop.id === run.relics[i] ? Math.max(0, 1 - g.relicPop.t / 0.5) : 0;
+      const pop = g.relicPop && g.relicPop.id === carried[i] ? Math.max(0, 1 - g.relicPop.t / 0.5) : 0;
       const sz = rs * (1 + pop * 0.7);
-      ctx.drawImage(icon(run.relics[i], Math.round(sz)), Math.round(12 * u + i * stepX + rs / 2 - sz / 2), Math.round(ry - sz / 2 - pop * 8 * u));
+      ctx.drawImage(icon(carried[i], Math.round(sz)), Math.round(12 * u + i * stepX + rs / 2 - sz / 2), Math.round(ry - sz / 2 - pop * 8 * u));
+    }
+    for (let k = 0; arma && k < RULES.arma; k++) {
+      ctx.beginPath();
+      ctx.arc(12 * u + rs / 2 + (k - (RULES.arma - 1) / 2) * 5.2 * u, ry - rs / 2 - 8 * u, 1.9 * u, 0, TAU);
+      ctx.fillStyle = k < arma.left ? PAL.gold : '#3b3942';
+      ctx.fill();
+      ctx.lineWidth = 0.8 * u;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
     }
   }
 

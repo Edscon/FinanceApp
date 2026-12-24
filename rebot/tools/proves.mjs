@@ -3528,7 +3528,7 @@ test('el còdex: la partida apunta què ha trobat i vençut, i en acabar passa a
   assert.equal(new Set(CODEX.BEAST_IDS).size, CODEX.BEAST_IDS.length);
   for (const z of CODEX.BESTIARI) for (const [id, text] of z.list) assert.ok(text.length > 12 && text.length < 110 && SPRITES[ENEMIES[id].sprite], id);
   const save = META.newSave();
-  assert.deepEqual(save.dex, { e: {}, r: {} });
+  assert.deepEqual(save.dex, { e: {}, r: {}, g: {} });
   assert.equal(CODEX.beast(save, 'rata'), null);
   const run = RUN.newRun(3, 'fanaler');
   RUN.note(run, 'rata');
@@ -3570,9 +3570,9 @@ test('el còdex: la partida apunta què ha trobat i vençut, i en acabar passa a
   assert.deepEqual(old.slain, { ull: 1 });
   // El desat es repara: només queda el que el joc coneix
   const fixed = META.normalize({ ...JSON.parse(JSON.stringify(save)), dex: { e: { rata: 3, drac: 9, ull: -4 }, r: { pedra: 2, res: 5, molla: 0 } }, fites: { campana: true, res: true, flor: 'si' } });
-  assert.deepEqual(fixed.dex, { e: { rata: 3, ull: 0 }, r: { pedra: 2 } });
+  assert.deepEqual(fixed.dex, { e: { rata: 3, ull: 0 }, r: { pedra: 2 }, g: {} });
   assert.deepEqual(fixed.fites, { campana: true });
-  assert.deepEqual(META.normalize({ sparks: 5 }).dex, { e: {}, r: {} });
+  assert.deepEqual(META.normalize({ sparks: 5 }).dex, { e: {}, r: {}, g: {} });
   assert.equal(META.normalize({ sparks: 5 }).stats.pactes, 0);
 });
 
@@ -4718,6 +4718,210 @@ test('les sales de la Presó: de tres a cinc reixes, alternades, amb ningú a so
     for (const e of spec.enemies) kinds.add(e.type);
   }
   for (const t of ['grillo', 'cera', 'guardia', 'calavera', 'rata']) assert.ok(kinds.has(t), t);
+});
+
+// ---------- Trobades pel camí ----------
+// Baixa per un calabós triant portes a l'atzar i torna, per a cada zona, les sales on s'ha ofert una trobada
+const roam = (seed, dungeon, take = false) => {
+  const run = RUN.newRun(seed, 'fanaler', {}, 0, 1, false, dungeon);
+  const found = [];
+  let kind = 'combat';
+  for (let i = 0; i < 40; i++) {
+    const r = RUN.enterRoom(run, kind);
+    if (kind === 'trobada') found[run.zone].who = r.who;
+    if (r.last) break;
+    const doors = r.spec.doors.map((d) => d.kind);
+    assert.equal(new Set(doors).size, doors.length, `portes repetides: ${doors}`);
+    if (doors.includes('trobada')) {
+      assert.ok(!found[run.zone], `dues trobades a la zona ${run.zone + 1} (llavor ${seed})`);
+      found[run.zone] = { step: run.step + 1, len: RUN.lenOf(run), doors };
+    }
+    const rest = doors.filter((k) => k !== 'trobada');
+    kind = take && doors.includes('trobada') ? 'trobada' : rest[(seed + i) % rest.length];
+  }
+  return { run, found };
+};
+
+test('a cada zona hi ha una porta amb algú que proposa un tracte, i només una', () => {
+  for (const d of [0, 1, RUN.DUNGEONS.findIndex((x) => x.id === 'vila')]) {
+    const at = {};
+    for (let seed = 1; seed <= 150; seed++) {
+      const { found, run } = roam(seed, d);
+      for (let z = 0; z < 3; z++) {
+        const f = found[z];
+        assert.ok(f, `calabós ${d}, zona ${z + 1}, llavor ${seed}: no s’hi troba ningú`);
+        assert.ok(f.step >= (d || z ? 2 : 3) && f.step <= f.len - 2, `surt a la sala ${f.step} de ${f.len}`);
+        assert.ok(f.doors.length >= 2 && f.doors.length <= 3 && f.doors.some((k) => k !== 'trobada'));
+        if (!z) at[f.step] = (at[f.step] || 0) + 1;
+      }
+      assert.ok(run.zone >= 2);
+    }
+    // No surt sempre al mateix lloc
+    assert.ok(Object.keys(at).length >= 2 && Math.max(...Object.values(at)) < 120, JSON.stringify(at));
+  }
+  // Ni a la Mina ni a la Vetlla, que van per un altre camí
+  for (const id of ['mina', 'vetlla']) assert.equal(roam(5, RUN.DUNGEONS.findIndex((x) => x.id === id)).found.length, 0, id);
+});
+
+test('no es repeteix ningú fins que els has vist tots, i la Fornal només hi és si té feina', () => {
+  const who = {};
+  for (let seed = 1; seed <= 200; seed++) {
+    const { found } = roam(seed, 0, true);
+    const list = found.filter(Boolean).map((f) => f.who);
+    assert.equal(list.length >= 3, true, `llavor ${seed}: ${list}`);
+    for (const id of list) who[id] = (who[id] || 0) + 1;
+    // Sense relíquies la Fornal no hi és: es poden repetir els altres dos, però mai seguits
+    for (let i = 1; i < list.length; i++) assert.notEqual(list[i], list[i - 1], `llavor ${seed}: ${list}`);
+  }
+  assert.ok(!who.fornal && who.erico > 100 && who.casera > 100, JSON.stringify(who));
+  const run = RUN.newRun(9);
+  RUN.addRelic(run, 'pedra');
+  const seen = [];
+  for (let i = 0; i < 6; i++) seen.push(RUN.enterRoom(run, 'trobada').who);
+  assert.equal(new Set(seen.slice(0, 3)).size, 3, String(seen));
+  assert.equal(new Set(seen.slice(3)).size, 3, String(seen));
+  // La sala: la persona, els seus trastos i cap enemic
+  const { spec, who: id } = RUN.enterRoom(run, 'trobada', { who: 'casera' });
+  assert.equal(id, 'casera');
+  assert.ok(!spec.enemies.length && spec.props.some((p) => p.type === 'casera') && spec.props.some((p) => p.type === 'llit'));
+  assert.equal(createRoom(spec).cleared, true);
+  for (const k in RUN.TROBADES) assert.ok(SPRITES[k] && PROPS[k].use === 'trobada', k);
+});
+
+test('els tractes fan el que diuen i costen el que diuen', () => {
+  const run = RUN.newRun(4);
+  run.gold = 60;
+  const by = (who) => Object.fromEntries(RUN.dealsOf(run, who).map((d) => [d.id, d]));
+  // La Dispesera: de franc, però sense or; un llit; i una cambra que dona un cor més
+  let c = by('casera');
+  assert.deepEqual(Object.keys(c), ['palla', 'llit', 'cambra']);
+  assert.ok(!c.palla.price && c.llit.price < c.cambra.price);
+  const poor = { ...run, gold: c.llit.price - 1 };
+  assert.ok(RUN.canDeal(poor, c.palla) && !RUN.canDeal(poor, c.llit));
+  const max = RUN.maxHpOf(run);
+  assert.equal(RUN.strike(run, c.llit).heal, 4);
+  assert.equal(run.gold, 60 - c.llit.price);
+  run.gold = 60;
+  assert.ok(RUN.strike(run, c.cambra).heal > max);
+  assert.equal(RUN.maxHpOf(run), max + 2);
+  run.gold = 60;
+  RUN.strike(run, c.palla);
+  assert.equal(run.gold, 0);
+  // Més avall, més car
+  run.zone = 2;
+  assert.ok(by('casera').cambra.price > c.cambra.price);
+  run.zone = 0;
+  // L'Eriçó: dues armes i una tassa de te, tot de franc; mai la que ja portes
+  for (let i = 0; i < 30; i++) {
+    run.rooms = i;
+    const e = RUN.dealsOf(run, 'erico');
+    assert.equal(e.filter((d) => d.arma).length, 2);
+    assert.equal(new Set(e.map((d) => d.id)).size, 3);
+    assert.ok(e.every((d) => !d.price && d.id !== (run.arma || {}).id));
+    if (i === 15) RUN.strike(run, e[0]);
+  }
+  // Cada tracte queda apuntat, per al còdex
+  assert.deepEqual(run.tractes, { casera: 3, erico: 1 });
+  // La Fornal: puja de nivell i fon, encara que les dues meitats no siguin de nivell 2
+  run.arma = null;
+  run.gold = 200;
+  const f = FUSIONS[0];
+  const [a, b] = f.from;
+  RUN.addRelic(run, a);
+  RUN.addRelic(run, b);
+  RUN.addRelic(run, 'cor');
+  const list = RUN.dealsOf(run, 'fornal');
+  const fuse = list.find((d) => d.fuse);
+  assert.ok(fuse && fuse.into === f.id && list.length === 3 && list[0] === fuse, JSON.stringify(list));
+  const up = list.find((d) => d.up === a || d.up === b);
+  assert.ok(up && up.price < fuse.price);
+  const out = RUN.strike(run, fuse);
+  assert.equal(out.fused.id, f.id);
+  assert.ok(run.relics.includes(f.id) && !run.relics.includes(a) && !run.relics.includes(b));
+  // La relíquia que s'ha fos ja no es pot pujar
+  assert.ok(RUN.lostDeal(run, up) && !RUN.canDeal(run, up));
+  const lone = RUN.dealsOf(run, 'fornal').find((d) => d.up);
+  assert.ok(RUN.canDeal(run, lone));
+  RUN.strike(run, lone);
+  assert.ok(run.relics.includes(`${lone.up}+`));
+});
+
+test('les armes de l’Eriçó: cada una fa el que diu, duren quatre combats i es desen', () => {
+  const run = RUN.newRun(6);
+  const base = RUN.modsOf(run);
+  const mods = (id) => RUN.modsOf({ ...run, arma: { id, left: 1 } });
+  assert.ok(Math.abs(mods('espasa').atkMul / base.atkMul - 1.6) < 1e-9);
+  assert.ok(mods('fletxa').pierce >= 99);
+  assert.ok(Math.abs(mods('daga').execute - base.execute - 0.5) < 1e-9);
+  assert.ok(Math.abs(mods('maca').bonk / base.bonk - 4) < 1e-9 && mods('maca').knock > base.knock);
+  for (const id of RUN.ARMA_IDS) assert.ok(hasIcon(`a_${id}`) && RUN.ARMES[id].desc.length <= 110, id);
+  RUN.strike(run, { id: 'maca', arma: 'maca', who: 'erico' });
+  assert.equal(run.arma.left, RUN.RULES.arma);
+  // Les sales tranquil·les no la gasten
+  for (const k of ['cofre', 'botiga', 'font', 'trobada']) assert.equal(RUN.wearArma(run, k), null);
+  assert.equal(run.arma.left, RUN.RULES.arma);
+  for (let i = 1; i < RUN.RULES.arma; i++) assert.equal(RUN.wearArma(run, i % 2 ? 'combat' : 'elite'), null);
+  assert.equal(run.arma.left, 1);
+  const saved = JSON.parse(JSON.stringify(run));
+  assert.equal(RUN.validRun(saved, 'combat'), true);
+  assert.equal(RUN.validRun({ ...saved, arma: { id: 'sabre', left: 1 } }, 'combat'), false);
+  assert.equal(RUN.wearArma(run, 'cap').name, RUN.ARMES.maca.name);
+  assert.equal(run.arma, null);
+  // A mitja sala, el mal ja hi compta: el mateix cop, un 60 % més fort
+  const hit = (arma) => {
+    const s = room({ start: [89, 250], enemies: [{ type: 'ull', x: 89, y: 120, hp: 900 }], mods: arma ? mods(arma) : base });
+    shoot(s, UP, 1);
+    return s.events.find((e) => e.t === 'hit').dmg;
+  };
+  assert.ok(Math.abs(hit('espasa') / hit() - 1.6) < 0.08, `${hit('espasa')} contra ${hit()}`);
+});
+
+test('la guia de punteria ensenya tots els enemics que travessaràs, i el mal de cada un', () => {
+  const list = () => [{ type: 'ull', x: 89, y: 200, hp: 900 }, { type: 'ull', x: 89, y: 160, hp: 900 }, { type: 'ull', x: 89, y: 120, hp: 900 }];
+  const real = (s) => {
+    launch(s, UP, 1);
+    for (let i = 0; i < 4000 && s.phase === 'flight' && !s.events.some((e) => e.t === 'bounce'); i++) step(s, DT);
+    return s.events.filter((e) => e.t === 'hit').map((e) => [e.id, e.dmg]);
+  };
+  for (const [pierce, want] of [[0, 1], [1, 2], [2, 3], [99, 3]]) {
+    const s = room({ start: [89, 250], enemies: list(), mods: { ...BASE_MODS, pierce } });
+    const pv = preview(s, UP, 1);
+    const seen = [...pv.thru, ...(pv.hit ? [pv.hit] : [])].map((h) => [h.id, h.dmg]);
+    assert.equal(seen.length, want, `amb ${pierce}: ${JSON.stringify(seen)}`);
+    assert.equal(pv.thru.length, Math.min(pierce, 3));
+    // I és el que passa de debò
+    assert.deepEqual(real(s).slice(0, want), seen, `amb ${pierce}`);
+  }
+  // Els que mor no gasten: amb un de sol, travessa el fluix i encara el següent
+  const s = room({ start: [89, 250], enemies: [{ type: 'ull', x: 89, y: 200, hp: 1 }, { type: 'ull', x: 89, y: 160, hp: 900 }, { type: 'ull', x: 89, y: 120, hp: 900 }], mods: { ...BASE_MODS, pierce: 1 } });
+  const pv = preview(s, UP, 1);
+  assert.deepEqual(pv.thru.map((h) => h.kill), [true, false]);
+  assert.equal(pv.hit.id, s.enemies[2].id);
+});
+
+test('la gent del camí surt al còdex quan hi has fet un tracte, i amb tots hi ha una fita', () => {
+  const save = META.newSave();
+  assert.equal(CODEX.seenFolk(save), 0);
+  assert.deepEqual(CODEX.GENT.map((g) => g[0]).sort(), Object.keys(RUN.TROBADES).sort());
+  for (const [, text] of CODEX.GENT) assert.ok(text.length < 110, text);
+  const run = RUN.newRun(3);
+  run.gold = 500;
+  RUN.addRelic(run, 'pedra');
+  for (const who of ['erico', 'casera', 'casera']) RUN.strike(run, RUN.dealsOf(run, who)[1]);
+  META.bankRun(save, run, 0);
+  assert.deepEqual(save.dex.g, { erico: 1, casera: 2 });
+  const fita = CODEX.FITES.find((f) => f.id === 'gent');
+  assert.equal(fita.of(save), 2);
+  assert.equal(fita.goal, 3);
+  const more = RUN.newRun(4);
+  more.gold = 500;
+  RUN.addRelic(more, 'pedra');
+  RUN.strike(more, RUN.dealsOf(more, 'fornal')[0]);
+  META.bankRun(save, more, 0);
+  assert.equal(fita.of(save), 3);
+  // El desat es repara: només queda la gent que el joc coneix
+  const fixed = META.normalize({ ...JSON.parse(JSON.stringify(save)), dex: { ...save.dex, g: { erico: 2, bruixa: 4, casera: -1 } } });
+  assert.deepEqual(fixed.dex.g, { erico: 2 });
 });
 
 console.log(`${n} proves correctes`);

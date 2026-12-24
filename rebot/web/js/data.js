@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.039';
+export const VERSION = '0.040';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -252,6 +252,13 @@ export const PROPS = {
   mercader: { sprite: 'mercader', r: 8.5, solid: true, use: 'botiga' },
   // Altar: s'hi deixa vida a canvi d'una relíquia (el panell el porta main.js). `calm`: només es pot fer servir amb la sala neta
   altar: { sprite: 'altar', used: 'altar_usat', r: 9, solid: true, use: 'altar', calm: true },
+  // Gent del camí (vegeu TROBADES a run.js) i els seus trastos
+  erico: { sprite: 'erico', r: 9, solid: true, use: 'trobada' },
+  casera: { sprite: 'casera', r: 9, solid: true, use: 'trobada' },
+  fornal: { sprite: 'fornal', r: 10, solid: true, use: 'trobada' },
+  taula_te: { sprite: 'taula_te', r: 7, solid: true },
+  llit: { sprite: 'llit', r: 7, solid: true, box: [14, 6] },
+  carbo: { sprite: 'carbo', r: 7.5, solid: true },
   // Contrapès del Gran Rellotge: l'heroi l'abaixa en tocar-lo
   pes: { sprite: 'pes', down: 'pes_avall', r: 7, solid: true, weight: true },
   // L'armadura que l'Escuder deixa plantada (vegeu `plant` a sim.js)

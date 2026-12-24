@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "24 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.039",
+ "versio": "0.040",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1611,27 +1611,66 @@
   {
    "nom": "Trobades pel camí",
    "versio": "0.040",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "No tothom vol barallar-se: sales amb personatges que ofereixen un tracte per fer-te més fort.",
    "fet": [
-    "Els tres personatges, dibuixats i amb els seus trastos: l’Eriçó de les espases, la Dispesera i la Fornal.",
-    "La sala nova i el plafó on t’ofereixen el tracte, amb els preus.",
-    "Les quatre armes de l’Eriçó. La guia de punteria ja marca tots els enemics que travessaràs."
+    "A cada zona hi ha una porta amb algú que no vol barallar-se. Tu tries si hi entres, i sempre pots passar de llarg.",
+    "L’Eriçó de les espases et convida a te o et deixa arrencar-li una arma de l’esquena: espasa, fletxa, daga o maça. Et dura quatre combats.",
+    "La Dispesera lloga llits: el de palla és de franc i et cura del tot, però et buiden la bossa; els de pagament et curen o et donen un cor més.",
+    "La Fornal, pagant, et puja una relíquia de nivell o te’n fon dues.",
+    "Amb la fletxa, la guia de punteria marca tots els enemics que travessaràs i el mal de cada un.",
+    "Els tres personatges són dibuixos nous, amb els seus trastos, i tenen pàgina pròpia al còdex.",
+    "Tot traduït al castellà i a l’anglès.",
+    "Mesurat amb 288 partides automàtiques amb trobades i 288 sense: se’n guanyen gairebé les mateixes (210 i 203). Donen opcions, no fan el joc més fàcil.",
+    "Proves passades: 159 proves de regles, 192 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Els textos en castellà i en anglès.",
-    "Mesurar quant ajuda cada tracte, provar-ho tot i tancar la versió."
+   "captures": [
+    {
+     "fitxer": "shots/275-trobada-erico.jpg",
+     "peu": "L’Eriçó de les espases, a la Cripta"
+    },
+    {
+     "fitxer": "shots/276-tracte-erico.jpg",
+     "peu": "Et convida a te, o li arrenques una arma"
+    },
+    {
+     "fitxer": "shots/277-arma-fletxa.jpg",
+     "peu": "Amb la fletxa els travesses tots"
+    },
+    {
+     "fitxer": "shots/278-trobada-dispesera.jpg",
+     "peu": "La Dispesera porta la casa posada de barret"
+    },
+    {
+     "fitxer": "shots/279-tracte-dispesera.jpg",
+     "peu": "Tres llits, tres preus"
+    },
+    {
+     "fitxer": "shots/280-trobada-fornal.jpg",
+     "peu": "La Fornal, a la Brasa"
+    },
+    {
+     "fitxer": "shots/281-tracte-fornal.jpg",
+     "peu": "Puja una relíquia de nivell o en fon dues"
+    },
+    {
+     "fitxer": "shots/282-fornal-feta.jpg",
+     "peu": "Dues relíquies foses en una de més forta"
+    }
    ]
   },
   {
    "nom": "Dibuixos que es mouen",
    "versio": "0.041",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Una postura d’atac per a cada enemic, perquè es vegi al cos què està a punt de fer, i postures de llançament i de caiguda per als herois.",
-   "inclou": [
-    "Postura d’atac dels enemics i dels caps finals.",
-    "Postures dels herois.",
-    "Un fons pintat propi per al retrat de cada heroi."
+   "fet": [
+    "Ja tenen postura d’atac trenta-dos enemics i els deu caps finals que els en faltava: es veu al cos què estan a punt de fer."
+   ],
+   "falta": [
+    "Les postures de la segona fase dels caps finals.",
+    "Les postures dels herois, apuntant i rebent un cop, i el fons pintat del seu retrat.",
+    "Que el joc les ensenyi en el moment just, provar-ho tot i tancar la versió."
    ]
   }
  ],

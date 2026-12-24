@@ -267,6 +267,24 @@ export function createEngine(ctx) {
       for (let i = 0; i < 3; i++) tone(t + i * 0.055, { f: 1760 * semi(up * i * 3), dur: 0.09, vol: 0.1, send: 0.2 });
       noise(t + 0.15, { type: 'bandpass', f: 1900, q: 4, dur: 0.04, vol: 0.18 });
     },
+    // Trobades: una arma que surt de les punxes, la Dispesera que bressola i la Fornal que pica
+    desenfunda: (t) => {
+      noise(t, { type: 'bandpass', f: 1800, f1: 6200, q: 5, dur: 0.24, vol: 0.32, a: 0.05, send: 0.3 });
+      bell(t + 0.2, 1318, 0.09, 0.7);
+      bell(t + 0.21, 1976, 0.04, 0.5);
+    },
+    son: (t) => {
+      [392, 330, 262, 294, 196].forEach((f, i) => bell(t + i * 0.19, f, 0.1, 1.1));
+      noise(t, { type: 'lowpass', f: 420, dur: 1, vol: 0.09, a: 0.4 });
+    },
+    enclusa: (t) => {
+      for (const [d, v] of [[0, 1], [0.26, 0.7], [0.4, 1]]) {
+        noise(t + d, { type: 'bandpass', f: 3100, q: 4, dur: 0.05, vol: 0.34 * v, send: 0.3 });
+        bell(t + d, 1108, 0.13 * v, 0.6);
+        bell(t + d, 1661, 0.06 * v, 0.4);
+      }
+      noise(t + 0.42, { f: 900, f1: 200, dur: 0.4, vol: 0.2, a: 0.03 });
+    },
     // La Presó: trinquets i el cop de la reixa, la cadena, l'argolla que es tanca, la vida que se'n va, la clau i les gàbies
     reixa: (t, o) => {
       const n = o.open ? 5 : 3;

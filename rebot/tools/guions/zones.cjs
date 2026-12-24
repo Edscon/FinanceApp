@@ -20,7 +20,8 @@ module.exports = async (page, shot) => {
     return { lamps: rb.v.lamps, doors: rb.g.s.doors.map((d) => d.x), phase: rb.g.s.phase };
   });
   must(r.phase === 'aim', `la sala no està a punt: ${r.phase}`);
-  must(r.lamps.length >= 3, `falten llums de paret: ${r.lamps.length}`);
+  // Amb tres portes no queda paret per als llums de dalt: només hi ha els dels costats
+  must(r.lamps.length >= (r.doors.length > 2 ? 2 : 3), `falten llums de paret: ${r.lamps.length}`);
   for (const l of r.lamps) must(l.side || r.doors.every((x) => Math.abs(x - l.x) > 16), 'un llum tapa una porta');
   await page.waitForTimeout(250);
   await shot(`${what}.jpg`);

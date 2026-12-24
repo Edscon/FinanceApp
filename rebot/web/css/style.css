@@ -789,6 +789,14 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .pacte .carta .premi { display: block; font-family: 'Rebot Text', sans-serif; margin-top: calc(var(--u) * 5); font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 500; line-height: 1.25; color: var(--or); }
 .ajustos .pacte-actiu, .ajustos .pacte-actiu b { color: #c79bff; }
 /* Altar: les ofrenes es mostren amb els cors que costen */
+.tracte .qui { display: flex; align-items: center; gap: calc(var(--u) * 10); margin-bottom: calc(var(--u) * 4); text-align: left; }
+.tracte .qui .icona { flex: none; filter: drop-shadow(0 0 calc(var(--u) * 9) rgba(255, 196, 112, 0.34)); }
+.tracte .qui .titol { font-size: calc(var(--u) * 27 * var(--t, 1)); line-height: 1.02; text-align: left; }
+.tracte .qui .sub { margin: calc(var(--u) * 5) 0 0; text-align: left; }
+.tracte .qui .bossa { justify-content: flex-start; }
+.tracte .preu.franc { min-width: 0; font-family: 'Rebot Text', sans-serif; font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); }
+.tracte .carta.venut .preu { font-size: calc(var(--u) * 15 * var(--t, 1)); }
+.carta .rar.arma { color: var(--or); }
 .carta.ofrena .ic.cors { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 1); }
 
 /* ---------- Accessibilitat ---------- */

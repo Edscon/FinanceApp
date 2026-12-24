@@ -51,8 +51,11 @@ module.exports = async (page, shot) => {
     await openCodex();
     const c = await counts();
     must(c.enemics === `${mig}/${N}` && c.reliquies === '18/42' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
-    const beasts = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length, zones: document.querySelectorAll('.rotlle.codex .zona').length }));
-    must(N >= 48 && beasts.all === N && beasts.unknown === N - mig && beasts.zones === 7, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
+    const beasts = await page.$$eval('.rotlle.codex .carta:not(.gent)', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length, zones: document.querySelectorAll('.rotlle.codex .zona').length }));
+    must(N >= 48 && beasts.all === N && beasts.unknown === N - mig && beasts.zones === 8, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
+    // I, al final, la gent del camí: de qui no s'ha fet tracte només en surt la silueta
+    const folk = await page.$$eval('.rotlle.codex .carta.gent', (els) => els.map((e) => [e.dataset.id, e.classList.contains('incognit'), e.textContent]));
+    must(folk.length === 3 && folk.filter((f) => f[1]).length === 2 && folk.every((f) => !f[1] || /\?\?\?/.test(f[2])), `la gent del camí no és la que toca: ${JSON.stringify(folk)}`);
     // Un enemic desconegut no diu ni el nom ni què fa
     const hidden = await page.$eval('.rotlle.codex .carta.incognit', (e) => e.textContent);
     must(/\?\?\?/.test(hidden) && /no l’has trobat/.test(hidden), `un enemic desconegut ensenya massa: ${hidden}`);
@@ -107,7 +110,7 @@ module.exports = async (page, shot) => {
     await openCodex();
     const c = await counts();
     must(c.enemics === `0/${N}` && c.reliquies === '0/42', `un desat nou no ha de conèixer res: ${JSON.stringify(c)}`);
-    must((await page.locator('.rotlle.codex .carta.incognit').count()) === N, 'en un desat nou tots els enemics són desconeguts');
+    must((await page.locator('.rotlle.codex .carta.incognit').count()) === N + 3, 'en un desat nou tots els enemics i tota la gent del camí són desconeguts');
     await tab('fites');
     must(!(await page.locator('.rotlle.codex .carta.cobra').count()), 'en un desat nou no hi ha fites fetes');
   } else if (what === 'partida') {

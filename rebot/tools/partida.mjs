@@ -138,7 +138,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   if (o.from) RUN.startAt(run, o.from); // el Pou, des de més avall
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
-  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, byZone: Array.from({ length: Math.max(RUN.WELL_MAX * !!RUN.isWell(run), RUN.zonesOf(run).length) }, () => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
+  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, tractes: [], byZone: Array.from({ length: Math.max(RUN.WELL_MAX * !!RUN.isWell(run), RUN.zonesOf(run).length) }, () => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
   let kind = RUN.isMine(run) ? 'hard' : 'combat';
   for (let guard = 0; guard < (o.guard || 60); guard++) {
     const r = RUN.enterRoom(run, kind);
@@ -193,6 +193,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       break;
     }
     if (RUN.isVigil(run) && r.kind !== 'botiga') out.hours = run.hours = RUN.hourOf(run);
+    RUN.wearArma(run, r.kind);
     // Recompenses (a les sales de repte, només si s'ha complert la condició)
     out.kinds[r.kind] = (out.kinds[r.kind] || 0) + 1;
     const ch = r.spec.challenge;
@@ -210,7 +211,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       const o = RUN.offer(run, rw.relics, rw.luck, { curse: rw.curse });
       if (o.length) take(o[Math.floor(R() * o.length)].id);
     }
-    for (const what of ['cofre', 'font', 'botiga', 'altar']) {
+    for (const what of ['cofre', 'font', 'botiga', 'altar', 'trobada']) {
       if (r.kind !== what) continue;
       if (what === 'font' && s.hero.hp >= s.hero.maxHp) continue;
       // A l'altar, el bot només hi deixa vida si en va sobrat (o.altar: 'mai', 'petit', 'gros' o, sense res, segons la vida)
@@ -239,6 +240,26 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
         pay(s, gift.cost);
         const o2 = RUN.offer(run, 3, gift.luck);
         if (o2.length) take(o2[Math.floor(R() * o2.length)].id);
+      }
+      if (what === 'trobada') {
+        // Tria com ho faria una persona: cura si li cal i, si no, el que el fa més fort
+        const want = Math.ceil(s.hero.maxHp / 2) >= s.hero.hp;
+        const deals = RUN.dealsOf(run, r.who);
+        const deal = (d) => {
+          if (!d || !RUN.canDeal(run, d)) return;
+          run.hp = s.hero.hp;
+          const got = RUN.strike(run, d);
+          d.done = true;
+          out.tractes.push(d.id);
+          applyMods(s, RUN.modsOf(run));
+          if (got.heal) heal(s, got.heal);
+          else if (run.hp > s.hero.hp) heal(s, run.hp - s.hero.hp, true);
+        };
+        const by = (id) => deals.find((d) => d.id === id && RUN.canDeal(run, d));
+        if (o.trobades === 'mai') continue;
+        if (r.who === 'fornal') deals.forEach(deal);
+        else if (r.who === 'erico') deal(want ? by('te') : deals[Math.floor(R() * 2)]);
+        else deal(by('cambra') || (want ? (run.gold > 12 && by('llit')) || by('palla') : null));
       }
       if (what === 'botiga') {
         const stock = RUN.shopStock(run);
@@ -334,11 +355,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const dungeon = +(process.env.CALABOS || 1) - 1;
   const meta = process.env.MILLORES === 'max' ? META.metaOf({ up: Object.fromEntries(META.UPGRADES.map((u) => [u.id, u.cost.length])) }) : {};
   const t0 = Date.now();
-  const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, sparks: 0, problems: [], reptes: {}, kinds: {} };
+  const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, sparks: 0, problems: [], reptes: {}, kinds: {}, tractes: {} };
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, dungeon, meta, steady: !!process.env.PRUDENT, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, dungeon, meta, steady: !!process.env.PRUDENT, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, trobades: process.env.TROBADES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;
@@ -348,6 +369,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     tot.sparks += o.sparks;
     for (const id of o.list) seen.add(id);
     for (const k in o.kinds) tot.kinds[k] = (tot.kinds[k] || 0) + o.kinds[k];
+    for (const id of o.tractes) tot.tractes[id] = (tot.tractes[id] || 0) + 1;
     for (const c of o.reptes) {
       const t = (tot.reptes[c.kind] = tot.reptes[c.kind] || [0, 0]);
       t[0] += c.ok ? 1 : 0;
@@ -359,6 +381,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`guanyades ${tot.won}/${n} · sales/partida ${(tot.rooms / n).toFixed(1)} · relíquies/partida ${(tot.relics / n).toFixed(1)} · mig cors perduts/partida ${(tot.hurt / n).toFixed(1)}`);
   console.log(`torns/sala ${(tot.turns / tot.rooms).toFixed(1)} · espurnes/partida ${(tot.sparks / n).toFixed(0)} · relíquies vistes ${seen.size}/${RELICS.length}`);
   if (Object.keys(tot.reptes).length) console.log('reptes complerts:', Object.entries(tot.reptes).map(([k, t]) => `${k} ${t[0]}/${t[1]}`).join(' · '), '· sales:', Object.entries(tot.kinds).map(([k, t]) => `${k} ${t}`).join(' '));
+  if (Object.keys(tot.tractes).length) console.log('tractes:', Object.entries(tot.tractes).map(([k, t]) => `${k} ${t}`).join(' '));
   if (Object.keys(died).length) console.log('on moren (zona.sala):', Object.entries(died).sort().map(([k, v2]) => `${k}×${v2}`).join(' '));
   console.log(tot.problems.length ? `PROBLEMES:\n${tot.problems.join('\n')}` : 'cap problema d’estructura');
   if (tot.problems.length) process.exit(1);

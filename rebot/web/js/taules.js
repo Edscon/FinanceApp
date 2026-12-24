@@ -3,8 +3,8 @@ import { HEROES, ENEMIES, TRAITS, PROPS, TIPS } from './data.js';
 import { RELIC, SETS, RARITY } from './relics.js';
 import * as RUN from './run.js';
 import { UPGRADES } from './meta.js';
-import { BESTIARI, FITES } from './codex.js';
+import { BESTIARI, FITES, GENT } from './codex.js';
 import { REPTES } from './mestria.js';
 import * as HEROIS from './herois.js';
 
-export const ALL = [HEROES, ENEMIES, TRAITS, PROPS, { text: TIPS }, { list: RARITY }, RELIC, SETS, RUN.ZONES, RUN.DUNGEONS, RUN.LEVELS, RUN.NORMES, RUN.KINDS, RUN.TUTOR, RUN.DEEP, RUN.PACTS, RUN.RULES, UPGRADES, BESTIARI, FITES, REPTES, HEROIS];
+export const ALL = [HEROES, ENEMIES, TRAITS, PROPS, { text: TIPS }, { list: RARITY }, RELIC, SETS, RUN.ZONES, RUN.DUNGEONS, RUN.LEVELS, RUN.NORMES, RUN.KINDS, RUN.TUTOR, RUN.DEEP, RUN.PACTS, RUN.RULES, RUN.TROBADES, RUN.ARMES, RUN.TRACTES, UPGRADES, BESTIARI, FITES, GENT, REPTES, HEROIS];

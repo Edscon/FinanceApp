@@ -2398,6 +2398,8 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
   let bounces = 0;
   let beats = 0; // els que estiren els fils de les Titelles
   let hit = null;
+  const thru = []; // els que travessarà pel camí
+  let pass = first ? s.mods.pierce : s.shot.pierce;
   let stopped = false;
   let heat = false; // ha tocat el foc pel camí?
   const kindled = []; // fanals que aquest llançament encendrà pel camí
@@ -2469,15 +2471,22 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
     }
     if (!hit) {
       for (const e of s.enemies) {
-        if (!e.alive) continue;
+        if (!e.alive || thru.some((o) => o.id === e.id)) continue;
         const [ex, ey] = markOf(e, beats);
         const d = hyp(b.x - ex, b.y - ey) || 0.001;
         if (d < b.r + e.r) {
-          const raw = Math.round(heroDmg({ hero: h, mods: s.mods, shot: null, turn: s.turn }, e, bounces + s.mods.comboStart + (s.carry || 0), first) * (heat ? HEAT : 1));
+          const raw = Math.round(heroDmg({ hero: h, mods: s.mods, shot: null, turn: s.turn }, e, bounces + thru.length + s.mods.comboStart + (s.carry || 0), first && !thru.length) * (heat ? HEAT : 1));
           // De cara al mirall només n'entra una part
           const glance = glances(e, (b.x - ex) / d, (b.y - ey) / d);
           const dmg = shielded(s, e, glance ? Math.max(1, Math.round(raw * ENEMIES[e.type].front)) : raw, kindled);
           hit = { x: b.x, y: b.y, id: e.id, tx: ex, ty: ey, tr: e.r, dmg, kill: dmg >= e.hp, bad: spiky(e), armor: !!ENEMIES[e.type].armor || dmg < raw || e.trait === 'blindat' || closed(e) || glance, glance };
+          if (pass > 0 && !hit.bad) {
+            // El travessa: la guia continua fins al següent
+            if (!hit.kill) pass--;
+            thru.push(hit);
+            hit = null;
+            continue;
+          }
           break;
         }
       }
@@ -2488,5 +2497,5 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
   pts.push([b.x, b.y]);
   // S'aturaria damunt d'un rail que pujarà?
   const snap = stopped && !s.cleared && s.props.some((p) => p.alive && PROPS[p.type].gate && !p.up && touches(p, b.x, b.y, b.r * GATE.wide));
-  return { pts, hit, stopped, bounces, beats, rolls, snap };
+  return { pts, hit, thru, stopped, bounces, beats, rolls, snap };
 }

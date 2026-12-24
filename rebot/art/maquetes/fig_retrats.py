@@ -1,0 +1,226 @@
+# Els fons dels retrats: un lloc pintat per a cada heroi, vist de cara, de nit i amb la seva llum.
+# L'heroi trepitja (0, 0, 0), fa uns 100 d'alt i tapa el mig: el que fa el lloc és als costats i a dalt.
+from sala import *
+import fig_portes, fig_preso, fig_objectes2, fig_guarnits, fig_hort
+from fig_inici import Escena, bloc
+from fig_sales import PAL
+from fig_portes import BLAU, CALID, FRED
+from fig_guarnits import FE, FE2, OR, FU, FU2, fusta
+from fig_pont import farol
+from fig_icones import espasa_, corona_
+
+ZP = -74.0   # la paret del fons
+FERRO = dict(w=0.8, brill=0.35, res=0.5)
+
+
+def escena(pal, llav=3):
+    g = Escena(U=110, alt=144, y0=130, px=12); g.pal, g.llav, g.rg = PAL[pal], llav, np.random.default_rng(llav); return g
+
+
+def lloses(g, z0=ZP, z1=64, w=(20, 34), h=(14, 20), col=None, y=0.0):
+    R = g.rg; g.posa('t0', caixa((0, y - 8, -10), (150, 2, 170), 0.5), g.pal['fang'], w=0, res=6); z = z0
+    while z < z1:
+        hh = R.uniform(*h); x = -88 - R.uniform(0, 20)
+        while x < 88:
+            ww = R.uniform(*w); P = A((x, z), (x + ww, z), (x + ww, z + hh), (x, z + hh)) + R.uniform(-1.1, 1.1, (4, 2)); a, b = col or g.tons(); sd = int(R.integers(999)); c = P.mean(0)
+            g.posa(g.nom('t_'), rugos(placa(np.c_[P[:, 0] - c[0], -(P[:, 1] - c[1])] * 0.965, 2.0, (c[0], y - 4.4 + R.uniform(-0.5, 0.3), c[1]), rot((1, 0, 0), R.uniform(-0.8, 0.8)) @ PLA, r=0.5), 0.2, 4, sd), a, w=0.6, res=0.8, pell=taques(a, b, 9, 0.18, sd, 0.16)); x += ww
+        z += hh
+
+
+def posts(g, z0=ZP, z1=70, a='#6b5038', b='#46321f', ample=(9, 13), y=0.0):
+    """Un terra de taulons, que fugen cap al fons."""
+    R = g.rg; g.posa('t0', caixa((0, y - 9, -10), (150, 2, 170), 0.5), '#130d0a', w=0, res=6); x = -92.0
+    while x < 92:
+        w = R.uniform(*ample); sd = int(R.integers(999)); z = z0
+        while z < z1: l = R.uniform(50, 96); e = min(z + l, z1); g.posa(g.nom('t_'), cares(rugos(caixa((x + w / 2, y - 2.2 + R.uniform(-0.4, 0.2), (z + e) / 2), (w / 2 - 0.35, 2.0, (e - z) / 2 - 0.5), 0.5), 0.16, 5, sd), 7, 0.4, sd, bloc=True), a, w=0.65, res=0.8, pell=taques(a, b, 7, 0.18, sd, 0.15, (0.8, 0.8, 3.4))); z = e
+        x += w
+
+
+def mur(g, z=ZP, y1=165, buit=None, h=(14, 18), w=(22, 36), x0=-92.0, x1=92.0, tall=0.6):
+    R = g.rg; y, fila = -4.0, 0
+    while y < y1:
+        hh = R.uniform(*h); x = x0 - (fila % 2) * 11 - R.uniform(0, 6)
+        while x < x1:
+            ww = R.uniform(*w)
+            if buit is None or not buit(x + ww / 2, y + hh / 2, ww / 2, hh / 2): bloc(g, A(x + ww / 2, y + hh / 2, z - 5 + R.uniform(-0.8, 0.8)), A(ww / 2 - 0.4, hh / 2 - 0.4, 5), int(R.integers(999)), w=0.8, tall=tall, res=0.95)
+            x += ww
+        y += hh; fila += 1
+    g.posa('w0', caixa(((x0 + x1) / 2, 85, z - 11), ((x1 - x0) / 2 + 14, 100, 2), 0.5), '#0a080c', w=0, res=6)
+
+
+def cel(g, baix, dalt, nuvol, z=-210, estrelles=46, terra_=30, s=3):
+    """El cel de nit, amb núvols estirats i estrelles."""
+    def pell(V, N): t = st(terra_, 150, V[:, 1])[:, None]; c = hexa(baix) + (hexa(dalt) - hexa(baix)) * t; n = soroll3(V * (0.012, 0.045, 0.01), s) + 0.4 * soroll3(V * (0.04, 0.12, 0.01), s + 1); return c + (hexa(nuvol) - c) * (0.75 * st(0.12, 0.5, n))[:, None]
+    g.posa('cel', caixa((0, 90, z), (170, 150, 2), 0.5), baix, w=0, pla=1, emet=0.62, ombra=0, res=3.2, pell=pell); R = np.random.default_rng(s)
+    for i in range(estrelles): r = R.choice((0.35, 0.5, 0.8), p=(0.5, 0.35, 0.15)); g.posa(g.nom('s_'), esfera((R.uniform(-92, 92), R.uniform(52, 176), z + 4), r), '#dfe6ff', w=0, emet=1, ombra=0, res=0.3)
+
+
+def lluna(g, c, r, col='#f4ecd0', col2='#c9b98a', halo='#cfd6ff', k=0.4):
+    c = A(*c); g.posa('lluna', ovoide(c, (r, r, 1.5)), col, w=0.5, emet=0.95, ombra=0, res=0.6, pell=lambda V, N: hexa(col) + (hexa(col2) - hexa(col)) * (0.8 * st(0.05, 0.35, soroll3(V * 3.2 / r, 5)) + 0.35 * st(0.6 * r, 1.05 * r, np.hypot(V[:, 0] - c[0] - 0.3 * r, V[:, 1] - c[1] - 0.2 * r)))[:, None].clip(0, 1)); g.glow(c + A(0, 0, 3), r * 2.6, halo, k)
+
+
+def silueta(g, P, z, col, w=0.6, h=4.0, **o): P = np.asarray(P, float); c = P.mean(0); return g.posa(g.nom('i_'), placa(P - c, h, (c[0], c[1], z), r=0.4), col, w=w, res=1.2, **{**dict(pla=0.6, ombra=0), **o})
+
+
+def finestreta(g, x, y, z, w, h, col='#ffb84e', k=0.4):
+    g.posa(g.nom('f_'), caixa((x, y, z), (w, h, 0.5), 0.2), col, w=0.4, emet=1, ombra=0, res=0.4); g.posa(g.nom('f_'), caixa((x, y, z + 0.7), (0.3, h, 0.3), 0.1), '#1a1518', w=0, res=0.25); g.posa(g.nom('f_'), caixa((x, y + h * 0.1, z + 0.7), (w, 0.3, 0.3), 0.1), '#1a1518', w=0, res=0.25); g.glow(A(x, y, z + 3), (w + h) * 2.2, col, k)
+
+
+def fanaler():
+    """Un carrer costerut de nit: els fanals que li toca encendre."""
+    g = escena('vila' if 'vila' in PAL else 'inici', 5); g.pal = PAL['inici']; cel(g, '#4a4468', '#171527', '#6a6088', s=4); lluna(g, (-46, 132, -200), 9, k=0.35)
+    for x, w, h, t, z, c in ((-70, 26, 74, 30, -150, '#2b2738'), (-22, 24, 92, 34, -168, '#242031'), (26, 24, 80, 28, -160, '#292536'), (72, 28, 96, 34, -150, '#2b2738')):
+        silueta(g, [(x - w, -10), (x + w, -10), (x + w, h), (x + w * 1.12, h), (x, h + t), (x - w * 1.12, h), (x - w, h)], z, c); [finestreta(g, x + a * w, h * b, z + 3, 3.2, 4.6, '#e8a24a', 0.22) for a, b in ((-0.45, 0.75), (0.4, 0.5))]; silueta(g, [(x + w * 0.4, h + t * 0.3), (x + w * 0.62, h + t * 0.3), (x + w * 0.62, h + t), (x + w * 0.4, h + t)], z - 3, c)
+    lloses(g, -140, 64, (11, 18), (9, 13)); R = g.rg
+    # la casa de l'esquerra: paret de pedra, biga i una finestra encesa
+    mur(g, -46, 112, buit=lambda x, y, a, b: abs(x + 53) < 11 + a * 0.4 and 40 < y < 78, x0=-104.0, x1=-40.0, w=(14, 24), h=(11, 15)); a, b = '#5a4330', '#3a2a1e'; fu = lambda m, s, e: g.posa(g.nom('b_'), cares(rugos(m, 0.2, 5, s), 6, 0.5, s, bloc=True), a, w=0.9, res=0.6, pell=taques(a, b, 6, 0.18, s, 0.15, e))
+    fu(caixa((-52, 34, -38), (14, 2.4, 4.5), 0.6), 3, (3, 1, 1)); [fu(caixa((-52 + 12 * q, 57, -40), (2.2, 22, 2.6), 0.6), 5 + q, (1, 3, 1)) for q in (-1, 1)]; fu(caixa((-52, 80, -39), (15, 2.6, 3.4), 0.6), 9, (3, 1, 1)); finestreta(g, -52, 57, -45, 10.5, 20, '#ffb14a', 0.5); g.fanal(A(-46, 56, -24), '#ffa040', 0.8, 34)
+    fu(caixa((-62, 114, -34), (30, 3.4, 12), 0.8, rot((0, 0, 1), -4)), 11, (3, 1, 1)); [g.posa(g.nom('te'), rugos(ovoide((-90 + 9.6 * i, 119 - 0.5 * i, -26), (5.6, 2.2, 12), rot((0, 0, 1), -4)), 0.2, 4, i), '#4a3f4c', w=0.8, res=0.7) for i in range(7)]
+    # el fanal de la dreta, de peu
+    x = 43.0; pe = taques('#4d4a52', '#6d4a3a', 4, 0.28, 5, 0.13); g.posa('p0', torn([(0, -2), (8, -2), (8, 2), (5.4, 4), (3.6, 9), (2.2, 14), (0, 14)], (x, 0, -30)), '#4d4a52', pell=pe, **FERRO); g.posa('p1', con((x, 10, -30), (x, 84, -30), 1.9, 1.5), '#4d4a52', pell=pe, **FERRO); [g.posa(g.nom('p'), aro((x, y, -30), 1.0, 3.0, 0.9), '#4d4a52', **FERRO) for y in (26, 62, 80)]
+    farol(g, (x, 96, -30), 2.9); g.fanal(A(x, 92, -8), '#ffb45a', 1.0, 46); g.fanal(A(x - 6, 14, -6), '#ffb45a', 0.4, 40); return g
+
+
+def munt(g, c, r, s=3, n=46):
+    """Un munt de monedes, amb gemmes que hi brillen."""
+    c = A(*c); R = np.random.default_rng(s); f = rugos(ovoide(c, r), 0.9, 4.0, s); g.posa(g.nom('mu'), f, '#c08a2c', w=0.95, res=0.6, brill=0.4, pell=taques('#d79c34', '#80551c', 4.0, 0.3, s, 0.2))
+    for i in range(n):
+        a, e = R.uniform(-1.5, 1.5), R.uniform(0.08, 1.25); d = A(np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)); p = c + d * A(*r); u = d / A(*r); u /= np.linalg.norm(u); q = u + R.normal(0, 0.38, 3); k = R.uniform(2.5, 3.3); g.posa(g.nom('m_'), torn([(0, -0.5), (k, -0.5), (k, 0.5), (k * 0.78, 0.5), (k * 0.74, 0.2), (0, 0.2)], p + u * 0.5, base(q / np.linalg.norm(q), (0.3, 0.2, 1))), R.choice(('#e8b24a', '#d99c36', '#f2c766')), w=0.5, brill=0.7, res=0.32)
+    for i in range(5): a, e = R.uniform(-1.1, 1.1), R.uniform(0.3, 1.0); p = c + A(np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)) * A(*r); g.posa(g.nom('j_'), gemma(p - A(0, 1, 0), (R.uniform(-0.4, 0.4), 1, 0.4), 5.4, 1.9, 6, i, 0.5), ('#c8324a', '#3fb49a', '#6a5ad0')[i % 3], w=0.6, brill=0.8, emet=0.12)
+
+
+def guilla():
+    """La cambra del tresor d'algú que encara no sap que li falten monedes."""
+    g = escena('preso', 7); mur(g); lloses(g); R = g.rg
+    # nínxol amb una finestreta alta per on entra la lluna, i la corda per on ha baixat
+    finestreta(g, 27, 122, ZP + 2, 9, 12, '#9fc4e8', 0.5); [g.posa(g.nom('ba'), con((27 + x, 108, ZP + 5), (27 + x, 136, ZP + 5), 0.8, 0.8), FE, w=0.6, brill=0.35, res=0.4) for x in (-5, 5)]; P = corba([(20, 136, ZP + 8), (18, 112, ZP + 10), (22, 80, ZP + 12), (19, 44, ZP + 13), (23, 14, ZP + 14)], pas=10); corda(g, 'co', P, 1.25, '#b09262', volta=3.0, w=0.6)
+    # cortina vermella
+    nu, nv = 60, 26; G = np.zeros((nu, nv, 3))
+    for i in range(nu):
+        for j in range(nv): u, v = i / (nu - 1), j / (nv - 1); G[i, j] = (-74 + 48 * u * (1 - 0.42 * np.sin(np.pi * min(1, v * 1.25)) ** 2), 140 - 128 * v, -50 + 4.4 * np.sin(u * 26 + 0.6 * np.sin(v * 5)) * (0.7 + 0.5 * v))
+    g.posa('cor', graella(G[::-1]), '#7c2430', w=0.95, rev='#4a141e', plec=0.6, pell=taques('#8a2a35', '#561620', 7, 0.2, 5, 0.18, (0.6, 3, 1))); g.posa('cf', corba and tubm(corba([(-76, 62, -44), (-62, 54, -40), (-48, 57, -41), (-40, 64, -44)], pas=8), 1.5, 9), '#d2a048', w=0.7, brill=0.5)
+    munt(g, (-50, -8, -22), (28, 27, 20), 4, 52); munt(g, (60, -8, -40), (30, 34, 20), 6, 46); g.encasta(fig_objectes2.fes(fig_objectes2.NOMS['cofre_or_obert']), 1.75, A(39, 0, -4)); espasa_(g, 'es', A(-58, 36, -14), A(0.16, -1, 0.1), (0, 0.1, 1), k=1.9)
+    corona_(g, (56, 32, -30), 1.1); g.fanal(A(-30, 40, 20), '#ffc050', 0.5, 50); g.fanal(A(44, 44, 10), '#ffc050', 0.8, 40); g.glow(A(39, 24, 6), 30, '#ffc04a', 0.4); return g
+
+
+def arna():
+    """Una cova de cristalls amb un forat al sostre: la lluna l'ha feta sortir."""
+    g = escena('geoda', 9); R = g.rg; cel(g, '#5a4a86', '#1b1530', '#8474b4', s=6, estrelles=26); lluna(g, (-6, 112, -196), 33, '#efe4ff', '#b8a2dc', '#c9a8ff', 0.5); D = ('#3b3350', '#241e34')
+    lloses(g, -120, 64, (16, 30), (12, 20))
+    # la boca de la cova, en pedres fosques
+    for i in range(30):
+        t = np.pi * (-0.16 + 1.32 * i / 29); r = 74 + R.uniform(-3, 6); p = A(np.cos(t) * r * 0.86, 62 + np.sin(t) * r * 1.02, -58 + R.uniform(-6, 6)); sd = int(R.integers(999)); g.posa(g.nom('r_'), cares(rugos(ovoide(p, (R.uniform(17, 23), R.uniform(16, 21), 15), rot((0, 0, 1), np.degrees(t))), 0.8, 7, sd), 9, 1.3, sd), D[0], w=1.0, res=1.2, pell=taques(*D, 11, 0.2, sd, 0.18))
+    COL = ('#c6a2ff', '#a27af0', '#7f56d6', '#dcc2ff')
+    for x, z, k, q in ((-46, -20, 1.0, 1), (47, -26, 1.15, -1)):
+        for i, (dx, l, r, inc) in enumerate(((0, 46, 7.0, 0.05), (-9, 32, 5.4, -0.42), (9, 34, 5.8, 0.40), (-3, 24, 4.6, -0.2), (15, 21, 4.4, 0.72), (-16, 19, 4.0, -0.8), (4, 16, 4.0, 0.25))): g.posa(g.nom('g_'), gemma(A(x + dx * k, -5, z + (14 if i in (3, 6) else 0)), (inc * 1.0, 1, 0.14), l * k, r * k, 6, i + 3), COL[i % 4], w=0.9, brill=0.6, emet=0.26)
+        g.fanal(A(x, 24, z + 26), '#b98cff', 0.8, 36); g.glow(A(x, 20, z + 10), 40, '#b98cff', 0.4)
+    # capolls de seda, un d'obert
+    for x, y, z, k in ((-33, 108, -40, 1.0), (36, 100, -38, 1.2), (50, 118, -46, 0.8)): g.raya([(x, 150, z), (x, y + 9 * k, z)], 0.55, marge=60, c='#d9d0ea', a=0.7); g.posa(g.nom('ca'), rugos(torn([(0, -10 * k), (2.4 * k, -8 * k), (4.8 * k, -2 * k), (4.4 * k, 4 * k), (1.8 * k, 9 * k), (0, 10 * k)], (x, y, z), suau=True), 0.14, 1.6, 3), '#cfc4e6', w=0.75, res=0.4, emet=0.22, pell=taques('#ded3f2', '#8f7fb8', 2.0, 0.2, 4, 0.2, (0.5, 2.6, 1))); g.glow(A(x, y, z + 5), 15 * k, '#c9a8ff', 0.3)
+    return g
+
+
+def roc():
+    """El pont vell on es va despertar: dos pilars trencats i les muntanyes."""
+    g = escena('pont', 11); cel(g, '#4f6a6e', '#141c28', '#7f9a94', s=8, estrelles=30); lluna(g, (40, 124, -200), 10, '#eef6ea', '#b7ccb4', '#cfeee0', 0.4)
+    silueta(g, [(-110, -10), (-110, 62), (-84, 90), (-62, 66), (-40, 100), (-16, 62), (6, 84), (30, 56), (56, 92), (86, 60), (110, 76), (110, -10)], -190, '#2c3d47', w=0.5); silueta(g, [(-110, -10), (-110, 40), (-78, 56), (-46, 34), (-12, 48), (24, 30), (60, 52), (92, 34), (110, 44), (110, -10)], -165, '#1f2c35', w=0.5)
+    lloses(g, -120, 64, (18, 30), (13, 19)); R = g.rg; M, M2 = '#77964a', '#4c6334'; a0, b0 = '#77706c', '#4b4648'
+    for q, alt_, z in ((-1, 118, -34), (1, 84, -40)):
+        x = 46 * q; y = -4.0; i = 0
+        while y < alt_: h = R.uniform(13, 17); sd = int(R.integers(999)); w = 15 - 0.025 * y; m = cares(rugos(caixa((x + R.uniform(-0.8, 0.8), y + h / 2, z), (w, h / 2 - 0.4, 13), 1.4, rot((0, 1, 0), R.uniform(-4, 4))), 0.5, 6, sd), 8, 0.9, sd, bloc=True); m = treu(m, ovoide((x + 12 * -q, alt_ + 3, z + 8), (15, 15, 16))) if y + h > alt_ - 6 else m; g.posa(g.nom('c_'), m, a0, w=1.0, res=0.85, pell=lambda V, N, f=taques(a0, b0, 9, 0.2, sd, 0.16): (lambda c, k: c + (hexa(M) + (hexa(M2) - hexa(M)) * st(-0.2, 0.3, soroll3(V * 0.2, 7))[:, None] - c) * k)(f(V, N), st(0.72, 0.86, N[:, 1] * 0.8 + 0.6 * soroll3(V * 0.07, 5))[:, None])); y += h
+        # la runa que s'encén, com la seva
+        c = A(x, 52, z + 14.2); t = np.linspace(0.6, 4.2 * np.pi, 60); g.posa(g.nom('ru'), tubm(np.array([c + A(0.55 * s_ * np.sin(s_), 0.55 * s_ * np.cos(s_), 0) for s_ in t]), 0.75, 7), '#7df0c0', w=0, emet=1, ombra=0); g.glow(c, 22, '#7df0c0', 0.42); g.fanal(c + A(0, 0, 14), '#7df0c0', 0.6, 26)
+        for j in range(3): P = corba([(x + (8 * j - 8), alt_ - 4 - 6 * j, z + 13), (x + (8 * j - 10), alt_ - 22 - 5 * j, z + 15), (x + (8 * j - 7), alt_ - 40 - 4 * j, z + 14.6)], pas=8); g.posa(g.nom('he'), tubm(P, 0.6, 6), '#4c5a30', w=0.5); [fulla(g, g.nom('fu'), [p, p + A(3.0 * s_, -2.2, 1.4), p + A(5.0 * s_, -5.4, 1.2)], 4.6, (M, '#8fae56', M2)[(k + j) % 3], (0.2, 0.2, 1), nervi=0.2, w=0.5) for k, (p, s_) in enumerate(zip(P[1::3], (1, -1) * 9))]
+    for x, y, z, r in ((-18, 112, -60, 5), (14, 124, -70, 4), (30, 104, -56, 3.2), (-30, 128, -66, 3)): sd = int(R.integers(999)); g.posa(g.nom('su'), cares(rugos(ovoide((x, y, z), (r * 1.2, r, r)), 0.3, 3, sd), 4, 0.9, sd), a0, w=0.8, res=0.45); g.glow(A(x, y - r, z), r * 2.6, '#7df0c0', 0.35)
+    return g
+
+
+def cremallot():
+    """La capella on mai no s'apaga res: el vitrall i els ciris."""
+    g = escena('cripta', 13); W_ = lambda x, y, a, b: abs(x) < 26 + a * 0.55 and 46 < y < 150; mur(g, buit=W_); lloses(g); R = g.rg
+    # el vitrall: vidres de colors i, al mig, un cor amb flama
+    def dins(x, y): return abs(x) < 24 and 46 < y and (y < 112 or np.hypot(x + 14 * np.sign(x), y - 112) < 39)
+    COL = ('#2f8fc0', '#3f6fd0', '#5a4fc0', '#2fa8b0', '#7a5ad0', '#c79a3a')
+    for i in range(7):
+        for j in range(14):
+            x, y = -24 + 8 * i + (4 if j % 2 else 0), 48 + 7.4 * j
+            if not dins(x, y): continue
+            f = np.hypot(x * 1.1, y - 88) < 17; g.posa(g.nom('v_'), placa(A((-3.7, -3.4), (3.7, -3.4), (4.0, 3.4), (-3.3, 3.6)) + R.uniform(-0.5, 0.5, (4, 2)), 0.8, (x, y, ZP - 4), r=0.2), ('#ffb648' if np.hypot(x, y - 86) < 9 else '#e8703a') if f else COL[int(R.integers(len(COL)))], w=0.7, emet=0.85, ombra=0, res=0.35)
+    a, b = g.pedra(0.9); n = 13
+    for q in (-1, 1):
+        for i in range(5): bloc(g, A(29 * q, 50 + 13.5 * i, ZP + 1), A(4.4, 6.4, 5), 60 + i + 10 * q, w=0.95, inc=0.6, tall=0.4)
+        for i in range(5): t = np.radians(6 + 11.5 * i); c = A(-13 * q, 112); p = c + 42 * A(np.cos(t) * q, np.sin(t)); g.posa(g.nom('ar'), cares(rugos(caixa((p[0], p[1], ZP + 1), (4.4, 4.6, 5), 0.8, rot((0, 0, 1), np.degrees(t) * q)), 0.3, 4, i), 6, 0.4, i, bloc=True), a, w=0.95, res=0.7, pell=taques(a, b, 7, 0.2, i, 0.16))
+    bloc(g, A(0, 43, ZP + 2), A(33, 3.4, 7), 91, w=0.95, inc=0.2); g.glow(A(0, 90, ZP + 6), 56, '#5ab8ff', 0.36); g.fanal(A(0, 92, ZP + 30), '#6fb4ff', 0.7, 60)
+    # graons amb ciris a banda i banda
+    for q in (-1, 1):
+        for i, (y, z, w) in enumerate(((10, -18, 15), (24, -32, 14), (40, -46, 13))): bloc(g, A(50 * q, y / 2 - 3, z), A(w + 6, y / 2 + 1, 8), 120 + i + 9 * q, w=0.9, inc=0.5, tall=0.5)
+        for i, (x, y, z, h, r) in enumerate(((38, 11, -13, 17, 2.8), (46, 11, -12, 11, 3.2), (55, 11, -14, 20, 2.6), (40, 25, -28, 19, 2.8), (49, 25, -27, 13, 3.4), (58, 25, -29, 23, 2.6), (42, 41, -42, 16, 3.0), (52, 41, -42, 24, 2.8))): e = fig_preso.ciri(g, (x * q + R.uniform(-1, 1), y - 0.6, z), h, r, 8.0, i + 3, BLAU); g.glow(e, 9, '#62eaff', 0.34)
+        g.fanal(A(40 * q, 52, 0), '#62eaff', 0.9, 34)
+    return g
+
+
+def pescallunes():
+    """L'embarcador on pesca: la lluna, a baix, també hi és."""
+    g = escena('panta', 15); cel(g, '#40558a', '#10142c', '#6f84b8', s=11, terra_=44); lluna(g, (-20, 112, -200), 21, '#f7f0d6', '#cdbd8e', '#cfdcff', 0.5); silueta(g, [(-120, 20), (-120, 60), (-92, 68), (-70, 57), (-44, 64), (-10, 55), (26, 62), (58, 56), (88, 70), (120, 60), (120, 20)], -190, '#1a2140', w=0.5)
+    L = A(-19, 0, -118)
+    def aigua(V, N):
+        c = hexa('#1c2c52') + (hexa('#3c5486') - hexa('#1c2c52')) * st(-10, -180, V[:, 2])[:, None]; o = 0.5 + 0.5 * np.sin(V[:, 2] * 0.42 + 2.2 * soroll3(V * (0.05, 0, 0.02), 4)); w = 13 + 9 * st(-170, -10, V[:, 2]); k = st(1.0, 0.35, np.abs(V[:, 0] - L[0] + 3 * soroll3(V * (0.1, 0, 0.2), 6)) / w) * st(0.35, 0.75, o); c = c + (hexa('#fbf3d4') - c) * (0.92 * k)[:, None]; return c + (hexa('#7f98cc') - c) * (0.5 * st(0.90, 1.0, o) * st(0.1, 0.4, soroll3(V * (0.04, 0, 0.12), 9)))[:, None]
+    g.posa('ai', caixa((0, 26, -120), (140, 2, 82), 0.5), '#24365e', w=0, pla=1, emet=0.4, ombra=0, res=1.3, pell=aigua); g.glow(A(-19, 30, -90), 34, '#dfe6ff', 0.22)
+    # l'embarcador i els pals
+    posts(g, -50, 70); a, b = '#5f4936', '#3b2b20'; fu = lambda m, s, e: g.posa(g.nom('b_'), cares(rugos(m, 0.25, 5, s), 6, 0.6, s), a, w=0.95, res=0.65, pell=taques(a, b, 6, 0.18, s, 0.15, e))
+    for x, z, h in ((-45, -30, 48), (44, -34, 60)): fu(torn([(0, -8), (5.6, -8), (5.2, h - 1), (4.4, h), (0, h + 0.4)], (x, 0, z)), int(h), (1, 3.4, 1)); [corda(g, g.nom('co'), [A(x + 5.9 * np.sin(t), h - 12 + 1.5 * k + 0.4 * t, z + 5.9 * np.cos(t)) for t in np.linspace(0, 6.283, 22)], 1.05, '#b09a6a', volta=3.2, w=0.5) for k in range(3)]
+    corda(g, 'cg', corba([(-41, 36, -28), (-20, 24, -30), (8, 20, -31), (30, 30, -32), (40, 48, -32)], pas=10), 1.05, '#b09a6a', volta=3.2, w=0.5)
+    # el fanal penjat, les canyes i els joncs
+    fu(con((44, 60, -34), (44, 98, -34), 2.4, 2.0), 7, (1, 3.4, 1)); fu(con((45, 92, -34), (22, 100, -30), 1.7, 1.2), 8, (3, 1, 1)); cadena(g, 'ca', [(25, 98.4, -30), (25, 88, -30)], FE, 1.5, w=0.5); fig_portes.llanterna(g, 'll', A(25, 76, -30), np.eye(3), 1.9, '#4a4852', CALID, 1.0, w=0.7); g.fanal(A(25, 78, -10), '#ffb45a', 0.7, 32); g.glow(A(25, 78, -26), 20, '#ffb45a', 0.42); R = g.rg
+    for i in range(15): x = -72 + 2.7 * i + R.uniform(-1, 1); h = R.uniform(58, 104) * (1 - 0.022 * i); i_ = R.uniform(-7, 9); z = -44 + R.uniform(-8, 4); P = corba([(x, 4, z), (x + i_ * 0.3, h * 0.5, z), (x + i_, h, z + 2)], pas=8); g.posa(g.nom('jo'), tubm(P, np.linspace(1.05, 0.4, len(P)), 7), ('#5f7a4a', '#4a6340', '#76905a')[i % 3], w=0.6); (g.posa(g.nom('jp'), con(P[-1] - A(0, 12, 0), P[-1] - A(0, 1, 0), 1.9, 1.7), '#6b4327', w=0.7, res=0.4) if i % 3 == 1 else None)
+    return g
+
+
+def escuder():
+    """La sala d'armes dels qui guardaven el castell."""
+    g = escena('cripta', 17); g.pal = PAL['inici']; mur(g); lloses(g); R = g.rg; est = lambda V, c, x0, y0: np.where((np.abs(np.hypot(V[:, 0] - x0, V[:, 1] - y0) - 7.4) < 1.1)[:, None] | ((np.abs(V[:, 0] - x0) < 1.3) & (np.abs(V[:, 1] - y0) < 13))[:, None] | ((np.abs(V[:, 1] - y0 - 4) < 1.2) & (np.abs(V[:, 0] - x0) < 6))[:, None], hexa('#e0b45a'), c)
+    for q, a, b, s in ((-1, '#2f4f86', '#1c2f56', 4), (1, '#8a2f34', '#561a22', 8)):   # estendards de les dues cases
+        x0 = 43.0 * q; nu, nv = 46, 34; G = np.zeros((nu, nv, 3)); h = 66
+        for i in range(nu):
+            for j in range(nv): u, v = i / (nu - 1), j / (nv - 1); G[i, j] = (x0 + (u - 0.5) * 30 * (1 - 0.05 * v), 137 - h * v - (9 * (0.5 - abs(u - 0.5)) if v > 0.86 else 0) * (v - 0.86) / 0.14, ZP + 5 + 1.5 * (0.4 + v) * np.sin(u * 9.5 + s))
+        f = taques(a, b, 7, 0.18, s, 0.14, (0.8, 2.6, 1)); g.posa(g.nom('d_'), graella(esparraca(G, 0.10, 5, s)[::-1]), a, w=0.95, rev=b, plec=0.5, pell=lambda V, N, f=f, x0=x0: est(V, np.where(((np.abs(V[:, 0] - x0) > 12) & (np.abs(V[:, 0] - x0) < 13.6))[:, None], hexa('#c79a4e'), f(V, N)), x0, 108)); g.posa(g.nom('f_'), con((x0 - 18, 137.6, ZP + 5), (x0 + 18, 137.6, ZP + 5), 1.2, 1.2), FE, **FERRO); [g.posa(g.nom('f_'), esfera((x0 + 18.6 * e, 137.6, ZP + 5), 2.1), OR, w=0.7, brill=0.5, res=0.4) for e in (-1, 1)]
+    # armer amb llances i, al davant, un escut recolzat i una armadura vella
+    M = '#8b8d98'; ac = dict(w=0.75, brill=0.45, res=0.42, pell=taques(M, '#5a5d68', 7, 0.28, 5, 0.13)); a, b = '#6b4f38', '#483425'; fu = lambda m, s, e: g.posa(g.nom('b_'), cares(rugos(m, 0.2, 5, s), 6, 0.5, s, bloc=True), a, w=0.85, res=0.6, pell=taques(a, b, 7, 0.16, s, 0.14, e))
+    [fu(caixa((-52, y, -48), (22, 2.2, 3.0), 0.7), 3 + y, (3, 1, 1)) for y in (16, 50)]
+    for i, (x, t) in enumerate(((-66, 0), (-58, 1), (-50, 0), (-42, 2))):
+        g.posa(g.nom('l_'), con((x, -4, -42), (x + 0.8, 74, -48), 1.35, 1.15), FU, w=0.7, res=0.5, pell=taques(FU, FU2, 5, 0.2, i, 0.12, (0.5, 3, 0.5)))
+        if t == 0: g.posa(g.nom('l_'), placa([(-1, 0), (1, 0), (3.8, 5), (0, 17), (-3.8, 5)], 0.9, (x + 0.8, 73, -48), r=0.2, bisell=0.8), M, **ac)
+        elif t == 1: g.posa(g.nom('l_'), placa([(0.6, -7), (9, -10), (12, 0), (9, 9), (0.6, 6)], 1.1, (x + 0.8, 72, -48), r=0.3, bisell=1.0), M, **ac)
+        else: g.posa(g.nom('l_'), placa([(-1, 0), (1, 0), (1.2, 8), (5, 7), (5.4, 15), (3.2, 15), (3, 10), (1, 11), (0, 20), (-1, 11), (-3, 10), (-3.2, 15), (-5.4, 15), (-5, 7), (-1.2, 8)], 0.8, (x + 0.8, 70, -48), r=0.15, bisell=0.4), M, **ac)
+    c = A(50, 21, -20); T = rot((0, 1, 0), -16) @ rot((1, 0, 0), -14); P = [(-15, 18), (-7, 16), (0, 19), (7, 16), (15, 18), (15, 0), (9, -14), (0, -22), (-9, -14), (-15, 0)][::-1]; g.posa('es0', placa(P, 1.6, c, T, r=0.8, bisell=1.6), M, w=1.0, brill=0.4, res=0.5, pell=ac['pell']); f = taques('#8a2f34', '#561a22', 6, 0.2, 4, 0.14); g.posa('es1', placa(np.array(P) * 0.84, 1.0, c + T @ A(0, 0, 1.7), T, r=0.5, bisell=0.5), '#8a2f34', w=0.7, res=0.45, pell=lambda V, N: np.where((((V - c) @ T)[:, 0] * ((V - c) @ T)[:, 1] > 0)[:, None], hexa('#c9b48a'), f(V, N))); g.posa('es2', ovoide(c + T @ A(0, 0, 3), (3.6, 3.6, 2.6), T), OR, w=0.8, brill=0.5, res=0.4)
+    # brasers
+    for x, z, k in ((47, -44, 1.5),): o = A(x, 0, z); g.posa('br0', torn([(0, 40), (5, 41), (11, 46), (13, 53), (13.6, 55), (12, 55), (0, 50)], o), FE, pell=taques(FE, '#7d4f3a', 5, 0.28, 5, 0.13), **FERRO); [g.posa(g.nom('br'), con(o + A(11 * np.sin(t), -4, 9 * np.cos(t)), o + A(3 * np.sin(t), 44, 3 * np.cos(t)), 1.3, 1.1), FE, **FERRO) for t in (0.4, 2.5, 4.6)]; [g.posa(g.nom('cb'), cares(ovoide(o + A(R.uniform(-9, 9), 54, R.uniform(-8, 8)), (4, 3.4, 4)), 3, 0.8, i), ('#ff8a2e', '#ffb84a', '#d9501c')[i % 3], w=0.5, emet=0.7, res=0.5) for i in range(12)]; [flama3(g, g.nom('fl'), o + A(dx, 54, 2 + dz), h, CALID, 1.1, 0.08) for dx, dz, h in ((-5, 0, 22), (5, -1, 26), (0, 3, 31))]; g.fanal(o + A(-6, 74, 26), '#ff9a3a', 1.2, 46); g.glow(o + A(0, 68, 8), 40, '#ff9a3a', 0.5)
+    g.fanal(A(-40, 60, 10), '#ff9a3a', 0.35, 60); return g
+
+
+def carter():
+    """L'estafeta: una paret de caselles, i cap de buida."""
+    g = escena('taller' if 'taller' in PAL else 'inici', 19); posts(g, a='#75593e', b='#4a3524'); R = g.rg; a, b = '#7a5a3c', '#4b3524'; g.posa('w0', caixa((0, 80, ZP - 14), (120, 110, 2), 0.5), '#1a100c', w=0, res=6); fu = lambda m, s, e, c=a, w=0.8: g.posa(g.nom('b_'), cares(rugos(m, 0.18, 5, s), 6, 0.35, s, bloc=True), c, w=w, res=0.62, pell=taques(c, b, 6, 0.18, s, 0.15, e))
+    PX, PY = 17.0, 15.5; X = [-76.5 + PX * i for i in range(10)]; Y = [22 + PY * j for j in range(9)]; [fu(caixa((x, 84, ZP), (1.1, 66, 9), 0.4), i, (1, 3, 1)) for i, x in enumerate(X)]; [fu(caixa((0, y, ZP + 0.6), (80, 1.0, 9), 0.4), 20 + j, (3, 1, 1)) for j, y in enumerate(Y)]; fu(caixa((0, 7, ZP + 5), (84, 13, 12), 0.8), 40, (3, 1, 1), '#5f452e'); fu(caixa((0, 20.6, ZP + 6), (86, 1.8, 14), 0.6), 41, (3, 1, 1), '#8a6846')
+    PA = ('#e4d9bc', '#d2c39c', '#cfd8dc', '#e0cdb4', '#c9b48e')
+    for i in range(9):
+        for j in range(8):
+            x0, y0 = X[i] + 1.4, Y[j] + 1.1; k = R.random()
+            if k < 0.10: continue
+            if k < 0.62:   # cartes dretes, una mica tombades
+                x = x0 + 1.4
+                for q in range(int(R.integers(2, 6))): t = R.uniform(-9, 9); w = R.uniform(0.5, 0.9); g.posa(g.nom('c_'), caixa((x, y0 + 5.0, ZP + 3 + R.uniform(-2, 3)), (w, R.uniform(4.0, 5.6), 5), 0.1, rot((0, 0, 1), t)), PA[int(R.integers(5))], w=0.5, res=0.4); x += w * 2 + R.uniform(0.6, 1.8)
+            elif k < 0.86:   # un feix lligat
+                n_ = int(R.integers(2, 5)); [g.posa(g.nom('c_'), caixa((x0 + 6.6 + R.uniform(-0.8, 0.8), y0 + 0.9 + 1.7 * q, ZP + 3), (5.6, 0.75, 5), 0.1, rot((0, 1, 0), R.uniform(-9, 9))), PA[int(R.integers(5))], w=0.5, res=0.4) for q in range(n_)]; g.posa(g.nom('ci'), caixa((x0 + 6.6, y0 + 0.8 * n_, ZP + 8.2), (0.45, 0.86 * n_, 0.4), 0.1), '#a03a34', w=0.4, res=0.3)
+            else: g.posa(g.nom('c_'), caixa((x0 + 6.4, y0 + 4, ZP + 2), (5.0, 4, 5), 0.5), '#a87c4c', w=0.7, res=0.45, pell=taques('#a87c4c', '#7a5632', 4, 0.2, i, 0.12)); g.posa(g.nom('ci'), caixa((x0 + 6.4, y0 + 4, ZP + 7.2), (0.6, 4.1, 0.4), 0.1), '#d8c39a', w=0.4, res=0.3)
+    # el llum del taulell, un sac que vessa i paquets
+    L = A(-39, 108, -30); cadena(g, 'ca', [(-39, 150, -30), L + A(0, 13, 0)], FE, 1.9, w=0.5); g.posa('pa', torn([(3, 12), (4, 11), (13, 2), (14, 0), (13.2, 0), (3.4, 9.6)], L), '#3f6a62', w=0.9, res=0.45, brill=0.45, rev='#fff0c0', pell=taques('#3f6a62', '#284640', 6, 0.2, 3, 0.14)); g.posa('bu', esfera(L + A(0, 0.4, 0), 3.8), '#fff2c4', w=0, emet=1, ombra=0); g.glow(L, 34, '#ffc66a', 0.5); g.fanal(L + A(6, -14, 14), '#ffc66a', 1.2, 50)
+    c = A(47, 0, -18); g.posa('sa', rugos(torn([(0, -3), (15, -3), (18, 5), (17, 18), (12.5, 29), (14.5, 34), (13, 35), (11, 30), (0, 28)], c, ang=lambda t, r, y: 1 + 0.06 * np.sin(5 * t + y * 0.2)), 0.4, 6, 4), '#a88f68', w=1.0, res=0.6, pell=taques('#b09a72', '#77613f', 7, 0.2, 4, 0.16)); [g.posa(g.nom('c_'), caixa(c + A(R.uniform(-9, 9), 33 + R.uniform(-2, 5), R.uniform(-5, 8)), (6.4, 4.4, 0.4), 0.1, rot((0, 0, 1), R.uniform(-50, 50)) @ rot((1, 0, 0), R.uniform(-40, 10))), PA[i % 5], w=0.65, res=0.35) for i in range(9)]
+    for p, h, s in (((-47, 9, -22), (15, 9, 11), 3), ((-51, 24, -24), (10, 6.6, 9), 5)): g.posa(g.nom('pq'), cares(rugos(caixa(p, h, 0.8, rot((0, 1, 0), 9 * s - 30)), 0.2, 5, s), 7, 0.4, s, bloc=True), '#a87c4c', w=0.95, res=0.55, pell=taques('#a87c4c', '#7a5632', 6, 0.2, s, 0.14)); T = rot((0, 1, 0), 9 * s - 30); [g.posa(g.nom('ci'), caixa(p, e, 0.2, T), '#d8c39a', w=0.5, res=0.4) for e in ((1.0, h[1] + 0.25, h[2] + 0.25), (h[0] + 0.25, h[1] + 0.25, 1.0))]
+    for x, y, z, t in ((-20, 1, -30, 20), (24, 1, -34, -30), (-28, 1, 24, 50), (34, 1, 20, 15)): g.posa(g.nom('c_'), caixa((x, y - 0.4, z), (6.4, 0.35, 4.4), 0.1, rot((0, 1, 0), t)), PA[abs(x) % 5], w=0.6, res=0.35)
+    return g
+
+
+HEROIS = dict(fanaler=fanaler, guilla=guilla, arna=arna, roc=roc, cremallot=cremallot, pescallunes=pescallunes, escuder=escuder, carter=carter)
+def fes(v): return HEROIS[v]()
+NOMS = {'retrat_fanaler': 'fanaler', 'retrat_guilla': 'guilla', 'retrat_arna': 'arna', 'retrat_roc': 'roc', 'retrat_cremallot': 'cremallot', 'retrat_pescallunes': 'pescallunes', 'retrat_escuder': 'escuder', 'retrat_carter': 'carter'}
+if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

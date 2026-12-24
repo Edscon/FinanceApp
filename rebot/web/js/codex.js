@@ -97,13 +97,22 @@ export const BESTIARI = [
   },
 ];
 export const BEAST_IDS = BESTIARI.flatMap((z) => z.list.map((e) => e[0]));
+// La gent del camí (vegeu TROBADES a run.js): surten al còdex quan hi has fet un tracte
+export const GENT = [
+  ['erico', 'Tothom qui l’ha volgut matar li ha deixat l’arma clavada. En pots arrencar una, que durarà uns combats.'],
+  ['casera', 'Porta la casa posada de barret i lloga llits. Qui dorm de franc a la palla es desperta sense or.'],
+  ['fornal', 'Un forn que camina. Puja una relíquia al nivell 2, o en fon dues en una de més forta.'],
+];
 const BOSSES = ['campana', 'flor', 'forjador', 'mirallera', 'cucut_rei', 'rellotger', 'bessons', 'espantall', 'troll', 'carceller'];
 
-const empty = () => ({ e: {}, r: {} });
+const empty = () => ({ e: {}, r: {}, g: {} });
 const dexOf = (save) => save.dex || empty();
 // Quants enemics i quantes relíquies del còdex ja es coneixen
 export const seenBeasts = (save) => BEAST_IDS.filter((id) => id in dexOf(save).e).length;
 export const seenRelics = (save) => RELICS.filter((r) => dexOf(save).r[r.id] > 0).length;
+// Tractes fets amb algú del camí, i amb quants d'ells se n'ha fet algun
+export const dealt = (save, id) => (dexOf(save).g || {})[id] || 0;
+export const seenFolk = (save) => GENT.filter(([id]) => dealt(save, id)).length;
 // El que el còdex pot ensenyar de qualsevol enemic, trobat o no (per a la silueta)
 export const sheet = (id) => ENEMIES[id];
 // Fitxa d'un enemic per al còdex: null si encara no s'ha trobat
@@ -119,6 +128,8 @@ export function bankDex(save, run) {
   const d = (save.dex = save.dex || empty());
   for (const t of run.seen || []) if (ENEMIES[t] && !ENEMIES[t].link && !(t in d.e)) d.e[t] = 0;
   for (const t in run.slain || {}) if (ENEMIES[t] && !ENEMIES[t].link) d.e[t] = (d.e[t] || 0) + run.slain[t];
+  d.g = d.g || {};
+  for (const [id] of GENT) if ((run.tractes || {})[id]) d.g[id] = (d.g[id] || 0) + run.tractes[id];
   // Una fusió compta com les dues relíquies de què surt
   for (const x of run.relics || []) for (const id of (RELIC[x] || {}).from || [baseOf(x)]) d.r[id] = (d.r[id] || 0) + 1;
 }
@@ -129,6 +140,7 @@ export function normalizeDex(raw) {
   if (raw && typeof raw === 'object') {
     for (const t in raw.e || {}) if (ENEMIES[t]) d.e[t] = num(raw.e[t]);
     for (const r of RELICS) if (num(raw.r && raw.r[r.id]) > 0) d.r[r.id] = num(raw.r[r.id]);
+    for (const [id] of GENT) if (num(raw.g && raw.g[id]) > 0) d.g[id] = num(raw.g[id]);
   }
   return d;
 }
@@ -142,6 +154,9 @@ export function fillDex(save, how) {
   });
   RELICS.forEach((r, i) => {
     if (full || i % 5 < 2) d.r[r.id] = 1 + (i % 4);
+  });
+  GENT.forEach(([id], i) => {
+    if (full || i < 1) d.g[id] = 3 - i;
   });
   if (full) save.rec.pou = 10;
   save.won = full ? Object.fromEntries(DUNGEONS.map((x) => [x.id, 4])) : { baixada: 1 };
@@ -182,6 +197,7 @@ export const FITES = [
   { id: 'pacte1', name: 'Paraula donada', desc: 'Compleix un pacte de zona.', goal: 1, prize: 15, of: stat('pactes') },
   { id: 'pacte5', name: 'Bon pagador', desc: 'Compleix 5 pactes de zona.', goal: 5, prize: 30, of: stat('pactes') },
   { id: 'pacte15', name: 'Signatura fàcil', desc: 'Compleix 15 pactes de zona.', goal: 15, prize: 60, of: stat('pactes') },
+  { id: 'gent', name: 'Gent de tracte', desc: 'Fes tractes amb tota la gent del camí.', goal: GENT.length, prize: 30, of: seenFolk },
   { id: 'reliquies15', name: 'Butxaques plenes', desc: 'Troba 15 relíquies diferents.', goal: 15, prize: 20, of: seenRelics },
   { id: 'reliquies30', name: 'Col·leccionista', desc: 'Troba 30 relíquies diferents.', goal: 30, prize: 40, of: seenRelics },
   { id: 'reliquies', name: 'Vitrina plena', desc: 'Troba totes les relíquies.', goal: RELICS.length, prize: 80, of: seenRelics },

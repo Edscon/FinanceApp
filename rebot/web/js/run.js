@@ -5,8 +5,15 @@ import { combatRoom, START } from './rooms.js';
 import { HEROES, ENEMIES, TRAITS, CHAMP } from './data.js';
 import { aiOf } from './ai.js';
 import { rng } from './ink.js';
-import { computeMods, rollRelics, PRICE, RELIC, RELICS, gain as gainRelic } from './relics.js';
+import { computeMods, rollRelics, PRICE, RELIC, RELICS, gain as gainRelic, baseOf, canLevel, fusionOf } from './relics.js';
 import { gains, HERO_MAX } from './herois.js';
+
+// El que cadascú té al seu voltant (vegeu TROBADES)
+const TRASTOS = {
+  erico: [['taula_te', RW / 2 - 36, RH * 0.38]],
+  casera: [['llit', RW / 2 - 52, RH * 0.35], ['llit', RW / 2 + 52, RH * 0.35]],
+  fornal: [['carbo', RW / 2 + 38, RH * 0.35]],
+};
 
 export const ZONE_LEN = 6; // sales per zona; l'última és el cap final (la Vetlla en té un altre nombre: vegeu `lenOf`)
 
@@ -18,6 +25,7 @@ export const RULES = {
   // Ofrenes de l'altar: mig cors que s'hi deixen i sort de les relíquies que dona a triar
   altar: [{ cost: 2, luck: 0.6 }, { cost: 4, luck: 2.5 }],
   blind: { price: 36, luck: 1 }, // la relíquia a cegues de la botiga
+  arma: 4, // combats que dura una arma de l'Eriçó
   secret: 0.2, // probabilitat que una sala de combat amagui una paret esquerdada
   levelUp: 0.8, // si porta relíquies de nivell 1, probabilitat que una oferta inclogui pujar-ne una
   crowd: 1, // enemics de més a cada sala de combat (tret de la primera de totes)
@@ -239,6 +247,7 @@ export const KINDS = {
   cofre: { name: 'Tresor', icon: 'cofre', hint: 'Una relíquia de franc.' },
   botiga: { name: 'Botiga', icon: 'botiga', hint: 'Relíquies i pocions a canvi d’or.' },
   font: { name: 'Font', icon: 'font', hint: 'Recupera dos cors.' },
+  trobada: { name: 'Trobada', icon: 'trobada', hint: 'Algú que no es vol barallar et proposa un tracte.' },
   cap: { name: 'Cap final', icon: 'cap', hint: 'El guardià de la zona.' },
   fons: { name: 'El fons', icon: 'cap', hint: 'Encara hi ha algú més avall.' },
   next: { name: 'Baixada', icon: 'next' },
@@ -392,12 +401,13 @@ export function validRun(r, kind) {
     int(r.zone, 0, zonesOf(r).length - 1) && int(r.step, 0, lenOf(r) + (isVigil(r) ? 1 : 0)) && int(r.level, 0, MAX_LEVEL) && Number.isInteger(r.rs) &&
     (r.hl === undefined || int(r.hl, 1, HERO_MAX)) && // les partides desades abans dels nivells d'heroi no en porten
     int(r.hp, 1, 99) && int(r.baseMaxHp, 2, 99) && int(r.rooms, 0, 999) && Number.isFinite(r.gold) && Number.isFinite(r.sparks) &&
+    (r.arma == null || (!!ARMES[r.arma.id] && int(r.arma.left, 1, RULES.arma))) &&
     (r.pact == null || !!PACTS[r.pact]) && (r.nextPact == null || !!PACTS[r.nextPact]) &&
     Array.isArray(r.relics) && r.relics.every((id) => RELIC[id]) && !!r.meta && typeof r.meta === 'object' && ['hp', 'atk', 'gold', 'luck', 'aim', 'rest', 'harvest', 'revive'].every((k) => Number.isFinite(r.meta[k]))
   );
 }
 
-export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { add: { aim: run.meta.aim } }, (pactOf(run) || {}).mods, (normOf(run) || {}).mods);
+export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { add: { aim: run.meta.aim } }, (pactOf(run) || {}).mods, (normOf(run) || {}).mods, run.arma ? ARMES[run.arma.id] : null);
 export const maxHpOf = (run) => Math.max(2, run.baseMaxHp + modsOf(run).maxHp);
 
 const pick = (run, table) => {
@@ -441,8 +451,112 @@ export function nextDoors(run) {
     const j = Math.floor(rrand(run) * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
+  return meets(run, next, len) ? withMeet(run, out) : out;
+}
+
+// ---------- Trobades ----------
+// Gent que no es vol barallar i proposa un tracte. A cada zona n'hi ha una, darrere d'una porta que s'ofereix entre la segona sala i
+// l'antepenúltima. L'atzar és propi: no mou la resta de la partida.
+export const TROBADES = {
+  erico: { name: 'L’Eriçó de les espases', sub: 'Et convida a te. Va ple d’armes clavades: arrenca-n’hi una.' },
+  casera: { name: 'La Dispesera', sub: 'Porta la casa posada de barret i lloga llits.' },
+  fornal: { name: 'La Fornal', sub: 'Dona-li una relíquia i te la torna més forta.' },
+};
+// Les armes de l'Eriçó duren uns quants combats (RULES.arma) i compten com una relíquia més. Només se'n pot portar una
+export const ARMES = {
+  espasa: { name: 'Espasa del cavaller', desc: 'Fas un 60 % més de mal.', mul: { atkMul: 1.6 } },
+  fletxa: { name: 'Fletxa vermella', desc: 'Travesses tots els enemics, i els fas mal igualment.', add: { pierce: 99 } },
+  daga: { name: 'Daga de l’assassí', desc: 'Remates qui deixes amb menys de la meitat de la vida. Amb els guardians no val.', add: { execute: 0.5 } },
+  maca: { name: 'Maça de ferro', desc: 'Empens més fort, i qui estampes contra una paret rep quatre vegades més mal.', mul: { bonk: 4, knock: 1.4 } },
+};
+export const ARMA_IDS = Object.keys(ARMES);
+// El que ofereixen l'Eriçó i la Dispesera, a més de les armes
+export const TRACTES = {
+  te: { icon: 'trobada', name: 'Una tassa de te', desc: 'Cura dos cors.' },
+  palla: { icon: 'palla', name: 'Racó de palla', desc: 'Cura tots els cors. Mentre dorms, algú et buida la bossa: perds tot l’or.' },
+  llit: { icon: 'llit', name: 'Llit amb manta', desc: 'Cura dos cors.' },
+  cambra: { icon: 'cambra', name: 'Cambra amb foc', desc: 'Cura tots els cors i en tens un més fins al final.' },
+};
+const dice = (run, k) => rng((run.seed % 1e6) * 131 + run.rooms * 17 + run.zone * 5 + k);
+// Surt a la porta de la sala `next`? Exactament un cop per zona, i a qualsevol de les sales possibles amb la mateixa probabilitat
+function meets(run, next, len) {
+  const [first, last] = [stage(run) === 0 ? 3 : 2, len - 2];
+  if (run.tro === run.zone || next < first || next > last) return false;
+  return dice(run, 1)() < 1 / (last - next + 1);
+}
+function withMeet(run, doors) {
+  run.tro = run.zone;
+  const out = doors.slice();
+  if (out.length < 3) out.splice(Math.floor(dice(run, 2)() * (out.length + 1)), 0, 'trobada');
+  else {
+    // Amb tres portes, ocupa el lloc d'una sala tranquil·la; si no n'hi ha, el de l'últim combat
+    const calm = out.findIndex((k) => k === 'cofre' || k === 'botiga' || k === 'font');
+    out[calm >= 0 ? calm : 2] = 'trobada';
+  }
   return out;
 }
+// Qui hi ha: no en repeteix cap fins que els has vist tots tres, i la Fornal només hi és si té feina
+function whoOf(run, ask) {
+  const can = Object.keys(TROBADES).filter((id) => id !== 'fornal' || forges(run).length);
+  if (TROBADES[ask]) return can.includes(ask) ? ask : can[0];
+  const met = run.met || [];
+  const least = Math.min(...can.map((id) => met.filter((x) => x === id).length));
+  const few = can.filter((id) => met.filter((x) => x === id).length === least);
+  const list = few.length > 1 ? few.filter((id) => id !== met[met.length - 1]) : few; // ni dues vegades seguides
+  return list[Math.floor(dice(run, 3)() * list.length)];
+}
+// El que pot fer la Fornal: fondre dues meitats d'una fusió, encara que no siguin de nivell 2, o pujar una relíquia de nivell
+function forges(run) {
+  const out = [];
+  for (const id of run.relics) {
+    const f = fusionOf(id, run.relics);
+    if (f && f.has && !out.some((o) => o.into === f.into.id)) out.push({ fuse: [baseOf(id), f.with.id], into: f.into.id });
+  }
+  for (const id of run.relics) if (RELIC[id].level !== 2 && !RELIC[id].fusion && canLevel(id)) out.push({ up: id });
+  return out;
+}
+// Tractes que proposa cadascú. Cada un: { id, who, price (or), heal, hp, arma, up, fuse, into, purse }
+export const dealsOf = (run, who) => offers(run, who).map((d) => ({ ...d, who }));
+function offers(run, who) {
+  const R = dice(run, 4);
+  const cut = modsOf(run).price * (1 - (run.meta.price || 0));
+  const cost = (n) => Math.round((n + run.zone * 4) * cut);
+  if (who === 'erico') {
+    const ids = ARMA_IDS.filter((id) => !run.arma || run.arma.id !== id);
+    while (ids.length > 2) ids.splice(Math.floor(R() * ids.length), 1);
+    return [...ids.map((id) => ({ id, arma: id })), { id: 'te', heal: 4 }];
+  }
+  if (who === 'casera') return [{ id: 'palla', heal: 99, purse: true }, { id: 'llit', price: cost(18), heal: 4 }, { id: 'cambra', price: cost(38), hp: 2, heal: 99 }];
+  // Primer, les fusions; després, les que tenen l'altra meitat a mig fer; la resta, a l'atzar
+  const list = forges(run).map((o) => ({ ...o, k: R() + (o.fuse ? 2 : 0) })).sort((a, b) => b.k - a.k).slice(0, 3);
+  return list.map(({ k, ...o }) => ({ id: o.up || o.into, ...o, price: cost(o.fuse ? 40 : 20) }));
+}
+// Un tracte es perd si pel camí has gastat la relíquia que demana (la Fornal en pot fer uns quants seguits)
+export const lostDeal = (run, d) => !!(d.up && !run.relics.includes(d.up)) || !!(d.fuse && !d.fuse.every((id) => run.relics.some((x) => baseOf(x) === id)));
+export const canDeal = (run, d) => !d.done && !lostDeal(run, d) && run.gold >= (d.price || 0);
+// Fa un tracte: canvia la partida i diu què n'ha sortit: { heal: mig cors que cura, got, fused }. La vida, la cura qui crida
+export function strike(run, d) {
+  run.tractes = { ...run.tractes, [d.who]: ((run.tractes || {})[d.who] || 0) + 1 };
+  run.gold -= d.price || 0;
+  if (d.purse) run.gold = 0;
+  if (d.arma) run.arma = { id: d.arma, left: RULES.arma };
+  if (d.hp) run.baseMaxHp += d.hp;
+  const out = { heal: (d.heal || 0) + (d.hp || 0) };
+  if (d.up) Object.assign(out, addRelic(run, d.up));
+  if (d.fuse) {
+    run.relics = [...run.relics.filter((x) => !d.fuse.includes(baseOf(x))), d.into];
+    out.got = out.fused = RELIC[d.into];
+  }
+  return out;
+}
+// En netejar una sala de combat, l'arma de l'Eriçó gasta un ús. Retorna l'arma si s'acaba de trencar
+export function wearArma(run, kind) {
+  if (!run.arma || !FIGHTS.has(kind) || --run.arma.left > 0) return null;
+  const a = ARMES[run.arma.id];
+  run.arma = null;
+  return a;
+}
+const FIGHTS = new Set(['combat', 'hard', 'elite', 'repte', 'maleida', 'altar', 'cap', 'fons']);
 
 export function doorSlots(kinds) {
   return kinds.map((kind, i) => ({ kind, x: Math.round((RW * (i + 1)) / (kinds.length + 1)), w: 24 }));
@@ -584,6 +698,8 @@ export function enterRoom(run, kind, o = {}) {
   run.rooms++;
   run.kind = kind;
   if (kind === 'cofre' || kind === 'botiga' || kind === 'font') run.last = kind;
+  const who = kind === 'trobada' ? whoOf(run, o.who) : null;
+  if (who) (run.met = run.met || []).push(who);
   const zone = zonesOf(run)[run.zone];
   const seed = (Math.floor(rrand(run) * 1e9) | 0) + run.rooms;
   const depth = run.zone * lenOf(run) + run.step;
@@ -643,6 +759,7 @@ export function enterRoom(run, kind, o = {}) {
     if (kind === 'cofre') spec.props.push({ type: 'cofre', x: RW / 2, y: RH * 0.4 });
     if (kind === 'font') spec.props.push({ type: 'font', x: RW / 2, y: RH * 0.4 });
     if (kind === 'botiga') spec.props.push({ type: 'mercader', x: RW / 2, y: RH * 0.36 });
+    if (who) spec.props.push({ type: who, x: RW / 2, y: RH * 0.36 }, ...TRASTOS[who].map(([type, x, y]) => ({ type, x, y })));
   }
   // A la sala maleïda, tots els enemics que poden ho són
   if (fight && !(run.gentle && run.zone === 0)) champions(run, spec, seed, o.champ || (kind === 'maleida' ? 'maleida' : null), Math.max((pactOf(run) || {}).champ || 0, stage(run) === 0 && run.step === 1 ? 0 : levelAt(run.level).sure));
@@ -667,7 +784,7 @@ export function enterRoom(run, kind, o = {}) {
   // Entre hora i hora no hi ha portes: la següent comença tota sola (`auto`)
   const auto = kind === 'hora' && nextDoors(run)[0] === 'hora';
   spec.doors = last || auto ? [] : doorSlots(guide ? [run.tutor < TUTOR.length ? 'guia' : 'combat'] : nextDoors(run));
-  return { spec, seed, zone: run.deep ? { ...zone, name: DEEP.name, theme: DEEP.theme } : zone, kind, last, auto, boss: spec.boss || null, deep: !!run.deep, tutor: guide ? run.tutor : 0 };
+  return { who, spec, seed, zone: run.deep ? { ...zone, name: DEEP.name, theme: DEEP.theme } : zone, kind, last, auto, boss: spec.boss || null, deep: !!run.deep, tutor: guide ? run.tutor : 0 };
 }
 
 // Ofrenes que es poden fer a l'altar amb la vida que es té (mai no es pot quedar a zero)
