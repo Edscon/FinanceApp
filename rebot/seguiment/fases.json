@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "24 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.040",
+ "versio": "0.041",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1662,15 +1662,118 @@
   {
    "nom": "Dibuixos que es mouen",
    "versio": "0.041",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Una postura d’atac per a cada enemic, perquè es vegi al cos què està a punt de fer, i postures de llançament i de caiguda per als herois.",
    "fet": [
-    "Ja tenen postura d’atac trenta-dos enemics i els deu caps finals que els en faltava: es veu al cos què estan a punt de fer."
+    "Els 33 enemics i els 10 caps finals que sempre es veien igual tenen ara postura d’atac: la Rata alça la forquilla, el Banyut la destral, el Troll la barrera del peatge.",
+    "La postura surt en el moment just: quan et tenen a tret, quan al seu compte enrere només hi queda un torn, i mentre colpegen.",
+    "Els vuit herois s’ajupen quan apuntes i es dobleguen quan reben un cop.",
+    "El retrat de cada heroi té el seu lloc pintat: un carrer de nit, un amagatall de lladre, unes ruïnes, un moll…",
+    "Proves passades: 160 proves de regles, 196 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/287-postures.jpg",
+     "peu": "Drets i a punt d’atacar"
+    },
+    {
+     "fitxer": "shots/288-llocs.jpg",
+     "peu": "Cada heroi, al seu lloc"
+    },
+    {
+     "fitxer": "shots/283-a-punt.jpg",
+     "peu": "Dos Banyuts amb la destral alçada: ets al seu abast"
+    },
+    {
+     "fitxer": "shots/284-cop-rebut.jpg",
+     "peu": "La Guilla, en rebre un cop"
+    },
+    {
+     "fitxer": "shots/285-cap-a-punt.jpg",
+     "peu": "El Troll, a punt d’envestir"
+    },
+    {
+     "fitxer": "shots/286-retrats.jpg",
+     "peu": "Els retrats, a la llista d’herois"
+    }
+   ]
+  },
+  {
+   "nom": "L’Eixam: un mode sense rebots",
+   "versio": "0.042",
+   "estat": "en_curs",
+   "resum": "L’encàrrec teu: molts enemics que cauen de pressa, millores seguides i artefactes que es combinen. El mode de rebots es queda, i al final tries.",
+   "fet": [
+    "Analitzat com ho fan altres jocs del gènere: Vampire Survivors, Brotato, SNKRX, BALL x PIT, Archero 2. Tots coincideixen en una cosa: es millora cada pocs segons, i el més divertit és veure com dues coses es converteixen en una de més forta.",
+    "Mesurat què passa ara al mode de rebots: una sala costa entre 4 i 10 torns, segons l’heroi, i una partida sencera dona entre 8 i 13 relíquies. L’Eixam en donarà unes 40.",
+    "Triada la idea que el fa diferent, a partir d’una de teva (els orbes que piquen quan estàs quiet): els artefactes et segueixen en filera mentre camines i, quan t’atures, s’enrosquen de cop i es queden girant al teu voltant. Es juga amb un sol dit."
    ],
    "falta": [
-    "Les postures de la segona fase dels caps finals.",
-    "Les postures dels herois, apuntant i rebent un cop, i el fons pintat del seu retrat.",
-    "Que el joc les ensenyi en el moment just, provar-ho tot i tancar la versió."
+    "La primera nit, jugable de cap a cap: artefactes, fusions, enemics i un cap final.",
+    "Que el ritme sigui bo, mesurat amb partides automàtiques.",
+    "Menú, textos en els tres idiomes, sons i proves."
+   ]
+  },
+  {
+   "nom": "L’art de l’Eixam",
+   "versio": "0.043",
+   "estat": "pendent",
+   "resum": "El camp de nit i tot el que hi vola, amb el mateix traç que la resta del joc.",
+   "inclou": [
+    "El terreny pintat: terra, làpides, arbres secs i tanques.",
+    "Els artefactes, dibuixats per veure’s volant i girant, i un efecte propi per a cada fusió.",
+    "Enemics forts que es distingeixin d’un cop d’ull."
+   ]
+  },
+  {
+   "nom": "Més nits",
+   "versio": "0.044",
+   "estat": "pendent",
+   "resum": "Dues nits més, cadascuna amb els seus enemics i el seu cap final.",
+   "inclou": [
+    "Enemics i caps de les altres zones, adaptats a jugar sense torns.",
+    "Esdeveniments a mitja nit.",
+    "Nivells de dificultat."
+   ]
+  },
+  {
+   "nom": "Cada heroi, a la seva manera",
+   "versio": "0.045",
+   "estat": "pendent",
+   "resum": "Que triar heroi canviï com es juga a l’Eixam.",
+   "inclou": [
+    "Artefacte de sortida i habilitat pròpia per a cada un dels vuit.",
+    "Que el nivell de l’heroi i les millores de fora també comptin aquí, sense fer-ho fàcil."
+   ]
+  },
+  {
+   "nom": "Premis i receptari",
+   "versio": "0.046",
+   "estat": "pendent",
+   "resum": "Motius per tornar-hi.",
+   "inclou": [
+    "Missions, cofres i vidres de l’Eixam.",
+    "Artefactes que s’obren jugant i un receptari amb les fusions descobertes."
+   ]
+  },
+  {
+   "nom": "El mode de rebots, més àgil",
+   "versio": "0.047",
+   "estat": "pendent",
+   "resum": "El que has dit del mode actual: costa massa buidar cada sala i no dona temps de millorar.",
+   "inclou": [
+    "Sales que es buiden abans, sense fer el joc més fàcil.",
+    "Més millores per partida, i més sovint."
+   ]
+  },
+  {
+   "nom": "Comparar i triar",
+   "versio": "0.048",
+   "estat": "pendent",
+   "resum": "Els dos modes polits, de costat, perquè decideixis què ha de ser el joc.",
+   "inclou": [
+    "Un resum de cada mode: què agrada, què falla i què en diuen les partides mesurades.",
+    "Quan triïs, s’hi adapten el menú, la icona i els textos. La fitxa de botiga ve després."
    ]
   }
  ],
@@ -1679,13 +1782,13 @@
   "resum": "L'última fase, sempre oberta. Quan s'acabin les fases d'aquí dalt, aquesta fase repassa totes les idees i en fa un pla nou de fases, que tornarà a acabar amb una fase com aquesta: el cicle no s'atura. Mentrestant, hi recullo la millora de l'art, l'encàrrec de quan s'acabi el pla, idees i comentaris.",
   "grups": [
    {
-    "titol": "El primer que es farà: repensar la jugabilitat (encàrrec teu)",
+    "titol": "Per a l’Eixam",
     "items": [
-     "El que has dit: el rebot està força bé, però no t’acaba de convèncer. Costa molt buidar cada sala, n’hi ha poques i no dona temps de millorar gaire el personatge.",
-     "Analitzar com ho fan els jocs tipus Vampire Survivors i altres roguelikes d’acció: cada quant donen una millora, quantes n’hi ha per partida i com es combinen els artefactes.",
-     "Un mode de joc nou, original i sense rebots: molts enemics que cauen de pressa, millores seguides i artefactes que es combinen en coses molt més fortes.",
-     "Fer dues o tres proves petites que es puguin jugar i quedar-se amb la que funcioni millor, abans de fer-la sencera.",
-     "El mode de rebots es queda. Al final podràs provar-los tots i triar."
+     "Que l’ordre dels artefactes a la cua importi: el primer gira més a prop, l’últim dona la fuetada més llarga. Poder-los canviar de lloc.",
+     "Fondre una fusió amb una altra.",
+     "Un camp amb rius, ponts i camins estrets, que obligui a triar per on passar.",
+     "Nits diferents: boira, lluna plena, vent.",
+     "Una nit sense final, per al rècord."
     ]
    },
    {
@@ -1724,7 +1827,7 @@
    {
     "titol": "Idees en estudi",
     "items": [
-     "Fitxa de botiga, per al pla següent: textos en català, castellà i anglès, captures i imatge de capçalera. No es publica res sense que ho diguis tu.",
+     "Fitxa de botiga, quan hagis triat mode: textos en català, castellà i anglès, captures i imatge de capçalera. No es publica res sense que ho diguis tu.",
      "Combats eterns: esquivant sempre es pot allargar una sala tant com es vulgui. Provar una pressió que creixi amb els torns.",
      "Llançament carregat: un cop especial per sala si mantens premut.",
      "Un company que rebota amb tu.",
@@ -1805,7 +1908,8 @@
      "Primer s'acaba el pla actual; tot això es té en compte quan arribi aquesta fase.",
      "L'última fase, a més de pensar les millores, ha de crear el pla següent, que acabarà amb una altra fase com aquesta.",
      "Els herois han de ser verticals i estar dibuixats amb molta més cura, com els de la referència, i el fanal del Fanaler ha de fer llum de debò. Després vas enviar més exemples de personatges. Aplicat a la versió 0.006; continua obert al bloc d'art.",
-     "Les millores del personatge s'han de repensar totes, i algunes s'han de combinar entre elles en una de més poderosa quan arriben a un nivell concret. Exemple teu: orbes al voltant de l'heroi que piquen quan et quedes quiet. Recollit al bloc «Millores del personatge que es combinen», per al pla següent."
+     "Les millores del personatge s'han de repensar totes, i algunes s'han de combinar entre elles en una de més poderosa quan arriben a un nivell concret. Exemple teu: orbes al voltant de l'heroi que piquen quan et quedes quiet. Recollit al bloc «Millores del personatge que es combinen», per al pla següent.",
+     "24 de desembre: el rebot està força bé, però no et convenç del tot; costa massa buidar les sales i no dona temps de millorar gaire. Vols un mode nou sense rebots, original, amb molts enemics i artefactes que es combinin. El de rebots es queda i al final triaràs. És la fase 41."
     ]
    },
    {
@@ -1846,7 +1950,8 @@
      "23 de desembre: nou encàrrec teu per al pla següent, les millores del personatge que es combinen. És a l'última fase, en un bloc propi.",
      "23 de desembre: fase 19 tancada, versió 0.020, amb la música per zona, la variació de cap, l'ambient i els efectes segons la força. La fase 20, idiomes i accessibilitat, queda en curs.",
      "23 de desembre: fase 20 tancada, versió 0.021, amb castellà, anglès i els ajustos d'accessibilitat. La fase 21, equilibri a fons, queda en curs: és on el joc es fa més difícil.",
-     "23 de desembre: fase 21 tancada, versió 0.022, amb la dificultat apujada i els herois igualats. La fase 22, Android i publicació, queda en curs i és l'última abans del pla nou."
+     "23 de desembre: fase 21 tancada, versió 0.022, amb la dificultat apujada i els herois igualats. La fase 22, Android i publicació, queda en curs i és l'última abans del pla nou.",
+     "24 de desembre: fase 40 tancada, versió 0.041, i pla nou. El primer és l’Eixam, el mode sense rebots. La fitxa de botiga surt del pla fins que triïs quin mode es queda, perquè el joc encara és una demo."
     ]
    },
    {
