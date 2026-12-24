@@ -3,6 +3,7 @@
 import { PAL, withAlpha, drawSprite, INK } from './art.js';
 import { tr } from './i18n.js';
 import { ACC } from './acces.js';
+import { icon } from './icons.js';
 
 const R = Math.random;
 const TAU = Math.PI * 2;
@@ -386,17 +387,9 @@ export function drawTop(ctx, fx, res) {
 
   for (const c of fx.coins) {
     if (c.life < 0) continue;
-    ctx.fillStyle = PAL.gold;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 0.45;
-    ctx.beginPath();
-    ctx.ellipse(c.x, c.y, 1.5, 1.7, 0, 0, TAU);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.beginPath();
-    ctx.arc(c.x - 0.4, c.y - 0.5, 0.45, 0, TAU);
-    ctx.fill();
+    // La moneda va girant sobre ella mateixa
+    const w = 4.8 * Math.max(0.22, Math.abs(Math.cos(c.life * 11 + c.tx)));
+    ctx.drawImage(icon('coin', Math.round(res * 4.4)), c.x - w / 2, c.y - 2.4, w, 4.8);
   }
 
   ctx.save();

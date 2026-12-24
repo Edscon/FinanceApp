@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""icones.py — ajunta totes les icones (sortida/fin/ic_*.png) en una sola imatge del joc.
+
+Cada icona es retalla pel seu dibuix, es centra i omple una casella de la mateixa mida; la resplendor es fon abans d'arribar a la
+vora. Desa web/assets/art/icones.webp i web/js/taula-icones.js, que diu a quina casella és cada una.
+
+  python3 -I art/icones.py
+"""
+import json, math, os
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+FIN = os.path.join(AQUI, 'sortida', 'fin')
+DESTI = os.path.join(AQUI, '..', 'web', 'assets', 'art', 'icones.webp')
+TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-icones.js')
+COSTAT, COLS, PLE = 160, 10, 0.94  # píxels de cada casella, columnes, i quina part n'omple el dibuix
+
+NOMS = '''heart heartHalf heartEmpty coin spark vidres stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
+pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma
+ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa emboscada vidre rabia avar plom rellotge corona eco tempesta cega
+m_vida m_forca m_estalvis m_sort m_ull m_repos m_collita m_ale m_regateig m_butxaca
+nav_herois nav_millores missions regal mapes modes records fites jugar llibre check lock gear fletxa_d pause
+constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra'''.split()
+IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
+
+
+def dibuix(nom):
+    return Image.open(os.path.join(FIN, f'ic_{nom}.png')).convert('RGBA')
+
+
+def marc(nom):
+    """Quadrat, en unitats de la maqueta, que envolta el dibuix sense comptar la resplendor."""
+    im, m = dibuix(nom), json.load(open(os.path.join(FIN, f'ic_{nom}.meta.json')))
+    x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 110 else 0).getbbox()
+    c = max(x1 - x0, y1 - y0) / PLE
+    return ((x0 + x1 - c) / 2 / m['k'] - m['ox'], (y0 + y1 - c) / 2 / m['k'] - m['oy'], c / m['k'])
+
+
+def casella(nom):
+    im, m = dibuix(nom), json.load(open(os.path.join(FIN, f'ic_{nom}.meta.json')))
+    x, y, c = marc(IGUAL.get(nom, nom))
+    k = m['k']
+    x, y, c = (x + m['ox']) * k, (y + m['oy']) * k, c * k
+    # un llenç prou gran perquè el quadrat no en surti
+    v = math.ceil(max(0, -x, -y, x + c - im.width, y + c - im.height)) + 2
+    gran = Image.new('RGBA', (im.width + 2 * v, im.height + 2 * v))
+    gran.paste(im, (v, v))
+    r = gran.convert('RGBa').resize((COSTAT, COSTAT), Image.LANCZOS, box=(x + v, y + v, x + v + c, y + v + c)).convert('RGBA')
+    # la vora de la casella es fon, que si no la resplendor hi quedaria tallada
+    f = Image.new('L', (COSTAT, COSTAT), 0)
+    ImageDraw.Draw(f).rectangle((3, 3, COSTAT - 4, COSTAT - 4), fill=255)
+    r.putalpha(ImageChops.multiply(r.getchannel('A'), f.filter(ImageFilter.GaussianBlur(1.4))))
+    return r
+
+
+def main():
+    full = Image.new('RGBA', (COLS * COSTAT, math.ceil(len(NOMS) / COLS) * COSTAT))
+    for i, nom in enumerate(NOMS):
+        full.paste(casella(nom), (i % COLS * COSTAT, i // COLS * COSTAT))
+    full.save(DESTI, quality=88, alpha_quality=92, method=6)
+    with open(TAULA, 'w', encoding='utf8') as f:
+        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Totes les icones són a assets/art/icones.webp, en caselles quadrades i per aquest ordre.\n')
+        f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(NOMS)};\n')
+    print(f'{len(NOMS)} icones, {full.width}×{full.height}, {os.path.getsize(DESTI) / 1e3:.0f} kB')
+
+
+main()

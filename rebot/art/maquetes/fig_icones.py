@@ -52,7 +52,7 @@ def fes(v):
         R = rot((0, 1, 0), 20) @ rot((1, 0, 0), 84); s = disc(g, 'd', (0, 0, 0), R, 10.6, 1.8); F = [(-1.6, -5.4), (-3.6, -2.6), (-3.0, 0.6), (-1.2, 2.0), (-0.6, 5.6), (2.0, 2.6), (3.6, -0.6), (3.2, -3.6), (1.4, -5.4)]
         g.posa('f', placa(F, 0.8, R @ A(0, 1.0, 0), R @ rot((1, 0, 0), -90), r=0.3, suau=True), OR3, w=1.1, brill=0.6, res=0.12)
     elif v == 'spark':
-        T = rot((0, 0, 1), 8); g.posa('a', placa([(x * (1.0 if i % 2 else 1), y) for i, (x, y) in enumerate(estel(4, 12.4, 3.5))], 2.6, (0, 0, 0), T, r=0.05, bisell=0.9), '#46d3ee', w=1.6, res=0.13, brill=0.6, emet=0.22); g.posa('b', placa(estel(4, 6.4, 1.7), 0.5, (0, 0, 3.0), T, r=0.05), '#f2ffff', w=0, emet=1, res=0.09); g.glow((0, 0, 3), 12, CY, 0.5)
+        T = rot((0, 0, 1), 8); g.posa('a', placa([(x * (1.0 if i % 2 else 1), y) for i, (x, y) in enumerate(estel(4, 12.4, 4.4))], 2.6, (0, 0, 0), T, r=0.05, bisell=0.9), '#46d3ee', w=1.6, res=0.13, brill=0.6, emet=0.22); g.posa('b', placa(estel(4, 6.8, 2.2), 0.5, (0, 0, 3.0), T, r=0.05), '#f2ffff', w=0, emet=1, res=0.09); g.glow((0, 0, 3), 12, CY, 0.5)
     elif v == 'vidres':
         for i, (x, y, z, d, l, r_, c) in enumerate(((0, -10.6, 0, (0.03, 1, 0.05), 22.0, 4.3, RO), (-5.0, -10.0, 1.6, (-0.34, 1, 0.12), 14.6, 3.3, '#c45fc0'), (5.2, -10.0, 1.4, (0.36, 1, 0.12), 15.6, 3.4, '#d871cf'), (1.8, -10.4, 5.0, (0.12, 1, 0.42), 8.6, 2.6, '#f7a9e6'))): g.posa('g%d' % i, gemma((x, y, z), d, l, r_, 6, i + 1), c, w=1.4, brill=0.7, emet=0.12)
         g.glow((0, 0, 6), 11, '#ff8fe0', 0.42)
@@ -86,6 +86,13 @@ def fes(v):
         g = fig(gir=-18, cap=18); pel = taques(PE, PE2, 2.2, 0.24, 3); g.posa('b', cares(caixa((0, -9.4, 0), (9.6, 2.0, 7.4), 0.4), 1.8, 0.2, 4, bloc=True), PE, w=1.5, res=0.17, pell=pel); g.posa('m', cares(caixa((0, -5.2, 0), (5.4, 3.0, 4.4), 0.4), 1.8, 0.2, 7, bloc=True), PE, w=1.3, res=0.16, pell=pel); g.posa('t', cares(caixa((0, -1.2, 0), (10.6, 1.7, 7.8), 0.4), 1.8, 0.2, 9, bloc=True), PE, w=1.5, res=0.17, pell=pel)
         flama3(g, 'f', (0, 0.6, 1.0), 12.4, ('#c0203a', '#ff5a4a', '#ffd9b0'), k=1.25, inc=0.1); g.glow((0, 5, 2), 11, '#ff3b4a', 0.45); g.fanal((0, 5, 4), '#ff4a4a', 0.8, 8)
         for i, (x, l) in enumerate(((-4.0, 4.2), (2.4, 5.6), (5.2, 3.2))): g.posa('s%d' % i, tubm(corba([(x, 0.6, 7.7), (x + 0.1, -1.4, 8.1), (x - 0.1, 0.4 - l, 8.0)], pas=6), 0.62, 8), '#a31d2c', w=0.7, brill=0.7)
+    elif v == 'plus': a, b = 3.0, 9.4; g.posa('m', placa([(-a, b), (a, b), (a, a), (b, a), (b, -a), (a, -a), (a, -b), (-a, -b), (-a, -a), (-b, -a), (-b, a), (-a, a)], 3.0, (0, 0, 0), r=0.2, bisell=0.8), OR3, w=2.6, res=0.15, brill=0.7, emet=0.1, pell=taques('#ffdf8a', '#c98f34', 4.0, 0.32, 4))
+    elif v == 'botiga':   # la parada del mercader: el tendal ratllat i el taulell ple
+        g = fig(gir=-16, cap=12); pel = fusta(4, eix=(3, 0.6, 1)); g.posa('t', caixa((0, -7.0, 1.0), (9.2, 3.8, 3.6), 0.3), FU, w=1.5, res=0.16, pell=fusta(5, eix=(0.6, 3, 0.6))); g.posa('ta', caixa((0, -2.8, 1.2), (10.2, 0.8, 4.4), 0.3), '#a8754c', w=1.3, res=0.15, pell=pel)
+        for q in (-1, 1): g.posa('p%d' % q, con((8.6 * q, -10.8, 3.4), (8.6 * q, 5.4, 3.8), 0.8, 0.8), FU2, w=1.2, res=0.13)
+        g.posa('fo', caixa((0, 1.0, -3.2), (8.6, 7.0, 0.4), 0.2), '#241a1c', w=0, pla=1, res=0.2); n = 6; xs = np.linspace(-10.8, 10.8, n * 8 + 1); ona_ = lambda x: 1.5 * np.abs(np.sin((x + 10.8) / 21.6 * n * np.pi)) ** 0.7
+        G = np.stack([np.stack([A(x * k, y - (ona_(x) if j == 4 else 0), z) for j, (y, z, k) in enumerate(((11.4, -2.6, 0.82), (10.0, 1.0, 0.88), (7.6, 4.2, 0.95), (5.4, 5.8, 1.0), (3.6, 6.2, 1.0)))]) for x in xs]); g.posa('te', graella(G[::-1]), VE, w=1.55, rev='#5a1622', pell=lambda V, N: np.where((np.floor((V[:, 0] / np.interp(V[:, 1], (3, 5.4, 7.6, 10, 11.4), (1, 1, 0.95, 0.88, 0.82)) + 10.8) / 21.6 * n).astype(int) % 2 == 0)[:, None], taques(VE, VE2, 2.8, 0.3, 4)(V, N), taques('#eadfc4', '#b8a78a', 2.8, 0.3, 5)(V, N)))
+        g.posa('a', esfera((-5.4, -0.5, 2.6), 1.7), '#5fd0ea', w=1.1, res=0.12, brill=1.0, emet=0.2); g.posa('b', torn([(0, -2.0), (1.7, -2.0), (2.0, -0.4), (0.9, 1.2), (0.9, 2.4), (0, 2.4)], (0.2, 0.0, 3.4)), '#8b5fd0', w=1.1, res=0.12, brill=0.9); disc(g, 'mo', (5.4, -0.4, 3.0), rot((0, 0, 1), 12) @ rot((1, 0, 0), 78), 1.9, 0.5, dents=0)
     elif v == 'cap': g = fig(cap=16); corona_(g, (0, -2.6, 0), 1.0, gemmes=('#ff4a3a',), punxes=5); g.glow((0, -5, 11), 6, '#ff5a3a', 0.4)
     elif v == 'next':
         g = fig(gir=30, cap=26); pel = taques(PE, PE2, 2.2, 0.24, 3); E = [(-10.4, 5.0), (-5.0, 5.0), (-5.0, 0.6), (0.4, 0.6), (0.4, -3.8), (5.8, -3.8), (5.8, -8.2), (11.0, -8.2), (11.0, -11.0), (-10.4, -11.0)]
@@ -102,4 +109,4 @@ def vidre(g, sorra='#f0bf4c', k=1.0):
     for i, a in enumerate((0.75, 2.4, 3.9, 5.4)): e = A(np.sin(a), 0, np.cos(a)) * 7.5; g.posa('c%d' % i, con(e + A(0, -9, 0), e + A(0, 9, 0), 0.75, 0.75), FU, w=1.1, res=0.14, pell=fusta(6, eix=(0.6, 3, 0.6)))
 
 NOMS = {'ic_heart': 'heart', 'ic_heartEmpty': 'heartEmpty', 'ic_heartHalf': 'heartHalf', 'ic_coin': 'coin', 'ic_spark': 'spark', 'ic_vidres': 'vidres', 'ic_stun': 'stun', 'ic_skull': 'skull', 'ic_hard': 'hard', 'ic_elite': 'elite',
-        'ic_combat': 'combat', 'ic_cofre': 'cofre', 'ic_font': 'font', 'ic_repte': 'repte', 'ic_maleida': 'maleida', 'ic_altar': 'altar', 'ic_cap': 'cap', 'ic_next': 'next'}
+        'ic_combat': 'combat', 'ic_cofre': 'cofre', 'ic_font': 'font', 'ic_repte': 'repte', 'ic_maleida': 'maleida', 'ic_altar': 'altar', 'ic_cap': 'cap', 'ic_next': 'next', 'ic_botiga': 'botiga', 'ic_plus': 'plus'}

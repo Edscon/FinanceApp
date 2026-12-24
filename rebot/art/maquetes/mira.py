@@ -185,6 +185,7 @@ class Figura:
             m = p['m']; Q = s.cam(m.V); X, Y = s.pantalla(Q); Nc = m.N @ s.R.T; col = hexa(p['col']); K = np.broadcast_to(col, (len(Q), 3)) if m.C is None else m.C
             _ras(X, Y, Q[:, 2].copy(), Nc.copy(), m.F, np.ascontiguousarray(K), i + 1, zb, ib, N, C, bk)
             if p['ombra'] and p['emet'] < 0.3: VS.append(Q); FS.append(m.F + n0); n0 += len(Q)
+        if not VS: VS, FS = [np.array([[900.0, 900, -900], [901, 900, -900], [900, 901, -900]])], [np.array([[0, 1, 2]])]   # si tot és llum, res no fa ombra
         V = np.vstack(VS); F = np.vstack(FS); M = ib > 0; s.ib, s.zb = ib, zb
         yy, xx = np.nonzero(M); z = zb[M]; k = s.D / (s.D - z); PP = np.stack([(xx + 0.5 - W / 2) / px / k, (s.y0 * px - yy - 0.5) / px / k, z], 1)
         n = N[M]; n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; n[n[:, 2] < 0] *= -1; id_ = ib[M]; c = C[M].copy(); back = bk[M]

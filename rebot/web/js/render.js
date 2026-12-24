@@ -218,8 +218,8 @@ export function draw(v, g) {
   const h = s.hero;
   const live = s.phase === 'aim' || s.phase === 'flight' || s.phase === 'enemy';
   for (const hz of s.hazards) {
-    if (hz.slow || hz.kind === 'aigua') puddle(ctx, hz, time);
-    if (hz.web) web(ctx, hz, time);
+    if (hz.slow || hz.kind === 'aigua') puddle(v, ctx, hz, time);
+    if (hz.web) web(v, ctx, hz);
     else if (hz.kind === 'lava') lava(ctx, hz, time);
     else if (hz.kind === 'punxes') spikes(v, ctx, hz, s, fx, live);
     else if (hz.turn) cog(v, ctx, hz, time);
@@ -242,8 +242,8 @@ export function draw(v, g) {
     ctx.fillStyle = withAlpha(f.color, 0.55 * (1 - k) * (1 - k));
     ctx.fill();
   }
-  for (const hz of s.hazards) if (hz.kind === 'foc') flames(ctx, hz, time);
-  if (s.phase === 'flight' && s.shot && s.shot.flames) for (const f of s.shot.flames) wisp(ctx, f.x, f.y, time);
+  for (const hz of s.hazards) if (hz.kind === 'foc') flames(v, ctx, hz, time);
+  if (s.phase === 'flight' && s.shot && s.shot.flames) for (const f of s.shot.flames) wisp(v, ctx, f.x, f.y, time);
   if (s.cleared) for (const p of s.props) if (p.alive && PROPS[p.type].use && !p.used) beacon(ctx, p, time);
   FX.drawFloor(ctx, fx);
   ctx.restore();
@@ -601,98 +601,37 @@ function spikes(v, ctx, hz, s, fx, live) {
   drawSprite(ctx, name, hz.x, hz.y, { res: v.res, scale: 1.02 });
 }
 
-// Bassal de llot: frena l'heroi
-// Teranyina: fils que surten del mig i voltes que els lliguen
-function web(ctx, hz, time) {
-  const n = 9;
-  const at = (i, k) => {
-    const a = (i / n) * TAU + hz.x;
-    const r = hz.r * k * (0.92 + 0.16 * noise1(i * 1.3, Math.floor(hz.x * 3 + hz.y)));
-    return [hz.x + Math.cos(a) * r, hz.y + Math.sin(a) * r * 0.9];
-  };
-  ctx.save();
-  ctx.lineCap = 'round';
-  const path = () => {
-    ctx.beginPath();
-    for (let i = 0; i < n; i++) {
-      ctx.moveTo(hz.x, hz.y);
-      ctx.lineTo(...at(i, 1.08));
-    }
-    for (const k of [0.3, 0.58, 0.86]) {
-      for (let i = 0; i <= n; i++) {
-        const [x, y] = at(i % n, k);
-        if (!i) ctx.moveTo(x, y);
-        else {
-          const [px, py] = at(i - 1, k);
-          // Cada tram penja una mica cap al mig
-          ctx.quadraticCurveTo((x + px) / 2 + (hz.x - (x + px) / 2) * 0.16, (y + py) / 2 + (hz.y - (y + py) / 2) * 0.16, x, y);
-        }
-      }
-    }
-  };
-  ctx.fillStyle = 'rgba(214,222,236,0.07)';
-  ctx.beginPath();
-  ctx.ellipse(hz.x, hz.y, hz.r, hz.r * 0.9, 0, 0, TAU);
-  ctx.fill();
-  path();
-  ctx.strokeStyle = 'rgba(8,7,11,0.7)';
-  ctx.lineWidth = 1.3;
-  ctx.stroke();
-  path();
-  ctx.strokeStyle = `rgba(222,230,242,${(hz.turns > 1 ? 0.8 : 0.45) + 0.06 * Math.sin(time * 2 + hz.x)})`;
-  ctx.lineWidth = 0.55;
-  ctx.stroke();
-  ctx.restore();
+// Teranyina: s'aclareix quan li queda un sol torn
+function web(v, ctx, hz) {
+  const k = Math.floor(hz.x * 3 + hz.y);
+  drawSprite(ctx, 'teranyina', hz.x, hz.y, { res: v.res, scale: hz.r / 15, alpha: hz.turns > 1 ? 0.95 : 0.55, rot: ((k % 7) - 3) * 0.12, flip: k % 2 === 1 });
 }
 
-function puddle(ctx, hz, time) {
-  const n = 28;
-  ctx.beginPath();
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * TAU;
-    const r = hz.r * (0.9 + 0.13 * noise1((i % n) * 0.9, 77 + Math.floor(hz.x * 3 + hz.y)) + 0.015 * Math.sin(time * 2 + i));
-    const x = hz.x + Math.cos(a) * r;
-    const y = hz.y + Math.sin(a) * r * 0.82;
-    if (i) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
-  }
-  ctx.closePath();
-  const wet = hz.kind === 'aigua';
-  ctx.fillStyle = wet ? 'rgba(46,104,128,0.6)' : 'rgba(64,84,48,0.62)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(12,11,14,0.75)';
-  ctx.lineWidth = 0.8;
-  ctx.stroke();
-  ctx.strokeStyle = wet ? 'rgba(190,236,244,0.5)' : 'rgba(190,214,140,0.35)';
-  ctx.lineWidth = 0.7;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.ellipse(hz.x - hz.r * 0.25, hz.y - hz.r * 0.3, hz.r * 0.36, hz.r * 0.14, -0.3, Math.PI, Math.PI * 1.7);
-  ctx.stroke();
+// Bassal de llot (frena l'heroi) o d'aigua (mulla el Forjador): es mou una mica, com si respirés
+function puddle(v, ctx, hz, time) {
+  const b = ACC.calm ? 0 : Math.sin(time * 1.8 + hz.x) * 0.014;
+  drawSprite(ctx, hz.kind === 'aigua' ? 'toll_aigua' : 'toll_llot', hz.x, hz.y, { res: v.res, scale: hz.r / 15, alpha: 0.88, sx: 1 + b, sy: 1 - b, flip: Math.floor(hz.x + hz.y) % 2 === 1 });
+}
+
+// Una llengua de foc de `h` unitats: canvia de dibuix, s'estira i es decanta
+function tongue(v, ctx, x, y, h, time, seed, blue = false) {
+  const t = ACC.calm ? 0 : time;
+  const n = 1 + (Math.floor(t * 7 + seed * 1.7) % 3);
+  const k = Math.sin(t * 9 + seed * 2.1);
+  drawSprite(ctx, `${blue ? 'focblau' : 'foc'}${n}`, x, y, { res: v.res, scale: h / 10, sx: 1 - 0.06 * k, sy: 1 + 0.1 * k, lean: 0.1 * Math.sin(t * 5 + seed), flip: seed % 2 === 1 });
 }
 
 // Flama que el Cremallot deixa a terra i que esclatarà quan s'aturi
-function wisp(ctx, x, y, time) {
-  const k = 1 + Math.sin(time * 11 + x) * 0.12;
-  const hgt = 8.5 * k;
+function wisp(v, ctx, x, y, time) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const halo = ctx.createRadialGradient(x, y - 3, 0, x, y - 3, 13);
-  halo.addColorStop(0, withAlpha(PAL.spirit, 0.5));
+  halo.addColorStop(0, withAlpha(PAL.spirit, 0.45));
   halo.addColorStop(1, withAlpha(PAL.spirit, 0));
   ctx.fillStyle = halo;
   ctx.fillRect(x - 13, y - 16, 26, 26);
-  for (const [w, top, color] of [[3.1, hgt, withAlpha(PAL.spirit, 0.85)], [1.6, hgt * 0.6, withAlpha(PAL.spiritHot, 0.95)]]) {
-    const sway = Math.sin(time * 7 + x) * 1.1;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x - w, y);
-    ctx.quadraticCurveTo(x - w * 0.9, y - top * 0.5, x + sway, y - top);
-    ctx.quadraticCurveTo(x + w * 0.9, y - top * 0.5, x + w, y);
-    ctx.quadraticCurveTo(x, y + w * 0.9, x - w, y);
-    ctx.fill();
-  }
   ctx.restore();
+  tongue(v, ctx, x, y + 1, 10, time, Math.round(x + y), true);
 }
 
 // Flames d'un foc que crema a terra
@@ -769,30 +708,23 @@ function plots(v, ctx, s, time) {
   }
 }
 
-function flames(ctx, hz, time) {
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 8; i++) {
-    const a = i * 2.4 + hz.x;
-    const d = hz.r * (0.15 + 0.68 * ((i * 0.618) % 1));
-    const x = hz.x + Math.cos(a) * d;
-    const y = hz.y + Math.sin(a) * d * 0.8 + 2;
-    const hgt = 6 + 3 * Math.sin(time * 9 + i * 1.7) + (i % 3) * 1.4;
-    const w = 2.2 + (i % 2) * 0.8;
-    const g = ctx.createLinearGradient(x, y, x, y - hgt);
-    g.addColorStop(0, 'rgba(255,232,176,0.9)');
-    g.addColorStop(0.45, 'rgba(255,124,52,0.7)');
-    g.addColorStop(1, 'rgba(255,70,30,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(x - w, y);
-    ctx.quadraticCurveTo(x - w * 0.7, y - hgt * 0.5, x + Math.sin(time * 7 + i) * 1.3, y - hgt);
-    ctx.quadraticCurveTo(x + w * 0.7, y - hgt * 0.5, x + w, y);
-    ctx.closePath();
-    ctx.fill();
+// Foc que crema a terra: el rogle socarrimat i les llengües, de les del fons a les del davant
+function flames(v, ctx, hz, time) {
+  ctx.fillStyle = 'rgba(18,8,6,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(hz.x, hz.y + 1, hz.r * 0.95, hz.r * 0.76, 0, 0, TAU);
+  ctx.fill();
+  const seed = Math.floor(hz.x * 5 + hz.y);
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4 + seed;
+    const d = hz.r * (i ? 0.38 + 0.34 * ((i * 0.618) % 1) : 0);
+    hot.push([hz.x + Math.cos(a) * d, hz.y + Math.sin(a) * d * 0.78 + 2.5, 7.4 + ((i * 5) % 4) * 1.3, seed + i]);
   }
-  ctx.restore();
+  hot.sort((p, q) => p[1] - q[1]);
+  for (const [x, y, h, k] of hot) tongue(v, ctx, x, y, h, time, k);
+  hot.length = 0;
 }
+const hot = [];
 
 function zonePath(ctx, z, wob) {
   ctx.beginPath();
@@ -1482,10 +1414,8 @@ function enemy(v, ctx, it, time, s, intro) {
     const top = cap + 2;
     for (let i = 0; i < 3; i++) {
       const ang = time * 5 + (i * TAU) / 3;
-      ctx.fillStyle = withAlpha(PAL.bone, 0.9);
-      ctx.beginPath();
-      ctx.arc(x + Math.cos(ang) * 5, top + Math.sin(ang) * 1.8, 0.9, 0, TAU);
-      ctx.fill();
+      const w = 5.6 + Math.sin(ang) * 0.9;
+      ctx.drawImage(icon('estrella', Math.round(6 * v.S)), x + Math.cos(ang) * 7 - w / 2, top - 2 + Math.sin(ang) * 2.1 - w / 2, w, w);
     }
   }
 }
@@ -1586,11 +1516,11 @@ function hero(v, ctx, g, time) {
     // Quan apuntes, es tira enrere com una molla; quiet, es balanceja una mica
     lean: ACC.calm ? 0 : pull ? -Math.cos(g.aim.ang) * pull * 0.3 : Math.sin(time * 1.5) * 0.03,
   });
-  if (s.mods.orbs > 0 && g.mode !== 'camp') orbs(ctx, h, s.mods.orbs, time);
+  if (s.mods.orbs > 0 && g.mode !== 'camp') orbs(v, ctx, h, s.mods.orbs, time);
 }
 
 // Els orbes que giren al voltant de l'heroi quan està quiet, i fins on arriben
-function orbs(ctx, h, n, time) {
+function orbs(v, ctx, h, n, time) {
   ctx.save();
   ctx.strokeStyle = withAlpha(PAL.spirit, 0.16);
   ctx.lineWidth = 0.7;
@@ -1603,19 +1533,8 @@ function orbs(ctx, h, n, time) {
     const a = time * 2.1 + (i * Math.PI * 2) / n;
     const x = h.x + Math.cos(a) * 19;
     const y = h.y - 5 + Math.sin(a) * 13;
-    glow(ctx, x, y, 7, PAL.spirit, 0.75);
-    ctx.fillStyle = INK;
-    ctx.beginPath();
-    ctx.arc(x, y, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = PAL.spirit;
-    ctx.beginPath();
-    ctx.arc(x, y, 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = PAL.spiritHot;
-    ctx.beginPath();
-    ctx.arc(x + 0.5, y - 0.6, 0.9, 0, Math.PI * 2);
-    ctx.fill();
+    glow(ctx, x, y, 8, PAL.spirit, 0.6);
+    drawSprite(ctx, 'orbe', x, y, { res: v.res });
   }
 }
 
