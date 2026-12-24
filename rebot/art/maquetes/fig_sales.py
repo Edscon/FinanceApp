@@ -16,6 +16,7 @@ PAL = {
     'fons': dict(terra1='#3b3e50', terra2='#2f3242', terra3='#232532', junt='#06070c', fang='#10121b', fred='#46558c', paret1='#474b60', paret2='#363a4c', paret3='#262938'),
     'hort': dict(terra1='#75604a', terra2='#5b4837', terra3='#40322a', junt='#17100c', fang='#2c2119', fred='#6d6488', paret1='#857a6e', paret2='#685e55', paret3='#48403c', molsa='#7c7a3c', molsa2='#59602e', mol=0.70, molp=1.10, molc=0.92),
     'pont': dict(terra1='#756d66', terra2='#5d5654', terra3='#454043', junt='#13131a', fang='#393430', fred='#62707f', paret1='#8a817a', paret2='#6c6462', paret3='#4a464c', molsa='#6a7440', molsa2='#475330', mol=0.84, molp=1.08, molc=0.98),
+    'preso': dict(terra1='#5a6c70', terra2='#47575d', terra3='#334047', junt='#0c1317', fang='#222d31', fred='#5b86a0', paret1='#728384', paret2='#57676b', paret3='#3b4a50', molsa='#5a7a58', molsa2='#3d5a46', mol=0.72, molp=1.08, molc=0.95),
 }
 
 def cripta():
