@@ -2,7 +2,7 @@
 import * as A from './audio.js';
 import { ENEMIES } from './data.js';
 
-const STRIKE = { lash: 'fils', clapper: 'dong', gate: 'forca', chunks: 'slam', grab: 'roots', fork: 'forca', crows: 'corbs', hop: 'slam', sow: 'seeds', hush: 'soft', snuff: 'slam', cuckoo: 'bite', beak: 'beam', hands: 'beam', swing: 'toll', midnight: 'toll', rewind: 'summon', eclipse: 'toll', gloom: 'slam', glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
+const STRIKE = { blaze: 'flama', sip: 'xucla', chain: 'cadena', thrash: 'cadena', hunt: 'passos', clout: 'clau', cages: 'gabies', lash: 'fils', clapper: 'dong', gate: 'forca', chunks: 'slam', grab: 'roots', fork: 'forca', crows: 'corbs', hop: 'slam', sow: 'seeds', hush: 'soft', snuff: 'slam', cuckoo: 'bite', beak: 'beam', hands: 'beam', swing: 'toll', midnight: 'toll', rewind: 'summon', eclipse: 'toll', gloom: 'slam', glint: 'beam', sing: 'toll', shove: 'bite', peal: 'toll', knell: 'toll', rows: 'roots', rain: 'lob', shift: 'summon', beam: 'beam', lob: 'lob', slam: 'slam', toll: 'toll', croak: 'croak', spores: 'spores', roots: 'roots', seeds: 'seeds', spikes: 'spikes', summon: 'summon', spit: 'spit', sting: 'bite', mend: 'mend' };
 
 export function onEvent(ev, s) {
   switch (ev.t) {
@@ -43,7 +43,7 @@ export function onEvent(ev, s) {
       A.play('fall');
       break;
     case 'smash':
-      A.play(ev.type === 'carbassa' ? 'xof' : 'smash');
+      A.play(ev.type === 'carbassa' ? 'xof' : ev.type === 'gabia' || ev.type.startsWith('barrots') ? 'ferralla' : 'smash');
       break;
     // Les carbasses: topen amb una paret, enxampen algú o cauen a un forat
     case 'thud':
@@ -83,6 +83,28 @@ export function onEvent(ev, s) {
     case 'hole':
       A.play('runa', {}, 0.05);
       A.buzz([40, 30, 60]);
+      break;
+    // La Presó: les reixes, la cadena i les corregudes del Carceller
+    case 'gates':
+      A.play('reixa', { open: ev.open });
+      A.buzz(12);
+      break;
+    case 'spring':
+      A.play('reixa', { big: true }, 0);
+      A.buzz([20, 20, 30]);
+      break;
+    case 'snap':
+      if (ev.bad) A.play('clank');
+      break;
+    case 'chain':
+      A.play('grillo');
+      A.buzz([20, 20, 40]);
+      break;
+    case 'unchain':
+      A.play('cadena', {}, 0.1);
+      break;
+    case 'haul':
+      A.play('cadena', { drag: true }, 0);
       break;
     case 'toll':
       A.play(ev.n ? 'peatge' : 'deny');

@@ -21,6 +21,7 @@ export const THEMES = {
   geoda: { root: 123.47, bar: 6.8, scale: [0, 2, 5, 7, 9], chords: [[0, 7, 14, 17], [-5, 2, 9, 14], [5, 12, 14, 21], [-2, 5, 12, 17]], pluck: 0.36, cut: 1000, voice: 'glass', motif: [[0, 5], [1, 7], [2, 6], [4, 8], [6, 5]], beat: 'arpegi', amb: 'cristalls' },
   hort: { root: 98, bar: 6, scale: [0, 2, 3, 7, 10], chords: [[0, 7, 15, 19], [-2, 5, 10, 17], [-4, 3, 8, 15], [-5, 2, 7, 14]], pluck: 0.36, cut: 760, voice: 'reed', motif: [[0, 4], [1, 5], [2, 4], [4, 2], [5, 3], [6, 0]], beat: 'pas', amb: 'tardor' },
   pont: { root: 87.31, bar: 6.2, scale: [0, 2, 3, 7, 9], chords: [[0, 7, 14, 15], [3, 10, 15, 19], [-2, 5, 10, 17], [-5, 2, 9, 14]], pluck: 0.34, cut: 820, voice: 'pluck', motif: [[0, 3], [2, 4], [3, 5], [4, 3], [6, 1]], beat: 'pas', amb: 'riu' },
+  preso: { root: 92.5, bar: 6.6, scale: [0, 3, 5, 7, 8], chords: [[0, 7, 15, 19], [-4, 3, 8, 15], [5, 12, 15, 20], [-1, 6, 11, 14]], pluck: 0.3, cut: 700, voice: 'reed', motif: [[0, 3], [2, 4], [3, 3], [5, 1], [6, 0]], beat: 'pas', amb: 'masmorra' },
   brasa: { root: 82.41, bar: 5.6, scale: [0, 3, 5, 7, 10], chords: [[12, 19, 24, 27], [13, 20, 25, 29], [12, 19, 27, 31], [10, 17, 22, 25]], pluck: 0.4, cut: 820, voice: 'pick', motif: [[0, 0], [1, 0], [3, 2], [4, 3], [6, 2]], beat: 'enclusa', amb: 'forja' },
 };
 
@@ -265,6 +266,38 @@ export function createEngine(ctx) {
       const up = o.back ? 1 : -1;
       for (let i = 0; i < 3; i++) tone(t + i * 0.055, { f: 1760 * semi(up * i * 3), dur: 0.09, vol: 0.1, send: 0.2 });
       noise(t + 0.15, { type: 'bandpass', f: 1900, q: 4, dur: 0.04, vol: 0.18 });
+    },
+    // La Presó: trinquets i el cop de la reixa, la cadena, l'argolla que es tanca, la vida que se'n va, la clau i les gàbies
+    reixa: (t, o) => {
+      const n = o.open ? 5 : 3;
+      for (let i = 0; i < n; i++) noise(t + i * 0.036, { type: 'bandpass', f: 2700 - i * 230, q: 7, dur: 0.03, vol: 0.17 });
+      const e = t + n * 0.036;
+      tone(e, { type: 'triangle', f: o.big ? 230 : 330, f1: o.big ? 120 : 210, dur: 0.13, vol: o.big ? 0.3 : 0.17 });
+      noise(e, { type: 'bandpass', f: 1500, f1: 650, q: 2.2, dur: 0.12, vol: o.big ? 0.5 : 0.28, send: 0.35 });
+    },
+    cadena: (t, o) => {
+      for (let i = 0, n = o.drag ? 10 : 6; i < n; i++) noise(t + i * (o.drag ? 0.034 : 0.026), { type: 'bandpass', f: 2900 + ((i * 733) % 1500), q: 8, dur: 0.035, vol: 0.2 });
+    },
+    grillo: (t) => {
+      SFX.cadena(t, {});
+      noise(t + 0.15, { type: 'bandpass', f: 1900, q: 3, dur: 0.06, vol: 0.4, send: 0.3 });
+      tone(t + 0.15, { type: 'square', f: 392, f1: 294, dur: 0.06, vol: 0.09 });
+    },
+    xucla: (t) => {
+      tone(t, { f: 330, f1: 880, dur: 0.3, vol: 0.09, a: 0.1, send: 0.4 });
+      noise(t, { type: 'bandpass', f: 700, f1: 2200, q: 1.6, dur: 0.3, vol: 0.13, a: 0.1 });
+    },
+    clau: (t) => {
+      noise(t, { f: 1700, f1: 130, dur: 0.24, vol: 0.55, send: 0.25 });
+      tone(t, { f: 120, f1: 42, dur: 0.26, vol: 0.55 });
+      bell(t + 0.01, 622, 0.07, 0.5);
+    },
+    gabies: (t) => {
+      for (let i = 0; i < 3; i++) {
+        noise(t + i * 0.05, { type: 'bandpass', f: 1300 + i * 260, q: 2, dur: 0.1, vol: 0.3, send: 0.3 });
+        tone(t + i * 0.05, { type: 'triangle', f: 260 + i * 44, f1: 170, dur: 0.11, vol: 0.16 });
+      }
+      noise(t + 0.03, { f: 700, f1: 110, dur: 0.3, vol: 0.5 });
     },
     // L'Espantall: la forca que xiula, els corbs que es deixen caure i les llavors que broten
     forca: (t) => {
@@ -760,6 +793,20 @@ export function createEngine(ctx) {
       { every: 7.5, make: (t, R) => {
         const f = U(R, 620, 760);
         for (let k = 0; k < 2; k++) tone(t + k * 0.55, { type: 'sawtooth', f: f * (k ? 0.9 : 1), f1: f * (k ? 1.02 : 0.88), dur: 0.26, vol: 0.006, a: 0.08, send: 1, ...amb1 });
+      } },
+    ],
+    // La Presó: gotes, una cadena que algú arrossega lluny i un manyoc de claus que passa
+    masmorra: [
+      { every: 3, make: (t, R) => {
+        const f = U(R, 1100, 1900);
+        tone(t, { f, f1: f * 0.6, dur: 0.08, vol: 0.05, send: 1, ...amb1 });
+      } },
+      { every: 6, make: (t, R) => noise(t, { f: U(R, 80, 125), dur: 3.4, vol: 0.055, a: 1.3, ...amb1 }) },
+      { every: 5.5, make: (t, R) => {
+        for (let k = 0, n = 5 + Math.floor(R() * 5); k < n; k++) noise(t + k * U(R, 0.08, 0.14), { type: 'bandpass', f: U(R, 2300, 3400), q: 8, dur: 0.045, vol: 0.022, a: 0.003, send: 1, ...amb1 });
+      } },
+      { every: 9.5, make: (t, R) => {
+        for (let k = 0, n = 3 + Math.floor(R() * 3); k < n; k++) tone(t + k * U(R, 0.05, 0.11), { type: 'triangle', f: U(R, 2600, 3900), dur: 0.12, vol: 0.009, send: 1, ...amb1 });
       } },
     ],
     // La Vetlla: grills, el foc i un mussol lluny

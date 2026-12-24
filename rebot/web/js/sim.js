@@ -39,6 +39,12 @@ export const GAP = { len: 44, at: [43, 101, 159, 217] };
 // Una carbassa rodolant. hero: velocitat que conserva l'heroi en picar-la; kick: la que se n'endú ella; hitV: a partir de quina fa mal
 export const ROLL = { decel: 120, drag: 0.7, stop: 8, rest: 0.72, hero: 0.9, kick: 1.05, hitV: 60, dmg: 0.8, push: 0.5 };
 
+// Reixes (la Presó). dmg: part de l'atac de l'heroi que fa la que enxampa un enemic; toll: mig cors que costa a l'heroi;
+// wide: part del cos que ha de ser damunt del rail perquè l'enxampi; most: quantes en pot fer sortir de noves el Carceller
+export const GATE = { dmg: 1.2, toll: 1, wide: 0.5, most: 3 };
+// Un rebot contra la cadena només compta si va prou de cara i ha passat una estona des de l'anterior
+const CHAIN = { v: 60, gap: 0.15 };
+
 const hyp = Math.hypot;
 
 export function mult(rebots, extra = 0) {
@@ -113,6 +119,7 @@ export function createRoom(spec) {
     timers: [],
     shot: null,
     ep: null,
+    leash: null, // la cadena que aguanta l'heroi: { id: qui l'aguanta, len: fins on el deixa anar } (vegeu `chain`)
     suit: 0, // identificador de l'armadura que l'Escuder ha deixat plantada (vegeu `plant`)
     me: null, // l'heroi de debò, mentre els enemics es pensen que és l'armadura (vegeu `fooled`)
     gold: 0,
@@ -127,7 +134,10 @@ export function createRoom(spec) {
   s.shield = s.mods.shield;
   s.extra = s.mods.extra;
   s.frail = s.mods.frail;
-  for (const p of spec.props || []) addProp(s, p.type, p.x, p.y);
+  for (const p of spec.props || []) {
+    const q = addProp(s, p.type, p.x, p.y);
+    if (PROPS[p.type].gate) q.up = !!p.up;
+  }
   for (const t of spec.traps || []) {
     const d = TRAPS[t.kind];
     s.hazards.push({ kind: t.kind, shape: 'circle', x: t.x, y: t.y, r: t.r || d.r, dmg: d.dmg, hurts: d.hurts, period: d.period, phase: t.phase || 0, turn: d.turn ? d.turn * (t.dir || 1) : 0, hot: !!d.hot, perm: true, seed: t.seed || 0 });
@@ -141,6 +151,7 @@ export function createRoom(spec) {
   if (!s.enemies.length) {
     s.phase = 'clear';
     s.cleared = true;
+    unlock(s);
   }
   return s;
 }
@@ -526,7 +537,7 @@ function post(s, dt) {
     }
     let hit = null;
     for (const p of s.props) {
-      if (!p.alive || !touches(p, m.x, m.y, MAIL.r * 0.6)) continue;
+      if (!p.alive || rail(p) || !touches(p, m.x, m.y, MAIL.r * 0.6)) continue;
       const d = PROPS[p.type];
       if (d.breakable) smash(s, p);
       else if (d.boom) boom(s, p);
@@ -590,7 +601,10 @@ export function revive(s, hp) {
     e.stun = Math.max(e.stun, 1);
   }
   s.phase = s.enemies.length ? 'aim' : 'clear';
-  if (!s.enemies.length) s.cleared = true;
+  if (!s.enemies.length) {
+    s.cleared = true;
+    unlock(s);
+  }
   emit(s, { t: 'revive', x: h.x, y: h.y });
   return true;
 }
@@ -701,6 +715,52 @@ const hitProp = (b, p, rest) => (p.hw ? bounceBox(b, p, rest) : bounceOff(b, p.x
 // Un cos de radi r a (x, y) toca l'objecte?
 export const touches = (p, x, y, r) => (p.hw ? Math.abs(x - p.x) < p.hw + r && Math.abs(y - p.y) < p.hh + r : hyp(x - p.x, y - p.y) < p.r + r);
 
+// Reixes: `up` diu si és alçada; `held`, el cap que hi ha quedat enxampat. Ara mateix s'hi pot passar per sobre?
+const rail = (p) => !!PROPS[p.type].gate && (!p.up || !!p.held);
+// Farà de paret quan piquin els enemics? (mentre l'heroi apunta i vola, encara ha de canviar)
+export const shuts = (s, p) => !!PROPS[p.type].gate && p.alive && !p.held && !s.cleared && (s.phase === 'aim' || s.phase === 'flight' ? !p.up : p.up);
+// Un que surt a buscar l'heroi (`swing`: fins on pica quan s'atura): on arriba el seu cop en cada direcció. Una reixa sempre l'atura, si
+// serà alçada al davant i si serà avall a sobre; però el cop passa entre els barrots
+const RIM = 72;
+function rimOf(s, e, z) {
+  const G = s.props.filter((p) => p.alive && PROPS[p.type].gate && !p.held);
+  if (!G.length) return null;
+  const far = z.r - z.swing;
+  return Array.from({ length: RIM }, (_, i) => {
+    const a = (i / RIM) * Math.PI * 2;
+    let way = far;
+    for (const p of G) {
+      const wall = shuts(s, p);
+      const k = crosses(e.x, e.y, e.x + Math.cos(a) * far, e.y + Math.sin(a) * far, p, wall ? e.r : 3);
+      if (k != null) way = Math.min(way, k * far + (wall ? 0 : 4));
+    }
+    return way + z.swing;
+  });
+}
+export function rimAt(z, ang) {
+  const i = (((ang / (Math.PI * 2)) % 1) + 1) * RIM;
+  const [a, b] = [z.rim[Math.floor(i) % RIM], z.rim[(Math.floor(i) + 1) % RIM]];
+  return a + (b - a) * (i % 1);
+}
+// Anant de dret d'un punt a l'altre, a quina part del camí (0 a 1) toca aquest mur eixamplat amb `pad`; null si no el toca.
+// Qui ja hi és enganxat en sortir no compta: se'n pot apartar
+function crosses(x0, y0, x1, y1, p, pad) {
+  let a = 0;
+  let b = 1;
+  for (const [o, d, c, h] of [[x0, x1 - x0, p.x, p.hw + pad], [y0, y1 - y0, p.y, p.hh + pad]]) {
+    if (Math.abs(d) < 1e-9) {
+      if (Math.abs(o - c) >= h) return null;
+      continue;
+    }
+    const t0 = (c - h - o) / d;
+    const t1 = (c + h - o) / d;
+    a = Math.max(a, Math.min(t0, t1));
+    b = Math.min(b, Math.max(t0, t1));
+    if (a > b) return null;
+  }
+  return Math.abs(x0 - p.x) < p.hw + pad && Math.abs(y0 - p.y) < p.hh + pad ? null : a;
+}
+
 export function inPit(pit, x, y, k = 1) {
   const dx = (x - pit.x) / (pit.rx * k);
   const dy = (y - pit.y) / (pit.ry * k);
@@ -741,7 +801,7 @@ export function zoneAbs(e, z) {
 export function inZone(z, x, y) {
   // Foscor: tota la sala, tret de la claror dels fanals encesos (`holes`, que hi posa `live`)
   if (z.shape === 'dark') return !(z.holes || []).some((h) => hyp(x - h.x, y - h.y) < h.r);
-  if (z.shape === 'circle') return hyp(x - z.x, y - z.y) < z.r;
+  if (z.shape === 'circle') return hyp(x - z.x, y - z.y) < (z.rim ? rimAt(z, Math.atan2(y - z.y, x - z.x)) : z.r);
   if (z.shape === 'ring') {
     const d = hyp(x - z.x, y - z.y);
     return d > z.r0 && d < z.r1;
@@ -826,7 +886,16 @@ function snuff(s, id, by = null) {
   emit(s, { t: by ? 'snuff' : 'dim', id: p.id, x: p.x, y: p.y, by: by ? by.id : -1 });
 }
 // La zona tal com és ara mateix: la foscor porta els forats de claror d'aquest moment
-const live = (s, e, z) => (z.shape === 'dark' ? { ...z, holes: lamps(s) } : zoneAbs(e, z));
+// i una franja amb `cut` s'acaba a la primera reixa que li farà de paret (`cut` és com n'és d'ample qui hi passa)
+function live(s, e, z) {
+  if (z.shape === 'dark') return { ...z, holes: lamps(s) };
+  const a = zoneAbs(e, z);
+  if (z.swing) return { ...a, rim: rimOf(s, e, a) };
+  if (z.cut == null) return a;
+  let k = 1;
+  for (const p of s.props) if (shuts(s, p)) k = Math.min(k, crosses(a.x, a.y, a.x + Math.cos(a.ang) * a.len, a.y + Math.sin(a.ang) * a.len, p, z.cut) ?? 1);
+  return k < 1 ? { ...a, len: a.len * k, stop: true } : a;
+}
 
 // Zones de perill actives (coordenades absolutes), per pintar-les i per als bots.
 export function threats(s) {
@@ -1005,6 +1074,7 @@ function blow(s, x, y, r, push) {
 function kill(s, e, src) {
   e.alive = false;
   e.vx = e.vy = 0;
+  if (s.leash && s.leash.id === e.id) unchain(s);
   const g = reward(s, e);
   // El Troll, si l'última pinya li ve penjant de la vora, cau daltabaix
   emit(s, { t: 'kill', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, gold: g, src, face: e.face, off: hung(e) ? below(e) : null });
@@ -1034,8 +1104,162 @@ function kill(s, e, src) {
 function fall(s, e, pit, late = false) {
   e.alive = false;
   e.vx = e.vy = 0;
+  if (s.leash && s.leash.id === e.id) unchain(s);
   const g = reward(s, e);
   emit(s, { t: 'fall', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face, late });
+}
+
+// ---------- La Presó ----------
+// Una reixa (`gate` a la fitxa) és una paret quan és alçada i un rail a terra quan no ho és. Cada cop que l'heroi s'atura,
+// totes s'intercanvien abans que piquin els enemics: qui és damunt d'un rail quan la reixa puja, hi queda enxampat.
+function swap(s) {
+  const G = s.props.filter((p) => p.alive && PROPS[p.type].gate && !p.held);
+  if (!G.length) return false;
+  for (const p of G) p.up = !p.up;
+  emit(s, { t: 'gates', up: G.filter((p) => p.up).map((p) => p.id) });
+  for (const p of G) {
+    if (!p.up) continue;
+    catches(s, p);
+    if (s.phase === 'dead') break;
+  }
+  return true;
+}
+
+// Aquesta reixa acaba de pujar: qui hi ha a sobre?
+function catches(s, p, toll = GATE.toll) {
+  const h = s.hero;
+  const [x0, y0] = [h.x, h.y];
+  if (touches(p, h.x, h.y, h.r)) {
+    const bad = touches(p, h.x, h.y, h.r * GATE.wide);
+    aside(s, h, p);
+    emit(s, { t: 'snap', id: p.id, who: 0, bad, x0, y0, x1: h.x, y1: h.y });
+    if (bad && toll) damageHero(s, toll, 'reixa');
+    if (s.phase === 'dead') return;
+  }
+  const a = suitOf(s);
+  if (a && touches(p, a.x, a.y, a.r)) {
+    clank(s, a, null);
+    aside(s, a, p);
+  }
+  for (const e of s.enemies.slice()) {
+    if (!e.alive || e.fly || !touches(p, e.x, e.y, e.r)) continue;
+    const bad = touches(p, e.x, e.y, e.r * GATE.wide);
+    if (bad && e.boss && !e.ward && !e.open) {
+      // Un cap s'hi queda clavat, obert tot el llançament següent. Quan se n'allibera, la rebenta (vegeu `planAll`)
+      p.held = e.id;
+      const [ex, ey] = [e.x, e.y];
+      if (p.hw > p.hh) e.y = p.y - 1.5;
+      else e.x = p.x;
+      emit(s, { t: 'snap', id: p.id, who: e.id, bad, boss: true, x0: ex, y0: ey, x1: e.x, y1: e.y });
+      stagger(s, e, 'gate');
+      continue;
+    }
+    const [ex, ey] = [e.x, e.y];
+    aside(s, e, p);
+    emit(s, { t: 'snap', id: p.id, who: e.id, bad, x0: ex, y0: ey, x1: e.x, y1: e.y });
+    if (!bad || e.boss) continue; // un cap que ja està obert, o canviant de fase, només s'aparta
+    // Perd l'atac que preparava, pesi el que pesi
+    e.stun = Math.max(e.stun, 1);
+    const flat = p.hw > p.hh;
+    hurt(s, e, Math.max(1, Math.round(h.atk * s.mods.atkMul * GATE.dmg)), 'reixa', flat ? 0 : Math.sign(p.x - e.x), flat ? Math.sign(p.y - e.y) : 0);
+  }
+}
+
+// Fora de la reixa que puja: cap al costat que li queda més a prop i, si allà no hi cap, cap a l'altre
+function aside(s, b, p) {
+  const flat = p.hw > p.hh;
+  const near = (flat ? b.y - p.y : b.x - p.x) < 0 ? -1 : 1;
+  const at = (k) => (flat ? [b.x, p.y + k * (p.hh + b.r + 1.2)] : [p.x + k * (p.hw + b.r + 1.2), b.y]);
+  const [x, y] = [near, -near].map(at).find(([px, py]) => roomy(s, b, px, py)) || at(near);
+  b.x = Math.max(b.r, Math.min(RW - b.r, x));
+  b.y = Math.max(b.r, Math.min(RH - b.r, y));
+}
+
+// Hi cap aquest cos, aquí? (parets, objectes, forats i els altres cossos). Un rail abaixat no fa nosa
+function roomy(s, b, x, y) {
+  if (x < b.r || x > RW - b.r || y < b.r || y > RH - b.r) return false;
+  if (b !== s.hero && hyp(x - s.hero.x, y - s.hero.y) < b.r + s.hero.r) return false;
+  if (s.enemies.some((o) => o !== b && o.alive && hyp(x - o.x, y - o.y) < b.r + o.r)) return false;
+  if (s.props.some((o) => o !== b && o.alive && !rail(o) && touches(o, x, y, b.r))) return false;
+  return !s.pits.some((o) => inPit(o, x, y, 1.1));
+}
+
+// La sala és neta: totes avall, i ja no tornen a pujar
+function unlock(s) {
+  let any = false;
+  for (const p of s.props) {
+    if (!p.alive || !PROPS[p.type].gate) continue;
+    any = any || p.up;
+    p.up = false;
+    p.held = 0;
+  }
+  if (any) emit(s, { t: 'gates', up: [], open: true });
+}
+
+// En surt una de nova de terra (el Carceller). Si ja n'hi ha massa de les seves, la més vella cau
+function gate(s, x, y, tall) {
+  const type = tall ? 'barrots_dret' : 'barrots';
+  const [hw, hh] = PROPS[type].box;
+  const near = (o) => Math.abs(o.x - x) < hw + (o.hw || o.r) && Math.abs(o.y - y) < hh + (o.hh || o.r);
+  if (s.enemies.some((e) => e.alive && e.boss && near(e))) return null; // no se la clava a ell mateix
+  if (s.props.some((o) => o.alive && PROPS[o.type].solid && near(o)) || s.pits.some((o) => Math.abs(o.x - x) < hw + o.rx && Math.abs(o.y - y) < hh + o.ry)) return null;
+  const mine = s.props.filter((o) => o.alive && o.sown);
+  if (mine.length >= GATE.most) smash(s, mine[0]);
+  const p = addProp(s, type, x, y);
+  p.up = true;
+  p.sown = true;
+  emit(s, { t: 'spring', id: p.id, type, x, y });
+  catches(s, p, 0); // el mal ja el fa el cop que la fa sortir
+  return p;
+}
+
+// La cadena: qui aguanta l'heroi no el deixa anar més enllà de `len`. Dura un llançament, i si el pica o el tomba, el deixa anar
+export const holder = (s) => (s.leash && s.enemies.find((e) => e.id === s.leash.id && e.alive)) || null;
+function chain(s, e, len) {
+  if (s.leash || s.shield > 0) return false; // l'escut també para l'argolla
+  s.leash = { id: e.id, len, pull: true };
+  emit(s, { t: 'chain', id: e.id, x: s.hero.x, y: s.hero.y });
+  return true;
+}
+function unchain(s) {
+  const id = s.leash.id;
+  s.leash = null;
+  emit(s, { t: 'unchain', id, x: s.hero.x, y: s.hero.y });
+}
+// Li dona una estrebada: l'heroi s'hi acosta fins que alguna cosa el para
+function haul(s) {
+  const e = holder(s);
+  const h = s.hero;
+  s.leash.pull = false;
+  if (!e) return;
+  const d = hyp(e.x - h.x, e.y - h.y) || 1;
+  const way = d - e.r - h.r - 12;
+  const [x0, y0] = [h.x, h.y];
+  for (let t = 2; t <= way; t += 2) {
+    const x = x0 + ((e.x - x0) / d) * t;
+    const y = y0 + ((e.y - y0) / d) * t;
+    if (!roomy(s, h, x, y)) break;
+    h.x = x;
+    h.y = y;
+  }
+  s.leash.len = Math.max(s.leash.len, hyp(e.x - h.x, e.y - h.y) + 6);
+  if (h.x !== x0 || h.y !== y0) emit(s, { t: 'haul', id: e.id, x0, y0, x1: h.x, y1: h.y });
+}
+// La cadena és tibant: hi rebota com si fos una paret corba
+function tether(e, len, b) {
+  const dx = b.x - e.x;
+  const dy = b.y - e.y;
+  const d = hyp(dx, dy);
+  if (d <= len) return null;
+  const nx = -dx / d;
+  const ny = -dy / d;
+  b.x = e.x - nx * len;
+  b.y = e.y - ny * len;
+  const vn = b.vx * nx + b.vy * ny;
+  if (vn >= 0) return null;
+  b.vx -= (1 + P.wallRest) * vn * nx;
+  b.vy -= (1 + P.wallRest) * vn * ny;
+  return { v: -vn, nx, ny };
 }
 
 // ---------- El Pont ----------
@@ -1224,8 +1448,14 @@ function stepFlight(s, dt) {
       if (s.mods.wallSpark > 0) zap(s);
       if (s.mods.storm > 0) storm(s);
     }
+    const by = holder(s);
+    const tug = by && tether(by, s.leash.len, h);
+    if (tug && tug.v > CHAIN.v && s.time - (sh.tugAt ?? -9) > CHAIN.gap) {
+      sh.tugAt = s.time;
+      rebound(s, h.x, h.y, tug, 'cadena', by.id);
+    }
     for (const p of s.props) {
-      if (!p.alive) continue;
+      if (!p.alive || rail(p)) continue;
       const d = PROPS[p.type];
       if (d.roll) continue; // les carbasses també es mouen: vegeu `rollers`
       if (d.suit) rewear(s, p);
@@ -1317,7 +1547,7 @@ function stepFlight(s, dt) {
       continue;
     }
     for (const p of s.props) {
-      if (!p.alive) continue;
+      if (!p.alive || rail(p)) continue;
       const d = PROPS[p.type];
       if (d.roll) continue;
       if (d.solid) {
@@ -1483,7 +1713,7 @@ function rollers(s, dt) {
         const w = walls(p, ROLL.rest, s.gaps);
         if (w && w.v > 45) emit(s, { t: 'thud', id: p.id, x: p.x - w.nx * p.r, y: p.y - w.ny * p.r, nx: w.nx, ny: w.ny, v: w.v });
         for (const q of s.props) {
-          if (q === p || !q.alive) continue;
+          if (q === p || !q.alive || rail(q)) continue;
           const o = PROPS[q.type];
           if (o.roll) {
             // Dues carbasses: s'intercanvien la velocitat
@@ -1668,6 +1898,7 @@ function contacts(s, sp) {
         const hot = scalding(e) && e.scald !== s.stats.shots;
         if (hot) e.scald = s.stats.shots;
         hurt(s, e, dmg, 'hero', nx, ny);
+        if (s.leash && s.leash.id === e.id) unchain(s); // un bon cop, i deixa anar la cadena
         if (hot) {
           emit(s, { t: 'scald', id: e.id, x: h.x - nx * h.r, y: h.y - ny * h.r });
           damageHero(s, 1, e.type, e);
@@ -1837,6 +2068,7 @@ function endFlight(s) {
   // Aturat a la mateixa vora, s'hi aguanta: només cau qui hi va volant
   if (over(s.gaps, s.hero.x, s.hero.y)) s.hero.x = s.hero.x < RW / 2 ? EDGE + 0.5 : RW - EDGE - 0.5;
   emit(s, { t: 'land', x: s.hero.x, y: s.hero.y, rebots: sh.rebots, hits: sh.hits, dmg: sh.dmg, kills: sh.kills, through: sh.through });
+  if (s.leash) unchain(s);
   if (!sh.free) {
     orbit(s);
     march(s);
@@ -1847,6 +2079,7 @@ function endFlight(s) {
     s.cleared = true;
     s.phase = 'clear';
     wear(s, 'net');
+    unlock(s);
     if (first) {
       heal(s, s.mods.healClear);
       emit(s, { t: 'clear', kind: s.kind });
@@ -1860,10 +2093,12 @@ function endFlight(s) {
     emit(s, { t: 'extra' });
     return;
   }
-  // Torn dels enemics: primer els perills del terra, després cada atac anunciat
+  // Torn dels enemics: primer canvien les reixes, després els perills del terra i, a l'últim, cada atac anunciat
   s.phase = 'enemy';
   const acts = [];
-  let t = sh.bell && answer(s, sh.bell) ? 0.55 : 0.22;
+  let t = swap(s) ? 0.5 : 0.22;
+  if (s.phase === 'dead') return;
+  if (sh.bell && answer(s, sh.bell)) t = 0.55;
   for (const e of s.enemies) {
     if (e.stun > 0 || !e.intent || !(e.intent.zones || e.intent.act)) continue;
     acts.push({ t, id: e.id });
@@ -1933,6 +2168,7 @@ function stepEnemy(s, dt) {
       s.cleared = true;
       s.phase = 'clear';
       wear(s, 'net');
+      unlock(s);
       heal(s, s.mods.healClear);
       emit(s, { t: 'clear', kind: s.kind });
     } else {
@@ -1946,8 +2182,8 @@ function resolve(s, e) {
   const it = e.intent;
   const h = s.hero;
   const zones = (it.zones || []).map((z) => live(s, e, z));
-  let hit = false;
-  for (const z of zones) if (inZone(z, h.x, h.y)) hit = true;
+  // `walks`: la zona només diu fins on arriba; el cop ve després, allà on s'aturi (vegeu `again`)
+  const hit = !it.walks && zones.some((z) => inZone(z, h.x, h.y));
   if (h.x !== e.x) e.face = h.x > e.x ? 1 : -1;
   emit(s, { t: 'strike', id: e.id, kind: it.kind, hit, zones, x: e.x, y: e.y });
   const ai = aiOf(ENEMIES[e.type].ai);
@@ -1955,10 +2191,21 @@ function resolve(s, e) {
   else if (ai.strike) ai.strike(e, s, api, hit, zones);
   if (hit) damageHero(s, it.dmg || 1, e.type, e);
   const p = suitOf(s);
-  if (p && zones.some((z) => inZone(z, p.x, p.y))) clank(s, p, e);
+  if (p && !it.walks && zones.some((z) => inZone(z, p.x, p.y))) clank(s, p, e);
+}
+
+// Aquest enemic encara no ha acabat: d'aquí a una estona fa un altre atac (el que acaba de posar a `intent`)
+function again(s, e, wait) {
+  const ep = s.ep;
+  const t = ep.t + wait;
+  let i = ep.i;
+  while (i < ep.acts.length && ep.acts[i].t <= t) i++;
+  ep.acts.splice(i, 0, { t, id: e.id });
+  ep.end = Math.max(ep.end, t + 0.2);
 }
 
 function moves(s) {
+  if (s.leash && s.leash.pull) haul(s);
   for (const e of s.enemies) {
     if (!e.alive) continue;
     if (e.stun > 0) {
@@ -1987,6 +2234,7 @@ function moves(s) {
 
 // Atacs més amples a les zones fondes: creixen els cercles, la vora de fora dels anells i el gruix de les franges
 function widen(z, k) {
+  if (z.swing) z.swing *= k;
   if (z.shape === 'circle') z.r *= k;
   else if (z.shape === 'ring') z.r1 *= k;
   else if (z.shape === 'band' && z.hw < 60) z.hw *= k;
@@ -2053,6 +2301,7 @@ function planAll(s) {
     if (e.intent.dmg) e.intent.dmg = Math.max(e.intent.dmg, ENEMIES[e.type].elite || e.trait ? s.hit.big : s.hit.all);
     if (s.hit.wide !== 1) for (const z of e.intent.zones || []) widen(z, s.hit.wide);
     e.open = e.intent.kind === 'open';
+    if (!e.open) for (const p of s.props) if (p.alive && p.held === e.id) smash(s, p);
     const tx = fooled(s, () => s.hero.x); // cap on mira: l'heroi o l'armadura plantada
     if (tx !== e.x) e.face = tx > e.x ? 1 : -1;
   }
@@ -2065,7 +2314,12 @@ export function free(s, e, x, y) {
   if (s.me && hyp(x - s.me.x, y - s.me.y) < e.r + s.me.r + 2) return false;
   for (const o of s.enemies) if (o !== e && o.alive && hyp(x - o.x, y - o.y) < e.r + o.r + 1.5) return false;
   if (e.fly) return true;
-  for (const p of s.props) if (p.alive && touches(p, x, y, e.r + 1)) return false;
+  for (const p of s.props) {
+    if (!p.alive || !touches(p, x, y, e.r + 1)) continue;
+    // Els lleugers no s'aturen mai damunt d'un rail; els pesants el trepitgen sense mirar
+    if (rail(p) && !p.held && (e.boss || e.mass >= P.stunMass)) continue;
+    return false;
+  }
   for (const pit of s.pits) if (inPit(pit, x, y, 1 + (e.r + 2) / Math.min(pit.rx, pit.ry))) return false;
   for (const hz of s.hazards) if (hz.perm && !(hz.hot && e.hot) && hyp(x - hz.x, y - hz.y) < hz.r + e.r * 0.5) return false;
   return true;
@@ -2073,15 +2327,38 @@ export function free(s, e, x, y) {
 
 // Va cap al destí i, si està ocupat, s'atura abans
 function spot(s, e, tx, ty) {
+  const top = reach(s, e, tx, ty);
   for (let k = 1; k > 0.12; k -= 0.11) {
-    const x = e.x + (tx - e.x) * k;
-    const y = e.y + (ty - e.y) * k;
+    const x = e.x + (tx - e.x) * k * top;
+    const y = e.y + (ty - e.y) * k * top;
     if (free(s, e, x, y)) return [x, y];
   }
   return null;
 }
+// Fins on hi pot anar de dret (de 0 a 1): les reixes alçades li tallen el pas, si no vola
+function reach(s, e, tx, ty) {
+  let k = 1;
+  if (!e.fly) for (const p of s.props) if (p.alive && PROPS[p.type].gate && !rail(p)) k = Math.min(k, crosses(e.x, e.y, tx, ty, p, e.r) ?? 1);
+  return k;
+}
+// El primer rail abaixat que trepitjarà anant-hi: { p, x, y, k }, amb el punt on hi queda al damunt; null si no en trepitja cap
+function treads(s, e, tx, ty) {
+  let top = null;
+  for (const p of s.props) {
+    if (!p.alive || !PROPS[p.type].gate || !rail(p) || p.held) continue;
+    const k = crosses(e.x, e.y, tx, ty, p, 3);
+    if (k == null || (top && k >= top.k)) continue;
+    const x = e.x + (tx - e.x) * k;
+    const y = e.y + (ty - e.y) * k;
+    const c = (v, m, r) => Math.max(m - r, Math.min(m + r, v));
+    top = { p, k, x: p.hw > p.hh ? c(x, p.x, p.hw - 3) : p.x, y: p.hw > p.hh ? p.y : c(y, p.y, p.hh - 3) };
+  }
+  return top;
+}
+// On és l'heroi per als enemics: ell o, si l'ha deixat plantada, la seva armadura
+const prey = (s) => fooled(s, () => ({ x: s.hero.x, y: s.hero.y, r: s.hero.r }));
 
-const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, stagger, smash, blow, plough, sprout, prop: dropProp, fall, gap, hole, hung, GAP, RW, RH };
+const api = { rand, randInt, spot, free, mirrorSpot, spawn, damageHero, emit, hazard, heal, mend, burst, kill, lamps, snuff, raise, stagger, smash, blow, plough, sprout, prop: dropProp, fall, gap, hole, hung, chain, again, gate, reach, treads, prey, inZone, GAP, RW, RH };
 // Per on caurà un enemic en acabar l'envestida que anuncia: { side, y }, o null (per pintar-ho i per als bots)
 export const dropping = (s, e) => dropOf(e, s, api);
 
@@ -2124,6 +2401,8 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
   let stopped = false;
   let heat = false; // ha tocat el foc pel camí?
   const kindled = []; // fanals que aquest llançament encendrà pel camí
+  const by = holder(s);
+  let tugged = -9; // quan ha tibat la cadena per últim cop
   const rolls = []; // carbasses que picarà, i cap on aniran
   for (let i = 0; i < 1400; i++) {
     const sp = slow(b, P.decel * s.mods.decel * (inMud(s, b.x, b.y) ? P.mud : 1), P.drag, DT);
@@ -2152,8 +2431,18 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
       bounces++;
       if (w.v > 20) beats++;
     }
+    const tug = by && tether(by, s.leash.len, b);
+    if (tug) {
+      pts.push([b.x, b.y, 1]);
+      if (tug.v > CHAIN.v && (i - tugged) * DT > CHAIN.gap) {
+        pts[pts.length - 1].pop();
+        tugged = i;
+        bounces++;
+        beats++;
+      }
+    }
     for (const q of s.props) {
-      if (!q.alive) continue;
+      if (!q.alive || rail(q)) continue;
       const d = PROPS[q.type];
       if (!d.solid || d.suit) continue;
       if (d.roll && rolls.some((o) => o.id === q.id)) continue; // ja no hi serà
@@ -2197,5 +2486,7 @@ export function preview(s, ang, power, maxLen = 150 + s.mods.aim * 70, maxBounce
     if (hit || len > maxLen || bounces > maxBounces) break;
   }
   pts.push([b.x, b.y]);
-  return { pts, hit, stopped, bounces, beats, rolls };
+  // S'aturaria damunt d'un rail que pujarà?
+  const snap = stopped && !s.cleared && s.props.some((p) => p.alive && PROPS[p.type].gate && !p.up && touches(p, b.x, b.y, b.r * GATE.wide));
+  return { pts, hit, stopped, bounces, beats, rolls, snap };
 }

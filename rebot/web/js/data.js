@@ -187,7 +187,15 @@ export const ENEMIES = {
   cavaller: { name: 'Cavaller de la campana', sprite: 'cavaller', r: 7.5, mass: 2, hp: 42, gold: [3, 4], ai: 'cavaller' },
   cavaller_gros: { name: 'Campaner major', sprite: 'cavaller', scale: 1.42, r: 11, mass: 4, hp: 125, gold: [7, 10], ai: 'cavaller', elite: true },
 
+  // worn: dibuix de quan ja s'ha fos mig cos. holds: el de quan té algú encadenat. hand: on té la mà que aguanta la cadena (davant, amunt)
+  cera: { name: 'Vetlladora', sprite: 'cera', worn: 'cera_fosa', r: 7, mass: 1.6, hp: 34, gold: [2, 3], ai: 'cera', hot: true, glow: '#ffbe6a' },
+  grillo: { name: 'Grilló', sprite: 'grillo', holds: 'grillo_pres', hand: [17, 12.5], r: 7.5, mass: 3.2, hp: 34, gold: [2, 3], ai: 'grillo' },
+  cera_gros: { name: 'Vetlladora major', sprite: 'cera', worn: 'cera_fosa', scale: 1.42, r: 10.5, mass: 4, hp: 125, gold: [7, 10], ai: 'cera', elite: true, hot: true, glow: '#ffbe6a' },
+
   // Caps finals
+  // jail: el Carceller. Porta el davant de ferro (`front`, com els miralls) i les seves reixes l’enxampen a ell també.
+  // A cada fase: arc, l’amplada del ferro; far, fins on corre; key, el que treu la clau (en mig cors)
+  carceller: { name: 'El Carceller', sprite: 'carceller', dazed: 'carceller_pres', r: 13.5, mass: 6, hp: 115, gold: [26, 32], ai: 'carceller', entry: 'fosca', elite: true, sparks: 16, front: 0.12, jail: true, arc: [3, 3.4], far: [76, 100], key: [2, 3], hand: [19, 12], glow: '#ffb35a', phase2: { name: 'El Carceller Sense Presos', sprite: 'carceller2', hand: [24, 15], dazed: 'carceller2_pres', adds: ['grillo', 2] } },
   // stone: pell de pedra. Només rep tot el mal penjat de la vora, on falta la barana
   troll: { name: 'El Troll del Peatge', sprite: 'troll', dazed: 'troll_vora', r: 13.5, mass: 6, hp: 76, gold: [24, 30], ai: 'troll', entry: 'cau', elite: true, sparks: 14, shut: 0.45, stone: true, glow: '#ffc764', phase2: { name: 'El Troll Sense Pont', sprite: 'troll2', dazed: 'troll2_vora', adds: ['titella', 1] } },
   // straw: el cos és de palla. Mentre no li fan saltar el cap amb una carbassa, només rep `shut` del mal
@@ -252,6 +260,12 @@ export const PROPS = {
   esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
   // Carbassa: l'heroi la pica i surt rodolant contra qui trobi (vegeu `rollers` a sim.js). roll: què pesa; wear: xocs que aguanta
   carbassa: { sprite: 'carbassa', worn: 'carbassa_tocada', ball: 'carbassa_bola', r: 7.5, solid: true, roll: 0.9, wear: 3, gold: [1, 3] },
+  // Reixes de la Presó: cada cop que l'heroi s'atura, les alçades baixen i les abaixades pugen (vegeu `swap` a sim.js).
+  // low: dibuix de quan és avall, un rail a terra
+  barrots: { sprite: 'barrots', low: 'barrots_baix', r: 6, solid: true, box: [22, 3], gate: true },
+  barrots_dret: { sprite: 'barrots_dret', low: 'barrots_dret_baix', r: 6, solid: true, box: [3, 22], gate: true },
+  // Una gàbia que deixa caure el Carceller
+  gabia: { sprite: 'gabia', r: 9, solid: true },
   // El foc de la Vetlla: qui el toca s'escalfa i, en aquell llançament, pica més fort (vegeu HEAT a sim.js)
   foc_viu: { sprite: 'foguera', r: 8, solid: true, warm: true, heat: true, bump: 110 },
 };
@@ -315,4 +329,8 @@ export const TIPS = {
   titella: 'La Titella salta d’una marca a l’altra a cada rebot teu',
   cavaller: 'Si fas sonar la campana, tots els altres fan un pas cap a tu',
   troll: 'Fes que el Troll envesteixi cap on falta la barana',
+  reixa: 'Cada cop que t’atures, les reixes canvien: no et quedis damunt d’un rail amb fletxes',
+  cera: 'La Vetlladora es fon tota sola, però pren vida als altres',
+  grillo: 'Si el Grilló t’encadena, pica’l i et deixarà anar',
+  carceller: 'Fes que el Carceller trepitgi un rail: la reixa l’enxamparà',
 };

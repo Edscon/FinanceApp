@@ -27,10 +27,49 @@ function place(R, taken, n, r, o = {}) {
   return out;
 }
 
+// Un mur ocupa una tira: uns quants cercles al llarg
+function strip(type, x, y) {
+  const [hw, hh] = PROPS[type].box;
+  const r = Math.min(hw, hh) + 2;
+  const out = [];
+  for (let k = -Math.max(hw, hh) + r - 2; k <= Math.max(hw, hh) - r + 2.01; k += r) out.push(hw > hh ? { x: x + k, y, r } : { x, y: y + k, r });
+  return out;
+}
+
+// ---------- Reixes (la Presó) ----------
+// Plantilles: [x, y, dempeus?, alçada en començar?]. A cada una n'hi ha d'alçades i d'abaixades, i com que s'intercanvien, cap pas
+// no queda tancat dos llançaments seguits. La sala les pot dur emmirallades i començar al revés; les que no hi caben, se salten.
+// Les sales amb columnes o amb murs porten les seves (`own`, ho torna `LAYOUT`): van d'una columna a l'altra o tapen els passos.
+const GATES = [
+  // Dues fileres: el pas obert canvia de banda
+  [[45, 112, 0, 1], [133, 184, 0, 1], [133, 112, 0, 0], [45, 184, 0, 0]],
+  // Una creu
+  [[89, 98, 1, 1], [40, 138, 0, 0], [138, 138, 0, 1], [89, 176, 1, 0]],
+  // Una cel·la al mig: quan s'obren dos costats, es tanquen els altres dos
+  [[89, 110, 0, 1], [61, 140, 1, 0], [117, 140, 1, 0], [89, 170, 0, 1]],
+  // Un corredor de cel·les
+  [[47, 122, 1, 1], [89, 122, 1, 0], [131, 122, 1, 1], [47, 178, 0, 0], [131, 178, 0, 0]],
+];
+function gates(seed, taken, n, own) {
+  const S = rng(seed * 61 + 29);
+  const flip = S() < 0.5;
+  const other = S() < 0.5;
+  const from = Math.floor(S() * GATES.length);
+  const make = (list, turn) => list.map(([x, y, tall, up]) => ({ type: tall ? 'barrots_dret' : 'barrots', x: Math.round(turn ? RW - x : x), y, up: !!up !== other }));
+  let best = own ? make(own, false).slice(0, n) : [];
+  for (let i = 0; !own && i < GATES.length && best.length < n; i++) {
+    const ok = make(GATES[(from + i) % GATES.length], flip).filter((g) => strip(g.type, g.x, g.y).every((c) => taken.every((t) => hyp(c.x - t.x, c.y - t.y) > c.r + t.r + 5))).slice(0, n);
+    if (ok.length > best.length) best = ok;
+  }
+  for (const g of best) taken.push(...strip(g.type, g.x, g.y));
+  return best;
+}
+
 // ---------- Formes de sala ----------
 // Peces fixes que es posen abans de repartir la resta a l'atzar. Cada forma té unes quantes variants.
 // Sempre queda lliure la part de baix (d'on surt l'heroi) i cap pas fa menys de 36 d'ample.
 // `keep(x, y, r)` reserva un tros de terra (els passos entre murs) perquè no hi caigui cap forat ni cap pedra.
+// Torna les reixes que li escauen, per a la Presó (vegeu `GATES`).
 export const SHAPES = ['oberta', 'columnes', 'illes', 'passadis'];
 const CX = RW / 2;
 const LAYOUT = {
@@ -40,12 +79,15 @@ const LAYOUT = {
     if (v === 0) {
       // Dues fileres
       for (const y of [72, 130, 188]) for (const x of [CX - 38, CX + 38]) put('columna', x, y);
+      return [[CX - 38, 101, 1, 1], [CX + 38, 101, 1, 0], [CX + 38, 159, 1, 1], [CX - 38, 159, 1, 0]];
     } else if (v === 1) {
       // Com el cinc d'un dau
       for (const [x, y] of [[CX - 42, 76], [CX + 42, 76], [CX, 132], [CX - 42, 188], [CX + 42, 188]]) put('columna', x, y);
+      return [[CX, 188, 0, 1], [CX - 42, 132, 1, 0], [CX, 76, 0, 1], [CX + 42, 132, 1, 0]];
     } else {
       // Rotllana
       for (let i = 0; i < 6; i++) put('columna', CX + Math.cos((i * Math.PI) / 3 + Math.PI / 6) * 50, 132 + Math.sin((i * Math.PI) / 3 + Math.PI / 6) * 58);
+      return [[CX - 43, 132, 1, 1], [CX, 108, 0, 0], [CX + 43, 132, 1, 0], [CX, 156, 0, 1]];
     }
   },
   illes(R, put, spots) {
@@ -65,22 +107,26 @@ const LAYOUT = {
         for (const i of [0, 1]) put('mur', k > 0 ? 25 + i * 52 : RW - 25 - i * 52, y);
         keep(k > 0 ? RW - 38 : 38, y, 26);
       }
+      // Enganxades al mur: escanyen el pas, però no el tanquen del tot
+      return [[CX + side * 37, 192, 0, 1], [CX, 152, 1, 0], [CX - side * 37, 112, 0, 1], [CX - side * 30, 62, 1, 0]];
     } else if (v === 1) {
       // Un mur al mig, amb pas pels dos costats
       for (const k of [-1, 1]) {
         put('mur', CX + k * 26, 150);
         keep(CX + k * (CX - 18), 150, 16);
       }
+      return [[CX, 178, 1, 1], [CX, 122, 1, 0], [44, 96, 0, 1], [RW - 44, 96, 0, 0]];
     } else {
       // Dos murs dempeus: tres carrers
       for (const x of [CX - 30, CX + 30]) for (const i of [0, 1]) put('mur_dret', x, 96 + i * 44);
+      return [[CX, 118, 0, 1], [28, 118, 0, 0], [RW - 28, 118, 0, 0], [CX - side * 30, 188, 1, 1]];
     }
   },
 };
 
 // Sala de combat aleatòria. `pool` és la llista d'enemics possibles amb el seu pes; `shape`, la forma de la sala.
 export function combatRoom(seed, o = {}) {
-  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, carbasses = 0, gaps = 0, fixed = [], room = [], drusa = 0, shape = 'oberta', secret = false, altar = false, squad = null } = o;
+  const { pool = [['rata', 1]], count = 4, pits = 0, rocks = 2, crystals = 1, jars = 2, keepTop = false, spikes = 0, lava = 0, rodes = 0, bumpers = 0, carbasses = 0, gaps = 0, reixes = 0, fixed = [], room = [], drusa = 0, shape = 'oberta', secret = false, altar = false, squad = null } = o;
   const R = rng(seed * 13 + 5);
   const taken = [];
   // Espai reservat al centre de dalt (cap final, cofre, botiga...)
@@ -90,7 +136,8 @@ export function combatRoom(seed, o = {}) {
   for (const [x, y] of room) taken.push({ x, y, r: 34 });
   for (const p of fixed) {
     spec.props.push({ ...p });
-    taken.push({ x: p.x, y: p.y, r: PROPS[p.type].r + 10 });
+    if (PROPS[p.type].box) taken.push(...strip(p.type, p.x, p.y).map((c) => ({ ...c, r: c.r + 6 })));
+    else taken.push({ x: p.x, y: p.y, r: PROPS[p.type].r + 10 });
   }
   if (altar) {
     // Altar al mig de la sala: els enemics el guarden i no s'hi pot fer cap ofrena fins que no en queda cap
@@ -98,6 +145,9 @@ export function combatRoom(seed, o = {}) {
     spec.props.push({ type: 'altar', x: RW / 2, y });
     taken.push({ x: RW / 2, y, r: PROPS.altar.r + 9 });
   }
+  // Entre illes, primer van les reixes
+  if (reixes && shape === 'illes') spec.props.push(...gates(seed, taken, reixes));
+  let own = null;
   if (shape !== 'oberta') {
     // Generador propi, perquè la resta de la sala no depengui de la variant que surti
     const S = rng(seed * 29 + 7);
@@ -105,14 +155,12 @@ export function combatRoom(seed, o = {}) {
       const d = PROPS[type];
       spec.props.push({ type, x: Math.round(x), y: Math.round(y) });
       if (!mark) return;
-      if (!d.box) return void taken.push({ x, y, r: d.r });
-      // Un mur ocupa una tira: uns quants cercles al llarg
-      const [hw, hh] = d.box;
-      const r = Math.min(hw, hh) + 2;
-      for (let k = -Math.max(hw, hh) + r - 2; k <= Math.max(hw, hh) - r + 2.01; k += r) taken.push(hw > hh ? { x: x + k, y, r } : { x, y: y + k, r });
+      if (d.box) taken.push(...strip(type, x, y));
+      else taken.push({ x, y, r: d.r });
     };
-    LAYOUT[shape](S, put, (n, r, opt) => place(S, taken, n, r, opt), (x, y, r) => taken.push({ x, y, r }));
+    own = LAYOUT[shape](S, put, (n, r, opt) => place(S, taken, n, r, opt), (x, y, r) => taken.push({ x, y, r }));
   }
+  if (reixes && shape !== 'illes') spec.props.push(...gates(seed, taken, reixes, own));
   if (gaps) {
     // Trossos de barana que falten, una vegada a cada banda, on cap mur no els tapi
     const S = rng(seed * 53 + 17);

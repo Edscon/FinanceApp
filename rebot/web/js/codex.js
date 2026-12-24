@@ -85,6 +85,10 @@ export const BESTIARI = [
       ['cavaller', 'El primer cop de cada tir fa sonar la campana: queda atordit, però tots els altres fan un pas cap a tu.'],
       ['cavaller_gros', 'La campana més grossa: no s’atordeix i, un torn sí i un no, el toc arriba molt més lluny.'],
       ['troll', 'Pell de pedra: els cops gairebé no hi entren. Si envesteix cap on falta la barana, a la vora rep el doble.'],
+      ['grillo', 'Llança l’argolla en línia recta. Si t’enxampa, el tir següent no te’n pots allunyar fins que el piques.'],
+      ['cera', 'Es fon a cada torn i deixa cera, que frena. Un torn crema al voltant i el següent beu vida d’un company.'],
+      ['cera_gros', 'Una espelma enorme: el cercle de foc arriba molt més lluny i beu vida de dos companys alhora.'],
+      ['carceller', 'Davant de ferro: pica’l per darrere. Si trepitja un rail quan puja la reixa, s’hi queda clavat.'],
     ],
   },
   {
@@ -93,7 +97,7 @@ export const BESTIARI = [
   },
 ];
 export const BEAST_IDS = BESTIARI.flatMap((z) => z.list.map((e) => e[0]));
-const BOSSES = ['campana', 'flor', 'forjador', 'mirallera', 'cucut_rei', 'rellotger', 'bessons', 'espantall', 'troll'];
+const BOSSES = ['campana', 'flor', 'forjador', 'mirallera', 'cucut_rei', 'rellotger', 'bessons', 'espantall', 'troll', 'carceller'];
 
 const empty = () => ({ e: {}, r: {} });
 const dexOf = (save) => save.dex || empty();

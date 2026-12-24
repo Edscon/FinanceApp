@@ -78,6 +78,7 @@ let busy = 0; // panells que s'han d'obrir d'aquí a un moment
 let paused = false;
 let blind = false; // les proves llargues avancen sense dibuixar cada fotograma
 let manual = false; // les proves avancen el joc fotograma a fotograma
+const DROP = 0.13; // el que triga una gàbia a arribar a terra, en segons
 const timers = [];
 const log = [];
 // El nombre de zones, amb lletres, per al resum de la victòria
@@ -369,7 +370,7 @@ function enter(kind, test = false, at = null) {
   // Consell sobre la primera cosa nova que hi hagi a la sala
   g.tip = '';
   const champs = s.enemies.filter((e) => e.trait);
-  for (const t of r.tutor ? [] : [...(champs.length ? ['campio'] : []), ...(s.gaps.length ? ['barana'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
+  for (const t of r.tutor ? [] : [...(champs.length ? ['campio'] : []), ...(s.gaps.length ? ['barana'] : []), ...(s.props.some((p) => PROPS[p.type].gate) ? ['reixa'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
     const k = t.replace(/_(vell|gros)$/, '');
     if (!TIPS[k] || (ses.tips[k] || 0) >= 2) continue;
     ses.tips[k] = (ses.tips[k] || 0) + 1;
@@ -703,7 +704,7 @@ function onEvent(ev) {
         if (ev.src === 'hero' && !g.told.stone) FX.num(fx, ev.x, ev.y - r - 18, 'Pell de pedra', PAL.stone, 6.5);
         if (ev.src === 'hero') g.told.stone = true;
       }
-      const col = ev.open ? PAL.gold : ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.src === 'carta' ? '#ffe2a6' : ev.src === 'carbassa' ? '#ffb35a' : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
+      const col = ev.open ? PAL.gold : ev.src === 'boom' || ev.src === 'bomba' || ev.src === 'lava' ? '#ff9a5c' : ev.src === 'spark' || ev.src === 'tro' || ev.src === 'cometa' || ev.src === 'storm' ? PAL.spirit : ev.src === 'eco' ? PAL.pale : ev.src === 'carta' ? '#ffe2a6' : ev.src === 'carbassa' ? '#ffb35a' : ev.src === 'reixa' ? '#cdd6ea' : ev.n >= 8 ? PAL.gold : ev.n >= 4 ? PAL.spiritHot : PAL.bone;
       if (ev.dmg > 0) FX.num(fx, ev.x, ev.y - r - 9, ev.dmg, col, 7.5 + Math.min(ev.n, 10) * 0.45 + (ev.open ? 1.5 : 0));
       break;
     }
@@ -739,7 +740,7 @@ function onEvent(ev) {
         FX.shake(fx, 6);
         freeze = Math.max(freeze, 0.16);
       } else if (ev.t === 'kill') {
-        FX.ghost(fx, d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR * (d.scale || 1) });
+        FX.ghost(fx, d.worn || d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR * (d.scale || 1) });
         FX.splat(fx, ev.x, ev.y, d.elite ? 30 : 18, d.elite ? 150 : 120, null, TAU, INK, 0.6);
         FX.ring(fx, ev.x, ev.y, d.r, d.r + 16, PAL.ember, 0.3, 1.6);
         FX.burst(fx, ev.x, ev.y, d.r * 1.5 + 4, '#ffd9b8', Math.random() * TAU, 0.16);
@@ -752,6 +753,11 @@ function onEvent(ev) {
         FX.ghost(fx, d.sprite, run0 ? g.dashed.x1 : ev.x, (run0 ? g.dashed.y1 : ev.y) + d.r * 0.5, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, from: run0, scale: SPR * (d.scale || 1) });
         FX.dust(fx, ev.px, ev.py, 8, '#6f6b78', 30);
         if (run0) FX.num(fx, Math.max(22, Math.min(RW - 22, ev.x)), ev.y - 18, 'A baix!', PAL.gold, 8);
+      }
+      if (ev.src === 'fosa') {
+        // La Vetlladora s'ha acabat de fondre
+        FX.splat(fx, ev.x, ev.y, 14, 70, null, TAU, '#e6d9b8', 0.7);
+        FX.num(fx, ev.x, ev.y - d.r - 16, 'S’ha fos!', '#ffe2ae', 7.5);
       }
       drop(ev.x, ev.y - 4, ev.gold);
       v.anim.delete(ev.id);
@@ -778,6 +784,15 @@ function onEvent(ev) {
         FX.chips(fx, ev.x, ev.y - 3, 8, '#f3e3b0', 90);
         FX.shake(fx, 2.4);
         drop(ev.x, ev.y - 3, ev.gold);
+        v.anim.delete(ev.id);
+        break;
+      }
+      if (PROPS[ev.type].gate || ev.type === 'gabia') {
+        // Una reixa o una gàbia que rebenta: ferro pertot
+        FX.chips(fx, ev.x, ev.y - 5, 16, PAL.steel, 140);
+        FX.chips(fx, ev.x, ev.y - 3, 6, PAL.rust, 100);
+        FX.dust(fx, ev.x, ev.y, 9, '#8f8b96', 44);
+        FX.shake(fx, 2.6);
         v.anim.delete(ev.id);
         break;
       }
@@ -1206,6 +1221,66 @@ function onEvent(ev) {
         FX.zoneFlash(fx, ev.zones, '#a9a6b2');
         FX.shake(fx, 4);
         a.sqv = 12;
+      } else if (ev.kind === 'blaze') {
+        // La Vetlladora: la flama s'obre en rotllana
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#ffb35a');
+        FX.ring(fx, z.x, z.y, 5, z.r, '#ffe2ae', 0.32, 2);
+        fx.rings[fx.rings.length - 1].light = true;
+        FX.sparks(fx, z.x, z.y - 10, 14, '#ffc46a', 40 + z.r * 2.4);
+        FX.shake(fx, 1.6);
+        a.sqv = 9;
+      } else if (ev.kind === 'sip' || ev.kind === 'hunt') {
+        a.sqv = 8; // el que es veu ve amb `sip` i amb `stride`
+      } else if (ev.kind === 'chain') {
+        // L'argolla surt disparada
+        for (const z of ev.zones) {
+          if (z.spears) continue; // la reixa nova: vegeu `spring`
+          const [x1, y1] = [z.x + Math.cos(z.ang) * z.len, z.y + Math.sin(z.ang) * z.len];
+          FX.streak(fx, z.x, z.y, x1, y1, '#e8eeff', 0.2);
+          for (let k = 12; k < z.len; k += 9) FX.sparks(fx, z.x + Math.cos(z.ang) * k, z.y + Math.sin(z.ang) * k, 1, '#cdd6ea', 40);
+          if (z.stop) {
+            // Ha topat amb una reixa
+            FX.sparks(fx, x1, y1, 12, '#ffe6b0', 130, z.ang + Math.PI, 2.2);
+            if (!g.told.chainStop) FX.num(fx, x1, y1 - 16, 'Aturada', PAL.steel, 6.5);
+            g.told.chainStop = true;
+          }
+        }
+        FX.zoneFlash(fx, ev.zones, '#cdd6ea');
+        FX.shake(fx, 1.6);
+        a.sqv = 9;
+      } else if (ev.kind === 'thrash') {
+        // El Grilló fa voltar la cadena amb tu a l'altre cap
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#cdd6ea');
+        FX.ring(fx, z.x, z.y, z.r * 0.4, z.r, '#e8eeff', 0.26, 1.8);
+        FX.sparks(fx, z.x, z.y, 9, '#ffe6b0', 110);
+        FX.shake(fx, 2);
+        a.sqv = 11;
+      } else if (ev.kind === 'clout') {
+        // El Carceller descarrega la clau
+        const z = ev.zones[0];
+        FX.zoneFlash(fx, ev.zones, '#ffc764');
+        FX.ring(fx, z.x, z.y, 6, z.r, '#ffe6b0', 0.3, 2.6);
+        FX.ring(fx, z.x, z.y, 3, z.r * 0.6, PAL.gold, 0.22, 1.6);
+        FX.dust(fx, z.x, z.y + 3, 16, '#8f8b96', 76);
+        FX.chips(fx, z.x, z.y, 9, '#8b8a93', 130);
+        FX.shake(fx, 5);
+        freeze = Math.max(freeze, 0.04);
+        a.sqv = 14;
+      } else if (ev.kind === 'cages') {
+        // Gàbies que cauen del sostre
+        for (const z of ev.zones) FX.streak(fx, z.x, z.y - 130, z.x, z.y - 8, '#cdd6ea', DROP);
+        later(DROP, () => {
+          for (const z of ev.zones) {
+            FX.chips(g.fx, z.x, z.y - 3, 8, PAL.steel, 120);
+            FX.dust(g.fx, z.x, z.y + 3, 9, '#8f8b96', 56);
+            FX.ring(g.fx, z.x, z.y, 3, z.r, '#e6e1ea', 0.26, 1.6);
+          }
+          FX.shake(g.fx, 4);
+        });
+        FX.zoneFlash(fx, ev.zones, '#a9a6b2');
+        a.sqv = 12;
       } else if (ev.kind === 'hop') {
         const z = ev.zones[0];
         later(0.16, () => {
@@ -1272,7 +1347,8 @@ function onEvent(ev) {
       // De cara al mirall: el cop hi rellisca
       FX.sparks(fx, ev.x, ev.y, 9, '#e8eeff', 140, Math.atan2(ev.ny, ev.nx), 1.6);
       FX.ring(fx, ev.x, ev.y, 2, 11, '#c9d2f0', 0.2, 1.2);
-      if (!g.told.glance) FX.num(fx, ev.x, ev.y - 15, 'Mirall!', '#c9d2f0', 7);
+      const by = s.enemies.find((o) => o.id === ev.id);
+      if (!g.told.glance) FX.num(fx, ev.x, ev.y - 15, by && ENEMIES[by.type].jail ? 'Ferro!' : 'Mirall!', '#c9d2f0', 7);
       g.told.glance = true;
       break;
     }
@@ -1337,7 +1413,7 @@ function onEvent(ev) {
       animOf(v, ev.id).sqv = -14;
       FX.ring(fx, ev.x, ev.y, r, r + 46, PAL.gold, 0.4, 2.4);
       FX.sparks(fx, ev.x, ev.y - r, 22, PAL.gold, 160);
-      FX.num(fx, Math.max(30, Math.min(RW - 30, ev.x)), ev.y - r - 22, { steam: 'Refredat!', gulp: 'Ennuegada!', both: 'Atordits!', head: 'Sense cap!', hang: 'A la vora!', break: 'Trencat!' }[ev.why || 'break'], PAL.gold, 10);
+      FX.num(fx, Math.max(30, Math.min(RW - 30, ev.x)), ev.y - r - (ev.why === 'gate' ? 43 : 22), { steam: 'Refredat!', gulp: 'Ennuegada!', both: 'Atordits!', head: 'Sense cap!', hang: 'A la vora!', gate: 'Clavat!', break: 'Trencat!' }[ev.why || 'break'], PAL.gold, 10);
       FX.shake(fx, 5);
       freeze = Math.max(freeze, 0.14);
       break;
@@ -1374,6 +1450,11 @@ function onEvent(ev) {
       FX.num(fx, ev.x, ev.y - 18, 'Enganxat!', '#dee6f2', 7);
       break;
     case 'rubble':
+      if (ev.type === 'gabia') {
+        // Cau del sostre: la pols i les espurnes, quan toca a terra (vegeu el cop `cages`)
+        animOf(v, ev.id).drop = DROP;
+        break;
+      }
       // Un tros de volta que cau
       FX.dust(fx, ev.x, ev.y, 10, '#8f8b96', 46);
       FX.chips(fx, ev.x, ev.y, 7, '#8f8b96', 90);
@@ -1485,6 +1566,77 @@ function onEvent(ev) {
       });
       break;
     }
+    // ---------- La Presó ----------
+    case 'gates':
+      // Les reixes s'intercanvien: les que pugen fan pols i trontollen; les que baixen, només pols
+      for (const p of s.props) {
+        if (!p.alive || !PROPS[p.type].gate || p.held) continue;
+        const up = ev.up.includes(p.id);
+        const flat = p.hw > p.hh;
+        for (const q of [-0.8, -0.27, 0.27, 0.8]) FX.dust(fx, p.x + (flat ? q * p.hw : 0), p.y + (flat ? 2 : q * p.hh), up ? 2 : 1, '#8f8b96', up ? 28 : 16);
+        if (up) animOf(v, p.id).sqv = 8;
+      }
+      if (ev.up.length) FX.shake(fx, 1.1);
+      break;
+    case 'snap':
+      // La reixa puja amb algú a sobre: l'aparta d'una empenta o, si és un cap, el deixa clavat
+      if (ev.x0 !== ev.x1 || ev.y0 !== ev.y1) tween(v, ev.who, ev.x0, ev.y0, ev.x1, ev.y1, 0.2, ev.boss ? 1.5 : 7);
+      if (!ev.bad) break;
+      FX.sparks(fx, ev.x0, ev.y0, ev.boss ? 26 : 12, '#ffe6b0', ev.boss ? 170 : 120, -Math.PI / 2, 2.4);
+      FX.ring(fx, ev.x0, ev.y0, 3, ev.boss ? 26 : 15, PAL.steel, 0.26, 1.7);
+      if (ev.boss) FX.chips(fx, ev.x0, ev.y0, 12, PAL.steel, 130);
+      break;
+    case 'spring': {
+      // Una reixa nova que surt de terra
+      animOf(v, ev.id).up = 0;
+      const [hw, hh] = PROPS[ev.type].box;
+      for (const q of [-0.8, -0.4, 0, 0.4, 0.8]) {
+        const [x, y] = hw > hh ? [ev.x + q * hw, ev.y] : [ev.x, ev.y + q * hh];
+        FX.dust(fx, x, y, 3, '#8f8b96', 44);
+        FX.chips(fx, x, y, 3, '#6c6b75', 110);
+      }
+      FX.shake(fx, 3);
+      break;
+    }
+    case 'chain':
+      FX.ring(fx, ev.x, ev.y + 3, 15, 4, '#cdd6ea', 0.24, 1.8);
+      FX.sparks(fx, ev.x, ev.y + 2, 11, '#e8eeff', 110);
+      FX.num(fx, ev.x, ev.y - 26, 'Encadenat!', '#cdd6ea', 7.5);
+      FX.shake(fx, 1.8);
+      break;
+    case 'unchain':
+      FX.chips(fx, ev.x, ev.y + 2, 7, PAL.steel, 90);
+      FX.ring(fx, ev.x, ev.y + 2, 4, 12, '#cdd6ea', 0.22, 1.2);
+      break;
+    case 'haul': {
+      // La cadena l'arrossega
+      tween(v, 0, ev.x0, ev.y0, ev.x1, ev.y1, 0.26, 1.5);
+      const n = Math.ceil(Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) / 9);
+      for (let k = 0; k <= n; k++) FX.dust(fx, ev.x0 + ((ev.x1 - ev.x0) * k) / n, ev.y0 + 4 + ((ev.y1 - ev.y0) * k) / n, 2, '#8f8b96', 20);
+      break;
+    }
+    case 'stride': {
+      // El Carceller corre cap a on ets
+      tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.34, 3);
+      const n = Math.ceil(Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) / 16);
+      for (let k = 0; k <= n; k++) later((k / n) * 0.3, () => FX.dust(g.fx, ev.x0 + ((ev.x1 - ev.x0) * k) / n + (k % 2 ? 5 : -5), ev.y0 + 6 + ((ev.y1 - ev.y0) * k) / n, 3, '#8f8b96', 26));
+      later(0.3, () => {
+        FX.shake(g.fx, 2);
+        if (ev.rail) FX.sparks(g.fx, ev.x1, ev.y1 + 4, 9, '#ffe6b0', 80, -Math.PI / 2, 2.6);
+      });
+      break;
+    }
+    case 'sip': {
+      // La Vetlladora pren vida a un company
+      for (let k = 0; k < 4; k++) later(k * 0.05, () => FX.streak(g.fx, ev.x0 + (k - 1.5) * 3, ev.y0 - 6, ev.x1, ev.y1 - 14, '#ffcf8a', 0.22));
+      punch(v, ev.from, 0.6);
+      FX.num(fx, ev.x0, ev.y0 - 18, `−${ev.n}`, PAL.pale, 6.5);
+      later(0.2, () => {
+        FX.ring(g.fx, ev.x1, ev.y1 - 8, 13, 4, '#ffcf8a', 0.24, 1.4);
+        FX.num(g.fx, ev.x1, ev.y1 - 28, `+${ev.n}`, '#ffcf8a', 6.5);
+      });
+      break;
+    }
     case 'toll':
       // Ha travessat la corda: el Troll cobra
       if (ev.n) {
@@ -1512,6 +1664,7 @@ function onEvent(ev) {
         FX.ring(fx, ev.x, ev.y, 6, ev.r, '#a9e6ee', 0.35, 2);
       }
       if (ev.kind === 'bassal') FX.splat(fx, ev.x, ev.y, 7, 40, null, 6.3, '#4d6238');
+      if (ev.kind === 'cera') FX.splat(fx, ev.x, ev.y, 5, 34, null, 6.3, '#e6d9b8');
       break;
     case 'mend':
       animOf(v, ev.id).sqv = 7;

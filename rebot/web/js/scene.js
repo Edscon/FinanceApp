@@ -25,6 +25,7 @@ export const THEMES = {
   mina: { name: 'La Mina', out: '#0a0807', mist: '#d0b48c', accent: '#ff8fe0', peces: { sala: 'mina', porta: 'mina', llum: 'oli', paret: ['vena', 'penjador'], terra: ['pic'], dalt: ['gerra'], roca: 'roca_mina' } },
   hort: { name: 'Hort', out: '#0c0908', mist: '#d8a878', accent: '#ffb45a', peces: { sala: 'hort', porta: 'hort', llum: 'nap', paret: ['dalla', 'forcs', 'canyes'], terra: ['rasclet', 'tardor'], dalt: ['corb'], roca: 'roca_hort' } },
   pont: { name: 'Pont', out: '#070a10', mist: '#8fb4d8', accent: '#ffc764', pilars: [72, 130, 188], peces: { sala: 'pont', porta: 'pont', llum: 'farola', paret: ['peatge', 'bustia', 'rems'], terra: ['carro', 'tardor'], dalt: ['corb'], roca: 'roca_pont', barana: 'barana' } },
+  preso: { name: 'Presó', out: '#07080c', mist: '#8a9cc4', accent: '#ffb35a', peces: { sala: 'preso', porta: 'preso', llum: 'ciris', paret: ['reixeta', 'claus', 'cep'], terra: ['palla', 'comptes', 'grillo'], dalt: [], roca: 'roca_preso' } },
   // El Pou només en té la porta: les sales són trossos dels altres llocs
   pou: { name: 'El Pou', out: '#08070b', mist: '#a68fd8', accent: '#c79bff', peces: { sala: 'cripta', porta: 'pou', llum: 'fred', paret: [], terra: [], dalt: [], roca: 'roca' } },
   fons: { name: 'El fons', out: '#050509', mist: '#8fa6d8', accent: '#8fb4ff', peces: { sala: 'fons', porta: 'fons', llum: 'fred', paret: ['fanals', 'gravat'], terra: ['vidres', 'grillo', 'cera_f'], dalt: [], roca: 'roca' } },

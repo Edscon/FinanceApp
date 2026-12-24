@@ -89,11 +89,12 @@ export const DUNGEONS = [
   },
   {
     // El tercer calabós. Va al final de la llista perquè les partides desades diuen el calabós pel número
-    id: 'vila', name: 'La Vila Buida', to: 'la Vila Buida', theme: 'hort', desc: 'Un poble on ja no hi viu ningú: els horts i el pont.', base: 2, sparks: 0.75, after: 'torre',
+    id: 'vila', name: 'La Vila Buida', to: 'la Vila Buida', theme: 'hort', desc: 'Un poble on ja no hi viu ningú: l’hort, el pont i la presó.', base: 2, sparks: 0.75, after: 'torre',
     zones: [
       { id: 'hort', name: 'Hort', warn: 'Les carbasses rodolen: fes-les servir', to: 'a l’Hort', theme: 'hort', hp: 2, pool: [['porquet', 2.4, 1, 3], ['rata', 1.6, 1], ['cargol', 1.6, 1, 2], ['mandragora', 1.3, 2, 1], ['ratpenat', 1.2, 2, 2], ['espinos', 1.2, 2, 2]], squads: [['porquet', 'mandragora'], ['cargol', 'mandragora', 'porquet'], ['espinos', 'porquet']], elite: 'porquet_gros', boss: 'espantall', bossAt: [RW / 2, 58], adds: 'rata', hit: { all: 1, big: 2, wide: 1.12, pace: 1.25 }, feat: { carbasses: [2, 4], spikes: [0, 1] } },
       // bossFeat: el que hi ha a la sala del cap
       { id: 'pont', name: 'Pont', warn: 'Falten trossos de barana: per allà s’hi cau', to: 'al Pont', theme: 'pont', hp: 2.4, pool: [['titella', 2.2, 1, 3], ['porquet', 1.8, 1, 2], ['rata', 1.6, 1], ['cavaller', 1.3, 2, 1], ['trito', 1.3, 2, 2], ['corda', 1.3, 1, 2]], squads: [['cavaller', 'titella', 'titella'], ['cavaller', 'porquet'], ['porquet', 'titella', 'trito']], elite: 'cavaller_gros', boss: 'troll', bossAt: [RW / 2, 58], bossFeat: { gaps: 2 }, adds: 'titella', hit: { all: 1, big: 2, wide: 1.2, pace: 1.35 }, feat: { gaps: [2, 3], spikes: [0, 1] } },
+      { id: 'preso', name: 'Presó', warn: 'Cada cop que t’atures, les reixes canvien', to: 'a la Presó', theme: 'preso', hp: 2.9, pool: [['grillo', 2, 1, 2], ['rata', 1.8, 1], ['cera', 1.6, 1, 2], ['calavera', 1.3, 1, 2], ['guardia', 1.1, 2, 1], ['ull', 1, 2, 1]], squads: [['guardia', 'cera'], ['guardia', 'cera', 'rata'], ['grillo', 'cera', 'grillo']], elite: 'cera_gros', boss: 'carceller', bossAt: [RW / 2, 58], adds: 'rata', hit: { all: 2, big: 2, wide: 1.2, pace: 1.4 }, feat: { reixes: [3, 5], spikes: [0, 1] } },
     ],
   },
 ];
@@ -265,6 +266,8 @@ const FIXED = {
   forjador: [['bota', 30, 96], ['bota', RW - 30, 96], ['bota', RW / 2, 172]],
   espantall: [['carbassa', 44, 132], ['carbassa', RW - 44, 132], ['carbassa', RW / 2, 186]],
   troll: [],
+  // Reixes: les dels dos costats sempre van canviades, i les del davant i les del darrere també
+  carceller: [['barrots', 46, 124, true], ['barrots', RW - 46, 124, false], ['barrots', 46, 186, false], ['barrots', RW - 46, 186, true]],
 };
 export const DEEP = { name: 'El fons', theme: 'fons', boss: 'apagallums', lamps: [[38, 118], [RW - 38, 118], [RW / 2, 196]] };
 export const hasDeep = (run) => run.level >= DEEP_LEVEL && !!dungeonOf(run).deep;
@@ -627,7 +630,7 @@ export function enterRoom(run, kind, o = {}) {
       // Al fons només hi ha el cap i tres fanals apagats
       spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: 0, keepTop: true });
       for (const [x, y] of DEEP.lamps) spec.props.push({ type: 'fanal', x, y });
-    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelAt(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? (isVigil(run) ? { fixed: FIRE } : zone.bossFeat) : feat), ...(boss && FIXED[zone.boss] ? { fixed: [...FIXED[zone.boss].filter(([, x, y]) => !isVigil(run) || Math.hypot(x - FIRE[0].x, y - FIRE[0].y) > 30).map(([type, x, y]) => ({ type, x, y })), ...(isVigil(run) ? FIRE : [])], room: bossSpots(zone) } : {}) });
+    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelAt(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? (isVigil(run) ? { fixed: FIRE } : zone.bossFeat) : feat), ...(boss && FIXED[zone.boss] ? { fixed: [...FIXED[zone.boss].filter(([, x, y]) => !isVigil(run) || Math.hypot(x - FIRE[0].x, y - FIRE[0].y) > 30).map(([type, x, y, up]) => ({ type, x, y, ...(up == null ? {} : { up }) })), ...(isVigil(run) ? FIRE : [])], room: bossSpots(zone) } : {}) });
     const type = run.deep ? DEEP.boss : boss ? zone.boss : zone.elite;
     const [bx, by] = (boss && !run.deep && zone.bossAt) || [RW / 2, 46];
     spec.enemies.unshift({ type, x: bx, y: by, hp: scaled(type, run, true), boss });
