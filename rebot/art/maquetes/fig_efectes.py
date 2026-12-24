@@ -22,6 +22,25 @@ def toll(aigua):
         [fulla(g, 'f%d' % i, [q(x, y, 0.5), q(x + 1.9 * np.cos(a), y + 1.5 * np.sin(a), 0.9), q(x + 3.8 * np.cos(a), y + 3.0 * np.sin(a), 0.5)], 1.25, col, (-np.sin(a), 0, -np.cos(a)), rev='#4a5a2a', w=0.7) for i, (x, y, a, col) in enumerate(((-10.0, 1.0, 0.6, '#8f8a3a'), (5.0, 6.8, 2.6, '#7a5f2c')))]
     return g
 
+def cera():
+    """La cera que deixa la Vetlladora: gruixuda, amb la vora arrodonida en llengües i un tros de ble que encara crema."""
+    g = T_('preso', 74, 44, 38, 19); rx, rz = 15.0, 12.4 / K; T = np.linspace(0, 2 * np.pi, 110)[:-1]; f = lambda t: 1 + 0.05 * np.sin(2 * t + 0.4) + 0.075 * np.sin(6 * t + 1.1) + 0.04 * np.sin(9 * t + 2); P = lambda k: np.c_[np.cos(T) * rx * f(T) * k, np.sin(T) * rz * f(T) * k]
+    vora_ = lambda V: np.hypot(V[:, 0] / rx, V[:, 2] / rz) / f(np.arctan2(-V[:, 2] / rz, V[:, 0] / rx)); c = ('#d3c4a2', '#9c8460', '#f3ead2')
+    def pell(V, N):
+        d = vora_(V); n = soroll3(V * (0.13, 1, 0.10), 5); o = hexa(c[1]) + (hexa(c[0]) - hexa(c[1])) * np.clip(st(1.08, 0.72, d) + 0.35 * n, 0, 1)[:, None]
+        cl = st(0.10, 0.0, np.abs(d - 0.52 - 0.12 * n)) * 0.7 + st(0.06, 0.0, np.abs(d - 0.30 + 0.10 * n)) * 0.6; return o + (hexa(c[2]) - o) * np.clip(cl, 0, 1)[:, None]
+    g.posa('b', placa(P(1.05), 0.5, (0, -0.3, 0), PLA, r=0.3), '#7d6238', w=0.9, res=0.24, emet=0.12); g.posa('a', placa(P(1.0), 0.9, (0, 0.15, 0), PLA, r=0.5), c[0], w=0, res=0.2, brill=0.5, emet=0.2, pell=pell)
+    # una segona capa, més petita, de quan se'n va tornar a vessar a sobre
+    f2 = lambda t: 1 + 0.10 * np.sin(5 * t + 0.6) + 0.06 * np.sin(3 * t + 2.2) + 0.04 * np.sin(8 * t); Q = np.c_[np.cos(T) * 8.6 * f2(T), np.sin(T) * 7.0 / K * f2(T)]
+    def pell2(V, N):
+        d = np.hypot((V[:, 0] + 3.4) / 8.6, (V[:, 2] + 2.0) / (7.0 / K)); return hexa('#c2a676') + (hexa('#f1e6c9') - hexa('#c2a676')) * np.clip(st(1.12, 0.55, d) + 0.3 * soroll3(V * (0.2, 1, 0.15), 8), 0, 1)[:, None]
+    g.posa('a2', placa(Q, 0.9, (-3.4, 0.95, -2.0), PLA, r=0.45), '#ece0c0', w=0.65, res=0.18, brill=0.7, emet=0.2, pell=pell2)
+    g.posa('g1', comu(ovoide(q(7.4, 4.6, 0.6), (2.5, 0.8, 2.6)), pla(q(0, 0, 0.5), (0, -1, 0))), c[2], w=0.55, res=0.14, brill=0.8, emet=0.15)
+    for i, (x, y, r_) in enumerate(((17.4, 3.0, 1.0), (-17.0, 5.4, 0.8), (-13.6, -10.0, 1.1))): g.posa('d%d' % i, ovoide(q(x, y, 0.15), (r_, 0.5, r_ * 1.15)), c[0], w=0.7, res=0.12, brill=0.8)
+    t = q(-4.4, -0.6, 1.8); g.posa('ble', tubm(corba([t, t + A(0.2, 0.9, 0), t + A(0.75, 1.7, 0.1)], pas=6), 0.30, 7), '#2a201c', w=0.6, res=0.09)
+    u = t + A(0.8, 1.7, 0.2); g.posa('fl', placa([(-0.75, 0.2), (-0.9, 1.0), (-0.35, 2.0), (0.15, 3.5), (0.45, 2.1), (0.95, 1.2), (0.7, 0.2), (0, -0.2)], 0.12, u, r=0.03, suau=True), '#ff9a34', w=0.7, emet=1, res=0.08, ombra=0); g.posa('fi', placa([(-0.35, 0.3), (-0.3, 1.1), (0.08, 2.0), (0.4, 1.1), (0.3, 0.3)], 0.12, u + A(0, 0.05, 0.2), r=0.03, suau=True), '#ffe7a6', w=0, emet=1, res=0.08, ombra=0); g.glow(u + A(0, 1.2, 0), 5.2, '#ffb052', 0.42)
+    return g
+
 def teranyina():
     """Fils que surten del mig i voltes que hi pengen."""
     g = T_('cripta', 73, 46, 42, 21); R = g.rg; n = 10; A_ = np.linspace(0, 2 * np.pi, n + 1)[:-1] + R.uniform(-0.13, 0.13, n); L = R.uniform(14.4, 17.6, n); p = lambda i, r: q(np.cos(A_[i % n]) * r * L[i % n] / 15, np.sin(A_[i % n]) * r * 0.88 * L[i % n] / 15, 0.5 + 1.1 * np.sin(np.pi * min(r / 15, 1)))
@@ -50,6 +69,6 @@ def orbe():
 ROIG, BLAU_ = ('#e23a1c', '#ff8a2a', '#ffe08a'), ('#1f78d6', '#45d6f6', '#ecffff')
 def fes(v):
     if v[:3] == 'foc': return foc(int(v[-1]), BLAU_ if 'blau' in v else ROIG, None)
-    return {'llot': lambda: toll(False), 'aigua': lambda: toll(True), 'teranyina': teranyina, 'orbe': orbe}[v]()
+    return {'llot': lambda: toll(False), 'aigua': lambda: toll(True), 'cera': cera, 'teranyina': teranyina, 'orbe': orbe}[v]()
 
-NOMS = {'toll_llot': 'llot', 'toll_aigua': 'aigua', 'teranyina': 'teranyina', 'foc1': 'foc1', 'foc2': 'foc2', 'foc3': 'foc3', 'focblau1': 'focblau1', 'focblau2': 'focblau2', 'focblau3': 'focblau3', 'orbe': 'orbe'}
+NOMS = {'toll_llot': 'llot', 'toll_aigua': 'aigua', 'toll_cera': 'cera', 'teranyina': 'teranyina', 'foc1': 'foc1', 'foc2': 'foc2', 'foc3': 'foc3', 'focblau1': 'focblau1', 'focblau2': 'focblau2', 'focblau3': 'focblau3', 'orbe': 'orbe'}

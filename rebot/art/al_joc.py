@@ -60,7 +60,7 @@ GRUPS = [
     ('gran', 17, 86, HEROIS),
     ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
     ('fin', 8, 82, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **de('barana_'), **peces('lava')}),
-    ('fin', 10, 86, {**peces('toll_llot', 'toll_aigua', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),
+    ('fin', 10, 86, {**peces('toll_llot', 'toll_aigua', 'toll_cera', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),
     ('inici', 7, 80, peces(*[f'inici_{n}' for n in 'fons cripta torre vetlla pou mina vila'.split()])),
     ('fin', 12, 86, peces('inici_fanal')),
 ]
