@@ -4,6 +4,6 @@
     <style name="Joc" parent="Base">
         <item name="android:windowBackground">@color/fons</item>
         <item name="android:windowSplashScreenBackground">@color/fons</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_heroi</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/inici_heroi</item>
     </style>
 </resources>

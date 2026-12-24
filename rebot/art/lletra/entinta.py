@@ -18,7 +18,7 @@ import uharfbuzz as hb
 
 LLETRES = (' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]_abcdefghijklmnopqrstuvwxyz{|}~¡«·»¿ªº°'
            'ÀÁÂÇÈÉÊÍÏÑÒÓÔÚÜàáâçèéêíïñòóôúü×÷–—‘’“”•…›‹−€')
-P = dict(versions=3, punta=7.0, ma=9.0, pel=4.0, gra=1.8, pes=0.0, vpes=3.0, gir=0.9, salt=5.0, sec=0.0, tol=1.3, llavor=7, escala=1.0, asc=0, desc=0, espai=1.0)   # en mil·lèsimes de la lletra
+P = dict(versions=3, punta=7.0, ma=9.0, pel=4.0, gra=1.8, pes=0.0, vpes=3.0, gir=0.9, salt=5.0, sec=0.0, tol=1.3, llavor=7, escala=1.0, asc=0, desc=0, espai=1.0, punt=0.0)   # en mil·lèsimes de la lletra
 
 
 def soroll(h, w, lx, ly, R):
@@ -30,6 +30,17 @@ def soroll(h, w, lx, ly, R):
 def taca(ft, ch, k, marge, sota, ample, baix):
     """La lletra pintada en gran: matriu 0..1 amb l'origen a (marge, sota)."""
     im = Image.new('L', (ample + 2 * marge, sota + baix)); ImageDraw.Draw(im).text((marge, sota), ch, font=ft, fill=255, anchor='ls'); return np.asarray(im, float) / 255
+
+
+def separa(M, minim):
+    """Els punts i els accents que gairebé toquen la lletra s'aixequen, perquè el traç gruixut no els hi enganxi."""
+    L, n = nd.label(M > 0.5)
+    if n < 2 or minim <= 0: return M
+    C = sorted(range(1, n + 1), key=lambda i: -np.nonzero(L == i)[0].max()); out = np.where(L == C[0], M, 0.0)
+    for i in C[1:]:
+        a = L == i; cols = np.nonzero(a.any(0) & (out > 0.5).any(0))[0]; dalt = [(np.nonzero(out[:, c] > 0.5)[0].min() - np.nonzero(a[:, c])[0].max()) for c in cols]
+        d = int(round(max(0, minim - min(dalt)))) if dalt and min(dalt) > 0 else 0; r = np.where(a, M, 0.0); out = np.maximum(out, np.vstack([r[d:], np.zeros((d, r.shape[1]))]) if d else r)
+    return out
 
 
 def contorns(F, k, marge, sota, tol, minim):
@@ -73,7 +84,7 @@ def entinta(base, sortida, nom, estil='Regular', css=400, **o):
     noms = {c: 'u%04X' % ord(c) for c in chars}
     for c in chars:
         g0 = cm[ord(c)]; adv = int(round(src['hmtx'][g0][0] * es * (p['espai'] if c == ' ' else 1))); w = int(max(adv, 200 * u) * k)
-        M = taca(ft, c, k, marge, sota, w + int(q(260)), int(q(450))); ple = M.max() > 0.5
+        M = separa(taca(ft, c, k, marge, sota, w + int(q(260)), int(q(450))), q(p['punt']) if c.isalpha() else 0); ple = M.max() > 0.5
         if ple: Sd = nd.distance_transform_edt(M > 0.5) - nd.distance_transform_edt(M <= 0.5)
         for v in range(V if ple and c.isalnum() else 1):
             n = noms[c] + ('' if v == 0 else '.%d' % (v + 1)); ordre.append(n); pen = TTGlyphPen(None)

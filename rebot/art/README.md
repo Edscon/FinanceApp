@@ -4,7 +4,7 @@ Cada personatge i cada objecte es fa en tres passos, com ho faria un dibuixant q
 
 1. **Maqueta** (`maquetes/`). Un fitxer `fig_*.py` explica qui és, què vol i què fa amb les mans, i el modela en volum: cos, roba que cau de debò, eines, llums pròpies. `maq.py` té les formes, `peces.py` les parts que es repeteixen (mans que agafen, botes, cadenes, flames, cristalls, cranis) i `mira.py` la càmera, la llum pintada i la detecció de les línies.
 2. **Tinta** (`tinta/`). `volum.js` agafa el pintat i les línies i els repassa amb el pinzell de `ploma.js`: contorn gruixut, plecs prims, repassades i pèls de pinzell sec.
-3. **Imatge**. `exporta.cjs` la desa transparent, amb el punt on toca a terra.
+3. **Imatge**. `exporta.cjs` la desa transparent, amb el punt on toca a terra. `al_joc.py` retalla cada dibuix, el posa a la mida del joc i el desa a `web/assets/art`; `icones.py` ajunta totes les icones en una sola imatge.
 
 ```sh
 python3 -m venv ~/venv && ~/venv/bin/pip install -r maquetes/requirements.txt
@@ -13,5 +13,18 @@ node tinta/exporta.cjs /tmp/fin 14 0.8 rata calavera         # imatges transpare
 python3 tinta/full.py /tmp/full.png /tmp/fin 2 15 '#8b857d' rata,calavera
 python3 maquetes/corre.py llista                             # tots els dibuixos que es poden demanar
 ```
+
+Per portar-los al joc, cada mena té la seva carpeta dins de `sortida/` (que no va al repositori: són centenars de megues que es poden tornar a fer):
+
+```sh
+node tinta/exporta.cjs sortida/fin 14 0.8 rata mur porta_cripta     # enemics, caps, objectes i peces de sala
+node tinta/exporta.cjs sortida/fin 14 1.15 ic_pedra                 # icones: la línia més gruixuda, perquè es llegeixin en petit
+node tinta/exporta.cjs sortida/gran 20 0.8 fanaler                  # els herois, que a la pantalla d'inici es veuen grossos
+node tinta/exporta.cjs sortida/inici 7 0.9 inici_fons               # l'escena de la pantalla d'inici
+python3 -I al_joc.py                                                # → web/assets/art i web/js/taula-art.js
+python3 -I icones.py                                                # → web/assets/art/icones.webp i web/js/taula-icones.js
+```
+
+La icona de l'aplicació surt de la maqueta `icona_heroi` i la fa `icona.py`. Com de gros es veu cada personatge es decideix a `al_joc.py`. La lletra del joc es fa a part, amb `lletra/fes.sh`.
 
 Unitats: x cap a la dreta, y cap amunt amb el terra a 0, z cap a qui mira. Tot és disseny propi.

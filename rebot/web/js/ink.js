@@ -28,7 +28,7 @@ export function noise1(x, seed) {
 }
 
 // Corba de Catmull-Rom. Un punt [x, y, 1] és una cantonada viva.
-export function curve(P, closed = true, step = 0.8) {
+function curve(P, closed = true, step = 0.8) {
   const n = P.length;
   if (n < 2) return P.map((p) => [p[0], p[1]]);
   const sharp = [];
@@ -85,30 +85,19 @@ export function curve(P, closed = true, step = 0.8) {
   return out;
 }
 
-// Punts de control d'una el·lipse una mica irregular
-export function oval(cx, cy, rx, ry, seed = 1, irregular = 0.05, n = 10) {
-  const P = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const k = 1 + noise1(i * 1.7, seed) * irregular;
-    P.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
-  }
-  return P;
-}
-
-export function trace(ctx, pts, closed = true) {
+function trace(ctx, pts, closed = true) {
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   if (closed) ctx.closePath();
 }
 
-// El pinzell de debò (ploma.js) s'endolla aquí en carregar-se: així tot el joc dibuixa amb la mateixa mà
+// El pinzell de les il·lustracions (art/tinta/ploma.js) s'endolla aquí en carregar-se. Dins del joc no hi és: aquí es dibuixa amb la línia senzilla
 let pinzell = null;
 export const setPinzell = (p) => { pinzell = p; };
 
 // Traç de tinta: gruix variable, tremolor i una segona passada fina (aspecte d'esbós).
-export function ink(ctx, pts, o = {}) {
+function ink(ctx, pts, o = {}) {
   if (pinzell) return pinzell.ink(ctx, pts, o);
   const { w = 1, color = INK, seed = 1, closed = true, taper = !closed, amp = 0.13, passes = 2, alpha = 1 } = o;
   const n = pts.length;
@@ -173,7 +162,7 @@ function bounds(pts) {
 }
 
 // Farcit pintat: color base, ombra suau, llum i pinzellades seques.
-export function paint(ctx, pts, o = {}) {
+function paint(ctx, pts, o = {}) {
   if (pinzell) return pinzell.paint(ctx, pts, o);
   const { fill = '#8d877e', shade = 0.42, light = 0.16, seed = 1 } = o;
   const b = bounds(pts);
@@ -230,12 +219,6 @@ export function shape(ctx, P, o = {}) {
   return pts;
 }
 
-// Línia solta (bigotis, esquerdes, ratlles)
-export function stroke(ctx, P, o = {}) {
-  const pts = o.raw ? P : curve(P, false, o.step || 0.8);
-  ink(ctx, pts, { w: o.w || 0.7, seed: o.seed || 1, closed: false, color: o.color || INK, amp: o.amp, passes: o.passes || 1, taper: o.taper !== false, alpha: o.alpha });
-}
-
 // Halo de llum additiu
 export function glow(ctx, x, y, r, color, alpha = 1) {
   ctx.save();
@@ -272,22 +255,4 @@ export function withAlpha(hex, a) {
   const v = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
   const n = parseInt(v, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
-}
-
-// Ull brillant: nucli clar + halo
-export function ember(ctx, x, y, r, color, o = {}) {
-  const { slit = 1, tilt = 0, hot = '#fff3d6', halo = 3.2 } = o;
-  glow(ctx, x, y, r * halo * 0.8, color, 0.55);
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, r, r * slit, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = hot;
-  ctx.beginPath();
-  ctx.ellipse(-r * 0.15, -r * slit * 0.15, r * 0.5, r * slit * 0.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
 }

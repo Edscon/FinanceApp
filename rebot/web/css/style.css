@@ -503,8 +503,11 @@ button {
   font-size: calc(var(--u) * 11.5 * var(--t, 1));
   font-weight: 500;
   color: var(--apagat);
+  flex-wrap: wrap;
 }
 .dades .cors { display: flex; }
+.dades > span { white-space: nowrap; }
+.dades > span:empty { display: none; }
 /* Nivell propi de l'heroi i barra d'experiència */
 .nivell { display: flex; align-items: center; gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 1); font-size: calc(var(--u) * 11 * var(--t, 1)); color: var(--apagat); }
 .nivell b { flex: none; font-weight: 600; font-size: calc(var(--u) * 12 * var(--t, 1)); color: var(--or); }
@@ -568,7 +571,7 @@ button {
 .carta.millora {
   gap: calc(var(--u) * 11);
   min-height: calc(var(--u) * 56);
-  padding: calc(var(--u) * 7) calc(var(--u) * 12) calc(var(--u) * 8) calc(var(--u) * 11);
+  padding: calc(var(--u) * 9) calc(var(--u) * 12) calc(var(--u) * 9) calc(var(--u) * 11);
 }
 .carta.millora.ple { cursor: default; }
 .carta.millora .nom { display: flex; align-items: center; font-size: calc(var(--u) * 21 * var(--t, 1)); }
@@ -616,7 +619,7 @@ button {
 .carta.fitxa {
   gap: calc(var(--u) * 11);
   min-height: calc(var(--u) * 60);
-  padding: calc(var(--u) * 7) calc(var(--u) * 12) calc(var(--u) * 8) calc(var(--u) * 10);
+  padding: calc(var(--u) * 11) calc(var(--u) * 12) calc(var(--u) * 11) calc(var(--u) * 10);
   text-align: left;
 }
 div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }

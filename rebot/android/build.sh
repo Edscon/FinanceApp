@@ -48,7 +48,7 @@ rm -f "$APK.idsig"
 # 6. Comprovacions
 "$T/apksigner" verify --min-sdk-version $MIN "$APK"
 "$T/zipalign" -c -p 4 "$APK"
-unzip -v "$APK" resources.arsc | grep -q Stored || { echo "resources.arsc ha quedat comprimit"; exit 1; }
+[[ $(unzip -v "$APK" resources.arsc) == *Stored* ]] || { echo "resources.arsc ha quedat comprimit"; exit 1; }
 echo "fet: android/$APK ($(du -h "$APK" | cut -f1))"
 
 # 7. Paquet per a la botiga (AAB). Va sense signar: la clau definitiva és de qui publica

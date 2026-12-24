@@ -67,9 +67,11 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguiment de Rebot</title>
 <meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
 <style>
+  /* La mateixa lletra que el joc */
+  @font-face { font-family: 'Rebot Tinta'; src: url('lletra/RebotTinta.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Rebot Text'; font-weight: 400 500; src: url('lletra/RebotText-500.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Rebot Text'; font-weight: 600 700; src: url('lletra/RebotText-700.woff2') format('woff2'); font-display: swap; }
   :root {
     /* Una sola columna de lectura sobre fons de tinta; l'estat de cada fase es veu al número i a l'etiqueta. */
     color-scheme: dark;
@@ -81,8 +83,8 @@ const html = `<!DOCTYPE html>
     --brasa: #ff6a3d;
     --esperit: #62eaff;
     --or: #f4bb45;
-    --titol: 'Grenze Gotisch', 'Barlow Semi Condensed', system-ui, sans-serif;
-    --cos: 'Barlow Semi Condensed', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --titol: 'Rebot Tinta', 'Rebot Text', system-ui, sans-serif;
+    --cos: 'Rebot Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   * { box-sizing: border-box; }
   html { background: var(--fons); }
@@ -188,4 +190,7 @@ const html = `<!DOCTYPE html>
 </html>
 `;
 fs.writeFileSync(path.join(dir, 'index.html'), html);
+const lletra = path.join(dir, 'lletra');
+fs.mkdirSync(lletra, { recursive: true });
+for (const f of ['RebotTinta', 'RebotText-500', 'RebotText-700']) fs.copyFileSync(path.join(__dirname, '..', 'web', 'assets', 'fonts', `${f}.woff2`), path.join(lletra, `${f}.woff2`));
 console.log(`seguiment/index.html · pla ${fetes}/${total} · versió ${d.versio}`);

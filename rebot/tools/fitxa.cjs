@@ -16,6 +16,7 @@ const base = process.env.REBOT_URL || 'http://127.0.0.1:8765/';
     async ({ what, S, cols }) => {
       const A = await import('/js/art.js');
       const { HEROES } = await import('/js/data.js');
+      const { carrega } = await import('/js/imatges.js');
       const ids = Object.keys(HEROES);
       const C = cols || (what === 'herois' || what === 'retrats' ? ids.length : what.split(',').length);
       const cv = document.createElement('canvas');
@@ -27,6 +28,7 @@ const base = process.env.REBOT_URL || 'http://127.0.0.1:8765/';
         c.fillRect(0, 0, cv.width, cv.height);
       };
       if (what === 'retrats') {
+        await carrega(ids.flatMap(A.imatgesRetrat));
         const { w, h } = A.PORTRAIT;
         cv.width = (w * S + 16) * C + 16;
         cv.height = (h * S + 16) * Math.ceil(ids.length / C) + 16;
@@ -35,11 +37,12 @@ const base = process.env.REBOT_URL || 'http://127.0.0.1:8765/';
           c.save();
           c.translate(16 + (i % C) * (w * S + 16), 16 + Math.floor(i / C) * (h * S + 16));
           c.scale(S, S);
-          A.portrait(c, id, 11);
+          A.portrait(c, id);
           c.restore();
         });
       } else {
         const names = what === 'herois' ? [...ids.map((id) => HEROES[id].sprite), ...ids.map((id) => HEROES[id].ball)] : what.split(',');
+        await carrega(names.map((n) => A.SPRITES[n].img));
         const cw = Math.max(...names.map((n) => A.SPRITES[n].box[2])) * S + 20;
         const ch = Math.max(...names.map((n) => A.SPRITES[n].box[3])) * S + 20;
         cv.width = cw * C;
@@ -51,7 +54,7 @@ const base = process.env.REBOT_URL || 'http://127.0.0.1:8765/';
           c.translate((i % C) * cw + 10 + (cw - 20 - bw * S) / 2, Math.floor(i / C) * ch + 10 + (ch - 20 - bh * S));
           c.scale(S, S);
           c.translate(-bx, -by);
-          A.SPRITES[n].draw(c, 11);
+          A.SPRITES[n].draw(c);
           c.restore();
         });
       }

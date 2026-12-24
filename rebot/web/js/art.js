@@ -1,8 +1,8 @@
 // art.js — personatges i objectes: els dibuixos es carreguen com a imatges (imatges.js) i aquí es posen a la mida de la
 // pantalla, es tenyeixen i es col·loquen. Tots miren a la dreta i tenen l'origen (0,0) al punt on toquen a terra.
-import { INK, shape, stroke, ember, glow, oval, rng, withAlpha } from './ink.js';
+import { INK, shape, glow, withAlpha } from './ink.js';
 import { TAULA } from './taula-art.js';
-import { imatge, hiEs, quanArribi, caixa, posa } from './imatges.js';
+import { imatge, hiEs, caixa, posa } from './imatges.js';
 
 export const PAL = {
   ink: INK,
@@ -206,4 +206,4 @@ export function portrait(c, id) {
   c.restore();
 }
 
-export { INK, shape, stroke, ember, glow, oval, rng, withAlpha, quanArribi };
+export { INK, withAlpha };

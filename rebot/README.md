@@ -4,18 +4,19 @@ Roguelike de fona i rebots per a Android. Llances l'heroi arrossegant el dit, re
 
 ## Estil visual
 
-Dibuix a tinta fet a mà, fosc i adult: línia negra que canvia de gruix, colors apagats, ombres de tall net i un sol toc de llum a cada figura. No és pixel art. Tots els personatges, objectes i sales es dibuixen per codi amb el pinzell de `web/js/ploma.js`, sense cap pack d'imatges.
+Còmic fosc a tinta i pintura: contorn negre i gruixut, colors treballats, ombra pintada i una llum pròpia a cada figura. No és pixel art. Cada personatge, objecte, sala i icona es modela primer en volum i després es passa a tinta (vegeu `art/README.md`); el joc fa servir les imatges que en surten. No hi ha cap pack d'imatges ni cap dibuix d'altres.
 
 ## Estructura
 
 | Carpeta | Què hi ha |
 |---|---|
 | `web/` | El joc: HTML, CSS i mòduls JavaScript sense empaquetar |
-| `web/js/ploma.js` | El pinzell: línia de tinta, masses de color, ombres i llums |
-| `web/js/figures.js`, `bestiari.js`, `feres.js`, `caps.js` | Els dibuixos: herois, enemics i caps finals |
-| `web/js/ink.js`, `gravat.js`, `pintura.js` | Primitives antigues i textures que encara fan servir objectes, icones i sales |
-| `web/js/art.js` | Personatges i objectes, i el retrat il·lustrat de cada heroi |
-| `web/js/scene.js` | Terra i parets de les sales, temes de cada zona |
+| `art/` | D'on surt tot el dibuix: les maquetes, la tinta i els scripts que passen el resultat al joc |
+| `web/assets/art/` | Les imatges acabades (WebP). Les fan `art/al_joc.py` i `art/icones.py`: no es toquen a mà |
+| `web/js/imatges.js`, `taula-art.js`, `taula-icones.js` | Càrrega de les imatges, i quant fa cadascuna i on hi té els peus |
+| `web/js/art.js` | Personatges i objectes a la mida de la pantalla, amb gir, tint i contorn, i el retrat de cada heroi |
+| `web/js/scene.js` | Munta la sala: terra, parets, portes i llums de cada zona |
+| `web/js/ink.js` | Línia de tinta per als marcs, els halos i els avisos de terra |
 | `web/js/sim.js` | Simulació del combat: físiques, torns i mal. Sense DOM, es pot executar amb Node |
 | `web/js/ai.js`, `data.js`, `rooms.js` | Comportament dels enemics i caps finals, fitxes (enemics, objectes, perills) i generació de sales |
 | `web/js/run.js`, `relics.js` | Estructura de la partida (calabossos, zones, portes, recompenses) i relíquies. També sense DOM |
@@ -24,7 +25,7 @@ Dibuix a tinta fet a mà, fosc i adult: línia negra que canvia de gruix, colors
 | `web/js/cofres.js` | Vidres, cofres, missions del dia i regal diari (només dades i regles) |
 | `web/js/inici.js`, `panells.js` | La pantalla d'inici: l'escena amb l'heroi, i els apartats de mapes, cofres, missions, regal i rècords |
 | `web/js/mestria.js` | Mestria: els tres reptes de cada heroi, el recompte durant la partida i la variant de l'habilitat que obren |
-| `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones |
+| `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones (totes en una sola imatge) |
 | `web/js/audio.js`, `sons.js` | So i música sintetitzats amb WebAudio (cap fitxer d'àudio) i quin so toca a cada cosa que passa |
 | `web/js/ui.js` | Els botons de la pantalla d'inici, herois, millores, còdex i ajustos, i els panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
 | `web/js/main.js` | Bucle principal, tacte i connexió entre totes les peces |
@@ -59,7 +60,7 @@ node tools/icones.cjs icones.png corona,eco,tempesta      # full amb les icones 
 El joc s'obre a la pantalla d'inici. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
 Per provar la progressió: `?espurnes=500`, `?vidres=40`, `?cofres=3,1,1` (fusta, ferro i or), `?dia=20000` (fixa el dia de les missions i del regal), `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?mestria=feta` (o `?mestria=9,20,3`: avenç dels tres reptes de l'heroi triat), `?variant=1` (juga amb la variant), `?millores=max`, `?calabos=torre` (el calabós) i `?dificultat=2` (0 Normal, 1 Difícil, 2 Infern, 3 Abisme; es poden combinar amb els anteriors).
-`web/icontest.html` ensenya totes les icones, `web/spritetest.html` tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
+`web/spritetest.html` ensenya tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
 
 ## Aplicació Android
 
@@ -68,7 +69,7 @@ android/build.sh                # → android/dist/rebot-<versió>.apk (el prime
 android/build.sh botiga         # a més, el paquet per a Google Play (.aab), sense signar
 node tools/apk-prova.cjs                                                          # obre el joc de dins l'APK en un navegador de mida mòbil
 node tools/robustesa.cjs                                                          # què passa si falta un fitxer, falla un fotograma o l'aplicació s'amaga
-node tools/icona.cjs                                                              # torna a dibuixar la icona amb l'art del joc
+python3 -I art/icona.py                                                           # torna a fer la icona amb l'art del joc (vegeu art/README.md)
 ```
 
 L'aplicació (`android/src/.../MainActivity.java`) és un WebView a pantalla completa. Els fitxers de `web/` van dins l'APK i se serveixen des d'una adreça interna (`https://rebot.joc/`), sense xarxa: així els mòduls, el desat i el so funcionen igual que al navegador. El botó «enrere» crida `window.rebotBack()`.
@@ -88,7 +89,7 @@ La dificultat puja per quatre camins. La **vida** dels enemics surt de la zona i
 
 En afinar els herois, l'atac gairebé no canvia quantes partides es guanyen: el que pesa és el control (atordir, estirar, aturar-se on es vol) i els cors. Val la pena començar per aquí.
 
-Cada zona té els seus enemics, i cadascun fa una sola cosa que s'anuncia a terra abans de fer-la. La majoria ataquen (zones de color brasa); uns quants ajuden els altres i es dibuixen amb un altre color perquè no es confonguin: el Guardià cobreix amb l'escut els enemics del seu cercle (blau acer, reben la meitat de mal) i el Braser cura els del seu (verd). El Taüt deixa anar rates fins que el trenques, el Mosquit vigila un cercle ample i se't tira a sobre si hi acabes a dins, el Tritó escup un ventall de tres línies i el Caliu deixa foc allà d'on surt. Per afegir un enemic cal la fitxa a `ENEMIES` (`web/js/data.js`), el comportament a `web/js/ai.js`, el dibuix a `web/js/art.js` i posar-lo a la llista de la seva zona (`ZONES`, a `web/js/run.js`: pes, sala a partir de la qual surt i màxim per sala). A les proves, `?enemics=rata,guardia:1&n=5` omple la sala només amb aquests enemics (el número de després dels dos punts és el màxim).
+Cada zona té els seus enemics, i cadascun fa una sola cosa que s'anuncia a terra abans de fer-la. La majoria ataquen (zones de color brasa); uns quants ajuden els altres i es dibuixen amb un altre color perquè no es confonguin: el Guardià cobreix amb l'escut els enemics del seu cercle (blau acer, reben la meitat de mal) i el Braser cura els del seu (verd). El Taüt deixa anar rates fins que el trenques, el Mosquit vigila un cercle ample i se't tira a sobre si hi acabes a dins, el Tritó escup un ventall de tres línies i el Caliu deixa foc allà d'on surt. Per afegir un enemic cal la fitxa a `ENEMIES` (`web/js/data.js`), el comportament a `web/js/ai.js`, el dibuix (una maqueta a `art/maquetes` i la seva mida a `art/al_joc.py`) i posar-lo a la llista de la seva zona (`ZONES`, a `web/js/run.js`: pes, sala a partir de la qual surt i màxim per sala). A les proves, `?enemics=rata,guardia:1&n=5` omple la sala només amb aquests enemics (el número de després dels dos punts és el màxim).
 
 Tres enemics **preparen el terreny** en lloc de picar: l'Enterramorts (Cripta) fuig i torna a aixecar l'últim que ha caigut, a mitja vida i sense or (`s.graves`, a `web/js/sim.js`; els que cauen en un forat no hi compten); l'Aranya (Pantà) posa teranyines que aturen l'heroi en sec i es trenquen, i la punteria ja ho ensenya; i el Follet (Brasa) encén el terra allà on t'has aturat. A més, el Guardià es posa entre l'heroi i el company que més val la pena de protegir (`cover()` a `web/js/ai.js`). Aquests enemics surten sobretot en **grups pensats** (`squads` a cada zona, a `web/js/run.js`): el primer va al davant i els altres, darrere. En surt un a sis de cada deu sales de combat, mai a la primera de la zona. I com més avall, més de pressa s'acosten (`hit.pace` a cada zona).
 
@@ -100,7 +101,7 @@ A més del combat normal, el dur i l'elit, hi ha tres **portes amb risc** (`KIND
 
 Per comprovar que cap porta és sempre la bona, el bot de partides pot preferir-ne o evitar-ne un tipus: `PORTES=+repte node tools/partida.mjs 50 0.6` (o `PORTES=-altar,maleida`), i `ALTAR=mai` (o `petit`, `gros`) li fixa què fa a l'altar.
 
-Les **relíquies** són a `web/js/relics.js`: cada una suma (`add`) o multiplica (`mul`) valors de `BASE_MODS`, que la simulació llegeix a `s.mods`. Hi ha quatre rareses (l'última, la llegendària, gairebé només surt amb sort) i les **maleïdes** (`curse`), que donen un avantatge fort amb un preu: surten de tant en tant i la sala maleïda en posa sempre una a la tria (`rewardOf()` amb `curse`). Els **conjunts** (`SETS`) agrupen relíquies: amb dues peces del mateix conjunt s'activa un avantatge i amb tres, un altre. `computeMods()` els suma, `setGain()` diu què s'activaria en agafar una relíquia (la targeta ho ensenya abans de triar) i `setState()` fa el resum que surt a la llista de relíquies. La botiga ven dues relíquies a la vista i una **a cegues** (`RULES.blind` i `blindRelic()`, a `web/js/run.js`), que es destapa en pagar-la. Agafar una relíquia que ja es porta la puja a **nivell 2** (`LEVEL2`; es desa amb un `+` al final de l'identificador), i quan dues que lliguen són de nivell 2 es **fonen** (`FUSIONS`, `gain()`): la fusió compta com les dues peces per als conjunts i per al còdex. `RULES.levelUp` diu cada quant una oferta inclou pujar-ne una, i la parella d'una que ja es porta surt més sovint. Per afegir una relíquia cal la fitxa a `RELICS`, la icona a `web/js/icons.js` i, si porta un efecte nou, el valor a `BASE_MODS` i el seu ús a `web/js/sim.js`; `tools/proves.mjs` comprova que no hi falti res.
+Les **relíquies** són a `web/js/relics.js`: cada una suma (`add`) o multiplica (`mul`) valors de `BASE_MODS`, que la simulació llegeix a `s.mods`. Hi ha quatre rareses (l'última, la llegendària, gairebé només surt amb sort) i les **maleïdes** (`curse`), que donen un avantatge fort amb un preu: surten de tant en tant i la sala maleïda en posa sempre una a la tria (`rewardOf()` amb `curse`). Els **conjunts** (`SETS`) agrupen relíquies: amb dues peces del mateix conjunt s'activa un avantatge i amb tres, un altre. `computeMods()` els suma, `setGain()` diu què s'activaria en agafar una relíquia (la targeta ho ensenya abans de triar) i `setState()` fa el resum que surt a la llista de relíquies. La botiga ven dues relíquies a la vista i una **a cegues** (`RULES.blind` i `blindRelic()`, a `web/js/run.js`), que es destapa en pagar-la. Agafar una relíquia que ja es porta la puja a **nivell 2** (`LEVEL2`; es desa amb un `+` al final de l'identificador), i quan dues que lliguen són de nivell 2 es **fonen** (`FUSIONS`, `gain()`): la fusió compta com les dues peces per als conjunts i per al còdex. `RULES.levelUp` diu cada quant una oferta inclou pujar-ne una, i la parella d'una que ja es porta surt més sovint. Per afegir una relíquia cal la fitxa a `RELICS`, la icona (`ic_<nom>` a `art/maquetes/fig_icones*.py`, i tornar a passar `art/icones.py`) i, si porta un efecte nou, el valor a `BASE_MODS` i el seu ús a `web/js/sim.js`; `tools/proves.mjs` comprova que no hi falti res.
 
 Per mesurar què fa una relíquia, el bot pot començar la partida amb les que es diguin: `RELIQUIES=eco,tempesta node tools/partida.mjs 50 0.6`.
 
@@ -134,7 +135,7 @@ Els **idiomes** (`web/js/i18n.js`) són tres: català, castellà i anglès. El t
 
 L'**accessibilitat** (`web/js/acces.js`) té tres ajustos: mida del text (normal, gran i molt gran), colors per a daltònics (avisos en ambre i blau, amb el ratllat més marcat, i punts a les rareses) i menys moviment. Per provar-los: `?text=2&daltonic=1&calma=1`.
 
-Hi ha sis herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura) i Pescallunes (estira els enemics cap a ell). Per afegir-ne un cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, la forma de bola i el retrat a `web/js/art.js`; `tools/proves.mjs` comprova que no hi falti res.
+Hi ha sis herois, cadascun amb una habilitat que es fa tocant la pantalla en ple vol: Fanaler (clavada), Guilla (gir), Arna (aleteig), Roc (terratrèmol), Cremallot (deixa flames que esclaten quan s'atura) i Pescallunes (estira els enemics cap a ell). Per afegir-ne un cal la fitxa a `web/js/data.js`, l'habilitat a `skill()` de `web/js/sim.js` i el dibuix, dret i fet una bola, a `art/maquetes`; `tools/proves.mjs` comprova que no hi falti res.
 
 Cada heroi té un nivell propi, de l'1 al 10, que es paga amb **vidres** (`PRICE` a `web/js/herois.js`). Els vidres no tenen res a veure amb les espurnes de les millores: en deixen els enemics d'elit i els campions (un cada un), els caps (quatre), els cofres, les missions i el regal del dia. Els **cofres** (fusta, ferro i or) es guanyen vencent caps, partides i missions, i el d'or porta una relíquia per començar la partida següent. No es pot comprar res amb diners. Els nivells donen atac, un cor, tres rangs de la seva habilitat i dos avantatges propis. Les millores del campament són a part i valen per a tots els herois.
 

@@ -5,8 +5,8 @@ from mira import Figura, hexa, st
 CAPA, CAPA2, REV, ABR, ABR2, CAL, BOT, VERM, VERM2, FE, OR, CUIR, NEG, LL, LL2 = '#625c78', '#464159', '#231f30', '#7a6250', '#594638', '#3d3949', '#553a2b', '#bf3a33', '#7f2428', '#5d626f', '#c0934a', '#4b3227', '#0c0a10', '#3fd2f2', '#e4fcff'
 CYAN = ('#1fb4dc', '#7fe6fa', '#f2feff')
 
-def fes(v=0):
-    g = Figura(gir=-27, cap=8, U=52, y0=47); drap = lambda c1, c2, s, k=0.42: lambda V, N: hexa(c1) + (hexa(c2) - hexa(c1)) * st(0.05, 0.4, soroll3(V * k, s))[:, None]
+def fes(v=0):  # v=1: de prop, per a la icona de l'aplicació (sense perxa i amb el fanal arran de cara)
+    g = Figura(gir=-20, cap=5, U=44, y0=40, alt=42, px=40) if v else Figura(gir=-27, cap=8, U=52, y0=47); drap = lambda c1, c2, s, k=0.42: lambda V, N: hexa(c1) + (hexa(c2) - hexa(c1)) * st(0.05, 0.4, soroll3(V * k, s))[:, None]
     # botes i cames: un pas endavant, el pes al darrere
     for s, (p, a, hp) in ((-1, (A(-3.3, 0, -1.6), -30, A(-2.0, 9.4, -0.3))), (1, (A(3.4, 0, 2.6), 16, A(2.0, 9.4, 0.4)))):
         t = bota(g, 'bo%d' % s, p, a, BOT, 1.5, 2.6); g.posa('ca%d' % s, con(hp, t, 1.9, 1.5), CAL, w=0.9, res=0.13); u = hp - t; u /= np.linalg.norm(u); g.posa('gi%d' % s, torn([(0, -0.9), (2.0, -0.9), (2.35, 0.7), (2.1, 1.0), (0, 0.9)], t, base(u, (0, 0, 1))), '#6b4a36', w=0.85, res=0.11)
@@ -39,8 +39,10 @@ def fes(v=0):
     for i, (P, am) in enumerate((([(-3.8, 21.4, 0.4), (-8.2, 23.2, -1.2), (-12.4, 21.4, -2.2), (-16.6, 23.8, -3.0), (-20.0, 22.4, -3.4)], 1.7), ([(-3.4, 20.6, 1.2), (-7.0, 20.2, -0.2), (-10.8, 17.8, -0.8), (-14.6, 18.4, -1.4)], 1.35))):
         C = corba(P, pas=10); n = len(C); t = np.linspace(0, 1, n); u = np.linspace(-1, 1, 13); W = am * np.interp(t, [0, 0.2, 1], [0.55, 0.95, 1.2]); G = np.stack([C + np.stack([0.25 * np.sin(t * 9 + i) * k * W, k * W, 0.55 * k * W * np.cos(t * 7 + i)], 1) for k in u], 0); g.posa('cua%d' % i, graella(esparraca(fina(G, 2), 0.22, 4, 2 + i)), VERM, rev=VERM2, w=0.95, plec=0.36, pell=drap(VERM, VERM2, 9 + i, 0.5))
     # el fanal, alçat perquè s'hi vegi
-    sh, co, m = A(5.6, 18.6, 0.8), A(10.2, 15.6, 4.0), A(12.8, 20.4, 8.0); k = 1.28; o = m - A(0, 6.75 * k, 0) + A(0.1, 0, 0.1); Tl = rot((0, 1, 0), 10) @ rot((0, 0, 1), 2); q = llanterna(g, 'lla', o, Tl, k, FE, CYAN, f=1.5, posts=4, w=0.95, ansa=False); g.posa('ner', tubm(corba([q(-2.35, 2.5, 0), q(-2.55, 4.4, 0), q(-1.5, 6.2, 0), q(0, 6.75, 0), q(1.5, 6.2, 0), q(2.55, 4.4, 0), q(2.35, 2.5, 0)], pas=8), 0.3, 8), FE, w=0.7, brill=0.4); g.glow(q(0, -0.4, 0), 13.0, LL, 0.30); g.fanal(q(0, 0, 4), LL, 0.9, 15.0)
+    sh, co, m = A(5.6, 18.6, 0.8), *((A(10.4, 15.6, 4.8), A(8.0, 23.4, 11.0)) if v else (A(10.2, 15.6, 4.0), A(12.8, 20.4, 8.0))); k = 1.45 if v else 1.28; o = m - A(0, 6.75 * k, 0) + A(0.1, 0, 0.1); Tl = rot((0, 1, 0), 10) @ rot((0, 0, 1), 2); q = llanterna(g, 'lla', o, Tl, k, FE, CYAN, f=1.5, posts=4, w=0.95, ansa=False); g.posa('ner', tubm(corba([q(-2.35, 2.5, 0), q(-2.55, 4.4, 0), q(-1.5, 6.2, 0), q(0, 6.75, 0), q(1.5, 6.2, 0), q(2.55, 4.4, 0), q(2.35, 2.5, 0)], pas=8), 0.3, 8), FE, w=0.7, brill=0.4); g.glow(q(0, -0.4, 0), 13.0, LL, 0.30); g.fanal(q(0, 0, 4), LL, 0.9, 15.0)
     wr = puny(g, 'm1', q(0, 6.75, 0), Tl @ A(1, 0, 0), m - co, CUIR, 0.42, 1.18, w=0.85, ma=-1); u = wr - co; u /= np.linalg.norm(u); man = lambda n, a, b, c_: g.posa(n, treu(U(con(a, b, 2.2, 1.9), con(b, c_, 1.85, 2.1), k=0.9), con(b + (c_ - b) * 0.6, c_ + (c_ - b) * 0.9, 1.2, 2.0)), ABR, w=1.0, res=0.13, rev=REV, pell=drap(ABR, ABR2, 12)); man('b1', sh, co, wr - u * 0.4)
+    if v:  # vidre fosc al darrere de la flama, perquè la braça no s'hi vegi a través
+        B = g.R.T; g.posa('llavid', caixa(q(0, -0.2, 0) + B @ A(0, 0, -2.6 * k), (2.0 * k, 2.5 * k, 0.1), 0.05, B), '#0d4557', w=0, emet=1, ombra=0); return g
     # la perxa d'encendre
     sh, co, m = A(-5.4, 18.4, 0.6), A(-9.8, 13.0, 2.6), A(-11.4, 14.6, 7.2); d = A(-0.09, 1, -0.04); d /= np.linalg.norm(d); b = m - d * 14.2; C = corba([b, m, m + d * 12, m + d * 19.6, m + d * 22.2 + A(-1.5, 0, 0.2), m + d * 21.6 + A(-3.3, 0, 0.3), m + d * 19.6 + A(-3.4, 0, 0.3)], pas=9); g.posa('perx', tubm(C, np.interp(np.linspace(0, 1, len(C)), [0, 0.6, 1], [0.58, 0.52, 0.34]), 10), '#6a4a34', w=0.95, pell=lambda V, N: hexa('#6a4a34') + (hexa('#8a6446') - hexa('#6a4a34')) * st(0, 0.4, soroll3(V * A(2, 0.25, 2), 4))[:, None])
     for y in (17.2, -13.2): g.posa('pf%d' % y, torn([(0, -0.6), (0.85, -0.6), (0.85, 0.6), (0, 0.6)], m + d * y, base(d, (0, 0, 1))), OR, w=0.6, brill=0.5, res=0.09)
@@ -48,5 +50,5 @@ def fes(v=0):
     wr = puny(g, 'm2', m, d, m - co, CUIR, 0.56, 1.18, w=0.85); u = wr - co; u /= np.linalg.norm(u); man('b2', sh, co, wr - u * 0.4)
     return g
 
-NOMS = {'fanaler': 0}
+NOMS = {'fanaler': 0, 'icona_heroi': 1}
 if __name__ == '__main__': fes().fes('fanaler')
