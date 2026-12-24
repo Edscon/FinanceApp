@@ -220,6 +220,9 @@ const rankOf = (h) => {
   return (h.rank > 0 && R && R[Math.min(h.rank, R.length) - 1]) || {};
 };
 
+// Quantes vegades pot fer l'habilitat en un llançament
+export const usesOf = (h) => (h.alt && HEROES[h.type].alt.uses) || rankOf(h).uses || 1;
+
 export function brake(s) {
   const h = s.hero;
   if (s.phase !== 'flight' || h.braking) return false;
@@ -326,7 +329,7 @@ export function skill(s, tx, ty) {
     }
   }
   s.shot.uses = (s.shot.uses || 0) + 1;
-  s.shot.used = s.shot.uses >= ((alt && alt.uses) || k.uses || 1);
+  s.shot.used = s.shot.uses >= usesOf(h);
   emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx), r: kind === 'estrebada' ? k.pullR || HEROES[h.type].pullR : 0, alt: !!alt, n, out });
   const power = h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep);
   if (kind === 'terratremol') burst(s, h.x, h.y, k.quakeR || HEROES[h.type].quakeR || 38, Math.max(1, Math.round(power * (k.quake || HEROES[h.type].quake || 1) * (alt ? alt.quake : 1))), 'roc', k.stun);

@@ -3,7 +3,7 @@
 // Ús: node tools/partida.mjs [partides] [habilitat 0..1] [llavor] [heroi] [nivell de l'heroi 1..10] [variant]
 //   `variant` al final fa jugar l'heroi amb la variant de la seva habilitat.
 //   habilitat 1 = tria sempre el millor llançament; 0.3 = jugador que encerta poc.
-import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, revive, pay, brake } from '../web/js/sim.js';
+import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, usesOf, revive, pay, brake } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
 import { RELICS } from '../web/js/relics.js';
 import { ENEMIES, PROPS } from '../web/js/data.js';
@@ -21,13 +21,15 @@ export function rng(seed) {
   };
 }
 
-// Fa un llançament sencer; `m.tap` és el moment (en segons) en què toca per fer l'habilitat de l'heroi
+// Fa un llançament sencer; `m.taps` són els tocs per fer l'habilitat de l'heroi: { t: segons des del llançament, x, y }
 export function fire(s, m) {
   launch(s, m.ang, m.p);
-  if (m.tap > 0) {
-    let n = Math.round(m.tap / DT);
-    while (s.phase === 'flight' && n-- > 0) step(s, DT);
-    if (s.phase === 'flight') useSkill(s, m.tx, m.ty);
+  let at = 0;
+  for (const tap of m.taps || []) {
+    for (let n = Math.round((tap.t - at) / DT); s.phase === 'flight' && n > 0; n--) step(s, DT);
+    if (s.phase !== 'flight') break;
+    useSkill(s, tap.x, tap.y);
+    at = tap.t;
   }
   settle(s);
 }
@@ -46,9 +48,9 @@ export function shoot(s, R, skill, steady = false) {
   const all = [];
   const wobble = steady ? 0.06 - 0.05 * skill : (1 - skill) * 0.16;
   const slip = steady ? 0.1 : (1 - skill) * 0.25;
-  const shaky = (m) => ({ ...m, ang: m.ang + (R() - 0.5) * wobble, tap: m.tap ? Math.max(0.05, m.tap + (R() - 0.5) * slip) : 0 });
+  const shaky = (m) => ({ ...m, ang: m.ang + (R() - 0.5) * wobble, taps: m.taps.map((tap) => ({ ...tap, t: Math.max(0.05, tap.t + (R() - 0.5) * slip) })) });
   for (let i = 0; i < tries; i++) {
-    const m = { ang: R() * Math.PI * 2, p: 0.45 + R() * 0.55, tap: 0, tx: 0, ty: 0 };
+    const m = { ang: R() * Math.PI * 2, p: 0.45 + R() * 0.55, taps: [] };
     // Si a la sala hi ha fanals o contrapesos, un de cada tres intents hi apunta de dret, com faria qui els vol tocar
     const lamps = s.props.filter((p) => p.alive && (PROPS[p.type].lamp || (PROPS[p.type].weight && !p.down)));
     if (lamps.length && i % 3 === 0) {
@@ -56,10 +58,12 @@ export function shoot(s, R, skill, steady = false) {
       m.ang = Math.atan2(l.y - s.hero.y, l.x - s.hero.x) + (R() - 0.5) * 0.12;
       m.p = 0.3 + R() * 0.5;
     } else if (i % 2 && s.enemies.length) {
-      const e = s.enemies[Math.floor(R() * s.enemies.length)];
-      m.tap = 0.15 + R() * 1.6;
-      m.tx = e.x;
-      m.ty = e.y;
+      // Un toc cada vegada que l'heroi pot fer l'habilitat en aquest llançament
+      for (let t = 0, k = usesOf(s.hero); k > 0; k--) {
+        const e = s.enemies[Math.floor(R() * s.enemies.length)];
+        t += t ? 0.15 + R() * 0.8 : 0.15 + R() * 1.6;
+        m.taps.push({ t, x: e.x, y: e.y });
+      }
     }
     const c = clone(s);
     fire(c, m);
@@ -276,7 +280,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     let m = door();
     // Si des d'on és no hi ha cap porta a tir (murs, forats), es mou per la sala neta i ho torna a provar, com faria un jugador
     for (let k = 0; !m && k < 8 && s.phase !== 'exit'; k++) {
-      fire(s, { ang: R() * Math.PI * 2, p: 0.5 + R() * 0.5, tap: 0 });
+      fire(s, { ang: R() * Math.PI * 2, p: 0.5 + R() * 0.5 });
       if (s.phase !== 'exit') m = door();
     }
     if (s.phase === 'exit') {
