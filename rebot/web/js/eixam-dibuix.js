@@ -10,7 +10,7 @@ import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
 import * as FX from './fx.js';
 import { HEROES } from './data.js';
-import { FOES, FANALS, PREMIS } from './eixam-dades.js';
+import { FOES, FANALS, PREMIS, FETS } from './eixam-dades.js';
 import { R, SLOTS } from './eixam.js';
 import { COSES, LLOCS, SOLAR, barri, solarDe, amaga, hash } from './eixam-camp.js';
 import * as PZ from './pinzell.js';
@@ -361,6 +361,22 @@ function arrelAvis(ctx, x, y, r, k) {
   ctx.fill();
 }
 
+// D'aquí s'aixecarà algú: la terra s'esquerda i en surt una claror freda. No fa mal, i per això no és vermell.
+function tombaAvis(ctx, x, y, r, k) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, r * (0.55 + 0.45 * k), r * 0.5 * (0.55 + 0.45 * k), 0, 0, TAU);
+  ctx.fillStyle = `rgba(6,5,10,${0.25 + 0.4 * k})`;
+  ctx.fill();
+  for (let i = 0; i < 5; i++) {
+    const an = (i / 5) * TAU + x * 0.7;
+    PZ.esquerda(ctx, x + Math.cos(an) * 2, y + Math.sin(an) * 1.2, an, r * (0.7 + 0.7 * k), 1.1, 0.25 + 0.6 * k, i * 3 + x);
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  lluir(ctx, x, y - 2, r * (1.3 + 1.3 * k), '#9fe8d0', 0.2 + 0.45 * k);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
 function anellAvis(ctx, x, y, a, b, k, time) {
   ctx.beginPath();
   ctx.arc(x, y, b, 0, TAU);
@@ -700,7 +716,21 @@ function perills(E) {
   for (const m of s.marks) {
     if (m.t <= 0) continue;
     if (m.k === 'arrel') arrelAvis(ctx, m.x, m.y, m.r, m.t / m.T);
+    else if (m.k === 'tomba') tombaAvis(ctx, m.x, m.y, m.r, m.t / m.T);
     else avis(ctx, m.x, m.y, m.r, m.t / m.T, time);
+  }
+  const fa = s.fets.ara;
+  if (fa && fa.id === 'setge' && fa.avis != null) {
+    // El rotllo que es tancarà: per on sortiran
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.lineDashOffset = -time * 10;
+    ctx.strokeStyle = withAlpha(ACC.warn.hot, 0.35 + 0.5 * clamp(1 - fa.avis / 2.4, 0, 1));
+    ctx.lineWidth = 1.4 * ACC.warn.edge;
+    ctx.beginPath();
+    ctx.arc(s.hero.x, s.hero.y, Math.min(s.view[0], s.view[1]) + 6, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
   }
   for (const e of s.foes) {
     if (e.dead) continue;
@@ -754,15 +784,26 @@ function enemic(E, e) {
   // La Flor, tancada, és un capoll; el cargol sense closca en té un altre dibuix; el Forjador és roent o no
   const segon = d.roent ? e.roent : e.boss && e.two;
   const base = e.shut > 0 ? `${d.sprite}2_tancada` : segon ? `${d.sprite}2` : d.nu && !e.shell ? d.nu : d.sprite;
-  const nom = alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? d.fora : postura(base, '_a')) : base;
-  const neix = Math.min(1, (E.s.t - e.born) * 4);
+  // La garsa té dues postures: volant i posada a terra
+  const garsa = d.ai === 'garsa';
+  const posada = garsa && e.st === 'posa';
+  const nom = garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? d.fora : postura(base, '_a')) : base;
+  // Els que surten de terra (una emboscada, el toc de difunts) pugen a poc a poc
+  const neix = Math.min(1, (E.s.t - e.born) * 4) * (e.neix > 0 ? clamp(1 - e.neix / 0.7, 0.1, 1) : 1);
   let sx = 1;
   let sy = neix;
   let lean = 0;
   let y = e.y;
   const mou = hyp(e.vx, e.vy) > 3 && e.st !== 'avis';
-  if (d.fly) y -= 9 + Math.sin(time * 7 + e.ph) * 2.2;
-  else if (d.salta) {
+  if (d.fly && !posada) {
+    y -= 9 + Math.sin(time * 7 + e.ph) * 2.2;
+    if (garsa && !ACC.calm) {
+      // Bat les ales
+      const b = Math.sin(time * 15 + e.ph);
+      sy *= 1 + 0.05 * b;
+      sx *= 1 - 0.035 * b;
+    }
+  } else if (d.salta) {
     // A bots: s'estira en l'aire i s'aixafa quan cau
     const b = e.bot || 0;
     y -= b * 9;
@@ -834,7 +875,14 @@ function enemic(E, e) {
     drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx, sy, lean, tint: encesa ? '#fff1d0' : '#7f9fb8', tintA: encesa || 0.42 });
     return;
   }
-  const q = fosc(nom, E.res, e.boss ? 0 : ombrat(E, e.x, e.y));
+  if (d.boti) {
+    // Porta or: es veu encara que voli per on no hi ha llum
+    ctx.globalCompositeOperation = 'lighter';
+    lluir(ctx, e.x, y - 10, (posada ? 24 : 18) + (ACC.calm ? 0 : Math.sin(time * 5 + e.ph) * 2), PAL.gold, posada ? 0.42 : 0.3);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  const q = fosc(nom, E.res, e.boss || d.boti ? 0 : ombrat(E, e.x, e.y));
   const kx = (e.face < 0 ? -1 : 1) * esc * sx * S;
   const ky = esc * sy * S;
   ctx.setTransform(kx, 0, -lean * ky, ky, (e.x - cam.x) * S + E.ox, (y - cam.y) * S + E.oy);
@@ -990,6 +1038,18 @@ function recollible(E, p) {
   const pop = Math.min(1, p.t * 5);
   const y = p.y - 5 - Math.abs(Math.sin(E.time * 2.8 + p.x)) * 2.4 - Math.max(0, 1 - p.t * 3) * 10;
   if (p.k === 'cofre') {
+    if (p.fet) {
+      // El que ha caigut del cel: una columna de llum, perquè es vegi de lluny
+      const g = ctx.createLinearGradient(0, p.y - 130, 0, p.y);
+      g.addColorStop(0, 'rgba(255,217,138,0)');
+      g.addColorStop(1, `rgba(255,217,138,${0.3 + (ACC.calm ? 0 : 0.08 * Math.sin(E.time * 3.4))})`);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = g;
+      ctx.fillRect(p.x - 5, p.y - 130, 10, 130);
+      lluir(ctx, p.x, p.y - 7, 30, PAL.gold, 0.4);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
     drawSprite(ctx, 'cofre_or', p.x, p.y, { res: E.res, scale: 1.15 * pop });
     return;
   }
@@ -1070,6 +1130,9 @@ function llumetes(E) {
     const bat = ACC.calm ? 1 : Math.sin(time * 26 + f) > 0 ? 1 : 0;
     const im = cuca(t, bat, Math.round((m * S) / 6) * 6);
     const y = g.y - 2 + (ACC.calm ? 0 : Math.sin(time * 3.2 + f) * 1.3);
+    // Les del riu s'apaguen: quan els queda poc, fan pampallugues
+    const apaga = g.riu && !g.on && g.life < 3;
+    if (apaga) ctx.globalAlpha = ACC.calm ? 0.5 : 0.3 + 0.7 * Math.abs(Math.sin(time * 9 + f));
     if (g.on) {
       // Vola cap a l'heroi, de cap
       ctx.save();
@@ -1078,6 +1141,7 @@ function llumetes(E) {
       ctx.drawImage(im, -m / 2, -m / 2, m, m);
       ctx.restore();
     } else ctx.drawImage(im, g.x - m / 2, y - m * 0.41, m, m);
+    if (apaga) ctx.globalAlpha = 1;
   }
 }
 
@@ -1185,8 +1249,9 @@ function vol(E) {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       pedra(ctx, x, y - z, 3.4, time * 7 + m.x, '#3a2a26', '#ff9a3a');
-    } else if (m.k === 'ferro') {
-      // Un tros de ferro que cau del cel; el del Forjador roent, encès
+    } else if (m.k === 'ferro' || m.k === 'cendra') {
+      // Un tros de ferro que cau del cel; el del Forjador roent, encès. La pluja de cendra són brases més petites
+      const petit = m.k === 'cendra';
       const k = clamp(m.t / m.T, 0, 1);
       const q = 1 - k * k;
       const x = m.x - 26 * q;
@@ -1202,7 +1267,7 @@ function vol(E) {
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
       } else PZ.estela(ctx, x, y, 1.4, 26, 2.6, '#b9c2cc', 0.55, m.x * 0.31 + bull, { tinta: 0.5 });
-      pedra(ctx, x, y, 5, m.x * 0.7 + time * 3, m.brasa ? '#7a3a22' : '#4a4d58', m.brasa ? '#ffb35a' : '#9aa3b0');
+      pedra(ctx, x, y, petit ? 3.3 : 5, m.x * 0.7 + time * 3, m.brasa ? '#7a3a22' : '#4a4d58', m.brasa ? '#ffb35a' : '#9aa3b0');
     } else if (m.k === 'bomba') {
       // La bomba que acaben de matar: encara és a terra, a punt de petar
       const k = clamp(m.t / m.T, 0, 1);
@@ -1675,6 +1740,35 @@ function marcador(E) {
       }
     }
   }
+  // El que passa ara mateix: la icona i el temps que li queda
+  const fa = s.fets.ara;
+  if (fa && !b) {
+    const f = FETS[fa.id];
+    const q = Math.round(19 * u);
+    const bw = 46 * u;
+    const alt = q + 5 * u;
+    const ample = q + bw + 17 * u;
+    const x = Math.round(W / 2 - ample / 2);
+    const y = Math.round(y1 + 30 * u);
+    ctx.beginPath();
+    ctx.arc(x + alt / 2, y + alt / 2, alt / 2, Math.PI / 2, -Math.PI / 2);
+    ctx.arc(x + ample - alt / 2, y + alt / 2, alt / 2, -Math.PI / 2, Math.PI / 2);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20,18,26,0.82)';
+    ctx.fill();
+    ctx.lineWidth = 1.2 * u;
+    ctx.strokeStyle = withAlpha(fa.id === 'lluna' ? '#ff7a6a' : PAL.gold, 0.7);
+    ctx.stroke();
+    ctx.drawImage(icon(f.icon, q), x + 4 * u, y + 2.5 * u, q, q);
+    const bx = Math.round(x + q + 8 * u);
+    const by = Math.round(y + alt / 2 - 2.5 * u);
+    ctx.fillStyle = INK;
+    ctx.fillRect(bx - u, by - u, bw + 2 * u, 7 * u);
+    ctx.fillStyle = '#33303c';
+    ctx.fillRect(bx, by, bw, 5 * u);
+    ctx.fillStyle = fa.id === 'lluna' ? '#ff7a6a' : PAL.gold;
+    ctx.fillRect(bx, by, bw * clamp(fa.t / f.dura, 0, 1), 5 * u);
+  }
   motxilla(E);
   fletxes(E);
   if (E.avis && !E.obert) cartell(E, E.avis);
@@ -1751,7 +1845,11 @@ function fletxes(E) {
   if (s.boss) L.push([s.boss.x, s.boss.y - 20, 'skull', '#ff7a5a']);
   for (const e of E.forts) if (!e.boss) L.push([e.x, e.y - 14, 'elite', '#ff7a5a']);
   for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
-  const cofres = s.picks.filter((p) => p.k === 'cofre').sort((a, b) => hyp(a.x - h.x, a.y - h.y) - hyp(b.x - h.x, b.y - h.y));
+  const fa = s.fets.ara;
+  const lladre = fa && fa.id === 'garsa' && s.foes.find((e) => e.id === fa.qui && !e.dead);
+  if (lladre) L.push([lladre.x, lladre.y - 14, 'garsa', PAL.gold]);
+  // El cofre que ha caigut del cel, abans que cap altre
+  const cofres = s.picks.filter((p) => p.k === 'cofre').sort((a, b) => (b.fet ? 1 : 0) - (a.fet ? 1 : 0) || hyp(a.x - h.x, a.y - h.y) - hyp(b.x - h.x, b.y - h.y));
   for (const p of cofres.slice(0, 2)) L.push([p.x, p.y, 'cofre', PAL.gold]);
   const posades = [];
   for (const [gx, gy, dibuix, color] of L) {
@@ -1907,6 +2005,16 @@ export function pinta(E) {
     g.addColorStop(1, `rgba(200,30,40,${a})`);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  if (E.lluna > 0.01) {
+    // La lluna roja ho tenyeix tot
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = withAlpha('#ff6f62', 0.66 * E.lluna);
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = withAlpha('#a3101e', 0.26 * E.lluna);
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = 'source-over';
   }
   if (E.albaT > 0) {
     // Es fa de dia

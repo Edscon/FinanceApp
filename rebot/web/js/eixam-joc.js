@@ -2,7 +2,7 @@
 // els panells (eixam-panells.js). En surt quan es fa de dia, quan l'heroi cau o quan es plega.
 import * as X from './eixam.js';
 import { COSES, LLOCS } from './eixam-camp.js';
-import { ARTEFACTES, RECEPTES, FOES, FANALS, NITS } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, FOES, FANALS, NITS, GRAUS, FETS } from './eixam-dades.js';
 import { mida, pinta } from './eixam-dibuix.js';
 import * as PANELL from './eixam-panells.js';
 import * as FX from './fx.js';
@@ -24,7 +24,10 @@ export const actiu = () => !!E;
 
 // ---------- Començar i acabar ----------
 
-// o: { v, save, seed, quina: quina nit es juga (vegeu NITS), nit: la que s'ha de reprendre, guarda(text): desa la nit (null,
+// El nom de la nit, amb el grau si no és el primer: «El Pantà · Infern»
+const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: tr(GRAUS[s.grau].name) }) : tr(NITS[s.nit].name));
+
+// o: { v, save, seed, quina: quina nit es juga (vegeu NITS), grau: com de dura (GRAUS), nit: la que s'ha de reprendre, guarda(text): desa la nit (null,
 //      l'esborra), store: desa la progressió, onOpts: ajustos, onFi(gained, torna): cap al campament, prova: paràmetres de prova }
 export function inicia(o) {
   const { v, save } = o;
@@ -34,6 +37,7 @@ export function inicia(o) {
   const s = o.nit || X.create({
     seed: o.seed ?? Math.floor(RND() * 1e9),
     nit: NITS[o.quina] ? o.quina : 'cementiri',
+    grau: o.grau || 0,
     hero: id,
     hp: HEROES[id].hp + m.hp * 2 + g.hp,
     power: 1 + 0.06 * (m.atk + g.atk) + 0.03 * g.rank,
@@ -46,6 +50,7 @@ export function inicia(o) {
     ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, flor: {} },
     tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
     forts: [],
+    lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
   };
   mida(E);
   s.view = [E.w, E.h];
@@ -56,7 +61,7 @@ export function inicia(o) {
     E.cam.x = s.hero.x;
     E.cam.y = s.hero.y;
     E.capHp = s.boss ? s.boss.hp / s.boss.maxHp : 1;
-  } else avisa({ text: NITS[s.nit].name, sub: NITS[s.nit].inici, dur: 2.6, y: 0.3 });
+  } else avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: 2.6, y: 0.3 });
   window.addEventListener('keydown', tecla);
   window.addEventListener('keyup', tecla);
   // Una nit represa comença en pausa, perquè doni temps de tornar-s'hi a posar
@@ -108,6 +113,9 @@ function prova(q) {
   if (q.get('hp')) s.hero.hp = +q.get('hp');
   if (q.get('morts')) s.kills = +q.get('morts');
   if (LLOCS[s.nit].barris[q.get('lloc')]) X.porta(s, q.get('lloc')), (E.cam.x = s.hero.x), (E.cam.y = s.hero.y);
+  // «fet=lluna» fa que passi ara mateix; «fet=no», que aquesta nit no passi res
+  if (q.get('fet') === 'no') s.fets.espera = 1e9;
+  else if (q.get('fet')) X.passa(s, q.get('fet'));
 }
 
 function acaba(won, quit = false) {
@@ -116,7 +124,7 @@ function acaba(won, quit = false) {
   const { s, save, o } = E;
   UI.pauseButton(false);
   if (o.guarda) o.guarda(null);
-  const got = META.bankSwarm(save, { nit: s.nit, won, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: s.elits });
+  const got = META.bankSwarm(save, { nit: s.nit, grau: s.grau, won, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: s.elits });
   o.store();
   const surt = (again) => {
     tanca();
@@ -126,7 +134,7 @@ function acaba(won, quit = false) {
     won,
     title: won ? 'S’ha fet de dia' : quit ? 'Retirada' : 'Has caigut',
     sub: won ? NITS[s.nit].final : T('Has encès {n} de {total} fanals.', { n: s.lit, total: FANALS }),
-    note: got.obre ? T('S’ha obert una nit nova: {name}', { name: tr(NITS[got.obre].name) }) : got.record ? 'Rècord nou!' : null,
+    note: got.obre ? T('Nit nova: {name}. I aquí, un grau nou: {grau}.', { name: tr(NITS[got.obre].name), grau: tr(GRAUS[got.puja].name) }) : got.puja ? T('S’ha obert un grau nou: {name}', { name: tr(GRAUS[got.puja].name) }) : got.record ? 'Rècord nou!' : null,
     hero: s.hero.type,
     path: null,
     stats: [[rellotge(s.t), 'temps'], [s.kills, 'enemics'], [s.level, 'nivell'], [s.gold, 'monedes']],
@@ -155,7 +163,7 @@ export function pausa() {
   UI.settings({
     run: true,
     opts: E.save.opts,
-    note: [put(`${h.name}.`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
+    note: [put(`${h.name}, ${nomNit(E.s)}.`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
     relics: E.s.slots.flatMap((a) => a.ids),
     relicsName: 'Artefactes',
     onRelics: () => PANELL.llista({ slots: E.s.slots, onClose: () => { E.pausat = false; pausa(); } }),
@@ -244,12 +252,15 @@ const ESCLAT = {
   escut: ['#a9c0d6', 'block', 0.8, null], cuirassa: ['#cfe0f0', 'spikes', 1, null], fanal: ['#ffcf8a', 'flama', 1.6, null],
   bomba: ['#ff8a4a', 'boom', 1.5, '#3b2a26'], // la dels enemics de la Farga
 };
-// El que es diu quan ve cada enemic fort: el nom, el seu truc (a partir de la segona vegada) i el so
+// El que es diu quan ve cada enemic fort: el nom, el seu truc (a partir de la segona vegada), el so i com es diu quan en venen uns quants
 const FORTS = {
-  banyut: ['Ve un Banyut', () => (E.apres.xocs < 1 ? 'Si xoca contra una pedra, queda estabornit' : null), 'toll'],
-  gripau_vell: ['Ve un Gripau vell', () => 'Quan rauqui, enganxa-t’hi o fuig lluny', 'croak'],
-  espinos_gros: ['Ve un Espinós gros', () => 'La segona tanda surt pels forats de la primera', 'spikes'],
+  banyut: ['Ve un Banyut', () => (E.apres.xocs < 1 ? 'Si xoca contra una pedra, queda estabornit' : null), 'toll', 'Venen {n} Banyuts'],
+  gripau_vell: ['Ve un Gripau vell', () => 'Quan rauqui, enganxa-t’hi o fuig lluny', 'croak', 'Venen {n} Gripaus vells'],
+  espinos_gros: ['Ve un Espinós gros', () => 'La segona tanda surt pels forats de la primera', 'spikes', 'Venen {n} Espinosos grossos'],
 };
+// El que passa a mitja nit: com sona i de quin color és l'avís
+const SO_FET = { cofre: 'fall', cuques: 'pick', lluna: 'summon', setge: 'trap', garsa: 'corbs', difunts: 'toll', cor: 'croak', cendra: 'flama' };
+const COLOR_FET = { lluna: '#ff8a7a', setge: '#ff8a7a', difunts: '#c9d8e6', cor: '#c9f08a', cendra: '#ffb48a' };
 
 function passa(ev) {
   const { fx, s } = E;
@@ -368,12 +379,65 @@ function passa(ev) {
       A.buzz([60, 60, 120]);
       break;
     case 'elit': {
+      // Si en venen uns quants, un sol avís; i els que fan d'escorta arriben amb l'avís del cap final
+      if (ev.i > 0 || ev.escorta) break;
       // La primera vegada, el premi; després, el truc (el del Banyut, fins que l'ha fet servir)
-      const [text, truc, so] = FORTS[ev.type] || FORTS.banyut;
-      avisa({ text, sub: (E.s.elits > 0 && truc()) || 'Si el vences, deixa un cofre', icones: ['elite'], dur: E.s.elits > 0 ? 2.4 : 1.9 });
+      const [text, truc, so, molts] = FORTS[ev.type] || FORTS.banyut;
+      avisa({ text: ev.n > 1 ? T(molts, { n: ev.n }) : text, sub: (E.s.elits > 0 && truc()) || (ev.n > 1 ? 'Cada un deixa un cofre' : 'Si el vences, deixa un cofre'), icones: ['elite'], dur: E.s.elits > 0 ? 2.4 : 1.9 });
       A.play(so);
       break;
     }
+    // ----- El que passa a mitja nit -----
+    case 'fet': {
+      const f = FETS[ev.id];
+      avisa({ text: f.name, sub: f.sub, icones: [f.icon], color: COLOR_FET[ev.id] || '#ffd98a', dur: 2.6 });
+      A.play(SO_FET[ev.id]);
+      if (ev.id === 'cofre') {
+        // Ha caigut del cel: una claror on ha anat a parar
+        anell(ev.x, ev.y, 8, 70, PAL.gold, 0.7, 3, true);
+        FX.dust(fx, ev.x, ev.y, 10, '#8f8b96', 60);
+      } else if (ev.id === 'lluna' || ev.id === 'difunts') FX.shake(fx, 1.2);
+      break;
+    }
+    case 'fet_fi':
+      break;
+    case 'emboscada':
+      FX.num(fx, ev.x, ev.y - 34, T('Emboscada!'), '#ff8a7a', 11);
+      anell(ev.x, ev.y, 30, 58, '#ff8a7a', 0.42, 2.4, true);
+      FX.shake(fx, 1.8);
+      A.play('bite');
+      A.buzz(30);
+      break;
+    case 'surt':
+      // Algú que surt de terra
+      if (fx.parts.length < 170) {
+        FX.dust(fx, ev.x, ev.y, 4, '#5a4a3a', 46);
+        FX.chips(fx, ev.x, ev.y, 3, '#4a4038', 70);
+      }
+      A.play('spawn', undefined, 0.12);
+      break;
+    case 'enfonsa':
+      FX.dust(fx, ev.x, ev.y, 12, '#5a4a3a', 50);
+      FX.num(fx, ev.x, ev.y - 22, T('S’ha enfonsat'), '#b9b3c4', 9);
+      A.play('bump');
+      break;
+    case 'setge':
+      anell(ev.x, ev.y, ev.r + 26, ev.r - 10, '#ff8a7a', 0.6, 3, true);
+      FX.shake(fx, 2.2);
+      A.play('slam');
+      A.buzz([20, 30, 40]);
+      break;
+    case 'espanta':
+      // La garsa s'enlaira abans d'hora: plomes, i la moneda que li cau
+      FX.chips(fx, ev.x, ev.y - 8, 6, '#2a2a3a', 90);
+      FX.sparks(fx, ev.x, ev.y - 8, 4, PAL.gold, 60);
+      A.play('aleteig', undefined, 0.2);
+      break;
+    case 'sen_va':
+      FX.chips(fx, ev.x, ev.y - 14, 7, '#2a2a3a', 80);
+      FX.num(fx, ev.x, ev.y - 30, T('Se n’ha anat'), '#b9b3c4', 9);
+      A.play('aleteig', undefined, 0.2);
+      break;
     case 'cap':
       if (ev.type === 'forjador') {
         avisa({ text: FOES.forjador.name, sub: 'Venç-lo i es farà de dia', color: '#ffb48a', dur: 2.6, y: 0.38 });
@@ -566,8 +630,8 @@ function passa(ev) {
         A.buzz(40);
         break;
       }
-      if (ev.k === 'carbo' || ev.k === 'ferro') {
-        const foc = ev.k === 'carbo';
+      if (ev.k === 'carbo' || ev.k === 'ferro' || ev.k === 'cendra') {
+        const foc = ev.k !== 'ferro';
         anell(ev.x, ev.y, ev.r * 0.4, ev.r * 1.2, foc ? '#ff8a3a' : '#c9d2dc', 0.34, 2, foc);
         if (fx.parts.length < 200) {
           if (foc) FX.sparks(fx, ev.x, ev.y - 3, 7, '#ffb35a', 90);
@@ -775,6 +839,13 @@ function anima(dt) {
   for (const L of [E.talls, E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
   for (let i = E.brases.length - 1; i >= 0; i--) if ((E.brases[i].t += dt) >= E.brases[i].T) E.brases.splice(i, 1);
   E.fosa = Math.max(0, E.fosa - dt / 0.5);
+  E.lluna += ((X.passant(s, 'lluna') ? 1 : 0) - E.lluna) * Math.min(1, dt * 1.8);
+  const fa = s.fets.ara;
+  if (fa && fa.id === 'garsa' && fx.parts.length < 150 && RND() < dt * 7) {
+    // A la garsa li cau or de la bossa
+    const e = s.foes.find((o) => o.id === fa.qui);
+    if (e && !e.dead && e.st !== 'posa') FX.sparks(fx, e.x, e.y - 16, 1, PAL.gold, 22);
+  }
   if (E.albaT > 0) E.albaT += dt;
   if (s.phase === 'mort') E.fiT += dt;
   E.obert = UI.isOpen(); // amb un panell obert, els avisos s'esperen

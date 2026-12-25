@@ -4,7 +4,7 @@ import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
-import { FANALS, NITS, ORDRE } from './eixam-dades.js';
+import { FANALS, NITS, ORDRE, GRAUS } from './eixam-dades.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -42,7 +42,10 @@ function places(c, mode) {
     const open = META.isOpen(save, i);
     const won = META.wonAt(save, i);
     const picked = save.dungeon === i;
-    const level = picked ? save.level : 0;
+    // L'Eixam: la nit triada i el seu grau, que fa de dificultat
+    const nit = d.swarm ? META.nightOf(save) : null;
+    const grau = d.swarm ? META.gradeOf(save) : 0;
+    const level = d.swarm ? grau : picked ? save.level : 0;
     const card = el('div', `carta mapa${picked ? ' triat' : ''}${open ? '' : ' tancat'}`);
     card.dataset.id = d.id;
     frame(card, { fill: level > 1 ? '#1d1719' : '#1c1b21', inner: picked ? LEVEL_LINE[level] : RAR_LINE[0], seed: 53 + i });
@@ -58,9 +61,8 @@ function places(c, mode) {
       tx.lastChild.append(el('b', 'norma', T('Avui: {name}', { name: tr(n.name) })), ` ${tr(n.desc)}`);
     }
     if (open && d.well) tx.append(el('div', 'record', save.rec.pou ? T('Rècord: tram {n}', { n: save.rec.pou }) : 'Un cofre a cada tram.'));
-    // L'Eixam: el rècord és el de la nit triada
-    const nit = d.swarm ? META.nightOf(save) : null;
-    const rec = d.swarm ? META.nightRec(save, nit) : null;
+    // L'Eixam: el rècord és el de la nit triada, en el grau triat
+    const rec = d.swarm ? META.nightRec(save, nit, grau) : null;
     if (d.swarm && !save.stats.nits) tx.append(el('div', 'record', 'Mode nou'));
     if (d.swarm && rec.fanals) tx.append(el('div', 'record', rec.alba ? T('Rècord: s’ha fet de dia en {t}', { t: `${Math.floor(rec.alba / 60)}:${String(rec.alba % 60).padStart(2, '0')}` }) : T('Rècord: {n} fanals de {total}', { n: rec.fanals, total: FANALS })));
     card.append(art, tx);
@@ -154,9 +156,35 @@ function places(c, mode) {
           tabs.append(b);
         }
         card.append(tabs);
-        // Com s'obre la nit següent, si encara és tancada: fent de dia en aquesta
+        // Els graus de la nit triada: cada un s'obre fent-s'hi de dia en l'anterior
+        const guanyats = META.nightWon(save, nit);
+        const graus = el('div', 'nivells graus');
+        GRAUS.forEach((g, n) => {
+          const free = guanyats >= n;
+          const b = el('button', `nivel n${n}${grau === n ? ' actiu' : ''}`);
+          b.type = 'button';
+          b.dataset.grau = String(n);
+          b.setAttribute('aria-pressed', String(grau === n));
+          b.setAttribute('aria-label', tr(g.name));
+          if (!free) b.append(iconEl('lock', 13));
+          b.append(el('span', null, g.name));
+          if (guanyats > n) b.append(iconEl('check', 12));
+          b.disabled = !free;
+          b.addEventListener('click', () => {
+            A.play('tab');
+            META.setDungeon(save, i);
+            META.setGrade(save, n);
+            c.o.onChange('dungeon', i);
+            hubRefresh();
+          });
+          graus.append(b);
+        });
+        card.append(graus);
+        // En el primer grau, què hi ha a la nit i com s'obre la següent (fent-hi de dia); en els altres, què canvia
         const tancada = ORDRE.find((id) => NITS[id].obre === nit && !META.nightOpen(save, id) && !NITS[id].aviat);
-        row.append(el('div', 'desc avisnivell', put(`${tr(NITS[nit].desc)}${tancada ? ` ${T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[tancada].name) })}` : ''}`)));
+        const info = META.gradeInfo(grau);
+        const say = grau ? `${tr(info.rule)} ${T('Fins a +{n} % de vida, i +{m} % d’espurnes i vidres.', { n: info.hp, m: info.sparks })}` : `${tr(NITS[nit].desc)}${tancada ? ` ${T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[tancada].name) })}` : ''}`;
+        row.append(el('div', `desc avisnivell n${grau}`, put(say)));
       }
       if (d.well) row.append(from(false, T('Tram {n}', { n: 1 }), true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
       if (!d.at) {

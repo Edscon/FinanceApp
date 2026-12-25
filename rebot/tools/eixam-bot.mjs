@@ -82,6 +82,7 @@ function danger(s, x, y, T) {
   let v = 0;
   for (const e of s.foes) {
     const d = FOES[e.type];
+    if (d.manso) continue; // la garsa no fa res: no cal apartar-se'n
     const ex = e.x + e.vx * T;
     const ey = e.y + e.vy * T;
     const q = hyp(ex - x, ey - y) - e.r - 5.6;
@@ -146,6 +147,19 @@ function wish(s, lamp) {
   }
   const hurt = 1 - h.hp / h.maxHp;
   for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'cor' ? 5 * hurt : 1);
+  // El que passa a mitja nit: el cofre que ha caigut (s'enfonsa aviat), el riu de cuques i la garsa quan es posa a terra
+  const cap = (x, y, w) => {
+    const d = hyp(x - h.x, y - h.y) || 1;
+    vx += (w * (x - h.x)) / d;
+    vy += (w * (y - h.y)) / d;
+  };
+  const caigut = s.picks.find((p) => p.fet);
+  if (caigut && h.hp > 2) cap(caigut.x, caigut.y, 6);
+  let riu = null;
+  for (const m of s.gems) if (m.riu && !m.on && (!riu || hyp(m.x - h.x, m.y - h.y) < hyp(riu.x - h.x, riu.y - h.y))) riu = m;
+  if (riu) cap(riu.x, riu.y, 4.5);
+  const garsa = s.fets.ara && s.fets.ara.id === 'garsa' && s.foes.find((e) => e.id === s.fets.ara.qui && !e.dead);
+  if (garsa && h.hp > 2) cap(garsa.x, garsa.y, garsa.st === 'posa' ? 5 : 2.5);
   for (const j of s.jars) if (Math.abs(j.x - h.x) < s.view[0] && Math.abs(j.y - h.y) < s.view[1]) to(j.x, j.y, 0.5 + hurt);
   // La Flor no es mou: és l'heroi qui hi ha d'anar. Tancada, encara més, per obrir-la d'una fuetada
   const c = s.boss;
@@ -212,13 +226,19 @@ export function triaArtefacte(s, list) {
 export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1500, onStep } = {}) {
   const s = X.create(opts);
   const b = createBot(s, { reflexos, calma });
-  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0 };
+  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, fets: [] };
+  if (opts.fets === false) s.fets.espera = 1e9; // una nit sense res a mitja nit, per comparar
   while (s.phase !== 'mort' && s.phase !== 'fi' && s.t < max) {
     X.step(s, think(b));
     for (const e of s.events) {
       if (e.t === 'fanal') log.lamps.push(s.t);
-      else if (e.t === 'mal') log.hurt.push([s.t, e.from, e.n]);
-      else if (e.t === 'cap') log.boss = s.t;
+      else if (e.t === 'mal') {
+        log.hurt.push([s.t, e.from, e.n]);
+        const f = log.fets[log.fets.length - 1];
+        if (f && f.fi == null) f.cops++;
+      } else if (e.t === 'cap') log.boss = s.t;
+      else if (e.t === 'fet') log.fets.push({ id: e.id, t: s.t, cops: 0 });
+      else if (e.t === 'fet_fi') Object.assign(log.fets[log.fets.length - 1] || {}, { fi: s.t, be: e.be });
     }
     s.events.length = 0;
     while (s.pending > 0) {

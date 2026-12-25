@@ -287,6 +287,7 @@ function startSwarm(test = false, nit = null) {
     seed: test && q.get('seed') ? +q.get('seed') : undefined,
     prova: test ? q : null,
     quina: test && q.get('nit') ? q.get('nit') : META.nightOf(save),
+    grau: test && q.get('grau') ? +q.get('grau') : test && q.get('nit') ? 0 : META.gradeOf(save),
     nit,
     guarda: test ? null : (text) => (text ? SAVE.storeNit(text) : SAVE.clearNit()),
     store: () => {
@@ -2352,8 +2353,11 @@ async function boot() {
     META.setDungeon(save, i);
     META.setLevel(save, hard);
   }
-  // ?alba=cementiri: nits de l'Eixam on ja s'ha fet de dia (i per tant la següent és oberta)
-  for (const id of (q.get('alba') || '').split(',')) if (META.nightOpen(save, id)) META.bankSwarm(save, { nit: id, won: true, t: 540, kills: 0, lit: 6, gold: 0, elits: 0 });
+  // ?alba=cementiri,panta:2: nits de l'Eixam on ja s'ha fet de dia (i per tant la següent és oberta), i en quants graus
+  for (const it of (q.get('alba') || '').split(',')) {
+    const [id, n] = it.split(':');
+    for (let grau = 0; grau < (+n || 1); grau++) if (META.gradeOpen(save, id, grau)) META.bankSwarm(save, { nit: id, grau, won: true, t: 540, kills: 0, lit: 6, gold: 0, elits: 0 });
+  }
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   // ?mode=eixam: una nit de l'Eixam (vegeu `prova` a eixam-joc.js per a la resta de paràmetres)
   if (q.get('mode') === 'eixam') startSwarm(true);

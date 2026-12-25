@@ -23,7 +23,8 @@ ENEMICS = dict(
     mirall=1.02, mirall_baix=1.02, prisma=1, reflex=.92, diapaso=1,
     corda=.94, cucut=.96, cucut_fora=.96, engranatge=.96, sorra=.94, pendol=1,
     porquet=1, porquet_cec=1, mandragora=1, mandragora_crida=1, titella=1, cavaller=1,
-    cera=1, cera_fosa=1, grillo=1, grillo_pres=1)
+    cera=1, cera_fosa=1, grillo=1, grillo_pres=1,
+    garsa=1.06, garsa_a=.88)  # la garsa de L'Eixam té les dues postures a fig_garsa.py: posada i volant
 CAPS = dict(
     campana=1.18, campana2=1.18, flor=1.1, flor2=1.12, flor2_tancada=1.12, forjador=1.38, forjador2=1.38,
     cucut_rei=1.1, cucut_rei_fora=1.1, cucut_rei2=1.1, cucut_rei2_fora=1.1, rellotger=1.14, rellotger2=1.14,

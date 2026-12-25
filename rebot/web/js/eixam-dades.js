@@ -128,6 +128,12 @@ export const FOES = {
   // roent: la part del mal que passa mentre és roent; i, quan una bomba li esclata a tocar, els segons que es queda esquerdat
   // (sense fer res) i els que triga a tornar-se a escalfar, comptats des de l'esclat.
   forjador: { sprite: 'forjador', name: 'El Forjador', scale: 1.8, r: 23, hp: 56000, spd: 16, mass: 60, xp: 0, dmg: 2, ai: 'forjador', cap: true, bombes: 2.5, roent: [0.3, 2.6, 5.5] },
+
+  // --- El que passa a mitja nit (vegeu FETS) ---
+  // La garsa no ataca: vola al voltant amb el que ha robat, es posa a terra una estona i, si no la fan caure, se'n va.
+  // manso: no fa mal en tocar. boti: el que deixa anar en caure. vol i posa: segons volant i segons a terra.
+  // enlaire: la part del mal que rep mentre vola. espanta: la part de la vida que es deixa treure cada cop que es posa.
+  garsa: { sprite: 'garsa', pista: 'La garsa només es deixa tocar a terra:\na la tercera, deixa anar el que porta', name: 'Garsa', r: 6, hp: 46, spd: 74, mass: 1.4, xp: 6, fly: true, ai: 'garsa', manso: true, boti: true, vol: 3, posa: 2.1, lluny: 76, enlaire: 0.2, espanta: 0.4, llum: 3 },
 };
 
 // Les nits. Cada una té el seu lloc (vegeu LLOCS a eixam-camp.js), els seus enemics i el seu cap final.
@@ -180,6 +186,38 @@ export const NITS = {
   },
 };
 export const ORDRE = Object.keys(NITS);
+
+// El que passa a mitja nit: cada tant, una cosa que trenca el ritme (vegeu `fets` a eixam.js). Surten d'una baralla que es
+// barreja, i no se'n repeteix cap fins que han sortit totes. nit: la nit on passa (sense, a totes). dura: segons, com a molt.
+export const FETS = {
+  cofre: { name: 'Ha caigut un cofre', sub: 'Ves-hi abans que s’enfonsi', icon: 'cofre', dura: 42 },
+  cuques: { name: 'Un riu de cuques', sub: 'Segueix-lo abans que s’apagui', icon: 'cuca', dura: 25 },
+  lluna: { name: 'Lluna roja', sub: 'Venen de pressa, i tot val el doble', icon: 'lluna', dura: 24 },
+  setge: { name: 'T’envolten', sub: 'Obre’t pas abans que es tanquin', icon: 'emboscada', dura: 12 },
+  garsa: { name: 'Una garsa lladre', sub: 'Fes-la caure i deixarà anar el que porta', icon: 'garsa', dura: 24 },
+  difunts: { nit: 'cementiri', name: 'Toc de difunts', sub: 'S’aixequen d’on hi ha una creu', icon: 'skull', dura: 10 },
+  cor: { nit: 'panta', name: 'Cor de gripaus', sub: 'Rauquen l’un darrere l’altre', icon: 'gripau', dura: 14 },
+  cendra: { nit: 'farga', name: 'Pluja de cendra', sub: 'Surt dels cercles i no trepitgis les brases', icon: 'cendra', dura: 11 },
+};
+// Segons fins al primer i entre l'un i l'altre: [mínim, el que pot variar]
+export const FET_RITME = { primer: [70, 22], entre: [44, 16] };
+
+// Els graus d'una nit, amb els mateixos noms que les dificultats dels calabossos. Cada un s'obre fent-se de dia en l'anterior.
+// hp: vida dels enemics amb quatre fanals encesos o més (abans, vegeu GRAU_PES). gent: quants n'hi ha alhora i amb quina pressa arriben. pas: el que corren. forts: quants enemics forts
+// venen cada cop. escorta: els que arriben amb el cap final. cap: vida del cap final. fanal: el que costa d'encendre cada fanal.
+// cop: mig cors de més per cada cop. premi: part de més d'espurnes.
+export const GRAUS = [
+  { id: 'normal', name: 'Normal', rule: '', hp: 1, gent: 1, pas: 1, forts: 1, escorta: 0, cap: 1, fanal: 1, cop: 0, premi: 0 },
+  { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 2.1, gent: 1.3, pas: 1.08, forts: 2, escorta: 0, cap: 1.7, fanal: 1, cop: 0, premi: 0.4 },
+  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final arriba amb escorta.', hp: 3, gent: 1.4, pas: 1.1, forts: 2, escorta: 2, cap: 2.2, fanal: 1, cop: 1, premi: 0.8 },
+  { id: 'abisme', name: 'Abisme', rule: 'A més, els forts venen de tres en tres i els fanals costen més d’encendre.', hp: 4, gent: 1.5, pas: 1.16, forts: 3, escorta: 3, cap: 2.8, fanal: 1.25, cop: 1, premi: 1.4 },
+];
+export const MAX_GRAU = GRAUS.length - 1;
+export const grauDe = (n) => GRAUS[Math.max(0, Math.min(MAX_GRAU, n || 0))];
+// La vida de més dels enemics va entrant a cada fanal encès: un terç al principi i tota a partir del quart. Si entrés de cop,
+// la nit es decidiria als dos primers minuts, quan encara no es porta gairebé res (mesurat: hi queien gairebé totes les morts).
+export const GRAU_PES = [0.35, 0.45, 0.55, 0.75];
+export const vidaGrau = (n, fanals) => 1 + (grauDe(n).hp - 1) * (GRAU_PES[fanals] ?? 1);
 // Enemics que hi havia hagut i ja no hi són: si una nit desada en té, es reprèn sense ells
 export const RETIRATS = ['ull'];
 export const FANALS = 6; // els que cal encendre perquè surti el cap

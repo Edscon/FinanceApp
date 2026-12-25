@@ -1,25 +1,29 @@
 // eixam.mjs — juga moltes nits de L'Eixam sense pantalla i en treu els números: qui guanya, quant dura i què pica més.
-// Ús: node tools/eixam.mjs [nits per heroi] [heroi,heroi…|tots] [llavor inicial]     (NIT=panta: quina nit; FILS=4: processos alhora; REFLEXOS=0.35: un jugador més lent)
+// Ús: node tools/eixam.mjs [nits per heroi] [heroi,heroi…|tots] [llavor inicial]     (NIT=panta: quina nit; GRAU=2: quin grau; FILS=4: processos alhora; REFLEXOS=0.35: un jugador més lent)
+// L'heroi surt sense cap millora; per provar-ne un de millorat, PODER=1.5 VIDA=12 ALE=1 (el màxim que es pot tenir). FETS=no: nits sense res a mitja nit, per comparar.
+// AJUST='{"hp":2,"pas":1.1}': prova el grau triat amb aquests valors en lloc dels de GRAUS, per afinar-lo sense tocar el joc.
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { INICI } from '../web/js/eixam-dades.js';
+import { INICI, GRAUS } from '../web/js/eixam-dades.js';
 import { play } from './eixam-bot.mjs';
 
 const med = (L) => (L.length ? [...L].sort((a, b) => a - b)[Math.floor(L.length / 2)] : 0);
 const avg = (L) => L.reduce((a, b) => a + b, 0) / (L.length || 1);
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+if (process.env.AJUST) Object.assign(GRAUS[+process.env.GRAU || 0], JSON.parse(process.env.AJUST));
 
 if (process.send) {
   process.on('message', ({ hero, seed }) => {
     const corba = []; // una mostra per minut
     let dealt = 0;
-    const { s, log } = play({ hero, seed, nit: process.env.NIT || 'cementiri' }, { reflexos: +process.env.REFLEXOS || undefined, onStep: (s) => {
+    const E = process.env;
+    const { s, log } = play({ hero, seed, nit: E.NIT || 'cementiri', grau: +E.GRAU || 0, power: +E.PODER || undefined, hp: +E.VIDA || undefined, revives: +E.ALE || undefined, fets: E.FETS !== 'no' }, { reflexos: +process.env.REFLEXOS || undefined, onStep: (s) => {
       if (s.t < (corba.length + 1) * 60) return;
       const all = Object.values(s.by).reduce((a, b) => a + b, 0);
       corba.push([s.level, s.foes.length, s.kills, (all - dealt) / 60, s.hero.hp / s.hero.maxHp, s.lit, s.hurtN]);
       dealt = all;
     } });
-    process.send({ hero, seed, win: s.phase === 'fi', t: s.t, lit: s.lit, level: s.level, kills: s.kills, gold: s.gold, hurt: s.hurtN, by: s.by, boss: log.boss, lamps: log.lamps, ups: log.ups.length, fus: log.fus, slots: s.slots.map((a) => a.ids.join('+') + a.lvl), killer: log.hurt.at(-1)?.[1] ?? 'tret', bossHp: s.boss ? s.boss.hp / s.boss.maxHp : 0, corba });
+    process.send({ hero, seed, win: s.phase === 'fi', t: s.t, lit: s.lit, level: s.level, kills: s.kills, gold: s.gold, hurt: s.hurtN, by: s.by, boss: log.boss, lamps: log.lamps, ups: log.ups.length, fus: log.fus, slots: s.slots.map((a) => a.ids.join('+') + a.lvl), killer: log.hurt.at(-1)?.[1] ?? 'tret', bossHp: s.boss ? s.boss.hp / s.boss.maxHp : 0, corba, fets: log.fets });
   });
 } else {
   const n = +process.argv[2] || 12;
@@ -72,5 +76,15 @@ if (process.send) {
     h[1]++;
     if (r.win) h[0]++;
   }
+  // El que passa a mitja nit: quantes vegades, quantes se n'ha sortit (el cofre, el riu sencer, la garsa) i quants cops s'hi ha endut
+  const F = {};
+  for (const r of out) for (const f of r.fets) {
+    const q = (F[f.id] = F[f.id] || [0, 0, 0, 0]);
+    q[0]++;
+    if (f.be) q[1]++;
+    q[2] += f.cops;
+    if (f.fi == null && !r.win) q[3]++;
+  }
+  console.log('a mitja nit:', Object.entries(F).map(([k, [n, be, cops, mor]]) => `${k} ${n} (bé ${Math.round((100 * be) / n)}%, ${(cops / n).toFixed(2)} cops, hi mor ${mor})`).join('  '));
   console.log('guanya amb:', Object.entries(has).filter(([, v]) => v[1] >= 4).map(([k, v]) => [k, v[0] / v[1], v[1]]).sort((a, b) => b[1] - a[1]).map(([k, v, c]) => `${k} ${Math.round(v * 100)}% (${c})`).join('  '));
 }

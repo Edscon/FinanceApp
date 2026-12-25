@@ -21,7 +21,8 @@ ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa embo
 m_vida m_forca m_estalvis m_sort m_ull m_repos m_collita m_ale m_regateig m_butxaca
 nav_herois nav_millores missions regal mapes modes records fites jugar llibre check lock gear fletxa_d pause
 constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra
-trobada a_espasa a_fletxa a_daga a_maca palla llit cambra'''.split()
+trobada a_espasa a_fletxa a_daga a_maca palla llit cambra
+cuca lluna garsa gripau cendra'''.split()
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 
