@@ -303,7 +303,7 @@ export function bankSwarm(save, n) {
   const grau = Number.isInteger(n.grau) && GRAUS[n.grau] ? n.grau : 0;
   const abans = nightRec(save, nit, grau);
   const guanyats = nightWon(save, nit);
-  const sparks = Math.round((n.lit * 5 + n.gold / 6 + (n.won ? 25 : 0)) * NITS[nit].dur * (1 + GRAUS[grau].premi) * (1 + metaOf(save).harvest));
+  const sparks = Math.round((n.lit * 5 + n.gold / 6 + (n.won ? 25 : 0)) * NITS[nit].paga * (1 + GRAUS[grau].premi) * (1 + metaOf(save).harvest));
   const vidres = Math.round((n.elits + (n.won ? 8 : 0)) * (1 + GRAUS[grau].premi));
   const chests = Array(Math.floor(n.lit / 3)).fill('fusta');
   if (n.won) chests.push(abans.alba ? 'ferro' : 'or');

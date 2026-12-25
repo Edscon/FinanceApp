@@ -5637,7 +5637,8 @@ test('l’Eixam: les nits s’obren l’una darrere l’altra, i cadascuna desa 
   assert.equal(META.nightOf(save), 'panta');
   // El Pantà té el seu rècord i el seu primer cofre d'or, i paga una mica més
   const a = META.bankSwarm(save, { nit: 'panta', won: false, t: 300, kills: 9, lit: 3, gold: 0, elits: 0 });
-  assert.deepEqual([a.record, a.chests, a.sparks], [true, ['fusta'], Math.round(15 * ED.NITS.panta.dur)]);
+  assert.deepEqual([a.record, a.chests, a.sparks], [true, ['fusta'], Math.round(15 * ED.NITS.panta.paga)]);
+  assert.deepEqual([ED.NITS.cementiri.paga, ED.NITS.panta.paga > 1.1, ED.NITS.farga.paga > ED.NITS.panta.paga], [1, true, true]);
   assert.deepEqual([META.nightRec(save, 'panta'), META.nightRec(save, 'cementiri')], [{ fanals: 3, alba: 0 }, { fanals: 6, alba: 400 }]);
   const b = META.bankSwarm(save, { nit: 'panta', won: true, t: 650.4, kills: 9, lit: 6, gold: 0, elits: 0 });
   assert.deepEqual([b.record, b.chests], [true, ['fusta', 'fusta', 'or']]);
@@ -5656,7 +5657,7 @@ test('l’Eixam, el Pantà: comença amb gripaus, hi ve el Gripau vell i al fina
   assert.ok(s.foes.length === 5 && s.foes.every((e) => e.type === 'gripau'));
   assert.ok(EIX.create({ seed: 4 }).foes.every((e) => e.type === 'rata'));
   // Els del Pantà tenen una mica més de vida que els del Cementiri a la mateixa hora
-  assert.ok(Math.abs(s.foes[0].hpk / EIX.create({ seed: 4 }).foes[0].hpk - ED.NITS.panta.dur) < 1e-9);
+  assert.ok(Math.abs(s.foes[0].hpk / EIX.create({ seed: 4 }).foes[0].hpk - ED.NITS.panta.dur / ED.NITS.cementiri.dur) < 1e-9);
   EIX.avanca(s, 2);
   s.clock.elite = 0.01;
   const L = mira(s, 0.2);
@@ -6130,7 +6131,7 @@ test('l’Eixam, el Pantà: el jugador automàtic hi fa nits senceres', () => {
 test('l’Eixam, la Farga: comença amb calius, hi ve l’Espinós gros i al final el Forjador; s’obre fent de dia al Pantà', () => {
   const s = EIX.create({ seed: 4, nit: 'farga' });
   assert.ok(s.foes.length === 5 && s.foes.every((e) => e.type === 'caliu'));
-  assert.ok(Math.abs(s.foes[0].hpk / EIX.create({ seed: 4 }).foes[0].hpk - ED.NITS.farga.dur) < 1e-9);
+  assert.ok(Math.abs(s.foes[0].hpk / EIX.create({ seed: 4 }).foes[0].hpk - ED.NITS.farga.dur / ED.NITS.cementiri.dur) < 1e-9);
   assert.ok(ED.NITS.farga.dur > ED.NITS.panta.dur);
   EIX.avanca(s, 2);
   s.clock.elite = 0.01;
@@ -6486,12 +6487,12 @@ test('l’Eixam, la Farga: una nit a mitges es desa i es reprèn igual, també a
 });
 
 test('l’Eixam, la Farga: el jugador automàtic hi fa nits senceres', () => {
-  // Tres nits: una pot anar malament (l'atzar hi és), però no totes. L'equilibri es mira amb tools/eixam.mjs, que en juga centenars
+  // Cinc nits: alguna pot anar malament (l'atzar hi és), però no totes. L'equilibri es mira amb tools/eixam.mjs, que en juga centenars
   const [onStep, F] = formes();
-  const L = [['carter', 5], ['escuder', 9], ['guilla', 7]].map(([hero, seed]) => play({ hero, seed, nit: 'farga' }, { max: 1500, onStep }).s);
+  const L = [['carter', 5], ['escuder', 9], ['guilla', 7], ['fanaler', 5], ['arna', 9]].map(([hero, seed]) => play({ hero, seed, nit: 'farga' }, { max: 1500, onStep }).s);
   const com = L.map((s) => `${s.hero.type}: ${s.lit} fanals, ${s.phase}`).join(' · ');
   assert.ok(L.every((s) => ['fi', 'mort'].includes(s.phase)), com);
-  assert.ok(L.filter((s) => s.lit >= 3).length >= 2 && L.some((s) => s.phase === 'fi'), com);
+  assert.ok(L.filter((s) => s.lit >= 3).length >= 3 && L.some((s) => s.phase === 'fi'), com);
   assert.equal(F.size, 1, 'enemics de més d’una forma');
 }, true);
 
@@ -7004,8 +7005,8 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
     assert.deepEqual([1, 3, 6, 9, 10].map((l) => HL.alEixam(id, l).rank), [0, 1, 2, 3, 3], id);
     assert.equal(EIX.create({ hero: id, rank: 9 }).tret.rang, 3);
     assert.equal(EIX.create({ hero: id }).pace, d.pas);
-    // A l'Eixam tothom entra amb tres cors, i el Roc amb quatre
-    assert.equal(d.hp, id === 'roc' ? 8 : 6, id);
+    // A l'Eixam tothom entra amb tres cors, i el Roc amb cinc
+    assert.equal(d.hp, id === 'roc' ? 10 : 6, id);
     assert.deepEqual([EIX.create({ hero: id }).hero.hp, HL.alEixam(id).hp], [d.hp, d.hp], id);
   }
   const iguals = (a, b) => assert.deepEqual(a.map((x) => Math.round(x * 100) / 100), b);

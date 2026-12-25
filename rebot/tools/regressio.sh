@@ -4,7 +4,7 @@
 # En van uns quants alhora (FILS, 3 per defecte). Els que fallen es repeteixen sols, sense res més al costat:
 # només compta com a fallada el que falla també així.
 # Les captures van a una carpeta temporal, no a seguiment/shots.
-# Ús: [FILS=3] tools/regressio.sh [carpeta de captures]
+# Ús: [FILS=3] [TEMPS=fitxer] tools/regressio.sh [carpeta de captures]     (TEMPS: hi desa quant ha trigat cadascun)
 cd "$(dirname "$0")/.." || exit 1
 export REBOT_OUT=${1:-$(mktemp -d)}
 mkdir -p "$REBOT_OUT"
@@ -17,7 +17,11 @@ prova() {
   echo "$out" | grep -v "^    at " | tail -5
   return 1
 }
-primera() { prova "$1" > /dev/null || echo "$1" >> "$feina/repetir"; }
+primera() {
+  local t0=$SECONDS
+  prova "$1" > /dev/null || echo "$1" >> "$feina/repetir"
+  echo "$((SECONDS - t0)) $1" >> "$feina/temps"
+}
 export -f prova primera
 tr '\n' '\0' < "$feina/llista" | xargs -0 -P "${FILS:-3}" -I{} bash -c 'primera "$1"' _ {}
 total=$(grep -c . "$feina/llista")
@@ -33,7 +37,10 @@ if [ -f "$feina/repetir" ]; then
     fi
   done < "$feina/repetir"
 fi
-rm -f "$feina/llista" "$feina/repetir"
+echo "els més llargs, en segons:"
+sort -rn "$feina/temps" | head -5
+[ -n "$TEMPS" ] && cp "$feina/temps" "$TEMPS"
+rm -f "$feina/llista" "$feina/repetir" "$feina/temps"
 rmdir "$feina"
 echo "recorreguts: $((total - ko)) bé, $ko malament ($repetits repetits sols; captures a $REBOT_OUT)"
 [ "$ko" -eq 0 ]

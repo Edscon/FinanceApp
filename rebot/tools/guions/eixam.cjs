@@ -132,7 +132,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(700);
     const L = await page.locator('.carta.heroi').evaluateAll((C) => C.map((c) => { const e = c.querySelector('.habilitat.eixam'); return e && { id: c.dataset.id, cors: e.querySelectorAll('.cors canvas').length, icona: e.querySelectorAll(':scope > canvas').length, nom: e.querySelector('b').textContent, text: e.querySelector('.que').textContent, surt: e.querySelector('.surt').textContent, peça: e.querySelectorAll('.surt canvas').length }; }));
     must(L.length === 8 && L.every(Boolean), `no totes les targetes parlen de l’Eixam: ${JSON.stringify(L)}`);
-    for (const o of L) must(o.icona === 1 && o.cors === (o.id === 'roc' ? 4 : 3) && o.nom && o.text.length > 30 && !/\{a\}/.test(o.text), `la targeta de ${o.id}: ${JSON.stringify(o)}`);
+    for (const o of L) must(o.icona === 1 && o.cors === (o.id === 'roc' ? 5 : 3) && o.nom && o.text.length > 30 && !/\{a\}/.test(o.text), `la targeta de ${o.id}: ${JSON.stringify(o)}`);
     must(new Set(L.map((o) => o.nom)).size === 8, 'hi ha trets repetits');
     must(L.every((o) => o.peça === 1 && /: ./.test(o.surt)) && new Set(L.map((o) => o.surt)).size === 8, `no diu amb què surt cadascú: ${JSON.stringify(L.map((o) => o.surt))}`);
     must(!(await cap()).length, `a les targetes dels herois hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
@@ -728,7 +728,7 @@ module.exports = async (page, shot) => {
       window.vius = () => s.foes.filter((e) => !e.dead);
     });
     // Tres cors per a tothom i un més per al Roc
-    must((await mira('E.s.tret.rang')) === 0 && (await mira('E.s.hero.hp')) === (id === 'roc' ? 8 : 6), `no entra amb els cors que toca: ${await mira('E.s.hero.hp')}`);
+    must((await mira('E.s.tret.rang')) === 0 && (await mira('E.s.hero.hp')) === (id === 'roc' ? 10 : 6), `no entra amb els cors que toca: ${await mira('E.s.hero.hp')}`);
     if (id === 'fanaler') {
       // A la llum d'un fanal, encès o no, fa més mal; i el fanal que encén el cura
       must(!(await mira('E.s.tret.llum')), 'ja té llum sense ser a cap fanal');

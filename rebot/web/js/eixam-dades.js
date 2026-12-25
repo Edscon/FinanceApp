@@ -73,7 +73,7 @@ export const EXTRES = {
 };
 
 // Amb quin artefacte comença cada heroi
-export const INICI = { fanaler: 'orbes', guilla: 'fantasma', arna: 'espurna', roc: 'martell', cremallot: 'oli', pescallunes: 'cometa', escuder: 'tall', carter: 'ganivet' };
+export const INICI = { fanaler: 'orbes', guilla: 'fantasma', arna: 'espurna', roc: 'martell', cremallot: 'polvora', pescallunes: 'cometa', escuder: 'tall', carter: 'ganivet' };
 
 // El tret de cada heroi: el que el fa jugar la nit d'una altra manera. Surt del que ja és al mode de rebots, i cada un s'enganxa
 // a un gest diferent: els fanals, la fuetada, arrencar a caminar, empènyer, aturar-se, rebre un cop.
@@ -86,15 +86,15 @@ export const TRETS = {
   // (Abans li calia menys per encendre'ls: arribava al cap final amb menys nivell i hi perdia.)
   fanaler: { name: 'Encenedor', icon: 't_encenedor', pas: 1, hp: 6, hint: 'Fa més mal a la llum dels fanals', desc: 'A la llum d’un fanal, encès o per encendre, fa un {a} % més de mal. Cada fanal que encén el cura mig cor.', diu: { a: [20, 25, 30, 35] }, q: { mal: [0.2, 0.25, 0.3, 0.35], cura: 1 } },
   // carrega: part del temps que li cal per carregar la fuetada
-  guilla: { name: 'Gir', icon: 't_gir', pas: 1.1, hp: 6, hint: 'La fuetada es carrega molt abans', desc: 'Camina un 10 % més de pressa i carrega la fuetada un {a} % abans.', diu: { a: [40, 45, 50, 55] }, q: { carrega: [0.6, 0.55, 0.5, 0.45] } },
+  guilla: { name: 'Gir', icon: 't_gir', pas: 1.1, hp: 6, hint: 'La fuetada es carrega molt abans', desc: 'Camina un 10 % més de pressa i carrega la fuetada un {a} % abans.', diu: { a: [50, 54, 57, 60] }, q: { carrega: [0.5, 0.46, 0.43, 0.4] } },
   // v: quantes vegades més de pressa va durant el salt. T: el que dura. r: a quina distància pica. quieta: segons aturada perquè surti
   arna: { name: 'Aleteig', icon: 't_aleteig', pas: 1, hp: 6, hint: 'Arrenca a caminar i escombra els de darrere', desc: 'Quan arrenca a caminar, surt disparada sense que la puguin tocar, i el cop d’ala escombra els enemics que deixa enrere. Cada {a} s.', diu: { a: [6, 5.5, 5, 4.5] }, q: { cd: [6, 5.5, 5, 4.5], dmg: [22, 28, 35, 44], v: 3.4, T: 0.26, r: 13, quieta: 0.2, vent: 210, lluny: 150, ample: 20, empenta: 150 } },
   // knock: el que empeny de més. v: a quina velocitat ha d'anar un enemic empès perquè faci mal en topar amb un altre. passa: part de l'empenta que s'endú l'altre
-  roc: { name: 'Estampada', icon: 't_estampada', pas: 0.9, hp: 8, hint: 'Els enemics que empeny fan mal als altres', desc: 'Empeny un {a} % més fort, i els enemics que surten empesos fan mal als que toquen. Té un cor més, i camina un 10 % més a poc a poc.', diu: { a: [80, 100, 125, 150] }, q: { knock: [0.8, 1, 1.25, 1.5], dmg: [16, 21, 27, 34], v: 70, passa: 0.6 } },
+  roc: { name: 'Estampada', icon: 't_estampada', pas: 0.9, hp: 10, hint: 'Els enemics que empeny fan mal als altres', desc: 'Empeny un {a} % més fort, i els enemics que surten empesos fan mal als que toquen. Té dos cors més, i camina un 10 % més a poc a poc.', diu: { a: [80, 100, 125, 150] }, q: { knock: [0.8, 1, 1.25, 1.5], dmg: [32, 42, 54, 68], v: 70, passa: 0.6 } },
   // llarg: fins on arriba la metxa. tram: cada quant hi ha un esclat. r: radi de cada esclat. pas: segons entre un esclat i el següent
-  cremallot: { name: 'Metxa', icon: 't_metxa', pas: 1.05, hp: 6, hint: 'Atura’t i cala foc als del voltant', desc: 'Quan s’atura, cala foc als enemics del voltant: {a} de mal per segon. Els que moren cremant esclaten i encenen els veïns.', diu: { a: [12, 15, 19, 24] }, q: { crema: [12, 15, 19, 24], dmg: [14, 18, 23, 29], r: [50, 55, 60, 65], dura: 3, esclat: 24, llarg: 60, pas: 0.09, tic: 0.3 } },
+  cremallot: { name: 'Metxa', icon: 't_metxa', pas: 1.05, hp: 6, hint: 'Atura’t i cala foc als del voltant', desc: 'Quan s’atura, cala foc als enemics del voltant: {a} de mal per segon. Els que moren cremant esclaten i encenen els veïns.', diu: { a: [18, 23, 28, 36] }, q: { crema: [18, 23, 28, 36], dmg: [14, 18, 23, 29], r: [50, 55, 60, 65], dura: 3, esclat: 24, llarg: 60, pas: 0.09, tic: 0.3 } },
   // r: fins on arriba. stun: segons atordits. lluny: on queda el munt, com a mínim. pes: a partir de quina massa només s'acosten una mica
-  pescallunes: { name: 'Estrebada', icon: 't_estrebada', pas: 1, hp: 6, hint: 'Atura’t amb la fuetada carregada', desc: 'Quan s’atura amb la fuetada carregada, aplega en un munt els enemics del voltant i els atordeix {a} s.', diu: { a: [1.1, 1.3, 1.5, 1.7] }, q: { r: [62, 70, 78, 86], stun: [1.1, 1.3, 1.5, 1.7], dmg: [14, 18, 23, 29], lluny: 27, pes: 4, carrega: 0.5 } },
+  pescallunes: { name: 'Estrebada', icon: 't_estrebada', pas: 1, hp: 6, hint: 'Atura’t amb la fuetada carregada', desc: 'Quan s’atura amb la fuetada carregada, aplega en un munt els enemics del voltant i els atordeix {a} s.', diu: { a: [1.4, 1.5, 1.6, 1.7] }, q: { r: [72, 76, 80, 86], stun: [1.4, 1.5, 1.6, 1.7], dmg: [14, 18, 23, 29], lluny: 27, pes: 4, carrega: 0.5 } },
   // planta: segons que l'armadura fa d'esquer. refa: segons fins que la torna a portar, si no la recull. crida: fins on atreu.
   // lleuger: el que corre sense. fora: s'ha d'haver allunyat això abans de poder-la recollir
   escuder: { name: 'Armadura', icon: 't_armadura', pas: 0.9, hp: 6, hint: 'L’armadura para un cop i fa d’esquer', desc: 'L’armadura para un cop i es queda plantada {a} s: els enemics van per ella. Amb ella camina a poc a poc i, sense, corre. Es refà sola, i el doble de ràpid si la recull.', diu: { a: [4, 5, 6, 7] }, q: { planta: [4, 5, 6, 7], refa: [56, 50, 44, 38], recull: 0.5, crida: 85, lleuger: 1.25, fora: 34, esclat: 12 } },
@@ -168,7 +168,7 @@ export const FOES = {
 };
 
 // Les nits. Cada una té el seu lloc (vegeu LLOCS a eixam-camp.js), els seus enemics i el seu cap final.
-// obre: la nit que s'ha de guanyar per poder-hi entrar. dur: quant més aguanten els enemics que a la primera nit.
+// obre: la nit que s'ha de guanyar per poder-hi entrar. dur: per quant es multiplica la vida dels enemics. paga: i les espurnes que dona.
 // aviat: true en una nit que encara s'està fent: es veu a la llista, amb el cadenat, però no es pot triar ni s'obre.
 // primers: els que ja hi ha en començar. esbart: els que arriben de cop, tots junts. elit: l'enemic fort. cap: el cap final.
 // etapes: una per cada fanal encès; mix: quins enemics surten i amb quin pes; esbart: cada quant arriben els de cop.
@@ -176,7 +176,7 @@ export const NITS = {
   cementiri: {
     name: 'El Cementiri', desc: 'Rates, ossos i ratpenats entre les tombes. Al final, la Campana Vella.',
     inici: 'Encén els sis fanals abans que et trobin', final: 'Els sis fanals cremen i la Campana Vella ha callat.', ve: 'Sents una campana…',
-    musica: 'vetlla', dur: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
+    musica: 'vetlla', dur: 1.07, paga: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
     etapes: [
       { mix: { rata: 1 } },
       { mix: { rata: 6, calavera: 1 }, esbart: 1 },
@@ -190,7 +190,7 @@ export const NITS = {
   panta: {
     name: 'El Pantà', desc: 'Gripaus que rauquen en anell, mosquits que es llancen sobre qui s’atura, i el terra que t’enganxa. Al final, la Flor del Fang.',
     inici: 'Encén els sis fanals abans que el fang se t’empassi', final: 'Els sis fanals cremen i la Flor del Fang s’ha pansit.', ve: 'El fang bull sota els teus peus…',
-    musica: 'pantà', obre: 'cementiri', dur: 1.16, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
+    musica: 'pantà', obre: 'cementiri', dur: 1.36, paga: 1.25, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
     etapes: [
       { mix: { gripau: 1 } },
       { mix: { gripau: 6, mosquit: 2 }, esbart: 1 },
@@ -204,7 +204,7 @@ export const NITS = {
   farga: {
     name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents. Al final, el Forjador.',
     inici: 'Encén els sis fanals abans que el foc et tanqui', final: 'Els sis fanals cremen i el Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…',
-    musica: 'brasa', obre: 'panta', dur: 1.56, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
+    musica: 'brasa', obre: 'panta', dur: 1.86, paga: 1.7, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
     etapes: [
       { mix: { caliu: 1 } },
       { mix: { caliu: 6, bomba: 1 }, esbart: 1 },
