@@ -4,7 +4,7 @@ import { drawSprite, PAL, withAlpha, clearSprites, INK, SPRITES, postura, prepar
 import { quanArribi, hiEs } from './imatges.js';
 import { glow, halo, noise1 } from './ink.js';
 import { ENEMIES, PROPS, HEROES, TRAITS, LIGHT, lookOf } from './data.js';
-import { threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, hung, dropping, ropeOf, holder, shuts, touches, rimAt, P, ORB_R, ROLL } from './sim.js';
+import { cornered, threats, inZone, mult, armed, spiky, scalding, guarded, mirrored, mirrorSpot, lamps, shaded, hung, dropping, ropeOf, holder, shuts, touches, rimAt, P, ORB_R, ROLL } from './sim.js';
 import * as FX from './fx.js';
 import { icon } from './icons.js';
 import { KINDS, ZONE_LEN, RULES, lenOf } from './run.js';
@@ -1954,8 +1954,8 @@ function enemy(v, ctx, it, time, s, intro) {
     ctx.fillRect(x - w / 2, top + 7, w * got, 1.8);
     ctx.restore();
   }
-  if (e.open) {
-    // Atordit: el doble de mal, ben a la vista
+  if (e.open || cornered(s, e)) {
+    // Atordit, o l'últim que queda: el doble de mal, ben a la vista
     const top = cap + 1;
     const k = 1 + 0.1 * Math.sin(time * 7);
     ctx.save();
@@ -2354,14 +2354,21 @@ function hud(v, g) {
 
   // Relíquies que portes (si les toques, s'obre la llista). Al davant de tot, l'arma de l'Eriçó, amb els combats que li queden
   v.relicBox = null;
+  let rows = 0;
   const arma = run && run.arma;
   const carried = run ? [...(arma ? [`a_${arma.id}`] : []), ...run.relics] : [];
   if (carried.length) {
     const n2 = carried.length;
-    const rs = 21 * u;
-    const stepX = Math.min(rs + 3 * u, (W - 24 * u - rs) / Math.max(1, n2 - 1));
-    const ry = v.cv.height - 17 * u;
-    v.relicBox = [0, ry - rs, 12 * u + (n2 - 1) * stepX + rs + 10 * u, v.cv.height];
+    // Una filera i, si no hi caben, dues. A la dreta hi ha el botó de pausa; a les pantalles baixes, les dues fileres són més petites
+    const wide = W - 60 * u;
+    rows = n2 * 24 * u > wide + 3 * u ? 2 : 1;
+    const per = Math.ceil(n2 / rows);
+    const low = rows > 1 && v.bot < 92 * u;
+    const rs = (low ? 17 : 21) * u;
+    const stepX = Math.min(rs + 3 * u, (wide - rs) / Math.max(1, per - 1));
+    const stepY = rs + (low ? 1 : 2) * u;
+    const ry = v.cv.height - (rows > 1 ? 14 : 17) * u - (rows - 1) * stepY;
+    v.relicBox = [0, ry - rs, Math.min(W - 47 * u, 12 * u + (per - 1) * stepX + rs + 10 * u), v.cv.height];
     if (arma) {
       // L'arma va dins d'un cercle, amb un punt per cada combat que aguantarà
       ctx.beginPath();
@@ -2375,7 +2382,7 @@ function hud(v, g) {
     for (let i = 0; i < n2; i++) {
       const pop = g.relicPop && g.relicPop.id === carried[i] ? Math.max(0, 1 - g.relicPop.t / 0.5) : 0;
       const sz = rs * (1 + pop * 0.7);
-      ctx.drawImage(icon(carried[i], Math.round(sz)), Math.round(12 * u + i * stepX + rs / 2 - sz / 2), Math.round(ry - sz / 2 - pop * 8 * u));
+      ctx.drawImage(icon(carried[i], Math.round(sz)), Math.round(12 * u + (i % per) * stepX + rs / 2 - sz / 2), Math.round(ry + Math.floor(i / per) * stepY - sz / 2 - pop * 8 * u));
     }
     for (let k = 0; arma && k < RULES.arma; k++) {
       ctx.beginPath();
@@ -2389,7 +2396,7 @@ function hud(v, g) {
   }
 
   // Peu: comptador de rebots o missatge
-  const by = v.cv.height - Math.max(v.bot * 0.56, 46 * u);
+  const by = v.cv.height - Math.max(v.bot * 0.56, (rows > 1 ? 62 : 46) * u);
   if (g.combo && g.combo.n > 0) {
     const k = g.combo.pop;
     const size = (26 + Math.min(g.combo.n, 12) * 1.4) * u * (1 + k * 0.3);

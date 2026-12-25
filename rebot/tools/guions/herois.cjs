@@ -54,7 +54,7 @@ module.exports = async (page, shot) => {
       const rb = window.rebot;
       rb.manual(true);
       rb.steps(30);
-      rb.run.elits = 2;
+      rb.run.vidres = 2;
       rb.g.s.hero.hp = 1;
       let n = 0;
       while (rb.g.s.phase !== 'dead' && n++ < 40) {
@@ -65,10 +65,10 @@ module.exports = async (page, shot) => {
       rb.manual(false);
     });
     await page.waitForTimeout(3000);
-    const a = await R(() => ({ elits: window.rebot.run.elits, vidres: window.rebot.save.vidres, cofres: window.rebot.save.cofres, linia: document.querySelector('.final .vidres b').textContent, dibuixos: document.querySelectorAll('.final .cofres canvas').length, nivell: window.rebot.META.heroLevel(window.rebot.save, 'fanaler').level }));
+    const a = await R(() => ({ deixats: window.rebot.run.vidres, vidres: window.rebot.save.vidres, cofres: window.rebot.save.cofres, linia: document.querySelector('.final .vidres b').textContent, dibuixos: document.querySelectorAll('.final .cofres canvas').length, nivell: window.rebot.META.heroLevel(window.rebot.save, 'fanaler').level }));
     console.log(JSON.stringify(a));
-    // Zona 2: un cap vençut (4 vidres i un cofre de fusta) i els enemics d'elit que hagi vençut
-    must(a.vidres === 11 + 4 + a.elits && a.linia === `+${4 + a.elits}` && a.cofres.fusta === 1 && a.dibuixos === 1, `el botí no lliga: ${JSON.stringify(a)}`);
+    // Zona 2: un cap vençut (4 vidres i un cofre de fusta) i els que hagin deixat els enemics d'elit
+    must(a.vidres === 11 + 4 + a.deixats && a.linia === `+${4 + a.deixats}` && a.cofres.fusta === 1 && a.dibuixos === 1, `el botí no lliga: ${JSON.stringify(a)}`);
     must(a.nivell === 1, 'jugar no ha de pujar el nivell');
     await shot('59-final-vidres.jpg');
     await page.click('.final .boto:not(.fluix)');

@@ -37,7 +37,7 @@ const dinsDe = (d) => (d.swarm ? CAMP : []);
 const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
 const claror = (i, level = 0) => DOOR[level] || THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent;
 // Les imatges que cal tenir per ensenyar l'escena
-export const imatgesInici = (save) => ['icones', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', ...save.heroes.map((id) => HEROES[id].sprite)];
+export const imatgesInici = (save) => ['icones', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', ...save.heroes.map((id) => HEROES[id].sprite)];
 
 // La porta i el que s'hi veu a dins: el buit fosc i la claror. L'origen és als peus de l'heroi, al mig.
 function porta(c, i, color, a = 1) {

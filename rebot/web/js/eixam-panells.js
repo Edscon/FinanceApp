@@ -9,6 +9,7 @@ import { MAX_LVL, SLOTS, isMax, nameOf } from './eixam.js';
 
 const ROMA = ['', 'I', 'II', 'III'];
 const LINIA = { nou: '#4a4750', puja: '#2f8fa0', fos: '#c9613a' };
+const MARC = ['ferro', 'ferro', 'esmalt', 'or']; // segons el nivell; una fusió va amb la trena
 
 export const punts = (lvl) => {
   const p = el('div', 'punts-nivell');
@@ -40,7 +41,7 @@ function targeta(slots, o, i) {
   c.type = 'button';
   c.dataset.id = o.id;
   c.style.setProperty('--i', i);
-  frame(c, { fill: '#201f26', inner: especial || nou ? LINIA.nou : LINIA.puja, seed: hash(o.id) });
+  frame(c, { fill: '#201f26', inner: especial || nou ? LINIA.nou : LINIA.puja, marc: MARC[especial ? 1 : o.lvl], seed: hash(o.id) });
   const ic = el('div', 'ic');
   ic.append(iconEl(especial ? especial.icon : o.id, 50));
   const tx = el('div', 'tx');
@@ -229,7 +230,7 @@ const MOTIU = { lloc: 'No et queda lloc: ven-ne un.', vida: 'Ja tens tota la vid
 function cosa(q) {
   const c = el('button', 'carta eix');
   c.type = 'button';
-  frame(c, { fill: '#201f26', inner: LINIA.nou, seed: hash(q.name) });
+  frame(c, { fill: '#201f26', inner: LINIA.nou, marc: 'ferro', seed: hash(q.name) });
   const ic = el('div', 'ic');
   ic.append(iconEl(q.icon, 46));
   const tx = el('div', 'tx');
@@ -254,7 +255,7 @@ export function fornal({ slots, premi, parelles, onFuse, onSkip }) {
   const armed = performance.now() + 350;
   const row = el('div', 'gresol');
   const card = el('div', 'carta eix resultat');
-  frame(card, { fill: '#241d1c', inner: LINIA.fos, seed: 61 });
+  frame(card, { fill: '#241d1c', inner: LINIA.fos, marc: 'trena', seed: 61 });
   const cos = el('div', 'dins');
   card.append(cos);
   const go = button('Fon-los', () => {
@@ -330,7 +331,7 @@ export function receptari({ save, onMarca, onClose }) {
         c.setAttribute('aria-pressed', String(on));
       }
       c.dataset.id = id;
-      frame(c, { fill: on ? '#2a2418' : '#201f26', inner: on ? '#c9963a' : vista ? LINIA.fos : LINIA.nou, seed: hash(id) });
+      frame(c, { fill: on ? '#2a2418' : '#201f26', inner: on ? '#c9963a' : vista ? LINIA.fos : LINIA.nou, marc: vista ? 'trena' : on ? 'or' : null, seed: hash(id) });
       const ic = el('div', 'ic');
       ic.append(iconEl(id, 48));
       const tx = el('div', 'tx');
@@ -389,7 +390,7 @@ export function llista({ slots, onClose }) {
   for (const a of slots) {
     for (const id of a.ids) {
       const c = el('div', 'carta eix');
-      frame(c, { fill: '#201f26', inner: a.own || a.ids.length > 1 ? LINIA.fos : LINIA.nou, seed: hash(id) });
+      frame(c, { fill: '#201f26', inner: a.own || a.ids.length > 1 ? LINIA.fos : LINIA.nou, marc: a.own || a.ids.length > 1 ? 'trena' : MARC[a.lvl], seed: hash(id) });
       const ic = el('div', 'ic');
       ic.append(iconEl(id, 42));
       const tx = el('div', 'tx');

@@ -5,6 +5,7 @@
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=botiga&seed=9&sala=botiga&pas=3&or=140&hp=3&reliquies=pedra,molla" 360 760 2
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=cap&seed=4&sala=cap&pas=6&reliquies=pedra,molla,tall,espurna" 360 760 2
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=final&seed=12&reliquies=oli,tall,espurna" 360 760 2
+const premi = require('../premi.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -29,6 +30,7 @@ module.exports = async (page, shot) => {
 
   if (what === 'portes') {
     await play(false);
+    await premi(page);
     await R(() => {
       const rb = window.rebot;
       rb.steps(110);

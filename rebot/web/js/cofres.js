@@ -32,8 +32,8 @@ export function openChest(save, id, rnd = Math.random) {
 
 // Caps vençuts en una partida (també els de la Vetlla)
 export const bossesOf = (run) => (isMine(run) ? 0 : run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
-// Vidres que dona una partida: un per cada enemic d'elit i uns quants per cada cap. Com més dificultat, més en dona.
-export const vidresOf = (run) => Math.round(((run.elits || 0) + bossesOf(run) * 4) * (1 + levelAt(run.level).sparks));
+// Vidres que dona una partida: els que han deixat els enemics d'elit i uns quants per cada cap. Com més dificultat, més en dona.
+export const vidresOf = (run) => Math.round(((run.vidres ?? run.elits ?? 0) + bossesOf(run) * 4) * (1 + levelAt(run.level).sparks));
 // Cofres que dona una partida: un de fusta per cap; l'últim, de ferro, o d'or si és el primer cop que es venç
 // Al Pou, un per tram: cada tres, de ferro; cada cinc, d'or el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
 export function chestsOf(run, first, record = 0) {

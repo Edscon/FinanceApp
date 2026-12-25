@@ -1,5 +1,6 @@
 // Comprovacions de la fase 8: la partida es reprèn si l'aplicació es tanca a mitges.
 // Ús: node tools/play.cjs tools/guions/fase8.cjs "" 360 760 2
+const premi = require('../premi.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const must = (ok, msg) => {
@@ -14,7 +15,7 @@ module.exports = async (page, shot) => {
   // Comença una partida, neteja la primera sala i passa a la segona
   await page.click('.boto.baixa');
   await page.waitForTimeout(2400);
-  const before = await R(() => {
+  await R(() => {
     const rb = window.rebot;
     rb.manual(true);
     for (let n = 0; rb.g.s.phase !== 'clear' && rb.g.s.phase !== 'dead' && n < 40; n++) {
@@ -22,7 +23,10 @@ module.exports = async (page, shot) => {
       rb.launch(b.ang, 1);
       rb.steps(1800, (log, s) => s.phase === 'aim' || s.phase === 'clear' || s.phase === 'dead');
     }
-    rb.steps(160);
+  });
+  await premi(page);
+  const before = await R(() => {
+    const rb = window.rebot;
     const t = rb.shotTo(0);
     rb.launch(t.ang, t.p);
     rb.steps(700, (log) => log.includes('exit'));

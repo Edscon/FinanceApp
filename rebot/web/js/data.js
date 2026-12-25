@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.048';
+export const VERSION = '0.049';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -223,7 +223,7 @@ export const TRAITS = {
   blindat: { name: 'Blindat', color: '#a9c0d6', armor: 0.6 },
   explosiu: { name: 'Explosiu', color: '#ff6a3c', r: 30, dmg: 14 },
 };
-export const CHAMP = { hp: 1.5, gold: 2, sparks: 2 };
+export const CHAMP = { hp: 1.5, gold: 2, sparks: 1, vidre: 2 }; // vidre: cada quants campions d'una sala en deixa un
 
 // Radi de la claror d'un fanal encès
 export const LIGHT = 46;

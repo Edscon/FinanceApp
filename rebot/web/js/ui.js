@@ -1,6 +1,7 @@
 // ui.js — panells per sobre del joc (HTML), amb marcs dibuixats a tinta.
 import { shape, rng } from './ink.js';
 import { icon } from './icons.js';
+import { FORA, marcAPunt, pintaMarc } from './marcs.js';
 import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, setState } from './relics.js';
 import { SPRITES, PORTRAIT, portrait, imatgesRetrat } from './art.js';
 import { carrega, hiEs } from './imatges.js';
@@ -54,34 +55,43 @@ function rough(W, H, inset, seed, cut = 2.2) {
   ];
 }
 
+// `o.marc`: un marc pintat (marcs.js) en lloc del de tinta; el llenç és una mica més gros que la targeta, perquè en sobresurt
 function drawFrame(cv, w, h, o) {
   const dpr = dprOf();
   const k = unit() * (o.k || 2.3); // píxels de pantalla per unitat de tinta
-  cv.width = Math.max(1, Math.round(w * dpr));
-  cv.height = Math.max(1, Math.round(h * dpr));
+  const f = o.marc ? FORA * unit() : 0;
+  cv.width = Math.max(1, Math.round((w + 2 * f) * dpr));
+  cv.height = Math.max(1, Math.round((h + 2 * f) * dpr));
   const c = cv.getContext('2d');
-  c.scale(dpr * k, dpr * k);
+  c.setTransform(dpr * k, 0, 0, dpr * k, f * dpr, f * dpr);
   const W = w / k;
   const H = h / k;
   const seed = o.seed || 3;
   const edge = rough(W, H, 1.3, seed);
   // Fons pla amb una ombra molt suau, vora fina i un filet interior
   shape(c, edge, { fill: o.fill || '#17161b', line: 0, seed, shade: o.shade ?? 0.22, light: o.light ?? 0.03, hatch: 0 });
+  if (o.marc && marcAPunt()) {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    pintaMarc(c, o.marc, cv.width, cv.height, unit() * dpr);
+    return;
+  }
   shape(c, edge, { fill: null, line: (o.line ?? 1.25) * 0.5, seed, stroke: o.stroke, amp: 0.06 });
   if (o.inner !== false) shape(c, rough(W, H, 3.4, seed + 7, 1.6), { fill: null, line: 0.26, seed: seed + 7, stroke: o.inner || RAR_LINE[0], amp: 0.05 });
 }
 
-// Posa un marc de tinta de fons a un element (es redibuixa si canvia de mida)
+// Posa un marc de fons a un element (es redibuixa si canvia de mida)
 export function frame(node, o = {}) {
   const cv = el('canvas', 'marc');
+  if (o.marc) cv.style.cssText = `inset: calc(var(--u) * ${-FORA}); width: calc(100% + var(--u) * ${2 * FORA}); height: calc(100% + var(--u) * ${2 * FORA})`;
   node.prepend(cv);
   const seed = o.seed || 1 + Math.floor(Math.random() * 900);
   let last = '';
   const paint = () => {
     const w = node.clientWidth;
     const h = node.clientHeight;
-    if (!w || !h || last === `${w}x${h}`) return;
-    last = `${w}x${h}`;
+    const mida = `${w}x${h}${o.marc && marcAPunt() ? 'p' : ''}`;
+    if (!w || !h || last === mida) return;
+    last = mida;
     drawFrame(cv, w, h, { ...o, seed });
   };
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(paint).observe(node);
@@ -196,10 +206,13 @@ export function fused(f) {
   setTimeout(() => box.remove(), 3800);
 }
 
+// El marc d'una relíquia diu què és: ferro, esmalt, or i coure per raresa; espines si és maleïda, i trena si és una fusió
+const marcDe = (r) => (r.curse ? 'espines' : r.from ? 'trena' : ['ferro', 'ferro', 'esmalt', 'or', 'coure'][r.rar || 0]);
+
 function relicCard(r, right = null, owned = null) {
   const c = el('button', `carta r${r.rar || 0}${r.curse ? ' maleida' : ''}`);
   c.type = 'button';
-  frame(c, { fill: r.curse ? '#221d2b' : '#201f26', inner: r.curse ? CURSE_LINE : RAR_LINE[r.rar || 0], seed: hash(r.id) });
+  frame(c, { fill: r.curse ? '#221d2b' : '#201f26', inner: r.curse ? CURSE_LINE : RAR_LINE[r.rar || 0], marc: marcDe(r), seed: hash(r.id) });
   const ic = el('div', 'ic');
   ic.append(iconEl(r.icon || r.id, 50));
   const tx = el('div', 'tx');
@@ -467,8 +480,10 @@ export function relicList({ relics, arma = null, onClose }) {
     list.append(box);
   }
   if (arma) list.append(armaCard(arma.id, arma.left));
-  relics.forEach((id, i) => {
-    const c = relicCard(RELIC[id]);
+  // Primer les que manen: fusions, les de nivell 2 i, després, per raresa
+  const pes = (r) => (r.fusion ? 100 : 0) + (r.level === 2 ? 10 : 0) + (r.rar || 0);
+  relics.map((id) => RELIC[id]).sort((a, b) => pes(b) - pes(a)).forEach((r, i) => {
+    const c = relicCard(r);
     c.style.setProperty('--i', Math.min(i, 6));
     list.append(c);
   });
@@ -1364,7 +1379,8 @@ export function settings(o) {
     rel.type = 'button';
     frame(rel, { fill: '#1c1b21', seed: 19 });
     const icons = el('div', 'reliquies');
-    for (const id of o.relics.slice(-8)) icons.append(iconEl(id, 24));
+    // Totes, si hi caben en tres fileres
+    for (const id of o.relics.slice(-30)) icons.append(iconEl(id, o.relics.length > 10 ? 22 : 24));
     const cap = el('div', 'fila');
     cap.append(el('span', null, o.relicsName || 'Relíquies'), el('b', null, String(o.relics.length)));
     rel.append(cap, icons);

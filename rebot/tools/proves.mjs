@@ -18,11 +18,12 @@ import { SPRITES, hasPortrait } from '../web/js/art.js';
 import { TAULA } from '../web/js/taula-art.js';
 import { RELICS, RELIC, FUSIONS, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
 import { hasIcon } from '../web/js/icons.js';
-import { heroDmg, heal, shift, scalding, mult, OPEN } from '../web/js/sim.js';
+import { heroDmg, heal, shift, scalding, mult, OPEN, RITME, cornered, pressa, goTo, clone } from '../web/js/sim.js';
 import * as EIX from '../web/js/eixam.js';
 import * as ED from '../web/js/eixam-dades.js';
 import * as CAMP from '../web/js/eixam-camp.js';
 import * as PROESA from '../web/js/proeses.js';
+import { MARCS, COSTAT, CANTO, VORA, K } from '../web/js/taula-marcs.js';
 import { createBot, think, play } from './eixam-bot.mjs';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
@@ -407,8 +408,8 @@ test('els campions surten més sovint com més avall, mai a l’inici, i tenen m
   const brasa = count(2, 4, 0);
   const fons = count(2, 4, 1);
   assert.ok(cripta.rate > 0 && cripta.top <= 1, 'a la Cripta, un com a molt: ' + JSON.stringify(cripta));
-  assert.ok(brasa.rate > cripta.rate * 1.5 && brasa.top <= 2, JSON.stringify(brasa));
-  assert.ok(fons.rate > brasa.rate && fons.top <= 3, JSON.stringify(fons));
+  assert.ok(brasa.rate > cripta.rate * 1.5 && brasa.top <= RUN.RULES.champ.max[2], JSON.stringify(brasa));
+  assert.ok(fons.rate > brasa.rate && fons.top <= RUN.RULES.champ.max[2] + 1, JSON.stringify(fons));
   assert.equal(count(2, 4, 1, 'elite').rate, 0, 'a les sales d’elit no n’hi ha');
   // Cada zona, una mica més que l'anterior
   const odds = RUN.ZONES.map((_, zone) => RUN.champOdds({ zone, step: 4, level: 0 }).p);
@@ -651,7 +652,7 @@ test('els calabossos: cada un s’obre vencent l’anterior, i cada dificultat, 
     return RUN.payout(r);
   };
   assert.ok(pay(1, 0) > pay(0, 0) && pay(0, 1) > pay(0, 0), 'el que costa més, paga més');
-  assert.deepEqual([META.levelInfo(0, 2).hp, META.levelInfo(0, 2).deep, META.levelInfo(0, 1).deep, META.levelInfo(1, 3).deep], [100, true, false, false]);
+  assert.deepEqual([META.levelInfo(0, 2).hp, META.levelInfo(0, 2).deep, META.levelInfo(0, 1).deep, META.levelInfo(1, 3).deep], [Math.round((RUN.LEVELS[2].hp - 1) * 100), true, false, false]);
 });
 
 test('les quatre dificultats: cada una és més dura que l’anterior i canvia regles, no només vida', () => {
@@ -1311,6 +1312,29 @@ test('vidres i cofres: en donen els enemics d’elit i els caps, i cada cofre do
   // I el desat ho conserva tot
   const back = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.deepEqual([back.vidres, back.cofres, back.gifts], [save.vidres, { fusta: 6, ferro: 1 }, 1]);
+});
+
+test('la paga: els campions deixen una espurna cada un i un vidre cada dos, i els d’elit de debò, sempre', () => {
+  const s = room({ start: [89, 250], enemies: [0, 1, 2, 3, 4].map((i) => ({ type: 'rata', x: 25 + i * 32, y: 60, hp: 1, trait: 'rapid' })).concat({ type: 'rata', x: 89, y: 130, hp: 900 }) });
+  s.mods.pierce = 9;
+  const vidres = [];
+  for (let k = 0; k < 40 && s.stats.elits < 5 && s.phase === 'aim'; k++) {
+    s.hero.hp = s.hero.maxHp;
+    const e = s.enemies.find((x) => x.alive && x.trait);
+    launch(s, Math.atan2(e.y - s.hero.y, e.x - s.hero.x), 1);
+    settle(s);
+    for (const ev of s.events) if (ev.t === 'kill' || ev.t === 'fall') vidres.push(ev.vidre);
+    s.events.length = 0;
+  }
+  assert.deepEqual([s.stats.elits, s.stats.vidres, s.sparks], [5, 3, 5]);
+  assert.deepEqual(vidres, [true, false, true, false, true]);
+  const run = RUN.newRun(3, 'fanaler');
+  assert.equal(run.vidres, 0);
+  Object.assign(run, { vidres: 7, elits: 12, zone: 2 });
+  assert.equal(COFRES.vidresOf(run), 7 + 2 * 4, 'es cobren els vidres que han caigut, no els enemics');
+  assert.equal(COFRES.vidresOf({ ...run, vidres: undefined }), 12 + 2 * 4, 'una partida desada d’abans compta com abans');
+  Object.assign(run, { sparks: 40, rooms: 11 });
+  assert.equal(RUN.payout(run), 46);
 });
 
 test('els enemics d’elit vençuts es compten', () => {
@@ -2236,7 +2260,7 @@ test('l’altar canvia vida per una relíquia, mai no mata i es fa servir un sol
   assert.ok(rare(big.luck) > rare(small.luck) * 1.25, `${rare(big.luck)} contra ${rare(small.luck)}`);
 });
 
-test('les sales de repte només donen premi si es compleix la condició', () => {
+test('a les sales de repte el premi és millor si es compleix la condició', () => {
   const kinds = new Set();
   for (let seed = 1; seed <= 40; seed++) {
     const run = RUN.newRun(seed);
@@ -2255,9 +2279,9 @@ test('les sales de repte només donen premi si es compleix la condició', () => 
   assert.equal(RUN.challengeDone({ kind: 'torns', n: 6 }, { turns: 6, hurt: 5 }), true);
   assert.equal(RUN.challengeDone({ kind: 'torns', n: 6 }, { turns: 7, hurt: 0 }), false);
   const run = RUN.newRun(1);
-  assert.equal(RUN.rewardOf(run, 'repte', false), null, 'repte perdut: sense premi');
-  assert.ok(RUN.rewardOf(run, 'repte', true).relics > 0);
-  assert.equal(RUN.rewardOf(run, 'combat'), null);
+  const perdut = RUN.rewardOf(run, 'repte', false);
+  const fet = RUN.rewardOf(run, 'repte', true);
+  assert.ok(perdut.relics === 3 && fet.relics === 3 && fet.luck > perdut.luck && !perdut.sparks && fet.sparks > 0, 'perdut, el premi és el d’un combat normal');
   // El torn que es compta és el del llançament que neteja la sala
   const s = room({ enemies: [{ type: 'rata', x: 80, y: 120, hp: 1 }] });
   shoot(s, UP, 1);
@@ -2272,6 +2296,174 @@ test('les sales de repte només donen premi si es compleix la condició', () => 
   // Les condicions es poden forçar per a les proves
   assert.equal(RUN.enterRoom(Object.assign(RUN.newRun(2), { step: 2 }), 'repte', { challenge: 'net' }).spec.challenge.kind, 'net');
   assert.equal(RUN.enterRoom(Object.assign(RUN.newRun(3), { step: 2 }), 'repte', { challenge: 'torns' }).spec.challenge.kind, 'torns');
+});
+
+test('tots els combats donen una millora, i els que costen més la donen millor', () => {
+  const run = RUN.newRun(1);
+  const sort = (k) => RUN.rewardOf(run, k).luck;
+  for (const k of ['combat', 'altar', 'hard', 'repte', 'maleida', 'elite', 'cap']) assert.equal(RUN.rewardOf(run, k).relics, 3, k);
+  assert.ok(sort('combat') < sort('hard') && sort('hard') < sort('elite') && sort('elite') < sort('cap'));
+  assert.equal(sort('altar'), sort('combat'), 'l’altar ja dona la seva, a canvi de vida');
+  for (const k of ['cofre', 'botiga', 'font', 'trobada']) assert.equal(RUN.rewardOf(run, k), null, k);
+  // El que diuen les portes
+  assert.match(RUN.KINDS.combat.hint, /Dona una relíquia/);
+});
+
+test('embranzida: qui en tomba dos d’una tirada torna a llançar abans que els altres es moguin', () => {
+  const taula = (hp, o = {}) => room({ ...o, enemies: [{ type: 'rata', x: 80, y: 150, hp: hp[0] }, { type: 'rata', x: 80, y: 110, hp: hp[1] }, { type: 'rata', x: 30, y: 60, hp: 900 }, { type: 'rata', x: 130, y: 60, hp: 900 }] });
+  // Travessa els dos primers i els mata: no hi ha torn dels enemics
+  const s = taula([1, 1], { mods: { ...BASE_MODS, pierce: 9 } });
+  s.extra = 1;
+  shoot(s, UP, 0.7);
+  assert.equal(s.stats.kills, 2);
+  const r = s.events.find((e) => e.t === 'rush');
+  assert.deepEqual([r.n, r.kills], [1, 2]);
+  assert.deepEqual([s.phase, s.turn, s.extra], ['aim', 1, 1], 'ni passa el torn ni gasta el segon vol');
+  assert.ok(!types(s).includes('turn') && !types(s).includes('strike'), types(s).join(' '));
+  // El següent llançament, si no en tomba dos, ja és normal i s'acaba la ratxa
+  s.extra = 0;
+  Object.assign(s.hero, { x: 80, y: 220 });
+  shoot(s, 0, 0.2);
+  assert.deepEqual([s.phase, s.turn, s.rushes], ['aim', 2, 0]);
+  // Amb un de sol no n'hi ha prou
+  const u = taula([1, 900], { mods: { ...BASE_MODS, pierce: 9 } });
+  shoot(u, UP, 0.7);
+  assert.equal(u.stats.kills, 1);
+  assert.ok(!types(u).includes('rush') && u.turn === 2);
+  // Si en van venint onades, en calen més; i si la sala queda neta, no cal
+  assert.ok(RITME.horde > RITME.rush && RITME.rush === 2);
+  const n = room({ enemies: [{ type: 'rata', x: 80, y: 150, hp: 1 }, { type: 'rata', x: 80, y: 110, hp: 1 }], mods: { ...BASE_MODS, pierce: 9 } });
+  shoot(n, UP, 0.7);
+  assert.ok(n.phase === 'clear' && !types(n).includes('rush'));
+});
+
+test('l’últim que queda dret està acorralat i rep el doble de mal, tret dels grossos i dels caps', () => {
+  const s = room({ enemies: [{ type: 'rata', x: 80, y: 120, hp: 900 }, { type: 'rata', x: 30, y: 60, hp: 900 }] });
+  const [a, b] = s.enemies;
+  const cop = () => {
+    const hp = a.hp;
+    Object.assign(a, { x: 80, y: 120, vx: 0, vy: 0, stun: 0 });
+    Object.assign(s.hero, { x: 80, y: 160 });
+    s.events.length = 0;
+    launch(s, UP, 0.6);
+    while (s.phase === 'flight' && a.hp === hp) step(s, DT);
+    const h = s.events.find((e) => e.t === 'hit' && e.id === a.id);
+    settle(s);
+    return h;
+  };
+  const abans = cop();
+  assert.ok(!cornered(s, a) && !abans.open, 'encara en queden dos');
+  b.alive = false;
+  s.stats.kills = 1;
+  assert.ok(!cornered(s, a), 'en una sala de dos no hi ha ningú a qui acorralar');
+  s.stats.kills = 2;
+  assert.ok(cornered(s, a) && !cornered(s, { ...a, boss: true }) && !cornered(s, { ...a, type: 'banyut' }));
+  const ara = cop();
+  assert.equal(ara.dmg, Math.round(abans.dmg * RITME.last));
+  assert.ok(ara.open, 'es veu com un cop doble');
+  assert.ok(!cornered({ ...s, horde: { left: [1], marks: [] } }, a), 'mentre en vinguin més, no');
+});
+
+test('els grossos de les sales d’elit porten menys vida que un cap: sols, el combat s’eternitzava', () => {
+  const run = RUN.newRun(4);
+  run.zone = 1;
+  run.step = 3;
+  const e = RUN.enterRoom(run, 'elite').spec.enemies[0];
+  assert.ok(ENEMIES[e.type].elite && !e.boss);
+  assert.equal(e.hp, Math.round(Math.round(ENEMIES[e.type].hp * RUN.hpScale(run, true)) * RUN.RULES.elite));
+  run.step = 6;
+  const c = RUN.enterRoom(run, 'cap').spec.enemies[0];
+  assert.equal(c.hp, Math.round(Math.round(ENEMIES[c.type].hp * RUN.hpScale(run, true)) * (1 + RUN.RULES.cap)), 'els caps, més vida per cada zona que ja es porta');
+  run.zone = 0;
+  const p = RUN.enterRoom(run, 'cap').spec.enemies[0];
+  assert.equal(p.hp, Math.round(ENEMIES[p.type].hp * RUN.hpScale(run, true)), 'el primer, la que tenia');
+});
+
+test('els últims trams d’un calabós piquen més fort i de més lluny que els primers', () => {
+  for (const d of RUN.DUNGEONS.filter((x) => (x.zones || []).length > 1)) {
+    const run = RUN.newRun(3, 'fanaler', undefined, 0, 1, false, RUN.DUNGEONS.indexOf(d));
+    const z = RUN.zonesOf(run);
+    for (let i = 1; i < z.length; i++) {
+      assert.ok(z[i].hp > z[i - 1].hp, `${d.id}: ${z[i].id} té més vida`);
+      for (const k of ['all', 'big', 'wide', 'pace']) assert.ok(z[i].hit[k] >= z[i - 1].hit[k], `${d.id}: ${z[i].id} ${k}`);
+    }
+    assert.equal(z[0].hit.all, 1, `${d.id}: al començament, un cop és mig cor`);
+  }
+  // Els campions també: cada zona, més sovint i més per sala
+  const { p, max } = RUN.RULES.champ;
+  for (let i = 1; i < p.length; i++) assert.ok(p[i] > p[i - 1] && max[i] >= max[i - 1]);
+});
+
+test('amb la sala neta, tocar una porta o un objecte hi fa anar l’heroi, sense tocar res pel camí', () => {
+  // Mentre queda algú, no
+  const s = room({ enemies: [{ type: 'rata', x: 80, y: 120, hp: 900 }] });
+  s.doors = [{ id: 0, kind: 'combat', x: 80, w: 24 }];
+  assert.equal(goTo(s, { door: 0 }), false);
+  // Totes les portes i objectes de moltes sales de debò, des de qualsevol racó
+  let voltes = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const run = RUN.newRun(seed, 'fanaler', undefined, 0, 1, false, seed % 2 ? 0 : 5);
+    run.zone = seed % 3;
+    run.step = 1 + (seed % 4);
+    const kind = ['combat', 'hard', 'cofre', 'font', 'botiga', 'altar', 'trobada'][seed % 7];
+    const base = createRoom(RUN.enterRoom(run, kind).spec);
+    base.enemies = [];
+    base.horde = null;
+    base.hazards = [];
+    settle((launch(base, UP, 0.3), base));
+    if (base.phase !== 'clear') continue;
+    base.hero.hp = 1;
+    const metes = [...base.doors.map((d) => ({ door: d.id })), ...base.props.filter((p) => PROPS[p.type].use && !p.used).map((p) => ({ prop: p.id }))];
+    for (const to of metes) {
+      const c = clone(base);
+      c.rec = true;
+      c.events = [];
+      const shots = c.stats.shots;
+      assert.ok(goTo(c, to));
+      if (c.shot.go.pts.length > 2) voltes++;
+      const p = to.prop != null ? c.props.find((o) => o.id === to.prop) : null;
+      let n = 0;
+      while (c.phase === 'flight' && n++ < 1200) {
+        step(c, DT);
+        const h = c.hero;
+        for (const o of c.props) if (o !== p && PROPS[o.type].solid && !PROPS[o.type].gate) assert.ok(!touches(o, h.x, h.y, h.r - 2.5), `sala ${seed}: passa per sobre de ${o.type}`);
+        assert.ok(!c.pits.some((o) => inPit(o, h.x, h.y, 0.85)), `sala ${seed}: passa per un forat`);
+      }
+      assert.ok(n < 480, `sala ${seed}: massa estona`);
+      assert.equal(c.stats.shots, shots, 'no compta com un llançament');
+      if (p) assert.ok(c.phase === 'clear' && c.events.some((e) => e.t === 'use' && e.id === p.id), `sala ${seed}: ${p.type}`);
+      else assert.deepEqual([c.phase, c.exit], ['exit', to.door]);
+    }
+  }
+  assert.ok(voltes > 10, `cal que alguna porta demani fer la volta: ${voltes}`);
+});
+
+test('els vols llargs s’ensenyen més de pressa, però el que hi passa és el mateix', () => {
+  const s = room();
+  assert.equal(pressa(s), 1, 'mentre s’apunta, res');
+  launch(s, UP, 1);
+  assert.equal(pressa(s), 1);
+  let top = 1;
+  let n = 0;
+  while (s.phase === 'flight') {
+    const abans = pressa(s);
+    step(s, DT);
+    n++;
+    if (s.phase !== 'flight') break;
+    assert.ok(pressa(s) >= abans && pressa(s) <= RITME.fast);
+    top = pressa(s);
+  }
+  assert.ok(top > 1, 'un vol de més d’un segon s’accelera');
+  assert.ok(s.stats.real < n * DT, 'i a la pantalla dura menys');
+});
+
+test('els marcs pintats: un per raresa, i la taula quadra amb la imatge', () => {
+  assert.deepEqual(MARCS, ['ferro', 'esmalt', 'or', 'coure', 'espines', 'trena']);
+  const b = fs.readFileSync(new URL('../web/assets/art/marcs.webp', import.meta.url));
+  const at = b.indexOf('VP8X');
+  const [w, h] = at > 0 ? [b.readUIntLE(at + 12, 3) + 1, b.readUIntLE(at + 15, 3) + 1] : [0, 0];
+  assert.deepEqual([w, h], [MARCS.length * COSTAT * K, COSTAT * K]);
+  assert.ok(CANTO * 2 < COSTAT && VORA < CANTO);
 });
 
 test('a la sala maleïda tots els enemics que poden són campions i el premi és millor', () => {

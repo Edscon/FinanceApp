@@ -44,14 +44,16 @@ function spend(save) {
 // Una carrera: partides seguides comprant millores i passant al calabós (i a la dificultat) següent a cada victòria
 function career(seed, skill, cap = 60, steady = false) {
   const save = META.newSave();
-  const out = { firstWin: 0, all: 0, max: 0, first: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0, trace: [] }; // trace: nivell de l'heroi a les partides 3, 5, 10 i 20
+  const out = { firstWin: 0, winMin: 0, all: 0, allMin: 0, max: 0, first: 0, runs: cap, wins: 0, first10: 0, level: 0, top: 0, trace: [] }; // trace: nivell de l'heroi a les partides 3, 5, 10 i 20
   // Ordre: cada calabós tal com és i, després, les versions fosques
   const places = DUNGEONS.map((d, dungeon) => dungeon).filter((i) => !DUNGEONS[i].at);
   const steps = [0, 1, 2, 3].flatMap((level) => places.map((dungeon) => ({ dungeon, level })));
   let at = 0;
+  let min = 0; // minuts jugats, comptant dos segons per apuntar cada llançament
   const chance = rng(seed * 31 + 5);
   for (let i = 1; i <= cap; i++) {
     const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), first: !out.top, ...steps[at], hl: META.heroLevel(save, save.hero).level, gentle: i === 1, steady });
+    min += r.ritme.reduce((a, x) => a + x.t + x.turns * 2, 0) / 60;
     if (save.gifts > 0) save.gifts--;
     save.sparks += r.sparks;
     save.vidres += r.vidres;
@@ -63,12 +65,12 @@ function career(seed, skill, cap = 60, steady = false) {
     if (!out.max && META.heroLevel(save, save.hero).level >= 10) out.max = i;
     if (r.won) {
       out.wins++;
-      if (!out.firstWin) out.firstWin = i;
+      if (!out.firstWin) Object.assign(out, { firstWin: i, winMin: min });
       if (at === steps.length - 1 && !out.top) out.top = i;
       at = Math.min(steps.length - 1, at + 1);
     }
     if (i <= 10) out.first10 += r.sparks;
-    if (spend(save) && !out.all) out.all = i;
+    if (spend(save) && !out.all) Object.assign(out, { all: i, allMin: min });
   }
   out.level = at;
   return out;
@@ -205,14 +207,18 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
   });
   console.log('');
   console.log('carreres de 25 partides seguides, comprant millores i passant de calabós (medianes)');
-  console.log(`${'jugador'.padEnd(10)} 1a victòria   tot comprat   calabossos vençuts         victòries   espurnes a les 10 primeres`);
+  console.log(`${'jugador'.padEnd(10)} 1a victòria (minuts)   tot comprat (minuts)   calabossos vençuts         victòries   espurnes a les 10 primeres`);
   who.forEach(([name], k) => {
     const cs = res.filter((_, j) => jobs[j].career && jobs[j].k === k);
     const show = (xs) => {
       const v = med(xs.map((x) => x || 999));
       return (v >= 999 ? 'cap' : String(v)).padStart(8);
     };
-    console.log(`${name.padEnd(10)} ${show(cs.map((c) => c.firstWin))}      ${show(cs.map((c) => c.all))}      ${String(med(cs.map((c) => c.level))).padStart(12)}            ${String(med(cs.map((c) => c.wins))).padStart(6)}      ${avg(cs, (c) => c.first10).toFixed(0).padStart(8)}`);
+    const mins = (xs) => {
+      const v = med(xs.map((x) => x || 9999));
+      return ` (${v >= 9999 ? '–' : v.toFixed(0)})`.padEnd(8);
+    };
+    console.log(`${name.padEnd(10)} ${show(cs.map((c) => c.firstWin))}${mins(cs.map((c) => c.winMin))}      ${show(cs.map((c) => c.all))}${mins(cs.map((c) => c.allMin))}      ${String(med(cs.map((c) => c.level))).padStart(12)}            ${String(med(cs.map((c) => c.wins))).padStart(6)}      ${avg(cs, (c) => c.first10).toFixed(0).padStart(8)}`);
   });
   // Relíquies: amb quines es guanya més (només orientatiu)
   const rel = Object.entries(seen).map(([id, e]) => ({ id, n: e.n, win: e.won / e.n })).sort((a, b) => b.win - a.win);

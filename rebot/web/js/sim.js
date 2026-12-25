@@ -4,6 +4,7 @@ import { RW, RH } from './scene.js';
 import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP, LIGHT } from './data.js';
 import { aiOf, reinforce, backup, mirrored, glances, called, dropOf } from './ai.js';
 import { BASE_MODS } from './relics.js';
+import { route } from './cami.js';
 
 export const DT = 1 / 240;
 
@@ -128,11 +129,12 @@ export function createRoom(spec) {
     fee: 0, // peatge pagat o tornat que encara s'ha de comptar fora de la sala
     sparks: 0,
     nid: 1,
-    stats: { shots: 0, hits: 0, kills: 0, elits: 0, best: 0, hurt: 0 },
+    stats: { shots: 0, hits: 0, kills: 0, elits: 0, vidres: 0, best: 0, hurt: 0, real: 0 }, // real: segons que ha durat a la pantalla
   };
   applyMods(s, mods);
   s.shield = s.mods.shield;
   s.extra = s.mods.extra;
+  s.rushes = 0; // embranzides seguides
   s.frail = s.mods.frail;
   for (const p of spec.props || []) {
     const q = addProp(s, p.type, p.x, p.y);
@@ -258,6 +260,76 @@ export function launch(s, ang, power) {
   for (const e of s.enemies) if (ENEMIES[e.type].ears) e.mem.left = e.intent && e.intent.kind === 'hush' ? null : ENEMIES[e.type].ears;
   emit(s, { t: 'launch', power: p, ang });
   return true;
+}
+
+// Amb la sala neta, l'heroi pot anar tot sol fins a una porta o un objecte, esquivant el que hi hagi pel mig. to: { door: id } o { prop: id }
+export const GO = 250; // a quina velocitat hi va
+export function goTo(s, to) {
+  if (s.phase !== 'clear') return false;
+  const h = s.hero;
+  const d = to.door != null ? s.doors.find((o) => o.id === to.door) : null;
+  const p = to.prop != null ? s.props.find((o) => o.id === to.prop && o.alive && PROPS[o.type].use && !o.used) : null;
+  if (!d && !p) return false;
+  const r = h.r - 0.8;
+  const free = (x, y) => x >= r && x <= RW - r && y >= r && y <= RH - r && !over(s.gaps, x, y)
+    && !s.props.some((o) => o !== p && o.alive && !rail(o) && touches(o, x, y, r)) && !s.pits.some((o) => inPit(o, x, y, 0.95));
+  const goal = d ? [d.x, h.r] : [p.x, p.y];
+  const pts = route(h.x, h.y, ...goal, free) || [[h.x, h.y], goal];
+  const ang = Math.atan2(pts[1][1] - h.y, pts[1][0] - h.x);
+  if (Math.abs(Math.cos(ang)) > 0.1) h.face = Math.cos(ang) > 0 ? 1 : -1;
+  h.braking = false;
+  s.shot = { x0: h.x, y0: h.y, rebots: 0, base: 0, hits: 0, dmg: 0, kills: 0, braked: true, used: true, t: 0, free: true, first: true, pierce: 0, through: 0, go: { pts, i: 1, door: d ? d.id : null, prop: p ? p.id : null } };
+  s.phase = 'flight';
+  emit(s, { t: 'launch', power: 0.25, ang });
+  return true;
+}
+function stepGo(s, dt) {
+  const h = s.hero;
+  const go = s.shot.go;
+  const p = go.prop != null ? s.props.find((o) => o.id === go.prop) : null;
+  let left = GO * dt;
+  while (left > 0 && go.i < go.pts.length) {
+    const [x, y] = go.pts[go.i];
+    const d = hyp(x - h.x, y - h.y);
+    // Davant d'un objecte s'atura quan el toca
+    if (p && hyp(p.x - h.x, p.y - h.y) <= h.r + p.r + 0.5) break;
+    if (d <= left) {
+      h.x = x;
+      h.y = y;
+      left -= d;
+      go.i++;
+      continue;
+    }
+    h.vx = ((x - h.x) / d) * GO;
+    h.vy = ((y - h.y) / d) * GO;
+    h.x += h.vx * (left / GO);
+    h.y += h.vy * (left / GO);
+    return;
+  }
+  h.vx = h.vy = 0;
+  if (go.door == null) {
+    if (p) useProp(s, p);
+    if (s.phase === 'flight') endFlight(s);
+    return;
+  }
+  const d = s.doors.find((o) => o.id === go.door);
+  s.phase = 'exit';
+  s.exit = d.id;
+  emit(s, { t: 'exit', id: d.id, kind: d.kind, x: h.x, y: h.y });
+}
+// L'heroi toca un objecte que serveix per a alguna cosa: cofre, font, botiga, altar…
+function useProp(s, p) {
+  const d = PROPS[p.type];
+  const h = s.hero;
+  if (p.used || (d.calm && !s.cleared)) return;
+  if (d.heal && h.hp >= h.maxHp) {
+    if (!s.shot.told) emit(s, { t: 'full', id: p.id, x: p.x, y: p.y });
+    s.shot.told = true;
+    return;
+  }
+  if (d.once) p.used = true;
+  emit(s, { t: 'use', kind: d.use, id: p.id, x: p.x, y: p.y });
+  if (d.heal) heal(s, d.heal);
 }
 
 // El que el rang de l'habilitat hi afegeix (vegeu `ranks` a data.js); buit al rang 0
@@ -941,6 +1013,15 @@ export function shielded(s, e, dmg, more = null) {
 
 // Un cap atordit rep el doble de mal, vingui d'on vingui
 export const OPEN = 2;
+// El ritme d'una sala. rush: quants enemics s'han de tombar d'una tirada per tornar a llançar abans que es moguin (l'embranzida);
+// horde: quants, si en van venint onades. last: per quant es multiplica el mal que rep l'últim que queda dret.
+// wait, gap, tail, move: segons del torn dels enemics (abans del primer atac, entre un i l'altre, després de l'últim, i mentre es mouen)
+// fast: fins a quantes vegades més de pressa es veu un vol que s'allarga
+export const RITME = { rush: 2, horde: 4, last: 2, wait: 0.14, gap: 0.08, tail: 0.12, move: 0.26, fast: 1.7 };
+// A quina velocitat s'ensenya: a partir del primer segon, el vol va cada cop més de pressa. El que hi passa no canvia gens
+export const pressa = (s) => (s.phase === 'flight' ? Math.min(RITME.fast, 1 + Math.max(0, s.shot.t - 1) * 0.5) : 1);
+// L'últim que queda dret, si ha vist caure els altres, està acorralat. Els grossos no s'arronsen
+export const cornered = (s, e) => s.stats.kills > 1 && !e.boss && !ENEMIES[e.type].elite && !coming(s) && s.enemies.every((o) => o === e || !o.alive);
 // Part de la vida en què un cap canvia de fase
 export const HALF = 0.5;
 
@@ -956,14 +1037,16 @@ function hurt(s, e, dmg, src, nx = 0, ny = 0) {
   }
   const full = dmg;
   dmg = shielded(s, e, dmg);
+  const last = !e.open && cornered(s, e);
   if (e.open) dmg *= OPEN;
+  else if (last) dmg = Math.round(dmg * RITME.last);
   // Un cap amb dues fases no perd mai més de la primera d'una sola tirada: el cop s'atura a mitja vida
   const half = ENEMIES[b.type].phase2 && b.phase === 1 ? Math.ceil(b.maxHp * s.half) : 0;
   if (half && b.hp - dmg <= half) dmg = Math.max(0, b.hp - half);
   b.hp -= dmg;
   e.hitAt = s.time;
   if (s.shot) s.shot.dmg += dmg;
-  emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: b.hp <= 0, guard: dmg < full, open: e.open });
+  emit(s, { t: 'hit', id: e.id, x: e.x, y: e.y, dmg, src, nx, ny, n: s.shot ? s.shot.rebots : 0, dead: b.hp <= 0, guard: dmg < full, open: e.open || last });
   if (b.hp <= 0) return kill(s, b, src);
   if (half && b.hp <= half) return shift(s, b);
   const ai = aiOf(ENEMIES[e.type].ai);
@@ -986,18 +1069,23 @@ export function shift(s, e) {
   emit(s, { t: 'phase', id: e.id, type: e.type, x: e.x, y: e.y });
 }
 
-// Els d'elit (campions i fitxes `elite`) deixen un vidre
+// Els d'elit: campions i fitxes `elite`
 const isElit = (e) => !!(e.trait || ENEMIES[e.type].elite);
+// Part dels enemics normals que deixen una espurna
+const SPARK_ODDS = 0.2;
 
 function reward(s, e) {
   const d = ENEMIES[e.type];
   const g = e.poor ? 0 : gain(s, randInt(s, d.gold[0], d.gold[1]) * (e.trait ? CHAMP.gold : 1));
   s.stats.kills++;
   if (isElit(e)) s.stats.elits++;
+  // Un vidre per cada enemic d'elit; dels campions, que n'hi ha més, el primer de la sala i un sí i un no
+  e.vidre = isElit(e) && (!!d.elite || (s.champs = (s.champs || 0) + 1) % CHAMP.vidre === 1);
+  if (e.vidre) s.stats.vidres++;
   if (s.shot) s.shot.kills++;
   s.vampN++;
   if (s.mods.vamp > 0 && s.vampN % s.mods.vamp === 0) heal(s, 1);
-  if (!e.poor && rand(s) < (d.elite || e.trait ? 1 : 0.3)) {
+  if (!e.poor && rand(s) < (d.elite || e.trait ? 1 : SPARK_ODDS)) {
     const n = d.sparks || (d.elite ? 4 : e.trait ? CHAMP.sparks : 1);
     s.sparks += n;
     emit(s, { t: 'spark', x: e.x, y: e.y, n });
@@ -1077,7 +1165,7 @@ function kill(s, e, src) {
   if (s.leash && s.leash.id === e.id) unchain(s);
   const g = reward(s, e);
   // El Troll, si l'última pinya li ve penjant de la vora, cau daltabaix
-  emit(s, { t: 'kill', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, gold: g, src, face: e.face, off: hung(e) ? below(e) : null });
+  emit(s, { t: 'kill', id: e.id, type: e.type, elit: isElit(e), vidre: e.vidre, x: e.x, y: e.y, gold: g, src, face: e.face, off: hung(e) ? below(e) : null });
   if (s.owed && e.boss) {
     // Torna tot el peatge que havia cobrat
     emit(s, { t: 'refund', x: e.x, y: e.y, n: s.owed });
@@ -1106,7 +1194,7 @@ function fall(s, e, pit, late = false) {
   e.vx = e.vy = 0;
   if (s.leash && s.leash.id === e.id) unchain(s);
   const g = reward(s, e);
-  emit(s, { t: 'fall', id: e.id, type: e.type, elit: isElit(e), x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face, late });
+  emit(s, { t: 'fall', id: e.id, type: e.type, elit: isElit(e), vidre: e.vidre, x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face, late });
 }
 
 // ---------- La Presó ----------
@@ -1416,6 +1504,10 @@ function stepFlight(s, dt) {
     }
   }
 
+  if (sh.go) {
+    stepGo(s, dt);
+    return;
+  }
   const sp = slow(h, h.braking ? P.brake : P.decel * s.mods.decel * (inMud(s, h.x, h.y) ? P.mud : 1), P.drag, dt);
   const y0 = h.y;
   if (sp > 0) {
@@ -1488,16 +1580,7 @@ function stepFlight(s, dt) {
             damageHero(s, d.thorn, p.type);
             if (s.phase !== 'flight') return;
           }
-          if (d.use && c.v > 4 && !p.used && (!d.calm || s.cleared)) {
-            if (d.heal && h.hp >= h.maxHp) {
-              if (!sh.told) emit(s, { t: 'full', id: p.id, x: p.x, y: p.y });
-              sh.told = true;
-            } else {
-              if (d.once) p.used = true;
-              emit(s, { t: 'use', kind: d.use, id: p.id, x: p.x, y: p.y });
-              if (d.heal) heal(s, d.heal);
-            }
-          }
+          if (d.use && c.v > 4) useProp(s, p);
         }
       } else if (d.breakable && hyp(h.x - p.x, h.y - p.y) < h.r + p.r) smash(s, p);
     }
@@ -2086,6 +2169,14 @@ function endFlight(s) {
     }
     return;
   }
+  if (!sh.free && sh.kills >= (s.horde ? RITME.horde : RITME.rush)) {
+    // Embranzida: qui en tomba uns quants d'una tirada torna a llançar abans que els altres es moguin
+    s.rushes++;
+    s.phase = 'aim';
+    emit(s, { t: 'rush', n: s.rushes, kills: sh.kills, x: s.hero.x, y: s.hero.y });
+    return;
+  }
+  s.rushes = 0;
   if (s.extra > 0) {
     // Segon vol: aquest llançament no gasta torn
     s.extra--;
@@ -2096,15 +2187,15 @@ function endFlight(s) {
   // Torn dels enemics: primer canvien les reixes, després els perills del terra i, a l'últim, cada atac anunciat
   s.phase = 'enemy';
   const acts = [];
-  let t = swap(s) ? 0.5 : 0.22;
+  let t = swap(s) ? 0.5 : RITME.wait;
   if (s.phase === 'dead') return;
   if (sh.bell && answer(s, sh.bell)) t = 0.55;
   for (const e of s.enemies) {
     if (e.stun > 0 || !e.intent || !(e.intent.zones || e.intent.act)) continue;
     acts.push({ t, id: e.id });
-    t += 0.13;
+    t += RITME.gap;
   }
-  s.ep = { t: 0, stage: 0, i: 0, acts, end: t + 0.2 };
+  s.ep = { t: 0, stage: 0, i: 0, acts, end: t + RITME.tail };
   for (const hz of s.hazards) {
     if (hz.fresh) {
       // Acabat d'encendre en aquest mateix llançament: encara no crema
@@ -2148,7 +2239,7 @@ function stepEnemy(s, dt) {
       ep.t = 0;
       moves(s);
     }
-  } else if (ep.t >= 0.34 && !rolling) {
+  } else if (ep.t >= RITME.move && !rolling) {
     soak(s);
     // Si li han tombat l'armadura, la torna a portar
     if (s.hero.bare && !suitOf(s)) wear(s, 'cau');
@@ -2366,6 +2457,7 @@ export const dropping = (s, e) => dropOf(e, s, api);
 
 export function step(s, dt = DT) {
   s.time += dt;
+  s.stats.real += dt / pressa(s);
   if (s.phase === 'flight') stepFlight(s, dt);
   else if (s.phase === 'enemy') stepEnemy(s, dt);
 }

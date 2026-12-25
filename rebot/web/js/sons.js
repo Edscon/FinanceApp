@@ -145,6 +145,10 @@ export function onEvent(ev, s) {
     case 'extra':
       A.play('pick');
       break;
+    case 'rush':
+      A.play('embranzida', { k: Math.min(4, ev.n) });
+      A.buzz([14, 30, 26]);
+      break;
     case 'strike':
       A.play(STRIKE[ev.kind] || 'bite');
       break;

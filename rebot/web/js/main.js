@@ -806,10 +806,11 @@ function onEvent(ev) {
       const d = ENEMIES[ev.type];
       if (run) {
         run.kills++;
-        if (ev.elit) {
-          run.elits = (run.elits || 0) + 1;
+        if (ev.vidre) {
+          run.vidres = (run.vidres ?? run.elits ?? 0) + 1;
           FX.num(fx, ev.x, ev.y - d.r - 10, '+1 vidre', PAL.rose || '#ff7ad9', 6.5);
         }
+        if (ev.elit) run.elits = (run.elits || 0) + 1;
         RUN.slay(run, ev.type);
       }
       if (ev.off) {
@@ -843,6 +844,13 @@ function onEvent(ev) {
       }
       drop(ev.x, ev.y - 4, ev.gold);
       v.anim.delete(ev.id);
+      // Quan només en queda un, es diu: rep el doble de mal
+      const last = s.enemies.find((e) => e.alive);
+      if (last && SIM.cornered(s, last) && g.told.last !== last.id) {
+        g.told.last = last.id;
+        FX.num(fx, last.x, last.y - last.r - 25, 'Acorralat', PAL.gold, 7.5);
+        if ((ses.tips.last = (ses.tips.last || 0) + 1) <= 2) g.nudge = 'L’últim que queda està acorralat: rep el doble de mal';
+      }
       break;
     }
     case 'smash':
@@ -1124,6 +1132,15 @@ function onEvent(ev) {
       FX.num(fx, h.x, h.y - 18, 'Segon vol', PAL.spiritHot, 7.5);
       FX.ring(fx, h.x, h.y, 4, 20, PAL.spirit, 0.35, 1.6);
       break;
+    case 'rush': {
+      // Embranzida: n'han caigut uns quants d'una tirada i torna a llançar abans que els altres es moguin
+      const k = Math.min(ev.n, 4);
+      FX.num(fx, h.x, h.y - 32, ev.n > 1 ? `${I18N.tr('Embranzida')} ×${ev.n}` : 'Embranzida', PAL.gold, 8.5 + k * 0.7);
+      FX.ring(fx, h.x, h.y, 5, 24 + k * 5, PAL.gold, 0.45, 2.2);
+      FX.sparks(fx, h.x, h.y - 2, 8 + k * 5, PAL.gold, 110);
+      if ((ses.tips.rush = (ses.tips.rush || 0) + 1) <= 2) g.nudge = T('{n} enemics d’una tirada: tornes a llançar abans que es moguin', { n: ev.kills });
+      break;
+    }
     case 'land':
       FX.dust(fx, ev.x, ev.y + 3, 4, '#8f8b96', 16);
       g.combo.fade = Math.min(g.combo.fade, 0.999);
@@ -1865,7 +1882,7 @@ function onEvent(ev) {
       ses.doors++;
       break;
     case 'clear': {
-      slowmo = 0.5;
+      slowmo = 0.35;
       if (onVigil()) run.hours = RUN.hourOf(run);
       if (g.room.kind === 'cap') A.music(g.room.zone.theme, false);
       // L'arma de l'Eriçó gasta un ús i, si era l'últim, es trenca
@@ -1887,8 +1904,8 @@ function onEvent(ev) {
         });
         break;
       }
-      g.banner = { text: onVigil() ? 'Una hora menys' : 'Sala neta', t: 0, dur: 1.15, color: PAL.spiritHot };
-      // Sala de repte: només hi ha premi si s'ha complert la condició
+      g.banner = { text: onVigil() ? 'Una hora menys' : 'Sala neta', t: 0, dur: 0.95, color: PAL.spiritHot };
+      // Sala de repte: el premi és millor si s'ha complert la condició
       let won = true;
       if (g.challenge) {
         won = !g.challenge.lost && RUN.challengeDone(g.challenge, { turns: s.turn, hurt: s.stats.hurt });
@@ -1911,9 +1928,9 @@ function onEvent(ev) {
         }
         if (rw.heal) heal(s, rw.heal);
         busy++;
-        later(1.2, () => {
+        later(0.8, () => {
           busy--;
-          choose(rw.luck, s.kind === 'cap' ? 'Botí del guardià' : s.kind === 'repte' ? 'Premi del repte' : s.kind === 'maleida' ? 'Botí maleït' : 'Tria una relíquia', { curse: rw.curse });
+          choose(rw.luck, s.kind === 'cap' ? 'Botí del guardià' : s.kind === 'repte' && won ? 'Premi del repte' : s.kind === 'maleida' ? 'Botí maleït' : 'Tria una relíquia', { curse: rw.curse });
         });
       }
       break;
@@ -1997,6 +2014,7 @@ function setAim(x, y) {
   const dy = y - drag.y0;
   const len = Math.hypot(dx, dy);
   const dead = 12;
+  if (len >= dead) drag.moved = true;
   if (len < dead) {
     g.aim = null;
     return;
@@ -2049,7 +2067,7 @@ cv.addEventListener('pointerdown', (e) => {
   try {
     cv.setPointerCapture(e.pointerId);
   } catch (_) { /* no passa res */ }
-  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, door: s.phase === 'clear' ? doorAt(s, ...toWorld(v, e.clientX - rect.left, e.clientY - rect.top)) : null };
 });
 cv.addEventListener('pointermove', (e) => {
   if (g.mode === 'eixam') return EIXAM.dit(e, cv.getBoundingClientRect());
@@ -2061,10 +2079,25 @@ cv.addEventListener('pointermove', (e) => {
   }
   setAim(e.clientX, e.clientY);
 });
+// Amb la sala neta, tocar una porta o un objecte hi fa anar l'heroi, sense haver d'encertar-la
+function tapGo(e) {
+  const s = g.s;
+  if (s.phase !== 'clear') return;
+  const rect = cv.getBoundingClientRect();
+  const [x, y] = toWorld(v, e.clientX - rect.left, e.clientY - rect.top);
+  const p = s.props.find((o) => o.alive && PROPS[o.type].use && !o.used && Math.hypot(x - o.x, y - o.y + 6) < o.r + 12);
+  const d = doorAt(s, x, y);
+  if (p || d) SIM.goTo(s, p ? { prop: p.id } : { door: d.id });
+}
+// La porta que hi ha sota el dit
+const doorAt = (s, x, y) => (y < 26 && s.doors.find((o) => Math.abs(x - o.x) < o.w / 2 + 12)) || null;
 const release = (e) => {
   if (g.mode === 'eixam') return EIXAM.dit(e, cv.getBoundingClientRect());
   if (!drag || e.pointerId !== drag.id) return;
-  if (e.type === 'pointerup' && g.aim && canAim(g.s)) launch(g.s, g.aim.ang, g.aim.power);
+  if (e.type === 'pointerup' && canAim(g.s)) {
+    if (g.aim) launch(g.s, g.aim.ang, g.aim.power);
+    else if (!drag.moved) tapGo(e);
+  }
   drag = null;
   g.aim = null;
 };
@@ -2081,6 +2114,8 @@ function hintOf(s) {
     const d = hit && hit.door != null ? s.doors.find((x) => x.id === hit.door) : null;
     return (d && RUN.KINDS[d.kind] && RUN.KINDS[d.kind].hint) || '';
   }
+  // Amb el dit sobre una porta, també
+  if (drag && drag.door && !drag.moved && g.mode === 'run') return (RUN.KINDS[drag.door.kind] || {}).hint || '';
   if (blocked() || g.aim || g.mode === 'camp') return '';
   if (g.room && g.room.tutor) return tutorHint(s, g.room.tutor);
   if (s.phase === 'aim') return ses.shots < 2 ? 'Arrossega enrere i deixa anar' : g.nudge || (s.turn <= 2 ? g.tip : '');
@@ -2089,12 +2124,12 @@ function hintOf(s) {
   if (s.phase === 'flight') return untried && !s.shot.used && !s.hero.braking && !s.cleared ? skillOf(s.hero).tap : '';
   if (s.phase === 'clear') {
     const p = s.props.find((o) => PROPS[o.type].use && !o.used);
-    if (p && p.type === 'cofre') return 'Llança’t contra el cofre per obrir-lo';
-    if (p && p.type === 'font' && s.hero.hp < s.hero.maxHp) return 'Llança’t contra la font per curar-te';
-    if (p && p.type === 'mercader' && !g.stock) return 'Llança’t contra el mercader per comprar';
+    if (p && p.type === 'cofre') return 'Toca el cofre per obrir-lo';
+    if (p && p.type === 'font' && s.hero.hp < s.hero.maxHp) return 'Toca la font per curar-te';
+    if (p && p.type === 'mercader' && !g.stock) return 'Toca el mercader per comprar';
     if (p && PROPS[p.type].use === 'trobada' && !g.deals) return 'Acosta-t’hi: et vol proposar un tracte';
-    if (p && p.type === 'altar') return 'Llança’t contra l’altar per fer-hi una ofrena';
-    return s.doors.length && ses.doors < 4 ? 'Llança’t per una porta per continuar' : '';
+    if (p && p.type === 'altar') return 'Toca l’altar per fer-hi una ofrena';
+    return s.doors.length && ses.doors < 4 ? 'Toca una porta per anar-hi' : '';
   }
   return '';
 }
@@ -2106,7 +2141,7 @@ const early = () => save.stats.runs < 3;
 
 // La línia de consell de cada sala del tutorial
 function tutorHint(s, n) {
-  if (s.phase === 'clear') return s.doors.length ? 'Llança’t per la porta per continuar' : '';
+  if (s.phase === 'clear') return s.doors.length ? 'Toca la porta per continuar' : '';
   const sk = skillOf(s.hero);
   if (n === 1) {
     if (s.phase === 'aim') return s.turn <= 1 ? 'Arrossega enrere i deixa anar' : 'Com més rebots, més fort piques';
@@ -2198,7 +2233,8 @@ function tick(dt) {
   if (freeze > 0) freeze -= dt;
   else if (!paused) {
     if (slowmo > 0) slowmo -= dt;
-    acc = Math.min(acc + dt * (slowmo > 0 ? 0.3 : 1), DT * 14);
+    // Els vols llargs s'acceleren a mesura que s'allarguen (tret de qui ha demanat menys moviment)
+    acc = Math.min(acc + dt * (slowmo > 0 ? 0.3 : ACC.calm ? 1 : SIM.pressa(s)), DT * 14);
     while (acc >= DT) {
       heroV = Math.hypot(s.hero.vx, s.hero.vy);
       step(s, DT);

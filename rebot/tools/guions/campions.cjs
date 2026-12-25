@@ -133,9 +133,9 @@ module.exports = async (page, shot) => {
     });
     console.log(JSON.stringify(a));
     must(a.all, 'totes les rates haurien de ser ràpides');
-    // Dos salts de 38: més de 60, tret de les que ja han arribat al costat de l'heroi o han topat amb alguna cosa
+    // Dos salts de 38, i a la Cripta un quart més llargs: més de 60, tret de les que ja han arribat al costat de l'heroi o han topat amb alguna cosa
     must(a.moved.some((m) => m.d > 60), `cap rata ha fet dos salts: ${JSON.stringify(a.moved)}`);
-    must(a.moved.every((m) => m.d <= 77), `cap rata pot fer més de dos salts: ${JSON.stringify(a.moved)}`);
+    must(a.moved.every((m) => m.d <= 96), `cap rata pot fer més de dos salts: ${JSON.stringify(a.moved)}`);
     must(a.phase === 'aim', `la sala ha de continuar: ${a.phase}`);
   } else if (what === 'avisos') {
     // L'envestida del Banyut: fletxes que diuen cap on va i un cor que diu que el cop és fort

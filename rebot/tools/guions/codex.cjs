@@ -5,6 +5,7 @@
 //   node tools/play.cjs tools/guions/codex.cjs "captura=buit" 360 760 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=partida&seed=4&enemics=rata&n=2" 360 760 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=millores&espurnes=400" 360 760 2
+const premi = require('../premi.cjs');
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -28,7 +29,7 @@ module.exports = async (page, shot) => {
     await page.click(`.subpestanyes .sub[data-sub="${name}"]`);
     await page.waitForSelector(`.rotlle.codex.de-${name}`, { timeout: 5000 });
     await page.waitForTimeout(400);
-    const fits = await page.$$eval('.rotlle.codex .carta, .subpestanyes .sub', (els) => els.every((c) => c.getBoundingClientRect().right <= innerWidth + 0.5 && c.getBoundingClientRect().left >= -0.5 && c.scrollWidth <= c.clientWidth + 1));
+    const fits = await page.$$eval('.rotlle.codex .carta, .subpestanyes .sub', (els) => els.every((c) => c.getBoundingClientRect().right <= innerWidth + 0.5 && c.getBoundingClientRect().left >= -0.5 && [...c.children].every((x) => x.classList.contains('marc') || x.getBoundingClientRect().right <= c.getBoundingClientRect().right + 1)));
     must(fits, `la pestanya ${name} del còdex no cap a l’amplada de la pantalla`);
     // La llista es pot recórrer fins al final
     const scroll = await page.$eval('.rotlle.codex', (l) => {
@@ -139,6 +140,7 @@ module.exports = async (page, shot) => {
       return { phase: s.phase, slain: rb.run.slain };
     });
     must(ph.phase === 'clear' && ph.slain.rata === 2, `les rates vençudes no s’han apuntat: ${JSON.stringify(ph)}`);
+    await premi(page);
     await R(() => window.rebot.manual(false));
     // Abandona: el que s'ha vist passa al desat i el còdex ho ensenya
     await page.click('.pausa');

@@ -3,9 +3,9 @@
 // Ús: node tools/partida.mjs [partides] [habilitat 0..1] [llavor] [heroi] [nivell de l'heroi 1..10] [variant]
 //   `variant` al final fa jugar l'heroi amb la variant de la seva habilitat.
 //   habilitat 1 = tria sempre el millor llançament; 0.3 = jugador que encerta poc.
-import { createRoom, clone, launch, settle, heal, applyMods, step, DT, skill as useSkill, usesOf, revive, pay, brake } from '../web/js/sim.js';
+import { createRoom, clone, launch, goTo, settle, heal, applyMods, step, DT, skill as useSkill, usesOf, revive, pay } from '../web/js/sim.js';
 import * as RUN from '../web/js/run.js';
-import { RELICS } from '../web/js/relics.js';
+import { RELICS, RELIC, fusionOf } from '../web/js/relics.js';
 import { ENEMIES, PROPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
 import { vidresOf, chestsOf } from '../web/js/cofres.js';
@@ -97,36 +97,27 @@ export function shoot(s, R, skill, steady = false) {
   return shaky(top.m);
 }
 
-// Llançament contra un objecte (cofre, font, altar...): com al joc, l'heroi es clava en tocar-lo
-function fireUse(s, m, what) {
-  const rec = s.rec;
-  s.rec = true;
-  launch(s, m.ang, m.p);
-  for (let n = 0; s.phase === 'flight' && n < 6000; n++) {
-    step(s, DT);
-    if (s.events.some((e) => e.t === 'use' && e.kind === what)) {
-      brake(s);
-      break;
-    }
+// Quina millora agafa: a l'atzar o, si `smart`, com ho faria qui mira què porta: la que acaba una fusió o s'hi acosta i, si no, la més rara
+function choose(list, owned, R, smart) {
+  if (!smart) return list[Math.floor(R() * list.length)].id;
+  let top = null;
+  for (const { id } of list) {
+    const r = RELIC[id];
+    const half = (fusionOf(id, owned) || { has: 0 }).has;
+    const v = (r.rar || 1) + half * 2 + (r.level === 2 ? 1 : 0) - (r.curse ? 2 : 0) + R() * 0.6;
+    if (!top || v > top.v) top = { v, id };
   }
-  settle(s);
-  s.rec = rec;
+  return top.id;
 }
 
-// Surt per una porta (o toca un objecte) provant angles
-function reach(s, test) {
-  for (const p of [1, 0.75, 0.55]) {
-    for (let i = 0; i < 360; i++) {
-      const ang = -Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 180);
-      const c = clone(s);
-      c.rec = true;
-      c.events = [];
-      launch(c, ang, p);
-      settle(c);
-      if (test(c)) return { ang, p };
-    }
-  }
-  return null;
+// Amb la sala neta, el bot va a peu fins a una porta o un objecte, com el jugador que la toca. Diu si n'ha sortit el que volia
+function walk(s, to, done) {
+  const rec = s.rec;
+  s.rec = true;
+  s.events.length = 0;
+  const ok = goTo(s, to) && settle(s) && done(s);
+  s.rec = rec;
+  return ok;
 }
 
 // o: { hero, meta, level, hl } — l'heroi, el que donen les millores permanents, la dificultat (level: 0 a 3), el nivell de l'heroi i el calabós (dungeon)
@@ -138,7 +129,8 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   if (o.from) RUN.startAt(run, o.from); // el Pou, des de més avall
   if (o.tweak) o.tweak(run); // per a experiments d'equilibri
   for (const id of o.relics || []) RUN.addRelic(run, id); // relíquies amb què comença (RELIQUIES=eco,tempesta)
-  const out = { seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, tractes: [], byZone: Array.from({ length: Math.max(RUN.WELL_MAX * !!RUN.isWell(run), RUN.zonesOf(run).length) }, () => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
+  // ritme: com ha anat cada sala (llançaments, segons, enemics). millores: quantes n'ha agafat, comptant les que pugen de nivell
+  const out = { ritme: [], millores: 0, seed, won: false, rooms: 0, zone: 0, step: 0, relics: 0, hurt: 0, turns: 0, problems: [], pactes: 0, tractes: [], byZone: Array.from({ length: Math.max(RUN.WELL_MAX * !!RUN.isWell(run), RUN.zonesOf(run).length) }, () => ({ rooms: 0, hurt: 0, turns: 0 })), killer: null, caps: [], reptes: [], kinds: {} };
   let kind = RUN.isMine(run) ? 'hard' : 'combat';
   for (let guard = 0; guard < (o.guard || 60); guard++) {
     const r = RUN.enterRoom(run, kind);
@@ -156,14 +148,21 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     };
     const take = (id) => {
       run.hp = s.hero.hp;
+      out.millores++;
       RUN.addRelic(run, id);
       applyMods(s, RUN.modsOf(run));
       if (run.hp > s.hero.hp) heal(s, run.hp - s.hero.hp, true);
     };
     let hurt = 0;
+    // Si fa estona que no toca ningú (enemics que no es mouen, darrere d'un mur), fa volta: el bot només mira un llançament enllà
+    let left = Infinity;
+    let idle = 0;
     while (s.phase === 'aim' && s.turn <= 60) {
       const hp0 = s.hero.hp;
-      fire(s, shoot(s, R, skill, o.steady));
+      const now = s.enemies.reduce((n, e) => n + (e.alive ? e.hp : 0), 0);
+      idle = now < left ? 0 : idle + 1;
+      left = Math.min(left, now);
+      fire(s, idle > 6 && idle % 2 ? { ang: R() * Math.PI * 2, p: 0.5 + R() * 0.5, taps: [] } : shoot(s, R, skill, o.steady));
       hurt += Math.max(0, hp0 - s.hero.hp);
       // Segon alè
       if (s.phase === 'dead' && run.revives > 0) {
@@ -172,8 +171,10 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       }
     }
     out.turns += s.turn;
+    out.ritme.push({ z: run.zone, step: run.step, kind: r.kind, turns: s.stats.shots || s.turn, t: s.stats.real || s.time, foes: s.stats.kills, hurt: s.stats.hurt, dead: s.phase === 'dead' });
     run.kills += s.stats.kills;
     run.elits += s.stats.elits;
+    run.vidres += s.stats.vidres;
     out.hurt += hurt;
     const z = out.byZone[run.zone];
     z.rooms++;
@@ -208,8 +209,8 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       }
       if (rw.pact) out.pactes++;
       if (rw.heal) heal(s, rw.heal);
-      const o = RUN.offer(run, rw.relics, rw.luck, { curse: rw.curse });
-      if (o.length) take(o[Math.floor(R() * o.length)].id);
+      const list = RUN.offer(run, rw.relics, rw.luck, { curse: rw.curse });
+      if (list.length) take(choose(list, run.relics, R, o.tria === 'llesta'));
     }
     for (const what of ['cofre', 'font', 'botiga', 'altar', 'trobada']) {
       if (r.kind !== what) continue;
@@ -225,21 +226,19 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
         else gift = hp >= b.cost + 5 ? b : hp >= a.cost + 4 ? a : null;
         if (!gift) continue;
       }
-      const m = reach(s, (c) => c.events.some((e) => e.t === 'use' && e.kind === what));
-      if (!m) {
+      const p = s.props.find((x) => x.alive && !x.used && PROPS[x.type].use === what);
+      if (!p || !walk(s, { prop: p.id }, () => s.phase === 'clear' && s.events.some((e) => e.t === 'use' && e.kind === what))) {
         out.problems.push(`no arriba a: ${what}`);
         continue;
       }
-      fireUse(s, m, what);
-      if (s.phase === 'exit') out.problems.push(`ha sortit en tocar: ${what}`);
       if (what === 'cofre') {
-        const o = RUN.offer(run, 3, 0.4);
-        if (o.length) take(o[Math.floor(R() * o.length)].id);
+        const list = RUN.offer(run, 3, 0.4);
+        if (list.length) take(choose(list, run.relics, R, o.tria === 'llesta'));
       }
       if (what === 'altar') {
         pay(s, gift.cost);
-        const o2 = RUN.offer(run, 3, gift.luck);
-        if (o2.length) take(o2[Math.floor(R() * o2.length)].id);
+        const list = RUN.offer(run, 3, gift.luck);
+        if (list.length) take(choose(list, run.relics, R, o.tria === 'llesta'));
       }
       if (what === 'trobada') {
         // Tria com ho faria una persona: cura si li cal i, si no, el que el fa més fort
@@ -306,26 +305,9 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       if (f.length) pick = f;
     }
     const d = pick[Math.floor(R() * pick.length)];
-    const door = () => reach(s, (c) => c.phase === 'exit' && c.exit === d.id) || reach(s, (c) => c.phase === 'exit');
-    let m = door();
-    // Si des d'on és no hi ha cap porta a tir (murs, forats), es mou per la sala neta i ho torna a provar, com faria un jugador
-    for (let k = 0; !m && k < 24 && s.phase !== 'exit'; k++) {
-      fire(s, { ang: R() * Math.PI * 2, p: 0.5 + R() * 0.5 });
-      if (s.phase !== 'exit') m = door();
-    }
-    if (s.phase === 'exit') {
-      sync();
-      kind = s.doors[s.exit].kind;
-      continue;
-    }
-    if (!m) {
+    if (!walk(s, { door: d.id }, () => s.phase === 'exit')) {
       out.problems.push(`cap porta a l'abast (${r.kind})`);
       if (process.env.DEBUG) console.log(JSON.stringify({ seed, kind: r.kind, shape: r.spec.shape, hero: [s.hero.x, s.hero.y, s.hero.r], doors: s.doors, props: s.props.filter((p) => p.alive).map((p) => [p.type, p.x, p.y]), pits: s.pits, phase: s.phase }));
-      break;
-    }
-    fire(s, m);
-    if (s.phase !== 'exit') {
-      out.problems.push('el llançament cap a la porta no ha sortit');
       break;
     }
     sync();
@@ -349,7 +331,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const alt = process.argv[7] === 'variant';
   // Per provar canvis d'equilibri sense tocar el joc: DUR=1.2 multiplica la vida dels enemics
   if (process.env.DUR) RUN.RULES.tough = +process.env.DUR;
-  if (process.env.MES) RUN.RULES.crowd = +process.env.MES; // MES=1: un enemic més per sala
+  if (process.env.MES) RUN.RULES.crowd = [].concat(RUN.RULES.crowd).map((n) => n + +process.env.MES); // MES=1: un enemic més per sala, a totes les zones
   // CALABOS=2 juga al segon calabós; NIVELL=2, a Infern (0 a 3); MILLORES=max, amb totes les millores permanents
   const level = +(process.env.NIVELL || 0);
   const dungeon = +(process.env.CALABOS || 1) - 1;

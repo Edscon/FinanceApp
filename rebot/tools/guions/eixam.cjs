@@ -112,6 +112,8 @@ module.exports = async (page, shot) => {
     R(() => {
       const fora = [];
       const W = document.getElementById('app').getBoundingClientRect();
+      // El marc pintat sobresurt una mica de la targeta: es treu mentre es mesura
+      const net = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.carta > .marc { display: none }' }));
       for (const e of document.querySelectorAll('.vel.on .carta, .vel.on .boto, .vel.on .lloc, .vel.on .titol')) {
         const r = e.getBoundingClientRect();
         let llarg = false;
@@ -119,6 +121,7 @@ module.exports = async (page, shot) => {
         if (r.left < W.left - 1 || r.right > W.right + 1 || (!llarg && (r.top < W.top - 1 || r.bottom > W.bottom + 1))) fora.push(`${e.className}: ${Math.round(r.top)}–${Math.round(r.bottom)} de ${Math.round(W.bottom)}`);
         if (e.scrollWidth > e.clientWidth + 2) fora.push(`${e.className}: text ample`);
       }
+      net.remove();
       return fora;
     });
 

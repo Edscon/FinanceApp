@@ -7,6 +7,7 @@
 //   node tools/play.cjs tools/guions/esdeveniments.cjs "captura=maleida&seed=7&zona=2&pas=3&sala=maleida" 360 760 2
 //   node tools/play.cjs tools/guions/esdeveniments.cjs "captura=secret&seed=5&pas=3&secret=1" 360 760 2
 //   node tools/play.cjs tools/guions/esdeveniments.cjs "captura=portes&seed=12&pas=3" 360 760 2
+const premi = require('../premi.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -56,18 +57,19 @@ module.exports = async (page, shot) => {
       await shot('96-altar.jpg');
     }
     // Mentre hi ha enemics, l'altar només fa de paret; un cop neta la sala, s'hi pot fer l'ofrena
-    const pre = await R(() => {
+    await R(() => {
+      for (const e of window.rebot.g.s.enemies) e.hp = 1;
+      window.neteja(25);
+    });
+    await premi(page);
+    const pre = await R((hp0) => {
       const rb = window.rebot;
       const s = rb.g.s;
-      for (const e of s.enemies) e.hp = 1;
-      const hp0 = s.hero.hp;
-      const turns = window.neteja(25);
-      rb.steps(120);
       // Les proves de l'ofrena es fan amb la vida del principi
       s.hero.hp = hp0;
       rb.steps(5);
-      return { turns, phase: s.phase, open: rb.UI.isOpen(), hint: rb.g.hint, used: !!s.props.find((p) => p.type === 'altar').used };
-    });
+      return { phase: s.phase, open: rb.UI.isOpen(), hint: rb.g.hint, used: !!s.props.find((p) => p.type === 'altar').used };
+    }, a.hp);
     console.log(JSON.stringify(pre));
     must(pre.phase === 'clear' && !pre.open && !pre.used, 'la sala s’ha de netejar sense que l’altar s’obri sol');
     must(pre.hint.includes('altar'), `falta la pista de l'altar: «${pre.hint}»`);
@@ -108,7 +110,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(900);
     await shot('97-altar-ofrenes.jpg');
     // L'ofrena gran: dos cors menys i una relíquia a triar
-    const n0 = await R(() => window.rebot.run.relics.length);
+    const n0 = await R(() => window.rebot.run.relics.join());
     await page.waitForTimeout(400);
     await page.click('.carta.ofrena:nth-of-type(2)');
     await page.waitForTimeout(500);
@@ -130,10 +132,10 @@ module.exports = async (page, shot) => {
       rb.launch(Math.atan2(p.y - h.y, p.x - h.x), 0.8);
       window.espera();
       rb.steps(40);
-      return { relics: rb.run.relics.length, used: !!p.used, open: rb.UI.isOpen(), hurt: s.stats.hurt, uses: rb.log.slice(n).filter((t) => t === 'use').length, hp: s.hero.hp };
+      return { relics: rb.run.relics.join(), used: !!p.used, open: rb.UI.isOpen(), hurt: s.stats.hurt, uses: rb.log.slice(n).filter((t) => t === 'use').length, hp: s.hero.hp };
     });
     console.log(JSON.stringify(c));
-    must(c.relics === n0 + 1, 'l’altar ha de donar una relíquia');
+    must(c.relics !== n0, 'l’altar ha de donar una relíquia');
     must(c.used && !c.open && c.uses === 0, 'un cop feta l’ofrena, l’altar ja no dona res');
     must(c.hurt === 0, 'l’ofrena no compta com a mal rebut');
   } else if (what === 'repte' || what === 'repte-net') {
@@ -166,13 +168,13 @@ module.exports = async (page, shot) => {
       const won = b.turn <= a.ch.n;
       must(won === !b.lost, 'el repte s’ha comptat malament');
       must(b.label === (won ? 'Repte superat' : 'Repte perdut'), `rètol final: ${b.label}`);
-      must(won ? t === 'Premi del repte' : t === '', `premi: «${t}»`);
+      must(t === (won ? 'Premi del repte' : 'Tria una relíquia'), `premi: «${t}»`);
       if (won) {
         await page.waitForTimeout(900);
         await shot('99-repte-superat.jpg');
       }
     } else {
-      // Rebre un cop fa perdre el repte: s'avisa, la sala es pot acabar i no hi ha premi
+      // Rebre un cop fa perdre el repte: s'avisa, la sala es pot acabar i el premi és el d'un combat qualsevol
       const b = await R(() => {
         const rb = window.rebot;
         const s = rb.g.s;
@@ -188,7 +190,7 @@ module.exports = async (page, shot) => {
       const t = await text();
       console.log(JSON.stringify(b), t);
       must(b.mid.lost && b.mid.label === 'Repte perdut', 'amb vida perduda, el repte s’ha de perdre a l’instant');
-      must(b.phase === 'clear' && t === '', 'un repte perdut no dona premi');
+      must(b.phase === 'clear' && t === 'Tria una relíquia', `un repte perdut dona el premi d’un combat qualsevol: «${t}»`);
     }
   } else if (what === 'maleida') {
     const a = await R(() => {
@@ -264,12 +266,14 @@ module.exports = async (page, shot) => {
     must(c.gold >= 10 && c.sparks >= 2, `el secret ha de donar or i espurnes: ${JSON.stringify(c)}`);
   } else if (what === 'portes') {
     // Les tres portes noves: nom, icona i, en apuntar-hi, què hi ha darrere
+    await R(() => {
+      for (const e of window.rebot.g.s.enemies) e.hp = 1;
+      window.neteja(25);
+    });
+    await premi(page);
     const a = await R(() => {
       const rb = window.rebot;
       const s = rb.g.s;
-      for (const e of s.enemies) e.hp = 1;
-      window.neteja(25);
-      rb.steps(120);
       const kinds = ['repte', 'maleida', 'altar'];
       s.doors.forEach((d, i) => (d.kind = kinds[i % kinds.length]));
       // Un tir que la punteria ensenyi sencer (amb més de tres rebots, la porta no surt a la línia)
@@ -288,7 +292,7 @@ module.exports = async (page, shot) => {
     });
     console.log(JSON.stringify(a));
     must(a.phase === 'clear' && a.doors.length >= 2, 'calen portes obertes');
-    must(a.hint === 'Compleix la condició i guanya una relíquia.', `en apuntar a la porta s'ha de dir què hi ha: «${a.hint}»`);
+    must(a.hint === 'Compleix la condició i la relíquia serà millor.', `en apuntar a la porta s'ha de dir què hi ha: «${a.hint}»`);
     await shot('103-portes-noves.jpg');
     // Sortir per la porta del repte porta a una sala de repte
     const b = await R((m) => {

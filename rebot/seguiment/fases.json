@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "25 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.048",
+ "versio": "0.049",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2085,31 +2085,63 @@
   {
    "nom": "El mode de rebots, més àgil",
    "versio": "0.049",
-   "estat": "en_curs",
-   "resum": "El que has dit del mode actual: costa massa buidar cada sala i no dona temps de millorar.",
-   "inclou": [
-    "Sales que es buiden abans, sense fer el joc més fàcil.",
-    "Més millores per partida, i més sovint."
-   ],
+   "estat": "fet",
+   "resum": "Els combats són més curts i cada un dona una millora.",
    "fet": [
-    "Marcs pintats per a les targetes de triar: ferro, esmalt, or, coure, espines i trena. Ja es veuen dins del joc de prova.",
-    "Regles noves, a prova. Cada combat dona una relíquia. Si tombes dos enemics d’una tirada, tornes a llançar abans que els altres es moguin. I l’últim que queda rep el doble de mal.",
-    "Primeres proves amb el jugador automàtic i un heroi a mig millorar: de 9 millores per partida a més de 20, i els combats, de 48 segons a uns 30."
+    "Cada combat dona una relíquia, a triar entre tres. Els combats que costen més la donen millor.",
+    "L’embranzida: si tombes dos enemics d’una tirada, tornes a llançar abans que els altres es moguin.",
+    "L’últim enemic que queda en una sala rep el doble de mal.",
+    "Per compensar-ho, com més avall hi ha més enemics i més campions, i tenen més vida. A les últimes zones, cada cop treu un cor o més, i el joc t’avisa quan hi entres.",
+    "Amb la sala neta, toca una porta, un cofre o la botiga i l’heroi hi va sol. Si deixes el dit sobre una porta, et diu què hi ha darrere.",
+    "Els vols llargs es veuen més de pressa i s’espera menys entre torn i torn. Amb l’opció de menys moviment activada, els vols van a la velocitat de sempre.",
+    "Marcs pintats a les targetes de triar, als dos modes: ferro, esmalt, or i coure segons la raresa, espines per a les maleïdes i una trena per a les fusions.",
+    "Lloc per veure totes les relíquies que portes, encara que en siguin trenta. A la llista, les fusions i les de nivell 2 surten primer.",
+    "Les espurnes i els vidres, ajustats: cada partida en dona més que abans, però comprar-ho tot encara demana unes tres hores de joc. Abans en demanava cinc.",
+    "Mesurat amb el jugador automàtic a la Baixada. Amb un heroi acabat de començar: de 5 millores per partida a 15, i els combats, de 57 segons a 35. Amb mitges millores: d’11 a 22, i de 50 segons a 29. Al principi es guanya una de cada cinc partides; a mig millorar, sis de cada deu; amb tot comprat, tres de cada quatre.",
+    "Als altres calabossos, els combats també duren menys: entre un 10 % a la Vetlla i un 40 % a la Torre i a la Vila Buida.",
+    "Difícil i Infern continuen sent un repte: amb un heroi millorat del tot s’hi guanyen 60 i 50 partides de cada 100. A l’Abisme, menys de 20.",
+    "Proves passades: 243 proves de regles, 267 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Que no sigui massa fàcil: amb tantes millores, els enemics han de ser més i picar més fort.",
-    "Els combats d’elit i els caps finals, més curts.",
-    "Mesurar-ho a tots els calabossos, textos en els tres idiomes, proves, captures i versió 0.049."
+   "captures": [
+    {
+     "fitxer": "shots/348-embranzida.jpg",
+     "peu": "L’embranzida: dos enemics d’una tirada, i torna a ser el teu torn"
+    },
+    {
+     "fitxer": "shots/349-acorralat.jpg",
+     "peu": "L’últim que queda rep el doble de mal"
+    },
+    {
+     "fitxer": "shots/350-premi.jpg",
+     "peu": "El premi d’un combat, amb els marcs pintats"
+    },
+    {
+     "fitxer": "shots/351-tocar-porta.jpg",
+     "peu": "Amb el dit sobre una porta, a baix es llegeix què hi ha darrere"
+    },
+    {
+     "fitxer": "shots/352-moltes.jpg",
+     "peu": "Una sala de la Brasa amb vint-i-vuit relíquies a la motxilla"
+    }
    ]
   },
   {
    "nom": "Comparar i triar",
    "versio": "0.050",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Els dos modes polits, de costat, perquè decideixis què ha de ser el joc.",
    "inclou": [
     "Un resum de cada mode: què agrada, què falla i què en diuen les partides mesurades.",
     "Quan triïs, s’hi adapten el menú, la icona i els textos. La fitxa de botiga ve després."
+   ],
+   "fet": [
+    "Tots dos modes ja estan mesurats de la mateixa manera: quant dura una partida, quantes millores s’hi agafen i quantes se’n guanyen."
+   ],
+   "falta": [
+    "Igualar el que paga cada mode: a mig camí, el de rebots dona més espurnes i més vidres per minut que l’Eixam. Triar mode no hauria de dependre d’això.",
+    "Jugar cada mode com si fos el primer cop i arreglar el que no s’entengui o es faci llarg.",
+    "Una comparació dels dos modes, de costat, en aquesta mateixa pàgina.",
+    "Que canviar d’un mode a l’altre sigui fàcil des de la pantalla d’inici."
    ]
   }
  ],
@@ -2143,13 +2175,13 @@
      "Els herois que no has triat, a l’inici: que facin alguna cosa (seure, dormir, esmolar) en lloc d’estar drets.",
      "Columnes que s’esquerdin i caiguin quan un enemic gros s’hi estampa. Murs i columnes amb una versió per a cada zona.",
      "Les sales maleïdes: un to violeta a la llum, perquè es notin abans de mirar els enemics.",
-     "Relíquies llegendàries i maleïdes: un marc dibuixat propi.",
      "Conjunts: quan se n’activa un, que les seves peces s’il·luminin un moment.",
      "Tempesta i Eco: un efecte propi a cada cop.",
      "Mirallera: que les estelles del mirall surtin volant en el moment que es trenca.",
      "Còdex: una fitxa gran en tocar un enemic, amb el dibuix a mida gran i els atacs dibuixats com a la sala.",
      "Tutorial: un ninot d’entrenament en lloc de rates, i una mà que ensenyi el gest.",
-     "Mode per a daltònics: que els cristalls que esclaten i el foc del terra també canviïn de color."
+     "Mode per a daltònics: que els cristalls que esclaten i el foc del terra també canviïn de color.",
+     "Marcs pintats: portar-los també a les millores permanents, a la tria d’heroi i als cofres."
     ]
    },
    {
@@ -2299,7 +2331,8 @@
      "25 de desembre: fase 44 tancada, versió 0.045. L’Eixam ja té tres nits: el Cementiri, el Pantà i la Farga. Ara, que les nits no es repeteixin i que es puguin jugar més difícils.",
      "25 de desembre: fase 45 tancada, versió 0.046. Les nits de l’Eixam ja tenen quatre graus i coses que passen a mitja nit. Ara, que triar heroi canviï com s’hi juga.",
      "25 de desembre: fase 46 tancada, versió 0.047. Cada heroi ja juga l’Eixam a la seva manera. Ara, motius per tornar-hi: proeses, receptari, artefactes per obrir i el mercader.",
-     "25 de desembre: fase 47 tancada, versió 0.048. L’Eixam ja té proeses, receptari, sis artefactes per obrir i un mercader. Ara, el mode de rebots: sales més curtes i millorar més sovint."
+     "25 de desembre: fase 47 tancada, versió 0.048. L’Eixam ja té proeses, receptari, sis artefactes per obrir i un mercader. Ara, el mode de rebots: sales més curtes i millorar més sovint.",
+     "25 de desembre: fase 48 tancada, versió 0.049. El mode de rebots ja té combats més curts i una millora a cada un. Ara, posar els dos modes de costat perquè puguis triar."
     ]
    },
    {

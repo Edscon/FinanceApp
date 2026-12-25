@@ -194,6 +194,12 @@ export function createEngine(ctx) {
       for (let i = 0; i < 2 + k; i++) bell(t + i * 0.055, note(4 + k * 2 + i), 0.05 + k * 0.012, 0.5 + k * 0.12);
       noise(t, { type: 'highpass', f: 5200, dur: 0.12 + k * 0.05, vol: 0.03 + k * 0.012, a: 0.02 });
     },
+    // Tornar a llançar: una bufada que puja i un acord curt, més agut com més embranzides seguides
+    embranzida: (t, o) => {
+      const k = o.k ?? 1;
+      noise(t, { type: 'bandpass', f: 420, f1: 2600 + k * 300, dur: 0.24, vol: 0.13, q: 1.1, a: 0.05 });
+      for (let i = 0; i < 3; i++) bell(t + 0.05 + i * 0.05, note(2 + k + i * 2), 0.075, 0.5);
+    },
     soft: (t) => {
       tone(t, { f: 150, f1: 70, dur: 0.08, vol: 0.2 });
       noise(t, { f: 700, dur: 0.05, vol: 0.12 });
