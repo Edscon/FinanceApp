@@ -1,6 +1,6 @@
 // L'Eixam, el mode sense rebots: la porta, la tria, la fornal, la pantalla plena, el cap final, la nit desada, les nits del Pantà i de la Farga,
-// els graus de cada nit, el que passa a mitja nit, el tret de cada heroi, els artefactes que s'obren jugant, les proeses, el receptari i
-// el mercader.
+// els graus de cada nit, el que passa a mitja nit, el tret de cada heroi, els artefactes que s'obren jugant, les proeses, el receptari,
+// el mercader, i les reaccions: la primera que es veu, la cadena, el que en diuen les cartes i cadascuna de les vint-i-una.
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=porta&calabos=eixam" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=modes" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=principal&nou=1&principal=si" 360 760 2
@@ -61,6 +61,16 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&alba=cementiri&receptes=6" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&receptes=2&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&receptes=tots&oberts=tots&idioma=en" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=primera&mode=eixam&seed=6&arts=orbes:2,tall:2&temps=70&fanals=1&nivell=6&fet=no&mercat=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cadena&mode=eixam&seed=6&arts=orbes:3,tall:3,espurna:3,oli:3,cometa:3&temps=220&fanals=3&nivell=18&reaccions=tots&fet=no&mercat=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=setdesang,follet,llamproig&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=setdesang,follet,llamproig&fet=no&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=tots&fet=no&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&alba=cementiri&reaccions=9" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=es" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=totes&mode=eixam&seed=3&fet=no&mercat=no&reaccions=tots&nivell=8" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=totes&mode=eixam&seed=3&fet=no&mercat=no&reaccions=tots&nivell=8&calma=1&daltonic=1" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&alba=cementiri&receptes=3" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&idioma=en" 320 640 1
@@ -243,6 +253,49 @@ module.exports = async (page, shot) => {
     return;
   }
 
+  if (what === 'apartat') {
+    // Les reaccions, al receptari: les vint-i-una, de quina parella surt cada una, i les que encara no s'han vist, sense dir-ne el nom
+    const idioma = q.get('idioma');
+    await page.waitForTimeout(500);
+    await page.click('.ala.receptari');
+    await page.waitForTimeout(500);
+    await page.click('.sub[data-sub=reaccions]');
+    await page.waitForTimeout(400);
+    const C = () => page.locator('.de-reaccio').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('oculta'), e.innerText]));
+    const vistes = await R(() => Object.keys(window.rebot.save.reaccions));
+    const t = await C();
+    must(t.length === 21 && t.filter((c) => !c[1]).length === vistes.length, `${t.length} reaccions, ${t.filter((c) => !c[1]).length} de vistes`);
+    must(t.findIndex((c) => c[1]) === (vistes.length < 21 ? vistes.length : -1), 'les vistes no van primer');
+    must((await page.locator('.sub.actiu').innerText()).includes(`${vistes.length}/21`), 'la pestanya no diu quantes se n’han vist');
+    if (vistes.length < 21) {
+      const noms = await R(async (base) => { const D = await import(`${base}js/eixam-dades.js`); return Object.entries(D.REACCIONS).filter(([id]) => !window.rebot.save.reaccions[id]).map(([, r]) => r.name); }, base);
+      const text = await page.locator('.cos.receptari').innerText();
+      must(!noms.some((n) => text.includes(n)), 'diu el nom d’una reacció que encara no s’ha vist');
+    }
+    must(!(await cap()).length, `a les reaccions hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+    const sense = (await R(() => window.rebot.I18N.missing())).filter((x) => x !== 'Rebot');
+    must(!sense.length, `sense traduir: ${JSON.stringify(sense)}`);
+    await shot(idioma ? `eixam-reaccions-${idioma}.jpg` : '360-eixam-reaccions.jpg');
+    // Una mena sola: les seves sis, i quins artefactes la fan
+    await page.click('.tria-mena[data-mena=llamp]');
+    await page.waitForTimeout(300);
+    must((await C()).length === 6 && (await page.locator('.qui-fa canvas').count()) >= 2, 'el filtre d’una mena no va');
+    must(!(await cap()).length, `amb una mena triada hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+    await shot(idioma ? `eixam-reaccions-${idioma}-2.jpg` : 'eixam-reaccions-mena.jpg');
+    await page.click('.tria-mena[data-mena=llamp]');
+    must((await C()).length === 21, 'el filtre no es treu');
+    // Es recorda on s'era, i de tornada a les fusions tot és al seu lloc
+    await page.locator('.receptari > .boto').click();
+    await page.waitForTimeout(300);
+    await page.click('.ala.receptari');
+    await page.waitForTimeout(400);
+    must(await page.locator('.sub[data-sub=reaccions].actiu').count(), 'no recorda l’apartat');
+    await page.click('.sub[data-sub=fusions]');
+    await page.waitForTimeout(300);
+    must((await page.locator('.recepta[data-id]:not(.per-obrir):not(.de-reaccio)').count()) === 16, 'les fusions no tornen');
+    return;
+  }
+
   if (what === 'proeses') {
     // Les proeses, a «Missions»: les que falten primer, amb el que se'n porta fet, i què dona cada una
     const idioma = q.get('idioma');
@@ -250,10 +303,10 @@ module.exports = async (page, shot) => {
     await page.click('[data-va="missions"]');
     await page.waitForTimeout(500);
     const P = await page.locator('.proesa').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('cobrada'), !!e.querySelector('.obre'), e.innerText]));
-    must(P.length === 12 && P.filter((p) => p[2]).length === 6, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
+    must(P.length === 14 && P.filter((p) => p[2]).length === 6, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
     const fetes = P.filter((p) => p[1]).map((p) => p[0]);
     must(fetes.join() === (q.get('alba') ? 'llums,cementiri' : ''), `les fetes: ${fetes}`);
-    must(P.findIndex((p) => p[1]) === (fetes.length ? 12 - fetes.length : -1), 'les fetes no van al final');
+    must(P.findIndex((p) => p[1]) === (fetes.length ? 14 - fetes.length : -1), 'les fetes no van al final');
     must(!P.some((p) => /\{\w+\}/.test(p[3])), 'hi ha un text amb un forat');
     await R(() => document.querySelectorAll('.rotlle .seccio').forEach((e) => /Eixam|Swarm|Enjambre/.test(e.innerText) && e.scrollIntoView()));
     await page.waitForTimeout(300);
@@ -524,6 +577,130 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     must(await R(([id, k]) => { const { s } = window.rebot.EIXAM.estat(); return s.slots.length >= k && s.slots.some((a) => a.ids.includes(id)); }, [ara[0], n]), `no ha agafat ${ara[0]}`);
     must(!(await obert()), 'el panell no es tanca');
+    return;
+  }
+  if (what === 'cartes') {
+    // Cada carta diu de quina mena és l'atac i quines reaccions noves obriria amb el que ja es porta; de les no vistes, només que n'hi ha
+    await pilot(false);
+    let trobada = false;
+    for (let i = 0; i < 8 && !trobada; i++) {
+      await fins(90);
+      must(await obert(), 'no puja de nivell');
+      await page.waitForTimeout(250);
+      trobada = await R(() => !!document.querySelector('.vel.on .carta.eix .reaccions'));
+      const f = await cap();
+      must(!f.length, `fora de lloc: ${f.join(' · ')}`);
+      if (!trobada) await page.locator('.vel.on .carta.eix').first().click();
+    }
+    must(trobada, 'cap carta no diu quina reacció obre');
+    const L = await R(async (base) => {
+      const D = await import(`${base}js/eixam-dades.js`);
+      const { menesDe } = await import(`${base}js/eixam-reaccions.js`);
+      const { s } = window.rebot.EIXAM.estat();
+      const { save, I18N } = window.rebot;
+      const meves = new Set(s.slots.flatMap((a) => menesDe(a.ids)));
+      return [...document.querySelectorAll('.vel.on .carta.eix')].filter((c) => D.ARTEFACTES[c.dataset.id]).map((c) => {
+        const id = c.dataset.id;
+        const nou = !s.slots.some((a) => a.ids.includes(id));
+        const seva = menesDe([id]);
+        const R = nou ? seva.filter((m) => !meves.has(m)).flatMap((m) => [...meves].map((k) => D.reaccioDe(m, k))) : [];
+        const vistes = R.filter((r) => save.reaccions[r]);
+        return { id, menes: c.querySelectorAll('.rar .mena').length === seva.length, linies: c.querySelectorAll('.reaccions .mena').length === R.length, interrogants: c.querySelectorAll('.per-veure').length === R.length - vistes.length, noms: vistes.every((r) => c.innerText.includes(I18N.tr(D.REACCIONS[r].name))) };
+      });
+    }, base);
+    must(L.every((o) => o.menes && o.linies && o.interrogants && o.noms), `les cartes no diuen el que toca: ${JSON.stringify(L)}`);
+    const sense = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
+    must(!sense.length, `sense traduir: ${JSON.stringify(sense)}`);
+    await page.waitForTimeout(500);
+    await shot(q.get('idioma') ? `eixam-cartes-${q.get('idioma')}.jpg` : '359-eixam-cartes.jpg');
+    return;
+  }
+  if (what === 'primera') {
+    // Dos atacs de mena diferent: el primer cop marca, el segon fa reaccionar, i la primera vegada de totes s'atura el temps un moment i s'explica
+    await pilot(true);
+    await R(() => { window.rebot.save.stats.nits = 3; });
+    const vidres = await R(() => window.rebot.save.vidres);
+    must(await fins(25, 'E.s.re.total > 0'), 'cap reacció en mig minut');
+    const a = await R(() => { const E = window.rebot.EIXAM.estat(); return { n: E.s.re.n, vistes: E.save.reaccions, vidres: E.save.vidres, lent: E.lent, avis: [E.avis, ...E.cua].filter((x) => x && x.reaccio).map((x) => x.reaccio) }; });
+    must(JSON.stringify(a.n) === '{"setdesang":1}' && a.vistes.setdesang === 1 && a.vidres === vidres + 1 && a.lent > 0 && a.avis.join() === 'setdesang', `la primera reacció: ${JSON.stringify(a)}`);
+    must(await fins(5, 'E.avis && E.avis.reaccio'), 'el rètol no surt');
+    await R(() => window.rebot.steps(26));
+    await shot('356-eixam-reaccio-nova.jpg');
+    // La segona vegada ja no s'explica ni dona cap vidre
+    must(await fins(25, 'E.s.re.total > 3 && !E.avis'), 'no en fa més');
+    const b = await R(() => { const E = window.rebot.EIXAM.estat(); return { vidres: E.save.vidres, cua: E.cua.filter((x) => x.reaccio).length, vegades: E.save.reaccions.setdesang }; });
+    must(b.vidres === vidres + 1 && !b.cua && b.vegades > 3, `la segona: ${JSON.stringify(b)}`);
+    // A la pausa, el receptari compta les que s'han vist
+    await R(() => window.rebotBack());
+    must(/1\/37|1 de 37/.test(await page.locator('.vel.on').innerText()), 'la pausa no compta les reaccions vistes');
+    return;
+  }
+  if (what === 'cadena') {
+    // Reaccions seguides: el comptador puja, cada fita dona el seu premi i, si passa massa estona, es trenca. Al final de la nit, la més llarga
+    await pilot(true);
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.save.stats.nits = 3; E.s.hero.hp = E.s.hero.maxHp = 20; });
+    const or = await R(() => window.rebot.EIXAM.estat().s.gold);
+    must(await fins(60, 'E.s.re.cadena.n === 10'), 'la cadena no arriba a deu');
+    must(await R((or) => window.rebot.EIXAM.estat().s.gold >= or + 4, or), 'la fita de deu no dona monedes');
+    must(await fins(90, 'E.s.re.cadena.n >= 27 && E.s.re.cadena.t > 0.6 && !E.avis'), 'la cadena no arriba a vint-i-set');
+    await R(() => window.rebot.steps(4));
+    await shot('357-eixam-cadena.jpg');
+    const max = await R(() => { const { s } = window.rebot.EIXAM.estat(); s.slots.length = 1; s.foes.forEach((e) => { e.mena = null; }); return s.re.cadena.max; });
+    must(await fins(20, 'E.s.re.cadena.n === 0'), 'la cadena no es trenca mai');
+    must(max >= 27, `la més llarga: ${max}`);
+    // Al resultat de la nit hi surten les reaccions i la cadena més llarga
+    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.revives = 0; s.hero.hp = 1; s.hero.maxHp = 1; s.st.armor = 0; });
+    for (let i = 0; i < 6 && !(await obert()); i++) await fins(20);
+    await page.waitForTimeout(900);
+    const fi = await page.locator('.vel.on').innerText();
+    must(/reaccions/i.test(fi) && /cadena/i.test(fi) && new RegExp(`×${await R(() => window.rebot.EIXAM.estat() ? window.rebot.EIXAM.estat().s.re.cadena.max : 0) || max}`).test(fi), `el resultat no ho diu: ${fi}`);
+    must(!(await cap()).length, `al resultat hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+    await shot('eixam-cadena-fi.jpg');
+    return;
+  }
+  if (what === 'totes') {
+    // Les vint-i-una, una per una, sobre una rotllana d'enemics: totes es dibuixen i cap no travessa la pantalla
+    await fins(0.2);
+    const ids = await R(async (base) => {
+      const D = await import(`${base}js/eixam-dades.js`);
+      const E = window.rebot.EIXAM.estat();
+      E.pilot = () => ({ x: 0, y: 0 });
+      E.auto = () => null;
+      E.save.stats.nits = 3;
+      const mostra = { ...E.s.foes[0] };
+      window.rotllana = () => {
+        const { s } = E;
+        for (const k of ['foes', 'shots', 'ghosts', 'pools', 'gems', 'picks']) s[k].length = 0;
+        s.slots.length = 0;
+        Object.assign(s.clock, { spawn: -1e9, flock: 1e9, elite: 1e9 });
+        s.re = { ...s.re, cd: {}, cua: [], elms: [], ecos: [] };
+        E.avis = null;
+        E.cua.length = 0;
+        for (let i = 0; i < 13; i++) {
+          const an = (i * Math.PI) / 6;
+          const d = i ? (i % 2 ? 17 : 29) : 0;
+          s.foes.push({ ...mostra, tick: [...mostra.tick], id: s.ids++, x: s.hero.x + 62 + Math.cos(an) * d, y: s.hero.y - 30 + Math.sin(an) * d, vx: 0, vy: 0, kx: 0, ky: 0, hp: 4000, maxHp: 4000, stun: 0.01, dead: false, mena: null, menaT: 0, reT: 0 });
+        }
+        return s.foes[s.foes.length - 13];
+      };
+      return Object.keys(D.REACCIONS);
+    }, base);
+    must(ids.length === 21, `${ids.length} reaccions`);
+    for (const id of ids) {
+      const o = await R((id) => {
+        const E = window.rebot.EIXAM.estat();
+        const e = window.rotllana();
+        const abans = (E.s.by[`r_${id}`] || 0);
+        E.s.re.cua.push({ id, e: e.id, x: e.x, y: e.y, t: 0 });
+        window.rebot.steps(9);
+        const vistes = E.save.reaccions[id];
+        window.rebot.steps(45);
+        return { mal: (E.s.by[`r_${id}`] || 0) - abans, vistes };
+      }, id);
+      must(o.mal > 0 && o.vistes >= 2, `${id}: ${JSON.stringify(o)}`);
+    }
+    await R(() => { const E = window.rebot.EIXAM.estat(); const e = window.rotllana(); E.s.re.cua.push({ id: 'vapor', e: e.id, x: e.x, y: e.y, t: 0 }); window.rebot.steps(12); });
+    await shot(q.get('calma') ? 'eixam-totes-calma.jpg' : 'eixam-totes.jpg');
     return;
   }
   if (what === 'fornal') {

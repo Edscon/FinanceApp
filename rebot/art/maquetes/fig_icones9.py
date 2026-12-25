@@ -9,7 +9,7 @@ from fig_icones5 import cercol
 PALLA, PALLA2, MEL = '#dcb25a', '#93682c', '#ffb226'
 OLI, OLI2, CARA, CARA2 = '#c88c48', '#7e5228', '#f7eedb', '#cfbb96'
 GEL, GEL2, GEL3 = '#a9e4ff', '#4f9fd2', '#f2fcff'
-FUM, FUM2 = '#d6cbe8', '#8f82ad'
+FUM, FUM2 = '#f0b88a', '#b8683a'
 
 
 def el(a, b, n=28): return [(a * np.cos(t), b * np.sin(t)) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
@@ -95,7 +95,7 @@ def fes(v):
             r = rad(y); g.posa('r%d' % i, anella(o + A(0, y, 0), max(r - 0.2, 0.7), 1.34, (0.02 * (-1) ** i, 1, 0.03)), PALLA, w=1.25, pell=taques(PALLA, PALLA2, 1.5, 0.3, i, 0.14, (2.4, 0.8, 2.4)))
             for a in np.linspace(-1.35, 1.35, max(4, int(r * 1.35))): a = a + 0.09 * (i % 2); g.raya([o + A(np.sin(a + d) * (r + 1.12), y + h, np.cos(a + d) * (r + 1.12)) for d, h in ((-0.05, 0.75), (0.05, -0.75))], 0.36, marge=0.9)
         p = o + A(0.6, -6.2, 9.2); g.posa('por', ovoide(p, (2.9, 2.5, 1.3)), '#1c100c', w=1.35, res=0.12)
-        g.posa('mel', U(tub([p + A(-0.6, -1.6, 0.9), p + A(-0.9, -2.8, 1.4), p + A(-0.8, -3.9, 1.5)], [1.25, 0.95, 1.05], k=0.4), tub([p + A(1.2, -1.7, 0.9), p + A(1.3, -2.7, 1.3)], [0.9, 0.8], k=0.4), k=0.6), MEL, w=1.0, res=0.09, brill=1.0, emet=0.35); g.glow(p + A(0, -2, 2), 5.0, MEL, 0.4)
+        g.posa('mel', U(tub([p + A(-0.6, -1.6, 0.9), p + A(-0.9, -2.8, 1.4), p + A(-0.8, -3.9, 1.5)], [1.25, 0.95, 1.05], k=0.4), tub([p + A(1.2, -1.7, 0.9), p + A(1.3, -2.7, 1.3)], [0.9, 0.8], k=0.4), k=0.6), '#a2dc4e', w=1.0, res=0.09, brill=1.0, emet=0.35); g.glow(p + A(0, -2, 2), 5.0, '#a2dc4e', 0.45)
         abella(g, 'a', B @ A(8.2, 4.6, 8), B @ rot((0, 0, 1), 16), 0.50); abella(g, 'b', B @ A(-9.4, 8.4, 6), B @ rot((0, 1, 0), 180) @ rot((0, 0, 1), 10), 0.36)
     elif v == 'oliba':       # una òliba de cara: el cor blanc i dos ulls negres que ja t'han vist
         g = fig(gir=-8, cap=5); B = g.R.T; R = np.random.default_rng(4)

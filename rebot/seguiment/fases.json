@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "25 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.050",
+ "versio": "0.051",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2158,20 +2158,74 @@
   {
    "nom": "Reaccions",
    "versio": "0.051",
-   "estat": "en_curs",
-   "resum": "Cada atac té una mena, i dues de diferents sobre el mateix enemic reaccionen. Són vint-i-una combinacions, cada una amb el seu nom, color, efecte i so.",
+   "estat": "fet",
+   "resum": "Els teus atacs ara es combinen. Cada un té una mena, i dues de diferents sobre el mateix enemic reaccionen: vint-i-una combinacions, cada una amb el seu nom, dibuix i so.",
    "fet": [
-    "Les regles: set menes (foc, glaç, llamp, verí, tall, cop i esperit), la marca que cada atac deixa a l’enemic, les vint-i-una reaccions i la cadena, que creix si en fas moltes de seguides i dona premis."
+    "Set menes d’atac: foc, glaç, llamp, verí, tall, cop i esperit. Cada artefacte ataca amb el color de la seva mena, i així es veu d’un cop d’ull qui ha fet què.",
+    "El primer cop deixa l’enemic marcat i el segon, si és d’una altra mena, el fa reaccionar. Foc i glaç fan un núvol de vapor; foc i llamp, un gran esclat; tall i esperit et tornen vida.",
+    "Quan en descobreixes una, el temps va a poc a poc un moment, un rètol t’explica què ha passat i guanyes un vidre.",
+    "Les reaccions seguides fan cadena: cada una pica una mica més, i a les 10, 25, 50, 75 i 100 hi ha premi (or, un imant o un cofre).",
+    "Una fuetada ben carregada fa reaccionar tots els enemics marcats que toca, un darrere l’altre.",
+    "Cada carta diu de quina mena és l’artefacte i quines reaccions noves t’obriria. Al receptari hi ha un apartat amb les que has descobert.",
+    "Les nits s’han tornat a mesurar: hi ha més enemics, són més durs a partir de mitja nit i els caps finals aguanten molt més. Continuen sent tan difícils com abans, i les reaccions fan entre un quart i un terç del mal.",
+    "Dues proeses i una missió noves: la cadena més llarga, haver descobert les vint-i-una reaccions i fer-ne unes quantes cada dia.",
+    "Arreglat: l’imant que recull totes les cuques de llum existia, però no es veia a terra.",
+    "Proves passades: 254 proves de regles, 278 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/356-reaccio-nova.jpg",
+     "peu": "La primera vegada que descobreixes una reacció"
+    },
+    {
+     "fitxer": "shots/357-cadena.jpg",
+     "peu": "Reaccions seguides: la cadena, a dalt a la dreta"
+    },
+    {
+     "fitxer": "shots/358-les-vint-i-una.jpg",
+     "peu": "Les vint-i-una reaccions"
+    },
+    {
+     "fitxer": "shots/359-cartes.jpg",
+     "peu": "Cada carta diu la mena i quina reacció obriria"
+    },
+    {
+     "fitxer": "shots/360-receptari.jpg",
+     "peu": "El receptari, amb les reaccions descobertes"
+    }
+   ]
+  },
+  {
+   "nom": "Cofres i troballes",
+   "versio": "0.052",
+   "estat": "en_curs",
+   "resum": "Anar d’un costat a l’altre obrint cofres, i que una ruleta digui què et toca. És el que més enganxa de Megabonk.",
+   "fet": [
+    "El disseny: quins cofres hi haurà, quant costen, què en pot sortir i amb quina probabilitat."
    ],
    "falta": [
-    "Que es vegin: la marca a sobre de cada enemic, el dibuix i el nom de cada reacció i el comptador de la cadena.",
-    "Que cada targeta digui amb què reacciona l’artefacte, i que el receptari reculli les reaccions que has descobert.",
-    "Tornar a mesurar les tres nits: amb tanta força de més, els enemics també n’han de tenir."
+    "Cofres repartits pel camp que s’obren amb or, cada un més car que l’anterior. Cada enemic mort dona or, i una fletxa diu on és el cofre més proper.",
+    "La ruleta: les troballes passen, s’alenteixen i s’aturen en la que et toca, amb la llum i el so de la seva raresa.",
+    "Més de trenta troballes de quatre rareses que s’acumulen: unes donen força i d’altres fan saltar coses en ferir, en matar o quan et toquen.",
+    "Els cofres que deixen els enemics forts també s’obren amb la ruleta, i pugen els teus artefactes, com a Vampire Survivors.",
+    "Tornar a mesurar les tres nits amb tot això."
+   ]
+  },
+  {
+   "nom": "Pujades amb raresa",
+   "versio": "0.053",
+   "estat": "pendent",
+   "resum": "Els nivells, a la manera de Megabonk i sobre la base de Vampire Survivors: que cada pujada pugui ser la bona.",
+   "inclou": [
+    "Cada millora surt amb una raresa: com més rara, més puja.",
+    "Les targetes diuen quant tens ara i quant tindràs.",
+    "Els artefactes continuen pujant després del nivell III.",
+    "La sort compta, i els cops crítics es multipliquen entre ells."
    ]
   },
   {
    "nom": "Que es vegi què fas",
-   "versio": "0.052",
+   "versio": "0.054",
    "estat": "pendent",
    "resum": "Que sempre sàpigues quin artefacte ha fet què.",
    "inclou": [
@@ -2179,29 +2233,6 @@
     "L’estrena: el primer cop que ataca un artefacte nou o una fusió, un moment a càmera lenta perquè el vegis bé.",
     "Quant mal ha fet cada artefacte i cada reacció, a la pausa i al final de la nit.",
     "Més contrast entre el que fas tu i el que fan els enemics."
-   ]
-  },
-  {
-   "nom": "Cofres i troballes",
-   "versio": "0.053",
-   "estat": "pendent",
-   "resum": "El que més enganxa de Megabonk: sempre hi ha un cofre a prop, i sempre hi surt alguna cosa bona.",
-   "inclou": [
-    "Cofres repartits pel camp que s’obren amb or, cada un més car que l’anterior.",
-    "Una ruleta curta, amb la llum i el so de la raresa que toca.",
-    "Més de trenta troballes de quatre rareses que s’acumulen: unes donen força i d’altres fan saltar coses en ferir, en matar o quan et toquen."
-   ]
-  },
-  {
-   "nom": "Pujades amb raresa",
-   "versio": "0.054",
-   "estat": "pendent",
-   "resum": "Que cada pujada de nivell pugui ser la bona.",
-   "inclou": [
-    "Cada millora surt amb una raresa: com més rara, més puja.",
-    "Les targetes diuen quant tens ara i quant tindràs.",
-    "Els artefactes continuen pujant després del nivell III.",
-    "La sort compta, i els cops crítics es multipliquen entre ells."
    ]
   },
   {
@@ -2534,7 +2565,9 @@
      "25 de desembre: fase 47 tancada, versió 0.048. L’Eixam ja té proeses, receptari, sis artefactes per obrir i un mercader. Ara, el mode de rebots: sales més curtes i millorar més sovint.",
      "25 de desembre: fase 48 tancada, versió 0.049. El mode de rebots ja té combats més curts i una millora a cada un. Ara, posar els dos modes de costat perquè puguis triar.",
      "25 de desembre: fase 49 tancada, versió 0.050. En comptes de comparar els dos modes, com que ja has triat, la fase ha posat l’Eixam al davant de tot.",
-     "25 de desembre: pla nou de set fases, de la 50 a la 56, amb el que has demanat: primer les reaccions, després que es vegi què fas, i després els premis. Les versions seran més petites i més seguides."
+     "25 de desembre: pla nou de set fases, de la 50 a la 56, amb el que has demanat: primer les reaccions, després que es vegi què fas, i després els premis. Les versions seran més petites i més seguides.",
+     "25 de desembre: fase 50 tancada, versió 0.051. Les reaccions feien les nits massa fàcils (se’n guanyaven 98 de cada 100): s’han refet els ritmes perquè la dificultat sigui la d’abans.",
+     "25 de desembre: has demanat el ritme de Megabonk barrejat amb Vampire Survivors: anar de cofre en cofre, amb una ruleta, i nivells a la seva manera. «Cofres i troballes» i «Pujades amb raresa» passen al davant, i «Que es vegi què fas» ve després."
     ]
    },
    {

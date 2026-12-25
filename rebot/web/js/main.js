@@ -15,7 +15,7 @@ import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
-import { RECEPTES } from './eixam-dades.js';
+import { RECEPTES, REACCIONS } from './eixam-dades.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
 import * as EIXAM from './eixam-joc.js';
@@ -2406,6 +2406,12 @@ async function boot() {
   }
   // ?receptes=6 (o tots): fusions que ja s'han descobert
   if (q.get('receptes')) for (const id of Object.keys(RECEPTES).slice(0, q.get('receptes') === 'tots' ? 99 : +q.get('receptes'))) save.receptes[id] = 1;
+  // ?reaccions=9 (o tots, o vapor,bola): reaccions que ja s'han vist
+  if (q.get('reaccions')) {
+    const r = q.get('reaccions');
+    const L = Object.keys(REACCIONS);
+    for (const id of r === 'tots' ? L : +r ? L.slice(0, +r) : L.filter((k) => r.split(',').includes(k))) save.reaccions[id] = 1;
+  }
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   // ?mode=eixam: una nit de l'Eixam (vegeu `prova` a eixam-joc.js per a la resta de paràmetres)
   if (q.get('mode') === 'eixam') startSwarm(true);

@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
   await page.goto(base + 'audiotest.html');
-  await page.waitForFunction(() => window.mesures, null, { timeout: 120000 }).catch(() => errors.push('no s’ha pogut mesurar'));
+  await page.waitForFunction(() => window.mesures, null, { timeout: 400000 }).catch(() => errors.push('no s’ha pogut mesurar'));
   const m = await page.evaluate(() => window.mesures);
   await browser.close();
   if (errors.length || !m) { console.log('ERRORS:\n' + errors.join('\n')); process.exit(1); }

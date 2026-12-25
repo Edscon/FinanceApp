@@ -6,7 +6,8 @@
 // quan s'encén un fanal. Els fanals s'encenen lluitant al seu cercle; encesos tots, ve el cap final.
 // Cada nit (NITS) té el seu lloc, els seus enemics i el seu cap: el Cementiri i la Campana Vella, el Pantà i la Flor del Fang,
 // la Farga i el Forjador.
-import { ARTEFACTES, RECEPTES, PARELLA, recepta, JUNTS, INICI, TRETS, TRET_NIVELL, FOES, NITS, RETIRATS, FANALS, LLUM, MAX_GRAU, grauDe, vidaGrau, FETS, FET_RITME, MERCAT } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PARELLA, recepta, JUNTS, INICI, TRETS, TRET_NIVELL, FOES, NITS, RETIRATS, FANALS, LLUM, MAX_GRAU, grauDe, vidaGrau, REACCIONS, FETS, FET_RITME, MERCAT, RITME } from './eixam-dades.js';
+import { nova as novesReaccions, reaccions, menaDe, menesDe } from './eixam-reaccions.js';
 import { COSES, SOLAR, barri, solar, solarDe, vora, amaga, espai, hash } from './eixam-camp.js';
 
 export const DT = 1 / 60;
@@ -79,6 +80,7 @@ export function create({ seed = 1, nit = 'cementiri', grau = 0, hero = 'fanaler'
     // El que passa a mitja nit (FETS): quant falta per al següent, la baralla d'on surten, el que passa ara i quants n'han passat
     fets: { espera: FET_RITME.primer[0] + hash(seed, 913, 0) * FET_RITME.primer[1], baralla: [], ara: null, darrer: null, n: 0 },
     mercat: { n: 0, ara: null, compres: 0 }, // el mercader: quants cops ha passat, on és ara i què se li ha comprat (vegeu `mercader`)
+    re: novesReaccions(), // les marques i les reaccions entre menes (vegeu eixam-reaccions.js)
     boss: null, ids: 1, events: [],
     head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160),
   };
@@ -110,6 +112,7 @@ export const obert = (s, id) => !ARTEFACTES[id].tancat || s.oberts.includes(id);
 function stats(s) {
   const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: 0, gel: 0 };
   for (const a of s.slots) {
+    a.menes = menesDe(a.ids);
     for (const id of a.ids) {
       const own = defOf(id).st;
       for (const k in own) {
@@ -133,11 +136,15 @@ const owned = (s, id) => s.slots.find((a) => a.ids.includes(id) || (a.own && REC
 const isArm = (a) => a.ids.some((id) => !defOf(id).tal);
 const surt = (L, id) => L.some((o) => o.id === id);
 
+// Les menes dels atacs que es porten
+const menesDutes = (s) => new Set(s.slots.flatMap((a) => menesDe(a.ids)));
+
 // Tot el que es pot oferir ara mateix, amb el pes de cada cosa
 function possibles(s) {
   const list = [];
   const room = s.slots.length < SLOTS;
   const arms = s.slots.filter(isArm).length;
+  const menes = menesDutes(s);
   for (const id in ARTEFACTES) {
     const a = owned(s, id);
     if (a && (fused(a) || isMax(a))) continue;
@@ -147,6 +154,8 @@ function possibles(s) {
     let w = a ? 3.2 : 1;
     if (mate && !fused(mate)) w += (a ? 0.6 : 1.6) + 0.5 * s.sort;
     if (s.crida && RECEPTES[s.crida].from.includes(id)) w += a ? 0.6 : 2.2; // la recepta marcada
+    // Una mena que encara no portes obre reaccions noves: surt una mica més, fins que en portes quatre
+    if (!a && menes.size < 4 && ARTEFACTES[id].mena && !menes.has(ARTEFACTES[id].mena)) w *= 1.4;
     // Perquè no quedi una motxilla sense res que ataqui: primer surten més armes
     if (!a) w *= ARTEFACTES[id].tal ? [0, 0.5, 0.75, 1][Math.min(3, arms)] * (s.slots.length - arms >= 3 ? 0.4 : 1) : arms < 3 ? 1.5 : 1;
     if (w > 0) list.push({ id, lvl: a ? a.lvl + 1 : 1, w });
@@ -171,7 +180,13 @@ export function offers(s, n = 3, ara = []) {
     const Q = list.includes(o) ? list : vistes;
     Q.splice(Q.indexOf(o), 1);
   };
-  // Al començament, sempre hi ha armes per triar: dues la primera vegada, una fins que se'n portin tres
+  // Al començament, sempre hi ha armes per triar: dues la primera vegada, una fins que se'n portin tres. I mentre només es porta
+  // una mena, almenys una és d'una altra, perquè les reaccions comencin de seguida
+  const menes = menesDutes(s);
+  if (menes.size < 2 && s.slots.length < SLOTS) {
+    const L = list.filter((o) => o.lvl === 1 && ARTEFACTES[o.id].mena && !menes.has(ARTEFACTES[o.id].mena));
+    if (L.length) treu(L);
+  }
   const armes = arms < 2 ? 2 : arms < 3 ? 1 : 0;
   while (out.length < Math.min(n, armes)) {
     const L = list.filter((o) => !ARTEFACTES[o.id].tal);
@@ -325,7 +340,9 @@ function anyone(s, far = 130) {
 //      crack: és una fuetada ben carregada, que trenca closques i obre la Flor quan es tanca,
 //      gel: segons que es queda glaçat (al cap final no li fa res),
 //      suau: el fum i la neu, que fan mal a cada instant: ni pampallugues ni xifres grosses,
-//      raw: el mal ja ve comptat (l'esclat d'una bomba): no hi fan res ni la força de l'heroi ni les seves millores }
+//      raw: el mal ja ve comptat (l'esclat d'una bomba): no hi fan res ni la força de l'heroi ni les seves millores,
+//      mena: la del cop, si no és la de qui el fa (vegeu menaDe), fort: fa reaccionar encara que la reacció s'hagués d'esperar,
+//      re: la reacció que fa aquest mal; el mal d'una reacció no en fa començar cap altra }
 function hurt(s, e, n, o) {
   if (e.dead) return;
   const st = s.st;
@@ -360,6 +377,7 @@ function hurt(s, e, n, o) {
   if (fuig && e.st !== 'posa') d *= FOES[e.type].enlaire;
   else if (fuig) d = Math.min(d, e.maxHp * fuig - (e.pres || 0));
   if (e.daze > 0) d *= 1.4;
+  if (e.mal > s.t) d *= 1 + REACCIONS.malefici.q.mes; // maleït
   if (e.cloud) e.cloud = Math.max(FOES[e.type].nuvol[0], e.cloud - 7); // cada cop encongeix el núvol del bolet
   const real = Math.min(d, e.hp);
   e.hp -= d;
@@ -369,8 +387,8 @@ function hurt(s, e, n, o) {
     pick(s, 'moneda', e.x, e.y);
     s.events.push({ t: 'espanta', x: e.x, y: e.y });
   }
-  // El cap i els elits reben cops seguits: si fessin llum a cada un, no es veurien mai
-  if (!o.foc && !o.suau && (e.mass < 5 || s.t - (e.lit || -1) > 0.32)) {
+  // El cap i els elits reben cops seguits: si fessin llum a cada un, no es veurien mai. Els d'una reacció ja es veuen prou, i en són molts
+  if (!o.foc && !o.suau && s.t - (e.lit || -1) > (e.mass >= 5 ? 0.32 : o.re ? 0.24 : 0)) {
     e.flash = 0.12;
     e.lit = s.t;
   }
@@ -387,7 +405,9 @@ function hurt(s, e, n, o) {
     s.events.push({ t: 'remata', x: e.x, y: e.y });
   }
   s.by[o.by] = (s.by[o.by] || 0) + real;
-  if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit, crit, suau: !!o.suau }); // el foc del Cremallot crema sense fer saltar xifres
+  const mena = o.re ? null : o.mena || menaDe(s, o.by);
+  if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit, crit, suau: !!o.suau, mena, re: o.re }); // el foc del Cremallot crema sense fer saltar xifres
+  if (mena) RE.tenyeix(s, e, mena, o.fort);
   if (e.hp <= 0) {
     kill(s, e);
     if (o.by === 'reina') neix(s, e);
@@ -422,6 +442,7 @@ function kill(s, e, quiet = false) {
   s.kills++;
   s.events.push({ t: 'mort', x: e.x, y: e.y, type: e.type, id: e.id, face: e.face, elit: !!d.elit, boss: !!e.boss });
   if (quiet) return;
+  RE.hereta(s, e);
   // El Cremallot: qui mor cremant esclata, i el foc passa als del costat
   if (e.crema > 0 && s.hero.type === 'cremallot' && s.tret.focs.length < 40) s.tret.focs.push({ x: e.x, y: e.y, t: TRETS.cremallot.q.pas });
   // Amb la lluna roja, tot val el doble: les cuques de llum i el que encén el fanal
@@ -471,7 +492,7 @@ function blast(s, x, y, r, n, o) {
     const d = hyp(dx, dy) || 1;
     hurt(s, e, n, { ...o, kx: (dx / d) * push, ky: (dy / d) * push });
   });
-  s.events.push({ t: 'esclat', k: o.k || o.by, by: o.by, x, y, r: rr });
+  s.events.push({ t: 'esclat', re: o.re, k: o.k || o.by, by: o.by, x, y, r: rr });
 }
 
 function hitHero(s, n, e) {
@@ -810,6 +831,7 @@ function whip(s) {
     return { a0: a0[i], r0: hyp(a.x - h.x, a.y - h.y), sweep: s.sense * (R.turns * TAU + more), last: a0[i], hit: [] };
   });
   s.whip = { t: 0, pow, by };
+  s.re.fuet = 0;
   s.events.push({ t: 'fuetada', x: h.x, y: h.y, pow, r: Math.max(...by.map((b) => b.r0)) });
   // Artefactes que fan alguna cosa en el moment d'aturar-se
   for (const a of s.slots) {
@@ -842,6 +864,9 @@ function lava(s, q, k) {
 const more = (a) => (a.ids.length > 1 ? JUNTS : 1);
 const touchOf = (s, a) => R.touch * s.st.touch * (fused(a) ? FUSED : LV[a.lvl - 1]) * (a.ids.includes('escut') ? ARTEFACTES.escut.q.touch[a.lvl - 1] : a.ids.includes('cuirassa') ? RECEPTES.cuirassa.q.touch : 1);
 
+// La mena amb què toca un artefacte; si en té dues, s'alternen
+const menaToc = (s, a) => (a.menes.length > 1 ? a.menes[Math.floor(s.t * 2.4) % a.menes.length] : a.menes[0]);
+
 function follow(s, dt) {
   const h = s.hero;
   const n = s.slots.length;
@@ -869,7 +894,7 @@ function follow(s, dt) {
         if (q > span + 0.25) return;
         b.hit.push(f.id);
         const push = 90 + 90 * W.pow;
-        hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow), { by: 'fuetada', crack: W.pow >= 0.7, kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * push, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * push, big: W.pow > 0.9 });
+        hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow), { by: 'fuetada', mena: menaToc(s, a), fort: W.pow >= 0.7, crack: W.pow >= 0.7, kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * push, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * push, big: W.pow > 0.9 });
       });
       b.last = an;
     }
@@ -905,7 +930,7 @@ function follow(s, dt) {
         uy = e.y - h.y;
       }
       const d = hyp(ux, uy) || 1;
-      hurt(s, e, touchOf(s, a) * (h.walk ? 1 : 1.5), { by: h.walk ? 'cua' : 'roda', kx: (ux / d) * 55, ky: (uy / d) * 55 });
+      hurt(s, e, touchOf(s, a) * (h.walk ? 1 : 1.5), { by: h.walk ? 'cua' : 'roda', mena: menaToc(s, a), kx: (ux / d) * 55, ky: (uy / d) * 55 });
     });
   }
 }
@@ -1172,7 +1197,7 @@ const ACTS = {
           const d = hyp(dx, dy) || 1;
           hurt(s, e, q.dmg, { by: 'constellacio', kx: (dx / d) * 60, ky: (dy / d) * 60 });
         }
-        if (wire && !e.dead && segD(e.x, e.y, p, a.net[(i + 1) % q.n]) < 3 + e.r) hurt(s, e, q.fil * 0.3, { by: 'constellacio', slow: 0.4 });
+        if (wire && !e.dead && segD(e.x, e.y, p, a.net[(i + 1) % q.n]) < 3 + e.r) hurt(s, e, q.fil * 0.3, { by: 'constellacio', mena: RECEPTES.constellacio.segona, slow: 0.4 });
       }
     });
   },
@@ -1406,7 +1431,7 @@ function flying(s, dt) {
       }
       if (k >= 1) {
         p.gone = true;
-        blast(s, p.tx, p.ty, p.r, p.dmg, { by: p.by, k: p.k, push: p.push ?? 60 });
+        blast(s, p.tx, p.ty, p.r, p.dmg, { by: p.by, k: p.k, push: p.push ?? 60, slow: p.slow, re: p.re });
         if (p.k === 'lava') s.pools.push({ k: 'foc', x: p.tx, y: p.ty, r: p.r * 0.62, dps: p.dmg * 0.22, life: 1.8, max: 1.8, tick: 0, by: p.by, slow: 0 });
       }
       continue;
@@ -1414,6 +1439,7 @@ function flying(s, dt) {
     p.life -= dt;
     if (p.life <= 0) {
       p.gone = true;
+      if (p.fi) RE.acaba(s, p);
       continue;
     }
     if (p.back && p.life < (p.gira ?? 0.95)) {
@@ -1448,7 +1474,8 @@ function flying(s, dt) {
       p.hit.push(e.id);
       const v = hyp(p.vx, p.vy) || 1;
       const push = p.push ?? 30;
-      hurt(s, e, p.dmg, { by: p.by, kx: (p.vx / v) * push, ky: (p.vy / v) * push, finish: p.finish });
+      hurt(s, e, p.dmg, { by: p.by, re: p.re, kx: (p.vx / v) * push, ky: (p.vy / v) * push, finish: p.finish });
+      if (p.marca) RE.posa(s, e, p.marca);
       if (p.pierce-- <= 0) p.gone = true;
     });
   }
@@ -1469,7 +1496,9 @@ function flying(s, dt) {
     else if (p.tick <= 0) {
       p.tick = 0.3;
       near(s, p.x, p.y, p.r, (e) => {
-        if (!FOES[e.type].fly) hurt(s, e, p.dps * 0.3, { by: p.by, slow: p.slow ? 0.45 : 0 });
+        if (FOES[e.type].fly) return;
+        hurt(s, e, p.dps * 0.3, { by: p.by, re: p.re, slow: p.slow ? 0.45 : 0 });
+        if (p.marca) RE.posa(s, e, p.marca);
       });
     }
   }
@@ -1480,17 +1509,19 @@ function flying(s, dt) {
     const tx = e ? e.x : h.x;
     const ty = e ? e.y : h.y;
     const d = hyp(tx - g.x, ty - g.y) || 1;
-    g.vx += (((tx - g.x) / d) * 105 - g.vx) * Math.min(1, 6 * dt);
-    g.vy += (((ty - g.y) / d) * 105 - g.vy) * Math.min(1, 6 * dt);
+    const v = g.v || 105;
+    g.vx += (((tx - g.x) / d) * v - g.vx) * Math.min(1, 6 * dt);
+    g.vy += (((ty - g.y) / d) * v - g.vy) * Math.min(1, 6 * dt);
     g.x += g.vx * dt;
     g.y += g.vy * dt;
     if (Math.abs(g.vx) > 6) g.face = g.vx < 0 ? -1 : 1;
+    const torn = g.re ? 8 : 6; // els esperits i els focs follets no es fan nosa
     near(s, g.x, g.y, 6, (f) => {
-      if (f.tick[6] > s.t) return;
-      f.tick[6] = s.t + 0.4;
+      if (f.tick[torn] > s.t) return;
+      f.tick[torn] = s.t + 0.4;
       g.last.push(f.id);
       if (g.last.length > 3) g.last.shift();
-      hurt(s, f, g.dmg, { by: g.by, slow: 0.4 });
+      hurt(s, f, g.dmg, { by: g.by, re: g.re, slow: g.re ? 0 : 0.4 });
     });
   }
   for (const t of s.tops) {
@@ -1546,7 +1577,7 @@ function flying(s, dt) {
 
 // Com de dura és la nit ara mateix: puja sobretot amb cada fanal, i una mica amb el temps
 export const pressure = (s) => 0.7 * s.lit + s.t / 150;
-const hpAt = (p) => 1 + 0.32 * p + 0.2 * p * p;
+const hpAt = (p) => RITME.vida[0] + RITME.vida[1] * p + RITME.vida[2] * p * p;
 // El grau de la nit: el que la fa més dura que la normal
 const G = (s) => grauDe(s.grau);
 
@@ -1564,6 +1595,7 @@ const enemic = (o) => ({
   left: o.left, n: o.n, mark: o.mark, dig: o.dig, x0: o.x0, y0: o.y0, y1: o.y1, air: o.air, gap: o.gap, shut: o.shut,
   tir: o.tir, gir: o.gir, sentit: o.sentit, daze: o.daze, fuet: o.fuet, segona: o.segona, roent: o.roent, pas: o.pas,
   fred: o.fred, next: o.next, tx: o.tx, ty: o.ty, net: o.net, fuse: o.fuse, gel: o.gel, atur: o.atur, fum: o.fum,
+  mena: o.mena, menaT: o.menaT, reT: o.reT, mal: o.mal, // la marca, fins quan dura, fins quan no reacciona i fins quan és maleït
 });
 
 function spawn(s, type, x, y, o = {}) {
@@ -1576,7 +1608,7 @@ function spawn(s, type, x, y, o = {}) {
   const e = enemic({
     id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
     fast: (0.92 + s.rnd() * 0.16 + Math.min(0.6, 0.065 * p)) * g.pas, face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
-    stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: [0, 0, 0, 0, 0, 0, 0, 0], boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
+    stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: [0, 0, 0, 0, 0, 0, 0, 0, 0], boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
   });
   if (o.kick) {
     const an = s.rnd() * TAU;
@@ -1626,8 +1658,8 @@ function director(s, dt) {
   const stage = N.etapes[Math.min(s.lit, N.etapes.length - 1)];
   const g = G(s);
   const busy = (s.boss ? 0.4 : 1) * g.gent * (passant(s, 'lluna') ? 1.5 : 1);
-  const cap = Math.min(R.max - 30, (15 + 16 * p) * busy);
-  c.spawn += dt * (1.4 + 1.3 * p) * busy;
+  const cap = Math.min(R.max - 30, (RITME.alhora[0] + RITME.alhora[1] * p) * busy);
+  c.spawn += dt * (RITME.surt[0] + RITME.surt[1] * p) * busy;
   while (c.spawn >= 1) {
     c.spawn--;
     if (s.foes.length >= cap) continue;
@@ -3093,7 +3125,7 @@ export function repren(text, view = [125, 262]) {
     if (format !== FORMAT || o.phase !== 'joc' || !INICI[o.hero.type] || !o.slots.every((a) => a.ids.every(defOf)) || !o.foes.every((e) => FOES[e.type]) || (o.nit && !NITS[o.nit])) return null;
     // Una nit desada abans que n'hi hagués més d'una és del Cementiri, i no té res del que ha vingut després
     const s = { ...o, view, rnd: azar(atzar), broken: new Set(trencades), events: [], head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160) };
-    for (const [k, v] of Object.entries({ nit: 'cementiri', grau: 0, webs: [], gasos: [], brases: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 } })) if (s[k] === undefined) s[k] = v;
+    for (const [k, v] of Object.entries({ nit: 'cementiri', grau: 0, webs: [], gasos: [], brases: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions() })) if (s[k] === undefined) s[k] = v;
     s.grau = clamp(Math.round(s.grau) || 0, 0, MAX_GRAU);
     s.boss = (cap && s.foes.find((e) => e.id === cap)) || null;
     s.hero.snare = s.hero.snare || 0;
@@ -3105,6 +3137,8 @@ export function repren(text, view = [125, 262]) {
     return null;
   }
 }
+
+const RE = reaccions({ near, hurt, closest, seen, heal });
 
 // ---------- Un pas ----------
 
@@ -3132,6 +3166,7 @@ export function step(s, inp, dt = DT) {
   acts(s, dt);
   tret(s, dt);
   flying(s, dt);
+  RE.pas(s, dt);
   foes(s, dt);
   volten(s, dt);
   dangers(s, dt);

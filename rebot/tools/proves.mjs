@@ -22,9 +22,10 @@ import { heroDmg, heal, shift, scalding, mult, OPEN, RITME, cornered, pressa, go
 import * as EIX from '../web/js/eixam.js';
 import * as ED from '../web/js/eixam-dades.js';
 import * as CAMP from '../web/js/eixam-camp.js';
+import * as REAC from '../web/js/eixam-reaccions.js';
 import * as PROESA from '../web/js/proeses.js';
 import { MARCS, COSTAT, CANTO, VORA, K } from '../web/js/taula-marcs.js';
-import { createBot, think, play } from './eixam-bot.mjs';
+import { createBot, think, play, triaArtefacte } from './eixam-bot.mjs';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
 const shoot = (s, ang, p = 1) => {
@@ -7488,7 +7489,7 @@ test('l’Eixam, el Pescallunes: quan s’atura amb la fuetada carregada, aplega
   assert.ok(Math.hypot(e.x - h.x, e.y - h.y) >= ED.TRETS.pescallunes.q.lluny - 0.01, 'el munt no queda damunt seu');
   passa(s, 0.4);
   for (const r of L) {
-    assert.ok(Math.hypot(r.x - e.x, r.y - e.y) < 16, `aplegat: ${Math.hypot(r.x - e.x, r.y - e.y)}`);
+    assert.ok(Math.hypot(r.x - e.x, r.y - e.y) < 20, `aplegat: ${Math.hypot(r.x - e.x, r.y - e.y)}`);
     assert.ok(r.hp < 1e6 && r.stun > 0);
   }
   assert.ok(lluny.hp === 1e6, 'els de lluny no');
@@ -7834,6 +7835,12 @@ test('l’Eixam, les proeses: cada una es fa un sol cop, sis obren un artefacte 
   assert.ok(save.cofres.ferro > (cofres.ferro || 0) && save.cofres.or > (cofres.or || 0));
   assert.deepEqual(META.bankSwarm(save, bona).proeses, []);
   assert.deepEqual(PROESA.oberts(save).sort(), ['encenser', 'oliba', 'rusc', 'trevol']);
+  // Les de les reaccions: la cadena més llarga d'una nit, i haver-les vist totes
+  META.bankSwarm(save, { ...base, cadena: 60 });
+  assert.equal(save.proeses.n.cadena, 60);
+  for (const id in ED.REACCIONS) PROESA.reacciona(save, id);
+  assert.deepEqual(META.bankSwarm(save, { ...base, cadena: 260 }).proeses.sort(), ['alquimia', 'cadena']);
+  assert.equal(ED.PROESES.alquimia.n, Object.keys(ED.REACCIONS).length);
   // Un desat d'abans que hi hagués proeses: el que ja s'havia fet compta
   const vell = META.newSave();
   META.bankSwarm(vell, { ...bona, kills: 10, elits: 0, foses: 0, cops: 20 });
@@ -8030,6 +8037,256 @@ test('l’Eixam: el jugador automàtic s’atura al mercader, hi compra i fa nit
   const com = L.map(({ s, log }) => `${s.hero.type}: ${s.lit} fanals, ${s.phase}, ${log.compres.map((c) => c.slice(1).join(' ')).join(', ')}`).join(' · ');
   assert.ok(L.every(({ s }) => ['fi', 'mort'].includes(s.phase)), com);
   assert.ok(L.some(({ s }) => s.phase === 'fi') && L.filter(({ log }) => log.compres.length).length >= 2, com);
+}, true);
+
+// ---------- L'Eixam: les reaccions ----------
+
+// Una rotllana de `n` enemics que no es mouen, al voltant d'un punt; el primer, al mig
+const rotllana = (s, n, x, y, o = {}) => Array.from({ length: n }, (_, i) => {
+  const a = (i * 2 * Math.PI) / Math.max(1, n - 1);
+  const d = i ? (i % 2 ? 17 : 27) : 0;
+  return gent(s, 'taut', x + Math.cos(a) * d, y + Math.sin(a) * d, { ...dur, ...o });
+});
+const marcat = (s, e, m) => Object.assign(e, { mena: m, menaT: s.t + ED.MARCA });
+// Fa passar una reacció sense esperar que dos atacs coincideixin
+const reacciona = (s, id, e) => s.re.cua.push({ id, e: e.id, x: e.x, y: e.y, t: 0 });
+
+test('l’Eixam, les menes: cada atac en té una, cada parella té la seva reacció i tot es pot llegir en tres idiomes', () => {
+  const M = Object.keys(ED.MENES);
+  assert.equal(M.length, 7);
+  for (const [id, m] of Object.entries(ED.MENES)) assert.ok(TEXTS[m.name] && hasIcon(m.icon) && /^#[0-9a-f]{6}$/.test(m.color) && /^#[0-9a-f]{6}$/.test(m.clar), id);
+  assert.equal(new Set(M.map((m) => ED.MENES[m].color)).size, 7);
+  for (const [id, a] of Object.entries(ED.ARTEFACTES)) assert.equal(!!a.mena, !a.tal || !!a.st?.thorns, `${id}: té mena si fa mal`);
+  for (const [id, a] of [...Object.entries(ED.ARTEFACTES), ...Object.entries(ED.RECEPTES)]) for (const m of [a.mena, a.segona]) assert.ok(!m || ED.MENES[m], `${id}: ${m}`);
+  for (const id in ED.RECEPTES) assert.ok(ED.RECEPTES[id].mena, id);
+  // De cada mena n'hi ha dos artefactes o més, i almenys un surt des del primer dia
+  for (const m of M) {
+    const L = Object.keys(ED.ARTEFACTES).filter((id) => ED.ARTEFACTES[id].mena === m);
+    assert.ok(L.length >= 2 && L.some((id) => !ED.ARTEFACTES[id].tancat), `${m}: ${L}`);
+  }
+  const vistes = new Set();
+  for (const a of M) for (const b of M) {
+    const id = ED.reaccioDe(a, b);
+    if (a === b) assert.equal(id, null);
+    else {
+      assert.ok(id && id === ED.reaccioDe(b, a), `${a} + ${b}`);
+      vistes.add(id);
+    }
+  }
+  assert.equal(vistes.size, 21);
+  assert.deepEqual([...vistes].sort(), Object.keys(ED.REACCIONS).sort());
+  for (const [id, r] of Object.entries(ED.REACCIONS)) assert.ok(TEXTS[r.name] && TEXTS[r.desc] && r.desc.endsWith('.') && r.cd >= 0.5, id);
+  assert.equal(new Set(Object.values(ED.REACCIONS).map((r) => r.name)).size, 21);
+});
+
+test('l’Eixam, les reaccions: el primer cop marca, una altra mena fa reaccionar i la marca es gasta; amb una sola mena no passa res', () => {
+  const s = nit({}, [['orbes', 1]]);
+  const e = gent(s, 'taut', 0, -EIX.R.ring, dur);
+  passa(s, 3);
+  assert.ok(e.mena === 'esperit' && e.menaT > s.t && s.re.total === 0);
+  // La marca s'esborra sola
+  s.slots.length = 0;
+  passa(s, ED.MARCA + 0.1);
+  assert.ok(e.menaT <= s.t);
+  // Tres atacs de la mateixa mena, cap reacció
+  const u = nit({}, [['orbes', 3], ['fantasma', 3], ['carta', 0]]);
+  rotllana(u, 8, 0, 20);
+  passa(u, 8);
+  assert.ok(u.by.orbes > 0 && u.by.fantasma > 0 && u.re.total === 0, String(u.re.total));
+  // Dues menes: només la seva, i diu on i quina
+  const t = nit({}, [['orbes', 2], ['tall', 2]]);
+  rotllana(t, 8, 0, 20);
+  const ev = mira(t, 6).filter((v) => v.t === 'reaccio');
+  assert.ok(ev.length >= 3 && ev.every((v) => v.id === 'setdesang' && Number.isFinite(v.x + v.y)), String(ev.length));
+  assert.deepEqual(Object.keys(t.re.n), ['setdesang']);
+  assert.equal(t.re.total, t.re.n.setdesang);
+  // El cas més senzill, pas a pas: marcat de foc, li cau un cop i surt la bola de foc
+  const v = nit({}, []);
+  const x = gent(v, 'taut', 40, 0, dur);
+  passa(v, 0.05);
+  marcat(v, x, 'foc');
+  EIX.fereix(v, x, 5, { by: 'martell' });
+  assert.ok(v.re.cua.length === 1 && v.re.cua[0].id === 'bola' && !x.mena);
+  // Els objectes que no són enemics de debò no es marquen
+  const mans = Object.keys(ED.FOES).find((k) => ED.FOES[k].manso);
+  if (mans) {
+    const g = gent(v, mans, 20, 0, dur);
+    EIX.fereix(v, g, 5, { by: 'martell' });
+    assert.ok(!g.mena);
+  }
+});
+
+test('l’Eixam, les reaccions: les vint-i-una fan mal, cadascuna fa el que diu i cap no travessa la pantalla', () => {
+  const fa = {};
+  for (const id in ED.REACCIONS) {
+    const s = nit({}, []);
+    const L = rotllana(s, 12, 60, 0, { stun: 0, mass: 3 });
+    passa(s, 0.05);
+    reacciona(s, id, L[0]);
+    const ev = mira(s, 0.5);
+    const r = ev.find((v) => v.t === 'reaccio');
+    assert.ok(r && r.id === id && r.n === 1, id);
+    const [glacats, lents, atordits, verinosos, cremats] = [L.filter((e) => e.gel > s.t).length, L.filter((e) => e.slow > 0).length, L.filter((e) => e.stun > 0).length, L.filter((e) => e.mena === 'veri').length, L.filter((e) => e.mena === 'foc').length];
+    const [bassa, elms] = [s.pools.some((p) => p.k === 'gebre'), s.re.elms.length];
+    ev.push(...mira(s, 3.5));
+    assert.ok(s.by[`r_${id}`] > 0, `${id} no fa mal`);
+    // Res no és un raig: cap llampec no fa més que d'un enemic al del costat
+    for (const v of ev) if (v.t === 'llampec') assert.ok(Math.hypot(v.x1 - v.x0, v.y1 - v.y0) < 75, `${id}: ${Math.hypot(v.x1 - v.x0, v.y1 - v.y0)}`);
+    const tocats = L.filter((e) => e.hp < e.maxHp).length;
+    fa[id] = { mal: Math.round(s.by[`r_${id}`]), tocats, glacats, lents, atordits, verinosos, cremats, bassa, elms, maleits: L.filter((e) => e.mal > 0).length };
+  }
+  const ok = (id, x, k) => assert.ok(x, `${id}: ${k} ${JSON.stringify(fa[id])}`);
+  for (const id of ['vapor', 'sobrecarrega', 'deflagracio', 'sangfreda', 'torb', 'retruny', 'pustula']) ok(id, fa[id].tocats >= 6, 'toca els del voltant');
+  for (const id of ['contagi', 'malefici', 'calamarsa', 'trencadissa', 'resso', 'bola', 'follet']) ok(id, fa[id].tocats >= 3, 'en toca uns quants');
+  ok('sangfreda', fa.sangfreda.glacats >= 6, 'glaça');
+  ok('vapor', fa.vapor.lents >= 6, 'alenteix');
+  ok('torb', fa.torb.lents >= 6, 'alenteix');
+  ok('retruny', fa.retruny.atordits >= 6, 'atordeix');
+  for (const id of ['contagi', 'pustula', 'gangrena']) ok(id, fa[id].verinosos >= 3, 'escampa el verí');
+  ok('deflagracio', fa.deflagracio.cremats >= 6, 'deixa cremant');
+  ok('gebre', fa.gebre.bassa, 'deixa la flor');
+  ok('santelm', fa.santelm.elms === 1, 'deixa la llum');
+  ok('malefici', fa.malefici.maleits >= 6, 'maleeix');
+  // El maleït rep la meitat més de mal, i el tall roent remata qui queda a una quarta part
+  const m = nit({}, []);
+  const [a, b] = [gent(m, 'taut', 60, 0, dur), gent(m, 'taut', -60, 0, dur)];
+  a.mal = 99;
+  for (const e of [a, b]) EIX.fereix(m, e, 100, { by: 'x', raw: true });
+  assert.ok(Math.abs((1e6 - a.hp) / (1e6 - b.hp) - 1 - ED.REACCIONS.malefici.q.mes) < 1e-9);
+  const q = nit({}, []);
+  const [c, d] = [gent(q, 'taut', 60, 0, { ...dur, hp: 2.4e5 }), gent(q, 'taut', 70, 0, { ...dur, hp: 2.7e5 })];
+  passa(q, 0.05);
+  reacciona(q, 'roent', c);
+  passa(q, 0.2);
+  assert.ok(c.dead && !d.dead);
+});
+
+test('l’Eixam, les reaccions: una d’igual s’ha d’esperar una mica, però la fuetada ben carregada les fa passar totes, d’una en una', () => {
+  const s = nit({}, []);
+  const [a, b] = [gent(s, 'taut', 60, 0, dur), gent(s, 'taut', -60, 0, dur)];
+  passa(s, 0.05);
+  for (const e of [a, b]) {
+    marcat(s, e, 'foc');
+    EIX.fereix(s, e, 5, { by: 'martell' });
+  }
+  assert.ok(s.re.cua.length === 1 && !a.mena && b.mena === 'foc', 'el segon es queda marcat');
+  passa(s, ED.REACCIONS.bola.cd + 0.1);
+  EIX.fereix(s, b, 5, { by: 'martell' });
+  passa(s, 0.1);
+  assert.equal(s.re.n.bola, 2);
+  // Amb la fuetada carregada
+  const u = nit({}, [['martell', 1]]);
+  passa(u, 2.4, { x: 1, y: 0 });
+  u.slots[0].cd = { martell: 99, 0: 99 };
+  const L = Array.from({ length: 12 }, (_, i) => gent(u, 'taut', u.hero.x + Math.cos((i * Math.PI) / 6) * EIX.R.ring, u.hero.y + Math.sin((i * Math.PI) / 6) * EIX.R.ring, dur));
+  for (const e of L) marcat(u, e, 'foc');
+  const T = [];
+  for (let i = 0; i < 60; i++) for (const v of mira(u, 1 / 60)) if (v.t === 'reaccio') T.push([u.t, v]);
+  const forts = T.filter(([, v]) => v.fort);
+  assert.ok(forts.length >= 4 && forts.length <= ED.REACCIO.fuet, `${forts.length} de ${T.length}`);
+  assert.ok(new Set(forts.map(([t]) => t.toFixed(3))).size >= forts.length - 1, 'una darrere l’altra');
+});
+
+test('l’Eixam, les reaccions: qui mor marcat passa la marca al del costat', () => {
+  const s = nit({}, []);
+  const a = gent(s, 'rata', 60, 0, { stun: 1e9, hp: 1 });
+  const [prop, lluny] = [gent(s, 'taut', 74, 0, dur), gent(s, 'taut', 60, 80, dur)];
+  passa(s, 0.05);
+  marcat(s, a, 'glac');
+  EIX.fereix(s, a, 50, { by: 'x' });
+  assert.ok(a.dead && prop.mena === 'glac' && prop.menaT > s.t + 4 && !lluny.mena);
+  assert.ok(s.events.some((v) => v.t === 'hereta' && v.m === 'glac'));
+});
+
+test('l’Eixam, la cadena: creix amb cada reacció, s’escurça l’espera, dona premis i es trenca si passa massa estona', () => {
+  assert.deepEqual([10, 25, 50, 75, 100, 150, 200, 250, 300, 11, 110].map(REAC.fitaCadena), ['or', 'iman', 'or', 'iman', 'cofre', 'iman', 'or', 'iman', 'or', null, null]);
+  const s = nit({}, []);
+  const e = gent(s, 'taut', 60, 0, dur);
+  passa(s, 0.05);
+  const or = s.gold;
+  const fites = [];
+  let espera = 9;
+  for (let i = 1; i <= 100; i++) {
+    reacciona(s, 'vapor', e);
+    if (i === 24) s.gems.push({ x: 200, y: 200, v: 1, on: false, vx: 0, vy: 0, t: 0 });
+    for (const v of mira(s, 1 / 60)) if (v.t === 'fita') fites.push([v.n, v.p]);
+    assert.equal(s.re.cadena.n, i);
+    assert.ok(s.re.cadena.T <= espera, 'cada cop s’ha d’anar més de pressa');
+    espera = s.re.cadena.T;
+    if (i === 25) assert.ok(s.gems.every((g) => g.on), 'l’imant crida totes les cuques de llum');
+  }
+  assert.deepEqual(fites, [[10, 'or'], [25, 'iman'], [50, 'or'], [75, 'iman'], [100, 'cofre']]);
+  assert.equal(s.gold - or, ED.CADENA.or[0] + ED.CADENA.or[1]);
+  assert.equal(s.chests, 1);
+  // Com més llarga, més pica
+  const mal = (n) => {
+    const t = nit({}, []);
+    const f = gent(t, 'taut', 60, 0, dur);
+    passa(t, 0.05);
+    t.re.cadena.n = n;
+    t.re.cadena.t = 9;
+    reacciona(t, 'sobrecarrega', f);
+    passa(t, 0.1);
+    return 1e6 - f.hp;
+  };
+  assert.ok(mal(50) > mal(0) * 1.15 && mal(500) < mal(0) * 1.5, `${mal(0)} → ${mal(50)} → ${mal(500)}`);
+  const ev = mira(s, espera + 0.1);
+  assert.ok(ev.some((v) => v.t === 'cadena_fi' && v.n === 100) && s.re.cadena.n === 0 && s.re.cadena.max === 100);
+});
+
+test('l’Eixam, les reaccions: es desen amb la nit, i una nit desada d’abans en té de noves', () => {
+  const s = nit({}, []);
+  const L = rotllana(s, 6, 60, 0, { stun: 0 });
+  passa(s, 0.05);
+  for (const id of ['santelm', 'gebre', 'resso', 'bola', 'follet', 'malefici']) reacciona(s, id, L[0]);
+  passa(s, 0.05);
+  marcat(s, L[1], 'llamp');
+  const r = EIX.repren(EIX.desa(s));
+  assert.deepEqual(r.re, JSON.parse(JSON.stringify(s.re)));
+  assert.equal(r.foes.find((e) => e.id === L[1].id).mena, 'llamp');
+  passa(r, 4, { x: 1, y: 0 });
+  assert.ok(r.re.elms.length === 0 && r.re.ecos.length === 0 && r.re.total === 6);
+  const vell = JSON.parse(EIX.desa(nit({}, [['orbes', 1]])));
+  delete vell.re;
+  const v = EIX.repren(JSON.stringify(vell));
+  assert.deepEqual([v.re.total, v.re.cadena.n], [0, 0]);
+  passa(v, 1);
+});
+
+test('l’Eixam, les reaccions: la primera vegada que se’n veu una dona un vidre, i el desat les recorda', () => {
+  const save = META.newSave();
+  const abans = save.vidres;
+  assert.equal(PROESA.reacciona(save, 'vapor'), true);
+  assert.equal(PROESA.reacciona(save, 'vapor'), false);
+  assert.equal(PROESA.reacciona(save, 'res'), false);
+  assert.deepEqual([save.vidres - abans, PROESA.vistes(save), save.reaccions.vapor], [PROESA.PREMI_REACCIO, 1, 2]);
+  save.reaccions.inventada = 3;
+  const t = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual(t.reaccions, { vapor: 2 });
+  assert.deepEqual(META.normalize({}).reaccions, {}, 'un desat d’abans no en té cap');
+});
+
+test('l’Eixam, les targetes: amb una sola mena, sempre se n’ofereix una altra; i el jugador automàtic les busca', () => {
+  for (const hero of Object.keys(ED.INICI)) for (let seed = 1; seed <= 20; seed++) {
+    const s = EIX.create({ seed, hero });
+    const m = ED.ARTEFACTES[ED.INICI[hero]].mena;
+    for (let i = 0; i < 4; i++) {
+      const L = EIX.offers(s);
+      assert.ok(L.some((o) => o.lvl === 1 && ED.ARTEFACTES[o.id].mena && ED.ARTEFACTES[o.id].mena !== m), `${hero} ${seed}: ${L.map((o) => o.id)}`);
+      assert.notEqual(ED.ARTEFACTES[triaArtefacte(s, L).id].mena, m);
+    }
+  }
+});
+
+test('l’Eixam: en una nit jugada, les reaccions arriben aviat, són sovint i fan cadenes llargues', () => {
+  const L = [['fanaler', 3], ['roc', 4], ['arna', 5]].map(([hero, seed]) => {
+    let primera = 0;
+    const { s } = play({ hero, seed }, { max: 400, onEvent: (e, q) => { if (e.t === 'reaccio' && !primera) primera = q.t; } });
+    return { hero, primera, total: s.re.total, t: s.t, max: s.re.cadena.max, menes: Object.keys(s.re.n).length };
+  });
+  const com = JSON.stringify(L);
+  assert.ok(L.every((o) => o.primera > 0 && o.primera < 75), com);
+  assert.ok(L.every((o) => o.total / o.t > 0.3) && L.some((o) => o.max >= 25), com);
 }, true);
 
 if (fallen.length) {

@@ -1151,7 +1151,28 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .receptari .parts > span { display: flex; align-items: center; gap: calc(var(--u) * 4); }
 .receptari .parts i { font-style: normal; }
 .receptari .parts .tancat { opacity: 0.6; }
-.receptari .marcada .rar, .receptari .com { color: #ffd98a; }
+.receptari .marcada .crida, .receptari .com { color: #ffd98a; }
+.receptari .subpestanyes { margin-top: 0; }
+.receptari .subpestanyes button.sub { padding-inline: 0; border-width: 0 0 calc(var(--u) * 2); background: none; font-family: inherit; }
+.receptari .subpestanyes + .sub { flex: none; min-height: calc(var(--u) * 34); margin: 0; }
+
+/* Les menes: cada atac és d'una, i cada una té el seu color. Les reaccions van dels colors de les dues que les fan */
+.mena { display: inline-flex; align-items: center; gap: calc(var(--u) * 3); color: var(--c); }
+.mena .icona { flex: none; }
+.mena b { font-weight: inherit; }
+.reaccio { background: linear-gradient(90deg, var(--a) 12%, var(--b) 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.per-veure b { font-weight: 700; color: #ff9be4; }
+.carta.eix .rar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1) calc(var(--u) * 9); }
+.carta .reaccions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 2) calc(var(--u) * 8); font-size: calc(var(--u) * 12.5 * var(--t, 1)); font-weight: 500; color: var(--text); }
+.menes { flex: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(var(--u) * 3); }
+.tria-mena { display: flex; justify-content: center; min-width: 0; padding: calc(var(--u) * 6) 0 calc(var(--u) * 5); border: 0; border-radius: calc(var(--u) * 8); background: #1d1b22; font: inherit; cursor: pointer; }
+.tria-mena .mena { flex-direction: column; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 11.5); font-weight: 500; line-height: 1.1; }
+.tria-mena.actiu { background: #2c2933; box-shadow: inset 0 0 0 calc(var(--u) * 1.6) var(--c); }
+.qui-fa { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 6); padding: calc(var(--u) * 2) calc(var(--u) * 4); font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); }
+.qui-fa .tancat { filter: brightness(0) invert(0.3); }
+.carta.eix .ic.doble { min-width: calc(var(--u) * 60); }
+.ic.doble .icona + .icona { margin-left: calc(var(--u) * -11); }
+.receptari .oculta .ic.doble .icona { filter: none; opacity: 0.55; }
 
 /* Els panells s'obren a mitja nit: el camp es continua veient a sota */
 .vel.rapid { background: rgba(6, 5, 9, 0.66); transition-duration: 0.1s; }
@@ -1172,6 +1193,8 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .motxilla-eix .lloc { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: 50%; background: rgba(28, 26, 35, 0.92); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #5a5661; }
 .motxilla-eix .lloc.buit { background: rgba(20, 19, 26, 0.5); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #34323b; }
 .lloc.fos { box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #d8874a !important; }
+.motxilla-eix .lloc.te-mena { background: radial-gradient(closest-side, #1c1a23 calc(100% - var(--u) * 2.2), transparent calc(100% - var(--u) * 1.6)), linear-gradient(135deg, var(--c) 50%, var(--d) 50%); box-shadow: none; }
+.motxilla-eix .lloc.te-mena.fos { box-shadow: 0 0 0 calc(var(--u) * 1.2) #d8874a !important; }
 .lloc .punts-nivell { position: absolute; bottom: calc(var(--u) * -3); left: 50%; transform: translateX(-50%); gap: calc(var(--u) * 3); }
 .lloc .punts-nivell i { width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
 .lloc .icona + .icona { margin-left: calc(var(--u) * -4); }

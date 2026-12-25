@@ -25,7 +25,8 @@ trobada a_espasa a_fletxa a_daga a_maca palla llit cambra
 cuca lluna garsa gripau cendra
 t_encenedor t_gir t_aleteig t_estampada t_metxa t_estrebada t_armadura t_carta
 rusc oliba encenser carambell reina cacera processo hivern abella abella2 glac
-eixam'''.split()
+eixam
+mn_foc mn_glac mn_llamp mn_veri mn_tall mn_cop mn_esperit iman'''.split()
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 

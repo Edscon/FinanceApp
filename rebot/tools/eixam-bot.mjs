@@ -3,6 +3,7 @@
 import * as X from '../web/js/eixam.js';
 import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT } from '../web/js/eixam-dades.js';
 import { vora } from '../web/js/eixam-camp.js';
+import { menesDe } from '../web/js/eixam-reaccions.js';
 
 const hyp = (x, y) => Math.sqrt(x * x + y * y); // com a eixam.js: molt més ràpid que Math.hypot
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -303,6 +304,7 @@ function target(s) {
 export function triaArtefacte(s, list) {
   const mine = new Set(s.slots.flatMap((a) => a.ids));
   const arms = s.slots.filter((a) => a.ids.some((id) => ARTEFACTES[id] ? !ARTEFACTES[id].tal : true)).length;
+  const menes = new Set(s.slots.flatMap((a) => menesDe(a.ids)));
   const val = (o) => {
     if (o.id === 'cura') return s.hero.hp <= 2 ? 9 : 0.1;
     if (o.id === 'or') return 0.2;
@@ -312,6 +314,7 @@ export function triaArtefacte(s, list) {
     let v = o.lvl > 1 ? 3 + o.lvl : 2;
     if (p && mine.has(p.amb)) v += 2.5;
     if (o.lvl === 1 && d.tal && arms < 2) v -= 1.5;
+    if (o.lvl === 1 && d.mena && !menes.has(d.mena) && menes.size < 4) v += [0, 3.5, 1.2, 0.6][menes.size]; // una mena més, reaccions noves
     if (o.id === 'cor' && s.hero.hp < s.hero.maxHp * 0.5) v += 1.5;
     return v;
   };

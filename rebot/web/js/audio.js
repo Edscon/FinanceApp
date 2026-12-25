@@ -1,6 +1,8 @@
 // audio.js — so i música sintetitzats amb WebAudio: cap fitxer de so.
 // `createEngine(ctx)` funciona igual amb un AudioContext normal que amb un OfflineAudioContext (per a proves).
 
+import { REACCIONS } from './eixam-dades.js';
+
 const TAU = Math.PI * 2;
 const semi = (n) => 2 ** (n / 12);
 
@@ -533,6 +535,16 @@ export function createEngine(ctx) {
       tone(t, { f: 110, f1: 40, dur: 0.9, vol: 0.4 });
     },
     victory: (t) => chime(t, [1, 1.25, 1.5, 2, 2.5].map((k) => 392 * k), 0.12, 0.09),
+    // Les reaccions: cada mena té una veu, i cada reacció són les dues veus de les seves menes, una darrere l'altra (vegeu VEUS)
+    fita: (t, o) => {
+      const k = o.k ?? 0;
+      for (let i = 0; i < 3 + Math.min(2, k); i++) bell(t + i * 0.06, 523.25 * semi([0, 4, 7, 12, 16][i] + k * 2), 0.07, 0.7);
+      noise(t, { type: 'highpass', f: 5600, dur: 0.2, vol: 0.05, a: 0.03 });
+    },
+    troballa: (t) => {
+      [0, 5, 9, 12, 17].forEach((n, i) => bell(t + i * 0.075, 440 * semi(n), 0.085, 1));
+      noise(t, { type: 'bandpass', f: 900, f1: 5200, q: 1, dur: 0.4, vol: 0.07, a: 0.1, send: 0.4 });
+    },
     // Interfície
     tap: (t) => tone(t, { f: 880, dur: 0.035, vol: 0.15 }),
     tab: (t) => tone(t, { f: 660, dur: 0.04, vol: 0.13 }),
@@ -546,6 +558,48 @@ export function createEngine(ctx) {
       tone(t + 0.09, { type: 'square', f: 150, dur: 0.07, vol: 0.1 });
     },
   };
+
+  // Una veu per a cada mena: el foc bufa, el glaç dringa, el llamp espetega, el verí fa bombolles, el tall xiula, el cop pica i
+  // l'esperit canta. k: com de fort.
+  const VEUS = {
+    foc: (t, k) => {
+      noise(t, { type: 'bandpass', f: 380, f1: 1500, q: 0.8, dur: 0.2, vol: 0.34 * k, a: 0.012 });
+      tone(t, { f: 130, f1: 46, dur: 0.22, vol: 0.34 * k });
+    },
+    glac: (t, k) => {
+      noise(t, { type: 'highpass', f: 5200, dur: 0.06, vol: 0.13 * k, send: 0.4 });
+      for (let i = 0; i < 4; i++) tone(t + i * 0.024, { f: 2100 + ((i * 911) % 1700), dur: 0.1, vol: 0.05 * k, a: 0.002, send: 0.4 });
+    },
+    llamp: (t, k) => {
+      for (let i = 0; i < 3; i++) noise(t + i * 0.028, { type: 'highpass', f: 3400 - i * 700, dur: 0.026, vol: 0.26 * k });
+      tone(t, { type: 'square', f: 1500, f1: 240, dur: 0.11, vol: 0.055 * k });
+    },
+    veri: (t, k) => {
+      for (let i = 0; i < 4; i++) tone(t + i * 0.045, { f: 210 + ((i * 97) % 160), f1: 430 + ((i * 131) % 260), dur: 0.05, vol: 0.17 * k });
+      noise(t, { type: 'bandpass', f: 640, f1: 300, q: 2, dur: 0.18, vol: 0.13 * k });
+    },
+    tall: (t, k) => {
+      noise(t, { type: 'bandpass', f: 2600, f1: 6200, q: 2.4, dur: 0.11, vol: 0.32 * k });
+      tone(t + 0.02, { type: 'triangle', f: 2500, f1: 1500, dur: 0.1, vol: 0.07 * k, send: 0.3 });
+    },
+    cop: (t, k) => {
+      tone(t, { f: 150, f1: 44, dur: 0.16, vol: 0.36 * k });
+      noise(t, { type: 'bandpass', f: 1100, q: 1.4, dur: 0.045, vol: 0.24 * k });
+    },
+    esperit: (t, k) => {
+      tone(t, { f: 660, f1: 990, dur: 0.3, vol: 0.075 * k, a: 0.04, send: 0.7 });
+      tone(t + 0.02, { type: 'triangle', f: 992, f1: 1320, dur: 0.26, vol: 0.045 * k, a: 0.05, send: 0.7 });
+    },
+  };
+  // La nota de sobre puja amb la cadena: se sent que en portes moltes de seguides
+  for (const id in REACCIONS) {
+    const [a, b] = REACCIONS[id].de;
+    SFX[`r_${id}`] = (t, o) => {
+      VEUS[a](t, 0.72);
+      VEUS[b](t + 0.05, 0.8);
+      tone(t + 0.03, { type: 'triangle', f: 392 * semi([0, 2, 4, 7, 9][(o.n || 0) % 5] + 12 * Math.min(2, Math.floor((o.n || 0) / 20))), dur: 0.13, vol: 0.06, send: 0.3 });
+    };
+  }
 
   // No es repeteix el mateix so més sovint que `gap` segons
   const lastAt = {};
