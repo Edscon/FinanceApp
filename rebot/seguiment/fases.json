@@ -1,9 +1,9 @@
 {
  "titol": "Rebot",
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
- "actualitzat": "24 de desembre de 2026",
+ "actualitzat": "25 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.044",
+ "versio": "0.045",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1838,26 +1838,65 @@
   {
    "nom": "La nit de la Farga",
    "versio": "0.045",
-   "estat": "en_curs",
-   "resum": "La tercera nit de l’Eixam: la Farga, amb el Forjador.",
+   "estat": "fet",
+   "resum": "La tercera nit de l’Eixam: un lloc nou, bombes que s’ho emporten tot i un cap final que s’ha d’esquerdar.",
    "fet": [
-    "Els enemics de la Farga ja estan dibuixats: són els de la tercera zona del mode de rebots."
+    "Les regles de la Farga, fetes i provades: calius que corren en colla, bombes que encenen la metxa quan et tenen a tocar, espinosos que disparen punxes curtes al seu voltant, brasers que llancen carbons que deixen foc a terra i follets que encenen les bombes per on passen.",
+    "Les bombes avisen amb un cercle i s’emporten tot el que hi ha a dins: també els altres enemics, les altres bombes i les coses del camp. Fer-les petar al mig de l’eixam és la manera de buidar la pantalla.",
+    "Cap raig, com vas demanar: tot el que ve de lluny són projectils lents o cercles que avisen abans.",
+    "L’enemic fort és l’Espinós gros: dispara dues tandes de punxes, i la segona passa pels forats de la primera.",
+    "El Forjador, cap final: entra caminant, pica amb el martell i hi deixa un cràter de brases, fa ploure ferro i llança bombes. A mitja vida es posa roent i gairebé no rep mal fins que una de les seves bombes li peta al costat i l’esquerda; llavors s’atura, es refreda i rep de valent.",
+    "El lloc de la Farga, dibuixat peça a peça: el forn amb la manxa, el martinet amb la roda, la carbonera que fumeja, la pila de ferralla, el gresol sobre el foc, la vagoneta de mineral, la teiera, l’enclusa, l’abeurador de trempar, les eines penjades, la mola, la llenya, els sacs de carbó, els lingots i el barril d’espases. Quinze peces, dues taques de terra i un terra nou, de cendra i sutge.",
+    "Dins de la Farga hi ha cinc llocs: l’obrador, la carbonera, la ferralla, la fosa i el martinet. Els focs de les peces es mouen i fan llum, cada lloc amb el seu to.",
+    "La Farga s’obre el primer cop que es fa de dia al Pantà i es tria a «Modes», com les altres dues. Desa el seu rècord, i la nit es pot deixar a mitges i reprendre.",
+    "La primera vegada que surt cada enemic de la Farga, una ratlla a baix diu què fa i un cercle l’assenyala.",
+    "Mesurat amb el jugador automàtic: a la Farga es guanyen 53 nits de 96. És la més dura de les tres (al Pantà, 57 de 96; al Cementiri, 35 de 48).",
+    "Proves passades: 202 proves de regles, 220 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Les regles: bombes que també fan mal als enemics, punxes, rastres de foc i un enemic fort. Sense raigs.",
-    "El Forjador, cap final de la nit.",
-    "El lloc: encluses, carbó, esquerdes de foc i abeuradors.",
-    "Mesurar-ho amb el jugador automàtic, captures, proves i tancament."
+   "captures": [
+    {
+     "fitxer": "shots/311-farga-peces.jpg",
+     "peu": "Les quinze peces de la Farga, dibuixades una per una"
+    },
+    {
+     "fitxer": "shots/312-farga-barris.jpg",
+     "peu": "Els cinc llocs de la Farga: l’obrador, la carbonera, la ferralla, la fosa i el martinet"
+    },
+    {
+     "fitxer": "shots/313-farga-enemics.jpg",
+     "peu": "Els enemics de la Farga: el caliu, la bomba (tranquil·la i amb la metxa encesa), l’espinós (amb les punxes a dins i a fora), el braser, el follet i el Forjador, fred i roent"
+    },
+    {
+     "fitxer": "shots/307-eixam-farga.jpg",
+     "peu": "A mitja nit: la primera vegada que surt un enemic, una ratlla a baix diu què fa"
+    },
+    {
+     "fitxer": "shots/308-eixam-bomba.jpg",
+     "peu": "Una bomba que peta s’emporta els enemics que té al voltant"
+    },
+    {
+     "fitxer": "shots/309-eixam-forjador.jpg",
+     "peu": "El Forjador, roent: fins que una bomba no l’esquerdi, gairebé no rep mal"
+    },
+    {
+     "fitxer": "shots/310-eixam-nits-farga.jpg",
+     "peu": "Les tres nits, a «Modes»"
+    }
    ]
   },
   {
    "nom": "Nits que no es repeteixen",
    "versio": "0.046",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Que cada nit tingui sorpreses i que es pugui tornar a jugar més difícil.",
-   "inclou": [
-    "Esdeveniments a mitja nit, a totes tres nits.",
-    "Nivells de dificultat: guanyar una nit n’obre una de més dura, amb més premi."
+   "fet": [
+    "Decidit com serà: els nivells de dificultat de les nits es diran igual que els dels calabossos (Normal, Difícil, Infern i Abisme) i es triaran al mateix lloc, a «Modes»."
+   ],
+   "falta": [
+    "Nivells de dificultat a cada nit: guanyar-ne un obre el següent, més dur i amb més premi. No només més vida: més enemics alhora, enemics forts de dos en dos i caps finals amb escorta.",
+    "Esdeveniments a mitja nit, a totes tres nits: un cofre que cau lluny i s’ha d’anar a buscar, un riu de cuques de llum, la lluna roja i un de propi de cada lloc. Sense raigs.",
+    "Que el jugador automàtic hi jugui, i mesurar cada nivell.",
+    "Dibuix, sons, textos en tres idiomes, proves i tancament."
    ]
   },
   {
@@ -1868,7 +1907,7 @@
    "inclou": [
     "Artefacte de sortida i habilitat pròpia per a cada un dels vuit.",
     "Que el nivell de l’heroi i les millores de fora també comptin aquí, sense fer-ho fàcil.",
-    "Igualar els herois al Pantà: el Cremallot i el Pescallunes hi guanyen menys nits que la resta, i l’Escuder, gairebé totes."
+    "Igualar els herois: al Pantà i a la Farga, el Cremallot i el Pescallunes guanyen menys nits que la resta, i l’Escuder, gairebé totes."
    ]
   },
   {
@@ -2084,7 +2123,8 @@
      "24 de desembre: «Més nits» es parteix en dues fases, una per nit, perquè cada nit tingui el seu lloc i el seu cap final ben fets: primer el Pantà (0.044) i després la Farga (0.045). La resta de fases es mouen un número.",
      "24 de desembre: versió 0.043.1, feta a mitja fase perquè ho puguis provar de seguida: a l’Eixam ja no hi ha enemics que ataquin amb un raig.",
      "24 de desembre: fase 43 tancada, versió 0.044. L’Eixam ja té dues nits, el Cementiri i el Pantà. Ara, la Farga.",
-     "24 de desembre: els esdeveniments a mitja nit i els nivells de dificultat surten de la fase de la Farga i passen a una fase pròpia (0.046), perquè valguin per a totes tres nits. La resta de fases es mouen un número."
+     "24 de desembre: els esdeveniments a mitja nit i els nivells de dificultat surten de la fase de la Farga i passen a una fase pròpia (0.046), perquè valguin per a totes tres nits. La resta de fases es mouen un número.",
+     "25 de desembre: fase 44 tancada, versió 0.045. L’Eixam ja té tres nits: el Cementiri, el Pantà i la Farga. Ara, que les nits no es repeteixin i que es puguin jugar més difícils."
     ]
    },
    {
