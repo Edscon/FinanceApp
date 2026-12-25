@@ -988,18 +988,71 @@ function artefacte(E, a, i) {
   }
 }
 
-// El fil de llum que lliga l'heroi amb la cua, i l'escombrada de la fuetada
-function cua(E) {
+// El fil que lliga l'heroi amb els artefactes: prim, apagat i per sota de tothom, que no sembli mai un raig ni tapi ningú.
+// La càrrega de la fuetada no el fa brillar més: es veu en unes gotes de llum que hi corren a poc a poc.
+function cordill(E) {
   const { ctx } = E.v;
   const { s } = E;
   const h = s.hero;
-  const col = llumDe(h.type);
   const n = s.slots.length;
-  if (!n) return;
+  if (!n || s.whip) return;
+  const col = llumDe(h.type);
+  const L = [];
+  ctx.beginPath();
+  if (h.walk) {
+    // Una corba que passa a prop de cada artefacte, de l'heroi fins a l'últim
+    const P = [[h.x, h.y - 4], ...s.slots.map((a) => [a.x, a.y - 5])];
+    let [x0, y0] = P[0];
+    L.push(P[0]);
+    for (let i = 1; i < P.length; i++) {
+      const [cx, cy] = P[i];
+      const ult = i === P.length - 1;
+      const x1 = ult ? cx : (cx + P[i + 1][0]) / 2;
+      const y1 = ult ? cy : (cy + P[i + 1][1]) / 2;
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 5;
+        const u = 1 - t;
+        L.push([u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]);
+      }
+      [x0, y0] = [x1, y1];
+    }
+    for (const [x, y] of L) ctx.lineTo(x, y);
+  } else if (n > 1) ctx.arc(h.x, h.y - 5, hyp(s.slots[0].x - h.x, s.slots[0].y - h.y), 0, TAU);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.strokeStyle = withAlpha(INK, h.walk ? 0.4 : 0.2);
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.strokeStyle = withAlpha(col, h.walk ? 0.4 : 0.22);
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+  if (L.length < 2 || s.load < 0.12) return;
+  const D = [0];
+  for (let i = 1; i < L.length; i++) D.push(D[i - 1] + hyp(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+  const tot = D[D.length - 1];
+  const g = Math.round(1 + s.load * Math.min(5, tot / 16));
+  ctx.fillStyle = withAlpha('#f4fbff', 0.35 + 0.35 * s.load);
+  ctx.beginPath();
+  for (let i = 0, j = 0; i < g; i++) {
+    const d = ((i + (ACC.calm ? 0.5 : (E.time * 0.55) % 1)) / g) * tot;
+    while (j < L.length - 2 && D[j + 1] < d) j++;
+    const t = clamp((d - D[j]) / (D[j + 1] - D[j] || 1), 0, 1);
+    const x = L[j][0] + (L[j + 1][0] - L[j][0]) * t;
+    const y = L[j][1] + (L[j + 1][1] - L[j][1]) * t;
+    const r = 0.9 + 0.6 * s.load * Math.sin((d / tot) * Math.PI);
+    ctx.moveTo(x + r, y);
+    ctx.arc(x, y, r, 0, TAU);
+  }
+  ctx.fill();
+}
+
+// L'escombrada de la fuetada
+function fuetada(E) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const h = s.hero;
+  if (!s.slots.length || !s.whip) return;
   ctx.globalCompositeOperation = 'lighter';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  if (s.whip) {
+  {
     const k = Math.min(1, s.whip.t / R.whip);
     const f = Math.sin(Math.min(1, k * 1.15) * Math.PI) * (0.45 + 0.55 * s.whip.pow);
     for (const a of s.slots) {
@@ -1008,25 +1061,6 @@ function cua(E) {
       const c = colorDe(a);
       // Una sola pinzellada: gruixuda on és l'artefacte i esfilada per on ha passat
       PZ.arc(ctx, h.x, h.y - 6, r, r, an, an - s.sense * 1.12, 4.3 * (0.6 + 0.4 * s.whip.pow), PZ.PUNTA, c, f * 0.85, r * 0.21, { llum: true, tinta: 0.28 });
-    }
-  } else {
-    const P = [[h.x, h.y - 6], ...s.slots.map((a) => [a.x, a.y - 7])];
-    const viu = h.walk ? 1 : 0.35;
-    ctx.beginPath();
-    ctx.moveTo(P[0][0], P[0][1]);
-    if (h.walk) {
-      for (let i = 1; i < P.length - 1; i++) ctx.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2);
-      ctx.lineTo(P[P.length - 1][0], P[P.length - 1][1]);
-    } else if (n > 1) {
-      const a = Math.atan2(P[1][1] - h.y + 6, P[1][0] - h.x);
-      const r = hyp(P[1][0] - h.x, P[1][1] - h.y + 6);
-      ctx.moveTo(h.x + Math.cos(a) * r, h.y - 6 + Math.sin(a) * r);
-      ctx.arc(h.x, h.y - 6, r, a, a + TAU);
-    }
-    for (const [w, a] of [[5, 0.12 + 0.2 * s.load], [2.4, 0.2 + 0.4 * s.load], [0.9, 0.3 + 0.6 * s.load]]) {
-      ctx.strokeStyle = withAlpha(w < 1 ? '#ffffff' : col, a * viu);
-      ctx.lineWidth = w * (0.6 + 0.4 * s.load);
-      ctx.stroke();
     }
   }
   ctx.globalCompositeOperation = 'source-over';
@@ -1713,6 +1747,7 @@ function escena(E) {
       ctx.stroke();
     }
   }
+  cordill(E);
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
     if (k === 0) {
@@ -1729,7 +1764,7 @@ function escena(E) {
   }
   // Les llums, per sobre de tot
   ctx.globalCompositeOperation = 'lighter';
-  for (const a of s.slots) lluir(ctx, a.x, a.y - 8, (a.own ? 17 : 12) + 6 * s.load, colorDe(a), 0.2 + 0.3 * s.load + (s.whip ? 0.25 : 0));
+  for (const a of s.slots) lluir(ctx, a.x, a.y - 8, (a.own ? 17 : 12) + 3 * s.load, colorDe(a), 0.2 + 0.1 * s.load + (s.whip ? 0.25 : 0));
   for (const o of s.coses) {
     if (o.trencada || !COSES[o.nom].llums || !dins(o, 60)) continue;
     for (const [x, y, r, color, a] of COSES[o.nom].llums) lluir(ctx, o.x + (o.m ? -x : x), o.y + y, r * 0.8 + noise1(time * 4.1, o.x) * 2, color, a * 0.42);
@@ -1743,7 +1778,7 @@ function escena(E) {
   if (s.tret.llum) lluir(ctx, s.hero.x + s.hero.face * 6, s.hero.y - 11, 15 + noise1(time * 7, 5) * 2, '#ffcf8a', 0.7);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
-  cua(E);
+  fuetada(E);
   vol(E);
   tallades(E);
   // La vida del que porta premi, i qui està atordit

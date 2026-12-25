@@ -6523,10 +6523,12 @@ test('l’Eixam, els graus: més vida, més gent, enemics forts de dos en dos i,
       const b = EIX.create({ seed: 4, nit: id, grau: g });
       // Els mateixos enemics al mateix lloc, amb més vida i més pressa. Sense cap fanal encès, el grau encara no pesa del tot
       assert.equal(b.foes.length, a.foes.length);
-      assert.ok(Math.abs(b.foes[0].hp / a.foes[0].hp - ED.vidaGrau(g, 0)) < 1e-9, `${id} ${g}: vida`);
-      const vides = [0, 1, 2, 3, 4, 5, 6].map((n) => ED.vidaGrau(g, n));
-      assert.ok(vides[0] > 1 && vides.every((v, n) => !n || v >= vides[n - 1]) && vides[3] < G.hp, `${id} ${g}: la vida de més entra a poc a poc`);
-      assert.deepEqual(vides.slice(4), [G.hp, G.hp, G.hp]);
+      assert.ok(Math.abs(b.foes[0].hp / a.foes[0].hp - ED.vidaGrau(g, 0, id)) < 1e-9, `${id} ${g}: vida`);
+      const vides = [0, 1, 2, 3, 4, 5, 6].map((n) => ED.vidaGrau(g, n, id));
+      const plena = G.hp * ((ED.NITS[id].graus || [])[g] ?? 1);
+      assert.ok(vides[0] > 1 && vides.every((v, n) => !n || v >= vides[n - 1]) && vides[3] < plena, `${id} ${g}: la vida de més entra a poc a poc`);
+      assert.deepEqual(vides.slice(4), [plena, plena, plena]);
+      assert.ok(plena > ED.vidaPlena(g - 1, id), `${id} ${g}: més vida que el grau d’abans`);
       assert.ok(Math.abs(b.foes[0].fast / a.foes[0].fast - G.pas) < 1e-9, `${id} ${g}: pas`);
       // Els fanals costen el mateix fins a l'Abisme
       assert.equal(b.lamps[0].need, Math.round(a.lamps[0].need * G.fanal));

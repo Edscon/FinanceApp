@@ -1334,7 +1334,7 @@ function spawn(s, type, x, y, o = {}) {
   const d = FOES[type];
   const p = pressure(s);
   const g = G(s);
-  const hpk = o.hpk ?? hpAt(p) * NITS[s.nit].dur * vidaGrau(s.grau, s.lit);
+  const hpk = o.hpk ?? hpAt(p) * NITS[s.nit].dur * vidaGrau(s.grau, s.lit, s.nit);
   const hp = d.hp * hpk;
   const e = enemic({
     id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
@@ -1460,7 +1460,7 @@ function clar(s, r, d, an) {
 // Un enemic que surt de terra allà mateix: triga una mica a moure's, perquè es vegi venir. k: part de la vida que té.
 function brota(s, type, x, y, k = 1) {
   if (s.foes.length >= R.max + 60) return null;
-  const e = spawn(s, type, x, y, { force: true, hpk: hpAt(pressure(s)) * NITS[s.nit].dur * vidaGrau(s.grau, s.lit) * k });
+  const e = spawn(s, type, x, y, { force: true, hpk: hpAt(pressure(s)) * NITS[s.nit].dur * vidaGrau(s.grau, s.lit, s.nit) * k });
   e.neix = 0.7;
   s.events.push({ t: 'surt', x, y, type, id: e.id });
   return e;
@@ -1910,7 +1910,7 @@ function strike(s, e, d) {
     for (let i = 0; i < 3; i++) spawn(s, 'rata', e.x + (i - 1) * 8, e.y + 6, { kick: 80 });
     s.events.push({ t: 'obre', x: e.x, y: e.y });
   } else if (d.ai === 'aixeca') {
-    for (const [x, y] of e.dig || []) spawn(s, 'calavera', x, y, { hpk: hpAt(pressure(s)) * 0.6 * vidaGrau(s.grau, s.lit) });
+    for (const [x, y] of e.dig || []) spawn(s, 'calavera', x, y, { hpk: hpAt(pressure(s)) * 0.6 * vidaGrau(s.grau, s.lit, s.nit) });
     s.events.push({ t: 'aixeca', at: e.dig });
     e.dig = null;
   } else if (d.ai === 'envesteix') {
@@ -2264,7 +2264,7 @@ function flor(s, e, d, dx, dy, D, dt) {
       const a0 = s.rnd() * TAU;
       for (let i = 0; i < n; i++) {
         const an = a0 + (i / n) * TAU;
-        const f = spawn(s, 'llotet', e.x + Math.cos(an) * (R.clos - 8), e.y + Math.sin(an) * (R.clos - 8), { force: true, hpk: hpAt(pressure(s)) * 2.2 * vidaGrau(s.grau, s.lit) });
+        const f = spawn(s, 'llotet', e.x + Math.cos(an) * (R.clos - 8), e.y + Math.sin(an) * (R.clos - 8), { force: true, hpk: hpAt(pressure(s)) * 2.2 * vidaGrau(s.grau, s.lit, s.nit) });
         if (f) f.feed = e.id;
       }
       s.events.push({ t: 'llavors', x: e.x, y: e.y });

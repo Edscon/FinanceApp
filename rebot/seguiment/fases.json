@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "25 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.046",
+ "versio": "0.047",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -1946,26 +1946,81 @@
   {
    "nom": "Cada heroi, a la seva manera",
    "versio": "0.047",
-   "estat": "en_curs",
-   "resum": "Que triar heroi canviï com es juga a l’Eixam.",
+   "estat": "fet",
+   "resum": "Triar heroi ja canvia com es juga a l’Eixam: cada un té una habilitat pròpia i un artefacte de sortida.",
    "fet": [
-    "Punt de partida, mesurat: amb la mateixa força, no tots els herois arriben igual de lluny. Als tres graus de dalt, l’Escuder i el Carter guanyen 26 nits de 54, i el Cremallot i el Pescallunes, 16 i 15. És el que cal igualar."
+    "Cada un dels vuit herois té a l’Eixam una habilitat que només fa ell. Fins ara només canviava l’artefacte amb què sortien.",
+    "Fanaler: a la llum dels fanals fa més mal, i cada fanal que encén el cura. Guilla: camina més de pressa i carrega la fuetada molt abans. Arna: quan arrenca a caminar surt disparada, i el cop d’ala escombra els de darrere.",
+    "Roc: els enemics que empeny fan mal als que toquen, i té dos cors més. Cremallot: quan s’atura cala foc als del voltant, i els que moren cremant encenen els veïns. Pescallunes: quan s’atura amb la fuetada carregada, estira els fils i aplega en un munt tots els del voltant.",
+    "Escuder: l’armadura para un cop i es queda plantada fent d’esquer mentre ell corre sense. Carter: envia una carta lluny que pica d’anada i de tornada, i porta les cuques de llum que troba.",
+    "Cada habilitat es fa més forta amb el nivell de l’heroi. Es veu a la seva targeta, a «Modes» i a la pausa, i durant la nit una icona diu si és a punt.",
+    "Les millores del campament ja comptaven a l’Eixam, però no ho deia enlloc. Ara cada targeta ho diu: més cors, més mal, més monedes, fusions que surten més sovint, un segon alè o un talismà de sortida.",
+    "Igualats: cap heroi ja no és molt millor ni molt pitjor que els altres. Cada un ha jugat 144 nits automàtiques i guanyen entre el 62 i el 71 %; al principi anaven del 59 al 80 %.",
+    "El que més els separava era l’artefacte amb què surten. Per això el Pescallunes surt ara amb la cometa, que cau al mig del munt que ell ha fet, i el Cremallot amb la pólvora.",
+    "Mesurat en grau Normal, amb herois sense millores: es guanyen 75 de cada 100 nits al Cementiri, 66 al Pantà i 59 a la Farga.",
+    "Amb les habilitats noves, el Cementiri havia quedat massa fàcil als graus de dalt. Ara cada grau torna a ser un pas clar. Amb un heroi millorat del tot es guanyen, de cada 100 nits al Cementiri, 95 en Difícil, 50 a l’Infern i 31 a l’Abisme; al Pantà, 90, 50 i 18, i a la Farga, 85, 47 i 26.",
+    "Simular una nit sencera costa menys de la meitat que abans. Jugant no es nota, però permet mesurar moltes més nits abans de decidir un número.",
+    "Cap habilitat no és un raig, tampoc les dels herois. I el fil brillant que lligava els artefactes en caminar, que en semblava un i tapava l’heroi, ara és prim i va per sota de tothom.",
+    "Proves passades: 222 proves de regles, 239 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Un artefacte de sortida i una habilitat pròpia per a cada un dels vuit herois, que canviïn com es juga la nit.",
-    "Que el nivell de l’heroi i les millores de fora també comptin a l’Eixam, sense fer-ho fàcil.",
-    "Igualar els herois a les tres nits i als quatre graus.",
-    "Dibuix, textos en tres idiomes, proves i tancament."
+   "captures": [
+    {
+     "fitxer": "shots/332-eixam-tret-herois.jpg",
+     "peu": "La targeta de cada heroi diu què fa a l’Eixam i amb quin artefacte surt"
+    },
+    {
+     "fitxer": "shots/328-eixam-tret-pescallunes.jpg",
+     "peu": "El Pescallunes estira els fils i aplega tots els del voltant"
+    },
+    {
+     "fitxer": "shots/327-eixam-tret-cremallot.jpg",
+     "peu": "El Cremallot s’atura i cala foc als que té a prop"
+    },
+    {
+     "fitxer": "shots/329-eixam-tret-escuder.jpg",
+     "peu": "L’armadura de l’Escuder es queda plantada i fa d’esquer mentre ell se’n va"
+    },
+    {
+     "fitxer": "shots/325-eixam-tret-arna.jpg",
+     "peu": "L’Arna surt disparada, i el cop d’ala escombra els de darrere"
+    },
+    {
+     "fitxer": "shots/326-eixam-tret-roc.jpg",
+     "peu": "Els enemics que empeny el Roc fan mal als que toquen"
+    },
+    {
+     "fitxer": "shots/330-eixam-tret-carter.jpg",
+     "peu": "La carta del Carter torna amb les cuques de llum que ha trobat"
+    },
+    {
+     "fitxer": "shots/324-eixam-tret-fanaler.jpg",
+     "peu": "El Fanaler, més fort a la llum del fanal"
+    },
+    {
+     "fitxer": "shots/331-eixam-tret-mode.jpg",
+     "peu": "A «Modes» es veu quina habilitat porta l’heroi triat"
+    },
+    {
+     "fitxer": "shots/333-eixam-millores.jpg",
+     "peu": "Les millores del campament diuen què fan a l’Eixam"
+    }
    ]
   },
   {
    "nom": "Premis i receptari",
    "versio": "0.048",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Motius per tornar-hi.",
-   "inclou": [
-    "Missions, cofres i vidres de l’Eixam.",
-    "Artefactes que s’obren jugant i un receptari amb les fusions descobertes."
+   "fet": [
+    "Sis artefactes nous que s’obren jugant: Rusc, Òliba, Encenser, Caramell de glaç, Rellotge aturat i Trèvol. I quatre fusions noves que en surten.",
+    "Dotze proeses, a «Missions»: sis obren un artefacte i les altres donen cofres o vidres.",
+    "El receptari: les fusions que has descobert i, de les que falten, de quins dos artefactes surten. Se’n pot marcar una perquè surti més sovint.",
+    "El mercader ambulant: ve dues vegades cada nit i s’hi pot comprar, pujar artefactes o vendre’n.",
+    "Tres missions diàries noves, i tots els textos en català, castellà i anglès."
+   ],
+   "falta": [
+    "Tornar a mesurar la dificultat amb tot això a dins, amb els artefactes nous oberts i sense obrir.",
+    "Passar totes les proves i tancar la versió."
    ]
   },
   {
@@ -2001,8 +2056,7 @@
      "Un camp amb rius, ponts i camins estrets, que obligui a triar per on passar.",
      "Més coses a mitja nit: boira que amaga, vent que empeny, una nit de lluna plena.",
      "Una nit sense final, per al rècord.",
-     "Que algunes peces del camp facin alguna cosa: un pou que dona vida un cop, un sarcòfag que s’obre amb un enemic fort i un premi a dins.",
-     "Un mercader ambulant que passa a mitja nit, on gastar les monedes de la nit. Aniria bé amb la fase dels premis."
+     "Que algunes peces del camp facin alguna cosa: un pou que dona vida un cop, un sarcòfag que s’obre amb un enemic fort i un premi a dins."
     ]
    },
    {
@@ -2174,7 +2228,8 @@
      "24 de desembre: fase 43 tancada, versió 0.044. L’Eixam ja té dues nits, el Cementiri i el Pantà. Ara, la Farga.",
      "24 de desembre: els esdeveniments a mitja nit i els nivells de dificultat surten de la fase de la Farga i passen a una fase pròpia (0.046), perquè valguin per a totes tres nits. La resta de fases es mouen un número.",
      "25 de desembre: fase 44 tancada, versió 0.045. L’Eixam ja té tres nits: el Cementiri, el Pantà i la Farga. Ara, que les nits no es repeteixin i que es puguin jugar més difícils.",
-     "25 de desembre: fase 45 tancada, versió 0.046. Les nits de l’Eixam ja tenen quatre graus i coses que passen a mitja nit. Ara, que triar heroi canviï com s’hi juga."
+     "25 de desembre: fase 45 tancada, versió 0.046. Les nits de l’Eixam ja tenen quatre graus i coses que passen a mitja nit. Ara, que triar heroi canviï com s’hi juga.",
+     "25 de desembre: fase 46 tancada, versió 0.047. Cada heroi ja juga l’Eixam a la seva manera. Ara, motius per tornar-hi: proeses, receptari, artefactes per obrir i el mercader."
     ]
    },
    {

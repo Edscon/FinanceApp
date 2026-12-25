@@ -169,6 +169,7 @@ export const FOES = {
 
 // Les nits. Cada una té el seu lloc (vegeu LLOCS a eixam-camp.js), els seus enemics i el seu cap final.
 // obre: la nit que s'ha de guanyar per poder-hi entrar. dur: per quant es multiplica la vida dels enemics. paga: i les espurnes que dona.
+// graus: per quant es multiplica, a més, la vida de cada grau en aquest lloc (vegeu vidaGrau), perquè a tots tres cada grau sigui un pas semblant.
 // aviat: true en una nit que encara s'està fent: es veu a la llista, amb el cadenat, però no es pot triar ni s'obre.
 // primers: els que ja hi ha en començar. esbart: els que arriben de cop, tots junts. elit: l'enemic fort. cap: el cap final.
 // etapes: una per cada fanal encès; mix: quins enemics surten i amb quin pes; esbart: cada quant arriben els de cop.
@@ -176,7 +177,7 @@ export const NITS = {
   cementiri: {
     name: 'El Cementiri', desc: 'Rates, ossos i ratpenats entre les tombes. Al final, la Campana Vella.',
     inici: 'Encén els sis fanals abans que et trobin', final: 'Els sis fanals cremen i la Campana Vella ha callat.', ve: 'Sents una campana…',
-    musica: 'vetlla', dur: 1.07, paga: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
+    musica: 'vetlla', dur: 1.07, graus: [1, 1.25, 1.5, 1.75], paga: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
     etapes: [
       { mix: { rata: 1 } },
       { mix: { rata: 6, calavera: 1 }, esbart: 1 },
@@ -204,7 +205,7 @@ export const NITS = {
   farga: {
     name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents. Al final, el Forjador.',
     inici: 'Encén els sis fanals abans que el foc et tanqui', final: 'Els sis fanals cremen i el Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…',
-    musica: 'brasa', obre: 'panta', dur: 1.86, paga: 1.7, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
+    musica: 'brasa', obre: 'panta', dur: 1.86, graus: [1, 1, 0.9, 1], paga: 1.7, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
     etapes: [
       { mix: { caliu: 1 } },
       { mix: { caliu: 6, bomba: 1 }, esbart: 1 },
@@ -248,7 +249,8 @@ export const grauDe = (n) => GRAUS[Math.max(0, Math.min(MAX_GRAU, n || 0))];
 // La vida de més dels enemics va entrant a cada fanal encès: un terç al principi i tota a partir del quart. Si entrés de cop,
 // la nit es decidiria als dos primers minuts, quan encara no es porta gairebé res (mesurat: hi queien gairebé totes les morts).
 export const GRAU_PES = [0.35, 0.45, 0.55, 0.75];
-export const vidaGrau = (n, fanals) => 1 + (grauDe(n).hp - 1) * (GRAU_PES[fanals] ?? 1);
+export const vidaPlena = (n, nit) => grauDe(n).hp * (((NITS[nit] || {}).graus || [])[GRAUS.indexOf(grauDe(n))] ?? 1);
+export const vidaGrau = (n, fanals, nit) => 1 + (vidaPlena(n, nit) - 1) * (GRAU_PES[fanals] ?? 1);
 // Enemics que hi havia hagut i ja no hi són: si una nit desada en té, es reprèn sense ells
 export const RETIRATS = ['ull'];
 export const FANALS = 6; // els que cal encendre perquè surti el cap
