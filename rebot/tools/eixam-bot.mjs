@@ -1,12 +1,13 @@
 // eixam-bot.mjs — un jugador automàtic per a L'Eixam: camina, esquiva, recull, s'atura per fer la fuetada i encén fanals.
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
-import { ARTEFACTES, PARELLA, FOES } from '../web/js/eixam-dades.js';
+import { ARTEFACTES, PARELLA, FOES, TRETS } from '../web/js/eixam-dades.js';
 import { vora } from '../web/js/eixam-camp.js';
 
-const hyp = Math.hypot;
+const hyp = (x, y) => Math.sqrt(x * x + y * y); // com a eixam.js: molt més ràpid que Math.hypot
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const TAU = Math.PI * 2;
+const SENSE_TRET = !!globalThis.process?.env?.SENSE_TRET; // per comparar: el mateix jugador sense fer servir el tret
 
 // reflexos: cada quants segons torna a decidir. calma: com de lluny vol tenir els enemics.
 export function createBot(s, { reflexos = 0.2, calma = 1 } = {}) {
@@ -38,6 +39,9 @@ export function think(b) {
     b.still = 0.5;
     return (b.inp = { x: 0, y: 0 });
   }
+  // El tret de l'heroi, fet servir com ho faria qui el coneix
+  const fa = SENSE_TRET ? null : tret(b, near, close, min);
+  if (fa) return (b.inp = fa);
   const want = s.load > 0.85 && close >= Math.min(4, 1 + s.lit) && min > 1;
   if (want && !imminent(s, h.x, h.y)) {
     b.still = 0.7 + 0.12 * s.slots.length;
@@ -63,6 +67,63 @@ export function think(b) {
     }
   }
   return (b.inp = best);
+}
+
+// El que fa el jugador amb el tret del seu heroi. Torna cap on vol anar (o quiet), o null si ara no toca
+function tret(b, near, close, min) {
+  const s = b.s;
+  const h = s.hero;
+  const T = s.tret;
+  const quiet = { x: 0, y: 0 };
+  if (h.type === 'cremallot') {
+    // La metxa és a punt i en té uns quants a l'abast que encara no cremen: s'atura un instant i els cala foc
+    const q = TRETS.cremallot.q;
+    if (!h.walk || T.metxa < q.llarg || min < 2 || imminent(s, h.x, h.y)) return null;
+    const r = q.r[T.rang] * 0.92;
+    if (near.filter((e) => !(e.crema > 0) && hyp(e.x - h.x, e.y - h.y) < r + e.r).length < 3) return null;
+    b.still = 0.25;
+    return quiet;
+  }
+  if (h.type === 'pescallunes') {
+    // Amb la fuetada prou carregada i uns quants a l'abast: s'atura, els aplega i es queda a picar el munt
+    const q = TRETS.pescallunes.q;
+    if (!h.walk || s.load < q.carrega || min < 5 || imminent(s, h.x, h.y)) return null;
+    const r = q.r[T.rang];
+    if (near.filter((e) => !e.boss && hyp(e.x - h.x, e.y - h.y) < r).length < 5) return null;
+    b.still = 0.5;
+    return quiet;
+  }
+  if (h.type === 'arna') {
+    const q = TRETS.arna.q;
+    if (T.vol) return b.inp; // disparada, no canvia de rumb
+    if (T.cd > 0 || h.snare > 0) return null;
+    const prop = near.filter((e) => hyp(e.x - h.x, e.y - h.y) < q.lluny * 0.9);
+    if (!h.walk) {
+      // Quieta i a punt: quan arrenqui sortirà disparada i el cop d'ala anirà cap enrere. Tria l'arrencada que escombra
+      // més enemics i que la deixa en un lloc tranquil
+      if (s.quiet < q.quieta) return prop.length >= 3 ? quiet : null;
+      const llarg = X.R.speed * s.pace * q.v * q.T;
+      let best = null;
+      let top = -1e9;
+      let quants = 0;
+      for (let i = 0; i < 16; i++) {
+        const an = (i / 16) * TAU;
+        const c = Math.cos(an);
+        const g = Math.sin(an);
+        let n = 0;
+        for (const e of prop) if (X.segD(e.x, e.y, [h.x, h.y], [h.x - c * q.lluny, h.y - g * q.lluny]) < q.ample + e.r) n++;
+        const v = n - danger(s, h.x + c * (llarg + 8), h.y + g * (llarg + 8), 0.4) * 0.8;
+        if (v > top) [top, best, quants] = [v, { x: c, y: g }, n];
+      }
+      return quants >= 2 ? best : null; // si no hi ha ningú per escombrar, arrenca cap on aniria igualment
+    }
+    // Caminant, a punt i amb una colla a prop: s'atura un instant per tornar a arrencar
+    if (prop.length >= 5 && min > 5 && !imminent(s, h.x, h.y)) {
+      b.next = s.t + q.quieta + 0.03;
+      return quiet;
+    }
+  }
+  return null;
 }
 
 function imminent(s, x, y) {
@@ -223,7 +284,7 @@ export function triaArtefacte(s, list) {
 }
 
 // Juga una nit sencera. onStep serveix per mirar com va.
-export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1500, onStep } = {}) {
+export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1500, onStep, onEvent } = {}) {
   const s = X.create(opts);
   const b = createBot(s, { reflexos, calma });
   const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, fets: [] };
@@ -231,6 +292,7 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1
   while (s.phase !== 'mort' && s.phase !== 'fi' && s.t < max) {
     X.step(s, think(b));
     for (const e of s.events) {
+      if (onEvent) onEvent(e, s);
       if (e.t === 'fanal') log.lamps.push(s.t);
       else if (e.t === 'mal') {
         log.hurt.push([s.t, e.from, e.n]);

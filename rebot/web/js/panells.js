@@ -4,7 +4,9 @@ import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
-import { FANALS, NITS, ORDRE, GRAUS } from './eixam-dades.js';
+import { FANALS, NITS, ORDRE, GRAUS, TRETS } from './eixam-dades.js';
+import { HEROES } from './data.js';
+import { gains } from './herois.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -180,6 +182,14 @@ function places(c, mode) {
           graus.append(b);
         });
         card.append(graus);
+        // Amb qui s'hi entra i què hi sap fer, en una ratlla
+        const tret = TRETS[save.hero];
+        const qui = el('div', 'tret-eixam');
+        const rang = gains(save.hero, META.heroLevel(save, save.hero).level).rank;
+        const txt = el('span');
+        txt.append(el('b', null, put(`${tr(HEROES[save.hero].name)} · ${tr(tret.name)}${['', ' II', ' III', ' IV'][rang]}`)), ` ${tr(tret.hint)}`);
+        qui.append(iconEl(tret.icon, 22), txt);
+        card.append(qui);
         // En el primer grau, què hi ha a la nit i com s'obre la següent (fent-hi de dia); en els altres, què canvia
         const tancada = ORDRE.find((id) => NITS[id].obre === nit && !META.nightOpen(save, id) && !NITS[id].aviat);
         const info = META.gradeInfo(grau);

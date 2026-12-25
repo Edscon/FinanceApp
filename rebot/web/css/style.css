@@ -546,6 +546,18 @@ button {
 .carta.heroi .desc { margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 12.5 * var(--t, 1)); }
 .habilitat { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.3; color: #a9a397; }
 .habilitat b { font-weight: 600; color: #58c9da; }
+/* El tret de l'heroi a l'Eixam: separat de la resta, amb la icona, els cors amb què hi entra i el que fa */
+.habilitat.eixam { display: flex; align-items: flex-start; gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 6); padding-top: calc(var(--u) * 6); border-top: 1px solid rgba(169, 163, 151, 0.16); }
+.habilitat.eixam .icona { flex: none; }
+.habilitat.eixam .tx { display: block; min-width: 0; }
+.habilitat.eixam .on { display: flex; align-items: center; gap: calc(var(--u) * 5); margin-bottom: calc(var(--u) * 1); }
+.habilitat.eixam i { font-style: normal; font-size: calc(var(--u) * 10 * var(--t, 1)); letter-spacing: 0.07em; text-transform: uppercase; color: #8d8779; }
+.habilitat.eixam .cors { display: flex; }
+.habilitat.eixam b { color: #ffd98a; }
+.habilitat.eixam .surt { display: flex; align-items: center; gap: calc(var(--u) * 5); margin-top: calc(var(--u) * 3); color: #a9a397; }
+.carta .tret-eixam { display: flex; align-items: center; gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 7); padding: 0 calc(var(--u) * 2); font-size: calc(var(--u) * 11.5 * var(--t, 1)); line-height: 1.3; color: #a9a397; }
+.carta .tret-eixam .icona { flex: none; }
+.carta .tret-eixam b { font-weight: 600; color: #ffd98a; }
 
 .costat {
   flex: none;
@@ -576,6 +588,7 @@ button {
 .carta.millora.ple { cursor: default; }
 .carta.millora .nom { display: flex; align-items: center; font-size: calc(var(--u) * 21 * var(--t, 1)); }
 .carta.millora .desc { margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 12.5 * var(--t, 1)); }
+.carta.millora .a-eixam { margin-top: calc(var(--u) * 1.5); font-size: calc(var(--u) * 11.5 * var(--t, 1)); line-height: 1.25; color: #8fb7b3; }
 .punts { display: inline-flex; gap: calc(var(--u) * 5); margin-left: calc(var(--u) * 10); }
 .punts i {
   width: calc(var(--u) * 6.5);

@@ -351,7 +351,7 @@ export function vora(c, x, y) {
   const dx = x - c.cx;
   const px = dx - Math.max(-c.a, Math.min(c.a, dx));
   const py = y - c.cy;
-  const q = Math.hypot(px, py);
+  const q = Math.sqrt(px * px + py * py);
   surt.d = q - c.r;
   surt.x = q > 0.001 ? px / q : 0;
   surt.y = q > 0.001 ? py / q : 1;

@@ -10,7 +10,8 @@ import * as COFRES from './cofres.js';
 import * as PANELL from './panells.js';
 import { DUNGEONS, levelAt, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
-import { gains } from './herois.js';
+import { gains, alEixam } from './herois.js';
+import { TRETS, INICI, ARTEFACTES, tretDiu } from './eixam-dades.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { ACC, SIZES } from './acces.js';
@@ -609,6 +610,24 @@ function price(cost, can) {
   return p;
 }
 
+// El que fa l'heroi a l'Eixam: els cors amb què hi entra, el seu tret amb les xifres del rang que té, i l'artefacte amb què surt
+function tretEixam(save, id, level, rank) {
+  const d = TRETS[id];
+  const box = el('div', 'habilitat eixam');
+  const cap = el('span', 'on');
+  const cors = el('span', 'cors');
+  for (let i = 0; i < alEixam(id, level, META.metaOf(save)).hp / 2; i++) cors.append(iconEl('heart', 11));
+  cap.append(el('i', null, 'A l’Eixam'), cors);
+  const que = el('span', 'que');
+  que.append(el('b', null, put(`${tr(d.name)}${['', ' II', ' III', ' IV'][rank]}`)), ` ${tretDiu(id, rank, num)}`);
+  const surt = el('span', 'surt');
+  surt.append(iconEl(INICI[id], 17), el('span', null, T('Surt amb: {x}', { x: tr(ARTEFACTES[INICI[id]].name) })));
+  const tx = el('span', 'tx');
+  tx.append(cap, que, surt);
+  box.append(iconEl(d.icon, 26), tx);
+  return box;
+}
+
 function heroCard(c, id) {
   const { save } = c.o;
   const h = HEROES[id];
@@ -641,6 +660,7 @@ function heroCard(c, id) {
     perk.append(el('b', null, p.name), ` ${p.desc}`);
     tx.append(perk);
   }
+  tx.append(tretEixam(save, id, lv.level, gn.rank));
   const next = owned ? META.heroNext(save, id) : null;
   if (next) {
     // Botó dins la targeta: puja aquest heroi sense triar-lo
@@ -787,6 +807,7 @@ function upgradeCard(c, u) {
   const head = el('div', 'nom');
   head.append(u.name, pips);
   tx.append(head, el('div', 'desc', u.desc));
+  if (u.sub) tx.append(el('div', 'a-eixam', u.sub));
   const side = el('div', 'costat');
   if (cost === null) side.append(el('span', 'estat', 'Màxim'));
   else side.append(price(cost, save.sparks >= cost));

@@ -1,5 +1,6 @@
 // herois.js — el nivell propi de cada heroi: què costa, en vidres, i què dona cada un. Només dades i regles.
 import { HEROES } from './data.js';
+import { TRETS } from './eixam-dades.js';
 
 export const HERO_MAX = 10;
 // El que dona cada nivell, del 2 al 10. L'atac i el cor són iguals per a tothom;
@@ -34,6 +35,18 @@ export function gains(id, level = 1) {
     else if (h.perks && h.perks[perk]) g.mods.push(h.perks[perk++]);
   }
   return g;
+}
+
+// Amb què entra un heroi a l'Eixam: el que porta de fora, pel seu nivell i per les millores del campament (m: el que torna metaOf).
+// hp: mig cors. power: el que pica. rank: el rang del seu tret (TRETS, a eixam-dades.js), que és el de la seva habilitat.
+// I les millores que també hi compten: monedes de sortida (Estalvis), canviar targetes més barat (Regateig),
+// un talismà de casa (Butxaca) i artefactes que lliguen més sovint (Sort).
+export function alEixam(id, level = 1, m = {}) {
+  const g = gains(id, level);
+  return {
+    hero: id, hp: TRETS[id].hp + (m.hp || 0) * 2 + g.hp, power: 1 + 0.06 * ((m.atk || 0) + g.atk) + 0.03 * g.rank, revives: m.revive || 0, rank: g.rank,
+    gold: m.gold || 0, discount: m.price || 0, luck: m.luck || 0, gift: m.start || 0,
+  };
 }
 
 // El que es guanya en arribar al nivell `level` (del 2 al 10): { kind, title, desc }

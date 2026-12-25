@@ -2,7 +2,7 @@
 // els panells (eixam-panells.js). En surt quan es fa de dia, quan l'heroi cau o quan es plega.
 import * as X from './eixam.js';
 import { COSES, LLOCS } from './eixam-camp.js';
-import { ARTEFACTES, RECEPTES, FOES, FANALS, NITS, GRAUS, FETS } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, FOES, FANALS, NITS, GRAUS, FETS, TRETS, tretDiu } from './eixam-dades.js';
 import { mida, pinta } from './eixam-dibuix.js';
 import * as PANELL from './eixam-panells.js';
 import * as FX from './fx.js';
@@ -10,9 +10,9 @@ import * as UI from './ui.js';
 import * as A from './audio.js';
 import * as META from './meta.js';
 import { HEROES } from './data.js';
-import { gains } from './herois.js';
+import { alEixam } from './herois.js';
 import { PAL, llumDe } from './art.js';
-import { T, tr, put } from './i18n.js';
+import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
 
 const RND = Math.random;
@@ -32,20 +32,19 @@ const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: tr
 export function inicia(o) {
   const { v, save } = o;
   const id = save.hero;
-  const m = META.metaOf(save);
-  const g = gains(id, META.heroLevel(save, id).level);
+  // «rang=2» prova el tret de l'heroi amb aquest rang, sense haver-lo de pujar de nivell
+  const rang = o.prova && o.prova.get('rang');
+  const de = alEixam(id, META.heroLevel(save, id).level, META.metaOf(save));
   const s = o.nit || X.create({
     seed: o.seed ?? Math.floor(RND() * 1e9),
     nit: NITS[o.quina] ? o.quina : 'cementiri',
     grau: o.grau || 0,
-    hero: id,
-    hp: HEROES[id].hp + m.hp * 2 + g.hp,
-    power: 1 + 0.06 * (m.atk + g.atk) + 0.03 * g.rank,
-    revives: m.revive,
+    ...de,
+    rank: rang ? +rang : de.rank,
   });
   E = {
     v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
-    xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [],
+    xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], tretT: 0,
     avis: null, cua: [], pista: '', enemic: null, assenyalat: 0, desar: false, fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
     ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, flor: {} },
     tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
@@ -61,7 +60,12 @@ export function inicia(o) {
     E.cam.x = s.hero.x;
     E.cam.y = s.hero.y;
     E.capHp = s.boss ? s.boss.hp / s.boss.maxHp : 1;
-  } else avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: 2.6, y: 0.3 });
+  } else {
+    avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: 2.6, y: 0.3 });
+    // I el tret de l'heroi amb què s'hi entra, en una frase
+    const d = TRETS[id];
+    avisa({ text: put(`${tr(d.name)}${['', ' II', ' III', ' IV'][s.tret.rang]}`), sub: d.hint, icones: [d.icon], color: '#ffd98a', dur: 3, y: 0.3 });
+  }
   window.addEventListener('keydown', tecla);
   window.addEventListener('keyup', tecla);
   // Una nit represa comença en pausa, perquè doni temps de tornar-s'hi a posar
@@ -163,7 +167,7 @@ export function pausa() {
   UI.settings({
     run: true,
     opts: E.save.opts,
-    note: [put(`${h.name}, ${nomNit(E.s)}.`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
+    note: [put(`${h.name}, ${nomNit(E.s)}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
     relics: E.s.slots.flatMap((a) => a.ids),
     relicsName: 'Artefactes',
     onRelics: () => PANELL.llista({ slots: E.s.slots, onClose: () => { E.pausat = false; pausa(); } }),
@@ -235,12 +239,12 @@ function entrada() {
 // ---------- El que passa, en imatge i so ----------
 
 const avisa = (a) => {
-  // Els avisos es posen a la cua; si se n'acumulen, els vells passen de pressa
+  // Els avisos es posen a la cua; si se n'acumulen, els vells passen de pressa: el darrer sempre és el que corre
   const b = { t: 0, dur: 1.7, ...a };
   if (!E.avis) E.avis = b;
   else {
+    for (const v of [E.avis, ...E.cua]) v.dur = Math.min(v.dur, v.t + 0.6);
     E.cua.push(b);
-    E.avis.dur = Math.min(E.avis.dur, E.avis.t + 0.6);
   }
 };
 const anell = (x, y, r0, r1, color, dur = 0.34, w = 1.8, light = false) => E.fx.rings.push({ x, y, r0, r1, color, life: 0, max: dur, w, light, s: RND() * 60 });
@@ -251,6 +255,7 @@ const ESCLAT = {
   puny: ['#e6dfd0', 'slam', 1.8, '#6c7078'], tro: ['#7ddcff', 'quake', 1, '#545862'], martell: ['#f0e6d2', 'bonk', 0.5, '#6c7078'], batec: ['#ff7a7a', 'bump', 0, null],
   escut: ['#a9c0d6', 'block', 0.8, null], cuirassa: ['#cfe0f0', 'spikes', 1, null], fanal: ['#ffcf8a', 'flama', 1.6, null],
   bomba: ['#ff8a4a', 'boom', 1.5, '#3b2a26'], // la dels enemics de la Farga
+  metxa: ['#8fe9ff', 'flama', 0.3, '#1c2f3d'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
 };
 // El que es diu quan ve cada enemic fort: el nom, el seu truc (a partir de la segona vegada), el so i com es diu quan en venen uns quants
 const FORTS = {
@@ -692,6 +697,74 @@ function passa(ev) {
       FX.num(fx, ev.x, ev.y - 28, '+', '#ff8a8a', 14);
       A.play('mend', undefined, 0.2);
       break;
+    // ----- El tret de cada heroi -----
+    case 'encenedor':
+      // El Fanaler: el fanal que acaba d'encendre el refà
+      E.tretT = 1;
+      FX.num(fx, ev.x, ev.y - 30, '+', '#ff8a8a', 15);
+      anell(ev.x, ev.y - 8, 6, 30, '#ffcf8a', 0.5, 2, true);
+      A.play('heal', undefined, 0.2);
+      break;
+    case 'aleteig':
+      // L'Arna surt disparada: polsim on era i un cop d'aire
+      E.tretT = 1;
+      FX.dust(fx, ev.x, ev.y, 7, '#b9a6d8', 70);
+      if (fx.parts.length < 200) FX.sparks(fx, ev.x, ev.y - 8, 6, '#e6c8ff', 90);
+      A.play('aleteig', undefined, 0.1);
+      break;
+    case 'estampada': {
+      // El Roc: dos enemics que topen. Una estrella de cop on es toquen i pols cap on anava l'empès
+      E.tretT = 1;
+      const k = Math.min(1, ev.n / 220);
+      if (fx.bursts.length < 14) FX.burst(fx, ev.x, ev.y - 7, 8 + 6 * k, '#fff0b8', ev.an || 0, 0.17);
+      if (fx.parts.length < 210) {
+        FX.sparks(fx, ev.x, ev.y - 6, 4, '#fff0b8', 110);
+        FX.dust(fx, ev.x, ev.y - 2, 3, '#9a958c', 52, ev.an || 0, 1.2);
+      }
+      if (fx.rings.length < 26) anell(ev.x, ev.y - 6, 3, 13 + 5 * k, '#ffe9a8', 0.22, 2.2);
+      FX.shake(fx, 0.5 + 0.6 * k);
+      A.play('bonk', undefined, 0.09);
+      break;
+    }
+    case 'reguera':
+      // El Cremallot s'atura i cala foc als del voltant: un anell blau que s'obre fins on arriba
+      E.tretT = 1;
+      anell(ev.x, ev.y - 4, 8, ev.r, '#62eaff', 0.34, 2.4, true);
+      if (fx.parts.length < 200) FX.sparks(fx, ev.x, ev.y - 14, 8, '#bff3ff', 110);
+      A.play('metxa', undefined, 0.12);
+      break;
+    case 'estrebada':
+      // El Pescallunes estira: un fil de cada enemic cap al munt
+      E.tretT = 1;
+      E.estrebades.push({ x: ev.x, y: ev.y, de: ev.de, life: 0, max: 0.34 });
+      anell(ev.x, ev.y - 6, 26, 7, '#cfe0ff', 0.3, 2.2, true);
+      FX.shake(fx, 0.8);
+      A.play('estrebada', undefined, 0.15);
+      break;
+    case 'armadura':
+      E.tretT = 1;
+      if (ev.k === 'planta') {
+        // L'armadura s'ha endut el cop i s'ha quedat plantada
+        FX.sparks(fx, ev.x, ev.y - 10, 9, '#ffd9a0', 120);
+        FX.num(fx, ev.x, ev.y - 30, T('Parat'), PAL.steel, 10);
+        FX.shake(fx, 1.6);
+        A.play('ferralla', undefined, 0.1);
+        A.buzz(20);
+      } else if (ev.k === 'cau') {
+        // Ja no enganya ningú: es desfà
+        FX.ghost(fx, 'armadura', ev.x, ev.y, { scale: 0.98 });
+        FX.dust(fx, ev.x, ev.y, 6, '#8f8b96', 50);
+        A.play('clank', undefined, 0.1);
+      } else {
+        // Se la torna a posar (recollida o refeta)
+        anell(ev.x, ev.y - 8, 20, 6, '#ffa63c', 0.3, 2, true);
+        A.play('vestir', undefined, 0.2);
+      }
+      break;
+    case 'carta':
+      E.tretT = 1;
+      A.play('carta', undefined, 0.2);
+      break;
     case 'alba':
       E.albaT = 0.01;
       E.lent = 0.9;
@@ -836,7 +909,8 @@ function anima(dt) {
   if ((E.ratxaT -= dt) <= 0) E.ratxa = 0;
   if (s.boss) E.capHp = Math.max(s.boss.hp / s.boss.maxHp, E.capHp - dt * 0.12);
   for (const id in E.pops) if ((E.pops[id] -= dt * 1.6) <= 0) delete E.pops[id];
-  for (const L of [E.talls, E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
+  E.tretT = Math.max(0, E.tretT - dt * 2.4);
+  for (const L of [E.talls, E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels, E.estrebades]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
   for (let i = E.brases.length - 1; i >= 0; i--) if ((E.brases[i].t += dt) >= E.brases[i].T) E.brases.splice(i, 1);
   E.fosa = Math.max(0, E.fosa - dt / 0.5);
   E.lluna += ((X.passant(s, 'lluna') ? 1 : 0) - E.lluna) * Math.min(1, dt * 1.8);

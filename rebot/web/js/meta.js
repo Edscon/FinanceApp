@@ -8,17 +8,18 @@ import { FITA, bankDex, normalizeDex } from './codex.js';
 import { NITS, FANALS, FOES, GRAUS, MAX_GRAU } from './eixam-dades.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
+// sub: què fa a l'Eixam, si també hi compta (vegeu alEixam a herois.js)
 export const UPGRADES = [
-  { id: 'vida', name: 'Vitalitat', desc: '+1 cor màxim.', cost: [70, 180] },
-  { id: 'forca', name: 'Força', desc: '+1 d’atac.', cost: [25, 60, 120, 200] },
-  { id: 'estalvis', name: 'Estalvis', desc: 'Comences amb 10 monedes més.', cost: [20, 50, 100] },
-  { id: 'sort', name: 'Sort', desc: 'Surten més relíquies rares.', cost: [40, 100, 180] },
+  { id: 'vida', name: 'Vitalitat', desc: '+1 cor màxim.', sub: 'També a l’Eixam.', cost: [70, 180] },
+  { id: 'forca', name: 'Força', desc: '+1 d’atac.', sub: 'A l’Eixam, els artefactes fan un 6 % més de mal.', cost: [25, 60, 120, 200] },
+  { id: 'estalvis', name: 'Estalvis', desc: 'Comences amb 10 monedes més.', sub: 'També a l’Eixam.', cost: [20, 50, 100] },
+  { id: 'sort', name: 'Sort', desc: 'Surten més relíquies rares.', sub: 'A l’Eixam, surten més artefactes que fan fusió amb els teus.', cost: [40, 100, 180] },
   { id: 'ull', name: 'Bon ull', desc: 'Punteria més llarga.', cost: [35, 100] },
   { id: 'repos', name: 'Repòs', desc: 'Els caps finals curen 1 cor més.', cost: [50, 120] },
-  { id: 'collita', name: 'Collita', desc: '+15 % d’espurnes a cada partida.', cost: [60, 130, 220] },
-  { id: 'ale', name: 'Segon alè', desc: 'Revius un cop per partida.', cost: [220] },
-  { id: 'regateig', name: 'Regateig', desc: 'La botiga és un 10 % més barata.', cost: [70, 150] },
-  { id: 'butxaca', name: 'Butxaca', desc: 'Comences amb una relíquia comuna.', cost: [160] },
+  { id: 'collita', name: 'Collita', desc: '+15 % d’espurnes a cada partida.', sub: 'També a l’Eixam.', cost: [60, 130, 220] },
+  { id: 'ale', name: 'Segon alè', desc: 'Revius un cop per partida.', sub: 'També a l’Eixam.', cost: [220] },
+  { id: 'regateig', name: 'Regateig', desc: 'La botiga és un 10 % més barata.', sub: 'A l’Eixam, canviar els tres artefactes costa menys.', cost: [70, 150] },
+  { id: 'butxaca', name: 'Butxaca', desc: 'Comences amb una relíquia comuna.', sub: 'A l’Eixam, comences amb un talismà.', cost: [160] },
 ];
 export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 export const HERO_IDS = Object.keys(HEROES);
