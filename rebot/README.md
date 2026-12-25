@@ -1,8 +1,9 @@
 # Rebot
 
-Roguelike de fona i rebots per a Android. Llances l'heroi arrossegant el dit, rebota per la sala i colpeja els enemics. El combat és per torns: després del teu llançament, els enemics fan el que han anunciat.
+Roguelike per a Android. Té dos modes:
 
-Hi ha també un altre tipus de joc, encara a prova: **L'Eixam**, sense rebots ni sales. Camines per un camp de nit i els artefactes que portes ataquen sols.
+- **L'Eixam**, el principal. Camines per un camp de nit i els artefactes que portes ataquen sols. Cada nivell en dona un de nou o en puja un que ja tens, i dos es poden fondre en un.
+- **Els rebots**, el secundari. Llances l'heroi arrossegant el dit, rebota per la sala i colpeja els enemics. És per torns: després del teu llançament, els enemics fan el que han anunciat.
 
 ## Estil visual
 
@@ -29,7 +30,7 @@ Còmic fosc a tinta i pintura: contorn negre i gruixut, colors treballats, ombra
 | `web/js/inici.js`, `panells.js` | La pantalla d'inici: l'escena amb l'heroi, i els apartats de mapes, cofres, missions, regal i rècords |
 | `web/js/mestria.js` | Mestria: els tres reptes de cada heroi, el recompte durant la partida i la variant de l'habilitat que obren |
 | `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones (totes en una sola imatge) |
-| `web/js/eixam*.js` | L'Eixam, el mode sense rebots: dades (`eixam-dades.js`), regles i simulació sense DOM (`eixam.js`), el lloc de cada nit (`eixam-camp.js`), dibuix (`eixam-dibuix.js`), panells (`eixam-panells.js`) i la partida, que ho lliga tot (`eixam-joc.js`) |
+| `web/js/eixam*.js` | L'Eixam, el mode principal: dades (`eixam-dades.js`), regles i simulació sense DOM (`eixam.js`), el lloc de cada nit (`eixam-camp.js`), dibuix (`eixam-dibuix.js`), panells (`eixam-panells.js`) i la partida, que ho lliga tot (`eixam-joc.js`) |
 | `web/js/proeses.js` | Les proeses de l'Eixam, que obren artefactes, i el receptari de fusions (només regles) |
 | `web/js/audio.js`, `sons.js` | So i música sintetitzats amb WebAudio (cap fitxer d'àudio) i quin so toca a cada cosa que passa |
 | `web/js/ui.js` | Els botons de la pantalla d'inici, herois, millores, còdex i ajustos, i els panells per sobre del joc (tria de relíquia, botiga, pausa, resum), amb marcs dibuixats a tinta |
@@ -67,6 +68,7 @@ node tools/icones.cjs icones.png corona,eco,tempesta      # full amb les icones 
 
 El joc s'obre a la pantalla d'inici. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
+La primera vegada que s'obre el joc surt triat l'Eixam, i després, l'últim mode que s'ha fet servir (`save.principal` diu que ja s'ha triat una vegada; `?principal=rebots` hi deixa els rebots, i `tools/play.cjs` l'afegeix a tots els recorreguts).
 Per provar la progressió: `?espurnes=500`, `?vidres=40`, `?cofres=3,1,1` (fusta, ferro i or), `?dia=20000` (fixa el dia de les missions i del regal), `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?mestria=feta` (o `?mestria=9,20,3`: avenç dels tres reptes de l'heroi triat), `?variant=1` (juga amb la variant), `?millores=max`, `?calabos=torre` (el calabós) i `?dificultat=2` (0 Normal, 1 Difícil, 2 Infern, 3 Abisme; es poden combinar amb els anteriors).
 `web/spritetest.html` ensenya tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
 
@@ -139,7 +141,9 @@ El **Pou** és el tercer mode i no s'acaba mai: trams de quatre sales i un cap (
 
 La **Mina** és un repte curt: tres sales amb una norma especial que canvia cada dia (`NORMES`, `normaOf()` a `web/js/run.js`), i el premi es tria abans d'entrar. Recorregut: `tools/guions/mina.cjs`.
 
-**L'Eixam** és el mode sense rebots i no comparteix regles amb els altres: `main.js` només hi entra i en surt (`startSwarm()`). L'heroi camina arrossegant el dit i no ataca: ho fan els artefactes. Quan camina, els artefactes el segueixen en filera (`trail()`); quan s'atura, la filera s'enrosca de cop (`whip()`, la fuetada, més forta com més s'ha caminat) i es queden girant al seu voltant. Els enemics deixen cuques de llum; amb prou llum es puja de nivell i es tria un artefacte de tres (`offers()`), que es poden canviar per unes altres pagant monedes (`canvia()`). Hi ha 17 armes i 15 talismans, de tres nivells, i se'n porten sis alhora. Sis comencen **tancats** (`tancat` a `ARTEFACTES`: Rusc, Òliba, Encenser, Caramell de glaç, Rellotge aturat i Trèvol): no surten fins que una proesa els obre.
+**L'Eixam** és el mode principal i no comparteix regles amb els altres: `main.js` només hi entra i en surt (`startSwarm()`). L'heroi camina arrossegant el dit i no ataca: ho fan els artefactes. Quan camina, els artefactes el segueixen en filera (`trail()`); quan s'atura, la filera s'enrosca de cop (`whip()`, la fuetada, més forta com més s'ha caminat) i es queden girant al seu voltant. Els enemics deixen cuques de llum; amb prou llum es puja de nivell i es tria un artefacte de tres (`offers()`), que es poden canviar per unes altres pagant monedes (`canvia()`). Hi ha 17 armes i 15 talismans, de tres nivells, i se'n porten sis alhora. Sis comencen **tancats** (`tancat` a `ARTEFACTES`: Rusc, Òliba, Encenser, Caramell de glaç, Rellotge aturat i Trèvol): no surten fins que una proesa els obre.
+
+La **primera nit** de totes espera el jugador (`calma` a `create()`): no ve ningú ni corre el rellotge fins que l'heroi camina, un rètol diu què s'hi ha de fer i un dit ensenya el gest (`gest()` a `eixam-dibuix.js`). `?primera=si` la fa tornar a sortir. Recorregut: `captura=principal`.
 
 La nit avança encenent sis fanals (`lamps()`): cada enemic que cau al cercle d'un fanal, o mentre l'heroi hi és, l'encén una mica (`LLUM`, quants en calen). Un fanal encès dona un premi i deixa fondre dos artefactes de nivell III en un de sol, que en deixa un lloc lliure (`fuse()`): amb les setze parelles de `RECEPTES` surt una fusió pròpia, i qualsevol altra parella fa el que feien totes dues, un 50 % més fort. Amb el sisè fanal ve el cap final de la nit (al Cementiri, la Campana Vella), i quan cau es fa de dia. La duresa puja sobretot amb els fanals (`pressure()`), i si se'n tarda massa a encendre un, s'acaba encenent sol. La nit es desa quan l'aplicació s'amaga (`desa()` i `repren()`).
 

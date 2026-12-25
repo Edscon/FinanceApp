@@ -24,7 +24,7 @@ import * as I18N from './i18n.js';
 import { ALL as TAULES } from './taules.js';
 import { T, tr } from './i18n.js';
 import { ACC, setAcc } from './acces.js';
-import { hitHome, prepareHome, imatgesInici } from './inici.js';
+import { hitHome, prepareHome, imatgesInici, imatgesAltre } from './inici.js';
 
 window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
 const q = new URLSearchParams(location.search);
@@ -133,6 +133,7 @@ function openCamp(gained = 0) {
   campRoom();
   if (COFRES.refresh(save, today(), META.openIds(save))) SAVE.store(save);
   g.home = { save, chest: COFRES.chests(save) > 0 };
+  carrega(imatgesAltre(save)); // la porta de l'altre mode, a punt per quan es canviï
   paused = false;
   UI.pauseButton(false);
   A.music('camp');
@@ -140,7 +141,6 @@ function openCamp(gained = 0) {
     save,
     day: today(),
     gained,
-    hint: save.stats.runs === 0 ? 'Toca «Juga» per començar' : '',
     stats: records,
     onStart: descend,
     onSettings: openSettings,
@@ -2372,6 +2372,15 @@ async function boot() {
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar
   if (q.get('tutorial') === 'no') save.tutor = true;
   if (q.get('tutorial') === 'si') save.tutor = false;
+  // L'Eixam és el mode principal: el primer cop que s'obre el joc amb ell surt triat; després, el mode que es deixi.
+  // ?principal=rebots deixa els rebots (els recorreguts de prova d'aquest mode el porten sempre)
+  if (!save.principal) {
+    save.principal = true;
+    if (q.get('principal') !== 'rebots') META.setMode(save, true);
+  }
+  // ?seed, ?sala… porten de dret a una partida de rebots (vegeu més avall)
+  const deDret = q.get('mode') !== 'eixam' && ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k));
+  if (deDret) META.setMode(save, false);
   // ?codex=mig (o ple) omple el còdex i les estadístiques; ?panell=codex l'obre en arribar al campament
   if (q.get('codex')) CODEX.fillDex(save, q.get('codex'));
   // ?calabos=torre (o el número) el tria, amb els d'abans vençuts; ?dificultat=1 (Difícil), 2 (Infern) o 3 (Abisme) la tria; ?fosc=si és Infern
@@ -2400,7 +2409,7 @@ async function boot() {
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   // ?mode=eixam: una nit de l'Eixam (vegeu `prova` a eixam-joc.js per a la resta de paràmetres)
   if (q.get('mode') === 'eixam') startSwarm(true);
-  else if (['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k))) startRun();
+  else if (deDret) startRun();
   else {
     ses.first = false;
     // Si hi havia una partida a mitges (el sistema va tancar l'aplicació), es reprèn

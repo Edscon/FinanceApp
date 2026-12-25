@@ -582,6 +582,38 @@ test('les millores costen espurnes, tenen un màxim i canvien la partida', () =>
   assert.equal(RUN.rewardOf(RUN.newRun(5, 'fanaler', META.metaOf(save)), 'cap').heal, RUN.RULES.bossHeal + 2);
 });
 
+test('canviar de mode: de l’Eixam es torna al mapa de rebots i a la dificultat que hi havia', () => {
+  const EIXAM = RUN.DUNGEONS.findIndex((d) => d.swarm);
+  const save = META.newSave();
+  const on = (s) => [s.dungeon, s.level];
+  assert.equal(META.setMode(save, false), false, 'ja hi és');
+  assert.equal(META.setMode(save, true), true);
+  assert.deepEqual(on(save), [EIXAM, 0]);
+  assert.equal(META.setMode(save, true), false);
+  assert.equal(META.setMode(save, false), true);
+  assert.deepEqual(on(save), [0, 0]);
+  // Amb la Torre a Difícil triada, també si pel mig es tanca el joc
+  save.won = { baixada: 2, torre: 1 };
+  assert.ok(META.setDungeon(save, 1) && META.setLevel(save, 1));
+  META.setMode(save, true);
+  const nou = META.normalize(JSON.parse(JSON.stringify(save)));
+  for (const s of [save, nou]) {
+    assert.deepEqual([...on(s), ...s.abans], [EIXAM, 0, 1, 1]);
+    META.setMode(s, false);
+    assert.deepEqual(on(s), [1, 1]);
+  }
+  assert.equal(META.newSave().principal, false);
+  assert.equal(META.normalize({ v: 2, principal: true }).principal, true);
+  assert.equal(META.normalize({ v: 2, principal: 'x' }).principal, false);
+  // Desats d'abans, trencats o amb un mapa que ara és tancat: es torna a la Baixada
+  for (const abans of [undefined, 'x', [99, 3], [EIXAM, 0], [1, 1], [-1, 2]]) {
+    const s = META.normalize({ v: 2, dungeon: EIXAM, abans });
+    assert.deepEqual([...on(s), ...s.abans], [EIXAM, 0, 0, 0], JSON.stringify(abans));
+    META.setMode(s, false);
+    assert.deepEqual(on(s), [0, 0]);
+  }
+});
+
 test('els calabossos: cada un s’obre vencent l’anterior, i cada dificultat, vencent-lo en l’anterior', () => {
   const save = META.newSave();
   assert.equal(META.setDungeon(save, 1), false);

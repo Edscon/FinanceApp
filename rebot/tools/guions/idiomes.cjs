@@ -87,6 +87,12 @@ module.exports = async (page, shot) => {
     await page.click('.ala.modes');
     await fits('modes');
     await page.click('.pestanya[data-va=jugar]');
+    await page.click('.mode[data-mode=eixam]');
+    await fits('inici de l’Eixam');
+    await page.click('.ala.nits');
+    await fits('nits');
+    await page.click('.pestanya[data-va=jugar]');
+    await page.click('.mode[data-mode=rebots]');
     await page.click('.rombe[data-va=codex]');
     for (const t of ['enemics', 'reliquies', 'fites']) {
       await page.click(`.subpestanyes .sub[data-sub="${t}"]`);

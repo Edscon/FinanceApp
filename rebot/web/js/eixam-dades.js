@@ -208,7 +208,7 @@ export const NITS = {
   panta: {
     name: 'El Pantà', desc: 'Gripaus que rauquen en anell, mosquits que es llancen sobre qui s’atura, i el terra que t’enganxa. Al final, la Flor del Fang.',
     inici: 'Encén els sis fanals abans que el fang se t’empassi', final: 'Els sis fanals cremen i la Flor del Fang s’ha pansit.', ve: 'El fang bull sota els teus peus…',
-    musica: 'pantà', obre: 'cementiri', dur: 1.56, paga: 1.25, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
+    musica: 'pantà', obre: 'cementiri', dur: 1.56, paga: 1.5, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
     etapes: [
       { mix: { gripau: 1 } },
       { mix: { gripau: 6, mosquit: 2 }, esbart: 1 },
@@ -222,7 +222,7 @@ export const NITS = {
   farga: {
     name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents. Al final, el Forjador.',
     inici: 'Encén els sis fanals abans que el foc et tanqui', final: 'Els sis fanals cremen i el Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…',
-    musica: 'brasa', obre: 'panta', dur: 2.1, graus: [1, 1, 0.9, 0.93], paga: 1.7, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
+    musica: 'brasa', obre: 'panta', dur: 2.1, graus: [1, 1, 0.9, 0.93], paga: 1.8, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
     etapes: [
       { mix: { caliu: 1 } },
       { mix: { caliu: 6, bomba: 1 }, esbart: 1 },
@@ -292,9 +292,9 @@ export const MERCAT = {
 // cop: mig cors de més per cada cop. premi: part de més d'espurnes.
 export const GRAUS = [
   { id: 'normal', name: 'Normal', rule: '', hp: 1, gent: 1, pas: 1, forts: 1, escorta: 0, cap: 1, fanal: 1, cop: 0, premi: 0 },
-  { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 2.1, gent: 1.3, pas: 1.08, forts: 2, escorta: 0, cap: 1.7, fanal: 1, cop: 0, premi: 0.4 },
-  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final arriba amb escorta.', hp: 3, gent: 1.4, pas: 1.1, forts: 2, escorta: 2, cap: 2.2, fanal: 1, cop: 1, premi: 0.8 },
-  { id: 'abisme', name: 'Abisme', rule: 'A més, els forts venen de tres en tres i els fanals costen més d’encendre.', hp: 4, gent: 1.5, pas: 1.16, forts: 3, escorta: 3, cap: 2.8, fanal: 1.25, cop: 1, premi: 1.4 },
+  { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 2.1, gent: 1.3, pas: 1.08, forts: 2, escorta: 0, cap: 1.7, fanal: 1, cop: 0, premi: 0.6 },
+  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final arriba amb escorta.', hp: 3, gent: 1.4, pas: 1.1, forts: 2, escorta: 2, cap: 2.2, fanal: 1, cop: 1, premi: 1.1 },
+  { id: 'abisme', name: 'Abisme', rule: 'A més, els forts venen de tres en tres i els fanals costen més d’encendre.', hp: 4, gent: 1.5, pas: 1.16, forts: 3, escorta: 3, cap: 2.8, fanal: 1.25, cop: 1, premi: 1.6 },
 ];
 export const MAX_GRAU = GRAUS.length - 1;
 export const grauDe = (n) => GRAUS[Math.max(0, Math.min(MAX_GRAU, n || 0))];

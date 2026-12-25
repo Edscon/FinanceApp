@@ -959,9 +959,50 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .boto.puja.pot { animation: crida 1.8s ease-in-out infinite; }
 @keyframes crida { 50% { filter: brightness(1.18) drop-shadow(0 0 calc(var(--u) * 7) rgba(255, 122, 217, 0.75)); } }
 
+/* L'heroi: la placa i, a sota, els botons. En pantalles curtes van de costat, i «Canvia d'heroi» es deixa per a la pestanya */
+.qui { display: flex; flex-direction: column; align-items: center; }
+@media (min-aspect-ratio: 360 / 700) {
+  .qui { flex-direction: row; justify-content: space-between; }
+  .qui .placa { width: calc(var(--u) * 176); }
+  .qui .accions { margin-top: 0; }
+  .qui .canvia { display: none; }
+}
+
+/* La tria de mode: dues pestanyes damunt del botó de jugar */
+.tria-mode { display: flex; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 9); pointer-events: auto; }
+.mode {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 6);
+  height: calc(var(--u) * 36);
+  font-family: 'Rebot Tinta', 'Rebot Text', sans-serif;
+  font-size: calc(var(--u) * 17);
+  line-height: 1;
+  color: var(--apagat);
+  cursor: pointer;
+}
+.mode[data-mode='eixam'] { flex-grow: 1.7; font-size: calc(var(--u) * 19); }
+.mode[data-mode='rebots'] { font-size: calc(var(--u) * 15); }
+.mode > *:not(.marc) { position: relative; }
+.mode .icona { opacity: 0.6; }
+.mode.actiu { color: var(--text); }
+.mode.actiu .icona { opacity: 1; }
+.mode > .avis:is(i) { position: absolute; top: calc(var(--u) * 5); right: calc(var(--u) * 8); }
+
+/* El tret de l'heroi, a dalt de l'apartat de les nits */
+.camp .mig > .tret-eixam { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 7); margin-bottom: calc(var(--u) * 9); font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.3; color: #a9a397; }
+.camp .mig > .tret-eixam .icona { flex: none; }
+.camp .mig > .tret-eixam b { font-weight: 600; color: #ffd98a; }
+
 /* Jugar */
-.camp .pista { margin: calc(var(--u) * 6) 0 0; }
-.juga { display: flex; align-items: center; justify-content: space-between; margin: calc(var(--u) * 10) 0 calc(var(--u) * 6); pointer-events: auto; }
+.camp .pista { margin: calc(var(--u) * 7) 0 0; }
+.juga { display: flex; align-items: center; justify-content: space-between; margin: calc(var(--u) * 7) 0 calc(var(--u) * 6); pointer-events: auto; }
+/* En pantalles curtes no hi ha lloc per a la frase */
+@media (min-aspect-ratio: 360 / 700) { .camp .pista { display: none; } }
 .boto.baixa { flex: none; width: calc(var(--u) * 172); margin: 0; padding: calc(var(--u) * 9) calc(var(--u) * 8) calc(var(--u) * 11); font-size: calc(var(--u) * 33); line-height: 1; }
 .boto.baixa small { position: relative; display: block; margin-top: calc(var(--u) * 2); font-family: 'Rebot Text', sans-serif; font-size: calc(var(--u) * 11.5 * var(--t, 1)); font-weight: 500; opacity: 0.75; }
 .ala {

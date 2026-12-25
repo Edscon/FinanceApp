@@ -376,7 +376,9 @@ function demo(v, g) {
   // Estira avall i una mica de costat, cap a on hi ha més espai
   const side = h.x > RW / 2 ? 1 : -1;
   const dx = side * 26 * u * pull;
-  const dy = 78 * u * pull;
+  // (sense arribar a tapar el text de baix)
+  const baix = v.cv.height - Math.max(v.bot * 0.56, 46 * u) - 27 * u;
+  const dy = clamp(baix - hy - 30 * u, 44 * u, 78 * u) * pull;
   const fx0 = hx + side * 4 * u;
   const fy0 = hy + 30 * u;
   const fx = fx0 + dx;
@@ -2414,9 +2416,10 @@ function hud(v, g) {
     ctx.fillStyle = withAlpha(PAL.pale, 0.8);
     ctx.fillText(T(g.combo.n === 1 ? '{n} rebot' : '{n} rebots', { n: g.combo.n }), W / 2, by + size * 0.62);
     ctx.globalAlpha = 1;
-  } else if (g.hint) {
-    ctx.font = `500 ${13 * u * ACC.text}px "Rebot Text", sans-serif`;
-    ctx.fillStyle = withAlpha(PAL.pale, 0.55 + 0.25 * Math.sin(g.time * 3));
+  } else if (g.hint && !(g.banner && g.banner.sub === g.hint)) {
+    // (si el rètol del mig ja ho diu, aquí no es repeteix)
+    ctx.font = `500 ${14 * u * ACC.text}px "Rebot Text", sans-serif`;
+    ctx.fillStyle = withAlpha(PAL.pale, ACC.calm ? 0.9 : 0.84 + 0.12 * Math.sin(g.time * 3));
     fit(ctx, tr(g.hint), W * 0.94);
     ctx.fillText(tr(g.hint), W / 2, by);
   }

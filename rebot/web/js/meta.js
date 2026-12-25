@@ -27,6 +27,8 @@ export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
   // won: calabossos vençuts i fins a quina dificultat (1, Normal; 2, Difícil; 3, Infern; 4, Abisme). dungeon i level: el que s'ha triat per a la propera partida
+  // abans: el mapa de rebots i la dificultat que hi havia triats quan es va passar a l'Eixam, per tornar-hi (vegeu setMode)
+  // principal: ja s'ha obert el joc amb l'Eixam com a mode principal (el primer cop surt triat; després, el que es deixi)
   // v: 2 des que hi ha quatre dificultats (abans, amb una de sola de més, won 2 era la versió fosca, que ara és Infern)
   // vidres: la moneda per pujar els herois; lvl: el nivell de cada un (si no hi és, l'1)
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
@@ -34,7 +36,7 @@ export function newSave() {
   // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vist l'alba; noves: per ensenyar);
   // receptes: fusions descobertes i quantes vegades s'ha fet cada una; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, nit: 'cementiri', grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, nit: 'cementiri', grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -115,6 +117,11 @@ export function normalize(raw) {
   // Desats d'abans dels calabossos: tenir oberta alguna fondària vol dir haver vençut la Baixada
   if (num(raw.depth) > 0) s.won.baixada = Math.max(s.won.baixada || 0, num(raw.stats && raw.stats.fons) > 0 ? DEEP_LEVEL + 1 : 1);
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
+  // El mapa de rebots on s'era abans de passar a l'Eixam, si encara és obert
+  const ab = Array.isArray(raw.abans) ? raw.abans.map(num) : [0, 0];
+  if (DUNGEONS[ab[0]] && !DUNGEONS[ab[0]].swarm && setDungeon(s, ab[0])) setLevel(s, ab[1]);
+  s.abans = [s.dungeon, s.level];
+  s.principal = raw.principal === true;
   setDungeon(s, num(raw.dungeon));
   setLevel(s, raw.won ? (raw.v >= 2 || !num(raw.level) ? num(raw.level) : DEEP_LEVEL) : 0);
   for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean' && typeof s.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
@@ -231,8 +238,18 @@ export const openIds = (save) => DUNGEONS.filter((d, i) => isOpen(save, i)).map(
 export const wellFrom = (save) => (save.pouAvall && save.rec.pou > 1 ? save.rec.pou - 1 : 0);
 export function setDungeon(save, i) {
   if (!DUNGEONS[i] || !isOpen(save, i)) return false;
+  if (DUNGEONS[i].swarm && !DUNGEONS[save.dungeon].swarm) save.abans = [save.dungeon, save.level];
   save.dungeon = i;
   save.level = 0;
+  return true;
+}
+// Canvia de mode: l'Eixam o els rebots, que tornen al mapa i la dificultat que s'hi havien triat. Retorna si ha canviat res
+export function setMode(save, swarm) {
+  if (!!DUNGEONS[save.dungeon].swarm === swarm) return false;
+  if (swarm) return setDungeon(save, DUNGEONS.findIndex((d) => d.swarm));
+  const [i, n] = save.abans;
+  if (!setDungeon(save, i)) setDungeon(save, 0);
+  else setLevel(save, n);
   return true;
 }
 export function setLevel(save, n) {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguiment de Rebot</title>
-<meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
+<meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
 <style>
   /* La mateixa lletra que el joc */
   @font-face { font-family: 'Rebot Tinta'; src: url('lletra/RebotTinta.woff2') format('woff2'); font-display: swap; }
@@ -58,6 +58,9 @@
   ul.falta li::marker { color: var(--brasa); }
   ul.inclou { color: var(--apagat); }
   ul.idees li::marker { color: var(--or); }
+  .fonts { display: block; font-size: 14px; color: var(--apagat); }
+  .fonts a { color: var(--esperit); text-underline-offset: 3px; }
+  .fonts a:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; }
   .fase.viu { border-color: var(--or); }
   .viu .num { background: var(--or); color: var(--fons); }
   .viu .estat { border-color: var(--or); color: var(--or); }
@@ -98,14 +101,14 @@
 <main>
   <header>
     <h1>Rebot</h1>
-    <p class="sub">Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.</p>
+    <p class="sub">Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.</p>
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span><a href="#fase-49">Ara: fase 49, comparar i triar</a></span>
-      <span>48 de 49 fases fetes · versió 0.049</span>
+      <span><a href="#fase-50">Ara: fase 50, reaccions</a></span>
+      <span>49 de 56 fases fetes · versió 0.050</span>
     </div>
-    <div class="barra"><i style="width:97.95918367346938%"></i><b style="width:2.0408163265306123%"></b></div>
+    <div class="barra"><i style="width:87.5%"></i><b style="width:1.7857142857142856%"></b></div>
   </section>
   <a class="jugar" href="https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH">Juga a l'última versió</a>
   <section class="bloc" aria-labelledby="pla">
@@ -2518,45 +2521,174 @@
       </div>
       </details>
     </li>
-    <li class="fase en_curs" id="fase-49">
+    <li class="fase fet" id="fase-49">
       <div class="cap">
         <span class="num">49</span>
-        <h3>Comparar i triar</h3>
+        <h3>L’Eixam, mode principal</h3>
         <span class="versio">v0.050</span>
+        <span class="estat">Fet</span>
+      </div>
+      <p class="resum">Has triat: l’Eixam és el joc principal, i el mode de rebots es queda com a secundari.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
+      <ul class="fet">
+        <li>En obrir el joc, l’Eixam ja surt triat i amb la pestanya més gran. Els rebots són al costat, a un toc, i el joc recorda quin mode vas fer servir l’últim cop.</li>
+        <li>A l’inici es veuen les tres nits, els graus superats a cada una i què cal per obrir la següent. Des d’allà mateix es va a «Nits» i al receptari.</li>
+        <li>La primera nit s’explica sola: ningú no ataca ni corre el rellotge fins que camines, un rètol diu què has de fer i un dit ensenya el gest.</li>
+        <li>Els dos modes paguen semblant: comprar-ho tot demana entre dues hores i mitja i tres hores de joc en qualsevol dels dos.</li>
+        <li>El Pantà, la Farga i els graus difícils donen més espurnes que abans: val la pena pujar.</li>
+        <li>Al mode de rebots, la primera sala explica millor el gest, i la botiga no surt si encara no tens prou or per comprar-hi res.</li>
+        <li>He mirat com ho fan Megabonk, Vampire Survivors, 20 Minutes Till Dawn i Hades. El que n’he tret, amb les fonts, és a l’última fase, i d’allà surten les fases que venen.</li>
+        <li>Proves passades: 244 proves de regles, 268 recorreguts automàtics al navegador i la prova del joc dins de l’APK.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/353-principal.jpg" alt="L’inici, amb l’Eixam com a mode principal" loading="lazy">
+          <figcaption>L’inici, amb l’Eixam com a mode principal</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/354-primera-nit.jpg" alt="La primera nit t’espera i ensenya el gest" loading="lazy">
+          <figcaption>La primera nit t’espera i ensenya el gest</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/355-nits.jpg" alt="Les tres nits i els seus graus" loading="lazy">
+          <figcaption>Les tres nits i els seus graus</figcaption>
+        </figure>
+      </div>
+      </details>
+    </li>
+    <li class="fase en_curs" id="fase-50">
+      <div class="cap">
+        <span class="num">50</span>
+        <h3>Reaccions</h3>
+        <span class="versio">v0.051</span>
         <span class="estat">En curs</span>
       </div>
-      <p class="resum">Els dos modes polits, de costat, perquè decideixis què ha de ser el joc.</p>
+      <p class="resum">Cada atac té una mena, i dues de diferents sobre el mateix enemic reaccionen. Són vint-i-una combinacions, cada una amb el seu nom, color, efecte i so.</p>
       <p class="etq">Fet</p>
       <ul class="fet">
-        <li>Tots dos modes ja estan mesurats de la mateixa manera: quant dura una partida, quantes millores s’hi agafen i quantes se’n guanyen.</li>
+        <li>Les regles: set menes (foc, glaç, llamp, verí, tall, cop i esperit), la marca que cada atac deixa a l’enemic, les vint-i-una reaccions i la cadena, que creix si en fas moltes de seguides i dona premis.</li>
       </ul>
       <p class="etq">Falta</p>
       <ul class="falta">
-        <li>Igualar el que paga cada mode: a mig camí, el de rebots dona més espurnes i més vidres per minut que l’Eixam. Triar mode no hauria de dependre d’això.</li>
-        <li>Jugar cada mode com si fos el primer cop i arreglar el que no s’entengui o es faci llarg.</li>
-        <li>Una comparació dels dos modes, de costat, en aquesta mateixa pàgina.</li>
-        <li>Que canviar d’un mode a l’altre sigui fàcil des de la pantalla d’inici.</li>
+        <li>Que es vegin: la marca a sobre de cada enemic, el dibuix i el nom de cada reacció i el comptador de la cadena.</li>
+        <li>Que cada targeta digui amb què reacciona l’artefacte, i que el receptari reculli les reaccions que has descobert.</li>
+        <li>Tornar a mesurar les tres nits: amb tanta força de més, els enemics també n’han de tenir.</li>
       </ul>
+    </li>
+    <li class="fase pendent" id="fase-51">
+      <div class="cap">
+        <span class="num">51</span>
+        <h3>Que es vegi què fas</h3>
+        <span class="versio">v0.052</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que sempre sàpigues quin artefacte ha fet què.</p>
       <ul class="inclou">
-        <li>Un resum de cada mode: què agrada, què falla i què en diuen les partides mesurades.</li>
-        <li>Quan triïs, s’hi adapten el menú, la icona i els textos. La fitxa de botiga ve després.</li>
+        <li>Una demostració en moviment a cada targeta: veus l’atac abans de triar-lo.</li>
+        <li>L’estrena: el primer cop que ataca un artefacte nou o una fusió, un moment a càmera lenta perquè el vegis bé.</li>
+        <li>Quant mal ha fet cada artefacte i cada reacció, a la pausa i al final de la nit.</li>
+        <li>Més contrast entre el que fas tu i el que fan els enemics.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-52">
+      <div class="cap">
+        <span class="num">52</span>
+        <h3>Cofres i troballes</h3>
+        <span class="versio">v0.053</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">El que més enganxa de Megabonk: sempre hi ha un cofre a prop, i sempre hi surt alguna cosa bona.</p>
+      <ul class="inclou">
+        <li>Cofres repartits pel camp que s’obren amb or, cada un més car que l’anterior.</li>
+        <li>Una ruleta curta, amb la llum i el so de la raresa que toca.</li>
+        <li>Més de trenta troballes de quatre rareses que s’acumulen: unes donen força i d’altres fan saltar coses en ferir, en matar o quan et toquen.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-53">
+      <div class="cap">
+        <span class="num">53</span>
+        <h3>Pujades amb raresa</h3>
+        <span class="versio">v0.054</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Que cada pujada de nivell pugui ser la bona.</p>
+      <ul class="inclou">
+        <li>Cada millora surt amb una raresa: com més rara, més puja.</li>
+        <li>Les targetes diuen quant tens ara i quant tindràs.</li>
+        <li>Els artefactes continuen pujant després del nivell III.</li>
+        <li>La sort compta, i els cops crítics es multipliquen entre ells.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-54">
+      <div class="cap">
+        <span class="num">54</span>
+        <h3>Un camp ple de coses</h3>
+        <span class="versio">v0.055</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Motius per moure’s a cada moment de la nit.</p>
+      <ul class="inclou">
+        <li>Altars que es carreguen quedant-s’hi a sobre i donen a triar una millora.</li>
+        <li>Un ídol que fa la nit més dura a canvi de més or, i una pedra que crida un enemic fort amb premi.</li>
+        <li>Coses que cauen mentre jugues: un imant, un esclat, el temps aturat, una estona de fúria.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-55">
+      <div class="cap">
+        <span class="num">55</span>
+        <h3>L’últim eixam i els rècords</h3>
+        <span class="versio">v0.056</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">Després del cap final, la nit es pot allargar.</p>
+      <ul class="inclou">
+        <li>Qui vulgui es queda: tot s’accelera fins que caus, i compta per al rècord.</li>
+        <li>Ratxes i rècords per nit, per grau i per heroi, amb un premi quan en bats un.</li>
+      </ul>
+    </li>
+    <li class="fase pendent" id="fase-56">
+      <div class="cap">
+        <span class="num">56</span>
+        <h3>Una passada d’art</h3>
+        <span class="versio">v0.057</span>
+        <span class="estat">Pendent</span>
+      </div>
+      <p class="resum">L’art no s’acaba mai: un repàs de tot el que hagin portat aquestes fases i del que quedi per millorar.</p>
+      <ul class="inclou">
+        <li>Els efectes de les reaccions, dels cofres i dels altars, repassats tots junts.</li>
+        <li>Els enemics forts i els caps finals: que el dibuix canviï de debò quan canvien de fase.</li>
+        <li>El títol del joc, dibuixat.</li>
       </ul>
     </li>
     <li class="fase viu">
       <div class="cap">
-        <span class="num">50</span>
+        <span class="num">57</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
       <p class="resum">L'última fase, sempre oberta. Quan s'acabin les fases d'aquí dalt, aquesta fase repassa totes les idees i en fa un pla nou de fases, que tornarà a acabar amb una fase com aquesta: el cicle no s'atura. Mentrestant, hi recullo la millora de l'art, l'encàrrec de quan s'acabi el pla, idees i comentaris.</p>
+      <p class="etq">Què fan els altres (consultat el 25 de desembre)</p>
+      <ul class="idees">
+        <li>Megabonk: cada enemic deixa or i sempre hi ha un cofre a prop, cada un més car que l’anterior. Hi ha unes vuitanta-cinc troballes de quatre rareses que s’acumulen, i moltes fan saltar alguna cosa en ferir o en matar. <span class="fonts"><a href="https://bonk.wiki/items.html" target="_blank" rel="noopener">Objectes</a> · <a href="https://bonk.wiki/economy.html" target="_blank" rel="noopener">Economia</a> · <a href="https://megabonk.org/database/items/" target="_blank" rel="noopener">Llista d’objectes</a></span></li>
+        <li>Megabonk: les pujades de nivell també tenen raresa, i les més rares pugen el doble que les normals. <span class="fonts"><a href="https://bonk.wiki/mechanics.html" target="_blank" rel="noopener">Regles</a> · <a href="https://bonk.wiki/tomes.html" target="_blank" rel="noopener">Llibres</a> · <a href="https://bonk.wiki/weapons.html" target="_blank" rel="noopener">Armes</a></span></li>
+        <li>Megabonk: el mapa és ple de motius per moure’s, amb altars que es carreguen, reptes i un ídol que fa la partida més difícil a canvi d’or. <span class="fonts"><a href="https://bonk.wiki/maps.html" target="_blank" rel="noopener">Mapes</a> · <a href="https://gamerblurb.com/articles/megabonk-shrines-guide-all-shrine-effects-explained" target="_blank" rel="noopener">Guia d’altars</a> · <a href="https://selphie1999gaming.com/game-guides/megabonk/megabonk-shrines-what-they-are-and-how-they-work/" target="_blank" rel="noopener">Una altra guia</a></span></li>
+        <li>El que en diuen les crítiques: ritme frenètic i un premi rere l’altre. El punt fluix, que els primers minuts són lents. <span class="fonts"><a href="https://www.gamereactor.eu/megabonk-1609343/" target="_blank" rel="noopener">Gamereactor</a> · <a href="https://fickinggames.com/megabonk-review/" target="_blank" rel="noopener">Ficking Games</a></span></li>
+        <li>20 Minutes Till Dawn: un llamp sobre un enemic que crema el fa esclatar. Les combinacions tenen nom i demanen dues o tres millores concretes. <span class="fonts"><a href="https://screenrant.com/20-minutes-till-dawn-synergies-upgrade-combos-guide/" target="_blank" rel="noopener">Screen Rant</a> · <a href="https://gamepretty.com/20-minutes-till-dawn-all-synergies/" target="_blank" rel="noopener">Llista de combinacions</a></span></li>
+        <li>Hades: cada déu té el seu color i deixa un estat amb nom, i dos déus alhora donen efectes que no surten de cap altra manera. <span class="fonts"><a href="https://hades.wiki.fextralife.com/Boons" target="_blank" rel="noopener">Dons</a> · <a href="https://hades.wiki.fextralife.com/Status_Effects" target="_blank" rel="noopener">Estats</a></span></li>
+        <li>Vampire Survivors: cada arma evoluciona amb un objecte concret, i totes es reconeixen per la forma, el color i el so. <span class="fonts"><a href="https://nowloading.co/vampire-survivors-weapons" target="_blank" rel="noopener">Armes i evolucions</a></span></li>
+        <li>El que en trec per a l’Eixam: cada atac amb un color i una marca, combinacions amb nom que esclaten a la vista, cofres a cada moment i pujades que poden sortir molt bones. Les idees i el ritme; l’art, els noms i els textos són nostres.</li>
+      </ul>
       <p class="etq">Per a l’Eixam</p>
       <ul class="idees">
         <li>Que l’ordre dels artefactes a la cua importi: el primer gira més a prop, l’últim dona la fuetada més llarga. Poder-los canviar de lloc.</li>
         <li>Fondre una fusió amb una altra.</li>
         <li>Un camp amb rius, ponts i camins estrets, que obligui a triar per on passar.</li>
         <li>Més coses a mitja nit: boira que amaga, vent que empeny, una nit de lluna plena.</li>
-        <li>Una nit sense final, per al rècord.</li>
         <li>Que algunes peces del camp facin alguna cosa: un pou que dona vida un cop, un sarcòfag que s’obre amb un enemic fort i un premi a dins.</li>
+        <li>El nom. «Rebot» ve del mode que ara és el secundari. Quan vulguis, se’n busca un altre; de moment es queda.</li>
+        <li>Reaccions de tres menes, per a qui ja domini les de dues.</li>
+        <li>Un dibuix propi per a cada fusió lliure: ara fa el que feien els dos artefactes per separat.</li>
       </ul>
       <p class="etq">Millora de l'art (sempre oberta)</p>
       <ul class="idees">
@@ -2589,7 +2721,7 @@
       </ul>
       <p class="etq">Idees en estudi</p>
       <ul class="idees">
-        <li>Fitxa de botiga, quan hagis triat mode: textos en català, castellà i anglès, captures i imatge de capçalera. No es publica res sense que ho diguis tu.</li>
+        <li>Fitxa de botiga, quan el joc ja no sigui una demo: textos en català, castellà i anglès, captures i imatge de capçalera. No es publica res sense que ho diguis tu.</li>
         <li>Combats eterns: esquivant sempre es pot allargar una sala tant com es vulgui. Provar una pressió que creixi amb els torns.</li>
         <li>Llançament carregat: un cop especial per sala si mantens premut.</li>
         <li>Un company que rebota amb tu.</li>
@@ -2671,6 +2803,7 @@
         <li>Les millores del personatge s'han de repensar totes, i algunes s'han de combinar entre elles en una de més poderosa quan arriben a un nivell concret. Exemple teu: orbes al voltant de l'heroi que piquen quan et quedes quiet. Recollit al bloc «Millores del personatge que es combinen», per al pla següent.</li>
         <li>24 de desembre: el rebot està força bé, però no et convenç del tot; costa massa buidar les sales i no dona temps de millorar gaire. Vols un mode nou sense rebots, original, amb molts enemics i artefactes que es combinin. El de rebots es queda i al final triaràs. És la fase 41.</li>
         <li>24 de desembre: a l’Eixam, els ulls que ataquen amb un raig molesten molt i no n’hi ha d’haver. Tret a la versió 0.043.1; és una norma per a totes les nits del mode.</li>
+        <li>25 de desembre: l’Eixam és el mode principal i el de rebots, el secundari. Vols més combinacions d’atacs i que es notin, veure bé què fas i la sensació de premi constant de Megabonk. D’aquí surten les fases 50 a 55.</li>
       </ul>
       <p class="etq">Canvis al pla</p>
       <ul class="idees">
@@ -2722,6 +2855,8 @@
         <li>25 de desembre: fase 46 tancada, versió 0.047. Cada heroi ja juga l’Eixam a la seva manera. Ara, motius per tornar-hi: proeses, receptari, artefactes per obrir i el mercader.</li>
         <li>25 de desembre: fase 47 tancada, versió 0.048. L’Eixam ja té proeses, receptari, sis artefactes per obrir i un mercader. Ara, el mode de rebots: sales més curtes i millorar més sovint.</li>
         <li>25 de desembre: fase 48 tancada, versió 0.049. El mode de rebots ja té combats més curts i una millora a cada un. Ara, posar els dos modes de costat perquè puguis triar.</li>
+        <li>25 de desembre: fase 49 tancada, versió 0.050. En comptes de comparar els dos modes, com que ja has triat, la fase ha posat l’Eixam al davant de tot.</li>
+        <li>25 de desembre: pla nou de set fases, de la 50 a la 56, amb el que has demanat: primer les reaccions, després que es vegi què fas, i després els premis. Les versions seran més petites i més seguides.</li>
       </ul>
       <p class="etq">Descartat</p>
       <ul class="idees">

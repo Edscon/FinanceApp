@@ -16,10 +16,12 @@ const actual = d.pla.findIndex((f) => f.estat === 'en_curs');
 const seguent = d.pla.findIndex((f) => f.estat === 'pendent');
 const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
+// Un punt d'una llista és un text, o { text, fonts: [[nom, adreça], …] } si diu d'on surt
+const punt = (x) => (x.fonts ? `${esc(x.text)} <span class="fonts">${x.fonts.map(([nom, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(nom)}</a>`).join(' · ')}</span>` : esc(x));
 const llista = (items, cls, titol) => (items && items.length ? `${titol ? `
       <p class="etq">${titol}</p>` : ''}
       <ul class="${cls}">${items.map((x) => `
-        <li>${esc(x)}</li>`).join('')}
+        <li>${punt(x)}</li>`).join('')}
       </ul>` : '');
 
 const captures = (f) => (f.captures && f.captures.length ? `
@@ -66,7 +68,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguiment de Rebot</title>
-<meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike de fona i rebots per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
+<meta name="claude:search" content="Seguiment del desenvolupament de Rebot, un joc roguelike per a Android. Mostra el pla de millora amb l'estat de cada fase, què s'ha fet, què falta, captures de pantalla del joc i una llista viva d'idees. Pàgina fosca d'una sola columna, amb l'estil de tinta del joc.">
 <style>
   /* La mateixa lletra que el joc */
   @font-face { font-family: 'Rebot Tinta'; src: url('lletra/RebotTinta.woff2') format('woff2'); font-display: swap; }
@@ -120,6 +122,9 @@ const html = `<!DOCTYPE html>
   ul.falta li::marker { color: var(--brasa); }
   ul.inclou { color: var(--apagat); }
   ul.idees li::marker { color: var(--or); }
+  .fonts { display: block; font-size: 14px; color: var(--apagat); }
+  .fonts a { color: var(--esperit); text-underline-offset: 3px; }
+  .fonts a:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; }
   .fase.viu { border-color: var(--or); }
   .viu .num { background: var(--or); color: var(--fons); }
   .viu .estat { border-color: var(--or); color: var(--or); }

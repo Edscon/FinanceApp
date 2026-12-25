@@ -12,7 +12,7 @@ import * as PANELL from './panells.js';
 import { DUNGEONS, levelAt, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains, alEixam } from './herois.js';
-import { TRETS, INICI, ARTEFACTES, PROESES, tretDiu } from './eixam-dades.js';
+import { TRETS, INICI, ARTEFACTES, PROESES, NITS, GRAUS, tretDiu } from './eixam-dades.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { ACC, SIZES } from './acces.js';
@@ -841,7 +841,7 @@ function upgradeCard(c, u) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { mapes: PANELL.maps, modes: PANELL.modes, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, records: PANELL.recordsPanel };
+const PANELS = { mapes: PANELL.maps, modes: PANELL.modes, nits: PANELL.nits, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, records: PANELL.recordsPanel };
 
 // Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
 export function hubRefresh(flash = null) {
@@ -1003,9 +1003,35 @@ function home(c) {
     row.append(up);
   }
   row.append(button('Canvia d’heroi', () => hubOpen('herois'), 'petit canvia'));
-  c.mid.append(plate, row);
+  const qui = el('div', 'qui');
+  qui.append(plate, row);
+  c.mid.append(qui);
 
-  // Jugar: el que s'ha triat, i als costats, els mapes i els altres modes
+  // Els dos modes de joc, l'Eixam i, més petit, el dels rebots: un toc en canvia la porta, el botó de jugar i el que hi ha als costats
+  const d = DUNGEONS[save.dungeon];
+  const tria = el('div', 'tria-mode');
+  for (const [id, icon, label] of [['eixam', 'eixam', 'L’Eixam'], ['rebots', 'jugar', 'Rebots']]) {
+    const on = (id === 'eixam') === !!d.swarm;
+    const b = el('button', `mode${on ? ' actiu' : ''}`);
+    b.type = 'button';
+    b.dataset.mode = id;
+    b.setAttribute('aria-pressed', String(on));
+    frame(b, on ? { fill: '#33303b', inner: '#2f8fa0', line: 1.2, k: 2, seed: hash(id) } : { fill: 'rgba(20,19,25,0.9)', inner: false, line: 1, k: 2, seed: hash(id) });
+    b.append(iconEl(icon, 22), el('span', null, label), el('i', 'avis'));
+    if (id === 'eixam' && !on && !save.stats.nits) b.classList.add('pendent'); // encara no s'ha provat mai
+    b.addEventListener('click', () => {
+      if (!camp || camp.leaving || !META.setMode(save, id === 'eixam')) return;
+      A.play('tab');
+      c.o.onChange('dungeon', save.dungeon);
+      hubRefresh();
+    });
+    tria.append(b);
+  }
+  // De què va el mode, en una frase: fins que se n'han jugat unes quantes partides
+  if ((d.swarm ? save.stats.nits : save.stats.runs) < 3) c.mid.append(el('p', 'pista', d.swarm ? 'Camines de nit i els artefactes ataquen sols' : 'Llança l’heroi i fes-lo rebotar, sala a sala'));
+  c.mid.append(tria);
+
+  // Jugar: el que s'ha triat, i als costats, on es tria
   const play = el('div', 'juga');
   const wing = (cls, icon, label, fn, off) => {
     const b = el('button', `ala ${cls}${off ? ' tancat' : ''}`);
@@ -1019,15 +1045,18 @@ function home(c) {
     });
     return b;
   };
-  const d = DUNGEONS[save.dungeon];
   const go = button('Juga', () => c.start(), 'baixa');
-  go.append(el('small', null, save.level ? `${tr(d.name)} · ${tr(levelAt(save.level).name)}` : d.name));
-  play.append(wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')), go, wing('modes', 'modes', 'Modes', () => hubOpen('modes'), !DUNGEONS.some((x, i) => x.at && META.isOpen(save, i))));
-  play.children[d.at ? 2 : 0].classList.add('actiu');
-  // Punt vermell si la Mina d'avui encara està per fer, o si l'Eixam encara no s'ha provat mai
-  const mine = DUNGEONS.findIndex((x) => x.mine);
-  if (!save.stats.nits || (META.isOpen(save, mine) && !COFRES.mineDone(save, c.o.day))) play.lastChild.classList.add('pendent');
-  if (c.o.hint) c.mid.append(el('p', 'pista', c.o.hint));
+  const grau = META.gradeOf(save);
+  const on = d.swarm ? [NITS[META.nightOf(save)].name, grau && GRAUS[grau].name] : [d.name, save.level && levelAt(save.level).name];
+  go.append(el('small', null, put(on.filter(Boolean).map(tr).join(' · '))));
+  if (d.swarm) play.append(wing('nits', 'mapes', 'Nits', () => hubOpen('nits')), go, wing('receptari', 'llibre', 'Receptari', () => PANELL.llibre(c)));
+  else {
+    play.append(wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')), go, wing('modes', 'modes', 'Modes', () => hubOpen('modes'), !DUNGEONS.some((x, i) => x.at && !x.swarm && META.isOpen(save, i))));
+    play.children[d.at ? 2 : 0].classList.add('actiu');
+    // Punt vermell si la Mina d'avui encara està per fer
+    const mine = DUNGEONS.findIndex((x) => x.mine);
+    if (META.isOpen(save, mine) && !COFRES.mineDone(save, c.o.day)) play.lastChild.classList.add('pendent');
+  }
   c.mid.append(play);
 }
 
@@ -1188,7 +1217,7 @@ function fitaCard(c, f) {
   return card;
 }
 
-// o: { save, day, gained, hint, stats(), onStart, onChange(kind, id), onSettings }
+// o: { save, day, gained, stats(), onStart, onChange(kind, id), onSettings }
 export function hub(o) {
   hubClose();
   close(true);
@@ -1217,7 +1246,7 @@ export function hub(o) {
   top.append(el('div', 'marca', 'Rebot'), right);
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
-  for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'jugar'], ['cofres', 'Cofres', 'cofre'], ['missions', 'Missions', 'missions']]) {
+  for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['cofres', 'Cofres', 'cofre'], ['missions', 'Missions', 'missions']]) {
     const b = el('button', 'pestanya');
     b.type = 'button';
     b.dataset.va = name;
@@ -1435,7 +1464,7 @@ export function settings(o) {
     // Al campament: tornar a fer el tutorial abans de la propera partida
     const row = el('button', 'fila enllac repeteix');
     row.type = 'button';
-    row.append(el('span', null, 'Tutorial'), el('b', null, 'Repeteix'));
+    row.append(el('span', null, 'Tutorial dels rebots'), el('b', null, 'Repeteix'));
     row.addEventListener('click', () => {
       A.play('tap');
       close();

@@ -2295,7 +2295,8 @@ function marcador(E) {
   motxilla(E);
   fletxes(E);
   if (E.avis && !E.obert) cartell(E, E.avis);
-  if (E.pista && !E.avis) {
+  if (E.gest) gest(E);
+  if (E.pista && (!E.avis || E.gest)) {
     const L = tr(E.pista).split('\n');
     // Amb la lletra grossa o en un idioma de paraules llargues, s'encongeix fins que hi cap
     const mida = 14 * u * ACC.text;
@@ -2458,6 +2459,39 @@ function cartell(E, b) {
     if (sub) retol(ctx, sub, x + 4 * u, y + 17 * u, 13.5 * u, PAL.pale, 'left', 'Rebot Text');
   } else if (b.sub) retol(ctx, tr(b.sub), W / 2, y + 17 * u, 13.5 * u, PAL.pale, 'center', 'Rebot Text');
   ctx.globalAlpha = 1;
+}
+
+// El gest de caminar, fins que es fa per primer cop: un dit que prem, estira i dona la volta
+function gest(E) {
+  const { ctx, cv, u } = E.v;
+  const x = cv.width / 2;
+  const y = cv.height - 168 * u;
+  const r = 38 * u;
+  const T = 3.6;
+  const t = ACC.calm ? 1.3 : E.time % T;
+  const suau = (k) => k * k * (3 - 2 * k);
+  const tros = (a, b) => suau(clamp((t - a) / (b - a), 0, 1));
+  const m = tros(0.4, 0.8) - tros(2.9, 3.2);
+  const a = -0.95 + 4.9 * tros(0.95, 2.8);
+  const fx = x + Math.cos(a) * m * r * 0.72;
+  const fy = y + Math.sin(a) * m * r * 0.72;
+  const prem = 1 - 0.14 * (tros(0.1, 0.35) - tros(3.2, 3.45));
+  ctx.save();
+  ctx.globalAlpha = clamp(E.time / 0.6, 0, 1);
+  const cercle = (px, py, q, ple, vora, w) => {
+    ctx.beginPath();
+    ctx.arc(px, py, q, 0, TAU);
+    ctx.fillStyle = ple;
+    ctx.fill();
+    if (!w) return;
+    ctx.lineWidth = w;
+    ctx.strokeStyle = vora;
+    ctx.stroke();
+  };
+  cercle(x, y, r, 'rgba(20,19,26,0.42)', 'rgba(221,214,198,0.5)', 1.8 * u);
+  cercle(fx, fy, 18 * u * prem, withAlpha(llumDe(E.s.hero.type), 0.22));
+  cercle(fx, fy, 10.5 * u * prem, withAlpha(PAL.bone, 0.94), INK, 2.2 * u);
+  ctx.restore();
 }
 
 // La palanca: surt on es posa el dit

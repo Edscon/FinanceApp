@@ -12,7 +12,7 @@ import { gains } from './herois.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
-import { paintCard } from './inici.js';
+import { paintCard, paintNight } from './inici.js';
 
 const head = (title, sub) => {
   const h = el('div', 'cap');
@@ -40,22 +40,17 @@ const prizeSound = (p) => A.play(p.cofre ? 'pick' : 'buy');
 
 // Vora de la targeta segons la dificultat triada
 const LEVEL_LINE = ['#2f8fa0', '#b98a34', '#b04a2c', '#8358c4'];
-// Els mapes (calabossos) i els modes (la Vetlla i el Pou) comparteixen la mateixa llista de targetes
+// Els mapes (calabossos) i els altres modes de rebots (la Vetlla, el Pou i la Mina) comparteixen la mateixa llista de targetes
 export const maps = (c) => places(c, false);
 export const modes = (c) => places(c, true);
 function places(c, mode) {
   const { save } = c.o;
   const list = el('div', 'rotlle mapes');
-  // L'Eixam va al davant dels altres modes: és el que es pot jugar des del primer dia
-  const L = DUNGEONS.map((d, i) => [d, i]).sort((a, b) => (b[0].swarm ? 1 : 0) - (a[0].swarm ? 1 : 0));
-  L.forEach(([d, i]) => {
-    if (!!d.at !== mode) return;
+  DUNGEONS.forEach((d, i) => {
+    if (!!d.at !== mode || d.swarm) return; // l'Eixam té el seu apartat: vegeu nits()
     const open = META.isOpen(save, i);
     const won = META.wonAt(save, i);
     const picked = save.dungeon === i;
-    // L'Eixam: la nit triada i el seu grau, que fa de dificultat
-    const nit = d.swarm ? META.nightOf(save) : null;
-    const grau = d.swarm ? META.gradeOf(save) : 0;
     const level = d.swarm ? grau : picked ? save.level : 0;
     const card = el('div', `carta mapa${picked ? ' triat' : ''}${open ? '' : ' tancat'}`);
     card.dataset.id = d.id;
@@ -72,10 +67,6 @@ function places(c, mode) {
       tx.lastChild.append(el('b', 'norma', T('Avui: {name}', { name: tr(n.name) })), ` ${tr(n.desc)}`);
     }
     if (open && d.well) tx.append(el('div', 'record', save.rec.pou ? T('Rècord: tram {n}', { n: save.rec.pou }) : 'Un cofre a cada tram.'));
-    // L'Eixam: el rècord és el de la nit triada, en el grau triat
-    const rec = d.swarm ? META.nightRec(save, nit, grau) : null;
-    if (d.swarm && !save.stats.nits) tx.append(el('div', 'record', 'Mode nou'));
-    if (d.swarm && rec.fanals) tx.append(el('div', 'record', rec.alba ? T('Rècord: s’ha fet de dia en {t}', { t: `${Math.floor(rec.alba / 60)}:${String(rec.alba % 60).padStart(2, '0')}` }) : T('Rècord: {n} fanals de {total}', { n: rec.fanals, total: FANALS })));
     card.append(art, tx);
     if (open) {
       const row = el('div', 'peu');
@@ -142,79 +133,6 @@ function places(c, mode) {
         card.append(tabs);
         row.append(el('div', 'desc avisnivell', done ? 'Feta. Demà n’hi haurà una altra.' : 'Tria el premi. Es cobra un cop al dia.'));
       }
-      if (d.swarm) {
-        // Les nits: cada una s'obre fent-se de dia a l'anterior
-        const tabs = el('div', 'nivells nits');
-        for (const id of ORDRE) {
-          const free = META.nightOpen(save, id);
-          const on = nit === id;
-          const b = el('button', `nivel${on ? ' actiu' : ''}`);
-          b.type = 'button';
-          b.dataset.nit = id;
-          b.setAttribute('aria-pressed', String(on));
-          if (!free) b.append(iconEl('lock', 13));
-          b.append(el('span', null, NITS[id].name));
-          if (NITS[id].aviat) b.append(el('small', 'aviat', 'aviat'));
-          if (META.nightRec(save, id).alba) b.append(iconEl('check', 12));
-          b.disabled = !free;
-          b.addEventListener('click', () => {
-            A.play('tab');
-            META.setDungeon(save, i);
-            META.setNight(save, id);
-            c.o.onChange('dungeon', i);
-            hubRefresh();
-          });
-          tabs.append(b);
-        }
-        card.append(tabs);
-        // Els graus de la nit triada: cada un s'obre fent-s'hi de dia en l'anterior
-        const guanyats = META.nightWon(save, nit);
-        const graus = el('div', 'nivells graus');
-        GRAUS.forEach((g, n) => {
-          const free = guanyats >= n;
-          const b = el('button', `nivel n${n}${grau === n ? ' actiu' : ''}`);
-          b.type = 'button';
-          b.dataset.grau = String(n);
-          b.setAttribute('aria-pressed', String(grau === n));
-          b.setAttribute('aria-label', tr(g.name));
-          if (!free) b.append(iconEl('lock', 13));
-          b.append(el('span', null, g.name));
-          if (guanyats > n) b.append(iconEl('check', 12));
-          b.disabled = !free;
-          b.addEventListener('click', () => {
-            A.play('tab');
-            META.setDungeon(save, i);
-            META.setGrade(save, n);
-            c.o.onChange('dungeon', i);
-            hubRefresh();
-          });
-          graus.append(b);
-        });
-        card.append(graus);
-        // Amb qui s'hi entra i què hi sap fer, en una ratlla
-        const tret = TRETS[save.hero];
-        const qui = el('div', 'tret-eixam');
-        const rang = gains(save.hero, META.heroLevel(save, save.hero).level).rank;
-        const txt = el('span');
-        txt.append(el('b', null, put(`${tr(HEROES[save.hero].name)} · ${tr(tret.name)}${['', ' II', ' III', ' IV'][rang]}`)), ` ${tr(tret.hint)}`);
-        qui.append(iconEl(tret.icon, 22), txt);
-        card.append(qui);
-        // El receptari de fusions
-        const llibre = el('button', 'tret-eixam llibre');
-        llibre.type = 'button';
-        llibre.dataset.va = 'receptari';
-        llibre.append(iconEl('llibre', 22), el('span', null, T('Receptari: {n} de {total} fusions', { n: descobertes(save), total: Object.keys(RECEPTES).length })), el('b', 'fletxa', '›'));
-        llibre.addEventListener('click', () => {
-          A.play('tap');
-          receptari({ save, onMarca: () => c.o.onChange('recepta', save.crida), onClose: () => hubRefresh() });
-        });
-        card.append(llibre);
-        // En el primer grau, què hi ha a la nit i com s'obre la següent (fent-hi de dia); en els altres, què canvia
-        const tancada = ORDRE.find((id) => NITS[id].obre === nit && !META.nightOpen(save, id) && !NITS[id].aviat);
-        const info = META.gradeInfo(grau);
-        const say = grau ? `${tr(info.rule)} ${T('Fins a +{n} % de vida, i +{m} % d’espurnes i vidres.', { n: info.hp, m: info.sparks })}` : `${tr(NITS[nit].desc)}${tancada ? ` ${T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[tancada].name) })}` : ''}`;
-        row.append(el('div', `desc avisnivell n${grau}`, put(say)));
-      }
       if (d.well) row.append(from(false, T('Tram {n}', { n: 1 }), true), from(true, T('Tram {n}', { n: Math.max(2, save.rec.pou || 0) }), save.rec.pou > 1));
       if (!d.at) {
         const tabs = el('div', 'nivells');
@@ -237,8 +155,92 @@ function places(c, mode) {
     }
     list.append(card);
   });
-  c.mid.append(mode ? head('Modes', 'Altres maneres de jugar, amb el seu rècord.') : head('Mapes', 'Tria on vas i amb quina dificultat.'), list);
+  c.mid.append(mode ? head('Modes', 'Altres maneres de jugar a rebots, amb el seu rècord.') : head('Mapes', 'Tria on vas i amb quina dificultat.'), list);
   return list;
+}
+
+// ---------- Les nits de l'Eixam ----------
+
+// Una targeta per nit, com els mapes: el lloc, els quatre graus, el rècord i com s'obre la següent
+export function nits(c) {
+  const { save } = c.o;
+  const i = DUNGEONS.findIndex((d) => d.swarm);
+  const list = el('div', 'rotlle mapes de-nits');
+  for (const id of ORDRE) {
+    const open = META.nightOpen(save, id);
+    const picked = META.nightOf(save) === id;
+    const grau = picked ? META.gradeOf(save) : 0;
+    const won = META.nightWon(save, id);
+    const rec = META.nightRec(save, id, grau);
+    const tria = (n = null) => {
+      META.setDungeon(save, i);
+      META.setNight(save, id);
+      if (n !== null) META.setGrade(save, n);
+      c.o.onChange('dungeon', i);
+    };
+    const card = el('div', `carta mapa nit${picked ? ' triat' : ''}${open ? '' : ' tancat'}`);
+    card.dataset.id = id;
+    frame(card, { fill: grau > 1 ? '#1d1719' : '#1c1b21', inner: picked ? LEVEL_LINE[grau] : RAR_LINE[0], seed: 71 + (hash(id) % 60) });
+    const art = el('canvas', 'vista');
+    paintNight(art, id, !open);
+    const tx = el('div', 'tx');
+    tx.append(el('div', 'nom', NITS[id].name), el('div', 'desc', open ? NITS[id].desc : NITS[id].aviat ? 'Encara s’està fent.' : 'Tancada. Arriba a l’alba de la nit anterior per obrir-la.'));
+    if (rec.fanals) tx.append(el('div', 'record', rec.alba ? T('Rècord: s’ha fet de dia en {t}', { t: `${Math.floor(rec.alba / 60)}:${String(rec.alba % 60).padStart(2, '0')}` }) : T('Rècord: {n} fanals de {total}', { n: rec.fanals, total: FANALS })));
+    card.append(art, tx);
+    if (open) {
+      // Els graus: cada un s'obre fent-s'hi de dia en l'anterior
+      const graus = el('div', 'nivells graus');
+      GRAUS.forEach((g, n) => {
+        const on = picked && grau === n;
+        const b = el('button', `nivel n${n}${on ? ' actiu' : ''}`);
+        b.type = 'button';
+        b.dataset.grau = String(n);
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('aria-label', tr(g.name));
+        if (won < n) b.append(iconEl('lock', 13));
+        b.append(el('span', null, g.name));
+        if (won > n) b.append(iconEl('check', 12));
+        b.disabled = won < n;
+        b.addEventListener('click', () => {
+          A.play('tab');
+          tria(n);
+          hubRefresh();
+        });
+        graus.append(b);
+      });
+      card.append(graus);
+      // En el primer grau, com s'obre la nit següent; en els altres, què canvia
+      const seguent = ORDRE.find((x) => NITS[x].obre === id && !META.nightOpen(save, x) && !NITS[x].aviat);
+      const info = META.gradeInfo(grau);
+      const say = grau
+        ? `${tr(info.rule)} ${T('Fins a +{n} % de vida, i +{m} % d’espurnes i vidres.', { n: info.hp, m: info.sparks })}`
+        : seguent
+          ? T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[seguent].name) })
+          : won > 0 ? 'Vençuda. Prova-la en un grau més alt.' : 'El primer cop que s’hi fa de dia, un cofre d’or.';
+      const row = el('div', 'peu');
+      row.append(el('div', `desc avisnivell n${grau}`, put(say)), button('Entra', () => {
+        if (!picked) tria();
+        c.start();
+      }, 'entra'));
+      card.append(row);
+    }
+    list.append(card);
+  }
+  // Amb qui s'hi entra i què hi sap fer, en una ratlla
+  const tret = TRETS[save.hero];
+  const qui = el('div', 'tret-eixam');
+  const rang = gains(save.hero, META.heroLevel(save, save.hero).level).rank;
+  const txt = el('span');
+  txt.append(el('b', null, put(`${tr(HEROES[save.hero].name)} · ${tr(tret.name)}${['', ' II', ' III', ' IV'][rang]}`)), ` ${tr(tret.hint)}`);
+  qui.append(iconEl(tret.icon, 22), txt);
+  c.mid.append(head('Nits', 'Cada nit té els seus enemics i el seu cap final.'), qui, list);
+  return list;
+}
+
+// El receptari de fusions, que s'obre des dels costats del botó de jugar
+export function llibre(c) {
+  const { save } = c.o;
+  receptari({ save, onMarca: () => c.o.onChange('recepta', save.crida), onClose: () => hubRefresh() });
 }
 
 // ---------- Cofres ----------

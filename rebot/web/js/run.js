@@ -448,7 +448,8 @@ export function nextDoors(run) {
   if (next >= (stage(run) === 0 ? 4 : 2)) fight.push(['maleida', 1]);
   // L'altar és un combat amb premi a canvi de vida: no surt si no n'hi ha per deixar-hi, ni dos de seguits
   if (next >= 2 && run.hp > RULES.altar[0].cost && run.kind !== 'altar') fight.push(['altar', 1.2]);
-  const other = [['cofre', 2.2], ['botiga', run.gold >= 28 ? 1.8 : 0.3], ['font', run.hp < maxHpOf(run) - 1 ? 1.2 : 0.1]].filter((t) => t[0] !== run.last);
+  // La botiga no s'ofereix fins que hi ha or per pagar-hi alguna cosa
+  const other = [['cofre', 2.2], ['botiga', run.gold >= 28 ? 1.8 : 0], ['font', run.hp < maxHpOf(run) - 1 ? 1.2 : 0.1]].filter((t) => t[1] && t[0] !== run.last);
   const out = [pick(run, fight)];
   const n = rrand(run) < 0.55 ? 3 : 2;
   for (let tries = 0; out.length < n && tries < 24; tries++) {

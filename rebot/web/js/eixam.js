@@ -57,10 +57,11 @@ const HN = 2048;
 // rank: el rang del seu tret (TRETS), del 0 al 3. gold: monedes amb què surt. discount: part que li rebaixen el canvi de targetes.
 // luck: com li surten de sovint els artefactes que lliguen amb el que porta. gift: talismans que porta de casa.
 // grau: com de dura és la nit (GRAUS)
+// calma: segons que la nit s'espera, si l'heroi no es mou, abans d'enviar ningú (la primera nit de totes)
 // oberts: els artefactes tancats que ja s'han obert. crida: la recepta marcada al receptari; les seves dues parts surten més sovint
-export function create({ seed = 1, nit = 'cementiri', grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, view = [125, 262], first = INICI[hero] } = {}) {
+export function create({ seed = 1, nit = 'cementiri', grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, calma = 0, view = [125, 262], first = INICI[hero] } = {}) {
   const s = {
-    seed, nit, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), rnd: rng(seed), t: 0, phase: 'joc', view, power, power0: power, pace: speed * TRETS[hero].pas, revives,
+    seed, nit, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), rnd: rng(seed), t: 0, calma, phase: 'joc', view, power, power0: power, pace: speed * TRETS[hero].pas, revives,
     tret: tretNou(rank), rebaixa: clamp(discount, 0, 0.5), sort: luck, oberts: [...oberts], crida: RECEPTES[crida] ? crida : null, foses: 0, // foses: fusions fetes aquesta nit
     hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, r: 5.6, inv: 0, walk: false, snare: 0 },
     path: [[0, 0]], load: 0, whip: null, spin: 0, sense: 1,
@@ -88,6 +89,7 @@ export function create({ seed = 1, nit = 'cementiri', grau = 0, hero = 'fanaler'
   stats(s);
   lampAt(s, 118, -Math.PI / 2 + (s.rnd() - 0.5) * 1.2, 'cofre');
   entorn(s, true);
+  if (calma > 0) return s;
   // Ja n'hi ha uns quants a la vora, perquè la nit comenci de seguida
   const a0 = s.rnd() * TAU;
   for (let i = 0; i < 5; i++) spawn(s, NITS[nit].primers, Math.cos(a0 + i * 1.26) * (92 + 9 * i), Math.sin(a0 + i * 1.26) * (112 + 9 * i));
@@ -3108,6 +3110,16 @@ export function repren(text, view = [125, 262]) {
 
 export function step(s, inp, dt = DT) {
   if (s.phase === 'mort' || s.phase === 'fi') return;
+  if (s.calma > 0) {
+    // El rellotge no corre ni ve ningú fins que l'heroi arrenca a caminar
+    index(s);
+    walk(s, inp, dt);
+    follow(s, dt);
+    acts(s, dt);
+    s.calma = s.hero.walk ? 0 : Math.max(0, s.calma - dt);
+    if (!s.calma) s.clock.spawn = 5;
+    return;
+  }
   s.t += dt;
   if (s.phase === 'alba' && (s.clock.win -= dt) <= 0) {
     s.phase = 'fi';

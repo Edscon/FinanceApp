@@ -37,6 +37,8 @@ export function inicia(o) {
   // «rang=2» prova el tret de l'heroi amb aquest rang, sense haver-lo de pujar de nivell
   const rang = o.prova && o.prova.get('rang');
   const de = alEixam(id, META.heroLevel(save, id).level, META.metaOf(save));
+  // La primera nit de totes s'espera que es llegeixi què s'ha de fer (primera=si, per provar-ho)
+  const primera = o.prova ? o.prova.get('primera') === 'si' : !save.stats.nits;
   const s = o.nit || X.create({
     seed: o.seed ?? Math.floor(RND() * 1e9),
     nit: NITS[o.quina] ? o.quina : 'cementiri',
@@ -45,12 +47,13 @@ export function inicia(o) {
     rank: rang ? +rang : de.rank,
     oberts: o.prova && o.prova.get('oberts') === 'tots' ? PROESA.TANCATS : PROESA.oberts(save),
     crida: save.crida,
+    calma: primera ? 14 : 0,
   });
   E = {
     v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
     xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [], tretT: 0,
     avis: null, cua: [], pista: '', enemic: null, assenyalat: 0, desar: false, fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
-    ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, flor: {} },
+    ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, flor: {} }, gest: false,
     tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
     forts: [],
     lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
@@ -65,10 +68,10 @@ export function inicia(o) {
     E.cam.y = s.hero.y;
     E.capHp = s.boss ? s.boss.hp / s.boss.maxHp : 1;
   } else {
-    avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: 2.6, y: 0.3 });
-    // I el tret de l'heroi amb què s'hi entra, en una frase
+    avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: primera ? 4 : 2.6, y: 0.3 });
+    // I el tret de l'heroi amb què s'hi entra, en una frase (la primera nit, amb l'objectiu i el gest ja n'hi ha prou)
     const d = TRETS[id];
-    avisa({ text: put(`${tr(d.name)}${['', ' II', ' III', ' IV'][s.tret.rang]}`), sub: d.hint, icones: [d.icon], color: '#ffd98a', dur: 3, y: 0.3 });
+    if (!primera) avisa({ segueix: true, text: put(`${tr(d.name)}${['', ' II', ' III', ' IV'][s.tret.rang]}`), sub: d.hint, icones: [d.icon], color: '#ffd98a', dur: 3, y: 0.3 });
   }
   window.addEventListener('keydown', tecla);
   window.addEventListener('keyup', tecla);
@@ -251,11 +254,12 @@ function entrada() {
 // ---------- El que passa, en imatge i so ----------
 
 const avisa = (a) => {
-  // Els avisos es posen a la cua; si se n'acumulen, els vells passen de pressa: el darrer sempre és el que corre
+  // Els avisos es posen a la cua; si se n'acumulen, els vells passen de pressa: el darrer sempre és el que corre.
+  // `segueix`: aquest s'espera que els altres s'hagin llegit
   const b = { t: 0, dur: 1.7, ...a };
   if (!E.avis) E.avis = b;
   else {
-    for (const v of [E.avis, ...E.cua]) v.dur = Math.min(v.dur, v.t + 0.6);
+    if (!a.segueix) for (const v of [E.avis, ...E.cua]) v.dur = Math.min(v.dur, v.t + 0.6);
     E.cua.push(b);
   }
 };
@@ -857,7 +861,7 @@ function panells() {
       s.fondre = false;
     }
     if (!s.fondre) avisa({ text: T('Fanal {n} de {total}', { n: s.lit, total: FANALS }), sub: premi.text, icones: premi.icones, color: '#ffcf8a', dur: 2.2 });
-    if (s.lit >= FANALS) avisa({ text: NITS[s.nit].ve, dur: 1.8, color: '#ffb48a' });
+    if (s.lit >= FANALS) avisa({ text: NITS[s.nit].ve, dur: 1.8, color: '#ffb48a', segueix: true });
     guarda();
   }
   if (s.fondre) {
@@ -946,7 +950,7 @@ function pistaEnemic() {
 function primeres() {
   const { s, apres } = E;
   if (s.hero.walk) apres.camina += 1 / 60;
-  if (apres.camina < 0.6) return s.t > 0.6 ? 'Arrossega el dit per caminar' : '';
+  if (apres.camina < 0.6) return E.time > 0.6 ? 'Arrossega el dit per caminar' : '';
   if (apres.fuets < 1) return s.load > 0.7 ? 'Ara deixa anar el dit:\nels artefactes s’enrosquen i piquen fort' : '';
   if (s.level < 2 && s.gems.length > 1) return 'Recull les cuques de llum:\namb prou llum puges de nivell';
   const l = s.lamps.find((o) => !o.lit && o.near);
@@ -989,6 +993,7 @@ function anima(dt) {
   E.obert = UI.isOpen(); // amb un panell obert, els avisos s'esperen
   if (E.avis && !E.obert && (E.avis.t += dt) > E.avis.dur) E.avis = E.cua.shift() || null;
   E.pista = E.obert ? '' : pista();
+  E.gest = !E.save.stats.nits && !!E.pista && E.apres.camina < 0.25 && !E.joy;
 }
 
 // Un fotograma. `cec`: les proves llargues avancen sense dibuixar

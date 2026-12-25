@@ -14,7 +14,9 @@ const outDir = process.env.REBOT_OUT || path.join(__dirname, '..', 'seguiment', 
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
   // Els recorreguts donen el tutorial per fet, tret dels que el demanen (?tutorial=si)
-  const full = /(^|&)tutorial=/.test(query) ? query : `${query}${query ? '&' : ''}tutorial=no`;
+  let full = /(^|&)tutorial=/.test(query) ? query : `${query}${query ? '&' : ''}tutorial=no`;
+  // I surten del mode de rebots, tret dels que demanen el principal (?principal=si)
+  if (!/(^|&)principal=/.test(query)) full += '&principal=rebots';
   await page.goto(base + 'index.html?' + full);
   await page.waitForFunction(() => window.rebot && (window.rebot.g.s || window.rebot.EIXAM.estat()), null, { timeout: 15000 }).catch(() => errors.push('el joc no ha arrencat'));
   const shot = async (name, opts = {}) => {
