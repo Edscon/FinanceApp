@@ -407,6 +407,35 @@ export function createEngine(ctx) {
       noise(t, { type: 'bandpass', f: 1400, f1: 500, q: 1, dur: 0.2, vol: 0.25, send: 0.3 });
       bell(t, note(7), 0.08, 0.5);
     },
+    // Els artefactes que s'obren jugant: les abelles, l'òliba que es llança, el glaç que esclata, la glaçada i el rellotge que s'atura
+    brunzit: (t) => {
+      tone(t, { type: 'sawtooth', f: 196, f1: 232, dur: 0.2, vol: 0.03, a: 0.05 });
+      tone(t + 0.02, { type: 'sawtooth', f: 203, f1: 188, dur: 0.24, vol: 0.026, a: 0.05 });
+    },
+    oliba: (t) => {
+      noise(t, { type: 'bandpass', f: 2700, f1: 1500, q: 3, dur: 0.26, vol: 0.15, a: 0.03, send: 0.5 });
+      tone(t, { type: 'sawtooth', f: 1480, f1: 980, dur: 0.24, vol: 0.016, a: 0.03, send: 0.5 });
+      noise(t + 0.14, { type: 'bandpass', f: 500, f1: 1500, q: 1, dur: 0.18, vol: 0.26 });
+    },
+    urpes: (t) => {
+      noise(t, { type: 'bandpass', f: 2100, f1: 900, q: 1.6, dur: 0.08, vol: 0.28 });
+      tone(t, { f: 190, f1: 70, dur: 0.12, vol: 0.3 });
+    },
+    glac: (t) => {
+      noise(t, { type: 'highpass', f: 4800, dur: 0.07, vol: 0.14, send: 0.3 });
+      for (let i = 0; i < 3; i++) tone(t + i * 0.022, { f: 2350 + ((i * 787) % 1200), dur: 0.09 - i * 0.015, vol: 0.05, a: 0.002, send: 0.4 });
+    },
+    glacada: (t) => {
+      noise(t, { type: 'highpass', f: 6400, f1: 2600, dur: 0.6, vol: 0.12, a: 0.06, send: 0.5 });
+      [2637, 2093, 1760, 1318.5].forEach((f, i) => bell(t + 0.05 + i * 0.07, f, 0.045, 0.9));
+      tone(t, { f: 140, f1: 60, dur: 0.4, vol: 0.2 });
+    },
+    atura: (t) => {
+      // tic, tac… cada cop més a poc a poc, i prou
+      [0, 0.1, 0.23, 0.4].forEach((d, i) => noise(t + d, { type: 'bandpass', f: i % 2 ? 2500 : 3300, q: 9, dur: 0.03, vol: 0.34, send: 0.3 }));
+      bell(t + 0.42, 392, 0.13, 1.2);
+      tone(t + 0.42, { f: 98, dur: 0.6, vol: 0.2 });
+    },
     zap: (t) => {
       noise(t, { type: 'highpass', f: 4000, dur: 0.05, vol: 0.22 });
       tone(t, { type: 'square', f: 1800, f1: 900, dur: 0.05, vol: 0.05 });
@@ -481,6 +510,13 @@ export function createEngine(ctx) {
       bell(t + 0.2, note(7), 0.08, 1.1);
     },
     exit: (t) => noise(t, { type: 'bandpass', f: 1800, f1: 300, q: 0.8, dur: 0.3, vol: 0.4 }),
+    // El mercader: la campaneta que porta penjada i quatre monedes
+    mercat: (t) => {
+      bell(t, 1174.7, 0.09, 0.9);
+      bell(t + 0.13, 1568, 0.08, 1.1);
+      bell(t + 0.3, 1174.7, 0.05, 0.8);
+      SFX.coin(t + 0.42);
+    },
     relic: (t) => chime(t, [1, 1.25, 1.5, 2].map((k) => key.root * 4 * k * (key.root < 100 ? 2 : 1)), 0.085, 0.075),
     revive: (t) => {
       tone(t, { f: 300, f1: 1200, dur: 0.5, vol: 0.12, a: 0.05, send: 0.5 });

@@ -4,7 +4,9 @@ import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
-import { FANALS, NITS, ORDRE, GRAUS, TRETS } from './eixam-dades.js';
+import { FANALS, NITS, ORDRE, GRAUS, TRETS, RECEPTES, ARTEFACTES } from './eixam-dades.js';
+import { descobertes } from './proeses.js';
+import { receptari } from './eixam-panells.js';
 import { HEROES } from './data.js';
 import { gains } from './herois.js';
 import { T, tr, num, put } from './i18n.js';
@@ -23,6 +25,13 @@ export function prizeEl(p, size = 18) {
   const box = el('span', `premi ${p.vidres ? 'de-vidres' : p.sparks ? 'de-espurnes' : 'de-cofre'}`);
   if (p.cofre) box.append(spriteEl(`cofre_${p.cofre}`, size * 1.7));
   else box.append(el('b', null, `+${p.vidres || p.sparks}`), iconEl(p.vidres ? 'vidres' : 'spark', size));
+  return box;
+}
+// El premi d'una proesa de l'Eixam: l'artefacte que obre, un cofre o vidres
+export function featPrize(p, size = 18) {
+  if (!p.obre) return prizeEl(p, size);
+  const box = el('span', 'premi de-artefacte');
+  box.append(iconEl(p.obre, size * 1.7));
   return box;
 }
 const prizeSound = (p) => A.play(p.cofre ? 'pick' : 'buy');
@@ -190,6 +199,16 @@ function places(c, mode) {
         txt.append(el('b', null, put(`${tr(HEROES[save.hero].name)} · ${tr(tret.name)}${['', ' II', ' III', ' IV'][rang]}`)), ` ${tr(tret.hint)}`);
         qui.append(iconEl(tret.icon, 22), txt);
         card.append(qui);
+        // El receptari de fusions
+        const llibre = el('button', 'tret-eixam llibre');
+        llibre.type = 'button';
+        llibre.dataset.va = 'receptari';
+        llibre.append(iconEl('llibre', 22), el('span', null, T('Receptari: {n} de {total} fusions', { n: descobertes(save), total: Object.keys(RECEPTES).length })), el('b', 'fletxa', '›'));
+        llibre.addEventListener('click', () => {
+          A.play('tap');
+          receptari({ save, onMarca: () => c.o.onChange('recepta', save.crida), onClose: () => hubRefresh() });
+        });
+        card.append(llibre);
         // En el primer grau, què hi ha a la nit i com s'obre la següent (fent-hi de dia); en els altres, què canvia
         const tancada = ORDRE.find((id) => NITS[id].obre === nit && !META.nightOpen(save, id) && !NITS[id].aviat);
         const info = META.gradeInfo(grau);
@@ -311,8 +330,32 @@ export function missionsPanel(c) {
   const last = missionCard('totes', 'Totes les missions d’avui', full, () => COFRES.claimAll(save), c);
   last.classList.add('totes');
   list.append(last);
+  // Les proeses de l'Eixam: d'un sol cop, i es cobren soles
+  const noves = save.proeses.noves.splice(0);
+  if (noves.length) c.o.onChange('proeses', noves);
+  const sec = el('div', 'seccio');
+  sec.append(el('h3', null, 'Proeses de l’Eixam'), el('p', 'sub', 'Es fan un sol cop. Sis obren un artefacte nou.'));
+  list.append(sec);
+  for (const p of META.feats(save)) list.append(featCard(p, noves.includes(p.id)));
   c.mid.append(head('Missions', 'Cada dia n’hi ha quatre de noves.'), list);
   return list;
+}
+
+function featCard(p, nova) {
+  const card = el('div', `carta fitxa fita missio proesa${p.feta ? ' cobrada' : ''}${nova ? ' nova' : ''}`);
+  card.dataset.id = p.id;
+  frame(card, { fill: '#201f26', inner: nova ? '#c9963a' : RAR_LINE[0], seed: hash(p.id) });
+  const ic = el('div', 'ic');
+  ic.append(iconEl(p.icon, 30));
+  const tx = el('div', 'tx');
+  tx.append(el('div', 'nom', T(p.desc, { n: num(p.goal), cops: p.cops })));
+  if (p.obre) tx.append(el('div', 'obre', T(p.feta ? 'Ha obert: {x}' : 'Obre: {x}', { x: tr(ARTEFACTES[p.obre].name) })));
+  if (!p.feta) tx.append(progressRow(p));
+  const side = el('div', 'costat');
+  side.append(featPrize(p, 20));
+  if (p.feta) side.append(iconEl('check', 20));
+  card.append(ic, tx, side);
+  return card;
 }
 
 function missionCard(id, text, m, claim, c) {

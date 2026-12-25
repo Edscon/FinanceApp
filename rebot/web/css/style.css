@@ -1077,7 +1077,40 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .fila.vidres b { color: #ff9be4; font-size: calc(var(--u) * 24); }
 .fila.cofres b { display: flex; gap: calc(var(--u) * 2); }
 
+/* Proeses de l'Eixam, sota les missions del dia */
+.rotlle .seccio { margin: calc(var(--u) * 14) calc(var(--u) * 4) calc(var(--u) * 2); }
+.rotlle .seccio h3, .rotlle h3.seccio { margin-bottom: 0; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21); line-height: 1.1; color: var(--text); }
+.rotlle .seccio .sub { margin: calc(var(--u) * 2) 0 0; text-align: left; font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: var(--apagat); }
+.carta.proesa .ic { flex: none; width: calc(var(--u) * 32); display: flex; justify-content: center; }
+.carta.proesa .obre { margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: #ffd98a; }
+.carta.proesa.cobrada .ic, .carta.proesa.cobrada .tx { opacity: 0.6; }
+.carta.proesa .costat { flex-direction: row; align-items: center; gap: calc(var(--u) * 4); }
+.avenc.proeses .fila { align-items: center; gap: calc(var(--u) * 10); padding: calc(var(--u) * 2) 0; }
+.avenc.proeses .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 1); text-align: left; }
+.avenc.proeses .fila .tx b { font-size: calc(var(--u) * 14 * var(--t, 1)); color: #ffd98a; }
+.avenc.proeses .fila .tx span { font-size: calc(var(--u) * 12.5 * var(--t, 1)); }
+
 /* ---------- L'Eixam ---------- */
+
+.vel.fosc.ple { background: rgba(6, 5, 9, 0.96); }
+/* El receptari: les fusions que falten per descobrir són una ombra */
+.carta .tret-eixam.llibre { width: 100%; padding: calc(var(--u) * 7) calc(var(--u) * 8); border: 0; border-radius: calc(var(--u) * 7); background: #26242c; font-family: inherit; text-align: left; color: var(--text); cursor: pointer; }
+.carta .tret-eixam.llibre span { flex: 1; }
+.fila .amb-icona { display: flex; align-items: center; gap: calc(var(--u) * 7); }
+.receptari .rotlle, .eixam-llista .rotlle {
+  padding-bottom: calc(var(--u) * 18);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--u) * 20), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--u) * 20), transparent);
+}
+.receptari .carta.eix { min-height: calc(var(--u) * 78); width: 100%; text-align: left; }
+.receptari .carta.eix.tancada, .receptari div.carta.eix { cursor: default; }
+.receptari .oculta .ic .icona { filter: brightness(0) invert(0.24); }
+.receptari .oculta .nom { color: var(--apagat); }
+.receptari .parts { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 5); }
+.receptari .parts > span { display: flex; align-items: center; gap: calc(var(--u) * 4); }
+.receptari .parts i { font-style: normal; }
+.receptari .parts .tancat { opacity: 0.6; }
+.receptari .marcada .rar, .receptari .com { color: #ffd98a; }
 
 /* Els panells s'obren a mitja nit: el camp es continua veient a sota */
 .vel.rapid { background: rgba(6, 5, 9, 0.66); transition-duration: 0.1s; }
@@ -1113,6 +1146,22 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .carta.resultat .dins { display: flex; align-items: center; gap: calc(var(--u) * 12); width: 100%; min-height: calc(var(--u) * 66); }
 .carta.resultat .rar { color: #ff9a5c; }
 .boto.no-pot { opacity: 0.4; pointer-events: none; }
+/* El mercader */
+.vel.rapid.mercat { background: rgba(6, 5, 9, 0.88); }
+.cap-mercat { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 14); }
+.cap-mercat .titol, .cap-mercat .sub { margin: 0; text-align: left; }
+.cap-mercat .sub { display: flex; align-items: center; gap: calc(var(--u) * 5); }
+.taula-mercat { display: flex; flex-direction: column; gap: calc(var(--u) * 9); }
+.taula-mercat .carta.eix { width: 100%; min-height: calc(var(--u) * 82); padding-right: calc(var(--u) * 12); }
+.taula-mercat .carta.eix .rar { padding-right: 0; }
+.taula-mercat .carta.eix > .punts-nivell { top: calc(var(--u) * 14); right: calc(var(--u) * 16); }
+.taula-mercat .carta .tx { flex: 1; min-width: 0; }
+.taula-mercat .motiu { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: #ff9a8a; }
+.motxilla-eix.venda .lloc { padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.motxilla-eix.venda .lloc.fix { opacity: 0.45; cursor: default; }
+.motxilla-eix.venda .lloc.triat { box-shadow: inset 0 0 0 calc(var(--u) * 2.2) #ff9ad8, 0 0 calc(var(--u) * 12) rgba(255, 154, 216, 0.35); }
+.peu-mercat { display: flex; align-items: center; justify-content: center; min-height: calc(var(--u) * 38); font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); }
+.eixam-mercat > .boto { margin-top: 0; }
 /* Canviar les targetes per unes altres */
 .boto.canvi { display: flex; align-items: center; gap: calc(var(--u) * 10); margin: 0; padding: calc(var(--u) * 7) calc(var(--u) * 16) calc(var(--u) * 9); font-size: calc(var(--u) * 17); }
 .peu-tria { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); }

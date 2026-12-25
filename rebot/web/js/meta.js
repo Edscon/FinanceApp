@@ -5,6 +5,7 @@ import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
 import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
+import * as PROESA from './proeses.js';
 import { NITS, FANALS, FOES, GRAUS, MAX_GRAU } from './eixam-dades.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
@@ -30,8 +31,10 @@ export function newSave() {
   // vidres: la moneda per pujar els herois; lvl: el nivell de cada un (si no hi és, l'1)
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
+  // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vist l'alba; noves: per ensenyar);
+  // receptes: fusions descobertes i quantes vegades s'ha fet cada una; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, nit: 'cementiri', grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, nit: 'cementiri', grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -99,6 +102,7 @@ export function normalize(raw) {
       (G[id] = G[id] || {})[g] = o;
     }
   }
+  PROESA.normalizeFeats(s, raw, HEROES);
   s.nit = setNight(s, raw.nit) ? raw.nit : 'cementiri';
   s.grau = setGrade(s, raw.grau) ? raw.grau : 0;
   for (const id in raw.pistes || {}) if (FOES[id] && FOES[id].pista && raw.pistes[id]) s.pistes[id] = 1; // enemics de l'Eixam dels quals ja s'ha ensenyat la pista
@@ -297,6 +301,15 @@ export function gradeInfo(n) {
 // Tanca una nit de l'Eixam. n: { nit, grau, won, t, kills, lit, gold, elits }. Retorna { sparks, vidres, chests, record, obre, puja }
 // Un cofre de fusta per cada tres fanals i, si es fa de dia, un de ferro (d'or el primer cop que s'hi fa en aquella nit i aquell grau).
 // obre: la nit que s'acaba d'obrir, si n'hi ha. puja: el grau que s'acaba d'obrir en aquesta nit (0 si cap).
+// Les proeses de l'Eixam, amb el que es porta fet de cada una
+export const feats = (save) => PROESA.llista(save, (nit, grau) => nightRec(save, nit, grau));
+// Dona per fetes les que ja ho són, també les que es van guanyar abans que hi hagués proeses. Retorna quines
+export function settleFeats(save) {
+  const noves = PROESA.cobra(save, (nit, grau) => nightRec(save, nit, grau));
+  save.proeses.noves.push(...noves);
+  return noves;
+}
+
 export function bankSwarm(save, n) {
   const st = save.stats;
   const nit = NITS[n.nit] ? n.nit : 'cementiri';
@@ -311,7 +324,7 @@ export function bankSwarm(save, n) {
   save.sparks += sparks;
   save.vidres += vidres;
   for (const id of chests) COFRES.addChest(save, id);
-  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0 });
+  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0, fusions: n.foses, compres: n.compres, nivell: n.level });
   const fanals = Math.max(abans.fanals, n.lit);
   const alba = n.won ? Math.min(abans.alba || Infinity, Math.max(1, Math.floor(n.t))) : abans.alba;
   if (fanals || alba) {
@@ -330,7 +343,9 @@ export function bankSwarm(save, n) {
   if (n.won) st.albes++;
   const obre = n.won && !abans.alba && !grau ? Object.keys(NITS).find((id) => NITS[id].obre === nit && !NITS[id].aviat) || null : null;
   const ara = nightWon(save, nit);
-  return { sparks, vidres, chests, record, obre, puja: ara > guanyats && ara <= MAX_GRAU ? ara : 0 };
+  PROESA.apunta(save, n);
+  const proeses = settleFeats(save);
+  return { sparks, vidres, chests, record, obre, puja: ara > guanyats && ara <= MAX_GRAU ? ara : 0, proeses };
 }
 
 // Tanca una partida: suma les espurnes, els vidres i els cofres, i actualitza missions i estadístiques.

@@ -1,9 +1,10 @@
 // eixam-panells.js — L'Eixam: els panells. Triar un artefacte en pujar de nivell, fondre'n dos a la llum d'un fanal i mirar
 // el que portes. Els marcs, els botons i les targetes són els de tot el joc (ui.js).
-import { el, frame, iconEl, button, show, close, hash } from './ui.js';
+import { el, frame, iconEl, spriteEl, button, show, close, hash } from './ui.js';
 import * as A from './audio.js';
 import { T, tr, put } from './i18n.js';
-import { ARTEFACTES, RECEPTES, PARELLA, JUNTS, EXTRES } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PARELLA, JUNTS, EXTRES, PROESES, MERCAT } from './eixam-dades.js';
+import * as PROESA from './proeses.js';
 import { MAX_LVL, SLOTS, isMax, nameOf } from './eixam.js';
 
 const ROMA = ['', 'I', 'II', 'III'];
@@ -124,6 +125,119 @@ export function tria({ slots, level, ofertes, queden, onPick, or = 0, preu = 0, 
   });
 }
 
+// El mercader: tres coses per comprar i, a sota, el que portes, per si te'n vols vendre un i fer lloc.
+// s: la nit. X: les regles (vegeu eixam.js): pega, compra, valor i ven
+export function mercader({ s, X, onSurt }) {
+  const body = el('div', 'cos eixam-tria eixam-mercat');
+  const cap = el('div', 'cap-mercat');
+  const bossa = el('p', 'sub bossa');
+  const tx = el('div');
+  tx.append(el('h2', 'titol', 'Mercader'), bossa);
+  cap.append(spriteEl('mercader', 78), tx);
+  const taula = el('div', 'taula-mercat');
+  const teus = el('div', 'motxilla-eix venda');
+  const peu = el('div', 'peu-mercat');
+  let sel = null;
+  const armed = performance.now() + 260;
+  const pots = () => performance.now() >= armed;
+  const no = (c) => {
+    A.play('deny');
+    c.classList.remove('no');
+    void c.offsetWidth;
+    c.classList.add('no');
+  };
+  const pinta = () => {
+    bossa.textContent = '';
+    bossa.append(tr('Tens '), el('b', null, String(s.gold)), iconEl('coin', 17));
+    taula.textContent = '';
+    s.mercat.ara.gen.forEach((o, i) => {
+      const q = MERCAT.coses[o.k];
+      const per = X.pega(s, o);
+      const c = q ? cosa(q) : targeta(s.slots, { id: o.id, lvl: o.lvl }, i);
+      if (o.k === 'nou') {
+        // Qui no el porta no sap què fa: se'n diu tot, i el que guanya de venir ja pujat
+        const a = ARTEFACTES[o.id];
+        const mes = tr(a.up[o.lvl - 2]);
+        c.querySelector('.rar').textContent = tr(a.tal ? 'Talismà nou' : 'Artefacte nou');
+        c.querySelector('.desc').textContent = `${tr(a.desc)} ${T('Ja ve a nivell {n}: {x}', { n: ROMA[o.lvl], x: mes[0].toLowerCase() + mes.slice(1) })}`;
+      }
+      const tag = el('div', 'preu');
+      if (o.venut) tag.append(el('span', null, 'Venut'));
+      else tag.append(el('b', null, String(o.preu)), iconEl('coin', 17));
+      c.append(tag);
+      c.style.setProperty('--i', i);
+      c.dataset.k = o.k;
+      c.classList.toggle('venut', !!o.venut);
+      c.classList.toggle('car', !o.venut && !!per);
+      if (MOTIU[per]) c.querySelector('.tx').append(el('div', 'motiu', MOTIU[per]));
+      c.addEventListener('click', () => {
+        if (!pots() || o.venut) return;
+        if (!X.compra(s, o)) return no(c);
+        A.play('buy');
+        sel = null;
+        pinta();
+      });
+      taula.append(c);
+    });
+    teus.textContent = '';
+    s.slots.forEach((a) => {
+      const n = X.valor(s, a);
+      const b = el('button', `lloc${a.own || a.ids.length > 1 ? ' fos' : ''}${sel === a ? ' triat' : ''}${n ? '' : ' fix'}`);
+      b.type = 'button';
+      b.disabled = !n;
+      b.dataset.id = a.ids[0];
+      for (const id of a.ids) b.append(iconEl(id, a.ids.length > 1 ? 20 : 27));
+      if (!a.own && a.ids.length === 1) b.append(punts(a.lvl));
+      b.addEventListener('click', () => {
+        A.play('tab');
+        sel = sel === a ? null : a;
+        pinta();
+      });
+      teus.append(b);
+    });
+    peu.textContent = '';
+    if (sel) {
+      const n = X.valor(s, sel);
+      const b = button(T('Ven {x}', { x: tr(ARTEFACTES[sel.ids[0]].name) }), () => {
+        if (!pots() || !X.ven(s, sel)) return;
+        A.play('coin');
+        sel = null;
+        pinta();
+      }, 'fluix canvi ven');
+      const p = el('span', 'preu');
+      p.append(el('b', null, `+${n}`), iconEl('coin', 17));
+      b.append(p);
+      peu.append(b);
+    } else peu.append(el('span', null, 'Toca’n un per vendre’l i fer lloc'));
+  };
+  const surt = () => {
+    escolta(null);
+    close(true);
+    onSurt();
+  };
+  pinta();
+  body.append(cap, taula, teus, peu, button('Segueix', surt));
+  show(body, 'rapid mercat').back = surt;
+  escolta((e) => {
+    const i = ['1', '2', '3'].indexOf(e.key);
+    if (i >= 0 && taula.children[i]) taula.children[i].click();
+    else if (e.key === 'Enter' || e.key === 'Escape') surt();
+  });
+}
+const MOTIU = { lloc: 'No et queda lloc: ven-ne un.', vida: 'Ja tens tota la vida.', perdut: 'Ja no el portes.' };
+// Una cosa del mercader que no és cap artefacte
+function cosa(q) {
+  const c = el('button', 'carta eix');
+  c.type = 'button';
+  frame(c, { fill: '#201f26', inner: LINIA.nou, seed: hash(q.name) });
+  const ic = el('div', 'ic');
+  ic.append(iconEl(q.icon, 46));
+  const tx = el('div', 'tx');
+  tx.append(el('div', 'nom', q.name), el('div', 'desc', q.desc));
+  c.append(ic, tx);
+  return c;
+}
+
 // Un fanal encès: es poden fondre dos artefactes a nivell III. Primer es proposa la millor parella; se'n pot triar una altra.
 export function fornal({ slots, premi, parelles, onFuse, onSkip }) {
   const body = el('div', 'cos eixam-fornal');
@@ -196,6 +310,75 @@ export function fornal({ slots, premi, parelles, onFuse, onSkip }) {
   escolta((e) => {
     if (e.key === 'Enter') go.click();
   });
+}
+
+// El receptari: les fusions pròpies. Les que falten per descobrir ensenyen de què es fan, però no què en surt. Tocar-ne una la
+// marca: els seus dos artefactes surten més sovint (vegeu `possibles` a eixam.js). A sota, els artefactes que encara són tancats.
+export function receptari({ save, onMarca, onClose }) {
+  const body = el('div', 'cos llista receptari');
+  const list = el('div', 'rotlle');
+  const pinta = () => {
+    list.textContent = '';
+    for (const id in RECEPTES) {
+      const r = RECEPTES[id];
+      const vista = save.receptes[id] || 0;
+      const pot = PROESA.possible(save, id);
+      const on = save.crida === id;
+      const c = el(pot ? 'button' : 'div', `carta eix recepta${vista ? '' : ' oculta'}${on ? ' marcada' : ''}${pot ? '' : ' tancada'}`);
+      if (pot) {
+        c.type = 'button';
+        c.setAttribute('aria-pressed', String(on));
+      }
+      c.dataset.id = id;
+      frame(c, { fill: on ? '#2a2418' : '#201f26', inner: on ? '#c9963a' : vista ? LINIA.fos : LINIA.nou, seed: hash(id) });
+      const ic = el('div', 'ic');
+      ic.append(iconEl(id, 48));
+      const tx = el('div', 'tx');
+      tx.append(el('div', 'nom', vista ? r.name : 'Per descobrir'));
+      if (vista) tx.append(el('div', 'desc', r.desc));
+      const de = el('div', 'conj parts');
+      r.from.forEach((art, i) => {
+        if (i) de.append(el('i', null, '+'));
+        const tancat = !PROESA.obert(save, art);
+        const p = el('span', tancat ? 'tancat' : '');
+        p.append(iconEl(tancat ? 'lock' : art, 20), el('span', null, ARTEFACTES[art].name));
+        de.append(p);
+      });
+      tx.append(de);
+      if (on) tx.append(el('div', 'rar', 'Marcada: surt més sovint'));
+      c.append(ic, tx);
+      if (pot) c.addEventListener('click', () => {
+        PROESA.marca(save, id);
+        A.play('tab');
+        onMarca();
+        pinta();
+      });
+      list.append(c);
+    }
+    const falten = PROESA.TANCATS.filter((art) => !PROESA.obert(save, art));
+    if (falten.length) list.append(el('h3', 'seccio', 'Artefactes per obrir'));
+    for (const art of falten) {
+      const a = ARTEFACTES[art];
+      const p = PROESES[PROESA.quiObre(art)];
+      const c = el('div', 'carta eix recepta oculta per-obrir');
+      c.dataset.id = art;
+      frame(c, { fill: '#1b1a20', inner: LINIA.nou, seed: hash(art) });
+      const ic = el('div', 'ic');
+      ic.append(iconEl(art, 44));
+      const tx = el('div', 'tx');
+      tx.append(el('div', 'nom', a.name), el('div', 'desc', a.desc), el('div', 'conj com', T(p.desc, { n: p.n, cops: p.cops })));
+      c.append(ic, tx);
+      list.append(c);
+    }
+  };
+  pinta();
+  body.append(el('h2', 'titol', 'Receptari'), el('p', 'sub', T('{n} de {total} descobertes. Toca’n una per marcar-la: els seus dos artefactes sortiran més sovint.', { n: PROESA.descobertes(save), total: Object.keys(RECEPTES).length })), list);
+  const tanca = () => {
+    close();
+    onClose();
+  };
+  body.append(button('Torna', tanca));
+  show(body, 'fosc ple').back = tanca;
 }
 
 // El que portes, un per un (des de la pausa)

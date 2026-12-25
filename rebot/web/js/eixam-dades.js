@@ -4,6 +4,7 @@
 // Tots piquen pel sol fet de tocar; a més, cadascun fa una cosa. Les icones són les de les relíquies.
 // q: xifres per nivell (I, II i III). cd: segons entre atac i atac. r: radi. far: fins on arriba.
 // st: el que canvia de l'heroi (talismans), també per nivell.
+// tancat: no surt fins que s'obre amb una proesa (vegeu PROESES); la nit rep els que hi ha oberts a `oberts`.
 export const ARTEFACTES = {
   // --- Armes: ataquen soles ---
   orbes: { name: 'Orbes', desc: 'Dos orbes. Quan t’atures, giren al teu voltant i piquen qui toquen.', up: ['Tres orbes, més forts i més lluny.', 'Quatre orbes, més forts i més lluny.'], q: { n: [2, 3, 4], dmg: [11, 15, 21], r: [36, 42, 48] } },
@@ -19,6 +20,13 @@ export const ARTEFACTES = {
   cometa: { name: 'Cometa', desc: 'Cau del cel damunt d’un enemic i esclata.', up: ['Més sovint i amb més força.', 'Molt més sovint i amb més força.'], q: { cd: [2.3, 1.9, 1.5], dmg: [20, 32, 44], r: [20, 24, 29] } },
   ganivet: { name: 'Ganivet', desc: 'Es llança a l’enemic més proper.', up: ['Dos ganivets, cadascun a un enemic. En travessen un.', 'Quatre ganivets, cadascun a un enemic. En travessen dos.'], q: { cd: [0.85, 0.8, 0.75], dmg: [20, 24, 30], n: [1, 2, 4], pierce: [0, 1, 2] } },
   fantasma: { name: 'Fantasma', desc: 'Deixa anar un esperit que travessa els enemics.', up: ['Surt més sovint i pica més.', 'Surt molt més sovint i pica més.'], q: { cd: [2.6, 2.1, 1.6], dmg: [13, 20, 28] } },
+  // n: quantes abelles. cd: segons entre fiblada i fiblada de cada una
+  rusc: { name: 'Rusc', tancat: true, desc: 'Tres abelles s’enganxen als enemics i els piquen fins que cauen.', up: ['Cinc abelles, i piquen més fort.', 'Vuit abelles, i piquen encara més fort.'], q: { n: [3, 5, 8], dmg: [7, 9.5, 13], cd: 0.5 } },
+  oliba: { name: 'Òliba', tancat: true, desc: 'Vola amb tu i es llança sobre l’enemic més fort que veu.', up: ['Hi cau més sovint i amb més força.', 'Hi cau encara més sovint i amb molta més força.'], q: { cd: [3.2, 2.7, 2.2], dmg: [60, 98, 150], r: [13, 15, 18] } },
+  // r: fins on arriba el fum quan ha crescut del tot. dmg: el que crema per segon
+  encenser: { name: 'Encenser', tancat: true, desc: 'El fum t’envolta i crema qui hi entra. Com més camines, més creix.', up: ['El fum arriba més lluny i crema més.', 'El fum arriba molt lluny i crema més.'], q: { dmg: [14, 20, 28], r: [33, 40, 48] } },
+  // fred: segons que qui la rep camina a poc a poc. gel: segons que es queda glaçat
+  carambell: { name: 'Caramell de glaç', tancat: true, desc: 'Llança una punta de glaç que esclata: qui la rep camina a poc a poc.', up: ['Dues puntes, i més fortes.', 'Tres puntes, i qui les rep es queda glaçat un moment.'], q: { cd: [1.5, 1.35, 1.2], n: [1, 2, 3], dmg: [18, 23, 30], r: [17, 19, 22], fred: [1.3, 1.6, 1.9], gel: [0, 0, 0.9] } },
   // --- Talismans: et canvien a tu o a tots els altres ---
   molla: { name: 'Molla rovellada', tal: true, desc: 'Tots els artefactes ataquen un 12 % més de pressa.', up: ['Un 24 % més de pressa.', 'Un 36 % més de pressa.'], st: { cad: [0.12, 0.24, 0.36] } },
   guant: { name: 'Guant de ferro', tal: true, desc: 'Els artefactes piquen un 30 % més en tocar, i empenyen més.', up: ['Un 60 % més en tocar.', 'El doble en tocar.'], st: { touch: [0.3, 0.6, 1], knock: [0.4, 0.8, 1.2] } },
@@ -33,10 +41,14 @@ export const ARTEFACTES = {
   emboscada: { name: 'Emboscada', tal: true, desc: 'El primer cop a cada enemic fa un 50 % més de mal.', up: ['Un 90 % més.', 'Un 140 % més.'], st: { first: [0.5, 0.9, 1.4] } },
   botes: { name: 'Botes de pantà', tal: true, desc: 'Camines un 8 % més ràpid.', up: ['Un 16 % més ràpid.', 'Un 24 % més ràpid.'], st: { spd: [0.08, 0.16, 0.24] } },
   mussol: { name: 'Ull de mussol', tal: true, desc: 'Reculls les cuques de llum de més lluny.', up: ['Encara de més lluny.', 'De molt lluny.'], st: { mag: [0.6, 1.2, 2] } },
+  trevol: { name: 'Trèvol', tal: true, tancat: true, desc: 'Un 8 % dels cops fan el triple de mal.', up: ['Un 15 % dels cops.', 'Un 22 % dels cops.'], st: { crit: [0.08, 0.15, 0.22] } },
+  // Un talisman que també fa una cosa: cada `cd` segons atura `T` segons els que hi ha fins a `r`
+  rellotge: { name: 'Rellotge aturat', tal: true, tancat: true, desc: 'Cada 24 segons, els enemics del voltant s’aturen un moment.', up: ['Cada 20 segons, i més estona.', 'Cada 16 segons, i encara més estona.'], q: { cd: [24, 20, 16], T: [1.7, 2.1, 2.6], r: [95, 110, 128] } },
 };
 
 // Dos artefactes a nivell III es poden fondre en encendre un fanal. Qualsevol parella val: el nou fa el que feien tots dos,
-// un 50 % més fort (JUNTS). Aquestes dotze parelles, a més, tenen fusió pròpia: les mateixes receptes que al mode de rebots.
+// un 50 % més fort (JUNTS). Aquestes setze parelles, a més, tenen fusió pròpia: les dotze primeres són les mateixes receptes que al
+// mode de rebots, i les quatre últimes, les dels artefactes que s'obren jugant.
 export const JUNTS = 1.5;
 export const RECEPTES = {
   constellacio: { name: 'Constel·lació', from: ['orbes', 'espurna'], desc: 'Cinc orbes lligats amb llampecs: qui toca el fil, crema.', q: { n: 5, dmg: 76, fil: 170, r: 50 } },
@@ -51,6 +63,11 @@ export const RECEPTES = {
   pluja: { name: 'Pluja d’estels', from: ['esquitx', 'cometa'], desc: 'No paren de caure estels. Tot és un 50 % més ample.', q: { cd: 0.45, dmg: 60, r: 25 }, st: { area: 0.5 } },
   carnisser: { name: 'Carnisser', from: ['ganivet', 'ratxa'], desc: 'Vuit ganivets surten i tornen. Rematen qui queda a una tercera part de la vida.', q: { cd: 1.4, n: 8, dmg: 34, remata: 0.34 }, st: { heat: 0.7 } },
   ombra: { name: 'Ombra', from: ['fantasma', 'emboscada'], desc: 'La teva ombra caça sola, d’enemic en enemic.', q: { cd: 0.3, dmg: 112 }, st: { first: 1.4 } },
+  reina: { name: 'La Reina', from: ['rusc', 'trevol'], desc: 'Deu abelles més fortes. De cada enemic que maten en neix una altra, fins a vint.', q: { n: 10, max: 20, dmg: 16, cd: 0.45 }, st: { crit: 0.22 } },
+  cacera: { name: 'Cacera', from: ['oliba', 'mussol'], desc: 'Tres òlibes cacen alhora, i les cuques de llum et venen de molt lluny.', q: { n: 3, cd: 1.5, dmg: 155, r: 24 }, st: { mag: 2 } },
+  processo: { name: 'Processó', from: ['encenser', 'botes'], desc: 'Cinc encaputxats caminen al teu voltant, i el seu fum crema tothom. Camines un 24 % més ràpid.', q: { n: 5, lluny: 46, dmg: 105, r: 24 }, st: { spd: 0.24 } },
+  // gel (a `st`): el mal de més que reben els glaçats
+  hivern: { name: 'Hivern', from: ['carambell', 'rellotge'], desc: 'Neva al teu voltant. Cada set segons tothom es queda glaçat, i els glaçats reben un 50 % més de mal.', q: { cd: 7, T: 1.5, dmg: 34, r: 84 }, st: { gel: 0.5 } },
 };
 const RECEPTA = {};
 for (const [id, f] of Object.entries(RECEPTES)) {
@@ -177,7 +194,7 @@ export const NITS = {
   cementiri: {
     name: 'El Cementiri', desc: 'Rates, ossos i ratpenats entre les tombes. Al final, la Campana Vella.',
     inici: 'Encén els sis fanals abans que et trobin', final: 'Els sis fanals cremen i la Campana Vella ha callat.', ve: 'Sents una campana…',
-    musica: 'vetlla', dur: 1.07, graus: [1, 1.25, 1.5, 1.75], paga: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
+    musica: 'vetlla', dur: 1.27, graus: [1, 1.25, 1.5, 1.75], paga: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
     etapes: [
       { mix: { rata: 1 } },
       { mix: { rata: 6, calavera: 1 }, esbart: 1 },
@@ -191,7 +208,7 @@ export const NITS = {
   panta: {
     name: 'El Pantà', desc: 'Gripaus que rauquen en anell, mosquits que es llancen sobre qui s’atura, i el terra que t’enganxa. Al final, la Flor del Fang.',
     inici: 'Encén els sis fanals abans que el fang se t’empassi', final: 'Els sis fanals cremen i la Flor del Fang s’ha pansit.', ve: 'El fang bull sota els teus peus…',
-    musica: 'pantà', obre: 'cementiri', dur: 1.36, paga: 1.25, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
+    musica: 'pantà', obre: 'cementiri', dur: 1.56, paga: 1.25, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
     etapes: [
       { mix: { gripau: 1 } },
       { mix: { gripau: 6, mosquit: 2 }, esbart: 1 },
@@ -205,7 +222,7 @@ export const NITS = {
   farga: {
     name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents. Al final, el Forjador.',
     inici: 'Encén els sis fanals abans que el foc et tanqui', final: 'Els sis fanals cremen i el Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…',
-    musica: 'brasa', obre: 'panta', dur: 1.86, graus: [1, 1, 0.9, 1], paga: 1.7, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
+    musica: 'brasa', obre: 'panta', dur: 2.1, graus: [1, 1, 0.9, 0.93], paga: 1.7, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
     etapes: [
       { mix: { caliu: 1 } },
       { mix: { caliu: 6, bomba: 1 }, esbart: 1 },
@@ -233,6 +250,41 @@ export const FETS = {
 };
 // Segons fins al primer i entre l'un i l'altre: [mínim, el que pot variar]
 export const FET_RITME = { primer: [70, 22], entre: [44, 16] };
+
+// ---------- Proeses ----------
+
+// Fites d'un sol cop (vegeu proeses.js). mena: què es mira; n: quant se'n demana. «En una nit» vol dir en una mateixa nit; la resta s'acumula.
+// obre: l'artefacte tancat que obre. cofre, vidres: el premi de les altres.
+export const PROESES = {
+  llums: { name: 'Tres llums', icon: 't_encenedor', desc: 'Encén {n} fanals en una nit', mena: 'fanals', n: 3, obre: 'encenser' },
+  fosa: { name: 'Doble fosa', icon: 'perpetu', desc: 'Fes {n} fusions en una nit', mena: 'foses', n: 2, obre: 'trevol' },
+  cementiri: { name: 'Alba al Cementiri', icon: 'lluna', desc: 'Aguanta fins a l’alba al Cementiri', mena: 'alba', nit: 'cementiri', n: 1, obre: 'rusc' },
+  forts: { name: 'Caça major', icon: 'elite', desc: 'Venç {n} enemics forts', mena: 'forts', n: 15, obre: 'oliba' },
+  panta: { name: 'Alba al Pantà', icon: 'gripau', desc: 'Aguanta fins a l’alba al Pantà', mena: 'alba', nit: 'panta', n: 1, obre: 'carambell' },
+  farga: { name: 'Alba a la Farga', icon: 'cendra', desc: 'Aguanta fins a l’alba a la Farga', mena: 'alba', nit: 'farga', n: 1, obre: 'rellotge' },
+  multitud: { name: 'Contra una multitud', icon: 'skull', desc: 'Venç {n} enemics en una nit', mena: 'morts', n: 6000, cofre: 'ferro' },
+  receptes: { name: 'Fonedor', icon: 'llibre', desc: 'Descobreix {n} fusions pròpies', mena: 'receptes', n: 8, cofre: 'ferro' },
+  intacte: { name: 'Gairebé intacte', icon: 'heart', desc: 'Aguanta fins a l’alba rebent com a molt {cops} cops', mena: 'intacte', n: 1, cops: 4, cofre: 'or' },
+  herois: { name: 'Tots hi valen', icon: 'nav_herois', desc: 'Aguanta fins a l’alba amb {n} herois diferents', mena: 'herois', n: 4, cofre: 'or' },
+  infern: { name: 'Alba a l’Infern', icon: 'hard', desc: 'Aguanta fins a l’alba en grau Infern', mena: 'alba', grau: 2, n: 1, cofre: 'or' },
+  receptari: { name: 'Receptari complet', icon: 'modes', desc: 'Descobreix les {n} fusions pròpies', mena: 'receptes', n: 16, vidres: 120 },
+};
+
+// ---------- El mercader ----------
+
+// Passa dos cops cada nit, una estona després d'encendre aquests fanals, i compra i ven amb les monedes de la nit (vegeu `mercader` a eixam.js).
+// espera: segons després del fanal. dura: segons que s'hi queda. despres: els que li queden un cop s'hi ha parlat. r: on s'hi ha de parar.
+// lluny: a quina distància apareix, [mínim, el que pot variar].
+// puja: el que val pujar un artefacte a cada nivell. nou: el que en val un que no portes, que ja ve a nivell II. venda: el que en paga.
+export const MERCAT = {
+  fanals: [2, 4], espera: 7, dura: 45, despres: 9, r: 26, lluny: [104, 26],
+  puja: [0, 0, 18, 28], nou: 26, venda: [0, 8, 14, 20],
+  coses: {
+    aigua: { name: 'Aigua de la font', icon: 'font', desc: 'Et cura dos cors.', preu: 14, cura: 4 },
+    cor: { name: 'Cor de repost', icon: 'm_vida', desc: 'Un cor més fins que s’acabi la nit.', preu: 30, hp: 2 },
+    ale: { name: 'Segon alè', icon: 'm_ale', desc: 'Si caus, t’aixeques un cop amb mitja vida.', preu: 65 },
+  },
+};
 
 // Els graus d'una nit, amb els mateixos noms que les dificultats dels calabossos. Cada un s'obre fent-se de dia en l'anterior.
 // hp: vida dels enemics amb quatre fanals encesos o més (abans, vegeu GRAU_PES). gent: quants n'hi ha alhora i amb quina pressa arriben. pas: el que corren. forts: quants enemics forts

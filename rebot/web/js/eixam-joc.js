@@ -11,11 +11,13 @@ import * as A from './audio.js';
 import * as META from './meta.js';
 import { HEROES } from './data.js';
 import { alEixam } from './herois.js';
+import * as PROESA from './proeses.js';
 import { PAL, llumDe } from './art.js';
 import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
 
 const RND = Math.random;
+const ESCM = 0.98; // com de gran es dibuixa el mercader al camp
 const PASSOS = 1 / 40; // el pas més llarg que es fa d'un sol cop, en segons
 let E = null;
 
@@ -41,10 +43,12 @@ export function inicia(o) {
     grau: o.grau || 0,
     ...de,
     rank: rang ? +rang : de.rank,
+    oberts: o.prova && o.prova.get('oberts') === 'tots' ? PROESA.TANCATS : PROESA.oberts(save),
+    crida: save.crida,
   });
   E = {
     v, s, save, o, fx: FX.createFx(), time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
-    xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], tretT: 0,
+    xp: 0, nivellT: 0, malT: 0, capHp: 1, pops: {}, brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [], tretT: 0,
     avis: null, cua: [], pista: '', enemic: null, assenyalat: 0, desar: false, fosa: 1, albaT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
     ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, flor: {} },
     tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
@@ -118,6 +122,11 @@ function prova(q) {
   if (q.get('morts')) s.kills = +q.get('morts');
   if (LLOCS[s.nit].barris[q.get('lloc')]) X.porta(s, q.get('lloc')), (E.cam.x = s.hero.x), (E.cam.y = s.hero.y);
   // «fet=lluna» fa que passi ara mateix; «fet=no», que aquesta nit no passi res
+  if (q.get('or')) s.gold = +q.get('or');
+  // «mercat=si» el fa venir ara mateix; «mercat=2», com si fos el segon cop; «mercat=no», que no vingui
+  const m = q.get('mercat');
+  if (m === 'no') s.mercat.n = 9;
+  else if (m) (s.mercat.n = Math.max(0, (+m || 1) - 1)), X.para(s);
   if (q.get('fet') === 'no') s.fets.espera = 1e9;
   else if (q.get('fet')) X.passa(s, q.get('fet'));
 }
@@ -128,7 +137,7 @@ function acaba(won, quit = false) {
   const { s, save, o } = E;
   UI.pauseButton(false);
   if (o.guarda) o.guarda(null);
-  const got = META.bankSwarm(save, { nit: s.nit, grau: s.grau, won, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: s.elits });
+  const got = META.bankSwarm(save, { nit: s.nit, grau: s.grau, won, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: s.elits, foses: s.foses, cops: s.hurtN, hero: s.hero.type, compres: s.mercat.compres, level: s.level });
   o.store();
   const surt = (again) => {
     tanca();
@@ -144,6 +153,7 @@ function acaba(won, quit = false) {
     stats: [[rellotge(s.t), 'temps'], [s.kills, 'enemics'], [s.level, 'nivell'], [s.gold, 'monedes']],
     relics: s.slots.flatMap((a) => a.ids),
     loot: got,
+    feats: got.proeses,
     mastery: null,
     sparks: got.sparks,
     tip: null,
@@ -171,6 +181,8 @@ export function pausa() {
     relics: E.s.slots.flatMap((a) => a.ids),
     relicsName: 'Artefactes',
     onRelics: () => PANELL.llista({ slots: E.s.slots, onClose: () => { E.pausat = false; pausa(); } }),
+    llibre: [PROESA.descobertes(E.save), Object.keys(RECEPTES).length],
+    onLlibre: () => PANELL.receptari({ save: E.save, onMarca: () => { E.s.crida = E.save.crida; E.o.store(); }, onClose: () => { E.pausat = false; pausa(); } }),
     onOpts: E.o.onOpts,
     onClose: torna,
     onQuit: () => {
@@ -255,6 +267,7 @@ const ESCLAT = {
   puny: ['#e6dfd0', 'slam', 1.8, '#6c7078'], tro: ['#7ddcff', 'quake', 1, '#545862'], martell: ['#f0e6d2', 'bonk', 0.5, '#6c7078'], batec: ['#ff7a7a', 'bump', 0, null],
   escut: ['#a9c0d6', 'block', 0.8, null], cuirassa: ['#cfe0f0', 'spikes', 1, null], fanal: ['#ffcf8a', 'flama', 1.6, null],
   bomba: ['#ff8a4a', 'boom', 1.5, '#3b2a26'], // la dels enemics de la Farga
+  oliba: ['#f4e6c8', 'urpes', 0.5, '#f2e6cf'], cacera: ['#f4e6c8', 'urpes', 0.5, '#f2e6cf'], gel: ['#a9e4ff', 'glac', 0, '#cfefff'],
   metxa: ['#8fe9ff', 'flama', 0.3, '#1c2f3d'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
 };
 // El que es diu quan ve cada enemic fort: el nom, el seu truc (a partir de la segona vegada), el so i com es diu quan en venen uns quants
@@ -272,9 +285,9 @@ function passa(ev) {
   const h = s.hero;
   switch (ev.t) {
     case 'cop':
-      if (fx.parts.length < 170) FX.sparks(fx, ev.x, ev.y - 6, ev.big ? 4 : 2, '#fff3d6', 70);
-      if (fx.nums.length < 12 || (ev.big && fx.nums.length < 20)) FX.num(fx, ev.x, ev.y - 17, Math.max(1, Math.round(ev.n)), ev.big ? PAL.gold : PAL.bone, ev.big ? 9.5 : 7);
-      A.play('soft', undefined, 0.075);
+      if (fx.parts.length < 170 && !ev.suau) FX.sparks(fx, ev.x, ev.y - 6, ev.big ? 4 : 2, '#fff3d6', 70);
+      if (fx.nums.length < (ev.suau ? 7 : 12) || (ev.big && fx.nums.length < 20)) FX.num(fx, ev.x, ev.y - 17, Math.max(1, Math.round(ev.n)), ev.crit ? '#a6f07a' : ev.big ? PAL.gold : ev.suau ? '#cfc6dc' : PAL.bone, ev.crit ? 11 : ev.big ? 9.5 : ev.suau ? 6 : 7);
+      if (!ev.suau) A.play('soft', undefined, 0.075);
       break;
     case 'mort': {
       const d = FOES[ev.type];
@@ -330,6 +343,23 @@ function passa(ev) {
         A.buzz(14);
         anell(ev.x, ev.y - 6, 12, 46, llumDe(h.type), 0.42, 2.2, true);
       }
+      break;
+    // ----- Els artefactes que s'obren jugant -----
+    case 'oliba':
+      A.play('oliba', undefined, 0.6);
+      break;
+    case 'neix':
+      FX.sparks(fx, ev.x, ev.y - 8, 4, '#ffcf4a', 40);
+      A.play('brunzit', undefined, 0.3);
+      break;
+    case 'atura':
+      E.esferes.push({ x: ev.x, y: ev.y, r: ev.r, life: 0, max: 1.3 });
+      A.play('atura');
+      break;
+    case 'glacada':
+      E.gebres.push({ x: ev.x, y: ev.y, r: ev.r, s: RND() * 50, life: 0, max: 1.1 });
+      anell(ev.x, ev.y, 12, ev.r * 1.5, '#cfefff', 0.6, 2.6, true);
+      A.play('glacada');
       break;
     case 'llampec':
       FX.bolt(fx, ev.x0, ev.y0 - 7, ev.x1, ev.y1 - 7, PAL.spirit, 0.17);
@@ -405,6 +435,24 @@ function passa(ev) {
       break;
     }
     case 'fet_fi':
+      break;
+    case 'mercader':
+      avisa({ text: 'El Mercader', sub: ev.n > 1 ? 'Ha tornat, i porta una cosa cara' : 'Ha parat a prop: atura’t al seu costat', icones: ['botiga'], color: '#ffb3dc', dur: 2.8 });
+      anell(ev.x, ev.y, 6, 40, '#ffb3dc', 0.6, 2.4, true);
+      FX.dust(fx, ev.x, ev.y, 6, '#8f8b96', 50);
+      A.play('mercat');
+      break;
+    case 'mercader_fi':
+      FX.ghost(fx, 'mercader', ev.x, ev.y, { scale: ESCM });
+      FX.dust(fx, ev.x, ev.y, 9, '#8f8b96', 60);
+      A.play('exit', undefined, 0.2);
+      break;
+    case 'compra':
+      if (ev.id) E.pops[ev.id] = 1;
+      FX.sparks(fx, h.x, h.y - 10, 12, ev.k === 'puja' || ev.k === 'nou' ? '#ffd98a' : '#ff8aa0', 110);
+      anell(h.x, h.y - 6, 5, 34, '#ffd98a', 0.5, 2.2, true);
+      break;
+    case 'venda':
       break;
     case 'emboscada':
       FX.num(fx, ev.x, ev.y - 34, T('Emboscada!'), '#ff8a7a', 11);
@@ -684,15 +732,19 @@ function passa(ev) {
       A.play('clear');
       A.buzz([25, 40, 60]);
       break;
-    case 'fusio':
+    case 'fusio': {
+      // La primera vegada que es fa una fusió pròpia, queda apuntada al receptari
+      const nova = !!ev.id && PROESA.fosa(E.save, ev.id);
+      if (ev.id) E.o.store();
       for (const id of [ev.id, ...(ev.ids || [])]) if (id) E.pops[id] = 1;
       E.lent = 0.35;
       anell(h.x, h.y - 6, 8, 120, '#ffd98a', 0.8, 4, true);
       FX.sparks(fx, h.x, h.y - 8, 30, '#ffd98a', 170);
       FX.shake(fx, 2.6);
       A.play('relic');
-      avisa({ text: ev.id ? RECEPTES[ev.id].name : 'Fusió', sub: ev.id ? 'Fusió pròpia' : ev.ids.map((id) => tr(ARTEFACTES[id].name)).join(' + '), icones: [ev.id || 'segell'], color: '#ffd98a', dur: 2 });
+      avisa({ text: ev.id ? RECEPTES[ev.id].name : 'Fusió', sub: nova ? T('Recepta nova: +{n} vidres', { n: PROESA.PREMI_RECEPTA }) : ev.id ? 'Fusió pròpia' : ev.ids.map((id) => tr(ARTEFACTES[id].name)).join(' + '), icones: [ev.id || 'segell'], color: '#ffd98a', dur: nova ? 2.6 : 2 });
       break;
+    }
     case 'cura':
       FX.num(fx, ev.x, ev.y - 28, '+', '#ff8a8a', 14);
       A.play('mend', undefined, 0.2);
@@ -825,6 +877,16 @@ function panells() {
     });
     return;
   }
+  const M = s.mercat.ara;
+  if (M && M.obre && !s.pending) {
+    M.obre = false;
+    if (E.auto) return void (E.auto.mercat && E.auto.mercat(s, X));
+    E.joy = null;
+    E.tecles.clear();
+    A.play('mercat');
+    PANELL.mercader({ s, X, onSurt: () => { E.arrenca = 0; s.hero.inv = Math.max(s.hero.inv, 0.8); guarda(); } });
+    return;
+  }
   if (s.pending > 0) {
     const L = X.offers(s);
     const pren = (o) => {
@@ -910,7 +972,7 @@ function anima(dt) {
   if (s.boss) E.capHp = Math.max(s.boss.hp / s.boss.maxHp, E.capHp - dt * 0.12);
   for (const id in E.pops) if ((E.pops[id] -= dt * 1.6) <= 0) delete E.pops[id];
   E.tretT = Math.max(0, E.tretT - dt * 2.4);
-  for (const L of [E.talls, E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels, E.estrebades]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
+  for (const L of [E.talls, E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels, E.estrebades, E.esferes, E.gebres]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
   for (let i = E.brases.length - 1; i >= 0; i--) if ((E.brases[i].t += dt) >= E.brases[i].T) E.brases.splice(i, 1);
   E.fosa = Math.max(0, E.fosa - dt / 0.5);
   E.lluna += ((X.passant(s, 'lluna') ? 1 : 0) - E.lluna) * Math.min(1, dt * 1.8);
@@ -920,6 +982,8 @@ function anima(dt) {
     const e = s.foes.find((o) => o.id === fa.qui);
     if (e && !e.dead && e.st !== 'posa') FX.sparks(fx, e.x, e.y - 16, 1, PAL.gold, 22);
   }
+  // El brunzit de les abelles, quan n'hi ha que piquen
+  if (s.phase === 'joc' && !UI.isOpen() && s.slots.some((a) => a.bees && a.bees.some((b) => b.to))) A.play('brunzit', undefined, 0.75);
   if (E.albaT > 0) E.albaT += dt;
   if (s.phase === 'mort') E.fiT += dt;
   E.obert = UI.isOpen(); // amb un panell obert, els avisos s'esperen

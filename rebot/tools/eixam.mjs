@@ -2,11 +2,12 @@
 // Ús: node tools/eixam.mjs [nits per heroi] [heroi,heroi…|tots] [llavor inicial]     (NIT=panta: quina nit; GRAU=2: quin grau; FILS=4: processos alhora; REFLEXOS=0.35: un jugador més lent)
 // Cada heroi hi entra com al joc (alEixam): amb la seva vida i el seu tret. PERFIL=nu (el d'un desat nou; és el que hi ha si no es diu res),
 // mig (nivell 5 i mitges millores) o max (nivell 10 i totes les millores). NIVELL=7 canvia només el nivell de l'heroi.
-// PODER=1.5 VIDA=12 ALE=1 RANG=3 passen per davant de tot això. FETS=no: nits sense res a mitja nit, per comparar.
+// PODER=1.5 VIDA=12 ALE=1 RANG=3 passen per davant de tot això. FETS=no: nits sense res a mitja nit, per comparar. MERCAT=no: sense mercader.
+// OBERTS=tots: amb els artefactes tancats ja oberts (o una llista: OBERTS=rusc,trevol). Si no es diu res, cap, com en un desat nou.
 // AJUST='{"hp":2,"pas":1.1}': prova el grau triat amb aquests valors en lloc dels de GRAUS, per afinar-lo sense tocar el joc.
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { INICI, GRAUS } from '../web/js/eixam-dades.js';
+import { INICI, GRAUS, ARTEFACTES } from '../web/js/eixam-dades.js';
 import { alEixam } from '../web/js/herois.js';
 import { play } from './eixam-bot.mjs';
 
@@ -26,7 +27,7 @@ if (process.send) {
     const E = process.env;
     const [nivell, millores] = PERFILS[E.PERFIL] || PERFILS.nu;
     const de = alEixam(hero, +E.NIVELL || nivell, millores);
-    const { s, log } = play({ ...de, seed, nit: E.NIT || 'cementiri', grau: +E.GRAU || 0, power: +E.PODER || de.power, hp: +E.VIDA || de.hp, revives: E.ALE != null ? +E.ALE : de.revives, rank: E.RANG != null ? +E.RANG : de.rank, fets: E.FETS !== 'no' }, { reflexos: +process.env.REFLEXOS || undefined, onEvent: (e) => {
+    const { s, log } = play({ ...de, seed, nit: E.NIT || 'cementiri', grau: +E.GRAU || 0, power: +E.PODER || de.power, hp: +E.VIDA || de.hp, revives: E.ALE != null ? +E.ALE : de.revives, rank: E.RANG != null ? +E.RANG : de.rank, fets: E.FETS !== 'no', mercat: E.MERCAT !== 'no', oberts: E.OBERTS === 'tots' ? Object.keys(ARTEFACTES).filter((id) => ARTEFACTES[id].tancat) : (E.OBERTS || '').split(',').filter(Boolean) }, { reflexos: +process.env.REFLEXOS || undefined, onEvent: (e) => {
       if (US[e.t] || (e.t === 'armadura' && e.k === 'planta')) usos++;
     }, onStep: (s) => {
       if (s.t < (corba.length + 1) * 60) return;
@@ -34,7 +35,7 @@ if (process.send) {
       corba.push([s.level, s.foes.length, s.kills, (all - dealt) / 60, s.hero.hp / s.hero.maxHp, s.lit, s.hurtN]);
       dealt = all;
     } });
-    process.send({ hero, seed, usos, win: s.phase === 'fi', t: s.t, lit: s.lit, level: s.level, kills: s.kills, gold: s.gold, hurt: s.hurtN, by: s.by, boss: log.boss, lamps: log.lamps, ups: log.ups.length, fus: log.fus, slots: s.slots.map((a) => a.ids.join('+') + a.lvl), killer: log.hurt.at(-1)?.[1] ?? 'tret', bossHp: s.boss ? s.boss.hp / s.boss.maxHp : 0, corba, fets: log.fets });
+    process.send({ hero, seed, usos, win: s.phase === 'fi', t: s.t, lit: s.lit, level: s.level, kills: s.kills, gold: s.gold, hurt: s.hurtN, by: s.by, boss: log.boss, lamps: log.lamps, ups: log.ups.length, fus: log.fus, slots: s.slots.map((a) => a.ids.join('+') + a.lvl), killer: log.hurt.at(-1)?.[1] ?? 'tret', bossHp: s.boss ? s.boss.hp / s.boss.maxHp : 0, corba, fets: log.fets, compres: log.compres });
   });
 } else {
   const n = +process.argv[2] || 12;
@@ -61,6 +62,9 @@ if (process.send) {
   }
   const W = out.filter((r) => r.win);
   console.log(`\nTOTAL ${W.length}/${out.length} guanyades (${Math.round((100 * W.length) / out.length)} %)  durada ${mmss(med(W.map((r) => r.t)))}  millores ${avg(out.map((r) => r.ups)).toFixed(1)} (guanyades: ${avg(W.map((r) => r.ups)).toFixed(1)})  arribada del cap ${mmss(med(out.filter((r) => r.boss).map((r) => r.boss)))}  combat ${Math.round(med(W.map((r) => r.t - r.boss)))} s (de ${Math.round(Math.min(...W.map((r) => r.t - r.boss)))} a ${Math.round(Math.max(...W.map((r) => r.t - r.boss)))})`);
+  const C = out.flatMap((r) => r.compres);
+  const fa = (k) => (C.filter((c) => c[1] === k).length / out.length).toFixed(2);
+  if (C.length) console.log(`mercader, per nit: puja ${fa('puja')}  nou ${fa('nou')}  ven ${fa('ven')}  aigua ${fa('aigua')}  cor ${fa('cor')}  segon alè ${fa('ale')}  monedes al final ${Math.round(avg(out.map((r) => r.gold)))}`);
   console.log('mor amb fanals encesos:', [0, 1, 2, 3, 4, 5, 6].map((k) => `${k}:${out.filter((r) => !r.win && r.lit === k).length}`).join('  '));
   console.log('fanals encesos al minut:', [0, 1, 2, 3, 4, 5].map((k) => mmss(med(out.filter((r) => r.lamps[k]).map((r) => r.lamps[k])))).join('  '));
   console.log('minut  nivell  enemics  morts  mal/s  vida%  fanals  cops  (nits que hi arriben)');

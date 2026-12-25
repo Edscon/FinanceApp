@@ -15,6 +15,7 @@ import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
+import { RECEPTES } from './eixam-dades.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
 import * as EIXAM from './eixam-joc.js';
@@ -2356,8 +2357,10 @@ async function boot() {
   // ?alba=cementiri,panta:2: nits de l'Eixam on ja s'ha fet de dia (i per tant la següent és oberta), i en quants graus
   for (const it of (q.get('alba') || '').split(',')) {
     const [id, n] = it.split(':');
-    for (let grau = 0; grau < (+n || 1); grau++) if (META.gradeOpen(save, id, grau)) META.bankSwarm(save, { nit: id, grau, won: true, t: 540, kills: 0, lit: 6, gold: 0, elits: 0 });
+    for (let grau = 0; grau < (+n || 1); grau++) if (META.gradeOpen(save, id, grau)) META.bankSwarm(save, { nit: id, grau, won: true, t: 540, kills: 0, lit: 6, gold: 0, elits: 0, cops: 9 });
   }
+  // ?receptes=6 (o tots): fusions que ja s'han descobert
+  if (q.get('receptes')) for (const id of Object.keys(RECEPTES).slice(0, q.get('receptes') === 'tots' ? 99 : +q.get('receptes'))) save.receptes[id] = 1;
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   // ?mode=eixam: una nit de l'Eixam (vegeu `prova` a eixam-joc.js per a la resta de paràmetres)
   if (q.get('mode') === 'eixam') startSwarm(true);

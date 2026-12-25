@@ -1,7 +1,7 @@
 // eixam-bot.mjs — un jugador automàtic per a L'Eixam: camina, esquiva, recull, s'atura per fer la fuetada i encén fanals.
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
-import { ARTEFACTES, PARELLA, FOES, TRETS } from '../web/js/eixam-dades.js';
+import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT } from '../web/js/eixam-dades.js';
 import { vora } from '../web/js/eixam-camp.js';
 
 const hyp = (x, y) => Math.sqrt(x * x + y * y); // com a eixam.js: molt més ràpid que Math.hypot
@@ -47,6 +47,12 @@ export function think(b) {
     b.still = 0.7 + 0.12 * s.slots.length;
     return (b.inp = { x: 0, y: 0 });
   }
+  // El mercader: si hi ha monedes per gastar i ningú a tocar, s'atura al seu costat
+  const m = ganes(s);
+  if (m && hyp(m.x - h.x, m.y - h.y) < MERCAT.r * 0.85 && risk < 1.6 && !imminent(s, h.x, h.y)) {
+    b.still = 0.25;
+    return (b.inp = { x: 0, y: 0 });
+  }
   // A la claror del fanal, si hi ha poca gent, espera que vinguin
   if (atLamp && risk < 0.5 && !close && !s.gems.some((m) => hyp(m.x - h.x, m.y - h.y) < 80)) return (b.inp = { x: 0, y: 0 });
 
@@ -67,6 +73,33 @@ export function think(b) {
     }
   }
   return (b.inp = best);
+}
+
+// El mercader, si val la pena anar-hi: encara no s'hi ha parlat i hi ha monedes per a la cosa més barata
+const ganes = (s) => {
+  const m = s.mercat && s.mercat.ara;
+  return m && m.fora && !m.gen && m.t > 1 && s.gold >= 14 && s.hero.hp > 1 ? m : null;
+};
+// El que hi compra: el segon alè si hi arriba, vida si li'n falta, i després pujar el que porta o quedar-se el que hi lliga
+export function mercadeja(s) {
+  const m = s.mercat.ara;
+  const de = (k) => m.gen.find((o) => o.k === k);
+  const mine = new Set(s.slots.flatMap((a) => a.ids));
+  const compra = (o) => !!o && X.compra(s, o);
+  const n = compra(de('ale'));
+  if (s.hero.hp <= s.hero.maxHp * 0.6) compra(de('aigua'));
+  compra(de('puja'));
+  const o = de('nou');
+  if (o && !o.venut && PARELLA[o.id] && mine.has(PARELLA[o.id].amb)) {
+    // Si no hi cap, es ven un artefacte que no lligui amb res del que porta
+    if (s.slots.length >= X.SLOTS && s.gold + 8 >= o.preu) {
+      const sobra = s.slots.filter((a) => X.valor(s, a) && a.lvl < 3 && !(PARELLA[a.ids[0]] && mine.has(PARELLA[a.ids[0]].amb))).sort((a, b) => a.lvl - b.lvl)[0];
+      if (sobra) X.ven(s, sobra);
+    }
+    compra(o);
+  }
+  compra(de('cor'));
+  return n;
 }
 
 // El que fa el jugador amb el tret del seu heroi. Torna cap on vol anar (o quiet), o null si ara no toca
@@ -214,6 +247,8 @@ function wish(s, lamp) {
     vx += (w * (x - h.x)) / d;
     vy += (w * (y - h.y)) / d;
   };
+  const mercat = ganes(s);
+  if (mercat) cap(mercat.x, mercat.y, 6);
   const caigut = s.picks.find((p) => p.fet);
   if (caigut && h.hp > 2) cap(caigut.x, caigut.y, 6);
   let riu = null;
@@ -283,12 +318,15 @@ export function triaArtefacte(s, list) {
   return [...list].sort((a, b) => val(b) - val(a))[0];
 }
 
+triaArtefacte.mercat = mercadeja;
+
 // Juga una nit sencera. onStep serveix per mirar com va.
 export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1500, onStep, onEvent } = {}) {
   const s = X.create(opts);
   const b = createBot(s, { reflexos, calma });
-  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, fets: [] };
+  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, fets: [], compres: [] };
   if (opts.fets === false) s.fets.espera = 1e9; // una nit sense res a mitja nit, per comparar
+  if (opts.mercat === false) s.mercat.n = 9; // i una sense mercader
   while (s.phase !== 'mort' && s.phase !== 'fi' && s.t < max) {
     X.step(s, think(b));
     for (const e of s.events) {
@@ -299,10 +337,15 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1
         const f = log.fets[log.fets.length - 1];
         if (f && f.fi == null) f.cops++;
       } else if (e.t === 'cap') log.boss = s.t;
+      else if (e.t === 'compra' || e.t === 'venda') log.compres.push([s.t, e.t === 'venda' ? 'ven' : e.k, e.id]);
       else if (e.t === 'fet') log.fets.push({ id: e.id, t: s.t, cops: 0 });
       else if (e.t === 'fet_fi') Object.assign(log.fets[log.fets.length - 1] || {}, { fi: s.t, be: e.be });
     }
     s.events.length = 0;
+    if (s.mercat.ara && s.mercat.ara.obre) {
+      s.mercat.ara.obre = false;
+      mercadeja(s);
+    }
     while (s.pending > 0) {
       const o = tria(s, X.offers(s));
       X.take(s, o);

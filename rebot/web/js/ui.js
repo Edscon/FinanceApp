@@ -11,7 +11,7 @@ import * as PANELL from './panells.js';
 import { DUNGEONS, levelAt, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains, alEixam } from './herois.js';
-import { TRETS, INICI, ARTEFACTES, tretDiu } from './eixam-dades.js';
+import { TRETS, INICI, ARTEFACTES, PROESES, tretDiu } from './eixam-dades.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { ACC, SIZES } from './acces.js';
@@ -838,7 +838,7 @@ export function hubRefresh(flash = null) {
   c.vidres.textContent = String(save.vidres);
   // Punts d'avís: el que es pot recollir, obrir o pujar
   const marks = {
-    missions: COFRES.pending(save) > 0,
+    missions: COFRES.pending(save) > 0 || save.proeses.noves.length > 0,
     cofres: COFRES.chests(save) > 0,
     regal: COFRES.giftReady(save, c.o.day),
     fites: CODEX.claimable(save) > 0,
@@ -1374,6 +1374,22 @@ export function settings(o) {
     });
     body.append(rel);
   }
+  if (o.llibre) {
+    // L'Eixam: el receptari de fusions
+    const b = el('button', 'resum motxilla llibre');
+    b.type = 'button';
+    frame(b, { fill: '#1c1b21', seed: 27 });
+    const cap = el('div', 'fila');
+    const nom = el('span', 'amb-icona');
+    nom.append(iconEl('llibre', 22), el('span', null, 'Receptari'));
+    cap.append(nom, el('b', null, `${o.llibre[0]}/${o.llibre[1]}`));
+    b.append(cap);
+    b.addEventListener('click', () => {
+      A.play('tap');
+      o.onLlibre();
+    });
+    body.append(b);
+  }
   const box = el('div', 'resum');
   frame(box, { fill: '#1c1b21', seed: 23 });
   for (const [k, label] of [['so', 'So'], ['musica', 'Música'], ['vibra', 'Vibració']]) box.append(toggle(o, k, label));
@@ -1427,7 +1443,7 @@ export function settings(o) {
 // `path` = { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }; `stats` = [[xifra, etiqueta]]
 // loot: { vidres, chests: [ids] } — els vidres i els cofres que s'han guanyat
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
-export function ending({ won, title, sub, note, hero, path, stats, relics, loot, mastery: mst, sparks, tip, onAgain, onDone }) {
+export function ending({ won, title, sub, note, hero, path, stats, relics, loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
   if (hero) {
     const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
@@ -1489,6 +1505,20 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, loot,
       rp.append(el('p', 'oberta', T('Variant oberta: {name}. Tria-la a la targeta de l’heroi.', { name: mst.opened })));
       setTimeout(() => rp.isConnected && A.play('buy'), 1300);
     }
+    box.append(rp);
+  }
+  if (feats.length) {
+    // Proeses de l'Eixam fetes en aquesta nit: el premi ja s'ha cobrat
+    const rp = el('div', 'avenc proeses');
+    for (const id of feats) {
+      const p = PROESES[id];
+      const row = el('div', 'fila fet');
+      const tx = el('div', 'tx');
+      tx.append(el('b', null, p.name), el('span', null, p.obre ? T('Artefacte nou: {name}', { name: tr(ARTEFACTES[p.obre].name) }) : 'Proesa de l’Eixam'));
+      row.append(tx, PANELL.featPrize(p, 22));
+      rp.append(row);
+    }
+    setTimeout(() => rp.isConnected && A.play('buy'), 1300);
     box.append(rp);
   }
   const sp = el('div', 'fila espurnes');

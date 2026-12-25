@@ -1,12 +1,16 @@
 // save.js — desa la progressió al dispositiu. Si no es pot (mode privat, sense espai), el joc continua igual.
-import { newSave, normalize } from './meta.js';
+import { newSave, normalize, settleFeats } from './meta.js';
 
 const KEY = 'rebot.desat.v1';
 
 export function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return normalize(JSON.parse(raw));
+    if (raw) {
+      const s = normalize(JSON.parse(raw));
+      settleFeats(s); // les proeses que ja s'havien fet abans que n'hi hagués
+      return s;
+    }
   } catch (_) { /* partida nova */ }
   return newSave();
 }

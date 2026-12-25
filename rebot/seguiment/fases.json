@@ -3,7 +3,7 @@
  "subtitol": "Roguelike de fona i rebots per a Android. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "25 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.047",
+ "versio": "0.048",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2009,28 +2009,97 @@
   {
    "nom": "Premis i receptari",
    "versio": "0.048",
-   "estat": "en_curs",
-   "resum": "Motius per tornar-hi.",
+   "estat": "fet",
+   "resum": "Motius per tornar a l’Eixam: artefactes que s’obren jugant, un receptari, proeses i un mercader.",
    "fet": [
-    "Sis artefactes nous que s’obren jugant: Rusc, Òliba, Encenser, Caramell de glaç, Rellotge aturat i Trèvol. I quatre fusions noves que en surten.",
-    "Dotze proeses, a «Missions»: sis obren un artefacte i les altres donen cofres o vidres.",
-    "El receptari: les fusions que has descobert i, de les que falten, de quins dos artefactes surten. Se’n pot marcar una perquè surti més sovint.",
-    "El mercader ambulant: ve dues vegades cada nit i s’hi pot comprar, pujar artefactes o vendre’n.",
-    "Tres missions diàries noves, i tots els textos en català, castellà i anglès."
+    "Sis artefactes nous. L’Òliba es llança sobre l’enemic més fort; el Rusc deixa anar abelles que s’enganxen; l’Encenser crema qui entra al fum; el Caramell de glaç frena qui el rep; el Trèvol fa que alguns cops facin el triple de mal, i el Rellotge aturat para tothom un moment. Comencen tancats: s’obren jugant.",
+    "Quatre fusions noves que en surten: la Reina, la Cacera, la Processó i l’Hivern. Ja n’hi ha setze.",
+    "Dotze proeses a «Missions», que es fan un sol cop: encendre tres fanals en una nit, vèncer quinze enemics forts, arribar a l’alba a cada lloc… Sis obren un artefacte i les altres donen un cofre o vidres. El que ja havies fet abans també compta.",
+    "El receptari: les fusions que has descobert i, de les que falten, de quins dos artefactes surten. Descobrir-ne una dona vidres, i se’n pot marcar una perquè surti més sovint.",
+    "El Mercader ve dues vegades cada nit, després del segon fanal i del quart. Ven un artefacte nou, en puja un dels teus, porta alguna cosa per aguantar i et compra els que et facin nosa.",
+    "Tres missions diàries noves: fer fusions, comprar al Mercader i arribar a nivell 20.",
+    "Les tres nits, mesurades de nou. En grau Normal, amb herois sense millores, es guanyen 80 de cada 100 nits al Cementiri, 62 al Pantà i 56 a la Farga. Amb un heroi millorat del tot i tots els artefactes oberts: 98 en Difícil, 58 a l’Infern i 21 a l’Abisme al Cementiri; 90, 57 i 20 al Pantà, i 90, 48 i 16 a la Farga.",
+    "Obrir artefactes dona varietat i no fa el joc més fàcil. Al principi donaven onze nits més de cada cent; ara, amb tots oberts es guanyen 82, 65 i 58 nits de cada 100, i amb cap, 82, 67 i 53.",
+    "Cap artefacte dels que ja tenies no s’ha tancat, i cap efecte nou no és un raig.",
+    "Proves passades: 234 proves de regles, 260 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Tornar a mesurar la dificultat amb tot això a dins, amb els artefactes nous oberts i sense obrir.",
-    "Passar totes les proves i tancar la versió."
+   "captures": [
+    {
+     "fitxer": "shots/343-eixam-mercader.jpg",
+     "peu": "El Mercader para la manta a mitja nit"
+    },
+    {
+     "fitxer": "shots/344-eixam-mercader-plafo.jpg",
+     "peu": "El que ven, i a sota els teus artefactes per si en vols vendre un"
+    },
+    {
+     "fitxer": "shots/345-eixam-receptari.jpg",
+     "peu": "El receptari, amb una fusió marcada perquè surti més sovint"
+    },
+    {
+     "fitxer": "shots/346-eixam-proeses.jpg",
+     "peu": "Les proeses i què dona cada una"
+    },
+    {
+     "fitxer": "shots/347-eixam-premis.jpg",
+     "peu": "El final d’una nit amb tres artefactes oberts"
+    },
+    {
+     "fitxer": "shots/334-eixam-rusc.jpg",
+     "peu": "El Rusc: les abelles s’enganxen als enemics"
+    },
+    {
+     "fitxer": "shots/335-eixam-oliba.jpg",
+     "peu": "L’Òliba cau sobre l’enemic més fort"
+    },
+    {
+     "fitxer": "shots/336-eixam-encenser.jpg",
+     "peu": "L’Encenser: el fum creix mentre camines"
+    },
+    {
+     "fitxer": "shots/337-eixam-carambell.jpg",
+     "peu": "El Caramell de glaç frena qui el rep"
+    },
+    {
+     "fitxer": "shots/338-eixam-rellotge.jpg",
+     "peu": "El Rellotge aturat para tothom un moment"
+    },
+    {
+     "fitxer": "shots/339-eixam-reina.jpg",
+     "peu": "La Reina: de cada enemic que maten les abelles en neix una altra"
+    },
+    {
+     "fitxer": "shots/340-eixam-cacera.jpg",
+     "peu": "La Cacera: tres òlibes alhora"
+    },
+    {
+     "fitxer": "shots/341-eixam-processo.jpg",
+     "peu": "La Processó: cinc encaputxats i el fum que cremen"
+    },
+    {
+     "fitxer": "shots/342-eixam-hivern.jpg",
+     "peu": "L’Hivern: neva al voltant i tothom es queda glaçat"
+    }
    ]
   },
   {
    "nom": "El mode de rebots, més àgil",
    "versio": "0.049",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "El que has dit del mode actual: costa massa buidar cada sala i no dona temps de millorar.",
    "inclou": [
     "Sales que es buiden abans, sense fer el joc més fàcil.",
     "Més millores per partida, i més sovint."
+   ],
+   "fet": [
+    "Marcs pintats per a les targetes de triar: ferro, esmalt, or, coure, espines i trena. Ja es veuen dins del joc de prova.",
+    "Regles noves, a prova. Cada combat dona una relíquia. Si tombes dos enemics d’una tirada, tornes a llançar abans que els altres es moguin. I l’últim que queda rep el doble de mal.",
+    "Primeres proves amb el jugador automàtic i un heroi a mig millorar: de 9 millores per partida a més de 20, i els combats, de 48 segons a uns 30."
+   ],
+   "falta": [
+    "Que no sigui massa fàcil: amb tantes millores, els enemics han de ser més i picar més fort.",
+    "Els combats d’elit i els caps finals, més curts.",
+    "Mesurar-ho a tots els calabossos, textos en els tres idiomes, proves, captures i versió 0.049."
    ]
   },
   {
@@ -2229,7 +2298,8 @@
      "24 de desembre: els esdeveniments a mitja nit i els nivells de dificultat surten de la fase de la Farga i passen a una fase pròpia (0.046), perquè valguin per a totes tres nits. La resta de fases es mouen un número.",
      "25 de desembre: fase 44 tancada, versió 0.045. L’Eixam ja té tres nits: el Cementiri, el Pantà i la Farga. Ara, que les nits no es repeteixin i que es puguin jugar més difícils.",
      "25 de desembre: fase 45 tancada, versió 0.046. Les nits de l’Eixam ja tenen quatre graus i coses que passen a mitja nit. Ara, que triar heroi canviï com s’hi juga.",
-     "25 de desembre: fase 46 tancada, versió 0.047. Cada heroi ja juga l’Eixam a la seva manera. Ara, motius per tornar-hi: proeses, receptari, artefactes per obrir i el mercader."
+     "25 de desembre: fase 46 tancada, versió 0.047. Cada heroi ja juga l’Eixam a la seva manera. Ara, motius per tornar-hi: proeses, receptari, artefactes per obrir i el mercader.",
+     "25 de desembre: fase 47 tancada, versió 0.048. L’Eixam ja té proeses, receptari, sis artefactes per obrir i un mercader. Ara, el mode de rebots: sales més curtes i millorar més sovint."
     ]
    },
    {
