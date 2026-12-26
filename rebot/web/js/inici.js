@@ -48,9 +48,6 @@ const claror = (i, level = 0, nit = null) => DOOR[level] || (DUNGEONS[i].swarm &
 // Les imatges que cal tenir per ensenyar l'escena
 export const imatgesInici = (save) => ['icones_inici', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', HEROES[save.hero].sprite];
 
-// Les de l'altre mode, que es demanen quan l'inici ja es veu: així la porta canvia sense esperar
-export const imatgesAltre = (save) => (DUNGEONS[save.dungeon].swarm ? [PORTA[DUNGEONS[save.abans[0]].id]] : [PORTA.eixam, ...dinsDe({ swarm: true })]);
-
 // La porta i el que s'hi veu a dins: el buit fosc i la claror. L'origen és als peus de l'heroi, al mig.
 function porta(c, i, color, a = 1, nit = RUTA[0]) {
   c.fillStyle = '#08070b';

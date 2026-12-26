@@ -21,10 +21,10 @@ module.exports = async (page, shot) => {
     await shot(name);
   };
   if (what === 'campament') {
-    must(/La Vetlla/.test(await page.locator('.boto.baixa').innerText()) && (await page.locator('.ala.modes.actiu').count()), 'la Vetlla no és el mode triat');
-    await shot('207-vetlla-campament.jpg');
     await page.click('.ala.modes');
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(500);
+    must((await page.locator('.mapa.triat[data-id=vetlla]').count()) === 1, 'la Vetlla no és el que hi ha triat');
+    await shot('207-vetlla-campament.jpg');
     const txt = await page.locator('.mapa[data-id=vetlla]').innerText();
     must(/Rècord: 7 hores/.test(txt), `la targeta no diu el rècord: ${txt}`);
     return;

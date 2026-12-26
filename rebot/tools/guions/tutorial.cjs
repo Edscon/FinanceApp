@@ -5,6 +5,7 @@
 //   node tools/play.cjs tools/guions/tutorial.cjs "captura=repeteix" 360 760 2
 //   node tools/play.cjs tools/guions/tutorial.cjs "captura=represa&tutorial=si" 360 760 2
 //   node tools/play.cjs tools/guions/tutorial.cjs "captura=consells&seed=4&enemics=ull&n=1" 360 760 2
+const { rebots } = require('./comu.cjs');
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -24,7 +25,7 @@ module.exports = async (page, shot) => {
   });
   // Baixa des del campament i espera que la sala estigui a punt
   const descend = async () => {
-    await page.click('.boto.baixa');
+    await rebots(page);
     await page.waitForFunction(() => window.rebot.g.mode === 'run' && window.rebot.g.s.phase === 'aim' && !window.rebot.g.exiting, null, { timeout: 8000 });
     await page.waitForTimeout(700);
   };

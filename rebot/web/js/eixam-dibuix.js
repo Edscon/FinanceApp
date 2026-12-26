@@ -18,6 +18,7 @@ import * as PZ from './pinzell.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
+import { pintaCara } from './cares.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
@@ -2834,6 +2835,17 @@ function cartell(E, b) {
   const text = tr(b.text);
   ctx.font = `${size}px "Rebot Tinta", sans-serif`;
   const w = ctx.measureText(text).width;
+  if (b.cara) {
+    // Amb la cara de qui es parla, al costat del que se'n diu
+    const q = 58 * u * (0.7 + 0.3 * k);
+    const m = Math.min(1, (W * 0.92 - q - 9 * u) / w);
+    const x = W / 2 - (q + 9 * u + w * m) / 2;
+    pintaCara(ctx, b.cara, x, y - q / 2, q, 'or');
+    retol(ctx, text, x + q + 9 * u, y - 9 * u, size * m, b.color || PAL.bone, 'left');
+    retol(ctx, tr(b.sub), x + q + 9 * u, y + 16 * u, 13.5 * u, PAL.pale, 'left', 'Rebot Text');
+    ctx.globalAlpha = 1;
+    return;
+  }
   retol(ctx, text, W / 2, y - (b.sub || L.length ? 10 * u : 0), size * Math.min(1, (W * 0.92) / w), b.color || PAL.bone);
   if (L.length) {
     const q = 25 * u;

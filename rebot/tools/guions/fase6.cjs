@@ -3,6 +3,7 @@
 //   node tools/play.cjs tools/guions/fase6.cjs "captura=ajuda" 360 760 2
 //   node tools/play.cjs tools/guions/fase6.cjs "captura=so&seed=4&sala=cap&pas=6" 360 760 2
 //   node tools/play.cjs tools/guions/fase6.cjs "captura=pausa" 360 760 2
+const { rebots } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
@@ -24,7 +25,7 @@ module.exports = async (page, shot) => {
   if (what === 'ajuda') {
     // Jugador nou: el consell surt a l'inici, i el gest d'ajuda a la primera sala, fins al primer llançament
     must(await page.locator('.camp .pista').count(), 'el consell per començar no surt a l’inici');
-    await page.click('.boto.baixa');
+    await rebots(page);
     await page.waitForTimeout(2600);
     must(await R(() => window.rebot.g.demo && window.rebot.g.mode === 'run'), 'el gest d’ajuda no surt a la primera sala');
     await R(() => {
@@ -63,7 +64,7 @@ module.exports = async (page, shot) => {
     await page.click('.ajustos .boto:not(.fluix)');
     await page.waitForTimeout(400);
     // Pausa dins la partida: el temps s'atura; abandonar torna al campament amb les espurnes
-    await page.click('.boto.baixa');
+    await rebots(page);
     await page.waitForTimeout(2400);
     await drag(15, 120);
     await page.waitForTimeout(2600);

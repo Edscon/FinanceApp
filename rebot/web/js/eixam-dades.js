@@ -498,10 +498,10 @@ export const MERCAT = {
 // venen cada cop (quan toca el minicap, un ho és i els altres l'acompanyen). escorta: els que arriben amb el cap final. cap: vida del cap final. fanal: el que costa d'encendre cada fanal.
 // cop: mig cors de més per cada cop. premi: part de més d'espurnes.
 export const GRAUS = [
-  { id: 'normal', name: 'Normal', rule: '', hp: 1, gent: 1, pas: 1, forts: 1, escorta: 0, cap: 1, fanal: 1, cop: 0, premi: 0 },
-  { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 2.35, gent: 1.32, pas: 1.09, forts: 2, escorta: 0, cap: 2.2, fanal: 1, cop: 0, premi: 0.6 },
-  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final té escorta.', hp: 2.8, gent: 1.42, pas: 1.13, forts: 2, escorta: 2, cap: 2.4, fanal: 1, cop: 1, premi: 1.1 },
-  { id: 'abisme', name: 'Abisme', rule: 'A més, els forts venen de tres en tres i els fanals costen més d’encendre.', hp: 4, gent: 1.5, pas: 1.16, forts: 3, escorta: 3, cap: 2.8, fanal: 1.25, cop: 1, premi: 1.6 },
+  { id: 'normal', name: 'Normal', rule: '', hp: 1, gent: 1, pas: 1, forts: 1, escorta: 0, cap: 1, fanal: 1, cop: 0, premi: 0, punts: 1 },
+  { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 2.35, gent: 1.32, pas: 1.09, forts: 2, escorta: 0, cap: 2.2, fanal: 1, cop: 0, premi: 0.6, punts: 1.5 },
+  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final té escorta.', hp: 2.8, gent: 1.42, pas: 1.13, forts: 2, escorta: 2, cap: 2.4, fanal: 1, cop: 1, premi: 1.1, punts: 2 },
+  { id: 'abisme', name: 'Abisme', rule: 'A més, els forts venen de tres en tres i els fanals costen més d’encendre.', hp: 4, gent: 1.5, pas: 1.16, forts: 3, escorta: 3, cap: 2.8, fanal: 1.25, cop: 1, premi: 1.6, punts: 3 },
 ];
 export const MAX_GRAU = GRAUS.length - 1;
 export const grauDe = (n) => GRAUS[Math.max(0, Math.min(MAX_GRAU, n || 0))];

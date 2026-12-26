@@ -8,7 +8,7 @@
 // l'ídol surten d'un en un, i si es deixen enrere tornen a la cua.
 //
 // I cada mitja minutada un enemic deixa caure una cosa que fa efecte només recollir-la.
-import { FOES, NITS } from './eixam-dades.js';
+import { FOES, NITS, grauDe } from './eixam-dades.js';
 import { una, nobles, pesos, preu } from './eixam-troballes.js';
 
 const TAU = Math.PI * 2;
@@ -59,7 +59,7 @@ export const mapaNou = ({ idols, fets, tria }) => ({ ...nous(), idols, fets, tri
 export const aturat = (s) => s.indrets.atur > s.t;
 export const enfuriat = (s) => s.indrets.furia > s.t;
 export const vidaIdols = (s) => 1 + INDRETS.idol.hp * s.indrets.idols;
-export const guanya = (s, n) => (s.punts += n * (1 + INDRETS.idol.punts * s.indrets.idols));
+export const guanya = (s, n) => (s.punts += n * grauDe(s.grau).punts * (1 + INDRETS.idol.punts * s.indrets.idols));
 export const fets = (s, ...K) => K.reduce((n, k) => n + (s.indrets.fets[k] || 0), 0);
 // El que sumen els ídols i la fúria al que porta l'heroi (vegeu `stats` a eixam.js)
 export function sumaIndrets(s, st) {

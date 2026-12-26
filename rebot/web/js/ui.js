@@ -2,14 +2,16 @@
 import { shape, rng } from './ink.js';
 import { icon, iconaAPunt } from './icons.js';
 import { FORA, marcAPunt, pintaMarc } from './marcs.js';
+import { caresAPunt, pintaCara } from './cares.js';
 import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, setState } from './relics.js';
 import { SPRITES, PORTRAIT, portrait, imatgesRetrat } from './art.js';
 import { carrega, hiEs, quanArribi } from './imatges.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
+import { ambNom } from './rang.js';
 import * as COFRES from './cofres.js';
 import * as PANELL from './panells.js';
-import { DUNGEONS, levelAt, ARMES, RULES, TROBADES, TRACTES } from './run.js';
+import { DUNGEONS, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains, alEixam } from './herois.js';
 import { TRETS, INICI, ARTEFACTES, PROESES, GRAUS, tretDiu } from './eixam-dades.js';
@@ -119,6 +121,18 @@ export function iconEl(name, size) {
   const pinta = () => cv.getContext('2d').drawImage(icon(name, px), 0, 0);
   if (iconaAPunt(name)) pinta();
   else tard.push([name, pinta]);
+  return cv;
+}
+
+// La cara d'un personatge o d'un heroi, dins del seu anell (vegeu cares.js); `size` en unitats de pantalla
+export function caraEl(id, size, anell) {
+  const px = Math.round(size * unit() * dprOf());
+  const cv = el('canvas', 'icona cara');
+  cv.width = cv.height = px;
+  cv.style.width = cv.style.height = `calc(var(--u) * ${size})`;
+  const pinta = () => pintaCara(cv.getContext('2d'), id, 0, 0, px, anell);
+  if (caresAPunt()) pinta();
+  else carrega(['cares']).then(pinta);
   return cv;
 }
 
@@ -862,7 +876,7 @@ function upgradeCard(c, u) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { mapes: PANELL.maps, modes: PANELL.modes, viatge: PANELL.viatge, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, records: PANELL.recordsPanel };
+const PANELS = { modes: PANELL.modes, graus: PANELL.graus, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel };
 
 // Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
 export function hubRefresh(flash = null) {
@@ -884,7 +898,7 @@ export function hubRefresh(flash = null) {
   const mark = () => {
     for (const b of c.node.querySelectorAll('[data-va]')) {
       const va = b.dataset.va;
-      b.classList.toggle('actiu', va === 'fites' ? c.tab === 'codex' && c.sub === 'fites' : va === (c.tab || 'jugar'));
+      b.classList.toggle('actiu', va === (c.tab || 'jugar'));
       b.classList.toggle('pendent', !!marks[va]);
     }
   };
@@ -992,9 +1006,8 @@ function home(c) {
       ['regal', 'Regal', 'regal', () => hubOpen('regal')],
     ]),
     side('dreta', [
-      ['fites', 'Fites', 'fites', () => hubOpen('codex', 'fites')],
-      ['codex', 'Còdex', 'llibre', () => hubOpen('codex', c.sub === 'fites' ? 'enemics' : null)],
-      ['records', 'Rècords', 'records', () => hubOpen('records')],
+      ['rang', 'Rànquing', 'records', () => hubOpen('rang')],
+      ['fites', 'Fites', 'fites', () => hubOpen('fites')],
     ]),
   );
   c.mid.append(cols, el('div', 'aire'));
@@ -1028,37 +1041,16 @@ function home(c) {
   qui.append(plate, row);
   c.mid.append(qui);
 
-  // Els dos modes de joc, l'Eixam i, més petit, el dels rebots: un toc en canvia la porta, el botó de jugar i el que hi ha als costats
-  const d = DUNGEONS[save.dungeon];
-  const tria = el('div', 'tria-mode');
-  for (const [id, icon, label] of [['eixam', 'eixam', 'L’Eixam'], ['rebots', 'jugar', 'Rebots']]) {
-    const on = (id === 'eixam') === !!d.swarm;
-    const b = el('button', `mode${on ? ' actiu' : ''}`);
-    b.type = 'button';
-    b.dataset.mode = id;
-    b.setAttribute('aria-pressed', String(on));
-    frame(b, on ? { fill: '#33303b', inner: '#2f8fa0', line: 1.2, k: 2, seed: hash(id) } : { fill: 'rgba(20,19,25,0.9)', inner: false, line: 1, k: 2, seed: hash(id) });
-    b.append(iconEl(icon, 22), el('span', null, label), el('i', 'avis'));
-    if (id === 'eixam' && !on && !save.stats.nits) b.classList.add('pendent'); // encara no s'ha provat mai
-    b.addEventListener('click', () => {
-      if (!camp || camp.leaving || !META.setMode(save, id === 'eixam')) return;
-      A.play('tab');
-      c.o.onChange('dungeon', save.dungeon);
-      hubRefresh();
-    });
-    tria.append(b);
-  }
-  // De què va el mode, en una frase: fins que se n'han jugat unes quantes partides
-  if ((d.swarm ? save.stats.nits : save.stats.runs) < 3) c.mid.append(el('p', 'pista', d.swarm ? 'Tu camines, els artefactes ataquen sols' : 'Llança l’heroi i fes-lo rebotar, sala a sala'));
-  c.mid.append(tria);
+  // De què va el joc, en una frase: fins que s'han fet uns quants viatges
+  if (save.stats.nits < 3) c.mid.append(el('p', 'pista', 'Tu camines, els artefactes ataquen sols'));
 
-  // Jugar: el que s'ha triat, i als costats, on es tria
+  // Jugar és sempre l'Eixam, amb el grau que hi ha triat. Als costats, els altres modes i la dificultat
   const play = el('div', 'juga');
-  const wing = (cls, icon, label, fn, off) => {
-    const b = el('button', `ala ${cls}${off ? ' tancat' : ''}`);
+  const wing = (cls, icon, label, fn) => {
+    const b = el('button', `ala ${cls}`);
     b.type = 'button';
     frame(b, { fill: '#26242d', inner: RAR_LINE[0], seed: hash(cls) });
-    b.append(iconEl(off ? 'lock' : icon, 26), el('span', null, label), el('i', 'avis'));
+    b.append(iconEl(icon, 26), el('span', null, label), el('i', 'avis'));
     b.addEventListener('click', () => {
       if (!camp || camp.leaving) return;
       A.play('tab');
@@ -1066,30 +1058,39 @@ function home(c) {
     });
     return b;
   };
-  const go = button('Juga', () => c.start(), 'baixa');
+  const go = button('Juga', () => c.start(), 'baixa', { fill: '#3a3236', marc: 'or' });
   const grau = META.gradeOf(save);
-  const on = d.swarm ? ['El viatge', grau && GRAUS[grau].name] : [d.name, save.level && levelAt(save.level).name];
-  go.append(el('small', null, put(on.filter(Boolean).map(tr).join(' · '))));
-  if (d.swarm) play.append(wing('viatge', 'mapes', 'Viatge', () => hubOpen('viatge')), go, wing('receptari', 'llibre', 'Receptari', () => PANELL.llibre(c)));
-  else {
-    play.append(wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')), go, wing('modes', 'modes', 'Modes', () => hubOpen('modes'), !DUNGEONS.some((x, i) => x.at && !x.swarm && META.isOpen(save, i))));
-    play.children[d.at ? 2 : 0].classList.add('actiu');
-    // Punt vermell si la Mina d'avui encara està per fer
-    const mine = DUNGEONS.findIndex((x) => x.mine);
-    if (META.isOpen(save, mine) && !COFRES.mineDone(save, c.o.day)) play.lastChild.classList.add('pendent');
-  }
+  go.append(el('small', null, GRAUS[grau].name));
+  const modes = wing('modes', 'modes', 'Modes', () => hubOpen('modes'));
+  // Punt vermell si la Mina d'avui encara està per fer
+  if (META.isOpen(save, DUNGEONS.findIndex((x) => x.mine)) && !COFRES.mineDone(save, c.o.day)) modes.classList.add('pendent');
+  const graus = wing(`graus n${grau}`, `grau${grau}`, 'Dificultat', () => hubOpen('graus'));
+  // I si s'ha obert un grau nou i encara no s'ha mirat
+  if ((save.rec.grau || 0) > (save.grauVist || 0)) graus.classList.add('pendent');
+  play.append(modes, go, graus);
   c.mid.append(play);
 }
 
-// El còdex del campament: tres pestanyes (enemics, relíquies i fites) damunt d'una llista
+// Les fites: primer les que es poden cobrar, després les que falten i, al final, les cobrades
+function fitesPanel(c) {
+  const fs = CODEX.fites(c.o.save);
+  const head = el('div', 'cap');
+  head.append(el('h2', 'titol', 'Fites'), el('p', 'sub', T('{n} de {m} cobrades', { n: fs.filter((f) => f.paid).length, m: fs.length })));
+  const rank = (f) => (f.done && !f.paid ? 0 : f.paid ? 2 : 1);
+  const list = el('div', 'rotlle codex de-fites');
+  for (const f of [...fs].sort((a, b) => rank(a) - rank(b))) list.append(fitaCard(c, f));
+  c.mid.append(head, list);
+  return list;
+}
+
+// El còdex del campament: dues pestanyes, enemics i relíquies, damunt d'una llista
 function codexPanel(c, keep, flash) {
   const { save } = c.o;
-  const todo = CODEX.claimable(save);
   const head = el('div', 'cap');
   head.append(el('h2', 'titol', 'Còdex'));
   const subs = el('div', 'subpestanyes');
-  const sub = (name, label, count, mark = false) => {
-    const b = el('button', `sub${c.sub === name ? ' actiu' : ''}${mark ? ' pendent' : ''}`);
+  const sub = (name, label, count) => {
+    const b = el('button', `sub${c.sub === name ? ' actiu' : ''}`);
     b.type = 'button';
     b.dataset.sub = name;
     b.append(el('span', null, label), el('b', null, count));
@@ -1101,11 +1102,9 @@ function codexPanel(c, keep, flash) {
     });
     return b;
   };
-  const fs = CODEX.fites(save);
   subs.append(
     sub('enemics', 'Enemics', `${CODEX.seenBeasts(save)}/${CODEX.BEAST_IDS.length}`),
     sub('reliquies', 'Relíquies', `${CODEX.seenRelics(save)}/${RELICS.length}`),
-    sub('fites', 'Fites', `${fs.filter((f) => f.paid).length}/${fs.length}`, todo > 0),
   );
   head.append(subs);
   const list = el('div', `rotlle codex de-${c.sub}`);
@@ -1116,7 +1115,7 @@ function codexPanel(c, keep, flash) {
     }
     list.append(el('h3', 'zona', 'Gent del camí'));
     for (const [id, text] of CODEX.GENT) list.append(folkCard(save, id, text));
-  } else if (c.sub === 'reliquies') {
+  } else {
     for (const r of RELICS) list.append(relicEntry(save, r));
     list.append(el('h3', 'zona', 'Fusions'));
     for (const f of FUSIONS) {
@@ -1125,10 +1124,6 @@ function codexPanel(c, keep, flash) {
       card.querySelector('.rar').textContent = f.from.map((id) => tr(RELIC[id].name)).join(' + ');
       list.append(card);
     }
-  } else {
-    // Primer les que es poden cobrar, després les que falten i, al final, les cobrades
-    const rank = (f) => (f.done && !f.paid ? 0 : f.paid ? 2 : 1);
-    for (const f of [...fs].sort((a, b) => rank(a) - rank(b))) list.append(fitaCard(c, f));
   }
   c.mid.append(head, list);
   c.list = list;
@@ -1270,7 +1265,7 @@ export function hub(o) {
   top.append(nom, right);
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
-  for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['cofres', 'Cofres', 'cofre'], ['missions', 'Missions', 'missions']]) {
+  for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['receptari', 'Receptari', 'llibre'], ['codex', 'Còdex', 'codex']]) {
     const b = el('button', 'pestanya');
     b.type = 'button';
     b.dataset.va = name;
@@ -1278,7 +1273,8 @@ export function hub(o) {
     b.addEventListener('click', () => {
       if (!camp || camp.leaving || (name === 'jugar' && !camp.tab)) return;
       A.play('tab');
-      hubOpen(name === 'jugar' || camp.tab === name ? null : name);
+      if (name === 'receptari') PANELL.llibre(camp); // s'obre a sobre, tan gran com la pantalla
+      else hubOpen(name === 'jugar' || camp.tab === name ? null : name);
     });
     nav.append(b);
   }
@@ -1553,12 +1549,32 @@ export function settings(o) {
   show(body, 'fosc').back = done(o.onClose);
 }
 
+// El lloc del rànquing després d'un viatge: la teva cara, a qui s'acaba de passar per primer cop i què falta per al següent
+const CARES_FI = 5;
+function rangEl({ lloc, millor, curt, passats, seguent, hero }) {
+  const box = el('div', `rang-fi${passats.length ? ' puja' : ''}`);
+  const tx = el('div', 'tx');
+  tx.append(el('b', null, T('Lloc {n} del rànquing', { n: lloc })));
+  if (passats.length) {
+    const L = el('div', 'cares');
+    L.append(el('span', null, 'Has passat'));
+    for (const id of passats.slice(-CARES_FI).reverse()) L.append(caraEl(id, 27, 'ferro'));
+    if (passats.length > CARES_FI) L.append(el('span', null, `+${passats.length - CARES_FI}`));
+    tx.append(L);
+  }
+  // El que falta es compta des del rècord: si aquest viatge no l'ha millorat, es diu quin és
+  tx.append(el('span', 'desc', curt ? T('El teu rècord: {n} punts', { n: num(millor) }) : seguent ? ambNom('Et falten {n} punts per passar {name}.', seguent.name, { n: num(seguent.falten) }) : 'Ets el primer.'));
+  box.append(caraEl(hero, 50, lloc <= 3 ? 'or' : 'esmalt'), tx);
+  return box;
+}
+
 // Final de partida: l'heroi, fins on has arribat, les xifres i les espurnes.
 // `path` = { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }; `stats` = [[xifra, etiqueta]]
 // loot: { vidres, chests: [ids] } — els vidres i els cofres que s'han guanyat
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
 // viatge: { punts, mapes: [{ icon, name, fet, ara }] }, a l'Eixam
-export function ending({ won, title, sub, note, hero, path, viatge = null, stats, relics, mal = null, trob = [], loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
+// rang: el que en diu RANG.apunta, i `hero`: el lloc del rànquing on es queda (vegeu rang.js)
+export function ending({ won, title, sub, note, hero, path, viatge = null, rang = null, stats, relics, mal = null, trob = [], loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
   if (hero) {
     const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
@@ -1586,6 +1602,7 @@ export function ending({ won, title, sub, note, hero, path, viatge = null, stats
     body.append(way, pt);
   }
   if (note) body.append(el('p', 'avis', note));
+  if (rang) body.append(rangEl(rang));
   if (path) {
     // Un punt per sala i un rombe per cada cap final
     const way = el('div', 'cami');
@@ -1700,7 +1717,10 @@ export function ending({ won, title, sub, note, hero, path, viatge = null, stats
     close();
     fn();
   };
-  body.append(button('Torna al campament', leave(onDone)));
-  if (onAgain) body.append(button('Torna-hi', leave(onAgain), 'fluix'));
+  // Els botons, sempre a la vista: si el resum és més llarg que la pantalla, passa per sota
+  const peu = el('div', 'peu-fix');
+  if (onAgain) peu.append(button('Torna-hi', leave(onAgain), 'fluix'));
+  peu.append(button('Torna al campament', leave(onDone)));
+  body.append(peu);
   show(body, 'fosc');
 }

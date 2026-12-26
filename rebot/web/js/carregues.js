@@ -42,7 +42,7 @@ const SEMPRE = ['fanal_ences', 'cofre_fusta', ...NOMS.filter((n) => TAULA[n].len
 // Els que es veuran en aquest mapa, per ordre: l'heroi, els enemics, les coses del camp i el que hi ha a tot arreu
 export const enOrdre = (mapa, hero) => [...new Set([...heroi(hero), ...delMapa(mapa), ...SEMPRE])];
 // El que cal per jugar en un mapa: el que és comú a tots, el terra, l'heroi i el que hi ha en aquest
-const COMU = ['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', ...fulls('inici'), ...fulls('comu')];
+const COMU = ['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', 'cares', ...fulls('inici'), ...fulls('comu')];
 export const perEixam = (mapa, hero) => [...COMU, ...heroi(hero), LLOCS[mapa].fons, ...delMapa(mapa)];
 
 // ---------- Els rebots ----------

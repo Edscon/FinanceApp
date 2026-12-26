@@ -59,17 +59,16 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
   if (shotFile) await page.screenshot({ path: shotFile, type: 'jpeg', quality: 88 });
   const cdp = await ctx.newCDPSession(page);
   const touch = (type, px, py) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: px, y: py }] });
-  // El mode principal, l'Eixam, surt triat: entra a la nit i camina amb el dit
-  must((await page.locator('.mode[data-mode=eixam].actiu').count()) === 1, 'L’Eixam no surt triat d’entrada');
+  // «Juga» comença sempre l'Eixam: hi entra i camina amb el dit
   await page.tap('.boto.baixa');
-  await page.waitForFunction(() => window.rebot.EIXAM.estat(), null, { timeout: 8000 }).catch(() => errors.push('la nit no comença'));
+  await page.waitForFunction(() => window.rebot.EIXAM.estat(), null, { timeout: 8000 }).catch(() => errors.push('l’Eixam no comença'));
   await page.waitForTimeout(700);
   await touch('touchStart', 180, 560);
   for (let i = 1; i <= 8; i++) await touch('touchMove', 180 + i * 6, 560);
   await page.waitForTimeout(1500);
   must(await R(() => { const { s } = window.rebot.EIXAM.estat(); return s.hero.walk && s.hero.x > 10; }), 'arrossegar amb el dit no fa caminar l’heroi');
   await touch('touchEnd');
-  // Plega la nit des de la pausa, torna a l'inici i passa als rebots
+  // Plega el viatge des de la pausa, torna a l'inici i, des de «Modes», entra als rebots
   must((await R(() => window.rebotBack())) === true, 'enrere no obre la pausa de la nit');
   await page.waitForTimeout(400);
   for (let i = 0; i < 2; i++) {
@@ -80,10 +79,10 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
   await page.locator('.vel.on .boto', { hasText: 'Torna al campament' }).tap();
   await page.waitForFunction(() => window.rebot.g.mode === 'camp' && document.querySelector('.camp.on'), null, { timeout: 20000 });
   await page.waitForTimeout(900);
-  await page.tap('.mode[data-mode=rebots]');
+  await page.tap('.ala.modes');
   await page.waitForTimeout(500);
   // Jugar amb el dit: baixa, apunta i llança
-  await page.tap('.boto.baixa');
+  await page.tap('.carta.mapa.triat .entra');
   await page.waitForTimeout(2600);
   must((await R(() => window.rebot.g.mode)) === 'run', 'la partida no comença');
   const box = await page.locator('#game').boundingBox();

@@ -330,7 +330,7 @@ def main():
             ple = sum(fitxa[n][0] * fitxa[n][1] for n in noms) / (w * h)
             print(f'{nom}: {len(noms)} dibuixos, {w}×{h}, ple al {100 * ple:.0f} %, {os.path.getsize(os.path.join(ART, nom + ".webp")) / 1000:.0f} KB')
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes')):
+        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'cares')):
             os.remove(os.path.join(ART, x))
     pes = {x[:-5]: round(os.path.getsize(os.path.join(ART, x)) / 1000) for x in sorted(os.listdir(ART)) if x.endswith('.webp')}
     with open(TAULA, 'w', encoding='utf8') as f:

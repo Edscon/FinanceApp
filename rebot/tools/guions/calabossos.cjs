@@ -23,7 +23,7 @@ module.exports = async (page, shot) => {
   // ---- Campament ----
   const card = (id) => page.locator(`.mapa[data-id="${id}"]`);
   const maps = async () => {
-    await page.click('.ala.mapes');
+    await page.click('.ala.modes');
     await page.waitForSelector('.rotlle.mapes', { timeout: 4000 });
     await page.waitForTimeout(300);
   };
@@ -31,7 +31,7 @@ module.exports = async (page, shot) => {
   if (what === 'tria') {
     // La Baixada, vençuda fins a Difícil: Infern és obert
     await R(() => (window.rebot.save.won.baixada = 2));
-    must(/La Torre del Rellotge/.test(await page.locator('.boto.baixa').textContent()), 'el botó de jugar no diu la Torre');
+    must(!/Torre/.test(await page.locator('.boto.baixa').textContent()), 'el botó de jugar ha de ser sempre el de l’Eixam');
     await maps();
     must(/triat/.test(await card('torre').getAttribute('class')), 'no surt la Torre triada');
     must(await card('torre').locator('.nivel.n1').isDisabled(), 'sense vèncer-la, la Torre només té la dificultat normal');
@@ -39,8 +39,8 @@ module.exports = async (page, shot) => {
     await shot('186-calabossos.jpg');
     await card('baixada').locator('.nivel.n2').click();
     await page.waitForTimeout(300);
-    const s = await R(() => [window.rebot.save.dungeon, window.rebot.save.level, JSON.parse(localStorage.getItem('rebot.desat.v1')).level]);
-    must(s.join() === '0,2,2', `la dificultat no s’ha desat: ${s}`);
+    const s = await R(() => [...window.rebot.save.abans, ...JSON.parse(localStorage.getItem('rebot.desat.v1')).abans]);
+    must(s.join() === '0,2,0,2', `la dificultat no s’ha desat: ${s}`);
     must(/cap amagat al fons/.test(await card('baixada').textContent()) && (await fits()), 'Infern no avisa del cap amagat, o no hi cap');
     await shot('187-dificultats.jpg');
     // La partida surt amb la dificultat triada
@@ -58,7 +58,7 @@ module.exports = async (page, shot) => {
     });
     await page.waitForTimeout(900);
     await maps();
-    must(/Tancat. Venç la Baixada/.test(await card('torre').textContent()) && (await fits()), 'no diu com s’obre la Torre');
+    must(/Tancada. Venç la Baixada/.test(await card('torre').textContent()) && (await fits()), 'no diu com s’obre la Torre');
     must(!(await card('torre').locator('button').count()), 'un mapa tancat no s’ha de poder triar');
     return;
   }

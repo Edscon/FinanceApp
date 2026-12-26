@@ -14,11 +14,11 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(700);
 
   if (what === 'modes') {
-    must(/El Pou/.test(await page.locator('.boto.baixa').innerText()), 'el Pou no és el mode triat');
-    await shot('221-pou-inici.jpg');
     await page.click('.ala.modes');
     await page.waitForTimeout(500);
     const card = page.locator('.mapa[data-id=pou]');
+    must(/triat/.test(await card.getAttribute('class')), 'el Pou no és el que hi ha triat');
+    await shot('221-pou-inici.jpg');
     must(/Rècord: tram 4/.test(await card.innerText()), `la targeta no diu el rècord: ${await card.innerText()}`);
     await card.locator('[data-avall=true]').click();
     await page.waitForTimeout(400);

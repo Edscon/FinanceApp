@@ -1,5 +1,6 @@
 // Comprovacions de la fase 8: la partida es reprèn si l'aplicació es tanca a mitges.
 // Ús: node tools/play.cjs tools/guions/fase8.cjs "" 360 760 2
+const { rebots } = require('./comu.cjs');
 const premi = require('../premi.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
@@ -13,7 +14,7 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(600);
   must((await R(() => window.rebot.g.mode)) === 'camp', 'sense partida desada ha d’obrir el campament');
   // Comença una partida, neteja la primera sala i passa a la segona
-  await page.click('.boto.baixa');
+  await rebots(page);
   await page.waitForTimeout(2400);
   await R(() => {
     const rb = window.rebot;

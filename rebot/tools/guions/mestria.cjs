@@ -5,6 +5,7 @@
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=guspira&heroi=cremallot&mestria=feta&variant=1&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=reflux&heroi=pescallunes&mestria=feta&variant=1&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=superat&heroi=fanaler&mestria=9,20,8&seed=12" 360 760 2
+const { rebots } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -72,7 +73,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(300);
     await shot('78-targeta-variant.jpg');
     await page.click('.pestanya[data-va=jugar]');
-    await page.click('.boto.baixa');
+    await rebots(page);
     await page.waitForTimeout(2000);
     const run = await R(() => ({ mode: window.rebot.g.mode, alt: window.rebot.g.s.hero.alt, run: window.rebot.run.alt }));
     must(run.mode === 'run' && run.alt === true && run.run === true, `la partida no porta la variant: ${JSON.stringify(run)}`);

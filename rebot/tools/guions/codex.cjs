@@ -21,10 +21,20 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(600);
   // Obre el còdex i una de les seves pestanyes; res no ha de sortir de la pantalla
   const openCodex = async () => {
-    await page.click('.rombe[data-va=codex]');
+    await page.click('.pestanya[data-va=codex]');
     await page.waitForSelector('.rotlle.codex', { timeout: 5000 });
     await page.waitForTimeout(450);
   };
+  // Les fites tenen el seu plafó, a la dreta de l'inici. Retorna quantes n'hi ha de cobrades
+  const openFites = async () => {
+    await page.click('.pestanya[data-va=jugar]');
+    await page.waitForTimeout(200);
+    await page.click('.rombe[data-va=fites]');
+    await page.waitForSelector('.rotlle.codex.de-fites', { timeout: 5000 });
+    await page.waitForTimeout(400);
+    return cobrades();
+  };
+  const cobrades = async () => parseInt(await page.locator('.camp .cap .sub').innerText(), 10);
   const tab = async (name) => {
     await page.click(`.subpestanyes .sub[data-sub="${name}"]`);
     await page.waitForSelector(`.rotlle.codex.de-${name}`, { timeout: 5000 });
@@ -51,7 +61,7 @@ module.exports = async (page, shot) => {
     must(await page.locator('.rombe[data-va=fites].pendent').count(), 'el botó de fites no avisa que hi ha fites per cobrar');
     await openCodex();
     const c = await counts();
-    must(c.enemics === `${mig}/${N}` && c.reliquies === '18/42' && /^0\/\d+$/.test(c.fites), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
+    must(c.enemics === `${mig}/${N}` && c.reliquies === '18/42' && !('fites' in c), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
     const beasts = await page.$$eval('.rotlle.codex .carta:not(.gent)', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length, zones: document.querySelectorAll('.rotlle.codex .zona').length }));
     must(N >= 48 && beasts.all === N && beasts.unknown === N - mig && beasts.zones === 8, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
     // I, al final, la gent del camí: de qui no s'ha fet tracte només en surt la silueta
@@ -66,7 +76,7 @@ module.exports = async (page, shot) => {
     const rel = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length }));
     must(rel.all === 42 + 12 && rel.unknown === 24, `les relíquies del còdex no són les que toquen: ${JSON.stringify(rel)}`);
     await snap('148-codex-reliquies.jpg');
-    await tab('fites');
+    must((await openFites()) === 0, 'encara no s’ha cobrat cap fita');
     const fit = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, can: els.filter((e) => e.classList.contains('cobra')).length, first: els[0].classList.contains('cobra') }));
     must(fit.all >= 20 && fit.can >= 3 && fit.first, `les fites no surten amb les cobrables al davant: ${JSON.stringify(fit)}`);
     await snap('149-codex-fites.jpg');
@@ -78,7 +88,7 @@ module.exports = async (page, shot) => {
     const after = await R((id) => ({ sparks: window.rebot.save.sparks, paid: !!window.rebot.save.fites[id], chip: document.querySelector('.xip b').textContent, stored: Object.keys(localStorage).some((k) => localStorage.getItem(k).includes(`"${id}":true`)) }), id);
     must(after.sparks > before && after.paid && after.chip === String(after.sparks) && after.stored, `la fita no s’ha cobrat bé: ${before} → ${JSON.stringify(after)}`);
     must((await page.$$eval('.rotlle.codex .carta.cobra', (els) => els.length)) === fit.can - 1, 'la fita cobrada es pot tornar a cobrar');
-    must((await counts()).fites.startsWith('1/'), 'el comptador de fites no ha pujat');
+    must((await cobrades()) === 1, 'el comptador de fites no ha pujat');
     // «Jugar» torna a l'inici
     await page.click('.pestanya[data-va=jugar]');
     await page.waitForTimeout(400);
@@ -92,7 +102,7 @@ module.exports = async (page, shot) => {
     await page.$eval('.rotlle.codex', (l) => { l.scrollTop = l.scrollHeight; });
     await page.waitForTimeout(300);
     await snap('150-codex-caps.jpg');
-    await tab('fites');
+    await openFites();
     // Es cobren totes, una darrere l'altra: el punt d'avís s'apaga
     let n = 0;
     for (; n < 40 && (await page.locator('.rotlle.codex .carta.cobra').count()); n++) {
@@ -112,7 +122,7 @@ module.exports = async (page, shot) => {
     const c = await counts();
     must(c.enemics === `0/${N}` && c.reliquies === '0/42', `un desat nou no ha de conèixer res: ${JSON.stringify(c)}`);
     must((await page.locator('.rotlle.codex .carta.incognit').count()) === N + 3, 'en un desat nou tots els enemics i tota la gent del camí són desconeguts');
-    await tab('fites');
+    await openFites();
     must(!(await page.locator('.rotlle.codex .carta.cobra').count()), 'en un desat nou no hi ha fites fetes');
   } else if (what === 'partida') {
     // En una partida de debò: els enemics de la sala queden apuntats i, en vèncer-los, compten

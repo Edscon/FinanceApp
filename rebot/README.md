@@ -70,7 +70,7 @@ bash tools/artefacte.sh carpeta                           # el joc per pujar com
 
 El joc s'obre a la pantalla d'inici. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
-La primera vegada que s'obre el joc surt triat l'Eixam, i després, l'últim mode que s'ha fet servir (`save.principal` diu que ja s'ha triat una vegada; `?principal=rebots` hi deixa els rebots, i `tools/play.cjs` l'afegeix a tots els recorreguts).
+«Juga» comença sempre l'Eixam, amb la dificultat que hi ha triada. Als altres modes (els rebots, amb els seus mapes i reptes) s'hi entra des de «Modes», que és una sola llista; `save.dungeon` hi queda triat només mentre s'hi juga i `save.abans` recorda quin mapa i quina dificultat hi havia (`META.setMode()`, `META.rebots()`).
 Per provar la progressió: `?espurnes=500`, `?vidres=40`, `?cofres=3,1,1` (fusta, ferro i or), `?dia=20000` (fixa el dia de les missions i del regal), `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?mestria=feta` (o `?mestria=9,20,3`: avenç dels tres reptes de l'heroi triat), `?variant=1` (juga amb la variant), `?millores=max`, `?calabos=torre` (el calabós) i `?dificultat=2` (0 Normal, 1 Difícil, 2 Infern, 3 Abisme; es poden combinar amb els anteriors).
 Per provar la càrrega i la fluïdesa: `?fons=no` (demana només els dibuixos del lloc on es va, i si en falta algun es nota) i `?dibuix=alta` (o `mitjana` o `baixa`: la qualitat del dibuix, sense passar pels ajustos).
 `web/spritetest.html` ensenya tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.

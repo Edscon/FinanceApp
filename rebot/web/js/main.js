@@ -12,6 +12,7 @@ import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
 import * as META from './meta.js';
+import * as RANG from './rang.js';
 import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
 import * as MESTRIA from './mestria.js';
@@ -27,7 +28,7 @@ import * as I18N from './i18n.js';
 import { ALL as TAULES } from './taules.js';
 import { T } from './i18n.js';
 import { ACC, setAcc } from './acces.js';
-import { hitHome, prepareHome, imatgesInici, imatgesAltre } from './inici.js';
+import { hitHome, prepareHome, imatgesInici } from './inici.js';
 
 window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
 const q = new URLSearchParams(location.search);
@@ -117,6 +118,7 @@ const today = () => +q.get('dia') || COFRES.dayOf();
 
 function openCamp(gained = 0) {
   g.mode = 'camp';
+  META.setMode(save, true); // «Juga» és sempre l'Eixam; als rebots s'hi entra des de «Modes»
   g.leaving = false;
   run = null;
   g.run = null;
@@ -136,7 +138,7 @@ function openCamp(gained = 0) {
   campRoom();
   if (COFRES.refresh(save, today(), META.openIds(save))) SAVE.store(save);
   g.home = { save, chest: COFRES.chests(save) > 0 };
-  deFons([...imatgesAltre(save), ...deFonsAra(save)]); // la porta de l'altre mode, a punt per quan es canviï; i el que caldrà per jugar
+  deFons(deFonsAra(save)); // el que caldrà per jugar
   paused = false;
   UI.pauseButton(false);
   A.music('camp');
@@ -154,7 +156,8 @@ function openCamp(gained = 0) {
       g.home.chest = COFRES.chests(save) > 0;
       if (kind === 'hero') campRoom();
       if (kind === 'hero' || kind === 'nivell') g.home.flash = 1;
-      deFons(deFonsAra(save)); // si ha canviat el mode, el mapa o l'heroi, ara en cal un altre
+      // Si ha canviat l'heroi, en calen uns altres. I a «Modes», els del mapa de rebots que hi ha triat, per si s'hi entra
+      deFons(kind === 'rebots' ? perRebots(META.rebots(save).i, save.hero) : deFonsAra(save));
     },
   });
 }
@@ -196,7 +199,7 @@ function openSettings() {
     onOpts: setOpt,
     onTutor: () => {
       ses.tutor = true;
-      if (RUN.DUNGEONS[save.dungeon].swarm) META.setDungeon(save, 0); // el tutorial és del mode de rebots
+      META.setMode(save, false); // el tutorial és del mode de rebots
       descend();
     },
     // Canvi d'idioma: es desa, es tradueixen les taules i es torna a pintar el campament i els ajustos
@@ -697,6 +700,7 @@ function finish(won, quit = false) {
     // Drecera: una altra partida amb el mateix heroi, sense passar pel campament
     onAgain: () => {
       openCamp(sparks);
+      META.setMode(save, false);
       startRun();
     },
   });
@@ -2371,6 +2375,7 @@ async function boot() {
   let snap = directe ? null : SAVE.loadRun();
   if (snap && !RUN.validRun(snap.run, snap.kind)) snap = null;
   const nit = directe ? null : EIXAM.repren(SAVE.loadNit());
+  if (!snap) META.setMode(save, true); // a l'inici hi ha sempre l'Eixam (vegeu openCamp)
   let cal = imatgesInici(save);
   if (snap) cal = perRebots(snap.run.dungeon || 0, snap.run.hero);
   else if (nit) cal = perEixam(nit.nit, nit.hero.type);
@@ -2411,12 +2416,6 @@ async function boot() {
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar
   if (q.get('tutorial') === 'no') save.tutor = true;
   if (q.get('tutorial') === 'si') save.tutor = false;
-  // L'Eixam és el mode principal: el primer cop que s'obre el joc amb ell surt triat; després, el mode que es deixi.
-  // ?principal=rebots deixa els rebots (els recorreguts de prova d'aquest mode el porten sempre)
-  if (!save.principal) {
-    save.principal = true;
-    if (q.get('principal') !== 'rebots') META.setMode(save, true);
-  }
   // ?seed, ?sala… porten de dret a una partida de rebots (vegeu més avall)
   const deDret = q.get('mode') !== 'eixam' && ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida'].some((k) => q.has(k));
   if (deDret) META.setMode(save, false);
@@ -2443,6 +2442,8 @@ async function boot() {
     const n = Math.min(RUTA.length, +x || 0);
     if (n && META.gradeOpen(save, grau)) META.bankSwarm(save, { grau, won: n === RUTA.length, vencuts: RUTA.slice(0, n), passats: Math.min(RUTA.length - 1, n), t: 400 * n, punts: 7800 * n, guany: 90 * n, kills: 900 * n, lit: 4 * n, elits: 0, net: 9 });
   });
+  // ?marques=21000,9000: els punts d'altres viatges, amb el grau que hi ha triat
+  if (q.get('marques')) q.get('marques').split(',').forEach((p, i) => RANG.apunta(save, { p: +p, g: META.gradeOf(save), m: Math.min(RUTA.length, Math.floor(+p / 9000)), t: 300 + +p / 25, k: +p / 9, l: 4 + +p / 700, h: Object.keys(HEROES)[i % 8] }));
   // ?receptes=6 (o tots): fusions que ja s'han descobert
   if (q.get('receptes')) for (const id of Object.keys(RECEPTES).slice(0, q.get('receptes') === 'tots' ? 99 : +q.get('receptes'))) save.receptes[id] = 1;
   // ?fusions=40 (o totes): el mateix, amb les que no tenen recepta, escampades per tot el receptari

@@ -65,7 +65,7 @@ if (process.send) {
     });
     const cop = log.hurt[log.hurt.length - 1];
     process.send({
-      hero, seed, trams, fase: s.phase, mapa: s.mapa, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, espurnes: s.guany + s.punts / VIATGE.paga.canvi, qui: cop ? cop[1] : '',
+      hero, seed, trams, fase: s.phase, mapa: s.mapa, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, espurnes: s.guany + s.punts / GRAUS[grau].punts / VIATGE.paga.canvi, qui: cop ? cop[1] : '',
       mal: s.by, porta: s.slots.flatMap((a) => a.ids),
     });
   });

@@ -27,6 +27,8 @@ import * as REAC from '../web/js/eixam-reaccions.js';
 import * as TRO from '../web/js/eixam-troballes.js';
 import * as PUJ from '../web/js/eixam-pujades.js';
 import * as PROESA from '../web/js/proeses.js';
+import * as RANG from '../web/js/rang.js';
+import { CARES } from '../web/js/taula-cares.js';
 import * as FOS from '../web/js/eixam-fosos.js';
 import * as I18 from '../web/js/i18n.js';
 import { MARCS, COSTAT, CANTO, VORA, K } from '../web/js/taula-marcs.js';
@@ -612,9 +614,6 @@ test('canviar de mode: de l’Eixam es torna al mapa de rebots i a la dificultat
     META.setMode(s, false);
     assert.deepEqual(on(s), [1, 1]);
   }
-  assert.equal(META.newSave().principal, false);
-  assert.equal(META.normalize({ v: 2, principal: true }).principal, true);
-  assert.equal(META.normalize({ v: 2, principal: 'x' }).principal, false);
   // Desats d'abans, trencats o amb un mapa que ara és tancat: es torna a la Baixada
   for (const abans of [undefined, 'x', [99, 3], [EIXAM, 0], [1, 1], [-1, 2]]) {
     const s = META.normalize({ v: 2, dungeon: EIXAM, abans });
@@ -622,6 +621,30 @@ test('canviar de mode: de l’Eixam es torna al mapa de rebots i a la dificultat
     META.setMode(s, false);
     assert.deepEqual(on(s), [0, 0]);
   }
+});
+
+test('els rebots es trien des de «Modes» sense moure’s de l’Eixam', () => {
+  const EIXAM = RUN.DUNGEONS.findIndex((d) => d.swarm);
+  const save = META.newSave();
+  assert.deepEqual(META.rebots(save), { i: 0, n: 0 });
+  META.setMode(save, true);
+  // Només el que és obert, i amb les dificultats que hi ha obertes
+  assert.equal(META.triaRebots(save, 1), false, 'la Torre encara és tancada');
+  assert.equal(META.triaRebots(save, EIXAM), false, 'l’Eixam no és cap mapa de rebots');
+  assert.equal(META.triaRebots(save, 99), false);
+  assert.equal(META.triaRebots(save, 0, 1), false, 'Difícil encara és tancat');
+  save.won = { baixada: 2, torre: 1 };
+  for (const [i, n, val] of [[0, 2, true], [0, 3, false], [1, 1, true], [1, 2, false], [1, 0.5, false], [1, -1, false], [1, 1, true]]) assert.equal(META.triaRebots(save, i, n), val, `${i}, ${n}`);
+  assert.deepEqual([META.rebots(save), save.dungeon, save.level], [{ i: 1, n: 1 }, EIXAM, 0], '«Juga» continua sent l’Eixam');
+  // En entrar-hi, es juga el que s'ha triat; i es recorda per al proper cop
+  META.setMode(save, false);
+  assert.deepEqual([save.dungeon, save.level, META.rebots(save)], [1, 1, { i: 1, n: 1 }]);
+  META.setMode(save, true);
+  const nou = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual(META.rebots(nou), { i: 1, n: 1 });
+  // Si el que hi havia triat ja no és obert, la Baixada
+  nou.won = {};
+  assert.deepEqual(META.rebots(nou), { i: 0, n: 0 });
 });
 
 test('els calabossos: cada un s’obre vencent l’anterior, i cada dificultat, vencent-lo en l’anterior', () => {
@@ -10661,6 +10684,113 @@ test('l’Eixam, la pedra que crida: en surten enemics forts i, quan han caigut 
     assert.deepEqual([s.tro.vistos - abans, s.tro.nMapa, s.gold], [1, 0, 0]);
     for (const o of EIX.obreCofre(s)) assert.ok(TRO.TROBALLES[o.id].rar >= 1, o.id);
   });
+});
+
+// ---------- El rànquing (rang.js) ----------
+
+test('el rànquing: dotze a la taula, de menys a més, amb cara i nom', () => {
+  const R = RANG.RIVALS;
+  assert.equal(R.length, 12);
+  assert.equal(RANG.TOTS, 13);
+  assert.equal(new Set(R.map((r) => r.id)).size, 12);
+  R.forEach((r, i) => assert.ok(Number.isInteger(r.p) && r.p > (i ? R[i - 1].p : 0), r.id));
+  // Cada un és algú del joc, amb la cara dibuixada; i també hi ha la dels vuit herois
+  for (const r of R) assert.ok(SPRITES[r.id] && CARES.includes(r.id), r.id);
+  for (const id of Object.keys(HEROES)) assert.ok(CARES.includes(id), id);
+  // Cada graó costa més que l'anterior, i cap és un salt impossible: passats els primers, entre un quart i mig més
+  for (let i = 2; i < R.length; i++) {
+    assert.ok(R[i].p - R[i - 1].p >= R[i - 1].p - R[i - 2].p, `${R[i].id}: el graó s’escurça`);
+    if (i > 3) assert.ok(R[i].p / R[i - 1].p >= 1.25 && R[i].p / R[i - 1].p <= 1.5, `${R[i].id}: ${R[i].p / R[i - 1].p}`);
+  }
+});
+
+test('el rànquing: en quin lloc quedes, qui tens a sobre i a qui passes', () => {
+  const R = RANG.RIVALS;
+  const dalt = R[R.length - 1];
+  assert.equal(RANG.lloc(0), 13);
+  R.forEach((r, i) => assert.deepEqual([RANG.lloc(r.p - 1), RANG.lloc(r.p)], [13 - i, 12 - i], `${r.id}: empatant, passa`));
+  assert.equal(RANG.lloc(1e9), 1);
+  assert.deepEqual([RANG.seguent(0).id, RANG.seguent(0).falten], [R[0].id, R[0].p]);
+  assert.deepEqual([RANG.seguent(R[0].p).id, RANG.seguent(R[0].p + 0.7).falten], [R[1].id, R[1].p - R[0].p]);
+  assert.equal(RANG.seguent(dalt.p), null);
+  assert.deepEqual(RANG.passats(R[0].p, R[3].p).map((r) => r.id), [R[1].id, R[2].id, R[3].id]);
+  assert.deepEqual(RANG.passats(R[3].p, R[3].p), []);
+  // La taula, de dalt a baix, amb tu al mig
+  const save = META.newSave();
+  const files = (s) => RANG.taula(s);
+  let T = files(save);
+  assert.equal(T.length, 13);
+  assert.ok(T[12].jo && T[12].p === 0, 'qui no ha jugat mai hi surt l’últim');
+  save.rang = [{ p: R[4].p + 5, g: 0, m: 1, t: 500, k: 100, l: 9, h: 'guilla' }];
+  T = files(save);
+  assert.equal(T.findIndex((f) => f.jo), 13 - 6);
+  T.forEach((f, i) => assert.ok(f.n === i + 1 && (!i || f.p <= T[i - 1].p), JSON.stringify(f)));
+});
+
+test('el rànquing: cada viatge s’hi apunta, en queden cinc, i es diu si és un rècord', () => {
+  const save = META.newSave();
+  const va = (p, o = {}) => RANG.apunta(save, { p, g: 0, m: 1, t: 400.9, k: 300, l: 12, h: 'arna', ...o });
+  const a = va(4200);
+  assert.deepEqual([a.lloc, a.millor, a.curt, a.record, a.passats, a.seguent.id], [11, 4200, false, false, ['porquet', 'titella'], 'mandragora'], 'el primer de tots no és cap rècord');
+  const b = va(9000);
+  assert.deepEqual([b.lloc, b.curt, b.record, b.passats, b.seguent.falten], [10, false, true, ['mandragora'], 4000]);
+  // Un de més fluix no mou el lloc, però també es desa
+  const c = va(2000);
+  assert.deepEqual([c.lloc, c.millor, c.curt, c.record, c.passats], [10, 9000, true, false, []]);
+  assert.deepEqual(save.rang.map((r) => r.p), [9000, 4200, 2000]);
+  assert.deepEqual(save.rang[0], { p: 9000, g: 0, m: 1, t: 400, k: 300, l: 12, h: 'arna' });
+  for (const p of [500, 12000.8, 700, 9000]) va(p);
+  assert.deepEqual(save.rang.map((r) => r.p), [12000, 9000, 9000, 4200, 2000]);
+  // Sense cap punt no hi ha res per apuntar
+  const z = va(0);
+  assert.deepEqual([save.rang.length, z.curt, z.record], [5, true, false]);
+  const nou = META.newSave();
+  assert.deepEqual([RANG.apunta(nou, { p: 0 }).lloc, nou.rang], [13, []]);
+  // De dalt de tot, no hi ha ningú més
+  assert.equal(RANG.apunta(nou, { p: 200000 }).seguent, null);
+});
+
+test('el rànquing: el que es desa es repara, i un desat d’abans hi entra amb els rècords que ja tenia', () => {
+  const net = (o) => META.normalize(JSON.parse(JSON.stringify({ ...META.newSave(), ...o })));
+  const bo = { p: 21000, g: 1, m: 2, t: 700, k: 4000, l: 31, h: 'roc' };
+  assert.deepEqual(net({ rang: [bo] }).rang, [bo]);
+  // Trossos trencats: fora els que no tenen punts, i el que no pot ser es deixa al mínim
+  assert.deepEqual(net({ rang: [null, 'x', { p: -3 }, { p: 'z' }, { p: 900, g: 7, m: 99, t: 'a', l: 0, h: 'ningú' }] }).rang, [{ p: 900, g: 0, m: ED.RUTA.length, t: 0, k: 0, l: 1, h: null }]);
+  assert.equal(net({ rang: Array.from({ length: 9 }, (_, i) => ({ ...bo, p: 1000 + i })) }).rang.length, RANG.MARQUES);
+  assert.deepEqual(net({ rang: [{ ...bo, p: 10 }, bo] }).rang.map((r) => r.p), [21000, 10]);
+  // Un desat de la 0.061: els rècords de cada grau, amb els punts del grau comptats com ara, i un sol cop
+  const vell = { ...META.newSave(), rec: { caps: { cementiri: 2, panta: 1, farga: 1, far: 1 }, viatge: { 0: { p: 25000, m: 3, k: 4000, t: 900 }, 1: { p: 6000, m: 1, k: 900 } }, grau: 1 } };
+  delete vell.rang;
+  delete vell.grauVist;
+  const s = META.normalize(JSON.parse(JSON.stringify(vell)));
+  assert.deepEqual(s.rang.map((r) => [r.p, r.g, r.m]), [[25000, 0, ED.RUTA.length], [6000 * ED.GRAUS[1].punts, 1, 1]]);
+  assert.equal(META.tripRec(s, 1).p, 6000 * ED.GRAUS[1].punts);
+  assert.equal(s.grauVist, 1, 'el grau que ja tenia obert no és cap novetat');
+  const dos = META.normalize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual([dos.rang, dos.rec.viatge], [s.rang, s.rec.viatge], 'tornar-lo a obrir no torna a multiplicar');
+});
+
+test('els punts: a més dificultat, més en val cada cosa; les espurnes, no dues vegades', () => {
+  const P = ED.GRAUS.map((g) => g.punts);
+  assert.equal(P[0], 1);
+  P.forEach((p, i) => assert.ok(!i || p > P[i - 1], `grau ${i}`));
+  const val = ED.GRAUS.map((g, grau) => {
+    const s = nit({ grau });
+    const e = gent(s, 'rata', 40, 0);
+    passa(s, 1 / 60);
+    const p = s.punts;
+    EIX.fereix(s, e, 1e6, { raw: true });
+    return s.punts - p;
+  });
+  assert.deepEqual(val, P.map((p) => p * ED.VIATGE.punts.mort));
+  // El mateix viatge, amb els punts de cada grau: les espurnes només pugen amb el premi del grau
+  const paga = ED.GRAUS.map((g, grau) => META.bankSwarm(META.newSave(), { grau, t: 300, kills: 1500, guany: 100, punts: 6000 * g.punts, elits: 4 }).sparks);
+  paga.forEach((n, i) => assert.ok(Math.abs(n - paga[0] * (1 + ED.GRAUS[i].premi)) <= 1.5, `grau ${i}: ${n}`));
+  // I hi queda apuntat amb qui s'hi va
+  const save = META.newSave();
+  const r = META.bankSwarm(save, { grau: 2, t: 640, kills: 2100, punts: 13500, passats: 1, vencuts: ['cementiri'], level: 22, hero: 'arna' });
+  assert.deepEqual(save.rang, [{ p: 13500, g: 2, m: 1, t: 640, k: 2100, l: 22, h: 'arna' }]);
+  assert.deepEqual([r.rang.lloc, r.record], [9, false]);
 });
 
 test('l’Eixam, l’ídol: els enemics tenen més vida i tot dona més or, llum i punts, fins que s’acaba el viatge', () => {

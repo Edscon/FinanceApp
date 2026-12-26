@@ -14,6 +14,7 @@ import { lluir, retol, esVeu, cosa } from './eixam-dibuix.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
 import * as PZ from './pinzell.js';
+import * as RV from './eixam-rang.js';
 
 const TAU = Math.PI * 2;
 const RND = Math.random;
@@ -257,18 +258,20 @@ export function rellotge(E, y1) {
   ctx.drawImage(icon('estrella', Math.round(q)), x, y - q / 2 - u, q, q);
   retol(ctx, punts, x + q + 4 * u, y, mida, PAL.bone, 'left');
   if (per) retol(ctx, per, x + q + 11 * u + wp, y, mida * (1 + 0.6 * E.multT), PAL.gold, 'left');
+  // Qui és el següent del rànquing i què falta per passar-lo: per això també es pot voler quedar-s'hi
+  const y3 = y + 1 * u + RV.seguent(E, W / 2, y + 20 * u);
   // I el mal de més que fan, quan fa massa estona que s'hi és
   const dents = mossega(s);
-  if (!dents) return y1 + 38 * u;
+  if (!dents) return y3 + 18 * u;
   const mal = T('Cops +{n}', { n: num(dents / 2, dents % 2) });
   const lletra = 13 * u * (1 + 0.5 * E.dentsT);
   ctx.font = `${lletra}px "Rebot Tinta", sans-serif`;
   const wd = ctx.measureText(mal).width + 3 * u;
   const x2 = W / 2 - (wd + lletra) / 2;
-  const y2 = y + 17 * u;
+  const y2 = y3 + 17 * u;
   retol(ctx, mal, x2, y2, lletra, '#ff8a78', 'left');
   ctx.drawImage(icon('heart', Math.round(lletra)), x2 + wd, y2 - lletra / 2 - u, lletra, lletra);
-  return y1 + 55 * u;
+  return y2 + 18 * u;
 }
 
 // ---------- D'un mapa a l'altre ----------

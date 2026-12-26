@@ -72,29 +72,20 @@ module.exports = async (page, shot) => {
     await page.click('.camp .mestria >> nth=0');
     await fits('mestria');
     await R(() => window.rebot.UI.close(true));
-    for (const [q, name] of [['.pestanya[data-va=cofres]', 'cofres'], ['.pestanya[data-va=missions]', 'missions'], ['.pestanya[data-va=jugar]', 'inici']]) {
-      await page.click(q);
-      await fits(name);
-    }
-    for (const va of ['regal', 'records']) {
+    await page.click('.pestanya[data-va=jugar]');
+    await fits('inici');
+    for (const va of ['cofres', 'missions', 'regal', 'rang', 'fites']) {
       await page.click(`.rombe[data-va=${va}]`);
       await fits(va);
       await page.click('.pestanya[data-va=jugar]');
     }
-    await page.click('.ala.mapes');
-    await fits('mapes');
-    await page.click('.pestanya[data-va=jugar]');
     await page.click('.ala.modes');
     await fits('modes');
     await page.click('.pestanya[data-va=jugar]');
-    await page.click('.mode[data-mode=eixam]');
-    await fits('inici de l’Eixam');
-    await page.click('.ala.viatge');
-    await fits('viatge');
-    await page.click('.pestanya[data-va=jugar]');
-    await page.click('.mode[data-mode=rebots]');
-    await page.click('.rombe[data-va=codex]');
-    for (const t of ['enemics', 'reliquies', 'fites']) {
+    await page.click('.ala.graus');
+    await fits('dificultat');
+    await page.click('.pestanya[data-va=codex]');
+    for (const t of ['enemics', 'reliquies']) {
       await page.click(`.subpestanyes .sub[data-sub="${t}"]`);
       await fits(`còdex ${t}`);
     }

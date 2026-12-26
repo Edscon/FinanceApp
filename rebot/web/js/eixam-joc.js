@@ -8,6 +8,7 @@ import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
+import * as RV from './eixam-rang.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
@@ -82,6 +83,7 @@ const escenari = (v, s, save, o) => ({
   ...OR.nou(), // l'or, els cofres i les troballes
   ...VI.nou(), // el rellotge, el portal i el pas d'un mapa a l'altre
   ...FD.nou(), // l'últim mapa
+  ...RV.nou(save, s), // a qui s'ha passat al rànquing
   girs: 0, // ruletes que s'han vist aquest viatge: les primeres són més llargues
 });
 
@@ -255,6 +257,7 @@ function acaba(won, quit = false) {
     note: got.puja ? T('S’ha obert un grau nou: {name}', { name: tr(GRAUS[got.puja].name) }) : got.record ? 'Rècord nou!' : null,
     hero: s.hero.type,
     path: null,
+    rang: { ...got.rang, hero: s.hero.type },
     viatge: { punts: Math.floor(s.punts), mapes: RUTA.map((id, i) => ({ icon: VI.EMBLEMA[id], name: NITS[id].name, fet: i < passats || s.vencuts.includes(id), ara: !won && i === s.mapa })) },
     stats: [[rellotge(s.t), 'temps'], [num(s.kills), 'enemics'], [`×${s.re.cadena.max}`, 'cadena'], [s.tro.vistos, 'cofres']],
     relics: s.slots.map(idDe),
@@ -1674,6 +1677,13 @@ export function tick(dt, cec = false) {
   if (!E) return;
   for (const ev of s.events.splice(0)) passa(ev);
   anima(dt);
+  if (s.phase === 'joc') {
+    const a = RV.passat(E);
+    if (a) {
+      avisa(a);
+      A.play('passa', undefined, 1);
+    }
+  }
   if (s.phase === 'mort' && E.fiT > 1.5) acaba(false);
   else if (E.guanyada) acaba(true);
   if (!E || cec) return;

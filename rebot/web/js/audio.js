@@ -770,6 +770,11 @@ export function createEngine(ctx) {
       [0, 7, 12, 16].forEach((n, i) => tone(t + 1.5 + i * 0.18, { type: 'triangle', f: 146.8 * semi(n), dur: 2.6, vol: 0.085, a: 0.9, send: 0.6 }));
       [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => bell(t + 1.7 + i * 0.24, 293.7 * semi(n), 0.08, 1.7));
     },
+    // Passar algú al rànquing: tres notes que s'enfilen i un cop de vent
+    passa: (t) => {
+      [0, 7, 12].forEach((n, i) => bell(t + i * 0.075, 587.3 * semi(n), 0.085, 0.8));
+      noise(t, { type: 'bandpass', f: 900, f1: 3200, q: 0.9, dur: 0.28, vol: 0.07, a: 0.04 });
+    },
     // Les reaccions: cada mena té una veu, i cada reacció són les dues veus de les seves menes, una darrere l'altra (vegeu VEUS)
     fita: (t, o) => {
       const k = o.k ?? 0;

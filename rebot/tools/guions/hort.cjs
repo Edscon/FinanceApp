@@ -17,7 +17,7 @@ module.exports = async (page, shot) => {
 
   if (what === 'entrada') {
     await shot('250-inici-vila.jpg');
-    await page.click('.ala.mapes');
+    await page.click('.ala.modes');
     await page.waitForTimeout(500);
     // La targeta triada és l'última de la llista: s'ha de veure sencera sense haver de baixar
     const seen = await R(() => {

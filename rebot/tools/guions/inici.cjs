@@ -3,6 +3,7 @@
 //   node tools/play.cjs tools/guions/inici.cjs "captura=cofres&dia=20000&cofres=2,1,1" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=regal&dia=20000" 360 640 2
+const { rebots } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const must = (ok, msg) => {
@@ -36,7 +37,7 @@ module.exports = async (page, shot) => {
     must(await page.locator('.rotlle.cofres').count(), 'tocar el cofre no obre els cofres');
     await home();
     // I «Juga» comença la partida al mapa triat
-    await page.click('.boto.baixa');
+    await rebots(page);
     await page.waitForFunction(() => window.rebot.g.mode === 'run', null, { timeout: 5000 });
     must((await R(() => window.rebot.run.dungeon)) === 1, 'la partida no és a la Torre');
   } else if (what === 'cofres') {
@@ -60,7 +61,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     // La relíquia de sortida és a la bossa i es gasta
     await home();
-    await page.click('.boto.baixa');
+    await rebots(page);
     await page.waitForFunction(() => window.rebot.g.mode === 'run', null, { timeout: 5000 });
     const r = await R(() => [window.rebot.run.relics.length, window.rebot.save.gifts]);
     must(r.join() === '1,0', `la relíquia de sortida: ${r}`);

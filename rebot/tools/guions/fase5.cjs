@@ -5,6 +5,7 @@
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=millores&espurnes=400" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=habilitat&heroi=roc&seed=5&enemics=rata,ratpenat&n=6" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=ale&seed=5&millores=max" 360 760 2
+const { rebots } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
@@ -17,8 +18,8 @@ module.exports = async (page, shot) => {
   if (what === 'camp') {
     must((await R(() => window.rebot.g.mode)) === 'camp', 'no és al campament');
     await shot('22-campament.jpg');
-    // «Juga» comença la partida
-    await page.click('.boto.baixa');
+    // Des de «Modes» comença una partida de rebots
+    await rebots(page);
     await page.waitForTimeout(2000);
     must((await R(() => window.rebot.g.mode)) === 'run', 'la partida no ha començat');
     must((await R(() => window.rebot.g.s.enemies.length)) > 0, 'la primera sala no té enemics');

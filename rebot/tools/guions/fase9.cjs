@@ -11,18 +11,19 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(1200);
   if (what === 'petit') {
     // En un mòbil curt hi cap tot, sense trepitjar-se, i la llista de millores es pot recórrer fins al final
-    const boxes = await page.evaluate(() => ['.tira', '.laterals', '.qui', '.tria-mode', '.juga', '.baix'].map((q) => {
+    const boxes = await page.evaluate(() => ['.tira', '.laterals', '.qui', '.juga', '.baix'].map((q) => {
       const r = document.querySelector(`.camp ${q}`).getBoundingClientRect();
       return [q, Math.round(r.top), Math.round(r.bottom)];
     }));
     for (let i = 1; i < boxes.length; i++) must(boxes[i][1] >= boxes[i - 1][2] - 2, `${boxes[i][0]} trepitja ${boxes[i - 1][0]}: ${JSON.stringify(boxes)}`);
     await shot('37-mobil-petit.jpg');
-    // La pista de cada mode marxa quan ja se n'han jugat tres partides
-    await page.evaluate(() => (window.rebot.save.stats.runs = 3));
-    for (const m of ['eixam', 'rebots']) {
-      await page.click(`.camp .tria-mode [data-mode=${m}]`);
-      await page.waitForTimeout(300);
-    }
+    // El consell de principiant marxa quan ja s'han jugat tres viatges
+    must((await page.locator('.camp .pista').count()) === 1, 'a qui comença li cal saber de què va');
+    await page.evaluate(() => {
+      window.rebot.save.stats.nits = 3;
+      window.rebot.camp();
+    });
+    await page.waitForTimeout(900);
     must((await page.locator('.camp .pista').count()) === 0, 'a qui ja ha jugat no li cal el consell de principiant');
     await page.click('.pestanya >> nth=1');
     await page.waitForTimeout(400);

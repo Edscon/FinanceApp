@@ -6,6 +6,7 @@ import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
 import * as PROESA from './proeses.js';
+import * as RANG from './rang.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
 import { RUTA, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
 
@@ -28,8 +29,8 @@ export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
   // won: calabossos vençuts i fins a quina dificultat (1, Normal; 2, Difícil; 3, Infern; 4, Abisme). dungeon i level: el que s'ha triat per a la propera partida
-  // abans: el mapa de rebots i la dificultat que hi havia triats quan es va passar a l'Eixam, per tornar-hi (vegeu setMode)
-  // principal: ja s'ha obert el joc amb l'Eixam com a mode principal (el primer cop surt triat; després, el que es deixi)
+  // A l'inici hi ha sempre l'Eixam; abans: el mapa de rebots i la dificultat que hi ha triats a «Modes», per quan s'hi entra (vegeu setMode i triaRebots)
+  // rang: les millors partides de l'Eixam (vegeu rang.js); grauVist: l'últim grau obert que ja s'ha vist a «Dificultat»
   // v: 2 des que hi ha quatre dificultats (abans, amb una de sola de més, won 2 era la versió fosca, que ara és Infern)
   // vidres: la moneda per pujar els herois; lvl: el nivell de cada un (si no hi és, l'1)
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
@@ -37,7 +38,7 @@ export function newSave() {
   // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vençut un cap; noves: per ensenyar);
   // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], grauVist: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -78,7 +79,9 @@ export function normalize(raw) {
   for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
   if (raw.rec && num(raw.rec.vetlla)) s.rec.vetlla = Math.min(NIGHT, num(raw.rec.vetlla));
   if (raw.rec && num(raw.rec.pou)) s.rec.pou = Math.min(WELL_MAX, num(raw.rec.pou));
-  normalizeTrip(s, raw.rec, num);
+  normalizeTrip(s, raw.rec, num, !Array.isArray(raw.rang));
+  s.rang = RANG.normalitza(raw.rang, HEROES, s.rec.viatge, num);
+  s.grauVist = Math.min(s.rec.grau || 0, raw.grauVist === undefined ? Infinity : num(raw.grauVist));
   PROESA.normalizeFeats(s, raw, HEROES);
   s.grau = gradeOpen(s, raw.grau) ? raw.grau : 0;
   for (const id in raw.pistes || {}) if (FOES[id] && FOES[id].pista && raw.pistes[id]) s.pistes[id] = 1; // enemics de l'Eixam dels quals ja s'ha ensenyat la pista
@@ -96,7 +99,6 @@ export function normalize(raw) {
   const ab = Array.isArray(raw.abans) ? raw.abans.map(num) : [0, 0];
   if (DUNGEONS[ab[0]] && !DUNGEONS[ab[0]].swarm && setDungeon(s, ab[0])) setLevel(s, ab[1]);
   s.abans = [s.dungeon, s.level];
-  s.principal = raw.principal === true;
   setDungeon(s, num(raw.dungeon));
   setLevel(s, raw.won ? (raw.v >= 2 || !num(raw.level) ? num(raw.level) : DEEP_LEVEL) : 0);
   for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean' && typeof s.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
@@ -221,6 +223,18 @@ export function setDungeon(save, i) {
   save.level = 0;
   return true;
 }
+// Què hi ha triat als rebots: { i: el mapa, n: la dificultat }
+export const rebots = (save) => {
+  const i = DUNGEONS[save.dungeon].swarm ? save.abans : [save.dungeon, save.level];
+  return isOpen(save, i[0]) ? { i: i[0], n: i[1] } : { i: 0, n: 0 };
+};
+// Tria un mapa i una dificultat dels rebots, sense moure's de l'inici. Retorna si s'ha pogut
+export function triaRebots(save, i, n = 0) {
+  if (!DUNGEONS[i] || DUNGEONS[i].swarm || !isOpen(save, i) || !Number.isInteger(n) || n < 0 || n > MAX_LEVEL || wonAt(save, i) < n) return false;
+  if (DUNGEONS[save.dungeon].swarm) save.abans = [i, n];
+  else [save.dungeon, save.level] = [i, n];
+  return true;
+}
 // Canvia de mode: l'Eixam o els rebots, que tornen al mapa i la dificultat que s'hi havien triat. Retorna si ha canviat res
 export function setMode(save, swarm) {
   if (!!DUNGEONS[save.dungeon].swarm === swarm) return false;
@@ -281,7 +295,7 @@ export function gradeInfo(n) {
 // Fins a la 0.052 cada mapa era una nit que es jugava a part, amb els seus graus i el seu rècord ({ a: segons de la millor }): el cap que s'hi
 // havia vençut continua vençut, i els graus que s'hi havien obert, oberts. A la 0.053 el viatge s'acabava al tercer mapa: el grau que havia obert
 // es queda obert, però encara no s'ha acabat (hi falta l'Apagallums).
-function normalizeTrip(s, rec, num) {
+function normalizeTrip(s, rec, num, abans) {
   const R = rec && typeof rec === 'object' ? rec : {};
   const de = (x, k) => (x && typeof x === 'object' && x[k]) || {};
   const vella = (id, g) => num(g ? de(de(R.graus, id), g).a : id === RUTA[0] ? R.alba : de(R.nits, id).a);
@@ -298,6 +312,7 @@ function normalizeTrip(s, rec, num) {
     const o = {};
     if (num(r.m)) o.m = Math.min(RUTA.length - 1, num(r.m));
     for (const k of ['p', 'k', 't']) if (num(r[k])) o[k] = num(r[k]);
+    if (abans && o.p) o.p = Math.round(o.p * GRAUS[g].punts); // abans de la 0.062, els punts valien igual a tots els graus
     if (o.t) grau = Math.max(grau, g + 1);
     if (o.t && bossWon(s, RUTA[RUTA.length - 1]) <= g) delete o.t;
     if (Object.keys(o).length) (s.rec.viatge = s.rec.viatge || {})[g] = o;
@@ -318,7 +333,7 @@ export function settleFeats(save) {
 // Tanca un viatge de l'Eixam. n: { grau, won, vencuts: els mapes on n'ha caigut el cap, passats: els portals travessats, t, punts, guany: les espurnes
 // guanyades pel camí, lit, kills, elits… }. Retorna { sparks, vidres, chests, record, puja, proeses }
 // Un cofre de fusta per cada quatre fanals, un de ferro el primer cop que cau cada cap en cada grau i, si s'acaba el viatge, un de ferro (d'or el primer cop en cada grau).
-// record: si els punts són els millors que s'han fet mai en aquest grau. puja: el grau que s'acaba d'obrir (0 si cap).
+// record: si els punts són els millors que s'han fet mai en aquest grau. puja: el grau que s'acaba d'obrir (0 si cap). rang: en quin lloc del rànquing queda.
 export function bankSwarm(save, n) {
   n = { grau: 0, won: false, vencuts: [], passats: 0, t: 0, punts: 0, guany: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
   const st = save.stats;
@@ -326,7 +341,8 @@ export function bankSwarm(save, n) {
   const abans = tripRec(save, grau);
   const obert = save.rec.grau || 0;
   const premi = 1 + GRAUS[grau].premi;
-  const sparks = Math.round((n.guany + n.punts / VIATGE.paga.canvi) * premi * (1 + metaOf(save).harvest));
+  // Les espurnes ja pugen amb `premi`: els punts hi compten com si fossin de Normal
+  const sparks = Math.round((n.guany + n.punts / GRAUS[grau].punts / VIATGE.paga.canvi) * premi * (1 + metaOf(save).harvest));
   const vidres = Math.round((n.elits + VIATGE.paga.vidres * n.vencuts.length) * premi);
   const chests = Array(Math.floor(n.lit / FANALS)).fill('fusta');
   for (const id of n.vencuts) {
@@ -348,7 +364,8 @@ export function bankSwarm(save, n) {
   if (n.won) st.viatges++;
   PROESA.apunta(save, n);
   const proeses = settleFeats(save);
-  return { sparks, vidres, chests, record: abans.p > 0 && n.punts > abans.p, puja: (save.rec.grau || 0) > obert ? save.rec.grau : 0, proeses };
+  const rang = RANG.apunta(save, { p: n.punts, g: grau, m: n.won ? RUTA.length : n.passats, t: n.t, k: n.kills, l: n.level, h: n.hero });
+  return { sparks, vidres, chests, record: rang.record, puja: (save.rec.grau || 0) > obert ? save.rec.grau : 0, proeses, rang };
 }
 
 // Tanca una partida: suma les espurnes, els vidres i els cofres, i actualitza missions i estadístiques.

@@ -5,6 +5,7 @@
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=botiga&seed=9&sala=botiga&pas=3&or=140&hp=3&reliquies=pedra,molla" 360 760 2
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=cap&seed=4&sala=cap&pas=6&reliquies=pedra,molla,tall,espurna" 360 760 2
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=final&seed=12&reliquies=oli,tall,espurna" 360 760 2
+const { rebots } = require('./comu.cjs');
 const premi = require('../premi.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
@@ -161,7 +162,7 @@ module.exports = async (page, shot) => {
     // El resum torna al campament, amb les espurnes guanyades; des d'allà es comença de zero
     const camp = await R(() => ({ mode: window.rebot.g.mode, sparks: window.rebot.save.sparks, runs: window.rebot.save.stats.runs }));
     if (camp.mode !== 'camp' || camp.sparks <= 0 || camp.runs !== 1) throw new Error('no ha tornat bé al campament: ' + JSON.stringify(camp));
-    await page.locator('.boto.baixa').click();
+    await rebots(page);
     await page.waitForTimeout(300);
     await R(() => window.rebot.steps(200, () => window.rebot.g.mode === 'run'));
     await R(() => window.rebot.steps(60));
