@@ -3,7 +3,7 @@
 import * as X from './eixam.js';
 import { COSES, LLOCS } from './eixam-camp.js';
 import { ARTEFACTES, RECEPTES, FOES, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, RUTA, VIATGE, tretDiu } from './eixam-dades.js';
-import { mida, pinta, midaMostra, pintaMostra, resolucio } from './eixam-dibuix.js';
+import { mida, pinta, midaMostra, pintaMostra, resolucio, esFerit } from './eixam-dibuix.js';
 import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
@@ -22,7 +22,7 @@ import * as META from './meta.js';
 import { HEROES } from './data.js';
 import { alEixam } from './herois.js';
 import * as PROESA from './proeses.js';
-import { PAL, llumDe } from './art.js';
+import { PAL, llumDe, postura } from './art.js';
 import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
 
@@ -43,11 +43,17 @@ const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: tr
 const net = () => ({
   fx: FX.createFx(), brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [],
   tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
-  forts: [], enemic: null, assenyalat: 0, capHp: 1,
+  forts: [], ferits: new Set(), enemic: null, assenyalat: 0, capHp: 1,
   lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
   ...FE.nou(), // les reaccions que s'estan veient i la cadena
   ...IND.nou(), // els llocs del camp i el que fan les coses que cauen
 });
+
+// De què són els esclats que s'emporten cada cap final, i el dibuix que té quan cau: el de l'última fase
+export const TOMBA = { campana: ['esclat', '#a98a4e'], flor: ['llot', '#5d7a38'], forjador: ['esclat', '#6c7078'], apagallums: ['vapor', '#39426e'] };
+const ultima = (d) => postura(postura(d.sprite, '2'), '_clar');
+// El que li salta a cada enemic fort quan es queda a mitja vida: banya, pètals, claus
+export const TROSSOS = { banyut: '#ddcda9', gripau: '#c9b8dc', espinos: '#a9a6b0' };
 
 // Tot el que té a la vista una partida, a part de les regles (s)
 const escenari = (v, s, save, o) => ({
@@ -390,7 +396,7 @@ function passa(ev) {
       if (E.salts.length < 12) E.salts.push({ ...ev, s: RND() * 50, life: 0, max: 0.24 });
       break;
     case 'eco':
-      E.ecos.push({ x: ev.x, y: ev.y, r: ev.r, s: RND() * 50, life: 0, max: 0.36 });
+      E.ecos.push({ x: ev.x, y: ev.y, r: ev.r, s: RND() * 50, life: 0, max: 0.5 });
       if (fx.parts.length < 210) FX.dust(fx, ev.x, ev.y, 3, '#9a958c', 60);
       A.play('bonk', undefined, 0.09);
       break;
@@ -427,7 +433,8 @@ function passa(ev) {
       E.ratxa = Math.min(24, E.ratxa + 1);
       E.ratxaT = 1.2;
       if (!d.manso && !E.mostra) OR.moneda(E, ev.x, ev.y, ev.elit || ev.boss ? 7 : 1);
-      if (fx.ghosts.length < 26 && !d.esclat) FX.ghost(fx, d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: 0.92 * (d.scale || 1) }); // la bomba no se'n va: peta
+      if (ev.boss) FE.ensorra(E, ultima(d), ev.x, ev.y, { flip: ev.face < 0, mida: 0.92 * (d.scale || 1), tira: TOMBA[ev.type][0], trossos: TOMBA[ev.type][1], r: 24 });
+      else if (fx.ghosts.length < 26 && !d.esclat) FX.ghost(fx, ev.elit ? postura(d.sprite, '_ferit') : d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: 0.92 * (d.scale || 1) }); // la bomba no se'n va: peta
       if (fx.parts.length < 220) FX.splat(fx, ev.x, ev.y - 5, ev.elit || ev.boss ? 26 : 5, ev.elit ? 120 : 62);
       A.play('kill', { big: ev.elit || ev.boss, n: Math.floor(E.ratxa / 3) }, 0.065);
       if (ev.elit) {
@@ -438,9 +445,10 @@ function passa(ev) {
       break;
     }
     case 'esclat': {
-      const [col, so, sac, runa] = ESCLAT[ev.by] && ev.k !== 'lava' ? ESCLAT[ev.by] : ESCLAT[ev.k] || ESCLAT.martell;
+      const clau = ESCLAT[ev.by] && ev.k !== 'lava' ? ev.by : ev.k;
+      const [col, so, sac, runa] = ESCLAT[clau] || ESCLAT.martell;
       anell(ev.x, ev.y, ev.r * 0.3, ev.r, col, 0.32, 2.6, ev.r > 20);
-      if (ev.k !== 'batec' && ev.k !== 'tro') FX.burst(fx, ev.x, ev.y - 4, ev.r * 0.62, col, RND() * 6.28, 0.17);
+      if (!FE.esclata(E, clau, ev.x, ev.y, ev.r) && ev.k !== 'batec' && ev.k !== 'tro') FX.burst(fx, ev.x, ev.y - 4, ev.r * 0.62, col, RND() * 6.28, 0.17);
       if (fx.parts.length < 210) {
         FX.sparks(fx, ev.x, ev.y - 4, 7, col, ev.r * 5);
         if (runa) FX.chips(fx, ev.x, ev.y - 3, 4, runa, ev.r * 3.6);
@@ -1141,7 +1149,7 @@ function fonSol(s) {
 // Els panells: la tria de cada nivell, el que surt dels cofres i les fusions dels fanals i del tresor dels caps
 function panells() {
   const { s } = E;
-  if (UI.isOpen() || E.pausat || E.pas || E.fet || s.phase !== 'joc') return;
+  if (UI.isOpen() || E.pausat || E.pas || E.fet || s.phase !== 'joc' || E.cossos.length) return; // si cau un cap, primer es veu com cau
   // Els cofres: primer els del camp, que s'acaben d'obrir, i després els que han deixat els altres
   if (s.tro.cua > 0) return void ensenya(X.obreCofre(s), [], true);
   if (s.chests > 0) {
@@ -1355,6 +1363,18 @@ function estrena(id, d) {
   A.play('estrena', { k: RECEPTES[id] ? 1 : 0 });
 }
 
+// Un dels esclats que s'emporten un cap final; amb l'últim, el tresor queda a la vista
+function peta(o) {
+  const fi = o.peta > 1;
+  const y = o.y - o.h;
+  FX.chips(E.fx, o.x, y, fi ? 20 : 6, o.trossos, fi ? 190 : 120);
+  FX.dust(E.fx, o.x, o.y, fi ? 14 : 3, '#6f6a72', fi ? 120 : 60);
+  if (fi) anell(o.x, o.y, 14, 92, '#ffe0a0', 0.55, 4, true);
+  FX.shake(E.fx, fi ? 5.5 : 1.7);
+  A.play('cap_peta', { k: fi ? 1 : 0 });
+  A.buzz(fi ? [70, 30, 90] : 22);
+}
+
 function anima(dt) {
   const { s, fx } = E;
   const h = s.hero;
@@ -1367,7 +1387,7 @@ function anima(dt) {
   E.cam.x += (cx - E.cam.x) * k;
   E.cam.y += (cy - E.cam.y) * k;
   FX.update(fx, dt);
-  FE.avanca(E, dt);
+  FE.avanca(E, dt, peta);
   OR.avanca(E, dt);
   VI.avanca(E, dt);
   IND.avanca(E, dt);
@@ -1378,6 +1398,17 @@ function anima(dt) {
   if ((E.ratxaT -= dt) <= 0) E.ratxa = 0;
   if (s.boss) E.capHp = Math.max(s.boss.hp / s.boss.maxHp, E.capHp - dt * 0.12);
   for (const id in E.pops) if ((E.pops[id] -= dt * 1.6) <= 0) delete E.pops[id];
+  // Un enemic fort que es queda a mitja vida: se li trenca el que el feia fort, i es nota
+  for (const e of E.forts) {
+    if (e.dead || E.ferits.has(e.id) || !esFerit(e)) continue;
+    E.ferits.add(e.id);
+    const c = TROSSOS[FOES[e.type].sprite] || '#cfc8b8';
+    FX.chips(fx, e.x, e.y - 20, 14, c, 150);
+    anell(e.x, e.y, 5, 30, c, 0.4, 2.6, true);
+    FX.shake(fx, 2.6);
+    A.play('ferit', undefined, 0.2);
+    A.buzz(24);
+  }
   E.tretT = Math.max(0, E.tretT - dt * 2.4);
   for (const L of [E.talls, E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels, E.estrebades, E.esferes, E.gebres]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
   for (let i = E.brases.length - 1; i >= 0; i--) if ((E.brases[i].t += dt) >= E.brases[i].T) E.brases.splice(i, 1);

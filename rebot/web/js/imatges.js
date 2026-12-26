@@ -60,7 +60,7 @@ export function carrega(noms, avis = null, alhora = 8) {
 }
 
 // Totes les imatges del joc, i si ja hi són. Les icones i els marcs van junts en una de sola cada un, i no tenen lloc a la taula.
-export const TOTES = ['icones', 'marcs', ...Object.keys(TAULA)];
+export const TOTES = ['icones', 'marcs', 'efectes', ...Object.keys(TAULA)];
 export const totCarregat = () => TOTES.every((n) => fetes.has(n) && (fetes.get(n).ok || fetes.get(n).falla));
 
 // Quant ocupa un dibuix, en unitats del joc i amb l'origen al punt d'on penja: [x, y, amplada, alçada]

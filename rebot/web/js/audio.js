@@ -231,6 +231,13 @@ export function createEngine(ctx) {
       tone(t, { type: 'triangle', f: 900, f1: 480, dur: 0.05, vol: 0.1 });
       for (let i = 0; i < 3; i++) tone(t + 0.03 + i * 0.035, { f: 2300 + ((i * 577) % 1400), dur: 0.05, vol: 0.05 });
     },
+    // Un enemic fort a mitja vida: el cruixit del que se li trenca i un bram curt
+    ferit: (t) => {
+      noise(t, { type: 'bandpass', f: 1500, f1: 420, q: 1.1, dur: 0.11, vol: 0.4 });
+      noise(t + 0.05, { type: 'highpass', f: 2600, dur: 0.05, vol: 0.18 });
+      tone(t + 0.04, { type: 'sawtooth', f: 118, f1: 62, dur: 0.34, vol: 0.13 });
+      tone(t, { f: 150, f1: 58, dur: 0.12, vol: 0.34 });
+    },
     // Carbassa: un cop buit, més greu com més fort; i com rebenta
     carbassa: (t, o) => {
       const k = o.k ?? 0.6;
@@ -559,6 +566,12 @@ export function createEngine(ctx) {
       boom(t, 0.9);
       [0, 7, 12, 16, 19, 24].forEach((n, i) => bell(t + 0.16 + i * 0.09, 392 * semi(n), 0.085, 1.4));
       noise(t + 0.16, { type: 'highpass', f: 4800, dur: 0.9, vol: 0.05, a: 0.3, send: 0.5 });
+    },
+    // Un cap final que s'ensorra: cada esclat i, al final, tot el que quedava dret
+    cap_peta: (t, o) => {
+      boom(t, o.k ? 1.05 : 0.5);
+      noise(t + 0.03, { type: 'bandpass', f: o.k ? 700 : 1100, f1: 260, q: 0.9, dur: o.k ? 0.7 : 0.22, vol: o.k ? 0.3 : 0.2, send: 0.25 });
+      if (o.k) for (let i = 0; i < 6; i++) noise(t + 0.22 + i * 0.09, { type: 'bandpass', f: 1500 - i * 140, q: 2.2, dur: 0.06, vol: 0.13 });
     },
     portal_alca: (t) => {
       noise(t, { f: 260, f1: 150, dur: 1.25, vol: 0.5, a: 0.18, send: 0.25 });

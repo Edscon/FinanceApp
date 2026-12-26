@@ -272,6 +272,7 @@ function llum(E) {
   for (const p of s.pools) lamp(p.x, p.y, p.r * 2.4, p.k === 'gebre' ? '#8fd8ff' : '#ff9a4a', 0.5 * Math.min(1, p.life * 2));
   // Les reaccions fan claror del color de les seves menes
   for (const o of E.reac) lamp(o.x, o.y - 4, o.r * 2.3, MENES[REACCIONS[o.id].de[0]].color, 0.75 * (1 - o.life / o.max));
+  for (const o of E.esclats) if (o.nom === 'esclat' && o.life >= 0) lamp(o.x, o.y - 4, o.r * 2.2, '#ff9a4a', 0.7 * (1 - o.life / o.max));
   for (const o of s.re.elms) lamp(o.x, o.y - 10, 44, '#a99bff', 0.55 * Math.min(1, o.t * 3));
   // La Farga: el foc de terra, les espurnes, les metxes enceses i el Forjador roent
   for (const b of s.brases) lamp(b.x, b.y, b.r * (b.crater ? 2.5 : 2.3), '#ff8a3a', (b.crater ? 0.62 : 0.48) * Math.min(1, b.life * 2));
@@ -898,6 +899,7 @@ function perills(E) {
 
 // ---------- Personatges ----------
 
+export const esFerit = (e) => !e.boss && FOES[e.type].elit && e.hp <= e.maxHp / 2;
 function enemic(E, e) {
   if (e.fase) return FD.cap(E, e);
   const { ctx } = E.v;
@@ -907,11 +909,13 @@ function enemic(E, e) {
   const alerta = e.st === 'avis' || e.st === 'corre' || e.st === 'toca' || e.st === 'salta' || e.st === 'metxa' || (e.did && E.s.t - e.did < 0.22);
   // La Flor, tancada, és un capoll; el cargol sense closca en té un altre dibuix; el Forjador és roent o no
   const segon = d.roent ? e.roent : e.boss && e.two;
-  const base = e.shut > 0 ? `${d.sprite}2_tancada` : segon ? `${d.sprite}2` : d.nu && !e.shell ? d.nu : d.sprite;
+  // A un enemic fort, amb mitja vida se li veu tot el que ha rebut (art/maquetes/fig_ferits.py)
+  const ferit = esFerit(e);
+  const base = e.shut > 0 ? `${d.sprite}2_tancada` : segon ? `${d.sprite}2` : d.nu && !e.shell ? d.nu : ferit ? postura(d.sprite, '_ferit') : d.sprite;
   // La garsa té dues postures: volant i posada a terra
   const garsa = d.ai === 'garsa';
   const posada = garsa && e.st === 'posa';
-  const nom = garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? d.fora : postura(base, '_a')) : base;
+  const nom = garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base;
   // Els que surten de terra (una emboscada, el toc de difunts) pugen a poc a poc
   const neix = Math.min(1, (E.s.t - e.born) * 4) * (e.neix > 0 ? clamp(1 - e.neix / 0.7, 0.1, 1) : 1);
   let sx = 1;
@@ -2117,7 +2121,7 @@ function escena(E) {
   }
   for (const l of s.lamps) if (dins(l, 60)) L.push([l.y, 1, l]), polsim(ctx, l.x, l.y, 9);
   for (const j of s.jars) if (dins(j)) L.push([j.y, 2, j]), polsim(ctx, j.x, j.y, 7);
-  for (const p of s.picks) if (dins(p)) L.push([p.y, 3, p]), polsim(ctx, p.x, p.y, 5);
+  for (const p of s.picks) if (dins(p) && !FE.tapat(E, p)) L.push([p.y, 3, p]), polsim(ctx, p.x, p.y, 5);
   for (const c of s.cofres) if (dins(c)) L.push([c.y, 10, c]), polsim(ctx, c.x, c.y, 14);
   s.slots.forEach((a, i) => {
     L.push([a.y, 4, a, i]);
@@ -2192,6 +2196,7 @@ function escena(E) {
   }
   cordill(E);
   if (s.far) FD.ordena(E, L);
+  FE.ordena(E, L, dins);
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
     if (k === 0) {
@@ -2224,7 +2229,7 @@ function escena(E) {
     for (const [x, y, r, color, a] of COSES[o.nom].llums) lluir(ctx, o.x + (o.m ? -x : x), o.y + y, r * 0.8 + noise1(time * 4.1, o.x) * 2, color, a * 0.42);
   }
   for (const l of s.lamps) if (l.lit && dins(l, 60)) lluir(ctx, l.x, l.y - 44, 30 + noise1(time * 4, l.id) * 2, '#ffcf8a', 0.55);
-  for (const p of s.picks) if (dins(p) && !IND.esCaiguda(p)) lluir(ctx, p.x, p.y - 6, p.k === 'tresor' ? 40 : p.k === 'cofre' ? 24 : 12, p.k === 'cor' ? '#ff7a6a' : '#ffd98a', 0.4);
+  for (const p of s.picks) if (dins(p) && !IND.esCaiguda(p) && !FE.tapat(E, p)) lluir(ctx, p.x, p.y - 6, p.k === 'tresor' ? 40 : p.k === 'cofre' ? 24 : 12, p.k === 'cor' ? '#ff7a6a' : '#ffd98a', 0.4);
   for (const c of s.cofres) if (dins(c)) OR.llumCofre(E, c);
   // El llum de dins de l'armadura plantada, i el fanal del Fanaler quan té la llum d'un fanal a tocar
   if (ve && dins(ve, 60)) {

@@ -606,3 +606,5 @@ def _heroi(nom, ferit):
 
 FERITS = {n: _heroi(n, True) for n in HEROIS}
 POSES.update({n: _heroi(n, False) for n in HEROIS})
+# Els ferits de fig_ferits.py ataquen com quan estan sencers
+POSES.update({f'{n}_ferit': POSES[n] for n in ('banyut', 'gripau')})

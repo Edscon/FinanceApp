@@ -28,6 +28,10 @@ import * as TRO from '../web/js/eixam-troballes.js';
 import * as PUJ from '../web/js/eixam-pujades.js';
 import * as PROESA from '../web/js/proeses.js';
 import { MARCS, COSTAT, CANTO, VORA, K } from '../web/js/taula-marcs.js';
+import { EFECTES } from '../web/js/taula-efectes.js';
+import { TIRES, VOLTA } from '../web/js/esclats.js';
+import { TOMBA, TROSSOS } from '../web/js/eixam-joc.js';
+import { esFerit } from '../web/js/eixam-dibuix.js';
 import { createBot, think, play, triaArtefacte } from './eixam-bot.mjs';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
@@ -2500,6 +2504,58 @@ test('els marcs pintats: un per raresa, i la taula quadra amb la imatge', () => 
   const [w, h] = at > 0 ? [b.readUIntLE(at + 12, 3) + 1, b.readUIntLE(at + 15, 3) + 1] : [0, 0];
   assert.deepEqual([w, h], [MARCS.length * COSTAT * K, COSTAT * K]);
   assert.ok(CANTO * 2 < COSTAT && VORA < CANTO);
+});
+
+// L'amplada i l'alçada d'un webp amb transparència
+const midaDe = (nom) => {
+  const b = fs.readFileSync(new URL(`../web/assets/art/${nom}.webp`, import.meta.url));
+  const at = b.indexOf('VP8X');
+  return at > 0 ? [b.readUIntLE(at + 12, 3) + 1, b.readUIntLE(at + 15, 3) + 1] : [0, 0];
+};
+
+test('els esclats pintats: hi són tots els que el joc demana, i la taula quadra amb la imatge', () => {
+  const [W, H] = midaDe('efectes');
+  const L = Object.entries(EFECTES);
+  for (const [nom, [x, y, w, h, , , k]] of L) assert.ok(x >= 0 && y >= 0 && w > 8 && h > 8 && x + w <= W && y + h <= H && k > 3, `${nom} surt de la imatge`);
+  for (const [i, [a, [x, y, w, h]]] of L.entries()) {
+    for (const [b, [u, v, p, q]] of L.slice(i + 1)) assert.ok(x + w <= u || u + p <= x || y + h <= v || v + q <= y, `${a} i ${b} es trepitgen`);
+  }
+  const cal = new Set();
+  for (const [nom, T] of Object.entries(TIRES)) {
+    T.passos.forEach((_, i) => cal.add(nom + i));
+    assert.equal(T.passos.at(-1), 1, nom);
+    assert.ok(T.passos.every((p, i) => !i || p > T.passos[i - 1]), nom);
+  }
+  for (const [nom, v] of Object.entries(VOLTA)) for (let i = 0; i < v; i++) cal.add(nom + i);
+  for (const f of ['eixam-efectes', 'eixam-dibuix', 'eixam-far-dibuix', 'eixam-indrets-dibuix']) {
+    const codi = fs.readFileSync(new URL(`../web/js/${f}.js`, import.meta.url), 'utf8');
+    for (const [, nom] of codi.matchAll(/ES\.posa\([\w.]+, '(\w+)'/g)) cal.add(nom);
+  }
+  assert.deepEqual([...cal].sort(), Object.keys(EFECTES).sort());
+});
+
+test('cada enemic fort té el seu dibuix de ferit, i només s’hi veu a partir de mitja vida', () => {
+  const forts = Object.keys(ED.FOES).filter((t) => ED.FOES[t].elit);
+  assert.ok(forts.length >= 3);
+  for (const t of forts) {
+    const { sprite, fora } = ED.FOES[t];
+    assert.ok(TAULA[`${sprite}_ferit`], `${t}, ferit`);
+    assert.equal(!!TAULA[`${sprite}_a`], !!TAULA[`${sprite}_ferit_a`], `${t}, ferit i atacant`);
+    if (fora) assert.ok(TAULA[`${sprite}_ferit_fora`], `${t}, ferit i avisant`);
+    assert.ok(TROSSOS[sprite], `${t}, el que li salta`);
+    assert.equal(esFerit({ type: t, hp: 51, maxHp: 100 }), false);
+    assert.equal(esFerit({ type: t, hp: 50, maxHp: 100 }), true);
+  }
+  for (const t of Object.keys(ED.FOES)) if (!ED.FOES[t].elit) assert.ok(!esFerit({ type: t, hp: 1, maxHp: 100 }), t);
+});
+
+test('cada cap final cau amb els seus esclats', () => {
+  for (const nit of ED.RUTA) {
+    const t = TOMBA[ED.NITS[nit].cap];
+    assert.ok(t, nit);
+    assert.ok(TIRES[t[0]], `${nit}: ${t[0]}`);
+    assert.match(t[1], /^#[0-9a-f]{6}$/);
+  }
 });
 
 test('a la sala maleïda tots els enemics que poden són campions i el premi és millor', () => {

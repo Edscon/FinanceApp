@@ -1251,7 +1251,10 @@ export function hub(o) {
   });
   const right = el('div', 'dreta');
   right.append(chip, glass, gear);
-  top.append(el('div', 'marca', 'Rebot'), right);
+  const nom = el('img', 'marca');
+  nom.src = 'assets/art/titol.webp';
+  nom.alt = 'Rebot';
+  top.append(nom, right);
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
   for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['cofres', 'Cofres', 'cofre'], ['missions', 'Missions', 'missions']]) {

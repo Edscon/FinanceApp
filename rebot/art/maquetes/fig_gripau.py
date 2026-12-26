@@ -11,7 +11,8 @@ def fes(v=0):
     for a in (-52, -24, 6, 34): g.raya([toca(sc, (0.2 + np.sin(np.radians(a)) * 5.4 * np.sin(t), 9.2 + 4.4 * np.cos(t), 0), (0, 0, -1))[0] for t in np.linspace(0.45, 1.5, 9)], 0.22, marge=0.6)
     g.glow((0.2, 9.4, 10.5), 6.5, '#dfe67a', 0.26)
     # boca avall, de cantant trist
-    f = lambda x, y: toca(cos, (x, y, 0), (0, 0, -1))[0]; g.raya([f(x, 14.5 - 0.020 * x * x + 0.35 * np.cos(x * 0.9)) for x in np.linspace(-7.3, 7.3, 34)], 0.75, marge=0.7); [g.raya([f(7.2 * s, 13.9), f(7.5 * s, 13.1), f(7.0 * s, 12.4)], 0.42, marge=0.7) for s in (-1, 1)]; [g.posa('nar%d' % s, ovoide(f(0.75 * s, 16.4), (0.28, 0.2, 0.2)), '#23281a', w=0, pla=1, res=0.06) for s in (-1, 1)]
+    f = lambda x, y: toca(cos, (x, y, 0), (0, 0, -1))[0]; g.raya([f(x, 14.5 - 0.020 * x * x + 0.35 * np.cos(x * 0.9)) for x in np.linspace(-7.3, 7.3, 34)], 0.75, marge=0.7); [g.raya([f(7.2 * s, 13.9), f(7.5 * s, 13.1), f(7.0 * s, 12.4)], 0.42, marge=0.7) for s in (-1, 1)]; [q.update(darrere=1 + [p['nom'] for p in g.P].index('cos')) for q in g.T[-3:]];  # la boca és del cos, no del sac: quan s'infla no se l'emporta
+    [g.posa('nar%d' % s, ovoide(f(0.75 * s, 16.4), (0.28, 0.2, 0.2)), '#23281a', w=0, pla=1, res=0.06) for s in (-1, 1)]
     # ulls grossos i mig tancats
     for s in (-1, 1):
         p, n = toca(cos, (4.6 * s, 19.0, 0), (0, 0, -1)); n = n + A(0.15 * s, 0.05, 0.4); B = base((0, 1, 0), n); e = p - B @ A(0, 0, 1.2); g.posa('ull%d' % s, esfera(e, 2.15), OR, w=0.85, res=0.12, brill=0.5, omb=0.6, pell=lambda V, N, e=e, B=B: hexa('#f0c04a') + (hexa('#b8691e') - hexa('#f0c04a')) * st(0.9, 2.0, np.hypot(*((V - e) @ B)[:, :2].T))[:, None]); g.posa('nin%d' % s, ovoide(e + B @ A(-0.1, -0.35, 1.95), (1.15, 0.42, 0.3), B), '#14130c', w=0, pla=1, omb=0, res=0.07)

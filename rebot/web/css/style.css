@@ -379,12 +379,14 @@ button {
   height: clamp(48px, 8.5dvh, 84px);
   padding: 0 calc(var(--u) * 14);
 }
+/* El nom del joc, dibuixat: la cadena de la O penja de dalt de la pantalla */
 .marca {
-  font-family: 'Rebot Tinta', 'Rebot Text', sans-serif;
-  font-size: calc(var(--u) * 34);
-  line-height: 1;
-  color: var(--text);
-  text-shadow: 0 calc(var(--u) * 2) 0 #0b0a0d;
+  display: block;
+  align-self: flex-start;
+  width: calc(var(--u) * 122);
+  height: auto;
+  margin-left: calc(var(--u) * -4);
+  pointer-events: none;
 }
 .xip {
   position: relative;
@@ -749,7 +751,13 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
   color: var(--apagat);
   overflow-wrap: anywhere;
 }
-#carrega .marca { font-size: calc(var(--u) * 76); }
+#carrega .marca {
+  align-self: center;
+  width: calc(var(--u) * 268);
+  margin: 0;
+  -webkit-mask: linear-gradient(transparent, #000 16%);
+  mask: linear-gradient(transparent, #000 16%);
+}
 #carrega .barra {
   width: calc(var(--u) * 150);
   height: calc(var(--u) * 5);

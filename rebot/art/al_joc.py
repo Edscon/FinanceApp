@@ -17,9 +17,9 @@ TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-art.js')
 
 # Mida de cada dibuix: unitats del joc per cada unitat de la maqueta
 ENEMICS = dict(
-    rata=.94, ratpenat=.88, ull=.95, llot=.95, calavera=.92, banyut=1.02, guardia=.97, taut=.97, enterramorts=1.02,
-    gripau=1.06, bolet=1, cargol=1, cargol_nu=1, mosquit=.94, trito=1, aranya=1.05,
-    bomba=.97, espinos=1.02, espinos_fora=1.02, caliu=.94, follet=.9, braser=.96,
+    rata=.94, ratpenat=.88, ull=.95, llot=.95, calavera=.92, banyut=1.02, banyut_ferit=1.02, guardia=.97, taut=.97, enterramorts=1.02,
+    gripau=1.06, gripau_ferit=1.06, bolet=1, cargol=1, cargol_nu=1, mosquit=.94, trito=1, aranya=1.05,
+    bomba=.97, espinos=1.02, espinos_fora=1.02, espinos_ferit=1.02, espinos_ferit_fora=1.02, caliu=.94, follet=.9, braser=.96,
     mirall=1.02, mirall_baix=1.02, prisma=1, reflex=.92, diapaso=1,
     corda=.94, cucut=.96, cucut_fora=.96, engranatge=.96, sorra=.94, pendol=1,
     porquet=1, porquet_cec=1, mandragora=1, mandragora_crida=1, titella=1, cavaller=1,
@@ -37,7 +37,7 @@ CAPS = dict(
     carceller=1.3, carceller_pres=1.3, carceller2=1.3, carceller2_pres=1.3)
 HEROIS = dict(fanaler=.95, guilla=1.02, arna=.93, roc=1, cremallot=.93, pescallunes=1.02, escuder=1, escuder_sol=.8, carter=1.14)
 # Les postures (art/maquetes/postures.py) van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop
-AMB_ATAC = '''rata ratpenat ull llot calavera banyut guardia taut enterramorts gripau bolet cargol mosquit trito aranya
+AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
     bomba caliu follet braser mirall prisma reflex diapaso corda engranatge sorra pendol porquet mandragora titella cavaller cera grillo
     campana campana2 flor flor2 forjador forjador2 cucut_rei cucut_rei2 rellotger rellotger2 mirallera mirallera2
     apagallums apagallums_clar apagallums2 apagallums2_clar espantall espantall2 troll troll2 carceller carceller2'''.split()
@@ -93,6 +93,7 @@ GRUPS = [
     ('fin', 10, 86, {**peces('toll_llot', 'toll_aigua', 'toll_cera', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),
     ('inici', 7, 80, peces(*[f'inici_{n}' for n in 'fons cripta torre vetlla pou mina vila eixam'.split()])),
     ('fin', 12, 86, peces('inici_fanal')),
+    ('fin', 10, 86, peces('titol')),  # el nom del joc (fig_titol.py), per a la pantalla d'inici i la de càrrega
 ]
 RETALL = {'inici_fons': (None, 62)}  # fins a quantes unitats per sota dels peus interessa
 FON = {'far_terra': (188, 250)}  # entre aquestes unitats per sota del centre, el dibuix es va fent transparent: el mur de la torre es perd avall
@@ -172,7 +173,7 @@ def main():
         f.write('};\n')
     vius = {n + '.webp' for n, _ in files}
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x not in vius and not x.startswith(('icones', 'marcs')):
+        if x.endswith('.webp') and x not in vius and not x.startswith(('icones', 'marcs', 'efectes')):
             os.remove(os.path.join(ART, x))
     pes = sum(os.path.getsize(os.path.join(ART, x)) for x in os.listdir(ART))
     print(f'{len(files)} dibuixos, {pes / 1e6:.2f} MB')

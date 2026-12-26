@@ -3,13 +3,14 @@
 // Tot es fa amb pinzellades (pinzell.js). Cada mena té un color i una marca que no canvien mai: el mateix color a la targeta, a sobre de
 // l'enemic, a les xifres i als efectes. Una reacció barreja sempre els dos colors de les seves menes i té una forma que no té cap altra.
 // El que surt a cada enemic i a cada instant (les marques, els noms) es pinta un cop en un full i després només s'enganxa.
-import { INK, PAL, withAlpha } from './art.js';
+import { INK, PAL, withAlpha, drawSprite } from './art.js';
 import { halo, noise1 } from './ink.js';
 import { icon } from './icons.js';
 import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
 import { FOES, MENES, MARCA, REACCIONS } from './eixam-dades.js';
 import { lluir, retol, flama } from './eixam-dibuix.js';
+import * as ES from './esclats.js';
 import * as PZ from './pinzell.js';
 
 const TAU = Math.PI * 2;
@@ -336,7 +337,7 @@ export function marca(E, e) {
 // ---------- Reaccions ----------
 
 // Quant dura el dibuix de cada una, en segons
-export const DURA = { vapor: 1, sobrecarrega: 0.6, deflagracio: 0.62, roent: 0.5, bola: 0.3, follet: 0.4, calamarsa: 0.5, gebre: 0.4, sangfreda: 0.95, trencadissa: 0.46, torb: 0.7, contagi: 0.45, llamproig: 0.55, retruny: 0.62, santelm: 0.4, gangrena: 0.65, pustula: 0.8, malefici: 0.7, fractura: 0.6, setdesang: 0.55, resso: 0.42 };
+export const DURA = { vapor: 1, sobrecarrega: 0.6, deflagracio: 0.72, roent: 0.5, bola: 0.3, follet: 0.4, calamarsa: 0.5, gebre: 0.4, sangfreda: 0.95, trencadissa: 0.46, torb: 0.7, contagi: 0.45, llamproig: 0.55, retruny: 0.62, santelm: 0.4, gangrena: 0.65, pustula: 0.8, malefici: 0.7, fractura: 0.74, setdesang: 0.55, resso: 0.62 };
 
 // Els dos anells de tota reacció, un de cada color
 const anells = (ctx, o, r, k, A, B, w = 2.6) => {
@@ -373,9 +374,7 @@ const TERRA = {
     const { ctx } = E.v;
     for (let i = 0; i < 8; i++) PZ.esquerda(ctx, ...polar(o.x, o.y, 6, o.s + (i * TAU) / 8), o.s + (i * TAU) / 8, o.r * 0.85 * surt(Math.min(1, k * 2.6)), 2, cauen(k), o.s + i * 3);
   },
-  pustula(E, o, k) {
-    taca(E.v.ctx, o.x, o.y, o.r * (0.3 + 0.62 * surt(Math.min(1, k * 2.4))), o.s, '#6fae2c', 0.85 * cauen(k), { n: 10, gotes: 9, clar: '#c6ee7a' });
-  },
+  torb: (E, o, k) => remoli(E, o, k, 1),
   gangrena(E, o, k) {
     taca(E.v.ctx, o.x, o.y, o.r * (0.35 + 0.6 * surt(Math.min(1, k * 2.4))), o.s, '#4c2a3a', 0.8 * cauen(k), { n: 9, gotes: 7, clar: '#8fbf3a' });
   },
@@ -385,24 +384,48 @@ const TERRA = {
   },
 };
 
+// La ventada del Torb: un remolí de neu arran de terra, que s'obre mentre gira
+function remoli(E, o, k, a) {
+  const q = surt(Math.min(1, k * 1.8));
+  ES.volta(E.v.ctx, 'torb', ACC.calm ? 0 : o.life * 17, o.x, o.y + 2, (o.r / 27) * (0.45 + 0.6 * q), { a: a * Math.min(1, k * 9) * Math.min(1, (1 - k) * 3) });
+}
+
+// El que té volum (foc, fum, glaç, llot) va pintat, i entra a l'escena per ordre com un personatge més: qui hi ha al davant el tapa.
+// posa(y, f): f ho dibuixa quan li toca a qui té els peus a l'alçada y
+const VOLUM = {
+  vapor: (E, o, k, posa) => posa(o.y + 6, () => ES.tira(E.v.ctx, 'vapor', k, o.x, o.y + 5 - 9 * k, o.r * 1.05, tapa(E, o))),
+  sobrecarrega: (E, o, k, posa) => posa(o.y + 6, () => ES.tira(E.v.ctx, 'esclat', k, o.x, o.y + 7, o.r * 1.08, tapa(E, o))),
+  deflagracio(E, o, k, posa) {
+    // Una onada de foc que s'obre: a cada volta, una mata de foc i una de gas encès
+    const r = o.r * (0.16 + 0.84 * surt(k));
+    const n = 12;
+    const a = cauen(k);
+    const puja = Math.sin(Math.PI * Math.min(1, 0.16 + k * 1.02));
+    for (let i = 0; i < n; i++) {
+      const [x, y] = polar(o.x, o.y, r, o.s + (i * TAU) / n, 0.8);
+      const m = (0.92 + 0.2 * noise1(i * 2.3 + o.s, 5)) * (0.45 + 0.75 * puja) * (o.r / 50);
+      posa(y + 3, () => ES.volta(E.v.ctx, i % 2 ? 'flamarada' : 'verda', o.life * 14 + i, x, y + 5, m, { a, flip: i % 3 === 0 }));
+    }
+  },
+  trencadissa: (E, o, k, posa) => posa(o.y + 6, () => ES.tira(E.v.ctx, 'glac', k, o.x, o.y + 2, o.r * 1.9, tapa(E, o))),
+  contagi: (E, o, k, posa) => posa(o.y + 4, () => ES.tira(E.v.ctx, 'llot', k, o.x, o.y + 3, 17)),
+  pustula: (E, o, k, posa) => posa(o.y + 6, () => ES.tira(E.v.ctx, 'llot', k, o.x, o.y + 4, o.r, tapa(E, o))),
+};
+// Si l'heroi és just darrere de l'esclat, l'esclat s'aclareix; i com més gent hi ha, menys dura el fum
+function tapa(E, o) {
+  const h = E.s.hero;
+  const darrere = h.y < o.y + 6 && h.y > o.y - o.r * 1.3 && Math.abs(h.x - o.x) < o.r;
+  return { a: darrere ? 0.62 : 1, fum: 0.9 - 0.55 * E.multitud, flip: o.s % 2 > 1 };
+}
+
 const SOBRE = {
   vapor(E, o, k, A, B) {
-    const { ctx } = E.v;
-    if (k < 0.4) anells(ctx, o, o.r, k * 2.4, A, B);
-    for (let i = 0; i < 11; i++) {
-      const an = o.s + i * 2.4;
-      const d = o.r * (0.16 + 0.68 * ((i * 0.37) % 1)) * surt(Math.min(1, k * 1.7));
-      const [x, y] = polar(o.x, o.y - 6, d, an, 0.8);
-      bafarada(ctx, x, y - 16 * k * (0.5 + ((i * 0.61) % 1)), o.r * (0.2 + 0.13 * ((i * 0.53) % 1)) * (0.45 + 0.75 * surt(k)), 0.92 * Math.min(1, (1 - k) * 1.9), i % 3 ? '#eef2f6' : '#ffe6cc', i % 3 ? '#93a5b8' : '#c98f66');
-    }
+    if (k < 0.4) anells(E.v.ctx, o, o.r, k * 2.4, A, B);
   },
   sobrecarrega(E, o, k, A, B) {
     const { ctx } = E.v;
     const q = surt(Math.min(1, k * 2.4));
     const a = Math.min(1, (1 - k) * 2);
-    estrella(ctx, o.x, o.y - 5, o.r * (0.4 + 0.72 * q), 12, o.s, A.color, a, { gir: o.s, dins: 0.5 });
-    estrella(ctx, o.x, o.y - 5, o.r * (0.28 + 0.46 * q), 10, o.s + 5, '#ffe08a', a, { gir: o.s + 0.3, tinta: 0, dins: 0.55 });
-    if (k < 0.42) estrella(ctx, o.x, o.y - 5, o.r * 0.44 * (1 - k * 1.6), 9, o.s + 9, '#ffffff', 1, { gir: o.s, tinta: 0, dins: 0.6 });
     for (let i = 0; i < 6; i++) {
       const an = o.s + (i * TAU) / 6 + 0.3;
       zig(ctx, ...polar(o.x, o.y - 5, o.r * 0.42 * q, an), ...polar(o.x, o.y - 5, o.r * 1.12 * q, an + 0.16), 1.7, B.color, a, i * 5 + o.s, Math.floor(k * 5));
@@ -411,14 +434,7 @@ const SOBRE = {
   },
   deflagracio(E, o, k, A, B) {
     const { ctx } = E.v;
-    const r = o.r * (0.15 + 0.85 * surt(k));
-    PZ.anell(ctx, o.x, o.y - 2, r * 0.78, k, B.color, 4, o.s + 4);
-    PZ.anell(ctx, o.x, o.y - 2, r, k, A.color, 3.2, o.s, true);
-    for (let i = 0; i < 16; i++) {
-      const an = o.s + (i * TAU) / 16;
-      const [x, y] = polar(o.x, o.y + 3, r * (i % 2 ? 1 : 0.74), an, 0.8);
-      llengua(ctx, x, y, (13 - 6 * k) * (i % 2 ? 1 : 0.8), i + o.s + Math.floor(k * 7), i % 2 ? '#ff7a26' : '#9ad43a', i % 2 ? '#ffd56a' : '#f0ffb0', cauen(k));
-    }
+    if (k < 0.3) ES.posa(ctx, 'esclat0', o.x, o.y + 2, (o.r / 50) * (1.9 - k * 2), { a: 1 - k * 3 });
   },
   roent(E, o, k, A, B) {
     const { ctx } = E.v;
@@ -438,8 +454,8 @@ const SOBRE = {
   },
   bola(E, o, k, A, B) {
     const { ctx } = E.v;
-    anells(ctx, o, 24, k, A, B);
-    estrella(ctx, o.x, o.y - 5, 13 * (1 - k), 8, o.s, B.clar, 1 - k, { gir: o.s });
+    anells(ctx, o, 30, k, A, B);
+    ES.posa(ctx, 'esclat0', o.x, o.y + 1, 1.15 * (1 - k * 0.6), { a: 1.4 - k * 1.4 });
   },
   follet(E, o, k, A, B) {
     anells(E.v.ctx, o, 26, k, B, A);
@@ -464,43 +480,31 @@ const SOBRE = {
   },
   trencadissa(E, o, k, A, B) {
     const { ctx } = E.v;
-    const q = surt(Math.min(1, k * 2.4));
-    const a = Math.min(1, (1 - k) * 2);
-    for (let i = 0; i < 12; i++) {
-      const an = o.s + (i * TAU) / 12;
-      PZ.punxa(ctx, ...polar(o.x, o.y - 6, o.r * 0.3 * q, an), an, o.r * (0.75 + 0.55 * (i % 2)) * q, 3, i % 2 ? '#8fd8ff' : '#e6f8ff', a, i);
-    }
-    estrella(ctx, o.x, o.y - 6, o.r * 0.7 * (1 - k * 0.6), 9, o.s, B.clar, a, { gir: o.s });
-    PZ.anell(ctx, o.x, o.y - 5, o.r * (0.7 + 0.9 * surt(k)), k, A.color, 2.4, o.s);
+    PZ.anell(ctx, o.x, o.y - 5, o.r * (0.7 + 1.1 * surt(k)), k, A.color, 2.4, o.s);
+    PZ.anell(ctx, o.x, o.y - 5, o.r * (0.4 + 0.8 * surt(k)), k, B.color, 2, o.s + 6);
   },
   torb(E, o, k, A, B) {
+    // El remolí és a terra, sota de tothom; per sobre se'n veu una mica i els flocs que s'emporta
     const { ctx } = E.v;
-    const a = Math.sin(Math.PI * Math.min(1, k * 1.15)) ** 0.7;
-    const c = Math.cos(o.an);
-    const n = Math.sin(o.an);
-    for (let i = 0; i < 7; i++) {
-      const w = (i - 3) * o.r * 0.27;
-      const q = surt(clamp(k * 1.5 - i * 0.03, 0, 1));
-      const P = [];
-      for (let j = 0; j <= 9; j++) {
-        const t = -0.95 + 1.9 * q * (j / 9);
-        const m = Math.sin(j * 0.72 + i * 1.9 + o.s) * 4.6;
-        P.push([o.x + c * o.r * t - n * (w + m), o.y - 6 + n * o.r * t + c * (w + m) * 0.85]);
-      }
-      PZ.pinta(ctx, P, 2.7 + 0.8 * (i % 2), PZ.FULLA, i % 2 ? A.color : B.color, a * 0.92, i + o.s, { clar: '#ffffff', tinta: 0.45 });
-      ctx.fillStyle = withAlpha('#ffffff', a * 0.95);
-      for (let j = 0; j < 4; j++) {
-        const t = -0.9 + 1.8 * ((k * 1.3 + j * 0.27 + i * 0.13) % 1);
-        ctx.beginPath();
-        ctx.arc(o.x + c * o.r * t - n * (w + 5), o.y - 8 + n * o.r * t + c * (w + 5) * 0.85, 1.1, 0, TAU);
-        ctx.fill();
-      }
+    remoli(E, o, k, 0.3);
+    PZ.anell(ctx, o.x, o.y - 2, o.r * (0.4 + 0.6 * surt(k)), k, B.color, 2.2, o.s);
+    const a = Math.min(1, k * 6) * cauen(k);
+    ctx.beginPath();
+    for (let i = 0; i < 22; i++) {
+      const q = (k * 1.2 + i * 0.137) % 1;
+      const [x, y] = polar(o.x, o.y - 5, o.r * (0.2 + 0.95 * q), o.s + i * 2.4 - q * 2.6, 0.8);
+      const m = 0.9 + (i % 3) * 0.4;
+      ctx.moveTo(x + m, y);
+      ctx.arc(x, y, m, 0, TAU);
     }
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = withAlpha(INK, 0.6 * a);
+    ctx.stroke();
+    ctx.fillStyle = withAlpha('#ffffff', a);
+    ctx.fill();
   },
   contagi(E, o, k, A, B) {
-    const { ctx } = E.v;
-    anells(ctx, o, 22, k, B, A);
-    taca(ctx, o.x, o.y - 6, 13 * surt(Math.min(1, k * 3)), o.s, B.color, cauen(k), { n: 9, gotes: 6, q: 0.95, clar: B.clar });
+    anells(E.v.ctx, o, 22, k, B, A);
   },
   llamproig(E, o, k, A) {
     // Cau d'una alçada curta: un llamp sobre un sol enemic, no una ratlla que travessi la pantalla
@@ -555,25 +559,7 @@ const SOBRE = {
     }
   },
   pustula(E, o, k, A, B) {
-    const { ctx } = E.v;
-    if (k < 0.5) {
-      const q = k * 2;
-      PZ.anell(ctx, o.x, o.y - 4, o.r * (0.3 + 0.7 * surt(q)), q, B.color, 2.6, o.s + 5);
-      taca(ctx, o.x, o.y - 8, o.r * 0.46 * (0.5 + 0.7 * surt(q)), o.s + 2, '#b6ea56', 1 - q * q, { n: 9, gotes: 0, q: 0.95, clar: '#f4ffd0' });
-    }
-    // Les gotes que en salten i cauen
-    for (let i = 0; i < 11; i++) {
-      const an = o.s + i * 2.4;
-      const t = Math.min(1, k * 1.7);
-      const [x, y] = polar(o.x, o.y - 4, o.r * (0.5 + 0.5 * ((i * 0.43) % 1)) * t, an, 0.8);
-      ctx.beginPath();
-      ctx.arc(x, y - Math.sin(t * Math.PI) * 17, 2.5 - 0.6 * (i % 3), 0, TAU);
-      ctx.fillStyle = withAlpha(A.color, cauen(k));
-      ctx.fill();
-      ctx.lineWidth = 0.9;
-      ctx.strokeStyle = withAlpha(INK, 0.8 * cauen(k));
-      ctx.stroke();
-    }
+    if (k < 0.5) PZ.anell(E.v.ctx, o.x, o.y - 4, o.r * (0.3 + 0.7 * surt(k * 2)), k * 2, B.color, 2.6, o.s + 5);
   },
   malefici(E, o, k, A, B) {
     const { ctx } = E.v;
@@ -596,15 +582,18 @@ const SOBRE = {
   },
   fractura(E, o, k, A, B) {
     const { ctx } = E.v;
-    const a = Math.min(1, (1 - k) * 1.9);
-    estrella(ctx, o.x, o.y - 8, 25 * (0.6 + 0.4 * surt(Math.min(1, k * 4))), 9, o.s, B.color, a, { gir: o.s, dins: 0.4 });
-    estrella(ctx, o.x, o.y - 8, 15.5, 8, o.s + 3, '#ffffff', a, { gir: o.s + 0.5, tinta: 0, dins: 0.45 });
-    // L'os partit: una ziga-zaga vermella que el travessa
-    const c = Math.cos(o.an);
-    const n = Math.sin(o.an);
-    const P = [];
-    for (let j = 0; j <= 6; j++) P.push([o.x - c * 24 + c * 48 * (j / 6) - n * (j % 2 ? 4.6 : -4.6), o.y - 8 - n * 24 + n * 48 * (j / 6) + c * (j % 2 ? 4.6 : -4.6)]);
-    PZ.pinta(ctx, P, 2.8, PZ.FULLA, A.color, a, o.s, { clar: '#ffe0e0', tinta: 0.9, tremola: 0.05 });
+    // Un os que es parteix pel mig: primer sencer, amb l'esquerda que s'hi obre, i de seguida els dos trossos que se'n van
+    const trenca = 0.24;
+    const y = o.y - 13;
+    if (k < trenca) {
+      const q = k / trenca;
+      ES.posa(ctx, 'os0', o.x + (ACC.calm ? 0 : Math.sin(k * 160) * 1.3), y, 1.15 * (1.5 - 0.5 * surt(q)), { flip: o.s % 2 > 1 });
+      return;
+    }
+    const q = (k - trenca) / (1 - trenca);
+    if (q < 0.4) estrella(ctx, o.x, y + 1, 17 * (1 - q * 1.5), 9, o.s, B.clar, 1 - q * 2, { gir: o.s, dins: 0.42, vora: 0.9 });
+    PZ.anell(ctx, o.x, y + 2, 30 * surt(q), q, A.color, 3, o.s);
+    ES.posa(ctx, 'os1', o.x, y - 5 * surt(q), 1.15 + 0.22 * surt(q), { a: Math.min(1, (1 - q) * 2.4), flip: o.s % 2 > 1 });
   },
   setdesang(E, o, k, A, B) {
     // Una mossegada: dues mandíbules que es tanquen
@@ -617,17 +606,72 @@ const SOBRE = {
       for (let i = -2; i <= 2; i++) PZ.punxa(ctx, o.x + i * 5.8, y + m * (3.2 - Math.abs(i) * 1.3), m > 0 ? -Math.PI / 2 : Math.PI / 2, i ? 7.4 : 9, 2.2, '#fff6ea', a, i + m * 3);
     }
   },
-  resso(E, o, k, A, B) {
-    const { ctx } = E.v;
-    anells(ctx, o, 28, k, A, B, 3.2);
-    estrella(ctx, o.x, o.y - 6, 14 * (1 - k * 0.6), 8, o.s, A.clar, 1 - k, { gir: o.s });
-  },
+  resso: (E, o, k, A, B) => martellada(E, o, k, 1.05, A, B),
 };
+// El martell del Ressò: es veu com cau sobre un enemic, i com torna a caure sobre els altres
+function martellada(E, o, k, m, A, B) {
+  const { ctx } = E.v;
+  const toca = 0.34;
+  const v = o.s % 2 > 1 ? -1 : 1; // per la dreta o per l'esquerra
+  const q = Math.min(1, k / toca);
+  const gir = k < toca ? 0.75 - 1.83 * q * q * q : -1.08 + 0.16 * Math.sin(Math.min(1, (k - toca) * 6) * Math.PI);
+  const a = Math.min(1, q * 3) * Math.min(1, (1 - k) * 2.6);
+  if (k >= toca) {
+    const f = (k - toca) / (1 - toca);
+    PZ.anell(ctx, o.x, o.y - 2, 27 * m * surt(f), f, A.color, 3.2, o.s);
+    PZ.anell(ctx, o.x, o.y - 2, 17 * m * surt(f), f, B.color, 2.6, o.s + 9);
+    if (f < 0.45) estrella(ctx, o.x, o.y - 5, 12 * m * (1 - f), 8, o.s, A.clar, 1 - f * 2, { gir: o.s, vora: 0.9 });
+  }
+  // Penja de la punta del mànec, que és on el gira
+  ctx.save();
+  ctx.translate(o.x + 24 * m * v, o.y - 9 * m);
+  ctx.scale(v, 1);
+  ES.posa(ctx, 'martell', 0, 0, m, { a, gir, px: 9, py: -9.2 });
+  ctx.restore();
+}
 
 export function neix(E, ev) {
   if (E.reac.length > 16) E.reac.shift();
-  E.reac.push({ ...ev, r: ev.r || 24, an: ev.an || 0, s: (ev.x * 0.37 + ev.y * 0.11 + ev.n * 1.7) % 50, life: 0, max: DURA[ev.id] });
+  E.reac.push({ ...ev, r: ev.r || 24, an: ev.an || 0, s: Math.abs(ev.x * 0.37 + ev.y * 0.11 + ev.n * 1.7) % 50, life: 0, max: DURA[ev.id] });
   anomena(E, ev.id, ev.x, ev.y);
+}
+
+// Els esclats que no són de cap reacció (la Pólvora, una bomba, un petard, una pedra de glaç que cau): quina tira fa servir cada un i quant dura
+const TIRA = { polvora: 'esclat', lava: 'esclat', bomba: 'esclat', bola: 'esclat', petard: 'esclat', fanal: 'esclat', cometa: 'glac', pluja: 'glac', calamarsa: 'glac', gel: 'glac' };
+export const DURA_TIRA = { esclat: 0.5, glac: 0.36 };
+// Torna si s'ha pintat, que llavors no cal cap altra marca
+export function esclata(E, clau, x, y, r) {
+  const nom = TIRA[clau];
+  if (!nom) return false;
+  if (E.esclats.length > 13) E.esclats.splice(E.esclats.findIndex((o) => o.life >= 0 && !o.peta), 1);
+  E.esclats.push({ nom, x, y, r, s: Math.abs(x * 0.37 + y * 0.11) % 50, life: 0, max: DURA_TIRA[nom] * clamp(0.7 + r / 90, 0.75, 1.15) });
+  return true;
+}
+
+// Un cap final que cau: es queda dret, tremola i s'ensorra entre esclats, un darrere l'altre, i l'últim se l'emporta.
+// tira: de què són els esclats (foc, llot, vapor). r: com és de gros. mida: a quina escala es dibuixa. trossos: el color del que en salta
+const CAU = 1.3;
+export function ensorra(E, nom, x, y, { flip, mida, tira, r, trossos }) {
+  E.cossos.push({ nom, x, y, flip, mida, r, life: 0, max: CAU + 0.65 }); // i fins que s'esvaeix l'últim esclat
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.4 + 0.5;
+    E.esclats.push({ nom: tira, x: x + Math.cos(a) * r * 0.62, y: y + 5 + Math.sin(a) * 4, h: r * (0.35 + 0.55 * (i % 3)), r: r * (0.5 + 0.1 * (i % 2)), s: i * 1.7, life: -0.19 * i, max: 0.46, peta: 1, trossos });
+  }
+  E.esclats.push({ nom: tira, x, y: y + 7, h: r * 0.35, r: r * 1.55, s: 0.4, life: 0.1 - CAU, max: 0.8, peta: 2, trossos });
+}
+// El que deixa (el tresor, els cors) no es veu fins que s'ha acabat d'ensorrar
+export const tapat = (E, p) => E.cossos.some((o) => o.life < CAU && Math.hypot(p.x - o.x, p.y - o.y) < 34);
+function cos(E, o) {
+  const k = o.life / CAU;
+  const t = ACC.calm ? 0 : Math.sin(o.life * 74) * (0.6 + 1.5 * k);
+  drawSprite(E.v.ctx, o.nom, o.x + t, o.y, { res: E.res, scale: o.mida, flip: o.flip, sx: 1 + 0.12 * k * k, sy: 1 - 0.3 * k * k, lean: t * 0.012, tint: '#fff1d0', tintA: 0.12 + 0.62 * k ** 3 });
+}
+// El que té volum, a la llista de l'escena
+export function ordena(E, L, dins) {
+  const posa = (y, f) => L.push([y, 20, f]);
+  for (const o of E.cossos) if (o.life < CAU && dins(o, 70)) posa(o.y + 2, () => cos(E, o));
+  for (const o of E.reac) if (VOLUM[o.id] && dins(o, o.r + 30)) VOLUM[o.id](E, o, o.life / o.max, posa);
+  for (const o of E.esclats) if (o.life >= 0 && dins(o, o.r + 20)) posa(o.y + 5, () => ES.tira(E.v.ctx, o.nom, o.life / o.max, o.x, o.y + 4 - (o.h || 0), o.r * 1.08, tapa(E, o)));
 }
 export function sota(E) {
   for (const o of E.reac) if (TERRA[o.id]) TERRA[o.id](E, o, o.life / o.max, ...dos(o.id));
@@ -643,8 +687,7 @@ export function sobre(E) {
   for (const o of E.ecos) {
     const k = o.life / o.max;
     const [A, B] = dos('resso');
-    anells(ctx, o, o.r * 1.3, k, B, A, 2.8);
-    estrella(ctx, o.x, o.y - 6, o.r * 0.7 * (1 - k * 0.5), 8, o.s, B.clar, 1 - k, { gir: o.s });
+    martellada(E, o, k, 0.72, A, B);
   }
   // El foc de Sant Elm: una llum que sura i va traient llampecs (els llampecs són a fx)
   volen(E);
@@ -683,21 +726,9 @@ export function volen(E) {
 export function vola(E, p, an, bull) {
   const { ctx } = E.v;
   if (p.k === 'bola') {
-    const r = 8.5;
-    PZ.estela(ctx, p.x, p.y - 7, an, 34, r, '#ff7a2a', 0.92, p.vx * 0.13 + bull, { llum: true, tinta: 0.5, clar: '#ffe9b0' });
-    brilla(ctx, p.x, p.y - 7, 24, '#ff8a3a', 0.85);
-    for (let i = 0; i < 4; i++) llengua(ctx, ...polar(p.x, p.y - 4, r * 0.7, an + Math.PI + (i - 1.5) * 0.7), 12, i * 3 + bull, '#ff7a26', '#ffd56a');
-    ctx.beginPath();
-    ctx.arc(p.x, p.y - 7, r, 0, TAU);
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = INK;
-    ctx.stroke();
-    ctx.fillStyle = '#ffb23e';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(p.x + Math.cos(an) * 2, p.y - 9, r * 0.55, 0, TAU);
-    ctx.fillStyle = '#fff3c0';
-    ctx.fill();
+    // Una bola de foc grossa que s'emporta la cua al darrere. El dibuix mira cap a la dreta i té el cap a 9 unitats de l'origen
+    brilla(ctx, p.x, p.y - 8, 34, '#ff8a3a', 0.8);
+    ES.volta(ctx, 'bola', ACC.calm ? 0 : E.time * 16, p.x, p.y - 8, 1.25, { gir: an, px: 9 });
     return true;
   }
   if (p.k === 'estella') return PZ.estela(ctx, p.x, p.y - 6, an, 9, 1.6, '#8fd8ff', 0.6, bull, { tinta: 0 }), PZ.punxa(ctx, p.x - Math.cos(an) * 4, p.y - 6 - Math.sin(an) * 4, an, 11, 2.5, '#bfeaff', 1, p.vx * 0.1), true;
@@ -710,12 +741,8 @@ export function pedraGlac(E, p, k) {
   const q = 1 - k * k;
   const x = p.tx + 20 * q;
   const y = p.ty - 4 - 104 * q;
-  PZ.estela(ctx, x, y, 1.76, 30, 2.8, '#8fd8ff', 0.85, p.tx * 0.31, { llum: true, tinta: 0.35 });
-  estrella(ctx, x, y, 6.2, 6, p.tx, '#c9efff', 1, { dins: 0.74, gir: k * 5 });
-  ctx.beginPath();
-  ctx.arc(x - 1.6, y - 1.8, 1.7, 0, TAU);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
+  PZ.estela(ctx, x, y, 1.76, 26, 3.4, '#8fd8ff', 0.8, p.tx * 0.31, { llum: true, tinta: 0.35 });
+  ES.posa(ctx, 'pedra_glac', x, y, 0.78, { gir: 0.19, flip: Math.floor(p.tx) % 2 === 0 });
 }
 // La flor de gebre, oberta a terra
 export function florGebre(E, p) {
@@ -946,12 +973,14 @@ export function cadena(E, y) {
 
 // reac: les que s'estan veient. salts: marques que passen d'un enemic a un altre. gotes: el que vola cap a l'heroi. cadena: el que en diu el
 // marcador (fi: segons que encara es veu quan s'ha acabat; fita: l'últim premi)
-export const nou = () => ({ reac: [], ecos: [], salts: [], gotes: [], noms: [], cadena: { n: 0, pop: 0, fi: 0, fita: null } });
-export function avanca(E, dt) {
-  for (const k of ['reac', 'ecos', 'salts']) {
+export const nou = () => ({ reac: [], ecos: [], esclats: [], cossos: [], salts: [], gotes: [], noms: [], cadena: { n: 0, pop: 0, fi: 0, fita: null } });
+// peta(o): cada esclat d'un cap que cau, quan comença, es fa sentir
+export function avanca(E, dt, peta) {
+  for (const k of ['reac', 'ecos', 'esclats', 'cossos', 'salts']) {
     for (const o of E[k]) o.life += dt;
     if (E[k].some((o) => o.life >= o.max)) E[k] = E[k].filter((o) => o.life < o.max);
   }
+  for (const o of E.esclats) if (o.peta && o.life >= 0) peta(o), (o.peta = 0);
   for (const o of E.noms) o.t += dt;
   if (E.noms.some((o) => o.t >= o.max)) E.noms = E.noms.filter((o) => o.t < o.max);
   const h = E.s.hero;

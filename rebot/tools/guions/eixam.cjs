@@ -2,6 +2,7 @@
 // d'un mapa a l'altre, l'últim combat i el final), la partida desada, el Pantà i la Farga, els graus, el que passa a mitja partida, el tret de cada heroi, els artefactes que s'obren jugant, les proeses, el receptari,
 // el mercader, les reaccions (la primera que es veu, la cadena, el que en diuen les cartes i cadascuna de les vint-i-una), i els cofres
 // del camp: el primer, la ruleta, les troballes que es porten i l'apartat del receptari. I els altars, la pedra que crida, l'ídol i les coses que cauen.
+// I com es veuen els enemics forts a mitja vida, i com cau cada cap final.
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=porta&calabos=eixam" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=modes" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=principal&nou=1&principal=si" 360 760 2
@@ -112,6 +113,11 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=llocs&mode=eixam&nit=farga&seed=5&hp=40&primera=no&fet=no&mercat=no&arts=orbes:3,tall:2&reaccions=tots&troballes=llima:2&temps=60&or=9000&indret=altar,gran,pedra,idol&deixa=no&idioma=en&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cauen&mode=eixam&seed=6&hp=40&primera=no&fet=no&mercat=no&arts=orbes:3,tall:3,polvora:2&reaccions=tots&temps=190&indret=no&deixa=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cauen&mode=eixam&nit=farga&seed=6&hp=40&primera=no&fet=no&mercat=no&arts=orbes:3,tall:3,polvora:2&reaccions=tots&temps=190&indret=no&deixa=no&idioma=en&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=ferits&mode=eixam&seed=3&hp=30&herois=tots&primera=no&fet=no&mercat=no&indret=no&deixa=no&arts=orbes:1&temps=70" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cau&mode=eixam&seed=4&hp=30&herois=tots&primera=no&fet=no&mercat=no&indret=no&deixa=no&arts=orbes:3,tall:2&fanals=4&cap=si" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cau&mode=eixam&nit=panta&seed=6&hp=30&herois=tots&primera=no&fet=no&mercat=no&indret=no&deixa=no&arts=orbes:3,tall:2&fanals=4&cap=si" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cau&mode=eixam&nit=farga&seed=8&hp=30&herois=tots&primera=no&fet=no&mercat=no&indret=no&deixa=no&arts=orbes:3,tall:2&fanals=4&cap=si&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cau&mode=eixam&nit=far&seed=8&hp=30&herois=tots&primera=no&fet=no&mercat=no&arts=orbes:3,tall:2" 360 760 1
 const fs = require('fs');
 const path = require('path');
 const must = (ok, msg) => {
@@ -1330,6 +1336,75 @@ module.exports = async (page, shot) => {
     await cau('furia', 0.9, 'E.s.indrets.furia > E.s.t', '400-eixam-furia.jpg');
     await fins(1);
     await cau('iman', 0.25, 'E.s.gems.length === 0 || E.s.gems.some((g) => g.on)', 'eixam-cauen-ca-iman.jpg');
+    return;
+  }
+  if (what === 'ferits') {
+    // Els tres enemics forts, l'un al costat de l'altre: sencers i, després, amb mitja vida
+    await R(async (base) => {
+      const X = await import(`${base}js/eixam.js`);
+      const E = (window.E = window.rebot.EIXAM.estat());
+      const { s } = E;
+      E.pilot = () => ({ x: 0, y: 0 });
+      for (const e of s.foes) e.dead = e.left = true;
+      s.slots.length = 0;
+      window.rebot.steps(200);
+      for (const e of s.foes) e.dead = e.left = true;
+      window.rebot.steps(2);
+      s.need = 1e9;
+      s.hero.maxHp = s.hero.hp = 6;
+      window.F = ['banyut', 'gripau_vell', 'espinos_gros'].map((t, i) => {
+        const n = s.foes.length;
+        X.entraMostra(s, t, s.hero.x + (i - 1) * 72, s.hero.y + 58 + (i === 1 ? 14 : 0));
+        const e = s.foes[n];
+        Object.assign(e, { spd: 0, spd0: 0, cd: 99, face: i > 1 ? -1 : 1 });
+        return e;
+      });
+      window.rebot.steps(8);
+      for (const e of window.F) e.hp = e.maxHp * 0.55;
+      window.rebot.steps(2);
+    }, base);
+    must((await mira('E.ferits.size')) === 0, 'amb més de mitja vida ja es veuen ferits');
+    await R(() => { for (const e of window.F) e.hp = e.maxHp * 0.45; window.rebot.steps(4); });
+    must((await mira('E.ferits.size')) === 3, 'a mitja vida no se’n veu cap de ferit');
+    await R(() => { for (const e of window.F) for (const f of window.E.s.foes) if (f !== e && !window.F.includes(f)) f.dead = f.left = true; window.E.avis = null; window.E.cua.length = 0; window.rebot.steps(26); window.E.avis = null; window.rebot.steps(1); });
+    await shot('403-eixam-ferits.jpg');
+    // I avisant del seu atac: el dibuix també canvia
+    await R(() => { for (const e of window.F) Object.assign(e, { st: 'avis', wait: 0.6, an: 1.5 }); window.rebot.steps(3); });
+    await shot('eixam-ferits-avisen.jpg');
+    return;
+  }
+  if (what === 'cau') {
+    // El cap final s'ensorra entre esclats: mentre dura no s'obre cap panell, i el tresor surt amb l'últim
+    const nit = q.get('nit') || 'cementiri';
+    await R(() => { const E = (window.E = window.rebot.EIXAM.estat()); E.pilot = () => ({ x: 0, y: 0 }); E.s.need = 1e9; E.s.hero.maxHp = E.s.hero.hp = 90; });
+    must(await fins(20, "E.s.boss && E.s.boss.st !== 'entra'"), 'el cap no ve');
+    await fins(1);
+    await R(async ([base, far]) => {
+      const X = await import(`${base}js/eixam.js`);
+      const { E } = window;
+      const { s } = E;
+      const e = s.boss;
+      [e.x, e.y] = [s.hero.x + 30, s.hero.y + 56];
+      if (far) Object.assign(e, { fase: 4, mantell: 0, clar: true });
+      else e.two = 1;
+      e.hp = 1;
+      s.need = 1; // i un nivell a punt: la tria s'ha d'esperar
+      X.fereix(s, e, 1e6, { by: 'orbes', sure: true });
+      s.hero.maxHp = s.hero.hp = 10;
+      window.rebot.steps(3);
+      for (const f of E.fx.nums || []) f.life = 0;
+    }, [base, nit === 'far']);
+    must((await mira('E.cossos.length')) === 1 && !(await mira('E.s.boss')), 'el cap no cau');
+    await fins(0.9);
+    must(!(await obert()) && (await mira('E.cossos.length')) === 1, 's’obre un panell mentre el cap cau');
+    await shot(nit === 'cementiri' ? '404-eixam-cau.jpg' : `eixam-cau-${nit}.jpg`);
+    await fins(0.6);
+    must(!(await obert()), 'el panell tapa l’últim esclat');
+    await shot(nit === 'cementiri' ? '405-eixam-cau-fi.jpg' : `eixam-cau-${nit}-fi.jpg`);
+    if (nit !== 'far') must(await mira("E.s.picks.some((p) => p.k === 'tresor') || E.s.tresors > 0"), 'no ha deixat el tresor');
+    await fins(1.5);
+    must((await mira('E.cossos.length')) === 0, 'el cap no acaba de caure');
+    if (nit !== 'far') must(await obert(), 'la tria del nivell no surt després');
     return;
   }
   if (what === 'troballes') {
