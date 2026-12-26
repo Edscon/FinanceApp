@@ -308,5 +308,10 @@ export function reaccions(U) {
     s.events.push({ t: 'esclat', k: 'bola', by: p.by, x: p.x, y: p.y, r });
   }
 
-  return { tenyeix, hereta, posa, pas, acaba };
+  // En canviar de mapa: el que havia de passar allà ja no passarà. La cadena, si encara és viva, aguanta
+  function neteja(s) {
+    Object.assign(s.re, { cua: [], altres: [], elms: [], ecos: [], pausa: 0 });
+  }
+
+  return { tenyeix, hereta, posa, pas, acaba, neteja };
 }

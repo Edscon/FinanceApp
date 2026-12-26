@@ -6,7 +6,7 @@ import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
 import * as PROESA from './proeses.js';
-import { NITS, FANALS, FOES, GRAUS, MAX_GRAU } from './eixam-dades.js';
+import { NITS, RUTA, FANALS, FOES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 // sub: què fa a l'Eixam, si també hi compta (vegeu alEixam a herois.js)
@@ -33,10 +33,10 @@ export function newSave() {
   // vidres: la moneda per pujar els herois; lvl: el nivell de cada un (si no hi és, l'1)
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
-  // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vist l'alba; noves: per ensenyar);
+  // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vençut un cap; noves: per ensenyar);
   // receptes: fusions descobertes i quantes vegades s'ha fet cada una; reaccions i trob: el mateix, amb les de les menes i amb les troballes dels cofres; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, nit: 'cementiri', grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, reaccions: {}, trob: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, reaccions: {}, trob: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -77,38 +77,11 @@ export function normalize(raw) {
   for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
   if (raw.rec && num(raw.rec.vetlla)) s.rec.vetlla = Math.min(NIGHT, num(raw.rec.vetlla));
   if (raw.rec && num(raw.rec.pou)) s.rec.pou = Math.min(WELL_MAX, num(raw.rec.pou));
-  // L'Eixam: els fanals de la millor nit i, si se n'ha guanyat cap, els segons de la més curta
-  if (raw.rec && num(raw.rec.eixam)) s.rec.eixam = Math.min(6, num(raw.rec.eixam));
-  if (raw.rec && num(raw.rec.alba)) s.rec.alba = num(raw.rec.alba);
-  // Les altres nits de l'Eixam, cadascuna amb el seu rècord: { f: fanals, a: segons de la nit guanyada més curta }
-  for (const id in NITS) {
-    const r = raw.rec && raw.rec.nits && raw.rec.nits[id];
-    if (id === 'cementiri' || !r || typeof r !== 'object') continue;
-    const o = {};
-    if (num(r.f)) o.f = Math.min(FANALS, num(r.f));
-    if (num(r.a)) o.a = num(r.a);
-    if (o.f || o.a) (s.rec.nits = s.rec.nits || {})[id] = o;
-  }
-  // Els graus de cada nit, del segon en amunt, cada un amb el seu rècord (el del primer és el de la nit)
-  for (const id in NITS) {
-    const R = raw.rec && raw.rec.graus && raw.rec.graus[id];
-    if (!R || typeof R !== 'object') continue;
-    for (let g = 1; g <= MAX_GRAU; g++) {
-      const r = R[g];
-      if (!r || typeof r !== 'object') continue;
-      const o = {};
-      if (num(r.f)) o.f = Math.min(FANALS, num(r.f));
-      if (num(r.a)) o.a = num(r.a);
-      if (!o.f && !o.a) continue;
-      const G = (s.rec.graus = s.rec.graus || {});
-      (G[id] = G[id] || {})[g] = o;
-    }
-  }
+  normalizeTrip(s, raw.rec, num);
   PROESA.normalizeFeats(s, raw, HEROES);
-  s.nit = setNight(s, raw.nit) ? raw.nit : 'cementiri';
-  s.grau = setGrade(s, raw.grau) ? raw.grau : 0;
+  s.grau = gradeOpen(s, raw.grau) ? raw.grau : 0;
   for (const id in raw.pistes || {}) if (FOES[id] && FOES[id].pista && raw.pistes[id]) s.pistes[id] = 1; // enemics de l'Eixam dels quals ja s'ha ensenyat la pista
-  if (raw.pistes && raw.pistes.cofre) s.pistes.cofre = 1; // i la dels cofres del camp
+  for (const k of ['cofre', 'portal']) if (raw.pistes && raw.pistes[k]) s.pistes[k] = 1; // i les dels cofres del camp i del primer portal
   s.pouAvall = !!raw.pouAvall;
   if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'vidres' };
   for (const d of DUNGEONS) {
@@ -279,92 +252,97 @@ export function metaOf(save) {
   return { hp: l('vida'), atk: l('forca'), gold: l('estalvis') * 10, luck: l('sort'), aim: l('ull') * 0.5, rest: l('repos') * 2, harvest: l('collita') * 0.15, revive: l('ale'), price: l('regateig') * 0.1, start: l('butxaca'), gift: save.gifts > 0 ? 1 : 0 };
 }
 
-// ---------- Les nits de l'Eixam ----------
+// ---------- L'Eixam: el viatge ----------
 
-// El rècord d'una nit en un grau: { fanals: els de la millor, alba: segons de la nit guanyada més curta (0 si encara no s'hi ha fet de dia) }
-// El del Cementiri es desa on es desava quan era l'única nit; els dels graus de més amunt, a rec.graus[nit][grau].
-export function nightRec(save, id, grau = 0) {
-  const G = save.rec.graus && save.rec.graus[id];
-  const r = grau > 0 ? (G && G[grau]) || {} : id === 'cementiri' ? { f: save.rec.eixam, a: save.rec.alba } : (save.rec.nits && save.rec.nits[id]) || {};
-  return { fanals: r.f || 0, alba: r.a || 0 };
-}
-// Cada nit s'obre fent-se de dia a l'anterior
-export const nightOpen = (save, id) => !!NITS[id] && !NITS[id].aviat && (!NITS[id].obre || nightRec(save, NITS[id].obre).alba > 0);
-export const nightOf = (save) => (nightOpen(save, save.nit) ? save.nit : 'cementiri');
-// Quants graus d'una nit s'han guanyat, de seguit i des del primer: el següent és el més alt que es pot triar
-export function nightWon(save, id) {
-  let n = 0;
-  while (n <= MAX_GRAU && nightRec(save, id, n).alba > 0) n++;
-  return n;
-}
-export const gradeOpen = (save, id, grau) => nightOpen(save, id) && Number.isInteger(grau) && grau >= 0 && grau <= MAX_GRAU && nightWon(save, id) >= grau;
-export const gradeOf = (save) => (gradeOpen(save, nightOf(save), save.grau || 0) ? save.grau || 0 : 0);
-export function setNight(save, id) {
-  if (!nightOpen(save, id)) return false;
-  save.nit = id;
-  save.grau = gradeOf(save); // el grau triat es conserva si aquí també és obert
-  return true;
-}
+// Què se'n desa, a rec:
+//   caps: fins a quin grau s'ha vençut el cap final de cada mapa (1, Normal; 2, Difícil…), com `won` amb els calabossos
+//   viatge: el millor de cada grau: { m: mapes passats, p: punts, k: enemics, t: segons del viatge acabat més curt (si se n'ha acabat cap) }
+//   grau: el més alt que es pot triar
+export const bossWon = (save, id) => (save.rec.caps && save.rec.caps[id]) || 0;
+export const tripRec = (save, grau = 0) => ({ m: 0, p: 0, k: 0, t: 0, ...(save.rec.viatge && save.rec.viatge[grau]) });
+export const tripWon = (save, grau = 0) => tripRec(save, grau).t > 0;
+// Cada grau s'obre acabant el viatge en l'anterior
+export const gradeOpen = (save, n) => Number.isInteger(n) && n >= 0 && n <= Math.min(MAX_GRAU, save.rec.grau || 0);
+export const gradeOf = (save) => (gradeOpen(save, save.grau) ? save.grau : 0);
 export function setGrade(save, n) {
-  if (!gradeOpen(save, nightOf(save), n)) return false;
+  if (!gradeOpen(save, n)) return false;
   save.grau = n;
   return true;
 }
-// Què canvia en un grau d'una nit, per explicar-ho a «Modes»
+// Què canvia en un grau, per explicar-ho a l'apartat del viatge
 export function gradeInfo(n) {
   const g = GRAUS[n] || GRAUS[0];
-  return { name: g.name, rule: g.rule, hp: Math.round((g.hp - 1) * 100), sparks: Math.round(g.premi * 100) };
+  return { name: g.name, rule: g.rule, sparks: Math.round(g.premi * 100) };
+}
+// Fins a la 0.052 cada mapa era una nit que es jugava a part, amb els seus graus i el seu rècord ({ a: segons de la millor }): el cap que s'hi
+// havia vençut continua vençut, i els graus que s'hi havien obert, oberts.
+function normalizeTrip(s, rec, num) {
+  const R = rec && typeof rec === 'object' ? rec : {};
+  const de = (x, k) => (x && typeof x === 'object' && x[k]) || {};
+  const vella = (id, g) => num(g ? de(de(R.graus, id), g).a : id === RUTA[0] ? R.alba : de(R.nits, id).a);
+  let grau = num(R.grau);
+  for (const id of RUTA) {
+    let n = 0;
+    while (n <= MAX_GRAU && vella(id, n)) n++;
+    grau = Math.max(grau, n);
+    n = Math.max(n, Math.min(MAX_GRAU + 1, num(R.caps && R.caps[id])));
+    if (n) (s.rec.caps = s.rec.caps || {})[id] = n;
+  }
+  for (let g = 0; g <= MAX_GRAU; g++) {
+    const r = de(R.viatge, g);
+    const o = {};
+    if (num(r.m)) o.m = Math.min(RUTA.length, num(r.m));
+    for (const k of ['p', 'k', 't']) if (num(r[k])) o[k] = num(r[k]);
+    if (o.t) grau = Math.max(grau, g + 1);
+    if (Object.keys(o).length) (s.rec.viatge = s.rec.viatge || {})[g] = o;
+  }
+  if (grau) s.rec.grau = Math.min(MAX_GRAU, grau);
 }
 
-// Tanca una nit de l'Eixam. n: { nit, grau, won, t, kills, lit, gold, elits }. Retorna { sparks, vidres, chests, record, obre, puja }
-// Un cofre de fusta per cada tres fanals i, si es fa de dia, un de ferro (d'or el primer cop que s'hi fa en aquella nit i aquell grau).
-// obre: la nit que s'acaba d'obrir, si n'hi ha. puja: el grau que s'acaba d'obrir en aquesta nit (0 si cap).
 // Les proeses de l'Eixam, amb el que es porta fet de cada una
-export const feats = (save) => PROESA.llista(save, (nit, grau) => nightRec(save, nit, grau));
+const fets = (save) => ({ cap: (id) => bossWon(save, id), viatge: (grau) => GRAUS.some((_, g) => g >= grau && tripWon(save, g)) });
+export const feats = (save) => PROESA.llista(save, fets(save));
 // Dona per fetes les que ja ho són, també les que es van guanyar abans que hi hagués proeses. Retorna quines
 export function settleFeats(save) {
-  const noves = PROESA.cobra(save, (nit, grau) => nightRec(save, nit, grau));
+  const noves = PROESA.cobra(save, fets(save));
   save.proeses.noves.push(...noves);
   return noves;
 }
 
+// Tanca un viatge de l'Eixam. n: { grau, won, vencuts: els mapes on n'ha caigut el cap, passats: els portals travessats, t, punts, guany: les espurnes
+// guanyades pel camí, lit, kills, elits… }. Retorna { sparks, vidres, chests, record, puja, proeses }
+// Un cofre de fusta per cada quatre fanals, un de ferro el primer cop que cau cada cap en cada grau i, si s'acaba el viatge, un de ferro (d'or el primer cop en cada grau).
+// record: si els punts són els millors que s'han fet mai en aquest grau. puja: el grau que s'acaba d'obrir (0 si cap).
 export function bankSwarm(save, n) {
-  n = { cofres: 0, ...n };
+  n = { grau: 0, won: false, vencuts: [], passats: 0, t: 0, punts: 0, guany: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
   const st = save.stats;
-  const nit = NITS[n.nit] ? n.nit : 'cementiri';
-  const grau = Number.isInteger(n.grau) && GRAUS[n.grau] ? n.grau : 0;
-  const abans = nightRec(save, nit, grau);
-  const guanyats = nightWon(save, nit);
-  const sparks = Math.round((n.lit * 5 + n.cofres * 2.5 + (n.won ? 25 : 0)) * NITS[nit].paga * (1 + GRAUS[grau].premi) * (1 + metaOf(save).harvest));
-  const vidres = Math.round((n.elits + (n.won ? 8 : 0)) * (1 + GRAUS[grau].premi));
-  const chests = Array(Math.floor(n.lit / 3)).fill('fusta');
-  if (n.won) chests.push(abans.alba ? 'ferro' : 'or');
-  const record = n.won ? !abans.alba || n.t < abans.alba : n.lit > abans.fanals && st.nits > 0;
+  const grau = GRAUS[n.grau] ? n.grau : 0;
+  const abans = tripRec(save, grau);
+  const obert = save.rec.grau || 0;
+  const premi = 1 + GRAUS[grau].premi;
+  const sparks = Math.round((n.guany + n.punts / VIATGE.paga.canvi) * premi * (1 + metaOf(save).harvest));
+  const vidres = Math.round((n.elits + VIATGE.paga.vidres * n.vencuts.length) * premi);
+  const chests = Array(Math.floor(n.lit / FANALS)).fill('fusta');
+  for (const id of n.vencuts) {
+    if (bossWon(save, id) > grau) continue;
+    chests.push('ferro');
+    (save.rec.caps = save.rec.caps || {})[id] = grau + 1;
+  }
+  if (n.won) chests.push(abans.t ? 'ferro' : 'or');
   save.sparks += sparks;
   save.vidres += vidres;
   for (const id of chests) COFRES.addChest(save, id);
-  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres });
-  const fanals = Math.max(abans.fanals, n.lit);
-  const alba = n.won ? Math.min(abans.alba || Infinity, Math.max(1, Math.floor(n.t))) : abans.alba;
-  if (fanals || alba) {
-    const r = {};
-    if (fanals) r.f = fanals;
-    if (alba) r.a = alba;
-    if (grau > 0) {
-      const G = (save.rec.graus = save.rec.graus || {});
-      (G[nit] = G[nit] || {})[grau] = r;
-    } else if (nit === 'cementiri') {
-      if (fanals) save.rec.eixam = fanals;
-      if (alba) save.rec.alba = alba;
-    } else (save.rec.nits = save.rec.nits || {})[nit] = r;
-  }
+  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, portals: n.passats });
+  const r = { m: Math.max(abans.m, n.passats), p: Math.max(abans.p, Math.floor(n.punts)), k: Math.max(abans.k, n.kills), t: n.won ? Math.min(abans.t || Infinity, Math.max(1, Math.floor(n.t))) : abans.t };
+  for (const k in r) if (!r[k]) delete r[k];
+  if (Object.keys(r).length) (save.rec.viatge = save.rec.viatge || {})[grau] = r;
+  if (n.won) save.rec.grau = Math.min(MAX_GRAU, Math.max(obert, grau + 1));
   st.nits++;
-  if (n.won) st.albes++;
-  const obre = n.won && !abans.alba && !grau ? Object.keys(NITS).find((id) => NITS[id].obre === nit && !NITS[id].aviat) || null : null;
-  const ara = nightWon(save, nit);
+  st.albes += n.vencuts.length;
+  if (n.won) st.viatges++;
   PROESA.apunta(save, n);
   const proeses = settleFeats(save);
-  return { sparks, vidres, chests, record, obre, puja: ara > guanyats && ara <= MAX_GRAU ? ara : 0, proeses };
+  return { sparks, vidres, chests, record: abans.p > 0 && n.punts > abans.p, puja: (save.rec.grau || 0) > obert ? save.rec.grau : 0, proeses };
 }
 
 // Tanca una partida: suma les espurnes, els vidres i els cofres, i actualitza missions i estadístiques.

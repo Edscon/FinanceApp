@@ -110,7 +110,7 @@ export const DUNGEONS = [
   },
   {
     // L'Eixam: un mode sense rebots ni sales, amb les seves pròpies regles (vegeu eixam.js). Obert des del principi
-    id: 'eixam', name: 'L’Eixam', to: 'l’Eixam', theme: 'vetlla', desc: 'Sense rebots: camines per un camp de nit i els artefactes et segueixen. Fon-los i encén els sis fanals.', base: 0, sparks: 0, swarm: true, at: -1, len: 1, zones: [],
+    id: 'eixam', name: 'L’Eixam', to: 'l’Eixam', theme: 'vetlla', desc: 'Sense rebots: camines i els artefactes ataquen sols. Tres mapes seguits, cada un amb el seu cap final i el seu portal.', base: 0, sparks: 0, swarm: true, at: -1, len: 1, zones: [],
   },
 ];
 export const dungeonOf = (run) => DUNGEONS[run.dungeon || 0] || DUNGEONS[0];

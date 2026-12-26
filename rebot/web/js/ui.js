@@ -12,7 +12,7 @@ import * as PANELL from './panells.js';
 import { DUNGEONS, levelAt, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains, alEixam } from './herois.js';
-import { TRETS, INICI, ARTEFACTES, PROESES, NITS, GRAUS, tretDiu } from './eixam-dades.js';
+import { TRETS, INICI, ARTEFACTES, PROESES, GRAUS, tretDiu } from './eixam-dades.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { ACC, SIZES } from './acces.js';
@@ -849,7 +849,7 @@ function upgradeCard(c, u) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { mapes: PANELL.maps, modes: PANELL.modes, nits: PANELL.nits, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, records: PANELL.recordsPanel };
+const PANELS = { mapes: PANELL.maps, modes: PANELL.modes, viatge: PANELL.viatge, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, records: PANELL.recordsPanel };
 
 // Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
 export function hubRefresh(flash = null) {
@@ -1036,7 +1036,7 @@ function home(c) {
     tria.append(b);
   }
   // De què va el mode, en una frase: fins que se n'han jugat unes quantes partides
-  if ((d.swarm ? save.stats.nits : save.stats.runs) < 3) c.mid.append(el('p', 'pista', d.swarm ? 'Camines de nit i els artefactes ataquen sols' : 'Llança l’heroi i fes-lo rebotar, sala a sala'));
+  if ((d.swarm ? save.stats.nits : save.stats.runs) < 3) c.mid.append(el('p', 'pista', d.swarm ? 'Tu camines, els artefactes ataquen sols' : 'Llança l’heroi i fes-lo rebotar, sala a sala'));
   c.mid.append(tria);
 
   // Jugar: el que s'ha triat, i als costats, on es tria
@@ -1055,9 +1055,9 @@ function home(c) {
   };
   const go = button('Juga', () => c.start(), 'baixa');
   const grau = META.gradeOf(save);
-  const on = d.swarm ? [NITS[META.nightOf(save)].name, grau && GRAUS[grau].name] : [d.name, save.level && levelAt(save.level).name];
+  const on = d.swarm ? ['El viatge', grau && GRAUS[grau].name] : [d.name, save.level && levelAt(save.level).name];
   go.append(el('small', null, put(on.filter(Boolean).map(tr).join(' · '))));
-  if (d.swarm) play.append(wing('nits', 'mapes', 'Nits', () => hubOpen('nits')), go, wing('receptari', 'llibre', 'Receptari', () => PANELL.llibre(c)));
+  if (d.swarm) play.append(wing('viatge', 'mapes', 'Viatge', () => hubOpen('viatge')), go, wing('receptari', 'llibre', 'Receptari', () => PANELL.llibre(c)));
   else {
     play.append(wing('mapes', 'mapes', 'Mapes', () => hubOpen('mapes')), go, wing('modes', 'modes', 'Modes', () => hubOpen('modes'), !DUNGEONS.some((x, i) => x.at && !x.swarm && META.isOpen(save, i))));
     play.children[d.at ? 2 : 0].classList.add('actiu');
@@ -1497,7 +1497,8 @@ export function settings(o) {
 // `path` = { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }; `stats` = [[xifra, etiqueta]]
 // loot: { vidres, chests: [ids] } — els vidres i els cofres que s'han guanyat
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
-export function ending({ won, title, sub, note, hero, path, stats, relics, trob = [], loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
+// viatge: { punts, mapes: [{ icon, name, fet, ara }] }, a l'Eixam
+export function ending({ won, title, sub, note, hero, path, viatge = null, stats, relics, trob = [], loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
   if (hero) {
     const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
@@ -1505,6 +1506,25 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, trob 
     body.append(fig);
   }
   body.append(el('h2', `titol gran ${won ? 'guany' : 'derrota'}`, title), el('p', 'sub', sub));
+  const compten = []; // les xifres que pugen comptant: [element, valor]
+  if (viatge) {
+    // Els mapes, l'un darrere l'altre, i els punts que s'han fet
+    const way = el('div', 'parades');
+    viatge.mapes.forEach((m, i) => {
+      if (i) way.append(el('i', viatge.mapes[i - 1].fet ? 'fet' : ''));
+      const p = el('div', `parada${m.fet ? ' feta' : ''}${m.ara ? ' ara' : ''}`);
+      const ic = el('span', 'ic');
+      ic.append(iconEl(m.icon, 34));
+      if (m.fet) ic.append(iconEl('check', 15));
+      p.append(ic, el('span', null, m.name));
+      way.append(p);
+    });
+    const pt = el('p', 'gran-punts');
+    const n = el('b', null, '0');
+    pt.append(n, el('span', null, 'punts'));
+    compten.push([n, viatge.punts, '']);
+    body.append(way, pt);
+  }
   if (note) body.append(el('p', 'avis', note));
   if (path) {
     // Un punt per sala i un rombe per cada cap final
@@ -1581,9 +1601,10 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, trob 
     box.append(rp);
   }
   const sp = el('div', 'fila espurnes');
-  const num = el('span', null, '+0');
+  const mes = el('span', null, '+0');
   const val = el('b');
-  val.append(num, iconEl('spark', 22));
+  val.append(mes, iconEl('spark', 22));
+  compten.push([mes, sparks, '+']);
   sp.append(el('span', null, 'Espurnes guanyades'), val);
   box.append(sp);
   if (loot && loot.vidres) {
@@ -1602,13 +1623,13 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, trob 
   }
   if (tip) box.append(el('p', 'consell', tip));
   body.append(box);
-  // Les espurnes pugen comptant; sense animacions, surten de cop
+  // Els punts i les espurnes pugen comptant; sense animacions, surten de cop
   const calm = ACC.calm;
   const t0 = performance.now();
   const count = () => {
     const k = calm ? 1 : Math.min(1, (performance.now() - t0 - 350) / 700);
-    num.textContent = `+${Math.round(sparks * Math.max(0, k) ** 0.6)}`;
-    if (k < 1 && num.isConnected) requestAnimationFrame(count);
+    for (const [e, n, abans] of compten) e.textContent = `${abans}${num(Math.round(n * Math.max(0, k) ** 0.6))}`;
+    if (k < 1 && mes.isConnected) requestAnimationFrame(count);
   };
   requestAnimationFrame(count);
   let done = false;

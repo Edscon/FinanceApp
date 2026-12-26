@@ -1,5 +1,5 @@
-// L'Eixam, el mode sense rebots: la porta, la tria, la fornal, la pantalla plena, el cap final, la nit desada, les nits del Pantà i de la Farga,
-// els graus de cada nit, el que passa a mitja nit, el tret de cada heroi, els artefactes que s'obren jugant, les proeses, el receptari,
+// L'Eixam, el mode sense rebots: la porta, la tria, la fornal, la pantalla plena, el viatge (el rellotge, el cap final, el tresor, el portal, el pas
+// d'un mapa a l'altre i el final), la partida desada, el Pantà i la Farga, els graus, el que passa a mitja partida, el tret de cada heroi, els artefactes que s'obren jugant, les proeses, el receptari,
 // el mercader, les reaccions (la primera que es veu, la cadena, el que en diuen les cartes i cadascuna de les vint-i-una), i els cofres
 // del camp: el primer, la ruleta, les troballes que es porten i l'apartat del receptari.
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=porta&calabos=eixam" 360 760 2
@@ -7,27 +7,36 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=principal&nou=1&principal=si" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tria&mode=eixam&seed=3" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=fornal&mode=eixam&seed=3&arts=orbes:3,espurna:3,tall:3,pedra:3,oli:2&temps=200&fanals=2" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=plena&mode=eixam&seed=6&fusio=constellacio,volca,vendaval&arts=pic:2,botes:3&temps=330&fanals=5&nivell=26" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=cap&mode=eixam&seed=4&heroi=roc&herois=tots&temps=430&fanals=6&cap=si&fusio=puny,fil,pluja&arts=martell:2,cor:3&nivell=30" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=plena&mode=eixam&seed=6&fusio=constellacio,volca,vendaval&arts=pic:2,botes:3&temps=285&fanals=4&nivell=26" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cap&mode=eixam&seed=4&heroi=roc&herois=tots&fanals=4&cap=si&fusio=puny,fil,pluja&arts=martell:2,cor:3&nivell=30" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=rellotge&mode=eixam&seed=4&heroi=roc&herois=tots&temps=237&fanals=3&fusio=puny,fil&arts=orbes:3,cor:3&nivell=24&fet=no&mercat=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&seed=4&heroi=roc&herois=tots&fanals=4&portal=si&punts=5200&fusio=puny,fil,pluja&arts=martell:2,cor:3&nivell=30&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=panta&seed=5&heroi=arna&herois=tots&fanals=4&portal=si&punts=14200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=38&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=panta&seed=5&fanals=4&portal=si&punts=14200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=38&fet=no&idioma=en&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=final&mode=eixam&nit=farga&seed=6&heroi=carter&herois=tots&fanals=4&portal=si&punts=31200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&troballes=llima:4,candela:3,petard:2,neu:3,corona&nivell=46&fet=no&mercat=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=final&mode=eixam&nit=farga&seed=6&fanals=4&portal=si&punts=31200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=46&fet=no&mercat=no&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=final&mode=eixam&nit=farga&seed=6&fanals=4&portal=si&punts=31200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=46&fet=no&mercat=no&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=dit" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=represa" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=nit&mode=eixam&seed=2&heroi=arna&herois=tots" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=sencer&mode=eixam&seed=2&heroi=arna&herois=tots&millores=max&nivell=10" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&idioma=es&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&idioma=en&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2&text=2&daltonic=1&calma=1" 360 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=nits" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=nits&alba=cementiri" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=viatge" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=viatge&viatge=1" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=panta&mode=eixam&nit=panta&seed=3&temps=250&fanals=4&morts=540&nivell=12&arts=orbes:3,tall:3,espurna:2" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=flor&mode=eixam&nit=panta&seed=6&heroi=arna&herois=tots&temps=430&fanals=6&morts=3300&cap=si&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=30" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=flor&mode=eixam&nit=panta&seed=6&heroi=arna&herois=tots&fanals=4&morts=3300&cap=si&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=30" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&nit=panta&idioma=es&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&nit=panta&idioma=en&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=nits&alba=cementiri,panta" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=viatge&viatge=3,1" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=viatge&viatge=3,3,2&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=viatge&viatge=3,2&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=lloc&mode=eixam&nit=farga&seed=3&lloc=obrador" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=farga&mode=eixam&nit=farga&seed=3&temps=250&fanals=4&morts=540&nivell=12&arts=orbes:3,tall:3,espurna:2" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=forjador&mode=eixam&nit=farga&seed=6&heroi=arna&herois=tots&temps=430&fanals=6&morts=3300&cap=si&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=30" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=forjador&mode=eixam&nit=farga&seed=6&heroi=arna&herois=tots&fanals=4&morts=3300&cap=si&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=30" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&nit=farga&idioma=es&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&nit=farga&idioma=en&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=graus&alba=cementiri:2,panta" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=graus&viatge=3,3,1" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=fet&fet=cofre&nit=cementiri&mode=eixam&seed=3&arts=orbes:3,tall:3,espurna:3,pedra:2&temps=150&fanals=1&nivell=9" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=fet&fet=cuques&nit=panta&mode=eixam&seed=3&arts=orbes:3,tall:3,espurna:3,pedra:2&temps=150&fanals=1&nivell=9" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=fet&fet=lluna&nit=cementiri&mode=eixam&seed=3&arts=orbes:3,tall:3,espurna:3,pedra:2&temps=150&fanals=1&nivell=9" 360 760 2
@@ -59,7 +68,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mercader&mode=eixam&seed=5&fet=no&arts=orbes:3,tall:2,espurna:2,cor:1,fona:1,oli:1&temps=90&fanals=2&nivell=9&or=100&mercat=2&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mercader&mode=eixam&seed=5&fet=no&arts=orbes:3,tall:2,espurna:2,cor:1,fona:1,oli:1&temps=90&fanals=2&nivell=9&or=100&mercat=2&idioma=en" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mercader&mode=eixam&seed=5&fet=no&arts=orbes:3,tall:2,espurna:2,cor:1,fona:1,oli:1&temps=90&fanals=2&nivell=9&or=100&mercat=si&text=2&daltonic=1&calma=1" 320 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&alba=cementiri&receptes=6" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&viatge=1&receptes=6" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&receptes=2&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&receptes=tots&oberts=tots&idioma=en" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=primera&mode=eixam&seed=6&arts=orbes:2,tall:2&temps=70&fanals=1&nivell=6&fet=no&mercat=no" 360 760 2
@@ -67,16 +76,16 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=setdesang,follet,llamproig&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=setdesang,follet,llamproig&fet=no&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=tots&fet=no&idioma=en&text=2" 320 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&alba=cementiri&reaccions=9" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&viatge=1&reaccions=9" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=totes&mode=eixam&seed=3&fet=no&mercat=no&reaccions=tots&nivell=8" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=totes&mode=eixam&seed=3&fet=no&mercat=no&reaccions=tots&nivell=8&calma=1&daltonic=1" 360 760 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&alba=cementiri&receptes=3" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&viatge=1&receptes=3" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&idioma=en" 320 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=premis&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:2&temps=200&fanals=3&morts=2400&nivell=20" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=premis&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:2&temps=200&fanals=3&morts=2400&nivell=20&idioma=en" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=premis&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:2&temps=200&fanals=4&morts=2400&nivell=20" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=premis&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:2&temps=200&fanals=4&morts=2400&nivell=20&idioma=en" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&calabos=eixam&trob=14" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&calabos=eixam&trob=totes&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&calabos=eixam&trob=totes&idioma=en&text=2" 320 640 1
@@ -163,16 +172,35 @@ module.exports = async (page, shot) => {
       return fora;
     });
 
-  // De l'inici a l'apartat de les nits
-  const alesNits = async () => {
+  // De l'inici a l'apartat del viatge
+  const alViatge = async () => {
     if (!(await page.locator('.mode[data-mode=eixam].actiu').count())) await page.click('.mode[data-mode=eixam]');
     await page.waitForTimeout(400);
-    await page.click('.ala.nits');
+    await page.click('.ala.viatge');
   };
+  const traduit = async (on) => {
+    const L = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
+    must(!L.length, `${on}, sense traduir: ${JSON.stringify(L)}`);
+  };
+  const alLloc = async (on) => {
+    const f = await cap();
+    must(!f.length, `${on}, fora de lloc: ${f.join(' · ')}`);
+  };
+  // Una mirada a les regles, i esperar que s'hagi llegit el que s'està dient
+  const mira = (codi) => R((c) => (0, eval)(`(E) => (${c})`)(window.rebot.EIXAM.estat()), codi);
+  const sensAvisos = () => R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; E.cua.length = 0; window.rebot.EIXAM.tick(0); });
+  // Entra al portal que hi ha obert: l'heroi hi va caminant i s'hi queda a dins
+  const alPortal = () => R(() => {
+    window.rebot.EIXAM.estat().pilot = (s) => {
+      const [dx, dy] = s.portal ? [s.portal.x - s.hero.x, s.portal.y - s.hero.y] : [0, 0];
+      const d = Math.hypot(dx, dy);
+      return d < 5 ? { x: 0, y: 0 } : { x: dx / d, y: dy / d };
+    };
+  });
 
   if (what === 'porta') {
     await page.waitForTimeout(900);
-    must((await page.locator('.mode[data-mode=eixam].actiu').count()) && /El Cementiri/.test(await page.locator('.boto.baixa').innerText()), 'L’Eixam no és el mode triat');
+    must((await page.locator('.mode[data-mode=eixam].actiu').count()) && /El viatge/.test(await page.locator('.boto.baixa').innerText()), 'L’Eixam no és el mode triat');
     await shot('289-eixam-porta.jpg');
     return;
   }
@@ -190,13 +218,13 @@ module.exports = async (page, shot) => {
     await R(() => window.rebotBack());
     await page.click('.mode[data-mode=eixam]');
     await page.waitForTimeout(600);
-    must((await costats()) === 'nits,receptari' && (await jugar()) === 'El Cementiri', `a l’Eixam: ${await costats()} · ${await jugar()}`);
+    must((await costats()) === 'viatge,receptari' && (await jugar()) === 'El viatge', `a l’Eixam: ${await costats()} · ${await jugar()}`);
     must(await R(() => JSON.parse(localStorage.getItem('rebot.desat.v1')).dungeon === window.rebot.save.dungeon && !!window.rebot.RUN.DUNGEONS[window.rebot.save.dungeon].swarm), 'el mode triat no es desa');
     await shot('eixam-modes.jpg');
-    await page.click('.ala.nits');
+    await page.click('.ala.viatge');
     await page.waitForTimeout(600);
-    const nits = await page.locator('.mapa.nit').evaluateAll((L) => L.map((e) => [e.dataset.id, !!e.querySelector('.boto')]));
-    must(JSON.stringify(nits) === '[["cementiri",true],["panta",false],["farga",false]]', `les nits: ${JSON.stringify(nits)}`);
+    const mapes = await page.locator('.parada').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('tancat')]));
+    must(JSON.stringify(mapes) === '[["cementiri",false],["panta",true],["farga",true]]', `els mapes del viatge: ${JSON.stringify(mapes)}`);
     await R(() => window.rebotBack());
     await page.click('.mode[data-mode=rebots]');
     await page.waitForTimeout(400);
@@ -210,7 +238,7 @@ module.exports = async (page, shot) => {
     const pestanyes = () => page.locator('.mode').evaluateAll((L) => L.map((e) => [e.dataset.mode, e.classList.contains('actiu'), Math.round(e.getBoundingClientRect().width)]));
     const jugar = () => page.locator('.boto.baixa small').innerText();
     const a = await pestanyes();
-    must(a[0][0] === 'eixam' && a[0][1] && !a[1][1] && a[0][2] > a[1][2] * 1.3 && (await jugar()) === 'El Cementiri', `d’entrada: ${JSON.stringify(a)} · ${await jugar()}`);
+    must(a[0][0] === 'eixam' && a[0][1] && !a[1][1] && a[0][2] > a[1][2] * 1.3 && (await jugar()) === 'El viatge', `d’entrada: ${JSON.stringify(a)} · ${await jugar()}`);
     await shot('eixam-inici.jpg');
     // Si es deixa als rebots, en tornar a obrir el joc hi segueix; i un desat d'abans que fos el principal hi passa un cop
     await page.click('.mode[data-mode=rebots]');
@@ -229,7 +257,7 @@ module.exports = async (page, shot) => {
       localStorage.setItem('rebot.desat.v1', JSON.stringify(d));
     });
     await obre();
-    must((await pestanyes())[0][1] && (await jugar()) === 'El Cementiri', 'un desat d’abans no passa a L’Eixam');
+    must((await pestanyes())[0][1] && (await jugar()) === 'El viatge', 'un desat d’abans no passa a L’Eixam');
     // La primera nit de totes: l'objectiu es queda prou estona per llegir-lo, surt el gest de caminar i no ve ningú fins que es camina
     await page.click('.boto.baixa');
     await page.waitForFunction(() => window.rebot.EIXAM.estat(), null, { timeout: 8000 });
@@ -237,7 +265,7 @@ module.exports = async (page, shot) => {
     const mira = () => R(() => { const E = window.rebot.EIXAM.estat(); return { t: E.s.t, foes: E.s.foes.length, avis: E.avis && E.avis.sub, gest: E.gest, pista: E.pista }; });
     await R(() => window.rebot.steps(150));
     const b = await mira();
-    must(b.t === 0 && !b.foes && /sis fanals/.test(b.avis || '') && b.gest && /Arrossega/.test(b.pista), `als dos segons i mig: ${JSON.stringify(b)}`);
+    must(b.t === 0 && !b.foes && /cinc minuts/.test(b.avis || '') && b.gest && /Arrossega/.test(b.pista), `als dos segons i mig: ${JSON.stringify(b)}`);
     await shot('eixam-primera.jpg');
     await R(() => window.rebot.steps(180));
     const c = await mira();
@@ -359,10 +387,10 @@ module.exports = async (page, shot) => {
     await page.click('[data-va="missions"]');
     await page.waitForTimeout(500);
     const P = await page.locator('.proesa').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('cobrada'), !!e.querySelector('.obre'), e.innerText]));
-    must(P.length === 16 && P.filter((p) => p[2]).length === 6, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
+    must(P.length === 18 && P.filter((p) => p[2]).length === 6, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
     const fetes = P.filter((p) => p[1]).map((p) => p[0]);
-    must(fetes.join() === (q.get('alba') ? 'llums,cementiri' : ''), `les fetes: ${fetes}`);
-    must(P.findIndex((p) => p[1]) === (fetes.length ? 16 - fetes.length : -1), 'les fetes no van al final');
+    must(fetes.join() === (q.get('viatge') ? 'llums,cementiri' : ''), `les fetes: ${fetes}`);
+    must(P.findIndex((p) => p[1]) === (fetes.length ? 18 - fetes.length : -1), 'les fetes no van al final');
     must(!P.some((p) => /\{\w+\}/.test(p[3])), 'hi ha un text amb un forat');
     await R(() => document.querySelectorAll('.rotlle .seccio').forEach((e) => /Eixam|Swarm|Enjambre/.test(e.innerText) && e.scrollIntoView()));
     await page.waitForTimeout(300);
@@ -374,13 +402,13 @@ module.exports = async (page, shot) => {
   }
 
   if (what === 'herois') {
-    // La targeta de cada heroi diu què fa a l'Eixam: els cors amb què hi entra i el seu tret; i l'apartat de les nits, amb qui s'hi entra
+    // La targeta de cada heroi diu què fa a l'Eixam: els cors amb què hi entra i el seu tret; i l'apartat del viatge, amb qui s'hi entra
     await page.waitForTimeout(500);
-    await alesNits();
+    await alViatge();
     await page.waitForTimeout(600);
     const mode = await page.locator('.mig > .tret-eixam').innerText();
-    must(/ · /.test(mode) && mode.length > 20 && (await page.locator('.mig > .tret-eixam canvas').count()) === 1, `l’apartat de les nits: ${mode}`);
-    must(!(await cap()).length, `a l’apartat de les nits hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+    must(/ · /.test(mode) && mode.length > 20 && (await page.locator('.mig > .tret-eixam canvas').count()) === 1, `l’apartat del viatge: ${mode}`);
+    must(!(await cap()).length, `a l’apartat del viatge hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
     if (!q.get('idioma')) await shot('331-eixam-tret-mode.jpg');
     await R(() => window.rebotBack());
     await page.waitForTimeout(300);
@@ -409,87 +437,67 @@ module.exports = async (page, shot) => {
     return;
   }
 
-  if (what === 'nits') {
-    // La tria de nit: cada nit és tancada fins que es fa de dia a l'anterior (?alba=cementiri,panta)
-    const fetes = (q.get('alba') || '').split(',').filter(Boolean);
-    const ORDRE = ['cementiri', 'panta', 'farga'];
-    const NOM = { cementiri: 'El Cementiri', panta: 'El Pantà', farga: 'La Farga' };
-    const PRIMER = { cementiri: 'rata', panta: 'gripau', farga: 'caliu' };
-    const DIU = { cementiri: /Rates/, panta: /Gripaus/, farga: /Bombes/ };
+  if (what === 'viatge') {
+    // L'apartat del viatge: els tres mapes en ordre (el que encara no s'ha vist, a les fosques), fins on s'ha arribat i el grau amb què s'hi va.
+    // ?viatge=3,1: els caps finals vençuts en cada grau. Amb tres, el viatge s'ha acabat i s'obre el grau següent.
+    const caps = (q.get('viatge') || '0').split(',').map(Number);
+    const graus = caps.filter((n) => n === 3).length; // el darrer que hi ha obert
+    const mes = q.get('idioma');
     await page.waitForTimeout(500);
-    await alesNits();
+    await alViatge();
     await page.waitForTimeout(700);
-    const nits = () => page.locator('.mapa.nit').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('tancat'), e.classList.contains('triat')]));
-    const a = await nits();
-    must(a.map((x) => x[0]).join() === ORDRE.join() && a[0][2], `les nits: ${JSON.stringify(a)}`);
-    // Obertes: la primera i les que venen darrere d'una on ja s'ha fet de dia
-    ORDRE.forEach((id, i) => must(a[i][1] === !(i === 0 || fetes.includes(ORDRE[i - 1])), `${id} hauria de ser ${a[i][1] ? 'oberta' : 'tancada'}: ${JSON.stringify(a)}`));
-    must(!/s’està fent/.test(await page.locator('.camp').innerText()), 'encara diu que s’està fent');
-    const dins = async (nit) => {
-      // Entra i mira quina nit és i qui hi ha
-      await page.locator(`.mapa[data-id=${nit}] .boto`).click();
-      await comenca();
-      // La primera nit de totes no ve ningú fins que es camina
-      await R(() => { const E = window.rebot.EIXAM.estat(); if (E.s.calma) E.pilot = () => ({ x: 1, y: 0 }); });
-      await page.waitForFunction(() => window.rebot.EIXAM.estat().s.foes.length, null, { timeout: 8000 });
-      const e = await R(() => { const { s } = window.rebot.EIXAM.estat(); return { nit: s.nit, qui: [...new Set(s.foes.map((f) => f.type))].join() }; });
-      must(e.nit === nit && e.qui === PRIMER[nit], `no és ${nit}: ${JSON.stringify(e)}`);
-    };
-    // L'última nit oberta: es tria, queda desada, explica què hi ha i, si en té una de tancada darrere, diu com s'obre
-    const nit = ORDRE[fetes.length];
-    const seguent = ORDRE[fetes.length + 1];
-    const carta = page.locator(`.mapa[data-id=${nit}]`);
-    if (fetes.length) {
-      await carta.locator('.nivel[data-grau="0"]').click();
-      await page.waitForTimeout(600);
-      const b = await nits();
-      must(b.every((x) => x[2] === (x[0] === nit)), `${nit} no queda triada: ${JSON.stringify(b)}`);
-      must(await R((nit) => window.rebot.save.nit === nit, nit), 'la nit triada no es desa');
-    }
-    const diu = await carta.innerText();
-    must(DIU[nit].test(diu), `no explica ${NOM[nit]}: ${diu}`);
-    must(seguent ? diu.includes(`Fes-hi de dia per obrir ${NOM[seguent]}`) : !/Fes-hi de dia/.test(diu), `no diu bé com s’obre la nit següent: ${diu}`);
-    await shot({ 0: 'eixam-nits-tancada.jpg', 1: '304-eixam-nits.jpg', 2: '310-eixam-nits-farga.jpg' }[fetes.length]);
-    await dins(nit);
-    if (!fetes.length) return;
-    await page.waitForTimeout(1600);
-    await shot(`eixam-${nit}-inici.jpg`);
+    const parades = () => page.locator('.parada').evaluateAll((L) => L.map((e) => ({ id: e.dataset.id, fosc: e.classList.contains('tancat'), feta: e.classList.contains('feta'), text: e.innerText })));
+    let P = await parades();
+    const vistos = Math.max(...caps); // en algun grau
+    must(P.map((x) => x.id).join() === 'cementiri,panta,farga', `els mapes: ${JSON.stringify(P)}`);
+    P.forEach((x, i) => must(x.fosc === i > vistos, `${x.id} ${x.fosc ? 'és' : 'no és'} a les fosques: ${JSON.stringify(P)}`));
+    const G = () => page.locator('.tria-grau .nivel').evaluateAll((L) => L.map((e) => ({ obert: !e.disabled, triat: e.classList.contains('actiu'), acabat: !!e.querySelector('canvas') && !e.disabled })));
+    let g = await G();
+    must(g.length === 4 && g.every((x, n) => x.obert === n <= graus && x.acabat === n < graus), `els graus: ${JSON.stringify(g)}`);
+    if (!mes && !vistos) must(/Encara no hi has arribat/.test(P[1].text) && /La Campana Vella/.test(P[0].text), `les targetes: ${JSON.stringify(P)}`);
+    if (!mes && vistos === 3) must(/cada cop treu mig cor més/.test(P[2].text), `no avisa del que té de dur la Farga: ${P[2].text}`);
+    await traduit('viatge');
+    await alLloc('viatge');
+    // En triar un altre grau, es veuen els caps que hi han caigut, i queda desat
+    await page.locator(`.tria-grau .nivel[data-grau="${graus}"]`).click();
+    await page.waitForTimeout(500);
+    [P, g] = [await parades(), await G()];
+    must(g[graus].triat && (await R((n) => window.rebot.save.grau === n, graus)), `el grau triat no es desa: ${JSON.stringify(g)}`);
+    P.forEach((x, i) => must(x.feta === i < (caps[graus] || 0), `els caps vençuts en grau ${graus}: ${JSON.stringify(P)}`));
+    await traduit('viatge, l’altre grau');
+    await alLloc('viatge, l’altre grau');
+    await shot(mes ? `eixam-viatge-${mes}.jpg` : graus ? '368-eixam-viatge.jpg' : `eixam-viatge-${vistos}.jpg`);
+    // Entra, i sempre comença pel primer mapa
+    await page.locator('.tria-grau .boto').click();
+    await comenca();
+    await R(() => { const E = window.rebot.EIXAM.estat(); if (E.s.calma) E.pilot = () => ({ x: 1, y: 0 }); }); // la primera partida de totes no ve ningú fins que es camina
+    await page.waitForFunction(() => window.rebot.EIXAM.estat().s.foes.length, null, { timeout: 8000 });
+    const e = await mira('({ nit: E.s.nit, grau: E.s.grau, mapa: E.s.mapa, qui: [...new Set(E.s.foes.map((f) => f.type))].join() })');
+    must(e.nit === 'cementiri' && e.mapa === 0 && e.grau === graus && e.qui === 'rata', `no comença pel primer mapa: ${JSON.stringify(e)}`);
     return;
   }
 
   if (what === 'graus') {
-    // Els graus d'una nit: s'obren d'un en un fent-s'hi de dia, es trien a «Modes» i el que es tria és el que es juga.
-    // ?alba=cementiri:2,panta: al Cementiri s'hi ha fet de dia en dos graus; al Pantà, en un.
+    // Un viatge a l'Infern (?viatge=3,3,1): es tria a l'apartat del viatge, els forts venen de dos en dos, el cap final arriba amb escorta i, si
+    // s'acaba, s'obre l'Abisme.
     await page.waitForTimeout(500);
-    await alesNits();
+    await alViatge();
     await page.waitForTimeout(700);
-    const de = (nit) => page.locator(`.mapa[data-id=${nit}]`);
-    const carta = de('cementiri');
-    const graus = (nit = 'cementiri') => de(nit).locator('.graus .nivel').evaluateAll((L) => L.map((e) => [e.innerText.trim(), e.disabled, e.classList.contains('actiu')]));
-    const tria = async (nit, n) => {
-      await de(nit).locator(`.graus .nivel[data-grau="${n}"]`).click();
-      await page.waitForTimeout(500);
-    };
+    const graus = () => page.locator('.tria-grau .nivel').evaluateAll((L) => L.map((e) => [e.innerText.trim(), e.disabled, e.classList.contains('actiu')]));
     let g = await graus();
-    must(g.map((x) => x[0]).join() === 'Normal,Difícil,Infern,Abisme', `els graus: ${JSON.stringify(g)}`);
-    must(g.map((x) => x[1]).join() === 'false,false,false,true' && g[0][2], `al Cementiri hi hauria d’haver tres graus oberts: ${JSON.stringify(g)}`);
-    await tria('cementiri', 2);
+    must(g.map((x) => x[0]).join() === 'Normal,Difícil,Infern,Abisme' && g.map((x) => x[1]).join() === 'false,false,false,true', `els graus: ${JSON.stringify(g)}`);
+    await page.locator('.tria-grau .nivel[data-grau="2"]').click();
+    await page.waitForTimeout(500);
     g = await graus();
     must(g[2][2] && (await R(() => window.rebot.save.grau === 2)), `el grau triat no es desa: ${JSON.stringify(g)}`);
-    const diu = await carta.innerText();
-    must(/escorta/.test(diu) && /mig cor/.test(diu) && /Fins a \+200\s%\sde vida/.test(diu), `no explica l’Infern: ${diu}`);
+    const diu = await page.locator('.tria-grau').innerText();
+    must(/escorta/.test(diu) && /mig cor/.test(diu) && /\+110\s%/.test(diu), `no explica l’Infern: ${diu}`);
     await shot('314-eixam-graus.jpg');
-    // Al Pantà només s'hi ha fet de dia en Normal: hi ha obert fins al Difícil
-    await tria('panta', 0);
-    g = await graus('panta');
-    must(g.map((x) => x[1]).join() === 'false,false,true,true' && g[0][2] && (await R(() => window.rebot.save.grau === 0)), `els graus del Pantà: ${JSON.stringify(g)}`);
-    // Es juga el que s'ha triat: l'Infern del Cementiri
-    await tria('cementiri', 2);
-    await carta.locator('.boto').click();
+    await page.locator('.tria-grau .boto').click();
     await comenca();
     await R(() => window.rebot.manual(true));
-    const e = await R(() => { const E = window.rebot.EIXAM.estat(); return { nit: E.s.nit, grau: E.s.grau, avis: E.avis && E.avis.text }; });
-    must(e.nit === 'cementiri' && e.grau === 2 && e.avis === 'El Cementiri · Infern', `no és l’Infern del Cementiri: ${JSON.stringify(e)}`);
+    const e = await mira('({ nit: E.s.nit, grau: E.s.grau, avis: E.avis && E.avis.text })');
+    must(e.nit === 'cementiri' && e.grau === 2 && e.avis === 'El Cementiri · Infern', `no és un viatge a l’Infern: ${JSON.stringify(e)}`);
     await page.waitForTimeout(900);
     await shot('eixam-grau-inici.jpg');
     // A la pausa també hi diu el grau
@@ -503,38 +511,50 @@ module.exports = async (page, shot) => {
       const X = await import(`${base}js/eixam.js`);
       const { s } = window.rebot.EIXAM.estat();
       s.hero.hp = s.hero.maxHp = 12;
-      X.avanca(s, 1); // amb el primer fanal encès ja en venen
+      X.posaHora(s, 70);
       s.clock.elite = 0.5;
     }, base);
     const dos = await fins(8, 'E.s.foes.filter((o) => o.type === "banyut" && !o.dead).length >= 2 && E.avis && /Venen 2/.test(E.avis.text)');
-    must(dos, `els forts no venen de dos en dos: ${JSON.stringify(await R(() => { const E = window.rebot.EIXAM.estat(); return { t: E.s.t, lit: E.s.lit, elite: E.s.clock.elite, forts: E.s.foes.filter((o) => o.type === 'banyut').length, avis: E.avis && E.avis.text, cua: E.cua.map((a) => a.text), obert: !!document.querySelector('.vel.on') }; }))}`);
-    const f = await R(() => { const E = window.rebot.EIXAM.estat(); return { avis: E.avis.text, sub: E.avis.sub, cua: E.cua.map((a) => a.text) }; });
+    must(dos, `els forts no venen de dos en dos: ${JSON.stringify(await mira('({ tm: E.s.tm, elite: E.s.clock.elite, forts: E.s.foes.filter((o) => o.type === "banyut").length, avis: E.avis })'))}`);
+    const f = await mira('({ avis: E.avis.text, cua: E.cua.map((a) => a.text) })');
     must(f.avis === 'Venen 2 Banyuts' && !f.cua.some((t) => /Banyut/.test(t)), `l’avís dels forts: ${JSON.stringify(f)}`);
     await R(() => window.rebot.steps(20));
     await shot('315-eixam-infern.jpg');
-    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.hero.hp = s.hero.maxHp = 60; });
-    // S'hi fa de dia: el cap final arriba amb escorta i, vençut, s'obre l'Abisme
+    // El cap final arriba amb escorta
     await R(async (base) => {
       const X = await import(`${base}js/eixam.js`);
       const E = window.rebot.EIXAM.estat();
       const { s } = E;
-      E.avis = null;
-      E.cua.length = 0;
+      s.hero.hp = s.hero.maxHp = 60;
       for (const o of s.foes) if (!o.dead) X.fereix(s, o, 1e6, { raw: true });
-      X.avanca(s, 6);
-      s.clock.boss = 0.5;
+      s.events.length = 0;
+      X.posaHora(s, 300);
+      Object.assign(s.clock, { ve: true, boss: 0.5, elite: 1e9 });
     }, base);
     must(await fins(8, 'E.s.boss'), 'el cap final no arriba');
-    const c = await R(() => { const E = window.rebot.EIXAM.estat(); return { forts: E.s.foes.filter((o) => !o.dead && o.type === 'banyut').length, avisos: [E.avis && E.avis.text, ...E.cua.map((a) => a.text)] }; });
-    must(c.forts >= 1 && !c.avisos.some((t) => /Banyut/.test(t || '')), `l’escorta: ${JSON.stringify(c)}`);
-    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.hero.hp = s.hero.maxHp; s.boss.hp = 1; });
-    for (let i = 0; i < 4 && !(await obert()); i++) await fins(20);
-    must(await obert(), 'la nit no s’acaba');
-    await page.waitForTimeout(900);
+    must((await mira('E.s.foes.filter((o) => !o.dead && o.type === "banyut").length')) >= 1, 'el cap final arriba sense escorta');
+    // Els altres dos mapes, com si ja s'haguessin fet: de l'últim portal, al resultat
+    await R(async (base) => {
+      const X = await import(`${base}js/eixam.js`);
+      const { s } = window.rebot.EIXAM.estat();
+      s.vencuts = ['cementiri', 'panta'];
+      X.arriba(s, 2);
+    }, base);
+    await fins(5, '!E.pas');
+    await R(async (base) => {
+      const X = await import(`${base}js/eixam.js`);
+      const { s } = window.rebot.EIXAM.estat();
+      s.hero.hp = s.hero.maxHp = 60;
+      s.vencuts.push('farga');
+      X.obrePortal(s);
+    }, base);
+    await alPortal();
+    for (let i = 0; i < 6 && !(await page.locator('.vel.on .final').count()); i++) await fins(6);
+    await page.waitForTimeout(1200);
     const fi = await page.locator('.vel.on').innerText();
-    must(/S’ha fet de dia/.test(fi) && /S’ha obert un grau nou: Abisme/.test(fi), `el resultat no diu el grau nou: ${fi}`);
-    must(await R(() => { const { save } = window.rebot; return save.rec.graus.cementiri[2].a > 0 && save.rec.alba > 0; }), 'no es desa el rècord del grau');
-    await shot('eixam-grau-alba.jpg');
+    must(/Viatge acabat/.test(fi) && /S’ha obert un grau nou: Abisme/.test(fi), `el resultat no diu el grau nou: ${fi}`);
+    must(await R(() => { const { save } = window.rebot; return save.rec.viatge[2].t > 0 && save.rec.grau === 3; }), 'no es desa el rècord del grau');
+    await shot('eixam-grau-fi.jpg');
     return;
   }
 
@@ -607,12 +627,36 @@ module.exports = async (page, shot) => {
   await page.waitForFunction(() => window.rebot.EIXAM.estat(), null, { timeout: 20000 });
   await R(() => window.rebot.manual(true));
 
+  // Venç el cap final que hi ha: la gent fuig, el seu tresor s'obre amb la ruleta i s'alça el portal
+  const venc = async (nit) => {
+    const gira = () => page.locator('.vel.on.ruleta').count();
+    await R(() => { const E = window.rebot.EIXAM.estat(); const { s } = E; s.hero.hp = s.hero.maxHp; s.boss.roent = false; s.boss.shut = 0; s.boss.hp = 1; });
+    must(await fins(12, '!E.s.boss'), 'el cap final no cau');
+    // Que no hi vagi sol, a buscar el tresor, i que es vegi: el jugador automàtic ho obre tot sense plafons
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = () => ({ x: 0, y: 0 }); window.tria = E.auto; E.auto = null; });
+    must((await mira('E.s.vencuts.join()')) === nit && (await mira('E.s.phase')) === 'joc', `el cap vençut: ${await mira('E.s.vencuts.join()')}`);
+    must((await fins(6, 'E.portalT > 0.9', true)) || (await gira()), 'no s’alça el portal');
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = () => { const t = E.s.picks.find((p) => p.k === 'tresor'); if (!t) return { x: 0, y: 0 }; const d = Math.hypot(t.x - E.s.hero.x, t.y - E.s.hero.y) || 1; return { x: (t.x - E.s.hero.x) / d, y: (t.y - E.s.hero.y) / d }; }; });
+    if (!(await gira())) await fins(12, 'false', true);
+    must(await gira(), 'el tresor no s’obre amb la ruleta');
+    await page.waitForFunction(() => document.querySelector('.eixam-ruleta.feta'), null, { timeout: 9000 });
+    await page.waitForTimeout(700);
+    must((await page.locator('.eixam-ruleta .que').count()) >= 3, 'el tresor porta menys de tres coses');
+    await alLloc('el tresor');
+    await shot(`eixam-tresor-${nit}.jpg`);
+    await surtRuleta();
+    await R(() => { window.rebot.EIXAM.estat().auto = window.tria; });
+    await fins(1.5);
+    must((await mira('E.s.phase')) === 'joc' && (await mira('E.s.portal && !E.s.picks.some((p) => p.k === "tresor")')), 'després del tresor no es pot seguir');
+  };
+
   if (what === 'tria') {
     await pilot(false);
     await fins(60);
     must(await obert(), 'no ha pujat de nivell en un minut');
-    // Amb la bossa plena; el plafó s'obre un altre cop, que és quan mira què hi ha
-    await R(() => { const E = window.rebot.EIXAM.estat(); E.s.gold = 15; window.rebot.UI.close(true); window.rebot.steps(1); });
+    // Amb les monedes justes per canviar-les un cop (el preu puja amb els cofres que ha obert); el plafó s'obre un altre cop, que és quan mira què hi ha
+    const costa = +(await page.locator('.vel.on .boto.canvi').innerText()).replace(/\D/g, '');
+    await R((n) => { const E = window.rebot.EIXAM.estat(); E.s.gold = n + 1; window.rebot.UI.close(true); window.rebot.steps(1); }, costa);
     const cartes = () => page.locator('.vel.on .carta.eix').evaluateAll((L) => L.map((e) => e.dataset.id));
     const abans = await cartes();
     must(abans.length === 3, `${abans.length} targetes`);
@@ -765,7 +809,6 @@ module.exports = async (page, shot) => {
   }
   if (what === 'cofre') {
     // El primer cofre del camp: el preu es veu a sobre; sense prou or no s'obre i diu quant en falta; amb prou, s'hi va i gira la ruleta
-    const mira = (codi) => R((c) => (0, eval)(`(E) => (${c})`)(window.rebot.EIXAM.estat()), codi);
     await R(() => {
       const E = window.rebot.EIXAM.estat();
       const { s } = E;
@@ -930,25 +973,115 @@ module.exports = async (page, shot) => {
     return;
   }
   if (what === 'cap') {
+    // La Campana Vella: salta, toca, i en caure deixa el seu tresor (una ruleta de tres tires) i s'alça el portal
     await pilot(true);
     must(await fins(8, 'E.s.boss && E.s.boss.st === "avis" && E.s.boss.wait < 0.5'), 'el cap no salta');
     await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; window.rebot.steps(2); });
     await shot('293-eixam-cap.jpg');
     must(await fins(12, 'E.s.waves.length > 1'), 'la campana no toca');
-    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.hero.hp = s.hero.maxHp; s.boss.hp = 1; });
-    await fins(25);
-    must(await obert(), 'la nit no s’acaba');
-    await page.waitForTimeout(900);
-    must(/S’ha fet de dia/.test(await page.locator('.vel.on').innerText()), 'no surt el resultat bo');
-    must(await R(() => window.rebot.save.stats.albes === 1 && window.rebot.save.rec.alba > 0), 'no es desa el rècord');
-    await shot('294-eixam-alba.jpg');
+    await venc('cementiri');
+    return;
+  }
+  if (what === 'rellotge') {
+    // El rellotge del mapa: avisa quan queda un minut, els últims segons es compten i, a zero, ve el cap final
+    await pilot(true);
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.save.stats.nits = 3; E.s.hero.hp = E.s.hero.maxHp = 40; });
+    must(await fins(12, 'E.avis && E.avis.text === "Queda un minut"'), 'no avisa que queda un minut');
+    must((await mira('Math.ceil(300 - E.s.tm)')) <= 60 && /la Campana Vella/.test(await mira('E.avis.sub')), `l’avís del minut: ${JSON.stringify(await mira('[E.s.tm, E.avis]'))}`);
+    await R(() => window.rebot.steps(24));
+    await shot('eixam-rellotge-minut.jpg');
+    must(await fins(70, 'E.s.tm > 295.1'), 'el rellotge no corre');
+    must(!(await mira('E.s.boss')), 'el cap ve abans d’hora');
+    await sensAvisos();
+    await shot('369-eixam-rellotge.jpg');
+    must(await fins(8, 'E.avis && E.avis.text === "S’ha acabat el temps"'), 'no diu que s’ha acabat el temps');
+    must(await fins(5, 'E.s.boss'), 'el cap final no arriba');
+    must((await mira('E.s.boss.type')) === 'campana' && (await fins(4, 'E.avis && E.avis.text === "La Campana Vella"')), 'no diu qui és');
+    await R(() => window.rebot.steps(24));
+    await shot('eixam-rellotge-cap.jpg');
+    return;
+  }
+  if (what === 'portal') {
+    // Amb el portal obert: s'hi pot estar (més enemics, i cada cop més punts), hi ve el mercader, i en entrar-hi es passa al mapa següent
+    const mes = q.get('idioma') || '';
+    const de = await mira('E.s.mapa');
+    const SEGUENT = [['panta', 'El Pantà', 'gripau'], ['farga', 'La Farga', 'caliu']][de];
+    await pilot(true);
+    await R(() => {
+      const E = window.rebot.EIXAM.estat();
+      E.save.stats.nits = 3;
+      E.s.hero.hp = E.s.hero.maxHp = 40;
+      // A la vora del portal, que es vegi, però sense entrar-hi
+      const { portal: P } = E.s;
+      E.pilot = (s) => { const [x, y] = [P.x + Math.cos(s.t * 0.7) * 46, P.y + 46 + Math.sin(s.t * 0.7) * 24]; const d = Math.hypot(x - s.hero.x, y - s.hero.y) || 1; return d < 3 ? { x: 0, y: 0 } : { x: (x - s.hero.x) / d, y: (y - s.hero.y) / d }; };
+    });
+    must(await fins(6, 'E.avis && E.avis.icones && E.avis.icones[0] === "portal"'), 'no diu que s’ha obert el portal');
+    await fins(1.8);
+    if (!mes) {
+      must((await mira('E.avis.sub')).includes(['cap al Pantà', 'cap a la Farga'][de]), `no diu on porta: ${await mira('E.avis.sub')}`);
+      await shot(`eixam-portal-${de + 1}-avis.jpg`);
+    }
+    await traduit('portal');
+    must(await fins(9, 'E.s.mercat.ara'), 'el mercader no hi ve');
+    // Cada vint segons, els punts valen més
+    const p0 = await mira('E.s.punts');
+    must(await fins(45, 'E.multT > 0.6 && E.s.portal.t > 39'), 'els punts no valen més');
+    must((await mira('E.s.punts')) > p0 + 20, `gairebé no fa punts: ${await mira('E.s.punts')}`);
+    await sensAvisos();
+    await shot(mes ? `eixam-portal-${mes}.jpg` : de ? 'eixam-portal-2.jpg' : '370-eixam-portal.jpg');
+    must((await mira('E.s.foes.length')) > 40, `poca gent al voltant: ${await mira('E.s.foes.length')}`);
+    // Passa a tocar: no s'hi entra sense voler. Quedant-s'hi, sí
+    const abans = await mira('({ slots: E.s.slots.map((a) => a.ids.join("+") + a.lvl).join(" "), or: E.s.gold, nivell: E.s.level, tro: E.s.tro.total })');
+    await alPortal();
+    must(await fins(9, 'E.s.phase === "passa"'), 'no entra al portal');
+    await R(() => window.rebot.steps(40));
+    if (!mes) await shot(`eixam-portal-${de + 1}-entra.jpg`);
+    must(await fins(4, 'E.pas'), 'no passa al mapa següent');
+    await R(() => window.rebot.steps(130)); // que ja hi hagi arribat
+    await traduit('el pas');
+    await R(() => window.rebot.EIXAM.tick(0));
+    await shot(mes ? `eixam-pas-${mes}.jpg` : de ? '372-eixam-pas-farga.jpg' : '371-eixam-pas.jpg');
+    await fins(5, '!E.pas');
+    must(!(await mira('E.pas')), 'el pas no s’acaba');
+    const d = await mira('({ nit: E.s.nit, mapa: E.s.mapa, portal: E.s.portal, tm: E.s.tm, slots: E.s.slots.map((a) => a.ids.join("+") + a.lvl).join(" "), or: E.s.gold, nivell: E.s.level, tro: E.s.tro.total, avis: E.avis && E.avis.text })');
+    must(d.nit === SEGUENT[0] && d.mapa === de + 1 && !d.portal && d.tm < 3, `no és al mapa següent: ${JSON.stringify(d)}`);
+    // Ho porta tot: pot haver pujat de nivell de camí al portal, però no perd res
+    const ids = (t) => t.replace(/\d/g, '').split(' ');
+    must(ids(abans.slots).every((id) => ids(d.slots).includes(id)) && d.nivell >= abans.nivell && d.tro >= abans.tro && d.or >= abans.or - 1, `ha perdut coses pel camí: ${JSON.stringify([abans, d])}`);
+    await fins(12, `E.s.foes.length > 5`);
+    must((await mira('E.s.foes.map((e) => e.type)')).every((t) => t === SEGUENT[2]), `els enemics no són els del lloc: ${JSON.stringify(await mira('E.s.foes.map((e) => e.type)'))}`);
+    await sensAvisos();
+    if (!mes) await shot(`eixam-${SEGUENT[0]}-arriba.jpg`);
+    // Si el sistema tanca l'aplicació, es reprèn en aquest mapa
+    await R(() => window.rebotAmaga());
+    must(await R(() => { const o = JSON.parse(localStorage.getItem('rebot.nit.v1') || 'null'); return !o || o.mapa >= 1; }), 'no es desa el mapa on s’és');
+    return;
+  }
+  if (what === 'final') {
+    // L'últim portal: el viatge s'acaba, i surten els tres mapes, els punts i el que s'ha guanyat
+    const mes = q.get('idioma') || '';
+    await pilot(true);
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.save.stats.nits = 3; E.s.hero.hp = E.s.hero.maxHp = 40; Object.assign(E.s, { vencuts: ['cementiri', 'panta', 'farga'], t: 1012, kills: 11234, encesos: 11 }); E.s.tro.vistos = 27; E.s.re.cadena.max = 88; });
+    must(await fins(4, 'E.portalT === 1'), 'l’últim portal no s’obre');
+    if (!mes) await shot('eixam-final-portal.jpg');
+    await alPortal();
+    must(await fins(9, 'E.s.phase === "fi"'), 'no entra a l’últim portal');
+    for (let i = 0; i < 4 && !(await page.locator('.vel.on .final').count()); i++) await fins(4);
+    await page.waitForTimeout(2600);
+    const fi = await page.locator('.vel.on').innerText();
+    if (!mes) must(/Viatge acabat/.test(fi) && /31[.,\s]?\d\d\d/.test(fi), `el resultat: ${fi}`);
+    must((await page.locator('.vel.on .parades .parada.feta').count()) === 3, 'no surten els tres mapes fets');
+    await traduit('final');
+    await alLloc('final');
+    must(await R(() => { const { save } = window.rebot; return save.stats.viatges === 1 && save.rec.viatge[0].t > 0 && save.rec.viatge[0].p >= 31200 && save.rec.grau === 1; }), 'no es desa el viatge acabat');
+    await shot(mes ? `eixam-final-${mes}.jpg` : '373-eixam-final.jpg');
     return;
   }
   if (what === 'panta') {
     // El Pantà a mitja nit: només els seus enemics, la pista del primer que es veu, i la closca del cargol
     const seus = ['gripau', 'mosquit', 'bolet', 'cargol', 'trito', 'aranya', 'gripau_vell'];
     await pilot(true);
-    // Qui arriba al Pantà ja ha fet de dia al Cementiri: les indicacions de les primeres nits ja no surten
+    // Com si ja s'hagués jugat unes quantes vegades: les indicacions de les primeres partides ja no surten
     await R(() => { window.rebot.save.stats.nits = 3; });
     must(await fins(14, 'E.pista && E.assenyalat'), 'no surt cap pista d’enemic');
     const p = await R(() => { const E = window.rebot.EIXAM.estat(); return { nit: E.s.nit, pista: E.pista, de: E.enemic.type, vistos: Object.keys(E.save.pistes), qui: [...new Set(E.s.foes.map((f) => f.type))] }; });
@@ -980,7 +1113,7 @@ module.exports = async (page, shot) => {
     return;
   }
   if (what === 'flor') {
-    // La Flor del Fang: surt de terra, tanca el clos d'arrels, i en vèncer-la es fa de dia al Pantà
+    // La Flor del Fang: surt de terra, tanca el clos d'arrels, i en vèncer-la s'obre el portal del Pantà
     await pilot(true);
     must(await fins(8, 'E.s.boss && E.s.boss.st === "avis" && E.s.boss.wait < 0.35'), 'la Flor no ataca');
     const f = await R(() => { const { s } = window.rebot.EIXAM.estat(); return { type: s.boss.type, arena: !!s.arena, quieta: s.boss.vx === 0 && s.boss.vy === 0 }; });
@@ -1001,13 +1134,8 @@ module.exports = async (page, shot) => {
     // Una fuetada ben carregada l'obre a la força, i llavors rep més
     await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = window.pilota; E.s.hero.hp = E.s.hero.maxHp; });
     must(await fins(30, 'E.s.boss.daze > 0'), `la fuetada no obre la Flor: ${await R(() => { const { s } = window.rebot.EIXAM.estat(); return JSON.stringify({ hp: s.hero.hp, fase: s.phase, tancada: s.boss && s.boss.shut, load: s.load, d: s.boss && Math.hypot(s.boss.x - s.hero.x, s.boss.y - s.hero.y) }); })}`);
-    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.hero.hp = s.hero.maxHp; s.boss.hp = 1; });
-    await fins(25);
-    must(await obert(), 'la nit no s’acaba');
-    await page.waitForTimeout(900);
-    must(/S’ha fet de dia/.test(await page.locator('.vel.on').innerText()), 'no surt el resultat bo');
-    must(await R(() => { const { save } = window.rebot; return save.stats.albes === 1 && save.rec.nits.panta.a > 0 && save.rec.nits.panta.f === 6 && !save.rec.alba; }), 'no es desa el rècord del Pantà');
-    await shot('eixam-panta-alba.jpg');
+    await venc('panta');
+    must(!(await mira('E.s.arena')), 'el clos no s’obre');
     return;
   }
   if (what === 'lloc') {
@@ -1055,7 +1183,7 @@ module.exports = async (page, shot) => {
       C.slice(0, 4).forEach((c, i) => posa(c, Math.cos(i * 1.6 + 2) * 15, Math.sin(i * 1.6 + 2) * 15));
       posa(C[4], 86, 0);
       const k0 = s.kills;
-      X.fereix(s, B1, 9999, { raw: true });
+      X.fereix(s, B1, 1e12, { raw: true });
       window.grup = { B1, B2, C, k0 };
       return { mort: B1.dead, avisos: s.marks.filter((m) => m.k === 'bomba' && m.foes > 0).length };
     }, base);
@@ -1067,6 +1195,8 @@ module.exports = async (page, shot) => {
     must(c.testimoni && c.morts >= 6, `les bombes: ${JSON.stringify(c)}`);
     // Al costat de l'heroi: una bomba amb la metxa encesa i enemics a dins del cercle
     const cond = 'E.s.foes.some((b) => b.type === "bomba" && !b.dead && b.st === "metxa" && b.wait < 0.3 && Math.hypot(b.x - E.s.hero.x, b.y - E.s.hero.y) < 70 && E.s.foes.filter((f) => !f.dead && f !== b && Math.hypot(f.x - b.x, f.y - b.y) < 30).length >= 3)';
+    // (el rellotge torna enrere, perquè no vingui el cap, i l'heroi aguanta: aquí es miren les bombes)
+    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.tm = 110; s.hero.hp = s.hero.maxHp = 60; s.hero.inv = 1e9; });
     let vist = false;
     for (let i = 0; i < 12 && !(vist = await fins(15, cond)); i++) if (await obert()) break;
     must(vist, 'cap bomba encesa enmig dels altres, en tres minuts');
@@ -1076,7 +1206,7 @@ module.exports = async (page, shot) => {
   }
   if (what === 'forjador') {
     // El Forjador: entra caminant i pica amb el martell; a mitja vida es posa roent i gairebé no rep mal fins que una de les seves
-    // bombes li peta a tocar i l'esquerda. Vençut, es fa de dia a la Farga.
+    // bombes li peta a tocar i l'esquerda. Vençut, s'obre l'últim portal.
     await pilot(true);
     must(await fins(12, 'E.s.boss && E.s.boss.st === "avis" && E.s.boss.wait < 0.35'), 'el Forjador no pica');
     const f = await R(() => { const { s } = window.rebot.EIXAM.estat(); return { type: s.boss.type, clos: !!s.arena, r: s.boss.mark.r }; });
@@ -1109,7 +1239,7 @@ module.exports = async (page, shot) => {
       const { s } = window.rebot.EIXAM.estat();
       const B = s.boss;
       const b = s.foes.filter((f) => f.type === 'bomba' && !f.dead).sort((u, v) => Math.hypot(u.x - B.x, u.y - B.y) - Math.hypot(v.x - B.x, v.y - B.y))[0];
-      X.fereix(s, b, 9999, { raw: true });
+      X.fereix(s, b, 1e12, { raw: true });
     }, base);
     must(await fins(1.5, 'E.s.boss.daze > 0 && !E.s.boss.roent && E.s.boss.fred > 0'), 'la bomba no esquerda el Forjador');
     const esquerdat = await mal();
@@ -1119,13 +1249,7 @@ module.exports = async (page, shot) => {
     // Al cap d'una estona es torna a escalfar
     await R(() => { const { s } = window.rebot.EIXAM.estat(); s.hero.hp = s.hero.maxHp; });
     must(await fins(9, 'E.s.boss.roent'), 'no es torna a escalfar');
-    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.hero.hp = s.hero.maxHp; s.boss.roent = false; s.boss.hp = 1; });
-    await fins(25);
-    must(await obert(), 'la nit no s’acaba');
-    await page.waitForTimeout(900);
-    must(/S’ha fet de dia/.test(await page.locator('.vel.on').innerText()), 'no surt el resultat bo');
-    must(await R(() => { const { save } = window.rebot; return save.stats.albes === 1 && save.rec.nits.farga.a > 0 && save.rec.nits.farga.f === 6 && !save.rec.alba; }), 'no es desa el rècord de la Farga');
-    await shot('eixam-farga-alba.jpg');
+    await venc('farga');
     return;
   }
   if (what === 'fet') {
@@ -1137,7 +1261,6 @@ module.exports = async (page, shot) => {
       await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; E.cua.length = 0; window.rebot.steps(2); });
       await shot(nom);
     };
-    const mira = (codi) => R((c) => (0, eval)(`(E) => (${c})`)(window.rebot.EIXAM.estat()), codi);
     await pilot(true);
     // Que no sigui la primera nit (no surten les pistes de com es juga) i que l'heroi aguanti: aquí es mira el fet, no si se'n surt
     await R(() => {
@@ -1173,7 +1296,7 @@ module.exports = async (page, shot) => {
     } else if (id === 'lluna') {
       must(await fins(3, 'E.lluna > 0.9'), 'la nit no es torna roja');
       await foto();
-      must(await fins(25, '!E.s.fets.ara'), 'la lluna roja no s’acaba');
+      must(await fins(45, '!E.s.fets.ara'), 'la lluna roja no s’acaba'); // cada reacció nova alenteix el temps un moment
       must(await fins(4, 'E.lluna < 0.05'), 'la nit es queda roja');
     } else if (id === 'setge') {
       const n = await mira('E.s.foes.length');
@@ -1233,7 +1356,6 @@ module.exports = async (page, shot) => {
       processo: `E.s.t > 236 && (${A}.monjos || []).length === 5`,
       hivern: 'E.s.foes.filter((e) => e.gel > E.s.t).length >= 10',
     };
-    const mira = (codi) => R((c) => (0, eval)(`(E) => (${c})`)(window.rebot.EIXAM.estat()), codi);
     must(await mira(`!!${A}`), `no porta ${id}`);
     await R((camina) => {
       window.rebot.manual(true);
@@ -1261,7 +1383,6 @@ module.exports = async (page, shot) => {
 
   if (what === 'mercader') {
     // El mercader (?mercat=si; 2, com si fos el segon cop): avisa, es planta, s'hi parla parant-s'hi al costat, s'hi compra i s'hi ven
-    const mira = (codi) => R((c) => (0, eval)(`(E) => (${c})`)(window.rebot.EIXAM.estat()), codi);
     const mes = q.get('idioma') || (q.get('text') ? 'gran' : '');
     await R(() => {
       window.rebot.manual(true);
@@ -1273,7 +1394,7 @@ module.exports = async (page, shot) => {
       E.auto = null;
       E.pilot = () => ({ x: 0, y: 0 });
     });
-    must(await fins(4, "E.avis && E.avis.text === 'El Mercader'"), 'no avisa que ha vingut');
+    must(await fins(9, "E.avis && E.avis.text === 'El Mercader'"), 'no avisa que ha vingut'); // s'espera que s'hagin llegit els altres avisos
     must((await mira('E.s.mercat.ara && E.s.mercat.ara.t > 20 && !E.s.fets.ara')) === true, 'no hi ha mercader');
     await R(() => { window.rebot.steps(24); window.rebot.EIXAM.tick(0); });
     if (!mes) await shot('eixam-mercader-avis.jpg');
@@ -1361,7 +1482,6 @@ module.exports = async (page, shot) => {
     const id = q.get('heroi') || 'fanaler';
     const NOM = { fanaler: 'Encenedor', guilla: 'Gir', arna: 'Aleteig', roc: 'Estampada', cremallot: 'Metxa', pescallunes: 'Estrebada', escuder: 'Armadura', carter: 'Carta' };
     const FOTO = { fanaler: '324-eixam-tret-fanaler.jpg', arna: '325-eixam-tret-arna.jpg', roc: '326-eixam-tret-roc.jpg', cremallot: '327-eixam-tret-cremallot.jpg', pescallunes: '328-eixam-tret-pescallunes.jpg', escuder: '329-eixam-tret-escuder.jpg', carter: '330-eixam-tret-carter.jpg' };
-    const mira = (codi) => R((c) => (0, eval)(`(E) => (${c})`)(window.rebot.EIXAM.estat()), codi);
     const passos = (n) => R((n) => { window.rebot.steps(n); window.rebot.EIXAM.tick(0); }, n);
     const camina = (x, y) => R(([x, y]) => (window.rebot.EIXAM.estat().pilot = () => ({ x, y })), [x, y]);
     const foto = async (nom = FOTO[id] || `eixam-tret-${id}.jpg`) => {
@@ -1511,13 +1631,21 @@ module.exports = async (page, shot) => {
     return;
   }
 
-  if (what === 'nit') {
+  if (what === 'sencer') {
+    // Un viatge sencer, del primer pas al resultat, amb el jugador automàtic: passa pels portals i s'acaba
     await pilot(true);
-    for (let i = 0; i < 30 && !(await obert()); i++) await fins(30);
-    const r = await R(() => { const { s } = window.rebot.EIXAM.estat(); return { fase: s.phase, t: Math.round(s.t), lit: s.lit, nivell: s.level }; });
-    must(['fi', 'mort'].includes(r.fase), `la nit no s’acaba: ${JSON.stringify(r)}`);
-    must(r.nivell >= 8, `poc nivell: ${JSON.stringify(r)}`);
-    must(await R(() => window.rebot.save.stats.nits === 1), 'la nit no es compta');
+    const passats = [];
+    const acabat = () => page.locator('.vel.on .final').count();
+    for (let i = 0; i < 80 && !(await acabat()); i++) {
+      await fins(30, 'E.pas');
+      const m = await mira('E.pas ? E.pas.a : 0');
+      if (m && !passats.includes(m)) passats.push(m), await fins(5, '!E.pas');
+    }
+    const r = await mira('({ fase: E.s.phase, t: Math.round(E.s.t), mapa: E.s.mapa, nivell: E.s.level, vencuts: E.s.vencuts.length, punts: Math.round(E.s.punts) })');
+    console.log('viatge', JSON.stringify(r));
+    must(['fi', 'mort'].includes(r.fase), `el viatge no s’acaba: ${JSON.stringify(r)}`);
+    must(passats.length === r.mapa && r.mapa >= 1 && r.vencuts >= r.mapa && r.nivell >= 20, `el viatge: ${JSON.stringify([passats, r])}`);
+    must(await R(() => window.rebot.save.stats.nits === 1), 'el viatge no es compta');
     return;
   }
   if (what === 'textos') {
@@ -1552,7 +1680,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(300);
     await R(() => window.rebotBack());
     await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = () => ({ x: 0, y: 0 }); E.s.hero.maxHp = E.s.hero.hp = 1; E.s.hero.baseHp = 1; for (const a of E.s.slots) a.shield = false; E.s.slots.length = 1; });
-    for (let i = 0; i < 6 && !/fanals|faroles|lamps/.test((await obert()) ? await page.locator('.vel.on').innerText() : ''); i++) {
+    for (let i = 0; i < 6 && !(await page.locator('.vel.on .final').count()); i++) {
       await R(() => { const E = window.rebot.EIXAM.estat(); E.s.pending = 0; const v = document.querySelector('.vel.on'); if (v && v.querySelector('.eixam-tria')) v.querySelector('.carta').click(); });
       await page.waitForTimeout(350);
       await fins(40);

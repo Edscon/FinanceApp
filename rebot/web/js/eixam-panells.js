@@ -3,7 +3,7 @@
 import { el, frame, iconEl, spriteEl, button, show, close, hash } from './ui.js';
 import * as A from './audio.js';
 import { T, tr, put, num } from './i18n.js';
-import { ARTEFACTES, RECEPTES, PARELLA, JUNTS, EXTRES, PROESES, MERCAT, MENES, REACCIONS, reaccioDe } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PARELLA, JUNTS, EXTRES, PROESES, MERCAT, MENES, REACCIONS, VIATGE, reaccioDe } from './eixam-dades.js';
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, xifra } from './eixam-troballes.js';
 import { menesDe } from './eixam-reaccions.js';
 import * as PROESA from './proeses.js';
@@ -24,6 +24,11 @@ export const descDe = (id, lvl) => {
   const a = ARTEFACTES[id];
   return !a ? RECEPTES[id].desc : lvl > 1 ? a.up[lvl - 2] : a.desc;
 };
+
+// Esmolar: el mal de més que fa, en tant per cent, el que ja era a dalt de tot. n: quants cops s'ha esmolat
+export const tall = (n) => num(Math.round(VIATGE.esmola * 100 * n));
+export const esmolat = (n) => (n > 1 ? T('Esmolat {n} cops', { n }) : tr('Esmolat'));
+const fos = (a) => a.own || a.ids.length > 1;
 
 // La mena d'un atac: la icona i, si es vol, el nom, del seu color
 function menaEl(m, text = MENES[m].name, mida = 16) {
@@ -74,21 +79,23 @@ function parella(slots, id) {
 
 function targeta(slots, o, i, save) {
   const especial = EXTRES[o.id];
-  const a = ARTEFACTES[o.id];
+  const a = ARTEFACTES[o.id] || RECEPTES[o.id]; // una fusió no puja de nivell, però es pot esmolar
   const nou = o.lvl === 1;
+  const duu = o.mes && slots.find((x) => x.ids[0] === o.id);
   const c = el('button', `carta eix${especial ? ' extra' : nou ? '' : ' r2'}`);
   c.type = 'button';
   c.dataset.id = o.id;
   c.style.setProperty('--i', i);
-  frame(c, { fill: '#201f26', inner: especial || nou ? LINIA.nou : LINIA.puja, marc: MARC[especial ? 1 : o.lvl], seed: hash(o.id) });
+  frame(c, { fill: '#201f26', inner: especial || nou ? LINIA.nou : o.mes ? LINIA.fos : LINIA.puja, marc: duu && fos(duu) ? 'trena' : MARC[especial ? 1 : o.lvl], seed: hash(o.id) });
   const ic = el('div', 'ic');
   ic.append(iconEl(especial ? especial.icon : o.id, 50));
   const tx = el('div', 'tx');
   if (especial) tx.append(el('div', 'nom', especial.name), el('div', 'desc', especial.desc));
   else {
     const rar = el('div', 'rar');
-    rar.append(el('span', 'que', nou ? (a.tal ? 'Talismà nou' : 'Artefacte nou') : T('Puja a nivell {n}', { n: ROMA[o.lvl] })), ...menesEl([o.id]));
-    tx.append(el('div', 'nom', a.name), rar, el('div', 'desc', descDe(o.id, o.lvl)));
+    rar.append(el('span', 'que', nou ? (a.tal ? 'Talismà nou' : 'Artefacte nou') : o.mes ? 'Esmola’l' : T('Puja a nivell {n}', { n: ROMA[o.lvl] })), ...menesEl([o.id]));
+    const diu = !o.mes ? descDe(o.id, o.lvl) : o.mes > 1 ? T('Fa un {x} % més de mal. Fins ara, un {y} %.', { x: tall(o.mes), y: tall(o.mes - 1) }) : T('Fa un {x} % més de mal.', { x: tall(1) });
+    tx.append(el('div', 'nom', a.name), rar, el('div', 'desc', diu));
     const r = nou && obriria(slots, o.id, save);
     if (r) tx.append(r);
     const p = parella(slots, o.id);
@@ -100,8 +107,9 @@ function targeta(slots, o, i, save) {
 }
 
 // L'anell d'un lloc de la motxilla és del color de la mena del que hi ha
-function anell(b, ids) {
-  const [m, n] = menesDe(ids);
+function anell(b, a) {
+  if (a.mes) b.append(el('b', 'mes', `+${a.mes}`)); // els cops que s'ha esmolat
+  const [m, n] = menesDe(a.ids);
   if (!m) return;
   b.classList.add('te-mena');
   b.style.setProperty('--c', MENES[m].color);
@@ -117,7 +125,7 @@ function filera(slots) {
     if (a) {
       for (const id of a.ids) b.append(iconEl(id, a.ids.length > 1 ? 20 : 27));
       if (!a.own && a.ids.length === 1) b.append(punts(a.lvl));
-      anell(b, a.ids);
+      anell(b, a);
     }
     row.append(b);
   }
@@ -244,7 +252,7 @@ export function mercader({ s, X, onSurt, save = null }) {
       b.dataset.id = a.ids[0];
       for (const id of a.ids) b.append(iconEl(id, a.ids.length > 1 ? 20 : 27));
       if (!a.own && a.ids.length === 1) b.append(punts(a.lvl));
-      anell(b, a.ids);
+      anell(b, a);
       b.addEventListener('click', () => {
         A.play('tab');
         sel = sel === a ? null : a;
@@ -531,7 +539,7 @@ export function receptari({ save, onMarca, onClose, obre = null }) {
     sub.textContent = tr({
       fusions: 'Toca’n una per marcar-la: els seus dos artefactes sortiran més sovint.',
       reaccions: 'El primer cop marca l’enemic. Si després el toca un atac d’una altra mena, tots dos reaccionen.',
-      troballes: 'Surten dels cofres del camp i es queden tota la nit. Si en trobes una de repetida, suma.',
+      troballes: 'Surten dels cofres del camp i es queden tot el viatge. Si en trobes una de repetida, suma.',
     }[apartat]);
     list.textContent = '';
     ({ fusions, reaccions, troballes })[apartat]();
@@ -589,6 +597,7 @@ export function llista({ slots, tro, onClose }) {
       tx.append(el('div', 'nom', d.name), rar);
       tx.append(el('div', 'desc', d.desc));
       if (!a.own && a.ids.length === 1 && a.lvl > 1) tx.append(el('div', 'conj', descDe(id, a.lvl)));
+      if (a.mes) tx.append(el('div', 'conj', put(`${esmolat(a.mes)}. ${T('Fa un {x} % més de mal.', { x: tall(a.mes) })}`)));
       const p = !a.own && a.ids.length === 1 && parella(slots, id);
       if (p) tx.append(p);
       c.append(ic, tx);

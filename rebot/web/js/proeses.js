@@ -1,9 +1,9 @@
 // proeses.js — les proeses de L'Eixam i el receptari de fusions. Només dades i regles (sense DOM).
 //
 // Una proesa es fa un sol cop i es cobra sola: sis obren un artefacte que fins llavors no surt, i les altres donen un cofre o vidres.
-// Compten el que ja s'havia fet abans que n'hi hagués (els rècords de les nits). El receptari recorda les fusions pròpies, les reaccions i
+// Compten el que ja s'havia fet abans que n'hi hagués (els rècords). El receptari recorda les fusions pròpies, les reaccions i
 // les troballes que ja s'han vist.
-import { PROESES, RECEPTES, REACCIONS, ARTEFACTES, NITS, GRAUS } from './eixam-dades.js';
+import { PROESES, RECEPTES, REACCIONS, ARTEFACTES } from './eixam-dades.js';
 import { TROBALLES } from './eixam-troballes.js';
 import { addChest } from './cofres.js';
 
@@ -14,16 +14,14 @@ export const PREMI_RECEPTA = 4; // vidres, el primer cop que es fa cada fusió
 // Quina proesa obre un artefacte tancat
 export const quiObre = (art) => IDS.find((id) => PROESES[id].obre === art) || null;
 
-// Quant se'n porta fet. rec(nit, grau): el rècord d'aquella nit en aquell grau, { fanals, alba } (vegeu nightRec a meta.js)
+// Quant se'n porta fet. rec: { cap(nit): fins a quin grau s'hi ha vençut el cap final, viatge(grau): si s'hi ha acabat el viatge } (vegeu meta.js)
 export function quant(save, id, rec) {
   const p = PROESES[id];
   const P = save.proeses;
   if (P.fetes[id]) return p.n;
-  const nits = p.nit ? [p.nit] : Object.keys(NITS);
-  const graus = GRAUS.map((_, g) => g).filter((g) => g >= (p.grau || 0));
   let n = P.n[id] || 0;
-  if (p.mena === 'fanals') n = Math.max(n, ...nits.flatMap((q) => graus.map((g) => rec(q, g).fanals || 0)));
-  else if (p.mena === 'alba') n = nits.some((q) => graus.some((g) => rec(q, g).alba > 0)) ? 1 : 0;
+  if (p.mena === 'cap') n = rec.cap(p.nit) > 0 ? 1 : 0;
+  else if (p.mena === 'viatge') n = rec.viatge(p.grau || 0) ? 1 : 0;
   else if (p.mena === 'receptes') n = descobertes(save);
   else if (p.mena === 'reaccions') n = vistes(save);
   else if (p.mena === 'troballes') n = trobades(save);
@@ -34,22 +32,24 @@ export function quant(save, id, rec) {
 export const llista = (save, rec) =>
   IDS.map((id) => ({ id, ...PROESES[id], goal: PROESES[id].n, n: quant(save, id, rec), feta: !!save.proeses.fetes[id] })).sort((a, b) => a.feta - b.feta);
 
-// Apunta el que ha passat en una nit: { won, hero, kills, elits, foses, cops, cadena, cofres }
+// Apunta el que ha passat en un viatge: { hero, lit, kills, elits, foses, cadena, cofres, vencuts, net: els cops del mapa més net on s'ha vençut el cap, mult }
 export function apunta(save, r) {
   const P = save.proeses;
   for (const id of IDS) {
     const p = PROESES[id];
     if (P.fetes[id]) continue;
-    if (p.mena === 'foses') P.n[id] = Math.max(P.n[id] || 0, r.foses || 0);
+    if (p.mena === 'fanals') P.n[id] = Math.max(P.n[id] || 0, r.lit || 0);
+    else if (p.mena === 'foses') P.n[id] = Math.max(P.n[id] || 0, r.foses || 0);
     else if (p.mena === 'morts') P.n[id] = Math.max(P.n[id] || 0, r.kills || 0);
     else if (p.mena === 'cadena') P.n[id] = Math.max(P.n[id] || 0, r.cadena || 0);
     else if (p.mena === 'cofres') P.n[id] = Math.max(P.n[id] || 0, r.cofres || 0);
     else if (p.mena === 'forts') P.n[id] = (P.n[id] || 0) + (r.elits || 0);
-    else if (p.mena === 'intacte' && r.won && r.cops <= p.cops) P.n[id] = 1;
+    else if (p.mena === 'mult') P.n[id] = Math.max(P.n[id] || 0, Math.floor(r.mult || 0));
+    else if (p.mena === 'intacte' && r.vencuts.length && r.net <= p.cops) P.n[id] = 1;
     if (!P.n[id]) delete P.n[id];
     else P.n[id] = Math.min(p.n, P.n[id]);
   }
-  if (r.won && r.hero) P.herois[r.hero] = true;
+  if (r.vencuts.length && r.hero) P.herois[r.hero] = true;
 }
 // Dona per fetes les que ja ho són i en paga el premi. Retorna quines
 export function cobra(save, rec) {
@@ -66,7 +66,7 @@ export function cobra(save, rec) {
   return noves;
 }
 
-// Els artefactes tancats que ja surten a les nits
+// Els artefactes tancats que ja surten al viatge
 export const oberts = (save) => TANCATS.filter((art) => save.proeses.fetes[quiObre(art)]);
 export const obert = (save, art) => !ARTEFACTES[art].tancat || !!save.proeses.fetes[quiObre(art)];
 

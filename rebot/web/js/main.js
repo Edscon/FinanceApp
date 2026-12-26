@@ -15,7 +15,7 @@ import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
-import { RECEPTES, REACCIONS } from './eixam-dades.js';
+import { RECEPTES, REACCIONS, RUTA, GRAUS } from './eixam-dades.js';
 import { TROB_IDS } from './eixam-troballes.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
@@ -161,6 +161,8 @@ const setOpt = () => {
   SAVE.store(save);
 };
 
+// Els punts del millor viatge de l'Eixam, en qualsevol grau
+const puntsEixam = () => Math.max(0, ...GRAUS.map((_, g) => META.tripRec(save, g).p));
 // Les xifres del panell de rècords
 function records() {
   const st = save.stats;
@@ -172,7 +174,8 @@ function records() {
     ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => !d.at && save.won[d.id]).length}/${RUN.DUNGEONS.filter((d) => !d.at).length}`]] : []),
     ...(save.rec.pou ? [['Rècord del Pou (trams)', save.rec.pou]] : []),
     ...(save.rec.vetlla ? [['Rècord de la Vetlla (hores)', `${save.rec.vetlla}/${RUN.NIGHT}`]] : []),
-    ...(st.nits > 0 ? [['Nits de l’Eixam acabades', `${st.albes}/${st.nits}`]] : []),
+    ...(st.nits > 0 ? [['Viatges de l’Eixam acabats', `${st.viatges}/${st.nits}`], ['Caps finals de l’Eixam vençuts', st.albes]] : []),
+    ...(puntsEixam() ? [['Rècord de punts de l’Eixam', I18N.num(puntsEixam())]] : []),
     ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
   ];
 }
@@ -288,7 +291,7 @@ function startSwarm(test = false, nit = null) {
     save,
     seed: test && q.get('seed') ? +q.get('seed') : undefined,
     prova: test ? q : null,
-    quina: test && q.get('nit') ? q.get('nit') : META.nightOf(save),
+    quina: test && q.get('nit') ? q.get('nit') : undefined, // un viatge de debò comença sempre al primer mapa
     grau: test && q.get('grau') ? +q.get('grau') : test && q.get('nit') ? 0 : META.gradeOf(save),
     nit,
     guarda: test ? null : (text) => (text ? SAVE.storeNit(text) : SAVE.clearNit()),
@@ -2400,11 +2403,11 @@ async function boot() {
     META.setDungeon(save, i);
     META.setLevel(save, hard);
   }
-  // ?alba=cementiri,panta:2: nits de l'Eixam on ja s'ha fet de dia (i per tant la següent és oberta), i en quants graus
-  for (const it of (q.get('alba') || '').split(',')) {
-    const [id, n] = it.split(':');
-    for (let grau = 0; grau < (+n || 1); grau++) if (META.gradeOpen(save, id, grau)) META.bankSwarm(save, { nit: id, grau, won: true, t: 540, kills: 0, lit: 6, gold: 0, elits: 0, cops: 9 });
-  }
+  // ?viatge=3,1: l'Eixam, fins on s'ha arribat en cada grau: els caps vençuts en el primer, en el segon… (amb 3, el viatge s'ha acabat i s'obre el grau següent)
+  (q.get('viatge') || '').split(',').forEach((x, grau) => {
+    const n = Math.min(RUTA.length, +x || 0);
+    if (n && META.gradeOpen(save, grau)) META.bankSwarm(save, { grau, won: n === RUTA.length, vencuts: RUTA.slice(0, n), passats: n, t: 400 * n, punts: 7800 * n, guany: 90 * n, kills: 900 * n, lit: 4 * n, elits: 0, net: 9 });
+  });
   // ?receptes=6 (o tots): fusions que ja s'han descobert
   if (q.get('receptes')) for (const id of Object.keys(RECEPTES).slice(0, q.get('receptes') === 'tots' ? 99 : +q.get('receptes'))) save.receptes[id] = 1;
   // ?reaccions=9 (o tots, o vapor,bola): reaccions que ja s'han vist

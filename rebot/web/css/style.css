@@ -779,6 +779,21 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .punts i.fet { background: #a9a295; }
 .punts i.aqui { background: #ff6a3d; box-shadow: 0 0 0 calc(var(--u) * 2.5) rgba(255, 106, 61, 0.22); }
 .final .guany ~ .cami .punts i.fet { background: var(--or); }
+/* A l'Eixam: els mapes del viatge i, a sota, els punts */
+.parades { display: flex; justify-content: center; align-items: flex-start; margin: calc(var(--u) * 4) 0 0; }
+.parades > i { flex: none; width: calc(var(--u) * 30); margin: calc(var(--u) * 21) calc(var(--u) * -6) 0; border-top: calc(var(--u) * 2.6) dotted #4a4750; }
+.parades > i.fet { border-color: var(--or); }
+.parades .parada { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); width: calc(var(--u) * 84); font-size: calc(var(--u) * 11.5 * var(--t, 1)); line-height: 1.15; text-align: center; color: #6f6a62; }
+.parades .ic { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: 50%; background: rgba(24, 22, 30, 0.9); box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #3a3842; }
+.parades .ic .icona:first-child { filter: grayscale(1) brightness(0.6); }
+.parades .ic .icona + .icona { position: absolute; right: calc(var(--u) * -4); bottom: calc(var(--u) * -3); }
+.parades .ara .ic { box-shadow: inset 0 0 0 calc(var(--u) * 1.8) #b04a2c; }
+.parades .ara .ic .icona:first-child, .parades .feta .ic .icona:first-child { filter: none; }
+.parades .feta .ic { box-shadow: inset 0 0 0 calc(var(--u) * 1.8) var(--or); }
+.parades .ara, .parades .feta { color: var(--text); }
+.gran-punts { display: flex; align-items: baseline; justify-content: center; gap: calc(var(--u) * 7); margin: calc(var(--u) * 8) 0 calc(var(--u) * 6); font-size: calc(var(--u) * 14 * var(--t, 1)); color: var(--apagat); }
+.gran-punts b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 44); line-height: 1; color: var(--or); font-variant-numeric: tabular-nums; }
+.gran-punts + .avis { margin-top: 0; }
 .final .xifres { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 4); }
 .xifra { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); min-width: 0; }
 .xifra b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 30); line-height: 1; color: var(--text); }
@@ -1064,6 +1079,20 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .nivel.n2.actiu { background: #6a2a1c; color: #ffd2c2; }
 .nivel.n3.actiu { background: #4a2f78; color: #e9dcff; }
 .nivel:disabled { opacity: 0.5; cursor: default; }
+/* El viatge de l'Eixam: els mapes l'un darrere l'altre, amb el portal entremig, i a sota el grau i el botó d'entrar-hi */
+.camp .de-viatge { gap: 0; }
+.de-viatge .mapa .vista { width: calc(var(--u) * 82); height: calc(var(--u) * 72); }
+.de-viatge .carta.mapa { padding: calc(var(--u) * 9) calc(var(--u) * 15) calc(var(--u) * 9) calc(var(--u) * 10); }
+.cap-final { display: flex; align-items: center; gap: calc(var(--u) * 5); margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 12.5 * var(--t, 1)); font-weight: 600; color: #a9a397; }
+.parada.feta .cap-final { color: #ffcf8a; }
+.pas-portal { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; height: calc(var(--u) * 22); }
+.pas-portal::before { content: ''; position: absolute; top: calc(var(--u) * -4); bottom: calc(var(--u) * -4); left: 50%; width: 0; border-left: calc(var(--u) * 2.4) dotted #4a4750; }
+.pas-portal .icona { position: relative; filter: grayscale(1) brightness(0.62); }
+.pas-portal.obert::before { border-color: #c9963a; }
+.pas-portal.obert .icona { filter: none; }
+.camp .carta.tria-grau { margin-top: calc(var(--u) * 9); }
+.tria-grau .peu .tx { flex: 1; min-width: 0; }
+.tria-grau .record { margin: 0 0 calc(var(--u) * 2); padding-left: calc(var(--u) * 5); font-weight: 600; }
 .boto.entra { margin: 0 0 0 auto; padding: calc(var(--u) * 8) calc(var(--u) * 22) calc(var(--u) * 10); font-size: calc(var(--u) * 21); }
 
 /* Cofres */
@@ -1193,6 +1222,8 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .motxilla-eix .lloc { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: 50%; background: rgba(28, 26, 35, 0.92); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #5a5661; }
 .motxilla-eix .lloc.buit { background: rgba(20, 19, 26, 0.5); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #34323b; }
 .lloc.fos { box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #d8874a !important; }
+/* Els cops que s'ha esmolat */
+.lloc .mes { position: absolute; top: calc(var(--u) * -5); right: calc(var(--u) * -4); padding: 0 calc(var(--u) * 4); border-radius: calc(var(--u) * 7); background: #0e0d12; box-shadow: 0 0 0 calc(var(--u) * 1.2) #c9613a; font-size: calc(var(--u) * 11); font-weight: 700; line-height: calc(var(--u) * 14); color: #ffcf8a; }
 .motxilla-eix .lloc.te-mena { background: radial-gradient(closest-side, #1c1a23 calc(100% - var(--u) * 2.2), transparent calc(100% - var(--u) * 1.6)), linear-gradient(135deg, var(--c) 50%, var(--d) 50%); box-shadow: none; }
 .motxilla-eix .lloc.te-mena.fos { box-shadow: 0 0 0 calc(var(--u) * 1.2) #d8874a !important; }
 .lloc .punts-nivell { position: absolute; bottom: calc(var(--u) * -3); left: 50%; transform: translateX(-50%); gap: calc(var(--u) * 3); }
@@ -1234,7 +1265,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .vel.altres .carta { transition-delay: calc(var(--i, 0) * 70ms); }
 
 /* La ruleta dels cofres: el cofre, les tires i els paperets són al llenç; a sobre, només els textos */
-.vel.ruleta { overflow: hidden; isolation: isolate; touch-action: none; user-select: none; background: rgba(6, 5, 9, 0.74); }
+.vel.ruleta { overflow: hidden; isolation: isolate; touch-action: none; user-select: none; background: rgba(6, 5, 9, 0.8); }
 .ruleta .llenc { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .eixam-ruleta { gap: 0; }
 .vel.ruleta .cos > * { animation: none; }

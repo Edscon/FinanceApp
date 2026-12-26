@@ -30,7 +30,8 @@ mn_foc mn_glac mn_llamp mn_veri mn_tall mn_cop mn_esperit iman
 tr_llima tr_pendol tr_espero tr_pa tr_didal tr_lupa tr_dau tr_candela tr_salabret tr_foradada tr_ullal tr_morter
 tr_clau tr_ploma tr_abrulls tr_corn tr_cinyell tr_mirall
 tr_petard tr_neu tr_ampolla tr_bolet tr_navalla tr_capsa
-tr_doblefons tr_dalla tr_bocilluna'''.split()
+tr_doblefons tr_dalla tr_bocilluna
+portal mp_cementiri mp_panta mp_farga mp_far'''.split()
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 

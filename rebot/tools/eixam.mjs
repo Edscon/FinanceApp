@@ -1,105 +1,123 @@
-// eixam.mjs — juga moltes nits de L'Eixam sense pantalla i en treu els números: qui guanya, quant dura i què pica més.
-// Ús: node tools/eixam.mjs [nits per heroi] [heroi,heroi…|tots] [llavor inicial]     (NIT=panta: quina nit; GRAU=2: quin grau; FILS=4: processos alhora; REFLEXOS=0.35: un jugador més lent)
-// Cada heroi hi entra com al joc (alEixam): amb la seva vida i el seu tret. PERFIL=nu (el d'un desat nou; és el que hi ha si no es diu res),
-// mig (nivell 5 i mitges millores) o max (nivell 10 i totes les millores). NIVELL=7 canvia només el nivell de l'heroi.
-// PODER=1.5 VIDA=12 ALE=1 RANG=3 passen per davant de tot això. FETS=no: nits sense res a mitja nit, per comparar. MERCAT=no: sense mercader.
-// OBERTS=tots: amb els artefactes tancats ja oberts (o una llista: OBERTS=rusc,trevol). Si no es diu res, cap, com en un desat nou.
-// AJUST='{"hp":2,"pas":1.1}': prova el grau triat amb aquests valors en lloc dels de GRAUS, per afinar-lo sense tocar el joc.
+// eixam.mjs — juga molts viatges de L'Eixam sense pantalla i en treu els números: quants s'acaben, on cauen, i què pica més.
+// Ús: node tools/eixam.mjs [viatges per heroi] ['nom|{"VIATGE.gent.mapa":[0,4,6],"GRAUS.2.cap":2,"TRETS.roc.pas":"*1.1"}' …]
+// Cada «nom|{…}» és una variant: els mateixos viatges amb uns altres números de eixam-dades.js («*1.1» multiplica el que hi ha), per saber què
+// pesa sense tocar el joc. Sense cap, es juga tal com és. Entorn:
+//   GRAU=2  PERFIL=nu|mig|max (el que es porta de fora: res, mitges millores o totes)  HEROIS=roc,arna  LLAVOR=700  FILS=4 (processos alhora)
+//   FARMEJA=20 (segons que es queda amb el portal obert)  REFLEXOS=0.35 (un jugador més lent)  MAPA=panta (per quin comença)  MAPES=1 (quants en juga)
+//   DETALL=1 (cada viatge perdut, on i per què)  MAL=1 (quina part del mal fa cada cosa, i amb què s'acaba)
+// Amb 32 viatges, el marge és de vuit o nou punts amunt o avall; amb 64, de sis. Per veure diferències petites en calen uns quants centenars.
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { INICI, GRAUS, ARTEFACTES } from '../web/js/eixam-dades.js';
+import * as DADES from '../web/js/eixam-dades.js';
+import * as TROB from '../web/js/eixam-troballes.js';
 import { alEixam } from '../web/js/herois.js';
 import { play } from './eixam-bot.mjs';
 
-const med = (L) => (L.length ? [...L].sort((a, b) => a - b)[Math.floor(L.length / 2)] : 0);
-const avg = (L) => L.reduce((a, b) => a + b, 0) / (L.length || 1);
-const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-if (process.env.AJUST) Object.assign(GRAUS[+process.env.GRAU || 0], JSON.parse(process.env.AJUST));
+const ENV = process.env;
+const { INICI, ARTEFACTES, RUTA, GRAUS, VIATGE } = DADES;
+const TRAMS = ['rellotge', 'cap', 'portal'];
 // El que es porta de fora: [nivell de l'heroi, millores del campament tal com les dona metaOf]
-export const PERFILS = { nu: [1, {}], mig: [5, { hp: 1, atk: 2, gold: 10, luck: 1 }], max: [10, { hp: 2, atk: 4, revive: 1, gold: 30, price: 0.2, luck: 3, start: 1 }] };
+const PERFILS = { nu: [1, {}], mig: [5, { hp: 1, atk: 2, gold: 10, luck: 1 }], max: [10, { hp: 2, atk: 4, revive: 1, gold: 30, price: 0.2, luck: 3, start: 1 }] };
+const perfil = PERFILS[ENV.PERFIL] ? ENV.PERFIL : 'mig';
+const grau = +ENV.GRAU || 0;
+
+// Canvia els números d'una variant, allà on són
+function canvia(quins) {
+  for (const [cami, v] of Object.entries(quins)) {
+    const p = cami.split('.');
+    const k = p.pop();
+    const o = p.reduce((q, c) => q[c], { ...DADES, ...TROB });
+    const per = typeof v === 'string' && v[0] === '*' ? +v.slice(1) : 0;
+    if (Array.isArray(o[k])) o[k].splice(0, o[k].length, ...(per ? o[k].map((x) => x * per) : v));
+    else o[k] = per ? o[k] * per : v;
+  }
+}
 
 if (process.send) {
+  canvia(JSON.parse(ENV.VARIANT || '{}'));
   process.on('message', ({ hero, seed }) => {
-    const corba = []; // una mostra per minut
-    let usos = 0; // vegades que ha fet servir el tret
-    const US = { aleteig: 1, estampada: 1, reguera: 1, estrebada: 1, carta: 1, encenedor: 1 };
-    let dealt = 0;
-    const E = process.env;
-    const [nivell, millores] = PERFILS[E.PERFIL] || PERFILS.nu;
-    const de = alEixam(hero, +E.NIVELL || nivell, millores);
-    const { s, log } = play({ ...de, seed, nit: E.NIT || 'cementiri', grau: +E.GRAU || 0, power: +E.PODER || de.power, hp: +E.VIDA || de.hp, revives: E.ALE != null ? +E.ALE : de.revives, rank: E.RANG != null ? +E.RANG : de.rank, fets: E.FETS !== 'no', mercat: E.MERCAT !== 'no', oberts: E.OBERTS === 'tots' ? Object.keys(ARTEFACTES).filter((id) => ARTEFACTES[id].tancat) : (E.OBERTS || '').split(',').filter(Boolean) }, { reflexos: +process.env.REFLEXOS || undefined, onEvent: (e) => {
-      if (US[e.t] || (e.t === 'armadura' && e.k === 'planta')) usos++;
-    }, onStep: (s) => {
-      if (s.t < (corba.length + 1) * 60) return;
-      const all = Object.values(s.by).reduce((a, b) => a + b, 0);
-      corba.push([s.level, s.foes.length, s.kills, (all - dealt) / 60, s.hero.hp / s.hero.maxHp, s.lit, s.hurtN]);
-      dealt = all;
-    } });
-    process.send({ hero, seed, usos, win: s.phase === 'fi', t: s.t, lit: s.lit, level: s.level, kills: s.kills, gold: s.gold, hurt: s.hurtN, by: s.by, boss: log.boss, lamps: log.lamps, ups: log.ups.length, fus: log.fus, slots: s.slots.map((a) => a.ids.join('+') + a.lvl), killer: log.hurt.at(-1)?.[1] ?? 'tret', bossHp: s.boss ? s.boss.hp / s.boss.maxHp : 0, corba, fets: log.fets, compres: log.compres });
+    const [nivell, millores] = PERFILS[perfil];
+    const trams = []; // mapa a mapa: el rellotge, el cap final i el portal
+    let hp = null;
+    let morts = 0;
+    const { s, log } = play({
+      ...alEixam(hero, nivell, millores), seed, grau, nit: ENV.MAPA || RUTA[0], oberts: perfil === 'max' ? Object.keys(ARTEFACTES).filter((id) => ARTEFACTES[id].tancat) : [],
+    }, {
+      max: 3600, reflexos: +ENV.REFLEXOS || 0.2, farmeja: ENV.FARMEJA ? +ENV.FARMEJA : 20, mapes: +ENV.MAPES || 9,
+      onStep: (s) => {
+        const h = s.hero;
+        const i = s.mapa * 3 + (s.portal ? 2 : s.tm >= VIATGE.dura ? 1 : 0);
+        const q = (trams[i] = trams[i] || { t: 0, cops: 0, gent: 0, max: 0, morts: 0 });
+        q.t += 1 / 60;
+        q.gent += s.foes.length / 60;
+        q.max = Math.max(q.max, s.foes.length);
+        q.morts += s.kills - morts;
+        if (hp != null && h.hp < hp) q.cops += hp - h.hp;
+        Object.assign(q, { nivell: s.level, trob: s.tro.total, cofres: s.tro.nMapa, or: s.gold, vida: h.hp / h.maxHp });
+        hp = h.hp;
+        morts = s.kills;
+      },
+    });
+    const cop = log.hurt[log.hurt.length - 1];
+    process.send({
+      hero, seed, trams, fase: s.phase, mapa: s.mapa, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, espurnes: s.guany + s.punts / VIATGE.paga.canvi, qui: cop ? cop[1] : '',
+      mal: s.by, porta: s.slots.flatMap((a) => a.ids),
+    });
   });
 } else {
-  const n = +process.argv[2] || 12;
-  const heroes = !process.argv[3] || process.argv[3] === 'tots' ? Object.keys(INICI) : process.argv[3].split(',');
-  const from = +process.argv[4] || 1;
-  const jobs = heroes.flatMap((hero) => Array.from({ length: n }, (_, i) => ({ hero, seed: from + i })));
-  const total = jobs.length;
-  const out = [];
-  const kids = Array.from({ length: Math.min(+process.env.FILS || 4, total) }, () => {
-    const k = fork(fileURLToPath(import.meta.url));
-    const more = () => (jobs.length ? k.send(jobs.shift()) : k.disconnect());
-    k.on('message', (r) => {
-      out.push(r);
-      more();
+  const n = +process.argv[2] || 4;
+  const variants = process.argv.slice(3).length ? process.argv.slice(3) : ['tal com és|{}'];
+  const herois = ENV.HEROIS ? ENV.HEROIS.split(',') : Object.keys(INICI);
+  const mig = (L, q = 0.5) => {
+    const a = L.filter(Number.isFinite).sort((x, y) => x - y);
+    return a.length ? a[Math.floor((a.length - 1) * q)] : 0;
+  };
+  const cent = (a, b) => `${Math.round((100 * a) / (b || 1))} %`;
+  for (const v of variants) {
+    const [nom, quins = '{}'] = v.split('|');
+    const feina = Array.from({ length: n }, (_, i) => herois.map((hero) => ({ hero, seed: (+ENV.LLAVOR || 700) + i }))).flat();
+    const R = [];
+    await Promise.all(Array.from({ length: +ENV.FILS || 4 }, () => new Promise((fi) => {
+      const k = fork(fileURLToPath(import.meta.url), [], { env: { ...ENV, VARIANT: quins } });
+      const mes = () => (feina.length ? k.send(feina.shift()) : k.disconnect());
+      k.on('message', (r) => {
+        R.push(r);
+        mes();
+      });
+      k.on('exit', (codi) => {
+        if (codi) process.exitCode = 1;
+        fi();
+      });
+      mes();
+    })));
+    const acabats = R.filter((r) => r.fase === 'fi');
+    console.log(`${nom} · ${GRAUS[grau].name}, perfil ${perfil} · ${R.length} viatges, acabats ${cent(acabats.length, R.length)} · ${(mig(R.map((r) => r.t)) / 60).toFixed(1)} min · ${Math.round(mig(R.map((r) => r.punts)))} punts (acabats: ${Math.round(mig(acabats.map((r) => r.punts)))}) · ${Math.round(mig(R.map((r) => r.espurnes)))} espurnes`);
+    RUTA.forEach((id, m) => {
+      const A = R.filter((r) => r.mapa >= m && r.trams[m * 3]);
+      if (!A.length) return;
+      const passen = A.filter((r) => r.mapa > m || r.fase === 'fi').length;
+      const cau = (i) => A.filter((r) => r.mapa === m && r.fase === 'mort' && i === (r.portal ? 2 : r.tm >= VIATGE.dura ? 1 : 0)).length;
+      const de = (i, k) => mig(A.map((r) => r.trams[m * 3 + i] && k(r.trams[m * 3 + i])));
+      console.log(`  ${id.padEnd(10)} passen ${passen}/${A.length} (${cent(passen, A.length)}) · hi cauen: ${TRAMS.map((t, i) => `${t} ${cau(i)}`).join(', ')}`);
+      TRAMS.forEach((t, i) => {
+        if (!A.some((r) => r.trams[m * 3 + i])) return;
+        console.log(`    ${t.padEnd(9)} ${String(Math.round(de(i, (q) => q.t))).padStart(3)} s · mig cors perduts ${de(i, (q) => q.cops)} · enemics ${Math.round(de(i, (q) => q.gent / q.t))} (fins a ${de(i, (q) => q.max)}) · morts ${de(i, (q) => q.morts)} · nivell ${de(i, (q) => q.nivell)} · troballes ${de(i, (q) => q.trob)} · cofres ${de(i, (q) => q.cofres)} · or ${Math.round(de(i, (q) => q.or))} · vida ${cent(de(i, (q) => q.vida), 1)}`);
+      });
     });
-    more();
-    return new Promise((res) => k.on('exit', res));
-  });
-  await Promise.all(kids);
-  for (const hero of heroes) {
-    const L = out.filter((r) => r.hero === hero);
-    const W = L.filter((r) => r.win);
-    console.log(`${hero.padEnd(12)} guanyades ${W.length}/${L.length}  durada ${mmss(med(W.map((r) => r.t)))}  fanals ${avg(L.map((r) => r.lit)).toFixed(1)}  nivell ${avg(L.map((r) => r.level)).toFixed(1)}  morts ${Math.round(avg(L.map((r) => r.kills)))}  cops ${avg(L.map((r) => r.hurt)).toFixed(1)}  fusions ${avg(L.map((r) => r.fus.length)).toFixed(1)}  tret ${Math.round(100 * avg(L.map((r) => (r.by.tret || 0) / (Object.values(r.by).reduce((a, b) => a + b, 0) || 1))))} % (${Math.round(avg(L.map((r) => r.usos)))} cops)`);
+    console.log('  acabats per heroi:', herois.map((h) => `${h} ${acabats.filter((r) => r.hero === h).length}/${n}`).join(' · '));
+    if (ENV.DETALL) for (const r of R) if (r.fase !== 'fi') console.log(`    ${r.hero.padEnd(11)} llavor ${r.seed} · ${RUTA[r.mapa]} · ${TRAMS[r.portal ? 2 : r.tm >= VIATGE.dura ? 1 : 0]}, segon ${Math.round(r.tm)} · ${r.fase === 'mort' ? r.qui : `no s'acaba (${r.fase})`}`);
+    if (ENV.MAL) {
+      const part = {};
+      const amb = {};
+      for (const r of R) {
+        const tot = Object.values(r.mal).reduce((a, b) => a + b, 0) || 1;
+        for (const k in r.mal) (part[k] = part[k] || []).push(r.mal[k] / tot);
+        for (const id of new Set(r.porta)) (amb[id] = amb[id] || []).push(r.fase === 'fi' ? 1 : 0);
+      }
+      const mitjana = (L) => L.reduce((a, b) => a + b, 0) / L.length;
+      const llista = (o, min = 1) => Object.entries(o).filter(([, L]) => L.length >= min).map(([k, L]) => [k, mitjana(L), L.length]).sort((a, b) => b[1] - a[1]).map(([k, x, c]) => `${k} ${cent(x, 1)} (${c})`).join('  ');
+      console.log('  part del mal:', llista(part));
+      console.log('  acaben amb:', llista(amb, 4));
+    }
   }
-  const W = out.filter((r) => r.win);
-  console.log(`\nTOTAL ${W.length}/${out.length} guanyades (${Math.round((100 * W.length) / out.length)} %)  durada ${mmss(med(W.map((r) => r.t)))}  millores ${avg(out.map((r) => r.ups)).toFixed(1)} (guanyades: ${avg(W.map((r) => r.ups)).toFixed(1)})  arribada del cap ${mmss(med(out.filter((r) => r.boss).map((r) => r.boss)))}  combat ${Math.round(med(W.map((r) => r.t - r.boss)))} s (de ${Math.round(Math.min(...W.map((r) => r.t - r.boss)))} a ${Math.round(Math.max(...W.map((r) => r.t - r.boss)))})`);
-  const C = out.flatMap((r) => r.compres);
-  const fa = (k) => (C.filter((c) => c[1] === k).length / out.length).toFixed(2);
-  if (C.length) console.log(`mercader, per nit: puja ${fa('puja')}  nou ${fa('nou')}  ven ${fa('ven')}  aigua ${fa('aigua')}  cor ${fa('cor')}  segon alè ${fa('ale')}  monedes al final ${Math.round(avg(out.map((r) => r.gold)))}`);
-  console.log('mor amb fanals encesos:', [0, 1, 2, 3, 4, 5, 6].map((k) => `${k}:${out.filter((r) => !r.win && r.lit === k).length}`).join('  '));
-  console.log('fanals encesos al minut:', [0, 1, 2, 3, 4, 5].map((k) => mmss(med(out.filter((r) => r.lamps[k]).map((r) => r.lamps[k])))).join('  '));
-  console.log('minut  nivell  enemics  morts  mal/s  vida%  fanals  cops  (nits que hi arriben)');
-  for (let m = 0; m < 20; m++) {
-    const L = out.map((r) => r.corba[m]).filter(Boolean);
-    if (L.length < 3) break;
-    const c = (k) => avg(L.map((x) => x[k]));
-    console.log(`${String(m + 1).padStart(4)}  ${c(0).toFixed(1).padStart(6)}  ${c(1).toFixed(0).padStart(6)}  ${c(2).toFixed(0).padStart(6)}  ${c(3).toFixed(0).padStart(5)}  ${(100 * c(4)).toFixed(0).padStart(4)}  ${c(5).toFixed(1).padStart(5)}  ${c(6).toFixed(1).padStart(5)}  (${L.length})`);
-  }
-  const who = {};
-  for (const r of out) if (!r.win) who[r.killer] = (who[r.killer] || 0) + 1;
-  console.log('darrer cop:', Object.entries(who).sort((a, b) => b[1] - a[1]).map((e) => e.join(' ')).join('  '));
-  // Què pica més: part del mal de la nit, entre els que ho portaven
-  const part = {};
-  for (const r of out) {
-    const T = Object.values(r.by).reduce((a, b) => a + b, 0) || 1;
-    for (const k in r.by) (part[k] = part[k] || []).push(r.by[k] / T);
-  }
-  console.log('part del mal:', Object.entries(part).map(([k, v]) => [k, avg(v), v.length]).sort((a, b) => b[1] - a[1]).map(([k, v, c]) => `${k} ${Math.round(v * 100)}% (${c})`).join('  '));
-  // Amb què es guanya: guanyades entre els que acaben la nit amb aquest artefacte
-  const has = {};
-  for (const r of out) for (const a of r.slots) for (const id of a.slice(0, -1).split('+')) {
-    const h = (has[id] = has[id] || [0, 0]);
-    h[1]++;
-    if (r.win) h[0]++;
-  }
-  // El que passa a mitja nit: quantes vegades, quantes se n'ha sortit (el cofre, el riu sencer, la garsa) i quants cops s'hi ha endut
-  const F = {};
-  for (const r of out) for (const f of r.fets) {
-    const q = (F[f.id] = F[f.id] || [0, 0, 0, 0]);
-    q[0]++;
-    if (f.be) q[1]++;
-    q[2] += f.cops;
-    if (f.fi == null && !r.win) q[3]++;
-  }
-  console.log('a mitja nit:', Object.entries(F).map(([k, [n, be, cops, mor]]) => `${k} ${n} (bé ${Math.round((100 * be) / n)}%, ${(cops / n).toFixed(2)} cops, hi mor ${mor})`).join('  '));
-  console.log('guanya amb:', Object.entries(has).filter(([, v]) => v[1] >= 4).map(([k, v]) => [k, v[0] / v[1], v[1]]).sort((a, b) => b[1] - a[1]).map(([k, v, c]) => `${k} ${Math.round(v * 100)}% (${c})`).join('  '));
 }

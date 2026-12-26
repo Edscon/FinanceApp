@@ -62,6 +62,8 @@ PANTA = dict(
 FARGA = dict(
     farga_forn=1.15, farga_martinet=1.1, farga_carbonera=1.15, farga_ferralla=1.1, farga_gresol=1.1, farga_vagoneta=1, farga_teiera=1, farga_enclusa=1,
     farga_abeurador=1, farga_eines=1, farga_mola=1, farga_llenya=1, farga_sacs=1, farga_lingots=1, farga_espases=1)
+# Els portals de L'Eixam (fig_portals.py): un per mapa
+PORTALS = dict(portal_cementiri=1.1, portal_panta=1.06, portal_farga=1.1)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
 
 
@@ -78,7 +80,7 @@ def de(prefix):
 GRUPS = [
     ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
     ('fin', 8, 84, POSTURES),
-    ('fin', 7, 84, {**NIT, **PANTA, **FARGA}),
+    ('fin', 7, 84, {**NIT, **PANTA, **FARGA, **PORTALS}),
     ('gran', 17, 86, HEROIS),
     ('fin', 5, 80, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
     ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
@@ -157,7 +159,7 @@ def main():
         f.write('};\n')
     vius = {n + '.webp' for n, _ in files}
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x not in vius and not x.startswith('icones'):
+        if x.endswith('.webp') and x not in vius and not x.startswith(('icones', 'marcs')):
             os.remove(os.path.join(ART, x))
     pes = sum(os.path.getsize(os.path.join(ART, x)) for x in os.listdir(ART))
     print(f'{len(files)} dibuixos, {pes / 1e6:.2f} MB')

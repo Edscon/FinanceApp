@@ -18,10 +18,11 @@ export const RARESES = [
   { id: 'llegendaria', name: 'Llegendària', color: '#ffc23c', pes: 3.5, sort: 2 },
 ];
 
-// preu: el del primer cofre i com puja amb els que ja s'han pagat, [a, b, c] → a + b·n + c·n². bloc: part dels blocs de quatre solars on n'hi ha un.
+// preu: el del primer cofre de cada mapa i com puja amb els que ja s'hi han pagat, [a, b, c] → a + b·n + c·n². mapa: per quant es multiplica a cada
+// mapa del viatge. bloc: part dels blocs de quatre solars on n'hi ha un.
 // seca: com pugen les bones a cada cofre que passa sense que en surti cap. mort, fort: l'or que deixa cada enemic.
 // tres: part dels cofres dels forts que en pugen tres de cop. moneda: el que val una moneda de terra, com a mínim i en parts d'un cofre.
-export const COFRE = { preu: [14, 24, 9], bloc: 0.8, r: 15, seca: 0.22, mort: 1, fort: 8, tres: 0.14, moneda: [5, 0.12] };
+export const COFRE = { preu: [14, 24, 9], mapa: [1, 3, 6], bloc: 0.8, r: 15, seca: 0.22, mort: 1, fort: 8, tres: 0.14, moneda: [5, 0.12] };
 
 // st: el que suma cada una, com un talismà. prob: una probabilitat, que amb cada una de més creix menys (vegeu `part`).
 // x: la xifra que es llegeix, si no és cap de les dues. mena: la dels atacs que fa. icon: si fa servir el dibuix d'una altra cosa.
@@ -82,7 +83,8 @@ export function xifra(id, n = 1) {
 // han sortit de doble fons o sense pagar. seca: cofres seguits sense res de bo. cua: els del camp que s'han d'ensenyar. fix: cofres posats a mà.
 // frac: trossos de moneda. guanyat: tot l'or de la nit. cd: fins quan s'ha d'esperar cada una. La resta, el que compta cada una.
 export const nova = () => ({
-  n: {}, ordre: [], total: 0, oberts: 0, vistos: 0, dobles: 0, francs: 0, seca: 0, cua: 0, fix: [], frac: 0, guanyat: 0, cd: {},
+  n: {}, ordre: [], total: 0, oberts: 0, nMapa: 0, vistos: 0, // oberts: els pagats en tot el viatge; nMapa: en aquest mapa
+  dobles: 0, francs: 0, seca: 0, cua: 0, fix: [], frac: 0, guanyat: 0, cd: {},
   calze: 0, capsa: 0, corn: 0, ploma: 0, toc: 0, pas: 0, abrulls: [], petards: [],
 });
 
@@ -90,9 +92,9 @@ export const quantes = (s, id) => s.tro.n[id] || 0;
 export const raresaDe = (id) => RARESES[TROBALLES[id].rar];
 // El que val ara obrir un cofre del camp
 export function preu(s) {
-  const n = s.tro.oberts;
+  const n = s.tro.nMapa;
   const [a, b, c] = COFRE.preu;
-  return Math.max(1, Math.round((a + b * n + c * n * n) * (1 - s.rebaixa)));
+  return Math.max(1, Math.round((a + b * n + c * n * n) * COFRE.mapa[s.mapa] * (1 - s.rebaixa)));
 }
 // Tot l'or que no ve dels enemics, i tot el que es pot comprar, es compta en cofres: així val el mateix al principi que al final de la nit
 export const grapat = (s, k) => Math.max(1, Math.round(preu(s) * k));
@@ -119,6 +121,8 @@ export function pesos(s) {
   return RARESES.map((r, i) => r.pes * (1 + r.sort * luck) * (i > 1 ? k : 1));
 }
 const cap = (s, id) => TROBALLES[id].max && quantes(s, id) >= TROBALLES[id].max;
+// Els pesos quan ha de ser rara o millor (el tresor d'un cap final)
+export const nobles = (s) => pesos(s).map((w, i) => (i > 1 ? w : 0));
 // Una troballa a l'atzar. r: d'on surt l'atzar. w: els pesos de les rareses
 export function una(s, r, w = pesos(s)) {
   let k = r() * w.reduce((a, b) => a + b, 0);
@@ -143,7 +147,7 @@ export function delSolar(s, i, j, L) {
   return null;
 }
 
-// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, heal, blast, zap, forca, stats, atzar
+// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, heal, blast, zap, forca, stats, paga, atzar
 export function troballes(U) {
   const forca = (s) => U.forca(s);
   // Si una troballa que s'ha d'esperar ja pot tornar a passar
@@ -197,8 +201,10 @@ export function troballes(U) {
       else {
         s.gold -= p;
         T.oberts++;
+        T.nMapa++;
       }
       T.vistos++;
+      U.paga(s, 'cofre');
       T.cua++;
       c.obert = true;
       s.broken.add(c.id);

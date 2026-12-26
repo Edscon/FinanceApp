@@ -7,7 +7,7 @@ import { posa, carrega, quanArribi, imatge, hiEs } from './imatges.js';
 import { HEROES, ENEMIES } from './data.js';
 import { THEMES } from './scene.js';
 import { DUNGEONS } from './run.js';
-import { NITS } from './eixam-dades.js';
+import { NITS, RUTA } from './eixam-dades.js';
 import { ACC } from './acces.js';
 
 export const UW = 180;
@@ -31,7 +31,7 @@ export function layout(v) {
 
 // La porta de cada calabós
 const PORTA = { baixada: 'inici_cripta', torre: 'inici_torre', vetlla: 'inici_vetlla', pou: 'inici_pou', mina: 'inici_mina', vila: 'inici_vila', eixam: 'inici_eixam' };
-// Com es veu cada nit de l'Eixam, a la reixa i a la seva targeta: el terra, el cel, la llum, qui hi ronda (a prop i lluny)
+// Com es veu cada mapa de l'Eixam, a la seva targeta i, el primer del viatge, també a la reixa: el terra, el cel, la llum, qui hi ronda (a prop i lluny)
 // i el que hi ha dret a l'horitzó
 const VISTES = {
   cementiri: { terra: 'camp_nit', cel: ['#0a0f14', '#1d2b31'], fosca: '14,20,26', llum: '#ffb35a', prop: 'rata', lluny: 'calavera', drets: ['nit_angel', 'nit_creu1'] },
@@ -39,18 +39,18 @@ const VISTES = {
   farga: { terra: 'camp_farga', cel: ['#120a0a', '#3c2119'], fosca: '25,14,12', llum: '#ff7a3a', prop: 'caliu', lluny: 'bomba', drets: ['farga_martinet', 'farga_forn'] },
 };
 const vistaDe = (nit) => VISTES[nit] || VISTES.cementiri;
-const dinsDe = (d, nit) => (d.swarm ? ['fanal_ences', vistaDe(nit).terra, vistaDe(nit).prop, vistaDe(nit).lluny] : []);
+const dinsDe = (d, nit = RUTA[0]) => (d.swarm ? ['fanal_ences', vistaDe(nit).terra, vistaDe(nit).prop, vistaDe(nit).lluny] : []);
 // La claror de la porta diu la dificultat triada; a la normal, és la del lloc
 const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
 const claror = (i, level = 0, nit = null) => DOOR[level] || (DUNGEONS[i].swarm && nit ? vistaDe(nit).llum : null) || THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent;
 // Les imatges que cal tenir per ensenyar l'escena
-export const imatgesInici = (save) => ['icones', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon], save.nit), 'cofre_fusta', ...save.heroes.map((id) => HEROES[id].sprite)];
+export const imatgesInici = (save) => ['icones', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', ...save.heroes.map((id) => HEROES[id].sprite)];
 
 // Les de l'altre mode, que es demanen quan l'inici ja es veu: així la porta canvia sense esperar
-export const imatgesAltre = (save) => (DUNGEONS[save.dungeon].swarm ? [PORTA[DUNGEONS[save.abans[0]].id]] : [PORTA.eixam, ...dinsDe({ swarm: true }, save.nit)]);
+export const imatgesAltre = (save) => (DUNGEONS[save.dungeon].swarm ? [PORTA[DUNGEONS[save.abans[0]].id]] : [PORTA.eixam, ...dinsDe({ swarm: true })]);
 
 // La porta i el que s'hi veu a dins: el buit fosc i la claror. L'origen és als peus de l'heroi, al mig.
-function porta(c, i, color, a = 1, nit = 'cementiri') {
+function porta(c, i, color, a = 1, nit = RUTA[0]) {
   c.fillStyle = '#08070b';
   c.beginPath();
   c.moveTo(-33, -30);
@@ -175,8 +175,8 @@ export function drawHome(v, g) {
   const L = layout(v);
   const { k, G, E } = L;
   const swarm = !!DUNGEONS[save.dungeon].swarm;
-  const llum = claror(save.dungeon, swarm ? save.grau : save.level, save.nit);
-  const lloc = `${save.dungeon}${swarm ? save.nit : ''}`;
+  const llum = claror(save.dungeon, swarm ? save.grau : save.level, RUTA[0]);
+  const lloc = `${save.dungeon}`;
   const key = `${v.cv.width}x${v.cv.height}|${lloc}|${save.level}|${save.grau}|${arribades}`;
   if (v.homeKey !== key) {
     // D'una porta a l'altra, una fosa curta
@@ -186,7 +186,7 @@ export function drawHome(v, g) {
     v.homeBg = mk(v.cv.width, v.cv.height);
     const c = v.homeBg.getContext('2d');
     c.setTransform(k, 0, 0, k, L.ox, 0);
-    paintBack(c, L, save.dungeon, llum, save.nit);
+    paintBack(c, L, save.dungeon, llum, RUTA[0]);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(v.homeBg, 0, 0);
@@ -347,7 +347,7 @@ export function paintCard(cv, i, closed) {
   carrega(['inici_fons', PORTA[d.id], ...dinsDe(d), ...(cap ? [SPRITES[cap].img] : [])]).then(pinta);
 }
 
-// La vista d'una nit de l'Eixam per a la seva targeta: el camp cap a l'horitzó, el fanal encès i, al fons, el cap final a contrallum
+// La vista d'un mapa de l'Eixam per a la seva targeta: el camp cap a l'horitzó, el fanal encès i, al fons, el cap final a contrallum
 export function paintNight(cv, nit, closed) {
   const V = vistaDe(nit);
   const [w, h, k] = [96, 84, 3];

@@ -16,6 +16,7 @@ import { COSES, LLOCS, SOLAR, barri, solarDe, amaga, hash } from './eixam-camp.j
 import * as PZ from './pinzell.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
+import * as VI from './eixam-viatge.js';
 
 const TAU = Math.PI * 2;
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -46,6 +47,7 @@ export function mida(E) {
   glacats.clear();
   vidres.clear();
   FE.buida();
+  VI.buida();
 }
 
 // ---------- Ajudes ----------
@@ -257,7 +259,8 @@ function llum(E) {
   for (const m of s.marks) if (m.k === 'carbo' && m.t > 0) lamp(...enVol(m).slice(0, 2), 30, '#ff9a4a', 0.45);
   for (const e of E.encesos) lamp(e.x, e.y - 8, e.boss ? 78 + noise1(time * 5, 2) * 4 : 30, e.boss ? '#ff7a3a' : '#ffb35a', e.boss ? 0.62 : 0.5);
   for (const p of s.shots) if (p.k === 'lava' || p.k === 'bola' || p.drop) lamp(p.x, p.y, p.k === 'bola' ? 46 : 34, p.k === 'lava' || p.k === 'bola' ? '#ff9a4a' : '#9fdcff', p.k === 'bola' ? 0.6 : 0.4);
-  for (const p of s.picks) if (p.k === 'cofre') lamp(p.x, p.y, 34, '#ffd98a', 0.5);
+  for (const p of s.picks) if (p.k === 'cofre' || p.k === 'tresor') lamp(p.x, p.y, p.k === 'tresor' ? 86 : 34, '#ffd98a', p.k === 'tresor' ? 0.8 : 0.5);
+  VI.llumPortal(E, lamp);
   if (s.mercat.ara) lamp(s.mercat.ara.x, s.mercat.ara.y - 8, 74 + noise1(time * 3.1, 5) * 3, '#ffc27a', 0.75 * clamp(s.mercat.ara.t, 0, 1));
   // Els trets que fan llum: la metxa, l'armadura plantada, la carta que vola i el Fanaler a la llum d'un fanal
   let cremen = 0;
@@ -1003,7 +1006,7 @@ function heroi(E) {
   const { s, time } = E;
   const h = s.hero;
   const nom = h.type === 'escuder' && s.tret.sola > 0 ? 'escuder_sol' : HEROES[h.type].sprite; // sense l'armadura, el ratolí tot sol
-  const esc = ESC * 1.06;
+  const esc = ESC * 1.06 * VI.encongit(s); // entrant al portal, s'hi fa petit
   const ferit = h.inv > R.inv - 0.3;
   const vol = s.tret.vol; // l'Arna, disparada
   const p = ferit ? postura(nom, '_f') : s.whip ? postura(nom, '_a') : nom;
@@ -1225,19 +1228,20 @@ function recollible(E, p) {
   const { ctx } = E.v;
   const pop = Math.min(1, p.t * 5);
   const y = p.y - 5 - Math.abs(Math.sin(E.time * 2.8 + p.x)) * 2.4 - Math.max(0, 1 - p.t * 3) * 10;
-  if (p.k === 'cofre') {
-    if (p.fet) {
-      // El que ha caigut del cel: espurnes que en pugen, perquè es vegi de lluny
+  if (p.k === 'cofre' || p.k === 'tresor') {
+    const gros = p.k === 'tresor';
+    if (p.fet || gros) {
+      // El que ha caigut del cel i el tresor d'un cap final: espurnes que en pugen, perquè es vegin de lluny
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 9; i++) {
         const t = ACC.calm ? i / 9 : (E.time * 0.42 + i / 9) % 1;
         lluir(ctx, p.x + Math.sin(i * 2.4 + t * 5) * (7 + 5 * t), p.y - 8 - 62 * t, 5.5 - 2.5 * t, PAL.gold, 0.9 * Math.sin(Math.PI * t));
       }
-      lluir(ctx, p.x, p.y - 7, 38, PAL.gold, 0.5);
+      lluir(ctx, p.x, p.y - 7, gros ? 58 : 38, PAL.gold, gros ? 0.75 : 0.5);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
     }
-    drawSprite(ctx, 'cofre_or', p.x, p.y, { res: E.res, scale: 1.15 * pop });
+    drawSprite(ctx, 'cofre_or', p.x, p.y, { res: E.res, scale: (gros ? 1.62 : 1.15) * pop });
     return;
   }
   cosa(E, p.k === 'cor' ? 'heart' : p.k === 'iman' ? 'iman' : 'coin', p.x, y, 12 * pop);
@@ -2031,6 +2035,8 @@ function escena(E) {
   polsim(ctx, s.hero.x, s.hero.y, 8);
   const ve = s.mercat.ara;
   if (ve && dins(ve, 60)) L.push([ve.y - 3, 9, ve]), polsim(ctx, ve.x, ve.y - 3, 10);
+  // El portal queda sempre darrere de qui hi entra
+  if (s.portal && dins(s.portal, 90)) L.push([s.portal.y - 11, 11, s.portal]);
   const arm = s.tret.arm;
   if (arm) {
     L.push([arm.y, 7, arm]);
@@ -2043,6 +2049,7 @@ function escena(E) {
   ctx.fillStyle = 'rgba(4,3,8,0.42)';
   ctx.fill();
   FE.peus(E, dins);
+  VI.llindar(E);
   if (arm) {
     // El que li queda de fer d'esquer: un cercle als peus que es va buidant
     ctx.globalCompositeOperation = 'lighter';
@@ -2105,6 +2112,7 @@ function escena(E) {
     else if (k === 8) monjo(E, o, i);
     else if (k === 9) venedor(E, o);
     else if (k === 10) OR.cofre(E, o);
+    else if (k === 11) VI.portal(E);
     else heroi(E);
   }
   // Les llums, per sobre de tot
@@ -2115,7 +2123,7 @@ function escena(E) {
     for (const [x, y, r, color, a] of COSES[o.nom].llums) lluir(ctx, o.x + (o.m ? -x : x), o.y + y, r * 0.8 + noise1(time * 4.1, o.x) * 2, color, a * 0.42);
   }
   for (const l of s.lamps) if (l.lit && dins(l, 60)) lluir(ctx, l.x, l.y - 44, 30 + noise1(time * 4, l.id) * 2, '#ffcf8a', 0.55);
-  for (const p of s.picks) if (dins(p)) lluir(ctx, p.x, p.y - 6, p.k === 'cofre' ? 24 : 12, p.k === 'cor' ? '#ff7a6a' : '#ffd98a', 0.4);
+  for (const p of s.picks) if (dins(p)) lluir(ctx, p.x, p.y - 6, p.k === 'tresor' ? 40 : p.k === 'cofre' ? 24 : 12, p.k === 'cor' ? '#ff7a6a' : '#ffd98a', 0.4);
   for (const c of s.cofres) if (dins(c)) OR.llumCofre(E, c);
   // El llum de dins de l'armadura plantada, i el fanal del Fanaler quan té la llum d'un fanal a tocar
   if (ve && dins(ve, 60)) {
@@ -2186,8 +2194,6 @@ function brases(E) {
 
 // ---------- Marcador ----------
 
-const temps = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-
 function marcador(E) {
   const { ctx, cv, u } = E.v;
   const { s, time } = E;
@@ -2257,8 +2263,9 @@ function marcador(E) {
   retol(ctx, String(s.kills), W - 28 * u, y1 + 19 * u, 13 * u, PAL.bone, 'right');
   FE.cadena(E, y1 + 33 * u);
 
-  // Rellotge i fanals, o la vida del cap
+  // El rellotge i els fanals; o la vida del cap; o, amb el portal obert, el que s'hi està farmejant
   const b = s.boss;
+  let y2 = y1 + 19 * u;
   if (b) {
     const nom = tr(FOES[b.type].name);
     retol(ctx, nom, W / 2, y1 - 2 * u, 16 * u, PAL.bone);
@@ -2278,10 +2285,10 @@ function marcador(E) {
     ctx.fillStyle = '#ffd9a0';
     ctx.fillRect(Math.round(x + bw / 2 - 0.7 * u), y - 2.5 * u, Math.round(1.5 * u), 12 * u);
   } else {
-    retol(ctx, temps(s.t), W / 2, y1, 22 * u, PAL.bone);
-    for (let i = 0; i < FANALS; i++) {
+    y2 = VI.rellotge(E, y1);
+    if (!s.portal) for (let i = 0; i < FANALS; i++) {
       const x = W / 2 + (i - (FANALS - 1) / 2) * 12.5 * u;
-      const y = y1 + 19 * u;
+      const y = y2;
       const on = i < s.lit;
       ctx.beginPath();
       ctx.moveTo(x, y - 5.4 * u);
@@ -2310,7 +2317,7 @@ function marcador(E) {
     const alt = q + 5 * u;
     const ample = q + bw + 17 * u;
     const x = Math.round(W / 2 - ample / 2);
-    const y = Math.round(y1 + 30 * u);
+    const y = Math.round(y2 + (s.portal ? -4 : 11) * u);
     ctx.beginPath();
     ctx.arc(x + alt / 2, y + alt / 2, alt / 2, Math.PI / 2, -Math.PI / 2);
     ctx.arc(x + ample - alt / 2, y + alt / 2, alt / 2, -Math.PI / 2, Math.PI / 2);
@@ -2411,10 +2418,12 @@ function fletxes(E) {
   const { s, cam, S } = E;
   const m = { x0: 22 * u, x1: cv.width - 22 * u, y0: 84 * u, y1: cv.height - (72 + OR.alcada(E)) * u };
   if (E.obert) return;
-  // Per ordre d'importància: el cap, els enemics forts, els fanals i els dos cofres de més a prop
+  // Per ordre d'importància: el cap, el que deixa quan cau, els enemics forts, els fanals i els dos cofres de més a prop
   const L = [];
   const h = s.hero;
   if (s.boss) L.push([s.boss.x, s.boss.y - 20, 'skull', '#ff7a5a']);
+  for (const p of s.picks) if (p.k === 'tresor') L.push([p.x, p.y, 'cofre', PAL.gold]);
+  if (s.portal) L.push([s.portal.x, s.portal.y - 26, 'portal', VI.llumDe(VI.desti(s)).color]);
   for (const e of E.forts) if (!e.boss) L.push([e.x, e.y - 14, 'elite', '#ff7a5a']);
   for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
   if (s.mercat.ara) L.push([s.mercat.ara.x, s.mercat.ara.y - 14, 'botiga', ROSA]);
@@ -2591,6 +2600,7 @@ function creus(E) {
 export function pinta(E) {
   const { ctx, cv } = E.v;
   const { s, fx } = E;
+  if (E.pas) return void VI.pintaPas(E);
   E.ox = cv.width / 2 + Math.round(fx.sx * E.S);
   E.oy = cv.height * 0.5 + Math.round(fx.sy * E.S);
   E.forts = s.foes.filter((e) => !e.dead && (e.boss || FOES[e.type].elit));
@@ -2604,6 +2614,7 @@ export function pinta(E) {
   escena(E);
   brases(E);
   plaques(E);
+  VI.placa(E);
   OR.preus(E);
   plaMercader(E);
   FX.drawTop(ctx, fx, E.res);
@@ -2630,28 +2641,17 @@ export function pinta(E) {
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.globalCompositeOperation = 'source-over';
   }
-  if (E.albaT > 0) {
-    // Es fa de dia
-    ctx.fillStyle = `rgba(255,214,150,${0.5 * clamp(E.albaT / 2.2, 0, 1)})`;
+  if (E.cauT > 0) {
+    // En caure un cap final, una claror que passa
+    ctx.fillStyle = `rgba(255,214,150,${0.42 * E.cauT ** 1.6})`;
     ctx.fillRect(0, 0, cv.width, cv.height);
   }
   palanca(E);
   marcador(E);
+  VI.xucla(E);
   if (E.fosa > 0) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = withAlpha('#0b0a0d', clamp(E.fosa, 0, 1));
     ctx.fillRect(0, 0, cv.width, cv.height);
   }
-}
-
-// Els dibuixos que farà servir la nit, per tenir-los a punt abans de començar
-export function dibuixos(hero, nit = 'cementiri') {
-  const L = [LLOCS[nit].fons, 'icones', 'mercader', 'terra_manta', 'fanal', 'fanal_ences', 'gerra', 'cofre_or', 'cofre_or_obert', 'cofre_fusta', 'cofre_fusta_obert', 'orbe', 'toll_cera', 'foc1', 'foc2', 'foc3', 'campana2', 'campana2_a', 'flor2', 'flor2_a', 'flor2_tancada', 'forjador2', 'forjador2_a', 'oliba', 'oliba_a', 'monjo', 'monjo_a', 'teranyina', ...Object.keys(COSES), ...Object.values(RUNES), ...Object.values(LLOCS[nit].barris).flatMap((b) => b.terra)];
-  for (const d of Object.values(FOES)) L.push(d.sprite, `${d.sprite}_a`, ...(d.nu ? [d.nu] : []), ...(d.fora ? [d.fora] : []));
-  const h = HEROES[hero].sprite;
-  L.push(h, `${h}_a`, `${h}_f`);
-  // El que fa servir el tret de l'heroi: l'armadura plantada i el ratolí tot sol, i la carta
-  if (hero === 'escuder') L.push('armadura', 'escuder_sol', 'escuder_sol_a', 'escuder_sol_f');
-  if (hero === 'carter') L.push('carta');
-  return [...new Set(L)].filter((n) => n === 'icones' || n.startsWith('camp') || n.startsWith('terra_') || SPRITES[n]);
 }

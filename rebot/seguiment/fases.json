@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "26 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.052",
+ "versio": "0.053",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2242,39 +2242,70 @@
   {
    "nom": "El viatge",
    "versio": "0.053",
-   "estat": "en_curs",
-   "resum": "Una partida ja no és una nit sola: és un viatge pels tres mapes amb el mateix heroi i tot el que ha anat guanyant. És l’estructura de Megabonk, i el que has demanat.",
+   "estat": "fet",
+   "resum": "Una partida ja no és una nit sola: és un viatge pels tres mapes, amb el mateix heroi i tot el que ha anat guanyant. A cada mapa hi ha un rellotge, un cap final i un portal, com a Megabonk.",
    "fet": [
-    "El disseny: el rellotge de cada mapa, quan surt el cap final, què fa el portal i què s’endú l’heroi d’un mapa al següent.",
-    "Les regles, ja escrites i en proves: rellotge, cap final, portal i pas d’un mapa a l’altre sense perdre res del que portes.",
-    "Els tres portals, un per mapa: l’arc d’un mausoleu, dues arrels que s’han fet un nus i la boca d’un forn."
-   ],
-   "falta": [
-    "Un rellotge a cada mapa: mentre corre, puges tan de pressa com puguis. Quan s’acaba, surt el cap final.",
-    "Quan el cap cau s’obre un portal. Pots entrar-hi de seguida o quedar-te a farmejar, amb un eixam que no para de créixer.",
-    "El Cementiri, el Pantà i la Farga, un darrere l’altre, amb els mateixos artefactes, troballes, nivell i or.",
-    "Els fanals passen a ser premis que es van a buscar mentre corre el temps.",
-    "Rècords del viatge: fins on has arribat, amb quants enemics i en quant de temps.",
-    "Tornar a mesurar la dificultat de tot el viatge i dels quatre graus."
+    "A cada mapa corre un rellotge de cinc minuts. Avisa quan falta un minut, compta els últims segons i, a zero, ve el cap final.",
+    "En caure, el cap deixa un tresor amb la seva ruleta: una troballa rara o millor i dos artefactes que pugen. I s’obre el portal.",
+    "Hi pots entrar de seguida o quedar-te. Els punts valen cada cop més, però l’eixam no para de créixer.",
+    "El Cementiri, el Pantà i la Farga, un darrere l’altre, amb els mateixos artefactes, troballes, nivell i or. Pel camí recuperes la meitat dels cors que et falten.",
+    "Una pantalla entre mapa i mapa diu on vas, qui t’hi espera i què has fet al que deixes.",
+    "Quan ja ho tens tot al màxim, cada nivell esmola un artefacte: pica un 25 % més fort, tantes vegades com vulguis.",
+    "Els fanals ja no fan avançar el temps. Són premis que es van a buscar, i permeten fondre artefactes.",
+    "El mercader ve a mig mapa i un altre cop quan s’obre el portal, que és quan tens més or per gastar.",
+    "A l’inici, «El viatge» ensenya els tres mapes, els caps que has vençut, el rècord i el grau. Acabar-lo obre el grau següent.",
+    "Tres portals dibuixats, un per mapa, i set sons nous: el compte enrere, el tresor, el portal i el pas.",
+    "La dificultat, mesurada de nou amb un jugador automàtic. Sense cap millora acaba 4 viatges de cada 10; amb totes, 9 de cada 10 en Normal, 8 en Difícil, 4 a l’Infern i 2 o 3 a l’Abisme.",
+    "Arreglat: amb un equip fluix, la Flor del Fang es curava tan de pressa que el combat no s’acabava mai.",
+    "Arreglat: el joc es podia quedar aturat en pujar de nivell quan es portaven un parell d’artefactes fosos i gairebé tot al màxim.",
+    "Proves passades: 271 proves de regles, 297 recorreguts automàtics al navegador, 48 viatges triant cartes a l’atzar i la prova del joc dins de l’APK."
    ],
    "captures": [
     {
+     "fitxer": "shots/368-viatge.jpg",
+     "peu": "El viatge, des de l’inici: els tres mapes i el grau"
+    },
+    {
+     "fitxer": "shots/369-rellotge.jpg",
+     "peu": "Queden cinc segons perquè vingui el cap final"
+    },
+    {
+     "fitxer": "shots/370-tresor.jpg",
+     "peu": "El tresor de la Campana Vella"
+    },
+    {
+     "fitxer": "shots/371-portal.jpg",
+     "peu": "El portal obert: quedar-s’hi val el doble de punts"
+    },
+    {
+     "fitxer": "shots/372-pas.jpg",
+     "peu": "De camí al Pantà"
+    },
+    {
+     "fitxer": "shots/373-final.jpg",
+     "peu": "El viatge acabat"
+    },
+    {
      "fitxer": "shots/367-portals.jpg",
-     "peu": "Els portals del Cementiri, el Pantà i la Farga. A dins hi girarà la llum del lloc on porten."
+     "peu": "Els portals del Cementiri, el Pantà i la Farga. A dins hi gira la llum del lloc on porten."
     }
    ]
   },
   {
    "nom": "L’últim mapa",
    "versio": "0.054",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Al final del viatge, un sol cap i ningú més: el combat més difícil del joc.",
-   "inclou": [
+   "fet": [
+    "El disseny del combat: què fa el cap a cada fase, com es guanya i com s’avisa cada atac."
+   ],
+   "falta": [
     "Un mapa propi, petit i a les fosques, sense eixam: només ell i tu.",
     "L’Apagallums, amb tres fases i atacs que es veuen venir. Va a apagar els fanals del voltant, i s’han de tornar a encendre.",
     "Tot el que has anat guanyant pel camí decideix si pots amb ell.",
     "Vèncer-lo és guanyar el viatge, i obre el grau següent."
-   ]
+   ],
+   "captures": []
   },
   {
    "nom": "Pujades amb raresa",

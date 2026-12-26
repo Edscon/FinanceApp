@@ -535,6 +535,46 @@ export function createEngine(ctx) {
       tone(t, { f: 110, f1: 40, dur: 0.9, vol: 0.4 });
     },
     victory: (t) => chime(t, [1, 1.25, 1.5, 2, 2.5].map((k) => 392 * k), 0.12, 0.09),
+    // El viatge: queda un minut; els últims segons, d'un en un (k: de 0 a 1, com més a prop del final); cau el cap; el portal que s'alça, rasca i
+    // s'encén; el pas a l'altra banda, i els punts que valen més
+    minut: (t) => {
+      for (const d of [0, 0.42]) {
+        bell(t + d, 659.3, 0.11, 0.9);
+        tone(t + d, { f: 110, f1: 82, dur: 0.24, vol: 0.24 });
+      }
+    },
+    compte: (t, o) => {
+      const k = o.k ?? 0.5;
+      tone(t, { type: 'triangle', f: 740 + 440 * k, f1: 660 + 400 * k, dur: 0.07, vol: 0.12 + 0.1 * k, a: 0.001, send: 0.25 });
+      tone(t, { f: 128, f1: 70, dur: 0.1, vol: 0.18 + 0.2 * k });
+    },
+    venc: (t) => {
+      boom(t, 0.9);
+      [0, 7, 12, 16, 19, 24].forEach((n, i) => bell(t + 0.16 + i * 0.09, 392 * semi(n), 0.085, 1.4));
+      noise(t + 0.16, { type: 'highpass', f: 4800, dur: 0.9, vol: 0.05, a: 0.3, send: 0.5 });
+    },
+    portal_alca: (t) => {
+      noise(t, { f: 260, f1: 150, dur: 1.25, vol: 0.5, a: 0.18, send: 0.25 });
+      for (let i = 0; i < 7; i++) noise(t + 0.08 + i * 0.165, { type: 'bandpass', f: 900 + (i % 3) * 260, f1: 420, q: 1.6, dur: 0.12, vol: 0.2 });
+      tone(t + 1.22, { f: 74, f1: 40, dur: 0.4, vol: 0.5 });
+      [0, 7, 12, 19].forEach((n, i) => tone(t + 1.25 + i * 0.05, { type: 'triangle', f: 220 * semi(n), f1: 224 * semi(n), dur: 1.3, vol: 0.05, a: 0.25, send: 0.6 }));
+      noise(t + 1.25, { type: 'bandpass', f: 700, f1: 3600, q: 1.2, dur: 0.8, vol: 0.12, a: 0.3, send: 0.5 });
+    },
+    portal_passa: (t) => {
+      noise(t, { type: 'bandpass', f: 300, f1: 4200, q: 1, dur: 1.05, vol: 0.34, a: 0.5, send: 0.5 });
+      tone(t, { type: 'triangle', f: 146.8, f1: 587.3, dur: 1, vol: 0.12, a: 0.4, send: 0.5 });
+      [0, 5, 12].forEach((n, i) => bell(t + 0.7 + i * 0.1, 587.3 * semi(n), 0.07, 1.2));
+    },
+    arriba: (t) => {
+      tone(t, { f: 150, f1: 58, dur: 0.18, vol: 0.5 });
+      noise(t, { f: 900, f1: 200, dur: 0.12, vol: 0.3 });
+      bell(t + 0.04, 523.3, 0.1, 1.1);
+      bell(t + 0.16, 784, 0.08, 1.3);
+    },
+    multi: (t, o) => {
+      const k = o.k ?? 1;
+      for (let i = 0; i < 3; i++) bell(t + i * 0.055, 659.3 * semi([0, 4, 7][i] + k * 2), 0.075, 0.6);
+    },
     // Les reaccions: cada mena té una veu, i cada reacció són les dues veus de les seves menes, una darrere l'altra (vegeu VEUS)
     fita: (t, o) => {
       const k = o.k ?? 0;

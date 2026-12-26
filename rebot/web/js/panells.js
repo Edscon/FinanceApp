@@ -4,10 +4,10 @@ import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
-import { FANALS, NITS, ORDRE, GRAUS, TRETS, RECEPTES, ARTEFACTES } from './eixam-dades.js';
+import { NITS, RUTA, GRAUS, TRETS, RECEPTES, ARTEFACTES } from './eixam-dades.js';
 import { descobertes } from './proeses.js';
 import { receptari } from './eixam-panells.js';
-import { HEROES } from './data.js';
+import { HEROES, ENEMIES } from './data.js';
 import { gains } from './herois.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
@@ -47,7 +47,7 @@ function places(c, mode) {
   const { save } = c.o;
   const list = el('div', 'rotlle mapes');
   DUNGEONS.forEach((d, i) => {
-    if (!!d.at !== mode || d.swarm) return; // l'Eixam té el seu apartat: vegeu nits()
+    if (!!d.at !== mode || d.swarm) return; // l'Eixam té el seu apartat: vegeu viatge()
     const open = META.isOpen(save, i);
     const won = META.wonAt(save, i);
     const picked = save.dungeon === i;
@@ -159,73 +159,67 @@ function places(c, mode) {
   return list;
 }
 
-// ---------- Les nits de l'Eixam ----------
+// ---------- El viatge de l'Eixam ----------
 
-// Una targeta per nit, com els mapes: el lloc, els quatre graus, el rècord i com s'obre la següent
-export function nits(c) {
+const minuts = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+// Els mapes, l'un darrere l'altre, amb el portal entremig i el cap final de cada un; i a sota, el grau, el rècord i el botó d'entrar-hi
+export function viatge(c) {
   const { save } = c.o;
-  const i = DUNGEONS.findIndex((d) => d.swarm);
-  const list = el('div', 'rotlle mapes de-nits');
-  for (const id of ORDRE) {
-    const open = META.nightOpen(save, id);
-    const picked = META.nightOf(save) === id;
-    const grau = picked ? META.gradeOf(save) : 0;
-    const won = META.nightWon(save, id);
-    const rec = META.nightRec(save, id, grau);
-    const tria = (n = null) => {
-      META.setDungeon(save, i);
-      META.setNight(save, id);
-      if (n !== null) META.setGrade(save, n);
-      c.o.onChange('dungeon', i);
-    };
-    const card = el('div', `carta mapa nit${picked ? ' triat' : ''}${open ? '' : ' tancat'}`);
-    card.dataset.id = id;
-    frame(card, { fill: grau > 1 ? '#1d1719' : '#1c1b21', inner: picked ? LEVEL_LINE[grau] : RAR_LINE[0], seed: 71 + (hash(id) % 60) });
-    const art = el('canvas', 'vista');
-    paintNight(art, id, !open);
-    const tx = el('div', 'tx');
-    tx.append(el('div', 'nom', NITS[id].name), el('div', 'desc', open ? NITS[id].desc : NITS[id].aviat ? 'Encara s’està fent.' : 'Tancada. Arriba a l’alba de la nit anterior per obrir-la.'));
-    if (rec.fanals) tx.append(el('div', 'record', rec.alba ? T('Rècord: s’ha fet de dia en {t}', { t: `${Math.floor(rec.alba / 60)}:${String(rec.alba % 60).padStart(2, '0')}` }) : T('Rècord: {n} fanals de {total}', { n: rec.fanals, total: FANALS })));
-    card.append(art, tx);
-    if (open) {
-      // Els graus: cada un s'obre fent-s'hi de dia en l'anterior
-      const graus = el('div', 'nivells graus');
-      GRAUS.forEach((g, n) => {
-        const on = picked && grau === n;
-        const b = el('button', `nivel n${n}${on ? ' actiu' : ''}`);
-        b.type = 'button';
-        b.dataset.grau = String(n);
-        b.setAttribute('aria-pressed', String(on));
-        b.setAttribute('aria-label', tr(g.name));
-        if (won < n) b.append(iconEl('lock', 13));
-        b.append(el('span', null, g.name));
-        if (won > n) b.append(iconEl('check', 12));
-        b.disabled = won < n;
-        b.addEventListener('click', () => {
-          A.play('tab');
-          tria(n);
-          hubRefresh();
-        });
-        graus.append(b);
-      });
-      card.append(graus);
-      // En el primer grau, com s'obre la nit següent; en els altres, què canvia
-      const seguent = ORDRE.find((x) => NITS[x].obre === id && !META.nightOpen(save, x) && !NITS[x].aviat);
-      const info = META.gradeInfo(grau);
-      const say = grau
-        ? `${tr(info.rule)} ${T('Fins a +{n} % de vida, i +{m} % d’espurnes i vidres.', { n: info.hp, m: info.sparks })}`
-        : seguent
-          ? T('Fes-hi de dia per obrir {name}.', { name: tr(NITS[seguent].name) })
-          : won > 0 ? 'Vençuda. Prova-la en un grau més alt.' : 'El primer cop que s’hi fa de dia, un cofre d’or.';
-      const row = el('div', 'peu');
-      row.append(el('div', `desc avisnivell n${grau}`, put(say)), button('Entra', () => {
-        if (!picked) tria();
-        c.start();
-      }, 'entra'));
-      card.append(row);
+  const grau = META.gradeOf(save);
+  const list = el('div', 'rotlle mapes de-viatge');
+  RUTA.forEach((id, i) => {
+    const caigut = META.bossWon(save, id) > grau;
+    const vist = !i || META.bossWon(save, RUTA[i - 1]) > 0; // el que encara no s'ha vist mai, a les fosques
+    if (i) {
+      const pas = el('div', `pas-portal${META.bossWon(save, RUTA[i - 1]) > grau ? ' obert' : ''}`);
+      pas.append(iconEl('portal', 26));
+      list.append(pas);
     }
+    const card = el('div', `carta mapa parada${caigut ? ' feta' : ''}${vist ? '' : ' tancat'}`);
+    card.dataset.id = id;
+    frame(card, { fill: '#1c1b21', inner: caigut ? LEVEL_LINE[grau] : RAR_LINE[0], seed: 71 + (hash(id) % 60) });
+    const art = el('canvas', 'vista');
+    paintNight(art, id, !vist);
+    const tx = el('div', 'tx');
+    const cap = el('div', 'cap-final');
+    cap.append(iconEl(caigut ? 'check' : 'skull', 15), el('span', null, ENEMIES[NITS[id].cap].name));
+    tx.append(el('div', 'nom', NITS[id].name), el('div', 'desc', vist ? (NITS[id].avis ? put(`${tr(NITS[id].desc)} ${tr(NITS[id].avis)}.`) : NITS[id].desc) : 'Encara no hi has arribat.'), cap);
+    card.append(art, tx);
     list.append(card);
-  }
+  });
+  // Els graus: cada un s'obre acabant el viatge en l'anterior
+  const peu = el('div', 'carta mapa tria-grau');
+  frame(peu, { fill: grau > 1 ? '#1d1719' : '#1c1b21', inner: LEVEL_LINE[grau], seed: 67 });
+  const graus = el('div', 'nivells graus');
+  GRAUS.forEach((g, n) => {
+    const open = META.gradeOpen(save, n);
+    const b = el('button', `nivel n${n}${grau === n ? ' actiu' : ''}`);
+    b.type = 'button';
+    b.dataset.grau = String(n);
+    b.setAttribute('aria-pressed', String(grau === n));
+    b.setAttribute('aria-label', tr(g.name));
+    if (!open) b.append(iconEl('lock', 13));
+    b.append(el('span', null, g.name));
+    if (META.tripWon(save, n)) b.append(iconEl('check', 12));
+    b.disabled = !open;
+    b.addEventListener('click', () => {
+      A.play('tab');
+      META.setGrade(save, n);
+      c.o.onChange('dungeon', save.dungeon);
+      hubRefresh();
+    });
+    graus.append(b);
+  });
+  const rec = META.tripRec(save, grau);
+  const info = META.gradeInfo(grau);
+  const tx = el('div', 'tx');
+  if (rec.p) tx.append(el('div', 'record', put(`${T('Rècord: {n} punts', { n: num(rec.p) })}${rec.t ? ` · ${T('acabat en {t}', { t: minuts(rec.t) })}` : ''}`)));
+  tx.append(el('div', `desc avisnivell n${grau}`, put(grau
+    ? `${tr(info.rule)} ${T('+{n} % d’espurnes i vidres.', { n: info.sparks })}`
+    : tr(rec.t ? 'Acabat. Prova’l en un grau més alt.' : 'Acaba’l per obrir el grau següent.'))));
+  const row = el('div', 'peu');
+  row.append(tx, button('Entra', () => c.start(), 'entra'));
+  peu.append(graus, row);
   // Amb qui s'hi entra i què hi sap fer, en una ratlla
   const tret = TRETS[save.hero];
   const qui = el('div', 'tret-eixam');
@@ -233,7 +227,7 @@ export function nits(c) {
   const txt = el('span');
   txt.append(el('b', null, put(`${tr(HEROES[save.hero].name)} · ${tr(tret.name)}${['', ' II', ' III', ' IV'][rang]}`)), ` ${tr(tret.hint)}`);
   qui.append(iconEl(tret.icon, 22), txt);
-  c.mid.append(head('Nits', 'Cada nit té els seus enemics i el seu cap final.'), qui, list);
+  c.mid.append(head('El viatge', 'Tres mapes seguits amb tot el que portis. Venç el cap final i passa pel portal.'), qui, list, peu);
   return list;
 }
 
