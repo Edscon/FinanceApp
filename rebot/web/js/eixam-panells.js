@@ -3,14 +3,17 @@
 import { el, frame, iconEl, spriteEl, button, show, close, hash } from './ui.js';
 import * as A from './audio.js';
 import { T, tr, put, num } from './i18n.js';
-import { ARTEFACTES, RECEPTES, PARELLA, JUNTS, EXTRES, PROESES, MERCAT, MENES, REACCIONS, reaccioDe } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PARELLA, EXTRES, PROESES, MERCAT, MENES, REACCIONS, reaccioDe } from './eixam-dades.js';
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, xifra } from './eixam-troballes.js';
 import { menesDe } from './eixam-reaccions.js';
 import * as PU from './eixam-pujades.js';
-import { repartiment, partDe } from './eixam-compte.js';
+import { idDe, nomDe, descDe, reaccioCasa, CASA, parts, fetaDe, queSurt, colorFos } from './eixam-fosos.js';
+import { repartiment } from './eixam-compte.js';
 import { perReaccio } from './eixam-mostra.js';
+import { ULTIS } from './eixam-ulti.js';
+import { colorDe } from './eixam-ulti-dibuix.js';
 import * as PROESA from './proeses.js';
-import { MAX_LVL, isMax, nameOf } from './eixam.js';
+import { MAX_LVL, isMax } from './eixam.js';
 
 const LINIA = { nou: '#4a4750', fos: '#c9613a' };
 const MARC = ['ferro', 'ferro', 'esmalt', 'or']; // segons el nivell; una fusió va amb la trena
@@ -64,11 +67,22 @@ export function filesEl(L, max = 4) {
   e.append(...L.filter((o) => LLEGIT[o.k]).slice(0, max).map((o) => fila(o, amb)));
   return e;
 }
-// Els números que té ara un artefacte
-function xifresEl(s, id, lvl, m, { max = 4, junts = false, seguit = false } = {}) {
-  const N = PU.numeros(s, id, lvl, m, junts);
-  const e = filesEl(Object.keys(N).filter((k) => N[k] && !(k === 'n' && N[k] < 2)).map((k) => ({ id, k, ara: N[k] })), max);
+// Els números que té ara un artefacte: si és fos, els de la forma i els de l'efecte. max: quants se n'ensenyen de cada un
+function xifresEl(s, a, { max = 4, seguit = false } = {}) {
+  const L = a.ids.flatMap((id) => {
+    const N = PU.numeros(s, id, a.lvl, a.m && a.m[id], a.ids);
+    return Object.keys(N).filter((k) => LLEGIT[k] && N[k] && !(k === 'n' && N[k] < 2)).slice(0, max).map((k) => ({ id, k, ara: N[k] }));
+  });
+  const e = filesEl(L, L.length);
   if (seguit) e.classList.add('seguit'); // tots en una línia, el nom al costat del número
+  return e;
+}
+// La reacció que un artefacte fos fa més forta
+function casaEl(a) {
+  const id = reaccioCasa(a);
+  if (!id) return null;
+  const e = el('div', 'conj casa');
+  e.append(reaccioEl(id), el('span', null, T('{n} % més forta', { n: Math.round(CASA.mal * 100) })));
   return e;
 }
 // El nom d'un artefacte amb el nivell on ha arribat
@@ -123,7 +137,7 @@ function parella(slots, id) {
 
 // La finestreta on es veu un artefacte en acció (vegeu eixam-mostra.js), amb la seva icona en un racó (o les que digui `icones`). S'engega quan el panell ja és a la pàgina, que és
 // quan se sap quant fa. a: el que ja se'n porta; o: la targeta que hi puja
-function mostraEl(ids, a, o, icones = ids) {
+function mostraEl(ids, a, o, icones = [ids.join('+')]) {
   const e = el('div', 'mostra');
   const cv = document.createElement('canvas');
   const ic = el('span', 'segells');
@@ -158,9 +172,8 @@ function targeta(s, o, i, save, viva = false) {
   const ids = duu ? duu.ids : [o.id];
   const ambMostra = viva && !especial && ataca(ids);
   if (ambMostra) c.classList.add('amb-mostra');
-  const ic = ambMostra ? mostraEl(ids, duu || null, o) : el('div', `ic${ids.length > 1 ? ' doble' : ''}`);
-  if (especial) ic.append(iconEl(especial.icon, 50));
-  else if (!ambMostra) for (const id of ids) ic.append(iconEl(id, ids.length > 1 ? 36 : 50));
+  const ic = ambMostra ? mostraEl(ids, duu || null, o) : el('div', 'ic');
+  if (!ambMostra) ic.append(iconEl(especial ? especial.icon : ids.join('+'), 50));
   const tx = el('div', 'tx');
   if (especial) tx.append(el('div', 'nom', especial.name), el('div', 'desc', especial.desc));
   else {
@@ -168,13 +181,13 @@ function targeta(s, o, i, save, viva = false) {
     rar.append(el('span', 'que', duu ? nivellEl(o) : a.tal ? 'Talismà nou' : 'Artefacte nou'));
     if (duu && !o.mes) rar.append(punts(o.lvl));
     rar.append(...menesEl(ids));
-    tx.append(el('div', 'nom', duu ? put(nameOf(duu).map(tr).join(' + ')) : a.name), rar);
+    tx.append(el('div', 'nom', duu ? put(nomDe(duu)) : a.name), rar);
     if (duu) tx.append(filesEl(PU.canvis(s, duu, o)));
     else {
       // Qui no el porta no sap què fa: se'n diu tot, i el que guanya si ja ve pujat
       const up = o.lvl > 1 && tr(a.up[o.lvl - 2]);
       tx.append(el('div', 'desc', up ? put(`${tr(a.desc)} ${T('Ja ve a nivell {n}: {x}', { n: o.lvl, x: up[0].toLowerCase() + up.slice(1) })}`) : a.desc));
-      if (!a.tal || o.m) tx.append(xifresEl(s, o.id, o.lvl, o.m && o.m[o.id], { max: 3, seguit: true }));
+      if (!a.tal || o.m) tx.append(xifresEl(s, { ids: [o.id], lvl: o.lvl, m: o.m }, { max: 3, seguit: true }));
     }
     const n = !duu && obriria(slots, o.id, save);
     if (n) tx.append(n);
@@ -203,14 +216,14 @@ const MIDES = [[6, 44], [12, 36], [18, 30], [99, 24]];
 function mida(row, n) {
   const m = MIDES.find(([max]) => n <= max)[1];
   row.style.setProperty('--m', m);
-  return (a) => Math.round((m * (a.ids.length > 1 ? 20 : 27)) / 44);
+  return (a) => Math.round((m * (a.ids.length > 1 ? 34 : 27)) / 44); // un de fos porta el motiu al voltant: el dibuix hi fa el mateix
 }
 function filera(slots) {
   const row = el('div', 'motxilla-eix');
   const costat = mida(row, slots.length);
   for (const a of slots) {
     const b = el('div', `lloc${fos(a) ? ' fos' : ''}`);
-    for (const id of a.ids) b.append(iconEl(id, costat(a)));
+    b.append(iconEl(idDe(a), costat(a)));
     if (ambPunts(a)) b.append(punts(a.lvl));
     anell(b, a);
     row.append(b);
@@ -306,6 +319,124 @@ function ofrena(s, id, i, save) {
   c.append(ic, tx, el('span', 'cinta', RARESES[d.rar].name));
   return c;
 }
+// ---------- La ulti ----------
+
+// El que fa una ulti al nivell que és
+const queFa = (u) => {
+  const d = ULTIS[u.id];
+  return u.lvl > 1 ? put(`${tr(d.desc)} ${T('Nivell {n}: {x}', { n: u.lvl, x: minuscula(tr(d.up[u.lvl - 2])) })}`) : d.desc;
+};
+const minuscula = (t) => t[0].toLowerCase() + t.slice(1);
+// La finestreta on es veu la ulti, llançada una vegada i una altra pel teu heroi
+function mostraUlti(u) {
+  const e = el('div', 'mostra');
+  const cv = document.createElement('canvas');
+  e.append(cv);
+  e.engega = (mostra) => {
+    e.engega = () => {};
+    const r = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(e.clientWidth * r);
+    cv.height = Math.round(e.clientHeight * r);
+    if (!mostra(cv, { ulti: u, seed: hash(u.id) % 9973 })) e.classList.add('sense');
+  };
+  return e;
+}
+function cartaUlti(u, i) {
+  const d = ULTIS[u.id];
+  const c = el('button', 'carta eix amb-mostra ulti');
+  c.type = 'button';
+  c.dataset.id = u.id;
+  c.style.setProperty('--i', i);
+  c.style.setProperty('--c', colorDe(u.id));
+  frame(c, { fill: '#221d27', inner: colorDe(u.id), marc: 'or', seed: hash(u.id) });
+  const ic = el('div', 'ic');
+  ic.append(iconEl(d.icon, 54));
+  const tx = el('div', 'tx');
+  const rar = el('div', 'rar');
+  rar.append(el('span', 'que', u.lvl > 1 ? 'Puja de nivell' : 'Ulti nova'));
+  if (u.lvl > 1) rar.append(punts(u.lvl));
+  if (d.mena) rar.append(menaEl(d.mena));
+  tx.append(el('div', 'nom', d.name), rar, el('div', 'desc', u.lvl > 1 ? d.up[u.lvl - 2] : d.desc));
+  const peu = el('div', 'dins');
+  peu.append(ic, tx);
+  c.append(mostraUlti(u), peu);
+  return c;
+}
+// Triar una ulti de tres: la que es té pot pujar de nivell; una de nova queda posada al botó
+export function ulti({ s, ofertes, mostra, onPick }) {
+  const body = el('div', 'cos eixam-tria eixam-ulti');
+  body.append(el('h2', 'titol', 'Tria una ulti'), el('p', 'sub', s.ulti.te.length ? 'La que triïs queda posada. A la pausa les pots canviar.' : 'Un atac enorme que es carrega sol.'));
+  let done = false;
+  const armed = performance.now() + 320;
+  const L = ofertes.map((u, i) => {
+    const c = cartaUlti(u, i);
+    c.addEventListener('click', () => {
+      if (done || performance.now() < armed) return;
+      done = true;
+      escolta(null);
+      A.play('relic');
+      c.classList.add('triada');
+      body.classList.add('fet');
+      setTimeout(() => {
+        close(true);
+        onPick(u.id);
+      }, 190);
+    });
+    body.append(c);
+    return c;
+  });
+  show(body, 'rapid ultis');
+  ofertes.forEach((u, i) => A.play('targeta', { k: 3, i, d: 0.05 + 0.08 * i }, 0));
+  A.buzz([20, 30, 50]);
+  engega(body, mostra);
+  escolta((e) => {
+    const i = ['1', '2', '3'].indexOf(e.key);
+    if (i >= 0 && L[i]) L[i].click();
+  });
+}
+// A la pausa: les ultis que es tenen i quant porta de carregada. Tocar-ne una la posa al botó; la càrrega es queda on era
+export function blocUlti(s, onPosa) {
+  const Q = s.ulti;
+  const b = el('div', 'resum bloc-ulti');
+  frame(b, { fill: '#1c1b21', seed: 31 });
+  const cap = el('div', 'fila');
+  const nom = el('span', 'amb-icona');
+  nom.append(iconEl('ulti', 22), el('span', null, 'Ulti'));
+  const carrega = el('i', 'carrega');
+  cap.append(nom, carrega, el('b', null, Q.c >= 1 ? 'A punt' : T('{n} %', { n: Math.floor(Q.c * 100) })));
+  const L = el('div', 'tria-ulti');
+  const tx = el('div', 'tx');
+  const mira = () => {
+    b.style.setProperty('--c', colorDe(Q.id));
+    b.style.setProperty('--k', Q.c);
+    const u = Q.te.find((o) => o.id === Q.id);
+    for (const e of L.children) e.classList.toggle('actiu', e.dataset.id === Q.id);
+    tx.replaceChildren(el('div', 'nom', ULTIS[u.id].name), el('div', 'desc', queFa(u)));
+  };
+  for (const u of Q.te) {
+    const e = el('button', 'una-ulti');
+    e.type = 'button';
+    e.dataset.id = u.id;
+    e.style.setProperty('--c', colorDe(u.id));
+    e.setAttribute('aria-label', tr(ULTIS[u.id].name));
+    e.append(iconEl(ULTIS[u.id].icon, 40), punts(u.lvl));
+    e.addEventListener('click', () => {
+      if (u.id === Q.id) return;
+      A.play('tab');
+      onPosa(u.id);
+      mira();
+    });
+    L.append(e);
+  }
+  mira();
+  b.append(cap);
+  if (Q.te.length > 1) b.append(L);
+  else tx.classList.add('sola'), b.append(iconEl(ULTIS[Q.id].icon, 44));
+  b.append(tx);
+  if (Q.te.length > 1) b.append(el('p', 'nota', 'Toca’n una per posar-la. La càrrega es queda igual.'));
+  return b;
+}
+
 // L'altar: tria'n una de tres o, amb prou or, emporta-te-les totes. onPick(id): la triada, o null si són totes
 export function altar({ s, gran, ofertes, preu, save, onPick }) {
   const body = el('div', 'cos eixam-tria eixam-altar');
@@ -407,7 +538,7 @@ export function mercader({ s, X, onSurt, save = null }) {
       b.type = 'button';
       b.disabled = !n;
       b.dataset.id = a.ids[0];
-      for (const id of a.ids) b.append(iconEl(id, costat(a)));
+      b.append(iconEl(idDe(a), costat(a)));
       if (ambPunts(a)) b.append(punts(a.lvl));
       anell(b, a);
       b.addEventListener('click', () => {
@@ -420,7 +551,7 @@ export function mercader({ s, X, onSurt, save = null }) {
     peu.textContent = '';
     if (sel) {
       const n = X.valor(s, sel);
-      const b = button(T('Ven {x}', { x: tr(ARTEFACTES[sel.ids[0]].name) }), () => {
+      const b = button(T('Ven {x}', { x: nomDe(sel) }), () => {
         if (!pots() || !X.ven(s, sel)) return;
         A.play('coin');
         sel = null;
@@ -450,7 +581,7 @@ const MOTIU = { vida: 'Ja tens tota la vida.', perdut: 'Ja no el portes.' };
 // El que ja s'ha comprat, com ha quedat
 function venut(o, s) {
   const a = s.slots.find((x) => x.ids[0] === o.id);
-  const c = cosa({ name: put(a ? nameOf(a).map(tr).join(' + ') : tr((ARTEFACTES[o.id] || RECEPTES[o.id]).name)), icon: o.id, desc: nivellEl(o) });
+  const c = cosa({ name: put(nomDe(a || { ids: [o.id] })), icon: a ? idDe(a) : o.id, desc: nivellEl(o) });
   c.dataset.id = o.id;
   return c;
 }
@@ -478,7 +609,7 @@ export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
     p.append(el('span', null, premi.text));
     body.append(p);
   }
-  body.append(el('p', 'sub', 'Amb la seva llum pots fondre dos artefactes de nivell 3.'));
+  body.append(el('p', 'sub', 'Amb la seva llum, dos artefactes de nivell 3 es fonen i en surt un de nou.'));
   let sel = [parelles[0].i, parelles[0].j];
   let done = false;
   const armed = performance.now() + 350;
@@ -527,19 +658,20 @@ export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
     }
     const [a, b] = [slots[f.i], slots[f.j]];
     const ids = f.own ? [f.own] : f.ids;
+    const nou = { ids, lvl: MAX_LVL, own: !!f.own, mes: (a.mes || 0) + (b.mes || 0), m: PU.hereta(f.own, [a, b]) }; // el que en sortirà
+    const ambMostra = mostra && ataca(ids); // dos talismans no ataquen: no hi ha res per veure
+    card.classList.toggle('amb-mostra', !!ambMostra);
+    card.classList.toggle('dalt', !!ambMostra);
     const ic = el('div', 'ic');
-    if (mostra) card.classList.add('amb-mostra', 'dalt');
-    else if (f.own) ic.append(iconEl(f.own, 60));
-    else ic.append(iconEl(f.ids[0], 36), iconEl(f.ids[1], 36));
+    if (!ambMostra) ic.append(iconEl(idDe(nou), 66));
     const tx = el('div', 'tx');
     const rar = el('div', 'rar');
-    rar.append(el('span', 'que', f.own ? 'Fusió pròpia' : 'Fusió lliure'), ...menesEl(f.own ? [f.own] : f.ids));
-    tx.append(el('div', 'nom', f.own ? RECEPTES[f.own].name : put(nameOf({ ids: f.ids }).map(tr).join(' + '))), rar);
-    tx.append(el('div', 'desc', f.own ? RECEPTES[f.own].desc : T('Fa el que feien tots dos, un {n} % més fort.', { n: Math.round((JUNTS - 1) * 100) })));
-    const m = PU.hereta(f.own, [a, b]);
-    if (f.own) tx.append(xifresEl(s, f.own, MAX_LVL, m[f.own], { max: 3 }));
-    // El que en sortirà, en acció (dos talismans no ataquen: no hi ha res per veure)
-    const e = mostra && mostraEl(ids, { ids, lvl: MAX_LVL, own: !!f.own, mes: (a.mes || 0) + (b.mes || 0), m }, null);
+    rar.append(el('span', 'que', f.own ? 'Gran fusió' : 'Fusió'), ...menesEl(ids));
+    tx.append(el('div', 'nom', put(nomDe(nou))), rar, el('div', 'desc', put(descDe(nou))));
+    const casa = casaEl(nou);
+    if (casa) tx.append(casa);
+    tx.append(xifresEl(s, nou, { max: 3 }));
+    const e = ambMostra && mostraEl(ids, nou, null);
     cos.append(e || ic, tx);
     if (e && cos.isConnected) e.engega(mostra);
   };
@@ -558,10 +690,17 @@ export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
   });
 }
 
-// El receptari té tres apartats. Les fusions pròpies: les que falten per descobrir ensenyen de què es fan, però no què en surt; tocar-ne
-// una la marca, i els seus dos artefactes surten més sovint (vegeu `possibles` a eixam.js); a sota, els artefactes que encara són
-// tancats. Les reaccions: totes les parelles de menes; tocar una mena n'ensenya les seves i quins artefactes en fan. I les troballes, per raresa.
+// El receptari té tres apartats. Les fusions: a dalt, els trenta-dos artefactes. Sense triar-ne cap, hi ha les setze grans fusions i els artefactes que
+// encara són tancats; en triar-ne un, què fa i què en surt en fondre'l amb cada un dels altres. De les que falten per fer se'n veu l'ombra i de què
+// surten, i prou. Tocar la targeta d'una fusió la marca, i els seus dos artefactes surten més sovint (vegeu `possibles` a eixam.js). Les reaccions:
+// totes les parelles de menes; tocar una mena n'ensenya les seves i quins artefactes en fan. I les troballes, per raresa.
 let apartat = 'fusions';
+const TOTS = Object.keys(ARTEFACTES);
+const seccio = (text, L, quants) => {
+  const t = el('h3', 'seccio', text);
+  if (L) t.append(el('span', null, `${L.filter(quants).length}/${L.length}`));
+  return t;
+};
 // mostra: qui fa les finestretes on es veu en acció cada fusió i cada reacció descoberta (vegeu eixam-joc.js)
 export function receptari({ save, onMarca, onClose, obre = null, mostra = null }) {
   const body = el('div', 'cos llista receptari');
@@ -569,70 +708,127 @@ export function receptari({ save, onMarca, onClose, obre = null, mostra = null }
   const sub = el('p', 'sub');
   const subs = el('div', 'subpestanyes');
   if (obre) apartat = obre;
+  let triat = null; // l'artefacte que es mira, a les fusions,
+  let mirada = null; // i la fusió
   let mena = null; // la que es mira, a les reaccions
   const vives = {}; // les finestretes: es guarden, que en tocar una targeta no tornin a començar
   const viu = (id, fes) => (vives[id] ||= fes());
-  const fusions = () => {
-    for (const id in RECEPTES) {
-      const r = RECEPTES[id];
-      const vista = save.receptes[id] || 0;
-      const pot = PROESA.possible(save, id);
-      const on = save.crida === id;
-      const viva = !!(mostra && vista);
-      const c = el(pot ? 'button' : 'div', `carta eix recepta${viva ? ' amb-mostra' : ''}${vista ? '' : ' oculta'}${on ? ' marcada' : ''}${pot ? '' : ' tancada'}`);
-      if (pot) {
-        c.type = 'button';
-        c.setAttribute('aria-pressed', String(on));
-      }
-      c.dataset.id = id;
-      frame(c, { fill: on ? '#2a2418' : '#201f26', inner: on ? '#c9963a' : vista ? LINIA.fos : LINIA.nou, marc: vista ? 'trena' : on ? 'or' : null, seed: hash(id) });
-      const ic = viva ? viu(id, () => mostraEl([id], { ids: [id], lvl: MAX_LVL, own: true }, null)) : el('div', 'ic');
-      if (!viva) ic.append(iconEl(id, 48));
-      const tx = el('div', 'tx');
-      tx.append(el('div', 'nom', vista ? r.name : 'Per descobrir'));
-      if (vista) {
-        const rar = el('div', 'rar');
-        rar.append(...menesEl([id]));
-        tx.append(rar, el('div', 'desc', r.desc));
-      }
-      const de = el('div', 'conj parts');
-      r.from.forEach((art, i) => {
-        if (i) de.append(el('i', null, '+'));
-        const tancat = !PROESA.obert(save, art);
-        const p = el('span', tancat ? 'tancat' : '');
-        p.append(iconEl(tancat ? 'lock' : art, 20), el('span', null, ARTEFACTES[art].name));
-        de.append(p);
-      });
-      tx.append(de);
-      if (on) tx.append(el('div', 'conj crida', 'Marcada: surt més sovint'));
-      c.append(ic, tx);
-      if (pot) c.addEventListener('click', () => {
-        PROESA.marca(save, id);
-        A.play('tab');
-        onMarca();
-        pinta();
-      });
-      list.append(c);
+  const cartaFusio = (id) => {
+    const gran = !!RECEPTES[id];
+    const a = { ids: gran ? [id] : parts(id), lvl: MAX_LVL, own: gran };
+    const vista = PROESA.feta(save, id);
+    const pot = PROESA.possible(save, id);
+    const on = save.crida === id;
+    const viva = !!(mostra && vista && ataca(a.ids));
+    const c = el(pot ? 'button' : 'div', `carta eix recepta${viva ? ' amb-mostra' : ''}${vista ? '' : ' oculta'}${on ? ' marcada' : ''}${pot ? '' : ' tancada'}`);
+    if (pot) {
+      c.type = 'button';
+      c.setAttribute('aria-pressed', String(on));
     }
-    const falten = PROESA.TANCATS.filter((art) => !PROESA.obert(save, art));
-    if (falten.length) list.append(el('h3', 'seccio', 'Artefactes per obrir'));
-    for (const art of falten) {
-      const a = ARTEFACTES[art];
-      const p = PROESES[PROESA.quiObre(art)];
-      const c = el('div', 'carta eix recepta oculta per-obrir');
-      c.dataset.id = art;
-      frame(c, { fill: '#1b1a20', inner: LINIA.nou, seed: hash(art) });
-      const ic = el('div', 'ic');
-      ic.append(iconEl(art, 44));
-      const tx = el('div', 'tx');
+    c.dataset.id = id;
+    frame(c, { fill: on ? '#2a2418' : '#201f26', inner: on ? '#c9963a' : vista ? LINIA.fos : LINIA.nou, marc: vista ? 'trena' : on ? 'or' : null, seed: hash(id) });
+    const ic = viva ? viu(id, () => mostraEl(a.ids, a, null)) : el('div', 'ic');
+    if (!viva) ic.append(iconEl(id, gran ? 48 : 60));
+    const tx = el('div', 'tx');
+    tx.append(el('div', 'nom', vista ? put(nomDe(a)) : 'Per descobrir'));
+    if (vista) {
       const rar = el('div', 'rar');
-      rar.append(...menesEl([art]));
-      tx.append(el('div', 'nom', a.name));
+      if (triat) rar.append(el('span', 'que', gran ? 'Gran fusió' : 'Fusió'));
+      rar.append(...menesEl(a.ids));
       if (rar.children.length) tx.append(rar);
-      tx.append(el('div', 'desc', a.desc), el('div', 'conj com', T(p.desc, { n: p.n, cops: p.cops })));
-      c.append(ic, tx);
-      list.append(c);
+      tx.append(el('div', 'desc', put(descDe(a))));
     }
+    const de = el('div', 'conj parts');
+    fetaDe(id).forEach((art, i) => {
+      if (i) de.append(el('i', null, '+'));
+      const tancat = !PROESA.obert(save, art);
+      const p = el('span', tancat ? 'tancat' : '');
+      p.append(iconEl(tancat ? 'lock' : art, 20), el('span', null, ARTEFACTES[art].name));
+      de.append(p);
+    });
+    tx.append(de);
+    if (on) tx.append(el('div', 'conj crida', 'Marcada: surt més sovint'));
+    c.append(ic, tx);
+    if (pot) c.addEventListener('click', () => {
+      PROESA.marca(save, id);
+      A.play('tab');
+      onMarca();
+      pinta();
+    });
+    return c;
+  };
+  const cartaArtefacte = (art) => {
+    const a = ARTEFACTES[art];
+    const tancat = !PROESA.obert(save, art);
+    const viva = !!(mostra && !tancat && ataca([art]));
+    const c = el('div', `carta eix recepta${viva ? ' amb-mostra' : ''}${tancat ? ' oculta per-obrir' : ''}`);
+    c.dataset.id = art;
+    frame(c, { fill: tancat ? '#1b1a20' : '#201f26', inner: LINIA.nou, marc: tancat ? null : 'ferro', seed: hash(art) });
+    const ic = viva ? viu(art, () => mostraEl([art], { ids: [art], lvl: MAX_LVL, own: false }, null)) : el('div', 'ic');
+    if (!viva) ic.append(iconEl(art, tancat ? 44 : 54));
+    const tx = el('div', 'tx');
+    const rar = el('div', 'rar');
+    rar.append(...menesEl([art]));
+    tx.append(el('div', 'nom', a.name));
+    if (rar.children.length) tx.append(rar);
+    tx.append(el('div', 'desc', a.desc));
+    if (tancat) {
+      const p = PROESES[PROESA.quiObre(art)];
+      tx.append(el('div', 'conj com', T(p.desc, { n: p.n, cops: p.cops })));
+    }
+    c.append(ic, tx);
+    return c;
+  };
+  const fusions = () => {
+    const row = el('div', 'tria-art');
+    for (const art of TOTS) {
+      const b = el('button', `${triat === art ? 'actiu' : ''}${PROESA.obert(save, art) ? '' : ' tancat'}`);
+      b.type = 'button';
+      b.dataset.art = art;
+      b.style.setProperty('--c', colorFos(art));
+      b.setAttribute('aria-label', tr(ARTEFACTES[art].name));
+      b.setAttribute('aria-pressed', String(triat === art));
+      b.append(iconEl(art, 30));
+      b.addEventListener('click', () => {
+        triat = triat === art ? null : art;
+        mirada = null;
+        A.play('tab');
+        pinta();
+        list.scrollTop = 0;
+      });
+      row.append(b);
+    }
+    list.append(row);
+    if (triat) return void deTriat();
+    const G = Object.keys(RECEPTES);
+    list.append(seccio('Grans fusions', G, (id) => save.receptes[id]), el('p', 'sub', 'Toca’n una per marcar-la: els seus dos artefactes sortiran més sovint.'), ...G.map(cartaFusio));
+    const falten = PROESA.TANCATS.filter((art) => !PROESA.obert(save, art));
+    if (falten.length) list.append(seccio('Artefactes per obrir'), ...falten.map(cartaArtefacte));
+  };
+  // El que surt de fondre el triat amb cada un dels altres. La targeta de dalt es queda a la vista mentre es passen
+  const deTriat = () => {
+    const fixa = el('div', 'fixa');
+    fixa.append(mirada ? cartaFusio(mirada) : cartaArtefacte(triat));
+    const L = TOTS.filter((y) => y !== triat).map((y) => ({ y, id: queSurt(triat, y) })).sort((a, b) => !!RECEPTES[b.id] - !!RECEPTES[a.id]);
+    const g = el('div', 'rajoles');
+    for (const { y, id } of L) {
+      const vista = PROESA.feta(save, id);
+      const gran = !!RECEPTES[id];
+      const b = el('button', `rajola${vista ? '' : ' oculta'}${gran ? ' gran' : ''}${mirada === id ? ' actiu' : ''}${save.crida === id ? ' marcada' : ''}`);
+      b.type = 'button';
+      b.dataset.id = id;
+      b.append(iconEl(id, 52), el('span', null, vista ? put(nomDe({ ids: gran ? [id] : parts(id) })) : ARTEFACTES[y].name));
+      b.addEventListener('click', () => {
+        mirada = mirada === id ? null : id;
+        A.play('tab');
+        fixa.textContent = '';
+        fixa.append(mirada ? cartaFusio(mirada) : cartaArtefacte(triat));
+        for (const o of g.children) o.classList.toggle('actiu', o.dataset.id === mirada);
+        engega(fixa, mostra);
+      });
+      g.append(b);
+    }
+    list.append(fixa, seccio('Es fon amb', L, (o) => PROESA.feta(save, o.id)), g);
   };
   const reaccions = () => {
     // Les set menes: tocar-ne una deixa només les seves
@@ -702,12 +898,45 @@ export function receptari({ save, onMarca, onClose, obre = null, mostra = null }
       for (const id of L) list.append(cartaTroballa(id, save.trob[id] ? 1 : 0));
     });
   };
+  // Les ultis: les que ja s'han triat alguna vegada, en acció; de les tancades, què cal fer per obrir-les
+  const ultis = () => {
+    for (const id of Object.keys(ULTIS).sort((a, b) => !save.ultis[a] - !save.ultis[b])) {
+      const d = ULTIS[id];
+      const tancat = !PROESA.obert(save, id);
+      const viva = !!(mostra && save.ultis[id]);
+      const c = el('div', `carta eix ulti recepta${viva ? ' amb-mostra' : ''}${tancat ? ' oculta per-obrir' : save.ultis[id] ? '' : ' per-provar'}`);
+      c.dataset.id = id;
+      c.style.setProperty('--c', colorDe(id));
+      frame(c, { fill: tancat ? '#1b1a20' : '#221d27', inner: save.ultis[id] ? colorDe(id) : LINIA.nou, marc: save.ultis[id] ? 'or' : tancat ? null : 'ferro', seed: hash(id) });
+      const ic = el('div', 'ic');
+      ic.append(iconEl(d.icon, 54));
+      const tx = el('div', 'tx');
+      tx.append(el('div', 'nom', d.name));
+      if (d.mena) {
+        const rar = el('div', 'rar');
+        rar.append(menaEl(d.mena));
+        tx.append(rar);
+      }
+      tx.append(el('div', 'desc', d.desc));
+      if (tancat) {
+        const q = PROESA.quiObre(id);
+        const p = PROESES[q];
+        tx.append(el('div', 'conj com', put(`${T(p.desc, { n: num(p.n) })} ·\u00a0${num(Math.min(p.n, PROESA.quant(save, q)))}/${num(p.n)}`)));
+      }
+      const peu = el('div', 'dins');
+      peu.append(ic, tx);
+      if (viva) c.append(viu(id, () => mostraUlti({ id, lvl: 1 })));
+      c.append(peu);
+      list.append(c);
+    }
+  };
   const pinta = () => {
-    const F = [PROESA.descobertes(save), Object.keys(RECEPTES).length];
+    const U = [PROESA.triades(save), Object.keys(ULTIS).length];
+    const F = [PROESA.parelles(save), PROESA.PARELLES];
     const R = [PROESA.vistes(save), Object.keys(REACCIONS).length];
     const O = [PROESA.trobades(save), TROB_IDS.length];
     subs.textContent = '';
-    for (const [k, label, n] of [['fusions', 'Fusions', F], ['reaccions', 'Reaccions', R], ['troballes', 'Troballes', O]]) {
+    for (const [k, label, n] of [['fusions', 'Fusions', F], ['reaccions', 'Reaccions', R], ['troballes', 'Troballes', O], ['ultis', 'Ultis', U]]) {
       const b = el('button', `sub${apartat === k ? ' actiu' : ''}`);
       b.type = 'button';
       b.dataset.sub = k;
@@ -722,12 +951,15 @@ export function receptari({ save, onMarca, onClose, obre = null, mostra = null }
       subs.append(b);
     }
     sub.textContent = tr({
-      fusions: 'Toca’n una per marcar-la: els seus dos artefactes sortiran més sovint.',
+      fusions: 'Tria un artefacte per veure què en surt en fondre’l amb cada un dels altres.',
       reaccions: 'El primer cop marca l’enemic. Si després el toca un atac d’una altra mena, tots dos reaccionen.',
       troballes: 'Surten dels cofres del camp i es queden tot el viatge. Si en trobes una de repetida, suma.',
+      ultis: 'El primer enemic fort de cada mapa en deixa una per triar.',
     }[apartat]);
+    const on = list.scrollTop;
     list.textContent = '';
-    ({ fusions, reaccions, troballes })[apartat]();
+    ({ fusions, reaccions, troballes, ultis })[apartat]();
+    list.scrollTop = on;
     if (list.isConnected) engega(list, mostra);
   };
   pinta();
@@ -796,26 +1028,27 @@ export function llista({ s, onClose, mostra = null }) {
   const mal = quiPica(s, 8);
   if (mal) list.append(mal);
   for (const a of slots) {
-    for (const id of a.ids) {
-      const viva = mostra && ataca([id]);
-      const c = el('div', `carta eix${viva ? ' amb-mostra' : ''}`);
-      frame(c, { fill: '#201f26', inner: a.own || a.ids.length > 1 ? LINIA.fos : LINIA.nou, marc: a.own || a.ids.length > 1 ? 'trena' : MARC[a.lvl], seed: hash(id) });
-      const ic = viva ? mostraEl([id], { ids: [id], lvl: a.lvl, own: a.own, mes: a.mes || 0, m: a.m || {} }, null) : el('div', 'ic');
-      if (!viva) ic.append(iconEl(id, 42));
-      const tx = el('div', 'tx');
-      const d = ARTEFACTES[id] || RECEPTES[id];
-      const rar = el('div', 'rar');
-      rar.append(el('span', 'que', nivellEl(a)));
-      if (ambPunts(a)) rar.append(punts(a.lvl));
-      else if (fos(a)) rar.append(el('span', null, a.own ? 'Fusió pròpia' : 'Fusió lliure'));
-      rar.append(...menesEl([id]));
-      tx.append(el('div', 'nom', d.name), rar);
-      tx.append(el('div', 'desc', d.desc), xifresEl(s, id, a.lvl, a.m && a.m[id], { max: 6, junts: a.ids.length > 1 }));
-      const p = !a.own && a.ids.length === 1 && parella(slots, id);
-      if (p) tx.append(p);
-      c.append(ic, tx);
-      list.append(c);
-    }
+    const id = idDe(a);
+    const viva = mostra && ataca(a.ids);
+    const c = el('div', `carta eix${viva ? ' amb-mostra' : ''}`);
+    c.dataset.id = id;
+    frame(c, { fill: '#201f26', inner: fos(a) ? LINIA.fos : LINIA.nou, marc: fos(a) ? 'trena' : MARC[a.lvl], seed: hash(id) });
+    const ic = viva ? mostraEl(a.ids, { ids: a.ids, lvl: a.lvl, own: a.own, mes: a.mes || 0, m: a.m || {} }, null) : el('div', 'ic');
+    if (!viva) ic.append(iconEl(id, a.ids.length > 1 ? 52 : 42));
+    const tx = el('div', 'tx');
+    const rar = el('div', 'rar');
+    rar.append(el('span', 'que', nivellEl(a)));
+    if (ambPunts(a)) rar.append(punts(a.lvl));
+    else if (fos(a)) rar.append(el('span', null, a.own ? 'Gran fusió' : 'Fusió'));
+    rar.append(...menesEl(a.ids));
+    tx.append(el('div', 'nom', put(nomDe(a))), rar, el('div', 'desc', put(descDe(a))));
+    const casa = casaEl(a);
+    if (casa) tx.append(casa);
+    tx.append(xifresEl(s, a, { max: a.ids.length > 1 ? 4 : 6 }));
+    const p = !fos(a) && parella(slots, a.ids[0]);
+    if (p) tx.append(p);
+    c.append(ic, tx);
+    list.append(c);
   }
   if (tro && tro.total) {
     const t = el('h3', 'seccio', 'Troballes');

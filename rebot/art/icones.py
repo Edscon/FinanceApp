@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""icones.py — ajunta les icones (sortida/fin/ic_*.png) en dos fulls: el de la pantalla d'inici, que ha d'arribar de seguida, i el de la resta.
+"""icones.py — ajunta les icones (sortida/fin/ic_*.png) en tres fulls: el de la pantalla d'inici, que ha d'arribar de seguida, el de la resta, i el
+dels motius que s'afegeixen a la icona d'un artefacte quan es fon amb un altre (fig_fosos.py).
 
 Cada icona es retalla pel seu dibuix, es centra i omple una casella de la mateixa mida; la resplendor es fon abans d'arribar a la
-vora. Desa web/assets/art/icones_inici.webp i icones.webp, i web/js/taula-icones.js, que diu a quina casella és cada una.
+vora. Els motius, en canvi, es retallen tots pel mateix quadrat, que el lloc on van és part del dibuix.
+Desa web/assets/art/icones_inici.webp, icones.webp i icones_fos.webp, i web/js/taula-icones.js, que diu a quina casella és cada una.
 
   python3 -I art/icones.py
 """
@@ -34,9 +36,14 @@ tr_clau tr_ploma tr_abrulls tr_corn tr_cinyell tr_mirall
 tr_petard tr_neu tr_ampolla tr_bolet tr_navalla tr_capsa
 tr_doblefons tr_dalla tr_bocilluna
 portal mp_cementiri mp_panta mp_farga mp_far
-ofrena crida idol esclat temps furia'''.split()
+ofrena crida idol esclat temps furia
+ulti u_mitjanit u_correfoc u_gelada u_estels u_corbs u_esbarzer u_arrel u_mans u_passes'''.split()
 RESTA = [n for n in RESTA if n not in INICI]
-FULLS = {'icones_inici': INICI, 'icones': RESTA}
+# Els motius de les fusions: el que queda darrere de l'arma (mb_) i el que li passa pel davant (mf_)
+MOTIUS = [f'm{c}_{n}' for n in '''espurna baldufa polvora tro martell escut tall oli fona cometa ganivet fantasma rusc oliba encenser carambell
+molla guant espines cor bena pedra bossa pic esquitx ratxa emboscada botes mussol trevol rellotge'''.split() for c in 'bf']
+QUADRAT = 28  # el costat, en unitats de la maqueta, del quadrat dels motius, amb l'origen al mig
+FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_fos': MOTIUS}
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 
@@ -46,6 +53,8 @@ def dibuix(nom):
 
 def marc(nom):
     """Quadrat, en unitats de la maqueta, que envolta el dibuix sense comptar la resplendor."""
+    if nom in MOTIUS:
+        return (-QUADRAT / 2, -QUADRAT / 2, QUADRAT)
     im, m = dibuix(nom), json.load(open(os.path.join(FIN, f'ic_{nom}.meta.json')))
     x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 110 else 0).getbbox()
     c = max(x1 - x0, y1 - y0) / PLE
@@ -78,7 +87,7 @@ def main():
         full.save(desti, quality=77, alpha_quality=84, method=6)
         print(f'{nom}: {len(llista)} icones, {full.width}×{full.height}, {os.path.getsize(desti) / 1e3:.0f} kB')
     with open(TAULA, 'w', encoding='utf8') as f:
-        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en dos fulls (assets/art), en caselles quadrades i per aquest ordre. El primer és el de la pantalla d’inici.\n')
+        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en tres fulls (assets/art), en caselles quadrades i per aquest ordre: la pantalla d’inici, la resta i els motius de les fusions.\n')
         f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(FULLS)};\n')
 
 

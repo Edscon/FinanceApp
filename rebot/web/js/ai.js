@@ -269,7 +269,7 @@ function rebound(e, s, api, hw, dmg, max2 = 120) {
 
 // Recorre les dues franges de l'envestida amb rebot
 function dash2(e, s, api) {
-  const [z1, z2] = e.intent.zones;
+  const [, z2] = e.intent.zones;
   const x0 = e.x;
   const y0 = e.y;
   const fit = (v, max) => clamp(v, e.r + 1, max - e.r - 1);

@@ -72,6 +72,9 @@ LLOCS = {f'lloc_{n}': e for n, e in dict(altar=.95, altar_buit=.95, gran=1, gran
 FAR = dict(far_lent=.8, far_lent_viva=.8, far_con=1.05, far_ma=.62)
 # Els minicaps de L'Eixam (fig_gegant.py, fig_cucafera.py, fig_drac.py). El cap i el coll de la Cucafera van a part, perquè mossega lluny
 MINICAPS = {f'{b}{v}': e for b, e in dict(gegant=1, cucafera=1.2, drac=.98).items() for v in ('', '_a', '_ferit', '_ferit_a')} | dict(cucafera_cap=1.2, cucafera_mos=1.2, cucafera_coll=1.2)
+# El que surt al camp quan es llança una ulti (fig_ulti.py), i l'anell del botó
+ULTI = dict(diable=.84, diable_b=.84, corb=.8, corb_b=.8, corb_c=.8, u_toc=1.15, u_estel=.9, u_esbarzer1=.95, u_esbarzer2=.95, u_esbarzer3=.95,
+            u_ma=1.15, u_gel1=1.1, u_gel2=1.1, u_petjada=1.15, u_medalla=.85, u_anell=.93)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
 
 
@@ -91,6 +94,7 @@ GRUPS = [
     ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
     ('fin', 6, {**NIT, **PANTA, **FARGA, **LLOCS}),
     ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS}),
+    ('fin', 5.5, ULTI),
     ('fin', 5, peces('far_terra')),
     ('gran', 17, HEROIS),
     ('fin', 5, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
@@ -114,6 +118,7 @@ FULLS = [
     ('comu', '''armadura fanal gerra foguera cofre_* lloc_* mercader
         garsa garsa_a oliba oliba_a monjo monjo_a llot llot_a bomba bomba_a orbe carta foc? focblau? toll_cera teranyina terra_manta roca roca_panta bota
         terra_cera terra_fulles terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros nit_estelles nit_runes columna runa'''),
+    ('ulti', 'diable* corb* u_*'),  # es baixa de fons: la primera ulti no surt fins al primer enemic fort
     ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* campana* nit_* portal_cementiri roca_vetlla
         terra_tardor terra_cercle terra_palla'''),
     ('panta', 'gripau* cucafera* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),

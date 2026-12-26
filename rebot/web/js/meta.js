@@ -7,7 +7,7 @@ import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
 import * as PROESA from './proeses.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
-import { NITS, RUTA, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
+import { RUTA, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 // sub: què fa a l'Eixam, si també hi compta (vegeu alEixam a herois.js)
@@ -35,9 +35,9 @@ export function newSave() {
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vençut un cap; noves: per ensenyar);
-  // receptes: fusions descobertes i quantes vegades s'ha fet cada una; reaccions i trob: el mateix, amb les de les menes i amb les troballes dels cofres; crida: la recepta marcada (vegeu proeses.js)
+  // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, reaccions: {}, trob: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells

@@ -41,6 +41,16 @@ const GUIONS = {
   cacera: { gent: 6, ample: 122 },
   carnisser: { gent: 6, ample: 122 },
 };
+// Les ultis es miren de més lluny i amb una colla al voltant; cada quant es torna a llançar, en segons
+const ULTI = { ample: 206, gent: 13, a: 'volta', camina: 0.9, quiet: 2.2, cada: 2.1 };
+const ULTIS = {
+  mitjanit: { cada: 1.4 },
+  estels: { gent: 15 },
+  corbs: { cada: 1.2 },
+  arrel: { ample: 230, gent: 15 },
+  mans: { gent: 15 },
+  passes: { camina: 3.2, quiet: 0.2, cada: 1.4 },
+};
 const guioDe = (ids) => {
   const L = ids.map((id) => ({ ...DE_SERIE, ...(GUIONS[id] || {}) }));
   if (L.length === 1) return L[0];
@@ -55,13 +65,14 @@ export const perReaccio = (id) => ({ ids: REACCIONS[id].de.map((m) => DE_MENA[m]
 // Els talismans no ataquen: no tenen mostra
 export const enTe = (ids) => ids.some((id) => !ARTEFACTES[id] || !ARTEFACTES[id].tal);
 
-// nit, hero i power: els de la partida. a: el que ja se'n porta (si se'n porta); o: la targeta. alt: quantes vegades és més alta que ampla la finestreta
-export function crea({ nit, hero, power, seed, alt = 1.3, a = null, o = null }) {
-  const ids = a ? a.ids : [o.id];
-  const g = guioDe(ids);
+// nit, hero i power: els de la partida. a: el que ja se'n porta (si se'n porta); o: la targeta; o bé ulti: { id, lvl }. alt: quantes vegades és més alta que
+// ampla la finestreta
+export function crea({ nit, hero, power, seed, alt = 1.3, a = null, o = null, ulti = null }) {
+  const g = ulti ? { ...ULTI, ...(ULTIS[ulti.id] || {}) } : guioDe(a ? a.ids : [o.id]);
   const w = (g.ample / 2) * Math.max(1, 0.78 / alt); // en una d'ampla mana l'alçada: que hi càpiga igualment tot l'atac
   const s = X.creaMostra({ nit, hero, power, seed, a, o, toquen: !!g.toquen, view: [w, w * alt] });
-  const M = { s, g, w, h: w * alt, t: 0, an: hashA(seed), falten: 0, colla: 0 };
+  const M = { s, g, w, h: w * alt, t: 0, an: hashA(seed), falten: 0, colla: 0, ulti: ulti ? 0.5 : 0 };
+  if (ulti) X.donaUlti(s, ulti.id, ulti.lvl);
   // Per començar ja n'hi ha a la vora: la primera estona és la que més es mira
   for (let i = 0; i < g.gent; i++) entra(M, 0.5 + 0.5 * ((i * 0.37) % 1));
   return M;
@@ -78,7 +89,8 @@ function entra(M, k = 1) {
   const an = M.an + (s.rnd() - 0.5) * 0.7;
   const x = Math.cos(an) * (M.w + 9) * k;
   const y = Math.sin(an) * (M.h + 7) * k + 4;
-  X.entraMostra(s, NITS[s.nit].primers, h.x + x, h.y + y);
+  // Una ulti treu una part de la vida de cadascú: amb la vida de debò, cauen quan toca i els números són els de sempre
+  X.entraMostra(s, NITS[s.nit].primers, h.x + x, h.y + y, ...(g.cada ? [52] : []));
 }
 
 // Un pas: l'heroi va i ve, i s'atura perquè la fuetada surti; els que falten van entrant
@@ -90,7 +102,10 @@ export function pas(M, dt) {
   const camina = M.t - n * T < g.camina;
   // Cap a un costat i cap a l'altre, i sempre una mica torçat: que no sembli un rellotge
   const an = (n & 1 ? Math.PI : 0) + [0.35, -0.3, -0.55, 0.5][n & 3];
-  X.pasMostra(s, camina ? { x: Math.cos(an) * 0.5, y: Math.sin(an) * 0.5 } : { x: 0, y: 0 }, dt);
+  // La ulti surt de seguida i, quan s'acaba, al cap d'una estona hi torna
+  const llanca = M.ulti > 0 && !s.ulti.ara && (M.ulti -= dt) <= 0;
+  if (llanca) M.ulti = g.cada;
+  X.pasMostra(s, { x: camina ? Math.cos(an) * 0.5 : 0, y: camina ? Math.sin(an) * 0.5 : 0, ulti: llanca }, dt);
   const h = s.hero;
   for (const e of s.foes) {
     // Els que s'han quedat enrere tornen a entrar per davant
@@ -99,7 +114,7 @@ export function pas(M, dt) {
   if (s.foes.length < g.gent) {
     if ((M.falten -= dt) <= 0) {
       entra(M);
-      M.falten = 0.22;
+      M.falten = g.cada ? 0.12 : 0.22;
     }
   }
 }

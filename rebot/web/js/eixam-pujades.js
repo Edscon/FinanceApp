@@ -4,8 +4,9 @@
 // El nivell d'un artefacte no té sostre. Fins al 3 (a.lvl) en canvia la forma, que és la de les taules `q` i `st` d'eixam-dades.js; a.mes són els
 // nivells que té de més. A part, amb les targetes li milloren uns quants números: a.m[id][k] és tot el que li han millorat fins ara.
 // La raresa de la targeta (les mateixes quatre que les troballes) diu quants números milloren i quant.
-import { ARTEFACTES, RECEPTES, JUNTS } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES } from './eixam-dades.js';
 import { RARESES } from './eixam-troballes.js';
+import { efecte, pica, PRESSA } from './eixam-fosos.js';
 
 // pes: com surten de sovint les rareses. n: quants números milloren amb cada una, i k: per quant es multiplica el pas de cada número.
 // rodo: cada quants nivells hi ha, com a mínim, una targeta poc comuna i una de rara. toc: el que pica de més un artefacte, només de tocar, per
@@ -182,16 +183,22 @@ export function hereta(own, L) {
 
 const ORDRE = ['n', 'dmg', 'touch', 'cd', 'salts', 'pierce', 'r', 'ample', 'T', 'stun', 'gel', 'fred'];
 const AMPLE = { r: 1, ample: 1 };
-// Els números d'un artefacte tal com són ara a la partida, amb la força de l'heroi i els talismans que porta: { k: valor }. junts: si és un de fos
-export function numeros(s, id, lvl, m, junts) {
+// Els números d'un artefacte tal com són ara a la partida, amb la força de l'heroi i els talismans que porta: { k: valor }. ids: els de l'artefacte fos on és, si ho és;
+// allà no pica el mateix: el que hi posa la forma va més fort i més de pressa, i l'altre té les xifres del seu efecte
+export function numeros(s, id, lvl, m, ids = [id]) {
   const d = defOf(id);
-  const q = taula(id, lvl, m);
+  let q = taula(id, lvl, m);
+  const fos = ids.length > 1 && !d.tal;
+  const forma = fos && ids[0] === id;
+  if (fos && !forma) q = efecte(id, q);
+  const f = forma ? pica(ids) : 1;
+  const p = forma && !defOf(ids[1]).tal ? PRESSA[id] || 1 : 1;
   const out = {};
   if (q) {
     for (const k of ORDRE) {
       const v = al(q[k], lvl);
       if (v === undefined) continue;
-      out[k] = k === 'dmg' ? v * s.power * s.st.dmg * (junts ? JUNTS : 1) : k === 'cd' ? v / s.st.cad : AMPLE[k] ? v * s.st.area : v;
+      out[k] = k === 'dmg' ? v * f * s.power * s.st.dmg : k === 'cd' ? v / (s.st.cad * p) : AMPLE[k] ? v * s.st.area : v;
     }
   }
   for (const k in d.st) out[`+${k}`] = canvia(id, k, lvl, m);
@@ -200,14 +207,13 @@ export function numeros(s, id, lvl, m, junts) {
 // Què canvia amb una targeta: [{ id, k, abans, ara }]. a: l'artefacte que ja es porta, si és el cas; si no, es compara amb el mateix a nivell 1
 export function canvis(s, a, o) {
   const out = [];
-  const junts = a && a.ids.length > 1;
   for (const id of a ? a.ids : [o.id]) {
     const m0 = a && a.m && a.m[id];
     const m1 = { ...m0 };
     const d = o.m && o.m[id];
     for (const k in d) m1[k] = (m1[k] || 0) + d[k];
-    const A = numeros(s, id, a ? a.lvl : 1, m0, junts);
-    const B = numeros(s, id, o.lvl, m1, junts);
+    const A = numeros(s, id, a ? a.lvl : 1, m0, a ? a.ids : [id]);
+    const B = numeros(s, id, o.lvl, m1, a ? a.ids : [id]);
     for (const k in B) if (Math.abs(A[k] - B[k]) > 1e-6) out.push({ id, k, abans: A[k], ara: B[k] });
   }
   return out;

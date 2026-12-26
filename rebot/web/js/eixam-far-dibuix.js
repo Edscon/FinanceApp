@@ -6,7 +6,6 @@
 import { PAL, INK, drawSprite, peca, postura, withAlpha } from './art.js';
 import { noise1 } from './ink.js';
 import { imatge } from './imatges.js';
-import { icon } from './icons.js';
 import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
 import { FOES, NITS, FAR } from './eixam-dades.js';
@@ -19,7 +18,6 @@ import * as PZ from './pinzell.js';
 const TAU = Math.PI * 2;
 const RND = Math.random;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const hyp = (x, y) => Math.sqrt(x * x + y * y);
 const suau = (k) => k * k * (3 - 2 * k);
 const FOC = '#ffb35a';
 const FRED = '#a9c4ff'; // el color del que fa l'Apagallums amb els fanals

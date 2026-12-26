@@ -9,7 +9,7 @@ import { pintaMarc } from './marcs.js';
 import { icon } from './icons.js';
 import { halo } from './ink.js';
 import { INK, PAL, withAlpha } from './art.js';
-import { T, tr } from './i18n.js';
+import { tr } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 import * as PZ from './pinzell.js';

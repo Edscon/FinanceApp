@@ -203,7 +203,7 @@ export function far({ hurt, spawn, pick }) {
     } else if (next === 'ombres') {
       const q = FAR.ombres;
       for (let i = 0; i < q.n; i++) s.marks.push({ x: h.x, y: h.y, r: q.r, t: -0.2 - i * q.cada, T: q.T, dmg: 1, k: 'ma', segueix: 0.04 });
-      Object.assign(e, { st: null, did: s.t + 0.3, wait: q.n * q.cada * R });
+      Object.assign(e, { st: null, did: s.t + 0.3, wait: q.n * q.cada * R * (1 - FAR.alhora[f]) });
     } else if (next === 'marea') {
       const q = FAR.marea;
       let g = s.rnd() * TAU;
@@ -211,7 +211,7 @@ export function far({ hurt, spawn, pick }) {
         s.waves.push({ k: 'marea', x: 0, y: 0, r: FAR.r + 10 + i * q.cada, v: q.v, min: FAR.mig + 4, max: 1e9, gap: g, w: q.buit, dmg: 1 });
         g += (s.rnd() < 0.5 ? -1 : 1) * (0.5 + 0.4 * s.rnd());
       }
-      Object.assign(e, { st: null, did: s.t + 0.3, wait: (1.6 + q.n[f] * 0.9) * R });
+      Object.assign(e, { st: null, did: s.t + 0.3, wait: (1.6 + q.n[f] * 0.9) * R * (1 - FAR.alhora[f]) });
     } else {
       const espera = { corona: 0.75, gira: 0.8, carrega: FAR.carrega.T, totfosc: FAR.totfosc }[next];
       Object.assign(e, { st: 'avis', wait: espera });

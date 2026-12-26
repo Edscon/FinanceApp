@@ -128,6 +128,13 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cau&mode=eixam&nit=panta&seed=6&hp=30&herois=tots&primera=no&fet=no&mercat=no&indret=no&deixa=no&arts=orbes:3,tall:2&fanals=4&cap=si" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cau&mode=eixam&nit=farga&seed=8&hp=30&herois=tots&primera=no&fet=no&mercat=no&indret=no&deixa=no&arts=orbes:3,tall:2&fanals=4&cap=si&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cau&mode=eixam&nit=far&seed=8&hp=30&herois=tots&primera=no&fet=no&mercat=no&arts=orbes:3,tall:2" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=ulti&mode=eixam&seed=3&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=tall:2,orbes:2&temps=100&ulti=cau" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=ulti&mode=eixam&seed=4&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=tall:2,orbes:2&temps=100&ulti=cau&nit=panta&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=ulti&mode=eixam&seed=5&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=tall:2,orbes:2&temps=100&ulti=cau&nit=farga&idioma=en&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=ultis&reaccions=tots&mode=eixam&seed=6&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=orbes:3,tall:2&temps=225&fanals=3&nivell=18&oberts=tots" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=ultis&reaccions=tots&mode=eixam&nit=farga&seed=7&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=orbes:3,tall:2&temps=225&fanals=3&nivell=18&oberts=tots&calma=1&daltonic=1" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=ultis&reaccions=tots&mode=eixam&nit=panta&seed=8&herois=tots&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=orbes:3,tall:2&fanals=4&cap=si&oberts=tots" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&viatge=1&receptes=6&fusions=40" 360 760 1
 const fs = require('fs');
 const path = require('path');
 const must = (ok, msg) => {
@@ -242,6 +249,8 @@ module.exports = async (page, shot) => {
     await shot(nom);
     await R(() => { const h = window.rebot.EIXAM.estat().s.hero; [h.hp, h.maxHp] = window.cors; });
   };
+  // Un pilot que no es mou i que no cau mai
+  await R(() => { window.quiet = (s) => { if (s.hero.hp < 10) [s.hero.hp, s.hero.maxHp] = [15, 18]; return { x: 0, y: 0 }; }; });
   // L'heroi s'està al costat d'un fanal, i no se'n mou
   const alFanal = (i) => R((i) => { const E = window.rebot.EIXAM.estat(); const { s } = E; [s.hero.x, s.hero.y] = [s.lamps[i].x * 0.9, s.lamps[i].y * 0.9]; E.pilot = () => ({ x: 0, y: 0 }); }, i);
   // Fins a l'última fosca, amb tres fanals ja encesos: el que falta l'acaba
@@ -341,6 +350,34 @@ module.exports = async (page, shot) => {
     const fetes = q.get('receptes') === 'tots' ? 16 : +q.get('receptes');
     must(tot === 16 && amagades === 16 - fetes, `${tot} fusions, ${amagades} per descobrir`);
     must(!(await cap()).length, `al receptari hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+    // En triar un artefacte: què en surt amb cada un dels altres trenta-un, i les que ja s'han fet diuen què fan
+    must((await page.locator('.tria-art [data-art]').count()) === 32, 'no hi són els trenta-dos artefactes');
+    await page.click('.tria-art [data-art=orbes]');
+    await page.waitForTimeout(300);
+    must((await page.locator('.rajola').count()) === 31 && (await page.locator('.fixa .recepta').count()) === 1, 'no surten les trenta-una parelles');
+    const fos = await page.locator('.rajola:not(.oculta)').evaluateAll((L) => L.map((e) => e.dataset.id));
+    must(fos.length === (await R(async (base) => { const P = await import(`${base}js/proeses.js`); const F = await import(`${base}js/eixam-fosos.js`); const D = await import(`${base}js/eixam-dades.js`); return Object.keys(D.ARTEFACTES).filter((y) => y !== 'orbes' && P.feta(window.rebot.save, F.queSurt('orbes', y))).length; }, base)), `diu que s’han fet ${fos}`);
+    await page.locator('.rajola').nth(fos.length ? 0 : 5).click();
+    await page.waitForTimeout(300);
+    const parella = await page.locator('.fixa .recepta').getAttribute('data-id');
+    must(parella && parella !== 'orbes' && (await page.locator('.rajola.actiu').getAttribute('data-id')) === parella, 'tocar una parella no l’ensenya');
+    await alLloc('triant un artefacte');
+    await traduit('triant un artefacte');
+    await shot(idioma ? `eixam-receptari-${idioma}-parelles.jpg` : q.get('fusions') ? '435-eixam-receptari-parelles.jpg' : 'eixam-receptari-parelles.jpg');
+    await page.click('.tria-art [data-art=orbes]');
+    await page.waitForTimeout(300);
+    must((await page.locator('.recepta[data-id]:not(.per-obrir)').count()) === 16, 'en deixar-lo, no tornen les grans fusions');
+    // Les ultis: les nou, i de les tancades, com s'obren
+    await page.click('.sub[data-sub=ultis]');
+    await page.waitForTimeout(400);
+    const U = await page.locator('.receptari .carta.ulti').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('per-obrir'), e.innerText]));
+    const tancades = await R(async (base) => { const P = await import(`${base}js/proeses.js`); const L = await import(`${base}js/eixam-ulti.js`); return L.ULTIS_TANCADES.filter((id) => !P.obert(window.rebot.save, id)).length; }, base);
+    must(U.length === 9 && U.filter((u) => u[1]).length === tancades && U.every((u) => !u[1] || /\d/.test(u[2])), `les ultis: ${JSON.stringify(U.map((u) => u.slice(0, 2)))}`);
+    await alLloc('ultis');
+    await traduit('ultis');
+    await shot(idioma ? `eixam-receptari-${idioma}-ultis.jpg` : 'eixam-receptari-ultis.jpg');
+    await page.click('.sub[data-sub=fusions]');
+    await page.waitForTimeout(300);
     const id = await page.locator('button.recepta[data-id]').nth(1).getAttribute('data-id');
     await page.click(`.recepta[data-id=${id}]`);
     await page.waitForTimeout(300);
@@ -1562,6 +1599,168 @@ module.exports = async (page, shot) => {
     await fins(1.5);
     must((await mira('E.cossos.length')) === 0, 'el cap no acaba de caure');
     if (nit !== 'far') must(await obert(), 'la tria del nivell no surt després');
+    return;
+  }
+  if (what === 'ulti') {
+    // La ulti, de cap a peus: el medalló a terra, la tria de tres, el botó, com es carrega, i com es canvia a la pausa sense tocar ni la càrrega ni el temps
+    const quin = q.get('idioma') || '';
+    const nom = (n, k) => (quin ? `eixam-ulti-${quin}-${k}.jpg` : `${n}-eixam-ulti-${k}.jpg`);
+    const passos = (n) => R((n) => window.rebot.steps(n), n);
+    const quiet = () => R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = window.quiet; E.s.need = 1e9; });
+    // On és el botó, en píxels de la pàgina
+    const boto = () => R(async (base) => {
+      const U = await import(`${base}js/eixam-ulti-dibuix.js`);
+      const E = window.rebot.EIXAM.estat();
+      const b = U.lloc(E);
+      const r = E.v.cv.getBoundingClientRect();
+      return { hi: U.hiHaBoto(E), x: r.left + b.x / E.v.dpr, y: r.top + b.y / E.v.dpr, r: b.r / E.v.dpr, W: r.right, H: r.bottom };
+    }, base);
+    await quiet();
+    await passos(30);
+    await sensAvisos();
+    must((await mira("E.s.picks.filter((p) => p.k === 'ulti').length")) === 1 && !(await boto()).hi, 'el medalló no hi és, o ja hi ha botó');
+    await foto(nom(420, 'medallo'));
+    // S'hi arriba caminant, i se'n trien tres
+    await R(() => { window.rebot.EIXAM.estat().pilot = () => ({ x: 1, y: 0 }); });
+    must(!(await fins(4)) && (await page.locator('.vel.on .eixam-ulti').count()), 'en trepitjar el medalló no surt la tria');
+    await quiet();
+    await page.waitForTimeout(700);
+    must((await page.locator('.eixam-ulti .carta.ulti').count()) === 3, 'no n’hi ha tres');
+    await traduit('tria');
+    await alLloc('tria');
+    const viu = () => page.locator('.eixam-ulti .mostra canvas').evaluateAll((L) => L.map((cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let t = 0; for (let i = 0; i < d.length; i += 52) t = (t * 31 + d[i]) % 1000003; return t; }));
+    const passaMostres = (s) => R((n) => { for (let i = 0; i < n; i++) window.rebot.EIXAM.avancaMostres(1 / 30); }, Math.round(s * 30));
+    await passaMostres(1.2);
+    const a = await viu();
+    await passaMostres(0.5);
+    const b = await viu();
+    must(a.length === 3 && a.every((k, i) => k && k !== b[i]), `les finestretes no es mouen: ${JSON.stringify([a, b])}`);
+    await shot(nom(421, 'tria'));
+    const vidres = await R(() => window.rebot.save.vidres);
+    const id = await page.locator('.eixam-ulti .carta.ulti').nth(1).getAttribute('data-id');
+    await page.locator('.eixam-ulti .carta.ulti').nth(1).click();
+    await page.waitForTimeout(400);
+    must((await mira('[E.s.ulti.id, E.s.ulti.c, E.s.ulti.te.length].join()')) === `${id},1,1` && !(await obert()), 'no s’ha quedat la que s’ha triat, posada i plena');
+    must((await R((id) => window.rebot.save.ultis[id], id)) === 1 && (await R(() => window.rebot.save.vidres)) === vidres + 5, 'la primera vegada no dona vidres');
+    // El botó: hi és sencer, amb un text que ho diu. Tocar-lo la llança
+    await passos(70);
+    const B = await boto();
+    must(B.hi && B.x + B.r < B.W && B.y + B.r < B.H && B.r > 20, `el botó no hi cap: ${JSON.stringify(B)}`);
+    must(await mira("!!E.pista && !E.save.pistes.ulti"), `no diu com es llança: ${JSON.stringify(await mira('E.pista'))}`);
+    await traduit('botó');
+    await sensAvisos();
+    await foto(nom(422, 'boto'));
+    await R(async (base) => { // gent al voltant, que hi hagi a qui tocar
+      const X = await import(`${base}js/eixam.js`);
+      const { s } = window.rebot.EIXAM.estat();
+      for (let i = 0; i < 40; i++) X.entraMostra(s, ['rata', 'calavera'][i % 2], s.hero.x + Math.cos(i * 2.4) * (40 + i), s.hero.y + Math.sin(i * 2.4) * (40 + i));
+    }, base);
+    const morts = await mira('E.s.kills');
+    await page.mouse.click(B.x, B.y);
+    await passos(3);
+    must((await mira('E.s.ulti.ara && E.s.ulti.ara.id')) === id && (await mira('E.s.ulti.c')) < 0.01, 'tocar el botó no la llança');
+    await passos(14);
+    await foto(nom(423, 'llanca'));
+    const acaba = async () => must(await fins(14, '!E.s.ulti.ara'), `no s’acaba: ${JSON.stringify(await mira('[E.s.phase, E.s.hero.hp, E.s.ulti.ara && E.s.ulti.ara.t, document.querySelector(".vel.on") && document.querySelector(".vel.on").innerText.slice(0, 90)]'))}`);
+    await acaba();
+    must((await mira('E.s.kills')) > morts + 3 && (await R(() => window.rebot.save.pistes.ulti)) === 1, 'no s’ha endut ningú, o encara diu com es llança');
+    // A mig carregar, el botó diu que no
+    await page.mouse.click(B.x, B.y);
+    await passos(3);
+    must(!(await mira('E.s.ulti.ara')) && (await mira('E.s.ulti.n')) === 1, 's’ha llançat a mig carregar');
+    // A la pausa: se n'hi tenen unes quantes, i tocar-ne una altra la canvia. Ni la càrrega ni el rellotge no es mouen
+    await R(async (base) => {
+      const X = await import(`${base}js/eixam.js`);
+      const { s } = window.rebot.EIXAM.estat();
+      for (const [id, n] of [['corbs', 2], ['mans', 1], ['gelada', 3]]) X.donaUlti(s, id, n);
+      s.ulti.c = 0.37;
+      window.rebot.steps(1);
+    }, base);
+    await R(() => window.rebotBack());
+    await page.waitForTimeout(500);
+    const abans = await mira('[E.s.t, E.s.tm, E.s.ulti.c].join()');
+    const n = await page.locator('.bloc-ulti .una-ulti').count();
+    must(n >= 3 && (await page.locator('.bloc-ulti .una-ulti.actiu').getAttribute('data-id')) === 'gelada', `a la pausa n’hi ha ${n}`);
+    await traduit('pausa');
+    await alLloc('pausa');
+    must(await page.locator('.vel.on .peu-fix .boto').isVisible(), 'a la pausa no es veu «Continua»');
+    await shot(nom(424, 'pausa'));
+    await page.locator('.bloc-ulti .una-ulti[data-id=corbs]').click();
+    await page.waitForTimeout(250);
+    must((await page.locator('.bloc-ulti .una-ulti.actiu').getAttribute('data-id')) === 'corbs' && (await mira('E.s.ulti.id')) === 'corbs', 'no es canvia');
+    must((await mira('[E.s.t, E.s.tm, E.s.ulti.c].join()')) === abans, 'canviar-la mou la càrrega o el temps');
+    await page.locator('.vel.on .peu-fix .boto').click();
+    await page.waitForTimeout(400);
+    must(!(await obert()), 'no es reprèn');
+    await passos(20);
+    await foto(nom(425, 'canviada').replace('425-', ''));
+    // Amb el teclat, l'espai. I amb un dit que guia l'heroi, el botó va amb un altre
+    await R(() => { window.rebot.EIXAM.estat().s.ulti.c = 1; });
+    await page.keyboard.press('Space');
+    await passos(3);
+    must((await mira('E.s.ulti.ara && E.s.ulti.ara.id')) === 'corbs', 'l’espai no la llança');
+    await acaba();
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.s.ulti.c = 1; E.pilot = null; });
+    await R(([x, y]) => {
+      const cv = window.rebot.EIXAM.estat().v.cv;
+      const dit = (type, pointerId, clientX, clientY) => cv.dispatchEvent(new PointerEvent(type, { pointerId, clientX, clientY, bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: pointerId === 1 }));
+      dit('pointerdown', 1, 100, 420);
+      dit('pointermove', 1, 60, 420);
+      dit('pointerdown', 2, x, y);
+      dit('pointerup', 2, x, y);
+    }, [B.x, B.y]);
+    const x0 = await mira('E.s.hero.x');
+    await passos(80); // la franja atura el joc una mica
+    must((await mira('!!E.s.ulti.ara')) && (await mira('E.s.hero.x')) < x0 - 10, `amb dos dits, o no la llança o deixa de caminar: ${JSON.stringify([x0, await mira('[E.s.hero.x, E.joy, !!E.s.ulti.ara, E.s.ulti.c, E.s.phase, !!document.querySelector(".vel.on")]')])}`);
+    return;
+  }
+  if (what === 'ultis') {
+    // Les nou, llançades l'una darrere l'altra al nivell III enmig de la gent (o davant del cap final): cada una s'acaba, s'endú gent i no peta res
+    const mes = q.get('nit') || '';
+    const passos = (n) => R((n) => window.rebot.steps(n), n);
+    await R(async (base) => {
+      const D = await import(`${base}js/eixam-dades.js`);
+      const E = window.rebot.EIXAM.estat();
+      E.save.stats.nits = 3;
+      for (const k of [...D.PISTES, ...Object.keys(D.FOES)]) E.save.pistes[k] = 1; // cap ajuda escrita
+      Object.assign(E, { pilot: window.quiet, auto: () => null });
+      E.s.need = 1e9;
+    }, base);
+    if (q.get('cap')) must(await fins(14, 'E.s.boss && E.s.boss.st !== "entra"'), 'no surt el cap final');
+    else await fins(5);
+    const TOTES = ['mitjanit', 'correfoc', 'gelada', 'estels', 'corbs', 'esbarzer', 'arrel', 'mans', 'passes'];
+    // El moment en què es veu més cada una, en passos
+    const FOTO = { mitjanit: 45, correfoc: 130, gelada: 110, estels: 100, corbs: 120, esbarzer: 130, arrel: 95, mans: 48, passes: 80 };
+    for (const [i, id] of TOTES.entries()) {
+      await R(async ([base, id, cap]) => {
+        const X = await import(`${base}js/eixam.js`);
+        const E = window.rebot.EIXAM.estat();
+        const { s } = E;
+        X.donaUlti(s, id, 3);
+        s.need = 1e9;
+        // Sempre els mateixos: seixanta de petits al voltant i un de fort. El que han deixat els d'abans, fora
+        if (!cap) {
+          for (const L of [s.foes, s.gems, s.picks, s.jars]) L.length = 0;
+          const G = { cementiri: ['rata', 'calavera', 'enterramorts'], farga: ['caliu', 'espinos', 'caliu'] }[s.nit] || ['gripau', 'bolet', 'mosquit'];
+          for (let k = 0; k < 60; k++) X.entraMostra(s, G[k % 3], s.hero.x + Math.cos(k * 2.4) * (30 + k * 1.4), s.hero.y + Math.sin(k * 2.4) * (30 + k * 1.4), 340);
+          X.entraMostra(s, { cementiri: 'banyut', farga: 'espinos_gros' }[s.nit] || 'gripau_vell', s.hero.x + 52, s.hero.y - 34, 9000);
+        }
+        E.avis = null;
+        E.cua.length = 0;
+        E.llanca = true;
+      }, [base, id, q.get('cap')]);
+      const morts = await mira('E.s.kills');
+      await passos(4);
+      for (let k = 0; k < 15 && !(await mira('!!E.s.ulti.ara')); k++) await passos(4); // si el joc està aturat un moment, surt quan torna
+      must((await mira('E.s.ulti.ara && E.s.ulti.ara.id')) === id, `${id}: no surt, ${JSON.stringify(await mira('[E.s.phase, E.s.hero.hp, E.s.ulti.id, E.s.ulti.c, E.llanca, !!document.querySelector(".vel.on")]'))}`);
+      await passos(FOTO[id]);
+      await foto(mes ? `eixam-ultis-${mes}-${id}.jpg` : `${426 + i}-eixam-ulti-${id}.jpg`);
+      must(await fins(14, '!E.s.ulti.ara'), `${id}: no s’acaba, ${JSON.stringify(await mira('[E.s.phase, E.s.hero.hp, E.s.ulti.ara && E.s.ulti.ara.t, !!document.querySelector(".vel.on")]'))}`);
+      if (!q.get('cap')) must((await mira('E.s.kills')) > morts + (id === 'passes' ? 4 : 15), `${id}: gairebé no s’endú ningú`); // el gegant, quiet, només aixafa el que té al voltant
+      await fins(1.5);
+      must(!(await obert()), `${id}: s’ha obert un panell`);
+    }
+    await traduit('ultis');
     return;
   }
   if (what === 'troballes') {

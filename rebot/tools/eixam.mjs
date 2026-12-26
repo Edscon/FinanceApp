@@ -12,10 +12,12 @@ import * as DADES from '../web/js/eixam-dades.js';
 import * as TROB from '../web/js/eixam-troballes.js';
 import * as INDR from '../web/js/eixam-indrets.js';
 import { alEixam } from '../web/js/herois.js';
+import { TANCATS_TOTS } from '../web/js/proeses.js';
+import * as ULT from '../web/js/eixam-ulti.js';
 import { play } from './eixam-bot.mjs';
 
 const ENV = process.env;
-const { INICI, ARTEFACTES, RUTA, NITS, GRAUS, VIATGE } = DADES;
+const { INICI, RUTA, NITS, GRAUS, VIATGE } = DADES;
 const TRAMS = ['rellotge', 'cap', 'portal'];
 // En quin tros del mapa s'és. A l'últim només hi ha el cap
 const tram = (s) => (NITS[RUTA[s.mapa]].sol ? 1 : s.portal ? 2 : s.tm >= VIATGE.dura ? 1 : 0);
@@ -29,7 +31,7 @@ function canvia(quins) {
   for (const [cami, v] of Object.entries(quins)) {
     const p = cami.split('.');
     const k = p.pop();
-    const o = p.reduce((q, c) => q[c], { ...DADES, ...TROB, ...INDR });
+    const o = p.reduce((q, c) => q[c], { ...DADES, ...TROB, ...INDR, ...ULT });
     const per = typeof v === 'string' && v[0] === '*' ? +v.slice(1) : 0;
     if (Array.isArray(o[k])) o[k].splice(0, o[k].length, ...(per ? o[k].map((x) => x * per) : v));
     else o[k] = per ? o[k] * per : v;
@@ -44,7 +46,7 @@ if (process.send) {
     let hp = null;
     let morts = 0;
     const { s, log } = play({
-      ...alEixam(hero, nivell, millores), seed, grau, nit: ENV.MAPA || RUTA[0], oberts: perfil === 'max' ? Object.keys(ARTEFACTES).filter((id) => ARTEFACTES[id].tancat) : [],
+      ...alEixam(hero, nivell, millores), seed, grau, nit: ENV.MAPA || RUTA[0], oberts: perfil === 'max' ? TANCATS_TOTS : [],
     }, {
       max: 4500, reflexos: +ENV.REFLEXOS || 0.2, farmeja: ENV.FARMEJA ? +ENV.FARMEJA : 20, mapes: +ENV.MAPES || 9,
       onStep: (s) => {

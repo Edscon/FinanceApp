@@ -24,7 +24,7 @@ function marxa(b) {
   const { s } = b;
   if (!X.obertPortal(s) || s.phase !== 'joc') return null;
   const h = s.hero;
-  if (s.picks.some((p) => p.k === 'tresor') && h.hp > 2 && s.portal.t < b.farmeja + 12) return null;
+  if (s.picks.some((p) => p.k === 'tresor' || p.k === 'ulti') && h.hp > 2 && s.portal.t < b.farmeja + 12) return null;
   return s.portal.t >= b.farmeja || h.hp <= Math.max(3, h.maxHp * 0.45) ? s.portal : null;
 }
 
@@ -364,7 +364,7 @@ function wish(s, lamp, port) {
     vy *= 1.6 / much;
   }
   const hurt = 1 - h.hp / h.maxHp;
-  for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'tresor' ? 9 : p.k === 'cor' ? 5 * hurt : p.life != null ? 2.5 : 1);
+  for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'tresor' || p.k === 'ulti' ? 9 : p.k === 'cor' ? 5 * hurt : p.life != null ? 2.5 : 1);
   // El que passa a mitja nit: el cofre que ha caigut (s'enfonsa aviat), el riu de cuques i la garsa quan es posa a terra
   const cap = (x, y, w) => {
     const d = hyp(x - h.x, y - h.y) || 1;
@@ -373,7 +373,7 @@ function wish(s, lamp, port) {
   };
   if (port) cap(port.x, port.y, 9);
   // El tresor del cap final, abans que res
-  const tresor = !port && s.picks.find((p) => p.k === 'tresor');
+  const tresor = !port && s.picks.find((p) => p.k === 'tresor' || p.k === 'ulti');
   if (tresor) cap(tresor.x, tresor.y, 7);
   const mercat = !tresor && ganes(s);
   if (mercat) cap(mercat.x, mercat.y, 6);
@@ -464,6 +464,24 @@ export function triaArtefacte(s, list) {
   return [...list].sort((a, b) => val(b) - val(a))[0];
 }
 
+// La ulti: quan n'hi ha molts a sobre, quan va just de vida o quan té un de gros a tocar. Dalt del far, només si li toca la llum
+export function llanca(b) {
+  const s = b.s;
+  const Q = s.ulti;
+  if (!Q.id || Q.c < 1 || Q.ara || s.phase !== 'joc') return false;
+  const h = s.hero;
+  const a = (r) => s.foes.filter((e) => !e.dead && !FOES[e.type].manso && hyp(e.x - h.x, e.y - h.y) < r);
+  if (s.boss) return s.boss.st !== 'entra' && hyp(s.boss.x - h.x, s.boss.y - h.y) < 120 && (!s.far || !!s.boss.clar);
+  if (X.queda(s) > 0 && X.queda(s) < 22) return false; // la guarda per al cap final
+  const L = a(115);
+  return L.length >= 13 || (h.hp <= 3 && a(60).length >= 3) || (L.length >= 5 && L.some((e) => FOES[e.type].elit));
+}
+// I, de les que li ofereixen, una a l'atzar: així es proven totes
+triaArtefacte.ulti = (s) => {
+  const O = X.ofertesUlti(s);
+  return O.length ? O[Math.floor(s.rnd() * O.length)].id : null;
+};
+
 triaArtefacte.mercat = mercadeja;
 triaArtefacte.altar = altar;
 
@@ -472,20 +490,20 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
   const s = opts.nit0 ? X.repren(opts.nit0) : X.create(opts); // nit0: una partida desada, per començar-la des d'allà
   const b = createBot(s, { reflexos, calma, farmeja });
   // caps: quan ha vingut i quan ha caigut el de cada mapa. mapes: com ha arribat a cada un
-  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [], llocs: [] };
+  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [], llocs: [], ultis: [] };
   const fon = () => {
-    // Les receptes, sempre; els altres, quan ja en porta molts i cap dels dos no espera la seva parella
-    const pot = (f) => f.own || (s.slots.length >= 8 && !f.ids.some((id) => PARELLA[id] && s.slots.some((a) => a.ids[0] === PARELLA[id].amb)));
-    for (let F = X.fusions(s).filter(pot); F.length; F = X.fusions(s).filter(pot)) {
-      X.fuse(s, F[0]);
-      log.fus.push([s.t, F[0].own || F[0].ids.join('+')]);
-    }
+    // Una a cada fornal, com a la partida: primer les receptes i, si no, dos que no esperin la seva parella
+    const F = X.fusions(s).filter((f) => f.own || !f.ids.some((id) => PARELLA[id] && s.slots.some((a) => a.ids[0] === PARELLA[id].amb)));
+    if (!F.length) return;
+    X.fuse(s, F[0]);
+    log.fus.push([s.t, F[0].own || F[0].ids.join('+')]);
   };
   const apunta = (o) => (o.k === 'tro' ? log.tro.push([s.t, o.id, o.n]) : log.ups.push([s.t, o.id, o.lvl]));
   if (opts.fets === false) s.fets.espera = 1e9; // una nit sense res a mitja nit, per comparar
   if (opts.mercat === false) s.mercat.n = 9; // i una sense mercader
   while (s.phase !== 'mort' && s.phase !== 'fi' && s.t < max && log.mapes.length < mapes) {
-    X.step(s, think(b));
+    const inp = think(b);
+    X.step(s, llanca(b) ? { ...inp, ulti: true } : inp);
     for (const e of s.events) {
       if (onEvent) onEvent(e, s);
       if (e.t === 'fanal') log.lamps.push(s.t);
@@ -496,6 +514,7 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
       } else if (e.t === 'cap') log.caps.push({ mapa: s.mapa, ve: (log.boss = s.t), tm: s.tm, cau: 0 });
       else if (e.t === 'venc') log.caps[log.caps.length - 1].cau = s.t;
       else if (e.t === 'passa' || e.t === 'guanyada') log.mapes[s.mapa] = { t: s.t, tm: s.tm, hp: s.hero.hp, max: s.hero.maxHp, nivell: s.level, or: s.gold, fanals: s.lit, cofres: s.tro.nMapa, morts: s.kills, punts: s.punts };
+      else if (e.t === 'ulti_fi') log.ultis.push([s.t, e.id, e.morts]);
       else if (e.t === 'cofre') log.cofres.push([s.t, e.preu]);
       else if (e.t === 'indret') log.llocs.push([s.t, e.k]);
       else if (e.t === 'compra' || e.t === 'venda') log.compres.push([s.t, e.t === 'venda' ? 'ven' : e.k, e.id]);
@@ -518,6 +537,7 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
     }
     while (s.tro.cua > 0) for (const o of X.obreCofre(s)) apunta(o);
     if (s.indrets.tria) for (const o of X.triaAltar(s, altar(s))) apunta(o);
+    while (s.ulti.tria > 0) if (!X.triaUlti(s, triaArtefacte.ulti(s))) break;
     while (s.tresors > 0) {
       for (const o of X.obreTresor(s)) apunta(o);
       fon();

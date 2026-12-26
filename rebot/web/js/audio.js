@@ -3,7 +3,6 @@
 
 import { REACCIONS } from './eixam-dades.js';
 
-const TAU = Math.PI * 2;
 const semi = (n) => 2 ** (n / 12);
 
 // Cada zona té la seva tonalitat: la música i les notes dels rebots hi encaixen.
@@ -832,6 +831,100 @@ export function createEngine(ctx) {
       N.forEach((n, i) => bell(t + 0.05 + i * 0.05, 493.9 * semi(n), 0.07 + 0.01 * k, 0.9 + 0.3 * k));
       if (k) for (const n of [0, 7]) tone(t + 0.05, { type: 'triangle', f: 123.5 * semi(n), dur: 0.9, vol: 0.1, a: 0.02, send: 0.5 });
     },
+    // Una fusió: els dos vénen un cap a l'altre (0,46 s, com el rètol), topen com ferro a l'enclusa i en surt el nou. I el que fan després els
+    // artefactes fosos: l'esquitx, el trèvol que salta, la ràbia i el poder de dos talismans
+    fusio: (t) => {
+      noise(t, { type: 'bandpass', f: 380, f1: 3600, q: 1.1, dur: 0.44, vol: 0.2, a: 0.3, send: 0.3 });
+      for (const n of [0, 7]) tone(t, { type: 'triangle', f: 98 * semi(n), f1: 196 * semi(n), dur: 0.42, vol: 0.1, a: 0.28 });
+      const x = t + 0.46;
+      noise(x, { type: 'bandpass', f: 2100, q: 1.2, dur: 0.07, vol: 0.28 });
+      tone(x, { f: 150, f1: 44, dur: 0.46, vol: 0.33 });
+      for (const [f, v] of [[523.3, 0.12], [1409, 0.06], [2237, 0.035]]) tone(x, { type: 'triangle', f, dur: 0.36, vol: v, a: 0.002, send: 0.5 });
+      [0, 7, 12, 16, 19, 24].forEach((n, i) => bell(x + 0.08 + i * 0.055, 392 * semi(n), 0.06, 1.2));
+      noise(x + 0.06, { type: 'highpass', f: 5200, dur: 0.6, vol: 0.05, a: 0.08, send: 0.4 });
+      for (const n of [0, 7]) tone(x + 0.04, { type: 'triangle', f: 98 * semi(n), dur: 0.9, vol: 0.1, a: 0.02, send: 0.4 });
+    },
+    esquitx: (t) => {
+      noise(t, { type: 'bandpass', f: 900, f1: 3000, q: 0.9, dur: 0.12, vol: 0.24, a: 0.01 });
+      for (let i = 0; i < 3; i++) tone(t + 0.03 + i * 0.04, { f: 520 + ((i * 331) % 420), f1: 900 + ((i * 277) % 500), dur: 0.045, vol: 0.085 });
+    },
+    esperit: (t) => VEUS.esperit(t, 1.1),
+    trevol: (t) => [0, 7, 12].forEach((n, i) => tone(t + i * 0.045, { type: 'triangle', f: 783.99 * semi(n), dur: 0.09, vol: 0.1, a: 0.002, send: 0.3 })),
+    rabia: (t) => {
+      noise(t, { type: 'bandpass', f: 460, f1: 1900, q: 1, dur: 0.3, vol: 0.3, a: 0.03 });
+      for (const n of [0, 7]) tone(t, { type: 'sawtooth', f: 110 * semi(n), f1: 165 * semi(n), dur: 0.32, vol: 0.075, a: 0.02, send: 0.3 });
+      tone(t, { f: 90, f1: 170, dur: 0.24, vol: 0.3, a: 0.01 });
+    },
+    poder: (t) => {
+      tone(t, { f: 170, f1: 72, dur: 0.22, vol: 0.3 });
+      noise(t, { type: 'bandpass', f: 1200, f1: 4200, q: 1.1, dur: 0.2, vol: 0.12, a: 0.04, send: 0.4 });
+      [0, 7, 12].forEach((n, i) => bell(t + 0.03 + i * 0.055, 587.3 * semi(n), 0.075, 0.8));
+    },
+    // La ulti. En llançar-la: l'aire que s'aspira, el cop i un acord obert; i, quan el món torna a córrer, la veu de cada una (id)
+    ulti: (t, o) => {
+      noise(t, { type: 'bandpass', f: 300, f1: 3400, q: 0.9, dur: 0.13, vol: 0.34, a: 0.1 });
+      boom(t + 0.15, 0.54);
+      [0, 7, 12, 19].forEach((n, i) => tone(t + 0.15 + i * 0.012, { type: 'sawtooth', f: 146.8 * semi(n), dur: 0.5, vol: 0.05, a: 0.006, send: 0.5 }));
+      noise(t + 0.17, { type: 'highpass', f: 5200, dur: 0.4, vol: 0.06, a: 0.02, send: 0.5 });
+      const veu = ULTI_VEU[o.id];
+      if (veu) veu(t + 0.48);
+    },
+    // El botó torna a ser ple
+    ulti_apunt: (t) => {
+      [0, 7, 12].forEach((n, i) => bell(t + i * 0.07, 587.3 * semi(n), 0.075, 0.9));
+      noise(t, { type: 'bandpass', f: 1200, f1: 6000, q: 1.2, dur: 0.24, vol: 0.06, a: 0.08, send: 0.4 });
+    },
+    // El toc de la campana grossa, cada un una mica més ple (k)
+    u_toc: (t, o) => {
+      const k = Math.min(1.25, 0.95 + 0.07 * (o.k ?? 0));
+      boom(t, 0.5 * k);
+      for (const [q, v, d] of [[0.5, 0.2, 2.4], [1, 0.19, 2.2], [1.19, 0.08, 1.8], [1.5, 0.07, 1.5], [2, 0.09, 1.3], [2.74, 0.05, 0.8], [4.07, 0.03, 0.5]]) tone(t, { f: 131 * q, dur: d, vol: v * k, a: 0.003, send: 0.6 });
+      noise(t, { type: 'bandpass', f: 2700, q: 2.4, dur: 0.05, vol: 0.2 });
+    },
+    // Petards que salten de les forques: secs i cada un d'una alçada
+    u_petards: (t) => {
+      for (let i = 0; i < 2; i++) {
+        const d = i * 0.045 + ((t * 7.7) % 1) * 0.03;
+        noise(t + d, { type: 'highpass', f: 2200 + ((t * 9137 + i * 777) % 1900), dur: 0.03, vol: 0.24, a: 0.001 });
+        tone(t + d, { type: 'triangle', f: 420, f1: 130, dur: 0.05, vol: 0.12, a: 0.001 });
+      }
+    },
+    // Tot el glaç alhora
+    u_esberla: (t) => {
+      noise(t, { type: 'highpass', f: 3600, f1: 1600, dur: 0.42, vol: 0.3, a: 0.004, send: 0.4 });
+      tone(t, { f: 128, f1: 40, dur: 0.36, vol: 0.42 });
+      for (let i = 0; i < 12; i++) tone(t + 0.02 + i * 0.034, { f: 1700 + ((i * 1237) % 2900), dur: 0.1, vol: 0.055 * (1 - i / 16), a: 0.001, send: 0.5 });
+    },
+    // Un estel que cau: el xiulet curt i el cop, amb una nota clara
+    u_estel: (t) => {
+      const n = [0, 3, 7, 10, 12][Math.floor((t * 311) % 5)];
+      tone(t, { f: 150, f1: 52, dur: 0.17, vol: 0.27 });
+      noise(t, { type: 'bandpass', f: 1900, f1: 600, q: 0.9, dur: 0.14, vol: 0.17 });
+      bell(t, 880 * semi(n), 0.045, 0.7);
+    },
+    u_clava: (t) => {
+      noise(t, { type: 'highpass', f: 3000, dur: 0.035, vol: 0.16, a: 0.001 });
+      tone(t, { type: 'square', f: 1250, f1: 200, dur: 0.09, vol: 0.05 });
+    },
+    // L'arrel que es descarrega: el tro de debò
+    u_peta: (t) => {
+      boom(t, 0.85);
+      for (let i = 0; i < 6; i++) noise(t + i * 0.032, { type: 'highpass', f: 3800 - i * 480, dur: 0.035, vol: 0.2, a: 0.001 });
+      noise(t + 0.1, { f: 520, f1: 90, dur: 0.9, vol: 0.3, a: 0.05, send: 0.5 });
+    },
+    // Un enemic d'or que s'esberla en monedes
+    u_or: (t) => {
+      const f = 1318.5 * semi([0, 2, 4, 7, 9][Math.floor((t * 173) % 5)]);
+      bell(t, f, 0.05, 0.5);
+      bell(t + 0.05, f * 1.335, 0.05, 0.7);
+      noise(t, { type: 'highpass', f: 6200, dur: 0.05, vol: 0.07 });
+    },
+    // Una passa de gegant
+    u_passa: (t) => {
+      tone(t, { f: 92, f1: 30, dur: 0.3, vol: 0.55 });
+      noise(t, { f: 420, f1: 90, dur: 0.24, vol: 0.4 });
+      for (let i = 0; i < 3; i++) noise(t + 0.06 + i * 0.05, { type: 'bandpass', f: 900 + i * 260, q: 2, dur: 0.03, vol: 0.12 });
+    },
     // Els llocs del camp (m: quin): un que surt de terra; s'hi entra; cada cinquena part que s'omple (k: d'1 a 4); l'altar que s'obre (k: 1, el gran); la
     // pedra que crida i la que calla; i l'ídol
     indret_surt: (t) => {
@@ -974,6 +1067,37 @@ export function createEngine(ctx) {
 
   // Una veu per a cada mena: el foc bufa, el glaç dringa, el llamp espetega, el verí fa bombolles, el tall xiula, el cop pica i
   // l'esperit canta. k: com de fort.
+  // Com comença cada ulti, just quan la pantalla torna a córrer (les que no hi són comencen amb el seu primer cop)
+  const ULTI_VEU = {
+    correfoc: (t) => {
+      for (const [d, v] of [[0, 0.5], [0.16, 0.28], [0.32, 0.5], [0.42, 0.28], [0.52, 0.28], [0.66, 0.5]]) {
+        tone(t + d, { f: 128, f1: 66, dur: 0.16, vol: v });
+        noise(t + d, { type: 'bandpass', f: 980, q: 1, dur: 0.03, vol: v * 0.34 });
+      }
+      noise(t, { type: 'bandpass', f: 700, f1: 2800, q: 0.8, dur: 0.6, vol: 0.2, a: 0.14 });
+    },
+    gelada: (t) => SFX.glacada(t),
+    estels: (t) => [24, 19, 17, 12, 7].forEach((n, i) => bell(t + i * 0.075, 440 * semi(n), 0.05, 1.1)),
+    corbs: (t) => {
+      SFX.corbs(t);
+      SFX.aleteig(t + 0.06);
+      SFX.corbs(t + 0.34);
+    },
+    esbarzer: (t) => {
+      SFX.roots(t);
+      for (let i = 0; i < 6; i++) noise(t + 0.06 + i * 0.08, { type: 'bandpass', f: 700 + ((i * 331) % 900), f1: 1500, q: 5, dur: 0.07, vol: 0.2, a: 0.01 });
+      tone(t, { f: 70, f1: 112, dur: 0.6, vol: 0.3, a: 0.1 });
+    },
+    arrel: (t) => {
+      for (let i = 0; i < 11; i++) noise(t + i * 0.08, { type: 'highpass', f: 2400 + ((i * 977) % 2600), dur: 0.03, vol: 0.09 + 0.012 * i, a: 0.001 });
+      tone(t, { type: 'sawtooth', f: 55, f1: 116, dur: 0.95, vol: 0.09, a: 0.2, send: 0.3 });
+    },
+    mans: (t) => [0, 4, 7, 11, 14, 16].forEach((n, i) => bell(t + i * 0.05, 1046.5 * semi(n), 0.045, 1)),
+    passes: (t) => {
+      tone(t, { f: 58, f1: 150, dur: 0.34, vol: 0.45, a: 0.05 });
+      tone(t, { type: 'sawtooth', f: 87, f1: 220, dur: 0.34, vol: 0.06, a: 0.05, send: 0.4 });
+    },
+  };
   const VEUS = {
     foc: (t, k) => {
       noise(t, { type: 'bandpass', f: 380, f1: 1500, q: 0.8, dur: 0.2, vol: 0.34 * k, a: 0.012 });

@@ -4,8 +4,7 @@ import * as SIM from './sim.js';
 import { createView, resize, setRoom, addGap, addPit, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, COSA, escala, INTRO } from './render.js';
 import * as FX from './fx.js';
 import * as QUAL from './qualitat.js';
-import { gains } from './herois.js';
-import { PAL, INK, sprite, preparat } from './art.js';
+import { PAL, INK, preparat } from './art.js';
 import { carrega, deFons, tinc, part, TOTES } from './imatges.js';
 import { perJugar, perEixam, perRebots, deFonsAra } from './carregues.js';
 import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT, VERSION, lookOf } from './data.js';
@@ -17,7 +16,8 @@ import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
-import { RECEPTES, REACCIONS, RUTA, GRAUS, NITS } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, REACCIONS, RUTA, GRAUS, NITS } from './eixam-dades.js';
+import { queSurt } from './eixam-fosos.js';
 import { TROB_IDS } from './eixam-troballes.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
@@ -25,7 +25,7 @@ import * as EIXAM from './eixam-joc.js';
 import { RW, RH, THEMES as SCENES } from './scene.js';
 import * as I18N from './i18n.js';
 import { ALL as TAULES } from './taules.js';
-import { T, tr } from './i18n.js';
+import { T } from './i18n.js';
 import { ACC, setAcc } from './acces.js';
 import { hitHome, prepareHome, imatgesInici, imatgesAltre } from './inici.js';
 
@@ -2445,6 +2445,12 @@ async function boot() {
   });
   // ?receptes=6 (o tots): fusions que ja s'han descobert
   if (q.get('receptes')) for (const id of Object.keys(RECEPTES).slice(0, q.get('receptes') === 'tots' ? 99 : +q.get('receptes'))) save.receptes[id] = 1;
+  // ?fusions=40 (o totes): el mateix, amb les que no tenen recepta, escampades per tot el receptari
+  if (q.get('fusions')) {
+    const L = Object.keys(ARTEFACTES).flatMap((a, i, K) => K.slice(i + 1).map((b) => queSurt(a, b))).filter((id) => !RECEPTES[id]);
+    const n = q.get('fusions') === 'totes' ? L.length : +q.get('fusions');
+    for (let i = 0; i < Math.min(n, L.length); i++) save.fusions[L[(i * 173) % L.length]] = 1;
+  }
   // ?reaccions=9 (o tots, o vapor,bola): reaccions que ja s'han vist
   if (q.get('reaccions')) {
     const r = q.get('reaccions');

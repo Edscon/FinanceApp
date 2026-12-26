@@ -6,6 +6,7 @@
 // Les reaccions seguides fan cadena: cada una pica una mica més, i de tant en tant la cadena dona un premi.
 import { FOES, MARCA, REACCIO, REACCIONS, reaccioDe, CADENA, ARTEFACTES, RECEPTES, TRETS } from './eixam-dades.js';
 import { grapat } from './eixam-troballes.js';
+import { CASA } from './eixam-fosos.js';
 
 const TAU = Math.PI * 2;
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -61,7 +62,7 @@ export function reaccions(U) {
       R.fuet++;
     } else if (R.cd[id] > s.t || R.pausa > s.t) return; // la marca hi segueix: ja reaccionarà
     else R.pausa = s.t + REACCIO.pausa;
-    R.cd[id] = s.t + REACCIONS[id].cd;
+    R.cd[id] = s.t + REACCIONS[id].cd * (s.fos.re[id] ? CASA.cd : 1);
     // Si en són unes quantes alhora, passen una darrere l'altra
     R.cua.push({ id, fort: !!fort, e: e.id, x: e.x, y: e.y, t: R.cua.length ? R.cua[R.cua.length - 1].t + REACCIO.pas : 0 });
     e.mena = null;
@@ -186,8 +187,8 @@ export function reaccions(U) {
       L.push({ x, y, t: q.T, cd: 0.1, dmg: q.dmg * k });
     },
     // La gangrena mira la vida sencera de qui la pateix: als grossos també se'ls nota
-    gangrena(s, x, y, e, q, k) {
-      const d = (f, n) => f.maxHp * (f.boss ? q.cap : FOES[f.type].elit ? q.fort : n);
+    gangrena(s, x, y, e, q, k, casa) {
+      const d = (f, n) => f.maxHp * Math.min(0.75, casa * (f.boss ? q.cap : FOES[f.type].elit ? q.fort : n));
       if (e) cop(s, 'gangrena', e, d(e, q.part), { raw: true, big: true });
       const r = q.r * s.st.area;
       U.near(s, x, y, r, (f) => {
@@ -247,10 +248,14 @@ export function reaccions(U) {
     const C = R.cadena;
     C.n++;
     C.max = Math.max(C.max, C.n);
+    if (C.n % 10 === 0) U.quan(s, 'ratxa', 10); // cada deu de seguides (vegeu QUAN a eixam-fosos.js)
     C.t = C.T = tempsCadena(C.n) * (1 + s.st.temps);
     const ev = { t: 'reaccio', id: q.id, x, y, n: C.n, fort: q.fort };
     s.events.push(ev);
-    Object.assign(ev, FA[q.id](s, x, y, e, REACCIONS[q.id].q, forca(s)));
+    // La d'una fusió que es porta pica més (vegeu `reaccioCasa` a eixam-fosos.js)
+    const casa = s.fos.re[q.id] || 1;
+    if (casa > 1) ev.casa = true;
+    Object.assign(ev, FA[q.id](s, x, y, e, REACCIONS[q.id].q, forca(s) * casa, casa));
     // El Bocí de lluna: al cap d'un instant, torna a passar
     if (s.st.lluna && !q.altra && s.rnd() < s.st.lluna) R.altres.push({ ...q, x, y, t: DOBLE, altra: true });
     const p = fitaCadena(C.n);

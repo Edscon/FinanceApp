@@ -13,6 +13,7 @@ import { DUNGEONS, levelAt, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains, alEixam } from './herois.js';
 import { TRETS, INICI, ARTEFACTES, PROESES, GRAUS, tretDiu } from './eixam-dades.js';
+import { queObre } from './proeses.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { ACC, SIZES } from './acces.js';
@@ -1454,7 +1455,7 @@ export function settings(o) {
     frame(rel, { fill: '#1c1b21', seed: 19 });
     const icons = el('div', 'reliquies');
     // Totes, si hi caben en tres fileres
-    for (const id of o.relics.slice(-30)) icons.append(iconEl(id, o.relics.length > 10 ? 22 : 24));
+    for (const id of o.relics.slice(-30)) icons.append(iconEl(id, (o.relics.length > 10 ? 22 : 24) * (id.includes('+') ? 1.22 : 1)));
     if (o.trob) icons.append(...trobEl(o.trob));
     const cap = el('div', 'fila');
     cap.append(el('span', null, o.relicsName || 'Relíquies'), el('b', null, String(o.relics.length + (o.trob || []).reduce((n, t) => n + t[1], 0))));
@@ -1465,6 +1466,7 @@ export function settings(o) {
     });
     body.append(rel);
   }
+  if (o.bloc) body.append(o.bloc()); // L'Eixam: les ultis que es tenen
   if (o.llibre) {
     // L'Eixam: el receptari de fusions
     const b = el('button', 'resum motxilla llibre');
@@ -1538,7 +1540,13 @@ export function settings(o) {
     close();
     if (fn) fn();
   };
-  body.append(button(o.run ? 'Continua' : 'Torna', done(o.onClose)));
+  const torna = button(o.run ? 'Continua' : 'Torna', done(o.onClose));
+  if (o.run) {
+    // Per molt que s'hi porti, el botó de continuar sempre queda a la vista
+    const peu = el('div', 'peu-fix');
+    peu.append(torna);
+    body.append(peu);
+  } else body.append(torna);
   if (o.onSkip) body.append(button('Salta el tutorial', done(o.onSkip), 'fluix'));
   else if (o.run) body.append(sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit)));
   else body.append(sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset)), el('p', 'versio', `Rebot ${VERSION}`));
@@ -1613,7 +1621,7 @@ export function ending({ won, title, sub, note, hero, path, viatge = null, stats
   box.append(grid);
   if (relics.length) {
     const rr = el('div', 'reliquies');
-    for (const id of relics) rr.append(iconEl(id, 26));
+    for (const id of relics) rr.append(iconEl(id, id.includes('+') ? 32 : 26));
     box.append(rr);
     if (trob.length) {
       const tb = el('div', 'reliquies de-troballes');
@@ -1646,7 +1654,7 @@ export function ending({ won, title, sub, note, hero, path, viatge = null, stats
       const p = PROESES[id];
       const row = el('div', 'fila fet');
       const tx = el('div', 'tx');
-      tx.append(el('b', null, p.name), el('span', null, p.obre ? T('Artefacte nou: {name}', { name: tr(ARTEFACTES[p.obre].name) }) : 'Proesa de l’Eixam'));
+      tx.append(el('b', null, p.name), el('span', null, p.obre ? T(queObre(p).ulti ? 'Ulti nova: {name}' : 'Artefacte nou: {name}', { name: tr(queObre(p).name) }) : 'Proesa de l’Eixam'));
       row.append(tx, PANELL.featPrize(p, 22));
       rp.append(row);
     }

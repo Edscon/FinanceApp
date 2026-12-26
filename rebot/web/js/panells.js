@@ -4,8 +4,8 @@ import { el, button, frame, iconEl, spriteEl, hash, show, close, hubRefresh, RAR
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
-import { NITS, RUTA, GRAUS, TRETS, RECEPTES, ARTEFACTES } from './eixam-dades.js';
-import { descobertes } from './proeses.js';
+import { NITS, RUTA, GRAUS, TRETS } from './eixam-dades.js';
+import * as PROESA from './proeses.js';
 import { receptari } from './eixam-panells.js';
 import { HEROES, ENEMIES } from './data.js';
 import { gains } from './herois.js';
@@ -31,7 +31,7 @@ export function prizeEl(p, size = 18) {
 export function featPrize(p, size = 18) {
   if (!p.obre) return prizeEl(p, size);
   const box = el('span', 'premi de-artefacte');
-  box.append(iconEl(p.obre, size * 1.7));
+  box.append(iconEl(PROESA.queObre(p).icon, size * 1.7));
   return box;
 }
 const prizeSound = (p) => A.play(p.cofre ? 'pick' : 'buy');
@@ -51,7 +51,7 @@ function places(c, mode) {
     const open = META.isOpen(save, i);
     const won = META.wonAt(save, i);
     const picked = save.dungeon === i;
-    const level = d.swarm ? grau : picked ? save.level : 0;
+    const level = picked ? save.level : 0;
     const card = el('div', `carta mapa${picked ? ' triat' : ''}${open ? '' : ' tancat'}`);
     card.dataset.id = d.id;
     frame(card, { fill: level > 1 ? '#1d1719' : '#1c1b21', inner: picked ? LEVEL_LINE[level] : RAR_LINE[0], seed: 53 + i });
@@ -330,7 +330,7 @@ export function missionsPanel(c) {
   const noves = save.proeses.noves.splice(0);
   if (noves.length) c.o.onChange('proeses', noves);
   const sec = el('div', 'seccio');
-  sec.append(el('h3', null, 'Proeses de l’Eixam'), el('p', 'sub', 'Es fan un sol cop. Sis obren un artefacte nou.'));
+  sec.append(el('h3', null, 'Proeses de l’Eixam'), el('p', 'sub', 'Es fan un sol cop. Sis obren un artefacte nou i quatre, una ulti.'));
   list.append(sec);
   for (const p of META.feats(save)) list.append(featCard(p, noves.includes(p.id)));
   c.mid.append(head('Missions', 'Cada dia n’hi ha quatre de noves.'), list);
@@ -345,7 +345,7 @@ function featCard(p, nova) {
   ic.append(iconEl(p.icon, 30));
   const tx = el('div', 'tx');
   tx.append(el('div', 'nom', T(p.desc, { n: num(p.goal), cops: p.cops })));
-  if (p.obre) tx.append(el('div', 'obre', T(p.feta ? 'Ha obert: {x}' : 'Obre: {x}', { x: tr(ARTEFACTES[p.obre].name) })));
+  if (p.obre) tx.append(el('div', 'obre', T(p.feta ? 'Ha obert: {x}' : 'Obre: {x}', { x: tr(PROESA.queObre(p).name) })));
   if (!p.feta) tx.append(progressRow(p));
   const side = el('div', 'costat');
   side.append(featPrize(p, 20));

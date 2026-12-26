@@ -100,6 +100,23 @@ export function anell(ctx, x, y, r, k, color, w, llavor = 0, llum = false, forca
   }
 }
 
+// Un cèrcol sencer fet a pinzell: per fora tremola una mica i per dins fa onades, i així el gruix canvia tot el volt. No pinta: deixa el camí fet, i s'omple
+// amb 'evenodd'. `mes`: de més a cada costat, per a la tinta.
+export function cercol(ctx, x, y, r, w, llavor = 0, mes = 0, ky = 1) {
+  const n = Math.max(56, Math.min(120, Math.round(r * 1.1)));
+  const ona = (an) => 0.5 * Math.sin(an * 5 + llavor) + 0.3 * Math.sin(an * 9 - llavor * 2.3) + 0.2 * Math.sin(an * 14 + llavor * 1.7);
+  ctx.beginPath();
+  for (const dins of [0, 1]) {
+    for (let i = 0; i <= n; i++) {
+      const an = (i * TAU) / n;
+      const q = Math.max(0.1, dins ? r - w * (0.72 + 0.6 * ona(an + 1.3)) - mes : r + w * 0.22 * ona(an) + mes);
+      if (i) ctx.lineTo(x + Math.cos(an) * q, y + Math.sin(an) * q * ky);
+      else ctx.moveTo(x + Math.cos(an) * q, y + Math.sin(an) * q * ky);
+    }
+    ctx.closePath();
+  }
+}
+
 // Un llampec de (x0, y0) a (x1, y1): fa ziga-zaga i canvia a cada instant (`t`)
 export function llamp(ctx, x0, y0, x1, y1, w, color, a, llavor = 0, t = 0, o) {
   const L = Math.hypot(x1 - x0, y1 - y0) || 1;
@@ -119,7 +136,7 @@ export function llamp(ctx, x0, y0, x1, y1, w, color, a, llavor = 0, t = 0, o) {
 
 // Una esquerda a terra: surt de (x, y) cap a `an`, fa colzes, treu una branca i acaba en punta.
 // Sota la tinta hi va un caire clar, com si el tall tingués gruix.
-export function esquerda(ctx, x, y, an, llarg, w, a, llavor = 0) {
+export function esquerdaP(x, y, an, llarg, llavor = 0) {
   const P = [[x, y]];
   let px = x;
   let py = y;
@@ -135,6 +152,10 @@ export function esquerda(ctx, x, y, an, llarg, w, a, llavor = 0) {
   const b = an + (noise1(llavor + 4, 21) > 0 ? 1 : -1) * (0.75 + 0.3 * noise1(llavor + 7, 23));
   const Q = [P[j]];
   for (let i = 1; i <= 3; i++) Q.push([P[j][0] + Math.cos(b + noise1(i + llavor, 29) * 0.5) * llarg * 0.12 * i, P[j][1] + Math.sin(b + noise1(i + llavor, 29) * 0.5) * llarg * 0.1 * i]);
+  return [P, Q];
+}
+export function esquerda(ctx, x, y, an, llarg, w, a, llavor = 0) {
+  const [P, Q] = esquerdaP(x, y, an, llarg, llavor);
   for (const [T, g] of [[P, w], [Q, w * 0.62]]) {
     ctx.save();
     ctx.translate(0.45, 0.6);

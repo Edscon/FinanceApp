@@ -176,7 +176,7 @@ export function part(noms) {
 }
 
 // Tots els fitxers del joc. Les icones, els marcs i els efectes tenen la seva pròpia taula.
-export const TOTES = ['icones_inici', 'marcs', 'icones', 'efectes', ...new Set(Object.keys(TAULA).map(fitxer))];
+export const TOTES = ['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', ...new Set(Object.keys(TAULA).map(fitxer))];
 
 // Quant ocupa un dibuix, en unitats del joc i amb l'origen al punt d'on penja: [x, y, amplada, alçada]
 export function caixa(nom) {

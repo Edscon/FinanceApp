@@ -42,7 +42,7 @@ const SEMPRE = ['fanal_ences', 'cofre_fusta', ...NOMS.filter((n) => TAULA[n].len
 // Els que es veuran en aquest mapa, per ordre: l'heroi, els enemics, les coses del camp i el que hi ha a tot arreu
 export const enOrdre = (mapa, hero) => [...new Set([...heroi(hero), ...delMapa(mapa), ...SEMPRE])];
 // El que cal per jugar en un mapa: el que és comú a tots, el terra, l'heroi i el que hi ha en aquest
-const COMU = ['icones_inici', 'marcs', 'icones', 'efectes', ...fulls('inici'), ...fulls('comu')];
+const COMU = ['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', ...fulls('inici'), ...fulls('comu')];
 export const perEixam = (mapa, hero) => [...COMU, ...heroi(hero), LLOCS[mapa].fons, ...delMapa(mapa)];
 
 // ---------- Els rebots ----------
@@ -68,10 +68,11 @@ export function perRebots(i, hero) {
 
 // El que cal per començar, amb el mode i l'heroi que hi ha triats
 export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm ? perEixam(RUTA[0], save.hero) : perRebots(save.dungeon, save.hero));
-// I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, el que cal per començar i, a L'Eixam, els mapes que vénen després.
+// I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins
+// passat mig minut) i els mapes que vénen després.
 // L'altre mode no es baixa fins que es tria.
 export const deFonsAra = (save) => [
   ...save.heroes.map((id) => HEROES[id].sprite),
   ...perJugar(save),
-  ...(DUNGEONS[save.dungeon].swarm ? RUTA.slice(1).flatMap((m) => perEixam(m, save.hero)) : []),
+  ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...RUTA.slice(1).flatMap((m) => perEixam(m, save.hero))] : []),
 ];

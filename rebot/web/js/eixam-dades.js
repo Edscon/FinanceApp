@@ -47,10 +47,9 @@ export const ARTEFACTES = {
   rellotge: { name: 'Rellotge aturat', tal: true, tancat: true, desc: 'Cada 24 segons, els enemics del voltant s’aturen un moment.', up: ['Cada 20 segons, i més estona.', 'Cada 16 segons, i encara més estona.'], q: { cd: [24, 20, 16], T: [1.7, 2.1, 2.6], r: [95, 110, 128] } },
 };
 
-// Dos artefactes a nivell 3 es poden fondre en encendre un fanal. Qualsevol parella val: el nou fa el que feien tots dos,
-// un 50 % més fort (JUNTS). Aquestes setze parelles, a més, tenen fusió pròpia: les dotze primeres són les mateixes receptes que al
-// mode de rebots, i les quatre últimes, les dels artefactes que s'obren jugant.
-export const JUNTS = 1.5;
+// Dos artefactes a nivell 3 es poden fondre en encendre un fanal. Qualsevol parella val, i cada una en fa un de nou (vegeu eixam-fosos.js). Aquestes
+// setze, a més, tenen recepta pròpia: les dotze primeres són les mateixes que al mode de rebots, i les quatre últimes, les dels artefactes que s'obren
+// jugant.
 export const RECEPTES = {
   constellacio: { name: 'Constel·lació', mena: 'esperit', segona: 'llamp', from: ['orbes', 'espurna'], desc: 'Cinc orbes lligats amb llampecs: qui toca el fil, crema.', q: { n: 5, dmg: 76, fil: 170, r: 50 } },
   perpetu: { name: 'Moviment perpetu', mena: 'cop', from: ['molla', 'baldufa'], desc: 'Tres baldufes que no s’aturen mai, i tot ataca un 30 % més de pressa.', q: { n: 3, dmg: 36 }, st: { cad: 0.3 } },
@@ -248,7 +247,7 @@ export const FOES = {
 
   // ---------- L'últim mapa ----------
   // L'Apagallums (vegeu FAR i eixam-far.js). fosc: el que rep de cada cop quan no li toca la claror de cap fanal
-  apagallums: { sprite: 'apagallums', name: 'L’Apagallums', scale: 1.75, r: 21, hp: 46000000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'apagallums', cap: true, fosc: 0.35 },
+  apagallums: { sprite: 'apagallums', name: 'L’Apagallums', scale: 1.75, r: 21, hp: 66000000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'apagallums', cap: true, fosc: 0.35 },
 
   // --- El que passa a mitja nit (vegeu FETS) ---
   // La garsa no ataca: vola al voltant amb el que ha robat, es posa a terra una estona i, si no la fan caure, se'n va.
@@ -280,7 +279,7 @@ export const NITS = {
   panta: {
     name: 'El Pantà', desc: 'Gripaus que rauquen en anell, mosquits i un terra que t’enganxa.',
     inici: 'La Flor del Fang ve d’aquí a cinc minuts', final: 'La Flor del Fang s’ha pansit.', ve: 'El fang bull sota els teus peus…', el: 'la Flor del Fang', tresor: 'El tresor de la Flor del Fang', a: 'cap al Pantà', avis: 'Aquí cada cop treu mig cor més',
-    musica: 'pantà', dur: 1, graus: [1, 1.2, 1.15, 2], capgraus: [1, 1, 1, 1.1], primers: 'gripau', esbart: 'mosquit', elits: ['gripau_vell', 'cucafera'], cap: 'flor',
+    musica: 'pantà', dur: 1, graus: [1, 1.2, 1.05, 2.2], capgraus: [1, 1, 1, 1.1], primers: 'gripau', esbart: 'mosquit', elits: ['gripau_vell', 'cucafera'], cap: 'flor',
     etapes: [
       { mix: { gripau: 1 } },
       { mix: { gripau: 6, mosquit: 2 }, esbart: 1 },
@@ -294,7 +293,7 @@ export const NITS = {
   farga: {
     name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents.',
     inici: 'El Forjador ve d’aquí a cinc minuts', final: 'El Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…', el: 'el Forjador', tresor: 'El tresor del Forjador', a: 'cap a la Farga', avis: 'Aquí cada cop treu un cor més',
-    musica: 'brasa', dur: 1, graus: [1, 1.75, 2.2, 5.6], capgraus: [1, 1.1, 1.35, 2], primers: 'caliu', esbart: 'follet', elits: ['espinos_gros', 'drac'], cap: 'forjador',
+    musica: 'brasa', dur: 1, graus: [1, 1.75, 2, 5.6], capgraus: [1, 1.1, 1.35, 2], primers: 'caliu', esbart: 'follet', elits: ['espinos_gros', 'drac'], cap: 'forjador',
     etapes: [
       { mix: { caliu: 1 } },
       { mix: { caliu: 6, bomba: 1 }, esbart: 1 },
@@ -309,7 +308,7 @@ export const NITS = {
   far: {
     name: 'El Far Apagat', desc: 'Només hi ha l’Apagallums. A les fosques gairebé no rep mal: porta’l a la llum.', sol: true,
     inici: 'Dalt de tot hi ha algú', final: 'El far torna a cremar.', ve: 'S’apaga una llum…', el: 'l’Apagallums', a: 'cap al far', avis: 'L’últim combat. D’aquí no se’n surt per cap portal',
-    musica: 'far', dur: 1, capgraus: [1, 0.85, 1.2, 1.3], cap: 'apagallums', etapes: [],
+    musica: 'far', dur: 1, capgraus: [1, 0.85, 1, 1.55], cap: 'apagallums', etapes: [],
   },
 };
 
@@ -359,7 +358,7 @@ export const CAMPANA = {
 //   mig cop més (vegeu `mult`). paga: les espurnes que dona cada cosa, per quant es multipliquen a cada mapa i quants punts en valen una; vidres: els de cada cap.
 export const RUTA = ['cementiri', 'panta', 'farga', 'far'];
 // Les ajudes que surten escrites la primera vegada, a part de les dels enemics (`pista`, a FOES): les que no siguin aquí no es recorden en tancar el joc
-export const PISTES = ['cofre', 'portal', 'indret', 'esclat', 'temps', 'furia', 'far_atura', 'far_mantell', 'far_encen', 'far_fosc'];
+export const PISTES = ['ulti', 'cofre', 'portal', 'indret', 'esclat', 'temps', 'furia', 'far_atura', 'far_mantell', 'far_encen', 'far_fosc'];
 
 export const VIATGE = {
   dura: 300, avisos: [60, 10], ve: 2.4, desperta: 120, brot: 22,
@@ -369,7 +368,7 @@ export const VIATGE = {
     vida: [[0, 0], [0.3, 0.18], [0.6, 0.47], [0.85, 0.9], [1, 1]],
   },
   gent: { mapa: [0, 3.3, 5.3, 12.5], rellotge: [8.5, 8.2, 8.2, 0], segon: 1 / 18 },
-  vida: { mapa: [0, 11, 31.4, 34], rellotge: [7.5, 11.9, 18.8, 0], segon: 1 / 13 },
+  vida: { mapa: [0, 12.1, 34.5, 37.5], rellotge: [7.5, 11.9, 18.8, 0], segon: 1 / 13 },
   xp: [1, 2.3, 3.6, 1],
   forts: {
     dia: [
@@ -395,14 +394,15 @@ export const FAR = {
   encen: [25, 1.5], fuet: [42, 0.7], nou: 3.5, // per encendre'n un: on s'ha de ser i quanta estona; des d'on hi arriba la fuetada i com ha d'anar de carregada. nou: segons que ell el deixa estar
   enlluerna: 1.7, atura: 2, xoca: 2.3, crema: 0.03, // segons que es queda aturat: si se li encén un fanal al costat, si una fuetada carregada l'enxampa apagant-ne un, i si envesteix el pilar.
   //   crema: des de la tercera fase, cada fanal que s'encén li treu aquesta part de la vida, sigui on sigui
-  talls: [0.68, 0.37, 0.1], canvi: 1.7, cors: 2, // a quina part de la vida canvia de fase, el que dura el canvi i els cors que hi deixa caure
+  talls: [0.68, 0.37, 0.1], canvi: 1.7, cors: 1, // a quina part de la vida canvia de fase, el que dura el canvi i els cors que hi deixa caure
   avanca: [0, 1, 1, 2], // a cada grau, de quantes fases va avançat en tot el que té un número per fase (menys a l'última)
-  ritme: [0.9, 0.75, 0.62, 0.62], grau: 0.09, pressa: [80, 90, 0.42], // com s'escurcen les pauses: a cada fase, a cada grau i si el combat s'allarga ([des de quan, en quants segons, quant])
+  ritme: [0.85, 0.66, 0.58, 0.58], grau: 0.09, pressa: [80, 90, 0.42], // com s'escurcen les pauses: a cada fase, a cada grau i si el combat s'allarga ([des de quan, en quants segons, quant])
   cansa: [100, 60], // com VIATGE.cap.cansa
-  mans: [[3, 1.6], [2.4, 1.25], [1.7, 0.95], [1.7, 0.95]], // l'heroi a les fosques: quan surt la primera mà de terra i cada quant les altres, a cada fase
+  alhora: [0, 0.6, 0.75, 0.75], // la marea i les mans no l'ocupen: quina part de la seva estona ja comença el que ve després, a cada fase
+  mans: [[3, 1.6], [1.9, 1.05], [1.7, 0.95], [1.7, 0.95]], // l'heroi a les fosques: quan surt la primera mà de terra i cada quant les altres, a cada fase
   mantell: [0, 2, 3, 4], trenca: 2.6, // en canviar de fase ho apaga tot i s'embolcalla de fosca: no rep mal fins que hi ha tants fanals encesos alhora. trenca: segons que llavors es queda aturat.
   //   A l'última el que el venç són els fanals: cadascun li crema una part del que li queda, i el quart l'acaba
-  robat: { n: [0, 3, 4, 3], cada: [0, 3, 2.4, 2.6], primer: 1.4, obre: 0.36, v: 50, T: 0.8 }, // a partir de la segona fase, dels fanals apagats en surten llums cap a l'heroi: quantes i cada quant
+  robat: { n: [0, 5, 6, 5], cada: [0, 2.3, 2.1, 2.3], primer: 1.4, obre: 0.36, v: 61, T: 0.8 }, // a partir de la segona fase, dels fanals apagats en surten llums cap a l'heroi: quantes i cada quant
   // El que fa a cada fase, per ordre
   plans: [
     ['apaga', 'corona', 'con', 'apaga', 'marea', 'con', 'corona'],
@@ -411,12 +411,12 @@ export const FAR = {
     ['marea', 'con', 'corona', 'ombres', 'gira', 'carrega'],
   ],
   va: 84, apaga: 1.6, totfosc: 2.3, // la pressa amb què va cap a un fanal, i el que triga a apagar-lo; i a apagar-los tots
-  corona: { n: [2, 3, 4, 2], cada: 0.62, llums: 26, buit: [4, 4, 3, 4], v: 54 }, // rotllanes de llums robades, amb dos forats per on passar
-  gira: { dura: 3.4, cada: 0.15, bracos: [2, 3, 4, 3], gir: 0.24, v: 62 }, // una espiral que a mig fer canvia de sentit
-  con: { n: [3, 4, 5, 4], cada: 0.78, r: 29, T: 1.25, segueix: 0.4 }, // l'apagador, que cau on és l'heroi
+  corona: { n: [2, 4, 4, 3], cada: 0.62, llums: 26, buit: [4, 4, 3, 4], v: 65 }, // rotllanes de llums robades, amb dos forats per on passar
+  gira: { dura: 3.4, cada: 0.15, bracos: [2, 4, 4, 3], gir: 0.24, v: 69 }, // una espiral que a mig fer canvia de sentit
+  con: { n: [4, 6, 6, 5], cada: 0.78, r: 29, T: 1.25, segueix: 0.4 }, // l'apagador, que cau on és l'heroi
   marea: { n: [1, 2, 2, 2], cada: 46, v: -43, buit: 0.52 }, // un cercle de fosca que es tanca des de la vora, amb dos forats
-  ombres: { n: 7, cada: 0.42, r: 15, T: 0.8 }, // mans que surten de terra darrere dels passos de l'heroi
-  carrega: { n: [1, 1, 2, 1], T: 0.85, v: 225, dura: 0.55 }, // una envestida curta
+  ombres: { n: 10, cada: 0.42, r: 15, T: 0.8 }, // mans que surten de terra darrere dels passos de l'heroi
+  carrega: { n: [1, 2, 2, 1], T: 0.85, v: 225, dura: 0.55 }, // una envestida curta
   alba: 5.5, punts: [240, 12], // un cop vençut, segons que es veu el far encès; i els punts de més per cada segon que ha sobrat de tants
 };
 
@@ -448,11 +448,16 @@ export const PROESES = {
   forts: { name: 'Caça major', icon: 'elite', desc: 'Venç {n} enemics forts', mena: 'forts', n: 15, obre: 'oliba' },
   panta: { name: 'Flor pansida', icon: 'mp_panta', desc: 'Venç la Flor del Fang', mena: 'cap', nit: 'panta', n: 1, obre: 'carambell' },
   farga: { name: 'Martell a terra', icon: 'mp_farga', desc: 'Venç el Forjador', mena: 'cap', nit: 'farga', n: 1, obre: 'rellotge' },
+  // I les que obren una ulti
+  ultis: { name: 'Dit al botó', icon: 'ulti', desc: 'Llança {n} ultis', mena: 'ultis', n: 30, obre: 'arrel' },
+  gegants: { name: 'De tu a tu', icon: 'elite', desc: 'Venç {n} Gegants', mena: 'mini', que: 'gegant', n: 8, obre: 'passes' },
+  revolada: { name: 'D’una revolada', icon: 'skull', desc: 'Endu-te {n} enemics amb una sola ulti', mena: 'revolada', n: 120, obre: 'esbarzer' },
+  monedes: { name: 'Tot el que toques', icon: 'coin', desc: 'Aplega {n} monedes en un viatge', mena: 'or', n: 40000, obre: 'mans' },
   viatge: { name: 'De punta a punta', icon: 'portal', desc: 'Venç l’Apagallums i acaba el viatge', mena: 'viatge', n: 1, cofre: 'or' },
   enlluerna: { name: 'Cop de llum', icon: 'mp_far', desc: 'Enlluerna l’Apagallums {n} cops en un combat', mena: 'far', que: 'enlluerna', n: 3, cofre: 'ferro' },
   pilar: { name: 'De cara al pilar', icon: 'stun', desc: 'Fes que l’Apagallums s’estavelli contra el pilar', mena: 'far', que: 'xoca', n: 1, vidres: 15 },
   multitud: { name: 'Contra una multitud', icon: 'skull', desc: 'Venç {n} enemics en un viatge', mena: 'morts', n: 6000, cofre: 'ferro' },
-  receptes: { name: 'Fonedor', icon: 'llibre', desc: 'Descobreix {n} fusions pròpies', mena: 'receptes', n: 8, cofre: 'ferro' },
+  receptes: { name: 'Fonedor', icon: 'llibre', desc: 'Descobreix {n} grans fusions', mena: 'receptes', n: 8, cofre: 'ferro' },
   intacte: { name: 'Gairebé intacte', icon: 'heart', desc: 'Venç un cap final amb {cops} cops rebuts, com a molt, en tot el mapa', mena: 'intacte', n: 1, cops: 3, cofre: 'or' },
   herois: { name: 'Tots hi valen', icon: 'nav_herois', desc: 'Venç un cap final amb {n} herois diferents', mena: 'herois', n: 4, cofre: 'or' },
   infern: { name: 'Viatge a l’Infern', icon: 'hard', desc: 'Acaba el viatge en grau Infern', mena: 'viatge', grau: 2, n: 1, cofre: 'or' },
@@ -465,7 +470,9 @@ export const PROESES = {
   cim: { name: 'Sense sostre', icon: 'nav_millores', desc: 'Porta un artefacte fins al nivell {n}', mena: 'cim', n: 15, vidres: 25 },
   llegendes: { name: 'Bona estrella', icon: 'm_sort', desc: 'Queda’t {n} pujades llegendàries en un viatge', mena: 'llegendes', n: 6, cofre: 'ferro' },
   troballes: { name: 'Drapaire', icon: 'bossa', desc: 'Descobreix les {n} troballes', mena: 'troballes', n: 33, vidres: 100 },
-  receptari: { name: 'Receptari complet', icon: 'modes', desc: 'Descobreix les {n} fusions pròpies', mena: 'receptes', n: 16, vidres: 120 },
+  receptari: { name: 'Receptari complet', icon: 'modes', desc: 'Descobreix les {n} grans fusions', mena: 'receptes', n: 16, vidres: 120 },
+  gresol: { name: 'Al gresol', icon: 'arrencada', desc: 'Descobreix {n} fusions', mena: 'fusions', n: 40, cofre: 'ferro' },
+  gresol2: { name: 'Gresol sense fons', icon: 'volca', desc: 'Descobreix {n} fusions', mena: 'fusions', n: 160, cofre: 'or' },
 };
 
 // ---------- El mercader ----------

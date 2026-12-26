@@ -10,7 +10,6 @@ import { ACC } from './acces.js';
 import * as FX from './fx.js';
 import * as PZ from './pinzell.js';
 
-const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const suau = (k) => k * k * (3 - 2 * k);
 // En unitats del dibuix, des dels peus i mirant a la dreta: d'on li surt el coll a la Cucafera, on té la punta del morro quan camina, i per on s'agafa el coll a

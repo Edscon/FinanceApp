@@ -2,6 +2,8 @@
 // troballes i de l'heroi. Només comptes: qui ho ensenya és eixam-panells.js.
 import { ARTEFACTES, RECEPTES, REACCIONS, MENES, TRETS } from './eixam-dades.js';
 import { TROBALLES, iconaDe, RARESES } from './eixam-troballes.js';
+import { idDe, nomDe, colorFos } from './eixam-fosos.js';
+import { put } from './i18n.js';
 
 const COP = '#f0e6d2';
 // El que piquen tots plegats, de tocar: la cua, mentre es camina; la roda, quan l'heroi s'atura; i la fuetada
@@ -12,6 +14,7 @@ const ALTRES = {
   bomba: { name: 'Les bombes', icon: 'polvora', color: '#ff8a4a' },
   ball: { name: 'El Gegant', icon: 'elite', color: '#e2574f' }, // quan balla, s'emporta els altres
   esclat: { name: 'L’esclat', icon: 'esclat', color: '#ffe08a' },
+  ulti: { name: 'La ulti', icon: 'ulti', color: '#ff8a5a' },
 };
 const deArtefacte = (id) => {
   const a = ARTEFACTES[id] || RECEPTES[id];
@@ -28,18 +31,23 @@ export function font(by, hero) {
   return ALTRES[by] || deArtefacte(by);
 }
 
-// De més a menys: [{ by, n, part, name, icon, color }]. part: la part de tot el mal, de 0 a 1
+// De més a menys: [{ by, n, part, name, icon, color }]. part: la part de tot el mal, de 0 a 1. El que piquen els dos d'una fusió va tot junt, amb el nom de la fusió
 export function repartiment(s) {
   const L = {};
+  const F = {}; // de cada un dels que s'han fos, l'artefacte on és ara
+  for (const a of s.slots) if (a.ids.length > 1) for (const id of a.ids) F[id] = a;
+  const foses = new Map();
   for (const k in s.by) {
-    const by = JUNTS[k] || k;
+    const by = F[k] ? idDe(F[k]) : JUNTS[k] || k;
+    if (F[k]) foses.set(by, F[k]);
     L[by] = (L[by] || 0) + s.by[k];
   }
   const tot = Object.values(L).reduce((a, b) => a + b, 0) || 1;
-  return Object.entries(L).map(([by, n]) => ({ by, n, part: n / tot, ...(font(by, s.hero.type) || { name: by, icon: 'orbes', color: COP }) })).filter((o) => o.n > 0).sort((a, b) => b.n - a.n);
+  const qui = (by) => (foses.has(by) ? { name: put(nomDe(foses.get(by))), icon: by, color: colorFos(foses.get(by).ids[1]) } : font(by, s.hero.type) || { name: by, icon: 'orbes', color: COP });
+  return Object.entries(L).map(([by, n]) => ({ by, n, part: n / tot, ...qui(by) })).filter((o) => o.n > 0).sort((a, b) => b.n - a.n);
 }
 // La part que ha fet un dels que es porten, amb tot el que ha picat ell (no hi compten les reaccions, que són de dos)
 export function partDe(s, ids) {
   const L = repartiment(s);
-  return L.reduce((t, o) => t + (ids.includes(o.by) ? o.part : 0), 0);
+  return L.reduce((t, o) => t + (o.by === ids.join('+') || ids.includes(o.by) ? o.part : 0), 0);
 }

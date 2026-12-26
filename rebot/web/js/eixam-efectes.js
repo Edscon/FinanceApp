@@ -867,7 +867,7 @@ export function estrena(E) {
     ctx.restore();
   }
   const o = E.estrena;
-  if (!o) return;
+  if (!o || (E.avis && E.avis.fusio && E.avis.fusio.id === o.id)) return; // si s'acaba de fondre, el nom ja és al rètol
   const pop = o.t < 0.2 && !ACC.calm ? 0.5 + 0.5 * surt(o.t / 0.2) + 0.18 * Math.sin((o.t / 0.2) * Math.PI) : 1;
   const a = Math.min(1, (o.dur - o.t) * 4);
   const text = tr(o.name);
@@ -941,13 +941,13 @@ export function cartell(E, b) {
 
 const TONS = [[100, '#c8a2ff'], [75, '#ff7ab8'], [50, '#ff5a4a'], [25, '#ff8a3a'], [10, '#ffc24a'], [0, '#f2e8d2']];
 export const tonCadena = (n) => TONS.find(([k]) => n >= k)[1];
-// A la dreta, sota de les morts: quantes en portes de seguides i el temps que et queda per fer-ne una altra
+// A la dreta, sota de les morts: quantes en portes de seguides i el temps que et queda per fer-ne una altra. Retorna fins on arriba, o 0 si no n'hi ha
 export function cadena(E, y) {
   const { ctx, cv, u } = E.v;
   const C = E.s.re.cadena;
   const F = E.cadena; // el que se n'està veient: { n, pop, fi: quan s'ha acabat }
   const n = C.n || F.n;
-  if (n < 3 || (!C.n && F.fi <= 0)) return;
+  if (n < 3 || (!C.n && F.fi <= 0)) return 0;
   const a = C.n ? 1 : Math.min(1, F.fi * 1.6);
   const x = cv.width - 11 * u;
   const mida = (19 + 11 * Math.min(1, n / 60)) * u * (1 + 0.3 * F.pop);
@@ -968,7 +968,7 @@ export function cadena(E, y) {
   ctx.globalAlpha = 1;
   // El premi d'una fita
   const f = F.fita;
-  if (!f) return;
+  if (!f) return by + 19 * u;
   const k = Math.min(1, f.t / 0.16);
   const q = Math.round(17 * u);
   const fy = by + 31 * u;
@@ -978,6 +978,7 @@ export function cadena(E, y) {
   ctx.drawImage(icon(f.p === 'or' ? 'coin' : f.p === 'iman' ? 'iman' : 'cofre', q), x - q, fy - q / 2, q, q);
   retol(ctx, text, x - q - 4 * u, fy, m, PAL.gold, 'right');
   ctx.globalAlpha = 1;
+  return fy + 9 * u;
 }
 
 // ---------- El pas del temps ----------

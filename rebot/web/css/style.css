@@ -198,6 +198,7 @@ button {
 }
 .carta .conj.on { color: var(--or); }
 .carta .conj.prop { color: var(--text); }
+.carta .conj.casa { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 5); }
 .fusio {
   position: fixed;
   z-index: 60;
@@ -688,6 +689,8 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 
 .ajustos .resum { gap: calc(var(--u) * 4); padding: calc(var(--u) * 12) calc(var(--u) * 20); }
 .ajustos .fila { min-height: calc(var(--u) * 34); }
+.ajustos .peu-fix { position: sticky; bottom: calc(var(--u) * -7); z-index: 2; display: flex; justify-content: center; margin: calc(var(--u) * -8) calc(var(--u) * -16) 0; padding: calc(var(--u) * 12) 0 calc(var(--u) * 9); background: linear-gradient(to top, #08070b 58%, rgba(8, 7, 11, 0)); pointer-events: none; }
+.ajustos .peu-fix .boto { margin: 0; pointer-events: auto; }
 .ajustos .versio { margin: calc(var(--u) * 2) 0 0; text-align: center; font-size: calc(var(--u) * 10.5 * var(--t, 1)); color: #6b665f; }
 .fila.commuta { width: 100%; cursor: pointer; color: var(--text); font-size: calc(var(--u) * 16 * var(--t, 1)); }
 .fila.enllac { width: 100%; cursor: pointer; color: var(--text); font-size: calc(var(--u) * 16 * var(--t, 1)); }
@@ -1213,6 +1216,20 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .receptari .marcada .crida, .receptari .com { color: #ffd98a; }
 .receptari .subpestanyes { margin-top: 0; }
 .receptari .subpestanyes button.sub { padding-inline: 0; border-width: 0 0 calc(var(--u) * 2); background: none; font-family: inherit; }
+.tria-art { flex: none; display: grid; grid-template-columns: repeat(8, 1fr); gap: calc(var(--u) * 4); }
+.tria-art button { display: flex; justify-content: center; min-width: 0; padding: calc(var(--u) * 4) 0; border: 0; border-radius: calc(var(--u) * 8); background: #1d1b22; cursor: pointer; }
+.tria-art button.actiu { background: #2c2933; box-shadow: inset 0 0 0 calc(var(--u) * 1.6) var(--c); }
+.tria-art .tancat .icona { filter: brightness(0) invert(0.3); }
+.receptari .fixa { position: sticky; top: 0; z-index: 2; flex: none; display: flex; min-height: calc(var(--u) * 146); }
+.receptari .fixa .oculta .ic .icona { filter: grayscale(1) brightness(0.42); }
+.receptari .rotlle > .sub { margin: 0 calc(var(--u) * 4); text-align: left; }
+.rajoles { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 5); }
+.rajola { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); min-width: 0; padding: calc(var(--u) * 6) calc(var(--u) * 2); border: 0; border-radius: calc(var(--u) * 9); background: #1d1b22; font: inherit; font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 500; line-height: 1.12; text-align: center; color: var(--text); cursor: pointer; }
+.rajola.oculta { color: var(--apagat); }
+.rajola.oculta .icona { filter: grayscale(1) brightness(0.36); }
+.rajola.gran { box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #7d5f2c; }
+.rajola.marcada span { color: #ffd98a; }
+.rajola.actiu { background: #2f2b37; box-shadow: inset 0 0 0 calc(var(--u) * 1.8) #cfc7dc; }
 .receptari .subpestanyes + .sub { flex: none; min-height: calc(var(--u) * 34); margin: 0; }
 
 /* Les menes: cada atac és d'una, i cada una té el seu color. Les reaccions van dels colors de les dues que les fan */
@@ -1369,6 +1386,33 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .carta.eix.per-triar { min-height: calc(var(--u) * 88); }
 .per-triar .nova { display: inline-flex; align-items: center; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 5); padding: calc(var(--u) * 1) calc(var(--u) * 8); border-radius: calc(var(--u) * 9); background: rgba(140, 214, 255, 0.16); font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 700; color: #bfe9ff; }
 .eixam-altar .no-pot { opacity: 0.55; }
+
+/* La ulti: tres targetes, amb la mostra de banda a banda i, a sota, la icona i el que fa */
+.cos.eixam-ulti { gap: calc(var(--u) * 11); }
+.eixam-ulti .sub { margin-top: calc(var(--u) * -4); }
+.carta.eix.ulti { flex-direction: column; align-items: stretch; gap: calc(var(--u) * 7); min-height: 0; padding: calc(var(--u) * 9) calc(var(--u) * 10) calc(var(--u) * 10); }
+.carta.ulti .mostra { width: 100%; min-height: 0; height: clamp(var(--u) * 84, (100dvh - var(--u) * 428) / 3, var(--u) * 116); } /* que hi càpiguen les tres senceres */
+.carta.ulti .mostra.sense { display: none; }
+.carta.ulti .dins { display: flex; align-items: center; gap: calc(var(--u) * 10); padding: 0 calc(var(--u) * 4); }
+.carta.ulti .tx { align-self: center; }
+.carta.ulti .nom { color: #fff3d8; }
+.carta.ulti .desc { margin-top: calc(var(--u) * 2); line-height: 1.22; }
+.carta.eix.ulti .que { color: var(--c); }
+/* I a la pausa */
+.resum.bloc-ulti { width: 100%; display: flex; flex-flow: row wrap; align-items: center; gap: calc(var(--u) * 6) calc(var(--u) * 10); padding: calc(var(--u) * 10) calc(var(--u) * 20) calc(var(--u) * 12); text-align: left; }
+.bloc-ulti .fila { width: 100%; min-height: 0; gap: calc(var(--u) * 12); color: var(--text); font-size: calc(var(--u) * 16 * var(--t, 1)); }
+.bloc-ulti .carrega { flex: 1; height: calc(var(--u) * 7); border-radius: calc(var(--u) * 4); background: linear-gradient(90deg, var(--c) calc(var(--k) * 100%), rgba(255, 255, 255, 0.08) 0); box-shadow: 0 0 0 calc(var(--u) * 1.4) #0b0a0d; }
+.tria-ulti { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 8) calc(var(--u) * 10); padding: calc(var(--u) * 3) 0; }
+.una-ulti { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 5); width: calc(var(--u) * 58); height: calc(var(--u) * 66); padding: 0; border: 0; border-radius: calc(var(--u) * 9); background: rgba(255, 255, 255, 0.045); color: inherit; font: inherit; cursor: pointer; }
+.una-ulti .icona { opacity: 0.6; }
+.una-ulti .punts-nivell i { width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
+.una-ulti.actiu { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--c); }
+.una-ulti.actiu .icona { opacity: 1; }
+.bloc-ulti .tx { flex: 1 1 calc(var(--u) * 200); min-width: 0; min-height: calc(var(--u) * 60 * var(--t, 1)); }
+.bloc-ulti .tx.sola { min-height: 0; }
+.bloc-ulti .nom { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 21 * var(--t, 1)); line-height: 1.05; color: var(--c); }
+.bloc-ulti .desc { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 13.5 * var(--t, 1)); line-height: 1.3; color: #c4bdb0; }
+.bloc-ulti .nota { width: 100%; margin: 0; font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: var(--apagat); }
 
 /* Qui ha fet el mal: una barra per a cada artefacte, reacció o troballa, del seu color */
 .qui-pica { width: 100%; display: flex; flex-direction: column; gap: calc(var(--u) * 6); padding: calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 8); text-align: left; }
