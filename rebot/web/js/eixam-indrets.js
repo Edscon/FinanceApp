@@ -127,7 +127,7 @@ export function indrets(U) {
       l.qui = [];
       for (let i = 0; i < n; i++) {
         const an = a0 + (i * TAU) / n;
-        const e = U.spawn(s, NITS[s.nit].elit, l.x + Math.cos(an) * 60, l.y + Math.sin(an) * 60, { force: true, hpk: U.duresa(s) * d.vida });
+        const e = U.spawn(s, NITS[s.nit].elits[0], l.x + Math.cos(an) * 60, l.y + Math.sin(an) * 60, { force: true, hpk: U.duresa(s) * d.vida });
         e.neix = 0.9;
         l.qui.push(e.id);
         s.events.push({ t: 'surt', x: e.x, y: e.y, type: e.type, id: e.id });
@@ -282,7 +282,7 @@ export function indrets(U) {
     const q = s.indrets.cau;
     const f = FOES[e.type];
     if (q.t > 0 || s.far || s.phase !== 'joc' || e.boss || f.elit || f.manso) return;
-    if (Math.abs(e.x - s.hero.x) > s.view[0] - 14 || Math.abs(e.y - s.hero.y) > s.view[1] - 50) return;
+    if (Math.abs(e.x - s.hero.x - s.mira[0]) > s.view[0] - 14 || Math.abs(e.y - s.hero.y - s.mira[1]) > s.view[1] - 50) return;
     deixa(s, e.x, e.y);
   }
   // Deixa a terra la que toca, o la que es digui (per a proves)

@@ -78,7 +78,8 @@ if (process.send) {
   const cent = (a, b) => `${Math.round((100 * a) / (b || 1))} %`;
   for (const v of variants) {
     const [nom, quins = '{}'] = v.split('|');
-    const feina = Array.from({ length: n }, (_, i) => herois.map((hero) => ({ hero, seed: (+ENV.LLAVOR || 700) + i }))).flat();
+    // Una llavor diferent per a cada viatge: si els vuit herois en compartissin quatre, la mesura ballaria molt més
+    const feina = Array.from({ length: n }, (_, i) => herois.map((hero, j) => ({ hero, seed: (+ENV.LLAVOR || 700) + i * herois.length + j }))).flat();
     const R = [];
     await Promise.all(Array.from({ length: +ENV.FILS || 4 }, () => new Promise((fi) => {
       const k = fork(fileURLToPath(import.meta.url), [], { env: { ...ENV, VARIANT: quins } });

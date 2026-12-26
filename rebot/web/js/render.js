@@ -17,7 +17,10 @@ import { drawHome, drawEspera } from './inici.js';
 const PADX = WALL + 2;
 const PADT = WALL_TOP + 2;
 const PADB = WALL + 2;
-export const SPR = 1.2; // escala dels personatges respecte al seu cercle de xoc
+// Escala dels dibuixos respecte al seu cercle de xoc: els personatges, un punt més petits que les coses de la sala i que els caps finals, que imposen
+export const SPR = 1.12;
+export const COSA = 1.2;
+export const escala = (d) => (d.entry || d.link ? COSA : SPR) * (d.scale || 1);
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mk = (w, h) => {
@@ -53,7 +56,7 @@ export function resize(v) {
   v.ox = Math.round((W * dpr - RW * S) / 2);
   v.oy = Math.round(top * dpr + PADT * S);
   v.bot = (H - top - uh * sc) * dpr;
-  v.res = Math.ceil(S * SPR * 2) / 2;
+  v.res = Math.ceil(S * COSA * 2) / 2;
   if (v.room) buildBg(v);
 }
 
@@ -737,7 +740,7 @@ function plots(v, ctx, s, time, aim) {
       ctx.ellipse(x, y + 2, 8.5, 6, 0, 0, TAU);
       ctx.stroke();
       ctx.globalAlpha = 0.22 + 0.12 * k;
-      drawSprite(ctx, 'carbassa', x, y + 5, { res: v.res, scale: SPR * 0.9 });
+      drawSprite(ctx, 'carbassa', x, y + 5, { res: v.res, scale: COSA * 0.9 });
       ctx.restore();
     }
     if (it.kind === 'raise') {
@@ -757,7 +760,7 @@ function plots(v, ctx, s, time, aim) {
       ctx.lineTo(it.x, it.y);
       ctx.stroke();
       ctx.globalAlpha = 0.28 + 0.16 * k;
-      drawSprite(ctx, d.sprite, it.x, it.y + d.r * 0.5, { res: v.res, scale: SPR * (d.scale || 1), tint: '#a8f0a0', tintA: 0.75 });
+      drawSprite(ctx, d.sprite, it.x, it.y + d.r * 0.5, { res: v.res, scale: escala(d), tint: '#a8f0a0', tintA: 0.75 });
       ctx.restore();
     } else if (it.kind === 'web') {
       ctx.save();
@@ -835,7 +838,7 @@ function rails(v, ctx, s, time, aim) {
   for (const p of s.props) {
     const d = PROPS[p.type];
     if (!p.alive || !d.gate || raised(v, p) >= 1) continue;
-    drawSprite(ctx, d.low, p.x, p.y, { res: v.res, scale: SPR });
+    drawSprite(ctx, d.low, p.x, p.y, { res: v.res, scale: COSA });
     if (!shuts(s, p) || s.phase === 'enemy') continue;
     const m = s.hero.r * 0.5;
     const end = aim && aim.pv.snap ? aim.pv.pts[aim.pv.pts.length - 1] : null;
@@ -890,7 +893,7 @@ function bars(v, ctx, p, d) {
   footing(ctx, p, k);
   ctx.save();
   ctx.globalAlpha = Math.min(1, k * 1.8);
-  drawSprite(ctx, d.sprite, p.x + (p.hw > p.hh ? 0 : jig), p.y + (p.hw > p.hh ? jig * 0.6 : 0) + (1 - k) * 6, { res: v.res, scale: SPR, sy: p.hw > p.hh ? 0.4 + 0.6 * k : 1 });
+  drawSprite(ctx, d.sprite, p.x + (p.hw > p.hh ? 0 : jig), p.y + (p.hw > p.hh ? jig * 0.6 : 0) + (1 - k) * 6, { res: v.res, scale: COSA, sy: p.hw > p.hh ? 0.4 + 0.6 * k : 1 });
   ctx.restore();
 }
 
@@ -1020,7 +1023,7 @@ function strings(v, ctx, e, time, there) {
     ctx.stroke();
   }
   ctx.globalAlpha = there ? 0.5 : 0.17 + 0.05 * Math.sin(time * 3 + e.id);
-  drawSprite(ctx, d.sprite, bx, by + e.r * 0.5, { res: v.res, scale: SPR * (d.scale || 1), flip: e.face < 0, tint: d.glow, tintA: 0.7 });
+  drawSprite(ctx, d.sprite, bx, by + e.r * 0.5, { res: v.res, scale: escala(d), flip: e.face < 0, tint: d.glow, tintA: 0.7 });
   ctx.restore();
 }
 
@@ -1641,7 +1644,7 @@ function suit(v, ctx, p, time) {
   shadow(ctx, x, y + p.r * 0.45, p.r * 1.15);
   const sq = a.sq * 0.25;
   const jig = a.tw && !ACC.calm ? Math.sin(time * 26) * 0.08 : 0; // quan camina sola (variant), trontolla
-  drawSprite(ctx, 'armadura', x, y + p.r * 0.5 - hop, { res: v.res, scale: SPR, flip: p.face < 0, sx: 1 + sq, sy: 1 - sq, lean: jig, tint: PAL.bone, tintA: a.flash * 0.75 });
+  drawSprite(ctx, 'armadura', x, y + p.r * 0.5 - hop, { res: v.res, scale: COSA, flip: p.face < 0, sx: 1 + sq, sy: 1 - sq, lean: jig, tint: PAL.bone, tintA: a.flash * 0.75 });
   for (let i = 0; i < p.top; i++) {
     const cx = x + (i - (p.top - 1) / 2) * 5.4;
     const cy = y + p.r * 0.5 + 6; // sota els peus, com la vida dels enemics
@@ -1705,12 +1708,12 @@ function pumpkin(v, ctx, p, d) {
   const sq = a.sq * 0.22;
   if (going) {
     shadow(ctx, p.x, p.y + p.r * 0.7, p.r, 0.36);
-    drawSprite(ctx, d.ball, p.x, p.y, { res: v.res, scale: SPR, rot: a.rot, sx: 1 + sq, sy: 1 - sq });
+    drawSprite(ctx, d.ball, p.x, p.y, { res: v.res, scale: COSA, rot: a.rot, sx: 1 + sq, sy: 1 - sq });
     volume(ctx, p.x, p.y, p.r + 0.6);
     return;
   }
   shadow(ctx, p.x, p.y + p.r * 0.45, p.r * 1.2, 0.4);
-  drawSprite(ctx, p.worn ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, flip: p.id % 2 === 1 });
+  drawSprite(ctx, p.worn ? d.worn : d.sprite, p.x, p.y + p.r * 0.5, { res: v.res, scale: COSA, sx: 1 + sq, sy: 1 - sq, flip: p.id % 2 === 1 });
 }
 
 const MIRA = new Set(['roca', 'columna', 'runa', 'esquerda', 'cristall', 'drusa', 'bolet_salt', 'gerra']);
@@ -1739,7 +1742,7 @@ function prop(v, ctx, p) {
   // Les pedres i les runes, cadascuna mirant cap a un costat
   const flip = MIRA.has(p.type) && (p.id * 7) % 3 === 1;
   const fall = a && a.drop ? 900 * a.drop : 0; // encara cau del sostre
-  drawSprite(ctx, nom, p.x, p.y + p.r * 0.5 - fall, { res: v.res, scale: SPR, sx: 1 + sq, sy: 1 - sq, flip });
+  drawSprite(ctx, nom, p.x, p.y + p.r * 0.5 - fall, { res: v.res, scale: COSA, sx: 1 + sq, sy: 1 - sq, flip });
 }
 
 // Icona del tret d'un campió: dues fletxes (ràpid), un escut (blindat) o un esclat (explosiu)
@@ -1891,7 +1894,7 @@ function enemy(v, ctx, it, time, s, intro) {
   drawSprite(ctx, pose, x + lx, y + e.r * 0.5 - lift - it.hop, {
     res: (d.scale || 1) > 1.2 ? Math.ceil(v.res * d.scale) : v.res,
     flip: face < 0,
-    scale: SPR * spawn * (d.scale || 1),
+    scale: spawn * escala(d),
     sx: (1 + a.sq * 0.28 - br) * (come ? come.sx : 1),
     sy: (1 - a.sq * 0.28 + br) * (come ? come.sy : 1),
     tint: dizzy ? '#ffe9a8' : '#ffffff',
@@ -1906,7 +1909,7 @@ function enemy(v, ctx, it, time, s, intro) {
     return;
   }
   // On acaba el dibuix per dalt: els números i les marques van just a sobre del cap, faci l'alçada que faci
-  const cap = Math.max(-WALL_TOP + 6, y + e.r * 0.5 - lift - it.hop + SPRITES[sprite].box[1] * SPR * (d.scale || 1));
+  const cap = Math.max(-WALL_TOP + 6, y + e.r * 0.5 - lift - it.hop + SPRITES[sprite].box[1] * escala(d));
   const mid = off ? lx : 0;
   if (e.trait) traitIcon(ctx, e.trait, x - 8, cap + 4, TRAITS[e.trait].color, time + a.ph);
   // Barra de vida (només si està ferit)
@@ -2096,7 +2099,7 @@ function echoes(v, ctx, s, time) {
     ctx.lineTo(p[0], p[1] - 2);
     ctx.stroke();
     ctx.globalAlpha = 0.24 + 0.06 * Math.sin(time * 3 + e.id);
-    drawSprite(ctx, ENEMIES[e.type].sprite, p[0], p[1] + e.r * 0.5, { res: v.res, flip: e.face > 0, scale: SPR });
+    drawSprite(ctx, ENEMIES[e.type].sprite, p[0], p[1] + e.r * 0.5, { res: v.res, flip: e.face > 0, scale: escala(ENEMIES[e.type]) });
     ctx.restore();
   }
 }
@@ -2158,7 +2161,7 @@ function hero(v, ctx, g, time) {
   if (flying) {
     FX.drawTrail(ctx, g.fx, HEROES[h.type].trail || PAL.spirit);
     shadow(ctx, h.x, h.y + h.r * 0.75, h.r * 0.95, 0.35);
-    drawSprite(ctx, d.ball, h.x, h.y, { res: v.res, scale: SPR, rot: v.rot, sx: 1 + a.sq * 0.25, sy: 1 - a.sq * 0.25 });
+    drawSprite(ctx, d.ball, h.x, h.y, { res: v.res, scale: COSA, rot: v.rot, sx: 1 + a.sq * 0.25, sy: 1 - a.sq * 0.25 });
     volume(ctx, h.x, h.y, h.bare ? 5.8 : 8);
     return;
   }

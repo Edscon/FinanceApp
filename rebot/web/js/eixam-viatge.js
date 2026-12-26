@@ -236,7 +236,7 @@ export function rellotge(E, y1) {
     const q = queda(s);
     const n = Math.ceil(q);
     const [a, b] = VIATGE.avisos;
-    const c = n <= b ? '#ff7a68' : n <= a ? '#ffcf6e' : PAL.bone;
+    const c = n <= b ? '#ff7a68' : n <= a ? '#ffa06a' : n <= VIATGE.desperta ? '#ffcf6e' : PAL.bone;
     // Els últims segons batega: cada segon fa un cop i es calma
     const cop = n <= b && q > 0 && !ACC.calm ? (q % 1) ** 3 : 0;
     retol(ctx, temps(n), W / 2, y1, 22 * u * (1 + 0.24 * cop + 0.3 * E.quedaT), c);

@@ -10,7 +10,7 @@ import { ACC } from './acces.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
 import { INDRETS, CAIGUDES, aturat, enfuriat } from './eixam-indrets.js';
-import { cosa, esVeu, flama, lluir, retol } from './eixam-dibuix.js';
+import { cosa, damuntCap, esVeu, flama, lluir, retol } from './eixam-dibuix.js';
 import * as OR from './eixam-or.js';
 import * as PZ from './pinzell.js';
 
@@ -197,7 +197,7 @@ export function plaques(E) {
   for (const o of s.indrets.L) if (!o.fet && (!l || lluny(o) < lluny(l))) l = o;
   if (l) {
     const a = clamp((PROP - lluny(l)) / 22, 0, 1) * clamp((s.t - l.t) * 2 - 0.6, 0, 1);
-    if (a <= 0.02 || !esVeu(E, l.x, l.y - 20)) return;
+    if (a <= 0.02 || !esVeu(E, l.x, l.y - 20) || damuntCap(E, l.x, l.y - 52)) return;
     const d = INDRETS[l.k];
     const q = PECA[l.k];
     const nom = tr(d.name);

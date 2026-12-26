@@ -1278,22 +1278,21 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .seguit .numero { display: flex; align-items: baseline; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 14 * var(--t, 1)); }
 
 /* El que ja portes */
-.motxilla-eix, .gresol { display: flex; justify-content: center; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 6); }
-.motxilla-eix .lloc { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: 50%; background: rgba(28, 26, 35, 0.92); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #5a5661; }
-.motxilla-eix .lloc.buit { background: rgba(20, 19, 26, 0.5); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #34323b; }
+.motxilla-eix, .gresol { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * min(6, var(--m, 44) / 6)) calc(var(--u) * min(6, var(--m, 44) / 7)); margin-top: calc(var(--u) * 6); }
+.motxilla-eix .lloc { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * var(--m, 44)); height: calc(var(--u) * var(--m, 44)); border-radius: 50%; background: rgba(28, 26, 35, 0.92); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #5a5661; }
 .lloc.fos { box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #d8874a !important; }
 /* El nivell, passat el 3 */
 .lloc .mes { position: absolute; top: calc(var(--u) * -5); right: calc(var(--u) * -4); padding: 0 calc(var(--u) * 4); border-radius: calc(var(--u) * 7); background: #0e0d12; box-shadow: 0 0 0 calc(var(--u) * 1.2) #c9613a; font-size: calc(var(--u) * 11); font-weight: 700; line-height: calc(var(--u) * 14); color: #ffcf8a; }
 .motxilla-eix .lloc.te-mena { background: radial-gradient(closest-side, #1c1a23 calc(100% - var(--u) * 2.2), transparent calc(100% - var(--u) * 1.6)), linear-gradient(135deg, var(--c) 50%, var(--d) 50%); box-shadow: none; }
 .motxilla-eix .lloc.te-mena.fos { box-shadow: 0 0 0 calc(var(--u) * 1.2) #d8874a !important; }
 .lloc .punts-nivell { position: absolute; bottom: calc(var(--u) * -3); left: 50%; transform: translateX(-50%); gap: calc(var(--u) * 3); }
-.lloc .punts-nivell i { width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
+.lloc .punts-nivell { gap: calc(var(--u) * min(3, var(--m, 44) / 12)); }
+.lloc .punts-nivell i { width: calc(var(--u) * min(6, var(--m, 44) / 6)); height: calc(var(--u) * min(6, var(--m, 44) / 6)); }
 .lloc .icona + .icona { margin-left: calc(var(--u) * -4); }
 
 /* El fanal encès: triar què es fon */
 .premi-fanal { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); color: var(--or); }
-.gresol .lloc { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 47); height: calc(var(--u) * 54); padding: 0; border: 0; border-radius: calc(var(--u) * 10); background: #1f1d25; box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #3b3942; font: inherit; color: inherit; }
-.gresol .lloc:disabled { opacity: 0.45; }
+.gresol .lloc { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * var(--m, 47)); height: calc(var(--u) * var(--m, 47) * 1.15); padding: 0; border: 0; border-radius: calc(var(--u) * 10); background: #1f1d25; box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #3b3942; font: inherit; color: inherit; }
 .gresol .lloc.pot { cursor: pointer; box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #8a7440; }
 .gresol .lloc.triat { background: #4a2f1f; box-shadow: inset 0 0 0 calc(var(--u) * 2.4) var(--or), 0 0 calc(var(--u) * 16) rgba(255, 179, 90, 0.35); }
 .carta.resultat { cursor: default; margin-top: calc(var(--u) * 6); }
@@ -1318,7 +1317,8 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 /* Canviar les targetes per unes altres */
 .boto.canvi { display: flex; align-items: center; gap: calc(var(--u) * 10); margin: 0; padding: calc(var(--u) * 7) calc(var(--u) * 16) calc(var(--u) * 9); font-size: calc(var(--u) * 17); }
 .boto.canvi.totes { min-width: 0; justify-content: center; gap: calc(var(--u) * 12); padding: calc(var(--u) * 9) calc(var(--u) * 20) calc(var(--u) * 11); font-size: calc(var(--u) * 19); color: #ffeec4; filter: drop-shadow(0 0 calc(var(--u) * 7) rgba(255, 194, 60, 0.4)); }
-.peu-tria { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); }
+/* Encara que es portin molts artefactes i no hi càpiga tot, el botó sempre queda a la vista */
+.peu-tria { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); }
 .boto.canvi .preu { min-width: 0; font-size: calc(var(--u) * 18); }
 .boto.canvi .preu b { font-weight: 400; }
 .vel.altres .carta { transition-delay: calc(var(--i, 0) * 70ms); }

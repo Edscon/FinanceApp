@@ -23,7 +23,7 @@ export const RARESES = [
 // seca: com pugen les bones a cada cofre que passa sense que en surti cap. mort, fort: l'or que deixa cada enemic.
 // tres: part dels cofres dels forts que en pugen tres de cop. moneda: el que val una moneda de terra, com a mínim i en parts d'un cofre. cau: el que
 // triga a caure el que deixa la pedra que crida; fins llavors no s'obre, que s'ha de veure.
-export const COFRE = { preu: [14, 24, 9], mapa: [1, 3, 6, 6], bloc: 0.8, r: 15, seca: 0.22, mort: 1, fort: 8, tres: 0.14, moneda: [5, 0.12], cau: 0.7 };
+export const COFRE = { preu: [14, 24, 9], mapa: [1, 3, 6, 6], bloc: 0.8, r: 15, seca: 0.22, mort: 1, fort: 8, tres: 0.14, moneda: [5, 0.12], cau: 0.7, creix: [1, 0.5, 0.15, 0], ple: 200 };
 
 // st: el que suma cada una, com un talismà. prob: una probabilitat, que amb cada una de més creix menys (vegeu `part`).
 // x: la xifra que es llegeix, si no és cap de les dues. mena: la dels atacs que fa. icon: si fa servir el dibuix d'una altra cosa.
@@ -120,7 +120,8 @@ export function suma(s, st) {
 export function pesos(s) {
   const luck = s.st.sort + 0.12 * s.sort;
   const k = 1 + COFRE.seca * s.tro.seca;
-  return RARESES.map((r, i) => r.pes * (1 + r.sort * luck) * (i > 1 ? k : 1));
+  const a = Math.min(1, s.t / COFRE.ple); // els primers cofres del viatge gairebé tot ho donen comú
+  return RARESES.map((r, i) => r.pes * (1 + r.sort * luck) * (i > 1 ? k : 1) * (COFRE.creix[i] + (1 - COFRE.creix[i]) * a));
 }
 const cap = (s, id) => TROBALLES[id].max && quantes(s, id) >= TROBALLES[id].max;
 // Els pesos quan ha de ser rara o millor (el tresor d'un cap final)

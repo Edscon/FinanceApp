@@ -29,7 +29,7 @@ const heroi = (id) => totDe(HEROES[id].sprite);
 // Els dibuixos propis d'un mapa: els enemics, les coses del camp i el portal
 export function delMapa(mapa) {
   const N = NITS[mapa];
-  const F = new Set([N.primers, N.esbart, N.elit, N.cap, ...N.etapes.flatMap((e) => Object.keys(e.mix))].filter((f) => FOES[f]));
+  const F = new Set([N.primers, N.esbart, ...(N.elits || []), N.cap, ...N.etapes.flatMap((e) => Object.keys(e.mix))].filter((f) => FOES[f]));
   for (const f of [...F]) if (FOES[f].parts) F.add(FOES[f].parts[0]);
   const L = new Set();
   for (const f of F) for (const base of [FOES[f].sprite, FOES[f].fora, FOES[f].nu]) if (base) for (const n of totDe(base)) L.add(n);

@@ -1,7 +1,7 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
 import { createRoom, step, launch, brake, skill, preview, applyMods, heal, shift, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { createView, resize, setRoom, addGap, addPit, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, INTRO } from './render.js';
+import { createView, resize, setRoom, addGap, addPit, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, COSA, escala, INTRO } from './render.js';
 import * as FX from './fx.js';
 import * as QUAL from './qualitat.js';
 import { gains } from './herois.js';
@@ -849,14 +849,14 @@ function onEvent(ev) {
       if (ev.off) {
         // El Troll penjava de la vora: l'últim cop li fa deixar anar les mans
         const dins = ev.x < RW / 2 ? -1 : 1;
-        FX.ghost(fx, 'troll2_vora', ev.x, ev.y + d.r * 0.5, { flip: dins < 0, kind: 'fall', tx: ev.off.x + dins * 12, ty: ev.off.y + 30, scale: SPR * (d.scale || 1) });
+        FX.ghost(fx, 'troll2_vora', ev.x, ev.y + d.r * 0.5, { flip: dins < 0, kind: 'fall', tx: ev.off.x + dins * 12, ty: ev.off.y + 30, scale: escala(d) });
         FX.dust(fx, ev.x, ev.y, 18, '#8f8b96', 60);
         FX.chips(fx, ev.x, ev.y, 12, PAL.stone, 130);
         FX.ring(fx, ev.x, ev.y, d.r, d.r + 26, PAL.ember, 0.36, 2);
         FX.shake(fx, 6);
         freeze = Math.max(freeze, 0.16);
       } else if (ev.t === 'kill') {
-        FX.ghost(fx, d.worn || d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: SPR * (d.scale || 1) });
+        FX.ghost(fx, d.worn || d.sprite, ev.x, ev.y + d.r * 0.5, { flip: ev.face < 0, scale: escala(d) });
         FX.splat(fx, ev.x, ev.y, d.elite ? 30 : 18, d.elite ? 150 : 120, null, TAU, INK, 0.6);
         FX.ring(fx, ev.x, ev.y, d.r, d.r + 16, PAL.ember, 0.3, 1.6);
         FX.burst(fx, ev.x, ev.y, d.r * 1.5 + 4, '#ffd9b8', Math.random() * TAU, 0.16);
@@ -866,7 +866,7 @@ function onEvent(ev) {
         freeze = Math.max(freeze, d.elite ? 0.16 : 0.075);
       } else {
         const run0 = ev.late && g.dashed && g.dashed.id === ev.id ? [g.dashed.x0, g.dashed.y0 + d.r * 0.5] : null;
-        FX.ghost(fx, d.sprite, run0 ? g.dashed.x1 : ev.x, (run0 ? g.dashed.y1 : ev.y) + d.r * 0.5, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, from: run0, scale: SPR * (d.scale || 1) });
+        FX.ghost(fx, d.sprite, run0 ? g.dashed.x1 : ev.x, (run0 ? g.dashed.y1 : ev.y) + d.r * 0.5, { flip: ev.face < 0, kind: 'fall', tx: ev.px, ty: ev.py, from: run0, scale: escala(d) });
         FX.dust(fx, ev.px, ev.py, 8, '#6f6b78', 30);
         if (run0) FX.num(fx, Math.max(22, Math.min(RW - 22, ev.x)), ev.y - 18, 'A baix!', PAL.gold, 8);
       }
@@ -944,7 +944,7 @@ function onEvent(ev) {
       FX.chips(fx, ev.x, ev.y - 3, 5, '#f3e3b0', 70);
       break;
     case 'sink':
-      FX.ghost(fx, PROPS[ev.type].sprite, ev.x, ev.y + 4, { kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
+      FX.ghost(fx, PROPS[ev.type].sprite, ev.x, ev.y + 4, { kind: 'fall', tx: ev.px, ty: ev.py, scale: COSA });
       FX.dust(fx, ev.px, ev.py, 6, '#6f6b78', 26);
       v.anim.delete(ev.id);
       break;
@@ -1501,7 +1501,7 @@ function onEvent(ev) {
       // El reflex salta a l'altra banda: es desfà on era i apareix al punt mirall
       const e = s.enemies.find((o) => o.id === ev.id);
       const d = e ? ENEMIES[e.type] : null;
-      if (d) FX.ghost(fx, d.sprite, ev.x0, ev.y0 + d.r * 0.5, { flip: e.face < 0, scale: SPR * (d.scale || 1) });
+      if (d) FX.ghost(fx, d.sprite, ev.x0, ev.y0 + d.r * 0.5, { flip: e.face < 0, scale: escala(d) });
       FX.streak(fx, ev.x0, ev.y0 - 3, ev.x1, ev.y1 - 3, '#ff9be4', 0.14);
       FX.ring(fx, ev.x1, ev.y1, 12, 3, '#ff9be4', 0.22, 1.4);
       FX.sparks(fx, ev.x1, ev.y1 - 3, 7, '#ffd3f4', 80);
@@ -1821,7 +1821,7 @@ function onEvent(ev) {
       stung(ev.src);
       break;
     case 'heroFall':
-      FX.ghost(fx, lookOf(h).ball, ev.x, ev.y + 6, { kind: 'fall', tx: ev.px, ty: ev.py, scale: SPR });
+      FX.ghost(fx, lookOf(h).ball, ev.x, ev.y + 6, { kind: 'fall', tx: ev.px, ty: ev.py, scale: COSA });
       g.hideHero = true;
       later(0.5, () => {
         if (g.exiting) return;

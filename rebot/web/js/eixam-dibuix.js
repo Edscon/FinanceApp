@@ -12,7 +12,7 @@ import { Q } from './qualitat.js';
 import * as FX from './fx.js';
 import { HEROES } from './data.js';
 import { FOES, FANALS, PREMIS, FETS, TRETS, MERCAT, MENES, REACCIONS } from './eixam-dades.js';
-import { R, SLOTS, tretApunt, radiFum } from './eixam.js';
+import { R, CUA, roda, tretApunt, radiFum, anunci } from './eixam.js';
 import { COSES, LLOCS, SOLAR, barri, solarDe, amaga, hash } from './eixam-camp.js';
 import * as PZ from './pinzell.js';
 import * as FE from './eixam-efectes.js';
@@ -20,12 +20,15 @@ import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
+import * as MCD from './eixam-minicaps-dibuix.js';
 
 const TAU = Math.PI * 2;
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const AMPLE = 232; // unitats del camp que es veuen d'esquerra a dreta
-const ESC = 0.92; // els dibuixos són els del mode de rebots, una mica més petits: aquí n'hi ha molts més
+const ESC = 0.83; // els dibuixos són els del mode de rebots, però més petits: aquí n'hi ha molts més
+const COSA = 0.92; // i el que hi ha plantat al camp i els caps finals, no tant: així imposen
+export const escala = (d) => (d.cap ? COSA : ESC) * (d.scale || 1);
 const TROS = 256; // costat del terra que es repeteix
 const FOC = '#ffb35a';
 const VERI = '#b7e36a';
@@ -40,7 +43,7 @@ export function mida(E, suau = false) {
   const W = v.cv.width;
   const H = v.cv.height;
   E.S = W / AMPLE;
-  if (!suau || !E.res) E.res = Math.ceil(E.S * ESC * 2) / 2;
+  if (!suau || !E.res) E.res = Math.ceil(E.S * COSA * 2) / 2;
   E.w = AMPLE / 2;
   E.h = H / E.S / 2;
   if (!E.llac) E.llac = document.createElement('canvas');
@@ -66,7 +69,7 @@ export function midaMostra(E, w, res) {
   E.llac.width = Math.ceil(cv.width / 5);
   E.llac.height = Math.ceil(cv.height / 5);
 }
-export const resolucio = (ample) => Math.ceil((ample / AMPLE) * ESC * 2) / 2;
+export const resolucio = (ample) => Math.ceil((ample / AMPLE) * COSA * 2) / 2;
 
 // ---------- Ajudes ----------
 
@@ -257,6 +260,11 @@ function llum(E) {
   if (!s.far) for (let i = solarDe(cam.x - E.w - q); i <= solarDe(cam.x + E.w + q); i++) {
     for (let j = solarDe(cam.y - E.h - q); j <= solarDe(cam.y + E.h + q); j++) c.drawImage(halo(barriDe(E, i, j).to, 0.6, 0.4), i * SOLAR - q, j * SOLAR - q, q * 2, q * 2);
   }
+  // Quan l'eixam es retira i mentre l'heroi està a soles amb el cap final, el lloc s'enfosqueix i la llum queda per a ells dos
+  if (E.sols > 0.01) {
+    c.fillStyle = withAlpha('#05040a', 0.42 * E.sols);
+    c.fillRect(cam.x - E.w - 60, cam.y - E.h - 60, (E.w + 60) * 2, (E.h + 60) * 2);
+  }
   c.globalCompositeOperation = 'lighter';
   const lamp = (x, y, r, color, a) => {
     if (Math.abs(x - cam.x) > E.w + r || Math.abs(y - cam.y) > E.h + r) return;
@@ -267,6 +275,7 @@ function llum(E) {
   if (s.far) FD.llum(E, c, lamp);
   else lamp(h.x, h.y - 6, 112 + Math.sin(time * 5) * 2, '#cfe9ee', 0.62);
   lamp(h.x, h.y - 6, 44 + 14 * s.load, llumDe(h.type), 0.16 + 0.2 * s.load);
+  if (s.boss && !s.far) lamp(s.boss.x, s.boss.y - 20, 128, '#ffe2bd', 0.4 + 0.4 * E.sols); // el cap final no es perd mai de vista
   for (const o of s.coses) {
     if (o.trencada || !COSES[o.nom].llums) continue;
     for (const [x, y, r, color, a] of COSES[o.nom].llums) lamp(o.x + (o.m ? -x : x), o.y + y, r + noise1(time * 4.1, o.x) * 3, color, a);
@@ -326,7 +335,7 @@ function objecte(E, o) {
   const k = foscor(E, o.cx, o.cy);
   ctx.save();
   ctx.translate(o.x, o.y);
-  ctx.scale(o.m ? -ESC : ESC, ESC);
+  ctx.scale(o.m ? -COSA : COSA, COSA);
   ctx.globalAlpha = a > 0.99 ? 1 : a;
   const posat = (q) => ctx.drawImage(q.cv, -q.ox, -q.oy, q.w, q.h);
   if (k > 0.03) posat(fosc(o.nom, E.res, GRAONS - 2)); // un graó menys que els enemics: de lluny se n'ha de veure la forma
@@ -743,9 +752,55 @@ function enVol(m) {
   return [m.x0 + (m.x - m.x0) * k, m.y0 + (m.y - m.y0) * k, Math.sin(k * Math.PI) * 46, k];
 }
 
-// Una ona del cap: un anell amb dues esquerdes per on es passa
+// On faran mal els anells de la Campana, des que ho avisa fins que ha passat l'últim: el terra s'enrogeix menys en els dos passadissos, que queden nets.
+// a: d'on surten i cap a on deixen passar (vegeu `anunci` a eixam.js). k: com de poc falta. alfa: que es vegi més o menys
+function passadissos(E, a, k, alfa) {
+  const { ctx } = E.v;
+  const G = ctx.createRadialGradient(a.x, a.y, 10, a.x, a.y, a.r);
+  G.addColorStop(0, withAlpha(ACC.warn.base, (0.2 + 0.24 * k) * alfa));
+  G.addColorStop(0.62, withAlpha(ACC.warn.base, (0.12 + 0.14 * k) * alfa));
+  G.addColorStop(1, withAlpha(ACC.warn.base, 0));
+  ctx.save();
+  ctx.lineCap = 'butt';
+  for (const g of [a.gap, a.gap + Math.PI]) {
+    const [x0, x1] = [g + a.w, g + Math.PI - a.w];
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, a.r, x0, x1);
+    ctx.arc(a.x, a.y, 12, x1, x0, true);
+    ctx.closePath();
+    ctx.fillStyle = G;
+    ctx.fill();
+    // La vora, de ratlletes que s'esvaeixen lluny
+    ctx.setLineDash([3.2, 3]);
+    ctx.lineDashOffset = -E.time * 6;
+    ctx.lineWidth = 0.9 * ACC.warn.edge;
+    for (const an of [x0, x1]) {
+      const [c, s] = [Math.cos(an), Math.sin(an)];
+      const L = ctx.createLinearGradient(a.x, a.y, a.x + c * a.r * 0.8, a.y + s * a.r * 0.8);
+      L.addColorStop(0, withAlpha(ACC.warn.hot, 0.95 * alfa));
+      L.addColorStop(1, withAlpha(ACC.warn.hot, 0));
+      ctx.strokeStyle = L;
+      ctx.beginPath();
+      ctx.moveTo(a.x + c * 12, a.y + s * 12);
+      ctx.lineTo(a.x + c * a.r * 0.8, a.y + s * a.r * 0.8);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+// Una ona del cap: un anell amb dos passadissos per on es passa
 function ones(E) {
   const { ctx } = E.v;
+  const a = E.s.boss && anunci(E.s.boss);
+  if (a) passadissos(E, a, a.k, 1);
+  const vistes = [];
+  for (const w of E.s.waves) {
+    if (!w.serie || w.buit || vistes.includes(w.serie)) continue;
+    vistes.push(w.serie);
+    passadissos(E, { x: w.x, y: w.y, gap: w.gap, w: w.w, r: w.max }, 1, a ? 0.35 : 0.6);
+  }
   ctx.lineCap = 'round';
   for (const w of E.s.waves) {
     if (w.k === 'marea') {
@@ -753,7 +808,7 @@ function ones(E) {
       continue;
     }
     if (w.r < 3) continue;
-    const a = Math.min(1, (w.max - w.r) / 40);
+    const a = Math.min(1, (w.max - w.r) / 40) * (w.buit ? 0.22 : 1); // la resta d'una sèrie que ja ha tocat l'heroi: apagada
     for (const [col, gruix] of [[INK, 5.2], [ACC.warn.hot, 3], ['#ffe9c0', 1]]) {
       ctx.strokeStyle = withAlpha(col, a * (gruix > 4 ? 0.7 : 0.95));
       ctx.lineWidth = gruix;
@@ -841,10 +896,12 @@ function perills(E) {
   for (const m of s.marks) {
     if (m.t <= 0) continue;
     if (s.far && FD.marca(E, m)) continue;
+    ctx.globalAlpha = m.buit ? 0.25 : 1;
     if (m.k === 'arrel') arrelAvis(ctx, m.x, m.y, m.r, m.t / m.T);
     else if (m.k === 'tomba') tombaAvis(ctx, m.x, m.y, m.r, m.t / m.T);
     else avis(ctx, m.x, m.y, m.r, m.t / m.T, time);
   }
+  ctx.globalAlpha = 1;
   const fa = s.fets.ara;
   if (fa && fa.id === 'setge' && fa.avis != null) {
     // El rotllo que es tancarà: per on sortiran
@@ -880,7 +937,8 @@ function perills(E) {
       PZ.anell(ctx, e.x, e.y, d.aura, 0.12, PAL.steel, 1.15, e.id * 1.3 + time * 0.1, false, 0.62);
     }
     if (e.fase) FD.avisos(E, e);
-    if (e.st !== 'avis' || e.boss) continue;
+    if (d.mini) MCD.terra(E, e, d);
+    if (e.st !== 'avis' || e.boss || d.mini) continue;
     const k = 1 - e.wait / d.avis;
     if (d.ai === 'envesteix') banda(ctx, e.x, e.y, e.an, d.corre * 0.62 + e.r, e.r, k, time, true);
     else if (d.ai === 'rauca') anellAvis(ctx, e.x, e.y, d.anell[0], d.anell[1], k, time);
@@ -900,16 +958,39 @@ function perills(E) {
   ones(E);
 }
 
+// Enmig d'una colla no es veuria on caurà el cop d'un cap final: la vora dels seus cercles es torna a marcar, fina, per sobre de tothom
+function voresSobre(E) {
+  const { ctx } = E.v;
+  const { s, time } = E;
+  const B = s.boss;
+  if (!B || B.dead || s.far) return;
+  const L = s.marks.filter((m) => m.serie && !m.buit && m.t > 0 && m.k !== 'arrel').map((m) => [m.x, m.y, m.r, m.t / m.T]);
+  if (B.mark) L.push([B.mark.x, B.mark.y, B.mark.r, B.st === 'salta' ? 1 : clamp(1 - B.wait, 0, 1)]);
+  if (!L.length) return;
+  ctx.setLineDash([3.2, 2.6]);
+  ctx.lineDashOffset = -time * 6;
+  ctx.lineWidth = 0.8 * ACC.warn.edge;
+  for (const [x, y, r, k] of L) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.strokeStyle = withAlpha(ACC.warn.hot, 0.3 + 0.45 * k);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
+
 // ---------- Personatges ----------
 
+const VORA_CAP = '#ffc79a';
 export const esFerit = (e) => !e.boss && FOES[e.type].elit && e.hp <= e.maxHp / 2;
-function enemic(E, e) {
+// damunt: per tornar a pintar un cap final per sobre del que el tapa, mig transparent i sense les llums (vegeu `capEsVeu`)
+function enemic(E, e, damunt = 1) {
   if (e.fase) return FD.cap(E, e);
   const { ctx } = E.v;
   const { S, cam, time } = E;
   const d = FOES[e.type];
-  const esc = ESC * (d.scale || 1);
-  const alerta = e.st === 'avis' || e.st === 'corre' || e.st === 'toca' || e.st === 'salta' || e.st === 'metxa' || (e.did && E.s.t - e.did < 0.22);
+  const esc = escala(d);
+  const alerta = d.mini ? MCD.ataca(e, d) : e.st === 'avis' || e.st === 'corre' || e.st === 'toca' || e.st === 'repica' || e.st === 'salta' || e.st === 'metxa' || (e.did && E.s.t - e.did < 0.22);
   // La Flor, tancada, és un capoll; el cargol sense closca en té un altre dibuix; el Forjador és roent o no
   const segon = d.roent ? e.roent : e.boss && e.two;
   // A un enemic fort, amb mitja vida se li veu tot el que ha rebut (art/maquetes/fig_ferits.py)
@@ -925,7 +1006,7 @@ function enemic(E, e) {
   let sy = neix;
   let lean = 0;
   let y = e.y;
-  const mou = hyp(e.vx, e.vy) > 3 && e.st !== 'avis';
+  const mou = hyp(e.vx, e.vy) > 3 && e.st !== 'avis' && e.st !== 'balla';
   if (d.fly && !posada) {
     y -= 9 + Math.sin(time * 7 + e.ph) * 2.2;
     if (garsa && !ACC.calm) {
@@ -955,6 +1036,12 @@ function enemic(E, e) {
     sy *= 1 - 0.07 * k;
     lean += Math.sin(time * 38) * 0.02 * k;
   }
+  if (d.mini) {
+    const [ample, puja, cau] = MCD.cos(e, d, time);
+    sx *= ample;
+    y -= puja;
+    lean += cau;
+  }
   if (e.air) y -= e.air * 46;
   if (e.st === 'entra') {
     // La Campana cau del cel; la Flor surt de terra
@@ -970,16 +1057,21 @@ function enemic(E, e) {
     sy *= 1 + 0.16 * k + 0.05 * p * k;
     encesa = (0.15 + 0.6 * k) * p;
   }
-  if (e.roent) {
+  if (e.roent && damunt === 1) {
     // Roent: la claror que fa
     ctx.globalCompositeOperation = 'lighter';
     lluir(ctx, e.x, y - 17, 50 + (ACC.calm ? 0 : Math.sin(time * 6) * 3), '#ff6a1e', 0.55);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
-  if (e.daze > 0 && !ACC.calm) lean += Math.sin(time * 6.5) * 0.05;
+  if (e.daze > 0 && d.ai === 'campana') {
+    // Clavada a terra: tombada i mig enfonsada, estirant per sortir-ne
+    lean += 0.13 * e.face + (ACC.calm ? 0 : Math.sin(time * 9) * 0.03);
+    sy *= 0.93;
+    sx *= 1.03;
+  } else if (e.daze > 0 && !ACC.calm) lean += Math.sin(time * 6.5) * 0.05;
   if (e.shut > 0 && !ACC.calm) sx *= 1 + Math.sin(time * 31) * 0.012;
-  if (E.assenyalat === e.id && E.pista && !E.avis) {
+  if (E.assenyalat === e.id && E.pista && !E.avis && damunt === 1) {
     // L'enemic de qui parla la pista de baix
     const k = ACC.calm ? 0.5 : 0.5 + 0.5 * Math.sin(time * 6);
     const r = e.r * (d.scale || 1) + 5 + k * 1.5;
@@ -993,13 +1085,15 @@ function enemic(E, e) {
     ctx.restore();
   }
   if (e.st === 'corre' && d.ai === 'pica') PZ.estela(ctx, e.x, y - 9, e.an, 20, 2.2, '#ff7a6a', 0.7, e.id, { llum: true, tinta: 0.3, clar: '#ffe2d6' });
+  const vora = e.boss ? VORA_CAP : d.elit ? PAL.gold : null; // els forts i els caps finals van ribetejats: es distingeixen sempre, passi el que passi al voltant
+  const cinta = damunt < 1 ? null : vora; // a la segona passada, sense: la vora es transparentaria per sota del dibuix i el deixaria esblanqueït
   if (e.flash > 0) {
-    drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx: sx * 1.06, sy: sy * 0.96, lean, tint: '#ffffff', tintA: (e.flash / 0.12) * (e.boss || d.elit ? 0.4 : 0.7), outline: d.elit ? PAL.gold : null });
+    drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx: sx * (e.boss ? 1.02 : 1.06), sy: sy * (e.boss ? 0.985 : 0.96), lean, tint: '#ffffff', tintA: (e.flash / 0.12) * (e.boss ? 0.3 : d.elit ? 0.4 : 0.7), outline: cinta, alpha: damunt });
     return;
   }
   const gel = e.gel > E.s.t;
   if (gel || e.atur > E.s.t) {
-    if (d.elit) drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, outline: gel ? '#dff5ff' : PAL.gold, tint: gel ? '#8fd4ff' : '#b8aa8a', tintA: 0.6 });
+    if (vora) drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, outline: gel && cinta ? '#dff5ff' : cinta, tint: gel ? '#8fd4ff' : '#b8aa8a', tintA: e.boss ? 0.34 : 0.6, alpha: damunt });
     else {
       const f = quiet(nom, E.res, gel);
       const w = esc * S;
@@ -1007,19 +1101,19 @@ function enemic(E, e) {
       ctx.drawImage(f.cv, -f.ox, -f.oy, f.w, f.h);
       mon(E);
     }
-    if (gel) {
+    if (gel && damunt === 1) {
       const m = clamp((e.r * (d.scale || 1)) / 8, 0.75, 1.9);
       ctx.drawImage(glac(E, e.id & 1), e.x - 15 * m, e.y - 14 * m, 30 * m, 18 * m);
     }
     return;
   }
-  if (d.elit) {
-    drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx, sy, lean, outline: PAL.gold });
-    return;
-  }
   if (encesa > 0.02 || (d.roent && e.daze > 0)) {
     // La bomba que parpelleja; i el Forjador esquerdat, que ha perdut el color
-    drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx, sy, lean, tint: encesa ? '#fff1d0' : '#7f9fb8', tintA: encesa || 0.42 });
+    drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx, sy, lean, tint: encesa ? '#fff1d0' : '#7f9fb8', tintA: encesa || 0.42, outline: cinta, alpha: damunt });
+    return;
+  }
+  if (vora) {
+    drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx, sy, lean, outline: cinta, alpha: damunt });
     return;
   }
   if (d.boti) {
@@ -1084,9 +1178,30 @@ function sempreEsVeu(E) {
   let n = 0;
   for (const e of s.foes) if (!e.dead && Math.abs(e.x - h.x) < 17 && e.y > h.y - 4 && e.y < h.y + 26) n += 1.6; // els que el tapen: els de davant
   for (const o of E.reac) if (hyp(o.x - h.x, o.y - h.y) < o.r + 8) n += 1.8;
+  for (const o of E.esclats) if (o.life >= 0 && hyp(o.x - h.x, o.y - h.y) < o.r + 6) n += 3;
   for (const z of fx.rings) if (hyp(z.x - h.x, z.y - h.y) < z.r1) n += 0.5;
   E.tapat += (clamp((n - 1) / 5, 0, 1) - E.tapat) * 0.16;
   if (E.tapat > 0.04) heroi(E, 0.86 * E.tapat);
+}
+
+// El cap final, igual: es veu a través de qualsevol atac que li passi per davant. I si l'heroi és davant seu, es torna a pintar ell també
+function capEsVeu(E) {
+  const { s, fx } = E;
+  const B = s.far ? null : s.boss;
+  if (!B || B.dead) return void (E.tapatCap = 0);
+  const [x, y] = [B.x, B.y - 28];
+  const toca = (o, r) => hyp(o.x - x, o.y - y) < r + 30;
+  let n = 0;
+  for (const o of E.talls) if (toca(o, o.r)) n += 2;
+  for (const o of E.reac) if (toca(o, o.r)) n += 2;
+  for (const o of E.punxes) if (toca(o, o.r)) n += 2;
+  for (const o of fx.rings) if (toca(o, o.r1)) n += 0.5;
+  for (const o of s.shots) if (toca(o, 6)) n += 0.5;
+  E.tapatCap += (clamp(n / 3, 0, 1) - E.tapatCap) * 0.3;
+  if (E.tapatCap < 0.05) return;
+  enemic(E, B, 0.68 * E.tapatCap);
+  const h = s.hero;
+  if (h.y > B.y - 3 && h.y < B.y + 40 && Math.abs(h.x - B.x) < 46) heroi(E);
 }
 
 // L'armadura de l'Escuder, plantada on ha parat el cop: tremola en clavar-se i fa pampallugues abans de caure
@@ -1117,7 +1232,9 @@ function artefacte(E, a, i) {
   // Quan ataca, fa un bot: es veu d'on surt el cop
   const c = E.compas.get(a);
   const bot = c && !ACC.calm ? c.llum : 0;
-  const gran = (a.own ? 21 : a.ids.length > 1 ? 14 : 14.5 + a.lvl * 0.7) * (1 + 0.38 * bot);
+  const n = s.slots.length;
+  const molts = n > CUA.ample ? Math.max(0.74, 1 - 0.022 * (n - CUA.ample)) : 1; // amb la cua plena, una mica més petits
+  const gran = (a.own ? 21 : a.ids.length > 1 ? 14 : 14.5 + a.lvl * 0.7) * (1 + 0.38 * bot) * molts;
   const y = a.y - 8 + bob - 2.5 * bot;
   const girat = a.swing ? -Math.sin((a.swing / 0.3) * Math.PI) * 1.5 : s.load >= 1 && !ACC.calm ? Math.sin(time * 40 + i) * 0.05 : 0;
   if (a.ids.length > 1) {
@@ -1161,7 +1278,17 @@ function cordill(E) {
       [x0, y0] = [x1, y1];
     }
     for (const [x, y] of L) ctx.lineTo(x, y);
-  } else if (n > 1) ctx.arc(h.x, h.y - 5, hyp(s.slots[0].x - h.x, s.slots[0].y - h.y), 0, TAU);
+  } else if (n > 1) {
+    // Quiet, una circumferència per cada roda, a la distància on ara és el primer de cada una
+    for (let i = 0, a = -1; i < n; i++) {
+      const q = roda(n, i);
+      if (q.a === a) continue;
+      a = q.a;
+      const r = hyp(s.slots[i].x - h.x, s.slots[i].y - h.y);
+      ctx.moveTo(h.x + r, h.y - 5);
+      ctx.arc(h.x, h.y - 5, r, 0, TAU);
+    }
+  }
   ctx.lineCap = ctx.lineJoin = 'round';
   ctx.strokeStyle = withAlpha(INK, h.walk ? 0.4 : 0.2);
   ctx.lineWidth = 2.6;
@@ -1216,6 +1343,12 @@ function fanal(E, l) {
 }
 
 // A sobre de cada fanal apagat, el que dona i quants enemics li falten. Va per damunt de tot.
+// Un rètol del camp que cauria damunt d'un cap final no es pinta: el que s'ha de veure és ell
+export const damuntCap = (E, x, y) => {
+  const B = E.s.far ? null : E.s.boss;
+  return !!B && !B.dead && Math.abs(x - B.x) < 44 && y > B.y - 82 && y < B.y + 12;
+};
+
 // Si el que hi ha en un punt del camp es veu a la pantalla. Si no, una fletxa a la vora diu cap a on és.
 export function esVeu(E, gx, gy) {
   const { cv, u } = E.v;
@@ -1229,7 +1362,7 @@ function plaques(E) {
   const { ctx, cv, u } = E.v;
   const { cam, S } = E;
   for (const l of E.s.lamps) {
-    if (l.lit || !esVeu(E, l.x, l.y - 20)) continue;
+    if (l.lit || !esVeu(E, l.x, l.y - 20) || damuntCap(E, l.x, l.y - 66)) continue;
     const n = String(Math.max(1, Math.ceil(l.need - l.fill)));
     const w = 23 + n.length * 6;
     // Sempre sencera dins de la pantalla i per sota del marcador
@@ -1533,6 +1666,7 @@ function vol(E) {
     }
   }
   for (const b of s.bolts) {
+    if (b.buit) continue; // ja ha fet el seu cop: els seus germans no en faran cap més
     if (b.k === 'llum') {
       FD.bala(E, b);
       continue;
@@ -1777,7 +1911,7 @@ function venedor(E, a) {
   const bot = 1 - (1 - surt) ** 3;
   const y = a.y - 3 - (1 - bot) * 16;
   const res = ACC.calm ? 1 : 1 + Math.sin(E.time * 2.1) * 0.012;
-  drawSprite(E.v.ctx, 'mercader', a.x, y, { res: E.res, scale: 0.98, flip: E.s.hero.x < a.x - 2, sy: res, alpha: Math.min(1, surt * 1.4) * (a.t < 1.2 ? clamp(a.t / 1.2, 0.15, 1) : 1) });
+  drawSprite(E.v.ctx, 'mercader', a.x, y, { res: E.res, scale: 0.9, flip: E.s.hero.x < a.x - 2, sy: res, alpha: Math.min(1, surt * 1.4) * (a.t < 1.2 ? clamp(a.t / 1.2, 0.15, 1) : 1) });
 }
 
 // El rellotge aturat: una esfera d'hores als peus de l'heroi; les busques corren i, de cop, es queden clavades. Fins on arriba ho diu
@@ -2138,6 +2272,7 @@ function escena(E) {
   if (s.portal && dins(s.portal, 90)) L.push([s.portal.y - 11, 11, s.portal]);
   const arm = s.tret.arm;
   IND.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
+  MCD.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
   IND.ordena(E, L, dins);
   if (arm) {
     L.push([arm.y, 7, arm]);
@@ -2200,6 +2335,7 @@ function escena(E) {
   cordill(E);
   if (s.far) FD.ordena(E, L);
   FE.ordena(E, L, dins);
+  MCD.ordena(E, L, dins);
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
     if (k === 0) {
@@ -2208,7 +2344,7 @@ function escena(E) {
       FE.marca(E, o);
     }
     else if (k === 1) fanal(E, o);
-    else if (k === 2) drawSprite(ctx, 'gerra', o.x, o.y, { res: E.res, scale: ESC });
+    else if (k === 2) drawSprite(ctx, 'gerra', o.x, o.y, { res: E.res, scale: COSA });
     else if (k === 3) recollible(E, o);
     else if (k === 4) artefacte(E, o, i);
     else if (k === 6) objecte(E, o);
@@ -2244,6 +2380,7 @@ function escena(E) {
   if (arm) lluir(ctx, arm.x, arm.y - 25, 12 + noise1(time * 6, 3) * 1.5, '#ffa63c', 0.6);
   for (const f of s.tret.focs) lluir(ctx, f.x, f.y - 6, 9, '#bff3ff', 0.85);
   if (s.hero.type === 'cremallot' && s.tret.metxa >= TRETS.cremallot.q.llarg) lluir(ctx, s.hero.x, s.hero.y - 22, 10 + noise1(time * 8, 7) * 2, '#8fe9ff', 0.6);
+  MCD.llums(E, dins);
   if (s.tret.llum) lluir(ctx, s.hero.x + s.hero.face * 6, s.hero.y - 11, 15 + noise1(time * 7, 5) * 2, '#ffcf8a', 0.7);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
@@ -2263,13 +2400,34 @@ function escena(E) {
     const d = FOES[e.type];
     if (d.elit) {
       // Damunt del cap, per sobre de tothom: la marca dels forts i la vida que li queda
-      const dalt = e.y - sprite(d.sprite, E.res).oy * ESC * (d.scale || 1);
-      barreta(ctx, e.x, dalt - 3, 24, e.hp / e.maxHp);
-      if (e.stun <= 0.1) cosa(E, 'elite', e.x, dalt - 11 + (ACC.calm ? 0 : Math.sin(time * 3 + e.id) * 0.8), 12);
+      const dalt = e.y - sprite(d.sprite, E.res).oy * escala(d);
+      barreta(ctx, e.x, dalt - 3, d.mini ? 36 : 24, e.hp / e.maxHp);
+      if (e.stun <= 0.1 && !(e.daze > 0)) cosa(E, 'elite', e.x, dalt - 11 + (ACC.calm ? 0 : Math.sin(time * 3 + e.id) * 0.8), 12);
     }
     if (e.stun > 0.1 && !(e.gel > s.t) && !(e.atur > s.t)) cosa(E, 'stun', e.x, e.y - 30, 9, Math.sin(time * 9) * 0.3);
-    else if (e.daze > 0) cosa(E, 'stun', e.x, e.y - sprite(d.sprite, E.res).oy * ESC * (d.scale || 1) - 4, 13, Math.sin(time * 9) * 0.3);
+    else if (e.daze > 0) cosa(E, 'stun', e.x, e.y - sprite(d.sprite, E.res).oy * escala(d) - (d.elit ? 11 : 4), 13, Math.sin(time * 9) * 0.3);
+    // La Flor, tancada: una bona fuetada. El Forjador, roent: una bomba
+    if (e.shut > 0) senya(E, 'arrencada', e.x, e.y - sprite(`${d.sprite}2_tancada`, E.res).oy * escala(d) - 8);
+    else if (e.roent) senya(E, 'polvora', e.x, e.y - sprite(d.sprite, E.res).oy * escala(d) - 8);
   }
+}
+
+// El que venç un cap final que es protegeix, dit sense paraules: un dibuixet que batega a sobre seu, sense sortir mai de la pantalla ni ficar-se sota la barra
+// de la seva vida
+function senya(E, nom, x, y) {
+  const { ctx } = E.v;
+  x = clamp(x, E.cam.x - E.w + 14, E.cam.x + E.w - 14);
+  y = clamp(y, E.cam.y - E.h + 45, E.cam.y + E.h - 70);
+  const k = ACC.calm ? 0.5 : 0.5 + 0.5 * Math.sin(E.time * 7);
+  const r = 10.5 + k;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = withAlpha(INK, 0.8);
+  ctx.fill();
+  ctx.strokeStyle = withAlpha(FOC, 0.6 + 0.4 * k);
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  cosa(E, nom, x, y, 14 + 1.5 * k);
 }
 
 function barreta(ctx, x, y, w, k) {
@@ -2481,23 +2639,25 @@ function marcador(E) {
 function motxilla(E) {
   const { ctx, cv, u } = E.v;
   const { s } = E;
-  const m = 31 * u;
-  const pas = m + 5 * u;
-  const y = cv.height - 27 * u;
+  const M = OR.motxilla(E);
+  const m = M.m * u;
+  const g = M.m / 31; // la lletra i els punts, a la mida del cercle
   const x0 = 12 * u + m / 2;
-  for (let i = 0; i < SLOTS; i++) {
+  const y0 = cv.height - 27 * u - (M.files - 1) * M.pas * u;
+  for (let i = 0; i < M.n; i++) {
     const a = s.slots[i];
-    const x = x0 + i * pas;
+    const x = x0 + (i % M.per) * M.pas * u;
+    const y = y0 + Math.floor(i / M.per) * M.pas * u;
     ctx.beginPath();
     ctx.arc(x, y, m / 2, 0, TAU);
-    ctx.fillStyle = a ? 'rgba(24,22,31,0.82)' : 'rgba(20,19,26,0.4)';
+    ctx.fillStyle = 'rgba(24,22,31,0.82)';
     ctx.fill();
     // L'anell és del color de la mena del que hi ha; el d'una fusió és més gruixut, i si en té dues, meitat i meitat. S'omple a mesura que s'acosta
     // el pròxim atac, i quan surt fa un cop de llum: així se sap quin ha estat
-    const [m1, m2] = (a && a.menes) || [];
-    const fos = a && (a.own || a.ids.length > 1);
-    const c = (a && E.compas.get(a)) || { k: 1, llum: 0 };
-    ctx.lineWidth = (m1 ? (fos ? 3 : 2.2) : 1.2) * u;
+    const [m1, m2] = a.menes || [];
+    const fos = a.own || a.ids.length > 1;
+    const c = E.compas.get(a) || { k: 1, llum: 0 };
+    ctx.lineWidth = (m1 ? (fos ? 3 : 2.2) : 1.2) * u * g;
     const arc = (de, fins, color) => {
       if (fins <= de) return;
       ctx.beginPath();
@@ -2506,7 +2666,7 @@ function motxilla(E) {
       ctx.stroke();
     };
     const dalt = -Math.PI / 2;
-    if (!m1) arc(0, TAU, a ? withAlpha(a.lvl >= 3 ? PAL.gold : '#6b6673', 0.9) : 'rgba(107,102,115,0.35)');
+    if (!m1) arc(0, TAU, withAlpha(a.lvl >= 3 ? PAL.gold : '#6b6673', 0.9));
     else {
       const fi = dalt + TAU * c.k;
       const mig = dalt + Math.PI;
@@ -2525,7 +2685,6 @@ function motxilla(E) {
         ctx.globalCompositeOperation = 'source-over';
       }
     }
-    if (!a) continue;
     const pop = Math.max(E.pops[a.ids[0]] || 0, ACC.calm ? 0 : c.llum * 0.34);
     const q = m * 0.86 * (1 + pop * 0.6);
     if (a.ids.length > 1) {
@@ -2533,13 +2692,13 @@ function motxilla(E) {
       ctx.drawImage(icon(a.ids[1], Math.round(q * 0.7)), x - q * 0.1, y - q * 0.15, q * 0.7, q * 0.7);
     } else ctx.drawImage(icon(a.ids[0], Math.round(q)), x - q / 2, y - q / 2, q, q);
     if (a.mes) {
-      retol(ctx, String(a.lvl + a.mes), x, y + m / 2 + 1 * u, 13 * u, PAL.gold); // passat el 3, el número del nivell on és
+      retol(ctx, String(a.lvl + a.mes), x, y + m / 2 + 1 * u, 13 * u * (0.35 + 0.65 * g), PAL.gold); // passat el 3, el número del nivell on és
       continue;
     }
     if (fos) continue;
     for (let k = 0; k < 3; k++) {
       ctx.beginPath();
-      ctx.arc(x + (k - 1) * 6.4 * u, y + m / 2 + 1 * u, 2.1 * u, 0, TAU);
+      ctx.arc(x + (k - 1) * 6.4 * u * g, y + m / 2 + 1 * u, 2.1 * u * g, 0, TAU);
       ctx.fillStyle = k < a.lvl ? PAL.gold : '#3b3942';
       ctx.fill();
       ctx.lineWidth = 1 * u;
@@ -2629,7 +2788,7 @@ function cartell(E, b) {
   const W = cv.width;
   const k = clamp(b.t / 0.2, 0, 1);
   const out = clamp((b.dur - b.t) / 0.35, 0, 1);
-  const y = cv.height * (b.y || 0.27);
+  const y = cv.height * FE.alcada(E, b, 0.27);
   ctx.globalAlpha = k * out;
   const g = ctx.createLinearGradient(0, 0, W, 0);
   g.addColorStop(0, 'rgba(6,5,9,0)');
@@ -2780,6 +2939,8 @@ export function pinta(E) {
   if (!E.obert) OR.preus(E);
   plaMercader(E);
   FX.drawTop(ctx, fx, E.res);
+  voresSobre(E);
+  capEsVeu(E);
   sempreEsVeu(E);
   creus(E);
   if (!E.obert) FE.noms(E);

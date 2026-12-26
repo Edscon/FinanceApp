@@ -411,11 +411,17 @@ const VOLUM = {
   contagi: (E, o, k, posa) => posa(o.y + 4, () => ES.tira(E.v.ctx, 'llot', k, o.x, o.y + 3, 17)),
   pustula: (E, o, k, posa) => posa(o.y + 6, () => ES.tira(E.v.ctx, 'llot', k, o.x, o.y + 4, o.r, tapa(E, o))),
 };
-// Si l'heroi és just darrere de l'esclat, l'esclat s'aclareix; i com més gent hi ha, menys dura el fum
+// A quina part de la pantalla surt un avís. Amb un cap final al camp, a l'altra banda d'on és ell: que no el tapi
+export function alcada(E, b, y) {
+  const B = E.s.far ? null : E.s.boss;
+  if (B && !b.y) b.y = B.y - 36 < E.cam.y ? 0.75 : y;
+  return b.y || y;
+}
+// Si l'heroi és just darrere de l'esclat, l'esclat s'aclareix; i com més gent hi ha, o amb un cap final al davant, menys dura el fum
 function tapa(E, o) {
   const h = E.s.hero;
   const darrere = h.y < o.y + 6 && h.y > o.y - o.r * 1.3 && Math.abs(h.x - o.x) < o.r;
-  return { a: darrere ? 0.62 : 1, fum: 0.9 - 0.55 * E.multitud, flip: o.s % 2 > 1 };
+  return { a: darrere ? 0.62 : 1, fum: 0.9 - 0.58 * Math.max(E.multitud, E.sols, E.s.boss && !E.s.far ? 1 : 0), flip: o.s % 2 > 1 };
 }
 
 const SOBRE = {
@@ -666,12 +672,15 @@ function cos(E, o) {
   const t = ACC.calm ? 0 : Math.sin(o.life * 74) * (0.6 + 1.5 * k);
   drawSprite(E.v.ctx, o.nom, o.x + t, o.y, { res: E.res, scale: o.mida, flip: o.flip, sx: 1 + 0.12 * k * k, sy: 1 - 0.3 * k * k, lean: t * 0.012, tint: '#fff1d0', tintA: 0.12 + 0.62 * k ** 3 });
 }
-// El que té volum, a la llista de l'escena
+// El que té volum, a la llista de l'escena. Un cap final no hi queda mai a sota: el que peta a sobre seu es pinta just al seu darrere
 export function ordena(E, L, dins) {
-  const posa = (y, f) => L.push([y, 20, f]);
+  const B = E.s.far ? null : E.s.boss;
+  let sostre = 1e9;
+  const posa = (y, f) => L.push([Math.min(y, sostre), 20, f]);
+  const mira = (o) => (sostre = B && Math.abs(o.x - B.x) < o.r + 32 && o.y > B.y - 74 - o.r * 0.5 && o.y < B.y + 20 + o.r * 2 ? B.y - 0.5 : 1e9);
   for (const o of E.cossos) if (o.life < CAU && dins(o, 70)) posa(o.y + 2, () => cos(E, o));
-  for (const o of E.reac) if (VOLUM[o.id] && dins(o, o.r + 30)) VOLUM[o.id](E, o, o.life / o.max, posa);
-  for (const o of E.esclats) if (o.life >= 0 && dins(o, o.r + 20)) posa(o.y + 5, () => ES.tira(E.v.ctx, o.nom, o.life / o.max, o.x, o.y + 4 - (o.h || 0), o.r * 1.08, tapa(E, o)));
+  for (const o of E.reac) if (VOLUM[o.id] && dins(o, o.r + 30)) mira(o), VOLUM[o.id](E, o, o.life / o.max, posa);
+  for (const o of E.esclats) if (o.life >= 0 && dins(o, o.r + 20)) mira(o), posa(o.y + 5, () => ES.tira(E.v.ctx, o.nom, o.life / o.max, o.x, o.y + 4 - (o.h || 0), o.r * 1.08, tapa(E, o)));
 }
 export function sota(E) {
   for (const o of E.reac) if (TERRA[o.id]) TERRA[o.id](E, o, o.life / o.max, ...dos(o.id));
@@ -815,12 +824,13 @@ function anomena(E, id, x, y) {
     j.y += (y - j.y) * 0.35;
     return;
   }
-  if (E.noms.length > 2) E.noms.shift();
+  if (E.noms.length > (E.s.boss && !E.s.far ? 1 : 2)) E.noms.shift();
   E.noms.push({ id, x, y, t: 0, max: 1.05, n: 1 });
 }
 export function noms(E) {
   const { ctx } = E.v;
   const L = [];
+  const B = E.s.far ? null : E.s.boss;
   for (const o of E.noms) {
     const c = cartellet(E, o.id);
     const pop = o.t < 0.16 ? 1.45 - 0.45 * surt(o.t / 0.16) : 1;
@@ -830,6 +840,7 @@ export function noms(E) {
     const w = c.w * k;
     const x = clamp(o.x, E.cam.x - E.w + w / 2 + 3, E.cam.x + E.w - w / 2 - 3);
     let y = clamp(o.y - 30 - 7 * surt(Math.min(1, o.t)), E.cam.y - E.h + 62, E.cam.y + E.h - 58);
+    if (B && Math.abs(x - B.x) < 34 + w / 2 && y > B.y - 92 && y < B.y + 12) y = Math.max(B.y - 94, E.cam.y - E.h + 62); // ni que tapi el cap final: li queda a sobre
     for (const [px, py, pw] of L) if (Math.abs(px - x) < (pw + w) / 2 && Math.abs(py - y) < 13.5) y = py - 14;
     L.push([x, y, w]);
     ctx.globalAlpha = a;
@@ -881,7 +892,7 @@ export function cartell(E, b) {
   const W = cv.width;
   const k = clamp(b.t / 0.22, 0, 1);
   const out = clamp((b.dur - b.t) / 0.35, 0, 1);
-  const y = cv.height * 0.28;
+  const y = cv.height * alcada(E, b, 0.28);
   const [A, B] = dos(b.reaccio);
   const lletra = 13.5 * u * Math.min(1.15, ACC.text);
   ctx.font = `600 ${lletra}px "Rebot Text", sans-serif`;

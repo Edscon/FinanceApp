@@ -10,7 +10,7 @@ import * as PU from './eixam-pujades.js';
 import { repartiment, partDe } from './eixam-compte.js';
 import { perReaccio } from './eixam-mostra.js';
 import * as PROESA from './proeses.js';
-import { MAX_LVL, SLOTS, isMax, nameOf } from './eixam.js';
+import { MAX_LVL, isMax, nameOf } from './eixam.js';
 
 const LINIA = { nou: '#4a4750', fos: '#c9613a' };
 const MARC = ['ferro', 'ferro', 'esmalt', 'or']; // segons el nivell; una fusió va amb la trena
@@ -198,16 +198,21 @@ function anell(b, a) {
 
 // La filera del que ja portes, sota les targetes
 const ambPunts = (a) => !fos(a) && !a.mes;
+// Com més n'hi ha, més petits: [fins a quants, la mida de cada un]
+const MIDES = [[6, 44], [12, 36], [18, 30], [99, 24]];
+function mida(row, n) {
+  const m = MIDES.find(([max]) => n <= max)[1];
+  row.style.setProperty('--m', m);
+  return (a) => Math.round((m * (a.ids.length > 1 ? 20 : 27)) / 44);
+}
 function filera(slots) {
   const row = el('div', 'motxilla-eix');
-  for (let i = 0; i < SLOTS; i++) {
-    const a = slots[i];
-    const b = el('div', `lloc${a ? '' : ' buit'}${a && (a.own || a.ids.length > 1) ? ' fos' : ''}`);
-    if (a) {
-      for (const id of a.ids) b.append(iconEl(id, a.ids.length > 1 ? 20 : 27));
-      if (ambPunts(a)) b.append(punts(a.lvl));
-      anell(b, a);
-    }
+  const costat = mida(row, slots.length);
+  for (const a of slots) {
+    const b = el('div', `lloc${fos(a) ? ' fos' : ''}`);
+    for (const id of a.ids) b.append(iconEl(id, costat(a)));
+    if (ambPunts(a)) b.append(punts(a.lvl));
+    anell(b, a);
     row.append(b);
   }
   return row;
@@ -347,7 +352,7 @@ export function altar({ s, gran, ofertes, preu, save, onPick }) {
   });
 }
 
-// El mercader: tres coses per comprar i, a sota, el que portes, per si te'n vols vendre un i fer lloc.
+// El mercader: tres coses per comprar i, a sota, el que portes, per si te'n vols vendre un.
 // s: la nit. X: les regles (vegeu eixam.js): pega, compra, valor i ven
 export function mercader({ s, X, onSurt, save = null }) {
   const body = el('div', 'cos eixam-tria eixam-mercat');
@@ -395,13 +400,14 @@ export function mercader({ s, X, onSurt, save = null }) {
       taula.append(c);
     });
     teus.textContent = '';
+    const costat = mida(teus, s.slots.length);
     s.slots.forEach((a) => {
       const n = X.valor(s, a);
       const b = el('button', `lloc${a.own || a.ids.length > 1 ? ' fos' : ''}${sel === a ? ' triat' : ''}${n ? '' : ' fix'}`);
       b.type = 'button';
       b.disabled = !n;
       b.dataset.id = a.ids[0];
-      for (const id of a.ids) b.append(iconEl(id, a.ids.length > 1 ? 20 : 27));
+      for (const id of a.ids) b.append(iconEl(id, costat(a)));
       if (ambPunts(a)) b.append(punts(a.lvl));
       anell(b, a);
       b.addEventListener('click', () => {
@@ -424,7 +430,7 @@ export function mercader({ s, X, onSurt, save = null }) {
       p.append(el('b', null, `+${n}`), iconEl('coin', 17));
       b.append(p);
       peu.append(b);
-    } else peu.append(el('span', null, 'Toca’n un per vendre’l i fer lloc'));
+    } else peu.append(el('span', null, 'Toca’n un per vendre’l'));
   };
   const surt = () => {
     escolta(null);
@@ -440,7 +446,7 @@ export function mercader({ s, X, onSurt, save = null }) {
     else if (e.key === 'Enter' || e.key === 'Escape') surt();
   });
 }
-const MOTIU = { lloc: 'No et queda lloc: ven-ne un.', vida: 'Ja tens tota la vida.', perdut: 'Ja no el portes.' };
+const MOTIU = { vida: 'Ja tens tota la vida.', perdut: 'Ja no el portes.' };
 // El que ja s'ha comprat, com ha quedat
 function venut(o, s) {
   const a = s.slots.find((x) => x.ids[0] === o.id);
@@ -476,7 +482,12 @@ export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
   let sel = [parelles[0].i, parelles[0].j];
   let done = false;
   const armed = performance.now() + 350;
+  // Només els que es poden fondre: com més n'hi ha, més petits
+  const pot = (a) => isMax(a) && !fos(a);
+  const quants = slots.filter(pot).length;
+  const costat = quants > 14 ? 23 : quants > 6 ? 28 : 34;
   const row = el('div', 'gresol');
+  row.style.setProperty('--m', Math.round((47 * costat) / 34));
   const card = el('div', 'carta eix resultat');
   frame(card, { fill: '#241d1c', inner: LINIA.fos, marc: 'trena', seed: 61 });
   const cos = el('div', 'dins');
@@ -493,11 +504,10 @@ export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
   const pinta = () => {
     row.textContent = '';
     slots.forEach((a, i) => {
-      const pot = isMax(a) && !a.own && a.ids.length === 1;
-      const b = el('button', `lloc${pot ? ' pot' : ''}${sel.includes(i) ? ' triat' : ''}${a.own || a.ids.length > 1 ? ' fos' : ''}`);
+      if (!pot(a)) return;
+      const b = el('button', `lloc pot${sel.includes(i) ? ' triat' : ''}`);
       b.type = 'button';
-      b.disabled = !pot;
-      for (const id of a.ids) b.append(iconEl(id, a.ids.length > 1 ? 24 : 34));
+      b.append(iconEl(a.ids[0], costat));
       if (ambPunts(a)) b.append(punts(a.lvl));
       else if (a.mes) b.append(el('b', 'mes', String(PU.nivell(a))));
       b.addEventListener('click', () => {
@@ -525,7 +535,7 @@ export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
     const rar = el('div', 'rar');
     rar.append(el('span', 'que', f.own ? 'Fusió pròpia' : 'Fusió lliure'), ...menesEl(f.own ? [f.own] : f.ids));
     tx.append(el('div', 'nom', f.own ? RECEPTES[f.own].name : put(nameOf({ ids: f.ids }).map(tr).join(' + '))), rar);
-    tx.append(el('div', 'desc', f.own ? RECEPTES[f.own].desc : T('Fa el que feien tots dos, un {n} % més fort, i et deixa un lloc lliure.', { n: Math.round((JUNTS - 1) * 100) })));
+    tx.append(el('div', 'desc', f.own ? RECEPTES[f.own].desc : T('Fa el que feien tots dos, un {n} % més fort.', { n: Math.round((JUNTS - 1) * 100) })));
     const m = PU.hereta(f.own, [a, b]);
     if (f.own) tx.append(xifresEl(s, f.own, MAX_LVL, m[f.own], { max: 3 }));
     // El que en sortirà, en acció (dos talismans no ataquen: no hi ha res per veure)

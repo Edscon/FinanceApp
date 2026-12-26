@@ -2,6 +2,7 @@
 // passa d'un mapa a l'altre pel portal.
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
+import { abast } from '../web/js/eixam-minicaps.js';
 import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR } from '../web/js/eixam-dades.js';
 import { clar } from '../web/js/eixam-far.js';
 import { vora } from '../web/js/eixam-camp.js';
@@ -32,7 +33,7 @@ export function think(b) {
   if (s.t < b.next) return b.inp;
   b.next = s.t + b.reflexos;
   const h = s.hero;
-  const near = s.foes.filter((e) => Math.abs(e.x - h.x) < s.view[0] && Math.abs(e.y - h.y) < s.view[1]);
+  const near = s.foes.filter((e) => Math.abs(e.x - h.x - s.mira[0]) < s.view[0] && Math.abs(e.y - h.y - s.mira[1]) < s.view[1]);
   const dist = (e) => hyp(e.x - h.x, e.y - h.y) - e.r - h.r;
   const close = near.filter((e) => dist(e) < 34).length;
   const min = Math.min(99, ...near.map(dist));
@@ -61,7 +62,7 @@ export function think(b) {
   if (fa) return (b.inp = fa);
   const want = s.load > 0.85 && close >= Math.min(4, 1 + X.etapa(s)) && min > 1;
   if (want && !imminent(s, h.x, h.y)) {
-    b.still = 0.7 + 0.12 * s.slots.length;
+    b.still = 0.7 + 0.12 * Math.min(8, s.slots.length);
     return (b.inp = { x: 0, y: 0 });
   }
   // El mercader: si hi ha monedes per gastar i ningú a tocar, s'atura al seu costat
@@ -199,14 +200,7 @@ export function mercadeja(s) {
   if (s.hero.hp <= s.hero.maxHp * 0.6) compra(de('aigua'));
   compra(de('puja'));
   const o = de('nou');
-  if (o && !o.venut && PARELLA[o.id] && mine.has(PARELLA[o.id].amb)) {
-    // Si no hi cap, es ven un artefacte que no lligui amb res del que porta
-    if (s.slots.length >= X.SLOTS && s.gold + grapat(s, MERCAT.venda[1]) >= o.preu) {
-      const sobra = s.slots.filter((a) => X.valor(s, a) && a.lvl < 3 && !(PARELLA[a.ids[0]] && mine.has(PARELLA[a.ids[0]].amb))).sort((a, b) => a.lvl - b.lvl)[0];
-      if (sobra) X.ven(s, sobra);
-    }
-    compra(o);
-  }
+  if (o && !o.venut && PARELLA[o.id] && mine.has(PARELLA[o.id].amb)) compra(o);
   compra(de('cor'));
   return n;
 }
@@ -269,14 +263,17 @@ function tret(b, near, close, min) {
 }
 
 function imminent(s, x, y) {
-  for (const m of s.marks) if (m.t > 0 && hyp(m.x - x, m.y - y) < m.r + 6) return true;
+  for (const m of s.marks) if (m.t > 0 && !m.buit && hyp(m.x - x, m.y - y) < m.r + 6) return true;
   for (const g of s.gasos) if (hyp(g.x - x, g.y - y) < g.r + 2) return true;
   for (const g of s.brases) if (hyp(g.x - x, g.y - y) < g.r + 1) return true;
   for (const e of s.foes) if (e.st === 'metxa' && hyp(e.x - x, e.y - y) < FOES[e.type].esclat[0] + 5) return true;
-  for (const w of s.waves) if (Math.abs(hyp(w.x - x, w.y - y) - w.r) < 26 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) return true;
-  for (const b of s.bolts) for (const q of [0.15, 0.3, 0.45, 0.6]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) return true;
+  for (const e of s.foes) if (e.st === 'balla' && hyp(e.x + e.vx * 0.2 - x, e.y + e.vy * 0.2 - y) < abast(e, FOES[e.type]) + 4) return true;
+  for (const w of s.waves) if (!w.buit && Math.abs(hyp(w.x - x, w.y - y) - w.r) < 26 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) return true;
+  for (const b of s.bolts) if (!b.buit) for (const q of [0.15, 0.3, 0.45, 0.6]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) return true;
   const c = s.boss;
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 6) return true;
+  const a = c && X.anunci(c);
+  if (a && a.k > 0.35 && !X.inGap(a, Math.atan2(y - a.y, x - a.x))) return true;
   return false;
 }
 
@@ -285,15 +282,22 @@ function danger(s, x, y, T) {
   let v = 0;
   for (const e of s.foes) {
     const d = FOES[e.type];
-    if (d.manso) continue; // la garsa no fa res: no cal apartar-se'n
+    if (d.manso || (d.mini && e.daze > 0)) continue; // la garsa no fa res, i un minicap rendit, tampoc: no cal apartar-se'n
     const ex = e.x + e.vx * T;
     const ey = e.y + e.vy * T;
-    const q = hyp(ex - x, ey - y) - e.r - 5.6;
+    const q = hyp(ex - x, ey - y) - e.r - s.hero.r;
     if (q < 3) v += 5 * (d.dmg || 1);
     else if (q < 26) v += (1 - (q - 3) / 23) ** 2 * 1.5 * (d.dmg || 1);
     if (e.st === 'avis' && e.an != null && d.ai === 'envesteix') {
       const L = d.llarg || 130;
       if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an) * L, e.y + Math.sin(e.an) * L]) < 6 + (d.elit ? e.r : 3)) v += 5;
+    }
+    // Els minicaps: els braços del Gegant i on el Drac encén la traca (les queixalades i les espurnes són més avall, amb els cercles i els projectils)
+    if (d.mini) {
+      const A = abast(e, d);
+      const D = hyp(ex - x, ey - y);
+      if (A && D < A + 24) v += D < A + 5 ? 8 : (1 - (D - A - 5) / 19) ** 2 * 3;
+      if (d.ai === 'traca' && e.st && D < 30) v += 3;
     }
     // El Pantà: l'anell del gripau, la picada del mosquit, el ventall del tritó, la tela de l'aranya i el núvol del bolet
     if (e.st === 'avis' && d.ai === 'rauca') {
@@ -318,14 +322,18 @@ function danger(s, x, y, T) {
   for (const g of s.gasos) if (hyp(g.x - x, g.y - y) < g.r + 3) v += 3.5;
   for (const w of s.webs) if (hyp(w.x - x, w.y - y) < w.r + 2) v += 2;
   if (s.arena && hyp(s.arena.x - x, s.arena.y - y) > s.arena.r - 9) v += 4;
-  for (const b of s.bolts) for (const q of [T - 0.15, T, T + 0.15]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) v += 2.2;
-  for (const m of s.marks) if (m.t > 0 && hyp(m.x - x, m.y - y) < m.r + 7) v += 6;
+  for (const b of s.bolts) if (!b.buit) for (const q of [T - 0.15, T, T + 0.15]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) v += 2.2;
+  for (const m of s.marks) if (m.t > 0 && !m.buit && hyp(m.x - x, m.y - y) < m.r + 7) v += 6;
   for (const w of s.waves) {
+    if (w.buit) continue;
     const r = w.r + w.v * T;
     if (Math.abs(hyp(w.x - x, w.y - y) - r) < 9 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) v += 5;
   }
   const c = s.boss;
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 9) v += 8;
+  // Els anells que la Campana anuncia: ves-te'n a un passadís i queda-t'hi
+  const a = c && X.anunci(c);
+  if (a && !X.inGap(a, Math.atan2(y - a.y, x - a.x))) v += 1 + 3 * a.k;
   if (s.far) {
     // L'envestida, i les mans que surten a qui és a les fosques
     if (c && c.next === 'carrega' && (c.st === 'avis' || c.st === 'corre') && X.segD(x, y, [c.x, c.y], [c.x + Math.cos(c.an) * 130, c.y + Math.sin(c.an) * 130]) < c.r * 0.72 + 9) v += 8;
@@ -466,7 +474,9 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
   // caps: quan ha vingut i quan ha caigut el de cada mapa. mapes: com ha arribat a cada un
   const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [], llocs: [] };
   const fon = () => {
-    for (let F = X.fusions(s); F.length && (F[0].own || s.slots.length >= X.SLOTS); F = X.fusions(s)) {
+    // Les receptes, sempre; els altres, quan ja en porta molts i cap dels dos no espera la seva parella
+    const pot = (f) => f.own || (s.slots.length >= 8 && !f.ids.some((id) => PARELLA[id] && s.slots.some((a) => a.ids[0] === PARELLA[id].amb)));
+    for (let F = X.fusions(s).filter(pot); F.length; F = X.fusions(s).filter(pot)) {
       X.fuse(s, F[0]);
       log.fus.push([s.t, F[0].own || F[0].ids.join('+')]);
     }

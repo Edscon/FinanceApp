@@ -557,6 +557,73 @@ export function createEngine(ctx) {
         tone(t + d, { f: 110, f1: 82, dur: 0.24, vol: 0.24 });
       }
     },
+    // Els minicaps. El Gegant ve amb tabal i gralla, fa sonar la gralla abans de ballar i xiula a cada volta; la Cucafera fa petar les dents, estira la manxa
+    // del coll i mossega; el Drac xiula com un coet abans d'esclatar. I quan un es queda sense alè, esbufega
+    gegant: (t) => {
+      for (const [d, v] of [[0, 0.5], [0.17, 0.26], [0.34, 0.5], [0.44, 0.26], [0.54, 0.26], [0.68, 0.62]]) {
+        tone(t + d, { f: 132, f1: 72, dur: 0.17, vol: v });
+        noise(t + d, { type: 'bandpass', f: 950, q: 1, dur: 0.03, vol: v * 0.32 });
+      }
+      [0, 4, 7, 5, 7].forEach((n, i) => SFX.gralla(t + 0.2 + i * 0.17, { n, curt: i < 4 }));
+    },
+    gralla: (t, o) => {
+      const f = 587.3 * semi(o.n ?? 7);
+      const dur = o.curt ? 0.13 : 0.42;
+      for (const [k, v] of [[1, 0.05], [1.007, 0.042], [2, 0.022]]) tone(t, { type: 'sawtooth', f: f * k * 0.97, f1: f * k, dur, vol: v, a: 0.012, send: 0.3 });
+      noise(t, { type: 'bandpass', f: 2600, q: 3, dur: dur * 0.8, vol: 0.05, a: 0.01 });
+    },
+    tabal: (t) => {
+      for (const d of [0, 0.11, 0.22]) tone(t + d, { f: 140, f1: 70, dur: 0.14, vol: 0.34 });
+      noise(t + 0.05, { type: 'bandpass', f: 420, f1: 1100, q: 1, dur: 0.3, vol: 0.24, a: 0.05 });
+    },
+    molinet: (t) => noise(t, { type: 'bandpass', f: 380, f1: 1250, q: 1.3, dur: 0.24, vol: 0.2, a: 0.06 }),
+    cucafera: (t) => {
+      SFX.manxa(t);
+      [0.3, 0.52, 0.68, 0.79, 0.88].forEach((d) => SFX.queixal(t + d));
+    },
+    queixals: (t) => [0, 0.13, 0.24, 0.33].forEach((d) => SFX.queixal(t + d, { fluix: true })),
+    queixal: (t, o) => {
+      const v = o && o.fluix ? 0.45 : 1;
+      noise(t, { type: 'bandpass', f: 1250, q: 4, dur: 0.045, vol: 0.5 * v });
+      tone(t, { type: 'triangle', f: 330, f1: 170, dur: 0.07, vol: 0.26 * v });
+      if (v === 1) tone(t, { f: 96, f1: 52, dur: 0.16, vol: 0.4 });
+    },
+    manxa: (t) => {
+      noise(t, { type: 'bandpass', f: 260, f1: 720, q: 1.4, dur: 0.38, vol: 0.32, a: 0.12 });
+      tone(t + 0.04, { type: 'sawtooth', f: 116, f1: 178, dur: 0.3, vol: 0.04, a: 0.08 });
+    },
+    drac: (t) => {
+      for (const [d, f] of [[0, 760], [0.34, 980]]) tone(t + d, { type: 'triangle', f, f1: f * 2.7, dur: 0.42, vol: 0.09, a: 0.03, send: 0.4 });
+      [0.5, 0.86, 1].forEach((d) => SFX.petard(t + d));
+    },
+    esbufec: (t) => {
+      noise(t, { type: 'bandpass', f: 1000, f1: 280, q: 0.9, dur: 0.5, vol: 0.28, a: 0.05 });
+      tone(t, { f: 170, f1: 74, dur: 0.4, vol: 0.18 });
+    },
+    // L'eixam es desperta: un corn que ve de lluny, un altre que li respon, i molts peus
+    desperta: (t) => {
+      for (const [d, f] of [[0, 98], [0.62, 130.8]]) for (const [k, v] of [[1, 0.13], [1.006, 0.1], [2, 0.05]]) tone(t + d, { type: 'sawtooth', f: f * k * 0.94, f1: f * k, dur: 0.8, vol: v, a: 0.12, send: 0.7 });
+      noise(t, { type: 'bandpass', f: 300, f1: 520, q: 1.1, dur: 1.4, vol: 0.16, a: 0.3, send: 0.5 });
+      for (let i = 0; i < 9; i++) tone(t + 0.35 + i * 0.13, { f: 84 - (i % 3) * 9, f1: 44, dur: 0.12, vol: 0.12 + 0.022 * i });
+      boom(t + 1.5, 0.7);
+    },
+    // L'eixam toca el dos: molts peus que s'allunyen i el vent, que es queda sol
+    retirada: (t) => {
+      for (let i = 0; i < 14; i++) tone(t + i * 0.09 + (i % 3) * 0.02, { f: 92 - (i % 4) * 8, f1: 48, dur: 0.09, vol: 0.17 * (1 - i / 15) });
+      noise(t, { type: 'bandpass', f: 620, f1: 210, q: 0.8, dur: 2.2, vol: 0.2, a: 0.5, send: 0.5 });
+    },
+    // El silenci d'abans d'un cap final: dos batecs, cada cop més forts
+    batecs: (t) => {
+      [[0, 0.34], [0.19, 0.22], [1.05, 0.46], [1.24, 0.3], [1.95, 0.56], [2.12, 0.36]].forEach(([d, v]) => {
+        tone(t + d, { f: 62, f1: 38, dur: 0.17, vol: v });
+        noise(t + d, { f: 120, f1: 60, dur: 0.08, vol: v * 0.3 });
+      });
+    },
+    // I l'eixam que torna: el corn d'abans, més curt, i els peus que s'acosten
+    tornen: (t) => {
+      for (const [k, v] of [[1, 0.13], [1.006, 0.1], [2, 0.05]]) tone(t, { type: 'sawtooth', f: 123 * k, f1: 130.8 * k, dur: 0.7, vol: v, a: 0.12, send: 0.5 });
+      for (let i = 0; i < 8; i++) tone(t + 0.2 + i * 0.12, { f: 84 - (i % 3) * 9, f1: 44, dur: 0.12, vol: 0.07 + 0.024 * i });
+    },
     compte: (t, o) => {
       const k = o.k ?? 0.5;
       tone(t, { type: 'triangle', f: 740 + 440 * k, f1: 660 + 400 * k, dur: 0.07, vol: 0.12 + 0.1 * k, a: 0.001, send: 0.25 });
@@ -1391,7 +1458,7 @@ export function unlock() {
   const e = ensure();
   if (!e) return;
   if (e.ctx.state === 'suspended') e.ctx.resume().catch(() => {});
-  if (opts.musica && want.theme && e.music !== want.theme) e.setMusic(want.theme, want.boss);
+  if (opts.musica && want.theme && !want.mut && e.music !== want.theme) e.setMusic(want.theme, want.boss);
   if (opts.so && want.theme) e.setAmbient(want.theme);
 }
 
@@ -1416,7 +1483,7 @@ export function setOptions(o) {
   eng.setAmbient(opts.so ? want.theme : null);
   eng.musicVolume(opts.musica ? 1 : 0);
   if (!opts.musica) eng.setMusic(null);
-  else if (want.theme) eng.setMusic(want.theme, want.boss);
+  else if (want.theme && !want.mut) eng.setMusic(want.theme, want.boss);
 }
 
 const played = {}; // quants cops ha sonat cada efecte (per a proves)
@@ -1434,11 +1501,17 @@ export function play(name, o, gap) {
 }
 
 export function music(theme, boss = false) {
-  want = { theme, boss };
+  want = { theme, boss, mut: false };
   if (!eng) return;
   eng.setKey(theme);
   if (opts.so) eng.setAmbient(theme);
   if (opts.musica && eng.ctx.state === 'running') eng.setMusic(theme, boss);
+}
+
+// La música s'esvaeix i queda només el lloc: el silenci d'abans d'un cap final. Torna quan se'n demana una altra (vegeu `music`)
+export function silenci() {
+  want.mut = true;
+  if (eng) eng.setMusic(null);
 }
 
 export function buzz(ms) {

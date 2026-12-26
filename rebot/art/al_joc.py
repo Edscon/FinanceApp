@@ -70,6 +70,8 @@ PORTALS = dict(portal_cementiri=1.1, portal_panta=1.06, portal_farga=1.1)
 LLOCS = {f'lloc_{n}': e for n, e in dict(altar=.95, altar_buit=.95, gran=1, gran_buit=1, pedra=1, pedra_muda=1, idol=.95, idol_ple=.95).items()}
 # L'últim mapa de L'Eixam (fig_far.py): la lent del mig, l'apagador que cau i la mà que surt de la fosca
 FAR = dict(far_lent=.8, far_lent_viva=.8, far_con=1.05, far_ma=.62)
+# Els minicaps de L'Eixam (fig_gegant.py, fig_cucafera.py, fig_drac.py). El cap i el coll de la Cucafera van a part, perquè mossega lluny
+MINICAPS = {f'{b}{v}': e for b, e in dict(gegant=1, cucafera=1.2, drac=.98).items() for v in ('', '_a', '_ferit', '_ferit_a')} | dict(cucafera_cap=1.2, cucafera_mos=1.2, cucafera_coll=1.2)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
 
 
@@ -88,7 +90,7 @@ GRUPS = [
     ('fin', 9, CAPS),  # a L'Eixam es veuen gairebé el doble de grossos
     ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
     ('fin', 6, {**NIT, **PANTA, **FARGA, **LLOCS}),
-    ('fin', 6.5, {**PORTALS, **FAR}),
+    ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS}),
     ('fin', 5, peces('far_terra')),
     ('gran', 17, HEROIS),
     ('fin', 5, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
@@ -112,10 +114,10 @@ FULLS = [
     ('comu', '''armadura fanal gerra foguera cofre_* lloc_* mercader
         garsa garsa_a oliba oliba_a monjo monjo_a llot llot_a bomba bomba_a orbe carta foc? focblau? toll_cera teranyina terra_manta roca roca_panta bota
         terra_cera terra_fulles terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros nit_estelles nit_runes columna runa'''),
-    ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* campana* nit_* portal_cementiri roca_vetlla
+    ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* campana* nit_* portal_cementiri roca_vetlla
         terra_tardor terra_cercle terra_palla'''),
-    ('panta', 'gripau* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
-    ('farga', 'caliu* follet* espinos* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_claus terra_encenalls terra_oli'),
+    ('panta', 'gripau* cucafera* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
+    ('farga', 'caliu* follet* espinos* drac* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_claus terra_encenalls terra_oli'),
     ('far', 'apagallums* far_*'),
     # Els rebots: primer el que hi ha a tot arreu i després cada calabós
     ('rebots', '''*_bola mur mur_dret cristall bronze drusa altar* font* pes pes_avall esquerda* erico casera fornal taula_te llit punxes* roda reixa lava toll_*

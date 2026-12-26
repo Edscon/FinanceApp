@@ -9,8 +9,9 @@ import { RARESES } from './eixam-troballes.js';
 
 // pes: com surten de sovint les rareses. n: quants números milloren amb cada una, i k: per quant es multiplica el pas de cada número.
 // rodo: cada quants nivells hi ha, com a mínim, una targeta poc comuna i una de rara. toc: el que pica de més un artefacte, només de tocar, per
-// cada nivell passat el 3.
-export const PUJA = { pes: [60, 26, 11, 3], n: [1, 2, 2, 3], k: [1, 1, 1.5, 2], rodo: [5, 10], toc: 0.15 };
+// cada nivell passat el 3. creix: al primer nivell, cada raresa surt només aquesta part del que li toca, i al nivell `ple` ja surt tot: les pujades comencen
+// modestes i es tornen grosses a mesura que s'avança.
+export const PUJA = { pes: [60, 26, 11, 3], n: [1, 2, 2, 3], k: [1, 1, 1.5, 2], rodo: [5, 10], toc: 0.15, creix: [1, 0.4, 0.1, 0], ple: 16 };
 
 // Cada número: [el que millora amb una targeta comuna, fins on pot arribar en total, des de quina raresa surt].
 // El mal, l'abast i les estones creixen en part (0.2: un 20 % més); els segons entre atac i atac, igual, però de pressa; els enters se sumen.
@@ -114,7 +115,8 @@ export function canvia(id, k, lvl, m) {
 // Quina raresa surt, amb la sort que es porta. r: d'on ve l'atzar. min: la que ha de ser com a mínim
 export function raresa(s, r, min = 0) {
   const luck = s.st.sort + 0.12 * s.sort;
-  const w = PUJA.pes.map((p, i) => (i < min ? 0 : p * (1 + RARESES[i].sort * luck)));
+  const a = Math.min(1, (s.level - 1) / (PUJA.ple - 1));
+  const w = PUJA.pes.map((p, i) => (i < min ? 0 : p * (1 + RARESES[i].sort * luck) * (PUJA.creix[i] + (1 - PUJA.creix[i]) * a)));
   let k = r() * w.reduce((a, b) => a + b, 0);
   let q = min;
   while (q < 3 && (k -= w[q]) > 0) q++;

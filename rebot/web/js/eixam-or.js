@@ -12,7 +12,7 @@ import * as A from './audio.js';
 import * as FX from './fx.js';
 import { MENES } from './eixam-dades.js';
 import { TROBALLES, COFRE, iconaDe, raresaDe, preu } from './eixam-troballes.js';
-import { cosa, esVeu, lluir, retol } from './eixam-dibuix.js';
+import { cosa, damuntCap, esVeu, lluir, retol } from './eixam-dibuix.js';
 import { estrella, bafarada } from './eixam-efectes.js';
 import * as PZ from './pinzell.js';
 
@@ -51,7 +51,7 @@ export function preus(E) {
   const { ctx } = E.v;
   const val = String(preu(E.s));
   for (const c of E.s.cofres) {
-    if (c.obert || !esVeu(E, c.x, c.y - 14) || (c.premi && E.s.t - c.t < COFRE.cau)) continue;
+    if (c.obert || !esVeu(E, c.x, c.y - 14) || damuntCap(E, c.x, c.y - 31) || (c.premi && E.s.t - c.t < COFRE.cau)) continue;
     const p = c.premi ? T('Gratis') : val; // el que deixa la pedra que crida no es paga
     const pot = E.or.apunt || c.premi;
     ctx.font = '11px "Rebot Tinta", sans-serif';
@@ -357,10 +357,22 @@ export function comptador(E, x, y) {
   }
 }
 
-// Quantes files ocupen les troballes, i què s'aixeca per això el que hi ha a sobre, en unitats de pantalla
+// La motxilla, a baix de tot: com més artefactes es porten, més petits es dibuixen i en més files. [fins a quants, mida, pas, quants per fila]
+const MOTXILLA = [[8, 31, 36, 8], [20, 25, 28.5, 10], [99, 21, 24, 12]];
+export function motxilla(E) {
+  const n = E.s.slots.length;
+  const [, m, pas, per] = MOTXILLA.find(([max]) => n <= max);
+  return { n, m, pas, per, files: Math.max(1, Math.ceil(n / per)) };
+}
+// El que s'aixeca el que hi ha a sobre quan la motxilla té més d'una fila
+const altFiles = (E) => {
+  const q = motxilla(E);
+  return (q.files - 1) * q.pas;
+};
+// Quantes files ocupen les troballes, i què s'aixeca per tot plegat el que hi ha a sobre, en unitats de pantalla
 export const files = (E) => Math.ceil(E.s.tro.ordre.length / PER_FILA);
-export const alcada = (E) => (files(E) ? 4 + files(E) * (Q + 1.5) : 0);
-const lloc = (E, i) => [(12 + Q / 2 + (i % PER_FILA) * PAS) * E.v.u, E.v.cv.height - (57 + (files(E) - 1 - Math.floor(i / PER_FILA)) * (Q + 1.5)) * E.v.u];
+export const alcada = (E) => altFiles(E) + (files(E) ? 4 + files(E) * (Q + 1.5) : 0);
+const lloc = (E, i) => [(12 + Q / 2 + (i % PER_FILA) * PAS) * E.v.u, E.v.cv.height - (57 + altFiles(E) + (files(E) - 1 - Math.floor(i / PER_FILA)) * (Q + 1.5)) * E.v.u];
 
 export function filera(E) {
   const { ctx, u } = E.v;
