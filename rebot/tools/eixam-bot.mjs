@@ -1,12 +1,13 @@
-// eixam-bot.mjs — un jugador automàtic per a L'Eixam: camina, esquiva, recull, obre cofres, s'atura per fer la fuetada, encén fanals i passa
-// d'un mapa a l'altre pel portal.
+// eixam-bot.mjs — un jugador automàtic per a L'Eixam: camina, esquiva, recull, obre cofres, carrega altars, s'atura per fer la fuetada, encén fanals i
+// passa d'un mapa a l'altre pel portal.
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
 import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR } from '../web/js/eixam-dades.js';
 import { clar } from '../web/js/eixam-far.js';
 import { vora } from '../web/js/eixam-camp.js';
 import { menesDe } from '../web/js/eixam-reaccions.js';
-import { preu, grapat } from '../web/js/eixam-troballes.js';
+import { TROBALLES, preu, grapat } from '../web/js/eixam-troballes.js';
+import { INDRETS } from '../web/js/eixam-indrets.js';
 
 const hyp = (x, y) => Math.sqrt(x * x + y * y); // com a eixam.js: molt més ràpid que Math.hypot
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -69,10 +70,18 @@ export function think(b) {
     b.still = 0.25;
     return (b.inp = { x: 0, y: 0 });
   }
+  // Un altar o una pedra: quiet a dins del cercle mentre no se li tirin a sobre
+  const l = llocDe(s);
+  if (l && hyp(l.x - h.x, l.y - h.y) < INDRETS[l.k].r * 0.85 && risk < 1.7 * b.calma && !imminent(s, h.x, h.y)) {
+    b.still = 0.2;
+    return (b.inp = { x: 0, y: 0 });
+  }
   // A la claror del fanal, si hi ha poca gent, espera que vinguin
-  if (atLamp && !cofreDe(s, lamp) && risk < 0.5 && !close && !s.gems.some((m) => hyp(m.x - h.x, m.y - h.y) < 80)) return (b.inp = { x: 0, y: 0 });
+  if (atLamp && !cofreDe(s, lamp) && !l && risk < 0.5 && !close && !s.gems.some((m) => hyp(m.x - h.x, m.y - h.y) < 80)) return (b.inp = { x: 0, y: 0 });
 
   const [wx, wy] = wish(s, lamp, port);
+  // Si fa estona que se'n vol anar i la gentada no l'hi deixa arribar, cada cop té menys por d'obrir-s'hi pas
+  const por = port ? 1 - 0.8 * clamp((s.portal.t - b.farmeja - 12) / 30, 0, 1) : 1;
   let best = null;
   let top = -1e9;
   for (let i = 0; i < 16; i++) {
@@ -80,7 +89,7 @@ export function think(b) {
     const c = Math.cos(an);
     const g = Math.sin(an);
     let v = 0;
-    for (const T of [0.25, 0.55, 0.9]) v -= danger(s, h.x + c * 55 * T, h.y + g * 55 * T, T) * (T < 0.5 ? 1.5 : 1);
+    for (const T of [0.25, 0.55, 0.9]) v -= danger(s, h.x + c * 55 * T, h.y + g * 55 * T, T) * (T < 0.5 ? 1.5 : 1) * por;
     v += wx * c + wy * g;
     v += 0.35 * (c * b.inp.x + g * b.inp.y); // no va fent ziga-zaga perquè sí
     if (v > top) {
@@ -137,19 +146,48 @@ const ganes = (s) => {
   const m = s.mercat && s.mercat.ara;
   return m && m.fora && !m.gen && m.t > 1 && s.gold >= preu(s) * MERCAT.coses.aigua.preu && s.hero.hp > 1 ? m : null;
 };
-// El cofre del camp més proper que es pot pagar: és el que assenyala la fletxa. Si té un fanal a mig encendre a prop, primer l'acaba.
+// El cofre del camp més proper que es pot pagar (és el que assenyala la fletxa) o el que ha deixat un enemic fort. Si té un fanal a mig encendre a prop,
+// primer l'acaba.
 const COFRES = !globalThis.process?.env?.SENSE_COFRES; // per comparar: el mateix jugador sense obrir-ne cap
 function cofreDe(s, lamp) {
-  if (!COFRES || s.phase !== 'joc' || s.boss || s.gold < preu(s)) return null;
+  if (!COFRES || s.phase !== 'joc' || s.boss) return null;
+  const pot = s.gold >= preu(s);
   const h = s.hero;
   if (lamp && lamp.fill > lamp.need * 0.72 && hyp(lamp.x - h.x, lamp.y - h.y) < X.R.lampR * 1.5) return null;
   let c = null;
   let top = 420;
   for (const o of s.cofres) {
     const d = hyp(o.x - h.x, o.y - h.y);
-    if (!o.obert && d < top) [c, top] = [o, d];
+    if (!o.obert && (pot || o.premi) && d < top) [c, top] = [o, d];
+  }
+  for (const p of s.picks) {
+    const d = hyp(p.x - h.x, p.y - h.y);
+    if (p.k === 'cofre' && !p.fet && d < top) [c, top] = [p, d];
   }
   return c;
+}
+// El lloc del camp més proper que li convé: els altars, sempre; la pedra, si va bé de vida i no en té cap dels que ja ha cridat; l'ídol, mai
+const LLOCS = !globalThis.process?.env?.SENSE_LLOCS; // per comparar: sense fer-ne servir cap
+const IDOLS = !!globalThis.process?.env?.IDOLS; // i tocant els ídols
+function llocDe(s) {
+  if (!LLOCS || s.phase !== 'joc' || s.boss || s.far) return null;
+  const h = s.hero;
+  const { L } = s.indrets;
+  let bo = null;
+  let top = 420;
+  for (const l of L) {
+    if (l.fet || (l.k === 'idol' && !IDOLS)) continue;
+    if (l.k === 'pedra' && (h.hp < h.maxHp * 0.6 || L.some((o) => o.qui))) continue;
+    const d = hyp(l.x - h.x, l.y - h.y);
+    if (d < top) [bo, top] = [l, d];
+  }
+  return bo;
+}
+// El que en tria: totes tres si hi arriba l'or (retorna null); si no, la més rara i, entre iguals, la que ja porta
+export function altar(s) {
+  if (s.gold >= X.preuTotes(s)) return null;
+  const val = (id) => 10 * TROBALLES[id].rar + Math.min(4, s.tro.n[id] || 0);
+  return [...X.ofertes(s)].sort((a, b) => val(b) - val(a))[0];
 }
 // El que hi compra: el segon alè si hi arriba, vida si li'n falta, i després pujar el que porta o quedar-se el que hi lliga
 export function mercadeja(s) {
@@ -318,7 +356,7 @@ function wish(s, lamp, port) {
     vy *= 1.6 / much;
   }
   const hurt = 1 - h.hp / h.maxHp;
-  for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'tresor' ? 9 : p.k === 'cor' ? 5 * hurt : 1);
+  for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'tresor' ? 9 : p.k === 'cor' ? 5 * hurt : p.life != null ? 2.5 : 1);
   // El que passa a mitja nit: el cofre que ha caigut (s'enfonsa aviat), el riu de cuques i la garsa quan es posa a terra
   const cap = (x, y, w) => {
     const d = hyp(x - h.x, y - h.y) || 1;
@@ -331,7 +369,17 @@ function wish(s, lamp, port) {
   if (tresor) cap(tresor.x, tresor.y, 7);
   const mercat = !tresor && ganes(s);
   if (mercat) cap(mercat.x, mercat.y, 6);
-  const cofre = !mercat && !tresor && !port && cofreDe(s, lamp);
+  // Un cofre o un lloc, el que tingui més a prop. A dins del cercle s'hi mou com vol, sense sortir-ne
+  const lliure = !mercat && !tresor && !port;
+  let cofre = lliure && cofreDe(s, lamp);
+  const lloc = lliure && llocDe(s);
+  if (lloc) {
+    const d = hyp(lloc.x - h.x, lloc.y - h.y);
+    if (!cofre || d < hyp(cofre.x - h.x, cofre.y - h.y)) {
+      cofre = null;
+      cap(lloc.x, lloc.y, 7 * Math.min(1, (d / (INDRETS[lloc.k].r * 0.8)) ** 2));
+    }
+  }
   if (cofre) cap(cofre.x, cofre.y, 7);
   const caigut = s.picks.find((p) => p.fet);
   if (caigut && h.hp > 2) cap(caigut.x, caigut.y, 6);
@@ -366,7 +414,7 @@ function wish(s, lamp, port) {
     vy += (w * (c.y - h.y)) / d;
   }
   if (s.far) volFar(s, cap);
-  if (lamp && !cofre) {
+  if (lamp && !cofre && !lloc) {
     // De lluny hi va de dret; a dins del cercle, s'hi mou com vol sense sortir-ne
     const d = hyp(lamp.x - h.x, lamp.y - h.y) || 1;
     const w = d > X.R.lampR * 0.7 ? Math.min(9, 2.6 + (d - X.R.lampR * 0.7) / 45) : 2.6 * (d / X.R.lampR) ** 2;
@@ -409,13 +457,14 @@ export function triaArtefacte(s, list) {
 }
 
 triaArtefacte.mercat = mercadeja;
+triaArtefacte.altar = altar;
 
 // Juga un viatge sencer. mapes: quants mapes en juga, com a molt. onStep serveix per mirar com va.
 export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja, max = 2400, mapes = 9, onStep, onEvent } = {}) {
   const s = opts.nit0 ? X.repren(opts.nit0) : X.create(opts); // nit0: una partida desada, per començar-la des d'allà
   const b = createBot(s, { reflexos, calma, farmeja });
   // caps: quan ha vingut i quan ha caigut el de cada mapa. mapes: com ha arribat a cada un
-  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [] };
+  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [], llocs: [] };
   const fon = () => {
     for (let F = X.fusions(s); F.length && (F[0].own || s.slots.length >= X.SLOTS); F = X.fusions(s)) {
       X.fuse(s, F[0]);
@@ -434,10 +483,11 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
         log.hurt.push([s.t, e.from, e.n]);
         const f = log.fets[log.fets.length - 1];
         if (f && f.fi == null) f.cops++;
-      } else if (e.t === 'cap') log.caps.push({ mapa: s.mapa, ve: (log.boss = s.t), cau: 0 });
+      } else if (e.t === 'cap') log.caps.push({ mapa: s.mapa, ve: (log.boss = s.t), tm: s.tm, cau: 0 });
       else if (e.t === 'venc') log.caps[log.caps.length - 1].cau = s.t;
       else if (e.t === 'passa' || e.t === 'guanyada') log.mapes[s.mapa] = { t: s.t, tm: s.tm, hp: s.hero.hp, max: s.hero.maxHp, nivell: s.level, or: s.gold, fanals: s.lit, cofres: s.tro.nMapa, morts: s.kills, punts: s.punts };
       else if (e.t === 'cofre') log.cofres.push([s.t, e.preu]);
+      else if (e.t === 'indret') log.llocs.push([s.t, e.k]);
       else if (e.t === 'compra' || e.t === 'venda') log.compres.push([s.t, e.t === 'venda' ? 'ven' : e.k, e.id]);
       else if (e.t === 'fet') log.fets.push({ id: e.id, t: s.t, cops: 0 });
       else if (e.t === 'fet_fi') Object.assign(log.fets[log.fets.length - 1] || {}, { fi: s.t, be: e.be });
@@ -457,6 +507,7 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
       for (const o of X.openChest(s)) apunta(o);
     }
     while (s.tro.cua > 0) for (const o of X.obreCofre(s)) apunta(o);
+    if (s.indrets.tria) for (const o of X.triaAltar(s, altar(s))) apunta(o);
     while (s.tresors > 0) {
       for (const o of X.obreTresor(s)) apunta(o);
       fon();

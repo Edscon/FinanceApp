@@ -10,6 +10,7 @@ import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as DADES from '../web/js/eixam-dades.js';
 import * as TROB from '../web/js/eixam-troballes.js';
+import * as INDR from '../web/js/eixam-indrets.js';
 import { alEixam } from '../web/js/herois.js';
 import { play } from './eixam-bot.mjs';
 
@@ -28,7 +29,7 @@ function canvia(quins) {
   for (const [cami, v] of Object.entries(quins)) {
     const p = cami.split('.');
     const k = p.pop();
-    const o = p.reduce((q, c) => q[c], { ...DADES, ...TROB });
+    const o = p.reduce((q, c) => q[c], { ...DADES, ...TROB, ...INDR });
     const per = typeof v === 'string' && v[0] === '*' ? +v.slice(1) : 0;
     if (Array.isArray(o[k])) o[k].splice(0, o[k].length, ...(per ? o[k].map((x) => x * per) : v));
     else o[k] = per ? o[k] * per : v;
@@ -55,7 +56,7 @@ if (process.send) {
         q.max = Math.max(q.max, s.foes.length);
         q.morts += s.kills - morts;
         if (hp != null && h.hp < hp) q.cops += hp - h.hp;
-        Object.assign(q, { nivell: s.level, trob: s.tro.total, cofres: s.tro.nMapa, or: s.gold, vida: h.hp / h.maxHp });
+        Object.assign(q, { nivell: s.level, trob: s.tro.total, cofres: s.tro.nMapa, altars: INDR.fets(s, 'altar', 'gran'), pedres: INDR.fets(s, 'pedra'), or: s.gold, vida: h.hp / h.maxHp });
         hp = h.hp;
         morts = s.kills;
       },
@@ -103,7 +104,7 @@ if (process.send) {
       console.log(`  ${id.padEnd(10)} passen ${passen}/${A.length} (${cent(passen, A.length)}) · hi cauen: ${TRAMS.map((t, i) => `${t} ${cau(i)}`).join(', ')}`);
       TRAMS.forEach((t, i) => {
         if (!A.some((r) => r.trams[m * 3 + i])) return;
-        console.log(`    ${t.padEnd(9)} ${String(Math.round(de(i, (q) => q.t))).padStart(3)} s · mig cors perduts ${de(i, (q) => q.cops)} · enemics ${Math.round(de(i, (q) => q.gent / q.t))} (fins a ${de(i, (q) => q.max)}) · morts ${de(i, (q) => q.morts)} · nivell ${de(i, (q) => q.nivell)} · troballes ${de(i, (q) => q.trob)} · cofres ${de(i, (q) => q.cofres)} · or ${Math.round(de(i, (q) => q.or))} · vida ${cent(de(i, (q) => q.vida), 1)}`);
+        console.log(`    ${t.padEnd(9)} ${String(Math.round(de(i, (q) => q.t))).padStart(3)} s · mig cors perduts ${de(i, (q) => q.cops)} · enemics ${Math.round(de(i, (q) => q.gent / q.t))} (fins a ${de(i, (q) => q.max)}) · morts ${de(i, (q) => q.morts)} · nivell ${de(i, (q) => q.nivell)} · troballes ${de(i, (q) => q.trob)} · cofres ${de(i, (q) => q.cofres)} · altars ${de(i, (q) => q.altars)} · pedres ${de(i, (q) => q.pedres)} · or ${Math.round(de(i, (q) => q.or))} · vida ${cent(de(i, (q) => q.vida), 1)}`);
       });
     });
     console.log('  acabats per heroi:', herois.map((h) => `${h} ${acabats.filter((r) => r.hero === h).length}/${n}`).join(' · '));

@@ -752,6 +752,81 @@ export function createEngine(ctx) {
       N.forEach((n, i) => bell(t + 0.05 + i * 0.05, 493.9 * semi(n), 0.07 + 0.01 * k, 0.9 + 0.3 * k));
       if (k) for (const n of [0, 7]) tone(t + 0.05, { type: 'triangle', f: 123.5 * semi(n), dur: 0.9, vol: 0.1, a: 0.02, send: 0.5 });
     },
+    // Els llocs del camp (m: quin): un que surt de terra; s'hi entra; cada cinquena part que s'omple (k: d'1 a 4); l'altar que s'obre (k: 1, el gran); la
+    // pedra que crida i la que calla; i l'ídol
+    indret_surt: (t) => {
+      noise(t, { f: 420, f1: 160, dur: 0.5, vol: 0.4, a: 0.08, send: 0.2 });
+      for (let i = 0; i < 4; i++) noise(t + 0.05 + i * 0.11, { type: 'bandpass', f: 900 + (i % 2) * 300, f1: 420, q: 1.8, dur: 0.09, vol: 0.18 });
+      tone(t + 0.42, { f: 96, f1: 46, dur: 0.22, vol: 0.34 });
+    },
+    cercle: (t, o) => {
+      const f = { pedra: 98, idol: 247, gran: 165 }[o.m] || 220;
+      tone(t, { type: 'triangle', f, f1: f * 1.122, dur: 0.42, vol: 0.13, a: 0.1, send: 0.5 });
+      noise(t, { type: 'bandpass', f: 500, f1: 1500, q: 1.2, dur: 0.34, vol: 0.1, a: 0.12, send: 0.3 });
+    },
+    carrega: (t, o) => {
+      const k = o.k ?? 1;
+      if (o.m === 'pedra') {
+        tone(t, { f: 92 + 13 * k, f1: 52, dur: 0.2, vol: 0.34 });
+        noise(t, { type: 'bandpass', f: 520 + 90 * k, q: 2, dur: 0.07, vol: 0.2 });
+      } else if (o.m === 'idol') {
+        tone(t, { f: 1174.7 * semi(k * 2), dur: 0.05, vol: 0.09 });
+        tone(t + 0.05, { f: 1568 * semi(k * 2), dur: 0.12, vol: 0.09, send: 0.3 });
+      } else bell(t, (o.m === 'gran' ? 329.6 : 440) * semi([0, 2, 5, 7, 9][Math.min(4, k)]), 0.1, 0.8);
+    },
+    altar: (t, o) => {
+      const k = o.k ?? 0;
+      noise(t, { type: 'bandpass', f: 600, f1: 4200, q: 0.9, dur: 0.5 + 0.2 * k, vol: 0.13, a: 0.2, send: 0.5 });
+      (k ? [-5, 2, 7, 11, 14, 19] : [0, 7, 12, 16]).forEach((n, i) => bell(t + 0.05 + i * 0.055, 440 * semi(n), 0.085, 1 + 0.4 * k));
+      for (const n of k ? [-5, 2, 7] : [0, 7]) tone(t + 0.04, { type: 'triangle', f: 220 * semi(n), dur: 0.8 + 0.4 * k, vol: 0.075, a: 0.05, send: 0.5 });
+      if (k) boom(t, 0.55);
+    },
+    crida: (t) => {
+      boom(t, 0.7);
+      for (const [f, d] of [[73, 0], [77.5, 0.01], [110, 0.05]]) tone(t + d, { type: 'sawtooth', f: f * 0.8, f1: f * 1.3, dur: 0.75, vol: 0.12, a: 0.14, send: 0.5 });
+      noise(t + 0.03, { type: 'bandpass', f: 340, f1: 820, q: 1.5, dur: 0.8, vol: 0.34, a: 0.16, send: 0.4 });
+      bell(t + 0.1, 116.5, 0.14, 1.4);
+    },
+    calla: (t) => {
+      tone(t, { f: 130, f1: 48, dur: 0.3, vol: 0.44 });
+      noise(t, { f: 700, f1: 150, dur: 0.24, vol: 0.3 });
+      [0, 4, 7, 12].forEach((n, i) => bell(t + 0.16 + i * 0.07, 523.3 * semi(n), 0.085, 1));
+    },
+    avaricia: (t) => {
+      for (let i = 0; i < 6; i++) tone(t + i * 0.055, { f: 1568 * semi([0, 5, 2, 7, 4, 12][i]), dur: 0.09, vol: 0.085, send: 0.2 });
+      // I el riure de l'ídol, tres cops i cap avall
+      for (let i = 0; i < 4; i++) {
+        tone(t + 0.34 + i * 0.13, { type: 'sawtooth', f: 175 - i * 14, f1: 128 - i * 10, dur: 0.09, vol: 0.13, a: 0.01, send: 0.4 });
+        noise(t + 0.34 + i * 0.13, { type: 'bandpass', f: 720 - i * 60, q: 2.4, dur: 0.08, vol: 0.2, a: 0.01, send: 0.3 });
+      }
+    },
+    // Les coses que cauen: que n'ha caigut una; l'esclat, el temps que s'atura, la fúria i com s'apaga
+    deixa: (t) => {
+      bell(t, 1318.5, 0.06, 0.6);
+      bell(t + 0.07, 1760, 0.06, 0.8);
+      noise(t, { type: 'highpass', f: 5200, dur: 0.22, vol: 0.035, a: 0.04 });
+    },
+    esclat: (t) => {
+      boom(t, 1);
+      noise(t + 0.04, { type: 'bandpass', f: 380, f1: 3400, q: 0.8, dur: 0.6, vol: 0.32, a: 0.1, send: 0.5 });
+      [0, 7, 12, 19].forEach((n, i) => bell(t + 0.06 + i * 0.05, 392 * semi(n), 0.08, 1.2));
+    },
+    temps: (t) => {
+      noise(t, { type: 'bandpass', f: 3600, f1: 320, q: 1, dur: 0.55, vol: 0.24, a: 0.03, send: 0.5 });
+      [19, 12, 7, 0].forEach((n, i) => bell(t + 0.04 + i * 0.09, 523.3 * semi(n), 0.08, 1.3));
+      [0.5, 0.74, 1.06].forEach((d, i) => noise(t + d, { type: 'bandpass', f: i % 2 ? 2300 : 3100, q: 9, dur: 0.03, vol: 0.26 - 0.05 * i, send: 0.4 }));
+      tone(t + 0.02, { f: 147, f1: 65, dur: 0.6, vol: 0.26 });
+    },
+    furia: (t) => {
+      noise(t, { f: 420, f1: 3200, dur: 0.5, vol: 0.42, a: 0.06, send: 0.3 });
+      for (const n of [0, 7, 12]) tone(t, { type: 'sawtooth', f: 98 * semi(n), f1: 146.8 * semi(n), dur: 0.55, vol: 0.085, a: 0.04, send: 0.4 });
+      tone(t, { f: 82, f1: 164, dur: 0.4, vol: 0.34, a: 0.02 });
+      [0, 7].forEach((n, i) => bell(t + 0.26 + i * 0.08, 587.3 * semi(n), 0.08, 0.8));
+    },
+    furia_fi: (t) => {
+      noise(t, { f: 1500, f1: 220, dur: 0.4, vol: 0.2, a: 0.02, send: 0.3 });
+      tone(t, { type: 'triangle', f: 196, f1: 110, dur: 0.3, vol: 0.12, a: 0.02 });
+    },
     // I les troballes, quan fan alguna cosa
     clauet: (t) => {
       noise(t, { type: 'bandpass', f: 2900, q: 6, dur: 0.03, vol: 0.3 });

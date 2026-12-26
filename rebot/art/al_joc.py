@@ -64,6 +64,8 @@ FARGA = dict(
     farga_abeurador=1, farga_eines=1, farga_mola=1, farga_llenya=1, farga_sacs=1, farga_lingots=1, farga_espases=1)
 # Els portals de L'Eixam (fig_portals.py): un per mapa
 PORTALS = dict(portal_cementiri=1.1, portal_panta=1.06, portal_farga=1.1)
+# Els llocs del camp de L'Eixam (fig_llocs.py): cada un, abans i després de fer-lo servir
+LLOCS = {f'lloc_{n}': e for n, e in dict(altar=.95, altar_buit=.95, gran=1, gran_buit=1, pedra=1, pedra_muda=1, idol=.95, idol_ple=.95).items()}
 # L'últim mapa de L'Eixam (fig_far.py): la lent del mig, l'apagador que cau i la mà que surt de la fosca
 FAR = dict(far_lent=.8, far_lent_viva=.8, far_con=1.05, far_ma=.62)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
@@ -82,7 +84,7 @@ def de(prefix):
 GRUPS = [
     ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
     ('fin', 8, 84, POSTURES),
-    ('fin', 7, 84, {**NIT, **PANTA, **FARGA, **PORTALS, **FAR}),
+    ('fin', 7, 84, {**NIT, **PANTA, **FARGA, **PORTALS, **LLOCS, **FAR}),
     ('fin', 5, 78, peces('far_terra')),
     ('gran', 17, 86, HEROIS),
     ('fin', 5, 80, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),

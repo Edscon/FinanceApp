@@ -11,7 +11,7 @@ import { ACC } from './acces.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
 import { MENES } from './eixam-dades.js';
-import { TROBALLES, iconaDe, raresaDe, preu } from './eixam-troballes.js';
+import { TROBALLES, COFRE, iconaDe, raresaDe, preu } from './eixam-troballes.js';
 import { cosa, esVeu, lluir, retol } from './eixam-dibuix.js';
 import { estrella, bafarada } from './eixam-efectes.js';
 import * as PZ from './pinzell.js';
@@ -34,19 +34,28 @@ export const nou = () => ({ or: { veu: 0, pop: 0, apunt: false, nou: 0, M: [], x
 export function cofre(E, c) {
   const { ctx } = E.v;
   if (c.obert) return drawSprite(ctx, 'cofre_fusta_obert', c.x, c.y, { res: E.res, scale: 1.12, alpha: 0.8 });
-  const bot = E.or.apunt && !ACC.calm ? Math.max(0, Math.sin(E.time * 5 + c.x)) ** 2 : 0;
+  // El que deixa la pedra cau de dalt i rebota un cop
+  const k = c.premi ? (E.s.t - c.t) / COFRE.cau : 1;
+  if (k < 1) {
+    const alt = k < 0.5 ? 1 - (k / 0.5) ** 2 : 0.16 * Math.sin(((k - 0.5) / 0.5) * Math.PI);
+    const xafa = k > 0.46 && k < 0.6 ? 0.16 : 0;
+    return drawSprite(ctx, 'cofre_fusta', c.x, c.y - 70 * alt, { res: E.res, scale: 1.22, sx: 1 + xafa, sy: 1 - xafa, alpha: Math.min(1, k * 5) });
+  }
+  const bot = (E.or.apunt || c.premi) && !ACC.calm ? Math.max(0, Math.sin(E.time * 5 + c.x)) ** 2 : 0;
   return drawSprite(ctx, 'cofre_fusta', c.x, c.y - bot * 2.2, { res: E.res, scale: 1.22, sx: 1 - 0.05 * bot, sy: 1 + 0.07 * bot });
 }
-export const llumCofre = (E, c) => c.obert || lluir(E.v.ctx, c.x, c.y - 8, E.or.apunt ? 30 : 19, '#ffd98a', E.or.apunt ? 0.55 : 0.28);
+export const llumCofre = (E, c) => c.obert || lluir(E.v.ctx, c.x, c.y - 8, E.or.apunt || c.premi ? 30 : 19, '#ffd98a', E.or.apunt || c.premi ? 0.55 : 0.28);
 
 // El preu, a sobre de cada cofre
 export function preus(E) {
   const { ctx } = E.v;
-  const p = String(preu(E.s));
-  const pot = E.or.apunt;
-  const w = 20 + p.length * 5.7;
+  const val = String(preu(E.s));
   for (const c of E.s.cofres) {
-    if (c.obert || !esVeu(E, c.x, c.y - 14)) continue;
+    if (c.obert || !esVeu(E, c.x, c.y - 14) || (c.premi && E.s.t - c.t < COFRE.cau)) continue;
+    const p = c.premi ? T('Gratis') : val; // el que deixa la pedra que crida no es paga
+    const pot = E.or.apunt || c.premi;
+    ctx.font = '11px "Rebot Tinta", sans-serif';
+    const w = c.premi ? ctx.measureText(p).width + 14 : 20 + p.length * 5.7;
     const x = c.x - w / 2;
     const y = c.y - 31 + (ACC.calm ? 0 : Math.sin(E.time * (pot ? 4.4 : 2.2) + c.x) * (pot ? 1.6 : 0.8));
     ctx.beginPath();
@@ -56,22 +65,25 @@ export function preus(E) {
     ctx.lineWidth = pot ? 1.4 : 1;
     ctx.strokeStyle = pot ? PAL.gold : 'rgba(150,143,130,0.7)';
     ctx.stroke();
-    cosa(E, 'coin', x + 9, y, 11, 0, 1, 1, pot ? 1 : 0.65);
-    retol(ctx, p, x + 16.5, y + 0.6, 11, pot ? '#ffe39a' : '#a8a297', 'left');
+    if (!c.premi) cosa(E, 'coin', x + 9, y, 11, 0, 1, 1, pot ? 1 : 0.65);
+    retol(ctx, p, x + (c.premi ? 7 : 16.5), y + 0.6, 11, pot ? '#ffe39a' : '#a8a297', 'left');
   }
 }
 
-// El cofre tancat de més a prop, quan ja es pot pagar o en falta poc: per a la fletxa de la vora. Retorna [x, y, es pot pagar] o null
+// El cofre tancat de més a prop, quan ja es pot pagar o en falta poc; i abans que cap altre, un que no s'hagi de pagar. És per a la fletxa de la vora.
+// Retorna [x, y, es pot obrir] o null
 export function cap(E) {
   const { s } = E;
-  if (s.boss || s.gold < 0.7 * preu(s)) return null;
+  const gratis = s.cofres.some((c) => c.premi && !c.obert);
+  if (s.boss || (!gratis && s.gold < 0.7 * preu(s))) return null;
   let bo = null;
   let lluny = 1e9;
   for (const c of s.cofres) {
+    if (c.obert || (gratis && !c.premi)) continue;
     const d = (c.x - s.hero.x) ** 2 + (c.y - s.hero.y) ** 2;
-    if (!c.obert && d < lluny) (bo = c), (lluny = d);
+    if (d < lluny) (bo = c), (lluny = d);
   }
-  return bo && [bo.x, bo.y - 10, E.or.apunt];
+  return bo && [bo.x, bo.y - 10, E.or.apunt || gratis];
 }
 
 // ---------- El que deixen al camp ----------

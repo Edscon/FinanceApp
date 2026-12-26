@@ -117,11 +117,11 @@ export const trobEl = (L, size = 22) => L.map(([ic, n]) => {
   return e;
 });
 
-export function button(text, onClick, cls = '') {
+export function button(text, onClick, cls = '', marc = null) {
   const b = el('button', `boto ${cls}`);
   b.type = 'button';
   b.append(el('span', null, text));
-  frame(b, cls.includes('fluix') ? { fill: '#24232a', inner: false, line: 1, brush: 5, k: 2 } : { fill: '#474246', inner: '#a89f94', line: 1.5, shade: 0.2, light: 0.05, k: 2 });
+  frame(b, marc ? { k: 2, ...marc } : cls.includes('fluix') ? { fill: '#24232a', inner: false, line: 1, brush: 5, k: 2 } : { fill: '#474246', inner: '#a89f94', line: 1.5, shade: 0.2, light: 0.05, k: 2 });
   b.addEventListener('click', (e) => {
     A.play('tap');
     onClick(e);

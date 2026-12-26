@@ -61,6 +61,7 @@ export const MISSIONS = {
   ratxa: { text: 'Fes una ratxa de {n} rebots', n: 6, max: true, prize: { sparks: 20 } },
   cofre: { text: 'Obre {n} cofres al campament', n: 2, prize: { sparks: 15 } },
   camp: { text: 'Obre {n} cofres del camp a l’Eixam', n: 20, prize: { vidres: 4 } },
+  altars: { text: 'Omple {n} altars a l’Eixam', n: 5, prize: { vidres: 4 } },
   puja: { text: 'Puja un heroi de nivell o compra una millora', n: 1, prize: { vidres: 3 } },
   hores: { text: 'Aguanta {n} hores a la Vetlla', n: 4, prize: { cofre: 'fusta' }, when: 'vetlla' },
   mina: { text: 'Completa la Mina d’avui', n: 1, prize: { sparks: 25 }, when: 'mina' },
@@ -92,7 +93,7 @@ export function refresh(save, day, open = []) {
   save.mis = { day, ids: pickDay(day, open), n: {}, paid: {}, all: false };
   return true;
 }
-// Suma avenços: { sales, enemics, elits, caps, ratxa, cofre, puja, hores, trams, mina, fusions, reaccions, compres, camp, portals, nivell }
+// Suma avenços: { sales, enemics, elits, caps, ratxa, cofre, puja, hores, trams, mina, fusions, reaccions, compres, camp, altars, portals, nivell }
 export function progress(save, add) {
   for (const id of save.mis.ids) {
     const m = MISSIONS[id];

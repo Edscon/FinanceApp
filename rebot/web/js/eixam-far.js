@@ -9,6 +9,7 @@
 // el cop de gràcia. Res no travessa la plataforma de cop: tot es veu venir.
 // El que passa surt a s.events; com es veu és a eixam-far-dibuix.js.
 import { FOES, NITS, FAR } from './eixam-dades.js';
+import { guanya } from './eixam-indrets.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -350,7 +351,7 @@ export function far({ hurt, spawn, pick }) {
     s.marks = [];
     s.waves = [];
     for (const l of s.lamps) if (!l.lit) Object.assign(l, { lit: true, fill: 1, t: s.t });
-    s.punts += Math.round(Math.max(0, FAR.punts[0] - s.tm) * FAR.punts[1]);
+    guanya(s, Math.max(0, FAR.punts[0] - s.tm) * FAR.punts[1]);
     ev(s, 'venc', { x: e.x, y: e.y, type: e.type, n: s.vencuts.length, far: true });
   }
 

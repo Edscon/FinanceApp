@@ -21,8 +21,9 @@ export const RARESES = [
 // preu: el del primer cofre de cada mapa i com puja amb els que ja s'hi han pagat, [a, b, c] → a + b·n + c·n². mapa: per quant es multiplica a cada
 // mapa del viatge. bloc: part dels blocs de quatre solars on n'hi ha un.
 // seca: com pugen les bones a cada cofre que passa sense que en surti cap. mort, fort: l'or que deixa cada enemic.
-// tres: part dels cofres dels forts que en pugen tres de cop. moneda: el que val una moneda de terra, com a mínim i en parts d'un cofre.
-export const COFRE = { preu: [14, 24, 9], mapa: [1, 3, 6, 6], bloc: 0.8, r: 15, seca: 0.22, mort: 1, fort: 8, tres: 0.14, moneda: [5, 0.12] };
+// tres: part dels cofres dels forts que en pugen tres de cop. moneda: el que val una moneda de terra, com a mínim i en parts d'un cofre. cau: el que
+// triga a caure el que deixa la pedra que crida; fins llavors no s'obre, que s'ha de veure.
+export const COFRE = { preu: [14, 24, 9], mapa: [1, 3, 6, 6], bloc: 0.8, r: 15, seca: 0.22, mort: 1, fort: 8, tres: 0.14, moneda: [5, 0.12], cau: 0.7 };
 
 // st: el que suma cada una, com un talismà. prob: una probabilitat, que amb cada una de més creix menys (vegeu `part`).
 // x: la xifra que es llegeix, si no és cap de les dues. mena: la dels atacs que fa. icon: si fa servir el dibuix d'una altra cosa.
@@ -81,18 +82,19 @@ export function xifra(id, n = 1) {
 
 // El que en guarda la nit. n: quantes se'n porten de cada. ordre: per ordre d'arribada. oberts: cofres del camp pagats. dobles i francs: els que
 // han sortit de doble fons o sense pagar. seca: cofres seguits sense res de bo. cua: els del camp que s'han d'ensenyar. fix: cofres posats a mà.
-// frac: trossos de moneda. guanyat: tot l'or de la nit. cd: fins quan s'ha d'esperar cada una. La resta, el que compta cada una.
+// bons: dels de la cua, els que no tenen res de comú. frac: trossos de moneda. guanyat: tot l'or de la nit. cd: fins quan s'ha d'esperar cada una. La
+// resta, el que compta cada una.
 export const nova = () => ({
   n: {}, ordre: [], total: 0, oberts: 0, nMapa: 0, vistos: 0, // oberts: els pagats en tot el viatge; nMapa: en aquest mapa
-  dobles: 0, francs: 0, seca: 0, cua: 0, fix: [], frac: 0, guanyat: 0, cd: {},
+  dobles: 0, francs: 0, seca: 0, cua: 0, bons: 0, fix: [], frac: 0, guanyat: 0, cd: {},
   calze: 0, capsa: 0, corn: 0, ploma: 0, toc: 0, pas: 0, abrulls: [], petards: [],
 });
 
 export const quantes = (s, id) => s.tro.n[id] || 0;
 export const raresaDe = (id) => RARESES[TROBALLES[id].rar];
-// El que val ara obrir un cofre del camp
-export function preu(s) {
-  const n = s.tro.nMapa;
+// El que val ara obrir un cofre del camp. mes: el que valdrà quan se n'hagin obert tants més
+export function preu(s, mes = 0) {
+  const n = s.tro.nMapa + mes;
   const [a, b, c] = COFRE.preu;
   return Math.max(1, Math.round((a + b * n + c * n * n) * COFRE.mapa[s.mapa] * (1 - s.rebaixa)));
 }
@@ -123,6 +125,8 @@ export function pesos(s) {
 const cap = (s, id) => TROBALLES[id].max && quantes(s, id) >= TROBALLES[id].max;
 // Els pesos quan ha de ser rara o millor (el tresor d'un cap final)
 export const nobles = (s) => pesos(s).map((w, i) => (i > 1 ? w : 0));
+// I quan no hi pot haver res de comú (el cofre de la pedra que crida)
+export const bones = (s) => pesos(s).map((w, i) => (i ? w : 0));
 // Una troballa a l'atzar. r: d'on surt l'atzar. w: els pesos de les rareses
 export function una(s, r, w = pesos(s)) {
   let k = r() * w.reduce((a, b) => a + b, 0);
@@ -189,15 +193,16 @@ export function troballes(U) {
       if (c.obert) continue;
       const d = hyp(c.x - h.x, c.y - h.y);
       if (d > COFRE.r + 9) c.no = false;
-      if (d > COFRE.r) continue;
-      const p = preu(s);
-      const franc = s.st.franc > 0 && hash(s.seed, 419, T.vistos) < s.st.franc;
+      if (d > COFRE.r || (c.premi && s.t - c.t < COFRE.cau)) continue;
+      const p = c.premi ? 0 : preu(s);
+      const franc = !c.premi && s.st.franc > 0 && hash(s.seed, 419, T.vistos) < s.st.franc;
       if (!franc && s.gold < p) {
         if (!c.no) s.events.push({ t: 'falta', x: c.x, y: c.y, n: p - s.gold });
         c.no = true;
         continue;
       }
       if (franc) T.francs++;
+      else if (c.premi) T.bons++;
       else {
         s.gold -= p;
         T.oberts++;
@@ -213,7 +218,7 @@ export function troballes(U) {
         U.stats(s);
         diu(s, 'corn', h.x, h.y);
       }
-      s.events.push({ t: 'cofre', x: c.x, y: c.y, preu: franc ? 0 : p, franc });
+      s.events.push({ t: 'cofre', x: c.x, y: c.y, preu: franc ? 0 : p, franc, premi: !!c.premi });
       if (franc) diu(s, 'clau', c.x, c.y);
       return;
     }
@@ -225,9 +230,11 @@ export function troballes(U) {
     if (T.cua > 0) T.cua--;
     const r = U.atzar(s, 421, T.total);
     const got = [];
+    const w = T.bons > 0 ? bones(s) : pesos(s);
+    if (T.bons > 0) T.bons--;
     const doble = s.st.doble > 0 && r() < s.st.doble;
     for (let i = 0; i < (doble ? 2 : 1); i++) {
-      const id = una(s, r);
+      const id = una(s, r, w);
       T.seca = TROBALLES[id].rar > 1 ? 0 : T.seca + 1;
       got.push({ k: 'tro', id, n: agafa(s, id) });
     }

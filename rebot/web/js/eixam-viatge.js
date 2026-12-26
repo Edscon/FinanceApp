@@ -8,7 +8,7 @@ import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
 import { HEROES } from './data.js';
 import { NITS, RUTA, VIATGE } from './eixam-dades.js';
-import { queda, mult, obertPortal } from './eixam.js';
+import { queda, mult, mossega, obertPortal } from './eixam.js';
 import { lluir, retol, esVeu, cosa } from './eixam-dibuix.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
@@ -44,8 +44,8 @@ const PUJA = 1.25; // segons que triga a pujar; després s'hi encén la llum
 const MIG = -34; // a quina alçada hi ha el centre del remolí
 
 // pas: el pas d'un mapa a l'altre, mentre es veu. portalT: com d'encès és el portal. multT, quedaT: el cop que fan els punts i el rellotge en canviar.
-// segon: l'últim segon del rellotge que s'ha sentit
-export const nou = () => ({ pas: null, portalT: 0, multT: 0, quedaT: 0, segon: 0 });
+// dentsT: el mateix, del mal de més. segon: l'últim segon del rellotge que s'ha sentit
+export const nou = () => ({ pas: null, portalT: 0, multT: 0, dentsT: 0, quedaT: 0, segon: 0 });
 
 const remolins = new Map();
 export const buida = () => remolins.clear();
@@ -256,7 +256,18 @@ export function rellotge(E, y1) {
   ctx.drawImage(icon('estrella', Math.round(q)), x, y - q / 2 - u, q, q);
   retol(ctx, punts, x + q + 4 * u, y, mida, PAL.bone, 'left');
   if (per) retol(ctx, per, x + q + 11 * u + wp, y, mida * (1 + 0.6 * E.multT), PAL.gold, 'left');
-  return y1 + 38 * u;
+  // I el mal de més que fan, quan fa massa estona que s'hi és
+  const dents = mossega(s);
+  if (!dents) return y1 + 38 * u;
+  const mal = T('Cops +{n}', { n: num(dents / 2, dents % 2) });
+  const lletra = 13 * u * (1 + 0.5 * E.dentsT);
+  ctx.font = `${lletra}px "Rebot Tinta", sans-serif`;
+  const wd = ctx.measureText(mal).width + 3 * u;
+  const x2 = W / 2 - (wd + lletra) / 2;
+  const y2 = y + 17 * u;
+  retol(ctx, mal, x2, y2, lletra, '#ff8a78', 'left');
+  ctx.drawImage(icon('heart', Math.round(lletra)), x2 + wd, y2 - lletra / 2 - u, lletra, lletra);
+  return y1 + 55 * u;
 }
 
 // ---------- D'un mapa a l'altre ----------
@@ -419,6 +430,7 @@ export function pintaPas(E) {
 export function avanca(E, dt) {
   const { s, fx } = E;
   E.multT = Math.max(0, E.multT - dt * 2.2);
+  E.dentsT = Math.max(0, E.dentsT - dt * 1.6);
   E.quedaT = Math.max(0, E.quedaT - dt * 2.5);
   const P = s.portal;
   E.portalT = P && P.t >= PUJA ? Math.min(1, E.portalT + dt / 0.45) : 0;

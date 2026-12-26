@@ -1289,6 +1289,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .eixam-mercat > .boto { margin-top: 0; }
 /* Canviar les targetes per unes altres */
 .boto.canvi { display: flex; align-items: center; gap: calc(var(--u) * 10); margin: 0; padding: calc(var(--u) * 7) calc(var(--u) * 16) calc(var(--u) * 9); font-size: calc(var(--u) * 17); }
+.boto.canvi.totes { min-width: 0; justify-content: center; gap: calc(var(--u) * 12); padding: calc(var(--u) * 9) calc(var(--u) * 20) calc(var(--u) * 11); font-size: calc(var(--u) * 19); color: #ffeec4; filter: drop-shadow(0 0 calc(var(--u) * 7) rgba(255, 194, 60, 0.4)); }
 .peu-tria { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); }
 .boto.canvi .preu { min-width: 0; font-size: calc(var(--u) * 18); }
 .boto.canvi .preu b { font-weight: 400; }
@@ -1331,6 +1332,15 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .carta.de-troballa .nom { color: var(--c); }
 .carta.de-troballa .nom b, .carta.de-troballa .desc b { color: #ffe39a; font-weight: 700; }
 .receptari .carta.eix.de-troballa { min-height: calc(var(--u) * 58); }
+
+/* L'altar: la peça, de la mida de debò, i les tres troballes per triar */
+.cap-altar { position: relative; height: calc(var(--u) * 96); margin-bottom: calc(var(--u) * -4); display: flex; align-items: flex-end; justify-content: center; }
+.cap-altar::before { content: ''; position: absolute; left: 50%; bottom: calc(var(--u) * -6); width: calc(var(--u) * 230); height: calc(var(--u) * 130); transform: translateX(-50%); background: radial-gradient(closest-side, rgba(120, 190, 255, 0.3), rgba(120, 190, 255, 0)); }
+.altar.gran .cap-altar::before { background: radial-gradient(closest-side, rgba(180, 130, 255, 0.36), rgba(180, 130, 255, 0)); }
+.cap-altar > * { position: relative; }
+.carta.eix.per-triar { min-height: calc(var(--u) * 88); }
+.per-triar .nova { display: inline-flex; align-items: center; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 5); padding: calc(var(--u) * 1) calc(var(--u) * 8); border-radius: calc(var(--u) * 9); background: rgba(140, 214, 255, 0.16); font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 700; color: #bfe9ff; }
+.eixam-altar .no-pot { opacity: 0.55; }
 
 /* Qui ha fet el mal: una barra per a cada artefacte, reacció o troballa, del seu color */
 .qui-pica { width: 100%; display: flex; flex-direction: column; gap: calc(var(--u) * 6); padding: calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 8); text-align: left; }

@@ -9,6 +9,8 @@ import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
 import * as FD from './eixam-far-dibuix.js';
+import * as IND from './eixam-indrets-dibuix.js';
+import { INDRETS, CAIGUDES, fets } from './eixam-indrets.js';
 import * as PANELL from './eixam-panells.js';
 import { ruleta, CARTES, FI } from './eixam-ruleta.js';
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, una, xifra, preu } from './eixam-troballes.js';
@@ -44,6 +46,7 @@ const net = () => ({
   forts: [], enemic: null, assenyalat: 0, capHp: 1,
   lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
   ...FE.nou(), // les reaccions que s'estan veient i la cadena
+  ...IND.nou(), // els llocs del camp i el que fan les coses que cauen
 });
 
 // Tot el que té a la vista una partida, a part de les regles (s)
@@ -169,6 +172,13 @@ function prova(q) {
     s.tro.fix.push({ id: 'prova', x: s.hero.x + 44, y: s.hero.y + 6 });
     s.cofres.push({ id: 'prova', x: s.hero.x + 44, y: s.hero.y + 6, obert: false });
   }
+  // «indret=altar,pedra» posa aquests llocs a tocar («indret=no»: que no en surti cap), i «deixa=esclat,furia» hi fa caure aquestes coses
+  const llocs = (q.get('indret') || '').split(',').filter((k) => INDRETS[k]);
+  if (llocs.length || q.get('indret') === 'no') for (const k in s.indrets.cues) s.indrets.cues[k].t = 1e9;
+  llocs.forEach((k, i) => X.posaIndret(s, k, s.hero.x + [0, 74, -74, 0][i % 4], s.hero.y + [-58, 10, 10, 70][i % 4]));
+  (q.get('deixa') || '').split(',').forEach((k, i) => CAIGUDES[k] && k !== 'cada' && X.deixaCaure(s, k, s.hero.x + 44 - i * 30, s.hero.y + 34));
+  if (q.get('deixa') === 'no') s.indrets.cau.t = 1e9;
+  if (q.get('idols')) (s.indrets.idols = +q.get('idols')), X.refresca(s);
   // «mercat=si» el fa venir ara mateix; «mercat=2», com si fos el segon cop; «mercat=no», que no vingui
   const m = q.get('mercat');
   if (m === 'no') Object.assign(s.mercat, { n: 9, port: true });
@@ -186,7 +196,7 @@ function acaba(won, quit = false) {
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     grau: s.grau, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), guany: s.guany, kills: s.kills, lit: s.encesos, elits: s.elits, hero: s.hero.type, level: s.level,
-    foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
+    foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
   });
   o.store();
   const surt = (again) => {
@@ -344,6 +354,7 @@ function passa(ev) {
   const { fx, s } = E;
   const h = s.hero;
   if (s.far && FD.senyal(E, ev, { avisa, anell })) return;
+  if (IND.senyal(E, ev, { avisa, anell })) return;
   switch (ev.t) {
     case 'cop': {
       // Les xifres són del color de la mena que ha picat; les d'una reacció, més grosses
@@ -668,6 +679,13 @@ function passa(ev) {
       FX.num(fx, h.x, h.y - 40, T('Punts ×{n}', { n: num(ev.n, 1) }), PAL.gold, 11);
       A.play('multi', { k: Math.min(5, (ev.n - 1) * 2) }, 0.2);
       break;
+    case 'mossega':
+      // I també es paga cada cop més
+      E.dentsT = 1;
+      if (ev.n === 1) avisa({ text: 'L’eixam s’enfurisma', sub: 'Com més t’hi quedis, més mal et faran', icones: ['heartHalf'], color: '#ff8a78', dur: 3, segueix: true });
+      A.play('crida', {}, 0.5);
+      A.buzz(30);
+      break;
     case 'passa':
       E.joy = null;
       E.tecles.clear();
@@ -681,7 +699,7 @@ function passa(ev) {
       // A l'altra banda: camp nou, i res del que es veia a l'altre
       Object.assign(E, net(), FD.nou());
       [E.cam.x, E.cam.y] = s.far ? FD.camera(E) : [s.hero.x, s.hero.y];
-      E.multT = E.quedaT = E.portalT = E.cauT = E.lent = E.gel = 0;
+      E.multT = E.dentsT = E.quedaT = E.portalT = E.cauT = E.lent = E.gel = 0;
       VI.comencaPas(E, ev.mapa - 1, ev.mapa, ev.fet);
       UI.pauseButton(false);
       A.music(NITS[s.nit].musica);
@@ -1104,7 +1122,7 @@ export function ensenya(got, L, fusta, titol = '', min = 1) {
       const { cv, u } = E.v;
       got.forEach((o, i) => (o.k === 'tro' ? OR.vola(E, o.id, cv.width / 2, cv.height * 0.46 + (i - (got.length - 1) / 2) * 70 * u, i) : (E.pops[o.id] = 1)));
       // El toc que l'ha tancada és el dit que torna a guiar l'heroi, si no queda res més per triar
-      if (e && !s.pending && !s.fondre && !s.chests && !s.tresors && !s.tro.cua) dit({ type: 'pointerdown', pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, preventDefault() {} }, cv.getBoundingClientRect());
+      if (e && !s.pending && !s.fondre && !s.chests && !s.tresors && !s.tro.cua && !s.indrets.tria) dit({ type: 'pointerdown', pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, preventDefault() {} }, cv.getBoundingClientRect());
     },
   });
 }
@@ -1180,6 +1198,26 @@ function panells() {
     PANELL.mercader({ s, X, save: E.save, onSurt: () => { E.arrenca = 0; s.hero.inv = Math.max(s.hero.inv, 0.8); guarda(); } });
     return;
   }
+  if (s.indrets.tria) {
+    // L'altar que s'acaba d'omplir: una troballa de tres o, amb prou or, totes
+    const L = X.ofertes(s);
+    const pren = (id) => {
+      const got = X.triaAltar(s, id);
+      const { cv, u } = E.v;
+      got.forEach((o, i) => {
+        if (PROESA.trobada(E.save, o.id)) E.desar = true;
+        OR.vola(E, o.id, cv.width / 2, cv.height * 0.46 + (i - (got.length - 1) / 2) * 60 * u, i);
+      });
+      E.arrenca = 0;
+      s.hero.inv = Math.max(s.hero.inv, 0.7);
+      guarda();
+    };
+    if (E.auto) return void pren(E.auto.altar ? E.auto.altar(s, X) : L[0]);
+    E.joy = null;
+    E.tecles.clear();
+    PANELL.altar({ s, gran: s.indrets.tria === 'gran', ofertes: L, preu: X.preuTotes(s), save: E.save, onPick: pren });
+    return;
+  }
   if (s.pending > 0) {
     const L = X.offers(s);
     const pren = (o) => {
@@ -1208,7 +1246,7 @@ function pista() {
   E.assenyalat = 0;
   if (s.far) return s.phase === 'joc' && !E.pas ? FD.pista(E) : '';
   if (s.phase !== 'joc' || s.boss || E.pas) return '';
-  const p = primerPortal() || (E.save.stats.nits > 1 ? '' : primeres()) || primerCofre();
+  const p = primerPortal() || (E.save.stats.nits > 1 ? '' : primeres()) || IND.pista(E) || primerCofre();
   if (p) return p;
   const q = pistaEnemic();
   if (q) E.assenyalat = E.enemic.id;
@@ -1332,6 +1370,7 @@ function anima(dt) {
   FE.avanca(E, dt);
   OR.avanca(E, dt);
   VI.avanca(E, dt);
+  IND.avanca(E, dt);
   if (s.far) FD.avanca(E, dt);
   E.xp += (s.xp / s.need - E.xp) * Math.min(1, 12 * dt);
   if (E.nivellT > 0 && !UI.isOpen()) E.nivellT = Math.max(0, E.nivellT - dt * 2);

@@ -6,7 +6,7 @@ import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
 import * as PROESA from './proeses.js';
-import { NITS, RUTA, FANALS, FOES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
+import { NITS, RUTA, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 // sub: què fa a l'Eixam, si també hi compta (vegeu alEixam a herois.js)
@@ -81,7 +81,7 @@ export function normalize(raw) {
   PROESA.normalizeFeats(s, raw, HEROES);
   s.grau = gradeOpen(s, raw.grau) ? raw.grau : 0;
   for (const id in raw.pistes || {}) if (FOES[id] && FOES[id].pista && raw.pistes[id]) s.pistes[id] = 1; // enemics de l'Eixam dels quals ja s'ha ensenyat la pista
-  for (const k of ['cofre', 'portal']) if (raw.pistes && raw.pistes[k]) s.pistes[k] = 1; // i les dels cofres del camp i del primer portal
+  for (const k of PISTES) if (raw.pistes && raw.pistes[k]) s.pistes[k] = 1; // i les altres: els cofres, el portal, els altars, el far…
   s.pouAvall = !!raw.pouAvall;
   if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'vidres' };
   for (const d of DUNGEONS) {
@@ -334,7 +334,7 @@ export function bankSwarm(save, n) {
   save.sparks += sparks;
   save.vidres += vidres;
   for (const id of chests) COFRES.addChest(save, id);
-  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, portals: n.passats });
+  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, altars: n.altars, portals: n.passats });
   const r = { m: Math.max(abans.m, n.passats), p: Math.max(abans.p, Math.floor(n.punts)), k: Math.max(abans.k, n.kills), t: n.won ? Math.min(abans.t || Infinity, Math.max(1, Math.floor(n.t))) : abans.t };
   for (const k in r) if (!r[k]) delete r[k];
   if (Object.keys(r).length) (save.rec.viatge = save.rec.viatge || {})[grau] = r;

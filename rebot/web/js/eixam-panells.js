@@ -273,6 +273,80 @@ export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCa
   });
 }
 
+// Una troballa per triar: què fa i, si ja se'n porta, el número d'ara i el que tindrà
+function ofrena(s, id, i, save) {
+  const d = TROBALLES[id];
+  const n = s.tro.n[id] || 0;
+  const c = el('button', `carta eix de-troballa per-triar rar${d.rar}`);
+  c.type = 'button';
+  c.dataset.id = id;
+  c.style.setProperty('--i', i);
+  c.style.setProperty('--c', RARESES[d.rar].color);
+  frame(c, { fill: FONS_RAR[d.rar], inner: d.rar ? RARESES[d.rar].color : LINIA.nou, marc: MARC_RAR[d.rar], seed: hash(id) });
+  const ic = el('div', 'ic');
+  ic.append(iconEl(iconaDe(id), 50));
+  const tx = el('div', 'tx');
+  const nom = el('div', 'nom', d.name);
+  if (n) nom.append(el('b', null, ` ×${n + 1}`));
+  const desc = el('div', 'desc');
+  const [a, b] = tr(d.desc).split('{x}');
+  desc.append(a);
+  if (b != null) desc.append(el('b', null, n ? `${num(xifra(id, n))} → ${num(xifra(id, n + 1))}` : num(xifra(id, 1))), b);
+  tx.append(nom, desc);
+  if (save && !save.trob[id]) {
+    const v = el('div', 'nova', 'Nova');
+    v.append(iconEl('vidres', 14), `+${PROESA.PREMI_TROBALLA}`);
+    tx.append(v);
+  }
+  c.append(ic, tx, el('span', 'cinta', RARESES[d.rar].name));
+  return c;
+}
+// L'altar: tria'n una de tres o, amb prou or, emporta-te-les totes. onPick(id): la triada, o null si són totes
+export function altar({ s, gran, ofertes, preu, save, onPick }) {
+  const body = el('div', 'cos eixam-tria eixam-altar');
+  const cap = el('div', 'cap-altar');
+  cap.append(spriteEl(gran ? 'lloc_gran' : 'lloc_altar', gran ? 128 : 112));
+  body.append(cap, el('h2', 'titol', gran ? 'Altar gran' : 'Altar'), el('p', 'sub', gran ? 'Totes tres són rares o millors. Tria’n una.' : 'Tria’n una.'));
+  let done = false;
+  const armed = performance.now() + 260;
+  const pren = (id, L) => {
+    if (done || performance.now() < armed) return;
+    done = true;
+    escolta(null);
+    A.play(id ? 'tap' : 'coin');
+    for (const c of L) c.classList.add('triada');
+    body.classList.add('fet');
+    setTimeout(() => {
+      close(true);
+      onPick(id);
+    }, id ? 170 : 300);
+  };
+  const L = ofertes.map((id, i) => {
+    const c = ofrena(s, id, i, save);
+    c.addEventListener('click', () => pren(id, [c]));
+    body.append(c);
+    return c;
+  });
+  const pot = s.gold >= preu;
+  const totes = () => (pot ? pren(null, L) : A.play('deny'));
+  const b = button('Totes tres', totes, pot ? 'canvi totes' : 'fluix canvi no-pot', pot ? { fill: '#5a441c', inner: '#ffce62', line: 1.6, shade: 0.24, light: 0.08 } : null);
+  const p = el('span', 'preu');
+  p.append(iconEl('coin', 17), el('b', null, String(preu)));
+  b.append(p);
+  const peu = el('div', 'peu-tria');
+  peu.append(b, el('span', null, T('En tens {n}', { n: s.gold })));
+  body.append(peu);
+  show(body, `rapid altar${gran ? ' gran' : ''}`);
+  ofertes.forEach((id, i) => A.play('targeta', { k: TROBALLES[id].rar, i, d: 0.05 + 0.07 * i }, 0));
+  const bo = Math.max(...ofertes.map((id) => TROBALLES[id].rar));
+  if (bo > 1) A.buzz(bo > 2 ? [20, 30, 50] : 14);
+  escolta((e) => {
+    const i = ['1', '2', '3', '4'].indexOf(e.key);
+    if (i >= 0 && L[i]) L[i].click();
+    else if (i === 3) totes();
+  });
+}
+
 // El mercader: tres coses per comprar i, a sota, el que portes, per si te'n vols vendre un i fer lloc.
 // s: la nit. X: les regles (vegeu eixam.js): pega, compra, valor i ven
 export function mercader({ s, X, onSurt, save = null }) {

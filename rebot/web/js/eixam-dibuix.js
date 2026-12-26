@@ -18,6 +18,7 @@ import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
 import * as FD from './eixam-far-dibuix.js';
+import * as IND from './eixam-indrets-dibuix.js';
 
 const TAU = Math.PI * 2;
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -280,6 +281,7 @@ function llum(E) {
   for (const p of s.shots) if (p.k === 'lava' || p.k === 'bola' || p.drop) lamp(p.x, p.y, p.k === 'bola' ? 46 : 34, p.k === 'lava' || p.k === 'bola' ? '#ff9a4a' : '#9fdcff', p.k === 'bola' ? 0.6 : 0.4);
   for (const p of s.picks) if (p.k === 'cofre' || p.k === 'tresor') lamp(p.x, p.y, p.k === 'tresor' ? 86 : 34, '#ffd98a', p.k === 'tresor' ? 0.8 : 0.5);
   VI.llumPortal(E, lamp);
+  IND.llum(E, lamp);
   if (s.mercat.ara) lamp(s.mercat.ara.x, s.mercat.ara.y - 8, 74 + noise1(time * 3.1, 5) * 3, '#ffc27a', 0.75 * clamp(s.mercat.ara.t, 0, 1));
   // Els trets que fan llum: la metxa, l'armadura plantada, la carta que vola i el Fanaler a la llum d'un fanal
   let cremen = 0;
@@ -1271,6 +1273,7 @@ export function retol(ctx, text, x, y, size, color, align = 'center', font = 'Re
 }
 
 function recollible(E, p) {
+  if (IND.esCaiguda(p)) return IND.caiguda(E, p);
   const { ctx } = E.v;
   const pop = Math.min(1, p.t * 5);
   const y = p.y - 5 - Math.abs(Math.sin(E.time * 2.8 + p.x)) * 2.4 - Math.max(0, 1 - p.t * 3) * 10;
@@ -1290,7 +1293,7 @@ function recollible(E, p) {
     drawSprite(ctx, 'cofre_or', p.x, p.y, { res: E.res, scale: (gros ? 1.62 : 1.15) * pop });
     return;
   }
-  cosa(E, p.k === 'cor' ? 'heart' : p.k === 'iman' ? 'iman' : 'coin', p.x, y, 12 * pop);
+  cosa(E, p.k === 'cor' ? 'heart' : 'coin', p.x, y, 12 * pop);
 }
 
 // ---------- El que vola ----------
@@ -2127,6 +2130,8 @@ function escena(E) {
   // El portal queda sempre darrere de qui hi entra
   if (s.portal && dins(s.portal, 90)) L.push([s.portal.y - 11, 11, s.portal]);
   const arm = s.tret.arm;
+  IND.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
+  IND.ordena(E, L, dins);
   if (arm) {
     L.push([arm.y, 7, arm]);
     polsim(ctx, arm.x, arm.y, 9);
@@ -2139,6 +2144,7 @@ function escena(E) {
   ctx.fill();
   FE.peus(E, dins);
   VI.llindar(E);
+  IND.peus(E);
   if (arm) {
     // El que li queda de fer d'esquer: un cercle als peus que es va buidant
     ctx.globalCompositeOperation = 'lighter';
@@ -2218,7 +2224,7 @@ function escena(E) {
     for (const [x, y, r, color, a] of COSES[o.nom].llums) lluir(ctx, o.x + (o.m ? -x : x), o.y + y, r * 0.8 + noise1(time * 4.1, o.x) * 2, color, a * 0.42);
   }
   for (const l of s.lamps) if (l.lit && dins(l, 60)) lluir(ctx, l.x, l.y - 44, 30 + noise1(time * 4, l.id) * 2, '#ffcf8a', 0.55);
-  for (const p of s.picks) if (dins(p)) lluir(ctx, p.x, p.y - 6, p.k === 'tresor' ? 40 : p.k === 'cofre' ? 24 : 12, p.k === 'cor' ? '#ff7a6a' : '#ffd98a', 0.4);
+  for (const p of s.picks) if (dins(p) && !IND.esCaiguda(p)) lluir(ctx, p.x, p.y - 6, p.k === 'tresor' ? 40 : p.k === 'cofre' ? 24 : 12, p.k === 'cor' ? '#ff7a6a' : '#ffd98a', 0.4);
   for (const c of s.cofres) if (dins(c)) OR.llumCofre(E, c);
   // El llum de dins de l'armadura plantada, i el fanal del Fanaler quan té la llum d'un fanal a tocar
   if (ve && dins(ve, 60)) {
@@ -2242,6 +2248,7 @@ function escena(E) {
   tallades(E);
   FE.sobre(E);
   OR.sobre(E);
+  IND.sobre(E, dins);
   // La vida del que porta premi, i qui està atordit
   for (const e of s.foes) {
     if (e.dead || !dins(e)) continue;
@@ -2356,6 +2363,7 @@ function marcador(E) {
   retol(ctx, T('Nivell {n}', { n: s.level }), W - 11 * u, y1 - 1 * u, 16 * u * (1 + 0.25 * E.nivellT), PAL.spirit, 'right');
   ctx.drawImage(icon('skull', Math.round(14 * u)), W - 25 * u, y1 + 11 * u, 14 * u, 14 * u);
   retol(ctx, String(s.kills), W - 28 * u, y1 + 19 * u, 13 * u, PAL.bone, 'right');
+  IND.idols(E, W - 34 * u - ctx.measureText(String(s.kills)).width, y1 + 18 * u);
   FE.cadena(E, y1 + 33 * u);
 
   // El rellotge i els fanals; o la vida del cap; o, amb el portal obert, el que s'hi està farmejant
@@ -2549,6 +2557,7 @@ function fletxes(E) {
   if (s.far) FD.fletxes(E, L);
   else for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
   if (s.mercat.ara) L.push([s.mercat.ara.x, s.mercat.ara.y - 14, 'botiga', ROSA]);
+  IND.fletxes(E, L);
   const fa = s.fets.ara;
   const lladre = fa && fa.id === 'garsa' && s.foes.find((e) => e.id === fa.qui && !e.dead);
   if (lladre) L.push([lladre.x, lladre.y - 14, 'garsa', PAL.gold]);
@@ -2748,19 +2757,24 @@ export function pinta(E) {
   terra(E);
   llum(E);
   aTerra(E);
+  IND.cercles(E);
   perills(E);
   FX.drawFloor(ctx, fx);
   FE.sota(E);
   escena(E);
   brases(E);
-  plaques(E);
+  // Amb un panell obert, els rètols del camp no hi pinten res
+  if (!E.obert) {
+    plaques(E);
+    IND.plaques(E);
+  }
   VI.placa(E);
-  OR.preus(E);
+  if (!E.obert) OR.preus(E);
   plaMercader(E);
   FX.drawTop(ctx, fx, E.res);
   sempreEsVeu(E);
   creus(E);
-  FE.noms(E);
+  if (!E.obert) FE.noms(E);
   FE.estrena(E);
   if (s.far) FD.alba(E);
   // Vermell a les vores quan et toquen o quan et queda poca vida
@@ -2774,6 +2788,7 @@ export function pinta(E) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, cv.width, cv.height);
   }
+  IND.tenyeix(E);
   if (E.lluna > 0.01) {
     // La lluna roja ho tenyeix tot
     ctx.globalCompositeOperation = 'multiply';

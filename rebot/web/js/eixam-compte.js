@@ -10,6 +10,7 @@ const ALTRES = {
   fuetada: { name: 'La fuetada', icon: 'arrencada', color: COP },
   fanal: { name: 'Els fanals', icon: 'cap', color: '#ffb35a' },
   bomba: { name: 'Les bombes', icon: 'polvora', color: '#ff8a4a' },
+  esclat: { name: 'L’esclat', icon: 'esclat', color: '#ffe08a' },
 };
 const deArtefacte = (id) => {
   const a = ARTEFACTES[id] || RECEPTES[id];

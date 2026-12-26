@@ -197,7 +197,7 @@ export const FOES = {
   enterramorts: { sprite: 'enterramorts', pista: 'L’enterramorts aixeca calaveres\nd’on han caigut els altres: ves-lo a buscar', r: 6.6, hp: 34, spd: 20, mass: 1, xp: 4, ai: 'aixeca', far: 130, avis: 1, cd: 6 },
   banyut: { sprite: 'banyut', pista: 'El Banyut envesteix tot recte:\naparta’t quan grata a terra', name: 'Banyut', scale: 1.32, r: 13, hp: 210, spd: 21, mass: 6, xp: 8, dmg: 2, ai: 'envesteix', far: 105, avis: 0.85, cd: 3.4, corre: 175, elit: true, llum: 12 },
   // Cap final de la primera nit
-  campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 60000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
+  campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 110000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
 
   // --- El Pantà ---
   // salta: va a bots. anell: el rauc toca qui és entre aquestes dues distàncies; ni qui té a tocar ni qui és lluny.
@@ -215,7 +215,7 @@ export const FOES = {
   aranya: { sprite: 'aranya', pista: 'La teranyina t’enganxa i l’aranya ve:\nestripa-la caminant o crema-la', r: 6.6, hp: 30, spd: 25, mass: 1, xp: 4, max: 3, ai: 'teixeix', far: 112, avis: 0.7, cd: 5.5, tela: 16 },
   gripau_vell: { sprite: 'gripau', pista: 'El Gripau vell rauca més lluny:\nenganxa-t’hi o surt de l’anell', name: 'Gripau vell', scale: 1.5, r: 12.5, hp: 250, spd: 23, mass: 6, xp: 8, dmg: 2, salta: true, ai: 'rauca', far: 70, avis: 1.05, cd: 3.6, anell: [30, 62], elit: true, llum: 12 },
   // Cap final del Pantà: no es mou
-  flor: { sprite: 'flor', name: 'La Flor del Fang', scale: 1.8, r: 22, hp: 250000, spd: 0, mass: 999, xp: 0, dmg: 2, ai: 'flor', cap: true },
+  flor: { sprite: 'flor', name: 'La Flor del Fang', scale: 1.8, r: 22, hp: 730000, spd: 0, mass: 999, xp: 0, dmg: 2, ai: 'flor', cap: true },
 
   // --- La Farga ---
   caliu: { sprite: 'caliu', r: 5.4, hp: 9, spd: 36, mass: 0.8, xp: 1 },
@@ -234,11 +234,11 @@ export const FOES = {
   // Cap final de la Farga. bombes: la part de la vida que li treu cada bomba que l'enxampa.
   // roent: la part del mal que passa mentre és roent; i, quan una bomba li esclata a tocar, els segons que es queda esquerdat
   // (sense fer res) i els que triga a tornar-se a escalfar, comptats des de l'esclat.
-  forjador: { sprite: 'forjador', name: 'El Forjador', scale: 1.8, r: 23, hp: 2000000, spd: 16, mass: 60, xp: 0, dmg: 2, ai: 'forjador', cap: true, bombes: 0.06, roent: [0.3, 2.6, 5.5] },
+  forjador: { sprite: 'forjador', name: 'El Forjador', scale: 1.8, r: 23, hp: 5600000, spd: 16, mass: 60, xp: 0, dmg: 2, ai: 'forjador', cap: true, bombes: 0.06, roent: [0.3, 2.6, 5.5] },
 
   // ---------- L'últim mapa ----------
   // L'Apagallums (vegeu FAR i eixam-far.js). fosc: el que rep de cada cop quan no li toca la claror de cap fanal
-  apagallums: { sprite: 'apagallums', name: 'L’Apagallums', scale: 1.75, r: 21, hp: 8000000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'apagallums', cap: true, fosc: 0.35 },
+  apagallums: { sprite: 'apagallums', name: 'L’Apagallums', scale: 1.75, r: 21, hp: 19000000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'apagallums', cap: true, fosc: 0.35 },
 
   // --- El que passa a mitja nit (vegeu FETS) ---
   // La garsa no ataca: vola al voltant amb el que ha robat, es posa a terra una estona i, si no la fan caure, se'n va.
@@ -268,7 +268,7 @@ export const NITS = {
   },
   panta: {
     name: 'El Pantà', desc: 'Gripaus que rauquen en anell, mosquits i un terra que t’enganxa.',
-    inici: 'La Flor del Fang ve d’aquí a cinc minuts', final: 'La Flor del Fang s’ha pansit.', ve: 'El fang bull sota els teus peus…', el: 'la Flor del Fang', tresor: 'El tresor de la Flor del Fang', a: 'cap al Pantà',
+    inici: 'La Flor del Fang ve d’aquí a cinc minuts', final: 'La Flor del Fang s’ha pansit.', ve: 'El fang bull sota els teus peus…', el: 'la Flor del Fang', tresor: 'El tresor de la Flor del Fang', a: 'cap al Pantà', avis: 'Aquí cada cop treu mig cor més',
     musica: 'pantà', dur: 1, graus: [1, 1.2, 1.15, 2], primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
     etapes: [
       { mix: { gripau: 1 } },
@@ -282,7 +282,7 @@ export const NITS = {
   },
   farga: {
     name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents.',
-    inici: 'El Forjador ve d’aquí a cinc minuts', final: 'El Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…', el: 'el Forjador', tresor: 'El tresor del Forjador', a: 'cap a la Farga', avis: 'Aquí cada cop treu mig cor més',
+    inici: 'El Forjador ve d’aquí a cinc minuts', final: 'El Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…', el: 'el Forjador', tresor: 'El tresor del Forjador', a: 'cap a la Farga', avis: 'Aquí cada cop treu un cor més',
     musica: 'brasa', dur: 1, graus: [1, 1.75, 2.2, 5.6], primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
     etapes: [
       { mix: { caliu: 1 } },
@@ -315,19 +315,23 @@ export const NITS = {
 //   que treu cada cop a cada mapa.
 // forts: quan surt el primer enemic fort de cada mapa, cada quant surten els altres i, passat el rellotge, com a mínim cada quant.
 // portal: r: on s'hi entra; obre: el que triga a obrir-se; entra: segons que s'hi ha d'estar; passa: el que dura l'entrada; lluny: a quina distància
-//   s'alça, [mínim, el que pot variar]. cura: la part de la vida que falta que es recupera en passar-lo.
+//   s'alça, [mínim, el que pot variar]; mossega: qui s'hi queda massa ho paga: al cap de tants segons cada cop treu mig cor més, i mig més cada
+//   tants. cura: la part de la vida que falta que es recupera en passar-lo.
 // llum: per quant es multiplica, a cada mapa, el que costa encendre un fanal (LLUM).
 // punts: els que dona un enemic, un de fort, un cap final i un fanal; al mapa n valen n vegades més. cada: segons de farmejar fins que tot en val
 //   mig cop més (vegeu `mult`). paga: les espurnes que dona cada cosa, per quant es multipliquen a cada mapa i quants punts en valen una; vidres: els de cada cap.
 export const RUTA = ['cementiri', 'panta', 'farga', 'far'];
+// Les ajudes que surten escrites la primera vegada, a part de les dels enemics (`pista`, a FOES): les que no siguin aquí no es recorden en tancar el joc
+export const PISTES = ['cofre', 'portal', 'indret', 'esclat', 'temps', 'furia', 'far_atura', 'far_mantell', 'far_encen', 'far_fosc'];
+
 export const VIATGE = {
   dura: 300, avisos: [60, 10], ve: 2.4,
   gent: { mapa: [0, 3.5, 5.5, 12.5], rellotge: [6.2, 6.8, 7, 0], segon: 1 / 18 },
-  vida: { mapa: [0, 8.8, 18.4, 26], rellotge: [6, 9.2, 10.6, 0], segon: 1 / 13 },
+  vida: { mapa: [0, 9.7, 23.5, 26], rellotge: [6.8, 11.6, 15, 0], segon: 1 / 13 },
   xp: [1, 1.7, 2.7, 1],
   forts: { primer: [62, 34, 34, 0], cada: 50, min: 14 },
-  amb: 0.35, cors: 3, cop: [0, 0, 1, 2], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
-  portal: { r: 13, obre: 1.6, entra: 0.7, passa: 1.1, lluny: [74, 20] },
+  amb: 0.35, cors: 3, cop: [0, 1, 2, 3], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
+  portal: { r: 13, obre: 1.6, entra: 0.7, passa: 1.1, lluny: [74, 20], mossega: [120, 60] },
   punts: { mort: 1, fort: 25, cap: 500, fanal: 50, cada: 20 },
   paga: { fanal: 5, cofre: 2.5, cap: 25, mapa: [1, 1.5, 2, 4], canvi: 500, vidres: 5 },
 };
@@ -403,6 +407,8 @@ export const PROESES = {
   cadena: { name: 'En cadena', icon: 'mn_llamp', desc: 'Fes una cadena de {n} reaccions', mena: 'cadena', n: 250, cofre: 'ferro' },
   alquimia: { name: 'Alquímia', icon: 'mn_foc', desc: 'Descobreix les {n} reaccions', mena: 'reaccions', n: 21, vidres: 100 },
   cofres: { name: 'Mans llargues', icon: 'cofre', desc: 'Obre {n} cofres del camp en un viatge', mena: 'cofres', n: 30, cofre: 'ferro' },
+  altars: { name: 'Mans plenes', icon: 'ofrena', desc: 'Omple {n} altars en un viatge', mena: 'altars', n: 12, vidres: 30 },
+  idols: { name: 'Avarícia', icon: 'idol', desc: 'Acaba el viatge havent tocat els {n} ídols', mena: 'idols', n: 3, cofre: 'or' },
   cim: { name: 'Sense sostre', icon: 'nav_millores', desc: 'Porta un artefacte fins al nivell {n}', mena: 'cim', n: 15, vidres: 25 },
   llegendes: { name: 'Bona estrella', icon: 'm_sort', desc: 'Queda’t {n} pujades llegendàries en un viatge', mena: 'llegendes', n: 6, cofre: 'ferro' },
   troballes: { name: 'Drapaire', icon: 'bossa', desc: 'Descobreix les {n} troballes', mena: 'troballes', n: 33, vidres: 100 },
@@ -434,7 +440,7 @@ export const MERCAT = {
 export const GRAUS = [
   { id: 'normal', name: 'Normal', rule: '', hp: 1, gent: 1, pas: 1, forts: 1, escorta: 0, cap: 1, fanal: 1, cop: 0, premi: 0 },
   { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 1.85, gent: 1.3, pas: 1.08, forts: 2, escorta: 0, cap: 1.5, fanal: 1, cop: 0, premi: 0.6 },
-  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final arriba amb escorta.', hp: 2.1, gent: 1.35, pas: 1.1, forts: 2, escorta: 2, cap: 1.7, fanal: 1, cop: 1, premi: 1.1 },
+  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final arriba amb escorta.', hp: 2.8, gent: 1.42, pas: 1.13, forts: 2, escorta: 2, cap: 1.9, fanal: 1, cop: 1, premi: 1.1 },
   { id: 'abisme', name: 'Abisme', rule: 'A més, els forts venen de tres en tres i els fanals costen més d’encendre.', hp: 3.7, gent: 1.5, pas: 1.16, forts: 3, escorta: 3, cap: 2, fanal: 1.25, cop: 1, premi: 1.6 },
 ];
 export const MAX_GRAU = GRAUS.length - 1;
