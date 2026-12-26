@@ -2,8 +2,9 @@
 // el que portes. Els marcs, els botons i les targetes són els de tot el joc (ui.js).
 import { el, frame, iconEl, spriteEl, button, show, close, hash } from './ui.js';
 import * as A from './audio.js';
-import { T, tr, put } from './i18n.js';
+import { T, tr, put, num } from './i18n.js';
 import { ARTEFACTES, RECEPTES, PARELLA, JUNTS, EXTRES, PROESES, MERCAT, MENES, REACCIONS, reaccioDe } from './eixam-dades.js';
+import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, xifra } from './eixam-troballes.js';
 import { menesDe } from './eixam-reaccions.js';
 import * as PROESA from './proeses.js';
 import { MAX_LVL, SLOTS, isMax, nameOf } from './eixam.js';
@@ -370,9 +371,9 @@ export function fornal({ slots, premi, parelles, onFuse, onSkip }) {
   });
 }
 
-// El receptari té dos apartats. Les fusions pròpies: les que falten per descobrir ensenyen de què es fan, però no què en surt; tocar-ne
+// El receptari té tres apartats. Les fusions pròpies: les que falten per descobrir ensenyen de què es fan, però no què en surt; tocar-ne
 // una la marca, i els seus dos artefactes surten més sovint (vegeu `possibles` a eixam.js); a sota, els artefactes que encara són
-// tancats. I les reaccions: totes les parelles de menes; tocar una mena n'ensenya les seves i quins artefactes en fan.
+// tancats. Les reaccions: totes les parelles de menes; tocar una mena n'ensenya les seves i quins artefactes en fan. I les troballes, per raresa.
 let apartat = 'fusions';
 export function receptari({ save, onMarca, onClose, obre = null }) {
   const body = el('div', 'cos llista receptari');
@@ -498,11 +499,22 @@ export function receptari({ save, onMarca, onClose, obre = null }) {
       list.append(c);
     }
   };
+  const troballes = () => {
+    RARESES.forEach((r, q) => {
+      const L = TROB_IDS.filter((id) => TROBALLES[id].rar === q).sort((a, b) => !save.trob[a] - !save.trob[b]);
+      const t = el('h3', 'seccio de-raresa', PLURAL[q]);
+      t.style.setProperty('--c', r.color);
+      t.append(el('span', null, `${L.filter((id) => save.trob[id]).length}/${L.length}`));
+      list.append(t);
+      for (const id of L) list.append(cartaTroballa(id, save.trob[id] ? 1 : 0));
+    });
+  };
   const pinta = () => {
     const F = [PROESA.descobertes(save), Object.keys(RECEPTES).length];
     const R = [PROESA.vistes(save), Object.keys(REACCIONS).length];
+    const O = [PROESA.trobades(save), TROB_IDS.length];
     subs.textContent = '';
-    for (const [k, label, n] of [['fusions', 'Fusions', F], ['reaccions', 'Reaccions', R]]) {
+    for (const [k, label, n] of [['fusions', 'Fusions', F], ['reaccions', 'Reaccions', R], ['troballes', 'Troballes', O]]) {
       const b = el('button', `sub${apartat === k ? ' actiu' : ''}`);
       b.type = 'button';
       b.dataset.sub = k;
@@ -516,10 +528,13 @@ export function receptari({ save, onMarca, onClose, obre = null }) {
       });
       subs.append(b);
     }
-    sub.textContent = tr(apartat === 'fusions' ? 'Toca’n una per marcar-la: els seus dos artefactes sortiran més sovint.' : 'El primer cop marca l’enemic. Si després el toca un atac d’una altra mena, tots dos reaccionen.');
+    sub.textContent = tr({
+      fusions: 'Toca’n una per marcar-la: els seus dos artefactes sortiran més sovint.',
+      reaccions: 'El primer cop marca l’enemic. Si després el toca un atac d’una altra mena, tots dos reaccionen.',
+      troballes: 'Surten dels cofres del camp i es queden tota la nit. Si en trobes una de repetida, suma.',
+    }[apartat]);
     list.textContent = '';
-    if (apartat === 'fusions') fusions();
-    else reaccions();
+    ({ fusions, reaccions, troballes })[apartat]();
   };
   pinta();
   body.append(el('h2', 'titol', 'Receptari'), subs, sub, list);
@@ -531,11 +546,36 @@ export function receptari({ save, onMarca, onClose, obre = null }) {
   show(body, 'fosc ple').back = tanca;
 }
 
+// La targeta d'una troballa. n: quantes se'n porten (o 0, si encara no s'ha descobert)
+const PLURAL = ['Comunes', 'Poc comunes', 'Rares', 'Llegendàries'];
+function cartaTroballa(id, n, amb = false) {
+  const d = TROBALLES[id];
+  const c = el('div', `carta eix recepta de-troballa${n ? '' : ' oculta'}`);
+  c.dataset.id = id;
+  c.style.setProperty('--c', raresaDe(id).color);
+  frame(c, { fill: '#201f26', inner: n ? raresaDe(id).color : LINIA.nou, seed: hash(id) });
+  const ic = el('div', 'ic');
+  ic.append(iconEl(iconaDe(id), 38));
+  const tx = el('div', 'tx');
+  const nom = el('div', 'nom', n ? d.name : 'Per descobrir');
+  if (amb && n > 1) nom.append(el('b', null, ` ×${n}`));
+  tx.append(nom);
+  if (n) {
+    const desc = el('div', 'desc');
+    const [a, b] = tr(d.desc).split('{x}');
+    desc.append(a);
+    if (b != null) desc.append(el('b', null, num(xifra(id, n))), b);
+    tx.append(desc);
+  }
+  c.append(ic, tx);
+  return c;
+}
+
 // El que portes, un per un (des de la pausa)
-export function llista({ slots, onClose }) {
-  const body = el('div', 'cos eixam-llista');
-  body.append(el('h2', 'titol', 'Artefactes'));
-  const list = el('div', 'rotlle llista');
+export function llista({ slots, tro, onClose }) {
+  const body = el('div', 'cos llista eixam-llista');
+  body.append(el('h2', 'titol', tro && tro.total ? 'Artefactes i troballes' : 'Artefactes'));
+  const list = el('div', 'rotlle');
   for (const a of slots) {
     for (const id of a.ids) {
       const c = el('div', 'carta eix');
@@ -554,6 +594,12 @@ export function llista({ slots, onClose }) {
       c.append(ic, tx);
       list.append(c);
     }
+  }
+  if (tro && tro.total) {
+    const t = el('h3', 'seccio', 'Troballes');
+    t.append(el('span', null, String(tro.total)));
+    list.append(t);
+    for (const id of [...tro.ordre].sort((a, b) => TROBALLES[b].rar - TROBALLES[a].rar)) list.append(cartaTroballa(id, tro.n[id], true));
   }
   body.append(list);
   const tanca = () => {

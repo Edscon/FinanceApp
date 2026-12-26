@@ -5,13 +5,15 @@
 // Qui mor marcat passa la marca al del costat. Una fuetada ben carregada fa reaccionar tot el que toca, sense esperar-se.
 // Les reaccions seguides fan cadena: cada una pica una mica més, i de tant en tant la cadena dona un premi.
 import { FOES, MARCA, REACCIO, REACCIONS, reaccioDe, CADENA, ARTEFACTES, RECEPTES, TRETS } from './eixam-dades.js';
+import { grapat } from './eixam-troballes.js';
 
 const TAU = Math.PI * 2;
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
+const DOBLE = 0.42; // segons fins que una reacció passa per segona vegada (el Bocí de lluna)
 
 // El que en guarda la nit. cd: fins quan s'ha d'esperar cada reacció. pausa: fins quan s'han d'esperar totes. cua: les que són a punt de passar. n: quantes se n'han fet de cada.
 // elms: focs de Sant Elm que hi ha ara. ecos: cops que s'han de repetir. sang: els que porta la set de sang. fuet: les que ha fet la fuetada d'ara.
-export const nova = () => ({ cd: {}, pausa: 0, cua: [], n: {}, total: 0, elms: [], ecos: [], sang: 0, fuet: 0, cadena: { n: 0, t: 0, T: 1, max: 0 } });
+export const nova = () => ({ cd: {}, pausa: 0, cua: [], n: {}, total: 0, altres: [], elms: [], ecos: [], sang: 0, fuet: 0, cadena: { n: 0, t: 0, T: 1, max: 0 } });
 
 // Les menes d'un artefacte: una, dues (una fusió) o cap (un talismà)
 export function menesDe(ids) {
@@ -34,7 +36,7 @@ export function fitaCadena(n) {
   return CADENA.segueix[(n / CADENA.cada + 1) % 2];
 }
 
-// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, zap, heal
+// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, heal, or
 export function reaccions(U) {
   // Deixa una marca sense fer reaccionar res
   const posa = (s, e, m) => {
@@ -245,14 +247,16 @@ export function reaccions(U) {
     const C = R.cadena;
     C.n++;
     C.max = Math.max(C.max, C.n);
-    C.t = C.T = tempsCadena(C.n);
+    C.t = C.T = tempsCadena(C.n) * (1 + s.st.temps);
     const ev = { t: 'reaccio', id: q.id, x, y, n: C.n, fort: q.fort };
     s.events.push(ev);
     Object.assign(ev, FA[q.id](s, x, y, e, REACCIONS[q.id].q, forca(s)));
+    // El Bocí de lluna: al cap d'un instant, torna a passar
+    if (s.st.lluna && !q.altra && s.rnd() < s.st.lluna) R.altres.push({ ...q, x, y, t: DOBLE, altra: true });
     const p = fitaCadena(C.n);
     if (!p) return;
-    const or = p === 'or' ? CADENA.or[C.n < 50 ? 0 : 1] : 0;
-    if (p === 'or') s.gold += or;
+    let or = 0;
+    if (p === 'or') or = U.or(s, grapat(s, CADENA.or[C.n < 50 ? 0 : 1]));
     else if (p === 'iman') for (const g of s.gems) g.on = true;
     else s.chests++;
     s.events.push({ t: 'fita', n: C.n, p, or, x, y });
@@ -260,6 +264,13 @@ export function reaccions(U) {
 
   function pas(s, dt) {
     const R = s.re;
+    if (R.altres.length) {
+      for (const q of R.altres) if ((q.t -= dt) <= 0) {
+        s.events.push({ t: 'tro', id: 'lluna', x: q.x, y: q.y });
+        passa(s, q);
+      }
+      R.altres = R.altres.filter((q) => q.t > 0);
+    }
     if (R.cua.length) {
       for (const q of R.cua) q.t -= dt;
       while (R.cua.length && R.cua[0].t <= 0) passa(s, R.cua.shift());

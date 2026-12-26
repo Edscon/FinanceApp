@@ -133,18 +133,19 @@ export const reaccioDe = (a, b) => REACCIO_DE[`${a}+${b}`] || null;
 
 // La cadena: reaccions seguides, sense que passi gaire estona entre l'una i l'altra. Com més llarga, menys s'espera.
 // temps: [fins a quantes, segons]. fites: el que es guanya en arribar-hi. Passades les cent, a cada cinquanta es van tornant els de `segueix`.
+// or: el que dona abans i després de la cinquantena, en cofres (vegeu `grapat` a eixam-troballes.js).
 // El cofre surt un sol cop per cadena: si en sortissin més, com més plena és la nit més en plourien, i no s'acabaria mai (mesurat: deu per nit).
 export const CADENA = {
-  temps: [[10, 3], [25, 2.3], [50, 1.7], [100, 1.3], [1e9, 1]],
+  temps: [[10, 3], [25, 2.3], [50, 1.7], [100, 1.3], [200, 1], [400, 0.75], [1e9, 0.55]],
   fites: { 10: 'or', 25: 'iman', 50: 'or', 75: 'iman', 100: 'cofre' },
-  cada: 50, segueix: ['iman', 'or'], or: [4, 12],
+  cada: 50, segueix: ['iman', 'or'], or: [0.2, 0.2],
 };
 
 // El que surt en pujar de nivell quan ja no queden artefactes per triar
 export const EXTRES = {
   foc: { name: 'Brasa viva', icon: 'm_repos', desc: 'Fas un 6 % més de mal fins que s’acabi la nit.' },
   cura: { name: 'Un respir', icon: 'heart', desc: 'Recuperes dos cors.' },
-  or: { name: 'Un grapat de monedes', icon: 'coin', desc: 'Quinze monedes.' },
+  or: { name: 'Un grapat de monedes', icon: 'coin', desc: 'Les que calen per obrir un cofre.' },
 };
 
 // Amb quin artefacte comença cada heroi
@@ -196,7 +197,7 @@ export const FOES = {
   enterramorts: { sprite: 'enterramorts', pista: 'L’enterramorts aixeca calaveres\nd’on han caigut els altres: ves-lo a buscar', r: 6.6, hp: 34, spd: 20, mass: 1, xp: 4, ai: 'aixeca', far: 130, avis: 1, cd: 6 },
   banyut: { sprite: 'banyut', pista: 'El Banyut envesteix tot recte:\naparta’t quan grata a terra', name: 'Banyut', scale: 1.32, r: 13, hp: 210, spd: 21, mass: 6, xp: 8, dmg: 2, ai: 'envesteix', far: 105, avis: 0.85, cd: 3.4, corre: 175, elit: true, llum: 12 },
   // Cap final de la primera nit
-  campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 70000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
+  campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 300000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
 
   // --- El Pantà ---
   // salta: va a bots. anell: el rauc toca qui és entre aquestes dues distàncies; ni qui té a tocar ni qui és lluny.
@@ -214,7 +215,7 @@ export const FOES = {
   aranya: { sprite: 'aranya', pista: 'La teranyina t’enganxa i l’aranya ve:\nestripa-la caminant o crema-la', r: 6.6, hp: 30, spd: 25, mass: 1, xp: 4, max: 3, ai: 'teixeix', far: 112, avis: 0.7, cd: 5.5, tela: 16 },
   gripau_vell: { sprite: 'gripau', pista: 'El Gripau vell rauca més lluny:\nenganxa-t’hi o surt de l’anell', name: 'Gripau vell', scale: 1.5, r: 12.5, hp: 250, spd: 23, mass: 6, xp: 8, dmg: 2, salta: true, ai: 'rauca', far: 70, avis: 1.05, cd: 3.6, anell: [30, 62], elit: true, llum: 12 },
   // Cap final del Pantà: no es mou
-  flor: { sprite: 'flor', name: 'La Flor del Fang', scale: 1.8, r: 22, hp: 72000, spd: 0, mass: 999, xp: 0, dmg: 2, ai: 'flor', cap: true },
+  flor: { sprite: 'flor', name: 'La Flor del Fang', scale: 1.8, r: 22, hp: 270000, spd: 0, mass: 999, xp: 0, dmg: 2, ai: 'flor', cap: true },
 
   // --- La Farga ---
   caliu: { sprite: 'caliu', r: 5.4, hp: 9, spd: 36, mass: 0.8, xp: 1 },
@@ -233,7 +234,7 @@ export const FOES = {
   // Cap final de la Farga. bombes: quantes vegades més de mal li fa una bomba que a un enemic qualsevol.
   // roent: la part del mal que passa mentre és roent; i, quan una bomba li esclata a tocar, els segons que es queda esquerdat
   // (sense fer res) i els que triga a tornar-se a escalfar, comptats des de l'esclat.
-  forjador: { sprite: 'forjador', name: 'El Forjador', scale: 1.8, r: 23, hp: 90000, spd: 16, mass: 60, xp: 0, dmg: 2, ai: 'forjador', cap: true, bombes: 2.5, roent: [0.3, 2.6, 5.5] },
+  forjador: { sprite: 'forjador', name: 'El Forjador', scale: 1.8, r: 23, hp: 320000, spd: 16, mass: 60, xp: 0, dmg: 2, ai: 'forjador', cap: true, bombes: 2.5, roent: [0.3, 2.6, 5.5] },
 
   // --- El que passa a mitja nit (vegeu FETS) ---
   // La garsa no ataca: vola al voltant amb el que ha robat, es posa a terra una estona i, si no la fan caure, se'n va.
@@ -252,7 +253,7 @@ export const NITS = {
   cementiri: {
     name: 'El Cementiri', desc: 'Rates, ossos i ratpenats entre les tombes. Al final, la Campana Vella.',
     inici: 'Encén els sis fanals abans que et trobin', final: 'Els sis fanals cremen i la Campana Vella ha callat.', ve: 'Sents una campana…',
-    musica: 'vetlla', dur: 1.27, graus: [1, 1.25, 1.38, 1.75], paga: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
+    musica: 'vetlla', dur: 2, graus: [1, 1.22, 1.85, 2.9], paga: 1, primers: 'rata', esbart: 'ratpenat', elit: 'banyut', cap: 'campana',
     etapes: [
       { mix: { rata: 1 } },
       { mix: { rata: 6, calavera: 1 }, esbart: 1 },
@@ -266,7 +267,7 @@ export const NITS = {
   panta: {
     name: 'El Pantà', desc: 'Gripaus que rauquen en anell, mosquits que es llancen sobre qui s’atura, i el terra que t’enganxa. Al final, la Flor del Fang.',
     inici: 'Encén els sis fanals abans que el fang se t’empassi', final: 'Els sis fanals cremen i la Flor del Fang s’ha pansit.', ve: 'El fang bull sota els teus peus…',
-    musica: 'pantà', obre: 'cementiri', dur: 1.85, graus: [1, 0.86, 0.74, 0.87], paga: 1.5, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
+    musica: 'pantà', obre: 'cementiri', dur: 1.62, graus: [1, 0.97, 0.78, 1.78], paga: 1.5, primers: 'gripau', esbart: 'mosquit', elit: 'gripau_vell', cap: 'flor',
     etapes: [
       { mix: { gripau: 1 } },
       { mix: { gripau: 6, mosquit: 2 }, esbart: 1 },
@@ -280,7 +281,7 @@ export const NITS = {
   farga: {
     name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents. Al final, el Forjador.',
     inici: 'Encén els sis fanals abans que el foc et tanqui', final: 'Els sis fanals cremen i el Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…',
-    musica: 'brasa', obre: 'panta', dur: 2.6, graus: [1, 0.79, 0.65, 0.83], paga: 1.8, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
+    musica: 'brasa', obre: 'panta', dur: 2.45, graus: [1, 0.83, 0.8, 1.45], paga: 1.8, primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
     etapes: [
       { mix: { caliu: 1 } },
       { mix: { caliu: 6, bomba: 1 }, esbart: 1 },
@@ -327,6 +328,8 @@ export const PROESES = {
   infern: { name: 'Alba a l’Infern', icon: 'hard', desc: 'Aguanta fins a l’alba en grau Infern', mena: 'alba', grau: 2, n: 1, cofre: 'or' },
   cadena: { name: 'En cadena', icon: 'mn_llamp', desc: 'Fes una cadena de {n} reaccions', mena: 'cadena', n: 250, cofre: 'ferro' },
   alquimia: { name: 'Alquímia', icon: 'mn_foc', desc: 'Descobreix les {n} reaccions', mena: 'reaccions', n: 21, vidres: 100 },
+  cofres: { name: 'Mans llargues', icon: 'cofre', desc: 'Obre {n} cofres del camp en una nit', mena: 'cofres', n: 20, cofre: 'ferro' },
+  troballes: { name: 'Drapaire', icon: 'bossa', desc: 'Descobreix les {n} troballes', mena: 'troballes', n: 33, vidres: 100 },
   receptari: { name: 'Receptari complet', icon: 'modes', desc: 'Descobreix les {n} fusions pròpies', mena: 'receptes', n: 16, vidres: 120 },
 };
 
@@ -335,14 +338,15 @@ export const PROESES = {
 // Passa dos cops cada nit, una estona després d'encendre aquests fanals, i compra i ven amb les monedes de la nit (vegeu `mercader` a eixam.js).
 // espera: segons després del fanal. dura: segons que s'hi queda. despres: els que li queden un cop s'hi ha parlat. r: on s'hi ha de parar.
 // lluny: a quina distància apareix, [mínim, el que pot variar].
+// Els preus són en cofres (vegeu `grapat` a eixam-troballes.js): valen el mateix al primer mercader que al segon.
 // puja: el que val pujar un artefacte a cada nivell. nou: el que en val un que no portes, que ja ve a nivell II. venda: el que en paga.
 export const MERCAT = {
   fanals: [2, 4], espera: 7, dura: 45, despres: 9, r: 26, lluny: [104, 26],
-  puja: [0, 0, 18, 28], nou: 26, venda: [0, 8, 14, 20],
+  puja: [0, 0, 1.1, 1.7], nou: 1.5, venda: [0, 0.4, 0.8, 1.2],
   coses: {
-    aigua: { name: 'Aigua de la font', icon: 'font', desc: 'Et cura dos cors.', preu: 14, cura: 4 },
-    cor: { name: 'Cor de repost', icon: 'm_vida', desc: 'Un cor més fins que s’acabi la nit.', preu: 30, hp: 2 },
-    ale: { name: 'Segon alè', icon: 'm_ale', desc: 'Si caus, t’aixeques un cop amb mitja vida.', preu: 65 },
+    aigua: { name: 'Aigua de la font', icon: 'font', desc: 'Et cura dos cors.', preu: 0.9, cura: 4 },
+    cor: { name: 'Cor de repost', icon: 'm_vida', desc: 'Un cor més fins que s’acabi la nit.', preu: 1.9, hp: 2 },
+    ale: { name: 'Segon alè', icon: 'm_ale', desc: 'Si caus, t’aixeques un cop amb mitja vida.', preu: 4 },
   },
 };
 
@@ -367,9 +371,10 @@ export const vidaGrau = (n, fanals, nit) => 1 + (vidaPlena(n, nit) - 1) * (GRAU_
 export const RETIRATS = ['ull'];
 export const FANALS = 6; // els que cal encendre perquè surti el cap
 // Quanta gent ve i com de dura és. surt: enemics per segon, i els que s'hi sumen per cada punt de `pressure`. alhora: el mateix, dels que hi
-// pot haver a la vegada. vida: per quant es multiplica la de tots amb la pressió p: vida[0] + vida[1]·p + vida[2]·p².
-export const RITME = { surt: [1.6, 1.5], alhora: [17, 18.5], vida: [1, 0.55, 0.42] };
-export const LLUM = [30, 145, 350, 660, 1050, 1500]; // enemics que has de vèncer sent dins del cercle de cada fanal per encendre'l
+// pot haver a la vegada. vida: per quant es multiplica la de tots amb la pressió p: vida[0] + vida[1]·p + vida[2]·p² + vida[3]·p³. pas: el que corren de més
+// per cada punt, i com a molt.
+export const RITME = { surt: [1.6, 1.8], alhora: [17, 21], vida: [1, 0.6, 0.5, 0.12], pas: [0.065, 0.6] };
+export const LLUM = [30, 140, 320, 580, 880, 1200]; // enemics que has de vèncer sent dins del cercle de cada fanal per encendre'l
 
 // El que dona cada fanal, a més de deixar fondre
 export const PREMIS = {

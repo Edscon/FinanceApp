@@ -1,4 +1,4 @@
-# Marcs de les targetes: un per raresa, un per a les coses maleïdes i un per a les fusions. Es miren de cara.
+# Marcs de les targetes: un per raresa, un per a les coses maleïdes, un per a les fusions i un per a les troballes rares. Es miren de cara.
 # Al joc es tallen en nou trossos (art/marcs.py): les cantonades no canvien de mida i els costats es repeteixen, així
 # que el mig de cada costat (de -7 a 7) ha de poder anar seguit d'ell mateix.
 from peces import *
@@ -49,6 +49,13 @@ def fes(v):
         for i in range(4):
             R = gira(i); c = R @ A(L, L, 1.4); g.posa('q%d' % i, placa([(2.5, 0), (0, 2.5), (-2.5, 0), (0, -2.5)], 1.0, c, R, r=0.2, bisell=0.6), '#aab3c2', w=1.0, res=0.09, brill=0.4, pell=metall('#b9c1ce', '#646c7c', 4 + i))
             g.posa('g%d' % i, placa([(1.6, 0), (0, 1.6), (-1.6, 0), (0, -1.6)], 1.3, c + A(0, 0, 0.8), R, r=0.05, bisell=0.9), TQ, w=0.75, res=0.07, brill=1.0, emet=0.45, pell=taques('#7fe6ee', TQ, 1.0, 0.36, 3 + i)); g.glow(c + A(0, 0, 2), 3.4, '#4fe0ee', 0.35)
+    elif v == 'ametista':   # troballa rara: ferro fosc amb un filet violeta i un pom de cristalls a cada cantonada
+        llisto(g, 'a', 1.5, 0.8, 0, '#453f55', '#282432', w=1.25); llisto(g, 'b', 0.55, 1.15, 0, '#a56af0', '#5a2f96', w=0.65, s=9, emet=0.35, brill=0.6)
+        for i in range(4):
+            R = gira(i); c = R @ A(L - 0.4, L - 0.4, 1.0)
+            for j, (an, l, r) in enumerate(((8, 4.6, 1.3), (82, 4.6, 1.3), (45, 5.6, 1.8), (176, 6.6, 1.35), (-86, 6.6, 1.35), (225, 4.6, 1.3))):
+                d = R @ A(np.cos(np.radians(an)), np.sin(np.radians(an)), 0.30); g.posa('g%d%d' % (i, j), gemma(c, d, l, r, 5, 3 * i + j + 1, punta=0.42), '#b98af2', w=0.95, res=0.08, brill=0.9, emet=0.22, pell=taques('#dcbcff', '#8450cc', 1.4, 0.3, j + i))
+            g.posa('n%d' % i, ovoide(c + A(0, 0, 0.9), (1.9, 1.9, 1.0), R), '#f0dcff', w=0.8, brill=1.0, res=0.08, emet=0.5, pell=taques('#f6e8ff', '#b98af2', 1.0, 0.34, 4 + i)); g.glow(c + A(0, 0, 3), 5.4, '#b06cff', 0.45)
     elif v == 'or':         # rara: motllura d'or i dues volutes que neixen de cada cantonada
         llisto(g, 'a', 1.6, 0.6, -0.4, OR2, '#5f3f18', w=1.25); llisto(g, 'b', 0.72, 1.35, 0, OR, OR2, w=0.75, off=0.35, r=0.65, s=9, brill=0.7); llisto(g, 'c', 0.3, 0.9, 0, OR3, OR, w=0.45, off=-1.1, r=0.25, s=4, brill=0.5)
         for i in range(4):
@@ -86,5 +93,5 @@ def fes(v):
     return g
 
 
-NOMS = {'marc_' + k: k for k in ('ferro', 'esmalt', 'or', 'coure', 'espines', 'trena')}
+NOMS = {'marc_' + k: k for k in ('ferro', 'esmalt', 'or', 'coure', 'espines', 'trena', 'ametista')}
 if __name__ == '__main__': fes('ferro').fes('marc_ferro')

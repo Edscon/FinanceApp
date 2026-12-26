@@ -1,9 +1,9 @@
 {
  "titol": "Rebot",
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
- "actualitzat": "25 de desembre de 2026",
+ "actualitzat": "26 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.051",
+ "versio": "0.052",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2198,22 +2198,87 @@
   {
    "nom": "Cofres i troballes",
    "versio": "0.052",
-   "estat": "en_curs",
-   "resum": "Anar d’un costat a l’altre obrint cofres, i que una ruleta digui què et toca. És el que més enganxa de Megabonk.",
+   "estat": "fet",
+   "resum": "Vas d’un costat a l’altre del camp obrint cofres, i una ruleta diu què et toca. Trenta-tres troballes que s’acumulen durant tota la nit.",
    "fet": [
-    "El disseny: quins cofres hi haurà, quant costen, què en pot sortir i amb quina probabilitat."
+    "Pel camp hi ha cofres amb el preu a sobre. Cada enemic mort dona or, i quan en tens prou el preu s’il·lumina, una fletxa diu on és el més proper i s’obre només d’acostar-t’hi. Cada un val més que l’anterior.",
+    "La ruleta: les troballes passen de pressa, s’alenteixen i s’aturen en la que et toca, amb la llum, el so i la vibració de la seva raresa. Un toc la salta. Com més cofres obres, més ràpida va.",
+    "Trenta-tres troballes de quatre rareses, totes amb dibuix propi. Unes donen força; d’altres fan passar coses: el petard fa explotar els morts, la bola de neu glaça, la capsa d’ànimes en deixa anar una que busca d’altres.",
+    "Si en trobes una de repetida, suma. Les rares ataquen amb una mena, i per tant també fan reaccions.",
+    "Els enemics forts, els fanals i la cadena deixen cofres d’or: no es paguen, també giren, i pugen els teus artefactes. A vegades, tres de cop.",
+    "Tot el que portes es veu en una filera petita al camp, i un per un a la pausa. Al receptari hi ha un apartat amb les que has trobat, i cada una de nova dona un vidre.",
+    "Dues proeses noves (obrir vint cofres en una nit i trobar les trenta-tres coses) i una missió.",
+    "Amb tant de premi l’heroi es feia massa fort i es guanyaven 97 nits de cada 100: ara els enemics guanyen més vida a mesura que avança la nit, i els caps finals en tenen quatre vegades més.",
+    "Arreglat: una nit desada amb la versió d’abans es pot reprendre sense problemes.",
+    "Proves passades: 266 proves de regles, 288 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/361-cofre.jpg",
+     "peu": "El primer cofre del camp: ja hi ha prou or"
+    },
+    {
+     "fitxer": "shots/362-ruleta.jpg",
+     "peu": "La ruleta, girant"
+    },
+    {
+     "fitxer": "shots/363-llegendaria.jpg",
+     "peu": "Ha caigut en una de llegendària"
+    },
+    {
+     "fitxer": "shots/364-tres.jpg",
+     "peu": "El cofre d’un enemic fort: tres de cop"
+    },
+    {
+     "fitxer": "shots/365-troballes.jpg",
+     "peu": "Una nit amb moltes troballes, a la filera de baix"
+    },
+    {
+     "fitxer": "shots/366-receptari.jpg",
+     "peu": "El receptari, amb les que has trobat"
+    }
+   ]
+  },
+  {
+   "nom": "El viatge",
+   "versio": "0.053",
+   "estat": "en_curs",
+   "resum": "Una partida ja no és una nit sola: és un viatge pels tres mapes amb el mateix heroi i tot el que ha anat guanyant. És l’estructura de Megabonk, i el que has demanat.",
+   "fet": [
+    "El disseny: el rellotge de cada mapa, quan surt el cap final, què fa el portal i què s’endú l’heroi d’un mapa al següent.",
+    "Les regles, ja escrites i en proves: rellotge, cap final, portal i pas d’un mapa a l’altre sense perdre res del que portes.",
+    "Els tres portals, un per mapa: l’arc d’un mausoleu, dues arrels que s’han fet un nus i la boca d’un forn."
    ],
    "falta": [
-    "Cofres repartits pel camp que s’obren amb or, cada un més car que l’anterior. Cada enemic mort dona or, i una fletxa diu on és el cofre més proper.",
-    "La ruleta: les troballes passen, s’alenteixen i s’aturen en la que et toca, amb la llum i el so de la seva raresa.",
-    "Més de trenta troballes de quatre rareses que s’acumulen: unes donen força i d’altres fan saltar coses en ferir, en matar o quan et toquen.",
-    "Els cofres que deixen els enemics forts també s’obren amb la ruleta, i pugen els teus artefactes, com a Vampire Survivors.",
-    "Tornar a mesurar les tres nits amb tot això."
+    "Un rellotge a cada mapa: mentre corre, puges tan de pressa com puguis. Quan s’acaba, surt el cap final.",
+    "Quan el cap cau s’obre un portal. Pots entrar-hi de seguida o quedar-te a farmejar, amb un eixam que no para de créixer.",
+    "El Cementiri, el Pantà i la Farga, un darrere l’altre, amb els mateixos artefactes, troballes, nivell i or.",
+    "Els fanals passen a ser premis que es van a buscar mentre corre el temps.",
+    "Rècords del viatge: fins on has arribat, amb quants enemics i en quant de temps.",
+    "Tornar a mesurar la dificultat de tot el viatge i dels quatre graus."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/367-portals.jpg",
+     "peu": "Els portals del Cementiri, el Pantà i la Farga. A dins hi girarà la llum del lloc on porten."
+    }
+   ]
+  },
+  {
+   "nom": "L’últim mapa",
+   "versio": "0.054",
+   "estat": "pendent",
+   "resum": "Al final del viatge, un sol cap i ningú més: el combat més difícil del joc.",
+   "inclou": [
+    "Un mapa propi, petit i a les fosques, sense eixam: només ell i tu.",
+    "L’Apagallums, amb tres fases i atacs que es veuen venir. Va a apagar els fanals del voltant, i s’han de tornar a encendre.",
+    "Tot el que has anat guanyant pel camí decideix si pots amb ell.",
+    "Vèncer-lo és guanyar el viatge, i obre el grau següent."
    ]
   },
   {
    "nom": "Pujades amb raresa",
-   "versio": "0.053",
+   "versio": "0.055",
    "estat": "pendent",
    "resum": "Els nivells, a la manera de Megabonk i sobre la base de Vampire Survivors: que cada pujada pugui ser la bona.",
    "inclou": [
@@ -2225,7 +2290,7 @@
   },
   {
    "nom": "Que es vegi què fas",
-   "versio": "0.054",
+   "versio": "0.056",
    "estat": "pendent",
    "resum": "Que sempre sàpigues quin artefacte ha fet què.",
    "inclou": [
@@ -2237,7 +2302,7 @@
   },
   {
    "nom": "Un camp ple de coses",
-   "versio": "0.055",
+   "versio": "0.057",
    "estat": "pendent",
    "resum": "Motius per moure’s a cada moment de la nit.",
    "inclou": [
@@ -2247,18 +2312,8 @@
    ]
   },
   {
-   "nom": "L’últim eixam i els rècords",
-   "versio": "0.056",
-   "estat": "pendent",
-   "resum": "Després del cap final, la nit es pot allargar.",
-   "inclou": [
-    "Qui vulgui es queda: tot s’accelera fins que caus, i compta per al rècord.",
-    "Ratxes i rècords per nit, per grau i per heroi, amb un premi quan en bats un."
-   ]
-  },
-  {
    "nom": "Una passada d’art",
-   "versio": "0.057",
+   "versio": "0.058",
    "estat": "pendent",
    "resum": "L’art no s’acaba mai: un repàs de tot el que hagin portat aquestes fases i del que quedi per millorar.",
    "inclou": [
@@ -2510,7 +2565,8 @@
      "Les millores del personatge s'han de repensar totes, i algunes s'han de combinar entre elles en una de més poderosa quan arriben a un nivell concret. Exemple teu: orbes al voltant de l'heroi que piquen quan et quedes quiet. Recollit al bloc «Millores del personatge que es combinen», per al pla següent.",
      "24 de desembre: el rebot està força bé, però no et convenç del tot; costa massa buidar les sales i no dona temps de millorar gaire. Vols un mode nou sense rebots, original, amb molts enemics i artefactes que es combinin. El de rebots es queda i al final triaràs. És la fase 41.",
      "24 de desembre: a l’Eixam, els ulls que ataquen amb un raig molesten molt i no n’hi ha d’haver. Tret a la versió 0.043.1; és una norma per a totes les nits del mode.",
-     "25 de desembre: l’Eixam és el mode principal i el de rebots, el secundari. Vols més combinacions d’atacs i que es notin, veure bé què fas i la sensació de premi constant de Megabonk. D’aquí surten les fases 50 a 55."
+     "25 de desembre: l’Eixam és el mode principal i el de rebots, el secundari. Vols més combinacions d’atacs i que es notin, veure bé què fas i la sensació de premi constant de Megabonk. D’aquí surten les fases 50 a 55.",
+     "25 de desembre: «Hi ha un límit de temps, surt algun jefe final i, quan l’acabes, pots estar-te allà farmejant punts, però hi ha un portal que s’obre per anar al següent mapa. Mínim tres mapes i llavors un mapa final contra un sol jefe súper complicat. Que intentes pujar de nivell el més ràpid possible, i això seria el joc.»"
     ]
    },
    {
@@ -2567,7 +2623,8 @@
      "25 de desembre: fase 49 tancada, versió 0.050. En comptes de comparar els dos modes, com que ja has triat, la fase ha posat l’Eixam al davant de tot.",
      "25 de desembre: pla nou de set fases, de la 50 a la 56, amb el que has demanat: primer les reaccions, després que es vegi què fas, i després els premis. Les versions seran més petites i més seguides.",
      "25 de desembre: fase 50 tancada, versió 0.051. Les reaccions feien les nits massa fàcils (se’n guanyaven 98 de cada 100): s’han refet els ritmes perquè la dificultat sigui la d’abans.",
-     "25 de desembre: has demanat el ritme de Megabonk barrejat amb Vampire Survivors: anar de cofre en cofre, amb una ruleta, i nivells a la seva manera. «Cofres i troballes» i «Pujades amb raresa» passen al davant, i «Que es vegi què fas» ve després."
+     "25 de desembre: has demanat el ritme de Megabonk barrejat amb Vampire Survivors: anar de cofre en cofre, amb una ruleta, i nivells a la seva manera. «Cofres i troballes» i «Pujades amb raresa» passen al davant, i «Que es vegi què fas» ve després.",
+     "26 de desembre: fase 51 tancada, versió 0.052. Has demanat que la partida sigui un viatge de tres mapes amb portals i un últim mapa contra un sol cap: passa al davant de tot, en dues fases («El viatge» i «L’últim mapa»). «L’últim eixam i els rècords» desapareix com a fase perquè queda dins del viatge."
     ]
    },
    {

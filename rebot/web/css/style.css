@@ -1232,3 +1232,37 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .boto.canvi .preu { min-width: 0; font-size: calc(var(--u) * 18); }
 .boto.canvi .preu b { font-weight: 400; }
 .vel.altres .carta { transition-delay: calc(var(--i, 0) * 70ms); }
+
+/* La ruleta dels cofres: el cofre, les tires i els paperets són al llenç; a sobre, només els textos */
+.vel.ruleta { overflow: hidden; isolation: isolate; touch-action: none; user-select: none; background: rgba(6, 5, 9, 0.74); }
+.ruleta .llenc { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.eixam-ruleta { gap: 0; }
+.vel.ruleta .cos > * { animation: none; }
+.eixam-ruleta .dalt { height: calc(var(--u) * 142); }
+.eixam-ruleta .dalt .titol { font-size: calc(var(--u) * 30); color: var(--or); animation: entra 0.3s backwards; }
+.eixam-ruleta .tires { position: relative; }
+.eixam-ruleta .tocat { min-height: calc(var(--u) * 118); padding: calc(var(--u) * 20) calc(var(--u) * 6) 0; }
+.eixam-ruleta .que { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 3); text-align: center; animation: entra 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.eixam-ruleta .que .nom { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 30); line-height: 1; color: var(--c); text-shadow: 0 calc(var(--u) * 2) 0 #0b0a0d; }
+.eixam-ruleta .que .rar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 2) calc(var(--u) * 9); font-size: calc(var(--u) * 13.5 * var(--t, 1)); font-weight: 600; color: var(--c); }
+.eixam-ruleta .que .rar b { font-weight: 700; color: var(--text); }
+.eixam-ruleta .que .nova { display: inline-flex; align-items: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 1) calc(var(--u) * 8); border-radius: calc(var(--u) * 9); background: rgba(140, 214, 255, 0.16); color: #bfe9ff; }
+.eixam-ruleta .que .desc { font-size: calc(var(--u) * 15 * var(--t, 1)); line-height: 1.28; color: #e3ddd2; }
+.eixam-ruleta .que .desc b { font-weight: 700; color: #ffe39a; }
+.unes-quantes .que { position: absolute; right: calc(var(--u) * -4); gap: calc(var(--u) * 1); text-align: left; animation-delay: 0.3s; }
+.unes-quantes .que .nom { font-size: calc(var(--u) * 21); }
+.unes-quantes .que .rar { justify-content: flex-start; font-size: calc(var(--u) * 12 * var(--t, 1)); }
+.unes-quantes .que .desc { font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.22; }
+.eixam-ruleta .continua { position: relative; margin: calc(var(--u) * 16) auto 0; padding-bottom: calc(var(--u) * 7); font-size: calc(var(--u) * 14 * var(--t, 1)); color: var(--apagat); opacity: 0; transition: opacity 0.2s ease 0.25s; }
+.eixam-ruleta.feta .continua { opacity: 1; }
+.continua i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2); background: var(--or); transform: scaleX(0); transform-origin: left; }
+/* Les troballes, a les llistes */
+.trob-ic { position: relative; }
+.trob-ic b { position: absolute; right: calc(var(--u) * -3); bottom: calc(var(--u) * -4); font-size: calc(var(--u) * 11); font-weight: 700; line-height: 1; color: #ffe9b0; text-shadow: 0 0 calc(var(--u) * 2) #0b0a0d, 0 0 calc(var(--u) * 2) #0b0a0d, 0 0 calc(var(--u) * 3) #0b0a0d; }
+.reliquies.de-troballes { row-gap: calc(var(--u) * 7); }
+.rotlle h3.seccio span { margin-left: calc(var(--u) * 8); font-family: 'Rebot Text', sans-serif; font-size: calc(var(--u) * 13); color: var(--apagat); }
+.rotlle h3.seccio.de-raresa { color: var(--c); }
+.carta.eix.de-troballa { min-height: calc(var(--u) * 60); padding-block: calc(var(--u) * 8); }
+.carta.de-troballa .nom { color: var(--c); }
+.carta.de-troballa .nom b, .carta.de-troballa .desc b { color: #ffe39a; font-weight: 700; }
+.receptari .carta.eix.de-troballa { min-height: calc(var(--u) * 58); }

@@ -13,7 +13,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 FIN = os.path.join(AQUI, 'sortida', 'fin')
 DESTI = os.path.join(AQUI, '..', 'web', 'assets', 'art', 'marcs.webp')
 TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-marcs.js')
-NOMS = 'ferro esmalt or coure espines trena'.split()
+NOMS = 'ferro esmalt or coure espines trena ametista'.split()
 COSTAT, CANTO, VORA, K = 44, 15, 5, 7  # unitats de la maqueta: el quadrat sencer, cada cantonada i on passa el mig del llistó; i píxels per unitat
 
 

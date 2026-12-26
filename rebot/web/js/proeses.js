@@ -1,8 +1,10 @@
 // proeses.js — les proeses de L'Eixam i el receptari de fusions. Només dades i regles (sense DOM).
 //
 // Una proesa es fa un sol cop i es cobra sola: sis obren un artefacte que fins llavors no surt, i les altres donen un cofre o vidres.
-// Compten el que ja s'havia fet abans que n'hi hagués (els rècords de les nits). El receptari recorda les fusions pròpies descobertes.
+// Compten el que ja s'havia fet abans que n'hi hagués (els rècords de les nits). El receptari recorda les fusions pròpies, les reaccions i
+// les troballes que ja s'han vist.
 import { PROESES, RECEPTES, REACCIONS, ARTEFACTES, NITS, GRAUS } from './eixam-dades.js';
+import { TROBALLES } from './eixam-troballes.js';
 import { addChest } from './cofres.js';
 
 export const IDS = Object.keys(PROESES);
@@ -24,6 +26,7 @@ export function quant(save, id, rec) {
   else if (p.mena === 'alba') n = nits.some((q) => graus.some((g) => rec(q, g).alba > 0)) ? 1 : 0;
   else if (p.mena === 'receptes') n = descobertes(save);
   else if (p.mena === 'reaccions') n = vistes(save);
+  else if (p.mena === 'troballes') n = trobades(save);
   else if (p.mena === 'herois') n = Object.keys(P.herois).length;
   return Math.min(p.n, n);
 }
@@ -31,7 +34,7 @@ export function quant(save, id, rec) {
 export const llista = (save, rec) =>
   IDS.map((id) => ({ id, ...PROESES[id], goal: PROESES[id].n, n: quant(save, id, rec), feta: !!save.proeses.fetes[id] })).sort((a, b) => a.feta - b.feta);
 
-// Apunta el que ha passat en una nit: { won, hero, kills, elits, foses, cops, cadena }
+// Apunta el que ha passat en una nit: { won, hero, kills, elits, foses, cops, cadena, cofres }
 export function apunta(save, r) {
   const P = save.proeses;
   for (const id of IDS) {
@@ -40,6 +43,7 @@ export function apunta(save, r) {
     if (p.mena === 'foses') P.n[id] = Math.max(P.n[id] || 0, r.foses || 0);
     else if (p.mena === 'morts') P.n[id] = Math.max(P.n[id] || 0, r.kills || 0);
     else if (p.mena === 'cadena') P.n[id] = Math.max(P.n[id] || 0, r.cadena || 0);
+    else if (p.mena === 'cofres') P.n[id] = Math.max(P.n[id] || 0, r.cofres || 0);
     else if (p.mena === 'forts') P.n[id] = (P.n[id] || 0) + (r.elits || 0);
     else if (p.mena === 'intacte' && r.won && r.cops <= p.cops) P.n[id] = 1;
     if (!P.n[id]) delete P.n[id];
@@ -87,6 +91,16 @@ export function reacciona(save, id) {
   if (nova) save.vidres += PREMI_REACCIO;
   return nova;
 }
+// El mateix, amb les troballes dels cofres
+export const PREMI_TROBALLA = 1;
+export const trobades = (save) => Object.keys(save.trob).length;
+export function trobada(save, id) {
+  if (!TROBALLES[id]) return false;
+  const nova = !save.trob[id];
+  save.trob[id] = (save.trob[id] || 0) + 1;
+  if (nova) save.vidres += PREMI_TROBALLA;
+  return nova;
+}
 // Si les dues parts d'una recepta poden sortir
 export const possible = (save, id) => RECEPTES[id].from.every((art) => obert(save, art));
 // Marca una recepta perquè les seves dues parts surtin més sovint (o la desmarca, si ja ho era)
@@ -114,6 +128,10 @@ export function normalizeFeats(s, raw, HEROES) {
   for (const id in REACCIONS) {
     const n = num(raw.reaccions && raw.reaccions[id]);
     if (n) s.reaccions[id] = n;
+  }
+  for (const id in TROBALLES) {
+    const n = num(raw.trob && raw.trob[id]);
+    if (n) s.trob[id] = n;
   }
   s.crida = RECEPTES[raw.crida] && possible(s, raw.crida) ? raw.crida : null;
 }

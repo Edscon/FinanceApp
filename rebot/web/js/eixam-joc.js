@@ -5,7 +5,10 @@ import { COSES, LLOCS } from './eixam-camp.js';
 import { ARTEFACTES, RECEPTES, FOES, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, tretDiu } from './eixam-dades.js';
 import { mida, pinta } from './eixam-dibuix.js';
 import * as FE from './eixam-efectes.js';
+import * as OR from './eixam-or.js';
 import * as PANELL from './eixam-panells.js';
+import { ruleta, CARTES, FI } from './eixam-ruleta.js';
+import { TROBALLES, TROB_IDS, iconaDe, raresaDe, una, xifra, preu } from './eixam-troballes.js';
 import * as FX from './fx.js';
 import * as UI from './ui.js';
 import * as A from './audio.js';
@@ -59,10 +62,14 @@ export function inicia(o) {
     forts: [],
     lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
     ...FE.nou(), // les reaccions que s'estan veient i la cadena
+    ...OR.nou(), // l'or, els cofres i les troballes
+    girs: 0, // ruletes que s'han vist aquesta nit: les primeres són més llargues
   };
   mida(E);
   s.view = [E.w, E.h];
   if (o.prova) prova(o.prova);
+  E.or.veu = s.gold;
+  E.girs = s.tro.total;
   UI.pauseButton(true, pausa);
   A.music(NITS[s.nit].musica);
   if (o.nit) {
@@ -106,7 +113,7 @@ export function remida() {
   E.s.view = [E.w, E.h];
 }
 
-// Proves: ?mode=eixam&nit=panta&fanals=3&temps=200&morts=400&arts=orbes:3,tall:2&fusio=fil&cap=si&nivell=5&lloc=canyar
+// Proves: ?mode=eixam&nit=panta&fanals=3&temps=200&morts=400&arts=orbes:3,tall:2&fusio=fil&cap=si&nivell=5&lloc=canyar&troballes=llima:3,petard&cofre=si&or=80
 function prova(q) {
   const { s } = E;
   if (q.get('arts')) {
@@ -118,6 +125,11 @@ function prova(q) {
     }
   }
   for (const id of (q.get('fusio') || '').split(',')) if (RECEPTES[id]) s.slots.push(X.fusio(id));
+  for (const a of (q.get('troballes') || '').split(',')) {
+    const [id, n] = a.split(':');
+    if (id === 'totes') for (const k of TROB_IDS) X.troba(s, k);
+    if (TROBALLES[id]) for (let i = 0; i < (+n || 1); i++) X.troba(s, id);
+  }
   X.refresca(s);
   if (q.get('temps')) s.t = +q.get('temps');
   if (q.get('fanals')) X.avanca(s, Math.min(FANALS, +q.get('fanals')));
@@ -128,6 +140,12 @@ function prova(q) {
   if (LLOCS[s.nit].barris[q.get('lloc')]) X.porta(s, q.get('lloc')), (E.cam.x = s.hero.x), (E.cam.y = s.hero.y);
   // «fet=lluna» fa que passi ara mateix; «fet=no», que aquesta nit no passi res
   if (q.get('or')) s.gold = +q.get('or');
+  // «cofre=si» en posa un del camp a tocar; «cofre=6», també, i com si ja se n'haguessin pagat sis
+  if (q.get('cofre')) {
+    s.tro.oberts = +q.get('cofre') || 0;
+    s.tro.fix.push({ id: 'prova', x: s.hero.x + 44, y: s.hero.y + 6 });
+    s.cofres.push({ id: 'prova', x: s.hero.x + 44, y: s.hero.y + 6, obert: false });
+  }
   // «mercat=si» el fa venir ara mateix; «mercat=2», com si fos el segon cop; «mercat=no», que no vingui
   const m = q.get('mercat');
   if (m === 'no') s.mercat.n = 9;
@@ -142,7 +160,7 @@ function acaba(won, quit = false) {
   const { s, save, o } = E;
   UI.pauseButton(false);
   if (o.guarda) o.guarda(null);
-  const got = META.bankSwarm(save, { nit: s.nit, grau: s.grau, won, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: s.elits, foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, cops: s.hurtN, hero: s.hero.type, compres: s.mercat.compres, level: s.level });
+  const got = META.bankSwarm(save, { nit: s.nit, grau: s.grau, won, t: s.t, kills: s.kills, lit: s.lit, gold: s.gold, elits: s.elits, foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, cops: s.hurtN, hero: s.hero.type, compres: s.mercat.compres, cofres: s.tro.vistos, level: s.level });
   o.store();
   const surt = (again) => {
     tanca();
@@ -155,8 +173,9 @@ function acaba(won, quit = false) {
     note: got.obre ? T('Nit nova: {name}. I aquí, un grau nou: {grau}.', { name: tr(NITS[got.obre].name), grau: tr(GRAUS[got.puja].name) }) : got.puja ? T('S’ha obert un grau nou: {name}', { name: tr(GRAUS[got.puja].name) }) : got.record ? 'Rècord nou!' : null,
     hero: s.hero.type,
     path: null,
-    stats: [[rellotge(s.t), 'temps'], [s.kills, 'enemics'], [s.re.total, 'reaccions'], [`×${s.re.cadena.max}`, 'cadena']],
+    stats: [[rellotge(s.t), 'temps'], [s.kills, 'enemics'], [`×${s.re.cadena.max}`, 'cadena'], [s.tro.vistos, 'cofres']],
     relics: s.slots.flatMap((a) => a.ids),
+    trob: s.tro.ordre.map((k) => [iconaDe(k), s.tro.n[k]]),
     loot: got,
     feats: got.proeses,
     mastery: null,
@@ -184,9 +203,10 @@ export function pausa() {
     opts: E.save.opts,
     note: [put(`${h.name}, ${nomNit(E.s)}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
     relics: E.s.slots.flatMap((a) => a.ids),
-    relicsName: 'Artefactes',
-    onRelics: () => PANELL.llista({ slots: E.s.slots, onClose: () => { E.pausat = false; pausa(); } }),
-    llibre: [PROESA.descobertes(E.save) + PROESA.vistes(E.save), Object.keys(RECEPTES).length + Object.keys(REACCIONS).length],
+    relicsName: E.s.tro.total ? 'Artefactes i troballes' : 'Artefactes',
+    trob: E.s.tro.ordre.map((k) => [iconaDe(k), E.s.tro.n[k]]),
+    onRelics: () => PANELL.llista({ slots: E.s.slots, tro: E.s.tro, onClose: () => { E.pausat = false; pausa(); } }),
+    llibre: [PROESA.descobertes(E.save) + PROESA.vistes(E.save) + PROESA.trobades(E.save), Object.keys(RECEPTES).length + Object.keys(REACCIONS).length + TROB_IDS.length],
     onLlibre: () => PANELL.receptari({ save: E.save, onMarca: () => { E.s.crida = E.save.crida; E.o.store(); }, onClose: () => { E.pausat = false; pausa(); } }),
     onOpts: E.o.onOpts,
     onClose: torna,
@@ -276,6 +296,7 @@ const ESCLAT = {
   oliba: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], cacera: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], gel: ['#a9e4ff', 'glac', 0, '#cfefff'],
   metxa: ['#8fe9ff', 'flama', 0.3, '#1c2f3d'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
   bola: ['#ff8a3a', 'boom', 1, '#3b2a26'], calamarsa: ['#a9e4ff', 'glac', 0.15, '#cfefff'], // les reaccions que cauen o que roden
+  petard: ['#ff8a3a', 'petard', 0.35, null], esquella: ['#ffe9b0', 'soft', 0.5, null], // les troballes que esclaten
 };
 // El que es diu quan ve cada enemic fort: el nom, el seu truc (a partir de la segona vegada), el so i com es diu quan en venen uns quants
 const FORTS = {
@@ -324,6 +345,20 @@ function passa(ev) {
         A.buzz([20, 30, 40]);
       }
       break;
+    // ----- L'or, els cofres del camp i les troballes -----
+    case 'tro':
+      OR.senyal(E, ev);
+      break;
+    case 'falta':
+      FX.num(fx, ev.x, ev.y - 44, T(ev.n === 1 ? 'Falta 1 moneda' : 'Falten {n} monedes', { n: ev.n }), '#ffb0a0', 9);
+      A.play('deny', undefined, 0.3);
+      break;
+    case 'cofre':
+      FX.sparks(fx, ev.x, ev.y - 10, 16, PAL.gold, 130);
+      FX.dust(fx, ev.x, ev.y, 5, '#8a7763', 50);
+      anell(ev.x, ev.y - 6, 6, 40, PAL.gold, 0.45, 2.4, true);
+      A.buzz(16);
+      break;
     case 'cadena_fi':
       E.cadena.n = ev.n;
       E.cadena.fi = 1;
@@ -332,6 +367,7 @@ function passa(ev) {
       const d = FOES[ev.type];
       E.ratxa = Math.min(24, E.ratxa + 1);
       E.ratxaT = 1.2;
+      if (!d.manso) OR.moneda(E, ev.x, ev.y, ev.elit || ev.boss ? 7 : 1);
       if (fx.ghosts.length < 26 && !d.esclat) FX.ghost(fx, d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: 0.92 * (d.scale || 1) }); // la bomba no se'n va: peta
       if (fx.parts.length < 220) FX.splat(fx, ev.x, ev.y - 5, ev.elit || ev.boss ? 26 : 5, ev.elit ? 120 : 62);
       A.play('kill', { big: ev.elit || ev.boss, n: Math.floor(E.ratxa / 3) }, 0.065);
@@ -754,7 +790,10 @@ function passa(ev) {
       break;
     case 'recull':
       A.play(ev.k === 'cor' ? 'heal' : ev.k === 'iman' ? 'xucla' : ev.k === 'cofre' ? 'relic' : 'coin');
-      if (ev.k === 'moneda') FX.num(fx, ev.x, ev.y - 14, '+5', PAL.gold, 8);
+      if (ev.k === 'moneda') {
+        FX.num(fx, ev.x, ev.y - 14, `+${ev.n}`, PAL.gold, 8);
+        OR.moneda(E, ev.x, ev.y, 3);
+      }
       else if (ev.k === 'iman') anell(ev.x, ev.y, 100, 8, PAL.spirit, 0.45, 2, true);
       break;
     case 'gerra':
@@ -918,22 +957,75 @@ function reaccio(ev) {
 }
 
 const ROMA = ['', 'I', 'II', 'III'];
-const pujats = (got) => got.map((o) => (o.id === 'or' ? tr('monedes') : `${tr(ARTEFACTES[o.id].name)} ${ROMA[o.lvl]}`)).join(' · ');
+const nomDe = (o) => (o.k === 'tro' ? tr(TROBALLES[o.id].name) : `${tr(ARTEFACTES[o.id].name)} ${ROMA[o.lvl]}`);
+const pujats = (got) => got.map(nomDe).join(' · ');
+const dibuixDe = (o) => (o.k === 'tro' ? iconaDe(o.id) : o.id);
+
+// ---------- Els cofres ----------
+
+const MARC_RAR = ['ferro', 'esmalt', 'ametista', 'or']; // el marc de les troballes, segons la raresa
+const MARC_NIV = ['ferro', 'ferro', 'esmalt', 'or']; // i el dels artefactes, segons el nivell
+const cartaTro = (id) => ({ icon: iconaDe(id), marc: MARC_RAR[TROBALLES[id].rar], color: raresaDe(id).color });
+const cartaArt = (id, lvl) => ({ icon: id, marc: MARC_NIV[lvl], color: ARTEFACTES[id].mena ? MENES[ARTEFACTES[id].mena].color : '#cfc8b8' });
+// Una tira de la ruleta: les cartes que passen i, al seu lloc, el que ha tocat. L: els artefactes que podien pujar, [id, nivell]
+function tira(o, L) {
+  const { s, save } = E;
+  const passen = o.k === 'tro' ? () => cartaTro(una(s, RND)) : () => cartaArt(...L[Math.floor(RND() * L.length)]);
+  const cartes = Array.from({ length: CARTES }, passen);
+  let premi;
+  if (o.k === 'tro') {
+    const d = TROBALLES[o.id];
+    const nova = PROESA.trobada(save, o.id);
+    if (nova) E.desar = true;
+    premi = { ...cartaTro(o.id), rar: d.rar, nom: d.name, sota: raresaDe(o.id).name, desc: d.desc, n: o.n, abans: o.n > 1 ? num(xifra(o.id, o.n - 1)) : null, ara: num(xifra(o.id, o.n)), vidres: nova ? PROESA.PREMI_TROBALLA : 0 };
+  } else premi = { ...cartaArt(o.id, o.lvl), rar: o.lvl > 2 ? 2 : 1, nom: put(nomDe(o)), sota: T('Puja a nivell {n}', { n: ROMA[o.lvl] }), desc: PANELL.descDe(o.id, o.lvl), n: 1 };
+  cartes[FI] = premi;
+  return { cartes, premi };
+}
+// Ensenya el que ha sortit d'un cofre, que ja està donat. fusta: és un dels del camp. titol: el que hi va a sobre, si no és un cofre qualsevol.
+// Qui juga sol (E.auto) només en veu l'avís.
+export function ensenya(got, L, fusta, titol = '') {
+  const { s } = E;
+  if (E.auto) {
+    for (const o of got) if (o.k !== 'tro') E.pops[o.id] = 1;
+    return avisa({ text: titol || 'Cofre', sub: pujats(got), icones: got.map(dibuixDe), color: PAL.gold, dur: 1.2 });
+  }
+  const tires = got.map((o) => tira(o, L));
+  E.girs++;
+  E.tecles.clear();
+  ruleta({
+    or: !fusta, tires,
+    titol: titol || (got.length > 2 ? 'Tres de cop!' : got.length > 1 ? (fusta ? 'Doble fons!' : 'Dos de cop!') : ''),
+    ritme: (E.girs < 4 ? 1 : E.girs < 12 ? 0.8 : 0.62) * (fusta ? 1 : 0.86),
+    segueix: () => !!(E && E.joy),
+    onFi: (e) => {
+      E.arrenca = 0;
+      s.hero.inv = Math.max(s.hero.inv, 0.7);
+      const { cv, u } = E.v;
+      got.forEach((o, i) => (o.k === 'tro' ? OR.vola(E, o.id, cv.width / 2, cv.height * 0.46 + (i - (got.length - 1) / 2) * 70 * u, i) : (E.pops[o.id] = 1)));
+      // El toc que l'ha tancada és el dit que torna a guiar l'heroi, si no queda res més per triar
+      if (e && !s.pending && !s.fondre && !s.chests && !s.tro.cua) dit({ type: 'pointerdown', pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, preventDefault() {} }, cv.getBoundingClientRect());
+    },
+  });
+}
+// Els artefactes que ara mateix podrien pujar, amb el nivell que tindrien
+const pujables = (s) => s.slots.filter((a) => !X.isMax(a) && !a.own && a.ids.length === 1).map((a) => [a.ids[0], a.lvl + 1]);
 
 // Els panells: la tria de cada nivell, el que surt dels cofres i les fusions dels fanals
 function panells() {
   const { s } = E;
   if (UI.isOpen() || E.pausat || E.fet || s.phase === 'mort' || s.phase === 'fi') return;
-  while (s.chests > 0) {
+  // Els cofres: primer els del camp, que s'acaben d'obrir, i després els que han deixat els altres
+  if (s.tro.cua > 0) return void ensenya(X.obreCofre(s), [], true);
+  if (s.chests > 0) {
     s.chests--;
-    const got = X.openChest(s, 1);
-    for (const o of got) E.pops[o.id] = 1;
-    avisa({ text: 'Cofre', sub: pujats(got), icones: got.map((o) => (o.id === 'or' ? 'coin' : o.id)), color: PAL.gold, dur: 1.9 });
+    const L = pujables(s);
+    return void ensenya(X.openChest(s), L, false);
   }
   if (s.forge) {
+    const L0 = pujables(s);
     const r = X.claim(s);
-    const premi = r.k === 'cofre' ? { icones: r.got.map((o) => (o.id === 'or' ? 'coin' : o.id)), text: pujats(r.got) } : r.k === 'font' ? { icones: ['font'], text: r.n ? tr('La font t’ha curat') : T('Ja tens tota la vida: +{n} monedes', { n: r.or }) } : { icones: ['bossa'], text: T('+{n} monedes', { n: r.n }) };
-    for (const o of r.got || []) E.pops[o.id] = 1;
+    const premi = r.k === 'cofre' ? { icones: r.got.map(dibuixDe), text: pujats(r.got) } : r.k === 'font' ? { icones: ['font'], text: r.n ? tr('La font t’ha curat') : T('Ja tens tota la vida: +{n} monedes', { n: r.or }) } : { icones: ['bossa'], text: T('+{n} monedes', { n: r.n }) };
     const L = X.fusions(s);
     s.fondre = L.length > 0;
     E.premi = premi;
@@ -944,6 +1036,8 @@ function panells() {
     if (!s.fondre) avisa({ text: T('Fanal {n} de {total}', { n: s.lit, total: FANALS }), sub: premi.text, icones: premi.icones, color: '#ffcf8a', dur: 2.2 });
     if (s.lit >= FANALS) avisa({ text: NITS[s.nit].ve, dur: 1.8, color: '#ffb48a', segueix: true });
     guarda();
+    if (r.k === 'cofre' && !E.auto) return void ensenya(r.got, L0, false, T('Fanal {n} de {total}', { n: s.lit, total: FANALS }));
+    for (const o of r.got || []) E.pops[o.id] = 1;
   }
   if (s.fondre) {
     const surt = () => {
@@ -1000,7 +1094,7 @@ function pista() {
   const { s } = E;
   E.assenyalat = 0;
   if (s.phase !== 'joc' || s.boss) return '';
-  const p = E.save.stats.nits > 1 ? '' : primeres();
+  const p = (E.save.stats.nits > 1 ? '' : primeres()) || primerCofre();
   if (p) return p;
   const q = pistaEnemic();
   if (q) E.assenyalat = E.enemic.id;
@@ -1025,6 +1119,18 @@ function pistaEnemic() {
   // Si aquell ja no hi és, n'assenyala un altre de la mateixa mena
   if (!s.foes.some((f) => f.id === q.id && !f.dead)) q.id = (s.foes.find((f) => f.type === q.type && dins(f, 0)) || { id: 0 }).id;
   return FOES[q.type].pista;
+}
+
+// El primer cofre del camp: què s'ha de fer quan ja hi ha prou or. Surt fins que se n'ha obert un
+function primerCofre() {
+  const { s } = E;
+  const P = E.save.pistes;
+  if (P.cofre) return '';
+  if (s.tro.vistos) {
+    P.cofre = 1;
+    E.desar = true;
+  }
+  return s.gold >= preu(s) ? 'Ja tens prou or:\nvés fins a un cofre i s’obrirà' : '';
 }
 
 // Les primeres nits, quatre indicacions a mesura que calen
@@ -1052,6 +1158,7 @@ function anima(dt) {
   E.cam.y += (h.y - 8 + h.vy * 0.14 - E.cam.y) * k;
   FX.update(fx, dt);
   FE.avanca(E, dt);
+  OR.avanca(E, dt);
   E.xp += (s.xp / s.need - E.xp) * Math.min(1, 12 * dt);
   if (E.nivellT > 0 && !UI.isOpen()) E.nivellT = Math.max(0, E.nivellT - dt * 2);
   E.malT = Math.max(0, E.malT - dt);

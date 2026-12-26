@@ -67,7 +67,7 @@ function taca(ctx, x, y, r, llavor, color, a, { n = 11, gotes = 6, tinta = 0.7, 
 }
 
 // Una estrella de puntes desiguals: l'esclat d'un còmic
-function estrella(ctx, x, y, r, n, llavor, color, a, { dins = 0.46, tinta = 0.85, gir = 0, vora = 1.1 } = {}) {
+export function estrella(ctx, x, y, r, n, llavor, color, a, { dins = 0.46, tinta = 0.85, gir = 0, vora = 1.1 } = {}) {
   if (a <= 0.01 || r < 0.5) return;
   ctx.beginPath();
   for (let i = 0; i < n * 2; i++) {
@@ -111,7 +111,7 @@ export function estelGlac(E, x, y, r, llavor) {
 }
 
 // Una bafarada de fum o de vapor: uns quants cercles amb la vora de tinta i la llum a dalt
-function bafarada(ctx, x, y, r, a, clar = '#e9edf2', fosc = '#8d97a6') {
+export function bafarada(ctx, x, y, r, a, clar = '#e9edf2', fosc = '#8d97a6') {
   if (a <= 0.02 || r < 0.6) return;
   const k = `baf|${clar}|${fosc}`;
   let cv = fulls.get(k);

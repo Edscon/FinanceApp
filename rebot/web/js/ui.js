@@ -109,6 +109,14 @@ export function iconEl(name, size) {
   return cv;
 }
 
+// Les troballes de l'Eixam, [icona, quantes], amb el número a sobre quan n'hi ha més d'una
+export const trobEl = (L, size = 22) => L.map(([ic, n]) => {
+  const e = el('span', 'trob-ic');
+  e.append(iconEl(ic, size));
+  if (n > 1) e.append(el('b', null, String(n)));
+  return e;
+});
+
 export function button(text, onClick, cls = '') {
   const b = el('button', `boto ${cls}`);
   b.type = 'button';
@@ -1410,8 +1418,9 @@ export function settings(o) {
     const icons = el('div', 'reliquies');
     // Totes, si hi caben en tres fileres
     for (const id of o.relics.slice(-30)) icons.append(iconEl(id, o.relics.length > 10 ? 22 : 24));
+    if (o.trob) icons.append(...trobEl(o.trob));
     const cap = el('div', 'fila');
-    cap.append(el('span', null, o.relicsName || 'Relíquies'), el('b', null, String(o.relics.length)));
+    cap.append(el('span', null, o.relicsName || 'Relíquies'), el('b', null, String(o.relics.length + (o.trob || []).reduce((n, t) => n + t[1], 0))));
     rel.append(cap, icons);
     rel.addEventListener('click', () => {
       A.play('tap');
@@ -1488,7 +1497,7 @@ export function settings(o) {
 // `path` = { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }; `stats` = [[xifra, etiqueta]]
 // loot: { vidres, chests: [ids] } — els vidres i els cofres que s'han guanyat
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
-export function ending({ won, title, sub, note, hero, path, stats, relics, loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
+export function ending({ won, title, sub, note, hero, path, stats, relics, trob = [], loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
   if (hero) {
     const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
@@ -1534,6 +1543,11 @@ export function ending({ won, title, sub, note, hero, path, stats, relics, loot,
     const rr = el('div', 'reliquies');
     for (const id of relics) rr.append(iconEl(id, 26));
     box.append(rr);
+    if (trob.length) {
+      const tb = el('div', 'reliquies de-troballes');
+      tb.append(...trobEl(trob));
+      box.append(tb);
+    }
   }
   if (mst && mst.rows.length) {
     // Reptes de l'heroi que han avançat en aquesta partida

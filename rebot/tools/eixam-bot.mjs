@@ -4,6 +4,7 @@ import * as X from '../web/js/eixam.js';
 import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT } from '../web/js/eixam-dades.js';
 import { vora } from '../web/js/eixam-camp.js';
 import { menesDe } from '../web/js/eixam-reaccions.js';
+import { preu, grapat } from '../web/js/eixam-troballes.js';
 
 const hyp = (x, y) => Math.sqrt(x * x + y * y); // com a eixam.js: molt més ràpid que Math.hypot
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -55,7 +56,7 @@ export function think(b) {
     return (b.inp = { x: 0, y: 0 });
   }
   // A la claror del fanal, si hi ha poca gent, espera que vinguin
-  if (atLamp && risk < 0.5 && !close && !s.gems.some((m) => hyp(m.x - h.x, m.y - h.y) < 80)) return (b.inp = { x: 0, y: 0 });
+  if (atLamp && !cofreDe(s, lamp) && risk < 0.5 && !close && !s.gems.some((m) => hyp(m.x - h.x, m.y - h.y) < 80)) return (b.inp = { x: 0, y: 0 });
 
   const [wx, wy] = wish(s, lamp);
   let best = null;
@@ -79,8 +80,22 @@ export function think(b) {
 // El mercader, si val la pena anar-hi: encara no s'hi ha parlat i hi ha monedes per a la cosa més barata
 const ganes = (s) => {
   const m = s.mercat && s.mercat.ara;
-  return m && m.fora && !m.gen && m.t > 1 && s.gold >= 14 && s.hero.hp > 1 ? m : null;
+  return m && m.fora && !m.gen && m.t > 1 && s.gold >= preu(s) * MERCAT.coses.aigua.preu && s.hero.hp > 1 ? m : null;
 };
+// El cofre del camp més proper que es pot pagar: és el que assenyala la fletxa. Si té un fanal a mig encendre a prop, primer l'acaba.
+const COFRES = !globalThis.process?.env?.SENSE_COFRES; // per comparar: el mateix jugador sense obrir-ne cap
+function cofreDe(s, lamp) {
+  if (!COFRES || s.phase !== 'joc' || s.boss || s.gold < preu(s)) return null;
+  const h = s.hero;
+  if (lamp && lamp.fill > lamp.need * 0.72 && hyp(lamp.x - h.x, lamp.y - h.y) < X.R.lampR * 1.5) return null;
+  let c = null;
+  let top = 420;
+  for (const o of s.cofres) {
+    const d = hyp(o.x - h.x, o.y - h.y);
+    if (!o.obert && d < top) [c, top] = [o, d];
+  }
+  return c;
+}
 // El que hi compra: el segon alè si hi arriba, vida si li'n falta, i després pujar el que porta o quedar-se el que hi lliga
 export function mercadeja(s) {
   const m = s.mercat.ara;
@@ -93,7 +108,7 @@ export function mercadeja(s) {
   const o = de('nou');
   if (o && !o.venut && PARELLA[o.id] && mine.has(PARELLA[o.id].amb)) {
     // Si no hi cap, es ven un artefacte que no lligui amb res del que porta
-    if (s.slots.length >= X.SLOTS && s.gold + 8 >= o.preu) {
+    if (s.slots.length >= X.SLOTS && s.gold + grapat(s, MERCAT.venda[1]) >= o.preu) {
       const sobra = s.slots.filter((a) => X.valor(s, a) && a.lvl < 3 && !(PARELLA[a.ids[0]] && mine.has(PARELLA[a.ids[0]].amb))).sort((a, b) => a.lvl - b.lvl)[0];
       if (sobra) X.ven(s, sobra);
     }
@@ -250,6 +265,8 @@ function wish(s, lamp) {
   };
   const mercat = ganes(s);
   if (mercat) cap(mercat.x, mercat.y, 6);
+  const cofre = !mercat && cofreDe(s, lamp);
+  if (cofre) cap(cofre.x, cofre.y, 7);
   const caigut = s.picks.find((p) => p.fet);
   if (caigut && h.hp > 2) cap(caigut.x, caigut.y, 6);
   let riu = null;
@@ -282,7 +299,7 @@ function wish(s, lamp) {
     vx += (w * (c.x - h.x)) / d;
     vy += (w * (c.y - h.y)) / d;
   }
-  if (lamp) {
+  if (lamp && !cofre) {
     // De lluny hi va de dret; a dins del cercle, s'hi mou com vol sense sortir-ne
     const d = hyp(lamp.x - h.x, lamp.y - h.y) || 1;
     const w = d > X.R.lampR * 0.7 ? Math.min(9, 2.6 + (d - X.R.lampR * 0.7) / 45) : 2.6 * (d / X.R.lampR) ** 2;
@@ -327,7 +344,8 @@ triaArtefacte.mercat = mercadeja;
 export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1500, onStep, onEvent } = {}) {
   const s = X.create(opts);
   const b = createBot(s, { reflexos, calma });
-  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, fets: [], compres: [] };
+  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, fets: [], compres: [], cofres: [], tro: [] };
+  const apunta = (o) => (o.k === 'tro' ? log.tro.push([s.t, o.id, o.n]) : log.ups.push([s.t, o.id, o.lvl]));
   if (opts.fets === false) s.fets.espera = 1e9; // una nit sense res a mitja nit, per comparar
   if (opts.mercat === false) s.mercat.n = 9; // i una sense mercader
   while (s.phase !== 'mort' && s.phase !== 'fi' && s.t < max) {
@@ -340,6 +358,7 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1
         const f = log.fets[log.fets.length - 1];
         if (f && f.fi == null) f.cops++;
       } else if (e.t === 'cap') log.boss = s.t;
+      else if (e.t === 'cofre') log.cofres.push([s.t, e.preu]);
       else if (e.t === 'compra' || e.t === 'venda') log.compres.push([s.t, e.t === 'venda' ? 'ven' : e.k, e.id]);
       else if (e.t === 'fet') log.fets.push({ id: e.id, t: s.t, cops: 0 });
       else if (e.t === 'fet_fi') Object.assign(log.fets[log.fets.length - 1] || {}, { fi: s.t, be: e.be });
@@ -356,11 +375,12 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, max = 1
     }
     while (s.chests > 0) {
       s.chests--;
-      for (const o of X.openChest(s, 1)) log.ups.push([s.t, o.id, o.lvl]);
+      for (const o of X.openChest(s)) apunta(o);
     }
+    while (s.tro.cua > 0) for (const o of X.obreCofre(s)) apunta(o);
     if (s.forge) {
       const c = X.claim(s);
-      for (const o of c.got || []) log.ups.push([s.t, o.id, o.lvl]);
+      for (const o of c.got || []) apunta(o);
       for (let F = X.fusions(s); F.length && (F[0].own || s.slots.length >= X.SLOTS); F = X.fusions(s)) {
         X.fuse(s, F[0]);
         log.fus.push([s.t, F[0].own || F[0].ids.join('+')]);

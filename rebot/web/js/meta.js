@@ -14,12 +14,12 @@ export const UPGRADES = [
   { id: 'vida', name: 'Vitalitat', desc: '+1 cor màxim.', sub: 'També a l’Eixam.', cost: [70, 180] },
   { id: 'forca', name: 'Força', desc: '+1 d’atac.', sub: 'A l’Eixam, els artefactes fan un 6 % més de mal.', cost: [25, 60, 120, 200] },
   { id: 'estalvis', name: 'Estalvis', desc: 'Comences amb 10 monedes més.', sub: 'També a l’Eixam.', cost: [20, 50, 100] },
-  { id: 'sort', name: 'Sort', desc: 'Surten més relíquies rares.', sub: 'A l’Eixam, surten més artefactes que fan fusió amb els teus.', cost: [40, 100, 180] },
+  { id: 'sort', name: 'Sort', desc: 'Surten més relíquies rares.', sub: 'A l’Eixam, surten més artefactes que fan fusió amb els teus i troballes més bones.', cost: [40, 100, 180] },
   { id: 'ull', name: 'Bon ull', desc: 'Punteria més llarga.', cost: [35, 100] },
   { id: 'repos', name: 'Repòs', desc: 'Els caps finals curen 1 cor més.', cost: [50, 120] },
   { id: 'collita', name: 'Collita', desc: '+15 % d’espurnes a cada partida.', sub: 'També a l’Eixam.', cost: [60, 130, 220] },
   { id: 'ale', name: 'Segon alè', desc: 'Revius un cop per partida.', sub: 'També a l’Eixam.', cost: [220] },
-  { id: 'regateig', name: 'Regateig', desc: 'La botiga és un 10 % més barata.', sub: 'A l’Eixam, canviar els tres artefactes costa menys.', cost: [70, 150] },
+  { id: 'regateig', name: 'Regateig', desc: 'La botiga és un 10 % més barata.', sub: 'A l’Eixam, els cofres del camp i canviar de targetes costen menys.', cost: [70, 150] },
   { id: 'butxaca', name: 'Butxaca', desc: 'Comences amb una relíquia comuna.', sub: 'A l’Eixam, comences amb un talismà.', cost: [160] },
 ];
 export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
@@ -34,9 +34,9 @@ export function newSave() {
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vist l'alba; noves: per ensenyar);
-  // receptes: fusions descobertes i quantes vegades s'ha fet cada una; reaccions: el mateix, amb les de les menes; crida: la recepta marcada (vegeu proeses.js)
+  // receptes: fusions descobertes i quantes vegades s'ha fet cada una; reaccions i trob: el mateix, amb les de les menes i amb les troballes dels cofres; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, nit: 'cementiri', grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, reaccions: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, nit: 'cementiri', grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, reaccions: {}, trob: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -108,6 +108,7 @@ export function normalize(raw) {
   s.nit = setNight(s, raw.nit) ? raw.nit : 'cementiri';
   s.grau = setGrade(s, raw.grau) ? raw.grau : 0;
   for (const id in raw.pistes || {}) if (FOES[id] && FOES[id].pista && raw.pistes[id]) s.pistes[id] = 1; // enemics de l'Eixam dels quals ja s'ha ensenyat la pista
+  if (raw.pistes && raw.pistes.cofre) s.pistes.cofre = 1; // i la dels cofres del camp
   s.pouAvall = !!raw.pouAvall;
   if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'vidres' };
   for (const d of DUNGEONS) {
@@ -328,12 +329,13 @@ export function settleFeats(save) {
 }
 
 export function bankSwarm(save, n) {
+  n = { cofres: 0, ...n };
   const st = save.stats;
   const nit = NITS[n.nit] ? n.nit : 'cementiri';
   const grau = Number.isInteger(n.grau) && GRAUS[n.grau] ? n.grau : 0;
   const abans = nightRec(save, nit, grau);
   const guanyats = nightWon(save, nit);
-  const sparks = Math.round((n.lit * 5 + n.gold / 6 + (n.won ? 25 : 0)) * NITS[nit].paga * (1 + GRAUS[grau].premi) * (1 + metaOf(save).harvest));
+  const sparks = Math.round((n.lit * 5 + n.cofres * 2.5 + (n.won ? 25 : 0)) * NITS[nit].paga * (1 + GRAUS[grau].premi) * (1 + metaOf(save).harvest));
   const vidres = Math.round((n.elits + (n.won ? 8 : 0)) * (1 + GRAUS[grau].premi));
   const chests = Array(Math.floor(n.lit / 3)).fill('fusta');
   if (n.won) chests.push(abans.alba ? 'ferro' : 'or');
@@ -341,7 +343,7 @@ export function bankSwarm(save, n) {
   save.sparks += sparks;
   save.vidres += vidres;
   for (const id of chests) COFRES.addChest(save, id);
-  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level });
+  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.won ? 1 : 0, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres });
   const fanals = Math.max(abans.fanals, n.lit);
   const alba = n.won ? Math.min(abans.alba || Infinity, Math.max(1, Math.floor(n.t))) : abans.alba;
   if (fanals || alba) {

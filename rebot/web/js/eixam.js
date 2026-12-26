@@ -8,6 +8,7 @@
 // la Farga i el Forjador.
 import { ARTEFACTES, RECEPTES, PARELLA, recepta, JUNTS, INICI, TRETS, TRET_NIVELL, FOES, NITS, RETIRATS, FANALS, LLUM, MAX_GRAU, grauDe, vidaGrau, REACCIONS, FETS, FET_RITME, MERCAT, RITME } from './eixam-dades.js';
 import { nova as novesReaccions, reaccions, menaDe, menesDe } from './eixam-reaccions.js';
+import { nova as novesTroballes, troballes, suma, una, delSolar, preu, grapat, COFRE, TROBALLES } from './eixam-troballes.js';
 import { COSES, SOLAR, barri, solar, solarDe, vora, amaga, espai, hash } from './eixam-camp.js';
 
 export const DT = 1 / 60;
@@ -30,6 +31,7 @@ export const R = {
   teles: 7, // teranyines que hi pot haver alhora
 };
 const LV = [1, 1.5, 2.1]; // el que pica en tocar un artefacte, segons el nivell
+const CANVI = [0.6, 0.4]; // el que costa canviar les targetes i el que puja cada vegada, en cofres (vegeu `grapat`)
 const FUSED = 3.4;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -81,6 +83,7 @@ export function create({ seed = 1, nit = 'cementiri', grau = 0, hero = 'fanaler'
     fets: { espera: FET_RITME.primer[0] + hash(seed, 913, 0) * FET_RITME.primer[1], baralla: [], ara: null, darrer: null, n: 0 },
     mercat: { n: 0, ara: null, compres: 0 }, // el mercader: quants cops ha passat, on és ara i què se li ha comprat (vegeu `mercader`)
     re: novesReaccions(), // les marques i les reaccions entre menes (vegeu eixam-reaccions.js)
+    tro: novesTroballes(), cofres: [], // les troballes que es porten i els cofres del camp que hi ha a prop (vegeu eixam-troballes.js)
     boss: null, ids: 1, events: [],
     head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160),
   };
@@ -90,6 +93,7 @@ export function create({ seed = 1, nit = 'cementiri', grau = 0, hero = 'fanaler'
   for (let i = 0; i < gift && talismans.length; i++) s.slots.push(slot(talismans.splice(Math.floor(hash(seed, 917, i) * talismans.length), 1)));
   stats(s);
   lampAt(s, 118, -Math.PI / 2 + (s.rnd() - 0.5) * 1.2, 'cofre');
+  primerCofre(s);
   entorn(s, true);
   if (calma > 0) return s;
   // Ja n'hi ha uns quants a la vora, perquè la nit comenci de seguida
@@ -110,7 +114,8 @@ export const obert = (s, id) => !ARTEFACTES[id].tancat || s.oberts.includes(id);
 
 // Suma els talismans. Les xifres on menys és millor (cada quants segons, cada quants morts) es combinen a l'inrevés.
 function stats(s) {
-  const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: 0, gel: 0 };
+  const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: 0, gel: 0,
+    or: 1, sort: 0, reac: 0, fort: 0, temps: 0, mancat: 0, esq: 0, eco: 0, franc: 0, doble: 0, petard: 0, neu: 0, ampolla: 0, bolet: 0, dalla: 0, lluna: 0 };
   for (const a of s.slots) {
     a.menes = menesDe(a.ids);
     for (const id of a.ids) {
@@ -122,6 +127,7 @@ function stats(s) {
       }
     }
   }
+  suma(s, st);
   const h = s.hero;
   if (h.type === 'roc') st.knock *= 1 + tq(s, 'knock');
   const max = h.baseHp + st.maxHp;
@@ -136,8 +142,8 @@ const owned = (s, id) => s.slots.find((a) => a.ids.includes(id) || (a.own && REC
 const isArm = (a) => a.ids.some((id) => !defOf(id).tal);
 const surt = (L, id) => L.some((o) => o.id === id);
 
-// Les menes dels atacs que es porten
-const menesDutes = (s) => new Set(s.slots.flatMap((a) => menesDe(a.ids)));
+// Les menes dels atacs que es porten, també els de les troballes
+export const menesDutes = (s) => new Set([...s.slots.flatMap((a) => menesDe(a.ids)), ...s.tro.ordre.map((id) => TROBALLES[id].mena).filter(Boolean)]);
 
 // Tot el que es pot oferir ara mateix, amb el pes de cada cosa
 function possibles(s) {
@@ -206,7 +212,7 @@ export function offers(s, n = 3, ara = []) {
 
 export function take(s, o) {
   if (o.id === 'cura') heal(s, 4);
-  else if (o.id === 'or') s.gold += 15;
+  else if (o.id === 'or') s.gold += grapat(s, 1);
   else if (o.id === 'foc') s.power += 0.06 * s.power0;
   else {
     const a = owned(s, o.id);
@@ -223,7 +229,7 @@ export function take(s, o) {
 }
 
 // Canviar les targetes per unes altres costa monedes, i cada vegada una mica més. `ara`: les que hi ha a la taula.
-export const preuCanvi = (s) => Math.round((10 + 10 * s.canvis) * (1 - s.rebaixa));
+export const preuCanvi = (s) => grapat(s, CANVI[0] + CANVI[1] * s.canvis);
 export const hiHaAltres = (s, ara) => possibles(s).some((o) => !surt(ara, o.id));
 export function canvia(s, ara = []) {
   const n = preuCanvi(s);
@@ -233,14 +239,16 @@ export function canvia(s, ara = []) {
   return offers(s, 3, ara);
 }
 
-// Un cofre puja artefactes a l'atzar, un nivell cadascun. Retorna el que ha pujat.
-export function openChest(s, n) {
+// Un cofre dels forts puja artefactes a l'atzar, un nivell cadascun; si ja no en queda cap per pujar, porta una troballa. De tant en tant en
+// puja tres. Retorna el que ha sortit: { id, lvl } o { k: 'tro', id, n }.
+export function openChest(s, n = 0) {
   const got = [];
+  if (!n) n = s.rnd() < COFRE.tres ? 3 : 1;
   for (let i = 0; i < n; i++) {
     const L = s.slots.filter((a) => !isMax(a) && !fused(a) && !got.some((g) => g.id === a.ids[0]));
     if (!L.length) {
-      s.gold += 12;
-      got.push({ id: 'or', lvl: 0 });
+      const id = una(s, s.rnd);
+      got.push({ k: 'tro', id, n: TR.agafa(s, id) });
       continue;
     }
     const a = L[Math.floor(s.rnd() * L.length)];
@@ -353,11 +361,15 @@ function hurt(s, e, n, o) {
     if (s.tret.llum) d *= 1 + tq(s, 'mal'); // el Fanaler, a la llum d'un fanal
     if (st.first && !e.hit) d *= 1 + st.first;
     if (st.gel && e.gel > s.t) d *= 1 + st.gel;
+    if (st.fort && (e.boss || FOES[e.type].elit)) d *= 1 + st.fort;
+    if (st.mancat) d *= 1 + (st.mancat * (s.hero.maxHp - s.hero.hp)) / 2;
+    if (o.re) d *= 1 + st.reac;
     if (st.crit && s.rnd() < st.crit) {
       d *= 3; // el trèvol
       crit = true;
     }
     e.hit = true;
+    if (st.dalla && !o.tro) d = TR.sega(s, e, d, o);
   }
   if (e.cover > s.t && !FOES[e.type].aura) d *= 0.5;
   if (e.shell) {
@@ -379,7 +391,7 @@ function hurt(s, e, n, o) {
   if (e.daze > 0) d *= 1.4;
   if (e.mal > s.t) d *= 1 + REACCIONS.malefici.q.mes; // maleït
   if (e.cloud) e.cloud = Math.max(FOES[e.type].nuvol[0], e.cloud - 7); // cada cop encongeix el núvol del bolet
-  const real = Math.min(d, e.hp);
+  const real = Math.max(0, Math.min(d, e.hp));
   e.hp -= d;
   if (fuig && e.st === 'posa' && e.hp > 0 && (e.pres = (e.pres || 0) + d) >= e.maxHp * fuig - 0.01) {
     // S'enlaira abans d'hora, i amb l'ensurt li cau una moneda
@@ -408,7 +420,8 @@ function hurt(s, e, n, o) {
   const mena = o.re ? null : o.mena || menaDe(s, o.by);
   if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit, crit, suau: !!o.suau, mena, re: o.re }); // el foc del Cremallot crema sense fer saltar xifres
   if (mena) RE.tenyeix(s, e, mena, o.fort);
-  if (e.hp <= 0) {
+  if (!o.tro && !o.foc && s.tro.total) TR.fereix(s, e, d, o, crit);
+  if (e.hp <= 0 && !e.dead) {
     kill(s, e);
     if (o.by === 'reina') neix(s, e);
   }
@@ -448,6 +461,8 @@ function kill(s, e, quiet = false) {
   // Amb la lluna roja, tot val el doble: les cuques de llum i el que encén el fanal
   const doble = passant(s, 'lluna') ? 2 : 1;
   if (d.xp) gem(s, e.x, e.y, e.xp * doble);
+  if (!d.manso) TR.or(s, (d.elit ? COFRE.fort : COFRE.mort) * doble);
+  if (s.tro.total) TR.mata(s, e);
   // Cada mort encén una mica el fanal: si l'heroi és al seu cercle, sigui on sigui; si no, només si ha caigut a dins
   for (const l of s.lamps) {
     if (l.lit || (!l.near && hyp(l.x - e.x, l.y - e.y) > R.lampR)) continue;
@@ -497,7 +512,7 @@ function blast(s, x, y, r, n, o) {
 
 function hitHero(s, n, e) {
   const h = s.hero;
-  if (h.inv > 0 || s.phase !== 'joc') return false;
+  if (h.inv > 0 || s.phase !== 'joc' || TR.esquiva(s)) return false;
   if (h.type === 'escuder' && s.tret.sola <= 0) return planta(s);
   const sh = s.slots.find((a) => a.shield && (a.ids.includes('escut') || a.ids.includes('cuirassa')));
   if (sh) {
@@ -516,6 +531,7 @@ function hitHero(s, n, e) {
   s.heat = 0;
   s.hurtN++;
   s.events.push({ t: 'mal', x: h.x, y: h.y, n, from: e ? e.type : null });
+  TR.rep(s);
   near(s, h.x, h.y, 34, (f, dx, dy) => {
     const d = hyp(dx, dy) || 1;
     f.kx += ((dx / d) * 130) / f.mass;
@@ -730,7 +746,7 @@ function walk(s, inp, dt) {
   const T = s.tret;
   // L'Escuder, sense l'armadura, corre més
   const lleuger = h.type === 'escuder' && T.sola > 0 ? tq(s, 'lleuger') : 1;
-  const v = R.speed * s.pace * lleuger * s.st.spd * (on ? 0.55 + 0.45 * m : 0) * (h.snare > 0 ? 0.34 : 1);
+  const v = R.speed * s.pace * lleuger * s.st.spd * TR.corre(s) * (on ? 0.55 + 0.45 * m : 0) * (h.snare > 0 ? 0.34 : 1);
   // L'Arna: en arrencar a caminar després d'haver estat quieta, surt disparada
   if (h.type === 'arna' && on && !h.walk && !T.vol && T.cd <= 0 && s.quiet >= tq(s, 'quieta') && h.snare <= 0) {
     const d = hyp(inp.x, inp.y);
@@ -944,6 +960,10 @@ function ready(s, a, id, cd, dt) {
   a.cd[id] = (a.cd[id] ?? cd * 0.4) - dt * s.st.cad;
   if (a.cd[id] > 0) return false;
   a.cd[id] = cd;
+  if (s.st.eco && s.rnd() < s.st.eco) {
+    a.cd[id] = 0.14 * s.st.cad; // el Mirall trencat: l'atac torna a sortir tot seguit
+    s.events.push({ t: 'tro', id: 'mirall', x: a.x, y: a.y });
+  }
   return true;
 }
 const hold = (a, id) => {
@@ -1497,7 +1517,7 @@ function flying(s, dt) {
       p.tick = 0.3;
       near(s, p.x, p.y, p.r, (e) => {
         if (FOES[e.type].fly) return;
-        hurt(s, e, p.dps * 0.3, { by: p.by, re: p.re, slow: p.slow ? 0.45 : 0 });
+        hurt(s, e, p.dps * 0.3, { by: p.by, re: p.re, mena: p.mena, tro: p.tro, suau: p.k === 'bolet', slow: p.slow ? 0.45 : 0 });
         if (p.marca) RE.posa(s, e, p.marca);
       });
     }
@@ -1521,7 +1541,7 @@ function flying(s, dt) {
       f.tick[torn] = s.t + 0.4;
       g.last.push(f.id);
       if (g.last.length > 3) g.last.shift();
-      hurt(s, f, g.dmg, { by: g.by, re: g.re, slow: g.re ? 0 : 0.4 });
+      hurt(s, f, g.dmg, { by: g.by, re: g.re, mena: g.mena, tro: g.tro, slow: g.re ? 0 : 0.4 });
     });
   }
   for (const t of s.tops) {
@@ -1577,7 +1597,7 @@ function flying(s, dt) {
 
 // Com de dura és la nit ara mateix: puja sobretot amb cada fanal, i una mica amb el temps
 export const pressure = (s) => 0.7 * s.lit + s.t / 150;
-const hpAt = (p) => RITME.vida[0] + RITME.vida[1] * p + RITME.vida[2] * p * p;
+export const hpAt = (p) => RITME.vida.reduce((a, k, i) => a + k * p ** i, 0);
 // El grau de la nit: el que la fa més dura que la normal
 const G = (s) => grauDe(s.grau);
 
@@ -1607,7 +1627,7 @@ function spawn(s, type, x, y, o = {}) {
   const hp = d.hp * hpk;
   const e = enemic({
     id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
-    fast: (0.92 + s.rnd() * 0.16 + Math.min(0.6, 0.065 * p)) * g.pas, face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
+    fast: (0.92 + s.rnd() * 0.16 + Math.min(RITME.pas[1], RITME.pas[0] * p)) * g.pas, face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
     stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: [0, 0, 0, 0, 0, 0, 0, 0, 0], boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
   });
   if (o.kick) {
@@ -1965,7 +1985,7 @@ export function para(s) {
     const [px, py] = clar(s, r, MERCAT.lluny[0] + r() * MERCAT.lluny[1], an + (k % 2 ? 0.35 : -0.35) * k);
     let n = s.lamps.some((o) => hyp(o.x - px, o.y - py) < 84) ? -99 : 0;
     n += Math.min(...[[0, 0], [-17, 13], [0, 13], [17, 13]].map(([a, b]) => espai(s.seed, px + a, py + b, s.broken, s.nit)));
-    for (const o of s.jars) n = Math.min(n, hyp(o.x - px, o.y - py - 6) - 12);
+    for (const o of [...s.jars, ...s.cofres]) n = Math.min(n, hyp(o.x - px, o.y - py - 6) - 12);
     if (n > q) [q, x, y] = [n, px, py];
   }
   M.n++;
@@ -1973,7 +1993,6 @@ export function para(s) {
   s.events.push({ t: 'mercader', x, y, n: M.n });
   return M.ara;
 }
-const rebaixat = (s, n) => Math.round(n * (1 - s.rebaixa));
 // El que porta a la manta: un dels teus per pujar, un de nou que lligui amb els que portes i alguna cosa per aguantar
 function genere(s) {
   const r = rng(Math.floor(hash(s.seed, 947, s.mercat.n) * 4294967296));
@@ -1989,14 +2008,14 @@ function genere(s) {
   const u = r(); // es gasta igualment, perquè la resta no canviï segons el que es porti
   if (P.length) {
     const o = al(P);
-    G.push({ k: 'puja', id: o.id, lvl: o.lvl, preu: rebaixat(s, MERCAT.puja[o.lvl]) });
+    G.push({ k: 'puja', id: o.id, lvl: o.lvl, preu: grapat(s, MERCAT.puja[o.lvl]) });
   }
-  if (N.length) G.push({ k: 'nou', id: al(N).id, lvl: 2, preu: rebaixat(s, MERCAT.nou) });
+  if (N.length) G.push({ k: 'nou', id: al(N).id, lvl: 2, preu: grapat(s, MERCAT.nou) });
   const h = s.hero;
   const malament = h.hp <= h.maxHp * 0.6;
   // El segon cop porta una cosa cara, per a qui ha estalviat
   const L = s.mercat.n > 1 && !s.revives ? ['ale', malament ? 'aigua' : 'cor'] : malament || u < 0.4 ? ['aigua', 'cor'] : ['cor', 'aigua'];
-  for (const k of L) if (G.length < 3) G.push({ k, preu: rebaixat(s, MERCAT.coses[k].preu) });
+  for (const k of L) if (G.length < 3) G.push({ k, preu: grapat(s, MERCAT.coses[k].preu) });
   return G;
 }
 // El que ja no val (un artefacte que entretant ha pujat, o que ja es porta) es canvia per una altra cosa
@@ -2035,7 +2054,7 @@ export function compra(s, o) {
   return true;
 }
 // El que paga per un artefacte. Les fusions no les vol, i l'últim que ataca no el compra
-export const valor = (s, a) => (fused(a) || (isArm(a) && s.slots.filter(isArm).length < 2) ? 0 : MERCAT.venda[a.lvl]);
+export const valor = (s, a) => (fused(a) || (isArm(a) && s.slots.filter(isArm).length < 2) ? 0 : grapat(s, MERCAT.venda[a.lvl]));
 export function ven(s, a) {
   const n = valor(s, a);
   if (!n || !s.slots.includes(a)) return 0;
@@ -2887,14 +2906,24 @@ function gems(s, dt) {
     p.gone = true;
     if (p.k === 'cor') heal(s, 2);
     else if (p.k === 'iman') for (const g of s.gems) g.on = true;
-    else if (p.k === 'moneda') s.gold += 5;
+    let n = 0;
+    if (p.k === 'moneda') TR.or(s, (n = Math.max(COFRE.moneda[0], Math.round(preu(s) * COFRE.moneda[1]))));
     else if (p.k === 'cofre') s.chests++;
-    s.events.push({ t: 'recull', k: p.k, x: p.x, y: p.y });
+    s.events.push({ t: 'recull', k: p.k, x: p.x, y: p.y, n });
   }
   if (s.picks.some((p) => p.gone)) s.picks = s.picks.filter((p) => !p.gone);
 }
 
-// Les coses del camp i les gerres que hi ha a prop de l'heroi: per a la mateixa llavor, sempre són al mateix lloc
+// El primer cofre de la nit: a la vista, de camí cap al primer fanal
+function primerCofre(s) {
+  const l = s.lamps[0];
+  const an = Math.atan2(l.y - s.hero.y, l.x - s.hero.x);
+  const r = rng(Math.floor(hash(s.seed, 401, 1) * 4294967296));
+  const [x, y] = clar(s, r, 74, an + (r() < 0.5 ? -0.85 : 0.85));
+  s.tro.fix.push({ id: 'c0', x, y });
+}
+
+// Les coses del camp, els cofres i les gerres que hi ha a prop de l'heroi: per a la mateixa llavor, sempre són al mateix lloc
 function entorn(s, force = false) {
   const i0 = solarDe(s.hero.x);
   const j0 = solarDe(s.hero.y);
@@ -2902,17 +2931,20 @@ function entorn(s, force = false) {
   s.on = `${i0},${j0}`;
   s.jars = [];
   s.coses = [];
+  s.cofres = s.tro.fix.filter((c) => Math.abs(c.x - s.hero.x) < SOLAR * 3 && Math.abs(c.y - s.hero.y) < SOLAR * 4).map((c) => ({ ...c, obert: s.broken.has(c.id) }));
   for (let i = i0 - 2; i <= i0 + 2; i++) {
     for (let j = j0 - 3; j <= j0 + 3; j++) {
       const L = solar(s.seed, i, j, s.nit);
       for (const c of L) if (s.broken.has(c.id)) c.trencada = true;
       s.coses.push(...L);
+      const c = delSolar(s, i, j, L);
+      if (c) s.cofres.push({ ...c, obert: s.broken.has(c.id) });
       if (s.broken.has(`${i},${j}`) || hash(i, j, s.seed) > 0.62 || (i === 0 && j === 0)) continue;
       // La gerra, en un racó lliure del solar
       for (let k = 0; k < 6; k++) {
         const x = (i - 0.36 + 0.72 * hash(i, j, s.seed + 1 + 2 * k)) * SOLAR;
         const y = (j - 0.36 + 0.72 * hash(i, j, s.seed + 2 + 2 * k)) * SOLAR;
-        if (L.some((c) => vora(c, x, y).d < 11 || amaga(c, x, y))) continue;
+        if (L.some((c) => vora(c, x, y).d < 11 || amaga(c, x, y)) || (c && hyp(c.x - x, c.y - y) < 24)) continue;
         s.jars.push({ id: `${i},${j}`, x, y });
         break;
       }
@@ -3022,7 +3054,7 @@ function lampAt(s, d, an, prize) {
     const e = d + (k ? (s.rnd() - 0.5) * 50 : 0);
     const x = h.x + Math.cos(a) * e;
     const y = h.y + Math.sin(a) * e;
-    const l = espai(s.seed, x, y, s.broken, s.nit);
+    const l = Math.min(espai(s.seed, x, y, s.broken, s.nit), ...s.cofres.map((c) => hyp(c.x - x, c.y - y) - 12));
     if (l <= q) continue;
     q = l;
     lloc = [x, y];
@@ -3064,12 +3096,14 @@ export function claim(s) {
   s.forge = null;
   if (k === 'font') {
     const n = heal(s, 6);
-    if (!n) s.gold += 15; // amb la vida plena, la font no es perd: dona monedes
-    return { k, n, or: n ? 0 : 15 };
+    const or = n ? 0 : grapat(s, 1); // amb la vida plena, la font no es perd: dona or
+    s.gold += or;
+    return { k, n, or };
   }
   if (k === 'bossa') {
-    s.gold += 30;
-    return { k, n: 30 };
+    const or = grapat(s, 2.5);
+    s.gold += or;
+    return { k, n: or };
   }
   return { k: 'cofre', got: openChest(s, 2) };
 }
@@ -3111,7 +3145,7 @@ export function avanca(s, n) {
 
 // La nit sencera, en text. El que es refà sol (les taules de veïns) i el que és de la pantalla no hi va.
 const FORMAT = 1;
-const SOLS = new Set(['rnd', 'head', 'next', 'events', 'boss', 'broken', 'view', 'jars', 'coses']);
+const SOLS = new Set(['rnd', 'head', 'next', 'events', 'boss', 'broken', 'view', 'jars', 'coses', 'cofres']);
 export function desa(s) {
   const o = { format: FORMAT, atzar: s.rnd.on(), cap: s.boss ? s.boss.id : 0, trencades: [...s.broken] };
   for (const k in s) if (!SOLS.has(k)) o[k] = s[k];
@@ -3125,7 +3159,10 @@ export function repren(text, view = [125, 262]) {
     if (format !== FORMAT || o.phase !== 'joc' || !INICI[o.hero.type] || !o.slots.every((a) => a.ids.every(defOf)) || !o.foes.every((e) => FOES[e.type]) || (o.nit && !NITS[o.nit])) return null;
     // Una nit desada abans que n'hi hagués més d'una és del Cementiri, i no té res del que ha vingut després
     const s = { ...o, view, rnd: azar(atzar), broken: new Set(trencades), events: [], head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160) };
-    for (const [k, v] of Object.entries({ nit: 'cementiri', grau: 0, webs: [], gasos: [], brases: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions() })) if (s[k] === undefined) s[k] = v;
+    for (const [k, v] of Object.entries({ nit: 'cementiri', grau: 0, webs: [], gasos: [], brases: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions(), tro: novesTroballes() })) {
+      if (s[k] === undefined) s[k] = v;
+      else if (v && typeof v === 'object' && !Array.isArray(v) && s[k]) s[k] = { ...v, ...s[k] }; // i el que s'hi ha afegit d'ençà que es va desar
+    }
     s.grau = clamp(Math.round(s.grau) || 0, 0, MAX_GRAU);
     s.boss = (cap && s.foes.find((e) => e.id === cap)) || null;
     s.hero.snare = s.hero.snare || 0;
@@ -3138,7 +3175,12 @@ export function repren(text, view = [125, 262]) {
   }
 }
 
-const RE = reaccions({ near, hurt, closest, seen, heal });
+const RE = reaccions({ near, hurt, closest, seen, heal, or: (s, n) => TR.or(s, n) });
+const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, atzar: (s, a, b) => rng(Math.floor(hash(s.seed, a, b) * 4294967296)) });
+// Obre el cofre del camp que toca i es queda el que hi ha a dins
+export const obreCofre = (s) => TR.treu(s);
+// Es queda una troballa (per a proves)
+export const troba = (s, id) => TR.agafa(s, id);
 
 // ---------- Un pas ----------
 
@@ -3178,6 +3220,7 @@ export function step(s, inp, dt = DT) {
   director(s, dt);
   fets(s, dt);
   mercader(s, dt);
+  TR.pas(s, dt);
   if (s.st.regen && (s.clock.regen += dt) >= s.st.regen) {
     s.clock.regen = 0;
     heal(s, 1);

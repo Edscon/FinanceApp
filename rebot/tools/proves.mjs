@@ -23,6 +23,7 @@ import * as EIX from '../web/js/eixam.js';
 import * as ED from '../web/js/eixam-dades.js';
 import * as CAMP from '../web/js/eixam-camp.js';
 import * as REAC from '../web/js/eixam-reaccions.js';
+import * as TRO from '../web/js/eixam-troballes.js';
 import * as PROESA from '../web/js/proeses.js';
 import { MARCS, COSTAT, CANTO, VORA, K } from '../web/js/taula-marcs.js';
 import { createBot, think, play, triaArtefacte } from './eixam-bot.mjs';
@@ -2491,7 +2492,7 @@ test('els vols llargs s’ensenyen més de pressa, però el que hi passa és el 
 });
 
 test('els marcs pintats: un per raresa, i la taula quadra amb la imatge', () => {
-  assert.deepEqual(MARCS, ['ferro', 'esmalt', 'or', 'coure', 'espines', 'trena']);
+  assert.deepEqual(MARCS, ['ferro', 'esmalt', 'or', 'coure', 'espines', 'trena', 'ametista']);
   const b = fs.readFileSync(new URL('../web/assets/art/marcs.webp', import.meta.url));
   const at = b.indexOf('VP8X');
   const [w, h] = at > 0 ? [b.readUIntLE(at + 12, 3) + 1, b.readUIntLE(at + 15, 3) + 1] : [0, 0];
@@ -5338,13 +5339,16 @@ test('l’Eixam: les targetes no repeteixen, no ofereixen el que ja no pot pujar
 test('l’Eixam: canviar les targetes costa monedes, i cada vegada una mica més', () => {
   const s = nit();
   s.gold = 35;
-  assert.equal(EIX.preuCanvi(s), 10);
+  assert.equal(EIX.preuCanvi(s), 8);
   assert.equal(EIX.canvia(s).length, 3);
-  assert.deepEqual([s.gold, EIX.preuCanvi(s)], [25, 20]);
+  assert.deepEqual([s.gold, EIX.preuCanvi(s)], [27, 14]);
   EIX.canvia(s);
-  assert.deepEqual([s.gold, EIX.preuCanvi(s)], [5, 30]);
+  assert.deepEqual([s.gold, EIX.preuCanvi(s)], [13, 20]);
   assert.equal(EIX.canvia(s), null, 'sense prou monedes, no');
-  assert.equal(s.gold, 5);
+  assert.equal(s.gold, 13);
+  // El preu va lligat al dels cofres: a mitja nit, quan ja es guanya molt més or, també costa més
+  s.tro.oberts = 6;
+  assert.equal(EIX.preuCanvi(s), Math.round(TRO.preu(s) * 1.4));
   // Les que surten no són mai les que hi havia
   for (let k = 0; k < 40; k++) {
     const t = EIX.create({ seed: 60 + k, hero: 'fanaler' });
@@ -5462,8 +5466,8 @@ test('l’Eixam: un fanal s’encén amb els que caus al seu cercle, i dona el p
   s.forge = { prize: 'font' };
   assert.deepEqual(EIX.claim(s), { k: 'font', n: 1, or: 0 });
   s.forge = { prize: 'font' };
-  assert.deepEqual(EIX.claim(s), { k: 'font', n: 0, or: 15 });
-  assert.equal(s.gold, 15);
+  assert.deepEqual(EIX.claim(s), { k: 'font', n: 0, or: TRO.preu(s) }, 'el que val un cofre');
+  assert.equal(s.gold, TRO.preu(s));
 });
 
 test('l’Eixam: amb el sisè fanal ve la Campana Vella, i quan cau es fa de dia', () => {
@@ -5595,7 +5599,8 @@ test('l’Eixam: el que es guanya en una nit va al desat: espurnes, vidres, cofr
   const save = META.newSave();
   COFRES.refresh(save, 20000, META.openIds(save));
   save.mis.ids = ['sales', 'enemics', 'elits', 'caps'];
-  const a = META.bankSwarm(save, { won: false, t: 200, kills: 30, lit: 3, gold: 60, elits: 2 });
+  const a = META.bankSwarm(save, { won: false, t: 200, kills: 30, lit: 3, gold: 900, elits: 2, cofres: 4 });
+  // Les espurnes surten dels fanals i dels cofres oberts, no de l'or que quedi
   assert.deepEqual(a, { sparks: 25, vidres: 2, chests: ['fusta'], record: false, obre: null, puja: 0, proeses: ['llums'] });
   assert.deepEqual([save.sparks, save.vidres, COFRES.chests(save), save.rec.eixam], [25, 2, 1, 3]);
   assert.deepEqual(save.mis.n, { sales: 3, enemics: 30, elits: 2 });
@@ -7140,7 +7145,8 @@ test('l’Eixam, a mitja nit: el toc de difunts aixeca calaveres d’on hi ha cr
   L.push(...mira(s, 1.8));
   assert.equal(L.filter((e) => e.t === 'surt' && e.type === 'calavera').length, 7);
   assert.equal(s.foes.filter((e) => e.type === 'calavera').length, 7);
-  assert.ok(s.foes[0].maxHp < ED.FOES.calavera.hp * 2.5);
+  // Tenen la vida que toca a aquesta hora de la nit, com les altres
+  assert.ok(s.foes[0].maxHp <= ED.FOES.calavera.hp * ED.NITS.cementiri.dur * EIX.hpAt(EIX.pressure(s)) * 1.01, s.foes[0].maxHp);
   assert.equal(s.marks.length, 0);
 
   // El Pantà: els gripaus surten tot al voltant, quiets un moment, i no rauquen mai dos alhora
@@ -7628,7 +7634,8 @@ test('l’Eixam, els trets: el que es porta de fora també hi compta, i la nit e
   // Estalvis: monedes de sortida. Regateig: canviar targetes surt més barat
   const s = EIX.create({ ...ple, seed: 4 });
   assert.equal(s.gold, 30);
-  assert.deepEqual([EIX.preuCanvi(s), EIX.preuCanvi(EIX.create({ seed: 4 }))], [8, 10]);
+  assert.deepEqual([EIX.preuCanvi(s), EIX.preuCanvi(EIX.create({ seed: 4 }))], [7, 8]);
+  assert.deepEqual([TRO.preu(s), TRO.preu(EIX.create({ seed: 4 }))], [11, 14], 'i els cofres del camp també');
   // Butxaca: un talismà de casa, sempre el mateix per a la mateixa nit
   assert.equal(s.slots.length, 2);
   assert.ok(ED.ARTEFACTES[s.slots[1].ids[0]].tal && s.slots[1].lvl === 1);
@@ -7961,7 +7968,8 @@ test('l’Eixam, el Mercader: pujar, comprar, curar-se i vendre', () => {
   assert.equal(EIX.compra(s, puja), false);
   s.gold = 200;
   const a = s.slots.find((q) => q.ids[0] === puja.id);
-  assert.deepEqual([puja.lvl, puja.preu], [a.lvl + 1, ED.MERCAT.puja[a.lvl + 1]]);
+  const or0 = (k) => TRO.grapat(s, k); // els preus van en cofres
+  assert.deepEqual([puja.lvl, puja.preu], [a.lvl + 1, or0(ED.MERCAT.puja[a.lvl + 1])]);
   assert.ok(EIX.compra(s, puja) && a.lvl === puja.lvl && s.gold === 200 - puja.preu);
   assert.deepEqual([EIX.pega(s, puja), EIX.compra(s, puja)], ['venut', false]);
   // L'artefacte nou ve a nivell II, no el portava i ataca de seguida
@@ -7974,15 +7982,15 @@ test('l’Eixam, el Mercader: pujar, comprar, curar-se i vendre', () => {
   // Vendre: torna una part del que val, i deixa el lloc lliure
   const or = s.gold;
   const b = s.slots.at(-1);
-  assert.equal(EIX.ven(s, b), ED.MERCAT.venda[2]);
-  assert.ok(s.gold === or + ED.MERCAT.venda[2] && s.slots.length === 2 && !s.slots.includes(b));
+  assert.equal(EIX.ven(s, b), or0(ED.MERCAT.venda[2]));
+  assert.ok(s.gold === or + or0(ED.MERCAT.venda[2]) && s.slots.length === 2 && !s.slots.includes(b));
   assert.ok(ED.MERCAT.venda.every((v, i) => !i || v < ED.MERCAT.nou), 'comprar per vendre no surt a compte');
   assert.equal(EIX.ven(s, b), 0, 'el que ja no es porta no es ven');
   // L'últim que ataca no es pot vendre, i les fusions tampoc
   const u = nit({}, [['orbes', 3], ['pedra', 1]]);
-  assert.deepEqual(u.slots.map((q) => EIX.valor(u, q)), [0, ED.MERCAT.venda[1]]);
+  assert.deepEqual(u.slots.map((q) => EIX.valor(u, q)), [0, or0(ED.MERCAT.venda[1])]);
   u.slots.push(EIX.fusio('fil'));
-  assert.deepEqual(u.slots.map((q) => EIX.valor(u, q)), [ED.MERCAT.venda[3], ED.MERCAT.venda[1], 0]);
+  assert.deepEqual(u.slots.map((q) => EIX.valor(u, q)), [or0(ED.MERCAT.venda[3]), or0(ED.MERCAT.venda[1]), 0]);
   // Amb la motxilla plena, primer s'ha de fer lloc
   const p = fira(2, {}, [['orbes', 2], ['tall', 2], ['oli', 1], ['cometa', 1], ['pic', 1], ['botes', 1]]);
   p.gold = 300;
@@ -7999,7 +8007,7 @@ test('l’Eixam, el Mercader: el segon cop porta el segon alè, el regateig hi c
   passa(s, ED.MERCAT.espera + 0.5);
   const m = atura(s);
   const ale = m.gen.find((o) => o.k === 'ale');
-  assert.equal(ale.preu, Math.round(ED.MERCAT.coses.ale.preu * 0.8));
+  assert.equal(ale.preu, Math.round(TRO.COFRE.preu[0] * 0.8) * ED.MERCAT.coses.ale.preu);
   assert.ok(EIX.compra(s, ale) && s.revives === 1);
   const v = EIX.repren(EIX.desa(s));
   assert.deepEqual([v.mercat, v.revives], [JSON.parse(JSON.stringify(s.mercat)), 1]);
@@ -8023,10 +8031,10 @@ test('l’Eixam, el Mercader: el segon cop porta el segon alè, el regateig hi c
 test('l’Eixam: les missions de fusions, compres i nivell avancen amb la nit, i totes les missions tenen text', () => {
   const save = META.newSave();
   COFRES.refresh(save, 20000, META.openIds(save));
-  save.mis.ids = ['sales', 'fusions', 'compres', 'nivell'];
+  save.mis.ids = ['sales', 'fusions', 'compres', 'nivell', 'camp'];
   const base = { won: false, t: 200, kills: 30, lit: 2, gold: 0, elits: 0 };
-  META.bankSwarm(save, { ...base, foses: 1, compres: 1, level: 14 });
-  assert.deepEqual(save.mis.n, { sales: 2, fusions: 1, compres: 1, nivell: 14 });
+  META.bankSwarm(save, { ...base, foses: 1, compres: 1, level: 14, cofres: 7 });
+  assert.deepEqual(save.mis.n, { sales: 2, fusions: 1, compres: 1, nivell: 14, camp: 7 });
   META.bankSwarm(save, { ...base, foses: 1, compres: 0, level: 11 });
   assert.deepEqual([save.mis.n.fusions, save.mis.n.compres, save.mis.n.nivell], [2, 1, 14], 'el nivell no s’acumula: compta el més alt');
   for (const [id, m] of Object.entries(COFRES.MISSIONS)) assert.ok(TEXTS[m.text], id);
@@ -8216,7 +8224,7 @@ test('l’Eixam, la cadena: creix amb cada reacció, s’escurça l’espera, do
     if (i === 25) assert.ok(s.gems.every((g) => g.on), 'l’imant crida totes les cuques de llum');
   }
   assert.deepEqual(fites, [[10, 'or'], [25, 'iman'], [50, 'or'], [75, 'iman'], [100, 'cofre']]);
-  assert.equal(s.gold - or, ED.CADENA.or[0] + ED.CADENA.or[1]);
+  assert.equal(s.gold - or, TRO.grapat(s, ED.CADENA.or[0]) + TRO.grapat(s, ED.CADENA.or[1]));
   assert.equal(s.chests, 1);
   // Com més llarga, més pica
   const mal = (n) => {
@@ -8287,6 +8295,429 @@ test('l’Eixam: en una nit jugada, les reaccions arriben aviat, són sovint i f
   const com = JSON.stringify(L);
   assert.ok(L.every((o) => o.primera > 0 && o.primera < 75), com);
   assert.ok(L.every((o) => o.total / o.t > 0.3) && L.some((o) => o.max >= 25), com);
+}, true);
+
+// ---------- L'Eixam: l'or, els cofres del camp i les troballes ----------
+
+// Porta n vegades una troballa
+const porta = (s, id, n = 1) => {
+  for (let i = 0; i < n; i++) EIX.troba(s, id);
+  return s;
+};
+const diuen = (L, id) => L.filter((v) => v.t === 'tro' && v.id === id);
+
+test('l’Eixam, les troballes: n’hi ha de quatre rareses, cada una amb dibuix, text en tres idiomes i una xifra que creix', () => {
+  const per = [0, 0, 0, 0];
+  const noms = new Set();
+  for (const id of TRO.TROB_IDS) {
+    const d = TRO.TROBALLES[id];
+    per[d.rar]++;
+    noms.add(d.name);
+    assert.ok(hasIcon(TRO.iconaDe(id)), `${id}: dibuix`);
+    assert.ok(TEXTS[d.name] && TEXTS[d.desc] && TEXTS[d.desc].every((t) => t.includes('{x}')), `${id}: textos`);
+    assert.ok(d.desc.includes('{x}') && d.desc.endsWith('.') && d.desc.length < 100, id);
+    // Dues valen més que una
+    const [u, dos] = [1, 2].map((n) => TRO.xifra(id, n));
+    assert.ok(Number.isFinite(u) && u > 0 && (['calze', 'esquella', 'capsa'].includes(id) ? dos < u : dos > u), `${id}: ${u} → ${dos}`);
+    assert.ok(d.x || [d.st, d.prob].filter(Boolean).length === 1, `${id}: d’on surt la xifra`);
+  }
+  assert.equal(noms.size, TRO.TROB_IDS.length);
+  assert.deepEqual(per, [12, 9, 7, 5]);
+  assert.ok(per[0] > per[1] && TRO.RARESES.every((r) => TEXTS[r.name] && /^#[0-9a-f]{6}$/.test(r.color)));
+  // Hi ha una rara per a cada mena: totes les reaccions es poden buscar també amb troballes
+  assert.deepEqual(TRO.TROB_IDS.map((id) => TRO.TROBALLES[id].mena).filter(Boolean).sort(), Object.keys(ED.MENES).sort());
+  // Les probabilitats s'acumulen cada cop menys, i mai no arriben al cent per cent
+  assert.ok(TRO.part(0.1, 1) > 0.09 && TRO.part(0.1, 2) < 2 * TRO.part(0.1, 1) && TRO.part(0.5, 99) < 1);
+});
+
+test('l’Eixam, els cofres del camp: s’obren acostant-s’hi amb prou or, cada un és més car, i no es tornen a omplir', () => {
+  const s = nit();
+  const c = s.cofres[0];
+  assert.ok(Math.hypot(c.x - s.hero.x, c.y - s.hero.y) < 100, 'el primer és a prop d’on es comença');
+  assert.ok(Math.hypot(c.x - s.lamps[0].x, c.y - s.lamps[0].y) > 25, 'i no enganxat al fanal');
+  const preus = Array.from({ length: 12 }, (_, n) => TRO.preu({ tro: { oberts: n }, rebaixa: 0 }));
+  assert.equal(preus[0], TRO.COFRE.preu[0]);
+  assert.ok(preus.every((p, i) => !i || p > preus[i - 1]) && preus[11] > 25 * preus[0], preus.join(' '));
+  // Sense prou or, diu què falta (un sol cop) i no s'obre
+  const alCostat = () => ([s.hero.x, s.hero.y] = [c.x + 6, c.y + 8]);
+  s.gold = 13;
+  alCostat();
+  let L = mira(s, 1);
+  assert.deepEqual(L.filter((v) => v.t === 'falta').map((v) => v.n), [1]);
+  assert.ok(!s.cofres[0].obert && s.tro.cua === 0);
+  // Amb prou, sí: es paga i queda per ensenyar el que hi ha a dins
+  s.gold = 20;
+  L = mira(s, 0.1);
+  assert.deepEqual(L.filter((v) => v.t === 'cofre').map((v) => [v.preu, v.franc]), [[14, false]]);
+  assert.deepEqual([s.gold, s.tro.oberts, s.tro.vistos, s.tro.cua, TRO.preu(s)], [6, 1, 1, 1, TRO.COFRE.preu.reduce((a, b) => a + b)]);
+  const [g] = EIX.obreCofre(s);
+  assert.ok(g.k === 'tro' && g.n === 1 && TRO.TROBALLES[g.id]);
+  assert.deepEqual([s.tro.cua, s.tro.total, s.tro.ordre], [0, 1, [g.id]]);
+  // Anar-se'n lluny i tornar no l'omple
+  s.gold = 999;
+  s.hero.x += 900;
+  passa(s, 0.1);
+  s.hero.x -= 900;
+  alCostat();
+  passa(s, 0.3);
+  assert.ok(s.cofres.find((q) => q.id === c.id).obert && s.tro.vistos === 1);
+  // Per tot el camp n'hi ha: de mitjana, més d'un a cada pantalla i mitja, i mai a sobre d'una altra cosa
+  for (const lloc of ED.ORDRE) {
+    let n = 0;
+    for (let i = -12; i < 12; i++) for (let j = -12; j < 12; j++) {
+      const Ls = CAMP.solar(11, i, j, lloc);
+      const q = TRO.delSolar({ seed: 11 }, i, j, Ls);
+      if (!q) continue;
+      n++;
+      assert.ok(Ls.every((o) => CAMP.vora(o, q.x, q.y).d >= 15), `${lloc} ${i},${j}`);
+      assert.deepEqual(TRO.delSolar({ seed: 11 }, i, j, Ls), q, 'sempre és al mateix lloc');
+    }
+    assert.ok(n > 90 && n < 144, `${lloc}: ${n} cofres en 144 blocs`);
+  }
+});
+
+test('l’Eixam, l’or: cada enemic en deixa, els forts més, i val més amb la Moneda foradada', () => {
+  const s = nit();
+  const mata = (type) => {
+    const abans = s.gold;
+    EIX.fereix(s, gent(s, type, 80, 0), 1e6, { by: 'x' });
+    return s.gold - abans;
+  };
+  assert.deepEqual([mata('rata'), mata('banyut')], [TRO.COFRE.mort, TRO.COFRE.fort]);
+  porta(s, 'foradada', 5); // +60 %: en deu enemics, sis monedes més
+  let n = 0;
+  for (let i = 0; i < 10; i++) n += mata('rata');
+  assert.equal(n, 16);
+  assert.equal(s.tro.guanyat, s.gold);
+  // El que val un grapat puja amb el preu dels cofres: a mitja nit no queda en res
+  assert.equal(TRO.grapat(s, 1), 14);
+  s.tro.oberts = 8;
+  assert.equal(TRO.grapat(s, 0.5), Math.round(TRO.preu(s) / 2));
+});
+
+test('l’Eixam, les troballes: les bones surten poc, la sort les porta i, si fa massa que no en surt cap, també', () => {
+  const conta = (prep) => {
+    const s = nit();
+    if (prep) prep(s);
+    const per = [0, 0, 0, 0];
+    let k = 1;
+    const r = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 6000; i++) per[TRO.TROBALLES[TRO.una(s, r)].rar]++;
+    return per.map((n) => n / 60);
+  };
+  const net = conta();
+  assert.ok(Math.abs(net[0] - 58) < 3 && Math.abs(net[1] - 26) < 3 && Math.abs(net[2] - 12.5) < 2 && Math.abs(net[3] - 3.5) < 1, net.join(' '));
+  const sort = conta((s) => porta(s, 'ferradura', 3));
+  const seca = conta((s) => (s.tro.seca = 6));
+  const casa = conta((s) => (s.sort = 3));
+  for (const L of [sort, seca, casa]) assert.ok(L[2] + L[3] > 1.25 * (net[2] + net[3]) && L[0] < net[0], L.join(' '));
+  // Les que tenen un màxim deixen de sortir quan s'hi arriba
+  const s = porta(nit(), 'espero', 8);
+  let k = 7;
+  const r = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 400; i++) assert.notEqual(TRO.una(s, r, [1, 0, 0, 0]), 'espero');
+});
+
+test('l’Eixam, les troballes comunes: cada una suma el que diu', () => {
+  const st = (id, n = 1) => porta(nit(), id, n).st;
+  const net = nit().st;
+  for (const [id, k, v] of [['llima', 'dmg', 0.06], ['pendol', 'cad', 0.06], ['espero', 'spd', 0.05], ['lupa', 'area', 0.06], ['dau', 'crit', 0.04], ['candela', 'xp', 0.08], ['salabret', 'mag', 0.3], ['foradada', 'or', 0.12], ['ullal', 'fort', 0.14], ['morter', 'reac', 0.12]]) {
+    for (const n of [1, 3]) assert.ok(Math.abs(st(id, n)[k] - net[k] - v * n) < 1e-9, `${id} ×${n}: ${net[k]} → ${st(id, n)[k]}`);
+    assert.equal(TRO.xifra(id, 3), Math.round(300 * v), id);
+  }
+  // El pa dona un cor més, i ve ple
+  const p = nit();
+  p.hero.hp -= 3;
+  const [hp, max] = [p.hero.hp, p.hero.maxHp];
+  porta(p, 'pa');
+  assert.deepEqual([p.hero.maxHp, p.hero.hp], [max + 2, hp + 2]);
+  // El didal esquiva alguns cops, sense gastar res més
+  const d = porta(nit({ hp: 9999 }), 'didal', 6);
+  let [fora, cops] = [0, 0];
+  for (let i = 0; i < 300; i++) {
+    d.hero.inv = 0;
+    d.foes.length = 0;
+    gent(d, 'rata', d.hero.x + 3, d.hero.y, { stun: 0, cd: 0 });
+    const L = mira(d, 1 / 60);
+    fora += diuen(L, 'didal').length;
+    cops += L.filter((v) => v.t === 'mal').length;
+  }
+  const part = fora / (fora + cops);
+  assert.ok(fora + cops > 250 && Math.abs(part - TRO.xifra('didal', 6) / 100) < 0.08, `${fora} esquivats de ${fora + cops}`);
+  // L'ullal i el morter fan el que diuen
+  const mal = (id, n, type, o) => {
+    const s = porta(nit(), id, n);
+    const e = gent(s, type, 80, 0, dur);
+    EIX.fereix(s, e, 100, { by: 'x', ...o });
+    return 1e6 - e.hp;
+  };
+  assert.ok(Math.abs(mal('ullal', 2, 'banyut') / mal('ullal', 2, 'rata') - 1.28) < 0.01);
+  assert.ok(Math.abs(mal('morter', 5, 'rata', { re: 'vapor' }) / mal('morter', 5, 'rata') - 1.6) < 0.01);
+});
+
+test('l’Eixam, les troballes poc comunes: calze, clau, ploma, abrulls, corn, sorra, cinyell i mirall', () => {
+  // Calze: cada noranta enemics morts, mig cor
+  const a = porta(nit(), 'calze');
+  a.hero.hp = 2;
+  for (let i = 0; i < 89; i++) EIX.fereix(a, gent(a, 'rata', 90, 0), 1e6, { by: 'x' });
+  assert.equal(a.hero.hp, 2);
+  EIX.fereix(a, gent(a, 'rata', 90, 0), 1e6, { by: 'x' });
+  assert.equal(a.hero.hp, 3);
+  // Clau: una part dels cofres del camp no es paguen, i el preu no puja
+  const b = porta(nit({ hp: 9999 }), 'clau', 8);
+  let francs = 0;
+  for (let i = 0; i < 60; i++) {
+    b.gold = 1e6;
+    b.tro.fix.push({ id: `x${i}`, x: 200 + 40 * i, y: 0 });
+  }
+  for (let i = 0; i < 60; i++) {
+    [b.hero.x, b.hero.y] = [200 + 40 * i, 4];
+    b.on = '';
+    b.foes.length = 0;
+    for (const v of mira(b, 2 / 60)) if (v.t === 'cofre') francs += v.franc ? 1 : 0;
+    while (b.tro.cua) EIX.obreCofre(b);
+    b.tro.n.clau = 8;
+  }
+  assert.ok(b.tro.vistos >= 55 && b.tro.francs === francs && b.tro.oberts === b.tro.vistos - francs, `${b.tro.vistos} cofres, ${francs} de franc`);
+  assert.ok(francs / b.tro.vistos > 0.35 && francs / b.tro.vistos < 0.75, `${francs} de ${b.tro.vistos}`);
+  // Ploma: després d'un cop, corre més
+  const corre = (n) => {
+    const s = porta(nit({ hp: 9999 }), 'ploma', n);
+    gent(s, 'rata', s.hero.x + 4, s.hero.y, { stun: 0, cd: 0 });
+    passa(s, 0.1);
+    assert.ok(s.hurtN === 1);
+    s.foes.length = 0;
+    const x0 = s.hero.x;
+    passa(s, 1, { x: 1, y: 0 });
+    return s.hero.x - x0;
+  };
+  assert.ok(corre(1) > corre(0) * 1.35);
+  // Abrulls: en deixa caminant, fins a un màxim, i claven qui els trepitja
+  const c = porta(nit(), 'abrulls');
+  passa(c, 6, { x: 0, y: -1 });
+  assert.equal(c.tro.abrulls.length, TRO.xifra('abrulls', 1));
+  const t = c.tro.abrulls[4];
+  const e = gent(c, 'rata', t.x, t.y, dur);
+  const L = mira(c, 0.05);
+  assert.ok(diuen(L, 'abrulls').length === 1 && e.hp < 1e6 - 25 && c.by.abrulls > 0 && e.slow > 0);
+  assert.equal(c.tro.abrulls.length, TRO.xifra('abrulls', 1) - 1, 'cada un serveix un cop');
+  // Corn: en obrir un cofre, ataca més de pressa una estona
+  const g = porta(nit(), 'corn');
+  const cad = g.st.cad;
+  g.gold = 14;
+  [g.hero.x, g.hero.y] = [g.cofres[0].x, g.cofres[0].y + 6];
+  passa(g, 0.1);
+  assert.ok(Math.abs(g.st.cad - cad - 0.4) < 1e-9);
+  passa(g, TRO.xifra('corn', 1) + 0.2);
+  assert.ok(Math.abs(g.st.cad - cad) < 1e-9, 'i després s’acaba');
+  // Rellotge de sorra: la cadena aguanta més
+  const aguanta = (n) => {
+    const s = porta(nit(), 'sorra', n);
+    reacciona(s, 'vapor', gent(s, 'taut', 60, 0, dur));
+    passa(s, 1 / 60);
+    return s.re.cadena.T;
+  };
+  assert.ok(Math.abs(aguanta(2) / aguanta(0) - 1.6) < 1e-6);
+  // Cinyell: com menys vida, més mal
+  const h = porta(nit({ hp: 10 }), 'cinyell', 2);
+  const cop = () => {
+    const f = gent(h, 'rata', 80, 0, dur);
+    EIX.fereix(h, f, 100, { by: 'x' });
+    return 1e6 - f.hp;
+  };
+  const ple = cop();
+  h.hero.hp = 2; // en falten quatre
+  assert.ok(Math.abs(cop() / ple - 1.56) < 0.01);
+  // Mirall: una part dels atacs surten dues vegades
+  const surten = (n) => {
+    const s = porta(nit({}, [['fona', 2]]), 'mirall', n);
+    gent(s, 'taut', 70, 0, dur);
+    let k = 0;
+    for (const v of mira(s, 40, { x: 0, y: 0 })) if (v.t === 'tro' && v.id === 'mirall') k++;
+    return k;
+  };
+  assert.ok(surten(0) === 0 && surten(5) > 3, `${surten(5)}`);
+});
+
+test('l’Eixam, les troballes rares: n’hi ha una per a cada mena, i totes fan mal i reaccions', () => {
+  // Petard: qui mor esclata, i d'un en pot sortir un altre
+  const a = porta(nit(), 'petard', 60);
+  const L0 = rotllana(a, 9, 80, 0, { hp: 5, maxHp: 5, mass: 1 });
+  EIX.fereix(a, L0[0], 50, { by: 'x' });
+  let L = mira(a, 2);
+  assert.ok(diuen(L, 'petard').length >= 3 && a.by.petard > 0 && a.foes.length <= 6, `${diuen(L, 'petard').length} petards, en queden ${a.foes.length}`);
+  // Bola de neu: glaça
+  const prova = (id, n, cops = 60) => {
+    const s = porta(nit(), id, n);
+    const G = rotllana(s, 6, 80, 0);
+    let ev = [];
+    for (let i = 0; i < cops; i++) {
+      EIX.fereix(s, G[0], 10, { by: 'x' });
+      ev = ev.concat([...s.events], mira(s, 0.25));
+    }
+    return { s, G, n: diuen(ev, id).length, ev };
+  };
+  const neu = prova('neu', 10);
+  assert.ok(neu.n > 8 && neu.s.by.neu > 0 && neu.G[0].gel > 0, `neu ${neu.n}`);
+  const amp = prova('ampolla', 6);
+  assert.ok(amp.n > 8 && amp.s.by.ampolla > 0 && amp.G.slice(1).some((e) => e.hp < 1e6) && amp.ev.some((v) => v.t === 'llampec'), `ampolla ${amp.n}`);
+  // Bolet: un núvol de verí on ha mort algú
+  const b = porta(nit(), 'bolet', 80);
+  const [p, veina] = rotllana(b, 2, 80, 0);
+  Object.assign(p, { hp: 5, maxHp: 5 });
+  EIX.fereix(b, p, 50, { by: 'x' });
+  assert.ok(b.pools.some((q) => q.k === 'bolet'));
+  passa(b, 2);
+  assert.ok(veina.hp < 1e6 && b.by.bolet > 0 && veina.mena === 'veri', 'el del costat hi queda emmetzinat');
+  passa(b, 3);
+  assert.ok(!b.pools.some((q) => q.k === 'bolet'), 'i al cap d’una estona s’esvaeix');
+  // Navalla: els cops de triple mal tallen els del costat
+  const nav = prova('navalla', 14);
+  assert.ok(nav.n > 20 && nav.s.by.navalla > 0 && nav.G.slice(1).every((e) => e.hp < 1e6), `navalla ${nav.n}`);
+  // Esquella: cada tants segons, només si hi ha algú a prop
+  const c = porta(nit(), 'esquella');
+  assert.equal(diuen(mira(c, 12), 'esquella').length, 0, 'no toca per a ningú');
+  const f = gent(c, 'rata', 30, 0, { stun: 0, hp: 1e6, maxHp: 1e6 });
+  L = mira(c, 0.1);
+  assert.ok(diuen(L, 'esquella').length === 1 && c.by.esquella > 0 && f.kx > 0 && f.stun > 0);
+  // Capsa: cada trenta, una ànima que en busca d'altres
+  const d = porta(nit(), 'capsa');
+  const dolent = gent(d, 'taut', 60, 0, dur);
+  for (let i = 0; i < 30; i++) EIX.fereix(d, gent(d, 'rata', 90, 0), 1e6, { by: 'x' });
+  assert.equal(d.ghosts.filter((g) => g.k === 'anima').length, 1);
+  passa(d, 2);
+  assert.ok(d.by.capsa > 0 && dolent.hp < 1e6);
+  // I la mena de cada una reacciona amb la d'un altre atac
+  const r = porta(nit(), 'esquella');
+  const g = gent(r, 'taut', 30, 0, dur);
+  marcat(r, g, 'foc');
+  r.tro.toc = 99;
+  assert.ok(mira(r, 0.2).some((v) => v.t === 'reaccio'));
+  // Portar-ne una també compta quan una carta diu amb què combina
+  assert.ok(EIX.menesDutes(r).has('cop'));
+});
+
+test('l’Eixam, les troballes llegendàries: brasa, corona, doble fons, dalla i lluna', () => {
+  // Cor de brasa: aixeca un cop
+  const a = porta(nit(), 'brasa');
+  assert.equal(a.revives, 1);
+  a.hero.hp = 1;
+  gent(a, 'rata', a.hero.x + 3, a.hero.y, { stun: 0, cd: 0 });
+  passa(a, 0.3);
+  assert.ok(a.phase === 'joc' && a.revives === 0 && a.hero.hp > 1);
+  // Corona: més mal per cada troballa que es porta, ella inclosa
+  const b = porta(nit(), 'corona');
+  const u = b.st.dmg;
+  porta(b, 'salabret', 9);
+  assert.ok(Math.abs(b.st.dmg - u - 0.27) < 1e-9);
+  // Doble fons: en una bona part dels cofres del camp hi ha dues coses, i mai en els que no són del camp
+  const c = porta(nit(), 'doblefons', 2);
+  let dobles = 0;
+  for (let i = 0; i < 80; i++) dobles += EIX.obreCofre(c).length === 2 ? 1 : 0;
+  assert.ok(dobles > 30 && dobles < 80 && c.tro.dobles === dobles, `${dobles}`);
+  // Dalla: mata a l'instant, i als forts els fa deu vegades més mal
+  const d = porta(nit(), 'dalla', 9);
+  let morts = 0;
+  let cops = 0;
+  for (let i = 0; i < 400; i++) {
+    d.t += 0.3;
+    const e = gent(d, 'taut', 80, 0, { hp: 1e6, maxHp: 1e6 });
+    EIX.fereix(d, e, 1, { by: 'x' });
+    cops++;
+    if (e.dead) morts++;
+    d.foes.length = 0;
+  }
+  assert.ok(morts > 20 && morts < 90, `${morts} de ${cops}`);
+  const gros = gent(d, 'banyut', 80, 0, dur);
+  let top = 0;
+  for (let i = 0; i < 200; i++) {
+    d.t += 0.3;
+    const abans = gros.hp;
+    EIX.fereix(d, gros, 100, { by: 'x' });
+    top = Math.max(top, abans - gros.hp);
+  }
+  assert.ok(!gros.dead && top >= 990 && top < 3500, `${top}`);
+  // Bocí de lluna: algunes reaccions passen dos cops, i el segon no en porta cap altre
+  const reac = (n) => {
+    const s = porta(nit(), 'lluna', n);
+    const e = gent(s, 'taut', 60, 0, dur);
+    let k = 0;
+    for (let i = 0; i < 40; i++) {
+      reacciona(s, 'vapor', e);
+      k += mira(s, 0.5).filter((v) => v.t === 'reaccio').length;
+    }
+    return k;
+  };
+  assert.equal(reac(0), 40);
+  const k = reac(2);
+  assert.ok(k > 48 && k <= 80, `${k}`);
+});
+
+test('l’Eixam, els cofres que no es paguen: pugen el que es porta i, si ja tot és al màxim, donen una troballa', () => {
+  const s = nit({}, [['tall', 2], ['orbes', 1]]);
+  const puja = () => EIX.openChest(s, 1)[0];
+  for (let i = 0; i < 3; i++) assert.ok(puja().lvl > 1);
+  assert.ok(s.slots.every((a) => a.lvl === EIX.MAX_LVL));
+  const g = puja();
+  assert.ok(g.k === 'tro' && s.tro.n[g.id] === 1);
+  // De tant en tant, tres de cop
+  let tres = 0;
+  for (let i = 0; i < 300; i++) if (EIX.openChest(s).length === 3) tres++;
+  assert.ok(Math.abs(tres / 300 - TRO.COFRE.tres) < 0.07, `${tres} de 300`);
+});
+
+test('l’Eixam, les troballes: es desen amb la nit, i una nit desada amb la versió d’abans es pot reprendre', () => {
+  const s = EIX.create({ seed: 12, hero: 'guilla', hp: 9999 });
+  for (const id of TRO.TROB_IDS) EIX.troba(s, id);
+  s.gold = 500;
+  const b = createBot(s);
+  const juga = (q, bot, secs) => {
+    for (let i = 0; i < secs * 60; i++) {
+      EIX.step(q, think(bot));
+      q.events.length = 0;
+      while (q.pending > 0) EIX.take(q, EIX.offers(q)[0]);
+      while (q.tro.cua) EIX.obreCofre(q);
+      if (q.forge) EIX.claim(q);
+    }
+  };
+  juga(s, b, 30);
+  assert.ok(s.tro.total > TRO.TROB_IDS.length, 'n’ha obert algun');
+  const text = EIX.desa(s);
+  const u = EIX.repren(text, s.view);
+  assert.equal(EIX.desa(u), text);
+  assert.deepEqual([u.tro.n, u.st, u.cofres.map((c) => [c.id, c.obert])], [s.tro.n, s.st, s.cofres.map((c) => [c.id, c.obert])]);
+  const [b1, b2] = [createBot(s), createBot(u)];
+  juga(s, b1, 8);
+  juga(u, b2, 8);
+  assert.equal(EIX.desa(u), EIX.desa(s));
+  // D'una versió sense cofres del camp, i amb menys coses apuntades de les reaccions
+  const vell = JSON.parse(EIX.desa(EIX.create({ seed: 2 })));
+  delete vell.tro;
+  delete vell.re.altres;
+  const r = EIX.repren(JSON.stringify(vell));
+  assert.ok(r.tro.total === 0 && Array.isArray(r.re.altres) && r.cofres.length > 0);
+  passa(r, 2, { x: 1, y: 0 });
+});
+
+test('l’Eixam, les troballes: el receptari les apunta el primer cop, amb un vidre, i dues proeses les compten', () => {
+  const save = META.newSave();
+  const abans = save.vidres;
+  assert.ok(PROESA.trobada(save, 'llima') && !PROESA.trobada(save, 'llima') && !PROESA.trobada(save, 'drac'));
+  assert.deepEqual([save.vidres - abans, PROESA.trobades(save), save.trob.llima], [PROESA.PREMI_TROBALLA, 1, 2]);
+  assert.deepEqual(META.normalize({ ...JSON.parse(JSON.stringify(save)), trob: { llima: 3, drac: 1, petard: -2 } }).trob, { llima: 3 });
+  assert.deepEqual(META.normalize({}).trob, {});
+  // Descobrir-les totes, i obrir-ne vint en una nit
+  assert.equal(ED.PROESES.troballes.n, TRO.TROB_IDS.length);
+  for (const id of TRO.TROB_IDS) PROESA.trobada(save, id);
+  const got = META.bankSwarm(save, { won: false, t: 300, kills: 10, lit: 0, elits: 0, cofres: 20 });
+  assert.deepEqual(got.proeses.sort(), ['cofres', 'troballes']);
+  for (const id of ['cofres', 'troballes']) assert.ok(TEXTS[ED.PROESES[id].name] && TEXTS[ED.PROESES[id].desc] && hasIcon(ED.PROESES[id].icon), id);
+});
+
+test('l’Eixam: el jugador automàtic va a buscar els cofres del camp i n’obre una dotzena bona en una nit', () => {
+  const L = [['fanaler', 3], ['roc', 4], ['arna', 5]].map(([hero, seed]) => play({ hero, seed, hp: 40 }, { max: 420 }));
+  const com = L.map(({ s, log }) => `${s.hero.type}: ${s.tro.vistos} cofres, ${s.tro.total} troballes, el primer als ${log.cofres[0] && log.cofres[0][0].toFixed(0)} s`).join(' · ');
+  assert.ok(L.every(({ s, log }) => s.tro.vistos >= 7 && s.tro.total >= s.tro.vistos && log.cofres[0][0] < 45), com);
 }, true);
 
 if (fallen.length) {

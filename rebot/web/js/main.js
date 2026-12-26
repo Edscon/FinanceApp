@@ -16,6 +16,7 @@ import * as COFRES from './cofres.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
 import { RECEPTES, REACCIONS } from './eixam-dades.js';
+import { TROB_IDS } from './eixam-troballes.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
 import * as EIXAM from './eixam-joc.js';
@@ -2412,6 +2413,8 @@ async function boot() {
     const L = Object.keys(REACCIONS);
     for (const id of r === 'tots' ? L : +r ? L.slice(0, +r) : L.filter((k) => r.split(',').includes(k))) save.reaccions[id] = 1;
   }
+  // ?trob=14 (o totes): troballes que ja han sortit algun cop
+  if (q.get('trob')) for (const id of TROB_IDS.slice(0, q.get('trob') === 'totes' ? 99 : +q.get('trob'))) save.trob[id] = 1;
   // Amb paràmetres de sala es va de dret a la partida (proves); si no, al campament
   // ?mode=eixam: una nit de l'Eixam (vegeu `prova` a eixam-joc.js per a la resta de paràmetres)
   if (q.get('mode') === 'eixam') startSwarm(true);

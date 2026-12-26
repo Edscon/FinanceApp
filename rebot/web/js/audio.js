@@ -545,6 +545,86 @@ export function createEngine(ctx) {
       [0, 5, 9, 12, 17].forEach((n, i) => bell(t + i * 0.075, 440 * semi(n), 0.085, 1));
       noise(t, { type: 'bandpass', f: 900, f1: 5200, q: 1, dur: 0.4, vol: 0.07, a: 0.1, send: 0.4 });
     },
+    // Els cofres de l'Eixam: ja n'hi ha prou per a un; el pany i la tapa; cada carta que passa (k: com d'aturada està la ruleta), i el que ha
+    // tocat, que sona més ple com més rar és (k: de 0 a 3)
+    apunt: (t) => {
+      tone(t, { f: 1046.5, dur: 0.07, vol: 0.09 });
+      tone(t + 0.07, { f: 1568, dur: 0.16, vol: 0.1, send: 0.3 });
+    },
+    obre_cofre: (t, o) => {
+      noise(t, { type: 'bandpass', f: 2600, q: 5, dur: 0.04, vol: 0.34 });
+      tone(t, { type: 'square', f: 420, f1: 260, dur: 0.05, vol: 0.06 });
+      noise(t + 0.05, { type: 'bandpass', f: 420, f1: 1300, q: 5, dur: 0.17, vol: 0.4, a: 0.02 });
+      tone(t + 0.05, { f: 130, f1: 220, dur: 0.16, vol: 0.2, a: 0.02 });
+      noise(t + 0.1, { type: 'highpass', f: 3800, dur: 0.3, vol: 0.05, a: 0.08, send: 0.4 });
+      if (o.or) chime(t + 0.12, [784, 1174.7], 0.06, 0.05);
+    },
+    tic: (t, o) => {
+      const k = o.k ?? 0.5;
+      tone(t, { type: 'triangle', f: 1250 + 500 * k, f1: 900 + 300 * k, dur: 0.028 + 0.02 * k, vol: 0.09 + 0.07 * k, a: 0.001 });
+      noise(t, { type: 'bandpass', f: 3400, q: 3, dur: 0.012, vol: 0.12 + 0.1 * k, a: 0.001 });
+    },
+    premi: (t, o) => {
+      const k = o.k ?? 0;
+      // El cop sec de la carta que es planta i, a sobre, un acord que puja: de dues notes a tota una escala
+      noise(t, { type: 'bandpass', f: 1500, q: 1.4, dur: 0.05, vol: 0.26 });
+      tone(t, { f: 180, f1: 80, dur: 0.12, vol: 0.26 + 0.08 * k });
+      const N = [[0, 7], [0, 4, 7], [0, 4, 7, 11, 14], [0, 4, 7, 12, 16, 19, 24]][k] || [0, 7];
+      N.forEach((n, i) => bell(t + 0.02 + i * (k > 2 ? 0.07 : 0.055), 587.3 * semi(n), 0.055 + 0.008 * k, 0.6 + 0.25 * k));
+      if (k > 1) noise(t + 0.02, { type: 'highpass', f: 5200, dur: 0.25 + 0.2 * k, vol: 0.05, a: 0.05, send: 0.4 });
+      if (k > 2) for (const n of [0, 7, 12]) tone(t + 0.02, { type: 'triangle', f: 146.8 * semi(n), dur: 1, vol: 0.09, a: 0.02, send: 0.5 });
+    },
+    // I les troballes, quan fan alguna cosa
+    clauet: (t) => {
+      noise(t, { type: 'bandpass', f: 2900, q: 6, dur: 0.03, vol: 0.3 });
+      noise(t + 0.07, { type: 'bandpass', f: 1900, q: 6, dur: 0.04, vol: 0.34 });
+      bell(t + 0.13, 1318.5, 0.07, 0.7);
+      bell(t + 0.2, 1975.5, 0.06, 0.8);
+    },
+    abrull: (t) => {
+      tone(t, { type: 'square', f: 2100, f1: 1500, dur: 0.04, vol: 0.06 });
+      noise(t, { type: 'bandpass', f: 4300, q: 3, dur: 0.05, vol: 0.42 });
+    },
+    corn: (t) => {
+      for (const [d, f, l] of [[0, 220, 0.2], [0.21, 330, 0.55]]) for (const [m, v] of [[1, 0.07], [1.006, 0.05], [2, 0.022]]) tone(t + d, { type: 'sawtooth', f: f * m * 0.97, f1: f * m, dur: l, vol: v, a: 0.04, send: 0.4 });
+      noise(t, { type: 'bandpass', f: 600, q: 1, dur: 0.6, vol: 0.06, a: 0.05 });
+    },
+    didal: (t) => {
+      tone(t, { type: 'triangle', f: 2637, dur: 0.18, vol: 0.13, send: 0.4 });
+      noise(t, { type: 'bandpass', f: 1200, f1: 3400, q: 1.4, dur: 0.12, vol: 0.3, a: 0.02 });
+    },
+    petard: (t) => {
+      noise(t, { f: 5200, f1: 500, dur: 0.12, vol: 0.42 });
+      tone(t, { f: 210, f1: 60, dur: 0.1, vol: 0.32 });
+      noise(t + 0.05, { type: 'highpass', f: 4200, dur: 0.09, vol: 0.06 });
+    },
+    neu: (t) => {
+      noise(t, { type: 'bandpass', f: 1500, f1: 600, q: 0.7, dur: 0.11, vol: 0.28 });
+      tone(t, { f: 240, f1: 110, dur: 0.07, vol: 0.14 });
+    },
+    bolet: (t) => {
+      tone(t, { f: 260, f1: 620, dur: 0.07, vol: 0.18 });
+      noise(t + 0.04, { type: 'bandpass', f: 1700, f1: 700, q: 0.8, dur: 0.22, vol: 0.13, a: 0.03 });
+    },
+    navalla: (t) => {
+      noise(t, { type: 'bandpass', f: 3600, f1: 7200, q: 2.2, dur: 0.09, vol: 0.48 });
+      tone(t + 0.01, { type: 'triangle', f: 3100, f1: 2300, dur: 0.07, vol: 0.05, send: 0.3 });
+    },
+    esquella: (t) => {
+      for (const [d, v] of [[0, 1], [0.13, 0.6]]) {
+        for (const [f, q] of [[587, 0.07], [845, 0.055], [1410, 0.025]]) tone(t + d, { type: 'square', f, dur: 0.2, vol: q * v * 0.8, a: 0.002, send: 0.3 });
+        noise(t + d, { type: 'bandpass', f: 2200, q: 3, dur: 0.03, vol: 0.2 * v });
+      }
+    },
+    anima: (t) => {
+      tone(t, { f: 740, f1: 1180, dur: 0.26, vol: 0.07, a: 0.05, send: 0.7 });
+      tone(t + 0.03, { f: 1110, f1: 1480, dur: 0.22, vol: 0.035, a: 0.05, send: 0.7 });
+    },
+    dalla: (t) => {
+      noise(t, { type: 'bandpass', f: 700, f1: 4200, q: 1.6, dur: 0.16, vol: 0.34, a: 0.03 });
+      tone(t + 0.12, { f: 120, f1: 44, dur: 0.2, vol: 0.4 });
+      noise(t + 0.12, { type: 'bandpass', f: 2700, q: 4, dur: 0.05, vol: 0.2, send: 0.4 });
+    },
     // Interfície
     tap: (t) => tone(t, { f: 880, dur: 0.035, vol: 0.15 }),
     tab: (t) => tone(t, { f: 660, dur: 0.04, vol: 0.13 }),
