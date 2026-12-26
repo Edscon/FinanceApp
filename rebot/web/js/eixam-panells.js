@@ -7,6 +7,8 @@ import { ARTEFACTES, RECEPTES, PARELLA, JUNTS, EXTRES, PROESES, MERCAT, MENES, R
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, xifra } from './eixam-troballes.js';
 import { menesDe } from './eixam-reaccions.js';
 import * as PU from './eixam-pujades.js';
+import { repartiment, partDe } from './eixam-compte.js';
+import { perReaccio } from './eixam-mostra.js';
 import * as PROESA from './proeses.js';
 import { MAX_LVL, SLOTS, isMax, nameOf } from './eixam.js';
 
@@ -119,8 +121,29 @@ function parella(slots, id) {
   return line;
 }
 
+// La finestreta on es veu un artefacte en acció (vegeu eixam-mostra.js), amb la seva icona en un racó (o les que digui `icones`). S'engega quan el panell ja és a la pàgina, que és
+// quan se sap quant fa. a: el que ja se'n porta; o: la targeta que hi puja
+function mostraEl(ids, a, o, icones = ids) {
+  const e = el('div', 'mostra');
+  const cv = document.createElement('canvas');
+  const ic = el('span', 'segells');
+  for (const id of icones) ic.append(iconEl(id, 25));
+  e.append(cv, ic);
+  e.engega = (mostra) => {
+    e.engega = () => {}; // un sol cop, encara que la llista es torni a fer
+    const r = Math.min(2.5, window.devicePixelRatio || 1);
+    cv.width = Math.round(e.clientWidth * r);
+    cv.height = Math.round(e.clientHeight * r);
+    if (!mostra(cv, { a, o, seed: hash(ids.join()) % 9973 })) e.classList.add('sense');
+  };
+  return e;
+}
+const engega = (body, mostra) => mostra && body.querySelectorAll('.mostra').forEach((e) => e.engega(mostra));
+export const ataca = (ids) => ids.some((id) => !ARTEFACTES[id] || !ARTEFACTES[id].tal); // els talismans no ataquen: no tenen res per ensenyar
+
 // Una targeta: un artefacte nou, amb el que fa, o un que ja es porta, amb els números que li milloren. El marc, el color i la cinta són els de la raresa.
-function targeta(s, o, i, save) {
+// viva: si ha de portar la finestreta on es veu el que fa (els talismans no en tenen: no ataquen)
+function targeta(s, o, i, save, viva = false) {
   const especial = EXTRES[o.id];
   const { slots } = s;
   const a = ARTEFACTES[o.id] || RECEPTES[o.id];
@@ -133,9 +156,11 @@ function targeta(s, o, i, save) {
   c.style.setProperty('--c', RARESES[r].color);
   frame(c, { fill: FONS_RAR[r], inner: r ? RARESES[r].color : LINIA.nou, marc: MARC_RAR[r], seed: hash(o.id) });
   const ids = duu ? duu.ids : [o.id];
-  const ic = el('div', `ic${ids.length > 1 ? ' doble' : ''}`);
+  const ambMostra = viva && !especial && ataca(ids);
+  if (ambMostra) c.classList.add('amb-mostra');
+  const ic = ambMostra ? mostraEl(ids, duu || null, o) : el('div', `ic${ids.length > 1 ? ' doble' : ''}`);
   if (especial) ic.append(iconEl(especial.icon, 50));
-  else for (const id of ids) ic.append(iconEl(id, ids.length > 1 ? 36 : 50));
+  else if (!ambMostra) for (const id of ids) ic.append(iconEl(id, ids.length > 1 ? 36 : 50));
   const tx = el('div', 'tx');
   if (especial) tx.append(el('div', 'nom', especial.name), el('div', 'desc', especial.desc));
   else {
@@ -196,7 +221,7 @@ function escolta(fn) {
 }
 
 // Pujada de nivell: tria una targeta, o paga per canviar-les. `queden`: quantes tries més vindran darrere
-export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCanvi = null, rapid = false, save = null }) {
+export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCanvi = null, rapid = false, save = null, mostra = null }) {
   const body = el('div', 'cos eixam-tria');
   body.append(el('h2', 'titol', T('Nivell {n}', { n: level })), el('p', 'sub', queden > 1 ? T('Tria’n un. Te’n queden {n} més.', { n: queden }) : queden ? 'Tria’n un. Te’n queda un altre.' : 'Tria’n un.'));
   let done = false;
@@ -214,7 +239,7 @@ export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCa
     }, 170);
   };
   const L = ofertes.map((o, i) => {
-    const c = targeta(s, o, i, save);
+    const c = targeta(s, o, i, save, !!mostra);
     c.addEventListener('click', () => pick(o, c));
     body.append(c);
     return c;
@@ -237,6 +262,7 @@ export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCa
     body.append(peu);
   }
   show(body, `rapid${rapid ? ' altres' : ''}`);
+  engega(body, mostra);
   // Cada targeta fa el seu soroll en sortir: l'orella sap si n'hi ha cap de bona abans que l'ull
   ofertes.forEach((o, i) => A.play('targeta', { k: o.rar || 0, i, d: 0.03 + 0.06 * i }, 0));
   const bo = Math.max(...ofertes.map((o) => o.rar || 0));
@@ -362,7 +388,7 @@ function cosa(q) {
 }
 
 // Un fanal encès: es poden fondre dos artefactes a nivell 3. Primer es proposa la millor parella; se'n pot triar una altra.
-export function fornal({ s, premi, parelles, onFuse, onSkip }) {
+export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
   const { slots } = s;
   const body = el('div', 'cos eixam-fornal');
   body.append(el('h2', 'titol', 'Fanal encès'));
@@ -415,16 +441,23 @@ export function fornal({ s, premi, parelles, onFuse, onSkip }) {
       cos.append(el('div', 'tx', 'Tria’n dos.'));
       return;
     }
+    const [a, b] = [slots[f.i], slots[f.j]];
+    const ids = f.own ? [f.own] : f.ids;
     const ic = el('div', 'ic');
-    if (f.own) ic.append(iconEl(f.own, 60));
+    if (mostra) card.classList.add('amb-mostra', 'dalt');
+    else if (f.own) ic.append(iconEl(f.own, 60));
     else ic.append(iconEl(f.ids[0], 36), iconEl(f.ids[1], 36));
     const tx = el('div', 'tx');
     const rar = el('div', 'rar');
     rar.append(el('span', 'que', f.own ? 'Fusió pròpia' : 'Fusió lliure'), ...menesEl(f.own ? [f.own] : f.ids));
     tx.append(el('div', 'nom', f.own ? RECEPTES[f.own].name : put(nameOf({ ids: f.ids }).map(tr).join(' + '))), rar);
     tx.append(el('div', 'desc', f.own ? RECEPTES[f.own].desc : T('Fa el que feien tots dos, un {n} % més fort, i et deixa un lloc lliure.', { n: Math.round((JUNTS - 1) * 100) })));
-    if (f.own) tx.append(xifresEl(s, f.own, MAX_LVL, PU.hereta(f.own, [slots[f.i], slots[f.j]])[f.own], { max: 3 }));
-    cos.append(ic, tx);
+    const m = PU.hereta(f.own, [a, b]);
+    if (f.own) tx.append(xifresEl(s, f.own, MAX_LVL, m[f.own], { max: 3 }));
+    // El que en sortirà, en acció (dos talismans no ataquen: no hi ha res per veure)
+    const e = mostra && mostraEl(ids, { ids, lvl: MAX_LVL, own: !!f.own, mes: (a.mes || 0) + (b.mes || 0), m }, null);
+    cos.append(e || ic, tx);
+    if (e && cos.isConnected) e.engega(mostra);
   };
   pinta();
   body.append(row, card, go, button('Ara no', () => {
@@ -435,6 +468,7 @@ export function fornal({ s, premi, parelles, onFuse, onSkip }) {
     onSkip();
   }, 'fluix'));
   show(body, 'rapid');
+  engega(body, mostra);
   escolta((e) => {
     if (e.key === 'Enter') go.click();
   });
@@ -444,28 +478,32 @@ export function fornal({ s, premi, parelles, onFuse, onSkip }) {
 // una la marca, i els seus dos artefactes surten més sovint (vegeu `possibles` a eixam.js); a sota, els artefactes que encara són
 // tancats. Les reaccions: totes les parelles de menes; tocar una mena n'ensenya les seves i quins artefactes en fan. I les troballes, per raresa.
 let apartat = 'fusions';
-export function receptari({ save, onMarca, onClose, obre = null }) {
+// mostra: qui fa les finestretes on es veu en acció cada fusió i cada reacció descoberta (vegeu eixam-joc.js)
+export function receptari({ save, onMarca, onClose, obre = null, mostra = null }) {
   const body = el('div', 'cos llista receptari');
   const list = el('div', 'rotlle');
   const sub = el('p', 'sub');
   const subs = el('div', 'subpestanyes');
   if (obre) apartat = obre;
   let mena = null; // la que es mira, a les reaccions
+  const vives = {}; // les finestretes: es guarden, que en tocar una targeta no tornin a començar
+  const viu = (id, fes) => (vives[id] ||= fes());
   const fusions = () => {
     for (const id in RECEPTES) {
       const r = RECEPTES[id];
       const vista = save.receptes[id] || 0;
       const pot = PROESA.possible(save, id);
       const on = save.crida === id;
-      const c = el(pot ? 'button' : 'div', `carta eix recepta${vista ? '' : ' oculta'}${on ? ' marcada' : ''}${pot ? '' : ' tancada'}`);
+      const viva = !!(mostra && vista);
+      const c = el(pot ? 'button' : 'div', `carta eix recepta${viva ? ' amb-mostra' : ''}${vista ? '' : ' oculta'}${on ? ' marcada' : ''}${pot ? '' : ' tancada'}`);
       if (pot) {
         c.type = 'button';
         c.setAttribute('aria-pressed', String(on));
       }
       c.dataset.id = id;
       frame(c, { fill: on ? '#2a2418' : '#201f26', inner: on ? '#c9963a' : vista ? LINIA.fos : LINIA.nou, marc: vista ? 'trena' : on ? 'or' : null, seed: hash(id) });
-      const ic = el('div', 'ic');
-      ic.append(iconEl(id, 48));
+      const ic = viva ? viu(id, () => mostraEl([id], { ids: [id], lvl: MAX_LVL, own: true }, null)) : el('div', 'ic');
+      if (!viva) ic.append(iconEl(id, 48));
       const tx = el('div', 'tx');
       tx.append(el('div', 'nom', vista ? r.name : 'Per descobrir'));
       if (vista) {
@@ -548,11 +586,13 @@ export function receptari({ save, onMarca, onClose, obre = null }) {
     for (const id of L.sort((a, b) => !save.reaccions[a] - !save.reaccions[b])) {
       const r = REACCIONS[id];
       const vista = !!save.reaccions[id];
-      const c = el('div', `carta eix recepta de-reaccio${vista ? '' : ' oculta'}`);
+      const viva = !!(mostra && vista);
+      const c = el('div', `carta eix recepta de-reaccio${viva ? ' amb-mostra' : ''}${vista ? '' : ' oculta'}`);
       c.dataset.id = id;
       frame(c, { fill: '#201f26', inner: vista ? MENES[r.de[0]].color : LINIA.nou, marc: vista ? 'ferro' : null, seed: hash(id) });
-      const ic = el('div', 'ic doble');
-      ic.append(...r.de.map((m) => iconEl(MENES[m].icon, 36)));
+      const a = viva && perReaccio(id);
+      const ic = viva ? viu(id, () => mostraEl(a.ids, a, null, r.de.map((m) => MENES[m].icon))) : el('div', 'ic doble');
+      if (!viva) ic.append(...r.de.map((m) => iconEl(MENES[m].icon, 36)));
       const tx = el('div', 'tx');
       const nom = el('div', 'nom', vista ? null : 'Per descobrir');
       if (vista) nom.append(reaccioEl(id));
@@ -604,6 +644,7 @@ export function receptari({ save, onMarca, onClose, obre = null }) {
     }[apartat]);
     list.textContent = '';
     ({ fusions, reaccions, troballes })[apartat]();
+    if (list.isConnected) engega(list, mostra);
   };
   pinta();
   body.append(el('h2', 'titol', 'Receptari'), subs, sub, list);
@@ -613,6 +654,7 @@ export function receptari({ save, onMarca, onClose, obre = null }) {
   };
   body.append(button('Torna', tanca));
   show(body, 'fosc ple').back = tanca;
+  engega(list, mostra);
 }
 
 // La targeta d'una troballa. n: quantes se'n porten (o 0, si encara no s'ha descobert)
@@ -640,18 +682,42 @@ function cartaTroballa(id, n, amb = false) {
   return c;
 }
 
+// Qui ha fet el mal, de més a menys, amb una barra per a cada un. max: quants se n'ensenyen; la resta va tota junta
+const perCent = (k) => (k > 0 && k < 0.01 ? '<1 %' : T('{n} %', { n: Math.round(k * 100) }));
+export function quiPica(s, max = 6) {
+  const L = repartiment(s);
+  if (!L.length) return null;
+  const e = el('div', 'qui-pica');
+  e.append(el('h3', 'seccio', 'Qui ha fet el mal'));
+  const surt = L.slice(0, L.length > max ? max - 1 : max);
+  const resta = L.slice(surt.length).reduce((t, o) => t + o.part, 0);
+  for (const o of [...surt, ...(resta > 0 ? [{ name: 'La resta', part: resta, color: '#8d8894' }] : [])]) {
+    const f = el('div', 'fila-mal');
+    f.style.setProperty('--c', o.color);
+    f.style.setProperty('--k', (o.part / L[0].part).toFixed(3));
+    const ic = el('span', 'ic');
+    if (o.icon) ic.append(iconEl(o.icon, 20));
+    f.append(ic, o.reaccio ? reaccioEl(o.reaccio, 'span') : el('span', 'nom-mal', o.name), el('i'), el('b', null, perCent(o.part)));
+    e.append(f);
+  }
+  return e;
+}
+
 // El que portes, un per un (des de la pausa)
-export function llista({ s, onClose }) {
+export function llista({ s, onClose, mostra = null }) {
   const { slots, tro } = s;
   const body = el('div', 'cos llista eixam-llista');
   body.append(el('h2', 'titol', tro && tro.total ? 'Artefactes i troballes' : 'Artefactes'));
   const list = el('div', 'rotlle');
+  const mal = quiPica(s, 8);
+  if (mal) list.append(mal);
   for (const a of slots) {
     for (const id of a.ids) {
-      const c = el('div', 'carta eix');
+      const viva = mostra && ataca([id]);
+      const c = el('div', `carta eix${viva ? ' amb-mostra' : ''}`);
       frame(c, { fill: '#201f26', inner: a.own || a.ids.length > 1 ? LINIA.fos : LINIA.nou, marc: a.own || a.ids.length > 1 ? 'trena' : MARC[a.lvl], seed: hash(id) });
-      const ic = el('div', 'ic');
-      ic.append(iconEl(id, 42));
+      const ic = viva ? mostraEl([id], { ids: [id], lvl: a.lvl, own: a.own, mes: a.mes || 0, m: a.m || {} }, null) : el('div', 'ic');
+      if (!viva) ic.append(iconEl(id, 42));
       const tx = el('div', 'tx');
       const d = ARTEFACTES[id] || RECEPTES[id];
       const rar = el('div', 'rar');
@@ -680,4 +746,5 @@ export function llista({ s, onClose }) {
   };
   body.append(button('Torna', tanca));
   show(body, 'fosc').back = tanca;
+  engega(list, mostra);
 }

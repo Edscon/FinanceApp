@@ -1216,6 +1216,14 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .punts-nivell { display: flex; gap: calc(var(--u) * 4); }
 .punts-nivell i { width: calc(var(--u) * 8); height: calc(var(--u) * 8); transform: rotate(45deg); background: #3b3942; box-shadow: 0 0 0 calc(var(--u) * 1.4) #0b0a0d; }
 .punts-nivell i.ple { background: var(--or); }
+/* La finestreta on es veu l'artefacte en acció, amb la seva icona en un racó */
+.carta.eix.amb-mostra { align-items: stretch; padding: calc(var(--u) * 9) calc(var(--u) * 13) calc(var(--u) * 9) calc(var(--u) * 9); gap: calc(var(--u) * 11); }
+.carta.eix.amb-mostra .tx { align-self: center; }
+.mostra { position: relative; flex: none; width: calc(var(--u) * 100); min-height: calc(var(--u) * 100); border-radius: calc(var(--u) * 7); overflow: hidden; background: #14131a; }
+.mostra canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mostra::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--u) * 1.5) #0b0a0d, inset 0 0 calc(var(--u) * 14) rgba(6, 5, 9, 0.75); }
+.mostra .segells { position: absolute; z-index: 1; left: calc(var(--u) * 3); top: calc(var(--u) * 3); display: flex; padding: calc(var(--u) * 2); border-radius: calc(var(--u) * 16); background: rgba(12, 11, 16, 0.78); }
+.mostra .segells .icona + .icona { margin-left: calc(var(--u) * -7); }
 /* La raresa d'una targeta: la cinta, sobre la vora de dalt; i les dues més bones, amb una claror al darrere */
 .carta.eix > .cinta { position: absolute; top: calc(var(--u) * (2 - 10 * var(--t, 1))); right: calc(var(--u) * 15); padding: calc(var(--u) * 1) calc(var(--u) * 10) calc(var(--u) * 2); border-radius: calc(var(--u) * 9); background: var(--c); box-shadow: 0 0 0 calc(var(--u) * 2) #0b0a0d; font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 700; line-height: 1.25; color: #17141c; }
 .carta.eix.rar2, .carta.eix.rar3 { z-index: 0; }
@@ -1323,3 +1331,16 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .carta.de-troballa .nom { color: var(--c); }
 .carta.de-troballa .nom b, .carta.de-troballa .desc b { color: #ffe39a; font-weight: 700; }
 .receptari .carta.eix.de-troballa { min-height: calc(var(--u) * 58); }
+
+/* Qui ha fet el mal: una barra per a cada artefacte, reacció o troballa, del seu color */
+.qui-pica { width: 100%; display: flex; flex-direction: column; gap: calc(var(--u) * 6); padding: calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 8); text-align: left; }
+.qui-pica .seccio { margin: 0 0 calc(var(--u) * 2); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21); line-height: 1.1; color: var(--text); }
+.fila-mal { display: grid; grid-template-columns: calc(var(--u) * 22) minmax(0, 0.9fr) minmax(0, 1fr) calc(var(--u) * 42 * var(--t, 1)); align-items: center; gap: calc(var(--u) * 7); font-size: calc(var(--u) * 13.5 * var(--t, 1)); line-height: 1.15; color: var(--text); }
+.fila-mal .ic { display: flex; justify-content: center; }
+.fila-mal i { height: calc(var(--u) * 8); border-radius: calc(var(--u) * 4); background: linear-gradient(90deg, var(--c) calc(var(--k) * 100%), rgba(255, 255, 255, 0.08) 0); box-shadow: 0 0 0 calc(var(--u) * 1.4) #0b0a0d; }
+.fila-mal b { text-align: right; font-variant-numeric: tabular-nums; color: var(--clar, #f4ead4); }
+.fila-mal .reaccio, .fila-mal .nom-mal { overflow-wrap: anywhere; }
+/* La fornal: el que en sortirà, en acció i en gran */
+.carta.eix.amb-mostra.dalt .dins { flex-direction: column; align-items: stretch; gap: calc(var(--u) * 10); }
+.carta.eix.amb-mostra.dalt .mostra { width: 100%; min-height: calc(var(--u) * 150); }
+.carta.eix.amb-mostra.dalt .tx { align-self: stretch; padding: 0 calc(var(--u) * 6) calc(var(--u) * 4); }

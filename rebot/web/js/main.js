@@ -139,6 +139,7 @@ function openCamp(gained = 0) {
   UI.pauseButton(false);
   A.music('camp');
   UI.hub({
+    mostra: (cv, o) => EIXAM.mostra(cv, { hero: save.hero, ...o }), // les finestretes del receptari
     save,
     day: today(),
     gained,
@@ -2232,6 +2233,7 @@ window.rebotBack = () => {
 
 function tick(dt) {
   if (g.mode === 'eixam') return EIXAM.tick(dt, blind);
+  EIXAM.avancaMostres(dt); // les del receptari, si està obert
   const s = g.s;
   g.time += dt;
   if (freeze > 0) freeze -= dt;

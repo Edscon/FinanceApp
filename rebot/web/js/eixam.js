@@ -598,7 +598,7 @@ function blast(s, x, y, r, n, o) {
 
 function hitHero(s, n, e) {
   const h = s.hero;
-  if (h.inv > 0 || s.phase !== 'joc' || TR.esquiva(s)) return false;
+  if (h.inv > 0 || s.phase !== 'joc' || (s.mostra && !s.mostra.toquen) || TR.esquiva(s)) return false;
   if (h.type === 'escuder' && s.tret.sola <= 0) return planta(s);
   const sh = s.slots.find((a) => a.shield && (a.ids.includes('escut') || a.ids.includes('cuirassa')));
   if (sh) {
@@ -3466,6 +3466,51 @@ export const troba = (s, id) => TR.agafa(s, id);
 // ---------- Un pas ----------
 
 const QUIET = { on: false, x: 0, y: 0 };
+
+// ---------- Les mostres ----------
+
+// El camp d'una mostra: el mateix combat, petit i net, perquè es vegi què fa un sol artefacte (vegeu eixam-mostra.js). a: el que ja se'n porta, si se'n
+// porta; o: la targeta que hi puja. toquen: si els enemics poden ferir l'heroi, pels que responen quan els toquen (l'heroi no en cau mai)
+export function creaMostra({ nit, hero, power = 1, view, seed = 1, a = null, o = null, toquen = false }) {
+  const s = create({ seed, nit: NITS[nit].sol ? RUTA[0] : nit, hero, power, view, calma: 1 });
+  Object.assign(s, { calma: 0, slots: [], jars: [], picks: [], lamps: [], coses: [], cofres: [], foes: [], events: [], mostra: { toquen, cops: new Map() } });
+  if (a) s.slots.push({ ...slot([...a.ids], a.lvl, a.own), mes: a.mes || 0, m: structuredClone(a.m || {}) });
+  if (o) puja(s, o);
+  stats(s);
+  return s;
+}
+
+// Un pas d'una mostra: camina, ataca i li venen enemics, però no corre cap rellotge ni passa res més. Els enemics cauen al tercer cop, facin el mal que facin
+export const COPS_MOSTRA = 3;
+export function pasMostra(s, inp, dt = DT) {
+  const { cops } = s.mostra;
+  s.t += dt;
+  s.hero.hp = s.hero.maxHp;
+  s.load = 0; // sense fuetada, que la fan tots: aquí només s'hi ha de veure el que fa aquest
+  index(s);
+  walk(s, inp, dt);
+  follow(s, dt);
+  acts(s, dt);
+  flying(s, dt);
+  RE.pas(s, dt);
+  foes(s, dt);
+  for (const e of s.foes) {
+    if (e.dead) {
+      cops.delete(e.id);
+      continue;
+    }
+    const c = cops.get(e.id);
+    if (!c) cops.set(e.id, { hp: e.hp, n: 0 });
+    else if (e.hp < c.hp) {
+      if (++c.n >= COPS_MOSTRA - 1) e.hp = Math.min(e.hp, 0.01);
+      c.hp = e.hp;
+    }
+  }
+  s.gems.length = s.picks.length = 0;
+  if (s.foes.some((e) => e.dead)) s.foes = s.foes.filter((e) => !e.dead);
+}
+// Hi fa entrar un enemic. hp: la vida que té; com que cau al tercer cop, només cal que sigui prou
+export const entraMostra = (s, type, x, y, hp = 1e7) => spawn(s, type, x, y, { force: true, hpk: hp / FOES[type].hp });
 
 export function step(s, inp, dt = DT) {
   if (s.phase === 'mort' || s.phase === 'fi') return;

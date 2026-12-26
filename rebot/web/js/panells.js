@@ -234,7 +234,7 @@ export function viatge(c) {
 // El receptari de fusions, que s'obre des dels costats del botó de jugar
 export function llibre(c) {
   const { save } = c.o;
-  receptari({ save, onMarca: () => c.o.onChange('recepta', save.crida), onClose: () => hubRefresh() });
+  receptari({ save, mostra: c.o.mostra, onMarca: () => c.o.onChange('recepta', save.crida), onClose: () => hubRefresh() });
 }
 
 // ---------- Cofres ----------

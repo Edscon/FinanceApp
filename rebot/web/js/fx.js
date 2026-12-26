@@ -61,7 +61,20 @@ export function ring(fx, x, y, r0, r1, color, dur = 0.32, w = 1.3) {
 }
 
 export function num(fx, x, y, text, color = PAL.bone, size = 8) {
-  fx.nums.push({ x: x + (R() - 0.5) * 4, y, text: tr(String(text)), color, size, life: 0, max: 0.75 });
+  const o = { x: x + (R() - 0.5) * 4, y, text: tr(String(text)), color, size, life: 0, max: 0.75 };
+  fx.nums.push(o);
+  return o;
+}
+
+// Una xifra que encara es veu i creix: torna a fer el saltet, sense baixar d'on és. (x, y): on és ara l'enemic
+export function creix(o, text, size, x, y) {
+  const alt = (l) => easeOut(l / o.max) * 9;
+  const life = Math.min(o.life, 0.12 * o.max);
+  o.y = Math.max(y - 12, o.y - alt(o.life) + alt(life));
+  o.x += (x - o.x) * 0.5;
+  o.text = text;
+  o.size = Math.max(o.size, size);
+  o.life = life;
 }
 
 // `from`: abans de caure, ve corrent d'allà

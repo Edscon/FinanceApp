@@ -1498,7 +1498,7 @@ export function settings(o) {
 // loot: { vidres, chests: [ids] } — els vidres i els cofres que s'han guanyat
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
 // viatge: { punts, mapes: [{ icon, name, fet, ara }] }, a l'Eixam
-export function ending({ won, title, sub, note, hero, path, viatge = null, stats, relics, trob = [], loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
+export function ending({ won, title, sub, note, hero, path, viatge = null, stats, relics, mal = null, trob = [], loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
   const body = el('div', 'cos final');
   if (hero) {
     const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
@@ -1569,6 +1569,7 @@ export function ending({ won, title, sub, note, hero, path, viatge = null, stats
       box.append(tb);
     }
   }
+  if (mal) box.append(mal);
   if (mst && mst.rows.length) {
     // Reptes de l'heroi que han avançat en aquesta partida
     const rp = el('div', 'avenc');

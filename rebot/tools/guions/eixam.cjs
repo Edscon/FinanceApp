@@ -6,6 +6,9 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=modes" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=principal&nou=1&principal=si" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tria&mode=eixam&seed=3" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=mostres&mode=eixam&hp=40&fet=no&mercat=no&arts=orbes:2,tall:3,pedra:3,ganivet:3&reaccions=tots&temps=140&or=900&seed=3" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=mostres&mode=eixam&hp=40&fet=no&mercat=no&arts=orbes:2,tall:3,pedra:3,ganivet:3&reaccions=tots&temps=140&or=900&seed=4&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=mostres&mode=eixam&hp=40&fet=no&mercat=no&arts=orbes:2,tall:3,pedra:3,ganivet:3&reaccions=tots&temps=140&or=900&seed=5&idioma=en&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=pujades&mode=eixam&seed=3&hp=40&fet=no&mercat=no&arts=orbes:2,tall:3,pedra:3,ganivet:3&reaccions=tots&temps=140&or=900" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=pujades&mode=eixam&seed=4&hp=40&fet=no&mercat=no&arts=orbes:2,tall:3,pedra:3,ganivet:3&reaccions=tots&temps=140&or=900&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=pujades&mode=eixam&seed=5&hp=40&fet=no&mercat=no&arts=orbes:2,tall:3,pedra:3,ganivet:3&reaccions=tots&temps=140&or=900&idioma=en&text=2&calma=1" 320 640 1
@@ -84,7 +87,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=setdesang,follet,llamproig&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=setdesang,follet,llamproig&fet=no&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=tots&fet=no&idioma=en&text=2" 320 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&viatge=1&reaccions=9" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&viatge=1&reaccions=9&receptes=5" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=totes&mode=eixam&seed=3&fet=no&mercat=no&reaccions=tots&nivell=8" 360 760 1
@@ -358,6 +361,22 @@ module.exports = async (page, shot) => {
       must(!noms.some((n) => text.includes(n)), 'diu el nom d’una reacció que encara no s’ha vist');
     }
     must(!(await cap()).length, `a les reaccions hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+    // Les vistes, en acció: una finestreta cada una, i les que es veuen es mouen
+    const vives = async (n) => {
+      const mira = () => page.locator('.vel.on .mostra > canvas').evaluateAll((L) => L.filter((cv) => cv.getBoundingClientRect().top < window.innerHeight * 0.75).map((cv) => {
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let t = 0;
+        for (let i = 0; i < d.length; i += 52) t = (t * 31 + d[i]) % 1000003;
+        return t;
+      }));
+      must((await page.locator('.vel.on .mostra').count()) === n && !(await page.locator('.vel.on .mostra.sense').count()), `no hi ha ${n} finestretes`);
+      if (!n) return;
+      const a = await mira();
+      await page.waitForTimeout(500);
+      const b = await mira();
+      must(a.length && a.every((k, i) => k && k !== b[i]), `les finestretes no es mouen: ${JSON.stringify([a, b])}`);
+    };
+    await vives(vistes.length);
     const sense = (await R(() => window.rebot.I18N.missing())).filter((x) => x !== 'Rebot');
     must(!sense.length, `sense traduir: ${JSON.stringify(sense)}`);
     await shot(idioma ? `eixam-reaccions-${idioma}.jpg` : '360-eixam-reaccions.jpg');
@@ -378,6 +397,16 @@ module.exports = async (page, shot) => {
     await page.click('.sub[data-sub=fusions]');
     await page.waitForTimeout(300);
     must((await page.locator('.recepta[data-id]:not(.per-obrir):not(.de-reaccio)').count()) === 16, 'les fusions no tornen');
+    const fusions = await R(() => Object.values(window.rebot.save.receptes).filter(Boolean).length);
+    await vives(fusions);
+    if (fusions) {
+      // Tocar-ne una per marcar-la no fa tornar a començar les finestretes
+      const cv = await page.locator('.vel.on .mostra > canvas').first().elementHandle();
+      await page.locator('.recepta.amb-mostra').first().click();
+      await page.waitForTimeout(200);
+      must((await page.locator('.recepta.marcada').count()) === 1 && (await cv.evaluate((e) => e.isConnected)), 'en marcar-ne una, la finestreta torna a començar');
+      if (!idioma) await shot('390-eixam-receptari-viu.jpg');
+    }
     return;
   }
 
@@ -734,6 +763,154 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     must(await R(([id, k]) => { const { s } = window.rebot.EIXAM.estat(); return s.slots.length >= k && s.slots.some((a) => a.ids.includes(id)); }, [ara[0], n]), `no ha agafat ${ara[0]}`);
     must(!(await obert()), 'el panell no es tanca');
+    return;
+  }
+  if (what === 'mostres') {
+    // Que es vegi què fas: a cada targeta, l'artefacte en acció; l'estrena d'un de nou; l'anell que s'omple; i qui ha fet el mal
+    const quin = [q.get('idioma'), q.has('text') && 'gran'].filter(Boolean).join('-');
+    const foto = (nom, n) => shot(quin ? `eixam-${nom}-${quin}.jpg` : `${n}-eixam-${nom}.jpg`);
+    await R(async (base) => {
+      const [X, P] = await Promise.all([import(`${base}js/eixam.js`), import(`${base}js/eixam-panells.js`)]);
+      window.rebot.manual(true);
+      const J = window.rebot.EIXAM;
+      // Què es veu a cada finestreta: un número que canvia si el dibuix canvia
+      const mira = () => [...document.querySelectorAll('.vel.on .mostra > canvas')].map((cv) => {
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let t = 0;
+        for (let i = 0; i < d.length; i += 52) t = (t * 31 + d[i]) % 1000003;
+        return t;
+      });
+      Object.assign(window, { X, P, J, mira });
+    }, base);
+    const missing = () => R(() => window.rebot.I18N.missing());
+    // La tria: una finestreta per a cada artefacte que ataca, i cap per a un talismà
+    await R(() => {
+      const E = J.estat();
+      const { s } = E;
+      s.pending = 0;
+      window.L = [X.carta(s, 'tall', 2), X.carta(s, 'cometa', 1), X.carta(s, 'pedra', 0)];
+      P.tria({ s, level: 23, ofertes: L, queden: 0, onPick: (o) => X.take(s, o), or: s.gold, preu: X.preuCanvi(s), save: E.save, onCanvi: () => {}, mostra: J.mostra });
+    });
+    await page.waitForTimeout(700);
+    const A = await R(() => {
+      const { s } = J.estat();
+      const abans = X.desa(s);
+      const vist = [mira()];
+      const n = [];
+      for (let k = 0; k < 3; k++) {
+        for (let i = 0; i < 12; i++) n.push(J.avancaMostres(1 / 30));
+        vist.push(mira());
+      }
+      return { finestres: [...document.querySelectorAll('.vel.on .carta.eix')].map((c) => !!c.querySelector('.mostra > canvas')), n: [...new Set(n)], vist, igual: X.desa(s) === abans };
+    });
+    must(A.finestres.join() === 'true,true,false' && A.n.join() === '2', `les finestretes: ${JSON.stringify([A.finestres, A.n])}`);
+    must(A.vist[0].every((_, i) => new Set(A.vist.map((v) => v[i])).size === 4), `una finestreta no es mou: ${JSON.stringify(A.vist)}`);
+    must(A.igual, 'ensenyar una mostra canvia la partida');
+    must(!(await cap()).length, `la tria, fora de lloc: ${JSON.stringify(await cap())}`);
+    must(!(await missing()).length, `sense traduir: ${JSON.stringify(await missing())}`);
+    await foto('mostres', 385);
+    // Triar la Cometa: el primer cop que ataca, tot s'alenteix i en surt el nom. Només el primer
+    await page.locator('.vel.on .carta.eix').nth(1).click();
+    await page.waitForTimeout(400);
+    must(!(await obert()) && !(await R(() => J.avancaMostres(0.01))), 'en tancar la tria encara hi ha mostres');
+    const B = await R(() => {
+      const E = J.estat();
+      const { s } = E;
+      const r = { calma: document.documentElement.classList.contains('calma') };
+      window.rebot.steps(900, () => !!E.estrena);
+      if (!E.estrena) return r;
+      r.id = E.estrena.id;
+      const t = s.t;
+      window.rebot.steps(40);
+      Object.assign(r, { corre: (s.t - t) / (40 / 60), focus: E.focus, encara: !!E.estrena });
+      return r;
+    });
+    must(B.id === 'cometa' && B.encara, `no s'estrena: ${JSON.stringify(B)}`);
+    must(B.calma ? B.corre > 0.95 && B.focus < 0.02 : B.corre < 0.6 && B.focus > 0.8, `el temps de l'estrena: ${JSON.stringify(B)}`);
+    await foto('estrena', 386);
+    const C = await R(() => {
+      const E = J.estat();
+      const { s } = E;
+      const a = s.slots.find((x) => x.ids[0] === 'cometa');
+      const K = [];
+      let altre = 0;
+      let llum = 0;
+      window.rebot.steps(120, () => !E.estrena);
+      window.rebot.steps(600, () => {
+        const c = E.compas.get(a);
+        K.push(c.k);
+        llum = Math.max(llum, c.llum);
+        if (E.estrena) altre++;
+        s.pending = 0;
+        return false;
+      });
+      return { altre, min: Math.min(...K), max: Math.max(...K), llum, obert: !!document.querySelector('.vel.on') };
+    });
+    must(!C.altre, 'la Cometa s’estrena dues vegades');
+    must(C.min < 0.15 && C.max > 0.85 && C.llum > 0.8, `l'anell no s'omple: ${JSON.stringify(C)}`);
+    await R(() => window.rebot.UI.close(true));
+    // La fornal: el que en sortirà, en gran
+    await R(() => {
+      const { s } = J.estat();
+      s.slots = s.slots.filter((a) => a.ids[0] !== 'cometa');
+      X.take(s, { id: 'espurna', lvl: 3, rar: 0 });
+      for (const a of s.slots) if (a.ids[0] === 'orbes') a.lvl = 3;
+      X.refresca(s);
+      P.fornal({ s, premi: null, parelles: X.fusions(s), onFuse: () => {}, onSkip: () => {}, mostra: J.mostra });
+    });
+    await page.waitForTimeout(700);
+    const F = await R(() => {
+      const de = mira();
+      for (let i = 0; i < 10; i++) J.avancaMostres(1 / 30);
+      const e = document.querySelector('.vel.on .mostra');
+      return { de, a: mira(), ample: e && e.clientWidth / window.innerWidth };
+    });
+    must(F.de.length === 1 && F.de[0] !== F.a[0] && F.ample > 0.7, `la mostra de la fornal: ${JSON.stringify(F)}`);
+    must(!(await cap()).length, `la fornal, fora de lloc: ${JSON.stringify(await cap())}`);
+    await foto('mostres-fornal', 387);
+    await R(() => window.rebot.UI.close(true));
+    // Una bona estona de partida, i a la pausa: qui ha fet el mal i cada artefacte en acció
+    await R(() => { const { hero } = J.estat().s; hero.hp = hero.maxHp = 400; });
+    await pilot(true);
+    await fins(40);
+    await R(() => {
+      window.rebot.UI.close(true);
+      P.llista({ s: J.estat().s, onClose: () => {}, mostra: J.mostra });
+    });
+    await page.waitForTimeout(700);
+    const G = await R(() => {
+      const { s } = J.estat();
+      const files = [...document.querySelectorAll('.vel.on .fila-mal')].map((f) => [f.querySelector('.nom-mal, .reaccio').textContent, parseFloat(f.querySelector('b').textContent.replace('<', ''))]);
+      const n = J.avancaMostres(1 / 30);
+      const totes = document.querySelectorAll('.vel.on .mostra').length;
+      const llista = document.querySelector('.vel.on .rotlle');
+      [...document.querySelectorAll('.vel.on .mostra')].pop().scrollIntoView({ block: 'center' });
+      const baix = [];
+      for (let i = 0; i < 12; i++) baix.push(J.avancaMostres(1 / 30));
+      const buides = [...document.querySelectorAll('.vel.on .mostra > canvas')].slice(-1).map((cv) => cv.getContext('2d').getImageData(cv.width >> 1, cv.height >> 1, 1, 1).data[3]);
+      llista.scrollTop = 0;
+      for (let i = 0; i < 6; i++) J.avancaMostres(1 / 30);
+      return { files, n, totes, atacants: s.slots.reduce((t, a) => t + a.ids.filter((id) => P.ataca([id])).length, 0), baix, buides };
+    });
+    const suma = G.files.reduce((t, f) => t + f[1], 0);
+    must(G.files.length >= 3 && Math.abs(suma - 100) <= 4 && G.files.every((f) => f[0]), `qui ha fet el mal: ${JSON.stringify(G.files)}`);
+    must(G.totes === G.atacants && G.n < G.totes && G.buides[0] === 255, `les finestretes de la pausa: ${JSON.stringify(G)}`);
+    must(!(await cap()).length, `la pausa, fora de lloc: ${JSON.stringify(await cap())}`);
+    must(!(await missing()).length, `sense traduir, a la pausa: ${JSON.stringify(await missing())}`);
+    await foto('mostres-pausa', 388);
+    await R(() => window.rebot.UI.close(true));
+    // El final de la partida també ho diu
+    await R(() => {
+      const E = J.estat();
+      E.s.phase = 'mort';
+      E.fiT = 9;
+      J.tick(1 / 60);
+    });
+    await page.waitForTimeout(900);
+    must((await page.locator('.vel.on .qui-pica .fila-mal').count()) >= 3, 'el final no diu qui ha fet el mal');
+    must(!(await cap()).length, `el final, fora de lloc: ${JSON.stringify(await cap())}`);
+    must(!(await missing()).length, `sense traduir, al final: ${JSON.stringify(await missing())}`);
+    await foto('mostres-final', 389);
     return;
   }
   if (what === 'pujades') {

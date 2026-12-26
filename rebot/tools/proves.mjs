@@ -9514,6 +9514,76 @@ test('l’Eixam: per més que s’allargui un mapa, els esbarts i els forts no h
   }
 });
 
+// ---------- L'Eixam: que es vegi què fas ----------
+
+import * as MOSTRA from '../web/js/eixam-mostra.js';
+import * as COMPTE from '../web/js/eixam-compte.js';
+
+const ATAQUEN = Object.keys(ED.ARTEFACTES).filter((id) => !ED.ARTEFACTES[id].tal);
+// Una mostra que corre uns segons: quants cops hi ha hagut, quants enemics han caigut i quants n'hi ha hagut alhora
+const mostraA = (o, segons = 7) => {
+  const M = MOSTRA.crea({ nit: 'cementiri', hero: 'fanaler', power: 1, seed: 7, alt: 1.3, ...o });
+  const r = { M, cops: 0, morts: 0, gent: 0, ferit: false };
+  for (let i = 0; i < segons * 60; i++) {
+    MOSTRA.pas(M, 1 / 60);
+    for (const ev of M.s.events.splice(0)) {
+      if (ev.t === 'cop') r.cops++;
+      if (ev.t === 'mort') r.morts++;
+    }
+    r.gent = Math.max(r.gent, M.s.foes.length);
+    if (M.s.phase !== 'joc' || M.s.hero.hp <= 0) r.ferit = true;
+  }
+  return r;
+};
+
+test('l’Eixam, les mostres: cada artefacte que ataca i cada fusió hi pica i hi tomba algú, i l’heroi no hi cau mai', () => {
+  for (const id of [...ATAQUEN, ...Object.keys(ED.RECEPTES)]) {
+    const own = !!ED.RECEPTES[id];
+    const r = mostraA(own ? { a: EIX.fusio(id) } : { o: { id, lvl: 1, rar: 0 } });
+    assert.ok(r.cops >= 4 && r.morts >= 1, `${id}: ${r.cops} cops i ${r.morts} caiguts`);
+    assert.ok(r.gent <= 8 && !r.ferit, `${id}: ${r.gent} enemics`);
+    // Només hi pica ell (i la cua, que fa mal de tocar); cap troballa, cap tret, cap fanal
+    const altres = Object.keys(r.M.s.by).filter((by) => !['cua', 'roda', 'fuetada', id].includes(by) && !by.startsWith('r_'));
+    assert.deepEqual(altres.filter((by) => !(own && ED.RECEPTES[id].from.includes(by))), [], id);
+  }
+  // Un talismà no ataca: no té mostra. Dos artefactes fosos, sí, si n'hi ha un que ataca
+  assert.ok(Object.keys(ED.ARTEFACTES).every((id) => MOSTRA.enTe([id]) === !ED.ARTEFACTES[id].tal));
+  assert.ok(MOSTRA.enTe(['pedra', 'tall']) && MOSTRA.enTe(['volca']) && !MOSTRA.enTe(['pedra', 'molla']));
+});
+
+test('l’Eixam, les mostres: no toquen res de la partida, i la d’una pujada ja porta els números nous', () => {
+  const s = nit({ seed: 4 }, [['tall', 3], ['orbes', 2]]);
+  passa(s, 3, { x: 1, y: 0 });
+  const a = s.slots.find((q) => q.ids[0] === 'tall');
+  const o = EIX.carta(s, a.ids[0], 3); // fer la targeta sí que tira els daus de la partida; ensenyar-la, no
+  const abans = EIX.desa(s);
+  const { M } = mostraA({ a, o, power: s.power }, 2);
+  assert.equal(EIX.desa(s), abans);
+  assert.equal(M.s.slots.length, 1);
+  assert.equal(PUJ.nivell(M.s.slots[0]), PUJ.nivell(a) + 1);
+  EIX.take(s, o);
+  assert.deepEqual([M.s.slots[0].lvl, M.s.slots[0].mes || 0, M.s.slots[0].m], [a.lvl, a.mes || 0, a.m]);
+});
+
+test('l’Eixam, qui ha fet el mal: les parts sumen tot el mal, de més a menys, i tot el que pot picar té nom, icona i color', () => {
+  const mira = (by, hero) => {
+    const f = COMPTE.font(by, hero);
+    assert.ok(f && TEXTS[f.name] && hasIcon(f.icon) && /^#/.test(f.color), `${hero}: ${by}`);
+  };
+  for (const hero of Object.keys(ED.TRETS)) for (const by of [...ATAQUEN, ...Object.keys(ED.RECEPTES), ...Object.keys(ED.REACCIONS).map((r) => `r_${r}`), 'fuetada', 'fanal', 'bomba', 'tret']) mira(by, hero);
+  for (const [hero, seed] of [['cremallot', 5], ['pescallunes', 6], ['escuder', 7]]) {
+    const { s } = play({ hero, seed, hp: 40 }, { max: 200 });
+    const L = COMPTE.repartiment(s);
+    for (const by in s.by) if (!['cua', 'roda'].includes(by)) mira(by, hero);
+    assert.ok(L.length > 3 && Math.abs(L.reduce((t, q) => t + q.part, 0) - 1) < 1e-9, hero);
+    assert.ok(L.every((q, i) => q.part > 0 && (!i || q.part <= L[i - 1].part)), hero);
+    assert.ok(!L.some((q) => ['cua', 'roda'].includes(q.by)) && L.some((q) => q.by === 'fuetada'));
+    const de = s.slots.map((q) => COMPTE.partDe(s, q.ids));
+    assert.ok(de.every((k) => k >= 0 && k <= 1) && de.some((k) => k > 0.02), hero);
+  }
+  assert.deepEqual(COMPTE.repartiment(nit({ seed: 1 })), []);
+}, true);
+
 if (fallen.length) {
   console.log(`${fallen.length} proves fallen:\n  ${fallen.join('\n  ')}`);
   process.exitCode = 1;

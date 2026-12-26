@@ -743,6 +743,15 @@ export function createEngine(ctx) {
       if (k > 1) noise(t + 0.02, { type: 'highpass', f: 5200, dur: 0.25 + 0.2 * k, vol: 0.05, a: 0.05, send: 0.4 });
       if (k > 2) for (const n of [0, 7, 12]) tone(t + 0.02, { type: 'triangle', f: 146.8 * semi(n), dur: 1, vol: 0.09, a: 0.02, send: 0.5 });
     },
+    // El primer atac d'un artefacte nou: el temps que s'aguanta (un greu que cau i un alè que s'obre) i el nom que surt. Una fusió, amb tot l'acord
+    estrena: (t, o) => {
+      const k = o.k ?? 0;
+      tone(t, { f: 150, f1: 58, dur: 0.5, vol: 0.3 + 0.06 * k, a: 0.004 });
+      noise(t, { type: 'bandpass', f: 520, f1: 2900, q: 0.9, dur: 0.42, vol: 0.13, a: 0.16, send: 0.4 });
+      const N = k ? [0, 7, 12, 16, 19] : [0, 7, 12];
+      N.forEach((n, i) => bell(t + 0.05 + i * 0.05, 493.9 * semi(n), 0.07 + 0.01 * k, 0.9 + 0.3 * k));
+      if (k) for (const n of [0, 7]) tone(t + 0.05, { type: 'triangle', f: 123.5 * semi(n), dur: 0.9, vol: 0.1, a: 0.02, send: 0.5 });
+    },
     // I les troballes, quan fan alguna cosa
     clauet: (t) => {
       noise(t, { type: 'bandpass', f: 2900, q: 6, dur: 0.03, vol: 0.3 });
@@ -1323,8 +1332,11 @@ export function setOptions(o) {
 }
 
 const played = {}; // quants cops ha sonat cada efecte (per a proves)
+let callat = false;
+// Mentre es mou el que no és el joc (les mostres de les targetes), ni sona ni vibra res
+export const calla = (si) => (callat = si);
 export function play(name, o, gap) {
-  if (!eng || !opts.so || eng.ctx.state !== 'running') return;
+  if (callat || !eng || !opts.so || eng.ctx.state !== 'running') return;
   // Un so que falla no ha d'aturar mai el joc
   try {
     if (eng.sfx(name, o, gap)) played[name] = (played[name] || 0) + 1;
@@ -1342,7 +1354,7 @@ export function music(theme, boss = false) {
 }
 
 export function buzz(ms) {
-  if (!opts.vibra || typeof navigator === 'undefined' || !navigator.vibrate) return;
+  if (callat || !opts.vibra || typeof navigator === 'undefined' || !navigator.vibrate) return;
   try {
     navigator.vibrate(ms);
   } catch (_) { /* no hi ha vibració */ }

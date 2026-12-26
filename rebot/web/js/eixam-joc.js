@@ -3,7 +3,8 @@
 import * as X from './eixam.js';
 import { COSES, LLOCS } from './eixam-camp.js';
 import { ARTEFACTES, RECEPTES, FOES, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, RUTA, VIATGE, tretDiu } from './eixam-dades.js';
-import { mida, pinta } from './eixam-dibuix.js';
+import { mida, pinta, midaMostra, pintaMostra, resolucio } from './eixam-dibuix.js';
+import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
@@ -45,6 +46,22 @@ const net = () => ({
   ...FE.nou(), // les reaccions que s'estan veient i la cadena
 });
 
+// Tot el que té a la vista una partida, a part de les regles (s)
+const escenari = (v, s, save, o) => ({
+  v, s, save, o, time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
+  xp: 0, nivellT: 0, malT: 0, pops: {}, tretT: 0,
+  ull: 0, mostra: null,
+  sumes: new Map(), // les xifres que encara poden créixer, per enemic
+  compas: new Map(), vists: new Set(), estrena: null, focus: 0, tapat: 0, multitud: 0, marques: new Map(), // quan torna a atacar cada artefacte, els que ja s'han estrenat i el que ho fa ara
+  avis: null, cua: [], pista: '', desar: false, fosa: 1, cauT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
+  ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, fortes: 0, flor: {} }, gest: false,
+  ...net(),
+  ...OR.nou(), // l'or, els cofres i les troballes
+  ...VI.nou(), // el rellotge, el portal i el pas d'un mapa a l'altre
+  ...FD.nou(), // l'últim mapa
+  girs: 0, // ruletes que s'han vist aquest viatge: les primeres són més llargues
+});
+
 // o: { v, save, seed, quina: a quin mapa es comença (el primer, si no es diu), grau: com de dur és el viatge (GRAUS), nit: el que s'ha de reprendre,
 //      guarda(text): desa el viatge (null, l'esborra), store: desa la progressió, onOpts: ajustos, onFi(gained, torna): cap al campament, prova: paràmetres
 //      de prova }
@@ -66,20 +83,11 @@ export function inicia(o) {
     crida: save.crida,
     calma: primera ? 14 : 0,
   });
-  E = {
-    v, s, save, o, time: 0, cam: { x: 0, y: 0 }, joy: null, tecles: new Set(), pilot: null,
-    xp: 0, nivellT: 0, malT: 0, pops: {}, tretT: 0,
-    avis: null, cua: [], pista: '', desar: false, fosa: 1, cauT: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
-    ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, xocs: 0, fortes: 0, flor: {} }, gest: false,
-    ...net(),
-    ...OR.nou(), // l'or, els cofres i les troballes
-    ...VI.nou(), // el rellotge, el portal i el pas d'un mapa a l'altre
-    ...FD.nou(), // l'últim mapa
-    girs: 0, // ruletes que s'han vist aquest viatge: les primeres són més llargues
-  };
+  E = escenari(v, s, save, o);
   mida(E);
   s.view = [E.w, E.h];
   if (o.prova) prova(o.prova);
+  for (const a of s.slots) for (const id of a.ids) E.vists.add(id); // els que ja es portaven no s'estrenen
   E.or.veu = s.gold;
   E.girs = s.tro.total;
   UI.pauseButton(true, pausa);
@@ -195,6 +203,7 @@ function acaba(won, quit = false) {
     viatge: { punts: Math.floor(s.punts), mapes: RUTA.map((id, i) => ({ icon: VI.EMBLEMA[id], name: NITS[id].name, fet: i < passats || s.vencuts.includes(id), ara: !won && i === s.mapa })) },
     stats: [[rellotge(s.t), 'temps'], [num(s.kills), 'enemics'], [`×${s.re.cadena.max}`, 'cadena'], [s.tro.vistos, 'cofres']],
     relics: s.slots.flatMap((a) => a.ids),
+    mal: PANELL.quiPica(s, 6),
     trob: s.tro.ordre.map((k) => [iconaDe(k), s.tro.n[k]]),
     loot: got,
     feats: got.proeses,
@@ -225,9 +234,9 @@ export function pausa() {
     relics: E.s.slots.flatMap((a) => a.ids),
     relicsName: E.s.tro.total ? 'Artefactes i troballes' : 'Artefactes',
     trob: E.s.tro.ordre.map((k) => [iconaDe(k), E.s.tro.n[k]]),
-    onRelics: () => PANELL.llista({ s: E.s, onClose: () => { E.pausat = false; pausa(); } }),
+    onRelics: () => PANELL.llista({ s: E.s, mostra, onClose: () => { E.pausat = false; pausa(); } }),
     llibre: [PROESA.descobertes(E.save) + PROESA.vistes(E.save) + PROESA.trobades(E.save), Object.keys(RECEPTES).length + Object.keys(REACCIONS).length + TROB_IDS.length],
-    onLlibre: () => PANELL.receptari({ save: E.save, onMarca: () => { E.s.crida = E.save.crida; E.o.store(); }, onClose: () => { E.pausat = false; pausa(); } }),
+    onLlibre: () => PANELL.receptari({ save: E.save, mostra, onMarca: () => { E.s.crida = E.save.crida; E.o.store(); }, onClose: () => { E.pausat = false; pausa(); } }),
     onOpts: E.o.onOpts,
     onClose: torna,
     onQuit: () => {
@@ -330,6 +339,7 @@ const FORTS = {
 const SO_FET = { cofre: 'fall', cuques: 'pick', lluna: 'summon', setge: 'trap', garsa: 'corbs', difunts: 'toll', cor: 'croak', cendra: 'flama' };
 const COLOR_FET = { lluna: '#ff8a7a', setge: '#ff8a7a', difunts: '#c9d8e6', cor: '#c9f08a', cendra: '#ffb48a' };
 
+const SUMA = 0.32; // segons que una xifra encara pot créixer amb el cop següent
 function passa(ev) {
   const { fx, s } = E;
   const h = s.hero;
@@ -345,9 +355,18 @@ function passa(ev) {
         break;
       }
       if (fx.parts.length < 170 && !ev.suau) FX.sparks(fx, ev.x, ev.y - 6, ev.big ? 4 : 2, m ? m.clar : '#fff3d6', 70);
-      if (fx.nums.length < (ev.big ? 24 : ev.re ? 20 : ev.suau ? 7 : 12)) {
+      // Els cops seguits d'un mateix color al mateix enemic se sumen a la mateixa xifra, que creix: menys xifres i més grosses
+      const col = ev.crit ? '#ffe95c' : m ? (ev.re || ev.big ? m.color : m.clar) : PAL.bone;
+      const mida = ev.crit ? 11 : ev.big ? (ev.re ? 11.5 : 9.5) : ev.re ? 8 : ev.suau ? 6 : 7;
+      const v = E.sumes.get(ev.id);
+      if (v && v.o.color === col && v.o.life < SUMA && v.n < 1e9) {
+        v.n += ev.n;
+        v.cops++;
+        FX.creix(v.o, `${Math.round(v.n)}${ev.crit ? '!' : ''}`, mida * Math.min(1.5, 1 + 0.07 * v.cops), ev.x, ev.y - 17);
+      } else if (fx.nums.length < (ev.big ? 24 : ev.re ? 20 : ev.suau ? 7 : 12)) {
         const n = Math.max(1, Math.round(ev.n));
-        FX.num(fx, ev.x, ev.y - 17, ev.crit ? `${n}!` : n, ev.crit ? '#ffe95c' : m ? (ev.re || ev.big ? m.color : m.clar) : PAL.bone, ev.crit ? 11 : ev.big ? (ev.re ? 11.5 : 9.5) : ev.re ? 8 : ev.suau ? 6 : 7);
+        E.sumes.set(ev.id, { n: ev.n, cops: 1, o: FX.num(fx, ev.x, ev.y - 17, ev.crit ? `${n}!` : n, col, mida) });
+        if (E.sumes.size > 80) for (const [id, q] of E.sumes) if (q.o.life >= q.o.max) E.sumes.delete(id);
       }
       if (!ev.suau) A.play('soft', undefined, 0.075);
       break;
@@ -396,7 +415,7 @@ function passa(ev) {
       const d = FOES[ev.type];
       E.ratxa = Math.min(24, E.ratxa + 1);
       E.ratxaT = 1.2;
-      if (!d.manso) OR.moneda(E, ev.x, ev.y, ev.elit || ev.boss ? 7 : 1);
+      if (!d.manso && !E.mostra) OR.moneda(E, ev.x, ev.y, ev.elit || ev.boss ? 7 : 1);
       if (fx.ghosts.length < 26 && !d.esclat) FX.ghost(fx, d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: 0.92 * (d.scale || 1) }); // la bomba no se'n va: peta
       if (fx.parts.length < 220) FX.splat(fx, ev.x, ev.y - 5, ev.elit || ev.boss ? 26 : 5, ev.elit ? 120 : 62);
       A.play('kill', { big: ev.elit || ev.boss, n: Math.floor(E.ratxa / 3) }, 0.065);
@@ -1142,7 +1161,7 @@ function panells() {
     E.joy = null;
     E.tecles.clear();
     PANELL.fornal({
-      s, premi: E.premi, parelles: X.fusions(s),
+      s, premi: E.premi, parelles: X.fusions(s), mostra,
       onFuse: (f) => {
         X.fuse(s, f);
         surt();
@@ -1173,7 +1192,7 @@ function panells() {
     E.tecles.clear();
     const obre = (ofertes, rapid) => PANELL.tria({
       s, level: s.level - s.pending + 1, ofertes, queden: s.pending - 1, onPick: pren, rapid,
-      or: s.gold, preu: X.preuCanvi(s), save: E.save,
+      or: s.gold, preu: X.preuCanvi(s), save: E.save, mostra,
       onCanvi: X.hiHaAltres(s, ofertes) ? () => {
         const n = X.canvia(s, ofertes);
         if (n) obre(n, true);
@@ -1258,9 +1277,53 @@ function primeres() {
 
 // ---------- Bucle ----------
 
+// Cada artefacte té el seu compàs: quant falta perquè torni a atacar (l'anell del marcador, que s'omple) i el moment que ho fa (un cop de llum)
+const SEGUIT = 0.35; // els que ataquen més sovint que això no paren: l'anell, sempre ple
+function compas(dt) {
+  const { s, compas: C } = E;
+  for (const a of s.slots) {
+    let c = C.get(a);
+    const nou = !c;
+    if (nou) C.set(a, (c = { falta: 0, tot: 0, k: 1, llum: 0 }));
+    c.llum = Math.max(0, c.llum - dt * 3.4);
+    let id = null;
+    let falta = 0;
+    for (const i of a.ids) {
+      const f = i === 'escut' || i === 'cuirassa' ? (a.shield ? 0 : a.cd.shield) : a.cd[i];
+      if (f !== undefined && (id === null || f > falta)) [id, falta] = [i, f];
+    }
+    if (id && !nou && falta > c.falta + 0.05) {
+      c.tot = falta;
+      if (falta > SEGUIT) c.llum = 1;
+    }
+    if (nou) c.tot = falta;
+    const ataca = c.llum === 1 || (id && c.tot <= SEGUIT) || a.ids.some((i) => ['orbes', 'constellacio', 'perpetu', 'ombra'].includes(i));
+    c.falta = falta;
+    c.k = c.tot > SEGUIT ? Math.max(0, Math.min(1, 1 - falta / c.tot)) : 1;
+    for (const i of a.ids) {
+      if (E.vists.has(i)) continue;
+      const d = ARTEFACTES[i] || RECEPTES[i];
+      if (d.tal) E.vists.add(i);
+      else if (ataca && !E.estrena && E.arrenca >= 0.9 && !UI.isOpen() && s.phase === 'joc') estrena(i, d);
+    }
+  }
+}
+// La primera vegada que ataca un artefacte nou o una fusió: el temps s'alenteix un moment, tot el del voltant s'enfosqueix i en surt el nom
+const ESTRENA = { dura: 1.5, lent: 1, pas: 0.4 };
+function estrena(id, d) {
+  E.vists.add(id);
+  if (E.mostra) return;
+  E.estrena = { id, name: d.name, color: MENES[d.mena] ? MENES[d.mena].color : PAL.gold, t: 0, dur: ESTRENA.dura, fusio: !!RECEPTES[id] };
+  A.play('estrena', { k: RECEPTES[id] ? 1 : 0 });
+}
+
 function anima(dt) {
   const { s, fx } = E;
   const h = s.hero;
+  if (!UI.isOpen() || E.mostra) compas(dt);
+  if (E.estrena && (E.estrena.t += dt) >= E.estrena.dur) E.estrena = null;
+  const vol = E.estrena && !ACC.calm && E.estrena.t < ESTRENA.lent ? 1 : 0;
+  E.focus += (vol - E.focus) * Math.min(1, dt * (vol ? 14 : 5));
   const k = 1 - Math.exp(-7 * dt);
   const [cx, cy] = s.far ? FD.camera(E) : [h.x + h.vx * 0.14, h.y - 8 + h.vy * 0.14];
   E.cam.x += (cx - E.cam.x) * k;
@@ -1297,6 +1360,79 @@ function anima(dt) {
   E.gest = !E.save.stats.nits && !!E.pista && E.apres.camina < 0.25 && !E.joy;
 }
 
+// ---------- Les mostres ----------
+
+// Les finestretes de les targetes, on el teu heroi fa anar un artefacte de debò. Cadascuna és una partida petita, amb els mateixos efectes: mentre es
+// mou, `E` és ella, i no sona res. Quan el seu full ja no és a la pàgina, s'oblida.
+let mostres = [];
+const PRIMERS = 1.5; // segons que ja porta quan s'ensenya: que d'entrada ja s'hi vegi l'atac
+
+// cv: el full on es pinta, que ja ha de tenir la mida. a: el que ja se'n porta; o: la targeta que hi puja
+export function mostra(cv, { a = null, o = null, seed = 1, nit = E ? E.s.nit : RUTA[0], hero = E ? E.s.hero.type : 'fanaler', power = E ? E.s.power : 1 } = {}) {
+  if (!MO.enTe(a ? a.ids : [o.id])) return null;
+  const fes = () => creaMostra(cv, { a, o, seed, nit, hero, power });
+  const m = { cv, fes, Q: seVeu(cv) ? fes() : null }; // la que encara no es veu, es farà quan s'hi arribi
+  mostres.push(m);
+  return m;
+}
+const seVeu = (cv) => {
+  const r = cv.getBoundingClientRect();
+  return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+};
+function creaMostra(cv, { a, o, seed, nit, hero, power }) {
+  const M = MO.crea({ nit, hero, power, seed, a, o, alt: cv.height / cv.width });
+  const vist = new Proxy({}, { get: () => 1 }); // tot està vist: a les mostres no s'estrena ni s'apunta res
+  const save = { hero, stats: { nits: 9 }, reaccions: vist, pistes: vist, opts: {}, vist };
+  const Q = Object.assign(escenari({ cv, ctx: cv.getContext('2d'), u: cv.width / 110 }, M.s, save, { store: () => {} }), { mostra: M, fosa: 0 });
+  midaMostra(Q, M.w, E ? E.res : resolucio(window.innerWidth * Math.min(2, window.devicePixelRatio || 1)));
+  mou(Q, () => {
+    for (let t = 0; t < PRIMERS; t += 1 / 30) pasMostra(1 / 30);
+    pintaMostra(Q);
+  });
+  return Q;
+}
+// Fa una cosa com si la partida fos aquesta mostra
+function mou(Q, fes) {
+  const de = E;
+  E = Q;
+  A.calla(true);
+  try {
+    fes();
+  } finally {
+    E = de;
+    A.calla(false);
+  }
+}
+function pasMostra(dt) {
+  E.time += dt;
+  const n = Math.max(1, Math.ceil(dt / PASSOS));
+  for (let i = 0; i < n; i++) MO.pas(E.mostra, dt / n);
+  for (const ev of E.s.events.splice(0)) passa(ev);
+  anima(dt);
+}
+// Fa avançar les que es veuen. Retorna quantes n'hi ha
+export function avancaMostres(dt) {
+  if (!mostres.length) return 0;
+  mostres = mostres.filter((m) => m.cv.isConnected);
+  let n = 0;
+  let nova = false;
+  for (const m of mostres) {
+    if (!seVeu(m.cv)) continue;
+    n++;
+    if (!m.Q) {
+      // Les que apareixen en baixar per una llista, d'una en una: que no s'encalli
+      if (!nova) m.Q = m.fes();
+      nova = true;
+      continue;
+    }
+    mou(m.Q, () => {
+      if (dt > 0) pasMostra(Math.min(dt, 0.05));
+      pintaMostra(m.Q);
+    });
+  }
+  return n;
+}
+
 // Un fotograma. `cec`: les proves llargues avancen sense dibuixar
 export function tick(dt, cec = false) {
   if (!E) return;
@@ -1317,7 +1453,7 @@ export function tick(dt, cec = false) {
       if (E.lent > 0) {
         E.lent -= dt;
         q *= 0.3;
-      }
+      } else if (E.estrena && !ACC.calm && E.estrena.t < ESTRENA.lent) q *= ESTRENA.pas;
       const n = Math.max(1, Math.ceil(q / PASSOS));
       for (let i = 0; i < n; i++) X.step(s, entrada(), q / n);
       for (const ev of s.events.splice(0)) passa(ev);
@@ -1329,5 +1465,8 @@ export function tick(dt, cec = false) {
   anima(dt);
   if (s.phase === 'mort' && E.fiT > 1.5) acaba(false);
   else if (E.guanyada) acaba(true);
-  if (E && !cec) pinta(E);
+  if (!E || cec) return;
+  // Amb targetes que es mouen al davant, el camp de darrere s'està quiet: n'hi ha prou de repintar-lo de tant en tant
+  const hiHa = avancaMostres(dt);
+  if (!hiHa || E.ull++ % 4 === 0) pinta(E);
 }

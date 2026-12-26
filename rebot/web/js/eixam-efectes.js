@@ -296,7 +296,7 @@ export function peus(E, dins) {
   for (const e of s.foes) {
     if (e.dead || !marcat(s, e) || !dins(e)) continue;
     const k = gran(e);
-    ctx.globalAlpha = 0.9 * forca(s, e);
+    ctx.globalAlpha = (0.9 - 0.3 * E.multitud) * forca(s, e);
     ctx.drawImage(rotllo(E, e.mena), e.x - 15 * k, e.y - 8 * k, 30 * k, 16 * k);
   }
   ctx.globalAlpha = 1;
@@ -307,6 +307,7 @@ export function marca(E, e) {
   const { s } = E;
   const cal = marcat(s, e);
   const mal = e.mal > s.t;
+  if (!cal) E.marques.delete(e.id);
   if (!cal && !mal) return;
   const y = e.y - (FOES[e.type].fly ? 9 : 0) - (e.air || 0) * 8;
   const t = ACC.calm ? 0 : E.time * 0.95 + e.id * 0.37;
@@ -320,7 +321,14 @@ export function marca(E, e) {
   };
   if (cal) {
     const nou = clamp((MARCA - (e.menaT - s.t)) / 0.16, 0, 1);
-    posa(e.mena, gran(e) * (1.35 - 0.35 * nou), forca(s, e));
+    // En una multitud, la marca es veu quan es posa; després només en queda el rotllo dels peus
+    let q = E.marques.get(e.id);
+    if (!q || q[0] !== e.mena) {
+      if (E.marques.size > 600) E.marques.clear();
+      E.marques.set(e.id, (q = [e.mena, E.time]));
+    }
+    const a = forca(s, e) * (e.boss ? 1 : 1 - E.multitud * clamp((E.time - q[1] - 0.3) / 0.4, 0, 1));
+    if (a > 0.04) posa(e.mena, gran(e) * (1.35 - 0.35 * nou), a);
   }
   if (mal) posa('maleit', gran(e), Math.min(1, (e.mal - s.t) * 2));
 }
@@ -802,6 +810,42 @@ export function noms(E) {
     if (o.n > 1) retol(ctx, `×${o.n}`, x + w / 2 + 0.5, y + 0.6, 8.5 * k, PAL.bone, 'left');
     ctx.globalAlpha = 1;
   }
+}
+
+// L'estrena d'un artefacte: tot s'enfosqueix menys el que té l'heroi a la vora, i a sobre en surt la icona i el nom
+export function estrena(E) {
+  const { ctx, cv } = E.v;
+  const h = E.s.hero;
+  if (E.focus > 0.02) {
+    const x = E.ox + (h.x - E.cam.x) * E.S;
+    const y = E.oy + (h.y - 8 - E.cam.y) * E.S;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const g = ctx.createRadialGradient(x, y, 74 * E.S, x, y, 168 * E.S);
+    g.addColorStop(0, 'rgba(7,6,11,0)');
+    g.addColorStop(1, `rgba(7,6,11,${0.72 * E.focus})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.restore();
+  }
+  const o = E.estrena;
+  if (!o) return;
+  const pop = o.t < 0.2 && !ACC.calm ? 0.5 + 0.5 * surt(o.t / 0.2) + 0.18 * Math.sin((o.t / 0.2) * Math.PI) : 1;
+  const a = Math.min(1, (o.dur - o.t) * 4);
+  const text = tr(o.name);
+  ctx.font = '100px "Rebot Tinta"';
+  const u = ctx.measureText(text).width / 100;
+  // Tan gran com es pugui, però que hi càpiga sencer: la icona i el nom
+  const mida = Math.min((o.fusio ? 21 : 18) * Math.min(1.15, ACC.text), (E.w * 2 - 14) / (u + 1.65)) * pop;
+  const w = u * mida;
+  const ic = mida * 1.55;
+  const ample = w + ic + 2;
+  const x = clamp(h.x, E.cam.x - E.w + ample / 2 + 4, E.cam.x + E.w - ample / 2 - 4);
+  const y = Math.max(h.y - 50 - 3 * Math.min(1, o.t * 2), E.cam.y - E.h + 74);
+  ctx.globalAlpha = a;
+  ctx.drawImage(icon(o.id, 96), x - ample / 2, y - ic * 0.6, ic, ic);
+  retol(ctx, text, x - ample / 2 + ic + 2, y, mida, o.color, 'left');
+  ctx.globalAlpha = 1;
 }
 
 // La primera vegada que surt una reacció: les dues menes, el nom i què fa
