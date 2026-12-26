@@ -63,6 +63,7 @@ node tools/so.cjs                                         # mesura el nivell de 
 node tools/fitxa.cjs herois herois.png                    # full amb els herois ampliats (o `retrats` per als retrats)
 node tools/fitxa.cjs guardia,taut enemics.png             # full amb qualsevol dibuix, pel seu nom (també `columna,mur,altar,esquerda`)
 node tools/icones.cjs icones.png corona,eco,tempesta      # full amb les icones de les relíquies ampliades (sense noms, totes)
+bash tools/artefacte.sh carpeta                           # el joc per pujar com a pàgina: el mateix, amb tot el codi en un sol fitxer
 ```
 
 El joc s'obre a la pantalla d'inici. Per provar una sala concreta, amb paràmetres a l'adreça es va de dret a la partida:
