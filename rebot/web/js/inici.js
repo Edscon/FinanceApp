@@ -37,6 +37,8 @@ const VISTES = {
   cementiri: { terra: 'camp_nit', cel: ['#0a0f14', '#1d2b31'], fosca: '14,20,26', llum: '#ffb35a', prop: 'rata', lluny: 'calavera', drets: ['nit_angel', 'nit_creu1'] },
   panta: { terra: 'camp_panta', cel: ['#09120e', '#1f3528'], fosca: '12,21,16', llum: '#c9e36a', prop: 'gripau', lluny: 'trito', drets: ['panta_cabana', 'panta_totem'] },
   farga: { terra: 'camp_farga', cel: ['#120a0a', '#3c2119'], fosca: '25,14,12', llum: '#ff7a3a', prop: 'caliu', lluny: 'bomba', drets: ['farga_martinet', 'farga_forn'] },
+  // L'últim és el capdamunt d'una torre, al mig del mar: un fanal encès, la lent apagada i l'Apagallums entremig
+  far: { terra: 'camp_far', cel: ['#060a17', '#22355f'], fosca: '9,14,30', llum: '#8ea9e8', prop: 'fanal_ences', lluny: 'far_lent', drets: [], torre: 'far_terra' },
 };
 const vistaDe = (nit) => VISTES[nit] || VISTES.cementiri;
 const dinsDe = (d, nit = RUTA[0]) => (d.swarm ? ['fanal_ences', vistaDe(nit).terra, vistaDe(nit).prop, vistaDe(nit).lluny] : []);
@@ -388,16 +390,35 @@ export function paintNight(cv, nit, closed) {
     g.addColorStop(1, `rgba(${V.fosca},0)`);
     ctx.fillStyle = g;
     ctx.fillRect(0, 38, w, 28);
-    dret(V.drets[0], 15, 50, 36);
-    dret(V.drets[1], 82, 48, 30);
+    if (V.torre) {
+      ctx.save();
+      ctx.translate(48, 63);
+      ctx.scale(0.285, 0.115);
+      drawSprite(ctx, V.torre, 0, 0, { res: 1, tint: '#0a1024', tintA: closed ? 0.9 : 0.38 });
+      ctx.restore();
+    } else {
+      dret(V.drets[0], 15, 50, 36);
+      dret(V.drets[1], 82, 48, 30);
+    }
     // El cap final, dret darrere del fanal
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     glow(ctx, 50, 34, 30, V.llum, closed ? 0.1 : 0.55);
     ctx.restore();
-    dret(cap, 51, 62, 48, { tintA: closed ? 0.97 : 0.42 });
-    dret(V.prop, 19, 75, 16, { tintA: closed ? 0.97 : 0.3 });
-    dret(V.lluny, 80, 71, 17, { flip: true, tintA: closed ? 0.97 : 0.3 });
+    if (V.torre) {
+      dret(cap, 50, 63, 55, { tintA: closed ? 0.97 : 0.12 });
+      dret(V.lluny, 79, 70, 32, { tintA: closed ? 0.97 : 0.2 });
+      dret(V.prop, 17, 70, 38, { tintA: closed ? 0.97 : 0 });
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      glow(ctx, 17, 40, 24, '#ffb35a', closed ? 0 : 0.75);
+      glow(ctx, 17, 68, 20, '#ffb35a', closed ? 0 : 0.3);
+      ctx.restore();
+    } else {
+      dret(cap, 51, 62, 48, { tintA: closed ? 0.97 : 0.42 });
+      dret(V.prop, 19, 75, 16, { tintA: closed ? 0.97 : 0.3 });
+      dret(V.lluny, 80, 71, 17, { flip: true, tintA: closed ? 0.97 : 0.3 });
+    }
     if (closed) {
       ctx.fillStyle = 'rgba(11,10,13,0.4)';
       ctx.fillRect(0, 0, w, h);
@@ -410,5 +431,5 @@ export function paintNight(cv, nit, closed) {
     ctx.fillRect(0, 0, w, h);
   };
   pinta();
-  carrega([V.terra, ...[cap, V.prop, V.lluny, ...V.drets].map((n) => SPRITES[n].img)]).then(pinta);
+  carrega([V.terra, ...[cap, V.prop, V.lluny, ...V.drets, ...(V.torre ? [V.torre] : [])].map((n) => SPRITES[n].img)]).then(pinta);
 }

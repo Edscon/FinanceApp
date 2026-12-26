@@ -66,16 +66,16 @@ for (const name of names) {
   b.onclick = () => liveEngine().sfx(name, { n: Math.floor(Math.random() * 8), power: 1 });
   document.getElementById('sfx').append(b);
 }
-for (const name of [...Object.keys(THEMES), ...Object.keys(THEMES).map((k) => `${k}+cap`)]) {
+for (const name of [...Object.keys(THEMES), ...Object.keys(THEMES).map((k) => `${k}+cap`), 'far+3']) {
   const [theme, boss] = name.split('+');
   const m = await measure(40, (e) => {
-    e.setMusic(theme, !!boss);
+    e.setMusic(theme, +boss || !!boss);
     e.musicUntil(40);
   });
   out.mus[name] = m;
   const b = document.createElement('button');
   b.innerHTML = `${name}<small>pic ${m.peak} · mitjà ${m.rms}</small>`;
-  b.onclick = () => liveEngine().setMusic(theme, !!boss);
+  b.onclick = () => liveEngine().setMusic(theme, +boss || !!boss);
   document.getElementById('mus').append(b);
 }
 const stop = document.createElement('button');

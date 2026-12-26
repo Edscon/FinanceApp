@@ -2403,10 +2403,10 @@ async function boot() {
     META.setDungeon(save, i);
     META.setLevel(save, hard);
   }
-  // ?viatge=3,1: l'Eixam, fins on s'ha arribat en cada grau: els caps vençuts en el primer, en el segon… (amb 3, el viatge s'ha acabat i s'obre el grau següent)
+  // ?viatge=3,1: l'Eixam, fins on s'ha arribat en cada grau: els caps vençuts en el primer, en el segon… (amb 4, el viatge s'ha acabat i s'obre el grau següent)
   (q.get('viatge') || '').split(',').forEach((x, grau) => {
     const n = Math.min(RUTA.length, +x || 0);
-    if (n && META.gradeOpen(save, grau)) META.bankSwarm(save, { grau, won: n === RUTA.length, vencuts: RUTA.slice(0, n), passats: n, t: 400 * n, punts: 7800 * n, guany: 90 * n, kills: 900 * n, lit: 4 * n, elits: 0, net: 9 });
+    if (n && META.gradeOpen(save, grau)) META.bankSwarm(save, { grau, won: n === RUTA.length, vencuts: RUTA.slice(0, n), passats: Math.min(RUTA.length - 1, n), t: 400 * n, punts: 7800 * n, guany: 90 * n, kills: 900 * n, lit: 4 * n, elits: 0, net: 9 });
   });
   // ?receptes=6 (o tots): fusions que ja s'han descobert
   if (q.get('receptes')) for (const id of Object.keys(RECEPTES).slice(0, q.get('receptes') === 'tots' ? 99 : +q.get('receptes'))) save.receptes[id] = 1;

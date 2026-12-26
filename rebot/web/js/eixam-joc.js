@@ -7,6 +7,7 @@ import { mida, pinta } from './eixam-dibuix.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
+import * as FD from './eixam-far-dibuix.js';
 import * as PANELL from './eixam-panells.js';
 import { ruleta, CARTES, FI } from './eixam-ruleta.js';
 import { TROBALLES, TROB_IDS, iconaDe, raresaDe, una, xifra, preu } from './eixam-troballes.js';
@@ -72,6 +73,7 @@ export function inicia(o) {
     ...net(),
     ...OR.nou(), // l'or, els cofres i les troballes
     ...VI.nou(), // el rellotge, el portal i el pas d'un mapa a l'altre
+    ...FD.nou(), // l'últim mapa
     girs: 0, // ruletes que s'han vist aquest viatge: les primeres són més llargues
   };
   mida(E);
@@ -81,12 +83,12 @@ export function inicia(o) {
   E.girs = s.tro.total;
   UI.pauseButton(true, pausa);
   A.music(NITS[s.nit].musica);
+  if (s.far) [E.cam.x, E.cam.y] = FD.camera(E);
   if (o.nit) {
-    E.cam.x = s.hero.x;
-    E.cam.y = s.hero.y;
+    if (!s.far) [E.cam.x, E.cam.y] = [s.hero.x, s.hero.y];
     E.capHp = s.boss ? s.boss.hp / s.boss.maxHp : 1;
   } else {
-    avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: primera ? 4 : 2.6, y: 0.3 });
+    avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: primera ? 4 : 2.6, y: s.far ? 0.73 : 0.3 });
     // I el tret de l'heroi amb què s'hi entra, en una frase (la primera nit, amb l'objectiu i el gest ja n'hi ha prou)
     const d = TRETS[id];
     if (!primera) avisa({ segueix: true, text: put(`${tr(d.name)}${['', ' II', ' III', ' IV'][s.tret.rang]}`), sub: d.hint, icones: [d.icon], color: '#ffd98a', dur: 3, y: 0.3 });
@@ -144,7 +146,7 @@ function prova(q) {
   if (q.get('temps')) X.posaHora(s, +q.get('temps')), (s.t = s.mapa * VIATGE.dura + s.tm);
   if (q.get('fanals')) X.avanca(s, Math.min(FANALS, +q.get('fanals')));
   if (q.get('nivell')) while (s.level < +q.get('nivell')) s.need = X.needOf(++s.level);
-  if (q.get('cap')) X.posaHora(s, VIATGE.dura), Object.assign(s.clock, { ve: true, boss: 1 });
+  if (q.get('cap') && !s.far) X.posaHora(s, VIATGE.dura), Object.assign(s.clock, { ve: true, boss: 1 });
   if (q.get('punts')) s.punts = +q.get('punts');
   if (q.get('portal')) X.obrePortal(s), (s.portal.t = +q.get('portal') || 0), (s.mes = s.portal.t);
   if (q.get('hp')) s.hero.hp = +q.get('hp');
@@ -172,10 +174,10 @@ function acaba(won, quit = false) {
   const { s, save, o } = E;
   UI.pauseButton(false);
   if (o.guarda) o.guarda(null);
-  const passats = s.mapa + (won ? 1 : 0);
+  const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     grau: s.grau, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), guany: s.guany, kills: s.kills, lit: s.encesos, elits: s.elits, hero: s.hero.type, level: s.level,
-    foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, net: s.net, mult: s.multMax,
+    foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, net: s.net, mult: s.multMax, far: s.far,
   });
   o.store();
   const surt = (again) => {
@@ -185,7 +187,7 @@ function acaba(won, quit = false) {
   UI.ending({
     won,
     title: won ? 'Viatge acabat' : quit ? 'Retirada' : 'Has caigut',
-    sub: won ? 'Tres mapes, tres caps finals, i encara t’aguantes dret.' : T('{name}, mapa {n} de {total}', { name: tr(NITS[s.nit].name), n: s.mapa + 1, total: RUTA.length }),
+    sub: won ? 'Has vençut l’Apagallums i el far torna a cremar.' : T('{name}, mapa {n} de {total}', { name: tr(NITS[s.nit].name), n: s.mapa + 1, total: RUTA.length }),
     note: got.puja ? T('S’ha obert un grau nou: {name}', { name: tr(GRAUS[got.puja].name) }) : got.record ? 'Rècord nou!' : null,
     hero: s.hero.type,
     path: null,
@@ -330,10 +332,17 @@ const COLOR_FET = { lluna: '#ff8a7a', setge: '#ff8a7a', difunts: '#c9d8e6', cor:
 function passa(ev) {
   const { fx, s } = E;
   const h = s.hero;
+  if (s.far && FD.senyal(E, ev, { avisa, anell })) return;
   switch (ev.t) {
     case 'cop': {
       // Les xifres són del color de la mena que ha picat; les d'una reacció, més grosses
       const m = MENES[ev.re ? REACCIONS[ev.re].de[1] : ev.mena];
+      if (s.far && s.boss && !s.boss.clar) {
+        // A les fosques gairebé no li fa res: xifres petites i grises, sense espurnes
+        if (fx.nums.length < 7) FX.num(fx, ev.x, ev.y - 17, Math.max(1, Math.round(ev.n)), '#7c88aa', 6);
+        if (!ev.suau) A.play('soft', undefined, 0.16);
+        break;
+      }
       if (fx.parts.length < 170 && !ev.suau) FX.sparks(fx, ev.x, ev.y - 6, ev.big ? 4 : 2, m ? m.clar : '#fff3d6', 70);
       if (fx.nums.length < (ev.big ? 24 : ev.re ? 20 : ev.suau ? 7 : 12)) {
         const n = Math.max(1, Math.round(ev.n));
@@ -464,10 +473,10 @@ function passa(ev) {
       A.play('gir', undefined, 0.14);
       break;
     case 'fil':
-      E.fils.push({ ...ev, life: 0, max: 0.26 });
+      E.fils.push({ ...ev, life: 0, max: 0.36 });
       // Gotes de tinta que salten al llarg del tall
       if (fx.parts.length < 200) for (const d of [-70, -25, 25, 70]) FX.splat(fx, ev.x + Math.cos(ev.an) * d, ev.y - 5 + Math.sin(ev.an) * d, 2, 55, ev.an + Math.PI / 2, 0.9, '#ff8a96');
-      A.play('beam', undefined, 0.2);
+      A.play('fil', undefined, 0.2);
       break;
     case 'ombra':
       E.ratlles.push({ ...ev, life: 0, max: 0.24 });
@@ -630,7 +639,7 @@ function passa(ev) {
       A.music(NITS[s.nit].musica);
       break;
     case 'portal':
-      avisa({ text: 'S’ha obert un portal', sub: ev.fi ? 'Allà s’acaba el viatge. O queda’t, i en vindran més' : T('Et porta {a}. O queda’t, i en vindran més', { a: tr(NITS[RUTA[s.mapa + 1]].a) }), icones: ['portal'], color: VI.llumDe(VI.desti(s)).clar, dur: 3.4, segueix: true });
+      avisa({ text: 'S’ha obert un portal', sub: T('Et porta {a}. O queda’t, i en vindran més', { a: tr(NITS[RUTA[s.mapa + 1]].a) }), icones: ['portal'], color: VI.llumDe(VI.desti(s)).clar, dur: 3.4, segueix: true });
       A.play('portal_alca');
       break;
     case 'mult':
@@ -650,9 +659,8 @@ function passa(ev) {
       break;
     case 'arriba':
       // A l'altra banda: camp nou, i res del que es veia a l'altre
-      Object.assign(E, net());
-      E.cam.x = s.hero.x;
-      E.cam.y = s.hero.y;
+      Object.assign(E, net(), FD.nou());
+      [E.cam.x, E.cam.y] = s.far ? FD.camera(E) : [s.hero.x, s.hero.y];
       E.multT = E.quedaT = E.portalT = E.cauT = E.lent = E.gel = 0;
       VI.comencaPas(E, ev.mapa - 1, ev.mapa, ev.fet);
       UI.pauseButton(false);
@@ -1181,6 +1189,7 @@ function panells() {
 function pista() {
   const { s } = E;
   E.assenyalat = 0;
+  if (s.far) return s.phase === 'joc' && !E.pas ? FD.pista(E) : '';
   if (s.phase !== 'joc' || s.boss || E.pas) return '';
   const p = primerPortal() || (E.save.stats.nits > 1 ? '' : primeres()) || primerCofre();
   if (p) return p;
@@ -1255,12 +1264,14 @@ function anima(dt) {
   const { s, fx } = E;
   const h = s.hero;
   const k = 1 - Math.exp(-7 * dt);
-  E.cam.x += (h.x + h.vx * 0.14 - E.cam.x) * k;
-  E.cam.y += (h.y - 8 + h.vy * 0.14 - E.cam.y) * k;
+  const [cx, cy] = s.far ? FD.camera(E) : [h.x + h.vx * 0.14, h.y - 8 + h.vy * 0.14];
+  E.cam.x += (cx - E.cam.x) * k;
+  E.cam.y += (cy - E.cam.y) * k;
   FX.update(fx, dt);
   FE.avanca(E, dt);
   OR.avanca(E, dt);
   VI.avanca(E, dt);
+  if (s.far) FD.avanca(E, dt);
   E.xp += (s.xp / s.need - E.xp) * Math.min(1, 12 * dt);
   if (E.nivellT > 0 && !UI.isOpen()) E.nivellT = Math.max(0, E.nivellT - dt * 2);
   E.malT = Math.max(0, E.malT - dt);

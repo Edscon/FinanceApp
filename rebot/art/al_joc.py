@@ -64,6 +64,8 @@ FARGA = dict(
     farga_abeurador=1, farga_eines=1, farga_mola=1, farga_llenya=1, farga_sacs=1, farga_lingots=1, farga_espases=1)
 # Els portals de L'Eixam (fig_portals.py): un per mapa
 PORTALS = dict(portal_cementiri=1.1, portal_panta=1.06, portal_farga=1.1)
+# L'últim mapa de L'Eixam (fig_far.py): la lent del mig, l'apagador que cau i la mà que surt de la fosca
+FAR = dict(far_lent=.8, far_lent_viva=.8, far_con=1.05, far_ma=.62)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
 
 
@@ -80,7 +82,8 @@ def de(prefix):
 GRUPS = [
     ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
     ('fin', 8, 84, POSTURES),
-    ('fin', 7, 84, {**NIT, **PANTA, **FARGA, **PORTALS}),
+    ('fin', 7, 84, {**NIT, **PANTA, **FARGA, **PORTALS, **FAR}),
+    ('fin', 5, 78, peces('far_terra')),
     ('gran', 17, 86, HEROIS),
     ('fin', 5, 80, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
     ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
@@ -90,6 +93,7 @@ GRUPS = [
     ('fin', 12, 86, peces('inici_fanal')),
 ]
 RETALL = {'inici_fons': (None, 62)}  # fins a quantes unitats per sota dels peus interessa
+FON = {'far_terra': (188, 250)}  # entre aquestes unitats per sota del centre, el dibuix es va fent transparent: el mur de la torre es perd avall
 
 
 def passa(carpeta, nom, K, e, q):
@@ -105,13 +109,20 @@ def passa(carpeta, nom, K, e, q):
     w, h = max(1, round((x1 - x0) * z)), max(1, round((y1 - y0) * z))
     # amb el color multiplicat per la transparència, que si no les vores agafen un fil fosc
     r = im.convert('RGBa').resize((w, h), Image.LANCZOS, box=(x0, y0, x1, y1)).convert('RGBA')
+    if nom in FON:
+        import numpy as np
+        a, b = [(m['oy'] * k + v * k / e - y0) * h / (y1 - y0) for v in FON[nom]]
+        t = np.clip((b - np.arange(h)) / (b - a), 0, 1)
+        p = np.asarray(r).copy()
+        p[..., 3] = (p[..., 3] * (t * t * (3 - 2 * t))[:, None]).round()
+        r = Image.fromarray(p)
     r.save(os.path.join(ART, nom + '.webp'), quality=q, alpha_quality=90, method=6)
     oy = m['oy'] - (9 if nom.endswith('_bola') else 0)
     return [w, h, K, round((m['ox'] * k - x0) * w / (x1 - x0), 1), round((oy * k - y0) * h / (y1 - y0), 1)]
 
 
 # Terres que es repeteixen (fig_eixam.py): el dibuix sobra M unitats per banda, i allà es fon amb l'altra vora
-CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76), 'camp_farga': (256, 8, 76)}  # costat, marge i qualitat
+CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76), 'camp_farga': (256, 8, 76), 'camp_far': (256, 8, 70)}  # costat, marge i qualitat
 
 
 def camp(nom, L, M, q):

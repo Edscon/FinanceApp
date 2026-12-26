@@ -183,7 +183,7 @@ export function viatge(c) {
     const tx = el('div', 'tx');
     const cap = el('div', 'cap-final');
     cap.append(iconEl(caigut ? 'check' : 'skull', 15), el('span', null, ENEMIES[NITS[id].cap].name));
-    tx.append(el('div', 'nom', NITS[id].name), el('div', 'desc', vist ? (NITS[id].avis ? put(`${tr(NITS[id].desc)} ${tr(NITS[id].avis)}.`) : NITS[id].desc) : 'Encara no hi has arribat.'), cap);
+    tx.append(el('div', 'nom', NITS[id].name), el('div', 'desc', vist ? (NITS[id].avis && !NITS[id].sol ? put(`${tr(NITS[id].desc)} ${tr(NITS[id].avis)}.`) : NITS[id].desc) : 'Encara no hi has arribat.'), cap);
     card.append(art, tx);
     list.append(card);
   });
@@ -227,7 +227,7 @@ export function viatge(c) {
   const txt = el('span');
   txt.append(el('b', null, put(`${tr(HEROES[save.hero].name)} · ${tr(tret.name)}${['', ' II', ' III', ' IV'][rang]}`)), ` ${tr(tret.hint)}`);
   qui.append(iconEl(tret.icon, 22), txt);
-  c.mid.append(head('El viatge', 'Tres mapes seguits amb tot el que portis. Venç el cap final i passa pel portal.'), qui, list, peu);
+  c.mid.append(head('El viatge', 'Tres mapes i un últim combat, amb tot el que portis. Venç cada cap final i passa pel portal.'), qui, list, peu);
   return list;
 }
 

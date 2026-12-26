@@ -275,7 +275,8 @@ export function gradeInfo(n) {
   return { name: g.name, rule: g.rule, sparks: Math.round(g.premi * 100) };
 }
 // Fins a la 0.052 cada mapa era una nit que es jugava a part, amb els seus graus i el seu rècord ({ a: segons de la millor }): el cap que s'hi
-// havia vençut continua vençut, i els graus que s'hi havien obert, oberts.
+// havia vençut continua vençut, i els graus que s'hi havien obert, oberts. A la 0.053 el viatge s'acabava al tercer mapa: el grau que havia obert
+// es queda obert, però encara no s'ha acabat (hi falta l'Apagallums).
 function normalizeTrip(s, rec, num) {
   const R = rec && typeof rec === 'object' ? rec : {};
   const de = (x, k) => (x && typeof x === 'object' && x[k]) || {};
@@ -291,9 +292,10 @@ function normalizeTrip(s, rec, num) {
   for (let g = 0; g <= MAX_GRAU; g++) {
     const r = de(R.viatge, g);
     const o = {};
-    if (num(r.m)) o.m = Math.min(RUTA.length, num(r.m));
+    if (num(r.m)) o.m = Math.min(RUTA.length - 1, num(r.m));
     for (const k of ['p', 'k', 't']) if (num(r[k])) o[k] = num(r[k]);
     if (o.t) grau = Math.max(grau, g + 1);
+    if (o.t && bossWon(s, RUTA[RUTA.length - 1]) <= g) delete o.t;
     if (Object.keys(o).length) (s.rec.viatge = s.rec.viatge || {})[g] = o;
   }
   if (grau) s.rec.grau = Math.min(MAX_GRAU, grau);

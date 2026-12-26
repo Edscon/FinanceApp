@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.rebot.joc"
-    android:versionCode="530"
-    android:versionName="0.053">
+    android:versionCode="540"
+    android:versionName="0.054">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.VIBRATE" />

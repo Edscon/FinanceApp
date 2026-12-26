@@ -1552,7 +1552,7 @@ export function ending({ won, title, sub, note, hero, path, viatge = null, stats
   }
   const box = el('div', 'resum');
   frame(box, { fill: '#1c1b21', seed: 41 });
-  const grid = el('div', 'xifres');
+  const grid = el('div', `xifres${stats.some(([v]) => String(v).length > 5) ? ' llargues' : ''}`);
   for (const [val, k] of stats) {
     const cell = el('div', 'xifra');
     cell.append(el('b', null, String(val)), el('span', null, k));

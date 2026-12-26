@@ -17,6 +17,7 @@ import * as PZ from './pinzell.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
+import * as FD from './eixam-far-dibuix.js';
 
 const TAU = Math.PI * 2;
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -168,6 +169,7 @@ function barriDe(E, i, j) {
 const RUNES = { true: 'nit_estelles', false: 'nit_runes' }; // el que queda d'una cosa trencada: de fusta o de pedra
 
 function terra(E) {
+  if (E.s.far) return FD.terra(E);
   const { ctx, cv } = E.v;
   const { S, cam } = E;
   const lloc = LLOCS[E.s.nit];
@@ -213,7 +215,7 @@ function terra(E) {
 }
 
 // A partir d'aquí, ctx va en unitats del camp
-function mon(E) {
+export function mon(E) {
   E.v.ctx.setTransform(E.S, 0, 0, E.S, E.ox - E.cam.x * E.S, E.oy - E.cam.y * E.S);
 }
 
@@ -227,12 +229,15 @@ function llum(E) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalCompositeOperation = 'source-over';
   c.globalAlpha = 1;
-  c.fillStyle = LLOCS[s.nit].nit; // el color que agafa el que no té llum a prop
-  c.fillRect(0, 0, llac.width, llac.height);
+  if (s.far) FD.nit(E, c, llac.width, llac.height);
+  else {
+    c.fillStyle = LLOCS[s.nit].nit; // el color que agafa el que no té llum a prop
+    c.fillRect(0, 0, llac.width, llac.height);
+  }
   c.setTransform(E.S * k, 0, 0, E.S * k, (E.ox - cam.x * E.S) * k, (E.oy - cam.y * E.S) * k);
   // Cada barri té el seu color de nit, i es fonen l'un amb l'altre
   const q = SOLAR * 1.15;
-  for (let i = solarDe(cam.x - E.w - q); i <= solarDe(cam.x + E.w + q); i++) {
+  if (!s.far) for (let i = solarDe(cam.x - E.w - q); i <= solarDe(cam.x + E.w + q); i++) {
     for (let j = solarDe(cam.y - E.h - q); j <= solarDe(cam.y + E.h + q); j++) c.drawImage(halo(barriDe(E, i, j).to, 0.6, 0.4), i * SOLAR - q, j * SOLAR - q, q * 2, q * 2);
   }
   c.globalCompositeOperation = 'lighter';
@@ -242,13 +247,14 @@ function llum(E) {
     c.drawImage(halo(color, 0.5, 0.45), x - r, y - r, r * 2, r * 2);
   };
   const h = s.hero;
-  lamp(h.x, h.y - 6, 112 + Math.sin(time * 5) * 2, '#cfe9ee', 0.62);
+  if (s.far) FD.llum(E, c, lamp);
+  else lamp(h.x, h.y - 6, 112 + Math.sin(time * 5) * 2, '#cfe9ee', 0.62);
   lamp(h.x, h.y - 6, 44 + 14 * s.load, llumDe(h.type), 0.16 + 0.2 * s.load);
   for (const o of s.coses) {
     if (o.trencada || !COSES[o.nom].llums) continue;
     for (const [x, y, r, color, a] of COSES[o.nom].llums) lamp(o.x + (o.m ? -x : x), o.y + y, r + noise1(time * 4.1, o.x) * 3, color, a);
   }
-  for (const l of s.lamps) lamp(l.x, l.y - 10, llumFanal(l) + noise1(time * 3.3, l.id) * 4, '#ffcf8a', l.lit ? 0.95 : 0.3 + 0.4 * (l.fill / l.need));
+  if (!s.far) for (const l of s.lamps) lamp(l.x, l.y - 10, llumFanal(l) + noise1(time * 3.3, l.id) * 4, '#ffcf8a', l.lit ? 0.95 : 0.3 + 0.4 * (l.fill / l.need));
   for (const p of s.pools) lamp(p.x, p.y, p.r * 2.4, p.k === 'gebre' ? '#8fd8ff' : '#ff9a4a', 0.5 * Math.min(1, p.life * 2));
   // Les reaccions fan claror del color de les seves menes
   for (const o of E.reac) lamp(o.x, o.y - 4, o.r * 2.3, MENES[REACCIONS[o.id].de[0]].color, 0.75 * (1 - o.life / o.max));
@@ -316,7 +322,7 @@ function objecte(E, o) {
 // ---------- Avisos i coses del terra ----------
 
 // Cercle on caurà alguna cosa: la vora de ratlletes, i un altre a dins que creix fins que cau
-function avis(ctx, x, y, r, k, time, gros = false) {
+export function avis(ctx, x, y, r, k, time, gros = false) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, TAU);
   ctx.fillStyle = withAlpha(ACC.warn.base, 0.13 + 0.14 * k);
@@ -338,7 +344,7 @@ function avis(ctx, x, y, r, k, time, gros = false) {
   }
 }
 
-function banda(ctx, x, y, an, llarg, w, k, time, fletxes) {
+export function banda(ctx, x, y, an, llarg, w, k, time, fletxes) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(an);
@@ -546,7 +552,7 @@ function bri(E, v) {
 }
 function esbarzers(E) {
   const a = E.s.arena;
-  if (!a) return;
+  if (!a || E.s.far) return; // la torre ja té la seva vora
   const { ctx } = E.v;
   const { cam } = E;
   const n = Math.round((TAU * a.r) / 15.4);
@@ -723,6 +729,10 @@ function ones(E) {
   const { ctx } = E.v;
   ctx.lineCap = 'round';
   for (const w of E.s.waves) {
+    if (w.k === 'marea') {
+      FD.marea(E, w);
+      continue;
+    }
     if (w.r < 3) continue;
     const a = Math.min(1, (w.max - w.r) / 40);
     for (const [col, gruix] of [[INK, 5.2], [ACC.warn.hot, 3], ['#ffe9c0', 1]]) {
@@ -789,7 +799,8 @@ function perills(E) {
     ctx.fill();
     for (const m of [0, Math.PI]) PZ.arc(ctx, e.x, e.y + 1, r, r * 0.5, g + m, g + m + 2.45, 1.45, PZ.FULLA, PAL.gold, 0.92, e.id + m, { tinta: 0.65, clar: '#fff3c9', vora: 1 });
   }
-  for (const l of s.lamps) {
+  if (s.far) FD.fanals(E);
+  else for (const l of s.lamps) {
     if (!l.lit) cercle(E, l);
     else if (s.hero.type === 'fanaler') {
       // Per al Fanaler, la llum d'un fanal encès continua comptant: se li marca fins on arriba
@@ -810,6 +821,7 @@ function perills(E) {
   for (const g of s.gasos) nuvol(E, g.x, g.y, g.r, Math.min(1, g.life * 1.6) * Math.min(1, (g.max - g.life) * 5 + 0.2), g.x);
   for (const m of s.marks) {
     if (m.t <= 0) continue;
+    if (s.far && FD.marca(E, m)) continue;
     if (m.k === 'arrel') arrelAvis(ctx, m.x, m.y, m.r, m.t / m.T);
     else if (m.k === 'tomba') tombaAvis(ctx, m.x, m.y, m.r, m.t / m.T);
     else avis(ctx, m.x, m.y, m.r, m.t / m.T, time);
@@ -848,6 +860,7 @@ function perills(E) {
       ctx.fill();
       PZ.anell(ctx, e.x, e.y, d.aura, 0.12, PAL.steel, 1.15, e.id * 1.3 + time * 0.1, false, 0.62);
     }
+    if (e.fase) FD.avisos(E, e);
     if (e.st !== 'avis' || e.boss) continue;
     const k = 1 - e.wait / d.avis;
     if (d.ai === 'envesteix') banda(ctx, e.x, e.y, e.an, d.corre * 0.62 + e.r, e.r, k, time, true);
@@ -871,6 +884,7 @@ function perills(E) {
 // ---------- Personatges ----------
 
 function enemic(E, e) {
+  if (e.fase) return FD.cap(E, e);
   const { ctx } = E.v;
   const { S, cam, time } = E;
   const d = FOES[e.type];
@@ -1171,6 +1185,7 @@ export function esVeu(E, gx, gy) {
 }
 
 function plaques(E) {
+  if (E.s.far) return FD.plaques(E);
   const { ctx, cv, u } = E.v;
   const { cam, S } = E;
   for (const l of E.s.lamps) {
@@ -1477,6 +1492,10 @@ function vol(E) {
     }
   }
   for (const b of s.bolts) {
+    if (b.k === 'llum') {
+      FD.bala(E, b);
+      continue;
+    }
     if (b.k === 'pua') {
       // La punxa de l'espinós: fosca, amb la punta roent
       const an = Math.atan2(b.vy, b.vx);
@@ -1946,6 +1965,40 @@ function rafega(E, p, an) {
   ctx.globalCompositeOperation = 'source-over';
 }
 
+// Una fulla que vola cap a `an`: mitja lluna prima, amb el tall clar al davant i tres línies d'aire al darrere
+function fulla(ctx, x, y, an, r, w, cua, color, a) {
+  const [tx, ty] = [r * (Math.cos(1.2) - 1), r * Math.sin(1.2)];
+  const lluna = (g) => {
+    ctx.beginPath();
+    ctx.arc(-r, 0, r, -1.2, 1.2);
+    ctx.quadraticCurveTo(-2 * g - tx, 0, tx, -ty);
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(an);
+  ctx.fillStyle = withAlpha(color, 0.5 * a);
+  for (const [q, l] of [[-0.6, 0.55], [0.04, 1], [0.58, 0.7]]) {
+    const x0 = -w - r * q * q * 0.6;
+    ctx.beginPath();
+    ctx.moveTo(x0, r * q - 0.8);
+    ctx.lineTo(x0 - cua * l, r * q);
+    ctx.lineTo(x0, r * q + 0.8);
+    ctx.fill();
+  }
+  ctx.lineJoin = 'round';
+  lluna(w);
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = withAlpha(INK, 0.9 * a);
+  ctx.stroke();
+  ctx.fillStyle = withAlpha(color, a);
+  ctx.fill();
+  lluna(w * 0.42);
+  ctx.fillStyle = withAlpha('#fff0f1', a);
+  ctx.fill();
+  ctx.restore();
+}
+
 function tallades(E) {
   const { ctx } = E.v;
   for (const t of E.talls) mitjaLluna(ctx, t.x, t.y - 6, t.r, t.an, t.w, t.life / t.max, '#ff5468', '#ffe3e6');
@@ -1960,11 +2013,14 @@ function tallades(E) {
   }
   for (const f of E.fils) {
     const k = f.life / f.max;
-    // Un sol cop de pinzell de banda a banda: entra gruixut i surt esfilat
-    const L = hyp(E.w, E.h) * 1.08;
-    const P = [];
-    for (let i = 0; i <= 10; i++) P.push([f.x + Math.cos(f.an) * (i / 5 - 1) * L, f.y - 5 + Math.sin(f.an) * (i / 5 - 1) * L]);
-    PZ.pinta(ctx, P, f.w * 0.7 * (1 - k) ** 1.6, TALL, '#ff5468', 1 - k * k, f.an * 7, { tinta: 0.6, tremola: 0.13, vora: 1.5 * (1 - k) });
+    // Dues mitges llunes que surten de l'heroi i volen, una cap a cada banda, fins a la vora de la pantalla. Mai una ratlla sencera: semblaria un raig
+    const L = 14 + hyp(E.w, E.h) * 1.05 * k ** 0.9;
+    for (const an of [f.an, f.an + Math.PI]) {
+      const [c, g] = [Math.cos(an), Math.sin(an)];
+      const [x, y] = [f.x + c * L, f.y - 5 + g * L];
+      if (Math.abs(x - E.cam.x) > E.w + 60 || Math.abs(y - E.cam.y) > E.h + 60) continue;
+      fulla(ctx, x, y, an, 11 + f.w * 0.8, f.w * 0.42, Math.min(L * 0.8, 44), '#f0405a', 1 - k ** 4);
+    }
   }
   for (const o of E.ratlles) ratlla(ctx, o.x0, o.y0 - 8, o.x1, o.y1 - 8, o.w || 5.2, o.life / o.max, o.color || '#35d6bd', o.fons || '#0c2a2e');
   // La cuirassa esclata en punxes que surten de cop i es desfan
@@ -2096,6 +2152,7 @@ function escena(E) {
     }
   }
   cordill(E);
+  if (s.far) FD.ordena(E, L);
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
     if (k === 0) {
@@ -2113,6 +2170,7 @@ function escena(E) {
     else if (k === 9) venedor(E, o);
     else if (k === 10) OR.cofre(E, o);
     else if (k === 11) VI.portal(E);
+    else if (k === 20) o();
     else heroi(E);
   }
   // Les llums, per sobre de tot
@@ -2255,7 +2313,7 @@ function marcador(E) {
     ctx.drawImage(icon(d.icon, Math.round(q)), x - q / 2, y - q / 2, q, q);
     ctx.globalAlpha = 1;
     // Al costat, l'or
-    OR.comptador(E, x + 2 * r + 9 * u, y);
+    if (!s.far) OR.comptador(E, x + 2 * r + 9 * u, y); // dalt del far no hi ha res per comprar
   }
   // Nivell i morts
   retol(ctx, T('Nivell {n}', { n: s.level }), W - 11 * u, y1 - 1 * u, 16 * u * (1 + 0.25 * E.nivellT), PAL.spirit, 'right');
@@ -2266,7 +2324,8 @@ function marcador(E) {
   // El rellotge i els fanals; o la vida del cap; o, amb el portal obert, el que s'hi està farmejant
   const b = s.boss;
   let y2 = y1 + 19 * u;
-  if (b) {
+  if (s.far) y2 = FD.marcador(E, y1);
+  else if (b) {
     const nom = tr(FOES[b.type].name);
     retol(ctx, nom, W / 2, y1 - 2 * u, 16 * u, PAL.bone);
     const bw = 134 * u;
@@ -2425,7 +2484,8 @@ function fletxes(E) {
   for (const p of s.picks) if (p.k === 'tresor') L.push([p.x, p.y, 'cofre', PAL.gold]);
   if (s.portal) L.push([s.portal.x, s.portal.y - 26, 'portal', VI.llumDe(VI.desti(s)).color]);
   for (const e of E.forts) if (!e.boss) L.push([e.x, e.y - 14, 'elite', '#ff7a5a']);
-  for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
+  if (s.far) FD.fletxes(E, L);
+  else for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
   if (s.mercat.ara) L.push([s.mercat.ara.x, s.mercat.ara.y - 14, 'botiga', ROSA]);
   const fa = s.fets.ara;
   const lladre = fa && fa.id === 'garsa' && s.foes.find((e) => e.id === fa.qui && !e.dead);
@@ -2620,6 +2680,7 @@ export function pinta(E) {
   FX.drawTop(ctx, fx, E.res);
   creus(E);
   FE.noms(E);
+  if (s.far) FD.alba(E);
   // Vermell a les vores quan et toquen o quan et queda poca vida
   const low = s.hero.hp > 0 && s.hero.hp <= 2 && s.phase === 'joc' ? 0.16 + 0.07 * Math.sin(E.time * 4.2) : 0;
   const a = Math.max(low, Math.min(0.5, E.malT * 1.1));

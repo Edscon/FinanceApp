@@ -2,7 +2,8 @@
 // d'un mapa a l'altre pel portal.
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
-import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE } from '../web/js/eixam-dades.js';
+import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR } from '../web/js/eixam-dades.js';
+import { clar } from '../web/js/eixam-far.js';
 import { vora } from '../web/js/eixam-camp.js';
 import { menesDe } from '../web/js/eixam-reaccions.js';
 import { preu, grapat } from '../web/js/eixam-troballes.js';
@@ -53,6 +54,7 @@ export function think(b) {
     b.still = 0.5;
     return (b.inp = { x: 0, y: 0 });
   }
+  if (s.far && alFar(b)) return (b.inp = { x: 0, y: 0 });
   // El tret de l'heroi, fet servir com ho faria qui el coneix
   const fa = SENSE_TRET ? null : tret(b, near, close, min);
   if (fa) return (b.inp = fa);
@@ -87,6 +89,47 @@ export function think(b) {
     }
   }
   return (b.inp = best);
+}
+
+// Dalt del far, val la pena aturar-se amb la fuetada carregada a tocar d'un fanal apagat, que s'encén de cop, o al costat de l'Apagallums mentre n'apaga un
+function alFar(b) {
+  const { s } = b;
+  const h = s.hero;
+  const c = s.boss;
+  if (s.load < FAR.fuet[1] + 0.02 || !h.walk || imminent(s, h.x, h.y)) return false;
+  const apagant = c && (c.st === 'va' || (c.st === 'avis' && (c.next === 'apaga' || c.next === 'totfosc')));
+  if (!s.lamps.some((l) => !l.lit && hyp(l.x - h.x, l.y - h.y) < FAR.fuet[0] - 4) && !(apagant && hyp(c.x - h.x, c.y - h.y) < c.r + 24)) return false;
+  b.still = 0.45;
+  return true;
+}
+// I la resta del temps: fer venir l'Apagallums a la llum d'un fanal, i tornar a encendre els que ha apagat
+function volFar(s, cap) {
+  const h = s.hero;
+  const c = s.boss;
+  const q = (o, p) => hyp(o.x - p.x, o.y - p.y);
+  // El més proper, però no el que l'Apagallums té a tocar
+  const cost = (l) => q(l, h) + (c ? 110 * clamp(1 - q(l, c) / 75, 0, 1) : 0);
+  const fora = s.lamps.filter((l) => !l.lit).sort((a, b) => cost(a) - cost(b))[0];
+  if (!c) return fora && cap(fora.x, fora.y, 4);
+  const d = q(c, h) || 1;
+  const apagant = c.st === 'va' || (c.st === 'avis' && (c.next === 'apaga' || c.next === 'totfosc'));
+  if (fora && !(c.daze > 0.8 && d < 70)) {
+    const l = q(fora, h);
+    cap(fora.x, fora.y, l > FAR.encen[0] * 0.7 ? 6 : 1.5);
+    return;
+  }
+  // Es posa a l'altra banda del fanal encès que ell té més a prop: per arribar-hi, ell ha de passar per la claror
+  const enc = s.lamps.filter((l) => l.lit).sort((a, b) => q(a, c) - q(b, c))[0];
+  if (enc && !c.clar && !apagant && !(c.daze > 0)) {
+    const n = q(enc, c) || 1;
+    const x = enc.x + ((enc.x - c.x) / n) * 22;
+    const y = enc.y + ((enc.y - c.y) / n) * 22;
+    if (hyp(x - h.x, y - h.y) > 8) cap(x, y, 4);
+    return;
+  }
+  // A la llum, o enlluernat: que tot el que porta l'heroi hi arribi
+  const vol = c.r + (apagant ? 12 : 22);
+  cap(c.x, c.y, 4 * clamp((d - vol) / 12, -1, 1));
 }
 
 // El mercader, si val la pena anar-hi: encara no s'hi ha parlat i hi ha monedes per a la cosa més barata
@@ -245,6 +288,13 @@ function danger(s, x, y, T) {
   }
   const c = s.boss;
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 9) v += 8;
+  if (s.far) {
+    // L'envestida, i les mans que surten a qui és a les fosques
+    if (c && c.next === 'carrega' && (c.st === 'avis' || c.st === 'corre') && X.segD(x, y, [c.x, c.y], [c.x + Math.cos(c.an) * 130, c.y + Math.sin(c.an) * 130]) < c.r * 0.72 + 9) v += 8;
+    if (c && !clar(s, x, y)) v += s.far.fosc > FAR.mans[c.fase - 1][0] - 0.8 ? 1.4 : 0.5;
+    const m = hyp(x, y);
+    if (m < FAR.mig + 7) v += 2.4;
+  }
   // Les coses del camp no es travessen: millor donar la volta
   for (const o of s.coses) if (!o.trencada && Math.abs(o.cx - x) < 40 && Math.abs(o.cy - y) < 24 && vora(o, x, y).d < 4) v += 2.4;
   return v;
@@ -315,6 +365,7 @@ function wish(s, lamp, port) {
     vx += (w * (c.x - h.x)) / d;
     vy += (w * (c.y - h.y)) / d;
   }
+  if (s.far) volFar(s, cap);
   if (lamp && !cofre) {
     // De lluny hi va de dret; a dins del cercle, s'hi mou com vol sense sortir-ne
     const d = hyp(lamp.x - h.x, lamp.y - h.y) || 1;
@@ -326,6 +377,7 @@ function wish(s, lamp, port) {
 }
 
 function target(s) {
+  if (s.far) return null;
   const h = s.hero;
   const L = s.lamps.filter((l) => !l.lit);
   const full = s.slots.filter((a) => a.lvl < 3).length;
@@ -358,7 +410,7 @@ triaArtefacte.mercat = mercadeja;
 
 // Juga un viatge sencer. mapes: quants mapes en juga, com a molt. onStep serveix per mirar com va.
 export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja, max = 2400, mapes = 9, onStep, onEvent } = {}) {
-  const s = X.create(opts);
+  const s = opts.nit0 ? X.repren(opts.nit0) : X.create(opts); // nit0: una partida desada, per començar-la des d'allà
   const b = createBot(s, { reflexos, calma, farmeja });
   // caps: quan ha vingut i quan ha caigut el de cada mapa. mapes: com ha arribat a cada un
   const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [] };

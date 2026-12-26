@@ -797,6 +797,8 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .final .xifres { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 4); }
 .xifra { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); min-width: 0; }
 .xifra b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 30); line-height: 1; color: var(--text); }
+/* Amb desenes de milers d'enemics, un punt més petites, perquè no es toquin */
+.llargues .xifra b { font-size: calc(var(--u) * 24); }
 .xifra span { font-size: calc(var(--u) * 11 * var(--t, 1)); color: var(--apagat); text-align: center; line-height: 1.15; }
 .final .reliquies { justify-content: center; padding-top: calc(var(--u) * 6); }
 .final .consell { margin: 0; text-align: right; font-size: calc(var(--u) * 12 * var(--t, 1)); color: var(--esperit); }

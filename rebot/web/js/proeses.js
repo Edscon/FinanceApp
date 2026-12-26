@@ -32,7 +32,8 @@ export function quant(save, id, rec) {
 export const llista = (save, rec) =>
   IDS.map((id) => ({ id, ...PROESES[id], goal: PROESES[id].n, n: quant(save, id, rec), feta: !!save.proeses.fetes[id] })).sort((a, b) => a.feta - b.feta);
 
-// Apunta el que ha passat en un viatge: { hero, lit, kills, elits, foses, cadena, cofres, vencuts, net: els cops del mapa més net on s'ha vençut el cap, mult }
+// Apunta el que ha passat en un viatge: { hero, lit, kills, elits, foses, cadena, cofres, vencuts, net: els cops del mapa més net on s'ha vençut el cap, mult,
+// far: què se li ha fet a l'Apagallums, { enlluerna, atura, xoca } }
 export function apunta(save, r) {
   const P = save.proeses;
   for (const id of IDS) {
@@ -45,6 +46,7 @@ export function apunta(save, r) {
     else if (p.mena === 'cofres') P.n[id] = Math.max(P.n[id] || 0, r.cofres || 0);
     else if (p.mena === 'forts') P.n[id] = (P.n[id] || 0) + (r.elits || 0);
     else if (p.mena === 'mult') P.n[id] = Math.max(P.n[id] || 0, Math.floor(r.mult || 0));
+    else if (p.mena === 'far') P.n[id] = Math.max(P.n[id] || 0, (r.far && r.far[p.que]) || 0);
     else if (p.mena === 'intacte' && r.vencuts.length && r.net <= p.cops) P.n[id] = 1;
     if (!P.n[id]) delete P.n[id];
     else P.n[id] = Math.min(p.n, P.n[id]);

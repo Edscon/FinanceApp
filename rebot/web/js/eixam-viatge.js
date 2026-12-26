@@ -21,17 +21,17 @@ const suau = (k) => k * k * (3 - 2 * k);
 const rebot = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2; // arriba, es passa una mica i torna
 export const temps = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
-// La llum de cada portal és la del lloc on porta. fons, cos i clar: del més fosc al més clar. alba: el que hi ha darrere de l'últim
+// La llum de cada portal és la del lloc on porta. fons, cos i clar: del més fosc al més clar
 const LLUMS = {
   cementiri: { fons: '#1a2440', cos: '#5b86c9', clar: '#e4f0ff', color: '#9fc0f2' },
   panta: { fons: '#0b3431', cos: '#2aa583', clar: '#e2ffe4', color: '#63e6b2' },
   farga: { fons: '#4a120e', cos: '#f0702a', clar: '#ffedb8', color: '#ff9f55' },
-  alba: { fons: '#6d3650', cos: '#ffb163', clar: '#fff8dc', color: '#ffd98a' },
+  far: { fons: '#080d20', cos: '#33508c', clar: '#dbe6ff', color: '#93b2ee' },
 };
 // Cap a on porta el portal d'aquest mapa
-export const desti = (s) => RUTA[s.mapa + 1] || 'alba';
-export const llumDe = (id) => LLUMS[id] || LLUMS.alba;
-export const EMBLEMA = { cementiri: 'mp_cementiri', panta: 'mp_panta', farga: 'mp_farga', alba: 'estrella' };
+export const desti = (s) => RUTA[s.mapa + 1] || RUTA[0];
+export const llumDe = (id) => LLUMS[id];
+export const EMBLEMA = { cementiri: 'mp_cementiri', panta: 'mp_panta', farga: 'mp_farga', far: 'mp_far' };
 
 // El forat de cada arc, vist de cara: per aquí és per on es veu la llum. Fa una mica més que el de debò, i la pedra en tapa la vora
 const FORAT = {
@@ -207,7 +207,7 @@ export function placa(E) {
   const { ctx, cv, u } = E.v;
   const id = desti(s);
   const L = llumDe(id);
-  const nom = id === 'alba' ? tr('L’alba') : tr(NITS[id].name);
+  const nom = tr(NITS[id].name);
   ctx.font = '11.5px "Rebot Tinta", sans-serif';
   const w = ctx.measureText(nom).width + 28;
   const x = clamp(P.x - w / 2, E.cam.x + (6 * u - E.ox) / E.S, E.cam.x + (cv.width - 6 * u - E.ox) / E.S - w);
@@ -326,18 +326,18 @@ export function pintaPas(E) {
   ctx.globalAlpha = 1;
   const n = RUTA.length;
   const y0 = H * 0.5;
-  const lloc = (i) => [W * (0.19 + (0.62 * i) / (n - 1)), y0 + Math.sin(i * 2.1 + 0.5) * 15 * u];
+  const lloc = (i) => [W * (0.135 + (0.73 * i) / (n - 1)), y0 + Math.sin(i * 2.1 + 0.5) * 15 * u];
   const k = suau(clamp((p.t - PASSA[0]) / (PASSA[1] - PASSA[0]), 0, 1));
   for (let i = 0; i < n - 1; i++) {
     const [ax, ay] = lloc(i);
     const [bx, by] = lloc(i + 1);
     const fet = i < p.de ? 1 : i === p.de ? k : 0;
-    const M = 9;
+    const M = 7;
     for (let j = 0; j < M; j++) {
       const t = (j + 0.5) / M;
       const x = ax + (bx - ax) * t;
       const y = ay + (by - ay) * t - Math.sin(t * Math.PI) * 14 * u;
-      if (Math.hypot(x - ax, y - ay) < 34 * u || Math.hypot(x - bx, y - by) < 34 * u) continue;
+      if (Math.hypot(x - ax, y - ay) < 28 * u || Math.hypot(x - bx, y - by) < 28 * u) continue;
       const an = Math.atan2(by - ay, bx - ax) - Math.cos(t * Math.PI) * 0.34;
       const l = 5.4 * u;
       const c = Math.cos(an) * l;
@@ -350,7 +350,7 @@ export function pintaPas(E) {
     const ara = i === p.a;
     const enrere = i < p.a;
     const arriba = ara ? k : 1;
-    const r = (ara ? 29 + 4 * clamp((p.t - PASSA[1]) / 0.2, 0, 1) : 27) * u;
+    const r = (ara ? 25 + 4 * clamp((p.t - PASSA[1]) / 0.2, 0, 1) : 23) * u;
     if (ara) {
       ctx.globalCompositeOperation = 'lighter';
       lluir(ctx, x, y, r * 2.5, L.color, 0.55 * arriba);
@@ -423,7 +423,7 @@ export function avanca(E, dt) {
   const P = s.portal;
   E.portalT = P && P.t >= PUJA ? Math.min(1, E.portalT + dt / 0.45) : 0;
   // Els últims segons se senten
-  const segon = P ? 0 : Math.ceil(queda(s));
+  const segon = P || s.far ? 0 : Math.ceil(queda(s)); // dalt del far no hi ha rellotge
   if (segon !== E.segon) {
     if (E.segon && segon > 0 && segon <= VIATGE.avisos[1] && s.phase === 'joc') A.play('compte', { k: 1 - segon / VIATGE.avisos[1] });
     E.segon = segon;
@@ -440,7 +440,7 @@ export function avanca(E, dt) {
 export function xucla(E) {
   const { ctx, cv } = E.v;
   const { s } = E;
-  if (s.phase !== 'passa' && s.phase !== 'fi') return;
+  if (s.phase !== 'passa') return;
   const k = 1 - clamp(s.clock.passa / VIATGE.portal.passa, 0, 1);
   if (k < 0.35) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -448,4 +448,4 @@ export function xucla(E) {
   ctx.fillRect(0, 0, cv.width, cv.height);
 }
 // Com es veu l'heroi mentre hi entra: s'encongeix cap al mig
-export const encongit = (s) => (s.phase === 'passa' || s.phase === 'fi' ? 1 - 0.82 * suau(1 - clamp(s.clock.passa / VIATGE.portal.passa, 0, 1)) : 1);
+export const encongit = (s) => (s.phase === 'passa' ? 1 - 0.82 * suau(1 - clamp(s.clock.passa / VIATGE.portal.passa, 0, 1)) : 1);

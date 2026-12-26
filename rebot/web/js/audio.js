@@ -25,6 +25,7 @@ export const THEMES = {
   pont: { root: 87.31, bar: 6.2, scale: [0, 2, 3, 7, 9], chords: [[0, 7, 14, 15], [3, 10, 15, 19], [-2, 5, 10, 17], [-5, 2, 9, 14]], pluck: 0.34, cut: 820, voice: 'pluck', motif: [[0, 3], [2, 4], [3, 5], [4, 3], [6, 1]], beat: 'pas', amb: 'riu' },
   preso: { root: 92.5, bar: 6.6, scale: [0, 3, 5, 7, 8], chords: [[0, 7, 15, 19], [-4, 3, 8, 15], [5, 12, 15, 20], [-1, 6, 11, 14]], pluck: 0.3, cut: 700, voice: 'reed', motif: [[0, 3], [2, 4], [3, 3], [5, 1], [6, 0]], beat: 'pas', amb: 'masmorra' },
   brasa: { root: 82.41, bar: 5.6, scale: [0, 3, 5, 7, 10], chords: [[12, 19, 24, 27], [13, 20, 25, 29], [12, 19, 27, 31], [10, 17, 22, 25]], pluck: 0.4, cut: 820, voice: 'pick', motif: [[0, 0], [1, 0], [3, 2], [4, 3], [6, 2]], beat: 'enclusa', amb: 'forja' },
+  far: { root: 110, bar: 5.4, scale: [0, 2, 3, 7, 8], chords: [[0, 7, 15, 19], [-4, 3, 8, 15], [3, 10, 15, 22], [-2, 5, 10, 17], [0, 7, 14, 15], [-4, 3, 8, 12], [5, 12, 15, 20], [-5, 2, 11, 14]], pluck: 0.26, cut: 900, voice: 'bell', motif: [[0, 4], [2, 5], [3, 4], [4, 2], [6, 1]], beat: 'cor', amb: 'mar' },
 };
 
 function rng(seed) {
@@ -473,6 +474,12 @@ export function createEngine(ctx) {
       tone(t, { type: 'square', f: 220, f1: 105, dur: 0.08, vol: 0.1 });
     },
     slam: (t) => boom(t, 0.75),
+    // El Fil perfecte: una fulla que surt volant
+    fil: (t) => {
+      noise(t, { type: 'bandpass', f: 3400, f1: 900, q: 1.1, dur: 0.24, vol: 0.2 });
+      tone(t, { type: 'triangle', f: 2100, f1: 1500, dur: 0.2, vol: 0.07 });
+      bell(t + 0.01, 2640, 0.05, 0.35);
+    },
     beam: (t) => {
       tone(t, { type: 'sawtooth', f: 880, f1: 170, dur: 0.3, vol: 0.17 });
       tone(t, { f: 1760, f1: 340, dur: 0.3, vol: 0.09 });
@@ -574,6 +581,115 @@ export function createEngine(ctx) {
     multi: (t, o) => {
       const k = o.k ?? 1;
       for (let i = 0; i < 3; i++) bell(t + i * 0.055, 659.3 * semi([0, 4, 7][i] + k * 2), 0.075, 0.6);
+    },
+    // L'últim mapa. L'Apagallums arriba (aire fred i un toc molt greu); va cap a un fanal; ofega la flama, que xiula; l'apaga d'una bufada; i un
+    // fanal que es torna a encendre: un misto i dues notes càlides, més amunt com més n'hi ha d'encesos (n: d'1 a 4)
+    apagallums: (t) => {
+      noise(t, { type: 'bandpass', f: 240, f1: 900, q: 1.1, dur: 1.5, vol: 0.32, a: 0.9, send: 0.6 });
+      bell(t + 0.75, 98, 0.19, 2);
+      bell(t + 0.78, 146.8, 0.08, 1.6);
+      tone(t + 0.75, { f: 49, dur: 1.4, vol: 0.34 });
+      noise(t + 0.8, { type: 'highpass', f: 3000, dur: 0.8, vol: 0.05, a: 0.05, send: 0.6 });
+    },
+    vaapagar: (t) => {
+      for (const [d, f] of [[0, 622.3], [0.17, 466.2]]) {
+        bell(t + d, f, 0.1, 0.55);
+        noise(t + d, { type: 'bandpass', f: 3400, q: 6, dur: 0.05, vol: 0.12 });
+      }
+    },
+    xiu: (t) => {
+      noise(t, { type: 'bandpass', f: 5200, f1: 1500, q: 1.4, dur: 0.75, vol: 0.2, a: 0.06, send: 0.3 });
+      tone(t, { f: 330, f1: 150, dur: 0.7, vol: 0.12, a: 0.08 });
+    },
+    apaga: (t) => {
+      noise(t, { f: 2600, f1: 160, dur: 0.34, vol: 0.52, a: 0.012, send: 0.4 });
+      tone(t + 0.02, { f: 210, f1: 62, dur: 0.36, vol: 0.34 });
+      noise(t + 0.16, { type: 'highpass', f: 4600, dur: 0.6, vol: 0.045, a: 0.12, send: 0.5 });
+    },
+    encen: (t, o) => {
+      const n = o.n ?? 1;
+      noise(t, { type: 'bandpass', f: 1700, f1: 5200, q: 1.1, dur: 0.16, vol: 0.32, a: 0.02 });
+      noise(t + 0.13, { f: 900, f1: 260, dur: 0.4, vol: 0.3, a: 0.04 });
+      const f = 293.7 * semi([0, 3, 7, 12][Math.max(0, Math.min(3, n - 1))]);
+      bell(t + 0.14, f, 0.13, 1.2);
+      bell(t + 0.24, f * 1.5, 0.1, 1.4);
+    },
+    // Enlluernat (un esclat de vidre i un cop sec); la gran campanada de quan pica contra el pilar; agafa embranzida, i aplega les llums
+    enlluerna: (t) => {
+      tone(t, { f: 180, f1: 62, dur: 0.22, vol: 0.5 });
+      noise(t, { type: 'highpass', f: 3800, dur: 0.12, vol: 0.2 });
+      [0, 7, 12, 16, 19].forEach((n, i) => bell(t + i * 0.035, 880 * semi(n), 0.07, 1));
+      noise(t + 0.06, { type: 'bandpass', f: 6400, f1: 2600, q: 1, dur: 0.8, vol: 0.08, a: 0.03, send: 0.7 });
+    },
+    gong: (t) => {
+      boom(t, 0.8);
+      for (const [k, v, d] of [[1, 0.22, 2.2], [1.47, 0.13, 1.7], [2.09, 0.11, 1.3], [2.56, 0.07, 1], [3.9, 0.04, 0.6]]) tone(t, { f: 123.5 * k, dur: d, vol: v, a: 0.004, send: 0.6 });
+      noise(t + 0.02, { type: 'bandpass', f: 1500, f1: 420, q: 1.2, dur: 0.5, vol: 0.18, send: 0.4 });
+    },
+    agafa: (t) => {
+      noise(t, { type: 'bandpass', f: 260, f1: 1500, q: 1.6, dur: 0.7, vol: 0.34, a: 0.35 });
+      tone(t, { type: 'sawtooth', f: 62, f1: 132, dur: 0.72, vol: 0.13, a: 0.3 });
+    },
+    reculls: (t) => {
+      for (let i = 0; i < 7; i++) tone(t + i * 0.075, { type: 'triangle', f: 330 * semi([0, 2, 3, 7, 8, 12, 14][i]), dur: 0.16, vol: 0.05 + i * 0.008, a: 0.01, send: 0.5 });
+      noise(t, { type: 'bandpass', f: 700, f1: 3400, q: 1, dur: 0.6, vol: 0.12, a: 0.3, send: 0.3 });
+    },
+    // L'onada freda que ve de la vora; el compte enrere de la gran fosca; l'anell de llums, i una de sola
+    marea: (t) => {
+      noise(t, { f: 260, f1: 1500, dur: 1.5, vol: 0.4, a: 0.8, send: 0.5 });
+      noise(t + 0.5, { type: 'highpass', f: 2800, dur: 1.1, vol: 0.06, a: 0.5, send: 0.5 });
+      tone(t, { f: 73.4, f1: 58, dur: 1.3, vol: 0.2, a: 0.5 });
+    },
+    fosca: (t) => {
+      for (const [f, v] of [[55, 0.21], [58.3, 0.14], [110, 0.08]]) tone(t, { type: 'triangle', f, f1: f * 1.32, dur: 2.1, vol: v, a: 1.5, send: 0.4 });
+      for (let i = 0; i < 6; i++) tone(t + i * 0.36, { f: 98, f1: 52, dur: 0.18, vol: 0.15 + i * 0.035 });
+      noise(t, { type: 'bandpass', f: 380, f1: 1700, q: 1.4, dur: 2.1, vol: 0.13, a: 1.7, send: 0.4 });
+    },
+    corona: (t) => {
+      noise(t, { f: 500, f1: 2400, dur: 0.34, vol: 0.36, a: 0.05, send: 0.25 });
+      for (let i = 0; i < 4; i++) noise(t + 0.04 + i * 0.045, { type: 'highpass', f: 3000, dur: 0.03, vol: 0.1 });
+      tone(t, { type: 'triangle', f: 233, f1: 349, dur: 0.24, vol: 0.12, a: 0.02 });
+    },
+    // La fosca que embolcalla l'Apagallums, quan es trenca: un esquerdall greu, i a sobre la claror
+    trencafosca: (t) => {
+      boom(t, 1);
+      for (let i = 0; i < 7; i++) noise(t + 0.02 + i * 0.045, { type: 'bandpass', f: 2600 + 900 * ((i * 5) % 7), q: 5, dur: 0.12, vol: 0.2 - i * 0.018, send: 0.4 });
+      [0, 4, 7, 12].forEach((n, i) => bell(t + 0.1 + i * 0.07, 440 * semi(n), 0.13, 1.1));
+    },
+    // Un fanal apagat que escup les llums que li ha robat
+    escup: (t) => {
+      noise(t, { type: 'bandpass', f: 900, f1: 2300, q: 1.2, dur: 0.18, vol: 0.34, a: 0.02 });
+      tone(t, { type: 'triangle', f: 294, f1: 440, dur: 0.16, vol: 0.13, a: 0.012 });
+    },
+    llumeta: (t) => {
+      noise(t, { type: 'bandpass', f: 1500, f1: 2800, q: 1.4, dur: 0.12, vol: 0.26, a: 0.015 });
+      tone(t, { type: 'triangle', f: 466, f1: 587, dur: 0.1, vol: 0.09, a: 0.01 });
+    },
+    // Les mans d'ombra que treuen el cap; l'apagador gros quan cau; canvia (n: 2, s'encén la corona; 3, tot s'enfosqueix)
+    ma: (t) => {
+      noise(t, { type: 'bandpass', f: 520, f1: 240, q: 2.4, dur: 0.5, vol: 0.3, a: 0.18, send: 0.4 });
+      for (let i = 0; i < 3; i++) noise(t + 0.12 + i * 0.09, { type: 'bandpass', f: 1500 - i * 260, q: 4, dur: 0.06, vol: 0.16 });
+    },
+    clang: (t) => {
+      tone(t, { f: 92, f1: 40, dur: 0.32, vol: 0.5 });
+      for (const [k, v, d] of [[1, 0.15, 0.9], [1.71, 0.11, 0.7], [2.83, 0.08, 0.45], [4.3, 0.05, 0.3]]) tone(t, { f: 311 * k, dur: d, vol: v, a: 0.002, send: 0.35 });
+      noise(t, { type: 'bandpass', f: 2700, q: 1.6, dur: 0.09, vol: 0.28 });
+    },
+    fase: (t, o) => {
+      const puja = (o.n ?? 2) === 2;
+      boom(t, 1);
+      noise(t + 0.1, { type: 'bandpass', f: puja ? 300 : 2600, f1: puja ? 3000 : 220, q: 0.9, dur: 1.3, vol: 0.26, a: 0.25, send: 0.5 });
+      (puja ? [0, 3, 7, 12, 15] : [12, 8, 3, 0, -5]).forEach((n, i) => bell(t + 0.18 + i * 0.13, 220 * semi(n), 0.11, 1.5));
+      tone(t + 0.1, { type: 'triangle', f: puja ? 73.4 : 110, f1: puja ? 110 : 55, dur: 1.3, vol: 0.2, a: 0.2 });
+    },
+    // El far torna a cremar: es fa el silenci, la flama arrenca, creix, i un acord major que s'obre a poc a poc
+    alba: (t) => {
+      boom(t, 1);
+      noise(t + 0.05, { f: 1900, f1: 120, dur: 1.2, vol: 0.4, send: 0.6 });
+      noise(t + 1.2, { type: 'bandpass', f: 1500, f1: 4800, q: 1.1, dur: 0.18, vol: 0.24, a: 0.02 });
+      noise(t + 1.35, { f: 220, f1: 1300, dur: 2.2, vol: 0.34, a: 1.2, send: 0.4 });
+      [0, 7, 12, 16].forEach((n, i) => tone(t + 1.5 + i * 0.18, { type: 'triangle', f: 146.8 * semi(n), dur: 2.6, vol: 0.085, a: 0.9, send: 0.6 }));
+      [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => bell(t + 1.7 + i * 0.24, 293.7 * semi(n), 0.08, 1.7));
     },
     // Les reaccions: cada mena té una veu, i cada reacció són les dues veus de les seves menes, una darrere l'altra (vegeu VEUS)
     fita: (t, o) => {
@@ -894,6 +1010,12 @@ export function createEngine(ctx) {
       while (bf < 55) bf *= 2;
       while (bf > 110) bf /= 2;
       for (let s = 0; s < steps * 2; s++) tone(t + (s * sd) / 2, { type: 'triangle', f: s % 4 === 3 ? bf * 1.5 : bf, dur: 0.22, vol: s % 2 ? 0.14 : 0.2, a: 0.006, dest: m.gain });
+      // Contra l'últim cap, cada fase hi afegeix coses: un platet a contratemps, i després campanes i el doble de cops
+      if (m.boss >= 2) for (let s = 0; s < steps; s++) noise(t + (s + 0.5) * sd, { type: 'highpass', f: 5400, dur: 0.05, vol: s % 2 ? 0.05 : 0.03, dest: m.gain });
+      if (m.boss >= 3) {
+        for (const s of [1, 5, 7]) drum(t + s * sd, m.gain, 0.17);
+        for (const s of [0, 4]) bell(t + s * sd, th.root * semi(chord[0]) * 2, 0.075, 1.5, m.gain, musRev);
+      }
     } else beat(t, th, chord, i, sd, m.gain);
     m.next += th.bar;
     m.bar++;
@@ -1054,6 +1176,18 @@ export function createEngine(ctx) {
         const f = U(R, 330, 380);
         tone(t, { f, f1: f * 0.92, dur: 0.24, vol: 0.03, a: 0.05, send: 1, ...amb1 });
         tone(t + 0.42, { f: f * 0.97, f1: f * 0.86, dur: 0.5, vol: 0.03, a: 0.06, send: 1, ...amb1 });
+      } },
+    ],
+    // El far: les onades que piquen molt avall, el vent a gran alçada i una gavina perduda
+    mar: [
+      { every: 4.4, make: (t, R) => {
+        noise(t, { f: U(R, 260, 340), f1: U(R, 520, 700), dur: 3.4, vol: 0.085, a: 1.5, ...amb1 });
+        noise(t + 1.3, { type: 'highpass', f: U(R, 2300, 3000), dur: 2.2, vol: 0.016, a: 0.7, ...amb1 });
+      } },
+      { every: 5.2, make: (t, R) => noise(t, { type: 'bandpass', f: U(R, 380, 500), f1: U(R, 250, 330), q: 1.7, dur: 4.4, vol: 0.05, a: 1.8, ...amb1 }) },
+      { every: 14, make: (t, R) => {
+        const f = U(R, 980, 1150);
+        for (let k = 0, n = 2 + Math.floor(R() * 2); k < n; k++) tone(t + k * 0.42, { type: 'triangle', f, f1: f * 0.76, dur: 0.26, vol: 0.009, a: 0.06, send: 1, ...amb1 });
       } },
     ],
     // Campament: la foguera i els grills

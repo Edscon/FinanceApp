@@ -271,6 +271,7 @@ export const LLOCS = {
   cementiri: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
   panta: { fons: 'camp_panta', base: '#414736', nit: '#6a8a7c', barris: PANTA },
   farga: { fons: 'camp_farga', base: '#463f3e', nit: '#9a7a6a', barris: FARGA },
+  far: { fons: 'camp_far', base: '#17324a', nit: '#3e4c84', barris: {} }, // dalt d'una torre: no hi ha barris (eixam-far-dibuix.js)
 };
 const NOMS = {};
 for (const id in LLOCS) NOMS[id] = Object.keys(LLOCS[id].barris);
