@@ -2609,19 +2609,8 @@
    ]
   },
   {
-   "nom": "Cartes que ho canvien tot",
-   "versio": "0.064",
-   "estat": "pendent",
-   "resum": "A cada mapa, una carta que canvia una regla del joc, perquè cap viatge s’assembli a l’anterior.",
-   "inclou": [
-    "En començar cada mapa, tries una carta de tres. No suma números: canvia com es juga.",
-    "Cartes grans i pintades, cada una amb el seu dibuix.",
-    "S’obren amb proeses i es col·leccionen al llibre."
-   ]
-  },
-  {
    "nom": "Dos camins",
-   "versio": "0.065",
+   "versio": "0.064",
    "estat": "pendent",
    "resum": "Quan caigui un cap final s’obriran dos portals, i triaràs cap on vas.",
    "inclou": [
@@ -2632,7 +2621,7 @@
   },
   {
    "nom": "La Geoda",
-   "versio": "0.066",
+   "versio": "0.065",
    "estat": "pendent",
    "resum": "Un altre mapa per triar abans del far: coves de cristall i la Mirallera de cap final.",
    "inclou": [
@@ -2642,7 +2631,7 @@
   },
   {
    "nom": "Caps finals que imposen",
-   "versio": "0.067",
+   "versio": "0.066",
    "estat": "pendent",
    "resum": "Que cada cap final sigui el moment més fort del mapa.",
    "inclou": [
@@ -2653,7 +2642,7 @@
   },
   {
    "nom": "Herois nous, de dalt a baix",
-   "versio": "0.068",
+   "versio": "0.067",
    "estat": "pendent",
    "resum": "Els caps finals t’agraden, i els herois s’han quedat enrere. Es redibuixen tots, de zero.",
    "inclou": [
@@ -2916,7 +2905,8 @@
      "26 de desembre: la Campana és massa complicada i una mica injusta: si no ets al lloc correcte, reps tres o quatre cops de cop. I els personatges, un punt més petits.",
      "26 de desembre: el tutorial de la Campana, en vermell està bé, però sense cap text que digui què has de fer. Val per a tots els caps finals: els atacs s’han d’entendre mirant-los.",
      "26 de desembre: abans de cada cap final, que cada cop hi hagi menys enemics fins que no en quedi cap. Llavors surt el cap de cop, amb uns quants enemics i prou, perquè hi ha un punt en què no es veu res i et vols fixar en ell. Després, cada cop més enemics, fins a estar com abans.",
-     "26 de desembre: els caps finals t’agraden molt, però els herois s’han quedat bastant enrere. Vols un canvi total dels herois."
+     "26 de desembre: els caps finals t’agraden molt, però els herois s’han quedat bastant enrere. Vols un canvi total dels herois.",
+     "26 de desembre: la fase de les cartes que canvien una regla a cada mapa no t’agrada i surt del pla."
     ]
    },
    {
@@ -2984,7 +2974,8 @@
      "26 de desembre: pla nou de sis fases, de la 58 a la 63, fet amb les idees d’aquesta llista. Primer, que el joc sigui més lleuger. Després, que cada viatge sigui diferent, amb cartes que canvien les regles i mapes per triar. I al final, els caps finals i un altre repàs de l’art.",
      "26 de desembre: fase 58 tancada, versió 0.059. El joc arrenca molt més de pressa i hi ha lloc per a tot l’art que ha de venir.",
      "26 de desembre: has jugat a la 0.058 i has demanat canvis. Passen al davant de tot, en quatre fases noves: el ritme de l’Eixam i la Campana, les fusions i l’ulti, l’inici i el rànquing, i l’equipament amb la moneda nova. Les cartes i els mapes nous vénen després.",
-     "26 de desembre: la fase 67 canvia del tot. Deixa de ser una passada d’art i passa a ser un canvi total dels herois, perquè estiguin a l’altura dels caps finals."
+     "26 de desembre: la fase 67 canvia del tot. Deixa de ser una passada d’art i passa a ser un canvi total dels herois, perquè estiguin a l’altura dels caps finals.",
+     "26 de desembre: fora la fase «Cartes que ho canvien tot». No t’agrada. Les de darrere pugen un número."
     ]
    },
    {
@@ -2995,7 +2986,8 @@
      "Partida ràpida de cinc minuts.",
      "La lletra gòtica de la versió 0.035.",
      "Les imatges fetes amb ChatGPT.",
-     "Posar al joc personatges copiats d’altres jocs o d’artistes: només serveixen per practicar."
+     "Posar al joc personatges copiats d’altres jocs o d’artistes: només serveixen per practicar.",
+     "Una carta a cada mapa que canvia una regla del joc: no t’agrada (26 de desembre)."
     ]
    }
   ]
