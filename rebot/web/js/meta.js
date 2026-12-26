@@ -6,6 +6,7 @@ import * as COFRES from './cofres.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
 import * as PROESA from './proeses.js';
+import { QUALITATS, ESGLAONS } from './qualitat.js';
 import { NITS, RUTA, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
@@ -36,7 +37,7 @@ export function newSave() {
   // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vençut un cap; noves: per ensenyar);
   // receptes: fusions descobertes i quantes vegades s'ha fet cada una; reaccions i trob: el mateix, amb les de les menes i amb les troballes dels cofres; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, reaccions: {}, trob: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false } };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, reaccions: {}, trob: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], principal: false, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -103,6 +104,9 @@ export function normalize(raw) {
   if (raw.opts && ['ca', 'es', 'en'].includes(raw.opts.idioma)) s.opts.idioma = raw.opts.idioma;
   // text: mida de la lletra (0 normal, 1 gran, 2 molt gran)
   if (raw.opts && [1, 2].includes(raw.opts.text)) s.opts.text = raw.opts.text;
+  // dibuix: la qualitat triada; fluid: fins on ha hagut d'abaixar-la l'automàtica, i en quina versió (vegeu qualitat.js)
+  if (raw.opts && QUALITATS.some(([id]) => id === raw.opts.dibuix)) s.opts.dibuix = raw.opts.dibuix;
+  if (raw.fluid && typeof raw.fluid.v === 'string' && ESGLAONS[raw.fluid.e]) s.fluid = { v: raw.fluid.v, e: raw.fluid.e, prou: raw.fluid.prou === true };
   return s;
 }
 

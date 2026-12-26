@@ -22,7 +22,9 @@ import * as META from './meta.js';
 import { HEROES } from './data.js';
 import { alEixam } from './herois.js';
 import * as PROESA from './proeses.js';
-import { PAL, llumDe, postura } from './art.js';
+import { PAL, llumDe, postura, prepare, clearSprites, quedaNomes } from './art.js';
+import { enOrdre, totDe } from './carregues.js';
+import { fixa } from './imatges.js';
 import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
 
@@ -96,6 +98,7 @@ export function inicia(o) {
   mida(E);
   s.view = [E.w, E.h];
   if (o.prova) prova(o.prova);
+  aPunt();
   for (const a of s.slots) for (const id of a.ids) E.vists.add(id); // els que ja es portaven no s'estrenen
   E.or.veu = s.gold;
   E.girs = s.tro.total;
@@ -118,6 +121,19 @@ export function inicia(o) {
   return E;
 }
 
+// Els dibuixos d'un mapa es posen a la mida de la pantalla abans que surtin: així el primer cop que es veu un enemic no hi ha cap estrebada
+export function prepara(v, mapa, hero, res = resolucio(v.cv.width)) {
+  fixa(LLOCS[mapa].fons);
+  const fort = FOES[NITS[mapa].elit]; // l'enemic fort va perfilat d'or
+  const daurats = fort ? [fort.sprite, fort.fora].filter(Boolean).flatMap(totDe) : [];
+  for (const nom of enOrdre(mapa, hero)) prepare(nom, res, daurats.includes(nom) ? PAL.gold : null);
+}
+// I, ja al mapa, els altres que hi havia fets (els de l'inici, els del mapa d'abans) no calen: ocupen
+function aPunt() {
+  quedaNomes(enOrdre(E.s.nit, E.s.hero.type));
+  prepara(E.v, E.s.nit, E.s.hero.type, E.res);
+}
+
 // Desa la nit tal com és ara, per si el sistema tanca l'aplicació
 export function guarda() {
   if (!E || E.fet || !E.o.guarda || E.s.phase !== 'joc') return;
@@ -136,10 +152,13 @@ export function tanca() {
   UI.pauseButton(false);
 }
 
-export function remida() {
+// `suau`: només ha baixat la resolució, enmig de la partida; els dibuixos que ja hi ha serveixen
+export function remida(suau = false) {
   if (!E) return;
-  mida(E);
+  if (!suau) clearSprites();
+  mida(E, suau);
   E.s.view = [E.w, E.h];
+  if (!suau) aPunt();
 }
 
 // Proves: ?mode=eixam&nit=panta&fanals=3&temps=200&morts=400&arts=orbes:3,tall:2&fusio=fil&cap=si&nivell=5&lloc=canyar&troballes=llima:3,petard&cofre=si&or=80
@@ -706,6 +725,7 @@ function passa(ev) {
     case 'arriba':
       // A l'altra banda: camp nou, i res del que es veia a l'altre
       Object.assign(E, net(), FD.nou());
+      mida(E);
       [E.cam.x, E.cam.y] = s.far ? FD.camera(E) : [s.hero.x, s.hero.y];
       E.multT = E.dentsT = E.quedaT = E.portalT = E.cauT = E.lent = E.gel = 0;
       VI.comencaPas(E, ev.mapa - 1, ev.mapa, ev.fet);
@@ -1511,6 +1531,7 @@ export function tick(dt, cec = false) {
   if (!E.pausat && !UI.isOpen()) {
     if (E.pas) {
       // Entre un mapa i l'altre, el camp s'espera
+      if (E.pas.t === 0) aPunt();
       if (VI.avancaPas(E, dt)) {
         E.arrenca = 0;
         UI.pauseButton(true, pausa);

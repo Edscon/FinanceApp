@@ -5,6 +5,7 @@ import { tr } from './i18n.js';
 import { ACC } from './acces.js';
 import { icon } from './icons.js';
 import * as PZ from './pinzell.js';
+import { menys } from './qualitat.js';
 
 const R = Math.random;
 const TAU = Math.PI * 2;
@@ -19,7 +20,7 @@ export function createFx() {
 }
 
 export function sparks(fx, x, y, n, color, speed = 90, dir = null, spread = TAU) {
-  for (let i = 0; i < n; i++) {
+  for (let i = menys(n); i > 0; i--) {
     const a = dir === null ? R() * TAU : dir + (R() - 0.5) * spread;
     const v = speed * (0.35 + R() * 0.85);
     fx.parts.push({ k: 's', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.16 + R() * 0.26, color, w: 0.5 + R() * 0.7, fr: 4 });
@@ -28,7 +29,7 @@ export function sparks(fx, x, y, n, color, speed = 90, dir = null, spread = TAU)
 
 // Gotes de tinta. Amb `stains`, una part de les gotes deixa una taca petita on cau.
 export function splat(fx, x, y, n, speed = 70, dir = null, spread = TAU, color = INK, stains = 0) {
-  for (let i = 0; i < n; i++) {
+  for (let i = menys(n); i > 0; i--) {
     const a = dir === null ? R() * TAU : dir + (R() - 0.5) * spread;
     const v = speed * (0.2 + R() * 0.9);
     fx.parts.push({ k: 'i', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.3 + R() * 0.35, color, r: 0.7 + R() * 1.7, fr: 5, st: R() < stains });
@@ -41,7 +42,7 @@ export function burst(fx, x, y, r, color = '#ffffff', dir = 0, dur = 0.13) {
 }
 
 export function dust(fx, x, y, n, color = '#8f8b96', speed = 24, dir = null, spread = TAU) {
-  for (let i = 0; i < n; i++) {
+  for (let i = menys(n); i > 0; i--) {
     const a = dir === null ? R() * TAU : dir + (R() - 0.5) * spread;
     const v = speed * (0.3 + R() * 0.8);
     fx.parts.push({ k: 'd', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.35 + R() * 0.3, color, r: 1.4 + R() * 1.8, fr: 3 });
@@ -49,7 +50,7 @@ export function dust(fx, x, y, n, color = '#8f8b96', speed = 24, dir = null, spr
 }
 
 export function chips(fx, x, y, n, color, speed = 80) {
-  for (let i = 0; i < n; i++) {
+  for (let i = menys(n); i > 0; i--) {
     const a = R() * TAU;
     const v = speed * (0.3 + R() * 0.8);
     fx.parts.push({ k: 'c', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.4 + R() * 0.3, color, r: 0.9 + R() * 1.3, fr: 4, rot: R() * TAU, vr: (R() - 0.5) * 20 });
@@ -396,20 +397,51 @@ export function drawTop(ctx, fx, res) {
     ctx.drawImage(icon('coin', Math.round(res * 4.4)), c.x - w / 2, c.y - 2.4, w, 4.8);
   }
 
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
+  if (!fx.nums.length) return;
+  const px = Math.abs(ctx.getTransform().a);
   for (const n of fx.nums) {
     const k = n.life / n.max;
     const sc = k < 0.12 ? 0.4 + (k / 0.12) * 0.9 : k < 0.26 ? 1.3 - ((k - 0.12) / 0.14) * 0.3 : 1;
+    const q = rotul(String(n.text), n.color, Math.max(6, Math.round(n.size * px)));
+    const e = (n.size * sc) / q.mida;
     ctx.globalAlpha = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
-    ctx.font = `${n.size * sc}px "Rebot Tinta", "Rebot Text", sans-serif`;
-    ctx.lineWidth = n.size * 0.24;
-    ctx.strokeStyle = INK;
-    ctx.strokeText(n.text, n.x, n.y - easeOut(k) * 9);
-    ctx.fillStyle = n.color;
-    ctx.fillText(n.text, n.x, n.y - easeOut(k) * 9);
+    ctx.drawImage(q.cv, n.x - (q.cv.width / 2) * e, n.y - easeOut(k) * 9 - (q.cv.height / 2) * e, q.cv.width * e, q.cv.height * e);
   }
-  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+// Un número o una paraula amb la vora de tinta, escrit un sol cop. Fer-ho a cada fotograma és car: mentre un número creix, cada mida
+// és un dibuix nou de cada xifra. Es guarden els últims que s'han fet servir.
+const rotuls = new Map();
+const MAX_ROTULS = 200;
+let prova = null;
+function rotul(text, color, mida) {
+  const clau = `${mida}|${color}|${text}`;
+  let q = rotuls.get(clau);
+  if (q) {
+    // Torna al final de la cua: els que fa més que no es veuen són els primers que se'n van
+    rotuls.delete(clau);
+    rotuls.set(clau, q);
+    return q;
+  }
+  const font = `${mida}px "Rebot Tinta", "Rebot Text", sans-serif`;
+  if (!prova) prova = document.createElement('canvas').getContext('2d');
+  prova.font = font;
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(prova.measureText(text).width + mida * 0.6);
+  cv.height = Math.ceil(mida * 1.7);
+  const c = cv.getContext('2d');
+  c.font = font;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineJoin = 'round';
+  c.lineWidth = mida * 0.24;
+  c.strokeStyle = INK;
+  c.strokeText(text, cv.width / 2, cv.height / 2);
+  c.fillStyle = color;
+  c.fillText(text, cv.width / 2, cv.height / 2);
+  q = { cv, mida };
+  rotuls.set(clau, q);
+  if (rotuls.size > MAX_ROTULS) rotuls.delete(rotuls.keys().next().value);
+  return q;
 }

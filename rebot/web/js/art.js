@@ -2,7 +2,7 @@
 // pantalla, es tenyeixen i es col·loquen. Tots miren a la dreta i tenen l'origen (0,0) al punt on toquen a terra.
 import { INK, shape, glow, withAlpha } from './ink.js';
 import { TAULA } from './taula-art.js';
-import { imatge, hiEs, caixa, posa } from './imatges.js';
+import { imatge, hiEs, caixa, posa, obre, esObert, tancaFull } from './imatges.js';
 
 export const PAL = {
   ink: INK,
@@ -36,8 +36,8 @@ export const PAL = {
   lampHot: '#fff4cf',
 };
 
-// Els dibuixos que es mouen o es toquen. Les peces de les sales (portes, llums, terres) les col·loca scene.js.
-const PECA = /^(sala|porta|llum|paret|terra|dalt|forat|inici|lava|retrat|camp)(_|$)/;
+// Els dibuixos que es mouen, es toquen o surten a cada fotograma. Les peces de les sales (portes, llums, parets) les col·loca scene.js.
+const PECA = /^(sala|porta|llum|paret|dalt|forat|inici|lava|retrat|camp)(_|$)/;
 const fer = (nom) => ({
   box: caixa(nom),
   img: nom,
@@ -92,27 +92,65 @@ export function sprite(name, scale) {
   return s;
 }
 
-// Les mides que caldran es preparen a estones, d'una en una, perquè no hi hagi estrebades
+// Les mides que caldran es preparen a estones, perquè no hi hagi estrebades. Van per ordre, però els dibuixos d'un mateix full es fan
+// seguits: el full es descomprimeix un sol cop.
+const TROS = 6; // mil·lèsimes de segon seguides, com a molt, abans de deixar passar el joc
 const queue = new Map();
 let busy = false;
-function next() {
-  const [key, job] = queue.entries().next().value || [];
-  if (!key) {
-    busy = false;
-    return;
+async function next() {
+  const t0 = performance.now();
+  while (queue.size && performance.now() - t0 < TROS) {
+    let key = null;
+    for (const [k, [nom]] of queue) {
+      const { img } = SPRITES[nom];
+      if (!imatge(img)) continue; // encara no ha arribat
+      if (!key) key = k;
+      if (esObert(img)) {
+        key = k;
+        break;
+      }
+    }
+    if (!key) {
+      // Tot el que queda és per arribar: s'hi torna d'aquí a una mica
+      tancaFull();
+      return void setTimeout(next, 150);
+    }
+    const job = queue.get(key);
+    await obre(SPRITES[job[0]].img);
+    if (!queue.delete(key)) continue;
+    sprite(job[0], job[1]);
+    if (job[2]) mask(job[0], job[1], job[2], true);
   }
-  queue.delete(key);
-  sprite(...job);
-  setTimeout(next, 30);
+  if (queue.size) return void setTimeout(next, 8);
+  busy = false;
+  tancaFull();
 }
-export function prepare(name, scale) {
+// `contorn`: i també la silueta d'aquest color, per a qui en porta
+export function prepare(name, scale, contorn = null) {
   const key = `${name}|${scale}`;
-  if (!SPRITES[name] || cache.has(key)) return;
-  queue.set(key, [name, scale]);
+  if (!SPRITES[name] || (cache.has(key) && (!contorn || masks.has(`${key}|${contorn}|1`)))) return;
+  queue.set(key, [name, scale, contorn]);
   if (!busy) {
     busy = true;
-    setTimeout(next, 30);
+    setTimeout(next, 8);
   }
+}
+// Ja és fet tot el que s'havia de preparar?
+export const preparat = () => !queue.size;
+// Es queda només els dibuixos d'aquests noms: els altres ja no surten, i ocupen
+export function quedaNomes(noms) {
+  const L = new Set(noms);
+  for (const m of [cache, queue, masks]) for (const key of m.keys()) if (!L.has(key.slice(0, key.indexOf('|')))) m.delete(key);
+}
+
+// Una peça que no es mou ni es tenyeix, ja a la mida de la pantalla. `s`: escala; `m`: mirall
+export function peca(ctx, name, x, y, s, m, res) {
+  const q = sprite(name, res);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(m ? -s : s, s);
+  ctx.drawImage(q.cv, -q.ox, -q.oy, q.w, q.h);
+  ctx.restore();
 }
 
 // Silueta d'un dibuix, d'un sol color (centelleigs d'impacte). `hard`: només el cos, sense halos de llum (contorns)

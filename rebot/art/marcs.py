@@ -23,7 +23,7 @@ def main():
         im, m = Image.open(os.path.join(FIN, f'marc_{n}.png')).convert('RGBA'), json.load(open(os.path.join(FIN, f'marc_{n}.meta.json')))
         assert im.size == (COSTAT * m['k'],) * 2, (n, im.size)
         full.paste(im.convert('RGBa').resize((COSTAT * K,) * 2, Image.LANCZOS).convert('RGBA'), (i * COSTAT * K, 0))
-    full.save(DESTI, 'WEBP', quality=88, method=6, alpha_quality=92)
+    full.save(DESTI, 'WEBP', quality=84, method=6, alpha_quality=88)
     with open(TAULA, 'w', encoding='utf8') as f:
         f.write('// taula-marcs.js — escrita per art/marcs.py. No la toquis a mà: torna a passar l\'eina.\n')
         f.write('// Els marcs són a assets/art/marcs.webp, un al costat de l\'altre i per aquest ordre. Mides en unitats de la maqueta.\n')

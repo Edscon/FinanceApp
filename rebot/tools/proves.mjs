@@ -2506,11 +2506,12 @@ test('els marcs pintats: un per raresa, i la taula quadra amb la imatge', () => 
   assert.ok(CANTO * 2 < COSTAT && VORA < CANTO);
 });
 
-// L'amplada i l'alçada d'un webp amb transparència
+// L'amplada i l'alçada d'un webp, amb transparència o sense
 const midaDe = (nom) => {
   const b = fs.readFileSync(new URL(`../web/assets/art/${nom}.webp`, import.meta.url));
   const at = b.indexOf('VP8X');
-  return at > 0 ? [b.readUIntLE(at + 12, 3) + 1, b.readUIntLE(at + 15, 3) + 1] : [0, 0];
+  if (at > 0 && at < 20) return [b.readUIntLE(at + 12, 3) + 1, b.readUIntLE(at + 15, 3) + 1];
+  return b.toString('latin1', 12, 16) === 'VP8 ' ? [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff] : [0, 0];
 };
 
 test('els esclats pintats: hi són tots els que el joc demana, i la taula quadra amb la imatge', () => {
@@ -9993,6 +9994,140 @@ test('l’Eixam: el jugador automàtic omple altars, fa cridar les pedres i en g
   const com = L.map(({ s }) => `${s.hero.type}: ${JSON.stringify(s.indrets.fets)}, ${s.tro.total} troballes`).join(' · ');
   assert.ok(L.every(({ s }) => INDR.fets(s, 'altar', 'gran') >= 3 && INDR.fets(s, 'pedra') >= 1), com);
 }, true);
+
+// ---------- Els fulls de dibuixos, què es carrega a cada lloc i la qualitat del dibuix ----------
+
+import { FULLS, PES } from '../web/js/taula-art.js';
+import * as TAULA_IC from '../web/js/taula-icones.js';
+import * as IMATGES from '../web/js/imatges.js';
+import * as CARR from '../web/js/carregues.js';
+import * as QUAL from '../web/js/qualitat.js';
+
+const CARPETA = new URL('../web/assets/art/', import.meta.url);
+
+test('els dibuixos, en fulls: tots hi caben sense trepitjar-se, i a la carpeta hi ha els fitxers justos', () => {
+  const peus = new Map(FULLS.map((f) => [f, []]));
+  for (const [nom, q] of Object.entries(TAULA)) {
+    if (q.length > 5) {
+      assert.equal(q.length, 8, nom);
+      peus.get(FULLS[q[5]]).push([nom, q[6], q[7], q[0], q[1]]);
+    } else assert.deepEqual(midaDe(nom), [q[0], q[1]], `${nom}: la mida del fitxer`);
+  }
+  for (const [f, L] of peus) {
+    const [W, H] = midaDe(f);
+    assert.ok(W > 0 && W <= 2048 && H <= 2048, `${f}: ${W}×${H}`); // hi ha mòbils que no en saben pintar de més grossos
+    assert.ok(L.length > 1, `${f}, buit`);
+    for (const [i, [a, x, y, w, h]] of L.entries()) {
+      assert.ok(x >= 0 && y >= 0 && x + w <= W && y + h <= H, `${a} surt de ${f}`);
+      for (const [b, u, v, p, q] of L.slice(i + 1)) assert.ok(x + w <= u || u + p <= x || y + h <= v || v + q <= y, `${a} i ${b} es trepitgen a ${f}`);
+    }
+  }
+  const hi = fs.readdirSync(CARPETA).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort();
+  assert.deepEqual(hi, [...new Set(IMATGES.TOTES)].sort());
+  for (const f of hi) assert.ok(Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1000) <= 1.5 || Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1024) <= 1.5, `${f}: diu que pesa ${PES[f]}`);
+});
+
+test('les icones, en dos fulls: cap de repetida, i cada full té les caselles que toquen', () => {
+  const { ICONES, COSTAT: C, COLS } = TAULA_IC;
+  assert.deepEqual(Object.keys(ICONES), ['icones_inici', 'icones']);
+  const totes = Object.values(ICONES).flat();
+  assert.equal(new Set(totes).size, totes.length);
+  for (const [f, L] of Object.entries(ICONES)) {
+    assert.deepEqual(midaDe(f), [COLS * C, Math.ceil(L.length / COLS) * C], f);
+    for (const id of L) assert.ok(hasIcon(id), id);
+  }
+  // Els que es veuen només d'obrir el joc
+  for (const id of ['spark', 'vidres', 'gear', 'nav_herois', 'nav_millores', 'cofre', 'missions', 'llibre', 'fites', 'regal']) assert.ok(ICONES.icones_inici.includes(id), id);
+});
+
+test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l’heroi', () => {
+  const comuns = new Set(['icones_inici', 'marcs', 'icones', 'efectes', ...FULLS.filter((f) => /^full_(inici|comu)\d*$/.test(f))]);
+  const seus = Object.fromEntries(ED.RUTA.map((m) => [m, new RegExp(`^full_${m}\\d*$`)]));
+  const pes = (L) => [...L].reduce((t, f) => t + PES[f], 0);
+  for (const hero in HEROES) {
+    let ja = new Set();
+    for (const [i, mapa] of ED.RUTA.entries()) {
+      const F = new Set(CARR.perEixam(mapa, hero).map(IMATGES.fitxer));
+      for (const f of F) {
+        assert.ok(PES[f], `${mapa}: ${f} no existeix`);
+        const meu = comuns.has(f) || f === CAMP.LLOCS[mapa].fons || seus[mapa].test(f) || f.startsWith(`full_heroi_${hero}`) || f === hero || f.startsWith(`${hero}_`) || (mapa === 'far' && f.startsWith('far_'));
+        assert.ok(meu, `${mapa} amb ${hero} demana ${f}`);
+      }
+      // El que es posa a mida abans d'hora surt tot d'aquí
+      for (const nom of CARR.enOrdre(mapa, hero)) assert.ok(SPRITES[nom] && F.has(IMATGES.fitxer(nom)), `${mapa}: ${nom}`);
+      // I no creix sense adonar-nos-en: el primer mapa, poc més de tres megues i mig; cada un dels altres, menys d'una
+      const nous = pes([...F].filter((f) => !ja.has(f)));
+      assert.ok(nous < (i ? 1000 : 3800), `${mapa} amb ${hero}: ${nous} KB`);
+      ja = new Set([...ja, ...F]);
+    }
+  }
+});
+
+test('cada calabós dels rebots demana els seus enemics i les seves sales, i res de L’Eixam', () => {
+  for (const [i, d] of RUN.DUNGEONS.entries()) {
+    if (d.swarm) continue;
+    const L = CARR.perRebots(i, 'fanaler');
+    const F = new Set(L.map(IMATGES.fitxer));
+    for (const f of F) assert.ok(PES[f] && !f.startsWith('camp_') && f !== 'efectes', `${d.id}: ${f}`);
+    const zones = d.zones.length ? d.zones : RUN.DUNGEONS.flatMap((o) => o.zones);
+    for (const z of zones) {
+      for (const cap of [z.boss, ...(z.bosses || [])].filter(Boolean)) assert.ok(F.has(IMATGES.fitxer(ENEMIES[cap].sprite)), `${d.id}: hi falta ${cap}`);
+      if (THEMES[z.theme]) assert.ok(F.has(`sala_${THEMES[z.theme].peces.sala}`), `${d.id}: hi falta la sala ${z.theme}`);
+    }
+  }
+});
+
+test('la qualitat del dibuix: baixa si el mòbil fa tard, i si no hi guanya res torna on era', () => {
+  const { Q, ESGLAONS, tria, fotograma, menys } = QUAL;
+  // `dura(Q)`: el que dura cada fotograma, en mil·lèsimes
+  const passa = (dura, segons = 90, dpr = 3) => {
+    const L = [];
+    for (let t = 0; t < segons; ) {
+      const dt = dura(Q) / 1000;
+      t += dt;
+      if (fotograma(dt, dpr)) L.push(Q.esglao);
+    }
+    return L;
+  };
+  tria('auto', null, 'x');
+  assert.deepEqual([passa(() => 16.7), Q.cap, Q.menys], [[], 3, 0], 'un mòbil ràpid no nota res');
+  // Un de lent: s'atura al primer esglaó que el fa anar bé
+  assert.deepEqual(passa((q) => 8 + 4 * q.cap * q.cap), [1, 2, 3], 'cada cop una mica menys');
+  assert.ok(Q.cap === 1.5 && !Q.prou);
+  // En una pantalla de 2, passar de 3 a 2 no canviaria res: se'l salta
+  tria('auto', null, 'x');
+  assert.equal(passa(() => 40, 8, 2)[0], 2);
+  // Un que no passa de 30 per segon per estalviar bateria: quan es veu que no hi guanya res, torna a dalt i no s'hi torna
+  tria('auto', null, 'x');
+  assert.deepEqual([passa(() => 33.3), Q.esglao, Q.prou], [[1, 2, 3, 4, 5, 0], 0, true]);
+  assert.deepEqual(passa(() => 60), []);
+  // I es recorda, però només en aquesta versió
+  tria('auto', { v: 'x', e: 3, prou: false }, 'x');
+  assert.deepEqual([Q.esglao, Q.prou], [3, false]);
+  tria('auto', { v: 'x', e: 0, prou: true }, 'x');
+  assert.deepEqual([passa(() => 60), Q.prou], [[], true]);
+  tria('auto', { v: 'w', e: 3, prou: true }, 'x');
+  assert.deepEqual([Q.esglao, Q.prou], [0, false]);
+  // Amb poca memòria, comença a mig camí. Triada a mà, no es toca
+  tria('auto', null, 'x', 2);
+  assert.equal(Q.esglao, 2);
+  for (const [id, e] of [['alta', 0], ['mitjana', 2], ['baixa', 4]]) {
+    tria(id, { v: 'x', e: 5, prou: false }, 'x');
+    assert.deepEqual([Q.esglao, passa(() => 60), Q.auto], [e, [], false], id);
+  }
+  // Menys guarniment, però mai res de res
+  assert.deepEqual([menys(10), menys(1), menys(0)], [3, 1, 0]);
+  tria('alta', null, 'x');
+  assert.equal(menys(10), 10);
+  for (const [i, [cap, m]] of ESGLAONS.entries()) if (i) assert.ok(cap <= ESGLAONS[i - 1][0] && (cap < ESGLAONS[i - 1][0] || m > ESGLAONS[i - 1][1]), `l’esglaó ${i}`);
+  // La tria es desa; i el que no s'entén, com si no hi fos
+  const n = (raw) => META.normalize({ v: 2, ...raw });
+  assert.equal(META.newSave().opts.dibuix, 'auto');
+  assert.deepEqual([n({ opts: { dibuix: 'baixa' } }).opts.dibuix, n({ opts: { dibuix: 'or' } }).opts.dibuix], ['baixa', 'auto']);
+  assert.deepEqual(n({ fluid: { v: '0.059', e: 3 } }).fluid, { v: '0.059', e: 3, prou: false });
+  assert.deepEqual([n({ fluid: { v: '0.059', e: 99 } }).fluid, n({ fluid: 7 }).fluid], [null, null]);
+  for (const [, nom] of QUAL.QUALITATS) assert.ok(TEXTS[nom], nom);
+});
 
 if (fallen.length) {
   console.log(`${fallen.length} proves fallen:\n  ${fallen.join('\n  ')}`);

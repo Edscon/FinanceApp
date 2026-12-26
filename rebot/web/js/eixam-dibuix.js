@@ -2,12 +2,13 @@
 //
 // Per capes: terra i llum · avisos de perill · ombres · personatges i artefactes, de darrere cap endavant · el que vola ·
 // efectes · marcador. La càmera segueix l'heroi. Totes les mides són en unitats del camp, tret del marcador.
-import { PAL, INK, SPRITES, sprite, drawSprite, postura, llumDe, withAlpha } from './art.js';
+import { PAL, INK, SPRITES, sprite, drawSprite, peca, postura, llumDe, withAlpha } from './art.js';
 import { halo, noise1 } from './ink.js';
-import { imatge, posa, caixa } from './imatges.js';
+import { imatge, caixa } from './imatges.js';
 import { icon } from './icons.js';
 import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
+import { Q } from './qualitat.js';
 import * as FX from './fx.js';
 import { HEROES } from './data.js';
 import { FOES, FANALS, PREMIS, FETS, TRETS, MERCAT, MENES, REACCIONS } from './eixam-dades.js';
@@ -33,17 +34,19 @@ const BOIRA = '#4c6426'; // el verd de les espores del Pantà
 const LLAC = 9; // la llum es pinta en un full tantes vegades més petit
 
 // El que canvia amb la mida de la pantalla
-export function mida(E) {
+// `suau`: es continua amb els dibuixos que ja hi ha fets
+export function mida(E, suau = false) {
   const { v } = E;
   const W = v.cv.width;
   const H = v.cv.height;
   E.S = W / AMPLE;
-  E.res = Math.ceil(E.S * ESC * 2) / 2;
+  if (!suau || !E.res) E.res = Math.ceil(E.S * ESC * 2) / 2;
   E.w = AMPLE / 2;
   E.h = H / E.S / 2;
   if (!E.llac) E.llac = document.createElement('canvas');
   E.llac.width = Math.ceil(W / LLAC);
   E.llac.height = Math.ceil(H / LLAC);
+  if (suau) return;
   foscos.clear();
   cuques.clear();
   glacats.clear();
@@ -214,7 +217,7 @@ function terra(E) {
       const y = (j + 0.2 + 0.6 * hash(i, j, 8)) * P;
       const L = barriDe(E, solarDe(x), solarDe(y)).terra;
       ctx.globalAlpha = 0.85;
-      posa(ctx, L[Math.floor(hash(i, j, 6) * L.length)], x, y, 0.92, hash(i, j, 9) < 0.5);
+      peca(ctx, L[Math.floor(hash(i, j, 6) * L.length)], x, y, 0.92, hash(i, j, 9) < 0.5, E.res);
     }
   }
   ctx.globalAlpha = 1;
@@ -223,7 +226,7 @@ function terra(E) {
     if (!c.trencada || Math.abs(c.cx - cam.x) > E.w + 50 || Math.abs(c.cy - cam.y) > E.h + 40) continue;
     const nom = RUNES[!!COSES[c.nom].fusta];
     const n = c.a > 12 ? 2 : 1;
-    for (let i = 0; i < n; i++) posa(ctx, nom, c.cx + (n > 1 ? (i - 0.5) * c.a * 1.3 : 0), c.cy, 0.92 + 0.12 * i, c.m !== !!i);
+    for (let i = 0; i < n; i++) peca(ctx, nom, c.cx + (n > 1 ? (i - 0.5) * c.a * 1.3 : 0), c.cy, 0.92 + 0.12 * i, c.m !== !!i, E.res);
   }
   ctx.globalAlpha = 1;
 }
@@ -286,7 +289,7 @@ function llum(E) {
   if (s.mercat.ara) lamp(s.mercat.ara.x, s.mercat.ara.y - 8, 74 + noise1(time * 3.1, 5) * 3, '#ffc27a', 0.75 * clamp(s.mercat.ara.t, 0, 1));
   // Els trets que fan llum: la metxa, l'armadura plantada, la carta que vola i el Fanaler a la llum d'un fanal
   let cremen = 0;
-  for (const e of s.foes) if (e.crema > 0 && !e.dead && Math.abs(e.x - cam.x) < E.w + 30 && Math.abs(e.y - cam.y) < E.h + 40 && cremen++ < 26) lamp(e.x, e.y - 6, 27, '#62eaff', 0.4);
+  for (const e of s.foes) if (e.crema > 0 && !e.dead && Math.abs(e.x - cam.x) < E.w + 30 && Math.abs(e.y - cam.y) < E.h + 40 && cremen++ < [26, 12, 6][Q.menys]) lamp(e.x, e.y - 6, 27, '#62eaff', 0.4);
   for (const f of s.tret.focs) lamp(f.x, f.y, 34, '#8fe9ff', 0.55);
   if (h.type === 'cremallot' && s.tret.metxa >= TRETS.cremallot.q.llarg) lamp(h.x, h.y - 10, 44, '#62eaff', 0.32); // amb la metxa a punt, el seu ble fa més claror
   if (s.tret.arm) lamp(s.tret.arm.x, s.tret.arm.y - 12, 50, '#ffa63c', 0.55);
@@ -602,7 +605,7 @@ function teles(E) {
   for (const w of E.s.webs) {
     const neix = Math.min(1, (11 - w.life) * 5);
     ctx.globalAlpha = Math.min(1, w.life * 1.5) * (1 - 0.45 * (w.wear / 1.5)) * neix;
-    posa(ctx, 'teranyina', w.x, w.y, ((w.r * 2.1) / ample) * (0.6 + 0.4 * neix), Math.floor(w.x) % 2 === 0);
+    peca(ctx, 'teranyina', w.x, w.y, ((w.r * 2.1) / ample) * (0.6 + 0.4 * neix), Math.floor(w.x) % 2 === 0, E.res);
   }
   ctx.globalAlpha = 1;
 }
@@ -1764,7 +1767,7 @@ function manta(E, a) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  posa(ctx, 'terra_manta', a.x, a.y + 9, 1.3);
+  peca(ctx, 'terra_manta', a.x, a.y + 9, 1.3, false, E.res);
   ctx.globalAlpha = 1;
   const L = a.gen ? a.gen.filter((o) => !o.venut).map((o) => (MERCAT.coses[o.k] ? MERCAT.coses[o.k].icon : o.id)) : ['bossa', 'font', 'vidres'];
   L.forEach((nom, i) => cosa(E, nom, a.x + (i - (L.length - 1) / 2) * 10.5, a.y + 7.5 + (i % 2) * 2, 9.5, 0, 1, 1, surt * marxa));

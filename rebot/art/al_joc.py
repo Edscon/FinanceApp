@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """al_joc.py — passa els dibuixos fets (sortida/fin, sortida/gran i sortida/inici) al joc.
 
-Retalla cada dibuix, el posa a la mida del joc i el desa en WebP a web/assets/art; i escriu web/js/taula-art.js, que diu
-quant fa cada imatge i on hi té els peus. Aquí és on es decideix com de gros es veu cada personatge.
+Retalla cada dibuix i el posa a la mida del joc. Els grans (sales, herois, fons) van cada un en el seu fitxer; els petits, junts en
+uns quants fulls (web/assets/art/full_*.webp), agrupats per quan fan falta: vegeu FULLS. I escriu web/js/taula-art.js, que diu quant
+fa cada dibuix, on hi té els peus i a quin tros de quin full és. Aquí és on es decideix com de gros es veu cada personatge.
 
   python3 -I art/al_joc.py            # tots
-  python3 -I art/al_joc.py rata ull   # només aquests (la taula es torna a escriure sencera)
+  python3 -I art/al_joc.py rata ull   # només es refan aquests; els altres surten del que ja hi ha a sortida/joc
 """
-import json, os, sys
+import fnmatch, json, os, sys
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SORTIDA = os.path.join(AQUI, 'sortida')
+JOC = os.path.join(SORTIDA, 'joc')  # cada dibuix, retallat i a la mida del joc, abans d'anar al full
 ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
 TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-art.js')
 
@@ -80,26 +82,61 @@ def de(prefix):
     return peces(*sorted(f[:-4] for f in os.listdir(fin) if f.startswith(prefix) and f.endswith('.png')))
 
 
-# (carpeta d'on surten, píxels per unitat del joc, qualitat, dibuixos)
+# (carpeta d'on surten, píxels per unitat del joc, dibuixos). Els píxels: els que calen perquè es vegi nítid en un mòbil de 1290 d'ample
 GRUPS = [
-    ('fin', 9, 86, {**ENEMICS, **CAPS, **OBJECTES, **BOLES}),
-    ('fin', 8, 84, POSTURES),
-    ('fin', 7, 84, {**NIT, **PANTA, **FARGA, **PORTALS, **LLOCS, **FAR}),
-    ('fin', 5, 78, peces('far_terra')),
-    ('gran', 17, 86, HEROIS),
-    ('fin', 5, 80, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
-    ('fin', 7, 78, peces(*[f'sala_{t}' for t in TEMES])),
-    ('fin', 8, 82, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **de('barana_'), **peces('lava')}),
-    ('fin', 10, 86, {**peces('toll_llot', 'toll_aigua', 'toll_cera', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),
-    ('inici', 7, 80, peces(*[f'inici_{n}' for n in 'fons cripta torre vetlla pou mina vila eixam'.split()])),
-    ('fin', 12, 86, peces('inici_fanal')),
-    ('fin', 10, 86, peces('titol')),  # el nom del joc (fig_titol.py), per a la pantalla d'inici i la de càrrega
+    ('fin', 8, ENEMICS),
+    ('fin', 9, CAPS),  # a L'Eixam es veuen gairebé el doble de grossos
+    ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
+    ('fin', 6, {**NIT, **PANTA, **FARGA, **LLOCS}),
+    ('fin', 6.5, {**PORTALS, **FAR}),
+    ('fin', 5, peces('far_terra')),
+    ('gran', 17, HEROIS),
+    ('fin', 5, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
+    ('fin', 7, peces(*[f'sala_{t}' for t in TEMES])),
+    ('fin', 8, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **de('barana_'), **peces('lava')}),
+    ('fin', 10, {**peces('toll_llot', 'toll_aigua', 'toll_cera', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),
+    ('inici', 7, peces(*[f'inici_{n}' for n in 'fons cripta torre vetlla pou mina vila eixam'.split()])),
+    ('fin', 12, peces('inici_fanal')),
+    ('fin', 10, peces('titol')),  # el nom del joc (fig_titol.py), per a la pantalla d'inici i la de càrrega
 ]
+# Els que van sols, cada un en el seu fitxer, amb la seva qualitat
+SOLS = {'sala_*': 78, 'inici_fons': 80, 'inici_cripta': 80, 'inici_torre': 80, 'inici_vetlla': 80, 'inici_pou': 80, 'inici_mina': 80, 'inici_vila': 80, 'inici_eixam': 80,
+        'far_terra': 78, 'retrat_*': 80, 'titol': 86, **{h: 86 for h in HEROIS}}
+# Els fulls, per l'ordre en què fan falta. Un dibuix va al primer que el demana; el que no demana ningú va a l'últim. Quins es carreguen a cada
+# lloc ho decideix web/js/carregues.js; una prova mira que cap mapa de L'Eixam no necessiti el full d'un altre.
+FULLS = [
+    ('inici', 'inici_fanal fanal_ences cofre_fusta rata calavera'),
+    # Cada heroi, tocant i rebent: només cal el del que s'ha triat
+    *[(f'heroi_{h}', f'{h}_a {h}_f {h}_sol_?') for h in HEROIS if h != 'escuder_sol'],
+    # El que surt en més d'un mapa de L'Eixam (els llots, els crida la Flor); els rebots també en fan servir la major part
+    ('comu', '''armadura fanal gerra foguera cofre_* lloc_* mercader
+        garsa garsa_a oliba oliba_a monjo monjo_a llot llot_a bomba bomba_a orbe carta foc? focblau? toll_cera teranyina terra_manta roca roca_panta bota
+        terra_cera terra_fulles terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros nit_estelles nit_runes columna runa'''),
+    ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* campana* nit_* portal_cementiri roca_vetlla
+        terra_tardor terra_cercle terra_palla'''),
+    ('panta', 'gripau* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
+    ('farga', 'caliu* follet* espinos* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_claus terra_encenalls terra_oli'),
+    ('far', 'apagallums* far_*'),
+    # Els rebots: primer el que hi ha a tot arreu i després cada calabós
+    ('rebots', '''*_bola mur mur_dret cristall bronze drusa altar* font* pes pes_avall esquerda* erico casera fornal taula_te llit punxes* roda reixa lava toll_*
+        ull ull_a'''),
+    ('baixada', '''mirall* reflex* diapaso* prisma* porta_cripta porta_panta porta_brasa porta_geoda llum_blau* llum_bolet* llum_brasa* llum_cristall*
+        paret_ninxol paret_cadenes paret_estendard paret_cara paret_bolets paret_forn paret_eines paret_agata paret_drusa terra_claveguera terra_esquerdills
+        terra_llesca dalt_crani dalt_herba dalt_cristalls forat_cripta forat_panta forat_brasa forat_geoda roca_geoda'''),
+    ('torre', '''corda* cucut* engranatge* sorra* sol sol_* sol2* lluna* pendol* rellotger* porta_torre llum_oli* paret_serres paret_prestatge paret_manometre
+        paret_quadre paret_finestra paret_campaneta terra_planol terra_rodetes dalt_oliera dalt_corb forat_taller forat_maquina forat_campanar roca_torre'''),
+    ('vila', '''porquet* mandragora* titella* cavaller* cera* grillo* carceller* troll* espantall* carbassa* barrots* gabia* barana_* porta_hort porta_pont
+        porta_preso llum_nap* llum_farola* llum_ciris* paret_dalla paret_forcs paret_canyes paret_peatge paret_bustia paret_rems paret_reixeta paret_claus
+        paret_cep terra_rasclet terra_comptes terra_grillo forat_hort forat_pont forat_preso roca_hort roca_pont roca_preso'''),
+    ('altres', '*'),
+]
+COSTAT, SEP = 2048, 6  # el que fa un full, com a màxim, i l'aire entre un dibuix i l'altre
+QUALITAT = dict(quality=77, alpha_quality=84, method=6)  # comparada a ull a la mida que es veu: no es distingeix de l'original
 RETALL = {'inici_fons': (None, 62)}  # fins a quantes unitats per sota dels peus interessa
 FON = {'far_terra': (188, 250)}  # entre aquestes unitats per sota del centre, el dibuix es va fent transparent: el mur de la torre es perd avall
 
 
-def passa(carpeta, nom, K, e, q):
+def passa(carpeta, nom, K, e):
     f = os.path.join(SORTIDA, carpeta, nom)
     im = Image.open(f + '.png').convert('RGBA')
     m = json.load(open(f + '.meta.json'))
@@ -119,16 +156,15 @@ def passa(carpeta, nom, K, e, q):
         p = np.asarray(r).copy()
         p[..., 3] = (p[..., 3] * (t * t * (3 - 2 * t))[:, None]).round()
         r = Image.fromarray(p)
-    r.save(os.path.join(ART, nom + '.webp'), quality=q, alpha_quality=90, method=6)
     oy = m['oy'] - (9 if nom.endswith('_bola') else 0)
-    return [w, h, K, round((m['ox'] * k - x0) * w / (x1 - x0), 1), round((oy * k - y0) * h / (y1 - y0), 1)]
+    return r, [w, h, K, round((m['ox'] * k - x0) * w / (x1 - x0), 1), round((oy * k - y0) * h / (y1 - y0), 1)]
 
 
 # Terres que es repeteixen (fig_eixam.py): el dibuix sobra M unitats per banda, i allà es fon amb l'altra vora
 CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76), 'camp_farga': (256, 8, 76), 'camp_far': (256, 8, 70)}  # costat, marge i qualitat
 
 
-def camp(nom, L, M, q):
+def camp(nom, L, M):
     import numpy as np
     fin = os.path.join(SORTIDA, 'fin')
     k = json.load(open(os.path.join(fin, nom + '.meta.json')))['k']  # píxels per unitat; exporta.cjs hi deixa una unitat de marge
@@ -143,40 +179,166 @@ def camp(nom, L, M, q):
         t[-m:] = a[l:l + m] * w[::-1] + a[:m] * (1 - w[::-1])
         return t
     t = lliga(lliga(im).transpose(1, 0, 2)).transpose(1, 0, 2)
-    Image.fromarray(t.clip(0, 255).round().astype('uint8')).save(os.path.join(ART, nom + '.webp'), quality=q, method=6)
-    return [l, l, k, 0, 0]
+    return Image.fromarray(t.clip(0, 255).round().astype('uint8')), [l, l, k, 0, 0]
+
+
+# ---------- Els fulls ----------
+
+def encaixa(mides, costat):
+    """Posa rectangles en un full d'aquest costat, el més amunt possible (línia de l'horitzó). Torna [(x, y)…] i l'alçada, o None si no hi caben."""
+    cel = [(0, 0, costat)]  # trams de l'horitzó: x, y, amplada
+    llocs = {}
+    for i in sorted(range(len(mides)), key=lambda i: (-mides[i][1], -mides[i][0])):
+        w, h = mides[i][0] + SEP, mides[i][1] + SEP
+        millor = None
+        for a in range(len(cel)):
+            x = cel[a][0]
+            if x + w > costat:
+                break
+            y, b, falta = 0, a, w
+            while falta > 0:
+                y = max(y, cel[b][1])
+                falta -= cel[b][2]
+                b += 1
+            if y + h <= costat and (millor is None or (y + h, x) < millor[:2]):
+                millor = (y + h, x, y)
+        if millor is None:
+            return None
+        _, x, y = millor
+        llocs[i] = (x + SEP // 2, y + SEP // 2)
+        nou = []
+        for cx, cy, cw in cel:
+            if cx + cw <= x or cx >= x + w:
+                nou.append((cx, cy, cw))
+                continue
+            if cx < x:
+                nou.append((cx, cy, x - cx))
+            if cx + cw > x + w:
+                nou.append((x + w, cy, cx + cw - x - w))
+        nou.append((x, y + h, w))
+        nou.sort()
+        cel = []
+        for t in nou:
+            if cel and cel[-1][1] == t[1]:
+                cel[-1] = (cel[-1][0], t[1], cel[-1][2] + t[2])
+            else:
+                cel.append(t)
+    return [llocs[i] for i in range(len(mides))], max(y for _, y, _ in cel)
+
+
+def reparteix(noms, fitxa):
+    """En quants fulls calen aquests dibuixos: [(noms, costat, llocs, alçada)…], cada un tan petit com es pugui"""
+    lots = [noms]
+    while any(encaixa([fitxa[n] for n in l], COSTAT) is None for l in lots):
+        k = len(lots) + 1  # un altre full: es parteixen en l'ordre en què venen, amb la mateixa feina a cada un
+        tot = sum(fitxa[n][0] * fitxa[n][1] for n in noms)
+        lots, fet = [[] for _ in range(k)], 0
+        for n in noms:
+            lots[min(k - 1, int(fet * k / tot))].append(n)
+            fet += fitxa[n][0] * fitxa[n][1]
+    surt = []
+    for l in lots:
+        mides = [fitxa[n] for n in l]
+        proves = [(c, encaixa(mides, c)) for c in range(512, COSTAT + 1, 64)]
+        c, (llocs, alt) = min(((c, r) for c, r in proves if r), key=lambda o: o[0] * o[1][1])
+        surt.append((l, c, llocs, alt))
+    return surt
+
+
+def tauleta():
+    """La taula que hi ha ara al joc i la llista de fitxers amb fulls, o buides"""
+    if not os.path.exists(TAULA):
+        return {}, []
+    s = open(TAULA, encoding='utf8').read()
+    t = {}
+    for l in s[s.index('export const TAULA'):].splitlines():
+        if l.startswith('  "'):
+            nom, v = l.strip().rstrip(',').split(': ', 1)
+            t[json.loads(nom)] = json.loads(v)
+    f = [l for l in s.splitlines() if l.startswith('export const FULLS')]
+    return t, json.loads(f[0].split(' = ')[1].rstrip(';')) if f else []
 
 
 def main():
     os.makedirs(ART, exist_ok=True)
+    os.makedirs(JOC, exist_ok=True)
     tria = set(sys.argv[1:])
-    vella = {}
-    if tria and os.path.exists(TAULA):
-        s = open(TAULA, encoding='utf8').read()
-        vella = json.loads('{' + s[s.index('{') + 1:s.rindex('}')].strip().rstrip(',').replace('  ', '') + '}')
-    files, falten = [], []
-    for carpeta, K, q, noms in GRUPS:
+    vella, fulls = tauleta()
+    desats = os.path.join(JOC, 'fitxes.json')
+    fitxes = json.load(open(desats)) if os.path.exists(desats) else {}
+    fitxa, falten = {}, []
+
+    def troba(nom, fes):
+        """La fitxa del dibuix: es refà si toca; si no, surt de sortida/joc o, si tampoc no hi és, del full que ja hi ha al joc"""
+        f = os.path.join(JOC, nom + '.png')
+        if not tria or nom in tria or nom not in fitxes or not os.path.exists(f):
+            r = fes()
+            if r:
+                r[0].save(f, compress_level=1)
+                fitxes[nom] = r[1]
+            elif nom in vella:
+                v = vella[nom]
+                im = Image.open(os.path.join(ART, (fulls[v[5]] if len(v) > 5 else nom) + '.webp')).convert('RGBA')
+                im.crop((v[6], v[7], v[6] + v[0], v[7] + v[1]) if len(v) > 5 else (0, 0, v[0], v[1])).save(f, compress_level=1)
+                fitxes[nom] = v[:5]
+            else:
+                return falten.append(nom)
+        fitxa[nom] = fitxes[nom]
+
+    for carpeta, K, noms in GRUPS:
         for nom, e in noms.items():
-            if tria and nom not in tria and nom in vella:
-                files.append((nom, vella[nom]))
-                continue
-            if not os.path.exists(os.path.join(SORTIDA, carpeta, nom + '.png')):
-                falten.append(f'{carpeta}/{nom}')
-                continue
-            files.append((nom, passa(carpeta, nom, K, e, q)))
+            troba(nom, lambda: passa(carpeta, nom, K, e) if os.path.exists(os.path.join(SORTIDA, carpeta, nom + '.png')) else None)
     for nom, (L, M, q) in CAMPS.items():
-        files.append((nom, vella[nom] if tria and nom not in tria and nom in vella else camp(nom, L, M, q)))
-    with open(TAULA, 'w', encoding='utf8') as f:
-        f.write('// Fitxer fet per art/al_joc.py: no s’edita a mà.\n// nom: [amplada, alçada, píxels per unitat, x i y del punt d’on penja (els peus)], tot en píxels de la imatge\nexport const TAULA = {\n')
-        for nom, v in files:
-            f.write(f'  "{nom}": {json.dumps(v)},\n')
-        f.write('};\n')
-    vius = {n + '.webp' for n, _ in files}
+        troba(nom, lambda: camp(nom, L, M) if os.path.exists(os.path.join(SORTIDA, 'fin', nom + '.png')) else None)
+    json.dump(fitxes, open(desats, 'w'))
+    obre = lambda nom: Image.open(os.path.join(JOC, nom + '.png'))
+
+    taula, vius = {}, set()
+    sol = lambda nom: next((q for p, q in SOLS.items() if fnmatch.fnmatchcase(nom, p)), None) or (CAMPS[nom][2] if nom in CAMPS else None)
+    petits = []
+    for nom in fitxa:
+        q = sol(nom)
+        if not q:
+            petits.append(nom)
+            continue
+        taula[nom] = fitxa[nom]
+        vius.add(nom)
+        im = obre(nom)
+        (im.convert('RGB') if nom in CAMPS else im).save(os.path.join(ART, nom + '.webp'), quality=q, alpha_quality=90, method=6)
+    llista = []
+    for id, vol in FULLS:
+        P = vol.split()
+        meus = [n for n in petits if any(fnmatch.fnmatchcase(n, p) for p in P)]
+        petits = [n for n in petits if n not in set(meus)]
+        lots = reparteix(meus, fitxa)
+        for i, (noms, w, llocs, h) in enumerate(lots):
+            nom = f'full_{id}' + (str(i + 1) if len(lots) > 1 else '')
+            full = Image.new('RGBA', (w, h))
+            for n, (x, y) in zip(noms, llocs):
+                full.paste(obre(n), (x, y))
+                taula[n] = [*fitxa[n], len(llista), x, y]
+            full.save(os.path.join(ART, nom + '.webp'), **QUALITAT)
+            llista.append(nom)
+            vius.add(nom)
+            ple = sum(fitxa[n][0] * fitxa[n][1] for n in noms) / (w * h)
+            print(f'{nom}: {len(noms)} dibuixos, {w}×{h}, ple al {100 * ple:.0f} %, {os.path.getsize(os.path.join(ART, nom + ".webp")) / 1000:.0f} KB')
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x not in vius and not x.startswith(('icones', 'marcs', 'efectes')):
+        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes')):
             os.remove(os.path.join(ART, x))
-    pes = sum(os.path.getsize(os.path.join(ART, x)) for x in os.listdir(ART))
-    print(f'{len(files)} dibuixos, {pes / 1e6:.2f} MB')
+    pes = {x[:-5]: round(os.path.getsize(os.path.join(ART, x)) / 1000) for x in sorted(os.listdir(ART)) if x.endswith('.webp')}
+    with open(TAULA, 'w', encoding='utf8') as f:
+        f.write('// Fitxer fet per art/al_joc.py: no s’edita a mà.\n'
+                '// Els fulls on van junts els dibuixos petits (assets/art/full_*.webp), per l’ordre en què fan falta.\n'
+                f'export const FULLS = {json.dumps(llista)};\n'
+                '// Quant pesa cada fitxer, en KB: per anar omplint la barra de càrrega.\n'
+                f'export const PES = {json.dumps(pes)};\n'
+                '// nom: [amplada, alçada, píxels per unitat, x i y del punt d’on penja (els peus)], tot en píxels de la imatge.\n'
+                '// Els que van en un full, a més: quin full és i a quin punt (x, y) hi comencen.\n'
+                'export const TAULA = {\n')
+        for nom in sorted(taula, key=lambda n: list(fitxa).index(n)):
+            f.write(f'  "{nom}": {json.dumps(taula[nom])},\n')
+        f.write('};\n')
+    print(f'{len(taula)} dibuixos en {len(vius)} fitxers, {sum(pes.values()) / 1000:.2f} MB')
     if falten:
         print('falten:', ' '.join(falten))
 

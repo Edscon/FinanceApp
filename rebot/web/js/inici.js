@@ -46,7 +46,7 @@ const dinsDe = (d, nit = RUTA[0]) => (d.swarm ? ['fanal_ences', vistaDe(nit).ter
 const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
 const claror = (i, level = 0, nit = null) => DOOR[level] || (DUNGEONS[i].swarm && nit ? vistaDe(nit).llum : null) || THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent;
 // Les imatges que cal tenir per ensenyar l'escena
-export const imatgesInici = (save) => ['icones', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', ...save.heroes.map((id) => HEROES[id].sprite)];
+export const imatgesInici = (save) => ['icones_inici', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', HEROES[save.hero].sprite];
 
 // Les de l'altre mode, que es demanen quan l'inici ja es veu: així la porta canvia sense esperar
 export const imatgesAltre = (save) => (DUNGEONS[save.dungeon].swarm ? [PORTA[DUNGEONS[save.abans[0]].id]] : [PORTA.eixam, ...dinsDe({ swarm: true })]);
@@ -169,6 +169,43 @@ quanArribi((nom) => {
   if (nom.startsWith('inici_') || nom === 'fanal_ences' || Object.values(VISTES).some((V) => [V.terra, V.prop, V.lluny].includes(nom))) arribades++;
 });
 
+// La bassa de llum als peus de l'heroi, del color de la seva
+function bassa(ctx, y, color, a) {
+  ctx.save();
+  ctx.translate(UW / 2, y);
+  ctx.scale(1, 0.27);
+  ctx.globalCompositeOperation = 'lighter';
+  const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, 66);
+  pool.addColorStop(0, withAlpha(color, 0.5 * a));
+  pool.addColorStop(0.5, withAlpha(color, 0.26 * a));
+  pool.addColorStop(0.8, withAlpha(color, 0.08 * a));
+  pool.addColorStop(1, withAlpha(color, 0));
+  ctx.fillStyle = pool;
+  ctx.fillRect(-68, -68, 136, 136);
+  ctx.restore();
+}
+
+// Mentre encara arriben dibuixos, abans de començar: tot és fosc menys l'heroi, amb la seva llum. La barra va a sota (UI.espera).
+export function drawEspera(v, g) {
+  const a = Math.min(1, (g.exiting.t - 0.6) / 0.6);
+  if (a <= 0) return;
+  const { ctx } = v;
+  const L = layout(v);
+  const { k, G, E } = L;
+  const nom = HEROES[g.home.save.hero].sprite;
+  const t = ACC.calm ? 0 : g.time;
+  const puls = 0.9 + 0.1 * Math.sin(t * 2.1);
+  ctx.save();
+  ctx.setTransform(k, 0, 0, k, L.ox, 0);
+  bassa(ctx, G, llumDe(nom), puls * a);
+  ctx.globalCompositeOperation = 'lighter';
+  glow(ctx, UW / 2, G - 17 * E, 30 * E, llumDe(nom), 0.24 * puls * a);
+  ctx.globalCompositeOperation = 'source-over';
+  const br = Math.sin(t * 2) * 0.013;
+  drawSprite(ctx, nom, UW / 2, G + 1.5, { res: heroRes(L), scale: E, sx: 1 - br, sy: 1 + br, lean: Math.sin(t * 1.3) * 0.018, alpha: a });
+  ctx.restore();
+}
+
 // L'escena sencera. g.home = { save, chest: hi ha cofres per obrir }; g.exiting: l'heroi ja se'n va cap a la porta
 export function drawHome(v, g) {
   const { ctx } = v;
@@ -226,18 +263,7 @@ export function drawHome(v, g) {
   const y = G - go * 24;
   const S = E * (1 - go * 0.45);
   const puls = 0.9 + 0.1 * Math.sin(time * 2.1);
-  ctx.save();
-  ctx.translate(UW / 2, y);
-  ctx.scale(1, 0.27);
-  ctx.globalCompositeOperation = 'lighter';
-  const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, 66);
-  pool.addColorStop(0, withAlpha(color, 0.5 * puls));
-  pool.addColorStop(0.5, withAlpha(color, 0.26 * puls));
-  pool.addColorStop(0.8, withAlpha(color, 0.08 * puls));
-  pool.addColorStop(1, withAlpha(color, 0));
-  ctx.fillStyle = pool;
-  ctx.fillRect(-68, -68, 136, 136);
-  ctx.restore();
+  bassa(ctx, y, color, puls);
   // Raconada de llum darrere de l'heroi, que el separa del fons
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';

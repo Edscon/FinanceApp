@@ -1,6 +1,7 @@
 // Obre el joc en un navegador sense finestra i executa un guió de prova.
 // Ús: node tools/play.cjs <guio.cjs> [consulta] [amplada] [alçada] [escala]
-// El guió exporta async (page, shot) => {...}; shot(nom) desa una captura.
+// El guió exporta async (page, shot) => {...}; shot(nom) desa una captura. Qualsevol error a la consola el fa fallar, tret dels que diu
+// que espera (exports.tolera, una expressió).
 const { chromium } = require('playwright');
 const path = require('path');
 
@@ -11,7 +12,8 @@ const outDir = process.env.REBOT_OUT || path.join(__dirname, '..', 'seguiment', 
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +dpr, hasTouch: true });
   const errors = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const guio = require(path.resolve(script));
+  page.on('console', (m) => { if (m.type() === 'error' && !(guio.tolera && guio.tolera.test(m.text()))) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
   // Els recorreguts donen el tutorial per fet, tret dels que el demanen (?tutorial=si)
   let full = /(^|&)tutorial=/.test(query) ? query : `${query}${query ? '&' : ''}tutorial=no`;
@@ -25,7 +27,7 @@ const outDir = process.env.REBOT_OUT || path.join(__dirname, '..', 'seguiment', 
     console.log('captura', file);
   };
   try {
-    await require(path.resolve(script))(page, shot);
+    await guio(page, shot);
   } catch (e) {
     errors.push(String(e.stack || e));
   }

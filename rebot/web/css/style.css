@@ -758,14 +758,16 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
   -webkit-mask: linear-gradient(transparent, #000 16%);
   mask: linear-gradient(transparent, #000 16%);
 }
-#carrega .barra {
+#carrega .barra,
+.espera .barra {
   width: calc(var(--u) * 150);
   height: calc(var(--u) * 5);
   border-radius: calc(var(--u) * 3);
   background: #24232a;
   overflow: hidden;
 }
-#carrega .barra i {
+#carrega .barra i,
+.espera .barra i {
   display: block;
   height: 100%;
   background: var(--esperit);
@@ -773,6 +775,24 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
   transform-origin: left;
   transition: transform 0.12s linear;
 }
+
+/* El mateix, entre l'inici i la partida, si encara falten dibuixos: a sota de l'heroi (inici.js) */
+.espera {
+  position: absolute;
+  inset: 65% 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  pointer-events: none;
+  animation: entra 0.3s ease both;
+}
+.espera p {
+  margin: 0;
+  font-size: calc(var(--u) * 14 * var(--t, 1));
+  color: var(--apagat);
+}
+.espera .barra i { transition-duration: 0.5s; }
 
 /* Final de partida */
 .final .figura { display: flex; justify-content: center; margin-bottom: calc(var(--u) * -6); }

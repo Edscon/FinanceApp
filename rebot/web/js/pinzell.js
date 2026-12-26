@@ -2,6 +2,7 @@
 // Gruixut on comença, en punta on acaba, amb la vora que tremola, tinta a sota i un fil clar al mig.
 import { INK } from './art.js';
 import { noise1, withAlpha } from './ink.js';
+import { Q } from './qualitat.js';
 
 const TAU = Math.PI * 2;
 
@@ -39,6 +40,7 @@ export function tras(ctx, P, w, g = FULLA, llavor = 0, tremola = 0.2) {
 // `tinta` i `clar` es poden treure posant-hi 0 o null.
 export function pinta(ctx, P, w, g, color, a, llavor = 0, { tinta = 0.55, clar = '#ffffff', clarA = 0.9, llum = false, tremola = 0.2, vora = 0.9, fons = INK } = {}) {
   if (a <= 0.01 || w <= 0.02) return;
+  if (Q.menys) clar = null; // amb menys detalls, sense el fil clar
   if (tinta > 0) {
     tras(ctx, P, w + vora, g, llavor, tremola);
     ctx.fillStyle = withAlpha(fons, tinta * a);

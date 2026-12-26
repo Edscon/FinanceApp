@@ -1,14 +1,19 @@
-// icons.js — les icones del joc. Són totes en una sola imatge (assets/art/icones.webp), feta amb art/icones.py; aquí se'n
+// icons.js — les icones del joc. Són en dos fulls fets amb art/icones.py (el de la pantalla d'inici i el de la resta); aquí se'n
 // treu la casella que toca, a la mida que es demana. Una icona ocupa sempre un quadrat, amb el dibuix al mig.
 import { ICONES, COSTAT, COLS } from './taula-icones.js';
-import { imatge } from './imatges.js';
+import { imatge, hiEs } from './imatges.js';
 
-const LLOC = Object.fromEntries(ICONES.map((n, i) => [n, i]));
+const LLOC = {}; // nom → [full, casella]
+for (const full in ICONES) ICONES[full].forEach((n, i) => (LLOC[n] = [full, i]));
 const MIRALL = { fletxa_e: 'fletxa_d' }; // les que són una altra vista de cara al mirall
 const cache = new Map();
 const nua = (name) => name.replace('+', '');
 
-export const hasIcon = (name) => (MIRALL[nua(name)] || nua(name)) in LLOC;
+const llocDe = (name) => LLOC[MIRALL[name] || name];
+
+export const hasIcon = (name) => !!llocDe(nua(name));
+// Ja es pot pintar? Si no, `icon` la torna buida i s'ha de repintar quan arribi el seu full
+export const iconaAPunt = (name) => hiEs(llocDe(nua(name))[0]) && (!name.endsWith('+') || hiEs(LLOC.plus[0]));
 
 function llenc(w) {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, w);
@@ -43,10 +48,12 @@ export function icon(name, px) {
   const key = `${name}|${size}`;
   let cv = cache.get(key);
   if (cv) return cv;
-  const im = imatge('icones');
-  if (!im) return llenc(size);
   const n = nua(name);
-  cv = redueix(im, LLOC[MIRALL[n] || n], size);
+  const mes = name.endsWith('+') ? imatge(LLOC.plus[0]) : null;
+  const [full, i] = llocDe(n);
+  const im = imatge(full);
+  if (!im || (name.endsWith('+') && !mes)) return llenc(size);
+  cv = redueix(im, i, size);
   if (MIRALL[n]) {
     const m = llenc(size);
     const c = m.getContext('2d');
@@ -55,9 +62,9 @@ export function icon(name, px) {
     c.drawImage(cv, 0, 0);
     cv = m;
   }
-  if (name.endsWith('+')) {
+  if (mes) {
     const w = Math.round(size * 0.44);
-    cv.getContext('2d').drawImage(redueix(im, LLOC.plus, w), size - w, size - w);
+    cv.getContext('2d').drawImage(redueix(mes, LLOC.plus[1], w), size - w, size - w);
   }
   cache.set(key, cv);
   return cv;

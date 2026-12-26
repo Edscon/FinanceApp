@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""icones.py — ajunta totes les icones (sortida/fin/ic_*.png) en una sola imatge del joc.
+"""icones.py — ajunta les icones (sortida/fin/ic_*.png) en dos fulls: el de la pantalla d'inici, que ha d'arribar de seguida, i el de la resta.
 
 Cada icona es retalla pel seu dibuix, es centra i omple una casella de la mateixa mida; la resplendor es fon abans d'arribar a la
-vora. Desa web/assets/art/icones.webp i web/js/taula-icones.js, que diu a quina casella és cada una.
+vora. Desa web/assets/art/icones_inici.webp i icones.webp, i web/js/taula-icones.js, que diu a quina casella és cada una.
 
   python3 -I art/icones.py
 """
@@ -11,11 +11,13 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 FIN = os.path.join(AQUI, 'sortida', 'fin')
-DESTI = os.path.join(AQUI, '..', 'web', 'assets', 'art', 'icones.webp')
+ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
 TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-icones.js')
 COSTAT, COLS, PLE = 160, 10, 0.94  # píxels de cada casella, columnes, i quina part n'omple el dibuix
 
-NOMS = '''heart heartHalf heartEmpty coin spark vidres stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
+# Les que surten a la pantalla d'inici, en tots dos modes
+INICI = '''spark vidres gear nav_herois nav_millores eixam cofre missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d'''.split()
+RESTA = '''heart heartHalf heartEmpty coin spark vidres stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
 pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma
 ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa emboscada vidre rabia avar plom rellotge corona eco tempesta cega
 m_vida m_forca m_estalvis m_sort m_ull m_repos m_collita m_ale m_regateig m_butxaca
@@ -33,6 +35,8 @@ tr_petard tr_neu tr_ampolla tr_bolet tr_navalla tr_capsa
 tr_doblefons tr_dalla tr_bocilluna
 portal mp_cementiri mp_panta mp_farga mp_far
 ofrena crida idol esclat temps furia'''.split()
+RESTA = [n for n in RESTA if n not in INICI]
+FULLS = {'icones_inici': INICI, 'icones': RESTA}
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 
@@ -66,14 +70,16 @@ def casella(nom):
 
 
 def main():
-    full = Image.new('RGBA', (COLS * COSTAT, math.ceil(len(NOMS) / COLS) * COSTAT))
-    for i, nom in enumerate(NOMS):
-        full.paste(casella(nom), (i % COLS * COSTAT, i // COLS * COSTAT))
-    full.save(DESTI, quality=88, alpha_quality=92, method=6)
+    for nom, llista in FULLS.items():
+        full = Image.new('RGBA', (COLS * COSTAT, math.ceil(len(llista) / COLS) * COSTAT))
+        for i, n in enumerate(llista):
+            full.paste(casella(n), (i % COLS * COSTAT, i // COLS * COSTAT))
+        desti = os.path.join(ART, nom + '.webp')
+        full.save(desti, quality=77, alpha_quality=84, method=6)
+        print(f'{nom}: {len(llista)} icones, {full.width}×{full.height}, {os.path.getsize(desti) / 1e3:.0f} kB')
     with open(TAULA, 'w', encoding='utf8') as f:
-        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Totes les icones són a assets/art/icones.webp, en caselles quadrades i per aquest ordre.\n')
-        f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(NOMS)};\n')
-    print(f'{len(NOMS)} icones, {full.width}×{full.height}, {os.path.getsize(DESTI) / 1e3:.0f} kB')
+        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en dos fulls (assets/art), en caselles quadrades i per aquest ordre. El primer és el de la pantalla d’inici.\n')
+        f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(FULLS)};\n')
 
 
 main()

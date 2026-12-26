@@ -1,12 +1,14 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
 import { createRoom, step, launch, brake, skill, preview, applyMods, heal, shift, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { createView, resize, setRoom, addGap, addPit, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, quality, INTRO } from './render.js';
+import { createView, resize, setRoom, addGap, addPit, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, INTRO } from './render.js';
 import * as FX from './fx.js';
+import * as QUAL from './qualitat.js';
 import { gains } from './herois.js';
-import { PAL, INK, sprite } from './art.js';
-import { carrega, totCarregat, TOTES } from './imatges.js';
-import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT, lookOf } from './data.js';
+import { PAL, INK, sprite, preparat } from './art.js';
+import { carrega, deFons, tinc, part, TOTES } from './imatges.js';
+import { perJugar, perEixam, perRebots, deFonsAra } from './carregues.js';
+import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT, VERSION, lookOf } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
@@ -15,7 +17,7 @@ import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
-import { RECEPTES, REACCIONS, RUTA, GRAUS } from './eixam-dades.js';
+import { RECEPTES, REACCIONS, RUTA, GRAUS, NITS } from './eixam-dades.js';
 import { TROB_IDS } from './eixam-troballes.js';
 import * as A from './audio.js';
 import * as SONS from './sons.js';
@@ -134,7 +136,7 @@ function openCamp(gained = 0) {
   campRoom();
   if (COFRES.refresh(save, today(), META.openIds(save))) SAVE.store(save);
   g.home = { save, chest: COFRES.chests(save) > 0 };
-  carrega(imatgesAltre(save)); // la porta de l'altre mode, a punt per quan es canviï
+  deFons([...imatgesAltre(save), ...deFonsAra(save)]); // la porta de l'altre mode, a punt per quan es canviï; i el que caldrà per jugar
   paused = false;
   UI.pauseButton(false);
   A.music('camp');
@@ -152,13 +154,19 @@ function openCamp(gained = 0) {
       g.home.chest = COFRES.chests(save) > 0;
       if (kind === 'hero') campRoom();
       if (kind === 'hero' || kind === 'nivell') g.home.flash = 1;
+      deFons(deFonsAra(save)); // si ha canviat el mode, el mapa o l'heroi, ara en cal un altre
     },
   });
 }
 
-const setOpt = () => {
+const setOpt = (quina) => {
   A.setOptions(save.opts);
   setAcc(save.opts);
+  if (quina === 'dibuix') {
+    // Tornar a triar «Automàtica» la fa començar de nou, amb tot
+    save.fluid = null;
+    if (triaQualitat()) remida();
+  }
   SAVE.store(save);
 };
 
@@ -248,13 +256,31 @@ function openPause() {
   });
 }
 
+// A l'inici, quan ja s'ha baixat tot el que cal per jugar a L'Eixam, es van posant a mida els dibuixos del primer mapa: en tocar «Juga» ja
+// hi són, i la partida comença sense estrebades. Torna si ja està fet. `ara`: sense esperar el pròxim repàs.
+const apunt = { de: '', t: 0 };
+function aPuntPerJugar(ara = false, dt = 0) {
+  if (!RUN.DUNGEONS[save.dungeon].swarm) return true;
+  const de = `${save.hero}|${v.cv.width}`;
+  if (apunt.de !== de) {
+    apunt.t -= dt;
+    if (!ara && apunt.t > 0) return false;
+    apunt.t = 0.5;
+    if (part(perJugar(save)).k < 1) return false;
+    apunt.de = de;
+    EIXAM.prepara(v, RUTA[0], save.hero);
+  }
+  return preparat();
+}
+
 // «Juga»: l'heroi se'n va cap a la porta i comença la partida
 function descend() {
   UI.hubClose();
   g.leaving = true;
   g.aim = null;
   drag = null;
-  g.exiting = { kind: 'next', t: 0 };
+  g.exiting = { kind: 'next', t: 0, cal: perJugar(save) };
+  carrega(g.exiting.cal);
 }
 
 // Un llançament que surt per la porta `id` (número) o que toca l'objecte d'un tipus (text)
@@ -283,6 +309,7 @@ function shotTo(target) {
 // nit: la que s'ha de reprendre, si n'hi havia una a mitges
 function startSwarm(test = false, nit = null) {
   ses.first = false;
+  apunt.de = '';
   UI.hubClose();
   run = null;
   Object.assign(g, { mode: 'eixam', run: null, room: null, leaving: false, exiting: null, fade: 0 });
@@ -303,7 +330,8 @@ function startSwarm(test = false, nit = null) {
     onOpts: setOpt,
     onFi: (sparks, again) => {
       openCamp(sparks);
-      if (again) startSwarm();
+      // El viatge torna a començar al primer mapa: si se n'havia reprès un de més endavant, potser encara no hi és
+      if (again) tinc(perJugar(save)) ? startSwarm() : descend();
     },
   });
 }
@@ -2176,33 +2204,19 @@ function stung(src) {
 }
 
 let last = 0;
-// Si el telèfon no arriba a uns 45 fotogrames per segon, es dibuixa a menys resolució (només en pantalles tàctils)
-const perf = { n: 0, sum: 0, wait: 3, on: navigator.maxTouchPoints > 0 && !navigator.webdriver };
+// Quant es dibuixa (vegeu qualitat.js): el que s'ha triat als ajustos o, si és automàtic, el que el mòbil pot moure
+const triaQualitat = () => QUAL.tria(save.opts.dibuix, save.fluid, VERSION, navigator.deviceMemory);
+const mesura = navigator.maxTouchPoints > 0 && !navigator.webdriver; // només en pantalles tàctils, i mai a les proves
 function watchSpeed(raw) {
-  if (!perf.on || manual || paused || raw > 0.25) return;
-  if (perf.wait > 0) {
-    perf.wait -= raw;
-    return;
-  }
-  perf.n++;
-  perf.sum += raw;
-  if (perf.n < 90) return;
-  const avg = perf.sum / perf.n;
-  perf.n = perf.sum = 0;
-  if (avg <= 0.022) return;
-  const now = Math.min(window.devicePixelRatio || 1, quality.cap);
-  const next = now > 2 ? 2 : now > 1.5 ? 1.5 : now > 1 ? 1 : 0;
-  if (!next) {
-    perf.on = false;
-    return;
-  }
-  quality.cap = next;
-  perf.wait = 3;
-  remida();
+  if (!mesura || manual || paused || !QUAL.fotograma(raw, window.devicePixelRatio || 1)) return;
+  save.fluid = { v: VERSION, e: QUAL.Q.esglao, prou: QUAL.Q.prou };
+  SAVE.store(save);
+  remida(true);
 }
-const remida = () => {
+// `suau`: enmig de la partida, L'Eixam aprofita els dibuixos que ja té fets, encara que siguin més grossos
+const remida = (suau = false) => {
   resize(v);
-  EIXAM.remida();
+  EIXAM.remida(suau === true);
 };
 
 function frame(now) {
@@ -2287,13 +2301,19 @@ function tick(dt) {
       return enter('hora', false, [g.s.hero.x, g.s.hero.y]);
     }
   } else g.restT = 0;
+  if (g.mode === 'camp' && !g.exiting) aPuntPerJugar(false, dt);
   if (g.exiting && busy === 0 && !UI.isOpen()) {
     g.exiting.t += dt;
     g.fade = Math.min(1, g.exiting.t / 0.3);
     if (g.exiting.t >= 0.36) {
       if (g.mode === 'camp') {
-        // Si encara arriben dibuixos (connexió lenta), s'espera a les fosques
-        if (totCarregat()) partida();
+        // Si encara arriben dibuixos (connexió lenta), s'espera amb la barra
+        const { cal } = g.exiting;
+        if (tinc(cal)) {
+          UI.espera(null);
+          // I que estiguin posats a mida: si s'ha esperat una mica a l'inici, ja ho estan
+          if (aPuntPerJugar(true) || g.exiting.t > 2) partida();
+        } else if (g.exiting.t > 0.6) UI.espera(part(cal), RUN.DUNGEONS[save.dungeon].swarm ? NITS[RUTA[0]].name : RUN.DUNGEONS[save.dungeon].name);
       }
       else enter(g.exiting.kind);
     }
@@ -2339,18 +2359,31 @@ async function boot() {
   try {
     await Promise.all([document.fonts.load('20px "Rebot Tinta"'), document.fonts.load('500 14px "Rebot Text"'), document.fonts.load('600 14px "Rebot Text"'), document.fonts.load('400 14px "Rebot Text"'), document.fonts.load('20px "Rebot Tinta"', '12+')]);
   } catch (_) { /* es fa servir la lletra del sistema */ }
+  // ?dibuix=alta|mitjana|baixa: la qualitat, per a proves
+  if (QUAL.QUALITATS.some(([id]) => id === q.get('dibuix'))) save.opts.dibuix = q.get('dibuix');
+  triaQualitat();
   resize(v);
-  // Primer es carrega el que es veu a la pantalla d'inici, amb la barra; la resta arriba de fons mentre es tria.
-  // Si es va de dret a la partida (proves), cal tenir-ho tot.
+  // Primer es carrega el que es veu a la pantalla d'inici, amb la barra; la resta arriba de fons mentre es tria (carregues.js).
+  // Si hi ha una partida a mitges, el que cal per continuar-la; i les proves que hi van de dret ho carreguen tot.
   const splash = document.getElementById('carrega');
   const bar = splash && splash.querySelector('i');
-  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida', 'mode'].some((k) => q.has(k)) || !!SAVE.loadRun() || !!SAVE.loadNit();
-  await carrega(directe ? TOTES : imatgesInici(save), (k) => {
+  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida', 'mode'].some((k) => q.has(k));
+  let snap = directe ? null : SAVE.loadRun();
+  if (snap && !RUN.validRun(snap.run, snap.kind)) snap = null;
+  const nit = directe ? null : EIXAM.repren(SAVE.loadNit());
+  let cal = imatgesInici(save);
+  if (snap) cal = perRebots(snap.run.dungeon || 0, snap.run.hero);
+  else if (nit) cal = perEixam(nit.nit, nit.hero.type);
+  else if (directe) {
+    // «fons=no»: només el que toca al lloc on es va, per comprovar que n'hi ha prou
+    const h = q.get('heroi') || save.hero;
+    cal = !q.has('fons') ? TOTES : q.get('mode') === 'eixam' ? perEixam(q.get('nit') || RUTA[0], h) : perRebots(Math.max(0, RUN.DUNGEONS.findIndex((d) => d.id === q.get('calabos'))), h);
+  }
+  await carrega(cal, (k) => {
     if (bar) bar.style.transform = `scaleX(${k})`;
   });
-  prepareHome(v, save.hero);
-  sprite(HEROES[save.hero].ball, v.res);
-  carrega(TOTES);
+  if (!directe && !snap && !nit) prepareHome(v, save.hero);
+  if (!q.has('fons')) deFons(deFonsAra(save));
   if (splash) {
     if (bar) bar.style.transform = 'scaleX(1)';
     splash.classList.add('fora');
@@ -2427,9 +2460,8 @@ async function boot() {
   else {
     ses.first = false;
     // Si hi havia una partida a mitges (el sistema va tancar l'aplicació), es reprèn
-    const snap = SAVE.loadRun();
     let resumed = false;
-    if (snap && RUN.validRun(snap.run, snap.kind)) {
+    if (snap) {
       try {
         resumeRun(snap);
         resumed = true;
@@ -2439,8 +2471,7 @@ async function boot() {
       }
     }
     // I el mateix amb una nit de l'Eixam
-    const nit = !resumed && EIXAM.repren(SAVE.loadNit());
-    if (nit) startSwarm(false, nit);
+    if (nit && !resumed) startSwarm(false, nit);
     else if (!resumed) {
       SAVE.clearRun();
       SAVE.clearNit();

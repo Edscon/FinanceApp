@@ -10,7 +10,8 @@ import { icon } from './icons.js';
 import { KINDS, ZONE_LEN, RULES, lenOf } from './run.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
-import { drawHome } from './inici.js';
+import { Q } from './qualitat.js';
+import { drawHome, drawEspera } from './inici.js';
 
 // Sense animacions si el sistema ho demana
 const PADX = WALL + 2;
@@ -35,11 +36,8 @@ export function createView(cv) {
   return v;
 }
 
-// Resolució màxima del dibuix (píxels per punt). Es pot abaixar si el dispositiu va just.
-export const quality = { cap: 3 };
-
 export function resize(v) {
-  const dpr = Math.min(window.devicePixelRatio || 1, quality.cap);
+  const dpr = Math.min(window.devicePixelRatio || 1, Q.cap);
   const W = v.cv.clientWidth || window.innerWidth;
   const H = v.cv.clientHeight || window.innerHeight;
   v.cv.width = Math.round(W * dpr);
@@ -213,14 +211,7 @@ export function draw(v, g) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = withAlpha('#0b0a0d', g.fade);
       ctx.fillRect(0, 0, v.cv.width, v.cv.height);
-      if (g.exiting && g.exiting.t > 0.9) {
-        // Amb una connexió lenta, encara arriben dibuixos
-        ctx.font = `500 ${14 * v.u * ACC.text}px "Rebot Text", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = withAlpha(PAL.bone, 0.5 + 0.25 * Math.sin(time * 3));
-        ctx.fillText(T('Carregant…'), v.cv.width / 2, v.cv.height / 2);
-        ctx.textAlign = 'start';
-      }
+      if (g.exiting) drawEspera(v, g);
     }
     return;
   }

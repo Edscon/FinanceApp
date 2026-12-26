@@ -1,8 +1,9 @@
 // eixam-viatge.js — L'Eixam: com es veu el viatge. El rellotge del mapa, el portal que s'alça quan cau el cap final i el pas d'un mapa a l'altre.
 // Les regles són a eixam.js (VIATGE, a eixam-dades.js); aquí només es pinta.
-import { INK, PAL, drawSprite, withAlpha } from './art.js';
+import { INK, PAL, drawSprite, peca, preparat, withAlpha } from './art.js';
 import { noise1 } from './ink.js';
-import { posa } from './imatges.js';
+import { carrega, tinc } from './imatges.js';
+import { perEixam } from './carregues.js';
 import { icon } from './icons.js';
 import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
@@ -154,7 +155,7 @@ export function portal(E) {
     ctx.translate(Math.sin(time * 47) * 0.7 * (1 - puja), (1 - puja) * ALT);
   }
   ctx.globalAlpha = 1;
-  posa(ctx, `portal_${s.nit}`);
+  peca(ctx, `portal_${s.nit}`, 0, 0, 1, false, E.res);
   ctx.restore();
   if (ob > 0) {
     // Espurnes que hi van a parar, i la vora de l'arc que agafa la llum
@@ -275,7 +276,9 @@ export function rellotge(E, y1) {
 const PASSA = [0.75, 1.55]; // quan salta l'heroi d'un lloc a l'altre, en segons
 // Comença el pas del mapa `de` al mapa `a` (índexs de RUTA). fet: el que s'hi ha fet, { t, morts, cofres, punts }
 export function comencaPas(E, de, a, fet) {
-  E.pas = { de, a, fet, t: 0, dur: ACC.calm ? 2.6 : 3.6, cau: false, surt: 0 };
+  const cal = perEixam(RUTA[a], E.s.hero.type);
+  E.pas = { de, a, fet, t: 0, dur: ACC.calm ? 2.6 : 3.6, cau: false, surt: 0, cal, espera: false, apunt: 0 };
+  carrega(cal);
 }
 // Avança el pas. Retorna si ja s'ha acabat
 export function avancaPas(E, dt) {
@@ -285,6 +288,9 @@ export function avancaPas(E, dt) {
   const ara = (q) => abans < q && p.t >= q;
   if (ara(PASSA[0])) A.play('embranzida');
   if (ara(PASSA[1])) A.play('arriba'), A.buzz(25);
+  // Si els dibuixos del mapa encara arriben (connexió lenta) o s'han d'acabar de posar a mida, s'espera aquí
+  p.espera = !tinc(p.cal);
+  if (p.espera || (!preparat() && (p.apunt += dt) < 1.5)) p.t = Math.min(p.t, p.dur - 0.36);
   if (p.t < p.dur) return false;
   E.pas = null;
   E.fosa = 1;
@@ -293,7 +299,7 @@ export function avancaPas(E, dt) {
 // Un toc el salta, un cop s'ha pogut llegir
 export function saltaPas(E) {
   const p = E.pas;
-  if (p && p.t > 0.5 && p.t < p.dur - 0.35) p.t = p.dur - 0.35;
+  if (p && !p.espera && p.t > 0.5 && p.t < p.dur - 0.35) p.t = p.dur - 0.35;
 }
 export function pintaPas(E) {
   const { ctx, cv, u } = E.v;
@@ -417,7 +423,7 @@ export function pintaPas(E) {
     retol(ctx, text, x, yb + 54 * u, 16 * u, PAL.bone);
   });
   ctx.globalAlpha = 0.75 * entra(PASSA[1] + 0.3);
-  retol(ctx, tr('Toca per continuar'), W / 2, H * 0.88, 13 * u, PAL.pale, 'center', 'Rebot Text');
+  retol(ctx, p.espera ? T('Carregant: {name}', { name: tr(NITS[id].name) }) : tr('Toca per continuar'), W / 2, H * 0.88, 13 * u, PAL.pale, 'center', 'Rebot Text');
   ctx.globalAlpha = 1;
   if (surt < 1 || claror > 0) {
     ctx.fillStyle = claror > 0 ? withAlpha(L.color, 0.85 * claror) : withAlpha('#0b0a0d', 1 - surt);

@@ -15,7 +15,7 @@ DESTI = os.path.join(AQUI, '..', 'web', 'assets', 'art', 'efectes.webp')
 TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-efectes.js')
 AMPLE = 2048
 # Quants dibuixos té cada un i a quants píxels per unitat es desa: els que es veuen grossos ja s'amplien prou bé
-TIRES = dict(esclat=(5, 7), vapor=(4, 6.5), glac=(3, 7), llot=(4, 7), torb=(4, 7), flamarada=(3, 8), verda=(3, 8), bola=(3, 9), os=(2, 9), martell=(0, 9), pedra_glac=(0, 9))
+TIRES = dict(esclat=(5, 6), vapor=(4, 5.6), glac=(3, 6), llot=(4, 6), torb=(4, 6), flamarada=(3, 7), verda=(3, 7), bola=(3, 8), os=(2, 8), martell=(0, 8), pedra_glac=(0, 8))
 
 
 def retall(nom, K):
@@ -41,7 +41,7 @@ def main():
     full = Image.new('RGBA', (AMPLE, y + alt))
     for n, (px, py) in lloc.items():
         full.paste(peces[n][0], (px, py))
-    full.save(DESTI, quality=84, alpha_quality=90, method=6)
+    full.save(DESTI, quality=77, alpha_quality=84, method=6)
     with open(TAULA, 'w', encoding='utf8') as f:
         f.write('// Fitxer fet per art/efectes.py: no s’edita a mà.\n// nom: [x, y, amplada, alçada, x i y del punt d’on penja, píxels per unitat], tot en píxels d’assets/art/efectes.webp\n')
         f.write('export const EFECTES = {\n')

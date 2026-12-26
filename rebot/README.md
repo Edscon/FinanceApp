@@ -15,8 +15,10 @@ Còmic fosc a tinta i pintura: contorn negre i gruixut, colors treballats, ombra
 |---|---|
 | `web/` | El joc: HTML, CSS i mòduls JavaScript sense empaquetar |
 | `art/` | D'on surt tot el dibuix: les maquetes, la tinta i els scripts que passen el resultat al joc |
-| `web/assets/art/` | Les imatges acabades (WebP). Les fan `art/al_joc.py`, `art/icones.py`, `art/marcs.py` i `art/efectes.py`: no es toquen a mà |
-| `web/js/imatges.js`, `taula-art.js`, `taula-icones.js`, `taula-marcs.js`, `taula-efectes.js` | Càrrega de les imatges, i quant fa cadascuna i on hi té els peus |
+| `web/assets/art/` | Les imatges acabades (WebP): els dibuixos petits van junts en fulls (`full_*.webp`, un o dos per lloc del joc) i els grossos, cada un al seu fitxer. Les fan `art/al_joc.py`, `art/icones.py`, `art/marcs.py` i `art/efectes.py`: no es toquen a mà |
+| `web/js/imatges.js`, `taula-art.js`, `taula-icones.js`, `taula-marcs.js`, `taula-efectes.js` | Càrrega de les imatges (tot es demana pel nom del dibuix, i no cal saber en quin full és), i quant fa cadascuna i on hi té els peus |
+| `web/js/carregues.js` | Quins dibuixos calen a cada lloc, i en quin ordre es demanen: primer la pantalla d'inici, després el primer mapa i, mentre es juga, la resta |
+| `web/js/qualitat.js` | Quant es dibuixa: la resolució i els detalls, triats als ajustos o segons el que el mòbil pot moure |
 | `web/js/art.js` | Personatges i objectes a la mida de la pantalla, amb gir, tint i contorn, i el retrat de cada heroi |
 | `web/js/scene.js` | Munta la sala: terra, parets, portes i llums de cada zona |
 | `web/js/ink.js` | Línia de tinta per als marcs, els halos i els avisos de terra |
@@ -29,7 +31,7 @@ Còmic fosc a tinta i pintura: contorn negre i gruixut, colors treballats, ombra
 | `web/js/cofres.js` | Vidres, cofres, missions del dia i regal diari (només dades i regles) |
 | `web/js/inici.js`, `panells.js` | La pantalla d'inici: l'escena amb l'heroi, i els apartats de mapes, cofres, missions, regal i rècords |
 | `web/js/mestria.js` | Mestria: els tres reptes de cada heroi, el recompte durant la partida i la variant de l'habilitat que obren |
-| `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones (totes en una sola imatge) |
+| `web/js/render.js`, `fx.js`, `icons.js` | Pintat de la sala, efectes i icones (en dos fulls: les de la pantalla d'inici i la resta) |
 | `web/js/eixam*.js` | L'Eixam, el mode principal: dades (`eixam-dades.js`), regles i simulació sense DOM (`eixam.js`), les pujades (`eixam-pujades.js`), les mostres de les targetes (`eixam-mostra.js`), qui ha fet el mal (`eixam-compte.js`), el terreny de cada mapa (`eixam-camp.js`), els altars i la resta de llocs (`eixam-indrets.js`, i el dibuix a `eixam-indrets-dibuix.js`), dibuix (`eixam-dibuix.js`), el portal i el pas d'un mapa a l'altre (`eixam-viatge.js`), reaccions (`eixam-reaccions.js`) i com es veuen (`eixam-efectes.js`, amb els esclats pintats d'`esclats.js`), cofres, or i troballes (`eixam-troballes.js`), com es veuen (`eixam-or.js`) i la ruleta (`eixam-ruleta.js`), panells (`eixam-panells.js`) i la partida, que ho lliga tot (`eixam-joc.js`) |
 | `web/js/proeses.js` | Les proeses de l'Eixam, que obren artefactes, i el receptari de fusions (només regles) |
 | `web/js/audio.js`, `sons.js` | So i música sintetitzats amb WebAudio (cap fitxer d'àudio) i quin so toca a cada cosa que passa |
@@ -70,6 +72,7 @@ El joc s'obre a la pantalla d'inici. Per provar una sala concreta, amb paràmetr
 `?sala=botiga&zona=2&pas=3&or=80&hp=3&reliquies=pedra,molla` (tipus de sala, zona, posició, or, mig cors i relíquies inicials).
 La primera vegada que s'obre el joc surt triat l'Eixam, i després, l'últim mode que s'ha fet servir (`save.principal` diu que ja s'ha triat una vegada; `?principal=rebots` hi deixa els rebots, i `tools/play.cjs` l'afegeix a tots els recorreguts).
 Per provar la progressió: `?espurnes=500`, `?vidres=40`, `?cofres=3,1,1` (fusta, ferro i or), `?dia=20000` (fixa el dia de les missions i del regal), `?herois=tots`, `?heroi=guilla`, `?nivell=6` (nivell de l'heroi triat), `?mestria=feta` (o `?mestria=9,20,3`: avenç dels tres reptes de l'heroi triat), `?variant=1` (juga amb la variant), `?millores=max`, `?calabos=torre` (el calabós) i `?dificultat=2` (0 Normal, 1 Difícil, 2 Infern, 3 Abisme; es poden combinar amb els anteriors).
+Per provar la càrrega i la fluïdesa: `?fons=no` (demana només els dibuixos del lloc on es va, i si en falta algun es nota) i `?dibuix=alta` (o `mitjana` o `baixa`: la qualitat del dibuix, sense passar pels ajustos).
 `web/spritetest.html` ensenya tots els personatges i objectes, i `web/audiotest.html` deixa sentir cada so i cada música.
 
 ## Aplicació Android

@@ -1,10 +1,10 @@
 // ui.js — panells per sobre del joc (HTML), amb marcs dibuixats a tinta.
 import { shape, rng } from './ink.js';
-import { icon } from './icons.js';
+import { icon, iconaAPunt } from './icons.js';
 import { FORA, marcAPunt, pintaMarc } from './marcs.js';
 import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, setState } from './relics.js';
 import { SPRITES, PORTRAIT, portrait, imatgesRetrat } from './art.js';
-import { carrega, hiEs } from './imatges.js';
+import { carrega, hiEs, quanArribi } from './imatges.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
@@ -16,6 +16,7 @@ import { TRETS, INICI, ARTEFACTES, PROESES, GRAUS, tretDiu } from './eixam-dades
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { ACC, SIZES } from './acces.js';
+import { QUALITATS } from './qualitat.js';
 
 export const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c', '#c9613a'];
 const CURSE_LINE = '#7d4fc2';
@@ -99,13 +100,24 @@ export function frame(node, o = {}) {
   return node;
 }
 
+// Les icones que s'han demanat abans que arribés el seu full: es pinten quan arriba
+let tard = [];
+quanArribi((f) => {
+  if (!f.startsWith('icones')) return;
+  const L = tard;
+  tard = L.filter(([name]) => !iconaAPunt(name));
+  for (const [name, pinta] of L) if (iconaAPunt(name)) pinta();
+});
+
 // Icona de tinta com a element; `size` en unitats de pantalla (360 = amplada del joc)
 export function iconEl(name, size) {
   const px = Math.round(size * unit() * dprOf());
   const cv = el('canvas', 'icona');
   cv.width = cv.height = px;
   cv.style.width = cv.style.height = `calc(var(--u) * ${size})`;
-  cv.getContext('2d').drawImage(icon(name, px), 0, 0);
+  const pinta = () => cv.getContext('2d').drawImage(icon(name, px), 0, 0);
+  if (iconaAPunt(name)) pinta();
+  else tard.push([name, pinta]);
   return cv;
 }
 
@@ -1320,6 +1332,28 @@ export function pauseButton(on, onClick) {
   pauseBtn = b;
 }
 
+// Mentre arriben els dibuixos que falten per començar (connexió lenta): què es carrega i quina part ja hi és. p: el que torna `part`
+// (imatges.js), o null per treure-ho
+let esperant = null;
+export function espera(p, nom = '') {
+  if (!p) {
+    if (esperant) esperant.remove();
+    esperant = null;
+    return;
+  }
+  if (!esperant) {
+    esperant = el('div', 'espera');
+    const barra = el('div', 'barra');
+    barra.append(el('i'));
+    esperant.append(el('p'), barra);
+    root().append(esperant);
+  }
+  const text = p.falla ? tr('Sense connexió. Ho torno a provar…') : T('Carregant: {name}', { name: tr(nom) });
+  const [dalt, barra] = esperant.children;
+  if (dalt.textContent !== text) dalt.textContent = text;
+  barra.firstChild.style.transform = `scaleX(${Math.max(0.03, p.k)})`;
+}
+
 // Un botó que demana confirmació: el segon toc és el que compta
 function sureButton(text, sure, fn) {
   let armed = 0;
@@ -1459,6 +1493,21 @@ export function settings(o) {
     row.addEventListener('click', () => {
       A.play('tab');
       o.onLang(LANGS[(at + 1) % LANGS.length][0]);
+    });
+    box.append(row);
+  }
+  {
+    // Quant es dibuixa: automàtic, segons com va el mòbil, o fix. Cada toc passa al següent
+    const row = el('button', 'fila enllac dibuix');
+    row.type = 'button';
+    const quin = () => Math.max(0, QUALITATS.findIndex(([id]) => id === o.opts.dibuix));
+    const valor = el('b', null, QUALITATS[quin()][1]);
+    row.append(el('span', null, 'Qualitat del dibuix'), valor);
+    row.addEventListener('click', () => {
+      o.opts.dibuix = QUALITATS[(quin() + 1) % QUALITATS.length][0];
+      valor.textContent = tr(QUALITATS[quin()][1]);
+      A.play('tab');
+      o.onOpts('dibuix');
     });
     box.append(row);
   }

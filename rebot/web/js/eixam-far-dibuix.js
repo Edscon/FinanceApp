@@ -3,9 +3,9 @@
 //
 // El que s'ha d'entendre d'un cop d'ull: on hi ha llum i on no. Per això cada fanal fa un cercle clar de vora marcada, i l'Apagallums és daurat a la
 // claror i blau a les fosques. Res no travessa la pantalla de cop ni fa pampallugues. Les regles són a eixam-far.js; aquí només es pinta.
-import { PAL, INK, drawSprite, postura, withAlpha } from './art.js';
+import { PAL, INK, drawSprite, peca, postura, withAlpha } from './art.js';
 import { noise1 } from './ink.js';
-import { imatge, posa } from './imatges.js';
+import { imatge } from './imatges.js';
 import { icon } from './icons.js';
 import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
@@ -85,7 +85,7 @@ export function terra(E) {
     }
   }
   mon(E);
-  posa(ctx, 'far_terra');
+  peca(ctx, 'far_terra', 0, 0, 1, false, E.res);
 }
 
 // El cercle de llum d'un fanal: ple fins gairebé a la vora, i llavors s'acaba. Es pinta un cop
@@ -460,10 +460,10 @@ export function ordena(E, L) {
     F.tapa = (F.tapa ?? 0) + ((amaga(s.hero, 64) || (e && !e.dead && amaga(e, 40)) ? 1 : 0) - (F.tapa ?? 0)) * 0.15;
     ctx.save();
     ctx.globalAlpha = 1 - 0.55 * F.tapa * (1 - F.alba);
-    posa(ctx, 'far_lent', 0, 9);
+    peca(ctx, 'far_lent', 0, 9, 1, false, E.res);
     if (F.alba > 0) {
       ctx.globalAlpha = suau(clamp(F.alba * 3, 0, 1));
-      posa(ctx, 'far_lent_viva', 0, 9);
+      peca(ctx, 'far_lent_viva', 0, 9, 1, false, E.res);
     }
     ctx.restore();
   }]);
@@ -485,7 +485,7 @@ export function ordena(E, L) {
       ctx.beginPath();
       ctx.rect(m.x - 26, m.y - 60, 52, 63);
       ctx.clip();
-      posa(ctx, 'far_ma', m.x, m.y + 2 + 34 * (1 - suau(puja)), 1.12, m.m);
+      peca(ctx, 'far_ma', m.x, m.y + 2 + 34 * (1 - suau(puja)), 1.12, m.m, E.res);
       ctx.restore();
     }]);
   }
@@ -507,7 +507,7 @@ function con(E, x, y, alt, alpha = 1) {
   ctx.setLineDash([3, 1.6]);
   ctx.stroke();
   ctx.setLineDash([]);
-  posa(ctx, 'far_con', x, y - alt + 9);
+  peca(ctx, 'far_con', x, y - alt + 9, 1, false, E.res);
   ctx.restore();
 }
 
