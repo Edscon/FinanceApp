@@ -720,6 +720,19 @@ export function createEngine(ctx) {
       tone(t, { type: 'triangle', f: 1250 + 500 * k, f1: 900 + 300 * k, dur: 0.028 + 0.02 * k, vol: 0.09 + 0.07 * k, a: 0.001 });
       noise(t, { type: 'bandpass', f: 3400, q: 3, dur: 0.012, vol: 0.12 + 0.1 * k, a: 0.001 });
     },
+    // Una targeta que surt en pujar de nivell: el fregadís del paper i, a sobre, segons la raresa (k), res, una nota, dues o tot un acord. d: quan surt
+    targeta: (t, o) => {
+      const k = o.k ?? 0;
+      const q = t + (o.d ?? 0);
+      noise(q, { type: 'bandpass', f: 2100 + 350 * (o.i ?? 0), f1: 3600, q: 1.1, dur: 0.06, vol: 0.2, a: 0.004 });
+      if (k === 1) bell(q + 0.03, 880, 0.05, 0.5);
+      if (k === 2) [0, 7].forEach((n, i) => bell(q + 0.03 + i * 0.065, 880 * semi(n), 0.07, 0.8));
+      if (k > 2) {
+        [0, 4, 7, 12, 16].forEach((n, i) => bell(q + 0.03 + i * 0.06, 783.99 * semi(n), 0.075, 1.2));
+        for (const n of [0, 7]) tone(q + 0.03, { type: 'triangle', f: 196 * semi(n), dur: 0.7, vol: 0.08, a: 0.02, send: 0.5 });
+        noise(q + 0.05, { type: 'highpass', f: 5400, dur: 0.5, vol: 0.05, a: 0.06, send: 0.4 });
+      }
+    },
     premi: (t, o) => {
       const k = o.k ?? 0;
       // El cop sec de la carta que es planta i, a sobre, un acord que puja: de dues notes a tota una escala

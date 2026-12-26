@@ -53,7 +53,7 @@ function carta(c, w, h, u) {
   return cv;
 }
 
-// El nom, la raresa i què fa. A la descripció, {x} és la xifra d'ara; si ja se'n portava, també la d'abans
+// El nom, la raresa i què fa: un element ja fet (cos) o una descripció, on {x} és la xifra d'ara i, si ja se'n portava, també la d'abans
 function explica(p) {
   const d = el('div', 'que');
   d.style.setProperty('--c', p.color);
@@ -66,16 +66,20 @@ function explica(p) {
     v.append(iconEl('vidres', 14), `+${p.vidres}`);
     rar.append(v);
   }
-  const desc = el('div', 'desc');
-  const [a, b] = tr(p.desc).split('{x}');
-  desc.append(a);
-  if (b != null) desc.append(el('b', null, p.abans != null ? `${p.abans} → ${p.ara}` : String(p.ara)), b);
-  d.append(el('div', 'nom', p.nom), rar, desc);
+  d.append(el('div', 'nom', p.nom), rar);
+  if (p.cos) d.append(p.cos);
+  else {
+    const desc = el('div', 'desc');
+    const [a, b] = tr(p.desc).split('{x}');
+    desc.append(a);
+    if (b != null) desc.append(el('b', null, p.abans != null ? `${p.abans} → ${p.ara}` : String(p.ara)), b);
+    d.append(desc);
+  }
   return d;
 }
 
 // or: el cofre és dels bons (els que no es paguen). titol: una línia a sobre, si cal. tires: [{ cartes: [carta…], premi }], amb el premi a FI;
-// premi: { icon, marc, color, rar (de 0 a 3), nom, sota, desc, n, abans, ara, vidres, extra }. ritme: 1, tan llarga com pot ser.
+// premi: { icon, marc, color, rar (de 0 a 3), nom, sota, cos o desc, n, abans, ara, vidres, extra }. ritme: 1, tan llarga com pot ser.
 // segueix(): si el dit no s'ha aixecat. onFi(e): e, el toc que l'ha tancada (o null)
 export function ruleta({ or = false, titol = '', tires, ritme = 1, segueix = () => false, onFi }) {
   const n = tires.length;

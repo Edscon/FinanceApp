@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "26 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.054",
+ "versio": "0.055",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2341,31 +2341,62 @@
   {
    "nom": "Pujades amb raresa",
    "versio": "0.055",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Els nivells, a la manera de Megabonk i sobre la base de Vampire Survivors: que cada pujada pugui ser la bona.",
    "fet": [
-    "L’anàlisi de com ho fa Megabonk: quines rareses té, cada quant surten i què n’han de treure les targetes.",
-    "Les regles: cada millora surt amb una raresa, i com més rara, més puja. Els artefactes continuen pujant després del nivell 3.",
-    "La sort compta, i els cops crítics es multipliquen entre ells."
+    "Cada targeta surt amb una raresa: comuna, poc comuna, rara o llegendària. Com més rara, més números millora i més puja cada un.",
+    "A la targeta hi ha quant tens ara i quant tindràs: el mal, cada quants segons ataca, quants en llança, fins on arriba. I el que hi diu és el que passa.",
+    "Els artefactes ja no s’aturen al nivell 3: continuen pujant sense sostre, i les fusions també, amb el que ja portaven els dos artefactes.",
+    "Als nivells rodons hi ha bona sort assegurada: cada 5, com a mínim una targeta poc comuna; cada 10, com a mínim una de rara.",
+    "També tenen raresa les millores que surten dels enemics forts i del tresor de cada cap final. La ruleta les ensenya amb els mateixos números.",
+    "La sort que portes fa sortir més sovint les targetes bones.",
+    "Els cops crítics es poden tornar a multiplicar, amb una xifra més grossa cada vegada.",
+    "A la pausa, els números que té ara tot el que portes. Al camp, el nivell de cada artefacte a sota de la seva icona.",
+    "Cada raresa té el seu color, la seva cinta i el seu so. Amb els efectes suaus, no brilla ni es mou res.",
+    "Es puja molt de pressa: en Normal, cap al nivell 26 al final del primer mapa, 41 al del segon i 55 al del tercer.",
+    "Els enemics guanyen més vida a cada mapa, perquè el viatge continuï sent difícil.",
+    "Equilibri tornat a mesurar, amb 64 viatges per cada dificultat. Amb totes les millores comprades, el jugador automàtic arriba al final 67 cops de cada 100 en Normal, 55 en Difícil, 22 a l’Infern i 9 a l’Abisme. Sense cap millora, 34 en Normal.",
+    "Dues proeses noves: dur un artefacte fins al nivell 15 i triar sis millores llegendàries en un mateix viatge.",
+    "Proves passades: 290 proves de regles, 305 recorreguts automàtics al navegador, viatges sencers triant cartes a l’atzar, desant i reprenent pel camí, i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Les targetes a la pantalla: el color de la raresa, i quant tens ara i quant tindràs.",
-    "Tornar a mesurar els quatre graus, perquè el viatge continuï sent difícil.",
-    "Proves i lliurament."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/380-pujades.jpg",
+     "peu": "Cada targeta té una raresa, i diu quant tens ara i quant tindràs"
+    },
+    {
+     "fitxer": "shots/381-pujades-fusio.jpg",
+     "peu": "Les fusions també continuen pujant"
+    },
+    {
+     "fitxer": "shots/382-pujades-ruleta.jpg",
+     "peu": "El tresor d’un cap final, amb raresa i números"
+    },
+    {
+     "fitxer": "shots/383-pujades-pausa.jpg",
+     "peu": "A la pausa, els números de tot el que portes"
+    },
+    {
+     "fitxer": "shots/384-pujades-camp.jpg",
+     "peu": "Al camp, el nivell de cada artefacte"
+    }
+   ]
   },
   {
    "nom": "Que es vegi què fas",
    "versio": "0.056",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Que sempre sàpigues quin artefacte ha fet què.",
-   "inclou": [
+   "fet": [
+    "Decidit com ha de ser: a cada targeta, una finestreta on el teu heroi fa anar aquell artefacte de debò."
+   ],
+   "falta": [
     "Una demostració en moviment a cada targeta: veus l’atac abans de triar-lo.",
     "L’estrena: el primer cop que ataca un artefacte nou o una fusió, un moment a càmera lenta perquè el vegis bé.",
     "Quant mal ha fet cada artefacte i cada reacció, a la pausa i al final de la nit.",
     "Més contrast entre el que fas tu i el que fan els enemics."
-   ]
+   ],
+   "captures": []
   },
   {
    "nom": "Un camp ple de coses",
@@ -2693,7 +2724,8 @@
      "25 de desembre: has demanat el ritme de Megabonk barrejat amb Vampire Survivors: anar de cofre en cofre, amb una ruleta, i nivells a la seva manera. «Cofres i troballes» i «Pujades amb raresa» passen al davant, i «Que es vegi què fas» ve després.",
      "26 de desembre: fase 51 tancada, versió 0.052. Has demanat que la partida sigui un viatge de tres mapes amb portals i un últim mapa contra un sol cap: passa al davant de tot, en dues fases («El viatge» i «L’últim mapa»). «L’últim eixam i els rècords» desapareix com a fase perquè queda dins del viatge.",
      "26 de desembre: fase 52 tancada, versió 0.053. Una partida ja és un viatge de tres mapes, amb rellotge, cap final i portal.",
-     "26 de desembre: fase 53 tancada, versió 0.054. El viatge ja acaba en un combat contra un sol cap. Ara toca «Pujades amb raresa»: els nivells, a la manera de Megabonk."
+     "26 de desembre: fase 53 tancada, versió 0.054. El viatge ja acaba en un combat contra un sol cap. Ara toca «Pujades amb raresa»: els nivells, a la manera de Megabonk.",
+     "26 de desembre: fase 54 tancada, versió 0.055. Cada pujada de nivell té raresa i diu què guanyes. Ara toca «Que es vegi què fas»: veure cada atac abans de triar-lo i saber quin artefacte ha fet el mal."
     ]
    },
    {

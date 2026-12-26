@@ -2,7 +2,7 @@
 //
 // L'heroi camina per un camp de nit i els artefactes el segueixen. Quan camina van en filera (la cua); quan s'atura giren al
 // seu voltant (la roda). En aturar-se, la cua s'enrosca de cop: és la fuetada, i pica més fort com més s'ha caminat (s.load).
-// Les cuques de llum que deixen els enemics fan pujar de nivell, cada nivell deixa triar un artefacte, i dos a nivell III es poden fondre
+// Les cuques de llum que deixen els enemics fan pujar de nivell, cada nivell deixa triar un artefacte, i dos a nivell 3 es poden fondre
 // quan s'encén un fanal, lluitant al seu cercle.
 // Una partida és un viatge (VIATGE) pels mapes de RUTA, d'un en un i amb tot el que es porta: el Cementiri, el Pantà i la Farga (NITS), cadascun amb
 // el seu lloc, els seus enemics i el seu cap. A cada mapa corre un rellotge (s.tm); quan s'acaba ve el cap final i, quan cau, s'obre un portal.
@@ -10,6 +10,7 @@ import { ARTEFACTES, RECEPTES, PARELLA, recepta, JUNTS, INICI, TRETS, TRET_NIVEL
 import { nova as novesReaccions, reaccions, menaDe, menesDe } from './eixam-reaccions.js';
 import { nova as novesTroballes, troballes, suma, una, nobles, delSolar, preu, grapat, COFRE, TROBALLES } from './eixam-troballes.js';
 import { far, clar as clarFar } from './eixam-far.js';
+import * as PU from './eixam-pujades.js';
 import { COSES, SOLAR, barri, solar, solarDe, vora, amaga, espai, hash } from './eixam-camp.js';
 
 export const DT = 1 / 60;
@@ -71,7 +72,7 @@ export function create({ seed = 1, nit = RUTA[0], grau = 0, hero = 'fanaler', hp
     abans: { t: 0, morts: 0, cofres: 0, punts: 0 }, // com s'ha arribat a aquest mapa
     guany: 0, net: null, multMax: 1, // les espurnes guanyades, els cops rebuts al mapa més net on s'ha vençut el cap, i el que més s'han multiplicat els punts
     phase: 'joc', view, power, power0: power, pace: speed * TRETS[hero].pas, revives,
-    tret: tretNou(rank), rebaixa: clamp(discount, 0, 0.5), sort: luck, oberts: [...oberts], crida: RECEPTES[crida] ? crida : null, foses: 0, // foses: fusions fetes aquesta nit
+    tret: tretNou(rank), rebaixa: clamp(discount, 0, 0.5), sort: luck, oberts: [...oberts], crida: RECEPTES[crida] ? crida : null, foses: 0, cim: 0, llegendes: 0, // foses: fusions fetes en aquest viatge; cim: fins a quin nivell ha arribat un artefacte; llegendes: pujades llegendàries
     hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, r: 5.6, inv: 0, walk: false, snare: 0 },
     path: [[0, 0]], load: 0, whip: null, spin: 0, sense: 1,
     slots: [], st: null, heat: 0,
@@ -131,14 +132,14 @@ export const obert = (s, id) => !ARTEFACTES[id].tancat || s.oberts.includes(id);
 function stats(s) {
   const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: 0, gel: 0,
     or: 1, sort: 0, reac: 0, fort: 0, temps: 0, mancat: 0, esq: 0, eco: 0, franc: 0, doble: 0, petard: 0, neu: 0, ampolla: 0, bolet: 0, dalla: 0, lluna: 0 };
-  s.esmolats = {}; // per quant es multiplica el mal dels que s'han esmolat
+  s.q = {}; // les taules dels que es porten, amb tot el que els ha millorat (vegeu eixam-pujades.js)
   for (const a of s.slots) {
     a.menes = menesDe(a.ids);
-    if (a.mes) for (const id of a.ids) s.esmolats[id] = 1 + VIATGE.esmola * a.mes;
     for (const id of a.ids) {
-      const own = defOf(id).st;
-      for (const k in own) {
-        const v = Array.isArray(own[k]) ? own[k][a.lvl - 1] : own[k];
+      const m = a.m && a.m[id];
+      s.q[id] = PU.taula(id, a.lvl, m);
+      for (const k in defOf(id).st) {
+        const v = PU.canvia(id, k, a.lvl, m);
         if (k === 'regen' || k === 'loot') st[k] = st[k] ? 1 / (1 / st[k] + 1 / v) : v;
         else st[k] += v;
       }
@@ -183,19 +184,41 @@ function possibles(s) {
     if (!a) w *= ARTEFACTES[id].tal ? [0, 0.5, 0.75, 1][Math.min(3, arms)] * (s.slots.length - arms >= 3 ? 0.4 : 1) : arms < 3 ? 1.5 : 1;
     if (w > 0) list.push({ id, lvl: a ? a.lvl + 1 : 1, w });
   }
+  // Els que ja han passat del nivell 3 i les fusions també pugen, però surten menys que els que encara han de canviar de forma
+  for (const a of s.slots) if (isMax(a) && PU.potMillorar(a)) list.push({ id: a.ids[0], lvl: MAX_LVL, w: 1.3 });
   return list;
 }
-// El que ja no puja de nivell però ataca es pot esmolar: una mica més de mal cada vegada. mes: a quin esmolat arribaria
-const esmolables = (s) => s.slots.filter((a) => isMax(a) && isArm(a)).map((a) => ({ id: a.ids[0], lvl: MAX_LVL, mes: (a.mes || 0) + 1, w: 1 }));
+// La targeta d'un artefacte amb aquesta raresa: { id, lvl, mes, rar, m }. lvl i mes: el nivell on arriba (vegeu eixam-pujades.js); m: els números que hi
+// milloren. Fins al nivell 3 ja canvia la forma, i la raresa hi posa una mica més; un de nou, amb una de rara surt a nivell 2, i amb una de llegendària, a 3.
+export function carta(s, id, rar = 0, r = s.rnd) {
+  const a = owned(s, id);
+  if (!a) return { id, lvl: Math.max(1, rar), mes: 0, rar, m: rar === 1 ? PU.millora({ ids: [id] }, 0, r) : null };
+  if (!isMax(a)) return { id, lvl: a.lvl + 1, mes: 0, rar, m: rar ? PU.millora(a, rar - 1, r) : null };
+  return { id, lvl: MAX_LVL, mes: (a.mes || 0) + 1, rar, m: PU.millora(a, rar, r) };
+}
+// Es queda el que diu una targeta
+function puja(s, o) {
+  let a = owned(s, o.id);
+  if (!a) {
+    if (s.slots.length >= SLOTS) return null;
+    a = slot([o.id], o.lvl);
+    a.x = s.hero.x;
+    a.y = s.hero.y;
+    s.slots.push(a);
+  } else if (isMax(a)) a.mes = (a.mes || 0) + 1;
+  else a.lvl++;
+  PU.suma(a, o.m);
+  s.cim = Math.max(s.cim, PU.nivell(a));
+  if (o.rar === 3) s.llegendes++;
+  return a;
+}
 
-// Què es pot triar en pujar de nivell. Cada oferta: { id, lvl } (lvl 1: nou), { id, lvl, mes } (esmolar-lo) o { id: 'foc' | 'cura' | 'or', lvl: 0 }
-// (vegeu EXTRES).
+// Què es pot triar en pujar de nivell: unes quantes targetes (vegeu `carta`) o, si no n'hi ha prou, { id: 'foc' | 'cura' | 'or', lvl: 0 } (vegeu EXTRES).
+// Els nivells rodons (PUJA.rodo) en porten com a mínim una de bona.
 // `ara`: les targetes que es volen canviar; no tornen a sortir si n'hi ha prou d'altres.
 export function offers(s, n = 3, ara = []) {
   const arms = s.slots.filter(isArm).length;
   const tot = possibles(s);
-  // Mentre queden prou artefactes per pujar, no se n'esmola cap
-  if (tot.length < n + 2) tot.push(...esmolables(s));
   const list = tot.filter((o) => !surt(ara, o.id));
   const vistes = tot.filter((o) => surt(ara, o.id));
   const out = [];
@@ -217,7 +240,7 @@ export function offers(s, n = 3, ara = []) {
   }
   const armes = arms < 2 ? 2 : arms < 3 ? 1 : 0;
   while (out.length < Math.min(n, armes)) {
-    const L = list.filter((o) => !defOf(o.id).tal); // també una fusió, que es pot esmolar
+    const L = list.filter((o) => !defOf(o.id).tal);
     if (!L.length) break;
     treu(L);
   }
@@ -228,24 +251,22 @@ export function offers(s, n = 3, ara = []) {
     [out[i], out[j]] = [out[j], out[i]];
   }
   // Quan ja no hi ha res per pujar (o ben poc), s'omple amb el que sempre va bé
-  for (const id of ['foc', 'cura', 'or']) if (out.length < n) out.push({ id, lvl: 0 });
-  return out.map(({ id, lvl, mes }) => (mes ? { id, lvl, mes } : { id, lvl }));
+  const L = out.map((o) => [o.id, PU.raresa(s, s.rnd)]);
+  const nivell = s.level - s.pending + 1;
+  const min = !s.pending ? 0 : nivell % PU.PUJA.rodo[1] === 0 ? 2 : nivell % PU.PUJA.rodo[0] === 0 ? 1 : 0;
+  if (min && L.length && !L.some(([, r]) => r >= min)) L[Math.floor(s.rnd() * L.length)][1] = PU.raresa(s, s.rnd, min);
+  const cartes = L.map(([id, r]) => carta(s, id, r));
+  for (const id of ['foc', 'cura', 'or']) if (cartes.length < n) cartes.push({ id, lvl: 0 });
+  return cartes;
 }
 
+// Una targeta sense raresa ({ id }) és una de comuna: per a proves
 export function take(s, o) {
   if (o.id === 'cura') heal(s, 4);
   else if (o.id === 'or') s.gold += grapat(s, 1);
   else if (o.id === 'foc') s.power += 0.06 * s.power0;
   else {
-    const a = owned(s, o.id);
-    if (a && isMax(a)) a.mes = (a.mes || 0) + 1;
-    else if (a) a.lvl++;
-    else if (s.slots.length < SLOTS) {
-      const b = slot([o.id]);
-      b.x = s.hero.x;
-      b.y = s.hero.y;
-      s.slots.push(b);
-    }
+    puja(s, o.rar === undefined ? carta(s, o.id) : o);
     stats(s);
   }
   if (s.pending > 0) s.pending--;
@@ -253,7 +274,7 @@ export function take(s, o) {
 
 // Canviar les targetes per unes altres costa monedes, i cada vegada una mica més. `ara`: les que hi ha a la taula.
 export const preuCanvi = (s) => grapat(s, CANVI[0] + CANVI[1] * s.canvis);
-export const hiHaAltres = (s, ara) => [...possibles(s), ...esmolables(s)].some((o) => !surt(ara, o.id));
+export const hiHaAltres = (s, ara) => possibles(s).some((o) => !surt(ara, o.id));
 export function canvia(s, ara = []) {
   const n = preuCanvi(s);
   if (s.gold < n) return null;
@@ -262,41 +283,38 @@ export function canvia(s, ara = []) {
   return offers(s, 3, ara);
 }
 
-// Un cofre dels forts puja artefactes a l'atzar, un nivell cadascun; si ja no en queda cap per pujar, porta una troballa. De tant en tant en
-// puja tres. Retorna el que ha sortit: { id, lvl } o { k: 'tro', id, n }.
+// Puja de nivell un dels que es porten, a l'atzar: primer, dels que encara han de canviar de forma. min: la raresa que ha de tenir com a mínim.
+// got: el que ja ha sortit. Hi afegeix la targeta amb el que hi ha canviat: { ...carta, canvis }
+function pujaUn(s, got, min) {
+  const L = s.slots.filter((a) => (!isMax(a) || PU.potMillorar(a)) && !got.some((g) => a.ids.includes(g.id) && g.k !== 'tro'));
+  const baixos = L.filter((a) => !isMax(a));
+  const Q = baixos.length ? baixos : L;
+  if (!Q.length) return false;
+  const a = Q[Math.floor(s.rnd() * Q.length)];
+  const o = carta(s, a.ids[0], PU.raresa(s, s.rnd, min));
+  o.canvis = PU.canvis(s, a, o);
+  puja(s, o);
+  stats(s);
+  got.push(o);
+  return true;
+}
+// Un cofre dels forts puja un artefacte; de tant en tant, tres. Retorna el que ha sortit (vegeu `pujaUn`), o { k: 'tro', id, n } si no hi havia res per pujar.
 export function openChest(s, n = 0) {
   const got = [];
   if (!n) n = s.rnd() < COFRE.tres ? 3 : 1;
   for (let i = 0; i < n; i++) {
-    const L = s.slots.filter((a) => !isMax(a) && !fused(a) && !got.some((g) => g.id === a.ids[0]));
-    if (!L.length) {
-      const id = una(s, s.rnd);
-      got.push({ k: 'tro', id, n: TR.agafa(s, id) });
-      continue;
-    }
-    const a = L[Math.floor(s.rnd() * L.length)];
-    a.lvl++;
-    got.push({ id: a.ids[0], lvl: a.lvl });
+    if (pujaUn(s, got, 1)) continue;
+    const id = una(s, s.rnd);
+    got.push({ k: 'tro', id, n: TR.agafa(s, id) });
   }
-  stats(s);
   return got;
 }
 
-// El tresor que deixa un cap final: una troballa rara o millor i dos artefactes que pugen (esmolats, si ja són a dalt de tot). I si se'n poden
-// fondre dos, el fornal és calent.
+// El tresor que deixa un cap final: una troballa i dos artefactes que pugen, tot raro o millor. I si se'n poden fondre dos, el fornal és calent.
 export function obreTresor(s) {
   const id = una(s, s.rnd, nobles(s));
   const got = [{ k: 'tro', id, n: TR.agafa(s, id) }];
-  for (let i = 0; i < 2; i++) {
-    const L = s.slots.filter((a) => (isMax(a) ? isArm(a) : true) && !got.some((g) => g.id === a.ids[0]));
-    const baixos = L.filter((a) => !isMax(a));
-    const Q = baixos.length ? baixos : L;
-    if (!Q.length) break;
-    const a = Q[Math.floor(s.rnd() * Q.length)];
-    if (isMax(a)) a.mes = (a.mes || 0) + 1;
-    else a.lvl++;
-    got.push(a.mes ? { id: a.ids[0], lvl: a.lvl, mes: a.mes } : { id: a.ids[0], lvl: a.lvl });
-  }
+  for (let i = 0; i < 2; i++) pujaUn(s, got, 2);
   s.tresors = Math.max(0, s.tresors - 1);
   s.fondre = fusions(s).length > 0;
   stats(s);
@@ -315,7 +333,10 @@ export function fuse(s, f) {
   const b = slot(f.own ? [f.own] : [...f.ids], MAX_LVL, !!f.own);
   b.x = a.x;
   b.y = a.y;
-  b.mes = Math.max(a.mes || 0, s.slots[f.j].mes || 0);
+  const c = s.slots[f.j];
+  b.mes = (a.mes || 0) + (c.mes || 0);
+  b.m = PU.hereta(f.own, [a, c]);
+  s.cim = Math.max(s.cim, PU.nivell(b));
   s.slots = s.slots.filter((_, k) => k !== f.i && k !== f.j);
   s.slots.splice(Math.min(f.i, f.j), 0, b);
   s.tops.length = s.winds.length = 0;
@@ -400,18 +421,19 @@ function hurt(s, e, n, o) {
   if (e.dead) return;
   const st = s.st;
   let d = n;
-  let crit = false;
+  let crit = 0;
   if (!o.raw) {
-    d *= s.power * st.dmg * (1 + s.heat) * (s.esmolats[o.by] || 1);
+    d *= s.power * st.dmg * (1 + s.heat);
     if (s.tret.llum) d *= 1 + tq(s, 'mal'); // el Fanaler, a la llum d'un fanal
     if (st.first && !e.hit) d *= 1 + st.first;
     if (st.gel && e.gel > s.t) d *= 1 + st.gel;
     if (st.fort && (e.boss || FOES[e.type].elit)) d *= 1 + st.fort;
     if (st.mancat) d *= 1 + (st.mancat * (s.hero.maxHp - s.hero.hp)) / 2;
     if (o.re) d *= 1 + st.reac;
-    if (st.crit && s.rnd() < st.crit) {
-      d *= 3; // el trèvol
-      crit = true;
+    if (st.crit) {
+      // Un crític fa el triple. Passat el 100 %, cada un que se suma torna a doblar
+      crit = Math.floor(st.crit) + (s.rnd() < st.crit % 1 ? 1 : 0);
+      if (crit) d *= 3 * 2 ** (crit - 1);
     }
     e.hit = true;
     if (st.dalla && !o.tro) d = TR.sega(s, e, d, o);
@@ -470,7 +492,7 @@ function hurt(s, e, n, o) {
   }
   s.by[o.by] = (s.by[o.by] || 0) + real;
   const mena = o.re ? null : o.mena || menaDe(s, o.by);
-  if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit, crit, suau: !!o.suau, mena, re: o.re }); // el foc del Cremallot crema sense fer saltar xifres
+  if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit > 0, crit, suau: !!o.suau, mena, re: o.re }); // el foc del Cremallot crema sense fer saltar xifres
   if (mena) RE.tenyeix(s, e, mena, o.fort);
   if (!o.tro && !o.foc && s.tro.total) TR.fereix(s, e, d, o, crit);
   if (e.hp <= 0 && !e.dead) {
@@ -489,7 +511,7 @@ function glaca(s, e, T) {
 // La Reina: d'un enemic que han mort les seves abelles en neix una altra
 function neix(s, e) {
   const a = s.slots.find((o) => o.ids.includes('reina'));
-  if (!a || !a.bees || a.bees.length >= RECEPTES.reina.q.max) return;
+  if (!a || !a.bees || a.bees.length >= s.q.reina.max) return;
   a.bees.push(abella(e.x, e.y, a.bees.length));
   s.events.push({ t: 'neix', x: e.x, y: e.y });
 }
@@ -582,7 +604,7 @@ function hitHero(s, n, e) {
   if (sh) {
     sh.shield = false;
     const own = sh.ids.includes('cuirassa');
-    const q = own ? RECEPTES.cuirassa.q : ARTEFACTES.escut.q;
+    const q = own ? s.q.cuirassa : s.q.escut;
     sh.cd.shield = own ? q.cd : q.cd[sh.lvl - 1];
     h.inv = 0.7;
     s.events.push({ t: 'para', x: h.x, y: h.y });
@@ -918,7 +940,7 @@ function whip(s) {
   for (const a of s.slots) {
     for (const id of a.ids) {
       const L = a.lvl - 1;
-      const q = defOf(id).q;
+      const q = s.q[id];
       const k = more(a);
       if (id === 'tro') {
         blast(s, h.x, h.y, q.r[L] * (0.7 + 0.3 * pow), q.dmg[L] * k * (0.5 + 0.7 * pow), { by: 'tro', push: 90, stun: q.stun[L] });
@@ -943,7 +965,7 @@ function lava(s, q, k) {
 
 // Un artefacte fos de dos en dos fa tot el que feien, un 30 % més fort
 const more = (a) => (a.ids.length > 1 ? JUNTS : 1);
-const touchOf = (s, a) => R.touch * s.st.touch * (1 + VIATGE.esmola * (a.mes || 0)) * (fused(a) ? FUSED : LV[a.lvl - 1]) * (a.ids.includes('escut') ? ARTEFACTES.escut.q.touch[a.lvl - 1] : a.ids.includes('cuirassa') ? RECEPTES.cuirassa.q.touch : 1);
+const touchOf = (s, a) => R.touch * s.st.touch * (1 + PU.PUJA.toc * (a.mes || 0)) * (fused(a) ? FUSED : LV[a.lvl - 1]) * (a.ids.includes('escut') ? s.q.escut.touch[a.lvl - 1] : a.ids.includes('cuirassa') ? s.q.cuirassa.touch : 1);
 
 // La mena amb què toca un artefacte; si en té dues, s'alternen
 const menaToc = (s, a) => (a.menes.length > 1 ? a.menes[Math.floor(s.t * 2.4) % a.menes.length] : a.menes[0]);
@@ -1059,7 +1081,7 @@ const ACTS = {
       a.orbs.push([x, y]);
       near(s, x, y, 5, (e, dx, dy) => {
         if (e.tick[7] > s.t) return;
-        e.tick[7] = s.t + 0.3;
+        e.tick[7] = s.t + 1.2 / Math.max(4, n); // passat el quart orbe, cada un de més també hi té el seu cop
         const d = hyp(dx, dy) || 1;
         hurt(s, e, q.dmg[L] * k, { by: 'orbes', kx: (dx / d) * 30, ky: (dy / d) * 30 });
       });
@@ -1069,27 +1091,40 @@ const ACTS = {
     if (!ready(s, a, 'espurna', q.cd[L], dt)) return;
     let e = closest(s, a.x, a.y, q.far[L]);
     if (!e) return hold(a, 'espurna');
-    const hit = [e.id];
-    let x = a.x;
-    let y = a.y;
-    for (let i = 0; e && i <= q.salts[L]; i++) {
-      zap(s, x, y, e, q.dmg[L] * k, 'espurna');
-      x = e.x;
-      y = e.y;
-      e = closest(s, x, y, 44, hit);
-      if (e) hit.push(e.id);
+    const hit = [];
+    // Cada llampec comença per un enemic que els altres no han tocat
+    for (let j = 0; e && j < q.n; j++) {
+      let x = a.x;
+      let y = a.y;
+      for (let i = 0; e && i <= q.salts[L]; i++) {
+        hit.push(e.id);
+        zap(s, x, y, e, q.dmg[L] * k, 'espurna');
+        x = e.x;
+        y = e.y;
+        e = closest(s, x, y, 44, hit);
+      }
+      e = closest(s, a.x, a.y, q.far[L], hit);
     }
   },
   baldufa(s, a, q, L, k, dt) {
     if (!ready(s, a, 'baldufa', q.cd[L], dt)) return;
-    const e = closest(s, a.x, a.y, 95);
-    if (!e) return hold(a, 'baldufa');
-    s.tops.push({ x: a.x, y: a.y, left: q.salts[L], dmg: q.dmg[L] * k, to: e.id, last: [], life: 5, by: 'baldufa' });
+    const to = [];
+    for (let i = 0; i < q.n; i++) {
+      const e = closest(s, a.x, a.y, 95, to) || (i ? closest(s, a.x, a.y, 95) : null);
+      if (!e) return hold(a, 'baldufa');
+      to.push(e.id);
+      s.tops.push({ x: a.x, y: a.y, left: q.salts[L], dmg: q.dmg[L] * k, to: e.id, last: [], life: 5, by: 'baldufa' });
+    }
   },
   polvora(s, a, q, L, k, dt) {
     if (!ready(s, a, 'polvora', q.cd[L], dt)) return;
-    if (s.bombs.length > 9) s.bombs[0].life = 0;
-    s.bombs.push({ x: a.x, y: a.y, arm: 0.25, life: 9, r: q.r[L], dmg: q.dmg[L] * k });
+    const an = s.rnd() * TAU;
+    for (let i = 0; i < q.n; i++) {
+      // Si ja n'hi ha massa a terra, esclata el més vell. A partir del segon, cauen al voltant del primer
+      if (s.bombs.length > 6 + 3 * q.n) s.bombs.find((b) => b.life > 0).life = 0;
+      const d = i ? q.r[L] * 0.7 : 0;
+      s.bombs.push({ x: a.x + Math.cos(an + (i * TAU) / Math.max(1, q.n - 1)) * d, y: a.y + Math.sin(an + (i * TAU) / Math.max(1, q.n - 1)) * d, arm: 0.25, life: 9, r: q.r[L], dmg: q.dmg[L] * k });
+    }
   },
   tro(s, a, q, L, k, dt) {
     if (s.hero.walk || s.whip) return;
@@ -1115,13 +1150,16 @@ const ACTS = {
     const e = closest(s, h.x, h.y, r);
     if (!e) return hold(a, 'tall');
     const an = Math.atan2(e.y - h.y, e.x - h.x);
+    // Més d'un tall: el segon, a l'esquena; de tres en amunt, repartits
     near(s, h.x, h.y, r, (f, dx, dy) => {
-      const w = Math.atan2(dy, dx) - an;
-      if (Math.abs(Math.atan2(Math.sin(w), Math.cos(w))) > q.ang[L]) return;
+      const b = Math.atan2(dy, dx) - an;
+      let dins = false;
+      for (let i = 0; i < q.n && !dins; i++) dins = Math.abs(Math.atan2(Math.sin(b - (i * TAU) / q.n), Math.cos(b - (i * TAU) / q.n))) <= q.ang[L];
+      if (!dins) return;
       const d = hyp(dx, dy) || 1;
       hurt(s, f, q.dmg[L] * k, { by: 'tall', kx: (dx / d) * 50, ky: (dy / d) * 50 });
     });
-    s.events.push({ t: 'tall', x: h.x, y: h.y, an, r, w: q.ang[L] });
+    for (let i = 0; i < q.n; i++) s.events.push({ t: 'tall', x: h.x, y: h.y, an: an + (i * TAU) / q.n, r, w: q.ang[L] });
   },
   oli(s, a, q, L, k, dt) {
     if (!ready(s, a, 'oli', q.cd[L], dt)) return;
@@ -1133,7 +1171,8 @@ const ACTS = {
     const one = (an) => shot(s, 'fona', a.x, a.y, an, 200, q.dmg[L] * k, { pierce: q.pierce[L], r: 4.4, push: 70 });
     a.stones = a.stones || 0;
     if (h.walk) {
-      if (a.stones < q.n[L] && ready(s, a, 'fona', q.cd[L], dt)) a.stones++;
+      // Com més pedres hi caben, més de pressa les recull: s'omple en el mateix temps
+      if (a.stones < q.n[L] && ready(s, a, 'fona', (q.cd[L] * ARTEFACTES.fona.q.n[L]) / q.n[L], dt)) a.stones++;
       return;
     }
     if (a.stones) {
@@ -1152,9 +1191,11 @@ const ACTS = {
   },
   cometa(s, a, q, L, k, dt) {
     if (!ready(s, a, 'cometa', q.cd[L], dt)) return;
-    const e = anyone(s);
-    if (!e) return hold(a, 'cometa');
-    comet(s, e, q.r[L], q.dmg[L] * k, 'cometa');
+    for (let i = 0; i < q.n; i++) {
+      const e = anyone(s);
+      if (!e) return hold(a, 'cometa');
+      comet(s, e, q.r[L], q.dmg[L] * k, 'cometa');
+    }
   },
   ganivet(s, a, q, L, k, dt) {
     if (!ready(s, a, 'ganivet', q.cd[L], dt)) return;
@@ -1169,13 +1210,13 @@ const ACTS = {
   },
   fantasma(s, a, q, L, k, dt) {
     if (!ready(s, a, 'fantasma', q.cd[L], dt)) return;
-    s.ghosts.push({ x: a.x, y: a.y, vx: 0, vy: -20, life: 3.4, dmg: q.dmg[L] * k, last: [], by: 'fantasma', face: 1 });
+    for (let i = 0; i < q.n; i++) s.ghosts.push({ x: a.x, y: a.y, vx: (i - (q.n - 1) / 2) * 46, vy: -20, life: 3.4, dmg: q.dmg[L] * k, last: [], by: 'fantasma', face: 1 });
   },
   rusc(s, a, q, L, k, dt) {
     abelles(s, a, q.n[L], q.cd, q.dmg[L] * k, 'rusc', dt);
   },
   oliba(s, a, q, L, k, dt) {
-    olibes(s, a, 1, q.cd[L], q.dmg[L] * k, q.r[L], 'oliba', dt);
+    olibes(s, a, q.n, q.cd[L], q.dmg[L] * k, q.r[L], 'oliba', dt);
   },
   // El fum creix caminant i, quiet, es va desfent: el contrari que els orbes. a.fum: com de gran és ara, de 0 a 1
   encenser(s, a, q, L, k, dt) {
@@ -1287,7 +1328,13 @@ const ACTS = {
     });
   },
   perpetu(s, a, q, L, k) {
-    while (s.tops.filter((t) => t.by === 'perpetu').length < q.n) s.tops.push({ x: a.x, y: a.y, left: 1e9, dmg: q.dmg, to: 0, last: [], life: 1e9, by: 'perpetu' });
+    let n = 0;
+    for (const t of s.tops) {
+      if (t.by !== 'perpetu') continue;
+      t.dmg = q.dmg; // són sempre les mateixes: quan la fusió puja, pugen amb ella
+      n++;
+    }
+    for (; n < q.n; n++) s.tops.push({ x: a.x, y: a.y, left: 1e9, dmg: q.dmg, to: 0, last: [], life: 1e9, by: 'perpetu' });
   },
   volca(s, a, q, L, k, dt) {
     if (s.hero.walk || s.whip) return;
@@ -1341,6 +1388,10 @@ const ACTS = {
   },
   tresor() {}, // es dispara en recollir cuques de llum (vegeu gems)
   vendaval(s, a, q) {
+    for (const w of s.winds) {
+      w.r = q.r;
+      w.dps = q.dmg;
+    }
     while (s.winds.length < q.n) s.winds.push({ x: a.x, y: a.y, an: s.rnd() * TAU, r: q.r, dps: q.dmg, tick: 0, by: 'vendaval' });
   },
   pluja(s, a, q, L, k, dt) {
@@ -1375,7 +1426,7 @@ const ACTS = {
 };
 
 // Fins on arriba ara mateix el fum de l'encenser
-export const radiFum = (s, a) => (14 + (ARTEFACTES.encenser.q.r[a.lvl - 1] - 14) * (a.fum || 0)) * s.st.area;
+export const radiFum = (s, a) => (14 + (s.q.encenser.r[a.lvl - 1] - 14) * (a.fum || 0)) * s.st.area;
 
 const abella = (x, y, i) => ({ x, y, to: 0, t: 0, ph: i * 2.4, d: 1 });
 // Les abelles: cadascuna tria un enemic de prop, s'hi enganxa i el pica fins que cau. Al mateix n'hi van tres com a molt; als
@@ -1499,7 +1550,7 @@ export function segD(x, y, a, b) {
 function acts(s, dt) {
   for (const a of s.slots) {
     if (a.swing) a.swing = Math.max(0, a.swing - dt);
-    for (const id of a.ids) if (ACTS[id]) ACTS[id](s, a, defOf(id).q, a.lvl - 1, more(a), dt);
+    for (const id of a.ids) if (ACTS[id]) ACTS[id](s, a, s.q[id], a.lvl - 1, more(a), dt);
   }
 }
 
@@ -1587,10 +1638,12 @@ function flying(s, dt) {
       });
     }
   }
+  const presos = []; // cada esperit va a buscar un enemic diferent: si anessin tots al mateix, es farien nosa
   for (const g of s.ghosts) {
     g.life -= dt;
     if (g.life <= 0) g.gone = true;
-    const e = closest(s, g.x, g.y, 130, g.last);
+    const e = closest(s, g.x, g.y, 130, g.last.concat(presos)) || closest(s, g.x, g.y, 130, g.last);
+    if (e) presos.push(e.id);
     const tx = e ? e.x : h.x;
     const ty = e ? e.y : h.y;
     const d = hyp(tx - g.x, ty - g.y) || 1;
@@ -2197,14 +2250,15 @@ function genere(s) {
   const amb = (id) => PARELLA[id] && owned(s, PARELLA[id].amb);
   const lliga = (id) => (amb(id) && !fused(amb(id)) ? 4 : 0) + (s.crida && RECEPTES[s.crida].from.includes(id) ? 4 : 0);
   const G = [];
-  const P = possibles(s).filter((o) => o.lvl > 1).map(({ id, lvl }) => ({ id, lvl, w: 1 + lliga(id) }));
+  const P = s.slots.filter((a) => !isMax(a) || PU.potMillorar(a)).map((a) => ({ id: a.ids[0], w: 1 + lliga(a.ids[0]) }));
   const N = Object.keys(ARTEFACTES).filter((id) => !owned(s, id) && obert(s, id)).map((id) => ({ id, w: 1 + lliga(id) }));
   const u = r(); // es gasta igualment, perquè la resta no canviï segons el que es porti
   if (P.length) {
-    const o = al(P);
-    G.push({ k: 'puja', id: o.id, lvl: o.lvl, preu: grapat(s, MERCAT.puja[o.lvl]) });
+    // El que puja és poc comú o millor, i el que porta de nou, sempre rar
+    const o = carta(s, al(P).id, PU.raresa(s, r, 1), r);
+    G.push({ k: 'puja', ...o, preu: grapat(s, MERCAT.puja[o.mes ? 0 : o.lvl] * MERCAT.rar[o.rar]) });
   }
-  if (N.length) G.push({ k: 'nou', id: al(N).id, lvl: 2, preu: grapat(s, MERCAT.nou) });
+  if (N.length) G.push({ k: 'nou', ...carta(s, al(N).id, 2, r), preu: grapat(s, MERCAT.nou) });
   const h = s.hero;
   const malament = h.hp <= h.maxHp * 0.6;
   // A la vora del portal porta una cosa cara, per a qui ha estalviat
@@ -2221,7 +2275,7 @@ function posaAlDia(s, a) {
 // 'monedes', o '' si es pot. `caducat`: només mira si l'oferta encara té sentit
 export function pega(s, o, caducat = false) {
   if (o.venut) return 'venut';
-  if (o.k === 'puja' && !s.slots.some((a) => a.ids[0] === o.id && !fused(a) && a.lvl === o.lvl - 1)) return 'perdut';
+  if (o.k === 'puja' && !s.slots.some((a) => a.ids[0] === o.id && PU.nivell(a) === PU.nivell(o) - 1)) return 'perdut';
   if (o.k === 'nou' && owned(s, o.id)) return 'perdut';
   if (caducat) return '';
   if (o.k === 'nou' && s.slots.length >= SLOTS) return 'lloc';
@@ -2234,21 +2288,16 @@ export function compra(s, o) {
   s.mercat.compres++;
   o.venut = true;
   const q = MERCAT.coses[o.k];
-  if (o.k === 'puja') owned(s, o.id).lvl = o.lvl;
-  else if (o.k === 'nou') {
-    const b = slot([o.id], o.lvl);
-    b.x = s.hero.x;
-    b.y = s.hero.y;
-    s.slots.push(b);
-  } else if (o.k === 'aigua') heal(s, q.cura);
+  if (o.k === 'puja' || o.k === 'nou') puja(s, o);
+  else if (o.k === 'aigua') heal(s, q.cura);
   else if (o.k === 'cor') s.hero.baseHp += q.hp;
   else if (o.k === 'ale') s.revives++;
   stats(s);
-  s.events.push({ t: 'compra', k: o.k, id: o.id, lvl: o.lvl });
+  s.events.push({ t: 'compra', k: o.k, id: o.id, lvl: o.lvl, mes: o.mes, rar: o.rar });
   return true;
 }
 // El que paga per un artefacte. Les fusions no les vol, i l'últim que ataca no el compra
-export const valor = (s, a) => (fused(a) || (isArm(a) && s.slots.filter(isArm).length < 2) ? 0 : grapat(s, MERCAT.venda[a.lvl]));
+export const valor = (s, a) => (fused(a) || (isArm(a) && s.slots.filter(isArm).length < 2) ? 0 : grapat(s, MERCAT.venda[a.lvl] + MERCAT.mes * (a.mes || 0)));
 export function ven(s, a) {
   const n = valor(s, a);
   if (!n || !s.slots.includes(a)) return 0;
@@ -2263,7 +2312,7 @@ export function ven(s, a) {
 // Els enemics forts de la nit: n'arriben n, cada un per un cantó
 // Els enemics forts: un, o més d'un alhora als graus de dalt. `escorta`: són els que arriben amb el cap final
 function forts(s, n, escorta = false) {
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n && s.foes.length < R.max + 60; i++) {
     const [x, y] = edge(s, 26);
     const e = spawn(s, NITS[s.nit].elit, x, y, { force: true });
     if (e) s.events.push({ t: 'elit', id: e.id, type: e.type, n, i, escorta });
@@ -2271,6 +2320,8 @@ function forts(s, n, escorta = false) {
 }
 
 function flock(s, n) {
+  n = Math.min(n, R.max + 30 - s.foes.length); // amb el camp ple no en venen més
+  if (n <= 0) return;
   const h = s.hero;
   const qui = NITS[s.nit].esbart;
   if (FOES[qui].ai === 'pica') {
@@ -2598,7 +2649,7 @@ function esclata(s, m) {
       Object.assign(B, { roent: false, daze: d.roent[1], fred: d.roent[2], st: null, mark: null });
       s.events.push({ t: 'esquerda', x: B.x, y: B.y });
     }
-    hurt(s, B, m.foes * (d.bombes || 1), { by: 'bomba', raw: true });
+    hurt(s, B, B.maxHp * (d.bombes || 0.02), { by: 'bomba', raw: true });
   }
   for (const c of s.coses) if (!c.trencada && vora(c, m.x, m.y).d < m.r * 0.45) trenca(s, c);
   s.events.push({ t: 'esclat', k: 'bomba', by: 'bomba', x: m.x, y: m.y, r: m.r });
@@ -3087,14 +3138,14 @@ function gems(s, dt) {
       const a = s.slots.find((o) => o.ids.includes('tresor'));
       if (a) {
         const e = closest(s, h.x, h.y, 120);
-        const q = RECEPTES.tresor.q;
+        const q = s.q.tresor;
         if (e) shot(s, 'moneda', h.x, h.y - 4, Math.atan2(e.y - h.y, e.x - h.x), 220, q.dmg * Math.sqrt(g.v), { by: 'tresor', pierce: q.pierce });
       }
     }
   }
   if (got || apagades) s.gems = s.gems.filter((g) => !g.gone);
   if (got) {
-    s.xp += got * s.st.xp;
+    s.xp += got * s.st.xp * VIATGE.xp[s.mapa];
     s.events.push({ t: 'cuca', n: got });
     while (s.xp >= s.need) {
       s.xp -= s.need;
@@ -3364,7 +3415,7 @@ export function obrePortal(s) {
 
 // El viatge sencer, en text. El que es refà sol (les taules de veïns) i el que és de la pantalla no hi va.
 const FORMAT = 1;
-const SOLS = new Set(['rnd', 'head', 'next', 'events', 'boss', 'broken', 'view', 'jars', 'coses', 'cofres']);
+const SOLS = new Set(['q', 'rnd', 'head', 'next', 'events', 'boss', 'broken', 'view', 'jars', 'coses', 'cofres']);
 export function desa(s) {
   const o = { format: FORMAT, atzar: s.rnd.on(), cap: s.boss ? s.boss.id : 0, trencades: [...s.broken] };
   for (const k in s) if (!SOLS.has(k)) o[k] = s[k];
@@ -3385,13 +3436,16 @@ export function repren(text, view = [125, 262]) {
       if (o.tro) o.tro.nMapa = Math.min(8, o.tro.oberts || 0);
     }
     const s = { ...o, view, rnd: azar(atzar), broken: new Set(trencades), jars: [], coses: [], cofres: [], events: [], head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160) };
-    for (const [k, v] of Object.entries({ nit: 'cementiri', grau: 0, far: null, webs: [], gasos: [], brases: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions(), tro: novesTroballes(), mes: 0, vencuts: [], portal: null, tresors: 0, punts: 0, copsMapa: 0, encesos: s.lit || 0, guany: 0, net: null, multMax: 1, abans: { t: 0, morts: 0, cofres: 0, punts: 0 } })) {
+    for (const [k, v] of Object.entries({ nit: 'cementiri', grau: 0, cim: 0, llegendes: 0, far: null, webs: [], gasos: [], brases: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions(), tro: novesTroballes(), mes: 0, vencuts: [], portal: null, tresors: 0, punts: 0, copsMapa: 0, encesos: s.lit || 0, guany: 0, net: null, multMax: 1, abans: { t: 0, morts: 0, cofres: 0, punts: 0 } })) {
       if (s[k] === undefined) s[k] = v;
       else if (v && typeof v === 'object' && !Array.isArray(v) && s[k]) s[k] = { ...v, ...s[k] }; // i el que s'hi ha afegit d'ençà que es va desar
     }
     s.grau = clamp(Math.round(s.grau) || 0, 0, MAX_GRAU);
     s.boss = (cap && s.foes.find((e) => e.id === cap)) || null;
     s.hero.snare = s.hero.snare || 0;
+    // Abans de les rareses, cada nivell passat el 3 era un quart més de mal
+    for (const a of s.slots) if (a.mes && !a.m) a.m = Object.fromEntries(a.ids.filter((id) => !defOf(id).tal).map((id) => [id, { dmg: 0.25 * a.mes }]));
+    if (s.mercat.ara) s.mercat.ara.gen = s.mercat.ara.gen && s.mercat.ara.gen.filter((o) => (o.k !== 'puja' && o.k !== 'nou') || o.rar !== undefined);
     stats(s);
     entorn(s, true);
     for (const l of s.lamps) for (const c of s.coses) if (vora(c, l.x, l.y).d < 12) c.trencada = true; // una nit d'abans que hi hagués coses al camp

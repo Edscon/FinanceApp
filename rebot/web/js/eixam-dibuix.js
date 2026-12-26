@@ -2458,7 +2458,11 @@ function motxilla(E) {
       ctx.drawImage(icon(a.ids[0], Math.round(q * 0.7)), x - q * 0.6, y - q * 0.55, q * 0.7, q * 0.7);
       ctx.drawImage(icon(a.ids[1], Math.round(q * 0.7)), x - q * 0.1, y - q * 0.15, q * 0.7, q * 0.7);
     } else ctx.drawImage(icon(a.ids[0], Math.round(q)), x - q / 2, y - q / 2, q, q);
-    if (a.own || a.ids.length > 1) continue;
+    if (a.mes) {
+      retol(ctx, String(a.lvl + a.mes), x, y + m / 2 + 1 * u, 13 * u, PAL.gold); // passat el 3, el número del nivell on és
+      continue;
+    }
+    if (fos) continue;
     for (let k = 0; k < 3; k++) {
       ctx.beginPath();
       ctx.arc(x + (k - 1) * 6.4 * u, y + m / 2 + 1 * u, 2.1 * u, 0, TAU);

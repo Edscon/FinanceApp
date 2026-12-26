@@ -47,7 +47,7 @@ export const ARTEFACTES = {
   rellotge: { name: 'Rellotge aturat', tal: true, tancat: true, desc: 'Cada 24 segons, els enemics del voltant s’aturen un moment.', up: ['Cada 20 segons, i més estona.', 'Cada 16 segons, i encara més estona.'], q: { cd: [24, 20, 16], T: [1.7, 2.1, 2.6], r: [95, 110, 128] } },
 };
 
-// Dos artefactes a nivell III es poden fondre en encendre un fanal. Qualsevol parella val: el nou fa el que feien tots dos,
+// Dos artefactes a nivell 3 es poden fondre en encendre un fanal. Qualsevol parella val: el nou fa el que feien tots dos,
 // un 50 % més fort (JUNTS). Aquestes setze parelles, a més, tenen fusió pròpia: les dotze primeres són les mateixes receptes que al
 // mode de rebots, i les quatre últimes, les dels artefactes que s'obren jugant.
 export const JUNTS = 1.5;
@@ -231,10 +231,10 @@ export const FOES = {
   follet: { sprite: 'follet', pista: 'Els follets encenen les bombes\nper on passen: aparta-te’n', r: 5, hp: 8, spd: 64, mass: 0.5, xp: 1, fly: true, encen: 12 },
   // dues: en dispara una segona tanda al cap d'aquests segons, pels forats de la primera
   espinos_gros: { sprite: 'espinos', fora: 'espinos_fora', pista: 'L’Espinós gros dispara dues tandes:\nla segona, pels forats de la primera', name: 'Espinós gros', scale: 1.5, r: 12, hp: 280, spd: 19, mass: 6, xp: 8, dmg: 2, ai: 'punxes', far: 76, avis: 0.95, cd: 3.8, punxes: [12, 66, 1.25], dues: 0.5, elit: true, llum: 12 },
-  // Cap final de la Farga. bombes: quantes vegades més de mal li fa una bomba que a un enemic qualsevol.
+  // Cap final de la Farga. bombes: la part de la vida que li treu cada bomba que l'enxampa.
   // roent: la part del mal que passa mentre és roent; i, quan una bomba li esclata a tocar, els segons que es queda esquerdat
   // (sense fer res) i els que triga a tornar-se a escalfar, comptats des de l'esclat.
-  forjador: { sprite: 'forjador', name: 'El Forjador', scale: 1.8, r: 23, hp: 2000000, spd: 16, mass: 60, xp: 0, dmg: 2, ai: 'forjador', cap: true, bombes: 2.5, roent: [0.3, 2.6, 5.5] },
+  forjador: { sprite: 'forjador', name: 'El Forjador', scale: 1.8, r: 23, hp: 2000000, spd: 16, mass: 60, xp: 0, dmg: 2, ai: 'forjador', cap: true, bombes: 0.06, roent: [0.3, 2.6, 5.5] },
 
   // ---------- L'últim mapa ----------
   // L'Apagallums (vegeu FAR i eixam-far.js). fosc: el que rep de cada cop quan no li toca la claror de cap fanal
@@ -283,7 +283,7 @@ export const NITS = {
   farga: {
     name: 'La Farga', desc: 'Bombes que s’ho emporten tot, punxes i carbons roents.',
     inici: 'El Forjador ve d’aquí a cinc minuts', final: 'El Forjador ha deixat caure el martell.', ve: 'Sents cops de martell…', el: 'el Forjador', tresor: 'El tresor del Forjador', a: 'cap a la Farga', avis: 'Aquí cada cop treu mig cor més',
-    musica: 'brasa', dur: 1, graus: [1, 2, 2.5, 7], primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
+    musica: 'brasa', dur: 1, graus: [1, 1.75, 2.2, 5.6], primers: 'caliu', esbart: 'follet', elit: 'espinos_gros', cap: 'forjador',
     etapes: [
       { mix: { caliu: 1 } },
       { mix: { caliu: 6, bomba: 1 }, esbart: 1 },
@@ -310,21 +310,23 @@ export const NITS = {
 // dura: segons de rellotge. avisos: quan en queden tants, s'avisa. ve: segons des que s'acaba fins que surt el cap.
 // gent: quanta n'hi ha (vegeu `pressure` a eixam.js): amb quanta s'arriba a cada mapa, la que hi suma el rellotge del principi al final i la que hi suma
 //   cada segon de més. vida: el mateix, de com són de durs (`duresa`). lent: com compten els segons de més mentre el cap encara és viu.
+// xp: per quant val més la llum de les cuques a cada mapa: els nivells costen cada cop més, i així se'n continua pujant de pressa.
 // amb: la part de la gent que hi ha mentre hi és el cap final. cors: els que deixa quan cau. cop: mig cors de més
 //   que treu cada cop a cada mapa.
 // forts: quan surt el primer enemic fort de cada mapa, cada quant surten els altres i, passat el rellotge, com a mínim cada quant.
 // portal: r: on s'hi entra; obre: el que triga a obrir-se; entra: segons que s'hi ha d'estar; passa: el que dura l'entrada; lluny: a quina distància
 //   s'alça, [mínim, el que pot variar]. cura: la part de la vida que falta que es recupera en passar-lo.
-// llum: per quant es multiplica, a cada mapa, el que costa encendre un fanal (LLUM). esmola: el mal de més de cada nivell passat el tercer.
+// llum: per quant es multiplica, a cada mapa, el que costa encendre un fanal (LLUM).
 // punts: els que dona un enemic, un de fort, un cap final i un fanal; al mapa n valen n vegades més. cada: segons de farmejar fins que tot en val
 //   mig cop més (vegeu `mult`). paga: les espurnes que dona cada cosa, per quant es multipliquen a cada mapa i quants punts en valen una; vidres: els de cada cap.
 export const RUTA = ['cementiri', 'panta', 'farga', 'far'];
 export const VIATGE = {
   dura: 300, avisos: [60, 10], ve: 2.4,
   gent: { mapa: [0, 3.5, 5.5, 12.5], rellotge: [6.2, 6.8, 7, 0], segon: 1 / 18 },
-  vida: { mapa: [0, 6.5, 16, 26], rellotge: [4.7, 7, 10, 0], segon: 1 / 13 },
+  vida: { mapa: [0, 8.8, 18.4, 26], rellotge: [6, 9.2, 10.6, 0], segon: 1 / 13 },
+  xp: [1, 1.7, 2.7, 1],
   forts: { primer: [62, 34, 34, 0], cada: 50, min: 14 },
-  amb: 0.35, cors: 3, cop: [0, 0, 1, 2], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1], esmola: 0.25,
+  amb: 0.35, cors: 3, cop: [0, 0, 1, 2], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
   portal: { r: 13, obre: 1.6, entra: 0.7, passa: 1.1, lluny: [74, 20] },
   punts: { mort: 1, fort: 25, cap: 500, fanal: 50, cada: 20 },
   paga: { fanal: 5, cofre: 2.5, cap: 25, mapa: [1, 1.5, 2, 4], canvi: 500, vidres: 5 },
@@ -401,6 +403,8 @@ export const PROESES = {
   cadena: { name: 'En cadena', icon: 'mn_llamp', desc: 'Fes una cadena de {n} reaccions', mena: 'cadena', n: 250, cofre: 'ferro' },
   alquimia: { name: 'Alquímia', icon: 'mn_foc', desc: 'Descobreix les {n} reaccions', mena: 'reaccions', n: 21, vidres: 100 },
   cofres: { name: 'Mans llargues', icon: 'cofre', desc: 'Obre {n} cofres del camp en un viatge', mena: 'cofres', n: 30, cofre: 'ferro' },
+  cim: { name: 'Sense sostre', icon: 'nav_millores', desc: 'Porta un artefacte fins al nivell {n}', mena: 'cim', n: 15, vidres: 25 },
+  llegendes: { name: 'Bona estrella', icon: 'm_sort', desc: 'Queda’t {n} pujades llegendàries en un viatge', mena: 'llegendes', n: 6, cofre: 'ferro' },
   troballes: { name: 'Drapaire', icon: 'bossa', desc: 'Descobreix les {n} troballes', mena: 'troballes', n: 33, vidres: 100 },
   receptari: { name: 'Receptari complet', icon: 'modes', desc: 'Descobreix les {n} fusions pròpies', mena: 'receptes', n: 16, vidres: 120 },
 };
@@ -411,10 +415,11 @@ export const PROESES = {
 // quan: la part del rellotge que ha d'haver corregut. espera: segons després que s'obri el portal. dura: segons que s'hi queda. despres: els que li queden un cop s'hi ha parlat. r: on s'hi ha de parar.
 // lluny: a quina distància apareix, [mínim, el que pot variar].
 // Els preus són en cofres (vegeu `grapat` a eixam-troballes.js): valen el mateix al primer mercader que al segon.
-// puja: el que val pujar un artefacte a cada nivell. nou: el que en val un que no portes, que ja ve a nivell II. venda: el que en paga.
+// puja: el que val pujar un artefacte a cada nivell (al principi, passat el 3), i per quant es multiplica segons la raresa (rar). nou: el que en val un que
+// no portes, que ja ve a nivell 2. venda: el que en paga, i el que hi afegeix cada nivell passat el 3 (mes).
 export const MERCAT = {
   quan: 0.5, espera: 3, dura: 45, despres: 9, r: 26, lluny: [104, 26],
-  puja: [0, 0, 1.1, 1.7], nou: 1.5, venda: [0, 0.4, 0.8, 1.2],
+  puja: [1.4, 0, 1.1, 1.7], rar: [1, 1, 1.5, 2.2], nou: 1.5, venda: [0, 0.4, 0.8, 1.2], mes: 0.2,
   coses: {
     aigua: { name: 'Aigua de la font', icon: 'font', desc: 'Et cura dos cors.', preu: 0.9, cura: 4 },
     cor: { name: 'Cor de repost', icon: 'm_vida', desc: 'Un cor més fins al final del viatge.', preu: 1.9, hp: 2 },
@@ -428,9 +433,9 @@ export const MERCAT = {
 // cop: mig cors de més per cada cop. premi: part de més d'espurnes.
 export const GRAUS = [
   { id: 'normal', name: 'Normal', rule: '', hp: 1, gent: 1, pas: 1, forts: 1, escorta: 0, cap: 1, fanal: 1, cop: 0, premi: 0 },
-  { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 2.1, gent: 1.3, pas: 1.08, forts: 2, escorta: 0, cap: 1.7, fanal: 1, cop: 0, premi: 0.6 },
-  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final arriba amb escorta.', hp: 2.6, gent: 1.35, pas: 1.1, forts: 2, escorta: 2, cap: 1.8, fanal: 1, cop: 1, premi: 1.1 },
-  { id: 'abisme', name: 'Abisme', rule: 'A més, els forts venen de tres en tres i els fanals costen més d’encendre.', hp: 4.5, gent: 1.5, pas: 1.16, forts: 3, escorta: 3, cap: 2.8, fanal: 1.25, cop: 1, premi: 1.6 },
+  { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 1.85, gent: 1.3, pas: 1.08, forts: 2, escorta: 0, cap: 1.5, fanal: 1, cop: 0, premi: 0.6 },
+  { id: 'infern', name: 'Infern', rule: 'A més, cada cop treu mig cor més i el cap final arriba amb escorta.', hp: 2.1, gent: 1.35, pas: 1.1, forts: 2, escorta: 2, cap: 1.7, fanal: 1, cop: 1, premi: 1.1 },
+  { id: 'abisme', name: 'Abisme', rule: 'A més, els forts venen de tres en tres i els fanals costen més d’encendre.', hp: 3.7, gent: 1.5, pas: 1.16, forts: 3, escorta: 3, cap: 2, fanal: 1.25, cop: 1, premi: 1.6 },
 ];
 export const MAX_GRAU = GRAUS.length - 1;
 export const grauDe = (n) => GRAUS[Math.max(0, Math.min(MAX_GRAU, n || 0))];

@@ -396,10 +396,12 @@ export function triaArtefacte(s, list) {
     if (o.id === 'foc') return 1;
     const d = ARTEFACTES[o.id];
     const p = PARELLA[o.id];
-    let v = o.lvl > 1 ? 3 + o.lvl : 2;
-    if (p && mine.has(p.amb)) v += 2.5;
-    if (o.lvl === 1 && d.tal && arms < 2) v -= 1.5;
-    if (o.lvl === 1 && d.mena && !menes.has(d.mena) && menes.size < 4) v += [0, 3.5, 1.2, 0.6][menes.size]; // una mena més, reaccions noves
+    const nou = !mine.has(o.id);
+    let v = nou ? 2 : o.mes ? 4 : 3 + o.lvl;
+    v += [0, 0.8, 2, 4][o.rar || 0];
+    if (p && mine.has(p.amb) && !o.mes) v += 2.5;
+    if (nou && d.tal && arms < 2) v -= 1.5;
+    if (nou && d.mena && !menes.has(d.mena) && menes.size < 4) v += [0, 3.5, 1.2, 0.6][menes.size]; // una mena més, reaccions noves
     if (o.id === 'cor' && s.hero.hp < s.hero.maxHp * 0.5) v += 1.5;
     return v;
   };

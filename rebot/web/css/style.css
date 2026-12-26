@@ -1210,21 +1210,43 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .cos.eixam-tria { gap: calc(var(--u) * 9); }
 .carta.eix { min-height: calc(var(--u) * 92); padding-right: calc(var(--u) * 14); transition-delay: calc(var(--i, 0) * 45ms); }
 .carta.eix .ic { flex: none; display: flex; align-items: center; justify-content: center; min-width: calc(var(--u) * 50); }
-.carta.eix .rar { padding-right: calc(var(--u) * 40); }
 .carta.eix.extra .rar { display: none; }
 .carta .parella { display: flex; align-items: center; gap: calc(var(--u) * 5); }
 .carta .parella .icona { flex: none; }
 .punts-nivell { display: flex; gap: calc(var(--u) * 4); }
 .punts-nivell i { width: calc(var(--u) * 8); height: calc(var(--u) * 8); transform: rotate(45deg); background: #3b3942; box-shadow: 0 0 0 calc(var(--u) * 1.4) #0b0a0d; }
 .punts-nivell i.ple { background: var(--or); }
-.carta.eix > .punts-nivell { position: absolute; top: calc(var(--u) * 17); right: calc(var(--u) * 17); }
+/* La raresa d'una targeta: la cinta, sobre la vora de dalt; i les dues més bones, amb una claror al darrere */
+.carta.eix > .cinta { position: absolute; top: calc(var(--u) * (2 - 10 * var(--t, 1))); right: calc(var(--u) * 15); padding: calc(var(--u) * 1) calc(var(--u) * 10) calc(var(--u) * 2); border-radius: calc(var(--u) * 9); background: var(--c); box-shadow: 0 0 0 calc(var(--u) * 2) #0b0a0d; font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 700; line-height: 1.25; color: #17141c; }
+.carta.eix.rar2, .carta.eix.rar3 { z-index: 0; }
+.carta.eix.rar2::before, .carta.eix.rar3::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--u) * 3); border-radius: calc(var(--u) * 6); box-shadow: 0 0 calc(var(--u) * 26) calc(var(--u) * 4) var(--g); animation: claror 1.3s ease-in-out calc(var(--i, 0) * 60ms + 200ms) infinite alternate backwards; pointer-events: none; }
+.carta.eix.rar2 { --g: rgba(185, 120, 255, 0.5); }
+.carta.eix.rar3 { --g: rgba(255, 178, 40, 0.75); }
+@keyframes claror { from { opacity: 0.35; } to { opacity: 1; } }
+/* I la llegendària brilla un cop en sortir, com un cromo quan li toca el sol */
+.carta.eix.rar3::after { content: ''; position: absolute; inset: calc(var(--u) * 5); background: linear-gradient(112deg, transparent 38%, rgba(255, 240, 200, 0.3) 50%, transparent 62%) no-repeat 160% 0 / 230% 100%; animation: lluentor 0.9s ease-out calc(var(--i, 0) * 60ms + 260ms) backwards; pointer-events: none; }
+@keyframes lluentor { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+.carta.eix.rar3::after { background-position: -60% 0; }
+.calma .carta.eix::before, .calma .carta.eix::after { animation: none; }
+.carta.eix .que { color: var(--c); }
+.carta.eix.rar0 .que { color: var(--apagat); }
+/* Els números: a dalt, què és; a sota, el que era i el que passa a ser. Seguits, tot en una línia */
+.numeros { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 4) calc(var(--u) * 17); margin-top: calc(var(--u) * 6); }
+.numero { font-size: calc(var(--u) * 16 * var(--t, 1)); line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.numero > span { display: flex; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 11.5 * var(--t, 1)); color: #a8a093; }
+.numero > div { display: flex; align-items: baseline; gap: calc(var(--u) * 4); }
+.numero s { text-decoration: none; color: #a8a093; }
+.numero i { font-style: normal; font-size: 0.8em; color: #8f887d; }
+.numero b { font-weight: 700; color: #ffe39a; }
+.numeros.seguit { gap: 0 calc(var(--u) * 13); margin-top: calc(var(--u) * 3); }
+.seguit .numero { display: flex; align-items: baseline; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 14 * var(--t, 1)); }
 
 /* El que ja portes */
 .motxilla-eix, .gresol { display: flex; justify-content: center; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 6); }
 .motxilla-eix .lloc { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: 50%; background: rgba(28, 26, 35, 0.92); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #5a5661; }
 .motxilla-eix .lloc.buit { background: rgba(20, 19, 26, 0.5); box-shadow: inset 0 0 0 calc(var(--u) * 1.4) #34323b; }
 .lloc.fos { box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #d8874a !important; }
-/* Els cops que s'ha esmolat */
+/* El nivell, passat el 3 */
 .lloc .mes { position: absolute; top: calc(var(--u) * -5); right: calc(var(--u) * -4); padding: 0 calc(var(--u) * 4); border-radius: calc(var(--u) * 7); background: #0e0d12; box-shadow: 0 0 0 calc(var(--u) * 1.2) #c9613a; font-size: calc(var(--u) * 11); font-weight: 700; line-height: calc(var(--u) * 14); color: #ffcf8a; }
 .motxilla-eix .lloc.te-mena { background: radial-gradient(closest-side, #1c1a23 calc(100% - var(--u) * 2.2), transparent calc(100% - var(--u) * 1.6)), linear-gradient(135deg, var(--c) 50%, var(--d) 50%); box-shadow: none; }
 .motxilla-eix .lloc.te-mena.fos { box-shadow: 0 0 0 calc(var(--u) * 1.2) #d8874a !important; }
@@ -1250,8 +1272,6 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .cap-mercat .sub { display: flex; align-items: center; gap: calc(var(--u) * 5); }
 .taula-mercat { display: flex; flex-direction: column; gap: calc(var(--u) * 9); }
 .taula-mercat .carta.eix { width: 100%; min-height: calc(var(--u) * 82); padding-right: calc(var(--u) * 12); }
-.taula-mercat .carta.eix .rar { padding-right: 0; }
-.taula-mercat .carta.eix > .punts-nivell { top: calc(var(--u) * 14); right: calc(var(--u) * 16); }
 .taula-mercat .carta .tx { flex: 1; min-width: 0; }
 .taula-mercat .motiu { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: #ff9a8a; }
 .motxilla-eix.venda .lloc { padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer; }
@@ -1281,6 +1301,10 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .eixam-ruleta .que .rar b { font-weight: 700; color: var(--text); }
 .eixam-ruleta .que .nova { display: inline-flex; align-items: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 1) calc(var(--u) * 8); border-radius: calc(var(--u) * 9); background: rgba(140, 214, 255, 0.16); color: #bfe9ff; }
 .eixam-ruleta .que .desc { font-size: calc(var(--u) * 15 * var(--t, 1)); line-height: 1.28; color: #e3ddd2; }
+.eixam-ruleta .numeros { justify-content: center; margin-top: 0; text-align: center; }
+.eixam-ruleta .numero > span, .eixam-ruleta .numero > div { justify-content: center; }
+.eixam-ruleta.unes-quantes .numeros { justify-content: flex-start; gap: 0 calc(var(--u) * 12); }
+.unes-quantes .numero { display: flex; align-items: baseline; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 14 * var(--t, 1)); }
 .eixam-ruleta .que .desc b { font-weight: 700; color: #ffe39a; }
 .unes-quantes .que { position: absolute; right: calc(var(--u) * -4); gap: calc(var(--u) * 1); text-align: left; animation-delay: 0.3s; }
 .unes-quantes .que .nom { font-size: calc(var(--u) * 21); }

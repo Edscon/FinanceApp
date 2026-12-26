@@ -10,7 +10,8 @@ import * as VI from './eixam-viatge.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as PANELL from './eixam-panells.js';
 import { ruleta, CARTES, FI } from './eixam-ruleta.js';
-import { TROBALLES, TROB_IDS, iconaDe, raresaDe, una, xifra, preu } from './eixam-troballes.js';
+import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, una, xifra, preu } from './eixam-troballes.js';
+import * as PU from './eixam-pujades.js';
 import * as FX from './fx.js';
 import * as UI from './ui.js';
 import * as A from './audio.js';
@@ -177,7 +178,7 @@ function acaba(won, quit = false) {
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     grau: s.grau, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), guany: s.guany, kills: s.kills, lit: s.encesos, elits: s.elits, hero: s.hero.type, level: s.level,
-    foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, net: s.net, mult: s.multMax, far: s.far,
+    foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
   });
   o.store();
   const surt = (again) => {
@@ -224,7 +225,7 @@ export function pausa() {
     relics: E.s.slots.flatMap((a) => a.ids),
     relicsName: E.s.tro.total ? 'Artefactes i troballes' : 'Artefactes',
     trob: E.s.tro.ordre.map((k) => [iconaDe(k), E.s.tro.n[k]]),
-    onRelics: () => PANELL.llista({ slots: E.s.slots, tro: E.s.tro, onClose: () => { E.pausat = false; pausa(); } }),
+    onRelics: () => PANELL.llista({ s: E.s, onClose: () => { E.pausat = false; pausa(); } }),
     llibre: [PROESA.descobertes(E.save) + PROESA.vistes(E.save) + PROESA.trobades(E.save), Object.keys(RECEPTES).length + Object.keys(REACCIONS).length + TROB_IDS.length],
     onLlibre: () => PANELL.receptari({ save: E.save, onMarca: () => { E.s.crida = E.save.crida; E.o.store(); }, onClose: () => { E.pausat = false; pausa(); } }),
     onOpts: E.o.onOpts,
@@ -1034,25 +1035,23 @@ function reaccio(ev) {
   }
 }
 
-const ROMA = ['', 'I', 'II', 'III'];
-const nomArt = (id) => tr((ARTEFACTES[id] || RECEPTES[id]).name);
-const nomDe = (o) => (o.k === 'tro' ? tr(TROBALLES[o.id].name) : o.mes ? `${nomArt(o.id)} +${o.mes}` : `${nomArt(o.id)} ${ROMA[o.lvl]}`);
+// El nom d'un artefacte que es porta; si és un de fos de dos en dos, els de tots dos
+function nomArt(id) {
+  const a = E.s.slots.find((o) => o.ids[0] === id);
+  return (a ? X.nameOf(a) : [(ARTEFACTES[id] || RECEPTES[id]).name]).map(tr).join(' + ');
+}
+const nomDe = (o) => (o.k === 'tro' ? tr(TROBALLES[o.id].name) : T('{x} nv. {n}', { x: nomArt(o.id), n: PU.nivell(o) }));
 const pujats = (got) => put(got.map(nomDe).join(' · '));
 const dibuixDe = (o) => (o.k === 'tro' ? iconaDe(o.id) : o.id);
 
 // ---------- Els cofres ----------
 
-const MARC_RAR = ['ferro', 'esmalt', 'ametista', 'or']; // el marc de les troballes, segons la raresa
-const MARC_NIV = ['ferro', 'ferro', 'esmalt', 'or']; // i el dels artefactes, segons el nivell
-const cartaTro = (id) => ({ icon: iconaDe(id), marc: MARC_RAR[TROBALLES[id].rar], color: raresaDe(id).color });
-const cartaArt = (id, lvl) => {
-  const { mena } = ARTEFACTES[id] || RECEPTES[id];
-  return { icon: id, marc: MARC_NIV[lvl], color: mena ? MENES[mena].color : '#cfc8b8' };
-};
-// Una tira de la ruleta: les cartes que passen i, al seu lloc, el que ha tocat. L: els artefactes que podien pujar, [id, nivell]
-function tira(o, L) {
+const cartaTro = (id) => ({ icon: iconaDe(id), marc: PANELL.MARC_RAR[TROBALLES[id].rar], color: raresaDe(id).color });
+const cartaArt = (id, rar) => ({ icon: id, marc: PANELL.MARC_RAR[rar], color: RARESES[rar].color });
+// Una tira de la ruleta: les cartes que passen i, al seu lloc, el que ha tocat. L: els artefactes que podien pujar. min: la raresa que tenen com a mínim
+function tira(o, L, min) {
   const { s, save } = E;
-  const passen = o.k === 'tro' ? () => cartaTro(una(s, RND)) : () => cartaArt(...(L.length ? L[Math.floor(RND() * L.length)] : [o.id, o.lvl]));
+  const passen = o.k === 'tro' ? () => cartaTro(una(s, RND)) : () => cartaArt(L.length ? L[Math.floor(RND() * L.length)] : o.id, PU.raresa(s, RND, min));
   const cartes = Array.from({ length: CARTES }, passen);
   let premi;
   if (o.k === 'tro') {
@@ -1060,22 +1059,19 @@ function tira(o, L) {
     const nova = PROESA.trobada(save, o.id);
     if (nova) E.desar = true;
     premi = { ...cartaTro(o.id), rar: d.rar, nom: d.name, sota: raresaDe(o.id).name, desc: d.desc, n: o.n, abans: o.n > 1 ? num(xifra(o.id, o.n - 1)) : null, ara: num(xifra(o.id, o.n)), vidres: nova ? PROESA.PREMI_TROBALLA : 0 };
-  } else if (o.mes) {
-    // Un que ja era a dalt de tot: s'ha esmolat
-    premi = { ...cartaArt(o.id, o.lvl), rar: 2, nom: put(nomDe(o)), sota: PANELL.esmolat(o.mes), desc: 'Fa un {x} % més de mal.', n: 1, abans: o.mes > 1 ? PANELL.tall(o.mes - 1) : null, ara: PANELL.tall(o.mes) };
-  } else premi = { ...cartaArt(o.id, o.lvl), rar: o.lvl > 2 ? 2 : 1, nom: put(nomDe(o)), sota: T('Puja a nivell {n}', { n: ROMA[o.lvl] }), desc: PANELL.descDe(o.id, o.lvl), n: 1 };
+  } else premi = { ...cartaArt(o.id, o.rar), rar: o.rar, nom: put(nomArt(o.id)), sota: put(`${tr(RARESES[o.rar].name)} · ${PANELL.nivellEl(o)}`), cos: PANELL.filesEl(o.canvis), n: 1 };
   cartes[FI] = premi;
   return { cartes, premi };
 }
-// Ensenya el que ha sortit d'un cofre, que ja està donat. fusta: és un dels del camp. titol: el que hi va a sobre, si no és un cofre qualsevol.
-// Qui juga sol (E.auto) només en veu l'avís.
-export function ensenya(got, L, fusta, titol = '') {
+// Ensenya el que ha sortit d'un cofre, que ja està donat. fusta: és un dels del camp. titol: el que hi va a sobre, si no és un cofre qualsevol. min: la raresa
+// que tenen com a mínim les pujades. Qui juga sol (E.auto) només en veu l'avís.
+export function ensenya(got, L, fusta, titol = '', min = 1) {
   const { s } = E;
   if (E.auto) {
     for (const o of got) if (o.k !== 'tro') E.pops[o.id] = 1;
     return avisa({ text: titol || 'Cofre', sub: pujats(got), icones: got.map(dibuixDe), color: PAL.gold, dur: 1.2 });
   }
-  const tires = got.map((o) => tira(o, L));
+  const tires = got.map((o) => tira(o, L, min));
   E.girs++;
   E.tecles.clear();
   ruleta({
@@ -1093,8 +1089,11 @@ export function ensenya(got, L, fusta, titol = '') {
     },
   });
 }
-// Els artefactes que ara mateix podrien pujar, amb el nivell que tindrien. tots: també els que ja són a dalt de tot, que s'esmolen
-const pujables = (s, tots = false) => s.slots.filter((a) => tots || !X.isMax(a)).map((a) => [a.ids[0], Math.min(3, a.lvl + 1)]);
+// Els artefactes que ara mateix pot pujar un cofre: primer, els que encara han de canviar de forma
+function pujables(s) {
+  const L = s.slots.filter((a) => !X.isMax(a));
+  return (L.length ? L : s.slots).map((a) => a.ids[0]);
+}
 // Fon la primera parella que es pugui (qui juga sol)
 function fonSol(s) {
   const L = X.fusions(s);
@@ -1115,12 +1114,12 @@ function panells() {
   }
   if (s.tresors > 0) {
     // El tresor d'un cap final: la ruleta de tres tires i, si n'hi ha per fondre, el fornal
-    const L = pujables(s, true);
+    const L = pujables(s);
     const got = X.obreTresor(s);
     E.premi = { icones: got.map(dibuixDe), text: pujats(got) };
     if (E.auto && s.fondre) fonSol(s);
     guarda();
-    return void ensenya(got, L, false, NITS[s.nit].tresor);
+    return void ensenya(got, L, false, NITS[s.nit].tresor, 2);
   }
   if (s.forge) {
     const L0 = pujables(s);
@@ -1143,7 +1142,7 @@ function panells() {
     E.joy = null;
     E.tecles.clear();
     PANELL.fornal({
-      slots: s.slots, premi: E.premi, parelles: X.fusions(s),
+      s, premi: E.premi, parelles: X.fusions(s),
       onFuse: (f) => {
         X.fuse(s, f);
         surt();
@@ -1172,9 +1171,8 @@ function panells() {
     if (E.auto) return pren(E.auto(s, L));
     E.joy = null;
     E.tecles.clear();
-    A.play('pick');
     const obre = (ofertes, rapid) => PANELL.tria({
-      slots: s.slots, level: s.level - s.pending + 1, ofertes, queden: s.pending - 1, onPick: pren, rapid,
+      s, level: s.level - s.pending + 1, ofertes, queden: s.pending - 1, onPick: pren, rapid,
       or: s.gold, preu: X.preuCanvi(s), save: E.save,
       onCanvi: X.hiHaAltres(s, ofertes) ? () => {
         const n = X.canvia(s, ofertes);
@@ -1254,7 +1252,7 @@ function primeres() {
   if (l && s.lit < 1) return 'Lluita dins del cercle:\ncada enemic vençut encén una mica el fanal';
   if (!s.mapa && s.level > 1 && s.tm > 24 && s.tm < 33) return 'Dalt hi ha el rellotge: quan arriba a zero\nve el cap final. Puja tan de pressa com puguis';
   if (s.lit === 1 && s.t - s.stageT < 9 && s.t - s.stageT > 3) return 'Tria cap a quin fanal vas:\ncadascun dona un premi diferent';
-  if (!l && s.lit > 0 && X.fusions(s).length) return 'Tens dos artefactes a nivell III:\nencén un fanal per fondre’ls';
+  if (!l && s.lit > 0 && X.fusions(s).length) return 'Tens dos artefactes a nivell 3:\nencén un fanal per fondre’ls';
   return '';
 }
 
