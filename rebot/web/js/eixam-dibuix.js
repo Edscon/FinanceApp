@@ -2,7 +2,7 @@
 //
 // Per capes: terra i llum · avisos de perill · ombres · personatges i artefactes, de darrere cap endavant · el que vola ·
 // efectes · marcador. La càmera segueix l'heroi. Totes les mides són en unitats del camp, tret del marcador.
-import { PAL, INK, sprite, drawSprite, peca, postura, llumDe, withAlpha } from './art.js';
+import { PAL, INK, sprite, drawSprite, peca, postura, passa, llumDe, withAlpha } from './art.js';
 import { halo, noise1 } from './ink.js';
 import { imatge, caixa } from './imatges.js';
 import { icon } from './icons.js';
@@ -318,12 +318,12 @@ function llum(E) {
   if (s.mercat.ara) lamp(s.mercat.ara.x, s.mercat.ara.y - 8, 74 + noise1(time * 3.1, 5) * 3, '#ffc27a', 0.75 * clamp(s.mercat.ara.t, 0, 1));
   // Els trets que fan llum: la metxa, l'armadura plantada, la carta que vola i el Fanaler a la llum d'un fanal
   let cremen = 0;
-  for (const e of s.foes) if (e.crema > 0 && !e.dead && Math.abs(e.x - cam.x) < E.w + 30 && Math.abs(e.y - cam.y) < E.h + 40 && cremen++ < [26, 12, 6][Q.menys]) lamp(e.x, e.y - 6, 27, '#62eaff', 0.4);
-  for (const f of s.tret.focs) lamp(f.x, f.y, 34, '#8fe9ff', 0.55);
-  if (h.type === 'cremallot' && s.tret.metxa >= TRETS.cremallot.q.llarg) lamp(h.x, h.y - 10, 44, '#62eaff', 0.32); // amb la metxa a punt, el seu ble fa més claror
+  for (const e of s.foes) if (e.crema > 0 && !e.dead && Math.abs(e.x - cam.x) < E.w + 30 && Math.abs(e.y - cam.y) < E.h + 40 && cremen++ < [26, 12, 6][Q.menys]) lamp(e.x, e.y - 6, 27, '#ff9a4a', 0.4);
+  for (const f of s.tret.focs) lamp(f.x, f.y, 34, '#ffb35a', 0.55);
+  if (h.type === 'cremallot' && s.tret.metxa >= TRETS.cremallot.q.llarg) lamp(h.x, h.y - 10, 44, '#ff8a3a', 0.4); // amb la metxa a punt, el seu ble fa més claror
   if (s.tret.arm) lamp(s.tret.arm.x, s.tret.arm.y - 12, 50, '#ffa63c', 0.55);
   if (s.tret.llum) lamp(h.x, h.y - 8, 64, '#ffcf8a', 0.42);
-  for (const p of s.shots) if (p.k === 'carta' || p.k === 'rafega') lamp(p.x, p.y, 32, p.k === 'carta' ? '#8fdcff' : '#c79bff', 0.5);
+  for (const p of s.shots) if (p.k === 'carta' || p.k === 'rafega') lamp(p.x, p.y, 32, p.k === 'carta' ? '#ff7a62' : '#c79bff', 0.5);
   for (const z of E.fx.rings) if (z.light) lamp(z.x, z.y, z.r1 * 1.5, z.color, 0.7 * (1 - z.life / z.max));
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'multiply';
@@ -640,11 +640,11 @@ function teles(E) {
 }
 
 // Una flama petita del foc de terra
-export function flama(E, x, y, h, seed, blava = false) {
+export function flama(E, x, y, h, seed) {
   const t = ACC.calm ? 0 : E.time;
   const n = 1 + (((Math.floor(t * 8 + seed * 1.7) % 3) + 3) % 3); // seed pot ser negatiu
   const k = Math.sin(t * 9 + seed * 2.1);
-  drawSprite(E.v.ctx, `${blava ? 'focblau' : 'foc'}${n}`, x, y, { res: E.res, scale: h / 10, sx: 1 - 0.06 * k, sy: 1 + 0.12 * k, lean: 0.1 * Math.sin(t * 5 + seed), flip: seed % 2 !== 0 });
+  drawSprite(E.v.ctx, `foc${n}`, x, y, { res: E.res, scale: h / 10, sx: 1 - 0.06 * k, sy: 1 + 0.12 * k, lean: 0.1 * Math.sin(t * 5 + seed), flip: seed % 2 !== 0 });
 }
 
 function bassals(E) {
@@ -1174,17 +1174,19 @@ function heroi(E, damunt = 1) {
   const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t); // amb la ulti en marxa, o mentre sona la campaneta que porta
   const ferit = h.inv > R.inv - 0.3 && !segur;
   const vol = s.tret.vol; // l'Arna, disparada
-  const p = ferit ? postura(nom, '_f') : s.whip ? postura(nom, '_a') : nom;
+  const pas = time * 11;
+  const p = ferit ? postura(nom, '_f') : s.whip ? postura(nom, '_a') : h.walk && !vol ? passa(nom, pas) : nom;
   let y = h.y;
   let sx = 1;
   let sy = 1;
   let lean = 0;
   if (h.walk && !ACC.calm) {
-    const b = Math.abs(Math.sin(time * 11));
-    y -= b * 2.1;
-    sy = 1 + (b - 0.5) * 0.06;
-    sx = 1 - (b - 0.5) * 0.05;
-    lean = Math.sin(time * 11) * 0.04 + h.face * 0.05;
+    // Amb els peus junts és quan és més amunt; amb les cames obertes, quan toca a terra
+    const b = Math.abs(Math.sin(pas));
+    y -= b * 1.7;
+    sy = 1 + (b - 0.5) * 0.045;
+    sx = 1 - (b - 0.5) * 0.035;
+    lean = Math.sin(pas) * 0.03 + h.face * 0.045;
   } else sy = 1 + Math.sin(time * 2.6) * 0.012;
   if (s.phase === 'mort') {
     const k = Math.min(1, E.fiT / 0.6);
@@ -1199,7 +1201,7 @@ function heroi(E, damunt = 1) {
     sy = 1.05;
   }
   // Mentre no li poden tornar a fer mal, fa pampallugues (disparada, no: es veu sencera)
-  const alpha = damunt * (h.inv > 0 && !ferit && !vol && !segur && !ACC.calm ? 0.62 + 0.38 * Math.sin(time * 34) : 1);
+  const alpha = damunt * (h.inv > 0 && !ferit && !vol && !segur && !ACC.calm ? 0.8 + 0.2 * Math.sin(time * 30) : 1);
   drawSprite(ctx, p, h.x, y, { res: E.res, scale: esc, flip: h.face < 0, sx, sy, lean, alpha, tint: ferit ? '#ff4a3a' : vol ? '#e6c8ff' : null, tintA: ferit ? 0.45 : vol ? 0.3 : 0 });
 }
 
@@ -1242,17 +1244,17 @@ function armadura(E, a) {
   const neix = Math.min(1, a.fa / 0.16);
   const alpha = a.t < 1 && !ACC.calm ? 0.55 + 0.45 * Math.sin(E.time * 26) : 1;
   const lean = a.fa < 0.45 && !ACC.calm ? Math.sin(a.fa * 42) * 0.08 * (1 - a.fa / 0.45) : 0;
-  drawSprite(E.v.ctx, 'armadura', a.x, a.y, { res: E.res, scale: ESC * 1.06, sx: 1.14 - 0.14 * neix, sy: 0.84 + 0.16 * neix, alpha, lean });
+  drawSprite(E.v.ctx, 'escuder_arm', a.x, a.y, { res: E.res, scale: HEROI, sx: 1.14 - 0.14 * neix, sy: 0.84 + 0.16 * neix, alpha, lean });
 }
 
-// La Metxa del Cremallot: qui crema porta la seva flama blava al damunt, més petita com més a punt d'apagar-se
+// La Metxa del Cremallot: qui crema porta una flama al damunt, més petita com més a punt d'apagar-se
 function crema(E, e) {
   const d = FOES[e.type];
   const k = clamp(e.crema / 0.5, 0.35, 1);
   const alt = (e.boss ? 15 : d.elit ? 11.5 : 8.5 * (1 - 0.4 * E.multitud)) * k;
   // al cap: el cos es continua veient
   const y = e.y - e.r * (d.scale || 1) * 2.75 - (d.fly ? 9 : 0);
-  flama(E, e.x + (e.face < 0 ? 1.5 : -1.5), y, alt, e.id, true);
+  flama(E, e.x + (e.face < 0 ? 1.5 : -1.5), y, alt, e.id);
 }
 
 const COLOR = { rusc: '#ffcf4a', oliba: '#f4e6c8', encenser: '#cdbfe6', carambell: '#a9e4ff', orbes: '#62eaff', espurna: '#62eaff', baldufa: '#ff7a5a', polvora: '#ffb35a', tro: '#7ddcff', martell: '#cfd8e6', escut: '#a9c0d6', tall: '#eaf4ff', oli: '#ffb35a', fona: '#d8c4a0', cometa: '#7ab8ff', ganivet: '#ff6a5a', fantasma: '#bff0ff' };
@@ -2423,8 +2425,8 @@ function escena(E) {
     lluir(ctx, ve.x - m * 1.5, ve.y - 9, 8 + noise1(time * 6, 9) * 1.5, '#ffb35a', 0.7);
   }
   if (arm) lluir(ctx, arm.x, arm.y - 25, 12 + noise1(time * 6, 3) * 1.5, '#ffa63c', 0.6);
-  for (const f of s.tret.focs) lluir(ctx, f.x, f.y - 6, 9, '#bff3ff', 0.85);
-  if (s.hero.type === 'cremallot' && s.tret.metxa >= TRETS.cremallot.q.llarg) lluir(ctx, s.hero.x, s.hero.y - 22, 10 + noise1(time * 8, 7) * 2, '#8fe9ff', 0.6);
+  for (const f of s.tret.focs) lluir(ctx, f.x, f.y - 6, 9, '#ffe0a8', 0.85);
+  if (s.hero.type === 'cremallot' && s.tret.metxa >= TRETS.cremallot.q.llarg) lluir(ctx, s.hero.x, s.hero.y - 22, 10 + noise1(time * 8, 7) * 2, '#ffb35a', 0.6);
   MCD.llums(E, dins);
   VLD.llums(E);
   GDD.llums(E);

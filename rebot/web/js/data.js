@@ -4,7 +4,7 @@
 // cost: espurnes per desbloquejar-lo.
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.066';
+export const VERSION = '0.067';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -47,7 +47,7 @@ export const HEROES = {
       { name: 'Vol net', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
     ],
   },
-  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 6, atk: 9, speed: 0.9, quake: 0.4, quakeR: 32, cost: 250, trail: '#d8d2c6', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.2, bonk: 1.5 } }, desc: 'Lent i pesant. Empeny fort i estampar fa més mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.',
+  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 6, atk: 9, speed: 0.9, quake: 0.4, quakeR: 32, cost: 250, trail: '#c4e8bc', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.2, bonk: 1.5 } }, desc: 'Lent i pesant. Empeny fort i estampar fa més mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.',
     ranks: [
       { desc: 'El terratrèmol fa el 45 % de l’atac i arriba més lluny.', now: 'El terratrèmol fa el 45 % de l’atac.', quake: 0.45, quakeR: 34 },
       { desc: 'El terratrèmol fa el 50 % i arriba més lluny.', now: 'El terratrèmol fa el 50 % de l’atac.', quake: 0.5, quakeR: 36 },
@@ -61,7 +61,7 @@ export const HEROES = {
     ],
   },
   // blast: part de l'atac que fa cada flama en esclatar (com més rebots, més fort). blastR: fins on arriba.
-  cremallot: { name: 'Cremallot', sprite: 'cremallot', ball: 'cremallot_bola', r: 5.6, hp: 4, atk: 10, speed: 1.05, blast: 0.9, blastR: 30, cost: 350, trail: '#9fe8ff', skill: 'metxa', skillName: 'Metxa', tap: 'Toca per deixar una flama', desc: 'Fràgil. Com més rebots, més fort esclaten les flames.', skillDesc: 'Toca en ple vol per deixar una flama que esclata quan t’atures.',
+  cremallot: { name: 'Cremallot', sprite: 'cremallot', ball: 'cremallot_bola', r: 5.6, hp: 4, atk: 10, speed: 1.05, blast: 0.9, blastR: 30, cost: 350, trail: '#ffb066', skill: 'metxa', skillName: 'Metxa', tap: 'Toca per deixar una flama', desc: 'Fràgil. Com més rebots, més fort esclaten les flames.', skillDesc: 'Toca en ple vol per deixar una flama que esclata quan t’atures.',
     ranks: [
       { desc: 'La flama esclata amb el 100 % de l’atac i arriba més lluny.', now: 'La flama fa el 100 % de l’atac.', blast: 1, blastR: 33 },
       { desc: 'Dues flames per llançament.', now: 'Dues flames per llançament, amb el 100 % de l’atac.', blast: 1, blastR: 33, uses: 2 },
@@ -75,7 +75,7 @@ export const HEROES = {
     ],
   },
   // pullR: fins on arriba l'estrebada. pull: part del camí que fa un enemic lleuger cap a l'heroi. yank: part de l'atac que fa l'estrebada.
-  pescallunes: { name: 'Pescallunes', sprite: 'pescallunes', ball: 'pescallunes_bola', r: 6, hp: 4, atk: 9, speed: 1, pullR: 56, pull: 0.75, cost: 450, trail: '#c9d2ff', skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', desc: 'Fràgil. Aplega els enemics perquè xoquin entre ells.', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.',
+  pescallunes: { name: 'Pescallunes', sprite: 'pescallunes', ball: 'pescallunes_bola', r: 6, hp: 4, atk: 9, speed: 1, pullR: 56, pull: 0.75, cost: 450, trail: '#ffeeb8', skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', desc: 'Fràgil. Aplega els enemics perquè xoquin entre ells.', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.',
     ranks: [
       { desc: 'L’estrebada arriba més lluny i fa el 30 % de l’atac.', now: 'L’estrebada fa el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3 },
       { desc: 'Dues estrebades per llançament.', now: 'Dues estrebades per llançament, amb el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3, uses: 2 },
@@ -105,7 +105,7 @@ export const HEROES = {
     ],
   },
   // letter: part de l'atac que fa la carta a cada enemic que toca, a l'anada i a la tornada (com més rebots, més fort)
-  carter: { name: 'Carter', sprite: 'carter', ball: 'carter_bola', r: 6, hp: 6, atk: 8, speed: 1, letter: 0.5, cost: 650, trail: '#8fb4e8', skill: 'carta', skillName: 'Carta', tap: 'Toca on vulguis enviar la carta', desc: 'Pica de lluny: la carta va i torna.', skillDesc: 'Toca en ple vol i envia una carta cap on toques. Quan t’atures, torna cap a tu i pica tot el que troba.',
+  carter: { name: 'Carter', sprite: 'carter', ball: 'carter_bola', r: 6, hp: 6, atk: 8, speed: 1, letter: 0.5, cost: 650, trail: '#ff9a86', skill: 'carta', skillName: 'Carta', tap: 'Toca on vulguis enviar la carta', desc: 'Pica de lluny: la carta va i torna.', skillDesc: 'Toca en ple vol i envia una carta cap on toques. Quan t’atures, torna cap a tu i pica tot el que troba.',
     ranks: [
       { desc: 'La carta fa el 60 % de l’atac.', now: 'La carta fa el 60 % de l’atac.', letter: 0.6 },
       { desc: 'En tornar, la carta atordeix un torn.', now: 'La carta fa el 60 % de l’atac i, en tornar, atordeix un torn.', letter: 0.6, stun: 1 },
@@ -262,7 +262,7 @@ export const PROPS = {
   // Contrapès del Gran Rellotge: l'heroi l'abaixa en tocar-lo
   pes: { sprite: 'pes', down: 'pes_avall', r: 7, solid: true, weight: true },
   // L'armadura que l'Escuder deixa plantada (vegeu `plant` a sim.js)
-  armadura: { sprite: 'armadura', r: 6.3, solid: true, suit: true },
+  armadura: { sprite: 'escuder_arm', r: 6.3, solid: true, suit: true },
   // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i espurnes
   esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
   // Carbassa: l'heroi la pica i surt rodolant contra qui trobi (vegeu `rollers` a sim.js). roll: què pesa; wear: xocs que aguanta

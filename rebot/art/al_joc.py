@@ -38,13 +38,14 @@ CAPS = dict(
     espantall=1.42, espantall_caigut=1.42, espantall2=1.42, espantall2_caigut=1.42, espantall_fals=1.42,
     troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3,
     carceller=1.3, carceller_pres=1.3, carceller2=1.3, carceller2_pres=1.3)
-HEROIS = dict(fanaler=.95, guilla=1.02, arna=.93, roc=1, cremallot=.93, pescallunes=1.02, escuder=1, escuder_sol=.8, carter=1.14)
-# Les postures (art/maquetes/postures.py) van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop
+HEROIS = dict(fanaler=.93, guilla=.95, arna=.92, roc=.9, cremallot=1, pescallunes=1.02, escuder=.95, escuder_sol=.82, carter=1)
+# Les postures van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop; i els herois, «_c» i «_d», una passa i l'altra.
+# Les dels herois són al fitxer de cada un (art/maquetes/fig_heroi_*.py); les altres, a postures.py
 AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
     bomba caliu follet braser mirall mirall_ferit prisma reflex diapaso corda engranatge sorra pendol porquet mandragora titella cavaller cavaller_ferit napet cera grillo menairo sembrador goja
     campana campana2 flor flor2 forjador forjador2 cucut_rei cucut_rei2 rellotger rellotger2 mirallera mirallera2
     apagallums apagallums_clar apagallums2 apagallums2_clar espantall espantall2 troll troll2 carceller carceller2'''.split()
-POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e for h, e in HEROIS.items() for s in ('_a', '_f')}
+POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e for h, e in HEROIS.items() for s in ('_a', '_f', '_c', '_d')} | {'escuder_arm': HEROIS['escuder']}  # i l'armadura de l'Escuder, plantada sense ell
 BOLES = {f'{h}_bola': .82 for h in HEROIS} | {'escuder_sol_bola': .62, 'carbassa_bola': .76}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
 OBJECTES = dict(
     roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68, roca_hort=.7, roca_pont=.7, roca_preso=.7,
@@ -125,8 +126,8 @@ SOLS = {'sala_*': 78, 'inici_fons': 80, 'inici_cripta': 80, 'inici_torre': 80, '
 # lloc ho decideix web/js/carregues.js; una prova mira que cap mapa de L'Eixam no necessiti el full d'un altre.
 FULLS = [
     ('inici', 'inici_fanal fanal_ences cofre_fusta rata calavera'),
-    # Cada heroi, tocant i rebent: només cal el del que s'ha triat
-    *[(f'heroi_{h}', f'{h}_a {h}_f {h}_sol_?') for h in HEROIS if h != 'escuder_sol'],
+    # Cada heroi, atacant, rebent i caminant: només cal el del que s'ha triat
+    *[(f'heroi_{h}', f'{h}_a {h}_f {h}_c {h}_d {h}_sol_? {h}_arm') for h in HEROIS if h != 'escuder_sol'],
     # El que surt en més d'un mapa de L'Eixam (els llots, els crida la Flor); els rebots també en fan servir la major part
     ('comu', '''armadura fanal gerra foguera cofre_* lloc_* mercader
         garsa garsa_a oliba oliba_a monjo monjo_a llot llot_a bomba bomba_a orbe carta foc? focblau? toll_cera teranyina terra_manta roca roca_panta bota
@@ -163,6 +164,22 @@ RETALL = {'inici_fons': (None, 62)}  # fins a quantes unitats per sota dels peus
 FON = {'far_terra': (188, 250)}  # entre aquestes unitats per sota del centre, el dibuix es va fent transparent: el mur de la torre es perd avall
 
 
+def esvaeix(im, m):
+    """Les clarors que arriben a la vora del full es fonen abans d'arribar-hi, que si no es veu el tall. La tinta (opaca) no es toca."""
+    import numpy as np
+    a = np.asarray(im.getchannel('A')).astype(np.float32)
+    if max(a[0].max(), a[-1].max(), a[:, 0].max(), a[:, -1].max()) < 3:
+        return im
+    h, w = a.shape
+    y, x = np.minimum(np.arange(h), np.arange(h)[::-1]), np.minimum(np.arange(w), np.arange(w)[::-1])
+    t = np.clip(np.minimum(y[:, None], x[None, :]) / (7 * m['k']), 0, 1)
+    t = t * t * (3 - 2 * t)
+    q = np.clip((a - 150) / 60, 0, 1)
+    p = np.asarray(im).copy()
+    p[..., 3] = (a * (t + (1 - t) * q)).round()
+    return Image.fromarray(p)
+
+
 def passa(carpeta, nom, K, e):
     f = os.path.join(SORTIDA, carpeta, nom)
     im = Image.open(f + '.png').convert('RGBA')
@@ -170,6 +187,8 @@ def passa(carpeta, nom, K, e):
     k = m['k']
     if nom in RETALL:
         im = im.crop((0, 0, im.width, min(im.height, round((m['oy'] + RETALL[nom][1]) * k))))
+    if nom.split('_')[0] in HEROIS:
+        im = esvaeix(im, m)
     b = im.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     x0, y0, x1, y1 = max(0, b[0] - 2), max(0, b[1] - 2), min(im.width, b[2] + 2), min(im.height, b[3] + 2)
     z = K * e / k

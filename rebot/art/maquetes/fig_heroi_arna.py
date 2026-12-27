@@ -1,63 +1,72 @@
-# L'Arna: guardava l'armari d'una reina morta. Se'n va menjar tots els vestits menys un, el que porta posat.
-from peces import *
-from mira import Figura, hexa, st
+# L'Arna: una bruixa que s'embolcalla amb les seves pròpies ales, i les ales, tancades, fan una calavera. Porta la crisàlide on dorm la germana que encara no ha nascut.
+import sys
+from heroi import *
+from maq import Malla
+ALA, ALA2, VORA, OSS, OSS2, NEG, PEL, PEL2, CAR, CAR2, OCR, LL, LL2, BRANC = '#6c4a8e', '#38235a', '#b48ad0', '#e9dcc0', '#b39a80', '#120a1c', '#ead9bd', '#a98a6c', '#3b2850', '#241735', '#e0a24a', '#c07cff', '#f8ecff', '#6d5340'
 
-ALA, ALA2, ALA3, REV, VEST, VEST2, OSS, OSS2, PEL, PEL2, NEG, OR, LL, LL2, BRANC = '#6f5a94', '#453761', '#a58cc4', '#2a2040', '#4c3557', '#33243f', '#efe6d2', '#b3a38e', '#dfd2b8', '#a8957c', '#100b16', '#c39a55', '#c07cff', '#f6e8ff', '#6d5340'
-
-def fes(v=0):
-    g = Figura(gir=-24, cap=8, U=56, y0=48.5); drap = lambda c1, c2, s, k=0.42: lambda V, N: hexa(c1) + (hexa(c2) - hexa(c1)) * st(0.05, 0.4, soroll3(V * k, s))[:, None]
-    # el vestit de la reina, rosegat de baix
-    cos = U(con((0, 3, 0), (0, 14, 0), 4.4, 2.6), ovoide((0, 17.4, 0), (3.6, 3.8, 2.9)), k=1.2); G = vestit(cos, 14.6, 0.3, (3.0, 2.6), (7.4, 6.4), (0, 0), (-0.8, -0.5), 1.0, 8, nu=64, nv=32, s=4, vent=(-4, 0, -2), passos=220); g.posa('fald', graella(esparraca(fina(G, 4, True), 0.13, 11, 8, True), True), VEST, rev=NEG, w=1.05, plec=0.36, pell=lambda V, N: np.where(((V[:, 1] > 3.0) & (V[:, 1] < 4.1))[:, None], hexa(OR), drap(VEST, VEST2, 4)(V, N)))
-    for s in (-1, 1): p = A(1.8 * s, 0, 4.6 + 0.6 * s); g.posa('peu%d' % s, comu(U(con(p + A(0, 0.55, 0), p + A(0.5 * s, 0.5, 2.0), 0.85, 0.6), k=0.2), pla((0, 0.05, 0), (0, -1, 0))), NEG, w=0.8, res=0.09)
-    tors = U(ovoide((0, 17.0, 0), (3.5, 3.9, 2.9)), con((0, 13.6, 0), (0, 15.4, 0), 2.7, 2.7), k=1.0); g.posa('tors', tors, VEST2, w=0.95, res=0.12, pell=drap(VEST2, VEST, 6)); s_ = lambda x, y: toca(tors, (x, y, 0), (0, 0, -1))[0]
-    for y in (13.6, 14.9, 16.2, 17.5): g.raya([s_(-1.0, y), s_(1.0, y + 0.8)], 0.26, marge=0.7); g.raya([s_(1.0, y), s_(-1.0, y + 0.8)], 0.26, marge=0.7)
-    g.posa('cin', torn([(0, 13.0), (3.0, 13.0), (3.15, 13.6), (2.95, 14.3), (0, 14.3)]).escala((1, 1, 0.9)), OR, w=0.7, brill=0.4, res=0.1)
-    # ales plegades com una capa, amb ulls que fan por
-    def ala(nom, P, ample, cost, ull, r_ull, forma, plec, w=1.15):
-        C = corba(P, pas=10); n = len(C); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; B = np.asarray(cost, float) - T * (T @ np.asarray(cost, float))[:, None]; B /= np.linalg.norm(B, axis=1)[:, None]; N = np.cross(B, T); t = np.linspace(0, 1, n); a = ample * np.interp(t, *np.array(forma).T); u = np.linspace(-1, 1, 25); fest = lambda k, t: 1 + 0.045 * np.sin(t * 34) * abs(k) ** 6
-        G = np.stack([C + B * (a * k * fest(k, t))[:, None] + N * ((plec * k * k - 0.05 * np.cos(k * 9)) * a)[:, None] for k in u], 1); m = graella(fina(G, 2)); e = C[int(ull * (n - 1))]
-        def pell(V, N_):
-            q = V - e; d = np.sqrt((q ** 2).sum(1)); d2 = np.sqrt(((V[:, None] - C[None]) ** 2).sum(2)); j = d2.argmin(1); k = d2.min(1) / np.maximum(a[j], 0.4); b = hexa(ALA) + (hexa(ALA2) - hexa(ALA)) * st(0.55, 0.95, k + 0.12 * soroll3(V * 0.8, 3))[:, None]; b = b + (hexa(ALA3) - b) * (st(0.05, 0.1, np.sin(t[j] * 24 + 1.8 * k)) * (t[j] > 0.72) * 0.6)[:, None]
-            for r0, r1, c_ in ((1.0, 0.0, '#e6d6b4'), (0.80, 0.0, '#2a1836'), (0.52, 0.0, '#c06cf0'), (0.24, 0.0, '#fff0ff')): b = np.where((d < r_ull * r0)[:, None], hexa(c_), b)
-            return b
-        g.posa(nom, m, ALA, rev=REV, w=w, plec=0.36, pell=pell)
-        for k in (-0.62, -0.3, 0.3, 0.62): g.raya([C[i] + B[i] * a[i] * k * 0.92 + N[i] * ((plec * k * k * 0.85 - 0.05 * np.cos(k * 8.3)) * a[i] + 0.04) for i in range(4, int(n * 0.86))], 0.26, marge=0.5)
-        g.raya([C[i] + N[i] * (-0.05 * a[i] + 0.04) for i in range(2, int(n * 0.92))], 0.34, marge=0.5)
-    fo = ((0, 0.28), (0.12, 0.55), (0.4, 0.88), (0.68, 1.0), (0.88, 0.8), (1, 0.32))
-    ala('al2', [(-2.0, 21.0, -3.2), (-6.0, 15.4, -5.4), (-8.6, 8.6, -5.6), (-10.6, 2.6, -5.0)], 5.6, (0.86, 0.1, -0.4), 0.62, 1.7, fo, 0.10)
-    ala('ad2', [(2.4, 21.0, -3.2), (6.4, 15.4, -5.0), (8.8, 9.0, -5.2), (9.6, 3.4, -5.0)], 5.2, (0.9, -0.1, 0.3), 0.62, 1.6, fo, 0.10)
-    ala('al1', [(-3.4, 21.6, 0.0), (-7.4, 16.4, 0.4), (-9.6, 10.0, 0.0), (-11.2, 3.4, -0.6)], 4.9, (0.62, 0.10, 0.76), 0.56, 2.3, fo, -0.16)
-    ala('ad1', [(3.6, 21.6, 0.0), (7.6, 16.8, -0.4), (9.4, 11.0, -1.0), (10.4, 5.6, -1.6)], 4.4, (0.80, 0.05, -0.58), 0.56, 2.1, fo, -0.14)
-    # coll de pèl
-    R = np.random.default_rng(3)
-    for f_, (y, r_, n, l, w_) in enumerate(((20.0, 4.1, 15, 4.2, 1.25), (21.6, 3.3, 13, 3.6, 1.15), (22.8, 2.4, 10, 3.0, 1.0))):
-        for i in range(n): a = 2 * np.pi * (i + 0.5 * f_) / n + R.uniform(-0.1, 0.1); e = A(np.sin(a), 0, np.cos(a)); d = e * 0.85 + A(0, -0.62 - 0.1 * f_ + R.uniform(-0.1, 0.1), 0); d /= np.linalg.norm(d); q = A(0, y, 0) + e * A(r_ * 0.75, 0, r_ * 0.66); g.posa('pel%d_%d' % (f_, i), con(q, q + d * l * R.uniform(0.85, 1.15), w_, 0.05), PEL, w=0.85, res=0.12, pell=lambda V, N, y=y: hexa(PEL) + (hexa(PEL2) - hexa(PEL)) * st(0.3, -1.6, V[:, 1] - y + 0.3)[:, None] * 0.6)
-    # màscara d'os
-    c = A(0.5, 27.8, 2.0); T = rot((0, 0, 1), -7) @ rot((1, 0, 0), 6); h = lambda *q: c + T @ A(*q); cap = U(ovoide(h(0, 1.2, 0), (4.6, 4.7, 4.0), T), con(h(0, -1.2, 0.9), h(0, -5.4, 2.4), 3.2, 0.75), k=1.6); ull = [ovoide(h(1.95 * s, 0.35, 3.9), (1.35, 1.95, 1.8), T @ rot((0, 0, 1), 20 * s)) for s in (-1, 1)]; g.posa('masc', treu(rugos(cap, 0.06, 1.4, 3), *ull, *[ovoide(h(0.38 * s, -2.3, 4.1), (0.2, 0.5, 0.8), T @ rot((0, 0, 1), -12 * s)) for s in (-1, 1)], k=0.18), OSS, w=1.15, res=0.12, rev=NEG, pell=taques(OSS, OSS2, 2.4, 0.30, 4, 0.1)); g.posa('nuca', ovoide(h(0, 1.0, -1.4), (4.5, 4.6, 3.9), T), PEL2, w=0.9, res=0.14)
-    f = lambda x, y: toca(cap, h(x, y, 0), T @ A(0, 0, -1))[0]
-    for s in (-1, 1): g.posa('uf%d' % s, ovoide(h(1.95 * s, 0.35, 2.3), (1.45, 2.05, 0.6), T @ rot((0, 0, 1), 20 * s)), NEG, w=0, pla=1, res=0.09); p = h(2.0 * s, 0.2, 3.05); g.posa('up%d' % s, ovoide(p, (0.52, 0.80, 0.2), T @ rot((0, 0, 1), 20 * s)), LL2, w=0, emet=1, res=0.05); g.glow(p + T @ A(0, 0, 0.6), 2.6, LL, 0.75)
-    for L in ([(-0.9, 5.4), (-0.4, 4.0), (-1.2, 3.0), (-0.6, 2.0)], [(-0.4, 4.0), (0.6, 3.4)], [(0.9, -4.0), (0.3, -4.8), (0.7, -5.6)]): g.raya([f(*q) for q in L], 0.42, marge=0.9)
-    g.raya([f(x, -3.95 - 0.10 * x * x) for x in np.linspace(-1.0, 1.0, 9)], 0.3, marge=0.8); [g.raya([f(x, -3.6), f(x, -4.3)], 0.22, marge=0.8) for x in (-0.6, 0.0, 0.6)]
-    # antenes de ploma
+def fes(pose=''):
+    g = Figura(gir=-22, cap=8, U=62, y0=49.5, alt=55); dz = tria(pose, q=0, a=0.6, f=-1.6, c=0.5, d=0.5); dy = tria(pose, q=0, a=1.4, f=0, c=-0.4, d=-0.4); dx = tria(pose, q=0, a=0.4, f=-1.8, c=0.3, d=-0.3); o = A(dx, dy, dz)
+    ob = tria(pose, q=0.0, a=1.0, f=0.42, c=0.05, d=0.05); ba = tria(pose, q=0, a=0, f=1.6, c=0.9, d=-0.9)
+    peus_ = peus(pose, 2.4, 3.4)
+    for s, (p, a, ta) in zip((-1, 1), peus_):
+        q = A(p[0], p[1] * 0.6, p[2] + 2.0); R = rot((0, 1, 0), a); g.posa('peu%d' % s, U(con(q + A(0, 1.0, 0), q + R @ A(0, 0.75, 3.0), 1.35, 0.85), con(q + A(0, 1.0, 0), A(2.0 * s, 7.0, 0.4) + o * 0.5, 1.2, 1.5), k=0.5), CAR2, w=0.9, res=0.12)
+        [dit(g, 'di%d%d' % (s, i), [q + R @ A(0.8 * i, 0.7, 2.6), q + R @ A(1.1 * i, 0.7, 4.0), q + R @ A(1.25 * i, 0.3, 4.9)], 0.55, 0.4, CAR2, OSS, w=0.7) for i in (-1, 0, 1)]
+    tors = U(ovoide(A(0, 15.6, 0) + o, (4.4, 5.4, 3.7)), ovoide(A(0, 9.6, 0) + o * 0.6, (3.9, 4.6, 3.4)), k=1.4); g.posa('tors', tors, CAR, w=1.0, res=0.15, pell=drap(CAR, CAR2, 3)); fo = tria(pose, q=0, a=-3, f=6, c=-3, d=-3)
+    Gv = vestit(tors.infla(0.3), 13.2 + dy * 0.8, 2.0, (4.2, 3.6), (7.6, 6.4), (dx * 0.7, dz * 0.7), (ba * 0.5, -0.4), 0.9, 7, nu=60, nv=26, s=4, vent=(fo, 0, -2), passos=170); g.posa('fald', graella(esparraca(fina(Gv, 4, True), 0.24, 9, 8, True), True), CAR, rev=NEG, w=1.05, plec=0.36, pell=lambda V, N: np.where(((V[:, 1] > 5.4) & (V[:, 1] < 6.5))[:, None], hexa(OCR), drap('#4a3363', CAR2, 4)(V, N)))
+    # les ales: tancades fan de capa i dibuixen una calavera; obertes, omplen el camp
+    def ala(s):
+        nu, nv = 150, 96; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij'); th = np.radians(-3 + 172 * u) * s; plc = 1 + 0.055 * np.cos(u * 34) * v
+        baix = 1.1 + 1.0 * np.abs(np.sin(u * np.pi * 5.5)) + 2.2 * np.exp(-((u) / 0.05) ** 2); r = (3.9 + 6.9 * v ** 0.72) * plc * (1 - 0.10 * np.sin(np.pi * v))
+        C = np.stack([np.sin(th) * r * 1.04 + dx * (1 - v) + ba * v, 21.6 + dy - (21.6 + dy - baix) * v, np.cos(th) * r * 0.92 + 0.6 + dz * (1 - v) - 0.6 * v], -1)
+        f = np.radians(62 - 128 * u); L = v * (20.5 - 5.0 * np.abs(np.sin((u - 0.02) * np.pi * 1.55)) ** 3 - 4.5 * u + 0.9 * np.abs(np.sin(u * np.pi * 6))); O = np.stack([s * (2.6 + L * np.cos(f) * (1.10 if s < 0 else 1.0)) + dx, 19.6 + dy + L * np.sin(f) * 0.96, -1.6 - 2.2 * v + 1.3 * np.cos(u * 30) * v * 0.5 + dz], -1)
+        k = np.clip(ob, 0, 1); a_ = th * (1 - k * 0.0); G = C * (1 - k) + O * k
+        if 0 < k < 1: G = G + np.stack([s * 2.2 * np.sin(np.pi * k) * v, 2.0 * v * np.sin(np.pi * k), -2.0 * v], -1)
+        # el dibuix, en coordenades de l'ala: x és l'arc des del davant, y l'alçada quan està tancada
+        x = np.abs(th) * r * 0.98 * 1.0; x = np.where(u < 0.02, 0, x); y = C[..., 1] - dy * (1 - v); so = soroll3(np.stack([x * 0.45, y * 0.45, np.full_like(x, 3.0 * s)], -1).reshape(-1, 3), 5).reshape(nu, nv)
+        q = hexa(ALA) + (hexa(ALA2) - hexa(ALA)) * st(-0.05, 0.4, so + 0.25 * (1 - v) + 0.10 * np.cos(u * 34))[..., None]; pinta = lambda q, m, c: q * (1 - m[..., None]) + hexa(c) * m[..., None]
+        q = pinta(q, st(0.905, 0.92, v + 0.03 * so) * 1.0, VORA); q = pinta(q, st(0.965, 0.975, v), ALA2); q = pinta(q, st(0.80, 0.815, v + 0.02 * np.cos(u * 60)) * st(0.85, 0.84, v + 0.02 * np.cos(u * 60)), OCR)
+        if k < 0.6:
+            d1 = np.hypot(x / 6.5, (y - 12.6) / 5.4) + 0.03 * so; jaw = np.maximum(x / (3.7 + 0.12 * (y - 5)), np.abs(y - 6.6) / 3.3) + 0.03 * so; m = np.maximum(st(1.02, 0.97, d1), st(1.03, 0.97, jaw)); q = pinta(q, m, OSS); q = pinta(q, m * st(0.05, 0.35, so) * 0.7, OSS2)
+            so_ = np.hypot((x - 3.0) / 2.25, (y - 12.0 - 0.22 * (x - 3.0)) / 2.15); q = pinta(q, st(1.03, 0.95, so_), NEG); q = pinta(q, st(0.62, 0.2, so_) * 0.9, LL); q = pinta(q, st(0.26, 0.16, so_), LL2)
+            q = pinta(q, st(1.05, 0.9, np.maximum(x / (0.35 + 0.42 * (10.4 - y)), np.abs(y - 9.2) / 1.25)) * (y < 10.45), NEG); q = pinta(q, (np.abs(np.mod(x + 0.62, 1.24) - 0.62) < 0.14) * (y > 4.0) * (y < 7.2) * (x < 3.4) * 1.0, NEG); q = pinta(q, (np.abs(y - 5.7) < 0.13) * (x < 3.4) * 1.0, NEG)
+        else:   # obertes: dues conques buides, una a cada ala
+            X_ = v * 20.0 * np.cos(f - np.radians(16)); Y_ = v * 20.0 * np.sin(f - np.radians(16)); d1 = np.hypot((X_ - 12.2) / 5.2, Y_ / 4.7) + 0.05 * so; q = pinta(q, st(1.03, 0.97, d1), OSS); q = pinta(q, st(1.03, 0.97, d1) * st(0.05, 0.35, so) * 0.6, OSS2); d2 = np.hypot((X_ - 12.0) / 3.5, (Y_ + 0.2) / 3.2); q = pinta(q, st(1.03, 0.95, d2), NEG); q = pinta(q, st(0.72, 0.2, d2) * 0.95, LL); q = pinta(q, st(0.30, 0.18, d2), LL2)
+        W, Q = G, q; mal = graella(W[::-1] if s > 0 else W); Cc = (Q[::-1] if s > 0 else Q).reshape(-1, 3)
+        g.posa('ala%d' % s, Malla(mal.V, mal.F, None, np.clip(Cc, 0, 1)), ALA, w=1.2, plec=0.34, rev='#3a2452' if k < 0.5 else None)
+        for uu in (0.16, 0.36, 0.56, 0.76, 0.93) if k > 0.5 else (0.33, 0.47, 0.62): i = int(uu * (nu - 1)); n_ = np.cross(G[min(i + 1, nu - 1), 40] - G[i - 1, 40], G[i, 60] - G[i, 30]); n_ /= np.linalg.norm(n_); n_ *= np.sign(n_ @ (g.R.T @ A(0, 0, 1))) or 1; g.raya([G[i, j] + n_ * 0.06 for j in range(10, int(nv * 0.9), 4)], 0.34, marge=0.9)
+    ala(-1); ala(1)
+    # coll de pèl, gros i esbufegat
+    R = np.random.default_rng(3); cc = A(0, 21.4, 0.6) + o
+    for f_, (y, r_, n, l, w_) in enumerate(((-0.6, 4.6, 11, 5.2, 2.1), (1.4, 3.6, 9, 4.6, 1.9))):
+        for i in range(n): a = 2 * np.pi * (i + 0.5 * f_) / n; e = A(np.sin(a), 0, np.cos(a)); d = e * 0.95 + A(0, -0.42 + R.uniform(-0.08, 0.08), 0); d /= np.linalg.norm(d); q = cc + A(0, y, 0) + e * A(r_ * 0.7, 0, r_ * 0.62); g.posa('pel%d_%d' % (f_, i), U(ovoide(q + d * 0.8, (w_, w_, w_)), con(q + d, q + d * l * R.uniform(0.9, 1.1), w_ * 0.86, 0.1), k=0.4), PEL, w=0.95, res=0.13, grup='coll%d' % f_, pell=lambda V, N, y=y: hexa(PEL) + (hexa(PEL2) - hexa(PEL)) * st(0.2, -2.8, V[:, 1] - cc[1] - y)[:, None] * 0.8)
+    # el cap: pelut, fosc, amb dos ulls enormes que cremen
+    T = tria(pose, q=rot((0, 0, 1), -4), a=rot((0, 0, 1), 3), f=rot((0, 0, 1), 14), c=rot((0, 0, 1), -6), d=rot((0, 0, 1), -2)) @ rot((0, 1, 0), 6) @ rot((1, 0, 0), tria(pose, q=6, a=2, f=-8, c=8, d=8)); c = cc + T @ A(0.2, 6.6, 1.0); h = lambda *q: c + T @ A(*q)
+    cap = U(ovoide(h(0, 0.3, 0), (5.4, 4.9, 4.7), T), ovoide(h(0, -2.2, 1.6), (3.0, 2.4, 3.2), T), *[con(h(3.0 * s, 0.6, 0.6), h(6.9 * s, -1.6 + 1.3 * i, -1.0), 2.6, 0.3) for s in (-1, 1) for i in (0, 1.4)], con(h(0, 3.0, 1.2), h(0.5, 7.0, 0.6), 1.9, 0.2), con(h(-1.4, 3.2, 0.6), h(-2.3, 6.2, 0), 1.6, 0.2), con(h(1.6, 3.2, 0.6), h(2.8, 6.0, 0), 1.6, 0.2), k=0.7)
+    g.posa('cap', cap, CAR, w=1.15, res=0.14, pell=lambda V, N: hexa(CAR) + (hexa(CAR2) - hexa(CAR)) * st(0, 0.4, soroll3(V * 0.6, 4))[:, None] + (hexa(PEL2) - hexa(CAR)) * (st(-1.6, -2.9, ((V - c) @ T)[:, 1]) * 0.75)[:, None])
+    tan = pose == 'f'
     for s in (-1, 1):
-        P = corba([h(1.3 * s, 5.0, 1.0), h(2.6 * s, 8.8, 1.4), h(5.6 * s, 11.4, 1.0), h(9.4 * s, 11.2, 0.4), h(11.8 * s, 8.6, 0.4)], pas=10); t = np.linspace(0, 1, len(P)); g.posa('an%d' % s, tubm(P, np.linspace(0.42, 0.14, len(P)), 8), BRANC, w=0.7); Tn = np.gradient(P, axis=0); Tn /= np.linalg.norm(Tn, axis=1)[:, None]
-        for i in range(7, len(P) - 2, 2):
-            u = np.cross(Tn[i], T @ A(0, 0, 1)); L = 2.1 * np.sin(np.pi * np.clip((t[i] - 0.1) / 0.95, 0, 1)) ** 0.7
-            for m_ in (-1, 1): e = P[i] + (u * m_ + Tn[i] * 0.75) * L; g.posa('ap%d%d%d' % (s, i, m_), con(P[i], e, 0.30, 0.07), OSS if m_ * s > 0 else PEL2, w=0.45, res=0.07)
-    # bastó amb una crisàlide de llum
-    man = lambda n, a, b, c_: g.posa(n, U(con(a, b, 1.35, 1.05), con(b, c_, 1.05, 0.85), k=0.5), VEST, w=0.9, res=0.11, pell=drap(VEST, VEST2, 12)); d = A(0.05, 1, 0.0); d /= np.linalg.norm(d); m = A(11.6, 15.0, 7.6); C = corba([m - d * 14.6, m - d * 6 + A(0.35, 0, 0), m + A(0, 0, 0), m + d * 8 + A(-0.3, 0, 0), m + d * 13.6, m + d * 17.4 + A(1.2, 0, 0.3), m + d * 18.4 + A(3.4, 0, 0.4), m + d * 16.8 + A(5.0, 0, 0.4)], pas=8); g.posa('bas', rugos(tub(list(C[:-1:3]) + [C[-1]], list(np.interp(np.linspace(0, 1, len(C[:-1:3]) + 1), [0, 0.6, 1], [0.62, 0.56, 0.26])), k=0.3), 0.08, 0.9, 6), BRANC, w=0.95, res=0.1, pell=taques(BRANC, '#8d7258', 1.4, 0.2, 5, 0.12, (0.6, 2, 0.6)))
-    b2 = C[30]; g.posa('bq', con(b2, b2 + A(-1.8, 2.6, 0.4), 0.4, 0.1), BRANC, w=0.7, res=0.08); g.posa('fil', con(C[-1], C[-1] + A(0.05, -1.5, 0), 0.14, 0.14), OSS, w=0.4, res=0.06); o = C[-1] + A(0.1, -4.6, 0.1); To = rot((0, 0, 1), 6); cr = torn([(0, -3.6), (0.7, -3.0), (1.75, -1.2), (2.05, 0.4), (1.7, 2.0), (0.9, 3.0), (0.35, 3.5), (0, 3.6)], o, To, suau=True); g.posa('cris', cr, LL, w=0.95, emet=0.72, ombra=0, res=0.1, pell=lambda V, N: hexa('#f0c8ff') + (hexa('#8a3fd0') - hexa('#f0c8ff')) * st(0.4, 2.3, np.linalg.norm((V - o - A(0, -0.3, 1.0)) * A(1.1, 0.62, 0.8), axis=1))[:, None])
-    for i in range(5): y = -2.4 + 1.15 * i; g.raya([toca(cr, o + To @ A(x, y + 0.35 * x, 0), (0, 0, -1))[0] for x in np.linspace(-1.55, 1.55, 11) if abs(x) < 2.0 - 0.32 * abs(y)], 0.32, marge=0.8)
-    g.glow(o, 8.5, LL, 0.55); g.glow(o, 3.6, '#ffd8ff', 0.35); g.fanal(o + A(-0.6, 0, 1.5), LL, 1.2, 11.0)
-    sh, co = A(3.6, 18.8, 1.4), A(8.6, 13.6, 4.2); wr = puny(g, 'm1', m, d, m - co, OSS2, 0.6, 0.98, w=0.8, ma=-1); man('b1', sh, co, wr)
-    # l'altra mà fa de perxa a una arna petita
-    sh, co, wr = A(-3.4, 18.8, 1.8), A(-8.2, 13.6, 4.6), A(-11.2, 17.0, 7.6); u = wr - co; u /= np.linalg.norm(u); man('b2', sh, co, wr); ma(g, 'm2', wr + u * 0.4, u * 0.3 + A(-0.28, 0.9, 0.2), (-0.35, 0.25, -0.9), OSS2, 0.86, corb=0.30, sep=15, polze=1, w=0.8, urpa=NEG, llarg=1.1)
-    def petita(n, o, k, gir_, em):
-        B = rot((0, 0, 1), gir_); q = lambda *a: o + B @ (A(*a) * k); g.posa(n + 'c', U(con(q(0, 0.7, 0), q(0, -1.3, 0), 0.34 * k, 0.18 * k), k=0.1), PEL2, w=0.5, res=0.06)
-        for s in (-1, 1): g.posa(n + 'a%d' % s, placa([(0, 0.6), (1.5 * s, 2.0), (2.6 * s, 1.8), (2.2 * s, 0.3), (1.3 * s, -0.3), (1.6 * s, -1.5), (0.7 * s, -1.7), (0, -0.4)][::-s], 0.12 * k, o, B * k if False else B, r=0.03).escala((k, k, k), o) if k != 1 else placa([(0, 0.6), (1.5 * s, 2.0), (2.6 * s, 1.8), (2.2 * s, 0.3), (1.3 * s, -0.3), (1.6 * s, -1.5), (0.7 * s, -1.7), (0, -0.4)][::-s], 0.12, o, B, r=0.03), '#d9b8ff', w=0.55, emet=em, ombra=0, res=0.07); g.posa(n + 't%d' % s, con(q(1.6 * s, 1.1, 0.12), q(1.65 * s, 1.1, 0.14), 0.34 * k, 0.34 * k), '#6a35a0', w=0, emet=em, res=0.05)
-    petita('p1', wr + A(-1.6, 7.9, 1.6), 1.05, 24, 0.5); petita('p2', o + A(-5.6, 3.6, 1.0), 0.85, -28, 0.6); petita('p3', o + A(3.6, 5.6, 0.6), 0.75, 18, 0.6)
-    for a, b in ((wr + A(-1.6, 7.9, 1.6), 2.6), (o + A(-5.6, 3.6, 1.0), 2.2), (o + A(3.6, 5.6, 0.6), 2.2)): g.glow(a, b, LL, 0.3)
+        x0 = 2.75 if s < 0 else 2.35; E = T @ rot((0, 0, 1), -24 * s) @ rot((0, 1, 0), 26 * s); p = h(x0 * s, 0.5, 3.5); rx, ry = (2.1 if s < 0 else 1.8), (2.75 if not tan else 0.95)
+        g.posa('oj%d' % s, ovoide(p - E @ A(0, 0, 0.35), (rx + 0.55, ry + 0.55, 1.35), E), NEG, w=0.9, res=0.1); uv = ovoide(p + E @ A(0, 0, 0.35), (rx, ry, 1.15), E)
+        if not tan: uv = treu(uv, pla(p + T @ A(-0.4 * s, 1.35, 0), T @ A(0.55 * s, -1, 0)))
+        g.posa('ull%d' % s, uv, LL, w=0.5, emet=1, res=0.08, ombra=0, pell=lambda V, N, p=p, E=E: (lambda d: hexa(LL2) + (hexa('#b45cff') - hexa(LL2)) * st(0.5, 1.7, d)[:, None] + (hexa('#5a1fa0') - hexa('#b45cff')) * st(1.6, 2.7, d)[:, None])(np.linalg.norm(((V - p) @ E - A(0.1, -0.5, 0)) * A(1.25, 0.9, 0), axis=1))); g.glow(p + E @ A(0, 0, 1), 4.6, LL, 0.55)
+    g.raya([toca(cap, h(x, 0, 0) - T @ A(0, 3.0 - 0.10 * x * x, 0), T @ A(0, 0, -1))[0] for x in np.linspace(-1.0, 1.0, 7)], 0.4, marge=1.0)
+    # antenes de ploma, com dues banyes
+    for s in (-1, 1):
+        w = tria(pose, q=0, a=1.6, f=-2.4, c=-0.6, d=0.6); P = corba([h(1.9 * s, 3.6, 1.2), h(3.4 * s, 7.6, 2.0), h(6.8 * s, 11.0 + w, 1.4), h(10.6 * s, 11.8 + w, 0.2), h(13.4 * s, 9.6 + w * 1.6, -0.6)], pas=9); n = len(P); t = np.linspace(0, 1, n); Tn = np.gradient(P, axis=0); Tn /= np.linalg.norm(Tn, axis=1)[:, None]; N_ = T @ A(0, 0, 1)
+        am = 2.5 * np.interp(t, [0, 0.12, 0.45, 0.85, 1], [0.12, 0.35, 1.0, 0.7, 0.05]); U_ = np.cross(Tn, N_); U_ /= np.linalg.norm(U_, axis=1)[:, None]
+        for m_ in (-1, 1):
+            vo = [P[i] + U_[i] * m_ * am[i] * (1.0 if i % 4 < 2 else 0.62) + Tn[i] * am[i] * 0.75 * (1.0 if i % 4 < 2 else 0.55) for i in range(2, n, 2)]; G = np.stack([np.array([P[i] + (q - P[i]) * k for i, q in zip(range(2, n, 2), vo)]) for k in np.linspace(0, 1, 7)], 1); g.posa('ap%d%d' % (s, m_), graella(G if m_ * 1 > 0 else G[::-1]), '#f3e6cc', rev='#e2cfae', w=0.85, plec=0, amb=1.25)
+        g.posa('an%d' % s, tubm(P, np.linspace(0.7, 0.25, n), 9), OCR, w=0.8)
+    # la mà que surt de les ales i la crisàlide de llum
+    sh, co, m = A(4.6, 18.0, 2.6) + o, *(A(*v) + o for v in tria(pose, q=((9.4, 14.0, 7.0), (12.6, 17.4, 9.8)), a=((9.6, 17.6, 6.4), (12.6, 22.6, 9.0)), f=((9.6, 15.4, 5.4), (12.8, 19.4, 7.2)), c=((9.2, 13.8, 6.4), (12.4, 16.8, 9.2)), d=((9.4, 14.2, 7.6), (12.4, 17.8, 10.4)))); u = m - co; u /= np.linalg.norm(u)
+    g.posa('b1', U(con(sh, co, 1.7, 1.35), con(co, m, 1.35, 1.0), k=0.5), CAR, w=1.0, res=0.12, pell=drap(CAR, CAR2, 4)); ma(g, 'm1', m, A(0.75, 0.05, 0.35), A(-0.1, 1, -0.05), CAR, 1.15, 0.62, 16, urpa=OSS, polze=-1, w=0.9, llarg=1.1)
+    k = tria(pose, q=1.0, a=1.25, f=0.8); bl = tria(pose, q=0, a=0.6, f=-2.2, c=-0.9, d=0.9); a0 = m + A(3.0, -0.6, 1.2); q = a0 + A(bl, -6.4 * k, 0.2); g.posa('fil', con(a0, q + A(0, 3.4 * k, 0), 0.22, 0.22), OSS, w=0.55, res=0.06); To = rot((0, 0, 1), 5 + bl * 7) * k
+    To_ = rot((0, 0, 1), 5 + bl * 7); cr = torn([(0, -4.4 * k), (0.8 * k, -3.7 * k), (2.3 * k, -1.6 * k), (2.75 * k, 0.4 * k), (2.3 * k, 2.3 * k), (1.1 * k, 3.6 * k), (0.4 * k, 4.2 * k), (0, 4.3 * k)], q, To_, suau=True)
+    g.posa('cris', cr, LL, w=1.05, emet=0.85, ombra=0, res=0.12, pell=lambda V, N: (lambda d: hexa('#fff2ff') + (hexa('#d294ff') - hexa('#fff2ff')) * st(0.4, 2.2, d)[:, None] + (hexa('#7430c0') - hexa('#d294ff')) * st(2.0, 3.9, d)[:, None])(np.linalg.norm((V - q - A(0, -0.4, 1.6)) * A(1.1, 0.72, 0.8) / k, axis=1)))
+    for i in range(4): y = (-2.4 + 1.7 * i) * k; g.raya([toca(cr, q + To_ @ A(x * k, y + 0.4 * x * k, 0), g.R.T @ A(0, 0, -1))[0] for x in np.linspace(-2.0, 2.0, 11) if abs(x) < 2.5 - 0.34 * abs(-2.4 + 1.7 * i)], 0.4, marge=0.9)
+    g.glow(q, 11.0 * k, LL, 0.6); g.fanal(q + A(-1.4, 0, 3.0), LL, 1.1, 12.0); g.fanal(cc + A(0, 2, 5), LL, 0.5, 8.0)
     return g
 
-NOMS = {'arna': 0}
-if __name__ == '__main__': fes().fes('arna')
+NOMS = {'arna': '', 'arna_a': 'a', 'arna_f': 'f', 'arna_c': 'c', 'arna_d': 'd'}
+if __name__ == '__main__':
+    for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

@@ -11726,10 +11726,10 @@ test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l�
       }
       // El que es posa a mida abans d'hora surt tot d'aquí
       for (const nom of CARR.enOrdre(mapa, hero)) assert.ok(SPRITES[nom] && F.has(IMATGES.fitxer(nom)), `${mapa}: ${nom}`);
-      // I no creix sense adonar-nos-en: el primer mapa, poc més de quatre megues; cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
+      // I no creix sense adonar-nos-en: el primer mapa, poc més de quatre megues (cada heroi hi porta els dos passos de caminar); cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
       // tot sol mentre es juga el primer
       const nous = pes([...F].filter((f) => !ja.has(f) && !/^full_ulti/.test(f)));
-      assert.ok(nous < (i ? 1180 : 4130), `${mapa} amb ${hero}: ${nous} KB`);
+      assert.ok(nous < (i ? 1180 : 4300), `${mapa} amb ${hero}: ${nous} KB`);
       ja = new Set([...ja, ...F]);
     }
   }

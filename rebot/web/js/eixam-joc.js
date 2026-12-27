@@ -421,7 +421,7 @@ const ESCLAT = {
   escut: ['#f2dcae', 'block', 0.8, null], cuirassa: ['#a2dc4e', 'spikes', 1, null], fanal: ['#ffb35a', 'flama', 1.6, null],
   bomba: ['#ff8a4a', 'boom', 1.5, '#3b2a26'], // la dels enemics de la Farga
   oliba: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], cacera: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], gel: ['#a9e4ff', 'glac', 0, '#cfefff'],
-  metxa: ['#8fe9ff', 'flama', 0.3, '#1c2f3d'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
+  metxa: ['#ffb35a', 'flama', 0.3, '#3b2a26'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
   bola: ['#ff8a3a', 'boom', 1, '#3b2a26'], calamarsa: ['#a9e4ff', 'glac', 0.15, '#cfefff'], // les reaccions que cauen o que roden
   petard: ['#ff8a3a', 'petard', 0.35, null], esquella: ['#ffe9b0', 'soft', 0.5, null], // les troballes que esclaten
   eq_davantal: ['#ff9a4a', 'flama', 0.6, '#3b2a26'], eq_brasa: ['#ff9a4a', 'petard', 0.2, '#3b2a26'], // i les peces d'equip
@@ -1109,10 +1109,10 @@ function passa(ev) {
       break;
     }
     case 'reguera':
-      // El Cremallot s'atura i cala foc als del voltant: un anell blau que s'obre fins on arriba
+      // El Cremallot s'atura i cala foc als del voltant: un anell de foc que s'obre fins on arriba
       E.tretT = 1;
-      anell(ev.x, ev.y - 4, 8, ev.r, '#62eaff', 0.34, 2.4, true);
-      if (fx.parts.length < 200) FX.sparks(fx, ev.x, ev.y - 14, 8, '#bff3ff', 110);
+      anell(ev.x, ev.y - 4, 8, ev.r, '#ff9a4a', 0.34, 2.4, true);
+      if (fx.parts.length < 200) FX.sparks(fx, ev.x, ev.y - 14, 8, '#ffe0a8', 110);
       A.play('metxa', undefined, 0.12);
       break;
     case 'estrebada':
@@ -1134,7 +1134,7 @@ function passa(ev) {
         A.buzz(20);
       } else if (ev.k === 'cau') {
         // Ja no enganya ningú: es desfà
-        FX.ghost(fx, 'armadura', ev.x, ev.y, { scale: 0.98 });
+        FX.ghost(fx, 'escuder_arm', ev.x, ev.y, { scale: 0.98 });
         FX.dust(fx, ev.x, ev.y, 6, '#8f8b96', 50);
         A.play('clank', undefined, 0.1);
       } else {

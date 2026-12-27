@@ -49,14 +49,21 @@ export const SPRITES = Object.fromEntries(Object.keys(TAULA).filter((n) => !PECA
 SPRITES.cofre = SPRITES.cofre_fusta;
 SPRITES.cofre_obert = SPRITES.cofre_fusta_obert;
 
-// La postura d'un personatge: «rata» + «_a» (a punt d'atacar) o «_f» (rebent un cop). Si no en té, o encara no ha arribat, el dibuix de sempre.
+// La postura d'un personatge: «rata» + «_a» (a punt d'atacar) o «_f» (rebent un cop); els herois, també «_c» i «_d» (una passa i l'altra).
+// Si no en té, o encara no ha arribat, el dibuix de sempre.
 export function postura(nom, sufix) {
   const p = nom + sufix;
   return SPRITES[p] && hiEs(p) ? p : nom;
 }
 
+// Caminant: una passa, els peus junts, l'altra passa, els peus junts. `f`: per on va el pas, en radiants (dues passes per volta)
+export function passa(nom, f) {
+  const k = Math.cos(f);
+  return k > 0.45 ? postura(nom, '_c') : k < -0.45 ? postura(nom, '_d') : nom;
+}
+
 // La llum pròpia de cada heroi: la bassa de claror de la pantalla d'inici, l'estela i el retrat
-const LLUM = { fanaler: '#62eaff', guilla: '#8fe9d0', arna: '#c79bff', roc: '#7df0c0', cremallot: '#62eaff', pescallunes: '#bfd4ff', escuder: '#ffb450', carter: '#8fdcff' };
+const LLUM = { fanaler: '#62eaff', guilla: '#ffc04a', arna: '#c79bff', roc: '#8dff9a', cremallot: '#ff8a3a', pescallunes: '#ffeaa0', escuder: '#ffb450', carter: '#ff5f4a' };
 export const llumDe = (name) => LLUM[name] || PAL.spirit;
 
 function canvas(w, h) {
@@ -204,15 +211,16 @@ export function drawSprite(ctx, name, x, y, o = {}) {
 // ---------- Retrats ----------
 // Cada heroi en un quadre: el seu lloc al fons i la figura gran. Es dibuixa en un full de PORTRAIT.w × PORTRAIT.h unitats.
 export const PORTRAIT = { w: 64, h: 84 };
+// De mig cos i de prop: el que ha de quedar clar és la cara. `x`, `y`: on queden els peus (per sota del quadre)
 const RETRATS = {
-  fanaler: { scale: 2, x: 31, y: 79 },
-  guilla: { scale: 2, x: 33, y: 78 },
-  arna: { scale: 1.95, x: 30, y: 78 },
-  roc: { scale: 2.05, x: 30, y: 79 },
-  cremallot: { scale: 2, x: 28, y: 79 },
-  pescallunes: { scale: 2, x: 28, y: 78 },
-  escuder: { scale: 2, x: 34, y: 80 },
-  carter: { scale: 2, x: 29, y: 79 },
+  fanaler: { scale: 2.55, x: 26, y: 108 },
+  guilla: { scale: 2.5, x: 30, y: 103 },
+  arna: { scale: 2.35, x: 26, y: 103 },
+  roc: { scale: 2.05, x: 27, y: 92 },
+  cremallot: { scale: 2.45, x: 28, y: 104 },
+  pescallunes: { scale: 2.35, x: 26, y: 100 },
+  escuder: { scale: 2.2, x: 29, y: 96 },
+  carter: { scale: 2.5, x: 24, y: 104 },
 };
 export const hasPortrait = (id) => !!RETRATS[id];
 // Les imatges que calen per pintar-lo
@@ -235,10 +243,6 @@ export function portrait(c, id) {
   c.globalCompositeOperation = 'lighter';
   glow(c, 32, 44, 46, llum, 0.42);
   c.restore();
-  c.fillStyle = 'rgba(5,4,8,0.55)';
-  c.beginPath();
-  c.ellipse(d.x + 1, d.y - 1, 9 * d.scale, 1.8 * d.scale, 0, 0, Math.PI * 2);
-  c.fill();
   posa(c, id, d.x, d.y, d.scale);
   // Vinyeta
   const v = c.createRadialGradient(w / 2, h * 0.5, h * 0.34, w / 2, h * 0.5, h * 0.76);

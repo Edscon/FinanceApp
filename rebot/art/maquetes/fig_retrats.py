@@ -167,8 +167,8 @@ def cremallot():
 
 
 def pescallunes():
-    """L'embarcador on pesca: la lluna, a baix, també hi és."""
-    g = escena('panta', 15); cel(g, '#40558a', '#10142c', '#6f84b8', s=11, terra_=44); lluna(g, (-20, 112, -200), 21, '#f7f0d6', '#cdbd8e', '#cfdcff', 0.5); silueta(g, [(-120, 20), (-120, 60), (-92, 68), (-70, 57), (-44, 64), (-10, 55), (26, 62), (58, 56), (88, 70), (120, 60), (120, 20)], -190, '#1a2140', w=0.5)
+    """L'embarcador on pesca. Al cel no hi ha lluna: la porta ell a l'esquena. A l'aigua, sí que encara s'hi veu."""
+    g = escena('panta', 15); cel(g, '#40558a', '#10142c', '#6f84b8', s=11, terra_=44); silueta(g, [(-120, 20), (-120, 60), (-92, 68), (-70, 57), (-44, 64), (-10, 55), (26, 62), (58, 56), (88, 70), (120, 60), (120, 20)], -190, '#1a2140', w=0.5)
     L = A(-19, 0, -118); pal = lambda m, s, e: g.posa(g.nom('b_'), rugos(m, 0.35, 5, s), '#5f4936', w=0.95, res=0.6, pell=taques('#5f4936', '#3b2b20', 6, 0.18, s, 0.15, e))
     def aigua(V, N):
         c = hexa('#1c2c52') + (hexa('#3c5486') - hexa('#1c2c52')) * st(-10, -180, V[:, 2])[:, None]; o = 0.5 + 0.5 * np.sin(V[:, 2] * 0.42 + 2.2 * soroll3(V * (0.05, 0, 0.02), 4)); w = 13 + 9 * st(-170, -10, V[:, 2]); k = st(1.0, 0.35, np.abs(V[:, 0] - L[0] + 3 * soroll3(V * (0.1, 0, 0.2), 6)) / w) * st(0.35, 0.75, o); c = c + (hexa('#fbf3d4') - c) * (0.92 * k)[:, None]; return c + (hexa('#7f98cc') - c) * (0.5 * st(0.90, 1.0, o) * st(0.1, 0.4, soroll3(V * (0.04, 0, 0.12), 9)))[:, None]

@@ -1644,7 +1644,7 @@ function suit(v, ctx, p, time) {
   shadow(ctx, x, y + p.r * 0.45, p.r * 1.15);
   const sq = a.sq * 0.25;
   const jig = a.tw && !ACC.calm ? Math.sin(time * 26) * 0.08 : 0; // quan camina sola (variant), trontolla
-  drawSprite(ctx, 'armadura', x, y + p.r * 0.5 - hop, { res: v.res, scale: COSA, flip: p.face < 0, sx: 1 + sq, sy: 1 - sq, lean: jig, tint: PAL.bone, tintA: a.flash * 0.75 });
+  drawSprite(ctx, 'escuder_arm', x, y + p.r * 0.5 - hop, { res: v.res, scale: SPR, flip: p.face < 0, sx: 1 + sq, sy: 1 - sq, lean: jig, tint: PAL.bone, tintA: a.flash * 0.75 });
   for (let i = 0; i < p.top; i++) {
     const cx = x + (i - (p.top - 1) / 2) * 5.4;
     const cy = y + p.r * 0.5 + 6; // sota els peus, com la vida dels enemics
@@ -2179,7 +2179,7 @@ function hero(v, ctx, g, time) {
     prepare(`${d.sprite}_a`, v.res);
     prepare(`${d.sprite}_f`, v.res);
   }
-  const pose = a.mal > 0 ? postura(d.sprite, '_f') : pull ? postura(d.sprite, '_a') : d.sprite;
+  const pose = a.mal > 0 ? postura(d.sprite, '_f') : pull ? postura(d.sprite, '_a') : hop > 0.4 ? postura(d.sprite, '_c') : d.sprite;
   const bent = pose !== d.sprite;
   a.pose = pose;
   drawSprite(ctx, pose, x, y + h.r * 0.5 - hop, {

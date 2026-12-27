@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "27 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.066",
+ "versio": "0.067",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2880,47 +2880,89 @@
   {
    "nom": "Herois nous, de dalt a baix",
    "versio": "0.067",
-   "estat": "en_curs",
-   "resum": "Els caps finals t’agraden, i els herois s’han quedat enrere. Es redibuixen tots, de zero.",
+   "estat": "fet",
+   "resum": "Els vuit herois, pensats i dibuixats de zero, perquè estiguin al nivell dels caps finals.",
    "fet": [
-    "Els caps finals ja marquen el nivell: silueta, llum pròpia i postures.",
-    "Repensats el Fanaler, la Guilla i l’Arna, amb cinc postures cada un."
-   ],
-   "falta": [
-    "Els altres cinc: el Roc, el Cremallot, el Pescallunes, l’Escuder i el Carter.",
-    "Que cada un es reconegui d’un cop d’ull: la silueta, l’arma i una llum pròpia.",
-    "Postures de debò: quiet, caminant, atacant i ferit.",
-    "Els retrats i la pantalla d’inici, amb els dibuixos nous."
+    "Cada heroi és una sola idea que es reconeix per la silueta: el Fanaler és el fanal, el Roc porta un bosc a l’esquena i l’Escuder és un ratolí dins d’un castell.",
+    "Cada un té una llum pròpia: flama blava, cua encesa, runes verdes, ulls lila, espelma, lluna, finestres i cartes.",
+    "Cinc postures per heroi: quiet, dos passos per caminar, atacant i ferit. Ara caminen de debò.",
+    "L’atac es veu: l’Arna obre les ales, el Carter fa volar les cartes i al Cremallot se li dispara la flama.",
+    "Retrats, medallons de cara i forma de bola, refets amb els dibuixos nous.",
+    "L’app té icona nova, amb el Fanaler.",
+    "Quan un heroi rep un cop, parpelleja més suau i no es perd de vista.",
+    "Proves passades: 408 proves de regles, 388 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
    "captures": [
     {
-     "fitxer": "shots/475-herois-nous-1.jpg",
-     "peu": "El Fanaler, la Guilla i l’Arna: quiets i atacant."
+     "fitxer": "shots/476-herois-abans-ara.jpg",
+     "peu": "Els vuit herois, abans i ara."
+    },
+    {
+     "fitxer": "shots/477-herois-postures.jpg",
+     "peu": "Les cinc postures de cada un."
+    },
+    {
+     "fitxer": "shots/479-herois-camp.jpg",
+     "peu": "Els vuit, jugant a l’Eixam."
+    },
+    {
+     "fitxer": "shots/478-inici-guilla.jpg",
+     "peu": "La Guilla a la pantalla d’inici."
+    },
+    {
+     "fitxer": "shots/36-icona.png",
+     "peu": "La icona nova de l’app."
     }
    ]
   },
   {
-   "nom": "De normal a llegendari",
+   "nom": "Pantalla d’herois i fragments",
    "versio": "0.068",
-   "estat": "pendent",
-   "resum": "Els herois tenen nivells: comences amb els normals i els vas pujant fins a llegendaris. I se n’hi afegeixen vuit.",
-   "inclou": [
-    "Quatre rangs per a cada heroi: normal, rar, èpic i llegendari.",
-    "Pujar de rang es nota: més força al seu tret, un poder nou i un canvi que es veu al dibuix.",
-    "Vuit herois nous, cada un amb la seva arma, el seu tret i la seva llum. Ja en seran setze.",
-    "Els normals es tenen de seguida; els de rang alt costen més d’aconseguir.",
-    "Una pantalla d’herois ordenada per rang, on es vegi què falta per pujar cada un."
+   "estat": "en_curs",
+   "resum": "Els herois, separats per raresa, amb una fitxa per a cada un. I ja no pugen amb cap moneda: pugen amb fragments, que surten dels cofres.",
+   "fet": [
+    "La graella de tres columnes, amb un apartat per raresa: comú (blanc), poc comú (blau), rar (lila) i llegendari (taronja).",
+    "La fitxa de cada heroi: raresa, nivell, vida, força, velocitat, crítics, la figura caminant, amb què surt, el seu efecte i què dona cada nivell.",
+    "Els fragments: trossos de vidre amb l’heroi a dins i la vora del color de la raresa. Surten dels cofres.",
+    "Els herois que no tens s’obren ajuntant els seus fragments, i quan en surt un de nou el joc te’l presenta."
+   ],
+   "falta": [
+    "Provar-ho en mòbils petits, en castellà i en anglès, i amb la lletra gran.",
+    "Mesurar que surti un heroi nou cada poques partides.",
+    "Repassar tot el joc i pujar-ho."
    ]
   },
   {
-   "nom": "Molts més herois",
+   "nom": "Setze herois",
    "versio": "0.069",
    "estat": "pendent",
-   "resum": "Vuit herois més, fins a vint-i-quatre, amb els llegendaris de debò.",
+   "resum": "Els primers vuit herois nous, repartits per raresa.",
    "inclou": [
-    "Vuit herois nous més, amb una manera de jugar que encara no hi sigui.",
-    "Herois que ja són llegendaris des del principi, i molt difícils d’aconseguir.",
-    "Equilibri de tots: que cap no quedi curt ni passi de llarg al mateix rang."
+    "Vuit herois nous, cada un amb la seva silueta, la seva arma, el seu tret i la seva llum.",
+    "Cada heroi té una raresa fixa. Com més rar, més costa de trobar els seus fragments i més especial és el que fa.",
+    "Cinc postures, retrat i medalló per a cada un, amb el mateix nivell de dibuix que els vuit d’ara.",
+    "Una manera de jugar que encara no hi sigui: que canviar d’heroi canviï la partida."
+   ]
+  },
+  {
+   "nom": "Vint-i-quatre herois",
+   "versio": "0.070",
+   "estat": "pendent",
+   "resum": "Vuit herois més, amb els llegendaris de debò.",
+   "inclou": [
+    "Vuit herois nous més, amb armes i trets que no es repeteixin.",
+    "Uns quants llegendaris, molt difícils d’aconseguir i amb un efecte que es vegi de lluny."
+   ]
+  },
+  {
+   "nom": "Trenta herois",
+   "versio": "0.071",
+   "estat": "pendent",
+   "resum": "Els sis últims, i tots trenta igualats.",
+   "inclou": [
+    "Sis herois més, fins a trenta.",
+    "Equilibri de tots: que cap no quedi curt ni passi de llarg dins de la seva raresa.",
+    "Que el ritme dels cofres sigui bo: un heroi nou cada poques partides, i sempre alguna cosa per pujar."
    ]
   }
  ],
@@ -3254,8 +3296,9 @@
      "27 de desembre: fase 62 tancada, versió 0.063. Ja hi ha equipament i granats. Ara, dos camins i un mapa nou.",
      "27 de desembre: fase 63 tancada, versió 0.064. Es veu on porta cada portal, i els dos camins són igual de difícils. Ara, la Geoda.",
      "27 de desembre: fase 64 tancada, versió 0.065. La Geoda ja es pot triar. Ara, els caps finals.",
-     "27 de desembre: demanes molts més herois i nivells d’herois, de normal a llegendari. Són les fases 67 i 68, just darrere dels herois nous.",
-     "27 de desembre: fase 65 tancada, versió 0.066. Els caps finals ja entren i canvien com toca. Ara, els herois nous."
+     "27 de desembre: demanes vint o trenta herois, separats per raresa, una pantalla d’herois nova i que pugin de nivell amb fragments dels cofres. Són les fases 67 a 70, just darrere dels herois nous.",
+     "27 de desembre: fase 65 tancada, versió 0.066. Els caps finals ja entren i canvien com toca. Ara, els herois nous.",
+     "27 de desembre: fase 66 tancada, versió 0.067. Els vuit herois són nous, de dalt a baix. Ara, la pantalla d’herois per raresa i els fragments."
     ]
    },
    {

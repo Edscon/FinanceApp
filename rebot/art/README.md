@@ -19,7 +19,7 @@ Per portar-los al joc, cada mena té la seva carpeta dins de `sortida/` (que no 
 ```sh
 node tinta/exporta.cjs sortida/fin 14 0.8 rata mur porta_cripta     # enemics, caps, objectes i peces de sala
 node tinta/exporta.cjs sortida/fin 14 1.15 ic_pedra                 # icones: la línia més gruixuda, perquè es llegeixin en petit
-node tinta/exporta.cjs sortida/gran 20 0.8 fanaler                  # els herois, que a la pantalla d'inici es veuen grossos
+node tinta/exporta.cjs sortida/gran 17 0.8 fanaler                  # els herois, que a la pantalla d'inici es veuen grossos
 node tinta/exporta.cjs sortida/inici 7 0.9 inici_fons               # l'escena de la pantalla d'inici
 python3 -I marcs.py                                                 # → web/assets/art/marcs.webp i web/js/taula-marcs.js
 python3 -I icones.py                                                # → web/assets/art/icones*.webp i web/js/taula-icones.js
@@ -30,7 +30,9 @@ python3 -I al_joc.py rata ull                                       # torna a re
 
 En quin full va cada dibuix ho diu `FULLS`, a `al_joc.py`: el primer grup que l'accepta se'l queda. Un dibuix nou ha d'anar al full del lloc on surt, perquè no faci baixar res de més: `node tools/proves.mjs` falla si un mapa de L'Eixam demana res que no sigui seu, o si pesa massa. Cap full no passa de 2048 píxels de costat.
 
-Les **postures** (`maquetes/postures.py`) surten de la mateixa maqueta, moguda: `<nom>_a` és el personatge a punt d'atacar (un heroi, apuntant) i `<nom>_f`, un heroi que rep un cop. El joc les busca pel nom i, si no hi són, ensenya el dibuix de sempre. `fig_ferits.py` fa el mateix amb els enemics forts a mitja vida (`<nom>_ferit`): agafa la maqueta de sempre i li treu, li trenca o li clava coses. `fig_retrats.py` pinta el lloc que hi ha darrere de cada heroi al seu retrat (`retrat_<nom>`).
+Els **herois** (`maquetes/fig_heroi_*.py`) es fan amb `heroi.py` i segueixen una regla: una idea, una silueta, una llum. Cada un té cinc postures al seu fitxer: `<nom>` quiet, `<nom>_a` a punt d'atacar, `<nom>_f` rebent un cop, i `<nom>_c` i `<nom>_d`, els dos passos de caminar. `fig_boles.py` en fa la forma de bola, i `cares.py` retalla el medalló de la cara.
+
+Les **postures** dels enemics (`maquetes/postures.py`) surten de la mateixa maqueta, moguda: `<nom>_a` és el personatge a punt d'atacar. El joc les busca pel nom i, si no hi són, ensenya el dibuix de sempre. `fig_ferits.py` fa el mateix amb els enemics forts a mitja vida (`<nom>_ferit`): agafa la maqueta de sempre i li treu, li trenca o li clava coses. `fig_retrats.py` pinta el lloc que hi ha darrere de cada heroi al seu retrat (`retrat_<nom>`).
 
 La icona de l'aplicació surt de la maqueta `icona_heroi` i la fa `icona.py`. Com de gros es veu cada personatge es decideix a `al_joc.py`. La lletra del joc es fa a part, amb `lletra/fes.sh`.
 

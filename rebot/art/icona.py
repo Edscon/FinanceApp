@@ -5,7 +5,7 @@ En fa totes les mides: les d'Android (la clàssica, i la de dues capes amb la ve
 d'arrencada, la de la fitxa de la botiga i la de la web de seguiment. Abans calen els dibuixos:
 
   maquetes/fes.sh icona_heroi fanaler
-  node tinta/exporta.cjs sortida/icona 30 0.95 icona_heroi && node tinta/exporta.cjs sortida/gran 20 0.8 fanaler
+  node tinta/exporta.cjs sortida/icona 30 0.95 icona_heroi && node tinta/exporta.cjs sortida/gran 17 0.8 fanaler
   python3 -I art/icona.py
 """
 import json, os
@@ -17,9 +17,9 @@ ARREL = os.path.join(AQUI, '..')
 RES = os.path.join(ARREL, 'android', 'res')
 CLASSICA = dict(mdpi=48, hdpi=72, xhdpi=96, xxhdpi=144, xxxhdpi=192)
 CAPA = dict(xhdpi=216, xxhdpi=324, xxxhdpi=432)   # 108 dp; se'n veuen com a molt els 72 del mig
-TROS = (4.4, 23.3, 25.4)                          # el tros del dibuix que es veu (centre i costat), en unitats de la maqueta
-TROS_CAPA = (4.9, 22.4, 28.6 * 1.5)               # el mateix per a la icona de dues capes, que molts telèfons retallen en rodó
-CLAR, MIG, FOSC = '#f2c468', '#b4702c', '#34180f'  # llum d'espelma: fa ressaltar la caputxa lila i la flama blava
+TROS = (0.7, 23.2, 26.6)                          # el tros del dibuix que es veu (centre i costat), en unitats de la maqueta
+TROS_CAPA = (1.7, 22.9, 29.0 * 1.5)               # el mateix per a la icona de dues capes, que molts telèfons retallen en rodó
+CLAR, MIG, FOSC = '#f2c468', '#b4702c', '#34180f'  # llum d'espelma: fa ressaltar el fanal blau i la bufanda
 
 
 def dibuix(carpeta, nom):

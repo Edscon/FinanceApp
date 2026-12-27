@@ -59,10 +59,12 @@ def fes(v):
         g.posa('anella', tubm(np.array([q(-3.4 + 1.5 * np.cos(t), 9.0 + 1.5 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 19)]), 0.62, 8), AC, w=1.25, res=0.09, brill=0.8)
         g.posa('fil', tubm(np.array([q(-3.4, 10.4, 0.2), q(-3.6, 14.2, 0.2), q(-3.8, 19.0, 0.2)]), 0.36, 8), '#cfe0ff', w=0.85, emet=0.9, res=0.07, ombra=0)
         ona(g, 'o1', q(6.5, 3.6), 3.6, '#e8f0ff', 12, 100, 0.5); ona(g, 'o2', q(6.5, 3.6), 6.2, '#e8f0ff', 20, 92, 0.5); g.glow(q(-3.5, 12, 2), 5.0, '#cfe0ff', 0.4)
-    elif v == 'armadura':   # l'elm de l'armadura de l'Escuder, amb el llum a dins: plantada, i tothom se la creu
+    elif v == 'armadura':   # la torre de l'Escuder, sola i amb llum a dins: plantada, i tothom se la creu
         import fig_heroi_escuder as E
-        g = Figura(gir=-24, cap=8, U=13.6, y0=6.8 + 1.7, px=62); E.elm(g, A(0, 0, 0), rot((0, 0, 1), 4) @ rot((0, 1, 0), 8) @ rot((1, 0, 0), 4), True)
-        g.posa('coll', torn([(0, -3.1), (3.5, -3.1), (4.3, -3.9), (4.5, -4.9), (0, -4.9)], (0, 0, 0)), E.FE2, w=0.95, res=0.1, brill=0.25, pell=taques(E.FE2, '#4f4846', 1.6, 0.3, 4))
+        T = rot((0, 0, 1), 3); g = Figura(gir=-22, cap=8, U=16.5, y0=9.4, alt=17.0, px=62); q = lambda *k: T @ A(*k); arc = lambda r, h_: [(-r, -h_)] + [(-r * np.cos(a), h_ * 0.25 + r * np.sin(a)) for a in np.linspace(0, np.pi, 11)] + [(r, -h_)]
+        mur = torn([(0, -6.6), (5.4, -6.6), (5.6, -5.6), (4.7, -4.6), (4.5, 2.2), (5.6, 3.4), (5.7, 4.6), (0, 4.6)], (0, 0, 0), T); g.posa('mur', treu(mur, placa(arc(1.9, 2.2)[::-1], 3.0, q(0, -2.2, 4.6), T, r=0.05)), E.FER, w=1.5, res=0.11, brill=0.3, pell=E.ferro(6, 0.8)); g.posa('dins', caixa(q(0, -2.0, 2.6), (2.6, 3.2, 0.3), 0.1, T), '#ffd070', w=0, emet=1, ombra=0, res=0.1)
+        g.posa('arc', tubm(np.array([toca(mur, q(x * 1.18, y * 1.1 - 2.2, 0), T @ A(0, 0, -1))[0] for x, y in corba(arc(1.9, 2.2), pas=3)]), 0.55, 8), E.OR, w=1.15, brill=0.5); [g.posa('re%d' % i, con(q(x, -4.6, 4.3), q(x, 0.6, 4.3), 0.24, 0.24), E.NEG, w=0, res=0.07) for i, x in enumerate((-0.7, 0.7))]; g.posa('re9', con(q(-1.9, -2.6, 4.35), q(1.9, -2.6, 4.35), 0.24, 0.24), E.NEG, w=0, res=0.07)
+        g.posa('cer', aro(q(0, 2.6, 0), 4.4, 5.5, 0.45, T, 0.18), E.OR, w=1.15, brill=0.5, res=0.1); E.merlets(g, 't', q(0, 4.2, 0), T, 5.0, 1.35, 7, alt=2.4); g.glow(q(0, -1.8, 5), 5.5, E.LL, 0.55); g.fanal(q(0, -2, 7), E.LL, 0.6, 6.0)
     elif v == 'carta':      # la carta del Carter: sobre clos amb lacre, de biaix, que ja vola
         T = B @ rot((0, 0, 1), -13); c = B @ A(1.0, 0.2, 0); W, H = 10.4, 7.2; f = lambda x, y, z=0.62: c + T @ A(x * W, y * H, z)
         g.posa('c', caixa(c, (W, H, 0.5), 0.25, T), '#e6e2d6', w=1.6, res=0.14, pell=taques('#efeadb', '#c4bca6', 3.0, 0.26, 4))
