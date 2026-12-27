@@ -27,7 +27,17 @@ module.exports = async (page, shot) => {
     await page.waitForSelector('.rotlle.mapes', { timeout: 4000 });
     await page.waitForTimeout(300);
   };
-  const fits = () => page.$$eval('.mapa', (els) => els.every((x) => x.getBoundingClientRect().right <= innerWidth && x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1));
+  // El que hi ha escrit i dibuixat a cada targeta hi cap (el marc no compta: el daurat surt una mica enfora)
+  const fits = () =>
+    page.$$eval('.mapa', (els) =>
+      els.every((x) => {
+        const r = x.getBoundingClientRect();
+        return r.right <= innerWidth && [...x.querySelectorAll('*:not(.marc)')].every((n) => {
+          const q = n.getBoundingClientRect();
+          return !q.width || (q.right <= r.right + 1 && q.bottom <= r.bottom + 1);
+        });
+      }),
+    );
   if (what === 'tria') {
     // La Baixada, vençuda fins a Difícil: Infern és obert
     await R(() => (window.rebot.save.won.baixada = 2));
@@ -37,6 +47,8 @@ module.exports = async (page, shot) => {
     must(await card('torre').locator('.nivel.n1').isDisabled(), 'sense vèncer-la, la Torre només té la dificultat normal');
     must(await fits(), 'les targetes dels mapes no hi caben');
     await shot('186-calabossos.jpg');
+    await card('baixada').click(); // les dificultats es veuen al mapa triat
+    await page.waitForTimeout(400);
     await card('baixada').locator('.nivel.n2').click();
     await page.waitForTimeout(300);
     const s = await R(() => [...window.rebot.save.abans, ...JSON.parse(localStorage.getItem('rebot.desat.v1')).abans]);
@@ -137,6 +149,11 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(900);
     await maps();
     must(/triat/.test(await card('torre').getAttribute('class')), 'no queda triada la Torre');
+    // Les dificultats es veuen al mapa triat
+    if (what === 'victoria') {
+      await card('baixada').click();
+      await page.waitForTimeout(400);
+    }
     must(await card(what === 'victoria' ? 'baixada' : 'torre').locator('.nivel.n1').isEnabled(), 'no s’ofereix la dificultat següent');
     must((await R(() => window.rebot.save.cofres.or)) === 1, 'el primer cop que es venç un mapa ha de donar un cofre d’or');
   } else if (what === 'taller' || what === 'maquina') {

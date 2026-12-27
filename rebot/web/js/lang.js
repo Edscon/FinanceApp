@@ -948,6 +948,7 @@ export const TEXTS = {
   'A vegades, una relíquia per començar la partida.': ['A veces, una reliquia para empezar la partida.', 'Sometimes, a relic to start your run.'],
   'Obre': ['Abrir', 'Open'],
   'Recull-ho': ['Recoger', 'Collect'],
+  'espurnes': ['chispas', 'sparks'],
   'vidres': ['cristales', 'shards'],
   'relíquia de sortida': ['reliquia de salida', 'starting relic'],
   'Missions': ['Misiones', 'Quests'],

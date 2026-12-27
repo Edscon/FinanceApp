@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "27 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.061",
+ "versio": "0.062",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2655,30 +2655,58 @@
   {
    "nom": "Un inici més clar i un rànquing",
    "versio": "0.062",
-   "estat": "en_curs",
-   "resum": "«Juga» et porta sempre al mode principal, i els modes es trien en un sol lloc.",
+   "estat": "fet",
+   "resum": "«Juga» et porta sempre al mode principal, els modes es trien en un sol lloc i hi ha un rànquing.",
    "fet": [
-    "«Juga» comença sempre el mode principal, amb la dificultat triada al costat del botó.",
-    "«Mapes» i «Modes» ara són un sol lloc: «Modes».",
-    "El rànquing: dotze personatges del joc amb els seus punts i, entremig, la teva millor partida. Mentre jugues, t’avisa quan en passes un.",
-    "Com més dificultat, més val cada punt."
+    "«Juga» comença sempre l’Eixam, el mode principal. A sota diu amb quina dificultat.",
+    "«Mapes» i «Modes» ara són un sol lloc: «Modes». A dalt hi ha l’Eixam i, a sota, tots els mapes de rebots.",
+    "La dificultat té un botó propi al costat de «Juga».",
+    "El rànquing: dotze personatges del joc amb els seus punts i, entremig, la teva millor partida.",
+    "Mentre jugues, t’avisa quan en passes un. Al final de la partida diu a qui has passat i quants punts et falten per passar el següent.",
+    "Com més dificultat, més val cada punt. Per ser el primer cal jugar en Abisme.",
+    "Les teves cinc millors partides i els teus números, tot en el mateix plafó.",
+    "Les marques, posades mesurant viatges sencers del jugador automàtic: acabar en Normal deixa cap al sisè lloc, en Difícil cap al quart i en Abisme cap al segon.",
+    "Proves passades: 355 proves de regles, 348 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Passar totes les proves i els recorreguts amb la pantalla nova.",
-    "Mesurar quants punts es fan de debò i ajustar els de cada personatge."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/437-ranquing.jpg",
+     "peu": "El rànquing, amb la teva marca entre la gent del joc."
+    },
+    {
+     "fitxer": "shots/439-rang-passar.jpg",
+     "peu": "Mentre jugues, t’avisa quan passes algú."
+    },
+    {
+     "fitxer": "shots/440-rang-final.jpg",
+     "peu": "Al final, a qui has passat i qui ve després."
+    },
+    {
+     "fitxer": "shots/436-modes.jpg",
+     "peu": "Tots els modes, en un sol lloc."
+    },
+    {
+     "fitxer": "shots/438-ranquing-meus.jpg",
+     "peu": "Les teves millors partides i els teus números."
+    }
+   ]
   },
   {
    "nom": "Equipament i moneda nova",
    "versio": "0.063",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Casc, guants, botes i més peces que fan més fort cada personatge i que es combinen entre elles.",
-   "inclou": [
-    "Peces d’equipament amb raresa. No es veuen al dibuix, però compten.",
-    "Combinar peces iguals en una de millor, gastant moneda.",
-    "La moneda deixa de ser vidres: seran unes peces rares de color vermell."
-   ]
+   "fet": [
+    "Els vidres ja són granats: unes peces vermelles, amb un dibuix nou. Els que tenies es converteixen sols.",
+    "Vint-i-quatre peces dibuixades, per a sis llocs: casc, cuirassa, guants, botes, anell i amulet. No es veuen a l’heroi, però compten a l’Eixam.",
+    "Cada peça té una xifra i un tret propi. Combinar-ne dues, pagant granats, en fa una de més raresa que es queda els trets de totes dues.",
+    "La pantalla d’equip, amb l’heroi al mig, i una peça a cada cofre del campament."
+   ],
+   "falta": [
+    "Mesurar la dificultat amb l’equip posat, perquè el joc no es torni fàcil.",
+    "Passar totes les proves i els recorreguts."
+   ],
+   "captures": []
   },
   {
    "nom": "Dos camins",
@@ -3050,7 +3078,8 @@
      "26 de desembre: la fase 67 canvia del tot. Deixa de ser una passada d’art i passa a ser un canvi total dels herois, perquè estiguin a l’altura dels caps finals.",
      "26 de desembre: fora la fase «Cartes que ho canvien tot». No t’agrada. Les de darrere pugen un número.",
      "26 de desembre: fase 59 tancada, versió 0.060. L’Eixam ja té el ritme que demanaves, i els caps finals, el seu espai. Ara toquen les fusions de debò i l’ulti.",
-     "27 de desembre: fase 60 tancada, versió 0.061. Fondre dos artefactes ja en crea un de nou, i hi ha nou ultis. Ara, l’inici més clar i el rànquing."
+     "27 de desembre: fase 60 tancada, versió 0.061. Fondre dos artefactes ja en crea un de nou, i hi ha nou ultis. Ara, l’inici més clar i el rànquing.",
+     "27 de desembre: fase 61 tancada, versió 0.062. «Juga» porta sempre al mode principal i ja hi ha rànquing. Ara, l’equipament i els granats."
     ]
    },
    {
