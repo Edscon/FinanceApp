@@ -67,12 +67,16 @@ export function perRebots(i, hero) {
 // ---------- L'ordre ----------
 
 // El que cal per començar, amb el mode i l'heroi que hi ha triats
-export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm ? perEixam(RUTA[0], save.hero) : perRebots(save.dungeon, save.hero));
+// (les icones de les peces, només si se'n porta alguna)
+export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm
+  ? [...perEixam(RUTA[0], save.hero), ...(Object.keys(save.equip.posat).length ? ['icones_equip'] : [])]
+  : perRebots(save.dungeon, save.hero));
 // I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins
 // passat mig minut) i els mapes que vénen després.
 // L'altre mode no es baixa fins que es tria.
 export const deFonsAra = (save) => [
   ...save.heroes.map((id) => HEROES[id].sprite),
   ...perJugar(save),
+  'icones_equip',
   ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...RUTA.slice(1).flatMap((m) => perEixam(m, save.hero))] : []),
 ];

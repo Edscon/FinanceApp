@@ -14,6 +14,8 @@ import * as PANELL from './panells.js';
 import { DUNGEONS, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains, alEixam } from './herois.js';
+import { potMillorar, potCombinar } from './equip.js';
+import * as EQUIP from './equip-panell.js';
 import { TRETS, INICI, ARTEFACTES, PROESES, GRAUS, tretDiu } from './eixam-dades.js';
 import { queObre } from './proeses.js';
 import * as A from './audio.js';
@@ -719,7 +721,7 @@ function heroCard(c, id) {
     up.setAttribute('aria-label', T('Puja {name} al nivell {n}', { name: h.name, n: next.level }));
     const nx = el('span', 'seguent');
     nx.append(T('Nivell {n}: ', { n: next.level }), el('b', null, next.title));
-    up.append(nx, el('b', 'cost', String(lv.need)), iconEl('vidres', 15));
+    up.append(nx, el('b', 'cost', String(lv.need)), iconEl('granat', 15));
     up.addEventListener('click', (ev) => {
       ev.stopPropagation();
       levelUp(c, id, up);
@@ -826,7 +828,7 @@ export function mastery({ save, id, onChange, onClose }) {
   show(body, 'fosc').back = done;
 }
 
-// Nivell d'un heroi, amb la barra de vidres que té per pujar-lo
+// Nivell d'un heroi, amb la barra de granats que té per pujar-lo
 function levelRow(lv) {
   const row = el('div', 'nivell');
   row.append(el('b', null, T('Nivell {n}', { n: lv.level })));
@@ -876,7 +878,7 @@ function upgradeCard(c, u) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { modes: PANELL.modes, graus: PANELL.graus, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel };
+const PANELS = { equip: EQUIP.equip, modes: PANELL.modes, graus: PANELL.graus, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel };
 
 // Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
 export function hubRefresh(flash = null) {
@@ -885,7 +887,7 @@ export function hubRefresh(flash = null) {
   const { save } = c.o;
   if (flash) c.counting = false;
   if (!c.counting) c.count.textContent = String(save.sparks);
-  c.vidres.textContent = String(save.vidres);
+  c.granats.textContent = String(save.granats);
   // Punts d'avís: el que es pot recollir, obrir o pujar
   const marks = {
     missions: COFRES.pending(save) > 0 || save.proeses.noves.length > 0,
@@ -893,6 +895,7 @@ export function hubRefresh(flash = null) {
     regal: COFRES.giftReady(save, c.o.day),
     fites: CODEX.claimable(save) > 0,
     herois: save.heroes.some((id) => META.canLevel(save, id)),
+    equip: potMillorar(save).length > 0 || potCombinar(save),
     millores: META.UPGRADES.some((u) => META.costOf(save, u.id) !== null && META.costOf(save, u.id) <= save.sparks),
   };
   const mark = () => {
@@ -923,7 +926,7 @@ export function hubRefresh(flash = null) {
   else {
     const herois = c.tab === 'herois';
     const head = el('div', 'cap');
-    head.append(el('h2', 'titol', herois ? 'Herois' : 'Millores'), el('p', 'sub', herois ? 'Cada heroi juga diferent. Els vidres el pugen de nivell.' : 'Les millores valen per a totes les partides.'));
+    head.append(el('h2', 'titol', herois ? 'Herois' : 'Millores'), el('p', 'sub', herois ? 'Cada heroi juga diferent. Els granats el pugen de nivell.' : 'Les millores valen per a totes les partides.'));
     list = el('div', 'rotlle');
     if (herois) for (const id of Object.keys(HEROES)) list.append(heroCard(c, id));
     else for (const u of META.UPGRADES) list.append(upgradeCard(c, u));
@@ -949,7 +952,7 @@ export function hubOpen(tab, sub = null) {
   hubRefresh();
 }
 
-// Puja un heroi de nivell amb vidres
+// Puja un heroi de nivell amb granats
 function levelUp(c, id, node) {
   if (c.leaving) return;
   const up = META.levelUp(c.o.save, id);
@@ -1008,11 +1011,12 @@ function home(c) {
     side('dreta', [
       ['rang', 'Rànquing', 'records', () => hubOpen('rang')],
       ['fites', 'Fites', 'fites', () => hubOpen('fites')],
+      ['codex', 'Còdex', 'codex', () => hubOpen('codex')],
     ]),
   );
   c.mid.append(cols, el('div', 'aire'));
 
-  // La placa de l'heroi: nom, nivell, vidres i els dos botons
+  // La placa de l'heroi: nom, nivell, granats i els dos botons
   const lv = META.heroLevel(save, save.hero);
   const plate = el('div', 'placa');
   const gem = el('div', 'gema');
@@ -1033,7 +1037,7 @@ function home(c) {
   if (next) {
     const can = META.canLevel(save, save.hero);
     const up = button('Puja de nivell', () => levelUp(c, save.hero, up), `petit puja${can ? ' pot' : ''}`);
-    up.append(iconEl('vidres', 15), el('b', null, String(lv.need)));
+    up.append(iconEl('granat', 15), el('b', null, String(lv.need)));
     row.append(up);
   }
   row.append(button('Canvia d’heroi', () => hubOpen('herois'), 'petit canvia'));
@@ -1247,7 +1251,7 @@ export function hub(o) {
     return [x, b];
   };
   const [chip, count] = coin('espurnes', 'spark', o.save.sparks - (o.gained || 0), 17);
-  const [glass, vidres] = coin('vidres', 'vidres', o.save.vidres, 19);
+  const [glass, granats] = coin('granats', 'granat', o.save.granats, 19);
   const gear = el('button', 'roda');
   gear.type = 'button';
   gear.setAttribute('aria-label', tr('Ajustos'));
@@ -1265,7 +1269,7 @@ export function hub(o) {
   top.append(nom, right);
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
-  for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['receptari', 'Receptari', 'llibre'], ['codex', 'Còdex', 'codex']]) {
+  for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['equip', 'Equip', 'nav_equip'], ['jugar', 'Jugar', 'eixam'], ['millores', 'Millores', 'nav_millores'], ['receptari', 'Receptari', 'llibre']]) {
     const b = el('button', 'pestanya');
     b.type = 'button';
     b.dataset.va = name;
@@ -1287,7 +1291,7 @@ export function hub(o) {
   root().append(node);
   void node.offsetWidth;
   node.classList.add('on');
-  camp = { node, o, mid, count, vidres, chip, start, tab: null, sub: 'enemics', list: null, leaving: false, counting: o.gained > 0 };
+  camp = { node, o, mid, count, granats, chip, start, obre: hubOpen, tab: null, sub: 'enemics', list: null, leaving: false, counting: o.gained > 0 };
   hubRefresh();
   // Les espurnes de l'última partida es compten a la vista
   if (o.gained > 0) {
@@ -1352,7 +1356,7 @@ export function espera(p, nom = '') {
 }
 
 // Un botó que demana confirmació: el segon toc és el que compta
-function sureButton(text, sure, fn) {
+export function sureButton(text, sure, fn) {
   let armed = 0;
   const b = button(text, () => {
     if (performance.now() < armed) {
@@ -1570,7 +1574,7 @@ function rangEl({ lloc, millor, curt, passats, seguent, hero }) {
 
 // Final de partida: l'heroi, fins on has arribat, les xifres i les espurnes.
 // `path` = { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }; `stats` = [[xifra, etiqueta]]
-// loot: { vidres, chests: [ids] } — els vidres i els cofres que s'han guanyat
+// loot: { granats, chests: [ids] } — els granats i els cofres que s'han guanyat
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
 // viatge: { punts, mapes: [{ icon, name, fet, ara }] }, a l'Eixam
 // rang: el que en diu RANG.apunta, i `hero`: el lloc del rànquing on es queda (vegeu rang.js)
@@ -1685,11 +1689,11 @@ export function ending({ won, title, sub, note, hero, path, viatge = null, rang 
   compten.push([mes, sparks, '+']);
   sp.append(el('span', null, 'Espurnes guanyades'), val);
   box.append(sp);
-  if (loot && loot.vidres) {
-    const vr = el('div', 'fila vidres');
+  if (loot && loot.granats) {
+    const vr = el('div', 'fila granats');
     const n = el('b');
-    n.append(`+${loot.vidres}`, iconEl('vidres', 22));
-    vr.append(el('span', null, 'Vidres guanyats'), n);
+    n.append(`+${loot.granats}`, iconEl('granat', 22));
+    vr.append(el('span', null, 'Granats guanyats'), n);
     box.append(vr);
   }
   if (loot && loot.chests.length) {

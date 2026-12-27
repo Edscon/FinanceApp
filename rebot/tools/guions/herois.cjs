@@ -1,7 +1,7 @@
-// Captures i comprovacions del nivell propi dels herois: targetes, pujar amb vidres, el botí al final i habilitat millorada.
+// Captures i comprovacions del nivell propi dels herois: targetes, pujar amb granats, el botí al final i habilitat millorada.
 // Ús (una captura per crida, segons el paràmetre `captura`):
 //   node tools/play.cjs tools/guions/herois.cjs "captura=nivells&espurnes=120&herois=tots" 360 760 2
-//   node tools/play.cjs tools/guions/herois.cjs "captura=vidres&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&vidres=11" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=granats&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=11" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=clavada&seed=7&pas=3&sala=hard&nivell=6" 360 760 2
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
@@ -17,7 +17,7 @@ module.exports = async (page, shot) => {
     await R(() => {
       const rb = window.rebot;
       Object.assign(rb.save.lvl, { fanaler: 5, guilla: 2, roc: 10 });
-      rb.save.vidres = 9;
+      rb.save.granats = 9;
       rb.camp();
     });
     await page.waitForTimeout(700);
@@ -48,13 +48,13 @@ module.exports = async (page, shot) => {
     must(by.Roc.nivell === 'Nivell 10' && !by.Roc.barra && !by.Roc.seguent && by.Roc.habilitat === 'Terratrèmol IV', `Roc: ${JSON.stringify(by.Roc)}`);
     must(a.every((x) => x.retrat >= 5), `hi ha algun retrat buit: ${JSON.stringify(a.map((x) => [x.nom, x.retrat]))}`);
     await shot('58-herois-nivells.jpg');
-  } else if (what === 'vidres') {
-    // En acabar una partida es recullen vidres i cofres, i a l'inici l'heroi puja pagant-ne
+  } else if (what === 'granats') {
+    // En acabar una partida es recullen granats i cofres, i a l'inici l'heroi puja pagant-ne
     await R(() => {
       const rb = window.rebot;
       rb.manual(true);
       rb.steps(30);
-      rb.run.vidres = 2;
+      rb.run.granats = 2;
       rb.g.s.hero.hp = 1;
       let n = 0;
       while (rb.g.s.phase !== 'dead' && n++ < 40) {
@@ -65,26 +65,26 @@ module.exports = async (page, shot) => {
       rb.manual(false);
     });
     await page.waitForTimeout(3000);
-    const a = await R(() => ({ deixats: window.rebot.run.vidres, vidres: window.rebot.save.vidres, cofres: window.rebot.save.cofres, linia: document.querySelector('.final .vidres b').textContent, dibuixos: document.querySelectorAll('.final .cofres canvas').length, nivell: window.rebot.META.heroLevel(window.rebot.save, 'fanaler').level }));
+    const a = await R(() => ({ deixats: window.rebot.run.granats, granats: window.rebot.save.granats, cofres: window.rebot.save.cofres, linia: document.querySelector('.final .granats b').textContent, dibuixos: document.querySelectorAll('.final .cofres canvas').length, nivell: window.rebot.META.heroLevel(window.rebot.save, 'fanaler').level }));
     console.log(JSON.stringify(a));
-    // Zona 2: un cap vençut (4 vidres i un cofre de fusta) i els que hagin deixat els enemics d'elit
-    must(a.vidres === 11 + 4 + a.deixats && a.linia === `+${4 + a.deixats}` && a.cofres.fusta === 1 && a.dibuixos === 1, `el botí no lliga: ${JSON.stringify(a)}`);
+    // Zona 2: un cap vençut (4 granats i un cofre de fusta) i els que hagin deixat els enemics d'elit
+    must(a.granats === 11 + 4 + a.deixats && a.linia === `+${4 + a.deixats}` && a.cofres.fusta === 1 && a.dibuixos === 1, `el botí no lliga: ${JSON.stringify(a)}`);
     must(a.nivell === 1, 'jugar no ha de pujar el nivell');
-    await shot('59-final-vidres.jpg');
+    await shot('59-final-granats.jpg');
     await page.click('.final .boto:not(.fluix)');
     await page.waitForSelector('.placa', { timeout: 5000 });
     await page.waitForTimeout(800);
-    const vidres = a.vidres;
+    const granats = a.granats;
     await page.click('.boto.puja');
     await page.waitForTimeout(500);
-    const b = await R(() => ({ vidres: window.rebot.save.vidres, gema: document.querySelector('.gema').textContent, guany: document.querySelector('.camp .guany').textContent, xip: document.querySelector('.xip.vidres b').textContent }));
-    must(b.vidres === vidres - 5 && b.gema === '2' && b.guany === 'Nivell 2: +1 d’atac' && b.xip === String(b.vidres), `no ha pujat de nivell: ${JSON.stringify(b)}`);
-    // Sense prou vidres no es puja
-    await R(() => { window.rebot.save.vidres = 0; window.rebot.camp(); });
+    const b = await R(() => ({ granats: window.rebot.save.granats, gema: document.querySelector('.gema').textContent, guany: document.querySelector('.camp .guany').textContent, xip: document.querySelector('.xip.granats b').textContent }));
+    must(b.granats === granats - 5 && b.gema === '2' && b.guany === 'Nivell 2: +1 d’atac' && b.xip === String(b.granats), `no ha pujat de nivell: ${JSON.stringify(b)}`);
+    // Sense prou granats no es puja
+    await R(() => { window.rebot.save.granats = 0; window.rebot.camp(); });
     await page.waitForTimeout(600);
     await page.click('.boto.puja');
     await page.waitForTimeout(300);
-    must((await page.locator('.gema').textContent()) === '2', 'ha pujat sense vidres');
+    must((await page.locator('.gema').textContent()) === '2', 'ha pujat sense granats');
   } else if (what === 'clavada') {
     // Fanaler de nivell 6: la clavada colpeja al voltant
     const a = await R(() => {

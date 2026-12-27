@@ -68,7 +68,7 @@ export const TROBALLES = {
   lluna: { name: 'Bocí de lluna', rar: 3, icon: 'tr_bocilluna', desc: 'Un {x} % de les reaccions passen dues vegades.', prob: { lluna: 0.5 } },
 };
 export const TROB_IDS = Object.keys(TROBALLES);
-export const iconaDe = (id) => TROBALLES[id].icon || `tr_${id}`;
+export const iconaDe = (id) => (TROBALLES[id] ? TROBALLES[id].icon || `tr_${id}` : id); // la resta (les peces d'equip) ja es diuen com la icona
 
 // Una probabilitat que s'acumula: la segona suma menys que la primera, i mai no s'arriba al cent per cent
 export const part = (p, n) => 1 - 1 / (1 + p * n);
@@ -323,7 +323,7 @@ export function troballes(U) {
   function esquiva(s) {
     if (!(s.st.esq > 0) || s.rnd() >= s.st.esq) return false;
     s.hero.inv = 0.45;
-    diu(s, 'didal', s.hero.x, s.hero.y);
+    diu(s, s.tro.n.didal ? 'didal' : 'eq_follet', s.hero.x, s.hero.y); // o les botes de follet
     return true;
   }
   const corre = (s) => (s.tro.ploma > s.t ? TROBALLES.ploma.q.v : 1);

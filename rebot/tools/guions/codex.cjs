@@ -21,7 +21,8 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(600);
   // Obre el còdex i una de les seves pestanyes; res no ha de sortir de la pantalla
   const openCodex = async () => {
-    await page.click('.pestanya[data-va=codex]');
+    if (!(await page.locator('.rombe[data-va=codex]').count())) await page.click('.pestanya[data-va=jugar]');
+    await page.click('.rombe[data-va=codex]');
     await page.waitForSelector('.rotlle.codex', { timeout: 5000 });
     await page.waitForTimeout(450);
   };

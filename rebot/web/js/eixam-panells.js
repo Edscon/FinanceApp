@@ -4,6 +4,7 @@ import { el, frame, iconEl, spriteEl, button, show, close, hash } from './ui.js'
 import * as A from './audio.js';
 import { T, tr, put, num } from './i18n.js';
 import { ARTEFACTES, RECEPTES, PARELLA, EXTRES, PROESES, MERCAT, MENES, REACCIONS, reaccioDe } from './eixam-dades.js';
+import { trets } from './equip-panell.js';
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, xifra } from './eixam-troballes.js';
 import { menesDe } from './eixam-reaccions.js';
 import * as PU from './eixam-pujades.js';
@@ -313,7 +314,7 @@ function ofrena(s, id, i, save) {
   tx.append(nom, desc);
   if (save && !save.trob[id]) {
     const v = el('div', 'nova', 'Nova');
-    v.append(iconEl('vidres', 14), `+${PROESA.PREMI_TROBALLA}`);
+    v.append(iconEl('granat', 14), `+${PROESA.PREMI_TROBALLA}`);
     tx.append(v);
   }
   c.append(ic, tx, el('span', 'cinta', RARESES[d.rar].name));
@@ -1056,6 +1057,7 @@ export function llista({ s, onClose, mostra = null }) {
     list.append(t);
     for (const id of [...tro.ordre].sort((a, b) => TROBALLES[b].rar - TROBALLES[a].rar)) list.append(cartaTroballa(id, tro.n[id], true));
   }
+  if (s.eq) list.append(el('h3', 'seccio', 'Equip'), trets(s.eq.de));
   body.append(list);
   const tanca = () => {
     close();

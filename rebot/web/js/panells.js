@@ -8,6 +8,8 @@ import { NITS, RUTA, GRAUS } from './eixam-dades.js';
 import * as PROESA from './proeses.js';
 import * as RANG from './rang.js';
 import { receptari } from './eixam-panells.js';
+import { sortida } from './equip-panell.js';
+import { RARS, SURT } from './equip.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -19,14 +21,14 @@ const head = (title, sub) => {
   return h;
 };
 
-// Un premi amb la seva icona: { vidres } | { sparks } | { cofre }
+// Un premi amb la seva icona: { granats } | { sparks } | { cofre }
 export function prizeEl(p, size = 18) {
-  const box = el('span', `premi ${p.vidres ? 'de-vidres' : p.sparks ? 'de-espurnes' : 'de-cofre'}`);
+  const box = el('span', `premi ${p.granats ? 'de-granats' : p.sparks ? 'de-espurnes' : 'de-cofre'}`);
   if (p.cofre) box.append(spriteEl(`cofre_${p.cofre}`, size * 1.7));
-  else box.append(el('b', null, `+${p.vidres || p.sparks}`), iconEl(p.vidres ? 'vidres' : 'spark', size));
+  else box.append(el('b', null, `+${p.granats || p.sparks}`), iconEl(p.granats ? 'granat' : 'spark', size));
   return box;
 }
-// El premi d'una proesa de l'Eixam: l'artefacte que obre, un cofre o vidres
+// El premi d'una proesa de l'Eixam: l'artefacte que obre, un cofre o granats
 export function featPrize(p, size = 18) {
   if (!p.obre) return prizeEl(p, size);
   const box = el('span', 'premi de-artefacte');
@@ -166,7 +168,7 @@ function rebotsCard(c, d, i) {
     });
     card.append(tabs);
     const info = META.levelInfo(i, level);
-    const say = level ? `${tr(info.rule)} ${T('+{n} % de vida i +{m} % d’espurnes i vidres.', { n: info.hp, m: info.sparks })}${info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : ''}` : won > 0 ? 'Vençut. Prova’l en una dificultat més alta.' : 'Venç-lo per obrir la dificultat següent.';
+    const say = level ? `${tr(info.rule)} ${T('+{n} % de vida i +{m} % d’espurnes i granats.', { n: info.hp, m: info.sparks })}${info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : ''}` : won > 0 ? 'Vençut. Prova’l en una dificultat més alta.' : 'Venç-lo per obrir la dificultat següent.';
     row.append(el('div', `desc avisnivell n${level}`, say));
   }
   row.append(button('Entra', () => {
@@ -199,7 +201,7 @@ export function graus(c) {
     if (!open) tx.append(el('div', 'desc', T('S’obre acabant el viatge en {name}.', { name: tr(GRAUS[n - 1].name) })));
     else {
       tx.append(el('div', 'desc', n ? info.rule : 'El viatge tal com és.'));
-      if (info.sparks) tx.append(el('div', `desc avisnivell n${n}`, T('Punts ×{p}. +{n} % d’espurnes i vidres.', { p: num(g.punts), n: info.sparks })));
+      if (info.sparks) tx.append(el('div', `desc avisnivell n${n}`, T('Punts ×{p}. +{n} % d’espurnes i granats.', { p: num(g.punts), n: info.sparks })));
       const rec = META.tripRec(save, n);
       if (rec.p) tx.append(el('div', 'record', put(`${T('Rècord: {n} punts', { n: num(rec.p) })}${rec.t ? ` · ${T('acabat en {t}', { t: minuts(rec.t) })}` : ''}`)));
     }
@@ -296,15 +298,28 @@ export function chestsPanel(c) {
     const tx = el('div', 'tx');
     tx.append(el('div', 'nom', d.name));
     const what = el('div', 'dins');
-    what.append(el('span', null, `${d.vidres[0]}–${d.vidres[1]}`), iconEl('vidres', 15), el('span', null, `${d.sparks[0]}–${d.sparks[1]}`), iconEl('spark', 15));
+    what.append(el('span', null, `${d.granats[0]}–${d.granats[1]}`), iconEl('granat', 15), el('span', null, `${d.sparks[0]}–${d.sparks[1]}`), iconEl('spark', 15));
     tx.append(what);
+    // Sempre hi ha una peça d'equip: què és més fàcil que hi surti
+    const w = SURT[id];
+    const tot = w.reduce((a, b) => a + b, 0);
+    const odds = el('div', 'dins odds');
+    odds.append(el('span', null, 'Una peça:'));
+    w.forEach((x, r) => {
+      if (!x) return;
+      const o = el('b', null, T('{n} %', { n: Math.round((100 * x) / tot) }));
+      o.style.color = RARS[r].color;
+      o.setAttribute('aria-label', `${tr(RARS[r].name)}: ${Math.round((100 * x) / tot)} %`);
+      odds.append(o);
+    });
+    tx.append(odds);
     if (d.gift) tx.append(el('div', 'desc', d.gift === 1 ? 'I una relíquia per començar la partida següent.' : 'A vegades, una relíquia per començar la partida.'));
     if (!n) tx.append(el('div', 'desc', DE_ON[id]));
     card.append(ic, tx);
     if (n) card.append(button('Obre', () => openOne(c, id), 'obre'));
     list.append(card);
   }
-  c.mid.append(head('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'Es guanyen jugant. Els vidres pugen els herois de nivell.'), list);
+  c.mid.append(head('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'Es guanyen jugant. A dins hi ha granats, espurnes i una peça d’equip.'), list);
   return list;
 }
 
@@ -334,8 +349,10 @@ export function openOne(c, id) {
       x.append(icon, el('b', null, n), el('span', null, label));
       return x;
     };
-    loot.append(cell(iconEl('vidres', 34), `+${got.vidres}`, 'vidres'), cell(iconEl('spark', 34), `+${got.sparks}`, 'espurnes'));
+    loot.append(cell(iconEl('granat', 34), `+${got.granats}`, 'granats'), cell(iconEl('spark', 34), `+${got.sparks}`, 'espurnes'));
     if (got.gift) loot.append(cell(iconEl('bossa', 34), '+1', 'relíquia de sortida'));
+    body.insertBefore(sortida(got.equip), loot);
+    if (got.equip.peca.r > 1) A.play('fusio');
     if (save.cofres[id] > 0) {
       body.append(button(T('Obre’n un altre ({n})', { n: save.cofres[id] }), () => {
         close(true);

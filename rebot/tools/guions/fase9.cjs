@@ -25,7 +25,7 @@ module.exports = async (page, shot) => {
     });
     await page.waitForTimeout(900);
     must((await page.locator('.camp .pista').count()) === 0, 'a qui ja ha jugat no li cal el consell de principiant');
-    await page.click('.pestanya >> nth=1');
+    await page.click('.pestanya[data-va=millores]');
     await page.waitForTimeout(400);
     const last = page.locator('.camp .rotlle .carta').last();
     await last.scrollIntoViewIfNeeded();

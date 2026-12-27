@@ -1,13 +1,14 @@
-// cofres.js — vidres, cofres, missions del dia i regal diari. Només dades i regles (sense DOM).
-// Els vidres pugen els herois de nivell; les espurnes, en canvi, són per a les millores i per comprar herois.
+// cofres.js — granats, cofres, missions del dia i regal diari. Només dades i regles (sense DOM).
+// Els granats pugen els herois de nivell; les espurnes, en canvi, són per a les millores i per comprar herois.
 import { rng } from './ink.js';
 import { levelAt, isMine, isWell, stretches } from './run.js';
+import { guarda, deCofre } from './equip.js';
 
-// Què hi ha a cada cofre: vidres i espurnes (de…a) i la probabilitat que hi hagi una relíquia de sortida
+// Què hi ha a cada cofre: granats i espurnes (de…a) i la probabilitat que hi hagi una relíquia de sortida
 export const COFRES = {
-  fusta: { name: 'Cofre de fusta', vidres: [4, 6], sparks: [6, 12], gift: 0 },
-  ferro: { name: 'Cofre de ferro', vidres: [10, 14], sparks: [18, 30], gift: 0.35 },
-  or: { name: 'Cofre d’or', vidres: [24, 32], sparks: [55, 80], gift: 1 },
+  fusta: { name: 'Cofre de fusta', granats: [4, 6], sparks: [6, 12], gift: 0 },
+  ferro: { name: 'Cofre de ferro', granats: [10, 14], sparks: [18, 30], gift: 0.35 },
+  or: { name: 'Cofre d’or', granats: [24, 32], sparks: [55, 80], gift: 1 },
 };
 export const COFRE_IDS = Object.keys(COFRES);
 export const GIFT_MAX = 3; // relíquies de sortida que es poden guardar
@@ -16,24 +17,25 @@ export const chests = (save) => COFRE_IDS.reduce((n, id) => n + (save.cofres[id]
 export function addChest(save, id, n = 1) {
   save.cofres[id] = (save.cofres[id] || 0) + n;
 }
-// Obre un cofre. Retorna { id, vidres, sparks, gift }, o null si no n'hi ha cap
+// Obre un cofre. Retorna { id, granats, sparks, gift, equip }, o null si no n'hi ha cap. equip: la peça que hi ha a dins i què se n'ha fet (vegeu `guarda`)
 export function openChest(save, id, rnd = Math.random) {
   if (!COFRES[id] || !(save.cofres[id] > 0)) return null;
   const d = COFRES[id];
   const pick = ([a, b]) => a + Math.floor(rnd() * (b - a + 1));
-  const got = { id, vidres: pick(d.vidres), sparks: pick(d.sparks), gift: rnd() < d.gift && save.gifts < GIFT_MAX };
+  const got = { id, granats: pick(d.granats), sparks: pick(d.sparks), gift: rnd() < d.gift && save.gifts < GIFT_MAX };
   save.cofres[id]--;
-  save.vidres += got.vidres;
+  save.granats += got.granats;
   save.sparks += got.sparks;
   if (got.gift) save.gifts++;
+  got.equip = guarda(save, deCofre(id, rnd));
   progress(save, { cofre: 1 });
   return got;
 }
 
 // Caps vençuts en una partida (també els de la Vetlla)
 export const bossesOf = (run) => (isMine(run) ? 0 : run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
-// Vidres que dona una partida: els que han deixat els enemics d'elit i uns quants per cada cap. Com més dificultat, més en dona.
-export const vidresOf = (run) => Math.round(((run.vidres ?? run.elits ?? 0) + bossesOf(run) * 4) * (1 + levelAt(run.level).sparks));
+// Granats que dona una partida: els que han deixat els enemics d'elit i uns quants per cada cap. Com més dificultat, més en dona.
+export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 4) * (1 + levelAt(run.level).sparks));
 // Cofres que dona una partida: un de fusta per cap; l'últim, de ferro, o d'or si és el primer cop que es venç
 // Al Pou, un per tram: cada tres, de ferro; cada cinc, d'or el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
 export function chestsOf(run, first, record = 0) {
@@ -54,21 +56,21 @@ export function chestsOf(run, first, record = 0) {
 // A l'Eixam, cada fanal encès compta com una sala.
 // key: què compta; max: es queda amb el millor en lloc de sumar; n: el que es demana; when: el mode que cal tenir obert
 export const MISSIONS = {
-  sales: { text: 'Supera {n} sales o fanals', n: 10, prize: { vidres: 4 } },
-  enemics: { text: 'Venç {n} enemics', n: 40, prize: { vidres: 4 } },
-  elits: { text: 'Venç {n} enemics d’elit', n: 3, prize: { vidres: 5 } },
+  sales: { text: 'Supera {n} sales o fanals', n: 10, prize: { granats: 4 } },
+  enemics: { text: 'Venç {n} enemics', n: 40, prize: { granats: 4 } },
+  elits: { text: 'Venç {n} enemics d’elit', n: 3, prize: { granats: 5 } },
   caps: { text: 'Venç {n} caps', n: 2, prize: { cofre: 'fusta' } },
   ratxa: { text: 'Fes una ratxa de {n} rebots', n: 6, max: true, prize: { sparks: 20 } },
   cofre: { text: 'Obre {n} cofres al campament', n: 2, prize: { sparks: 15 } },
-  camp: { text: 'Obre {n} cofres del camp a l’Eixam', n: 20, prize: { vidres: 4 } },
-  altars: { text: 'Omple {n} altars a l’Eixam', n: 5, prize: { vidres: 4 } },
-  puja: { text: 'Puja un heroi de nivell o compra una millora', n: 1, prize: { vidres: 3 } },
+  camp: { text: 'Obre {n} cofres del camp a l’Eixam', n: 20, prize: { granats: 4 } },
+  altars: { text: 'Omple {n} altars a l’Eixam', n: 5, prize: { granats: 4 } },
+  puja: { text: 'Puja un heroi de nivell o compra una millora', n: 1, prize: { granats: 3 } },
   hores: { text: 'Aguanta {n} hores a la Vetlla', n: 4, prize: { cofre: 'fusta' }, when: 'vetlla' },
   mina: { text: 'Completa la Mina d’avui', n: 1, prize: { sparks: 25 }, when: 'mina' },
-  fusions: { text: 'Fes {n} fusions a l’Eixam', n: 2, prize: { vidres: 5 } },
-  reaccions: { text: 'Fes {n} reaccions a l’Eixam', n: 400, prize: { vidres: 4 } },
+  fusions: { text: 'Fes {n} fusions a l’Eixam', n: 2, prize: { granats: 5 } },
+  reaccions: { text: 'Fes {n} reaccions a l’Eixam', n: 400, prize: { granats: 4 } },
   compres: { text: 'Compra {n} coses al Mercader de l’Eixam', n: 2, prize: { sparks: 20 } },
-  portals: { text: 'Travessa {n} portals a l’Eixam', n: 2, prize: { vidres: 5 } },
+  portals: { text: 'Travessa {n} portals a l’Eixam', n: 2, prize: { granats: 5 } },
   nivell: { text: 'Arriba al nivell {n} a l’Eixam', n: 20, max: true, prize: { sparks: 20 } },
   trams: { text: 'Supera {n} trams del Pou', n: 2, prize: { cofre: 'fusta' }, when: 'pou' },
 };
@@ -105,7 +107,7 @@ export const progressOf = (run) => ({ sales: run.rooms - (run.won ? 0 : 1), enem
 
 // ---------- La Mina ----------
 // El premi es tria abans d'entrar i es cobra un cop al dia
-export const VETES = [{ id: 'vidres', prize: { vidres: 18 } }, { id: 'espurnes', prize: { sparks: 70 } }, { id: 'cofre', prize: { cofre: 'ferro' } }];
+export const VETES = [{ id: 'granats', prize: { granats: 18 } }, { id: 'espurnes', prize: { sparks: 70 } }, { id: 'cofre', prize: { cofre: 'ferro' } }];
 export const veta = (save) => VETES.find((v) => v.id === save.mina.pick) || VETES[0];
 export const mineDone = (save, day) => save.mina.day === day;
 export const missions = (save) =>
@@ -115,7 +117,7 @@ export const missions = (save) =>
     return { id, text: m.text, goal: m.n, n, prize: m.prize, done: n >= m.n, paid: !!save.mis.paid[id] };
   });
 const pay = (save, p) => {
-  if (p.vidres) save.vidres += p.vidres;
+  if (p.granats) save.granats += p.granats;
   if (p.sparks) save.sparks += p.sparks;
   if (p.cofre) addChest(save, p.cofre);
   return p;
@@ -139,7 +141,7 @@ export const pending = (save) => missions(save).filter((m) => m.done && !m.paid)
 // ---------- Regal del dia ----------
 
 // Set regals que donen la volta. Saltar-se un dia no fa perdre res: el següent és el que tocava.
-export const REGALS = [{ vidres: 6 }, { sparks: 25 }, { cofre: 'fusta' }, { vidres: 10 }, { sparks: 45 }, { cofre: 'ferro' }, { cofre: 'or' }];
+export const REGALS = [{ granats: 6 }, { sparks: 25 }, { cofre: 'fusta' }, { granats: 10 }, { sparks: 45 }, { cofre: 'ferro' }, { cofre: 'or' }];
 export const giftReady = (save, day) => day > save.regal.day;
 export function claimGift(save, day) {
   if (!giftReady(save, day)) return null;
@@ -151,7 +153,7 @@ export function claimGift(save, day) {
 // Repara la part del desat que és d'aquest fitxer
 export function normalizeChests(s, raw) {
   const num = (x) => (Number.isFinite(+x) ? Math.max(0, Math.floor(+x)) : 0);
-  s.vidres = num(raw.vidres);
+  s.granats = num(raw.granats ?? raw.vidres); // fins a la 0.062 eren vidres
   s.gifts = Math.min(GIFT_MAX, num(raw.gifts));
   for (const id of COFRE_IDS) {
     const n = Math.min(999, num(raw.cofres && raw.cofres[id]));

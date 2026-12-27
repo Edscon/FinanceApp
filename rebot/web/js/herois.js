@@ -1,4 +1,4 @@
-// herois.js — el nivell propi de cada heroi: què costa, en vidres, i què dona cada un. Només dades i regles.
+// herois.js — el nivell propi de cada heroi: què costa, en granats, i què dona cada un. Només dades i regles.
 import { HEROES } from './data.js';
 import { TRETS } from './eixam-dades.js';
 
@@ -9,7 +9,7 @@ export const HERO_MAX = 10;
 const TRACK = ['atk', 'rank', 'perk', 'atk', 'rank', 'perk', 'atk', 'rank', 'hp'];
 const ROMAN = ['', 'II', 'III', 'IV'];
 
-// Vidres per pujar del nivell n al n+1 (null al màxim)
+// Granats per pujar del nivell n al n+1 (null al màxim)
 export const PRICE = [5, 8, 12, 16, 21, 27, 34, 42, 50];
 export const priceOf = (n) => PRICE[n - 1] ?? null;
 
@@ -41,11 +41,12 @@ export function gains(id, level = 1) {
 // hp: mig cors. power: el que pica. rank: el rang del seu tret (TRETS, a eixam-dades.js), que és el de la seva habilitat.
 // I les millores que també hi compten: monedes de sortida (Estalvis), canviar targetes més barat (Regateig),
 // un talismà de casa (Butxaca) i artefactes que lliguen més sovint (Sort).
-export function alEixam(id, level = 1, m = {}) {
+// equip: l'equipament posat (el que torna `sumari` a equip.js), igual per a tots els herois.
+export function alEixam(id, level = 1, m = {}, equip = null) {
   const g = gains(id, level);
   return {
     hero: id, hp: TRETS[id].hp + (m.hp || 0) * 2 + g.hp, power: 1 + 0.06 * ((m.atk || 0) + g.atk) + 0.03 * g.rank, revives: m.revive || 0, rank: g.rank,
-    gold: m.gold || 0, discount: m.price || 0, luck: m.luck || 0, gift: m.start || 0,
+    gold: m.gold || 0, discount: m.price || 0, luck: m.luck || 0, gift: m.start || 0, equip,
   };
 }
 

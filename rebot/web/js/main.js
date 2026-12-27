@@ -28,6 +28,8 @@ import * as I18N from './i18n.js';
 import { ALL as TAULES } from './taules.js';
 import { T } from './i18n.js';
 import { ACC, setAcc } from './acces.js';
+import { rng } from './ink.js';
+import * as EQUIP from './equip.js';
 import { hitHome, prepareHome, imatgesInici } from './inici.js';
 
 window.rebotViu = true; // tots els mòduls s'han llegit bé (ho mira el vigilant d'arrencada d'index.html)
@@ -843,9 +845,9 @@ function onEvent(ev) {
       const d = ENEMIES[ev.type];
       if (run) {
         run.kills++;
-        if (ev.vidre) {
-          run.vidres = (run.vidres ?? run.elits ?? 0) + 1;
-          FX.num(fx, ev.x, ev.y - d.r - 10, '+1 vidre', PAL.rose || '#ff7ad9', 6.5);
+        if (ev.granat) {
+          run.granats = (run.granats ?? run.elits ?? 0) + 1;
+          FX.num(fx, ev.x, ev.y - d.r - 10, '+1 granat', '#ff6a5e', 6.5);
         }
         if (ev.elit) run.elits = (run.elits || 0) + 1;
         RUN.slay(run, ev.type);
@@ -2409,9 +2411,12 @@ async function boot() {
   // ?mestria=feta dona per fets els reptes de l'heroi triat (o ?mestria=9,20,7 hi posa xifres); ?variant=1 li tria la variant
   if (q.get('mestria')) META.setMastery(save, save.hero, q.get('mestria'));
   if (q.get('variant')) META.setAlt(save, save.hero, q.get('variant') === '1');
-  // ?nivell=6 posa l'heroi triat a aquest nivell; ?vidres=120 i ?cofres=2,1,1 (fusta, ferro i or) en donen
+  // ?nivell=6 posa l'heroi triat a aquest nivell; ?granats=120 i ?cofres=2,1,1 (fusta, ferro i or) en donen
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
-  if (q.get('vidres')) save.vidres = +q.get('vidres');
+  if (q.get('granats')) save.granats = +q.get('granats');
+  // ?equip=2 posa una peça d'aquesta raresa (de 0 a 3) a cada lloc, i &peces=12 en deixa tantes més a la bossa
+  if (q.get('equip')) EQUIP.omple(save, Math.min(3, +q.get('equip') || 0), rng(+q.get('seed') || 5));
+  if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 9); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
   if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar
   if (q.get('tutorial') === 'no') save.tutor = true;

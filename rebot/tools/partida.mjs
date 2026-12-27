@@ -8,7 +8,7 @@ import * as RUN from '../web/js/run.js';
 import { RELICS, RELIC, fusionOf } from '../web/js/relics.js';
 import { ENEMIES, PROPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
-import { vidresOf, chestsOf } from '../web/js/cofres.js';
+import { granatsOf, chestsOf } from '../web/js/cofres.js';
 import { score } from './bot.mjs';
 
 export function rng(seed) {
@@ -174,7 +174,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     out.ritme.push({ z: run.zone, step: run.step, kind: r.kind, turns: s.stats.shots || s.turn, t: s.stats.real || s.time, foes: s.stats.kills, hurt: s.stats.hurt, dead: s.phase === 'dead' });
     run.kills += s.stats.kills;
     run.elits += s.stats.elits;
-    run.vidres += s.stats.vidres;
+    run.granats += s.stats.granats;
     out.hurt += hurt;
     const z = out.byZone[run.zone];
     z.rooms++;
@@ -317,7 +317,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   out.list = run.relics;
   out.gold = run.earned;
   out.sparks = RUN.payout({ ...run, won: out.won });
-  out.vidres = vidresOf({ ...run, won: out.won });
+  out.granats = granatsOf({ ...run, won: out.won });
   out.chests = chestsOf({ ...run, won: out.won }, !!o.first);
   return out;
 }

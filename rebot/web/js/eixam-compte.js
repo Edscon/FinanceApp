@@ -2,6 +2,7 @@
 // troballes i de l'heroi. Només comptes: qui ho ensenya és eixam-panells.js.
 import { ARTEFACTES, RECEPTES, REACCIONS, MENES, TRETS } from './eixam-dades.js';
 import { TROBALLES, iconaDe, RARESES } from './eixam-troballes.js';
+import { PECES } from './equip.js';
 import { idDe, nomDe, colorFos } from './eixam-fosos.js';
 import { put } from './i18n.js';
 
@@ -28,6 +29,7 @@ export function font(by, hero) {
     return r ? { name: r.name, icon: MENES[r.de[0]].icon, color: MENES[r.de[1]].color, reaccio: by.slice(2) } : null;
   }
   if (TROBALLES[by]) return { name: TROBALLES[by].name, icon: iconaDe(by), color: RARESES[TROBALLES[by].rar].color, troballa: true };
+  if (by.startsWith('eq_') && PECES[by.slice(3)]) return { name: PECES[by.slice(3)].name, icon: by, color: COP };
   return ALTRES[by] || deArtefacte(by);
 }
 

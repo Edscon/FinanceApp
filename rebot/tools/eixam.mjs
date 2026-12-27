@@ -3,6 +3,7 @@
 // Cada «nom|{…}» és una variant: els mateixos viatges amb uns altres números de eixam-dades.js («*1.1» multiplica el que hi ha), per saber què
 // pesa sense tocar el joc. Sense cap, es juga tal com és. Entorn:
 //   GRAU=2  PERFIL=nu|mig|max (el que es porta de fora: res, mitges millores o totes)  HEROIS=roc,arna  LLAVOR=700  FILS=4 (processos alhora)
+//   EQUIP=0|1|2|3 (amb una peça d'aquesta raresa a cada lloc, triades a l'atzar)
 //   FARMEJA=20 (segons que es queda amb el portal obert)  REFLEXOS=0.35 (un jugador més lent)  MAPA=panta (per quin comença)  MAPES=1 (quants en juga)
 //   DETALL=1 (cada viatge perdut, on i per què)  MAL=1 (quina part del mal fa cada cosa, i amb què s'acaba)
 // Amb 32 viatges, el marge és de vuit o nou punts amunt o avall; amb 64, de sis. Per veure diferències petites en calen uns quants centenars.
@@ -13,6 +14,8 @@ import * as TROB from '../web/js/eixam-troballes.js';
 import * as INDR from '../web/js/eixam-indrets.js';
 import { alEixam } from '../web/js/herois.js';
 import { TANCATS_TOTS } from '../web/js/proeses.js';
+import { newSave } from '../web/js/meta.js';
+import * as EQUIP from '../web/js/equip.js';
 import * as ULT from '../web/js/eixam-ulti.js';
 import { play } from './eixam-bot.mjs';
 
@@ -25,6 +28,14 @@ const tram = (s) => (NITS[RUTA[s.mapa]].sol ? 1 : s.portal ? 2 : s.tm >= VIATGE.
 const PERFILS = { nu: [1, {}], mig: [5, { hp: 1, atk: 2, gold: 10, luck: 1 }], max: [10, { hp: 2, atk: 4, revive: 1, gold: 30, price: 0.2, luck: 3, start: 1 }] };
 const perfil = PERFILS[ENV.PERFIL] ? ENV.PERFIL : 'mig';
 const grau = +ENV.GRAU || 0;
+// L'equipament d'un viatge: amb la mateixa llavor, sempre les mateixes peces
+function equipament(seed) {
+  if (!ENV.EQUIP) return null;
+  const save = newSave();
+  let k = (seed * 7919 + 13) % 2147483647;
+  EQUIP.omple(save, +ENV.EQUIP, () => (k = (k * 48271) % 2147483647) / 2147483647);
+  return EQUIP.sumari(save);
+}
 
 // Canvia els números d'una variant, allà on són
 function canvia(quins) {
@@ -46,7 +57,7 @@ if (process.send) {
     let hp = null;
     let morts = 0;
     const { s, log } = play({
-      ...alEixam(hero, nivell, millores), seed, grau, nit: ENV.MAPA || RUTA[0], oberts: perfil === 'max' ? TANCATS_TOTS : [],
+      ...alEixam(hero, nivell, millores, equipament(seed)), seed, grau, nit: ENV.MAPA || RUTA[0], oberts: perfil === 'max' ? TANCATS_TOTS : [],
     }, {
       max: 4500, reflexos: +ENV.REFLEXOS || 0.2, farmeja: ENV.FARMEJA ? +ENV.FARMEJA : 20, mapes: +ENV.MAPES || 9,
       onStep: (s) => {
@@ -97,7 +108,7 @@ if (process.send) {
       mes();
     })));
     const acabats = R.filter((r) => r.fase === 'fi');
-    console.log(`${nom} · ${GRAUS[grau].name}, perfil ${perfil} · ${R.length} viatges, acabats ${cent(acabats.length, R.length)} · ${(mig(R.map((r) => r.t)) / 60).toFixed(1)} min · ${Math.round(mig(R.map((r) => r.punts)))} punts (acabats: ${Math.round(mig(acabats.map((r) => r.punts)))}) · ${Math.round(mig(R.map((r) => r.espurnes)))} espurnes`);
+    console.log(`${nom} · ${GRAUS[grau].name}, perfil ${perfil}${ENV.EQUIP ? `, equip ${EQUIP.RARS[+ENV.EQUIP].name}` : ''} · ${R.length} viatges, acabats ${cent(acabats.length, R.length)} · ${(mig(R.map((r) => r.t)) / 60).toFixed(1)} min · ${Math.round(mig(R.map((r) => r.punts)))} punts (acabats: ${Math.round(mig(acabats.map((r) => r.punts)))}) · ${Math.round(mig(R.map((r) => r.espurnes)))} espurnes`);
     RUTA.forEach((id, m) => {
       const A = R.filter((r) => r.mapa >= m && (r.trams[m * 3] || r.trams[m * 3 + 1]));
       if (!A.length) return;

@@ -12,6 +12,7 @@ import * as A from './audio.js';
 import * as FX from './fx.js';
 import { MENES } from './eixam-dades.js';
 import { TROBALLES, COFRE, iconaDe, raresaDe, preu } from './eixam-troballes.js';
+import { Q as EQ } from './eixam-equip.js';
 import { cosa, damuntCap, esVeu, lluir, retol } from './eixam-dibuix.js';
 import { estrella, bafarada } from './eixam-efectes.js';
 import * as PZ from './pinzell.js';
@@ -23,6 +24,7 @@ const surt = (k) => 1 - (1 - k) ** 3;
 const PER_FILA = 18; // troballes que caben a cada fila de baix
 const Q = 17; // costat de cada una, en unitats de pantalla
 const PAS = 18.4;
+const LLUNA = EQ.lluna;
 
 // or.veu: el número que es llegeix, que corre darrere del de debò. or.M: les monedes que hi van volant. or.apunt: ja n'hi ha prou per a un cofre.
 // senyals.L: els que s'estan veient. pop: les de la filera que fan un bot. cd: quan es va veure l'últim de cada una. volen: el que acaba de sortir
@@ -275,7 +277,114 @@ const SENYAL = {
     },
   },
   doblefons: { max: 0.05, pinta() {} }, // es veu a la ruleta
+
+  // I les peces de l'equip que fan alguna cosa (vegeu eixam-equip.js)
+  eq_capell: {
+    max: 0.7, so: 'block',
+    fx: (E, e) => (FX.num(E.fx, e.x, e.y - 28, T('Parat!'), '#e8edf5', 11), FX.sparks(E.fx, e.x, e.y - 14, 10, '#fff0c8', 130)),
+    pinta(E, o, k) {
+      segueix(o, E);
+      PZ.anell(E.v.ctx, o.x, o.y - 12, 8 + 15 * surt(k), k, '#cfd8e6', 3.2, 5);
+      infla(E, o, k * 0.5, 19, 43);
+    },
+  },
+  eq_roses: {
+    max: 0.32, cada: 0.12, so: 'abrull', fx: (E, e) => E.fx.parts.length < 220 && FX.chips(E.fx, e.x, e.y - 10, 5, '#b8323f', 95),
+    pinta(E, o, k) {
+      // Sis espines que surten de cop, com una estrella
+      for (let i = 0; i < 6; i++) PZ.punxa(E.v.ctx, o.x, o.y - 9, o.s + i * 1.047, 5 + 8 * surt(k), 2.6, '#8a2a34', 1 - k * k, i);
+    },
+  },
+  eq_corall: {
+    max: 1.2, fx: (E, e) => FX.chips(E.fx, e.x, e.y - 14, 14, '#e2404a', 150),
+    pinta: (E, o, k) => (segueix(o, E), puja(E, o, k, 24, 40)),
+  },
+  eq_serp: {
+    max: 0.42, cada: 0.14,
+    pinta(E, o, k) {
+      // Dues gotes que rellisquen avall, com d'una mossegada
+      const { ctx } = E.v;
+      for (const c of [-3.4, 3.4]) {
+        const y = o.y - 15 + 8 * k * k;
+        ctx.beginPath();
+        ctx.moveTo(o.x + c, y - 6);
+        ctx.quadraticCurveTo(o.x + c + 3.2, y + 0.6, o.x + c, y + 2.4);
+        ctx.quadraticCurveTo(o.x + c - 3.2, y + 0.6, o.x + c, y - 6);
+        ctx.globalAlpha = Math.min(1, (1 - k) * 2.4);
+        ctx.fillStyle = MENES.veri.color;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    },
+  },
+  eq_neu: { max: 0.4, cada: 0.14, pinta: (E, o, k) => estrella(E.v.ctx, o.x, o.y - 12, 11 * Math.sin(Math.PI * Math.min(1, 0.25 + k)), 6, o.s, '#cfefff', 1 - k * k, { dins: 0.3, gir: k * 0.8 }) },
+  eq_lluna: { max: 0.05, so: 'anima', pinta() {} }, // la llàgrima que cau, a `llagrimes`
+  eq_llegues: {
+    max: 0.9, so: 'aleteig', fx: (E, e) => (FX.num(E.fx, e.x, e.y - 30, T('A córrer!'), '#ffe39a', 11), FX.dust(E.fx, e.x, e.y, 10, '#c9b896', 80)),
+    pinta: (E, o, k) => (segueix(o, E), puja(E, o, k, 18, 38)),
+  },
+  eq_campaneta: {
+    max: 0.9, so: 'esquella',
+    pinta(E, o, k) {
+      segueix(o, E);
+      PZ.anell(E.v.ctx, o.x, o.y - 8, 10 + 30 * surt(k), k, '#e8edf5', 2.6, 4);
+    },
+  },
+  eq_esclops: { max: 0.45, fx: (E, e) => FX.shake(E.fx, 1.2), pinta: (E, o, k) => infla(E, o, k * 0.5, 17, 4) },
+  eq_follet: {
+    max: 0.7, so: 'aleteig', fx: (E, e) => (FX.num(E.fx, e.x, e.y - 26, T('Esquivat!'), '#c9f08a', 10), FX.chips(E.fx, e.x, e.y - 8, 7, '#6fae4a', 100)),
+    pinta: (E, o, k) => (segueix(o, E), puja(E, o, k, 15, 34)),
+  },
 };
+
+// Les llàgrimes del Medalló de lluna, que cauen sobre un enemic, i la Campaneta de plata, que guarda l'heroi mentre sona
+function equip(E) {
+  const { eq, hero: h, t } = E.s;
+  if (!eq) return;
+  const { ctx } = E.v;
+  for (const p of eq.llagrimes) {
+    const k = clamp(1 - p.t / LLUNA.triga, 0, 1);
+    const y = p.y - 12 - 74 * (1 - k * k);
+    const a = Math.min(1, k * 5);
+    ctx.globalCompositeOperation = 'lighter';
+    lluir(ctx, p.x, p.y - 2, 5 + 13 * k, '#cfd8ff', 0.5 * k);
+    lluir(ctx, p.x, y, 15, '#cfd8ff', 0.6 * a);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.moveTo(p.x, y - 13);
+    ctx.quadraticCurveTo(p.x + 7.5, y + 1, p.x, y + 5);
+    ctx.quadraticCurveTo(p.x - 7.5, y + 1, p.x, y - 13);
+    ctx.fillStyle = '#eef2ff';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  const q = eq.guarda - t;
+  if (q > 0) {
+    const a = Math.min(1, q * 2.5);
+    const b = ACC.calm ? 0 : Math.sin(E.time * 3.2);
+    ctx.globalCompositeOperation = 'lighter';
+    lluir(ctx, h.x, h.y - 16, 34 + b, '#dfe8ff', 0.34 * a);
+    ctx.globalCompositeOperation = 'source-over';
+    PZ.cercol(ctx, h.x, h.y, 17 + b * 0.6, 2, 7, 0, 0.62);
+    ctx.globalAlpha = 0.8 * a;
+    ctx.fillStyle = '#e8edf5';
+    ctx.fill('evenodd');
+    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.translate(h.x, h.y - 47);
+    ctx.rotate(ACC.calm ? 0 : Math.sin(E.time * 9) * 0.3);
+    ctx.translate(-h.x, -(h.y - 47));
+    cosa(E, 'eq_campaneta', h.x, h.y - 42, 15, 0, 1, 1, a);
+    ctx.restore();
+  }
+}
 
 // Una troballa acaba de fer alguna cosa (ev: { id, x, y, r })
 export function senyal(E, ev) {
@@ -287,10 +396,11 @@ export function senyal(E, ev) {
   if (q.cada && E.time - (S.cd[ev.id] ?? -9) < q.cada) return;
   S.cd[ev.id] = E.time;
   if (S.L.length > 14) S.L.shift();
-  S.L.push({ id: ev.id, x: ev.x, y: ev.y, r: ev.r || TROBALLES[ev.id].q?.r || 20, s: (ev.x * 0.37 + ev.y * 0.13) % 6.28, life: 0, max: q.max });
+  S.L.push({ id: ev.id, x: ev.x, y: ev.y, r: ev.r || (TROBALLES[ev.id] && TROBALLES[ev.id].q?.r) || 20, s: (ev.x * 0.37 + ev.y * 0.13) % 6.28, life: 0, max: q.max });
   if (q.fx) q.fx(E, ev);
 }
 export function sobre(E) {
+  equip(E);
   for (const o of E.senyals.L) SENYAL[o.id].pinta(E, o, o.life / o.max);
   E.v.ctx.globalAlpha = 1;
 }

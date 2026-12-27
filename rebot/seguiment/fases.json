@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "27 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.062",
+ "versio": "0.063",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2694,30 +2694,61 @@
   {
    "nom": "Equipament i moneda nova",
    "versio": "0.063",
-   "estat": "en_curs",
-   "resum": "Casc, guants, botes i més peces que fan més fort cada personatge i que es combinen entre elles.",
+   "estat": "fet",
+   "resum": "Casc, cuirassa, guants, botes, anell i amulet, que es combinen pagant granats, la moneda vermella nova.",
    "fet": [
-    "Els vidres ja són granats: unes peces vermelles, amb un dibuix nou. Els que tenies es converteixen sols.",
-    "Vint-i-quatre peces dibuixades, per a sis llocs: casc, cuirassa, guants, botes, anell i amulet. No es veuen a l’heroi, però compten a l’Eixam.",
-    "Cada peça té una xifra i un tret propi. Combinar-ne dues, pagant granats, en fa una de més raresa que es queda els trets de totes dues.",
-    "La pantalla d’equip, amb l’heroi al mig, i una peça a cada cofre del campament."
+    "Els vidres ara són granats: unes peces rares de color vermell. Els que tenies es converteixen sols.",
+    "Sis llocs per equipar: casc, cuirassa, guants, botes, anell i amulet. Vint-i-quatre peces dibuixades una per una.",
+    "No es veuen a l’heroi, però compten a l’Eixam, i les porten tots els herois.",
+    "Cada peça dona una xifra i un tret propi. N’hi ha que paren un cop, que esclaten quan et toquen, que enverinen o que t’aixequen quan caus.",
+    "Combinar-ne dues de la mateixa raresa en fa una de millor, que es queda els trets de totes dues. Si el tret és el mateix, puja de nivell.",
+    "Abans de pagar es veu exactament què en sortirà. Les que no vols es desfan en granats.",
+    "Cada cofre del campament porta una peça, i més bona com millor és el cofre. Si ja jugaves, hi trobaràs dos cofres de ferro per estrenar-ho.",
+    "A la partida, cada peça que fa alguna cosa té el seu senyal al camp. A la pausa hi ha la llista de tot el que portes.",
+    "Mesurat amb el jugador automàtic perquè el joc no es torni fàcil. Amb totes les millores i tot l’equip llegendari, acaba 94 viatges de cada cent en Normal, 80 en Difícil, 73 en Infern i 56 en Abisme.",
+    "Proves passades: 373 proves de regles, 356 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Mesurar la dificultat amb l’equip posat, perquè el joc no es torni fàcil.",
-    "Passar totes les proves i els recorreguts."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/441-equip.jpg",
+     "peu": "La pestanya nova: l’heroi, els sis llocs i les peces que tens."
+    },
+    {
+     "fitxer": "shots/443-combinar.jpg",
+     "peu": "Combinar: es veu què en sortirà abans de pagar."
+    },
+    {
+     "fitxer": "shots/444-peca-nova.jpg",
+     "peu": "La peça nova, amb els trets de totes dues."
+    },
+    {
+     "fitxer": "shots/445-cofre-peca.jpg",
+     "peu": "Cada cofre del campament porta una peça."
+    },
+    {
+     "fitxer": "shots/442-trets.jpg",
+     "peu": "Tot el que portes posat, en una sola llista."
+    },
+    {
+     "fitxer": "shots/446-equip-camp.jpg",
+     "peu": "A la partida: les peces també hi fan la seva."
+    }
+   ]
   },
   {
    "nom": "Dos camins",
    "versio": "0.064",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Quan caigui un cap final s’obriran dos portals, i triaràs cap on vas.",
-   "inclou": [
+   "falta": [
     "Un mapa nou, la Vila Buida, amb enemics propis i l’Espantall de cap final.",
     "Cada portal ensenya on porta i què hi trobaràs, abans d’entrar-hi.",
     "La dificultat i els premis, mesurats perquè cap camí no sigui sempre el bo."
-   ]
+   ],
+   "fet": [
+    "Decidit com serà: després del Cementiri tries dos dels mapes que hi hagi, en l’ordre que vulguis, i al final sempre hi ha el far."
+   ],
+   "captures": []
   },
   {
    "nom": "La Geoda",
@@ -3079,7 +3110,8 @@
      "26 de desembre: fora la fase «Cartes que ho canvien tot». No t’agrada. Les de darrere pugen un número.",
      "26 de desembre: fase 59 tancada, versió 0.060. L’Eixam ja té el ritme que demanaves, i els caps finals, el seu espai. Ara toquen les fusions de debò i l’ulti.",
      "27 de desembre: fase 60 tancada, versió 0.061. Fondre dos artefactes ja en crea un de nou, i hi ha nou ultis. Ara, l’inici més clar i el rànquing.",
-     "27 de desembre: fase 61 tancada, versió 0.062. «Juga» porta sempre al mode principal i ja hi ha rànquing. Ara, l’equipament i els granats."
+     "27 de desembre: fase 61 tancada, versió 0.062. «Juga» porta sempre al mode principal i ja hi ha rànquing. Ara, l’equipament i els granats.",
+     "27 de desembre: fase 62 tancada, versió 0.063. Ja hi ha equipament i granats. Ara, dos camins i un mapa nou."
     ]
    },
    {

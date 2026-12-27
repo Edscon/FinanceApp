@@ -64,10 +64,12 @@ module.exports = async (page, shot) => {
     const pic = (n, name) => snap(`${lang === 'es' ? n : n + 1}-${lang}-${name}.jpg`);
     await fits('campament');
     if (lang !== 'ca') await pic(160, 'campament');
-    await page.click('.pestanya >> nth=1');
+    await page.click('.pestanya[data-va=equip]');
+    await fits('equip');
+    await page.click('.pestanya[data-va=millores]');
     await fits('millores');
     if (lang !== 'ca') await pic(162, 'millores');
-    await page.click('.pestanya >> nth=0');
+    await page.click('.pestanya[data-va=herois]');
     await page.waitForTimeout(200);
     await page.click('.camp .mestria >> nth=0');
     await fits('mestria');
@@ -84,7 +86,8 @@ module.exports = async (page, shot) => {
     await page.click('.pestanya[data-va=jugar]');
     await page.click('.ala.graus');
     await fits('dificultat');
-    await page.click('.pestanya[data-va=codex]');
+    await page.click('.pestanya[data-va=jugar]');
+    await page.click('.rombe[data-va=codex]');
     for (const t of ['enemics', 'reliquies']) {
       await page.click(`.subpestanyes .sub[data-sub="${t}"]`);
       await fits(`còdex ${t}`);

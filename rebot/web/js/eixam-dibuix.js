@@ -1157,7 +1157,7 @@ function heroi(E, damunt = 1) {
   const h = s.hero;
   const nom = h.type === 'escuder' && s.tret.sola > 0 ? 'escuder_sol' : HEROES[h.type].sprite; // sense l'armadura, el ratolí tot sol
   const esc = ESC * 1.06 * VI.encongit(s) * UD.gegant(E); // entrant al portal, s'hi fa petit
-  const segur = UD.segur(E); // amb la ulti en marxa
+  const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t); // amb la ulti en marxa, o mentre sona la campaneta que porta
   const ferit = h.inv > R.inv - 0.3 && !segur;
   const vol = s.tret.vol; // l'Arna, disparada
   const p = ferit ? postura(nom, '_f') : s.whip ? postura(nom, '_a') : nom;
@@ -1923,7 +1923,7 @@ function manta(E, a) {
   }
   peca(ctx, 'terra_manta', a.x, a.y + 9, 1.3, false, E.res);
   ctx.globalAlpha = 1;
-  const L = a.gen ? a.gen.filter((o) => !o.venut).map((o) => (MERCAT.coses[o.k] ? MERCAT.coses[o.k].icon : o.id)) : ['bossa', 'font', 'vidres'];
+  const L = a.gen ? a.gen.filter((o) => !o.venut).map((o) => (MERCAT.coses[o.k] ? MERCAT.coses[o.k].icon : o.id)) : MERCAT.manta;
   L.forEach((nom, i) => cosa(E, nom, a.x + (i - (L.length - 1) / 2) * 10.5, a.y + 7.5 + (i % 2) * 2, 9.5, 0, 1, 1, surt * marxa));
 }
 function venedor(E, a) {

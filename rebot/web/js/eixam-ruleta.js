@@ -61,9 +61,9 @@ function explica(p) {
   rar.append(el('span', null, p.sota));
   if (p.extra) rar.append(p.extra);
   if (p.n > 1) rar.append(el('b', 'quants', `×${p.n}`));
-  if (p.vidres) {
+  if (p.granats) {
     const v = el('b', 'nova', 'Nova');
-    v.append(iconEl('vidres', 14), `+${p.vidres}`);
+    v.append(iconEl('granat', 14), `+${p.granats}`);
     rar.append(v);
   }
   d.append(el('div', 'nom', p.nom), rar);
@@ -79,7 +79,7 @@ function explica(p) {
 }
 
 // or: el cofre és dels bons (els que no es paguen). titol: una línia a sobre, si cal. tires: [{ cartes: [carta…], premi }], amb el premi a FI;
-// premi: { icon, marc, color, rar (de 0 a 3), nom, sota, cos o desc, n, abans, ara, vidres, extra }. ritme: 1, tan llarga com pot ser.
+// premi: { icon, marc, color, rar (de 0 a 3), nom, sota, cos o desc, n, abans, ara, granats, extra }. ritme: 1, tan llarga com pot ser.
 // segueix(): si el dit no s'ha aixecat. onFi(e): e, el toc que l'ha tancada (o null)
 export function ruleta({ or = false, titol = '', tires, ritme = 1, segueix = () => false, onFi }) {
   const n = tires.length;
@@ -344,7 +344,7 @@ export function ruleta({ or = false, titol = '', tires, ritme = 1, segueix = () 
     pinta(dt);
     if (parades === n) {
       // Amb el dit a la pantalla, la nit continua sola quan hi ha hagut temps de llegir-ho
-      const espera = n > 1 ? 2.6 : tires[0].premi.vidres || !(tires[0].premi.n > 1) ? 2.3 : 1.35;
+      const espera = n > 1 ? 2.6 : tires[0].premi.granats || !(tires[0].premi.n > 1) ? 2.3 : 1.35;
       if (segueix()) sol += dt;
       else sol = 0;
       temps.style.transform = `scaleX(${clamp(sol / espera, 0, 1)})`;

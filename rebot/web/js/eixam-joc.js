@@ -27,6 +27,7 @@ import * as A from './audio.js';
 import * as META from './meta.js';
 import { HEROES } from './data.js';
 import { alEixam } from './herois.js';
+import * as EQUIP from './equip.js';
 import * as PROESA from './proeses.js';
 import { PAL, llumDe, postura, prepare, clearSprites, quedaNomes } from './art.js';
 import { enOrdre, totDe } from './carregues.js';
@@ -95,7 +96,7 @@ export function inicia(o) {
   const id = save.hero;
   // «rang=2» prova el tret de l'heroi amb aquest rang, sense haver-lo de pujar de nivell
   const rang = o.prova && o.prova.get('rang');
-  const de = alEixam(id, META.heroLevel(save, id).level, META.metaOf(save));
+  const de = alEixam(id, META.heroLevel(save, id).level, META.metaOf(save), EQUIP.sumari(save));
   // La primera nit de totes s'espera que es llegeixi què s'ha de fer (primera=si, per provar-ho)
   const primera = o.prova ? o.prova.get('primera') === 'si' : !save.stats.nits;
   const s = o.nit || X.create({
@@ -417,6 +418,8 @@ const ESCLAT = {
   metxa: ['#8fe9ff', 'flama', 0.3, '#1c2f3d'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
   bola: ['#ff8a3a', 'boom', 1, '#3b2a26'], calamarsa: ['#a9e4ff', 'glac', 0.15, '#cfefff'], // les reaccions que cauen o que roden
   petard: ['#ff8a3a', 'petard', 0.35, null], esquella: ['#ffe9b0', 'soft', 0.5, null], // les troballes que esclaten
+  eq_davantal: ['#ff9a4a', 'flama', 0.6, '#3b2a26'], eq_brasa: ['#ff9a4a', 'petard', 0.2, '#3b2a26'], // i les peces d'equip
+  eq_lluna: ['#cfd8ff', 'burst', 0.3, null], eq_esclops: ['#e8c79a', 'slam', 0.5, '#6b5a48'],
 };
 // Quan ve un enemic fort es diu qui és, i prou: el que fa es veu a terra. El nom, com es diu quan en venen uns quants, i el so
 const FORTS = {
@@ -1052,7 +1055,7 @@ function passa(ev) {
       A.buzz([25, 40, 60]);
       break;
     case 'fusio': {
-      // La primera vegada que es fa cada una, queda apuntada al receptari i dona vidres
+      // La primera vegada que es fa cada una, queda apuntada al receptari i dona granats
       const ids = ev.id ? [ev.id] : ev.ids;
       const premi = PROESA.fosa(E.save, ids);
       E.o.store();
@@ -1062,7 +1065,7 @@ function passa(ev) {
       FX.sparks(fx, h.x, h.y - 8, 30, '#ffd98a', 170);
       FX.shake(fx, 2.6);
       A.play('fusio');
-      avisa({ text: put(nomDe({ ids })), sub: put(descDe({ ids })), peu: premi ? T('Fusió nova: +{n} vidres', { n: premi }) : '', fusio: { id: ids.join('+'), de: ev.id ? RECEPTES[ev.id].from : ids }, dur: premi ? 3.4 : 2.8 });
+      avisa({ text: put(nomDe({ ids })), sub: put(descDe({ ids })), peu: premi ? T('Fusió nova: +{n} granats', { n: premi }) : '', fusio: { id: ids.join('+'), de: ev.id ? RECEPTES[ev.id].from : ids }, dur: premi ? 3.4 : 2.8 });
       break;
     }
     case 'cura':
@@ -1188,7 +1191,7 @@ function reaccio(ev) {
     E.lent = Math.max(E.lent, 0.5);
     anell(ev.x, ev.y - 6, 10, 80, MENES[R.de[1]].color, 0.7, 3.2, true);
     A.play('troballa', undefined, 0.3);
-    if (E.cua.length < 2) avisa({ text: R.name, sub: R.desc, peu: T('Reacció nova: +{n} vidre', { n: PROESA.PREMI_REACCIO }), reaccio: ev.id, dur: 2.7, segueix: true });
+    if (E.cua.length < 2) avisa({ text: R.name, sub: R.desc, peu: T('Reacció nova: +{n} granat', { n: PROESA.PREMI_REACCIO }), reaccio: ev.id, dur: 2.7, segueix: true });
   }
 }
 
@@ -1212,7 +1215,7 @@ function tira(o, L, min) {
     const d = TROBALLES[o.id];
     const nova = PROESA.trobada(save, o.id);
     if (nova) E.desar = true;
-    premi = { ...cartaTro(o.id), rar: d.rar, nom: d.name, sota: raresaDe(o.id).name, desc: d.desc, n: o.n, abans: o.n > 1 ? num(xifra(o.id, o.n - 1)) : null, ara: num(xifra(o.id, o.n)), vidres: nova ? PROESA.PREMI_TROBALLA : 0 };
+    premi = { ...cartaTro(o.id), rar: d.rar, nom: d.name, sota: raresaDe(o.id).name, desc: d.desc, n: o.n, abans: o.n > 1 ? num(xifra(o.id, o.n - 1)) : null, ara: num(xifra(o.id, o.n)), granats: nova ? PROESA.PREMI_TROBALLA : 0 };
   } else premi = { ...cartaArt(o.id, o.rar), rar: o.rar, nom: put(nomDe(dut(o.id))), sota: put(`${tr(RARESES[o.rar].name)} · ${PANELL.nivellEl(o)}`), cos: PANELL.filesEl(o.canvis), n: 1 };
   cartes[FI] = premi;
   return { cartes, premi };

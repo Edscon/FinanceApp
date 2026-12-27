@@ -105,16 +105,16 @@ export const abast = (s, q) => q.r * gran(s);
 
 // U: el que cal del motor (vegeu eixam.js): near, hurt, seen, or, atzar
 export function ultis(U) {
-  const ritme = (s) => 1 + (s.st.cad - 1) * ULTI.cad;
+  const ritme = (s) => 1 + (s.st.cad - 1) * ULTI.cad + s.st.ulti;
 
   // Un cop de la ulti `a`
   function pica(s, a, e, mal, p, o = {}) {
     const f = FOES[e.type];
     if (e.dead || f.manso) return;
-    let part = mal;
+    let part = mal * (1 + s.st.dent);
     if (e.boss || f.elit) {
       const ja = a.tret[e.id] || 0;
-      part = (SOSTRE[e.boss ? 'cap' : 'fort'][a.lvl - 1] - ja) * p;
+      part = (SOSTRE[e.boss ? 'cap' : 'fort'][a.lvl - 1] * (1 + s.st.dent) - ja) * p;
       a.tret[e.id] = ja + part;
     }
     U.hurt(s, e, e.maxHp * part, { by: 'ulti', raw: true, tro: true, fx: true, big: true, mena: ULTIS[a.id].mena, ...o });

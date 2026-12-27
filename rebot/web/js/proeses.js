@@ -1,6 +1,6 @@
 // proeses.js — les proeses de L'Eixam i el receptari de fusions. Només dades i regles (sense DOM).
 //
-// Una proesa es fa un sol cop i es cobra sola: sis obren un artefacte que fins llavors no surt, quatre obren una ulti, i les altres donen un cofre o vidres.
+// Una proesa es fa un sol cop i es cobra sola: sis obren un artefacte que fins llavors no surt, quatre obren una ulti, i les altres donen un cofre o granats.
 // Compten el que ja s'havia fet abans que n'hi hagués (els rècords). El receptari recorda les fusions, les reaccions i les troballes
 // que ja s'han vist.
 import { PROESES, RECEPTES, REACCIONS, ARTEFACTES, recepta } from './eixam-dades.js';
@@ -11,7 +11,7 @@ import { addChest } from './cofres.js';
 
 export const IDS = Object.keys(PROESES);
 export const TANCATS = Object.keys(ARTEFACTES).filter((id) => ARTEFACTES[id].tancat);
-export const PREMI_RECEPTA = 4; // vidres, el primer cop que es fa cada gran fusió
+export const PREMI_RECEPTA = 4; // granats, el primer cop que es fa cada gran fusió
 export const PREMI_FUSIO = 2; // i cada una de les altres
 
 export const TANCATS_TOTS = [...TANCATS, ...ULTIS_TANCADES];
@@ -75,7 +75,7 @@ export function cobra(save, rec) {
     if (save.proeses.fetes[id] || quant(save, id, rec) < p.n) continue;
     save.proeses.fetes[id] = true;
     delete save.proeses.n[id];
-    if (p.vidres) save.vidres += p.vidres;
+    if (p.granats) save.granats += p.granats;
     if (p.cofre) addChest(save, p.cofre);
     noves.push(id);
   }
@@ -101,14 +101,14 @@ function esParella(id) {
 const esFusio = (id) => typeof id === 'string' && (Object.hasOwn(RECEPTES, id) || esParella(id));
 // Quantes vegades s'ha fet
 export const feta = (save, id) => (RECEPTES[id] ? save.receptes : save.fusions)[id] || 0;
-// Una fusió feta: [la recepta] o els dos que s'han fos. Retorna els vidres que dona, que només són el primer cop de cada una
+// Una fusió feta: [la recepta] o els dos que s'han fos. Retorna els granats que dona, que només són el primer cop de cada una
 export function fosa(save, ids) {
   const id = ids.join('+');
   const [on, n] = RECEPTES[id] ? [save.receptes, PREMI_RECEPTA] : esParella(id) ? [save.fusions, PREMI_FUSIO] : [null, 0];
   if (!on) return 0;
   on[id] = (on[id] || 0) + 1;
   if (on[id] > 1) return 0;
-  save.vidres += n;
+  save.granats += n;
   return n;
 }
 // Les reaccions que s'han vist alguna vegada, i una que acaba de passar (retorna true si és la primera vegada)
@@ -118,7 +118,7 @@ export function reacciona(save, id) {
   if (!REACCIONS[id]) return false;
   const nova = !save.reaccions[id];
   save.reaccions[id] = (save.reaccions[id] || 0) + 1;
-  if (nova) save.vidres += PREMI_REACCIO;
+  if (nova) save.granats += PREMI_REACCIO;
   return nova;
 }
 // El mateix, amb les troballes dels cofres
@@ -128,7 +128,7 @@ export function trobada(save, id) {
   if (!TROBALLES[id]) return false;
   const nova = !save.trob[id];
   save.trob[id] = (save.trob[id] || 0) + 1;
-  if (nova) save.vidres += PREMI_TROBALLA;
+  if (nova) save.granats += PREMI_TROBALLA;
   return nova;
 }
 // I amb les ultis: quantes se n'han triat mai de diferents, i una que s'acaba de triar
@@ -137,7 +137,7 @@ export function ultiTriada(save, id) {
   if (!ULTIS[id]) return false;
   const nova = !save.ultis[id];
   save.ultis[id] = (save.ultis[id] || 0) + 1;
-  if (nova) save.vidres += PREMI_ULTI;
+  if (nova) save.granats += PREMI_ULTI;
   return nova;
 }
 // Tot el que hi ha al receptari: [el que ja s'ha descobert, el que hi ha]

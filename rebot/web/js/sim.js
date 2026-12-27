@@ -129,7 +129,7 @@ export function createRoom(spec) {
     fee: 0, // peatge pagat o tornat que encara s'ha de comptar fora de la sala
     sparks: 0,
     nid: 1,
-    stats: { shots: 0, hits: 0, kills: 0, elits: 0, vidres: 0, best: 0, hurt: 0, real: 0 }, // real: segons que ha durat a la pantalla
+    stats: { shots: 0, hits: 0, kills: 0, elits: 0, granats: 0, best: 0, hurt: 0, real: 0 }, // real: segons que ha durat a la pantalla
   };
   applyMods(s, mods);
   s.shield = s.mods.shield;
@@ -1079,9 +1079,9 @@ function reward(s, e) {
   const g = e.poor ? 0 : gain(s, randInt(s, d.gold[0], d.gold[1]) * (e.trait ? CHAMP.gold : 1));
   s.stats.kills++;
   if (isElit(e)) s.stats.elits++;
-  // Un vidre per cada enemic d'elit; dels campions, que n'hi ha més, el primer de la sala i un sí i un no
-  e.vidre = isElit(e) && (!!d.elite || (s.champs = (s.champs || 0) + 1) % CHAMP.vidre === 1);
-  if (e.vidre) s.stats.vidres++;
+  // Un granat per cada enemic d'elit; dels campions, que n'hi ha més, el primer de la sala i un sí i un no
+  e.granat = isElit(e) && (!!d.elite || (s.champs = (s.champs || 0) + 1) % CHAMP.granat === 1);
+  if (e.granat) s.stats.granats++;
   if (s.shot) s.shot.kills++;
   s.vampN++;
   if (s.mods.vamp > 0 && s.vampN % s.mods.vamp === 0) heal(s, 1);
@@ -1165,7 +1165,7 @@ function kill(s, e, src) {
   if (s.leash && s.leash.id === e.id) unchain(s);
   const g = reward(s, e);
   // El Troll, si l'última pinya li ve penjant de la vora, cau daltabaix
-  emit(s, { t: 'kill', id: e.id, type: e.type, elit: isElit(e), vidre: e.vidre, x: e.x, y: e.y, gold: g, src, face: e.face, off: hung(e) ? below(e) : null });
+  emit(s, { t: 'kill', id: e.id, type: e.type, elit: isElit(e), granat: e.granat, x: e.x, y: e.y, gold: g, src, face: e.face, off: hung(e) ? below(e) : null });
   if (s.owed && e.boss) {
     // Torna tot el peatge que havia cobrat
     emit(s, { t: 'refund', x: e.x, y: e.y, n: s.owed });
@@ -1194,7 +1194,7 @@ function fall(s, e, pit, late = false) {
   e.vx = e.vy = 0;
   if (s.leash && s.leash.id === e.id) unchain(s);
   const g = reward(s, e);
-  emit(s, { t: 'fall', id: e.id, type: e.type, elit: isElit(e), vidre: e.vidre, x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face, late });
+  emit(s, { t: 'fall', id: e.id, type: e.type, elit: isElit(e), granat: e.granat, x: e.x, y: e.y, px: pit.x, py: pit.y, gold: g, face: e.face, late });
 }
 
 // ---------- La Presó ----------

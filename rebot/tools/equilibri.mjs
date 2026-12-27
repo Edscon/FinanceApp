@@ -56,7 +56,7 @@ function career(seed, skill, cap = 60, steady = false) {
     min += r.ritme.reduce((a, x) => a + x.t + x.turns * 2, 0) / 60;
     if (save.gifts > 0) save.gifts--;
     save.sparks += r.sparks;
-    save.vidres += r.vidres;
+    save.granats += r.granats;
     for (const id of r.chests) addChest(save, id);
     for (const id of COFRE_IDS) while (openChest(save, id, chance));
     while (META.levelUp(save, save.hero));

@@ -43,7 +43,7 @@ export const RULES = {
 //   hp i big: vida dels enemics, i dels elits i els caps (menys, si no els combats s'allarguen massa)
 //   more: enemics de més per sala. escort: de més amb els elits i els caps. champ, max: probabilitat i nombre de campions de més
 //   sure: campions segurs per sala. phase: a quina part de la vida els caps passen a la segona fase. call: cada quants torns criden reforços
-//   hit: mig cors de més que treu cada cop. pact: a cada zona nova s'ha de signar un pacte per força. sparks: espurnes i vidres de més
+//   hit: mig cors de més que treu cada cop. pact: a cada zona nova s'ha de signar un pacte per força. sparks: espurnes i granats de més
 export const LEVELS = [
   { id: 'normal', name: 'Normal', rule: '', hp: 1, big: 1, more: 0, escort: 0, champ: 0, max: 0, sure: 0, sparks: 0 },
   { id: 'dificil', name: 'Difícil', rule: 'Un enemic més i un campió segur a cada sala.', hp: 1.55, big: 1.35, more: 1, escort: 0, champ: 0.05, max: 1, sure: 1, sparks: 0.4 },
@@ -364,7 +364,7 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     vampN: 0,
     kills: 0,
     elits: 0, // enemics d'elit vençuts
-    vidres: 0, // els que han deixat
+    granats: 0, // els que han deixat
     best: 0,
     kind: null,
     last: null, // tipus de l'última sala no de combat
@@ -409,7 +409,7 @@ export function validRun(r, kind) {
     int(r.zone, 0, zonesOf(r).length - 1) && int(r.step, 0, lenOf(r) + (isVigil(r) ? 1 : 0)) && int(r.level, 0, MAX_LEVEL) && Number.isInteger(r.rs) &&
     (r.hl === undefined || int(r.hl, 1, HERO_MAX)) && // les partides desades abans dels nivells d'heroi no en porten
     int(r.hp, 1, 99) && int(r.baseMaxHp, 2, 99) && int(r.rooms, 0, 999) && Number.isFinite(r.gold) && Number.isFinite(r.sparks) &&
-    (r.vidres === undefined || int(r.vidres, 0, 9999)) && // les d'abans de la 0.049 no en porten
+    (r.granats === undefined || int(r.granats, 0, 9999)) && // les d'abans de la 0.049 no en porten
     (r.arma == null || (!!ARMES[r.arma.id] && int(r.arma.left, 1, RULES.arma))) &&
     (r.pact == null || !!PACTS[r.pact]) && (r.nextPact == null || !!PACTS[r.nextPact]) &&
     Array.isArray(r.relics) && r.relics.every((id) => RELIC[id]) && !!r.meta && typeof r.meta === 'object' && ['hp', 'atk', 'gold', 'luck', 'aim', 'rest', 'harvest', 'revive'].every((k) => Number.isFinite(r.meta[k]))

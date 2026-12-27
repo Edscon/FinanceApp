@@ -355,7 +355,7 @@ export const CAMPANA = {
 //   tants. cura: la part de la vida que falta que es recupera en passar-lo.
 // llum: per quant es multiplica, a cada mapa, el que costa encendre un fanal (LLUM).
 // punts: els que dona un enemic, un de fort, un cap final i un fanal; al mapa n valen n vegades més. cada: segons de farmejar fins que tot en val
-//   mig cop més (vegeu `mult`). paga: les espurnes que dona cada cosa, per quant es multipliquen a cada mapa i quants punts en valen una; vidres: els de cada cap.
+//   mig cop més (vegeu `mult`). paga: les espurnes que dona cada cosa, per quant es multipliquen a cada mapa i quants punts en valen una; granats: els de cada cap.
 export const RUTA = ['cementiri', 'panta', 'farga', 'far'];
 // Les ajudes que surten escrites la primera vegada, a part de les dels enemics (`pista`, a FOES): les que no siguin aquí no es recorden en tancar el joc
 export const PISTES = ['ulti', 'cofre', 'portal', 'indret', 'esclat', 'temps', 'furia', 'far_atura', 'far_mantell', 'far_encen', 'far_fosc'];
@@ -382,7 +382,7 @@ export const VIATGE = {
   amb: 0.35, cors: 3, cop: [0, 1, 2, 3], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
   portal: { r: 13, obre: 1.6, entra: 0.7, passa: 1.1, lluny: [74, 20], mossega: [120, 60] },
   punts: { mort: 1, fort: 25, cap: 500, fanal: 50, cada: 20 },
-  paga: { fanal: 5, cofre: 2.5, cap: 25, mapa: [1, 1.5, 2, 4], canvi: 500, vidres: 5 },
+  paga: { fanal: 5, cofre: 2.5, cap: 25, mapa: [1, 1.5, 2, 4], canvi: 500, granats: 5 },
 };
 
 // L'últim mapa: el capdamunt d'un far apagat, rodó i sense barana. No hi ha ningú més que l'Apagallums, que es guarda les llums que ha anat apagant. Hi ha
@@ -440,7 +440,7 @@ export const FET_RITME = { primer: [48, 20], entre: [42, 16] };
 // ---------- Proeses ----------
 
 // Fites d'un sol cop (vegeu proeses.js). mena: què es mira; n: quant se'n demana. «En un viatge» vol dir en un mateix viatge; la resta s'acumula.
-// obre: l'artefacte tancat que obre. cofre, vidres: el premi de les altres.
+// obre: l'artefacte tancat que obre. cofre, granats: el premi de les altres.
 export const PROESES = {
   llums: { name: 'Quatre llums', icon: 't_encenedor', desc: 'Encén {n} fanals en un viatge', mena: 'fanals', n: 4, obre: 'encenser' },
   fosa: { name: 'Doble fosa', icon: 'perpetu', desc: 'Fes {n} fusions en un viatge', mena: 'foses', n: 2, obre: 'trevol' },
@@ -455,22 +455,22 @@ export const PROESES = {
   monedes: { name: 'Tot el que toques', icon: 'coin', desc: 'Aplega {n} monedes en un viatge', mena: 'or', n: 40000, obre: 'mans' },
   viatge: { name: 'De punta a punta', icon: 'portal', desc: 'Venç l’Apagallums i acaba el viatge', mena: 'viatge', n: 1, cofre: 'or' },
   enlluerna: { name: 'Cop de llum', icon: 'mp_far', desc: 'Enlluerna l’Apagallums {n} cops en un combat', mena: 'far', que: 'enlluerna', n: 3, cofre: 'ferro' },
-  pilar: { name: 'De cara al pilar', icon: 'stun', desc: 'Fes que l’Apagallums s’estavelli contra el pilar', mena: 'far', que: 'xoca', n: 1, vidres: 15 },
+  pilar: { name: 'De cara al pilar', icon: 'stun', desc: 'Fes que l’Apagallums s’estavelli contra el pilar', mena: 'far', que: 'xoca', n: 1, granats: 15 },
   multitud: { name: 'Contra una multitud', icon: 'skull', desc: 'Venç {n} enemics en un viatge', mena: 'morts', n: 6000, cofre: 'ferro' },
   receptes: { name: 'Fonedor', icon: 'llibre', desc: 'Descobreix {n} grans fusions', mena: 'receptes', n: 8, cofre: 'ferro' },
   intacte: { name: 'Gairebé intacte', icon: 'heart', desc: 'Venç un cap final amb {cops} cops rebuts, com a molt, en tot el mapa', mena: 'intacte', n: 1, cops: 3, cofre: 'or' },
   herois: { name: 'Tots hi valen', icon: 'nav_herois', desc: 'Venç un cap final amb {n} herois diferents', mena: 'herois', n: 4, cofre: 'or' },
   infern: { name: 'Viatge a l’Infern', icon: 'hard', desc: 'Acaba el viatge en grau Infern', mena: 'viatge', grau: 2, n: 1, cofre: 'or' },
-  estona: { name: 'Una estona més', icon: 'estrella', desc: 'Fes que els punts valguin ×{n} amb un portal obert', mena: 'mult', n: 4, vidres: 40 },
+  estona: { name: 'Una estona més', icon: 'estrella', desc: 'Fes que els punts valguin ×{n} amb un portal obert', mena: 'mult', n: 4, granats: 40 },
   cadena: { name: 'En cadena', icon: 'mn_llamp', desc: 'Fes una cadena de {n} reaccions', mena: 'cadena', n: 250, cofre: 'ferro' },
-  alquimia: { name: 'Alquímia', icon: 'mn_foc', desc: 'Descobreix les {n} reaccions', mena: 'reaccions', n: 21, vidres: 100 },
+  alquimia: { name: 'Alquímia', icon: 'mn_foc', desc: 'Descobreix les {n} reaccions', mena: 'reaccions', n: 21, granats: 100 },
   cofres: { name: 'Mans llargues', icon: 'cofre', desc: 'Obre {n} cofres del camp en un viatge', mena: 'cofres', n: 30, cofre: 'ferro' },
-  altars: { name: 'Mans plenes', icon: 'ofrena', desc: 'Omple {n} altars en un viatge', mena: 'altars', n: 12, vidres: 30 },
+  altars: { name: 'Mans plenes', icon: 'ofrena', desc: 'Omple {n} altars en un viatge', mena: 'altars', n: 12, granats: 30 },
   idols: { name: 'Avarícia', icon: 'idol', desc: 'Acaba el viatge havent tocat els {n} ídols', mena: 'idols', n: 3, cofre: 'or' },
-  cim: { name: 'Sense sostre', icon: 'nav_millores', desc: 'Porta un artefacte fins al nivell {n}', mena: 'cim', n: 15, vidres: 25 },
+  cim: { name: 'Sense sostre', icon: 'nav_millores', desc: 'Porta un artefacte fins al nivell {n}', mena: 'cim', n: 15, granats: 25 },
   llegendes: { name: 'Bona estrella', icon: 'm_sort', desc: 'Queda’t {n} pujades llegendàries en un viatge', mena: 'llegendes', n: 6, cofre: 'ferro' },
-  troballes: { name: 'Drapaire', icon: 'bossa', desc: 'Descobreix les {n} troballes', mena: 'troballes', n: 33, vidres: 100 },
-  receptari: { name: 'Receptari complet', icon: 'modes', desc: 'Descobreix les {n} grans fusions', mena: 'receptes', n: 16, vidres: 120 },
+  troballes: { name: 'Drapaire', icon: 'bossa', desc: 'Descobreix les {n} troballes', mena: 'troballes', n: 33, granats: 100 },
+  receptari: { name: 'Receptari complet', icon: 'modes', desc: 'Descobreix les {n} grans fusions', mena: 'receptes', n: 16, granats: 120 },
   gresol: { name: 'Al gresol', icon: 'arrencada', desc: 'Descobreix {n} fusions', mena: 'fusions', n: 40, cofre: 'ferro' },
   gresol2: { name: 'Gresol sense fons', icon: 'volca', desc: 'Descobreix {n} fusions', mena: 'fusions', n: 160, cofre: 'or' },
 };
@@ -485,6 +485,7 @@ export const PROESES = {
 // no portes, que ja ve a nivell 2. venda: el que en paga, i el que hi afegeix cada nivell passat el 3 (mes).
 export const MERCAT = {
   quan: 0.5, espera: 3, dura: 45, despres: 9, r: 26, lluny: [104, 26],
+  manta: ['bossa', 'font', 'granat'], // el que s'hi veu mentre encara no s'hi ha parlat
   puja: [1.4, 0, 1.1, 1.7], rar: [1, 1, 1.5, 2.2], nou: 1.5, venda: [0, 0.4, 0.8, 1.2], mes: 0.2,
   coses: {
     aigua: { name: 'Aigua de la font', icon: 'font', desc: 'Et cura dos cors.', preu: 0.9, cura: 4 },

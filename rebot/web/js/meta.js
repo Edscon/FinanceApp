@@ -7,6 +7,7 @@ import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
 import * as PROESA from './proeses.js';
 import * as RANG from './rang.js';
+import * as EQUIP from './equip.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
 import { RUTA, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
 
@@ -32,13 +33,14 @@ export function newSave() {
   // A l'inici hi ha sempre l'Eixam; abans: el mapa de rebots i la dificultat que hi ha triats a «Modes», per quan s'hi entra (vegeu setMode i triaRebots)
   // rang: les millors partides de l'Eixam (vegeu rang.js); grauVist: l'últim grau obert que ja s'ha vist a «Dificultat»
   // v: 2 des que hi ha quatre dificultats (abans, amb una de sola de més, won 2 era la versió fosca, que ara és Infern)
-  // vidres: la moneda per pujar els herois; lvl: el nivell de cada un (si no hi és, l'1)
+  // equip: les peces que es tenen i les que es porten posades (vegeu equip.js)
+  // granats: la moneda per pujar els herois i combinar peces; lvl: el nivell de cada un (si no hi és, l'1)
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vençut un cap; noves: per ensenyar);
   // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', vidres: 0, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'vidres' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], grauVist: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
+  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, equip: EQUIP.buit(), lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'granats' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], grauVist: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -55,10 +57,13 @@ export function normalize(raw) {
   if (s.heroes.includes(raw.hero)) s.hero = raw.hero;
   let xpLeft = 0;
   COFRES.normalizeChests(s, raw);
+  EQUIP.normalitza(s, raw, num);
+  // Qui ja jugava abans que hi hagués equipament (0.063) troba dos cofres per estrenar-lo
+  if (!raw.equip && num(raw.stats && raw.stats.runs) > 0) COFRES.addChest(s, 'ferro', 2);
   for (const id of HERO_IDS) {
     const lv = Math.min(HERO_MAX, num(raw.lvl && raw.lvl[id]));
     if (lv > 1) s.lvl[id] = lv;
-    // Desats d'abans dels vidres: es conserva el nivell, i l'experiència que sobrava es canvia per vidres
+    // Desats d'abans dels granats: es conserva el nivell, i l'experiència que sobrava es canvia per granats
     const old = !raw.lvl && raw.xp ? num(raw.xp[id]) : 0;
     if (old) {
       const { level, left } = fromXp(old);
@@ -72,7 +77,7 @@ export function normalize(raw) {
     }
     if (raw.alt && raw.alt[id] === true && stateOf(id, s.reptes[id]).open) s.alt[id] = true;
   }
-  s.vidres += Math.round(xpLeft / 12);
+  s.granats += Math.round(xpLeft / 12);
   // Qui ja ha jugat alguna partida no torna a passar pel tutorial
   s.tutor = raw.tutor === true || num(raw.stats && raw.stats.runs) > 0;
   s.dex = normalizeDex(raw.dex);
@@ -87,7 +92,7 @@ export function normalize(raw) {
   for (const id in raw.pistes || {}) if (FOES[id] && FOES[id].pista && raw.pistes[id]) s.pistes[id] = 1; // enemics de l'Eixam dels quals ja s'ha ensenyat la pista
   for (const k of PISTES) if (raw.pistes && raw.pistes[k]) s.pistes[k] = 1; // i les altres: els cofres, el portal, els altars, el far…
   s.pouAvall = !!raw.pouAvall;
-  if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'vidres' };
+  if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'granats' };
   for (const d of DUNGEONS) {
     const n = Math.min(MAX_LEVEL + 1, num(raw.won && raw.won[d.id]));
     if (n) s.won[d.id] = !(raw.v >= 2) && n > 1 ? DEEP_LEVEL + 1 : n;
@@ -140,11 +145,11 @@ export function pickHero(save, id) {
   return true;
 }
 
-// Nivell propi d'un heroi: { level, into, need }: els vidres que hi ha i els que calen (need és null al nivell màxim)
+// Nivell propi d'un heroi: { level, into, need }: els granats que hi ha i els que calen (need és null al nivell màxim)
 export const heroLevel = (save, id) => {
   const level = save.lvl[id] || 1;
   const need = priceOf(level);
-  return { level, into: need === null ? 0 : Math.min(save.vidres, need), need };
+  return { level, into: need === null ? 0 : Math.min(save.granats, need), need };
 };
 // El que donarà el nivell següent, o null al màxim
 export const heroNext = (save, id) => {
@@ -153,13 +158,13 @@ export const heroNext = (save, id) => {
 };
 export const canLevel = (save, id) => {
   const { level } = heroLevel(save, id);
-  return save.heroes.includes(id) && level < HERO_MAX && save.vidres >= priceOf(level);
+  return save.heroes.includes(id) && level < HERO_MAX && save.granats >= priceOf(level);
 };
-// Puja un heroi de nivell pagant-ho amb vidres. Retorna el que ha guanyat, o null
+// Puja un heroi de nivell pagant-ho amb granats. Retorna el que ha guanyat, o null
 export function levelUp(save, id) {
   if (!canLevel(save, id)) return null;
   const { level, need } = heroLevel(save, id);
-  save.vidres -= need;
+  save.granats -= need;
   save.lvl[id] = level + 1;
   COFRES.progress(save, { puja: 1 });
   return { level: level + 1, ...rewardAt(id, level + 1) };
@@ -331,7 +336,7 @@ export function settleFeats(save) {
 }
 
 // Tanca un viatge de l'Eixam. n: { grau, won, vencuts: els mapes on n'ha caigut el cap, passats: els portals travessats, t, punts, guany: les espurnes
-// guanyades pel camí, lit, kills, elits… }. Retorna { sparks, vidres, chests, record, puja, proeses }
+// guanyades pel camí, lit, kills, elits… }. Retorna { sparks, granats, chests, record, puja, proeses }
 // Un cofre de fusta per cada quatre fanals, un de ferro el primer cop que cau cada cap en cada grau i, si s'acaba el viatge, un de ferro (d'or el primer cop en cada grau).
 // record: si els punts són els millors que s'han fet mai. puja: el grau que s'acaba d'obrir (0 si cap). rang: en quin lloc del rànquing queda.
 export function bankSwarm(save, n) {
@@ -343,7 +348,7 @@ export function bankSwarm(save, n) {
   const premi = 1 + GRAUS[grau].premi;
   // Les espurnes ja pugen amb `premi`: els punts hi compten com si fossin de Normal
   const sparks = Math.round((n.guany + n.punts / GRAUS[grau].punts / VIATGE.paga.canvi) * premi * (1 + metaOf(save).harvest));
-  const vidres = Math.round((n.elits + VIATGE.paga.vidres * n.vencuts.length) * premi);
+  const granats = Math.round((n.elits + VIATGE.paga.granats * n.vencuts.length) * premi);
   const chests = Array(Math.floor(n.lit / FANALS)).fill('fusta');
   for (const id of n.vencuts) {
     if (bossWon(save, id) > grau) continue;
@@ -352,7 +357,7 @@ export function bankSwarm(save, n) {
   }
   if (n.won) chests.push(abans.t ? 'ferro' : 'or');
   save.sparks += sparks;
-  save.vidres += vidres;
+  save.granats += granats;
   for (const id of chests) COFRES.addChest(save, id);
   COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, altars: n.altars, portals: n.passats });
   const r = { m: Math.max(abans.m, n.passats), p: Math.max(abans.p, Math.floor(n.punts)), k: Math.max(abans.k, n.kills), t: n.won ? Math.min(abans.t || Infinity, Math.max(1, Math.floor(n.t))) : abans.t };
@@ -365,20 +370,20 @@ export function bankSwarm(save, n) {
   PROESA.apunta(save, n);
   const proeses = settleFeats(save);
   const rang = RANG.apunta(save, { p: n.punts, g: grau, m: n.won ? RUTA.length : n.passats, t: n.t, k: n.kills, l: n.level, h: n.hero });
-  return { sparks, vidres, chests, record: rang.record, puja: (save.rec.grau || 0) > obert ? save.rec.grau : 0, proeses, rang };
+  return { sparks, granats, chests, record: rang.record, puja: (save.rec.grau || 0) > obert ? save.rec.grau : 0, proeses, rang };
 }
 
-// Tanca una partida: suma les espurnes, els vidres i els cofres, i actualitza missions i estadístiques.
-// Retorna { vidres, chests, sparks }: el que s'ha guanyat a part de les espurnes de la partida (a la Mina, amb el premi triat)
+// Tanca una partida: suma les espurnes, els granats i els cofres, i actualitza missions i estadístiques.
+// Retorna { granats, chests, sparks }: el que s'ha guanyat a part de les espurnes de la partida (a la Mina, amb el premi triat)
 export function bankRun(save, run, sparks) {
   const open = opens(save, run);
   const first = run.won && wonAt(save, run.dungeon || 0) <= (run.level || 0);
   const mine = isMine(run);
   const prize = mine && run.won && !COFRES.mineDone(save, run.day) ? COFRES.veta(save).prize : {};
-  const vidres = COFRES.vidresOf(run) + (prize.vidres || 0);
+  const granats = COFRES.granatsOf(run) + (prize.granats || 0);
   const chests = COFRES.chestsOf(run, first, save.rec.pou || 0);
   if (prize.cofre) chests.push(prize.cofre);
-  save.vidres += vidres;
+  save.granats += granats;
   for (const id of chests) COFRES.addChest(save, id);
   COFRES.progress(save, COFRES.progressOf(run));
   if (mine && run.won) {
@@ -406,5 +411,5 @@ export function bankRun(save, run, sparks) {
   bankDex(save, run);
   st.best = Math.max(st.best, run.best);
   st.deepest = Math.max(st.deepest, run.rooms - (run.won ? 0 : 1));
-  return { vidres, chests, sparks: prize.sparks || 0, paid: Object.keys(prize).length > 0 };
+  return { granats, chests, sparks: prize.sparks || 0, paid: Object.keys(prize).length > 0 };
 }

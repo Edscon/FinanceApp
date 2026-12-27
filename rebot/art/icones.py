@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""icones.py — ajunta les icones (sortida/fin/ic_*.png) en tres fulls: el de la pantalla d'inici, que ha d'arribar de seguida, el de la resta, i el
-dels motius que s'afegeixen a la icona d'un artefacte quan es fon amb un altre (fig_fosos.py).
+"""icones.py — ajunta les icones (sortida/fin/ic_*.png) en quatre fulls: el de la pantalla d'inici, que ha d'arribar de seguida, el de la resta, el de
+les peces d'equipament i el dels motius que s'afegeixen a la icona d'un artefacte quan es fon amb un altre (fig_fosos.py).
 
 Cada icona es retalla pel seu dibuix, es centra i omple una casella de la mateixa mida; la resplendor es fon abans d'arribar a la
 vora. Els motius, en canvi, es retallen tots pel mateix quadrat, que el lloc on van és part del dibuix.
-Desa web/assets/art/icones_inici.webp, icones.webp i icones_fos.webp, i web/js/taula-icones.js, que diu a quina casella és cada una.
+Desa web/assets/art/icones_inici.webp, icones.webp, icones_equip.webp i icones_fos.webp, i web/js/taula-icones.js, que diu a quina casella és cada una.
 
   python3 -I art/icones.py
 """
@@ -18,9 +18,9 @@ TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-icones.js')
 COSTAT, COLS, PLE = 160, 10, 0.94  # píxels de cada casella, columnes, i quina part n'omple el dibuix
 
 # Les que surten a la pantalla d'inici, en tots dos modes
-INICI = '''spark vidres gear nav_herois nav_millores eixam cofre missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d
+INICI = '''spark granat gear nav_herois nav_equip nav_millores eixam cofre missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d
 grau0 grau1 grau2 grau3 codex'''.split()
-RESTA = '''heart heartHalf heartEmpty coin spark vidres stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
+RESTA = '''heart heartHalf heartEmpty coin spark granat stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
 pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma
 ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa emboscada vidre rabia avar plom rellotge corona eco tempesta cega
 m_vida m_forca m_estalvis m_sort m_ull m_repos m_collita m_ale m_regateig m_butxaca
@@ -40,11 +40,14 @@ portal mp_cementiri mp_panta mp_farga mp_far
 ofrena crida idol esclat temps furia
 ulti u_mitjanit u_correfoc u_gelada u_estels u_corbs u_esbarzer u_arrel u_mans u_passes'''.split()
 RESTA = [n for n in RESTA if n not in INICI]
+# Les peces d'equipament: només es demanen si se'n porten o si s'obre el plafó
+EQUIP = '''eq_capell eq_corb eq_barretina eq_roses eq_pitral eq_llop eq_davantal eq_molsa eq_ferro eq_lladre eq_os eq_brasa
+eq_espardenyes eq_follet eq_esclops eq_llegues eq_serp eq_neu eq_trevol eq_calavera eq_dent eq_lluna eq_campaneta eq_corall'''.split()
 # Els motius de les fusions: el que queda darrere de l'arma (mb_) i el que li passa pel davant (mf_)
 MOTIUS = [f'm{c}_{n}' for n in '''espurna baldufa polvora tro martell escut tall oli fona cometa ganivet fantasma rusc oliba encenser carambell
 molla guant espines cor bena pedra bossa pic esquitx ratxa emboscada botes mussol trevol rellotge'''.split() for c in 'bf']
 QUADRAT = 28  # el costat, en unitats de la maqueta, del quadrat dels motius, amb l'origen al mig
-FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_fos': MOTIUS}
+FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_equip': EQUIP, 'icones_fos': MOTIUS}
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 
@@ -88,7 +91,7 @@ def main():
         full.save(desti, quality=77, alpha_quality=84, method=6)
         print(f'{nom}: {len(llista)} icones, {full.width}×{full.height}, {os.path.getsize(desti) / 1e3:.0f} kB')
     with open(TAULA, 'w', encoding='utf8') as f:
-        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en tres fulls (assets/art), en caselles quadrades i per aquest ordre: la pantalla d’inici, la resta i els motius de les fusions.\n')
+        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en quatre fulls (assets/art), en caselles quadrades i per aquest ordre: la pantalla d’inici, la resta, l’equipament i els motius de les fusions.\n')
         f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(FULLS)};\n')
 
 

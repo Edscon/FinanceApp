@@ -14,6 +14,7 @@ import { minicaps } from './eixam-minicaps.js';
 import { indrets, nous as indretsNous, mapaNou, sumaIndrets, vidaIdols, guanya, aturat, CAIGUDES, CAUEN } from './eixam-indrets.js';
 import * as PU from './eixam-pujades.js';
 import { ultis, novaUlti, mapaUlti, enMarxa, ULTIS } from './eixam-ulti.js';
+import { equips, equipat, bo as equipBo, suma as sumaEquip } from './eixam-equip.js';
 import { fosos, nous as fososNous, apunta as apuntaFosos, suma as sumaFosos, ordena, pica, esFos, fetaDe } from './eixam-fosos.js';
 import { COSES, SOLAR, barri, solar, solarDe, vora, amaga, espai, hash } from './eixam-camp.js';
 
@@ -76,7 +77,7 @@ const HN = 2048;
 // nit: el mapa on comença el viatge (el primer de RUTA, si no es diu). grau: com de dur és (GRAUS)
 // calma: segons que la nit s'espera, si l'heroi no es mou, abans d'enviar ningú (la primera nit de totes)
 // oberts: els artefactes tancats que ja s'han obert. crida: la fusió marcada al receptari; les seves dues parts surten més sovint
-export function create({ seed = 1, nit = RUTA[0], grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, calma = 0, view = [125, 262], first = INICI[hero] } = {}) {
+export function create({ seed = 1, nit = RUTA[0], grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, calma = 0, view = [125, 262], first = INICI[hero] } = {}) {
   const s = {
     seed, nit, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), rnd: rng(seed), t: 0, calma,
     // mapa: quin és, a RUTA. tm: segons que hi fa. mes: els que ja van de més, passat el rellotge (vegeu `rellotge`). vencuts: els mapes on n'ha caigut el cap
@@ -106,6 +107,7 @@ export function create({ seed = 1, nit = RUTA[0], grau = 0, hero = 'fanaler', hp
     fu: fososNous(), // el que compten els artefactes fosos (vegeu eixam-fosos.js)
     re: novesReaccions(), // les marques i les reaccions entre menes (vegeu eixam-reaccions.js)
     tro: novesTroballes(), cofres: [], // les troballes que es porten i els cofres del camp que hi ha a prop (vegeu eixam-troballes.js)
+    eq: equipat(equip), // el que porta de casa (vegeu eixam-equip.js)
     ulti: novaUlti(), // la que porta, les que té i com de plena està (vegeu eixam-ulti.js)
     indrets: indretsNous(), // els altars, les pedres i els ídols, i el que deixen caure els enemics (vegeu eixam-indrets.js)
     boss: null, ids: 1, events: [],
@@ -147,7 +149,7 @@ export const obert = (s, id) => !ARTEFACTES[id].tancat || s.oberts.includes(id);
 // Suma els talismans. Les xifres on menys és millor (cada quants segons, cada quants morts) es combinen a l'inrevés.
 function stats(s) {
   const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: 0, gel: 0,
-    or: 1, sort: 0, reac: 0, fort: 0, temps: 0, mancat: 0, esq: 0, eco: 0, franc: 0, doble: 0, petard: 0, neu: 0, ampolla: 0, bolet: 0, dalla: 0, lluna: 0 };
+    or: 1, sort: 0, reac: 0, fort: 0, temps: 0, mancat: 0, esq: 0, eco: 0, franc: 0, doble: 0, petard: 0, neu: 0, ampolla: 0, bolet: 0, dalla: 0, lluna: 0, ulti: 0, critmes: 0, ferit: 0, remata: 0, dent: 0 };
   s.q = {}; // les taules dels que es porten, amb tot el que els ha millorat (vegeu eixam-pujades.js)
   for (const a of s.slots) {
     a.menes = menesDe(a.ids);
@@ -165,6 +167,7 @@ function stats(s) {
   sumaIndrets(s, st);
   apuntaFosos(s);
   sumaFosos(s, st);
+  sumaEquip(s, st);
   const h = s.hero;
   if (h.type === 'roc') st.knock *= 1 + tq(s, 'knock');
   const max = h.baseHp + st.maxHp;
@@ -323,6 +326,7 @@ function pujaUn(s, got, min) {
 // Un cofre dels forts puja un artefacte; de tant en tant, tres. Retorna el que ha sortit (vegeu `pujaUn`), o { k: 'tro', id, n } si no hi havia res per pujar.
 export function openChest(s, n = 0) {
   const got = [];
+  EQ.obre(s);
   if (!n) n = s.rnd() < COFRE.tres ? 3 : 1;
   for (let i = 0; i < n; i++) {
     if (pujaUn(s, got, 1)) continue;
@@ -465,12 +469,13 @@ function hurt(s, e, n, o) {
     if (st.gel && e.gel > s.t) d *= 1 + st.gel;
     if (st.fort && (e.boss || FOES[e.type].elit)) d *= 1 + st.fort;
     if (st.mancat) d *= 1 + (st.mancat * (s.hero.maxHp - s.hero.hp)) / 2;
+    if (st.ferit && s.hero.hp * 2 <= s.hero.maxHp) d *= 1 + st.ferit;
     if (o.re) d *= 1 + st.reac;
     if (st.crit) {
       // Un crític fa el triple. Passat el 100 %, cada un que se suma torna a doblar
       crit = Math.floor(st.crit) + (s.rnd() < st.crit % 1 ? 1 : 0);
       if (crit) {
-        d *= 3 * 2 ** (crit - 1);
+        d *= 3 * 2 ** (crit - 1) * (1 + st.critmes);
         FU.quan(s, 'trevol');
       }
     }
@@ -526,7 +531,8 @@ function hurt(s, e, n, o) {
   if (o.stun) e.stun = Math.max(e.stun, e.boss ? 0 : FOES[e.type].mini ? o.stun * 0.5 : o.stun);
   if (o.slow) e.slow = Math.max(e.slow, o.slow);
   if (o.gel) glaca(s, e, o.gel);
-  if (o.finish && e.hp > 0 && !e.boss && e.hp < e.maxHp * o.finish) {
+  const fi = o.finish || (FOES[e.type].elit ? 0 : st.remata); // l'anell de la calavera, només amb els petits
+  if (fi && e.hp > 0 && !e.boss && e.hp < e.maxHp * fi) {
     e.hp = 0;
     s.events.push({ t: 'remata', x: e.x, y: e.y });
   }
@@ -535,6 +541,7 @@ function hurt(s, e, n, o) {
   if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit > 0, crit, suau: !!o.suau, mena, re: o.re, ulti: o.by === 'ulti' && !e.boss && !FOES[e.type].elit }); // el foc del Cremallot crema sense fer saltar xifres
   if (mena) RE.tenyeix(s, e, mena, o.fort);
   if (!o.tro && !o.foc && s.tro.total) TR.fereix(s, e, d, o, crit);
+  if (!o.tro && !o.foc && s.eq) EQ.fereix(s, e, o);
   if (e.hp <= 0 && !e.dead) {
     kill(s, e);
     if (o.by === 'reina') neix(s, e);
@@ -581,6 +588,7 @@ function kill(s, e, quiet = false) {
   if (!d.manso) FU.quan(s, 'pic');
   if (!d.manso) TR.or(s, (d.elit ? COFRE.fort : COFRE.mort) * doble);
   if (s.tro.total) TR.mata(s, e);
+  if (s.eq) EQ.mata(s, e);
   IN.mort(s, e);
   // Cada mort encén una mica el fanal: si l'heroi és al seu cercle, sigui on sigui; si no, només si ha caigut a dins
   for (const l of s.lamps) {
@@ -685,6 +693,7 @@ function hitHero(s, n, e) {
     blast(s, h.x, h.y, own ? q.r : 34, own ? q.dmg : 14, { by: own ? 'cuirassa' : 'escut', push: 150 });
     return false;
   }
+  if (s.eq && EQ.para(s)) return false;
   n += G(s).cop + VIATGE.cop[s.mapa] + mossega(s);
   h.hp -= n;
   h.inv = s.boss && !s.boss.dead ? R.invCap : R.inv;
@@ -693,11 +702,13 @@ function hitHero(s, n, e) {
   s.events.push({ t: 'mal', x: h.x, y: h.y, n, from: e ? e.type : null });
   TR.rep(s);
   FU.tocat(s);
+  if (s.eq) EQ.tocat(s);
   near(s, h.x, h.y, 34, (f, dx, dy) => {
     const d = hyp(dx, dy) || 1;
     f.kx += ((dx / d) * 130) / f.mass;
     f.ky += ((dy / d) * 130) / f.mass;
   });
+  if (h.hp <= 0 && s.eq && EQ.alca(s)) return true;
   if (h.hp <= 0 && s.revives > 0) {
     // Segon alè: s'aixeca amb la meitat de la vida i aparta tothom
     s.revives--;
@@ -908,7 +919,7 @@ function walk(s, inp, dt) {
   // L'Escuder, sense l'armadura, corre més
   const lleuger = h.type === 'escuder' && T.sola > 0 ? tq(s, 'lleuger') : 1;
   const gegant = enMarxa(s, 'passes');
-  const v = R.speed * s.pace * lleuger * s.st.spd * (gegant ? gegant.q.spd : 1) * TR.corre(s) * (on ? 0.55 + 0.45 * m : 0) * (h.snare > 0 ? 0.34 : 1);
+  const v = R.speed * s.pace * lleuger * s.st.spd * (gegant ? gegant.q.spd : 1) * TR.corre(s) * EQ.corre(s) * (on ? 0.55 + 0.45 * m : 0) * (h.snare > 0 ? 0.34 : 1);
   // L'Arna: en arrencar a caminar després d'haver estat quieta, surt disparada
   if (h.type === 'arna' && on && !h.walk && !T.vol && T.cd <= 0 && s.quiet >= tq(s, 'quieta') && h.snare <= 0) {
     const d = hyp(inp.x, inp.y);
@@ -2713,6 +2724,7 @@ function touch(s, e, d, D) {
   if (D > s.hero.r + e.r * 0.72 || e.st === 'salta' || d.manso) return;
   if (d.mini && (e.daze > 0 || (e.st === 'balla' && !e.serie))) return; // rendit no fa mal; i ballant, si ja ha tocat l'heroi, tampoc
   if (s.hero.inv <= 0 && s.st.thorns) hurt(s, e, s.st.thorns, { by: 'espines' });
+  if (s.hero.inv <= 0 && s.eq && !e.dead) EQ.punxa(s, e);
   if (e.dead) return;
   hitHero(s, d.dmg || 1, e);
   if (e.boss || d.mini) aparta(s, e);
@@ -3707,6 +3719,7 @@ export function repren(text, view = [125, 262]) {
       if (s[k] === undefined) s[k] = v;
       else if (v && typeof v === 'object' && !Array.isArray(v) && s[k]) s[k] = { ...v, ...s[k] }; // i el que s'hi ha afegit d'ençà que es va desar
     }
+    if (!equipBo(s.eq)) s.eq = null;
     s.grau = clamp(Math.round(s.grau) || 0, 0, MAX_GRAU);
     s.ulti.te = s.ulti.te.filter((u) => ULTIS[u.id]);
     if (!s.ulti.te.some((u) => u.id === s.ulti.id)) Object.assign(s.ulti, { id: s.ulti.te.length ? s.ulti.te[0].id : null, ara: null });
@@ -3734,6 +3747,7 @@ const RE = reaccions({ near, hurt, closest, seen, heal, or: (s, n) => TR.or(s, n
 const atzar = (s, a, b) => rng(Math.floor(hash(s.seed, a, b) * 4294967296));
 const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, paga, atzar });
 const FU = fosos({ near, hurt, closest, seen, heal, blast, zap, comet, shot, gem, pick, stats, forca, segD, esclofolla, abelles, olibes, canvia: PU.canvia, or: (s, n) => TR.or(s, n), escuda: (s, a, dt) => ACTS.escut(s, a, s.q.escut, 2, 1, dt) });
+const EQ = equips({ near, hurt, blast, forca });
 const UL = ultis({ near, hurt, seen, or: (s, n) => TR.or(s, n), atzar });
 const buida = (s, x, y, r) => {
   for (const c of s.coses) if (!c.trencada && vora(c, x, y).d < r) (c.trencada = true), s.broken.add(c.id);
@@ -3745,7 +3759,10 @@ const IN = indrets({ near, hurt, spawn, clar, buida, stats, duresa, atzar, agafa
   s.cofres.push({ ...c, obert: false });
 } });
 // Obre el cofre del camp que toca i es queda el que hi ha a dins
-export const obreCofre = (s) => TR.treu(s);
+export function obreCofre(s) {
+  EQ.obre(s);
+  return TR.treu(s);
+}
 // L'altar que espera que es triï: les tres troballes que dona, el que costa endur-se-les totes i quedar-se'n una (o totes, si no se'n diu cap)
 export const ofertes = (s) => IN.ofertes(s);
 export const preuTotes = (s) => IN.preuTotes(s);
@@ -3759,7 +3776,11 @@ export const troba = (s, id) => TR.agafa(s, id);
 export const ofertesUlti = (s) => UL.ofertes(s);
 export const triaUlti = (s, id) => UL.tria(s, id);
 export const posaUlti = (s, id) => UL.posa(s, id);
-export const llancaUlti = (s) => UL.llanca(s);
+export function llancaUlti(s) {
+  const fet = UL.llanca(s);
+  if (fet) EQ.llanca(s);
+  return fet;
+}
 // En dona una, ja carregada (per a proves i mostres)
 export function donaUlti(s, id, lvl = 1) {
   if (!ULTIS[id]) return;
@@ -3839,7 +3860,7 @@ export function step(s, inp, dt = DT) {
   if (s.far) FR.pas(s, dt, G(s).cap * NITS[s.nit].capgraus[s.grau] * vidaIdols(s));
   if (s.phase === 'fi') return;
   index(s);
-  if (inp.ulti) UL.llanca(s);
+  if (inp.ulti && UL.llanca(s)) EQ.llanca(s);
   walk(s, inp, dt);
   encara(s, dt);
   follow(s, dt);
@@ -3863,6 +3884,7 @@ export function step(s, inp, dt = DT) {
   mercader(s, dt);
   IN.pas(s, dt);
   TR.pas(s, dt);
+  EQ.pas(s, dt);
   if (s.st.regen && (s.clock.regen += dt) >= s.st.regen) {
     s.clock.regen = 0;
     heal(s, 1);

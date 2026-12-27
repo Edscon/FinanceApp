@@ -1,5 +1,5 @@
 // Captures i comprovacions de la pantalla d'inici: l'escena, els cofres, les missions i el regal del dia.
-//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=guilla&vidres=14&espurnes=90&cofres=2,1,1&calabos=torre" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=guilla&granats=14&espurnes=90&cofres=2,1,1&calabos=torre" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=cofres&dia=20000&cofres=2,1,1" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=regal&dia=20000" 360 640 2
@@ -29,7 +29,7 @@ module.exports = async (page, shot) => {
     // Pujar un heroi des de la targeta no el tria
     await page.click('.carta.heroi[data-id=roc] .pujada');
     await page.waitForTimeout(300);
-    const s = await R(() => [window.rebot.save.hero, window.rebot.save.lvl.roc, window.rebot.save.vidres]);
+    const s = await R(() => [window.rebot.save.hero, window.rebot.save.lvl.roc, window.rebot.save.granats]);
     must(s.join() === 'guilla,2,9', `pujar des de la targeta: ${s}`);
     await home();
     await page.mouse.click(w * 0.78, h * 0.6);
@@ -47,7 +47,7 @@ module.exports = async (page, shot) => {
     await page.click('.carta.cofre[data-id=or] .obre');
     await page.waitForTimeout(1600);
     await shot('218-cofre-obert.jpg');
-    const s = await R(() => ({ v: window.rebot.save.vidres, e: window.rebot.save.sparks, g: window.rebot.save.gifts, or: window.rebot.save.cofres.or, desat: JSON.parse(localStorage.getItem('rebot.desat.v1')).vidres }));
+    const s = await R(() => ({ v: window.rebot.save.granats, e: window.rebot.save.sparks, g: window.rebot.save.gifts, or: window.rebot.save.cofres.or, desat: JSON.parse(localStorage.getItem('rebot.desat.v1')).granats }));
     must(s.v >= 24 && s.e >= 55 && s.g === 1 && s.or === 0 && s.desat === s.v, `el cofre d’or: ${JSON.stringify(s)}`);
     await page.click('.obertura .boto');
     await page.waitForTimeout(400);
@@ -97,7 +97,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     await page.click('.regal.ara');
     await page.waitForTimeout(500);
-    must((await R(() => window.rebot.save.vidres)) === 6 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
+    must((await R(() => window.rebot.save.granats)) === 6 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
     await shot('220-regal.jpg');
     await home();
     must(!(await dot('.rombe[data-va=regal]')), 'continua avisant del regal ja recollit');
