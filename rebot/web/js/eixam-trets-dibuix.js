@@ -148,7 +148,171 @@ export function ordena(E, L) {
   else if (s.hero.type === 'astrologa') {
     L.push([TERRA, 20, () => orbites(E)]);
     T.L.forEach((p, i) => p.x === undefined || L.push([p.y, 20, () => astre(E, p, i)]));
+  } else if (s.hero.type === 'cuinera') for (const p of T.L) L.push([p.t < 0.5 ? 1e6 : p.y, 20, () => plat(E, p)]);
+  else if (s.hero.type === 'titellaire') for (const p of T.L) L.push([p.y, 20, () => titella(E, p)]);
+  else if (s.hero.type === 'barrinaire') for (const v of T.L) L.push([v.y, 20, () => veta(E, v)]);
+  else if (s.hero.type === 'hivernera') {
+    L.push([TERRA, 20, () => gebrada(E)]);
+    for (const e of s.foes) if (e.gebre && !e.dead) L.push([e.y + 0.5, 20, () => glacada(E, e)]);
+  } else if (s.hero.type === 'dalla' && T.volta) L.push([TERRA, 20, () => solc(E, T.volta)], [s.hero.y - 0.5, 20, () => segada(E, T.volta)]);
+}
+
+// Un plat de la Cuinera: surt de l'olla fent un arc i s'espera a terra, fumejant
+const GUSTOS = ['#ff8a4a', '#7fe6b4', '#ff9ad4'];
+function plat(E, p) {
+  const { ctx } = E.v;
+  const k = clamp(p.t / 0.5, 0, 1);
+  const x = p.x0 + (p.x - p.x0) * k;
+  const y = p.y0 - 24 * (1 - k) + (p.y - p.y0) * k;
+  const z = 46 * 4 * k * (1 - k);
+  const queda = clamp((TRETS.cuinera.q.viu - p.t) / 1.4, 0, 1);
+  const col = GUSTOS[p.k];
+  const t = ACC.calm ? 0 : E.time;
+  ombra(ctx, x, k < 1 ? p.y0 + (p.y - p.y0) * k : p.y + 1, 9 * (0.5 + 0.5 * k));
+  if (k >= 1) {
+    ctx.strokeStyle = withAlpha(col, (0.55 + 0.2 * Math.sin(t * 3 + p.x)) * queda);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(x, p.y + 1, 14, 6.6, 0, 0, TAU);
+    ctx.stroke();
   }
+  const bot = k < 1 ? 0 : Math.max(0, Math.sin(t * 2.6 + p.x)) * 1.6;
+  drawSprite(ctx, `cuinera_x${p.k + 1}`, x, y - z - bot + (k < 1 ? 0 : 2), { res: E.res, scale: HEROI * (0.5 + 0.5 * k) * (0.6 + 0.4 * queda), rot: k < 1 ? (1 - k) * 0.7 : 0 });
+  if (k < 1) return;
+  // El fum que en puja, del color del gust
+  for (let i = 0; i < 3; i++) {
+    const q = (t * 0.55 + i / 3) % 1;
+    lluir(ctx, x + 3 * Math.sin(q * 6 + i * 2 + p.x), p.y - 11 - q * 15, 4.5 + 4 * q, col, 0.42 * (1 - q) * queda);
+  }
+  ctx.globalAlpha = 1;
+}
+
+const PASSES = new WeakMap(); // el que ha caminat cada titella, per saber quin peu toca
+// Una titella: els fils la pugen de terra, i camina a batzegades
+function titella(E, p) {
+  const { ctx } = E.v;
+  const c = PASSES.get(p) || { x: p.x, y: p.y, q: 0 };
+  PASSES.set(p, c);
+  c.q += Math.min(6, Math.hypot(p.x - c.x, p.y - c.y));
+  [c.x, c.y] = [p.x, p.y];
+  const neix = surt(clamp(p.t / 0.4, 0, 1));
+  const mor = clamp((TRETS.titellaire.q.viu - p.t) / 0.35, 0, 1);
+  const cop = clamp((p.p / TRETS.titellaire.q.pica - 0.62) / 0.38, 0, 1); // just quan pega
+  const pas = Math.floor(c.q * 0.13);
+  const bot = ACC.calm ? 0 : Math.abs(Math.sin(c.q * 0.13 * Math.PI)) * 2.4;
+  ombra(ctx, p.x, p.y, 8 * neix);
+  ctx.globalCompositeOperation = 'lighter';
+  lluir(ctx, p.x, p.y - 14, 17, '#7dffa0', 0.34 * mor);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  drawSprite(ctx, (pas % 2 === 0) !== cop > 0.05 ? 'titellaire_x1' : 'titellaire_x2', p.x + p.d * cop * 5, p.y - bot + 1, { res: E.res, scale: HEROI, flip: p.d < 0, sy: Math.min(neix, 0.35 + 0.65 * mor), alpha: mor, lean: p.d * (0.05 + 0.28 * cop) });
+}
+
+// La veta: els cristalls rebenten el terra. Amb el cartutx plantat, un cercle que es tanca diu quan peta
+function veta(E, v) {
+  const { ctx } = E.v;
+  const x = TRETS.barrinaire.q;
+  const neix = surt(clamp(v.t / 0.4, 0, 1));
+  const queda = v.m ? 1 : clamp((x.viu - v.t) / 1.2, 0, 1);
+  const t = ACC.calm ? 0 : E.time;
+  ctx.fillStyle = 'rgba(20,8,14,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(v.x, v.y, 15 * neix, 6.4 * neix, 0, 0, TAU);
+  ctx.fill();
+  if (v.m) {
+    const k = clamp(v.m / x.metxa, 0, 1);
+    const r = x.r * E.s.st.area;
+    ctx.strokeStyle = withAlpha('#ff8a9a', 0.75);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(v.x, v.y, r, r * 0.92, 0, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = withAlpha('#ffe0a0', 0.8);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(v.x, v.y, 10 + (r - 10) * k, (10 + (r - 10) * k) * 0.92, 0, 0, TAU);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = withAlpha('#ff9aaa', (0.55 + 0.2 * Math.sin(t * 3 + v.x)) * queda);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(v.x, v.y + 1, 18, 8.2, 0, 0, TAU);
+    ctx.stroke();
+  }
+  const infla = v.m ? 0.05 * Math.sin((x.metxa - v.m) * 22) : 0;
+  drawSprite(ctx, v.m ? 'barrinaire_x2' : 'barrinaire_x1', v.x, v.y + 3, { res: E.res, scale: HEROI, sx: neix * (1 + infla), sy: neix * queda * (1 - infla) });
+}
+
+// El fred de l'Hivernera, a terra: un cercle de gebre amb agulles que apunten cap enfora
+function gebrada(E) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const h = s.hero;
+  const r = TRETS.hivernera.q.r * s.st.area;
+  const t = ACC.calm ? 0 : E.time * 0.12;
+  ctx.fillStyle = 'rgba(150,214,255,0.1)';
+  ctx.beginPath();
+  ctx.ellipse(h.x, h.y, r, r * 0.92, 0, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(206,238,255,0.5)';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(226,246,255,0.55)';
+  ctx.beginPath();
+  for (let i = 0; i < 24; i++) {
+    const a = t + (i * TAU) / 24;
+    const [c, g] = [Math.cos(a), Math.sin(a) * 0.92];
+    const d = i % 2 ? 5 : 9;
+    ctx.moveTo(h.x + c * r, h.y + g * r);
+    ctx.lineTo(h.x + c * (r - d), h.y + g * (r - d));
+    if (i % 2) continue;
+    for (const w of [-0.05, 0.05]) {
+      ctx.moveTo(h.x + c * (r - 4), h.y + g * (r - 4));
+      ctx.lineTo(h.x + Math.cos(a + w) * (r - 8), h.y + Math.sin(a + w) * 0.92 * (r - 8));
+    }
+  }
+  ctx.stroke();
+}
+
+// Un enemic dins del gel: les agulles li surten dels peus d'una revolada
+function glacada(E, e) {
+  const n = surt(clamp((E.s.t - (e.gebre - 0.18)) / 0.16, 0, 1));
+  const m = HEROI * clamp(e.r / 7.5, 0.75, 1.5);
+  drawSprite(E.v.ctx, 'hivernera_x1', e.x, e.y + 3, { res: E.res, scale: m, sx: 0.7 + 0.3 * n, sy: n, alpha: 0.92 });
+}
+
+// La volta de la dalla: el solc que deixa a terra i la dalla mateixa, amb la fulla al davant
+function solc(E, v) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const h = s.hero;
+  const r = TRETS.dalla.q.r * s.st.area;
+  const a = v.a + TAU * v.k;
+  // Una banda que s'esfila cap enrere, a talls: sencera i d'un sol to, la vora de darrere es veia com un retall quadrat
+  const N = 7;
+  const llarg = Math.min(a - v.a, 1.5);
+  for (let i = 0; i < N; i++) {
+    const [a0, a1] = [a - (llarg * (i + 1)) / N, a - (llarg * i) / N];
+    ctx.fillStyle = withAlpha('#5cffb0', 0.17 * (1 - i / N) ** 1.6);
+    ctx.beginPath();
+    ctx.arc(h.x, h.y - 6, r, a0, a1);
+    ctx.arc(h.x, h.y - 6, r * 0.5, a1, a0, true);
+    ctx.fill();
+  }
+}
+function segada(E, v) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const h = s.hero;
+  const r = TRETS.dalla.q.r * s.st.area;
+  const a = v.a + TAU * v.k;
+  const y = h.y - 6;
+  const m = r / -SPRITES.dalla_x1.box[1];
+  PZ.arc(ctx, h.x, y, r * 0.9, r * 0.9, Math.max(v.a, a - 2.1), a, 13, undefined, '#5cffb0', 0.55, 3, { llum: true, tinta: 0.2, clar: '#eafff4' });
+  if (!ACC.calm) for (let j = 2; j >= 1; j--) if (v.k > 0.04 * j) drawSprite(ctx, 'dalla_x1', h.x, y, { res: E.res, scale: m, flip: true, rot: a + Math.PI / 2 - j * 0.2, alpha: 0.2 / j });
+  drawSprite(ctx, 'dalla_x1', h.x, y, { res: E.res, scale: m, flip: true, rot: a + Math.PI / 2 });
 }
 
 // Les aspes: les quatre d'un molí, al darrere del Moliner. Com més estona quiet, més grosses i més de pressa
@@ -375,6 +539,27 @@ export function damunt(E) {
   else if (h.type === 'ocellaire' && T.L[0]) ocell(E, T.L[0]);
   else if (h.type === 'nuvol' && T.L[0]) nuvol(E, T.L[0]);
   else if (h.type === 'astrologa') for (const f of T.focs) estel(E, f);
+  else if (h.type === 'cuinera' && T.gust) tast(E, T.gust);
+  else if (h.type === 'penell') {
+    // Una ploma de ferro damunt de cada esporuguit
+    for (const e of s.foes) {
+      if (e.dead || !(e.por > s.t)) continue;
+      const k = clamp((e.por - s.t) * 3, 0, 1);
+      const q = ACC.calm ? 0 : Math.sin(time * 5 + e.id * 1.7);
+      centrat(E, 'penell_x1', e.x + q * 2, e.y - alt(e) - 7 - Math.abs(q), { scale: HEROI * (e.boss || FOES[e.type].elit ? 1.2 : 0.8), rot: 0.5 * q, alpha: k });
+    }
+  } else if (h.type === 'dalla') {
+    // Les que té recollides, voltant-li el cap; i les que hi van
+    const n = Math.ceil((6 * T.n) / TRETS.dalla.q.max[T.rang]);
+    for (let i = 0; i < n; i++) {
+      const a = (ACC.calm ? 0 : time * 1.1) + (i * TAU) / n;
+      anima(E, h.x + Math.cos(a) * 17, h.y - 26 + Math.sin(a) * 6, 0.5, 0, Math.cos(a + 1.6) < 0);
+    }
+    for (const a of T.L) {
+      PZ.estela(ctx, a.x, a.y - 8, Math.atan2(a.vy, a.vx), 19, 5, '#3fe09a', 0.7, a.x * 0.1, { llum: true, tinta: 0.3, clar: '#dcffee' });
+      anima(E, a.x, a.y - 8, 0.8, 0, a.vx > 0);
+    }
+  }
   else if (h.type === 'timbaler' && T.n > 0) {
     // Després del redoble: el cercle dels peus diu quant li queda per fer la fuetada doble
     ctx.globalCompositeOperation = 'lighter';
@@ -520,6 +705,39 @@ function estel(E, f) {
   centrat(E, 'astrologa_x5', x, y, { scale: HEROI * 0.8, rot: ACC.calm ? 0 : f.x + E.time * 7, alpha: Math.min(1, k * 6) });
 }
 
+function anima(E, x, y, m, rot, flip) {
+  const { ctx } = E.v;
+  ctx.globalCompositeOperation = 'lighter';
+  lluir(ctx, x, y, 11 * m, '#5cffb0', 0.6);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  centrat(E, 'dalla_x2', x, y, { scale: HEROI * m, rot, flip });
+}
+
+// El gust que li dura: cada plat, petit, damunt del cap, amb un cercle que es buida
+function tast(E, G) {
+  const { ctx } = E.v;
+  const h = E.s.hero;
+  const L = [0, 2].filter((i) => G[i] > 0);
+  L.forEach((i, j) => {
+    const k = clamp(G[i] / TRETS.cuinera.q.dura, 0, 1);
+    const x = h.x + (j - (L.length - 1) / 2) * 18;
+    const y = h.y - 48 + (ACC.calm ? 0 : Math.sin(E.time * 2.4 + i) * 0.8);
+    centrat(E, `cuinera_x${i + 1}`, x, y, { scale: HEROI * 0.46 });
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(10,8,14,0.7)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = withAlpha(GUSTOS[i], 0.95);
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, -Math.PI / 2, -Math.PI / 2 + TAU * k);
+    ctx.stroke();
+  });
+}
+
 function llumeta(E, x, y, m) {
   const { ctx } = E.v;
   ctx.globalCompositeOperation = 'lighter';
@@ -562,12 +780,22 @@ export function llum(E, lamp) {
   else if (h.type === 'astrologa') {
     T.L.forEach((p, i) => p.x === undefined || lamp(p.x, p.y - 5, 26, ASTRES[i], 0.5));
     for (const f of T.focs) lamp(f.x, f.y, 30, '#ffe9a8', 0.5);
+  } else if (h.type === 'cuinera') {
+    for (const p of T.L) lamp(p.x, p.y - 6, 30, GUSTOS[p.k], 0.45);
+    if (T.gust && T.gust[0] > 0) lamp(h.x, h.y - 14, 50, '#ff8a4a', 0.35);
+  } else if (h.type === 'titellaire') for (const p of T.L) lamp(p.x, p.y - 14, 30, '#8dffa8', 0.42);
+  else if (h.type === 'barrinaire') for (const v of T.L) lamp(v.x, v.y - 8, v.m ? 50 : 36, v.m ? '#ffb070' : '#ff7a90', 0.55);
+  else if (h.type === 'hivernera') lamp(h.x, h.y - 16, 58, '#a8e4ff', 0.34);
+  else if (h.type === 'dalla') {
+    if (T.volta) lamp(h.x, h.y - 6, TRETS.dalla.q.r * s.st.area * 1.1, '#5cffb0', 0.4);
+    if (T.n) lamp(h.x, h.y - 24, 30 + 12 * (T.n / TRETS.dalla.q.max[T.rang]), '#5cffb0', 0.3);
+    for (const a of T.L) lamp(a.x, a.y - 8, 24, '#5cffb0', 0.42);
   }
 }
 
 // ----- El que passa -----
 
-const DISCRETS = ['pessic', 'banya', 'brota', 'aspes', 'mossega', 'presa', 'pica', 'lladra']; // passen tan sovint que l'anell del tret no s'encén
+const DISCRETS = ['pessic', 'banya', 'brota', 'aspes', 'mossega', 'presa', 'pica', 'lladra', 'titella', 'gebre', 'cau', 'anima']; // passen tan sovint que l'anell del tret no s'encén
 
 export function senyal(E, ev, { anell, so }) {
   const { fx } = E;
@@ -688,6 +916,63 @@ export function senyal(E, ev, { anell, so }) {
       if (poc) FX.sparks(fx, ev.x, ev.y - 26, 14, '#ffe9a8', 170);
       A.buzz(18);
       so('alinea', 0.4);
+      break;
+    case 'plat':
+      if (poc) FX.sparks(fx, ev.x, ev.y - 30, 8, '#ffc86a', 100, -Math.PI / 2, 1.8);
+      so('vessa', 0.3);
+      break;
+    case 'menja_plat':
+      anell(ev.x, ev.y - 6, 6, 34, GUSTOS[ev.k], 0.36, 2.6, true);
+      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 12, GUSTOS[ev.k], 130);
+      so('mossegada', 0.2);
+      break;
+    case 'aixeca':
+      anell(ev.x, ev.y - 3, 14, 5, '#8dffa8', 0.32, 1.8, true);
+      if (poc) FX.dust(fx, ev.x, ev.y, 5, '#6a7a6e', 46);
+      so('fusta', 0.22);
+      break;
+    case 'titella':
+      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 3, '#eafff0', 110, ev.d > 0 ? 0 : Math.PI, 1.4);
+      A.play('tac', undefined, 0.12);
+      break;
+    case 'cau':
+      if (poc) FX.chips(fx, ev.x, ev.y - 6, 4, '#e8e0cc', 60);
+      so('fusta', 0.3);
+      break;
+    case 'veta':
+      if (poc) FX.chips(fx, ev.x, ev.y - 4, 6, '#ff7a90', 90);
+      FX.dust(fx, ev.x, ev.y, 6, '#6a5560', 60);
+      so('roca', 0.3);
+      break;
+    case 'cartutx':
+      if (poc) FX.sparks(fx, ev.x + 4, ev.y - 20, 8, '#ffe08a', 80);
+      so('metxa', 0.2);
+      break;
+    case 'filo':
+      if (poc) FX.chips(fx, ev.x, ev.y - 8, 12, '#ff5a78', 190);
+      A.play('coin', undefined, 0.1);
+      break;
+    case 'gall':
+      // El cant se'n va enllà en tres ones, com es dibuixa un crit
+      for (const k of [1, 0.7, 0.42]) anell(ev.x, ev.y - 14, ev.r * 0.14 * k, ev.r * k, k === 1 ? '#ffd98a' : '#fff6dc', 0.5 * (0.6 + 0.4 * k), 1.4 + 1.4 * k, k === 1);
+      if (poc) FX.chips(fx, ev.x, ev.y - 16, 7, '#4fb8a8', 130);
+      FX.shake(fx, 0.9);
+      A.buzz(16);
+      so('gall', 0.5);
+      break;
+    case 'gebre':
+      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 4, '#dff6ff', 60);
+      so('cruix', 0.12);
+      break;
+    case 'sega':
+      if (poc) FX.dust(fx, ev.x, ev.y, 8, '#4a6a5c', 120);
+      FX.shake(fx, 1.2);
+      A.buzz(18);
+      so('sega', 0.3);
+      break;
+    case 'anima':
+      if (ev.ple) anell(ev.x, ev.y - 26, 18, 7, '#8dffc8', 0.3, 1.8, true);
+      A.play('animeta', { n: ev.n }, 0.06);
       break;
     default:
       return false;

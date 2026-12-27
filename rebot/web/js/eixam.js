@@ -481,7 +481,7 @@ function hurt(s, e, n, o) {
   if (!o.raw) {
     d *= s.power * st.dmg * (1 + s.heat);
     if (s.tret.llum) d *= 1 + tq(s, 'mal'); // el Fanaler, a la llum d'un fanal
-    d *= TX.mes(s, e); // el sutge de l'Escura-xemeneies i l'ocell de l'Ocellaire
+    d *= TX.mes(s, e); // el sutge de l'Escura-xemeneies, l'ocell de l'Ocellaire, la por del Gall…
     if (fos) d *= FU.mal(s, fos, e);
     if (st.first && !e.hit) d *= 1 + st.first;
     if (!e.hit) FU.quan(s, 'emboscada');
@@ -563,7 +563,7 @@ function hurt(s, e, n, o) {
   const mena = o.re ? null : o.mena || menaDe(s, o.by);
   if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit > 0, crit, suau: !!o.suau, mena, re: o.re, ulti: o.by === 'ulti' && !e.boss && !FOES[e.type].elit }); // el foc del Cremallot crema sense fer saltar xifres
   if (mena) RE.tenyeix(s, e, mena, o.fort);
-  TX.toca(s, e, real, o); // el fil de la Teixidora
+  TX.toca(s, e, real, o); // el fil de la Teixidora i el gel de l'Hivernera
   if (!o.tro && !o.foc && s.tro.total) TR.fereix(s, e, d, o, crit);
   if (!o.tro && !o.foc && s.eq) EQ.fereix(s, e, o);
   if (e.hp <= 0 && !e.dead) {
@@ -1906,6 +1906,7 @@ const enemic = (o) => ({
   fred: o.fred, next: o.next, tx: o.tx, ty: o.ty, net: o.net, fuse: o.fuse, gel: o.gel, atur: o.atur, fum: o.fum,
   menjats: o.menjats, tanda: o.tanda, serie: o.serie, cap: o.cap, clar: o.clar, fase: o.fase, qui: o.qui, mantell: o.mantell, mena: o.mena, menaT: o.menaT, reT: o.reT, mal: o.mal, // la marca, fins quan dura, fins quan no reacciona i fins quan és maleït
   daurat: o.daurat, // fins quan és d'or, amb la ulti de les mans d'or
+  por: o.por, gela: o.gela, gelaT: o.gelaT, gebre: o.gebre, // fins quan fuig del Gall del penell; i el fred que li fa l'Hivernera, quan ha sigut l'últim, i si ja és dins del gel
   rabia: o.rabia, llocs: o.llocs, // fins quan va esverat (a la Vila Buida), i on hi ha els altres espantaocells mentre l'Espantall s'hi amaga, o els miralls de la Mirallera
   bat: o.bat, gira: o.gira, // el batall de la Campana, i el camí de la Baldufa de l'Espantall (vegeu eixam-caps.js)
   sota: o.sota, copies: o.copies, rastre: o.rastre, // a la Geoda: si no hi és (el Talp sota terra, la Mirallera a dins d'un mirall), els reflexos que ha tret i el camí que ha fet l'heroi
@@ -2750,9 +2751,15 @@ function foes(s, dt) {
     // L'armadura plantada: els que la tenen a prop i no estan fent res més van per ella. Els forts no s'hi deixen enganyar
     const crida = esquer && e.st == null && !d.elit && !d.manso && !e.feed && e.dir == null && hyp(esquer.x - e.x, esquer.y - e.y) < TRETS.escuder.q.crida;
     const fuig = e.dir != null && e.cd > 1e8; // es retira (vegeu `marxen`): no fa res més
-    if (d.ai && !crida && !fuig) v *= mind(s, e, d, dx, dy, D, dt);
+    const por = e.por > s.t && e.st == null && !d.elit && !d.manso && !e.feed && !fuig && e.dir == null; // el Gall del penell ha cantat
+    if (d.ai && !crida && !fuig && !por) v *= mind(s, e, d, dx, dy, D, dt);
     if (e.dead) continue; // la bomba que acaba de petar
-    if (crida) {
+    if (por) {
+      ux = -ux;
+      uy = -uy;
+      v *= TRETS.penell.q.v;
+      e.bot = 0;
+    } else if (crida) {
       const ax = esquer.x - e.x;
       const ay = esquer.y - e.y;
       const A = hyp(ax, ay) || 1;
@@ -3882,7 +3889,7 @@ const MC = minicaps({ near, hurt, encerta, aparta, trenca, vora, planta: (...a) 
 const CP = caps({ near, encerta, trenca, vora, aparta, companyia });
 const VL = vila({ near, hitHero, spawn, seen, trenca, vora, CP });
 const GD = geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, pick, espai, ocupat: CP.ocupat });
-const TX = trets({ near, hurt, closest, seen, blast, shot, tq, creix, gem, or: (s, n) => TR.or(s, n) });
+const TX = trets({ near, hurt, closest, seen, blast, shot, tq, creix, gem, glaca, heal, stats, or: (s, n) => TR.or(s, n) });
 const RE = reaccions({ near, hurt, closest, seen, heal, or: (s, n) => TR.or(s, n), quan: (s, id, n) => FU.quan(s, id, n) });
 const atzar = (s, a, b) => rng(Math.floor(hash(s.seed, a, b) * 4294967296));
 const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, paga, atzar });

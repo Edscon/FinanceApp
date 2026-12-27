@@ -444,6 +444,8 @@ function wish(s, lamp, port) {
   }
   const hurt = 1 - h.hp / h.maxHp;
   for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'tresor' || p.k === 'ulti' ? 9 : p.k === 'cor' ? 5 * hurt : p.life != null ? 2.5 : 1);
+  // Els plats de la Cuinera i les vetes del Barrinaire: hi passa, com per qualsevol altra cosa de terra, si li va de camí
+  if (!SENSE_TRET && (h.type === 'cuinera' || h.type === 'barrinaire')) for (const o of s.tret.L) if (!o.m) to(o.x, o.y, o.k === 1 ? 2 + 4 * hurt : 4);
   // El que passa a mitja nit: el cofre que ha caigut (s'enfonsa aviat), el riu de cuques i la garsa quan es posa a terra
   const cap = (x, y, w) => {
     const d = hyp(x - h.x, y - h.y) || 1;

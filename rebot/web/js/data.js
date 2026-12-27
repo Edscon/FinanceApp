@@ -4,7 +4,7 @@
 // rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.070';
+export const VERSION = '0.071';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -217,6 +217,42 @@ Object.assign(HEROES, {
     perks: [
       { name: 'Conjunció', desc: 'Cada rebot suma un 6 % més de mal.', add: { comboStep: 0.06 } },
       { name: 'Bona estrella', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
+    ],
+  },
+  cuinera: { name: 'Cuinera', sprite: 'cuinera', ball: 'cuinera_bola', r: 6.5, hp: 7, atk: 10, speed: 0.95, rar: 1, trail: '#ffc05a', ...com('cremallot'), mods: { mul: { gold: 1.2 } }, desc: 'Resistent. Els enemics deixen un 20 % més de monedes.',
+    perks: [
+      { name: 'Ganivet de cuina', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
+      { name: 'Olla de ferro', desc: 'Qui et colpeja rep 6 de mal.', add: { thorns: 6 } },
+    ],
+  },
+  titellaire: { name: 'Titellaire', sprite: 'titellaire', ball: 'titellaire_bola', r: 6.3, hp: 6, atk: 10, speed: 1, rar: 1, trail: '#d8a8ff', ...com('carter'), letter: 0.5, mods: { add: { streak: 1 } }, desc: 'Pica de lluny, i cada enemic que mates en un llançament et dona +1 d’atac.',
+    perks: [
+      { name: 'Fils curts', desc: 'Cada rebot suma un 5 % més de mal.', add: { comboStep: 0.05 } },
+      { name: 'Taquilla', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
+    ],
+  },
+  barrinaire: { name: 'Barrinaire', sprite: 'barrinaire', ball: 'barrinaire_bola', r: 6.4, hp: 6, atk: 11, speed: 0.95, rar: 1, trail: '#ff8a9a', ...com('roc'), mods: { mul: { knock: 1.2 } }, desc: 'Atordeix, i empeny un 20 % més fort.',
+    perks: [
+      { name: 'Barrina', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
+      { name: 'Paret mestra', desc: 'Estampar fa un 20 % més de mal.', mul: { bonk: 1.2 } },
+    ],
+  },
+  penell: { name: 'Gall del penell', sprite: 'penell', ball: 'penell_bola', r: 6.2, hp: 6, atk: 11, speed: 1.1, rar: 2, trail: '#7fe0d0', ...com('arna'), mods: { mul: { decel: 0.88 } }, desc: 'Llisca un 12 % més lluny.',
+    perks: [
+      { name: 'Vent de garbí', desc: 'Surt un 10 % més ràpid.', mul: { speed: 1.1 } },
+      { name: 'Fletxa de ferro', desc: 'El primer cop de cada llançament fa un 30 % més de mal.', mul: { first: 1.3 } },
+    ],
+  },
+  hivernera: { name: 'Hivernera', sprite: 'hivernera', ball: 'hivernera_bola', r: 6.2, hp: 6, atk: 12, speed: 1.05, rar: 3, trail: '#bfeaff', ...com('roc'), mods: { mul: { stunBonus: 1.4 } }, desc: 'Atordeix, i fa un 40 % més de mal als enemics atordits.',
+    perks: [
+      { name: 'Gebrada', desc: 'Cada rebot suma un 6 % més de mal.', add: { comboStep: 0.06 } },
+      { name: 'Sang freda', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
+    ],
+  },
+  dalla: { name: 'La Dalla', sprite: 'dalla', ball: 'dalla_bola', r: 6.4, hp: 6, atk: 13, speed: 1, rar: 3, trail: '#8affc8', ...com('arna'), mods: { add: { streak: 1, pierce: 1 } }, desc: 'Travessa el primer enemic, i cada enemic que mates en un llançament et dona +1 d’atac.',
+    perks: [
+      { name: 'Tall net', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
+      { name: 'L’hora justa', desc: 'El primer cop de cada llançament fa un 30 % més de mal.', mul: { first: 1.3 } },
     ],
   },
 });

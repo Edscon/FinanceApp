@@ -640,6 +640,38 @@ export function createEngine(ctx) {
       [0, 5, 9, 12, 17].forEach((n, i) => tone(t + i * 0.07, { type: 'triangle', f: 523.3 * semi(n), dur: 0.5, vol: 0.075, a: 0.004, send: 0.7 }));
       noise(t + 0.1, { type: 'bandpass', f: 3200, f1: 5200, q: 2, dur: 0.6, vol: 0.04, a: 0.2, send: 0.5 });
     },
+    // Els de la 0.071: l'olla que vessa, la mossegada, la fusta de les titelles, la roca que s'obre, el gall, el gel que cruix, la dalla i les ànimes
+    vessa: (t) => {
+      tone(t, { f: 190, f1: 420, dur: 0.12, vol: 0.18 });
+      tone(t + 0.1, { type: 'triangle', f: 660, f1: 640, dur: 0.22, vol: 0.1, send: 0.3 });
+      noise(t, { type: 'bandpass', f: 700, f1: 1500, q: 2, dur: 0.16, vol: 0.12 });
+    },
+    mossegada: (t) => {
+      noise(t, { type: 'bandpass', f: 1500, f1: 500, q: 1.4, dur: 0.07, vol: 0.28, a: 0.003 });
+      tone(t + 0.07, { type: 'triangle', f: 523, f1: 784, dur: 0.16, vol: 0.13, send: 0.3 });
+    },
+    fusta: (t) => [0, 0.06, 0.13].forEach((d, i) => tone(t + d, { type: 'triangle', f: 620 - 90 * i, f1: 380 - 50 * i, dur: 0.045, vol: 0.14, a: 0.001 })),
+    tac: (t) => tone(t, { type: 'triangle', f: 540, f1: 260, dur: 0.05, vol: 0.12, a: 0.001 }),
+    roca: (t) => {
+      noise(t, { type: 'lowpass', f: 700, f1: 160, dur: 0.26, vol: 0.32, a: 0.004 });
+      tone(t + 0.05, { type: 'triangle', f: 1180, f1: 1170, dur: 0.24, vol: 0.05, send: 0.5 });
+    },
+    gall: (t) => {
+      // Qui-qui-ri-QUIC: tres de curtes i una de llarga que puja i cau
+      for (const [d, f, f1, L, v] of [[0, 560, 640, 0.1, 0.05], [0.13, 640, 720, 0.1, 0.055], [0.26, 700, 980, 0.14, 0.065], [0.42, 1040, 620, 0.42, 0.075]]) {
+        tone(t + d, { type: 'sawtooth', f, f1, dur: L, vol: v, a: 0.012, send: 0.35 });
+        noise(t + d, { type: 'bandpass', f: f * 2.4, f1: f1 * 2.4, q: 6, dur: L, vol: 0.09, a: 0.012, send: 0.3 });
+      }
+    },
+    cruix: (t) => {
+      noise(t, { type: 'bandpass', f: 4200, f1: 2600, q: 4, dur: 0.08, vol: 0.12, a: 0.002 });
+      tone(t + 0.02, { type: 'triangle', f: 1760, f1: 1720, dur: 0.12, vol: 0.05, send: 0.5 });
+    },
+    sega: (t) => {
+      noise(t, { type: 'bandpass', f: 500, f1: 2600, q: 1.6, dur: 0.4, vol: 0.26, a: 0.12, send: 0.2 });
+      tone(t + 0.16, { type: 'triangle', f: 1480, f1: 1390, dur: 0.4, vol: 0.05, a: 0.01, send: 0.6 });
+    },
+    animeta: (t, o) => tone(t, { f: 440 * semi(Math.min(12, ((o && o.n) || 1) % 13)), f1: 660 * semi(Math.min(12, ((o && o.n) || 1) % 13)), dur: 0.14, vol: 0.06, a: 0.01, send: 0.5 }),
     molinet: (t) => noise(t, { type: 'bandpass', f: 380, f1: 1250, q: 1.3, dur: 0.24, vol: 0.2, a: 0.06 }),
     cucafera: (t) => {
       SFX.manxa(t);

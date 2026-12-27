@@ -9,6 +9,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // fases.json té tres parts: `pla` (les fases de millora, numerades des de l'1),
 // `idees` (l'última fase, sempre oberta) i `base` (les fases ja tancades de la versió de partida).
+// Si hi ha `pausa`, és el que diu la capçalera mentre el treball està aturat.
 const ESTAT = { fet: 'Fet', en_curs: 'En curs', pendent: 'Pendent', viu: 'Sempre oberta' };
 const fetes = d.pla.filter((f) => f.estat === 'fet').length;
 const total = d.pla.length;
@@ -68,7 +69,7 @@ const idees = (f, n) => `
       <div class="cap">
         <span class="num">${n}</span>
         <h3>${esc(f.nom)}</h3>
-        <span class="estat">${ESTAT.viu}</span>
+        <span class="estat">${d.pausa ? 'En pausa' : ESTAT.viu}</span>
       </div>
       <p class="resum">${esc(f.resum)}</p>${f.grups.map((g) => llista(g.items, 'idees', esc(g.titol))).join('')}
     </li>`;
@@ -180,7 +181,7 @@ const html = `<!DOCTYPE html>
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>${actual >= 0 ? `<a href="#fase-${actual + 1}">Ara: fase ${actual + 1}, ${esc(lower(d.pla[actual].nom))}</a>` : seguent >= 0 ? `Següent: fase ${seguent + 1}, ${esc(lower(d.pla[seguent].nom))}` : 'Totes les fases del pla fetes'}</span>
+      <span>${d.pausa ? esc(d.pausa) : actual >= 0 ? `<a href="#fase-${actual + 1}">Ara: fase ${actual + 1}, ${esc(lower(d.pla[actual].nom))}</a>` : seguent >= 0 ? `Següent: fase ${seguent + 1}, ${esc(lower(d.pla[seguent].nom))}` : 'Totes les fases del pla fetes'}</span>
       <span>${fetes} de ${total} fases fetes · versió ${esc(d.versio)}</span>
     </div>
     <div class="barra"><i style="width:${(fetes / total) * 100}%"></i>${actual >= 0 ? `<b style="width:${(1 / total) * 100}%"></b>` : ''}</div>

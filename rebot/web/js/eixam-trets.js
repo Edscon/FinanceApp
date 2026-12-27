@@ -22,7 +22,10 @@ export const VOLTS = [5, 4, 3, 2];
 export const orbita = (i) => 25 + 12 * i;
 export const planeta = (T, i, cd) => -Math.PI / 2 + (TAU * VOLTS[i] * T.t) / cd;
 
-// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, blast, shot, tq, creix, gem, or
+// Els plats de la Cuinera, en l'ordre que surten de l'olla
+export const PLATS = ['picant', 'brou', 'flam'];
+
+// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, blast, shot, tq, creix, gem, or, glaca, heal, stats
 export function trets(U) {
   const { near, hurt, blast, tq, creix } = U;
   const q = (s) => TRETS[s.hero.type].q;
@@ -606,7 +609,286 @@ export function trets(U) {
       },
       apunt: (s) => s.tret.t / q(s).cd,
     },
+    // De l'olla en surten plats, un de cada: qui els recull en nota el gust una estona
+    cuinera: {
+      mata(s) {
+        if (!s.far) s.tret.t++;
+      },
+      pas(s, dt) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        const G = gust(T);
+        for (const i of [0, 2]) {
+          if (G[i] <= 0) continue;
+          G[i] = Math.max(0, G[i] - dt);
+          if (i === 2 && !G[2]) U.stats(s);
+        }
+        if (s.far) T.t += (dt * x.cada) / x.far; // al far hi cauen pocs enemics: l'olla bull sola
+        if (T.t >= x.cada && T.L.length < x.max) {
+          T.t = 0;
+          T.L.push({ ...lloc(s, x), x0: h.x, y0: h.y, k: T.n % 3, t: 0 });
+          T.n++;
+          s.events.push({ t: 'plat', x: h.x, y: h.y });
+        }
+        T.t = Math.min(T.t, x.cada);
+        for (const p of T.L) {
+          p.t += dt;
+          if (p.t > 0.5 && hyp(p.x - h.x, p.y - h.y) < x.peu) menja(s, p);
+          else if (p.t > x.viu) p.gone = true;
+        }
+        if (T.L.some((p) => p.gone)) T.L = T.L.filter((p) => !p.gone);
+      },
+      corre: (s) => (gust(s.tret)[2] > 0 ? q(s).corre : 1),
+      stats: (s, st) => void (gust(s.tret)[2] > 0 && (st.cad += tq(s, 'cad'))),
+      mes: (s) => (gust(s.tret)[0] > 0 ? 1 + tq(s, 'mes') : 1),
+      apunt: (s) => (s.tret.L.length ? 1 : s.tret.t / q(s).cada),
+    },
+    // Els que cauen s'aixequen lligats amb fils i lluiten per l'heroi fins que els fils es trenquen
+    titellaire: {
+      mata(s, e) {
+        const T = s.tret;
+        const x = q(s);
+        T.n = Math.min(x.cada, T.n + 1);
+        if (T.n < x.cada || T.L.length >= tq(s, 'max')) return;
+        T.n = 0;
+        aixeca(s, e.x, e.y);
+      },
+      pas(s, dt) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        T.t += dt;
+        // Si fa estona que no cau ningú (dalt del far, sobretot), se'n treu un de la caixa
+        if (T.t >= x.sols && !T.L.length && U.closest(s, h.x, h.y, x.far)) aixeca(s, h.x + (h.face < 0 ? 16 : -16), h.y + 2);
+        const presos = T.L.map((p) => p.to).filter(Boolean);
+        T.L.forEach((p, i) => {
+          p.t += dt;
+          if (p.t >= x.viu) {
+            p.gone = true;
+            s.events.push({ t: 'cau', x: p.x, y: p.y });
+            return;
+          }
+          if (p.t < 0.4) return; // encara s'aixeca
+          let e = viu(s, p.to);
+          if (e && hyp(e.x - h.x, e.y - h.y) > x.far * 1.3) e = null;
+          if (!e) e = U.closest(s, p.x, p.y, x.far, presos) || U.closest(s, p.x, p.y, x.far);
+          if (e && hyp(e.x - h.x, e.y - h.y) > x.far * 1.3) e = null;
+          p.to = e ? e.id : 0;
+          if (e) presos.push(e.id);
+          p.p = Math.max(0, p.p - dt * s.st.cad);
+          const a = (i * TAU) / T.L.length + 0.6;
+          const d = e ? hyp(e.x - p.x, e.y - p.y) : va(p, h.x + Math.cos(a) * 26, h.y + Math.sin(a) * 18, x.v * dt);
+          if (!e) return;
+          if (d > e.r + 9) va(p, e.x, e.y, x.v * dt);
+          else if (Math.abs(e.x - p.x) > 1.5) p.d = e.x < p.x ? -1 : 1;
+          if (d > e.r + 11 || p.p > 0) return;
+          p.p = x.pica;
+          near(s, p.x + p.d * 7, p.y, x.r, (f, dx, dy) => {
+            const D = hyp(dx, dy) || 1;
+            hurt(s, f, tq(s, 'dmg') * creix(s), { by: 'tret', stun: f === e ? x.stun : 0, kx: (dx / D) * 46, ky: (dy / D) * 46 });
+          });
+          s.events.push({ t: 'titella', x: e.x, y: e.y, d: p.d });
+        });
+        if (T.L.some((p) => p.gone)) T.L = T.L.filter((p) => !p.gone);
+      },
+      apunt: (s) => s.tret.n / q(s).cada,
+    },
+    // De tant en tant surt de terra una veta: en passar-hi, hi planta un cartutx de metxa curta
+    barrinaire: {
+      pas(s, dt) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        T.t = Math.min(x.cd, T.t + dt * s.st.cad);
+        if (T.t >= x.cd && T.L.filter((v) => !v.m).length < x.max) {
+          T.t = 0;
+          const l = lloc(s, x);
+          T.L.push({ ...l, t: 0, m: 0 });
+          s.events.push({ t: 'veta', x: l.x, y: l.y });
+        }
+        for (const v of T.L) {
+          v.t += dt;
+          if (v.m > 0) {
+            if ((v.m -= dt) > 0) continue;
+            v.gone = true;
+            const viva = s.foes.some((e) => bo(e) && hyp(e.x - v.x, e.y - v.y) < x.r * s.st.area + e.r);
+            blast(s, v.x, v.y, x.r, tq(s, 'dmg') * creix(s), { by: 'tret', k: 'cartutx', mena: 'foc', push: x.push, big: true });
+            U.or(s, x.or);
+            if (viva && !s.far) U.gem(s, v.x, v.y, 2);
+            s.events.push({ t: 'filo', x: v.x, y: v.y });
+          } else if (v.t > 0.4 && hyp(v.x - h.x, v.y - h.y) < x.peu) {
+            v.m = x.metxa;
+            s.events.push({ t: 'cartutx', x: v.x, y: v.y });
+          } else if (v.t > x.viu) v.gone = true;
+        }
+        if (T.L.some((v) => v.gone)) T.L = T.L.filter((v) => !v.gone);
+      },
+      apunt: (s) => (s.tret.L.some((v) => !v.m) ? 1 : s.tret.t / q(s).cd),
+    },
+    // Quan canta, els de prop fugen. El cap final i els forts no s'espanten, però també els agafa desprevinguts
+    penell: {
+      pas(s, dt) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        T.t += dt * s.st.cad;
+        const r = x.r * s.st.area;
+        if (T.t < x.cd || !U.closest(s, h.x, h.y, r * 0.8)) return;
+        T.t = 0;
+        let n = 0;
+        near(s, h.x, h.y, r, (e, dx, dy) => {
+          const d = hyp(dx, dy) || 1;
+          n++;
+          e.por = s.t + x.por;
+          if (!FOES[e.type].elit && !e.boss && (e.st === 'avis' || e.st === 'canta')) e.st = null;
+          hurt(s, e, tq(s, 'dmg') * creix(s), { by: 'tret', kx: (dx / d) * x.push, ky: (dy / d) * x.push });
+        });
+        s.events.push({ t: 'gall', x: h.x, y: h.y, r, n });
+      },
+      mes: (s, e) => (e.por > s.t ? 1 + tq(s, 'mes') : 1),
+      apunt: (s) => s.tret.t / q(s).cd,
+    },
+    // El fred que fa: els de prop es glacen, i el primer cop els trenca. Els trossos en trenquen d'altres
+    hivernera: {
+      pas(s, dt) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        T.t = Math.max(0, T.t - dt * s.st.cad);
+        const r = x.r * s.st.area;
+        let tria = null;
+        near(s, h.x, h.y, r, (e) => {
+          if (e.gebre) return;
+          if (s.t - (e.gelaT ?? -9) > 0.8) e.gela = 0;
+          e.gelaT = s.t;
+          e.gela += (dt * s.st.cad) / (e.boss || FOES[e.type].mini ? x.cap : x.temps);
+          e.slow = Math.max(e.slow, 0.2);
+          if (e.gela >= 1 && (!tria || e.gela > tria.gela)) tria = e;
+        });
+        if (tria && T.t <= 0) {
+          const e = tria;
+          T.t = x.cada;
+          e.gela = 0;
+          if (e.boss || FOES[e.type].mini) trosseja(s, e);
+          else {
+            U.glaca(s, e, x.gel);
+            e.gebre = s.t + 0.18; // un instant sencer, perquè es vegi
+            s.events.push({ t: 'gebre', x: e.x, y: e.y });
+          }
+        }
+        T.n = 0;
+        for (const e of s.foes) {
+          if (!e.gebre) continue;
+          if (!(e.gel > s.t)) e.gebre = 0;
+          else T.n++;
+        }
+        for (const f of T.focs) {
+          if ((f.t -= dt) > 0) continue;
+          f.gone = true;
+          blast(s, f.x, f.y, x.esclat, tq(s, 'dmg') * creix(s), { by: 'tret', k: 'gebre', mena: 'glac', push: 60 });
+        }
+        if (T.focs.some((f) => f.gone)) T.focs = T.focs.filter((f) => !f.gone);
+      },
+      toca(s, e) {
+        if (e.gebre && s.t >= e.gebre) trosseja(s, e);
+      },
+      apunt: (s) => 1 - s.tret.t / q(s).cada,
+    },
+    // La dalla fa la volta: remata els que ja estan ferits, i les ànimes tornen a qui la porta
+    dalla: {
+      pas(s, dt) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        const r = x.r * s.st.area;
+        if (!T.volta) T.t = Math.min(x.cd, T.t + dt * s.st.cad);
+        if (!T.volta && T.t >= x.cd && U.closest(s, h.x, h.y, r * 0.9)) {
+          T.t = 0;
+          T.volta = { a: -Math.PI / 2, k: 0, hit: [] };
+          s.events.push({ t: 'sega', x: h.x, y: h.y, r });
+        }
+        if (T.volta) {
+          const v = T.volta;
+          const abans = v.k;
+          v.k = Math.min(1, v.k + dt / x.volta);
+          near(s, h.x, h.y, r, (e, dx, dy) => {
+            // L'agafa quan la fulla li passa per sobre
+            const a = ((((Math.atan2(dy, dx) - v.a) % TAU) + TAU) % TAU) / TAU;
+            if (a > v.k || a < abans - 0.12 || v.hit.includes(e.id)) return;
+            v.hit.push(e.id);
+            const d = hyp(dx, dy) || 1;
+            const F = FOES[e.type];
+            const petit = !e.boss && !F.mini && !F.elit;
+            const [vx, vy] = [e.x, e.y];
+            hurt(s, e, tq(s, 'dmg') * creix(s), { by: 'tret', big: true, finish: e.boss || F.mini ? 0 : petit ? x.tall : x.fort, kx: (dx / d) * 70 - (dy / d) * 60, ky: (dy / d) * 70 + (dx / d) * 60 });
+            if (e.dead || e.boss || F.mini) T.L.push({ x: vx, y: vy, vx: (dx / d) * 90, vy: (dy / d) * 90 - 40, t: 0 });
+          });
+          if (v.k >= 1) T.volta = null;
+        }
+        for (const a of T.L) {
+          a.t += dt;
+          const dx = h.x - a.x;
+          const dy = h.y - 8 - a.y;
+          const d = hyp(dx, dy) || 1;
+          const k = Math.min(1, 5 * dt);
+          const v = 130 + 170 * a.t;
+          a.vx += ((dx / d) * v - a.vx) * k;
+          a.vy += ((dy / d) * v - a.vy) * k;
+          a.x += a.vx * dt;
+          a.y += a.vy * dt;
+          if ((d > 11 || a.t < 0.25) && a.t < 4) continue;
+          a.gone = true;
+          T.n = Math.min(tq(s, 'max'), T.n + 1);
+          s.events.push({ t: 'anima', x: h.x, y: h.y, n: T.n, ple: T.n >= tq(s, 'max') });
+        }
+        if (T.L.some((a) => a.gone)) T.L = T.L.filter((a) => !a.gone);
+      },
+      mes: (s) => 1 + s.tret.n * q(s).anima,
+      apunt: (s) => (s.tret.volta ? 1 : s.tret.t / q(s).cd),
+    },
   });
+  // On surt el que l'heroi ha d'anar a buscar (els plats i les vetes): prou a prop i, de cinc llocs que tempteja, al que hi ha menys enemics.
+  // Al mig de la colla, anar-hi costava més del que en treia
+  function lloc(s, x) {
+    let top = 1e9;
+    let l = null;
+    for (let i = 0; i < 5; i++) {
+      const a = s.rnd() * TAU;
+      const d = x.prop + s.rnd() * (x.lluny - x.prop);
+      const p = { x: s.hero.x + Math.cos(a) * d, y: s.hero.y + Math.sin(a) * d };
+      let n = 0;
+      near(s, p.x, p.y, 34, () => n++);
+      if (n < top) [top, l] = [n, p];
+    }
+    return l;
+  }
+  // El que li queda de cada plat, en segons: [picant, brou, flam]
+  function gust(T) {
+    if (!T.gust) T.gust = [0, 0, 0];
+    return T.gust;
+  }
+  function menja(s, p) {
+    const x = q(s);
+    p.gone = true;
+    if (p.k === 1) U.heal(s, x.cura);
+    else gust(s.tret)[p.k] = x.dura;
+    if (p.k === 2) U.stats(s);
+    // I una ventada d'olor que crema els de prop
+    blast(s, p.x, p.y, x.r, tq(s, 'dmg') * creix(s), { by: 'tret', k: 'plat', mena: 'foc', push: 90 });
+    s.events.push({ t: 'menja_plat', x: p.x, y: p.y, k: p.k });
+  }
+  function aixeca(s, x, y) {
+    s.tret.t = 0;
+    s.tret.L.push({ x, y, d: s.hero.face < 0 ? -1 : 1, to: 0, t: 0, p: 0 });
+    s.events.push({ t: 'aixeca', x, y });
+  }
+  // El gel es trenca: ho fa un instant després, i així la cadena es veu passar de l'un a l'altre
+  function trosseja(s, e) {
+    e.gebre = 0;
+    if (!e.boss) e.stun = Math.min(e.stun, 0.25);
+    if (s.tret.focs.length < 24) s.tret.focs.push({ x: e.x, y: e.y, t: q(s).cadena });
+  }
   // La bombolla rebenta: fa mal al que hi ha a dins i als del voltant
   function esclata(s, b) {
     b.gone = true;
