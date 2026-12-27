@@ -74,6 +74,10 @@ class Camp(Sala):
     def mata(s, x, y, H, sd):
         """Una mata d'herba."""
         for a, b in s.copies(x, y, H + 3):
+            if 'vidre' in s.pal:   # a la Geoda, en lloc d'herba hi creixen cristalls
+                R = np.random.default_rng(sd); P = lloc(a, b); m = int(R.integers(2, 5))
+                for j in range(m): t = (j - (m - 1) / 2) * 0.62 + R.uniform(-0.2, 0.2); l = H * R.uniform(0.42, 0.85) * (1 - 0.22 * abs(j - (m - 1) / 2)); s.posa(s.nom('h_'), gemma(P + A((j - (m - 1) / 2) * 1.3, -0.2, R.uniform(-0.8, 0.8)), (np.sin(t), 1, R.uniform(-0.1, 0.5)), l, R.uniform(0.55, 0.95), 6, sd + j), s.pal['herba' if R.random() < 0.4 else 'herba2'], w=0.30, tinta=s.pal['junt'], ta=0.6, canto=0.5, brill=0.5, res=0.2)
+                continue
             R = np.random.default_rng(sd); m = int(R.integers(4, 8)); P = lloc(a, b); C = [s.pal[k] for k in ('herba', 'herba2', 'herba2')]; vent = R.uniform(-0.25, 0.25)
             for j in range(m):
                 t = (j - (m - 1) / 2) * 0.36 + vent + R.uniform(-0.12, 0.12); e = P + A((j - (m - 1) / 2) * 1.15, 0, R.uniform(-0.7, 0.7)); l = H * R.uniform(0.6, 1.1) * (1 - 0.32 * abs(j - (m - 1) / 2) / m * 2)
@@ -105,6 +109,7 @@ PAL_CAMP = dict(
     farga=dict(terra1='#544c49', terra2='#463f3e', terra3='#322d2f', junt='#120e10', fang='#3a3232', fred='#6a5a58', molsa='#302a2d', molsa2='#272327', herba='#8a7858', herba2='#665a44', pedra1='#66626c', pedra2='#504d58', pedra3='#383640', carbo='#1f1c22'),
     panta=dict(terra1='#505641', terra2='#414736', terra3='#2f352b', junt='#0e130f', fang='#2e3023', fred='#55776a', molsa='#4d5b37', molsa2='#3c4830', herba='#7f8f58', herba2='#586b40', pedra1='#6b7166', pedra2='#535950', pedra3='#3a403a', aigua1='#34594f', aigua2='#213e3f', aigua3='#9fd0bd'),
     vila=dict(terra1='#5a5052', terra2='#4b4348', terra3='#383238', junt='#141013', fang='#3b3438', fred='#5d5f7c', molsa='#5d5a40', molsa2='#494634', herba='#8b8a56', herba2='#666a42', pedra1='#7d7580', pedra2='#625b68', pedra3='#45404c', llamb=0.10),
+    geoda=dict(terra1='#4a4362', terra2='#3b3452', terra3='#2a243e', junt='#110d1b', fang='#2c2640', fred='#56608e', molsa='#57497c', molsa2='#443a64', herba='#a78be0', herba2='#7d5fc4', pedra1='#6a6186', pedra2='#514969', pedra3='#38314e', vidre=True),
 )
 
 def camp(pal='nit', llav=11):
@@ -175,6 +180,6 @@ def porta():
     for x, y, z in ((-17.6, 12.0, 4.0), (-6.4, 9.0, 11.0), (6.0, 4.6, 12.0), (17.4, 21.6, 4.0), (-8.4, 26.4, 4.0)): g.posa(g.nom('u_'), esfera(A(x, y, z), 0.34), '#d9fff0', w=0, emet=1, res=0.12); g.glow(A(x, y, z), 1.9, '#8dffd0', 0.75)   # cuques de llum
     return g
 
-FA = dict(camp_nit=lambda: camp('nit', 11), camp_panta=lambda: camp('panta', 23), camp_farga=lambda: camp('farga', 37), camp_vila=lambda: camp('vila', 53))
+FA = dict(camp_nit=lambda: camp('nit', 11), camp_panta=lambda: camp('panta', 23), camp_farga=lambda: camp('farga', 37), camp_vila=lambda: camp('vila', 53), camp_geoda=lambda: camp('geoda', 71))
 def fes(v): return FA[v]()
-NOMS = {'camp_nit': 'camp_nit', 'camp_panta': 'camp_panta', 'camp_farga': 'camp_farga', 'camp_vila': 'camp_vila'}
+NOMS = {'camp_nit': 'camp_nit', 'camp_panta': 'camp_panta', 'camp_farga': 'camp_farga', 'camp_vila': 'camp_vila', 'camp_geoda': 'camp_geoda'}

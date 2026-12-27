@@ -31,18 +31,20 @@ const LLUMS = {
   panta: { fons: '#0b3431', cos: '#2aa583', clar: '#e2ffe4', color: '#63e6b2' },
   farga: { fons: '#4a120e', cos: '#f0702a', clar: '#ffedb8', color: '#ff9f55' },
   vila: { fons: '#3a1a34', cos: '#c9557a', clar: '#ffe9c2', color: '#ff9fae' },
+  geoda: { fons: '#241242', cos: '#8a5ae0', clar: '#f3e6ff', color: '#c9a6ff' },
   far: { fons: '#080d20', cos: '#33508c', clar: '#dbe6ff', color: '#93b2ee' },
 };
 // Cap a on porta el portal per on s'està passant
 export const desti = (s) => (s.portal ? s.portal.a : s.nit);
 export const llumDe = (id) => LLUMS[id];
-export const EMBLEMA = { cementiri: 'mp_cementiri', panta: 'mp_panta', farga: 'mp_farga', vila: 'mp_vila', far: 'mp_far' };
+export const EMBLEMA = { cementiri: 'mp_cementiri', panta: 'mp_panta', farga: 'mp_farga', vila: 'mp_vila', geoda: 'mp_geoda', far: 'mp_far' };
 
 // El forat de cada arc, vist de cara: per aquí és per on es veu la llum. Fa una mica més que el de debò, i la pedra en tapa la vora
 const FORAT = {
   cementiri: [[-17.8, -5], [-17.8, -36], [-20, -44], [-18.8, -52], [-13, -60], [0, -66.4], [12.6, -60], [18, -52], [19.2, -44], [18, -36], [18, -5]],
   panta: [[-17, -2.6], [-19.2, -15], [-18.4, -22], [-20.4, -30], [-21.6, -36], [-19.2, -45], [-15, -51], [-9, -56.6], [0, -61.6], [9, -56.6], [14.6, -51], [18.4, -45], [20.2, -36], [19.6, -30], [18.2, -21], [18.8, -14], [16.4, -2.6]],
   farga: [[-18.6, -3], [-19.8, -12], [-20.4, -40], [-19.6, -47], [-16.4, -53.6], [-9, -59.6], [-1, -62.4], [8, -59.6], [15.6, -53.6], [19.6, -47], [20, -40], [19, -12], [17, -3]],
+  geoda: [[-16.6, -2.6], [-18.2, -18], [-18.8, -30], [-18.6, -40], [-17, -50], [-12.4, -56.4], [-6.6, -60.4], [0, -62.4], [6.6, -60.4], [12.6, -56.4], [16.8, -50], [18.4, -40], [18.4, -28], [17.6, -17], [16, -2.6]],
   vila: [[-19.2, -1.6], [-20.4, -15], [-21.2, -34], [-21, -45.6], [-18.4, -52.4], [-12, -57.4], [0, -60], [12, -57.4], [18.4, -52.4], [20.6, -45.6], [20.8, -39], [20, -29], [19, -2.4]],
 };
 const ALT = 100; // el que surt de terra mentre s'alça
@@ -212,9 +214,13 @@ export function placa(E) {
   for (const P of L) if (esVeu(E, P.x, P.y - 40)) unaPlaca(E, P, L.length > 1 ? AMPLE : 200);
 }
 function unaPlaca(E, P, ample) {
+  // El del portal que es té a prop s'esvaeix: la seva fitxa ja ho diu tot, i així no tapa l'altre
+  const a = P === E.porta ? 1 - E.fitxaT : 1;
+  if (a <= 0) return;
   const { ctx, cv, u } = E.v;
   const L = llumDe(P.a);
   const nom = tr(NITS[P.a].name);
+  ctx.globalAlpha = a;
   const R = P.dona && REGALS[P.dona];
   const mida = (text, m, marge) => {
     ctx.font = `${m}px "Rebot Tinta", sans-serif`;
@@ -231,16 +237,18 @@ function unaPlaca(E, P, ample) {
   ctx.roundRect(x, dalt, w, h, 9);
   ctx.fillStyle = 'rgba(20,18,26,0.92)';
   ctx.fill();
-  ctx.lineWidth = 1.1 + (P === E.porta ? 0.9 * E.fitxaT : 0);
+  ctx.lineWidth = 1.1;
   ctx.strokeStyle = withAlpha(L.color, 0.95);
   ctx.stroke();
   const x1 = x + (w - w1) / 2;
   cosa(E, EMBLEMA[P.a], x1 + 11, dalt + 9, 15);
   retol(ctx, nom, x1 + 20.5, dalt + 9.6, m1, L.clar, 'left');
-  if (!R) return;
-  const x2 = x + (w - w2) / 2;
-  cosa(E, R.icon, x2 + 9.5, dalt + 21.5, 11.5);
-  retol(ctx, tr(R.name), x2 + 17, dalt + 22, m2, PAL.gold, 'left');
+  if (R) {
+    const x2 = x + (w - w2) / 2;
+    cosa(E, R.icon, x2 + 9.5, dalt + 21.5, 11.5);
+    retol(ctx, tr(R.name), x2 + 17, dalt + 22, m2, PAL.gold, 'left');
+  }
+  ctx.globalAlpha = 1;
 }
 export const regalDiu = (id) => T(REGALS[id].diu, { n: REGALS[id].n });
 

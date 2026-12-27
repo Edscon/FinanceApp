@@ -4,8 +4,8 @@
 // El camp és una graella de solars. Uns quants solars junts fan un barri (al Cementiri: tombes, bosc, ruïnes, batalla o camí),
 // amb una cosa gran en un d'ells i escenes petites, compostes a mà, als altres. També hi ha solars buits, per poder córrer.
 // Cada nit té el seu lloc, amb cinc barris (vegeu LLOCS): al Pantà, canyar, embarcador, bolets, ídols i arbres negats;
-// a la Farga, obrador, carbonera, ferralla, fosa i martinet; a la Vila Buida,
-// plaça, carrer, hort, safareig i mercat.
+// a la Farga, obrador, carbonera, ferralla, fosa i martinet; a la Vila Buida, plaça, carrer, hort, safareig i mercat; a la Geoda, cambra gran, mina,
+// bassa, sala dels miralls i taller dels menairons.
 
 export const SOLAR = 150;
 
@@ -88,6 +88,22 @@ export const COSES = {
   vila_caixes: { a: 9, r: 5, dy: -1, alt: 18, fusta: true },
   vila_gerres: { a: 7, r: 4.5, dy: -1, alt: 18 },
   vila_carreto: { a: 13, r: 5.5, dx: 1, dy: -1, alt: 19, ferm: true, fusta: true },
+  // La Geoda
+  geoda_gran: { a: 19, r: 8.5, dy: 1, alt: 48, ferm: true, llums: [[0, -16, 62, '#b48cff', 0.6], [0, 0, 40, '#b48cff', 0.35]] },
+  geoda_fulles: { a: 9, r: 7, dy: -1, alt: 58, ferm: true, llums: [[0, -14, 40, '#cdbcff', 0.4]] },
+  geoda_ram: { a: 5, r: 5, dy: -1, alt: 23 }, // quars fumat: no fa llum, que els que en fan es poden trencar
+  geoda_estintol: { a: 17, r: 4, dy: -1, alt: 57, ferm: true, fusta: true, llums: [[2, -27, 48, '#ffb35a', 0.6], [15, -4, 22, '#b48cff', 0.35]] },
+  geoda_cabria: { a: 14, r: 8, dy: -1, alt: 34, ferm: true, fusta: true, llums: [[4, -12, 26, '#b48cff', 0.4]] },
+  geoda_caixes: { a: 9, r: 5.5, dy: -1, alt: 22, fusta: true, llums: [[-1, -13, 24, '#b48cff', 0.4]] },
+  geoda_bassa: { a: 15, r: 13, dy: -1, alt: 16, ferm: true, llums: [[0, -2, 58, '#5fe6e0', 0.55]] },
+  geoda_estalagmites: { a: 7, r: 5.5, dy: -1, alt: 44, ferm: true, llums: [[-4, -6, 22, '#b48cff', 0.3]] },
+  geoda_columna: { a: 5, r: 8, dy: -1, alt: 78, ferm: true, llums: [[0, -44, 34, '#c49cff', 0.5], [-9, -6, 26, '#b48cff', 0.35]] },
+  geoda_mirall: { a: 10, r: 4, dy: -1, alt: 53, fusta: true, llums: [[0, -25, 26, '#a9b4ff', 0.35], [13, -5, 20, '#b48cff', 0.35]] },
+  geoda_tocador: { a: 15, r: 6, dy: -1, alt: 46, ferm: true, fusta: true, llums: [[10, -24, 40, '#ffb35a', 0.55], [-13, -22, 30, '#ffb35a', 0.45]] },
+  geoda_canelobre: { a: 0, r: 4, dy: -1, alt: 45, fusta: true, llums: [[0, -38, 58, '#ffb35a', 0.7]] },
+  geoda_canut: { a: 14, r: 5.5, dy: -1, alt: 28, ferm: true, fusta: true, llums: [[-8, -4, 20, '#b48cff', 0.3]] },
+  geoda_bastida: { a: 13, r: 7, dy: -1, alt: 58, ferm: true, fusta: true, llums: [[0, -24, 46, '#b48cff', 0.45], [-11, -34, 24, '#ffb35a', 0.45]] },
+  geoda_munt: { a: 8, r: 6, dy: -1, alt: 24, ferm: true, llums: [[-6, -12, 28, '#ffb35a', 0.5]] },
   roca_brasa: { a: 4, r: 5, dy: -2, alt: 11, ferm: true, llums: [[1, -5, 24, '#ff8a3a', 0.35]] },
   carbo: { a: 2, r: 5.5, dy: -1, alt: 14, fusta: true, llums: [[0, -3, 18, '#ff8a3a', 0.3]] },
   armadura: { a: 0, r: 4.5, dy: -1, alt: 30, ferm: true, llums: [[0, -13, 20, '#ff9a3a', 0.35]] },
@@ -348,12 +364,76 @@ const VILA = {
     ],
   },
 };
+// La Geoda: una mina que va anar a parar a dins d'una geoda. Tothom qui hi ha passat hi ha deixat alguna cosa, i els cristalls ho van cobrint tot
+const GEODA = {
+  cambra: {
+    to: '#8a7ab4',
+    terra: ['terra_esquerdills', 'terra_llesca', 'terra_esquerdills', 'terra_petjades', 'terra_vidres'],
+    gran: [[['geoda_gran', 0, -14], ['geoda_fulles', 48, 26], ['geoda_ram', -44, 34]]],
+    petites: [
+      [['geoda_fulles', -4, -12], ['geoda_ram', 36, 22]],
+      [['geoda_ram', -28, -14], ['geoda_ram', 14, 8, 1], ['geoda_ram', 44, -18]],
+      [['geoda_columna', 0, -10], ['geoda_ram', -36, 24, 1]],
+      [['geoda_fulles', 20, -14, 1], ['geoda_estalagmites', -30, 18]],
+      [['geoda_ram', 0, -6], ['geoda_fulles', -42, 22, 1]],
+    ],
+  },
+  mina: {
+    to: '#94806e',
+    terra: ['terra_via', 'terra_pic', 'terra_petjades', 'terra_esquerdills', 'terra_via'],
+    gran: [[['geoda_estintol', 0, -18], ['geoda_cabria', -40, 30], ['geoda_caixes', 42, 26]]],
+    petites: [
+      [['geoda_estintol', -4, -12], ['geoda_caixes', 38, 22]],
+      [['geoda_cabria', 0, -8], ['geoda_ram', 42, 24]],
+      [['geoda_caixes', -30, -12, 1], ['geoda_caixes', 18, 12]],
+      [['geoda_estintol', 14, -10, 1], ['geoda_munt', -38, 22]],
+      [['geoda_caixes', -6, -14], ['geoda_estalagmites', 36, 16]],
+    ],
+  },
+  bassa: {
+    to: '#6f9aa4',
+    terra: ['terra_llesca', 'terra_toll', 'terra_esquerdills', 'terra_petjades', 'terra_toll'],
+    gran: [[['geoda_bassa', 0, -6], ['geoda_estalagmites', -46, 30], ['geoda_columna', 44, -26]]],
+    petites: [
+      [['geoda_estalagmites', -26, -14], ['geoda_estalagmites', 24, 10, 1]],
+      [['geoda_columna', 6, -12], ['geoda_estalagmites', -36, 22]],
+      [['geoda_bassa', 0, 0, 1]],
+      [['geoda_ram', -30, -10], ['geoda_columna', 28, 6, 1]],
+      [['geoda_estalagmites', 0, -12], ['geoda_ram', 40, 20, 1]],
+    ],
+  },
+  miralls: {
+    to: '#8f7f9c',
+    terra: ['terra_vidres', 'terra_petjades', 'terra_vidres', 'terra_esquerdills', 'terra_llesca'],
+    gran: [[['geoda_tocador', 0, -16], ['geoda_mirall', -48, 16], ['geoda_mirall', 48, 20, 1], ['geoda_canelobre', 14, 46]]],
+    petites: [
+      [['geoda_mirall', -22, -12], ['geoda_mirall', 24, -6, 1]],
+      [['geoda_canelobre', 0, -10], ['geoda_mirall', 38, 20]],
+      [['geoda_tocador', -8, -10, 1], ['geoda_canelobre', 38, 18]],
+      [['geoda_mirall', 0, -14, 1], ['geoda_ram', -38, 20]],
+      [['geoda_canelobre', -30, -8], ['geoda_caixes', 20, 14, 1]],
+    ],
+  },
+  taller: {
+    to: '#a08a76',
+    terra: ['terra_petjades', 'terra_encenalls', 'terra_esquerdills', 'terra_pic', 'terra_claus'],
+    gran: [[['geoda_bastida', 0, -16], ['geoda_canut', -44, 32], ['geoda_munt', 42, 28]]],
+    petites: [
+      [['geoda_canut', 0, -8], ['geoda_munt', 40, 22]],
+      [['geoda_munt', -30, -12], ['geoda_munt', 22, 10, 1]],
+      [['geoda_bastida', 8, -12, 1], ['geoda_caixes', -36, 22]],
+      [['geoda_canut', -16, -12, 1], ['geoda_ram', 34, 16]],
+      [['geoda_munt', 6, -8], ['geoda_estintol', -34, 26, 1]],
+    ],
+  },
+};
 // Els llocs: un per nit, cadascun amb cinc barris. fons: la imatge del terra, que es repeteix. nit: el color de la fosca.
 export const LLOCS = {
   cementiri: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
   panta: { fons: 'camp_panta', base: '#414736', nit: '#6a8a7c', barris: PANTA },
   farga: { fons: 'camp_farga', base: '#463f3e', nit: '#9a7a6a', barris: FARGA },
   vila: { fons: 'camp_vila', base: '#4a4350', nit: '#8a7aa4', barris: VILA },
+  geoda: { fons: 'camp_geoda', base: '#3a3350', nit: '#7a74b4', barris: GEODA },
   far: { fons: 'camp_far', base: '#17324a', nit: '#3e4c84', barris: {} }, // dalt d'una torre: no hi ha barris (eixam-far-dibuix.js)
 };
 const NOMS = {};

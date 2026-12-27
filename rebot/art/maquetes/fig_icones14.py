@@ -49,6 +49,19 @@ def fes(v):
         g.posa('na', fo, '#dccbb2', w=1.7, res=0.15, rev='#d96a1c', pell=pn, brill=0.2); g.posa('fo', ple.infla(-1.6), '#ffb03c', w=0, emet=1, res=0.3, pell=lambda V, N: hexa('#fff0b0') + (hexa('#f0601e') - hexa('#fff0b0')) * st(2.0, 9.0, np.linalg.norm(V - (c + T @ A(0, -2.0, 7)), axis=1))[:, None])
         for i, (x, y, z, w_, cc) in enumerate(((-7.6, 14.2, -1.0, 2.6, '#51652f'), (7.4, 14.0, -1.0, 2.6, '#51652f'), (-3.0, 16.4, 0.6, 2.6, '#6f8542'), (3.8, 16.0, 1.0, 2.4, '#83964a'))): fulla(g, 'fl%d' % i, [q(x * 0.12, 7.4, z), q(x * 0.3, 11.0, z + 0.6), q(x * 0.7, y - 1.0, z + 0.8), q(x * 1.15, y - 2.4, z + 0.6)], w_, cc, T @ A(0.9, 0.4 * np.sign(x), 0), rev='#3f4d24', w=1.1, nervi=0.4)
         g.glow(q(0, -3.0, 8), 12, '#ff9a3a', 0.4)
+    elif v == 'geoda':        # mitja geoda: pedra per fora, àgata al tall i, a dins, els cristalls que ja en surten
+        c = q(0, -1.4); X = rot((0, 0, 1), -10); TT = T @ X; B = [(0, '#d9c9fb'), (0.18, '#8466c8'), (0.34, '#efe8ff'), (0.52, '#7a5cbc'), (0.70, '#cbb8f0'), (0.86, '#54408a'), (1.0, '#6a5a90')]
+        ple = cares(rugos(ovoide(c, (13.4, 11.8, 10.0), TT), 0.5, 4.0, 6), 3.2, 0.5, 7); fo = ovoide(c, (8.8, 7.4, 9.4), TT); ta = pla(c + TT @ A(0, 0, 3.0), TT @ A(0, 0, 1))
+        def pg(V, N): U_ = (V - c) @ TT; C = pedra('#6d6190', '#3f3558', s=5)(V, N); d = np.hypot(U_[:, 0] / 12.8, U_[:, 1] / 11.2) + 0.012 * soroll3(V * 0.4, 5); k = np.clip((d - 0.68) / 0.30, 0, 1); XX = np.array([b[0] for b in B]); CC = np.array([hexa(b[1]) for b in B]); an = np.stack([np.interp(k, XX, CC[:, i]) for i in range(3)], 1); return C + (an - C) * st(2.3, 2.9, U_[:, 2])[:, None]
+        g.posa('ge', treu(comu(ple, ta), fo), '#6d6190', w=1.7, res=0.15, rev='#2a1c4a', pell=pg); R = np.random.default_rng(4)
+        for i in range(17): a = i * 2.39996; r_ = np.sqrt((i + 0.5) / 17); x, y = 7.2 * r_ * np.cos(a), 6.0 * r_ * np.sin(a); g.posa(g_n(), gemma(c + TT @ A(x, y, -4.6 + 3.4 * r_), TT @ A(-x * 0.05 + 0.12 * np.cos(a), -y * 0.05 + 0.22, 1.0), R.uniform(5.0, 7.4), R.uniform(1.4, 2.1), 6, i), ('#8a5ae0', '#a678f4', '#6d42c4')[i % 3], w=0.8, brill=0.7, emet=0.26, res=0.13)
+        for i, (x, a, l, r_) in enumerate(((1.6, 4, 17.0, 2.7), (-3.6, -20, 12.6, 2.1), (6.2, 28, 11.8, 2.0))): g.posa('cr%d' % i, gemma(q(x, -6.6, 6.0 + 0.5 * i), gir(-a) @ A(0, 1, 0.12), l, r_, 6, 3 + i, punta=0.42), ('#b18cf6', '#8a5ae0', '#9a70ec')[i], w=1.4, brill=0.8, emet=0.34, res=0.13)
+        g.glow(q(0, 0, 8), 12, '#c49cff', 0.42)
+    elif v == 'veta':         # una clivella a terra i els cristalls d'or que en surten
+        g.posa('te', comu(cares(rugos(ovoide(q(0, -11.4, 0), A(13.0, 3.6, 5.6), T), 0.3, 2.2, 5), 2.2, 0.4, 5), pla(q(0, -13.0, 0), T @ A(0, -1, 0))), '#565066', w=1.6, res=0.15, pell=pedra('#645c78', '#3a3448', s=6)); OC = ('#ffc64a', '#ffdf86', '#e69a2a')
+        for i, (x, z, a, l, r_) in enumerate(((0.4, 0.6, 2, 22.0, 3.5), (-4.8, 1.4, -20, 15.6, 2.7), (5.4, 1.2, 22, 16.4, 2.8), (-8.4, 2.4, -38, 9.6, 2.0), (9.0, 2.6, 40, 9.0, 1.9), (2.4, 3.6, 10, 8.6, 1.9), (-2.4, 3.8, -8, 7.2, 1.7))): g.posa('or%d' % i, gemma(q(x, -10.4, z), gir(-a) @ A(0, 1, 0.08), l, r_, 6, i, punta=0.40), OC[i % 3], w=1.4, brill=0.85, emet=0.36, res=0.13)
+        g.glow(q(0, 0, 6), 14, '#ffc25a', 0.45)
+        for x, y, r_ in ((-9.6, 6.6, 0.8), (9.8, 8.0, 0.9), (6.2, 12.6, 0.6)): g.posa(g_n(), placa(estel(4, r_ * 0.7, r_ * 2.4, 0), 0.3, q(x, y, 4), T, r=0.03), '#fff3cc', w=0, emet=1, res=0.09, ombra=0)
     elif v == 'far':          # un far apagat: a dalt no hi ha llum, i això és el que espanta
         o = q(0, -12.0); f = lambda x, y, z=0.0: o + T @ A(x, y, z)
         g.posa('to', cares(rugos(torn([(0, 0), (6.4, 0), (5.6, 3.0), (4.2, 14.4), (0, 14.4)], o, T), 0.08, 1.6, 4), 2.6, 0.12, 5), '#8f8a96', w=1.7, res=0.14, pell=lambda V, N: (lambda a, m: a + (hexa('#6a2a34') - a) * m)(pedra('#a39daa', '#6a6574', s=5)(V, N), (st(4.4, 4.7, (y := ((V - o) @ T)[:, 1])) * st(8.6, 8.3, y) + st(11.6, 11.9, y))[:, None] * 0.85))
@@ -63,7 +76,7 @@ _K = [0]
 def g_n(): _K[0] += 1; return 'x%d' % _K[0]
 
 
-NOMS = {'ic_portal': 'portal', 'ic_mp_cementiri': 'cementiri', 'ic_mp_panta': 'panta', 'ic_mp_farga': 'farga', 'ic_mp_far': 'far', 'ic_mp_vila': 'vila'}
+NOMS = {'ic_portal': 'portal', 'ic_mp_cementiri': 'cementiri', 'ic_mp_panta': 'panta', 'ic_mp_farga': 'farga', 'ic_mp_far': 'far', 'ic_mp_vila': 'vila', 'ic_mp_geoda': 'geoda', 'ic_veta': 'veta'}
 if __name__ == '__main__':
     import sys
     D = {m: k for k, m in NOMS.items()}

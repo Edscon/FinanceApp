@@ -263,6 +263,27 @@ export const FOES = {
   // Cap final de la Vila (vegeu ESPANTALL). fals: el dibuix dels altres espantaocells
   espantall: { sprite: 'espantall', prou: true, ell: true, amb: ['carbassa_bola'], name: 'L’Espantall', scale: 1.8, r: 21, hp: 2200000, spd: 18, mass: 60, xp: 0, dmg: 2, ai: 'espantall', cap: true },
 
+  // --- La Geoda (vegeu CRISTALLS, més avall) ---
+  menairo: { sprite: 'menairo', r: 5, hp: 9, spd: 34, mass: 0.8, xp: 1 },
+  espia: { sprite: 'espia', ales: ['espia', 'espia_b'], r: 4.4, hp: 7, spd: 64, mass: 0.5, xp: 1, fly: true },
+  // salt: el primer cop que rep se l'endú el vidre, i ell surt per l'altra banda de l'heroi, entre aquestes dues distàncies
+  reflex: { sprite: 'reflex', nu: 'reflex_nu', pista: 'El reflex rep el primer cop al vidre\ni et surt per l’altra banda: gira’t', r: 5.8, hp: 22, spd: 33, mass: 1.1, xp: 3, max: 7, salt: [38, 72] },
+  // sembra: quantes llavors (n), de través i cada quant (sep), el cercle de cada una (r), el que triguen a caure (T) i quants segons endavant mira on serà l'heroi (avanca)
+  sembrador: { sprite: 'sembrador', pista: 'El sembrador planta vidre al teu davant:\ncanvia de camí, i després trenca’l', r: 6.4, hp: 40, spd: 15, mass: 2.2, xp: 4, max: 5, ai: 'sembra', far: 116, avis: 0.8, cd: 4.6, torn: 1.1, sembra: { n: 3, sep: 19, r: 10.5, T: 0.95, avanca: 0.8 } },
+  // vibra: fins on el senten els cristalls (lluny), el cercle on peta cada un (r) i el que canten abans (T)
+  diapaso: { sprite: 'diapaso', pista: 'El diapasó fa cantar els cristalls, i peten:\ntrenca’ls abans o fes-te enrere', r: 6.8, hp: 46, spd: 17, mass: 2.6, xp: 4, max: 4, ai: 'vibra', far: 130, avis: 0.9, cd: 5, torn: 1.8, vibra: { lluny: 120, r: 21, T: 1.15 } },
+  // cant: fins on se sent (r), amb quina força estira (v), els segons que dura (T) i els que descansa després
+  goja: { sprite: 'goja', pista: 'El cant de la goja t’arrossega cap a ella:\ncamina en contra o fes-la callar', r: 5.8, hp: 38, spd: 20, mass: 1.6, xp: 4, max: 3, ai: 'canta', far: 78, avis: 0.8, cd: 5.5, torn: 3, cant: { r: 92, v: 27, T: 2.6, descans: 1.6 } },
+  // guarda: la part del mal que passa mentre té el mirall alçat. ventall: quants bocins (n), en quantes tandes, com corren (v), l'angle entre l'un i l'altre (obert), quant duren
+  // (life) i els segons d'una tanda a l'altra (cada). empolva: els segons que es queda empolvant-se la perruca, amb el mirall avall
+  marques: { sprite: 'mirall', baix: 'mirall_baix', name: 'El Marquès del Mirall', scale: 1.5, r: 11.5, hp: 58, spd: 22, mass: 6, xp: 8, dmg: 2, ai: 'ventall', far: 104, avis: 0.8, cd: 2.4, guarda: 0.4, ventall: { n: 5, tandes: 2, v: 58, obert: 0.3, life: 2.8, cada: 0.6 }, empolva: 2.2, elit: true, llum: 12 },
+  // El Talp, el minicap de la Geoda. excava: quantes vegades surt de sota terra (n), el que triga a enfonsar-se (baixa), els segons que va per sota, com a molt (va) i com corre (v),
+  // el cercle on surt (r) i el que avisa (T), fins on arriba (lluny) i quants segons endavant mira (avanca), els que és fora entre un cop i l'altre (fora), el que fa als altres (mal)
+  // i els cristalls que deixa al voltant (vidres). rendit: s'encalla a mig sortir
+  talp: { sprite: 'talp', ferit: 'talp_ferit', clavat: 'talp_clavat', name: 'El Talp Miner', scale: 1.1, r: 13, hp: 108, spd: 23, mass: 10, xp: 12, dmg: 2, ai: 'excava', far: 104, avis: 0.8, cd: 2.8, excava: { n: 2, baixa: 0.45, va: 1.7, v: 82, r: 27, T: 0.85, lluny: 34, avanca: 0.35, fora: 0.45, mal: 14, vidres: 4 }, rendit: 2.1, elit: true, mini: true, llum: 14 },
+  // Cap final de la Geoda (vegeu MIRALLERA)
+  mirallera: { sprite: 'mirallera', prou: true, ell: false, name: 'La Mirallera', scale: 1.8, r: 20, hp: 2200000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'mirallera', cap: true },
+
   // ---------- L'últim mapa ----------
   // L'Apagallums (vegeu FAR i eixam-far.js). fosc: el que rep de cada cop quan no li toca la claror de cap fanal
   apagallums: { sprite: 'apagallums', name: 'L’Apagallums', scale: 1.75, r: 21, hp: 66000000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'apagallums', cap: true, fosc: 0.35 },
@@ -277,7 +298,7 @@ export const FOES = {
 // De què són els esclats que s'emporten cada cap final i cada minicap quan cauen, i el color del que en salta
 export const TOMBA = {
   campana: ['esclat', '#a98a4e'], flor: ['llot', '#5d7a38'], forjador: ['esclat', '#6c7078'], espantall: ['esclat', '#c99a45'], apagallums: ['vapor', '#39426e'],
-  gegant: ['esclat', '#a8323e'], cucafera: ['llot', '#5f8a6a'], drac: ['esclat', '#d9703a'], troll: ['esclat', '#8f8b96'],
+  gegant: ['esclat', '#a8323e'], cucafera: ['llot', '#5f8a6a'], drac: ['esclat', '#d9703a'], troll: ['esclat', '#8f8b96'], mirallera: ['esclat', '#c9a6ff'], talp: ['esclat', '#6d6472'],
 };
 
 // Els mapes. Cada un té el seu lloc (vegeu LLOCS a eixam-camp.js), els seus enemics i el seu cap final. Com de dur és cada un depèn de quan s'hi arriba
@@ -342,6 +363,20 @@ export const NITS = {
       { mix: { napet: 7, porquet: 1 }, esbart: 1 },
     ],
   },
+  geoda: {
+    name: 'La Geoda', desc: 'Cristalls que tornen a créixer: trenca’ls i s’ho enduen tot.',
+    inici: 'La Mirallera ve d’aquí a cinc minuts', final: 'La Mirallera s’ha fet miques.', ve: 'S’entelen tots els miralls…', el: 'la Mirallera', tresor: 'El tresor de la Mirallera', a: 'cap a la Geoda',
+    musica: 'geoda', dur: 1, durcap: 1, primers: 'menairo', esbart: 'espia', elits: ['marques', 'talp'], cap: 'mirallera',
+    etapes: [
+      { mix: { menairo: 1 } },
+      { mix: { menairo: 6, reflex: 1 }, esbart: 1 },
+      { mix: { menairo: 6, reflex: 1.2, sembrador: 0.8 }, esbart: 1 },
+      { mix: { menairo: 6, reflex: 1.2, sembrador: 1, diapaso: 0.8 }, esbart: 1 },
+      { mix: { menairo: 6, reflex: 1.5, sembrador: 1.2, diapaso: 1, goja: 0.7 }, esbart: 1.3 },
+      { mix: { menairo: 6, reflex: 2, sembrador: 1.6, diapaso: 1.3, goja: 0.9 }, esbart: 1.5 },
+      { mix: { menairo: 7, reflex: 1 }, esbart: 1 },
+    ],
+  },
   far: {
     name: 'El Far Apagat', desc: 'Només hi ha l’Apagallums. A les fosques gairebé no rep mal: porta’l a la llum.', sol: true,
     inici: 'Dalt de tot hi ha algú', final: 'El far torna a cremar.', ve: 'S’apaga una llum…', el: 'l’Apagallums', a: 'cap al far',
@@ -385,6 +420,31 @@ export const ESPANTALL = {
   amaga: { n: [4, 5], r: 72, T: [4, 3.6], surt: 0.8, prop: 35, enxampat: 3, fals: 20, trampa: { r: 24, T: 0.75 }, corbs: 3, descans: [1.8, 1.5] },
 };
 
+// Els cristalls de la Geoda (vegeu eixam-geoda.js). cada: segons fins que en brota un altre; lluny: a quina distància de l'heroi; max: quants n'hi pot haver; creix i life: el
+// que triguen a créixer i el que duren. toca: com s'hi ha d'acostar per trencar-los; r i mal: fins on arriba el vidre i el que fa als enemics; cadena: els cristalls que hi ha
+// tan a prop també peten, al cap de tants segons. cap: la part de la vida que treu a la Mirallera. llum: un de cada tants deixa anar una cuca, i el que val.
+// veta: quants cristalls d'or (n), cada quants segons surt el següent, a quina distància, com serpenteja i els segons que duren.
+export const CRISTALLS = {
+  cada: 2, lluny: [38, 105], max: 28, creix: 0.9, life: 26, toca: 10.5, r: 28, mal: 11, cadena: [30, 0.09], cap: 0.004, llum: [3, 2],
+  veta: { n: 11, cada: 0.34, pas: 23, serp: 15, life: 11 },
+};
+
+// La Mirallera, el cap final de la Geoda. De cada parella, el segon valor és per a quan ja s'ha esquerdat (a mitja vida).
+// corona: files de cristalls (bracos) que surten d'ella, un cercle de radi r cada `pas` fins a `lluny`; cada: el que triga cada un més que l'anterior; tandes: quantes corones, i
+//   segona: els segons de l'una a l'altra, que surt pels forats; torta: com es cargolen.
+// pluja: vidre que cau en caselles alternades, com les d'un tauler: sep i r, la mida; tandes: cada `segona` segons cau l'altra meitat; mida: caselles a cada banda.
+// reflexos: quantes còpies de l'heroi, a quants segons d'ell (retard), i entre elles (sep), els que duren, els que triguen a formar-se i com piquen de lluny.
+// passa: quants miralls (n), a quina distància; alca: el que triguen a sortir; surt: quants cops en surt; T: el que avisa cada un, dins d'un `cercle`; fora: el que s'està fora;
+//   toca: com s'hi ha d'acostar per trencar-los; cau: els segons que cau si li trenquen el seu; clavada: els que descansa quan acaba; bocins: el vidre que llança en sortir.
+export const MIRALLERA = {
+  plans: [['corona', 'passa', 'pluja', 'reflexos', 'corona', 'passa'], ['pluja', 'reflexos', 'passa', 'corona', 'pluja', 'passa', 'reflexos', 'corona']],
+  avis: [0.85, 0.7],
+  corona: { bracos: 6, r: 8.5, pas: 16, lluny: 132, T: 0.8, cada: 0.055, segona: 0.95, tandes: [2, 3], torta: [0, 0.075], descans: [2.7, 3.1] },
+  pluja: { sep: 34, r: 15.5, T: 1.05, segona: 0.95, tandes: [2, 3], mida: [3, 4], descans: [2.9, 3.5] },
+  reflexos: { n: [1, 3], retard: 1.15, sep: 0.55, dura: 7, forma: 1, r: 6, descans: [1.2, 1] },
+  passa: { n: [4, 5], r: 72, alca: 0.9, surt: [2, 3], T: [1.05, 0.9], cercle: 25, fora: [0.85, 0.7], toca: 11, cau: 3, clavada: [2.2, 1.9], bocins: { n: [5, 7], obert: 0.36, v: 56, life: 2.6 } },
+};
+
 // ---------- El viatge ----------
 
 // Una partida és un viatge de PASSOS mapes, d'un en un, amb el mateix heroi i tot el que ha anat guanyant. A cada mapa corre un rellotge: quan
@@ -415,7 +475,7 @@ export const ESPANTALL = {
 // Sempre es comença al Cementiri i s'acaba dalt del far. Entremig, els mapes que es van triant de MITJOS, sense repetir-ne cap.
 export const PRIMER = 'cementiri';
 export const DARRER = 'far';
-export const MITJOS = ['panta', 'farga', 'vila'];
+export const MITJOS = ['panta', 'farga', 'vila', 'geoda'];
 export const MAPES = [PRIMER, ...MITJOS, DARRER];
 export const PASSOS = 4;
 // El camí de sempre: el que es fa si no es diu res més
@@ -436,7 +496,7 @@ export const REGALS = {
   or: { icon: 'coin', name: 'Or', diu: 'Or per obrir {n} cofres', n: 4 },
 };
 // Les ajudes que surten escrites la primera vegada, a part de les dels enemics (`pista`, a FOES): les que no siguin aquí no es recorden en tancar el joc
-export const PISTES = ['ulti', 'cofre', 'portal', 'indret', 'esclat', 'temps', 'furia', 'far_atura', 'far_mantell', 'far_encen', 'far_fosc'];
+export const PISTES = ['ulti', 'cofre', 'portal', 'indret', 'esclat', 'temps', 'furia', 'far_atura', 'far_mantell', 'far_encen', 'far_fosc', 'vidre'];
 
 export const VIATGE = {
   dura: 300, avisos: [60, 10], ve: 2.4, desperta: 120, brot: 22,
@@ -513,6 +573,7 @@ export const FETS = {
   cor: { nit: 'panta', name: 'Cor de gripaus', sub: 'Rauquen l’un darrere l’altre', icon: 'gripau', dura: 14 },
   cendra: { nit: 'farga', name: 'Pluja de cendra', sub: 'Surt dels cercles i no trepitgis les brases', icon: 'cendra', dura: 11 },
   banda: { nit: 'vila', name: 'La banda toca', sub: 'Quan sona, corren. Quan calla, són teus', icon: 'tr_corn', dura: 15 },
+  veta: { nit: 'geoda', name: 'S’obre una veta', sub: 'Trenca els cristalls d’or abans que s’enfonsin', icon: 'veta', dura: 26 },
 };
 // La banda de la Vila: els segons que sona i els que calla, i per quant es multiplica la pressa dels enemics mentrestant
 export const BANDA = { sona: 0.62, calla: 0.95, corre: 2.1, para: 0.04 };
@@ -533,6 +594,7 @@ export const PROESES = {
   panta: { name: 'Flor pansida', icon: 'mp_panta', desc: 'Venç la Flor del Fang', mena: 'cap', nit: 'panta', n: 1, obre: 'carambell' },
   farga: { name: 'Martell a terra', icon: 'mp_farga', desc: 'Venç el Forjador', mena: 'cap', nit: 'farga', n: 1, obre: 'rellotge' },
   vila: { name: 'Festa major', icon: 'mp_vila', desc: 'Venç l’Espantall', mena: 'cap', nit: 'vila', n: 1, cofre: 'or' },
+  geoda: { name: 'Set anys de sort', icon: 'mp_geoda', desc: 'Venç la Mirallera', mena: 'cap', nit: 'geoda', n: 1, cofre: 'or' },
   // I les que obren una ulti
   ultis: { name: 'Dit al botó', icon: 'ulti', desc: 'Llança {n} ultis', mena: 'ultis', n: 30, obre: 'arrel' },
   gegants: { name: 'De tu a tu', icon: 'elite', desc: 'Venç {n} Gegants', mena: 'mini', que: 'gegant', n: 8, obre: 'passes' },

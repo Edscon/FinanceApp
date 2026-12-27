@@ -7238,7 +7238,7 @@ test('l’Eixam: el jugador automàtic passa mapes, i en quatre minuts ja porta 
 test('l’Eixam: cada enemic que té el seu què porta una pista de dues ratlles, traduïda, i el desat recorda les que ja s’han ensenyat', () => {
   // Tots els que fan alguna cosa més que venir a tocar. Els forts i els caps finals, no: el que fan s'ha d'entendre mirant-los
   for (const [id, d] of Object.entries(ED.FOES)) {
-    const cal = !d.cap && !d.elit && !!(d.ai || d.parts || d.aura || d.nuvol || d.closca || d.encen);
+    const cal = !d.cap && !d.elit && !!(d.ai || d.parts || d.aura || d.nuvol || d.closca || d.encen || d.salt);
     assert.equal(!!d.pista, cal, id);
     if (!d.pista) continue;
     const L = d.pista.split('\n');
@@ -8572,7 +8572,7 @@ test('l’Eixam, els graus: cada un s’obre acabant el viatge en l’anterior, 
 
 test('l’Eixam, a mitja nit: els fets surten d’una baralla, d’un en un, i no n’hi ha cap amb el cap final a punt', () => {
   // Cada nit té els de totes i el seu
-  const propis = { cementiri: 'difunts', panta: 'cor', farga: 'cendra', vila: 'banda' };
+  const propis = { cementiri: 'difunts', panta: 'cor', farga: 'cendra', vila: 'banda', geoda: 'veta' };
   for (const [id, f] of Object.entries(ED.FETS)) {
     assert.ok(TEXTS[f.name] && TEXTS[f.sub] && f.dura >= 8 && f.dura <= 45, id);
     assert.ok(!f.nit || propis[f.nit] === id, id);
@@ -11922,7 +11922,8 @@ test('l’Eixam, els dos portals: porten a mapes diferents, amb regals diferents
     passa(s, ED.VIATGE.portal.obre + ED.VIATGE.portal.entra + ED.VIATGE.portal.passa + 0.3);
     assert.deepEqual([s.nit, s.mapa, s.ruta], [va.a, 1, ['cementiri', va.a]], `${seed}`);
     EIX.obrePortal(s);
-    assert.deepEqual(s.portal.portes.map((p) => p.a).sort(), ED.MITJOS.filter((m) => m !== va.a).sort());
+    const Q = s.portal.portes.map((p) => p.a);
+    assert.ok(Q.length === 2 && Q[0] !== Q[1] && Q.every((a) => ED.MITJOS.includes(a) && a !== va.a), `${seed}: ${Q}`);
     EIX.arriba(s, 2, s.portal.portes[0].a);
     EIX.obrePortal(s);
     assert.deepEqual(s.portal.portes.map((p) => [p.a, p.dona]), [['far', null]], 'del tercer, només cap al far, i sense regal');
@@ -11984,6 +11985,305 @@ test('l’Eixam, els dos portals: es desen oberts, i una partida de quan n’hi 
   // Un camí que no pot ser es torna a fer
   const x = EIX.repren(JSON.stringify({ ...JSON.parse(EIX.desa(nit({ nit: 'panta' }))), ruta: ['cementiri', 'lluna'] }));
   assert.deepEqual(x.ruta, ['cementiri', 'panta']);
+});
+
+// ---------- L'Eixam: la Geoda ----------
+
+// Un cristall ja crescut, on es vulgui
+const cristall = (s, x, y, o = {}) => {
+  const v = { id: s.ids++, x, y, t: 5, T: 0.9, life: 26, or: 0, rosa: 0, esb: 0, ...o };
+  s.vidres.push(v);
+  return v;
+};
+const geoda = (o = {}) => {
+  const s = camp({ nit: 'geoda', hp: 60, ...o });
+  s.vidres.length = 0;
+  s.clock.vidre = 1e9;
+  return s;
+};
+
+test('l’Eixam, la Geoda: comença amb menairons, hi venen el Marquès i el Talp, i al final la Mirallera', () => {
+  const N = ED.NITS.geoda;
+  assert.deepEqual([N.primers, N.esbart, N.elits, N.cap], ['menairo', 'espia', ['marques', 'talp'], 'mirallera']);
+  const qui = new Set(N.etapes.flatMap((e) => Object.keys(e.mix)));
+  assert.deepEqual([...qui].sort(), ['diapaso', 'goja', 'menairo', 'reflex', 'sembrador']);
+  // Cap dels seus enemics no ataca amb un raig
+  for (const id of [...qui, N.esbart, ...N.elits, N.cap]) assert.ok(!['raig', 'mira', 'beam'].includes(ED.FOES[id].ai), id);
+  const s = nit({ nit: 'geoda' });
+  assert.deepEqual([s.nit, s.mapa, s.ruta], ['geoda', 1, ['cementiri', 'geoda']]);
+  capA(s);
+  const L = mira(s, 3);
+  assert.ok(s.boss && s.boss.type === 'mirallera' && L.some((e) => e.t === 'cap' && e.type === 'mirallera'));
+});
+
+test('l’Eixam, la Geoda: els cristalls broten sols, en un lloc net i mai massa, i als altres mapes no', () => {
+  const s = geoda();
+  s.clock.vidre = 0;
+  const L = mira(s, 40).filter((e) => e.t === 'brot');
+  assert.ok(L.length > 12 && L.length < 40, String(L.length));
+  assert.ok(L.every((e) => Math.hypot(e.x - s.hero.x, e.y - s.hero.y) >= ED.CRISTALLS.lluny[0] - 1e-6));
+  assert.ok(s.vidres.length <= ED.CRISTALLS.max);
+  const t = nit({ nit: 'panta' });
+  assert.equal(mira(t, 20).filter((e) => e.t === 'brot').length + t.vidres.length, 0);
+});
+
+test('l’Eixam, la Geoda: passar per sobre d’un cristall el trenca, s’emporta els del voltant i fa petar els cristalls del costat; a l’heroi no li fa res', () => {
+  const s = geoda();
+  const q = ED.CRISTALLS;
+  const A1 = cristall(s, 0, 0);
+  cristall(s, q.cadena[0] - 4, 0);
+  cristall(s, 2 * (q.cadena[0] - 4), 0);
+  const lluny = cristall(s, 0, 200);
+  const verd = cristall(s, -60, 0, { t: 0.1 });
+  const e = gent(s, 'taut', 14, 8, { hp: 1e6, maxHp: 1e6 });
+  const f = gent(s, 'taut', 0, 120, { hp: 1e6, maxHp: 1e6 });
+  s.foes.forEach((o) => (o.stun = 1e9));
+  const abans = s.hero.hp;
+  const L = mira(s, 0.6);
+  assert.equal(L.filter((v) => v.t === 'vidre').length, 3, 'l’un rere l’altre');
+  assert.ok(A1.gone && !lluny.gone && !verd.gone);
+  assert.ok(e.hp < e.maxHp && f.hp === f.maxHp);
+  assert.equal(s.hero.hp, abans);
+  // I també amb un artefacte: aquí, els orbes que volten
+  const t = camp({ nit: 'geoda', hp: 60 }, [['orbes', 3]]);
+  t.vidres.length = 0;
+  t.clock.vidre = 1e9;
+  passa(t, 0.5);
+  const o = t.slots.find((a) => a.x !== undefined) || { x: 26, y: 0 };
+  const d = Math.hypot(o.x - t.hero.x, o.y - t.hero.y);
+  cristall(t, t.hero.x + d, t.hero.y);
+  assert.ok(d > q.toca && mira(t, 6).some((v) => v.t === 'vidre'));
+});
+
+test('l’Eixam, la Geoda: el Diapasó fa cantar els cristalls i peten contra tothom, un sol cop; trencar-los abans ho evita', () => {
+  const d = ED.FOES.diapaso;
+  const fes = (abans, on) => {
+    const s = geoda();
+    const e = gent(s, 'diapaso', 0, -70, { cd: 0, hp: 1e6, maxHp: 1e6 });
+    // Dos cristalls que es toquen, i l'heroi a dins dels dos cercles però sense trepitjar-ne cap
+    const V = [cristall(s, on, 0), cristall(s, -on, 0)];
+    let mal = 0;
+    let roses = 0;
+    for (let i = 0; i < 60 * (d.avis + d.vibra.T + 0.6); i++) {
+      s.hero.inv = 0;
+      const L = mira(s, 1 / 60);
+      if (V[0].rosa) roses++;
+      if (abans && roses === 10) for (const v of V) v.esb = 0.001;
+      mal += L.filter((v) => v.t === 'mal').length;
+      if (L.some((v) => v.t === 'vibra')) e.cd = 1e9;
+    }
+    assert.ok(roses > 5 && V.every((v) => v.gone));
+    return mal;
+  };
+  assert.equal(fes(false, 14), 1, 'dos cristalls, un sol cop');
+  assert.equal(fes(true, 14), 0, 'si es trenquen abans, res');
+  assert.equal(fes(false, 40), 0, 'fora del cercle, res');
+});
+
+test('l’Eixam, la Geoda: el Reflex rep el primer cop al vidre, surt per l’altra banda i hi deixa un cristall', () => {
+  const s = geoda();
+  const e = gent(s, 'reflex', 50, 0, { shell: true, hp: 1e6, maxHp: 1e6 });
+  EIX.fereix(s, e, 40, { by: 'orbes' });
+  assert.ok(e.x < 0 && !e.shell && e.hp === e.maxHp, 'el vidre para el cop');
+  assert.ok(s.events.some((v) => v.t === 'reflex') && s.vidres.some((v) => Math.hypot(v.x - 50, v.y) < 1));
+  EIX.fereix(s, e, 40, { by: 'orbes' });
+  assert.ok(e.hp < e.maxHp && e.x < 0, 'el segon ja li fa mal');
+  // En surten amb el vidre sencer
+  const t = geoda();
+  EIX.entraMostra(t, 'reflex', 80, 0, 100);
+  assert.ok(t.foes.some((o) => o.type === 'reflex' && o.shell));
+});
+
+test('l’Eixam, la Geoda: el Sembrador planta tres cristalls de través al davant; cada un avisa i tots junts fan un sol cop', () => {
+  const s = geoda();
+  const d = ED.FOES.sembrador;
+  const e = gent(s, 'sembrador', 0, -80, { cd: 0, hp: 1e6, maxHp: 1e6 });
+  let L = [];
+  for (let i = 0; i < 300 && !L.some((v) => v.t === 'sembra'); i++) L = mira(s, 1 / 60);
+  e.cd = 1e9;
+  const M = s.marks.filter((m) => m.planta);
+  assert.equal(M.length, d.sembra.n);
+  assert.ok(M.every((m) => m.T >= d.sembra.T) && new Set(M.map((m) => m.serie)).size === 1);
+  // Quiet al mig: un cop. Els cristalls hi queden
+  let mal = 0;
+  for (let i = 0; i < 100; i++) {
+    s.hero.inv = 0;
+    mal += mira(s, 1 / 60).filter((v) => v.t === 'mal').length;
+  }
+  assert.equal(mal, 1);
+  assert.ok(M.filter((m) => Math.hypot(m.x - s.hero.x, m.y - s.hero.y) > 14).every((m) => s.vidres.some((v) => Math.hypot(v.x - m.x, v.y - m.y) < 2)));
+});
+
+test('l’Eixam, la Geoda: el cant de la Goja arrossega cap a ella, caminant en contra se’n surt, i un cop fort la fa callar', () => {
+  const d = ED.FOES.goja;
+  const fes = (inp, fort) => {
+    const s = geoda();
+    const e = gent(s, 'goja', 60, 0, { cd: 0, hp: 1e6, maxHp: 1e6, spd: 0 });
+    for (let i = 0; i < 300 && e.st !== 'canta'; i++) mira(s, 1 / 60);
+    assert.equal(e.st, 'canta');
+    e.cd = 1e9;
+    const x0 = s.hero.x;
+    if (fort) EIX.fereix(s, e, 10, { by: 'gong', stun: 1 });
+    mira(s, 1.5, inp);
+    return s.hero.x - x0;
+  };
+  assert.ok(fes({ x: 0, y: 0 }) > d.cant.v * 0.9, 'l’arrossega');
+  assert.ok(fes({ x: -1, y: 0 }) < -10, 'caminant en contra se’n va');
+  assert.ok(Math.abs(fes({ x: 0, y: 0 }, true)) < 6, 'si calla, no arrossega ningú');
+  assert.ok(d.cant.v < EIX.R.speed * 0.6);
+});
+
+test('l’Eixam, la Geoda: el Marquès llança dos ventalls que fan un sol cop, i després s’empolva i queda sense guarda', () => {
+  const s = geoda();
+  const d = ED.FOES.marques;
+  const e = gent(s, 'marques', 62, 0, { cd: 0, hp: 1e7, maxHp: 1e7, spd: 0 });
+  // Mentre es mira al mirall, para una part del cop
+  let h0 = e.hp;
+  EIX.fereix(s, e, 1000, { by: 'tall' });
+  const guardat = h0 - e.hp;
+  let mal = 0;
+  let tandes = 0;
+  let L = [];
+  for (let i = 0; i < 60 * 5 && !L.some((v) => v.t === 'empolva'); i++) {
+    s.hero.inv = 0;
+    L = mira(s, 1 / 60);
+    tandes += L.filter((v) => v.t === 'ventall').length;
+    mal += L.filter((v) => v.t === 'mal').length;
+  }
+  assert.deepEqual([tandes, mal], [d.ventall.tandes, 1]);
+  assert.ok(e.daze > 1.5);
+  h0 = e.hp;
+  EIX.fereix(s, e, 1000, { by: 'tall' });
+  assert.ok(h0 - e.hp > guardat * 2, `${h0 - e.hp} contra ${guardat}`);
+});
+
+test('l’Eixam, el Talp Miner: per sota terra no se’l toca, surt on deia el cercle, i a la segona s’hi queda clavat', () => {
+  const s = geoda();
+  const d = ED.FOES.talp;
+  const e = gent(s, 'talp', 70, 0, { cd: 0, hp: 1e7, maxHp: 1e7 });
+  let surt = 0;
+  let mal = 0;
+  let sota = 0;
+  let rendit = false;
+  for (let i = 0; i < 60 * 14 && !rendit; i++) {
+    s.hero.inv = 0;
+    // Quan surt el cercle, l'heroi se'n va caminant
+    const m = s.marks.find((q) => q.r === d.excava.r);
+    const L = mira(s, 1 / 60, m ? { x: 0, y: 1 } : { x: 0, y: 0 });
+    if (e.sota) {
+      sota++;
+      const h0 = e.hp;
+      EIX.fereix(s, e, 1000, { by: 'tall' });
+      assert.equal(e.hp, h0, 'per sota terra no se’l toca');
+    }
+    surt += L.filter((v) => v.t === 'cau' || v.t === 'talp_surt').length ? 1 : 0;
+    mal += L.filter((v) => v.t === 'mal').length;
+    rendit = L.some((v) => v.t === 'rendit' && v.id === e.id) || (sota > 60 && e.daze > 1);
+  }
+  assert.ok(rendit && sota > 40 && surt >= 1, `${rendit} ${sota} ${surt}`);
+  assert.equal(mal, 0, 'caminant se n’escapa');
+});
+
+test('l’Eixam, la Mirallera: cada atac avisa a terra abans i encerta un sol cop, i cap no és un raig', () => {
+  const q = ED.MIRALLERA;
+  for (const what of ['corona', 'pluja', 'passa']) {
+    for (const f of [0, 1]) {
+      const s = geoda();
+      const e = gent(s, 'mirallera', 60, -30, { hp: 1e12 * (f ? 0.4 : 1), maxHp: 1e12, n: 0, st: null, wait: 0, two: !!f, r: -30 });
+      s.boss = e;
+      const pla = q.plans[f];
+      e.n = pla.indexOf(what);
+      let mal = 0;
+      let comenca = false;
+      let min = 9;
+      for (let i = 0; i < 60 * 8; i++) {
+        s.hero.inv = 0;
+        const L = mira(s, 1 / 60);
+        if (L.some((v) => v.t === 'capfa')) {
+          if (comenca) break;
+          comenca = true;
+          assert.equal(e.next, what);
+        }
+        for (const m of s.marks) min = Math.min(min, m.T);
+        mal += L.filter((v) => v.t === 'mal').length;
+      }
+      assert.ok(comenca && min >= 0.6, `${what} ${min}`);
+      // Quiet: com a molt un cop per atac (les sortides del mirall són una sola tirada)
+      assert.ok(mal <= 1, `${what} ${f}: ${mal} cops`);
+    }
+  }
+});
+
+test('l’Eixam, la Mirallera: si li trenques el mirall per on vol sortir, cau i queda estabornida; mentre és a dins no se la toca', () => {
+  const s = geoda();
+  const q = ED.MIRALLERA;
+  const e = gent(s, 'mirallera', 60, -30, { hp: 1e12, maxHp: 1e12, n: q.plans[0].indexOf('passa'), st: null, wait: 0 });
+  s.boss = e;
+  for (let i = 0; i < 300 && !e.sota; i++) mira(s, 1 / 60);
+  assert.ok(e.sota && e.qui >= 0 && e.llocs.length === q.passa.n[0]);
+  const h0 = e.hp;
+  EIX.fereix(s, e, 1e6, { by: 'tall' });
+  assert.equal(e.hp, h0);
+  const l = e.llocs[e.qui];
+  [s.hero.x, s.hero.y] = [l.x, l.y];
+  const L = mira(s, 1 / 60);
+  assert.ok(L.some((v) => v.t === 'enxampat') && !e.sota && e.daze > q.passa.cau - 0.1);
+  assert.ok(!s.marks.some((m) => m.de === e.id), 'el cercle se’n va amb ell');
+  // Si no els trenca, surt unes quantes vegades, i després descansa
+  const t = geoda();
+  const b = gent(t, 'mirallera', 60, -30, { hp: 1e12, maxHp: 1e12, n: q.plans[0].indexOf('passa'), st: null, wait: 0 });
+  t.boss = b;
+  t.hero.x = 0;
+  let surt = 0;
+  for (let i = 0; i < 60 * 12 && !(surt && b.daze > 0); i++) surt += mira(t, 1 / 60).filter((v) => v.t === 'mirall_surt').length;
+  assert.deepEqual([surt, b.llocs], [q.passa.surt[0], null]);
+});
+
+test('l’Eixam, la Mirallera: els reflexos fan el camí que has fet; qui camina no s’hi troba i qui s’atura, un cop', () => {
+  const q = ED.MIRALLERA;
+  const fes = (inp) => {
+    const s = geoda();
+    const e = gent(s, 'mirallera', 0, -400, { hp: 1e12, maxHp: 1e12, n: q.plans[0].indexOf('reflexos'), st: null, wait: 0, spd: 0 });
+    s.boss = e;
+    passa(s, 1.2, { x: 1, y: 0 });
+    let mal = 0;
+    let n = 0;
+    for (let i = 0; i < 60 * 7; i++) {
+      s.hero.inv = 0;
+      e.wait = Math.max(e.wait, e.copies ? 5 : 0);
+      const L = mira(s, 1 / 60, inp(i));
+      n = Math.max(n, e.copies ? e.copies.n : 0);
+      mal += L.filter((v) => v.t === 'mal').length;
+      if (mal || (n && !e.copies)) break;
+    }
+    assert.equal(n, q.reflexos.n[0]);
+    return mal;
+  };
+  assert.equal(fes(() => ({ x: 1, y: 0 })), 0);
+  assert.equal(fes((i) => (i < 60 ? { x: 1, y: 0 } : { x: 0, y: 0 })), 1);
+});
+
+test('l’Eixam, la Geoda: la veta fa un camí de cristalls d’or, cada un amb la seva moneda, i la grossa del final porta un cofre', () => {
+  const s = geoda();
+  s.fets.espera = 0;
+  s.fets.baralla = ['veta'];
+  s.gold = 0;
+  let L = [];
+  for (let i = 0; i < 60 * 8 && !L.some((v) => v.t === 'fet' && v.id === 'veta'); i++) L = mira(s, 1 / 60);
+  assert.ok(s.fets.ara && s.fets.ara.id === 'veta', 'surt el fet');
+  passa(s, ED.CRISTALLS.veta.n * ED.CRISTALLS.veta.cada + 1.2);
+  const V = s.vidres.filter((v) => v.or);
+  assert.ok(V.some((v) => v.or === 2) && V.length >= 3);
+  const g = V.find((v) => v.or === 2);
+  const p = V.find((v) => v.or === 1);
+  g.t = p.t = 9;
+  [s.hero.x, s.hero.y] = [p.x, p.y];
+  mira(s, 0.1);
+  assert.ok(p.gone);
+  [s.hero.x, s.hero.y] = [g.x, g.y];
+  const K = mira(s, 0.1);
+  assert.ok(g.gone && K.some((v) => v.t === 'vidre' && v.or === 2));
+  assert.ok(s.picks.some((o) => o.k === 'cofre') || K.some((v) => v.t === 'pick' && v.k === 'cofre'));
 });
 
 // ---------- L'Eixam: la Vila Buida ----------

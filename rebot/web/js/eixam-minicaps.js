@@ -1,7 +1,8 @@
 // eixam-minicaps.js — L'Eixam: les regles dels minicaps, un per mapa. Són les figures d'una festa major que fa anys que ningú no fa: el Gegant (al Cementiri),
-// la Cucafera (al Pantà) i el Drac (a la Farga). Algú les porta, però no se sap qui. I a la Vila Buida, el Troll, que encara cobra peatge.
+// la Cucafera (al Pantà) i el Drac (a la Farga). Algú les porta, però no se sap qui. I a la Vila Buida, el Troll, que encara cobra peatge;
+// i a la Geoda, el Talp, que va quedar tancat a la mina.
 //
-// Com els altres enemics forts, deixen un cofre. Però el seu atac té tres temps: avisa (`avis`), fa la seva (`balla`, `queixala`, `traca` o `escombra`) i es queda rendit
+// Com els altres enemics forts, deixen un cofre. Però el seu atac té tres temps: avisa (`avis`), fa la seva (`balla`, `queixala`, `traca`, `escombra` o `excava`) i es queda rendit
 // una estona (`daze`): ni es mou ni fa mal de tocar, i rep més. Mentre ataca, res no l'atura… tret d'encertar l'heroi: equivocar-se costa un sol cop, i prou
 // (`encerta`, a eixam.js, li posa la `serie` a 0, i ja no hi torna). A mitja vida, tots hi posen una mica més de ganes. Els números són a FOES
 // (eixam-dades.js); el que passa surt a s.events; com es veu és a eixam-minicaps-dibuix.js.
@@ -27,7 +28,7 @@ export const dinsGarrot = (e, g, x, y, marge = 0) => {
   return Math.cos(g.a0) * dy - Math.sin(g.a0) * dx > -marge;
 };
 
-export function minicaps({ near, hurt, encerta, aparta, trenca, vora }) {
+export function minicaps({ near, hurt, encerta, aparta, trenca, vora, planta }) {
   const ev = (s, e, t, o) => s.events.push({ t, type: e.type, id: e.id, x: e.x, y: e.y, ...o });
 
   // S'ha acabat l'avís: comença
@@ -35,6 +36,7 @@ export function minicaps({ near, hurt, encerta, aparta, trenca, vora }) {
     Object.assign(e, { st: d.ai, serie: s.ids++, n: 0, tir: 0, pas: 0 });
     if (d.ai === 'balla') e.wait = d.balla.T * (picat(e) ? 1.25 : 1);
     else if (d.ai === 'queixala') e.wait = 0;
+    else if (d.ai === 'excava') Object.assign(e, { n: d.excava.n + (picat(e) ? 1 : 0), wait: d.excava.baixa });
     else if (d.ai === 'escombra') prepara(s, e, d, d.escombra.n + (picat(e) ? 1 : 0), s.rnd() < 0.5 ? -1 : 1);
     else Object.assign(e, { wait: d.traca.cada * (d.traca.n + (picat(e) ? 1 : 0)), gir: s.rnd() * TAU, sentit: s.rnd() < 0.5 ? -1 : 1 });
     ev(s, e, d.ai);
@@ -159,7 +161,63 @@ export function minicaps({ near, hurt, encerta, aparta, trenca, vora }) {
     return 0;
   }
 
-  const FA = { balla, queixala, traca, escombra };
+  // El Talp s'enfonsa, ve per sota terra (es veu la terra que aixeca) i surt de cop sota l'heroi, en un cercle que s'ha vist abans. Deixa cristalls tot al voltant.
+  // L'última vegada, es queda encallat a mig sortir. pas: 0, s'enfonsa; 1, ve per sota; 2, és a punt de sortir; 3, ja ha sortit
+  function excava(s, e, d, dt) {
+    const q = d.excava;
+    const h = s.hero;
+    e.wait -= dt;
+    if (e.pas === 0) {
+      if (e.wait <= 0) {
+        Object.assign(e, { pas: 1, wait: q.va, sota: true });
+        ev(s, e, 'enfonsa_talp');
+      }
+      return 0;
+    }
+    if (e.pas === 1) {
+      const dx = h.x - e.x;
+      const dy = h.y - e.y;
+      const D = hyp(dx, dy) || 1;
+      if (e.wait > 0 && D > 16) {
+        e.x += (dx / D) * q.v * dt;
+        e.y += (dy / D) * q.v * dt;
+        e.face = dx < 0 ? -1 : 1;
+        return 0;
+      }
+      // Ja és a sota: surt allà on va l'heroi
+      const k = Math.min(1, q.lluny / (hyp(dx + h.vx * q.avanca, dy + h.vy * q.avanca) || 1));
+      Object.assign(e, { pas: 2, wait: q.T, x0: e.x, y0: e.y, tx: e.x + (dx + h.vx * q.avanca) * k, ty: e.y + (dy + h.vy * q.avanca) * k });
+      s.marks.push({ x: e.tx, y: e.ty, r: q.r, t: 0, T: q.T, dmg: d.dmg, k: 'talp', serie: e.serie, de: e.id });
+      ev(s, e, 'talp_ve', { x: e.tx, y: e.ty });
+      return 0;
+    }
+    if (e.pas === 2) {
+      const k = clamp(1 - e.wait / q.T, 0, 1);
+      e.x = e.x0 + (e.tx - e.x0) * Math.min(1, k * 1.6);
+      e.y = e.y0 + (e.ty - e.y0) * Math.min(1, k * 1.6);
+      if (e.wait > 0) return 0;
+      Object.assign(e, { sota: false, pas: 3, wait: q.fora });
+      e.n--;
+      near(s, e.x, e.y, q.r, (o, dx, dy) => {
+        const f = FOES[o.type];
+        if (o === e || o.boss || f.elit || f.manso) return;
+        const D = hyp(dx, dy) || 1;
+        hurt(s, o, q.mal * o.hpk, { by: 'talp', raw: true, tro: true, foc: true, kx: (dx / D) * 160, ky: (dy / D) * 160 });
+      });
+      for (const c of s.coses) if (!c.trencada && Math.abs(c.cx - e.x) < 70 && Math.abs(c.cy - e.y) < 70 && vora(c, e.x, e.y).d < q.r * 0.6) trenca(s, c);
+      for (let i = 0; i < q.vidres; i++) {
+        const an = e.ph + (i / q.vidres) * TAU + e.n;
+        planta(s, e.x + Math.cos(an) * (q.r + 9), e.y + Math.sin(an) * (q.r + 9), { T: 0.35 + 0.08 * i });
+      }
+      ev(s, e, 'talp_surt', { r: q.r });
+      if (e.n <= 0 || !e.serie) rendit(s, e, d);
+      return 0;
+    }
+    if (e.wait <= 0) Object.assign(e, { pas: 0, wait: q.baixa });
+    return 0;
+  }
+
+  const FA = { balla, queixala, traca, escombra, excava };
   // El que fa ara mateix. Retorna quina part de la velocitat fa, o null si no fa res de l'altre món: camina, o avisa (i d'això ja se n'encarrega `mind`)
   function pas(s, e, d, dt) {
     if (e.daze > 0) {
@@ -176,7 +234,7 @@ export function minicaps({ near, hurt, encerta, aparta, trenca, vora }) {
   // Ho deixa córrer: perquè cau, o perquè s'ha quedat enrere i torna a sortir per davant. Les queixalades que havia marcat ja no hi són
   function plega(s, e) {
     s.marks = s.marks.filter((m) => m.de !== e.id);
-    Object.assign(e, { st: null, wait: 0, daze: 0, cap: null });
+    Object.assign(e, { st: null, wait: 0, daze: 0, cap: null, sota: false });
   }
 
   return { comenca, pas, plega };

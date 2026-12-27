@@ -13,6 +13,8 @@ import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
 import * as VLD from './eixam-vila-dibuix.js';
+import * as GDD from './eixam-geoda-dibuix.js';
+import { crescut } from './eixam-geoda.js';
 import { INDRETS, CAIGUDES, fets } from './eixam-indrets.js';
 import * as PANELL from './eixam-panells.js';
 import { ruleta, CARTES, FI } from './eixam-ruleta.js';
@@ -56,6 +58,7 @@ const net = () => ({
   forts: [], ferits: new Set(), enemic: null, assenyalat: 0, capHp: 1,
   lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
   ...FE.nou(), // les reaccions que s'estan veient i la cadena
+  ...GDD.nou(), // els cristalls de la Geoda que es trenquen
   ...IND.nou(), // els llocs del camp i el que fan les coses que cauen
   ...FOD.nou(), // el que fan els artefactes fosos
   ...UD.nou(), // la ulti: la franja, el que deixa i el botó
@@ -64,7 +67,7 @@ const net = () => ({
 // El dibuix que té un cap final quan cau: el de l'última fase
 const ultima = (d) => postura(postura(d.sprite, '2'), '_clar');
 // El que li salta a cada enemic fort quan es queda a mitja vida: banya, pètals, claus; i als minicaps, or, escates i lona
-export const TROSSOS = { banyut: '#ddcda9', gripau: '#c9b8dc', espinos: '#a9a6b0', gegant: '#e0b04a', cucafera: '#5f8a6a', drac: '#c8643a', cavaller: '#5f9a8a', troll: '#8f8b96' };
+export const TROSSOS = { banyut: '#ddcda9', gripau: '#c9b8dc', espinos: '#a9a6b0', gegant: '#e0b04a', cucafera: '#5f8a6a', drac: '#c8643a', cavaller: '#5f9a8a', troll: '#8f8b96', mirall: '#e0b04a', talp: '#6a5f86' };
 
 // Tot el que té a la vista una partida, a part de les regles (s)
 const escenari = (v, s, save, o) => ({
@@ -431,12 +434,14 @@ const FORTS = {
   drac: ['Ve el Drac', 'Venen {n} Dracs', 'drac'],
   cavaller: ['Ve el Cavaller de la campana', 'Venen {n} Cavallers de la campana', 'dong'],
   troll: ['Ve el Troll', 'Venen {n} Trolls', 'gegant'],
+  marques: ['Ve el Marquès del Mirall', 'Venen {n} Marquesos del Mirall', 'vestir'],
+  talp: ['Ve el Talp Miner', 'Venen {n} Talps Miners', 'quake'],
 };
 // El que passa a mitja nit: com sona i de quin color és l'avís
 // El que es diu quan surt un cap final: segons si és ella o ell, i si encara quedarà camí per triar o només el far
 const VENC = [['Venç-la i s’obriran dos portals', 'Venç-la i s’obrirà l’últim portal'], ['Venç-lo i s’obriran dos portals', 'Venç-lo i s’obrirà l’últim portal']];
-const SO_FET = { cofre: 'fall', cuques: 'pick', lluna: 'summon', setge: 'trap', garsa: 'corbs', difunts: 'toll', cor: 'croak', cendra: 'flama', banda: 'gralla' };
-const COLOR_FET = { lluna: '#ff8a7a', setge: '#ff8a7a', difunts: '#c9d8e6', cor: '#c9f08a', cendra: '#ffb48a', banda: '#ffd98a' };
+const SO_FET = { cofre: 'fall', cuques: 'pick', lluna: 'summon', setge: 'trap', garsa: 'corbs', difunts: 'toll', cor: 'croak', cendra: 'flama', banda: 'gralla', veta: 'brotvidre' };
+const COLOR_FET = { lluna: '#ff8a7a', setge: '#ff8a7a', difunts: '#c9d8e6', cor: '#c9f08a', cendra: '#ffb48a', banda: '#ffd98a', veta: '#ffd56a' };
 
 const SUMA = 0.32; // segons que una xifra encara pot créixer amb el cop següent
 // Una xifra de mal: curta quan és molt grossa (63k, 1,2M), que en caben moltes i no tapen
@@ -448,7 +453,7 @@ function passa(ev) {
   if (IND.senyal(E, ev, { avisa, anell })) return;
   if (MCD.senyal(E, ev, { anell, so: (nom, gap) => A.play(nom, undefined, gap) })) return;
   const eines = { anell, avisa, so: (nom, gap, o) => A.play(nom, o, gap) };
-  if (VLD.senyal(E, ev, eines)) return;
+  if (VLD.senyal(E, ev, eines) || GDD.senyal(E, ev, eines)) return;
   if (ev.t === 'ulti' && !E.mostra) {
     const P = E.save.pistes || (E.save.pistes = {});
     P.ulti = 1;
@@ -785,7 +790,7 @@ function passa(ev) {
         FX.chips(fx, ev.x, ev.y, 10, '#3f5a2c', 110);
         FX.shake(fx, 3);
         A.play('roots');
-      } else A.play('toll');
+      } else A.play(ev.type === 'mirallera' ? 'cant' : 'toll');
       A.music(NITS[s.nit].musica, true);
       break;
     }
@@ -1397,7 +1402,7 @@ function pista() {
   if (s.far) return s.phase === 'joc' && !E.pas ? FD.pista(E) : '';
   if (s.phase !== 'joc' || E.pas) return '';
   if (s.boss) return ''; // amb un cap final davant, res escrit: el que fa es veu a terra
-  const p = E.fitxaT ? '' : primerPortal() || primeraUlti() || (E.save.stats.nits > 1 ? '' : primeres()) || IND.pista(E) || primerCofre();
+  const p = E.fitxaT ? '' : primerPortal() || primeraUlti() || (E.save.stats.nits > 1 ? '' : primeres()) || IND.pista(E) || primerVidre() || primerCofre();
   if (p) return p;
   const q = pistaEnemic();
   if (q) E.assenyalat = E.enemic.id;
@@ -1446,6 +1451,18 @@ function primerCofre() {
     E.desar = true;
   }
   return s.gold >= preu(s) ? 'Ja tens prou or:\nvés fins a un cofre i s’obrirà' : '';
+}
+
+// Els cristalls de la Geoda: què se n'ha de fer. Surt fins que se n'han trencat uns quants
+function primerVidre() {
+  const { s } = E;
+  const P = E.save.pistes;
+  if (P.vidre || s.nit !== 'geoda') return '';
+  if (E.primers >= 6) {
+    P.vidre = 1;
+    E.desar = true;
+  }
+  return s.vidres.some((v) => crescut(v) && Math.hypot(v.x - s.hero.x, v.y - s.hero.y) < 90) ? 'Passa per sobre dels cristalls:\nel vidre s’emporta els del voltant' : '';
 }
 
 // Les primeres nits, quatre indicacions a mesura que calen
@@ -1547,6 +1564,8 @@ function anima(dt) {
   MCD.avanca(E, dt);
   VLD.avanca(E, dt);
   VLD.envelleix(E, dt);
+  GDD.avanca(E, dt);
+  GDD.envelleix(E, dt);
   FOD.avanca(E, dt);
   UD.avanca(E, dt);
   if (s.far) FD.avanca(E, dt);

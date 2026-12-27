@@ -3,7 +3,7 @@
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
 import { abast, garrotada, dinsGarrot } from '../web/js/eixam-minicaps.js';
-import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR, ESPANTALL } from '../web/js/eixam-dades.js';
+import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR, ESPANTALL, MIRALLERA } from '../web/js/eixam-dades.js';
 import { clar } from '../web/js/eixam-far.js';
 import { vora } from '../web/js/eixam-camp.js';
 import { menesDe } from '../web/js/eixam-reaccions.js';
@@ -280,9 +280,21 @@ function imminent(s, x, y) {
     if (g && dinsGarrot(e, g, x, y, 4)) return true;
   }
   const c = s.boss;
+  if (reflex(c, x, y, 0.2, 5)) return true;
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 6) return true;
   const a = c && X.anunci(c);
   if (a && a.k > 0.35 && !X.inGap(a, Math.atan2(y - a.y, x - a.x))) return true;
+  return false;
+}
+
+// Si d'aquí a T segons hi haurà un dels reflexos de l'heroi que treu la Mirallera: fan el camí que ell ja ha fet
+function reflex(e, x, y, T, marge) {
+  if (!e || !e.copies || !e.rastre) return false;
+  const { retard, sep, r } = MIRALLERA.reflexos;
+  for (let i = 0; i < e.copies.n; i++) {
+    const p = e.rastre[Math.min(e.rastre.length - 1, e.rastre.length - 1 - Math.round((retard + i * sep - T) * 60))];
+    if (p && hyp(p[0] - x, p[1] - y) < r + marge) return true;
+  }
   return false;
 }
 
@@ -291,7 +303,7 @@ function danger(s, x, y, T) {
   let v = 0;
   for (const e of s.foes) {
     const d = FOES[e.type];
-    if (d.manso || (d.mini && e.daze > 0)) continue; // la garsa no fa res, i un minicap rendit, tampoc: no cal apartar-se'n
+    if (d.manso || e.sota || (d.mini && e.daze > 0)) continue; // la garsa no fa res, i un minicap rendit, tampoc: no cal apartar-se'n
     const ex = e.x + e.vx * T;
     const ey = e.y + e.vy * T;
     const q = hyp(ex - x, ey - y) - e.r - s.hero.r;
@@ -343,7 +355,8 @@ function danger(s, x, y, T) {
     if (Math.abs(hyp(w.x - x, w.y - y) - r) < 9 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) v += 5;
   }
   const c = s.boss;
-  if (c && c.llocs) c.llocs.forEach((l, i) => (v += i !== c.qui && !l.fora && hyp(l.x - x, l.y - y) < ESPANTALL.amaga.fals + 4 ? 2.5 : 0));
+  if (reflex(c, x, y, T, 7)) v += 6;
+  if (c && c.llocs && c.type === 'espantall') c.llocs.forEach((l, i) => (v += i !== c.qui && !l.fora && hyp(l.x - x, l.y - y) < ESPANTALL.amaga.fals + 4 ? 2.5 : 0));
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 9) v += 8;
   // Els anells que la Campana anuncia: ves-te'n a un passadís i queda-t'hi
   const a = c && X.anunci(c);
@@ -387,8 +400,21 @@ function wish(s, lamp, port) {
   };
   if (port) cap(port.x, port.y, 9);
   // L'Espantall s'ha amagat: triga un moment a veure quin és, i hi va. Dels altres se n'aparta (vegeu `danger`)
-  const E = s.boss && s.boss.llocs && s.boss.wait < ESPANTALL.amaga.T[1] - 0.7 ? s.boss : null;
+  const E = s.boss && s.boss.llocs && s.boss.type === 'espantall' && s.boss.wait < ESPANTALL.amaga.T[1] - 0.7 ? s.boss : null;
   if (E) cap(E.x, E.y, 14);
+  // La Geoda: els cristalls d'or de la veta, els que tenen enemics al voltant, i caminar en contra del cant de la goja
+  let veta = null;
+  for (const v of s.vidres) {
+    if (v.or && v.t >= v.T * 0.4) {
+      if (!veta || v.id < veta.id) veta = v;
+    } else if (!v.or && !v.rosa && !v.esb && Math.abs(v.x - h.x) < 70 && Math.abs(v.y - h.y) < 70) {
+      let n = 0;
+      for (const e of s.foes) if (!e.sota && Math.abs(e.x - v.x) < 28 && Math.abs(e.y - v.y) < 28) n++;
+      to(v.x, v.y, Math.min(2.4, 0.3 + n * 0.45));
+    }
+  }
+  if (veta && h.hp > 2) cap(veta.x, veta.y, 6);
+  for (const e of s.foes) if (e.st === 'canta' && hyp(e.x - h.x, e.y - h.y) < FOES[e.type].cant.r) cap(2 * h.x - e.x, 2 * h.y - e.y, 3.5);
   // El tresor del cap final, abans que res
   const tresor = !port && s.picks.find((p) => p.k === 'tresor' || p.k === 'ulti');
   if (tresor) cap(tresor.x, tresor.y, 7);

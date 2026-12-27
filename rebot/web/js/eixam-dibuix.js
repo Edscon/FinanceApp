@@ -23,6 +23,7 @@ import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
 import * as VLD from './eixam-vila-dibuix.js';
+import * as GDD from './eixam-geoda-dibuix.js';
 import * as FOD from './eixam-fosos-dibuix.js';
 import * as UD from './eixam-ulti-dibuix.js';
 import { idDe, colorFos } from './eixam-fosos.js';
@@ -33,6 +34,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const AMPLE = 232; // unitats del camp que es veuen d'esquerra a dreta
 const ESC = 0.83; // els dibuixos són els del mode de rebots, però més petits: aquí n'hi ha molts més
 const COSA = 0.92; // i el que hi ha plantat al camp i els caps finals, no tant: així imposen
+export const HEROI = ESC * 1.06; // la mida de l'heroi al camp
 export const escala = (d) => (d.cap ? COSA : ESC) * (d.scale || 1);
 const TROS = 256; // costat del terra que es repeteix
 const FOC = '#ffb35a';
@@ -289,6 +291,7 @@ function llum(E) {
   if (s.far) FD.llum(E, c, lamp);
   else lamp(h.x, h.y - 6, 112 + Math.sin(time * 5) * 2, '#cfe9ee', 0.62);
   lamp(h.x, h.y - 6, 44 + 14 * s.load, llumDe(h.type), 0.16 + 0.2 * s.load);
+  GDD.llum(E, lamp);
   if (!VLD.llum(E, lamp) && s.boss && !s.far) lamp(s.boss.x, s.boss.y - 20, 128, '#ffe2bd', 0.4 + 0.4 * E.sols); // el cap final no es perd mai de vista
   for (const o of s.coses) {
     if (o.trencada || !COSES[o.nom].llums) continue;
@@ -958,6 +961,7 @@ function perills(E) {
     if (e.fase) FD.avisos(E, e);
     if (d.mini) MCD.terra(E, e, d);
     if (d.ai === 'crida' || d.ai === 'escombra') VLD.terra(E, e, d);
+    else if (d.ai === 'canta' || d.ai === 'ventall') GDD.terra(E, e, d);
     if (e.st !== 'avis' || e.boss || d.mini) continue;
     const k = 1 - e.wait / d.avis;
     if (d.ai === 'envesteix') banda(ctx, e.x, e.y, e.an, d.corre * 0.62 + e.r, e.r, k, time, true);
@@ -1020,7 +1024,7 @@ function enemic(E, e, damunt = 1) {
   // La garsa té dues postures: volant i posada a terra
   const garsa = d.ai === 'garsa';
   const posada = garsa && e.st === 'posa';
-  const nom = VLD.nomDe(E, e, d, base) || (garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base);
+  const nom = VLD.nomDe(E, e, d, base) || GDD.nomDe(E, e, d, base) || (garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base);
   // Els que surten de terra (una emboscada, el toc de difunts) pugen a poc a poc
   const neix = Math.min(1, (E.s.t - e.born) * 4) * (e.neix > 0 ? clamp(1 - e.neix / 0.7, 0.1, 1) : 1);
   let sx = 1;
@@ -1063,7 +1067,7 @@ function enemic(E, e, damunt = 1) {
     y -= puja;
     lean += cau;
   }
-  const mou2 = VLD.cos(E, e, d);
+  const mou2 = VLD.cos(E, e, d) || GDD.cos(E, e, d);
   if (mou2) {
     sx *= mou2[0];
     sy *= mou2[1];
@@ -1073,7 +1077,7 @@ function enemic(E, e, damunt = 1) {
   if (e.st === 'entra') {
     // La Campana cau del cel; la Flor surt de terra
     if (d.ai === 'flor') sy *= clamp(1 - e.wait / 2, 0.03, 1) ** 0.65;
-    else if (d.ai !== 'forjador') y -= Math.max(0, e.wait - 0.9) * 170; // el Forjador entra caminant
+    else if (d.ai !== 'forjador' && d.ai !== 'mirallera') y -= Math.max(0, e.wait - 0.9) * 170; // el Forjador entra caminant, i la Mirallera surt d'un mirall
   }
   let encesa = 0;
   if (e.st === 'metxa') {
@@ -1165,7 +1169,7 @@ function heroi(E, damunt = 1) {
   const { s, time } = E;
   const h = s.hero;
   const nom = h.type === 'escuder' && s.tret.sola > 0 ? 'escuder_sol' : HEROES[h.type].sprite; // sense l'armadura, el ratolí tot sol
-  const esc = ESC * 1.06 * VI.encongit(s) * UD.gegant(E); // entrant al portal, s'hi fa petit
+  const esc = HEROI * VI.encongit(s) * UD.gegant(E); // entrant al portal, s'hi fa petit
   const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t); // amb la ulti en marxa, o mentre sona la campaneta que porta
   const ferit = h.inv > R.inv - 0.3 && !segur;
   const vol = s.tret.vol; // l'Arna, disparada
@@ -1204,7 +1208,7 @@ function sempreEsVeu(E) {
   const h = s.hero;
   if (s.phase === 'mort') return;
   let n = 0;
-  for (const e of s.foes) if (!e.dead && Math.abs(e.x - h.x) < 17 && e.y > h.y - 4 && e.y < h.y + 26) n += 1.6; // els que el tapen: els de davant
+  for (const e of s.foes) if (!e.dead && !e.sota && Math.abs(e.x - h.x) < 17 && e.y > h.y - 4 && e.y < h.y + 26) n += 1.6; // els que el tapen: els de davant
   for (const o of E.reac) if (hyp(o.x - h.x, o.y - h.y) < o.r + 8) n += 1.8;
   for (const o of E.esclats) if (o.life >= 0 && hyp(o.x - h.x, o.y - h.y) < o.r + 6) n += 3;
   for (const z of fx.rings) if (hyp(z.x - h.x, z.y - h.y) < z.r1) n += 0.5;
@@ -1216,7 +1220,7 @@ function sempreEsVeu(E) {
 function capEsVeu(E) {
   const { s, fx } = E;
   const B = s.far ? null : s.boss;
-  if (!B || B.dead || VLD.amagat(B)) return void (E.tapatCap = 0);
+  if (!B || B.dead || B.sota || VLD.amagat(B)) return void (E.tapatCap = 0);
   const [x, y] = [B.x, B.y - 28];
   const toca = (o, r) => hyp(o.x - x, o.y - y) < r + 30;
   let n = 0;
@@ -1699,7 +1703,7 @@ function vol(E) {
       FD.bala(E, b);
       continue;
     }
-    if (VLD.vola(E, b)) continue;
+    if (VLD.vola(E, b) || GDD.vola(E, b)) continue;
     if (b.k === 'pua') {
       // La punxa de l'espinós: fosca, amb la punta roent
       const an = Math.atan2(b.vy, b.vx);
@@ -2275,7 +2279,7 @@ function escena(E) {
   ctx.beginPath();
   const L = [];
   for (const e of s.foes) {
-    if (e.dead || !dins(e)) continue;
+    if (e.dead || e.sota || GDD.amagat(e) || !dins(e)) continue;
     polsim(ctx, e.x, e.y, e.r * (FOES[e.type].fly ? 0.85 : 1.12) * (1 - 0.3 * (e.air || e.bot || 0)));
     L.push([e.y, 0, e]);
   }
@@ -2305,6 +2309,7 @@ function escena(E) {
   IND.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
   MCD.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
   VLD.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
+  GDD.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
   UD.ombres(E, (x, y, r) => polsim(ctx, x, y, r));
   IND.ordena(E, L, dins);
   if (arm) {
@@ -2371,6 +2376,7 @@ function escena(E) {
   FE.ordena(E, L, dins);
   MCD.ordena(E, L, dins);
   VLD.ordena(E, L, dins);
+  GDD.ordena(E, L, dins);
   UD.ordena(E, L);
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
@@ -2418,6 +2424,7 @@ function escena(E) {
   if (s.hero.type === 'cremallot' && s.tret.metxa >= TRETS.cremallot.q.llarg) lluir(ctx, s.hero.x, s.hero.y - 22, 10 + noise1(time * 8, 7) * 2, '#8fe9ff', 0.6);
   MCD.llums(E, dins);
   VLD.llums(E);
+  GDD.llums(E);
   if (s.tret.llum) lluir(ctx, s.hero.x + s.hero.face * 6, s.hero.y - 11, 15 + noise1(time * 7, 5) * 2, '#ffcf8a', 0.7);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
@@ -2437,7 +2444,7 @@ function escena(E) {
   IND.sobre(E, dins);
   // La vida del que porta premi, i qui està atordit
   for (const e of s.foes) {
-    if (e.dead || !dins(e)) continue;
+    if (e.dead || e.sota || GDD.amagat(e) || !dins(e)) continue;
     const d = FOES[e.type];
     if (d.elit) {
       // Damunt del cap, per sobre de tothom: la marca dels forts i la vida que li queda

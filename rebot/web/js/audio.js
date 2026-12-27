@@ -495,6 +495,32 @@ export function createEngine(ctx) {
       tone(t, { f: 720, f1: 240, dur: 0.2, vol: 0.13 });
       noise(t + 0.2, { f: 1400, f1: 300, dur: 0.18, vol: 0.34 });
     },
+    // La Geoda. n: quants cristalls s'han trencat seguits: cada un, una mica més agut
+    vidre: (t, o) => {
+      const f = 1180 * 2 ** (Math.min(14, o.n ?? 0) / 12) * (o.or ? 1.25 : 1);
+      noise(t, { type: 'highpass', f: 4200, dur: 0.07, vol: 0.1 });
+      for (const [k, d, v] of [[1, 0, 0.09], [1.5, 0.018, 0.06], [2.38, 0.036, 0.04]]) tone(t + d, { type: 'triangle', f: f * k, dur: 0.16, vol: v, a: 0.002, send: 0.35 });
+      if (o.or) bell(t + 0.03, f * 1.5, 0.06, 0.5);
+    },
+    brotvidre: (t) => {
+      noise(t, { type: 'bandpass', f: 900, f1: 2600, q: 1.6, dur: 0.16, vol: 0.09 });
+      for (const [f, d] of [[1400, 0.04], [1860, 0.09], [2480, 0.14]]) tone(t + d, { type: 'triangle', f, dur: 0.12, vol: 0.03, send: 0.4 });
+    },
+    // La forca del Diapasó: una nota neta que batega. fort: quan ja fa cantar els cristalls
+    forqueta: (t, o) => {
+      const v = o.fort ? 0.11 : 0.055;
+      noise(t, { type: 'bandpass', f: 3000, q: 3, dur: 0.03, vol: v });
+      for (const d of [0, 14]) tone(t, { f: 523, dur: o.fort ? 1.3 : 0.7, vol: v, a: 0.006, detune: d, send: 0.5 });
+      if (o.fort) tone(t, { f: 1567, dur: 0.8, vol: 0.03, send: 0.5 });
+    },
+    // El cant de la Goja i de la Mirallera: dues veus que pugen i tornen a baixar. curt: només l'arrencada
+    cant: (t, o) => {
+      const L = o.curt ? [[587, 0]] : [[587, 0], [784, 0.34], [698, 0.72], [587, 1.1]];
+      for (const [f, d] of L) {
+        for (const q of [-7, 7]) tone(t + d, { f: f * 0.985, f1: f, dur: 0.46, vol: 0.055, a: 0.09, detune: q, send: 0.7 });
+        tone(t + d, { type: 'triangle', f: f * 1.5, dur: 0.4, vol: 0.016, a: 0.12, send: 0.7 });
+      }
+    },
     toll: (t) => {
       bell(t, 196, 0.2, 1.5);
       tone(t, { f: 98, dur: 1, vol: 0.26 });

@@ -31,7 +31,7 @@ function surt(e) {
 
 // Quin dibuix li toca, si no és el de sempre. base i alerta, com a eixam-dibuix.js
 export function nomDe(E, e, d, base) {
-  if (d.ales) return d.ales[ACC.calm ? 0 : Math.floor(E.time * 10 + e.ph * 2) % 4];
+  if (d.ales) return d.ales[ACC.calm ? 0 : Math.floor(E.time * (d.ales.length > 2 ? 10 : 16) + e.ph * 2) % d.ales.length];
   if (d.cec && (e.st === 'cansat' || e.stun > 0.25)) return d.cec;
   if (d.crit && e.did && E.s.t - e.did < 0.7) return d.crit;
   if (e.type === 'espantall') {
@@ -336,6 +336,7 @@ export function senyal(E, ev, { anell, so, avisa }) {
       so('spawn');
       return true;
     case 'enxampat':
+      if (ev.type) return false; // la Mirallera: vegeu eixam-geoda-dibuix.js
       E.gel = ACC.calm ? 0 : 0.1;
       anell(ev.x, ev.y - 18, 10, 84, '#ffd98a', 0.5, 3.2, true);
       FX.chips(fx, ev.x, ev.y - 22, 18, PALLA, 150);

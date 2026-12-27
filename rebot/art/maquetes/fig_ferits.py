@@ -3,7 +3,7 @@
 from peces import *
 from mira import hexa, st
 from postures import quines, treuN
-import fig_banyut, fig_gripau, fig_espinos, fig_campana
+import fig_banyut, fig_gripau, fig_espinos, fig_campana, fig_mirall
 
 SANG, SANG2 = '#a32a35', '#4d1019'
 
@@ -98,8 +98,21 @@ def cavaller():
     return g
 
 
-FA = {'banyut': banyut, 'gripau': gripau, 'espinos': espinos, 'espinos_fora': lambda: espinos(1), 'cavaller': cavaller}
+def mirall():
+    # Ha perdut la perruca: li'n queden dos rotllos i quatre cabells. El mirall s'ha petat i ja no li torna la cara de quan era viu
+    g = fig_mirall.fes(0); treuN(g, '=per =rot10 =rot11 =rot12 =rot-10 =lla =vidre'); R = np.random.default_rng(3); c = A(0.2, 21.8, 2.0)
+    for i, (x, z, a, l) in enumerate(((-1.6, 1.4, -0.5, 3.6), (0.2, 0.8, 0.1, 4.6), (1.8, 1.2, 0.55, 3.4), (-0.4, 2.6, -0.2, 2.6))): p = A(x, 26.2 - 0.12 * x * x, z); g.posa('pel%d' % i, tubm(corba([p, p + A(a * 0.5 * l, 0.6 * l, 0.1), p + A(a * 1.5 * l, 0.75 * l, 0.5)], pas=6), np.linspace(0.22, 0.10, 13), 6), '#d5cfd9', w=0.55, res=0.07)
+    g.raya([davant(g, 'cr', x, y, 0.6)[0] + A(0, 0, 0.05) for x, y in ((2.6, 26.0), (1.7, 25.2), (2.1, 24.3), (1.1, 23.7), (1.5, 23.1))], 0.5, marge=1.4); g.raya([davant(g, 'cr', x, y, 0.6)[0] + A(0, 0, 0.05) for x, y in ((1.7, 25.2), (0.7, 24.9), (0.3, 24.2))], 0.34, marge=1.4)
+    # el mirall: al fons, fosca; a la vora, els bocins que encara s'hi aguanten
+    o = A(8.6, 16.4, 8.6); B = base(A(-0.05, 1, 0.06), A(0.05, 0.02, 1)); m = lambda x, y, z=0.0: o + B @ A(x, y, z); t = np.linspace(0, 2 * np.pi, 49)[:-1]
+    g.posa('cvfons', placa(np.array([(4.7 * np.cos(a), 6.5 * np.sin(a)) for a in t]), 0.2, m(0, 0, 0.0), B, r=0.02), '#191223', w=0.4, res=0.12); an = np.sort(R.uniform(0, 2 * np.pi, 13))
+    for i, a in enumerate(an): b = an[(i + 1) % 13] + (6.283 if i == 12 else 0); k = (a + b) / 2; e = R.uniform(0.15, 0.55); g.posa('cvb%d' % i, placa(np.array([(4.7 * np.cos(a), 6.5 * np.sin(a)), (4.7 * np.cos(b), 6.5 * np.sin(b)), (4.7 * e * np.cos(k), 6.5 * e * np.sin(k))]), 0.2, m(0, 0, 0.35), B, r=0.02), ('#8f86cc', '#b9b0f0', '#6d62ac')[i % 3], w=0.55, emet=0.35, brill=0.6, res=0.1)
+    tall(g, 'esq', 'cos', [(-3.0, 14.6), (-1.9, 12.8), (-2.4, 10.8)], 0.42)
+    return g
+
+
+FA = {'banyut': banyut, 'gripau': gripau, 'espinos': espinos, 'espinos_fora': lambda: espinos(1), 'cavaller': cavaller, 'mirall': mirall}
 def fes(v): return FA[v]()
 
-NOMS = {'banyut_ferit': 'banyut', 'gripau_ferit': 'gripau', 'espinos_ferit': 'espinos', 'espinos_ferit_fora': 'espinos_fora', 'cavaller_ferit': 'cavaller'}
+NOMS = {'banyut_ferit': 'banyut', 'gripau_ferit': 'gripau', 'espinos_ferit': 'espinos', 'espinos_ferit_fora': 'espinos_fora', 'cavaller_ferit': 'cavaller', 'mirall_ferit': 'mirall'}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

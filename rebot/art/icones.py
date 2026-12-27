@@ -27,7 +27,7 @@ m_vida m_forca m_estalvis m_sort m_ull m_repos m_collita m_ale m_regateig m_butx
 nav_herois nav_millores missions regal mapes modes records fites jugar llibre check lock gear fletxa_d pause
 constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra
 trobada a_espasa a_fletxa a_daga a_maca palla llit cambra
-cuca lluna garsa gripau cendra
+cuca lluna garsa gripau cendra veta
 t_encenedor t_gir t_aleteig t_estampada t_metxa t_estrebada t_armadura t_carta
 rusc oliba encenser carambell reina cacera processo hivern abella abella2 glac
 eixam
@@ -36,7 +36,7 @@ tr_llima tr_pendol tr_espero tr_pa tr_didal tr_lupa tr_dau tr_candela tr_salabre
 tr_clau tr_ploma tr_abrulls tr_corn tr_cinyell tr_mirall
 tr_petard tr_neu tr_ampolla tr_bolet tr_navalla tr_capsa
 tr_doblefons tr_dalla tr_bocilluna
-portal mp_cementiri mp_panta mp_farga mp_vila mp_far
+portal mp_cementiri mp_panta mp_farga mp_vila mp_geoda mp_far
 ofrena crida idol esclat temps furia
 ulti u_mitjanit u_correfoc u_gelada u_estels u_corbs u_esbarzer u_arrel u_mans u_passes'''.split()
 RESTA = [n for n in RESTA if n not in INICI]

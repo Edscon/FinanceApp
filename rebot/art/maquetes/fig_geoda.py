@@ -3,9 +3,11 @@
 from fig_vila import *
 from fig_farga import biga, acer, ferro_, ACER, ACER2
 from fig_equip1 import st
+from fig_portals import BUIT
 
 RO1, RO2_ = '#665a84', '#3a3152'                      # la roca de la geoda
 VIO = ('#7e52d8', '#9a70ec', '#6239b4', '#b18cf6')    # amatista
+FUM = ('#77718f', '#968fae', '#5e5875', '#aca6c0')    # quars fumat
 PAL_ = ('#b9a8ea', '#d3c8f6', '#9a86d6', '#c5b6f0')   # espat clar, gairebé blanc
 AIG = ('#123c4c', '#2f8f9c', '#a6f2ea')               # l'aigua de la bassa
 ORV, ORV2 = '#c99a48', '#7d5a34'                      # or vell dels marcs
@@ -47,9 +49,9 @@ def fulles():
     g.glow(A(0, 14, 5), 20, '#cdbcff', 0.30); g.fanal(A(0, 5, 9), '#b79cff', 0.6, 10); return g
 
 def ram():
-    """Un pom de cristalls que ha sortit entre dues pedres."""
+    """Quars fumat entre dues pedres: apagat i gris, perquè no es confongui amb els cristalls que es poden trencar."""
     g = cosa(44, 36); terg(g, (0, 0, 1.0), (10.4, 1.1, 7), 3); roca_(g, (-3.4, 1.6, -0.6), (5.8, 3.6, 4.8), 4); roca_(g, (5.0, 1.2, 1.4), (4.4, 2.8, 3.8), 6)
-    pom(g, (0.6, 1.4, 0.6), ((0, 0, 0.06, 17.0, 2.4), (-3.2, 0.6, -0.40, 13.4, 2.0), (3.6, 0.2, 0.46, 13.0, 2.0), (-1.2, 3.2, -0.14, 9.0, 1.6), (2.8, 3.4, 0.34, 7.6, 1.4), (-5.8, 2.2, -0.95, 8.0, 1.4), (6.4, 2.2, 1.05, 7.6, 1.4)), VIO, 0.22); g.glow(A(0, 7, 5), 12, '#b48cff', 0.34); return g
+    pom(g, (0.6, 1.4, 0.6), ((0, 0, 0.06, 17.0, 2.4), (-3.2, 0.6, -0.40, 13.4, 2.0), (3.6, 0.2, 0.46, 13.0, 2.0), (-1.2, 3.2, -0.14, 9.0, 1.6), (2.8, 3.4, 0.34, 7.6, 1.4), (-5.8, 2.2, -0.95, 8.0, 1.4), (6.4, 2.2, 1.05, 7.6, 1.4)), FUM, 0.03); return g
 
 def llum_(g, p, k=0.62, s=1):
     """El fanal de mina, penjat del seu ganxo."""
@@ -124,9 +126,9 @@ def estalagmites():
 
 def columna():
     """Una columna: el sostre i el terra es van trobar fa mil anys. Al mig s'ha partit, i del tall en surten cristalls."""
-    g = cosa(92, 84, gir=-14, cap=18); terg(g, (0, 0, 1.6), (17, 1.6, 11), 6); H = 62.0; r = lambda y: 8.0 + 4.2 * np.exp(-y / 9) - 2.4 * np.exp(-((y - 33) / 15) ** 2) + 2.8 * np.exp(-(H - y) / 11) + 0.55 * np.sin(y * 0.75) + 0.35 * np.sin(y * 1.9)
+    g = cosa(92, 84, gir=-14, cap=18); terg(g, (0, 0, 1.6), (17, 1.6, 11), 6); H = 62.0; r = lambda y: 8.0 + 4.2 * np.exp(-y / 9) - 2.4 * np.exp(-((y - 33) / 15) ** 2) + 2.8 * np.exp(-(H - y) / 11) + 0.50 * np.sin(y * 0.42 + 0.8 * np.sin(y * 0.17)) + 0.16 * np.sin(y * 1.3)
     ang = lambda a, rr, yy: 1 + 0.075 * np.cos(7 * a + 0.05 * yy) + 0.04 * np.cos(12 * a + 1 + 0.08 * yy); per = [(0, 0)] + [(float(r(y)), float(y)) for y in np.linspace(0, H, 60)] + [(0, H)]; s = torn(per, ang=ang)
-    n = A(0.34, 1, 0.10); n = n / np.linalg.norm(n); m0, m1 = A(0, 31.0, 0), A(0, 37.0, 0); pel = lambda V, N: (lambda t: hexa(RO2_) + (hexa('#8a7da8') - hexa(RO2_)) * t + (hexa('#c9bdea') - hexa('#8a7da8')) * st(0.72, 1.0, t))(np.clip(0.50 + 0.36 * np.cos(7 * np.arctan2(V[:, 0], V[:, 2]) + 0.05 * V[:, 1]) + 0.24 * soroll3(V * A(0.5, 0.14, 0.5), 5), 0, 1)[:, None])
+    n = A(0.34, 1, 0.10); n = n / np.linalg.norm(n); m0, m1 = A(0, 31.0, 0), A(0, 37.0, 0); pel = lambda V, N: (lambda t: hexa(RO2_) + (hexa('#8a7da8') - hexa(RO2_)) * t + 0.45 * (hexa('#c9bdea') - hexa('#8a7da8')) * st(0.80, 1.0, t))(np.clip(0.44 + 0.22 * np.cos(7 * np.arctan2(V[:, 0], V[:, 2]) + 0.05 * V[:, 1]) + 0.42 * soroll3(V * A(0.42, 0.16, 0.42), 5), 0, 1)[:, None])
     baix = comu(s, pla(m0, n)); dalt = comu(s, pla(m1, -n)); dalt = comu(dalt, cares(rugos(ovoide((0, 48, 0), (17, 13.6, 17)), 1.0, 3.4, 7), 3.6, 1.0, 5)); cor = cares(rugos(con((0, 26, 0), (0, 42, 0), 4.2, 4.0), 0.5, 2.0, 3), 2.0, 0.3, 4)
     g.posa('b', cares(rugos(baix, 0.16, 2.0, 5), 2.4, 0.12, 6, bloc=True), '#8a7da8', w=1.2, res=0.22, pell=pel); g.posa('d', cares(rugos(dalt, 0.16, 2.0, 8), 2.4, 0.12, 9, bloc=True), '#8a7da8', w=1.2, res=0.22, pell=pel); g.posa('c', cor, '#3a2c5c', w=0.8, res=0.18, emet=0.12)
     R = np.random.default_rng(8)
@@ -266,11 +268,56 @@ def solc():
     for i, (x, z, a, l, r) in enumerate(((0.6, 0, 0.25, 15.0, 2.7), (-4.6, 0.2, 0.05, 11.0, 2.2), (5.2, 0.6, 0.5, 9.6, 2.0))): vid(g, (x, 3.4, z), (a, 1, 0.05), l, r, i + 2, VIO, 0.3, w=1.0)
     g.glow(A(0, 10, 4), 11, '#b48cff', 0.34); return g
 
-FA = dict(gran=gran, fulles=fulles, ram=ram, estintol=estintol, cabria=cabria, caixes=caixes, bassa=bassa, estalagmites=estalagmites, columna=columna, mirall=lambda: mirall_dret(3), tocador=tocador, canelobre=canelobre, canut=canut, bastida=bastida, munt=munt,
+def portal():
+    """El portal: el marc del mirall més gran de la Mirallera. El vidre ja no hi és, només en queden bocins a la vora; s'hi passa."""
+    g = cosa(100, 86, gir=-6, cap=20); R = np.random.default_rng(41); terg(g, (0, 0, 2.0), (30.0, 1.8, 14.0), 7); RX, Y0, Y1 = BUIT + 3.0, 5.6, 36.0
+    def cami(m, n=70):   # el contorn de l'arc, a m unitats de la línia del marc
+        t = np.linspace(0, np.pi, n); r_ = RX + m; return np.r_[[(r_, Y0 - m * 0.4), (r_, 14.0), (r_, 25.0)], np.c_[np.cos(t) * r_, Y1 + np.sin(t) * (RX * 1.12 + m)], [(-r_, 25.0), (-r_, 14.0), (-r_, Y0 - m * 0.4)]]
+    tr = lambda m, z: np.array([(x, y, z) for x, y in cami(m)]); orp = lambda s_: taques(ORV, ORV2, 2.2, 0.2, s_, 0.13)
+    g.posa(g.nom('ma'), tubm(tr(0, 0.0), 2.7, 11), ORV, w=1.15, brill=0.5, res=0.17, pell=orp(5)); g.posa(g.nom('ma'), tubm(tr(-2.5, 1.0), 0.85, 8), '#e8c878', w=0.6, brill=0.7, res=0.13); g.posa(g.nom('ma'), tubm(tr(2.7, 0.8), 1.0, 8), ORV2, w=0.65, brill=0.45, res=0.13, pell=orp(8))
+    # perles al cordó de dins i fulles per fora
+    C = cami(0.1); D = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; pt = lambda u, m=0.0: A(np.interp(u * D[-1], D, cami(m)[:, 0]), np.interp(u * D[-1], D, cami(m)[:, 1]))
+    for i in range(27): x, y = pt((i + 0.5) / 27, 0.2); g.posa(g.nom('pe'), esfera((x, y, 2.6), 0.82), '#f0d490', w=0.45, brill=0.8, res=0.11)
+    for u in (0.10, 0.19, 0.28, 0.36, 0.43, 0.57, 0.64, 0.72, 0.81, 0.90):
+        s_ = 1 if u < 0.5 else -1; a, b, c_ = pt(u, 1.6), pt(u + 0.012 * s_, 5.0), pt(u + 0.050 * s_, 7.8); d = b - a; d = d / np.linalg.norm(d); fulla(g, g.nom('fu'), [A(*a, 2.2), A(*b, 3.6), A(*c_, 1.8)], 2.9, ORV, A(-d[1] * s_, d[0] * s_, 0.25), rev=ORV2, w=0.8, brill=0.4, pell=orp(3))
+    # la corona: una closca, una gemma i dues volutes
+    top = Y1 + RX * 1.12
+    for i, a in enumerate(np.radians((-66, -44, -22, 0, 22, 44, 66))): d = A(np.sin(a), np.cos(a)); L_ = 12.6 - 1.2 * abs(i - 3); p0 = A(0, top + 1.0); g.posa(g.nom('cl'), con(A(*(p0 + d * 2.0), 1.8), A(*(p0 + d * L_), 3.0), 1.1, 2.3), ORV, w=0.95, brill=0.55, res=0.15, pell=orp(i))
+    g.posa('gm', cares(ovoide((0, top + 2.0, 4.4), (3.7, 3.9, 2.6)), 1.8, 0.4, 4), '#8a5ae0', w=0.95, brill=0.95, emet=0.36, res=0.13); g.posa('ga', aro(A(0, top + 2.0, 2.8), 3.5, 4.7, 1.0, rot((1, 0, 0), 90)), '#e8c878', w=0.7, brill=0.6, res=0.13); g.glow(A(0, top + 2, 7), 9, '#c49cff', 0.5)
+    for s_ in (-1, 1): t = np.linspace(0, 2.6 * np.pi, 34); r_ = np.linspace(4.4, 0.9, 34); P = np.array([(s_ * (10.4 - r_[i] * np.cos(t[i])), top - 1.2 + r_[i] * np.sin(t[i]), 2.4) for i in range(34)]); g.posa(g.nom('vo'), tubm(P, np.linspace(1.5, 0.9, 34), 8), ORV, w=0.8, brill=0.5, res=0.13, pell=orp(6))
+    # els peus: dues urpes que s'agafen a la pedra
+    for s_ in (-1, 1):
+        g.posa(g.nom('pd'), caixa((RX * s_, Y0 - 1.4, 0.4), (4.6, 1.7, 4.2), 0.6), ORV2, w=1.0, brill=0.4, res=0.17, pell=orp(4))
+        for k in (-1, 0, 1): x = RX * s_ + 2.9 * k; g.posa(g.nom('ur'), tub([(x, 4.0, 2.6), (x + 0.3 * k, 3.2, 6.0), (x + 0.5 * k, 0.4, 7.4)], (1.6, 1.4, 0.4), k=0.5), ORV, w=0.8, brill=0.5, res=0.14, pell=orp(k + 3))
+    # bocins de mirall que encara s'aguanten a la vora
+    for i, (u, w_, l) in enumerate(((0.045, 0.030, 7.0), (0.115, 0.022, 4.4), (0.30, 0.026, 5.0), (0.41, 0.022, 4.0), (0.60, 0.026, 4.6), (0.71, 0.020, 3.6), (0.90, 0.028, 5.6), (0.965, 0.024, 7.4))): a, b, m = pt(u - w_, -2.2), pt(u + w_, -2.2), pt(u + 0.010, -2.2 - l * 0.62); g.posa(g.nom('bo'), placa(np.array([a, b, m]), 0.3, (0, 0, 0.2), r=0.03), '#aab6ec', w=0.6, brill=0.9, emet=0.15, res=0.14, pell=lluna(A(0, 34, 0), np.eye(3), 1.6))
+    for x, z, a, k in ((-9.0, 10.0, 20, 1.5), (4.4, 11.4, 80, 1.2), (10.8, 9.0, 150, 1.6), (-3.0, 13.0, 230, 1.0)): g.posa(g.nom('bt'), placa([(-1.7 * k, -1.0 * k), (1.9 * k, -0.6 * k), (0.3 * k, 2.1 * k)], 0.25, A(x, 1.9, z), rot((0, 1, 0), a) @ rot((1, 0, 0), -80), r=0.02), '#aab6ec', w=0.55, brill=0.9, res=0.1)
+    # el drap que el tapava, a mig caure
+    drap = lambda u, t: A(9.0 + 12.0 * t ** 0.8 + u * (3.4 + 9.6 * t) + 0.8 * np.sin(t * 7 + u * 2), top + 3.4 - 2.6 * u - 47.0 * t ** 1.25 + 1.8 * np.sin(u * 9.0) * t, 5.8 + (0.5 + 1.7 * t) * np.sin(u * 17.0 + t * 1.6)); tela(g, drap, '#9c4a62', '#5c2a3e', rev='#381825', s=5, nu=56, nv=34)
+    for i in range(12): u = (i + 0.5) / 12; b = drap(u, 1.0); g.posa(g.nom('sr'), con(b + A(0, 0.4, 0.2), b + A(0, -2.4, 0.3), 0.55, 0.75), '#e8c878', w=0.5, brill=0.5, res=0.12)
+    # i els cristalls, que se'l van fent seu
+    pom(g, (-24.0, 1.0, 5.0), ((0, 0, -0.18, 25.0, 3.9), (4.8, 1.0, 0.10, 16.0, 3.0), (-5.0, 0.8, -0.55, 17.0, 3.1), (1.4, 4.6, 0.02, 9.6, 2.3), (-3.6, 4.4, -0.40, 8.4, 2.0), (6.4, 4.4, 0.40, 7.4, 1.8)), VIO, 0.26, s0=1, w=1.0)
+    pom(g, (25.4, 1.0, 5.6), ((0, 0, 0.30, 15.0, 2.9), (-3.8, 0.6, -0.05, 10.4, 2.3), (3.8, 1.0, 0.70, 11.0, 2.2), (0.6, 4.2, 0.20, 6.6, 1.7)), VIO, 0.26, s0=6, w=1.0)
+    pom(g, (-16.8, Y1 + 14.4, 2.0), ((0, 0, -0.9, 9.4, 1.9), (2.6, 0.4, -0.35, 7.2, 1.6), (-1.6, 1.0, -1.7, 6.4, 1.4)), VIO, 0.30, s0=3, w=0.9)
+    for x, z, r_, i in ((-30.0, 8.4, 3.0, 5), (31.0, 9.4, 2.6, 6), (-15.4, 11.6, 2.4, 9), (17.6, 12.2, 2.0, 12)): roca_(g, (x, r_ * 0.5, z), (r_, r_ * 0.75, r_ * 0.9), i, w=0.85)
+    g.fanal(A(-22, 10, 14), '#b48cff', 0.9, 16); return g
+
+# --- Per terra ---
+from fig_terres import K, T_, q as t_
+def via():
+    """Un tros de via de la mina: dues travesses, els carrils i, al mig, un cristall que ja la talla."""
+    g = T_('mina', 73); R = np.random.default_rng(8)
+    for i, x in enumerate((-9.6, -5.2, -0.6, 4.2, 8.8)): biga(g, t_(x + R.uniform(-0.3, 0.3), -5.0, 0.5), t_(x + R.uniform(-0.4, 0.4), 5.0, 0.5), 0.95, 0.5, i + 3, w=0.5) if False else g.posa(g.nom('t_'), rugos(caixa(t_(x + R.uniform(-0.3, 0.3), R.uniform(-0.3, 0.3), 0.4), (0.95, 0.45, 4.6 / K), 0.2, rot((0, 1, 0), R.uniform(-5, 5))), 0.10, 1.2, i), '#6b4a34', w=0.5, res=0.16, pell=taques('#6b4a34', '#48301f', 1.8, 0.2, i, 0.14, (2, 1, 0.5)))
+    for s_, x1 in ((-1, 11.6), (1, 6.8)): a, b = t_(-12.0, 2.7 * s_, 1.15), t_(x1, 2.7 * s_, 1.15); g.posa(g.nom('c_'), caixa((a + b) / 2, ((x1 + 12.0) / 2, 0.42, 0.42), 0.12), '#8b8f9a', w=0.5, brill=0.5, res=0.13, pell=taques('#8b8f9a', '#7a4a34', 1.8, 0.22, 4 + s_, 0.12))
+    g.posa('ct', caixa(t_(9.4, 3.6, 1.0), (2.6, 0.42, 0.42), 0.12, rot((0, 1, 0), 34)), '#7a5a4a', w=0.5, brill=0.35, res=0.13)
+    for i, (x, y, a, l, r_) in enumerate(((7.6, 1.2, 0.3, 5.4, 1.1), (9.4, 0.4, 0.7, 4.2, 0.9), (6.2, 0.2, -0.2, 3.6, 0.8), (8.4, -1.6, 0.4, 3.0, 0.7))): g.posa(g.nom('v_'), gemma(t_(x, y, 0.0), (a, 1, 0.2), l, r_, 6, i), VIO[i % 4], w=0.45, brill=0.6, emet=0.2)
+    return g
+
+FA = dict(portal=portal, via=via, gran=gran, fulles=fulles, ram=ram, estintol=estintol, cabria=cabria, caixes=caixes, bassa=bassa, estalagmites=estalagmites, columna=columna, mirall=lambda: mirall_dret(3), tocador=tocador, canelobre=canelobre, canut=canut, bastida=bastida, munt=munt,
           m0=lambda: mirall_dret(0), m1=lambda: mirall_dret(1), m2=lambda: mirall_dret(2), solc=solc, v0=lambda: vidre(0), v1=lambda: vidre(1), v2=lambda: vidre(2), r0=lambda: vidre(0, ROS, 0.6, '#ff5aa8'), r1=lambda: vidre(1, ROS, 0.6, '#ff5aa8'), r2=lambda: vidre(2, ROS, 0.6, '#ff5aa8'),
           o0=lambda: vidre(0, ORC, 0.5, '#ffc25a'), o1=lambda: vidre(1, ORC, 0.5, '#ffc25a'), g0=lambda: vidre_gran(False), g1=lambda: vidre_gran(True))
 def fes(v): return FA[v]()
-NOMS = {'geoda_gran': 'gran', 'geoda_fulles': 'fulles', 'geoda_ram': 'ram', 'geoda_estintol': 'estintol', 'geoda_cabria': 'cabria', 'geoda_caixes': 'caixes', 'geoda_bassa': 'bassa', 'geoda_estalagmites': 'estalagmites', 'geoda_columna': 'columna', 'geoda_mirall': 'mirall', 'geoda_tocador': 'tocador', 'geoda_canelobre': 'canelobre', 'geoda_canut': 'canut', 'geoda_bastida': 'bastida', 'geoda_munt': 'munt', 'mirall_dret': 'm0', 'mirall_dret_ences': 'm1', 'mirall_dret_trencat': 'm2', 'talp_solc': 'solc', 'vidre_a': 'v0', 'vidre_b': 'v1', 'vidre_c': 'v2', 'vidre_rosa_a': 'r0', 'vidre_rosa_b': 'r1', 'vidre_rosa_c': 'r2', 'vidre_or_a': 'o0', 'vidre_or_b': 'o1', 'vidre_gran': 'g0', 'vidre_gran_obert': 'g1'}
+NOMS = {'portal_geoda': 'portal', 'terra_via': 'via', 'geoda_gran': 'gran', 'geoda_fulles': 'fulles', 'geoda_ram': 'ram', 'geoda_estintol': 'estintol', 'geoda_cabria': 'cabria', 'geoda_caixes': 'caixes', 'geoda_bassa': 'bassa', 'geoda_estalagmites': 'estalagmites', 'geoda_columna': 'columna', 'geoda_mirall': 'mirall', 'geoda_tocador': 'tocador', 'geoda_canelobre': 'canelobre', 'geoda_canut': 'canut', 'geoda_bastida': 'bastida', 'geoda_munt': 'munt', 'mirall_dret': 'm0', 'mirall_dret_ences': 'm1', 'mirall_dret_trencat': 'm2', 'talp_solc': 'solc', 'vidre_a': 'v0', 'vidre_b': 'v1', 'vidre_c': 'v2', 'vidre_rosa_a': 'r0', 'vidre_rosa_b': 'r1', 'vidre_rosa_c': 'r2', 'vidre_or_a': 'o0', 'vidre_or_b': 'o1', 'vidre_gran': 'g0', 'vidre_gran_obert': 'g1'}
 if __name__ == '__main__':
     import sys
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

@@ -176,13 +176,13 @@ export function avanca(E, dt) {
 }
 
 // El que fan, en so i en efectes. Torna true si l'esdeveniment és d'un minicap
-const TERRA = { cementiri: '#8f8b96', panta: '#5a6a3e', farga: '#5a3a30', vila: '#6b5f68' };
+const TERRA = { cementiri: '#8f8b96', panta: '#5a6a3e', farga: '#5a3a30', vila: '#6b5f68', geoda: '#5a4e74' };
 export function senyal(E, ev, { anell, so }) {
   const { fx } = E;
   switch (ev.t) {
     case 'avis':
       if (!FOES[ev.type] || !FOES[ev.type].mini) return false;
-      so(ev.type === 'gegant' ? 'gralla' : ev.type === 'cucafera' ? 'queixals' : 'metxa');
+      so(ev.type === 'gegant' ? 'gralla' : ev.type === 'cucafera' ? 'queixals' : ev.type === 'talp' ? 'enclusa' : 'metxa');
       return true;
     case 'balla':
     case 'queixala':

@@ -3,6 +3,7 @@ from peces import *
 from mira import Figura, hexa, st
 
 def fes(v=0):
+    buida, v = v == 2, min(v, 1)  # buida: esquerdada i sense el batall, que l'està fent rodar
     g = Figura(gir=-22, cap=6, U=50, y0=45.6); BRO, PAT, FUS, FE, OS, NEG = '#8f7a48', '#5d8672', '#6b4a38', '#57525a', '#ddd0b4', '#150d10'
     O = A(0, 11.0, 0); T = rot((0, 0, 1), -5) @ rot((1, 0, 0), -23); h = lambda *q: O + T @ A(*q)
     ext = [(0, 0.2), (13.6, 0.0), (13.8, 0.9), (13.0, 1.7), (11.9, 3.0), (10.4, 6.0), (9.4, 10.0), (8.8, 15.0), (8.3, 18.6), (7.0, 21.2), (4.4, 22.6), (0, 23.0)]; dins = [(0, -2), (12.7, -2), (12.5, 0.2), (10.8, 3.0), (9.2, 6.4), (8.3, 10.0), (7.7, 15.0), (7.0, 18.4), (4.0, 21.0), (0, 21.2)]
@@ -44,8 +45,9 @@ def fes(v=0):
         p = A(4.6 * s, 0, 4.6 + 0.8 * s); Q = rot((0, 1, 0), 20 * s); os(g, 'tib%d' % s, (3.4 * s, 10.8, -1.0), p + A(0, 1.7, -0.4), 0.85, OS); g.posa('tal%d' % s, U(ovoide(p + Q @ A(0, 1.0, -0.4), (1.25, 1.0, 1.5), Q), ovoide(p + Q @ A(0, 0.85, 1.4), (1.5, 0.75, 1.5), Q), k=0.6), OS, w=0.85, res=0.12)
         for k in (-1, 0, 1): dit(g, 'dp%d%d' % (s, k), [p + Q @ A(0.85 * k, 0.8, 2.2), p + Q @ A(1.15 * k, 0.9, 3.6), p + Q @ A(1.35 * k, 0.4, 4.8)], 0.55, 0.42, OS, w=0.7)
     # el batall: un crani penjat, que és la llengua
+    if buida: return g
     c = A(0.8, 9.2, 5.6); cadena(g, 'cad', np.array([h(0.4, 9.0, 0.5), c + A(0, 3.6, -0.6)]), FE, 1.15, w=0.5); crani(g, 'bat', c, rot((0, 0, 1), 9) @ rot((0, 1, 0), -4) @ rot((1, 0, 0), -4), 0.70, OS, ull=LL, dents=5, barra=True, w=0.85); g.glow(c + A(0, 0, 3), 4.4, LL, 0.30)
     return g
 
-NOMS = {'campana': 0, 'campana2': 1}
-if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]
+NOMS = {'campana': 0, 'campana2': 1, 'campana2_buida': 2}
+if __name__ == '__main__': [fes(NOMS[n]).fes(n) for n in sys.argv[1:] or NOMS]

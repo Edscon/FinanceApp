@@ -22,7 +22,8 @@ ENEMICS = dict(
     rata=.94, ratpenat=.88, ull=.95, llot=.95, calavera=.92, banyut=1.02, banyut_ferit=1.02, guardia=.97, taut=.97, enterramorts=1.02,
     gripau=1.06, gripau_ferit=1.06, bolet=1, cargol=1, cargol_nu=1, mosquit=.94, trito=1, aranya=1.05,
     bomba=.97, espinos=1.02, espinos_fora=1.02, espinos_ferit=1.02, espinos_ferit_fora=1.02, caliu=.94, follet=.9, braser=.96,
-    mirall=1.02, mirall_baix=1.02, prisma=1, reflex=.92, diapaso=1,
+    mirall=1.02, mirall_baix=1.02, mirall_ferit=1.02, prisma=1, reflex=.92, diapaso=1,
+    menairo=.94, espia=.9, espia_b=.9, reflex_nu=.92, sembrador=.96, goja=1,  # els de la Geoda de L'Eixam (fig_menairo.py, fig_espia.py…)
     corda=.94, cucut=.96, cucut_fora=.96, engranatge=.96, sorra=.94, pendol=1,
     porquet=1, porquet_cec=1, mandragora=1, mandragora_crida=1, titella=1, cavaller=1, cavaller_ferit=1, napet=.9,
     cera=1, cera_fosa=1, grillo=1, grillo_pres=1,
@@ -40,7 +41,7 @@ CAPS = dict(
 HEROIS = dict(fanaler=.95, guilla=1.02, arna=.93, roc=1, cremallot=.93, pescallunes=1.02, escuder=1, escuder_sol=.8, carter=1.14)
 # Les postures (art/maquetes/postures.py) van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop
 AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
-    bomba caliu follet braser mirall prisma reflex diapaso corda engranatge sorra pendol porquet mandragora titella cavaller cavaller_ferit napet cera grillo
+    bomba caliu follet braser mirall mirall_ferit prisma reflex diapaso corda engranatge sorra pendol porquet mandragora titella cavaller cavaller_ferit napet cera grillo menairo sembrador goja
     campana campana2 flor flor2 forjador forjador2 cucut_rei cucut_rei2 rellotger rellotger2 mirallera mirallera2
     apagallums apagallums_clar apagallums2 apagallums2_clar espantall espantall2 troll troll2 carceller carceller2'''.split()
 POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e for h, e in HEROIS.items() for s in ('_a', '_f')}
@@ -68,14 +69,20 @@ FARGA = dict(
 VILA = dict(
     vila_entaulat=1, vila_font=1, vila_taula=1, vila_banc=1, vila_pal=1, vila_casa=.85, vila_porta=1, vila_carbassa=1, vila_canyes=.85, vila_ninot=.85, vila_safareig=1,
     vila_roba=.92, vila_cubell=.95, vila_parada=1, vila_caixes=.95, vila_gerres=1, vila_carreto=1)
-# Els portals de L'Eixam (fig_portals.py i fig_vila2.py): un per mapa
-PORTALS = dict(portal_cementiri=1.1, portal_panta=1.06, portal_farga=1.1, portal_vila=1.06)
+# La Geoda de L'Eixam (fig_geoda.py), els cristalls que hi creixen i els miralls de la Mirallera
+GEODA = dict(
+    geoda_gran=1, geoda_fulles=1, geoda_ram=1, geoda_columna=1, geoda_estalagmites=1, geoda_estintol=1, geoda_cabria=1, geoda_caixes=1, geoda_munt=1,
+    geoda_bassa=1, geoda_tocador=1, geoda_mirall=1, geoda_canelobre=1, geoda_bastida=1, geoda_canut=1,
+    **{f'vidre_{n}': 1 for n in 'a b c rosa_a rosa_b rosa_c or_a or_b gran gran_obert'.split()}, talp_solc=1.1,
+    mirall_dret=1, mirall_dret_ences=1, mirall_dret_trencat=1)
+# Els portals de L'Eixam (fig_portals.py, fig_vila2.py i fig_geoda.py): un per mapa
+PORTALS = dict(portal_cementiri=1.1, portal_panta=1.06, portal_farga=1.1, portal_vila=1.06, portal_geoda=1.06)
 # Els llocs del camp de L'Eixam (fig_llocs.py): cada un, abans i després de fer-lo servir
 LLOCS = {f'lloc_{n}': e for n, e in dict(altar=.95, altar_buit=.95, gran=1, gran_buit=1, pedra=1, pedra_muda=1, idol=.95, idol_ple=.95).items()}
 # L'últim mapa de L'Eixam (fig_far.py): la lent del mig, l'apagador que cau i la mà que surt de la fosca
 FAR = dict(far_lent=.8, far_lent_viva=.8, far_con=1.05, far_ma=.62)
 # Els minicaps de L'Eixam (fig_gegant.py, fig_cucafera.py, fig_drac.py). El cap i el coll de la Cucafera van a part, perquè mossega lluny
-MINICAPS = {f'{b}{v}': e for b, e in dict(gegant=1, cucafera=1.2, drac=.98).items() for v in ('', '_a', '_ferit', '_ferit_a')} | dict(cucafera_cap=1.2, cucafera_mos=1.2, cucafera_coll=1.2)
+MINICAPS = {f'{b}{v}': e for b, e in dict(gegant=1, cucafera=1.2, drac=.98, talp=1).items() for v in ('', '_a', '_ferit', '_ferit_a')} | dict(cucafera_cap=1.2, cucafera_mos=1.2, cucafera_coll=1.2, talp_clavat=1, talp_ferit_clavat=1)
 # El que surt al camp quan es llança una ulti (fig_ulti.py), i l'anell del botó
 ULTI = dict(diable=.84, diable_b=.84, corb=.8, corb_b=.8, corb_c=.8, u_toc=1.15, u_estel=.9, u_esbarzer1=.95, u_esbarzer2=.95, u_esbarzer3=.95,
             u_ma=1.15, u_gel1=1.1, u_gel2=1.1, u_petjada=1.15, u_medalla=.85, u_anell=.93)
@@ -96,7 +103,7 @@ GRUPS = [
     ('fin', 8, ENEMICS),
     ('fin', 9, CAPS),  # a L'Eixam es veuen gairebé el doble de grossos
     ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
-    ('fin', 6, {**NIT, **PANTA, **FARGA, **VILA, **LLOCS}),
+    ('fin', 6, {**NIT, **PANTA, **FARGA, **VILA, **GEODA, **LLOCS}),
     ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS}),
     ('fin', 5.5, ULTI),
     ('fin', 5, peces('far_terra')),
@@ -121,22 +128,26 @@ FULLS = [
     # El que surt en més d'un mapa de L'Eixam (els llots, els crida la Flor); els rebots també en fan servir la major part
     ('comu', '''armadura fanal gerra foguera cofre_* lloc_* mercader
         garsa garsa_a oliba oliba_a monjo monjo_a llot llot_a bomba bomba_a orbe carta foc? focblau? toll_cera teranyina terra_manta roca roca_panta bota
-        terra_cera terra_fulles terra_palla terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros nit_estelles nit_runes columna runa'''),
+        terra_cera terra_fulles terra_palla terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros terra_toll terra_encenalls terra_claus
+        nit_estelles nit_runes columna runa'''),
     ('ulti', 'diable* corb* u_*'),  # es baixa de fons: la primera ulti no surt fins al primer enemic fort
     ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* campana* nit_* portal_cementiri roca_vetlla
         terra_tardor terra_cercle'''),
     ('panta', 'gripau* cucafera* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
-    ('farga', 'caliu* follet* espinos* drac* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_claus terra_encenalls terra_oli'),
+    ('farga', 'caliu* follet* espinos* drac* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_oli'),
     # Els personatges de la Vila Buida surten a L'Eixam i al calabós dels rebots que hi passa
     ('vilabuida', '''napet* porquet* mandragora* titella* cavaller* troll* espantall* carbassa* vila_* portal_vila terra_confeti terra_llambordes terra_penons
-        terra_toll terra_solcs'''),
+        terra_solcs'''),
+    # I els de la Geoda, a L'Eixam i al calabós de la Baixada
+    ('geoda', '''menairo* espia* reflex* sembrador* diapaso* goja* mirall* talp* vidre_* geoda_* portal_geoda terra_esquerdills terra_llesca terra_vidres
+        terra_via terra_pic'''),
     ('far', 'apagallums* far_*'),
     # Els rebots: primer el que hi ha a tot arreu i després cada calabós
     ('rebots', '''*_bola mur mur_dret cristall bronze drusa altar* font* pes pes_avall esquerda* erico casera fornal taula_te llit punxes* roda reixa lava toll_*
         ull ull_a'''),
-    ('baixada', '''mirall* reflex* diapaso* prisma* porta_cripta porta_panta porta_brasa porta_geoda llum_blau* llum_bolet* llum_brasa* llum_cristall*
-        paret_ninxol paret_cadenes paret_estendard paret_cara paret_bolets paret_forn paret_eines paret_agata paret_drusa terra_claveguera terra_esquerdills
-        terra_llesca dalt_crani dalt_herba dalt_cristalls forat_cripta forat_panta forat_brasa forat_geoda roca_geoda'''),
+    ('baixada', '''prisma* porta_cripta porta_panta porta_brasa porta_geoda llum_blau* llum_bolet* llum_brasa* llum_cristall*
+        paret_ninxol paret_cadenes paret_estendard paret_cara paret_bolets paret_forn paret_eines paret_agata paret_drusa terra_claveguera
+        dalt_crani dalt_herba dalt_cristalls forat_cripta forat_panta forat_brasa forat_geoda roca_geoda'''),
     ('torre', '''corda* cucut* engranatge* sorra* sol sol_* sol2* lluna* pendol* rellotger* porta_torre llum_oli* paret_serres paret_prestatge paret_manometre
         paret_quadre paret_finestra paret_campaneta terra_planol terra_rodetes dalt_oliera dalt_corb forat_taller forat_maquina forat_campanar roca_torre'''),
     ('vila', '''cera* grillo* carceller* barrots* gabia* barana_* porta_hort porta_pont
@@ -175,7 +186,7 @@ def passa(carpeta, nom, K, e):
 
 
 # Terres que es repeteixen (fig_eixam.py): el dibuix sobra M unitats per banda, i allà es fon amb l'altra vora
-CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76), 'camp_farga': (256, 8, 76), 'camp_vila': (256, 8, 56), 'camp_far': (256, 8, 70)}  # costat, marge i qualitat
+CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76), 'camp_farga': (256, 8, 76), 'camp_vila': (256, 8, 56), 'camp_geoda': (256, 8, 42), 'camp_far': (256, 8, 70)}  # costat, marge i qualitat
 
 
 def camp(nom, L, M):
