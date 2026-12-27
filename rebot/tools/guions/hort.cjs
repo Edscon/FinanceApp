@@ -19,7 +19,10 @@ module.exports = async (page, shot) => {
     await shot('250-inici-vila.jpg');
     await page.click('.ala.modes');
     await page.waitForTimeout(500);
-    // La targeta triada és l'última de la llista: s'ha de veure sencera sense haver de baixar
+    // S'obre amb el mode principal a la vista; la Vila, triada, és l'última de la llista i s'hi ha de poder arribar
+    must(await R(() => document.querySelector('.rotlle.mapes').scrollTop === 0 && document.querySelector('.mapa.triat').dataset.id === 'vila'), 'els modes no s’obren per dalt, o la Vila no és la triada');
+    await R(() => { const l = document.querySelector('.rotlle.mapes'); l.scrollTop = l.scrollHeight; });
+    await page.waitForTimeout(300);
     const seen = await R(() => {
       const c = document.querySelector('.mapa.triat').getBoundingClientRect();
       const l = document.querySelector('.rotlle.mapes').getBoundingClientRect();

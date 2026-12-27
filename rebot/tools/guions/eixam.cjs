@@ -303,7 +303,7 @@ module.exports = async (page, shot) => {
     await alsModes();
     const ids = await page.locator('.mapa').evaluateAll((L) => L.map((e) => e.dataset.id));
     must(ids.join() === 'eixam,baixada,torre,vetlla,pou,mina,vila', `els modes: ${ids}`);
-    must((await page.locator('.mapa.principal .parada').count()) === 4 && (await page.locator('.mapa.triat').count()) === 1, 'a la targeta de l’Eixam no hi ha els quatre mapes, o no hi ha un sol mapa de rebots triat');
+    must((await page.locator('.mapa.principal .parada').count()) === 5 && (await page.locator('.mapa.triat').count()) === 1, 'a la targeta de l’Eixam no hi ha els cinc mapes, o no hi ha un sol mapa de rebots triat');
     await alLloc('modes');
     await traduit('modes');
     await shot('436-modes.jpg');
@@ -565,7 +565,7 @@ module.exports = async (page, shot) => {
     await page.click('[data-va="missions"]');
     await page.waitForTimeout(500);
     const P = await page.locator('.proesa').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('cobrada'), !!e.querySelector('.obre'), e.innerText]));
-    must(P.length === 30 && P.filter((p) => p[2]).length === 10, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
+    must(P.length === 31 && P.filter((p) => p[2]).length === 10, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
     const fetes = P.filter((p) => p[1]).map((p) => p[0]);
     must(fetes.join() === (q.get('viatge') ? 'llums,cementiri' : ''), `les fetes: ${fetes}`);
     must(P.findIndex((p) => p[1]) === (fetes.length ? P.length - fetes.length : -1), 'les fetes no van al final');
