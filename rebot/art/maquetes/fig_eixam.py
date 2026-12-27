@@ -104,12 +104,21 @@ PAL_CAMP = dict(
     nit=dict(terra1='#4b524f', terra2='#3e4645', terra3='#2e3639', junt='#0d1316', fang='#333c3b', fred='#4a6a78', molsa='#55633f', molsa2='#414f3b', herba='#75875a', herba2='#566a45', pedra1='#6c7078', pedra2='#545862', pedra3='#3b3f49'),
     farga=dict(terra1='#544c49', terra2='#463f3e', terra3='#322d2f', junt='#120e10', fang='#3a3232', fred='#6a5a58', molsa='#302a2d', molsa2='#272327', herba='#8a7858', herba2='#665a44', pedra1='#66626c', pedra2='#504d58', pedra3='#383640', carbo='#1f1c22'),
     panta=dict(terra1='#505641', terra2='#414736', terra3='#2f352b', junt='#0e130f', fang='#2e3023', fred='#55776a', molsa='#4d5b37', molsa2='#3c4830', herba='#7f8f58', herba2='#586b40', pedra1='#6b7166', pedra2='#535950', pedra3='#3a403a', aigua1='#34594f', aigua2='#213e3f', aigua3='#9fd0bd'),
+    vila=dict(terra1='#5a5052', terra2='#4b4348', terra3='#383238', junt='#141013', fang='#3b3438', fred='#5d5f7c', molsa='#5d5a40', molsa2='#494634', herba='#8b8a56', herba2='#666a42', pedra1='#7d7580', pedra2='#625b68', pedra3='#45404c', llamb=0.10),
 )
 
 def camp(pal='nit', llav=11):
     g = Camp(PAL_CAMP[pal], llav); R = g.rg; g.sol(); aig = 'aigua1' in g.pal; bs = lambda x, y: float(g.bassa(A(x), A(y))[0]) - g.TB if aig else -1.0   # per sobre de zero, hi ha aigua
+    ll = g.pal.get('llamb')
+    if ll is not None:   # a la Vila: llambordes a trencajunt, a clapes, on el carrer encara es conserva
+        nx, ny = 16, 20
+        for j in range(ny):
+            for i in range(nx):
+                x, y = (i + 0.5 * (j % 2) + 0.5) * L / nx + R.uniform(-1.0, 1.0), (j + 0.5) * L / ny + R.uniform(-0.8, 0.8); v = float(g.bassa(A(x), A(y))[0]) + R.uniform(-0.05, 0.05)
+                if v > ll: g.pedra(x, y, R.uniform(6.5, 7.5), 2000 + j * nx + i)
+                elif v > ll - 0.10 and R.random() < 0.4: g.pedra(x + R.uniform(-2, 2), y + R.uniform(-2, 2), R.uniform(4.0, 6.0), 2600 + j * nx + i)
     # Pedres en rengles trencats, com un camí que ja no hi és
-    for i, (x, y) in enumerate(dispers(R, 5 if aig else 7, 62)):
+    for i, (x, y) in enumerate(dispers(R, 5 if aig else 0 if ll is not None else 7, 62)):
         a = R.uniform(0, 6.28)
         for j in range(int(R.integers(2, 5))):
             r = R.uniform(5.0, 10.5); u, v = x + np.cos(a) * j * 17 + R.uniform(-3, 3), y + np.sin(a) * j * 14 + R.uniform(-3, 3)
@@ -123,6 +132,7 @@ def camp(pal='nit', llav=11):
         v = float(g.verd(A(x), A(y))[0]); q = bs(x, y); r1, r2, h1, h2 = R.random(), R.random(), R.uniform(4.6, 7.6), R.uniform(3.2, 5.0)   # l'herba alta és a les vores de la molsa; a dins, curta
         if q > -0.035: continue
         if q > -0.13 and r1 < 0.8: g.mata(x, y, h1 * 1.1, 600 + i); n += 1; continue   # i a la vora de l'aigua, espessa
+        if ll is not None and float(g.bassa(A(x), A(y))[0]) > ll - 0.05 and r2 < 0.75: continue   # entre les llambordes, l'herba just treu el cap
         if 0.03 < v < 0.17 or (v >= 0.17 and r1 < 0.45) or (v > -0.12 and r2 < 0.07): g.mata(x, y, h1 if v < 0.17 else h2, 600 + i); n += 1
     for i, (x, y) in enumerate(dispers(R, 16, 40)):
         a, l = R.uniform(0, 3.14), R.uniform(8, 22)
@@ -165,6 +175,6 @@ def porta():
     for x, y, z in ((-17.6, 12.0, 4.0), (-6.4, 9.0, 11.0), (6.0, 4.6, 12.0), (17.4, 21.6, 4.0), (-8.4, 26.4, 4.0)): g.posa(g.nom('u_'), esfera(A(x, y, z), 0.34), '#d9fff0', w=0, emet=1, res=0.12); g.glow(A(x, y, z), 1.9, '#8dffd0', 0.75)   # cuques de llum
     return g
 
-FA = dict(camp_nit=lambda: camp('nit', 11), camp_panta=lambda: camp('panta', 23), camp_farga=lambda: camp('farga', 37))
+FA = dict(camp_nit=lambda: camp('nit', 11), camp_panta=lambda: camp('panta', 23), camp_farga=lambda: camp('farga', 37), camp_vila=lambda: camp('vila', 53))
 def fes(v): return FA[v]()
-NOMS = {'camp_nit': 'camp_nit', 'camp_panta': 'camp_panta', 'camp_farga': 'camp_farga'}
+NOMS = {'camp_nit': 'camp_nit', 'camp_panta': 'camp_panta', 'camp_farga': 'camp_farga', 'camp_vila': 'camp_vila'}

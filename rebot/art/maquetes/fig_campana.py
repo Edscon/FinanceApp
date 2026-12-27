@@ -14,7 +14,9 @@ def fes(v=0):
     # esquerda: surt de la vora, s'obre a l'alçada de l'ull i s'acaba prima
     fr = rot((0, 1, 0), -13)
     z = [(-0.35, -1.0), (0.85, -1.0), (1.1, 0.9), (0.55, 2.1), (1.35, 3.0), (2.15, 4.5), (1.25, 5.3), (0.95, 6.4), (1.5, 7.6), (0.95, 8.7), (1.3, 10.6), (0.45, 8.8), (0.6, 7.5), (-0.15, 6.5), (-0.3, 5.7), (-1.75, 5.2), (-1.15, 3.9), (-0.45, 3.0), (-0.9, 1.9)]
+    if v: z = [(x * 2.0 + 0.25, y * 1.16) for x, y in z]   # ferit (fig_ferits.py): l'esquerda s'ha obert, i a la vora n'hi falta un tros
     tall = placa(z, 9, O + T @ fr @ A(0, 0, 9.5), T @ fr, r=0.02); osca = U(*[esfera(O + T @ A(8.8 * np.sin(q), 0.0, 8.8 * np.cos(q)), r) for q, r in ((-1.15, 0.62), (0.62, 0.5), (0.75, 0.36))])
+    if v: F2 = T @ rot((0, 1, 0), 52); osca = U(osca, placa([(-3.6, -2), (3.4, -2), (2.9, 0.8), (1.9, 1.9), (2.3, 3.4), (0.7, 2.6), (0.1, 4.4), (-0.9, 2.5), (-2.3, 2.9), (-2.4, 1.0)], 7, O + F2 @ A(0, 0, 9.5), F2, r=0.02))
     camp = rugos(treu(camp, tall, osca), 0.1, 2.4, 5)
     pat = taques('#52766d', '#87764f', 2.6, 0.24, 8, 0.05, (0.8, 2.2, 0.8), lambda V, N: 0.42 * np.exp(-((((V - O) @ T)[:, 1] - 0.2) / 0.75) ** 2))
     g.posa('campana', camp, BR, res=0.12, rev='#1c1a22', w=1.2, brill=0.12, pell=pat)

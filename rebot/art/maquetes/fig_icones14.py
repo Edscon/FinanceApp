@@ -41,6 +41,14 @@ def fes(v):
         peca('en', P, 3.6, q(1.4, 0, 0), T, '#6b7080', '#3d404c', bis=0.5, w=1.8, r=0.4, brill=0.55, s=5); g.raya([q(-6.6, 2.4, 3.7), q(10.6, 2.6, 3.7)], 0.5, marge=0.9)
         g.posa('ba', caixa(q(1.2, 5.7, 0.8), (9.6, 1.6, 1.9), 0.4, gir(-4)), '#ff8a2a', w=1.5, res=0.13, emet=0.95, pell=lambda V, N: (lambda u: hexa('#fff0b0') + (hexa('#f0561e') - hexa('#fff0b0')) * st(0.5, 8.6, np.abs(u))[:, None])(((V - q(1.2, 5.7, 0.8)) @ T)[:, 0])); g.glow(q(1.2, 6.4, 3), 12, '#ff8a3a', 0.55)
         for x, y, r in ((-6.4, 10.6, 0.8), (0.6, 12.4, 1.0), (7.0, 10.2, 0.75), (-11.0, 7.6, 0.6), (12.0, 8.0, 0.6)): g.posa(g_n(), ovoide(q(x, y, 1.5), A(r, r * 1.35, r * 0.6), T), '#ffd98a', w=0.5, emet=1, res=0.1, ombra=0)
+    elif v == 'vila':         # un nap buidat, encès, com els que hi ha a cada finestra
+        c = q(0, -1.6); P = corba([(0.8, -11.0), (3.6, -9.8), (8.4, -7.0), (11.2, -2.0), (11.4, 2.4), (9.6, 6.4), (6.2, 8.8), (3.0, 9.6)], pas=6); ple = torn(np.vstack([[0, -11.1], P, [0, 9.4]]), c, T, ang=lambda a, r, y: 1 + 0.025 * np.sin(3 * a + 1) + 0.014 * np.sin(8 * a)); F = lambda a: T @ rot((0, 1, 0), a)
+        ull = np.array([(-2.6, -1.9), (0.8, -2.2), (3.0, -0.4), (3.3, 2.6), (0.6, 1.4), (-2.2, 0.8)]); bo = np.array([(-6.2, 1.6), (-4.8, -0.4), (-3.8, 0.8), (-2.6, -1.8), (-1.3, -0.3), (0.0, -2.2), (1.4, -0.4), (2.8, -1.6), (4.0, 0.6), (6.2, 1.8), (3.8, 1.9), (2.2, 0.9), (0.7, 1.9), (-0.9, 0.9), (-2.6, 1.9), (-4.4, 1.6)])
+        fo = treu(ple, ple.infla(-1.5), placa(ull, 9, c + F(18) @ A(0.6, 1.4, 9), F(18), r=0.05), placa(ull * A(-1, 1), 9, c + F(-18) @ A(-0.6, 1.4, 9), F(-18), r=0.05), placa(bo, 9, c + T @ A(0, -4.6, 9), T, r=0.05))
+        def pn(V, N): y = (V - c) @ T[:, 1]; k = st(-0.2, -0.4, ple(V.astype(f4)))[:, None]; C = hexa('#dccbb2') + (hexa('#8a4668') - hexa('#dccbb2')) * st(1.2, 4.4, y + 1.2 * soroll3(V * 0.4, 3))[:, None]; return C * (1 - k) + np.array([1.0, 0.70, 0.30]) * k
+        g.posa('na', fo, '#dccbb2', w=1.7, res=0.15, rev='#d96a1c', pell=pn, brill=0.2); g.posa('fo', ple.infla(-1.6), '#ffb03c', w=0, emet=1, res=0.3, pell=lambda V, N: hexa('#fff0b0') + (hexa('#f0601e') - hexa('#fff0b0')) * st(2.0, 9.0, np.linalg.norm(V - (c + T @ A(0, -2.0, 7)), axis=1))[:, None])
+        for i, (x, y, z, w_, cc) in enumerate(((-7.6, 14.2, -1.0, 2.6, '#51652f'), (7.4, 14.0, -1.0, 2.6, '#51652f'), (-3.0, 16.4, 0.6, 2.6, '#6f8542'), (3.8, 16.0, 1.0, 2.4, '#83964a'))): fulla(g, 'fl%d' % i, [q(x * 0.12, 7.4, z), q(x * 0.3, 11.0, z + 0.6), q(x * 0.7, y - 1.0, z + 0.8), q(x * 1.15, y - 2.4, z + 0.6)], w_, cc, T @ A(0.9, 0.4 * np.sign(x), 0), rev='#3f4d24', w=1.1, nervi=0.4)
+        g.glow(q(0, -3.0, 8), 12, '#ff9a3a', 0.4)
     elif v == 'far':          # un far apagat: a dalt no hi ha llum, i això és el que espanta
         o = q(0, -12.0); f = lambda x, y, z=0.0: o + T @ A(x, y, z)
         g.posa('to', cares(rugos(torn([(0, 0), (6.4, 0), (5.6, 3.0), (4.2, 14.4), (0, 14.4)], o, T), 0.08, 1.6, 4), 2.6, 0.12, 5), '#8f8a96', w=1.7, res=0.14, pell=lambda V, N: (lambda a, m: a + (hexa('#6a2a34') - a) * m)(pedra('#a39daa', '#6a6574', s=5)(V, N), (st(4.4, 4.7, (y := ((V - o) @ T)[:, 1])) * st(8.6, 8.3, y) + st(11.6, 11.9, y))[:, None] * 0.85))
@@ -55,7 +63,7 @@ _K = [0]
 def g_n(): _K[0] += 1; return 'x%d' % _K[0]
 
 
-NOMS = {'ic_portal': 'portal', 'ic_mp_cementiri': 'cementiri', 'ic_mp_panta': 'panta', 'ic_mp_farga': 'farga', 'ic_mp_far': 'far'}
+NOMS = {'ic_portal': 'portal', 'ic_mp_cementiri': 'cementiri', 'ic_mp_panta': 'panta', 'ic_mp_farga': 'farga', 'ic_mp_far': 'far', 'ic_mp_vila': 'vila'}
 if __name__ == '__main__':
     import sys
     D = {m: k for k, m in NOMS.items()}

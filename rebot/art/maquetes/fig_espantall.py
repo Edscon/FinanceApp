@@ -3,8 +3,8 @@ from peces import *
 from mira import Figura, hexa, st
 
 def fes(v=0):
-    """v: 0, dret; 1, li ha saltat el cap; 2, encès; 3, encès i sense cap."""
-    cau, foc = v & 1, v >> 1; g = Figura(gir=-24, cap=7); NAP, NAP2, ROBA, PALLA, FUS, CUIR, FE = '#cbb8a1', '#84465c', '#525c68', '#bd964e', '#6e513c', '#8a6647', '#6f6663'; R = np.random.default_rng(8)
+    """v: 0, dret; 1, li ha saltat el cap; 2, encès; 3, encès i sense cap; 4, un ninot com ell però apagat, sense corb: a dins no hi ha ningú."""
+    buit = v == 4; v = 0 if buit else v; cau, foc = v & 1, v >> 1; g = Figura(gir=-24, cap=7); NAP, NAP2, ROBA, PALLA, FUS, CUIR, FE = '#cbb8a1', '#84465c', '#525c68', '#bd964e', '#6e513c', '#8a6647', '#6f6663'; R = np.random.default_rng(8)
     if foc: ROBA, PALLA, FUS = '#40424c', '#a8702e', '#4a372c'
     CA = ('#ff8a2a', '#ffc65a', '#fff2c0'); fl = lambda nom, p, h_, w_=0.8, inc=0.12: flama3(g, nom, np.asarray(p, float), h_, CA, w_, inc)
     def cremat(col, y0, y1):   # la vora de baix, socarrimada i amb brases
@@ -37,8 +37,8 @@ def fes(v=0):
     if cau: ull = np.array([(1.25 * np.sin(a) + 0.6, 1.2 * np.cos(a) + 0.2) for a in np.linspace(0, 2 * np.pi, 15)[:-1]][::-1]); boca = [(1.9 * np.sin(a) * (1 + 0.18 * np.cos(a * 4)), 1.15 * np.cos(a) * (1 + 0.2 * np.sin(a * 5)) - 0.4) for a in np.linspace(0, 2 * np.pi, 21)[:-1]][::-1]   # la cara que fa quan cau
     F = lambda x: T @ rot((0, 1, 0), x); fora = treu(ple, ple.infla(-0.95), placa(ull * 1.12, 6, c + F(17) @ A(0.55, 0.55, 5), F(17), r=0.02), placa(ull * A(-1.12, 1.12), 6, c + F(-17) @ A(-0.55, 0.55, 5), F(-17), r=0.02), placa(np.array(boca) * A(0.92, 1.25), 5, q(0, -1.9, 5), T, r=0.02))
     def pell(V, N):
-        L = (V - c) @ T; d = ple(V.astype(f4)); n = soroll3(V * 0.8, 3) * 0.5 + soroll3(V * A(2.2, 0.5, 2.2), 5) * 0.35; t = st(-0.2, 0.2, (L[:, 1] - 1.0) * 0.42 + n * 0.8)[:, None]; C = hexa(NAP) * (1 - t) + hexa(NAP2) * t; k = st(-0.10, -0.2, d)[:, None]; return C * (1 - k) + np.array([0.98, 0.68, 0.30]) * k
-    g.posa('nap', fora, NAP, w=1.15, res=0.12, rev='#d96a1c', pell=pell, brill=0.12); g.posa('foc', ple.infla(-1.0), '#ffb03c', w=0, emet=1, res=0.2, pell=lambda V, N: (lambda t: np.array([1.0, 0.80, 0.36]) * (1 - t) + np.array([0.93, 0.36, 0.10]) * t)(st(0.8, 4.6, np.linalg.norm((V - q(0, -0.9, 3.6)) * A(1, 1.2, 1), axis=1))[:, None]))
+        L = (V - c) @ T; d = ple(V.astype(f4)); n = soroll3(V * 0.8, 3) * 0.5 + soroll3(V * A(2.2, 0.5, 2.2), 5) * 0.35; t = st(-0.2, 0.2, (L[:, 1] - 1.0) * 0.42 + n * 0.8)[:, None]; C = hexa(NAP) * (1 - t) + hexa(NAP2) * t; k = st(-0.10, -0.2, d)[:, None]; return C * (1 - k) + (hexa('#2a1a1e') if buit else np.array([0.98, 0.68, 0.30])) * k
+    g.posa('nap', fora, NAP, w=1.15, res=0.12, rev='#1d1218' if buit else '#d96a1c', pell=pell, brill=0.12); g.posa('foc', ple.infla(-1.0), '#120b10' if buit else '#ffb03c', w=0, emet=0.6 if buit else 1, res=0.2, pell=(lambda V, N: np.tile(hexa('#120b10'), (len(V), 1))) if buit else lambda V, N: (lambda t: np.array([1.0, 0.80, 0.36]) * (1 - t) + np.array([0.93, 0.36, 0.10]) * t)(st(0.8, 4.6, np.linalg.norm((V - q(0, -0.9, 3.6)) * A(1, 1.2, 1), axis=1))[:, None]))
     g.posa('cua', tubm(corba([q(0, -4.5, 0.6), q(0.1, -5.7, 1.7), q(0.7, -7.2, 2.1), q(0.3, -8.6, 2.9), q(0.9, -9.8, 3.2)], pas=9), np.interp(np.linspace(0, 1, 37), [0, 0.25, 0.7, 1], [1.35, 0.75, 0.32, 0.06]), 10), NAP, w=0.8)
     for y, a0, a1 in ((3.2, 40, 75), (2.4, -80, -52), (-3.0, 38, 62), (-3.4, -60, -34)): r_ = float(np.interp(y, perf[:, 1], perf[:, 0])) * 1.02; g.raya([q(r_ * np.sin(np.radians(a)), y, r_ * np.cos(np.radians(a))) for a in np.linspace(a0, a1, 8)], 0.26, marge=0.6)
     # fulles seques: el pentinat
@@ -55,6 +55,7 @@ def fes(v=0):
     for i, P in enumerate(([w3(0, 0.3), w3(0, 3.0), w3(0.0, 7.6, 0.8)], [w3(0, 0.8), w3(-1.6, 1.2), w3(-2.5, 2.6), w3(-2.5, 7.3, 0.8)], [w3(0, 0.8), w3(1.6, 1.2), w3(2.5, 2.6), w3(2.5, 7.0, 0.8)])): P = corba(P, pas=9); g.posa('pua%d' % i, tubm(P, np.interp(np.linspace(0, 1, len(P)), [0, 0.7, 1], [0.46, 0.4, 0.06]), 9), FE, w=0.8, brill=0.3, grup='pues', pell=taques('#6f6663', '#8a5540', 1.4, 0.2, 5, 0.06) if not foc else (lambda V, N: (lambda t: hexa('#6f6663') * (1 - t) + (np.array([1.0, 0.40, 0.10]) * (1 - t) + np.array([1.0, 0.86, 0.46]) * t) * t)(st(1.0, 6.4, (V - f1) @ d)[:, None])), **(dict(emet=0.7) if foc else {}))
     if foc: g.glow(w3(0, 5.6, 0.6), 5.0, '#ff7a1c', 0.5); g.fanal(w3(0, 4.6, 2.4), '#ff7a24', 0.8, 5.0)
     m = f0 + d * 16.0; sh, co = A(-3.4, 16.9, 0.4), A(-7.0, 13.2, 1.4); c1 = puny(g, 'ma1', m, d, m - A(-7.4, 12.2, 0.6), CUIR, 0.5, 1.12, ma=1, w=0.8); g.posa('man1', tub([sh, co, c1 + (co - c1) * 0.4], [2.0, 1.75, 1.7], k=0.7), ROBA, w=0.95); palla('pc', c1 + (co - c1) * 0.2, (c1 - co), 8, 2.0, 0.7)
+    if buit: return g
     # --- el corb, al braç com si fos una branca
     p = A(8.8, 19.0, -0.3) if not cau else A(-0.9, 20.2, 0.4); NE = '#2b2833'; Bc = rot((0, 1, 0), -52 if not cau else 34); k_ = lambda *v: p + Bc @ A(*v)
     g.posa('ccos', U(ovoide(k_(0, 3.0, 0.1), (1.75, 2.3, 1.9), Bc @ rot((1, 0, 0), 24)), ovoide(k_(0, 5.3, 1.1), (1.4, 1.35, 1.45), Bc), k=1.1), NE, w=0.9, res=0.12); g.posa('cbec', U(con(k_(0, 5.35, 2.0), k_(0, 4.85, 4.7), 0.66, 0.12), k=0.1), '#4a4346', w=0.75, res=0.08, brill=0.3); g.raya([k_(0.45, 5.15, 2.4), k_(0.2, 4.95, 3.8)], 0.22, marge=0.5)
@@ -63,5 +64,7 @@ def fes(v=0):
     g.fanal(q(0, -0.8, 6.6), '#ff8a2c', 0.75, 5.0); g.glow(q(0, 0.0, 5), 8.5, '#ff7a1c', 0.42 + 0.14 * foc); g.glow(q(0, -0.6, 5), 4.0, '#ffb45a', 0.3)
     return g
 
-NOMS = {'espantall': 0, 'espantall_caigut': 1, 'espantall2': 2, 'espantall2_caigut': 3}
-if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]
+NOMS = {'espantall': 0, 'espantall_caigut': 1, 'espantall2': 2, 'espantall2_caigut': 3, 'espantall_fals': 4}
+if __name__ == '__main__':
+    import sys
+    [fes(NOMS[k]).fes(k) for k in sys.argv[1:] or NOMS]

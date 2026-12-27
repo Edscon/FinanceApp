@@ -3,7 +3,7 @@
 from peces import *
 from mira import hexa, st
 from postures import quines, treuN
-import fig_banyut, fig_gripau, fig_espinos
+import fig_banyut, fig_gripau, fig_espinos, fig_campana
 
 SANG, SANG2 = '#a32a35', '#4d1019'
 
@@ -86,8 +86,20 @@ def espinos(v=0):
     return g
 
 
-FA = {'banyut': banyut, 'gripau': gripau, 'espinos': espinos, 'espinos_fora': lambda: espinos(1)}
+def cavaller():
+    # La campana se li ha obert de dalt a baix i a dins ja no hi ha foscor, hi ha brasa; ha perdut una espatllera i porta dues fletxes
+    g = fig_campana.fes(1); FE = '#77706e'; treuN(g, '=esp10 =esp11 =esp12'); T = rot((1, 0, 0), 13) @ rot((0, 0, 1), -5); O = A(0.1, 16.2, 1.2); fr = T @ rot((0, 1, 0), -13); q = lambda *p: O + fr @ A(*p)
+    g.fanal(q(0.4, 3.6, 7.4), '#ff6a1c', 1.0, 4.0); g.glow(q(0.4, 4.4, 5.0), 7.5, '#ff4a14', 0.5)
+    g.posa('mus', ovoide((6.1, 14.4, 0.4), (2.3, 2.4, 2.5)), '#5a4438', w=0.85, res=0.14); g.posa('tir', tubm(corba([(4.4, 16.4, 2.0), (6.6, 15.6, 2.9), (8.0, 13.4, 2.4), (8.7, 11.6, 1.8)], pas=6), 0.5, 7), '#4a3329', w=0.6)   # la corretja que aguantava l'espatllera
+    g.posa('pla', cares(closca(treu(ovoide((8.6, 1.0, 9.4), (2.9, 1.9, 2.6), rot((0, 0, 1), 12)), pla((0, 0.2, 0), (0, 1, 0))), 0.35), 1.0, 0.1), FE, w=0.85, brill=0.2, rev='#2a2830', res=0.14)
+    for i, (p, d, l) in enumerate((((7.0, 14.6, 1.6), (0.55, 0.75, 0.62), 7.2), ((-4.6, 24.0, 3.4), (-0.72, 0.62, 0.35), 6.4))):
+        a, d = A(*p), A(*d); d /= np.linalg.norm(d); g.posa('fle%d' % i, con(a - d, a + d * l, 0.36, 0.36), '#8a6a48', w=0.75, res=0.1); B = base(d.copy(), (0.1, 0.1, 1))
+        for j, x in enumerate((-0.75, 0.75)): g.posa('flep%d%d' % (i, j), placa([(0, 0), (x * 1.5, 0.7), (x * 1.5, 3.1), (0, 2.6)], 0.16, a + d * (l - 2.8), B, r=0.03), '#b3413c' if j else '#cfc4b0', w=0.65, res=0.09)
+    return g
+
+
+FA = {'banyut': banyut, 'gripau': gripau, 'espinos': espinos, 'espinos_fora': lambda: espinos(1), 'cavaller': cavaller}
 def fes(v): return FA[v]()
 
-NOMS = {'banyut_ferit': 'banyut', 'gripau_ferit': 'gripau', 'espinos_ferit': 'espinos', 'espinos_ferit_fora': 'espinos_fora'}
+NOMS = {'banyut_ferit': 'banyut', 'gripau_ferit': 'gripau', 'espinos_ferit': 'espinos', 'espinos_ferit_fora': 'espinos_fora', 'cavaller_ferit': 'cavaller'}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]
