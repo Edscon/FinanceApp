@@ -8,7 +8,7 @@ import { noise1 } from './ink.js';
 import { imatge } from './imatges.js';
 import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
-import { FOES, NITS, FAR } from './eixam-dades.js';
+import { NITS, FAR, ENTRADA, FOES } from './eixam-dades.js';
 import { grao } from './eixam-far.js';
 import { lluir, cosa, retol, flama, mon, avis, banda } from './eixam-dibuix.js';
 import * as A from './audio.js';
@@ -19,6 +19,7 @@ const TAU = Math.PI * 2;
 const RND = Math.random;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const suau = (k) => k * k * (3 - 2 * k);
+const CAU = 0.26; // el que triga l'Apagallums a caure, quan entra
 const FOC = '#ffb35a';
 const FRED = '#a9c4ff'; // el color del que fa l'Apagallums amb els fanals
 const NIT = 'rgb(56,68,122)'; // el que queda del color de la pedra on no arriba cap claror
@@ -27,8 +28,9 @@ const ALBA = [255, 206, 160]; // i quan el far torna a cremar
 const MAR = { mida: 150, lluny: 0.45, corre: 2.4 }; // el mar és molt avall: es mou menys que la torre
 
 // llums: com d'encès es veu cada fanal (0..1). clar: com de daurat es veu l'Apagallums. alba: el far que torna a cremar. fosca: quan ho apagarà tot.
-// mans i cons: els que acaben de sortir o de caure, que encara es veuen un moment. mira: cap on mira la càmera per l'Apagallums, [x, y, quant]
-export const nou = () => ({ far: { llums: {}, clar: 1, alba: 0, fosca: 0, mantell: 0, mans: [], cons: [], vist: {}, mira: [0, 0, 0] } });
+// mans i cons: els que acaben de sortir o de caure, que encara es veuen un moment. mira: cap on mira la càmera per l'Apagallums, [x, y, quant].
+// vent: quan és a punt d'arribar, com d'ajupides tenen les flames els fanals
+export const nou = () => ({ far: { llums: {}, clar: 1, alba: 0, fosca: 0, mantell: 0, mans: [], cons: [], vist: {}, mira: [0, 0, 0], vent: 0 } });
 
 // La càmera no va tan enganxada a l'heroi com als altres mapes: es queda cap al mig de la torre i s'inclina cap a l'Apagallums, que convé
 // veure'l sencer. L'heroi, però, no surt mai de la pantalla.
@@ -152,6 +154,24 @@ export function fanals(E) {
   const { ctx } = E.v;
   const { s, time } = E;
   ctx.lineCap = 'round';
+  const b = s.boss;
+  if (b && b.st === 'entra' && b.wait > ENTRADA.apagallums.cop) {
+    // L'ombra del que ha de caure: rodona com la boca d'un apagador, i cada cop més grossa
+    const { T, cop } = ENTRADA.apagallums;
+    const k = clamp((T - b.wait) / (T - cop), 0, 1);
+    for (const [m, a] of [[1.35, 0.2], [1.12, 0.28], [0.9, 0.42]]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const an = (i / 26) * TAU;
+        const r = (14 + 34 * suau(k)) * m * (1 + 0.08 * noise1((i % 26) * 0.7 + time * 1.2 * !ACC.calm, 6));
+        ctx.lineTo(b.x + Math.cos(an) * r, b.y + Math.sin(an) * r * 0.72);
+      }
+      ctx.closePath();
+      ctx.fillStyle = `rgba(5,5,14,${a * Math.min(1, k * 3)})`;
+      ctx.fill();
+    }
+    PZ.anell(ctx, b.x, b.y, 52 - 6 * k, 0.12, FRED, 1.5, -time * 0.5, false, 0.3 + 0.5 * k);
+  }
   for (const l of s.lamps) {
     const v = E.far.llums[l.id] || 0;
     if (l.lit) {
@@ -303,11 +323,20 @@ export function cap(E, e) {
   let sy = 1;
   let alpha = 1;
   if (e.st === 'entra') {
-    // Baixa de la nit, com una capa que cau
-    const k = clamp(1 - e.wait / 1.7, 0, 1);
-    y -= (1 - k) ** 2 * 130;
-    alpha = Math.min(1, k * 2.4);
-    sx = 1 + 0.12 * (1 - k);
+    // Cau de la nit com un apagador damunt d'una espelma, i s'aixeca a poc a poc
+    const f = e.wait - ENTRADA.apagallums.cop;
+    if (f > CAU) return;
+    if (f > 0) {
+      const k = f / CAU;
+      y -= k * k * 330;
+      sx = 1 - 0.14 * k;
+      sy = 1 + 0.22 * k;
+    } else {
+      const q = -f;
+      const b = ACC.calm ? 0 : Math.exp(-5.2 * q) * Math.cos(15 * q);
+      sx = 1 + 0.3 * b;
+      sy = 1 - 0.34 * b;
+    }
   } else if (e.st === 'canvi') {
     const k = clamp(1 - e.wait / FAR.canvi, 0, 1);
     const p = Math.sin(k * Math.PI);
@@ -545,12 +574,13 @@ export function marcador(E, y1) {
   if (s.phase === 'alba' || s.phase === 'fi') return y1;
   const W = cv.width;
   let y2 = y1 - 2 * u;
-  if (b) {
+  const ple = !b ? 0 : b.st === 'entra' ? clamp((ENTRADA.apagallums.cop - b.wait) / 0.55, 0, 1) : 1; // com les dels altres caps: s'omple quan ja ha caigut
+  if (ple) {
     retol(ctx, tr(FOES[b.type].name), W / 2, y1 - 2 * u, 16 * u, PAL.bone);
     const bw = 150 * u;
     const x = Math.round(W / 2 - bw / 2);
     const y = Math.round(y1 + 12 * u);
-    const k = clamp(b.hp / b.maxHp, 0, 1);
+    const k = clamp(b.hp / b.maxHp, 0, ple);
     const clar = b.clar && b.st !== 'canvi';
     ctx.fillStyle = INK;
     ctx.fillRect(x - 1.5 * u, y - 1.5 * u, bw + 3 * u, 10 * u);
@@ -558,7 +588,7 @@ export function marcador(E, y1) {
     ctx.fillStyle = clar ? '#33201f' : tapat ? '#12111c' : '#1c2136';
     ctx.fillRect(x, y, bw, 7 * u);
     ctx.fillStyle = clar ? '#ffd9a0' : '#9db0d8';
-    ctx.fillRect(x, y, bw * clamp(E.capHp, 0, 1), 7 * u);
+    ctx.fillRect(x, y, bw * clamp(E.capHp, 0, ple), 7 * u);
     ctx.fillStyle = clar ? PAL.ember : tapat ? '#3a3f66' : '#5a6ea6';
     ctx.fillRect(x, y, bw * k, 7 * u);
     ctx.fillStyle = 'rgba(255,255,255,0.2)';
@@ -640,16 +670,28 @@ export function avanca(E, dt) {
     }
     M[2] = clamp(M[2] + (b ? dt / 0.7 : -dt / 0.9), 0, 1);
   }
+  {
+    // Abans que caigui, ve un cop de vent: els fanals s'ajupen i tot es queda fosc
+    const b = s.boss;
+    const ve = b && b.st === 'entra' && b.wait > ENTRADA.apagallums.cop;
+    F.vent += ((ve ? 1 : 0) - F.vent) * Math.min(1, dt * (ve ? 2.2 : 9));
+    if (ve && !ACC.calm && fx.parts.length < 150 && RND() < dt * 40) {
+      const a = RND() * TAU;
+      const r = 40 + RND() * 90;
+      FX.dust(fx, b.x + Math.cos(a) * r, b.y + Math.sin(a) * r * 0.7, 1, '#2c3260', 40);
+    }
+  }
   for (const l of s.lamps) {
     const v = F.llums[l.id] ?? (l.lit ? 1 : 0);
-    F.llums[l.id] = l.lit ? Math.min(1, v + dt / 0.35) : Math.max(0, v - dt / 0.28);
+    const cim = l.lit ? 1 - 0.74 * F.vent * (ACC.calm ? 1 : 0.86 + 0.14 * noise1(E.time * 5, l.id)) : 0;
+    F.llums[l.id] = v < cim ? Math.min(cim, v + dt / 0.35) : Math.max(cim, v - dt / 0.28);
     // L'oli que fumeja, un cop apagat
     if (!l.lit && s.t - l.t < 2.2 && fx.parts.length < 160 && RND() < dt * 9) FX.dust(fx, l.x + (RND() - 0.5) * 4, l.y - 50, 1, '#6b7288', 16);
   }
   const e = s.boss;
   F.mantell += ((e && !e.dead && e.mantell ? 1 : 0) - F.mantell) * Math.min(1, dt * (e && e.mantell ? 3 : 14));
   F.clar += ((e && e.clar && e.st !== 'canvi' ? 1 : 0) - F.clar) * Math.min(1, dt * 9);
-  F.fosca += ((e && e.st === 'avis' && e.next === 'totfosc' ? 1 : 0) - F.fosca) * Math.min(1, dt * 2.2);
+  F.fosca += (Math.max(F.vent, e && e.st === 'avis' && e.next === 'totfosc' ? 1 : 0) - F.fosca) * Math.min(1, dt * 2.2);
   F.alba = s.phase === 'alba' ? clamp(1 - s.far.fi / FAR.alba, 0, 1) : s.phase === 'fi' ? 1 : 0;
   for (const L of [F.mans, F.cons]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
   if (e && !e.dead && e.st !== 'entra' && !ACC.calm && fx.parts.length < 150 && RND() < dt * 11) FX.dust(fx, e.x + (RND() - 0.5) * 34, e.y - 2, 1, F.clar > 0.5 ? '#5a4632' : '#232a52', 14);
@@ -695,8 +737,7 @@ export function senyal(E, ev, { avisa, anell }) {
   const num = (text, color, mida = 11, alt = 74) => FX.num(fx, ev.x, ev.y - alt, T(text), color, mida);
   switch (ev.t) {
     case 'cap':
-      avisa({ text: FOES[ev.type].name, sub: 'Només rep tot el mal a la claror dels fanals', color: '#c3d4ff', dur: 3, y: BAIX });
-      A.play('apagallums');
+      A.play('xiu');
       A.music(NITS[s.nit].musica, true);
       A.buzz([40, 80, 60]);
       return true;

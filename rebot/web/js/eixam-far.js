@@ -8,7 +8,7 @@
 // que hi ha uns quants fanals encesos alhora, i llavors la fosca es trenca i es queda estabornit. A l'última, el que l'acaba és la llum: el quart fanal és
 // el cop de gràcia. Res no travessa la plataforma de cop: tot es veu venir.
 // El que passa surt a s.events; com es veu és a eixam-far-dibuix.js.
-import { FOES, NITS, FAR } from './eixam-dades.js';
+import { FOES, NITS, FAR, ENTRADA } from './eixam-dades.js';
 import { guanya } from './eixam-indrets.js';
 
 const TAU = Math.PI * 2;
@@ -121,7 +121,7 @@ export function far({ hurt, spawn, pick }) {
     const l = [...s.lamps].sort((a, b) => hyp(b.x - h.x, b.y - h.y) - hyp(a.x - h.x, a.y - h.y))[0];
     const k = 1 - 30 / FAR.lluny;
     const e = spawn(s, NITS[s.nit].cap, l.x * k, l.y * k, { force: true, hpk });
-    Object.assign(e, { st: 'entra', wait: 1.7, n: 0, fase: 1, clar: true, face: h.x < l.x * k ? -1 : 1 });
+    Object.assign(e, { st: 'entra', wait: ENTRADA.apagallums.T, left: 1, n: 0, fase: 1, clar: true, face: h.x < l.x * k ? -1 : 1 });
     s.boss = e;
     ev(s, 'cap', { id: e.id, x: e.x, y: e.y, type: e.type });
   }
@@ -254,6 +254,10 @@ export function far({ hurt, spawn, pick }) {
     e.vx = e.vy = e.kx = e.ky = 0;
     e.wait -= dt;
     if (e.st === 'entra') {
+      if (e.left > 0 && e.wait <= ENTRADA.apagallums.cop) {
+        e.left = 0;
+        ev(s, 'imposa', { id: e.id, x: e.x, y: e.y, type: e.type });
+      }
       if (e.wait <= 0) Object.assign(e, { st: null, wait: 0.1 });
       return;
     }

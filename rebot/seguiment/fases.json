@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "27 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.065",
+ "versio": "0.066",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2824,28 +2824,103 @@
   {
    "nom": "Caps finals que imposen",
    "versio": "0.066",
-   "estat": "en_curs",
-   "resum": "Que cada cap final sigui el moment més fort del mapa.",
+   "estat": "fet",
+   "resum": "Cada cap final entra a la seva manera, canvia davant teu a mitja vida i, llavors, fa un atac que abans no feia.",
    "fet": [
-    "Repassat com entra i com canvia ara cada cap final, i decidit què hi falta."
+    "Sis entrades: la Campana trenca el terra, la Flor brota, el Forjador arriba a passes, l’Espantall es fa de corbs, la Mirallera surt d’un mirall i l’Apagallums cau del cel.",
+    "A mitja vida es veu com canvien: la Campana s’esquerda, la Flor s’obre, el Forjador es posa roent, l’Espantall s’encén i la Mirallera s’esquerda.",
+    "Mentre entren o canvien no et poden fer mal, i cap altre rètol els tapa.",
+    "La Campana fa rodar un crani lligat a una cadena.",
+    "La Flor llança una corona de pètals que se’n va i torna.",
+    "El Forjador aboca rius de ferro: primer es veu a terra per on passaran, i després es refreden.",
+    "L’Espantall gira com una baldufa de foc, en espiral.",
+    "Tots quatre avisen a terra, cap no és un raig, i un error és un sol cop.",
+    "La dificultat no ha canviat. A Infern, amb totes les millores, el jugador automàtic passa cada mapa entre 86 i 97 de cada 100 vegades, com abans.",
+    "Proves passades: 408 proves de regles, 388 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Una entrada pròpia per a cada un.",
-    "Que el canvi de fase es vegi: la campana s’esquerda, la flor s’obre, el forjador s’encén.",
-    "Atacs nous a la segona meitat, sempre avisats i sense cap raig."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/460-eixam-entrada-cementiri.jpg",
+     "peu": "La Campana surt de sota terra."
+    },
+    {
+     "fitxer": "shots/461-eixam-entrada-panta.jpg",
+     "peu": "La Flor brota i s’obre."
+    },
+    {
+     "fitxer": "shots/465-eixam-entrada-far.jpg",
+     "peu": "L’Apagallums cau al mig del far."
+    },
+    {
+     "fitxer": "shots/468-eixam-canvi-farga.jpg",
+     "peu": "A mitja vida, el Forjador es posa roent."
+    },
+    {
+     "fitxer": "shots/469-eixam-canvi-vila.jpg",
+     "peu": "L’Espantall s’encén."
+    },
+    {
+     "fitxer": "shots/471-eixam-atac-cementiri.jpg",
+     "peu": "El crani de la Campana, i el camí que farà."
+    },
+    {
+     "fitxer": "shots/472-eixam-atac-panta.jpg",
+     "peu": "La corona de pètals de la Flor."
+    },
+    {
+     "fitxer": "shots/473-eixam-atac-farga.jpg",
+     "peu": "Els rius de ferro del Forjador."
+    },
+    {
+     "fitxer": "shots/474-eixam-atac-vila.jpg",
+     "peu": "L’Espantall, fet una baldufa de foc."
+    }
+   ]
   },
   {
    "nom": "Herois nous, de dalt a baix",
    "versio": "0.067",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Els caps finals t’agraden, i els herois s’han quedat enrere. Es redibuixen tots, de zero.",
-   "inclou": [
-    "Els vuit herois, repensats i dibuixats de nou, al nivell dels caps finals.",
+   "fet": [
+    "Els caps finals ja marquen el nivell: silueta, llum pròpia i postures.",
+    "Repensats el Fanaler, la Guilla i l’Arna, amb cinc postures cada un."
+   ],
+   "falta": [
+    "Els altres cinc: el Roc, el Cremallot, el Pescallunes, l’Escuder i el Carter.",
     "Que cada un es reconegui d’un cop d’ull: la silueta, l’arma i una llum pròpia.",
-    "Postures de debò: quiet, caminant, atacant i ferit. I que es noti quan va malferit i quan va molt fort.",
+    "Postures de debò: quiet, caminant, atacant i ferit.",
     "Els retrats i la pantalla d’inici, amb els dibuixos nous."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/475-herois-nous-1.jpg",
+     "peu": "El Fanaler, la Guilla i l’Arna: quiets i atacant."
+    }
+   ]
+  },
+  {
+   "nom": "De normal a llegendari",
+   "versio": "0.068",
+   "estat": "pendent",
+   "resum": "Els herois tenen nivells: comences amb els normals i els vas pujant fins a llegendaris. I se n’hi afegeixen vuit.",
+   "inclou": [
+    "Quatre rangs per a cada heroi: normal, rar, èpic i llegendari.",
+    "Pujar de rang es nota: més força al seu tret, un poder nou i un canvi que es veu al dibuix.",
+    "Vuit herois nous, cada un amb la seva arma, el seu tret i la seva llum. Ja en seran setze.",
+    "Els normals es tenen de seguida; els de rang alt costen més d’aconseguir.",
+    "Una pantalla d’herois ordenada per rang, on es vegi què falta per pujar cada un."
+   ]
+  },
+  {
+   "nom": "Molts més herois",
+   "versio": "0.069",
+   "estat": "pendent",
+   "resum": "Vuit herois més, fins a vint-i-quatre, amb els llegendaris de debò.",
+   "inclou": [
+    "Vuit herois nous més, amb una manera de jugar que encara no hi sigui.",
+    "Herois que ja són llegendaris des del principi, i molt difícils d’aconseguir.",
+    "Equilibri de tots: que cap no quedi curt ni passi de llarg al mateix rang."
    ]
   }
  ],
@@ -3178,7 +3253,9 @@
      "27 de desembre: fase 61 tancada, versió 0.062. «Juga» porta sempre al mode principal i ja hi ha rànquing. Ara, l’equipament i els granats.",
      "27 de desembre: fase 62 tancada, versió 0.063. Ja hi ha equipament i granats. Ara, dos camins i un mapa nou.",
      "27 de desembre: fase 63 tancada, versió 0.064. Es veu on porta cada portal, i els dos camins són igual de difícils. Ara, la Geoda.",
-     "27 de desembre: fase 64 tancada, versió 0.065. La Geoda ja es pot triar. Ara, els caps finals."
+     "27 de desembre: fase 64 tancada, versió 0.065. La Geoda ja es pot triar. Ara, els caps finals.",
+     "27 de desembre: demanes molts més herois i nivells d’herois, de normal a llegendari. Són les fases 67 i 68, just darrere dels herois nous.",
+     "27 de desembre: fase 65 tancada, versió 0.066. Els caps finals ja entren i canvien com toca. Ara, els herois nous."
     ]
    },
    {

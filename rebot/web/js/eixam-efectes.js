@@ -322,13 +322,13 @@ export function marca(E, e) {
   };
   if (cal) {
     const nou = clamp((MARCA - (e.menaT - s.t)) / 0.16, 0, 1);
-    // En una multitud, la marca es veu quan es posa; després només en queda el rotllo dels peus
+    // En una multitud, la marca es veu quan es posa; després només en queda el rotllo dels peus. A un cap final, igual: que no li tapi la cara
     let q = E.marques.get(e.id);
     if (!q || q[0] !== e.mena) {
       if (E.marques.size > 600) E.marques.clear();
       E.marques.set(e.id, (q = [e.mena, E.time]));
     }
-    const a = forca(s, e) * (e.boss ? 1 : 1 - E.multitud * clamp((E.time - q[1] - 0.3) / 0.4, 0, 1));
+    const a = forca(s, e) * (1 - (e.boss ? 0.88 : E.multitud) * clamp((E.time - q[1] - 0.3) / 0.4, 0, 1));
     if (a > 0.04) posa(e.mena, gran(e) * (1.35 - 0.35 * nou), a);
   }
   if (mal) posa('maleit', gran(e), Math.min(1, (e.mal - s.t) * 2));

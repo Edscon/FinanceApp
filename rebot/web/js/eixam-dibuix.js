@@ -24,6 +24,7 @@ import * as IND from './eixam-indrets-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
 import * as VLD from './eixam-vila-dibuix.js';
 import * as GDD from './eixam-geoda-dibuix.js';
+import * as CPD from './eixam-caps-dibuix.js';
 import * as FOD from './eixam-fosos-dibuix.js';
 import * as UD from './eixam-ulti-dibuix.js';
 import { idDe, colorFos } from './eixam-fosos.js';
@@ -292,6 +293,7 @@ function llum(E) {
   else lamp(h.x, h.y - 6, 112 + Math.sin(time * 5) * 2, '#cfe9ee', 0.62);
   lamp(h.x, h.y - 6, 44 + 14 * s.load, llumDe(h.type), 0.16 + 0.2 * s.load);
   GDD.llum(E, lamp);
+  CPD.llum(E, lamp);
   if (!VLD.llum(E, lamp) && s.boss && !s.far) lamp(s.boss.x, s.boss.y - 20, 128, '#ffe2bd', 0.4 + 0.4 * E.sols); // el cap final no es perd mai de vista
   for (const o of s.coses) {
     if (o.trencada || !COSES[o.nom].llums) continue;
@@ -686,6 +688,7 @@ function focs(E) {
   const { ctx } = E.v;
   const { time } = E;
   for (const b of E.s.brases) {
+    if (b.riu !== undefined) continue; // el ferro fos del Forjador: vegeu eixam-caps-dibuix.js
     if (Math.abs(b.x - E.cam.x) > E.w + b.r + 8 || Math.abs(b.y - E.cam.y) > E.h + b.r + 20) continue;
     const a = Math.min(1, b.life * 1.7) * Math.min(1, (b.max - b.life) * 7 + 0.3);
     const sd = Math.floor(b.x * 5 + b.y);
@@ -914,10 +917,12 @@ function perills(E) {
   teles(E);
   bassals(E);
   focs(E);
+  CPD.sota(E);
   for (const g of s.gasos) nuvol(E, g.x, g.y, g.r, Math.min(1, g.life * 1.6) * Math.min(1, (g.max - g.life) * 5 + 0.2), g.x);
   for (const m of s.marks) {
     if (m.t <= 0) continue;
     if (s.far && FD.marca(E, m)) continue;
+    if (m.k === 'colada') continue; // el camí del ferro fos: a eixam-caps-dibuix.js
     ctx.globalAlpha = m.buit ? 0.25 : 1;
     if (m.k === 'arrel') arrelAvis(ctx, m.x, m.y, m.r, m.t / m.T);
     else if (m.k === 'tomba') tombaAvis(ctx, m.x, m.y, m.r, m.t / m.T);
@@ -988,7 +993,7 @@ function voresSobre(E) {
   const { s, time } = E;
   const B = s.boss;
   if (!B || B.dead || s.far) return;
-  const L = s.marks.filter((m) => m.serie && !m.buit && m.t > 0 && m.k !== 'arrel').map((m) => [m.x, m.y, m.r, m.t / m.T]);
+  const L = s.marks.filter((m) => m.serie && !m.buit && m.t > 0 && m.k !== 'arrel' && m.k !== 'colada').map((m) => [m.x, m.y, m.r, m.t / m.T]);
   if (B.mark) L.push([B.mark.x, B.mark.y, B.mark.r, B.st === 'salta' ? 1 : clamp(1 - B.wait, 0, 1)]);
   if (!L.length) return;
   ctx.setLineDash([3.2, 2.6]);
@@ -1010,6 +1015,7 @@ export const esFerit = (e) => !e.boss && FOES[e.type].elit && e.hp <= e.maxHp / 
 // damunt: per tornar a pintar un cap final per sobre del que el tapa, mig transparent i sense les llums (vegeu `capEsVeu`)
 function enemic(E, e, damunt = 1) {
   if (e.fase) return FD.cap(E, e);
+  if (e.boss && CPD.transicio(E, e)) return;
   const { ctx } = E.v;
   const { S, cam, time } = E;
   const d = FOES[e.type];
@@ -1024,7 +1030,7 @@ function enemic(E, e, damunt = 1) {
   // La garsa té dues postures: volant i posada a terra
   const garsa = d.ai === 'garsa';
   const posada = garsa && e.st === 'posa';
-  const nom = VLD.nomDe(E, e, d, base) || GDD.nomDe(E, e, d, base) || (garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base);
+  const nom = CPD.nomDe(E, e, d, base) || VLD.nomDe(E, e, d, base) || GDD.nomDe(E, e, d, base) || (garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base);
   // Els que surten de terra (una emboscada, el toc de difunts) pugen a poc a poc
   const neix = Math.min(1, (E.s.t - e.born) * 4) * (e.neix > 0 ? clamp(1 - e.neix / 0.7, 0.1, 1) : 1);
   let sx = 1;
@@ -1067,18 +1073,13 @@ function enemic(E, e, damunt = 1) {
     y -= puja;
     lean += cau;
   }
-  const mou2 = VLD.cos(E, e, d) || GDD.cos(E, e, d);
+  const mou2 = CPD.mou(E, e) || VLD.cos(E, e, d) || GDD.cos(E, e, d);
   if (mou2) {
     sx *= mou2[0];
     sy *= mou2[1];
     lean += mou2[2];
   }
   if (e.air) y -= e.air * 46;
-  if (e.st === 'entra') {
-    // La Campana cau del cel; la Flor surt de terra
-    if (d.ai === 'flor') sy *= clamp(1 - e.wait / 2, 0.03, 1) ** 0.65;
-    else if (d.ai !== 'forjador' && d.ai !== 'mirallera') y -= Math.max(0, e.wait - 0.9) * 170; // el Forjador entra caminant, i la Mirallera surt d'un mirall
-  }
   let encesa = 0;
   if (e.st === 'metxa') {
     // La bomba a punt de petar: s'infla i parpelleja cada cop més de pressa
@@ -1703,7 +1704,7 @@ function vol(E) {
       FD.bala(E, b);
       continue;
     }
-    if (VLD.vola(E, b) || GDD.vola(E, b)) continue;
+    if (CPD.vola(E, b) || VLD.vola(E, b) || GDD.vola(E, b)) continue;
     if (b.k === 'pua') {
       // La punxa de l'espinós: fosca, amb la punta roent
       const an = Math.atan2(b.vy, b.vx);
@@ -2279,7 +2280,7 @@ function escena(E) {
   ctx.beginPath();
   const L = [];
   for (const e of s.foes) {
-    if (e.dead || e.sota || GDD.amagat(e) || !dins(e)) continue;
+    if (e.dead || e.sota || GDD.amagat(e) || CPD.amagat(e) || !dins(e)) continue;
     polsim(ctx, e.x, e.y, e.r * (FOES[e.type].fly ? 0.85 : 1.12) * (1 - 0.3 * (e.air || e.bot || 0)));
     L.push([e.y, 0, e]);
   }
@@ -2309,6 +2310,7 @@ function escena(E) {
   IND.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
   MCD.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
   VLD.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
+  CPD.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
   GDD.ombres(E, dins, (x, y, r) => polsim(ctx, x, y, r));
   UD.ombres(E, (x, y, r) => polsim(ctx, x, y, r));
   IND.ordena(E, L, dins);
@@ -2377,6 +2379,7 @@ function escena(E) {
   MCD.ordena(E, L, dins);
   VLD.ordena(E, L, dins);
   GDD.ordena(E, L, dins);
+  CPD.ordena(E, L);
   UD.ordena(E, L);
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
@@ -2425,6 +2428,7 @@ function escena(E) {
   MCD.llums(E, dins);
   VLD.llums(E);
   GDD.llums(E);
+  CPD.llums(E);
   if (s.tret.llum) lluir(ctx, s.hero.x + s.hero.face * 6, s.hero.y - 11, 15 + noise1(time * 7, 5) * 2, '#ffcf8a', 0.7);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
@@ -2437,6 +2441,7 @@ function escena(E) {
   tallades(E);
   VLD.rabia(E, dins);
   VLD.sobre(E);
+  CPD.sobre(E);
   FE.sobre(E);
   FOD.sobre(E);
   UD.sobre(E);
@@ -2444,7 +2449,7 @@ function escena(E) {
   IND.sobre(E, dins);
   // La vida del que porta premi, i qui està atordit
   for (const e of s.foes) {
-    if (e.dead || e.sota || GDD.amagat(e) || !dins(e)) continue;
+    if (e.dead || e.sota || GDD.amagat(e) || CPD.amagat(e) || !dins(e)) continue;
     const d = FOES[e.type];
     if (d.elit) {
       // Damunt del cap, per sobre de tothom: la marca dels forts i la vida que li queda
@@ -2456,7 +2461,7 @@ function escena(E) {
     else if (e.daze > 0) cosa(E, 'stun', e.x, e.y - sprite(d.sprite, E.res).oy * escala(d) - (d.elit ? 11 : 4), 13, Math.sin(time * 9) * 0.3);
     // La Flor, tancada: una bona fuetada. El Forjador, roent: una bomba
     if (e.shut > 0) senya(E, 'arrencada', e.x, e.y - sprite(`${d.sprite}2_tancada`, E.res).oy * escala(d) - 8);
-    else if (e.roent) senya(E, 'polvora', e.x, e.y - sprite(d.sprite, E.res).oy * escala(d) - 8);
+    else if (e.roent && e.st !== 'canvi') senya(E, 'polvora', e.x, e.y - sprite(d.sprite, E.res).oy * escala(d) - 8);
   }
 }
 
@@ -2585,8 +2590,10 @@ function marcador(E) {
   const b = s.boss;
   let y2 = y1 + 19 * u;
   if (s.far) y2 = FD.marcador(E, y1);
+  else if (b && !CPD.imposa(b)) y2 = y1; // encara està entrant: ni nom ni barra
   else if (b) {
     const nom = tr(FOES[b.type].name);
+    const ple = CPD.imposa(b);
     retol(ctx, nom, W / 2, y1 - 2 * u, 16 * u, PAL.bone);
     const bw = 134 * u;
     const x = Math.round(W / 2 - bw / 2);
@@ -2596,11 +2603,11 @@ function marcador(E) {
     ctx.fillStyle = '#33201f';
     ctx.fillRect(x, y, bw, 7 * u);
     ctx.fillStyle = '#ffd9a0';
-    ctx.fillRect(x, y, bw * clamp(E.capHp, 0, 1), 7 * u);
+    ctx.fillRect(x, y, bw * clamp(E.capHp, 0, ple), 7 * u);
     ctx.fillStyle = PAL.ember;
-    ctx.fillRect(x, y, bw * clamp(b.hp / b.maxHp, 0, 1), 7 * u);
+    ctx.fillRect(x, y, bw * clamp(b.hp / b.maxHp, 0, ple), 7 * u);
     ctx.fillStyle = 'rgba(255,255,255,0.2)';
-    ctx.fillRect(x, y, bw * clamp(b.hp / b.maxHp, 0, 1), 2.4 * u);
+    ctx.fillRect(x, y, bw * clamp(b.hp / b.maxHp, 0, ple), 2.4 * u);
     ctx.fillStyle = '#ffd9a0';
     ctx.fillRect(Math.round(x + bw / 2 - 0.7 * u), y - 2.5 * u, Math.round(1.5 * u), 12 * u);
   } else {
@@ -2660,7 +2667,7 @@ function marcador(E) {
   OR.filera(E);
   fletxes(E);
   UD.boto(E);
-  if (E.avis && !E.obert) (E.avis.fusio ? FOD : E.avis.reaccio ? FE : { cartell }).cartell(E, E.avis);
+  if (E.avis && !E.obert && !E.mirat) (E.avis.fusio ? FOD : E.avis.reaccio ? FE : { cartell }).cartell(E, E.avis);
   if (E.gest) gest(E);
   if (E.pista && (!E.avis || E.gest) && !(E.fitxaT > 0)) { // la fitxa d'un portal surt al mateix lloc
     const L = tr(E.pista).split('\n');
@@ -3013,6 +3020,7 @@ export function pinta(E) {
   sempreEsVeu(E);
   creus(E);
   if (!E.obert) FE.noms(E);
+  CPD.cinema(E);
   FE.estrena(E);
   VI.placa(E);
   if (s.far) FD.alba(E);
@@ -3046,6 +3054,7 @@ export function pinta(E) {
   palanca(E);
   marcador(E);
   VI.fitxa(E);
+  CPD.titol(E);
   UD.tall(E);
   VI.xucla(E);
   if (E.fosa > 0) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""cares.py — els medallons del rànquing: la cara de cada personatge de la taula i la dels herois, damunt d'un fons pintat, i els tres anells que les
+"""cares.py — els medallons del rànquing: la cara de cada personatge de la taula, la dels herois i la dels caps finals, damunt d'un fons pintat, i els tres anells que les
 volten (maquetes/fig_icones17.py), en un sol full.
 
 Les cares es retallen de les il·lustracions senceres (sortida/fin), no de les del joc. Desa web/assets/art/cares.webp i web/js/taula-cares.js.
@@ -26,6 +26,8 @@ CARES = {
     'fanaler': (0.54, 0.4, 0.185, '#37a5b8'), 'guilla': (0.53, 0.385, 0.18, '#2f9a90'), 'arna': (0.515, 0.33, 0.165, '#8a5fd0'),
     'roc': (0.54, 0.355, 0.165, '#3aa888'), 'cremallot': (0.525, 0.36, 0.2, '#37a5b8'), 'pescallunes': (0.525, 0.42, 0.185, '#5a7ec8'),
     'escuder': (0.52, 0.315, 0.175, '#c8963a'), 'carter': (0.52, 0.225, 0.2, '#4a7ab0'),
+    # Els caps finals de L'Eixam que no són a la taula: la seva cara surt amb el nom, quan entren
+    'campana': (0.535, 0.405, 0.19, '#4f8f78'), 'flor': (0.53, 0.385, 0.2, '#7f9a4a'), 'forjador': (0.53, 0.41, 0.165, '#c8662e'), 'espantall': (0.5, 0.37, 0.165, '#c08a3a'),
 }
 
 
@@ -92,7 +94,7 @@ def main():
     for i, c in enumerate(caselles):
         full.paste(c, (i % COLS * COSTAT, i // COLS * COSTAT))
     desti = os.path.join(ART, 'cares.webp')
-    full.save(desti, quality=80, alpha_quality=80, method=6)
+    full.save(desti, quality=70, alpha_quality=70, method=6)
     print(f'cares: {len(noms)} cares i {len(ANELLS)} anells, {full.width}×{full.height}, {os.path.getsize(desti) / 1e3:.0f} kB')
     with open(TAULA, 'w', encoding='utf8') as f:
         f.write('// Fitxer fet per art/cares.py: no s’edita a mà.\n// Les cares del rànquing són en un sol full (assets/art/cares.webp), en caselles quadrades i per aquest ordre; al darrere, els anells.\n')

@@ -3,7 +3,8 @@
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
 import { abast, garrotada, dinsGarrot } from '../web/js/eixam-minicaps.js';
-import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR, ESPANTALL, MIRALLERA } from '../web/js/eixam-dades.js';
+import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR, ESPANTALL, MIRALLERA, FONA, COLADA, BALDUFA } from '../web/js/eixam-dades.js';
+import { cami } from '../web/js/eixam-caps.js';
 import { clar } from '../web/js/eixam-far.js';
 import { vora } from '../web/js/eixam-camp.js';
 import { menesDe } from '../web/js/eixam-reaccions.js';
@@ -270,7 +271,7 @@ function tret(b, near, close, min) {
 function imminent(s, x, y) {
   for (const m of s.marks) if (m.t > 0 && !m.buit && hyp(m.x - x, m.y - y) < m.r + 6) return true;
   for (const g of s.gasos) if (hyp(g.x - x, g.y - y) < g.r + 2) return true;
-  for (const g of s.brases) if (hyp(g.x - x, g.y - y) < g.r + 1) return true;
+  for (const g of s.brases) if (!freda(g) && hyp(g.x - x, g.y - y) < g.r + 1) return true;
   for (const e of s.foes) if (e.st === 'metxa' && hyp(e.x - x, e.y - y) < FOES[e.type].esclat[0] + 5) return true;
   for (const e of s.foes) if (e.st === 'balla' && hyp(e.x + e.vx * 0.2 - x, e.y + e.vy * 0.2 - y) < abast(e, FOES[e.type]) + 4) return true;
   for (const w of s.waves) if (!w.buit && Math.abs(hyp(w.x - x, w.y - y) - w.r) < 26 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) return true;
@@ -281,11 +282,28 @@ function imminent(s, x, y) {
   }
   const c = s.boss;
   if (reflex(c, x, y, 0.2, 5)) return true;
+  if (perOn(c, x, y, 0.6, 6)) return true;
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 6) return true;
   const a = c && X.anunci(c);
   if (a && a.k > 0.35 && !X.inGap(a, Math.atan2(y - a.y, x - a.x))) return true;
   return false;
 }
+
+// Per on passarà el que fa un cap final a la segona meitat: la pista del crani de la Campana (dins i fora s'hi està bé) i el camí de la baldufa
+function perOn(c, x, y, T, marge) {
+  if (!c) return false;
+  if (c.bat && c.bat.f < 2) return Math.abs(hyp(c.x - x, c.y - y) - FONA.l) < FONA.r + marge;
+  if (c.st !== 'baldufa') return false;
+  const k0 = c.gira.k;
+  const k1 = c.wait > BALDUFA.dura ? 1 : Math.min(1, k0 + T / BALDUFA.dura);
+  for (let k = k0; k <= k1; k += 0.04) {
+    const [a, b] = cami(c, k);
+    if (hyp(a - x, b - y) < BALDUFA.r + marge) return true;
+  }
+  return false;
+}
+// El ferro que ja s'ha fet escòria no crema
+const freda = (g) => g.riu !== undefined && g.life <= COLADA.refreda;
 
 // Si d'aquí a T segons hi haurà un dels reflexos de l'heroi que treu la Mirallera: fan el camí que ell ja ha fet
 function reflex(e, x, y, T, marge) {
@@ -343,12 +361,12 @@ function danger(s, x, y, T) {
       if (hyp(e.x - x, e.y - y) < d.punxes[1] * d.punxes[2] + e.r + 4) v += 3;
     }
   }
-  for (const g of s.brases) if (hyp(g.x - x, g.y - y) < g.r + 2) v += 5;
+  for (const g of s.brases) if (!freda(g) && hyp(g.x - x, g.y - y) < g.r + 2) v += 5;
   for (const g of s.gasos) if (hyp(g.x - x, g.y - y) < g.r + 3) v += 3.5;
   for (const w of s.webs) if (hyp(w.x - x, w.y - y) < w.r + 2) v += 2;
   if (s.arena && hyp(s.arena.x - x, s.arena.y - y) > s.arena.r - 9) v += 4;
   for (const b of s.bolts) if (!b.buit) for (const q of [T - 0.15, T, T + 0.15]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) v += 2.2;
-  for (const m of s.marks) if (m.t > 0 && !m.buit && hyp(m.x - x, m.y - y) < m.r + 7) v += 6;
+  for (const m of s.marks) if (!m.buit && (m.t > 0 || m.k === 'colada') && hyp(m.x - x, m.y - y) < m.r + 7) v += m.t > 0 ? 6 : 3;
   for (const w of s.waves) {
     if (w.buit) continue;
     const r = w.r + w.v * T;
@@ -356,6 +374,7 @@ function danger(s, x, y, T) {
   }
   const c = s.boss;
   if (reflex(c, x, y, T, 7)) v += 6;
+  if (perOn(c, x, y, T + 0.9, 7)) v += 7;
   if (c && c.llocs && c.type === 'espantall') c.llocs.forEach((l, i) => (v += i !== c.qui && !l.fora && hyp(l.x - x, l.y - y) < ESPANTALL.amaga.fals + 4 ? 2.5 : 0));
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 9) v += 8;
   // Els anells que la Campana anuncia: ves-te'n a un passadís i queda-t'hi

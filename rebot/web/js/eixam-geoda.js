@@ -29,7 +29,7 @@ export function copies(e) {
   return o;
 }
 
-export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, pick, espai }) {
+export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, pick, espai, ocupat }) {
   const ev = (s, t, x, y, o) => s.events.push({ t, x, y, ...o });
   const marca = (s, x, y, r, T, k, o) => s.marks.push({ x, y, r, t: 0, T, dmg: 1, k, ...o });
 
@@ -221,25 +221,16 @@ export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, p
   function cap(s, e, d, dx, dy, D, dt) {
     const q = MIRALLERA;
     const h = s.hero;
-    const two = e.hp < e.maxHp * 0.5;
-    const f = two ? 1 : 0;
     // Els seus miralls recorden per on ha passat l'heroi (vegeu `copies`)
     e.rastre = e.rastre || [];
     e.rastre.push([h.x, h.y]);
     if (e.rastre.length > 170) e.rastre.shift();
     if (e.copies) reflexos(s, e, q, dt);
-    if (two && !e.two && !e.sota) {
-      // S'esquerda
-      e.two = true;
-      e.n = 0;
-      ev(s, 'fase2', e.x, e.y, { type: e.type });
-    }
     e.wait -= dt;
     e.vx = e.vy = 0;
-    if (e.st === 'entra') {
-      if (e.wait <= 0) Object.assign(e, { st: null, wait: 1 });
-      return;
-    }
+    if (ocupat(s, e)) return; // a mitja vida, s'esquerda
+    const { two } = e;
+    const f = two ? 1 : 0;
     if (e.st === 'passa') return passa(s, e, q, e.two ? 1 : 0, dt);
     if (e.daze > 0) {
       e.daze -= dt;

@@ -30,7 +30,7 @@ ENEMICS = dict(
     garsa=1.06, garsa_a=.88,  # la garsa de L'Eixam té les dues postures a fig_garsa.py: posada i volant
     oliba=.7, oliba_a=.7, monjo=.8, monjo_a=.8)  # els que surten d'un artefacte de L'Eixam (fig_oliba.py, fig_monjo.py)
 CAPS = dict(
-    campana=1.18, campana2=1.18, flor=1.1, flor2=1.12, flor2_tancada=1.12, forjador=1.38, forjador2=1.38,
+    campana=1.18, campana2=1.18, campana2_buida=1.18, flor=1.1, flor2=1.12, flor2_tancada=1.12, forjador=1.38, forjador2=1.38, forjador_fred=1.38,
     cucut_rei=1.1, cucut_rei_fora=1.1, cucut_rei2=1.1, cucut_rei2_fora=1.1, rellotger=1.14, rellotger2=1.14,
     sol=1.16, sol_despert=1.16, sol2=1.16, sol2_despert=1.16, lluna=1.16, lluna_desperta=1.16, lluna2=1.16, lluna2_desperta=1.16,
     mirallera=1.16, mirallera_baixa=1.16, mirallera2=1.16, mirallera2_esquerdada=1.16, mirallera2_baixa=1.16,
@@ -86,6 +86,8 @@ MINICAPS = {f'{b}{v}': e for b, e in dict(gegant=1, cucafera=1.2, drac=.98, talp
 # El que surt al camp quan es llança una ulti (fig_ulti.py), i l'anell del botó
 ULTI = dict(diable=.84, diable_b=.84, corb=.8, corb_b=.8, corb_c=.8, u_toc=1.15, u_estel=.9, u_esbarzer1=.95, u_esbarzer2=.95, u_esbarzer3=.95,
             u_ma=1.15, u_gel1=1.1, u_gel2=1.1, u_petjada=1.15, u_medalla=.85, u_anell=.93)
+# El que surt amb els caps finals (fig_caps.py): el batall i la cadena de la Campana, el clot que obre, la corda del campanar i els pètals de la Flor
+DELSCAPS = dict(batall=1, baula=1, clot=1, corda_cap=1, corda_cap_fi=1, petal_a=1, petal_b=1)
 TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
 
 
@@ -104,7 +106,7 @@ GRUPS = [
     ('fin', 9, CAPS),  # a L'Eixam es veuen gairebé el doble de grossos
     ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
     ('fin', 6, {**NIT, **PANTA, **FARGA, **VILA, **GEODA, **LLOCS}),
-    ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS}),
+    ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS, **DELSCAPS}),
     ('fin', 5.5, ULTI),
     ('fin', 5, peces('far_terra')),
     ('gran', 17, HEROIS),
@@ -131,9 +133,9 @@ FULLS = [
         terra_cera terra_fulles terra_palla terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros terra_toll terra_encenalls terra_claus
         nit_estelles nit_runes columna runa'''),
     ('ulti', 'diable* corb* u_*'),  # es baixa de fons: la primera ulti no surt fins al primer enemic fort
-    ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* campana* nit_* portal_cementiri roca_vetlla
+    ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* campana* batall baula clot corda_cap* nit_* portal_cementiri roca_vetlla
         terra_tardor terra_cercle'''),
-    ('panta', 'gripau* cucafera* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
+    ('panta', 'gripau* cucafera* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* petal_* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
     ('farga', 'caliu* follet* espinos* drac* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_oli'),
     # Els personatges de la Vila Buida surten a L'Eixam i al calabós dels rebots que hi passa
     ('vilabuida', '''napet* porquet* mandragora* titella* cavaller* troll* espantall* carbassa* vila_* portal_vila terra_confeti terra_llambordes terra_penons

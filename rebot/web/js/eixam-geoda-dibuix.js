@@ -2,7 +2,7 @@
 //
 // Els cristalls, que són de l'heroi: lila i quiets quan es poden trencar, rosa i tremolosos quan un Diapasó els fa cantar. Les punxes i els bocins de vidre, el cant
 // de la Goja, el solc del Talp i la Mirallera, amb els seus miralls i els reflexos de l'heroi. El que és perillós va en vermell, com a tot arreu.
-import { FOES, MIRALLERA } from './eixam-dades.js';
+import { FOES, MIRALLERA, ENTRADA } from './eixam-dades.js';
 import { copies, crescut } from './eixam-geoda.js';
 import { drawSprite, PAL, postura } from './art.js';
 import { lluir, HEROI } from './eixam-dibuix.js';
@@ -31,7 +31,7 @@ const visible = (E, o, m = 30) => Math.abs(o.x - E.cam.x) < E.w + m && Math.abs(
 export const nou = () => ({ pics: [], trencats: 0, trencatT: 0, primers: 0 });
 
 // Encara no es veu: la Mirallera, mentre el mirall per on entra s'està alçant
-export const amagat = (e) => e.type === 'mirallera' && e.st === 'entra' && e.wait > 0.72;
+export const amagat = (e) => e.type === 'mirallera' && e.st === 'entra' && e.wait > ENTRADA.mirallera.cop;
 // Quin dibuix li toca, si no és el de sempre. base, com a eixam-dibuix.js
 export function nomDe(E, e, d, base) {
   if (d.clavat && e.daze > 0) return postura(base, '_clavat');
@@ -191,8 +191,11 @@ export function ordena(E, L, dins) {
   if (!B) return;
   if (B.st === 'entra') {
     // Entra per on li és més natural: surt d'un mirall que s'ha alçat de terra
-    const k = surt(clamp((1.6 - B.wait) / 0.5, 0, 1));
-    posa(B.y - 1, () => drawSprite(ctx, B.wait < 1 ? 'mirall_dret_ences' : 'mirall_dret', B.x, B.y - 1, { res: E.res, scale: MIDA * 1.5, sy: Math.max(0.03, k), outline: B.wait < 1 ? '#fff0ff' : null }));
+    const { T, cop } = ENTRADA.mirallera;
+    const k = surt(clamp((T - B.wait) / 0.5, 0, 1));
+    const viu = B.wait < cop + 0.7; // hi ha algú a l'altra banda
+    const tremola = viu && B.wait > cop && !ACC.calm ? Math.sin(time * 46) * 0.03 * (1 - (B.wait - cop) / 0.7) : 0;
+    posa(B.y - 1, () => drawSprite(ctx, viu ? 'mirall_dret_ences' : 'mirall_dret', B.x, B.y - 1, { res: E.res, scale: MIDA * 1.5, sy: Math.max(0.03, k), lean: tremola, outline: viu ? '#fff0ff' : null }));
   }
   if (B.llocs) B.llocs.forEach((l, i) => !l.fora && posa(l.y - (B.pas === 2 && i === B.qui ? 5 : 0), () => mirall(E, B, l, i)));
   copies(B).forEach(([x, y, k], i) => posa(y, () => reflex(E, x, y, k, i)));
@@ -431,16 +434,6 @@ export function senyal(E, ev, { anell, so, avisa }) {
       FX.num(fx, ev.x, ev.y - 70, T('Enxampada!'), PAL.gold, 13);
       FX.shake(fx, 3.4);
       so('crit');
-      return true;
-    case 'fase2':
-      if (ev.type !== 'mirallera') return false;
-      avisa({ text: 'La Mirallera s’esquerda', dur: 1.6, color: '#ffc0ee' });
-      E.gel = 0.12;
-      anell(ev.x, ev.y - 20, 10, 140, ROSA, 0.8, 3.4, true);
-      FX.chips(fx, ev.x, ev.y - 30, 24, '#ffb8ec', 170);
-      FX.shake(fx, 4);
-      so('smash');
-      so('cant');
       return true;
     case 'cau':
       if (ev.k === 'punxa' || ev.k === 'vidre_cau') {

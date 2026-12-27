@@ -395,7 +395,7 @@ export const NITS = {
 // ona: els anells: com corren, fins on arriben i mitja amplada de cada passadís. creu: cinc cercles, el d'on és l'heroi i un a cada banda; aspa: a la segona
 //   meitat, segons que triga a caure l'altra creu, de gairell. crida: quants esbarts, i de quants. descans: segons fins al següent.
 export const CAMPANA = {
-  plans: [['salta', 'toca', 'salta', 'crida', 'salta', 'creu'], ['salta', 'creu', 'toca', 'salta', 'crida', 'creu', 'toca']],
+  plans: [['salta', 'toca', 'salta', 'crida', 'salta', 'creu'], ['fona', 'salta', 'creu', 'toca', 'salta', 'fona', 'crida', 'creu', 'toca']],
   salta: { avis: [1.2, 1.1], segueix: [0.5, 0.45], vol: 0.45, r: 34, clavada: [1.7, 1.35] },
   toca: { avis: [1.2, 1.1], n: [3, 2], cada: 0.8, tandes: [1, 2], gira: 1.05, descans: [1.7, 1.3] },
   ona: { v: 62, max: 175, buit: 0.62 },
@@ -412,13 +412,39 @@ export const CAMPANA = {
 // amaga: n, quants espantaocells; r, a quina distància surten; T, els segons per trobar-lo; surt, el que triguen a sortir; prop, com s'hi ha d'acostar;
 //   enxampat, els segons que cau si se'l troba; fals i trampa, el que passa si s'acosta a un dels altres (i els corbs que en surten).
 export const ESPANTALL = {
-  plans: [['forca', 'corbs', 'carbasses', 'forca', 'amaga'], ['corbs', 'forca', 'amaga', 'carbasses', 'forca', 'corbs', 'amaga']],
+  plans: [['forca', 'corbs', 'carbasses', 'forca', 'amaga'], ['baldufa', 'corbs', 'forca', 'amaga', 'baldufa', 'carbasses', 'forca', 'corbs', 'amaga']],
   avis: [0.9, 0.75],
   forca: { n: [2, 3], T: [0.95, 0.8], vol: 0.3, r: 14, pas: 19, trams: 5, clavada: [2, 1.7], foc: 3 },
   corbs: { n: 17, sep: 15, buit: 4, v: 62, lluny: [26, 62], segona: 1.1, descans: [2.6, 2.4] },
   carbasses: { n: [3, 5], v: 50, obert: [0.5, 0.42], vida: [0.8, 2.4], r: 25, T: 0.9, foc: 3.5, descans: [2.4, 2] },
   amaga: { n: [4, 5], r: 72, T: [4, 3.6], surt: 0.8, prop: 35, enxampat: 3, fals: 20, trampa: { r: 24, T: 0.75 }, corbs: 3, descans: [1.8, 1.5] },
 };
+
+// Com entra cada cap final. T: segons que dura; mentrestant ningú no li pot fer res, i els que l'acompanyen no vénen fins que ha acabat. cop: quan en falten tants,
+// el moment fort: la Campana cau, la Flor es bada, el Forjador s'encén, l'Espantall obre els ulls, la Mirallera surt del mirall i l'Apagallums cau a sobre de la torre
+// (vegeu eixam-caps.js i eixam-far.js).
+export const ENTRADA = {
+  campana: { T: 3.4, cop: 0.9 },
+  flor: { T: 3.2, cop: 0.95 },
+  forjador: { T: 3.8, cop: 1 },
+  espantall: { T: 3.4, cop: 1 },
+  mirallera: { T: 2.2, cop: 0.72 },
+  apagallums: { T: 3.4, cop: 1 },
+};
+// I com canvien tots a mitja vida. T: el que dura el canvi, sense que se'ls pugui fer res; cop: quan en falten tants, l'esclat; fora: fins on n'aparta l'heroi
+export const CANVI = { T: 1.9, cop: 0.5, fora: 46 };
+// L'atac que cada un només fa a la segona meitat.
+// FONA, el batall de la Campana. avis; l: la llargada de la cadena; r: el crani; gir: radians per segon; voltes; lluny: fins on el llança; r2 i T: on cau i el que avisa;
+//   vol: el que triga a arribar-hi; clavada: segons que el tiba, i rep de valent.
+// PETALS, els de la Flor. n: quants; lluny: fins on arriben; T: anar i tornar; gir: radians per segon; descans.
+// COLADA, els rius de ferro del Forjador. rius: quants, i l'angle entre l'un i l'altre (obert); trams de radi r, cada `pas`, que surten cada `cada` segons; volta i torta:
+//   com serpentegen; crema: segons que cremen.
+// BALDUFA, l'espiral de l'Espantall. dura: el que triga a fer-la; r0: radi del començament, mínim i màxim; final: el del final; voltes; r: fins on toca; foc: el que hi
+//   deixa; marejat: segons que cau, i rep més.
+export const FONA = { avis: 1, l: 62, r: 11, gir: 4.1, voltes: 1.3, lluny: 96, r2: 24, T: 0.8, vol: 0.28, clavada: 2 };
+export const PETALS = { avis: 1, n: 10, r: 4.6, lluny: 118, T: 3.8, gir: 0.62, descans: 3.6 };
+export const COLADA = { avis: 1.05, rius: 3, obert: 0.72, trams: 9, pas: 14, r: 10, cada: 0.17, T: 0.7, volta: 0.9, torta: 11, crema: 4.2, refreda: 0.8, descans: 2.3 };
+export const BALDUFA = { avis: 1.2, dura: 3.1, r0: [50, 64], final: 12, voltes: 2, r: 12, foc: { r: 9, crema: 1.9, cada: 0.15 }, marejat: 2.4 };
 
 // Els cristalls de la Geoda (vegeu eixam-geoda.js). cada: segons fins que en brota un altre; lluny: a quina distància de l'heroi; max: quants n'hi pot haver; creix i life: el
 // que triguen a créixer i el que duren. toca: com s'hi ha d'acostar per trencar-los; r i mal: fins on arriba el vidre i el que fa als enemics; cadena: els cristalls que hi ha

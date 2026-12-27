@@ -12,7 +12,7 @@ const hyp = (x, y) => Math.sqrt(x * x + y * y);
 // Els que ataquen d'una manera que només es veu aquí
 export const SEUS = new Set(['crida', 'penja', 'maca']);
 
-export function vila({ near, hitHero, spawn, seen, trenca, vora }) {
+export function vila({ near, hitHero, spawn, seen, trenca, vora, CP }) {
   const ev = (s, t, x, y, o) => s.events.push({ t, x, y, ...o });
   const marca = (s, x, y, r, T, k, o) => s.marks.push({ x, y, r, t: 0, T, dmg: 1, k, ...o });
   const cansat = (e, wait) => Object.assign(e, { st: 'cansat', wait, air: 0 });
@@ -80,20 +80,11 @@ export function vila({ near, hitHero, spawn, seen, trenca, vora }) {
   // Es dreta al mig de la plaça. Entre atac i atac, s'acosta a saltirons sobre el pal
   function cap(s, e, d, dx, dy, D, dt) {
     const q = ESPANTALL;
-    const two = e.hp < e.maxHp * 0.5;
-    const f = two ? 1 : 0;
-    if (two && !e.two) {
-      // S'encén
-      e.two = true;
-      e.n = 0;
-      ev(s, 'fase2', e.x, e.y, { type: e.type });
-    }
     e.wait -= dt;
     e.vx = e.vy = 0;
-    if (e.st === 'entra') {
-      if (e.wait <= 0) Object.assign(e, { st: null, wait: 1 });
-      return;
-    }
+    if (CP.ocupat(s, e)) return; // a mitja vida, s'encén
+    const { two } = e;
+    const f = two ? 1 : 0;
     if (e.daze > 0) {
       // Caigut: una estona sense fer res, i rebent més
       e.daze -= dt;
@@ -101,6 +92,7 @@ export function vila({ near, hitHero, spawn, seen, trenca, vora }) {
       return;
     }
     if (e.st === 'forca') return forca(s, e, q, f);
+    if (e.st === 'baldufa') return CP.baldufa(s, e, dt);
     if (e.st === 'amaga') return amaga(s, e, q, f);
     if (e.st === 'avis') {
       if (e.wait > 0) return;
@@ -132,6 +124,7 @@ export function vila({ near, hitHero, spawn, seen, trenca, vora }) {
       Object.assign(e, { left: q.forca.n[f], serie: s.ids++ });
       punxa(s, e, q, f);
     } else if (next === 'amaga') planta(s, e, q, f);
+    else if (next === 'baldufa') CP.baldufa(s, e, dt);
     else Object.assign(e, { st: 'avis', wait: q.avis[f] });
     ev(s, 'capfa', e.x, e.y, { what: next, type: e.type });
   }

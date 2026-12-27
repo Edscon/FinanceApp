@@ -350,15 +350,6 @@ export function senyal(E, ev, { anell, so, avisa }) {
       FX.num(fx, ev.x, ev.y - 66, T('No era aquest'), '#ff9a8a', 10);
       so('corbs', 0.2);
       return true;
-    case 'fase2':
-      if (ev.type !== 'espantall') return false;
-      avisa({ text: 'L’Espantall s’encén', dur: 1.6, color: '#ffb48a' });
-      E.gel = 0.12;
-      anell(ev.x, ev.y - 20, 10, 140, '#ff9a4a', 0.8, 3.4, true);
-      FX.sparks(fx, ev.x, ev.y - 30, 20, '#ffb35a', 160);
-      FX.shake(fx, 4);
-      so('flama');
-      return true;
     case 'cau':
       if (ev.k === 'carbassa' || ev.k === 'palla') {
         const foc = ev.k === 'carbassa';

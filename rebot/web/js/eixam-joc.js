@@ -14,6 +14,8 @@ import * as IND from './eixam-indrets-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
 import * as VLD from './eixam-vila-dibuix.js';
 import * as GDD from './eixam-geoda-dibuix.js';
+import { intocable } from './eixam-caps.js';
+import * as CPD from './eixam-caps-dibuix.js';
 import { crescut } from './eixam-geoda.js';
 import { INDRETS, CAIGUDES, fets } from './eixam-indrets.js';
 import * as PANELL from './eixam-panells.js';
@@ -59,6 +61,7 @@ const net = () => ({
   lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
   ...FE.nou(), // les reaccions que s'estan veient i la cadena
   ...GDD.nou(), // els cristalls de la Geoda que es trenquen
+  caps: CPD.nou(), // les entrades i els canvis dels caps finals
   ...IND.nou(), // els llocs del camp i el que fan les coses que cauen
   ...FOD.nou(), // el que fan els artefactes fosos
   ...UD.nou(), // la ulti: la franja, el que deixa i el botó
@@ -446,19 +449,25 @@ const COLOR_FET = { lluna: '#ff8a7a', setge: '#ff8a7a', difunts: '#c9d8e6', cor:
 const SUMA = 0.32; // segons que una xifra encara pot créixer amb el cop següent
 // Una xifra de mal: curta quan és molt grossa (63k, 1,2M), que en caben moltes i no tapen
 const curt = (n) => (n < 1e4 ? String(Math.max(1, Math.round(n))) : n < 1e6 ? `${Math.floor(n / 1e3)}k` : `${num(Math.floor(n / 1e5) / 10, n < 1e7 ? 1 : 0)}M`);
+// El que els altres mòduls poden fer servir quan passa alguna cosa: un anell, un rètol, un so i què s'hi guanya, de vèncer aquest cap
+const EINES = {
+  anell,
+  avisa,
+  so: (nom, gap, o) => A.play(nom, o, gap),
+  diu: (type) => VENC[+(FOES[type].ell === true)][+(E.s.mapa >= PASSOS - 2)],
+};
 function passa(ev) {
   const { fx, s } = E;
   const h = s.hero;
   if (s.far && FD.senyal(E, ev, { avisa, anell })) return;
   if (IND.senyal(E, ev, { avisa, anell })) return;
   if (MCD.senyal(E, ev, { anell, so: (nom, gap) => A.play(nom, undefined, gap) })) return;
-  const eines = { anell, avisa, so: (nom, gap, o) => A.play(nom, o, gap) };
-  if (VLD.senyal(E, ev, eines) || GDD.senyal(E, ev, eines)) return;
+  if (CPD.senyal(E, ev, EINES) || VLD.senyal(E, ev, EINES) || GDD.senyal(E, ev, EINES)) return;
   if (ev.t === 'ulti' && !E.mostra) {
     const P = E.save.pistes || (E.save.pistes = {});
     P.ulti = 1;
   }
-  if (FOD.senyal(E, ev, eines) || UD.senyal(E, ev, eines)) return;
+  if (FOD.senyal(E, ev, EINES) || UD.senyal(E, ev, EINES)) return;
   switch (ev.t) {
     case 'cop': {
       // Les xifres són del color de la mena que ha picat; les d'una reacció, més grosses
@@ -777,23 +786,10 @@ function passa(ev) {
       A.play('tornen');
       A.buzz([20, 60, 30]);
       break;
-    case 'cap': {
-      avisa({ text: FOES[ev.type].name, sub: VENC[+(FOES[ev.type].ell === true)][+(s.mapa >= PASSOS - 2)], color: '#ffb48a', dur: 2.6, y: 0.75 });
-      if (ev.type === 'forjador') {
-        FX.shake(fx, 2);
-        A.play('enclusa');
-      } else if (ev.type === 'espantall') {
-        FX.shake(fx, 2);
-        A.play('corbs');
-      } else if (ev.type === 'flor') {
-        FX.dust(fx, ev.x, ev.y, 16, '#5a4a3a', 90);
-        FX.chips(fx, ev.x, ev.y, 10, '#3f5a2c', 110);
-        FX.shake(fx, 3);
-        A.play('roots');
-      } else A.play(ev.type === 'mirallera' ? 'cant' : 'toll');
+    case 'cap':
+      // Com entra cada un, i el seu nom, a eixam-caps-dibuix.js
       A.music(NITS[s.nit].musica, true);
       break;
-    }
     case 'venc':
       // El cap cau: tot s'alenteix un moment i una claror s'emporta els altres
       E.cauT = 1;
@@ -967,13 +963,6 @@ function passa(ev) {
     case 'envesteix':
       FX.dust(fx, ev.x, ev.y, 8, '#8f8b96', 50);
       A.play('dash', undefined, 0.1);
-      break;
-    case 'fase2':
-      avisa({ text: { flor: 'La Flor es desclou', forjador: 'El Forjador es posa roent' }[ev.type] || 'La Campana s’esquerda', dur: 1.6, color: '#ffb48a' });
-      FX.shake(fx, 4);
-      E.gel = 0.12;
-      anell(ev.x, ev.y, 10, 140, '#ff9a6a', 0.8, 3.4, true);
-      A.play('toll');
       break;
     case 'xoc':
       // El que envestia s'ha estavellat contra una cosa del camp
@@ -1565,6 +1554,7 @@ function anima(dt) {
   VLD.avanca(E, dt);
   VLD.envelleix(E, dt);
   GDD.avanca(E, dt);
+  CPD.avanca(E, dt, EINES);
   GDD.envelleix(E, dt);
   FOD.avanca(E, dt);
   UD.avanca(E, dt);
@@ -1605,7 +1595,9 @@ function anima(dt) {
   E.sols += (Math.max(0, sols) - E.sols) * Math.min(1, dt * 2.4);
   if (s.phase === 'mort') E.fiT += dt;
   E.obert = UI.isOpen() || !!E.pas; // amb un panell obert, els avisos s'esperen
-  if (E.avis && !E.obert && (E.avis.t += dt) > E.avis.dur) E.avis = E.cua.shift() || null;
+  // Mentre un cap entra o canvia, a la pantalla només hi ha ell: els avisos també s'esperen
+  E.mirat = !!s.boss && !s.boss.dead && intocable(s.boss);
+  if (E.avis && !E.obert && !E.mirat && (E.avis.t += dt) > E.avis.dur) E.avis = E.cua.shift() || null;
   E.pista = E.obert ? '' : pista();
   E.gest = !E.save.stats.nits && !!E.pista && E.apres.camina < 0.25 && !E.joy;
 }
