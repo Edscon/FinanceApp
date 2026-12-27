@@ -1,8 +1,10 @@
 // cofres.js — granats, cofres, missions del dia i regal diari. Només dades i regles (sense DOM).
-// Els granats pugen els herois de nivell; les espurnes, en canvi, són per a les millores i per comprar herois.
+// Els herois pugen amb els fragments que surten dels cofres (vegeu fragments.js), i no amb cap moneda. Els granats combinen peces d'equip i les espurnes
+// compren millores; amb totes dues es poden comprar més cofres.
 import { rng } from './ink.js';
 import { levelAt, isMine, isWell, stretches } from './run.js';
 import { guarda, deCofre } from './equip.js';
+import { deCofre as fragsDeCofre } from './fragments.js';
 
 // Què hi ha a cada cofre: granats i espurnes (de…a) i la probabilitat que hi hagi una relíquia de sortida
 export const COFRES = {
@@ -10,6 +12,8 @@ export const COFRES = {
   ferro: { name: 'Cofre de ferro', granats: [10, 14], sparks: [18, 30], gift: 0.35 },
   or: { name: 'Cofre d’or', granats: [24, 32], sparks: [55, 80], gift: 1 },
 };
+// El que costa comprar-ne un al campament
+export const PREUS = { fusta: { sparks: 70 }, ferro: { sparks: 200 }, or: { granats: 150 } };
 export const COFRE_IDS = Object.keys(COFRES);
 export const GIFT_MAX = 3; // relíquies de sortida que es poden guardar
 
@@ -17,13 +21,25 @@ export const chests = (save) => COFRE_IDS.reduce((n, id) => n + (save.cofres[id]
 export function addChest(save, id, n = 1) {
   save.cofres[id] = (save.cofres[id] || 0) + n;
 }
-// Obre un cofre. Retorna { id, granats, sparks, gift, equip }, o null si no n'hi ha cap. equip: la peça que hi ha a dins i què se n'ha fet (vegeu `guarda`)
+// Es pot pagar, un cofre? I comprar-lo: retorna el preu, o null
+export const canBuyChest = (save, id) => Object.entries(PREUS[id]).every(([k, n]) => save[k] >= n);
+export function buyChest(save, id) {
+  if (!PREUS[id] || !canBuyChest(save, id)) return null;
+  for (const k in PREUS[id]) save[k] -= PREUS[id][k];
+  addChest(save, id);
+  return PREUS[id];
+}
+// Obre un cofre. Retorna { id, frags, granats, sparks, gift, equip }, o null si no n'hi ha cap. frags: els fragments d'heroi (vegeu fragments.js).
+// equip: la peça que hi ha a dins i què se n'ha fet (vegeu `guarda`)
 export function openChest(save, id, rnd = Math.random) {
   if (!COFRES[id] || !(save.cofres[id] > 0)) return null;
   const d = COFRES[id];
   const pick = ([a, b]) => a + Math.floor(rnd() * (b - a + 1));
   const got = { id, granats: pick(d.granats), sparks: pick(d.sparks), gift: rnd() < d.gift && save.gifts < GIFT_MAX };
   save.cofres[id]--;
+  const f = fragsDeCofre(save, id, rnd);
+  got.frags = f.frags;
+  got.granats += f.granats;
   save.granats += got.granats;
   save.sparks += got.sparks;
   if (got.gift) save.gifts++;

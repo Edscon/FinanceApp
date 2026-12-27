@@ -95,18 +95,25 @@ def munt(g, c, r, s=3, n=46):
     for i in range(5): a, e = R.uniform(-1.1, 1.1), R.uniform(0.3, 1.0); p = c + A(np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)) * A(*r); g.posa(g.nom('j_'), gemma(p - A(0, 1, 0), (R.uniform(-0.4, 0.4), 1, 0.4), 5.4, 1.9, 6, i, 0.5), ('#c8324a', '#3fb49a', '#6a5ad0')[i % 3], w=0.6, brill=0.8, emet=0.12)
 
 
-def guilla():
-    """La cambra del tresor d'algú que encara no sap que li falten monedes."""
-    g = escena('preso', 7); mur(g); lloses(g); R = g.rg
-    # nínxol amb una finestreta alta per on entra la lluna, i la corda per on ha baixat
-    finestreta(g, 27, 122, ZP + 2, 9, 12, '#9fc4e8', 0.5); [g.posa(g.nom('ba'), con((27 + x, 108, ZP + 5), (27 + x, 136, ZP + 5), 0.8, 0.8), FE, w=0.6, brill=0.35, res=0.4) for x in (-5, 5)]; P = corba([(20, 136, ZP + 8), (18, 112, ZP + 10), (22, 80, ZP + 12), (19, 44, ZP + 13), (23, 14, ZP + 14)], pas=10); corda(g, 'co', P, 1.25, '#b09262', volta=3.0, w=0.6)
-    # cortina vermella
+def cortina(g, x0, x1, y0=140, y1=8, z=-50, recull=0.42, costat=1, col='#8a2735', c2='#4e131f', s=5, n=26):
+    """Una cortina de teatre, recollida a mitja alçada cap a un costat."""
     nu, nv = 60, 26; G = np.zeros((nu, nv, 3))
     for i in range(nu):
-        for j in range(nv): u, v = i / (nu - 1), j / (nv - 1); G[i, j] = (-74 + 48 * u * (1 - 0.42 * np.sin(np.pi * min(1, v * 1.25)) ** 2), 140 - 128 * v, -50 + 4.4 * np.sin(u * 26 + 0.6 * np.sin(v * 5)) * (0.7 + 0.5 * v))
-    g.posa('cor', graella(G[::-1]), '#7c2430', w=0.95, rev='#4a141e', plec=0.6, pell=taques('#8a2a35', '#561620', 7, 0.2, 5, 0.18, (0.6, 3, 1))); g.posa('cf', corba and tubm(corba([(-76, 62, -44), (-62, 54, -40), (-48, 57, -41), (-40, 64, -44)], pas=8), 1.5, 9), '#d2a048', w=0.7, brill=0.5)
-    munt(g, (-50, -8, -22), (28, 27, 20), 4, 52); munt(g, (60, -8, -40), (30, 34, 20), 6, 46); g.encasta(fig_objectes2.fes(fig_objectes2.NOMS['cofre_or_obert']), 1.75, A(39, 0, -4)); espasa_(g, 'es', A(-58, 36, -14), A(0.16, -1, 0.1), (0, 0.1, 1), k=1.9)
-    corona_(g, (56, 32, -30), 1.1); g.fanal(A(-30, 40, 20), '#ffc050', 0.5, 50); g.fanal(A(44, 44, 10), '#ffc050', 0.8, 40); g.glow(A(39, 24, 6), 30, '#ffc04a', 0.4); return g
+        for j in range(nv): u, v = i / (nu - 1), j / (nv - 1); e = 1 - recull * np.sin(np.pi * min(1, v * 1.2)) ** 2; k = u if costat > 0 else 1 - u; G[i, j] = ((x0 + (x1 - x0) * k * e) if costat > 0 else (x1 - (x1 - x0) * (1 - u) * e), y0 + (y1 - y0) * v, z + 4.4 * np.sin(u * n + 0.6 * np.sin(v * 5)) * (0.7 + 0.5 * v))
+    g.posa(g.nom('cor'), graella(G[::-1]), col, w=1.0, rev=c2, plec=0.6, pell=taques(col, c2, 7, 0.2, s, 0.18, (0.6, 3, 1)))
+
+
+def arlequi():
+    """L'escenari d'un teatre buit: el decorat encara penja, i els llums de peu cremen per a ningú."""
+    g = escena('preso', 7); posts(g, a='#7a5638', b='#4d3320'); R = g.rg; g.posa('w0', caixa((0, 80, ZP - 12), (120, 110, 2), 0.5), '#1c1a34', w=0, res=6, pell=taques('#232145', '#15132a', 26, 0.3, 4, 0.6)); lu = A(14, 104, ZP + 2)
+    g.posa('llu', torn([(0, -1.2), (32, -1.2), (33, 0), (32, 1.2), (0, 1.2)], lu, rot((1, 0, 0), 90)), '#f0dca0', w=1.0, res=0.7, emet=0.35, pell=taques('#f6e6b4', '#d9b878', 11, 0.25, 6, 0.14)); g.glow(lu, 58, '#ffd890', 0.35); g.fanal(lu + A(0, -10, 40), '#ffd8a0', 0.7, 80)
+    for i, (x, y, k) in enumerate(((-34, 118, 5.6), (-22, 84, 4.4), (52, 128, 5.0), (56, 84, 6.0), (-4, 136, 4.0))): c = A(x, y, ZP + 14); g.posa(g.nom('fil'), con(c, A(x, 165, ZP + 14), 0.35, 0.35), '#8d7a5a', w=0.4, res=0.4); an = np.radians(90 + 36 * np.arange(10)); g.posa(g.nom('es'), placa([(np.cos(a) * k * (1 if q % 2 == 0 else 0.45), np.sin(a) * k * (1 if q % 2 == 0 else 0.45)) for q, a in enumerate(an)], 1.0, c, rot((0, 1, 0), 14 * (i % 3 - 1)) @ rot((0, 0, 1), 8 * i), r=0.1), '#e8c878', w=0.8, res=0.35, pell=taques('#efcf7c', '#b98a44', 4, 0.2, i, 0.14))
+    for i, (x, z, h, k) in enumerate(((-62, -58, 20, 1), (-30, -64, 14, 1.2), (30, -64, 16, 1.1), (64, -58, 24, 1))): P = [(-24 * k, 0)] + [(-24 * k + 48 * k * t, h * (0.55 + 0.45 * np.sin(t * np.pi * 3 + i))) for t in np.linspace(0, 1, 19)] + [(24 * k, 0)]; g.posa(g.nom('ona'), placa(P[::-1], 0.9, (x, 0, z), np.eye(3), r=0.1), ('#3a5a86', '#2f4a74')[i % 2], w=0.9, res=0.6, pell=taques(('#3f628f', '#334f7a')[i % 2], '#22365a', 8, 0.2, i, 0.16))
+    cortina(g, -80, -18, costat=1); cortina(g, 18, 82, costat=-1, s=8)
+    for i in range(6):   # la bambolina de dalt
+        x = -75 + 30 * i; a = np.linspace(0, np.pi, 13); g.posa(g.nom('bam'), placa(([(-16, 16), (-16, 0)] + [(-16 * np.cos(q), -13 * np.sin(q)) for q in a] + [(16, 0), (16, 16)]), 1.8, (x, 146, -44 + (i % 2) * 2), np.eye(3), r=0.4), '#9a2c3a', w=1.0, res=0.6, pell=taques('#9a2c3a', '#5c1826', 7, 0.2, i, 0.16, (3, 0.6, 1))); g.posa(g.nom('ser'), tubm(np.array([(x - 16 * np.cos(q), 146 - 13 * np.sin(q), -41.5 + (i % 2) * 2) for q in a]), 1.3, 8), OR, w=0.7, brill=0.5)
+    for i, x in enumerate((-66, -44, 44, 66)): p = A(x, 0, 44); g.posa(g.nom('peu'), torn([(0, 0), (6, 0), (6.4, 1.4), (4.6, 2.6), (5.4, 8.0), (0, 8.0)], p, ang=lambda a, r, y: np.where(np.cos(a) > 0.3, 0.6, 1.0)), '#b07c38', w=0.8, brill=0.5, res=0.35); g.posa(g.nom('fl'), ovoide(p + A(0, 8.6, 0), (2.0, 3.4, 2.0)), '#fff0c0', w=0, emet=1, ombra=0, res=0.3); g.glow(p + A(0, 9, 0), 19, '#ff9a5a', 0.5); g.fanal(p + A(0, 12, -10), '#ff9a6a', 0.7, 34)
+    return g
 
 
 def arna():
@@ -228,7 +235,7 @@ def carter():
     return g
 
 
-HEROIS = dict(fanaler=fanaler, guilla=guilla, arna=arna, roc=roc, cremallot=cremallot, pescallunes=pescallunes, escuder=escuder, carter=carter)
+HEROIS = dict(fanaler=fanaler, arlequi=arlequi, arna=arna, roc=roc, cremallot=cremallot, pescallunes=pescallunes, escuder=escuder, carter=carter)
 def fes(v): return HEROIS[v]()
-NOMS = {'retrat_fanaler': 'fanaler', 'retrat_guilla': 'guilla', 'retrat_arna': 'arna', 'retrat_roc': 'roc', 'retrat_cremallot': 'cremallot', 'retrat_pescallunes': 'pescallunes', 'retrat_escuder': 'escuder', 'retrat_carter': 'carter'}
+NOMS = {'retrat_fanaler': 'fanaler', 'retrat_arlequi': 'arlequi', 'retrat_arna': 'arna', 'retrat_roc': 'roc', 'retrat_cremallot': 'cremallot', 'retrat_pescallunes': 'pescallunes', 'retrat_escuder': 'escuder', 'retrat_carter': 'carter'}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

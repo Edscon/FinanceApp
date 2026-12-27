@@ -3,11 +3,16 @@ import { newSave, normalize, settleFeats } from './meta.js';
 
 const KEY = 'rebot.desat.v1';
 
+// Un heroi pot marxar i deixar el lloc a un altre: el que se n'havia guanyat (nivell, fragments, mestria, marques) passa al nou.
+// 0.068: la Guilla se'n va i hi ha l'Arlequí.
+const RELLEU = { guilla: 'arlequi' };
+export const relleu = (text) => String(text).replace(/"([a-z]+)(_[a-z]+)?"/g, (tot, id, cua) => (Object.hasOwn(RELLEU, id) ? `"${RELLEU[id]}${cua || ''}"` : tot));
+
 export function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const s = normalize(JSON.parse(raw));
+      const s = normalize(JSON.parse(relleu(raw)));
       settleFeats(s); // les proeses que ja s'havien fet abans que n'hi hagués
       return s;
     }
@@ -36,7 +41,7 @@ export function storeRun(snap) {
 export function loadRun() {
   try {
     const raw = localStorage.getItem(RUN_KEY);
-    return raw ? JSON.parse(raw) : null;
+    return raw ? JSON.parse(relleu(raw)) : null;
   } catch (_) {
     return null;
   }
@@ -59,7 +64,8 @@ export function storeNit(text) {
 
 export function loadNit() {
   try {
-    return localStorage.getItem(NIT_KEY);
+    const text = localStorage.getItem(NIT_KEY);
+    return text ? relleu(text) : null;
   } catch (_) {
     return null;
   }

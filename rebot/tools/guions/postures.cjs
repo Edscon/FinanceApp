@@ -1,6 +1,6 @@
-// Postures: qui t'atacarà ja ho té a punt, l'heroi s'ajup quan apunta i es doblega quan rep, i cada retrat té el seu lloc.
-//   node tools/play.cjs tools/guions/postures.cjs "captura=apunt&seed=8&zona=1&sala=combat&enemics=banyut,calavera,rata:1&n=3&hp=6&heroi=guilla" 360 760 2
-//   node tools/play.cjs tools/guions/postures.cjs "captura=cop&seed=3&zona=1&sala=combat&enemics=guardia,rata:1&n=3&heroi=guilla&hp=6" 360 760 2
+// Postures: qui t'atacarà ja ho té a punt, l'heroi s'ajup quan apunta i es doblega quan rep, i cada bust té el seu lloc.
+//   node tools/play.cjs tools/guions/postures.cjs "captura=apunt&seed=8&zona=1&sala=combat&enemics=banyut,calavera,rata:1&n=3&hp=6&heroi=arlequi" 360 760 2
+//   node tools/play.cjs tools/guions/postures.cjs "captura=cop&seed=3&zona=1&sala=combat&enemics=guardia,rata:1&n=3&heroi=arlequi&hp=6" 360 760 2
 //   node tools/play.cjs tools/guions/postures.cjs "captura=cap&calabos=vila&seed=5&zona=2&sala=cap&hp=6" 360 760 2
 //   node tools/play.cjs tools/guions/postures.cjs "captura=retrats&herois=tots" 360 760 2
 const must = (ok, msg) => {
@@ -16,16 +16,17 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(1500); // els dibuixos que falten arriben després de la portada
     await page.click('[data-va=herois]');
     await page.waitForTimeout(1400);
-    // Cada retrat té un fons diferent: es mira una franja de dalt, on no hi arriba l'heroi
+    // Cada bust té un fons diferent: es mira una franja de dalt, on no hi arriba l'heroi
     const tons = await R(() =>
-      [...document.querySelectorAll('.heroi .retrat canvas')].map((cv) => {
-        const d = cv.getContext('2d').getImageData(cv.width * 0.08, cv.height * 0.1, cv.width * 0.2, cv.height * 0.12).data;
+      [...document.querySelectorAll('.carta.heroi .dins-quadre .pintura')].map((cv) => {
+        const d = cv.getContext('2d').getImageData(cv.width * 0.12, cv.height * 0.02, cv.width * 0.2, cv.height * 0.1).data;
         let t = [0, 0, 0];
         for (let i = 0; i < d.length; i += 4) t = t.map((x, j) => x + d[i + j]);
         return t.map((x) => Math.round((x / d.length) * 4)).join();
       })
     );
-    must(tons.length === 8 && new Set(tons).size === 8, `fons dels retrats: ${tons.join(' · ')}`);
+    const n = await R(() => window.rebot.META.HERO_IDS.length);
+    must(tons.length === n && new Set(tons).size === n, `fons dels busts: ${tons.join(' · ')}`);
     return shot('286-retrats.jpg');
   }
   await R(() => {

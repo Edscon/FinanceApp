@@ -3,5 +3,5 @@
 export const COSTAT = 132;
 export const COLS = 8;
 export const DINS = 0.809; // quina part de l’anell ocupa la cara
-export const CARES = ["porquet", "titella", "mandragora", "erico", "casera", "garsa", "monjo", "mercader", "cavaller", "mirallera", "rellotger", "apagallums", "fanaler", "guilla", "arna", "roc", "cremallot", "pescallunes", "escuder", "carter", "campana", "flor", "forjador", "espantall"];
+export const CARES = ["porquet", "titella", "mandragora", "erico", "casera", "garsa", "monjo", "mercader", "cavaller", "mirallera", "rellotger", "apagallums", "fanaler", "arlequi", "arna", "roc", "cremallot", "pescallunes", "escuder", "carter", "campana", "flor", "forjador", "espantall"];
 export const ANELLS = ["ferro", "esmalt", "or"];

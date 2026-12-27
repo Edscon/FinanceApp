@@ -1,5 +1,5 @@
 // La Mina, el repte del dia: la targeta amb la norma i el premi, una sala de cada mena i el resum.
-//   node tools/play.cjs tools/guions/mina.cjs "captura=targeta&calabos=mina&dia=20001&heroi=guilla&herois=tots" 360 760 2
+//   node tools/play.cjs tools/guions/mina.cjs "captura=targeta&calabos=mina&dia=20001&heroi=arlequi&herois=tots" 360 760 2
 //   node tools/play.cjs tools/guions/mina.cjs "captura=sala&calabos=mina&dia=20000&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/mina.cjs "captura=sala2&calabos=mina&dia=20003&sala=hard&heroi=roc&herois=tots" 360 760 2
 //   node tools/play.cjs tools/guions/mina.cjs "captura=final&calabos=mina&dia=20004&sala=elite&pas=3&millores=max&nivell=6" 360 760 2

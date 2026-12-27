@@ -6,10 +6,10 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=porta&calabos=eixam" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=modes" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=principal&nou=1" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=ranquing&viatge=4,2&marques=21000,9000&herois=tots&heroi=guilla" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=ranquing&viatge=4,2&marques=21000,9000&herois=tots&heroi=arlequi" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ranquing&viatge=2&idioma=es" 360 600 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ranquing&viatge=4,2&marques=21000,9000&idioma=en&text=2" 320 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=passar&mode=eixam&seed=3&fet=no&mercat=no&cofre=no&indret=no&temps=200&punts=4200&heroi=guilla&herois=tots&arts=espurna:2,orbes:2,tall:1" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=passar&mode=eixam&seed=3&fet=no&mercat=no&cofre=no&indret=no&temps=200&punts=4200&heroi=arlequi&herois=tots&arts=espurna:2,orbes:2,tall:1" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tria&mode=eixam&seed=3" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mostres&mode=eixam&hp=40&fet=no&mercat=no&arts=orbes:2,tall:3,pedra:3,ganivet:3&reaccions=tots&temps=140&or=900&seed=3" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mostres&mode=eixam&hp=40&fet=no&mercat=no&arts=orbes:2,tall:3,pedra:3,ganivet:3&reaccions=tots&temps=140&or=900&seed=4&idioma=es" 360 640 1
@@ -29,7 +29,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=final&mode=eixam&nit=far&seed=6&heroi=roc&herois=tots&punts=31200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&troballes=llima:4,candela:3,petard:2,neu:3,corona&nivell=46&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=farga&seed=5&heroi=arna&herois=tots&fanals=4&portal=si&punts=28200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=44&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&seed=15&cap_a=vila&heroi=roc&herois=tots&fanals=4&portal=si&punts=5200&fusio=puny,fil,pluja&arts=martell:2,cor:3&nivell=30&fet=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=vila&seed=5&heroi=guilla&herois=tots&fanals=4&portal=si&punts=14200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=38&fet=no&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=vila&seed=5&heroi=arlequi&herois=tots&fanals=4&portal=si&punts=14200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=38&fet=no&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&seed=14&cap_a=geoda&heroi=pescallunes&herois=tots&fanals=4&portal=si&punts=5200&fusio=puny,fil,pluja&arts=martell:2,cor:3&nivell=30&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=geoda&seed=5&heroi=carter&herois=tots&fanals=4&portal=si&punts=14200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=38&fet=no&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=far&mode=eixam&nit=far&seed=6&heroi=roc&herois=tots&punts=31200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&troballes=llima:4,candela:3,petard:2,neu:3,corona&nivell=46" 360 760 2
@@ -37,7 +37,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=far&mode=eixam&nit=far&seed=6&heroi=roc&herois=tots&punts=31200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&troballes=llima:4,candela:3,petard:2,neu:3,corona&nivell=46&idioma=en&text=2&calma=1&daltonic=1" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=fardesat" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=cementiri&seed=5&cap=si&fanals=4&heroi=roc&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=panta&seed=5&cap=si&fanals=4&heroi=guilla&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=panta&seed=5&cap=si&fanals=4&heroi=arlequi&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=farga&seed=5&cap=si&fanals=4&heroi=escuder&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=vila&seed=5&cap=si&fanals=4&heroi=arna&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=geoda&seed=5&cap=si&fanals=4&heroi=carter&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
@@ -72,7 +72,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&nit=vila&idioma=es&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&nit=vila&idioma=en&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=geoda&mode=eixam&nit=geoda&seed=3&temps=250&fanals=2&morts=540&nivell=12&reaccions=tots&mercat=no&fet=no&arts=orbes:3,tall:3,espurna:2" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=mirallera&mode=eixam&nit=geoda&seed=6&heroi=guilla&herois=tots&fanals=4&morts=3300&cap=si&reaccions=tots&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=30" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=mirallera&mode=eixam&nit=geoda&seed=6&heroi=arlequi&herois=tots&fanals=4&morts=3300&cap=si&reaccions=tots&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=30" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=lloc&mode=eixam&nit=geoda&seed=3&lloc=cambra" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=lloc&mode=eixam&nit=geoda&seed=3&lloc=mina" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=lloc&mode=eixam&nit=geoda&seed=3&lloc=bassa" 360 760 1
@@ -90,7 +90,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=fet&fet=banda&nit=vila&mode=eixam&seed=3&arts=orbes:3,tall:3,espurna:3,pedra:2&temps=150&fanals=1&nivell=9" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=fet&fet=veta&nit=geoda&mode=eixam&seed=3&arts=orbes:3,tall:3,espurna:3,pedra:2&temps=150&fanals=1&nivell=9" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=fanaler&herois=tots&seed=3&fet=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=guilla&herois=tots&seed=3&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=arlequi&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=arna&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=roc&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=cremallot&herois=tots&seed=3&fet=no" 360 760 2
@@ -601,23 +601,33 @@ module.exports = async (page, shot) => {
   }
 
   if (what === 'herois') {
-    // La targeta de cada heroi diu què fa a l'Eixam: els cors amb què hi entra i el seu tret
+    // La fitxa de cada heroi diu què fa a l'Eixam: els cors amb què hi entra, el seu efecte i amb què surt
     await page.waitForTimeout(500);
     await page.click('[data-va=herois]');
     await page.waitForTimeout(700);
-    const L = await page.locator('.carta.heroi').evaluateAll((C) => C.map((c) => { const e = c.querySelector('.habilitat.eixam'); return e && { id: c.dataset.id, cors: e.querySelectorAll('.cors canvas').length, icona: e.querySelectorAll(':scope > canvas').length, nom: e.querySelector('b').textContent, text: e.querySelector('.que').textContent, surt: e.querySelector('.surt').textContent, peça: e.querySelectorAll('.surt canvas').length }; }));
-    must(L.length === 8 && L.every(Boolean), `no totes les targetes parlen de l’Eixam: ${JSON.stringify(L)}`);
-    for (const o of L) must(o.icona === 1 && o.cors === (o.id === 'roc' ? 5 : 3) && o.nom && o.text.length > 30 && !/\{a\}/.test(o.text), `la targeta de ${o.id}: ${JSON.stringify(o)}`);
-    must(new Set(L.map((o) => o.nom)).size === 8, 'hi ha trets repetits');
-    must(L.every((o) => o.peça === 1 && /: ./.test(o.surt)) && new Set(L.map((o) => o.surt)).size === 8, `no diu amb què surt cadascú: ${JSON.stringify(L.map((o) => o.surt))}`);
-    must(!(await cap()).length, `a les targetes dels herois hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+    const ids = await page.locator('.carta.heroi').evaluateAll((C) => C.map((c) => c.dataset.id));
+    const L = [];
+    for (const id of ids) {
+      await page.locator(`.carta.heroi[data-id=${id}]`).scrollIntoViewIfNeeded();
+      await page.click(`.carta.heroi[data-id=${id}]`);
+      await page.waitForSelector('.vel.on .fitxa-heroi', { timeout: 4000 });
+      await page.waitForTimeout(450);
+      const o = await R(() => {
+        const [surt, efecte] = document.querySelectorAll('.fitxa-heroi .efecte');
+        return { cors: document.querySelectorAll('.fitxa-heroi .dada .cors canvas').length, icona: efecte.querySelectorAll('canvas').length, nom: efecte.querySelector('.nom').textContent, text: efecte.querySelector('.desc').textContent, surt: surt.querySelector('.nom').textContent };
+      });
+      L.push({ id, ...o });
+      must(!(await cap()).length, `a la fitxa de ${id} hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+      if (id === 'cremallot') await shot(q.get('idioma') ? `eixam-${q.get('idioma')}-herois.jpg` : '332-eixam-tret-herois.jpg');
+      await R(() => window.rebotBack());
+      await page.waitForTimeout(350);
+    }
+    must(L.length === (await R(() => window.rebot.META.HERO_IDS.length)), `falten herois: ${JSON.stringify(ids)}`);
+    for (const o of L) must(o.icona === 1 && o.cors === (o.id === 'roc' ? 5 : 3) && o.nom && o.text.length > 30 && !/\{a\}/.test(o.text), `la fitxa de ${o.id}: ${JSON.stringify(o)}`);
+    must(new Set(L.map((o) => o.nom)).size === L.length, 'hi ha efectes repetits');
+    must(L.every((o) => o.surt), `no diu amb què surt cadascú: ${JSON.stringify(L.map((o) => o.surt))}`);
     const sense = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
     must(!sense.length, `sense traduir: ${JSON.stringify(sense)}`);
-    await shot(q.get('idioma') ? `eixam-${q.get('idioma')}-herois.jpg` : '332-eixam-tret-herois.jpg');
-    // Més avall, les dels últims
-    await page.locator('.carta.heroi').last().scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    await shot(q.get('idioma') ? `eixam-${q.get('idioma')}-herois-2.jpg` : 'eixam-tret-herois-2.jpg');
     // Les millores del campament diuen si també compten a l'Eixam
     await page.click('[data-va=millores]');
     await page.waitForTimeout(700);
@@ -2787,7 +2797,7 @@ module.exports = async (page, shot) => {
   if (what === 'tret') {
     // El tret de cada heroi a l'Eixam (?heroi=...): l'avís en començar la nit, i el que fa i el que es veu quan el fa servir.
     const id = q.get('heroi') || 'fanaler';
-    const NOM = { fanaler: 'Encenedor', guilla: 'Gir', arna: 'Aleteig', roc: 'Estampada', cremallot: 'Metxa', pescallunes: 'Estrebada', escuder: 'Armadura', carter: 'Carta' };
+    const NOM = { fanaler: 'Encenedor', arlequi: 'Pirueta', arna: 'Aleteig', roc: 'Estampada', cremallot: 'Metxa', pescallunes: 'Estrebada', escuder: 'Armadura', carter: 'Carta' };
     const FOTO = { fanaler: '324-eixam-tret-fanaler.jpg', arna: '325-eixam-tret-arna.jpg', roc: '326-eixam-tret-roc.jpg', cremallot: '327-eixam-tret-cremallot.jpg', pescallunes: '328-eixam-tret-pescallunes.jpg', escuder: '329-eixam-tret-escuder.jpg', carter: '330-eixam-tret-carter.jpg' };
     const passos = (n) => R((n) => { window.rebot.steps(n); window.rebot.EIXAM.tick(0); }, n);
     const camina = (x, y) => R(([x, y]) => (window.rebot.EIXAM.estat().pilot = () => ({ x, y })), [x, y]);
@@ -2835,9 +2845,9 @@ module.exports = async (page, shot) => {
       await surtRuleta();
       await R(() => { const v = document.querySelector('.vel.on'); if (v) window.rebotBack(); });
       must((await mira('E.s.hero.hp')) === 6, `encendre el fanal no el cura: ${await mira('E.s.hero.hp')}`);
-    } else if (id === 'guilla') {
+    } else if (id === 'arlequi') {
       // Camina més de pressa i la fuetada és a punt molt abans
-      must((await mira('E.s.pace')) === 1.1, 'la Guilla no corre més');
+      must((await mira('E.s.pace')) === 1.1, 'l’Arlequí no corre més');
       await camina(1, 0);
       must(await fins(0.95, 'E.s.load >= 0.999'), 'la fuetada no es carrega abans');
       await foto();

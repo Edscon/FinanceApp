@@ -1,6 +1,7 @@
 # heroi.py — el que comparteixen els vuit herois nous: les cinc postures (quiet, dues passes, atacant i ferit), com planten els peus, i peces grosses que es llegeixen de lluny.
 from peces import *
 from mira import Figura, hexa, st
+from maq import Malla
 SUF = {'': '', 'a': '_a', 'f': '_f', 'c': '_c', 'd': '_d'}   # quiet · a punt d'atacar · rebent un cop · un peu davant · l'altre peu davant
 def noms(n): return {n + s: k for k, s in SUF.items()}
 quad = lambda p=9: lambda a, r, y: (np.abs(np.cos(a)) ** p + np.abs(np.sin(a)) ** p) ** (-1 / p)   # secció quadrada per a torn()
@@ -28,3 +29,25 @@ def cinta_vent(g, nom, P, am, col, col2, s=1, ona=0.55, w=1.0, forma=(0.55, 0.95
     """Una tira de roba que vola (bufanda, llaç)."""
     C = corba(P, pas=10); m = len(C); t = np.linspace(0, 1, m); u = np.linspace(-1, 1, n); W = am * np.interp(t, [0, 0.2, 1], forma)
     G = np.stack([C + np.stack([0.25 * np.sin(t * 9 + s) * k * W, k * W, ona * k * W * np.cos(t * 7 + s)], 1) for k in u], 0); g.posa(nom, graella(esparraca(fina(G, 2), 0.2, 4, 2 + s)), col, rev=col2, w=w, plec=0.36, pell=drap(col, col2, 9 + s, 0.5))
+def creix(g, k):
+    """Fa més gran tota la maqueta sense tocar el gruix de la línia: perquè un heroi baixet tingui el mateix traç que els altres."""
+    for p in g.P: m = p['m']; p['m'] = Malla(m.V * k, m.F, m.N, m.C)
+    for q in g.T: q['P'] = q['P'] * k
+    for q in g.fan + g.halo: q['p'] = np.asarray(q['p'], float) * k; q['r'] = q['r'] * k
+    return g
+def cosse(pose, a=(0.7, -0.6, 0.6), f=(-1.8, -0.5, -1.6), c=(0.3, -0.35, 0.4)):
+    """Com es mou el cos a cada postura: cap endavant quan ataca, enrere quan rep, i el balanceig de caminar."""
+    return A(*tria(pose, q=(0, 0, 0), a=a, f=f, c=c, d=(-c[0], c[1], c[2])))
+def gest(pose, **o): return [A(*v) for v in tria(pose, **o)]   # punts d'un braç (colze, mà, direcció del que agafa) segons la postura
+def agafa(g, n, s, sh, co, m, d, rb, pell, man, k=1.35, r=(2.7, 2.4, 2.2, 2.9), rev='#1b1820', pm=None, **o):
+    """Un braç sencer: la mà tancada de debò al voltant d'una barra (m, direcció d, radi rb) i la màniga fins a l'espatlla."""
+    wr = puny(g, 'm' + n, m, d, m - co, pell, rb, k, ma=s, w=0.95, **o); maniga(g, 'b' + n, sh, co, wr, man, r, rev, pm); return wr
+def bigoti(g, h, T, col, col2, k=1.0, puja=0.0, w=0.95, gr=1.25):
+    """Mig bigoti per banda, amb la punta amunt o avall. h: del punt de sota el nas a l'espai."""
+    for s in (-1, 1):
+        P = corba([h(0.2 * s, 0, 0.2), h(2.0 * s * k, -0.7 * k, 0.4), h(4.2 * s * k, (-1.0 + puja) * k, -0.5), h(5.8 * s * k, (-0.2 + puja * 1.9) * k, -1.6)], pas=7); g.posa('big%d' % s, tubm(P, np.interp(np.linspace(0, 1, len(P)), [0, 0.35, 0.75, 1], [0.8 * gr, 1.25 * gr, 0.8 * gr, 0.12]) * k, 9), col, w=w, pell=drap(col, col2, 5 + s))
+def ulls(g, cap, h, T, x, y, col, llum, r=(0.85, 0.6), inc=12, gl=2.2, tanca=1.0, d=None, blanc=None):
+    """Dos ulls encesos en forma d'ametlla, inclinats cap al nas. cap: la forma on seuen; h: de coordenades del cap a l'espai."""
+    for s in (-1, 1):
+        p, n = toca(cap, h(x * s, y, 0), T @ A(0, 0, -1) if d is None else d); B = base(T @ rot((0, 0, 1), inc * s) @ A(0, 1, 0), n); m = [(-r[0], 0.1), (-r[0] * 0.4, r[1] * 0.75 * tanca), (r[0] * 0.5, r[1] * 0.6 * tanca), (r[0], 0.0), (r[0] * 0.3, -r[1] * tanca), (-r[0] * 0.5, -r[1] * 0.8 * tanca)]
+        g.posa('ull%d' % s, placa(m[::-1], 0.16, p + n * 0.1, B, r=0.03, suau=True), blanc or col, w=0.45, emet=1, ombra=0, res=0.05); g.glow(p + n * 0.6, gl, llum, 0.5)

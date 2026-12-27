@@ -38,7 +38,7 @@ CAPS = dict(
     espantall=1.42, espantall_caigut=1.42, espantall2=1.42, espantall2_caigut=1.42, espantall_fals=1.42,
     troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3,
     carceller=1.3, carceller_pres=1.3, carceller2=1.3, carceller2_pres=1.3)
-HEROIS = dict(fanaler=.93, guilla=.95, arna=.92, roc=.9, cremallot=1, pescallunes=1.02, escuder=.95, escuder_sol=.82, carter=1)
+HEROIS = dict(fanaler=.93, arlequi=.95, arna=.92, roc=.9, cremallot=1, pescallunes=1.02, escuder=.95, escuder_sol=.82, carter=1)
 # Les postures van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop; i els herois, «_c» i «_d», una passa i l'altra.
 # Les dels herois són al fitxer de cada un (art/maquetes/fig_heroi_*.py); les altres, a postures.py
 AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
@@ -111,7 +111,6 @@ GRUPS = [
     ('fin', 5.5, ULTI),
     ('fin', 5, peces('far_terra')),
     ('gran', 17, HEROIS),
-    ('fin', 5, peces(*[f'retrat_{h}' for h in HEROIS if h != 'escuder_sol'])),
     ('fin', 7, peces(*[f'sala_{t}' for t in TEMES])),
     ('fin', 8, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **de('barana_'), **peces('lava')}),
     ('fin', 10, {**peces('toll_llot', 'toll_aigua', 'toll_cera', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),
@@ -121,7 +120,7 @@ GRUPS = [
 ]
 # Els que van sols, cada un en el seu fitxer, amb la seva qualitat
 SOLS = {'sala_*': 78, 'inici_fons': 80, 'inici_cripta': 80, 'inici_torre': 80, 'inici_vetlla': 80, 'inici_pou': 80, 'inici_mina': 80, 'inici_vila': 80, 'inici_eixam': 80,
-        'far_terra': 78, 'retrat_*': 80, 'titol': 86, **{h: 86 for h in HEROIS}}
+        'far_terra': 78, 'titol': 86, **{h: 86 for h in HEROIS}}
 # Els fulls, per l'ordre en què fan falta. Un dibuix va al primer que el demana; el que no demana ningú va a l'últim. Quins es carreguen a cada
 # lloc ho decideix web/js/carregues.js; una prova mira que cap mapa de L'Eixam no necessiti el full d'un altre.
 FULLS = [
@@ -369,7 +368,7 @@ def main():
             ple = sum(fitxa[n][0] * fitxa[n][1] for n in noms) / (w * h)
             print(f'{nom}: {len(noms)} dibuixos, {w}×{h}, ple al {100 * ple:.0f} %, {os.path.getsize(os.path.join(ART, nom + ".webp")) / 1000:.0f} KB')
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'cares')):
+        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'cares', 'bustos')):
             os.remove(os.path.join(ART, x))
     pes = {x[:-5]: round(os.path.getsize(os.path.join(ART, x)) / 1000) for x in sorted(os.listdir(ART)) if x.endswith('.webp')}
     with open(TAULA, 'w', encoding='utf8') as f:

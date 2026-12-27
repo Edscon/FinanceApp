@@ -4,7 +4,7 @@ import { icon, iconaAPunt } from './icons.js';
 import { FORA, marcAPunt, pintaMarc } from './marcs.js';
 import { caresAPunt, pintaCara } from './cares.js';
 import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, setState } from './relics.js';
-import { SPRITES, PORTRAIT, portrait, imatgesRetrat } from './art.js';
+import { SPRITES } from './art.js';
 import { carrega, hiEs, quanArribi } from './imatges.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
@@ -13,10 +13,11 @@ import * as COFRES from './cofres.js';
 import * as PANELL from './panells.js';
 import { DUNGEONS, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
-import { gains, alEixam } from './herois.js';
+import { gains, rarDe } from './herois.js';
 import { potMillorar, potCombinar } from './equip.js';
 import * as EQUIP from './equip-panell.js';
-import { TRETS, INICI, ARTEFACTES, PROESES, GRAUS, tretDiu } from './eixam-dades.js';
+import * as HEROIS from './herois-panell.js';
+import { PROESES, GRAUS } from './eixam-dades.js';
 import { queObre } from './proeses.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
@@ -28,6 +29,7 @@ const CURSE_LINE = '#7d4fc2';
 const root = () => document.getElementById('ui');
 const unit = () => (document.getElementById('app').clientWidth || 360) / 360;
 const dprOf = () => Math.min(window.devicePixelRatio || 1, 3);
+export const midaPx = (n) => Math.max(1, Math.round(n * unit() * dprOf())); // unitats de pantalla → píxels d'un llenç
 let current = null;
 
 // El signe de percentatge no se separa mai del seu número en canviar de línia
@@ -61,7 +63,7 @@ function rough(W, H, inset, seed, cut = 2.2) {
   ];
 }
 
-// `o.marc`: un marc pintat (marcs.js) en lloc del de tinta; el llenç és una mica més gros que la targeta, perquè en sobresurt
+// `o.fill`: null si no n'ha de tenir. `o.marc`: un marc pintat (marcs.js) en lloc del de tinta; el llenç és una mica més gros que la targeta, perquè en sobresurt
 function drawFrame(cv, w, h, o) {
   const dpr = dprOf();
   const k = unit() * (o.k || 2.3); // píxels de pantalla per unitat de tinta
@@ -75,7 +77,7 @@ function drawFrame(cv, w, h, o) {
   const seed = o.seed || 3;
   const edge = rough(W, H, 1.3, seed);
   // Fons pla amb una ombra molt suau, vora fina i un filet interior
-  shape(c, edge, { fill: o.fill || '#17161b', line: 0, seed, shade: o.shade ?? 0.22, light: o.light ?? 0.03, hatch: 0 });
+  if (o.fill !== null) shape(c, edge, { fill: o.fill || '#17161b', line: 0, seed, shade: o.shade ?? 0.22, light: o.light ?? 0.03, hatch: 0 });
   if (o.marc && marcAPunt()) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     pintaMarc(c, o.marc, cv.width, cv.height, unit() * dpr);
@@ -617,21 +619,6 @@ export function spriteEl(name, size, shadow = false) {
   return cv;
 }
 
-// Retrat il·lustrat d'un heroi com a element; `width` en unitats de pantalla
-function portraitEl(id, width) {
-  const k = (width * unit() * dprOf()) / PORTRAIT.w;
-  const cv = el('canvas', 'pintura');
-  cv.width = Math.round(PORTRAIT.w * k);
-  cv.height = Math.round(PORTRAIT.h * k);
-  cv.style.width = `calc(var(--u) * ${width})`;
-  cv.style.height = `calc(var(--u) * ${Math.round((width * PORTRAIT.h) / PORTRAIT.w)})`;
-  const c = cv.getContext('2d');
-  c.scale(cv.width / PORTRAIT.w, cv.height / PORTRAIT.h);
-  portrait(c, id);
-  if (!imatgesRetrat(id).every(hiEs)) carrega(imatgesRetrat(id)).then(() => portrait(c, id));
-  return cv;
-}
-
 // ---------- Campament: la pantalla d'entre partides ----------
 
 let camp = null;
@@ -649,7 +636,7 @@ export function hubClose() {
   setTimeout(() => c.node.remove(), 260);
 }
 
-const shake = (node) => {
+export const shake = (node) => {
   A.play('deny');
   node.classList.remove('no');
   void node.offsetWidth;
@@ -662,92 +649,6 @@ function price(cost, can) {
   return p;
 }
 
-// El que fa l'heroi a l'Eixam: els cors amb què hi entra, el seu tret amb les xifres del rang que té, i l'artefacte amb què surt
-function tretEixam(save, id, level, rank) {
-  const d = TRETS[id];
-  const box = el('div', 'habilitat eixam');
-  const cap = el('span', 'on');
-  const cors = el('span', 'cors');
-  for (let i = 0; i < alEixam(id, level, META.metaOf(save)).hp / 2; i++) cors.append(iconEl('heart', 11));
-  cap.append(el('i', null, 'A l’Eixam'), cors);
-  const que = el('span', 'que');
-  que.append(el('b', null, put(`${tr(d.name)}${['', ' II', ' III', ' IV'][rank]}`)), ` ${tretDiu(id, rank, num)}`);
-  const surt = el('span', 'surt');
-  surt.append(iconEl(INICI[id], 17), el('span', null, T('Surt amb: {x}', { x: tr(ARTEFACTES[INICI[id]].name) })));
-  const tx = el('span', 'tx');
-  tx.append(cap, que, surt);
-  box.append(iconEl(d.icon, 26), tx);
-  return box;
-}
-
-function heroCard(c, id) {
-  const { save } = c.o;
-  const h = HEROES[id];
-  const owned = save.heroes.includes(id);
-  const picked = save.hero === id;
-  const card = el('button', `carta heroi${picked ? ' triat' : ''}${owned ? '' : ' tancat'}`);
-  card.type = 'button';
-  card.dataset.id = id;
-  frame(card, { fill: picked ? '#22262c' : '#201f26', inner: picked ? '#2f8fa0' : RAR_LINE[0], seed: hash(id) });
-  const ic = el('div', 'retrat');
-  ic.append(portraitEl(id, 76));
-  if (!owned) ic.append(iconEl('lock', 24));
-  const tx = el('div', 'tx');
-  // El nivell propi de l'heroi: el que ja ha guanyat i el que ve
-  const lv = META.heroLevel(save, id);
-  const gn = gains(id, lv.level);
-  const stats = el('div', 'dades');
-  const hearts = el('span', 'cors');
-  for (let i = 0; i < (h.hp + gn.hp) / 2; i++) hearts.append(iconEl('heart', 13));
-  stats.append(hearts, el('span', null, T('Atac {n}', { n: h.atk + gn.atk })), el('span', null, h.speed > 1 ? 'Ràpida' : h.speed < 1 ? 'Lent' : ''));
-  const skill = el('div', 'habilitat');
-  // Amb la variant triada, la targeta explica la variant
-  if (owned && META.usesAlt(save, id)) skill.append(el('b', null, h.alt.name), ` ${h.alt.desc}`);
-  else skill.append(el('b', null, `${h.skillName}${['', ' II', ' III', ' IV'][gn.rank]}`), ` ${h.skillDesc}${gn.rank ? ` ${h.ranks[gn.rank - 1].now}` : ''}`);
-  tx.append(el('div', 'nom', h.name));
-  if (owned) tx.append(levelRow(lv));
-  tx.append(stats, el('div', 'desc', h.desc), skill);
-  for (const p of gn.mods) {
-    const perk = el('div', 'habilitat');
-    perk.append(el('b', null, p.name), ` ${p.desc}`);
-    tx.append(perk);
-  }
-  tx.append(tretEixam(save, id, lv.level, gn.rank));
-  const next = owned ? META.heroNext(save, id) : null;
-  if (next) {
-    // Botó dins la targeta: puja aquest heroi sense triar-lo
-    const up = el('span', `pujada${META.canLevel(save, id) ? ' pot' : ''}`);
-    up.setAttribute('role', 'button');
-    up.setAttribute('aria-label', T('Puja {name} al nivell {n}', { name: h.name, n: next.level }));
-    const nx = el('span', 'seguent');
-    nx.append(T('Nivell {n}: ', { n: next.level }), el('b', null, next.title));
-    up.append(nx, el('b', 'cost', String(lv.need)), iconEl('granat', 15));
-    up.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      levelUp(c, id, up);
-    });
-    tx.append(up);
-  }
-  if (owned) tx.append(masteryRow(c, id));
-  const side = el('div', 'costat');
-  if (picked) side.append(iconEl('check', 22), el('span', 'estat', 'Triat'));
-  else if (owned) side.append(el('span', 'estat tria', 'Tria'));
-  else side.append(price(h.cost, save.sparks >= h.cost));
-  card.append(ic, tx, side);
-  card.addEventListener('click', () => {
-    if (picked) return;
-    if (owned) META.pickHero(save, id);
-    else if (!META.buyHero(save, id)) {
-      shake(card);
-      return;
-    }
-    A.play(owned ? 'pick' : 'buy');
-    c.o.onChange('hero', owned ? null : id);
-    hubRefresh(owned ? null : id);
-  });
-  return card;
-}
-
 // Tres rombes: un per repte, ple si ja és fet
 function gems(m) {
   const box = el('span', 'gemmes');
@@ -755,28 +656,45 @@ function gems(m) {
   return box;
 }
 
-// Fila de mestria de la targeta d'un heroi: els tres reptes d'un cop d'ull. Tocar-la n'obre el detall sense triar l'heroi.
-function masteryRow(c, id) {
+// Fila de mestria de la fitxa d'un heroi: com juga als rebots, amb els tres reptes d'un cop d'ull. Tocar-la n'obre el detall.
+export function masteryRow(c, id, torna) {
   const { save } = c.o;
   const m = META.mastery(save, id);
-  const row = el('span', `mestria${m.open ? ' oberta' : ''}`);
-  row.setAttribute('role', 'button');
+  const row = el('button', `mestria${m.open ? ' oberta' : ''}`);
+  row.type = 'button';
   row.setAttribute('aria-label', T('Mestria de {name}', { name: HEROES[id].name }));
-  row.append(gems(m), el('span', 'etq', m.open ? (META.usesAlt(save, id) ? 'Variant triada' : 'Variant oberta') : T('Mestria {n}/{total}', { n: m.done, total: m.total })), el('span', 'mes', '›'));
-  row.addEventListener('click', (ev) => {
-    ev.stopPropagation();
+  row.append(el('b', null, 'Als rebots'), gems(m), el('span', 'etq', m.open ? (META.usesAlt(save, id) ? 'Variant triada' : 'Variant oberta') : T('Mestria {n}/{total}', { n: m.done, total: m.total })), el('span', 'mes', '›'));
+  row.addEventListener('click', () => {
     A.play('tap');
-    mastery({ save, id, onChange: () => c.o.onChange('alt', id), onClose: () => hubRefresh() });
+    mastery({ save, id, onChange: () => c.o.onChange('alt', id), onClose: torna });
   });
   return row;
 }
 
-// Panell de mestria d'un heroi: els tres reptes amb el seu avenç i la variant de l'habilitat que obren
+// Com juga un heroi als rebots: les xifres, l'habilitat, i els tres reptes amb el seu avenç i la variant que obren
 export function mastery({ save, id, onChange, onClose }) {
   const h = HEROES[id];
   const m = META.mastery(save, id);
   const body = el('div', 'cos ajustos reptes');
   body.append(el('h2', 'titol', T('Mestria de {name}', { name: h.name })), el('p', 'sub', m.open ? 'Has superat els tres reptes.' : 'Supera els tres reptes per obrir una variant de l’habilitat.'));
+  // L'habilitat, amb el que hi han afegit els nivells
+  const lv = META.heroLevel(save, id);
+  const gn = gains(id, lv.level);
+  const qui = el('div', 'resum als-rebots');
+  frame(qui, { fill: '#1c1b21', seed: 47 });
+  const stats = el('div', 'dades');
+  const hearts = el('span', 'cors');
+  for (let i = 0; i < (h.hp + gn.hp) / 2; i++) hearts.append(iconEl('heart', 13));
+  stats.append(hearts, el('span', null, T('Atac {n}', { n: h.atk + gn.atk })), el('span', null, h.speed > 1 ? 'Ràpida' : h.speed < 1 ? 'Lent' : ''));
+  const skill = el('div', 'habilitat');
+  skill.append(el('b', null, `${h.skillName}${['', ' II', ' III', ' IV'][gn.rank]}`), ` ${h.skillDesc}${gn.rank ? ` ${h.ranks[gn.rank - 1].now}` : ''}`);
+  qui.append(stats, el('p', null, h.desc), skill);
+  for (const p of gn.mods) {
+    const perk = el('div', 'habilitat');
+    perk.append(el('b', null, p.name), ` ${p.desc}`);
+    qui.append(perk);
+  }
+  body.append(qui);
   const box = el('div', 'resum');
   frame(box, { fill: '#1c1b21', seed: 53 });
   for (const r of m.list) {
@@ -828,21 +746,6 @@ export function mastery({ save, id, onChange, onClose }) {
   show(body, 'fosc').back = done;
 }
 
-// Nivell d'un heroi, amb la barra de granats que té per pujar-lo
-function levelRow(lv) {
-  const row = el('div', 'nivell');
-  row.append(el('b', null, T('Nivell {n}', { n: lv.level })));
-  if (lv.need === null) row.append(el('span', null, 'màxim'));
-  else {
-    const bar = el('div', 'barra');
-    const fill = el('i');
-    fill.style.width = `${Math.round((lv.into / lv.need) * 100)}%`;
-    bar.append(fill);
-    row.append(bar, el('span', null, `${lv.into}/${lv.need}`));
-  }
-  return row;
-}
-
 function upgradeCard(c, u) {
   const { save } = c.o;
   const lvl = META.levelOf(save, u.id);
@@ -878,7 +781,7 @@ function upgradeCard(c, u) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { equip: EQUIP.equip, modes: PANELL.modes, graus: PANELL.graus, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, modes: PANELL.modes, graus: PANELL.graus, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel };
 
 // Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
 export function hubRefresh(flash = null) {
@@ -924,12 +827,10 @@ export function hubRefresh(flash = null) {
   let list;
   if (PANELS[c.tab]) list = PANELS[c.tab](c);
   else {
-    const herois = c.tab === 'herois';
     const head = el('div', 'cap');
-    head.append(el('h2', 'titol', herois ? 'Herois' : 'Millores'), el('p', 'sub', herois ? 'Cada heroi juga diferent. Els granats el pugen de nivell.' : 'Les millores valen per a totes les partides.'));
+    head.append(el('h2', 'titol', 'Millores'), el('p', 'sub', 'Les millores valen per a totes les partides.'));
     list = el('div', 'rotlle');
-    if (herois) for (const id of Object.keys(HEROES)) list.append(heroCard(c, id));
-    else for (const u of META.UPGRADES) list.append(upgradeCard(c, u));
+    for (const u of META.UPGRADES) list.append(upgradeCard(c, u));
     c.mid.append(head, list);
   }
   c.list = list;
@@ -952,7 +853,7 @@ export function hubOpen(tab, sub = null) {
   hubRefresh();
 }
 
-// Puja un heroi de nivell amb granats
+// Puja un heroi de nivell amb els seus fragments
 function levelUp(c, id, node) {
   if (c.leaving) return;
   const up = META.levelUp(c.o.save, id);
@@ -1016,15 +917,19 @@ function home(c) {
   );
   c.mid.append(cols, el('div', 'aire'));
 
-  // La placa de l'heroi: nom, nivell, granats i els dos botons
+  // La placa de l'heroi: nom, nivell, fragments i els dos botons
   const lv = META.heroLevel(save, save.hero);
   const plate = el('div', 'placa');
-  const gem = el('div', 'gema');
-  gem.append(el('b', null, String(lv.level)));
+  const r = rarDe(save.hero);
   const col = el('div', 'tx');
-  col.append(el('div', 'nom', HEROES[save.hero].name), levelRow(lv));
-  plate.append(gem, col);
-  const next = META.heroNext(save, save.hero);
+  col.append(el('div', 'nom', HEROES[save.hero].name), HEROIS.barraFrag(lv, r));
+  plate.append(HEROIS.rombeEl(lv.level, r, 'gros'), col);
+  plate.setAttribute('role', 'button');
+  plate.addEventListener('click', () => {
+    if (!camp || camp.leaving) return;
+    A.play('tap');
+    HEROIS.fitxa(c, save.hero);
+  });
   if (c.fresh) {
     // Acaba de pujar: es diu què ha guanyat
     plate.classList.add('puja');
@@ -1034,10 +939,8 @@ function home(c) {
     c.fresh = null;
   }
   const row = el('div', 'accions');
-  if (next) {
-    const can = META.canLevel(save, save.hero);
-    const up = button('Puja de nivell', () => levelUp(c, save.hero, up), `petit puja${can ? ' pot' : ''}`);
-    up.append(iconEl('granat', 15), el('b', null, String(lv.need)));
+  if (META.canLevel(save, save.hero)) {
+    const up = button('Puja de nivell', () => levelUp(c, save.hero, up), 'petit puja pot');
     row.append(up);
   }
   row.append(button('Canvia d’heroi', () => hubOpen('herois'), 'petit canvia'));

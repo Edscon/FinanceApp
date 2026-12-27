@@ -361,7 +361,7 @@ export function brake(s) {
 }
 
 // Habilitat de l'heroi: el que passa quan el jugador toca la pantalla en ple vol.
-// (tx, ty) és el punt tocat; només la Guilla el fa servir. Una vegada per llançament (dues amb alguns rangs).
+// (tx, ty) és el punt tocat; només l'Arlequí el fa servir. Una vegada per llançament (dues amb alguns rangs).
 export function skill(s, tx, ty) {
   const h = s.hero;
   const kind = HEROES[h.type].skill || 'clavada';
@@ -380,7 +380,7 @@ export function skill(s, tx, ty) {
     const dy = ty - h.y;
     const d = hyp(dx, dy);
     if (d < 4) return false;
-    // Gir fantasma (variant): conserva menys velocitat, però travessa l'enemic següent
+    // Pirueta fantasma (variant): conserva menys velocitat, però travessa l'enemic següent
     const v = alt ? Math.max(sp, full * (k.keep || 0.55)) * alt.keep : Math.max(sp, full * (k.keep || 0.55));
     h.vx = (dx / d) * v;
     h.vy = (dy / d) * v;

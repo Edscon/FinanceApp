@@ -1,7 +1,7 @@
 // Captures i comprovacions de la fase 5 (campament, herois, millores, habilitats i segon alè).
 // Ús:
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=camp&espurnes=135&herois=tots" 360 760 2
-//   node tools/play.cjs tools/guions/fase5.cjs "captura=herois&espurnes=135" 360 760 2
+//   node tools/play.cjs tools/guions/fase5.cjs "captura=herois&frags=arlequi:10" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=millores&espurnes=400" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=habilitat&heroi=roc&seed=5&enemics=rata,ratpenat&n=6" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=ale&seed=5&millores=max" 360 760 2
@@ -26,12 +26,13 @@ module.exports = async (page, shot) => {
   } else if (what === 'herois') {
     await page.click('.pestanya[data-va=herois]');
     await page.waitForTimeout(400);
-    must((await R(() => document.querySelectorAll('.carta.heroi.tancat').length)) === (await R(() => window.rebot.META.HERO_IDS.length - 1)), 'tots els herois menys el primer haurien d’estar tancats');
-    await page.click('.carta.heroi:nth-child(2)');
+    must((await R(() => document.querySelectorAll('.carta.heroi.tancat').length)) === (await R(() => window.rebot.META.HERO_IDS.length - 2)), 'només haurien d’estar oberts el Fanaler i l’Arlequí');
+    await page.click('.carta.heroi[data-id=arlequi]');
     await page.waitForTimeout(600);
-    const s = await R(() => ({ hero: window.rebot.save.hero, sparks: window.rebot.save.sparks, room: window.rebot.g.s.hero.type }));
-    const left = +q.get('espurnes') - (await R(() => window.rebot.HEROES.guilla.cost));
-    must(s.hero === 'guilla' && s.sparks === left && s.room === 'guilla', `compra d’heroi incorrecta: ${JSON.stringify(s)}`);
+    await page.click('.fitxa-heroi .boto.tria');
+    await page.waitForTimeout(600);
+    const s = await R(() => ({ hero: window.rebot.save.hero, room: window.rebot.g.s.hero.type }));
+    must(s.hero === 'arlequi' && s.room === 'arlequi', `triar un heroi: ${JSON.stringify(s)}`);
     await shot('23-herois.jpg');
   } else if (what === 'millores') {
     await page.click('.pestanya[data-va=millores]');

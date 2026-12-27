@@ -1,5 +1,5 @@
 // Captures i comprovacions de la pantalla d'inici: l'escena, els cofres, les missions i el regal del dia.
-//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=guilla&granats=14&espurnes=90&cofres=2,1,1&calabos=torre" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:5&espurnes=90&cofres=2,1,1&calabos=torre" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=cofres&dia=20000&cofres=2,1,1" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=regal&dia=20000" 360 640 2
@@ -22,15 +22,19 @@ module.exports = async (page, shot) => {
     must(!out.length, `botons fora de lloc o massa petits: ${out}`);
     must((await dot('.rombe[data-va=cofres]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.pestanya[data-va=herois]')) && !(await dot('.rombe[data-va=missions]')), 'els punts d’avís no lliguen');
     await shot('216-inici.jpg');
-    // Tocar l'heroi obre els herois; tocar el cofre de l'escena, els cofres
+    // Tocar l'heroi obre la seva fitxa o la llista; tocar el cofre de l'escena, els cofres
     await page.mouse.click(w / 2, h * 0.53);
     await page.waitForTimeout(400);
     must(await page.locator('.carta.heroi').count(), 'tocar l’heroi no obre la llista');
-    // Pujar un heroi des de la targeta no el tria
-    await page.click('.carta.heroi[data-id=roc] .pujada');
-    await page.waitForTimeout(300);
-    const s = await R(() => [window.rebot.save.hero, window.rebot.save.lvl.roc, window.rebot.save.granats]);
-    must(s.join() === 'guilla,2,9', `pujar des de la targeta: ${s}`);
+    // Pujar un heroi des de la fitxa no el tria
+    await page.click('.carta.heroi[data-id=roc]');
+    await page.waitForTimeout(500);
+    await page.click('.fitxa-heroi .boto.pot');
+    await page.waitForTimeout(400);
+    const s = await R(() => [window.rebot.save.hero, window.rebot.save.lvl.roc, window.rebot.save.frag.roc]);
+    must(s.join() === 'arlequi,2,1', `pujar des de la fitxa: ${s}`);
+    await page.click('.fitxa-heroi .tanca');
+    await page.waitForTimeout(400);
     await home();
     await page.mouse.click(w * 0.78, h * 0.6);
     await page.waitForTimeout(400);

@@ -135,33 +135,28 @@ module.exports = async (page, shot) => {
     console.log(JSON.stringify([a, b]));
     must(a.ok && b.alt && b.vola === 1 && b.hp < a.hp, `el correu urgent no ha rebotat: ${JSON.stringify([a, b])}`);
   } else if (what === 'targetes') {
-    // Amb tots els herois oberts: cinc companys al fons i vuit targetes, cadascuna amb el seu retrat
+    // Amb tots els herois oberts: la fitxa de cada un dels dos, amb la seva habilitat dels rebots
     const camp = await R(() => ({ amics: window.rebot.save.heroes.filter((id) => id !== window.rebot.save.hero), heroi: window.rebot.g.s.hero.type, total: window.rebot.META.HERO_IDS.length }));
     console.log(JSON.stringify(camp));
-    must(camp.total === 8 && camp.amics.length === 7 && camp.heroi === 'escuder', `inici incorrecte: ${JSON.stringify(camp)}`);
+    must(camp.amics.length === camp.total - 1 && camp.heroi === 'escuder', `inici incorrecte: ${JSON.stringify(camp)}`);
     await shot('248-inici-escuder.jpg');
     await page.tap('.pestanya >> nth=0');
     await page.waitForTimeout(700);
-    const a = await R(() =>
-      [...document.querySelectorAll('.carta.heroi')].map((c) => ({
-        nom: c.querySelector('.nom').textContent,
-        habilitat: c.querySelector('.habilitat b').textContent,
-        retrat: (() => {
-          const cv = c.querySelector('.retrat .pintura');
-          if (!cv || !cv.width) return 0;
-          const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-          let n = 0;
-          for (let i = 0; i < d.length; i += 16) if (d[i] + d[i + 1] + d[i + 2] > 240) n++;
-          return Math.round((n / (d.length / 16)) * 100);
-        })(),
-      }))
-    );
-    console.log(JSON.stringify(a));
-    const by = Object.fromEntries(a.map((x) => [x.nom, x]));
-    must(a.length === 8 && by.Escuder && by.Escuder.habilitat === 'Salt' && by.Carter && by.Carter.habilitat === 'Carta', `falten herois: ${JSON.stringify(a)}`);
-    must(a.every((x) => x.retrat >= 5), `hi ha algun retrat buit: ${JSON.stringify(a.map((x) => [x.nom, x.retrat]))}`);
-    await R(() => document.querySelector('.carta.heroi:last-child').scrollIntoView({ block: 'end' }));
-    await page.waitForTimeout(300);
-    await shot('249-targetes-noves.jpg');
+    for (const [id, nom, habilitat] of [['escuder', 'Escuder', 'Salt'], ['carter', 'Carter', 'Carta']]) {
+      await page.locator(`.carta.heroi[data-id=${id}]`).scrollIntoViewIfNeeded();
+      await page.click(`.carta.heroi[data-id=${id}]`);
+      await page.waitForSelector('.vel.on .fitxa-heroi', { timeout: 4000 });
+      await page.waitForTimeout(500);
+      must((await page.locator('.fitxa-heroi .capsal .titol').textContent()) === nom, `la fitxa de ${nom}`);
+      if (id === 'carter') await shot('249-targetes-noves.jpg');
+      await page.locator('.fitxa-heroi .mestria').scrollIntoViewIfNeeded();
+      await page.click('.fitxa-heroi .mestria');
+      await page.waitForSelector('.vel.on .als-rebots', { timeout: 4000 });
+      must((await page.locator('.als-rebots .habilitat b').first().textContent()) === habilitat, `l’habilitat de ${nom}`);
+      await R(() => window.rebotBack());
+      await page.waitForTimeout(300);
+      await R(() => window.rebotBack());
+      await page.waitForTimeout(400);
+    }
   } else throw new Error('captura desconeguda: ' + what);
 };

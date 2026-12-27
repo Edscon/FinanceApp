@@ -71,7 +71,12 @@ module.exports = async (page, shot) => {
     if (lang !== 'ca') await pic(162, 'millores');
     await page.click('.pestanya[data-va=herois]');
     await page.waitForTimeout(200);
-    await page.click('.camp .mestria >> nth=0');
+    await fits('herois');
+    await page.click('.carta.heroi >> nth=0');
+    await page.waitForSelector('.vel.on .fitxa-heroi', { timeout: 4000 });
+    await fits('fitxa');
+    await page.locator('.fitxa-heroi .mestria').scrollIntoViewIfNeeded();
+    await page.click('.fitxa-heroi .mestria');
     await fits('mestria');
     await R(() => window.rebot.UI.close(true));
     await page.click('.pestanya[data-va=jugar]');

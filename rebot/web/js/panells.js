@@ -1,14 +1,18 @@
 // panells.js — els apartats de la pantalla d'inici: modes, dificultat, rànquing, cofres, missions i regal del dia.
 // Cada funció omple `c.mid` amb una capçalera i una llista, com la resta de pestanyes del campament (vegeu ui.js).
-import { el, button, frame, iconEl, spriteEl, caraEl, hash, show, close, hubRefresh, RAR_LINE } from './ui.js';
+import { el, button, frame, iconEl, spriteEl, caraEl, hash, show, close, hubRefresh, shake, RAR_LINE } from './ui.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
 import { NITS, RUTA, MAPES, MITJOS, PRIMER, PASSOS, GRAUS } from './eixam-dades.js';
 import * as PROESA from './proeses.js';
 import * as RANG from './rang.js';
+import { HEROES } from './data.js';
 import { receptari } from './eixam-panells.js';
 import { sortida } from './equip-panell.js';
+import { fragments, heroiNou } from './herois-panell.js';
+import { SURTEN } from './fragments.js';
+import { rarDe } from './herois.js';
 import { RARS, SURT } from './equip.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
@@ -302,6 +306,12 @@ export function chestsPanel(c) {
     if (n) ic.append(el('b', 'compte', `×${n}`));
     const tx = el('div', 'tx');
     tx.append(el('div', 'nom', d.name));
+    // Els fragments: els de l'heroi que es porta i els d'uns quants més, i de quines rareses poden ser
+    const S = SURTEN[id];
+    const fr = el('div', 'dins de-frags');
+    fr.append(iconEl(`frag${rarDe(save.hero)}`, 19), el('span', null, put(`${S.propis[0]}–${S.propis[1]} · ${tr(HEROES[save.hero].name)}`)));
+    fr.append(el('span', 'mes', S.altres === 1 ? 'i un altre heroi' : T('i {n} herois més', { n: S.altres })));
+    tx.append(fr);
     const what = el('div', 'dins');
     what.append(el('span', null, `${d.granats[0]}–${d.granats[1]}`), iconEl('granat', 15), el('span', null, `${d.sparks[0]}–${d.sparks[1]}`), iconEl('spark', 15));
     tx.append(what);
@@ -318,13 +328,34 @@ export function chestsPanel(c) {
       odds.append(o);
     });
     tx.append(odds);
-    if (d.gift) tx.append(el('div', 'desc', d.gift === 1 ? 'I una relíquia per començar la partida següent.' : 'A vegades, una relíquia per començar la partida.'));
+    if (d.gift) {
+      const g = el('div', 'dins relic');
+      g.append(iconEl('bossa', 16), el('span', null, d.gift === 1 ? 'Una relíquia de sortida' : 'A vegades, una relíquia de sortida'));
+      tx.append(g);
+    }
     if (!n) tx.append(el('div', 'desc', DE_ON[id]));
     card.append(ic, tx);
-    if (n) card.append(button('Obre', () => openOne(c, id), 'obre'));
+    // Obrir-ne un, o comprar-ne: la fusta i el ferro, amb espurnes; l'or, amb granats
+    const bot = el('div', 'botons');
+    if (n) bot.append(button('Obre', () => openOne(c, id), 'obre'));
+    const [quin, preu] = Object.entries(COFRES.PREUS[id])[0];
+    const pot = COFRES.canBuyChest(save, id);
+    const compra = button('Compra', () => {
+      if (!COFRES.buyChest(save, id)) {
+        shake(compra);
+        return;
+      }
+      A.play('buy');
+      c.o.onChange('compra-cofre', id);
+      hubRefresh(id);
+    }, `petit compra${pot ? '' : ' car'}`);
+    compra.append(el('b', null, String(preu)), iconEl(quin === 'granats' ? 'granat' : 'spark', 15));
+    compra.setAttribute('aria-label', put(`${tr('Compra')}: ${tr(d.name)}, ${preu} ${tr(quin === 'granats' ? 'granats' : 'espurnes')}`));
+    bot.append(compra);
+    card.append(bot);
     list.append(card);
   }
-  c.mid.append(head('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'Es guanyen jugant. A dins hi ha granats, espurnes i una peça d’equip.'), list);
+  c.mid.append(head('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'A dins hi ha fragments d’heroi, una peça d’equip, granats i espurnes.'), list);
   return list;
 }
 
@@ -344,6 +375,7 @@ export function openOne(c, id) {
     close();
     hubRefresh();
   };
+  const nous = got.frags.filter((x) => x.nou).sort((a, b) => rarDe(a.id) - rarDe(b.id)); // el més rar, l'últim
   const reveal = () => {
     if (!shut.isConnected) return;
     A.play('buy');
@@ -354,6 +386,7 @@ export function openOne(c, id) {
       x.append(icon, el('b', null, n), el('span', null, label));
       return x;
     };
+    if (got.frags.length) stage.after(fragments(got.frags));
     loot.append(cell(iconEl('granat', 34), `+${got.granats}`, 'granats'), cell(iconEl('spark', 34), `+${got.sparks}`, 'espurnes'));
     if (got.gift) loot.append(cell(iconEl('bossa', 34), '+1', 'relíquia de sortida'));
     body.insertBefore(sortida(got.equip), loot);
@@ -366,12 +399,23 @@ export function openOne(c, id) {
       body.append(button('Torna', leave, 'fluix'));
     } else body.append(button('Recull-ho', leave));
   };
-  show(body, 'fosc').back = leave;
+  const mostra = () => {
+    show(body, 'ple').back = leave;
+    reveal();
+  };
+  // Si hi ha els últims fragments d'un heroi que no es tenia, primer es veu ell, sol
+  const presenta = () => (nous.length ? heroiNou(c, nous.shift(), presenta) : mostra());
+  const obre = () => {
+    if (!shut.isConnected) return;
+    if (nous.length) presenta();
+    else reveal();
+  };
+  show(body, 'ple').back = leave;
   A.play('pick');
-  if (ACC.calm) reveal();
+  if (ACC.calm) obre();
   else {
     stage.classList.add('tremola');
-    setTimeout(reveal, 620);
+    setTimeout(obre, 620);
   }
 }
 

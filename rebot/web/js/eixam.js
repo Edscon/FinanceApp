@@ -79,9 +79,10 @@ const HN = 2048;
 // rank: el rang del seu tret (TRETS), del 0 al 3. gold: monedes amb què surt. discount: part que li rebaixen el canvi de targetes.
 // luck: com li surten de sovint els artefactes que lliguen amb el que porta. gift: talismans que porta de casa.
 // nit: el mapa on comença el viatge (el primer, si no es diu), i pas: quin fa (vegeu `rutaFins`). grau: com de dur és (GRAUS)
+// crit: la part dels seus cops que fan el triple de mal. inici: a quin nivell porta l'artefacte amb què surt
 // calma: segons que la nit s'espera, si l'heroi no es mou, abans d'enviar ningú (la primera nit de totes)
 // oberts: els artefactes tancats que ja s'han obert. crida: la fusió marcada al receptari; les seves dues parts surten més sovint
-export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, calma = 0, view = [125, 262], first = INICI[hero] } = {}) {
+export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, calma = 0, crit = 0, inici = 1, view = [125, 262], first = INICI[hero] } = {}) {
   const ruta = rutaFins(nit, pas);
   const s = {
     seed, nit, ruta, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), rnd: rng(seed), t: 0, calma,
@@ -92,7 +93,7 @@ export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler
     guany: 0, net: null, multMax: 1, // les espurnes guanyades, els cops rebuts al mapa més net on s'ha vençut el cap, i el que més s'han multiplicat els punts
     phase: 'joc', view, power, power0: power, pace: speed * TRETS[hero].pas, revives,
     tret: tretNou(rank), rebaixa: clamp(discount, 0, 0.5), sort: luck, oberts: [...oberts], crida: crida && (RECEPTES[crida] || esFos(crida)) ? crida : null, foses: 0, cim: 0, llegendes: 0, // foses: fusions fetes en aquest viatge; cim: fins a quin nivell ha arribat un artefacte; llegendes: pujades llegendàries
-    hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, r: 5.2, inv: 0, walk: false, snare: 0, kx: 0, ky: 0 },
+    hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, crit, r: 5.2, inv: 0, walk: false, snare: 0, kx: 0, ky: 0 },
     path: [[0, 0]], load: 0, whip: null, spin: 0, sense: 1,
     slots: [], st: null, heat: 0,
     foes: [], shots: [], bombs: [], pools: [], ghosts: [], tops: [], winds: [], // el que llancen els artefactes
@@ -119,7 +120,7 @@ export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler
     boss: null, ids: 1, events: [],
     head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160),
   };
-  if (first) s.slots.push(slot([first]));
+  if (first) s.slots.push(slot([first], inici));
   // La Butxaca: un talismà de casa, a l'atzar (amb la mateixa llavor, sempre el mateix)
   const talismans = Object.keys(ARTEFACTES).filter((id) => ARTEFACTES[id].tal && obert(s, id));
   for (let i = 0; i < gift && talismans.length; i++) s.slots.push(slot(talismans.splice(Math.floor(hash(seed, 917, i) * talismans.length), 1)));
@@ -162,7 +163,7 @@ export const obert = (s, id) => !ARTEFACTES[id].tancat || s.oberts.includes(id);
 
 // Suma els talismans. Les xifres on menys és millor (cada quants segons, cada quants morts) es combinen a l'inrevés.
 function stats(s) {
-  const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: 0, gel: 0,
+  const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: s.hero.crit || 0, gel: 0,
     or: 1, sort: 0, reac: 0, fort: 0, temps: 0, mancat: 0, esq: 0, eco: 0, franc: 0, doble: 0, petard: 0, neu: 0, ampolla: 0, bolet: 0, dalla: 0, lluna: 0, ulti: 0, critmes: 0, ferit: 0, remata: 0, dent: 0 };
   s.q = {}; // les taules dels que es porten, amb tot el que els ha millorat (vegeu eixam-pujades.js)
   for (const a of s.slots) {
@@ -1003,7 +1004,7 @@ function walk(s, inp, dt) {
   // El Cremallot: la metxa s'allarga amb el que camina
   if (h.type === 'cremallot' && on) T.metxa = Math.min(tq(s, 'llarg'), T.metxa + hyp(h.x - abans[0], h.y - abans[1]));
   if (on) {
-    s.load = Math.min(1, s.load + dt / (R.load * (h.type === 'guilla' ? tq(s, 'carrega') : 1)));
+    s.load = Math.min(1, s.load + dt / (R.load * (h.type === 'arlequi' ? tq(s, 'carrega') : 1)));
     s.whip = null;
   } else if (h.walk) {
     const pow = s.load;

@@ -12,7 +12,16 @@ module.exports = async (page, shot) => {
   const must = (ok, msg) => {
     if (!ok) throw new Error(msg);
   };
-  const card = (id) => `.carta.heroi[data-id="${id}"]`;
+  // La fitxa d'un heroi, i d'allà, els seus reptes
+  const obre = async (id) => {
+    if (!(await page.locator('.galeria').count())) await page.click('.pestanya[data-va=herois]');
+    await page.waitForTimeout(500);
+    await page.locator(`.carta.heroi[data-id="${id}"]`).scrollIntoViewIfNeeded();
+    await page.click(`.carta.heroi[data-id="${id}"]`);
+    await page.waitForSelector('.vel.on .fitxa-heroi', { timeout: 4000 });
+    await page.waitForTimeout(500);
+  };
+  const fila = () => R(() => { const m = document.querySelector('.fitxa-heroi .mestria'); return { text: m.querySelector('.etq').textContent, plens: m.querySelectorAll('.gemmes i.fet').length, total: m.querySelectorAll('.gemmes i').length }; });
   const panel = () => R(() => ({
     titol: (document.querySelector('.reptes .titol') || {}).textContent,
     reptes: [...document.querySelectorAll('.reptes .repte')].map((r) => ({ nom: r.querySelector('.fila span').textContent, xifra: r.querySelector('.fila b').textContent, fet: r.classList.contains('fet'), barra: r.querySelector('.barra i').style.width })),
@@ -24,38 +33,34 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(700);
 
   if (what === 'reptes') {
-    // La targeta de l'heroi ensenya la mestria d'un cop d'ull; tocar-la obre els reptes sense canviar d'heroi
+    // La fitxa de l'heroi ensenya la mestria d'un cop d'ull; tocar-la obre els reptes sense canviar d'heroi
     await R(() => {
-      window.rebot.save.hero = 'guilla';
+      window.rebot.save.hero = 'arlequi';
       window.rebot.camp();
     });
     await page.waitForTimeout(600);
-    await page.tap('.pestanya >> nth=0');
-    await page.waitForTimeout(700);
-    const row = await R((sel) => {
-      const m = document.querySelector(sel + ' .mestria');
-      return { text: m.querySelector('.etq').textContent, plens: m.querySelectorAll('.gemmes i.fet').length, total: m.querySelectorAll('.gemmes i').length, tancats: document.querySelectorAll('.carta.heroi.tancat .mestria').length };
-    }, card('fanaler'));
-    must(row.text === 'Mestria 1/3' && row.plens === 1 && row.total === 3 && row.tancats === 0, `fila de mestria incorrecta: ${JSON.stringify(row)}`);
-    await page.tap(card('fanaler') + ' .mestria');
+    await obre('fanaler');
+    const row = await fila();
+    must(row.text === 'Mestria 1/3' && row.plens === 1 && row.total === 3, `fila de mestria incorrecta: ${JSON.stringify(row)}`);
+    await page.locator('.fitxa-heroi .mestria').scrollIntoViewIfNeeded();
+    await page.tap('.fitxa-heroi .mestria');
     await page.waitForTimeout(700);
     const p = await panel();
     console.log(JSON.stringify(p));
     must(p.titol === 'Mestria de Fanaler' && p.reptes.length === 3, `panell incorrecte: ${JSON.stringify(p)}`);
     must(p.reptes[0].xifra === '9/10' && !p.reptes[0].fet && p.reptes[0].barra === '90%' && p.reptes[1].fet && p.reptes[2].xifra === '3/8', `avenç incorrecte: ${JSON.stringify(p.reptes)}`);
     must(p.variant === 'Variant: Clavada carregada' && p.tancada && !p.commuta, `la variant hauria de ser tancada: ${JSON.stringify(p)}`);
-    must((await R(() => window.rebot.save.hero)) === 'guilla', 'obrir els reptes no ha de canviar l’heroi triat');
+    must((await R(() => window.rebot.save.hero)) === 'arlequi', 'obrir els reptes no ha de canviar l’heroi triat');
     await shot('76-mestria-reptes.jpg');
     await page.tap('.reptes .boto');
     await page.waitForTimeout(500);
-    must(await R(() => !document.querySelector('.reptes') && document.querySelectorAll('.carta.heroi').length === 8), 'en tornar s’ha de veure la llista d’herois');
+    must((await page.locator('.vel.on .fitxa-heroi').count()) === 1 && !(await page.locator('.reptes').count()), 'en tornar s’ha de veure la fitxa de l’heroi');
   } else if (what === 'variant') {
-    // Amb els tres reptes fets, la variant es pot triar; la targeta ho diu i la partida la porta
-    await page.tap('.pestanya >> nth=0');
-    await page.waitForTimeout(700);
-    await page.locator(card('cremallot')).scrollIntoViewIfNeeded();
-    must((await R((sel) => document.querySelector(sel + ' .mestria .etq').textContent, card('cremallot'))) === 'Variant oberta', 'la fila hauria de dir que la variant és oberta');
-    await page.tap(card('cremallot') + ' .mestria');
+    // Amb els tres reptes fets, la variant es pot triar; la fitxa ho diu i la partida la porta
+    await obre('cremallot');
+    must((await fila()).text === 'Variant oberta', 'la fila hauria de dir que la variant és oberta');
+    await page.locator('.fitxa-heroi .mestria').scrollIntoViewIfNeeded();
+    await page.tap('.fitxa-heroi .mestria');
     await page.waitForTimeout(700);
     let p = await panel();
     must(p.reptes.every((r) => r.fet) && !p.tancada && p.commuta && p.variant === 'Variant: Guspira', `panell incorrecte: ${JSON.stringify(p)}`);
@@ -64,14 +69,13 @@ module.exports = async (page, shot) => {
     const on = await R(() => ({ alt: window.rebot.save.alt.cremallot === true, si: document.querySelector('.reptes .variant .commuta').classList.contains('si'), desat: JSON.parse(localStorage.getItem('rebot.desat.v1')).alt }));
     must(on.alt && on.si && on.desat.cremallot === true, `la variant no s’ha triat o no s’ha desat: ${JSON.stringify(on)}`);
     await shot('77-mestria-variant.jpg');
+    must((await page.locator('.als-rebots .habilitat b').first().textContent()) === 'Guspira' || (await page.locator('.reptes .variant .fila span').first().textContent()).includes('Guspira'), 'el plafó no ensenya la variant');
     await page.tap('.reptes .boto');
     await page.waitForTimeout(600);
-    const c = await R((sel) => ({ habilitat: document.querySelector(sel + ' .habilitat b').textContent, fila: document.querySelector(sel + ' .mestria .etq').textContent }), card('cremallot'));
-    console.log(JSON.stringify(c));
-    must(c.habilitat === 'Guspira' && c.fila === 'Variant triada', `la targeta no ensenya la variant: ${JSON.stringify(c)}`);
-    await R((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), card('cremallot'));
-    await page.waitForTimeout(300);
+    must((await fila()).text === 'Variant triada', `la fitxa no diu que la variant és triada: ${JSON.stringify(await fila())}`);
     await shot('78-targeta-variant.jpg');
+    await page.click('.fitxa-heroi .tanca');
+    await page.waitForTimeout(400);
     await page.click('.pestanya[data-va=jugar]');
     await rebots(page);
     await page.waitForTimeout(2000);

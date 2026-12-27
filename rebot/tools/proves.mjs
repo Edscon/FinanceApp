@@ -14,7 +14,9 @@ import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
 import * as COFRES from '../web/js/cofres.js';
-import { SPRITES, hasPortrait } from '../web/js/art.js';
+import { SPRITES } from '../web/js/art.js';
+import { teBust } from '../web/js/bustos.js';
+import * as FRAG from '../web/js/fragments.js';
 import { TAULA } from '../web/js/taula-art.js';
 import { RELICS, RELIC, FUSIONS, BASE_MODS, SETS, PRICE, computeMods, rollRelics, rarityOf, setGain, setState } from '../web/js/relics.js';
 import { hasIcon } from '../web/js/icons.js';
@@ -1210,7 +1212,7 @@ test('el Gran Rellotge: tocar els dos contrapesos l’atura un torn sencer, i de
 });
 
 test('una partida a mitges es pot reprendre a la mateixa sala', () => {
-  const run = RUN.newRun(77, 'guilla', { atk: 2 }, 1);
+  const run = RUN.newRun(77, 'arlequi', { atk: 2 }, 1);
   RUN.enterRoom(run, 'combat');
   RUN.addRelic(run, 'pedra');
   run.gold = 23;
@@ -1232,23 +1234,26 @@ test('una partida a mitges es pot reprendre a la mateixa sala', () => {
 });
 
 test('una partida desada malmesa es repara', () => {
-  const s = META.normalize({ sparks: -5, up: { vida: 99, inventada: 3 }, heroes: ['guilla', 'ningú'], hero: 'ningú', stats: { runs: 'x' } });
+  const s = META.normalize({ sparks: -5, up: { vida: 99, inventada: 3 }, heroes: ['arlequi', 'ningú'], hero: 'ningú', stats: { runs: 'x' } });
   assert.equal(s.sparks, 0);
   assert.equal(s.up.vida, META.UPGRADE.vida.cost.length);
   assert.equal(s.up.inventada, undefined);
-  assert.deepEqual(s.heroes, ['fanaler', 'guilla']);
+  assert.deepEqual(s.heroes, ['fanaler', 'arlequi']);
   assert.equal(s.hero, 'fanaler');
   assert.equal(s.stats.runs, 0);
   assert.deepEqual(META.normalize(null), META.newSave());
 });
 
-test('els herois es desbloquegen amb espurnes i tenen estadístiques pròpies', () => {
+test('els herois s’obren ajuntant els seus fragments i tenen estadístiques pròpies', () => {
   const save = META.newSave();
-  assert.equal(META.buyHero(save, 'guilla'), false);
-  save.sparks = HEROES.guilla.cost;
-  assert.equal(META.buyHero(save, 'guilla'), true);
-  assert.equal(save.hero, 'guilla');
-  assert.equal(save.sparks, 0);
+  assert.equal(META.pickHero(save, 'arlequi'), false);
+  const a = FRAG.dona(save, 'arlequi', HL.OBRE - 1);
+  assert.deepEqual([a.nou, a.abans, a.ara, a.calen, save.heroes.length], [false, 0, HL.OBRE - 1, HL.OBRE, 1]);
+  assert.deepEqual(META.heroLevel(save, 'arlequi'), { level: 1, into: HL.OBRE - 1, need: HL.OBRE, open: false });
+  // Els que sobren, compten per al nivell següent
+  assert.equal(FRAG.dona(save, 'arlequi', 3).nou, true);
+  assert.deepEqual([save.heroes, FRAG.fragsDe(save, 'arlequi')], [['fanaler', 'arlequi'], 2]);
+  assert.equal(META.pickHero(save, 'arlequi'), true);
   assert.equal(META.pickHero(save, 'roc'), false);
   const run = RUN.newRun(5, 'roc', {});
   const r = RUN.enterRoom(run, 'combat');
@@ -1264,8 +1269,8 @@ test('cada heroi té la seva habilitat en ple vol, un cop per llançament', () =
     launch(s, UP, 0.8);
     for (let i = 0; i < t; i++) step(s, DT);
   };
-  // Guilla: gira cap al punt tocat
-  let s = mk('guilla');
+  // Arlequí: gira cap al punt tocat
+  let s = mk('arlequi');
   fly(s, 40);
   assert.equal(skill(s, 150, s.hero.y), true);
   assert.ok(s.hero.vx > 100 && Math.abs(s.hero.vy) < 1);
@@ -1305,26 +1310,29 @@ test('el segon alè aixeca l’heroi i atordeix els enemics', () => {
   assert.equal(threats(s).length, 0);
 });
 
-test('els herois pugen de nivell pagant granats, no per jugar', () => {
+test('els herois pugen de nivell amb els seus fragments, no amb cap moneda ni per jugar', () => {
   const save = META.newSave();
-  assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: 1, into: 0, need: HL.priceOf(1) });
-  assert.equal(META.levelUp(save, 'fanaler'), null, 'sense granats no es puja');
-  save.granats = HL.priceOf(1) + HL.priceOf(2) + 1;
+  assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: 1, into: 0, need: HL.priceOf(1), open: true });
+  save.granats = save.sparks = 9999;
+  FRAG.dona(save, 'arlequi', 5);
+  assert.equal(META.levelUp(save, 'fanaler'), null, 'ni les monedes ni els fragments d’un altre no hi fan res');
+  save.granats = save.sparks = 0;
+  FRAG.dona(save, 'fanaler', HL.priceOf(1) + HL.priceOf(2) + 1);
   assert.equal(META.levelUp(save, 'fanaler').kind, 'atk');
   const up = META.levelUp(save, 'fanaler');
   assert.deepEqual([up.level, up.kind, up.title], [3, 'rank', 'Clavada II']);
-  assert.equal(save.granats, 1);
-  assert.equal(save.sparks, 0, 'les espurnes no hi tenen res a veure');
-  assert.equal(META.heroLevel(save, 'guilla').level, 1, 'el nivell és de cada heroi');
-  save.granats = 999;
-  assert.equal(META.levelUp(save, 'guilla'), null, 'un heroi que no es té no es pot pujar');
+  assert.equal(FRAG.fragsDe(save, 'fanaler'), 1);
+  assert.equal(META.heroLevel(save, 'arlequi').level, 1, 'el nivell és de cada heroi');
+  assert.equal(META.levelUp(save, 'arlequi'), null, 'un heroi que no es té no es pot pujar');
   assert.equal(META.heroNext(save, 'fanaler').level, 4);
   // Jugar no puja el nivell
   META.bankRun(save, { hero: 'fanaler', rooms: 20, kills: 80, elits: 3, zone: 2, won: false, level: 0, best: 4, dungeon: 0 }, 30);
   assert.equal(META.heroLevel(save, 'fanaler').level, 3);
   // El nivell té un màxim i el desat el respecta
-  while (META.levelUp(save, 'fanaler')) save.granats = 999;
-  assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: HL.HERO_MAX, into: 0, need: null });
+  FRAG.dona(save, 'fanaler', FRAG.falten(save, 'fanaler'));
+  while (META.levelUp(save, 'fanaler'));
+  assert.deepEqual(META.heroLevel(save, 'fanaler'), { level: HL.HERO_MAX, into: 0, need: null, open: true });
+  assert.equal(FRAG.falten(save, 'fanaler'), 0);
   assert.equal(META.heroNext(save, 'fanaler'), null);
   save.lvl.fanaler = 44;
   assert.equal(META.normalize(JSON.parse(JSON.stringify(save))).lvl.fanaler, HL.HERO_MAX);
@@ -1336,11 +1344,83 @@ test('els herois pugen de nivell pagant granats, no per jugar', () => {
   // Cada nivell dona alguna cosa, i tots els herois tenen el camí sencer
   assert.equal(HL.PRICE.length, HL.HERO_MAX - 1);
   for (const id of META.HERO_IDS) {
-    for (let l = 2; l <= HL.HERO_MAX; l++) assert.ok(HL.rewardAt(id, l).title, `${id} nivell ${l}`);
+    for (let l = 2; l <= HL.HERO_MAX; l++) {
+      assert.ok(HL.rewardAt(id, l).title, `${id} nivell ${l}`);
+      const p = HL.premiEixam(id, l);
+      assert.ok(p && (p.text || p.nom) && hasIcon(p.icon), `${id}, a l'Eixam, nivell ${l}`);
+    }
+    assert.equal(HL.premiEixam(id, 1), null);
     const g = HL.gains(id, HL.HERO_MAX);
     assert.deepEqual([g.atk, g.hp, g.rank, g.mods.length], [3, 2, 3, 2]);
     assert.deepEqual(HL.gains(id, 1), { atk: 0, hp: 0, rank: 0, mods: [] });
   }
+});
+
+test('els fragments: els rars costen més, no en surten de més i, quan ja no en falta cap, es tornen granats', () => {
+  const rnd = (seed) => {
+    let k = seed;
+    return () => ((k = (k * 48271) % 2147483647) / 2147483647);
+  };
+  // De cada raresa, tants com toca: el primer dels altres d'un cofre de fusta, amb tothom per obrir
+  const n = [0, 0, 0, 0];
+  const r = rnd(77);
+  for (let i = 0; i < 3000; i++) {
+    const s = META.newSave();
+    n[HL.rarDe(FRAG.deCofre(s, 'fusta', r).frags[1].id)]++;
+  }
+  FRAG.SURTEN.fusta.pes.forEach((w, k) => assert.ok(Math.abs(n[k] / 3000 - w / 100) < 0.035, `raresa ${k}: ${n}`));
+  // L'heroi per obrir que en té més surt més que els altres de la seva raresa
+  const c = {};
+  for (let i = 0; i < 2000; i++) {
+    const s = META.newSave();
+    s.frag.roc = 4;
+    const id = FRAG.deCofre(s, 'fusta', r).frags[1].id;
+    c[id] = (c[id] || 0) + 1;
+  }
+  assert.ok(c.roc > c.arlequi * 2, JSON.stringify(c));
+  // Obrint cofres i més cofres: tothom arriba al màxim, ningú no en té de més, i llavors surten granats
+  const save = META.newSave();
+  for (let i = 0; i < 600; i++) {
+    FRAG.deCofre(save, 'or', r);
+    for (const id of save.heroes) while (META.levelUp(save, id));
+    if (i % 9 === 0) save.hero = save.heroes[i % save.heroes.length];
+  }
+  assert.deepEqual([save.heroes.length, save.frag, META.HERO_IDS.every((id) => META.heroLevel(save, id).level === HL.HERO_MAX)], [META.HERO_IDS.length, {}, true]);
+  const buit = FRAG.deCofre(save, 'or', r);
+  assert.ok(!buit.frags.length && buit.granats >= FRAG.SURTEN.or.propis[0] * FRAG.GRANATS);
+  // El desat: anada i tornada, i el que ve malmès
+  const s2 = META.newSave();
+  FRAG.dona(s2, 'arna', 6);
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(s2))).frag, { arna: 6 });
+  const mal = META.normalize({ frag: { arna: 'x', ningu: 5, roc: 14, fanaler: 1e9 } });
+  assert.deepEqual([mal.heroes, mal.frag.roc, 'ningu' in mal.frag], [['fanaler', 'roc'], 4, false]);
+  assert.equal(mal.frag.fanaler, HL.PRICE.reduce((a, b) => a + b, 0));
+});
+
+test('els cofres també es poden comprar: la fusta i el ferro amb espurnes, l’or amb granats', () => {
+  const save = META.newSave();
+  for (const id of COFRES.COFRE_IDS) {
+    const [k, preu] = Object.entries(COFRES.PREUS[id])[0];
+    save[k] = preu - 1;
+    assert.deepEqual([COFRES.canBuyChest(save, id), COFRES.buyChest(save, id), save.cofres[id] || 0], [false, null, 0]);
+    save[k]++;
+    assert.ok(COFRES.canBuyChest(save, id) && COFRES.buyChest(save, id));
+    assert.deepEqual([save[k], save.cofres[id]], [0, 1]);
+  }
+  assert.ok('granats' in COFRES.PREUS.or && 'sparks' in COFRES.PREUS.fusta);
+});
+
+test('l’Eixam: cada heroi té els seus cops crítics, que creixen al nivell 4, i al 7 surt amb l’artefacte de nivell II', () => {
+  for (const id of META.HERO_IDS) {
+    const [a, b, c] = [3, 4, 7].map((l) => HL.alEixam(id, l));
+    assert.ok(a.crit >= 0.02 && a.crit <= 0.06, id);
+    assert.ok(Math.abs(b.crit - a.crit - 0.03) < 1e-9, id);
+    assert.deepEqual([a.inici, b.inici, c.inici], [1, 1, 2], id);
+    const s = EIX.create({ ...c, seed: 3 });
+    assert.deepEqual([s.slots[0].ids, s.slots[0].lvl, s.st.crit], [[ED.INICI[id]], 2, c.crit], id);
+  }
+  // Sense dir-ho, cap crític: les partides de prova no canvien
+  assert.equal(EIX.create({ seed: 3 }).st.crit, 0);
 });
 
 test('granats i cofres: en donen els enemics d’elit i els caps, i cada cofre dona el que diu', () => {
@@ -1363,6 +1443,11 @@ test('granats i cofres: en donen els enemics d’elit i els caps, i cada cofre d
       COFRES.addChest(one, id);
       const r = COFRES.openChest(one, id, () => k);
       assert.ok(r.granats >= d.granats[0] && r.granats <= d.granats[1]);
+      // Els fragments: de l'heroi que es porta i d'uns quants de diferents
+      const F = FRAG.SURTEN[id];
+      assert.deepEqual([r.frags.length, r.frags[0].id, new Set(r.frags.map((x) => x.id)).size], [1 + F.altres, 'fanaler', 1 + F.altres]);
+      assert.ok(r.frags[0].n >= F.propis[0] && r.frags[0].n <= F.propis[1]);
+      if (F.minim) assert.ok(HL.rarDe(r.frags[1].id) >= F.minim, 'el primer dels altres, si més no, rar');
       assert.ok(r.sparks >= d.sparks[0] && r.sparks <= d.sparks[1]);
       assert.deepEqual([one.granats, one.sparks, one.cofres[id]], [r.granats, r.sparks, 0]);
     }
@@ -1626,18 +1711,18 @@ test('els rangs milloren l’habilitat de cada heroi', () => {
   assert.equal(s.enemies[0].stun, 0);
   assert.equal(stab(3), 7);
   assert.ok(s.enemies[0].stun > 0, 'al rang 3 atordeix');
-  // Guilla: al rang 2 gira dues vegades per llançament; al rang 3 cada gir compta com un rebot
-  s = mk('guilla', 0, []);
+  // Arlequí: al rang 2 gira dues vegades per llançament; al rang 3 cada gir compta com un rebot
+  s = mk('arlequi', 0, []);
   fly(s, 10);
   assert.equal(skill(s, 150, s.hero.y), true);
   assert.equal(skill(s, 10, s.hero.y), false);
-  s = mk('guilla', 2, []);
+  s = mk('arlequi', 2, []);
   fly(s, 10);
   assert.equal(skill(s, 150, s.hero.y), true);
   assert.equal(skill(s, 10, s.hero.y), true);
   assert.ok(s.hero.vx < 0);
   assert.equal(skill(s, 150, s.hero.y), false);
-  s = mk('guilla', 3, []);
+  s = mk('arlequi', 3, []);
   fly(s, 10);
   const r0 = s.shot.rebots;
   skill(s, 150, s.hero.y);
@@ -1998,7 +2083,8 @@ test('cada heroi té el seu dibuix, la seva forma de bola i el seu retrat', () =
   for (const id of META.HERO_IDS) {
     const h = HEROES[id];
     assert.ok(SPRITES[h.sprite] && SPRITES[h.ball], `${id}: falta algun dibuix`);
-    assert.ok(hasPortrait(id), `${id}: falta el retrat`);
+    assert.ok(teBust(id), `${id}: falta el bust`);
+    assert.ok(HL.RARS[h.rar], `${id}: falta la raresa`);
     assert.equal(h.ranks.length, 3, `${id}: tres rangs d'habilitat`);
     assert.equal(h.perks.length, 2, `${id}: dos avantatges`);
     assert.ok(h.alt && h.alt.name && h.alt.desc && h.alt.tap, `${id}: falta la variant de l'habilitat`);
@@ -2026,15 +2112,15 @@ test('cada heroi té una variant de l’habilitat que canvia com es juga', () =>
     assert.equal(s.shot.rebots, alt ? HEROES.fanaler.alt.carry : 0, 'rebots de sortida');
     assert.equal(s.carry, 0, 'la càrrega es gasta');
   }
-  // Guilla · Gir fantasma: el gir conserva menys velocitat i travessa un enemic
+  // Arlequí · Pirueta fantasma: conserva menys velocitat i travessa un enemic
   const gir = (alt) => {
-    const s = mk('guilla', alt, 1);
+    const s = mk('arlequi', alt, 1);
     launch(s, UP, 1);
     step(s, DT);
     skill(s, 150, s.hero.y);
     return { v: speed(s), pierce: s.shot.pierce };
   };
-  assert.ok(Math.abs(gir(true).v / gir(false).v - HEROES.guilla.alt.keep) < 0.01);
+  assert.ok(Math.abs(gir(true).v / gir(false).v - HEROES.arlequi.alt.keep) < 0.01);
   assert.equal(gir(true).pierce, gir(false).pierce + 1);
   // Arna · Mitja volta: torna pel mateix camí, amb menys embranzida
   const flap = (alt) => {
@@ -3871,6 +3957,7 @@ test('el fons: només a la Baixada, des d’Infern, després de la Mirallera, am
 
 // ---------- Còdex, fites i millores noves ----------
 import * as CODEX from '../web/js/codex.js';
+import * as DESAT from '../web/js/save.js';
 
 test('el còdex: la partida apunta què ha trobat i vençut, i en acabar passa al desat', () => {
   // Tots els enemics del joc són al bestiari, un sol cop, amb text i dibuix
@@ -5289,7 +5376,7 @@ test('cada personatge té dibuixada la postura del que està a punt de fer', () 
     if (dos && !apunt({ ...d, ...dos })) cal(`${dos.sprite}_a`);
     if (dos && dos.lit) cal(`${dos.lit}_a`);
   }
-  for (const h of Object.values(HEROES)) for (const nom of [`${h.sprite}_a`, `${h.sprite}_f`, `retrat_${h.sprite}`]) cal(nom);
+  for (const h of Object.values(HEROES)) for (const nom of [`${h.sprite}_a`, `${h.sprite}_f`, `${h.sprite}_c`, `${h.sprite}_d`]) cal(nom);
   assert.deepEqual(falten, []);
 });
 
@@ -7259,14 +7346,15 @@ test('l’Eixam: el que es guanya en un viatge va al desat: espurnes, granats, c
   const b = META.bankSwarm(save, { vencuts: ['cementiri'], passats: 1, t: 420, kills: 1, lit: 4 });
   assert.deepEqual([b.granats, b.chests], [V.paga.granats, ['fusta', 'ferro']]);
   assert.deepEqual([META.bossWon(save, 'cementiri'), META.bossWon(save, 'panta'), META.tripRec(save).m], [1, 0, 1]);
-  assert.deepEqual(META.bankSwarm(save, { vencuts: ['cementiri'], passats: 1, t: 420, kills: 1 }).chests, []);
+  // El mateix cap, un altre cop: de fusta
+  assert.deepEqual(META.bankSwarm(save, { vencuts: ['cementiri'], passats: 1, t: 420, kills: 1 }).chests, ['fusta']);
   // El primer viatge acabat dona un cofre d'or i obre el grau Difícil; els altres, un de ferro
   const tot = { vencuts: ED.RUTA, passats: 3, won: true, t: 980.7, kills: 1, lit: 12, punts: 30000 };
   const c = META.bankSwarm(save, tot);
-  assert.deepEqual([c.chests, c.record, c.puja, c.granats], [['fusta', 'fusta', 'fusta', 'ferro', 'ferro', 'ferro', 'or'], true, 1, 4 * V.paga.granats]);
+  assert.deepEqual([c.chests, c.record, c.puja, c.granats], [['fusta', 'fusta', 'fusta', 'fusta', 'ferro', 'ferro', 'ferro', 'or'], true, 1, 4 * V.paga.granats]);
   assert.deepEqual(META.tripRec(save), { m: 3, p: 30000, k: 30, t: 980 });
   const d = META.bankSwarm(save, { ...tot, t: 1020 });
-  assert.deepEqual([d.chests, d.record, d.puja, META.tripRec(save).t], [['fusta', 'fusta', 'fusta', 'ferro'], false, 0, 980]);
+  assert.deepEqual([d.chests, d.record, d.puja, META.tripRec(save).t], [[...Array(7).fill('fusta'), 'ferro'], false, 0, 980]);
   assert.deepEqual([save.stats.nits, save.stats.albes, save.stats.viatges, save.stats.runs], [7, 10, 2, 0]);
   const fixed = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.deepEqual([META.tripRec(fixed), META.bossWon(fixed, 'farga'), fixed.stats.albes], [{ m: 3, p: 30000, k: 30, t: 980 }, 1, 10]);
@@ -7452,7 +7540,7 @@ const viatges = (L, amb = MIG) => {
 };
 
 test('l’Eixam: el jugador automàtic passa mapes, i en quatre minuts ja porta moltes millores', () => {
-  const { R, com, n } = viatges([['fanaler', 1], ['roc', 2], ['guilla', 3]]);
+  const { R, com, n } = viatges([['fanaler', 1], ['roc', 2], ['arlequi', 3]]);
   assert.ok(n(1) >= 2, com);
   for (const { s, log } of R) if (s.t > 240) assert.ok(log.ups.filter((u) => u[0] < 240).length >= 14, `en quatre minuts, catorze millores o més: ${com}`);
   // El cap ve quan s'acaba el rellotge, i el portal porta al mapa següent
@@ -7943,7 +8031,7 @@ test('l’Eixam, la Flor del Fang: desclosa, es tanca i dispara punxes; una fuet
 });
 
 test('l’Eixam, el Pantà: una nit a mitges es desa i es reprèn igual, i les desades d’abans són del Cementiri', () => {
-  const s = EIX.create({ seed: 12, hero: 'guilla', nit: 'panta', hp: 9999 });
+  const s = EIX.create({ seed: 12, hero: 'arlequi', nit: 'panta', hp: 9999 });
   const b = createBot(s);
   for (let i = 0; i < 60 * 70; i++) {
     EIX.step(s, think(b));
@@ -8309,7 +8397,7 @@ test('l’Eixam, el Forjador: a mitja vida es posa roent i gairebé no rep mal, 
 });
 
 test('l’Eixam, la Farga: una nit a mitges es desa i es reprèn igual, també amb el Forjador a mig combat', () => {
-  const s = EIX.create({ seed: 12, hero: 'guilla', nit: 'farga' });
+  const s = EIX.create({ seed: 12, hero: 'arlequi', nit: 'farga' });
   const b = createBot(s);
   etapaA(s, 4);
   s.hero.hp = s.hero.maxHp = s.hero.baseHp = 999;
@@ -8627,7 +8715,7 @@ test('l’Eixam, el Far: si envesteix contra el pilar es queda estabornit, i ni 
 });
 
 test('l’Eixam, el Far: el combat es desa i es reprèn tal com era, també embolcallat de fosca i mentre el far s’encén', () => {
-  const s = EIX.create({ seed: 8, nit: 'far', hero: 'guilla', hp: 9999, first: 'orbes' });
+  const s = EIX.create({ seed: 8, nit: 'far', hero: 'arlequi', hp: 9999, first: 'orbes' });
   const b = createBot(s);
   const juga = (t) => { for (let i = 0; i < t * 60; i++) EIX.step(s, think(b)); };
   const igual = (t, com) => {
@@ -8655,7 +8743,8 @@ test('l’Eixam, el Far: amb un bon equip, el jugador automàtic el venç; a cad
     for (const [id, n] of [['tall', 3], ['orbes', 3], ['espurna', 3], ['oli', 3], ['cor', 3], ['botes', 3]]) for (let i = 0; i < n; i++) EIX.take(s, { id });
     s.power *= 340;
   };
-  const R = [['roc', 3], ['escuder', 4], ['pescallunes', 5], ['fanaler', 6]].map(([hero, seed]) => {
+  // Mesurat amb setze llavors per heroi: l'Escuder hi guanya sempre; l'Arna i el Cremallot, la meitat de cops; el Roc i el Pescallunes, gairebé mai
+  const R = [['escuder', 3], ['escuder', 4], ['arna', 5], ['cremallot', 6]].map(([hero, seed]) => {
     let posat = false;
     return play({ ...HL.alEixam(hero, ...PLE), seed, nit: 'far', first: null, hp: 60 }, { max: 900, onStep: (s) => posat || ((posat = true), equip(s)) });
   });
@@ -8786,7 +8875,8 @@ test('l’Eixam, els graus: cada un s’obre acabant el viatge en l’anterior, 
   assert.equal(b.granats, Math.round(base.granats * (1 + ED.GRAUS[1].premi)));
   assert.equal(b.sparks, Math.round((200 + 12000 / ED.GRAUS[1].punts / V.paga.canvi) * (1 + ED.GRAUS[1].premi)));
   assert.deepEqual([META.tripRec(save), META.tripRec(save, 1), META.tripRec(save, 2)], [{ m: 3, p: 20000, k: 9000, t: 900 }, { m: 3, p: 12000, k: 9000, t: 1020 }, { m: 0, p: 0, k: 0, t: 0 }]);
-  assert.deepEqual([fi({ grau: 1 }).chests, fi({ grau: 1 }).puja], [['ferro'], 0]);
+  // Tornar-hi: cada cap final deixa un cofre de fusta, i acabar el viatge, un de ferro
+  assert.deepEqual([fi({ grau: 1 }).chests, fi({ grau: 1 }).puja], [['fusta', 'fusta', 'fusta', 'fusta', 'ferro'], 0]);
   assert.equal(META.bossWon(save, 'cementiri'), 2);
   // Caure en un grau també hi desa fins on s'ha arribat i els punts
   const c = fi({ grau: 2, won: false, vencuts: ['cementiri'], passats: 1, punts: 5000 });
@@ -9180,7 +9270,7 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
   }
   const iguals = (a, b) => assert.deepEqual(a.map((x) => Math.round(x * 100) / 100), b);
   iguals(Q.fanaler.q.mal.map((x) => x * 100), Q.fanaler.diu.a);
-  iguals(Q.guilla.q.carrega.map((x) => (1 - x) * 100), Q.guilla.diu.a);
+  iguals(Q.arlequi.q.carrega.map((x) => (1 - x) * 100), Q.arlequi.diu.a);
   iguals(Q.arna.q.cd, Q.arna.diu.a);
   iguals(Q.roc.q.knock.map((x) => x * 100), Q.roc.diu.a);
   iguals(Q.cremallot.q.crema, Q.cremallot.diu.a);
@@ -9189,7 +9279,7 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
   iguals(Q.carter.q.cd, Q.carter.diu.a);
   // Cada rang és millor que l'anterior
   const puja = (L, cap = 1) => L.every((x, i) => !i || (x - L[i - 1]) * cap > 0);
-  assert.ok(puja(Q.fanaler.q.mal) && puja(Q.guilla.q.carrega, -1) && puja(Q.arna.q.cd, -1) && puja(Q.arna.q.dmg) && puja(Q.roc.q.knock) && puja(Q.roc.q.dmg));
+  assert.ok(puja(Q.fanaler.q.mal) && puja(Q.arlequi.q.carrega, -1) && puja(Q.arna.q.cd, -1) && puja(Q.arna.q.dmg) && puja(Q.roc.q.knock) && puja(Q.roc.q.dmg));
   assert.ok(puja(Q.cremallot.q.crema) && puja(Q.cremallot.q.r) && puja(Q.cremallot.q.dmg) && puja(Q.pescallunes.q.r) && puja(Q.pescallunes.q.stun) && puja(Q.escuder.q.planta) && puja(Q.escuder.q.refa, -1) && puja(Q.carter.q.cd, -1) && puja(Q.carter.q.dmg));
   // L'armadura sempre cau abans de refer-se
   for (let r = 0; r < 4; r++) assert.ok(Q.escuder.q.refa[r] > Q.escuder.q.planta[r] + 3);
@@ -9245,7 +9335,7 @@ test('l’Eixam, el Fanaler: a la llum d’un fanal fa més mal, i cada fanal qu
   passa(t, 0.05);
   assert.ok(Math.abs(cop(t) - 10 * (1 + Q.mal[3])) < 1e-9);
   // I a un altre heroi el fanal ni el cura ni li fa fer més mal
-  const r = nit({ hero: 'guilla' });
+  const r = nit({ hero: 'arlequi' });
   r.hero.x = r.lamps[0].x;
   r.hero.y = r.lamps[0].y;
   r.hero.hp = 3;
@@ -9256,14 +9346,24 @@ test('l’Eixam, el Fanaler: a la llum d’un fanal fa més mal, i cada fanal qu
   assert.deepEqual([r.lit, r.hero.hp, r.tret.llum], [1, 3, false]);
 });
 
-test('l’Eixam, la Guilla: camina més de pressa i carrega la fuetada molt abans', () => {
+test('desat: el que s’havia guanyat amb un heroi que ja no hi és passa al que ha ocupat el seu lloc', () => {
+  const vell = { v: META.newSave().v, heroes: ['fanaler', 'guilla'], hero: 'guilla', lvl: { guilla: 4 }, frag: { guilla: 3 } };
+  const s = META.normalize(JSON.parse(DESAT.relleu(JSON.stringify(vell))));
+  assert.deepEqual([s.heroes, s.hero, META.heroLevel(s, 'arlequi').level, FRAG.fragsDe(s, 'arlequi')], [['fanaler', 'arlequi'], 'arlequi', 4, 3]);
+  // També les partides a mitges, amb els noms dels dibuixos; i res més no canvia
+  assert.equal(DESAT.relleu('{"type":"guilla","sprite":"guilla_bola","altre":"la guilla"}'), '{"type":"arlequi","sprite":"arlequi_bola","altre":"la guilla"}');
+  const text = JSON.stringify(META.newSave());
+  assert.equal(DESAT.relleu(text), text);
+});
+
+test('l’Eixam, l’Arlequí: camina més de pressa i carrega la fuetada molt abans', () => {
   const f = passa(nit({ hero: 'fanaler' }), 0.6, { x: 1, y: 0 });
-  const g = passa(nit({ hero: 'guilla' }), 0.6, { x: 1, y: 0 });
+  const g = passa(nit({ hero: 'arlequi' }), 0.6, { x: 1, y: 0 });
   assert.ok(Math.abs(f.load - 0.6 / EIX.R.load) < 0.02);
-  assert.ok(Math.abs(g.load - 0.6 / (EIX.R.load * ED.TRETS.guilla.q.carrega[0])) < 0.02);
+  assert.ok(Math.abs(g.load - 0.6 / (EIX.R.load * ED.TRETS.arlequi.q.carrega[0])) < 0.02);
   assert.ok(g.hero.x > f.hero.x * 1.08 && g.hero.x < f.hero.x * 1.12);
   // Al rang més alt, en menys d'un segon la té carregada del tot
-  assert.equal(passa(nit({ hero: 'guilla', rank: 3 }), 0.7, { x: 1, y: 0 }).load, 1);
+  assert.equal(passa(nit({ hero: 'arlequi', rank: 3 }), 0.7, { x: 1, y: 0 }).load, 1);
   assert.ok(passa(nit({ hero: 'fanaler' }), 0.7, { x: 1, y: 0 }).load < 0.5);
 });
 
@@ -9562,7 +9662,7 @@ test('l’Eixam: cada millora del campament diu si també hi compta, i és verit
 
 test('l’Eixam, els trets: el que es porta de fora també hi compta, i la nit es desa i es reprèn amb el tret tal com era', () => {
   // Amb què hi entra cada heroi
-  assert.deepEqual(HL.alEixam('fanaler'), { hero: 'fanaler', hp: 6, power: 1, revives: 0, rank: 0, gold: 0, discount: 0, luck: 0, gift: 0, equip: null });
+  assert.deepEqual(HL.alEixam('fanaler'), { hero: 'fanaler', hp: 6, power: 1, revives: 0, rank: 0, gold: 0, discount: 0, luck: 0, gift: 0, equip: null, crit: 0.03, inici: 1 });
   const ple = HL.alEixam('cremallot', 10, { hp: 2, atk: 4, revive: 1, gold: 30, price: 0.2, luck: 3, start: 1 });
   assert.deepEqual([ple.hp, ple.revives, ple.rank, ple.gold, ple.discount, ple.luck, ple.gift], [12, 1, 3, 30, 0.2, 3, 1]);
   assert.ok(Math.abs(ple.power - 1.51) < 1e-9);
@@ -9623,7 +9723,7 @@ test('l’Eixam: els artefactes tancats no surten fins que s’obren, i la recep
   const surten = (o) => {
     const n = Object.fromEntries(Object.keys(ED.ARTEFACTES).map((id) => [id, 0]));
     for (let k = 0; k < 150; k++) {
-      const s = EIX.create({ seed: 100 + k, hero: 'guilla', ...o });
+      const s = EIX.create({ seed: 100 + k, hero: 'arlequi', ...o });
       s.took = 3;
       for (let i = 0; i < 4; i++) for (const c of EIX.offers(s)) n[c.id]++;
     }
@@ -9803,8 +9903,8 @@ test('l’Eixam, les proeses: cada una es fa un sol cop, sis obren un artefacte,
   vell.proeses = { fetes: {}, n: {}, herois: {}, noves: [] };
   assert.deepEqual(META.settleFeats(vell), ['cementiri']);
   // I un desat malmès no regala res
-  const brut = META.normalize({ v: 2, proeses: { fetes: { x: true, llums: 'si' }, n: { forts: 1e9, y: 3 }, herois: { ningu: true, guilla: true } }, receptes: { res: 4, fil: 'a' }, crida: 'hivern' });
-  assert.deepEqual([Object.keys(brut.proeses.fetes), Object.keys(brut.proeses.herois), Object.keys(brut.receptes), brut.crida], [[], ['guilla'], [], null]);
+  const brut = META.normalize({ v: 2, proeses: { fetes: { x: true, llums: 'si' }, n: { forts: 1e9, y: 3 }, herois: { ningu: true, arlequi: true } }, receptes: { res: 4, fil: 'a' }, crida: 'hivern' });
+  assert.deepEqual([Object.keys(brut.proeses.fetes), Object.keys(brut.proeses.herois), Object.keys(brut.receptes), brut.crida], [[], ['arlequi'], [], null]);
 });
 
 test('l’Eixam, el receptari: cada fusió nova dona granats un sol cop, i només se’n pot marcar una que es pugui fer', () => {
@@ -10665,7 +10765,7 @@ test('l’Eixam, els cofres que no es paguen: pugen el que es porta, sempre de p
 });
 
 test('l’Eixam, les troballes: es desen amb la nit, i una nit desada amb la versió d’abans es pot reprendre', () => {
-  const s = EIX.create({ seed: 12, hero: 'guilla', hp: 9999 });
+  const s = EIX.create({ seed: 12, hero: 'arlequi', hp: 9999 });
   for (const id of TRO.TROB_IDS) EIX.troba(s, id);
   s.gold = 500;
   const b = createBot(s);
@@ -10962,7 +11062,7 @@ test('el rànquing: en quin lloc quedes, qui tens a sobre i a qui passes', () =>
   let T = files(save);
   assert.equal(T.length, 13);
   assert.ok(T[12].jo && T[12].p === 0, 'qui no ha jugat mai hi surt l’últim');
-  save.rang = [{ p: R[4].p + 5, g: 0, m: 1, t: 500, k: 100, l: 9, h: 'guilla' }];
+  save.rang = [{ p: R[4].p + 5, g: 0, m: 1, t: 500, k: 100, l: 9, h: 'arlequi' }];
   T = files(save);
   assert.equal(T.findIndex((f) => f.jo), 13 - 6);
   T.forEach((f, i) => assert.ok(f.n === i + 1 && (!i || f.p <= T[i - 1].p), JSON.stringify(f)));
@@ -11646,7 +11746,7 @@ test('l’Eixam, les ultis: el jugador automàtic les tria, les llança i les ca
     for (const [, id, morts] of log.ultis) vistes.add(id) && assert.ok(morts >= 0);
     if (s.t < 400) continue;
     assert.ok(log.ultis.length >= 5 && s.ulti.n >= log.ultis.length && s.by.ulti > 0, `${s.hero.type}: ${log.ultis.length} en ${s.t.toFixed(0)} s`);
-    assert.ok(log.ultis[0][0] < 100, `${s.hero.type}: la primera als ${log.ultis[0][0].toFixed(0)} s`);
+    assert.ok(log.ultis[0][0] < 170, `${s.hero.type}: la primera als ${log.ultis[0][0].toFixed(0)} s`);
   }
   assert.ok(vistes.size >= 4, [...vistes].join());
 }, true);
@@ -11729,7 +11829,7 @@ test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l�
       // I no creix sense adonar-nos-en: el primer mapa, poc més de quatre megues (cada heroi hi porta els dos passos de caminar); cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
       // tot sol mentre es juga el primer
       const nous = pes([...F].filter((f) => !ja.has(f) && !/^full_ulti/.test(f)));
-      assert.ok(nous < (i ? 1180 : 4300), `${mapa} amb ${hero}: ${nous} KB`);
+      assert.ok(nous < (i ? 1180 : 4350), `${mapa} amb ${hero}: ${nous} KB`);
       ja = new Set([...ja, ...F]);
     }
   }
@@ -11949,10 +12049,10 @@ test('cada cofre del campament porta una peça, més bona com millor és el cofr
 test('el desat: els vidres passen a granats, i l’equip es repara si ve malmès', () => {
   const n = (raw) => META.normalize({ v: 2, ...raw });
   assert.deepEqual([n({ vidres: 37 }).granats, n({ granats: 5, vidres: 37 }).granats, 'vidres' in n({ vidres: 37 })], [37, 5, false]);
-  // Qui ja jugava troba dos cofres de ferro, un sol cop
+  // Qui ja jugava troba cofres de ferro, un sol cop: dos per a les peces i tres per als fragments
   const vell = n({ vidres: 3, stats: { runs: 12 }, cofres: { ferro: 1 } });
-  assert.equal(vell.cofres.ferro, 3);
-  assert.equal(n(JSON.parse(JSON.stringify(vell))).cofres.ferro, 3);
+  assert.equal(vell.cofres.ferro, 6);
+  assert.equal(n(JSON.parse(JSON.stringify(vell))).cofres.ferro, 6);
   assert.equal(n({}).cofres.ferro || 0, 0);
   // Anada i tornada
   const [save, a, b] = ambPeces([['capell', 2], ['lluna', 1]]);

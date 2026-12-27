@@ -2,7 +2,7 @@
 // Ús (una captura per crida, segons el paràmetre `captura`):
 //   node tools/play.cjs tools/guions/nous.cjs "captura=metxa&heroi=cremallot&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/nous.cjs "captura=estrebada&heroi=pescallunes&seed=7&pas=3&sala=hard" 360 760 2
-//   node tools/play.cjs tools/guions/nous.cjs "captura=compra&espurnes=400" 360 760 2
+//   node tools/play.cjs tools/guions/nous.cjs "captura=compra&frags=cremallot:10" 360 760 2
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -71,20 +71,24 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(120);
     await shot('70-pescallunes-estrebada.jpg');
   } else if (what === 'compra') {
-    // Amb 400 espurnes es pot comprar el Cremallot (350) però no el Pescallunes (450)
+    // Un heroi que no es té no es pot triar; quan s'ajunten els seus fragments, sí
     await page.tap('.pestanya >> nth=0');
     await page.waitForTimeout(600);
-    const card = (nom) => `.carta.heroi:has(.nom:text-is("${nom}"))`;
-    await page.locator(card('Pescallunes')).scrollIntoViewIfNeeded();
-    await page.tap(card('Pescallunes'));
+    const mira = async (id) => {
+      await page.locator(`.carta.heroi[data-id=${id}]`).scrollIntoViewIfNeeded();
+      await page.tap(`.carta.heroi[data-id=${id}]`);
+      await page.waitForSelector('.vel.on .fitxa-heroi', { timeout: 4000 });
+      await page.waitForTimeout(400);
+    };
+    await mira('pescallunes');
+    must(!(await page.locator('.fitxa-heroi .boto.tria').count()) && (await page.locator('.fitxa-heroi .falten').count()) === 1, 'el Pescallunes no s’hauria de poder triar');
+    await R(() => window.rebotBack());
     await page.waitForTimeout(400);
-    let s = await R(() => ({ heroes: window.rebot.save.heroes.slice(), sparks: window.rebot.save.sparks }));
-    must(!s.heroes.includes('pescallunes') && s.sparks === 400, `no s’hauria d’haver pogut comprar: ${JSON.stringify(s)}`);
-    await page.locator(card('Cremallot')).scrollIntoViewIfNeeded();
-    await page.tap(card('Cremallot'));
+    await mira('cremallot');
+    await page.tap('.fitxa-heroi .boto.tria');
     await page.waitForTimeout(700);
-    s = await R(() => ({ heroes: window.rebot.save.heroes.slice(), sparks: window.rebot.save.sparks, hero: window.rebot.save.hero, room: window.rebot.g.s.hero.type }));
+    const s = await R(() => ({ heroes: window.rebot.save.heroes.slice(), hero: window.rebot.save.hero, room: window.rebot.g.s.hero.type }));
     console.log(JSON.stringify(s));
-    must(s.heroes.includes('cremallot') && s.hero === 'cremallot' && s.room === 'cremallot' && s.sparks === 50, `compra incorrecta: ${JSON.stringify(s)}`);
+    must(s.heroes.includes('cremallot') && s.hero === 'cremallot' && s.room === 'cremallot', `tria incorrecta: ${JSON.stringify(s)}`);
   } else throw new Error('captura desconeguda: ' + what);
 };

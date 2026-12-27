@@ -1,6 +1,15 @@
-// herois.js — el nivell propi de cada heroi: què costa, en granats, i què dona cada un. Només dades i regles.
+// herois.js — la raresa i el nivell propi de cada heroi: quants fragments calen (vegeu fragments.js) i què dona cada nivell. Només dades i regles.
 import { HEROES } from './data.js';
-import { TRETS } from './eixam-dades.js';
+import { TRETS, INICI, ARTEFACTES } from './eixam-dades.js';
+
+// La raresa d'un heroi (`rar`, a data.js) no canvia mai: diu com costen de trobar els seus fragments. El que puja és el nivell
+export const RARS = [
+  { id: 'comu', name: 'Comú', color: '#f1ece0' },
+  { id: 'poc', name: 'Poc comú', color: '#58c9da' },
+  { id: 'rar', name: 'Rar', color: '#c58cff' },
+  { id: 'llegendari', name: 'Llegendari', color: '#ff9a3c' },
+];
+export const rarDe = (id) => HEROES[id].rar;
 
 export const HERO_MAX = 10;
 // El que dona cada nivell, del 2 al 10. L'atac i el cor són iguals per a tothom;
@@ -9,8 +18,9 @@ export const HERO_MAX = 10;
 const TRACK = ['atk', 'rank', 'perk', 'atk', 'rank', 'perk', 'atk', 'rank', 'hp'];
 const ROMAN = ['', 'II', 'III', 'IV'];
 
-// Granats per pujar del nivell n al n+1 (null al màxim)
-export const PRICE = [5, 8, 12, 16, 21, 27, 34, 42, 50];
+// Fragments per tenir un heroi, i per pujar-lo del nivell n al n+1 (null al màxim)
+export const OBRE = 10;
+export const PRICE = [4, 6, 8, 11, 14, 18, 22, 27, 34];
 export const priceOf = (n) => PRICE[n - 1] ?? null;
 
 // Fins a la 0.030 els nivells es guanyaven amb experiència: { level, left } d'un desat antic
@@ -41,13 +51,32 @@ export function gains(id, level = 1) {
 // hp: mig cors. power: el que pica. rank: el rang del seu tret (TRETS, a eixam-dades.js), que és el de la seva habilitat.
 // I les millores que també hi compten: monedes de sortida (Estalvis), canviar targetes més barat (Regateig),
 // un talismà de casa (Butxaca) i artefactes que lliguen més sovint (Sort).
+// crit: la part dels cops que fan el triple de mal, que és de cada heroi i creix al nivell 4. inici: a quin nivell porta l'artefacte amb què surt (al 7, el II).
 // equip: l'equipament posat (el que torna `sumari` a equip.js), igual per a tots els herois.
 export function alEixam(id, level = 1, m = {}, equip = null) {
   const g = gains(id, level);
   return {
     hero: id, hp: TRETS[id].hp + (m.hp || 0) * 2 + g.hp, power: 1 + 0.06 * ((m.atk || 0) + g.atk) + 0.03 * g.rank, revives: m.revive || 0, rank: g.rank,
     gold: m.gold || 0, discount: m.price || 0, luck: m.luck || 0, gift: m.start || 0, equip,
+    crit: TRETS[id].crit + (level >= NIVELL_CRIT ? MES_CRIT : 0), inici: level >= NIVELL_INICI ? 2 : 1,
   };
+}
+const MES_CRIT = 0.03;
+const NIVELL_CRIT = 4;
+const NIVELL_INICI = 7;
+
+// El que dona un nivell (del 2 al 10) a L'Eixam, per ensenyar-ho: { icon, text, x: el que s'hi posa, i el nom que s'hi ha de traduir (`nom`) }.
+// Els mateixos nivells donen també una cosa als rebots: la que diu `rewardAt`
+export function premiEixam(id, level, num = String) {
+  const k = TRACK[level - 2];
+  if (!k) return null;
+  const n = TRACK.slice(0, level - 1).filter((x) => x === k).length;
+  const d = TRETS[id];
+  if (k === 'atk') return { kind: k, icon: 'm_forca', text: '+{n} % de mal', x: { n: 6 } };
+  if (k === 'hp') return { kind: k, icon: 'heart', text: '+1 cor màxim', x: {} };
+  if (k === 'rank') return { kind: k, icon: d.icon, text: null, nom: d.name, grau: ROMAN[n], sub: d.mesura, x: { a: `${num(d.diu.a[n - 1])} → ${num(d.diu.a[n])}` } };
+  if (n === 1) return { kind: k, icon: 'tr_ullal', text: '+{n} % de cops crítics', x: { n: MES_CRIT * 100 } };
+  return { kind: k, icon: INICI[id], text: 'Hi surts amb {nom} II', nom: ARTEFACTES[INICI[id]].name, x: {} };
 }
 
 // El que es guanya en arribar al nivell `level` (del 2 al 10): { kind, title, desc }

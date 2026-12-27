@@ -1,13 +1,13 @@
 // data.js — fitxes d'herois, enemics i objectes. Només dades.
 
 // skill: què fa quan toques la pantalla en ple vol. mods: avantatges propis (com una relíquia).
-// cost: espurnes per desbloquejar-lo.
+// rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.067';
+export const VERSION = '0.068';
 
 export const HEROES = {
-  fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, cost: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
+  fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
     ranks: [
       { desc: 'En clavar-te, colpeges al voltant amb el 35 % de l’atac.', now: 'En clavar-te, colpeges al voltant (35 % de l’atac).', burst: 0.35, burstR: 22 },
       { desc: 'El cop de la clavada puja al 50 % i arriba més lluny.', now: 'En clavar-te, colpeges al voltant (50 % de l’atac).', burst: 0.5, burstR: 26 },
@@ -20,20 +20,20 @@ export const HEROES = {
       { name: 'Primer cop', desc: 'El primer cop de cada llançament fa un 25 % més de mal.', mul: { first: 1.25 } },
     ],
   },
-  guilla: { name: 'Guilla', sprite: 'guilla', ball: 'guilla_bola', r: 5.6, hp: 6, atk: 11, speed: 1.1, cost: 80, trail: '#ffb27a', skill: 'gir', skillName: 'Gir', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.05 } }, desc: 'Ràpida. Cada rebot suma un 20 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.',
+  arlequi: { name: 'Arlequí', sprite: 'arlequi', ball: 'arlequi_bola', r: 5.6, hp: 6, atk: 11, speed: 1.1, rar: 0, trail: '#ff9cc4', skill: 'gir', skillName: 'Pirueta', tap: 'Toca on vulguis anar', mods: { add: { comboStep: 0.05 } }, desc: 'Ràpid. Cada rebot suma un 20 % de mal.', skillDesc: 'Toca un punt en ple vol i hi gira de cop.',
     ranks: [
-      { desc: 'El gir conserva més velocitat.', now: 'El gir conserva més velocitat.', keep: 0.75 },
-      { desc: 'Dos girs per llançament.', now: 'Dos girs per llançament, amb més velocitat.', keep: 0.75, uses: 2 },
-      { desc: 'El gir no perd velocitat i compta com un rebot.', now: 'Dos girs per llançament, sense perdre velocitat. Cada gir compta com un rebot.', keep: 1, uses: 2, combo: 1 },
+      { desc: 'La pirueta conserva més velocitat.', now: 'La pirueta conserva més velocitat.', keep: 0.75 },
+      { desc: 'Dues piruetes per llançament.', now: 'Dues piruetes per llançament, amb més velocitat.', keep: 0.75, uses: 2 },
+      { desc: 'La pirueta no perd velocitat i compta com un rebot.', now: 'Dues piruetes per llançament, sense perdre velocitat. Cada una compta com un rebot.', keep: 1, uses: 2, combo: 1 },
     ],
-    // keep: part de la velocitat del gir que es conserva. pierce: enemics que travessa després de cada gir
-    alt: { name: 'Gir fantasma', tap: 'Toca on vulguis anar', desc: 'Després de cada gir travesses l’enemic següent, però el gir conserva menys velocitat.', keep: 0.8, pierce: 1 },
+    // keep: part de la velocitat que es conserva en girar. pierce: enemics que travessa després de cada pirueta
+    alt: { name: 'Pirueta fantasma', tap: 'Toca on vulguis anar', desc: 'Després de cada pirueta travesses l’enemic següent, però conserves menys velocitat.', keep: 0.8, pierce: 1 },
     perks: [
       { name: 'Ratxa', desc: 'Cada rebot suma un 5 % més de mal.', add: { comboStep: 0.05 } },
       { name: 'Cames lleugeres', desc: 'Surt un 10 % més ràpid.', mul: { speed: 1.1 } },
     ],
   },
-  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 13, speed: 1, cost: 150, trail: '#cfc8e4', skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1, shield: 1 } }, desc: 'Travessa el primer enemic que toca. El primer cop de cada sala no li fa mal.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.',
+  arna: { name: 'Arna', sprite: 'arna', ball: 'arna_bola', r: 5.8, hp: 6, atk: 13, speed: 1, rar: 2, trail: '#cfc8e4', skill: 'aleteig', skillName: 'Aleteig', tap: 'Toca per agafar embranzida', mods: { add: { pierce: 1, shield: 1 } }, desc: 'Travessa el primer enemic que toca. El primer cop de cada sala no li fa mal.', skillDesc: 'Toca en ple vol per recuperar l’embranzida.',
     // dust: després de l'aleteig, els enemics que travessa queden atordits
     ranks: [
       { desc: 'L’aleteig torna a tota velocitat i compta com un rebot.', now: 'L’aleteig torna a tota velocitat i compta com un rebot.', keep: 1, combo: 1 },
@@ -47,7 +47,7 @@ export const HEROES = {
       { name: 'Vol net', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
     ],
   },
-  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 6, atk: 9, speed: 0.9, quake: 0.4, quakeR: 32, cost: 250, trail: '#c4e8bc', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.2, bonk: 1.5 } }, desc: 'Lent i pesant. Empeny fort i estampar fa més mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.',
+  roc: { name: 'Roc', sprite: 'roc', ball: 'roc_bola', r: 7, hp: 6, atk: 9, speed: 0.9, quake: 0.4, quakeR: 32, rar: 0, trail: '#c4e8bc', skill: 'terratremol', skillName: 'Terratrèmol', tap: 'Toca per fer tremolar el terra', mods: { mul: { knock: 1.2, bonk: 1.5 } }, desc: 'Lent i pesant. Empeny fort i estampar fa més mal.', skillDesc: 'Toca en ple vol per aturar-te i colpejar al voltant.',
     ranks: [
       { desc: 'El terratrèmol fa el 45 % de l’atac i arriba més lluny.', now: 'El terratrèmol fa el 45 % de l’atac.', quake: 0.45, quakeR: 34 },
       { desc: 'El terratrèmol fa el 50 % i arriba més lluny.', now: 'El terratrèmol fa el 50 % de l’atac.', quake: 0.5, quakeR: 36 },
@@ -61,7 +61,7 @@ export const HEROES = {
     ],
   },
   // blast: part de l'atac que fa cada flama en esclatar (com més rebots, més fort). blastR: fins on arriba.
-  cremallot: { name: 'Cremallot', sprite: 'cremallot', ball: 'cremallot_bola', r: 5.6, hp: 4, atk: 10, speed: 1.05, blast: 0.9, blastR: 30, cost: 350, trail: '#ffb066', skill: 'metxa', skillName: 'Metxa', tap: 'Toca per deixar una flama', desc: 'Fràgil. Com més rebots, més fort esclaten les flames.', skillDesc: 'Toca en ple vol per deixar una flama que esclata quan t’atures.',
+  cremallot: { name: 'Cremallot', sprite: 'cremallot', ball: 'cremallot_bola', r: 5.6, hp: 4, atk: 10, speed: 1.05, blast: 0.9, blastR: 30, rar: 1, trail: '#ffb066', skill: 'metxa', skillName: 'Metxa', tap: 'Toca per deixar una flama', desc: 'Fràgil. Com més rebots, més fort esclaten les flames.', skillDesc: 'Toca en ple vol per deixar una flama que esclata quan t’atures.',
     ranks: [
       { desc: 'La flama esclata amb el 100 % de l’atac i arriba més lluny.', now: 'La flama fa el 100 % de l’atac.', blast: 1, blastR: 33 },
       { desc: 'Dues flames per llançament.', now: 'Dues flames per llançament, amb el 100 % de l’atac.', blast: 1, blastR: 33, uses: 2 },
@@ -75,7 +75,7 @@ export const HEROES = {
     ],
   },
   // pullR: fins on arriba l'estrebada. pull: part del camí que fa un enemic lleuger cap a l'heroi. yank: part de l'atac que fa l'estrebada.
-  pescallunes: { name: 'Pescallunes', sprite: 'pescallunes', ball: 'pescallunes_bola', r: 6, hp: 4, atk: 9, speed: 1, pullR: 56, pull: 0.75, cost: 450, trail: '#ffeeb8', skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', desc: 'Fràgil. Aplega els enemics perquè xoquin entre ells.', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.',
+  pescallunes: { name: 'Pescallunes', sprite: 'pescallunes', ball: 'pescallunes_bola', r: 6, hp: 4, atk: 9, speed: 1, pullR: 56, pull: 0.75, rar: 3, trail: '#ffeeb8', skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', desc: 'Fràgil. Aplega els enemics perquè xoquin entre ells.', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.',
     ranks: [
       { desc: 'L’estrebada arriba més lluny i fa el 30 % de l’atac.', now: 'L’estrebada fa el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3 },
       { desc: 'Dues estrebades per llançament.', now: 'Dues estrebades per llançament, amb el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3, uses: 2 },
@@ -90,7 +90,7 @@ export const HEROES = {
   },
   // bare: com és quan ha saltat de l'armadura (mida, velocitat, part del mal i dibuixos). keep: velocitat del salt.
   // hold: cops que aguanta l'armadura plantada. back: velocitat amb què surt, com a mínim, quan la recupera al vol.
-  escuder: { name: 'Escuder', sprite: 'escuder', ball: 'escuder_bola', r: 6.3, hp: 6, atk: 11, speed: 0.95, cost: 550, trail: '#e2c27a', keep: 0.65, hold: 2, back: 0.6, bare: { r: 4.5, speed: 1.2, dmg: 0.9, sprite: 'escuder_sol', ball: 'escuder_sol_bola' }, skill: 'salt', skillName: 'Salt', tap: 'Toca on vulguis saltar', desc: 'Deixa l’armadura plantada i els enemics l’ataquen a ella.', skillDesc: 'Toca en ple vol i salta de l’armadura cap on toques. Per recuperar-la, passa-hi per sobre.',
+  escuder: { name: 'Escuder', sprite: 'escuder', ball: 'escuder_bola', r: 6.3, hp: 6, atk: 11, speed: 0.95, rar: 2, trail: '#e2c27a', keep: 0.65, hold: 2, back: 0.6, bare: { r: 4.5, speed: 1.2, dmg: 0.9, sprite: 'escuder_sol', ball: 'escuder_sol_bola' }, skill: 'salt', skillName: 'Salt', tap: 'Toca on vulguis saltar', desc: 'Deixa l’armadura plantada i els enemics l’ataquen a ella.', skillDesc: 'Toca en ple vol i salta de l’armadura cap on toques. Per recuperar-la, passa-hi per sobre.',
     // slam: part de l'atac que fa l'armadura al voltant en plantar-se i en recuperar-la. stun: torns que atordeix quan cau
     ranks: [
       { desc: 'L’armadura aguanta 3 cops.', now: 'L’armadura aguanta 3 cops.', hold: 3 },
@@ -105,7 +105,7 @@ export const HEROES = {
     ],
   },
   // letter: part de l'atac que fa la carta a cada enemic que toca, a l'anada i a la tornada (com més rebots, més fort)
-  carter: { name: 'Carter', sprite: 'carter', ball: 'carter_bola', r: 6, hp: 6, atk: 8, speed: 1, letter: 0.5, cost: 650, trail: '#ff9a86', skill: 'carta', skillName: 'Carta', tap: 'Toca on vulguis enviar la carta', desc: 'Pica de lluny: la carta va i torna.', skillDesc: 'Toca en ple vol i envia una carta cap on toques. Quan t’atures, torna cap a tu i pica tot el que troba.',
+  carter: { name: 'Carter', sprite: 'carter', ball: 'carter_bola', r: 6, hp: 6, atk: 8, speed: 1, letter: 0.5, rar: 1, trail: '#a9dcf2', skill: 'carta', skillName: 'Carta', tap: 'Toca on vulguis enviar la carta', desc: 'Pica de lluny: la carta va i torna.', skillDesc: 'Toca en ple vol i envia una carta cap on toques. Quan t’atures, torna cap a tu i pica tot el que troba.',
     ranks: [
       { desc: 'La carta fa el 60 % de l’atac.', now: 'La carta fa el 60 % de l’atac.', letter: 0.6 },
       { desc: 'En tornar, la carta atordeix un torn.', now: 'La carta fa el 60 % de l’atac i, en tornar, atordeix un torn.', letter: 0.6, stun: 1 },

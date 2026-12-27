@@ -14,10 +14,10 @@ export const REPTES = {
     { name: 'A tocar', text: 'Clava’t a tocar d’un enemic 20 cops.', goal: 20, on: 'shot', n: (t) => once(t.near > 0) },
     { name: 'Dos d’un cop', text: 'Mata 2 enemics o més amb un sol llançament, 8 cops.', goal: 8, on: 'shot', n: (t) => once(t.kills >= 2) },
   ],
-  guilla: [
-    { name: 'Rebotadora', text: 'Fes 6 rebots o més en un llançament, 12 cops.', goal: 12, on: 'shot', n: (t) => once(t.rebots >= 6) },
-    { name: 'Gir mortal', text: 'Mata 15 enemics després d’un gir.', goal: 15, on: 'shot', n: (t) => t.after },
-    { name: 'De flor en flor', text: 'Toca 3 enemics diferents en un llançament, 10 cops.', goal: 10, on: 'shot', n: (t) => once(t.touched >= 3) },
+  arlequi: [
+    { name: 'Rebotador', text: 'Fes 6 rebots o més en un llançament, 12 cops.', goal: 12, on: 'shot', n: (t) => once(t.rebots >= 6) },
+    { name: 'Pirueta mortal', text: 'Mata 15 enemics després d’una pirueta.', goal: 15, on: 'shot', n: (t) => t.after },
+    { name: 'D’un a l’altre', text: 'Toca 3 enemics diferents en un llançament, 10 cops.', goal: 10, on: 'shot', n: (t) => once(t.touched >= 3) },
   ],
   arna: [
     { name: 'Travessia', text: 'Travessa 2 enemics o més en un llançament, 10 cops.', goal: 10, on: 'shot', n: (t) => once(t.through >= 2) },

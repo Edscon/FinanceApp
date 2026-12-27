@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "27 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.067",
+ "versio": "0.068",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2906,10 +2906,6 @@
      "peu": "Els vuit, jugant a l’Eixam."
     },
     {
-     "fitxer": "shots/478-inici-guilla.jpg",
-     "peu": "La Guilla a la pantalla d’inici."
-    },
-    {
      "fitxer": "shots/36-icona.png",
      "peu": "La icona nova de l’app."
     }
@@ -2918,30 +2914,74 @@
   {
    "nom": "Pantalla d’herois i fragments",
    "versio": "0.068",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Els herois, separats per raresa, amb una fitxa per a cada un. I ja no pugen amb cap moneda: pugen amb fragments, que surten dels cofres.",
    "fet": [
     "La graella de tres columnes, amb un apartat per raresa: comú (blanc), poc comú (blau), rar (lila) i llegendari (taronja).",
     "La fitxa de cada heroi: raresa, nivell, vida, força, velocitat, crítics, la figura caminant, amb què surt, el seu efecte i què dona cada nivell.",
     "Els fragments: trossos de vidre amb l’heroi a dins i la vora del color de la raresa. Surten dels cofres.",
-    "Els herois que no tens s’obren ajuntant els seus fragments, i quan en surt un de nou el joc te’l presenta."
+    "Els herois que no tens s’obren ajuntant els seus fragments, i quan en surt un de nou el joc te’l presenta.",
+    "Cap final vençut, cofre segur. I els cofres també es poden comprar.",
+    "La Guilla desapareix. Al seu lloc hi ha l’Arlequí, que conserva el nivell que li havies pujat.",
+    "El Carter torna al disseny d’abans, millorat: abric blau, gorra, sarró i les cartes volant.",
+    "Proves passades: 412 proves de regles, 397 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Provar-ho en mòbils petits, en castellà i en anglès, i amb la lletra gran.",
-    "Mesurar que surti un heroi nou cada poques partides.",
-    "Repassar tot el joc i pujar-ho."
+   "captures": [
+    {
+     "fitxer": "shots/486-herois-graella.jpg",
+     "peu": "Els herois, per raresa."
+    },
+    {
+     "fitxer": "shots/487-heroi-fitxa.jpg",
+     "peu": "La fitxa d’un heroi."
+    },
+    {
+     "fitxer": "shots/480-arlequi-carter.jpg",
+     "peu": "L’Arlequí, nou, i el Carter, com abans i millorat. Cinc postures de cada un."
+    },
+    {
+     "fitxer": "shots/481-inici-arlequi.jpg",
+     "peu": "L’Arlequí a la pantalla d’inici."
+    },
+    {
+     "fitxer": "shots/482-arlequi-camp.jpg",
+     "peu": "L’Arlequí jugant a l’Eixam."
+    },
+    {
+     "fitxer": "shots/483-carter-camp.jpg",
+     "peu": "El Carter jugant a l’Eixam."
+    },
+    {
+     "fitxer": "shots/489-cofres-fragments.jpg",
+     "peu": "Els cofres, amb els fragments que porten."
+    },
+    {
+     "fitxer": "shots/492-cofre-or.jpg",
+     "peu": "El que surt d’un cofre d’or."
+    },
+    {
+     "fitxer": "shots/490-heroi-nou.jpg",
+     "peu": "Un heroi nou, acabat d’obrir."
+    },
+    {
+     "fitxer": "shots/488-heroi-tancat.jpg",
+     "peu": "Un heroi que encara no es té."
+    }
    ]
   },
   {
    "nom": "Setze herois",
    "versio": "0.069",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Els primers vuit herois nous, repartits per raresa.",
-   "inclou": [
-    "Vuit herois nous, cada un amb la seva silueta, la seva arma, el seu tret i la seva llum.",
-    "Cada heroi té una raresa fixa. Com més rar, més costa de trobar els seus fragments i més especial és el que fa.",
-    "Cinc postures, retrat i medalló per a cada un, amb el mateix nivell de dibuix que els vuit d’ara.",
-    "Una manera de jugar que encara no hi sigui: que canviar d’heroi canviï la partida."
+   "fet": [
+    "Dibuixats: el Boter, que viu dins la seva bóta; el Boletaire; el Carboner, amb el sac encès a l’esquena; el Timbaler del Bruc; l’Abellaire, amb un rusc per cap; l’Homuncle, dins del seu matràs, i el Cérvol, amb les banyes plenes d’espelmes."
+   ],
+   "falta": [
+    "El Comte Arnau, el llegendari de la tanda.",
+    "Un tret propi per a cada un a l’Eixam: que canviar d’heroi canviï la partida.",
+    "Retrat, medalló i forma de bola de cada un.",
+    "Textos en tres idiomes, equilibri i proves."
    ]
   },
   {
@@ -3220,7 +3260,8 @@
      "26 de desembre: el tutorial de la Campana, en vermell està bé, però sense cap text que digui què has de fer. Val per a tots els caps finals: els atacs s’han d’entendre mirant-los.",
      "26 de desembre: abans de cada cap final, que cada cop hi hagi menys enemics fins que no en quedi cap. Llavors surt el cap de cop, amb uns quants enemics i prou, perquè hi ha un punt en què no es veu res i et vols fixar en ell. Després, cada cop més enemics, fins a estar com abans.",
      "26 de desembre: els caps finals t’agraden molt, però els herois s’han quedat bastant enrere. Vols un canvi total dels herois.",
-     "26 de desembre: la fase de les cartes que canvien una regla a cada mapa no t’agrada i surt del pla."
+     "26 de desembre: la fase de les cartes que canvien una regla a cada mapa no t’agrada i surt del pla.",
+     "27 de desembre: la Guilla no t’agrada gens i desapareix. El Carter t’agradava més com abans: hi torna, millorat. I vols entre 20 i 30 herois."
     ]
    },
    {
@@ -3298,7 +3339,8 @@
      "27 de desembre: fase 64 tancada, versió 0.065. La Geoda ja es pot triar. Ara, els caps finals.",
      "27 de desembre: demanes vint o trenta herois, separats per raresa, una pantalla d’herois nova i que pugin de nivell amb fragments dels cofres. Són les fases 67 a 70, just darrere dels herois nous.",
      "27 de desembre: fase 65 tancada, versió 0.066. Els caps finals ja entren i canvien com toca. Ara, els herois nous.",
-     "27 de desembre: fase 66 tancada, versió 0.067. Els vuit herois són nous, de dalt a baix. Ara, la pantalla d’herois per raresa i els fragments."
+     "27 de desembre: fase 66 tancada, versió 0.067. Els vuit herois són nous, de dalt a baix. Ara, la pantalla d’herois per raresa i els fragments.",
+     "27 de desembre: fase 67 tancada, versió 0.068. Herois per raresa, fitxa de cada un i fragments dels cofres. La Guilla se’n va i hi entra l’Arlequí. Ara, vuit herois nous."
     ]
    },
    {

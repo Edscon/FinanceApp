@@ -25,7 +25,7 @@ export function saveAt(frac) {
   return save;
 }
 
-// Què compra un jugador amb les espurnes que té: primer el més barat, i els herois quan s'ho pot permetre
+// Què compra un jugador amb les espurnes que té: primer el més barat (els herois no es compren: surten dels cofres)
 function spend(save) {
   for (let guard = 0; guard < 80; guard++) {
     const opts = [];
@@ -33,7 +33,6 @@ function spend(save) {
       const c = META.costOf(save, u.id);
       if (c !== null) opts.push({ c, buy: () => META.buyUpgrade(save, u.id) });
     }
-    for (const id of META.HERO_IDS) if (!save.heroes.includes(id)) opts.push({ c: HEROES[id].cost, buy: () => META.buyHero(save, id) });
     opts.sort((a, b) => a.c - b.c);
     if (!opts.length || opts[0].c > save.sparks) return opts.length === 0;
     opts[0].buy();

@@ -79,5 +79,6 @@ export const deFonsAra = (save) => [
   ...save.heroes.map((id) => HEROES[id].sprite),
   ...perJugar(save),
   'icones_equip',
+  'bustos',
   ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...MAPES.filter((m) => m !== PRIMER).flatMap((m) => perEixam(m, save.hero))] : []),
 ];

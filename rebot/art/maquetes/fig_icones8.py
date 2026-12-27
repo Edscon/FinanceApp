@@ -1,4 +1,5 @@
 # Icones (8): el tret de cada heroi a L'Eixam. De cada heroi, la cosa amb què el fa, i prou: s'ha de llegir a la mida d'una ungla.
+import importlib
 from peces import *
 from fig_icones import *
 import fig_icones as I
@@ -14,18 +15,10 @@ def fes(v):
         g.posa('ganxo', tubm(corba([b + d * 0.4, b + d * 1.2 + X * 3.4, b + d * -0.6 + X * 6.6, b + d * -3.8 + X * 5.6], pas=8), np.linspace(1.0, 0.5, 25), 8), OR, w=1.25, res=0.1, brill=0.6, pell=metall(OR, OR2))
         p = b + d * 2.4; flama3(g, 'f', p + B @ A(0.1, -0.5, 0.9), 15.0, k=1.12, inc=0.22)
         g.glow(p + B @ A(0, 3.6, 4), 10.5, '#ffb04a', 0.5); xispes(g, [(-3.8, 9.6, -1.5, 1.4, 0.5), (11.0, 6.6, 1.6, 1.2, 0.45)], '#ffe2a0')
-    elif v == 'gir':       # la cua de la Guilla fent la volta sencera: plena, amb el pèl de punta i la punta blanca
-        T = np.linspace(0, 1, 46); an = np.radians(204 - 292 * T); r = 6.3 + 2.3 * T; Z = B @ A(0, 0, 1)
-        P = np.array([B @ A(np.cos(a) * q - 0.6, np.sin(a) * q + 0.2, 2.4 * t) for a, q, t in zip(an, r, T)]); R = np.interp(T, [0, 0.12, 0.55, 0.84, 1], [0.9, 2.3, 4.4, 3.5, 0.3])
-        D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; W = np.cross(Z, D)  # W: cap enfora de la volta
-        blens = [con(P[j] + W[j] * R[j] * 0.55, P[j] + W[j] * (R[j] + 1.5) + D[j] * 2.6, 1.25, 0.1) for j in (6, 12, 18, 24, 30)] + [con(P[j] - W[j] * R[j] * 0.5, P[j] - W[j] * (R[j] + 0.9) + D[j] * 2.0, 1.0, 0.1) for j in (15, 23)]
-        def pell(V, N):
-            j = np.linalg.norm(V[:, None, :] - P[None, :, :], axis=2).argmin(1); lat = ((V - P[j]) * W[j]).sum(1) / R[j]
-            t = T[j] + ((V - P[j]) * D[j]).sum(1) / (np.linalg.norm(P[1] - P[0]) * 45)  # per on va de la cua, sense graons
-            blanc = t + 0.085 * (2 * np.abs((lat * 1.25 + 0.25) % 1 - 0.5) - 0.5) > 0.735
-            return np.where(blanc[:, None], taques('#f5e8d0', '#dccdb0', 1.8, 0.22, 4)(V, N), taques('#d87436', '#b4582a', 1.9, 0.24, 5)(V, N))
-        g.posa('cua', U(tub(list(P[::3]), list(R[::3]), k=0.6), *blens, k=0.45), '#cf6a30', w=1.55, res=0.14, pell=pell)
-        ona(g, 'o1', (-0.6, 0.2, -1), 13.4, '#ffe9c4', 100, 150, 0.62); ona(g, 'o2', (-0.6, 0.2, -1), 13.0, '#ffe9c4', 282, 322, 0.5)
+    elif v == 'gir':       # la falç de l'Arlequí, a mitja volta: la mitja lluna, el mànec amb el cascavell i l'aire que aixeca
+        F = importlib.import_module('fig_heroi_arlequi'); Z = B @ A(0, 0, 1); a = np.radians(124); d = B @ A(np.cos(a), np.sin(a), 0); X = np.cross(d, Z); k = 0.98; F.falc(g, 'fa', -(X * 6.4 + d * 7.6) * k, d, Z, k)
+        for r, a0, a1, w in ((12.6, 196, 246, 0.8), (12.0, 16, 58, 0.8)): P = np.array([B @ A(np.cos(t) * r, np.sin(t) * r, 0) for t in np.radians(np.linspace(a0, a1, 16))]); g.posa('air%d' % a0, tubm(P, w * np.sin(np.linspace(0.12, np.pi - 0.12, 16)), 8), '#ff9cc4', w=0.9, emet=0.8, ombra=0)
+        g.glow(B @ A(0, 0, 3), 9.0, '#ff5f9e', 0.35)
     elif v == 'aleteig':   # les ales de l'Arna obertes de cop: les de dalt amb l'ull de llum, les de baix curtes, i l'aire que mouen
         el = lambda a, b, n=28: [(a * np.cos(t), b * np.sin(t)) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
         for s in (-1, 1):

@@ -15,6 +15,7 @@ import * as META from './meta.js';
 import * as RANG from './rang.js';
 import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
+import { dona as donaFrags } from './fragments.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
 import { ARTEFACTES, RECEPTES, REACCIONS, RUTA, GRAUS, NITS } from './eixam-dades.js';
@@ -994,7 +995,7 @@ function onEvent(ev) {
     case 'skill':
       ses.skills++;
       if (ev.kind === 'gir') {
-        // Gir de la Guilla: un cop sec i surt disparada cap al punt tocat
+        // Pirueta de l'Arlequí: un cop sec i surt disparat cap al punt tocat
         FX.ring(fx, ev.x, ev.y, 3, 15, PAL.spiritHot, 0.26, 1.4);
         FX.sparks(fx, ev.x, ev.y, 10, PAL.spiritHot, 150, ev.ang, 0.7);
         FX.dust(fx, ev.x, ev.y + 3, 6, '#8f8b96', 40, ev.ang + Math.PI, 1.2);
@@ -2396,7 +2397,7 @@ async function boot() {
     splash.classList.add('fora');
     setTimeout(() => splash.remove(), 500);
   }
-  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=guilla&millores=max&calabos=torre&dificultat=2
+  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=arlequi&millores=max&calabos=torre&dificultat=2
   if (q.get('espurnes')) save.sparks = +q.get('espurnes');
   if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);
   A.init(save.opts);
@@ -2414,6 +2415,8 @@ async function boot() {
   // ?nivell=6 posa l'heroi triat a aquest nivell; ?granats=120 i ?cofres=2,1,1 (fusta, ferro i or) en donen
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
   if (q.get('granats')) save.granats = +q.get('granats');
+  // ?frags=arlequi:9,roc:4 dona fragments d'aquests herois
+  if (q.get('frags')) for (const x of q.get('frags').split(',')) donaFrags(save, x.split(':')[0], +x.split(':')[1]);
   // ?equip=2 posa una peça d'aquesta raresa (de 0 a 3) a cada lloc, i &peces=12 en deixa tantes més a la bossa
   if (q.get('equip')) EQUIP.omple(save, Math.min(3, +q.get('equip') || 0), rng(+q.get('seed') || 5));
   if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 9); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));

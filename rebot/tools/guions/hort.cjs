@@ -2,7 +2,7 @@
 //   node tools/play.cjs tools/guions/hort.cjs "captura=entrada&calabos=vila&record=99&herois=tots&heroi=carter" 360 760 2
 //   node tools/play.cjs tools/guions/hort.cjs "captura=carbassa&calabos=vila&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/hort.cjs "captura=porquet&calabos=vila&seed=9&pas=2&sala=combat&enemics=porquet&n=2" 360 760 2
-//   node tools/play.cjs tools/guions/hort.cjs "captura=mandragora&calabos=vila&seed=9&pas=2&sala=combat&enemics=mandragora&n=1&heroi=guilla" 360 760 2
+//   node tools/play.cjs tools/guions/hort.cjs "captura=mandragora&calabos=vila&seed=9&pas=2&sala=combat&enemics=mandragora&n=1&heroi=arlequi" 360 760 2
 //   node tools/play.cjs tools/guions/hort.cjs "captura=espantall&calabos=vila&seed=5&sala=cap" 360 760 2
 //   node tools/play.cjs tools/guions/hort.cjs "captura=ences&calabos=vila&seed=5&sala=cap&fase=2" 360 760 2
 const must = (ok, msg) => {

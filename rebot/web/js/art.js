@@ -1,6 +1,6 @@
 // art.js — personatges i objectes: els dibuixos es carreguen com a imatges (imatges.js) i aquí es posen a la mida de la
 // pantalla, es tenyeixen i es col·loquen. Tots miren a la dreta i tenen l'origen (0,0) al punt on toquen a terra.
-import { INK, shape, glow, withAlpha } from './ink.js';
+import { INK, withAlpha } from './ink.js';
 import { TAULA } from './taula-art.js';
 import { imatge, hiEs, caixa, posa, obre, esObert, tancaFull } from './imatges.js';
 
@@ -37,7 +37,7 @@ export const PAL = {
 };
 
 // Els dibuixos que es mouen, es toquen o surten a cada fotograma. Les peces de les sales (portes, llums, parets) les col·loca scene.js.
-const PECA = /^(sala|porta|llum|paret|dalt|forat|inici|lava|retrat|camp)(_|$)/;
+const PECA = /^(sala|porta|llum|paret|dalt|forat|inici|lava|camp)(_|$)/;
 const fer = (nom) => ({
   box: caixa(nom),
   img: nom,
@@ -62,8 +62,8 @@ export function passa(nom, f) {
   return k > 0.45 ? postura(nom, '_c') : k < -0.45 ? postura(nom, '_d') : nom;
 }
 
-// La llum pròpia de cada heroi: la bassa de claror de la pantalla d'inici, l'estela i el retrat
-const LLUM = { fanaler: '#62eaff', guilla: '#ffc04a', arna: '#c79bff', roc: '#8dff9a', cremallot: '#ff8a3a', pescallunes: '#ffeaa0', escuder: '#ffb450', carter: '#ff5f4a' };
+// La llum pròpia de cada heroi: la bassa de claror de la pantalla d'inici, l'estela i la fitxa
+const LLUM = { fanaler: '#62eaff', arlequi: '#ff6aa8', arna: '#c79bff', roc: '#8dff9a', cremallot: '#ff8a3a', pescallunes: '#ffeaa0', escuder: '#ffb450', carter: '#8fdcff' };
 export const llumDe = (name) => LLUM[name] || PAL.spirit;
 
 function canvas(w, h) {
@@ -206,54 +206,6 @@ export function drawSprite(ctx, name, x, y, o = {}) {
     ctx.drawImage(mask(name, res, tint).cv, -s.ox, -s.oy, s.w, s.h);
   }
   ctx.restore();
-}
-
-// ---------- Retrats ----------
-// Cada heroi en un quadre: el seu lloc al fons i la figura gran. Es dibuixa en un full de PORTRAIT.w × PORTRAIT.h unitats.
-export const PORTRAIT = { w: 64, h: 84 };
-// De mig cos i de prop: el que ha de quedar clar és la cara. `x`, `y`: on queden els peus (per sota del quadre)
-const RETRATS = {
-  fanaler: { scale: 2.55, x: 26, y: 108 },
-  guilla: { scale: 2.5, x: 30, y: 103 },
-  arna: { scale: 2.35, x: 26, y: 103 },
-  roc: { scale: 2.05, x: 27, y: 92 },
-  cremallot: { scale: 2.45, x: 28, y: 104 },
-  pescallunes: { scale: 2.35, x: 26, y: 100 },
-  escuder: { scale: 2.2, x: 29, y: 96 },
-  carter: { scale: 2.5, x: 24, y: 104 },
-};
-export const hasPortrait = (id) => !!RETRATS[id];
-// Les imatges que calen per pintar-lo
-export const imatgesRetrat = (id) => [id, 'retrat_' + id];
-
-export function portrait(c, id) {
-  const { w, h } = PORTRAIT;
-  const d = RETRATS[id] || RETRATS.fanaler;
-  const llum = llumDe(id);
-  c.save();
-  c.beginPath();
-  c.rect(0, 0, w, h);
-  c.clip();
-  c.fillStyle = '#14121a';
-  c.fillRect(0, 0, w, h);
-  posa(c, 'retrat_' + id, 32, 75.6, 64 / 110); // el lloc de cada heroi (art/maquetes/fig_retrats.py)
-  c.fillStyle = 'rgba(10,9,14,0.22)'; // una mica més fosc, que l'heroi se'n desenganxi
-  c.fillRect(0, 0, w, h);
-  c.save();
-  c.globalCompositeOperation = 'lighter';
-  glow(c, 32, 44, 46, llum, 0.42);
-  c.restore();
-  posa(c, id, d.x, d.y, d.scale);
-  // Vinyeta
-  const v = c.createRadialGradient(w / 2, h * 0.5, h * 0.34, w / 2, h * 0.5, h * 0.76);
-  v.addColorStop(0, 'rgba(6,5,9,0)');
-  v.addColorStop(1, 'rgba(6,5,9,0.8)');
-  c.fillStyle = v;
-  c.fillRect(0, 0, w, h);
-  // Marc a tinta, amb un fil clar per dins
-  shape(c, [[2.1, 2.1, 1], [w - 2.1, 2.1, 1], [w - 2.1, h - 2.1, 1], [2.1, h - 2.1, 1]], { fill: null, line: 0.35, seed: 71, stroke: '#6b6774', amp: 0.08, passes: 1 });
-  shape(c, [[0.7, 0.7, 1], [w - 0.7, 0.7, 1], [w - 0.7, h - 0.7, 1], [0.7, h - 0.7, 1]], { fill: null, line: 1.5, seed: 72, amp: 0.1 });
-  c.restore();
 }
 
 export { INK, withAlpha };

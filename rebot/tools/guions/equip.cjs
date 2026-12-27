@@ -139,6 +139,16 @@ module.exports = async (page, shot) => {
     return;
   }
 
+  // Un cofre obert: si porta els últims fragments d'un heroi que no es tenia, primer es veu ell, i després el que hi ha a dins
+  const dinsDelCofre = async () => {
+    await page.waitForSelector('.vel.on .de-peca, .vel.on .heroi-nou', { timeout: 8000 });
+    while (await page.locator('.vel.on .heroi-nou').count()) {
+      await page.click('.vel.on .heroi-nou .tria');
+      await page.waitForTimeout(400);
+    }
+    await page.waitForSelector('.vel.on .de-peca', { timeout: 5000 });
+  };
+
   if (what === 'buit') {
     // Sense cap peça: diu d'on surten i hi porta. El primer cofre en dona una, i ja queda posada
     await obre();
@@ -155,7 +165,7 @@ module.exports = async (page, shot) => {
     await be('els cofres');
     for (const [i, id] of ['fusta', 'ferro', 'or'].entries()) {
       await page.locator(`.carta[data-id=${id}] .boto, .carta[data-id=${id}] .obre`).first().click();
-      await page.waitForSelector('.vel.on .de-peca', { timeout: 5000 });
+      await dinsDelCofre();
       await page.waitForTimeout(1300);
       const d = await desat();
       must(d.peces.length === i + 1, `el cofre ${id} no ha donat cap peça`);
@@ -191,7 +201,7 @@ module.exports = async (page, shot) => {
     must(a.join() === '37,3,0,false', `un desat d’abans: ${a}`);
     await R(() => window.rebot.save && document.querySelector('.rombe[data-va=cofres]').click());
     await page.locator('.carta[data-id=ferro] .boto, .carta[data-id=ferro] .obre').first().click();
-    await page.waitForSelector('.vel.on .de-peca', { timeout: 5000 });
+    await dinsDelCofre();
     const b = await obreAmb(false);
     must(b[1] === 2 && b[2] === 1, `en tornar-hi: ${b}`);
     return;
