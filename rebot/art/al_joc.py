@@ -38,7 +38,8 @@ CAPS = dict(
     espantall=1.42, espantall_caigut=1.42, espantall2=1.42, espantall2_caigut=1.42, espantall_fals=1.42,
     troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3,
     carceller=1.3, carceller_pres=1.3, carceller2=1.3, carceller2_pres=1.3)
-HEROIS = dict(fanaler=.93, arlequi=.95, arna=.92, roc=.9, cremallot=1, pescallunes=1.02, escuder=.95, escuder_sol=.82, carter=1)
+HEROIS = dict(fanaler=.93, arlequi=.95, arna=.92, roc=.9, cremallot=1, pescallunes=1.02, escuder=.95, escuder_sol=.82, carter=1,
+    boter=1.06, boletaire=1.08, carboner=.94, timbaler=1.02, abellaire=.98, homuncle=.8, cervol=.88, arnau=.98)
 # Les postures van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop; i els herois, «_c» i «_d», una passa i l'altra.
 # Les dels herois són al fitxer de cada un (art/maquetes/fig_heroi_*.py); les altres, a postures.py
 AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
@@ -46,6 +47,8 @@ AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit g
     campana campana2 flor flor2 forjador forjador2 cucut_rei cucut_rei2 rellotger rellotger2 mirallera mirallera2
     apagallums apagallums_clar apagallums2 apagallums2_clar espantall espantall2 troll troll2 carceller carceller2'''.split()
 POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e for h, e in HEROIS.items() for s in ('_a', '_f', '_c', '_d')} | {'escuder_arm': HEROIS['escuder']}  # i l'armadura de l'Escuder, plantada sense ell
+# El que treuen al camp amb el seu tret (fig_trets.py): la bóta que roda, el bolet que rebenta i el cavall de foc. Van al full del seu heroi
+DELTRET = dict(boter_x1=1, boletaire_x1=.86, arnau_x1=1, arnau_x2=1)
 BOLES = {f'{h}_bola': .82 for h in HEROIS} | {'escuder_sol_bola': .62, 'carbassa_bola': .76}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
 OBJECTES = dict(
     roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68, roca_hort=.7, roca_pont=.7, roca_preso=.7,
@@ -106,6 +109,7 @@ GRUPS = [
     ('fin', 8, ENEMICS),
     ('fin', 9, CAPS),  # a L'Eixam es veuen gairebé el doble de grossos
     ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
+    ('fin', 7, DELTRET),
     ('fin', 6, {**NIT, **PANTA, **FARGA, **VILA, **GEODA, **LLOCS}),
     ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS, **DELSCAPS}),
     ('fin', 5.5, ULTI),
@@ -126,7 +130,7 @@ SOLS = {'sala_*': 78, 'inici_fons': 80, 'inici_cripta': 80, 'inici_torre': 80, '
 FULLS = [
     ('inici', 'inici_fanal fanal_ences cofre_fusta rata calavera'),
     # Cada heroi, atacant, rebent i caminant: només cal el del que s'ha triat
-    *[(f'heroi_{h}', f'{h}_a {h}_f {h}_c {h}_d {h}_sol_? {h}_arm') for h in HEROIS if h != 'escuder_sol'],
+    *[(f'heroi_{h}', f'{h}_a {h}_f {h}_c {h}_d {h}_sol_? {h}_arm {h}_x?') for h in HEROIS if h != 'escuder_sol'],
     # El que surt en més d'un mapa de L'Eixam (els llots, els crida la Flor); els rebots també en fan servir la major part
     ('comu', '''armadura fanal gerra foguera cofre_* lloc_* mercader
         garsa garsa_a oliba oliba_a monjo monjo_a llot llot_a bomba bomba_a orbe carta foc? focblau? toll_cera teranyina terra_manta roca roca_panta bota
@@ -201,7 +205,7 @@ def passa(carpeta, nom, K, e):
         p = np.asarray(r).copy()
         p[..., 3] = (p[..., 3] * (t * t * (3 - 2 * t))[:, None]).round()
         r = Image.fromarray(p)
-    oy = m['oy'] - (9 if nom.endswith('_bola') else 0)
+    oy = m['oy'] - (9 if nom.endswith('_bola') or nom == 'boter_x1' else 0)
     return r, [w, h, K, round((m['ox'] * k - x0) * w / (x1 - x0), 1), round((oy * k - y0) * h / (y1 - y0), 1)]
 
 
@@ -368,7 +372,7 @@ def main():
             ple = sum(fitxa[n][0] * fitxa[n][1] for n in noms) / (w * h)
             print(f'{nom}: {len(noms)} dibuixos, {w}×{h}, ple al {100 * ple:.0f} %, {os.path.getsize(os.path.join(ART, nom + ".webp")) / 1000:.0f} KB')
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'cares', 'bustos')):
+        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'cares', 'bustos', 't_')):
             os.remove(os.path.join(ART, x))
     pes = {x[:-5]: round(os.path.getsize(os.path.join(ART, x)) / 1000) for x in sorted(os.listdir(ART)) if x.endswith('.webp')}
     with open(TAULA, 'w', encoding='utf8') as f:

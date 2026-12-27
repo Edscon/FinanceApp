@@ -27,6 +27,7 @@ import * as GDD from './eixam-geoda-dibuix.js';
 import * as CPD from './eixam-caps-dibuix.js';
 import * as FOD from './eixam-fosos-dibuix.js';
 import * as UD from './eixam-ulti-dibuix.js';
+import * as TXD from './eixam-trets-dibuix.js';
 import { idDe, colorFos } from './eixam-fosos.js';
 
 const TAU = Math.PI * 2;
@@ -257,7 +258,7 @@ export function mon(E) {
 
 const llumFanal = (l) => (l.lit ? R.glow * 1.75 : 22 + 46 * (l.fill / l.need));
 
-const CLAROR = { gebre: '#8fd8ff', bolet: '#a2dc4e' }; // la dels bassals; la resta, la de qui els ha fet
+const CLAROR = { gebre: '#8fd8ff', bolet: '#a2dc4e', brases: '#ff8a3a', espora: '#a2dc4e' }; // la dels bassals; la resta, la de qui els ha fet
 function llum(E) {
   const { ctx, cv } = E.v;
   const { s, cam, llac, time } = E;
@@ -315,6 +316,7 @@ function llum(E) {
   VI.llumPortal(E, lamp);
   IND.llum(E, lamp);
   UD.llum(E, lamp);
+  TXD.llum(E, lamp);
   if (s.mercat.ara) lamp(s.mercat.ara.x, s.mercat.ara.y - 8, 74 + noise1(time * 3.1, 5) * 3, '#ffc27a', 0.75 * clamp(s.mercat.ara.t, 0, 1));
   // Els trets que fan llum: la metxa, l'armadura plantada, la carta que vola i el Fanaler a la llum d'un fanal
   let cremen = 0;
@@ -662,6 +664,7 @@ function bassals(E) {
       FOD.fumera(E, p);
       continue;
     }
+    if (TXD.bassal(E, p)) continue;
     const a = Math.min(1, p.life * 2.2) * Math.min(1, (p.max - p.life) * 8 + 0.3);
     if (p.k === 'oli') drawSprite(ctx, 'toll_cera', p.x, p.y, { res: E.res, scale: p.r / 15, alpha: a * 0.95, tint: FOD.to(E, 'oli', '#8a4a12'), tintA: 0.62, flip: Math.floor(p.x) % 2 === 0 });
     else {
@@ -1232,6 +1235,7 @@ function capEsVeu(E) {
   for (const o of E.punxes) if (toca(o, o.r)) n += 2;
   for (const o of fx.rings) if (toca(o, o.r1)) n += 0.5;
   for (const o of s.shots) if (toca(o, 6)) n += 0.5;
+  if (s.hero.type === 'arnau') for (const c of s.tret.L) if (toca(c, 24)) n += 3; // el cavall de foc
   E.tapatCap += (clamp(n / 3, 0, 1) - E.tapatCap) * 0.3;
   if (E.tapatCap < 0.05) return;
   enemic(E, B, 0.68 * E.tapatCap);
@@ -1646,7 +1650,7 @@ function vol(E) {
       rafega(E, p, an);
       continue;
     }
-    if (p.re && FE.vola(E, p, an, bull)) continue;
+    if ((p.re && FE.vola(E, p, an, bull)) || TXD.vola(E, p, an)) continue;
     const [color, llarg, gruix, llum] = ESTELES[p.k] || ESTELES.fona;
     PZ.estela(ctx, p.x, p.y - 5, an, llarg, gruix, FOD.to(E, p.by, color), 0.8, p.vx * 0.13 + p.vy * 0.07 + bull, { llum, tinta: llum ? 0.35 : 0.5, clar: llum ? '#ffffff' : null });
     if (p.k === 'carta') drawSprite(ctx, 'carta', p.x, p.y - 2, { res: E.res, scale: 1.5, rot: an + (ACC.calm ? 0 : Math.sin(time * 14 + p.x * 0.05) * 0.35), flip: Math.cos(an) < 0 });
@@ -1769,6 +1773,7 @@ function vol(E) {
     cosa(E, t.by === 'perpetu' ? 'baldufa' : FOD.peca(E, 'baldufa'), t.x, t.y - gran * 0.42, gran, Math.sin(time * 15) * 0.13, Math.cos(time * 23) > 0 ? 1 : -1);
   }
   for (const w of s.winds) remoli(E, w);
+  TXD.damunt(E);
   for (const a of s.slots) {
     if (a.orbs) for (const [x, y] of a.orbs) orbe(E, x, y - 7, 1, FOD.to(E, 'orbes', ''));
     if (a.net) constel(E, a);
@@ -2383,6 +2388,7 @@ function escena(E) {
   GDD.ordena(E, L, dins);
   CPD.ordena(E, L);
   UD.ordena(E, L);
+  TXD.ordena(E, L);
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
     if (k === 0) {

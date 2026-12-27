@@ -148,7 +148,8 @@ export const EXTRES = {
 };
 
 // Amb quin artefacte comença cada heroi
-export const INICI = { fanaler: 'orbes', arlequi: 'fantasma', arna: 'espurna', roc: 'martell', cremallot: 'polvora', pescallunes: 'cometa', escuder: 'tall', carter: 'ganivet' };
+export const INICI = { fanaler: 'orbes', arlequi: 'fantasma', arna: 'espurna', roc: 'martell', cremallot: 'polvora', pescallunes: 'cometa', escuder: 'tall', carter: 'ganivet',
+  boter: 'baldufa', boletaire: 'ganivet', carboner: 'fona', timbaler: 'tro', abellaire: 'encenser', homuncle: 'orbes', cervol: 'oliba', arnau: 'tall' };
 
 // El tret de cada heroi: el que el fa jugar la nit d'una altra manera. Surt del que ja és al mode de rebots, i cada un s'enganxa
 // a un gest diferent: els fanals, la fuetada, arrencar a caminar, empènyer, aturar-se, rebre un cop.
@@ -175,9 +176,30 @@ export const TRETS = {
   escuder: { name: 'Armadura', mena: 'cop', icon: 't_armadura', pas: 0.9, hp: 6, crit: 0.03, hint: 'L’armadura para un cop i fa d’esquer', desc: 'L’armadura para un cop i es queda plantada {a} s: els enemics van per ella. Amb ella camina a poc a poc i, sense, corre. Es refà sola, i el doble de ràpid si la recull.', diu: { a: [4, 5, 6, 7] }, mesura: 'L’armadura fa d’esquer {a} s', q: { planta: [4, 5, 6, 7], refa: [56, 50, 44, 38], recull: 0.5, crida: 85, lleuger: 1.25, fora: 34, esclat: 12 } },
   // far: fins on va la carta. v: de pressa que va
   carter: { name: 'Carta', mena: 'esperit', icon: 't_carta', pas: 0.95, hp: 6, crit: 0.05, hint: 'La carta va lluny i torna amb les cuques', desc: 'Cada {a} s envia una carta lluny. Torna cap a ell amb les cuques de llum que troba, i pica d’anada i de tornada.', diu: { a: [7.5, 7, 6.5, 6] }, mesura: 'Cada {a} s', q: { cd: [7.5, 7, 6.5, 6], dmg: [15, 20, 26, 33], far: 135, v: 250 } },
+  // Els que han vingut després: les seves regles són a eixam-trets.js
+  // cada: fuetades fins a la bóta. far: fins on rodola. fi: part del mal que fa en rebentar, i esclat: fins on
+  boter: { name: 'Barrilada', mena: 'cop', icon: 't_barrilada', pas: 0.95, hp: 8, crit: 0.03, hint: 'Cada tercera fuetada, engega una bóta', desc: 'Cada tercera fuetada engega una bóta que rodola, s’endú els enemics i rebenta: {a} de mal. Té un cor més.', diu: { a: [38, 48, 60, 76] }, mesura: 'La bóta fa {a} de mal', q: { cada: 3, dmg: [38, 48, 60, 76], v: 170, far: 160, r: 11, push: 170, esclat: 38, fi: 0.8 } },
+  // cada: morts fins que en brota un. max: quants n'hi pot haver. peu: a quina distància es trepitja. viu: segons fins que rebenta sol. corre: quantes vegades més de pressa, i correT: quants segons. far: al far, cada quant en surt un de sol
+  boletaire: { name: 'Espores', mena: 'veri', icon: 't_espores', pas: 1, hp: 6, crit: 0.03, hint: 'Trepitja els bolets que broten', desc: 'Cada {a} enemics que cauen, brota un bolet. Si el trepitja, rebenta en un núvol de verí i el fa córrer una estona.', diu: { a: [14, 12, 10, 8] }, mesura: 'Un bolet cada {a} enemics', q: { cada: [14, 12, 10, 8], dps: [16, 20, 26, 33], r: [36, 39, 42, 46], dura: 3.6, max: 4, peu: 14, viu: 14, corre: 1.25, correT: 3, far: 7 } },
+  // cada: distància entre brasa i brasa
+  carboner: { name: 'Brases', mena: 'foc', icon: 't_brases', pas: 1, hp: 6, crit: 0.03, hint: 'Deixa brases per on camina', desc: 'Per on camina deixa brases que cremen els que el segueixen: {a} de mal per segon.', diu: { a: [16, 21, 27, 35] }, mesura: 'Brases: {a} de mal per segon', q: { cada: 13, r: 10, dps: [16, 21, 27, 35], dura: 2.6 } },
+  // doble: segons que té per fer la fuetada que fa el doble
+  timbaler: { name: 'Redoble', mena: 'cop', icon: 't_redoble', pas: 1, hp: 6, crit: 0.03, hint: 'Després del redoble, la fuetada fa el doble', desc: 'Cada {a} s el timbal ressona i aparta els enemics. La fuetada que ve just després fa el doble de mal.', diu: { a: [8, 7.4, 6.7, 6] }, mesura: 'Cada {a} s', q: { cd: [8, 7.4, 6.7, 6], dmg: [32, 41, 52, 66], r: 60, push: 170, stun: 0.3, doble: 4 } },
+  // cd: segons que descansa cada abella entre picada i picada
+  abellaire: { name: 'Guàrdia', mena: 'veri', icon: 't_guardia', pas: 1, hp: 6, crit: 0.03, hint: 'Les abelles piquen qui s’acosta', desc: '{a} abelles de guàrdia volten l’heroi, i piquen i frenen qui s’hi acosta.', diu: { a: [3, 4, 5, 6] }, mesura: '{a} abelles de guàrdia', q: { n: [3, 4, 5, 6], dmg: [13, 15, 17, 20], far: 58, v: 230, cd: 1 } },
+  // reac: el que fan de més les reaccions. dmg i r: l'esquitxada de quan canvia
+  homuncle: { name: 'Elements', icon: 't_elements', pas: 1, hp: 6, crit: 0.03, hint: 'Cada pocs segons canvia d’element', desc: 'Cada 4 s canvia d’element: foc, glaç, llamp o verí. La cua i les fuetades en porten, i les reaccions fan un {a} % més de mal.', diu: { a: [30, 40, 50, 60] }, mesura: 'Les reaccions fan un {a} % més', q: { cd: 4, reac: [0.3, 0.4, 0.5, 0.6], dmg: [10, 13, 17, 22], r: 46 } },
+  // cada: segons caminant per cada llumeta
+  cervol: { name: 'Llumetes', mena: 'esperit', icon: 't_llumetes', pas: 1.05, hp: 6, crit: 0.05, hint: 'Camina per encendre llumetes i atura’t', desc: 'Mentre camina se li encenen llumetes a les banyes, fins a {a}. Quan s’atura, volen cap als enemics.', diu: { a: [5, 6, 7, 8] }, mesura: 'Fins a {a} llumetes', q: { n: [5, 6, 7, 8], cada: 0.5, dmg: [18, 22, 27, 34], v: 215 } },
+  // cada: morts fins que ve el cavall. min: segons entre l'un i l'altre, com a mínim. cap: amb un cap final al camp, cada quants segons ve encara que no caigui ningú
+  arnau: { name: 'El cavall de foc', mena: 'foc', icon: 't_cavall', pas: 0.95, hp: 8, crit: 0.05, hint: 'El cavall ve quan n’han caigut prou', desc: 'Cada {a} enemics que cauen, un cavall de foc travessa el camp i hi deixa un rastre de flames. Amb un cap final, ve tot sol. Té un cor més.', diu: { a: [40, 36, 32, 28] }, mesura: 'Ve cada {a} enemics', q: { cada: [40, 36, 32, 28], dmg: [46, 58, 74, 95], dps: [10, 13, 16, 21], v: 310, r: 19, min: 4, cap: 9, cadaFoc: 20, dura: 1.8 } },
 };
 // El mal dels trets creix amb el nivell de la nit, perquè no es quedin enrere: un 12 % per nivell
 export const TRET_NIVELL = 0.12;
+// Però en un viatge la vida dels enemics es multiplica per milers: el que pica d'un sol cop creix amb ella (elevada a això, que els artefactes sempre van més de pressa),
+// que si no al segon mapa el tret ja no es notava
+export const TRET_VIDA = 0.8;
+export const TRET_FAR = 0.45; // dalt del far no n'hi ha cap més que ell, i tots li anirien a sobre: allà piquen aquesta part
 // El que fa el tret d'un heroi, amb les xifres del seu rang. num: com s'escriu un nombre en l'idioma d'ara (vegeu i18n.js)
 export const tretDiu = (id, rang = 0, num = String) => TRETS[id].desc.replace('{a}', num(TRETS[id].diu.a[Math.max(0, Math.min(3, rang || 0))]));
 

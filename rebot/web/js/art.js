@@ -63,7 +63,8 @@ export function passa(nom, f) {
 }
 
 // La llum pròpia de cada heroi: la bassa de claror de la pantalla d'inici, l'estela i la fitxa
-const LLUM = { fanaler: '#62eaff', arlequi: '#ff6aa8', arna: '#c79bff', roc: '#8dff9a', cremallot: '#ff8a3a', pescallunes: '#ffeaa0', escuder: '#ffb450', carter: '#8fdcff' };
+const LLUM = { fanaler: '#62eaff', arlequi: '#ff6aa8', arna: '#c79bff', roc: '#8dff9a', cremallot: '#ff8a3a', pescallunes: '#ffeaa0', escuder: '#ffb450', carter: '#8fdcff',
+  boter: '#ff5a5a', boletaire: '#b8ff6a', carboner: '#ff7a2a', timbaler: '#ffb648', abellaire: '#ffc640', homuncle: '#a6ff4a', cervol: '#5ff0d0', arnau: '#ff4a26' };
 export const llumDe = (name) => LLUM[name] || PAL.spirit;
 
 function canvas(w, h) {

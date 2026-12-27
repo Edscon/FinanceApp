@@ -1,14 +1,15 @@
-// icons.js — les icones del joc. Són en fulls fets amb art/icones.py (el de la pantalla d'inici, el de la resta i el dels motius de les fusions); aquí se'n
-// treu la casella que toca, a la mida que es demana. Una icona ocupa sempre un quadrat, amb el dibuix al mig.
+// icons.js — les icones del joc. Són en fulls fets amb art/icones.py (el de la pantalla d'inici, el de la resta i el dels motius de les fusions), i les
+// dels trets dels herois, soltes; aquí se'n treu la casella que toca, a la mida que es demana. Una icona ocupa sempre un quadrat, amb el dibuix al mig.
 //
 // La d'un artefacte fos es fa aquí mateix, amb les dels dos: «orbes+tro» és el dibuix del primer, tenyit del color del segon i amb el motiu que el segon
 // hi posa, una part al darrere (mb_) i l'altra al davant (mf_). «ganivet~tro» només és tenyida: és per al que vola.
-import { ICONES, COSTAT, COLS } from './taula-icones.js';
+import { ICONES, SOLES, COSTAT, COLS } from './taula-icones.js';
 import { imatge, hiEs } from './imatges.js';
 import { colorFos } from './eixam-fosos.js';
 
 const LLOC = {}; // nom → [full, casella]
 for (const full in ICONES) ICONES[full].forEach((n, i) => (LLOC[n] = [full, i]));
+for (const n of SOLES) LLOC[n] = [n, 0]; // les dels trets dels herois, cada una en el seu fitxer
 const MIRALL = { fletxa_e: 'fletxa_d' }; // les que són una altra vista de cara al mirall
 const cache = new Map();
 const MOTIUS = 'icones_fos';

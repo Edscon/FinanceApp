@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "27 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.068",
+ "versio": "0.069",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2972,26 +2972,70 @@
   {
    "nom": "Setze herois",
    "versio": "0.069",
-   "estat": "en_curs",
-   "resum": "Els primers vuit herois nous, repartits per raresa.",
+   "estat": "fet",
+   "resum": "Els primers vuit herois nous, repartits per raresa, i cadascun juga d’una manera diferent.",
    "fet": [
-    "Dibuixats: el Boter, que viu dins la seva bóta; el Boletaire; el Carboner, amb el sac encès a l’esquena; el Timbaler del Bruc; l’Abellaire, amb un rusc per cap; l’Homuncle, dins del seu matràs, i el Cérvol, amb les banyes plenes d’espelmes."
+    "Comuns: el Boter, que viu dins la seva bóta; el Boletaire, i el Carboner, amb el sac encès a l’esquena.",
+    "Poc comuns: el Timbaler del Bruc i l’Abellaire, amb un rusc per cap.",
+    "Rars: l’Homuncle, dins del seu matràs, i el Cérvol, amb les banyes plenes d’espelmes.",
+    "Llegendari: el Comte Arnau.",
+    "Un tret propi per a cada un a l’Eixam: la bóta que rodola, els bolets que es trepitgen, el rastre de brases, el redoble que dobla la fuetada, les abelles de guàrdia, l’element que canvia sol, les llumetes de les banyes i el cavall de foc que travessa el camp.",
+    "Els trets de tots els herois creixen al llarg del viatge: abans, a partir del segon mapa gairebé no es notaven.",
+    "El fons del retrat del Timbaler ja no porta cap bandera: ara hi ha una pila de timbals.",
+    "Equilibri: en 192 viatges de prova, un 55 % arriben al final, i cap dels setze no queda despenjat.",
+    "Proves passades: 421 proves de regles, 405 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "El Comte Arnau, el llegendari de la tanda.",
-    "Un tret propi per a cada un a l’Eixam: que canviar d’heroi canviï la partida.",
-    "Retrat, medalló i forma de bola de cada un.",
-    "Textos en tres idiomes, equilibri i proves."
+   "captures": [
+    {
+     "fitxer": "shots/496-setze-herois.jpg",
+     "peu": "La graella, ara amb setze herois."
+    },
+    {
+     "fitxer": "shots/493-herois-0069-a.jpg",
+     "peu": "Quatre dels nous, amb les seves postures."
+    },
+    {
+     "fitxer": "shots/494-herois-0069-b.jpg",
+     "peu": "Els altres quatre."
+    },
+    {
+     "fitxer": "shots/495-arnau-inici.jpg",
+     "peu": "El Comte Arnau a la pantalla d’inici."
+    },
+    {
+     "fitxer": "shots/497-arnau-camp.jpg",
+     "peu": "El cavall de foc del Comte Arnau travessa el camp."
+    },
+    {
+     "fitxer": "shots/498-cervol-camp.jpg",
+     "peu": "El Cérvol, amb les llumetes a les banyes."
+    },
+    {
+     "fitxer": "shots/499-boletaire-camp.jpg",
+     "peu": "El Boletaire i els bolets que broten."
+    },
+    {
+     "fitxer": "shots/500-homuncle-camp.jpg",
+     "peu": "L’Homuncle, canviant d’element."
+    },
+    {
+     "fitxer": "shots/501-timbaler-camp.jpg",
+     "peu": "El redoble del Timbaler."
+    }
    ]
   },
   {
    "nom": "Vint-i-quatre herois",
    "versio": "0.070",
-   "estat": "pendent",
-   "resum": "Vuit herois més, amb els llegendaris de debò.",
-   "inclou": [
-    "Vuit herois nous més, amb armes i trets que no es repeteixin.",
-    "Uns quants llegendaris, molt difícils d’aconseguir i amb un efecte que es vegi de lluny."
+   "estat": "en_curs",
+   "resum": "Vuit herois més, amb una altra llegendària.",
+   "fet": [
+    "Dibuixats: l’Escura-xemeneies, amb una xemeneia per barret; el Moliner, que és el mateix molí; el Pastor, amb el xai negre; la Teixidora, mig aranya; el Bus, un escafandre que porta un rap; el Núvol; l’Ocellaire, amb un ocell encès dins la gàbia que té per cap, i l’Astròloga, la llegendària."
+   ],
+   "falta": [
+    "Un tret propi per a cada un a l’Eixam: que es vegi i que canviï la partida.",
+    "Retrat, medalló i forma de bola de cada un.",
+    "Textos en tres idiomes, equilibri i proves."
    ]
   },
   {
@@ -3261,7 +3305,8 @@
      "26 de desembre: abans de cada cap final, que cada cop hi hagi menys enemics fins que no en quedi cap. Llavors surt el cap de cop, amb uns quants enemics i prou, perquè hi ha un punt en què no es veu res i et vols fixar en ell. Després, cada cop més enemics, fins a estar com abans.",
      "26 de desembre: els caps finals t’agraden molt, però els herois s’han quedat bastant enrere. Vols un canvi total dels herois.",
      "26 de desembre: la fase de les cartes que canvien una regla a cada mapa no t’agrada i surt del pla.",
-     "27 de desembre: la Guilla no t’agrada gens i desapareix. El Carter t’agradava més com abans: hi torna, millorat. I vols entre 20 i 30 herois."
+     "27 de desembre: la Guilla no t’agrada gens i desapareix. El Carter t’agradava més com abans: hi torna, millorat. I vols entre 20 i 30 herois.",
+     "27 de desembre: la bandera catalana del retrat del Timbaler, fora, i al seu lloc una altra cosa. Al joc no n’hi haurà cap."
     ]
    },
    {
@@ -3340,7 +3385,8 @@
      "27 de desembre: demanes vint o trenta herois, separats per raresa, una pantalla d’herois nova i que pugin de nivell amb fragments dels cofres. Són les fases 67 a 70, just darrere dels herois nous.",
      "27 de desembre: fase 65 tancada, versió 0.066. Els caps finals ja entren i canvien com toca. Ara, els herois nous.",
      "27 de desembre: fase 66 tancada, versió 0.067. Els vuit herois són nous, de dalt a baix. Ara, la pantalla d’herois per raresa i els fragments.",
-     "27 de desembre: fase 67 tancada, versió 0.068. Herois per raresa, fitxa de cada un i fragments dels cofres. La Guilla se’n va i hi entra l’Arlequí. Ara, vuit herois nous."
+     "27 de desembre: fase 67 tancada, versió 0.068. Herois per raresa, fitxa de cada un i fragments dels cofres. La Guilla se’n va i hi entra l’Arlequí. Ara, vuit herois nous.",
+     "27 de desembre: fase 68 tancada, versió 0.069. Ja hi ha setze herois. Ara, vuit més."
     ]
    },
    {

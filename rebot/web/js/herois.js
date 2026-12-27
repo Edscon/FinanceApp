@@ -23,6 +23,11 @@ export const OBRE = 10;
 export const PRICE = [4, 6, 8, 11, 14, 18, 22, 27, 34];
 export const priceOf = (n) => PRICE[n - 1] ?? null;
 
+// Els que esperen al fons de l'inici, al darrere del que es porta: els quatre que més s'han fet pujar i, si van iguals, els més rars.
+// Amb trenta herois no hi caben tots, i cada un són cent kB per baixar
+export const companys = (save) => save.heroes.filter((id) => id !== save.hero && HEROES[id])
+  .sort((a, b) => (save.lvl[b] || 1) - (save.lvl[a] || 1) || rarDe(b) - rarDe(a) || save.heroes.indexOf(a) - save.heroes.indexOf(b)).slice(0, 4);
+
 // Fins a la 0.030 els nivells es guanyaven amb experiència: { level, left } d'un desat antic
 export function fromXp(xp) {
   let level = 1;

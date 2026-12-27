@@ -460,6 +460,7 @@ export function createEngine(ctx) {
       tone(t + 0.05, { f: 2093, dur: 0.1, vol: 0.11, send: 0.2 });
     },
     spark: (t) => chime(t, [1318.5, 1975.5], 0.07, 0.06),
+    banya: (t, o) => tone(t, { type: 'triangle', f: 880 * semi([0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, (o.n ?? 1) - 1)]), dur: 0.12, vol: 0.06, send: 0.5 }),
     hurt: (t) => {
       tone(t, { type: 'sawtooth', f: 330, f1: 66, dur: 0.28, vol: 0.2 });
       tone(t, { f: 110, f1: 45, dur: 0.25, vol: 0.5 });
@@ -596,6 +597,19 @@ export function createEngine(ctx) {
       const dur = o.curt ? 0.13 : 0.42;
       for (const [k, v] of [[1, 0.05], [1.007, 0.042], [2, 0.022]]) tone(t, { type: 'sawtooth', f: f * k * 0.97, f1: f * k, dur, vol: v, a: 0.012, send: 0.3 });
       noise(t, { type: 'bandpass', f: 2600, q: 3, dur: dur * 0.8, vol: 0.05, a: 0.01 });
+    },
+    // El cavall de foc de l'Arnau: un renill, el galop que passa i la bufada de les flames. I el bolet que brota
+    cavall: (t) => {
+      noise(t, { f: 700, f1: 200, dur: 0.75, vol: 0.3, a: 0.12, send: 0.3 });
+      for (let i = 0; i < 4; i++) for (const [d, v] of [[0, 0.3], [0.07, 0.22], [0.14, 0.34]]) {
+        tone(t + 0.1 + i * 0.24 + d, { f: 150, f1: 58, dur: 0.09, vol: v });
+        noise(t + 0.1 + i * 0.24 + d, { type: 'bandpass', f: 780, q: 1.4, dur: 0.03, vol: v * 0.5 });
+      }
+      for (const k of [1, 1.51]) tone(t, { type: 'sawtooth', f: 520 * k, f1: 250 * k, dur: 0.5, vol: 0.05, a: 0.03, send: 0.4 });
+    },
+    brota: (t) => {
+      tone(t, { f: 220, f1: 560, dur: 0.11, vol: 0.2 });
+      noise(t, { type: 'bandpass', f: 900, q: 2, dur: 0.05, vol: 0.12 });
     },
     tabal: (t) => {
       for (const d of [0, 0.11, 0.22]) tone(t + d, { f: 140, f1: 70, dur: 0.14, vol: 0.34 });

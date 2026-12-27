@@ -6,7 +6,8 @@
 // quan s'encén un fanal, lluitant al seu cercle.
 // Una partida és un viatge (VIATGE) pels mapes de RUTA, d'un en un i amb tot el que es porta: el Cementiri, el Pantà i la Farga (NITS), cadascun amb
 // el seu lloc, els seus enemics i el seu cap. A cada mapa corre un rellotge (s.tm); quan s'acaba ve el cap final i, quan cau, s'obre un portal.
-import { ARTEFACTES, RECEPTES, PARELLA, recepta, INICI, TRETS, TRET_NIVELL, FOES, NITS, RUTA, MITJOS, DARRER, PASSOS, REGALS, rutaFins, VIATGE, RETIRATS, FANALS, LLUM, MAX_GRAU, grauDe, vidaGrau, REACCIONS, BANDA, CRISTALLS, FETS, FET_RITME, MERCAT, RITME, CAMPANA, ENTRADA, PETALS, COLADA, PIC, FAR } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PARELLA, recepta, INICI, TRETS, TRET_NIVELL, TRET_VIDA, TRET_FAR, FOES, NITS, RUTA, MITJOS, DARRER, PASSOS, REGALS, rutaFins, VIATGE, RETIRATS, FANALS, LLUM, MAX_GRAU, grauDe, vidaGrau, REACCIONS, BANDA, CRISTALLS, FETS, FET_RITME, MERCAT, RITME, CAMPANA, ENTRADA, PETALS, COLADA, PIC, FAR } from './eixam-dades.js';
+import { trets } from './eixam-trets.js';
 import { nova as novesReaccions, reaccions, menaDe, menesDe } from './eixam-reaccions.js';
 import { nova as novesTroballes, troballes, suma, una, nobles, delSolar, preu, grapat, COFRE, TROBALLES } from './eixam-troballes.js';
 import { far, clar as clarFar } from './eixam-far.js';
@@ -185,6 +186,7 @@ function stats(s) {
   sumaEquip(s, st);
   const h = s.hero;
   if (h.type === 'roc') st.knock *= 1 + tq(s, 'knock');
+  TX.stats(s, st);
   const max = h.baseHp + st.maxHp;
   if (max > h.maxHp) h.hp += max - h.maxHp;
   h.maxHp = max;
@@ -607,6 +609,7 @@ function kill(s, e, quiet = false) {
   const doble = passant(s, 'lluna') ? 2 : 1;
   if (d.xp) gem(s, e.x, e.y, e.xp * doble);
   if (!d.manso) FU.quan(s, 'pic');
+  if (!d.manso) TX.mata(s, e);
   if (!d.manso) TR.or(s, (d.elit ? COFRE.fort : COFRE.mort) * doble);
   if (s.tro.total) TR.mata(s, e);
   if (s.eq) EQ.mata(s, e);
@@ -753,8 +756,8 @@ function hitHero(s, n, e) {
 // metxa: el que fa de llarga ara. focs: esclats de la metxa que encara han de petar. vol: el salt de l'Arna mentre dura.
 // arm: l'armadura plantada, { x, y, t: el que li queda, fa: el que fa que hi és, lluny: l'heroi ja se n'ha apartat }.
 // sola: segons fins que l'Escuder torna a portar l'armadura (0: la porta)
-// llum: el Fanaler és a la llum d'un fanal
-const tretNou = (rang = 0) => ({ rang: clamp(Math.round(rang) || 0, 0, 3), cd: 0, metxa: 0, focs: [], vol: null, arm: null, sola: 0, llum: false });
+// llum: el Fanaler és a la llum d'un fanal. n, t i L: els dels herois d'eixam-trets.js
+const tretNou = (rang = 0) => ({ rang: clamp(Math.round(rang) || 0, 0, 3), cd: 0, metxa: 0, focs: [], vol: null, arm: null, sola: 0, llum: false, n: 0, t: 0, L: [] });
 // Una xifra del tret de l'heroi, al seu rang
 const tq = (s, k) => {
   const v = TRETS[s.hero.type].q[k];
@@ -762,6 +765,8 @@ const tq = (s, k) => {
 };
 // El mal dels trets creix amb el nivell de la nit
 export const forca = (s) => 1 + TRET_NIVELL * (s.level - 1);
+// I el que creix, el dels trets que piquen d'un cop: amb el nivell o, si és més, amb la vida que tenen els enemics
+export const creix = (s) => Math.max(forca(s), duresa(s) ** TRET_VIDA * (s.far ? TRET_FAR : 1));
 // Com de a punt és el tret, de 0 a 1, per ensenyar-ho (1: a punt, o no ha d'esperar res)
 export function tretApunt(s) {
   const T = s.tret;
@@ -771,7 +776,7 @@ export function tretApunt(s) {
   if (id === 'cremallot') return clamp(T.metxa / tq(s, 'llarg'), 0, 1);
   if (id === 'pescallunes') return clamp(s.load / tq(s, 'carrega'), 0, 1);
   if (id === 'fanaler') return T.llum ? 1 : 0;
-  return 1;
+  return TX.apunt(s) ?? 1;
 }
 
 // L'Escuder: l'armadura para el cop i es queda plantada allà on era
@@ -782,7 +787,7 @@ function planta(s) {
   T.arm = { x: h.x, y: h.y, t: tq(s, 'planta'), fa: 0, lluny: false };
   h.inv = 0.8;
   s.events.push({ t: 'armadura', k: 'planta', x: h.x, y: h.y });
-  blast(s, h.x, h.y, 30, tq(s, 'esclat') * forca(s), { by: 'tret', k: 'armadura', push: 170 });
+  blast(s, h.x, h.y, 30, tq(s, 'esclat') * creix(s), { by: 'tret', k: 'armadura', push: 170 });
   return false;
 }
 
@@ -849,7 +854,7 @@ function estrebada(s) {
   cx = h.x + (dx / d) * lluny;
   cy = h.y + (dy / d) * lluny;
   const stun = tq(s, 'stun');
-  const n = tq(s, 'dmg') * forca(s) * Math.sqrt(Math.min(L.length, 16));
+  const n = tq(s, 'dmg') * creix(s) * Math.sqrt(Math.min(L.length, 16));
   s.events.push({ t: 'estrebada', x: cx, y: cy, de: L.slice(0, 18).map((e) => [e.x, e.y]) });
   for (const e of L) {
     // amb el que frenen pel camí, arriben just al munt
@@ -927,9 +932,9 @@ function tret(s, dt) {
     const d = hyp(e.x - h.x, e.y - h.y);
     const an = Math.atan2(e.y - h.y, e.x - h.x);
     const vida = 3;
-    shot(s, 'carta', h.x, h.y - 4, an, q.v, tq(s, 'dmg') * forca(s), { by: 'tret', pierce: 999, back: true, life: vida, gira: vida - (d + 16) / q.v, vmax: q.v * 1.15, r: 6, push: 26 });
+    shot(s, 'carta', h.x, h.y - 4, an, q.v, tq(s, 'dmg') * creix(s), { by: 'tret', pierce: 999, back: true, life: vida, gira: vida - (d + 16) / q.v, vmax: q.v * 1.15, r: 6, push: 26 });
     s.events.push({ t: 'carta', x: h.x, y: h.y });
-  }
+  } else TX.pas(s, dt);
 }
 
 // ---------- La cua, la fuetada i la roda ----------
@@ -942,7 +947,7 @@ function walk(s, inp, dt) {
   // L'Escuder, sense l'armadura, corre més
   const lleuger = h.type === 'escuder' && T.sola > 0 ? tq(s, 'lleuger') : 1;
   const gegant = enMarxa(s, 'passes');
-  const v = R.speed * s.pace * lleuger * s.st.spd * (gegant ? gegant.q.spd : 1) * TR.corre(s) * EQ.corre(s) * (on ? 0.55 + 0.45 * m : 0) * (h.snare > 0 ? 0.34 : 1);
+  const v = R.speed * s.pace * lleuger * s.st.spd * (gegant ? gegant.q.spd : 1) * TR.corre(s) * EQ.corre(s) * TX.corre(s) * (on ? 0.55 + 0.45 * m : 0) * (h.snare > 0 ? 0.34 : 1);
   // L'Arna: en arrencar a caminar després d'haver estat quieta, surt disparada
   if (h.type === 'arna' && on && !h.walk && !T.vol && T.cd <= 0 && s.quiet >= tq(s, 'quieta') && h.snare <= 0) {
     const d = hyp(inp.x, inp.y);
@@ -952,7 +957,7 @@ function walk(s, inp, dt) {
     const q = TRETS.arna.q;
     const an = Math.atan2(inp.y, inp.x);
     const ample = q.ample * s.st.area;
-    shot(s, 'rafega', h.x - (inp.x / d) * (ample + 3), h.y - (inp.y / d) * (ample + 3), an + Math.PI, q.vent, tq(s, 'dmg') * forca(s), { by: 'tret', pierce: 999, life: (q.lluny - ample) / q.vent, r: ample, push: q.empenta }); // neix darrere seu: no toca res del davant
+    shot(s, 'rafega', h.x - (inp.x / d) * (ample + 3), h.y - (inp.y / d) * (ample + 3), an + Math.PI, q.vent, tq(s, 'dmg') * creix(s), { by: 'tret', pierce: 999, life: (q.lluny - ample) / q.vent, r: ample, push: q.empenta }); // neix darrere seu: no toca res del davant
     s.events.push({ t: 'aleteig', x: h.x, y: h.y, an });
   }
   h.snare = Math.max(0, h.snare - dt);
@@ -975,7 +980,7 @@ function walk(s, inp, dt) {
       vol.hit.push(e.id);
       // els aparta cap als costats, perquè quedi un passadís
       const costat = dx * vol.uy - dy * vol.ux > 0 ? 1 : -1;
-      hurt(s, e, tq(s, 'dmg') * forca(s), { by: 'tret', kx: vol.uy * costat * 120, ky: -vol.ux * costat * 120 });
+      hurt(s, e, tq(s, 'dmg') * creix(s), { by: 'tret', kx: vol.uy * costat * 120, ky: -vol.ux * costat * 120 });
     });
     if ((vol.t -= dt) <= 0) T.vol = null;
   }
@@ -1003,6 +1008,7 @@ function walk(s, inp, dt) {
   }
   // El Cremallot: la metxa s'allarga amb el que camina
   if (h.type === 'cremallot' && on) T.metxa = Math.min(tq(s, 'llarg'), T.metxa + hyp(h.x - abans[0], h.y - abans[1]));
+  if (on) TX.camina(s, hyp(h.x - abans[0], h.y - abans[1]));
   if (on) {
     s.load = Math.min(1, s.load + dt / (R.load * (h.type === 'arlequi' ? tq(s, 'carrega') : 1)));
     s.whip = null;
@@ -1011,6 +1017,7 @@ function walk(s, inp, dt) {
     whip(s);
     if (h.type === 'cremallot') encenMetxa(s);
     else if (h.type === 'pescallunes' && pow >= tq(s, 'carrega')) estrebada(s);
+    else TX.atura(s, pow);
   }
   h.walk = on;
   h.inv = Math.max(0, h.inv - dt);
@@ -1062,6 +1069,7 @@ function whip(s) {
     return { a0: a0[i], r0: hyp(a.x - h.x, a.y - h.y), r1: q.r, sweep: s.sense * (R.turns * TAU + more), last: a0[i], hit: [] };
   });
   s.whip = { t: 0, pow, by };
+  TX.fuet(s, pow);
   FR.fuet(s, pow);
   s.re.fuet = 0;
   s.events.push({ t: 'fuetada', x: h.x, y: h.y, pow, r: Math.max(...by.map((b) => b.r0)) });
@@ -1096,7 +1104,7 @@ const more = (a) => pica(a.ids);
 const touchOf = (s, a) => R.touch * s.st.touch * (1 + PU.PUJA.toc * (a.mes || 0)) * (fused(a) ? (a.ids[0] === 'escut' ? 3.4 : FUSED) : LV[a.lvl - 1]) * (a.ids.includes('escut') ? s.q.escut.touch[a.lvl - 1] : a.ids.includes('cuirassa') ? s.q.cuirassa.touch : 1);
 
 // La mena amb què toca un artefacte; si en té dues, s'alternen
-const menaToc = (s, a) => (a.menes.length > 1 ? a.menes[Math.floor(s.t * 2.4) % a.menes.length] : a.menes[0]);
+const menaToc = (s, a) => TX.mena(s) || (a.menes.length > 1 ? a.menes[Math.floor(s.t * 2.4) % a.menes.length] : a.menes[0]);
 
 function follow(s, dt) {
   const h = s.hero;
@@ -1126,7 +1134,7 @@ function follow(s, dt) {
         b.hit.push(f.id);
         const push = 90 + 90 * W.pow;
         FU.quan(s, 'guant');
-        hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow), { by: 'fuetada', art: a, mena: menaToc(s, a), fort: W.pow >= 0.7, crack: W.pow >= 0.7, kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * push, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * push, big: W.pow > 0.9 });
+        hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow) * (W.mes || 1), { by: 'fuetada', art: a, mena: menaToc(s, a), fort: W.pow >= 0.7, crack: W.pow >= 0.7, kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * push, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * push, big: W.pow > 0.9 });
       });
       b.last = an;
     }
@@ -1710,7 +1718,7 @@ function flying(s, dt) {
     p.life -= dt;
     if (p.life <= 0) {
       p.gone = true;
-      if (p.fi) RE.acaba(s, p);
+      if (p.fi) (p.re ? RE : TX).acaba(s, p);
       continue;
     }
     if (p.back && p.life < (p.gira ?? 0.95)) {
@@ -2193,7 +2201,7 @@ export function arriba(s, n, a = n >= PASSOS - 1 ? DARRER : camins(s)[0], dona =
     delete a.monjos;
     delete a.net;
   }
-  Object.assign(s.tret, { focs: [], vol: null, arm: null });
+  Object.assign(s.tret, { focs: [], vol: null, arm: null, L: [] });
   RE.neteja(s);
   Object.assign(s.tro, { fix: [], abrulls: [], petards: [], nMapa: 0 });
   s.indrets = mapaNou(s.indrets);
@@ -3872,6 +3880,7 @@ const MC = minicaps({ near, hurt, encerta, aparta, trenca, vora, planta: (...a) 
 const CP = caps({ near, encerta, trenca, vora, aparta, companyia });
 const VL = vila({ near, hitHero, spawn, seen, trenca, vora, CP });
 const GD = geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, pick, espai, ocupat: CP.ocupat });
+const TX = trets({ near, hurt, closest, seen, blast, shot, tq, creix });
 const RE = reaccions({ near, hurt, closest, seen, heal, or: (s, n) => TR.or(s, n), quan: (s, id, n) => FU.quan(s, id, n) });
 const atzar = (s, a, b) => rng(Math.floor(hash(s.seed, a, b) * 4294967296));
 const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, paga, atzar });

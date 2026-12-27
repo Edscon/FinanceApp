@@ -3,7 +3,9 @@
 // camps, sales): el que s'hi afegeixi també es carrega. Una llista pot dir dibuixos o fulls sencers (vegeu imatges.js).
 import { TAULA, FULLS } from './taula-art.js';
 import { HEROES, ENEMIES } from './data.js';
-import { NITS, FOES, MAPES, PRIMER } from './eixam-dades.js';
+import { companys } from './herois.js';
+import { SOLES } from './taula-icones.js';
+import { NITS, FOES, MAPES, PRIMER, TRETS } from './eixam-dades.js';
 import { LLOCS } from './eixam-camp.js';
 import { DUNGEONS } from './run.js';
 import { THEMES, imatgesDe } from './scene.js';
@@ -44,7 +46,7 @@ const SEMPRE = ['fanal_ences', 'cofre_fusta', ...NOMS.filter((n) => TAULA[n].len
 export const enOrdre = (mapa, hero) => [...new Set([...heroi(hero), ...delMapa(mapa), ...SEMPRE])];
 // El que cal per jugar en un mapa: el que és comú a tots, el terra, l'heroi i el que hi ha en aquest
 const COMU = ['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', 'cares', ...fulls('inici'), ...fulls('comu')];
-export const perEixam = (mapa, hero) => [...COMU, ...heroi(hero), LLOCS[mapa].fons, ...delMapa(mapa)];
+export const perEixam = (mapa, hero) => [...COMU, TRETS[hero].icon, ...heroi(hero), LLOCS[mapa].fons, ...delMapa(mapa)];
 
 // ---------- Els rebots ----------
 
@@ -76,9 +78,10 @@ export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm
 // passat mig minut) i els mapes que vénen després.
 // L'altre mode no es baixa fins que es tria.
 export const deFonsAra = (save) => [
-  ...save.heroes.map((id) => HEROES[id].sprite),
+  ...[save.hero, ...companys(save)].map((id) => HEROES[id].sprite),
   ...perJugar(save),
   'icones_equip',
   'bustos',
+  ...SOLES,
   ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...MAPES.filter((m) => m !== PRIMER).flatMap((m) => perEixam(m, save.hero))] : []),
 ];

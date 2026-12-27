@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """icones.py — ajunta les icones (sortida/fin/ic_*.png) en quatre fulls: el de la pantalla d'inici, que ha d'arribar de seguida, el de la resta, el de
-les peces d'equipament i el dels motius que s'afegeixen a la icona d'un artefacte quan es fon amb un altre (fig_fosos.py).
+les peces d'equipament i el dels motius que s'afegeixen a la icona d'un artefacte quan es fon amb un altre (fig_fosos.py). Les dels trets dels
+herois van cada una en el seu fitxer (t_*.webp), que jugant només cal la d'un.
 
 Cada icona es retalla pel seu dibuix, es centra i omple una casella de la mateixa mida; la resplendor es fon abans d'arribar a la
 vora. Els motius, en canvi, es retallen tots pel mateix quadrat, que el lloc on van és part del dibuix.
@@ -28,7 +29,6 @@ nav_herois nav_millores missions regal mapes modes records fites jugar llibre ch
 constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra
 trobada a_espasa a_fletxa a_daga a_maca palla llit cambra
 cuca lluna garsa gripau cendra veta
-t_encenedor t_gir t_aleteig t_estampada t_metxa t_estrebada t_armadura t_carta
 rusc oliba encenser carambell reina cacera processo hivern abella abella2 glac
 eixam
 mn_foc mn_glac mn_llamp mn_veri mn_tall mn_cop mn_esperit iman
@@ -46,6 +46,9 @@ eq_espardenyes eq_follet eq_esclops eq_llegues eq_serp eq_neu eq_trevol eq_calav
 # Els motius de les fusions: el que queda darrere de l'arma (mb_) i el que li passa pel davant (mf_)
 MOTIUS = [f'm{c}_{n}' for n in '''espurna baldufa polvora tro martell escut tall oli fona cometa ganivet fantasma rusc oliba encenser carambell
 molla guant espines cor bena pedra bossa pic esquitx ratxa emboscada botes mussol trevol rellotge'''.split() for c in 'bf']
+# Els trets dels herois, cada un en el seu fitxer
+TRETS = '''t_encenedor t_gir t_aleteig t_estampada t_metxa t_estrebada t_armadura t_carta t_barrilada t_espores t_brases t_redoble
+t_guardia t_elements t_llumetes t_cavall'''.split()
 QUADRAT = 28  # el costat, en unitats de la maqueta, del quadrat dels motius, amb l'origen al mig
 FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_equip': EQUIP, 'icones_fos': MOTIUS}
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
@@ -90,9 +93,15 @@ def main():
         desti = os.path.join(ART, nom + '.webp')
         full.save(desti, quality=77, alpha_quality=84, method=6)
         print(f'{nom}: {len(llista)} icones, {full.width}×{full.height}, {os.path.getsize(desti) / 1e3:.0f} kB')
+    pes = 0
+    for n in TRETS:
+        desti = os.path.join(ART, n + '.webp')
+        casella(n).save(desti, quality=77, alpha_quality=84, method=6)
+        pes += os.path.getsize(desti) / 1e3
+    print(f'trets: {len(TRETS)} icones, cada una en el seu fitxer, {pes:.0f} kB')
     with open(TAULA, 'w', encoding='utf8') as f:
-        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en quatre fulls (assets/art), en caselles quadrades i per aquest ordre: la pantalla d’inici, la resta, l’equipament i els motius de les fusions.\n')
-        f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(FULLS)};\n')
+        f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en quatre fulls (assets/art), en caselles quadrades i per aquest ordre: la pantalla d’inici, la resta, l’equipament i els motius de les fusions. SOLES són les que van cada una en el seu fitxer: les dels trets dels herois.\n')
+        f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(FULLS)};\nexport const SOLES = {json.dumps(TRETS)};\n')
 
 
 main()

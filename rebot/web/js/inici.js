@@ -5,6 +5,7 @@ import { withAlpha, glow, noise1 } from './ink.js';
 import { drawSprite, sprite, llumDe, SPRITES } from './art.js';
 import { posa, carrega, quanArribi, imatge, hiEs } from './imatges.js';
 import { HEROES, ENEMIES } from './data.js';
+import { companys } from './herois.js';
 import { THEMES } from './scene.js';
 import { DUNGEONS } from './run.js';
 import { NITS, RUTA } from './eixam-dades.js';
@@ -246,9 +247,9 @@ export function drawHome(v, g) {
   lantern(ctx, 43, G - 118, time, 0);
   lantern(ctx, 139, G - 108, time, 1);
 
-  // Els companys que ja tens esperen al fons, a la penombra
-  const seats = [[45, -13], [136, -14], [62, -22], [119, -22], [31, -20], [150, -21], [18, -26]];
-  save.heroes.filter((id) => id !== save.hero).slice(0, seats.length).forEach((id, i) => {
+  // Els companys esperen al fons, a la penombra
+  const seats = [[45, -13], [136, -14], [62, -22], [119, -22]];
+  companys(save).forEach((id, i) => {
     const [x, dy] = seats[i];
     ctx.fillStyle = 'rgba(5,4,8,0.5)';
     ctx.beginPath();

@@ -235,6 +235,24 @@ function tret(b, near, close, min) {
     b.still = 0.5;
     return quiet;
   }
+  const aProp = (r) => near.filter((e) => hyp(e.x - h.x, e.y - h.y) < r + e.r).length;
+  if (h.type === 'boletaire') {
+    // Va a trepitjar el bolet que té més a prop, si no s'hi ha de jugar la pell
+    let m = null;
+    let bd = 80;
+    for (const o of T.L) if (hyp(o.x - h.x, o.y - h.y) < bd) [bd, m] = [hyp(o.x - h.x, o.y - h.y), o];
+    if (!m || bd < 1 || h.snare > 0) return null;
+    const [ux, uy] = [(m.x - h.x) / bd, (m.y - h.y) / bd];
+    const pas = Math.min(bd, 24);
+    if (danger(s, h.x + ux * pas, h.y + uy * pas, 0.35) > danger(s, h.x, h.y, 0.35) + 0.6) return null;
+    return { x: ux, y: uy };
+  }
+  if ((h.type === 'cervol' && T.n >= TRETS.cervol.q.n[T.rang]) || (h.type === 'timbaler' && T.n > 0 && s.load > 0.6)) {
+    // Amb les banyes plenes de llum, o just després del redoble: s'atura un instant
+    if (!h.walk || min < 3 || imminent(s, h.x, h.y) || aProp(h.type === 'cervol' ? 110 : 48) < (h.type === 'cervol' ? 2 : 3)) return null;
+    b.still = 0.25;
+    return quiet;
+  }
   if (h.type === 'arna') {
     const q = TRETS.arna.q;
     if (T.vol) return b.inp; // disparada, no canvia de rumb

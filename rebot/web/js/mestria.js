@@ -50,6 +50,8 @@ export const REPTES = {
     { name: 'Carta de comiat', text: 'Mata 20 enemics amb les cartes.', goal: 20, on: 'shot', n: (t) => t.skillKills },
   ],
 };
+// Els que comparteixen habilitat amb un dels de sempre tenen els mateixos reptes, que són els d'aquella habilitat
+for (const [id, d] of Object.entries(HEROES)) if (!REPTES[id]) REPTES[id] = REPTES[Object.keys(REPTES).find((o) => HEROES[o].skill === d.skill)].map((r) => ({ ...r }));
 
 // Com es diu, als fets del combat, el mal que fa l'habilitat de cada heroi (camp `src` o `what`); per al Roc, 3 tocats o més
 const SRC = { clavada: 'clavada', terratremol: 'roc', metxa: 'metxa', estrebada: 'estrebada', salt: 'armadura', carta: 'carta' };

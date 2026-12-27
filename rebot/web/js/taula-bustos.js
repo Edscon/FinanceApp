@@ -5,4 +5,4 @@ export const H = 330;
 export const COLS = 6;
 export const VORES = 4;
 export const FORAT = [[0.3077, 0.1128], [0.6261, 0.1617], [0.8081, 0.3947], [0.7088, 0.8271], [0.407, 0.891], [0.1299, 0.6053]]; // el forat del vidre, en parts de la casella
-export const BUSTOS = ["fanaler", "arlequi", "arna", "roc", "cremallot", "pescallunes", "escuder", "carter"];
+export const BUSTOS = ["fanaler", "arlequi", "arna", "roc", "cremallot", "pescallunes", "escuder", "carter", "boter", "boletaire", "carboner", "timbaler", "abellaire", "homuncle", "cervol", "arnau"];

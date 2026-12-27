@@ -2,6 +2,7 @@
 // escriu taula-art.js, que diu quant fan i on tenen els peus. Els grans van cada un en el seu fitxer; els petits, junts en fulls. Aquí tot es
 // demana pel nom del dibuix, i no cal saber en quin full és. Què cal a cada lloc del joc, i en quin ordre, és a carregues.js.
 import { TAULA, FULLS, PES } from './taula-art.js';
+import { SOLES } from './taula-icones.js';
 
 const LLOC = new URL('../assets/art/', import.meta.url).href;
 const COPS = 5; // si un fitxer falla tantes tongades seguides, no s'espera més
@@ -176,7 +177,7 @@ export function part(noms) {
 }
 
 // Tots els fitxers del joc. Les icones, els marcs, els efectes i les cares del rànquing tenen la seva pròpia taula.
-export const TOTES = ['icones_inici', 'marcs', 'icones', 'icones_equip', 'icones_fos', 'efectes', 'cares', 'bustos', ...new Set(Object.keys(TAULA).map(fitxer))];
+export const TOTES = ['icones_inici', 'marcs', 'icones', 'icones_equip', 'icones_fos', 'efectes', 'cares', 'bustos', ...SOLES, ...new Set(Object.keys(TAULA).map(fitxer))];
 
 // Quant ocupa un dibuix, en unitats del joc i amb l'origen al punt d'on penja: [x, y, amplada, alçada]
 export function caixa(nom) {

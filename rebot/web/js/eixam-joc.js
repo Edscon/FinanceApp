@@ -26,6 +26,7 @@ import { idDe, nomDe, descDe, esFos } from './eixam-fosos.js';
 import * as FOD from './eixam-fosos-dibuix.js';
 import { ULTIS } from './eixam-ulti.js';
 import * as UD from './eixam-ulti-dibuix.js';
+import * as TXD from './eixam-trets-dibuix.js';
 import * as FX from './fx.js';
 import * as UI from './ui.js';
 import * as A from './audio.js';
@@ -423,6 +424,7 @@ const ESCLAT = {
   oliba: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], cacera: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], gel: ['#a9e4ff', 'glac', 0, '#cfefff'],
   metxa: ['#ffb35a', 'flama', 0.3, '#3b2a26'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
   bola: ['#ff8a3a', 'boom', 1, '#3b2a26'], calamarsa: ['#a9e4ff', 'glac', 0.15, '#cfefff'], // les reaccions que cauen o que roden
+  bota: ['#ff7a8a', 'boom', 1, '#6b4a30'], redoble: ['#ffb648', 'tabal', 0, null], // la bóta del Boter i el timbal del Timbaler
   petard: ['#ff8a3a', 'petard', 0.35, null], esquella: ['#ffe9b0', 'soft', 0.5, null], // les troballes que esclaten
   eq_davantal: ['#ff9a4a', 'flama', 0.6, '#3b2a26'], eq_brasa: ['#ff9a4a', 'petard', 0.2, '#3b2a26'], // i les peces d'equip
   eq_lluna: ['#cfd8ff', 'burst', 0.3, null], eq_esclops: ['#e8c79a', 'slam', 0.5, '#6b5a48'],
@@ -467,7 +469,7 @@ function passa(ev) {
     const P = E.save.pistes || (E.save.pistes = {});
     P.ulti = 1;
   }
-  if (FOD.senyal(E, ev, EINES) || UD.senyal(E, ev, EINES)) return;
+  if (FOD.senyal(E, ev, EINES) || UD.senyal(E, ev, EINES) || TXD.senyal(E, ev, EINES)) return;
   switch (ev.t) {
     case 'cop': {
       // Les xifres són del color de la mena que ha picat; les d'una reacció, més grosses

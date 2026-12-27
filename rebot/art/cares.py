@@ -26,6 +26,8 @@ CARES = {
     'fanaler': (0.54, 0.295, 0.155, '#37a5b8'), 'arlequi': (0.525, 0.41, 0.15, '#c8447a'), 'arna': (0.545, 0.32, 0.155, '#8a5fd0'),
     'roc': (0.525, 0.425, 0.16, '#3aa888'), 'cremallot': (0.52, 0.42, 0.165, '#4a6aa8'), 'pescallunes': (0.535, 0.41, 0.17, '#5a7ec8'),
     'escuder': (0.51, 0.265, 0.12, '#c8963a'), 'carter': (0.485, 0.29, 0.185, '#5f9cc0'),
+    'boter': (0.525, 0.31, 0.155, '#b5483a'), 'boletaire': (0.52, 0.375, 0.18, '#5f9a4a'), 'carboner': (0.53, 0.385, 0.135, '#c8662e'), 'timbaler': (0.5, 0.29, 0.155, '#b8823a'),
+    'abellaire': (0.515, 0.32, 0.16, '#c8963a'), 'homuncle': (0.51, 0.42, 0.175, '#6a9a3a'), 'cervol': (0.515, 0.455, 0.165, '#2f9a8a'), 'arnau': (0.525, 0.34, 0.155, '#b03a2a'),
     # Els caps finals de L'Eixam que no són a la taula: la seva cara surt amb el nom, quan entren
     'campana': (0.535, 0.405, 0.19, '#4f8f78'), 'flor': (0.53, 0.385, 0.2, '#7f9a4a'), 'forjador': (0.53, 0.41, 0.165, '#c8662e'), 'espantall': (0.5, 0.37, 0.165, '#c08a3a'),
 }
