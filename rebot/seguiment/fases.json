@@ -2741,12 +2741,13 @@
    "estat": "en_curs",
    "resum": "Quan caigui un cap final s’obriran dos portals, i triaràs cap on vas.",
    "falta": [
-    "Un mapa nou, la Vila Buida, amb enemics propis i l’Espantall de cap final.",
-    "Cada portal ensenya on porta i què hi trobaràs, abans d’entrar-hi.",
-    "La dificultat i els premis, mesurats perquè cap camí no sigui sempre el bo."
+    "Que els dos camins siguin igual de difícils: la dificultat va pel mapa del viatge on ets, com fins ara, triïs el que triïs.",
+    "Provar-ho tot sencer, mesurar-ho i lliurar-ho."
    ],
    "fet": [
-    "Decidit com serà: després del Cementiri tries dos dels mapes que hi hagi, en l’ordre que vulguis, i al final sempre hi ha el far."
+    "Decidit com serà: després del Cementiri tries dos dels mapes que hi hagi, en l’ordre que vulguis, i al final sempre hi ha el far.",
+    "Els dos portals ensenyen on porten i què hi trobaràs, abans d’entrar-hi.",
+    "La Vila Buida ja es juga: enemics propis, el Troll de minicap, una banda que sona i calla, i l’Espantall de cap final."
    ],
    "captures": []
   },
