@@ -481,6 +481,7 @@ function hurt(s, e, n, o) {
   if (!o.raw) {
     d *= s.power * st.dmg * (1 + s.heat);
     if (s.tret.llum) d *= 1 + tq(s, 'mal'); // el Fanaler, a la llum d'un fanal
+    d *= TX.mes(s, e); // el sutge de l'Escura-xemeneies i l'ocell de l'Ocellaire
     if (fos) d *= FU.mal(s, fos, e);
     if (st.first && !e.hit) d *= 1 + st.first;
     if (!e.hit) FU.quan(s, 'emboscada');
@@ -562,6 +563,7 @@ function hurt(s, e, n, o) {
   const mena = o.re ? null : o.mena || menaDe(s, o.by);
   if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit > 0, crit, suau: !!o.suau, mena, re: o.re, ulti: o.by === 'ulti' && !e.boss && !FOES[e.type].elit }); // el foc del Cremallot crema sense fer saltar xifres
   if (mena) RE.tenyeix(s, e, mena, o.fort);
+  TX.toca(s, e, real, o); // el fil de la Teixidora
   if (!o.tro && !o.foc && s.tro.total) TR.fereix(s, e, d, o, crit);
   if (!o.tro && !o.foc && s.eq) EQ.fereix(s, e, o);
   if (e.hp <= 0 && !e.dead) {
@@ -3880,7 +3882,7 @@ const MC = minicaps({ near, hurt, encerta, aparta, trenca, vora, planta: (...a) 
 const CP = caps({ near, encerta, trenca, vora, aparta, companyia });
 const VL = vila({ near, hitHero, spawn, seen, trenca, vora, CP });
 const GD = geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, pick, espai, ocupat: CP.ocupat });
-const TX = trets({ near, hurt, closest, seen, blast, shot, tq, creix });
+const TX = trets({ near, hurt, closest, seen, blast, shot, tq, creix, gem, or: (s, n) => TR.or(s, n) });
 const RE = reaccions({ near, hurt, closest, seen, heal, or: (s, n) => TR.or(s, n), quan: (s, id, n) => FU.quan(s, id, n) });
 const atzar = (s, a, b) => rng(Math.floor(hash(s.seed, a, b) * 4294967296));
 const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, paga, atzar });

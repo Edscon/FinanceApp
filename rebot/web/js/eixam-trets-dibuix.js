@@ -1,22 +1,37 @@
 // eixam-trets-dibuix.js — L'Eixam: com es veu i com sona el tret dels herois d'eixam-trets.js. Rep l'estat (E) i el pinta; no en canvia res.
-import { drawSprite, withAlpha } from './art.js';
-import { TRETS, MENES } from './eixam-dades.js';
-import { ELEMENTS } from './eixam-trets.js';
+import { SPRITES, drawSprite, withAlpha } from './art.js';
+import { TRETS, MENES, FOES } from './eixam-dades.js';
+import { ELEMENTS, orbita, planeta } from './eixam-trets.js';
 import { noise1 } from './ink.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
 import * as PZ from './pinzell.js';
-import { cosa, flama, lluir, HEROI } from './eixam-dibuix.js';
+import { cosa, escala, flama, lluir, HEROI } from './eixam-dibuix.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const surt = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2; // surt de pressa, es passa una mica i torna
+const alt = (e) => -SPRITES[FOES[e.type].sprite].box[1] * escala(FOES[e.type]); // del peu al cap
+const es = (s, id) => (id ? s.foes.find((e) => e.id === id && !e.dead) : null);
+// Un dibuix agafat pel mig: per fer-lo girar o créixer sense que es mogui de lloc
+function centrat(E, nom, x, y, o) {
+  const [, dalt, , llarg] = SPRITES[nom].box;
+  const c = dalt + llarg / 2;
+  drawSprite(E.v.ctx, nom, x, y - c, { res: E.res, pivotY: c, ...o });
+}
+function ombra(ctx, x, y, r, a = 0.42) {
+  ctx.fillStyle = `rgba(6,5,10,${a})`;
+  ctx.beginPath();
+  ctx.ellipse(x, y, r, r * 0.4, 0, 0, TAU);
+  ctx.fill();
+}
 
 // ----- A terra -----
 
-// El que deixen: les brases del Carboner (i les del cavall) i el núvol del bolet. Torna si l'ha pintat
+// El que deixen: les brases del Carboner (i les del cavall), el núvol del bolet i el sutge de l'Escura-xemeneies. Torna si l'ha pintat
 export function bassal(E, p) {
+  if (p.k === 'sutge') return sutge(E, p);
   if (p.k !== 'brases' && p.k !== 'espora') return false;
   const { ctx } = E.v;
   const v = p.max - p.life;
@@ -81,13 +96,170 @@ export function bassal(E, p) {
   return true;
 }
 
+// El sutge: una rotllana de bufades negres que volten a poc a poc, amb guspires que en pugen. Els enemics hi són a sobre: sempre es veuen
+function sutge(E, p) {
+  const { ctx } = E.v;
+  const v = p.max - p.life;
+  const a = Math.min(1, p.life * 1.7);
+  const r = p.r * surt(Math.min(1, v * 3.2));
+  const t = ACC.calm ? 0 : E.time;
+  const sd = Math.floor(Math.abs(p.x * 5 + p.y * 3));
+  ctx.fillStyle = `rgba(14,11,20,${0.62 * a})`;
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y, r, r * 0.76, 0, 0, TAU);
+  ctx.fill();
+  for (let i = 0; i < 12; i++) {
+    const fora = i < 8;
+    const an = sd + (i * TAU) / (fora ? 8 : 4) + t * (fora ? 0.16 : -0.24);
+    const q = r * (fora ? 0.76 : 0.34);
+    const m = (r / 46) * (fora ? 1.5 : 1.8) * (1 + 0.06 * Math.sin(t * 1.3 + i * 1.7));
+    centrat(E, 'escura_x1', p.x + Math.cos(an) * q, p.y + Math.sin(an) * q * 0.74, { scale: m, rot: an * 0.6, alpha: 0.86 * a });
+  }
+  ctx.fillStyle = withAlpha('#ffb45a', 0.95 * a);
+  ctx.beginPath();
+  for (let i = 0; i < 14; i++) {
+    const an = sd + i * 2.399;
+    const q = r * Math.sqrt(((i * 0.618) % 1) * 0.86 + 0.04);
+    const k = (t * 0.4 + i * 0.29) % 1;
+    const x = p.x + Math.cos(an) * q + 2 * Math.sin(t * 2 + i);
+    const y = p.y + Math.sin(an) * q * 0.74 - 2 - k * 20;
+    ctx.moveTo(x + 0.95 * (1 - k), y);
+    ctx.arc(x, y, 0.95 * (1 - k), 0, TAU);
+  }
+  ctx.fill();
+  return true;
+}
+
 // ----- Drets al camp, amb els altres -----
+
+const TERRA = -1e9; // el que va a terra, a sota de tothom
 
 export function ordena(E, L) {
   const { s } = E;
   const T = s.tret;
   if (s.hero.type === 'boletaire') for (const m of T.L) L.push([m.y, 20, () => bolet(E, m)]);
   else if (s.hero.type === 'arnau') for (const c of T.L) L.push([c.y, 20, () => cavall(E, c)]);
+  else if (s.hero.type === 'moliner' && T.n > 0.02 && T.L[0]) L.push([s.hero.y - 1, 20, () => aspes(E, T.L[0], T.n)]);
+  else if (s.hero.type === 'pastor' && T.L[0]) L.push([T.L[0].y, 20, () => gos(E, T.L[0])]);
+  else if (s.hero.type === 'ocellaire' && T.L[0] && T.L[0].posat) {
+    const e = es(s, T.L[0].to);
+    if (e) L.push([TERRA, 20, () => marcat(E, e)]);
+  } else if (s.hero.type === 'nuvol' && T.L[0]) L.push([TERRA, 20, () => mullat(E, T.L[0])]);
+  else if (s.hero.type === 'astrologa') {
+    L.push([TERRA, 20, () => orbites(E)]);
+    T.L.forEach((p, i) => p.x === undefined || L.push([p.y, 20, () => astre(E, p, i)]));
+  }
+}
+
+// Les aspes: les quatre d'un molí, al darrere del Moliner. Com més estona quiet, més grosses i més de pressa
+function aspes(E, g, n) {
+  const { ctx } = E.v;
+  const { hero: h } = E.s;
+  const cx = h.x;
+  const cy = h.y - 7;
+  const a = clamp(n * 3, 0, 1);
+  const m = g.r / 40;
+  // Fins on arriben, a terra
+  ctx.strokeStyle = withAlpha('#ffe6b0', 0.34 * a);
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(cx, h.y - 2, g.r, g.r * 0.92, 0, 0, TAU);
+  ctx.stroke();
+  const cua = !ACC.calm && n > 0.45 ? 2 : 0;
+  for (let i = 0; i < 4; i++) {
+    const an = g.a + (i * TAU) / 4;
+    for (let j = cua; j >= 0; j--) drawSprite(ctx, 'moliner_x1', cx, cy, { res: E.res, scale: m, rot: an - j * 0.17, alpha: a * (j ? 0.2 / j : 0.96) });
+    if (n > 0.3) PZ.arc(ctx, cx, cy, g.r * 0.95, g.r * 0.95, an - Math.PI / 2 - 0.16 - 0.7 * n, an - Math.PI / 2 - 0.12, 2.6, undefined, '#fff2d0', 0.55 * n, i, { tinta: 0.25, clar: null });
+  }
+}
+
+// El gos: galopa amb dos dibuixos; quan no té feina, s'està dret i respira
+function gos(E, g) {
+  const { ctx } = E.v;
+  const c = E.gos || (E.gos = { x: g.x, y: g.y, q: 0, v: 0 });
+  const m = Math.hypot(g.x - c.x, g.y - c.y);
+  if (m < 40) c.q += m;
+  c.v += ((m > 0.12 ? 1 : 0) - c.v) * 0.25;
+  [c.x, c.y] = [g.x, g.y];
+  const corre = c.v > 0.3;
+  const k = c.q * 0.07;
+  const bot = corre && !ACC.calm ? Math.abs(Math.sin(k * Math.PI)) * 2.6 : 0;
+  ombra(ctx, g.x, g.y, 11);
+  drawSprite(ctx, corre && Math.floor(k) % 2 === 0 ? 'pastor_x1' : 'pastor_x2', g.x, g.y - bot + 1, { res: E.res, scale: HEROI, flip: g.d < 0, sy: corre || ACC.calm ? 1 : 1 + 0.025 * Math.sin(E.time * 4), lean: corre ? 0.05 * g.d : 0 });
+}
+
+// Al peu del que té l'ocell a sobre: tres urpes que el volten
+function marcat(E, e) {
+  const { ctx } = E.v;
+  const r = e.r * 1.25 + 5;
+  const t = ACC.calm ? 0 : E.time * 1.4;
+  for (let i = 0; i < 3; i++) PZ.arc(ctx, e.x, e.y, r, r * 0.52, t + (i * TAU) / 3, t + (i * TAU) / 3 + 1.35, 2.2, undefined, '#ff9a38', 0.9, i, { clar: '#fff0c8' });
+}
+
+// El toll que deixa la pluja, i els cercles on pica
+function mullat(E, n) {
+  const { ctx } = E.v;
+  const r = TRETS.nuvol.q.r * E.s.st.area;
+  const c = E.pluja || (E.pluja = { k: 0 });
+  c.k += ((n.plou ? 1 : 0) - c.k) * 0.08;
+  ombra(ctx, n.x, n.y, 15, 0.3);
+  if (c.k < 0.03) return;
+  ctx.fillStyle = `rgba(70,130,170,${0.24 * c.k})`;
+  ctx.beginPath();
+  ctx.ellipse(n.x, n.y, r, r * 0.76, 0, 0, TAU);
+  ctx.fill();
+  ctx.lineWidth = 0.9;
+  for (let i = 0; i < 9; i++) {
+    const k = ACC.calm ? 0.5 : (E.time * 1.7 + i * 0.37) % 1;
+    const an = i * 2.399 + Math.floor(E.time * 1.7 + i * 0.37) * 1.3;
+    const q = r * 0.84 * Math.sqrt((i + 0.5) / 9);
+    ctx.strokeStyle = withAlpha('#d6f2ff', 0.7 * (1 - k) * c.k);
+    ctx.beginPath();
+    ctx.ellipse(n.x + Math.cos(an) * q, n.y + Math.sin(an) * q * 0.74, 1 + 4.6 * k, 0.5 + 2.2 * k, 0, 0, TAU);
+    ctx.stroke();
+  }
+}
+
+// Les òrbites, a terra: un fil de punts daurats, que s'encén quan s'acosta l'alineació
+function orbites(E) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const h = s.hero;
+  const T = s.tret;
+  const k = clamp(T.t / TRETS.astrologa.q.cd, 0, 1) ** 3;
+  ctx.setLineDash([1.6, 4.4]);
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = withAlpha('#ffd66a', 0.26 + 0.5 * k);
+  T.L.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.ellipse(h.x, h.y - 4, orbita(i) * s.st.area, orbita(i) * 0.86 * s.st.area, 0, 0, TAU);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  // On cauran els estels
+  for (const f of T.focs) {
+    const q = 1 - clamp(f.t / TRETS.astrologa.q.cau, 0, 1);
+    ctx.strokeStyle = withAlpha('#ffe9a8', 0.85 * q);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(f.x, f.y, 13 - 6 * q, (13 - 6 * q) * 0.5, 0, 0, TAU);
+    ctx.stroke();
+  }
+}
+const ASTRES = ['#ff9a4a', '#6ac8ff', '#ffe0a0', '#c49aff'];
+function astre(E, p, i) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const h = s.hero;
+  const y = p.y - 5;
+  ombra(ctx, p.x, p.y + 5, 5, 0.36);
+  if (!ACC.calm) {
+    const a = planeta(s.tret, i, TRETS.astrologa.q.cd);
+    const R = orbita(i) * s.st.area;
+    PZ.arc(ctx, h.x, h.y - 9, R, R * 0.86, a - 0.24 - 10 / R, a - 0.03, 3.4, undefined, ASTRES[i], 0.42, i, { llum: true, tinta: 0, clar: null });
+  }
+  centrat(E, `astrologa_x${i + 1}`, p.x, y, { scale: HEROI, rot: ACC.calm ? 0 : 0.16 * Math.sin(E.time * 1.6 + i) });
 }
 
 // El bolet: brota d'una revolada, respira i, quan està a punt de rebentar sol, s'infla
@@ -198,7 +370,12 @@ export function damunt(E) {
       PZ.estela(ctx, l.x, l.y - 8, Math.atan2(l.vy, l.vx), 20, 3.4, '#2fc4b0', 0.75 * Math.min(1, l.t * 4), l.vx * 0.1 + bull, { llum: true, tinta: 0.4, clar: '#d9fff7' });
       llumeta(E, l.x, l.y - 8, 1.25);
     }
-  } else if (h.type === 'timbaler' && T.n > 0) {
+  } else if (h.type === 'teixidora') lligats(E);
+  else if (h.type === 'bus') for (const b of T.L) bombolla(E, b);
+  else if (h.type === 'ocellaire' && T.L[0]) ocell(E, T.L[0]);
+  else if (h.type === 'nuvol' && T.L[0]) nuvol(E, T.L[0]);
+  else if (h.type === 'astrologa') for (const f of T.focs) estel(E, f);
+  else if (h.type === 'timbaler' && T.n > 0) {
     // Després del redoble: el cercle dels peus diu quant li queda per fer la fuetada doble
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
@@ -209,6 +386,138 @@ export function damunt(E) {
     ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
   }
+}
+
+// El fil: va d'un lligat a l'altre, fluix i penjant, amb un llaç a cada un. S'esfilagarsa quan és a punt de desfer-se
+function lligats(E) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const T = s.tret;
+  const L = T.L.map((id) => es(s, id)).filter(Boolean);
+  if (L.length < 2) return;
+  const a = clamp(T.n / 0.7, 0, 1) * clamp((TRETS.teixidora.q.dura - T.n) * 5, 0.2, 1);
+  // Del que és més a l'esquerra cap a la dreta: així el fil no fa creus
+  L.sort((p, q) => p.x - q.x);
+  const P = L.map((e) => [e.x, e.y - alt(e) * 0.5]);
+  const fila = () => {
+    ctx.beginPath();
+    ctx.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i < P.length; i++) {
+      const [x0, y0] = P[i - 1];
+      const [x1, y1] = P[i];
+      const d = Math.hypot(x1 - x0, y1 - y0);
+      const cau = 5 + d * 0.2 + (ACC.calm ? 0 : 1.6 * Math.sin(E.time * 3 + i * 1.9));
+      ctx.bezierCurveTo(x0 + (x1 - x0) * 0.25, y0 + (y1 - y0) * 0.1 + cau, x0 + (x1 - x0) * 0.75, y0 + (y1 - y0) * 0.9 + cau, x1, y1);
+    }
+    ctx.stroke();
+  };
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = `rgba(40,10,24,${0.75 * a})`;
+  ctx.lineWidth = 2.7;
+  fila();
+  ctx.strokeStyle = withAlpha('#ff86a8', 0.95 * a);
+  ctx.lineWidth = 1.35;
+  fila();
+  L.forEach((e, i) => centrat(E, 'teixidora_x1', P[i][0], P[i][1], { scale: HEROI * (e.boss || FOES[e.type].elit ? 1.15 : 0.8) * surt(clamp((TRETS.teixidora.q.dura - T.n) * 4, 0, 1)), alpha: a, rot: ACC.calm ? 0 : 0.12 * Math.sin(E.time * 3 + i) }));
+}
+
+// Una bombolla: vidre prim amb la vora encesa i dues llunes de llum. Amb algú a dins, és tan grossa com ell
+function bombolla(E, b) {
+  const { ctx } = E.v;
+  const e = es(E.s, b.e);
+  const t = ACC.calm ? 0 : E.time;
+  const neix = surt(clamp(b.t / 0.25, 0, 1));
+  const r = e ? Math.max(9, alt(e) * 0.6 + 2) : 7.4 * b.m * neix;
+  const x = b.x;
+  const y = e ? e.y - alt(e) * 0.48 + Math.sin(t * 3 + b.m * 20) * 0.8 : b.y - 10 + Math.sin(t * 2.6 + b.m * 20) * 1.6;
+  const w = 0.045 * Math.sin(t * 5 + b.m * 30);
+  if (!e) ombra(ctx, x, b.y, r * 0.8, 0.26);
+  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.2, x, y, r);
+  g.addColorStop(0, 'rgba(190,255,246,0.04)');
+  g.addColorStop(0.72, 'rgba(120,230,220,0.14)');
+  g.addColorStop(1, 'rgba(120,235,225,0.5)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(x, y, r * (1 + w), r * (1 - w), 0, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(10,34,40,0.6)';
+  ctx.lineWidth = 2.1;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(190,255,246,0.92)';
+  ctx.lineWidth = 0.95;
+  ctx.stroke();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  ctx.lineWidth = Math.max(1, r * 0.13);
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.7, Math.PI * 1.08, Math.PI * 1.42);
+  ctx.stroke();
+  ctx.lineWidth = Math.max(0.7, r * 0.07);
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.74, 0.25, 0.75);
+  ctx.stroke();
+}
+
+// L'ocell: bat les ales pel camí i, quan es posa, se li queda al cap
+function ocell(E, b) {
+  const { ctx } = E.v;
+  const e = b.posat ? es(E.s, b.to) : null;
+  const t = ACC.calm ? 0 : E.time;
+  const c = E.ocell || (E.ocell = { y: b.y - 30 });
+  const vol = e ? e.y - alt(e) - 6 : b.y - 30;
+  c.y += (vol - c.y) * (Math.abs(vol - c.y) > 80 ? 1 : 0.22);
+  const x = b.x + (e ? e.r * 0.25 : 0);
+  const y = c.y + (e ? 0 : Math.sin(t * 7) * 1.5);
+  ombra(ctx, b.x, b.y, 6, e ? 0 : 0.3);
+  ctx.globalCompositeOperation = 'lighter';
+  lluir(ctx, x, y, 20, '#ff8a2a', 0.5);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  const pica = e && !ACC.calm ? clamp(1 - Math.abs(b.p / TRETS.ocellaire.q.pica - 1) * 6, 0, 1) : 0; // ajup el cap just quan pica
+  centrat(E, Math.floor(t * (e ? 4 : 10)) % 2 ? 'ocellaire_x2' : 'ocellaire_x1', x, y + pica * 2, { scale: HEROI, flip: b.d < 0, lean: 0, rot: (b.d < 0 ? -1 : 1) * (0.1 + 0.4 * pica) });
+}
+
+// El núvol i la pluja que en cau: gotes curtes, que no arriben mai a fer ratlla
+function nuvol(E, n) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const t = ACC.calm ? 0 : E.time;
+  const e = es(s, n.to);
+  const c = E.nuv || (E.nuv = { h: 46 });
+  c.h += ((e && Math.hypot(e.x - n.x, e.y - n.y) < 30 ? Math.max(46, alt(e) + 22) : 46) - c.h) * 0.12;
+  const y = n.y - c.h + Math.sin(t * 2.1) * 1.4;
+  const k = E.pluja ? E.pluja.k : 0;
+  const r = TRETS.nuvol.q.r * s.st.area;
+  if (k > 0.05) {
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.15;
+    ctx.strokeStyle = withAlpha('#c8ecff', 0.8 * k);
+    ctx.beginPath();
+    for (let i = 0; i < 20; i++) {
+      const q = (t * 2.3 + i * 0.618) % 1;
+      const u = Math.sin(i * 2.399) * r * 0.86;
+      const v = Math.cos(i * 2.399) * r * 0.5;
+      const x = n.x + u * (0.42 + 0.58 * q);
+      const gy = y + 5 + (n.y + v - y - 5) * q * q;
+      ctx.moveTo(x, gy);
+      ctx.lineTo(x + u * 0.02, gy + 3.4);
+    }
+    ctx.stroke();
+  }
+  const ple = clamp(s.tret.t / TRETS.nuvol.q.cd, 0, 1); // com més a punt de tronar, més fosc i més inflat
+  centrat(E, 'nuvol_x1', n.x, y, { scale: HEROI * (0.92 + 0.12 * ple), flip: n.d < 0, sx: 1 + 0.03 * Math.sin(t * 3), sy: 1 - 0.03 * Math.sin(t * 3), tint: '#1a1c3a', tintA: 0.3 * ple });
+}
+
+// Un estel que cau: baixa de costat, gira i deixa una cua curta
+function estel(E, f) {
+  const { ctx } = E.v;
+  const k = 1 - clamp(f.t / TRETS.astrologa.q.cau, 0, 1);
+  const q = 1 - k * k;
+  const x = f.x + 40 * q;
+  const y = f.y - 4 - 118 * q;
+  PZ.estela(ctx, x, y, Math.atan2(118, -40), 17, 4.6, '#ffc850', 0.8 * Math.min(1, k * 5), f.x, { llum: true, tinta: 0.3, clar: '#fff6d8' });
+  centrat(E, 'astrologa_x5', x, y, { scale: HEROI * 0.8, rot: ACC.calm ? 0 : f.x + E.time * 7, alpha: Math.min(1, k * 6) });
 }
 
 function llumeta(E, x, y, m) {
@@ -243,9 +552,22 @@ export function llum(E, lamp) {
   } else if (h.type === 'homuncle') lamp(h.x, h.y - 22, 48, MENES[ELEMENTS[T.n % ELEMENTS.length]].color, 0.4);
   else if (h.type === 'timbaler' && T.n > 0) lamp(h.x, h.y - 10, 52, '#ffb648', 0.45);
   else if (h.type === 'carboner') lamp(h.x, h.y - 20, 40, '#ff8a3a', 0.28);
+  else if (h.type === 'escura') {
+    for (const p of s.pools) if (p.k === 'sutge') lamp(p.x, p.y - 6, p.r * 1.25, '#ffb45a', 0.42 * Math.min(1, p.life * 1.7)); // enmig del fum, els que hi són es veuen
+  } else if (h.type === 'moliner') lamp(h.x, h.y - 14, 40 + 34 * T.n, '#ffd890', 0.16 + 0.3 * T.n);
+  else if (h.type === 'pastor' && T.L[0]) lamp(T.L[0].x, T.L[0].y - 8, 34, '#ffc860', 0.45);
+  else if (h.type === 'bus') for (const b of T.L) lamp(b.x, b.y - 9, 26, '#8ff0e4', 0.4);
+  else if (h.type === 'ocellaire' && T.L[0]) lamp(T.L[0].x, T.L[0].y - 20, 58 + noise1(time * 5, 2) * 4, '#ff9a38', 0.62);
+  else if (h.type === 'nuvol' && T.L[0]) lamp(T.L[0].x, T.L[0].y - 10, 48, '#9fd8ff', 0.34);
+  else if (h.type === 'astrologa') {
+    T.L.forEach((p, i) => p.x === undefined || lamp(p.x, p.y - 5, 26, ASTRES[i], 0.5));
+    for (const f of T.focs) lamp(f.x, f.y, 30, '#ffe9a8', 0.5);
+  }
 }
 
 // ----- El que passa -----
+
+const DISCRETS = ['pessic', 'banya', 'brota', 'aspes', 'mossega', 'presa', 'pica', 'lladra']; // passen tan sovint que l'anell del tret no s'encén
 
 export function senyal(E, ev, { anell, so }) {
   const { fx } = E;
@@ -305,9 +627,71 @@ export function senyal(E, ev, { anell, so }) {
       A.buzz(24);
       so('cavall', 0.4);
       break;
+    case 'sutge':
+      anell(ev.x, ev.y - 3, 8, ev.r, '#ffb45a', 0.34, 2.2, true);
+      if (poc) {
+        FX.dust(fx, ev.x, ev.y, 12, '#2c2736', 150);
+        FX.sparks(fx, ev.x, ev.y - 8, 8, '#ffc070', 130);
+      }
+      FX.shake(fx, 0.8);
+      so('bufada', 0.2);
+      break;
+    case 'aspes':
+      if (ev.n && poc) FX.dust(fx, ev.x, ev.y, 3, '#c8b898', 60 + 60 * ev.k);
+      so('molinet', 0.36);
+      break;
+    case 'lladra':
+      so('lladruc', 0.3);
+      break;
+    case 'porta':
+      anell(ev.x, ev.y - 6, 5, 24, '#ffe08a', 0.3, 2, true);
+      FX.sparks(fx, ev.x, ev.y - 6, 8, '#fff0b0', 90);
+      so('lladruc', 0.3);
+      break;
+    case 'mossega':
+      if (poc) FX.sparks(fx, ev.x, ev.y - 9, 5, '#fff2d8', 130, ev.d > 0 ? 0 : Math.PI, 1.6);
+      so('queixal', 0.14);
+      break;
+    case 'lliga':
+      if (poc) for (const [x, y] of ev.L) FX.sparks(fx, x, y - 12, 3, '#ffc0d0', 60);
+      so('lligam', 0.2);
+      break;
+    case 'bombolles':
+      anell(ev.x, ev.y - 6, 6, 26, '#a8fff0', 0.32, 1.8, true);
+      so('bub', 0.2);
+      break;
+    case 'presa':
+      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 4, '#d8fff8', 60);
+      A.play('bub', { n: 1 }, 0.1);
+      break;
+    case 'posat':
+      if (poc) FX.sparks(fx, ev.x, ev.y - 22, 6, '#ffc070', 80);
+      so('xiscle', 0.5);
+      break;
+    case 'pica':
+      if (poc) FX.sparks(fx, ev.x, ev.y - 20, 4, '#ff9a4a', 110);
+      break;
+    case 'presal':
+      anell(ev.x, ev.y - 8, 6, 30, '#ffd66a', 0.36, 2.4, true);
+      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 10, '#ffe08a', 130);
+      A.play('coin', undefined, 0.1);
+      break;
+    case 'tronada':
+      // Un llamp curt i trencat, del núvol a terra
+      FX.bolt(fx, ev.x - 2, ev.y - 40, ev.x, ev.y - 2, '#bfe6ff', 0.2);
+      FX.shake(fx, 1.1);
+      so('quake', 0.2);
+      break;
+    case 'alinea':
+      anell(ev.x, ev.y - 5, 14, 66, '#ffd66a', 0.6, 2.8, true);
+      anell(ev.x, ev.y - 5, 8, 40, '#d8c0ff', 0.44, 2, true);
+      if (poc) FX.sparks(fx, ev.x, ev.y - 26, 14, '#ffe9a8', 170);
+      A.buzz(18);
+      so('alinea', 0.4);
+      break;
     default:
       return false;
   }
-  if (ev.t !== 'pessic' && ev.t !== 'banya' && ev.t !== 'brota') E.tretT = 1;
+  if (!DISCRETS.includes(ev.t)) E.tretT = 1;
   return true;
 }

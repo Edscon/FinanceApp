@@ -4,7 +4,7 @@
 // rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.069';
+export const VERSION = '0.070';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -169,6 +169,54 @@ Object.assign(HEROES, {
     perks: [
       { name: 'Espasa negra', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
       { name: 'Galop', desc: 'Llisca un 10 % més lluny.', mul: { decel: 0.9 } },
+    ],
+  },
+  escura: { name: 'Escura-xemeneies', sprite: 'escura', ball: 'escura_bola', r: 6.2, hp: 6, atk: 9, speed: 1.05, rar: 0, trail: '#ffc890', ...com('fanaler'), mods: { add: { comboStep: 0.03 } }, desc: 'Cada rebot suma un 3 % més de mal.',
+    perks: [
+      { name: 'Raspall', desc: 'Qui et colpeja rep 6 de mal.', add: { thorns: 6 } },
+      { name: 'De teulada en teulada', desc: 'Llisca un 10 % més lluny.', mul: { decel: 0.9 } },
+    ],
+  },
+  moliner: { name: 'Moliner', sprite: 'moliner', ball: 'moliner_bola', r: 6.6, hp: 6, atk: 10, speed: 0.95, rar: 0, trail: '#ffe6b0', ...com('roc'), mods: { mul: { gold: 1.2 } }, desc: 'Els enemics deixen un 20 % més de monedes.',
+    perks: [
+      { name: 'Farina', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
+      { name: 'Vent de cara', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
+    ],
+  },
+  pastor: { name: 'Pastor', sprite: 'pastor', ball: 'pastor_bola', r: 6.3, hp: 6, atk: 10, speed: 1, rar: 0, trail: '#ffe2a8', ...com('pescallunes'), mods: { add: { aim: 1 } }, desc: 'Aplega els enemics. La punteria mostra un rebot més.',
+    perks: [
+      { name: 'Gaiato', desc: 'Estampar fa un 15 % més de mal.', mul: { bonk: 1.15 } },
+      { name: 'Transhumància', desc: 'La botiga et fa un 15 % de descompte.', mul: { price: 0.85 } },
+    ],
+  },
+  teixidora: { name: 'Teixidora', sprite: 'teixidora', ball: 'teixidora_bola', r: 6, hp: 6, atk: 10, speed: 1.05, rar: 1, trail: '#ffb0c4', ...com('carter'), letter: 0.5, mods: { add: { streak: 1 } }, desc: 'Pica de lluny, i cada enemic que mates en un llançament et dona +1 d’atac.',
+    perks: [
+      { name: 'Punt doble', desc: 'Cada rebot suma un 5 % més de mal.', add: { comboStep: 0.05 } },
+      { name: 'Agulla fina', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
+    ],
+  },
+  bus: { name: 'Bus', sprite: 'bus', ball: 'bus_bola', r: 6.8, hp: 7, atk: 10, speed: 0.95, rar: 1, trail: '#a8fff0', ...com('cremallot'), mods: { mul: { bonk: 1.15 } }, desc: 'Resistent. Pesa molt, i estampa més fort.',
+    perks: [
+      { name: 'Llast', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
+      { name: 'Coure vell', desc: 'Qui et colpeja rep 6 de mal.', add: { thorns: 6 } },
+    ],
+  },
+  ocellaire: { name: 'Ocellaire', sprite: 'ocellaire', ball: 'ocellaire_bola', r: 6.2, hp: 6, atk: 11, speed: 1.05, rar: 2, trail: '#ffc890', ...com('arna'), mods: { mul: { first: 1.3 } }, desc: 'El primer cop de cada llançament fa un 30 % més de mal.',
+    perks: [
+      { name: 'Vol llarg', desc: 'Llisca un 10 % més lluny.', mul: { decel: 0.9 } },
+      { name: 'Ull d’ocell', desc: 'La punteria és més llarga i mostra un rebot més.', add: { aim: 1 } },
+    ],
+  },
+  nuvol: { name: 'Núvol', sprite: 'nuvol', ball: 'nuvol_bola', r: 6.4, hp: 6, atk: 11, speed: 1, rar: 2, trail: '#c8ecff', ...com('roc'), mods: { mul: { stunBonus: 1.3 } }, desc: 'Fa un 30 % més de mal als enemics atordits.',
+    perks: [
+      { name: 'Tempesta', desc: 'Cada rebot suma un 5 % més de mal.', add: { comboStep: 0.05 } },
+      { name: 'Vent de llevant', desc: 'Surt un 10 % més ràpid.', mul: { speed: 1.1 } },
+    ],
+  },
+  astrologa: { name: 'Astròloga', sprite: 'astrologa', ball: 'astrologa_bola', r: 6.2, hp: 6, atk: 12, speed: 1.05, rar: 3, trail: '#ffe9ae', ...com('fanaler'), mods: { add: { aim: 1, comboStart: 1 } }, desc: 'Veu un rebot més, i comença cada llançament amb un rebot ja comptat.',
+    perks: [
+      { name: 'Conjunció', desc: 'Cada rebot suma un 6 % més de mal.', add: { comboStep: 0.06 } },
+      { name: 'Bona estrella', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
     ],
   },
 });

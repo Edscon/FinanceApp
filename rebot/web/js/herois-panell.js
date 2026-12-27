@@ -94,6 +94,9 @@ export function barraFrag(lv, r, amb = true) {
   return box;
 }
 
+// El nom, en una sola línia: els llargs (Escura-xemeneies), una mica més petits perquè hi càpiguen sencers
+const nomEl = (id) => el('span', tr(HEROES[id].name).length > 13 ? 'nom llarg' : 'nom', HEROES[id].name);
+
 // ---------- La graella ----------
 
 function casella(c, id) {
@@ -114,7 +117,7 @@ function casella(c, id) {
   else quadre.append(iconEl('lock', 34));
   if (save.hero === id) quadre.append(iconEl('check', 24));
   else if (META.canLevel(save, id)) quadre.append(el('i', 'avis-puja'));
-  b.append(quadre, el('span', 'nom', HEROES[id].name), barraFrag(lv, r, false));
+  b.append(quadre, nomEl(id), barraFrag(lv, r, false));
   b.addEventListener('click', () => {
     A.play('tap');
     fitxa(c, id);
@@ -283,7 +286,7 @@ export function fragments(L) {
     t.style.setProperty('--i', i);
     const ve = el('div', 'vidre');
     ve.append(fragmentEl(x.id, L.length > 3 ? 76 : 92), el('b', 'mes', `+${x.n}`));
-    t.append(ve, el('span', 'nom', HEROES[x.id].name), x.nou ? el('b', 'es-nou', 'Nou!') : barraFrag({ into: x.ara, need: x.calen }, r, false));
+    t.append(ve, nomEl(x.id), x.nou ? el('b', 'es-nou', 'Nou!') : barraFrag({ into: x.ara, need: x.calen }, r, false));
     box.append(t);
   });
   return box;

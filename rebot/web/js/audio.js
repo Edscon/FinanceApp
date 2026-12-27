@@ -615,6 +615,31 @@ export function createEngine(ctx) {
       for (const d of [0, 0.11, 0.22]) tone(t + d, { f: 140, f1: 70, dur: 0.14, vol: 0.34 });
       noise(t + 0.05, { type: 'bandpass', f: 420, f1: 1100, q: 1, dur: 0.3, vol: 0.24, a: 0.05 });
     },
+    // Els trets de la 0.070: la bufada de sutge, el lladruc, el fil que es tensa, la bombolla, el xiscle de l'ocell i els planetes que s'alineen
+    bufada: (t) => {
+      noise(t, { type: 'lowpass', f: 900, f1: 180, dur: 0.42, vol: 0.34, a: 0.02, send: 0.2 });
+      tone(t, { f: 120, f1: 60, dur: 0.18, vol: 0.2 });
+    },
+    lladruc: (t) => {
+      for (const [d, k] of [[0, 1], [0.15, 1.08]]) {
+        tone(t + d, { type: 'sawtooth', f: 430 * k, f1: 210 * k, dur: 0.075, vol: 0.09, a: 0.006 });
+        noise(t + d, { type: 'bandpass', f: 1100 * k, f1: 600, q: 1.6, dur: 0.07, vol: 0.24, a: 0.004 });
+      }
+    },
+    lligam: (t) => [0, 7, 12].forEach((n, i) => tone(t + i * 0.055, { type: 'triangle', f: 392 * semi(n), f1: 388 * semi(n), dur: 0.2, vol: 0.09, a: 0.002, send: 0.4 })),
+    bub: (t, o) => {
+      const k = o && o.n ? 1.35 : 1;
+      tone(t, { f: 260 * k, f1: 820 * k, dur: 0.1, vol: 0.16 });
+      tone(t + 0.07, { f: 420 * k, f1: 1150 * k, dur: 0.07, vol: 0.09 });
+    },
+    xiscle: (t) => {
+      tone(t, { type: 'sawtooth', f: 1750, f1: 1180, dur: 0.24, vol: 0.035, a: 0.02, send: 0.5 });
+      noise(t, { type: 'bandpass', f: 2700, f1: 1700, q: 5, dur: 0.24, vol: 0.1, a: 0.02, send: 0.4 });
+    },
+    alinea: (t) => {
+      [0, 5, 9, 12, 17].forEach((n, i) => tone(t + i * 0.07, { type: 'triangle', f: 523.3 * semi(n), dur: 0.5, vol: 0.075, a: 0.004, send: 0.7 }));
+      noise(t + 0.1, { type: 'bandpass', f: 3200, f1: 5200, q: 2, dur: 0.6, vol: 0.04, a: 0.2, send: 0.5 });
+    },
     molinet: (t) => noise(t, { type: 'bandpass', f: 380, f1: 1250, q: 1.3, dur: 0.24, vol: 0.2, a: 0.06 }),
     cucafera: (t) => {
       SFX.manxa(t);

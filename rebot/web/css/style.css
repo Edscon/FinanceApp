@@ -1547,6 +1547,7 @@ button.peca:active { transform: scale(0.94); }
 .carta.heroi.triat .quadre { filter: drop-shadow(0 0 calc(var(--u) * 4) var(--c)); }
 .carta.heroi .nom { margin-top: calc(var(--u) * 11); font-size: calc(var(--u) * 16.5); line-height: 1.05; white-space: nowrap; }
 .carta.heroi.tancat .nom { color: var(--apagat); }
+.carta.heroi .nom.llarg, .frag-surt .nom.llarg { font-size: calc(var(--u) * 14); }
 .carta.heroi .barra-frag { margin-top: calc(var(--u) * 4); padding: 0 calc(var(--u) * 5); }
 /* Es pot pujar: una fletxa que no para */
 .avis-puja { position: absolute; z-index: 2; top: calc(var(--u) * -7); right: calc(var(--u) * -6); width: calc(var(--u) * 24); height: calc(var(--u) * 24); border-radius: 50%; background: #5fae45; box-shadow: 0 0 0 calc(var(--u) * 2) #0b0a0d; animation: puja-avis 1.3s ease-in-out infinite; }

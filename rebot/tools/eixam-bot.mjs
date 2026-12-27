@@ -253,6 +253,21 @@ function tret(b, near, close, min) {
     b.still = 0.25;
     return quiet;
   }
+  if (h.type === 'escura') {
+    // Amb el sutge a punt i una colla a tocar: s'atura un instant
+    const q = TRETS.escura.q;
+    if (T.t < q.cd || !h.walk || min < 3 || imminent(s, h.x, h.y) || aProp(q.r) < 4) return null;
+    b.still = 0.3;
+    return quiet;
+  }
+  if (h.type === 'moliner') {
+    // Si n'hi ha uns quants a l'abast de les aspes i cap d'imminent, es planta i les deixa girar; mentre no li vagi a sobre res, s'hi queda
+    const q = TRETS.moliner.q;
+    if (imminent(s, h.x, h.y) || min < 1.5) return null;
+    if (aProp(q.r[T.rang] + (h.walk ? 4 : 16)) < (h.walk ? 4 : 2)) return null;
+    b.still = 0.4;
+    return quiet;
+  }
   if (h.type === 'arna') {
     const q = TRETS.arna.q;
     if (T.vol) return b.inp; // disparada, no canvia de rumb

@@ -32,7 +32,7 @@ def posts(g, z0=ZP, z1=70, a='#6b5038', b='#46321f', ample=(9, 13), y=0.0):
     R = g.rg; g.posa('t0', caixa((0, y - 9, -10), (150, 2, 170), 0.5), '#130d0a', w=0, res=6); x = -92.0
     while x < 92:
         w = R.uniform(*ample); sd = int(R.integers(999)); z = z0
-        while z < z1: l = R.uniform(50, 96); e = min(z + l, z1); g.posa(g.nom('t_'), cares(rugos(caixa((x + w / 2, y - 2.2 + R.uniform(-0.4, 0.2), (z + e) / 2), (w / 2 - 0.35, 2.0, (e - z) / 2 - 0.5), 0.5), 0.16, 5, sd), 7, 0.4, sd, bloc=True), a, w=0.65, res=0.8, pell=taques(a, b, 7, 0.18, sd, 0.15, (0.8, 0.8, 3.4))); z = e
+        while z < z1: l = R.uniform(50, 96); e = z1 if z1 - z - l < 5 else z + l; g.posa(g.nom('t_'), cares(rugos(caixa((x + w / 2, y - 2.2 + R.uniform(-0.4, 0.2), (z + e) / 2), (w / 2 - 0.35, 2.0, (e - z) / 2 - 0.5), 0.5), 0.16, 5, sd), 7, 0.4, sd, bloc=True), a, w=0.65, res=0.8, pell=taques(a, b, 7, 0.18, sd, 0.15, (0.8, 0.8, 3.4))); z = e
         x += w
 
 
