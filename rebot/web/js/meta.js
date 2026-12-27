@@ -9,7 +9,7 @@ import * as PROESA from './proeses.js';
 import * as RANG from './rang.js';
 import * as EQUIP from './equip.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
-import { RUTA, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
+import { RUTA, MAPES, PASSOS, DARRER, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
 
 // cost[n] = espurnes per pujar del nivell n al n+1
 // sub: què fa a l'Eixam, si també hi compta (vegeu alEixam a herois.js)
@@ -305,7 +305,7 @@ function normalizeTrip(s, rec, num, abans) {
   const de = (x, k) => (x && typeof x === 'object' && x[k]) || {};
   const vella = (id, g) => num(g ? de(de(R.graus, id), g).a : id === RUTA[0] ? R.alba : de(R.nits, id).a);
   let grau = num(R.grau);
-  for (const id of RUTA) {
+  for (const id of MAPES) {
     let n = 0;
     while (n <= MAX_GRAU && vella(id, n)) n++;
     grau = Math.max(grau, n);
@@ -315,11 +315,11 @@ function normalizeTrip(s, rec, num, abans) {
   for (let g = 0; g <= MAX_GRAU; g++) {
     const r = de(R.viatge, g);
     const o = {};
-    if (num(r.m)) o.m = Math.min(RUTA.length - 1, num(r.m));
+    if (num(r.m)) o.m = Math.min(PASSOS - 1, num(r.m));
     for (const k of ['p', 'k', 't']) if (num(r[k])) o[k] = num(r[k]);
     if (abans && o.p) o.p = Math.round(o.p * GRAUS[g].punts); // abans de la 0.062, els punts valien igual a tots els graus
     if (o.t) grau = Math.max(grau, g + 1);
-    if (o.t && bossWon(s, RUTA[RUTA.length - 1]) <= g) delete o.t;
+    if (o.t && bossWon(s, DARRER) <= g) delete o.t;
     if (Object.keys(o).length) (s.rec.viatge = s.rec.viatge || {})[g] = o;
   }
   if (grau) s.rec.grau = Math.min(MAX_GRAU, grau);
@@ -369,7 +369,7 @@ export function bankSwarm(save, n) {
   if (n.won) st.viatges++;
   PROESA.apunta(save, n);
   const proeses = settleFeats(save);
-  const rang = RANG.apunta(save, { p: n.punts, g: grau, m: n.won ? RUTA.length : n.passats, t: n.t, k: n.kills, l: n.level, h: n.hero });
+  const rang = RANG.apunta(save, { p: n.punts, g: grau, m: n.won ? PASSOS : n.passats, a: n.nit, t: n.t, k: n.kills, l: n.level, h: n.hero });
   return { sparks, granats, chests, record: rang.record, puja: (save.rec.grau || 0) > obert ? save.rec.grau : 0, proeses, rang };
 }
 

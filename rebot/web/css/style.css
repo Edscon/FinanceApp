@@ -1088,7 +1088,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .nivel.n2.actiu { background: #6a2a1c; color: #ffd2c2; }
 .nivel.n3.actiu { background: #4a2f78; color: #e9dcff; }
 .nivel:disabled { opacity: 0.5; cursor: default; }
-/* L'Eixam, a dalt de «Modes»: més gros que els altres, amb els quatre mapes del viatge l'un darrere l'altre */
+/* L'Eixam, a dalt de «Modes»: més gros que els altres, amb els mapes del viatge l'un al costat de l'altre */
 .camp .carta.mapa.principal { gap: calc(var(--u) * 9); padding: calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 13); }
 .cap-mode { flex: 1 0 100%; display: flex; align-items: center; gap: calc(var(--u) * 10); }
 .cap-mode .tx { flex: 1; min-width: 0; }
@@ -1098,6 +1098,10 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .via .vista { width: 100%; height: calc(var(--u) * 54); border-radius: calc(var(--u) * 6); box-shadow: 0 0 0 calc(var(--u) * 1.6) #0b0a0d; }
 .via .feta .vista { box-shadow: 0 0 0 calc(var(--u) * 1.6) var(--or); }
 .via .tancat { color: var(--apagat); }
+.via .entremig { flex: 3 1 calc(var(--u) * 12); min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 5); }
+.via .trio { display: flex; gap: calc(var(--u) * 6); }
+.entremig > span { display: flex; align-items: center; gap: calc(var(--u) * 7); font-size: calc(var(--u) * 11.5 * var(--t, 1)); line-height: 1.1; color: var(--or); }
+.entremig > span::before, .entremig > span::after { content: ''; flex: 1; height: calc(var(--u) * 1.4); background: currentColor; opacity: 0.4; border-radius: calc(var(--u) * 1); }
 .via .parada > .icona { position: absolute; top: calc(var(--u) * 3); right: calc(var(--u) * 3); }
 .principal .avisnivell { padding-left: 0; font-size: calc(var(--u) * 12.5 * var(--t, 1)); }
 

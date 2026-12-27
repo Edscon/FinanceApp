@@ -4,7 +4,7 @@ import { el, button, frame, iconEl, spriteEl, caraEl, hash, show, close, hubRefr
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
-import { NITS, RUTA, GRAUS } from './eixam-dades.js';
+import { NITS, RUTA, MAPES, MITJOS, PRIMER, PASSOS, GRAUS } from './eixam-dades.js';
 import * as PROESA from './proeses.js';
 import * as RANG from './rang.js';
 import { receptari } from './eixam-panells.js';
@@ -60,7 +60,7 @@ export function modes(c) {
   return list;
 }
 
-// L'Eixam: els quatre mapes del viatge, l'un darrere l'altre, i fins on s'ha arribat amb el grau triat
+// L'Eixam: els mapes on es pot anar i fins on s'ha arribat amb el grau triat
 function eixamCard(c) {
   const { save } = c.o;
   const grau = META.gradeOf(save);
@@ -71,9 +71,13 @@ function eixamCard(c) {
   const tx = el('div', 'tx');
   tx.append(el('div', 'nom', 'L’Eixam'), el('div', 'desc', 'Camines i els artefactes ataquen sols. Tres mapes i un últim combat, amb tot el que portis.'));
   cap.append(iconEl('eixam', 44), tx);
+  // El Cementiri i el far hi són sempre; dels d'entremig, a cada viatge se'n trien dos. El que encara no s'ha vist mai, a les fosques
   const via = el('div', 'via');
-  RUTA.forEach((id, i) => {
-    const vist = !i || META.bossWon(save, RUTA[i - 1]) > 0; // el que encara no s'ha vist mai, a les fosques
+  const entremig = el('div', 'entremig');
+  entremig.append(el('div', 'trio'), el('span', null, 'En tries dos'));
+  MAPES.forEach((id) => {
+    const mig = MITJOS.includes(id);
+    const vist = id === PRIMER || (mig ? META.bossWon(save, PRIMER) > 0 : MITJOS.filter((m) => META.bossWon(save, m)).length >= PASSOS - 2 || META.bossWon(save, id) > 0);
     const fet = META.bossWon(save, id) > grau;
     const p = el('div', `parada${fet ? ' feta' : ''}${vist ? '' : ' tancat'}`);
     p.dataset.id = id;
@@ -81,7 +85,8 @@ function eixamCard(c) {
     paintNight(art, id, !vist);
     p.append(art, el('span', null, vist ? NITS[id].name : '???'));
     if (fet) p.append(iconEl('check', 16));
-    via.append(p);
+    (mig ? entremig.firstChild : via).append(p);
+    if (id === MITJOS.at(-1)) via.append(entremig);
   });
   const rec = META.tripRec(save, grau);
   const row = el('div', 'peu');
@@ -252,7 +257,7 @@ export function ranquing(c) {
       const row = el('div', 'fila viatge');
       const qui = el('span', 'qui');
       if (r.h) qui.append(caraEl(r.h, 30));
-      qui.append(el('span', null, put([r.m >= RUTA.length ? T('Acabat en {t}', { t: minuts(r.t) }) : tr(NITS[RUTA[Math.min(r.m, RUTA.length - 1)]].name), r.l > 1 ? T('nivell {n}', { n: r.l }) : ''].filter(Boolean).join(' · '))));
+      qui.append(el('span', null, put([r.m >= PASSOS ? T('Acabat en {t}', { t: minuts(r.t) }) : tr(NITS[r.a || RUTA[Math.min(r.m, PASSOS - 1)]].name), r.l > 1 ? T('nivell {n}', { n: r.l }) : ''].filter(Boolean).join(' · '))));
       const pt = el('b', null, num(r.p));
       if (r.g) pt.prepend(iconEl(`grau${r.g}`, 20)); // amb quina dificultat, si no és la primera
       row.append(qui, pt);

@@ -934,8 +934,8 @@ export function hubRefresh(flash = null) {
   }
   c.list = list;
   list.scrollTop = keep;
-  // En obrir una llista, el que hi ha triat s'ha de veure sencer
-  const on = !again && list.querySelector('.carta.triat');
+  // En obrir una llista, el que hi ha triat s'ha de veure sencer. Als modes, el que s'ha de veure és el principal, que és a dalt
+  const on = !again && !list.querySelector('.mapa.principal') && list.querySelector('.carta.triat');
   if (on) list.scrollTop = Math.max(0, on.offsetTop - (on.offsetParent === list ? 0 : list.offsetTop) + on.offsetHeight + 14 - list.clientHeight);
   if (flash) {
     const hit = [...list.children].find((n) => n.dataset.id === flash) || list.querySelector('.triat');

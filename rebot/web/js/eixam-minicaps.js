@@ -1,9 +1,9 @@
 // eixam-minicaps.js — L'Eixam: les regles dels minicaps, un per mapa. Són les figures d'una festa major que fa anys que ningú no fa: el Gegant (al Cementiri),
-// la Cucafera (al Pantà) i el Drac (a la Farga). Algú les porta, però no se sap qui.
+// la Cucafera (al Pantà) i el Drac (a la Farga). Algú les porta, però no se sap qui. I a la Vila Buida, el Troll, que encara cobra peatge.
 //
-// Com els altres enemics forts, deixen un cofre. Però el seu atac té tres temps: avisa (`avis`), fa la seva (`balla`, `queixala` o `traca`) i es queda rendit
+// Com els altres enemics forts, deixen un cofre. Però el seu atac té tres temps: avisa (`avis`), fa la seva (`balla`, `queixala`, `traca` o `escombra`) i es queda rendit
 // una estona (`daze`): ni es mou ni fa mal de tocar, i rep més. Mentre ataca, res no l'atura… tret d'encertar l'heroi: equivocar-se costa un sol cop, i prou
-// (`encerta`, a eixam.js, li posa la `serie` a 0, i ja no hi torna). A mitja vida, tots tres hi posen una mica més de ganes. Els números són a FOES
+// (`encerta`, a eixam.js, li posa la `serie` a 0, i ja no hi torna). A mitja vida, tots hi posen una mica més de ganes. Els números són a FOES
 // (eixam-dades.js); el que passa surt a s.events; com es veu és a eixam-minicaps-dibuix.js.
 import { FOES } from './eixam-dades.js';
 
@@ -16,6 +16,17 @@ export const picat = (e) => e.hp <= e.maxHp / 2;
 // Fins on toquen ara mateix els braços del Gegant, o 0
 export const abast = (e, d) => (d.ai === 'balla' && (e.st === 'avis' || (e.st === 'balla' && e.serie)) ? d.balla.r : 0);
 
+// El cop de garrot de costat que el Troll està a punt de fer, o null: mig cercle de radi r que va de a0 a a0 + π. k: de 0 a 1, com de prop és
+export const garrotada = (e, d) => (e.st === 'escombra' && e.n > 0 ? { r: d.escombra.r, a0: e.an - (e.sentit > 0 ? d.escombra.passa : Math.PI - d.escombra.passa), k: clamp(1 - e.wait / e.tir, 0, 1) } : null);
+// Si un punt és a dins d'aquest mig cercle
+export const dinsGarrot = (e, g, x, y, marge = 0) => {
+  const dx = x - e.x;
+  const dy = y - e.y;
+  if (hyp(dx, dy) > g.r + marge) return false;
+  // El tall és una recta que passa pel Troll: a un costat o a l'altre
+  return Math.cos(g.a0) * dy - Math.sin(g.a0) * dx > -marge;
+};
+
 export function minicaps({ near, hurt, encerta, aparta, trenca, vora }) {
   const ev = (s, e, t, o) => s.events.push({ t, type: e.type, id: e.id, x: e.x, y: e.y, ...o });
 
@@ -24,6 +35,7 @@ export function minicaps({ near, hurt, encerta, aparta, trenca, vora }) {
     Object.assign(e, { st: d.ai, serie: s.ids++, n: 0, tir: 0, pas: 0 });
     if (d.ai === 'balla') e.wait = d.balla.T * (picat(e) ? 1.25 : 1);
     else if (d.ai === 'queixala') e.wait = 0;
+    else if (d.ai === 'escombra') prepara(s, e, d, d.escombra.n + (picat(e) ? 1 : 0), s.rnd() < 0.5 ? -1 : 1);
     else Object.assign(e, { wait: d.traca.cada * (d.traca.n + (picat(e) ? 1 : 0)), gir: s.rnd() * TAU, sentit: s.rnd() < 0.5 ? -1 : 1 });
     ev(s, e, d.ai);
   }
@@ -107,7 +119,47 @@ export function minicaps({ near, hurt, encerta, aparta, trenca, vora }) {
     return 0.6;
   }
 
-  const FA = { balla, queixala, traca };
+  // El Troll escombra amb el garrot, primer d'un costat i després de l'altre: el que té al davant i tot un costat. Se'n surt anant cap a l'altre, o fent-se enrere.
+  // I acaba amb un cop de dalt a baix que li deixa el garrot clavat. n: els que queden, comptant aquest
+  function prepara(s, e, d, n, sentit) {
+    const q = d.escombra;
+    const h = s.hero;
+    const T = e.pas ? q.T[1] : q.T[0]; // el primer avisa una mica més
+    Object.assign(e, { n, sentit, pas: 1, wait: T, tir: T, an: Math.atan2(h.y - e.y, h.x - e.x), face: h.x < e.x ? -1 : 1 });
+    ev(s, e, 'aixecagarrot', { sentit });
+  }
+  function escombra(s, e, d, dt) {
+    const q = d.escombra;
+    const h = s.hero;
+    if ((e.wait -= dt) > 0) return e.n > 0 ? 1 : 0;
+    if (e.n <= 0) return rendit(s, e, d), 0;
+    const g = garrotada(e, d);
+    if (e.serie && dinsGarrot(e, g, h.x, h.y, h.r * 0.3)) {
+      e.serie = 0;
+      encerta(s, {}, d.dmg, e);
+      aparta(s, e);
+    }
+    near(s, e.x, e.y, q.r, (o, dx, dy) => {
+      const f = FOES[o.type];
+      if (o === e || o.boss || f.elit || f.manso || !dinsGarrot(e, g, o.x, o.y)) return;
+      const D = hyp(dx, dy) || 1;
+      hurt(s, o, q.mal * o.hpk, { by: 'garrot', raw: true, tro: true, foc: true, kx: ((dx - dy * 0.6 * e.sentit) / D) * 170, ky: ((dy + dx * 0.6 * e.sentit) / D) * 170 });
+    });
+    for (const c of s.coses) if (!c.trencada && dinsGarrot(e, g, c.cx, c.cy, -8)) trenca(s, c);
+    ev(s, e, 'garrotada', { r: q.r, a0: g.a0, sentit: e.sentit });
+    if (!e.serie) return rendit(s, e, d), 0; // ja l'ha encertat: prou
+    if (e.n > 1) return prepara(s, e, d, e.n - 1, -e.sentit), 0;
+    // L'últim, de dalt a baix, allà on és l'heroi
+    const [r, T] = q.cop;
+    const dx = h.x - e.x;
+    const dy = h.y - e.y;
+    const k = Math.min(1, (q.r - 6) / (hyp(dx, dy) || 1));
+    Object.assign(e, { n: 0, wait: T, tir: T, face: dx < 0 ? -1 : 1 });
+    s.marks.push({ x: e.x + dx * k, y: e.y + dy * k, r, t: 0, T, dmg: d.dmg, k: 'garrot', serie: e.serie, de: e.id });
+    return 0;
+  }
+
+  const FA = { balla, queixala, traca, escombra };
   // El que fa ara mateix. Retorna quina part de la velocitat fa, o null si no fa res de l'altre món: camina, o avisa (i d'això ja se n'encarrega `mind`)
   function pas(s, e, d, dt) {
     if (e.daze > 0) {

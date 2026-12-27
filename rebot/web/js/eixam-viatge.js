@@ -2,15 +2,17 @@
 // Les regles són a eixam.js (VIATGE, a eixam-dades.js); aquí només es pinta.
 import { INK, PAL, drawSprite, peca, preparat, withAlpha } from './art.js';
 import { noise1 } from './ink.js';
-import { carrega, tinc } from './imatges.js';
+import { carrega, hiEs, tinc } from './imatges.js';
 import { perEixam } from './carregues.js';
+import { TAULA } from './taula-art.js';
 import { icon } from './icons.js';
 import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
 import { HEROES } from './data.js';
-import { NITS, RUTA, VIATGE } from './eixam-dades.js';
+import { NITS, FOES, PASSOS, REGALS, VIATGE } from './eixam-dades.js';
 import { queda, mult, mossega, obertPortal } from './eixam.js';
 import { lluir, retol, esVeu, cosa } from './eixam-dibuix.js';
+import { alcada } from './eixam-or.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
 import * as PZ from './pinzell.js';
@@ -28,26 +30,28 @@ const LLUMS = {
   cementiri: { fons: '#1a2440', cos: '#5b86c9', clar: '#e4f0ff', color: '#9fc0f2' },
   panta: { fons: '#0b3431', cos: '#2aa583', clar: '#e2ffe4', color: '#63e6b2' },
   farga: { fons: '#4a120e', cos: '#f0702a', clar: '#ffedb8', color: '#ff9f55' },
+  vila: { fons: '#3a1a34', cos: '#c9557a', clar: '#ffe9c2', color: '#ff9fae' },
   far: { fons: '#080d20', cos: '#33508c', clar: '#dbe6ff', color: '#93b2ee' },
 };
-// Cap a on porta el portal d'aquest mapa
-export const desti = (s) => RUTA[s.mapa + 1] || RUTA[0];
+// Cap a on porta el portal per on s'està passant
+export const desti = (s) => (s.portal ? s.portal.a : s.nit);
 export const llumDe = (id) => LLUMS[id];
-export const EMBLEMA = { cementiri: 'mp_cementiri', panta: 'mp_panta', farga: 'mp_farga', far: 'mp_far' };
+export const EMBLEMA = { cementiri: 'mp_cementiri', panta: 'mp_panta', farga: 'mp_farga', vila: 'mp_vila', far: 'mp_far' };
 
 // El forat de cada arc, vist de cara: per aquí és per on es veu la llum. Fa una mica més que el de debò, i la pedra en tapa la vora
 const FORAT = {
   cementiri: [[-17.8, -5], [-17.8, -36], [-20, -44], [-18.8, -52], [-13, -60], [0, -66.4], [12.6, -60], [18, -52], [19.2, -44], [18, -36], [18, -5]],
   panta: [[-17, -2.6], [-19.2, -15], [-18.4, -22], [-20.4, -30], [-21.6, -36], [-19.2, -45], [-15, -51], [-9, -56.6], [0, -61.6], [9, -56.6], [14.6, -51], [18.4, -45], [20.2, -36], [19.6, -30], [18.2, -21], [18.8, -14], [16.4, -2.6]],
   farga: [[-18.6, -3], [-19.8, -12], [-20.4, -40], [-19.6, -47], [-16.4, -53.6], [-9, -59.6], [-1, -62.4], [8, -59.6], [15.6, -53.6], [19.6, -47], [20, -40], [19, -12], [17, -3]],
+  vila: [[-19.2, -1.6], [-20.4, -15], [-21.2, -34], [-21, -45.6], [-18.4, -52.4], [-12, -57.4], [0, -60], [12, -57.4], [18.4, -52.4], [20.6, -45.6], [20.8, -39], [20, -29], [19, -2.4]],
 };
 const ALT = 100; // el que surt de terra mentre s'alça
 const PUJA = 1.25; // segons que triga a pujar; després s'hi encén la llum
 const MIG = -34; // a quina alçada hi ha el centre del remolí
 
-// pas: el pas d'un mapa a l'altre, mentre es veu. portalT: com d'encès és el portal. multT, quedaT: el cop que fan els punts i el rellotge en canviar.
+// pas: el pas d'un mapa a l'altre, mentre es veu. portalT: com d'encesos són els portals. porta: el que es té a prop; fitxaT: com de sortida és la seva fitxa. multT, quedaT: el cop que fan els punts i el rellotge en canviar.
 // dentsT: el mateix, del mal de més. segon: l'últim segon del rellotge que s'ha sentit
-export const nou = () => ({ pas: null, portalT: 0, multT: 0, dentsT: 0, quedaT: 0, segon: 0 });
+export const nou = () => ({ pas: null, portalT: 0, fitxaT: 0, porta: null, multT: 0, dentsT: 0, quedaT: 0, segon: 0 });
 
 const remolins = new Map();
 export const buida = () => remolins.clear();
@@ -97,21 +101,18 @@ function remoli(id, px) {
 
 // Les llums que fa al camp. lamp(x, y, r, color, a)
 export function llumPortal(E, lamp) {
-  const P = E.s.portal;
-  if (!P) return;
+  if (!E.s.portal) return;
   const k = E.portalT;
-  const L = llumDe(desti(E.s));
-  lamp(P.x, P.y - 10, 60 + 74 * k + noise1(E.time * 2.6, 3) * 4, L.color, 0.35 + 0.6 * k);
+  for (const p of E.s.portal.portes) lamp(p.x, p.y - 10, 60 + 74 * k + noise1(E.time * 2.6, 3 + p.x) * 4, llumDe(p.a).color, 0.35 + 0.6 * k);
 }
 
-// L'arc del mapa, que surt de terra; i a dins, la llum del lloc on porta
-export function portal(E) {
+// L'arc del mapa, que surt de terra; i a dins, la llum del lloc on porta. P: un dels portals
+export function portal(E, P) {
   const { ctx } = E.v;
   const { s, time } = E;
-  const P = s.portal;
-  const id = desti(s);
+  const id = P.a;
   const L = llumDe(id);
-  const puja = suau(clamp(P.t / PUJA, 0, 1));
+  const puja = suau(clamp(s.portal.t / PUJA, 0, 1));
   const ob = E.portalT;
   const gira = ACC.calm ? 0.25 : 1;
   ctx.save();
@@ -177,10 +178,11 @@ export function portal(E) {
 
 // Als peus del portal, el cercle que s'omple mentre s'hi és a dins. Va a terra, sota de tothom.
 export function llindar(E) {
-  const P = E.s.portal;
-  if (!P || E.portalT <= 0) return;
+  if (E.s.portal && E.portalT > 0) for (const P of E.s.portal.portes) unLlindar(E, P);
+}
+function unLlindar(E, P) {
   const { ctx } = E.v;
-  const L = llumDe(desti(E.s));
+  const L = llumDe(P.a);
   const r = VIATGE.portal.r;
   const b = ACC.calm ? 0.5 : 0.5 + 0.5 * Math.sin(E.time * 3);
   ctx.save();
@@ -201,28 +203,142 @@ export function llindar(E) {
   ctx.restore();
 }
 
-// Damunt del portal, on porta: l'emblema i el nom
+// Damunt de cada portal, on porta (l'emblema i el nom) i el regal que fa
+const AMPLE = 88; // el més ample que pot ser un rètol quan n'hi ha dos de costat
 export function placa(E) {
   const { s } = E;
-  const P = s.portal;
-  if (!P || E.portalT < 1 || s.phase !== 'joc' || !esVeu(E, P.x, P.y - 40)) return;
+  if (!s.portal || E.portalT < 1 || s.phase !== 'joc') return;
+  const L = s.portal.portes;
+  for (const P of L) if (esVeu(E, P.x, P.y - 40)) unaPlaca(E, P, L.length > 1 ? AMPLE : 200);
+}
+function unaPlaca(E, P, ample) {
   const { ctx, cv, u } = E.v;
-  const id = desti(s);
-  const L = llumDe(id);
-  const nom = tr(NITS[id].name);
-  ctx.font = '11.5px "Rebot Tinta", sans-serif';
-  const w = ctx.measureText(nom).width + 28;
+  const L = llumDe(P.a);
+  const nom = tr(NITS[P.a].name);
+  const R = P.dona && REGALS[P.dona];
+  const mida = (text, m, marge) => {
+    ctx.font = `${m}px "Rebot Tinta", sans-serif`;
+    const w = ctx.measureText(text).width + marge;
+    return w > ample ? [m * (ample - marge) / (w - marge), ample] : [m, w];
+  };
+  const [m1, w1] = mida(nom, 11.5, 28);
+  const [m2, w2] = R ? mida(tr(R.name), 9.2, 23) : [0, 0];
+  const w = Math.max(w1, w2);
+  const h = R ? 30 : 18;
   const x = clamp(P.x - w / 2, E.cam.x + (6 * u - E.ox) / E.S, E.cam.x + (cv.width - 6 * u - E.ox) / E.S - w);
-  const y = Math.max(P.y - 92 + (ACC.calm ? 0 : Math.sin(E.time * 2.2) * 1.2), E.cam.y + (62 * u - E.oy) / E.S + 9);
+  const dalt = Math.max(P.y - 83 - h + (ACC.calm ? 0 : Math.sin(E.time * 2.2 + P.x) * 1.2), E.cam.y + (62 * u - E.oy) / E.S);
   ctx.beginPath();
-  ctx.roundRect(x, y - 9, w, 18, 9);
-  ctx.fillStyle = 'rgba(20,18,26,0.9)';
+  ctx.roundRect(x, dalt, w, h, 9);
+  ctx.fillStyle = 'rgba(20,18,26,0.92)';
   ctx.fill();
-  ctx.lineWidth = 1.1;
+  ctx.lineWidth = 1.1 + (P === E.porta ? 0.9 * E.fitxaT : 0);
   ctx.strokeStyle = withAlpha(L.color, 0.95);
   ctx.stroke();
-  cosa(E, EMBLEMA[id], x + 11, y, 15);
-  retol(ctx, nom, x + 20.5, y + 0.6, 11.5, L.clar, 'left');
+  const x1 = x + (w - w1) / 2;
+  cosa(E, EMBLEMA[P.a], x1 + 11, dalt + 9, 15);
+  retol(ctx, nom, x1 + 20.5, dalt + 9.6, m1, L.clar, 'left');
+  if (!R) return;
+  const x2 = x + (w - w2) / 2;
+  cosa(E, R.icon, x2 + 9.5, dalt + 21.5, 11.5);
+  retol(ctx, tr(R.name), x2 + 17, dalt + 22, m2, PAL.gold, 'left');
+}
+export const regalDiu = (id) => T(REGALS[id].diu, { n: REGALS[id].n });
+
+// De prop, la fitxa del lloc on porta: qui hi ha, quin cap final hi espera i què regala. Surt a baix, al costat del botó de la ulti.
+const PROP = 46; // des d'on es llegeix
+const colla = new Map();
+// Els enemics d'un mapa, per l'ordre en què surten, amb el minicap al final
+function quiHiHa(id) {
+  if (!colla.has(id)) {
+    const N = NITS[id];
+    colla.set(id, [...new Set([...N.etapes.flatMap((e) => Object.keys(e.mix)), N.esbart, N.elits && N.elits[1]])].filter(Boolean));
+  }
+  return colla.get(id);
+}
+export function fitxa(E) {
+  const P = E.porta;
+  if (!P || E.fitxaT <= 0) return;
+  const { ctx, cv, u } = E.v;
+  const k = suau(E.fitxaT);
+  const N = NITS[P.a];
+  const L = llumDe(P.a);
+  const W = Math.min(cv.width - 92 * u, 330 * u);
+  const H = 96 * u;
+  const x = 8 * u;
+  const y = cv.height - (74 + alcada(E)) * u - H + (1 - k) * 26 * u;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = k;
+  ctx.beginPath();
+  ctx.roundRect(x, y, W, H, 11 * u);
+  ctx.fillStyle = 'rgba(18,16,23,0.93)';
+  ctx.fill();
+  ctx.lineWidth = 2 * u;
+  ctx.strokeStyle = withAlpha(L.color, 0.95);
+  ctx.stroke();
+  // El cap final, en el seu requadre, amb la claror del lloc al darrere
+  const q = 80 * u;
+  const bx = x + 8 * u;
+  const by = y + 8 * u;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(bx, by, q, q, 8 * u);
+  ctx.fillStyle = L.fons;
+  ctx.fill();
+  ctx.clip();
+  lluir(ctx, bx + q / 2, by + q * 0.55, q * 0.62, L.cos, 0.85);
+  ctx.globalAlpha = k;
+  figura(ctx, FOES[N.cap].sprite, bx + q / 2, by + q * 0.95, q * 0.92, q * 0.86);
+  ctx.restore();
+  const tx = bx + q + 10 * u;
+  const dins = x + W - 8 * u - tx;
+  const cap = (text, m, font = 'Rebot Tinta') => {
+    ctx.font = `${m}px "${font}", sans-serif`;
+    return Math.min(m, (m * dins) / Math.max(1, ctx.measureText(text).width));
+  };
+  const nom = tr(N.name);
+  retol(ctx, nom, tx, y + 18 * u, cap(nom, 19 * u), L.clar, 'left');
+  const qui = T('Cap final: {name}', { name: tr(FOES[N.cap].name) });
+  retol(ctx, qui, tx, y + 36 * u, cap(qui, 12 * u, 'Rebot Text'), PAL.pale, 'left', 'Rebot Text');
+  // Els altres, en fila
+  if (!N.sol) {
+    const F = quiHiHa(P.a);
+    const pas = Math.min(27 * u, dins / F.length);
+    F.forEach((t, i) => figura(ctx, FOES[t].sprite, tx + pas * (i + 0.5), y + 67 * u, pas * 1.02, 26 * u));
+  }
+  const diu = P.dona ? regalDiu(P.dona) : tr(N.desc);
+  const m = cap(diu, 13 * u);
+  if (P.dona) {
+    const g = 17 * u;
+    ctx.drawImage(icon(REGALS[P.dona].icon, Math.round(g)), tx, y + 72 * u, g, g);
+    ctx.font = `${m}px "Rebot Tinta", sans-serif`;
+    retol(ctx, diu, tx + 21 * u, y + 81.5 * u, Math.min(m, (m * (dins - 21 * u)) / ctx.measureText(diu).width), PAL.gold, 'left');
+  } else {
+    // Al far no hi ha regal: el que s'hi ha de saber, en tres ratlles com a molt
+    ctx.font = `${12 * u}px "Rebot Text", sans-serif`;
+    let r = '';
+    let yy = y + 53 * u;
+    for (const p of diu.split(' ')) {
+      if (r && ctx.measureText(`${r} ${p}`).width > dins) {
+        retol(ctx, r, tx, yy, 12 * u, PAL.bone, 'left', 'Rebot Text');
+        r = p;
+        yy += 15 * u;
+      } else r = r ? `${r} ${p}` : p;
+    }
+    retol(ctx, r, tx, yy, 12 * u, PAL.bone, 'left', 'Rebot Text');
+  }
+  ctx.restore();
+}
+// Un personatge a peu pla en un requadre de w × h, amb els peus a (x, y). Si el seu dibuix encara no ha arribat, no hi surt
+function figura(ctx, nom, x, y, w, h) {
+  const t = TAULA[nom];
+  if (!t || !hiEs(nom)) return;
+  const k = Math.min(w / (t[0] / t[2]), h / (t[4] / t[2]));
+  ctx.save();
+  ctx.translate(x - (t[0] / 2 - t[3]) / t[2] * k, y);
+  ctx.scale(k, k);
+  drawSprite(ctx, nom, 0, 0, { res: Math.max(1, Math.ceil(k * 2) / 2) });
+  ctx.restore();
 }
 
 // ---------- El rellotge ----------
@@ -277,9 +393,9 @@ export function rellotge(E, y1) {
 // ---------- D'un mapa a l'altre ----------
 
 const PASSA = [0.75, 1.55]; // quan salta l'heroi d'un lloc a l'altre, en segons
-// Comença el pas del mapa `de` al mapa `a` (índexs de RUTA). fet: el que s'hi ha fet, { t, morts, cofres, punts }
+// Comença el pas del mapa que fa `de` al que fa `a` (índexs de s.ruta). fet: el que s'hi ha fet, { t, morts, cofres, punts }
 export function comencaPas(E, de, a, fet) {
-  const cal = perEixam(RUTA[a], E.s.hero.type);
+  const cal = perEixam(E.s.ruta[a], E.s.hero.type);
   E.pas = { de, a, fet, t: 0, dur: ACC.calm ? 2.6 : 3.6, cau: false, surt: 0, cal, espera: false, apunt: 0 };
   carrega(cal);
 }
@@ -309,7 +425,8 @@ export function pintaPas(E) {
   const p = E.pas;
   const W = cv.width;
   const H = cv.height;
-  const id = RUTA[p.a];
+  const { ruta } = E.s;
+  const id = ruta[p.a];
   const L = llumDe(id);
   const surt = clamp((p.dur - p.t) / 0.35, 0, 1);
   const claror = 1 - clamp(p.t / 0.4, 0, 1); // la del portal, que encara no s'ha apagat
@@ -337,14 +454,14 @@ export function pintaPas(E) {
   // El nom del lloc
   const e1 = entra(PASSA[1] - 0.25);
   ctx.globalAlpha = e1;
-  retol(ctx, T('Mapa {n} de {total}', { n: p.a + 1, total: RUTA.length }), W / 2, H * 0.2, 16 * u, PAL.pale);
+  retol(ctx, T('Mapa {n} de {total}', { n: p.a + 1, total: PASSOS }), W / 2, H * 0.2, 16 * u, PAL.pale);
   retol(ctx, tr(NITS[id].name), W / 2, H * 0.2 + 34 * u, 44 * u * (0.86 + 0.14 * e1), L.clar);
   retol(ctx, tr(NITS[id].inici), W / 2, H * 0.2 + 68 * u, 13.5 * u * ACC.text, PAL.pale, 'center', 'Rebot Text');
-  if (NITS[id].avis) retol(ctx, tr(NITS[id].avis), W / 2, H * 0.2 + (68 + 21 * ACC.text) * u, 13.5 * u * ACC.text, L.color, 'center', 'Rebot Text');
+  if (VIATGE.avis[p.a]) retol(ctx, tr(VIATGE.avis[p.a]), W / 2, H * 0.2 + (68 + 21 * ACC.text) * u, 13.5 * u * ACC.text, L.color, 'center', 'Rebot Text');
 
   // El camí
   ctx.globalAlpha = 1;
-  const n = RUTA.length;
+  const n = PASSOS;
   const y0 = H * 0.5;
   const lloc = (i) => [W * (0.135 + (0.73 * i) / (n - 1)), y0 + Math.sin(i * 2.1 + 0.5) * 15 * u];
   const k = suau(clamp((p.t - PASSA[0]) / (PASSA[1] - PASSA[0]), 0, 1));
@@ -389,7 +506,7 @@ export function pintaPas(E) {
     ctx.stroke();
     const q = r * 1.42;
     ctx.globalAlpha = ara || enrere ? 1 : 0.38;
-    ctx.drawImage(icon(EMBLEMA[RUTA[i]], Math.round(q)), x - q / 2, y - q / 2, q, q);
+    ctx.drawImage(icon(EMBLEMA[ruta[i]] || (i === n - 1 ? EMBLEMA.far : 'portal'), Math.round(q)), x - q / 2, y - q / 2, q, q);
     ctx.globalAlpha = 1;
     if (enrere) {
       const m = 17 * u;
@@ -416,7 +533,7 @@ export function pintaPas(E) {
   const e2 = entra(0.1, 0.35);
   ctx.globalAlpha = e2;
   const yb = H * 0.665;
-  retol(ctx, put(T('Deixes enrere: {name}', { name: tr(NITS[RUTA[p.de]].name) })), W / 2, yb, 15 * u, PAL.pale);
+  retol(ctx, put(T('Deixes enrere: {name}', { name: tr(NITS[ruta[p.de]].name) })), W / 2, yb, 15 * u, PAL.pale);
   const S = [['rellotge', temps(p.fet.t)], ['skull', num(p.fet.morts)], ['cofre', num(p.fet.cofres)], ['estrella', num(Math.round(p.fet.punts))]];
   const pas = Math.min(82 * u, (W - 24 * u) / 4);
   S.forEach(([ic, text], i) => {
@@ -425,6 +542,19 @@ export function pintaPas(E) {
     ctx.drawImage(icon(ic, Math.round(q)), x - q / 2, yb + 15 * u, q, q);
     retol(ctx, text, x, yb + 54 * u, 16 * u, PAL.bone);
   });
+  // El regal del portal, quan ja s'hi ha arribat
+  if (p.dona) {
+    const e3 = entra(PASSA[1] + 0.05, 0.25);
+    const m = 17 * u * (0.8 + 0.2 * e3);
+    const diu = regalDiu(p.dona);
+    ctx.globalAlpha = e3;
+    ctx.font = `${m}px "Rebot Tinta", sans-serif`;
+    const w = ctx.measureText(diu).width;
+    const q = 26 * u;
+    const y = H * 0.59;
+    ctx.drawImage(icon(REGALS[p.dona].icon, Math.round(q)), W / 2 - w / 2 - q / 2 - 4 * u, y - q / 2 - u, q, q);
+    retol(ctx, diu, W / 2 + q / 2 + 4 * u, y, m, PAL.gold);
+  }
   ctx.globalAlpha = 0.75 * entra(PASSA[1] + 0.3);
   retol(ctx, p.espera ? T('Carregant: {name}', { name: tr(NITS[id].name) }) : tr('Toca per continuar'), W / 2, H * 0.88, 13 * u, PAL.pale, 'center', 'Rebot Text');
   ctx.globalAlpha = 1;
@@ -443,6 +573,13 @@ export function avanca(E, dt) {
   E.quedaT = Math.max(0, E.quedaT - dt * 2.5);
   const P = s.portal;
   E.portalT = P && P.t >= PUJA ? Math.min(1, E.portalT + dt / 0.45) : 0;
+  // La fitxa del portal que es té a prop
+  const h = s.hero;
+  const prop = P && E.portalT >= 1 && s.phase === 'joc' ? P.portes.find((p) => Math.hypot(p.x - h.x, p.y - h.y) < PROP) : null;
+  if (prop && (E.fitxaT <= 0 || E.porta === prop)) {
+    E.porta = prop;
+    E.fitxaT = Math.min(1, E.fitxaT + dt / 0.22);
+  } else E.fitxaT = Math.max(0, E.fitxaT - dt / 0.16);
   // Els últims segons se senten
   const segon = P || s.far ? 0 : Math.ceil(queda(s)); // dalt del far no hi ha rellotge
   if (segon !== E.segon) {
@@ -451,8 +588,10 @@ export function avanca(E, dt) {
   }
   if (P && P.t < PUJA && P.t > 0 && fx.parts.length < 200) {
     // Mentre puja, terra i pedretes a banda i banda
-    for (const m of [-1, 1]) if (RND() < dt * 30) FX.dust(fx, P.x + m * (17 + RND() * 12), P.y + 1, 2, '#8a8391', 46);
-    if (RND() < dt * 16) FX.chips(fx, P.x + (RND() - 0.5) * 50, P.y, 1, '#565262', 70);
+    for (const p of P.portes) {
+      for (const m of [-1, 1]) if (RND() < dt * 30) FX.dust(fx, p.x + m * (17 + RND() * 12), p.y + 1, 2, '#8a8391', 46);
+      if (RND() < dt * 16) FX.chips(fx, p.x + (RND() - 0.5) * 50, p.y, 1, '#565262', 70);
+    }
     if (!ACC.calm) FX.shake(fx, 0.5);
   }
 }

@@ -2,7 +2,7 @@
 // els panells (eixam-panells.js). En surt quan s'acaba el viatge, quan l'heroi cau o quan es plega.
 import * as X from './eixam.js';
 import { COSES, LLOCS } from './eixam-camp.js';
-import { ARTEFACTES, RECEPTES, FOES, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, RUTA, VIATGE, tretDiu } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, FOES, TOMBA, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, RUTA, MAPES, PASSOS, DARRER, VIATGE, tretDiu } from './eixam-dades.js';
 import { mida, pinta, midaMostra, pintaMostra, resolucio, esFerit, escala } from './eixam-dibuix.js';
 import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
@@ -12,6 +12,7 @@ import * as RV from './eixam-rang.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
+import * as VLD from './eixam-vila-dibuix.js';
 import { INDRETS, CAIGUDES, fets } from './eixam-indrets.js';
 import * as PANELL from './eixam-panells.js';
 import { ruleta, CARTES, FI } from './eixam-ruleta.js';
@@ -37,7 +38,7 @@ import { ACC } from './acces.js';
 
 const RND = Math.random;
 const ESCM = 0.98; // com de gran es dibuixa el mercader al camp
-const PASSOS = 1 / 40; // el pas més llarg que es fa d'un sol cop, en segons
+const PAS_LLARG = 1 / 40; // el pas més llarg que es fa d'un sol cop, en segons
 let E = null;
 
 export const estat = () => E;
@@ -50,7 +51,7 @@ const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: tr
 
 // El que s'està veient al camp i s'acaba sol. En passar a un altre mapa, comença de zero.
 const net = () => ({
-  fx: FX.createFx(), brases: [], talls: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [],
+  fx: FX.createFx(), brases: [], talls: [], batudes: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [],
   tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
   forts: [], ferits: new Set(), enemic: null, assenyalat: 0, capHp: 1,
   lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
@@ -60,14 +61,10 @@ const net = () => ({
   ...UD.nou(), // la ulti: la franja, el que deixa i el botó
 });
 
-// De què són els esclats que s'emporten cada cap final i cada minicap, i el dibuix que té quan cau: el de l'última fase, o el ferit
-export const TOMBA = {
-  campana: ['esclat', '#a98a4e'], flor: ['llot', '#5d7a38'], forjador: ['esclat', '#6c7078'], apagallums: ['vapor', '#39426e'],
-  gegant: ['esclat', '#a8323e'], cucafera: ['llot', '#5f8a6a'], drac: ['esclat', '#d9703a'],
-};
+// El dibuix que té un cap final quan cau: el de l'última fase
 const ultima = (d) => postura(postura(d.sprite, '2'), '_clar');
 // El que li salta a cada enemic fort quan es queda a mitja vida: banya, pètals, claus; i als minicaps, or, escates i lona
-export const TROSSOS = { banyut: '#ddcda9', gripau: '#c9b8dc', espinos: '#a9a6b0', gegant: '#e0b04a', cucafera: '#5f8a6a', drac: '#c8643a' };
+export const TROSSOS = { banyut: '#ddcda9', gripau: '#c9b8dc', espinos: '#a9a6b0', gegant: '#e0b04a', cucafera: '#5f8a6a', drac: '#c8643a', cavaller: '#5f9a8a', troll: '#8f8b96' };
 
 // Tot el que té a la vista una partida, a part de les regles (s)
 const escenari = (v, s, save, o) => ({
@@ -101,7 +98,7 @@ export function inicia(o) {
   const primera = o.prova ? o.prova.get('primera') === 'si' : !save.stats.nits;
   const s = o.nit || X.create({
     seed: o.seed ?? Math.floor(RND() * 1e9),
-    nit: RUTA.includes(o.quina) ? o.quina : RUTA[0],
+    nit: MAPES.includes(o.quina) ? o.quina : RUTA[0], pas: o.pas,
     grau: o.grau || 0,
     ...de,
     rank: rang ? +rang : de.rank,
@@ -244,7 +241,7 @@ function acaba(won, quit = false) {
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     grau: s.grau, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), guany: s.guany, kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
-    foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
+    foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far, nit: s.nit,
   });
   o.store();
   const surt = (again) => {
@@ -254,12 +251,15 @@ function acaba(won, quit = false) {
   UI.ending({
     won,
     title: won ? 'Viatge acabat' : quit ? 'Retirada' : 'Has caigut',
-    sub: won ? 'Has vençut l’Apagallums i el far torna a cremar.' : T('{name}, mapa {n} de {total}', { name: tr(NITS[s.nit].name), n: s.mapa + 1, total: RUTA.length }),
+    sub: won ? 'Has vençut l’Apagallums i el far torna a cremar.' : T('{name}, mapa {n} de {total}', { name: tr(NITS[s.nit].name), n: s.mapa + 1, total: PASSOS }),
     note: got.puja ? T('S’ha obert un grau nou: {name}', { name: tr(GRAUS[got.puja].name) }) : got.record ? 'Rècord nou!' : null,
     hero: s.hero.type,
     path: null,
     rang: { ...got.rang, hero: s.hero.type },
-    viatge: { punts: Math.floor(s.punts), mapes: RUTA.map((id, i) => ({ icon: VI.EMBLEMA[id], name: NITS[id].name, fet: i < passats || s.vencuts.includes(id), ara: !won && i === s.mapa })) },
+    viatge: { punts: Math.floor(s.punts), mapes: Array.from({ length: PASSOS }, (_, i) => {
+      const id = i === PASSOS - 1 ? DARRER : s.ruta[i];
+      return { icon: id ? VI.EMBLEMA[id] : 'portal', name: id ? NITS[id].name : '???', fet: i < passats || (!!id && s.vencuts.includes(id)), ara: !won && i === s.mapa };
+    }) },
     stats: [[rellotge(s.t), 'temps'], [num(s.kills), 'enemics'], [`×${s.re.cadena.max}`, 'cadena'], [s.tro.vistos, 'cofres']],
     relics: s.slots.map(idDe),
     mal: PANELL.quiPica(s, 6),
@@ -289,7 +289,7 @@ export function pausa() {
   UI.settings({
     run: true,
     opts: E.save.opts,
-    note: [put(`${h.name}, ${nomNit(E.s)}. ${T('Mapa {n} de {total}', { n: E.s.mapa + 1, total: RUTA.length })}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
+    note: [put(`${h.name}, ${nomNit(E.s)}. ${T('Mapa {n} de {total}', { n: E.s.mapa + 1, total: PASSOS })}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
     relics: E.s.slots.map(idDe),
     relicsName: E.s.tro.total ? 'Artefactes i troballes' : 'Artefactes',
     trob: E.s.tro.ordre.map((k) => [iconaDe(k), E.s.tro.n[k]]),
@@ -429,10 +429,14 @@ const FORTS = {
   gegant: ['Ve el Gegant', 'Venen {n} Gegants', 'gegant'],
   cucafera: ['Ve la Cucafera', 'Venen {n} Cucaferes', 'cucafera'],
   drac: ['Ve el Drac', 'Venen {n} Dracs', 'drac'],
+  cavaller: ['Ve el Cavaller de la campana', 'Venen {n} Cavallers de la campana', 'dong'],
+  troll: ['Ve el Troll', 'Venen {n} Trolls', 'gegant'],
 };
 // El que passa a mitja nit: com sona i de quin color és l'avís
-const SO_FET = { cofre: 'fall', cuques: 'pick', lluna: 'summon', setge: 'trap', garsa: 'corbs', difunts: 'toll', cor: 'croak', cendra: 'flama' };
-const COLOR_FET = { lluna: '#ff8a7a', setge: '#ff8a7a', difunts: '#c9d8e6', cor: '#c9f08a', cendra: '#ffb48a' };
+// El que es diu quan surt un cap final: segons si és ella o ell, i si encara quedarà camí per triar o només el far
+const VENC = [['Venç-la i s’obriran dos portals', 'Venç-la i s’obrirà l’últim portal'], ['Venç-lo i s’obriran dos portals', 'Venç-lo i s’obrirà l’últim portal']];
+const SO_FET = { cofre: 'fall', cuques: 'pick', lluna: 'summon', setge: 'trap', garsa: 'corbs', difunts: 'toll', cor: 'croak', cendra: 'flama', banda: 'gralla' };
+const COLOR_FET = { lluna: '#ff8a7a', setge: '#ff8a7a', difunts: '#c9d8e6', cor: '#c9f08a', cendra: '#ffb48a', banda: '#ffd98a' };
 
 const SUMA = 0.32; // segons que una xifra encara pot créixer amb el cop següent
 // Una xifra de mal: curta quan és molt grossa (63k, 1,2M), que en caben moltes i no tapen
@@ -443,7 +447,8 @@ function passa(ev) {
   if (s.far && FD.senyal(E, ev, { avisa, anell })) return;
   if (IND.senyal(E, ev, { avisa, anell })) return;
   if (MCD.senyal(E, ev, { anell, so: (nom, gap) => A.play(nom, undefined, gap) })) return;
-  const eines = { anell, so: (nom, gap, o) => A.play(nom, o, gap) };
+  const eines = { anell, avisa, so: (nom, gap, o) => A.play(nom, o, gap) };
+  if (VLD.senyal(E, ev, eines)) return;
   if (ev.t === 'ulti' && !E.mostra) {
     const P = E.save.pistes || (E.save.pistes = {});
     P.ulti = 1;
@@ -521,7 +526,7 @@ function passa(ev) {
       E.ratxa = Math.min(24, E.ratxa + 1);
       E.ratxaT = 1.2;
       if (!d.manso && !E.mostra) OR.moneda(E, ev.x, ev.y, ev.elit || ev.boss ? 7 : 1);
-      if (ev.boss || d.mini) FE.ensorra(E, d.mini ? postura(d.sprite, '_ferit') : ultima(d), ev.x, ev.y, { flip: ev.face < 0, mida: escala(d), tira: TOMBA[ev.type][0], trossos: TOMBA[ev.type][1], r: d.mini ? 16 : 24 });
+      if (ev.boss || d.mini) FE.ensorra(E, d.mini ? d.ferit || postura(d.sprite, '_ferit') : ultima(d), ev.x, ev.y, { flip: ev.face < 0, mida: escala(d), tira: TOMBA[ev.type][0], trossos: TOMBA[ev.type][1], r: d.mini ? 16 : 24 });
       else if (fx.ghosts.length < 26 && !d.esclat) FX.ghost(fx, ev.elit ? postura(d.sprite, '_ferit') : d.sprite, ev.x, ev.y, { flip: ev.face < 0, scale: escala(d) }); // la bomba no se'n va: peta
       if (fx.parts.length < 220) FX.splat(fx, ev.x, ev.y - 5, ev.elit || ev.boss ? 26 : 5, ev.elit ? 120 : 62);
       A.play('kill', { big: ev.elit || ev.boss, n: Math.floor(E.ratxa / 3) }, 0.065);
@@ -768,10 +773,13 @@ function passa(ev) {
       A.buzz([20, 60, 30]);
       break;
     case 'cap': {
-      avisa({ text: FOES[ev.type].name, sub: ev.type === 'forjador' ? 'Venç-lo i s’obrirà l’últim portal' : 'Venç-la i s’obrirà un portal', color: '#ffb48a', dur: 2.6, y: 0.75 });
+      avisa({ text: FOES[ev.type].name, sub: VENC[+(FOES[ev.type].ell === true)][+(s.mapa >= PASSOS - 2)], color: '#ffb48a', dur: 2.6, y: 0.75 });
       if (ev.type === 'forjador') {
         FX.shake(fx, 2);
         A.play('enclusa');
+      } else if (ev.type === 'espantall') {
+        FX.shake(fx, 2);
+        A.play('corbs');
       } else if (ev.type === 'flor') {
         FX.dust(fx, ev.x, ev.y, 16, '#5a4a3a', 90);
         FX.chips(fx, ev.x, ev.y, 10, '#3f5a2c', 110);
@@ -796,7 +804,8 @@ function passa(ev) {
       A.music(NITS[s.nit].musica);
       break;
     case 'portal':
-      avisa({ text: 'S’ha obert un portal', sub: T('Et porta {a}. O queda’t, i en vindran més', { a: tr(NITS[RUTA[s.mapa + 1]].a) }), icones: ['portal'], color: VI.llumDe(VI.desti(s)).clar, dur: 3.4, segueix: true });
+      if (ev.n > 1) avisa({ text: 'S’han obert dos portals', sub: 'Tria camí. O queda’t, i en vindran més', icones: s.portal.portes.map((p) => VI.EMBLEMA[p.a]), color: '#ffe0a0', dur: 3.4, segueix: true });
+      else avisa({ text: 'S’ha obert un portal', sub: T('Et porta {a}. O queda’t, i en vindran més', { a: tr(NITS[s.portal.a].a) }), icones: ['portal'], color: VI.llumDe(s.portal.a).clar, dur: 3.4, segueix: true });
       A.play('portal_alca');
       break;
     case 'mult':
@@ -826,11 +835,15 @@ function passa(ev) {
       Object.assign(E, net(), FD.nou());
       mida(E);
       [E.cam.x, E.cam.y] = s.far ? FD.camera(E) : [s.hero.x, s.hero.y];
-      E.multT = E.dentsT = E.quedaT = E.portalT = E.cauT = E.sols = E.lent = E.gel = 0;
+      E.multT = E.dentsT = E.quedaT = E.portalT = E.fitxaT = E.cauT = E.sols = E.lent = E.gel = 0;
       VI.comencaPas(E, ev.mapa - 1, ev.mapa, ev.fet);
       UI.pauseButton(false);
       A.music(NITS[s.nit].musica);
       guarda();
+      break;
+    case 'regal':
+      // El regal del portal es veu mentre es passa d'un mapa a l'altre
+      if (E.pas) E.pas.dona = ev.id;
       break;
     case 'esbart':
       A.play('aleteig', undefined, 0.3);
@@ -1384,7 +1397,7 @@ function pista() {
   if (s.far) return s.phase === 'joc' && !E.pas ? FD.pista(E) : '';
   if (s.phase !== 'joc' || E.pas) return '';
   if (s.boss) return ''; // amb un cap final davant, res escrit: el que fa es veu a terra
-  const p = primerPortal() || primeraUlti() || (E.save.stats.nits > 1 ? '' : primeres()) || IND.pista(E) || primerCofre();
+  const p = E.fitxaT ? '' : primerPortal() || primeraUlti() || (E.save.stats.nits > 1 ? '' : primeres()) || IND.pista(E) || primerCofre();
   if (p) return p;
   const q = pistaEnemic();
   if (q) E.assenyalat = E.enemic.id;
@@ -1420,7 +1433,7 @@ function primerPortal() {
     P.portal = 1;
     E.desar = true;
   }
-  return X.obertPortal(s) ? 'Entra al portal quan vulguis marxar.\nSi et quedes, més enemics i més punts' : '';
+  return X.obertPortal(s) ? 'Entra a un portal quan vulguis marxar.\nSi et quedes, més enemics i més punts' : '';
 }
 
 // El primer cofre del camp: què s'ha de fer quan ja hi ha prou or. Surt fins que se n'ha obert un
@@ -1532,6 +1545,8 @@ function anima(dt) {
   VI.avanca(E, dt);
   IND.avanca(E, dt);
   MCD.avanca(E, dt);
+  VLD.avanca(E, dt);
+  VLD.envelleix(E, dt);
   FOD.avanca(E, dt);
   UD.avanca(E, dt);
   if (s.far) FD.avanca(E, dt);
@@ -1621,7 +1636,7 @@ function mou(Q, fes) {
 }
 function pasMostra(dt) {
   E.time += dt;
-  const n = Math.max(1, Math.ceil(dt / PASSOS));
+  const n = Math.max(1, Math.ceil(dt / PAS_LLARG));
   for (let i = 0; i < n; i++) MO.pas(E.mostra, dt / n);
   for (const ev of E.s.events.splice(0)) passa(ev);
   anima(dt);
@@ -1671,7 +1686,7 @@ export function tick(dt, cec = false) {
         E.lent -= dt;
         q *= 0.3;
       } else if (E.estrena && !ACC.calm && E.estrena.t < ESTRENA.lent) q *= ESTRENA.pas;
-      const n = Math.max(1, Math.ceil(q / PASSOS));
+      const n = Math.max(1, Math.ceil(q / PAS_LLARG));
       for (let i = 0; i < n; i++) X.step(s, entrada(), q / n);
       for (const ev of s.events.splice(0)) passa(ev);
     }

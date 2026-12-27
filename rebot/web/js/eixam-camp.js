@@ -4,7 +4,8 @@
 // El camp és una graella de solars. Uns quants solars junts fan un barri (al Cementiri: tombes, bosc, ruïnes, batalla o camí),
 // amb una cosa gran en un d'ells i escenes petites, compostes a mà, als altres. També hi ha solars buits, per poder córrer.
 // Cada nit té el seu lloc, amb cinc barris (vegeu LLOCS): al Pantà, canyar, embarcador, bolets, ídols i arbres negats;
-// a la Farga, obrador, carbonera, ferralla, fosa i martinet.
+// a la Farga, obrador, carbonera, ferralla, fosa i martinet; a la Vila Buida,
+// plaça, carrer, hort, safareig i mercat.
 
 export const SOLAR = 150;
 
@@ -69,6 +70,24 @@ export const COSES = {
   farga_sacs: { a: 11, r: 4.5, dx: 1, dy: -2, alt: 13, fusta: true },
   farga_lingots: { a: 10, r: 4, dy: -1, alt: 7, ferm: true, llums: [[4, -4, 26, '#ff8a3a', 0.45]] },
   farga_espases: { a: 1, r: 5.5, dx: -2, dy: -1, alt: 28, fusta: true },
+  // La Vila Buida
+  vila_entaulat: { a: 24, r: 8, dy: 1, alt: 44, ferm: true, fusta: true, llums: [[-22, -30, 34, '#ffb35a', 0.55], [22, -30, 34, '#ffb35a', 0.55], [0, -10, 40, '#ffb35a', 0.35]] },
+  vila_font: { a: 7, r: 9, alt: 40, ferm: true, llums: [[0, -8, 30, '#7fd8ff', 0.3]] },
+  vila_taula: { a: 21, r: 4.5, dy: -1, alt: 18, fusta: true, llums: [[-9, -14, 34, '#ffb35a', 0.55], [11, -13, 34, '#ffb35a', 0.55]], flames: [[-9, -17.5, 0.9], [11, -17, 0.9]] },
+  vila_banc: { a: 9, r: 3.5, dy: -1, alt: 10, fusta: true },
+  vila_pal: { a: 0, r: 4, dy: -1, alt: 57, ferm: true, fusta: true, llums: [[-9, -34, 44, '#ffb35a', 0.6], [9, -37, 44, '#ff8a5a', 0.5]] },
+  vila_casa: { a: 26, r: 8, dy: 1, alt: 80, ferm: true, llums: [[10, -34, 46, '#ffc96a', 0.6]] },
+  vila_porta: { a: 8, r: 3.5, dy: -1, alt: 38, fusta: true },
+  vila_carbassa: { a: 8, r: 7, dy: -1, alt: 19, ferm: true },
+  vila_canyes: { a: 3, r: 4.5, dy: -1, alt: 40, fusta: true },
+  vila_ninot: { a: 1, r: 4, dy: -1, alt: 40, fusta: true },
+  vila_safareig: { a: 20, r: 8, alt: 22, ferm: true, llums: [[0, -8, 40, '#7fd8ff', 0.32]] },
+  vila_roba: { a: 21, r: 3.2, dy: -1, alt: 35, fusta: true },
+  vila_cubell: { a: 6, r: 4, dy: -1, alt: 14, fusta: true },
+  vila_parada: { a: 18, r: 7, dy: 1, alt: 46, ferm: true, fusta: true, llums: [[-12, -26, 38, '#ffb35a', 0.55]] },
+  vila_caixes: { a: 9, r: 5, dy: -1, alt: 18, fusta: true },
+  vila_gerres: { a: 7, r: 4.5, dy: -1, alt: 18 },
+  vila_carreto: { a: 13, r: 5.5, dx: 1, dy: -1, alt: 19, ferm: true, fusta: true },
   roca_brasa: { a: 4, r: 5, dy: -2, alt: 11, ferm: true, llums: [[1, -5, 24, '#ff8a3a', 0.35]] },
   carbo: { a: 2, r: 5.5, dy: -1, alt: 14, fusta: true, llums: [[0, -3, 18, '#ff8a3a', 0.3]] },
   armadura: { a: 0, r: 4.5, dy: -1, alt: 30, ferm: true, llums: [[0, -13, 20, '#ff9a3a', 0.35]] },
@@ -266,11 +285,75 @@ const FARGA = {
     ],
   },
 };
+// La Vila Buida: les taules parades, els fanalets encesos i ningú enlloc
+const VILA = {
+  placa: {
+    to: '#9a8478',
+    terra: ['terra_confeti', 'terra_llambordes', 'terra_penons', 'terra_palla', 'terra_petjades'],
+    gran: [[['vila_entaulat', 0, -16], ['vila_pal', -50, 18], ['vila_pal', 50, 22, 1], ['vila_banc', -16, 44]]],
+    petites: [
+      [['vila_taula', 0, -10], ['vila_banc', -34, 20], ['vila_banc', 32, 24, 1]],
+      [['vila_font', -4, -10], ['vila_banc', 42, 26]],
+      [['vila_pal', -30, -14], ['vila_taula', 14, 18]],
+      [['vila_pal', 0, -8, 1], ['vila_banc', -38, 22], ['vila_banc', 38, 14, 1]],
+      [['vila_taula', -14, 12, 1], ['vila_pal', 42, -20]],
+    ],
+  },
+  carrer: {
+    to: '#8a7a80',
+    terra: ['terra_llambordes', 'terra_confeti', 'terra_carro', 'terra_toll', 'terra_petjades'],
+    gran: [[['vila_casa', 0, -18], ['vila_banc', -42, 34], ['vila_gerres', 40, 36]]],
+    petites: [
+      [['vila_porta', -8, -14], ['vila_gerres', 32, 18]],
+      [['vila_porta', 24, -10, 1], ['vila_carreto', -28, 20]],
+      [['vila_pal', -4, -10], ['vila_gerres', -40, 24], ['vila_cubell', 40, 20]],
+      [['vila_casa', 10, -14, 1], ['vila_banc', -42, 30]],
+      [['vila_gerres', -30, -16, 1], ['vila_gerres', 8, 14], ['vila_banc', 42, -14, 1]],
+    ],
+  },
+  hort: {
+    to: '#8c8a5c',
+    terra: ['terra_palla', 'terra_solcs', 'terra_petjades', 'terra_carro', 'terra_palla'],
+    gran: [[['vila_carbassa', -8, -10], ['vila_ninot', 36, -20], ['vila_canyes', -46, 26], ['vila_canyes', 44, 32, 1]]],
+    petites: [
+      [['vila_canyes', -32, -14], ['vila_canyes', 2, -18, 1], ['vila_canyes', 36, -12]],
+      [['vila_ninot', 0, -10], ['vila_carbassa', -34, 22]],
+      [['vila_carbassa', 22, -12, 1], ['vila_canyes', -26, 12]],
+      [['vila_ninot', -30, -10, 1], ['vila_canyes', 16, 14], ['vila_caixes', 46, -12]],
+      [['vila_carreto', -10, -8], ['vila_carbassa', 38, 22]],
+    ],
+  },
+  safareig: {
+    to: '#7c868c',
+    terra: ['terra_toll', 'terra_llambordes', 'terra_petjades', 'terra_toll', 'terra_palla'],
+    gran: [[['vila_safareig', 0, -8], ['vila_cubell', -42, 28], ['vila_roba', 38, 44]]],
+    petites: [
+      [['vila_roba', 0, -10], ['vila_cubell', 34, 20]],
+      [['vila_roba', -16, -18], ['vila_roba', 18, 16, 1]],
+      [['vila_cubell', -30, -12], ['vila_font', 12, 6]],
+      [['vila_cubell', 0, -12, 1], ['vila_gerres', -34, 18], ['vila_cubell', 38, 22]],
+      [['vila_roba', 10, 2, 1], ['vila_canyes', -44, -20]],
+    ],
+  },
+  mercat: {
+    to: '#a08a6a',
+    terra: ['terra_palla', 'terra_confeti', 'terra_carro', 'terra_llambordes', 'terra_penons'],
+    gran: [[['vila_parada', 0, -14], ['vila_caixes', -44, 28], ['vila_carreto', 44, 34, 1]]],
+    petites: [
+      [['vila_caixes', -10, -12], ['vila_gerres', 34, 18]],
+      [['vila_carreto', 0, -8], ['vila_caixes', -40, 24], ['vila_pal', 46, -22]],
+      [['vila_parada', -10, -10, 1], ['vila_cubell', 38, 26]],
+      [['vila_gerres', -34, -14], ['vila_caixes', 4, 10, 1], ['vila_gerres', 42, -10, 1]],
+      [['vila_taula', 0, -6, 1], ['vila_caixes', -42, 28]],
+    ],
+  },
+};
 // Els llocs: un per nit, cadascun amb cinc barris. fons: la imatge del terra, que es repeteix. nit: el color de la fosca.
 export const LLOCS = {
   cementiri: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
   panta: { fons: 'camp_panta', base: '#414736', nit: '#6a8a7c', barris: PANTA },
   farga: { fons: 'camp_farga', base: '#463f3e', nit: '#9a7a6a', barris: FARGA },
+  vila: { fons: 'camp_vila', base: '#4a4350', nit: '#8a7aa4', barris: VILA },
   far: { fons: 'camp_far', base: '#17324a', nit: '#3e4c84', barris: {} }, // dalt d'una torre: no hi ha barris (eixam-far-dibuix.js)
 };
 const NOMS = {};

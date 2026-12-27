@@ -36,7 +36,7 @@ tr_llima tr_pendol tr_espero tr_pa tr_didal tr_lupa tr_dau tr_candela tr_salabre
 tr_clau tr_ploma tr_abrulls tr_corn tr_cinyell tr_mirall
 tr_petard tr_neu tr_ampolla tr_bolet tr_navalla tr_capsa
 tr_doblefons tr_dalla tr_bocilluna
-portal mp_cementiri mp_panta mp_farga mp_far
+portal mp_cementiri mp_panta mp_farga mp_vila mp_far
 ofrena crida idol esclat temps furia
 ulti u_mitjanit u_correfoc u_gelada u_estels u_corbs u_esbarzer u_arrel u_mans u_passes'''.split()
 RESTA = [n for n in RESTA if n not in INICI]

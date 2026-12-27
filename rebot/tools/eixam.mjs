@@ -5,6 +5,7 @@
 //   GRAU=2  PERFIL=nu|mig|max (el que es porta de fora: res, mitges millores o totes)  HEROIS=roc,arna  LLAVOR=700  FILS=4 (processos alhora)
 //   EQUIP=0|1|2|3 (amb una peça d'aquesta raresa a cada lloc, triades a l'atzar)
 //   FARMEJA=20 (segons que es queda amb el portal obert)  REFLEXOS=0.35 (un jugador més lent)  MAPA=panta (per quin comença)  MAPES=1 (quants en juga)
+//   PAS=2 (amb MAPA, quin mapa del viatge fa)  CAMI=farga,panta (quins portals prefereix; si no, n'hi va variant)
 //   DETALL=1 (cada viatge perdut, on i per què)  MAL=1 (quina part del mal fa cada cosa, i amb què s'acaba)
 // Amb 32 viatges, el marge és de vuit o nou punts amunt o avall; amb 64, de sis. Per veure diferències petites en calen uns quants centenars.
 import { fork } from 'node:child_process';
@@ -20,14 +21,16 @@ import * as ULT from '../web/js/eixam-ulti.js';
 import { play } from './eixam-bot.mjs';
 
 const ENV = process.env;
-const { INICI, RUTA, NITS, GRAUS, VIATGE } = DADES;
+const { INICI, PRIMER, PASSOS, NITS, GRAUS, VIATGE } = DADES;
 const TRAMS = ['rellotge', 'cap', 'portal'];
 // En quin tros del mapa s'és. A l'últim només hi ha el cap
-const tram = (s) => (NITS[RUTA[s.mapa]].sol ? 1 : s.portal ? 2 : s.tm >= VIATGE.dura ? 1 : 0);
+const tram = (s) => (s.mapa === PASSOS - 1 ? 1 : s.portal ? 2 : s.tm >= VIATGE.dura ? 1 : 0);
 // El que es porta de fora: [nivell de l'heroi, millores del campament tal com les dona metaOf]
 const PERFILS = { nu: [1, {}], mig: [5, { hp: 1, atk: 2, gold: 10, luck: 1 }], max: [10, { hp: 2, atk: 4, revive: 1, gold: 30, price: 0.2, luck: 3, start: 1 }] };
 const perfil = PERFILS[ENV.PERFIL] ? ENV.PERFIL : 'mig';
 const grau = +ENV.GRAU || 0;
+// CAMI=farga,panta: quins mapes prefereix, per ordre (si no, n'hi va variant)
+const cami = ENV.CAMI ? Object.fromEntries(ENV.CAMI.split(',').map((id, i, L) => [id, L.length - i])) : null;
 // L'equipament d'un viatge: amb la mateixa llavor, sempre les mateixes peces
 function equipament(seed) {
   if (!ENV.EQUIP) return null;
@@ -57,9 +60,9 @@ if (process.send) {
     let hp = null;
     let morts = 0;
     const { s, log } = play({
-      ...alEixam(hero, nivell, millores, equipament(seed)), seed, grau, nit: ENV.MAPA || RUTA[0], oberts: perfil === 'max' ? TANCATS_TOTS : [],
+      ...alEixam(hero, nivell, millores, equipament(seed)), seed, grau, nit: ENV.MAPA || PRIMER, pas: ENV.PAS ? +ENV.PAS : undefined, oberts: perfil === 'max' ? TANCATS_TOTS : [],
     }, {
-      max: 4500, reflexos: +ENV.REFLEXOS || 0.2, farmeja: ENV.FARMEJA ? +ENV.FARMEJA : 20, mapes: +ENV.MAPES || 9,
+      max: 4500, reflexos: +ENV.REFLEXOS || 0.2, farmeja: ENV.FARMEJA ? +ENV.FARMEJA : 20, cami, mapes: +ENV.MAPES || 9,
       onStep: (s) => {
         const h = s.hero;
         const i = s.mapa * 3 + tram(s);
@@ -76,7 +79,7 @@ if (process.send) {
     });
     const cop = log.hurt[log.hurt.length - 1];
     process.send({
-      hero, seed, trams, fase: s.phase, mapa: s.mapa, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, espurnes: s.guany + s.punts / GRAUS[grau].punts / VIATGE.paga.canvi, qui: cop ? cop[1] : '',
+      hero, seed, trams, fase: s.phase, mapa: s.mapa, ruta: s.ruta, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, espurnes: s.guany + s.punts / GRAUS[grau].punts / VIATGE.paga.canvi, qui: cop ? cop[1] : '',
       mal: s.by, porta: s.slots.flatMap((a) => a.ids),
     });
   });
@@ -109,7 +112,8 @@ if (process.send) {
     })));
     const acabats = R.filter((r) => r.fase === 'fi');
     console.log(`${nom} · ${GRAUS[grau].name}, perfil ${perfil}${ENV.EQUIP ? `, equip ${EQUIP.RARS[+ENV.EQUIP].name}` : ''} · ${R.length} viatges, acabats ${cent(acabats.length, R.length)} · ${(mig(R.map((r) => r.t)) / 60).toFixed(1)} min · ${Math.round(mig(R.map((r) => r.punts)))} punts (acabats: ${Math.round(mig(acabats.map((r) => r.punts)))}) · ${Math.round(mig(R.map((r) => r.espurnes)))} espurnes`);
-    RUTA.forEach((id, m) => {
+    Array.from({ length: PASSOS }, (_, m) => {
+      const id = `mapa ${m + 1}`;
       const A = R.filter((r) => r.mapa >= m && (r.trams[m * 3] || r.trams[m * 3 + 1]));
       if (!A.length) return;
       const passen = A.filter((r) => r.mapa > m || r.fase === 'fi').length;
@@ -121,8 +125,20 @@ if (process.send) {
         console.log(`    ${t.padEnd(9)} ${String(Math.round(de(i, (q) => q.t))).padStart(3)} s · mig cors perduts ${de(i, (q) => q.cops)} · enemics ${Math.round(de(i, (q) => q.gent / q.t))} (fins a ${de(i, (q) => q.max)}) · morts ${de(i, (q) => q.morts)} · nivell ${de(i, (q) => q.nivell)} · troballes ${de(i, (q) => q.trob)} · cofres ${de(i, (q) => q.cofres)} · altars ${de(i, (q) => q.altars)} · pedres ${de(i, (q) => q.pedres)} · or ${Math.round(de(i, (q) => q.or))} · vida ${cent(de(i, (q) => q.vida), 1)}`);
       });
     });
+    // Què ha costat cada mapa, segons quan s'hi ha anat; i cada camí, sencer
+    const per = {};
+    for (const r of R) r.ruta.slice(0, PASSOS - 1).forEach((id, m) => {
+      if (!m) return;
+      const q = (per[`${id} ${m + 1}r`] = per[`${id} ${m + 1}r`] || [0, 0]);
+      q[1]++;
+      if (r.mapa > m || r.fase === 'fi') q[0]++;
+    });
+    console.log('  passen:', Object.entries(per).sort().map(([k, [a, b]]) => `${k} ${a}/${b} (${cent(a, b)})`).join(' · '));
+    const camins = {};
+    for (const r of R) if (r.ruta.length >= PASSOS - 1) (camins[r.ruta.slice(1, PASSOS - 1).join('>')] = camins[r.ruta.slice(1, PASSOS - 1).join('>')] || []).push(r.fase === 'fi' ? 1 : 0);
+    console.log('  acabats per camí (dels que hi fan els tres mapes):', Object.entries(camins).sort().map(([k, L]) => `${k} ${L.reduce((a, b) => a + b, 0)}/${L.length}`).join(' · '));
     console.log('  acabats per heroi:', herois.map((h) => `${h} ${acabats.filter((r) => r.hero === h).length}/${n}`).join(' · '));
-    if (ENV.DETALL) for (const r of R) if (r.fase !== 'fi') console.log(`    ${r.hero.padEnd(11)} llavor ${r.seed} · ${RUTA[r.mapa]} · ${TRAMS[tram(r)]}, segon ${Math.round(r.tm)} · ${r.fase === 'mort' ? r.qui : `no s'acaba (${r.fase})`}`);
+    if (ENV.DETALL) for (const r of R) if (r.fase !== 'fi') console.log(`    ${r.hero.padEnd(11)} llavor ${r.seed} · ${r.ruta[r.mapa]} · ${TRAMS[tram(r)]}, segon ${Math.round(r.tm)} · ${r.fase === 'mort' ? r.qui : `no s'acaba (${r.fase})`}`);
     if (ENV.MAL) {
       const part = {};
       const amb = {};

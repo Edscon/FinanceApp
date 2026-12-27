@@ -2,8 +2,8 @@
 // passa d'un mapa a l'altre pel portal.
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
-import { abast } from '../web/js/eixam-minicaps.js';
-import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR } from '../web/js/eixam-dades.js';
+import { abast, garrotada, dinsGarrot } from '../web/js/eixam-minicaps.js';
+import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR, ESPANTALL } from '../web/js/eixam-dades.js';
 import { clar } from '../web/js/eixam-far.js';
 import { vora } from '../web/js/eixam-camp.js';
 import { menesDe } from '../web/js/eixam-reaccions.js';
@@ -16,16 +16,21 @@ const TAU = Math.PI * 2;
 const SENSE_TRET = !!globalThis.process?.env?.SENSE_TRET; // per comparar: el mateix jugador sense fer servir el tret
 
 // reflexos: cada quants segons torna a decidir. calma: com de lluny vol tenir els enemics. farmeja: segons que es queda amb el portal obert
-export function createBot(s, { reflexos = 0.2, calma = 1, farmeja = 20 } = {}) {
-  return { s, reflexos, calma, farmeja, next: 0, inp: { x: 0, y: 0 }, still: 0, tria: triaArtefacte };
+export function createBot(s, { reflexos = 0.2, calma = 1, farmeja = 20, cami = null } = {}) {
+  return { s, reflexos, calma, farmeja, cami, next: 0, inp: { x: 0, y: 0 }, still: 0, tria: triaArtefacte };
 }
+// Quin dels portals tria: el que li han dit (cami: el que val cada mapa, o null) i, si no, un o l'altre segons la llavor, perquè als viatges de prova hi surti de tot
+const porta = ({ s, cami }) => {
+  const L = s.portal.portes;
+  return cami ? L.reduce((a, p) => ((cami[p.a] ?? 0) > (cami[a.a] ?? 0) ? p : a)) : L[(s.llavor + s.mapa) % L.length];
+};
 // Si ja vol passar el portal: quan ha farmejat prou o quan va just de vida. El tresor del cap no el fa esperar gaire: si es queda a terra, també hi passa
 function marxa(b) {
   const { s } = b;
   if (!X.obertPortal(s) || s.phase !== 'joc') return null;
   const h = s.hero;
   if (s.picks.some((p) => p.k === 'tresor' || p.k === 'ulti') && h.hp > 2 && s.portal.t < b.farmeja + 12) return null;
-  return s.portal.t >= b.farmeja || h.hp <= Math.max(3, h.maxHp * 0.45) ? s.portal : null;
+  return s.portal.t >= b.farmeja || h.hp <= Math.max(3, h.maxHp * 0.45) ? porta(b) : null;
 }
 
 export function think(b) {
@@ -270,6 +275,10 @@ function imminent(s, x, y) {
   for (const e of s.foes) if (e.st === 'balla' && hyp(e.x + e.vx * 0.2 - x, e.y + e.vy * 0.2 - y) < abast(e, FOES[e.type]) + 4) return true;
   for (const w of s.waves) if (!w.buit && Math.abs(hyp(w.x - x, w.y - y) - w.r) < 26 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) return true;
   for (const b of s.bolts) if (!b.buit) for (const q of [0.15, 0.3, 0.45, 0.6]) if (hyp(b.x + b.vx * q - x, b.y + b.vy * q - y) < 10) return true;
+  for (const e of s.foes) if (e.st === 'escombra' && e.wait < 0.5) {
+    const g = garrotada(e, FOES[e.type]);
+    if (g && dinsGarrot(e, g, x, y, 4)) return true;
+  }
   const c = s.boss;
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 6) return true;
   const a = c && X.anunci(c);
@@ -311,6 +320,10 @@ function danger(s, x, y, T) {
       if (hyp(e.tx - x, e.ty - y) < d.tela + 2) v += 2.5;
     }
     if (e.cloud && hyp(e.x - x, e.y - y) < e.cloud + 2) v += 3.5;
+    // La Vila Buida: el xiscle de la mandràgora i el garrot del Troll (on cau la titella, la maça i la forca són cercles, més avall)
+    if (e.st === 'avis' && d.ai === 'crida' && hyp(e.x - x, e.y - y) < d.xiscle[0] + 5) v += 5;
+    const g = d.mini && garrotada(e, d);
+    if (g && dinsGarrot(e, g, x, y, 6)) v += 8;
     // La Farga: la bomba amb la metxa encesa (si encara hi serà quan peti) i les punxes de l'espinós
     if (e.st === 'metxa') {
       if (e.wait < T + 0.35 && hyp(e.x - x, e.y - y) < d.esclat[0] + 6) v += 7;
@@ -330,6 +343,7 @@ function danger(s, x, y, T) {
     if (Math.abs(hyp(w.x - x, w.y - y) - r) < 9 && !X.inGap(w, Math.atan2(y - w.y, x - w.x))) v += 5;
   }
   const c = s.boss;
+  if (c && c.llocs) c.llocs.forEach((l, i) => (v += i !== c.qui && !l.fora && hyp(l.x - x, l.y - y) < ESPANTALL.amaga.fals + 4 ? 2.5 : 0));
   if (c && c.mark && hyp(c.mark.x - x, c.mark.y - y) < c.mark.r + 9) v += 8;
   // Els anells que la Campana anuncia: ves-te'n a un passadís i queda-t'hi
   const a = c && X.anunci(c);
@@ -372,6 +386,9 @@ function wish(s, lamp, port) {
     vy += (w * (y - h.y)) / d;
   };
   if (port) cap(port.x, port.y, 9);
+  // L'Espantall s'ha amagat: triga un moment a veure quin és, i hi va. Dels altres se n'aparta (vegeu `danger`)
+  const E = s.boss && s.boss.llocs && s.boss.wait < ESPANTALL.amaga.T[1] - 0.7 ? s.boss : null;
+  if (E) cap(E.x, E.y, 14);
   // El tresor del cap final, abans que res
   const tresor = !port && s.picks.find((p) => p.k === 'tresor' || p.k === 'ulti');
   if (tresor) cap(tresor.x, tresor.y, 7);
@@ -486,9 +503,9 @@ triaArtefacte.mercat = mercadeja;
 triaArtefacte.altar = altar;
 
 // Juga un viatge sencer. mapes: quants mapes en juga, com a molt. onStep serveix per mirar com va.
-export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja, max = 2400, mapes = 9, onStep, onEvent } = {}) {
+export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja, cami, max = 2400, mapes = 9, onStep, onEvent } = {}) {
   const s = opts.nit0 ? X.repren(opts.nit0) : X.create(opts); // nit0: una partida desada, per començar-la des d'allà
-  const b = createBot(s, { reflexos, calma, farmeja });
+  const b = createBot(s, { reflexos, calma, farmeja, cami });
   // caps: quan ha vingut i quan ha caigut el de cada mapa. mapes: com ha arribat a cada un
   const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [], llocs: [], ultis: [] };
   const fon = () => {

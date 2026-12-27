@@ -1,6 +1,6 @@
 // rang.js — el rànquing de l'Eixam: una sola taula, amb les marques de la gent del joc de menys a més i, entremig, la teva millor.
 // No surt del telèfon: ningú més no hi és, i les marques dels altres no canvien mai. Passar-los és cosa teva.
-import { GRAUS, RUTA } from './eixam-dades.js';
+import { GRAUS, NITS, PASSOS } from './eixam-dades.js';
 import { T, tr, put } from './i18n.js';
 
 // p: els punts de cada un. Acabar el viatge en Normal val per passar el Monjo; per als de dalt de tot cal pujar la dificultat, que fa que els punts
@@ -22,7 +22,7 @@ export const RIVALS = [
 export const MARQUES = 5; // les partides teves que se'n desen
 export const TOTS = RIVALS.length + 1;
 
-// Les partides desades, de la millor a la pitjor: { p: punts, g: grau, m: mapes passats (RUTA.length si s'ha acabat), t: segons, k: enemics, l: nivell, h: heroi }
+// Les partides desades, de la millor a la pitjor: { p: punts, g: grau, m: mapes passats (PASSOS si s'ha acabat), a: el mapa on es va quedar, t: segons, k: enemics, l: nivell, h: heroi }
 export const meves = (save) => save.rang || [];
 export const millor = (save) => (meves(save)[0] || { p: 0 }).p;
 
@@ -51,7 +51,7 @@ const ordena = (L) => L.sort((a, b) => b.p - a.p).slice(0, MARQUES);
 export function apunta(save, partida) {
   const abans = millor(save);
   const p = Math.max(0, Math.floor(partida.p) || 0);
-  if (p > 0) save.rang = ordena([...meves(save), { p, g: partida.g || 0, m: partida.m || 0, t: Math.floor(partida.t || 0), k: partida.k || 0, l: partida.l || 1, h: partida.h || null }]);
+  if (p > 0) save.rang = ordena([...meves(save), { p, g: partida.g || 0, m: partida.m || 0, a: partida.a || null, t: Math.floor(partida.t || 0), k: partida.k || 0, l: partida.l || 1, h: partida.h || null }]);
   const top = Math.max(abans, p);
   return { lloc: lloc(top), millor: top, curt: p < top, record: abans > 0 && p > abans, passats: passats(abans, p).map((r) => r.id), seguent: seguent(top) };
 }
@@ -61,8 +61,8 @@ export function normalitza(raw, herois, rec, num) {
   const L = [];
   for (const x of Array.isArray(raw) ? raw : []) {
     if (!x || !num(x.p)) continue;
-    L.push({ p: num(x.p), g: GRAUS[num(x.g)] ? num(x.g) : 0, m: Math.min(RUTA.length, num(x.m)), t: num(x.t), k: num(x.k), l: Math.max(1, num(x.l)), h: herois[x.h] ? x.h : null });
+    L.push({ p: num(x.p), g: GRAUS[num(x.g)] ? num(x.g) : 0, m: Math.min(PASSOS, num(x.m)), a: NITS[x.a] ? x.a : null, t: num(x.t), k: num(x.k), l: Math.max(1, num(x.l)), h: herois[x.h] ? x.h : null });
   }
-  if (!Array.isArray(raw)) for (const g in rec || {}) if (rec[g].p) L.push({ p: rec[g].p, g: +g, m: rec[g].t ? RUTA.length : rec[g].m || 0, t: rec[g].t || 0, k: rec[g].k || 0, l: 1, h: null });
+  if (!Array.isArray(raw)) for (const g in rec || {}) if (rec[g].p) L.push({ p: rec[g].p, g: +g, m: rec[g].t ? PASSOS : rec[g].m || 0, a: null, t: rec[g].t || 0, k: rec[g].k || 0, l: 1, h: null });
   return ordena(L);
 }

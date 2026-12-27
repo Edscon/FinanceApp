@@ -102,7 +102,7 @@ export function indrets(U) {
     const lluny = (L, x, y, k) => Math.min(400, ...L.map((l) => hyp(l.x - x, l.y - y) * k));
     for (let k = 0; k < 10; k++) {
       const [x, y] = U.clar(s, r, a + r() * b, r() * TAU);
-      const n = Math.min(lluny(s.indrets.L, x, y, 1), lluny(s.lamps, x, y, 1.8), lluny(s.cofres, x, y, 3), lluny(s.portal ? [s.portal] : [], x, y, 2), hyp(x - h.x, y - h.y) * 1.6);
+      const n = Math.min(lluny(s.indrets.L, x, y, 1), lluny(s.lamps, x, y, 1.8), lluny(s.cofres, x, y, 3), lluny(s.portal ? s.portal.portes : [], x, y, 2), hyp(x - h.x, y - h.y) * 1.6);
       if (n > best) [best, lloc] = [n, [x, y]];
     }
     U.buida(s, lloc[0], lloc[1] + INDRETS.altar.y, 17);

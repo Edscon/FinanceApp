@@ -285,7 +285,7 @@ function rotllo(E, m) {
   return cv;
 }
 
-const marcat = (s, e) => e.mena && e.menaT > s.t;
+const marcat = (s, e) => e.mena && e.menaT > s.t && e.st !== 'amaga'; // l'Espantall, amagat entre els altres, no la pot dur: el delataria
 const gran = (e) => clamp(e.r / 6, 0.8, 3.1);
 // Quant de sencera es veu la marca: creix en posar-se i s'esborra al final
 const forca = (s, e) => Math.min(1, (e.menaT - s.t) * 1.6);

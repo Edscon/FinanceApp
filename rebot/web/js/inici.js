@@ -37,6 +37,7 @@ const VISTES = {
   cementiri: { terra: 'camp_nit', cel: ['#0a0f14', '#1d2b31'], fosca: '14,20,26', llum: '#ffb35a', prop: 'rata', lluny: 'calavera', drets: ['nit_angel', 'nit_creu1'] },
   panta: { terra: 'camp_panta', cel: ['#09120e', '#1f3528'], fosca: '12,21,16', llum: '#c9e36a', prop: 'gripau', lluny: 'trito', drets: ['panta_cabana', 'panta_totem'] },
   farga: { terra: 'camp_farga', cel: ['#120a0a', '#3c2119'], fosca: '25,14,12', llum: '#ff7a3a', prop: 'caliu', lluny: 'bomba', drets: ['farga_martinet', 'farga_forn'] },
+  vila: { terra: 'camp_vila', cel: ['#140d18', '#3a2940'], fosca: '22,15,26', llum: '#ff9f6a', prop: 'napet', lluny: 'titella', drets: ['vila_casa', 'vila_pal'] },
   // L'últim és el capdamunt d'una torre, al mig del mar: un fanal encès, la lent apagada i l'Apagallums entremig
   far: { terra: 'camp_far', cel: ['#060a17', '#22355f'], fosca: '9,14,30', llum: '#8ea9e8', prop: 'fanal_ences', lluny: 'far_lent', drets: [], torre: 'far_terra' },
 };

@@ -3,7 +3,7 @@
 // camps, sales): el que s'hi afegeixi també es carrega. Una llista pot dir dibuixos o fulls sencers (vegeu imatges.js).
 import { TAULA, FULLS } from './taula-art.js';
 import { HEROES, ENEMIES } from './data.js';
-import { NITS, FOES, RUTA } from './eixam-dades.js';
+import { NITS, FOES, MAPES, PRIMER } from './eixam-dades.js';
 import { LLOCS } from './eixam-camp.js';
 import { DUNGEONS } from './run.js';
 import { THEMES, imatgesDe } from './scene.js';
@@ -33,6 +33,7 @@ export function delMapa(mapa) {
   for (const f of [...F]) if (FOES[f].parts) F.add(FOES[f].parts[0]);
   const L = new Set();
   for (const f of F) for (const base of [FOES[f].sprite, FOES[f].fora, FOES[f].nu]) if (base) for (const n of totDe(base)) L.add(n);
+  for (const f of F) for (const n of FOES[f].amb || []) L.add(n); // el que llança
   for (const n of anomenats(LLOCS[mapa].barris, L)) L.add(n);
   for (const n of [`portal_${mapa}`, ...(mapa === 'far' ? NOMS.filter((k) => k.startsWith('far_')) : [])]) if (TAULA[n]) L.add(n);
   return [...L];
@@ -69,7 +70,7 @@ export function perRebots(i, hero) {
 // El que cal per començar, amb el mode i l'heroi que hi ha triats
 // (les icones de les peces, només si se'n porta alguna)
 export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm
-  ? [...perEixam(RUTA[0], save.hero), ...(Object.keys(save.equip.posat).length ? ['icones_equip'] : [])]
+  ? [...perEixam(PRIMER, save.hero), ...(Object.keys(save.equip.posat).length ? ['icones_equip'] : [])]
   : perRebots(save.dungeon, save.hero));
 // I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins
 // passat mig minut) i els mapes que vénen després.
@@ -78,5 +79,5 @@ export const deFonsAra = (save) => [
   ...save.heroes.map((id) => HEROES[id].sprite),
   ...perJugar(save),
   'icones_equip',
-  ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...RUTA.slice(1).flatMap((m) => perEixam(m, save.hero))] : []),
+  ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...MAPES.filter((m) => m !== PRIMER).flatMap((m) => perEixam(m, save.hero))] : []),
 ];
