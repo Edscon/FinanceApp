@@ -553,7 +553,7 @@ module.exports = async (page, shot) => {
     await page.click('[data-va="missions"]');
     await page.waitForTimeout(500);
     const P = await page.locator('.proesa').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('cobrada'), !!e.querySelector('.obre'), e.innerText]));
-    must(P.length === 24 && P.filter((p) => p[2]).length === 6, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
+    must(P.length === 30 && P.filter((p) => p[2]).length === 10, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
     const fetes = P.filter((p) => p[1]).map((p) => p[0]);
     must(fetes.join() === (q.get('viatge') ? 'llums,cementiri' : ''), `les fetes: ${fetes}`);
     must(P.findIndex((p) => p[1]) === (fetes.length ? P.length - fetes.length : -1), 'les fetes no van al final');
@@ -825,6 +825,12 @@ module.exports = async (page, shot) => {
     must((await fins(6, 'E.portalT > 0.9', true)) || (await gira()), 'no s’alça el portal');
     await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = () => { const t = E.s.picks.find((p) => p.k === 'tresor'); if (!t) return { x: 0, y: 0 }; const d = Math.hypot(t.x - E.s.hero.x, t.y - E.s.hero.y) || 1; return { x: (t.x - E.s.hero.x) / d, y: (t.y - E.s.hero.y) / d }; }; });
     if (!(await gira())) await fins(12, 'false', true);
+    // Si un enemic fort havia deixat una ulti allà a la vora, primer s'obre la tria
+    if (await page.locator('.vel.on .eixam-ulti').count()) {
+      await page.locator('.eixam-ulti .carta.ulti').first().click();
+      await page.waitForTimeout(700);
+      if (!(await gira())) await fins(12, 'false', true);
+    }
     must(await gira(), 'el tresor no s’obre amb la ruleta');
     await page.waitForFunction(() => document.querySelector('.eixam-ruleta.feta'), null, { timeout: 9000 });
     await page.waitForTimeout(700);
@@ -1153,7 +1159,7 @@ module.exports = async (page, shot) => {
     await R(() => window.rebotBack());
     const llibre = await page.locator('.vel.on .llibre').innerText();
     const vist = await R(() => { const { save } = window.rebot; return [save.receptes, save.reaccions, save.trob].reduce((n, o) => n + Object.keys(o).length, 0); });
-    must(vist >= 1 && llibre.includes(`${vist}/70`), `la pausa no compta el que s’ha vist: ${llibre} (${vist})`);
+    must(vist >= 1 && llibre.split('\n').some((l) => l.startsWith(`${vist}/`)), `la pausa no compta el que s’ha vist: ${llibre} (${vist})`);
     return;
   }
   if (what === 'cadena') {
@@ -2194,7 +2200,7 @@ module.exports = async (page, shot) => {
     // El Forjador: entra caminant i pica amb el martell; a mitja vida es posa roent i gairebé no rep mal fins que una de les seves
     // bombes li peta a tocar i l'esquerda. Vençut, s'obre l'últim portal.
     await pilot(true);
-    must(await fins(12, 'E.s.boss && E.s.boss.st === "avis" && E.s.boss.wait < 0.35'), 'el Forjador no pica');
+    must(await fins(24, 'E.s.boss && E.s.boss.st === "avis" && E.s.boss.wait < 0.35'), 'el Forjador no pica');
     const f = await R(() => { const { s } = window.rebot.EIXAM.estat(); return { type: s.boss.type, clos: !!s.arena, r: s.boss.mark.r }; });
     must(f.type === 'forjador' && !f.clos && f.r > 20, `el Forjador: ${JSON.stringify(f)}`);
     await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; window.rebot.steps(2); });

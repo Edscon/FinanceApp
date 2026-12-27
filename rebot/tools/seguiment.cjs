@@ -24,10 +24,21 @@ const llista = (items, cls, titol) => (items && items.length ? `${titol ? `
         <li>${punt(x)}</li>`).join('')}
       </ul>` : '');
 
+// Quant fa una captura (JPEG o PNG), perquè la pàgina li guardi el lloc abans que arribi
+const mida = (fitxer) => {
+  const b = fs.readFileSync(path.join(dir, fitxer));
+  if (b[0] === 0x89) return ` width="${b.readUInt32BE(16)}" height="${b.readUInt32BE(20)}"`;
+  for (let i = 2; b[0] === 0xff && b[1] === 0xd8 && i < b.length - 9; i += 2 + b.readUInt16BE(i + 2)) {
+    if (b[i] !== 0xff) break;
+    if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xc3) return ` width="${b.readUInt16BE(i + 7)}" height="${b.readUInt16BE(i + 5)}"`;
+  }
+  return '';
+};
+
 const captures = (f) => (f.captures && f.captures.length ? `
       <div class="captures">${f.captures.map((c) => `
         <figure>
-          <img src="${esc(c.fitxer)}" alt="${esc(c.peu)}" loading="lazy">
+          <img src="${esc(c.fitxer)}" alt="${esc(c.peu)}"${mida(c.fitxer)} loading="lazy">
           <figcaption>${esc(c.peu)}</figcaption>
         </figure>`).join('')}
       </div>` : '');

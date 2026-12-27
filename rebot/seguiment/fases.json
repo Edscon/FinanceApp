@@ -1,9 +1,9 @@
 {
  "titol": "Rebot",
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
- "actualitzat": "26 de desembre de 2026",
+ "actualitzat": "27 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.060",
+ "versio": "0.061",
  "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent.",
  "pla": [
   {
@@ -2609,28 +2609,65 @@
   {
    "nom": "Fusions de debò i una ulti",
    "versio": "0.061",
-   "estat": "en_curs",
-   "resum": "Combinar dos artefactes en crea un de nou, i un atac gros que decideixes tu quan el fas servir.",
+   "estat": "fet",
+   "resum": "Fondre dos artefactes en crea un de nou, i tens un atac enorme que llances quan vols.",
    "fet": [
-    "Pensat com serà cada parella: un artefacte nou amb la manera d’atacar d’un i l’efecte de l’altre a cada cop. Per exemple, uns ganivets que fan caure un estel allà on es claven."
+    "Fondre dos artefactes ja no els suma: en crea un de nou. Val per a qualsevol parella, i n’hi ha 496, cada una amb el seu nom, la seva icona i la seva manera d’atacar.",
+    "Amb dues armes, una hi posa la forma i l’altra l’efecte. Uns orbes fosos amb un tro, per exemple, fan caure un llamp on toquen.",
+    "Amb un talismà, l’arma guanya un tret que no tenia. I dos talismans en fan un que els lliga.",
+    "La fusió pica més que els dos artefactes per separat.",
+    "Al receptari tries un artefacte i veus què en surt amb cada un dels altres.",
+    "La ulti: un atac enorme amb un botó propi. N’hi ha nou, des d’un correfoc de diables fins a un gegant que aixafa mig camp.",
+    "La deixa el primer enemic fort de cada mapa. En tries una de tres, i les veus en marxa abans de triar. Si ja la tens, puja de nivell.",
+    "Només en pots portar una de posada. La canvies a la pausa i la càrrega es queda igual.",
+    "Cinc ultis són obertes des del principi i quatre s’obren amb proeses noves.",
+    "L’últim cap, l’Apagallums, és bastant més difícil: ataca més seguit i fa coses diferents alhora.",
+    "La dificultat, tornada a mesurar. Amb tot millorat, el jugador automàtic acaba el viatge 75 cops de cada 100 en Normal, 56 en Difícil, 38 en Infern i 19 en Abisme.",
+    "Proves passades: 349 proves de regles, 344 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Que totes les parelles donin un artefacte propi, amb el seu nom, el seu dibuix i el seu atac. Són gairebé cinc-centes.",
-    "Una ulti: una relíquia molt forta, amb un botó per llançar-la quan vulguis. Només se’n porta una d’activa.",
-    "Canviar d’ulti a la pausa, sense que el temps d’espera torni a començar."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/421-eixam-ulti-tria.jpg",
+     "peu": "El primer enemic fort de cada mapa en deixa una. Les tres es veuen en marxa."
+    },
+    {
+     "fitxer": "shots/423-eixam-ulti-llanca.jpg",
+     "peu": "En llançar-la, tot s’atura un moment."
+    },
+    {
+     "fitxer": "shots/427-eixam-ulti-correfoc.jpg",
+     "peu": "Correfoc: una colla de diables corre al teu voltant i ho encén tot."
+    },
+    {
+     "fitxer": "shots/434-eixam-ulti-passes.jpg",
+     "peu": "El gegant, que s’obre amb una proesa."
+    },
+    {
+     "fitxer": "shots/424-eixam-ulti-pausa.jpg",
+     "peu": "La ulti es canvia a la pausa i la càrrega es queda igual."
+    },
+    {
+     "fitxer": "shots/435-eixam-receptari-parelles.jpg",
+     "peu": "El receptari: tries un artefacte i veus què en surt amb cada un dels altres."
+    }
+   ]
   },
   {
    "nom": "Un inici més clar i un rànquing",
    "versio": "0.062",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "«Juga» et porta sempre al mode principal, i els modes es trien en un sol lloc.",
-   "inclou": [
-    "Ajuntar «Mapes» i «Modes»: ara cada un ensenyava un mode diferent i era estrany.",
-    "Repassar tota la pantalla d’inici.",
-    "Un rànquing amb les millors partides."
-   ]
+   "fet": [
+    "«Juga» comença sempre el mode principal, amb la dificultat triada al costat del botó.",
+    "«Mapes» i «Modes» ara són un sol lloc: «Modes».",
+    "El rànquing: dotze personatges del joc amb els seus punts i, entremig, la teva millor partida. Mentre jugues, t’avisa quan en passes un.",
+    "Com més dificultat, més val cada punt."
+   ],
+   "falta": [
+    "Passar totes les proves i els recorreguts amb la pantalla nova.",
+    "Mesurar quants punts es fan de debò i ajustar els de cada personatge."
+   ],
+   "captures": []
   },
   {
    "nom": "Equipament i moneda nova",
@@ -2810,7 +2847,8 @@
      "Un lloc del camp que dobli una troballa a canvi de quedar-se’n una altra.",
      "Un mapa petit a la pausa, amb els cofres i els altars que ja has vist.",
      "Que els avisos dels enemics es vegin per damunt de la multitud.",
-     "Les finestretes amb l’artefacte en marxa, també al mercader."
+     "Les finestretes amb l’artefacte en marxa, també al mercader.",
+     "El botó de la ulti a l’esquerra, per a qui juga amb l’altra mà."
     ]
    },
    {
@@ -2854,7 +2892,7 @@
      "Llançament carregat: un cop especial per sala si mantens premut.",
      "Un company que rebota amb tu.",
      "Sales amb vent o corrent que desvien el llançament.",
-     "Rècords locals i, més endavant, compartits.",
+     "Un rànquing entre jugadors de debò. Demana un servidor o Google Play Games, i això ho has de decidir tu. De moment, el rànquing és amb la gent del joc.",
      "Enemics que aprofitin l'espai de les sales més grans: tiradors de lluny i enemics que persegueixen.",
      "Comprar una millora directament des del resum de la partida, quan n'hi ha una a l'abast.",
      "Un mapa de la zona amb els camins a la vista, en lloc de triar porta a porta.",
@@ -3011,7 +3049,8 @@
      "26 de desembre: has jugat a la 0.058 i has demanat canvis. Passen al davant de tot, en quatre fases noves: el ritme de l’Eixam i la Campana, les fusions i l’ulti, l’inici i el rànquing, i l’equipament amb la moneda nova. Les cartes i els mapes nous vénen després.",
      "26 de desembre: la fase 67 canvia del tot. Deixa de ser una passada d’art i passa a ser un canvi total dels herois, perquè estiguin a l’altura dels caps finals.",
      "26 de desembre: fora la fase «Cartes que ho canvien tot». No t’agrada. Les de darrere pugen un número.",
-     "26 de desembre: fase 59 tancada, versió 0.060. L’Eixam ja té el ritme que demanaves, i els caps finals, el seu espai. Ara toquen les fusions de debò i l’ulti."
+     "26 de desembre: fase 59 tancada, versió 0.060. L’Eixam ja té el ritme que demanaves, i els caps finals, el seu espai. Ara toquen les fusions de debò i l’ulti.",
+     "27 de desembre: fase 60 tancada, versió 0.061. Fondre dos artefactes ja en crea un de nou, i hi ha nou ultis. Ara, l’inici més clar i el rànquing."
     ]
    },
    {

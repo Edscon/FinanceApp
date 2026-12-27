@@ -7013,7 +7013,7 @@ test('l’Eixam: el que es guanya en un viatge va al desat: espurnes, vidres, co
   save.mis.ids = ['sales', 'enemics', 'elits', 'caps'];
   // Les espurnes surten del que s'ha guanyat pel camí i dels punts; els vidres, dels enemics forts i dels caps
   const a = META.bankSwarm(save, { t: 200, kills: 30, lit: 3, guany: 21, punts: 1600, elits: 2, cofres: 4 });
-  assert.deepEqual(a, { sparks: Math.round(21 + 1600 / V.paga.canvi), vidres: 2, chests: [], record: false, puja: 0, proeses: [] });
+  assert.deepEqual({ ...a, rang: a.rang.lloc }, { sparks: Math.round(21 + 1600 / V.paga.canvi), vidres: 2, chests: [], record: false, puja: 0, proeses: [], rang: RANG.lloc(1600) });
   assert.deepEqual([save.sparks, save.vidres, META.tripRec(save)], [a.sparks, 2, { m: 0, p: 1600, k: 30, t: 0 }]);
   assert.deepEqual(save.mis.n, { sales: 3, enemics: 30, elits: 2 });
   // Amb més punts que mai, rècord; amb els mateixos, no
@@ -8543,7 +8543,7 @@ test('l’Eixam, els graus: cada un s’obre acabant el viatge en l’anterior, 
   const b = fi({ grau: 1, t: 1020.9, punts: 12000 });
   assert.deepEqual([b.puja, b.chests], [2, ['ferro', 'ferro', 'ferro', 'ferro', 'or']]);
   assert.equal(b.vidres, Math.round(base.vidres * (1 + ED.GRAUS[1].premi)));
-  assert.equal(b.sparks, Math.round((200 + 12000 / V.paga.canvi) * (1 + ED.GRAUS[1].premi)));
+  assert.equal(b.sparks, Math.round((200 + 12000 / ED.GRAUS[1].punts / V.paga.canvi) * (1 + ED.GRAUS[1].premi)));
   assert.deepEqual([META.tripRec(save), META.tripRec(save, 1), META.tripRec(save, 2)], [{ m: 3, p: 20000, k: 9000, t: 900 }, { m: 3, p: 12000, k: 9000, t: 1020 }, { m: 0, p: 0, k: 0, t: 0 }]);
   assert.deepEqual([fi({ grau: 1 }).chests, fi({ grau: 1 }).puja], [['ferro'], 0]);
   assert.equal(META.bossWon(save, 'cementiri'), 2);
@@ -11458,7 +11458,7 @@ test('les icones, en tres fulls: cap de repetida, i cada full té les caselles q
 });
 
 test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l’heroi', () => {
-  const comuns = new Set(['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', ...FULLS.filter((f) => /^full_(inici|comu)\d*$/.test(f))]);
+  const comuns = new Set(['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', 'cares', ...FULLS.filter((f) => /^full_(inici|comu)\d*$/.test(f))]);
   const seus = Object.fromEntries(ED.RUTA.map((m) => [m, new RegExp(`^full_${m}\\d*$`)]));
   const pes = (L) => [...L].reduce((t, f) => t + PES[f], 0);
   for (const hero in HEROES) {

@@ -333,7 +333,7 @@ export function settleFeats(save) {
 // Tanca un viatge de l'Eixam. n: { grau, won, vencuts: els mapes on n'ha caigut el cap, passats: els portals travessats, t, punts, guany: les espurnes
 // guanyades pel camí, lit, kills, elits… }. Retorna { sparks, vidres, chests, record, puja, proeses }
 // Un cofre de fusta per cada quatre fanals, un de ferro el primer cop que cau cada cap en cada grau i, si s'acaba el viatge, un de ferro (d'or el primer cop en cada grau).
-// record: si els punts són els millors que s'han fet mai en aquest grau. puja: el grau que s'acaba d'obrir (0 si cap). rang: en quin lloc del rànquing queda.
+// record: si els punts són els millors que s'han fet mai. puja: el grau que s'acaba d'obrir (0 si cap). rang: en quin lloc del rànquing queda.
 export function bankSwarm(save, n) {
   n = { grau: 0, won: false, vencuts: [], passats: 0, t: 0, punts: 0, guany: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
   const st = save.stats;
