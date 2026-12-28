@@ -85,23 +85,6 @@ def carboner():
     return g
 
 
-def timbaler():
-    """Les agulles de la muntanya, a trenc d'alba: aquí el ressò d'un timbal val per tot un exèrcit."""
-    g = escena('pont', 29); R = g.rg; cel(g, '#c8875e', '#26335a', '#e8b07c', s=21, estrelles=16, terra_=40); g.glow(A(-20, 66, -190), 74, '#ffd890', 0.42)
-    def agulles(z, L, a, b, s):
-        for i, (x, w, h) in enumerate(L): g.posa(g.nom('ag_'), rugos(U(con((x, -10, z), (x, h - w * 0.8, z), w, w * 0.8), ovoide((x, h - w * 0.8, z), (w * 0.8, w * 0.95, w * 0.8)), k=2), 1.0, 9, s + i), a, w=0.7, res=1.5, pell=taques(a, b, 12, 0.22, s + i, 0.2, (0.5, 2.4, 0.5)))
-    agulles(-176, ((-84, 13, 74), (-62, 11, 92), (-43, 12, 80), (-24, 10, 66), (20, 11, 70), (40, 13, 96), (62, 12, 84), (84, 14, 72)), '#7a6078', '#54466a', 3); agulles(-128, ((-78, 17, 58), (-52, 14, 78), (-30, 12, 48), (32, 13, 54), (54, 15, 84), (80, 18, 62)), '#66546a', '#40384f', 40)
-    terra_nua(g, '#6a5a4c', '#463a38', 9, '#6a7440'); 
-    # el campament: una pila de timbals de guerra, la tenda i la foguera
-    def timbal(c, r, h, B, blau, sd):
-        g.posa(g.nom('tc_'), torn([(0, -h), (r * 0.96, -h), (r, 0), (r * 0.96, h), (0, h)], c, B), blau, w=0.95, res=0.6, pell=taques(blau, '#1c2740', 7, 0.24, sd, 0.2)); g.posa(g.nom('tp_'), torn([(0, h + 0.2), (r * 0.94, h + 0.2), (r * 0.94, h + 1.4), (0, h + 1.8)], c, B), '#ecd9a8', w=0.8, res=0.5, pell=taques('#f2e2b4', '#b8986a', 6, 0.24, sd + 3, 0.2))
-        for q in (-1, 1): g.posa(g.nom('ta_'), aro(c + B @ A(0, q * h * 0.94, 0), r * 0.94, r * 1.07, 1.7, B, 0.4), OR, w=0.85, brill=0.4, res=0.45)
-        n = 10; Q = [c + B @ A(np.cos(k * np.pi / n) * r * 1.03, (1, -1)[k % 2] * h * 0.80, np.sin(k * np.pi / n) * r * 1.03) for k in range(-1, n + 2)]; g.posa(g.nom('tz_'), tubm(np.concatenate([np.linspace(Q[i], Q[i + 1], 8, endpoint=False) for i in range(len(Q) - 1)]), 0.62, 7), '#e8e0cc', w=0.55)
-    timbal(A(-55, 15, -46), 23, 14, rot((0, 1, 0), 8), '#34507c', 3); timbal(A(-59, 41, -48), 18, 10.5, rot((0, 0, 1), -3), '#5a3a4e', 7); timbal(A(-55, 63, -46), 14, 9, rot((0, 0, 1), 5) @ rot((1, 0, 0), 6), '#34507c', 9); g.glow(A(-52, 34, -10), 30, '#ffb45a', 0.16)
-    t = A(56, 0, -50); g.posa('ten', cares(placa([(-31, -2), (31, -2), (2, 50), (-2, 50)], 32, t, rot((0, 1, 0), -10), r=0.6), 20, 0.5, 4), '#cdbb98', w=1.0, res=0.9, pell=taques('#d4c3a0', '#8f7c66', 9, 0.2, 5, 0.18)); g.posa('ten2', placa([(-10, -2), (10, -2), (0.6, 38)], 1.0, t + rot((0, 1, 0), -10) @ A(0, 0, 16.6), rot((0, 1, 0), -10), r=0.3), '#ffb648', w=0.9, emet=0.85, ombra=0, res=0.6, pell=taques('#ffc862', '#c4702a', 8, 0.3, 3, 0.2)); g.glow(t + A(0, 14, 24), 28, '#ffb648', 0.4); g.fanal(t + A(-4, 14, 44), '#ffb648', 0.8, 40)
-    f = A(-44, 0, 14); [g.posa(g.nom('ll_'), con(f + A(np.cos(q) * 9, 0.5, np.sin(q) * 9), f + A(-np.cos(q) * 3, 8, -np.sin(q) * 3), 1.9, 1.5), FU2, w=0.8, res=0.4) for q in np.linspace(0, 5.2, 5)]; flama3(g, 'fo', f + A(0, 3, 0), 27, CALID, 1.35, 0.05); g.glow(f + A(0, 14, 4), 34, '#ffb45a', 0.45); g.fanal(f + A(0, 14, 16), '#ffb45a', 0.9, 42); [pedra(g, f[0] + 13 * np.cos(q), 1, f[2] + 11 * np.sin(q), 4.0, int(q * 10)) for q in np.linspace(0, 5.6, 8)]
-    return g
-
 
 def rusc_(g, c, r, h, s=1):
     """Un rusc de palla al seu prestatge, amb la boca encesa."""
@@ -187,7 +170,7 @@ def arnau():
     return g
 
 
-HEROIS = dict(boter=boter, boletaire=boletaire, carboner=carboner, timbaler=timbaler, abellaire=abellaire, homuncle=homuncle, cervol=cervol, arnau=arnau)
+HEROIS = dict(boter=boter, boletaire=boletaire, carboner=carboner, abellaire=abellaire, homuncle=homuncle, cervol=cervol, arnau=arnau)
 def fes(v): return HEROIS[v]()
-NOMS = {'retrat_boter': 'boter', 'retrat_boletaire': 'boletaire', 'retrat_carboner': 'carboner', 'retrat_timbaler': 'timbaler', 'retrat_abellaire': 'abellaire', 'retrat_homuncle': 'homuncle', 'retrat_cervol': 'cervol', 'retrat_arnau': 'arnau'}
+NOMS = {'retrat_boter': 'boter', 'retrat_boletaire': 'boletaire', 'retrat_carboner': 'carboner', 'retrat_abellaire': 'abellaire', 'retrat_homuncle': 'homuncle', 'retrat_cervol': 'cervol', 'retrat_arnau': 'arnau'}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

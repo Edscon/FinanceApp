@@ -22,19 +22,11 @@ def fes(v):
         g.posa('nas', ovoide(h(0, -1.6, 9.0), (2.0, 1.5, 1.0), T), '#1c1620', w=1.1, brill=0.8, res=0.09); g.posa('lle', placa([(-1.6, 0), (1.6, 0), (1.5, -3.6), (0, -4.6), (-1.5, -3.6)], 0.5, h(0.3, -5.6, 8.0), T, r=0.2), '#e86a7a', w=1.1, res=0.09)
         for i, x in enumerate((-4.6, -2.6, 2.8, 4.8)): C = corba([h(x, -4.4, 6.2), h(x * 1.1, -6.6, 6.6), h(x * 1.2, -8.8, 5.8)], pas=6); g.posa('ba%d' % i, tubm(C, np.interp(np.linspace(0, 1, len(C)), [0, 0.5, 1], [1.3, 1.4, 0.1]), 9), P3, w=1.0, pell=pe(11 + i, P3, P1))
         p = h(0.2, -11.2, 5.0); g.posa('col', aro(h(0, -7.4, 0), 6.0, 7.6, 1.2, T @ rot((1, 0, 0), 10), 0.3), '#a83a34', w=1.2, res=0.12); g.posa('pic', esfera(p, 2.2), OR, w=1.35, brill=0.6, res=0.1, pell=metall(OR, OR2)); g.glow(p + B @ A(0, 0, 2), 6, '#ffbe4c', 0.6)
-    elif v == 'fil':       # el cabdell, amb les dues agulles i el fil que se'n va
-        R = H('teixidora'); c = B @ A(0, -0.8, 0); [g.posa('ag%d' % i, con(c + B @ (A(np.cos(np.radians(a)), np.sin(np.radians(a)), -0.1) * -13.0), c + B @ (A(np.cos(np.radians(a)), np.sin(np.radians(a)), 0.1) * 12.6), 0.5, 1.0), AC, w=1.35, brill=0.7, res=0.11, pell=metall(AC, AC2, 4)) for i, a in enumerate((48, 132))]; [g.posa('bo%d' % i, esfera(c + B @ (A(np.cos(np.radians(a)), np.sin(np.radians(a)), 0.1) * 13.4), 1.7), OR, w=1.25, brill=0.6, res=0.1, pell=metall(OR, OR2)) for i, a in enumerate((48, 132))]
-        R.cabdell(g, 'cab', c, 8.6, B, 6); g.glow(c + B @ A(0, 0, 8), 11, R.LL, 0.3); P = corba([c + B @ A(5.6, -6.0, 4), c + B @ A(9.6, -9.6, 3), c + B @ A(12.8, -6.4, 3), c + B @ A(11.0, -2.6, 3)], pas=8); g.posa('fi', tubm(P, 0.62, 8), R.FIL3, w=1.0, emet=0.5, ombra=0)
-    elif v == 'bombolles': # una bombolla amb algú a dins, i dues que pugen
-        R = H('bus')
-        def bomb(n, x, y, r, dins=False):
-            p = B @ A(x, y, 0); g.posa(n + 'v', ovoide(p, (r, r, r * 0.35), B), '#2f8f98', w=1.5, emet=0.45, ombra=0, res=0.13, pell=lambda V, N, p=p, r=r: (lambda d: hexa('#1d5f74') + (hexa('#c8fff4') - hexa('#1d5f74')) * st(0.62, 0.98, d)[:, None])(np.linalg.norm(((V - p) @ B)[:, :2], axis=1) / r)); C = corba([p + B @ (A(np.cos(t), np.sin(t), 0.6) * r * 0.72) for t in np.radians((108, 135, 164))], pas=6); g.posa(n + 'b', tubm(C, r * 0.09 * np.sin(np.linspace(0.3, np.pi - 0.3, len(C))) + 0.05, 7), '#ffffff', w=0, emet=1, ombra=0); g.posa(n + 'c', ovoide(p + B @ A(r * 0.5, -r * 0.52, r * 0.6), (r * 0.10, r * 0.08, 0.1), B), '#ffffff', w=0, emet=1, ombra=0, res=0.07); g.glow(p, r * 1.7, R.LL, 0.32)
-        bomb('a', -1.6, -2.4, 9.4); bomb('b', 8.8, 8.4, 3.7); bomb('c', 2.4, 11.4, 2.3); R.rap(g, B @ A(-1.6, -3.0, 5.0), B, 1.62, 'a')
     elif v == 'planetes':  # un planeta amb anell, dos de petits i un estel, tots en fila
         R = H('astrologa'); R.astre(g, 'p1', B @ A(-1.0, -1.0, 0), 6.4, ('#e88a4a', '#a8442e', '#ffd08a'), 3, '#f0d6a0', B @ rot((0, 0, 1), 24), 1.5); R.astre(g, 'p2', B @ A(-9.0, -10.0, 1), 3.1, ('#58a8d8', '#2c5a9c', '#c8f0ff'), 4, None, B, 1.4); R.astre(g, 'p3', B @ A(8.4, 6.0, 1), 2.7, ('#a87ae0', '#5a3a9c', '#e6ccff'), 5, None, B, 1.35); R.estel(g, 'es', B @ A(10.6, 12.2, 2), 3.6, R.LL, B, 1.0, 1.2); R.estel(g, 'e2', B @ A(-9.8, 9.0, 0), 2.0, R.LL, B, 1.0, 0.95); R.estel(g, 'e3', B @ A(9.4, -8.6, 0), 1.6, R.LL, B, 1.0, 0.9)
     return g
 
 def drap_(a, b, s=3): return taques(a, b, 2.4, 0.26, s, 0.22)
 
-NOMS = {'ic_t_sutge': 'sutge', 'ic_t_aspes': 'aspes', 'ic_t_gos': 'gos', 'ic_t_fil': 'fil', 'ic_t_bombolles': 'bombolles', 'ic_t_planetes': 'planetes'}
+NOMS = {'ic_t_sutge': 'sutge', 'ic_t_aspes': 'aspes', 'ic_t_gos': 'gos', 'ic_t_planetes': 'planetes'}
 if __name__ == '__main__': fes('sutge').fes('ic_t_sutge')

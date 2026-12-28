@@ -86,57 +86,6 @@ def pastor():
     return g
 
 
-def teixidora():
-    """El teler: tot el que passa per aquella porta acaba penjat d'un fil."""
-    g = escena('vetlla' if 'vetlla' in PAL else 'inici', 51); R = g.rg; mur(g, buit=lambda x, y, w, h: np.hypot(x, y - 84) < 46 + w * 0.2); posts(g, a='#5a3f3e', b='#33222a'); Rt = H('teixidora'); FI, FI2, FI3 = Rt.FIL, Rt.FIL2, Rt.FIL3; g.posa('w2', caixa((0, 84, ZP - 8.5), (46, 46, 1), 0.5), '#3a1c38', w=0, emet=0.5, ombra=0, res=1.6, pell=lambda V, N: hexa('#7a3a58') + (hexa('#24122c') - hexa('#7a3a58')) * st(6, 52, np.hypot(V[:, 0], V[:, 1] - 84))[:, None])
-    for i in range(16): t = np.radians(360 * i / 16); p = A(48 * np.cos(t), 84 + 48 * np.sin(t), ZP + 2); g.posa(g.nom('do_'), cares(rugos(caixa(p, (6.4, 9.0, 7), 0.9, rot((0, 0, 1), np.degrees(t))), 0.35, 5, i), 7, 0.6, i, bloc=True), g.pal['paret1'], w=0.95, res=0.8, pell=taques(g.pal['paret1'], g.pal['paret2'], 8, 0.2, i, 0.16))
-    # la teranyina de la finestra
-    c = A(6, 88, ZP - 4); n = 13; an = [2 * np.pi * i / n + 0.1 for i in range(n)]; rad = [c + A(np.cos(a), np.sin(a), 0) * 52 for a in an]; [g.posa(g.nom('ra_'), con(c, p, 0.42, 0.42), '#ffc4d0', w=0.3, emet=0.75, ombra=0, res=0.5) for p in rad]
-    for r in (7, 14, 22, 31, 41): K = []; [K.extend([c + A(np.cos(an[i % n]) * r, np.sin(an[i % n]) * r, 0), c + (A(np.cos(an[i % n]) + np.cos(an[(i + 1) % n]), np.sin(an[i % n]) + np.sin(an[(i + 1) % n]), 0) / 2) * r * 0.90]) for i in range(n + 1)]; g.posa(g.nom('ce_'), tubm(corba(K, pas=4), 0.4, 6), '#ffc4d0', w=0.3, emet=0.75, ombra=0)
-    g.glow(c + A(0, 0, 6), 46, FI3, 0.28)
-    # prestatges amb cabdells
-    def cab(p, r, col, s): Rt.cabdell(g, g.nom('cb_'), p, r, np.eye(3), s, col)
-    COL = ((FI, FI2), ('#5a78b8', '#2c3c70'), ('#d8a84a', '#8a5a28'), ('#7a5ab0', '#3e2a66'), ('#5a9a8a', '#2a5450')); fu = lambda m, s, e: g.posa(g.nom('b_'), cares(rugos(m, 0.2, 5, s), 6, 0.4, s, bloc=True), '#6b4638', w=0.9, res=0.65, pell=taques('#75503f', '#3e2723', 6, 0.18, s, 0.15, e))
-    for q in (-1, 1):
-        for y in (30, 62): fu(caixa((70 * q, y, ZP + 12), (20, 1.7, 11), 0.5), y, (3, 1, 1)); [cab(A(70 * q - 11 + 11.5 * i, y + 7.6, ZP + 14), 6.6 - 0.5 * (i % 2), COL[(i + y + q) % 5], i + y) for i in range(3)]
-    # els que pengen del sostre, embolicats
-    for x, y, h, r, s in ((-52, 104, 15, 7.4, 3), (50, 98, 18, 8.4, 4), (66, 118, 10, 5.4, 5), (-70, 122, 9, 5.0, 6)): p = A(x, y, -44); g.posa(g.nom('fi_'), con(p + A(0, h, 0), A(x, 180, -46), 0.5, 0.5), FI3, w=0.4, emet=0.4, res=0.5); g.posa(g.nom('ca_'), rugos(ovoide(p, (r, h, r)), 0.4, 4, s), '#d8c4cc', w=1.0, res=0.6, pell=lambda V, N, p=p, s=s: hexa('#e8d6dc') + (hexa('#7e5a70') - hexa('#e8d6dc')) * (0.55 + 0.45 * np.sin((V[:, 1] - p[1]) * 1.5 + 1.4 * np.sin((V[:, 0] - p[0]) * 0.45 + s)))[:, None] * 0.75); g.glow(p + A(0, 0, r), r * 2.4, FI3, 0.16)
-    # el teler, amb la peça a mig fer
-    for x in (34, 84): fu(caixa((x, 26, -30), (2.4, 30, 3.0), 0.5), int(x), (1, 3, 1))
-    for y in (6, 54): fu(con((31, y, -30), (87, y, -30), 2.4, 2.4), y, (3, 1, 1))
-    for i in range(17): x = 38 + 42 * i / 16; g.posa(g.nom('or_'), con((x, 7, -28), (x, 53, -28), 0.4, 0.4), '#f0dcd8', w=0.35, res=0.5, emet=0.2)
-    g.posa('pec', placa([(-21.6, -10), (21.6, -10), (21.6, 9.4), (4, 11.6), (-8, 9.0), (-21.6, 12)], 0.8, (59, 18, -26.6), r=0.2), FI, w=0.8, res=0.6, emet=0.2, pell=lambda V, N: hexa(FI) + (hexa(FI2) - hexa(FI)) * (0.5 + 0.5 * np.sign(np.sin(V[:, 0] * 0.9) * np.sin(V[:, 1] * 0.9)))[:, None] * 0.8)
-    for x, z, r, k in ((-46, 14, 10, 0), (-64, -8, 12, 2), (-34, 24, 6.4, 3), (46, 24, 8, 1)): cab(A(x, r - 1, z), r, COL[k], int(r * 7))
-    P = corba([(-40, 1, 24), (-22, 0.6, 32), (0, 0.6, 26), (24, 0.6, 34), (40, 2, 26)], pas=9); g.posa('filt', tubm(P, 0.8, 7), FI3, w=0.5, emet=0.4)
-    ciris(g, ((-82, -1, 12, 14, 3.0), (-74, -1, 20, 9, 3.2), (80, -1, 16, 12, 3.0)), CALID, '#ffb45a'); g.fanal(A(-60, 20, 26), '#ffb06a', 0.8, 40); g.fanal(A(56, 40, 6), '#ff9ab0', 0.6, 44)
-    return g
-
-
-def bus():
-    """El fons: un vaixell que ja no va enlloc, i tot el que hi ha anat a viure."""
-    g = escena('panta', 53); R = g.rg; g.posa('cel', caixa((0, 90, -210), (170, 150, 2), 0.5), '#1d5a68', w=0, pla=1, emet=0.6, ombra=0, res=3.2, pell=lambda V, N: (lambda t, n: hexa('#0f3448') + (hexa('#4fb0b0') - hexa('#0f3448')) * t[:, None] ** 1.4 * 0.9 + 0.05 * n[:, None])(st(20, 170, V[:, 1] + 0.12 * V[:, 0]), soroll3(V * (0.02, 0.05, 0.01), 5)))
-    g.glow(A(10, 168, -200), 90, '#a8fff0', 0.36)
-    # el vaixell, clavat de proa
-    T = rot((0, 0, 1), 15) @ rot((0, 1, 0), -8); o = A(40, 26, -118); h = lambda x, y, z=0.0: o + T @ A(x, y, z); a, b = '#5c5248', '#2c2a30'; mo = lambda s: (lambda V, N: (lambda C: C + (hexa('#4f7a56') - C) * (st(0.1, 0.4, soroll3(V * 0.09, s)) * 0.7)[:, None])(taques(a, b, 8, 0.2, s, 0.18, (2.4, 0.8, 1))(V, N)))
-    for j in range(8): y = -24 + 8.0 * j; w = 40 + 3.0 * j; z = -4 + 1.0 * j; [g.posa(g.nom('ta_'), cares(rugos(caixa(h(-w + (2 * w / 3) * (i + 0.5) + 3 * (j % 2), y, z), (w / 3 - 0.8, 3.7, 4), 0.6, T), 0.4, 5, i + 3 * j), 8, 0.7, i + 3 * j, bloc=True), a, w=0.85, res=0.95, pell=mo(i + 3 * j)) for i in range(3) if (i, j) not in ((1, 3), (1, 4), (0, 6))]
-    g.posa('for', caixa(h(0, 8, -10), (26, 22, 3), 0.5, T), '#0b1620', w=0, res=3)
-    for x, L in ((-12, 78), (26, 60)): g.posa(g.nom('pa_'), con(h(x, 36, -8), h(x - 2, 36 + L, -10), 3.0, 1.8), a, w=0.95, res=0.8, pell=mo(int(L))); g.posa(g.nom('ve_'), con(h(x - 22, 36 + L * 0.66, -7), h(x + 20, 36 + L * 0.70, -7), 1.6, 1.4), a, w=0.8, res=0.7, pell=mo(3))
-    for x0, x1, y1 in ((-46, -14, 100), (4, -14, 104)): g.posa(g.nom('ob_'), con(h(x0, 36, -4), h(x1, y1, -8), 0.5, 0.5), '#3f3a40', w=0.4, res=0.5)
-    # la vela esparracada
-    P = [(-20, 0), (18, 0), (15, -14), (18, -26), (8, -22), (2, -34), (-6, -24), (-13, -30), (-17, -14)]; g.posa('vel', placa([(x, y) for x, y in P][::-1], 0.7, h(-13, 86, -4), T, r=0.2), '#7a8a84', w=0.85, res=0.9, pell=taques('#8a9a92', '#46585a', 9, 0.24, 4, 0.2))
-    terra_nua(g, '#7a7a64', '#46504e', 11, '#5f7a6a')
-    # coralls, algues i roques
-    def corall(p, k, col, s):
-        Rg_ = np.random.default_rng(s)
-        def br(q, d, L, r, n): e = q + d * L; g.posa(g.nom('co_'), con(q, e, r, r * 0.8), col[0], w=0.7, res=0.45, pell=taques(col[0], col[1], 3, 0.24, s + n)); (g.posa(g.nom('cp_'), esfera(e, r * 1.0), col[2], w=0.6, res=0.4, emet=0.35) if n == 0 else [br(e, (lambda v: v / np.linalg.norm(v))(d + A(m * 0.62 + Rg_.uniform(-0.15, 0.15), 0.18, Rg_.uniform(-0.2, 0.3))), L * 0.78, r * 0.74, n - 1) for m in (-1, 1)])
-        br(p, A(0, 1, 0), 12 * k, 2.6 * k, 3)
-    corall(A(-56, -2, -18), 1.25, ('#f0705a', '#8a2c3a', '#ffc4a8'), 3); corall(A(66, -2, 4), 1.05, ('#e8a04a', '#8a4c2c', '#ffe6b0'), 5); corall(A(-78, -2, 10), 0.8, ('#b06ad0', '#5a2f7a', '#f0ccff'), 7); corall(A(-22, -2, -72), 0.7, ('#5fc0a8', '#2a6a64', '#d0fff0'), 9)
-    for i in range(12): q = -1 if i % 2 else 1; x = q * R.uniform(40, 88); z = R.uniform(-90, 0); L = R.uniform(44, 92); P = corba([(x + 6 * np.sin(j * 1.3 + i), -3 + L * j / 5, z) for j in range(6)], pas=5); g.posa(g.nom('al_'), cinta(P, 2.7 * np.sin(np.linspace(0.5, np.pi - 0.06, len(P))) + 0.1, np.array([A(0.3 * np.sin(j * 0.4), 0, 1) for j in range(len(P))]), 0.3), ('#4f8a4e', '#3a6e56')[i % 2], w=0.7, res=0.5, rev='#2a4c3c', pell=taques(('#5f9a54', '#3f7a5e')[i % 2], '#234a3e', 6, 0.2, i))
-    for x, z, r, s in ((-44, 12, 8, 1), (-66, 22, 10, 2), (48, 20, 9, 3), (78, -14, 12, 4), (-86, -30, 14, 5)): pedra(g, x, 1, z, r, s, '#5a6a72', '#33424c')
-    # els peixos i les bombolles
-    for i, (x, y, z, k, d) in enumerate(((-50, 78, -70, 1.3, 1), (-64, 92, -80, 1.0, 1), (-36, 98, -90, 0.9, 1), (62, 118, -70, 1.1, -1))): p = A(x, y, z); c_ = ('#ffb84a', '#c0602c'); g.posa(g.nom('px_'), U(ovoide(p, (6.4 * k, 3.6 * k, 2 * k)), con(p - A(5 * k * d, 0, 0), p - A(9.6 * k * d, 0, 0), 0.8 * k, 3.2 * k), k=0.8), c_[0], w=0.8, res=0.5, emet=0.3, pell=taques(c_[0], c_[1], 2.6, 0.3, i, 0.2, (2.2, 0.5, 1))); g.posa(g.nom('pu_'), esfera(p + A(3.4 * k * d, 0.8 * k, 1.8 * k), 0.8 * k), '#1a1420', w=0, res=0.25)
-    for i in range(22): p = A(R.choice((-1, 1)) * R.uniform(26, 80), R.uniform(16, 140), R.uniform(-60, 10)); r = R.uniform(0.9, 2.8); g.posa(g.nom('bo_'), esfera(p, r), '#7fdcd8', w=0.6, emet=0.55, ombra=0, res=0.35, pell=lambda V, N: hexa('#3f9aa4') + (hexa('#d8fff8') - hexa('#3f9aa4')) * st(0.55, 0.05, np.abs(N[:, 2]))[:, None]); g.glow(p, r * 2.2, '#8ff0e4', 0.24)
-    g.fanal(A(-30, 70, 40), '#8ff0e4', 0.7, 70); g.fanal(A(50, 26, 30), '#6ff0e0', 0.5, 40); return g
 
 
 def ocellaire():
@@ -192,6 +141,6 @@ def astrologa():
     return g
 
 
-HEROIS = dict(escura=escura, moliner=moliner, pastor=pastor, teixidora=teixidora, bus=bus, ocellaire=ocellaire, astrologa=astrologa)
+HEROIS = dict(escura=escura, moliner=moliner, pastor=pastor, ocellaire=ocellaire, astrologa=astrologa)
 def fes(v): return HEROIS[v]()
-NOMS = {'retrat_escura': 'escura', 'retrat_moliner': 'moliner', 'retrat_pastor': 'pastor', 'retrat_teixidora': 'teixidora', 'retrat_bus': 'bus', 'retrat_ocellaire': 'ocellaire', 'retrat_astrologa': 'astrologa'}
+NOMS = {'retrat_escura': 'escura', 'retrat_moliner': 'moliner', 'retrat_pastor': 'pastor', 'retrat_ocellaire': 'ocellaire', 'retrat_astrologa': 'astrologa'}

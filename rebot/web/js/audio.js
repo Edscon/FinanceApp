@@ -664,12 +664,21 @@ export function createEngine(ctx) {
       noise(t, { type: 'lowpass', f: 700, f1: 160, dur: 0.26, vol: 0.32, a: 0.004 });
       tone(t + 0.05, { type: 'triangle', f: 1180, f1: 1170, dur: 0.24, vol: 0.05, send: 0.5 });
     },
-    gall: (t) => {
-      // Qui-qui-ri-QUIC: tres de curtes i una de llarga que puja i cau
-      for (const [d, f, f1, L, v] of [[0, 560, 640, 0.1, 0.05], [0.13, 640, 720, 0.1, 0.055], [0.26, 700, 980, 0.14, 0.065], [0.42, 1040, 620, 0.42, 0.075]]) {
-        tone(t + d, { type: 'sawtooth', f, f1, dur: L, vol: v, a: 0.012, send: 0.35 });
-        noise(t + d, { type: 'bandpass', f: f * 2.4, f1: f1 * 2.4, q: 6, dur: L, vol: 0.09, a: 0.012, send: 0.3 });
-      }
+    decret: (t) => {
+      // L'espasa que es clava: ferro i terra
+      noise(t, { type: 'lowpass', f: 900, f1: 140, dur: 0.3, vol: 0.34, a: 0.003 });
+      tone(t, { type: 'triangle', f: 196, f1: 98, dur: 0.34, vol: 0.16, a: 0.003, send: 0.3 });
+      tone(t + 0.02, { type: 'triangle', f: 1240, f1: 1210, dur: 0.4, vol: 0.05, a: 0.002, send: 0.6 });
+    },
+    puntes: (t) => {
+      noise(t, { type: 'bandpass', f: 900, f1: 2600, q: 1.8, dur: 0.12, vol: 0.24, a: 0.004 });
+      [0, 0.03, 0.055].forEach((d, i) => tone(t + d, { type: 'triangle', f: 420 + 130 * i, f1: 300 + 90 * i, dur: 0.05, vol: 0.09, a: 0.001 }));
+    },
+    doll: (t) => {
+      // L'aigua que surt de cop i cau a terra
+      noise(t, { type: 'lowpass', f: 2600, f1: 320, dur: 0.55, vol: 0.34, a: 0.02, send: 0.25 });
+      noise(t + 0.16, { type: 'bandpass', f: 3400, f1: 1500, q: 0.9, dur: 0.42, vol: 0.12, a: 0.05, send: 0.3 });
+      tone(t, { type: 'sine', f: 150, f1: 70, dur: 0.24, vol: 0.2, a: 0.004 });
     },
     cruix: (t) => {
       noise(t, { type: 'bandpass', f: 4200, f1: 2600, q: 4, dur: 0.08, vol: 0.12, a: 0.002 });

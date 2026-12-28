@@ -4,8 +4,8 @@ import { newSave, normalize, settleFeats } from './meta.js';
 const KEY = 'rebot.desat.v1';
 
 // Un heroi pot marxar i deixar el lloc a un altre: el que se n'havia guanyat (nivell, fragments, mestria, marques) passa al nou.
-// 0.068: la Guilla se'n va i hi ha l'Arlequí. 0.079: el Pescallunes se'n va i hi ha la Víbria.
-const RELLEU = { guilla: 'arlequi', pescallunes: 'vibria' };
+// 0.068: la Guilla se'n va i hi ha l'Arlequí. 0.079: el Pescallunes se'n va i hi ha la Víbria. 0.080: el Gall del penell és ara el Rei d'ossos, i el Núvol, la Gàrgola.
+const RELLEU = { guilla: 'arlequi', pescallunes: 'vibria', penell: 'rei', nuvol: 'gargola' };
 export const relleu = (text) => String(text).replace(/"([a-z]+)(_[a-z]+)?"/g, (tot, id, cua) => (Object.hasOwn(RELLEU, id) ? `"${RELLEU[id]}${cua || ''}"` : tot));
 
 export function load() {

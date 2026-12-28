@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.079",
+ "versio": "0.080",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4178,36 +4178,72 @@
   {
    "nom": "Herois de fantasia fosca: els rars",
    "versio": "0.080",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Set rars: un es queda, quatre es tornen a crear i dos són nous.",
    "fet": [
-    "El Rei d’ossos, nou, en lloc del Gall del penell: un esquelet amb corona i una espasa molt gran.",
-    "La Gàrgola, nova, en lloc del Núvol: pedra viva amb banyes i ales, i l’aigua encesa a dins.",
-    "L’Ocellaire, l’Arna, el Cérvol i l’Homuncle, de nou.",
-    "Cada un té les cinc postures, la forma de bola, el lloc del retrat i la icona del seu efecte. L’Escuder es queda com està.",
-    "Les regles dels dos nous: el Rei fa sortir puntes d’os de terra; la Gàrgola es torna de pedra quan l’encerclen i, en despertar, escup l’aigua."
-   ],
-   "falta": [
-    "Veure’ls dins del joc i ajustar el que calgui.",
-    "Equilibri dels rars.",
-    "Proves completes i lliurament."
+    "El Rei d’ossos, un esquelet amb corona, en lloc del Gall del penell. Clava l’espasa i de terra surten tres anells de puntes d’os; els que hi moren li paguen una moneda.",
+    "La Gàrgola, en lloc del Núvol. Quan s’atura encerclada es torna de pedra i no li poden fer mal; en despertar, escup l’aigua i els aparta.",
+    "Qui tenia el Gall del penell o el Núvol té ara el nou, amb el mateix nivell.",
+    "L’Ocellaire, l’Arna, el Cérvol i l’Homuncle, redibuixats de nou. L’Escuder es queda com estava.",
+    "De cada un: cinc postures, la forma de bola, el retrat amb el seu lloc pintat, la cara i la icona del seu efecte.",
+    "Mesurat a Difícil amb millores a mitges: els set rars guanyen entre el 28 i el 37 % de les partides, per sota dels llegendaris.",
+    "Proves passades: 449 proves de regles, tots els recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
    "captures": [
     {
      "fitxer": "shots/552-rars-nous.jpg",
      "peu": "El Rei d’ossos, la Gàrgola, l’Ocellaire, l’Arna, el Cérvol i l’Homuncle."
+    },
+    {
+     "fitxer": "shots/553-rei-inici.jpg",
+     "peu": "El Rei d’ossos a la pàgina principal."
+    },
+    {
+     "fitxer": "shots/554-rars-graella.jpg",
+     "peu": "Els rars a la pantalla d’herois."
+    },
+    {
+     "fitxer": "shots/555-rei-fitxa.jpg",
+     "peu": "La fitxa del Rei d’ossos."
+    },
+    {
+     "fitxer": "shots/556-rei-puntes.jpg",
+     "peu": "Les puntes d’os, en una partida."
+    },
+    {
+     "fitxer": "shots/557-gargola-fitxa.jpg",
+     "peu": "La fitxa de la Gàrgola."
+    },
+    {
+     "fitxer": "shots/558-gargola-pedra.jpg",
+     "peu": "La Gàrgola, de pedra."
+    },
+    {
+     "fitxer": "shots/559-gargola-aigua.jpg",
+     "peu": "I quan es desperta."
     }
    ]
   },
   {
    "nom": "Herois de fantasia fosca: els poc comuns",
    "versio": "0.081",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Nou poc comuns: tres es queden, dos es tornen a crear i quatre són nous.",
-   "inclou": [
-    "Es queden el Carter, el Cremallot i l’Abellaire.",
-    "Es tornen a crear el Timbaler i el Titellaire.",
-    "Quatre de nous en lloc de la Teixidora, el Bus, la Cuinera i el Barrinaire: el nigromant, el botxí, la bruixa i el metge de la pesta."
+   "fet": [
+    "Quatre herois nous dibuixats: el Nigromant, una cobra amb el bastó de la calavera; el Botxí, un senglar amb la destral; la Bruixa, un gripau; i el Metge de la pesta, una rata amb la màscara de bec.",
+    "El Timbaler, un ós, i el Titellaire, una aranya, fets de nou. El Carter, el Cremallot i l’Abellaire es queden com estan.",
+    "Les regles dels quatre nous. El Nigromant obre una fossa i en surten mans d’os; el Botxí fa caure la destral damunt del més fort; la Bruixa torna gripaus els enemics; la pesta del Metge salta d’un enemic a l’altre."
+   ],
+   "falta": [
+    "Veure’ls dins del joc i ajustar el que calgui.",
+    "Equilibri dels poc comuns.",
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/560-poc-comuns-nous.jpg",
+     "peu": "El Nigromant, el Botxí, la Bruixa, el Metge de la pesta, el Titellaire i el Timbaler."
+    }
    ]
   },
   {

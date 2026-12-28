@@ -534,46 +534,33 @@ export function trets(U) {
         s.events.push({ t: 'presal', x: e.x, y: e.y });
       },
     },
-    // Un núvol petit que se'n va damunt de la colla més grossa: plou i refreda, i de tant en tant trona
-    nuvol: {
+    // Quieta amb enemics a prop, es torna de pedra; quan torna a caminar, o quan ja no hi cap més aigua, l'escup tot al voltant
+    gargola: {
       pas(s, dt) {
         const T = s.tret;
         const h = s.hero;
         const x = q(s);
-        const n = T.L[0] || (T.L[0] = { x: h.x, y: h.y, d: 1, to: 0, t: 0, p: 0, plou: false });
-        if (hyp(n.x - h.x, n.y - h.y) > 260) [n.x, n.y, n.to] = [h.x, h.y, 0];
-        n.t -= dt;
-        let e = viu(s, n.to);
-        if (n.t <= 0 || !e) {
-          n.t = 0.7;
-          e = null;
-          let top = 0;
-          const L = s.foes.filter((f) => bo(f) && hyp(f.x - h.x, f.y - h.y) < x.far);
-          for (const f of L) {
-            let v = 0;
-            for (const g of L) if (Math.abs(g.x - f.x) < x.r && Math.abs(g.y - f.y) < x.r) v += g.boss ? 12 : FOES[g.type].elit ? 5 : 1;
-            if (f.id === n.to) v += 1.5; // no canvia d'idea per no res
-            if (v > top) [top, e] = [v, f];
-          }
-          n.to = e ? e.id : 0;
+        for (const o of T.L) o.t += dt;
+        T.L = T.L.filter((o) => o.t < x.raig);
+        if (!T.pedra) {
+          T.t = Math.min(x.cd, T.t + dt * s.st.cad);
+          T.n = h.walk ? 0 : T.n + dt;
+          if (T.t < x.cd || T.n < x.para || !U.closest(s, h.x, h.y, x.prop * s.st.area)) return;
+          T.pedra = { t: 0 };
+          s.events.push({ t: 'pedra', x: h.x, y: h.y });
         }
-        va(n, e ? e.x : h.x, e ? e.y : h.y - 6, (e ? x.v : 60) * dt);
-        T.t = Math.min(x.cd, T.t + dt * s.st.cad);
-        if ((n.p += dt * s.st.cad) < x.cada) return;
-        n.p = 0;
-        const r = x.r * s.st.area;
-        let mulla = 0;
-        near(s, n.x, n.y, r, (f) => {
-          mulla++;
-          hurt(s, f, tq(s, 'dps') * x.cada * creix(s), { by: 'tret', mena: 'glac', suau: true, slow: 0.6 });
-        });
-        n.plou = mulla > 0;
-        if (!mulla || T.t < x.cd) return;
+        T.pedra.t += dt;
+        h.inv = Math.max(h.inv, x.guarda);
+        if (!h.walk && T.pedra.t < x.dura) return;
+        const ple = Math.min(1, x.minim + ((1 - x.minim) * T.pedra.t) / x.dura);
+        T.pedra = null;
         T.t = 0;
-        blast(s, n.x, n.y, x.r * 0.85, tq(s, 'dmg') * creix(s), { by: 'tret', k: 'tronada', mena: 'llamp', push: 40, stun: x.stun });
-        s.events.push({ t: 'tronada', x: n.x, y: n.y, r: r * 0.85 });
+        T.n = 0;
+        blast(s, h.x, h.y, x.r, tq(s, 'dmg') * creix(s) * ple, { by: 'tret', k: 'doll', mena: 'glac', push: x.push, slow: x.slow });
+        T.L.push({ x: h.x, y: h.y, t: 0, r: x.r * s.st.area, ple });
+        s.events.push({ t: 'doll', x: h.x, y: h.y, r: x.r * s.st.area, ple });
       },
-      apunt: (s) => s.tret.t / q(s).cd,
+      apunt: (s) => (s.tret.pedra ? 1 : s.tret.t / q(s).cd),
     },
     // Els planetes volten l'heroi, cadascun al seu pas; quan s'alineen, plouen estels
     astrologa: {
@@ -735,27 +722,36 @@ export function trets(U) {
       },
       apunt: (s) => (s.tret.L.some((v) => !v.m) ? 1 : s.tret.t / q(s).cd),
     },
-    // Quan canta, els de prop fugen. El cap final i els forts no s'espanten, però també els agafa desprevinguts
-    penell: {
+    // Clava l'espasa, i les puntes d'os surten en tres anells, de dins cap enfora. Cada enemic en rep una sola vegada
+    rei: {
+      mata(s, e) {
+        if (e.clavat > s.t) U.or(s, q(s).or * (FOES[e.type].elit ? 4 : 1));
+      },
       pas(s, dt) {
         const T = s.tret;
         const h = s.hero;
         const x = q(s);
-        T.t += dt * s.st.cad;
-        const r = x.r * s.st.area;
-        if (T.t < x.cd || !U.closest(s, h.x, h.y, r * 0.8)) return;
+        T.t = Math.min(x.cd, T.t + dt * s.st.cad);
+        for (const o of T.L) {
+          o.t += dt;
+          while (o.k < x.anells && o.t >= x.baixa + o.k * x.cada) {
+            const R = (x.r + o.k * x.salt) * s.st.area;
+            near(s, o.x, o.y, R + x.ample, (e, dx, dy) => {
+              if (hyp(dx, dy) < R - x.ample - e.r || o.hit.includes(e.id) || !bo(e)) return;
+              o.hit.push(e.id);
+              e.clavat = s.t + x.clava;
+              hurt(s, e, tq(s, 'dmg') * creix(s), { by: 'tret', stun: x.clava });
+            });
+            s.events.push({ t: 'puntes', x: o.x, y: o.y, r: R, k: o.k });
+            o.k++;
+          }
+        }
+        T.L = T.L.filter((o) => o.t < x.baixa + (x.anells - 1) * x.cada + x.clava + x.torna);
+        if (T.t < x.cd || !U.closest(s, h.x, h.y, (x.r + (x.anells - 1) * x.salt) * s.st.area)) return;
         T.t = 0;
-        let n = 0;
-        near(s, h.x, h.y, r, (e, dx, dy) => {
-          const d = hyp(dx, dy) || 1;
-          n++;
-          e.por = s.t + x.por;
-          if (!FOES[e.type].elit && !e.boss && (e.st === 'avis' || e.st === 'canta')) e.st = null;
-          hurt(s, e, tq(s, 'dmg') * creix(s), { by: 'tret', kx: (dx / d) * x.push, ky: (dy / d) * x.push });
-        });
-        s.events.push({ t: 'gall', x: h.x, y: h.y, r, n });
+        T.L.push({ x: h.x, y: h.y, k: 0, t: 0, m: s.st.area, hit: [] });
+        s.events.push({ t: 'decret', x: h.x, y: h.y });
       },
-      mes: (s, e) => (e.por > s.t ? 1 + tq(s, 'mes') : 1),
       apunt: (s) => s.tret.t / q(s).cd,
     },
     // El fred que fa: els de prop es glacen, i el primer cop els trenca. Els trossos en trenquen d'altres

@@ -22,21 +22,11 @@ def pastor(g, T):
     for i in range(22): a = 2 * np.pi * i / 11 + 0.28 * (i // 11); e = (-0.5, 0.35)[i // 11]; d = A(np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)); BO.append((C + d * 6.4, np.full(3, 2.6)))
     R.velló(g, 'bola', BO, 4, 0.25, ((-5.4, 5.4, 1.4, 0.6), (5.6, 5.0, 1.5, 2.2), (-6.4, 11.6, 1.3, 1.0))); R.cap_pastor(g, C + T @ A(-0.4, 3.0, 4.2), T, '', 1.02); R.xai(g, C + T @ A(6.4, -4.0, 6.6), T @ rot((0, 0, 1), 8), 0.86)
 
-def teixidora(g, T):
-    """El cabdell és ella: el fil li va embolicant la cara, i les potes surten per on poden."""
-    R = H('teixidora'); R.cabdell(g, 'bola', C, 8.8, T, 5); R.cap_teixidora(g, C + T @ A(0.3, 1.6, 4.6), T @ rot((1, 0, 0), 3), '', 1.0)
-    q = lambda *v: C + T @ A(*v)
-    for i, P in enumerate((((-6.4, 2.6, -1), (-13.0, 9.0, -1), (-17.4, 4.0, 0), (-18.6, -4.4, 1)), ((-7.0, -1.6, 0), (-12.8, 1.4, 1), (-15.0, -4.0, 2), (-13.6, -9.0, 3)), ((6.4, 2.6, -1), (13.0, 8.4, -1), (17.4, 3.2, 0), (18.2, -5.0, 1)), ((7.0, -1.6, 0), (12.6, 1.0, 1), (14.8, -4.4, 2), (13.2, -9.0, 3)))): R.pota(g, 'po%d' % i, [q(*v) for v in P], 1.05)
-
-def bus(g, T):
-    """El casc sol, que ja és una bola: el rap no s'ha mogut de la finestra."""
-    R = H('bus'); R.casc(g, C + A(0, 0.4, 0), T, '', 1.26)
-
 def astrologa(g, T):
     """L'eclipsi sol: la lluna negra que rodola amb el foc del sol al darrere."""
     R = H('astrologa'); R.cap_eclipsi(g, C, T, '', 1.36, 0.9, 4.0)
 
-def fes(v): alt = dict(escura=46, moliner=48, pastor=40, teixidora=46, bus=42, astrologa=46).get(v, 42); g = Figura(gir=-25, cap=0, U=62 if v in ('moliner', 'astrologa') else 54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
-NOMS = {'escura_bola': 'escura', 'moliner_bola': 'moliner', 'pastor_bola': 'pastor', 'teixidora_bola': 'teixidora', 'bus_bola': 'bus', 'astrologa_bola': 'astrologa'}
+def fes(v): alt = dict(escura=46, moliner=48, pastor=40, astrologa=46).get(v, 42); g = Figura(gir=-25, cap=0, U=62 if v in ('moliner', 'astrologa') else 54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
+NOMS = {'escura_bola': 'escura', 'moliner_bola': 'moliner', 'pastor_bola': 'pastor', 'astrologa_bola': 'astrologa'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

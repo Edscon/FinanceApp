@@ -145,7 +145,8 @@ export function ordena(E, L) {
   else if (s.hero.type === 'ocellaire' && T.L[0] && T.L[0].posat) {
     const e = es(s, T.L[0].to);
     if (e) L.push([TERRA, 20, () => marcat(E, e)]);
-  } else if (s.hero.type === 'nuvol' && T.L[0]) L.push([TERRA, 20, () => mullat(E, T.L[0])]);
+  } else if (s.hero.type === 'rei') for (const o of T.L) pues(E, o, L);
+  else if (s.hero.type === 'gargola') for (const o of T.L) raig(E, o, L);
   else if (s.hero.type === 'astrologa') {
     L.push([TERRA, 20, () => orbites(E)]);
     T.L.forEach((p, i) => p.x === undefined || L.push([p.y, 20, () => astre(E, p, i)]));
@@ -405,27 +406,59 @@ function marcat(E, e) {
   for (let i = 0; i < 3; i++) PZ.arc(ctx, e.x, e.y, r, r * 0.52, t + (i * TAU) / 3, t + (i * TAU) / 3 + 1.35, 2.2, undefined, '#ff9a38', 0.9, i, { clar: '#fff0c8' });
 }
 
-// El toll que deixa la pluja, i els cercles on pica
-function mullat(E, n) {
-  const { ctx } = E.v;
-  const r = TRETS.nuvol.q.r * E.s.st.area;
-  const c = E.pluja || (E.pluja = { k: 0 });
-  c.k += ((n.plou ? 1 : 0) - c.k) * 0.08;
-  ombra(ctx, n.x, n.y, 15, 0.3);
-  if (c.k < 0.03) return;
-  ctx.fillStyle = `rgba(70,130,170,${0.24 * c.k})`;
-  ctx.beginPath();
-  ctx.ellipse(n.x, n.y, r, r * 0.76, 0, 0, TAU);
-  ctx.fill();
-  ctx.lineWidth = 0.9;
-  for (let i = 0; i < 9; i++) {
-    const k = ACC.calm ? 0.5 : (E.time * 1.7 + i * 0.37) % 1;
-    const an = i * 2.399 + Math.floor(E.time * 1.7 + i * 0.37) * 1.3;
-    const q = r * 0.84 * Math.sqrt((i + 0.5) / 9);
-    ctx.strokeStyle = withAlpha('#d6f2ff', 0.7 * (1 - k) * c.k);
+// Els anells de puntes d'os del Rei: cada un surt de cop, aguanta i torna a terra
+function pues(E, o, L) {
+  const x = TRETS.rei.q;
+  L.push([TERRA, 20, () => {
+    // la terra que s'obre, encara encesa
+    const { ctx } = E.v;
+    const a = clamp((x.baixa + 2 * x.cada + x.clava + x.torna - o.t) * 3, 0, 1) * clamp(o.t * 8, 0, 1);
+    const r = (x.r + Math.min(2, o.k) * x.salt + x.ample) * o.m * clamp(0.3 + o.t * 3, 0, 1);
+    const g = ctx.createRadialGradient(o.x, o.y, r * 0.1, o.x, o.y, r);
+    g.addColorStop(0, `rgba(255,63,124,${0.42 * a})`);
+    g.addColorStop(1, 'rgba(120,16,58,0)');
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.ellipse(n.x + Math.cos(an) * q, n.y + Math.sin(an) * q * 0.74, 1 + 4.6 * k, 0.5 + 2.2 * k, 0, 0, TAU);
-    ctx.stroke();
+    ctx.ellipse(o.x, o.y, r, r * 0.86, 0, 0, TAU);
+    ctx.fill();
+  }]);
+  for (let k = 0; k < o.k; k++) {
+    const r = (x.r + k * x.salt) * o.m;
+    const v = o.t - x.baixa - k * x.cada;
+    const m = v < x.clava ? surt(Math.min(1, v / 0.14)) : Math.max(0, 1 - (v - x.clava) / x.torna);
+    if (m <= 0.02) continue;
+    const n = 7 + 5 * k;
+    for (let i = 0; i < n; i++) {
+      const an = ((i + 0.5 * (k % 2)) * TAU) / n + 0.3;
+      const c = Math.cos(an);
+      const px = o.x + c * r;
+      const py = o.y + Math.sin(an) * r * 0.86;
+      const e = HEROI * (0.66 + 0.1 * k + 0.09 * Math.sin(i * 2.7 + k));
+      L.push([py, 20, () => drawSprite(E.v.ctx, (i + k) % 3 ? 'rei_x1' : 'rei_x2', px, py, { res: E.res, scale: e, sy: m, sx: 0.7 + 0.3 * m, flip: c < 0, rot: 0.2 * c })]);
+    }
+  }
+}
+
+// L'aigua que escup la Gàrgola quan es desperta: una corona de llengües que s'eixampla i cau
+function raig(E, o, L) {
+  const x = TRETS.gargola.q;
+  const k = clamp(o.t / x.raig, 0, 1);
+  const q = 1 - (1 - k) ** 2;
+  L.push([TERRA, 20, () => {
+    const { ctx } = E.v;
+    ctx.fillStyle = `rgba(60,150,200,${0.34 * (1 - k)})`;
+    ctx.beginPath();
+    ctx.ellipse(o.x, o.y, o.r * q, o.r * q * 0.86, 0, 0, TAU);
+    ctx.fill();
+  }]);
+  const n = 12;
+  for (let i = 0; i < n; i++) {
+    const an = (i * TAU) / n + 0.26;
+    const c = Math.cos(an);
+    const px = o.x + c * o.r * 0.86 * q;
+    const py = o.y + Math.sin(an) * o.r * 0.86 * q * 0.86;
+    const m = (0.55 + 0.6 * o.ple) * (0.7 + 0.5 * q);
+    L.push([py, 20, () => drawSprite(E.v.ctx, 'gargola_x2', px, py, { res: E.res, scale: HEROI * m, sx: 0.55 + 0.45 * Math.abs(c), sy: k < 0.55 ? 1 : 1 - (k - 0.55) * 1.7, flip: c < 0, alpha: clamp((1 - k) * 3, 0, 1) })]);
   }
 }
 
@@ -582,18 +615,9 @@ export function damunt(E) {
   } else if (h.type === 'teixidora') lligats(E);
   else if (h.type === 'bus') for (const b of T.L) bombolla(E, b);
   else if (h.type === 'ocellaire' && T.L[0]) ocell(E, T.L[0]);
-  else if (h.type === 'nuvol' && T.L[0]) nuvol(E, T.L[0]);
   else if (h.type === 'astrologa') for (const f of T.focs) estel(E, f);
   else if (h.type === 'cuinera' && T.gust) tast(E, T.gust);
-  else if (h.type === 'penell') {
-    // Una ploma de ferro damunt de cada esporuguit
-    for (const e of s.foes) {
-      if (e.dead || !(e.por > s.t)) continue;
-      const k = clamp((e.por - s.t) * 3, 0, 1);
-      const q = ACC.calm ? 0 : Math.sin(time * 5 + e.id * 1.7);
-      centrat(E, 'penell_x1', e.x + q * 2, e.y - alt(e) - 7 - Math.abs(q), { scale: HEROI * (e.boss || FOES[e.type].elit ? 1.2 : 0.8), rot: 0.5 * q, alpha: k });
-    }
-  } else if (h.type === 'dalla') {
+  else if (h.type === 'dalla') {
     // Les que té recollides, voltant-li el cap; i les que hi van
     const n = Math.ceil((6 * T.n) / TRETS.dalla.q.max[T.rang]);
     for (let i = 0; i < n; i++) {
@@ -708,37 +732,6 @@ function ocell(E, b) {
   centrat(E, Math.floor(t * (e ? 4 : 10)) % 2 ? 'ocellaire_x2' : 'ocellaire_x1', x, y + pica * 2, { scale: HEROI, flip: b.d < 0, lean: 0, rot: (b.d < 0 ? -1 : 1) * (0.1 + 0.4 * pica) });
 }
 
-// El núvol i la pluja que en cau: gotes curtes, que no arriben mai a fer ratlla
-function nuvol(E, n) {
-  const { ctx } = E.v;
-  const { s } = E;
-  const t = ACC.calm ? 0 : E.time;
-  const e = es(s, n.to);
-  const c = E.nuv || (E.nuv = { h: 46 });
-  c.h += ((e && Math.hypot(e.x - n.x, e.y - n.y) < 30 ? Math.max(46, alt(e) + 22) : 46) - c.h) * 0.12;
-  const y = n.y - c.h + Math.sin(t * 2.1) * 1.4;
-  const k = E.pluja ? E.pluja.k : 0;
-  const r = TRETS.nuvol.q.r * s.st.area;
-  if (k > 0.05) {
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 1.15;
-    ctx.strokeStyle = withAlpha('#c8ecff', 0.8 * k);
-    ctx.beginPath();
-    for (let i = 0; i < 20; i++) {
-      const q = (t * 2.3 + i * 0.618) % 1;
-      const u = Math.sin(i * 2.399) * r * 0.86;
-      const v = Math.cos(i * 2.399) * r * 0.5;
-      const x = n.x + u * (0.42 + 0.58 * q);
-      const gy = y + 5 + (n.y + v - y - 5) * q * q;
-      ctx.moveTo(x, gy);
-      ctx.lineTo(x + u * 0.02, gy + 3.4);
-    }
-    ctx.stroke();
-  }
-  const ple = clamp(s.tret.t / TRETS.nuvol.q.cd, 0, 1); // com més a punt de tronar, més fosc i més inflat
-  centrat(E, 'nuvol_x1', n.x, y, { scale: HEROI * (0.92 + 0.12 * ple), flip: n.d < 0, sx: 1 + 0.03 * Math.sin(t * 3), sy: 1 - 0.03 * Math.sin(t * 3), tint: '#1a1c3a', tintA: 0.3 * ple });
-}
-
 // Un estel que cau: baixa de costat, gira i deixa una cua curta
 function estel(E, f) {
   const { ctx } = E.v;
@@ -821,7 +814,13 @@ export function llum(E, lamp) {
   else if (h.type === 'pastor' && T.L[0]) lamp(T.L[0].x, T.L[0].y - 8, 34, '#ffc860', 0.45);
   else if (h.type === 'bus') for (const b of T.L) lamp(b.x, b.y - 9, 26, '#8ff0e4', 0.4);
   else if (h.type === 'ocellaire' && T.L[0]) lamp(T.L[0].x, T.L[0].y - 20, 58 + noise1(time * 5, 2) * 4, '#ff9a38', 0.62);
-  else if (h.type === 'nuvol' && T.L[0]) lamp(T.L[0].x, T.L[0].y - 10, 48, '#9fd8ff', 0.34);
+  else if (h.type === 'rei') {
+    lamp(h.x, h.y - 20, 42, '#ff5a90', 0.24);
+    for (const o of T.L) lamp(o.x, o.y - 6, (TRETS.rei.q.r + Math.min(2, o.k) * TRETS.rei.q.salt + 26) * o.m, '#ff4a84', 0.5);
+  } else if (h.type === 'gargola') {
+    lamp(h.x, h.y - 18, 44 + (T.pedra ? 34 * Math.min(1, T.pedra.t / TRETS.gargola.q.dura) : 0), '#4fd0ff', T.pedra ? 0.34 + 0.3 * Math.min(1, T.pedra.t / TRETS.gargola.q.dura) : 0.26);
+    for (const o of T.L) lamp(o.x, o.y - 8, o.r * 1.15, '#4fd0ff', 0.55 * (1 - o.t / TRETS.gargola.q.raig));
+  }
   else if (h.type === 'astrologa') {
     T.L.forEach((p, i) => p.x === undefined || lamp(p.x, p.y - 5, 26, ASTRES[i], 0.5));
     for (const f of T.focs) lamp(f.x, f.y, 30, '#ffe9a8', 0.5);
@@ -955,11 +954,33 @@ export function senyal(E, ev, { anell, so }) {
       if (poc) FX.sparks(fx, ev.x, ev.y - 10, 10, '#ffe08a', 130);
       A.play('coin', undefined, 0.1);
       break;
-    case 'tronada':
-      // Un llamp curt i trencat, del núvol a terra
-      FX.bolt(fx, ev.x - 2, ev.y - 40, ev.x, ev.y - 2, '#bfe6ff', 0.2);
-      FX.shake(fx, 1.1);
-      so('quake', 0.2);
+    case 'decret':
+      FX.shake(fx, 0.8);
+      if (poc) FX.dust(fx, ev.x, ev.y, 8, '#8a6a74', 90);
+      so('decret', 0.3);
+      break;
+    case 'puntes':
+      if (poc) {
+        for (let i = 0; i < 6 + 3 * ev.k; i++) {
+          const an = (i * TAU) / (6 + 3 * ev.k) + ev.k;
+          FX.chips(fx, ev.x + Math.cos(an) * ev.r, ev.y + Math.sin(an) * ev.r * 0.86, 1, '#e4d8c0', 90);
+        }
+      }
+      FX.shake(fx, 0.6 + 0.3 * ev.k);
+      A.buzz(10 + 4 * ev.k);
+      so('puntes', 0.08);
+      break;
+    case 'pedra':
+      if (poc) FX.dust(fx, ev.x, ev.y, 9, '#8b90a0', 70);
+      anell(ev.x, ev.y - 3, 20, 9, '#c4ccd8', 0.26, 1.8, false);
+      so('roca', 0.2);
+      break;
+    case 'doll':
+      anell(ev.x, ev.y - 3, 12, ev.r, '#7fdcff', 0.42, 2.6, true);
+      if (poc) FX.sparks(fx, ev.x, ev.y - 12, 16, '#c8f0ff', 210);
+      FX.shake(fx, 0.8 + 0.9 * ev.ple);
+      A.buzz(20);
+      so('doll', 0.2);
       break;
     case 'alinea':
       anell(ev.x, ev.y - 5, 14, 66, '#ffd66a', 0.6, 2.8, true);
@@ -1002,14 +1023,6 @@ export function senyal(E, ev, { anell, so }) {
     case 'filo':
       if (poc) FX.chips(fx, ev.x, ev.y - 8, 12, '#ff5a78', 190);
       A.play('coin', undefined, 0.1);
-      break;
-    case 'gall':
-      // El cant se'n va enllà en tres ones, com es dibuixa un crit
-      for (const k of [1, 0.7, 0.42]) anell(ev.x, ev.y - 14, ev.r * 0.14 * k, ev.r * k, k === 1 ? '#ffd98a' : '#fff6dc', 0.5 * (0.6 + 0.4 * k), 1.4 + 1.4 * k, k === 1);
-      if (poc) FX.chips(fx, ev.x, ev.y - 16, 7, '#4fb8a8', 130);
-      FX.shake(fx, 0.9);
-      A.buzz(16);
-      so('gall', 0.5);
       break;
     case 'gebre':
       if (poc) FX.sparks(fx, ev.x, ev.y - 10, 4, '#dff6ff', 60);

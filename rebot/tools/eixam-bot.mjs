@@ -263,6 +263,15 @@ function tret(b, near, close, min) {
     b.still = 0.25;
     return quiet;
   }
+  if (h.type === 'gargola') {
+    // Feta pedra no li fan res: s'hi queda fins que n'arriben més o s'acaba. Amb l'aigua a punt i uns quants a prop, s'atura; val també de refugi
+    const q = TRETS.gargola.q;
+    if (T.pedra) return T.pedra.t < q.dura ? quiet : null;
+    if (T.t < q.cd || !h.walk || aProp(q.prop * s.st.area) < 1 || aProp(q.r * s.st.area) < 4) return null;
+    if (imminent(s, h.x, h.y) || min < 1) return null;
+    b.still = q.para + 0.1;
+    return quiet;
+  }
   if (h.type === 'escura') {
     // Amb el sutge a punt i una colla a tocar: s'atura un instant
     const q = TRETS.escura.q;

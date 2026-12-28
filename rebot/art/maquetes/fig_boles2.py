@@ -21,11 +21,6 @@ def carboner(g, T):
     for j in range(4): m = K[int((j + 0.7) / 4.4 * (len(K) - 1))]; t = np.cross(K[-1] - K[0], N_); t /= np.linalg.norm(t); g.posa('pt%d' % j, tubm(corba([m - t * 1.3, m + N_ * 0.5, m + t * 1.3], pas=5), 0.24, 7), R.CORD, w=0.55)
     g.glow(K[len(K) // 2] + N_, 6.0, R.LL, 0.55); g.fanal(K[len(K) // 2] + N_ * 3, R.LL, 0.6, 8)
 
-def timbaler(g, T):
-    """Abraçat al timbal, amb la barretina que voleia."""
-    R = H('timbaler'); q = lambda *v: C + T @ A(*v); g.posa('bola', ovoide(C, (8.1, 7.8, 7.6)), R.BLAU, w=1.2, res=0.13, pell=R.blau(4)); R.cap_timbaler(g, q(-0.4, 5.4, 2.4), T @ rot((1, 0, 0), 6), '', 1.12, 1.0); R.timbal(g, q(0.8, -3.0, 5.2), T @ rot((0, 0, 1), -10) @ rot((1, 0, 0), 62), 6.4, 6.0)
-    for s in (-1, 1): p = q(0.8 + 6.4 * s, -2.8, 7.2); g.posa('ma%d' % s, U(ovoide(p, (1.7, 1.9, 1.9)), con(p + A(-0.9 * s, 0.9, 1.1), p + A(-2.4 * s, 0.7, 1.7), 0.6, 0.5), con(p + A(-0.9 * s, -0.3, 1.2), p + A(-2.4 * s, -0.5, 1.7), 0.6, 0.5), k=0.3), R.BLAN, w=0.9, res=0.11, pell=drap(R.BLAN, R.BLAN2, 5))
-
 def abellaire(g, T):
     """El rusc sol, que ja és rodó, i les abelles que el persegueixen."""
     R = H('abellaire'); R.rusc(g, C + A(0, 0.6, 0), T, 8.5, 14.6, 1.14); [R.abella(g, 'ab%d' % i, C + A(x, y, 2), a, k, s) for i, (x, y, a, k, s) in enumerate(((-13.0, 6.4, 20, 0.95, 1), (-14.6, -1.4, -8, 0.8, 1), (11.8, 9.4, -16, 0.85, 1)))]
@@ -36,7 +31,7 @@ def arnau(g, T):
     for i, P in enumerate((((-6.8, 1.0), (-5.2, -1.4), (-5.8, -3.0), (-3.6, -5.2)), ((6.6, -0.6), (5.0, -2.6), (5.4, -4.6)))): K = np.array([toca(s, q(P[j][0] + (P[j + 1][0] - P[j][0]) * t, P[j][1] + (P[j + 1][1] - P[j][1]) * t, 0), T @ A(0, 0, -1))[0] for j in range(len(P) - 1) for t in np.linspace(0, 1, 7)[:-1]]); g.posa('es%d' % i, cinta(K, 0.5 * np.sin(np.linspace(0.15, np.pi - 0.15, len(K))) + 0.08, np.array([toca(s, K[len(K) // 2], T @ A(0, 0, -1))[1]] * len(K)), 0.25), '#ffb04a', w=0.7, emet=1, ombra=0); g.glow(K[len(K) // 2] + A(0, 0, 1), 4.6, R.LL, 0.5)
     cinta_vent(g, 'ca0', [C + T @ A(-6.5, 3.0, -2), C + A(-11.0, 4.4, -2.6), C + A(-14.0, 2.4, -3.2), C + A(-17.0, 4.0, -3.6)], 3.0, R.ROIG, R.ROIG2, 1); cinta_vent(g, 'ca1', [C + T @ A(-7.0, -0.6, -2), C + A(-11.0, -0.8, -2.4), C + A(-13.6, -2.8, -2.8), C + A(-15.6, -2.0, -3.0)], 2.4, R.ROIG, R.ROIG2, 2)
 
-def fes(v): alt = dict(boletaire=44, abellaire=36, arnau=46, timbaler=40, carboner=36, boter=38).get(v, 38); g = Figura(gir=-25, cap=0, U=48, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
-NOMS = {'boter_bola': 'boter', 'boletaire_bola': 'boletaire', 'carboner_bola': 'carboner', 'timbaler_bola': 'timbaler', 'abellaire_bola': 'abellaire', 'arnau_bola': 'arnau'}
+def fes(v): alt = dict(boletaire=44, abellaire=36, arnau=46, carboner=36, boter=38).get(v, 38); g = Figura(gir=-25, cap=0, U=48, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
+NOMS = {'boter_bola': 'boter', 'boletaire_bola': 'boletaire', 'carboner_bola': 'carboner', 'abellaire_bola': 'abellaire', 'arnau_bola': 'arnau'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

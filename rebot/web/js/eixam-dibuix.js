@@ -1176,11 +1176,12 @@ function heroi(E, damunt = 1) {
   const h = s.hero;
   const nom = h.type === 'escuder' && s.tret.sola > 0 ? 'escuder_sol' : HEROES[h.type].sprite; // sense l'armadura, el ratolí tot sol
   const esc = HEROI * VI.encongit(s) * UD.gegant(E); // entrant al portal, s'hi fa petit
-  const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t) || !!s.tret.ale; // amb la ulti en marxa, mentre sona la campaneta que porta, o bufant foc
+  const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t) || !!s.tret.ale || (h.type === 'gargola' && (!!s.tret.pedra || s.tret.L.length > 0)); // amb la ulti en marxa, mentre sona la campaneta que porta, bufant foc o feta pedra
   const ferit = h.inv > R.inv - 0.3 && !segur;
   const vol = s.tret.vol; // l'Arna, disparada
   const pas = time * 11;
-  const p = ferit ? postura(nom, '_f') : s.whip ? postura(nom, '_a') : h.walk && !vol ? passa(nom, pas) : nom;
+  const clava = h.type === 'rei' && s.tret.L.some((o) => o.t < 0.3); // el Rei d'ossos, que baixa l'espasa
+  const p = s.tret.pedra ? 'gargola_x1' : ferit ? postura(nom, '_f') : s.whip || clava ? postura(nom, '_a') : h.walk && !vol ? passa(nom, pas) : nom;
   let y = h.y;
   let sx = 1;
   let sy = 1;
@@ -1192,7 +1193,8 @@ function heroi(E, damunt = 1) {
     sy = 1 + (b - 0.5) * 0.045;
     sx = 1 - (b - 0.5) * 0.035;
     lean = Math.sin(pas) * 0.03 + h.face * 0.045;
-  } else sy = 1 + Math.sin(time * 2.6) * 0.012;
+  } else if (s.tret.pedra) sy = 1 - 0.07 * Math.max(0, 1 - s.tret.pedra.t * 7); // cau a pes, i no es mou
+  else sy = 1 + Math.sin(time * 2.6) * 0.012;
   if (s.phase === 'mort') {
     const k = Math.min(1, E.fiT / 0.6);
     drawSprite(ctx, postura(nom, '_f'), h.x, h.y, { res: E.res, scale: esc, flip: h.face < 0, rot: -h.face * k * 1.35, sy: 1 - 0.1 * k });

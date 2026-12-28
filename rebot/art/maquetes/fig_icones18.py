@@ -21,12 +21,6 @@ def fes(v):
         g.posa('pala', placa(P, 1.4, c, T, r=0.3, bisell=0.4), AC, w=1.55, res=0.13, brill=0.6, pell=metall(AC, AC2, 4)); R = H('carboner')
         for i, (x, y, r) in enumerate(((-2.4, -0.6, 2.9), (2.6, 0.4, 3.0), (0.2, 3.6, 2.7), (0.4, 0.6, 2.8))): p = c + T @ A(x, y, 1.8 + (i == 3) * 1.6); g.posa('br%d' % i, cares(rugos(ovoide(p, (r, r * 0.86, r * 0.8), T), 0.25, 1.4, i), 1.5, 0.5, i), '#ff8a2a', w=1.15, emet=0.75, res=0.12, pell=lambda V, N, p=p, i=i: hexa('#ffd070') + (hexa('#4a2018') - hexa('#ffd070')) * st(0.0, 0.32, soroll3(V * 0.55, 3 + i))[:, None])
         flama3(g, 'f', c + T @ A(-0.4, 2.6, 3.6), 8.8, k=1.05, inc=0.12); g.glow(c + B @ A(0, 1, 5), 12, '#ff8a3a', 0.5); xispes(g, [(-3.6, 10.6, -1.2, 1.2, 0.5), (11.8, 9.0, 1.2, 1.0, 0.5)], '#ffe2a0')
-    elif v == 'redoble':   # el timbal, picat al bell mig, i el so que en surt
-        R = H('timbaler'); T = B @ rot((0, 0, 1), -7) @ rot((1, 0, 0), 34); c = B @ A(0, -3.6, 0); g.posa('cx', torn([(0, -5.4), (8.0, -5.4), (8.4, 0), (8.0, 5.0), (0, 5.0)], c, T), '#34507c', w=1.55, res=0.14, pell=taques('#3a5a8c', '#1f2f50', 2.6, 0.24, 4)); K = [c + T @ A(np.cos(k * np.pi / 7) * 8.5, (1, -1)[k % 2] * 3.7, np.sin(k * np.pi / 7) * 8.5) for k in range(8)]; g.posa('zz', tubm(np.concatenate([np.linspace(K[i], K[i + 1], 8, endpoint=False) for i in range(7)]), 0.55, 7), '#f0e6d0', w=0.9)
-        for s in (-1, 1): g.posa('ce%d' % s, aro(c + T @ A(0, 5.2 * s, 0), 7.4, 9.1, 1.0, T, 0.3), OR, w=1.3, brill=0.5, res=0.12, pell=metall(OR, OR2))
-        g.posa('pe', torn([(0, 5.6), (7.8, 6.2), (7.8, 4.6), (0, 4.2)], c, T), '#ffe3a0', w=1.0, emet=0.45, res=0.13, pell=lambda V, N: hexa('#fff6d0') + (hexa('#eda848') - hexa('#fff6d0')) * st(1.0, 7.6, np.linalg.norm((V - c) @ T * A(1, 0, 1), axis=1))[:, None]); p = c + T @ A(0, 5, 0); g.glow(p + B @ A(0, 0, 3), 9, '#ffb648', 0.5)
-        for i, r in enumerate((9.6, 12.4)): [ona(g, 'o%d%d' % (i, s), p + B @ A(0, 1.0, 0), r, '#ffd890', 90 + s * 38 - 17, 90 + s * 38 + 17, 0.75 - 0.12 * i) for s in (-1, 1)]
-        h = p + B @ A(0.4, 0.6, 1.5); e = h + B @ A(4.6, 9.0, 2); g.posa('mc', con(h, e, 0.75, 0.6), FU, w=1.15, res=0.1); g.posa('mb', esfera(h, 2.1), '#fff0cc', w=1.25, emet=0.25, res=0.11)
     elif v == 'guardia':   # una abella, grossa i de mal geni
         c = B @ A(-0.4, -1.2, 0); T = B @ rot((0, 0, 1), -12); q = lambda x, y, z=0.0: c + T @ A(x, y, z); fr = lambda V, N: (lambda x: np.where((np.sin(x * 0.92 + 0.9) > 0.05)[:, None], hexa('#ffc42a'), hexa('#2a1a1c')) * (1 + 0.12 * soroll3(V * 0.5, 3))[:, None])(((V - c) @ T)[:, 0])
         for s, (a, l, w) in enumerate(((112, 9.6, 3.9), (142, 8.4, 3.3))): R2 = T @ rot((0, 0, 1), a - 90); g.posa('al%d' % s, placa([(np.sin(t) * w, l * 0.5 + np.cos(t) * l * 0.5) for t in np.linspace(0, 2 * np.pi, 22, endpoint=False)], 0.4, q(1.4 - 1.6 * s, 4.0, -1.4 - s), R2, r=0.2), '#e8f2ff', w=1.3, emet=0.4, res=0.12, pell=taques('#f4f9ff', '#a8c0dc', 2.2, 0.3, s))
@@ -42,5 +36,5 @@ def fes(v):
         R = H('arnau'); R.cavall(g, 'cv', B @ A(0.2, -1.6, 0), B @ rot((0, 0, 1), 6) @ rot((0, 1, 0), 14), 1.32, True)
     return g
 
-NOMS = {'ic_t_barrilada': 'barrilada', 'ic_t_espores': 'espores', 'ic_t_brases': 'brases', 'ic_t_redoble': 'redoble', 'ic_t_guardia': 'guardia', 'ic_t_elements': 'elements', 'ic_t_cavall': 'cavall'}
+NOMS = {'ic_t_barrilada': 'barrilada', 'ic_t_espores': 'espores', 'ic_t_brases': 'brases', 'ic_t_guardia': 'guardia', 'ic_t_elements': 'elements', 'ic_t_cavall': 'cavall'}
 if __name__ == '__main__': fes('barrilada').fes('ic_t_barrilada')

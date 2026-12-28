@@ -4,7 +4,7 @@
 // rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.079';
+export const VERSION = '0.080';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -218,10 +218,10 @@ Object.assign(HEROES, {
       { name: 'Ull d’ocell', desc: 'La punteria és més llarga i mostra un rebot més.', add: { aim: 1 } },
     ],
   },
-  nuvol: { name: 'Núvol', sprite: 'nuvol', ball: 'nuvol_bola', r: 6.4, hp: 6, atk: 11, speed: 1, rar: 2, trail: '#c8ecff', ...com('roc'), mods: { mul: { stunBonus: 1.3 } }, desc: 'Fa un 30 % més de mal als enemics atordits.',
+  gargola: { name: 'Gàrgola', sprite: 'gargola', ball: 'gargola_bola', r: 6.5, hp: 6, atk: 11, speed: 0.95, rar: 2, trail: '#9fe4ff', ...com('roc'), mods: { mul: { stunBonus: 1.3 } }, desc: 'Fa un 30 % més de mal als enemics atordits.',
     perks: [
-      { name: 'Tempesta', desc: 'Cada rebot suma un 5 % més de mal.', add: { comboStep: 0.05 } },
-      { name: 'Vent de llevant', desc: 'Surt un 10 % més ràpid.', mul: { speed: 1.1 } },
+      { name: 'Pes mort', desc: 'Estampar fa un 20 % més de mal.', mul: { bonk: 1.2 } },
+      { name: 'Front de pedra', desc: 'Estampar fa un 25 % més de mal.', mul: { bonk: 1.25 } },
     ],
   },
   astrologa: { name: 'Astròloga', sprite: 'astrologa', ball: 'astrologa_bola', r: 6.2, hp: 6, atk: 12, speed: 1.05, rar: 3, trail: '#ffe9ae', ...com('fanaler'), mods: { add: { aim: 1, comboStart: 1 } }, desc: 'Veu un rebot més, i comença cada llançament amb un rebot ja comptat.',
@@ -248,10 +248,10 @@ Object.assign(HEROES, {
       { name: 'Paret mestra', desc: 'Estampar fa un 20 % més de mal.', mul: { bonk: 1.2 } },
     ],
   },
-  penell: { name: 'Gall del penell', sprite: 'penell', ball: 'penell_bola', r: 6.2, hp: 6, atk: 11, speed: 1.1, rar: 2, trail: '#7fe0d0', ...com('arna'), mods: { mul: { decel: 0.88 } }, desc: 'Llisca un 12 % més lluny.',
+  rei: { name: 'Rei d’ossos', sprite: 'rei', ball: 'rei_bola', r: 6.5, hp: 7, atk: 11, speed: 0.95, rar: 2, trail: '#ff9ab8', ...com('roc'), mods: { add: { thorns: 5 } }, desc: 'Resistent. Qui et colpeja rep 5 de mal.',
     perks: [
-      { name: 'Vent de garbí', desc: 'Surt un 10 % més ràpid.', mul: { speed: 1.1 } },
-      { name: 'Fletxa de ferro', desc: 'El primer cop de cada llançament fa un 30 % més de mal.', mul: { first: 1.3 } },
+      { name: 'Tresor reial', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
+      { name: 'Espasa oscada', desc: 'El primer cop de cada llançament fa un 30 % més de mal.', mul: { first: 1.3 } },
     ],
   },
   hivernera: { name: 'Hivernera', sprite: 'hivernera', ball: 'hivernera_bola', r: 6.2, hp: 6, atk: 12, speed: 1.05, rar: 3, trail: '#bfeaff', ...com('roc'), mods: { mul: { stunBonus: 1.4 } }, desc: 'Atordeix, i fa un 40 % més de mal als enemics atordits.',
