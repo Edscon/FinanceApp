@@ -26,8 +26,21 @@ def corb(g, nom, c, T, k, al):
     B = corba([h(0, 2.8, 2.8), h(0, 2.8, 5.0), h(0, 1.5, 6.9)], pas=5); m = len(B); g.posa(nom + 'b', U(*[con(B[i], B[i + 1], np.interp(i, [0, m - 1], [1.05, 0.08]) * k, np.interp(i + 1, [0, m - 1], [1.05, 0.08]) * k) for i in range(m - 1)], k=0.1), '#1c1a24', w=0.85, res=0.08, brill=0.5)
     for s in (-1, 1): p = h(1.15 * s, 3.3, 2.75); g.posa(nom + 'u%d' % s, ovoide(p, (0.42 * k,) * 3), FO[1], w=0.4, emet=1, ombra=0, res=0.05); g.glow(p, 2.6 * k, LL, 0.6)
     for s in (-1, 1):
-        for i, (a, L) in enumerate(((8, 8.4), (24, 7.6), (42, 6.4), (62, 5.0)) if al else ((150, 6.2), (160, 5.4), (170, 4.6))): r = np.radians(a); p = h(1.4 * s, 1.0 - 0.35 * i, -0.4 - 0.2 * i); d = T @ A(s * np.cos(r) if al else s * 0.42, np.sin(r) if al else -1, -0.35 if al else -0.55 + 0.1 * i); ploma(g, nom + 'a%d%d' % (s, i), p, d, T @ A(0.3 * s, 0.1, 1), L * k, 1.25 * k, 30 + i, 0.8, 0.25)
+        for i, (a, L) in enumerate(((8, 8.4), (24, 7.6), (42, 6.4), (62, 5.0)) if al == 1 else ((-34, 8.0), (-22, 7.6), (-8, 6.6), (8, 5.2)) if al == 2 else ((150, 6.2), (160, 5.4), (170, 4.6))): r = np.radians(a); p = h(1.4 * s, 1.0 - 0.35 * i, -0.4 - 0.2 * i); d = T @ A(s * np.cos(r) if al else s * 0.42, np.sin(r) if al else -1, -0.35 if al else -0.55 + 0.1 * i); ploma(g, nom + 'a%d%d' % (s, i), p, d, T @ A(0.3 * s, 0.1, 1), L * k, 1.25 * k, 30 + i, 0.8, 0.25)
     [ploma(g, nom + 'q%d' % i, h(0, -1.4, -1.6), T @ A(0.28 * i, -1, -0.5), T @ A(0.1, 0.2, 1), 5.4 * k, 1.0 * k, 40 + i, 0.8) for i in (-1, 0, 1)]; [g.posa(nom + 'p%d' % s, tubm(np.array([h(0.8 * s, -1.6, 0.6), h(0.85 * s, -2.8, 1.0), h(0.9 * s, -3.0, 2.0)]), 0.34 * k, 7), '#1c1a24', w=0.6) for s in (-1, 1)]
+
+def gabia(g, cc, T, cara=''):
+    """La gàbia de ferro, rovellada i esbotzada, amb la calavera del corb a dins i el bec a fora."""
+    h = lambda *v: cc + T @ A(*v)
+    craniocell(g, 'cr', h(0, -0.6, 1.2), T, 1.16, {'a': 1.0, 'f': 0.8}.get(cara, 0.22), 0.5 if cara == 'f' else 1.0); R_ = 6.9; perf = [(R_ - 0.4, -5.4), (R_, -2.0), (R_, 2.0), (R_ - 1.0, 5.2), (R_ - 3.2, 7.8), (0.8, 9.2)]
+    for i in range(10):
+        a = 2 * np.pi * (i + 0.5) / 10; P = np.array([h(r * np.sin(a), y, r * np.cos(a)) for r, y in perf])
+        if np.cos(a) > 0.8: # les dues del davant, doblegades cap enfora pel bec
+            sg = np.sign(np.sin(a)); P = np.array([h(r * np.sin(a) + sg * (3.0 if -3 < y < 3 else 0), y, r * np.cos(a) + (1.6 if -3 < y < 3 else 0)) for r, y in perf])
+        g.posa('bar%d' % i, tubm(corba(P, pas=6), 0.52, 8), FER, w=0.95, brill=0.35, pell=fer(i))
+    for j, (y, r, q) in enumerate(((-5.4, R_ - 0.3, 1.05), (5.0, R_ - 0.85, 0.58))): g.posa('an%d' % j, tubm(np.array([h(r * np.sin(t), y, r * np.cos(t)) for t in np.linspace(0, 2 * np.pi, 49)]), q, 9), FER, w=1.1 if j == 0 else 0.9, brill=0.35, pell=fer(j + 20))
+    g.posa('cim', torn([(0, 8.4), (2.1, 8.4), (2.4, 9.3), (1.2, 10.2), (0, 10.4)], cc, T), FER, w=1.0, brill=0.35, res=0.1, pell=fer(3)); g.posa('ane', aro(h(0, 12.2, 0), 1.3, 2.3, 0.75, T @ rot((0, 1, 0), 24) @ rot((1, 0, 0), 90), 0.18), FER, w=1.0, brill=0.35, res=0.1, pell=fer(4)); g.posa('goll', torn([(0, -7.0), (4.8, -7.0), (6.4, -6.0), (0, -5.6)], cc, T), CUI, w=1.0, res=0.13, pell=drap(CUI, CUI2, 8)); g.fanal(h(0, 0.5, 10), LL, 0.5, 11)
+    return h
 
 def fes(pose=''):
     g = Figura(gir=-24, cap=8, U=80, y0=55, alt=63); o = cosse(pose, a=(0.9, -0.2, 0.9)) + A(0, 0.4, 0); z = tria(pose, q=0, a=-2.6, f=2.8, c=-1.2, d=0.7)
@@ -41,14 +54,7 @@ def fes(pose=''):
         for i in range(4): p = A((5.4 + 1.0 * i) * s, 20.0 - 0.9 * i, -1.2) + o; ploma(g, 'es%d%d' % (s, i), p, A((0.85 + 0.45 * i) * s + 0.04 * z, 1.0 - 0.22 * i, -0.2), A(0.3 * s, 0.2, 1), 9.6 - 0.8 * i, 2.1, 70 + i, 0.9, 0.3)
     # el cap: la gàbia de ferro, rovellada i esbotzada, amb la calavera del corb a dins i el bec a fora
     T = tria(pose, q=rot((0, 0, 1), -5), a=rot((0, 0, 1), -11), f=rot((0, 0, 1), 14), c=rot((0, 0, 1), -8), d=rot((0, 0, 1), -2)) @ rot((0, 1, 0), 40) @ rot((1, 0, 0), tria(pose, q=9, a=3, f=-10, c=10, d=10)); cc = A(0.0, 28.4, 0.8) + o * 1.2; h = lambda *v: cc + T @ A(*v)
-    craniocell(g, 'cr', h(0, -0.6, 1.2), T, 1.16, {'a': 1.0, 'f': 0.8}.get(pose, 0.22), 0.5 if pose == 'f' else 1.0); R_ = 6.9; perf = [(R_ - 0.4, -5.4), (R_, -2.0), (R_, 2.0), (R_ - 1.0, 5.2), (R_ - 3.2, 7.8), (0.8, 9.2)]
-    for i in range(10):
-        a = 2 * np.pi * (i + 0.5) / 10; P = np.array([h(r * np.sin(a), y, r * np.cos(a)) for r, y in perf])
-        if np.cos(a) > 0.8: # les dues del davant, doblegades cap enfora pel bec
-            sg = np.sign(np.sin(a)); P = np.array([h(r * np.sin(a) + sg * (3.0 if -3 < y < 3 else 0), y, r * np.cos(a) + (1.6 if -3 < y < 3 else 0)) for r, y in perf])
-        g.posa('bar%d' % i, tubm(corba(P, pas=6), 0.52, 8), FER, w=0.95, brill=0.35, pell=fer(i))
-    for j, (y, r, q) in enumerate(((-5.4, R_ - 0.3, 1.05), (5.0, R_ - 0.85, 0.58))): g.posa('an%d' % j, tubm(np.array([h(r * np.sin(t), y, r * np.cos(t)) for t in np.linspace(0, 2 * np.pi, 49)]), q, 9), FER, w=1.1 if j == 0 else 0.9, brill=0.35, pell=fer(j + 20))
-    g.posa('cim', torn([(0, 8.4), (2.1, 8.4), (2.4, 9.3), (1.2, 10.2), (0, 10.4)], cc, T), FER, w=1.0, brill=0.35, res=0.1, pell=fer(3)); g.posa('ane', aro(h(0, 12.2, 0), 1.3, 2.3, 0.75, T @ rot((0, 1, 0), 24) @ rot((1, 0, 0), 90), 0.18), FER, w=1.0, brill=0.35, res=0.1, pell=fer(4)); g.posa('goll', torn([(0, -7.0), (4.8, -7.0), (6.4, -6.0), (0, -5.6)], cc, T), CUI, w=1.0, res=0.13, pell=drap(CUI, CUI2, 8)); g.fanal(h(0, 0.5, 10), LL, 0.5, 11)
+    gabia(g, cc, T, pose)
     # la llança de ganxo, de ferro negre
     pm = drap(ROB, ROB2, 12); sh = A(5.4, 17.8, 0.4) + o; co, m, d = gest(pose, q=((11.4, 14.0, 3.0), (13.8, 15.2, 7.8), (0.09, 1, -0.02)), a=((12.2, 17.6, 2.6), (15.6, 18.6, 7.0), (0.80, 0.70, 0.2)), f=((11.6, 15.0, 1.6), (14.8, 15.8, 5.6), (0.46, 1, 0)), c=((11.2, 13.6, 2.4), (13.4, 14.6, 7.0), (0.16, 1, -0.02)), d=((11.6, 14.2, 3.8), (14.0, 15.6, 8.6), (0.03, 1, -0.02))); co, m = co + o, m + o; d /= np.linalg.norm(d); B = base(d, (0, 0, 1)); w_ = lambda x, y, zz=0.0: m + B @ A(x, y, zz); L = 15.6 if pose != 'a' else 13.0; g.posa('bas', con(w_(0, -13.0 if pose != 'a' else -10.0), w_(0, L), 0.68, 0.76), FUS, w=1.05, res=0.12, pell=taques(FUS, FUS2, 1.8, 0.2, 4, 0.12, (0.6, 2.0, 0.6)))
     ac = lambda V, N: (lambda C: C + (hexa('#e4e9f4') - C) * (st(0.2, 0.9, N @ g.R.T @ A(-0.45, 0.6, 0.6)) * 0.55)[:, None])(taques(ACE, ACE2, 1.6, 0.14, 7, 0.3)(V, N)); fu = [(-0.8, 0), (0.8, 0), (1.5, 1.6), (4.6, 2.6), (5.6, 0.4), (5.0, -2.2), (7.4, 0.4), (7.0, 4.2), (4.0, 6.0), (1.7, 5.6), (0.9, 11.6), (0.0, 13.6), (-0.9, 11.4), (-1.5, 5.0), (-3.6, 4.0), (-1.4, 2.4)]; g.posa('ful', placa([(x * 1.05, y * 1.0) for x, y in fu], 0.62, w_(0, L - 0.4), B, r=0.05, bisell=0.4), ACE, w=1.05, res=0.12, brill=0.7, pell=ac); g.posa('vir', con(w_(0, L - 2.0), w_(0, L + 0.4), 1.05, 1.15), FER, w=0.95, res=0.1, brill=0.4, pell=fer(6)); agafa(g, '1', -1, sh, co, m, d, 0.72, CUI, ROB, 1.45, (2.5, 2.3, 2.3, 3.0), ROB2, pm)

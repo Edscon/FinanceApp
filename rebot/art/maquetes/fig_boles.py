@@ -25,22 +25,6 @@ def arlequi(g, T):
     """Arraulit dins el vestit de rombes, amb la màscara que riu i les puntes del barret que voleien."""
     R = H('arlequi'); q = lambda *v: C + T @ A(*v); g.posa('bola', ovoide(C, (8.0, 7.8, 7.9)), R.VER, w=1.2, res=0.1, pell=R.rombes(C, T, 3.0, 4.2, 7.9)); R.gorgera(g, 'go', q(0.2, -3.0, 1.6), T @ rot((1, 0, 0), 24), 5.4, 10.2, 11, 0.9, 1.3); R.cap_arlequi(g, q(0.3, 1.6, 3.0), T @ rot((0, 1, 0), -8) @ rot((1, 0, 0), 4), '', 1.22, 1.6, 0.5)
 
-def arna(g, T):
-    """Les ales la tapen tota: rodola una calavera."""
-    N_ = H('arna'); q = lambda *v: C + T @ A(*v)
-    def pell(V, N):
-        L = (V - C) @ T; x, y = np.abs(L[:, 0] - 0.6), L[:, 1] + 1.4; d = L[:, 2] > 0; b = drap(N_.ALA, N_.ALA2, 3)(V, N); b = np.where((np.abs(y + 5.0 - 0.5 * np.sin(np.arctan2(L[:, 0], L[:, 2]) * 9)) < 0.45)[:, None], hexa(N_.OCR), b); so = soroll3(V * 0.45, 5); m = (np.minimum(np.hypot(x / 6.0, (y - 1.4) / 5.0), np.maximum(x / 3.3, np.abs(y + 2.9) / 3.0)) + 0.03 * so < 1) & d; b = np.where(m[:, None], hexa(N_.OSS) + (hexa(N_.OSS2) - hexa(N_.OSS)) * st(0.05, 0.35, so)[:, None] * 0.7, b)
-        o = np.hypot((x - 2.7) / 2.0, (y - 1.0 - 0.22 * (x - 2.7)) / 1.9); b = np.where(((o < 1) & d)[:, None], hexa(N_.NEG), b); b = b + (hexa(N_.LL) - b) * (st(0.7, 0.3, o) * d)[:, None]; b = b + (hexa(N_.LL2) - b) * (st(0.36, 0.22, o) * d)[:, None]
-        return np.where((((x < 0.3 + 0.4 * (-0.4 - y)) & (y < -0.4) & (y > -2.0)) | ((np.abs(np.mod(x + 0.55, 1.1) - 0.55) < 0.13) & (y < -3.0) & (y > -5.4) & (x < 3.0)) | ((np.abs(y + 4.2) < 0.13) & (x < 3.0)))[:, None] & d[:, None], hexa(N_.NEG), b)
-    s = rugos(ovoide(C, (8.2, 8.0, 8.1)), 0.10, 2.0, 4); g.posa('bola', s, N_.ALA, w=1.2, res=0.11, pell=pell); f = lambda x, y: toca(s, q(x, y, 0), T @ A(0, 0, -1))
-    for x in (-1, 1): g.glow(f(0.6 + 2.7 * x, 0)[0] + T @ A(0, 0, 0.6), 3.4, N_.LL, 0.55)
-    g.raya([f(0.6 - 0.4 * np.sin(y * 0.5), y)[0] for y in np.linspace(6.0, -7.6, 22)], 0.6, marge=0.9); [g.raya([f(a + (b - a) * np.sin(t * 1.5), 6.0 - 12.6 * t)[0] for t in np.linspace(0, 1, 18)], 0.3, marge=0.6) for a, b in ((-2.6, -6.9), (3.4, 7.2))]
-    for i in range(15): a = 2 * np.pi * i / 15; e = A(np.sin(a), 0, np.cos(a)); d = e * 0.95 + A(0, -0.6 + 0.12 * (i % 2), 0); d /= np.linalg.norm(d); p = A(0, 7.6, 0) + e * 2.8; g.posa('pel%d' % i, con(q(*p), q(*(p + d * (4.2 + 0.6 * (i % 3)))), 1.6, 0.08), N_.PEL, w=0.85, res=0.12)
-    for s_ in (-1, 1):
-        P = corba([q(1.2 * s_, 7.8, 1.0), q(2.6 * s_, 10.6, 1.0), q(5.6 * s_, 12.4, 0), q(8.6 * s_, 11.0, -1.0)], pas=8); n = len(P); t = np.linspace(0, 1, n); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; U_ = np.cross(D, T @ A(0, 0, 1)); am = 1.9 * np.interp(t, [0, 0.12, 0.45, 0.85, 1], [0.12, 0.35, 1.0, 0.7, 0.05])
-        for m in (-1, 1): I = range(2, n, 2); vo = [P[i] + U_[i] * m * am[i] * (1.0 if i % 4 < 2 else 0.62) + D[i] * am[i] * 0.6 for i in I]; Gr = np.stack([np.array([P[i] + (v - P[i]) * k for i, v in zip(I, vo)]) for k in np.linspace(0, 1, 6)], 1); g.posa('ap%d%d' % (s_, m), graella(Gr if m > 0 else Gr[::-1]), '#f3e6cc', rev='#e2cfae', w=0.8, plec=0, amb=1.25)
-        g.posa('an%d' % s_, tubm(P, np.linspace(0.6, 0.22, n), 8), N_.OCR, w=0.75)
-
 def roc(g, T):
     R = H('roc'); q = lambda *v: C + T @ A(*v); buit = caixa(q(0.6, 1.6, 7.4), (4.6, 3.0, 3.4), 1.1, T); s = cares(rugos(ovoide(C, (8.9, 8.6, 8.7)), 0.12, 1.2, 3), 3.0, 0.42, 7); g.posa('bola', treu(s, buit), R.PED, w=1.25, res=0.15, rev=R.NEG, pell=lambda V, N: (lambda b, m: b + (hexa(R.MOL) - b) * m[:, None])(taques(R.PED, R.PED2, 2.6, 0.2, 4, 0.12)(V, N), st(0.55, 0.68, N[:, 1] + 0.42 * soroll3(V * 0.55, 8))))
     g.posa('fons', caixa(q(0.6, 1.6, 3.9), (5.0, 3.4, 0.4), 0.2, T), '#0c1714', w=0, pla=1, res=0.16); al = np.array([(-2.0, 1.45), (0.2, 0.55), (1.75, -0.45), (1.3, -1.15), (-0.5, -1.0), (-1.7, -0.1)]) * 0.98
@@ -87,6 +71,6 @@ def carter(g, T):
     K.cap_corb(g, q(0.2, 3.4, 2.2), T @ rot((1, 0, 0), 10), '', 1.28); lp = q(-3.4, -4.8, 9.6); K.carta(g, 'carta', lp, g.R.T @ rot((0, 0, 1), -14) @ rot((0, 1, 0), 8), 1.6, 0.6, '#e4f6ff'); g.glow(lp, 7.0, K.LLUM, 0.45); g.fanal(lp + A(0, 0.6, 1.8), K.LLUM, 0.6, 6.0)
 
 def fes(v): alt = {'escuder': 40, 'escuder_sol': 37, 'vibria': 46, 'fanaler': 42, 'cremallot': 37, 'roc': 36, 'arlequi': 40, 'carter': 38}.get(v, 34); g = Figura(gir=-25, cap=0, U={'arlequi': 44, 'vibria': 56, 'fanaler': 50}.get(v, 38), y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
-NOMS = {'fanaler_bola': 'fanaler', 'arlequi_bola': 'arlequi', 'arna_bola': 'arna', 'roc_bola': 'roc', 'cremallot_bola': 'cremallot', 'vibria_bola': 'vibria', 'escuder_bola': 'escuder', 'escuder_sol_bola': 'escuder_sol', 'carter_bola': 'carter'}
+NOMS = {'fanaler_bola': 'fanaler', 'arlequi_bola': 'arlequi', 'roc_bola': 'roc', 'cremallot_bola': 'cremallot', 'vibria_bola': 'vibria', 'escuder_bola': 'escuder', 'escuder_sol_bola': 'escuder_sol', 'carter_bola': 'carter'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

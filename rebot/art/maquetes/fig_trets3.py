@@ -36,9 +36,6 @@ def filo(ple):
     if ple: R.barrina(g, A(1.2, 9.4, 7.2), A(0.34, 1, 0.2), 1.55)
     return g
 
-def ploma_():
-    R = H('penell'); g = Figura(gir=0, cap=0, U=14, y0=21, alt=23); R.ploma(g, 'pl', A(0.6, 1.2, 0), (0.05, 1, 0), (0.15, 0, 1), 17.4, 3.4, 4, 1.05, R.FE3, R.FE, 0.6); g.posa('ca', con(A(0.55, 2.4, 0), A(0.4, -0.6, 0), 0.4, 0.3), R.OR, w=0.7, brill=0.5, res=0.07); return g
-
 def gel_(v):
     """El gel que creix al voltant d'un enemic (1) i l'esberla que en salta (2)."""
     R = H('hivernera')
@@ -51,7 +48,7 @@ def fulla_(): R = H('dalla'); g = Figura(gir=0, cap=0, U=60, y0=43, alt=47); R.d
 
 def anima_(): R = H('dalla'); g = Figura(gir=0, cap=0, U=20, y0=22, alt=24); R.anima(g, 'an', A(0, 2.6, 0), (0.06, 1, 0), 2.0); return g
 
-def fes(v): return {'p1': lambda: plat(1), 'p2': lambda: plat(2), 'p3': lambda: plat(3), 't1': lambda: putxi(0), 't2': lambda: putxi(1), 'f1': lambda: filo(False), 'f2': lambda: filo(True), 'pl': ploma_, 'g1': lambda: gel_(1), 'g2': lambda: gel_(2), 'd1': fulla_, 'd2': anima_}[v]()
-NOMS = {'cuinera_x1': 'p1', 'cuinera_x2': 'p2', 'cuinera_x3': 'p3', 'titellaire_x1': 't1', 'titellaire_x2': 't2', 'barrinaire_x1': 'f1', 'barrinaire_x2': 'f2', 'penell_x1': 'pl', 'hivernera_x1': 'g1', 'hivernera_x2': 'g2', 'dalla_x1': 'd1', 'dalla_x2': 'd2'}
+def fes(v): return {'p1': lambda: plat(1), 'p2': lambda: plat(2), 'p3': lambda: plat(3), 't1': lambda: putxi(0), 't2': lambda: putxi(1), 'f1': lambda: filo(False), 'f2': lambda: filo(True), 'g1': lambda: gel_(1), 'g2': lambda: gel_(2), 'd1': fulla_, 'd2': anima_}[v]()
+NOMS = {'cuinera_x1': 'p1', 'cuinera_x2': 'p2', 'cuinera_x3': 'p3', 'titellaire_x1': 't1', 'titellaire_x2': 't2', 'barrinaire_x1': 'f1', 'barrinaire_x2': 'f2', 'hivernera_x1': 'g1', 'hivernera_x2': 'g2', 'dalla_x1': 'd1', 'dalla_x2': 'd2'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

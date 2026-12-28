@@ -32,21 +32,11 @@ def bus(g, T):
     """El casc sol, que ja és una bola: el rap no s'ha mogut de la finestra."""
     R = H('bus'); R.casc(g, C + A(0, 0.4, 0), T, '', 1.26)
 
-def nuvol(g, T):
-    """Tot núvol, i un impermeable que ja no troba on posar-se."""
-    R = H('nuvol'); R.cap_nuvol(g, C + T @ A(0, 0.2, 0), T, '', 1.12, 0.6, False)
-    for i, (x, y, z, l) in enumerate(((-9.0, -5.0, 1, 2.2), (-5.0, -6.2, 3, 2.6), (6.0, -6.0, 3, 2.4), (10.6, -4.2, 1, 2.0), (-13.6, -3.0, 0, 1.8))): p = C + A(x, y, z); g.posa('go%d' % i, con(p, p + A(0.3, l, 0), 0.5, 0.05), R.AIG, w=0.5, emet=0.75, ombra=0, res=0.07)
-
-def ocellaire(g, T):
-    """La gàbia rodola i l'ocell s'agafa fort a la perxa."""
-    R = H('ocellaire'); R.gabia(g, C + T @ A(0, -0.6, 0), T, '', 1.2)
-    for i, a in enumerate((118, 146, 214, 242, -118, -142)): d = T @ rot((0, 0, 1), a) @ A(0, 1, 0); R.ploma(g, 'pl%d' % i, C + d * 5.4 + A(0, -0.8, -3.0), d, T @ A(0.1, 0, 1), 8.6, 2.0, (R.PLO3, R.PLO, R.ROIG)[i % 3], R.PLO2, (R.PLO4, '#ff9a5a')[i % 3 == 2], 0.85, 4 + i)
-
 def astrologa(g, T):
     """L'eclipsi sol: la lluna negra que rodola amb el foc del sol al darrere."""
     R = H('astrologa'); R.cap_eclipsi(g, C, T, '', 1.36, 0.9, 4.0)
 
-def fes(v): alt = dict(escura=46, moliner=48, pastor=40, teixidora=46, bus=42, nuvol=38, ocellaire=42, astrologa=46).get(v, 42); g = Figura(gir=-25, cap=0, U=62 if v in ('moliner', 'astrologa') else 54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
-NOMS = {'escura_bola': 'escura', 'moliner_bola': 'moliner', 'pastor_bola': 'pastor', 'teixidora_bola': 'teixidora', 'bus_bola': 'bus', 'nuvol_bola': 'nuvol', 'ocellaire_bola': 'ocellaire', 'astrologa_bola': 'astrologa'}
+def fes(v): alt = dict(escura=46, moliner=48, pastor=40, teixidora=46, bus=42, astrologa=46).get(v, 42); g = Figura(gir=-25, cap=0, U=62 if v in ('moliner', 'astrologa') else 54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
+NOMS = {'escura_bola': 'escura', 'moliner_bola': 'moliner', 'pastor_bola': 'pastor', 'teixidora_bola': 'teixidora', 'bus_bola': 'bus', 'astrologa_bola': 'astrologa'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

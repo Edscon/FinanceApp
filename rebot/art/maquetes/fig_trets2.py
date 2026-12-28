@@ -1,4 +1,4 @@
-# El que els herois de la 0.070 treuen al camp amb el seu tret: el sutge, l'aspa, el gos d'atura, el llaç, el núvol, l'ocell i els planetes. Van al full del seu heroi.
+# El que els herois de la 0.070 treuen al camp amb el seu tret: el sutge, l'aspa, el gos d'atura, el llaç i els planetes. Van al full del seu heroi.
 import sys, importlib
 from heroi import *
 H = lambda n: importlib.import_module('fig_heroi_' + n)
@@ -41,19 +41,6 @@ def llac():
     for s in (-1, 1): P = corba([c, c + A(3.0 * s, 2.6, 0.5), c + A(5.6 * s, 1.6, 0.3), c + A(4.4 * s, -1.2, 0.4), c], pas=7); g.posa('an%d' % s, tubm(P, np.interp(np.linspace(0, 1, len(P)), [0, 0.5, 1], [0.8, 1.15, 0.8]), 9), R.FIL, w=1.0, emet=0.3, pell=drap(R.FIL3, R.FIL, 3)); P = corba([c, c + A(1.6 * s, -2.8, 0.4), c + A(3.4 * s, -5.0, 0.2)], pas=7); g.posa('ca%d' % s, tubm(P, np.interp(np.linspace(0, 1, len(P)), [0, 1], [0.95, 0.35]), 9), R.FIL, w=0.95, emet=0.3, pell=drap(R.FIL3, R.FIL2, 4))
     g.posa('nu', ovoide(c + A(0, 0, 0.9), (1.7, 1.6, 1.4)), R.FIL3, w=1.0, res=0.09, emet=0.35, pell=drap('#ffc0cc', R.FIL, 5)); g.glow(c + A(0, 0, 2), 6, R.LL, 0.4); return g
 
-def nuvol():
-    """El núvol petit: el mateix geni que l'heroi, en un pam."""
-    R = H('nuvol'); g = Figura(gir=0, cap=0, U=44, y0=26, alt=29); R.cap_nuvol(g, A(1.4, 9.0, 0), np.eye(3), '', 1.18, 0.0, False); return g
-
-def ocell(f):
-    """L'ocell de foc, fora de la gàbia: ales amunt i ales avall."""
-    R = H('ocellaire'); g = Figura(gir=-14, cap=4, U=40, y0=27, alt=31); T = rot((0, 0, 1), -5); c = A(0, 12.0, 0); k = 1.9; h = lambda *v: c + T @ (A(*v) * k)
-    for s in (-1, 1):
-        for i in range(5): a = ((22 + 17 * i) if f == 0 else (112 + 13 * i)) * -s; d = T @ rot((0, 0, 1), a) @ A(0, 1, 0); L = (12.6, 12.0, 10.8, 9.2, 7.4)[i]; p = h(1.4 * s, 0.6 - 0.25 * i * (1 if f == 0 else -1), -0.6 - 0.12 * i); R.ploma(g, 'al%d%d' % (s, i), p, d, T @ A(0.15 * s, 0, 1), L, 2.0, ('#ff9a3a', '#ff7a2a', '#e8542a', '#d8402a', '#b02c2a')[i], '#8a1e24', '#fff0a8', 0.85, 3 + i)
-    for i, a in enumerate((166, 180, 196)): d = T @ rot((0, 0, 1), a) @ A(0, 1, 0); R.ploma(g, 'cu%d' % i, h(0, -1.6, -0.8), d, T @ A(0, 0, 1), (8.6, 10.4, 8.0)[i], 1.7, '#e8542a', '#8a1e24', '#ffe08a', 0.8, 11 + i)
-    R.ocell(g, c, T, k, '', 'oc', False)
-    g.glow(c + A(0, 0, 4), 15, R.LL, 0.34); g.fanal(c + A(0, 2, 9), R.LL, 0.5, 11); return g
-
 def astre(v):
     R = H('astrologa'); g = Figura(gir=0, cap=0, U=22, y0=17, alt=19); c = A(0, 9, 0)
     COL = {'1': ('#e88a4a', '#a8442e', '#ffd08a'), '2': ('#58a8d8', '#2c5a9c', '#c8f0ff'), '3': ('#d8b478', '#8a5c44', '#fff0c0'), '4': ('#a87ae0', '#5a3a9c', '#e6ccff')}
@@ -64,7 +51,7 @@ def astre(v):
     if v == '4': [(lambda p, n: g.posa('ta%d' % i, ovoide(p, (q * 1.5, q * 0.8, 0.3), base((0, 1, 0), n)), '#f0dcff', w=0.6, emet=0.5, res=0.08))(*f(x, y)) for i, (x, y, q) in enumerate(((-1.8, 1.4, 1.2), (2.4, 0.2, 0.9)))]
     return g
 
-def fes(v): t = v.split(':'); return dict(sutge=sutge, aspa=aspa, llac=llac, nuvol=nuvol)[v]() if len(t) == 1 else dict(gos=lambda: gos(int(t[1])), ocell=lambda: ocell(int(t[1])), astre=lambda: astre(t[1]))[t[0]]()
-NOMS = {'escura_x1': 'sutge', 'moliner_x1': 'aspa', 'pastor_x1': 'gos:0', 'pastor_x2': 'gos:1', 'teixidora_x1': 'llac', 'nuvol_x1': 'nuvol', 'ocellaire_x1': 'ocell:0', 'ocellaire_x2': 'ocell:1', 'astrologa_x1': 'astre:1', 'astrologa_x2': 'astre:2', 'astrologa_x3': 'astre:3', 'astrologa_x4': 'astre:4', 'astrologa_x5': 'astre:5'}
+def fes(v): t = v.split(':'); return dict(sutge=sutge, aspa=aspa, llac=llac)[v]() if len(t) == 1 else dict(gos=lambda: gos(int(t[1])), astre=lambda: astre(t[1]))[t[0]]()
+NOMS = {'escura_x1': 'sutge', 'moliner_x1': 'aspa', 'pastor_x1': 'gos:0', 'pastor_x2': 'gos:1', 'teixidora_x1': 'llac', 'astrologa_x1': 'astre:1', 'astrologa_x2': 'astre:2', 'astrologa_x3': 'astre:3', 'astrologa_x4': 'astre:4', 'astrologa_x5': 'astre:5'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

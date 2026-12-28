@@ -38,13 +38,9 @@ def fes(v):
     elif v == 'elements':  # un matràs que bull, amb una bombolla de cada element que en surt
         R = H('homuncle'); c = B @ A(0, -5.4, 0); T = B; pr = [(0, -6.6), (3.4, -6.4), (7.6, -2.4), (7.4, 2.4), (3.0, 6.0), (2.6, 9.0), (3.4, 9.4), (3.4, 10.2), (0, 10.2)]; g.posa('vid', torn(pr, c, T, suau=True), '#8df03c', w=1.55, emet=0.7, ombra=0, res=0.13, pell=lambda V, N: (lambda y: np.where((y > 1.6)[:, None], hexa('#4d7a78'), np.where((y > 0.9)[:, None], hexa('#f0ffd0'), hexa('#a6ff4a') + (hexa('#2f8a3a') - hexa('#a6ff4a')) * st(1.0, -6.4, y)[:, None])))(((V - c) @ T)[:, 1] + 0.3 * np.sin(((V - c) @ T)[:, 0]))); g.posa('br', tubm(corba([c + B @ A(-5.4, 2.6, 5.4), c + B @ A(-6.2, 0, 5.4), c + B @ A(-5.2, -2.6, 5.8)], pas=6), 0.6, 7), '#ffffff', w=0, emet=1, ombra=0); g.glow(c + B @ A(0, 0, 6), 10, R.LL, 0.5)
         for i, (x, y, r, col, cl) in enumerate(((-7.6, 7.2, 3.0, '#ff8a3a', '#ffe0a0'), (0.2, 9.8, 2.6, '#86d6ff', '#eefaff'), (7.8, 7.0, 3.0, '#b18cff', '#f0e6ff'))): p = B @ A(x, y, 1); g.posa('bo%d' % i, esfera(p, r), col, w=1.35, emet=0.7, ombra=0, res=0.11, pell=taques(col, cl, 2.4, 0.35, i)); g.posa('bl%d' % i, ovoide(p + B @ A(-r * 0.35, r * 0.4, r * 0.85), (r * 0.26, r * 0.2, 0.2), B), '#ffffff', w=0, emet=1, ombra=0, res=0.07); g.glow(p, r * 2.1, col, 0.5)
-    elif v == 'llumetes':  # l'espelma d'una banya i les llumetes que s'hi apleguen
-        R = H('cervol'); a = B @ A(-0.4, -9.6, 0); g.posa('ce', rugos(con(a, a + B @ A(0, 10.2, 0), 3.9, 3.5), 0.3, 1.6, 3), R.CER, w=1.55, res=0.14, pell=taques(R.CER, R.CER2, 2.2, 0.26, 4)); [g.posa('go%d' % i, tub([a + B @ A(x, 10.0, 2.6), a + B @ A(x * 1.12, 10.0 - l, 3.3)], [1.1, 0.9], k=0.4), R.CER, w=1.15, res=0.12) for i, (x, l) in enumerate(((-2.9, 4.4), (0.2, 6.4), (2.8, 3.4)))]; t = a + B @ A(0, 10.4, 0)
-        flama3(g, 'f', t, 11.0, ('#1fae9c', '#5ff0d0', '#eafff8'), 1.15, 0.1); g.glow(t + B @ A(0, 4, 3), 10, R.LL, 0.55)
-        for i, (x, y, r) in enumerate(((-9.6, 5.6, 1.7), (9.4, 1.4, 1.9), (8.4, 10.6, 1.4), (-8.6, -5.0, 1.4))): p = B @ A(x, y, 1); g.posa('ll%d' % i, esfera(p, r), '#d8fff4', w=1.2, emet=1, ombra=0, res=0.09); g.glow(p, r * 3.2, R.LL, 0.6)
     elif v == 'cavall':    # el crani del cavall del Comte, amb la crin encesa
         R = H('arnau'); R.cavall(g, 'cv', B @ A(0.2, -1.6, 0), B @ rot((0, 0, 1), 6) @ rot((0, 1, 0), 14), 1.32, True)
     return g
 
-NOMS = {'ic_t_barrilada': 'barrilada', 'ic_t_espores': 'espores', 'ic_t_brases': 'brases', 'ic_t_redoble': 'redoble', 'ic_t_guardia': 'guardia', 'ic_t_elements': 'elements', 'ic_t_llumetes': 'llumetes', 'ic_t_cavall': 'cavall'}
+NOMS = {'ic_t_barrilada': 'barrilada', 'ic_t_espores': 'espores', 'ic_t_brases': 'brases', 'ic_t_redoble': 'redoble', 'ic_t_guardia': 'guardia', 'ic_t_elements': 'elements', 'ic_t_cavall': 'cavall'}
 if __name__ == '__main__': fes('barrilada').fes('ic_t_barrilada')

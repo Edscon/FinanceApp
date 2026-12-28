@@ -19,18 +19,6 @@ def fes(v):
         F = importlib.import_module('fig_heroi_arlequi'); Z = B @ A(0, 0, 1); a = np.radians(124); d = B @ A(np.cos(a), np.sin(a), 0); X = np.cross(d, Z); k = 0.98; F.falc(g, 'fa', -(X * 6.4 + d * 7.6) * k, d, Z, k)
         for r, a0, a1, w in ((12.6, 196, 246, 0.8), (12.0, 16, 58, 0.8)): P = np.array([B @ A(np.cos(t) * r, np.sin(t) * r, 0) for t in np.radians(np.linspace(a0, a1, 16))]); g.posa('air%d' % a0, tubm(P, w * np.sin(np.linspace(0.12, np.pi - 0.12, 16)), 8), '#ff9cc4', w=0.9, emet=0.8, ombra=0)
         g.glow(B @ A(0, 0, 3), 9.0, '#ff5f9e', 0.35)
-    elif v == 'aleteig':   # les ales de l'Arna obertes de cop: les de dalt amb l'ull de llum, les de baix curtes, i l'aire que mouen
-        el = lambda a, b, n=28: [(a * np.cos(t), b * np.sin(t)) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
-        for s in (-1, 1):
-            R2 = B @ rot((0, 0, 1), -124 * s); c2 = B @ A(0.9 * s, 0.4, -0.8) + R2 @ A(0, 4.9, 0)
-            g.posa('baix%d' % s, placa([(x * s, y) for x, y in ((0, -5.2), (2.6, -3.6), (3.6, 1.0), (2.4, 5.0), (0.2, 6.4), (-2.4, 4.0), (-3.2, -1.2))], 0.45, c2, R2, r=0.3), '#a58cc4', w=1.4, res=0.12, pell=taques('#b29ad0', '#7a659c', 2.0, 0.3, 6 + s))
-            R = B @ rot((0, 0, 1), -62 * s); c = B @ A(1.0 * s, 1.2, 0) + R @ A(0, 6.5, 0)
-            g.posa('ala%d' % s, placa([(x * s * 0.84, y * 0.84) for x, y in ((0.2, -8.2), (2.8, -6.6), (4.6, -1.0), (5.2, 4.6), (3.6, 8.6), (0.4, 9.6), (-2.6, 6.8), (-4.2, 1.0), (-2.6, -5.6))], 0.5, c, R, r=0.3), '#6f5a94', w=1.55, res=0.13, pell=taques('#7a65a2', '#453761', 2.2, 0.32, 3 + s))
-            u = c + R @ A(0.4 * s, 2.0, 0.4); g.posa('anell%d' % s, ovoide(u, (2.2, 2.2, 0.35), R), '#efe6d2', w=0.9, res=0.09); g.posa('ull%d' % s, ovoide(u + B @ A(0, 0, 0.3), (1.3, 1.3, 0.3), R), '#c07cff', w=0, emet=1, res=0.07); g.glow(u + B @ A(0, 0, 2), 4.4, '#c07cff', 0.55)
-            for x in (-1.5, 1.4): g.raya([c + R @ A(x * 0.4, -5.6, 0.4), c + R @ A(x * 1.25, -1.4, 0.4), c + R @ A(x * 1.7, 3.8 - abs(x), 0.4)], 0.45, marge=0.9)
-        g.posa('cos', ovoide(B @ A(0, 0.2, 1.4), (1.65, 5.6, 1.7)), '#efe6d2', w=1.35, res=0.11, pell=taques('#efe6d2', '#b3a38e', 1.5, 0.3, 4))
-        for s in (-1, 1): g.posa('ant%d' % s, tubm(corba([B @ A(0.5 * s, 5.2, 1.6), B @ A(1.6 * s, 8.4, 1.6), B @ A(3.6 * s, 9.6, 1.6)], pas=8), np.linspace(0.5, 0.3, 17), 8), '#efe6d2', w=0.9)
-        ona(g, 'o1', (0, 4.0, -2), 14.4, '#f6e8ff', 236, 262, 0.55); ona(g, 'o2', (0, 4.0, -2), 14.4, '#f6e8ff', 278, 304, 0.55)
     elif v == 'estampada':  # un roc que pica de ple: l'estrella del cop al darrere i l'esquerda al davant
         g.posa('cop', placa([((13.6, 6.6, 11.2, 7.4, 14.2, 6.2, 10.4, 7.0, 13.0, 6.4, 11.6, 7.6, 14.0, 6.8)[i] * np.cos(np.radians(8 + i * 360 / 14 + (3, 0, -4, 0, 5, 0, -3, 0, 4, 0, -5, 0, 2, 0)[i])), (13.6, 6.6, 11.2, 7.4, 14.2, 6.2, 10.4, 7.0, 13.0, 6.4, 11.6, 7.6, 14.0, 6.8)[i] * np.sin(np.radians(8 + i * 360 / 14 + (3, 0, -4, 0, 5, 0, -3, 0, 4, 0, -5, 0, 2, 0)[i]))) for i in range(14)], 0.5, B @ A(0.6, -0.6, -5.0), B, r=0.04), '#ffe9a8', w=1.3, emet=0.85, res=0.11, ombra=0)
         s = cares(rugos(ovoide(B @ A(-0.4, 0.4, 0), (7.4, 6.6, 6.2)), 0.42, 1.2, 3), 2.4, 0.3, 5)
@@ -61,5 +49,5 @@ def fes(v):
     return g
 
 
-NOMS = {'ic_t_encenedor': 'encenedor', 'ic_t_gir': 'gir', 'ic_t_aleteig': 'aleteig', 'ic_t_estampada': 'estampada', 'ic_t_metxa': 'metxa', 'ic_t_alenada': 'alenada', 'ic_t_armadura': 'armadura', 'ic_t_carta': 'carta'}
+NOMS = {'ic_t_encenedor': 'encenedor', 'ic_t_gir': 'gir', 'ic_t_estampada': 'estampada', 'ic_t_metxa': 'metxa', 'ic_t_alenada': 'alenada', 'ic_t_armadura': 'armadura', 'ic_t_carta': 'carta'}
 if __name__ == '__main__': fes('encenedor').fes('ic_t_encenedor')

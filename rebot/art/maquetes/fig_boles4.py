@@ -18,13 +18,6 @@ def barrinaire(g, T):
     for i, a in enumerate((-150, -118, -84, 88, 122, 150, 178)): d = T @ A(np.sin(np.radians(a)), np.cos(np.radians(a)), 0.15); R.cristall(g, 'cr%d' % i, C + d * 6.2, d, q.uniform(5.0, 7.6), q.uniform(1.4, 2.1), i + 3, 0.95)
     R.cap_barrinaire(g, C + T @ A(0.4, 1.6, 4.0), T, '', 1.04)
 
-def penell(g, T):
-    """Un gall estarrufat: totes les plomes de ferro enfora i la cua per timó."""
-    R = H('penell'); g.posa('bola', ovoide(C, (7.8, 7.6, 7.4)), R.FE, w=1.1, res=0.13, brill=0.4, pell=R.fer); R.cua(g, C + T @ A(-3.4, 0.4, -4.6), 0.0)
-    for j, (e, n, L) in enumerate(((-52, 9, 4.6), (-22, 12, 4.8), (10, 12, 4.8))):
-        for i in range(n): a = np.radians(-118 + 236 * (i + 0.5 * (j % 2)) / (n - 0.5)); b = np.radians(e); d = A(np.sin(a) * np.cos(b), np.sin(b), np.cos(a) * np.cos(b)); R.ploma(g, 'pl%d_%d' % (j, i), C + d * 7.3 + A(0, 1.4, 0), A(d[0] * 0.5, -1, d[2] * 0.5), d, L, 1.8, 10 + i + 13 * j, 0.8, R.FE3 if (i + j) % 3 == 0 else R.FE, R.FE if (i + j) % 3 == 0 else R.FE2, 0.34)
-    R.cap_penell(g, C + T @ A(0.6, 3.4, 3.6), T @ rot((0, 1, 0), 24), '', 1.0)
-
 def hivernera(g, T):
     """L'òliba, estarrufada: una bola de plomes amb la mateixa mirada i la corona de gel."""
     R = H('hivernera'); g.posa('bola', ovoide(C, (7.6, 7.4, 7.0)), R.PLO, w=1.1, res=0.13, pell=R.blanc(4))
@@ -39,7 +32,7 @@ def dalla(g, T):
     cc = C + T @ A(0.2, 1.4, 3.4); h = lambda *v: cc + T @ (A(*v) * 1.12); R.caputxa(g, h, 1.12, 0.0); R.calavera(g, cc + T @ A(0, 0.4, 1.0), T, 1.04)
     for i, (x, y, b, gi) in enumerate(((-9.6, 1.0, 6.4, 64), (-8.4, -4.0, 5.2, 80), (-6.0, 6.6, 5.0, 44))): R.flama(g, 'cua%d' % i, C + T @ A(x * 0.8, y, -3.0 + i), b, 0.8, gi, 0.1)
 
-def fes(v): alt = dict(cuinera=44, titellaire=40, barrinaire=40, penell=42, hivernera=44, dalla=42).get(v, 42); g = Figura(gir=-25, cap=0, U=62 if v == 'penell' else 54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
-NOMS = {'cuinera_bola': 'cuinera', 'titellaire_bola': 'titellaire', 'barrinaire_bola': 'barrinaire', 'penell_bola': 'penell', 'hivernera_bola': 'hivernera', 'dalla_bola': 'dalla'}
+def fes(v): alt = dict(cuinera=44, titellaire=40, barrinaire=40, hivernera=44, dalla=42).get(v, 42); g = Figura(gir=-25, cap=0, U=54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
+NOMS = {'cuinera_bola': 'cuinera', 'titellaire_bola': 'titellaire', 'barrinaire_bola': 'barrinaire', 'hivernera_bola': 'hivernera', 'dalla_bola': 'dalla'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

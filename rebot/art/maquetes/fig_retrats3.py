@@ -139,26 +139,6 @@ def bus():
     g.fanal(A(-30, 70, 40), '#8ff0e4', 0.7, 70); g.fanal(A(50, 26, 30), '#6ff0e0', 0.5, 40); return g
 
 
-def nuvol():
-    """La plana, un quart abans que comenci a ploure de debò. Bé: ja plou."""
-    g = escena('pont', 57); R = g.rg; cel(g, '#6a84a0', '#1d2236', '#8ea6bc', s=47, estrelles=0, terra_=28); g.glow(A(-50, 62, -196), 60, '#d8ecff', 0.34)
-    RN = H('nuvol')
-    for k, (x, y, z, s, a, b) in enumerate(((-70, 138, -150, 1.5, '#5c5a78', '#2c2a42'), (-24, 150, -156, 1.7, '#524f6c', '#28263c'), (34, 140, -148, 1.6, '#5c5a78', '#2c2a42'), (80, 128, -140, 1.4, '#524f6c', '#28263c'), (-90, 112, -132, 1.0, '#6a6886', '#34324c'), (66, 108, -156, 0.9, '#6a6886', '#34324c'))): q = np.random.default_rng(k); L = [ovoide(A(x, y, z) + A(q.uniform(-22, 22), q.uniform(-7, 8), q.uniform(-4, 6)) * s, np.array((q.uniform(9, 14), q.uniform(8, 11), 9)) * s) for _ in range(9)]; g.posa(g.nom('nu_'), U(*L, k=2.4), a, w=0.95, res=1.5, ombra=0, pell=drap(a, b, k + 3, 0.12, -0.2, 0.45))
-    # el llamp de lluny, quiet, que només fa de rerefons
-    P = [(58, 112), (50, 92), (57, 90), (46, 68), (52, 67), (43, 46)]; K = np.array([A(*P[j], -164) + (A(*P[j + 1], -164) - A(*P[j], -164)) * t for j in range(5) for t in np.linspace(0, 1, 6)[:-1]] + [A(*P[-1], -164)]); g.posa('lla', cinta(K, np.linspace(1.9, 0.3, len(K)), np.array([A(0, 0, 1)] * len(K)), 0.3), '#e8f6ff', w=0.4, emet=1, ombra=0); g.glow(A(50, 80, -158), 44, '#a8d8ff', 0.36)
-    for z, s, col, y0 in ((-184, 3, '#4c6478', 30), (-160, 6, '#3c5264', 20)): silueta(g, [(-120, -20), (120, -20)] + [(x, y0 + 9 * np.sin(x * 0.028 + s) + 3 * np.sin(x * 0.08 + s)) for x in np.linspace(120, -120, 25)], z, col)
-    terra_nua(g, '#4a6450', '#2c4040', 13, '#6a8a4c')
-    # l'arbre que el vent ja ha doblegat, i la tanca
-    tronc(g, -66, -46, 9, 82, 20, '#4a4048', '#28222e', 5); B0 = A(-48, 74, -48); q = np.random.default_rng(7)
-    for i in range(9): a = np.radians(-6 + 17 * i); d = A(np.cos(a) * 1.0 + 0.5, np.sin(a) * 0.62, 0.1 * np.sin(i)); d /= np.linalg.norm(d); K = corba([B0 + A(-4 + i, -4 + i, 0), B0 + d * 16, B0 + d * 30 + A(9, -3, 2), B0 + d * 38 + A(20, -7, 3)], pas=6); g.posa(g.nom('br_'), tubm(K, np.linspace(2.8, 0.4, len(K)), 8), '#4a4048', w=0.85, pell=taques('#544a52', '#28222e', 4, 0.2, i)); [fulla(g, g.nom('fu_'), corba([K[j], K[j] + A(7, 2, 2), K[j] + A(13, -1, 2)], pas=4), 4.6, ('#5f8a4a', '#4a7050', '#86944a')[int(q.integers(3))], (0, 0, 1), nervi=0.2, w=0.6) for j in range(6, len(K), 3)]
-    for i, x in enumerate((36, 52, 68, 84)): t = (4, -7, 3, 9)[i]; g.posa(g.nom('ta_'), cares(rugos(caixa((x, 13, -34 + 2 * i), (3.2, 17, 2.4), 0.6, rot((0, 0, 1), t)), 0.3, 4, i), 6, 0.6, i, bloc=True), '#6a5a50', w=0.95, res=0.65, pell=taques('#75645a', '#3c3236', 5, 0.2, i, 0.18, (0.6, 2.4, 0.6)))
-    for y, t in ((9, 2), (21, -3)): g.posa(g.nom('ta_'), cares(rugos(caixa((61, y, -29), (32, 2.2, 1.6), 0.5, rot((0, 0, 1), t)), 0.3, 4, y), 7, 0.5, y, bloc=True), '#75645a', w=0.9, res=0.65, pell=taques('#75645a', '#3c3236', 5, 0.2, y, 0.18, (2.4, 0.6, 0.6)))
-    # bassals que miren el cel i la pluja que hi pica
-    for i, (x, z, r) in enumerate(((-34, 18, 19), (42, 22, 17), (-70, 6, 14), (18, -44, 15), (-14, -60, 12))): c = A(x, 0.5, z); g.posa(g.nom('ba_'), torn([(0, -0.4), (r, -0.4), (r * 1.03, 0), (0, 0.3)], c, ang=lambda q_, r_, y_: 1 + 0.16 * np.sin(2 * q_ + i) + 0.09 * np.sin(5 * q_)), '#86b0c8', w=0.7, res=0.7, emet=0.35, ombra=0, pell=taques('#a4cce0', '#4a708c', 7, 0.28, i, 0.2, (0.6, 1, 2.2))); [g.posa(g.nom('on_'), aro(c + A(dx, 0.6, dz), q_, q_ + 0.5, 0.3), '#e8f8ff', w=0, emet=0.9, ombra=0, res=0.3) for dx, dz, q_ in ((-r * 0.4, 1, 3.0), (r * 0.36, -1.5, 4.4))]
-    for i in range(64): p = A(R.uniform(-92, 92), R.uniform(4, 150), R.uniform(-130, 24)); l = R.uniform(6, 13); g.posa(g.nom('pl_'), con(p, p + A(-0.20 * l, l, 0), 0.42, 0.10), '#b8dcf0', w=0.25, emet=0.7, ombra=0, res=0.4)
-    g.fanal(A(-40, 60, 40), '#a8d0f0', 0.7, 70); return g
-
-
 def ocellaire():
     """L'ocelleria: totes les portes obertes, i tothom s'hi ha quedat."""
     g = escena('hort', 61); R = g.rg; cel(g, '#7a4a5e', '#221a38', '#b06a68', s=53, estrelles=24, terra_=50); RO = H('ocellaire')
@@ -179,7 +159,7 @@ def ocellaire():
     # la perxa dels que no en volen cap, de gàbia
     g.posa('pe', con((-46, -1, 16), (-46, 40, 16), 1.6, 1.4), FU2, w=0.85, res=0.5); g.posa('pf', con((-60, 40, 16), (-34, 41, 16), 1.5, 1.4), FU2, w=0.85, res=0.5)
     for x, s in ((-54, 1), (-41, 2)): p = A(x, 47, 17); g.posa(g.nom('co_'), U(ovoide(p, (3.6, 5.0, 3.6)), ovoide(p + A(0.6, 6.4, 0.6), (2.9, 2.7, 2.7)), con(p + A(-1, -3, -1), p + A(-3.6, -10, -1.6), 2.0, 0.8), k=1.2), '#2f2a38', w=0.95, res=0.4, pell=drap('#3e3850', '#17131e', 5, 0.5)); g.posa(g.nom('cb_'), con(p + A(2.6, 6.2, 2.2), p + A(6.0, 5.0, 2.8), 0.9, 0.1), '#c98a3a', w=0.6, res=0.3); g.posa(g.nom('cu_'), esfera(p + A(1.8, 7.2, 3.0), 0.62), '#ffd070', w=0, emet=1, ombra=0, res=0.2)
-    for i in range(13): p = A(R.uniform(-72, 72), R.uniform(2, 120), R.uniform(-60, 20)); t = R.uniform(0, 360); d = rot((0, 0, 1), t) @ A(0, 1, 0); RO.ploma(g, g.nom('pm_'), p, d, (0.2, 0.1, 1), 10.0, 2.4, (RO.PLO3, RO.ROIG, '#d8a04a')[i % 3], RO.PLO2, (RO.PLO4, '#ff9a5a', '#fff0c0')[i % 3], 0.6, i)
+    for i in range(13): p = A(R.uniform(-72, 72), R.uniform(2, 120), R.uniform(-60, 20)); t = R.uniform(0, 360); d = rot((0, 0, 1), t) @ A(0, 1, 0); RO.ploma(g, g.nom('pm_'), p, d, (0.2, 0.1, 1), 10.0, 2.4, i, 0.6, 0.3)
     return g
 
 
@@ -212,6 +192,6 @@ def astrologa():
     return g
 
 
-HEROIS = dict(escura=escura, moliner=moliner, pastor=pastor, teixidora=teixidora, bus=bus, nuvol=nuvol, ocellaire=ocellaire, astrologa=astrologa)
+HEROIS = dict(escura=escura, moliner=moliner, pastor=pastor, teixidora=teixidora, bus=bus, ocellaire=ocellaire, astrologa=astrologa)
 def fes(v): return HEROIS[v]()
-NOMS = {'retrat_escura': 'escura', 'retrat_moliner': 'moliner', 'retrat_pastor': 'pastor', 'retrat_teixidora': 'teixidora', 'retrat_bus': 'bus', 'retrat_nuvol': 'nuvol', 'retrat_ocellaire': 'ocellaire', 'retrat_astrologa': 'astrologa'}
+NOMS = {'retrat_escura': 'escura', 'retrat_moliner': 'moliner', 'retrat_pastor': 'pastor', 'retrat_teixidora': 'teixidora', 'retrat_bus': 'bus', 'retrat_ocellaire': 'ocellaire', 'retrat_astrologa': 'astrologa'}

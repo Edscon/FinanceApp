@@ -29,6 +29,22 @@ def arneta(g, nom, p, k, gir):
         F = [(0, -0.2), (0.7, 0.9), (2.2, 1.9), (2.6, 0.9), (1.7, -0.1), (1.9, -1.4), (1.0, -1.7), (0.15, -0.7)]; F = F if s > 0 else [(-x, y) for x, y in F][::-1]; [g.posa('%s%d%d' % (nom, s, j), placa([(x * k * e, y * k * e) for x, y in F], 0.1, p + B @ A(0.1 * s, 0, 0.1 * j), B, r=0.02), c, w=0.5 if j == 0 else 0, emet=1, ombra=0, res=0.06) for j, (c, e) in enumerate(((VI[0], 1.0), (VI[1], 0.72)))]
     g.posa(nom + 'c', con(p + B @ A(0, -1.0 * k, 0.3), p + B @ A(0, 0.8 * k, 0.3), 0.28 * k, 0.34 * k), VI[2], w=0, emet=1, ombra=0, res=0.05); g.glow(p, 3.2 * k, LL, 0.5)
 
+def cap_arna(g, c, T, cara='', al=0.0):
+    """El cap: negre, amb dos ulls d'insecte que li ocupen mitja cara i dues antenes com plomes d'os."""
+    h = lambda *q: c + T @ A(*q)
+    cap = U(ovoide(h(0, 0.6, -0.4), (4.9, 4.6, 4.5), T), ovoide(h(0, -2.2, 1.7), (2.7, 2.2, 2.9), T), *[con(h(0.6 * s, 2.0, 3.6), h(4.4 * s, 4.4, 0.6), 0.9, 0.6) for s in (-1, 1)], *[con(h(3.4 * s, 0.6, -0.6), h(6.6 * s, 0.0 - 1.6 * i, -2.4), 1.8, 0.12) for s in (-1, 1) for i in (0, 1.2)], k=0.7); g.posa('cap', cap, CAR, w=1.2, res=0.13, pell=quit(4, 2.2))
+    al_ = 1.0 if cara != 'f' else 0.5
+    for s in (-1, 1):
+        p, n = toca(cap, h(2.35 * s, 0.35, 0), -T[:, 2]); B = base(T @ rot((0, 0, 1), 30 * s) @ A(0, 1, 0), n); E = [(-2.7, -0.2), (-1.2, 1.15 * al_), (1.2, 1.3 * al_), (2.9, 0.75 * al_), (2.6, -0.6 * al_), (0.6, -1.5 * al_), (-1.6, -1.1 * al_)]; E = E if s > 0 else [(-x, y) for x, y in E][::-1]
+        g.posa('un%d' % s, placa([(x * 1.16, y * 1.22) for x, y in E][::-1], 0.6, p, B, r=0.05, suau=True), NEG, w=0.9, res=0.08); g.posa('ui%d' % s, placa(E[::-1], 0.7, p + n * 0.18, B, r=0.05, suau=True), VI[1], w=0, emet=1, ombra=0, res=0.07, pell=lambda V, N, p=p: hexa(VI[2]) + (hexa(VI[1]) - hexa(VI[2])) * st(0.5, 1.6, np.linalg.norm(V - p - n * 0.4, axis=1))[:, None]); g.glow(p + n * 1.2, 5.2, LL, 0.7)
+        g.posa('mb%d' % s, tubm(corba([h(1.1 * s, -3.6, 3.6), h(1.7 * s, -5.2, 4.2), h(0.5 * s, -6.2, 4.6)], pas=6), np.linspace(0.62, 0.08, 13), 8), OSS, w=0.8, pell=osp)
+        # l'antena: una ploma d'os que se'n va enrere
+        P = corba([h(1.5 * s, 4.4, 1.0), h(3.0 * s, 8.6, 0.8), h(6.4 * s, 12.2 + 0.1 * al, -0.6), h(10.6 * s, 12.4 + 0.2 * al, -2.0), h(13.0 * s, 9.8 + 0.2 * al, -2.6)], pas=9); m_ = len(P); g.posa('an%d' % s, tubm(P, np.linspace(0.62, 0.16, m_), 8), '#a87a3e', w=0.85)
+        for i in range(4, m_ - 1):
+            d = P[min(i + 1, m_ - 1)] - P[i - 1]; d /= np.linalg.norm(d); lt = np.cross(d, T @ A(0, 0, 1)); L = 2.7 * np.sin(np.pi * min(1.0, (i - 3) / (m_ - 4) * 0.86 + 0.12)); [g.posa('at%d%d%d' % (s, i, j), con(P[i], P[i] + lt * j * L + d * L * 0.75, 0.42, 0.07), PEL, w=0.5, res=0.09, grup='ant%d%d' % (s, j), pell=drap(PEL, PEL2, i, 0.6)) for j in (-1, 1)]
+    g.fanal(c + T @ A(0, 0, 9), LL, 0.5, 9)
+    return h
+
 def fes(pose=''):
     g = Figura(gir=-20, cap=8, U=78, y0=54, alt=62); o = cosse(pose, a=(0.9, 0.8, 1.2)) + A(0, tria(pose, q=0, c=0.6, d=-0.2, a=0.6), 0); z = tria(pose, q=0, a=-2.6, f=2.8, c=-1.4, d=0.8); al = tria(pose, q=0.0, a=9.0, f=-20.0, c=7.0, d=-6.0)
     for s in (-1, 1): ala(g, s, A(2.4 * s, 18.6, -2.4) + o, al, False); ala(g, s, A(2.2 * s, 20.4, -2.0) + o, al, True)
@@ -44,17 +60,7 @@ def fes(pose=''):
         for i in range(n_): a = 2 * np.pi * (i + 0.5 * (f_ % 2)) / n_; d = A(np.sin(a), 0, np.cos(a)); b = A(0, y, 0) + o + d * A(rx, 0, rz); e = b + d * R.uniform(2.6, 3.6) + A(R.uniform(-0.5, 0.5) + z * 0.1, -L * R.uniform(0.5, 1.0), 0); g.posa('pl%d%d' % (f_, i), con(b, e, r_, 0.08), PEL, w=0.85, res=0.13, grup='coll%d' % f_, pell=drap(PEL, PEL2, 20 + i + 30 * f_, 0.5, 0.0, 0.5))
     # el cap: negre, amb dos ulls d'insecte que li ocupen mitja cara
     T = tria(pose, q=rot((0, 0, 1), -4), a=rot((0, 0, 1), -9), f=rot((0, 0, 1), 14), c=rot((0, 0, 1), -6), d=rot((0, 0, 1), -2)) @ rot((0, 1, 0), 6) @ rot((1, 0, 0), tria(pose, q=8, a=4, f=-8, c=9, d=9)); c = A(0.2, 27.0, 2.0) + o * 1.2; h = lambda *q: c + T @ A(*q)
-    cap = U(ovoide(h(0, 0.6, -0.4), (4.9, 4.6, 4.5), T), ovoide(h(0, -2.2, 1.7), (2.7, 2.2, 2.9), T), *[con(h(0.6 * s, 2.0, 3.6), h(4.4 * s, 4.4, 0.6), 0.9, 0.6) for s in (-1, 1)], *[con(h(3.4 * s, 0.6, -0.6), h(6.6 * s, 0.0 - 1.6 * i, -2.4), 1.8, 0.12) for s in (-1, 1) for i in (0, 1.2)], k=0.7); g.posa('cap', cap, CAR, w=1.2, res=0.13, pell=quit(4, 2.2))
-    al_ = 1.0 if pose != 'f' else 0.5
-    for s in (-1, 1):
-        p, n = toca(cap, h(2.35 * s, 0.35, 0), -T[:, 2]); B = base(T @ rot((0, 0, 1), 30 * s) @ A(0, 1, 0), n); E = [(-2.7, -0.2), (-1.2, 1.15 * al_), (1.2, 1.3 * al_), (2.9, 0.75 * al_), (2.6, -0.6 * al_), (0.6, -1.5 * al_), (-1.6, -1.1 * al_)]; E = E if s > 0 else [(-x, y) for x, y in E][::-1]
-        g.posa('un%d' % s, placa([(x * 1.16, y * 1.22) for x, y in E][::-1], 0.6, p, B, r=0.05, suau=True), NEG, w=0.9, res=0.08); g.posa('ui%d' % s, placa(E[::-1], 0.7, p + n * 0.18, B, r=0.05, suau=True), VI[1], w=0, emet=1, ombra=0, res=0.07, pell=lambda V, N, p=p: hexa(VI[2]) + (hexa(VI[1]) - hexa(VI[2])) * st(0.5, 1.6, np.linalg.norm(V - p - n * 0.4, axis=1))[:, None]); g.glow(p + n * 1.2, 5.2, LL, 0.7)
-        g.posa('mb%d' % s, tubm(corba([h(1.1 * s, -3.6, 3.6), h(1.7 * s, -5.2, 4.2), h(0.5 * s, -6.2, 4.6)], pas=6), np.linspace(0.62, 0.08, 13), 8), OSS, w=0.8, pell=osp)
-        # l'antena: una ploma d'os que se'n va enrere
-        P = corba([h(1.5 * s, 4.4, 1.0), h(3.0 * s, 8.6, 0.8), h(6.4 * s, 12.2 + 0.1 * al, -0.6), h(10.6 * s, 12.4 + 0.2 * al, -2.0), h(13.0 * s, 9.8 + 0.2 * al, -2.6)], pas=9); m_ = len(P); g.posa('an%d' % s, tubm(P, np.linspace(0.62, 0.16, m_), 8), '#a87a3e', w=0.85)
-        for i in range(4, m_ - 1):
-            d = P[min(i + 1, m_ - 1)] - P[i - 1]; d /= np.linalg.norm(d); lt = np.cross(d, T @ A(0, 0, 1)); L = 2.7 * np.sin(np.pi * min(1.0, (i - 3) / (m_ - 4) * 0.86 + 0.12)); [g.posa('at%d%d%d' % (s, i, j), con(P[i], P[i] + lt * j * L + d * L * 0.75, 0.42, 0.07), PEL, w=0.5, res=0.09, grup='ant%d%d' % (s, j), pell=drap(PEL, PEL2, i, 0.6)) for j in (-1, 1)]
-    g.fanal(c + T @ A(0, 0, 9), LL, 0.5, 9)
+    cap_arna(g, c, T, pose, al)
     # els braços: prims, de quitina, amb espines al colze
     def brac(n, s, sh, co, wr): g.posa('br' + n, U(ovoide(sh, (2.3, 2.3, 2.2)), con(sh, co, 1.45, 1.1), con(co, wr, 1.5, 1.0), k=0.4), CAR, w=1.05, res=0.12, pell=quit(12 + s)); g.posa('ez' + n, con(co, co + (co - sh) * 0.28 + A(0.5 * s, 0.4, -1.6), 0.8, 0.06), OSS, w=0.8, res=0.09, pell=osp)
     # l'agulla: acer, l'ull a dalt i el fil encès que se'n va amb el vent

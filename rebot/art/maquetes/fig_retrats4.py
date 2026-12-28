@@ -86,28 +86,6 @@ def barrinaire():
     roca(-86, 4, 30, 9, 31); roca(84, 3, 34, 8, 32); roca(-30, 2, 44, 4.5, 33); roca(36, 1.6, 46, 4.0, 34); return g
 
 
-def penell():
-    """La punxa del campanar: a sota dorm el poble, i el suport de ferro d'on se'n va anar és buit."""
-    g = escena('campanar', 77); R = g.rg; RP = H('penell'); cel(g, '#e08a5a', '#25305c', '#f4b87a', s=67, estrelles=30, terra_=10); g.glow(A(-60, 34, -200), 74, '#ffd890', 0.42)
-    for i, (y, L, x0) in enumerate(((112, 60, -50), (126, 44, 40), (90, 40, 62))): g.posa(g.nom('ve_'), tubm(corba([(x0 - L / 2, y, -150), (x0, y + 4, -150), (x0 + L / 2, y + 1, -150), (x0 + L / 2 + 8, y + 7, -150), (x0 + L / 2 + 2, y + 11, -150)], pas=9), np.concatenate([np.linspace(0.2, 1.2, 25), np.linspace(1.2, 0.2, 12)])[:37], 6) if False else con((x0 - L / 2, y, -150), (x0 + L / 2, y + 3, -150), 0.8, 0.3), '#ffe0b8', w=0, emet=0.6, ombra=0, res=0.7)
-    # el poble, molt avall
-    for x, w, h, z, c in ((-84, 13, 22, -170, '#5a4a70'), (-60, 11, 30, -174, '#4a3e64'), (-38, 13, 18, -168, '#5a4a70'), (-14, 10, 26, -174, '#4a3e64'), (12, 13, 20, -168, '#5a4a70'), (36, 10, 32, -174, '#4a3e64'), (60, 14, 20, -168, '#5a4a70'), (86, 12, 28, -174, '#4a3e64')): silueta(g, [(x - w, -30), (x + w, -30), (x + w, h - 10), (x, h + 2), (x - w, h - 10)], z, c); finestreta(g, x - 4, h - 17, z + 5, 1.7, 2.2, '#ffc860', 0.3)
-    # la teulada, que baixa cap als costats: fileres de teula vidrada
-    g.posa('t0', caixa((0, -26, -20), (150, 4, 170), 0.5), '#1c1626', w=0, res=6)
-    for j in range(8):
-        z = -62 + 17 * j
-        for i in range(-7, 8): x = 13.6 * (i + 0.5 * (j % 2)); y = -3.0 - 0.0052 * x * x; sd = int(R.integers(999)); a, b = (('#3f7f86', '#1d3f4e') if (i + j) % 5 else ('#d8a84a', '#7a4e28')); g.posa(g.nom('ts_'), ovoide((x, y, z), (7.8, 3.2, 11), rot((0, 0, 1), -0.6 * x) @ rot((1, 0, 0), 5)), a, w=0.85, brill=0.35, res=0.75, pell=taques(a, b, 5, 0.2, sd, 0.2))
-    # el suport del penell, buit, amb la rosa dels vents
-    c = A(-58, -10, -30); g.posa('su0', torn([(0, 0), (11, 0), (12, 4), (7, 9), (4.6, 18), (0, 18)], c), '#77707e', w=1.0, res=0.7, pell=taques('#807988', '#3e3848', 5, 0.2, 3, 0.2)); fe = taques(RP.FE, RP.FE2, 4, 0.18, 3, 0.18); g.posa('su1', con(c + A(0, 16, 0), c + A(0, 104, 0), 1.5, 0.9), RP.FE, w=0.95, brill=0.5, res=0.5, pell=fe); g.posa('su2', esfera(c + A(0, 74, 0), 4.0), RP.OR, w=0.95, brill=0.6, res=0.5, pell=taques(RP.OR, RP.OR2, 3, 0.2, 4, 0.2))
-    for q, L in ((-1, 20), (1, 20)): g.posa(g.nom('sb_'), con(c + A(0, 62, 0), c + A(L * q, 62, 4), 1.0, 0.8), RP.FE, w=0.8, brill=0.5, res=0.45, pell=fe)
-    e = c + A(-20, 62, 4); g.posa('sO', aro(e - A(5, 0, 0), 2.4, 4.0, 1.4, rot((1, 0, 0), 90)), RP.OR, w=0.85, brill=0.5, res=0.42); e = c + A(20, 62, 4); [g.posa(g.nom('sE_'), con(e + A(*a), e + A(*b), 0.9, 0.9), RP.OR, w=0.8, brill=0.5, res=0.42) for a, b in (((2, -4, 0), (2, 4, 0)), ((2, 4, 0), (7, 4, 0)), ((2, 0, 0), (6, 0, 0)), ((2, -4, 0), (7, -4, 0)))]; g.posa('sx', con(c + A(0, 100, 0), c + A(1.6, 108, 1), 1.3, 0.5), '#8a5a4a', w=0.7, res=0.4)
-    # la campana, a la dreta, sota el seu arc de ferro
-    d = A(62, 40, -44); [g.posa(g.nom('ab_'), con((62 + 25 * q, -14, -46), (62 + 23 * q, 74, -46), 4.2, 3.6), '#6a6272', w=1.0, res=0.6, pell=taques('#76707e', '#3a3442', 5, 0.2, 4, 0.2, (1, 3, 1))) for q in (-1, 1)]; g.posa('ac', tubm(corba([(39, 72, -46), (46, 92, -46), (62, 100, -46), (78, 92, -46), (85, 72, -46)], pas=8), 4.0, 10), '#6a6272', w=1.0, pell=taques('#76707e', '#3a3442', 5, 0.2, 5, 0.2)); g.posa('cm', torn([(0, 42), (3, 42), (7, 39), (10, 32), (11.5, 18), (15, 6), (18.6, 0), (17.4, -1.4), (13, 2), (0, 2)], d), RP.OR, w=1.1, brill=0.55, res=0.6, pell=taques(RP.OR, RP.OR2, 6, 0.2, 3, 0.2)); [g.posa(g.nom('cr_'), aro(d + A(0, y, 0), r - 0.4, r + 0.7, 1.2), RP.OR, w=0.7, brill=0.6, res=0.45) for y, r in ((8, 14.6), (28, 10.6))]; g.posa('bt', U(con(d + A(0, 4, 0), d + A(2.4, -9, 2), 1.2, 1.4), esfera(d + A(2.6, -10, 2), 3.2), k=0.6), '#3a3644', w=0.9, res=0.45); g.posa('cj', con((44, 86, -45), (80, 86, -45), 2.4, 2.4), '#5a3c2c', w=0.9, res=0.5)
-    for i, (x, y, z) in enumerate(((-20, 100, -120), (-6, 108, -122), (12, 102, -120), (28, 112, -124))): [g.posa(g.nom('oc_'), tubm(corba([(x, y, z), (x + 3.6 * q, y + 2.6, z), (x + 7 * q, y + 0.6, z)], pas=5), np.linspace(0.8, 0.2, 11), 5), '#2a2438', w=0.3, ombra=0) for q in (-1, 1)]
-    for i in range(7): p = A(R.uniform(-76, 76), R.uniform(10, 110), R.uniform(-60, 14)); RP.ploma(g, g.nom('pm_'), p, rot((0, 0, 1), R.uniform(0, 360)) @ A(0, 1, 0), (0.2, 0.1, 1), 9.0, 2.2, i, 0.7, RP.FE3, RP.FE, 0.5)
-    g.fanal(A(-40, 60, 20), '#ffc890', 0.8, 70); g.fanal(A(50, 90, 0), '#a8c0ff', 0.5, 60); return g
-
-
 def hivernera():
     """La sala del tron de gel: fa anys que no hi entra ningú, i ella ho prefereix."""
     g = escena('cripta', 79); R = g.rg; RH = H('hivernera'); cel(g, '#4a86c0', '#101a3c', '#8fd8ff', s=71, estrelles=50, terra_=20)
@@ -149,6 +127,6 @@ def dalla():
     g.fanal(A(-34, 100, -20), '#c0ffe0', 0.8, 80); g.fanal(A(0, 20, 40), '#7dffc0', 0.4, 50); return g
 
 
-HEROIS = dict(cuinera=cuinera, titellaire=titellaire, barrinaire=barrinaire, penell=penell, hivernera=hivernera, dalla=dalla)
+HEROIS = dict(cuinera=cuinera, titellaire=titellaire, barrinaire=barrinaire, hivernera=hivernera, dalla=dalla)
 def fes(v): return HEROIS[v]()
-NOMS = {'retrat_cuinera': 'cuinera', 'retrat_titellaire': 'titellaire', 'retrat_barrinaire': 'barrinaire', 'retrat_penell': 'penell', 'retrat_hivernera': 'hivernera', 'retrat_dalla': 'dalla'}
+NOMS = {'retrat_cuinera': 'cuinera', 'retrat_titellaire': 'titellaire', 'retrat_barrinaire': 'barrinaire', 'retrat_hivernera': 'hivernera', 'retrat_dalla': 'dalla'}

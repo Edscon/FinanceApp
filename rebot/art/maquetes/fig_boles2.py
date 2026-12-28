@@ -30,24 +30,13 @@ def abellaire(g, T):
     """El rusc sol, que ja és rodó, i les abelles que el persegueixen."""
     R = H('abellaire'); R.rusc(g, C + A(0, 0.6, 0), T, 8.5, 14.6, 1.14); [R.abella(g, 'ab%d' % i, C + A(x, y, 2), a, k, s) for i, (x, y, a, k, s) in enumerate(((-13.0, 6.4, 20, 0.95, 1), (-14.6, -1.4, -8, 0.8, 1), (11.8, 9.4, -16, 0.85, 1)))]
 
-def homuncle(g, T):
-    """El matràs, que rodola sense vessar ni una gota."""
-    R = H('homuncle'); _, TE, bx = R.matras(g, C, T, 9.4, 0.98, '', 0.34); g.glow(C, 14, R.LL, 0.36); g.fanal(C + A(0, 0, 12), R.LL, 0.6, 13)
-
-def cervol(g, T):
-    """Un cabdell de pèl i fulles, amb el crani i les espelmes al davant."""
-    R = H('cervol'); q = lambda *v: C + T @ A(*v); s = ovoide(C, (8.2, 7.8, 7.8)); g.posa('bola', s, R.PEL, w=1.15, res=0.13, pell=drap(R.PEL, R.PEL2, 5)); rg = np.random.default_rng(3)
-    for i in range(30):
-        a = 2 * np.pi * i / 15 + 0.2 * (i // 15); e = (-0.35, 0.25)[i // 15]; d = T @ A(np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)); p = C + d * 7.9; t = np.cross(d, A(0, 0, 1)) * 0; b = p + d * 1.6 + A(0, -3.0, 0); fulla(g, 'fu%d' % i, corba([p, (p + b) / 2 + d * 0.8, b], pas=5), 1.6, (R.FUL, '#a0502e', '#7a7a3a', '#b0743a')[int(rg.integers(0, 4))], np.cross(d, A(0, 1, 0)) + A(0.01, 0, 0), rev=R.FUL2, w=0.75)
-    R.cap_cervol(g, q(0.2, 1.8, 3.6), T @ rot((1, 0, 0), -4), '', 1.14, 0.62, 0.25, False)
-
 def arnau(g, T):
     """L'elm i la corona, encesos, sobre una bola de ferro que s'esquerda."""
     R = H('arnau'); q = lambda *v: C + T @ A(*v); s = ovoide(C, (8.2, 7.8, 7.8)); g.posa('bola', s, R.FER, w=1.2, res=0.13, brill=0.5, pell=R.fer(4, 3.0)); R.elm(g, q(0.2, 3.4, 2.4), T, '', 1.18, 0.05, 0.62)
     for i, P in enumerate((((-6.8, 1.0), (-5.2, -1.4), (-5.8, -3.0), (-3.6, -5.2)), ((6.6, -0.6), (5.0, -2.6), (5.4, -4.6)))): K = np.array([toca(s, q(P[j][0] + (P[j + 1][0] - P[j][0]) * t, P[j][1] + (P[j + 1][1] - P[j][1]) * t, 0), T @ A(0, 0, -1))[0] for j in range(len(P) - 1) for t in np.linspace(0, 1, 7)[:-1]]); g.posa('es%d' % i, cinta(K, 0.5 * np.sin(np.linspace(0.15, np.pi - 0.15, len(K))) + 0.08, np.array([toca(s, K[len(K) // 2], T @ A(0, 0, -1))[1]] * len(K)), 0.25), '#ffb04a', w=0.7, emet=1, ombra=0); g.glow(K[len(K) // 2] + A(0, 0, 1), 4.6, R.LL, 0.5)
     cinta_vent(g, 'ca0', [C + T @ A(-6.5, 3.0, -2), C + A(-11.0, 4.4, -2.6), C + A(-14.0, 2.4, -3.2), C + A(-17.0, 4.0, -3.6)], 3.0, R.ROIG, R.ROIG2, 1); cinta_vent(g, 'ca1', [C + T @ A(-7.0, -0.6, -2), C + A(-11.0, -0.8, -2.4), C + A(-13.6, -2.8, -2.8), C + A(-15.6, -2.0, -3.0)], 2.4, R.ROIG, R.ROIG2, 2)
 
-def fes(v): alt = dict(boletaire=44, abellaire=36, homuncle=42, cervol=50, arnau=46, timbaler=40, carboner=36, boter=38).get(v, 38); g = Figura(gir=-25, cap=0, U=48, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
-NOMS = {'boter_bola': 'boter', 'boletaire_bola': 'boletaire', 'carboner_bola': 'carboner', 'timbaler_bola': 'timbaler', 'abellaire_bola': 'abellaire', 'homuncle_bola': 'homuncle', 'cervol_bola': 'cervol', 'arnau_bola': 'arnau'}
+def fes(v): alt = dict(boletaire=44, abellaire=36, arnau=46, timbaler=40, carboner=36, boter=38).get(v, 38); g = Figura(gir=-25, cap=0, U=48, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
+NOMS = {'boter_bola': 'boter', 'boletaire_bola': 'boletaire', 'carboner_bola': 'carboner', 'timbaler_bola': 'timbaler', 'abellaire_bola': 'abellaire', 'arnau_bola': 'arnau'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)
