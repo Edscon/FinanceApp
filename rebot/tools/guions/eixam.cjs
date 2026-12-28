@@ -2073,6 +2073,7 @@ module.exports = async (page, shot) => {
     must((await mira('E.s.foes.length')) > 40, `poca gent al voltant: ${await mira('E.s.foes.length')}`);
     // Passa a tocar: no s'hi entra sense voler. Quedant-s'hi, sí
     const abans = await mira('({ slots: E.s.slots.map((a) => a.ids.join("+") + a.lvl).join(" "), or: E.s.gold, nivell: E.s.level, tro: E.s.tro.total })');
+    await R(() => { const { hero } = window.rebot.EIXAM.estat().s; hero.hp = hero.maxHp; }); // l'estona de fer punts, quiet enmig de tants, no ha de decidir si hi arriba
     await alPortal(A);
     must(await fins(9, 'E.s.phase === "passa"'), `no entra al portal: ${JSON.stringify(await mira('[E.s.phase, E.s.hero.hp, E.s.hero.x, E.s.hero.y, E.s.portal && E.s.portal.portes, E.avis && E.avis.text]'))}`);
     await R(() => window.rebot.steps(40));
