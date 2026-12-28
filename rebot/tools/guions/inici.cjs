@@ -1,9 +1,9 @@
 // Captures i comprovacions de la pantalla d'inici: l'escena, els cofres, les missions i el regal del dia.
-//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:5&espurnes=90&cofres=2,1,1&calabos=torre" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:5&granats=90&cofres=2,1,1&calabos=torre" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=cofres&dia=20000&cofres=2,1,1" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=regal&dia=20000" 360 640 2
-const { rebots } = require('./comu.cjs');
+const { rebots, confirma } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const must = (ok, msg) => {
@@ -17,8 +17,9 @@ module.exports = async (page, shot) => {
   const [w, h] = [page.viewportSize().width, page.viewportSize().height];
 
   if (what === 'inici') {
+    // (Les dues caixes de monedes, l'una sobre l'altra, agafen el dit quatre punts més enllà per dalt i per baix.)
     // Tot cap a la pantalla, cada cosa al seu lloc, i els punts d'avís on toca
-    const out = await page.$$eval('.camp button', (els) => els.filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.width < 30 || r.height < 28; }).map((b) => b.textContent));
+    const out = await page.$$eval('.camp button', (els) => els.filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.width < 30 || r.height + (b.closest('.pila') ? 8 : 0) < 28; }).map((b) => b.textContent));
     must(!out.length, `botons fora de lloc o massa petits: ${out}`);
     must((await dot('.rombe[data-va=cofres]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.pestanya[data-va=herois]')) && !(await dot('.rombe[data-va=missions]')), 'els punts d’avís no lliguen');
     await shot('216-inici.jpg');
@@ -51,8 +52,8 @@ module.exports = async (page, shot) => {
     await page.click('.carta.cofre[data-id=or] .obre');
     await page.waitForTimeout(1600);
     await shot('218-cofre-obert.jpg');
-    const s = await R(() => ({ v: window.rebot.save.granats, e: window.rebot.save.sparks, g: window.rebot.save.gifts, or: window.rebot.save.cofres.or, desat: JSON.parse(localStorage.getItem('rebot.desat.v1')).granats }));
-    must(s.v >= 24 && s.e >= 55 && s.g === 1 && s.or === 0 && s.desat === s.v, `el cofre d’or: ${JSON.stringify(s)}`);
+    const s = await R(() => ({ v: window.rebot.save.granats, g: window.rebot.save.gifts, or: window.rebot.save.cofres.or, desat: JSON.parse(localStorage.getItem('rebot.desat.v1')).granats }));
+    must(s.v >= 24 && s.g === 1 && s.or === 0 && s.desat === s.v, `el cofre d’or: ${JSON.stringify(s)}`);
     await page.click('.obertura .boto');
     await page.waitForTimeout(400);
     // Dos de fusta seguits, sense tornar a la llista
@@ -84,7 +85,8 @@ module.exports = async (page, shot) => {
     must((await page.locator('.missio.cobra').count()) === 3, 'n’hi hauria d’haver tres per cobrar');
     for (let i = 0; i < 3; i++) {
       await page.click('.missio.cobra');
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(300);
+      must((await confirma(page)).length, 'en cobrar una missió no es veu què se n’aconsegueix');
     }
     must(!(await page.locator('.missio.cobra').count()) && (await page.locator('.missio.cobrada').count()) === 3, 'no s’han cobrat bé');
     await R(() => { window.rebot.save.mis.n.sales = 10; window.rebot.camp(); });
@@ -92,15 +94,20 @@ module.exports = async (page, shot) => {
     await page.click('.tira');
     await page.waitForTimeout(300);
     await page.click('.missio.cobra');
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
+    await confirma(page);
     await page.click('.missio.totes.cobra');
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
+    const surt = await confirma(page);
+    must(surt.some((x) => /^de-cofre/.test(x)), `el premi de totes: ${surt}`);
     must((await R(() => window.rebot.save.cofres.ferro)) === 1 && (await R(() => window.rebot.save.mis.all)), 'el premi de totes no ha arribat');
   } else if (what === 'regal') {
     await page.click('.rombe[data-va=regal]');
     await page.waitForTimeout(400);
     await page.click('.regal.ara');
     await page.waitForTimeout(500);
+    const surt = await confirma(page);
+    must(surt.join() === 'de-granats 6', `el regal: ${surt}`);
     must((await R(() => window.rebot.save.granats)) === 6 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
     await shot('220-regal.jpg');
     await home();

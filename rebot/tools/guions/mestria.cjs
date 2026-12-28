@@ -5,7 +5,7 @@
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=guspira&heroi=cremallot&mestria=feta&variant=1&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=reflux&heroi=pescallunes&mestria=feta&variant=1&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=superat&heroi=fanaler&mestria=9,20,8&seed=12" 360 760 2
-const { rebots } = require('./comu.cjs');
+const { rebots, analisi } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -165,6 +165,7 @@ module.exports = async (page, shot) => {
       rb.manual(false);
     });
     await page.waitForTimeout(3200);
+    await analisi(page);
     const b = await R(() => ({
       files: [...document.querySelectorAll('.avenc .fila')].map((f) => [f.querySelector('span').textContent, f.classList.contains('fet')]),
       oberta: (document.querySelector('.avenc .oberta') || {}).textContent,

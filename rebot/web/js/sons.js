@@ -139,9 +139,6 @@ export function onEvent(ev, s) {
     case 'heal':
       A.play('heal');
       break;
-    case 'spark':
-      A.play('spark');
-      break;
     case 'extra':
       A.play('pick');
       break;

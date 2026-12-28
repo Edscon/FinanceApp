@@ -26,7 +26,7 @@ module.exports = async (page, shot) => {
   const state = () =>
     R(() => {
       const rb = window.rebot;
-      return { zone: rb.run.zone, step: rb.run.step, pact: rb.run.pact, next: rb.run.nextPact, label: rb.g.label, tag: rb.g.pact, gold: rb.run.gold + rb.g.s.gold, sparks: rb.run.sparks + rb.g.s.sparks, phase: rb.g.s.phase, open: rb.UI.isOpen(), banner: rb.g.banner ? `${rb.g.banner.text} / ${rb.g.banner.sub || ''}` : '' };
+      return { zone: rb.run.zone, step: rb.run.step, pact: rb.run.pact, next: rb.run.nextPact, label: rb.g.label, tag: rb.g.pact, gold: rb.run.gold + rb.g.s.gold, granats: rb.run.granats, phase: rb.g.s.phase, open: rb.UI.isOpen(), banner: rb.g.banner ? `${rb.g.banner.text} / ${rb.g.banner.sub || ''}` : '' };
     });
   // Neteja la sala: cada enemic es queda amb un punt de vida i l'heroi hi va de dret
   const clear = () =>
@@ -83,7 +83,7 @@ module.exports = async (page, shot) => {
     await descend();
     const cards = await page.$$eval('.pacte .carta', (els) => els.map((c) => ({ id: c.dataset.pacte, nom: c.querySelector('.nom').textContent, premi: c.querySelector('.premi').textContent })));
     must(cards.length === 2 && cards[0].id !== cards[1].id, `no hi ha dos pactes diferents: ${JSON.stringify(cards)}`);
-    must(cards.every((c) => /d’or/.test(c.premi) && /espurnes/.test(c.premi)), `falta el premi a les cartes: ${JSON.stringify(cards)}`);
+    must(cards.every((c) => /d’or/.test(c.premi) && /granats/.test(c.premi)), `falta el premi a les cartes: ${JSON.stringify(cards)}`);
     // Res no surt de la pantalla
     const fits = await page.$$eval('.pacte .carta, .pacte .boto', (els) => els.every((c) => c.getBoundingClientRect().bottom <= innerHeight && c.getBoundingClientRect().right <= innerWidth));
     must(fits, 'el plafó del pacte no cap a la pantalla');
@@ -107,7 +107,7 @@ module.exports = async (page, shot) => {
     must((await clear()) === 'clear', 'la sala del cap no s’ha netejat');
     await R(() => window.rebot.steps(20));
     const b = await state();
-    must(b.gold - a.gold >= 60 && b.sparks - a.sparks >= 19, `el cap no ha pagat el premi del pacte: or +${b.gold - a.gold}, espurnes +${b.sparks - a.sparks}`);
+    must(b.gold - a.gold >= 60 && b.granats - a.granats >= 3, `el cap no ha pagat el premi del pacte: or +${b.gold - a.gold}, granats +${b.granats - a.granats}`);
     await shot('135-pacte-complert.jpg');
     await loot();
     await descend();
@@ -131,12 +131,12 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     await shot('138-pacte-pausa.jpg');
   } else if (what === 'ultima') {
-    // A la baixada cap a l'última zona el premi són només espurnes
+    // A la baixada cap a l'última zona el premi són només granats
     must((await clear()) === 'clear', 'la sala del cap no s’ha netejat');
     await loot();
     await descend();
     const prizes = await page.$$eval('.pacte .carta .premi', (els) => els.map((c) => c.textContent));
-    must(prizes.length === 2 && prizes.every((t) => /espurnes/.test(t) && !/d’or/.test(t)), `el premi de l’última zona ha de ser només espurnes: ${JSON.stringify(prizes)}`);
+    must(prizes.length === 2 && prizes.every((t) => /granats/.test(t) && !/d’or/.test(t)), `el premi de l’última zona ha de ser només granats: ${JSON.stringify(prizes)}`);
     await shot('137-pacte-ultima.jpg');
   } else throw new Error(`captura desconeguda: ${what}`);
 };

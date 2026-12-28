@@ -2,7 +2,7 @@
 // els panells (eixam-panells.js). En surt quan s'acaba el viatge, quan l'heroi cau o quan es plega.
 import * as X from './eixam.js';
 import { COSES, LLOCS } from './eixam-camp.js';
-import { ARTEFACTES, RECEPTES, FOES, TOMBA, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, RUTA, MAPES, PASSOS, DARRER, VIATGE, tretDiu } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PROESES, FOES, TOMBA, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, RUTA, MAPES, PASSOS, DARRER, VIATGE, tretDiu } from './eixam-dades.js';
 import { mida, pinta, midaMostra, pintaMostra, resolucio, esFerit, escala, LLETRA } from './eixam-dibuix.js';
 import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
@@ -36,6 +36,8 @@ import { HEROES } from './data.js';
 import { alEixam } from './herois.js';
 import * as EQUIP from './equip.js';
 import * as PROESA from './proeses.js';
+import { suma } from './monedes.js';
+import { ending } from './final.js';
 import * as AN from './anuncis.js';
 import { PAL, llumDe, postura, prepare, clearSprites, quedaNomes } from './art.js';
 import { enOrdre, totDe } from './carregues.js';
@@ -285,23 +287,22 @@ function acaba(won, quit = false) {
   if (o.guarda) o.guarda(null);
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
-    grau: s.grau, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), guany: s.guany, kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
+    grau: s.grau, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
     foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far, nit: s.nit,
   });
   o.store();
-  const surt = (again) => {
-    tanca();
-    o.onFi(got.sparks, again);
-  };
-  UI.ending({
+  const fetes = got.proeses.map((id) => PROESES[id]);
+  let mes = 0; // els granats que hi suma el botó del final
+  ending({
     won,
     title: won ? 'Viatge acabat' : quit ? 'Retirada' : 'Has caigut',
     sub: won ? 'Has vençut l’Apagallums i el far torna a cremar.' : T('{name}, mapa {n} de {total}', { name: tr(NITS[s.nit].name), n: s.mapa + 1, total: PASSOS }),
+    gran: [rellotge(s.t), 'Temps'],
     note: got.puja ? T('S’ha obert un grau nou: {name}', { name: tr(GRAUS[got.puja].name) }) : got.record ? 'Rècord nou!' : null,
-    hero: s.hero.type,
+    punts: Math.floor(s.punts),
+    rang: got.rang,
     path: null,
-    rang: { ...got.rang, hero: s.hero.type },
-    viatge: { punts: Math.floor(s.punts), mapes: Array.from({ length: PASSOS }, (_, i) => {
+    viatge: { mapes: Array.from({ length: PASSOS }, (_, i) => {
       const id = i === PASSOS - 1 ? DARRER : s.ruta[i];
       return { icon: id ? VI.EMBLEMA[id] : 'portal', name: id ? NITS[id].name : '???', fet: i < passats || (!!id && s.vencuts.includes(id)), ara: !won && i === s.mapa };
     }) },
@@ -309,13 +310,18 @@ function acaba(won, quit = false) {
     relics: s.slots.map(idDe),
     mal: PANELL.quiPica(s, 6),
     trob: s.tro.ordre.map((k) => [iconaDe(k), s.tro.n[k]]),
-    loot: got,
+    loot: { granats: got.granats, chests: got.chests },
     feats: got.proeses,
-    mastery: null,
-    sparks: got.sparks,
-    tip: null,
-    onDone: () => surt(false),
-    onAgain: () => surt(true),
+    onMes: () => {
+      mes = META.bankMes(save, got.granats);
+      o.store();
+      return mes;
+    },
+    // A l'inici es veu tot junt: el del viatge i el de les proeses que s'hi han fet
+    onDone: () => {
+      tanca();
+      o.onFi({ ...suma({ granats: got.granats + mes, cofres: got.chests }, ...fetes.filter((p) => !p.obre)), obre: fetes.filter((p) => p.obre) });
+    },
   });
 }
 const rellotge = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;

@@ -15,6 +15,8 @@ import * as META from './meta.js';
 import * as RANG from './rang.js';
 import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
+import * as MONEDA from './monedes.js';
+import { ending, prepara as preparaFinal } from './final.js';
 import { dona as donaFrags } from './fragments.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
@@ -48,7 +50,7 @@ const g = {
   aim: null,
   goldShown: 0,
   goldPop: 0,
-  sparkPop: 0,
+  granatPop: 0,
   relicPop: null,
   hurtT: 0,
   combo: { n: 0, pop: 0, fade: 0 },
@@ -119,7 +121,8 @@ function campRoom() {
 // Dia d'avui, per a les missions i el regal (?dia=20000 el fixa a les proves)
 const today = () => +q.get('dia') || COFRES.dayOf();
 
-function openCamp(gained = 0) {
+// premi: el que s'acaba de guanyar, per ensenyar-ho en arribar-hi (vegeu `aconseguits`)
+function openCamp(premi = null) {
   g.mode = 'camp';
   META.setMode(save, true); // «Juga» és sempre l'Eixam; als rebots s'hi entra des de «Modes»
   g.leaving = false;
@@ -149,7 +152,7 @@ function openCamp(gained = 0) {
     mostra: (cv, o) => EIXAM.mostra(cv, { hero: save.hero, ...o }), // les finestretes del receptari
     save,
     day: today(),
-    gained,
+    premi,
     stats: records,
     onStart: descend,
     onSettings: openSettings,
@@ -319,6 +322,12 @@ function startSwarm(test = false, nit = null) {
   UI.hubClose();
   run = null;
   Object.assign(g, { mode: 'eixam', run: null, room: null, leaving: false, exiting: null, fade: 0 });
+  if (!test && !nit) {
+    // Entrar-hi costa una torxa; reprendre un viatge a mitges, no
+    MONEDA.gastaTorxa(save);
+    SAVE.store(save);
+  }
+  preparaFinal();
   paused = false;
   EIXAM.inicia({
     v,
@@ -334,11 +343,7 @@ function startSwarm(test = false, nit = null) {
       SAVE.store(save);
     },
     onOpts: setOpt,
-    onFi: (sparks, again) => {
-      openCamp(sparks);
-      // El viatge torna a començar al primer mapa: si se n'havia reprès un de més endavant, potser encara no hi és
-      if (again) tinc(perJugar(save)) ? startSwarm() : descend();
-    },
+    onFi: openCamp,
   });
 }
 const partida = () => (RUN.DUNGEONS[save.dungeon].swarm ? startSwarm() : startRun());
@@ -346,6 +351,7 @@ const partida = () => (RUN.DUNGEONS[save.dungeon].swarm ? startSwarm() : startRu
 function startRun() {
   const test = ses.first;
   ses.first = false;
+  preparaFinal();
   UI.hubClose();
   UI.pauseButton(true, openPause);
   g.mode = 'run';
@@ -514,11 +520,6 @@ function bank(s) {
     run.gold += s.fee;
     s.fee = 0;
   }
-  if (s.sparks) {
-    run.sparks += s.sparks;
-    s.sparks = 0;
-    g.sparkPop = 1;
-  }
   run.hp = s.hero.hp;
   run.vampN = s.vampN;
   if (s.stats.best > run.best) run.best = s.stats.best;
@@ -669,7 +670,6 @@ function finish(won, quit = false) {
   UI.pauseButton(false);
   if (won) A.play('victory');
   const zone = RUN.zonesOf(run)[run.zone];
-  const sparks = RUN.payout(run);
   const opened = META.opens(save, run);
   const vigil = RUN.isVigil(run);
   const well = RUN.isWell(run);
@@ -677,16 +677,17 @@ function finish(won, quit = false) {
   const record = vigil ? (run.hours || 0) > (save.rec.vetlla || 0) : well && trams > 0 && run.zone > (save.rec.pou || 0);
   const near = well ? Math.max(0, run.zone - 3) : 0; // del Pou es dibuixen els quatre últims trams
   COFRES.refresh(save, today(), META.openIds(save));
-  const loot = META.bankRun(save, run, sparks);
+  const loot = META.bankRun(save, run);
   // I l'avenç dels seus reptes passa al desat
   const mastery = META.bankMastery(save, run);
   SAVE.store(save);
-  UI.ending({
+  let mes = 0; // els granats que hi suma el botó del final
+  ending({
     won,
     title: won ? (RUN.isMine(run) ? 'Veta trobada' : vigil ? 'S’ha fet de dia' : 'Has vençut') : quit ? 'Retirada' : 'Has caigut',
     sub: RUN.isMine(run) ? (won ? (loot.paid ? 'Has buidat la mina d’avui. Demà, una altra.' : 'El premi d’avui ja el tenies.') : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: 3 })) : well ? T('Has arribat al tram {n} del Pou, sala {m} de {total}.', { n: run.zone + 1, m: run.step, total: RUN.lenOf(run) }) : vigil ? (won ? 'Has aguantat tota la nit vora el foc.' : T('Has aguantat {n} hores de {total}.', { n: run.hours || 0, total: RUN.NIGHT })) : won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} a {nivell}.', { name: I18N.tr(RUN.dungeonOf(run).to), nivell: I18N.tr(RUN.levelAt(run.level).name) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
     note: record ? 'Rècord nou!' : opened ? (opened.next ? T('S’ha obert {name}, i també la dificultat {nivell} del mapa que acabes de vèncer.', { name: I18N.tr(opened.next.to), nivell: I18N.tr(RUN.levelAt(opened.level).name) }) : T('S’ha obert la dificultat {nivell} d’aquest mapa.', { nivell: I18N.tr(RUN.levelAt(opened.level).name) })) : null,
-    hero: run.hero,
+    gran: vigil ? [run.hours || 0, 'Hores aguantades'] : [run.rooms - (won ? 0 : 1), 'Sales superades'],
     path: { zones: (well ? RUN.zonesOf(run).slice(near, run.zone + 1) : RUN.zonesOf(run)).map((z) => z.name), len: RUN.lenOf(run), zone: run.zone - near, step: run.step, deep: run.deep ? 'Fons' : null },
     stats: [
       vigil ? [run.hours || 0, 'hores'] : [run.rooms - (won ? 0 : 1), 'sales'],
@@ -695,17 +696,14 @@ function finish(won, quit = false) {
       [run.earned, 'or'],
     ],
     relics: run.relics,
-    loot: loot,
+    loot,
     mastery,
-    sparks: sparks + loot.sparks,
-    tip: CODEX.claimable(save) ? 'Tens una fita per cobrar al còdex.' : META.affordable(save) ? 'Tens prou espurnes per a una millora.' : null,
-    onDone: () => openCamp(sparks),
-    // Drecera: una altra partida amb el mateix heroi, sense passar pel campament
-    onAgain: () => {
-      openCamp(sparks);
-      META.setMode(save, false);
-      startRun();
+    onMes: () => {
+      mes = META.bankMes(save, loot.granats);
+      SAVE.store(save);
+      return mes;
     },
+    onDone: () => openCamp({ granats: loot.granats, claus: loot.claus, cofres: loot.chests }),
   });
 }
 
@@ -720,6 +718,14 @@ function drop(x, y, n) {
   ses.pending += shown;
   const [tx, ty] = coinTarget();
   FX.coins(g.fx, x, y, shown, tx, ty);
+}
+
+// Granats que s'acaben d'aconseguir: el número, i el comptador de dalt fa un bot
+const GRANAT = '#ff7a6e';
+function mesGranats(n, x, y) {
+  run.granats = (run.granats ?? run.elits ?? 0) + n;
+  FX.num(g.fx, x, y, `+${n}`, GRANAT, 7);
+  g.granatPop = 1;
 }
 
 function comboUp(n) {
@@ -903,7 +909,7 @@ function onEvent(ev) {
         fx.rings[fx.rings.length - 1].light = true;
         FX.shake(fx, 3);
         FX.num(fx, Math.max(26, Math.min(RW - 26, ev.x)), ev.y - 24, 'Secret', PAL.gold, 7.5);
-        if (ev.sparks) FX.num(fx, Math.max(26, Math.min(RW - 26, ev.x)), ev.y - 12, `+${ev.sparks}`, PAL.spirit, 6.5);
+        if (ev.granats) mesGranats(ev.granats, Math.max(26, Math.min(RW - 26, ev.x)), ev.y - 12);
         drop(ev.x, ev.y - 6, ev.gold);
         break;
       }
@@ -1163,10 +1169,6 @@ function onEvent(ev) {
       FX.sparks(fx, ev.x, ev.y - 6, 10, '#ffc2c8', 70, -Math.PI / 2, 1.6);
       FX.num(fx, ev.x, ev.y - 16, ev.n === 1 ? '+mig cor' : ev.n === 2 ? '+1 cor' : T('+{n} cors', { n: I18N.num(ev.n / 2) }), '#ff9aa2', 6.5);
       g.hurtT = 0;
-      break;
-    case 'spark':
-      FX.sparks(fx, ev.x, ev.y - 4, 8, PAL.spirit, 80, -Math.PI / 2, 2.4);
-      FX.num(fx, ev.x + 6, ev.y - 4, `+${ev.n}`, PAL.spirit, 6.5);
       break;
     case 'extra':
       FX.num(fx, h.x, h.y - 18, 'Segon vol', PAL.spiritHot, 7.5);
@@ -1954,9 +1956,8 @@ function onEvent(ev) {
       }
       const rw = RUN.rewardOf(run, s.kind, won);
       if (rw) {
-        if (rw.sparks) {
-          s.sparks += rw.sparks;
-          FX.num(fx, h.x + 8, h.y - 12, `+${rw.sparks}`, PAL.spirit, 7);
+        if (rw.granats) {
+          mesGranats(rw.granats, h.x + 8, h.y - 12);
         }
         if (rw.gold) {
           s.gold += rw.gold;
@@ -2286,7 +2287,7 @@ function tick(dt) {
   FX.update(g.fx, dt);
   updateAnim(v, dt);
   g.goldPop = Math.max(0, g.goldPop - dt * 5);
-  g.sparkPop = Math.max(0, g.sparkPop - dt * 4);
+  g.granatPop = Math.max(0, g.granatPop - dt * 4);
   g.hurtT = Math.max(0, g.hurtT - dt);
   g.combo.pop = Math.max(0, g.combo.pop - dt * 6);
   if (g.relicPop && (g.relicPop.t += dt) > 0.5) g.relicPop = null;
@@ -2397,8 +2398,13 @@ async function boot() {
     splash.classList.add('fora');
     setTimeout(() => splash.remove(), 500);
   }
-  // Paràmetres per a proves: ?espurnes=500&herois=tots&heroi=arlequi&millores=max&calabos=torre&dificultat=2
-  if (q.get('espurnes')) save.sparks = +q.get('espurnes');
+  // Paràmetres per a proves: ?granats=500&herois=tots&heroi=arlequi&millores=max&calabos=torre&dificultat=2
+  // ?granats=120, ?safirs=90, ?claus=3 i ?torxes=5 (o 5,300: en falten 300 segons per a la pròxima) en donen; ?cofres=2,1,1, de fusta, de ferro i d'or
+  for (const k of ['granats', 'safirs', 'claus']) if (q.get(k)) save[k] = +q.get(k);
+  if (q.get('torxes')) {
+    const [n, seg] = q.get('torxes').split(',').map(Number);
+    save.torxes = { n, t: seg ? Date.now() + seg * 1000 - MONEDA.TORXA.cada : 0 };
+  }
   if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);
   A.init(save.opts);
   document.addEventListener('visibilitychange', () => {
@@ -2412,9 +2418,8 @@ async function boot() {
   // ?mestria=feta dona per fets els reptes de l'heroi triat (o ?mestria=9,20,7 hi posa xifres); ?variant=1 li tria la variant
   if (q.get('mestria')) META.setMastery(save, save.hero, q.get('mestria'));
   if (q.get('variant')) META.setAlt(save, save.hero, q.get('variant') === '1');
-  // ?nivell=6 posa l'heroi triat a aquest nivell; ?granats=120 i ?cofres=2,1,1 (fusta, ferro i or) en donen
+  // ?nivell=6 posa l'heroi triat a aquest nivell
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
-  if (q.get('granats')) save.granats = +q.get('granats');
   // ?frags=arlequi:9,roc:4 dona fragments d'aquests herois
   if (q.get('frags')) for (const x of q.get('frags').split(',')) donaFrags(save, x.split(':')[0], +x.split(':')[1]);
   // ?equip=2 posa una peça d'aquesta raresa (de 0 a 3) a cada lloc, i &peces=12 en deixa tantes més a la bossa
@@ -2448,7 +2453,7 @@ async function boot() {
   // ?viatge=3,1: l'Eixam, fins on s'ha arribat en cada grau: els caps vençuts en el primer, en el segon… (amb 4, el viatge s'ha acabat i s'obre el grau següent)
   (q.get('viatge') || '').split(',').forEach((x, grau) => {
     const n = Math.min(RUTA.length, +x || 0);
-    if (n && META.gradeOpen(save, grau)) META.bankSwarm(save, { grau, won: n === RUTA.length, vencuts: RUTA.slice(0, n), passats: Math.min(RUTA.length - 1, n), t: 400 * n, punts: 7800 * n, guany: 90 * n, kills: 900 * n, lit: 4 * n, elits: 0, net: 9 });
+    if (n && META.gradeOpen(save, grau)) META.bankSwarm(save, { grau, won: n === RUTA.length, vencuts: RUTA.slice(0, n), passats: Math.min(RUTA.length - 1, n), t: 400 * n, punts: 7800 * n, kills: 900 * n, lit: 4 * n, elits: 0, net: 9 });
   });
   // ?marques=21000,9000: els punts d'altres viatges, amb el grau que hi ha triat
   if (q.get('marques')) q.get('marques').split(',').forEach((p, i) => RANG.apunta(save, { p: +p, g: META.gradeOf(save), m: Math.min(RUTA.length, Math.floor(+p / 9000)), t: Math.round(300 + +p / 25), k: Math.round(+p / 9), l: 4 + Math.round(+p / 700), h: Object.keys(HEROES)[i % 8] }));

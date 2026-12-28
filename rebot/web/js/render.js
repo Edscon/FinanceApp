@@ -2238,10 +2238,10 @@ function hud(v, g) {
     const name = left >= 2 ? 'heart' : left === 1 ? 'heartHalf' : 'heartEmpty';
     ctx.drawImage(icon(name, hs), Math.round(12 * u + i * hs * 0.98 + jig), Math.round(cy - hs / 2));
   }
-  // Or (i espurnes, la moneda que es conserva)
+  // Or (i granats, la moneda que es conserva)
   const run = g.run;
-  const sparks = run ? run.sparks : 0;
-  const gy = sparks > 0 ? cy - 9 * u : cy;
+  const granats = run ? run.granats : 0;
+  const gy = granats > 0 ? cy - 9 * u : cy;
   ctx.font = `${21 * u}px "Rebot Tinta", sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'right';
@@ -2253,14 +2253,14 @@ function hud(v, g) {
   ctx.fillText(txt, gx, gy + 1 * u);
   ctx.drawImage(icon('coin', cs), Math.round(gx - tw - cs - 4 * u), Math.round(gy - cs / 2));
   v.coinAt = [gx - tw - cs / 2 - 4 * u, gy];
-  if (sparks > 0) {
+  if (granats > 0) {
     const sy = cy + 12 * u;
-    const ss = 15 * u * (1 + (g.sparkPop || 0) * 0.3);
+    const ss = 15 * u * (1 + (g.granatPop || 0) * 0.3);
     ctx.font = `${16 * u}px "Rebot Tinta", sans-serif`;
-    const st = String(sparks);
-    ctx.fillStyle = PAL.spirit;
+    const st = String(granats);
+    ctx.fillStyle = '#ff7a6e';
     ctx.fillText(st, gx, sy + 1 * u);
-    ctx.drawImage(icon('spark', ss), Math.round(gx - ctx.measureText(st).width - ss - 3 * u), Math.round(sy - ss / 2));
+    ctx.drawImage(icon('granat', ss), Math.round(gx - ctx.measureText(st).width - ss - 3 * u), Math.round(sy - ss / 2));
   }
   // Centre: nom de la zona i camí fins al cap final, o la vida del cap
   ctx.textAlign = 'center';

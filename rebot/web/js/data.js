@@ -4,7 +4,7 @@
 // rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.075';
+export const VERSION = '0.076';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -332,25 +332,25 @@ export const ENEMIES = {
   // Caps finals
   // jail: el Carceller. Porta el davant de ferro (`front`, com els miralls) i les seves reixes l’enxampen a ell també.
   // A cada fase: arc, l’amplada del ferro; far, fins on corre; key, el que treu la clau (en mig cors)
-  carceller: { name: 'El Carceller', sprite: 'carceller', dazed: 'carceller_pres', r: 13.5, mass: 6, hp: 115, gold: [26, 32], ai: 'carceller', entry: 'fosca', elite: true, sparks: 16, front: 0.12, jail: true, arc: [3, 3.4], far: [76, 100], key: [2, 3], hand: [19, 12], glow: '#ffb35a', phase2: { name: 'El Carceller Sense Presos', sprite: 'carceller2', hand: [24, 15], dazed: 'carceller2_pres', adds: ['grillo', 2] } },
+  carceller: { name: 'El Carceller', sprite: 'carceller', dazed: 'carceller_pres', r: 13.5, mass: 6, hp: 115, gold: [26, 32], ai: 'carceller', entry: 'fosca', elite: true, front: 0.12, jail: true, arc: [3, 3.4], far: [76, 100], key: [2, 3], hand: [19, 12], glow: '#ffb35a', phase2: { name: 'El Carceller Sense Presos', sprite: 'carceller2', hand: [24, 15], dazed: 'carceller2_pres', adds: ['grillo', 2] } },
   // stone: pell de pedra. Només rep tot el mal penjat de la vora, on falta la barana
-  troll: { name: 'El Troll del Peatge', sprite: 'troll', dazed: 'troll_vora', r: 13.5, mass: 6, hp: 76, gold: [24, 30], ai: 'troll', entry: 'cau', elite: true, sparks: 14, shut: 0.45, stone: true, glow: '#ffc764', phase2: { name: 'El Troll Sense Pont', sprite: 'troll2', dazed: 'troll2_vora', adds: ['titella', 1] } },
+  troll: { name: 'El Troll del Peatge', sprite: 'troll', dazed: 'troll_vora', r: 13.5, mass: 6, hp: 76, gold: [24, 30], ai: 'troll', entry: 'cau', elite: true, shut: 0.45, stone: true, glow: '#ffc764', phase2: { name: 'El Troll Sense Pont', sprite: 'troll2', dazed: 'troll2_vora', adds: ['titella', 1] } },
   // straw: el cos és de palla. Mentre no li fan saltar el cap amb una carbassa, només rep `shut` del mal
-  espantall: { name: 'L’Espantall', sprite: 'espantall', dazed: 'espantall_caigut', r: 13, mass: 6, hp: 92, gold: [22, 28], ai: 'espantall', entry: 'brota', elite: true, sparks: 12, shut: 0.35, straw: true, phase2: { name: 'L’Espantall Encès', sprite: 'espantall2', dazed: 'espantall2_caigut', adds: ['porquet', 1] } },
-  cucut_rei: { name: 'El Cucut Major', sprite: 'cucut_rei', out: 'cucut_rei_fora', r: 13, mass: 6, hp: 125, gold: [18, 24], ai: 'cucut_rei', entry: 'cau', elite: true, sparks: 10, shut: 0.45, glow: '#ffcf6b', phase2: { name: 'El Cucut Desbocat', sprite: 'cucut_rei2', out: 'cucut_rei2_fora', adds: ['cucut', 2] } },
+  espantall: { name: 'L’Espantall', sprite: 'espantall', dazed: 'espantall_caigut', r: 13, mass: 6, hp: 92, gold: [22, 28], ai: 'espantall', entry: 'brota', elite: true, shut: 0.35, straw: true, phase2: { name: 'L’Espantall Encès', sprite: 'espantall2', dazed: 'espantall2_caigut', adds: ['porquet', 1] } },
+  cucut_rei: { name: 'El Cucut Major', sprite: 'cucut_rei', out: 'cucut_rei_fora', r: 13, mass: 6, hp: 125, gold: [18, 24], ai: 'cucut_rei', entry: 'cau', elite: true, shut: 0.45, glow: '#ffcf6b', phase2: { name: 'El Cucut Desbocat', sprite: 'cucut_rei2', out: 'cucut_rei2_fora', adds: ['cucut', 2] } },
   // weights: contrapesos que cal tocar per aturar-lo. Mentre en queda cap d'alçat, només rep `shut` del mal
-  rellotger: { name: 'El Gran Rellotge', sprite: 'rellotger', r: 15, mass: 60, hp: 95, gold: [26, 32], ai: 'rellotger', entry: 'brota', elite: true, sparks: 16, rooted: true, shut: 0.35, weights: true, glow: '#ffcf6b', phase2: { name: 'El Gran Rellotge Boig', sprite: 'rellotger2', adds: ['corda', 1] } },
+  rellotger: { name: 'El Gran Rellotge', sprite: 'rellotger', r: 15, mass: 60, hp: 95, gold: [26, 32], ai: 'rellotger', entry: 'brota', elite: true, rooted: true, shut: 0.35, weights: true, glow: '#ffcf6b', phase2: { name: 'El Gran Rellotge Boig', sprite: 'rellotger2', adds: ['corda', 1] } },
   // twin: el bessó que entra amb ell, a l'altra banda. link: no té vida pròpia, tot el mal que rep el perd l'altre.
   // angry: dibuixos del bessó a la segona fase
-  bessons: { name: 'Els Bessons de l’Hora', sprite: 'sol', out: 'sol_despert', r: 12, mass: 60, hp: 200, gold: [28, 34], ai: 'bessons', entry: 'cau', elite: true, sparks: 18, rooted: true, plural: true, shut: 0.35, twin: 'lluna', glow: '#ffcf6b', phase2: { name: 'Els Bessons Desfermats', sprite: 'sol2', out: 'sol2_despert', adds: ['cucut', 1] } },
+  bessons: { name: 'Els Bessons de l’Hora', sprite: 'sol', out: 'sol_despert', r: 12, mass: 60, hp: 200, gold: [28, 34], ai: 'bessons', entry: 'cau', elite: true, rooted: true, plural: true, shut: 0.35, twin: 'lluna', glow: '#ffcf6b', phase2: { name: 'Els Bessons Desfermats', sprite: 'sol2', out: 'sol2_despert', adds: ['cucut', 1] } },
   lluna: { name: 'La Lluna', sprite: 'lluna', out: 'lluna_desperta', r: 12, mass: 60, hp: 200, gold: [0, 0], ai: 'lluna', elite: true, rooted: true, shut: 0.35, link: 'bessons', glow: '#9fc4ff', angry: { sprite: 'lluna2', out: 'lluna2_desperta' } },
-  campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 185, gold: [14, 18], ai: 'campana', entry: 'cau', elite: true, sparks: 6, fem: true, phase2: { name: 'La Campana Esquerdada', sprite: 'campana2', adds: ['ratpenat', 1] } },
-  flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 155, gold: [16, 20], ai: 'flor', entry: 'brota', eats: 'llotet', elite: true, sparks: 8, rooted: true, fem: true, phase2: { name: 'La Flor Desclosa', sprite: 'flor2', shut: 'flor2_tancada', adds: ['llotet', 3] } },
-  forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 275, gold: [20, 26], ai: 'forjador', entry: 'foc', quench: true, elite: true, sparks: 10, hot: true, phase2: { name: 'El Forjador Roent', sprite: 'forjador2', adds: ['bomba', 2] } },
+  campana: { name: 'La Campana Vella', sprite: 'campana', r: 13, mass: 6, hp: 185, gold: [14, 18], ai: 'campana', entry: 'cau', elite: true, fem: true, phase2: { name: 'La Campana Esquerdada', sprite: 'campana2', adds: ['ratpenat', 1] } },
+  flor: { name: 'La Flor del Fang', sprite: 'flor', r: 13, mass: 60, hp: 155, gold: [16, 20], ai: 'flor', entry: 'brota', eats: 'llotet', elite: true, rooted: true, fem: true, phase2: { name: 'La Flor Desclosa', sprite: 'flor2', shut: 'flor2_tancada', adds: ['llotet', 3] } },
+  forjador: { name: 'El Forjador', sprite: 'forjador', r: 13.5, mass: 6, hp: 275, gold: [20, 26], ai: 'forjador', entry: 'foc', quench: true, elite: true, hot: true, phase2: { name: 'El Forjador Roent', sprite: 'forjador2', adds: ['bomba', 2] } },
   // phase2.cracked: dibuix amb el mirall esquerdat. phase2.cracks: cops per darrere que calen per trencar-li el mirall.
   // L'Apagallums: el cap amagat, al fons de tot. `shade`: part del mal que rep quan no és dins la claror de cap fanal encès
-  apagallums: { name: 'L’Apagallums', sprite: 'apagallums', lit: 'apagallums_clar', r: 13.5, mass: 6, hp: 90, gold: [40, 50], ai: 'apagallums', entry: 'fosca', elite: true, sparks: 20, shade: 0.2, glow: '#8fb4ff', phase2: { name: 'L’Apagallums Eclipsat', sprite: 'apagallums2', lit: 'apagallums2_clar', adds: ['ratpenat', 2] } },
-  mirallera: { name: 'La Mirallera', sprite: 'mirallera', low: 'mirallera_baixa', r: 13.5, mass: 6, hp: 170, gold: [24, 30], ai: 'mirallera', entry: 'vidre', elite: true, sparks: 12, fem: true, front: 0.35, glow: '#d9a0ff', phase2: { name: 'La Mirallera Esberlada', sprite: 'mirallera2', low: 'mirallera2_baixa', cracked: 'mirallera2_esquerdada', cracks: 2, adds: ['reflex', 2] } },
+  apagallums: { name: 'L’Apagallums', sprite: 'apagallums', lit: 'apagallums_clar', r: 13.5, mass: 6, hp: 90, gold: [40, 50], ai: 'apagallums', entry: 'fosca', elite: true, shade: 0.2, glow: '#8fb4ff', phase2: { name: 'L’Apagallums Eclipsat', sprite: 'apagallums2', lit: 'apagallums2_clar', adds: ['ratpenat', 2] } },
+  mirallera: { name: 'La Mirallera', sprite: 'mirallera', low: 'mirallera_baixa', r: 13.5, mass: 6, hp: 170, gold: [24, 30], ai: 'mirallera', entry: 'vidre', elite: true, fem: true, front: 0.35, glow: '#d9a0ff', phase2: { name: 'La Mirallera Esberlada', sprite: 'mirallera2', low: 'mirallera2_baixa', cracked: 'mirallera2_esquerdada', cracks: 2, adds: ['reflex', 2] } },
 };
 
 // Campions: enemics normals que surten amb un tret afegit, més vida i més or.
@@ -360,7 +360,7 @@ export const TRAITS = {
   blindat: { name: 'Blindat', color: '#a9c0d6', armor: 0.6 },
   explosiu: { name: 'Explosiu', color: '#ff6a3c', r: 30, dmg: 14 },
 };
-export const CHAMP = { hp: 1.5, gold: 2, sparks: 1, granat: 2 }; // granat: cada quants campions d'una sala en deixa un
+export const CHAMP = { hp: 1.5, gold: 2, granat: 2 }; // granat: cada quants campions d'una sala en deixa un
 
 // Radi de la claror d'un fanal encès
 export const LIGHT = 46;
@@ -400,8 +400,8 @@ export const PROPS = {
   pes: { sprite: 'pes', down: 'pes_avall', r: 7, solid: true, weight: true },
   // L'armadura que l'Escuder deixa plantada (vegeu `plant` a sim.js)
   armadura: { sprite: 'escuder_arm', r: 6.3, solid: true, suit: true },
-  // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i espurnes
-  esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], sparks: 2 },
+  // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i un granat
+  esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], granats: 1 },
   // Carbassa: l'heroi la pica i surt rodolant contra qui trobi (vegeu `rollers` a sim.js). roll: què pesa; wear: xocs que aguanta
   carbassa: { sprite: 'carbassa', worn: 'carbassa_tocada', ball: 'carbassa_bola', r: 7.5, solid: true, roll: 0.9, wear: 3, gold: [1, 3] },
   // Reixes de la Presó: cada cop que l'heroi s'atura, les alçades baixen i les abaixades pugen (vegeu `swap` a sim.js).

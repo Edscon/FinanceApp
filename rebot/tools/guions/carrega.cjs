@@ -158,7 +158,7 @@ module.exports = async (page, shot) => {
   if (what === 'qualitat') {
     // Als ajustos: cada toc, la següent; es nota de seguida i es recorda
     const noms = { ca: ['Automàtica', 'Alta', 'Mitjana', 'Lleugera'], es: ['Automática', 'Alta', 'Media', 'Ligera'], en: ['Automatic', 'High', 'Medium', 'Low'] }[lang];
-    await page.click('.roda');
+    await page.click('.camp .menu');
     await page.waitForTimeout(400);
     const llegeix = () => R(() => ({ text: document.querySelector('.fila.dibuix b').textContent, w: document.querySelector('canvas').width }));
     const L = [await llegeix()];

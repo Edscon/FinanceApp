@@ -70,7 +70,7 @@ module.exports = async (page, shot) => {
     await R(() => window.rebot.steps(200, null, true));
     await page.waitForTimeout(1600);
     const txt = await page.locator('body').innerText();
-    must(/S’ha fet de dia/.test(txt) && /Rècord nou/.test(txt) && /12\s*hores/.test(txt), `el final no és el que toca: ${txt.slice(0, 400)}`);
+    must(/S’ha fet de dia/.test(txt) && /Rècord nou/.test(txt) && /Hores aguantades\s*12/.test(txt), `el final no és el que toca: ${txt.slice(0, 400)}`);
     await shot('211-vetlla-alba.jpg');
   } else if (what === 'seguida') {
     // Tota una hora: s'acaba, es tria la relíquia i la següent comença al mateix lloc, sense portes

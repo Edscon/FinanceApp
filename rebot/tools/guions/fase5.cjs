@@ -1,8 +1,8 @@
 // Captures i comprovacions de la fase 5 (campament, herois, millores, habilitats i segon alè).
 // Ús:
-//   node tools/play.cjs tools/guions/fase5.cjs "captura=camp&espurnes=135&herois=tots" 360 760 2
+//   node tools/play.cjs tools/guions/fase5.cjs "captura=camp&granats=135&herois=tots" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=herois&frags=arlequi:10" 360 760 2
-//   node tools/play.cjs tools/guions/fase5.cjs "captura=millores&espurnes=400" 360 760 2
+//   node tools/play.cjs tools/guions/fase5.cjs "captura=millores&granats=400" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=habilitat&heroi=roc&seed=5&enemics=rata,ratpenat&n=6" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=ale&seed=5&millores=max" 360 760 2
 const { rebots } = require('./comu.cjs');
@@ -47,8 +47,8 @@ module.exports = async (page, shot) => {
       await page.waitForTimeout(160);
     }
     await page.waitForTimeout(500);
-    const s = await R(() => ({ up: window.rebot.save.up, sparks: window.rebot.save.sparks, saved: JSON.parse(localStorage.getItem('rebot.desat.v1')) }));
-    must(s.up.forca === 2 && s.up.vida === 1 && s.sparks === +q.get('espurnes') - spent, `millores incorrectes (gastat ${spent}): ${JSON.stringify(s)}`);
+    const s = await R(() => ({ up: window.rebot.save.up, granats: window.rebot.save.granats, saved: JSON.parse(localStorage.getItem('rebot.desat.v1')) }));
+    must(s.up.forca === 2 && s.up.vida === 1 && s.granats === +q.get('granats') - spent, `millores incorrectes (gastat ${spent}): ${JSON.stringify(s)}`);
     must(s.saved && s.saved.up.forca === 2, 'no s’ha desat');
     await shot('24-millores.jpg');
   } else if (what === 'habilitat') {

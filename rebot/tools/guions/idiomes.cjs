@@ -1,8 +1,8 @@
 // Idiomes i accessibilitat (fase 20): cada pantalla en cada idioma, sense textos per traduir i sense res que surti del marc.
-//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=es&codex=mig&espurnes=900&herois=tots&nivell=6&mestria=9,20,7" 360 760 2
-//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=en&codex=ple&espurnes=900&herois=tots&nivell=6&mestria=feta" 360 760 2
-//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=es&codex=ple&espurnes=900&herois=tots&nivell=6&text=2" 360 640 2
-//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=ca&codex=ple&espurnes=900&herois=tots&nivell=6&text=2" 360 640 2
+//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=es&codex=mig&granats=900&herois=tots&nivell=6&mestria=9,20,7" 360 760 2
+//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=en&codex=ple&granats=900&herois=tots&nivell=6&mestria=feta" 360 760 2
+//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=es&codex=ple&granats=900&herois=tots&nivell=6&text=2" 360 640 2
+//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=ca&codex=ple&granats=900&herois=tots&nivell=6&text=2" 360 640 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=joc&idioma=en&seed=5" 360 760 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=joc&idioma=es&seed=5&text=2&daltonic=1" 360 640 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=tria" 360 760 2
@@ -11,6 +11,7 @@ const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
 
+const { analisi } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const Q = new URL(page.url()).searchParams;
   const what = Q.get('captura');
@@ -99,7 +100,7 @@ module.exports = async (page, shot) => {
     }
     await R(() => window.rebot.camp());
     await page.waitForTimeout(300);
-    await page.click('.camp .roda');
+    await page.click('.camp .menu');
     await page.waitForSelector('.ajustos', { timeout: 4000 });
     await fits('ajustos');
     if (lang !== 'ca') await pic(164, 'ajustos');
@@ -156,10 +157,12 @@ module.exports = async (page, shot) => {
     await page.waitForSelector('.final', { timeout: 8000 });
     await page.waitForTimeout(1200);
     await fits('final');
+    await analisi(page);
+    await fits('anàlisi');
     await untranslated();
   } else if (what === 'tria') {
     // Canviar l'idioma des dels ajustos: tot canvia a l'acte i es recorda
-    await page.click('.camp .roda');
+    await page.click('.camp .menu');
     await page.waitForSelector('.ajustos', { timeout: 4000 });
     must((await page.textContent('.ajustos h2')) === 'Ajustos', 'hauria de començar en català');
     await page.click('.ajustos .idioma');

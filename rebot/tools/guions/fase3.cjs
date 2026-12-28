@@ -5,7 +5,7 @@
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=botiga&seed=9&sala=botiga&pas=3&or=140&hp=3&reliquies=pedra,molla" 360 760 2
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=cap&seed=4&sala=cap&pas=6&reliquies=pedra,molla,tall,espurna" 360 760 2
 //   node tools/play.cjs tools/guions/fase3.cjs "captura=final&seed=12&reliquies=oli,tall,espurna" 360 760 2
-const { rebots } = require('./comu.cjs');
+const { rebots, aInici } = require('./comu.cjs');
 const premi = require('../premi.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
@@ -154,14 +154,14 @@ module.exports = async (page, shot) => {
     await R(() => { window.rebot.g.s.hero.hp = 1; });
     if ((await play(true)) !== 'dead') throw new Error('l’heroi no ha caigut');
     await settle(130);
-    if (!(await page.locator('.resum').count())) throw new Error('no surt el resum de la partida');
+    if (!(await page.locator('.fitxa-fi').count())) throw new Error('no surt el resum de la partida');
     await shot('16-resum.jpg');
-    await page.locator('.final .boto:not(.fluix)').click();
+    const surt = await aInici(page);
     await page.waitForTimeout(400);
     await R(() => window.rebot.steps(60));
-    // El resum torna al campament, amb les espurnes guanyades; des d'allà es comença de zero
-    const camp = await R(() => ({ mode: window.rebot.g.mode, sparks: window.rebot.save.sparks, runs: window.rebot.save.stats.runs }));
-    if (camp.mode !== 'camp' || camp.sparks <= 0 || camp.runs !== 1) throw new Error('no ha tornat bé al campament: ' + JSON.stringify(camp));
+    // El resum torna a l'inici, que ensenya el que s'hi ha aconseguit; des d'allà es comença de zero
+    const camp = await R(() => ({ mode: window.rebot.g.mode, granats: window.rebot.save.granats, runs: window.rebot.save.stats.runs }));
+    if (camp.mode !== 'camp' || camp.runs !== 1 || (camp.granats > 0) !== surt.some((x) => x === `de-granats ${camp.granats}`)) throw new Error('no ha tornat bé al campament: ' + JSON.stringify([camp, surt]));
     await rebots(page);
     await page.waitForTimeout(300);
     await R(() => window.rebot.steps(200, () => window.rebot.g.mode === 'run'));

@@ -127,7 +127,6 @@ export function createRoom(spec) {
     purse: spec.purse || 0, // les monedes que porta l'heroi: d'aquí surt el peatge del Troll
     owed: 0, // les que ja li ha pagat; en vèncer-lo, les torna
     fee: 0, // peatge pagat o tornat que encara s'ha de comptar fora de la sala
-    sparks: 0,
     nid: 1,
     stats: { shots: 0, hits: 0, kills: 0, elits: 0, granats: 0, best: 0, hurt: 0, real: 0 }, // real: segons que ha durat a la pantalla
   };
@@ -1071,8 +1070,8 @@ export function shift(s, e) {
 
 // Els d'elit: campions i fitxes `elite`
 const isElit = (e) => !!(e.trait || ENEMIES[e.type].elite);
-// Part dels enemics normals que deixen una espurna
-const SPARK_ODDS = 0.2;
+// Part dels enemics normals que deixen un granat
+const GRANAT_ODDS = 0.015;
 
 function reward(s, e) {
   const d = ENEMIES[e.type];
@@ -1081,15 +1080,12 @@ function reward(s, e) {
   if (isElit(e)) s.stats.elits++;
   // Un granat per cada enemic d'elit; dels campions, que n'hi ha més, el primer de la sala i un sí i un no
   e.granat = isElit(e) && (!!d.elite || (s.champs = (s.champs || 0) + 1) % CHAMP.granat === 1);
+  // I algun dels altres, de tant en tant (els que ha cridat un cap no en porten)
+  if (!e.poor && rand(s) < GRANAT_ODDS) e.granat = true;
   if (e.granat) s.stats.granats++;
   if (s.shot) s.shot.kills++;
   s.vampN++;
   if (s.mods.vamp > 0 && s.vampN % s.mods.vamp === 0) heal(s, 1);
-  if (!e.poor && rand(s) < (d.elite || e.trait ? 1 : SPARK_ODDS)) {
-    const n = d.sparks || (d.elite ? 4 : e.trait ? CHAMP.sparks : 1);
-    s.sparks += n;
-    emit(s, { t: 'spark', x: e.x, y: e.y, n });
-  }
   return g;
 }
 
@@ -1423,8 +1419,8 @@ function smash(s, p) {
   p.alive = false;
   const d = PROPS[p.type];
   const g = d.gold ? gain(s, randInt(s, d.gold[0], d.gold[1]) * s.mods.loot) : 0;
-  if (d.sparks) s.sparks += d.sparks;
-  emit(s, { t: 'smash', id: p.id, type: p.type, x: p.x, y: p.y, gold: g, sparks: d.sparks || 0 });
+  if (d.granats) s.stats.granats += d.granats;
+  emit(s, { t: 'smash', id: p.id, type: p.type, x: p.x, y: p.y, gold: g, granats: d.granats || 0 });
   if (d.water) {
     hazard(s, { kind: 'aigua', shape: 'circle', x: p.x, y: p.y, r: d.water, turns: 3 });
     soak(s);

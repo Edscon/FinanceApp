@@ -214,7 +214,7 @@ module.exports = async (page, shot) => {
       for (const e of s.enemies) e.hp = 1;
       const turns = window.neteja(25);
       rb.steps(120);
-      return { turns, phase: s.phase, sparks: rb.run.sparks + s.sparks };
+      return { turns, phase: s.phase };
     });
     await page.waitForTimeout(700);
     const t = await text();
@@ -250,11 +250,11 @@ module.exports = async (page, shot) => {
         if (top === null) return { found: false };
         const n = rb.log.length;
         const gold0 = rb.run.gold + s.gold;
-        const sp0 = rb.run.sparks + s.sparks;
+        const gr0 = rb.run.granats;
         rb.launch(top, 1);
         window.espera();
         const w = s.props.find((p) => p.type === 'esquerda');
-        return { found: true, log: rb.log.slice(n).filter((t) => t === 'crack' || t === 'smash'), alive: !!(w && w.alive), hp: w ? w.hp : 0, gold: rb.run.gold + s.gold - gold0, sparks: rb.run.sparks + s.sparks - sp0, phase: s.phase };
+        return { found: true, log: rb.log.slice(n).filter((t) => t === 'crack' || t === 'smash'), alive: !!(w && w.alive), hp: w ? w.hp : 0, gold: rb.run.gold + s.gold - gold0, granats: rb.run.granats - gr0, phase: s.phase };
       });
     const b = await hit();
     console.log(JSON.stringify(b));
@@ -263,7 +263,7 @@ module.exports = async (page, shot) => {
     const c = await hit();
     console.log(JSON.stringify(c));
     must(c.found && c.log.includes('smash') && !c.alive, 'el segon cop l’ha d’obrir');
-    must(c.gold >= 10 && c.sparks >= 2, `el secret ha de donar or i espurnes: ${JSON.stringify(c)}`);
+    must(c.gold >= 10 && c.granats >= 1, `el secret ha de donar or i un granat: ${JSON.stringify(c)}`);
   } else if (what === 'portes') {
     // Les tres portes noves: nom, icona i, en apuntar-hi, què hi ha darrere
     await R(() => {

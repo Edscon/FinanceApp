@@ -140,8 +140,6 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
       run.gold += s.gold + s.fee; // el peatge del Troll no són monedes guanyades
       run.earned += s.gold;
       s.gold = s.fee = 0;
-      run.sparks += s.sparks;
-      s.sparks = 0;
       run.hp = s.hero.hp;
       run.vampN = s.vampN;
       s.events.length = 0;
@@ -202,7 +200,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
     if (ch) out.reptes.push({ kind: ch.kind, ok });
     const rw = RUN.rewardOf(run, r.kind, ok);
     if (rw) {
-      if (rw.sparks) run.sparks += rw.sparks;
+      if (rw.granats) run.granats += rw.granats;
       if (rw.gold) {
         run.gold += rw.gold;
         run.earned += rw.gold;
@@ -316,7 +314,6 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   out.relics = run.relics.length;
   out.list = run.relics;
   out.gold = run.earned;
-  out.sparks = RUN.payout({ ...run, won: out.won });
   out.granats = granatsOf({ ...run, won: out.won });
   out.chests = chestsOf({ ...run, won: out.won }, !!o.first);
   return out;
@@ -337,7 +334,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const dungeon = +(process.env.CALABOS || 1) - 1;
   const meta = process.env.MILLORES === 'max' ? META.metaOf({ up: Object.fromEntries(META.UPGRADES.map((u) => [u.id, u.cost.length])) }) : {};
   const t0 = Date.now();
-  const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, sparks: 0, problems: [], reptes: {}, kinds: {}, tractes: {} };
+  const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, granats: 0, problems: [], reptes: {}, kinds: {}, tractes: {} };
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
@@ -348,7 +345,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     tot.relics += o.relics;
     tot.hurt += o.hurt;
     tot.turns += o.turns;
-    tot.sparks += o.sparks;
+    tot.granats += o.granats;
     for (const id of o.list) seen.add(id);
     for (const k in o.kinds) tot.kinds[k] = (tot.kinds[k] || 0) + o.kinds[k];
     for (const id of o.tractes) tot.tractes[id] = (tot.tractes[id] || 0) + 1;
@@ -361,7 +358,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   console.log(`${n} partides (${hero}, nivell ${hl}${alt ? ', variant' : ''}) amb habilitat ${skill} en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   console.log(`guanyades ${tot.won}/${n} · sales/partida ${(tot.rooms / n).toFixed(1)} · relíquies/partida ${(tot.relics / n).toFixed(1)} · mig cors perduts/partida ${(tot.hurt / n).toFixed(1)}`);
-  console.log(`torns/sala ${(tot.turns / tot.rooms).toFixed(1)} · espurnes/partida ${(tot.sparks / n).toFixed(0)} · relíquies vistes ${seen.size}/${RELICS.length}`);
+  console.log(`torns/sala ${(tot.turns / tot.rooms).toFixed(1)} · granats/partida ${(tot.granats / n).toFixed(0)} · relíquies vistes ${seen.size}/${RELICS.length}`);
   if (Object.keys(tot.reptes).length) console.log('reptes complerts:', Object.entries(tot.reptes).map(([k, t]) => `${k} ${t[0]}/${t[1]}`).join(' · '), '· sales:', Object.entries(tot.kinds).map(([k, t]) => `${k} ${t}`).join(' '));
   if (Object.keys(tot.tractes).length) console.log('tractes:', Object.entries(tot.tractes).map(([k, t]) => `${k} ${t}`).join(' '));
   if (Object.keys(died).length) console.log('on moren (zona.sala):', Object.entries(died).sort().map(([k, v2]) => `${k}×${v2}`).join(' '));

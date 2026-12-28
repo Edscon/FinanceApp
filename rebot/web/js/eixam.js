@@ -89,7 +89,7 @@ export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler
     // llavor: la del viatge (cada mapa en té una de seva, `seed`). encesos: els fanals de tot el viatge
     mapa: ruta.length - 1, llavor: seed, tm: 0, mes: 0, vencuts: [], portal: null, tresors: 0, punts: 0, encesos: 0, copsMapa: 0, mira: [0, 0],
     abans: { t: 0, morts: 0, cofres: 0, punts: 0 }, // com s'ha arribat a aquest mapa
-    guany: 0, net: null, multMax: 1, // les espurnes guanyades, els cops rebuts al mapa més net on s'ha vençut el cap, i el que més s'han multiplicat els punts
+    net: null, multMax: 1, // els cops rebuts al mapa més net on s'ha vençut el cap, i el que més s'han multiplicat els punts
     phase: 'joc', tornat: false, view, power, power0: power, pace: speed * TRETS[hero].pas, revives,
     tret: tretNou(rank), rebaixa: clamp(discount, 0, 0.5), sort: luck, oberts: [...oberts], crida: crida && (RECEPTES[crida] || esFos(crida)) ? crida : null, foses: 0, cim: 0, llegendes: 0, // foses: fusions fetes en aquest viatge; cim: fins a quin nivell ha arribat un artefacte; llegendes: pujades llegendàries
     hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, crit, r: 5.2, inv: 0, walk: false, snare: 0, kx: 0, ky: 0 },
@@ -650,7 +650,6 @@ function kill(s, e, quiet = false) {
     s.arena = null;
     s.vencuts.push(s.nit);
     s.net = Math.min(s.net ?? 99, s.copsMapa);
-    paga(s, 'cap');
     if (s.far) return void FR.venc(s, e);
     // La claror s'emporta tots els altres, i les seves cuques de llum venen soles
     for (const f of s.foes) {
@@ -1809,8 +1808,6 @@ export function mossega(s) {
   const [des, cada] = VIATGE.portal.mossega;
   return s.portal ? Math.max(0, 1 + Math.floor((s.portal.t - des) / cada)) : 0;
 }
-// Les espurnes que dona cada cosa: com més lluny s'és, més
-const paga = (s, k) => (s.guany += VIATGE.paga[k] * VIATGE.paga.mapa[s.mapa]);
 // El grau del viatge: el que el fa més dur que el normal
 const G = (s) => grauDe(s.grau);
 
@@ -3668,7 +3665,6 @@ function lamps(s, dt) {
     s.lit++;
     s.encesos++;
     guanya(s, VIATGE.punts.fanal * (s.mapa + 1));
-    paga(s, 'fanal');
     s.stageT = s.t;
     s.lamps = s.lamps.filter((o) => o.lit);
     s.forge = { prize: l.prize };
@@ -3773,7 +3769,7 @@ export function repren(text, view = VISTA) {
       if (o.tro) o.tro.nMapa = Math.min(8, o.tro.oberts || 0);
     }
     const s = { ...o, view, rnd: azar(atzar), broken: new Set(trencades), jars: [], coses: [], cofres: [], events: [], head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160) };
-    for (const [k, v] of Object.entries({ clock: rellotges(), mira: [0, 0], nit: 'cementiri', grau: 0, cim: 0, llegendes: 0, far: null, webs: [], gasos: [], brases: [], vidres: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions(), fu: fososNous(), tro: novesTroballes(), indrets: indretsNous(), ulti: novaUlti(), minis: {}, mes: 0, vencuts: [], portal: null, tresors: 0, punts: 0, copsMapa: 0, encesos: s.lit || 0, guany: 0, net: null, multMax: 1, abans: { t: 0, morts: 0, cofres: 0, punts: 0 } })) {
+    for (const [k, v] of Object.entries({ clock: rellotges(), mira: [0, 0], nit: 'cementiri', grau: 0, cim: 0, llegendes: 0, far: null, webs: [], gasos: [], brases: [], vidres: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions(), fu: fososNous(), tro: novesTroballes(), indrets: indretsNous(), ulti: novaUlti(), minis: {}, mes: 0, vencuts: [], portal: null, tresors: 0, punts: 0, copsMapa: 0, encesos: s.lit || 0, net: null, multMax: 1, abans: { t: 0, morts: 0, cofres: 0, punts: 0 } })) {
       if (s[k] === undefined) s[k] = v;
       else if (v && typeof v === 'object' && !Array.isArray(v) && s[k]) s[k] = { ...v, ...s[k] }; // i el que s'hi ha afegit d'ençà que es va desar
     }
@@ -3817,7 +3813,7 @@ const GD = geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, pick, 
 const TX = trets({ near, hurt, closest, seen, blast, shot, tq, creix, gem, glaca, heal, stats, or: (s, n) => TR.or(s, n) });
 const RE = reaccions({ near, hurt, closest, seen, heal, or: (s, n) => TR.or(s, n), quan: (s, id, n) => FU.quan(s, id, n) });
 const atzar = (s, a, b) => rng(Math.floor(hash(s.seed, a, b) * 4294967296));
-const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, paga, atzar });
+const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, atzar });
 const FU = fosos({ near, hurt, closest, seen, heal, blast, zap, comet, shot, gem, pick, stats, forca, segD, esclofolla, abelles, olibes, canvia: PU.canvia, or: (s, n) => TR.or(s, n), escuda: (s, a, dt) => ACTS.escut(s, a, s.q.escut, 2, 1, dt) });
 const EQ = equips({ near, hurt, blast, forca });
 const UL = ultis({ near, hurt, seen, or: (s, n) => TR.or(s, n), atzar });

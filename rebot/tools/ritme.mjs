@@ -32,7 +32,7 @@ if (!isMainThread && workerData && workerData.ritme) {
   parentPort.on('message', (j) => {
     if (!j) return process.exit(0);
     const o = playRun(j.seed, j.skill, null, { hero: j.hero, level: j.level, dungeon: j.dungeon, steady: true, meta: metaAt(j.m), hl: Math.max(1, Math.round(10 * j.m)), tria: j.tria });
-    parentPort.postMessage({ cas: j.cas, won: o.won, zone: o.zone, rooms: o.rooms, sparks: o.sparks, granats: o.granats, picks: o.millores, fus: (o.list || []).filter((id) => RELIC[id].fusion).length, list: o.list || [], ritme: o.ritme, problems: o.problems.map((p) => `llavor ${j.seed} ${j.hero}: ${p}`) });
+    parentPort.postMessage({ cas: j.cas, won: o.won, zone: o.zone, rooms: o.rooms, granats: o.granats, picks: o.millores, fus: (o.list || []).filter((id) => RELIC[id].fusion).length, list: o.list || [], ritme: o.ritme, problems: o.problems.map((p) => `llavor ${j.seed} ${j.hero}: ${p}`) });
   });
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const n = +(process.argv[2] || 2);
@@ -71,14 +71,14 @@ if (!isMainThread && workerData && workerData.ritme) {
     console.log(`${`${c.who} · ${c.m}`.padEnd(15)} ${String(Math.round((100 * rs.filter((r) => r.won).length) / rs.length)).padStart(4)} %  ${f1(mean(rs, (r) => r.rooms))}   ${f1(mean(rs, (r) => r.picks))}    ${mean(rs, (r) => r.fus).toFixed(2)}    ${f1(min(rs), 4)} (${f1(min(rs.filter((r) => r.won)), 4)})          ${f1(mean(F, (x) => x.turns))} · ${f1(mean(F, secs))} · ${(mean(F, (x) => x.turns) / Math.max(0.1, mean(F, (x) => x.foes))).toFixed(2)}             ${per}     ${kind('elite')}    ${kind('cap')}`);
   });
   // On es perd la vida: cors per combat a cada zona, amb els elits i amb els caps, i a on s'acaben les partides
-  console.log('\ncas              cors perduts per combat (zones)     elits   caps     espurnes · granats     on s’acaben les partides perdudes');
+  console.log('\ncas              cors perduts per combat (zones)     elits   caps     granats     on s’acaben les partides perdudes');
   cases.forEach((c, k) => {
     const rs = runs.filter((r) => r.cas === k);
     const all = rs.flatMap((r) => r.ritme);
     const cor = (l) => (mean(l, (x) => x.hurt) / 2).toFixed(1).padStart(4);
     const ends = {};
     for (const r of rs) if (!r.won) { const x = r.ritme[r.ritme.length - 1]; const id = `${x.z + 1}·${x.kind}`; ends[id] = (ends[id] || 0) + 1; }
-    console.log(`${`${c.who} · ${c.m}`.padEnd(15)}  ${[0, 1, 2, 3].map((z) => cor(all.filter((x) => FIGHT.includes(x.kind) && x.z === z))).join(' ')}                ${cor(all.filter((x) => x.kind === 'elite'))}   ${cor(all.filter((x) => x.kind === 'cap'))}         ${mean(rs, (r) => r.sparks).toFixed(0).padStart(4)} · ${mean(rs, (r) => r.granats).toFixed(0).padStart(3)}           ${Object.entries(ends).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, m]) => `${id}×${m}`).join(' ')}`);
+    console.log(`${`${c.who} · ${c.m}`.padEnd(15)}  ${[0, 1, 2, 3].map((z) => cor(all.filter((x) => FIGHT.includes(x.kind) && x.z === z))).join(' ')}                ${cor(all.filter((x) => x.kind === 'elite'))}   ${cor(all.filter((x) => x.kind === 'cap'))}         ${mean(rs, (r) => r.granats).toFixed(0).padStart(3)}           ${Object.entries(ends).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, m]) => `${id}×${m}`).join(' ')}`);
   });
   if (E.RELIQUIES) {
     // Quantes partides es guanyen portant cada relíquia (al nivell que sigui, o dins d'una fusió), només entre les que han passat de la primera zona

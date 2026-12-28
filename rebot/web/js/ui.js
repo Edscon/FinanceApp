@@ -8,8 +8,8 @@ import { SPRITES } from './art.js';
 import { carrega, hiEs, quanArribi } from './imatges.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
-import { ambNom } from './rang.js';
 import * as COFRES from './cofres.js';
+import { refes } from './monedes.js';
 import * as PANELL from './panells.js';
 import { DUNGEONS, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
@@ -17,11 +17,11 @@ import { gains, rarDe } from './herois.js';
 import { potMillorar, potCombinar } from './equip.js';
 import * as EQUIP from './equip-panell.js';
 import * as HEROIS from './herois-panell.js';
-import { PROESES, GRAUS } from './eixam-dades.js';
-import { queObre } from './proeses.js';
+import { capsalera, monedes, prizeEl, aconseguits } from './monedes-panell.js';
+import { GRAUS } from './eixam-dades.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
-import { ACC, SIZES } from './acces.js';
+import { SIZES } from './acces.js';
 import { QUALITATS } from './qualitat.js';
 
 export const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c', '#c9613a'];
@@ -351,7 +351,7 @@ export function altar({ offers, onPick, onSkip }) {
 }
 
 // Pacte de zona: abans de baixar, es pot acceptar una maledicció fins al cap a canvi de més botí.
-// `zone`: on es baixa, amb l'article («al Pantà»). `offers`: [{ id, name, icon, curse, prize: { gold, sparks } }]. `onPick(id)` rep null si es baixa sense pacte.
+// `zone`: on es baixa, amb l'article («al Pantà»). `offers`: [{ id, name, icon, curse, prize: { gold, granats } }]. `onPick(id)` rep null si es baixa sense pacte.
 // `forced`: s'ha de triar per força (el Pou)
 export function pact({ zone, offers, onPick, forced = false }) {
   const body = el('div', 'cos altar pacte');
@@ -375,7 +375,7 @@ export function pact({ zone, offers, onPick, forced = false }) {
     ic.append(iconEl(p.icon, 40));
     const tx = el('div', 'tx');
     tx.append(el('div', 'nom', p.name), el('div', 'desc', p.curse));
-    tx.append(el('div', 'premi', p.prize.gold ? T('Quan caigui el cap: +{or} d’or, +{esp} espurnes i un botí més rar', { or: p.prize.gold, esp: p.prize.sparks }) : T('Quan caigui el cap: +{esp} espurnes', { esp: p.prize.sparks })));
+    tx.append(el('div', 'premi', p.prize.gold ? T('Quan caigui el cap: +{or} d’or, +{n} granats i un botí més rar', { or: p.prize.gold, n: p.prize.granats }) : T('Quan caigui el cap: +{n} granats', { n: p.prize.granats })));
     c.append(ic, tx);
     c.addEventListener('click', () => {
       if (done || performance.now() < armed) return;
@@ -644,8 +644,8 @@ export const shake = (node) => {
 };
 
 function price(cost, can) {
-  const p = el('div', `preu espurna${can ? '' : ' car'}`);
-  p.append(String(cost), iconEl('spark', 18));
+  const p = el('div', `preu de-granats${can ? '' : ' car'}`);
+  p.append(el('b', null, String(cost)), iconEl('granat', 18));
   return p;
 }
 
@@ -765,7 +765,7 @@ function upgradeCard(c, u) {
   if (u.sub) tx.append(el('div', 'a-eixam', u.sub));
   const side = el('div', 'costat');
   if (cost === null) side.append(el('span', 'estat', 'Màxim'));
-  else side.append(price(cost, save.sparks >= cost));
+  else side.append(price(cost, save.granats >= cost));
   card.append(ic, tx, side);
   card.addEventListener('click', () => {
     if (cost === null) return;
@@ -781,16 +781,14 @@ function upgradeCard(c, u) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, modes: PANELL.modes, graus: PANELL.graus, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, modes: PANELL.modes, graus: PANELL.graus, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, monedes };
 
 // Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
 export function hubRefresh(flash = null) {
   const c = camp;
   if (!c) return;
   const { save } = c.o;
-  if (flash) c.counting = false;
-  if (!c.counting) c.count.textContent = String(save.sparks);
-  c.granats.textContent = String(save.granats);
+  c.cap.refresca();
   // Punts d'avís: el que es pot recollir, obrir o pujar
   const marks = {
     missions: COFRES.pending(save) > 0 || save.proeses.noves.length > 0,
@@ -799,7 +797,7 @@ export function hubRefresh(flash = null) {
     fites: CODEX.claimable(save) > 0,
     herois: save.heroes.some((id) => META.canLevel(save, id)),
     equip: potMillorar(save).length > 0 || potCombinar(save),
-    millores: META.UPGRADES.some((u) => META.costOf(save, u.id) !== null && META.costOf(save, u.id) <= save.sparks),
+    millores: META.UPGRADES.some((u) => META.costOf(save, u.id) !== null && META.costOf(save, u.id) <= save.granats),
   };
   const mark = () => {
     for (const b of c.node.querySelectorAll('[data-va]')) {
@@ -845,12 +843,13 @@ export function hubRefresh(flash = null) {
 }
 
 // Obre un apartat (o torna a l'inici, amb null)
-export function hubOpen(tab, sub = null) {
+// `flash`: la targeta que s'hi ha de mirar primer
+export function hubOpen(tab, sub = null, flash = null) {
   const c = camp;
   if (!c || c.leaving) return;
   if (sub) c.sub = sub;
   c.tab = tab;
-  hubRefresh();
+  hubRefresh(tab && flash);
 }
 
 // Puja un heroi de nivell amb els seus fragments
@@ -895,7 +894,7 @@ function home(c) {
     frame(strip, { fill: 'rgba(20,19,25,0.86)', inner: false, line: 1, brush: 4, k: 2, seed: 23 });
     const tx = el('div', 'tx');
     tx.append(el('b', null, T(m.text, { n: m.goal })), PANELL.progressRow(m));
-    strip.append(iconEl('missions', 22), tx, PANELL.prizeEl(m.prize, 17));
+    strip.append(iconEl('missions', 22), tx, prizeEl(m.prize, 17));
     strip.addEventListener('click', () => {
       A.play('tab');
       hubOpen('missions');
@@ -967,7 +966,9 @@ function home(c) {
   };
   const go = button('Juga', () => c.start(), 'baixa', { fill: '#3a3236', marc: 'or' });
   const grau = META.gradeOf(save);
-  go.append(el('small', null, GRAUS[grau].name));
+  const sota = el('small', null, GRAUS[grau].name);
+  sota.append(iconEl('torxa', 15), '1'); // el que costa entrar-hi
+  go.append(sota);
   const modes = wing('modes', 'modes', 'Modes', () => hubOpen('modes'));
   // Punt vermell si la Mina d'avui encara està per fer
   if (META.isOpen(save, DUNGEONS.findIndex((x) => x.mine)) && !COFRES.mineDone(save, c.o.day)) modes.classList.add('pendent');
@@ -1123,53 +1124,28 @@ function fitaCard(c, f) {
   const side = el('div', 'costat');
   if (f.paid) side.append(iconEl('check', 22), el('span', 'estat', 'Cobrada'));
   else {
-    const p = el('div', `preu espurna${can ? '' : ' car'}`);
-    p.append(`+${f.prize}`, iconEl('spark', 18));
-    side.append(p);
+    side.append(prizeEl(f.prize));
     if (can) side.append(el('span', 'estat tria', 'Cobra'));
   }
   card.append(tx, side);
   if (can) {
     card.addEventListener('click', () => {
       if (!camp || camp.leaving || !CODEX.claim(save, f.id)) return;
-      A.play('buy');
       c.o.onChange('fita', f.id);
       hubRefresh(f.id);
+      aconseguits(f.prize);
     });
   }
   return card;
 }
 
-// o: { save, day, gained, stats(), onStart, onChange(kind, id), onSettings }
+// o: { save, day, premi, stats(), onStart, onChange(kind, id), onSettings }. premi: el que s'acaba de guanyar, si se'n ve d'una partida
 export function hub(o) {
   hubClose();
   close(true);
   const node = el('div', 'camp');
-  const top = el('header', 'dalt');
-  const coin = (cls, icon, value, seed) => {
-    const x = el('div', `xip ${cls}`);
-    const b = el('b', null, String(value));
-    x.append(iconEl(icon, 20), b);
-    frame(x, { fill: '#1c1b21', inner: false, line: 1, brush: 4, k: 2, seed });
-    return [x, b];
-  };
-  const [chip, count] = coin('espurnes', 'spark', o.save.sparks - (o.gained || 0), 17);
-  const [glass, granats] = coin('granats', 'granat', o.save.granats, 19);
-  const gear = el('button', 'roda');
-  gear.type = 'button';
-  gear.setAttribute('aria-label', tr('Ajustos'));
-  gear.append(iconEl('gear', 24));
-  gear.addEventListener('click', () => {
-    if (!camp || camp.leaving) return;
-    A.play('tap');
-    o.onSettings();
-  });
-  const right = el('div', 'dreta');
-  right.append(chip, glass, gear);
-  const nom = el('img', 'marca');
-  nom.src = 'assets/art/titol.webp';
-  nom.alt = 'Rebot';
-  top.append(nom, right);
+  const lliure = (fn) => (...a) => camp && !camp.leaving && fn(...a);
+  const cap = capsalera({ save: o.save, onMes: lliure((k) => hubOpen(camp.tab === 'monedes' ? null : 'monedes', null, k)), onMenu: lliure(o.onSettings) });
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
   for (const [name, label, icon] of [['herois', 'Herois', 'nav_herois'], ['equip', 'Equip', 'nav_equip'], ['jugar', 'Jugar', 'eixam'], ['millores', 'Millores', 'nav_millores'], ['receptari', 'Receptari', 'llibre']]) {
@@ -1185,37 +1161,39 @@ export function hub(o) {
     });
     nav.append(b);
   }
+  // Als mapes de l'Eixam s'hi entra amb una torxa. Si no n'hi ha cap, s'obren les monedes, que diuen quan n'hi haurà
   const start = () => {
     if (!camp || camp.leaving) return;
+    if (DUNGEONS[o.save.dungeon].swarm && refes(o.save).n < 1) {
+      A.play('deny');
+      hubOpen('monedes', null, 'torxes');
+      return;
+    }
     camp.leaving = true;
     o.onStart();
   };
-  node.append(top, mid, nav);
+  node.append(cap.node, mid, nav);
   root().append(node);
   void node.offsetWidth;
   node.classList.add('on');
-  camp = { node, o, mid, count, granats, chip, start, obre: hubOpen, tab: null, sub: 'enemics', list: null, leaving: false, counting: o.gained > 0 };
+  camp = { node, o, mid, cap, start, obre: hubOpen, tab: null, sub: 'enemics', list: null, leaving: false };
   hubRefresh();
-  // Les espurnes de l'última partida es compten a la vista
-  if (o.gained > 0) {
-    const from = o.save.sparks - o.gained;
-    const c = camp;
-    const t0 = performance.now() + 450;
-    const run = (now) => {
-      if (camp !== c) return;
-      const k = c.counting ? Math.max(0, Math.min(1, (now - t0) / 900)) : 1;
-      c.chip.classList.toggle('puja', k > 0 && k < 1);
-      if (k < 1) {
-        c.count.textContent = String(Math.round(from + o.gained * (1 - (1 - k) * (1 - k))));
-        requestAnimationFrame(run);
-        return;
-      }
-      c.counting = false;
-      c.count.textContent = String(o.save.sparks);
-    };
-    count.textContent = String(from);
-    requestAnimationFrame(run);
-  }
+  // El que s'acaba de guanyar, sencer i en un sol lloc; en confirmar-ho, els números de dalt pugen
+  const c = camp;
+  const canvi = () => {
+    if (camp !== c || !o.save.canvi) return;
+    const p = { granats: o.save.canvi };
+    delete o.save.canvi;
+    o.onChange('canvi');
+    cap.rete(p);
+    aconseguits(p, { nota: 'Les espurnes ara són granats.', onClose: cap.compta });
+  };
+  const compta = () => {
+    cap.compta();
+    canvi();
+  };
+  if (o.premi) cap.rete(o.premi);
+  if (!o.premi || !aconseguits(o.premi, { onClose: compta })) compta();
 }
 
 // Botó de pausa de la partida (a baix a la dreta; a l'Eixam, `dalt`, el quadre del menú a dalt a la dreta)
@@ -1457,178 +1435,3 @@ export function settings(o) {
   show(body, 'fosc').back = done(o.onClose);
 }
 
-// El lloc del rànquing després d'un viatge: la teva cara, a qui s'acaba de passar per primer cop i què falta per al següent
-const CARES_FI = 5;
-function rangEl({ lloc, millor, curt, passats, seguent, hero }) {
-  const box = el('div', `rang-fi${passats.length ? ' puja' : ''}`);
-  const tx = el('div', 'tx');
-  tx.append(el('b', null, T('Lloc {n} del rànquing', { n: lloc })));
-  if (passats.length) {
-    const L = el('div', 'cares');
-    L.append(el('span', null, 'Has passat'));
-    for (const id of passats.slice(-CARES_FI).reverse()) L.append(caraEl(id, 27, 'ferro'));
-    if (passats.length > CARES_FI) L.append(el('span', null, `+${passats.length - CARES_FI}`));
-    tx.append(L);
-  }
-  // El que falta es compta des del rècord: si aquest viatge no l'ha millorat, es diu quin és
-  tx.append(el('span', 'desc', curt ? T('El teu rècord: {n} punts', { n: num(millor) }) : seguent ? ambNom('Et falten {n} punts per passar {name}.', seguent.name, { n: num(seguent.falten) }) : 'Ets el primer.'));
-  box.append(caraEl(hero, 50, lloc <= 3 ? 'or' : 'esmalt'), tx);
-  return box;
-}
-
-// Final de partida: l'heroi, fins on has arribat, les xifres i les espurnes.
-// `path` = { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }; `stats` = [[xifra, etiqueta]]
-// loot: { granats, chests: [ids] } — els granats i els cofres que s'han guanyat
-// mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened } — els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir
-// viatge: { punts, mapes: [{ icon, name, fet, ara }] }, a l'Eixam
-// rang: el que en diu RANG.apunta, i `hero`: el lloc del rànquing on es queda (vegeu rang.js)
-export function ending({ won, title, sub, note, hero, path, viatge = null, rang = null, stats, relics, mal = null, trob = [], loot, feats = [], mastery: mst, sparks, tip, onAgain, onDone }) {
-  const body = el('div', 'cos final');
-  if (hero) {
-    const fig = el('div', `figura ${won ? 'guany' : 'derrota'}`);
-    fig.append(spriteEl(hero, 78));
-    body.append(fig);
-  }
-  body.append(el('h2', `titol gran ${won ? 'guany' : 'derrota'}`, title), el('p', 'sub', sub));
-  const compten = []; // les xifres que pugen comptant: [element, valor]
-  if (viatge) {
-    // Els mapes, l'un darrere l'altre, i els punts que s'han fet
-    const way = el('div', 'parades');
-    viatge.mapes.forEach((m, i) => {
-      if (i) way.append(el('i', viatge.mapes[i - 1].fet ? 'fet' : ''));
-      const p = el('div', `parada${m.fet ? ' feta' : ''}${m.ara ? ' ara' : ''}`);
-      const ic = el('span', 'ic');
-      ic.append(iconEl(m.icon, 34));
-      if (m.fet) ic.append(iconEl('check', 15));
-      p.append(ic, el('span', null, m.name));
-      way.append(p);
-    });
-    const pt = el('p', 'gran-punts');
-    const n = el('b', null, '0');
-    pt.append(n, el('span', null, 'punts'));
-    compten.push([n, viatge.punts, '']);
-    body.append(way, pt);
-  }
-  if (note) body.append(el('p', 'avis', note));
-  if (rang) body.append(rangEl(rang));
-  if (path) {
-    // Un punt per sala i un rombe per cada cap final
-    const way = el('div', 'cami');
-    path.zones.forEach((name, z) => {
-      const part = el('div', `tram${z === path.zone && !won && !path.deep ? ' ara' : ''}`);
-      const dots = el('div', 'punts');
-      for (let i = 0; i < path.len; i++) {
-        const done = won || z < path.zone || (z === path.zone && i < path.step - 1);
-        const here = !won && z === path.zone && i === path.step - 1;
-        dots.append(el('i', `${i === path.len - 1 ? 'cap ' : ''}${done ? 'fet' : here ? 'aqui' : ''}`));
-      }
-      part.append(dots, el('span', null, name));
-      way.append(part);
-    });
-    if (path.deep) {
-      // El fons: una sola sala, la del cap amagat
-      const part = el('div', `tram${won ? '' : ' ara'}`);
-      const dots = el('div', 'punts');
-      dots.append(el('i', `cap ${won ? 'fet' : 'aqui'}`));
-      part.append(dots, el('span', null, path.deep));
-      way.append(part);
-    }
-    body.append(way);
-  }
-  const box = el('div', 'resum');
-  frame(box, { fill: '#1c1b21', seed: 41 });
-  const grid = el('div', `xifres${stats.some(([v]) => String(v).length > 5) ? ' llargues' : ''}`);
-  for (const [val, k] of stats) {
-    const cell = el('div', 'xifra');
-    cell.append(el('b', null, String(val)), el('span', null, k));
-    grid.append(cell);
-  }
-  box.append(grid);
-  if (relics.length) {
-    const rr = el('div', 'reliquies');
-    for (const id of relics) rr.append(iconEl(id, id.includes('+') ? 32 : 26));
-    box.append(rr);
-    if (trob.length) {
-      const tb = el('div', 'reliquies de-troballes');
-      tb.append(...trobEl(trob));
-      box.append(tb);
-    }
-  }
-  if (mal) box.append(mal);
-  if (mst && mst.rows.length) {
-    // Reptes de l'heroi que han avançat en aquesta partida
-    const rp = el('div', 'avenc');
-    for (const r of mst.rows) {
-      const row = el('div', `fila${r.fresh ? ' fet' : ''}`);
-      const val = el('b');
-      if (r.done) val.append(iconEl('check', 16));
-      else val.textContent = `${r.n}/${r.goal}`;
-      row.append(el('span', null, r.fresh ? T('Repte superat: {name}', { name: r.name }) : T('Repte: {name}', { name: r.name })), val);
-      rp.append(row);
-    }
-    if (mst.opened) {
-      rp.append(el('p', 'oberta', T('Variant oberta: {name}. Tria-la a la targeta de l’heroi.', { name: mst.opened })));
-      setTimeout(() => rp.isConnected && A.play('buy'), 1300);
-    }
-    box.append(rp);
-  }
-  if (feats.length) {
-    // Proeses de l'Eixam fetes en aquesta nit: el premi ja s'ha cobrat
-    const rp = el('div', 'avenc proeses');
-    for (const id of feats) {
-      const p = PROESES[id];
-      const row = el('div', 'fila fet');
-      const tx = el('div', 'tx');
-      tx.append(el('b', null, p.name), el('span', null, p.obre ? T(queObre(p).ulti ? 'Ulti nova: {name}' : 'Artefacte nou: {name}', { name: tr(queObre(p).name) }) : 'Proesa de l’Eixam'));
-      row.append(tx, PANELL.featPrize(p, 22));
-      rp.append(row);
-    }
-    setTimeout(() => rp.isConnected && A.play('buy'), 1300);
-    box.append(rp);
-  }
-  const sp = el('div', 'fila espurnes');
-  const mes = el('span', null, '+0');
-  const val = el('b');
-  val.append(mes, iconEl('spark', 22));
-  compten.push([mes, sparks, '+']);
-  sp.append(el('span', null, 'Espurnes guanyades'), val);
-  box.append(sp);
-  if (loot && loot.granats) {
-    const vr = el('div', 'fila granats');
-    const n = el('b');
-    n.append(`+${loot.granats}`, iconEl('granat', 22));
-    vr.append(el('span', null, 'Granats guanyats'), n);
-    box.append(vr);
-  }
-  if (loot && loot.chests.length) {
-    const cr = el('div', 'fila cofres');
-    const n = el('b');
-    for (const id of loot.chests) n.append(spriteEl(`cofre_${id}`, 32));
-    cr.append(el('span', null, loot.chests.length === 1 ? 'Cofre per obrir' : 'Cofres per obrir'), n);
-    box.append(cr);
-  }
-  if (tip) box.append(el('p', 'consell', tip));
-  body.append(box);
-  // Els punts i les espurnes pugen comptant; sense animacions, surten de cop
-  const calm = ACC.calm;
-  const t0 = performance.now();
-  const count = () => {
-    const k = calm ? 1 : Math.min(1, (performance.now() - t0 - 350) / 700);
-    for (const [e, n, abans] of compten) e.textContent = `${abans}${num(Math.round(n * Math.max(0, k) ** 0.6))}`;
-    if (k < 1 && mes.isConnected) requestAnimationFrame(count);
-  };
-  requestAnimationFrame(count);
-  let done = false;
-  const leave = (fn) => () => {
-    if (done) return;
-    done = true;
-    close();
-    fn();
-  };
-  // Els botons, sempre a la vista: si el resum és més llarg que la pantalla, passa per sota
-  const peu = el('div', 'peu-fix');
-  if (onAgain) peu.append(button('Torna-hi', leave(onAgain), 'fluix'));
-  peu.append(button('Torna al campament', leave(onDone)));
-  body.append(peu);
-  show(body, 'fosc');
-}

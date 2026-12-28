@@ -547,7 +547,7 @@ export const MIRALLERA = {
 //   tants. cura: la part de la vida que falta que es recupera en passar-lo.
 // llum: per quant es multiplica, a cada mapa, el que costa encendre un fanal (LLUM).
 // punts: els que dona un enemic, un de fort, un cap final i un fanal; al mapa n valen n vegades més. cada: segons de farmejar fins que tot en val
-//   mig cop més (vegeu `mult`). paga: les espurnes que dona cada cosa, per quant es multipliquen a cada mapa i quants punts en valen una; granats: els de cada cap.
+//   mig cop més (vegeu `mult`). paga: els granats de cada enemic fort i de cada cap final.
 // graus: per quant es multiplica, a cada mapa del viatge i a cada grau, la vida dels enemics (a més de la de GRAUS; vegeu vidaGrau), perquè cada grau sigui un
 //   pas semblant. capgraus: el mateix per al cap final, que el combat no s'allargui massa. vidacap: la vida del cap final de cada mapa.
 // Sempre es comença al Cementiri i s'acaba dalt del far. Entremig, els mapes que es van triant de MITJOS, sense repetir-ne cap.
@@ -601,7 +601,7 @@ export const VIATGE = {
   amb: 0.35, cors: 3, cop: [1.25, 2.25, 3.25, 6.25], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
   portal: { sep: 47, r: 13, obre: 1.6, entra: 0.7, passa: 1.1, lluny: [74, 20], mossega: [120, 60] },
   punts: { mort: 1, fort: 25, cap: 500, fanal: 50, cada: 20 },
-  paga: { fanal: 5, cofre: 2.5, cap: 25, mapa: [1, 1.5, 2, 4], canvi: 500, granats: 5 },
+  paga: { fort: 1, cap: 5 },
 };
 
 // L'últim mapa: el capdamunt d'un far apagat, rodó i sense barana. No hi ha ningú més que l'Apagallums, que es guarda les llums que ha anat apagant. Hi ha
@@ -725,7 +725,7 @@ export const MERCAT = {
 // Els graus del viatge, amb els mateixos noms que les dificultats dels calabossos. Cada un s'obre acabant el viatge en l'anterior.
 // hp: vida dels enemics passada la meitat del primer mapa (abans, vegeu GRAU_PES). gent: quants n'hi ha alhora i amb quina pressa arriben. pas: el que corren. forts: quants enemics forts
 // venen cada cop (quan toca el minicap, un ho és i els altres l'acompanyen). escorta: els que arriben amb el cap final. cap: vida del cap final. fanal: el que costa d'encendre cada fanal.
-// cop: mig cors de més per cada cop. premi: part de més d'espurnes.
+// cop: mig cors de més per cada cop. premi: part de més de granats.
 export const GRAUS = [
   { id: 'normal', name: 'Normal', rule: '', hp: 1, gent: 1, pas: 1, forts: 1, escorta: 0, cap: 1, fanal: 1, cop: 0, premi: 0, punts: 1 },
   { id: 'dificil', name: 'Difícil', rule: 'Més enemics, més durs i més de pressa. Els forts venen de dos en dos.', hp: 2.35, gent: 1.32, pas: 1.09, forts: 2, escorta: 0, cap: 2.2, fanal: 1, cop: 0, premi: 0.6, punts: 1.5 },

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """icones.py — ajunta les icones (sortida/fin/ic_*.png) en quatre fulls: el de la pantalla d'inici, que ha d'arribar de seguida, el de la resta, el de
 les peces d'equipament i el dels motius que s'afegeixen a la icona d'un artefacte quan es fon amb un altre (fig_fosos.py). Les dels trets dels
-herois van cada una en el seu fitxer (t_*.webp), que jugant només cal la d'un.
+herois van cada una en el seu fitxer (t_*.webp), que jugant només cal la d'un, i els dos dibuixos del final de partida (final_*.webp), també.
 
 Cada icona es retalla pel seu dibuix, es centra i omple una casella de la mateixa mida; la resplendor es fon abans d'arribar a la
 vora. Els motius, en canvi, es retallen tots pel mateix quadrat, que el lloc on van és part del dibuix.
@@ -19,9 +19,9 @@ TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-icones.js')
 COSTAT, COLS, PLE = 160, 10, 0.94  # píxels de cada casella, columnes, i quina part n'omple el dibuix
 
 # Les que surten a la pantalla d'inici, en tots dos modes
-INICI = '''spark granat frag0 frag1 frag2 frag3 gear nav_herois nav_equip nav_millores eixam cofre missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d
+INICI = '''granat safir torxa clau frag0 frag1 frag2 frag3 gear nav_herois nav_equip nav_millores eixam cofre missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d
 grau0 grau1 grau2 grau3 codex'''.split()
-RESTA = '''heart heartHalf heartEmpty coin spark granat stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
+RESTA = '''heart heartHalf heartEmpty coin granat stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
 pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma
 ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa emboscada vidre rabia avar plom rellotge corona eco tempesta cega
 m_vida m_forca m_estalvis m_sort m_ull m_repos m_collita m_ale m_regateig m_butxaca
@@ -46,6 +46,8 @@ eq_espardenyes eq_follet eq_esclops eq_llegues eq_serp eq_neu eq_trevol eq_calav
 # Els motius de les fusions: el que queda darrere de l'arma (mb_) i el que li passa pel davant (mf_)
 MOTIUS = [f'm{c}_{n}' for n in '''espurna baldufa polvora tro martell escut tall oli fona cometa ganivet fantasma rusc oliba encenser carambell
 molla guant espines cor bena pedra bossa pic esquitx ratxa emboscada botes mussol trevol rellotge'''.split() for c in 'bf']
+# Els dibuixos que coronen el final de partida, també cada un en el seu fitxer: només en cal un, i no fins que s'acaba
+FINALS, AMPLE = ['perd', 'guany'], 600
 # Els trets dels herois, cada un en el seu fitxer
 TRETS = '''t_encenedor t_gir t_aleteig t_estampada t_metxa t_estrebada t_armadura t_carta t_barrilada t_espores t_brases t_redoble
 t_guardia t_elements t_llumetes t_cavall t_sutge t_aspes t_gos t_fil t_bombolles t_ocell t_ruixat t_planetes
@@ -132,6 +134,12 @@ def main():
         casella(n).save(desti, quality=77, alpha_quality=84, method=6)
         pes += os.path.getsize(desti) / 1e3
     print(f'trets: {len(TRETS)} icones, cada una en el seu fitxer, {pes:.0f} kB')
+    for n in FINALS:
+        im = Image.open(os.path.join(FIN, f'fi_{n}.png')).convert('RGBA')
+        im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox())
+        desti = os.path.join(ART, f'final_{n}.webp')
+        im.convert('RGBa').resize((AMPLE, round(im.height * AMPLE / im.width)), Image.LANCZOS).convert('RGBA').save(desti, quality=82, alpha_quality=88, method=6)
+        print(f'final_{n}: {AMPLE}×{round(im.height * AMPLE / im.width)}, {os.path.getsize(desti) / 1e3:.0f} kB')
     with open(TAULA, 'w', encoding='utf8') as f:
         f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en quatre fulls (assets/art), en caselles quadrades i per aquest ordre: la pantalla d’inici, la resta, l’equipament i els motius de les fusions. SOLES són les que van cada una en el seu fitxer: les dels trets dels herois.\n')
         f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(FULLS)};\nexport const SOLES = {json.dumps(TRETS)};\n')

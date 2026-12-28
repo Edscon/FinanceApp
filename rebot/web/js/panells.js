@@ -18,6 +18,7 @@ import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 import { paintCard, paintNight } from './inici.js';
+import { prizeEl, aconseguits } from './monedes-panell.js';
 
 const head = (title, sub) => {
   const h = el('div', 'cap');
@@ -25,13 +26,6 @@ const head = (title, sub) => {
   return h;
 };
 
-// Un premi amb la seva icona: { granats } | { sparks } | { cofre }
-export function prizeEl(p, size = 18) {
-  const box = el('span', `premi ${p.granats ? 'de-granats' : p.sparks ? 'de-espurnes' : 'de-cofre'}`);
-  if (p.cofre) box.append(spriteEl(`cofre_${p.cofre}`, size * 1.7));
-  else box.append(el('b', null, `+${p.granats || p.sparks}`), iconEl(p.granats ? 'granat' : 'spark', size));
-  return box;
-}
 // El premi d'una proesa de l'Eixam: l'artefacte que obre, un cofre o granats
 export function featPrize(p, size = 18) {
   if (!p.obre) return prizeEl(p, size);
@@ -39,7 +33,6 @@ export function featPrize(p, size = 18) {
   box.append(iconEl(PROESA.queObre(p).icon, size * 1.7));
   return box;
 }
-const prizeSound = (p) => A.play(p.cofre ? 'pick' : 'buy');
 
 // ---------- Modes ----------
 
@@ -177,7 +170,7 @@ function rebotsCard(c, d, i) {
     });
     card.append(tabs);
     const info = META.levelInfo(i, level);
-    const say = level ? `${tr(info.rule)} ${T('+{n} % de vida i +{m} % d’espurnes i granats.', { n: info.hp, m: info.sparks })}${info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : ''}` : won > 0 ? 'Vençut. Prova’l en una dificultat més alta.' : 'Venç-lo per obrir la dificultat següent.';
+    const say = level ? `${tr(info.rule)} ${T('+{n} % de vida i +{m} % de granats.', { n: info.hp, m: info.premi })}${info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : ''}` : won > 0 ? 'Vençut. Prova’l en una dificultat més alta.' : 'Venç-lo per obrir la dificultat següent.';
     row.append(el('div', `desc avisnivell n${level}`, say));
   }
   row.append(button('Entra', () => {
@@ -210,7 +203,7 @@ export function graus(c) {
     if (!open) tx.append(el('div', 'desc', T('S’obre acabant el viatge en {name}.', { name: tr(GRAUS[n - 1].name) })));
     else {
       tx.append(el('div', 'desc', n ? info.rule : 'El viatge tal com és.'));
-      if (info.sparks) tx.append(el('div', `desc avisnivell n${n}`, T('Punts ×{p}. +{n} % d’espurnes i granats.', { p: num(g.punts), n: info.sparks })));
+      if (info.premi) tx.append(el('div', `desc avisnivell n${n}`, T('Punts ×{p}. +{n} % de granats.', { p: num(g.punts), n: info.premi })));
       const rec = META.tripRec(save, n);
       if (rec.p) tx.append(el('div', 'record', put(`${T('Rècord: {n} punts', { n: num(rec.p) })}${rec.t ? ` · ${T('acabat en {t}', { t: minuts(rec.t) })}` : ''}`)));
     }
@@ -313,7 +306,7 @@ export function chestsPanel(c) {
     fr.append(el('span', 'mes', S.altres === 1 ? 'i un altre heroi' : T('i {n} herois més', { n: S.altres })));
     tx.append(fr);
     const what = el('div', 'dins');
-    what.append(el('span', null, `${d.granats[0]}–${d.granats[1]}`), iconEl('granat', 15), el('span', null, `${d.sparks[0]}–${d.sparks[1]}`), iconEl('spark', 15));
+    what.append(el('span', null, `${d.granats[0]}–${d.granats[1]}`), iconEl('granat', 15));
     tx.append(what);
     // Sempre hi ha una peça d'equip: què és més fàcil que hi surti
     const w = SURT[id];
@@ -335,10 +328,10 @@ export function chestsPanel(c) {
     }
     if (!n) tx.append(el('div', 'desc', DE_ON[id]));
     card.append(ic, tx);
-    // Obrir-ne un, o comprar-ne: la fusta i el ferro, amb espurnes; l'or, amb granats
+    // Obrir-ne un, o comprar-ne amb claus
     const bot = el('div', 'botons');
     if (n) bot.append(button('Obre', () => openOne(c, id), 'obre'));
-    const [quin, preu] = Object.entries(COFRES.PREUS[id])[0];
+    const preu = COFRES.PREUS[id];
     const pot = COFRES.canBuyChest(save, id);
     const compra = button('Compra', () => {
       if (!COFRES.buyChest(save, id)) {
@@ -349,13 +342,13 @@ export function chestsPanel(c) {
       c.o.onChange('compra-cofre', id);
       hubRefresh(id);
     }, `petit compra${pot ? '' : ' car'}`);
-    compra.append(el('b', null, String(preu)), iconEl(quin === 'granats' ? 'granat' : 'spark', 15));
-    compra.setAttribute('aria-label', put(`${tr('Compra')}: ${tr(d.name)}, ${preu} ${tr(quin === 'granats' ? 'granats' : 'espurnes')}`));
+    compra.append(el('b', null, String(preu)), iconEl('clau', 20));
+    compra.setAttribute('aria-label', put(`${tr('Compra')}: ${tr(d.name)}, ${preu} ${tr(preu === 1 ? 'clau' : 'claus')}`));
     bot.append(compra);
     card.append(bot);
     list.append(card);
   }
-  c.mid.append(head('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'A dins hi ha fragments d’heroi, una peça d’equip, granats i espurnes.'), list);
+  c.mid.append(head('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'A dins hi ha fragments d’heroi, una peça d’equip i granats.'), list);
   return list;
 }
 
@@ -387,7 +380,7 @@ export function openOne(c, id) {
       return x;
     };
     if (got.frags.length) stage.after(fragments(got.frags));
-    loot.append(cell(iconEl('granat', 34), `+${got.granats}`, 'granats'), cell(iconEl('spark', 34), `+${got.sparks}`, 'espurnes'));
+    loot.append(cell(iconEl('granat', 34), `+${got.granats}`, 'granats'));
     if (got.gift) loot.append(cell(iconEl('bossa', 34), '+1', 'relíquia de sortida'));
     body.insertBefore(sortida(got.equip), loot);
     if (got.equip.peca.r > 1) A.play('fusio');
@@ -478,9 +471,9 @@ function missionCard(id, text, m, claim, c) {
   if (can) card.addEventListener('click', () => {
     const p = claim();
     if (!p) return;
-    prizeSound(p);
     c.o.onChange('missio', id);
     hubRefresh(id);
+    aconseguits(p);
   });
   return card;
 }
@@ -517,9 +510,9 @@ export function giftPanel(c) {
       cell.addEventListener('click', () => {
         const got = COFRES.claimGift(save, day);
         if (!got) return;
-        prizeSound(got);
         c.o.onChange('regal', i);
         hubRefresh(cell.dataset.id);
+        aconseguits(got);
       });
     }
     grid.append(cell);

@@ -152,7 +152,7 @@ export function delSolar(s, i, j, L) {
   return null;
 }
 
-// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, heal, blast, zap, forca, stats, paga, atzar
+// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, heal, blast, zap, forca, stats, atzar
 export function troballes(U) {
   const forca = (s) => U.forca(s);
   // Si una troballa que s'ha d'esperar ja pot tornar a passar
@@ -210,7 +210,6 @@ export function troballes(U) {
         T.nMapa++;
       }
       T.vistos++;
-      U.paga(s, 'cofre');
       T.cua++;
       c.obert = true;
       s.broken.add(c.id);

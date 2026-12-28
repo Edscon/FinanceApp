@@ -76,9 +76,11 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
     await page.waitForTimeout(300);
   }
   await page.waitForTimeout(500);
-  await page.locator('.vel.on .boto', { hasText: 'Torna al campament' }).tap();
+  await page.locator('.vel.on .boto', { hasText: 'Torna a l’inici' }).tap();
   await page.waitForFunction(() => window.rebot.g.mode === 'camp' && document.querySelector('.camp.on'), null, { timeout: 20000 });
   await page.waitForTimeout(900);
+  // Si s'hi ha guanyat res, primer surten els objectes aconseguits
+  if (await page.locator('.vel.on.aconseguit').count()) await page.locator('.vel.on .boto').tap(), await page.waitForTimeout(500);
   await page.tap('.ala.modes');
   await page.waitForTimeout(500);
   // Jugar amb el dit: baixa, apunta i llança

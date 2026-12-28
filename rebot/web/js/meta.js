@@ -1,4 +1,4 @@
-// meta.js — progressió permanent: espurnes, millores i herois. Només dades i regles (sense DOM).
+// meta.js — progressió permanent: millores, herois i el que es guanya a cada partida. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
 import { DUNGEONS, beforeOf, nextOf, NIGHT, WELL_MAX, MAX_LEVEL, levelAt, DEEP_LEVEL, isMine, stretches } from './run.js';
 import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
@@ -9,22 +9,23 @@ import { FITA, bankDex, normalizeDex } from './codex.js';
 import * as PROESA from './proeses.js';
 import * as RANG from './rang.js';
 import * as EQUIP from './equip.js';
+import * as MONEDA from './monedes.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
 import { RUTA, MAPES, PASSOS, DARRER, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
 
-// cost[n] = espurnes per pujar del nivell n al n+1
+// cost[n] = granats per pujar del nivell n al n+1
 // sub: què fa a l'Eixam, si també hi compta (vegeu alEixam a herois.js)
 export const UPGRADES = [
-  { id: 'vida', name: 'Vitalitat', desc: '+1 cor màxim.', sub: 'També a l’Eixam.', cost: [70, 180] },
-  { id: 'forca', name: 'Força', desc: '+1 d’atac.', sub: 'A l’Eixam, els artefactes fan un 6 % més de mal.', cost: [25, 60, 120, 200] },
-  { id: 'estalvis', name: 'Estalvis', desc: 'Comences amb 10 monedes més.', sub: 'També a l’Eixam.', cost: [20, 50, 100] },
-  { id: 'sort', name: 'Sort', desc: 'Surten més relíquies rares.', sub: 'A l’Eixam, surten més artefactes que fan fusió amb els teus i troballes més bones.', cost: [40, 100, 180] },
-  { id: 'ull', name: 'Bon ull', desc: 'Punteria més llarga.', cost: [35, 100] },
-  { id: 'repos', name: 'Repòs', desc: 'Els caps finals curen 1 cor més.', cost: [50, 120] },
-  { id: 'collita', name: 'Collita', desc: '+15 % d’espurnes a cada partida.', sub: 'També a l’Eixam.', cost: [60, 130, 220] },
-  { id: 'ale', name: 'Segon alè', desc: 'Revius un cop per partida.', sub: 'També a l’Eixam.', cost: [220] },
-  { id: 'regateig', name: 'Regateig', desc: 'La botiga és un 10 % més barata.', sub: 'A l’Eixam, els cofres del camp i canviar de targetes costen menys.', cost: [70, 150] },
-  { id: 'butxaca', name: 'Butxaca', desc: 'Comences amb una relíquia comuna.', sub: 'A l’Eixam, comences amb un talismà.', cost: [160] },
+  { id: 'vida', name: 'Vitalitat', desc: '+1 cor màxim.', sub: 'També a l’Eixam.', cost: [14, 36] },
+  { id: 'forca', name: 'Força', desc: '+1 d’atac.', sub: 'A l’Eixam, els artefactes fan un 6 % més de mal.', cost: [5, 12, 24, 40] },
+  { id: 'estalvis', name: 'Estalvis', desc: 'Comences amb 10 monedes més.', sub: 'També a l’Eixam.', cost: [4, 10, 20] },
+  { id: 'sort', name: 'Sort', desc: 'Surten més relíquies rares.', sub: 'A l’Eixam, surten més artefactes que fan fusió amb els teus i troballes més bones.', cost: [8, 20, 36] },
+  { id: 'ull', name: 'Bon ull', desc: 'Punteria més llarga.', cost: [7, 20] },
+  { id: 'repos', name: 'Repòs', desc: 'Els caps finals curen 1 cor més.', cost: [10, 24] },
+  { id: 'collita', name: 'Collita', desc: '+15 % de granats a cada partida.', sub: 'També a l’Eixam.', cost: [12, 26, 44] },
+  { id: 'ale', name: 'Segon alè', desc: 'Revius un cop per partida.', sub: 'També a l’Eixam.', cost: [44] },
+  { id: 'regateig', name: 'Regateig', desc: 'La botiga és un 10 % més barata.', sub: 'A l’Eixam, els cofres del camp i canviar de targetes costen menys.', cost: [14, 30] },
+  { id: 'butxaca', name: 'Butxaca', desc: 'Comences amb una relíquia comuna.', sub: 'A l’Eixam, comences amb un talismà.', cost: [32] },
 ];
 export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 export const HERO_IDS = Object.keys(HEROES);
@@ -35,13 +36,14 @@ export function newSave() {
   // rang: les millors partides de l'Eixam (vegeu rang.js); grauVist: l'últim grau obert que ja s'ha vist a «Dificultat»
   // v: 2 des que hi ha quatre dificultats (abans, amb una de sola de més, won 2 era la versió fosca, que ara és Infern)
   // equip: les peces que es tenen i les que es porten posades (vegeu equip.js)
-  // granats: la moneda per combinar peces; frag: els fragments que es tenen de cada heroi (vegeu fragments.js); lvl: el nivell de cada un (si no hi és, l'1)
+  // granats, safirs, claus i torxes ({ n, t }): les quatre monedes (vegeu monedes.js); canvi: els granats que ha donat canviar les espurnes, fins que s'ha dit
+  // frag: els fragments que es tenen de cada heroi (vegeu fragments.js); lvl: el nivell de cada un (si no hi és, l'1)
   // cofres: els que falten per obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vençut un cap; noves: per ensenyar);
   // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 2, sparks: 0, up: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'granats' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], grauVist: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
+  return { v: 2, up: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, claus: 0, torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, pistes: {}, mina: { day: 0, pick: 'granats' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], grauVist: 0, stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -49,7 +51,6 @@ export function normalize(raw) {
   const s = newSave();
   if (!raw || typeof raw !== 'object') return s;
   const num = (x) => (Number.isFinite(+x) ? Math.max(0, Math.floor(+x)) : 0);
-  s.sparks = num(raw.sparks);
   for (const u of UPGRADES) {
     const n = Math.min(u.cost.length, num(raw.up && raw.up[u.id]));
     if (n) s.up[u.id] = n;
@@ -58,6 +59,7 @@ export function normalize(raw) {
   if (s.heroes.includes(raw.hero)) s.hero = raw.hero;
   let xpLeft = 0;
   COFRES.normalizeChests(s, raw);
+  MONEDA.normalitza(s, raw, num);
   EQUIP.normalitza(s, raw, num);
   // Qui ja jugava abans que hi hagués equipament (0.063) troba dos cofres per estrenar-lo
   if (!raw.equip && num(raw.stats && raw.stats.runs) > 0) COFRES.addChest(s, 'ferro', 2);
@@ -127,8 +129,8 @@ export const costOf = (save, id) => UPGRADE[id].cost[levelOf(save, id)] ?? null;
 
 export function buyUpgrade(save, id) {
   const cost = UPGRADE[id] ? costOf(save, id) : null;
-  if (cost === null || save.sparks < cost) return false;
-  save.sparks -= cost;
+  if (cost === null || save.granats < cost) return false;
+  save.granats -= cost;
   save.up[id] = levelOf(save, id) + 1;
   COFRES.progress(save, { puja: 1 });
   return true;
@@ -200,13 +202,6 @@ export const setHeroLevel = (save, id, level) => {
   save.lvl[id] = Math.max(1, Math.min(HERO_MAX, Math.floor(level)));
 };
 
-// Hi ha alguna millora que es pugui pagar ara mateix?
-export const affordable = (save) =>
-  UPGRADES.some((u) => {
-    const c = costOf(save, u.id);
-    return c !== null && c <= save.sparks;
-  });
-
 // Calabossos: cada un s'obre en vèncer l'anterior, i cada dificultat, en vèncer-lo en l'anterior
 export const wonAt = (save, i) => save.won[DUNGEONS[i].id] || 0;
 // La Vetlla i el Pou són modes a part: s'obren en passar unes quantes sales seguides en una partida (`at`), i no van a la cua dels calabossos
@@ -259,7 +254,7 @@ export function opens(save, run) {
 // Què canvia en una dificultat d'un calabós, per explicar-ho a la llista de mapes
 export function levelInfo(i, n) {
   const p = levelAt(n);
-  return { name: p.name, rule: p.rule, hp: Math.round((p.hp - 1) * 100), sparks: Math.round(p.sparks * 100), deep: n >= DEEP_LEVEL && !!DUNGEONS[i].deep };
+  return { name: p.name, rule: p.rule, hp: Math.round((p.hp - 1) * 100), premi: Math.round(p.premi * 100), deep: n >= DEEP_LEVEL && !!DUNGEONS[i].deep };
 }
 
 // El que les millores donen a una partida nova
@@ -288,7 +283,7 @@ export function setGrade(save, n) {
 // Què canvia en un grau, per explicar-ho a l'apartat del viatge
 export function gradeInfo(n) {
   const g = GRAUS[n] || GRAUS[0];
-  return { name: g.name, rule: g.rule, sparks: Math.round(g.premi * 100) };
+  return { name: g.name, rule: g.rule, premi: Math.round(g.premi * 100) };
 }
 // Fins a la 0.052 cada mapa era una nit que es jugava a part, amb els seus graus i el seu rècord ({ a: segons de la millor }): el cap que s'hi
 // havia vençut continua vençut, i els graus que s'hi havien obert, oberts. A la 0.053 el viatge s'acabava al tercer mapa: el grau que havia obert
@@ -328,20 +323,18 @@ export function settleFeats(save) {
   return noves;
 }
 
-// Tanca un viatge de l'Eixam. n: { grau, won, vencuts: els mapes on n'ha caigut el cap, passats: els portals travessats, t, punts, guany: les espurnes
-// guanyades pel camí, lit, kills, elits… }. Retorna { sparks, granats, chests, record, puja, proeses }
+// Tanca un viatge de l'Eixam. n: { grau, won, vencuts: els mapes on n'ha caigut el cap, passats: els portals travessats, t, punts, lit, kills,
+// elits… }. Retorna { granats, chests, record, puja, proeses, rang }. Els granats surten dels enemics forts i dels caps finals
 // Un cofre de fusta per cada quatre fanals i per cada cap final (de ferro, el primer cop que cau en cada grau) i, si s'acaba el viatge, un de ferro (d'or el primer cop en cada grau).
 // record: si els punts són els millors que s'han fet mai. puja: el grau que s'acaba d'obrir (0 si cap). rang: en quin lloc del rànquing queda.
 export function bankSwarm(save, n) {
-  n = { grau: 0, won: false, vencuts: [], passats: 0, t: 0, punts: 0, guany: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
+  n = { grau: 0, won: false, vencuts: [], passats: 0, t: 0, punts: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
   const st = save.stats;
   const grau = GRAUS[n.grau] ? n.grau : 0;
   const abans = tripRec(save, grau);
   const obert = save.rec.grau || 0;
   const premi = 1 + GRAUS[grau].premi;
-  // Les espurnes ja pugen amb `premi`: els punts hi compten com si fossin de Normal
-  const sparks = Math.round((n.guany + n.punts / GRAUS[grau].punts / VIATGE.paga.canvi) * premi * (1 + metaOf(save).harvest));
-  const granats = Math.round((n.elits + VIATGE.paga.granats * n.vencuts.length) * premi);
+  const granats = Math.round((n.elits * VIATGE.paga.fort + n.vencuts.length * VIATGE.paga.cap) * premi * (1 + metaOf(save).harvest));
   const chests = Array(Math.floor(n.lit / FANALS)).fill('fusta');
   for (const id of n.vencuts) {
     const cop = bossWon(save, id) <= grau;
@@ -350,9 +343,7 @@ export function bankSwarm(save, n) {
     (save.rec.caps = save.rec.caps || {})[id] = grau + 1;
   }
   if (n.won) chests.push(abans.t ? 'ferro' : 'or');
-  save.sparks += sparks;
-  save.granats += granats;
-  for (const id of chests) COFRES.addChest(save, id);
+  MONEDA.dona(save, { granats, cofres: chests });
   COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, altars: n.altars, portals: n.passats });
   const r = { m: Math.max(abans.m, n.passats), p: Math.max(abans.p, Math.floor(n.punts)), k: Math.max(abans.k, n.kills), t: n.won ? Math.min(abans.t || Infinity, Math.max(1, Math.floor(n.t))) : abans.t };
   for (const k in r) if (!r[k]) delete r[k];
@@ -364,21 +355,28 @@ export function bankSwarm(save, n) {
   PROESA.apunta(save, n);
   const proeses = settleFeats(save);
   const rang = RANG.apunta(save, { p: n.punts, g: grau, m: n.won ? PASSOS : n.passats, a: n.nit, t: n.t, k: n.kills, l: n.level, h: n.hero });
-  return { sparks, granats, chests, record: rang.record, puja: (save.rec.grau || 0) > obert ? save.rec.grau : 0, proeses, rang };
+  return { granats, chests, record: rang.record, puja: (save.rec.grau || 0) > obert ? save.rec.grau : 0, proeses, rang };
 }
 
-// Tanca una partida: suma les espurnes, els granats i els cofres, i actualitza missions i estadístiques.
-// Retorna { granats, chests, sparks }: el que s'ha guanyat a part de les espurnes de la partida (a la Mina, amb el premi triat)
-export function bankRun(save, run, sparks) {
+// El botó del final de partida: la meitat més dels granats que s'hi han guanyat. Retorna els que hi ha sumat
+export function bankMes(save, granats) {
+  const n = MONEDA.mesDe(granats);
+  save.granats += n;
+  return n;
+}
+
+// Tanca una partida dels rebots: suma els granats, les claus i els cofres, i actualitza missions i estadístiques.
+// Retorna { granats, claus, chests, paid } (a la Mina, amb el premi triat; paid: si era el primer cop del dia)
+export function bankRun(save, run) {
   const open = opens(save, run);
   const first = run.won && wonAt(save, run.dungeon || 0) <= (run.level || 0);
   const mine = isMine(run);
   const prize = mine && run.won && !COFRES.mineDone(save, run.day) ? COFRES.veta(save).prize : {};
   const granats = COFRES.granatsOf(run) + (prize.granats || 0);
+  const claus = prize.claus || 0;
   const chests = COFRES.chestsOf(run, first, save.rec.pou || 0);
   if (prize.cofre) chests.push(prize.cofre);
-  save.granats += granats;
-  for (const id of chests) COFRES.addChest(save, id);
+  MONEDA.dona(save, { granats, claus, cofres: chests });
   COFRES.progress(save, COFRES.progressOf(run));
   if (mine && run.won) {
     save.mina.day = Math.max(save.mina.day, run.day);
@@ -393,7 +391,6 @@ export function bankRun(save, run, sparks) {
   // I del Pou: l'últim tram superat
   if (stretches(run) > 0) save.rec.pou = Math.max(save.rec.pou || 0, run.zone);
   if (run.hours) save.rec[DUNGEONS[run.dungeon].id] = Math.max(save.rec[DUNGEONS[run.dungeon].id] || 0, run.hours);
-  save.sparks += sparks + (prize.sparks || 0);
   const st = save.stats;
   st.runs++;
   if (run.won && !mine) {
@@ -405,5 +402,5 @@ export function bankRun(save, run, sparks) {
   bankDex(save, run);
   st.best = Math.max(st.best, run.best);
   st.deepest = Math.max(st.deepest, run.rooms - (run.won ? 0 : 1));
-  return { granats, chests, sparks: prize.sparks || 0, paid: Object.keys(prize).length > 0 };
+  return { granats, claus, chests, paid: Object.keys(prize).length > 0 };
 }

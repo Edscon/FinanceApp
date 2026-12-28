@@ -25,7 +25,7 @@ export function saveAt(frac) {
   return save;
 }
 
-// Què compra un jugador amb les espurnes que té: primer el més barat (els herois no es compren: surten dels cofres)
+// Què compra un jugador amb els granats que té: primer el més barat (els herois no es compren: surten dels cofres)
 function spend(save) {
   for (let guard = 0; guard < 80; guard++) {
     const opts = [];
@@ -34,7 +34,7 @@ function spend(save) {
       if (c !== null) opts.push({ c, buy: () => META.buyUpgrade(save, u.id) });
     }
     opts.sort((a, b) => a.c - b.c);
-    if (!opts.length || opts[0].c > save.sparks) return opts.length === 0;
+    if (!opts.length || opts[0].c > save.granats) return opts.length === 0;
     opts[0].buy();
   }
   return false;
@@ -54,7 +54,6 @@ function career(seed, skill, cap = 60, steady = false) {
     const r = playRun(seed * 1000 + i, skill, null, { hero: save.hero, meta: META.metaOf(save), first: !out.top, ...steps[at], hl: META.heroLevel(save, save.hero).level, gentle: i === 1, steady });
     min += r.ritme.reduce((a, x) => a + x.t + x.turns * 2, 0) / 60;
     if (save.gifts > 0) save.gifts--;
-    save.sparks += r.sparks;
     save.granats += r.granats;
     for (const id of r.chests) addChest(save, id);
     for (const id of COFRE_IDS) while (openChest(save, id, chance));
@@ -68,7 +67,7 @@ function career(seed, skill, cap = 60, steady = false) {
       if (at === steps.length - 1 && !out.top) out.top = i;
       at = Math.min(steps.length - 1, at + 1);
     }
-    if (i <= 10) out.first10 += r.sparks;
+    if (i <= 10) out.first10 += r.granats;
     if (spend(save) && !out.all) Object.assign(out, { all: i, allMin: min });
   }
   out.level = at;
@@ -104,7 +103,7 @@ function work(job) {
   patchData(job.patch);
   if (job.career) return career(job.seed, job.skill, job.cap, job.steady);
   const r = playRun(job.seed, job.skill, null, { hero: job.hero, meta: job.meta, level: job.level, dungeon: job.dungeon, hl: job.hl, alt: job.alt, relics: job.relics, pacts: job.pacts, from: job.from, day: job.day, guard: job.guard, gentle: job.gentle, steady: job.steady });
-  return { won: r.won, zone: r.zone, step: r.step, rooms: r.rooms, sparks: r.sparks, hurt: r.hurt, turns: r.turns, byZone: r.byZone, killer: r.killer, caps: r.caps, list: r.list, problems: r.problems };
+  return { won: r.won, zone: r.zone, step: r.step, rooms: r.rooms, granats: r.granats, hurt: r.hurt, turns: r.turns, byZone: r.byZone, killer: r.killer, caps: r.caps, list: r.list, problems: r.problems };
 }
 
 if (!isMainThread) {
@@ -157,8 +156,8 @@ export function row(name, rs) {
     const cs = rs.flatMap((r) => r.caps).filter((c) => c.z === zi);
     return cs.length ? `${avg(cs, (c) => c.turns).toFixed(0)}/${avg(cs, (c) => c.hurt).toFixed(1)}/${Math.round(100 * avg(cs, (c) => (c.dead ? 1 : 0)))}%` : '-';
   }).join(' ');
-  console.log(`${name.padEnd(26)} ${pct(won, rs.length)}  ${reach.join('  ')}  ${avg(rs, (r) => r.rooms).toFixed(1).padStart(5)}  ${avg(rs, (r) => r.sparks).toFixed(0).padStart(4)}   ${z.join(' ')}   ${capT.padEnd(11 * ZONES.length + 1)} ${worst}`);
-  return { name, win: won / rs.length, sparks: avg(rs, (r) => r.sparks), rooms: avg(rs, (r) => r.rooms) };
+  console.log(`${name.padEnd(26)} ${pct(won, rs.length)}  ${reach.join('  ')}  ${avg(rs, (r) => r.rooms).toFixed(1).padStart(5)}  ${avg(rs, (r) => r.granats).toFixed(0).padStart(4)}   ${z.join(' ')}   ${capT.padEnd(11 * ZONES.length + 1)} ${worst}`);
+  return { name, win: won / rs.length, granats: avg(rs, (r) => r.granats), rooms: avg(rs, (r) => r.rooms) };
 }
 
 if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
@@ -188,7 +187,7 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
   const res = await runAll(jobs);
   console.log(`${N} partides per cas, ${C} carreres per jugador, en ${((Date.now() - t0) / 1000).toFixed(0)} s\n`);
   const zs = ZONES.map((_, i) => i + 1);
-  console.log(`${'cas'.padEnd(26)} guanya  ${zs.slice(1).map((i) => `zona${i}`).join('  ')}  sales  esp.   mal/sala ${zs.map((i) => `z${i}`).join(' ')}   ${'caps: torns/mal/morts per zona'.padEnd(11 * ZONES.length + 1)} on mor més`);
+  console.log(`${'cas'.padEnd(26)} guanya  ${zs.slice(1).map((i) => `zona${i}`).join('  ')}  sales  gra.   mal/sala ${zs.map((i) => `z${i}`).join(' ')}   ${'caps: torns/mal/morts per zona'.padEnd(11 * ZONES.length + 1)} on mor més`);
   const problems = [];
   const seen = {};
   cases.forEach((c, k) => {
@@ -206,7 +205,7 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
   });
   console.log('');
   console.log('carreres de 25 partides seguides, comprant millores i passant de calabós (medianes)');
-  console.log(`${'jugador'.padEnd(10)} 1a victòria (minuts)   tot comprat (minuts)   calabossos vençuts         victòries   espurnes a les 10 primeres`);
+  console.log(`${'jugador'.padEnd(10)} 1a victòria (minuts)   tot comprat (minuts)   calabossos vençuts         victòries   granats a les 10 primeres`);
   who.forEach(([name], k) => {
     const cs = res.filter((_, j) => jobs[j].career && jobs[j].k === k);
     const show = (xs) => {

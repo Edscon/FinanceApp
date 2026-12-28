@@ -3,7 +3,7 @@
 //   node tools/play.cjs tools/guions/fase6.cjs "captura=ajuda" 360 760 2
 //   node tools/play.cjs tools/guions/fase6.cjs "captura=so&seed=4&sala=cap&pas=6" 360 760 2
 //   node tools/play.cjs tools/guions/fase6.cjs "captura=pausa" 360 760 2
-const { rebots } = require('./comu.cjs');
+const { rebots, aInici } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
@@ -53,7 +53,7 @@ module.exports = async (page, shot) => {
     must(Object.keys(b).length >= 3, 'han sonat massa pocs efectes');
   } else if (what === 'pausa') {
     // Ajustos al campament: es desen
-    await page.click('.roda');
+    await page.click('.camp .menu');
     await page.waitForTimeout(450);
     await shot('30-ajustos.jpg');
     await page.click('.commuta:nth-child(3)');
@@ -63,7 +63,7 @@ module.exports = async (page, shot) => {
     await page.click('.commuta:nth-child(3)');
     await page.click('.ajustos .boto:not(.fluix)');
     await page.waitForTimeout(400);
-    // Pausa dins la partida: el temps s'atura; abandonar torna al campament amb les espurnes
+    // Pausa dins la partida: el temps s'atura; abandonar torna a l'inici amb els granats
     await rebots(page);
     await page.waitForTimeout(2400);
     await drag(15, 120);
@@ -85,7 +85,7 @@ module.exports = async (page, shot) => {
     await page.click('.ajustos .boto.fluix');
     await page.waitForTimeout(700);
     must(await page.locator('.final').count(), 'no surt el resum en abandonar');
-    await page.click('.final .boto:not(.fluix)');
+    await aInici(page);
     await page.waitForTimeout(800);
     const s = await R(() => [window.rebot.g.mode, window.rebot.save.stats.runs, window.rebot.A.state().want]);
     must(s[0] === 'camp' && s[1] === 1 && s[2] === 'camp', `no ha tornat bé al campament: ${JSON.stringify(s)}`);

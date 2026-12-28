@@ -168,7 +168,7 @@ function cover(e, s, api, max) {
 }
 
 // Fa aparèixer n enemics al voltant de qui els crida (si hi ha lloc i no n'hi ha massa).
-// `poor`: els que surten no porten or ni espurnes.
+// `poor`: els que surten no porten or ni granats.
 function summon(e, s, api, type, n, max, poor = false) {
   const d = ENEMIES[type];
   let alive = 0;
@@ -198,7 +198,7 @@ export function reinforce(e, s, api) {
   if (a) summon(e, s, api, a[0], a[1], 8);
 }
 
-// Reforços periòdics d'un cap: cada `every` torns en ve un, si no n'hi ha ja `max` de vius. No porten or ni espurnes.
+// Reforços periòdics d'un cap: cada `every` torns en ve un, si no n'hi ha ja `max` de vius. No porten or ni granats.
 export function backup(s, api) {
   const c = s.call;
   if (!c || s.turn % c.every) return;

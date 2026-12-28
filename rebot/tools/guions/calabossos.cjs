@@ -1,6 +1,6 @@
 // Captures i comprovacions dels calabossos: la tria de mapa, les dificultats i la Torre del Rellotge amb els seus caps.
-//   node tools/play.cjs tools/guions/calabossos.cjs "captura=tria&calabos=torre&espurnes=240&herois=tots" 360 760 2
-//   node tools/play.cjs tools/guions/calabossos.cjs "captura=tancat&espurnes=20&codex=mig" 360 640 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=tria&calabos=torre&granats=240&herois=tots" 360 760 2
+//   node tools/play.cjs tools/guions/calabossos.cjs "captura=tancat&granats=20&codex=mig" 360 640 2
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=victoria&seed=4&zona=4&sala=cap&pas=6&millores=max" 360 760 2
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=taller&calabos=torre&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/calabossos.cjs "captura=maquina&calabos=torre&seed=12&zona=2&pas=3&sala=hard" 360 760 2
@@ -13,6 +13,7 @@ const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
 
+const { aInici, analisi, surtAnalisi } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -142,10 +143,12 @@ module.exports = async (page, shot) => {
       await shot('33-victoria.jpg');
     } else {
       must(/Difícil/.test(note) && w.torre === 1, `la victòria no ha obert la dificultat següent: ${note} ${JSON.stringify(w)}`);
-      const way = await page.locator('.final .cami .tram').count();
+      await analisi(page);
+      const way = await page.locator('.analisi .cami .tram').count();
+      await surtAnalisi(page);
       must(way === 3, `el camí ha de tenir les tres plantes de la Torre: ${way}`);
     }
-    await page.click('.final .boto:not(.fluix)');
+    await aInici(page);
     await page.waitForTimeout(900);
     await maps();
     must(/triat/.test(await card('torre').getAttribute('class')), 'no queda triada la Torre');

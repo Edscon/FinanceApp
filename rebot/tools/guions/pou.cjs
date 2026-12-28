@@ -7,6 +7,7 @@ const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
 
+const { analisi } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -61,8 +62,9 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(2200);
     const txt = await page.locator('.cos.final').innerText();
     must(/tram 5 del Pou/.test(txt) && /Rècord nou/.test(txt), `el resum no quadra: ${txt}`);
-    must((await page.locator('.cami .tram').count()) === 4, 'el camí ha de tenir quatre trams');
     await shot('225-pou-final.jpg');
+    await analisi(page);
+    must((await page.locator('.analisi .cami .tram').count()) === 4, 'el camí ha de tenir quatre trams');
     return;
   }
   // El cap del primer tram: en vèncer-lo i sortir per la porta, s'ha de signar un pacte

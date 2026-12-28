@@ -141,9 +141,9 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&receptes=tots&oberts=tots&idioma=en" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=primera&mode=eixam&seed=6&arts=orbes:2,tall:2&temps=70&fanals=1&nivell=6&fet=no&mercat=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cadena&mode=eixam&seed=6&arts=orbes:3,tall:3,espurna:3,oli:3,cometa:3&temps=220&fanals=3&nivell=18&reaccions=tots&fet=no&mercat=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=setdesang,follet,llamproig&fet=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=setdesang,follet,llamproig&fet=no&idioma=es" 360 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&seed=3&reaccions=tots&fet=no&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&indret=no&seed=3&reaccions=setdesang,follet,llamproig&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&indret=no&seed=3&reaccions=setdesang,follet,llamproig&fet=no&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&indret=no&seed=3&reaccions=tots&fet=no&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&viatge=1&reaccions=9&receptes=5" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=en&text=2" 320 640 1
@@ -201,6 +201,7 @@ const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
 
+const { aInici: delFinal, analisi, surtAnalisi } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
@@ -438,10 +439,14 @@ module.exports = async (page, shot) => {
     await page.waitForSelector('.rang-fi', { timeout: 5000 });
     await page.waitForTimeout(1200);
     const f = await page.locator('.rang-fi').innerText();
-    must(/Lloc 8 del rànquing/.test(f) && /la Garsa/.test(f) && (await page.locator('.rang-fi canvas').count()) >= 6, `el bloc del final: ${f}`);
+    must((await page.locator('.rang-fi .lloc').innerText()) === '8' && /la Dispesera/.test(f), `el bloc del final: ${f}`);
     await alLloc('final');
     await traduit('final');
     await shot('440-rang-final.jpg');
+    await analisi(page);
+    must((await page.locator('.analisi .passats canvas').count()) >= 5, 'l’anàlisi no diu a qui s’ha passat');
+    await alLloc('anàlisi');
+    await traduit('anàlisi');
     return;
   }
 
@@ -1095,6 +1100,7 @@ module.exports = async (page, shot) => {
       J.tick(1 / 60);
     });
     await page.waitForTimeout(900);
+    await analisi(page);
     must((await page.locator('.vel.on .qui-pica .fila-mal').count()) >= 3, 'el final no diu qui ha fet el mal');
     must(!(await cap()).length, `el final, fora de lloc: ${JSON.stringify(await cap())}`);
     must(!(await missing()).length, `sense traduir, al final: ${JSON.stringify(await missing())}`);
@@ -1194,7 +1200,9 @@ module.exports = async (page, shot) => {
       trobada = await R(() => !!document.querySelector('.vel.on .carta.eix .reaccions'));
       const f = await cap();
       must(!f.length, `fora de lloc: ${f.join(' · ')}`);
-      if (!trobada) await page.locator('.vel.on .carta.eix').first().click();
+      if (trobada) break;
+      await page.locator('.vel.on .carta.eix').first().click();
+      await page.waitForTimeout(450);
     }
     must(trobada, 'cap carta no diu quina reacció obre');
     const L = await R(async (base) => {
@@ -1258,6 +1266,7 @@ module.exports = async (page, shot) => {
     await R(() => { const { s } = window.rebot.EIXAM.estat(); s.revives = 0; s.hero.hp = 1; s.hero.maxHp = 1; s.st.armor = 0; });
     for (let i = 0; i < 6 && !(await obert()); i++) await fins(20);
     await page.waitForTimeout(900);
+    await analisi(page);
     const fi = await page.locator('.vel.on').innerText();
     must(/cadena/i.test(fi) && new RegExp(`×${await R(() => window.rebot.EIXAM.estat() ? window.rebot.EIXAM.estat().s.re.cadena.max : 0) || max}`).test(fi), `el resultat no ho diu: ${fi}`);
     must(!(await cap()).length, `al resultat hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
@@ -1980,6 +1989,7 @@ module.exports = async (page, shot) => {
     // El final: els cofres oberts i el que es portava
     await R(() => { const { s } = window.rebot.EIXAM.estat(); Object.assign(s, { revives: 0, phase: 'mort', tornat: true }); s.hero.hp = 0; for (let i = 0; i < 400 && !document.querySelector('.vel.on'); i++) window.rebot.EIXAM.tick(1 / 60); });
     await page.waitForTimeout(1600);
+    await analisi(page);
     must((await page.locator('.vel.on .trob-ic').count()) === n, 'al final no hi són totes');
     await falten('final');
     await shot(`eixam-troballes-${quin || 'ca'}-fi.jpg`);
@@ -2140,11 +2150,15 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(2600);
     const fi = await page.locator('.vel.on').innerText();
     if (!mes) must(/Viatge acabat/.test(fi) && /3[1-6][.,\s]?\d\d\d/.test(fi), `el resultat: ${fi}`);
-    must((await page.locator('.vel.on .parades .parada.feta').count()) === 4, 'no surten els quatre mapes fets');
     await traduit('final');
     await alLloc('final');
-    must(await R(() => { const { save } = window.rebot; return save.stats.viatges === 1 && save.rec.viatge[0].t > 0 && save.rec.viatge[0].p >= 31200 && save.rec.grau === 1; }), 'no es desa el viatge acabat');
     await shot(mes ? `eixam-final-${mes}.jpg` : '378-eixam-final.jpg');
+    await analisi(page);
+    must((await page.locator('.vel.on .parades .parada.feta').count()) === 4, 'no surten els quatre mapes fets');
+    await traduit('anàlisi');
+    await alLloc('anàlisi');
+    must(await R(() => { const { save } = window.rebot; return save.stats.viatges === 1 && save.rec.viatge[0].t > 0 && save.rec.viatge[0].p >= 31200 && save.rec.grau === 1; }), 'no es desa el viatge acabat');
+    await shot(`eixam-final-analisi${mes ? `-${mes}` : ''}.jpg`);
     return;
   }
   if (what === 'far') {
@@ -2211,10 +2225,11 @@ module.exports = async (page, shot) => {
     await R(() => { const { s } = window.rebot.EIXAM.estat(); s.revives = 0; s.hero.hp = s.hero.maxHp = 1; s.st.armor = 0; for (const l of s.lamps) l.lit = false; window.rebot.EIXAM.estat().pilot = () => ({ x: 0, y: 0 }); });
     for (let i = 0; i < 6 && !(await page.locator('.vel.on .final').count()); i++) await fins(10);
     await page.waitForTimeout(1500);
+    await shot(`eixam-far-caigut${mes ? `-${mes}` : ''}.jpg`);
+    await analisi(page);
     must((await page.locator('.vel.on .parades .parada.feta').count()) === 3 && (await page.locator('.vel.on .parades .parada.ara').count()) === 1, 'el resultat no diu fins on s’ha arribat');
     await traduit('el far, en caure-hi');
     await alLloc('el far, en caure-hi');
-    await shot(`eixam-far-caigut${mes ? `-${mes}` : ''}.jpg`);
     return;
   }
   if (what === 'panta') {
@@ -2892,6 +2907,8 @@ module.exports = async (page, shot) => {
       for (let i = 0; i < 400 && !document.querySelector('.vel.on'); i++) window.rebot.EIXAM.tick(1 / 60);
     });
     await page.waitForTimeout(2400);
+    must(!(await cap()).length, `al resultat hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
+    await analisi(page);
     const F = await page.locator('.avenc.proeses .fila').allInnerTexts();
     must(F.length === 3, `les proeses del final: ${JSON.stringify(F)}`);
     must(!(await cap()).length, `al final hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
@@ -2899,7 +2916,9 @@ module.exports = async (page, shot) => {
     must(!sense.length, `sense traduir: ${JSON.stringify(sense)}`);
     await shot(idioma ? `eixam-premis-${idioma}.jpg` : '347-eixam-premis.jpg');
     await R(() => window.rebot.manual(false));
-    await page.locator('.vel.on .boto.fluix').click();
+    await surtAnalisi(page);
+    await delFinal(page);
+    await page.click('.juga .boto');
     await page.waitForFunction(() => window.rebot.EIXAM.estat() && !window.rebot.EIXAM.estat().fet, null, { timeout: 8000 });
     const O = await R(() => { const E = window.rebot.EIXAM.estat(); return E ? E.s.oberts : null; });
     must(O && O.slice().sort().join() === 'encenser,oliba,trevol', `la nit següent no hi porta els artefactes oberts: ${JSON.stringify(O)}`);
@@ -3347,7 +3366,7 @@ module.exports = async (page, shot) => {
     await R(() => window.rebotBack());
     await page.waitForTimeout(300);
     await R(() => window.rebotBack());
-    await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = () => ({ x: 0, y: 0 }); E.s.hero.maxHp = E.s.hero.hp = 1; E.s.hero.baseHp = 1; for (const a of E.s.slots) a.shield = false; E.s.slots.length = 1; });
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = () => ({ x: 0, y: 0 }); E.s.tornat = true; E.s.hero.maxHp = E.s.hero.hp = 1; E.s.hero.baseHp = 1; for (const a of E.s.slots) a.shield = false; E.s.slots.length = 1; });
     for (let i = 0; i < 6 && !(await page.locator('.vel.on .final').count()); i++) {
       await R(() => { const E = window.rebot.EIXAM.estat(); E.s.pending = 0; const v = document.querySelector('.vel.on'); if (v && v.querySelector('.eixam-tria')) v.querySelector('.carta').click(); });
       await page.waitForTimeout(350);
@@ -3356,5 +3375,8 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(700);
     await falten('resultat');
     await shot(`eixam-${q.get('idioma') || 'gran'}-resultat.jpg`);
+    await analisi(page);
+    await falten('anàlisi');
+    await shot(`eixam-${q.get('idioma') || 'gran'}-analisi.jpg`);
   }
 };

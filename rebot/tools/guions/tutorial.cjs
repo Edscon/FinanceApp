@@ -165,7 +165,7 @@ module.exports = async (page, shot) => {
   } else if (what === 'repeteix') {
     // Amb el tutorial fet, baixar va de dret a la partida; des dels ajustos es pot repetir
     must((await st()).done, 'els recorreguts han de portar el tutorial fet');
-    await page.click('.camp .roda');
+    await page.click('.camp .menu');
     await page.waitForSelector('.ajustos', { timeout: 4000 });
     await page.waitForTimeout(400);
     await snap('158-ajustos-tutorial.jpg');

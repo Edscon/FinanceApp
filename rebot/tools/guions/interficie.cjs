@@ -1,11 +1,12 @@
 // Captures i comprovacions de la interfície: final de partida, pausa, tria de relíquia i canvi de sala.
 // Ús (una captura per crida, segons el paràmetre `captura`):
-//   node tools/play.cjs tools/guions/interficie.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&espurnes=60" 360 760 2
+//   node tools/play.cjs tools/guions/interficie.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=60" 360 760 2
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=victoria&seed=4&zona=4&sala=cap&pas=6&millores=max" 360 760 2
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=pausa&seed=7&zona=2&pas=3&reliquies=pedra,molla,tall,espurna" 360 760 2
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=tria&seed=3&sala=hard&pas=2&reliquies=pedra,molla" 360 760 2
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=transicio&seed=5" 360 760 2
 //   node tools/play.cjs tools/guions/interficie.cjs "captura=botiga&seed=9&sala=botiga&pas=3&or=140&hp=3&reliquies=pedra,molla" 360 760 2
+const { aInici, analisi, surtAnalisi } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -34,42 +35,48 @@ module.exports = async (page, shot) => {
     must((await play(true)) === 'dead', 'l’heroi no ha caigut');
     await page.waitForTimeout(2400);
     const f = await R(() => ({
-      final: document.querySelectorAll('.final').length,
-      trams: document.querySelectorAll('.final .cami .tram').length,
-      aqui: document.querySelectorAll('.final .cami i.aqui').length,
-      xifres: document.querySelectorAll('.final .xifra').length,
-      figura: document.querySelectorAll('.final .figura canvas').length,
-      botons: [...document.querySelectorAll('.final .boto')].map((b) => b.textContent),
-      espurnes: document.querySelector('.final .espurnes b').textContent,
-      consell: document.querySelector('.final .consell')?.textContent || '',
+      final: document.querySelectorAll('.final .fitxa-fi.derrota').length,
+      corona: document.querySelector('.final .corona').naturalWidth,
+      botons: [...document.querySelectorAll('.vel.on .boto')].map((b) => b.textContent),
+      caixa: document.querySelector('.final .caixa.de-granats b').textContent,
+      desat: window.rebot.save.granats,
     }));
-    must(f.final === 1 && f.trams === 4 && f.aqui === 1 && f.xifres === 4 && f.figura === 1, `el resum no és complet: ${JSON.stringify(f)}`);
-    must(f.botons.join('|') === 'Torna-hi|Torna al campament', `botons inesperats: ${f.botons}`);
-    must(/^\+\d+$/.test(f.espurnes) && f.espurnes !== '+0', `les espurnes no han pujat: ${f.espurnes}`);
-    must(f.consell.includes('millora'), 'amb 60 espurnes hauria d’avisar que hi ha una millora a l’abast');
+    must(f.final === 1 && f.corona > 0, `el resum no és complet: ${JSON.stringify(f)}`);
+    must(f.botons.join('|') === 'Guanya ×1,5|Torna a l’inici|Anàlisi del combat', `botons inesperats: ${f.botons}`);
+    must(+f.caixa > 0 && f.desat === 60 + +f.caixa, `els granats no quadren: ${JSON.stringify(f)}`);
     await shot('47-final.jpg');
-    // «Torna-hi» comença una partida nova sense passar pel campament
-    await page.click('.final .boto:has-text("Torna-hi")');
-    await page.waitForTimeout(1500);
-    const s = await R(() => {
-      const rb = window.rebot;
-      return { mode: rb.g.mode, zone: rb.run.zone, step: rb.run.step, runs: rb.save.stats.runs, final: document.querySelectorAll('.final').length, hub: document.querySelectorAll('.camp').length, pausa: document.querySelectorAll('.pausa').length };
-    });
-    must(s.mode === 'run' && s.zone === 0 && s.step === 1 && s.runs === 1 && s.final === 0 && s.hub === 0 && s.pausa === 1, `no ha començat una partida nova: ${JSON.stringify(s)}`);
+    // L'anàlisi, a sobre: el camí i les xifres; i es torna
+    await analisi(page);
+    const an = await R(() => ({ trams: document.querySelectorAll('.analisi .cami .tram').length, aqui: document.querySelectorAll('.analisi .cami i.aqui').length, xifres: document.querySelectorAll('.analisi .xifra').length }));
+    must(an.trams === 4 && an.aqui === 1 && an.xifres >= 4, `l’anàlisi no és completa: ${JSON.stringify(an)}`);
+    await shot('47-final-analisi.jpg');
+    await surtAnalisi(page);
+    // El botó del final suma la meitat més, un sol cop
+    await page.click('.final .mes');
+    await page.waitForTimeout(1300);
+    const m = await R(() => ({ caixa: +document.querySelector('.final .caixa.de-granats b').textContent, desat: window.rebot.save.granats, apagat: document.querySelector('.final .mes').disabled }));
+    must(m.caixa === +f.caixa + Math.max(1, Math.round(+f.caixa / 2)) && m.desat === 60 + m.caixa && m.apagat, `el ×1,5: ${JSON.stringify([f, m])}`);
+    // I a l'inici es veu tot el que s'ha aconseguit
+    const surt = await aInici(page);
+    must(surt.includes(`de-granats ${m.caixa}`), `els objectes aconseguits: ${surt}`);
+    await page.waitForTimeout(1200);
+    const s = await R(() => ({ mode: window.rebot.g.mode, runs: window.rebot.save.stats.runs, final: document.querySelectorAll('.final').length, caixa: document.querySelector('.camp .caixa.de-granats b').textContent }));
+    must(s.mode === 'camp' && s.runs === 1 && s.final === 0 && s.caixa === String(60 + m.caixa), `no ha tornat bé a l’inici: ${JSON.stringify(s)}`);
   } else if (what === 'victoria') {
     // Amb poca vida als enemics: aquí es mira el resum de la victòria, no el combat
     await R(() => window.rebot.g.s.enemies.forEach((e) => { e.hp = Math.ceil(e.hp / 4); }));
     must((await play(false)) === 'clear', 'no s’ha vençut el cap final');
     await page.waitForTimeout(2800);
-    const f = await R(() => ({
-      final: document.querySelectorAll('.final').length,
-      fets: document.querySelectorAll('.final .cami i.fet').length,
-      punts: document.querySelectorAll('.final .cami i').length,
-      titol: document.querySelector('.final .titol')?.textContent,
-    }));
-    must(f.final === 1 && f.fets === f.punts && f.punts === 24 && f.titol === 'Has vençut', `el resum de la victòria no és complet: ${JSON.stringify(f)}`);
+    const titol = await R(() => document.querySelector('.final .fitxa-fi.guany .titol')?.textContent);
     await shot('48-victoria.jpg');
-    await page.click('.final .boto:not(.fluix)');
+    await analisi(page);
+    const f = await R(() => ({
+      fets: document.querySelectorAll('.analisi .cami i.fet').length,
+      punts: document.querySelectorAll('.analisi .cami i').length,
+    }));
+    await surtAnalisi(page);
+    must(f.fets === f.punts && f.punts === 24 && titol === 'Has vençut', `el resum de la victòria no és complet: ${JSON.stringify([titol, f])}`);
+    await aInici(page);
     await page.waitForTimeout(900);
     must((await R(() => window.rebot.g.mode)) === 'camp', 'el resum no ha tornat al campament');
   } else if (what === 'pausa') {

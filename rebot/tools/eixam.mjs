@@ -79,7 +79,7 @@ if (process.send) {
     });
     const cop = log.hurt[log.hurt.length - 1];
     process.send({
-      hero, seed, trams, fase: s.phase, mapa: s.mapa, ruta: s.ruta, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, espurnes: s.guany + s.punts / GRAUS[grau].punts / VIATGE.paga.canvi, qui: cop ? cop[1] : '',
+      hero, seed, trams, fase: s.phase, mapa: s.mapa, ruta: s.ruta, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, granats: (s.elits * VIATGE.paga.fort + s.vencuts.length * VIATGE.paga.cap) * (1 + GRAUS[grau].premi), qui: cop ? cop[1] : '',
       mal: s.by, porta: s.slots.flatMap((a) => a.ids),
     });
   });
@@ -111,7 +111,7 @@ if (process.send) {
       mes();
     })));
     const acabats = R.filter((r) => r.fase === 'fi');
-    console.log(`${nom} · ${GRAUS[grau].name}, perfil ${perfil}${ENV.EQUIP ? `, equip ${EQUIP.RARS[+ENV.EQUIP].name}` : ''} · ${R.length} viatges, acabats ${cent(acabats.length, R.length)} · ${(mig(R.map((r) => r.t)) / 60).toFixed(1)} min · ${Math.round(mig(R.map((r) => r.punts)))} punts (acabats: ${Math.round(mig(acabats.map((r) => r.punts)))}) · ${Math.round(mig(R.map((r) => r.espurnes)))} espurnes`);
+    console.log(`${nom} · ${GRAUS[grau].name}, perfil ${perfil}${ENV.EQUIP ? `, equip ${EQUIP.RARS[+ENV.EQUIP].name}` : ''} · ${R.length} viatges, acabats ${cent(acabats.length, R.length)} · ${(mig(R.map((r) => r.t)) / 60).toFixed(1)} min · ${Math.round(mig(R.map((r) => r.punts)))} punts (acabats: ${Math.round(mig(acabats.map((r) => r.punts)))}) · ${Math.round(mig(R.map((r) => r.granats)))} granats`);
     Array.from({ length: PASSOS }, (_, m) => {
       const id = `mapa ${m + 1}`;
       const A = R.filter((r) => r.mapa >= m && (r.trams[m * 3] || r.trams[m * 3 + 1]));

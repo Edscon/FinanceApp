@@ -10,6 +10,7 @@ const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
 
+const { analisi } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
@@ -197,16 +198,17 @@ module.exports = async (page, shot) => {
     must((await clear()) === 'clear', 'la sala del fons no s’ha netejat');
     await R(() => window.rebot.steps(200));
     await page.waitForSelector('.final', { timeout: 8000 });
-    const sub = await page.locator('.final .sub').first().textContent();
+    const sub = await page.locator('.final .on').textContent();
     must(/fons de tot/.test(sub), `el final no parla del fons: ${sub}`);
     const st = await R(() => ({ won: window.rebot.run.won, deep: window.rebot.run.deep, fons: window.rebot.save.stats.fons }));
     must(st.won && st.deep && st.fons === 1, `la victòria al fons no ha quedat apuntada: ${JSON.stringify(st)}`);
     // El camí del resum té un tram més, el del fons, i tot fet
-    const way = await page.$$eval('.final .cami .tram', (els) => els.map((t) => [t.querySelector('span').textContent, t.querySelectorAll('i.fet').length, t.querySelectorAll('i').length]));
-    must(way.length === 5 && way[4].join() === 'Fons,1,1' && way.every((t) => t[1] === t[2]), `el camí del resum no arriba al fons: ${JSON.stringify(way)}`);
-    must(await page.$eval('.final .cami', (x) => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().left >= 0), 'el camí del resum no cap a la pantalla');
     await page.waitForTimeout(900);
-    await shot('144-fons-final.jpg');
+    await shot(what === 'final' ? '144-fons-final.jpg' : '146-fons-caiguda.jpg');
+    await analisi(page);
+    const way = await page.$$eval('.analisi .cami .tram', (els) => els.map((t) => [t.querySelector('span').textContent, t.querySelectorAll('i.fet').length, t.querySelectorAll('i').length]));
+    must(way.length === 5 && way[4].join() === 'Fons,1,1' && way.every((t) => t[1] === t[2]), `el camí del resum no arriba al fons: ${JSON.stringify(way)}`);
+    must(await page.$eval('.analisi .cami', (x) => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().left >= 0), 'el camí del resum no cap a la pantalla');
   } else if (what === 'caiguda') {
     // Caure al fons: el resum diu on has caigut, sense «sala 7 de 6»
     await R(() => {
@@ -226,12 +228,13 @@ module.exports = async (page, shot) => {
       rb.steps(240);
     });
     await page.waitForSelector('.final', { timeout: 8000 });
-    const sub = await page.locator('.final .sub').first().textContent();
+    const sub = await page.locator('.final .on').textContent();
     must(/El fons/.test(sub) && /Apagallums/.test(sub) && !/sala 7/.test(sub), `el resum de la caiguda no és el que toca: ${sub}`);
-    const way = await page.$$eval('.final .cami .tram', (els) => els.map((t) => [t.querySelector('span').textContent, t.querySelectorAll('i.fet').length, t.querySelectorAll('i.aqui').length, t.className]));
-    must(way.length === 5 && way[3][1] === 6 && way[3][2] === 0 && way[4][2] === 1 && / ara/.test(way[4][3]) && !/ ara/.test(way[3][3]), `el camí no diu que has caigut al fons: ${JSON.stringify(way)}`);
     await page.waitForTimeout(900);
-    await shot('146-fons-caiguda.jpg');
+    await shot(what === 'final' ? '144-fons-final.jpg' : '146-fons-caiguda.jpg');
+    await analisi(page);
+    const way = await page.$$eval('.analisi .cami .tram', (els) => els.map((t) => [t.querySelector('span').textContent, t.querySelectorAll('i.fet').length, t.querySelectorAll('i.aqui').length, t.className]));
+    must(way.length === 5 && way[3][1] === 6 && way[3][2] === 0 && way[4][2] === 1 && / ara/.test(way[4][3]) && !/ ara/.test(way[3][3]), `el camí no diu que has caigut al fons: ${JSON.stringify(way)}`);
   } else if (what === 'normal') {
     // Per sota d’Infern, la Mirallera continua sent el final
     const a = await state();

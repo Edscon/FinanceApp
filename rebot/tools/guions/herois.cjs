@@ -9,10 +9,11 @@
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=en&calma=1" 360 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&cofres=2,1,1" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&cofres=2,1,1&idioma=es&text=2&calma=1" 320 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=compra&dia=20000&espurnes=300&granats=160" 360 760 2
-//   node tools/play.cjs tools/guions/herois.cjs "captura=compra&dia=20000&espurnes=300&granats=160&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/herois.cjs "captura=compra&dia=20000&granats=5&claus=7" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=compra&dia=20000&granats=5&claus=7&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=11&frags=fanaler:7" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=clavada&seed=7&pas=3&sala=hard&nivell=6" 360 760 2
+const { aInici } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
@@ -46,7 +47,7 @@ module.exports = async (page, shot) => {
     const sense = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
     must(!sense.length, `${on}, sense traduir: ${JSON.stringify(sense.slice(0, 8))}`);
   };
-  const desat = () => R(() => { const s = window.rebot.save; return { hero: s.hero, heroes: s.heroes.slice(), lvl: { ...s.lvl }, frag: { ...s.frag }, cofres: { ...s.cofres }, sparks: s.sparks, granats: s.granats, disc: JSON.parse(localStorage.getItem('rebot.desat.v1')) }; });
+  const desat = () => R(() => { const s = window.rebot.save; return { hero: s.hero, heroes: s.heroes.slice(), lvl: { ...s.lvl }, frag: { ...s.frag }, cofres: { ...s.cofres }, claus: s.claus, granats: s.granats, disc: JSON.parse(localStorage.getItem('rebot.desat.v1')) }; });
   await page.waitForFunction(() => !document.getElementById('carrega'), null, { timeout: 20000 });
   await page.waitForTimeout(700);
   // Quants punts d'un dibuix no són foscos, en tant per cent
@@ -185,13 +186,13 @@ module.exports = async (page, shot) => {
       await page.click(`.carta.cofre[data-id=${id}] .compra`);
       await page.waitForTimeout(350);
       const s = await desat();
-      return [s.sparks, s.granats, s.cofres.fusta || 0, s.cofres.ferro || 0, s.cofres.or || 0].join();
+      return [s.claus, s.granats, s.cofres.fusta || 0, s.cofres.ferro || 0, s.cofres.or || 0].join();
     };
-    must((await compra('or')) === '300,10,0,0,1', 'comprar el d’or');
-    must((await compra('or')) === '300,10,0,0,1', 'el d’or s’ha comprat sense granats');
-    must((await compra('ferro')) === '100,10,0,1,1', 'comprar el de ferro');
-    must((await compra('fusta')) === '30,10,1,1,1', 'comprar el de fusta');
-    must((await compra('fusta')) === '30,10,1,1,1', 'el de fusta s’ha comprat sense espurnes');
+    must((await compra('or')) === '3,5,0,0,1', 'comprar el d’or');
+    must((await compra('or')) === '3,5,0,0,1', 'el d’or s’ha comprat sense prou claus');
+    must((await compra('ferro')) === '1,5,0,1,1', 'comprar el de ferro');
+    must((await compra('fusta')) === '0,5,1,1,1', 'comprar el de fusta');
+    must((await compra('fusta')) === '0,5,1,1,1', 'el de fusta s’ha comprat sense claus');
     must((await page.locator('.carta.cofre .compra.car').count()) === 3 && (await page.locator('.carta.cofre .obre').count()) === 3, 'els botons no diuen el que es pot fer');
     await be('els cofres, comprats');
   } else if (what === 'final') {
@@ -211,13 +212,13 @@ module.exports = async (page, shot) => {
       rb.manual(false);
     });
     await page.waitForTimeout(3000);
-    const a = await R(() => ({ deixats: window.rebot.run.granats, granats: window.rebot.save.granats, cofres: window.rebot.save.cofres, linia: document.querySelector('.final .granats b').textContent, dibuixos: document.querySelectorAll('.final .cofres canvas').length, nivell: window.rebot.META.heroLevel(window.rebot.save, 'fanaler').level }));
+    const a = await R(() => ({ deixats: window.rebot.run.granats, granats: window.rebot.save.granats, cofres: window.rebot.save.cofres, linia: document.querySelector('.final .caixa.de-granats b').textContent, dibuixos: document.querySelectorAll('.final .cofres canvas').length, nivell: window.rebot.META.heroLevel(window.rebot.save, 'fanaler').level }));
     console.log(JSON.stringify(a));
     // Zona 2: un cap vençut (4 granats i un cofre de fusta) i els que hagin deixat els enemics d'elit
-    must(a.granats === 11 + 4 + a.deixats && a.linia === `+${4 + a.deixats}` && a.cofres.fusta === 1 && a.dibuixos === 1, `el botí no lliga: ${JSON.stringify(a)}`);
+    must(a.granats === 11 + 4 + a.deixats && a.linia === String(4 + a.deixats) && a.cofres.fusta === 1 && a.dibuixos === 1, `el botí no lliga: ${JSON.stringify(a)}`);
     must(a.nivell === 1, 'jugar no ha de pujar el nivell');
     await shot('59-final-granats.jpg');
-    await page.click('.final .boto:not(.fluix)');
+    await aInici(page);
     await page.waitForSelector('.placa', { timeout: 5000 });
     await page.waitForTimeout(800);
     await be('l’inici');

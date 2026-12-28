@@ -1,15 +1,16 @@
 // Captures i comprovacions del còdex, les fites i les millores noves (fase 17).
-//   node tools/play.cjs tools/guions/codex.cjs "captura=codex&codex=mig&espurnes=90" 360 760 2
-//   node tools/play.cjs tools/guions/codex.cjs "captura=codex&codex=mig&espurnes=90" 360 640 2
+//   node tools/play.cjs tools/guions/codex.cjs "captura=codex&codex=mig&granats=90" 360 760 2
+//   node tools/play.cjs tools/guions/codex.cjs "captura=codex&codex=mig&granats=90" 360 640 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=ple&codex=ple&herois=tots&nivell=10" 360 760 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=buit" 360 760 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=partida&seed=4&enemics=rata&n=2" 360 760 2
-//   node tools/play.cjs tools/guions/codex.cjs "captura=millores&espurnes=400" 360 760 2
+//   node tools/play.cjs tools/guions/codex.cjs "captura=millores&granats=400" 360 760 2
 const premi = require('../premi.cjs');
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
 
+const { aInici, confirma } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');
@@ -81,13 +82,16 @@ module.exports = async (page, shot) => {
     const fit = await page.$$eval('.rotlle.codex .carta', (els) => ({ all: els.length, can: els.filter((e) => e.classList.contains('cobra')).length, first: els[0].classList.contains('cobra') }));
     must(fit.all >= 20 && fit.can >= 3 && fit.first, `les fites no surten amb les cobrables al davant: ${JSON.stringify(fit)}`);
     await snap('149-codex-fites.jpg');
-    // Cobrar-ne una: les espurnes pugen, la fita queda cobrada i es desa
-    const before = await R(() => window.rebot.save.sparks);
+    // Cobrar-ne una: surt el que se n'aconsegueix, puja a la capçalera, la fita queda cobrada i es desa
+    const before = await R(() => ({ granats: window.rebot.save.granats, claus: window.rebot.save.claus }));
     const id = await page.$eval('.rotlle.codex .carta.cobra', (e) => e.dataset.id);
     await page.click('.rotlle.codex .carta.cobra');
     await page.waitForTimeout(500);
-    const after = await R((id) => ({ sparks: window.rebot.save.sparks, paid: !!window.rebot.save.fites[id], chip: document.querySelector('.xip b').textContent, stored: Object.keys(localStorage).some((k) => localStorage.getItem(k).includes(`"${id}":true`)) }), id);
-    must(after.sparks > before && after.paid && after.chip === String(after.sparks) && after.stored, `la fita no s’ha cobrat bé: ${before} → ${JSON.stringify(after)}`);
+    const surt = await confirma(page);
+    await page.waitForTimeout(1200);
+    const after = await R((id) => ({ granats: window.rebot.save.granats, claus: window.rebot.save.claus, paid: !!window.rebot.save.fites[id], chip: document.querySelector('.caixa.de-granats b').textContent, stored: Object.keys(localStorage).some((k) => localStorage.getItem(k).includes(`"${id}":true`)) }), id);
+    const mes = after.granats - before.granats ? `de-granats ${after.granats - before.granats}` : `de-claus ${after.claus - before.claus}`;
+    must(surt.length === 1 && surt[0] === mes && !/ 0$/.test(mes) && after.paid && after.chip === String(after.granats) && after.stored, `la fita no s’ha cobrat bé: ${surt} · ${JSON.stringify([before, after])}`);
     must((await page.$$eval('.rotlle.codex .carta.cobra', (els) => els.length)) === fit.can - 1, 'la fita cobrada es pot tornar a cobrar');
     must((await cobrades()) === 1, 'el comptador de fites no ha pujat');
     // «Jugar» torna a l'inici
@@ -109,9 +113,10 @@ module.exports = async (page, shot) => {
     for (; n < 40 && (await page.locator('.rotlle.codex .carta.cobra').count()); n++) {
       await page.click('.rotlle.codex .carta.cobra');
       await page.waitForTimeout(120);
+      await confirma(page);
     }
-    const st = await R(() => ({ sparks: window.rebot.save.sparks, paid: Object.keys(window.rebot.save.fites).length }));
-    must(n === st.paid && n >= 20 && st.sparks >= 1000, `no s’han cobrat totes les fites: ${n} · ${JSON.stringify(st)}`);
+    const st = await R(() => ({ granats: window.rebot.save.granats, claus: window.rebot.save.claus, paid: Object.keys(window.rebot.save.fites).length }));
+    must(n === st.paid && n >= 20 && st.granats >= 100 && st.claus >= 10, `no s’han cobrat totes les fites: ${n} · ${JSON.stringify(st)}`);
     await page.click('.pestanya[data-va=jugar]');
     must(!(await page.locator('.rombe[data-va=fites].pendent').count()), 'el botó continua avisant sense fites per cobrar');
     await page.click('.rombe[data-va=fites]');
@@ -161,7 +166,7 @@ module.exports = async (page, shot) => {
     await page.click('.ajustos .boto.fluix');
     await page.waitForSelector('.final', { timeout: 5000 });
     await page.waitForTimeout(500);
-    await page.click('.final .boto:not(.fluix)');
+    await aInici(page);
     await page.waitForTimeout(900);
     const dex = await R(() => window.rebot.save.dex);
     must(dex.e.rata === 2, `el desat no ha recollit les rates: ${JSON.stringify(dex)}`);
@@ -179,8 +184,8 @@ module.exports = async (page, shot) => {
       await page.click(`.carta.millora[data-id="${id}"]`);
       await page.waitForTimeout(350);
     }
-    const up = await R(() => ({ ...window.rebot.save.up, sparks: window.rebot.save.sparks }));
-    must(up.regateig === 1 && up.butxaca === 1 && up.sparks === 400 - 70 - 160, `no s’han comprat les millores noves: ${JSON.stringify(up)}`);
+    const up = await R(() => ({ ...window.rebot.save.up, granats: window.rebot.save.granats }));
+    must(up.regateig === 1 && up.butxaca === 1 && up.granats === 400 - 14 - 32, `no s’han comprat les millores noves: ${JSON.stringify(up)}`);
     await page.$eval('.rotlle', (l) => { l.scrollTop = l.scrollHeight; });
     await page.waitForTimeout(350);
     await snap('152-millores-noves.jpg');
