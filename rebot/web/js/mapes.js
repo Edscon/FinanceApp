@@ -1,7 +1,7 @@
 // mapes.js — la tria de mapa: quins mapes hi ha, amb quina dificultat es pot entrar a cada un, el cofre amb els premis i les millors marques. Només dades
 // i regles (sense DOM). Cada mapa es juga tot sol i s'hi guanya vencent-ne el cap final; al far, que és a part, s'hi arriba passant per tres mapes seguits.
-import { MAPES, PRIMER, DARRER, GRAUS, MAX_GRAU, NITS, UN, FOES, TRANQUILS } from './eixam-dades.js';
-import { dona } from './monedes.js';
+import { MAPES, PRIMER, DARRER, GRAUS, MAX_GRAU, FONS, NITS, UN, FOES, TRANQUILS } from './eixam-dades.js';
+import { dona, suma } from './monedes.js';
 
 export const FAR = DARRER;
 export const SOLS = MAPES.filter((id) => id !== FAR);
@@ -38,10 +38,11 @@ export function triaGrau(save, id, n) {
   else save.mapa.graus[id] = n;
   return true;
 }
-// El mapa que hi ha triat per a la propera partida: { id, grau, un, nit: on comença }
+// El mapa que hi ha triat per a la propera partida: { id, grau, fons: el nivell de l'Abisme, si s'hi baixa, un, nit: on comença }
 export function triat(save) {
   const id = obert(save, save.mapa.id) ? save.mapa.id : PRIMER;
-  return { id, grau: grauDe(save, id), un: id !== FAR, nit: id === FAR ? PRIMER : id };
+  const grau = grauDe(save, id);
+  return { id, grau, fons: grau === MAX_GRAU ? toca(save, id) : 0, un: id !== FAR, nit: id === FAR ? PRIMER : id };
 }
 export function tria(save, id) {
   if (!TRIABLES.includes(id) || !obert(save, id)) return false;
@@ -61,6 +62,33 @@ export function cobra(save, id, grau) {
   if (!x || !x.fet || x.cobrat) return null;
   save.mapa.cobrat[id] = (save.mapa.cobrat[id] || 0) | (1 << grau);
   return dona(save, x.premi);
+}
+
+// ---------- L'Abisme, nivell a nivell ----------
+
+// Quan s'ha vençut un mapa a l'Abisme, hi continua baixant (vegeu FONS): cada partida guanyada obre el nivell següent. save.mapa.fons: l'últim que s'ha vençut
+export const baixat = (save, id) => save.mapa.fons[id] || 0;
+export const sensefi = (save, id) => id !== FAR && vencut(save, id) > MAX_GRAU;
+// El nivell que toca ara (0, si encara no hi ha res per baixar). Un cop vençut l'últim, es pot tornar a jugar
+export const toca = (save, id) => (sensefi(save, id) ? Math.min(FONS.max, baixat(save, id) + 1) : 0);
+export const gros = (n) => n % FONS.gros === 0;
+// El premi de cada nivell: com més avall, més. Cada cinc n'hi ha un de gros, amb cofres d'or
+export function premiFons(n) {
+  const safirs = 10 + Math.floor(n / 8);
+  const granats = 15 + Math.floor(n / 3);
+  if (!gros(n)) return { safirs, granats, claus: 1 };
+  return { safirs: safirs * 3, granats: granats * 2, claus: 3, cofres: Array(n >= 250 ? 3 : n >= 100 ? 2 : 1).fill('or') };
+}
+// Quants nivells es baixen de cop: un i, a qui acaba amb molta vida, dos o tres. vida: la part que li'n queda
+export const salts = (vida) => 1 + FONS.net.filter((x) => vida >= x).length;
+// S'ha vençut el nivell n d'un mapa: en cobra el premi, i el dels que es passen de llarg. Retorna { de, fins, premi }, o null si ja s'hi havia estat
+export function baixa(save, id, n, vida = 0) {
+  if (!sensefi(save, id) || n !== toca(save, id) || baixat(save, id) >= n) return null;
+  const fins = Math.min(FONS.max, n + salts(vida) - 1);
+  const L = [];
+  for (let k = n; k <= fins; k++) L.push(premiFons(k));
+  save.mapa.fons[id] = fins;
+  return { de: n, fins, premi: dona(save, suma(...L)) };
 }
 
 // ---------- Les marques ----------
@@ -87,7 +115,7 @@ export const minuts = Math.round(UN.dura / 60);
 
 // ---------- El desat ----------
 
-export const buit = () => ({ id: PRIMER, graus: {}, cobrat: {}, marques: {} });
+export const buit = () => ({ id: PRIMER, graus: {}, cobrat: {}, marques: {}, fons: {} });
 export function normalitza(s, raw, num) {
   s.mapa = buit();
   const q = raw.mapa && typeof raw.mapa === 'object' ? raw.mapa : {};
@@ -98,6 +126,8 @@ export function normalitza(s, raw, num) {
     if (g && GRAUS[g]) s.mapa.graus[id] = g;
     const c = num(de('cobrat', id)) & 15;
     if (c) s.mapa.cobrat[id] = c;
+    const f = Math.min(FONS.max, num(de('fons', id)));
+    if (f && id !== FAR) s.mapa.fons[id] = f;
     const M = de('marques', id);
     for (let n = 0; n <= MAX_GRAU; n++) {
       const r = M && typeof M === 'object' && M[n];

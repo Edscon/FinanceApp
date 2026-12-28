@@ -5,7 +5,7 @@
 //   GRAU=2  PERFIL=nu|mig|max (el que es porta de fora: res, mitges millores o totes)  HEROIS=roc,arna  LLAVOR=700  FILS=4 (processos alhora)
 //   EQUIP=0|1|2|3 (amb una peça d'aquesta raresa a cada lloc, triades a l'atzar)
 //   FARMEJA=20 (segons que es queda amb el portal obert)  REFLEXOS=0.35 (un jugador més lent)  MAPA=panta (per quin comença)  MAPES=1 (quants en juga)
-//   UN=1 (el mapa de MAPA tot sol, com una partida de cada dia)  PAS=2 (amb MAPA, quin mapa del viatge fa)  CAMI=farga,panta (quins portals prefereix; si no, n'hi va variant)
+//   UN=1 (el mapa de MAPA tot sol, com una partida de cada dia)  FONS=12 (amb UN i GRAU=3, el nivell de l'Abisme)  PAS=2 (amb MAPA, quin mapa del viatge fa)  CAMI=farga,panta (quins portals prefereix; si no, n'hi va variant)
 //   DETALL=1 (cada viatge perdut, on i per què)  MAL=1 (quina part del mal fa cada cosa, i amb què s'acaba)
 // Amb 32 viatges, el marge és de vuit o nou punts amunt o avall; amb 64, de sis. Per veure diferències petites en calen uns quants centenars.
 import { fork } from 'node:child_process';
@@ -60,7 +60,7 @@ if (process.send) {
     let hp = null;
     let morts = 0;
     const { s, log } = play({
-      ...alEixam(hero, nivell, millores, equipament(seed)), seed, grau, nit: ENV.MAPA || PRIMER, un: !!ENV.UN, pas: ENV.PAS ? +ENV.PAS : undefined, oberts: perfil === 'max' ? TANCATS_TOTS : [],
+      ...alEixam(hero, nivell, millores, equipament(seed)), seed, grau, fons: +ENV.FONS || 0, nit: ENV.MAPA || PRIMER, un: !!ENV.UN, pas: ENV.PAS ? +ENV.PAS : undefined, oberts: perfil === 'max' ? TANCATS_TOTS : [],
     }, {
       max: 4500, reflexos: +ENV.REFLEXOS || 0.2, farmeja: ENV.FARMEJA ? +ENV.FARMEJA : 20, cami, mapes: +ENV.MAPES || 9,
       onStep: (s) => {
@@ -111,7 +111,7 @@ if (process.send) {
       mes();
     })));
     const acabats = R.filter((r) => r.fase === 'fi');
-    console.log(`${nom} · ${GRAUS[grau].name}, perfil ${perfil}${ENV.EQUIP ? `, equip ${EQUIP.RARS[+ENV.EQUIP].name}` : ''} · ${R.length} viatges, acabats ${cent(acabats.length, R.length)} · ${(mig(R.map((r) => r.t)) / 60).toFixed(1)} min · ${Math.round(mig(R.map((r) => r.punts)))} punts (acabats: ${Math.round(mig(acabats.map((r) => r.punts)))}) · ${Math.round(mig(R.map((r) => r.granats)))} granats`);
+    console.log(`${nom} · ${GRAUS[grau].name}${ENV.FONS ? ` ${ENV.FONS}` : ''}, perfil ${perfil}${ENV.EQUIP ? `, equip ${EQUIP.RARS[+ENV.EQUIP].name}` : ''} · ${R.length} viatges, acabats ${cent(acabats.length, R.length)} · ${(mig(R.map((r) => r.t)) / 60).toFixed(1)} min · ${Math.round(mig(R.map((r) => r.punts)))} punts (acabats: ${Math.round(mig(acabats.map((r) => r.punts)))}) · ${Math.round(mig(R.map((r) => r.granats)))} granats`);
     Array.from({ length: PASSOS }, (_, m) => {
       const id = `mapa ${m + 1}`;
       const A = R.filter((r) => r.mapa >= m && (r.trams[m * 3] || r.trams[m * 3 + 1]));

@@ -8976,11 +8976,11 @@ test('la tria de mapa: al principi només hi ha la dificultat normal, i cada una
   assert.ok(MAPA.triaGrau(save, 'cementiri', 2) && !MAPA.triaGrau(save, 'panta', 2));
   assert.ok(MAPA.tria(save, 'cementiri'));
   const torna = META.normalize(JSON.parse(JSON.stringify(save)));
-  assert.deepEqual(MAPA.triat(torna), { id: 'cementiri', grau: 2, un: true, nit: 'cementiri' });
+  assert.deepEqual(MAPA.triat(torna), { id: 'cementiri', grau: 2, fons: 0, un: true, nit: 'cementiri' });
   assert.deepEqual([MAPA.grauDe(torna, 'panta'), torna.mapa], [0, save.mapa]);
   // Un desat fet malbé no obre cap dificultat
   const mal = META.normalize({ ...JSON.parse(JSON.stringify(META.newSave())), mapa: { id: 'lluna', graus: { cementiri: 3, panta: 'x', lluna: 1 }, cobrat: { farga: 99, vila: -1 }, marques: { geoda: { 0: { t: 'a' }, 9: { t: 4 } }, vila: 3 } } });
-  assert.deepEqual([MAPA.triat(mal), MAPA.grauDe(mal, 'panta'), mal.mapa.marques], [{ id: ED.PRIMER, grau: 0, un: true, nit: ED.PRIMER }, 0, {}]);
+  assert.deepEqual([MAPA.triat(mal), MAPA.grauDe(mal, 'panta'), mal.mapa.marques], [{ id: ED.PRIMER, grau: 0, fons: 0, un: true, nit: ED.PRIMER }, 0, {}]);
   assert.deepEqual(META.normalize({ ...JSON.parse(JSON.stringify(META.newSave())), mapa: 'x' }).mapa, MAPA.buit());
 });
 
@@ -8993,7 +8993,7 @@ test('la tria de mapa: el far és a part i s’obre amb tres caps diferents; el 
   assert.equal(partida(save, 'vila', 0, true).obreFar, true);
   assert.equal(partida(save, 'panta', 0, true).obreFar, false, 'ja ho era');
   assert.ok(MAPA.tria(save, MAPA.FAR) && !MAPA.triaGrau(save, MAPA.FAR, 1));
-  assert.deepEqual(MAPA.triat(save), { id: MAPA.FAR, grau: 0, un: false, nit: ED.PRIMER });
+  assert.deepEqual(MAPA.triat(save), { id: MAPA.FAR, grau: 0, fons: 0, un: false, nit: ED.PRIMER });
   // Qui ja hi havia anat abans de la tria de mapa el té obert
   const vell = META.newSave();
   META.bankSwarm(vell, { passats: 1, vencuts: ['cementiri'], t: 500, punts: 900 });
@@ -9028,6 +9028,72 @@ test('la tria de mapa: el cofre de cada mapa té un premi per dificultat, i cada
   assert.deepEqual([MAPA.marca(m, 'farga', 0), MAPA.marca(m, 'farga', 1)], [{ t: 610, s: 700 }, { t: 0, s: 0 }]);
   // Un mapa sol no toca ni el rècord del viatge ni el rànquing
   assert.deepEqual([META.tripRec(m).p, m.rang], [0, []]);
+});
+
+test('l’Abisme, nivell a nivell: s’obre vencent-hi el mapa, cada partida guanyada en baixa un, dos o tres, i en dona els premis', () => {
+  const save = META.newSave();
+  const MAX = ED.FONS.max;
+  assert.equal(MAX, 440);
+  // Fins que no s'ha vençut el mapa en Abisme, no hi ha res per baixar
+  for (let g = 0; g < 3; g++) partida(save, 'cementiri', g, true);
+  assert.ok(MAPA.triaGrau(save, 'cementiri', 3) && !MAPA.sensefi(save, 'cementiri'));
+  assert.deepEqual(MAPA.triat(save), { id: 'cementiri', grau: 3, fons: 0, un: true, nit: 'cementiri' });
+  assert.equal(partida(save, 'cementiri', 3, true).obreFons, true);
+  assert.equal(partida(save, 'cementiri', 3, true).obreFons, false, 'només s’obre un cop');
+  assert.deepEqual([MAPA.triat(save).fons, MAPA.sensefi(save, 'panta')], [1, false]);
+  // El que es guanya va directe al desat, i res no canvia si es perd
+  const baixa = (fons, won, vida) => {
+    const abans = { ...save, cofres: { ...save.cofres } };
+    const got = partida(save, 'cementiri', 3, won, { fons, vida, vencuts: won ? ['cementiri'] : [] });
+    return { got, dif: ['safirs', 'claus'].map((k) => save[k] - abans[k]), or: (save.cofres.or || 0) - (abans.cofres.or || 0) };
+  };
+  assert.equal(baixa(1, false, 1).got.fons, null);
+  assert.equal(MAPA.toca(save, 'cementiri'), 1);
+  const P = MAPA.premiFons;
+  let x = baixa(1, true, 0.2);
+  assert.deepEqual([x.got.fons.de, x.got.fons.fins, x.dif, MAPA.toca(save, 'cementiri')], [1, 1, [P(1).safirs, 1], 2]);
+  // Amb la meitat de la vida, dos; amb quasi tota, tres. I es cobren també els que es passen de llarg
+  x = baixa(2, true, 0.5);
+  assert.deepEqual([x.got.fons.fins, x.dif[0], x.or], [3, P(2).safirs + P(3).safirs, 0]);
+  x = baixa(4, true, 1);
+  assert.deepEqual([x.got.fons.fins, x.dif[0], x.or], [6, P(4).safirs + P(5).safirs + P(6).safirs, 1]);
+  // Un nivell que no toca no dona res
+  for (const n of [1, 6, 9]) assert.equal(baixa(n, true, 1).got.fons, null, `nivell ${n}`);
+  assert.equal(MAPA.baixat(save, 'cementiri'), 6);
+  // I es recorda
+  const torna = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual([MAPA.toca(torna, 'cementiri'), torna.mapa], [7, save.mapa]);
+  // Al fons s'acaba: no se'n passa, i es pot tornar a jugar sense cobrar-lo dos cops
+  save.mapa.fons.cementiri = MAX - 1;
+  assert.deepEqual([baixa(MAX, true, 1).got.fons.fins, MAPA.toca(save, 'cementiri')], [MAX, MAX]);
+  assert.equal(baixa(MAX, true, 1).got.fons, null);
+  save.mapa.fons = { cementiri: 9999, far: 12, panta: 'x' };
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(save))).mapa.fons, { cementiri: MAX });
+});
+
+test('l’Abisme, nivell a nivell: cada un és més dur, no hi ha més enemics, i cada cinc el premi és gros', () => {
+  const val = (p) => (p.safirs || 0) + (p.granats || 0) + 80 * (p.claus || 0) + 100 * (p.cofres || []).length;
+  for (let n = 1; n <= ED.FONS.max; n++) {
+    const [a, b] = [ED.grauFons(n - 1), ED.grauFons(n)];
+    assert.ok(b.hp > a.hp && b.cap > a.cap && b.cop > a.cop && b.premi > a.premi, `nivell ${n}`);
+    assert.ok(b.aviat <= a.aviat && b.aviat >= 0.3 && b.pas >= a.pas && b.pas < 1.3 && b.sort >= a.sort, `nivell ${n}`);
+    const p = MAPA.premiFons(n);
+    assert.equal(!!p.cofres, n % 5 === 0);
+    if (n > 5) assert.ok(val(p) >= val(MAPA.premiFons(n - 5)), `${n}: com més avall, més premi`);
+    if (n % 5 === 0) assert.ok(val(p) > 2.5 * val(MAPA.premiFons(n - 1)), `${n}: premi gros`);
+  }
+  const a = nit({ un: true, grau: 3, nit: 'farga' });
+  const b = nit({ un: true, grau: 3, fons: 100, nit: 'farga' });
+  assert.deepEqual([a.fons, b.fons], [0, 100]);
+  a.tm = b.tm = 400;
+  assert.equal(EIX.pressure(a), EIX.pressure(b), 'la mateixa gent');
+  assert.ok(EIX.duresa(b) > 10 * EIX.duresa(a) && ED.dia(b)[0][0] < ED.dia(a)[0][0]);
+  // Només n'hi ha en un mapa sol i a l'Abisme, i es reprèn on era
+  assert.deepEqual([nit({ un: true, grau: 2, fons: 9 }).fons, nit({ grau: 3, fons: 9 }).fons, nit({ un: true, grau: 3, fons: 999 }).fons], [0, 0, ED.FONS.max]);
+  assert.equal(EIX.repren(EIX.desa(b), b.view).fons, 100);
+  const vell = JSON.parse(EIX.desa(a));
+  delete (vell.s || vell).fons;
+  assert.equal(EIX.repren(JSON.stringify(vell), a.view).fons, 0);
 });
 
 test('l’Eixam, un sol mapa: el cap ve quan s’acaba el rellotge, i en vèncer-lo s’ha guanyat, sense portals', () => {

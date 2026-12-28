@@ -646,7 +646,7 @@ export function deMapa(s, L) {
 // Els enemics forts que venen, i a quin segon. Com més dur és el grau, més aviat arriben; i el temps que queda, en continuen venint
 const DIES = new Map();
 export function dia(s) {
-  const { aviat } = grauDe(s.grau);
+  const { aviat } = durDe(s);
   const clau = `${s.un ? 'un' : s.mapa}|${aviat}`;
   if (!DIES.has(clau)) {
     const L = (s.un ? UN.forts : VIATGE.forts.dia[s.mapa]).map(([t, ...qui]) => [t * aviat, ...qui]);
@@ -795,12 +795,31 @@ export const GRAUS = [
 ];
 export const MAX_GRAU = GRAUS.length - 1;
 export const grauDe = (n) => GRAUS[Math.max(0, Math.min(MAX_GRAU, n || 0))];
+// L'Abisme no s'acaba: quan s'hi ha vençut un mapa, el mateix mapa hi continua baixant, nivell a nivell, fins a `max`. Cada nivell és com l'Abisme i, a més:
+// vida: la dels enemics i la del cap final, (1 + n/vida[0])^vida[1] vegades. cop: mitjos cors de més per cada cop, per nivell. aviat i pas: els de l'Abisme van
+// fins a aquests al cap de tants nivells: [a quant arriba, en quants]. premi, punts i sort: el que hi suma cada nivell (la sort, fins a sortMax).
+// gros: cada quants nivells hi ha un premi gros. net: amb quina part de la vida s'ha d'acabar per baixar dos nivells de cop, o tres
+export const FONS = { max: 440, vida: [8, 1.4], cop: 0.8, aviat: [0.36, 60], pas: [1.25, 100], premi: 0.02, punts: 0.05, sort: 0.02, sortMax: 1.5, gros: 5, net: [0.5, 0.8] };
+export const vidaFons = (n) => (n ? (1 + n / FONS.vida[0]) ** FONS.vida[1] : 1);
+const FONDARIES = new Map();
+export function grauFons(n) {
+  const G = GRAUS[MAX_GRAU];
+  if (!n) return G;
+  if (!FONDARIES.has(n)) {
+    const cap = (a, [b, en]) => a + (b - a) * Math.min(1, n / en);
+    const k = vidaFons(n);
+    FONDARIES.set(n, { ...G, fons: n, hp: G.hp * k, cap: G.cap * k, cop: G.cop + FONS.cop * n, aviat: cap(G.aviat, FONS.aviat), pas: cap(G.pas, FONS.pas), premi: G.premi + FONS.premi * n, punts: G.punts + FONS.punts * n, sort: G.sort + Math.min(FONS.sortMax, FONS.sort * n) });
+  }
+  return FONDARIES.get(n);
+}
+// El que fa més dura una partida que la normal: el seu grau i, si és a l'Abisme, el nivell
+export const durDe = (s) => (s.fons ? grauFons(s.fons) : grauDe(s.grau));
 // La vida de més dels enemics va entrant a mesura que corre el rellotge del primer mapa: un terç al principi i tota a partir de la quarta etapa. Si
 // entrés de cop, el viatge es decidiria als dos primers minuts, quan encara no es porta gairebé res (mesurat: hi queien gairebé totes les morts).
 export const GRAU_PES = [0.35, 0.45, 0.55, 0.75];
-// mapa: quin fa, al viatge; en un sol mapa, null
-export const vidaPlena = (n, mapa = 0) => grauDe(n).hp * (mapa == null ? UN.graus : VIATGE.graus[mapa])[GRAUS.indexOf(grauDe(n))];
-export const vidaGrau = (n, etapa, mapa = 0) => 1 + (vidaPlena(n, mapa) - 1) * (mapa ? 1 : GRAU_PES[etapa] ?? 1);
+// mapa: quin fa, al viatge; en un sol mapa, null. fons: el nivell de l'Abisme, si n'hi ha
+export const vidaPlena = (n, mapa = 0, fons = 0) => vidaFons(fons) * grauDe(n).hp * (mapa == null ? UN.graus : VIATGE.graus[mapa])[GRAUS.indexOf(grauDe(n))];
+export const vidaGrau = (n, etapa, mapa = 0, fons = 0) => 1 + (vidaPlena(n, mapa, fons) - 1) * (mapa ? 1 : GRAU_PES[etapa] ?? 1);
 // Enemics que hi havia hagut i ja no hi són: si una nit desada en té, es reprèn sense ells
 export const RETIRATS = ['ull'];
 export const FANALS = 4; // els que es poden encendre a cada mapa

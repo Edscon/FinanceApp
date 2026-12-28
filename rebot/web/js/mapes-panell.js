@@ -2,7 +2,7 @@
 // (què s'hi ha de fer, qui hi viu i què s'hi pot trobar). Les regles són a mapes.js.
 import { el, button, frame, iconEl, spriteEl, show, close, hash, hubRefresh, shake } from './ui.js';
 import * as MAPA from './mapes.js';
-import { NITS, FOES, GRAUS } from './eixam-dades.js';
+import { NITS, FOES, GRAUS, MAX_GRAU, FONS, grauFons } from './eixam-dades.js';
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, xifra } from './eixam-troballes.js';
 import { aconseguits } from './monedes-panell.js';
 import { carrega } from './imatges.js';
@@ -86,7 +86,8 @@ function targeta(c, id) {
   tx.append(nom, el('p', null, far ? 'Tres mapes seguits i, al final, l’Apagallums.' : NITS[id].desc));
   card.append(tx);
   const fitxa = quadret('info', '?', 'Informació del mapa', () => informacio(c, id));
-  const bagul = quadret('cofre', spriteEl('cofre_fusta', 27), 'Cofre del mapa', () => tresor(c, id));
+  // El cofre: els quatre premis del mapa i, quan ja s'han cobrat tots, els de l'Abisme
+  const bagul = quadret('cofre', spriteEl('cofre_fusta', 27), 'Cofre del mapa', () => (acabat(save, id) ? abisme(c, id) : tresor(c, id)));
   if (MAPA.perCobrar(save, id)) bagul.classList.add('pendent');
   const eines = el('div', 'eines');
   eines.append(fitxa, bagul);
@@ -114,9 +115,12 @@ function targeta(c, id) {
     b.type = 'button';
     b.dataset.grau = String(n);
     b.setAttribute('aria-pressed', String(grau === n));
-    b.setAttribute('aria-label', lliure ? tr(g.name) : T('{name}: venç el mapa en {abans}', { name: tr(g.name), abans: tr(GRAUS[Math.max(0, n - 1)].name) }));
+    // Un cop vençut a l'Abisme, l'últim botó diu a quin nivell es baixa
+    const nivell = n === MAX_GRAU ? MAPA.toca(save, id) : 0;
+    b.setAttribute('aria-label', nivell ? put(`${tr(g.name)} ${nivell}`) : lliure ? tr(g.name) : T('{name}: venç el mapa en {abans}', { name: tr(g.name), abans: tr(GRAUS[Math.max(0, n - 1)].name) }));
     frame(b, { fill: '#121116', inner: grau === n ? false : lliure ? '#6d665f' : '#3a3740', line: 1.2, k: 2, seed: 31 + n });
-    if (lliure) b.append(iconEl(`mapa_grau${n}`, 21), el('span', null, g.name));
+    if (nivell) b.classList.add('avall');
+    if (lliure) b.append(nivell ? el('b', nivell > 99 ? 'llarg' : null, num(nivell)) : iconEl(`mapa_grau${n}`, 21), el('span', null, g.name));
     else b.append(iconEl('lock', 22));
     b.addEventListener('click', () => {
       if (!MAPA.triaGrau(save, id, n)) {
@@ -145,6 +149,8 @@ function targeta(c, id) {
 }
 
 // ---------- El cofre del mapa ----------
+
+const acabat = (save, id) => MAPA.sensefi(save, id) && MAPA.cofre(save, id).every((x) => x.cobrat);
 
 function tresor(c, id) {
   const { save } = c.o;
@@ -176,22 +182,71 @@ function tresor(c, id) {
     }, 'petit cobra', { fill: '#a3201c', inner: '#ff7a5c', line: 1.5, shade: 0.22, light: 0.08 }));
     list.append(row);
   });
-  show(embolcall(node), 'finestres').back = () => close();
+  const body = embolcall(node);
+  if (id !== MAPA.FAR) body.append(button('Premis de l’Abisme', () => abisme(c, id), 'petit sota-finestra'));
+  show(body, 'finestres').back = () => close();
 }
-// Els premis en quadrets, amb la quantitat al racó
-function premis(p) {
+// Els premis en quadrets, amb la quantitat al racó. pla: sense marc de tinta, per a les llistes llargues
+function premis(p, pla = false) {
   const box = el('div', 'quadrets');
   const posa = (cls, ic, n) => {
     const q = el('span', `quadret ${cls}`);
-    frame(q, { fill: '#0f0e12', inner: '#4a4750', line: 1.1, k: 2, seed: hash(cls) });
+    if (!pla) frame(q, { fill: '#0f0e12', inner: '#4a4750', line: 1.1, k: 2, seed: hash(cls) });
     q.append(ic, el('b', null, num(n)));
     box.append(q);
   };
-  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['claus', 'clau'], ['torxes', 'torxa']]) if (p[k]) posa(`de-${k}`, iconEl(ic, 24), p[k]);
+  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['claus', 'clau'], ['torxes', 'torxa']]) if (p[k]) posa(`de-${k}`, iconEl(ic, pla ? 21 : 24), p[k]);
   const C = {};
   for (const id of [...(p.cofre ? [p.cofre] : []), ...(p.cofres || [])]) C[id] = (C[id] || 0) + 1;
-  for (const id in C) posa('de-cofre', spriteEl(`cofre_${id}`, 30), C[id]);
+  for (const id in C) posa('de-cofre', spriteEl(`cofre_${id}`, pla ? 27 : 30), C[id]);
   return box;
+}
+
+// ---------- Els premis de l'Abisme ----------
+
+// Una fila per nivell, amb el que s'hi guanya. N'hi ha 440: només es fan les que es veuen, i s'obre pel nivell que toca
+const FILA = 47; // el que ocupa cada fila, en unitats de la pantalla (com a l'estil)
+function abisme(c, id) {
+  const { save } = c.o;
+  const torna = () => (acabat(save, id) ? close() : tresor(c, id));
+  const { node, list } = finestra('Premis de l’Abisme', MAPA.sensefi(save, id) ? NITS[id].name : T('{map}: s’obre quan el vences en Abisme', { map: tr(NITS[id].name) }), 'abisme', torna);
+  const fet = MAPA.baixat(save, id);
+  const ara = MAPA.toca(save, id);
+  const tot = el('div', 'tots-nivells');
+  tot.style.height = `calc(var(--u) * ${FILA * FONS.max})`;
+  list.append(tot);
+  const files = new Map();
+  const posa = () => {
+    const h = tot.clientHeight / FONS.max;
+    if (!h) return;
+    const de = Math.max(1, Math.floor(list.scrollTop / h) - 3);
+    const fins = Math.min(FONS.max, Math.ceil((list.scrollTop + list.clientHeight) / h) + 4);
+    for (const [n, x] of files) if (n < de || n > fins) {
+      x.remove();
+      files.delete(n);
+    }
+    for (let n = de; n <= fins; n++) if (!files.has(n)) {
+      const x = nivellEl(n, n <= fet, n === ara && n > fet);
+      files.set(n, x);
+      tot.append(x);
+    }
+  };
+  list.addEventListener('scroll', posa, { passive: true });
+  show(embolcall(node), 'finestres').back = torna;
+  const obre = () => {
+    if (!tot.clientHeight) return node.isConnected && requestAnimationFrame(obre);
+    list.scrollTop = Math.max(0, ((ara || 1) - 3) * (tot.clientHeight / FONS.max));
+    posa();
+  };
+  requestAnimationFrame(obre);
+}
+function nivellEl(n, fet, ara) {
+  const x = el('div', `nivell-fons${fet ? ' fet' : ''}${ara ? ' ara' : ''}${MAPA.gros(n) ? ' gros' : ''}`);
+  x.dataset.n = String(n);
+  x.style.top = `calc(var(--u) * ${FILA * (n - 1)})`;
+  x.append(el('b', 'on', put(`${tr(GRAUS[MAX_GRAU].name)} ${num(n)}`)), premis(MAPA.premiFons(n), true));
+  if (fet) x.append(iconEl('check', 15));
+  return x;
 }
 
 const embolcall = (...L) => {
@@ -217,9 +272,14 @@ function informacio(c, id) {
     p('Pel mapa hi ronda un monstre tranquil. No fa res si no el toques, i qui el venç s’endú un bon premi.');
   }
   const grau = MAPA.grauDe(save, id);
-  const G = GRAUS[grau];
-  p(grau ? put(`${tr(G.name)}: ${tr(G.rule)} ${T('+{n} % de granats.', { n: Math.round(G.premi * 100) })}`) : 'Com més dificultat, més fort peguen i abans surten els més forts. També dona més granats i troballes millors.');
-  const m = far ? { t: 0, s: 0 } : MAPA.marca(save, id, grau);
+  const nivell = grau === MAX_GRAU ? MAPA.toca(save, id) : 0;
+  const G = nivell ? grauFons(nivell) : GRAUS[grau];
+  if (nivell) {
+    p(T('Abisme {n} de {max}. Cada nivell és més dur que l’anterior i dona més bon premi.', { n: nivell, max: FONS.max }));
+    p('Si guanyes amb molta vida, en baixes dos o tres de cop.');
+  }
+  p(nivell ? T('+{n} % de granats.', { n: num(Math.round(G.premi * 100)) }) : grau ? put(`${tr(G.name)}: ${tr(G.rule)} ${T('+{n} % de granats.', { n: Math.round(G.premi * 100) })}`) : 'Com més dificultat, més fort peguen i abans surten els més forts. També dona més granats i troballes millors.');
+  const m = far || nivell ? { t: 0, s: 0 } : MAPA.marca(save, id, grau);
   if (m.t || m.s) list.append(el('p', 'marca', m.t ? T('El teu millor temps en {grau}: {t}', { grau: tr(GRAUS[grau].name), t: minuts(m.t) }) : T('Has aguantat {t} en {grau}', { grau: tr(GRAUS[grau].name), t: minuts(m.s) })));
   const H = MAPA.habitants(id);
   const fila = (nom, L) => {

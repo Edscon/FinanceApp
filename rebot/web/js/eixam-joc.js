@@ -2,7 +2,7 @@
 // els panells (eixam-panells.js). En surt quan s'acaba el viatge, quan l'heroi cau o quan es plega.
 import * as X from './eixam.js';
 import { COSES, LLOCS } from './eixam-camp.js';
-import { ARTEFACTES, RECEPTES, PROESES, FOES, TOMBA, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, RUTA, MAPES, PASSOS, DARRER, VIATGE, dura, tretDiu } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PROESES, FOES, TOMBA, FANALS, NITS, GRAUS, FONS, FETS, TRETS, MENES, REACCIONS, RUTA, MAPES, PASSOS, DARRER, VIATGE, dura, tretDiu } from './eixam-dades.js';
 import { mida, pinta, midaMostra, pintaMostra, resolucio, esFerit, escala, LLETRA } from './eixam-dibuix.js';
 import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
@@ -56,7 +56,7 @@ export const actiu = () => !!E;
 // ---------- Començar i acabar ----------
 
 // El nom de la nit, amb el grau si no és el primer: «El Pantà · Infern»
-const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: tr(GRAUS[s.grau].name) }) : tr(NITS[s.nit].name));
+const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: `${tr(GRAUS[s.grau].name)}${s.fons ? ` ${s.fons}` : ''}` }) : tr(NITS[s.nit].name));
 
 // El que s'està veient al camp i s'acaba sol. En passar a un altre mapa, comença de zero.
 const net = () => ({
@@ -97,7 +97,7 @@ const escenari = (v, s, save, o) => ({
   girs: 0, // ruletes que s'han vist aquest viatge: les primeres són més llargues
 });
 
-// o: { v, save, seed, quina: a quin mapa es comença (el primer, si no es diu), grau: com de dur és el viatge (GRAUS), nit: el que s'ha de reprendre,
+// o: { v, save, seed, quina: a quin mapa es comença (el primer, si no es diu), grau: com de dur és el viatge (GRAUS), fons: el nivell de l'Abisme, nit: el que s'ha de reprendre,
 //      guarda(text): desa el viatge (null, l'esborra), store: desa la progressió, onOpts: ajustos, onFi(gained, torna): cap al campament, prova: paràmetres
 //      de prova }
 export function inicia(o) {
@@ -111,7 +111,7 @@ export function inicia(o) {
   const s = o.nit || X.create({
     seed: o.seed ?? Math.floor(RND() * 1e9),
     nit: MAPES.includes(o.quina) ? o.quina : RUTA[0], un: !!o.un, pas: o.pas,
-    grau: o.grau || 0,
+    grau: o.grau || 0, fons: o.fons || 0,
     ...de,
     rank: rang ? +rang : de.rank,
     oberts: o.prova && o.prova.get('oberts') === 'tots' ? PROESA.TANCATS_TOTS : PROESA.oberts(save),
@@ -281,6 +281,12 @@ function avancaTornar(dt) {
   acaba(false);
 }
 
+// «Abisme 5 superat. Ara, el 6», i si se n'han baixat uns quants de cop, quants
+function diuFons({ de, fins }) {
+  const n = fins - de + 1;
+  return fins >= FONS.max ? 'Has arribat al fons de l’Abisme' : n > 1 ? T('Has baixat {n} nivells de cop: ara, l’Abisme {k}', { n, k: fins + 1 }) : T('Abisme {n} superat: ara, el {k}', { n: fins, k: fins + 1 });
+}
+
 function acaba(won, quit = false) {
   if (E.fet) return;
   E.fet = true;
@@ -290,7 +296,7 @@ function acaba(won, quit = false) {
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     un: s.un, nit: s.nit, tranquils: s.tranq.morts,
-    grau: s.grau, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
+    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
     foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
   });
   o.store();
@@ -301,7 +307,7 @@ function acaba(won, quit = false) {
     title: won ? (s.un ? 'Mapa vençut' : 'Viatge acabat') : quit ? 'Retirada' : 'Has caigut',
     sub: s.un ? nomNit(s) : won ? 'Has vençut l’Apagallums i el far torna a cremar.' : T('{name}, mapa {n} de {total}', { name: tr(NITS[s.nit].name), n: s.mapa + 1, total: PASSOS }),
     gran: [rellotge(s.t), 'Temps'],
-    note: got.puja ? T('S’ha obert una dificultat: {name}', { name: tr(GRAUS[got.puja].name) }) : got.obreFar ? 'S’ha obert el camí del far' : got.record ? (s.un ? 'El teu millor temps!' : 'Rècord nou!') : null,
+    note: got.fons ? diuFons(got.fons) : got.obreFons ? 'L’Abisme s’ha obert: ara baixa nivell a nivell' : got.puja ? T('S’ha obert una dificultat: {name}', { name: tr(GRAUS[got.puja].name) }) : got.obreFar ? 'S’ha obert el camí del far' : got.record ? (s.un ? 'El teu millor temps!' : 'Rècord nou!') : null,
     punts: Math.floor(s.punts),
     rang: got.rang,
     path: null,
@@ -323,7 +329,7 @@ function acaba(won, quit = false) {
     // A l'inici es veu tot junt: el del viatge i el de les proeses que s'hi han fet
     onDone: () => {
       tanca();
-      o.onFi({ ...suma({ granats: got.granats + mes, cofres: got.chests }, ...fetes.filter((p) => !p.obre)), obre: fetes.filter((p) => p.obre) });
+      o.onFi({ ...suma({ granats: got.granats + mes, cofres: got.chests }, got.fons && got.fons.premi, ...fetes.filter((p) => !p.obre)), obre: fetes.filter((p) => p.obre) });
     },
   });
 }

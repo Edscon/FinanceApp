@@ -2323,6 +2323,15 @@ export const TEXTS = {
   'Compra': ['Comprar', 'Buy'],
   'A dins hi ha fragments d’heroi, una peça d’equip i granats.': ['Dentro hay fragmentos de héroe, una pieza de equipo y granates.', 'Inside: hero shards, a piece of gear and garnets.'],
   'Als rebots': ['En los rebotes', 'Bounce mode'],
+  // 0.078 · l'Abisme, nivell a nivell
+  'Premis de l’Abisme': ['Premios del Abismo', 'Abyss prizes'],
+  '{map}: s’obre quan el vences en Abisme': ['{map}: se abre cuando lo vences en Abismo', '{map}: opens when you clear it on Abyss'],
+  'Abisme {n} de {max}. Cada nivell és més dur que l’anterior i dona més bon premi.': ['Abismo {n} de {max}. Cada nivel es más duro que el anterior y da mejor premio.', 'Abyss {n} of {max}. Each level is harder than the last and pays better.'],
+  'Si guanyes amb molta vida, en baixes dos o tres de cop.': ['Si ganas con mucha vida, bajas dos o tres de golpe.', 'Win with plenty of health and you drop two or three at once.'],
+  'L’Abisme s’ha obert: ara baixa nivell a nivell': ['El Abismo se ha abierto: ahora baja nivel a nivel', 'The Abyss is open: now it goes down level by level'],
+  'Abisme {n} superat: ara, el {k}': ['Abismo {n} superado: ahora, el {k}', 'Abyss {n} cleared: {k} is next'],
+  'Has baixat {n} nivells de cop: ara, l’Abisme {k}': ['Has bajado {n} niveles de golpe: ahora, el Abismo {k}', 'You dropped {n} levels at once: Abyss {k} is next'],
+  'Has arribat al fons de l’Abisme': ['Has llegado al fondo del Abismo', 'You reached the bottom of the Abyss'],
   // 0.077 · la tria de mapa
   'El Boc de les tombes': ['El Macho cabrío de las tumbas', 'The Graveyard Goat'],
   'La Tortuga de molsa': ['La Tortuga de musgo', 'The Moss Turtle'],

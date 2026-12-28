@@ -12,7 +12,7 @@ import * as EQUIP from './equip.js';
 import * as MONEDA from './monedes.js';
 import * as MAPA from './mapes.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
-import { RUTA, MAPES, PASSOS, DARRER, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, VIATGE } from './eixam-dades.js';
+import { RUTA, MAPES, PASSOS, DARRER, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, grauFons, VIATGE } from './eixam-dades.js';
 
 // cost[n] = granats per pujar del nivell n al n+1
 // sub: què fa a l'Eixam, si també hi compta (vegeu alEixam a herois.js)
@@ -320,15 +320,16 @@ export function settleFeats(save) {
 // Un cofre de fusta per cada quatre fanals i per cada cap final (de ferro, el primer cop que cau en cada grau) i, si s'acaba el viatge, un de ferro (d'or el primer cop en cada grau).
 // record: si els punts són els millors que s'han fet mai. puja: el grau que s'acaba d'obrir (0 si cap). rang: en quin lloc del rànquing queda.
 // un: era un mapa sol (nit, quin). No puntua al rànquing: se'n guarda la millor marca. obreFar: si s'acaba d'obrir el camí del far
+// fons: el nivell de l'Abisme que s'ha jugat, i vida: la part que en quedava en acabar. Es retorna el que s'ha baixat (vegeu `baixa`, a mapes.js), i obreFons, si s'acaba d'obrir
 export function bankSwarm(save, n) {
-  n = { grau: 0, won: false, un: false, tranquils: 0, vencuts: [], passats: 0, t: 0, punts: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
+  n = { grau: 0, fons: 0, vida: 0, won: false, un: false, tranquils: 0, vencuts: [], passats: 0, t: 0, punts: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
   const st = save.stats;
   const grau = GRAUS[n.grau] ? n.grau : 0;
   const abans = tripRec(save, grau);
   const obert = save.rec.grau || 0;
   const far = MAPA.obert(save, MAPA.FAR);
   const venc = n.un ? bossWon(save, n.nit) : 0;
-  const premi = 1 + GRAUS[grau].premi;
+  const premi = 1 + (n.fons ? grauFons(n.fons) : GRAUS[grau]).premi;
   const granats = Math.round((n.elits * VIATGE.paga.fort + n.vencuts.length * VIATGE.paga.cap + n.tranquils * VIATGE.paga.tranquil) * premi * (1 + metaOf(save).harvest));
   const chests = Array(Math.floor(n.lit / FANALS)).fill('fusta');
   for (const id of n.vencuts) {
@@ -342,12 +343,13 @@ export function bankSwarm(save, n) {
   COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, tranquils: n.tranquils, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, altars: n.altars, portals: n.passats });
   const obreFar = !far && MAPA.obert(save, MAPA.FAR);
   if (n.un) {
-    const record = MAPA.apuntaMarca(save, n.nit, grau, n.t, n.won);
+    const record = !n.fons && MAPA.apuntaMarca(save, n.nit, grau, n.t, n.won);
+    const fons = n.fons && n.won ? MAPA.baixa(save, n.nit, n.fons, n.vida) : null;
     const ara = bossWon(save, n.nit);
     st.nits++;
     st.albes += n.vencuts.length;
     PROESA.apunta(save, n);
-    return { granats, chests, record: record && n.won, puja: ara > venc && ara <= MAX_GRAU ? ara : 0, proeses: settleFeats(save), rang: null, obreFar };
+    return { granats, chests, record: record && n.won, puja: ara > venc && ara <= MAX_GRAU ? ara : 0, fons, obreFons: ara > venc && ara > MAX_GRAU, proeses: settleFeats(save), rang: null, obreFar };
   }
   const r = { m: Math.max(abans.m, n.passats), p: Math.max(abans.p, Math.floor(n.punts)), k: Math.max(abans.k, n.kills), t: n.won ? Math.min(abans.t || Infinity, Math.max(1, Math.floor(n.t))) : abans.t };
   for (const k in r) if (!r[k]) delete r[k];

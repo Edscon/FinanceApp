@@ -6,7 +6,7 @@
 // quan s'encén un fanal, lluitant al seu cercle.
 // Una partida és un viatge (VIATGE) pels mapes de RUTA, d'un en un i amb tot el que es porta: el Cementiri, el Pantà i la Farga (NITS), cadascun amb
 // el seu lloc, els seus enemics i el seu cap. A cada mapa corre un rellotge (s.tm); quan s'acaba ve el cap final i, quan cau, s'obre un portal.
-import { ARTEFACTES, RECEPTES, PARELLA, recepta, INICI, TRETS, TRET_NIVELL, TRET_VIDA, TRET_FAR, FOES, NITS, RUTA, MITJOS, DARRER, PASSOS, REGALS, rutaFins, VIATGE, UN, dura, corre, deMapa, dia, RETIRATS, FANALS, LLUM, MAX_GRAU, grauDe, vidaGrau, REACCIONS, BANDA, CRISTALLS, FETS, FET_RITME, MERCAT, RITME, CAMPANA, ENTRADA, PETALS, COLADA, PIC, FAR } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PARELLA, recepta, INICI, TRETS, TRET_NIVELL, TRET_VIDA, TRET_FAR, FOES, NITS, RUTA, MITJOS, DARRER, PASSOS, REGALS, rutaFins, VIATGE, UN, dura, corre, deMapa, dia, RETIRATS, FANALS, LLUM, MAX_GRAU, FONS, durDe, vidaGrau, REACCIONS, BANDA, CRISTALLS, FETS, FET_RITME, MERCAT, RITME, CAMPANA, ENTRADA, PETALS, COLADA, PIC, FAR } from './eixam-dades.js';
 import { trets } from './eixam-trets.js';
 import { nova as novesReaccions, reaccions, menaDe, menesDe } from './eixam-reaccions.js';
 import { nova as novesTroballes, troballes, suma, una, nobles, delSolar, preu, grapat, COFRE, TROBALLES } from './eixam-troballes.js';
@@ -79,13 +79,16 @@ const HN = 2048;
 // rank: el rang del seu tret (TRETS), del 0 al 3. gold: monedes amb què surt. discount: part que li rebaixen el canvi de targetes.
 // luck: com li surten de sovint els artefactes que lliguen amb el que porta. gift: talismans que porta de casa.
 // nit: el mapa on comença el viatge (el primer, si no es diu), i pas: quin fa (vegeu `rutaFins`). un: si es juga aquest mapa sol. grau: com de dur és (GRAUS)
+// fons: a quin nivell de l'Abisme (FONS), si s'hi ha arribat; només en un mapa sol
 // crit: la part dels seus cops que fan el triple de mal. inici: a quin nivell porta l'artefacte amb què surt
 // calma: segons que la nit s'espera, si l'heroi no es mou, abans d'enviar ningú (la primera nit de totes)
 // oberts: els artefactes tancats que ja s'han obert. crida: la fusió marcada al receptari; les seves dues parts surten més sovint
-export function create({ seed = 1, nit = RUTA[0], un = false, pas, grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, calma = 0, crit = 0, inici = 1, view = VISTA, first = INICI[hero] } = {}) {
+// El nivell de l'Abisme, si n'hi pot haver
+const nivellFons = (un, grau, n) => (un && grau >= MAX_GRAU ? clamp(Math.round(n) || 0, 0, FONS.max) : 0);
+export function create({ seed = 1, nit = RUTA[0], un = false, pas, grau = 0, fons = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, calma = 0, crit = 0, inici = 1, view = VISTA, first = INICI[hero] } = {}) {
   const ruta = un ? [nit] : rutaFins(nit, pas);
   const s = {
-    seed, nit, ruta, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), rnd: rng(seed), t: 0, calma,
+    seed, nit, ruta, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), fons: nivellFons(un, grau, fons), rnd: rng(seed), t: 0, calma,
     // ruta: els mapes per on s'ha passat, amb el d'ara al final. mapa: quin fa. tm: segons que hi fa. mes: els que ja van de més, passat el rellotge (vegeu `rellotge`). vencuts: els mapes on n'ha caigut el cap
     // llavor: la del viatge (cada mapa en té una de seva, `seed`). encesos: els fanals de tot el viatge
     // un: si la partida és d'aquest mapa i prou (vegeu UN)
@@ -1812,7 +1815,7 @@ export const etapa = (s) => (corre(s) >= 1 ? 6 : Math.min(5, Math.floor((corre(s
 export const pressure = (s) => (s.un ? UN.gent * corba(UN.corba.gent, corre(s)) + UN.segon.gent * s.mes : VIATGE.gent.mapa[s.mapa] + VIATGE.gent.rellotge[s.mapa] * corba(VIATGE.corba.gent, corre(s)) + VIATGE.gent.segon * s.mes);
 // I per quant es multiplica la vida dels que surten: això sí que puja sempre, d'un mapa a l'altre
 export const hpAt = (p) => RITME.vida.reduce((a, k, i) => a + k * p ** i, 0);
-export const duresa = (s) => hpAt(s.un ? UN.vida * UN.dur[s.nit] * corba(UN.corba.vida, corre(s)) + UN.segon.vida * s.mes : VIATGE.vida.mapa[s.mapa] + VIATGE.vida.rellotge[s.mapa] * corba(VIATGE.corba.vida, corre(s)) + VIATGE.vida.segon * s.mes) * NITS[s.nit].dur * vidaGrau(s.grau, etapa(s), s.un ? null : s.mapa) * vidaIdols(s);
+export const duresa = (s) => hpAt(s.un ? UN.vida * UN.dur[s.nit] * corba(UN.corba.vida, corre(s)) + UN.segon.vida * s.mes : VIATGE.vida.mapa[s.mapa] + VIATGE.vida.rellotge[s.mapa] * corba(VIATGE.corba.vida, corre(s)) + VIATGE.vida.segon * s.mes) * NITS[s.nit].dur * vidaGrau(s.grau, etapa(s), s.un ? null : s.mapa, s.fons) * vidaIdols(s);
 // La dels enemics forts. Al viatge, els de cada mapa surten a la seva hora; en un sol mapa han de valer igual a tots, i tant al principi com al final
 export function duresaFort(s, type) {
   const d = duresa(s);
@@ -1828,8 +1831,8 @@ export function mossega(s) {
   const [des, cada] = VIATGE.portal.mossega;
   return s.portal ? Math.max(0, 1 + Math.floor((s.portal.t - des) / cada)) : 0;
 }
-// El grau del viatge: el que el fa més dur que el normal
-const G = (s) => grauDe(s.grau);
+// El que fa la partida més dura que la normal: el grau i, si és a l'Abisme, el nivell
+const G = durDe;
 
 // Tots els enemics tenen els mateixos camps i en el mateix ordre, encara que la majoria no els facin servir mai. Així, per dins,
 // són tots de la mateixa mena d'objecte, i el motor de JavaScript en recorre un centenar molt més de pressa.
@@ -3811,6 +3814,7 @@ export function repren(text, view = VISTA) {
       Object.assign(s.portal, porta, { portes: [porta] });
     }
     s.grau = clamp(Math.round(s.grau) || 0, 0, MAX_GRAU);
+    s.fons = nivellFons(s.un, s.grau, s.fons);
     s.ulti.te = s.ulti.te.filter((u) => ULTIS[u.id]);
     if (!s.ulti.te.some((u) => u.id === s.ulti.id)) Object.assign(s.ulti, { id: s.ulti.te.length ? s.ulti.te[0].id : null, ara: null });
     s.boss = (cap && s.foes.find((e) => e.id === cap)) || null;

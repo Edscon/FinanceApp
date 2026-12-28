@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.077",
+ "versio": "0.078",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -3329,32 +3329,59 @@
   {
    "nom": "Dificultat sense fi",
    "versio": "0.078",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Passat l’Abisme, el mapa continua pujant, nivell a nivell, fins al 440.",
    "fet": [
-    "Quan passes un mapa a l’Abisme, el mateix botó comença a baixar nivells: Abisme 1, 2, 3… fins al 440.",
-    "Cada nivell és més dur que l’anterior i dona més bon premi; cada cinc, un premi gros.",
-    "La llista amb el premi de cada nivell, com a la teva captura.",
-    "Si guanyes amb molta vida, baixes dos o tres nivells de cop."
+    "Quan passes un mapa a l’Abisme, el mateix botó comença a baixar nivells: Abisme 1, 2, 3… fins al 440. Cada mapa va pel seu compte.",
+    "Cada nivell és més dur que l’anterior: els enemics peguen més, aguanten més i els forts surten abans. No n’hi ha més.",
+    "La llista amb el premi de cada nivell, com a la teva captura. Cada cinc nivells, un premi gros amb cofre.",
+    "Si guanyes amb molta vida, baixes dos o tres nivells de cop.",
+    "Mesurat amb 120 partides automàtiques per nivell i l’heroi al màxim: guanya el 37 % de les partides a l’Abisme 1, el 17 % al 5 i el 7 % al 10. Els nivells de més avall demanen les millores que vindran a les fases següents.",
+    "Proves passades: 448 proves de regles, 430 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Ajustar com de difícil és cada nivell.",
-    "Proves completes i lliurament."
+   "captures": [
+    {
+     "fitxer": "shots/543-abisme-nivells.jpg",
+     "peu": "El Cementiri, a l’Abisme 4: el botó ensenya per quin nivell vas."
+    },
+    {
+     "fitxer": "shots/544-abisme-premis.jpg",
+     "peu": "El premi de cada nivell. Cada cinc, un de gros."
+    },
+    {
+     "fitxer": "shots/545-abisme-partida.jpg",
+     "peu": "Una partida a l’Abisme."
+    },
+    {
+     "fitxer": "shots/546-abisme-final.jpg",
+     "peu": "Guanyar amb molta vida fa baixar uns quants nivells de cop."
+    }
    ]
   },
   {
    "bloc": "Herois",
    "nom": "Herois de fantasia fosca: els llegendaris",
    "versio": "0.079",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Herois que vinguin ganes de tenir. Aquests són els que marquen el nivell de la resta.",
-   "inclou": [
-    "Es queda el Comte Arnau.",
-    "Es tornen a crear la Dalla, l’Hivernera i l’Astròloga.",
-    "Un de nou en lloc del Pescallunes: un drac.",
-    "El Fanaler, de nou: ara és massa bàsic, i és el primer que veu tothom.",
-    "Més a prop dels personatges d’exemple: figura clara, fosca i amb caràcter. Dissenys propis.",
-    "Cada un amb cinc postures, retrat, efectes i sons."
+   "fet": [
+    "El Fanaler, de nou: un fanal gòtic trencat amb ulls i dents de foc blau.",
+    "La Dalla, de nou: una calavera sota la caputxa, foc verd dins les costelles, i no toca a terra.",
+    "L’Hivernera, de nou: una òliba blanca amb corona de gel.",
+    "L’Astròloga, de nou: un eclipsi per cap.",
+    "La Víbria, un drac, en lloc del Pescallunes.",
+    "Cada un té les cinc postures dibuixades. El Comte Arnau es queda com està."
+   ],
+   "falta": [
+    "Retrats, efectes i sons.",
+    "Posar-los dins del joc, amb la manera de lluitar de la Víbria.",
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/547-llegendaris-nous.jpg",
+     "peu": "El Fanaler, la Dalla, l’Hivernera, l’Astròloga i la Víbria, redibuixats."
+    }
    ]
   },
   {

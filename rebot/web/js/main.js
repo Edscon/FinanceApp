@@ -21,7 +21,7 @@ import { ending, prepara as preparaFinal } from './final.js';
 import { dona as donaFrags } from './fragments.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
-import { ARTEFACTES, RECEPTES, REACCIONS, RUTA, GRAUS, NITS } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, REACCIONS, RUTA, GRAUS, FONS, NITS } from './eixam-dades.js';
 import { queSurt } from './eixam-fosos.js';
 import { TROB_IDS } from './eixam-troballes.js';
 import * as A from './audio.js';
@@ -332,7 +332,7 @@ function startSwarm(test = false, nit = null) {
   preparaFinal();
   paused = false;
   // El mapa i la dificultat que s'han triat (vegeu mapes.js). En una prova, el viatge sencer, si no es diu «un=si»
-  const que = test ? { nit: q.get('nit') || undefined, un: q.get('un') === 'si', grau: q.get('grau') ? +q.get('grau') : q.get('nit') ? 0 : META.gradeOf(save) } : MAPA.triat(save);
+  const que = test ? { nit: q.get('nit') || undefined, un: q.get('un') === 'si', grau: q.get('grau') ? +q.get('grau') : q.get('nit') ? 0 : META.gradeOf(save), fons: +q.get('abisme') || 0 } : MAPA.triat(save);
   EIXAM.inicia({
     v,
     save,
@@ -341,6 +341,7 @@ function startSwarm(test = false, nit = null) {
     quina: que.nit,
     un: que.un,
     grau: que.grau,
+    fons: que.fons,
     nit,
     guarda: test ? null : (text) => (text ? SAVE.storeNit(text) : SAVE.clearNit()),
     store: () => {
@@ -2464,6 +2465,8 @@ async function boot() {
   const parells = (k) => (q.get(k) || '').split(',').filter(Boolean).map((x) => x.split(':'));
   for (const [id, n] of parells('mapes')) for (let grau = 0; grau < +n; grau++) META.bankSwarm(save, { un: true, nit: id, grau, won: true, vencuts: [id], t: 578 + 21 * grau, kills: 700, lit: 8, elits: 6, net: 9 });
   for (const [id, n] of parells('cobrats')) save.mapa.cobrat[id] = 2 ** +n - 1;
+  // ?abisme=cementiri:12 (amb mapes=cementiri:4): els nivells de l'Abisme que ja s'hi han baixat
+  for (const [id, n] of parells('abisme')) if (n && MAPA.sensefi(save, id)) save.mapa.fons[id] = Math.min(FONS.max, +n);
   // ?marques=21000,9000: els punts d'altres viatges, amb el grau que hi ha triat
   if (q.get('marques')) q.get('marques').split(',').forEach((p, i) => RANG.apunta(save, { p: +p, g: META.gradeOf(save), m: Math.min(RUTA.length, Math.floor(+p / 9000)), t: Math.round(300 + +p / 25), k: Math.round(+p / 9), l: 4 + Math.round(+p / 700), h: Object.keys(HEROES)[i % 8] }));
   // ?receptes=6 (o tots): fusions que ja s'han descobert

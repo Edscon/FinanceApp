@@ -58,6 +58,9 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mapes&mapes=cementiri:4,panta:2,farga:1&cobrats=cementiri:3&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mapes&mapes=cementiri:4,panta:2,farga:1&cobrats=cementiri:3&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=sol&dia=20000&mapes=vila:1" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=abisme&dia=20000&granats=214&safirs=95&mapes=cementiri:4,panta:4&cobrats=cementiri:4&abisme=cementiri:3" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=abisme&mapes=cementiri:4,panta:4&cobrats=cementiri:4&abisme=cementiri:3&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=abisme&mapes=cementiri:4,panta:4&cobrats=cementiri:4&abisme=cementiri:3&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tranquil&mode=eixam&un=si&nit=cementiri&tranquil=si&mercat=no&fet=no&seed=3&arts=orbes:2,tall:2" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tranquil&mode=eixam&un=si&nit=geoda&tranquil=si&mercat=no&fet=no&seed=3&arts=orbes:2,tall:2&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=viatge&viatge=1" 360 760 2
@@ -755,15 +758,8 @@ module.exports = async (page, shot) => {
     return;
   }
 
-  if (what === 'sol') {
-    // Un sol mapa, de l'inici al final: es guanya vencent-ne el cap, s'obre la dificultat següent i, a l'inici, hi ha un premi per cobrar
-    await page.waitForTimeout(500);
-    await juga(page, 'vila', 1);
-    await comenca();
-    await R(() => window.rebot.manual(true));
-    must(await mira('E.s.nit === "vila" && E.s.un && E.s.grau === 1'), 'no és on s’ha triat');
-    await R(() => window.rebot.steps(100));
-    await shot('eixam-sol-inici.jpg');
+  // Fins al cap final d'un mapa sol, i el venç
+  const guanyaSol = async () => {
     await pilot(true);
     await R(async (base) => {
       const X = await import(`${base}js/eixam.js`);
@@ -783,6 +779,101 @@ module.exports = async (page, shot) => {
       await R(async (base) => { const X = await import(`${base}js/eixam.js`); const { s } = window.rebot.EIXAM.estat(); if (s.boss && !s.boss.dead) X.fereix(s, s.boss, 1e9, { by: 'prova' }); }, base);
       await fins(2, 'E.s.phase === "alba" || E.s.phase === "fi"');
     }
+  };
+
+  if (what === 'abisme') {
+    // L'Abisme, nivell a nivell. ?mapes=cementiri:4,panta:4&cobrats=cementiri:4&abisme=cementiri:3: vençuts en Abisme, el Cementiri amb tres nivells baixats
+    const idioma = q.get('idioma');
+    const nom = (n) => (idioma ? `abisme-${idioma}-${n}.jpg` : `eixam-abisme-${n}.jpg`);
+    await page.waitForTimeout(500);
+    await alsMapes();
+    const boto = (id) => cartaDe(id).locator('.grau-mapa[data-grau="3"]');
+    must((await boto('cementiri').locator('b').innerText()) === '4' && (await boto('panta').locator('b').innerText()) === '1', 'els botons no diuen el nivell que toca');
+    await boto('panta').click();
+    await page.waitForTimeout(300);
+    await boto('cementiri').click();
+    await page.waitForTimeout(350);
+    await traduit('tria amb l’Abisme');
+    await alLloc('tria amb l’Abisme');
+    await shot(nom('tria'));
+    // El Pantà encara té premis al cofre: d'allà es va als de l'Abisme, i enrere s'hi torna
+    await cartaDe('panta').locator('.quadret.cofre').click();
+    await page.waitForSelector('.vel.on .cofre-mapa', { timeout: 4000 });
+    await page.click('.vel.on .sota-finestra');
+    await page.waitForSelector('.vel.on .abisme .nivell-fons.ara[data-n="1"]', { timeout: 4000 });
+    await R(() => window.rebotBack());
+    await page.waitForSelector('.vel.on .cofre-mapa', { timeout: 4000 });
+    await R(() => window.rebotBack());
+    await page.waitForTimeout(350);
+    // El Cementiri els té tots cobrats: el cofre obre la llista pel nivell que toca
+    await cartaDe('cementiri').locator('.quadret.cofre').click();
+    await page.waitForSelector('.vel.on .abisme .nivell-fons.ara', { timeout: 4000 });
+    await page.waitForTimeout(400);
+    const files = () => page.locator('.vel.on .nivell-fons').evaluateAll((X) => X.map((e) => ({ n: +e.dataset.n, fet: e.classList.contains('fet'), ara: e.classList.contains('ara'), q: e.querySelectorAll('.quadret').length })).sort((a, b) => a.n - b.n));
+    let L = await files();
+    must(L.filter((x) => x.fet).map((x) => x.n).join() === '1,2,3' && L.find((x) => x.ara).n === 4 && L.every((x) => x.q === (x.n % 5 ? 3 : 4)), `la llista: ${JSON.stringify(L)}`);
+    await traduit('premis de l’Abisme');
+    await alLloc('premis de l’Abisme');
+    await shot(nom('premis'));
+    // Fins al fons de tot: només hi ha fetes les files que es veuen
+    await R(() => { const l = document.querySelector('.vel.on .abisme .rotlle'); l.scrollTop = l.scrollHeight; });
+    await page.waitForTimeout(300);
+    L = await files();
+    must(L[L.length - 1].n === 440 && L[0].n > 420 && L.length < 24, `al fons: ${JSON.stringify(L)}`);
+    await shot(nom('fons'));
+    await R(() => window.rebotBack());
+    await page.waitForTimeout(350);
+    must(!(await obert()), 'la llista no es tanca');
+    await cartaDe('cementiri').locator('.quadret.info').click();
+    await page.waitForSelector('.vel.on .info-mapa', { timeout: 4000 });
+    await page.waitForTimeout(500);
+    await traduit('fitxa de l’Abisme');
+    await alLloc('fitxa de l’Abisme');
+    await shot(nom('fitxa'));
+    if (idioma) return;
+    must(/Abisme 4 de 440/.test(await page.locator('.vel.on .info-mapa').innerText()), 'la fitxa no diu el nivell');
+    await R(() => window.rebotBack());
+    await page.waitForTimeout(350);
+    // S'hi juga i, si es guanya amb tota la vida, se'n baixen tres de cop
+    await cartaDe('cementiri').locator('.entra-mapa').click();
+    await comenca();
+    must(await mira('E.s.nit === "cementiri" && E.s.un && E.s.grau === 3 && E.s.fons === 4'), `no és al nivell: ${JSON.stringify(await mira('[E.s.grau, E.s.fons]'))}`);
+    await R(() => window.rebot.manual(true));
+    await R(() => window.rebot.steps(100));
+    await shot(nom('inici'));
+    await guanyaSol();
+    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.hero.hp = s.hero.maxHp; s.t = 612; }); // com si s'hagués jugat sencera
+    const abans = await R(() => ({ safirs: window.rebot.save.safirs, or: window.rebot.save.cofres.or || 0 }));
+    for (let i = 0; i < 6 && !(await page.locator('.vel.on .final').count()); i++) await fins(6);
+    await page.waitForTimeout(1200);
+    const fi = await page.locator('.vel.on').innerText();
+    must(/El Cementiri · Abisme 4/.test(fi) && /Has baixat 3 nivells de cop: ara, l’Abisme 7/.test(fi), `el resultat: ${fi}`);
+    await alLloc('final');
+    await shot(nom('final'));
+    const ara = await R(() => ({ safirs: window.rebot.save.safirs, or: window.rebot.save.cofres.or || 0, fons: window.rebot.save.mapa.fons.cementiri }));
+    must(ara.fons === 6 && ara.safirs === abans.safirs + 50 && ara.or > abans.or, `els premis: ${JSON.stringify([abans, ara])}`);
+    await page.click('.vel.on .inici');
+    await page.waitForSelector('.vel.on .aconseguits', { timeout: 15000 });
+    await page.waitForTimeout(600);
+    await shot(nom('aconseguits'));
+    must((await page.locator('.vel.on .cosa.de-safirs').count()) === 1 && (await page.locator('.vel.on .cosa.de-cofre').count()) >= 1, 'a l’inici no surten els premis');
+    await page.click('.vel.on .aconseguits .boto');
+    await page.waitForTimeout(400);
+    await alsMapes();
+    must((await boto('cementiri').locator('b').innerText()) === '7', 'de tornada, el botó no diu el nivell nou');
+    return;
+  }
+
+  if (what === 'sol') {
+    // Un sol mapa, de l'inici al final: es guanya vencent-ne el cap, s'obre la dificultat següent i, a l'inici, hi ha un premi per cobrar
+    await page.waitForTimeout(500);
+    await juga(page, 'vila', 1);
+    await comenca();
+    await R(() => window.rebot.manual(true));
+    must(await mira('E.s.nit === "vila" && E.s.un && E.s.grau === 1'), 'no és on s’ha triat');
+    await R(() => window.rebot.steps(100));
+    await shot('eixam-sol-inici.jpg');
+    await guanyaSol();
     must(await mira('E.s.phase === "alba" && !E.s.portal'), `no s’ha guanyat: ${await mira('E.s.phase')}`);
     await R(() => { window.rebot.steps(50); window.rebot.EIXAM.estat().s.t = 598; }); // com si s'hagués jugat sencera
     await shot('eixam-sol-guanyat.jpg');

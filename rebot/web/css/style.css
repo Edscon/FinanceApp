@@ -1784,6 +1784,8 @@ button.quadret:active { transform: scale(0.93); }
 .grau-mapa.actiu::before { content: ''; position: absolute; z-index: 1; inset: 0; border: calc(var(--u) * 2) solid #e9e2d4; background: rgba(233, 226, 212, 0.1); }
 .grau-mapa.tancat { cursor: default; }
 .grau-mapa.tancat .icona { opacity: 0.85; }
+.grau-mapa.avall b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21); line-height: calc(var(--u) * 21); color: #ff9a6a; text-shadow: 0 1px 2px #000; }
+.grau-mapa.avall b.llarg { font-size: calc(var(--u) * 17.5); }
 .boto.entra-mapa { flex: none; min-width: 0; width: calc(var(--u) * 84); min-height: calc(var(--u) * 39); margin: 0; padding: calc(var(--u) * 5) calc(var(--u) * 4); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1); font-size: calc(var(--u) * 17); line-height: 1; }
 .entra-mapa small { display: flex; align-items: center; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 12 * var(--t, 1)); font-weight: 600; color: #ffcf8a; }
 
@@ -1818,6 +1820,23 @@ button.quadret:active { transform: scale(0.93); }
 .quadrets .quadret > b { position: absolute; right: calc(var(--u) * 3); bottom: calc(var(--u) * 1.5); font-size: calc(var(--u) * 11.5 * var(--t, 1)); font-weight: 600; line-height: 1; color: #f4efe4; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 calc(var(--u) * 3) #000; }
 .premi-mapa .cobrat-ja { flex: none; padding: calc(var(--u) * 5) calc(var(--u) * 9); border: 1px solid #6d665f; font-size: calc(var(--u) * 12.5 * var(--t, 1)); font-weight: 500; color: #b9b1a4; }
 .premi-mapa .boto.cobra { flex: none; margin: 0; }
+
+/* Els premis de l'Abisme: el títol en una placa, a cavall de la finestra, i una fila per nivell (l'alçada, FILA a mapes-panell.js) */
+.abisme .etiqueta { position: relative; z-index: 2; align-self: center; display: flex; flex-direction: column; align-items: center; margin-bottom: calc(var(--u) * 9); padding: calc(var(--u) * 7) calc(var(--u) * 17); background: #1d1c22; border: 1px solid #6d665f; box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 9) rgba(0, 0, 0, 0.6); text-align: center; }
+.abisme .rotlle { padding: 0; }
+.tots-nivells { position: relative; flex: none; }
+.nivell-fons { position: absolute; left: 0; right: calc(var(--u) * 3); display: flex; align-items: center; gap: calc(var(--u) * 6); height: calc(var(--u) * 43); padding: 0 calc(var(--u) * 7) 0 calc(var(--u) * 4); background: #2a282e; border-radius: calc(var(--u) * 3); }
+.nivell-fons .on { flex: none; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 77); height: calc(var(--u) * 34); background: #131217; border-radius: calc(var(--u) * 2); font-size: calc(var(--u) * 13 * min(var(--t, 1), 1.08)); font-weight: 600; color: #e4dccd; white-space: nowrap; }
+.nivell-fons .quadrets { flex: 1; flex-wrap: nowrap; gap: calc(var(--u) * 4); }
+.nivell-fons .quadret { width: calc(var(--u) * 34); height: calc(var(--u) * 34); background: #100f13; border: 1px solid #4a4750; border-radius: calc(var(--u) * 2); }
+.nivell-fons .quadret > b { font-size: calc(var(--u) * 11 * min(var(--t, 1), 1.15)); }
+.nivell-fons.gros { background: linear-gradient(90deg, #2a282e 30%, #4a3a22); }
+.nivell-fons.gros .quadret { border-color: #a5834a; }
+.nivell-fons.ara { outline: calc(var(--u) * 1.6) solid #e9e2d4; outline-offset: calc(var(--u) * -1.6); }
+.nivell-fons.ara .on { color: #ff9a6a; }
+.nivell-fons.fet .on, .nivell-fons.fet .quadrets { opacity: 0.4; }
+.nivell-fons > .icona { flex: none; }
+.boto.sota-finestra { align-self: center; margin: 0; }
 
 .info-mapa .rotlle { display: flex; flex-direction: column; gap: calc(var(--u) * 9); }
 .info-mapa p { margin: 0; font-size: calc(var(--u) * 13.5 * var(--t, 1)); line-height: 1.38; color: #ddd6c6; }
