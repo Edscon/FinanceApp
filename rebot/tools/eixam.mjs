@@ -5,7 +5,7 @@
 //   GRAU=2  PERFIL=nu|mig|max (el que es porta de fora: res, mitges millores o totes)  HEROIS=roc,arna  LLAVOR=700  FILS=4 (processos alhora)
 //   EQUIP=0|1|2|3 (amb una peça d'aquesta raresa a cada lloc, triades a l'atzar)
 //   FARMEJA=20 (segons que es queda amb el portal obert)  REFLEXOS=0.35 (un jugador més lent)  MAPA=panta (per quin comença)  MAPES=1 (quants en juga)
-//   PAS=2 (amb MAPA, quin mapa del viatge fa)  CAMI=farga,panta (quins portals prefereix; si no, n'hi va variant)
+//   UN=1 (el mapa de MAPA tot sol, com una partida de cada dia)  PAS=2 (amb MAPA, quin mapa del viatge fa)  CAMI=farga,panta (quins portals prefereix; si no, n'hi va variant)
 //   DETALL=1 (cada viatge perdut, on i per què)  MAL=1 (quina part del mal fa cada cosa, i amb què s'acaba)
 // Amb 32 viatges, el marge és de vuit o nou punts amunt o avall; amb 64, de sis. Per veure diferències petites en calen uns quants centenars.
 import { fork } from 'node:child_process';
@@ -21,10 +21,10 @@ import * as ULT from '../web/js/eixam-ulti.js';
 import { play } from './eixam-bot.mjs';
 
 const ENV = process.env;
-const { INICI, PRIMER, PASSOS, NITS, GRAUS, VIATGE } = DADES;
+const { INICI, PRIMER, PASSOS, NITS, GRAUS, VIATGE, dura } = DADES;
 const TRAMS = ['rellotge', 'cap', 'portal'];
 // En quin tros del mapa s'és. A l'últim només hi ha el cap
-const tram = (s) => (s.mapa === PASSOS - 1 ? 1 : s.portal ? 2 : s.tm >= VIATGE.dura ? 1 : 0);
+const tram = (s) => (s.mapa === PASSOS - 1 ? 1 : s.portal ? 2 : s.tm >= dura(s) ? 1 : 0);
 // El que es porta de fora: [nivell de l'heroi, millores del campament tal com les dona metaOf]
 const PERFILS = { nu: [1, {}], mig: [5, { hp: 1, atk: 2, gold: 10, luck: 1 }], max: [10, { hp: 2, atk: 4, revive: 1, gold: 30, price: 0.2, luck: 3, start: 1 }] };
 const perfil = PERFILS[ENV.PERFIL] ? ENV.PERFIL : 'mig';
@@ -60,7 +60,7 @@ if (process.send) {
     let hp = null;
     let morts = 0;
     const { s, log } = play({
-      ...alEixam(hero, nivell, millores, equipament(seed)), seed, grau, nit: ENV.MAPA || PRIMER, pas: ENV.PAS ? +ENV.PAS : undefined, oberts: perfil === 'max' ? TANCATS_TOTS : [],
+      ...alEixam(hero, nivell, millores, equipament(seed)), seed, grau, nit: ENV.MAPA || PRIMER, un: !!ENV.UN, pas: ENV.PAS ? +ENV.PAS : undefined, oberts: perfil === 'max' ? TANCATS_TOTS : [],
     }, {
       max: 4500, reflexos: +ENV.REFLEXOS || 0.2, farmeja: ENV.FARMEJA ? +ENV.FARMEJA : 20, cami, mapes: +ENV.MAPES || 9,
       onStep: (s) => {
@@ -79,7 +79,7 @@ if (process.send) {
     });
     const cop = log.hurt[log.hurt.length - 1];
     process.send({
-      hero, seed, trams, fase: s.phase, mapa: s.mapa, ruta: s.ruta, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, granats: (s.elits * VIATGE.paga.fort + s.vencuts.length * VIATGE.paga.cap) * (1 + GRAUS[grau].premi), qui: cop ? cop[1] : '',
+      hero, seed, trams, fase: s.phase, un: s.un, mapa: s.mapa, ruta: s.ruta, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, granats: (s.elits * VIATGE.paga.fort + s.vencuts.length * VIATGE.paga.cap + s.tranq.morts * VIATGE.paga.tranquil) * (1 + GRAUS[grau].premi), qui: cop ? cop[1] : '',
       mal: s.by, porta: s.slots.flatMap((a) => a.ids),
     });
   });

@@ -86,9 +86,10 @@ export const MISSIONS = {
   fusions: { text: 'Fes {n} fusions a l’Eixam', n: 2, prize: { granats: 5 } },
   reaccions: { text: 'Fes {n} reaccions a l’Eixam', n: 400, prize: { torxes: 1 } },
   compres: { text: 'Compra {n} coses al Mercader de l’Eixam', n: 2, prize: { safirs: 10 } },
-  portals: { text: 'Travessa {n} portals a l’Eixam', n: 2, prize: { granats: 5 } },
+  tranquils: { text: 'Venç {n} monstres tranquils a l’Eixam', n: 2, prize: { granats: 5 } },
   nivell: { text: 'Arriba al nivell {n} a l’Eixam', n: 20, max: true, prize: { safirs: 10 } },
   trams: { text: 'Supera {n} trams del Pou', n: 2, prize: { claus: 1 }, when: 'pou' },
+  portals: { text: 'Travessa {n} portals al viatge al far', n: 2, prize: { granats: 5 }, when: 'far' },
 };
 export const PER_DAY = 4;
 // En acabar-les totes: per això cada dia es poden aconseguir uns quants safirs, toquin les missions que toquin
@@ -111,7 +112,7 @@ export function refresh(save, day, open = []) {
   save.mis = { day, ids: pickDay(day, open), n: {}, paid: {}, all: false };
   return true;
 }
-// Suma avenços: { sales, enemics, elits, caps, ratxa, cofre, puja, hores, trams, mina, fusions, reaccions, compres, camp, altars, portals, nivell }
+// Suma avenços: { sales, enemics, elits, caps, ratxa, cofre, puja, hores, trams, mina, fusions, reaccions, compres, camp, altars, portals, tranquils, nivell }
 export function progress(save, add) {
   for (const id of save.mis.ids) {
     const m = MISSIONS[id];

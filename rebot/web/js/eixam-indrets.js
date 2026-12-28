@@ -8,7 +8,7 @@
 // l'ídol surten d'un en un, i si es deixen enrere tornen a la cua.
 //
 // I cada mitja minutada un enemic deixa caure una cosa que fa efecte només recollir-la.
-import { FOES, NITS, grauDe } from './eixam-dades.js';
+import { FOES, NITS, grauDe, lluny } from './eixam-dades.js';
 import { una, nobles, pesos, preu } from './eixam-troballes.js';
 
 const TAU = Math.PI * 2;
@@ -122,7 +122,7 @@ export function indrets(U) {
     } else {
       // Els forts surten de terra al voltant de la pedra
       const d = INDRETS.pedra;
-      const n = d.forts[Math.min(d.forts.length - 1, s.mapa)];
+      const n = d.forts[Math.min(d.forts.length - 1, Math.floor(lluny(s)))];
       const a0 = s.rnd() * TAU;
       l.qui = [];
       for (let i = 0; i < n; i++) {

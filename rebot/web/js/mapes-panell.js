@@ -1,0 +1,311 @@
+// mapes-panell.js — la tria de mapa a la pantalla: una targeta per mapa amb el seu quadre, les quatre dificultats i el botó d'entrar; el cofre amb els premis i la fitxa
+// (què s'hi ha de fer, qui hi viu i què s'hi pot trobar). Les regles són a mapes.js.
+import { el, button, frame, iconEl, spriteEl, show, close, hash, hubRefresh, shake } from './ui.js';
+import * as MAPA from './mapes.js';
+import { NITS, FOES, GRAUS } from './eixam-dades.js';
+import { TROBALLES, TROB_IDS, RARESES, iconaDe, xifra } from './eixam-troballes.js';
+import { aconseguits } from './monedes-panell.js';
+import { carrega } from './imatges.js';
+import { totDe } from './carregues.js';
+import { T, tr, num, put } from './i18n.js';
+import * as A from './audio.js';
+
+const minuts = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const nomDe = (id) => (id === MAPA.FAR ? 'Viatge al far' : NITS[id].name);
+
+// La creu dins d'un rombe que tanca una finestra, a cavall del cantó de dalt
+export function creu(onClick) {
+  const b = el('button', 'creu');
+  b.type = 'button';
+  b.setAttribute('aria-label', tr('Tanca'));
+  b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="r" d="M20 1.5 38.5 20 20 38.5 1.5 20Z"/><path d="M13 11.4 20.4 17.9 27.3 11.8 29.2 14 23 20.3 29 26.8 26.6 29 20 22.8 13.6 29.2 11.2 26.5 17.4 20.2 11.4 13.7Z"/></svg>';
+  b.addEventListener('click', () => {
+    A.play('tap');
+    onClick();
+  });
+  return b;
+}
+// Una finestra: el nom a dalt, fora del marc, i a dins una llista que es desplaça entre dues ratlles
+export function finestra(nom, sub, cls, onClose) {
+  const node = el('div', `finestra ${cls}`);
+  const marc = el('div', 'marc-f');
+  frame(marc, { fill: '#17161b', inner: '#5d5963', line: 2.2, shade: 0.12, light: 0.03, seed: hash(cls) });
+  const list = el('div', 'rotlle');
+  const t = el('div', 'etiqueta');
+  t.append(el('h2', null, nom));
+  if (sub) t.append(el('p', null, sub));
+  marc.append(list, creu(onClose));
+  node.append(t, marc);
+  return { node, marc, list };
+}
+
+// ---------- La tria ----------
+
+export function mapes(c) {
+  const { save } = c.o;
+  const { node, list } = finestra('Tria de mapa', null, 'tria', () => c.obre(null));
+  list.classList.add('de-mapes');
+  const ara = MAPA.triat(save).id;
+  for (const id of MAPA.TRIABLES) {
+    const card = targeta(c, id);
+    if (id === ara) card.classList.add('triat');
+    list.append(card);
+  }
+  c.mid.append(node);
+  return list;
+}
+
+function quadret(cls, icona, label, onClick) {
+  const b = el('button', `quadret ${cls}`);
+  b.type = 'button';
+  b.setAttribute('aria-label', tr(label));
+  frame(b, { fill: '#121116', inner: '#6d665f', line: 1.2, k: 2, seed: hash(cls) });
+  b.append(typeof icona === 'string' ? el('b', null, icona) : icona, el('i', 'avis'));
+  b.addEventListener('click', () => {
+    A.play('tap');
+    onClick();
+  });
+  return b;
+}
+
+function targeta(c, id) {
+  const { save } = c.o;
+  const obert = MAPA.obert(save, id);
+  const grau = MAPA.grauDe(save, id);
+  const far = id === MAPA.FAR;
+  const card = el('div', `carta-mapa${far ? ' far' : ''}${obert ? '' : ' tancat'}`);
+  card.dataset.id = id;
+  const art = el('img', 'art');
+  art.src = `assets/art/mapa_${id}.webp`;
+  art.alt = '';
+  frame(card, { fill: null, inner: '#6d665f', line: 2, k: 2, seed: 7 + hash(id) });
+  card.prepend(art);
+  const tx = el('div', 'tx');
+  const nom = el('div', 'nom');
+  nom.append(el('i'), el('span', null, nomDe(id)));
+  tx.append(nom, el('p', null, far ? 'Tres mapes seguits i, al final, l’Apagallums.' : NITS[id].desc));
+  card.append(tx);
+  const fitxa = quadret('info', '?', 'Informació del mapa', () => informacio(c, id));
+  const bagul = quadret('cofre', spriteEl('cofre_fusta', 27), 'Cofre del mapa', () => tresor(c, id));
+  if (MAPA.perCobrar(save, id)) bagul.classList.add('pendent');
+  const eines = el('div', 'eines');
+  eines.append(fitxa, bagul);
+  card.append(eines);
+  if (!obert) {
+    const n = MAPA.capsVencuts(save);
+    const pany = el('div', 'pany');
+    pany.append(iconEl('lock', 40), el('span', null, T('Venç el cap de {n} mapes ({m}/{n})', { n: MAPA.OBRE_FAR, m: n })));
+    card.append(pany);
+    return card;
+  }
+  if (far) {
+    const q = el('div', 'fila-rang');
+    const best = Math.max(0, ...save.rang.map((r) => r.p));
+    if (best) q.append(el('span', 'millor', T('{n} punts', { n: num(best) })));
+    q.append(button('Rànquing', () => c.obre('rang'), 'petit de-rang'));
+    card.append(q);
+  }
+  // Les quatre dificultats: les que encara no s'han obert, només amb el pany
+  const row = el('div', 'peu');
+  const G = el('div', 'graus-mapa');
+  GRAUS.forEach((g, n) => {
+    const lliure = MAPA.grauObert(save, id, n);
+    const b = el('button', `grau-mapa n${n}${grau === n ? ' actiu' : ''}${lliure ? '' : ' tancat'}`);
+    b.type = 'button';
+    b.dataset.grau = String(n);
+    b.setAttribute('aria-pressed', String(grau === n));
+    b.setAttribute('aria-label', lliure ? tr(g.name) : T('{name}: venç el mapa en {abans}', { name: tr(g.name), abans: tr(GRAUS[Math.max(0, n - 1)].name) }));
+    frame(b, { fill: '#121116', inner: grau === n ? false : lliure ? '#6d665f' : '#3a3740', line: 1.2, k: 2, seed: 31 + n });
+    if (lliure) b.append(iconEl(`mapa_grau${n}`, 21), el('span', null, g.name));
+    else b.append(iconEl('lock', 22));
+    b.addEventListener('click', () => {
+      if (!MAPA.triaGrau(save, id, n)) {
+        A.play('deny');
+        shake(b);
+        return;
+      }
+      A.play('tab');
+      MAPA.tria(save, id);
+      c.o.onChange('mapa', id);
+      hubRefresh();
+    });
+    G.append(b);
+  });
+  const go = button('Entra', () => {
+    MAPA.tria(save, id);
+    c.o.onChange('mapa', id);
+    c.start();
+  }, 'entra-mapa', { fill: '#24232a', inner: '#8d857b', line: 1.5, shade: 0.18, light: 0.05 });
+  const preu = el('small');
+  preu.append(iconEl('torxa', 15), '1');
+  go.append(preu);
+  row.append(G, go);
+  card.append(row);
+  return card;
+}
+
+// ---------- El cofre del mapa ----------
+
+function tresor(c, id) {
+  const { save } = c.o;
+  const { node, marc, list } = finestra('', null, 'cofre-mapa', () => close());
+  const bagul = el('div', 'bagul');
+  bagul.append(spriteEl('cofre_ferro', 52));
+  marc.prepend(bagul);
+  list.before(el('h2', 'nom-f', 'Cofre del mapa'));
+  const L = MAPA.cofre(save, id);
+  const seg = L.findIndex((x) => !x.fet); // la que ve ara
+  L.forEach((x, i) => {
+    const row = el('div', `premi-mapa${x.cobrat ? ' cobrat' : ''}${x.fet && !x.cobrat ? ' toca' : ''}${!x.fet && i !== seg ? ' lluny' : ''}`);
+    row.dataset.grau = String(i);
+    frame(row, { fill: '#1c1b21', inner: x.cobrat ? false : '#6d665f', line: 1.5, k: 2, seed: 61 + i });
+    const pen = el('div', 'peno');
+    const r = el('b');
+    r.append(el('span', null, String(i + 1)));
+    pen.append(el('span', null, 'Premi'), r);
+    const tx = el('div', 'tx');
+    tx.append(el('p', null, T(id === MAPA.FAR ? '{map}: acaba’l en {grau}' : '{map}: venç-lo en {grau}', { map: tr(nomDe(id)), grau: tr(GRAUS[i].name) })), premis(x.premi));
+    row.append(pen, tx);
+    if (x.cobrat) row.append(el('span', 'cobrat-ja', 'Cobrat'));
+    else if (x.fet) row.append(button('Cobra', () => {
+      const p = MAPA.cobra(save, id, i);
+      if (!p) return;
+      c.o.onChange('cofremapa', id);
+      hubRefresh();
+      aconseguits(p, { onClose: () => tresor(c, id) });
+    }, 'petit cobra', { fill: '#a3201c', inner: '#ff7a5c', line: 1.5, shade: 0.22, light: 0.08 }));
+    list.append(row);
+  });
+  show(embolcall(node), 'finestres').back = () => close();
+}
+// Els premis en quadrets, amb la quantitat al racó
+function premis(p) {
+  const box = el('div', 'quadrets');
+  const posa = (cls, ic, n) => {
+    const q = el('span', `quadret ${cls}`);
+    frame(q, { fill: '#0f0e12', inner: '#4a4750', line: 1.1, k: 2, seed: hash(cls) });
+    q.append(ic, el('b', null, num(n)));
+    box.append(q);
+  };
+  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['claus', 'clau'], ['torxes', 'torxa']]) if (p[k]) posa(`de-${k}`, iconEl(ic, 24), p[k]);
+  const C = {};
+  for (const id of [...(p.cofre ? [p.cofre] : []), ...(p.cofres || [])]) C[id] = (C[id] || 0) + 1;
+  for (const id in C) posa('de-cofre', spriteEl(`cofre_${id}`, 30), C[id]);
+  return box;
+}
+
+const embolcall = (...L) => {
+  const body = el('div', 'cos de-finestra');
+  body.append(...L);
+  return body;
+};
+
+// ---------- La fitxa ----------
+
+function informacio(c, id) {
+  const { save } = c.o;
+  const far = id === MAPA.FAR;
+  const { node, list } = finestra('Informació del mapa', null, 'info-mapa', () => close());
+  const p = (text) => list.append(el('p', null, text));
+  if (far) {
+    p('Un viatge sencer, amb el mateix heroi i tot el que hi vagis trobant.');
+    p('Cada mapa té el seu cap final. Quan cau, s’obren dos portals i tries cap on segueixes.');
+    p('Després de tres mapes ve el far, amb un sol cap. És el combat més difícil.');
+    p('És l’únic que compta per al rànquing.');
+  } else {
+    p(T('El cap final arriba quan han passat {n} minuts. Guanyes quan el vences.', { n: MAPA.minuts }));
+    p('Pel mapa hi ronda un monstre tranquil. No fa res si no el toques, i qui el venç s’endú un bon premi.');
+  }
+  const grau = MAPA.grauDe(save, id);
+  const G = GRAUS[grau];
+  p(grau ? put(`${tr(G.name)}: ${tr(G.rule)} ${T('+{n} % de granats.', { n: Math.round(G.premi * 100) })}`) : 'Com més dificultat, més fort peguen i abans surten els més forts. També dona més granats i troballes millors.');
+  const m = far ? { t: 0, s: 0 } : MAPA.marca(save, id, grau);
+  if (m.t || m.s) list.append(el('p', 'marca', m.t ? T('El teu millor temps en {grau}: {t}', { grau: tr(GRAUS[grau].name), t: minuts(m.t) }) : T('Has aguantat {t} en {grau}', { grau: tr(GRAUS[grau].name), t: minuts(m.s) })));
+  const H = MAPA.habitants(id);
+  const fila = (nom, L) => {
+    const s = el('div', 'habitants');
+    s.append(el('h3', null, nom));
+    const r = el('div', 'quadrets');
+    for (const f of L) r.append(habitant(f));
+    s.append(r);
+    list.append(s);
+  };
+  if (H.colla.length) fila('Enemics', H.colla);
+  if (H.forts.length) {
+    const s = el('div', 'habitants dobles');
+    const cas = (nom, L) => {
+      const d = el('div');
+      const r = el('div', 'quadrets');
+      for (const f of L) r.append(habitant(f));
+      d.append(el('h3', null, nom), r);
+      s.append(d);
+    };
+    cas('Forts', H.forts);
+    cas('Tranquil', [H.tranquil]);
+    cas('Cap final', [H.cap]);
+    list.append(s);
+  } else fila('Cap final', [H.cap]);
+  const body = embolcall(node);
+  body.append(button('Llista d’objectes', () => objectes(c, id), 'petit llista-obj'));
+  show(body, 'finestres').back = () => close();
+}
+// Un enemic dins del seu quadret; si el seu dibuix encara no s'ha baixat, hi apareix quan arriba
+function habitant(f) {
+  const q = el('span', 'quadret viu');
+  q.dataset.id = f;
+  frame(q, { fill: '#0f0e12', inner: '#4a4750', line: 1.1, k: 2, seed: hash(f) });
+  const d = FOES[f];
+  if (d.name) q.setAttribute('aria-label', tr(d.name));
+  const posa = () => q.append(spriteEl(d.sprite, 34));
+  carrega(totDe(d.sprite)).then(posa, posa);
+  return q;
+}
+
+// Tot el que pot sortir dels cofres del camp: tocar-ne un en diu el nom i què fa
+function objectes(c, id) {
+  const torna = () => informacio(c, id);
+  const { node, list } = finestra('Llista d’objectes', 'El que pot sortir dels cofres del mapa.', 'llista-objectes', torna);
+  const body = embolcall(node);
+  for (const [r, R] of RARESES.entries()) {
+    list.append(el('h3', `r${r}`, R.name));
+    const g = el('div', 'quadrets');
+    for (const k of TROB_IDS.filter((x) => TROBALLES[x].rar === r)) {
+      const b = el('button', `quadret r${r}`);
+      b.type = 'button';
+      b.dataset.id = k;
+      frame(b, { fill: '#121116', inner: '#5d5963', line: 1.2, k: 2, seed: hash(k) });
+      b.append(iconEl(iconaDe(k), 34));
+      b.setAttribute('aria-label', tr(TROBALLES[k].name));
+      b.addEventListener('click', () => {
+        A.play('tap');
+        fitxaObjecte(body, k);
+      });
+      g.append(b);
+    }
+    list.append(g);
+  }
+  show(body, 'finestres').back = torna;
+}
+function fitxaObjecte(body, k) {
+  const d = TROBALLES[k];
+  const vel = el('div', 'damunt');
+  const tanca = () => vel.remove();
+  const f = el('div', `fitxa-obj r${d.rar}`);
+  frame(f, { fill: '#1c1b21', inner: '#6d665f', line: 2.2, shade: 0.12, light: 0.03, seed: 83 });
+  const nom = el('div', 'nom');
+  nom.append(el('small', null, RARESES[d.rar].name), el('span', null, d.name));
+  const q = el('span', 'quadret');
+  frame(q, { fill: '#0f0e12', inner: '#4a4750', line: 1.4, k: 2, seed: 85 });
+  q.append(iconEl(iconaDe(k), 46));
+  const row = el('div', 'fila-obj');
+  const [a, b] = tr(d.desc).split('{x}');
+  const p = el('p', null, put(a));
+  if (b != null) p.append(el('b', null, num(xifra(k, 1))), b);
+  row.append(q, p);
+  f.append(nom, row, creu(tanca));
+  vel.append(f);
+  vel.addEventListener('click', (e) => {
+    if (e.target === vel) tanca();
+  });
+  body.append(vel);
+}

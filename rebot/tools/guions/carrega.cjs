@@ -9,7 +9,7 @@
 //   node tools/play.cjs tools/guions/carrega.cjs "captura=represa" 360 760 1
 //   node tools/play.cjs tools/guions/carrega.cjs "captura=qualitat" 360 760 2
 //   node tools/play.cjs tools/guions/carrega.cjs "captura=qualitat&idioma=es&text=2" 360 640 1
-const { rebots } = require('./comu.cjs');
+const { rebots, juga } = require('./comu.cjs');
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -53,7 +53,7 @@ module.exports = async (page, shot) => {
     // Es toca «Juga» i encara falten dibuixos: hi ha una barra que avança, i la partida comença quan ja hi són tots
     await obre('atura');
     if (Q.get('calabos')) await rebots(page);
-    else await page.click('.baixa');
+    else await juga(page);
     await page.waitForFunction(() => document.querySelector('.espera'), null, { timeout: 6000 });
     await page.waitForTimeout(900);
     const a = await barra();
@@ -76,7 +76,7 @@ module.exports = async (page, shot) => {
   if (what === 'sense') {
     // Sense connexió: es diu, no es penja, i quan torna es comença sol
     await obre('talla');
-    await page.click('.baixa');
+    await juga(page);
     await page.waitForFunction((t) => { const e = document.querySelector('.espera'); return e && e.textContent.includes(t); }, dit[1], { timeout: 15000 });
     must(!(await enJoc()), 'la partida ha començat sense els dibuixos');
     await page.waitForTimeout(500);
@@ -123,7 +123,7 @@ module.exports = async (page, shot) => {
 
   if (what === 'represa') {
     // Un viatge desat al segon mapa: en obrir el joc es demana el que li cal, i res dels altres mapes abans de començar
-    await page.click('.baixa');
+    await juga(page);
     await page.waitForFunction(() => window.rebot.EIXAM.estat(), null, { timeout: 15000 });
     await R(() => {
       window.rebot.manual(true);

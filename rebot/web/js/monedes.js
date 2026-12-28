@@ -1,6 +1,6 @@
 // monedes.js — les quatre monedes: per a què és cada una, les torxes que es refan soles i què es pot canviar per què. Només dades i regles (sense DOM).
 //   granats  per millorar: en deixen els enemics forts i els caps finals, i són pocs
-//   safirs   la moneda cara: només en donen algunes missions
+//   safirs   la moneda cara: només en donen els cofres dels mapes i algunes missions
 //   torxes   per entrar als mapes: set com a molt, i es van refent soles
 //   claus    per obrir cofres
 // Fins a la 0.075 hi havia espurnes: cada desat que en tenia les troba canviades per granats (vegeu `canviaEspurnes`).
@@ -8,8 +8,8 @@
 export const MONEDES = {
   torxes: { name: 'Torxes', icon: 'torxa', desc: 'Cada mapa en gasta una. Se’n refà una cada {n} minuts.' },
   granats: { name: 'Granats', icon: 'granat', desc: 'Per millorar. En deixen els enemics forts i els caps finals.' },
-  safirs: { name: 'Safirs', icon: 'safir', desc: 'Els més rars. Només en donen algunes missions.' },
-  claus: { name: 'Claus', icon: 'clau', desc: 'Per obrir cofres. Surten de missions, fites i regals.' },
+  safirs: { name: 'Safirs', icon: 'safir', desc: 'Els més rars. En donen els cofres dels mapes i algunes missions.' },
+  claus: { name: 'Claus', icon: 'clau', desc: 'Per obrir cofres. Surten de mapes, missions, fites i regals.' },
 };
 export const MONEDA_IDS = Object.keys(MONEDES);
 

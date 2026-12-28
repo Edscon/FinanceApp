@@ -9,7 +9,7 @@ import { icon } from './icons.js';
 import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
 import { HEROES } from './data.js';
-import { NITS, FOES, PASSOS, REGALS, VIATGE } from './eixam-dades.js';
+import { NITS, FOES, PASSOS, REGALS, VIATGE, UN, dura } from './eixam-dades.js';
 import { queda, mult, mossega, obertPortal } from './eixam.js';
 import { lluir, retol, esVeu, cosa } from './eixam-dibuix.js';
 import { alcada } from './eixam-or.js';
@@ -349,6 +349,9 @@ function figura(ctx, nom, x, y, w, h) {
   ctx.restore();
 }
 
+// En entrar en un mapa: qui hi mana i quan ve
+export const saluda = (s) => (NITS[s.nit].inici ? tr(NITS[s.nit].inici) : T('{name} ve d’aquí a {n} minuts', { name: tr(FOES[NITS[s.nit].cap].name), n: num(dura(s) / 60, dura(s) % 60 ? 1 : 0) }));
+
 // ---------- El rellotge ----------
 
 // El que queda per al cap final o, amb el portal obert, el que fa que s'hi està de més. (x, y): el costat esquerre, a mitja alçada
@@ -358,8 +361,8 @@ export function rellotge(E, x, y) {
   if (s.portal) return void retol(ctx, `+${temps(obertPortal(s) ? s.portal.t : 0)}`, x, y, 22 * u, '#ff9c86', 'left');
   const q = queda(s);
   const n = Math.ceil(q);
-  const [a, b] = VIATGE.avisos;
-  const c = q <= 0 ? 'rgba(221,214,198,0.45)' : n <= b ? '#ff7a68' : n <= a ? '#ffa06a' : n <= VIATGE.desperta ? '#ffcf6e' : PAL.bone;
+  const [a, b] = (s.un ? UN : VIATGE).avisos;
+  const c = q <= 0 ? 'rgba(221,214,198,0.45)' : n <= b ? '#ff7a68' : n <= a ? '#ffa06a' : n <= (s.un ? UN : VIATGE).desperta ? '#ffcf6e' : PAL.bone;
   // Els últims segons batega: cada segon fa un cop i es calma
   const cop = n <= b && q > 0 && !ACC.calm ? (q % 1) ** 3 : 0;
   retol(ctx, temps(n), x, y, 22 * u * (1 + 0.24 * cop + 0.3 * E.quedaT), c, 'left');
@@ -464,7 +467,7 @@ export function pintaPas(E) {
   ctx.globalAlpha = e1;
   retol(ctx, T('Mapa {n} de {total}', { n: p.a + 1, total: PASSOS }), W / 2, H * 0.2, 16 * u, PAL.pale);
   retol(ctx, tr(NITS[id].name), W / 2, H * 0.2 + 34 * u, 44 * u * (0.86 + 0.14 * e1), L.clar);
-  retol(ctx, tr(NITS[id].inici), W / 2, H * 0.2 + 68 * u, 13.5 * u * ACC.text, PAL.pale, 'center', 'Rebot Text');
+  retol(ctx, saluda({ nit: id, un: false }), W / 2, H * 0.2 + 68 * u, 13.5 * u * ACC.text, PAL.pale, 'center', 'Rebot Text');
   if (VIATGE.avis[p.a]) retol(ctx, tr(VIATGE.avis[p.a]), W / 2, H * 0.2 + (68 + 21 * ACC.text) * u, 13.5 * u * ACC.text, L.color, 'center', 'Rebot Text');
 
   // El camí

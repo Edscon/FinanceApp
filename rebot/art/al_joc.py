@@ -94,6 +94,8 @@ LLOCS = {f'lloc_{n}': e for n, e in dict(altar=.95, altar_buit=.95, gran=1, gran
 FAR = dict(far_lent=.8, far_lent_viva=.8, far_con=1.05, far_ma=.62)
 # Els minicaps de L'Eixam (fig_gegant.py, fig_cucafera.py, fig_drac.py). El cap i el coll de la Cucafera van a part, perquè mossega lluny
 MINICAPS = {f'{b}{v}': e for b, e in dict(gegant=1, cucafera=1.2, drac=.98, talp=1).items() for v in ('', '_a', '_ferit', '_ferit_a')} | dict(cucafera_cap=1.2, cucafera_mos=1.2, cucafera_coll=1.2, talp_clavat=1, talp_ferit_clavat=1)
+# Els tranquils (fig_tranquils.py): un a cada mapa. «_a», quan se l'ha fet enfadar
+TRANQUILS = {f'{b}{v}': e for b, e in dict(boc=.95, tortuga=.95, salamandra=.95, mulassa=.9, escarabat=.92).items() for v in ('', '_a')}
 # El que surt al camp quan es llança una ulti (fig_ulti.py), i l'anell del botó
 ULTI = dict(diable=.84, diable_b=.84, corb=.8, corb_b=.8, corb_c=.8, u_toc=1.15, u_esbarzer1=.95, u_esbarzer2=.95, u_esbarzer3=.95,
             u_ma=1.15, u_gel1=1.1, u_gel2=1.1, u_petjada=1.15, u_medalla=.85, u_anell=.93)
@@ -118,7 +120,7 @@ GRUPS = [
     ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
     ('fin', 7, DELTRET),
     ('fin', 6, {**NIT, **PANTA, **FARGA, **VILA, **GEODA, **LLOCS}),
-    ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS, **DELSCAPS}),
+    ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS, **TRANQUILS, **DELSCAPS}),
     ('fin', 5.5, ULTI),
     ('fin', 5, peces('far_terra')),
     ('gran', 17, HEROIS),
@@ -144,15 +146,15 @@ FULLS = [
         terra_cera terra_fulles terra_palla terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros terra_toll terra_encenalls terra_claus
         nit_estelles nit_runes columna runa'''),
     ('ulti', 'diable* corb* u_*'),  # es baixa de fons: la primera ulti no surt fins al primer enemic fort
-    ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* campana* batall baula clot corda_cap* nit_* portal_cementiri roca_vetlla
+    ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* boc boc_a campana* batall baula clot corda_cap* nit_* portal_cementiri roca_vetlla
         terra_tardor terra_cercle'''),
-    ('panta', 'gripau* cucafera* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* petal_* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
-    ('farga', 'caliu* follet* espinos* drac* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_oli'),
+    ('panta', 'gripau* cucafera* tortuga* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* petal_* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
+    ('farga', 'caliu* follet* espinos* drac* salamandra* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_oli'),
     # Els personatges de la Vila Buida surten a L'Eixam i al calabós dels rebots que hi passa
-    ('vilabuida', '''napet* porquet* mandragora* titella* cavaller* troll* espantall* carbassa* vila_* portal_vila terra_confeti terra_llambordes terra_penons
+    ('vilabuida', '''napet* porquet* mandragora* mulassa* titella* cavaller* troll* espantall* carbassa* vila_* portal_vila terra_confeti terra_llambordes terra_penons
         terra_solcs'''),
     # I els de la Geoda, a L'Eixam i al calabós de la Baixada
-    ('geoda', '''menairo* espia* reflex* sembrador* diapaso* goja* mirall* talp* vidre_* geoda_* portal_geoda terra_esquerdills terra_llesca terra_vidres
+    ('geoda', '''menairo* espia* reflex* sembrador* diapaso* goja* mirall* talp* escarabat* vidre_* geoda_* portal_geoda terra_esquerdills terra_llesca terra_vidres
         terra_via terra_pic'''),
     ('far', 'apagallums* far_*'),
     # Els rebots: primer el que hi ha a tot arreu i després cada calabós
@@ -366,7 +368,7 @@ def main():
             ple = sum(fitxa[n][0] * fitxa[n][1] for n in noms) / (w * h)
             print(f'{nom}: {len(noms)} dibuixos, {w}×{h}, ple al {100 * ple:.0f} %, {os.path.getsize(os.path.join(ART, nom + ".webp")) / 1000:.0f} KB')
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'atacs', 'cares', 'bustos', 't_')):
+        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'atacs', 'cares', 'bustos', 't_', 'final_', 'mapa_')):
             os.remove(os.path.join(ART, x))
     pes = {x[:-5]: round(os.path.getsize(os.path.join(ART, x)) / 1000) for x in sorted(os.listdir(ART)) if x.endswith('.webp')}
     with open(TAULA, 'w', encoding='utf8') as f:

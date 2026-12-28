@@ -17,8 +17,9 @@ import { gains, rarDe } from './herois.js';
 import { potMillorar, potCombinar } from './equip.js';
 import * as EQUIP from './equip-panell.js';
 import * as HEROIS from './herois-panell.js';
+import { mapes } from './mapes-panell.js';
+import { algunPerCobrar } from './mapes.js';
 import { capsalera, monedes, prizeEl, aconseguits } from './monedes-panell.js';
-import { GRAUS } from './eixam-dades.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { SIZES } from './acces.js';
@@ -781,7 +782,7 @@ function upgradeCard(c, u) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, modes: PANELL.modes, graus: PANELL.graus, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, monedes };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, modes: PANELL.modes, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, monedes };
 
 // Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
 export function hubRefresh(flash = null) {
@@ -808,6 +809,7 @@ export function hubRefresh(flash = null) {
   };
   mark();
   c.node.classList.toggle('panell', !!c.tab);
+  c.node.classList.toggle('de-tria', c.tab === 'mapes');
   const again = !!c.list && c.kept === `${c.tab}/${c.sub}`;
   const keep = again ? c.list.scrollTop : 0;
   c.kept = `${c.tab}/${c.sub}`;
@@ -833,8 +835,8 @@ export function hubRefresh(flash = null) {
   }
   c.list = list;
   list.scrollTop = keep;
-  // En obrir una llista, el que hi ha triat s'ha de veure sencer. Als modes, el que s'ha de veure és el principal, que és a dalt
-  const on = !again && !list.querySelector('.mapa.principal') && list.querySelector('.carta.triat');
+  // En obrir una llista, el que hi ha triat s'ha de veure sencer.
+  const on = !again && list.querySelector('.carta.triat, .carta-mapa.triat');
   if (on) list.scrollTop = Math.max(0, on.offsetTop - (on.offsetParent === list ? 0 : list.offsetTop) + on.offsetHeight + 14 - list.clientHeight);
   if (flash) {
     const hit = [...list.children].find((n) => n.dataset.id === flash) || list.querySelector('.triat');
@@ -909,7 +911,6 @@ function home(c) {
       ['regal', 'Regal', 'regal', () => hubOpen('regal')],
     ]),
     side('dreta', [
-      ['rang', 'Rànquing', 'records', () => hubOpen('rang')],
       ['fites', 'Fites', 'fites', () => hubOpen('fites')],
       ['codex', 'Còdex', 'codex', () => hubOpen('codex')],
     ]),
@@ -950,7 +951,7 @@ function home(c) {
   // De què va el joc, en una frase: fins que s'han fet uns quants viatges
   if (save.stats.nits < 3) c.mid.append(el('p', 'pista', 'Tu camines, els artefactes ataquen sols'));
 
-  // Jugar és sempre l'Eixam, amb el grau que hi ha triat. Als costats, els altres modes i la dificultat
+  // «Juga» obre la tria de mapa; el primer cop de tots, s'hi entra de dret. Als costats, l'altre mode i el rànquing
   const play = el('div', 'juga');
   const wing = (cls, icon, label, fn) => {
     const b = el('button', `ala ${cls}`);
@@ -964,18 +965,13 @@ function home(c) {
     });
     return b;
   };
-  const go = button('Juga', () => c.start(), 'baixa', { fill: '#3a3236', marc: 'or' });
-  const grau = META.gradeOf(save);
-  const sota = el('small', null, GRAUS[grau].name);
-  sota.append(iconEl('torxa', 15), '1'); // el que costa entrar-hi
-  go.append(sota);
-  const modes = wing('modes', 'modes', 'Modes', () => hubOpen('modes'));
+  const nou = !save.stats.nits && !save.stats.runs;
+  const go = button('Juga', () => (nou ? c.start() : hubOpen('mapes')), 'baixa', { fill: '#3a3236', marc: 'or' });
+  if (algunPerCobrar(save)) go.append(el('i', 'avis viu'));
+  const modes = wing('modes', 'modes', 'Rebots', () => hubOpen('modes'));
   // Punt vermell si la Mina d'avui encara està per fer
   if (META.isOpen(save, DUNGEONS.findIndex((x) => x.mine)) && !COFRES.mineDone(save, c.o.day)) modes.classList.add('pendent');
-  const graus = wing(`graus n${grau}`, `grau${grau}`, 'Dificultat', () => hubOpen('graus'));
-  // I si s'ha obert un grau nou i encara no s'ha mirat
-  if ((save.rec.grau || 0) > (save.grauVist || 0)) graus.classList.add('pendent');
-  play.append(modes, go, graus);
+  play.append(modes, go, wing('rang', 'records', 'Rànquing', () => hubOpen('rang')));
   c.mid.append(play);
 }
 

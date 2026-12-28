@@ -12,6 +12,7 @@ import * as FX from './fx.js';
 import { INDRETS, CAIGUDES, aturat, enfuriat } from './eixam-indrets.js';
 import { cosa, damuntCap, esVeu, flama, lluir, retol } from './eixam-dibuix.js';
 import * as OR from './eixam-or.js';
+import { CALMA } from './eixam-dades.js';
 import * as PZ from './pinzell.js';
 
 const TAU = Math.PI * 2;
@@ -109,6 +110,29 @@ export function cercles(E) {
     ctx.strokeStyle = 'rgba(255,255,255,0.75)';
     ctx.lineWidth = 0.9;
     ctx.stroke();
+  }
+  calmes(E);
+}
+
+// Al voltant de cada tranquil, fins on l'heroi s'hi pot acostar sense atacar-lo: una ratlla fina, que s'encén quan hi entra
+function calmes(E) {
+  const { ctx } = E.v;
+  const { s, time } = E;
+  for (const e of s.foes) {
+    if (!e.calm || e.dead) continue;
+    const D = hyp(e.x - s.hero.x, e.y - s.hero.y);
+    const a = clamp((CALMA.veu + 20 - D) / 40, 0, 1);
+    if (a <= 0) continue;
+    const viu = D < CALMA.r;
+    ctx.save();
+    ctx.strokeStyle = withAlpha(viu ? '#ff9a7a' : '#d8e6c4', a * (viu ? 0.85 : 0.5));
+    ctx.lineWidth = viu ? 1.7 : 1.2;
+    ctx.setLineDash([7, 5]);
+    ctx.lineDashOffset = ACC.calm ? 0 : -time * 5;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, CALMA.r, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
   }
 }
 

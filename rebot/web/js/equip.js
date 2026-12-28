@@ -54,7 +54,7 @@ export const PECES = {
   dent: { lloc: 'amulet', name: 'Dent de drac', tret: 'La ulti fa un {x} % més de mal.', x: (n) => 6 * n },
   lluna: { lloc: 'amulet', name: 'Medalló de lluna', tret: 'Cada {x} enemics morts, cau una llàgrima de lluna.', x: cada(45, 0.3) },
   campaneta: { lloc: 'amulet', name: 'Campaneta de plata', tret: 'Quan llances la ulti, res no et toca durant {x} segons.', x: (n) => 1 + 0.5 * n },
-  corall: { lloc: 'amulet', name: 'Branca de corall', tret: 'Un cop per viatge, t’aixeques amb un {x} % de la vida.', x: (n) => 20 + 5 * n },
+  corall: { lloc: 'amulet', name: 'Branca de corall', tret: 'Un cop per partida, t’aixeques amb un {x} % de la vida.', x: (n) => 20 + 5 * n },
 };
 export const PECA_IDS = Object.keys(PECES);
 export const MODELS = Object.fromEntries(LLOC_IDS.map((l) => [l, PECA_IDS.filter((id) => PECES[id].lloc === l)]));

@@ -1000,7 +1000,7 @@ export function receptari({ save, onMarca, onClose, obre = null, mostra = null }
     sub.textContent = tr({
       fusions: 'Tria un artefacte per veure què en surt en fondre’l amb cada un dels altres.',
       reaccions: 'El primer cop marca l’enemic. Si després el toca un atac d’una altra mena, tots dos reaccionen.',
-      troballes: 'Surten dels cofres del camp i es queden tot el viatge. Si en trobes una de repetida, suma.',
+      troballes: 'Surten dels cofres del camp i es queden tota la partida. Si en trobes una de repetida, suma.',
       ultis: 'El primer enemic fort de cada mapa en deixa una per triar.',
     }[apartat]);
     const on = list.scrollTop;

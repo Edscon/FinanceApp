@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.076",
+ "versio": "0.077",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -3290,31 +3290,56 @@
   {
    "nom": "Tria de mapa",
    "versio": "0.077",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "«Juga» obre els mapes, i jugues al que vulguis.",
    "fet": [
-    "«Juga» obre la tria de mapa, amb els cinc mapes pintats i les quatre dificultats de cada un.",
-    "A cada mapa, al principi només s’hi pot jugar en Normal; cada dificultat s’obre quan passes l’anterior.",
-    "La informació de cada mapa: el temps, com es guanya, quins enemics hi surten i quins objectes hi pots trobar.",
-    "El cofre de cada mapa, que ensenya el premi de cada dificultat.",
-    "Cinc monstres tranquils dibuixats, un per mapa: el boc, la tortuga, la salamandra, la mulassa i l’escarabat."
+    "«Juga» obre la tria de mapa, col·locada com a la teva captura: una targeta pintada per mapa, amb les quatre dificultats i el botó d’entrar. Jugues al mapa que vols.",
+    "Al principi tot té cadenat menys la dificultat normal. Cada dificultat s’obre quan passes l’anterior, i cada mapa va per separat.",
+    "Una partida és un sol mapa: el cap final arriba als 9 minuts i, si el vences, has guanyat.",
+    "Més dificultat no vol dir més enemics: peguen més fort, aguanten més i els forts surten abans.",
+    "El cofre de cada mapa ensenya el premi de cada dificultat, amb un botó per cobrar-lo.",
+    "La informació de cada mapa: com es guanya, quins enemics hi surten i la llista d’objectes que hi pots trobar.",
+    "A cada mapa hi ronda un monstre tranquil, que no fa res si no el toques i deixa un bon premi: el boc, la tortuga, la salamandra, la mulassa i l’escarabat.",
+    "El viatge al far, amb el cap final més difícil, queda a part, al final de la llista. S’obre quan has vençut tres caps.",
+    "Proves passades: 446 proves de regles, 427 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Ajustar com de difícil és cada mapa a cada dificultat.",
-    "Els textos en castellà i en anglès.",
-    "Proves completes i lliurament."
+   "captures": [
+    {
+     "fitxer": "shots/538-tria-de-mapa.jpg",
+     "peu": "La tria de mapa, amb les dificultats obertes i les que encara tenen cadenat."
+    },
+    {
+     "fitxer": "shots/539-cofre-del-mapa.jpg",
+     "peu": "El cofre d’un mapa: un premi per a cada dificultat."
+    },
+    {
+     "fitxer": "shots/540-informacio-del-mapa.jpg",
+     "peu": "La informació d’un mapa, amb els seus enemics."
+    },
+    {
+     "fitxer": "shots/541-monstre-tranquil.jpg",
+     "peu": "El Boc de les tombes, un monstre tranquil."
+    },
+    {
+     "fitxer": "shots/542-mapa-vencut.jpg",
+     "peu": "En guanyar, s’obre la dificultat següent."
+    }
    ]
   },
   {
    "nom": "Dificultat sense fi",
    "versio": "0.078",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Passat l’Abisme, el mapa continua pujant, nivell a nivell, fins al 440.",
-   "inclou": [
-    "A cada mapa, en lloc de quedar-se a l’Abisme: Abisme 1, 2, 3… fins al 440.",
-    "La dificultat creix de pressa, i els premis també.",
-    "Cada cinc nivells, un premi gros.",
-    "Una llista amb el premi de cada nivell, per veure què ve després."
+   "fet": [
+    "Quan passes un mapa a l’Abisme, el mateix botó comença a baixar nivells: Abisme 1, 2, 3… fins al 440.",
+    "Cada nivell és més dur que l’anterior i dona més bon premi; cada cinc, un premi gros.",
+    "La llista amb el premi de cada nivell, com a la teva captura.",
+    "Si guanyes amb molta vida, baixes dos o tres nivells de cop."
+   ],
+   "falta": [
+    "Ajustar com de difícil és cada nivell.",
+    "Proves completes i lliurament."
    ]
   },
   {

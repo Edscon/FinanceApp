@@ -1,6 +1,6 @@
 // comu.cjs — el que comparteixen uns quants recorreguts. No és cap guió: no s'executa sol.
 
-// Els rebots no surten a l'inici: s'hi entra des de «Modes». Obre el plafó i, si cal, tria el mapa i la dificultat (0–3)
+// Els rebots no surten a l'inici: s'hi entra des del botó del costat de «Juga». Obre el plafó i, si cal, tria el mapa i la dificultat (0–3)
 const modes = async (page, id = null, nivell = null) => {
   if (!(await page.locator('.rotlle.mapes').count())) await page.click('.ala.modes');
   await page.waitForSelector('.rotlle.mapes', { timeout: 5000 });
@@ -18,6 +18,22 @@ const modes = async (page, id = null, nivell = null) => {
 const rebots = async (page, id, nivell) => {
   await modes(page, id, nivell);
   await page.click('.carta.mapa.triat .entra');
+};
+
+// «Juga»: la primera partida de totes comença tot seguit; després s'obre la tria de mapa, i s'entra al que es digui (o al que hi ha triat) amb la
+// dificultat que es digui (0–3)
+const juga = async (page, id = null, grau = null) => {
+  await page.click('.boto.baixa');
+  await page.waitForFunction(() => window.rebot.g.mode === 'eixam' || document.querySelector('.finestra.tria, .espera'), null, { timeout: 8000 });
+  if (!(await page.locator('.finestra.tria').count())) return;
+  await page.waitForTimeout(350);
+  const carta = page.locator(`.carta-mapa${id ? `[data-id=${id}]` : '.triat'}`);
+  await carta.scrollIntoViewIfNeeded();
+  if (grau != null) {
+    await carta.locator(`.grau-mapa[data-grau="${grau}"]`).click();
+    await page.waitForTimeout(300);
+  }
+  await carta.locator('.entra-mapa').click();
 };
 
 // Del final d'una partida a l'inici: el botó i, si s'hi ha guanyat res, la pantalla «Objectes aconseguits», que es confirma. Retorna què hi sortia
@@ -47,4 +63,4 @@ const surtAnalisi = async (page) => {
   await page.waitForTimeout(250);
 };
 
-module.exports = { modes, rebots, aInici, confirma, analisi, surtAnalisi };
+module.exports = { modes, rebots, juga, aInici, confirma, analisi, surtAnalisi };

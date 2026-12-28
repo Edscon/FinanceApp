@@ -5,7 +5,7 @@
 // donen força; les altres fan passar coses: en ferir, en matar, en caminar o quan toquen l'heroi. Les set rares ataquen, cada una
 // amb una mena, i per tant també fan reaccions.
 // Els cofres que deixen els enemics forts, els fanals i la cadena no es paguen i pugen els artefactes que es porten.
-import { FOES } from './eixam-dades.js';
+import { FOES, UN, GRAUS } from './eixam-dades.js';
 import { SOLAR, vora, amaga, hash } from './eixam-camp.js';
 
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -96,7 +96,7 @@ export const raresaDe = (id) => RARESES[TROBALLES[id].rar];
 export function preu(s, mes = 0) {
   const n = s.tro.nMapa + mes;
   const [a, b, c] = COFRE.preu;
-  return Math.max(1, Math.round((a + b * n + c * n * n) * COFRE.mapa[s.mapa] * (1 - s.rebaixa)));
+  return Math.max(1, Math.round((a + b * n + c * n * n) * (s.un ? UN.or : COFRE.mapa[s.mapa]) * (1 - s.rebaixa)));
 }
 // Tot l'or que no ve dels enemics, i tot el que es pot comprar, es compta en cofres: així val el mateix al principi que al final de la nit
 export const grapat = (s, k) => Math.max(1, Math.round(preu(s) * k));
@@ -118,7 +118,7 @@ export function suma(s, st) {
 
 // Els pesos de les quatre rareses, amb la sort que es porta i els cofres que fa que no surt res de bo
 export function pesos(s) {
-  const luck = s.st.sort + 0.12 * s.sort;
+  const luck = s.st.sort + 0.12 * s.sort + GRAUS[s.grau].sort; // a més dificultat, millors troballes
   const k = 1 + COFRE.seca * s.tro.seca;
   const a = Math.min(1, s.t / COFRE.ple); // els primers cofres del viatge gairebé tot ho donen comú
   return RARESES.map((r, i) => r.pes * (1 + r.sort * luck) * (i > 1 ? k : 1) * (COFRE.creix[i] + (1 - COFRE.creix[i]) * a));

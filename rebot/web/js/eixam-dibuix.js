@@ -11,7 +11,7 @@ import { ACC } from './acces.js';
 import { Q } from './qualitat.js';
 import * as FX from './fx.js';
 import { HEROES } from './data.js';
-import { FOES, FANALS, PREMIS, FETS, TRETS, MERCAT, MENES, REACCIONS, NITS, VIATGE, FAR } from './eixam-dades.js';
+import { FOES, FANALS, PREMIS, FETS, TRETS, MERCAT, MENES, REACCIONS, NITS, VIATGE, FAR, dura, deMapa, dia } from './eixam-dades.js';
 import { R, volta, tretApunt, radiFum, anunci } from './eixam.js';
 import { COSES, LLOCS, barri, solarDe, amaga, hash } from './eixam-camp.js';
 import * as PZ from './pinzell.js';
@@ -1030,11 +1030,12 @@ function enemic(E, e, damunt = 1) {
   // A un enemic fort, amb mitja vida se li veu tot el que ha rebut (art/maquetes/fig_ferits.py)
   const ferit = esFerit(e);
   const amagat = VLD.amagat(e); // l'Espantall, entre els altres: res no ha de dir quin és
-  const base = e.shut > 0 ? `${d.sprite}2_tancada` : segon ? `${d.sprite}2` : d.nu && !e.shell ? d.nu : ferit ? d.ferit || postura(d.sprite, '_ferit') : d.sprite;
+  // Els tranquils tenen dues postures: com estaven, i dreçats, d'ençà que se'ls ha tocat
+  const base = d.tranquil ? (e.calm ? d.sprite : postura(d.sprite, '_a')) : e.shut > 0 ? `${d.sprite}2_tancada` : segon ? `${d.sprite}2` : d.nu && !e.shell ? d.nu : ferit ? d.ferit || postura(d.sprite, '_ferit') : d.sprite;
   // La garsa té dues postures: volant i posada a terra
   const garsa = d.ai === 'garsa';
   const posada = garsa && e.st === 'posa';
-  const nom = CPD.nomDe(E, e, d, base) || VLD.nomDe(E, e, d, base) || GDD.nomDe(E, e, d, base) || (garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base);
+  const nom = CPD.nomDe(E, e, d, base) || VLD.nomDe(E, e, d, base) || GDD.nomDe(E, e, d, base) || (garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !d.tranquil && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base);
   // Els que surten de terra (una emboscada, el toc de difunts) pugen a poc a poc
   const neix = Math.min(1, (E.s.t - e.born) * 4) * (e.neix > 0 ? clamp(1 - e.neix / 0.7, 0.1, 1) : 1);
   let sx = 1;
@@ -1121,7 +1122,7 @@ function enemic(E, e, damunt = 1) {
     ctx.restore();
   }
   if (e.st === 'corre' && d.ai === 'pica') PZ.estela(ctx, e.x, y - 9, e.an, 20, 2.2, '#ff7a6a', 0.7, e.id, { llum: true, tinta: 0.3, clar: '#ffe2d6' });
-  const vora = amagat ? null : e.boss ? VORA_CAP : d.elit ? PAL.gold : null; // els forts i els caps finals van ribetejats: es distingeixen sempre, passi el que passi al voltant
+  const vora = amagat || e.calm ? null : e.boss ? VORA_CAP : d.elit ? PAL.gold : null; // els forts i els caps finals van ribetejats: es distingeixen sempre, passi el que passi al voltant
   const cinta = damunt < 1 ? null : vora; // a la segona passada, sense: la vora es transparentaria per sota del dibuix i el deixaria esblanqueït
   if (e.flash > 0) {
     drawSprite(ctx, nom, e.x, y, { res: E.res, scale: esc, flip: e.face < 0, sx: sx * (e.boss ? 1.02 : 1.06), sy: sy * (e.boss ? 0.985 : 0.96), lean, tint: '#ffffff', tintA: (e.flash / 0.12) * (e.boss ? 0.3 : d.elit ? 0.4 : 0.7), outline: cinta, alpha: damunt });
@@ -2120,7 +2121,7 @@ function escena(E) {
   ctx.beginPath();
   const L = [];
   for (const e of s.foes) {
-    if (e.dead || e.sota || GDD.amagat(e) || CPD.amagat(e) || !dins(e)) continue;
+    if (e.dead || (e.sota && !e.calm) || GDD.amagat(e) || CPD.amagat(e) || !dins(e)) continue;
     polsim(ctx, e.x, e.y, e.r * (FOES[e.type].fly ? 0.85 : 1.12) * (1 - 0.3 * (e.air || e.bot || 0)));
     L.push([e.y, 0, e]);
   }
@@ -2279,7 +2280,7 @@ function escena(E) {
   IND.sobre(E, dins);
   // La vida del que porta premi, i qui està atordit
   for (const e of s.foes) {
-    if (e.dead || e.sota || GDD.amagat(e) || CPD.amagat(e) || !dins(e)) continue;
+    if (e.dead || e.sota || e.calm || GDD.amagat(e) || CPD.amagat(e) || !dins(e)) continue;
     const d = FOES[e.type];
     if (d.elit) {
       // Damunt del cap, per sobre de tothom: la marca dels forts i la vida que li queda
@@ -2353,7 +2354,7 @@ function vida(E) {
   const alt = 2.9 * LLETRA;
   const x = h.x - w / 2 + (E.malT > 0 && !ACC.calm ? Math.sin(E.malT * 60) * 1.6 * E.malT : 0);
   const y = h.y - sprite(postura(HEROES[h.type].sprite, ''), E.res).oy * HEROI * UD.gegant(E) - 7 * LLETRA;
-  const poca = h.hp <= 1 + VIATGE.cop[s.mapa]; // amb un altre cop, cau
+  const poca = h.hp <= 1 + deMapa(s, VIATGE.cop); // amb un altre cop, cau
   ctx.fillStyle = INK;
   ctx.fillRect(x - 0.9, y - 0.9, w + 1.8, alt + 1.8);
   ctx.fillStyle = '#3a2224';
@@ -2391,10 +2392,10 @@ function flameta(E, x, y, on) {
 function quiVe(E, x, y) {
   const { ctx, u } = E.v;
   const { s } = E;
-  const prox = VIATGE.forts.dia[s.mapa].find(([t]) => t > s.tm);
+  const prox = dia(s).find(([t]) => t > s.tm);
   const N = NITS[s.nit];
   const d = FOES[prox ? N.elits[prox.includes(1, 1) ? 1 : 0] : N.cap];
-  const falta = Math.ceil((prox ? prox[0] : VIATGE.dura) - s.tm);
+  const falta = Math.ceil((prox ? prox[0] : dura(s)) - s.tm);
   const cop = falta <= 5 && !ACC.calm ? 0.08 * (1 - ((s.tm % 1) + 1) % 1) : 0;
   const r = ROMBE * u * (1 + cop);
   const rombe = (m) => {
@@ -2425,7 +2426,7 @@ function quiVe(E, x, y) {
   ctx.lineWidth = 2.2 * u;
   ctx.strokeStyle = prox ? '#b8352e' : '#ff5a44';
   ctx.stroke();
-  retol(ctx, String(falta), x, y + r + 9 * u, 13 * u, falta <= 10 ? '#ff9c86' : PAL.pale, 'center', 'Rebot Text');
+  if (falta > 0) retol(ctx, String(falta), x, y + r + 9 * u, 13 * u, falta <= 10 ? '#ff9c86' : PAL.pale, 'center', 'Rebot Text');
   return y + r + 14 * u;
 }
 
@@ -2531,7 +2532,7 @@ function marcador(E) {
     ctx.fillRect(Math.round(x + bw / 2 - 0.7 * u), y - 2.5 * u, Math.round(1.5 * u), 12 * u);
     y2 = y1 + 19 * u;
   } else if (s.portal) y2 = VI.farmeja(E, y1);
-  else if (!b) y2 = quiVe(E, W / 2, y1 + 9 * u);
+  else if (!b && s.phase !== 'alba') y2 = quiVe(E, W / 2, y1 + 9 * u);
   // El que passa ara mateix: la icona i el temps que li queda
   const fa = s.fets.ara;
   if (fa && !b) {
@@ -2933,7 +2934,7 @@ export function pinta(E) {
   VI.placa(E);
   if (s.far) FD.alba(E);
   // Vermell a les vores quan et toquen o quan et queda poca vida
-  const low = s.hero.hp > 0 && s.hero.hp <= 1 + VIATGE.cop[s.mapa] && s.phase === 'joc' ? 0.16 + 0.07 * Math.sin(E.time * 4.2) : 0;
+  const low = s.hero.hp > 0 && s.hero.hp <= 1 + deMapa(s, VIATGE.cop) && s.phase === 'joc' ? 0.16 + 0.07 * Math.sin(E.time * 4.2) : 0;
   const a = Math.max(low, Math.min(0.34, E.malT * 0.8)); // només a les vores: el camp s'ha de continuar veient
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (a > 0.01) {

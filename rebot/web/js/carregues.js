@@ -5,9 +5,10 @@ import { TAULA, FULLS } from './taula-art.js';
 import { HEROES, ENEMIES } from './data.js';
 import { companys } from './herois.js';
 import { SOLES } from './taula-icones.js';
-import { NITS, FOES, MAPES, PRIMER, TRETS } from './eixam-dades.js';
+import { NITS, FOES, MAPES, TRANQUILS, TRETS } from './eixam-dades.js';
 import { LLOCS } from './eixam-camp.js';
 import { DUNGEONS } from './run.js';
+import { triat } from './mapes.js';
 import { THEMES, imatgesDe } from './scene.js';
 
 const NOMS = Object.keys(TAULA);
@@ -31,7 +32,7 @@ const heroi = (id) => totDe(HEROES[id].sprite);
 // Els dibuixos propis d'un mapa: els enemics, les coses del camp i el portal
 export function delMapa(mapa) {
   const N = NITS[mapa];
-  const F = new Set([N.primers, N.esbart, ...(N.elits || []), N.cap, ...N.etapes.flatMap((e) => Object.keys(e.mix))].filter((f) => FOES[f]));
+  const F = new Set([N.primers, N.esbart, ...(N.elits || []), TRANQUILS[mapa], N.cap, ...N.etapes.flatMap((e) => Object.keys(e.mix))].filter((f) => FOES[f]));
   for (const f of [...F]) if (FOES[f].parts) F.add(FOES[f].parts[0]);
   const L = new Set();
   for (const f of F) for (const base of [FOES[f].sprite, FOES[f].fora, FOES[f].nu]) if (base) for (const n of totDe(base)) L.add(n);
@@ -72,7 +73,7 @@ export function perRebots(i, hero) {
 // El que cal per començar, amb el mode i l'heroi que hi ha triats
 // (les icones de les peces, només si se'n porta alguna)
 export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm
-  ? [...perEixam(PRIMER, save.hero), ...(Object.keys(save.equip.posat).length ? ['icones_equip'] : [])]
+  ? [...perEixam(triat(save).nit, save.hero), ...(Object.keys(save.equip.posat).length ? ['icones_equip'] : [])]
   : perRebots(save.dungeon, save.hero));
 // I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins
 // passat mig minut) i els mapes que vénen després.
@@ -83,5 +84,5 @@ export const deFonsAra = (save) => [
   'icones_equip',
   'bustos',
   ...SOLES,
-  ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...MAPES.filter((m) => m !== PRIMER).flatMap((m) => perEixam(m, save.hero))] : []),
+  ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...MAPES.filter((m) => m !== triat(save).nit).flatMap((m) => perEixam(m, save.hero))] : []),
 ];

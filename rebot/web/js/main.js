@@ -12,6 +12,7 @@ import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
 import * as META from './meta.js';
+import * as MAPA from './mapes.js';
 import * as RANG from './rang.js';
 import * as CODEX from './codex.js';
 import * as COFRES from './cofres.js';
@@ -124,7 +125,7 @@ const today = () => +q.get('dia') || COFRES.dayOf();
 // premi: el que s'acaba de guanyar, per ensenyar-ho en arribar-hi (vegeu `aconseguits`)
 function openCamp(premi = null) {
   g.mode = 'camp';
-  META.setMode(save, true); // «Juga» és sempre l'Eixam; als rebots s'hi entra des de «Modes»
+  META.setMode(save, true); // «Juga» és sempre l'Eixam; als rebots s'hi entra des de «Rebots»
   g.leaving = false;
   run = null;
   g.run = null;
@@ -162,7 +163,7 @@ function openCamp(premi = null) {
       g.home.chest = COFRES.chests(save) > 0;
       if (kind === 'hero') campRoom();
       if (kind === 'hero' || kind === 'nivell') g.home.flash = 1;
-      // Si ha canviat l'heroi, en calen uns altres. I a «Modes», els del mapa de rebots que hi ha triat, per si s'hi entra
+      // Si ha canviat l'heroi, en calen uns altres. I a «Rebots», els del mapa de rebots que hi ha triat, per si s'hi entra
       deFons(kind === 'rebots' ? perRebots(META.rebots(save).i, save.hero) : deFonsAra(save));
     },
   });
@@ -270,14 +271,15 @@ function openPause() {
 const apunt = { de: '', t: 0 };
 function aPuntPerJugar(ara = false, dt = 0) {
   if (!RUN.DUNGEONS[save.dungeon].swarm) return true;
-  const de = `${save.hero}|${v.cv.width}`;
+  const { nit } = MAPA.triat(save);
+  const de = `${save.hero}|${nit}|${v.cv.width}`;
   if (apunt.de !== de) {
     apunt.t -= dt;
     if (!ara && apunt.t > 0) return false;
     apunt.t = 0.5;
     if (part(perJugar(save)).k < 1) return false;
     apunt.de = de;
-    EIXAM.prepara(v, RUTA[0], save.hero);
+    EIXAM.prepara(v, nit, save.hero);
   }
   return preparat();
 }
@@ -329,13 +331,16 @@ function startSwarm(test = false, nit = null) {
   }
   preparaFinal();
   paused = false;
+  // El mapa i la dificultat que s'han triat (vegeu mapes.js). En una prova, el viatge sencer, si no es diu «un=si»
+  const que = test ? { nit: q.get('nit') || undefined, un: q.get('un') === 'si', grau: q.get('grau') ? +q.get('grau') : q.get('nit') ? 0 : META.gradeOf(save) } : MAPA.triat(save);
   EIXAM.inicia({
     v,
     save,
     seed: test && q.get('seed') ? +q.get('seed') : undefined,
     prova: test ? q : null,
-    quina: test && q.get('nit') ? q.get('nit') : undefined, // un viatge de debò comença sempre al primer mapa
-    grau: test && q.get('grau') ? +q.get('grau') : test && q.get('nit') ? 0 : META.gradeOf(save),
+    quina: que.nit,
+    un: que.un,
+    grau: que.grau,
     nit,
     guarda: test ? null : (text) => (text ? SAVE.storeNit(text) : SAVE.clearNit()),
     store: () => {
@@ -2321,7 +2326,7 @@ function tick(dt) {
           UI.espera(null);
           // I que estiguin posats a mida: si s'ha esperat una mica a l'inici, ja ho estan
           if (aPuntPerJugar(true) || g.exiting.t > 2) partida();
-        } else if (g.exiting.t > 0.6) UI.espera(part(cal), RUN.DUNGEONS[save.dungeon].swarm ? NITS[RUTA[0]].name : RUN.DUNGEONS[save.dungeon].name);
+        } else if (g.exiting.t > 0.6) UI.espera(part(cal), RUN.DUNGEONS[save.dungeon].swarm ? NITS[MAPA.triat(save).nit].name : RUN.DUNGEONS[save.dungeon].name);
       }
       else enter(g.exiting.kind);
     }
@@ -2455,6 +2460,10 @@ async function boot() {
     const n = Math.min(RUTA.length, +x || 0);
     if (n && META.gradeOpen(save, grau)) META.bankSwarm(save, { grau, won: n === RUTA.length, vencuts: RUTA.slice(0, n), passats: Math.min(RUTA.length - 1, n), t: 400 * n, punts: 7800 * n, kills: 900 * n, lit: 4 * n, elits: 0, net: 9 });
   });
+  // ?mapes=cementiri:2,panta:1: mapes sols que ja s'han vençut, i fins a quina dificultat (1, la normal). ?cobrats=cementiri:1, els premis del cofre que ja s'han cobrat
+  const parells = (k) => (q.get(k) || '').split(',').filter(Boolean).map((x) => x.split(':'));
+  for (const [id, n] of parells('mapes')) for (let grau = 0; grau < +n; grau++) META.bankSwarm(save, { un: true, nit: id, grau, won: true, vencuts: [id], t: 578 + 21 * grau, kills: 700, lit: 8, elits: 6, net: 9 });
+  for (const [id, n] of parells('cobrats')) save.mapa.cobrat[id] = 2 ** +n - 1;
   // ?marques=21000,9000: els punts d'altres viatges, amb el grau que hi ha triat
   if (q.get('marques')) q.get('marques').split(',').forEach((p, i) => RANG.apunta(save, { p: +p, g: META.gradeOf(save), m: Math.min(RUTA.length, Math.floor(+p / 9000)), t: Math.round(300 + +p / 25), k: Math.round(+p / 9), l: 4 + Math.round(+p / 700), h: Object.keys(HEROES)[i % 8] }));
   // ?receptes=6 (o tots): fusions que ja s'han descobert

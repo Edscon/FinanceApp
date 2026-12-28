@@ -15,7 +15,7 @@ export const nou = (save, s) => {
 // Mira si s'acaba de passar algú. Torna l'avís que toca, o null; si n'hi ha uns quants de cop, val el de més amunt
 export function passat(E) {
   const { s, rang: R } = E;
-  if (s.punts <= R.fins) return null;
+  if (s.un || s.punts <= R.fins) return null; // els mapes sols no puntuen
   const nous = RANG.passats(R.fins, s.punts);
   const record = R.record;
   R.fins = s.punts;
