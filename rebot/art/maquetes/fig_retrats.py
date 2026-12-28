@@ -173,21 +173,31 @@ def cremallot():
     return g
 
 
-def pescallunes():
-    """L'embarcador on pesca. Al cel no hi ha lluna: la porta ell a l'esquena. A l'aigua, sí que encara s'hi veu."""
-    g = escena('panta', 15); cel(g, '#40558a', '#10142c', '#6f84b8', s=11, terra_=44); silueta(g, [(-120, 20), (-120, 60), (-92, 68), (-70, 57), (-44, 64), (-10, 55), (26, 62), (58, 56), (88, 70), (120, 60), (120, 20)], -190, '#1a2140', w=0.5)
-    L = A(-19, 0, -118); pal = lambda m, s, e: g.posa(g.nom('b_'), rugos(m, 0.35, 5, s), '#5f4936', w=0.95, res=0.6, pell=taques('#5f4936', '#3b2b20', 6, 0.18, s, 0.15, e))
-    def aigua(V, N):
-        c = hexa('#1c2c52') + (hexa('#3c5486') - hexa('#1c2c52')) * st(-10, -180, V[:, 2])[:, None]; o = 0.5 + 0.5 * np.sin(V[:, 2] * 0.42 + 2.2 * soroll3(V * (0.05, 0, 0.02), 4)); w = 13 + 9 * st(-170, -10, V[:, 2]); k = st(1.0, 0.35, np.abs(V[:, 0] - L[0] + 3 * soroll3(V * (0.1, 0, 0.2), 6)) / w) * st(0.35, 0.75, o); c = c + (hexa('#fbf3d4') - c) * (0.92 * k)[:, None]; return c + (hexa('#7f98cc') - c) * (0.5 * st(0.90, 1.0, o) * st(0.1, 0.4, soroll3(V * (0.04, 0, 0.12), 9)))[:, None]
-    g.posa('ai', caixa((0, 16, -124), (140, 2, 84), 0.5, rot((1, 0, 0), 14.5)), '#24365e', w=0, pla=1, emet=0.4, ombra=0, res=1.3, pell=aigua); g.glow(A(-19, 12, -90), 34, '#dfe6ff', 0.22)
-    # l'embarcador i els pals
-    posts(g, -50, 70); a, b = '#5f4936', '#3b2b20'; fu = lambda m, s, e: g.posa(g.nom('b_'), cares(rugos(m, 0.25, 5, s), 6, 0.6, s), a, w=0.95, res=0.65, pell=taques(a, b, 6, 0.18, s, 0.15, e))
-    for x, z, h in ((-45, -30, 48), (44, -34, 60)): pal(torn([(0, -8), (5.6, -8), (5.2, h - 1), (4.4, h), (0, h + 0.4)], (x, 0, z)), int(h), (1, 3.4, 1)); [corda(g, g.nom('co'), [A(x + 5.9 * np.sin(t), h - 12 + 1.5 * k + 0.4 * t, z + 5.9 * np.cos(t)) for t in np.linspace(0, 6.283, 22)], 1.05, '#b09a6a', volta=3.2, w=0.5) for k in range(3)]
-    corda(g, 'cg', corba([(-41, 36, -28), (-20, 24, -30), (8, 20, -31), (30, 30, -32), (40, 48, -32)], pas=10), 1.05, '#b09a6a', volta=3.2, w=0.5)
-    # el fanal penjat, les canyes i els joncs
-    pal(con((47, -6, -42), (46, 104, -40), 2.7, 2.2), 7, (1, 3.4, 1)); pal(con((48, 93, -39), (22, 101, -31), 1.8, 1.4), 8, (3, 1, 1)); pal(con((46.5, 78, -39), (36, 95.5, -35), 1.2, 1.1), 9, (1, 3, 1)); cadena(g, 'ca', [(25, 98.4, -30), (25, 88, -30)], FE, 1.5, w=0.5); fig_portes.llanterna(g, 'll', A(25, 76, -30), np.eye(3), 1.9, '#4a4852', CALID, 1.0, w=0.7); g.fanal(A(25, 78, -10), '#ffb45a', 0.7, 32); g.glow(A(25, 78, -26), 20, '#ffb45a', 0.42); R = g.rg
-    for i in range(15): x = -72 + 2.7 * i + R.uniform(-1, 1); h = R.uniform(58, 104) * (1 - 0.022 * i); i_ = R.uniform(-7, 9); z = -44 + R.uniform(-8, 4); P = corba([(x, 4, z), (x + i_ * 0.3, h * 0.5, z), (x + i_, h, z + 2)], pas=8); g.posa(g.nom('jo'), tubm(P, np.linspace(1.05, 0.4, len(P)), 7), ('#5f7a4a', '#4a6340', '#76905a')[i % 3], w=0.6); (g.posa(g.nom('jp'), con(P[-1] - A(0, 12, 0), P[-1] - A(0, 1, 0), 1.9, 1.7), '#6b4327', w=0.7, res=0.4) if i % 3 == 1 else None)
-    return g
+def vibria():
+    """El cau: la boca de la cova dona a la vall, i allà baix encara crema un castell. A dins, tot el que ha anat guardant."""
+    import importlib; g = escena('fons', 63); R = g.rg; DR = importlib.import_module('fig_heroi_dalla'); IC = importlib.import_module('fig_icones'); cel(g, '#a8442a', '#1a1024', '#d8683a', s=41, estrelles=22, terra_=30); g.glow(A(6, 44, -196), 70, '#ff8a3a', 0.5)
+    for z, sd, col, y0, am in ((-186, 3, '#4a2434', 58, 13), (-172, 8, '#341a2a', 40, 9)): silueta(g, [(-120, -20), (120, -20)] + [(x, y0 + am * np.abs(np.sin(x * 0.06 + sd)) + 4 * np.sin(x * 0.19 + sd * 2) + 0.14 * abs(x)) for x in np.linspace(120, -120, 45)], z, col)
+    # el castell, a contrallum, amb el foc que surt de la torre
+    x, y, z = 8, 46, -178; K = '#1c1020'; T_ = lambda a, b, h: [(a, y - 16), (b, y - 16), (b, y + h), (b - 1.4, y + h), (b - 1.4, y + h - 3), ((a + b) / 2 + 1, y + h - 3), ((a + b) / 2 + 1, y + h), ((a + b) / 2 - 1, y + h), ((a + b) / 2 - 1, y + h - 3), (a + 1.4, y + h - 3), (a + 1.4, y + h), (a, y + h)]
+    for a, b, h in ((x - 20, x - 11, 18), (x - 12, x + 12, 9), (x - 4, x + 5, 30), (x + 11, x + 19, 15)): silueta(g, T_(a, b, h), z, K, w=0.5)
+    flama3(g, 'cf1', A(x + 1, y + 26, z + 6), 20, CALID, 1.0, 0.25); flama3(g, 'cf2', A(x - 15, y + 14, z + 6), 12, CALID, 1.0, 0.2); g.glow(A(x, y + 34, z + 8), 26, '#ff8a2a', 0.6); [finestreta(g, x + dx, y + dy, z + 5, 1.2, 2.0, '#ffb04a', 0.4) for dx, dy in ((0.5, 12), (-15.5, 2), (15, 2), (-6, 0), (6, 0))]
+    for i in range(3): P = corba([A(x + 1 + 6 * i, y + 40, z), A(x + 12 + 9 * i, y + 58, z), A(x + 8 + 14 * i, y + 78, z), A(x + 26 + 14 * i, y + 100, z)], pas=8); g.posa(g.nom('fu_'), tubm(P, np.linspace(2.5, 9 - i, len(P)), 12), '#3a1c2c', w=0, pla=1, ombra=0, res=0.9)
+    # la boca de la cova: roca a banda i banda i un sostre de punxes
+    a, b = '#4a3f52', '#201a2a'; ro = lambda c, r, sd: g.posa(g.nom('ro_'), cares(rugos(ovoide(c, r), 1.6, 9, sd), 11, 1.1, sd, bloc=True), a, w=1.0, res=1.0, pell=taques(a, b, 11, 0.22, sd, 0.18)); k = 0
+    for q in (-1, 1):
+        for yy, xx, r in ((6, 88, 30), (38, 84, 27), (70, 80, 25), (100, 74, 26), (128, 58, 28)): ro(A(q * xx + 4 * np.sin(k), yy, -78 + 6 * np.cos(k)), (r, 23, 26), k + 3); k += 1
+    ro(A(-20, 146, -80), (40, 22, 26), 31); ro(A(24, 147, -78), (40, 21, 26), 32)
+    for i, (xx, L, r) in enumerate(((-52, 26, 8), (-34, 34, 8.5), (-14, 20, 7), (6, 30, 8), (26, 21, 7), (44, 38, 9), (60, 24, 8))): g.posa(g.nom('es_'), cares(rugos(con((xx, 134, -70), (xx + 2 * np.sin(i), 134 - L, -66), r, 0.5), 0.7, 6, i), 8, 0.6, i, bloc=True), a, w=1.0, res=0.7, pell=taques(a, b, 9, 0.22, i, 0.18, (0.8, 2.4, 0.8)))
+    __import__('fig_retrats2').terra_nua(g, '#4c4050', '#251e2c', 7)
+    # el tresor: dos munts, espases clavades i el que queda dels qui venien a buscar-lo
+    munt(g, (-56, -6, -30), (38, 36, 28), 4, 90); munt(g, (58, -6, -30), (37, 42, 28), 9, 90); munt(g, (-74, -4, 22), (26, 17, 20), 12, 46); munt(g, (74, -4, 24), (25, 15, 20), 15, 46)
+    for i, (p, d, L) in enumerate(((A(-43, 20, -14), A(-0.16, 1, 0.1), 34), (A(45, 22, -14), A(0.2, 1, 0.1), 38), (A(-52, 16, -30), A(0.12, 1, 0.1), 30))): u = d / np.linalg.norm(d); IC.espasa_(g, 'es%d' % i, p + u * L, -u, L=L * 0.9, amp=2.0, k=1.0)
+    for i in range(34): xx, zz = R.uniform(-56, 56), R.uniform(-60, 46); q = R.normal(0, 0.22, 3) + A(0, 1, 0); g.posa(g.nom('mt_'), torn([(0, -0.4), (2.6, -0.4), (2.6, 0.4), (0, 0.4)], A(xx, 0.6, zz), base(q / np.linalg.norm(q), (0, 0, 1))), R.choice(('#e8b24a', '#d99c36', '#f2c766')), w=0.5, brill=0.7, res=0.32)
+    B = rot((0, 0, 1), 14); g.posa('coc', aro(A(49, 8, 24), 6.6, 7.6, 3.4, rot((1, 0, 0), -24) @ B, 0.3), OR, w=1.0, brill=0.6, res=0.35); [g.posa(g.nom('cop_'), con(A(49, 8, 24) + rot((1, 0, 0), -24) @ B @ A(7.0 * np.sin(t), 2.6, 7.0 * np.cos(t)), A(49, 8, 24) + rot((1, 0, 0), -24) @ B @ A(8.4 * np.sin(t), 9.4, 8.4 * np.cos(t)), 1.9, 0.3), OR, w=0.8, brill=0.6, res=0.3) for t in np.linspace(0, 2 * np.pi, 7, endpoint=False)]
+    [crani(g, 'cz%d' % i, p, rot((0, 1, 0), an) @ rot((0, 0, 1), 12), k_, '#e6dcc6', w=0.8, pell=taques('#e6dcc6', '#85766a', 6, 0.2, i, 0.18)) for i, (p, k_, an) in enumerate(((A(-44, 6, 36), 1.5, 24), (A(37, 5, -30), 1.2, -20)))]
+    # brases de la darrera alenada
+    for i in range(26): p = A(R.uniform(-70, 70), R.uniform(14, 128), R.uniform(-60, 20)); g.posa(g.nom('gu_'), esfera(p, R.uniform(0.5, 1.1)), '#ffd070', w=0, emet=1, ombra=0, res=0.3); g.glow(p, 4, '#ff7a3a', 0.4)
+    g.fanal(A(0, 60, -110), '#ff9a4a', 0.9, 90); g.fanal(A(-30, 26, 20), '#ff8a3a', 0.6, 50); g.fanal(A(34, 30, 20), '#ff8a3a', 0.6, 50); return g
 
 
 def escuder():
@@ -235,7 +245,7 @@ def carter():
     return g
 
 
-HEROIS = dict(fanaler=fanaler, arlequi=arlequi, arna=arna, roc=roc, cremallot=cremallot, pescallunes=pescallunes, escuder=escuder, carter=carter)
+HEROIS = dict(fanaler=fanaler, arlequi=arlequi, arna=arna, roc=roc, cremallot=cremallot, vibria=vibria, escuder=escuder, carter=carter)
 def fes(v): return HEROIS[v]()
-NOMS = {'retrat_fanaler': 'fanaler', 'retrat_arlequi': 'arlequi', 'retrat_arna': 'arna', 'retrat_roc': 'roc', 'retrat_cremallot': 'cremallot', 'retrat_pescallunes': 'pescallunes', 'retrat_escuder': 'escuder', 'retrat_carter': 'carter'}
+NOMS = {'retrat_fanaler': 'fanaler', 'retrat_arlequi': 'arlequi', 'retrat_arna': 'arna', 'retrat_roc': 'roc', 'retrat_cremallot': 'cremallot', 'retrat_vibria': 'vibria', 'retrat_escuder': 'escuder', 'retrat_carter': 'carter'}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

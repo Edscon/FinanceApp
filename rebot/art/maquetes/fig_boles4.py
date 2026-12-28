@@ -26,18 +26,18 @@ def penell(g, T):
     R.cap_penell(g, C + T @ A(0.6, 3.4, 3.6), T @ rot((0, 1, 0), 24), '', 1.0)
 
 def hivernera(g, T):
-    """Una bola de neu amb corona. Baixa la muntanya sense perdre'n ni una punta."""
-    R = H('hivernera'); q = np.random.default_rng(3); BO = [(C + A(0, -0.4, -1.2), np.array((8.2, 7.8, 7.4)))]
-    for i in range(16): a = 2 * np.pi * i / 16; BO.append((C + A(7.0 * np.sin(a), 6.6 * np.cos(a) - 0.4, q.uniform(-2, 1.4)), np.full(3, q.uniform(1.6, 2.4))))
-    R.pel(g, 'bola', BO, 6, 0.3, 1.2)
-    for i, (x, y, s_) in enumerate(((-9.4, -2.6, 1), (9.2, -3.4, 1), (-6.6, -7.4, 1), (6.0, -7.8, 1))): d = T @ A(x, y, 0.3) / 9.0; R.caramell(g, 'cv%d' % i, C + T @ A(x, y, 1.0) * 0.86, d, 4.4, 1.0, i + 2, 0.9)
-    R.cap_hivernera(g, C + T @ A(0.2, 1.0, 4.6), T, '', 0.98); R.floc(g, 'fl', C + T @ A(-6.4, 5.6, 7.0), 1.8, T, w=0)
+    """L'òliba, estarrufada: una bola de plomes amb la mateixa mirada i la corona de gel."""
+    R = H('hivernera'); g.posa('bola', ovoide(C, (7.6, 7.4, 7.0)), R.PLO, w=1.1, res=0.13, pell=R.blanc(4))
+    for j, (e, n, L) in enumerate(((-58, 9, 5.0), (-30, 12, 5.4), (-2, 13, 5.2), (24, 12, 4.8))):
+        for i in range(n): a = np.radians(-150 + 300 * (i + 0.5 * (j % 2)) / (n - 0.5)); b = np.radians(e); d = A(np.sin(a) * np.cos(b), np.sin(b), np.cos(a) * np.cos(b)); R.ploma(g, 'pl%d_%d' % (j, i), C + d * 7.0 + A(0, 1.8, 0), A(d[0] * 0.55, -1, d[2] * 0.55), d, L, 1.9, 10 + i + 13 * j, 0.85, gruix=0.32)
+    R.cap_oliba(g, C + T @ A(0.4, 2.0, 3.6), T, '', 1.0)
 
 def dalla(g, T):
-    """La caputxa sola, amb els dos ulls verds a dins. Per un cop, té pressa."""
-    R = H('dalla'); G = ovoide(C + A(0, -1.4, -1.8), (8.8, 7.6, 7.8)); g.posa('bola', G, R.CAP, w=1.2, res=0.13, pell=R.nit(5)); q = np.random.default_rng(8)
-    for i, a in enumerate(np.linspace(-150, 150, 13)): t = np.radians(a); d = A(np.sin(t), -abs(np.cos(t)) * 0.6 - 0.3, 0.2); p = C + A(7.2 * np.sin(t), -2.6 - 3.6 * max(0, np.cos(t)), 4.0 * np.cos(t)); fulla(g, 'es%d' % i, corba([p, p + d * 3.4, p + d * q.uniform(6.0, 8.6) + A(0.8, 0.5, 0)], pas=6), 2.1, (R.CAP, R.FOL)[i % 3 == 1], (0.1, 0.2, 1), rev=R.FOL, plec=0.3, nervi=0.0, w=0.95)
-    R.cap_dalla(g, C + T @ A(0.2, 1.6, 3.4), T, '', 1.10); R.anima(g, 'an', C + T @ A(-11.4, 6.0, 2.0), (0.3, 1, 0), 0.8)
+    """La caputxa i el crani, i la capa que s'hi enrosca. Per un cop, té pressa."""
+    R = H('dalla'); G = ovoide(C + A(0, -1.4, -1.8), (8.6, 7.4, 7.6)); g.posa('bola', G, R.CAP, w=1.2, res=0.13, pell=R.nit(5)); q = np.random.default_rng(8)
+    for i, a in enumerate(np.linspace(-150, 150, 13)): t = np.radians(a); d = A(np.sin(t), -abs(np.cos(t)) * 0.6 - 0.3, 0.2); p = C + A(7.2 * np.sin(t), -2.6 - 3.6 * max(0, np.cos(t)), 4.0 * np.cos(t)); fulla(g, 'es%d' % i, corba([p, p + d * 3.4, p + d * q.uniform(6.0, 8.6) + A(0.8, 0.5, 0)], pas=6), 2.1, (R.CAP, R.FOL)[i % 3 == 1], (0.1, 0.2, 1), rev=R.FOL2, plec=0.3, nervi=0.0, w=0.95)
+    cc = C + T @ A(0.2, 1.4, 3.4); h = lambda *v: cc + T @ (A(*v) * 1.12); R.caputxa(g, h, 1.12, 0.0); R.calavera(g, cc + T @ A(0, 0.4, 1.0), T, 1.04)
+    for i, (x, y, b, gi) in enumerate(((-9.6, 1.0, 6.4, 64), (-8.4, -4.0, 5.2, 80), (-6.0, 6.6, 5.0, 44))): R.flama(g, 'cua%d' % i, C + T @ A(x * 0.8, y, -3.0 + i), b, 0.8, gi, 0.1)
 
 def fes(v): alt = dict(cuinera=44, titellaire=40, barrinaire=40, penell=42, hivernera=44, dalla=42).get(v, 42); g = Figura(gir=-25, cap=0, U=62 if v == 'penell' else 54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
 NOMS = {'cuinera_bola': 'cuinera', 'titellaire_bola': 'titellaire', 'barrinaire_bola': 'barrinaire', 'penell_bola': 'penell', 'hivernera_bola': 'hivernera', 'dalla_bola': 'dalla'}

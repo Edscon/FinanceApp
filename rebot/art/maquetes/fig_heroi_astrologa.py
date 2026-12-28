@@ -12,6 +12,15 @@ def planeta(g, nom, c, r, c1, c2, s=1, anell=None):
     g.posa(nom, esfera(c, r), c1, w=0.95, res=0.09, brill=0.5, pell=lambda V, N: hexa(c1) + (hexa(c2) - hexa(c1)) * st(0.0, 0.25, np.sin((V[:, 1] - c[1]) * 2.6 / r + 1.6 * soroll3(V * 0.9, s)))[:, None])
     if anell: g.posa(nom + 'a', aro(c, r * 1.45, r * 1.95, 0.16, rot((0, 0, 1), -22) @ rot((1, 0, 0), 18), 0.05), anell, w=0.7, brill=0.4, res=0.08)
 
+# els planetes i l'estel que la volten a L'Eixam (vegeu fig_trets2.py)
+def estel(g, nom, c, r, col=LL, B=None, em=1.0, w=0.7): B = B if B is not None else np.eye(3); g.posa(nom, placa([((r if i % 2 == 0 else r * 0.36) * np.cos(np.pi / 2 + np.pi * i / 4), (r if i % 2 == 0 else r * 0.36) * np.sin(np.pi / 2 + np.pi * i / 4)) for i in range(8)], r * 0.32, c, B, r=0.05, bisell=r * 0.12), col, w=w, emet=em, ombra=0, res=max(0.05, r * 0.06)); g.glow(c, r * 2.4, col, 0.45)
+
+def astre(g, nom, c, r, cols, s=1, anell=None, T=None, w=1.0):
+    """Un planeta petit, amb bandes, cràters i, si en té, anell."""
+    T = T if T is not None else rot((0, 0, 1), 24); g.posa(nom, esfera(c, r), cols[0], w=w, res=0.08, emet=0.30, pell=lambda V, N: (lambda L, b: hexa(cols[0]) + (hexa(cols[1]) - hexa(cols[0])) * st(0.0, 0.35, b)[:, None] + (hexa(cols[2]) - hexa(cols[0])) * (st(0.35, 0.8, N[:, 1] - N[:, 0] * 0.5) * 0.7)[:, None])((V - c) @ T, np.sin(((V - c) @ T)[:, 1] / r * 6 + 1.2 * soroll3(V * 0.9, s))))
+    if anell: g.posa(nom + 'a', aro(c, r * 1.35, r * 1.95, r * 0.14, T @ rot((1, 0, 0), 16), 0.05), anell, w=0.75, emet=0.35, res=0.08)
+    g.glow(c, r * 2.0, cols[2], 0.30)
+
 def cap_eclipsi(g, cc, T, cara='', k=1.0, fo=1.0, z=0.0):
     """La lluna negra davant del sol: un tall de llum en un costat, dos ulls i la corona que crema al darrere."""
     h = lambda *v: cc + T @ (A(*v) * k); R = 6.1 * k; B = g.R.T; R_ = np.random.default_rng(5)

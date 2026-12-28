@@ -43,10 +43,10 @@ def ocellaire(g, T):
     for i, a in enumerate((118, 146, 214, 242, -118, -142)): d = T @ rot((0, 0, 1), a) @ A(0, 1, 0); R.ploma(g, 'pl%d' % i, C + d * 5.4 + A(0, -0.8, -3.0), d, T @ A(0.1, 0, 1), 8.6, 2.0, (R.PLO3, R.PLO, R.ROIG)[i % 3], R.PLO2, (R.PLO4, '#ff9a5a')[i % 3 == 2], 0.85, 4 + i)
 
 def astrologa(g, T):
-    """Una bola de nit estelada, amb els cabells com una cua d'estel i els planetes que encara li donen voltes."""
-    R = H('astrologa'); R.esfera_armillar(g, C + T @ A(0, 1.0, -4.6), T @ rot((0, 1, 0), 8), 1.10, 20.0); g.posa('bola', ovoide(C, (8.4, 8.0, 7.8)), R.NIT, w=1.2, res=0.13, pell=R.nit(4, 0.0, 17.0)); R.cap_astrologa(g, C + T @ A(0.4, 2.0, 4.2), T, '', 1.04, 1.4)
+    """L'eclipsi sol: la lluna negra que rodola amb el foc del sol al darrere."""
+    R = H('astrologa'); R.cap_eclipsi(g, C, T, '', 1.36, 0.9, 4.0)
 
-def fes(v): alt = dict(escura=46, moliner=48, pastor=40, teixidora=46, bus=42, nuvol=38, ocellaire=42, astrologa=42).get(v, 42); g = Figura(gir=-25, cap=0, U=62 if v == 'moliner' else 54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
+def fes(v): alt = dict(escura=46, moliner=48, pastor=40, teixidora=46, bus=42, nuvol=38, ocellaire=42, astrologa=46).get(v, 42); g = Figura(gir=-25, cap=0, U=62 if v in ('moliner', 'astrologa') else 54, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
 NOMS = {'escura_bola': 'escura', 'moliner_bola': 'moliner', 'pastor_bola': 'pastor', 'teixidora_bola': 'teixidora', 'bus_bola': 'bus', 'nuvol_bola': 'nuvol', 'ocellaire_bola': 'ocellaire', 'astrologa_bola': 'astrologa'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

@@ -142,9 +142,9 @@ def dalla():
         s = -1 if i % 2 else 1; x = s * R.uniform(34, 94); zz = R.uniform(-70, 36); espiga(A(x, -1, zz), R.uniform(30, 50) * (1 - 0.0035 * (zz + 70)), s * 0.10 + R.uniform(-0.12, 0.12) - 0.10, i)
     # el rostoll, al mig, i les ànimes que en surten
     for i in range(46): x, zz = R.uniform(-34, 34), R.uniform(-60, 48); g.posa(g.nom('ro_'), con((x, -1, zz), (x + R.uniform(-0.6, 0.6), R.uniform(3, 6), zz), 0.55, 0.45), '#a89a68', w=0.4, res=0.4)
-    for i, (x, y, zz, k) in enumerate(((-52, 58, -10, 2.0), (-72, 88, -30, 1.6), (46, 70, -14, 1.8), (30, 118, -50, 1.3), (-26, 122, -56, 1.2), (66, 34, 24, 1.6))): RD.anima(g, g.nom('an_'), A(x, y, zz), (0.16 * (-1) ** i, 1, 0), k, True, 0.2); g.fanal(A(x, y, zz + 14), '#7dffc0', 0.5, 34)
-    # creus de fusta, tortes
-    for i, (x, zz, h, a) in enumerate(((-66, 26, 24, 9), (-40, -44, 22, -7), (50, 20, 22, -11))): T = rot((0, 0, 1), a); q = A(x, -2, zz); [g.posa(g.nom('cr_'), cares(rugos(caixa(q + T @ A(0, yy, 0), m, 0.4, T), 0.2, 4, i), 6, 0.4, i, bloc=True), '#6a5a58', w=0.9, res=0.5, pell=taques('#766460', '#352c34', 5, 0.2, i, 0.18, (1, 3, 1))) for yy, m in ((h / 2, (2.2, h / 2 + 2, 1.6)), (h * 0.72, (8.0, 2.0, 1.5)))]
+    for i, (x, y, zz, k) in enumerate(((-52, 58, -10, 2.0), (-72, 88, -30, 1.6), (46, 70, -14, 1.8), (30, 118, -50, 1.3), (-26, 122, -56, 1.2), (66, 34, 24, 1.6))): RD.anima(g, g.nom('an_'), A(x, y, zz), (0.16 * (-1) ** i, 1, 0), k * 0.92); g.fanal(A(x, y, zz + 14), '#7dffc0', 0.5, 34)
+    # la tanca del camp, trencada
+    for i, (x, zz, h, a) in enumerate(((-70, 26, 24, 9), (-54, 20, 17, -14), (-40, -44, 20, -7), (52, 22, 22, -11), (68, 14, 15, 16))): T = rot((0, 0, 1), a); q = A(x, -2, zz); g.posa(g.nom('cr_'), cares(rugos(U(caixa(q + T @ A(0, h / 2, 0), (2.4, h / 2, 1.7), 0.4, T), con(q + T @ A(-0.6, h - 1, 0), q + T @ A(0.9, h + 5, 0), 2.2, 0.3), k=0.4), 0.2, 4, i), 6, 0.4, i, bloc=True), '#6a5a58', w=0.9, res=0.5, pell=taques('#766460', '#352c34', 5, 0.2, i, 0.18, (1, 3, 1)))
     for i in range(20): p = A(R.uniform(-80, 80), R.uniform(6, 100), R.uniform(-60, 30)); g.posa(g.nom('ll_'), esfera(p, R.uniform(0.4, 0.9)), '#c8ffe0', w=0, emet=1, ombra=0, res=0.3); g.glow(p, 4, '#5cffb0', 0.35)
     g.fanal(A(-34, 100, -20), '#c0ffe0', 0.8, 80); g.fanal(A(0, 20, 40), '#7dffc0', 0.4, 50); return g
 

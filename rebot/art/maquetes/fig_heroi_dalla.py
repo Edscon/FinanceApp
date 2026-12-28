@@ -9,6 +9,14 @@ def flama(g, nom, p, h, k=1.0, gir=0.0, inc=0.0, cols=VERD):
     B = g.R.T @ rot((0, 0, 1), gir); p = np.asarray(p, float); F = [(-0.45, 0.0), (-0.95, 0.5), (-0.62, 1.05), (-0.98, 1.65), (-0.3, 1.45), (0.05 + inc, 2.6), (0.28, 1.5), (0.8, 1.85), (0.68, 1.0), (0.92, 0.5), (0.45, 0.0)]
     for i, (c, s) in enumerate(zip(cols, (1, 0.68, 0.38))): g.posa(nom + str(i), placa(np.array(F) * h / 2.6 * s * np.array([k, 1]), 0.12, p + B @ A(0, 0.05 * i * h, 0.16 * i), B, r=0.03, suau=True), c, w=0, emet=1, res=0.09, ombra=0)
 
+def anima(g, nom, p, d, k=1.0):
+    """Una ànima: un crani petit que se'n va cremant."""
+    p, d = A(*p), A(*d) / np.linalg.norm(d); c = p + d * 1.5 * k; T = base(d, (0, 0, 1)); q = lambda *v: c + T @ (A(*v) * k)
+    for i, (x, h, b, a) in enumerate(((0.0, 7.6, 0.72, 0), (-1.0, 5.4, 0.62, 14), (1.05, 4.9, 0.62, -12))): B = T @ rot((0, 0, 1), a); F = [(-0.45, 0.0), (-0.95, 0.5), (-0.62, 1.05), (-0.98, 1.65), (-0.3, 1.45), (0.15, 2.6), (0.28, 1.5), (0.8, 1.85), (0.68, 1.0), (0.92, 0.5), (0.45, 0.0)]; [g.posa('%sf%d%d' % (nom, i, j), placa(np.array(F) * h * k / 2.6 * e * np.array([b, 1]), 0.12, q(x, -0.6, -1.3 + 0.2 * j + 0.1 * i), B, r=0.03, suau=True), cl, w=0, emet=1, ombra=0, res=0.08) for j, (cl, e) in enumerate(((VERD[0], 1.0), (VERD[1], 0.72)))]
+    s = U(ovoide(q(0, 0.3, 0), (1.75 * k, 1.65 * k, 1.6 * k), T), caixa(q(0, -1.35, 0.35), (0.95 * k, 0.62 * k, 0.8 * k), 0.25 * k, T), k=0.5 * k); g.posa(nom, treu(s, *[ovoide(q(0.78 * x, 0.05, 1.5), (0.62 * k, 0.5 * k, 0.8 * k), T @ rot((0, 0, 1), 28 * x)) for x in (-1, 1)], k=0.1), OS, w=0.95, res=0.08, pell=osp, rev=FOL2)
+    for x in (-1, 1): g.posa('%so%d' % (nom, x), ovoide(q(0.78 * x, 0.02, 1.22), (0.5 * k, 0.32 * k, 0.2 * k), T @ rot((0, 0, 1), 28 * x)), VERD[1], w=0, emet=1, ombra=0, res=0.05)
+    [g.raya([q(x, -1.25, 1.18), q(x, -1.95, 1.12)], 0.42, marge=1.2) for x in (-0.42, 0, 0.42)]; g.glow(c, 4.8 * k, LL, 0.5)
+
 def calavera(g, c, T, k=1.0, cara=''):
     """Crani llarg i esmolat: conques inclinades, pòmuls sortits i la mandíbula que penja."""
     q = lambda *v: c + T @ (A(*v) * k); ob = {'a': 1.5, 'f': 0.9}.get(cara, 0.25)

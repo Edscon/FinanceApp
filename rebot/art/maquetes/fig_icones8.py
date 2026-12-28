@@ -13,8 +13,8 @@ def fes(v):
         g.posa('pal', con(a, b, 1.5, 1.25), FU, w=1.5, res=0.13, pell=fusta(3, eix=(1.2, 1.2, 0.8)))
         g.posa('vir', con(b - d * 1.8, b + d * 2.0, 1.85, 1.55), OR, w=1.35, res=0.12, brill=0.7, pell=metall(OR, OR2))
         g.posa('ganxo', tubm(corba([b + d * 0.4, b + d * 1.2 + X * 3.4, b + d * -0.6 + X * 6.6, b + d * -3.8 + X * 5.6], pas=8), np.linspace(1.0, 0.5, 25), 8), OR, w=1.25, res=0.1, brill=0.6, pell=metall(OR, OR2))
-        p = b + d * 2.4; flama3(g, 'f', p + B @ A(0.1, -0.5, 0.9), 15.0, k=1.12, inc=0.22)
-        g.glow(p + B @ A(0, 3.6, 4), 10.5, '#ffb04a', 0.5); xispes(g, [(-3.8, 9.6, -1.5, 1.4, 0.5), (11.0, 6.6, 1.6, 1.2, 0.45)], '#ffe2a0')
+        p = b + d * 2.4; flama3(g, 'f', p + B @ A(0.1, -0.5, 0.9), 10.6, ('#1c8fd0', '#58d8ff', '#f0fdff'), k=1.12, inc=0.22)
+        g.glow(p + B @ A(0, 3.6, 4), 10.5, '#4ac8ff', 0.5); xispes(g, [(-3.8, 9.6, -1.5, 1.4, 0.5), (11.0, 6.6, 1.6, 1.2, 0.45)], '#c8f4ff')
     elif v == 'gir':       # la falç de l'Arlequí, a mitja volta: la mitja lluna, el mànec amb el cascavell i l'aire que aixeca
         F = importlib.import_module('fig_heroi_arlequi'); Z = B @ A(0, 0, 1); a = np.radians(124); d = B @ A(np.cos(a), np.sin(a), 0); X = np.cross(d, Z); k = 0.98; F.falc(g, 'fa', -(X * 6.4 + d * 7.6) * k, d, Z, k)
         for r, a0, a1, w in ((12.6, 196, 246, 0.8), (12.0, 16, 58, 0.8)): P = np.array([B @ A(np.cos(t) * r, np.sin(t) * r, 0) for t in np.radians(np.linspace(a0, a1, 16))]); g.posa('air%d' % a0, tubm(P, w * np.sin(np.linspace(0.12, np.pi - 0.12, 16)), 8), '#ff9cc4', w=0.9, emet=0.8, ombra=0)
@@ -43,15 +43,9 @@ def fes(v):
         P = np.array(P); g.posa('corda', tubm(P, 1.3, 8), '#c9b48a', w=1.45, res=0.13, pell=lambda V, N: (lambda c, k: c + (hexa('#3a2a24') - c) * k)(taques('#d6c298', '#917a52', 3.2, 0.42, 5)(V, N), st(3.6, 6.4, (V @ B)[:, 1] + 0.5 * (V @ B)[:, 0])[:, None] * 0.85))
         tip = P[-1]; flama3(g, 'f', tip + B @ A(0.1, -0.6, 0.8), 11.5, k=1.15, inc=0.2); g.glow(tip + B @ A(0, 2.6, 4), 9.0, '#ffb04a', 0.55)
         xispes(g, [(2.2, 9.4, -1.6, 1.3, 0.5), (11.4, 8.2, 1.5, 1.0, 0.45), (10.8, 2.4, 1.6, -0.5, 0.4)], '#ffe2a0')
-    elif v == 'estrebada':  # l'ham del Pescallunes amb el fil tibant: ja ha clavat, i estira
-        Tq = B @ rot((0, 0, 1), 14); q = lambda x, y, z=0.0: Tq @ (A(x, y, z) * 1.18) + B @ A(-0.6, -1.2, 0)
-        L = [(-3.4, 7.6), (-3.4, 2.8), (-3.4, -2.0)] + [(1.4 + 4.8 * np.cos(t), -2.0 + 4.8 * np.sin(t)) for t in np.linspace(np.pi, 2 * np.pi, 15)][1:] + [(6.3, 0.8), (6.5, 3.6)]
-        P = np.array([q(x, y) for x, y in L]); R = np.interp(np.linspace(0, 1, len(P)), [0, 0.6, 0.9, 1], [1.4, 1.65, 1.25, 0.16])
-        g.posa('ham', tubm(P, R, 10), AC, w=1.6, res=0.12, brill=0.85, pell=metall(AC3, AC2, 4))
-        g.posa('barba', con(q(6.4, 2.6), q(3.9, 0.0), 0.85, 0.1), AC, w=1.3, res=0.09, brill=0.85, pell=metall(AC3, AC2, 4))
-        g.posa('anella', tubm(np.array([q(-3.4 + 1.5 * np.cos(t), 9.0 + 1.5 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 19)]), 0.62, 8), AC, w=1.25, res=0.09, brill=0.8)
-        g.posa('fil', tubm(np.array([q(-3.4, 10.4, 0.2), q(-3.6, 14.2, 0.2), q(-3.8, 19.0, 0.2)]), 0.36, 8), '#cfe0ff', w=0.85, emet=0.9, res=0.07, ombra=0)
-        ona(g, 'o1', q(6.5, 3.6), 3.6, '#e8f0ff', 12, 100, 0.5); ona(g, 'o2', q(6.5, 3.6), 6.2, '#e8f0ff', 20, 92, 0.5); g.glow(q(-3.5, 12, 2), 5.0, '#cfe0ff', 0.4)
+    elif v == 'alenada':   # la Víbria, de perfil i amb la boca oberta: el foc surt i s'escampa
+        V_ = importlib.import_module('fig_heroi_vibria'); c = B @ A(-7.6, -1.4, -2.0); T = B @ rot((0, 0, 1), -4) @ rot((0, 1, 0), 60); V_.testa(g, c, T, 34.0, 0.80, 0.9)
+        importlib.import_module('fig_trets4').raig(g, 'fo', B @ A(-1.8, -3.4, 5.0), B @ rot((0, 0, 1), -16), 0.232, 3, 60.0, 21.0); g.glow(B @ A(8, -5, 6), 11, '#ff8a22', 0.45)
     elif v == 'armadura':   # la torre de l'Escuder, sola i amb llum a dins: plantada, i tothom se la creu
         import fig_heroi_escuder as E
         T = rot((0, 0, 1), 3); g = Figura(gir=-22, cap=8, U=16.5, y0=9.4, alt=17.0, px=62); q = lambda *k: T @ A(*k); arc = lambda r, h_: [(-r, -h_)] + [(-r * np.cos(a), h_ * 0.25 + r * np.sin(a)) for a in np.linspace(0, np.pi, 11)] + [(r, -h_)]
@@ -67,5 +61,5 @@ def fes(v):
     return g
 
 
-NOMS = {'ic_t_encenedor': 'encenedor', 'ic_t_gir': 'gir', 'ic_t_aleteig': 'aleteig', 'ic_t_estampada': 'estampada', 'ic_t_metxa': 'metxa', 'ic_t_estrebada': 'estrebada', 'ic_t_armadura': 'armadura', 'ic_t_carta': 'carta'}
+NOMS = {'ic_t_encenedor': 'encenedor', 'ic_t_gir': 'gir', 'ic_t_aleteig': 'aleteig', 'ic_t_estampada': 'estampada', 'ic_t_metxa': 'metxa', 'ic_t_alenada': 'alenada', 'ic_t_armadura': 'armadura', 'ic_t_carta': 'carta'}
 if __name__ == '__main__': fes('encenedor').fes('ic_t_encenedor')

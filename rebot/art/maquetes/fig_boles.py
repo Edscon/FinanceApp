@@ -9,17 +9,17 @@ def bufanda(g, c, T, r, col, col2, k=1.5, cua=True):
     if cua: cinta_vent(g, 'cua0', [c + T @ A(-r + 1, 0, 0), c + A(-r - 2.6, 1.6, -0.8), c + A(-r - 5.0, 0.0, -1.4), c + A(-r - 7.4, 1.8, -1.8)], 1.6, col, col2, 1); cinta_vent(g, 'cua1', [c + T @ A(-r + 1, -1, 0), c + A(-r - 2.0, -1.6, -0.4), c + A(-r - 4.0, -3.0, -0.8), c + A(-r - 5.6, -2.4, -1.0)], 1.25, col, col2, 2)
 
 def fanaler(g, T):
-    """El fanal, arrodonit: una gàbia de ferro amb la flama a dins."""
-    F = H('fanaler'); q = lambda *v: C + T @ A(*v); r = 7.6; vid = ovoide(C, (r, r, r))
-    def llum(V, N): L = (V - C) @ T; d = np.linalg.norm((L - A(0, -1.2, 6.5)) * A(0.95, 0.7, 0.7), axis=1); t = st(0.8, 4.0, d)[:, None]; u = st(3.6, 8.6, d)[:, None]; return (hexa('#d9fbff') * (1 - t) + hexa('#35bfe6') * t) * (1 - u) + hexa('#0c4d74') * u
-    g.posa('vidre', vid, '#35bfe6', w=1.0, emet=1, res=0.14, pell=llum)
-    for i, a in enumerate((-58, 58, 118, 180, 242)): g.posa('gab%d' % i, tubm(np.array([q(np.sin(np.radians(a)) * r * np.cos(e), r * np.sin(e), np.cos(np.radians(a)) * r * np.cos(e)) for e in np.linspace(-1.2, 1.2, 21)]), 0.72, 9), F.FE, w=0.95, brill=0.35)
-    g.posa('cap', torn([(0, 5.0), (5.9, 5.0), (6.2, 5.5), (5.2, 6.6), (3.0, 8.0), (2.0, 9.0), (0, 9.0)], C, T), F.FE, w=1.15, res=0.14, brill=0.3); g.posa('coll', torn([(0, 8.8), (1.7, 8.8), (2.1, 9.3), (1.6, 10.0), (0.8, 10.6), (0, 10.8)], C, T), F.OR, w=0.95, res=0.1, brill=0.5)
-    B = T @ rot((1, 0, 0), 4)
-    for i, (h, col) in enumerate(((8.6, '#8feafc'), (7.0, '#f4feff'))): L = np.array([(-0.5, 0.0), (-1.05, 0.55), (-0.85, 1.1), (-1.15, 1.75), (-0.4, 1.5), (-0.05, 2.5), (0.35, 1.6), (0.95, 1.95), (0.85, 1.1), (1.05, 0.55), (0.5, 0.0)]) * h / 2.5 * A(1.1, 0.95); g.posa('fl%d' % i, placa(L, 0.12, q(0.1, -4.4, 7.7 + 0.14 * i), B, r=0.03, suau=True), col, w=0, emet=1, res=0.09, ombra=0)
-    al = np.array([(-1.25, 1.0), (-0.1, 0.5), (1.05, -0.25), (0.75, -0.85), (-0.35, -0.75), (-1.05, -0.2)]) * 1.45
-    for s in (-1, 1): g.posa('ull%d' % s, placa([(x * -s, y) for x, y in al][::1 if s < 0 else -1], 0.14, q(1.95 * s, -0.4, 8.1), B, r=0.05), '#05141f', w=0, emet=1, res=0.06, ombra=0)
-    bufanda(g, C + A(0, -4.6, 0), T @ rot((0, 0, 1), 10) @ rot((1, 0, 0), 12), 6.9, F.VERM, F.VERM2); g.glow(q(0, 0, 4), 13.0, F.LL, 0.36); g.fanal(q(0, -2, 10.5), F.LL, 0.9, 10.0)
+    """El fanal, arrodonit: vidre fosc, gàbia de ferro negre amb punxes, i la mateixa mala cara a dins."""
+    F = H('fanaler'); q = lambda *v: C + T @ A(*v); r = 7.8; vid = ovoide(C, (r, r, r)); f = lambda x, y: toca(vid, q(x, y, 0), T @ A(0, 0, -1))
+    def llum(V, N): L = (V - C) @ T; d = np.linalg.norm((L - A(0, -0.6, 7.0)) * A(0.66, 0.8, 0.6), axis=1); t = st(0.6, 3.6, d)[:, None]; u = st(3.0, 7.4, d)[:, None]; return (hexa('#1f9cc8') * (1 - t) + hexa('#0f4668') * t) * (1 - u) + hexa('#081a30') * u
+    g.posa('vidre', vid, '#14587c', w=1.0, emet=1, res=0.14, pell=llum)
+    for i, a in enumerate((-56, 56, 118, 180, 242)): g.posa('gab%d' % i, tubm(np.array([q(np.sin(np.radians(a)) * r * np.cos(e), r * np.sin(e), np.cos(np.radians(a)) * r * np.cos(e)) for e in np.linspace(-1.25, 1.25, 21)]), 0.85, 9), F.FE, w=1.0, brill=0.4, pell=F.fer(3 + i)); d = T @ A(np.sin(np.radians(a)), 0.55, np.cos(np.radians(a))); g.posa('pun%d' % i, con(C + d * 6.6, C + d * 10.6, 1.35, 0.08), F.FE, w=0.95, brill=0.4, res=0.12, pell=F.fer(9 + i))
+    g.posa('cer', torn([(0, 5.0), (6.6, 5.0), (7.0, 5.7), (6.2, 6.8), (0, 6.8)], C, T), F.FE, w=1.1, res=0.14, brill=0.45, pell=F.fer(6)); B = T @ rot((1, 0, 0), 4)
+    for i, (x, h, b, gi) in enumerate(((0.3, 11.5, 1.1, 14), (-2.4, 9.4, 0.95, 30), (2.6, 8.4, 0.95, 4), (-4.2, 6.6, 0.8, 46))): F.flama(g, 'fo%d' % i, q(x, 6.2, 0.5 - 0.4 * i), h, b, gi, 0.1)
+    U_ = [(-1.75, 0.95), (-0.2, 0.55), (1.45, -0.45), (1.25, -1.25), (0.0, -1.2), (-1.2, -0.55)]
+    for s in (-1, 1): [g.posa('ull%d%d' % (s, j), placa([(-x * s * 1.15 * e, y * 1.15 * e) for x, y in U_][::1 if s < 0 else -1], 0.14, q(2.3 * s, 1.5, 7.9 + 0.12 * j), B, r=0.05), col, w=0, emet=1, res=0.06, ombra=0) for j, (e, col) in enumerate(((1.28, F.CYAN[1]), (1.0, '#f4feff')))]; g.glow(q(2.3 * s, 1.5, 8.6), 3.8, F.LL, 0.55)
+    xs = np.linspace(-3.9, 3.9, 11); dalt = [(x, 0.10 * x * x - 0.2 + (0.62 if i % 2 else 0.05) * (1 - 0.06 * x * x) * (0 < i < 10)) for i, x in enumerate(xs)]; baix = [(x, 0.10 * x * x - 0.2 - ((0.5 if i % 2 else 1.6) * (1 - 0.06 * x * x)) * (0 < i < 10) - 0.03) for i, x in enumerate(xs)]; [g.posa('boca%d' % j, placa(dalt[::-1] + baix[1:-1], 0.14, q(0, -2.6, 7.75 + 0.12 * j), B, r=0.05).infla(e), col, w=0, emet=1, res=0.06, ombra=0) for j, (e, col) in enumerate(((0.2, F.CYAN[1]), (0.0, '#f4feff')))]
+    bufanda(g, C + A(0, -5.0, 0), T @ rot((0, 0, 1), 10) @ rot((1, 0, 0), 12), 6.7, F.VERM, F.VERM2); g.glow(q(0, 0, 4), 13.0, F.LL, 0.30); g.glow(q(0, 11, 0), 9.0, F.LL, 0.45); g.fanal(q(0, -2, 10.5), F.LL, 0.7, 10.0); g.fanal(q(0, 12, 5), F.LL, 0.7, 10.0)
 
 def arlequi(g, T):
     """Arraulit dins el vestit de rombes, amb la màscara que riu i les puntes del barret que voleien."""
@@ -58,14 +58,12 @@ def cremallot(g, T):
     g.posa('dins', ovoide(q(0.5, -0.8, 1.2), (6.0, 5.4, 4.6), T), '#ffc24a', w=0, emet=1, ombra=0, res=0.2, pell=lambda V, N: (lambda d: hexa('#fff8dc') + (hexa('#ffb53a') - hexa('#fff8dc')) * st(1.0, 3.4, d)[:, None] + (hexa('#e0641a') - hexa('#ffb53a')) * st(3.2, 5.6, d)[:, None])(np.linalg.norm((V - q(0.5, -0.4, 5.4)), axis=1))); g.glow(cara(0, -0.4, 1.4), 7.0, K.LL, 0.55); g.fanal(cara(0, -1, 4.0), K.LL, 0.8, 8.0)
     top = q(0, 7.8, 0); flama3(g, 'fl', top + T @ A(0, 0, 1.4), 9.5, K.FOC, 1.15, -0.28); g.glow(top + A(0, 3.6, 1), 9.5, K.LL, 0.5); g.fanal(top + A(0, 2.5, 3), K.LL, 1.0, 11.0)
 
-def pescallunes(g, T):
-    P_ = H('pescallunes'); q = lambda *v: C + T @ A(*v); s = ovoide(C, (7.9, 7.6, 7.7)); g.posa('cos', s, P_.HAB, w=1.1, res=0.16, pell=lambda V, N: (lambda b, L: np.where(((L[:, 1] > -2.6) & (L[:, 2] > 2))[:, None], hexa(P_.PELL2), b))(drap(P_.HAB, P_.HAB2, 4)(V, N), (V - C) @ T)); corda(g, 'faixa', np.array([C + T @ A(7.7 * np.sin(a), -4.0, 7.5 * np.cos(a)) for a in np.linspace(0, 2 * np.pi, 49)]), 0.75, P_.CORD, 1.1, w=0.85)
-    P_.lluna(g, q(-5.4, 3.6, -6.0), rot((0, 0, 1), -18) @ rot((0, 1, 0), 12), 9.4); TB = T @ rot((1, 0, 0), -8); bh = q(0, 2.9, 0.2); g.posa('bar', rugos(torn([(0, 0.6), (9.6, -1.2), (10.0, -0.7), (6.4, 2.6), (3.0, 6.4), (0.5, 9.4), (0, 9.6)], bh, TB, ang=lambda a, r, y: 1 + 0.02 * np.sin(a * 5 + 1) * (r > 6)), 0.07, 0.9, 5), P_.PALL, w=1.2, res=0.14, pell=lambda V, N: (lambda L: (lambda a, r: hexa(P_.PALL) + (hexa(P_.PALL2) - hexa(P_.PALL)) * np.clip(st(0.2, 0.9, np.cos(a * 26)) * 0.45 + st(0.35, 0.8, np.sin(r * 3.4)) * 0.5, 0, 1)[:, None])(np.arctan2(L[:, 0], L[:, 2]), np.hypot(L[:, 0], L[:, 2])))((V - bh) @ TB))
-    g.posa('cint', torn([(0, 2.0), (7.3, 2.0), (5.9, 4.0), (0, 4.2)], bh, TB), '#a83f3c', w=0.9, res=0.13); g.posa('casc', esfera(bh + TB @ A(0, 9.9, 0), 1.1), P_.OR, w=0.85, brill=0.55, res=0.09)
-    for x in (-1, 1): p, n = toca(s, q(0.6 + 2.1 * x, 0.9, 0), T @ A(0, 0, -1)); g.posa('ull%d' % x, ovoide(p + n * 0.1, (0.8, 0.85, 0.3), base(T @ A(0, 1, 0), n)), '#fff6d0', w=0.4, emet=1, res=0.06, ombra=0); g.glow(p + n * 0.7, 2.4, P_.LL, 0.45); ce = corba([q(0.6 + 0.7 * x, 1.5, 7.9), q(0.6 + 2.3 * x, 2.3, 7.7), q(0.6 + 4.6 * x, 1.2, 6.6)], pas=6); g.posa('ce%d' % x, tubm(ce, np.interp(np.linspace(0, 1, len(ce)), [0, 0.3, 1], [0.6, 0.95, 0.15]), 8), P_.BAR, w=0.85)
-    ba = U(*[tub(list(corba([q(x, -2.4, z), q(x * 1.1, -2.4 - l * 0.45, z + 0.9), q(x * 0.8 + 0.5, -2.4 - l, z)], pas=5)[::2]), [1.6, 1.9, 1.6, 1.1, 0.7, 0.15], k=0.3) for x, l, z in ((-3.4, 5.0, 6.6), (-1.4, 6.6, 7.6), (0.7, 7.6, 8.0), (2.8, 6.4, 7.4), (4.6, 4.8, 6.2))], k=0.35); g.posa('barba', ba, P_.BAR, w=1.1, res=0.13, pell=drap(P_.BAR, P_.BAR2, 6)); [g.raya([toca(ba, q(x + 0.25 * np.sin(k), -4.0 - k, 0), T @ A(0, 0, -1), 60)[0] for k in np.linspace(0, 3.6, 6)], 0.4, marge=1.0) for x in (-0.6, 1.2, 2.8)]
-    for x in (-1, 1): mu = corba([q(0.6 + 0.3 * x, -2.2, 9.2), q(0.6 + 2.4 * x, -2.4, 9.0), q(0.6 + 4.8 * x, -4.4, 7.4)], pas=7); g.posa('mus%d' % x, tubm(mu, np.interp(np.linspace(0, 1, len(mu)), [0, 0.4, 1], [0.8, 1.15, 0.12]), 9), P_.BAR, w=0.9)
-    g.posa('nas', ovoide(q(0.6, -1.4, 8.9), (1.5, 1.2, 1.3), T), '#ee9d78', w=0.95, res=0.09)
+def vibria(g, T):
+    """El drac, enroscat: la cua el volta per sota, les ales plegades i el cap a punt de mossegar."""
+    V_ = H('vibria'); q = lambda *v: C + T @ A(*v); s = rugos(ovoide(C, (8.2, 7.9, 8.0)), 0.08, 1.4, 3); g.posa('bola', s, V_.ESC, w=1.2, res=0.13, pell=V_.pel(4)); V_.escata(g, s, [(q(x, y, 0), None) for x, y in ((-5.8, 2.6), (-6.4, -0.2), (-4.4, 5.0), (5.9, -1.2), (6.0, 2.4))], T @ A(0, 0, -1), 1.0)
+    for sg in (-1, 1): G = np.zeros((13, 9, 3)); a0 = q(3.4 * sg, 6.0, -3.0); E = corba([q(8.6 * sg, 10.6, -4.0), q(12.4 * sg, 5.6, -4.6), q(11.6 * sg, 0.6, -4.0), q(8.4 * sg, -4.2, -2.4)], pas=4); G = np.stack([a0 + (E - a0) * (t * (1 - 0.16 * np.abs(np.sin(np.linspace(0, 3 * np.pi, len(E))))))[:, None] if np.ndim(t) else a0 + (E - a0) * t * (1 - 0.16 * t * np.abs(np.sin(np.linspace(0, 3 * np.pi, len(E)))))[:, None] for t in np.linspace(0.02, 1, 12)], 1); g.posa('al%d' % sg, graella(fina(G, 2)), V_.ALA, rev=V_.ALA2, w=1.1, plec=0.0, pell=drap(V_.ALA, V_.ALA2, 6, 0.35)); [g.posa('ao%d%d' % (sg, i), tubm(np.array([a0, (a0 + E[k]) / 2 + T @ A(0, 0.5, 0.5), E[k]]), np.array([0.9, 0.7, 0.2]), 7), V_.ESC2, w=0.85) for i, k in enumerate((0, 4, 8, 12))]
+    P = corba([q(8.2 * np.sin(a), -4.6 + 0.6 * np.sin(a), 8.0 * np.cos(a)) for a in np.linspace(2.6, -1.2, 9)] + [q(-10.4, -1.4, 4.0), q(-11.0, 2.6, 2.6)], pas=6); g.posa('cua', tubm(P, np.interp(np.linspace(0, 1, len(P)), [0, 0.6, 1], [2.3, 1.7, 0.5]), 12), V_.ESC, w=1.15, pell=V_.pel(8)); g.posa('pun', placa([(-2.0, -0.4), (0, 4.2), (2.0, -0.4), (0, 0.8)][::-1], 0.6, P[-1], T, r=0.05, bisell=0.4), V_.BAN, w=0.95, res=0.1, pell=V_.banya)
+    V_.testa(g, q(0.4, 1.4, 3.4), T @ rot((0, 1, 0), 6) @ rot((1, 0, 0), 6), 20.0, 1.02, 0.5)
 
 def escuder(g, T):
     """El castell, plegat: una torre rodona amb la porta encesa i el ratolí a dalt."""
@@ -88,7 +86,7 @@ def carter(g, T):
     g.raya([f(0.5, y)[0] for y in np.linspace(-1.5, -7.4, 10)], 0.5, marge=0.6); [g.posa('bo%d%d' % (x, y), ovoide(f(0.5 + 2.6 * x, y)[0], (0.9, 0.9, 0.5), base((0, 1, 0), f(0.5 + 2.6 * x, y)[1])), K.LLAU, w=0.7, brill=0.6, res=0.08) for x in (-1, 1) for y in (-3.4, -5.8)]
     K.cap_corb(g, q(0.2, 3.4, 2.2), T @ rot((1, 0, 0), 10), '', 1.28); lp = q(-3.4, -4.8, 9.6); K.carta(g, 'carta', lp, g.R.T @ rot((0, 0, 1), -14) @ rot((0, 1, 0), 8), 1.6, 0.6, '#e4f6ff'); g.glow(lp, 7.0, K.LLUM, 0.45); g.fanal(lp + A(0, 0.6, 1.8), K.LLUM, 0.6, 6.0)
 
-def fes(v): alt = {'escuder': 40, 'escuder_sol': 37, 'pescallunes': 36, 'cremallot': 37, 'roc': 36, 'arlequi': 40, 'carter': 38}.get(v, 34); g = Figura(gir=-25, cap=0, U=44 if v == 'arlequi' else 38, y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
-NOMS = {'fanaler_bola': 'fanaler', 'arlequi_bola': 'arlequi', 'arna_bola': 'arna', 'roc_bola': 'roc', 'cremallot_bola': 'cremallot', 'pescallunes_bola': 'pescallunes', 'escuder_bola': 'escuder', 'escuder_sol_bola': 'escuder_sol', 'carter_bola': 'carter'}
+def fes(v): alt = {'escuder': 40, 'escuder_sol': 37, 'vibria': 46, 'fanaler': 42, 'cremallot': 37, 'roc': 36, 'arlequi': 40, 'carter': 38}.get(v, 34); g = Figura(gir=-25, cap=0, U={'arlequi': 44, 'vibria': 56, 'fanaler': 50}.get(v, 38), y0=alt - 9.0, alt=alt + 1.0); globals()[v](g, rot((0, 0, 1), -6)); return g
+NOMS = {'fanaler_bola': 'fanaler', 'arlequi_bola': 'arlequi', 'arna_bola': 'arna', 'roc_bola': 'roc', 'cremallot_bola': 'cremallot', 'vibria_bola': 'vibria', 'escuder_bola': 'escuder', 'escuder_sol_bola': 'escuder_sol', 'carter_bola': 'carter'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

@@ -1,13 +1,20 @@
 # L'Hivernera: una òliba blanca que va arribar amb la primera neu i ja no se'n va anar. No crida mai: quan la sents, ja fa estona que et mira.
 import sys
 from heroi import *
-PLO, PLO2, PLO3, PUN, CAR, CAR2, ROB, ROB2, ROB3, FOL, GEL, GEL2, GEL3, BEC, BEC2, URP, LL, LLB, MAN, MAN2 = '#e6ecf6', '#8494bc', '#ffffff', '#55628c', '#f4efe6', '#a9acc4', '#232d52', '#10142a', '#39497c', '#4f86c0', '#a8e4fa', '#3f7cc4', '#f4fdff', '#3b3a4c', '#17151f', '#cfe6f4', '#86dcff', '#eafaff', '#3a3546', '#1a1722'
+PLO, PLO2, PLO3, PUN, CAR, CAR2, ROB, ROB2, ROB3, FOL, GEL, GEL2, GEL3, BEC, BEC2, URP, LL, LLB, MAN, MAN2, NEU, NEU2, COR = '#e6ecf6', '#8494bc', '#ffffff', '#55628c', '#f4efe6', '#a9acc4', '#232d52', '#10142a', '#39497c', '#4f86c0', '#a8e4fa', '#3f7cc4', '#f4fdff', '#3b3a4c', '#17151f', '#cfe6f4', '#86dcff', '#eafaff', '#3a3546', '#1a1722', '#f2f6ff', '#9fb0d6', '#eafcff'
 nit = lambda s: drap(ROB, ROB2, s, 0.5, -0.05, 0.4); bec = taques(BEC, BEC2, 1.4, 0.18, 7)
 blanc = lambda s, k=0.5: drap(PLO, PLO2, s, k, 0.08, 0.55)
 def gel(p, d, L):
     """Gel: blau fondo a l'arrel, blanc a la punta."""
     d = A(*d) / np.linalg.norm(d); return lambda V, N: (lambda t: hexa(GEL2) + (hexa(GEL) - hexa(GEL2)) * st(0.0, 0.42, t)[:, None] + (hexa(GEL3) - hexa(GEL)) * (st(0.45, 1.0, t) * 0.85 + st(0.5, 0.9, N[:, 1] - 0.4 * N[:, 0]) * 0.35).clip(0, 1)[:, None])((V - p) @ d / L)
 def caramell(g, nom, p, d, L, r, s=1, w=1.0, em=0.45): p = A(*p); g.posa(nom, gemma(p, d, L, r, 6, s, 0.62), GEL, w=w, brill=0.9, emet=em, pell=gel(p, d, L), pla=0.35)
+
+# la neu i el floc, per a les icones i el gel de L'Eixam
+def pel(g, nom, B, s=1, k=0.2, w=1.05): m = U(*[ovoide(c, r) for c, r in B], k=k); g.posa(nom, m, NEU, w=w, res=0.14, pell=lambda V, N: (lambda C: C + (hexa('#ffffff') - C) * (st(0.2, 0.9, N[:, 1]) * 0.7)[:, None])(drap(NEU, NEU2, s, 0.5, 0.0, 0.5)(V, N))); return m
+
+def floc(g, nom, c, r, B, col='#eafaff', w=0.5, q=0.10):
+    """Un floc de neu de sis braços."""
+    for i in range(6): a = np.pi * i / 3 + np.pi / 2; u = lambda R, t=0.0: c + B @ A(R * np.cos(a + t), R * np.sin(a + t), 0); g.posa(nom + '%d' % i, U(con(c, u(r), r * q, r * q * 0.6), con(u(r * 0.55), u(r * 0.86, 0.36), r * q * 0.8, r * q * 0.4), con(u(r * 0.55), u(r * 0.86, -0.36), r * q * 0.8, r * q * 0.4), k=0.02), col, w=w, emet=0.9, ombra=0, res=max(0.05, r * 0.045))
 
 def ploma(g, nom, p, d, n, L, am, s=1, w=0.95, fosca=0.0, gruix=0.28):
     """Una ploma gran: de l'arrel (p) cap a d, amb la cara mirant a n. Blanca, amb la punta grisa i dues barres."""
