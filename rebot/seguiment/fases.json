@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.072",
+ "versio": "0.073",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -3172,28 +3172,44 @@
   {
    "nom": "Més pausat i més difícil",
    "versio": "0.073",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Que el joc no es passi a la primera, i que el moment en què no es veu res arribi més tard.",
    "fet": [
-    "En caure, 15 segons per decidir si tornes a la vida, un sol cop per partida, amb la targeta de la teva captura. L’anunci queda preparat i apagat.",
-    "Els enemics van un punt més lents i cada cop fa més mal.",
-    "Es puja de nivell més a poc a poc, i la multitud arriba al final del mapa."
+    "En caure, 15 segons per decidir si tornes a la vida, un sol cop per partida, amb la targeta com la de la teva captura. L’anunci queda preparat i apagat.",
+    "La calavera de la targeta, feta amb el mateix procés que els herois: volum, llum pintada i tinta.",
+    "Els enemics van un punt més lents i cada cop fa més mal: al Cementiri, amb la vida de sortida, al tercer cop ets a terra.",
+    "Es puja de nivell més a poc a poc, i la multitud arriba al final del mapa: a la meitat encara no hi ha ni una quarta part de la gent.",
+    "Sense cap millora, el jugador automàtic passa el primer mapa 38 vegades de cada 100; amb tot millorat, 88.",
+    "Proves passades: 438 proves de regles, 421 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Acabar de mesurar els quatre graus i els mapes dos i tres.",
-    "Proves i lliurament."
+   "captures": [
+    {
+     "fitxer": "shots/525-tornar-a-la-vida.jpg",
+     "peu": "La targeta de tornar a la vida, amb el compte enrere."
+    },
+    {
+     "fitxer": "shots/526-mig-mapa.jpg",
+     "peu": "A mig mapa: pocs enemics, i es veu què passa."
+    },
+    {
+     "fitxer": "shots/527-multitud-al-final.jpg",
+     "peu": "Quan falten deu segons, la multitud."
+    }
    ]
   },
   {
    "nom": "Atacs que es reconeixen",
    "versio": "0.074",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Cada atac ha de semblar el que és, i no una ratlla de llum.",
-   "inclou": [
-    "El Tall passa a ser una guadanya: gran, ben dibuixada, que cau de dalt a baix.",
-    "El mateix per a la resta d’artefactes que ataquen, un per un: martell, ganivet, fona, cometa, baldufa, òliba i companyia.",
-    "També les ultis i les fusions, que hereten la forma dels artefactes de què surten.",
-    "Cap raig i cap llampegueig a tota la pantalla, com fins ara."
+   "fet": [
+    "Setze eines noves (dalla, martell, ganivet, escut, cometa, baldufa, orbes i companyia), fetes amb el mateix procés que els herois.",
+    "El Tall és ara la Segadora: una dalla enorme que escombra el que tens al davant.",
+    "Les fusions i les ultis, repassades una per una amb les eines noves, i les icones de les targetes, fetes amb els mateixos dibuixos."
+   ],
+   "falta": [
+    "Una última passada mirant-ho tot en joc.",
+    "Proves i lliurament."
    ]
   },
   {

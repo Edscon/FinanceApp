@@ -12,6 +12,7 @@ def cercol(g, r=11.7):
 
 def fes(v):
     g = fig()
+    if v == 'cercol': g = fig(cap=0)  # tot sol: art/icones.py hi posa al davant les eines dels atacs
     if v == 'constellacio':
         B = g.R.T; P = [(-7.0, 5.6), (6.4, 6.8), (7.4, -5.4), (-5.4, -7.2)]; q = lambda x, y, z=0: B @ A(x, y, z); [g.posa('l%d' % i, con(q(*P[i], 0), q(*P[(i + 1) % 4], 0), 0.42, 0.42), '#c3a8ff', w=0.8, emet=1, res=0.1) for i in range(4)]; [g.posa('k%d' % i, con(q(0, 0, 1), q(*P[i], 0), 0.34, 0.34), '#c3a8ff', w=0.7, emet=1, res=0.1) for i in range(4)]
         g.posa('s', placa(estel(4, 7.6, 2.1), 1.7, q(0, 0, 3.4), B @ rot((0, 0, 1), 8), r=0.05, bisell=0.9), '#f4fbff', w=1.4, res=0.11, brill=0.5, emet=0.3, pell=taques('#ffffff', '#a8dcee', 2.4, 0.3, 4)); g.glow(q(0, 0, 4), 9, CY, 0.5)
@@ -75,4 +76,4 @@ def fes(v):
         g.glow((1, 3, 5), 10, '#35d6bd', 0.3)
     cercol(g); return g
 
-NOMS = {'ic_constellacio': 'constellacio', 'ic_perpetu': 'perpetu', 'ic_volca': 'volca', 'ic_puny': 'puny', 'ic_cuirassa': 'cuirassa', 'ic_batec': 'batec', 'ic_fil': 'fil', 'ic_tresor': 'tresor', 'ic_vendaval': 'vendaval', 'ic_pluja': 'pluja', 'ic_carnisser': 'carnisser', 'ic_ombra': 'ombra'}
+NOMS = {'ic_constellacio': 'constellacio', 'ic_perpetu': 'perpetu', 'ic_volca': 'volca', 'ic_puny': 'puny', 'ic_cuirassa': 'cuirassa', 'ic_batec': 'batec', 'ic_fil': 'fil', 'ic_tresor': 'tresor', 'ic_vendaval': 'vendaval', 'ic_pluja': 'pluja', 'ic_carnisser': 'carnisser', 'ic_ombra': 'ombra', 'ic_cercol': 'cercol'}

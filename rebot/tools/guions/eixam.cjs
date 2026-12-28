@@ -51,6 +51,8 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&idioma=es&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&idioma=en&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=textos&mode=eixam&seed=6&arts=orbes:3,tall:3,espurna:2,cor:1&fusio=fil&temps=200&fanals=2&text=2&daltonic=1&calma=1" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=tornar&mode=eixam&seed=5&fet=no&primera=no&temps=150&fanals=2&nivell=8&arts=orbes:2,cor:1" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=tornar&mode=eixam&seed=5&fet=no&primera=no&temps=150&fanals=2&nivell=8&arts=orbes:2,cor:1&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=viatge" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=viatge&viatge=1" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=panta&mode=eixam&nit=panta&seed=3&temps=250&fanals=4&morts=540&nivell=12&arts=orbes:3,tall:3,espurna:2" 360 760 2
@@ -432,7 +434,7 @@ module.exports = async (page, shot) => {
     const a = await mira('E.avis && { cara: E.avis.cara, text: E.avis.text, sub: E.avis.sub }');
     must(a && a.cara === 'titella' && /la Titella/.test(a.text) && /12|11/.test(a.sub), `en passar la Titella: ${JSON.stringify(a)}`);
     await shot('439-rang-passar.jpg');
-    await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; E.cua.length = 0; E.s.punts = 21400; E.s.hero.hp = 0; E.s.phase = 'mort'; E.fiT = 1.6; window.rebot.steps(2); });
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; E.cua.length = 0; E.s.punts = 21400; E.s.hero.hp = 0; Object.assign(E.s, { phase: 'mort', tornat: true }); E.fiT = 1.6; window.rebot.steps(2); });
     await page.waitForSelector('.rang-fi', { timeout: 5000 });
     await page.waitForTimeout(1200);
     const f = await page.locator('.rang-fi').innerText();
@@ -1081,7 +1083,7 @@ module.exports = async (page, shot) => {
     // El final de la partida també ho diu
     await R(() => {
       const E = J.estat();
-      E.s.phase = 'mort';
+      Object.assign(E.s, { phase: 'mort', tornat: true });
       E.fiT = 9;
       J.tick(1 / 60);
     });
@@ -1962,7 +1964,7 @@ module.exports = async (page, shot) => {
     await R(() => window.rebotBack());
     await page.waitForTimeout(300);
     // El final: els cofres oberts i el que es portava
-    await R(() => { const { s } = window.rebot.EIXAM.estat(); Object.assign(s, { revives: 0, phase: 'mort' }); s.hero.hp = 0; for (let i = 0; i < 400 && !document.querySelector('.vel.on'); i++) window.rebot.EIXAM.tick(1 / 60); });
+    await R(() => { const { s } = window.rebot.EIXAM.estat(); Object.assign(s, { revives: 0, phase: 'mort', tornat: true }); s.hero.hp = 0; for (let i = 0; i < 400 && !document.querySelector('.vel.on'); i++) window.rebot.EIXAM.tick(1 / 60); });
     await page.waitForTimeout(1600);
     must((await page.locator('.vel.on .trob-ic').count()) === n, 'al final no hi són totes');
     await falten('final');
@@ -2036,7 +2038,7 @@ module.exports = async (page, shot) => {
     await R((de) => {
       const E = window.rebot.EIXAM.estat();
       E.save.stats.nits = 3;
-      E.s.hero.hp = E.s.hero.maxHp = [40, 90, 120][de]; // a cada mapa els cops treuen més
+      E.s.hero.hp = E.s.hero.maxHp = [120, 200, 260][de]; // a cada mapa els cops treuen més
       E.s.power *= [1, 5, 25][de]; // la força que ja tindria si hagués fet els mapes d'abans
       // A la vora del portal, que es vegi, però sense entrar-hi
       const { portal: P } = E.s;
@@ -2801,13 +2803,69 @@ module.exports = async (page, shot) => {
     return;
   }
 
+  if (what === 'tornar') {
+    // Caure i tornar-se a aixecar: el compte enrere, els dos botons, un sol cop per partida, i què passa si no es tria res
+    const quin = [q.get('idioma'), q.has('text') && 'gran'].filter(Boolean).join('-');
+    const cau = () => R(() => {
+      window.rebot.manual(true);
+      const E = window.rebot.EIXAM.estat();
+      for (let i = 0; i < 600 && E.s.phase === 'joc'; i++) {
+        Object.assign(E.s.hero, { hp: 0.5, inv: 0 });
+        for (const e of E.s.foes.slice(0, 5)) Object.assign(e, { x: E.s.hero.x, y: E.s.hero.y });
+        window.rebot.steps(1);
+      }
+      window.rebot.steps(80);
+      return E.s.phase;
+    });
+    must((await cau()) === 'mort', 'no cau');
+    await page.waitForSelector('.fitxa-tornar', { timeout: 4000 });
+    await page.waitForTimeout(450);
+    const xifra = () => page.locator('.fitxa-tornar .compte b').innerText();
+    must(/^1[45]$/.test(await xifra()), `el compte comença a ${await xifra()}`);
+    await R(() => window.rebot.steps(60 * 3));
+    must(/^1[12]$/.test(await xifra()), `al cap de tres segons, ${await xifra()}`);
+    await alLloc('tornar a la vida'); // i que hi hagi tots els textos
+    await R(() => window.rebotBack());
+    must(await page.locator('.fitxa-tornar').isVisible(), 'la tecla de tornar enrere el tanca');
+    await shot(quin ? `eixam-tornar-${quin}.jpg` : '460-tornar.jpg');
+    await page.locator('.fitxa-tornar .reviu').click();
+    await page.waitForTimeout(250);
+    const r = await mira('({ fase: E.s.phase, ple: E.s.hero.hp === E.s.hero.maxHp, fet: !!E.fet })');
+    must(r.fase === 'joc' && r.ple && !r.fet && !(await obert()), `en reviure: ${JSON.stringify(r)}`);
+    await R(() => window.rebot.steps(12));
+    if (!quin) await shot('461-tornat.jpg');
+    // El segon cop ja no pregunta res: el final de sempre
+    must((await cau()) === 'mort', 'no torna a caure');
+    await R(() => window.rebot.steps(60));
+    await page.waitForSelector('.vel.on .final', { timeout: 4000 });
+    must(!(await page.locator('.fitxa-tornar').count()), 'torna a preguntar-ho');
+    // I si s'acaba el temps sense triar, també
+    await page.reload();
+    await page.waitForFunction(() => window.rebot && window.rebot.EIXAM.estat(), null, { timeout: 20000 });
+    must((await cau()) === 'mort', 'no cau, la segona partida');
+    await page.waitForSelector('.fitxa-tornar', { timeout: 4000 });
+    await R(() => window.rebot.steps(60 * 16));
+    await page.waitForSelector('.vel.on .final', { timeout: 4000 });
+    // Ni si es diu que no
+    await page.reload();
+    await page.waitForFunction(() => window.rebot && window.rebot.EIXAM.estat(), null, { timeout: 20000 });
+    must((await cau()) === 'mort', 'no cau, la tercera partida');
+    await page.waitForSelector('.fitxa-tornar', { timeout: 4000 });
+    await page.waitForTimeout(400);
+    await page.locator('.fitxa-tornar .deixa').click();
+    await R(() => window.rebot.steps(30));
+    await page.waitForSelector('.vel.on .final', { timeout: 4000 });
+    must(!(await page.locator('.fitxa-tornar').count()), 'després de dir que no, ho torna a preguntar');
+    return;
+  }
+
   if (what === 'premis') {
     // El final d'una nit en què s'han fet proeses: surten al resum, i a la nit següent ja hi ha els artefactes que obren
     const idioma = q.get('idioma');
     await R(() => {
       const E = window.rebot.EIXAM.estat();
       window.rebot.manual(true);
-      Object.assign(E.s, { foses: 2, elits: 16, revives: 0, phase: 'mort' });
+      Object.assign(E.s, { foses: 2, elits: 16, revives: 0, phase: 'mort', tornat: true });
       E.s.hero.hp = 0;
       for (let i = 0; i < 400 && !document.querySelector('.vel.on'); i++) window.rebot.EIXAM.tick(1 / 60);
     });

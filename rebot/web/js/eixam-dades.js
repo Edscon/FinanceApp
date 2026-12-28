@@ -577,15 +577,15 @@ export const REGALS = {
 export const PISTES = ['ulti', 'cofre', 'portal', 'indret', 'esclat', 'temps', 'furia', 'far_atura', 'far_mantell', 'far_encen', 'far_fosc', 'vidre'];
 
 export const VIATGE = {
-  dura: 300, avisos: [60, 10], ve: 2.4, desperta: 120, brot: 22,
+  dura: 300, avisos: [60, 10], ve: 2.4, desperta: 78, brot: 22,
   cap: { retira: 12, espera: 4, amb: 6, sols: 30, pocs: 7, torna: 30, cansa: [45, 45] },
   corba: {
-    gent: [[0, 0], [0.2, 0.07], [0.4, 0.2], [0.6, 0.34], [0.68, 0.6], [0.8, 0.84], [0.92, 1], [1, 1]],
+    gent: [[0, 0], [0.25, 0.07], [0.5, 0.18], [0.7, 0.32], [0.78, 0.58], [0.88, 0.84], [0.95, 1], [1, 1]],
     vida: [[0, 0], [0.3, 0.18], [0.6, 0.47], [0.85, 0.9], [1, 1]],
   },
   gent: { mapa: [0, 3.3, 5.3, 12.5], rellotge: [8.5, 8.2, 8.2, 0], segon: 1 / 18 },
-  vida: { mapa: [0, 12.1, 34.5, 37.5], rellotge: [7.5, 11.9, 18.8, 0], segon: 1 / 13 },
-  xp: [1, 2.3, 3.6, 1],
+  vida: { mapa: [0, 16.5, 44, 47], rellotge: [10.2, 15, 24.5, 0], segon: 1 / 13 },
+  xp: [1, 1.8, 2.7, 1],
   forts: {
     dia: [
       [[50, 0], [95, 1], [140, 0], [195, 1], [226, 1, 0], [256, 1, 0]],
@@ -596,9 +596,9 @@ export const VIATGE = {
     cada: 50, min: 14,
   },
   graus: [[1, 1, 1, 1], [1, 1.2, 1.05, 2.2], [1, 1.75, 2, 5.6], [1, 1, 1, 1]],
-  capgraus: [[1, 1, 1, 1], [1, 1, 1, 1.1], [1, 1.1, 1.35, 2], [1, 0.85, 1, 1.55]], vidacap: [235000, 2200000, 11500000, 66000000],
+  capgraus: [[1, 1, 1, 1], [1, 1, 1, 1.1], [1, 1.1, 1.35, 2], [1, 0.85, 1, 1.55]], vidacap: [270000, 3000000, 15500000, 75000000],
   avis: [null, 'Aquí cada cop treu mig cor més', 'Aquí cada cop treu un cor més', 'L’últim combat. D’aquí no se’n surt per cap portal'],
-  amb: 0.35, cors: 3, cop: [0, 1, 2, 3], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
+  amb: 0.35, cors: 3, cop: [1.25, 2.25, 3.25, 4.25], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
   portal: { sep: 47, r: 13, obre: 1.6, entra: 0.7, passa: 1.1, lluny: [74, 20], mossega: [120, 60] },
   punts: { mort: 1, fort: 25, cap: 500, fanal: 50, cada: 20 },
   paga: { fanal: 5, cofre: 2.5, cap: 25, mapa: [1, 1.5, 2, 4], canvi: 500, granats: 5 },
@@ -741,8 +741,8 @@ export const RETIRATS = ['ull'];
 export const FANALS = 4; // els que es poden encendre a cada mapa
 // Quanta gent ve i com de dura és. surt: enemics per segon, i els que s'hi sumen per cada punt de `pressure`. alhora: el mateix, dels que hi
 // pot haver a la vegada. vida: per quant es multiplica la de tots amb la pressió p: vida[0] + vida[1]·p + vida[2]·p² + vida[3]·p³. pas: el que corren de més
-// per cada punt, i com a molt.
-export const RITME = { surt: [1.1, 1.8], alhora: [12, 21], vida: [1, 0.6, 0.5, 0.12], pas: [0.075, 0.75] };
+// per cada punt, com a molt, i de sortida. nivell: el que costa pujar del nivell n al següent: nivell[0] + nivell[1]·n^nivell[2].
+export const RITME = { surt: [1.1, 1.8], alhora: [12, 21], vida: [1, 0.6, 0.5, 0.12], pas: [0.055, 0.55, 0.84], nivell: [4, 2.4, 1.76] };
 export const LLUM = [30, 120, 240, 380]; // enemics que has de vèncer sent dins del cercle de cada fanal per encendre'l, al primer mapa (vegeu VIATGE.llum)
 
 // El que dona cada fanal, a més de deixar fondre

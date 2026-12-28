@@ -2425,7 +2425,7 @@ function vida(E) {
   const alt = 2.9 * LLETRA;
   const x = h.x - w / 2 + (E.malT > 0 && !ACC.calm ? Math.sin(E.malT * 60) * 1.6 * E.malT : 0);
   const y = h.y - sprite(postura(HEROES[h.type].sprite, ''), E.res).oy * HEROI * UD.gegant(E) - 7 * LLETRA;
-  const poca = h.hp <= 2;
+  const poca = h.hp <= 1 + VIATGE.cop[s.mapa]; // amb un altre cop, cau
   ctx.fillStyle = INK;
   ctx.fillRect(x - 0.9, y - 0.9, w + 1.8, alt + 1.8);
   ctx.fillStyle = '#3a2224';
@@ -3003,7 +3003,7 @@ export function pinta(E) {
   VI.placa(E);
   if (s.far) FD.alba(E);
   // Vermell a les vores quan et toquen o quan et queda poca vida
-  const low = s.hero.hp > 0 && s.hero.hp <= 2 && s.phase === 'joc' ? 0.16 + 0.07 * Math.sin(E.time * 4.2) : 0;
+  const low = s.hero.hp > 0 && s.hero.hp <= 1 + VIATGE.cop[s.mapa] && s.phase === 'joc' ? 0.16 + 0.07 * Math.sin(E.time * 4.2) : 0;
   const a = Math.max(low, Math.min(0.34, E.malT * 0.8)); // només a les vores: el camp s'ha de continuar veient
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (a > 0.01) {

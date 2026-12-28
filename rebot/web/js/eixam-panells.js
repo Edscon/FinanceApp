@@ -1,6 +1,6 @@
 // eixam-panells.js — L'Eixam: els panells. Triar un artefacte en pujar de nivell, fondre'n dos a la llum d'un fanal i mirar
 // el que portes. Els marcs, els botons i les targetes són els de tot el joc (ui.js).
-import { el, frame, iconEl, spriteEl, button, show, close, hash } from './ui.js';
+import { el, frame, iconEl, spriteEl, button, show, close, hash, midaPx } from './ui.js';
 import * as A from './audio.js';
 import { T, tr, put, num } from './i18n.js';
 import { ARTEFACTES, RECEPTES, PARELLA, EXTRES, PROESES, MERCAT, MENES, REACCIONS, reaccioDe } from './eixam-dades.js';
@@ -14,6 +14,8 @@ import { perReaccio } from './eixam-mostra.js';
 import { ULTIS } from './eixam-ulti.js';
 import { colorDe } from './eixam-ulti-dibuix.js';
 import * as PROESA from './proeses.js';
+import { marca } from './anuncis.js';
+import * as ATC from './atacs.js';
 import { MAX_LVL, isMax } from './eixam.js';
 
 const LINIA = { nou: '#4a4750', fos: '#c9613a' };
@@ -436,6 +438,47 @@ export function blocUlti(s, onPosa) {
   b.append(tx);
   if (Q.te.length > 1) b.append(el('p', 'nota', 'Toca’n una per posar-la. La càrrega es queda igual.'));
   return b;
+}
+
+// Tornar a la vida: una targeta petita amb el compte enrere dins d'un rombe que es va buidant. Qui porta el compte és eixam-joc.js, amb el que retorna:
+// posa(queda, total). onTria(true), si hi torna; quan s'acaba el temps, és com dir que no
+export function tornar({ total, onTria }) {
+  const body = el('div', 'cos eixam-tornar');
+  const c = el('div', 'fitxa-tornar');
+  frame(c, { fill: '#1b1a20', inner: '#6d665f', line: 2.4, shade: 0.16, light: 0.03 });
+  const flama = el('div', 'flama');
+  flama.append(ATC.llenc('torna', midaPx(76)));
+  const rellotge = el('div', 'compte');
+  rellotge.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="fons" d="M92 50 50 92 8 50 50 8Z"/><path class="queda" pathLength="100" d="M92 50 50 92 8 50 50 8Z"/></svg>';
+  const xifra = el('b', null, String(total));
+  rellotge.append(xifra);
+  const queda = rellotge.querySelector('.queda');
+  let fet = false;
+  const armat = performance.now() + 300;
+  const tria = (hiTorna) => {
+    if (fet || performance.now() < armat) return;
+    fet = true;
+    escolta(null);
+    close(true);
+    onTria(hiTorna);
+  };
+  const si = button('Reviu', () => tria(true), 'reviu', { fill: '#a3201c', inner: '#ff7a5c', line: 1.6, shade: 0.22, light: 0.08 });
+  marca(si);
+  const no = button('Deixa-ho', () => tria(false), 'deixa', { fill: '#1f1e24', inner: '#6d665f', line: 1.6, shade: 0.16, light: 0.03 });
+  const peu = el('div', 'peu-tornar');
+  peu.append(si, no);
+  c.append(flama, rellotge, el('h2', null, 'Vols tornar a la vida?'), el('p', null, 'Un sol cop per partida'), el('hr'), peu);
+  body.append(c);
+  show(body, 'caigut');
+  escolta((e) => {
+    if (e.key === 'Enter' || e.key === '1') tria(true);
+    else if (e.key === '2') tria(false);
+  });
+  return (ara) => {
+    const g = (1 - Math.max(0, ara) / total) * 50; // es buida des del cantó dret, cap amunt i cap avall alhora
+    queda.style.strokeDasharray = `0 ${g} ${100 - 2 * g} ${g + 1}`;
+    xifra.textContent = String(Math.max(0, Math.ceil(ara)));
+  };
 }
 
 // L'altar: tria'n una de tres o, amb prou or, emporta-te-les totes. onPick(id): la triada, o null si són totes

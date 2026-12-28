@@ -70,7 +70,7 @@ function azar(a) {
   return f;
 }
 
-export const needOf = (level) => Math.round(3 + 1.62 * level ** 1.76);
+export const needOf = (level) => Math.round(RITME.nivell[0] + RITME.nivell[1] * level ** RITME.nivell[2]);
 export const defOf = (id) => ARTEFACTES[id] || RECEPTES[id];
 const HN = 2048;
 
@@ -90,7 +90,7 @@ export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler
     mapa: ruta.length - 1, llavor: seed, tm: 0, mes: 0, vencuts: [], portal: null, tresors: 0, punts: 0, encesos: 0, copsMapa: 0, mira: [0, 0],
     abans: { t: 0, morts: 0, cofres: 0, punts: 0 }, // com s'ha arribat a aquest mapa
     guany: 0, net: null, multMax: 1, // les espurnes guanyades, els cops rebuts al mapa més net on s'ha vençut el cap, i el que més s'han multiplicat els punts
-    phase: 'joc', view, power, power0: power, pace: speed * TRETS[hero].pas, revives,
+    phase: 'joc', tornat: false, view, power, power0: power, pace: speed * TRETS[hero].pas, revives,
     tret: tretNou(rank), rebaixa: clamp(discount, 0, 0.5), sort: luck, oberts: [...oberts], crida: crida && (RECEPTES[crida] || esFos(crida)) ? crida : null, foses: 0, cim: 0, llegendes: 0, // foses: fusions fetes en aquest viatge; cim: fins a quin nivell ha arribat un artefacte; llegendes: pujades llegendàries
     hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, crit, r: 5.2, inv: 0, walk: false, snare: 0, kx: 0, ky: 0 },
     load: 0, whip: null, sense: 1,
@@ -747,6 +747,20 @@ function hitHero(s, n, e) {
     s.phase = 'mort';
     s.events.push({ t: 'fi', x: h.x, y: h.y });
   }
+  return true;
+}
+// Un cop per partida, qui ha caigut es pot tornar a aixecar: amb tota la vida, uns segons sense rebre i el que tenia a sobre, escombrat
+export const potTornar = (s) => s.phase === 'mort' && !s.tornat;
+export function torna(s) {
+  if (!potTornar(s)) return false;
+  const h = s.hero;
+  s.tornat = true;
+  s.phase = 'joc';
+  Object.assign(h, { hp: h.maxHp, inv: 3, vx: 0, vy: 0, kx: 0, ky: 0, walk: false });
+  s.load = 0;
+  for (const k of ['bolts', 'marks']) s[k] = s[k].filter((o) => hyp(o.x - h.x, o.y - h.y) > 120);
+  blast(s, h.x, h.y, 120, 30, { by: 'fanal', push: 260 });
+  s.events.push({ t: 'reviu', x: h.x, y: h.y, torna: true });
   return true;
 }
 
@@ -1832,7 +1846,7 @@ function spawn(s, type, x, y, o = {}) {
   const hp = d.hp * hpk;
   const e = enemic({
     id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
-    fast: (0.92 + s.rnd() * 0.16 + Math.min(RITME.pas[1], RITME.pas[0] * p)) * g.pas, face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
+    fast: (RITME.pas[2] + s.rnd() * 0.16 + Math.min(RITME.pas[1], RITME.pas[0] * p)) * g.pas, face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
     stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: TICS.slice(), boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
   });
   if (o.kick) {
@@ -3749,7 +3763,7 @@ export function repren(text, view = VISTA) {
       for (let i = 0; i + 1 < (e.tick || []).length; i += 2) if (Number.isInteger(e.tick[i]) && e.tick[i] < tick.length) tick[e.tick[i]] = e.tick[i + 1];
       return enemic({ ...e, tick });
     });
-    if (format !== FORMAT || !['joc', 'passa', 'alba'].includes(o.phase) || !INICI[o.hero.type] || !o.slots.every((a) => a.ids.every(defOf)) || !o.foes.every((e) => FOES[e.type]) || (o.nit && !NITS[o.nit])) return null;
+    if (format !== FORMAT || !(['joc', 'passa', 'alba'].includes(o.phase) || potTornar(o)) || !INICI[o.hero.type] || !o.slots.every((a) => a.ids.every(defOf)) || !o.foes.every((e) => FOES[e.type]) || (o.nit && !NITS[o.nit])) return null;
     // Una nit desada abans que n'hi hagués més d'una és del Cementiri, i no té res del que ha vingut després. D'abans del viatge, eren nits
     // soltes: es reprèn al mapa que toca, amb el rellotge segons els fanals que ja hi havia encesos
     if (o.mapa === undefined) {

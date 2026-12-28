@@ -7,7 +7,7 @@ import { SOLES } from './taula-icones.js';
 const LLOC = new URL('../assets/art/', import.meta.url).href;
 const COPS = 5; // si un fitxer falla tantes tongades seguides, no s'espera més
 // Els que es fan servir a cada fotograma es guarden ja descomprimits: si el navegador els oblida, refer-los atura el joc un moment
-const SEMPRE = new Set(['icones_inici', 'icones', 'marcs', 'efectes']);
+const SEMPRE = new Set(['icones_inici', 'icones', 'marcs', 'efectes', 'atacs']);
 // Un fitxer: { im, ok, espera, blob: tal com ha arribat, obert: descomprimit de moment, falla: quan ha fallat, cops: quantes tongades }
 const fets = new Map();
 const oients = new Set();
@@ -176,8 +176,8 @@ export function part(noms) {
   return { k: total ? fet / total : 1, falla };
 }
 
-// Tots els fitxers del joc. Les icones, els marcs, els efectes i les cares del rànquing tenen la seva pròpia taula.
-export const TOTES = ['icones_inici', 'marcs', 'icones', 'icones_equip', 'icones_fos', 'efectes', 'cares', 'bustos', ...SOLES, ...new Set(Object.keys(TAULA).map(fitxer))];
+// Tots els fitxers del joc. Les icones, els marcs, els efectes, els atacs i les cares del rànquing tenen la seva pròpia taula.
+export const TOTES = ['icones_inici', 'marcs', 'icones', 'icones_equip', 'icones_fos', 'efectes', 'atacs', 'cares', 'bustos', ...SOLES, ...new Set(Object.keys(TAULA).map(fitxer))];
 
 // Quant ocupa un dibuix, en unitats del joc i amb l'origen al punt d'on penja: [x, y, amplada, alçada]
 export function caixa(nom) {

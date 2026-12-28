@@ -35,6 +35,7 @@ import { HEROES } from './data.js';
 import { alEixam } from './herois.js';
 import * as EQUIP from './equip.js';
 import * as PROESA from './proeses.js';
+import * as AN from './anuncis.js';
 import { PAL, llumDe, postura, prepare, clearSprites, quedaNomes } from './art.js';
 import { enOrdre, totDe } from './carregues.js';
 import { fixa } from './imatges.js';
@@ -155,7 +156,7 @@ function aPunt() {
 
 // Desa la nit tal com és ara, per si el sistema tanca l'aplicació
 export function guarda() {
-  if (!E || E.fet || !E.o.guarda || E.s.phase !== 'joc') return;
+  if (!E || E.fet || !E.o.guarda || !(E.s.phase === 'joc' || X.potTornar(E.s))) return;
   E.o.guarda(X.desa(E.s));
   // I les pistes que s'han ensenyat aquesta nit, perquè no tornin a sortir si la nit es reprèn
   if (E.desar) E.o.store();
@@ -237,6 +238,41 @@ function prova(q) {
   else if (m) (s.mercat.n = Math.max(0, (+m || 1) - 1)), X.para(s);
   if (q.get('fet') === 'no') s.fets.espera = 1e9;
   else if (q.get('fet')) X.passa(s, q.get('fet'));
+}
+
+// Ha caigut: quinze segons per dir si hi torna, un sol cop per partida
+const TORNAR = 15;
+function obreTornar() {
+  E.joy = null;
+  E.tecles.clear();
+  const posa = PANELL.tornar({ total: TORNAR, onTria: (hiTorna) => {
+    E.tornar = null;
+    if (!hiTorna) return void acaba(false);
+    const e = E;
+    E.anunci = true;
+    AN.mira('tornar').then((vist) => {
+      if (E !== e) return;
+      E.anunci = false;
+      if (!vist) return void acaba(false);
+      X.torna(E.s);
+      E.fiT = 0;
+      E.arrenca = 0;
+      guarda();
+    });
+  } });
+  E.tornar = { t: TORNAR, posa };
+  A.play('compte');
+}
+function avancaTornar(dt) {
+  const q = E.tornar;
+  const abans = Math.ceil(q.t);
+  q.t -= dt;
+  q.posa(q.t);
+  if (Math.ceil(q.t) < abans && q.t < 5 && q.t > 0) A.play('compte', { k: 1 - q.t / 5 });
+  if (q.t > 0) return;
+  E.tornar = null;
+  UI.close(true);
+  acaba(false);
 }
 
 function acaba(won, quit = false) {
@@ -655,11 +691,12 @@ function passa(ev) {
       A.buzz(45);
       break;
     case 'reviu':
-      avisa({ text: 'Segon alè', dur: 1.6 });
+      if (!ev.torna) avisa({ text: 'Segon alè', dur: 1.6 });
       anell(ev.x, ev.y, 8, 100, PAL.spirit, 0.7, 3, true);
       A.play('revive');
       break;
     case 'fi':
+      guarda(); // si es tanca el joc amb el compte enrere en marxa, en tornar-hi es torna a trobar
       E.lent = 0.5;
       E.avis = null;
       E.cua.length = 0;
@@ -1717,8 +1754,11 @@ export function tick(dt, cec = false) {
       A.play('passa', undefined, 1);
     }
   }
-  if (s.phase === 'mort' && E.fiT > 1.5) acaba(false);
-  else if (E.guanyada) acaba(true);
+  if (E.tornar) avancaTornar(dt);
+  else if (s.phase === 'mort' && !E.fet && !E.anunci && E.fiT > (X.potTornar(s) ? 0.9 : 1.5)) {
+    if (X.potTornar(s) && !E.auto) obreTornar();
+    else acaba(false);
+  } else if (E.guanyada) acaba(true);
   if (!E || cec) return;
   // Amb targetes que es mouen al davant, el camp de darrere s'està quiet: n'hi ha prou de repintar-lo de tant en tant
   const hiHa = avancaMostres(dt);
