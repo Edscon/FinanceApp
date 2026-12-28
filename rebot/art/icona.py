@@ -17,8 +17,8 @@ ARREL = os.path.join(AQUI, '..')
 RES = os.path.join(ARREL, 'android', 'res')
 CLASSICA = dict(mdpi=48, hdpi=72, xhdpi=96, xxhdpi=144, xxxhdpi=192)
 CAPA = dict(xhdpi=216, xxhdpi=324, xxxhdpi=432)   # 108 dp; se'n veuen com a molt els 72 del mig
-TROS = (0.7, 23.2, 26.6)                          # el tros del dibuix que es veu (centre i costat), en unitats de la maqueta
-TROS_CAPA = (1.7, 22.9, 29.0 * 1.5)               # el mateix per a la icona de dues capes, que molts telèfons retallen en rodó
+TROS = (1.9, 22.9, 31.0)                          # el tros del dibuix que es veu (centre i costat), en unitats de la maqueta
+TROS_CAPA = (2.3, 23.2, 33.0 * 1.5)               # el mateix per a la icona de dues capes, que molts telèfons retallen en rodó
 CLAR, MIG, FOSC = '#f2c468', '#b4702c', '#34180f'  # llum d'espelma: fa ressaltar el fanal blau i la bufanda
 
 
@@ -59,10 +59,14 @@ def sencera(n, cantons=True):
     return im
 
 
-def un_color(im):
-    """Per a les icones amb tema d'Android 13: la roba i la llum plenes; la foscor i les línies, buides."""
-    a = np.asarray(im, float) / 255; l = a[..., :3].max(-1); llum = a[..., 2] > a[..., 0] * 1.5; k = np.where(llum, np.clip((a[..., 0] - 0.36) / 0.2, 0, 1), np.clip((l - 0.19) / 0.12, 0, 1)); k = k * k * (3 - 2 * k)
+def un_color(im, tros, vidre=(-0.6, 9.2, 14.6, 23.4)):
+    """Per a les icones amb tema d'Android 13: la silueta plena, amb els ulls, la boca i les línies de tinta buits. `vidre`: on és la cara (x, x, y, y, en unitats)."""
+    a = np.asarray(im, float) / 255; n = im.width; gran = a[..., :3].max(-1); cx, cy, c = tros
+    Y, X = np.mgrid[0:n, 0:n]; x, y = X / n * c + cx - c / 2, cy + c / 2 - Y / n * c
+    cara = (x > vidre[0]) & (x < vidre[1]) & (y > vidre[2]) & (y < vidre[3])
+    k = np.clip((gran - 0.2) / 0.06, 0, 1) * np.where(cara, np.clip((0.8 - a[..., 1]) / 0.06, 0, 1), 1)
     o = np.full(a.shape, 255.0); o[..., 3] = 255 * k * np.clip((a[..., 3] - 0.7) / 0.25, 0, 1)
+    m = Image.fromarray(o[..., 3].astype('uint8')).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7)); o[..., 3] = m
     return Image.fromarray(o.astype('uint8'))
 
 
@@ -81,7 +85,7 @@ if __name__ == '__main__':
     for d, n in CLASSICA.items(): desa(sencera(n), RES, f'mipmap-{d}', 'ic_launcher.png')
     for d, n in CAPA.items():
         h = heroi(n, TROS_CAPA)
-        desa(h, RES, f'mipmap-{d}', 'ic_launcher_heroi.png'); desa(un_color(h), RES, f'mipmap-{d}', 'ic_launcher_mono.png')
+        desa(h, RES, f'mipmap-{d}', 'ic_launcher_heroi.png'); desa(un_color(h, TROS_CAPA), RES, f'mipmap-{d}', 'ic_launcher_mono.png')
         desa(fons(n, 1 / 1.5).convert('RGB'), RES, f'mipmap-{d}', 'ic_launcher_fons.png'); desa(sencer(n), RES, f'mipmap-{d}', 'inici_heroi.png')
     desa(sencera(512, False).convert('RGB'), ARREL, 'botiga', 'icona-512.png'); desa(sencera(512), ARREL, 'seguiment', 'shots', '36-icona.png')
     print('icones desades a android/res, botiga i seguiment')

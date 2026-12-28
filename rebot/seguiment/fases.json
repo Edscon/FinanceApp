@@ -26,34 +26,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/40-sala-abans.jpg",
-     "peu": "Abans (versió 0.001)"
+     "peu": "Abans (versió 0.001)",
+     "x": 0,
+     "w": 360
     },
     {
-     "fitxer": "shots/41-sala-ara.jpg",
-     "peu": "Ara: línia fina, terra net i sala més gran"
+     "peu": "Ara: línia fina, terra net i sala més gran",
+     "x": 364,
+     "w": 360
     },
     {
-     "fitxer": "shots/42-campament-abans.jpg",
-     "peu": "Campament, abans"
+     "peu": "Campament, abans",
+     "x": 728,
+     "w": 360
     },
     {
-     "fitxer": "shots/43-campament-ara.jpg",
-     "peu": "Campament, ara"
+     "peu": "Campament, ara",
+     "x": 1092,
+     "w": 360
     },
     {
-     "fitxer": "shots/45-cap-ara.jpg",
-     "peu": "Cap final de la Brasa"
+     "peu": "Cap final de la Brasa",
+     "x": 1456,
+     "w": 360
     },
     {
-     "fitxer": "shots/44-targetes-ara.jpg",
-     "peu": "Targetes planes amb vora fina"
+     "peu": "Targetes planes amb vora fina",
+     "x": 1820,
+     "w": 360
     },
     {
-     "fitxer": "shots/46-millores-ara.jpg",
-     "peu": "Icones amb la línia nova"
+     "peu": "Icones amb la línia nova",
+     "x": 2184,
+     "w": 360
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-01.jpg",
+    "w": 2544,
+    "h": 800
+   }
   },
   {
    "nom": "Interfície i marcadors",
@@ -72,30 +84,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/47-final.jpg",
-     "peu": "Final de partida: camí, xifres i espurnes"
+     "peu": "Final de partida: camí, xifres i espurnes",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/48-victoria.jpg",
-     "peu": "Victòria"
+     "peu": "Victòria",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/49-pausa.jpg",
-     "peu": "Pausa amb les relíquies"
+     "peu": "Pausa amb les relíquies",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/50-tria.jpg",
-     "peu": "Tria de relíquia amb el que ja portes"
+     "peu": "Tria de relíquia amb el que ja portes",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/52-botiga.jpg",
-     "peu": "Botiga amb el que ja portes"
+     "peu": "Botiga amb el que ja portes",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/51-transicio.jpg",
-     "peu": "Canvi de sala: el cercle es tanca sobre la porta"
+     "peu": "Canvi de sala: el cercle es tanca sobre la porta",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-02.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Sensació de joc",
@@ -115,22 +138,31 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/56-cop-abans.jpg",
-     "peu": "Un cop, abans (versió 0.003)"
+     "peu": "Un cop, abans (versió 0.003)",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/57-cop-ara.jpg",
-     "peu": "El mateix cop, ara: esclat, tinta i estela"
+     "peu": "El mateix cop, ara: esclat, tinta i estela",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/53-punteria.jpg",
-     "peu": "Punteria: marca el rebot i el mal que farà"
+     "peu": "Punteria: marca el rebot i el mal que farà",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/55-tinta.jpg",
-     "peu": "La tinta deixa taques al terra"
+     "peu": "La tinta deixa taques al terra",
+     "x": 1149,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-03.jpg",
+    "w": 1528,
+    "h": 800
+   }
   },
   {
    "nom": "Herois: nivell propi",
@@ -151,18 +183,26 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/58-herois-nivells.jpg",
-     "peu": "Cada heroi amb el seu nivell i el que ve"
+     "peu": "Cada heroi amb el seu nivell i el que ve",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/59-final-vidres.jpg",
-     "peu": "Final de partida: experiència i pujada de nivell"
+     "peu": "Final de partida: experiència i pujada de nivell",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/60-clavada.jpg",
-     "peu": "Clavada millorada: colpeja al voltant"
+     "peu": "Clavada millorada: colpeja al voltant",
+     "x": 766,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-04.jpg",
+    "w": 1145,
+    "h": 800
+   }
   },
   {
    "nom": "Herois redibuixats i retrats",
@@ -183,34 +223,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/61-herois-abans.jpg",
-     "peu": "Els herois, abans (versió 0.005)"
+     "peu": "Els herois, abans (versió 0.005)",
+     "x": 0,
+     "w": 438
     },
     {
-     "fitxer": "shots/62-herois-ara.jpg",
-     "peu": "Els herois, ara: drets i fets una bola"
+     "peu": "Els herois, ara: drets i fets una bola",
+     "x": 442,
+     "w": 420
     },
     {
-     "fitxer": "shots/63-retrats.jpg",
-     "peu": "Els quatre retrats"
+     "peu": "Els quatre retrats",
+     "x": 866,
+     "w": 620
     },
     {
-     "fitxer": "shots/64-targetes-retrat.jpg",
-     "peu": "Les targetes del campament, amb retrat"
+     "peu": "Les targetes del campament, amb retrat",
+     "x": 1490,
+     "w": 379
     },
     {
-     "fitxer": "shots/65-final-retrat.jpg",
-     "peu": "El retrat al final de la partida"
+     "peu": "El retrat al final de la partida",
+     "x": 1873,
+     "w": 379
     },
     {
-     "fitxer": "shots/66-campament-herois.jpg",
-     "peu": "Tots quatre al campament"
+     "peu": "Tots quatre al campament",
+     "x": 2256,
+     "w": 360
     },
     {
-     "fitxer": "shots/67-icona.png",
-     "peu": "La icona nova de l'aplicació"
+     "peu": "La icona nova de l'aplicació",
+     "x": 2620,
+     "w": 800
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-05.jpg",
+    "w": 3420,
+    "h": 800
+   }
   },
   {
    "nom": "Dos herois nous",
@@ -231,38 +283,51 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/75-herois-nous-detall.jpg",
-     "peu": "El Cremallot i el Pescallunes, drets i fets una bola"
+     "peu": "El Cremallot i el Pescallunes, drets i fets una bola",
+     "x": 0,
+     "w": 841
     },
     {
-     "fitxer": "shots/73-herois-sis.jpg",
-     "peu": "Els sis herois junts"
+     "peu": "Els sis herois junts",
+     "x": 845,
+     "w": 2522
     },
     {
-     "fitxer": "shots/74-retrats-sis.jpg",
-     "peu": "Els sis retrats"
+     "peu": "Els sis retrats",
+     "x": 3371,
+     "w": 3596
     },
     {
-     "fitxer": "shots/68-cremallot-metxa.jpg",
-     "peu": "Cremallot: la flama queda encesa a terra"
+     "peu": "Cremallot: la flama queda encesa a terra",
+     "x": 6971,
+     "w": 379
     },
     {
-     "fitxer": "shots/69-cremallot-esclat.jpg",
-     "peu": "Cremallot: quan s'atura, la flama esclata"
+     "peu": "Cremallot: quan s'atura, la flama esclata",
+     "x": 7354,
+     "w": 379
     },
     {
-     "fitxer": "shots/70-pescallunes-estrebada.jpg",
-     "peu": "Pescallunes: l'estrebada aplega els enemics"
+     "peu": "Pescallunes: l'estrebada aplega els enemics",
+     "x": 7737,
+     "w": 379
     },
     {
-     "fitxer": "shots/71-herois-nous.jpg",
-     "peu": "Les targetes dels herois nous"
+     "peu": "Les targetes dels herois nous",
+     "x": 8120,
+     "w": 379
     },
     {
-     "fitxer": "shots/72-campament-sis.jpg",
-     "peu": "Tots sis al campament"
+     "peu": "Tots sis al campament",
+     "x": 8503,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-06.jpg",
+    "w": 8882,
+    "h": 800
+   }
   },
   {
    "nom": "Mestria dels herois",
@@ -286,34 +351,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/76-mestria-reptes.jpg",
-     "peu": "Els tres reptes del Fanaler, amb la variant encara tancada"
+     "peu": "Els tres reptes del Fanaler, amb la variant encara tancada",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/77-mestria-variant.jpg",
-     "peu": "Reptes superats: la variant es tria amb un interruptor"
+     "peu": "Reptes superats: la variant es tria amb un interruptor",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/78-targeta-variant.jpg",
-     "peu": "La targeta de l'heroi, amb la fila de mestria"
+     "peu": "La targeta de l'heroi, amb la fila de mestria",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/81-repte-superat.jpg",
-     "peu": "L'avís dins la partida"
+     "peu": "L'avís dins la partida",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/82-final-repte.jpg",
-     "peu": "El resum del final: repte superat i variant oberta"
+     "peu": "El resum del final: repte superat i variant oberta",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/79-guspira.jpg",
-     "peu": "Guspira: la flama del Cremallot esclata a l'acte"
+     "peu": "Guspira: la flama del Cremallot esclata a l'acte",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/80-reflux.jpg",
-     "peu": "Reflux: el Pescallunes empeny cap enfora"
+     "peu": "Reflux: el Pescallunes empeny cap enfora",
+     "x": 2298,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-07.jpg",
+    "w": 2677,
+    "h": 800
+   }
   },
   {
    "nom": "Més enemics",
@@ -337,22 +414,31 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/86-enemics-nous.png",
-     "peu": "Els sis enemics nous, ampliats: Guardià, Taüt, Mosquit, Tritó, Caliu i Braser"
+     "peu": "Els sis enemics nous, ampliats: Guardià, Taüt, Mosquit, Tritó, Caliu i Braser",
+     "x": 0,
+     "w": 4049
     },
     {
-     "fitxer": "shots/83-guardia-taut.jpg",
-     "peu": "Cripta: el Guardià cobreix el Taüt, que compta els torns per obrir-se"
+     "peu": "Cripta: el Guardià cobreix el Taüt, que compta els torns per obrir-se",
+     "x": 4053,
+     "w": 379
     },
     {
-     "fitxer": "shots/84-mosquit-trito.jpg",
-     "peu": "Pantà: els cercles dels Mosquits i el ventall del Tritó"
+     "peu": "Pantà: els cercles dels Mosquits i el ventall del Tritó",
+     "x": 4436,
+     "w": 379
     },
     {
-     "fitxer": "shots/85-caliu-braser.jpg",
-     "peu": "Brasa: el Braser cura una calavera; els Calius deixen foc"
+     "peu": "Brasa: el Braser cura una calavera; els Calius deixen foc",
+     "x": 4819,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-08.jpg",
+    "w": 5198,
+    "h": 800
+   }
   },
   {
    "nom": "Enemics d'elit",
@@ -374,22 +460,31 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/87-campions.jpg",
-     "peu": "Cripta: una rata ràpida (groc), dos blindats (blau) i dos explosius (taronja)"
+     "peu": "Cripta: una rata ràpida (groc), dos blindats (blau) i dos explosius (taronja)",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/88-campio-explosiu.jpg",
-     "peu": "Un campió explosiu esclata en morir"
+     "peu": "Un campió explosiu esclata en morir",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/90-campions-zones.jpg",
-     "peu": "Campions al Pantà i a la Brasa"
+     "peu": "Campions al Pantà i a la Brasa",
+     "x": 766,
+     "w": 1108
     },
     {
-     "fitxer": "shots/89-avisos.jpg",
-     "peu": "Avisos: fletxes a l'envestida del Banyut i un cor que diu que el cop és fort"
+     "peu": "Avisos: fletxes a l'envestida del Banyut i un cor que diu que el cop és fort",
+     "x": 1878,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-09.jpg",
+    "w": 2257,
+    "h": 800
+   }
   },
   {
    "nom": "Sales amb més varietat",
@@ -410,26 +505,36 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/91-sala-columnes.jpg",
-     "peu": "Columnes"
+     "peu": "Columnes",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/92-sala-passadis.jpg",
-     "peu": "Passadís: dos murs fan una essa"
+     "peu": "Passadís: dos murs fan una essa",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/93-sala-carrers.jpg",
-     "peu": "Passadís: dos murs dempeus fan tres carrers"
+     "peu": "Passadís: dos murs dempeus fan tres carrers",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/94-sala-illes.jpg",
-     "peu": "Illes de roques al Pantà"
+     "peu": "Illes de roques al Pantà",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/95-peces-noves.png",
-     "peu": "Les peces noves, ampliades: columna i murs, al costat de la roca de sempre"
+     "peu": "Les peces noves, ampliades: columna i murs, al costat de la roca de sempre",
+     "x": 1532,
+     "w": 3146
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-10.jpg",
+    "w": 4678,
+    "h": 800
+   }
   },
   {
    "nom": "Esdeveniments i sales de repte",
@@ -452,42 +557,56 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/103-portes-noves.jpg",
-     "peu": "Les tres portes noves. A baix, què hi ha darrere de la porta on s'apunta"
+     "peu": "Les tres portes noves. A baix, què hi ha darrere de la porta on s'apunta",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/98-repte.jpg",
-     "peu": "Repte: la condició es diu en entrar"
+     "peu": "Repte: la condició es diu en entrar",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/99-repte-superat.jpg",
-     "peu": "Repte superat: el premi"
+     "peu": "Repte superat: el premi",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/100-sala-maleida.jpg",
-     "peu": "Sala maleïda: tots són campions"
+     "peu": "Sala maleïda: tots són campions",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/96-altar.jpg",
-     "peu": "L'altar, guardat pels enemics"
+     "peu": "L'altar, guardat pels enemics",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/97-altar-ofrenes.jpg",
-     "peu": "Amb la sala neta: les dues ofrenes"
+     "peu": "Amb la sala neta: les dues ofrenes",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/101-secret.jpg",
-     "peu": "Un secret a la paret de la dreta"
+     "peu": "Un secret a la paret de la dreta",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/102-secret-tocat.jpg",
-     "peu": "Després del primer cop"
+     "peu": "Després del primer cop",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/104-peces-esdeveniments.png",
-     "peu": "Les peces noves, ampliades: l'altar (encès i apagat) i el secret (sencer i tocat)"
+     "peu": "Les peces noves, ampliades: l'altar (encès i apagat) i el secret (sencer i tocat)",
+     "x": 3064,
+     "w": 3130
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-11.jpg",
+    "w": 6194,
+    "h": 800
+   }
   },
   {
    "nom": "Relíquies i combinacions",
@@ -513,38 +632,51 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/105-reliquies-noves.jpg",
-     "peu": "Una llegendària, una maleïda i una comuna nova: cada una es llegeix diferent"
+     "peu": "Una llegendària, una maleïda i una comuna nova: cada una es llegeix diferent",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/106-conjunt-tria.jpg",
-     "peu": "Abans de triar, la targeta diu què s'activaria del conjunt"
+     "peu": "Abans de triar, la targeta diu què s'activaria del conjunt",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/107-conjunts.jpg",
-     "peu": "La llista de relíquies, amb el resum dels conjunts"
+     "peu": "La llista de relíquies, amb el resum dels conjunts",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/108-boti-maleit.jpg",
-     "peu": "El premi de la sala maleïda: l'última sempre és maleïda"
+     "peu": "El premi de la sala maleïda: l'última sempre és maleïda",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/109-tempesta.jpg",
-     "peu": "Tempesta: un rebot a la paret fa mal a tots els enemics"
+     "peu": "Tempesta: un rebot a la paret fa mal a tots els enemics",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/110-botiga-a-cegues.jpg",
-     "peu": "La botiga: dues relíquies a la vista i una a cegues"
+     "peu": "La botiga: dues relíquies a la vista i una a cegues",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/111-a-cegues-destapada.jpg",
-     "peu": "En pagar-la, la relíquia es destapa"
+     "peu": "En pagar-la, la relíquia es destapa",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/112-icones-reliquies.png",
-     "peu": "Les icones noves, ampliades"
+     "peu": "Les icones noves, ampliades",
+     "x": 2681,
+     "w": 2812
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-12.jpg",
+    "w": 5493,
+    "h": 800
+   }
   },
   {
    "nom": "Caps amb dues fases",
@@ -570,46 +702,61 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/113-canvi-de-fase.jpg",
-     "peu": "A mitja vida: el cop s'atura, el cap queda protegit i canvia de nom"
+     "peu": "A mitja vida: el cop s'atura, el cap queda protegit i canvia de nom",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/114-campana-repic.jpg",
-     "peu": "El repic: pica a tocar i lluny; el lloc segur és la franja del mig"
+     "peu": "El repic: pica a tocar i lluny; el lloc segur és la franja del mig",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/115-toc-de-morts.jpg",
-     "peu": "Toc de morts: dos torns per fer-li prou mal"
+     "peu": "Toc de morts: dos torns per fer-li prou mal",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/116-toc-de-morts-a-punt.jpg",
-     "peu": "Si no es trenca, arriba a tota la sala"
+     "peu": "Si no es trenca, arriba a tota la sala",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/117-campana-atordida.jpg",
-     "peu": "Trencat: la campana queda atordida i rep el doble de mal"
+     "peu": "Trencat: la campana queda atordida i rep el doble de mal",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/118-flor-files.jpg",
-     "peu": "La flor, tancada i amb punxes, treu arrels per files"
+     "peu": "La flor, tancada i amb punxes, treu arrels per files",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/119-flor-oberta.jpg",
-     "peu": "Després del núvol d'espores queda oberta un torn"
+     "peu": "Després del núvol d'espores queda oberta un torn",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/120-forjador-pluja.jpg",
-     "peu": "El forjador roent fa ploure brases al teu voltant"
+     "peu": "El forjador roent fa ploure brases al teu voltant",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/121-forjador-raigs.jpg",
-     "peu": "Sis raigs, i el foc de la pluja encara crema"
+     "peu": "Sis raigs, i el foc de la pluja encara crema",
+     "x": 3064,
+     "w": 379
     },
     {
-     "fitxer": "shots/122-caps-segona-fase.png",
-     "peu": "Els caps abans i després del canvi de fase"
+     "peu": "Els caps abans i després del canvi de fase",
+     "x": 3447,
+     "w": 6204
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-13.jpg",
+    "w": 9651,
+    "h": 800
+   }
   },
   {
    "nom": "Quarta zona: la Geoda",
@@ -636,50 +783,66 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/123-geoda.jpg",
-     "peu": "Una sala de la Geoda: miralls, prismes, reflexos, un diapasó i una drusa"
+     "peu": "Una sala de la Geoda: miralls, prismes, reflexos, un diapasó i una drusa",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/131-geoda-dibuixos.png",
-     "peu": "Els enemics nous: Mirall (alçat i abaixat), Prisma, Reflex, Diapasó i la drusa"
+     "peu": "Els enemics nous: Mirall (alçat i abaixat), Prisma, Reflex, Diapasó i la drusa",
+     "x": 383,
+     "w": 4029
     },
     {
-     "fitxer": "shots/124-mirall.jpg",
-     "peu": "El Mirall: l'arc d'acer a terra ensenya quina part tapa"
+     "peu": "El Mirall: l'arc d'acer a terra ensenya quina part tapa",
+     "x": 4416,
+     "w": 379
     },
     {
-     "fitxer": "shots/130-reflex.jpg",
-     "peu": "El Reflex i la seva ombra a l'altra banda: allà saltarà quan el toquis"
+     "peu": "El Reflex i la seva ombra a l'altra banda: allà saltarà quan el toquis",
+     "x": 4799,
+     "w": 379
     },
     {
-     "fitxer": "shots/132-mirallera-dibuixos.png",
-     "peu": "La Mirallera: mirall alçat, abaixat, esberlat, esquerdat i trencat"
+     "peu": "La Mirallera: mirall alçat, abaixat, esberlat, esquerdat i trencat",
+     "x": 5182,
+     "w": 4477
     },
     {
-     "fitxer": "shots/125-mirallera.jpg",
-     "peu": "Primera fase: emmirallada, a punt de cantar"
+     "peu": "Primera fase: emmirallada, a punt de cantar",
+     "x": 9663,
+     "w": 379
     },
     {
-     "fitxer": "shots/126-mirallera-clavada.jpg",
-     "peu": "Ha fallat l'envestida: clavada a la paret, sense mirall"
+     "peu": "Ha fallat l'envestida: clavada a la paret, sense mirall",
+     "x": 10046,
+     "w": 379
     },
     {
-     "fitxer": "shots/127-mirallera-esberlada.jpg",
-     "peu": "Segona fase: el raig rebota dues vegades"
+     "peu": "Segona fase: el raig rebota dues vegades",
+     "x": 10429,
+     "w": 379
     },
     {
-     "fitxer": "shots/128-mirallera-esquerdada.jpg",
-     "peu": "Un cop per darrere: el mirall s'esquerda"
+     "peu": "Un cop per darrere: el mirall s'esquerda",
+     "x": 10812,
+     "w": 379
     },
     {
-     "fitxer": "shots/129-mirallera-trencada.jpg",
-     "peu": "Dos cops: mirall trencat, atordida"
+     "peu": "Dos cops: mirall trencat, atordida",
+     "x": 11195,
+     "w": 379
     },
     {
-     "fitxer": "shots/48-victoria.jpg",
-     "peu": "El resum de la victòria, ara amb quatre zones"
+     "peu": "El resum de la victòria, ara amb quatre zones",
+     "x": 11578,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-14.jpg",
+    "w": 11957,
+    "h": 800
+   }
   },
   {
    "nom": "Pactes de zona",
@@ -698,30 +861,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/133-pacte.jpg",
-     "peu": "Abans de baixar al Pantà: dos pactes, o baixar sense cap"
+     "peu": "Abans de baixar al Pantà: dos pactes, o baixar sense cap",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/134-pacte-zona.jpg",
-     "peu": "L'entrada a la zona diu quin pacte portes"
+     "peu": "L'entrada a la zona diu quin pacte portes",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/136-pacte-campions.jpg",
-     "peu": "Pacte dels campions: tres enemics marcats a cada sala"
+     "peu": "Pacte dels campions: tres enemics marcats a cada sala",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/138-pacte-pausa.jpg",
-     "peu": "La pausa recorda el pacte"
+     "peu": "La pausa recorda el pacte",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/135-pacte-complert.jpg",
-     "peu": "Cau el cap: pacte complert i premi"
+     "peu": "Cau el cap: pacte complert i premi",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/137-pacte-ultima.jpg",
-     "peu": "A l'última zona el premi són només espurnes"
+     "peu": "A l'última zona el premi són només espurnes",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-15.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Cap amagat",
@@ -742,38 +916,51 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/140-fons-arribada.jpg",
-     "peu": "El fons: l'Apagallums, a les fosques, i tres fanals apagats"
+     "peu": "El fons: l'Apagallums, a les fosques, i tres fanals apagats",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/141-fons-claror.jpg",
-     "peu": "Fanal encès: ell hi va per ofegar-lo i queda a la claror"
+     "peu": "Fanal encès: ell hi va per ofegar-lo i queda a la claror",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/142-fons-eclipsi.jpg",
-     "peu": "Segona fase: l'eclipsi omple tota la sala"
+     "peu": "Segona fase: l'eclipsi omple tota la sala",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/143-fons-refugi.jpg",
-     "peu": "Dins la claror d'un fanal, l'eclipsi no et toca"
+     "peu": "Dins la claror d'un fanal, l'eclipsi no et toca",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/139-fons-porta.jpg",
-     "peu": "Després de la Mirallera, una porta més: «El fons»"
+     "peu": "Després de la Mirallera, una porta més: «El fons»",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/144-fons-final.jpg",
-     "peu": "El final de debò, amb el tram «Fons» al camí"
+     "peu": "El final de debò, amb el tram «Fons» al camí",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/146-fons-caiguda.jpg",
-     "peu": "Si hi caus, el resum diu on"
+     "peu": "Si hi caus, el resum diu on",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/145-fons-campament.jpg",
-     "peu": "El campament avisa del cap amagat a la fondària 5"
+     "peu": "El campament avisa del cap amagat a la fondària 5",
+     "x": 2681,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-16.jpg",
+    "w": 3060,
+    "h": 800
+   }
   },
   {
    "nom": "Progressió a llarg termini",
@@ -794,30 +981,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/147-codex-enemics.jpg",
-     "peu": "Còdex, enemics: silueta i «???» fins que els trobes"
+     "peu": "Còdex, enemics: silueta i «???» fins que els trobes",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/149-codex-fites.jpg",
-     "peu": "Fites fetes: es cobren tocant-les"
+     "peu": "Fites fetes: es cobren tocant-les",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/148-codex-reliquies.jpg",
-     "peu": "Relíquies trobades i per trobar"
+     "peu": "Relíquies trobades i per trobar",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/150-codex-caps.jpg",
-     "peu": "El final del bestiari: elits, caps i el cap amagat"
+     "peu": "El final del bestiari: elits, caps i el cap amagat",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/151-codex-fites-cobrades.jpg",
-     "peu": "Totes les fites cobrades"
+     "peu": "Totes les fites cobrades",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/152-millores-noves.jpg",
-     "peu": "Millores noves: Regateig i Butxaca"
+     "peu": "Millores noves: Regateig i Butxaca",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-17.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Primera partida i tutorial",
@@ -837,34 +1035,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/153-tutorial-llanca.jpg",
-     "peu": "Tutorial, sala 1: llançar"
+     "peu": "Tutorial, sala 1: llançar",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/154-tutorial-avisos.jpg",
-     "peu": "Sala 2: el vermell és on picaran"
+     "peu": "Sala 2: el vermell és on picaran",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/155-tutorial-habilitat.jpg",
-     "peu": "Sala 3: l'habilitat, en ple vol"
+     "peu": "Sala 3: l'habilitat, en ple vol",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/156-primera-sala.jpg",
-     "peu": "I comença la partida de debò, una mica més amable"
+     "peu": "I comença la partida de debò, una mica més amable",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/157-tutorial-salta.jpg",
-     "peu": "Es pot saltar des de la pausa"
+     "peu": "Es pot saltar des de la pausa",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/158-ajustos-tutorial.jpg",
-     "peu": "I repetir des dels ajustos"
+     "peu": "I repetir des dels ajustos",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/159-consell-vermell.jpg",
-     "peu": "Consell que surt només després de rebre dos cops"
+     "peu": "Consell que surt només després de rebre dos cops",
+     "x": 2298,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-18.jpg",
+    "w": 2677,
+    "h": 800
+   }
   },
   {
    "nom": "So i música",
@@ -902,30 +1112,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/162-es-millores.jpg",
-     "peu": "Les millores, en castellà"
+     "peu": "Les millores, en castellà",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/163-en-millores.jpg",
-     "peu": "Les millores, en anglès"
+     "peu": "Les millores, en anglès",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/165-en-ajustos.jpg",
-     "peu": "Els ajustos, amb l'idioma i l'accessibilitat"
+     "peu": "Els ajustos, amb l'idioma i l'accessibilitat",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/170-accessibilitat.jpg",
-     "peu": "Accessibilitat, amb la lletra molt gran"
+     "peu": "Accessibilitat, amb la lletra molt gran",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/171-daltonic.jpg",
-     "peu": "Colors per a daltònics: perill en ambre, cura en blau"
+     "peu": "Colors per a daltònics: perill en ambre, cura en blau",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/168-en-cap.jpg",
-     "peu": "La Campana Vella, en anglès"
+     "peu": "La Campana Vella, en anglès",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-20.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Equilibri a fons",
@@ -947,18 +1168,26 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/172-avis-zona.jpg",
-     "peu": "El Pantà avisa: els grossos i els campions treuen un cor"
+     "peu": "El Pantà avisa: els grossos i els campions treuen un cor",
+     "x": 0,
+     "w": 450
     },
     {
-     "fitxer": "shots/174-geoda-cops.jpg",
-     "peu": "La Geoda: cada cop treu un cor i queda poc lloc segur"
+     "peu": "La Geoda: cada cop treu un cor i queda poc lloc segur",
+     "x": 454,
+     "w": 379
     },
     {
-     "fitxer": "shots/175-reforcos.jpg",
-     "peu": "El Forjador, amb reforços"
+     "peu": "El Forjador, amb reforços",
+     "x": 837,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-21.jpg",
+    "w": 1216,
+    "h": 800
+   }
   },
   {
    "nom": "Android i publicació",
@@ -975,10 +1204,16 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/36-icona.png",
-     "peu": "La icona nova, amb el Fanaler"
+     "peu": "La icona nova, amb el Fanaler",
+     "x": 0,
+     "w": 800
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-22.jpg",
+    "w": 800,
+    "h": 800
+   }
   },
   {
    "nom": "Dibuixos més a prop de les il·lustracions",
@@ -994,18 +1229,26 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/183-dibuix-campament.jpg",
-     "peu": "El campament amb els dibuixos nous"
+     "peu": "El campament amb els dibuixos nous",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/184-dibuix-panta.jpg",
-     "peu": "El Pantà, amb el Llot dret"
+     "peu": "El Pantà, amb el Llot dret",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/185-dibuix-geoda.jpg",
-     "peu": "La Geoda"
+     "peu": "La Geoda",
+     "x": 766,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-23.jpg",
+    "w": 1145,
+    "h": 800
+   }
   },
   {
    "nom": "Millores que es combinen",
@@ -1022,18 +1265,26 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/180-tria-fusio.jpg",
-     "peu": "La targeta avisa de la fusió abans de triar"
+     "peu": "La targeta avisa de la fusió abans de triar",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/181-fusio.jpg",
-     "peu": "Una fusió"
+     "peu": "Una fusió",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/182-orbes.jpg",
-     "peu": "Els orbes piquen qui és a prop"
+     "peu": "Els orbes piquen qui és a prop",
+     "x": 766,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-24.jpg",
+    "w": 1145,
+    "h": 800
+   }
   },
   {
    "nom": "Calabossos",
@@ -1051,42 +1302,56 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/186-calabossos.jpg",
-     "peu": "Tria de calabós"
+     "peu": "Tria de calabós",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/187-versio-fosca.jpg",
-     "peu": "La versió fosca"
+     "peu": "La versió fosca",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/188-taller.jpg",
-     "peu": "El Taller"
+     "peu": "El Taller",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/189-maquinaria.jpg",
-     "peu": "La Maquinària"
+     "peu": "La Maquinària",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/190-roda.jpg",
-     "peu": "La roda corba el camí"
+     "peu": "La roda corba el camí",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/191-cucut-major.jpg",
-     "peu": "El Cucut Major, fora de casa"
+     "peu": "El Cucut Major, fora de casa",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/193-gran-rellotge.jpg",
-     "peu": "El Gran Rellotge i els contrapesos"
+     "peu": "El Gran Rellotge i els contrapesos",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/194-rellotge-aturat.jpg",
-     "peu": "Aturat: rep el doble de mal"
+     "peu": "Aturat: rep el doble de mal",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/195-les-dotze.jpg",
-     "peu": "Les dotze: només se salva qui és al seu peu"
+     "peu": "Les dotze: només se salva qui és al seu peu",
+     "x": 3064,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-25.jpg",
+    "w": 3443,
+    "h": 800
+   }
   },
   {
    "nom": "Caps finals de debò",
@@ -1106,34 +1371,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/196-entrada-campana.jpg",
-     "peu": "L'entrada de la Campana"
+     "peu": "L'entrada de la Campana",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/197-campana-atordida.jpg",
-     "peu": "Ha topat amb la pedra"
+     "peu": "Ha topat amb la pedra",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/198-flor-ennuegada.jpg",
-     "peu": "La Flor, ennuegada"
+     "peu": "La Flor, ennuegada",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/199-forjador-refredat.jpg",
-     "peu": "El Forjador, refredat"
+     "peu": "El Forjador, refredat",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/200-campanar.jpg",
-     "peu": "El Campanar"
+     "peu": "El Campanar",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/201-bessons.jpg",
-     "peu": "Els Bessons toquen la campana"
+     "peu": "Els Bessons toquen la campana",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/202-bessons-atordits.jpg",
-     "peu": "Tocats tots dos: el doble de mal"
+     "peu": "Tocats tots dos: el doble de mal",
+     "x": 2298,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-26.jpg",
+    "w": 2677,
+    "h": 800
+   }
   },
   {
    "nom": "Enemics que fan pensar",
@@ -1150,22 +1427,31 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/206-grup.jpg",
-     "peu": "Un grup pensat: el Guardià al davant i els altres, darrere"
+     "peu": "Un grup pensat: el Guardià al davant i els altres, darrere",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/203-enterramorts.jpg",
-     "peu": "L'Enterramorts a punt d'aixecar una rata"
+     "peu": "L'Enterramorts a punt d'aixecar una rata",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/204-aranya.jpg",
-     "peu": "L'Aranya i les seves teranyines"
+     "peu": "L'Aranya i les seves teranyines",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/205-follet.jpg",
-     "peu": "El Follet encén els llocs on t'has aturat"
+     "peu": "El Follet encén els llocs on t'has aturat",
+     "x": 1149,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-27.jpg",
+    "w": 1528,
+    "h": 800
+   }
   },
   {
    "nom": "Un segon mode",
@@ -1183,22 +1469,31 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/208-vetlla-hora.jpg",
-     "peu": "La tercera hora: els ulls són els que arribaran el torn següent"
+     "peu": "La tercera hora: els ulls són els que arribaran el torn següent",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/209-vetlla-matinada.jpg",
-     "peu": "La matinada, amb la sala plena"
+     "peu": "La matinada, amb la sala plena",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/210-vetlla-cap.jpg",
-     "peu": "Un cap a mitjanit"
+     "peu": "Un cap a mitjanit",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/207-vetlla-campament.jpg",
-     "peu": "Es tria al campament, i hi ha el rècord"
+     "peu": "Es tria al campament, i hi ha el rècord",
+     "x": 1149,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-28.jpg",
+    "w": 1528,
+    "h": 800
+   }
   },
   {
    "nom": "Sales a l'altura dels personatges",
@@ -1214,22 +1509,31 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/212-sala-panta.jpg",
-     "peu": "El Pantà"
+     "peu": "El Pantà",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/213-sala-brasa.jpg",
-     "peu": "La Brasa"
+     "peu": "La Brasa",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/214-sala-taller.jpg",
-     "peu": "El Taller"
+     "peu": "El Taller",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/215-sala-maquinaria.jpg",
-     "peu": "La Maquinària"
+     "peu": "La Maquinària",
+     "x": 1149,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-29.jpg",
+    "w": 1528,
+    "h": 800
+   }
   },
   {
    "nom": "Pantalla d’inici nova, vidres, cofres i missions",
@@ -1247,30 +1551,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/216-inici.jpg",
-     "peu": "La pantalla d’inici nova"
+     "peu": "La pantalla d’inici nova",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/217-cofres.jpg",
-     "peu": "Els cofres"
+     "peu": "Els cofres",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/218-cofre-obert.jpg",
-     "peu": "Un cofre d’or obert"
+     "peu": "Un cofre d’or obert",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/219-missions.jpg",
-     "peu": "Les missions del dia"
+     "peu": "Les missions del dia",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/220-regal.jpg",
-     "peu": "El regal del dia"
+     "peu": "El regal del dia",
+     "x": 1532,
+     "w": 450
     },
     {
-     "fitxer": "shots/186-calabossos.jpg",
-     "peu": "La tria de mapa"
+     "peu": "La tria de mapa",
+     "x": 1986,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-30.jpg",
+    "w": 2365,
+    "h": 800
+   }
   },
   {
    "nom": "El Pou: tan avall com puguis",
@@ -1305,10 +1620,16 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/187-dificultats.jpg",
-     "peu": "La tria de dificultat"
+     "peu": "La tria de dificultat",
+     "x": 0,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-32.jpg",
+    "w": 379,
+    "h": 800
+   }
   },
   {
    "nom": "La Mina",
@@ -1325,18 +1646,26 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/226-mina-targeta.jpg",
-     "peu": "La Mina, a Modes"
+     "peu": "La Mina, a Modes",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/228-mina-norma.jpg",
-     "peu": "La norma del dia"
+     "peu": "La norma del dia",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/229-mina-final.jpg",
-     "peu": "El premi"
+     "peu": "El premi",
+     "x": 766,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-33.jpg",
+    "w": 1145,
+    "h": 800
+   }
   },
   {
    "nom": "Aspecte adult: tot l’art i la lletra, de nou",
@@ -1354,26 +1683,36 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/230-herois-nous.jpg",
-     "peu": "Els sis herois"
+     "peu": "Els sis herois",
+     "x": 0,
+     "w": 2000
     },
     {
-     "fitxer": "shots/233-caps-nous.jpg",
-     "peu": "Caps finals i enemics"
+     "peu": "Caps finals i enemics",
+     "x": 2004,
+     "w": 1330
     },
     {
-     "fitxer": "shots/231-inici-nou.jpg",
-     "peu": "L’inici"
+     "peu": "L’inici",
+     "x": 3338,
+     "w": 379
     },
     {
-     "fitxer": "shots/232-sala-nova.jpg",
-     "peu": "Una sala de la Cripta"
+     "peu": "Una sala de la Cripta",
+     "x": 3721,
+     "w": 379
     },
     {
-     "fitxer": "shots/234-forjador-nou.jpg",
-     "peu": "El Forjador"
+     "peu": "El Forjador",
+     "x": 4104,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-34.jpg",
+    "w": 4483,
+    "h": 800
+   }
   },
   {
    "nom": "Tot el joc amb l’art que t’agrada",
@@ -1394,42 +1733,56 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/235-abans-ara-inici.jpg",
-     "peu": "L’inici: abans i ara"
+     "peu": "L’inici: abans i ara",
+     "x": 0,
+     "w": 766
     },
     {
-     "fitxer": "shots/236-abans-ara-panta.jpg",
-     "peu": "El Pantà: abans i ara"
+     "peu": "El Pantà: abans i ara",
+     "x": 770,
+     "w": 766
     },
     {
-     "fitxer": "shots/237-abans-ara-brasa.jpg",
-     "peu": "El Forjador: abans i ara"
+     "peu": "El Forjador: abans i ara",
+     "x": 1540,
+     "w": 766
     },
     {
-     "fitxer": "shots/238-herois-definitius.jpg",
-     "peu": "Els sis herois"
+     "peu": "Els sis herois",
+     "x": 2310,
+     "w": 2941
     },
     {
-     "fitxer": "shots/239-enemics-nous.jpg",
-     "peu": "Els enemics i el Mercader"
+     "peu": "Els enemics i el Mercader",
+     "x": 5255,
+     "w": 1020
     },
     {
-     "fitxer": "shots/240-caps-definitius.jpg",
-     "peu": "Els caps finals"
+     "peu": "Els caps finals",
+     "x": 6279,
+     "w": 697
     },
     {
-     "fitxer": "shots/241-sales-noves.jpg",
-     "peu": "L’inici i les deu sales"
+     "peu": "L’inici i les deu sales",
+     "x": 6980,
+     "w": 1757
     },
     {
-     "fitxer": "shots/242-icones-noves.jpg",
-     "peu": "Les icones"
+     "peu": "Les icones",
+     "x": 8741,
+     "w": 800
     },
     {
-     "fitxer": "shots/36-icona.png",
-     "peu": "La icona de l’aplicació"
+     "peu": "La icona de l’aplicació",
+     "x": 9545,
+     "w": 800
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-35.jpg",
+    "w": 10345,
+    "h": 800
+   }
   },
   {
    "nom": "Dos herois nous: l’Escuder i el Carter",
@@ -1445,34 +1798,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/248-inici-escuder.jpg",
-     "peu": "L’Escuder a l’inici"
+     "peu": "L’Escuder a l’inici",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/243-escuder-salt.jpg",
-     "peu": "Salta de l’armadura en ple vol"
+     "peu": "Salta de l’armadura en ple vol",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/244-escuder-armadura.jpg",
-     "peu": "Els enemics van per l’armadura"
+     "peu": "Els enemics van per l’armadura",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/245-armadura-encantada.jpg",
-     "peu": "La variant: l’armadura camina sola"
+     "peu": "La variant: l’armadura camina sola",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/246-carter-carta.jpg",
-     "peu": "El Carter envia la carta"
+     "peu": "El Carter envia la carta",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/247-carter-torna.jpg",
-     "peu": "I la carta torna"
+     "peu": "I la carta torna",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/249-targetes-noves.jpg",
-     "peu": "Les targetes dels dos"
+     "peu": "Les targetes dels dos",
+     "x": 2298,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-36.jpg",
+    "w": 2677,
+    "h": 800
+   }
   },
   {
    "nom": "Tercer calabós, primera part: l’Hort",
@@ -1491,46 +1856,61 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/250-inici-vila.jpg",
-     "peu": "L’entrada de La Vila Buida"
+     "peu": "L’entrada de La Vila Buida",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/251-mapa-vila.jpg",
-     "peu": "Al mapa"
+     "peu": "Al mapa",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/252-hort-punteria.jpg",
-     "peu": "L’Hort, apuntant"
+     "peu": "L’Hort, apuntant",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/253-hort-carbassa.jpg",
-     "peu": "Una carbassa enxampa tres enemics"
+     "peu": "Una carbassa enxampa tres enemics",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/254-porquet-olla.jpg",
-     "peu": "El Porquet, amb l’olla als ulls"
+     "peu": "El Porquet, amb l’olla als ulls",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/255-mandragora-crit.jpg",
-     "peu": "Quatre rebots: la Mandràgora crida"
+     "peu": "Quatre rebots: la Mandràgora crida",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/256-espantall-forca.jpg",
-     "peu": "L’Espantall ataca amb la forca"
+     "peu": "L’Espantall ataca amb la forca",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/257-espantall-caigut.jpg",
-     "peu": "La carbassa li ha fet saltar el cap"
+     "peu": "La carbassa li ha fet saltar el cap",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/258-espantall-ences.jpg",
-     "peu": "Segona fase: encès"
+     "peu": "Segona fase: encès",
+     "x": 3064,
+     "w": 379
     },
     {
-     "fitxer": "shots/259-espantall-ences-caigut.jpg",
-     "peu": "I també li salta"
+     "peu": "I també li salta",
+     "x": 3447,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-37.jpg",
+    "w": 3826,
+    "h": 800
+   }
   },
   {
    "nom": "Tercer calabós, segona part: el Pont i la Presó",
@@ -1551,62 +1931,81 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/260-titella-marques.jpg",
-     "peu": "La Titella i l’altra marca on pot saltar"
+     "peu": "La Titella i l’altra marca on pot saltar",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/261-cavaller-campana.jpg",
-     "peu": "El Cavaller fa sonar la campana"
+     "peu": "El Cavaller fa sonar la campana",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/262-pont-caura.jpg",
-     "peu": "El Porquet envestirà cap al forat"
+     "peu": "El Porquet envestirà cap al forat",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/263-pont-caiguda.jpg",
-     "peu": "I cau del pont"
+     "peu": "I cau del pont",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/264-troll-corda.jpg",
-     "peu": "El Troll para la corda del peatge"
+     "peu": "El Troll para la corda del peatge",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/265-troll-vora.jpg",
-     "peu": "Penjat de la vora: rep el doble"
+     "peu": "Penjat de la vora: rep el doble",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/267-troll-sense-pont.jpg",
-     "peu": "Segona fase: sense pont"
+     "peu": "Segona fase: sense pont",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/268-preso-reixes.jpg",
-     "peu": "La Presó: els rails marcats pujaran"
+     "peu": "La Presó: els rails marcats pujaran",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/269-preso-enxampat.jpg",
-     "peu": "Una reixa enxampa una rata"
+     "peu": "Una reixa enxampa una rata",
+     "x": 3064,
+     "w": 379
     },
     {
-     "fitxer": "shots/270-grillo-encadenat.jpg",
-     "peu": "El Grilló t’ha encadenat"
+     "peu": "El Grilló t’ha encadenat",
+     "x": 3447,
+     "w": 379
     },
     {
-     "fitxer": "shots/271-vetlladora-beu.jpg",
-     "peu": "La Vetlladora beu la vida d’una rata"
+     "peu": "La Vetlladora beu la vida d’una rata",
+     "x": 3830,
+     "w": 379
     },
     {
-     "fitxer": "shots/272-carceller.jpg",
-     "peu": "El Carceller surt a buscar-te"
+     "peu": "El Carceller surt a buscar-te",
+     "x": 4213,
+     "w": 379
     },
     {
-     "fitxer": "shots/273-carceller-clavat.jpg",
-     "peu": "Clavat a la seva pròpia reixa"
+     "peu": "Clavat a la seva pròpia reixa",
+     "x": 4596,
+     "w": 379
     },
     {
-     "fitxer": "shots/274-carceller-sense-presos.jpg",
-     "peu": "Segona fase: sense presos"
+     "peu": "Segona fase: sense presos",
+     "x": 4979,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-38.jpg",
+    "w": 5358,
+    "h": 800
+   }
   },
   {
    "nom": "Trobades pel camí",
@@ -1626,38 +2025,51 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/275-trobada-erico.jpg",
-     "peu": "L’Eriçó de les espases, a la Cripta"
+     "peu": "L’Eriçó de les espases, a la Cripta",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/276-tracte-erico.jpg",
-     "peu": "Et convida a te, o li arrenques una arma"
+     "peu": "Et convida a te, o li arrenques una arma",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/277-arma-fletxa.jpg",
-     "peu": "Amb la fletxa els travesses tots"
+     "peu": "Amb la fletxa els travesses tots",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/278-trobada-dispesera.jpg",
-     "peu": "La Dispesera porta la casa posada de barret"
+     "peu": "La Dispesera porta la casa posada de barret",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/279-tracte-dispesera.jpg",
-     "peu": "Tres llits, tres preus"
+     "peu": "Tres llits, tres preus",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/280-trobada-fornal.jpg",
-     "peu": "La Fornal, a la Brasa"
+     "peu": "La Fornal, a la Brasa",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/281-tracte-fornal.jpg",
-     "peu": "Puja una relíquia de nivell o en fon dues"
+     "peu": "Puja una relíquia de nivell o en fon dues",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/282-fornal-feta.jpg",
-     "peu": "Dues relíquies foses en una de més forta"
+     "peu": "Dues relíquies foses en una de més forta",
+     "x": 2681,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-39.jpg",
+    "w": 3060,
+    "h": 800
+   }
   },
   {
    "nom": "Dibuixos que es mouen",
@@ -1673,30 +2085,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/287-postures.jpg",
-     "peu": "Drets i a punt d’atacar"
+     "peu": "Drets i a punt d’atacar",
+     "x": 0,
+     "w": 1374
     },
     {
-     "fitxer": "shots/288-llocs.jpg",
-     "peu": "Cada heroi, al seu lloc"
+     "peu": "Cada heroi, al seu lloc",
+     "x": 1378,
+     "w": 1224
     },
     {
-     "fitxer": "shots/283-a-punt.jpg",
-     "peu": "Dos Banyuts amb la destral alçada: ets al seu abast"
+     "peu": "Dos Banyuts amb la destral alçada: ets al seu abast",
+     "x": 2606,
+     "w": 379
     },
     {
-     "fitxer": "shots/284-cop-rebut.jpg",
-     "peu": "La Guilla, en rebre un cop"
+     "peu": "La Guilla, en rebre un cop",
+     "x": 2989,
+     "w": 379
     },
     {
-     "fitxer": "shots/285-cap-a-punt.jpg",
-     "peu": "El Troll, a punt d’envestir"
+     "peu": "El Troll, a punt d’envestir",
+     "x": 3372,
+     "w": 379
     },
     {
-     "fitxer": "shots/286-retrats.jpg",
-     "peu": "Els retrats, a la llista d’herois"
+     "peu": "Els retrats, a la llista d’herois",
+     "x": 3755,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-40.jpg",
+    "w": 4134,
+    "h": 800
+   }
   },
   {
    "nom": "L’Eixam: un mode sense rebots",
@@ -1716,30 +2139,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/292-eixam-plena.jpg",
-     "peu": "A mitja nit, amb la Constel·lació"
+     "peu": "A mitja nit, amb la Constel·lació",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/290-eixam-tria.jpg",
-     "peu": "Cada nivell, tres targetes"
+     "peu": "Cada nivell, tres targetes",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/291-eixam-fornal.jpg",
-     "peu": "Al fanal encès, dos artefactes es fonen"
+     "peu": "Al fanal encès, dos artefactes es fonen",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/293-eixam-cap.jpg",
-     "peu": "La Campana Vella"
+     "peu": "La Campana Vella",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/289-eixam-porta.jpg",
-     "peu": "L’Eixam, a l’inici"
+     "peu": "L’Eixam, a l’inici",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/294-eixam-alba.jpg",
-     "peu": "Quan es fa de dia"
+     "peu": "Quan es fa de dia",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-41.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "L’art de l’Eixam",
@@ -1763,30 +2197,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/295-peces-camp.jpg",
-     "peu": "Les peces del camp, dibuixades una per una"
+     "peu": "Les peces del camp, dibuixades una per una",
+     "x": 0,
+     "w": 906
     },
     {
-     "fitxer": "shots/296-barris.jpg",
-     "peu": "Els cinc llocs del camp de nit: cementiri, bosc mort, ruïnes, camp de batalla i camí"
+     "peu": "Els cinc llocs del camp de nit: cementiri, bosc mort, ruïnes, camp de batalla i camí",
+     "x": 910,
+     "w": 2341
     },
     {
-     "fitxer": "shots/297-xoc.jpg",
-     "peu": "El Banyut s’estavella contra una làpida, que es trenca, i queda estabornit; l’àngel i el panteó s’aclareixen per no amagar-lo"
+     "peu": "El Banyut s’estavella contra una làpida, que es trenca, i queda estabornit; l’àngel i el panteó s’aclareixen per no amagar-lo",
+     "x": 3255,
+     "w": 2147
     },
     {
-     "fitxer": "shots/298-pinzell.jpg",
-     "peu": "Els ganivets del Carnisser, abans i ara: de barres planes a pinzellades"
+     "peu": "Els ganivets del Carnisser, abans i ara: de barres planes a pinzellades",
+     "x": 5406,
+     "w": 800
     },
     {
-     "fitxer": "shots/299-fusions.jpg",
-     "peu": "Les dotze fusions, cada una amb el seu efecte"
+     "peu": "Les dotze fusions, cada una amb el seu efecte",
+     "x": 6210,
+     "w": 1068
     },
     {
-     "fitxer": "shots/300-forts.jpg",
-     "peu": "El Banyut enmig de la colla, abans i ara: cercle daurat als peus, marca i vida damunt del cap"
+     "peu": "El Banyut enmig de la colla, abans i ara: cercle daurat als peus, marca i vida damunt del cap",
+     "x": 7282,
+     "w": 1795
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-42.jpg",
+    "w": 9077,
+    "h": 800
+   }
   },
   {
    "nom": "La nit del Pantà",
@@ -1810,30 +2255,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/303-panta-peces.jpg",
-     "peu": "Les quinze peces del Pantà, dibuixades una per una"
+     "peu": "Les quinze peces del Pantà, dibuixades una per una",
+     "x": 0,
+     "w": 693
     },
     {
-     "fitxer": "shots/305-panta-barris.jpg",
-     "peu": "Els cinc llocs del Pantà: el canyar, l’embarcador, els bolets, els ídols i els negats"
+     "peu": "Els cinc llocs del Pantà: el canyar, l’embarcador, els bolets, els ídols i els negats",
+     "x": 697,
+     "w": 2341
     },
     {
-     "fitxer": "shots/306-panta-enemics.jpg",
-     "peu": "Els enemics del Pantà: el gripau, el mosquit, el bolet, el tritó, el cargol amb closca i sense, l’aranya i la Flor del Fang"
+     "peu": "Els enemics del Pantà: el gripau, el mosquit, el bolet, el tritó, el cargol amb closca i sense, l’aranya i la Flor del Fang",
+     "x": 3042,
+     "w": 1410
     },
     {
-     "fitxer": "shots/301-eixam-panta.jpg",
-     "peu": "A mitja nit: la primera vegada que surt un enemic, una ratlla a baix diu què fa"
+     "peu": "A mitja nit: la primera vegada que surt un enemic, una ratlla a baix diu què fa",
+     "x": 4456,
+     "w": 379
     },
     {
-     "fitxer": "shots/302-eixam-flor.jpg",
-     "peu": "La Flor del Fang tanca el combat dins d’un cercle d’esbarzers"
+     "peu": "La Flor del Fang tanca el combat dins d’un cercle d’esbarzers",
+     "x": 4839,
+     "w": 379
     },
     {
-     "fitxer": "shots/304-eixam-nits.jpg",
-     "peu": "La tria de nit, a «Modes»"
+     "peu": "La tria de nit, a «Modes»",
+     "x": 5222,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-43.jpg",
+    "w": 5601,
+    "h": 800
+   }
   },
   {
    "nom": "La nit de la Farga",
@@ -1855,34 +2311,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/311-farga-peces.jpg",
-     "peu": "Les quinze peces de la Farga, dibuixades una per una"
+     "peu": "Les quinze peces de la Farga, dibuixades una per una",
+     "x": 0,
+     "w": 934
     },
     {
-     "fitxer": "shots/312-farga-barris.jpg",
-     "peu": "Els cinc llocs de la Farga: l’obrador, la carbonera, la ferralla, la fosa i el martinet"
+     "peu": "Els cinc llocs de la Farga: l’obrador, la carbonera, la ferralla, la fosa i el martinet",
+     "x": 938,
+     "w": 2341
     },
     {
-     "fitxer": "shots/313-farga-enemics.jpg",
-     "peu": "Els enemics de la Farga: el caliu, la bomba (tranquil·la i amb la metxa encesa), l’espinós (amb les punxes a dins i a fora), el braser, el follet i el Forjador, fred i roent"
+     "peu": "Els enemics de la Farga: el caliu, la bomba (tranquil·la i amb la metxa encesa), l’espinós (amb les punxes a dins i a fora), el braser, el follet i el Forjador, fred i roent",
+     "x": 3283,
+     "w": 1378
     },
     {
-     "fitxer": "shots/307-eixam-farga.jpg",
-     "peu": "A mitja nit: la primera vegada que surt un enemic, una ratlla a baix diu què fa"
+     "peu": "A mitja nit: la primera vegada que surt un enemic, una ratlla a baix diu què fa",
+     "x": 4665,
+     "w": 379
     },
     {
-     "fitxer": "shots/308-eixam-bomba.jpg",
-     "peu": "Una bomba que peta s’emporta els enemics que té al voltant"
+     "peu": "Una bomba que peta s’emporta els enemics que té al voltant",
+     "x": 5048,
+     "w": 379
     },
     {
-     "fitxer": "shots/309-eixam-forjador.jpg",
-     "peu": "El Forjador, roent: fins que una bomba no l’esquerdi, gairebé no rep mal"
+     "peu": "El Forjador, roent: fins que una bomba no l’esquerdi, gairebé no rep mal",
+     "x": 5431,
+     "w": 379
     },
     {
-     "fitxer": "shots/310-eixam-nits-farga.jpg",
-     "peu": "Les tres nits, a «Modes»"
+     "peu": "Les tres nits, a «Modes»",
+     "x": 5814,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-44.jpg",
+    "w": 6193,
+    "h": 800
+   }
   },
   {
    "nom": "Nits que no es repeteixen",
@@ -1906,42 +2374,56 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/314-eixam-graus.jpg",
-     "peu": "Els quatre graus de cada nit, a «Modes»: cada un s’obre fent-se de dia en l’anterior"
+     "peu": "Els quatre graus de cada nit, a «Modes»: cada un s’obre fent-se de dia en l’anterior",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/315-eixam-infern.jpg",
-     "peu": "A l’Infern, els enemics forts venen de dos en dos"
+     "peu": "A l’Infern, els enemics forts venen de dos en dos",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/316-eixam-garsa-full.jpg",
-     "peu": "La garsa, volant i a terra, i les cinc icones noves"
+     "peu": "La garsa, volant i a terra, i les cinc icones noves",
+     "x": 766,
+     "w": 1967
     },
     {
-     "fitxer": "shots/317-eixam-fet-cofre.jpg",
-     "peu": "Cau un cofre: una columna de llum diu on és, i al voltant hi ha una emboscada"
+     "peu": "Cau un cofre: una columna de llum diu on és, i al voltant hi ha una emboscada",
+     "x": 2737,
+     "w": 379
     },
     {
-     "fitxer": "shots/318-eixam-fet-lluna.jpg",
-     "peu": "La lluna roja: més enemics, i tot val el doble"
+     "peu": "La lluna roja: més enemics, i tot val el doble",
+     "x": 3120,
+     "w": 379
     },
     {
-     "fitxer": "shots/319-eixam-fet-garsa.jpg",
-     "peu": "La garsa lladre, a terra: és l’únic moment que es deixa tocar"
+     "peu": "La garsa lladre, a terra: és l’únic moment que es deixa tocar",
+     "x": 3503,
+     "w": 379
     },
     {
-     "fitxer": "shots/322-eixam-fet-cuques.jpg",
-     "peu": "Un riu de cuques de llum, al Pantà"
+     "peu": "Un riu de cuques de llum, al Pantà",
+     "x": 3886,
+     "w": 379
     },
     {
-     "fitxer": "shots/320-eixam-fet-cendra.jpg",
-     "peu": "La pluja de cendra, a la Farga: cada brasa avisa on caurà"
+     "peu": "La pluja de cendra, a la Farga: cada brasa avisa on caurà",
+     "x": 4269,
+     "w": 379
     },
     {
-     "fitxer": "shots/321-eixam-fet-difunts.jpg",
-     "peu": "El toc de difunts, al Cementiri: s’aixequen calaveres d’on han caigut els altres"
+     "peu": "El toc de difunts, al Cementiri: s’aixequen calaveres d’on han caigut els altres",
+     "x": 4652,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-45.jpg",
+    "w": 5031,
+    "h": 800
+   }
   },
   {
    "nom": "Cada heroi, a la seva manera",
@@ -1965,46 +2447,61 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/332-eixam-tret-herois.jpg",
-     "peu": "La targeta de cada heroi diu què fa a l’Eixam i amb quin artefacte surt"
+     "peu": "La targeta de cada heroi diu què fa a l’Eixam i amb quin artefacte surt",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/328-eixam-tret-pescallunes.jpg",
-     "peu": "El Pescallunes estira els fils i aplega tots els del voltant"
+     "peu": "El Pescallunes estira els fils i aplega tots els del voltant",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/327-eixam-tret-cremallot.jpg",
-     "peu": "El Cremallot s’atura i cala foc als que té a prop"
+     "peu": "El Cremallot s’atura i cala foc als que té a prop",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/329-eixam-tret-escuder.jpg",
-     "peu": "L’armadura de l’Escuder es queda plantada i fa d’esquer mentre ell se’n va"
+     "peu": "L’armadura de l’Escuder es queda plantada i fa d’esquer mentre ell se’n va",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/325-eixam-tret-arna.jpg",
-     "peu": "L’Arna surt disparada, i el cop d’ala escombra els de darrere"
+     "peu": "L’Arna surt disparada, i el cop d’ala escombra els de darrere",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/326-eixam-tret-roc.jpg",
-     "peu": "Els enemics que empeny el Roc fan mal als que toquen"
+     "peu": "Els enemics que empeny el Roc fan mal als que toquen",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/330-eixam-tret-carter.jpg",
-     "peu": "La carta del Carter torna amb les cuques de llum que ha trobat"
+     "peu": "La carta del Carter torna amb les cuques de llum que ha trobat",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/324-eixam-tret-fanaler.jpg",
-     "peu": "El Fanaler, més fort a la llum del fanal"
+     "peu": "El Fanaler, més fort a la llum del fanal",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/331-eixam-tret-mode.jpg",
-     "peu": "A «Modes» es veu quina habilitat porta l’heroi triat"
+     "peu": "A «Modes» es veu quina habilitat porta l’heroi triat",
+     "x": 3064,
+     "w": 379
     },
     {
-     "fitxer": "shots/333-eixam-millores.jpg",
-     "peu": "Les millores del campament diuen què fan a l’Eixam"
+     "peu": "Les millores del campament diuen què fan a l’Eixam",
+     "x": 3447,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-46.jpg",
+    "w": 3826,
+    "h": 800
+   }
   },
   {
    "nom": "Premis i receptari",
@@ -2025,62 +2522,81 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/343-eixam-mercader.jpg",
-     "peu": "El Mercader para la manta a mitja nit"
+     "peu": "El Mercader para la manta a mitja nit",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/344-eixam-mercader-plafo.jpg",
-     "peu": "El que ven, i a sota els teus artefactes per si en vols vendre un"
+     "peu": "El que ven, i a sota els teus artefactes per si en vols vendre un",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/345-eixam-receptari.jpg",
-     "peu": "El receptari, amb una fusió marcada perquè surti més sovint"
+     "peu": "El receptari, amb una fusió marcada perquè surti més sovint",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/346-eixam-proeses.jpg",
-     "peu": "Les proeses i què dona cada una"
+     "peu": "Les proeses i què dona cada una",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/347-eixam-premis.jpg",
-     "peu": "El final d’una nit amb tres artefactes oberts"
+     "peu": "El final d’una nit amb tres artefactes oberts",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/334-eixam-rusc.jpg",
-     "peu": "El Rusc: les abelles s’enganxen als enemics"
+     "peu": "El Rusc: les abelles s’enganxen als enemics",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/335-eixam-oliba.jpg",
-     "peu": "L’Òliba cau sobre l’enemic més fort"
+     "peu": "L’Òliba cau sobre l’enemic més fort",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/336-eixam-encenser.jpg",
-     "peu": "L’Encenser: el fum creix mentre camines"
+     "peu": "L’Encenser: el fum creix mentre camines",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/337-eixam-carambell.jpg",
-     "peu": "El Caramell de glaç frena qui el rep"
+     "peu": "El Caramell de glaç frena qui el rep",
+     "x": 3064,
+     "w": 379
     },
     {
-     "fitxer": "shots/338-eixam-rellotge.jpg",
-     "peu": "El Rellotge aturat para tothom un moment"
+     "peu": "El Rellotge aturat para tothom un moment",
+     "x": 3447,
+     "w": 379
     },
     {
-     "fitxer": "shots/339-eixam-reina.jpg",
-     "peu": "La Reina: de cada enemic que maten les abelles en neix una altra"
+     "peu": "La Reina: de cada enemic que maten les abelles en neix una altra",
+     "x": 3830,
+     "w": 379
     },
     {
-     "fitxer": "shots/340-eixam-cacera.jpg",
-     "peu": "La Cacera: tres òlibes alhora"
+     "peu": "La Cacera: tres òlibes alhora",
+     "x": 4213,
+     "w": 379
     },
     {
-     "fitxer": "shots/341-eixam-processo.jpg",
-     "peu": "La Processó: cinc encaputxats i el fum que cremen"
+     "peu": "La Processó: cinc encaputxats i el fum que cremen",
+     "x": 4596,
+     "w": 379
     },
     {
-     "fitxer": "shots/342-eixam-hivern.jpg",
-     "peu": "L’Hivern: neva al voltant i tothom es queda glaçat"
+     "peu": "L’Hivern: neva al voltant i tothom es queda glaçat",
+     "x": 4979,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-47.jpg",
+    "w": 5358,
+    "h": 800
+   }
   },
   {
    "nom": "El mode de rebots, més àgil",
@@ -2104,26 +2620,36 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/348-embranzida.jpg",
-     "peu": "L’embranzida: dos enemics d’una tirada, i torna a ser el teu torn"
+     "peu": "L’embranzida: dos enemics d’una tirada, i torna a ser el teu torn",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/349-acorralat.jpg",
-     "peu": "L’últim que queda rep el doble de mal"
+     "peu": "L’últim que queda rep el doble de mal",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/350-premi.jpg",
-     "peu": "El premi d’un combat, amb els marcs pintats"
+     "peu": "El premi d’un combat, amb els marcs pintats",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/351-tocar-porta.jpg",
-     "peu": "Amb el dit sobre una porta, a baix es llegeix què hi ha darrere"
+     "peu": "Amb el dit sobre una porta, a baix es llegeix què hi ha darrere",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/352-moltes.jpg",
-     "peu": "Una sala de la Brasa amb vint-i-vuit relíquies a la motxilla"
+     "peu": "Una sala de la Brasa amb vint-i-vuit relíquies a la motxilla",
+     "x": 1532,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-48.jpg",
+    "w": 1911,
+    "h": 800
+   }
   },
   {
    "nom": "L’Eixam, mode principal",
@@ -2142,18 +2668,26 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/353-principal.jpg",
-     "peu": "L’inici, amb l’Eixam com a mode principal"
+     "peu": "L’inici, amb l’Eixam com a mode principal",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/354-primera-nit.jpg",
-     "peu": "La primera nit t’espera i ensenya el gest"
+     "peu": "La primera nit t’espera i ensenya el gest",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/355-nits.jpg",
-     "peu": "Les tres nits i els seus graus"
+     "peu": "Les tres nits i els seus graus",
+     "x": 766,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-49.jpg",
+    "w": 1145,
+    "h": 800
+   }
   },
   {
    "nom": "Reaccions",
@@ -2174,26 +2708,36 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/356-reaccio-nova.jpg",
-     "peu": "La primera vegada que descobreixes una reacció"
+     "peu": "La primera vegada que descobreixes una reacció",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/357-cadena.jpg",
-     "peu": "Reaccions seguides: la cadena, a dalt a la dreta"
+     "peu": "Reaccions seguides: la cadena, a dalt a la dreta",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/358-les-vint-i-una.jpg",
-     "peu": "Les vint-i-una reaccions"
+     "peu": "Les vint-i-una reaccions",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/359-cartes.jpg",
-     "peu": "Cada carta diu la mena i quina reacció obriria"
+     "peu": "Cada carta diu la mena i quina reacció obriria",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/360-receptari.jpg",
-     "peu": "El receptari, amb les reaccions descobertes"
+     "peu": "El receptari, amb les reaccions descobertes",
+     "x": 1532,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-50.jpg",
+    "w": 1911,
+    "h": 800
+   }
   },
   {
    "nom": "Cofres i troballes",
@@ -2214,30 +2758,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/361-cofre.jpg",
-     "peu": "El primer cofre del camp: ja hi ha prou or"
+     "peu": "El primer cofre del camp: ja hi ha prou or",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/362-ruleta.jpg",
-     "peu": "La ruleta, girant"
+     "peu": "La ruleta, girant",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/363-llegendaria.jpg",
-     "peu": "Ha caigut en una de llegendària"
+     "peu": "Ha caigut en una de llegendària",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/364-tres.jpg",
-     "peu": "El cofre d’un enemic fort: tres de cop"
+     "peu": "El cofre d’un enemic fort: tres de cop",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/365-troballes.jpg",
-     "peu": "Una nit amb moltes troballes, a la filera de baix"
+     "peu": "Una nit amb moltes troballes, a la filera de baix",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/366-receptari.jpg",
-     "peu": "El receptari, amb les que has trobat"
+     "peu": "El receptari, amb les que has trobat",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-51.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "El viatge",
@@ -2262,34 +2817,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/368-viatge.jpg",
-     "peu": "El viatge, des de l’inici: els tres mapes i el grau"
+     "peu": "El viatge, des de l’inici: els tres mapes i el grau",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/369-rellotge.jpg",
-     "peu": "Queden cinc segons perquè vingui el cap final"
+     "peu": "Queden cinc segons perquè vingui el cap final",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/370-tresor.jpg",
-     "peu": "El tresor de la Campana Vella"
+     "peu": "El tresor de la Campana Vella",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/371-portal.jpg",
-     "peu": "El portal obert: quedar-s’hi val el doble de punts"
+     "peu": "El portal obert: quedar-s’hi val el doble de punts",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/372-pas.jpg",
-     "peu": "De camí al Pantà"
+     "peu": "De camí al Pantà",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/373-final.jpg",
-     "peu": "El viatge acabat"
+     "peu": "El viatge acabat",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/367-portals.jpg",
-     "peu": "Els portals del Cementiri, el Pantà i la Farga. A dins hi gira la llum del lloc on porten."
+     "peu": "Els portals del Cementiri, el Pantà i la Farga. A dins hi gira la llum del lloc on porten.",
+     "x": 2298,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-52.jpg",
+    "w": 2677,
+    "h": 800
+   }
   },
   {
    "nom": "L’últim mapa",
@@ -2313,30 +2880,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/374-far.jpg",
-     "peu": "L’Apagallums a la claror d’un fanal: ara rep tot el mal"
+     "peu": "L’Apagallums a la claror d’un fanal: ara rep tot el mal",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/375-far-mantell.jpg",
-     "peu": "Embolcallat de fosca: falta un fanal per trencar-la"
+     "peu": "Embolcallat de fosca: falta un fanal per trencar-la",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/376-far-ple.jpg",
-     "peu": "La tercera fase"
+     "peu": "La tercera fase",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/377-far-ences.jpg",
-     "peu": "El far torna a cremar"
+     "peu": "El far torna a cremar",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/378-far-final.jpg",
-     "peu": "El viatge acabat, amb els quatre mapes"
+     "peu": "El viatge acabat, amb els quatre mapes",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/379-far-pas.jpg",
-     "peu": "De camí al far"
+     "peu": "De camí al far",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-53.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Pujades amb raresa",
@@ -2361,26 +2939,36 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/380-pujades.jpg",
-     "peu": "Cada targeta té una raresa, i diu quant tens ara i quant tindràs"
+     "peu": "Cada targeta té una raresa, i diu quant tens ara i quant tindràs",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/381-pujades-fusio.jpg",
-     "peu": "Les fusions també continuen pujant"
+     "peu": "Les fusions també continuen pujant",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/382-pujades-ruleta.jpg",
-     "peu": "El tresor d’un cap final, amb raresa i números"
+     "peu": "El tresor d’un cap final, amb raresa i números",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/383-pujades-pausa.jpg",
-     "peu": "A la pausa, els números de tot el que portes"
+     "peu": "A la pausa, els números de tot el que portes",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/384-pujades-camp.jpg",
-     "peu": "Al camp, el nivell de cada artefacte"
+     "peu": "Al camp, el nivell de cada artefacte",
+     "x": 1532,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-54.jpg",
+    "w": 1911,
+    "h": 800
+   }
   },
   {
    "nom": "Que es vegi què fas",
@@ -2400,30 +2988,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/385-mostres.jpg",
-     "peu": "Cada targeta ensenya l’atac de debò, en moviment"
+     "peu": "Cada targeta ensenya l’atac de debò, en moviment",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/386-estrena.jpg",
-     "peu": "L’estrena d’un artefacte nou: surt el nom i la resta s’enfosqueix"
+     "peu": "L’estrena d’un artefacte nou: surt el nom i la resta s’enfosqueix",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/387-mostres-fornal.jpg",
-     "peu": "Al fornal, l’atac que en sortirà de cada parella"
+     "peu": "Al fornal, l’atac que en sortirà de cada parella",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/388-mostres-pausa.jpg",
-     "peu": "A la pausa, tot el que portes i quin mal ha fet cadascú"
+     "peu": "A la pausa, tot el que portes i quin mal ha fet cadascú",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/389-mostres-final.jpg",
-     "peu": "Al final del viatge, qui ha fet el mal"
+     "peu": "Al final del viatge, qui ha fet el mal",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/390-receptari-viu.jpg",
-     "peu": "El receptari, amb cada atac en moviment"
+     "peu": "El receptari, amb cada atac en moviment",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-55.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Un camp ple de coses",
@@ -2444,42 +3043,56 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/391-llocs.jpg",
-     "peu": "L’altar, l’altar gran, la pedra que crida i l’ídol"
+     "peu": "L’altar, l’altar gran, la pedra que crida i l’ídol",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/393-altar-tria.jpg",
-     "peu": "A l’altar, una troballa de tres… o totes, si tens l’or"
+     "peu": "A l’altar, una troballa de tres… o totes, si tens l’or",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/394-altar-gran.jpg",
-     "peu": "L’altar gran, amb tres troballes rares o millors"
+     "peu": "L’altar gran, amb tres troballes rares o millors",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/395-pedra.jpg",
-     "peu": "La pedra crida un enemic fort"
+     "peu": "La pedra crida un enemic fort",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/396-pedra-cofre.jpg",
-     "peu": "I quan cau, deixa un cofre de franc"
+     "peu": "I quan cau, deixa un cofre de franc",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/397-idol.jpg",
-     "peu": "L’ídol: enemics més durs a canvi de més de tot"
+     "peu": "L’ídol: enemics més durs a canvi de més de tot",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/398-temps.jpg",
-     "peu": "El temps aturat"
+     "peu": "El temps aturat",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/399-esclat.jpg",
-     "peu": "L’esclat, que escombra els que hi ha a la vista"
+     "peu": "L’esclat, que escombra els que hi ha a la vista",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/400-furia.jpg",
-     "peu": "La fúria: ataques i camines molt més de pressa"
+     "peu": "La fúria: ataques i camines molt més de pressa",
+     "x": 3064,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-56.jpg",
+    "w": 3443,
+    "h": 800
+   }
   },
   {
    "nom": "Una passada d’art",
@@ -2498,26 +3111,36 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/406-inici-titol.jpg",
-     "peu": "El títol nou, a la pantalla d’inici"
+     "peu": "El títol nou, a la pantalla d’inici",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/402-efectes.jpg",
-     "peu": "Els efectes nous, dibuixats un per un"
+     "peu": "Els efectes nous, dibuixats un per un",
+     "x": 383,
+     "w": 861
     },
     {
-     "fitxer": "shots/403-ferits.jpg",
-     "peu": "Els enemics forts, ferits quan els queda mitja vida"
+     "peu": "Els enemics forts, ferits quan els queda mitja vida",
+     "x": 1248,
+     "w": 379
     },
     {
-     "fitxer": "shots/404-cau.jpg",
-     "peu": "La Campana Vella s’enfonsa entre esclats"
+     "peu": "La Campana Vella s’enfonsa entre esclats",
+     "x": 1631,
+     "w": 379
     },
     {
-     "fitxer": "shots/405-cau-fi.jpg",
-     "peu": "I al final hi queda el tresor"
+     "peu": "I al final hi queda el tresor",
+     "x": 2014,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-57.jpg",
+    "w": 2393,
+    "h": 800
+   }
   },
   {
    "nom": "Més lleuger",
@@ -2536,26 +3159,36 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/407-carrega-lenta.jpg",
-     "peu": "Mentre arriben els dibuixos, l’heroi t’espera amb la seva llum"
+     "peu": "Mentre arriben els dibuixos, l’heroi t’espera amb la seva llum",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/408-sense-connexio.jpg",
-     "peu": "Sense connexió, ho diu i ho torna a provar sol"
+     "peu": "Sense connexió, ho diu i ho torna a provar sol",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/409-pas-que-espera.jpg",
-     "peu": "El pas al Pantà, esperant que n’arribin els dibuixos"
+     "peu": "El pas al Pantà, esperant que n’arribin els dibuixos",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/411-qualitat.jpg",
-     "peu": "La qualitat del dibuix, als ajustos"
+     "peu": "La qualitat del dibuix, als ajustos",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/412-full.jpg",
-     "peu": "Un dels fulls: els enemics i les peces del Cementiri, tots en un sol fitxer"
+     "peu": "Un dels fulls: els enemics i les peces del Cementiri, tots en un sol fitxer",
+     "x": 1532,
+     "w": 1050
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-58.jpg",
+    "w": 2582,
+    "h": 800
+   }
   },
   {
    "nom": "Un Eixam amb més ritme",
@@ -2577,34 +3210,46 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/413-eixam-tranquil.jpg",
-     "peu": "El primer minut, ara més tranquil"
+     "peu": "El primer minut, ara més tranquil",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/414-eixam-onada.jpg",
-     "peu": "El mateix mapa quan falta poc per al cap final"
+     "peu": "El mateix mapa quan falta poc per al cap final",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/416-eixam-silenci.jpg",
-     "peu": "A zero no queda ningú, i sents el que ve"
+     "peu": "A zero no queda ningú, i sents el que ve",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/417-eixam-cap-sol.jpg",
-     "peu": "La Campana, amb l’escenari per a ella"
+     "peu": "La Campana, amb l’escenari per a ella",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/418-eixam-campana.jpg",
-     "peu": "El que farà mal es veu a terra, en vermell i sense textos"
+     "peu": "El que farà mal es veu a terra, en vermell i sense textos",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/415-eixam-minicaps.jpg",
-     "peu": "Els tres minicaps nous: el Gegant, la Cucafera i el Drac"
+     "peu": "Els tres minicaps nous: el Gegant, la Cucafera i el Drac",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/419-eixam-molts.jpg",
-     "peu": "Divuit artefactes alhora"
+     "peu": "Divuit artefactes alhora",
+     "x": 2298,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-59.jpg",
+    "w": 2677,
+    "h": 800
+   }
   },
   {
    "nom": "Fusions de debò i una ulti",
@@ -2627,30 +3272,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/421-eixam-ulti-tria.jpg",
-     "peu": "El primer enemic fort de cada mapa en deixa una. Les tres es veuen en marxa."
+     "peu": "El primer enemic fort de cada mapa en deixa una. Les tres es veuen en marxa.",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/423-eixam-ulti-llanca.jpg",
-     "peu": "En llançar-la, tot s’atura un moment."
+     "peu": "En llançar-la, tot s’atura un moment.",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/427-eixam-ulti-correfoc.jpg",
-     "peu": "Correfoc: una colla de diables corre al teu voltant i ho encén tot."
+     "peu": "Correfoc: una colla de diables corre al teu voltant i ho encén tot.",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/434-eixam-ulti-passes.jpg",
-     "peu": "El gegant, que s’obre amb una proesa."
+     "peu": "El gegant, que s’obre amb una proesa.",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/424-eixam-ulti-pausa.jpg",
-     "peu": "La ulti es canvia a la pausa i la càrrega es queda igual."
+     "peu": "La ulti es canvia a la pausa i la càrrega es queda igual.",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/435-eixam-receptari-parelles.jpg",
-     "peu": "El receptari: tries un artefacte i veus què en surt amb cada un dels altres."
+     "peu": "El receptari: tries un artefacte i veus què en surt amb cada un dels altres.",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-60.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Un inici més clar i un rànquing",
@@ -2670,26 +3326,36 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/437-ranquing.jpg",
-     "peu": "El rànquing, amb la teva marca entre la gent del joc."
+     "peu": "El rànquing, amb la teva marca entre la gent del joc.",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/439-rang-passar.jpg",
-     "peu": "Mentre jugues, t’avisa quan passes algú."
+     "peu": "Mentre jugues, t’avisa quan passes algú.",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/440-rang-final.jpg",
-     "peu": "Al final, a qui has passat i qui ve després."
+     "peu": "Al final, a qui has passat i qui ve després.",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/436-modes.jpg",
-     "peu": "Tots els modes, en un sol lloc."
+     "peu": "Tots els modes, en un sol lloc.",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/438-ranquing-meus.jpg",
-     "peu": "Les teves millors partides i els teus números."
+     "peu": "Les teves millors partides i els teus números.",
+     "x": 1532,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-61.jpg",
+    "w": 1911,
+    "h": 800
+   }
   },
   {
    "nom": "Equipament i moneda nova",
@@ -2710,30 +3376,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/441-equip.jpg",
-     "peu": "La pestanya nova: l’heroi, els sis llocs i les peces que tens."
+     "peu": "La pestanya nova: l’heroi, els sis llocs i les peces que tens.",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/443-combinar.jpg",
-     "peu": "Combinar: es veu què en sortirà abans de pagar."
+     "peu": "Combinar: es veu què en sortirà abans de pagar.",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/444-peca-nova.jpg",
-     "peu": "La peça nova, amb els trets de totes dues."
+     "peu": "La peça nova, amb els trets de totes dues.",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/445-cofre-peca.jpg",
-     "peu": "Cada cofre del campament porta una peça."
+     "peu": "Cada cofre del campament porta una peça.",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/442-trets.jpg",
-     "peu": "Tot el que portes posat, en una sola llista."
+     "peu": "Tot el que portes posat, en una sola llista.",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/446-equip-camp.jpg",
-     "peu": "A la partida: les peces també hi fan la seva."
+     "peu": "A la partida: les peces també hi fan la seva.",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-62.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Dos camins",
@@ -2754,30 +3431,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/447-eixam-dos-portals.jpg",
-     "peu": "Dos portals: cada un diu on porta, qui t’hi espera i què et dona."
+     "peu": "Dos portals: cada un diu on porta, qui t’hi espera i què et dona.",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/448-eixam-pas-vila.jpg",
-     "peu": "El pas d’un mapa a l’altre, amb el camí que portes fet."
+     "peu": "El pas d’un mapa a l’altre, amb el camí que portes fet.",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/449-eixam-vila-placa.jpg",
-     "peu": "La Vila Buida: la plaça, amb els fanalets encesos i ningú."
+     "peu": "La Vila Buida: la plaça, amb els fanalets encesos i ningú.",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/450-eixam-espantall-forca.jpg",
-     "peu": "L’Espantall, amb la forca. El terra avisa on picarà."
+     "peu": "L’Espantall, amb la forca. El terra avisa on picarà.",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/451-eixam-espantall-corbs.jpg",
-     "peu": "Els corbs travessen el camp en filera, amb un forat per passar."
+     "peu": "Els corbs travessen el camp en filera, amb un forat per passar.",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/452-eixam-espantall-amagat.jpg",
-     "peu": "S’amaga entre els altres. Només un és de debò."
+     "peu": "S’amaga entre els altres. Només un és de debò.",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-63.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "La Geoda",
@@ -2796,30 +3484,41 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/453-eixam-portal-geoda.jpg",
-     "peu": "El portal de la Geoda, amb qui hi ha i què et dona."
+     "peu": "El portal de la Geoda, amb qui hi ha i què et dona.",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/458-eixam-geoda-mina.jpg",
-     "peu": "La mina abandonada, un dels cinc barris."
+     "peu": "La mina abandonada, un dels cinc barris.",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/459-eixam-geoda-diapaso.jpg",
-     "peu": "El Diapasó fa cantar els cristalls: rosa vol dir que peten contra tothom."
+     "peu": "El Diapasó fa cantar els cristalls: rosa vol dir que peten contra tothom.",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/456-eixam-fet-veta.jpg",
-     "peu": "S’obre una veta: cristalls d’or que s’han d’agafar corrent."
+     "peu": "S’obre una veta: cristalls d’or que s’han d’agafar corrent.",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/455-eixam-mirallera-corona.jpg",
-     "peu": "La Mirallera fa créixer una corona de cristalls."
+     "peu": "La Mirallera fa créixer una corona de cristalls.",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/457-eixam-mirallera-miralls.jpg",
-     "peu": "Es fica en un mirall i sortirà pel que s’encén."
+     "peu": "Es fica en un mirall i sortirà pel que s’encén.",
+     "x": 1915,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-64.jpg",
+    "w": 2294,
+    "h": 800
+   }
   },
   {
    "nom": "Caps finals que imposen",
@@ -2840,42 +3539,56 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/460-eixam-entrada-cementiri.jpg",
-     "peu": "La Campana surt de sota terra."
+     "peu": "La Campana surt de sota terra.",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/461-eixam-entrada-panta.jpg",
-     "peu": "La Flor brota i s’obre."
+     "peu": "La Flor brota i s’obre.",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/465-eixam-entrada-far.jpg",
-     "peu": "L’Apagallums cau al mig del far."
+     "peu": "L’Apagallums cau al mig del far.",
+     "x": 766,
+     "w": 379
     },
     {
-     "fitxer": "shots/468-eixam-canvi-farga.jpg",
-     "peu": "A mitja vida, el Forjador es posa roent."
+     "peu": "A mitja vida, el Forjador es posa roent.",
+     "x": 1149,
+     "w": 379
     },
     {
-     "fitxer": "shots/469-eixam-canvi-vila.jpg",
-     "peu": "L’Espantall s’encén."
+     "peu": "L’Espantall s’encén.",
+     "x": 1532,
+     "w": 379
     },
     {
-     "fitxer": "shots/471-eixam-atac-cementiri.jpg",
-     "peu": "El crani de la Campana, i el camí que farà."
+     "peu": "El crani de la Campana, i el camí que farà.",
+     "x": 1915,
+     "w": 379
     },
     {
-     "fitxer": "shots/472-eixam-atac-panta.jpg",
-     "peu": "La corona de pètals de la Flor."
+     "peu": "La corona de pètals de la Flor.",
+     "x": 2298,
+     "w": 379
     },
     {
-     "fitxer": "shots/473-eixam-atac-farga.jpg",
-     "peu": "Els rius de ferro del Forjador."
+     "peu": "Els rius de ferro del Forjador.",
+     "x": 2681,
+     "w": 379
     },
     {
-     "fitxer": "shots/474-eixam-atac-vila.jpg",
-     "peu": "L’Espantall, fet una baldufa de foc."
+     "peu": "L’Espantall, fet una baldufa de foc.",
+     "x": 3064,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-65.jpg",
+    "w": 3443,
+    "h": 800
+   }
   },
   {
    "nom": "Herois nous, de dalt a baix",
@@ -2894,22 +3607,31 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/476-herois-abans-ara.jpg",
-     "peu": "Els vuit herois, abans i ara."
+     "peu": "Els vuit herois, abans i ara.",
+     "x": 0,
+     "w": 821
     },
     {
-     "fitxer": "shots/477-herois-postures.jpg",
-     "peu": "Les cinc postures de cada un."
+     "peu": "Les cinc postures de cada un.",
+     "x": 825,
+     "w": 615
     },
     {
-     "fitxer": "shots/479-herois-camp.jpg",
-     "peu": "Els vuit, jugant a l’Eixam."
+     "peu": "Els vuit, jugant a l’Eixam.",
+     "x": 1444,
+     "w": 1610
     },
     {
-     "fitxer": "shots/36-icona.png",
-     "peu": "La icona nova de l’app."
+     "peu": "La icona nova de l’app.",
+     "x": 3058,
+     "w": 800
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-66.jpg",
+    "w": 3858,
+    "h": 800
+   }
   },
   {
    "nom": "Pantalla d’herois i fragments",
@@ -2928,46 +3650,61 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/486-herois-graella.jpg",
-     "peu": "Els herois, per raresa."
+     "peu": "Els herois, per raresa.",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/487-heroi-fitxa.jpg",
-     "peu": "La fitxa d’un heroi."
+     "peu": "La fitxa d’un heroi.",
+     "x": 383,
+     "w": 379
     },
     {
-     "fitxer": "shots/480-arlequi-carter.jpg",
-     "peu": "L’Arlequí, nou, i el Carter, com abans i millorat. Cinc postures de cada un."
+     "peu": "L’Arlequí, nou, i el Carter, com abans i millorat. Cinc postures de cada un.",
+     "x": 766,
+     "w": 2025
     },
     {
-     "fitxer": "shots/481-inici-arlequi.jpg",
-     "peu": "L’Arlequí a la pantalla d’inici."
+     "peu": "L’Arlequí a la pantalla d’inici.",
+     "x": 2795,
+     "w": 383
     },
     {
-     "fitxer": "shots/482-arlequi-camp.jpg",
-     "peu": "L’Arlequí jugant a l’Eixam."
+     "peu": "L’Arlequí jugant a l’Eixam.",
+     "x": 3182,
+     "w": 383
     },
     {
-     "fitxer": "shots/483-carter-camp.jpg",
-     "peu": "El Carter jugant a l’Eixam."
+     "peu": "El Carter jugant a l’Eixam.",
+     "x": 3569,
+     "w": 383
     },
     {
-     "fitxer": "shots/489-cofres-fragments.jpg",
-     "peu": "Els cofres, amb els fragments que porten."
+     "peu": "Els cofres, amb els fragments que porten.",
+     "x": 3956,
+     "w": 379
     },
     {
-     "fitxer": "shots/492-cofre-or.jpg",
-     "peu": "El que surt d’un cofre d’or."
+     "peu": "El que surt d’un cofre d’or.",
+     "x": 4339,
+     "w": 379
     },
     {
-     "fitxer": "shots/490-heroi-nou.jpg",
-     "peu": "Un heroi nou, acabat d’obrir."
+     "peu": "Un heroi nou, acabat d’obrir.",
+     "x": 4722,
+     "w": 379
     },
     {
-     "fitxer": "shots/488-heroi-tancat.jpg",
-     "peu": "Un heroi que encara no es té."
+     "peu": "Un heroi que encara no es té.",
+     "x": 5105,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-67.jpg",
+    "w": 5484,
+    "h": 800
+   }
   },
   {
    "nom": "Setze herois",
@@ -2987,42 +3724,56 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/496-setze-herois.jpg",
-     "peu": "La graella, ara amb setze herois."
+     "peu": "La graella, ara amb setze herois.",
+     "x": 0,
+     "w": 379
     },
     {
-     "fitxer": "shots/493-herois-0069-a.jpg",
-     "peu": "Quatre dels nous, amb les seves postures."
+     "peu": "Quatre dels nous, amb les seves postures.",
+     "x": 383,
+     "w": 931
     },
     {
-     "fitxer": "shots/494-herois-0069-b.jpg",
-     "peu": "Els altres quatre."
+     "peu": "Els altres quatre.",
+     "x": 1318,
+     "w": 816
     },
     {
-     "fitxer": "shots/495-arnau-inici.jpg",
-     "peu": "El Comte Arnau a la pantalla d’inici."
+     "peu": "El Comte Arnau a la pantalla d’inici.",
+     "x": 2138,
+     "w": 383
     },
     {
-     "fitxer": "shots/497-arnau-camp.jpg",
-     "peu": "El cavall de foc del Comte Arnau travessa el camp."
+     "peu": "El cavall de foc del Comte Arnau travessa el camp.",
+     "x": 2525,
+     "w": 379
     },
     {
-     "fitxer": "shots/498-cervol-camp.jpg",
-     "peu": "El Cérvol, amb les llumetes a les banyes."
+     "peu": "El Cérvol, amb les llumetes a les banyes.",
+     "x": 2908,
+     "w": 379
     },
     {
-     "fitxer": "shots/499-boletaire-camp.jpg",
-     "peu": "El Boletaire i els bolets que broten."
+     "peu": "El Boletaire i els bolets que broten.",
+     "x": 3291,
+     "w": 379
     },
     {
-     "fitxer": "shots/500-homuncle-camp.jpg",
-     "peu": "L’Homuncle, canviant d’element."
+     "peu": "L’Homuncle, canviant d’element.",
+     "x": 3674,
+     "w": 379
     },
     {
-     "fitxer": "shots/501-timbaler-camp.jpg",
-     "peu": "El redoble del Timbaler."
+     "peu": "El redoble del Timbaler.",
+     "x": 4057,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-68.jpg",
+    "w": 4436,
+    "h": 800
+   }
   },
   {
    "nom": "Vint-i-quatre herois",
@@ -3041,42 +3792,56 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/504-herois-0070.jpg",
-     "peu": "La graella, ara amb vint-i-quatre herois."
+     "peu": "La graella, ara amb vint-i-quatre herois.",
+     "x": 0,
+     "w": 383
     },
     {
-     "fitxer": "shots/502-herois-0070-a.jpg",
-     "peu": "L’Escura-xemeneies, el Moliner, el Pastor i la Teixidora, amb les seves postures."
+     "peu": "L’Escura-xemeneies, el Moliner, el Pastor i la Teixidora, amb les seves postures.",
+     "x": 387,
+     "w": 931
     },
     {
-     "fitxer": "shots/503-herois-0070-b.jpg",
-     "peu": "El Bus, el Núvol, l’Ocellaire i l’Astròloga."
+     "peu": "El Bus, el Núvol, l’Ocellaire i l’Astròloga.",
+     "x": 1322,
+     "w": 931
     },
     {
-     "fitxer": "shots/505-moliner-camp.jpg",
-     "peu": "Les aspes del Moliner, que creixen mentre està quiet."
+     "peu": "Les aspes del Moliner, que creixen mentre està quiet.",
+     "x": 2257,
+     "w": 379
     },
     {
-     "fitxer": "shots/506-teixidora-camp.jpg",
-     "peu": "El fil de la Teixidora: el mal que rep un, el noten tots."
+     "peu": "El fil de la Teixidora: el mal que rep un, el noten tots.",
+     "x": 2640,
+     "w": 379
     },
     {
-     "fitxer": "shots/507-bus-camp.jpg",
-     "peu": "Les bombolles del Bus."
+     "peu": "Les bombolles del Bus.",
+     "x": 3023,
+     "w": 379
     },
     {
-     "fitxer": "shots/508-nuvol-camp.jpg",
-     "peu": "El núvol, que va on n’hi ha més."
+     "peu": "El núvol, que va on n’hi ha més.",
+     "x": 3406,
+     "w": 379
     },
     {
-     "fitxer": "shots/509-escura-camp.jpg",
-     "peu": "El sutge de l’Escura-xemeneies."
+     "peu": "El sutge de l’Escura-xemeneies.",
+     "x": 3789,
+     "w": 379
     },
     {
-     "fitxer": "shots/510-astrologa-camp.jpg",
-     "peu": "Els planetes de l’Astròloga."
+     "peu": "Els planetes de l’Astròloga.",
+     "x": 4172,
+     "w": 379
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-69.jpg",
+    "w": 4551,
+    "h": 800
+   }
   },
   {
    "nom": "Trenta herois",
@@ -3095,46 +3860,61 @@
    ],
    "captures": [
     {
-     "fitxer": "shots/511-trenta-herois.jpg",
-     "peu": "Els trenta herois, per raresa: 9 comuns, 9 poc comuns, 7 rars i 5 llegendaris."
+     "peu": "Els trenta herois, per raresa: 9 comuns, 9 poc comuns, 7 rars i 5 llegendaris.",
+     "x": 0,
+     "w": 1566
     },
     {
-     "fitxer": "shots/512-herois-0071-a.jpg",
-     "peu": "La Cuinera, el Titellaire i el Barrinaire, amb les seves postures."
+     "peu": "La Cuinera, el Titellaire i el Barrinaire, amb les seves postures.",
+     "x": 1570,
+     "w": 1241
     },
     {
-     "fitxer": "shots/513-herois-0071-b.jpg",
-     "peu": "El Gall del penell, l’Hivernera i la Dalla."
+     "peu": "El Gall del penell, l’Hivernera i la Dalla.",
+     "x": 2815,
+     "w": 1241
     },
     {
-     "fitxer": "shots/514-cuinera-camp.jpg",
-     "peu": "Els plats que surten de l’olla de la Cuinera."
+     "peu": "Els plats que surten de l’olla de la Cuinera.",
+     "x": 4060,
+     "w": 379
     },
     {
-     "fitxer": "shots/515-titellaire-camp.jpg",
-     "peu": "Els titelles del Titellaire: els que cauen s’aixequen i lluiten per ell."
+     "peu": "Els titelles del Titellaire: els que cauen s’aixequen i lluiten per ell.",
+     "x": 4443,
+     "w": 379
     },
     {
-     "fitxer": "shots/516-barrinaire-camp.jpg",
-     "peu": "La veta del Barrinaire, quan peta."
+     "peu": "La veta del Barrinaire, quan peta.",
+     "x": 4826,
+     "w": 379
     },
     {
-     "fitxer": "shots/517-penell-camp.jpg",
-     "peu": "El vent del Gall del penell."
+     "peu": "El vent del Gall del penell.",
+     "x": 5209,
+     "w": 379
     },
     {
-     "fitxer": "shots/518-hivernera-camp.jpg",
-     "peu": "El gel de l’Hivernera, que es trenca en cadena."
+     "peu": "El gel de l’Hivernera, que es trenca en cadena.",
+     "x": 5592,
+     "w": 379
     },
     {
-     "fitxer": "shots/519-dalla-camp.jpg",
-     "peu": "La segada de la Dalla."
+     "peu": "La segada de la Dalla.",
+     "x": 5975,
+     "w": 379
     },
     {
-     "fitxer": "shots/520-cadenat.jpg",
-     "peu": "El cadenat, a la cantonada, i els retrats tancats, una mica més clars."
+     "peu": "El cadenat, a la cantonada, i els retrats tancats, una mica més clars.",
+     "x": 6358,
+     "w": 383
     }
-   ]
+   ],
+   "tira": {
+    "fitxer": "shots/tira-70.jpg",
+    "w": 6741,
+    "h": 800
+   }
   },
   {
    "bloc": "La partida",
@@ -4012,18 +4792,26 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/01-prova-art-cripta.jpg",
-      "peu": "Prova d'art: una sala de la Cripta amb la línia de punteria i les zones de perill."
+      "peu": "Prova d'art: una sala de la Cripta amb la línia de punteria i les zones de perill.",
+      "x": 0,
+      "w": 528
      },
      {
-      "fitxer": "shots/03-detall-personatges.jpg",
-      "peu": "Detall del traç a tinta dels personatges."
+      "peu": "Detall del traç a tinta dels personatges.",
+      "x": 532,
+      "w": 904
      },
      {
-      "fitxer": "shots/02-tres-zones.jpg",
-      "peu": "La mateixa sala a les tres zones: Cripta, Pantà i Brasa."
+      "peu": "La mateixa sala a les tres zones: Cripta, Pantà i Brasa.",
+      "x": 1440,
+      "w": 1615
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-0.jpg",
+     "w": 3055,
+     "h": 800
+    }
    },
    {
     "nom": "Motor de joc",
@@ -4040,18 +4828,26 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/04-punteria.jpg",
-      "peu": "Punteria: la línia de punts mostra el camí i el primer rebot."
+      "peu": "Punteria: la línia de punts mostra el camí i el primer rebot.",
+      "x": 0,
+      "w": 379
      },
      {
-      "fitxer": "shots/05-rebots.jpg",
-      "peu": "Nou rebots seguits: el mal ja va multiplicat per 2,35."
+      "peu": "Nou rebots seguits: el mal ja va multiplicat per 2,35.",
+      "x": 383,
+      "w": 379
      },
      {
-      "fitxer": "shots/06-forat.jpg",
-      "peu": "Sala amb un forat i un cristall explosiu."
+      "peu": "Sala amb un forat i un cristall explosiu.",
+      "x": 766,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-1.jpg",
+     "w": 1145,
+     "h": 800
+    }
    },
    {
     "nom": "Enemics i perills",
@@ -4069,22 +4865,31 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/07-enemics.jpg",
-      "peu": "Cinc enemics diferents i el que farà cadascun."
+      "peu": "Cinc enemics diferents i el que farà cadascun.",
+      "x": 0,
+      "w": 379
      },
      {
-      "fitxer": "shots/08-cop-de-terra.jpg",
-      "peu": "El cop de terra del banyut."
+      "peu": "El cop de terra del banyut.",
+      "x": 383,
+      "w": 379
      },
      {
-      "fitxer": "shots/09-foc-i-bassals.jpg",
-      "peu": "Foc a terra i bassals de llot."
+      "peu": "Foc a terra i bassals de llot.",
+      "x": 766,
+      "w": 379
      },
      {
-      "fitxer": "shots/10-raig.jpg",
-      "peu": "El raig de l'ull encerta l'heroi: mig cor menys."
+      "peu": "El raig de l'ull encerta l'heroi: mig cor menys.",
+      "x": 1149,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-2.jpg",
+     "w": 1528,
+     "h": 800
+    }
    },
    {
     "nom": "Estructura roguelike",
@@ -4103,30 +4908,41 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/11-portes.jpg",
-      "peu": "Sala neta: tres portes per triar. Apuntant al tresor."
+      "peu": "Sala neta: tres portes per triar. Apuntant al tresor.",
+      "x": 0,
+      "w": 379
      },
      {
-      "fitxer": "shots/12-reliquia.jpg",
-      "peu": "Recompensa d'un combat dur: una relíquia de tres."
+      "peu": "Recompensa d'un combat dur: una relíquia de tres.",
+      "x": 383,
+      "w": 379
      },
      {
-      "fitxer": "shots/13-botiga.jpg",
-      "peu": "La botiga del mercader."
+      "peu": "La botiga del mercader.",
+      "x": 766,
+      "w": 379
      },
      {
-      "fitxer": "shots/14-cap-final.jpg",
-      "peu": "Entrada al cap final de la Cripta: la Campana Vella."
+      "peu": "Entrada al cap final de la Cripta: la Campana Vella.",
+      "x": 1149,
+      "w": 379
      },
      {
-      "fitxer": "shots/15-zona-nova.jpg",
-      "peu": "Segona zona: el Pantà."
+      "peu": "Segona zona: el Pantà.",
+      "x": 1532,
+      "w": 379
      },
      {
-      "fitxer": "shots/16-resum.jpg",
-      "peu": "Resum en acabar la partida."
+      "peu": "Resum en acabar la partida.",
+      "x": 1915,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-3.jpg",
+     "w": 2294,
+     "h": 800
+    }
    },
    {
     "nom": "Zones i caps finals",
@@ -4145,26 +4961,36 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/17-panta.jpg",
-      "peu": "Pantà: cargols, llot, bolet amb el seu núvol i l'anell del gripau."
+      "peu": "Pantà: cargols, llot, bolet amb el seu núvol i l'anell del gripau.",
+      "x": 0,
+      "w": 379
      },
      {
-      "fitxer": "shots/18-brasa.jpg",
-      "peu": "Brasa: lava, una bomba amb el compte a 2 i un espinós amb les punxes fora."
+      "peu": "Brasa: lava, una bomba amb el compte a 2 i un espinós amb les punxes fora.",
+      "x": 383,
+      "w": 379
      },
      {
-      "fitxer": "shots/19-campana.jpg",
-      "peu": "La Campana Vella anuncia el toc llarg: l'únic lloc segur és a prop."
+      "peu": "La Campana Vella anuncia el toc llarg: l'únic lloc segur és a prop.",
+      "x": 766,
+      "w": 379
      },
      {
-      "fitxer": "shots/20-flor.jpg",
-      "peu": "La Flor del Fang i les seves arrels."
+      "peu": "La Flor del Fang i les seves arrels.",
+      "x": 1149,
+      "w": 379
      },
      {
-      "fitxer": "shots/21-forjador.jpg",
-      "peu": "El Forjador: raigs en creu, foc a terra i bombes."
+      "peu": "El Forjador: raigs en creu, foc a terra i bombes.",
+      "x": 1532,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-4.jpg",
+     "w": 1911,
+     "h": 800
+    }
    },
    {
     "nom": "Progressió permanent",
@@ -4181,26 +5007,36 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/22-campament.jpg",
-      "peu": "El campament, amb els quatre herois desbloquejats al voltant de la foguera."
+      "peu": "El campament, amb els quatre herois desbloquejats al voltant de la foguera.",
+      "x": 0,
+      "w": 379
      },
      {
-      "fitxer": "shots/23-herois.jpg",
-      "peu": "Herois: la Guilla acabada de desbloquejar; l'Arna i el Roc encara tancats."
+      "peu": "Herois: la Guilla acabada de desbloquejar; l'Arna i el Roc encara tancats.",
+      "x": 383,
+      "w": 379
      },
      {
-      "fitxer": "shots/24-millores.jpg",
-      "peu": "Millores permanents amb els seus nivells i preus."
+      "peu": "Millores permanents amb els seus nivells i preus.",
+      "x": 766,
+      "w": 379
      },
      {
-      "fitxer": "shots/25-habilitat.jpg",
-      "peu": "El Roc fa servir el Terratrèmol en ple vol."
+      "peu": "El Roc fa servir el Terratrèmol en ple vol.",
+      "x": 1149,
+      "w": 379
      },
      {
-      "fitxer": "shots/26-segon-ale.jpg",
-      "peu": "Segon alè: l'heroi torna a aixecar-se i els enemics queden atordits."
+      "peu": "Segon alè: l'heroi torna a aixecar-se i els enemics queden atordits.",
+      "x": 1532,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-5.jpg",
+     "w": 1911,
+     "h": 800
+    }
    },
    {
     "nom": "Interfície, so i poliment",
@@ -4220,22 +5056,31 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/27-carrega.jpg",
-      "peu": "Pantalla de càrrega."
+      "peu": "Pantalla de càrrega.",
+      "x": 0,
+      "w": 379
      },
      {
-      "fitxer": "shots/28-ajuda.jpg",
-      "peu": "Ajuda del primer llançament: estira enrere i deixa anar."
+      "peu": "Ajuda del primer llançament: estira enrere i deixa anar.",
+      "x": 383,
+      "w": 379
      },
      {
-      "fitxer": "shots/29-pausa.jpg",
-      "peu": "Pausa, amb l'habilitat de l'heroi i els ajustos de so."
+      "peu": "Pausa, amb l'habilitat de l'heroi i els ajustos de so.",
+      "x": 766,
+      "w": 379
      },
      {
-      "fitxer": "shots/30-ajustos.jpg",
-      "peu": "Ajustos i estadístiques al campament."
+      "peu": "Ajustos i estadístiques al campament.",
+      "x": 1149,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-6.jpg",
+     "w": 1528,
+     "h": 800
+    }
    },
    {
     "nom": "Equilibri",
@@ -4253,18 +5098,26 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/31-fondaria.jpg",
-      "peu": "Tria de fondària al campament, amb el que canvia a cada nivell."
+      "peu": "Tria de fondària al campament, amb el que canvia a cada nivell.",
+      "x": 0,
+      "w": 379
      },
      {
-      "fitxer": "shots/32-fondaria-sala.jpg",
-      "peu": "Una sala a la fondària 2: enemics amb més vida i un de més."
+      "peu": "Una sala a la fondària 2: enemics amb més vida i un de més.",
+      "x": 383,
+      "w": 379
      },
      {
-      "fitxer": "shots/33-victoria.jpg",
-      "peu": "En guanyar s'obre la fondària següent."
+      "peu": "En guanyar s'obre la fondària següent.",
+      "x": 766,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-7.jpg",
+     "w": 1145,
+     "h": 800
+    }
    },
    {
     "nom": "Aplicació Android",
@@ -4282,18 +5135,26 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/36-icona.png",
-      "peu": "La icona de l'aplicació."
+      "peu": "La icona de l'aplicació.",
+      "x": 0,
+      "w": 800
      },
      {
-      "fitxer": "shots/34-apk.jpg",
-      "peu": "El joc de dins l'APK, a mida de telèfon (Pixel 7)."
+      "peu": "El joc de dins l'APK, a mida de telèfon (Pixel 7).",
+      "x": 804,
+      "w": 393
      },
      {
-      "fitxer": "shots/35-represa.jpg",
-      "peu": "Partida represa després de tancar l'aplicació a mitges."
+      "peu": "Partida represa després de tancar l'aplicació a mitges.",
+      "x": 1201,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-8.jpg",
+     "w": 1580,
+     "h": 800
+    }
    },
    {
     "nom": "Prova final i lliurament",
@@ -4313,18 +5174,26 @@
     ],
     "captures": [
      {
-      "fitxer": "shots/37-mobil-petit.jpg",
-      "peu": "Mòbil petit (360×640): el selector de fondària ja no tapa el campament."
+      "peu": "Mòbil petit (360×640): el selector de fondària ja no tapa el campament.",
+      "x": 0,
+      "w": 450
      },
      {
-      "fitxer": "shots/38-tauleta.jpg",
-      "peu": "Tauleta (800×1280): la sala es manté centrada i proporcionada."
+      "peu": "Tauleta (800×1280): la sala es manté centrada i proporcionada.",
+      "x": 454,
+      "w": 500
      },
      {
-      "fitxer": "shots/39-versio.jpg",
-      "peu": "Ajustos, amb la versió del joc."
+      "peu": "Ajustos, amb la versió del joc.",
+      "x": 958,
+      "w": 379
      }
-    ]
+    ],
+    "tira": {
+     "fitxer": "shots/tira-base-9.jpg",
+     "w": 1337,
+     "h": 800
+    }
    }
   ]
  },

@@ -11,6 +11,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // `idees` (l'última fase, sempre oberta) i `base` (les fases ja tancades de la versió de partida).
 // Si hi ha `pausa`, és el que diu la capçalera mentre el treball està aturat.
 // `plegades`: quantes fases, des de la primera, són de plans ja acabats. Van plegades a sota, i a dalt queda el pla d'ara.
+// `tira`, en una fase: la imatge amb totes les seves captures; cada captura hi té el seu tros (`x` i `w`). La fa tools/tires.py.
 // `bloc`, en una fase, és el títol del grup que comença. `decisions`: el que falta decidir, amb una proposta.
 const ESTAT = { fet: 'Fet', en_curs: 'En curs', pendent: 'Pendent', viu: 'Sempre oberta' };
 const fetes = d.pla.filter((f) => f.estat === 'fet').length;
@@ -38,10 +39,15 @@ const mida = (fitxer) => {
   return '';
 };
 
+// Les captures de les fases antigues són totes en una tira (vegeu tools/tires.py): cada una n'és un tros
+const tros = (f, c) => {
+  const k = 320 / f.tira.h;
+  return `<div class="tros" role="img" aria-label="${esc(c.peu)}" style="width:${Math.round(c.w * k)}px;background-image:url('${esc(f.tira.fitxer)}');background-position-x:${-Math.round(c.x * k * 100) / 100}px"></div>`;
+};
 const captures = (f) => (f.captures && f.captures.length ? `
       <div class="captures">${f.captures.map((c) => `
         <figure>
-          <img src="${esc(c.fitxer)}" alt="${esc(c.peu)}"${mida(c.fitxer)} loading="lazy">
+          ${f.tira ? tros(f, c) : `<img src="${esc(c.fitxer)}" alt="${esc(c.peu)}"${mida(c.fitxer)} loading="lazy">`}
           <figcaption>${esc(c.peu)}</figcaption>
         </figure>`).join('')}
       </div>` : '');
@@ -191,6 +197,7 @@ const html = `<!DOCTYPE html>
   .captures { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; min-width: 0; }
   figure { margin: 0; flex: none; scroll-snap-align: start; display: table; }
   figure img { height: 320px; width: auto; border-radius: 8px; border: 1px solid var(--ratlla); background: #0b0b0e; display: block; }
+  figure .tros { height: 320px; background-size: auto 320px; background-repeat: no-repeat; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ratlla); }
   figcaption { display: table-caption; caption-side: bottom; padding-top: 6px; font-size: 13px; color: var(--apagat); }
   footer { color: var(--apagat); font-size: 13px; }
 </style>
