@@ -4,7 +4,7 @@
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
  "versio": "0.071.1",
- "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis. No es comença res fins que diguis l’ok.",
+ "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -3140,14 +3140,17 @@
    "bloc": "La partida",
    "nom": "Que es vegi tot",
    "versio": "0.072",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Veure sempre on ets, qui et ve a sobre i què fan els teus atacs.",
-   "inclou": [
-    "La càmera, més lluny: es veu al voltant d’un 30 % més de camp, i l’heroi i els enemics surten més petits.",
-    "Fora els artefactes que giren al voltant de l’heroi. Ja es veuen a baix, amb la seva icona.",
-    "El terra dels sis mapes, molt més simple i fosc: gairebé llis, amb un color propi a cada mapa i pocs objectes.",
-    "Enemics i heroi amb més contrast contra el terra.",
-    "Mesurat amb el camp ple: l’heroi s’ha de trobar d’un cop d’ull."
+   "fet": [
+    "La càmera, més lluny: es veu un 25 % més de camp de banda a banda, i l’heroi i els enemics surten més petits.",
+    "Els artefactes ja no volten l’heroi. En aturar-te, fas un sol molinet que escombra al voltant.",
+    "El marcador, col·locat com a la teva captura: retrat i nivell a dalt a l’esquerra, qui ve al mig, el menú a la dreta i la vida sobre l’heroi.",
+    "El terra del Cementiri, el Pantà, la Farga, la Vila Buida i la Geoda, llis i fosc."
+   ],
+   "falta": [
+    "Repassar la pausa, les targetes i l’inici amb la càmera nova.",
+    "Proves, equilibri i lliurament."
    ]
   },
   {
@@ -4190,7 +4193,6 @@
    }
   ]
  },
- "pausa": "Pla nou, a punt perquè el revisis",
  "plegades": 70,
  "decisions": [
   {
