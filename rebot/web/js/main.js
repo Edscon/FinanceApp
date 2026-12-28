@@ -1029,11 +1029,16 @@ function onEvent(ev) {
         FX.ring(fx, ev.x, ev.y, 4, ev.r * 0.6, PAL.spiritHot, 0.22, 1.1);
         FX.sparks(fx, ev.x, ev.y, 10, PAL.spiritHot, 120);
       } else if (ev.kind === 'estrebada') {
-        // Estrebada del Pescallunes: una rotllana que es tanca cap a ell
+        // L'estrebada del Cérvol: una rotllana que es tanca cap a ell
         FX.ring(fx, ev.x, ev.y, ev.r, 9, '#c9d2ff', 0.3, 1.6);
         FX.ring(fx, ev.x, ev.y, ev.r * 0.62, 5, PAL.spiritHot, 0.24, 1.1);
         fx.rings[fx.rings.length - 1].light = true;
         FX.sparks(fx, ev.x, ev.y, 8, PAL.spiritHot, 90);
+      } else if (ev.kind === 'alenada') {
+        // El foc de la Víbria (el dibuixa render.js)
+        v.foc = { x: ev.x, y: ev.y, a: ev.ang, r: ev.r, t: 0 };
+        FX.sparks(fx, ev.x, ev.y - 4, 18, '#ffd07a', 210, ev.ang, 0.9);
+        FX.dust(fx, ev.x, ev.y + 3, 6, '#6f6468', 50, ev.ang + Math.PI, 1.2);
       } else if (ev.kind === 'salt') {
         // Salt de l'Escuder: surt per la visera cap on has tocat
         FX.ring(fx, ev.x, ev.y - 6, 3, 14, PAL.bone, 0.24, 1.3);
@@ -1124,6 +1129,11 @@ function onEvent(ev) {
         FX.sparks(fx, ev.x, ev.y - 4, 14, '#ffe6b0', 150);
         FX.dust(fx, ev.x, ev.y + 2, 8, '#8f8b96', 60);
         FX.shake(fx, 3.4);
+        freeze = Math.max(freeze, 0.04);
+        break;
+      }
+      if (ev.what === 'alenada') {
+        FX.shake(fx, 3.6);
         freeze = Math.max(freeze, 0.04);
         break;
       }
@@ -2292,6 +2302,7 @@ function tick(dt) {
   }
   FX.update(g.fx, dt);
   updateAnim(v, dt);
+  if (v.foc) v.foc.t += dt;
   g.goldPop = Math.max(0, g.goldPop - dt * 5);
   g.granatPop = Math.max(0, g.granatPop - dt * 4);
   g.hurtT = Math.max(0, g.hurtT - dt);

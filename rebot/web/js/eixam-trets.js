@@ -25,6 +25,15 @@ export const planeta = (T, i, cd) => -Math.PI / 2 + (TAU * VOLTS[i] * T.t) / cd;
 // Els plats de la Cuinera, en l'ordre que surten de l'olla
 export const PLATS = ['picant', 'brou', 'flam'];
 
+// Si el foc de la Víbria hi arriba: fins a `r` i dins d'un ventall de `obre` radiants a cada banda
+const gir = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+export const alVentall = (dx, dy, er, an, obre) => {
+  const d = hyp(dx, dy);
+  return d < er + 7 || Math.abs(gir(Math.atan2(dy, dx) - an)) < obre + Math.asin(Math.min(1, er / d));
+};
+// Quant ha crescut la flamarada: surt de cop i, al final, s'escurça
+export const flamarada = (f, dura) => Math.min(1, 0.35 + (dura - f.t) / 0.22, 0.25 + f.t / 0.16);
+
 // U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, blast, shot, tq, creix, gem, or, glaca, heal, stats
 export function trets(U) {
   const { near, hurt, blast, tq, creix } = U;
@@ -794,6 +803,45 @@ export function trets(U) {
         if (e.gebre && s.t >= e.gebre) trosseja(s, e);
       },
       apunt: (s) => 1 - s.tret.t / q(s).cada,
+    },
+    // Quan té algú al davant, escup foc cap on camina; si es gira mentre bufa, el foc gira amb ella
+    vibria: {
+      pas(s, dt) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        const r = x.r * s.st.area;
+        if (!T.ale) {
+          T.t = Math.min(x.cd, T.t + dt * s.st.cad);
+          if (T.t < x.cd) return;
+          let algu = false;
+          near(s, h.x, h.y, r * 0.8, (e, dx, dy) => (algu = algu || (bo(e) && alVentall(dx, dy, e.r, h.dir, x.obre))));
+          if (!algu) return;
+          T.t = 0;
+          T.ale = { a: h.dir, t: x.dura, k: 0, b: 0.3 };
+          s.events.push({ t: 'alenada', x: h.x, y: h.y, a: h.dir });
+        }
+        const f = T.ale;
+        f.t -= dt;
+        h.inv = Math.max(h.inv, x.escates); // encarar-s'hi és arriscat: mentre bufa, les escates l'aguanten
+        const d = gir(h.dir - f.a);
+        f.a += Math.max(-x.gira * dt, Math.min(x.gira * dt, d));
+        const [c, g] = [Math.cos(f.a), Math.sin(f.a)];
+        if ((f.k -= dt) <= 0) {
+          f.k += x.cada;
+          const n = tq(s, 'dps') * x.cada * creix(s);
+          near(s, h.x, h.y, r * flamarada(f, x.dura), (e, dx, dy) => {
+            if (alVentall(dx, dy, e.r, f.a, x.obre)) hurt(s, e, n, { by: 'tret', mena: 'foc', kx: c * x.push, ky: g * x.push });
+          });
+        }
+        if ((f.b -= dt) <= 0) {
+          f.b = 0.3;
+          const l = r * (0.55 + 0.35 * s.rnd());
+          pou(s, 'brases', h.x + c * l, h.y + g * l, 12, tq(s, 'dps') * x.brasa, x.viu);
+        }
+        if (f.t <= 0) T.ale = null;
+      },
+      apunt: (s) => (s.tret.ale ? 1 : s.tret.t / q(s).cd),
     },
     // La dalla fa la volta: remata els que ja estan ferits, i les ànimes tornen a qui la porta
     dalla: {

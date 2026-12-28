@@ -4,7 +4,7 @@
 // rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.078';
+export const VERSION = '0.079';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -74,18 +74,18 @@ export const HEROES = {
       { name: 'Cera calenta', desc: 'Cada rebot suma un 3 % més de mal.', add: { comboStep: 0.03 } },
     ],
   },
-  // pullR: fins on arriba l'estrebada. pull: part del camí que fa un enemic lleuger cap a l'heroi. yank: part de l'atac que fa l'estrebada.
-  pescallunes: { name: 'Pescallunes', sprite: 'pescallunes', ball: 'pescallunes_bola', r: 6, hp: 4, atk: 9, speed: 1, pullR: 56, pull: 0.75, rar: 3, trail: '#ffeeb8', skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', desc: 'Fràgil. Aplega els enemics perquè xoquin entre ells.', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.',
+  // breath: part de l'atac que fa el foc (com més rebots, més fort). breathR i obre: fins on arriba i quant s'obre, en radiants, a cada banda
+  vibria: { name: 'Víbria', sprite: 'vibria', ball: 'vibria_bola', r: 6.4, hp: 6, atk: 11, speed: 1, breath: 0.7, breathR: 58, obre: 0.5, rar: 3, trail: '#ffa05a', skill: 'alenada', skillName: 'Alenada', tap: 'Toca on vulguis escopir foc', desc: 'Crema tot el que té al davant.', skillDesc: 'Toca en ple vol i escup foc cap on toques. Com més rebots, més crema.',
     ranks: [
-      { desc: 'L’estrebada arriba més lluny i fa el 30 % de l’atac.', now: 'L’estrebada fa el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3 },
-      { desc: 'Dues estrebades per llançament.', now: 'Dues estrebades per llançament, amb el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3, uses: 2 },
-      { desc: 'Les estrebades fan el 40 % i arriben més lluny.', now: 'Dues estrebades per llançament, amb el 40 % de l’atac.', pullR: 68, pull: 0.95, yank: 0.4, uses: 2 },
+      { desc: 'El foc fa el 85 % de l’atac i arriba més lluny.', now: 'El foc fa el 85 % de l’atac.', breath: 0.85, breathR: 64 },
+      { desc: 'Dues alenades per llançament.', now: 'Dues alenades per llançament, amb el 85 % de l’atac.', breath: 0.85, breathR: 64, uses: 2 },
+      { desc: 'El foc fa el 100 % i atordeix un torn.', now: 'Dues alenades per llançament, amb el 100 % de l’atac, que atordeixen un torn.', breath: 1, breathR: 68, uses: 2, stun: 1 },
     ],
-    // push: empenta de més que reben els enemics, en unitats de sala
-    alt: { name: 'Reflux', tap: 'Toca per empènyer els enemics', desc: 'En lloc d’estirar-los, empeny els enemics del voltant cap enfora.', push: 22 },
+    // blast: part de la força del foc que queda. empenta: la velocitat amb què surt disparada, respecte de la d'un llançament sencer
+    alt: { name: 'Contrafoc', tap: 'Toca on vulguis escopir foc', desc: 'El foc la fa sortir disparada cap al costat contrari, amb un 30 % menys de força.', blast: 0.7, empenta: 0.85 },
     perks: [
-      { name: 'Fil fort', desc: 'Estampar fa un 25 % més de mal.', mul: { bonk: 1.25 } },
-      { name: 'Bona pesca', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
+      { name: 'Escates', desc: 'Qui et colpeja rep 6 de mal.', add: { thorns: 6 } },
+      { name: 'El tresor', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
     ],
   },
   // bare: com és quan ha saltat de l'armadura (mida, velocitat, part del mal i dibuixos). keep: velocitat del salt.
@@ -121,7 +121,24 @@ export const HEROES = {
 };
 // Els que han vingut després comparteixen l'habilitat dels rebots amb un dels de sempre: n'agafen el que fa, els rangs i la variant. El que té de propi cada un
 // és com es mou, com pega i els seus avantatges; i, a L'Eixam, un tret que no té ningú més (vegeu eixam-trets.js).
-const com = (id) => JSON.parse(JSON.stringify(Object.fromEntries(['skill', 'skillName', 'tap', 'skillDesc', 'ranks', 'alt', 'quake', 'quakeR', 'blast', 'blastR', 'pullR', 'pull'].filter((k) => k in HEROES[id]).map((k) => [k, HEROES[id][k]]))));
+const com = (id) => JSON.parse(JSON.stringify(Object.fromEntries(['skill', 'skillName', 'tap', 'skillDesc', 'ranks', 'alt', 'quake', 'quakeR', 'blast', 'blastR', 'pullR', 'pull', 'breath', 'breathR', 'obre'].filter((k) => k in HEROES[id]).map((k) => [k, HEROES[id][k]]))));
+// El Cérvol té l'estrebada, que no és de cap dels de sempre: va davant perquè el Pastor l'agafa d'ell.
+// pullR: fins on arriba. pull: part del camí que fa un enemic lleuger cap a l'heroi. yank: part de l'atac que fa.
+Object.assign(HEROES, {
+  cervol: { name: 'Cérvol', sprite: 'cervol', ball: 'cervol_bola', r: 6.3, hp: 6, atk: 10, speed: 1.05, rar: 2, trail: '#a8ffe8', pullR: 56, pull: 0.75, skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.', mods: { mul: { bonk: 1.2 } }, desc: 'Aplega els enemics i els estampa més fort.',
+    ranks: [
+      { desc: 'L’estrebada arriba més lluny i fa el 30 % de l’atac.', now: 'L’estrebada fa el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3 },
+      { desc: 'Dues estrebades per llançament.', now: 'Dues estrebades per llançament, amb el 30 % de l’atac.', pullR: 62, pull: 0.85, yank: 0.3, uses: 2 },
+      { desc: 'Les estrebades fan el 40 % i arriben més lluny.', now: 'Dues estrebades per llançament, amb el 40 % de l’atac.', pullR: 68, pull: 0.95, yank: 0.4, uses: 2 },
+    ],
+    // push: empenta de més que reben els enemics, en unitats de sala
+    alt: { name: 'Reflux', tap: 'Toca per empènyer els enemics', desc: 'En lloc d’estirar-los, empeny els enemics del voltant cap enfora.', push: 22 },
+    perks: [
+      { name: 'Banyes', desc: 'Estampar fa un 25 % més de mal.', mul: { bonk: 1.25 } },
+      { name: 'Oportunista', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
+    ],
+  },
+});
 Object.assign(HEROES, {
   boter: { name: 'Boter', sprite: 'boter', ball: 'boter_bola', r: 6.6, hp: 6, atk: 10, speed: 1, rar: 0, trail: '#ff9a8a', ...com('arlequi'), mods: { mul: { knock: 1.25 } }, desc: 'Rodola i empeny fort.',
     perks: [
@@ -159,12 +176,6 @@ Object.assign(HEROES, {
       { name: 'Vidre prim', desc: 'Surt un 10 % més ràpid.', mul: { speed: 1.1 } },
     ],
   },
-  cervol: { name: 'Cérvol', sprite: 'cervol', ball: 'cervol_bola', r: 6.3, hp: 6, atk: 10, speed: 1.05, rar: 2, trail: '#a8ffe8', ...com('pescallunes'), mods: { mul: { bonk: 1.2 } }, desc: 'Aplega els enemics i els estampa més fort.',
-    perks: [
-      { name: 'Banyes', desc: 'Estampar fa un 25 % més de mal.', mul: { bonk: 1.25 } },
-      { name: 'Oportunista', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
-    ],
-  },
   arnau: { name: 'Comte Arnau', sprite: 'arnau', ball: 'arnau_bola', r: 6.4, hp: 6, atk: 13, speed: 1, rar: 3, trail: '#ff8a6a', ...com('arna'), mods: { add: { pierce: 1 }, mul: { first: 1.25 } }, desc: 'Travessa el primer enemic, i el primer cop fa un 25 % més de mal.',
     perks: [
       { name: 'Espasa negra', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
@@ -183,7 +194,7 @@ Object.assign(HEROES, {
       { name: 'Vent de cara', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
     ],
   },
-  pastor: { name: 'Pastor', sprite: 'pastor', ball: 'pastor_bola', r: 6.3, hp: 6, atk: 10, speed: 1, rar: 0, trail: '#ffe2a8', ...com('pescallunes'), mods: { add: { aim: 1 } }, desc: 'Aplega els enemics. La punteria mostra un rebot més.',
+  pastor: { name: 'Pastor', sprite: 'pastor', ball: 'pastor_bola', r: 6.3, hp: 6, atk: 10, speed: 1, rar: 0, trail: '#ffe2a8', ...com('cervol'), mods: { add: { aim: 1 } }, desc: 'Aplega els enemics. La punteria mostra un rebot més.',
     perks: [
       { name: 'Gaiato', desc: 'Estampar fa un 15 % més de mal.', mul: { bonk: 1.15 } },
       { name: 'Transhumància', desc: 'La botiga et fa un 15 % de descompte.', mul: { price: 0.85 } },

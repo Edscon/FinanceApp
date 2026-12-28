@@ -892,9 +892,9 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .aconseguits .coses.moltes { max-width: calc(var(--u) * 320); gap: calc(var(--u) * 9); margin: calc(var(--u) * 30) 0 calc(var(--u) * 36); }
 .cosa { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 5); width: calc(var(--u) * 74); animation: cau 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; animation-delay: calc(140ms + var(--i, 0) * 90ms); }
 @keyframes cau { from { opacity: 0; transform: scale(1.35); } }
-.quadre { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 74); height: calc(var(--u) * 74); }
-.quadre > *:not(.marc) { position: relative; }
-.quadre > b { position: absolute !important; right: calc(var(--u) * 8); bottom: calc(var(--u) * 5); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21); line-height: 1; color: #fbf3e4 !important; text-shadow: 0 0 calc(var(--u) * 2) #0b0a0d, 0 0 calc(var(--u) * 2) #0b0a0d, 0 0 calc(var(--u) * 3) #0b0a0d; }
+.casella-premi { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 74); height: calc(var(--u) * 74); }
+.casella-premi > *:not(.marc) { position: relative; }
+.casella-premi > b { position: absolute !important; right: calc(var(--u) * 8); bottom: calc(var(--u) * 5); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21); line-height: 1; color: #fbf3e4 !important; text-shadow: 0 0 calc(var(--u) * 2) #0b0a0d, 0 0 calc(var(--u) * 2) #0b0a0d, 0 0 calc(var(--u) * 3) #0b0a0d; }
 .cosa > span { font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.2; text-align: center; color: #ffd98a; }
 .aconseguits .boto { min-width: calc(var(--u) * 138); margin: 0; padding: calc(var(--u) * 11) calc(var(--u) * 22) calc(var(--u) * 13); font-size: calc(var(--u) * 22); }
 .cami { display: flex; justify-content: center; gap: calc(var(--u) * 9); margin: calc(var(--u) * 2) 0 calc(var(--u) * 10); }

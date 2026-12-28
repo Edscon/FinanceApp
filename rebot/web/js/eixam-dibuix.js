@@ -1176,7 +1176,7 @@ function heroi(E, damunt = 1) {
   const h = s.hero;
   const nom = h.type === 'escuder' && s.tret.sola > 0 ? 'escuder_sol' : HEROES[h.type].sprite; // sense l'armadura, el ratolí tot sol
   const esc = HEROI * VI.encongit(s) * UD.gegant(E); // entrant al portal, s'hi fa petit
-  const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t); // amb la ulti en marxa, o mentre sona la campaneta que porta
+  const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t) || !!s.tret.ale; // amb la ulti en marxa, mentre sona la campaneta que porta, o bufant foc
   const ferit = h.inv > R.inv - 0.3 && !segur;
   const vol = s.tret.vol; // l'Arna, disparada
   const pas = time * 11;
@@ -2000,21 +2000,6 @@ function ratlla(ctx, x0, y0, x1, y1, w, k, color, fons = INK) {
 
 const TALL = (t) => Math.min(1, t * 12) ** 0.5 * (0.16 + 0.84 * (1 - t) ** 0.9);
 
-// Un fil de pescar de l'enemic al munt: prim, surt fluix (fa panxa) i es tiba. No és un raig: és un cordill
-const PRIM = (t) => 0.7 + 0.3 * Math.sin(t * Math.PI);
-function fil(ctx, x0, y0, x1, y1, k, i) {
-  const L = hyp(x1 - x0, y1 - y0) || 1;
-  const panxa = L * 0.2 * (1 - k) ** 2 * (i % 2 ? 1 : -1);
-  const [nx, ny] = [-(y1 - y0) / L, (x1 - x0) / L];
-  const P = [];
-  for (let j = 0; j <= 8; j++) {
-    const t = j / 8;
-    const b = 4 * t * (1 - t) * panxa;
-    P.push([x0 + (x1 - x0) * t + nx * b, y0 + (y1 - y0) * t + ny * b]);
-  }
-  PZ.pinta(ctx, P, 0.85, PRIM, '#d9e6ff', 0.9 * (1 - k * k), i * 3.1 + x0 * 0.05, { tinta: 0.5, tremola: 0.1, vora: 0.9 * (1 - k), fons: '#1b2740' });
-}
-
 // La ràfega de l'Arna: una mitja lluna d'aire que avança, amb dues de més fines que la segueixen
 function rafega(E, p, an) {
   const { ctx } = E.v;
@@ -2054,15 +2039,6 @@ function rafega(E, p, an) {
 function tallades(E) {
   const { ctx } = E.v;
   EN.sobre(E);
-  // L'estrebada del Pescallunes: un fil de cada enemic cap al munt, que es tiba i es desfà
-  for (const o of E.estrebades) {
-    const k = o.life / o.max;
-    o.de.forEach(([x, y], i) => fil(ctx, x, y - 7, o.x, o.y - 7, k, i));
-    ctx.globalCompositeOperation = 'lighter';
-    lluir(ctx, o.x, o.y - 7, 16 * (1 - k * 0.4), '#cfe0ff', 0.6 * (1 - k));
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-  }
   for (const f of E.fils) {
     const k = f.life / f.max;
     // Dues dalles que surten de l'heroi i volen girant, una cap a cada banda, fins a la vora de la pantalla

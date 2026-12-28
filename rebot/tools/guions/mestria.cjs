@@ -3,7 +3,7 @@
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=reptes&herois=tots&heroi=fanaler&mestria=9,20,3" 360 760 2
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=variant&herois=tots&heroi=cremallot&mestria=feta" 360 760 2
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=guspira&heroi=cremallot&mestria=feta&variant=1&seed=7&pas=3&sala=hard" 360 760 2
-//   node tools/play.cjs tools/guions/mestria.cjs "captura=reflux&heroi=pescallunes&mestria=feta&variant=1&seed=7&pas=3&sala=hard" 360 760 2
+//   node tools/play.cjs tools/guions/mestria.cjs "captura=reflux&heroi=cervol&mestria=feta&variant=1&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/mestria.cjs "captura=superat&heroi=fanaler&mestria=9,20,8&seed=12" 360 760 2
 const { rebots, analisi } = require('./comu.cjs');
 module.exports = async (page, shot) => {
@@ -103,7 +103,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(120);
     await shot('79-guspira.jpg');
   } else if (what === 'reflux') {
-    // Reflux (variant del Pescallunes): empeny els enemics cap enfora
+    // Reflux (variant de l'estrebada): empeny els enemics cap enfora
     const a = await R(() => {
       const rb = window.rebot;
       rb.manual(true);

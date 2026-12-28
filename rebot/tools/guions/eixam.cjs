@@ -30,7 +30,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=farga&seed=5&heroi=arna&herois=tots&fanals=4&portal=si&punts=28200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=44&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&seed=15&cap_a=vila&heroi=roc&herois=tots&fanals=4&portal=si&punts=5200&fusio=puny,fil,pluja&arts=martell:2,cor:3&nivell=30&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=vila&seed=5&heroi=arlequi&herois=tots&fanals=4&portal=si&punts=14200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=38&fet=no&idioma=es" 360 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&seed=14&cap_a=geoda&heroi=pescallunes&herois=tots&fanals=4&portal=si&punts=5200&fusio=puny,fil,pluja&arts=martell:2,cor:3&nivell=30&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&seed=14&cap_a=geoda&heroi=vibria&herois=tots&fanals=4&portal=si&punts=5200&fusio=puny,fil,pluja&arts=martell:2,cor:3&nivell=30&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=portal&mode=eixam&nit=geoda&seed=5&heroi=carter&herois=tots&fanals=4&portal=si&punts=14200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&nivell=38&fet=no&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=far&mode=eixam&nit=far&seed=6&heroi=roc&herois=tots&punts=31200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&troballes=llima:4,candela:3,petard:2,neu:3,corona&nivell=46" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=far&mode=eixam&nit=far&seed=6&heroi=roc&herois=tots&punts=31200&fusio=fil,constellacio,pluja&arts=cor:3,botes:2&troballes=llima:4,candela:3,petard:2,neu:3,corona&nivell=46&idioma=es" 360 640 1
@@ -41,7 +41,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=farga&seed=5&cap=si&fanals=4&heroi=escuder&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=vila&seed=5&cap=si&fanals=4&heroi=arna&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=geoda&seed=5&cap=si&fanals=4&heroi=carter&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2,tall:2" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=far&seed=5&heroi=pescallunes&herois=tots&reaccions=tots&arts=orbes:2,tall:2" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=far&seed=5&heroi=vibria&herois=tots&reaccions=tots&arts=orbes:2,tall:2" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=farga&seed=6&cap=si&fanals=4&heroi=roc&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=vila&seed=6&cap=si&fanals=4&heroi=roc&herois=tots&reaccions=tots&fet=no&mercat=no&indret=no&arts=orbes:2&idioma=en&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=caps&mode=eixam&nit=far&seed=6&heroi=roc&herois=tots&reaccions=tots&arts=orbes:2&idioma=en&text=2&calma=1" 320 640 1
@@ -105,7 +105,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=arna&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=roc&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=cremallot&herois=tots&seed=3&fet=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=pescallunes&herois=tots&seed=3&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=vibria&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=escuder&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=carter&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=boter&herois=tots&seed=3&fet=no" 360 760 2
@@ -3161,11 +3161,11 @@ module.exports = async (page, shot) => {
   if (what === 'tret') {
     // El tret de cada heroi a l'Eixam (?heroi=...): l'avís en començar la nit, i el que fa i el que es veu quan el fa servir.
     const id = q.get('heroi') || 'fanaler';
-    const NOM = { fanaler: 'Encenedor', arlequi: 'Pirueta', arna: 'Aleteig', roc: 'Estampada', cremallot: 'Metxa', pescallunes: 'Estrebada', escuder: 'Armadura', carter: 'Carta',
+    const NOM = { fanaler: 'Encenedor', arlequi: 'Pirueta', arna: 'Aleteig', roc: 'Estampada', cremallot: 'Metxa', vibria: 'Alenada', escuder: 'Armadura', carter: 'Carta',
       boter: 'Barrilada', boletaire: 'Espores', carboner: 'Brases', timbaler: 'Redoble', abellaire: 'Guàrdia', homuncle: 'Elements', cervol: 'Llumetes', arnau: 'El cavall de foc',
       escura: 'Sutge', moliner: 'Aspes', pastor: 'Gos d’atura', teixidora: 'El fil', bus: 'Bombolles', ocellaire: 'Ocell de presa', nuvol: 'Ruixat', astrologa: 'Alineació',
       cuinera: 'Plats', titellaire: 'Titelles', barrinaire: 'Filó', penell: 'Quiquiriquic', hivernera: 'Gebre', dalla: 'Sega' };
-    const FOTO = { fanaler: '324-eixam-tret-fanaler.jpg', arna: '325-eixam-tret-arna.jpg', roc: '326-eixam-tret-roc.jpg', cremallot: '327-eixam-tret-cremallot.jpg', pescallunes: '328-eixam-tret-pescallunes.jpg', escuder: '329-eixam-tret-escuder.jpg', carter: '330-eixam-tret-carter.jpg' };
+    const FOTO = { fanaler: '324-eixam-tret-fanaler.jpg', arna: '325-eixam-tret-arna.jpg', roc: '326-eixam-tret-roc.jpg', cremallot: '327-eixam-tret-cremallot.jpg', vibria: '328-eixam-tret-vibria.jpg', escuder: '329-eixam-tret-escuder.jpg', carter: '330-eixam-tret-carter.jpg' };
     const passos = (n) => R((n) => { window.rebot.steps(n); window.rebot.EIXAM.tick(0); }, n);
     const camina = (x, y) => R(([x, y]) => (window.rebot.EIXAM.estat().pilot = () => ({ x, y })), [x, y]);
     const foto = async (nom = FOTO[id] || `eixam-tret-${id}.jpg`) => {
@@ -3268,20 +3268,22 @@ module.exports = async (page, shot) => {
       must((await mira('window.vius().filter((e) => e.crema > 0).length')) === 8, 'el foc no passa al del costat');
       await passos(200);
       must((await mira('window.vius().filter((e) => e.crema > 0).length')) === 0, 'el foc no s’apaga');
-    } else if (id === 'pescallunes') {
-      // S'atura amb el molinet carregat: aplega els del voltant en un munt i els atordeix
+    } else if (id === 'vibria') {
+      // Amb algú al davant, escup foc cap on camina; quan es gira, el foc gira amb ella
       await camina(1, 0);
-      await passos(60);
-      await R(() => { for (const [x, y] of [[50, 6], [36, 38], [-8, 52], [-46, 22], [-50, -14], [-16, -48], [30, -44], [56, -20]]) window.posa(x, y, { fast: 1 }); });
-      await camina(0, 0);
-      await passos(4);
-      const e = await mira('({ fils: E.estrebades.length, de: E.estrebades[0] && E.estrebades[0].de.length, atordits: window.vius().filter((o) => o.stun > 0.3).length })');
-      must(e.fils === 1 && e.de === 8 && e.atordits === 8, `l’estrebada: ${JSON.stringify(e)}`);
-      await passos(2);
+      await passos(300);
+      must((await mira('E.s.tret.t')) >= 3.9 && !(await mira('!!E.s.tret.ale')), 'el foc no espera carregat');
+      await R(() => { for (const [x, y] of [[46, 6], [60, -14], [74, 10], [52, 26], [88, -4], [-40, 10], [-34, -18]]) window.posa(x, y); });
+      must(await fins(1, 'E.s.tret.ale && E.tretT > 0.5'), 'l’avís del tret no s’encén');
+      await passos(24);
+      const f = await mira('({ ale: !!E.s.tret.ale, a: E.s.tret.ale && E.s.tret.ale.a, toc: window.vius().filter((e) => e.x > E.s.hero.x && e.hp < e.maxHp).length, rere: window.vius().filter((e) => e.x < E.s.hero.x && e.hp < e.maxHp).length })');
+      must(f.ale && Math.abs(f.a) < 0.1 && f.toc >= 4 && !f.rere, `el foc: ${JSON.stringify(f)}`);
       await foto();
-      await passos(26);
-      const m = await mira('(() => { const L = window.vius(); const cx = L.reduce((a, o) => a + o.x, 0) / L.length; const cy = L.reduce((a, o) => a + o.y, 0) / L.length; return { ample: Math.max(...L.map((o) => Math.hypot(o.x - cx, o.y - cy))), lluny: Math.hypot(cx - E.s.hero.x, cy - E.s.hero.y) }; })()');
-      must(m.ample < 26 && m.lluny > 14, `el munt: ${JSON.stringify(m)}`);
+      await camina(0, 1);
+      await passos(20);
+      const g = await mira('({ a: E.s.tret.ale && E.s.tret.ale.a, brases: E.s.pools.filter((p) => p.k === "brases").length })');
+      must(g.a > 0.6 && g.brases >= 1, `el foc no gira amb ella: ${JSON.stringify(g)}`);
+      await foto('eixam-tret-vibria-gira.jpg');
     } else if (id === 'escuder') {
       // El primer cop se l'endú l'armadura, que es queda plantada: els enemics van per ella i ell corre més
       await R(() => { window.posa(4, 0, { fast: 1 }); for (const [x, y] of [[-60, 12], [-46, 44], [-30, -52], [-66, -22]]) window.posa(x, y, { fast: 1 }); });

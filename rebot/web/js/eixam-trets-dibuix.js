@@ -1,7 +1,7 @@
 // eixam-trets-dibuix.js — L'Eixam: com es veu i com sona el tret dels herois d'eixam-trets.js. Rep l'estat (E) i el pinta; no en canvia res.
 import { SPRITES, drawSprite, withAlpha } from './art.js';
 import { TRETS, MENES, FOES } from './eixam-dades.js';
-import { ELEMENTS, orbita, planeta } from './eixam-trets.js';
+import { ELEMENTS, orbita, planeta, flamarada } from './eixam-trets.js';
 import { noise1 } from './ink.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -156,6 +156,50 @@ export function ordena(E, L) {
     L.push([TERRA, 20, () => gebrada(E)]);
     for (const e of s.foes) if (e.gebre && !e.dead) L.push([e.y + 0.5, 20, () => glacada(E, e)]);
   } else if (s.hero.type === 'dalla' && T.volta) L.push([TERRA, 20, () => solc(E, T.volta)], [s.hero.y - 0.5, 20, () => segada(E, T.volta)]);
+  else if (s.hero.type === 'vibria' && T.ale) L.push([TERRA, 20, () => socarrat(E, T.ale)], [s.hero.y + (Math.sin(T.ale.a) < -0.2 ? -0.5 : 60), 20, () => foc(E, T.ale)]);
+}
+
+// El foc de la Víbria: li surt de la gola i s'obre cap on mira. A terra, la claror i el socarrat, fins on arriba
+const llargada = (E, f) => TRETS.vibria.q.r * E.s.st.area * flamarada(f, TRETS.vibria.q.dura);
+function socarrat(E, f) {
+  const { ctx } = E.v;
+  const h = E.s.hero;
+  const r = llargada(E, f);
+  const o = TRETS.vibria.q.obre;
+  ctx.save();
+  ctx.translate(h.x, h.y - 3);
+  ctx.rotate(f.a);
+  const g = ctx.createRadialGradient(0, 0, 6, 0, 0, r);
+  g.addColorStop(0, 'rgba(255,150,50,0.34)');
+  g.addColorStop(0.7, 'rgba(255,90,30,0.2)');
+  g.addColorStop(1, 'rgba(255,70,20,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, r, -o, o);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+function foc(E, f) {
+  const { ctx } = E.v;
+  const h = E.s.hero;
+  const r = llargada(E, f);
+  const [c, g] = [Math.cos(f.a), Math.sin(f.a)];
+  const [x0, y0] = [h.x + c * 9, h.y - 17 + g * 5]; // la gola
+  const [x1, y1] = [h.x + c * r, h.y - 4 + g * r];
+  const an = Math.atan2(y1 - y0, x1 - x0);
+  const l = Math.hypot(x1 - x0, y1 - y0);
+  const nom = ACC.calm || Math.floor(f.t * 11) % 2 ? 'vibria_x1' : 'vibria_x2';
+  const [, , ample, alt_] = SPRITES[nom].box;
+  const m = (l * 1.06) / ample;
+  const obert = (2 * r * Math.tan(TRETS.vibria.q.obre)) / (alt_ * m);
+  const t = ACC.calm ? 0 : noise1(E.time * 13, 5) * 0.06;
+  ctx.globalCompositeOperation = 'lighter';
+  lluir(ctx, x0 + c * l * 0.55, y0 + (y1 - y0) * 0.55, l * 0.62, '#ff7a2a', 0.42);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  centrat(E, nom, x0 + (Math.cos(an) * l) / 2, y0 + (Math.sin(an) * l) / 2, { scale: m, sy: obert * (1 + t), rot: an, alpha: Math.min(1, f.t * 9) });
 }
 
 // Un plat de la Cuinera: surt de l'olla fent un arc i s'espera a terra, fumejant
@@ -787,7 +831,13 @@ export function llum(E, lamp) {
   } else if (h.type === 'titellaire') for (const p of T.L) lamp(p.x, p.y - 14, 30, '#8dffa8', 0.42);
   else if (h.type === 'barrinaire') for (const v of T.L) lamp(v.x, v.y - 8, v.m ? 50 : 36, v.m ? '#ffb070' : '#ff7a90', 0.55);
   else if (h.type === 'hivernera') lamp(h.x, h.y - 16, 58, '#a8e4ff', 0.34);
-  else if (h.type === 'dalla') {
+  else if (h.type === 'vibria') {
+    lamp(h.x + 5 * Math.cos(h.dir), h.y - 20, 36 + 12 * clamp(T.t / TRETS.vibria.q.cd, 0, 1), '#ff8a3a', 0.2 + 0.2 * clamp(T.t / TRETS.vibria.q.cd, 0, 1));
+    if (T.ale) {
+      const l = llargada(E, T.ale);
+      for (const k of [0.35, 0.8]) lamp(h.x + Math.cos(T.ale.a) * l * k, h.y - 8 + Math.sin(T.ale.a) * l * k, 40 + 40 * k + noise1(time * 9, 4) * 5, '#ff8a3a', 0.6);
+    }
+  } else if (h.type === 'dalla') {
     if (T.volta) lamp(h.x, h.y - 6, TRETS.dalla.q.r * s.st.area * 1.1, '#5cffb0', 0.4);
     if (T.n) lamp(h.x, h.y - 24, 30 + 12 * (T.n / TRETS.dalla.q.max[T.rang]), '#5cffb0', 0.3);
     for (const a of T.L) lamp(a.x, a.y - 8, 24, '#5cffb0', 0.42);
@@ -964,6 +1014,13 @@ export function senyal(E, ev, { anell, so }) {
     case 'gebre':
       if (poc) FX.sparks(fx, ev.x, ev.y - 10, 4, '#dff6ff', 60);
       so('cruix', 0.12);
+      break;
+    case 'alenada':
+      if (poc) FX.sparks(fx, ev.x + Math.cos(ev.a) * 12, ev.y - 16, 16, '#ffd07a', 230, ev.a, 0.9);
+      FX.dust(fx, ev.x, ev.y, 6, '#6f6468', 60, ev.a + Math.PI, 1.3);
+      FX.shake(fx, 1.3);
+      A.buzz(26);
+      so('alenada', 0.4);
       break;
     case 'sega':
       if (poc) FX.dust(fx, ev.x, ev.y, 8, '#4a6a5c', 120);

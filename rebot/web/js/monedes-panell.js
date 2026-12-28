@@ -175,7 +175,7 @@ export function aconseguits(premi, { nota = null, onClose = null } = {}) {
   const coses = [];
   const cosa = (cls, icona, n, nom, mostra = false) => {
     const x = el('div', `cosa ${cls}`);
-    const q = el('div', 'quadre');
+    const q = el('div', 'casella-premi');
     frame(q, { fill: '#141318', inner: '#7d756b', line: 2, shade: 0.12, light: 0.02, k: 2, seed: 11 + coses.length });
     q.append(icona);
     if (n) q.append(el('b', null, num(n)));

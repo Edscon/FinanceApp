@@ -67,7 +67,7 @@ module.exports = async (page, shot) => {
         cartes: [...document.querySelectorAll('.carta.heroi')].map((c) => {
           const id = c.dataset.id;
           const lv = META.heroLevel(save, id);
-          return { id, be: lv.open ? c.querySelector('.rombe-nv b').textContent === String(lv.level) : c.classList.contains('tancat') && !c.querySelector('.rombe-nv'), barra: c.querySelector('.barra-frag b').textContent, vol: lv.need === null ? null : `${lv.into}/${lv.need}`, bust: P(c.querySelector('.dins-quadre .pintura')), r: HEROES[id].rar || 0, marc: c.classList.contains(`r${HEROES[id].rar || 0}`) };
+          return { id, be: lv.open ? c.querySelector('.rombe-nv b').textContent === String(lv.level) : c.classList.contains('tancat') && !c.querySelector('.rombe-nv'), barra: c.querySelector('.barra-frag b').textContent, vol: lv.need === null ? null : `${lv.into}/${lv.need}`, bust: P(c.querySelector('.dins-quadre .pintura')), r: HEROES[id].rar || 0, marc: c.classList.contains(`r${HEROES[id].rar || 0}`), ple: c.querySelector('.quadre').getBoundingClientRect().width / c.getBoundingClientRect().width };
         }),
         total: META.HERO_IDS.length,
       };
@@ -75,6 +75,7 @@ module.exports = async (page, shot) => {
     console.log(JSON.stringify(a));
     must(a.seccions.length === a.toca.filter(Boolean).length && a.seccions.map((x) => x[1]).join() === a.toca.filter(Boolean).join() && new Set(a.seccions.map((x) => x[0])).size === a.seccions.length, `els apartats per raresa: ${JSON.stringify([a.seccions, a.toca])}`);
     must(a.cartes.length === a.total && a.cartes.every((c) => c.be && c.marc && (c.vol === null || c.barra === c.vol)), `hi ha targetes que no lliguen: ${JSON.stringify(a.cartes.filter((c) => !(c.be && c.marc && (c.vol === null || c.barra === c.vol))))}`);
+    must(a.cartes.every((c) => c.ple > 0.95), `el retrat ha d’omplir la targeta: ${JSON.stringify(a.cartes.map((c) => c.ple))}`);
     must(a.cartes.every((c) => c.bust >= 6), `hi ha algun bust buit: ${JSON.stringify(a.cartes.map((c) => [c.id, c.bust]))}`);
     await be('la graella');
     await foto('486-herois-graella');

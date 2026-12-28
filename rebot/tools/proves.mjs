@@ -1899,8 +1899,8 @@ test('el Cremallot deixa flames que esclaten quan s’atura, més fort com més 
   assert.ok(r3.enemies[0].hp < 500);
 });
 
-test('el Pescallunes estira els enemics cap a ell; els pesants, menys', () => {
-  const mk = (rank, enemies) => room({ hero: { type: 'pescallunes', rank }, enemies });
+test('l’estrebada (el Cérvol i el Pastor) porta els enemics cap a l’heroi; els pesants, menys', () => {
+  const mk = (rank, enemies) => room({ hero: { type: 'cervol', rank }, enemies });
   const pull = (rank, type, dist, mass) => {
     const s = mk(rank, [{ type, x: 80 + dist, y: 120, hp: 500 }]);
     s.hero.y = 120;
@@ -1931,12 +1931,12 @@ test('el Pescallunes estira els enemics cap a ell; els pesants, menys', () => {
   // Rangs: fa mal i, des del segon, n'hi ha dues
   for (const [rank, twice] of [[1, false], [2, true], [3, true]]) {
     q = pull(rank, 'rata', 40);
-    assert.equal(500 - q.e.hp, Math.round(HEROES.pescallunes.atk * HEROES.pescallunes.ranks[rank - 1].yank));
+    assert.equal(500 - q.e.hp, Math.round(HEROES.cervol.atk * HEROES.cervol.ranks[rank - 1].yank));
     assert.equal(skill(q.s, 0, 0), twice);
     assert.equal(skill(q.s, 0, 0), false);
   }
   // Estirar un enemic per sobre d'un forat el fa caure
-  const s = room({ hero: { type: 'pescallunes' }, enemies: [{ type: 'rata', x: 128, y: 120, hp: 500 }], pits: [{ x: 102, y: 120, rx: 14, ry: 12 }] });
+  const s = room({ hero: { type: 'cervol' }, enemies: [{ type: 'rata', x: 128, y: 120, hp: 500 }], pits: [{ x: 102, y: 120, rx: 14, ry: 12 }] });
   s.hero.y = 120;
   s.hero.x = 70;
   s.rec = true;
@@ -2226,9 +2226,9 @@ test('cada heroi té una variant de l’habilitat que canvia com es juga', () =>
   assert.deepEqual([a.now, a.left, a.total], [0, 1, 1]);
   assert.deepEqual([b.now, b.left, b.total], [1, 0, 1]);
   assert.ok(b.lost > 0 && b.lost < a.lost, `la guspira fa menys mal: ${a.lost} / ${b.lost}`);
-  // Pescallunes · Reflux: empeny cap enfora en lloc d'estirar
+  // Cérvol · Reflux: empeny cap enfora en lloc d'estirar
   const tide = (alt) => {
-    const s = mk('pescallunes', alt, 1, [{ type: 'rata', x: 120, y: 120, hp: 500 }]);
+    const s = mk('cervol', alt, 1, [{ type: 'rata', x: 120, y: 120, hp: 500 }]);
     s.rec = true;
     s.hero.y = 120;
     launch(s, UP, 0.5);
@@ -2246,6 +2246,35 @@ test('cada heroi té una variant de l’habilitat que canvia com es juga', () =>
   assert.equal(createRoom(RUN.enterRoom(RUN.newRun(5, 'roc'), 'combat').spec).hero.alt, false);
 });
 
+test('la Víbria escup foc cap on es toca: crema els del ventall, no els altres, i el Contrafoc la fa sortir enrere', () => {
+  const mk = (rank, alt = false) => {
+    const s = room({ hero: { type: 'vibria', rank, alt }, enemies: [{ type: 'rata', x: 125, y: 122, hp: 500 }, { type: 'rata', x: 40, y: 120, hp: 500 }, { type: 'rata', x: 80, y: 60, hp: 500 }] });
+    s.rec = true;
+    s.hero.y = 120;
+    launch(s, UP, 0.5);
+    step(s, DT);
+    s.hero.y = 120;
+    const ok = skill(s, 160, 121);
+    return { s, ok, perdut: s.enemies.map((e) => 500 - e.hp), ev: s.events.find((e) => e.t === 'skill') };
+  };
+  const V = HEROES.vibria;
+  const a = mk(0);
+  assert.equal(a.ok, true);
+  assert.ok(a.perdut[0] === Math.round(V.atk * V.breath) && a.perdut[1] === 0 && a.perdut[2] === 0, a.perdut.join());
+  assert.ok(Math.abs(a.ev.ang) < 0.1 && a.s.hero.vy < 0, 'ella continua amunt');
+  assert.ok(a.s.enemies[0].vx > 20, 'el foc empeny');
+  assert.equal(skill(a.s, 160, 121), false, 'una alenada per llançament');
+  // Rangs: més mal, dues alenades i, a l'últim, atordeix
+  const b = mk(3);
+  assert.equal(b.perdut[0], Math.round(V.atk * V.ranks[2].breath));
+  assert.ok(b.s.enemies[0].stun >= 1);
+  assert.deepEqual([skill(b.s, 160, 121), skill(b.s, 160, 121)], [true, false]);
+  // Contrafoc: surt disparada cap al costat contrari, amb menys foc
+  const c = mk(1, true);
+  assert.ok(c.s.hero.vx < -80 && Math.abs(c.s.hero.vy) < 20, `${c.s.hero.vx}, ${c.s.hero.vy}`);
+  assert.ok(c.perdut[0] > 0 && c.perdut[0] < mk(1).perdut[0]);
+});
+
 test('els reptes de cada heroi compten el que fa i obren la variant', () => {
   const feedAll = (run, s, base) => {
     let done = -1;
@@ -2255,11 +2284,11 @@ test('els reptes de cada heroi compten el que fa i obren la variant', () => {
     }
     return done;
   };
-  // Pescallunes: una estrebada que mou tres enemics i en fa caure un al forat
-  let run = RUN.newRun(1, 'pescallunes');
+  // Cérvol: una estrebada que mou tres enemics i en fa caure un al forat
+  let run = RUN.newRun(1, 'cervol');
   MESTRIA.enterRoom(run);
   let s = room({
-    hero: { type: 'pescallunes' },
+    hero: { type: 'cervol' },
     enemies: [{ type: 'rata', x: 128, y: 120, hp: 500 }, { type: 'rata', x: 70, y: 80, hp: 500 }, { type: 'rata', x: 30, y: 120, hp: 500 }],
     pits: [{ x: 102, y: 120, rx: 14, ry: 12 }],
   });
@@ -2272,7 +2301,7 @@ test('els reptes de cada heroi compten el que fa i obren la variant', () => {
   skill(s, 0, 0);
   settle(s);
   feedAll(run, s);
-  assert.equal(run.trk.add[0], 1, 'Bona pesca: tres enemics moguts');
+  assert.equal(run.trk.add[0], 1, 'Ramat: tres enemics moguts');
   assert.equal(run.trk.add[1], 1, 'Al cove: un enemic al forat');
   // Cremallot: una flama que toca dos enemics, i els que mata
   run = RUN.newRun(1, 'cremallot');
@@ -8943,7 +8972,7 @@ test('l’Eixam, el Far: amb un bon equip, el jugador automàtic el venç; a cad
 
 test('l’Eixam, la Farga: el jugador automàtic acaba viatges', () => {
   // Ben equipats, algun ha d'arribar al final
-  const { com, n } = viatges([['pescallunes', 4], ['cremallot', 6], ['escuder', 3]], PLE);
+  const { com, n } = viatges([['vibria', 4], ['cremallot', 6], ['escuder', 3]], PLE);
   assert.ok(n(3) >= 1, com);
 }, true);
 
@@ -9670,7 +9699,7 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
   iguals(Q.arna.q.cd, Q.arna.diu.a);
   iguals(Q.roc.q.knock.map((x) => x * 100), Q.roc.diu.a);
   iguals(Q.cremallot.q.crema, Q.cremallot.diu.a);
-  iguals(Q.pescallunes.q.stun, Q.pescallunes.diu.a);
+  iguals(Q.vibria.q.dps, Q.vibria.diu.a);
   iguals(Q.escuder.q.planta, Q.escuder.diu.a);
   iguals(Q.carter.q.cd, Q.carter.diu.a);
   iguals(Q.boter.q.dmg, Q.boter.diu.a);
@@ -9696,12 +9725,12 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
   iguals(Q.penell.q.mes.map((x) => x * 100), Q.penell.diu.a);
   iguals(Q.hivernera.q.dmg, Q.hivernera.diu.a);
   iguals(Q.dalla.q.max.map((x) => x * Q.dalla.q.anima * 100), Q.dalla.diu.a);
-  assert.ok(Q.cuinera.desc.includes(`Cada ${Q.cuinera.q.cada} enemics`) && Q.cuinera.q.cura === 1 && Q.titellaire.desc.includes(`${Q.titellaire.q.viu} s cada un`) && Q.barrinaire.desc.includes(`Cada ${Q.barrinaire.q.cd} s`) && Q.penell.desc.includes(`Cada ${Q.penell.q.cd} s`) && Q.dalla.desc.includes(`Cada ${Q.dalla.q.cd} s`));
+  assert.ok(Q.cuinera.desc.includes(`Cada ${Q.cuinera.q.cada} enemics`) && Q.cuinera.q.cura === 1 && Q.titellaire.desc.includes(`${Q.titellaire.q.viu} s cada un`) && Q.barrinaire.desc.includes(`Cada ${Q.barrinaire.q.cd} s`) && Q.penell.desc.includes(`Cada ${Q.penell.q.cd} s`) && Q.dalla.desc.includes(`Cada ${Q.dalla.q.cd} s`) && Q.vibria.desc.includes(`Cada ${Q.vibria.q.cd} s`));
   assert.ok(Q.bus.desc.includes('Cada 4,5 s') && Q.bus.q.cd === 4.5 && Q.nuvol.desc.includes(`cada ${Q.nuvol.q.cd} s`) && Q.astrologa.desc.includes(`Cada ${Q.astrologa.q.cd} s`));
   // Cada rang és millor que l'anterior
   const puja = (L, cap = 1) => L.every((x, i) => !i || (x - L[i - 1]) * cap > 0);
   assert.ok(puja(Q.fanaler.q.mal) && puja(Q.arlequi.q.carrega, -1) && puja(Q.arna.q.cd, -1) && puja(Q.arna.q.dmg) && puja(Q.roc.q.knock) && puja(Q.roc.q.dmg));
-  assert.ok(puja(Q.cremallot.q.crema) && puja(Q.cremallot.q.r) && puja(Q.cremallot.q.dmg) && puja(Q.pescallunes.q.r) && puja(Q.pescallunes.q.stun) && puja(Q.escuder.q.planta) && puja(Q.escuder.q.refa, -1) && puja(Q.carter.q.cd, -1) && puja(Q.carter.q.dmg));
+  assert.ok(puja(Q.cremallot.q.crema) && puja(Q.cremallot.q.r) && puja(Q.cremallot.q.dmg) && puja(Q.vibria.q.dps) && puja(Q.escuder.q.planta) && puja(Q.escuder.q.refa, -1) && puja(Q.carter.q.cd, -1) && puja(Q.carter.q.dmg));
   assert.ok(puja(Q.boter.q.dmg) && puja(Q.boletaire.q.cada, -1) && puja(Q.boletaire.q.dps) && puja(Q.boletaire.q.r) && puja(Q.carboner.q.dps) && puja(Q.timbaler.q.cd, -1) && puja(Q.timbaler.q.dmg) && puja(Q.abellaire.q.n) && puja(Q.abellaire.q.dmg));
   assert.ok(puja(Q.homuncle.q.reac) && puja(Q.homuncle.q.dmg) && puja(Q.cervol.q.n) && puja(Q.cervol.q.dmg) && puja(Q.arnau.q.cada, -1) && puja(Q.arnau.q.dmg) && puja(Q.arnau.q.dps));
   assert.ok(puja(Q.escura.q.mes) && puja(Q.escura.q.dps) && puja(Q.moliner.q.r) && puja(Q.moliner.q.dmg) && puja(Q.pastor.q.v) && puja(Q.pastor.q.dmg) && puja(Q.teixidora.q.cd, -1) && puja(Q.teixidora.q.n) && puja(Q.teixidora.q.part) && puja(Q.teixidora.q.dmg));
@@ -9787,6 +9816,9 @@ test('desat: el que s’havia guanyat amb un heroi que ja no hi és passa al que
   const vell = { v: META.newSave().v, heroes: ['fanaler', 'guilla'], hero: 'guilla', lvl: { guilla: 4 }, frag: { guilla: 3 } };
   const s = META.normalize(JSON.parse(DESAT.relleu(JSON.stringify(vell))));
   assert.deepEqual([s.heroes, s.hero, META.heroLevel(s, 'arlequi').level, FRAG.fragsDe(s, 'arlequi')], [['fanaler', 'arlequi'], 'arlequi', 4, 3]);
+  // Qui tenia el Pescallunes té la Víbria, amb el mateix nivell
+  const p = META.normalize(JSON.parse(DESAT.relleu(JSON.stringify({ v: META.newSave().v, heroes: ['fanaler', 'pescallunes'], hero: 'pescallunes', lvl: { pescallunes: 5 }, frag: { pescallunes: 2 } }))));
+  assert.deepEqual([p.heroes, p.hero, META.heroLevel(p, 'vibria').level, FRAG.fragsDe(p, 'vibria')], [['fanaler', 'vibria'], 'vibria', 5, 2]);
   // També les partides a mitges, amb els noms dels dibuixos; i res més no canvia
   assert.equal(DESAT.relleu('{"type":"guilla","sprite":"guilla_bola","altre":"la guilla"}'), '{"type":"arlequi","sprite":"arlequi_bola","altre":"la guilla"}');
   const text = JSON.stringify(META.newSave());
@@ -9955,40 +9987,65 @@ test('l’Eixam, el Cremallot: quan s’atura cala foc als del voltant, i qui mo
   assert.ok(!mira(v, 0.2).some((e) => e.t === 'reguera'), 'amb quatre passes no n’hi ha prou');
 });
 
-test('l’Eixam, el Pescallunes: quan s’atura amb el molinet carregat, aplega els enemics en un munt i els atordeix', () => {
-  const s = nit({ hero: 'pescallunes' }, [['orbes', 1]]);
-  passa(s, 1.2, { x: 1, y: 0 });
+test('l’Eixam, la Víbria: escup foc cap on camina quan té algú al davant, el foc gira amb ella i hi deixa brases', () => {
+  const Q = ED.TRETS.vibria.q;
+  const G = { hp: 1e6, maxHp: 1e6, stun: 99, mass: 1e6 };
+  const s = nit({ hero: 'vibria' });
+  s.hero.dir = 0;
+  passa(s, Q.cd + 0.1);
+  assert.ok(!s.tret.ale && EIX.tretApunt(s) === 1, 'sense ningú, s’espera carregada');
+  // Algú al darrere: encara no
   const h = s.hero;
-  const L = [0, 1, 2, 3, 4, 5].map((i) => gent(s, 'rata', h.x + Math.cos(i * 1.05) * (38 + 3 * i), h.y + Math.sin(i * 1.05) * (38 + 3 * i), { hp: 1e6, maxHp: 1e6 }));
-  const lluny = gent(s, 'rata', h.x + 120, h.y, { hp: 1e6, maxHp: 1e6, stun: 9 });
-  const cap = gent(s, 'campana', h.x, h.y - 50, { hp: 1e6, maxHp: 1e6, stun: 9 });
-  const abans = [cap.x, cap.y, lluny.x];
-  const ev = mira(s, 0.05);
-  const e = ev.find((q) => q.t === 'estrebada');
-  assert.ok(e && e.de.length === 6);
-  assert.ok(Math.hypot(e.x - h.x, e.y - h.y) >= ED.TRETS.pescallunes.q.lluny - 0.01, 'el munt no queda damunt seu');
-  passa(s, 0.4);
-  for (const r of L) {
-    assert.ok(Math.hypot(r.x - e.x, r.y - e.y) < 22, `aplegat: ${Math.hypot(r.x - e.x, r.y - e.y)}`);
-    assert.ok(r.hp < 1e6 && r.stun > 0);
-  }
-  assert.ok(lluny.hp === 1e6, 'els de lluny no');
-  assert.ok(Math.hypot(cap.x - abans[0], cap.y - abans[1]) < 2 && lluny.x === abans[2], 'ni el cap final, que no es deixa estirar');
-  // Poc carregada, o amb un de sol, no hi ha estrebada
-  const t = nit({ hero: 'pescallunes' }, [['orbes', 1]]);
-  passa(t, 0.6, { x: 1, y: 0 });
-  for (let i = 0; i < 5; i++) gent(t, 'rata', t.hero.x + 40, t.hero.y + i * 8 - 16, { hp: 1e6, maxHp: 1e6 });
-  assert.ok(t.load < 0.5 && !mira(t, 0.05).some((q) => q.t === 'estrebada'));
-  const u = nit({ hero: 'pescallunes' }, [['orbes', 1]]);
-  passa(u, 1.2, { x: 1, y: 0 });
-  gent(u, 'rata', u.hero.x + 40, u.hero.y, { hp: 1e6, maxHp: 1e6 });
-  assert.ok(!mira(u, 0.05).some((q) => q.t === 'estrebada'));
-  // Amb més rang arriba més lluny i atordeix més estona
-  const v = nit({ hero: 'pescallunes', rank: 3 }, [['orbes', 1]]);
-  passa(v, 1.2, { x: 1, y: 0 });
-  const far = [0, 1, 2].map((i) => gent(v, 'rata', v.hero.x + 78, v.hero.y + i * 9 - 9, { hp: 1e6, maxHp: 1e6 }));
-  mira(v, 0.05);
-  assert.ok(far.every((r) => r.stun > 0.9));
+  const rere = gent(s, 'rata', h.x - 50, h.y, { ...G });
+  assert.ok(!mira(s, 0.1).some((e) => e.t === 'alenada'), 'a l’esquena no');
+  // Algú al davant: el foc surt cap allà, i només crema el que hi ha
+  const davant = gent(s, 'rata', h.x + 50, h.y + 6, { ...G });
+  const lluny = gent(s, 'rata', h.x + Q.r + 40, h.y, { ...G });
+  const ev = mira(s, 0.05).find((e) => e.t === 'alenada');
+  assert.ok(ev && Math.abs(ev.a) < 0.01);
+  passa(s, Q.dura * 0.5);
+  assert.ok(davant.hp < 1e6 && rere.hp === 1e6 && lluny.hp === 1e6, [davant.hp, rere.hp, lluny.hp].join());
+  passa(s, Q.dura);
+  assert.ok(!s.tret.ale, 'el foc s’acaba');
+  assert.ok(s.pools.some((p) => p.k === 'brases'), 'i deixa brases');
+  const mal = 1e6 - davant.hp;
+  assert.ok(mal > Q.dps[0] * Q.dura * 0.5 && mal < Q.dps[0] * Q.dura * 2.6, `el mal: ${mal}`);
+  // Si es gira mentre bufa, el foc gira amb ella, però no de cop
+  const t = nit({ hero: 'vibria' });
+  t.hero.dir = 0;
+  gent(t, 'rata', t.hero.x + 40, t.hero.y, { ...G });
+  t.tret.t = Q.cd;
+  passa(t, 0.05);
+  assert.ok(t.tret.ale);
+  t.hero.dir = Math.PI / 2;
+  passa(t, 0.1);
+  const a1 = t.tret.ale.a;
+  passa(t, 0.3);
+  assert.ok(a1 > 0.2 && a1 < 0.8 && Math.abs(t.tret.ale.a - Math.PI / 2) < 0.2, `${a1} → ${t.tret.ale.a}`);
+  // Mentre bufa, les escates l'aguanten; quan acaba, torna a rebre
+  const w = nit({ hero: 'vibria' });
+  w.hero.dir = 0;
+  w.tret.t = Q.cd;
+  gent(w, 'rata', w.hero.x + 4, w.hero.y, { hp: 1e6, maxHp: 1e6, mass: 1e6 });
+  passa(w, 0.05);
+  const vida = w.hero.hp;
+  passa(w, Q.dura * 0.8);
+  assert.ok(w.tret.ale && w.hero.hp === vida, 'bufant, no li fan mal');
+  w.foes[0].x = w.hero.x;
+  w.foes[0].y = w.hero.y;
+  passa(w, Q.escates + 0.6);
+  assert.ok(!w.tret.ale && w.hero.hp < vida, 'i després, sí');
+  // Amb més rang, crema més
+  const fa = (rank) => {
+    const v = nit({ hero: 'vibria', rank });
+    v.hero.dir = 0;
+    const e = gent(v, 'rata', v.hero.x + 40, v.hero.y, { ...G });
+    v.tret.t = Q.cd;
+    passa(v, Q.dura);
+    return 1e6 - e.hp;
+  };
+  const F = [0, 1, 2, 3].map(fa);
+  assert.ok(F.every((x, i) => !i || x > F[i - 1]), F.join());
 });
 
 test('l’Eixam, l’Escuder: l’armadura para un cop i es queda plantada fent d’esquer; sense ella corre més, i si la recull es refà abans', () => {
@@ -11874,7 +11931,7 @@ test('l’Eixam, qui ha fet el mal: les parts sumen tot el mal, de més a menys,
     assert.ok(f && TEXTS[f.name] && hasIcon(f.icon) && /^#/.test(f.color), `${hero}: ${by}`);
   };
   for (const hero of Object.keys(ED.TRETS)) for (const by of [...ATAQUEN, ...Object.keys(ED.RECEPTES), ...Object.keys(ED.REACCIONS).map((r) => `r_${r}`), 'fuetada', 'fanal', 'bomba', 'tret']) mira(by, hero);
-  for (const [hero, seed] of [['cremallot', 5], ['pescallunes', 6], ['escuder', 7]]) {
+  for (const [hero, seed] of [['cremallot', 5], ['vibria', 6], ['escuder', 7]]) {
     const { s } = play({ hero, seed, hp: 40 }, { max: 200 });
     const L = COMPTE.repartiment(s);
     for (const by in s.by) mira(by, hero);

@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.078",
+ "versio": "0.079",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4142,37 +4142,61 @@
    "bloc": "Herois",
    "nom": "Herois de fantasia fosca: els llegendaris",
    "versio": "0.079",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Herois que vinguin ganes de tenir. Aquests són els que marquen el nivell de la resta.",
    "fet": [
-    "El Fanaler, de nou: un fanal gòtic trencat amb ulls i dents de foc blau.",
-    "La Dalla, de nou: una calavera sota la caputxa, foc verd dins les costelles, i no toca a terra.",
-    "L’Hivernera, de nou: una òliba blanca amb corona de gel.",
-    "L’Astròloga, de nou: un eclipsi per cap.",
-    "La Víbria, un drac, en lloc del Pescallunes.",
-    "Cada un té les cinc postures dibuixades. El Comte Arnau es queda com està."
-   ],
-   "falta": [
-    "Retrats, efectes i sons.",
-    "Posar-los dins del joc, amb la manera de lluitar de la Víbria.",
-    "Proves completes i lliurament."
+    "La Víbria, un drac, en lloc del Pescallunes. Cada quatre segons escup foc cap on camina, i mentre bufa no li poden fer mal. Qui tenia el Pescallunes ara té la Víbria, amb el mateix nivell.",
+    "Redibuixats de nou: el Fanaler, la Dalla, l’Hivernera i l’Astròloga. El Comte Arnau es queda com estava.",
+    "De cada un: cinc postures, la forma de bola, el retrat amb el seu lloc pintat, la cara i la icona del seu efecte.",
+    "La icona de l’aplicació, amb el Fanaler nou.",
+    "Mesurat a Difícil amb millores a mitges: la Víbria guanya el 46 % de les partides, com els altres llegendaris.",
+    "Proves passades: 449 proves de regles, tots els recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
    "captures": [
     {
      "fitxer": "shots/547-llegendaris-nous.jpg",
      "peu": "El Fanaler, la Dalla, l’Hivernera, l’Astròloga i la Víbria, redibuixats."
+    },
+    {
+     "fitxer": "shots/548-vibria-inici.jpg",
+     "peu": "La Víbria a la pàgina principal."
+    },
+    {
+     "fitxer": "shots/549-llegendaris-graella.jpg",
+     "peu": "Els cinc llegendaris a la pantalla d’herois."
+    },
+    {
+     "fitxer": "shots/550-vibria-fitxa.jpg",
+     "peu": "La seva fitxa."
+    },
+    {
+     "fitxer": "shots/551-vibria-foc.jpg",
+     "peu": "El foc, en una partida."
     }
    ]
   },
   {
    "nom": "Herois de fantasia fosca: els rars",
    "versio": "0.080",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Set rars: un es queda, quatre es tornen a crear i dos són nous.",
-   "inclou": [
-    "Es queda l’Escuder.",
-    "Es tornen a crear l’Arna, l’Homuncle, el Cérvol i l’Ocellaire.",
-    "Dos de nous en lloc del Núvol i el Gall del penell: el rei esquelet i la gàrgola."
+   "fet": [
+    "El Rei d’ossos, nou, en lloc del Gall del penell: un esquelet amb corona i una espasa molt gran.",
+    "La Gàrgola, nova, en lloc del Núvol: pedra viva amb banyes i ales, i l’aigua encesa a dins.",
+    "L’Ocellaire, l’Arna, el Cérvol i l’Homuncle, de nou.",
+    "Cada un té les cinc postures, la forma de bola, el lloc del retrat i la icona del seu efecte. L’Escuder es queda com està.",
+    "Les regles dels dos nous: el Rei fa sortir puntes d’os de terra; la Gàrgola es torna de pedra quan l’encerclen i, en despertar, escup l’aigua."
+   ],
+   "falta": [
+    "Veure’ls dins del joc i ajustar el que calgui.",
+    "Equilibri dels rars.",
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/552-rars-nous.jpg",
+     "peu": "El Rei d’ossos, la Gàrgola, l’Ocellaire, l’Arna, el Cérvol i l’Homuncle."
+    }
    ]
   },
   {

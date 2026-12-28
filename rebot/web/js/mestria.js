@@ -34,9 +34,14 @@ export const REPTES = {
     { name: 'Foc lent', text: 'Fes esclatar una flama amb 5 rebots o més, 10 cops.', goal: 10, on: 'shot', n: (t) => once(t.skill > 0 && t.rebots >= 5) },
     { name: 'Cremat', text: 'Mata 20 enemics amb les flames.', goal: 20, on: 'shot', n: (t) => t.skillKills },
   ],
-  pescallunes: [
-    { name: 'Bona pesca', text: 'Mou 3 enemics o més amb una sola estrebada, 10 cops.', goal: 10, on: 'shot', n: (t) => once(t.moved >= 3) },
-    { name: 'Al cove', text: 'Fes caure 6 enemics als forats.', goal: 6, on: 'shot', n: (t) => t.falls },
+  vibria: [
+    { name: 'Foc a la gola', text: 'Toca 3 enemics o més amb una sola alenada, 10 cops.', goal: 10, on: 'shot', n: (t) => t.multi },
+    { name: 'Foc covat', text: 'Escup foc amb 5 rebots o més, 10 cops.', goal: 10, on: 'shot', n: (t) => once(t.skill > 0 && t.rebots >= 5) },
+    { name: 'Rostit', text: 'Mata 20 enemics amb el foc.', goal: 20, on: 'shot', n: (t) => t.skillKills },
+  ],
+  cervol: [
+    { name: 'Ramat', text: 'Mou 3 enemics o més amb una sola estrebada, 10 cops.', goal: 10, on: 'shot', n: (t) => once(t.moved >= 3) },
+    { name: 'Daltabaix', text: 'Fes caure 6 enemics als forats.', goal: 6, on: 'shot', n: (t) => t.falls },
     { name: 'Topada', text: 'Estampa 25 enemics després d’una estrebada.', goal: 25, on: 'shot', n: (t) => t.bonksAfter },
   ],
   escuder: [
@@ -54,8 +59,8 @@ export const REPTES = {
 for (const [id, d] of Object.entries(HEROES)) if (!REPTES[id]) REPTES[id] = REPTES[Object.keys(REPTES).find((o) => HEROES[o].skill === d.skill)].map((r) => ({ ...r }));
 
 // Com es diu, als fets del combat, el mal que fa l'habilitat de cada heroi (camp `src` o `what`); per al Roc, 3 tocats o més
-const SRC = { clavada: 'clavada', terratremol: 'roc', metxa: 'metxa', estrebada: 'estrebada', salt: 'armadura', carta: 'carta' };
-const MULTI = { terratremol: 3, metxa: 2, carta: 3 };
+const SRC = { clavada: 'clavada', terratremol: 'roc', metxa: 'metxa', estrebada: 'estrebada', alenada: 'alenada', salt: 'armadura', carta: 'carta' };
+const MULTI = { terratremol: 3, metxa: 2, carta: 3, alenada: 3 };
 const NEAR = 30; // «a tocar»: distància, en unitats de sala, entre l'heroi clavat i la vora d'un enemic
 
 const newShot = () => ({ rebots: 0, kills: 0, falls: 0, bonks: 0, touched: 0, through: 0, skill: 0, near: 0, moved: 0, after: 0, bonksAfter: 0, skillKills: 0, multi: 0, bare: 0, back: 0, both: 0, ids: [], wave: -1 });

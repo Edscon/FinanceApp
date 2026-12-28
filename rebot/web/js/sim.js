@@ -373,6 +373,7 @@ export function skill(s, tx, ty) {
   const alt = h.alt ? HEROES[h.type].alt : null; // la variant, si l'heroi la porta triada
   let n = 0; // enemics que ha mogut l'habilitat
   let out = false; // l'Escuder ha deixat l'armadura
+  let cap = null; // cap on va el foc de la Víbria
   if (kind === 'gir') {
     // Gira cap al punt tocat sense perdre gaire velocitat
     const dx = tx - h.x;
@@ -405,6 +406,19 @@ export function skill(s, tx, ty) {
     if (hyp(dx, dy) < 4) [dx, dy] = [h.vx, h.vy];
     const d = hyp(dx, dy);
     (s.shot.mail = s.shot.mail || []).push({ x: h.x, y: h.y, vx: (dx / d) * MAIL.out, vy: (dy / d) * MAIL.out, st: 'out', seen: [], back: [], alt: !!alt });
+  } else if (kind === 'alenada') {
+    // Escup foc cap al punt tocat (si és a sobre seu, cap endavant). Vegeu `alenada`
+    let dx = tx - h.x;
+    let dy = ty - h.y;
+    if (hyp(dx, dy) < 4) [dx, dy] = [h.vx, h.vy];
+    cap = Math.atan2(dy, dx);
+    if (alt) {
+      // Contrafoc (variant): el foc la fa sortir disparada cap al costat contrari
+      const v = Math.max(sp, full * alt.empenta);
+      h.vx = -Math.cos(cap) * v;
+      h.vy = -Math.sin(cap) * v;
+    }
+    if (Math.abs(Math.cos(cap)) > 0.05) h.face = Math.cos(cap) > 0 ? 1 : -1;
   } else if (kind === 'aleteig') {
     // Torna a agafar embranzida en la mateixa direcció
     // Mitja volta (variant): torna pel mateix camí, amb menys embranzida
@@ -460,10 +474,11 @@ export function skill(s, tx, ty) {
   }
   s.shot.uses = (s.shot.uses || 0) + 1;
   s.shot.used = s.shot.uses >= usesOf(h);
-  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: Math.atan2(h.vy, h.vx), r: kind === 'estrebada' ? k.pullR || HEROES[h.type].pullR : 0, alt: !!alt, n, out });
+  emit(s, { t: 'skill', kind, x: h.x, y: h.y, ang: cap ?? Math.atan2(h.vy, h.vx), r: kind === 'estrebada' ? k.pullR || HEROES[h.type].pullR : cap !== null ? k.breathR || HEROES[h.type].breathR : 0, alt: !!alt, n, out });
   const power = h.atk * s.mods.atkMul * mult(s.shot.rebots, s.mods.comboStep);
   if (kind === 'terratremol') burst(s, h.x, h.y, k.quakeR || HEROES[h.type].quakeR || 38, Math.max(1, Math.round(power * (k.quake || HEROES[h.type].quake || 1) * (alt ? alt.quake : 1))), 'roc', k.stun);
   if (kind === 'metxa' && alt) burst(s, h.x, h.y, k.blastR || HEROES[h.type].blastR || 28, Math.max(1, Math.round(power * (k.blast || HEROES[h.type].blast || 0.8) * alt.blast)), 'metxa', k.stun);
+  if (cap !== null) alenada(s, cap, k.breathR || HEROES[h.type].breathR, HEROES[h.type].obre, Math.max(1, Math.round(power * (k.breath || HEROES[h.type].breath) * (alt ? alt.blast : 1))), k.stun);
   if (out && k.slam) burst(s, h.x, h.y, k.slamR, Math.max(1, Math.round(power * k.slam)), 'armadura');
   if (s.mods.brakeBurst > 0) burst(s, h.x, h.y, 36, s.mods.brakeBurst, 'tro');
   return true;
@@ -1144,6 +1159,32 @@ function burst(s, x, y, r, dmg, what, stun = 0) {
     if (stun && e.alive && e.mass < P.stunMass) e.stun = Math.max(e.stun, stun);
   }
   if (push) blow(s, x, y, r, push);
+}
+
+// El foc de la Víbria: fa mal a tots els que té al davant, fins a `r` i dins d'un ventall de `obre` radiants a cada banda
+export const alVentall = (dx, dy, er, an, r, obre) => {
+  const d = hyp(dx, dy);
+  if (d > r + er) return false;
+  if (d < er + 6) return true;
+  const a = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - an), Math.cos(Math.atan2(dy, dx) - an)));
+  return a < obre + Math.asin(Math.min(1, er / d));
+};
+function alenada(s, an, r, obre, dmg, stun = 0) {
+  const h = s.hero;
+  const { x, y } = h;
+  emit(s, { t: 'burst', x, y, r, what: 'alenada', ang: an });
+  const [c, g] = [Math.cos(an), Math.sin(an)];
+  for (const e of s.enemies.slice()) {
+    if (!e.alive || !alVentall(e.x - x, e.y - y, e.r, an, r, obre)) continue;
+    e.vx += (c * 90) / e.mass;
+    e.vy += (g * 90) / e.mass;
+    hurt(s, e, dmg, 'alenada', -c, -g);
+    if (stun && e.alive && e.mass < P.stunMass) e.stun = Math.max(e.stun, stun);
+  }
+  for (const p of s.props) {
+    const m = PROPS[p.type].roll;
+    if (m && p.alive && alVentall(p.x - x, p.y - y, p.r, an, r, obre)) shove(s, p, (c * 90) / m, (g * 90) / m);
+  }
 }
 
 // Una ona o un esclat fa rodolar les carbasses del voltant

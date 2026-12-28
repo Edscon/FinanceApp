@@ -226,14 +226,24 @@ function tret(b, near, close, min) {
     b.still = 0.25;
     return quiet;
   }
-  if (h.type === 'pescallunes') {
-    // Amb el molinet prou carregat i uns quants a l'abast: s'atura, els aplega i es queda a picar el munt
-    const q = TRETS.pescallunes.q;
-    if (!h.walk || s.load < q.carrega || min < 5 || imminent(s, h.x, h.y)) return null;
-    const r = q.r[T.rang];
-    if (near.filter((e) => !e.boss && hyp(e.x - h.x, e.y - h.y) < r).length < 5) return null;
-    b.still = 0.5;
-    return quiet;
+  if (h.type === 'vibria') {
+    // Amb el foc a punt (o bufant), s'encara un instant amb la colla més grossa que té a l'abast, si allà no hi ha res d'imminent
+    const q = TRETS.vibria.q;
+    if ((!T.ale && T.t < q.cd) || h.snare > 0 || min < 8 || imminent(s, h.x, h.y)) return null;
+    let best = null;
+    let top = T.ale ? 2 : 3;
+    for (let i = 0; i < 12; i++) {
+      const an = (i / 12) * TAU;
+      const [c, g] = [Math.cos(an), Math.sin(an)];
+      let n = 0;
+      for (const e of near) {
+        const [x, y] = [e.x - h.x, e.y - h.y];
+        const d = hyp(x, y);
+        if (d < q.r * 0.85 && (x * c + y * g) / (d || 1) > 0.9) n += e.boss || FOES[e.type].mini ? 5 : 1;
+      }
+      if (n > top && danger(s, h.x + c * 9, h.y + g * 9, 0.3) <= danger(s, h.x, h.y, 0.3) + 0.5) [top, best] = [n, { x: c, y: g }];
+    }
+    return best;
   }
   const aProp = (r) => near.filter((e) => hyp(e.x - h.x, e.y - h.y) < r + e.r).length;
   if (h.type === 'boletaire') {

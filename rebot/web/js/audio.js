@@ -369,7 +369,15 @@ export function createEngine(ctx) {
       boom(t, 0.7);
       bell(t + 0.02, note(9), 0.07, 0.4);
     },
-    // Pescallunes: el fil que xiula i l'estrebada
+    // La Víbria: agafa aire i el foc surt amb un bram
+    alenada: (t) => {
+      noise(t, { type: 'bandpass', f: 900, f1: 300, q: 1.2, dur: 0.1, vol: 0.16, a: 0.05 });
+      noise(t + 0.06, { type: 'lowpass', f: 420, f1: 1900, q: 0.7, dur: 0.72, vol: 0.5, a: 0.08, send: 0.16 });
+      noise(t + 0.1, { type: 'bandpass', f: 2600, f1: 1500, q: 0.8, dur: 0.5, vol: 0.14, a: 0.1 });
+      tone(t + 0.04, { type: 'sawtooth', f: 74, f1: 46, dur: 0.6, vol: 0.2, a: 0.05 });
+      tone(t + 0.05, { f: 92, f1: 40, dur: 0.5, vol: 0.34 });
+    },
+    // El Cérvol: el fil de llum que xiula i l'estrebada
     estrebada: (t) => {
       noise(t, { type: 'bandpass', f: 3200, f1: 700, q: 2.4, dur: 0.2, vol: 0.34 });
       tone(t + 0.05, { type: 'triangle', f: 420, f1: 180, dur: 0.14, vol: 0.14 });

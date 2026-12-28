@@ -1,7 +1,8 @@
-// Captures i comprovacions del Cremallot (flames que esclaten), el Pescallunes (estrebada) i la compra d'un heroi.
+// Captures i comprovacions del Cremallot (flames que esclaten), el Cérvol (estrebada), la Víbria (alenada) i la compra d'un heroi.
 // Ús (una captura per crida, segons el paràmetre `captura`):
 //   node tools/play.cjs tools/guions/nous.cjs "captura=metxa&heroi=cremallot&seed=7&pas=3&sala=hard" 360 760 2
-//   node tools/play.cjs tools/guions/nous.cjs "captura=estrebada&heroi=pescallunes&seed=7&pas=3&sala=hard" 360 760 2
+//   node tools/play.cjs tools/guions/nous.cjs "captura=estrebada&heroi=cervol&seed=7&pas=3&sala=hard" 360 760 2
+//   node tools/play.cjs tools/guions/nous.cjs "captura=alenada&heroi=vibria&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/nous.cjs "captura=compra&frags=cremallot:10" 360 760 2
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
@@ -46,7 +47,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(120);
     await shot('69-cremallot-esclat.jpg');
   } else if (what === 'estrebada') {
-    // El Pescallunes estira cap a ell els enemics del voltant
+    // El Cérvol estira cap a ell els enemics del voltant
     const a = await R(() => {
       const rb = window.rebot;
       rb.manual(true);
@@ -67,9 +68,30 @@ module.exports = async (page, shot) => {
       return { type: h.type, ok, pulled, kept, near: before.filter((o) => o.d < 60).length };
     });
     console.log(JSON.stringify(a));
-    must(a.type === 'pescallunes' && a.ok && a.pulled >= 1 && a.kept, `l’estrebada no ha estirat ningú: ${JSON.stringify(a)}`);
+    must(a.type === 'cervol' && a.ok && a.pulled >= 1 && a.kept, `l’estrebada no ha estirat ningú: ${JSON.stringify(a)}`);
     await page.waitForTimeout(120);
-    await shot('70-pescallunes-estrebada.jpg');
+    await shot('70-cervol-estrebada.jpg');
+  } else if (what === 'alenada') {
+    // La Víbria escup foc cap on es toca: l'enemic més proper el rep i surt empès
+    const a = await R(() => {
+      const rb = window.rebot;
+      rb.manual(true);
+      rb.steps(40);
+      const s = rb.g.s;
+      const h = s.hero;
+      const dist = (o) => Math.hypot(o.x - h.x, o.y - h.y);
+      const e = s.enemies.filter((o) => o.alive).sort((p, q) => dist(p) - dist(q))[0];
+      const hp = s.enemies.reduce((n, o) => n + o.hp, 0);
+      rb.launch(Math.atan2(e.y - h.y, e.x - h.x), 1);
+      rb.steps(600, () => dist(e) < 44 || s.phase !== 'flight');
+      const ok = rb.skill(e.x, e.y);
+      rb.steps(8);
+      return { type: h.type, ok, perdut: hp - s.enemies.reduce((n, o) => n + o.hp, 0) };
+    });
+    console.log(JSON.stringify(a));
+    must(a.type === 'vibria' && a.ok && a.perdut > 0, `el foc no ha tocat ningú: ${JSON.stringify(a)}`);
+    await page.waitForTimeout(120);
+    await shot('69-vibria-alenada.jpg');
   } else if (what === 'compra') {
     // Un heroi que no es té no es pot triar; quan s'ajunten els seus fragments, sí
     await page.tap('.pestanya >> nth=0');
@@ -80,8 +102,8 @@ module.exports = async (page, shot) => {
       await page.waitForSelector('.vel.on .fitxa-heroi', { timeout: 4000 });
       await page.waitForTimeout(400);
     };
-    await mira('pescallunes');
-    must(!(await page.locator('.fitxa-heroi .boto.tria').count()) && (await page.locator('.fitxa-heroi .falten').count()) === 1, 'el Pescallunes no s’hauria de poder triar');
+    await mira('vibria');
+    must(!(await page.locator('.fitxa-heroi .boto.tria').count()) && (await page.locator('.fitxa-heroi .falten').count()) === 1, 'la Víbria no s’hauria de poder triar');
     await R(() => window.rebotBack());
     await page.waitForTimeout(400);
     await mira('cremallot');

@@ -40,10 +40,10 @@ CAPS = dict(
     espantall=1.42, espantall_caigut=1.42, espantall2=1.42, espantall2_caigut=1.42, espantall_fals=1.42,
     troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3,
     carceller=1.3, carceller_pres=1.3, carceller2=1.3, carceller2_pres=1.3)
-HEROIS = dict(fanaler=.93, arlequi=.95, arna=.92, roc=.9, cremallot=1, pescallunes=1.02, escuder=.95, escuder_sol=.82, carter=1,
+HEROIS = dict(fanaler=.89, arlequi=.95, arna=.92, roc=.9, cremallot=1, vibria=1.02, escuder=.95, escuder_sol=.82, carter=1,
     boter=1.06, boletaire=1.08, carboner=.94, timbaler=1.02, abellaire=.98, homuncle=.8, cervol=.88, arnau=.98,
-    escura=.82, moliner=.88, pastor=1.04, teixidora=.9, bus=.95, nuvol=.98, ocellaire=.95, astrologa=.94,
-    cuinera=.94, titellaire=.96, barrinaire=1.06, penell=.93, hivernera=.93, dalla=.92)
+    escura=.82, moliner=.88, pastor=1.04, teixidora=.9, bus=.95, nuvol=.98, ocellaire=.95, astrologa=.96,
+    cuinera=.94, titellaire=.96, barrinaire=1.06, penell=.93, hivernera=.92, dalla=.88)
 # Les postures van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop; i els herois, «_c» i «_d», una passa i l'altra.
 # Les dels herois són al fitxer de cada un (art/maquetes/fig_heroi_*.py); les altres, a postures.py
 AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
@@ -55,7 +55,7 @@ POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e 
 DELTRET = dict(boter_x1=1, boletaire_x1=.86, arnau_x1=1, arnau_x2=1, escura_x1=1, moliner_x1=1, pastor_x1=.86, pastor_x2=.86, teixidora_x1=1, nuvol_x1=.9,
     ocellaire_x1=.7, ocellaire_x2=.7, astrologa_x1=1, astrologa_x2=1, astrologa_x3=1, astrologa_x4=1, astrologa_x5=.9,
     cuinera_x1=1, cuinera_x2=1, cuinera_x3=1.05, titellaire_x1=.95, titellaire_x2=.95, barrinaire_x1=1, barrinaire_x2=1, penell_x1=.9,
-    hivernera_x1=1, hivernera_x2=.8, dalla_x1=1.35, dalla_x2=.85)
+    hivernera_x1=1, hivernera_x2=.8, dalla_x1=1.35, dalla_x2=.85, vibria_x1=1.5, vibria_x2=1.5)
 BOLES = {f'{h}_bola': .82 for h in HEROIS} | {'escuder_sol_bola': .62, 'carbassa_bola': .76}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
 OBJECTES = dict(
     roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68, roca_hort=.7, roca_pont=.7, roca_preso=.7,

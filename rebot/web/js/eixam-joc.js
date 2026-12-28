@@ -60,7 +60,7 @@ const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: `$
 
 // El que s'està veient al camp i s'acaba sol. En passar a un altre mapa, comença de zero.
 const net = () => ({
-  fx: Object.assign(FX.createFx(), { lletra: LLETRA }), brases: [], batudes: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [],
+  fx: Object.assign(FX.createFx(), { lletra: LLETRA }), brases: [], batudes: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], esferes: [], gebres: [],
   tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
   forts: [], ferits: new Set(), enemic: null, assenyalat: 0, capHp: 1,
   lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
@@ -1186,14 +1186,6 @@ function passa(ev) {
       if (fx.parts.length < 200) FX.sparks(fx, ev.x, ev.y - 14, 8, '#ffe0a8', 110);
       A.play('metxa', undefined, 0.12);
       break;
-    case 'estrebada':
-      // El Pescallunes estira: un fil de cada enemic cap al munt
-      E.tretT = 1;
-      E.estrebades.push({ x: ev.x, y: ev.y, de: ev.de, life: 0, max: 0.34 });
-      anell(ev.x, ev.y - 6, 26, 7, '#cfe0ff', 0.3, 2.2, true);
-      FX.shake(fx, 0.8);
-      A.play('estrebada', undefined, 0.15);
-      break;
     case 'armadura':
       E.tretT = 1;
       if (ev.k === 'planta') {
@@ -1649,7 +1641,7 @@ function anima(dt) {
     A.buzz(24);
   }
   E.tretT = Math.max(0, E.tretT - dt * 2.4);
-  for (const L of [E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels, E.estrebades, E.esferes, E.gebres]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
+  for (const L of [E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels, E.esferes, E.gebres]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
   for (let i = E.brases.length - 1; i >= 0; i--) if ((E.brases[i].t += dt) >= E.brases[i].T) E.brases.splice(i, 1);
   if (!E.pas) E.fosa = Math.max(0, E.fosa - dt / 0.5);
   E.lluna += ((X.passant(s, 'lluna') ? 1 : 0) - E.lluna) * Math.min(1, dt * 1.8);

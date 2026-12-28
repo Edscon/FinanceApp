@@ -552,7 +552,7 @@ function hurt(s, e, n, o) {
     e.lit = s.t;
   }
   if (o.kx || o.ky) {
-    const m = (st.knock / e.mass) * (e.net > s.t ? 0.25 : 1); // els aplegats pel Pescallunes aguanten junts
+    const m = st.knock / e.mass;
     e.kx += o.kx * m;
     e.ky += o.ky * m;
   }
@@ -802,7 +802,6 @@ export function tretApunt(s) {
   if (id === 'arna' || id === 'carter') return clamp(1 - T.cd / tq(s, 'cd'), 0, 1);
   if (id === 'escuder') return clamp(1 - T.sola / tq(s, 'refa'), 0, 1);
   if (id === 'cremallot') return clamp(T.metxa / tq(s, 'llarg'), 0, 1);
-  if (id === 'pescallunes') return clamp(s.load / tq(s, 'carrega'), 0, 1);
   if (id === 'fanaler') return T.llum ? 1 : 0;
   return TX.apunt(s) ?? 1;
 }
@@ -858,41 +857,6 @@ function encenMetxa(s) {
 }
 // Cala foc a un enemic (o el torna a encendre). La garsa, que no és de ningú, no crema
 const calaFoc = (e) => !e.dead && !FOES[e.type].manso && !(e.neix > 0) && ((e.crema = TRETS.cremallot.q.dura), true);
-
-// El Pescallunes: estira els enemics del voltant i els aplega en un munt, atordits. El munt no queda mai damunt seu
-function estrebada(s) {
-  const h = s.hero;
-  const q = TRETS.pescallunes.q;
-  const L = [];
-  near(s, h.x, h.y, tq(s, 'r'), (e) => {
-    if (!e.boss && e.dir == null && !e.feed && !(e.neix > 0) && !FOES[e.type].manso) L.push(e);
-  });
-  if (L.length < 2) return;
-  let cx = 0;
-  let cy = 0;
-  for (const e of L) {
-    cx += e.x / L.length;
-    cy += e.y / L.length;
-  }
-  let dx = cx - h.x;
-  let dy = cy - h.y;
-  let d = hyp(dx, dy);
-  if (d < 1) [dx, dy, d] = [-Math.cos(h.dir), -Math.sin(h.dir), 1]; // el té tot al voltant: darrere seu
-  const lluny = Math.max(d, q.lluny);
-  cx = h.x + (dx / d) * lluny;
-  cy = h.y + (dy / d) * lluny;
-  const stun = tq(s, 'stun');
-  const n = tq(s, 'dmg') * creix(s) * Math.sqrt(Math.min(L.length, 16));
-  s.events.push({ t: 'estrebada', x: cx, y: cy, de: L.slice(0, 18).map((e) => [e.x, e.y]) });
-  for (const e of L) {
-    // amb el que frenen pel camí, arriben just al munt
-    const k = 7.5 * (e.mass >= q.pes ? 0.35 : 0.92);
-    e.kx = (cx - e.x) * k;
-    e.ky = (cy - e.y) * k;
-    e.net = s.t + stun;
-    hurt(s, e, n, { by: 'tret', stun });
-  }
-}
 
 // El que fa el tret a cada pas
 function tret(s, dt) {
@@ -1039,7 +1003,6 @@ function walk(s, inp, dt) {
     const pow = s.load;
     whip(s);
     if (h.type === 'cremallot') encenMetxa(s);
-    else if (h.type === 'pescallunes' && pow >= tq(s, 'carrega')) estrebada(s);
     else TX.atura(s, pow);
   }
   h.walk = on;

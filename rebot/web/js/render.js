@@ -301,6 +301,7 @@ export function draw(v, g) {
     }
   }
   if (s.phase === 'flight' && s.shot && s.shot.mail) letters(v, ctx, s, time);
+  if (v.foc) alenada(v, ctx, v.foc);
   if (g.aim) for (const o of marksOf(g.aim)) aimLabel(ctx, o);
   FX.drawTop(ctx, fx, v.res);
   if (g.intro) spotlight(ctx, s, g.intro);
@@ -1662,6 +1663,24 @@ function suit(v, ctx, p, time) {
     ctx.fillStyle = full ? PAL.steel : '#26232c';
     ctx.fill();
   }
+}
+
+// El foc que ha escopit la Víbria: creix de cop i es desfà. El rellotge (t) l'avança main.js
+const FOC = 0.42;
+function alenada(v, ctx, f) {
+  const k = f.t / FOC;
+  if (k >= 1) {
+    v.foc = null;
+    return;
+  }
+  const nom = Math.floor(f.t * 14) % 2 ? 'vibria_x1' : 'vibria_x2';
+  const [, dalt, ample, alt] = SPRITES[nom].box;
+  const l = f.r * Math.min(1, 0.4 + k * 4);
+  const c = dalt + alt / 2;
+  const m = l / ample;
+  const x = f.x + (Math.cos(f.a) * l) / 2;
+  const y = f.y - 3 + (Math.sin(f.a) * l) / 2;
+  drawSprite(ctx, nom, x, y - c, { res: v.res, scale: m, sy: (2 * f.r * Math.tan(HEROES.vibria.obre)) / (alt * m), pivotY: c, rot: f.a, alpha: Math.min(1, (1 - k) * 2.4) });
 }
 
 // Les cartes del Carter: giren a l'aire i es queden clavades a la paret fins que tornen

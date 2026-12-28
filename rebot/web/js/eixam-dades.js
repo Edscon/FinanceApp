@@ -148,7 +148,7 @@ export const EXTRES = {
 };
 
 // Amb quin artefacte comença cada heroi
-export const INICI = { fanaler: 'orbes', arlequi: 'fantasma', arna: 'espurna', roc: 'martell', cremallot: 'polvora', pescallunes: 'cometa', escuder: 'tall', carter: 'ganivet',
+export const INICI = { fanaler: 'orbes', arlequi: 'fantasma', arna: 'espurna', roc: 'martell', cremallot: 'polvora', vibria: 'polvora', escuder: 'tall', carter: 'ganivet',
   boter: 'baldufa', boletaire: 'ganivet', carboner: 'fona', timbaler: 'tro', abellaire: 'encenser', homuncle: 'orbes', cervol: 'oliba', arnau: 'tall',
   escura: 'encenser', moliner: 'fona', pastor: 'cometa', teixidora: 'ganivet', bus: 'martell', ocellaire: 'oliba', nuvol: 'espurna', astrologa: 'orbes',
   cuinera: 'ganivet', titellaire: 'fantasma', barrinaire: 'baldufa', penell: 'cometa', hivernera: 'oliba', dalla: 'tall' };
@@ -157,7 +157,7 @@ export const INICI = { fanaler: 'orbes', arlequi: 'fantasma', arna: 'espurna', r
 // a un gest diferent: els fanals, el molinet, arrencar a caminar, empènyer, aturar-se, rebre un cop.
 // Les xifres de `q` que són llistes van per rang, del 0 al 3: és el rang de l'habilitat de l'heroi, que puja amb el seu nivell
 // (vegeu herois.js). pas: el que camina. hp: la vida amb què entra a la nit, en mitjos cors (aquí tothom en té tres de sencers,
-// i el Roc quatre: els dos cors del Cremallot i del Pescallunes són del mode de rebots). `desc` s'omple amb les xifres de `diu`,
+// i el Roc quatre: els dos cors del Cremallot són del mode de rebots). `desc` s'omple amb les xifres de `diu`,
 // també per rang; `hint` és la frase curta de l'avís en començar la nit, i `mesura`, el que canvia quan puja de rang. crit: la part dels cops que fan el triple de mal. mena: la del seu cop (vegeu MENES). Cap no és un raig.
 export const TRETS = {
   // mal: el que fa de més a la llum d'un fanal (dins del seu cercle, encès o per encendre). cura: mitjos cors per fanal encès.
@@ -171,8 +171,8 @@ export const TRETS = {
   roc: { name: 'Estampada', mena: 'cop', icon: 't_estampada', pas: 0.9, hp: 10, crit: 0.02, hint: 'Els enemics que empeny fan mal als altres', desc: 'Empeny un {a} % més fort, i els enemics que surten empesos fan mal als que toquen. Té dos cors més, i camina un 10 % més a poc a poc.', diu: { a: [80, 100, 125, 150] }, mesura: 'Empeny un {a} % més fort', q: { knock: [0.8, 1, 1.25, 1.5], dmg: [32, 42, 54, 68], v: 70, passa: 0.6 } },
   // llarg: fins on arriba la metxa. tram: cada quant hi ha un esclat. r: radi de cada esclat. pas: segons entre un esclat i el següent
   cremallot: { name: 'Metxa', mena: 'foc', icon: 't_metxa', pas: 1.05, hp: 6, crit: 0.03, hint: 'Atura’t i cala foc als del voltant', desc: 'Quan s’atura, cala foc als enemics del voltant: {a} de mal per segon. Els que moren cremant esclaten i encenen els veïns.', diu: { a: [21, 27, 33, 42] }, mesura: 'Crema: {a} de mal per segon', q: { crema: [21, 27, 33, 42], dmg: [14, 18, 23, 29], r: [50, 55, 60, 65], dura: 3, esclat: 24, llarg: 60, pas: 0.09, tic: 0.3 } },
-  // r: fins on arriba. stun: segons atordits. lluny: on queda el munt, com a mínim. pes: a partir de quina massa només s'acosten una mica
-  pescallunes: { name: 'Estrebada', mena: 'cop', icon: 't_estrebada', pas: 1, hp: 6, crit: 0.03, hint: 'Atura’t amb el molinet carregat', desc: 'Quan s’atura amb el molinet carregat, aplega en un munt els enemics del voltant i els atordeix {a} s.', diu: { a: [1.4, 1.5, 1.6, 1.7] }, mesura: 'Els atordeix {a} s', q: { r: [72, 76, 80, 86], stun: [1.4, 1.5, 1.6, 1.7], dmg: [14, 18, 23, 29], lluny: 27, pes: 4, carrega: 0.5 } },
+  // cd: segons entre una alenada i la següent. dura: el que bufa. r i obre: fins on arriba el foc i quant s'obre, en radiants, a cada banda. gira: com de pressa el torna quan canvia de rumb. brasa: part del mal per segon que fan les brases que deixa, i viu, el que duren
+  vibria: { name: 'Alenada', mena: 'foc', icon: 't_alenada', pas: 1, hp: 6, crit: 0.05, hint: 'El foc surt cap on camines: encara’t amb ells', desc: 'Cada 4 s, quan té algú al davant, escup foc cap on camina: {a} de mal per segon a tot el que hi ha, i hi deixa brases. Mentre bufa no li poden fer mal, i si es gira, el foc gira amb ella.', diu: { a: [70, 88, 112, 145] }, mesura: 'El foc fa {a} de mal per segon', q: { cd: 4, dura: 1.1, escates: 0.25, r: 82, obre: 0.44, gira: 4.2, cada: 0.15, push: 46, brasa: 0.14, viu: 2.2, dps: [70, 88, 112, 145] } },
   // planta: segons que l'armadura fa d'esquer. refa: segons fins que la torna a portar, si no la recull. crida: fins on atreu.
   // lleuger: el que corre sense. fora: s'ha d'haver allunyat això abans de poder-la recollir
   escuder: { name: 'Armadura', mena: 'cop', icon: 't_armadura', pas: 0.9, hp: 6, crit: 0.03, hint: 'L’armadura para un cop i fa d’esquer', desc: 'L’armadura para un cop i es queda plantada {a} s: els enemics van per ella. Amb ella camina a poc a poc i, sense, corre. Es refà sola, i el doble de ràpid si la recull.', diu: { a: [4, 5, 6, 7] }, mesura: 'L’armadura fa d’esquer {a} s', q: { planta: [4, 5, 6, 7], refa: [56, 50, 44, 38], recull: 0.5, crida: 85, lleuger: 1.25, fora: 34, esclat: 12 } },

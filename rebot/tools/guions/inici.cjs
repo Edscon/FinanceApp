@@ -46,11 +46,19 @@ module.exports = async (page, shot) => {
     await page.waitForFunction(() => window.rebot.g.mode === 'run', null, { timeout: 5000 });
     must((await R(() => window.rebot.run.dungeon)) === 1, 'la partida no és a la Torre');
   } else if (what === 'cofres') {
+    // Si amb el cofre s'ajunten els últims fragments d'un heroi, primer se'l veu a ell, sol
+    const nous = async () => {
+      while (await page.locator('.vel.on .heroi-nou').count()) {
+        await page.click('.vel.on .heroi-nou .tria');
+        await page.waitForTimeout(500);
+      }
+    };
     await page.click('.rombe[data-va=cofres]');
     await page.waitForTimeout(500);
     await shot('217-cofres.jpg');
     await page.click('.carta.cofre[data-id=or] .obre');
     await page.waitForTimeout(1600);
+    await nous();
     await shot('218-cofre-obert.jpg');
     const s = await R(() => ({ v: window.rebot.save.granats, g: window.rebot.save.gifts, or: window.rebot.save.cofres.or, desat: JSON.parse(localStorage.getItem('rebot.desat.v1')).granats }));
     must(s.v >= 24 && s.g === 1 && s.or === 0 && s.desat === s.v, `el cofre d’or: ${JSON.stringify(s)}`);
@@ -59,8 +67,10 @@ module.exports = async (page, shot) => {
     // Dos de fusta seguits, sense tornar a la llista
     await page.click('.carta.cofre[data-id=fusta] .obre');
     await page.waitForTimeout(1300);
+    await nous();
     await page.click('.obertura .boto:not(.fluix)');
     await page.waitForTimeout(1300);
+    await nous();
     must((await R(() => window.rebot.save.cofres.fusta)) === 0 && (await page.locator('.obertura .boto').count()) === 1, 'no s’han obert els dos cofres');
     await page.click('.obertura .boto');
     await page.waitForTimeout(400);

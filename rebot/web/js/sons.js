@@ -121,11 +121,12 @@ export function onEvent(ev, s) {
       A.play('brake');
       break;
     case 'skill':
-      A.play({ gir: 'gir', aleteig: 'aleteig', metxa: 'metxa', estrebada: 'estrebada', salt: 'salt', carta: 'carta' }[ev.kind] || 'brake');
+      A.play({ gir: 'gir', aleteig: 'aleteig', metxa: 'metxa', estrebada: 'estrebada', alenada: 'alenada', salt: 'salt', carta: 'carta' }[ev.kind] || 'brake');
       break;
     case 'burst':
       if (ev.what === 'roc') A.play('quake');
       else if (ev.what === 'armadura') A.play('slam');
+      else if (ev.what === 'alenada') A.buzz(26); // el so ja l'ha fet l'habilitat
       else A.play(ev.what === 'bomba' || ev.what === 'campio' ? 'boom' : ev.what === 'metxa' ? 'flama' : 'burst');
       if (ev.what === 'roc' || ev.what === 'bomba' || ev.what === 'campio' || ev.what === 'metxa') A.buzz(30);
       break;
