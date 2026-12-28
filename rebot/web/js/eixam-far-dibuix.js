@@ -9,11 +9,12 @@ import { imatge } from './imatges.js';
 import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
 import { NITS, FAR, ENTRADA, FOES } from './eixam-dades.js';
-import { grao } from './eixam-far.js';
-import { lluir, cosa, retol, flama, mon, avis, banda } from './eixam-dibuix.js';
+import { grao, ventall } from './eixam-far.js';
+import { lluir, cosa, retol, mon, avis, banda } from './eixam-dibuix.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
 import * as PZ from './pinzell.js';
+import * as ATC from './atacs.js';
 
 const TAU = Math.PI * 2;
 const RND = Math.random;
@@ -25,6 +26,7 @@ const FRED = '#a9c4ff'; // el color del que fa l'Apagallums amb els fanals
 const NIT = 'rgb(56,68,122)'; // el que queda del color de la pedra on no arriba cap claror
 const LLUNA = [112, 134, 188]; // el mar, a la claror de la lluna
 const ALBA = [255, 206, 160]; // i quan el far torna a cremar
+const TERRA = 156; // el que fa de radi la plataforma al dibuix
 const MAR = { mida: 150, lluny: 0.45, corre: 2.4 }; // el mar és molt avall: es mou menys que la torre
 
 // llums: com d'encès es veu cada fanal (0..1). clar: com de daurat es veu l'Apagallums. alba: el far que torna a cremar. fosca: quan ho apagarà tot.
@@ -32,22 +34,15 @@ const MAR = { mida: 150, lluny: 0.45, corre: 2.4 }; // el mar és molt avall: es
 // vent: quan és a punt d'arribar, com d'ajupides tenen les flames els fanals
 export const nou = () => ({ far: { llums: {}, clar: 1, alba: 0, fosca: 0, mantell: 0, mans: [], cons: [], vist: {}, mira: [0, 0, 0], vent: 0 } });
 
-// La càmera no va tan enganxada a l'heroi com als altres mapes: es queda cap al mig de la torre i s'inclina cap a l'Apagallums, que convé
-// veure'l sencer. L'heroi, però, no surt mai de la pantalla.
 export function camera(E) {
   const h = E.s.hero;
-  const k = 1 - 0.75 * suau(clamp(E.far.alba * 2.5, 0, 1)); // quan el far s'encén, cap al mig
-  let x = h.x * 0.42 * k;
-  let y = h.y * 0.5 * k;
+  // La plataforma hi cap sencera: la càmera gairebé no es mou, i cap atac no ve de fora de la pantalla. Queda una mica amunt, que a baix hi ha els dits
+  const k = suau(clamp(E.far.alba * 2.5, 0, 1)); // quan el far s'encén, cap al mig
+  const y = (40 + h.y * 0.1) * (1 - k);
+  // Quan cau, i quan canvia de fase, se n'hi va una mica
   const [bx, by, m] = E.far.mira;
-  if (m > 0) {
-    const cx = x + (bx - h.x) * 0.2;
-    const cy = y + (by - 44 - h.y) * 0.2;
-    x += (clamp(cx, bx + 38 - E.w, bx - 38 + E.w) - x) * m;
-    y += (clamp(cy, by + 40 - E.h, by - 155 + E.h) - y) * m;
-  }
-  const mx = Math.max(0, E.w - 34);
-  return [clamp(x, h.x - mx, h.x + mx), clamp(y, h.y + Math.min(0, 62 - E.h), h.y + Math.max(0, E.h - 92))];
+  const lliure = Math.max(0, E.h - FAR.r - 70);
+  return [bx * 0.08 * m, clamp(y + (by - 44) * 0.12 * m, -lliure, lliure)];
 }
 // El fanal que va a apagar, o que està apagant: [fanal, quant li'n falta (0..1)]. A «totfosc» són tots
 function amenaca(s, l) {
@@ -85,7 +80,7 @@ export function terra(E) {
     }
   }
   mon(E);
-  peca(ctx, 'far_terra', 0, 0, 1, false, E.res);
+  peca(ctx, 'far_terra', 0, 0, FAR.r / TERRA, false, E.res);
 }
 
 // El cercle de llum d'un fanal: ple fins gairebé a la vora, i llavors s'acaba. Es pinta un cop
@@ -143,7 +138,9 @@ export function llum(E, c, lamp) {
   c.globalCompositeOperation = 'lighter';
   lamp(h.x, h.y - 6, 62, '#bcd0f2', 0.36);
   for (const l of s.lamps) if (l.fill > 0 && !l.lit) lamp(l.x, l.y, 20 + 22 * l.fill, '#ffcf8a', 0.25 + 0.5 * l.fill);
-  for (const b of s.bolts) if (b.k === 'llum') lamp(b.x, b.y, 13, '#ff9a4a', 0.3);
+  for (const b of s.bolts) if (b.k === 'llum') lamp(b.x, b.y, 15, ACC.warn.base, 0.4);
+  const foc = tirara(E);
+  if (foc) lamp(foc.l.x, foc.l.y - 40, 16 + 26 * foc.k, ACC.warn.base, 0.3 + 0.5 * foc.k);
   if (F.alba > 0) lamp(0, -10, 60 + 330 * suau(F.alba), '#ffcf90', 0.8 * Math.min(1, F.alba * 2.4));
 }
 
@@ -215,19 +212,44 @@ export function fanals(E) {
   }
 }
 
-// Un fanal apagat és d'ell: les llums que n'han de sortir ja s'hi veuen, cap on aniran
+// El fanal apagat que està a punt de tirar: { l, k: 0 quan comença, 1 quan surten }
+function tirara({ s }) {
+  const F = s.far.foc;
+  const l = F && F.id && s.boss && !s.boss.dead && s.lamps.find((o) => o.id === F.id);
+  return l ? { l, F, k: clamp(1 - F.t / FAR.robat.T, 0, 1) } : null;
+}
+// Les seves llums ja hi són, i surten del fanal unes ratlles que diuen per on aniran: entre l'una i l'altra, s'hi passa
 function apunta(E, l) {
-  const { s } = E;
-  const e = s.boss;
-  const q = FAR.robat;
-  const n = e && !e.dead ? q.n[grao(s, e)] : 0;
-  if (!n || e.st === 'canvi' || l.near || e.daze > 0 || !(l.tir < q.T)) return;
-  const k = clamp(1 - l.tir / q.T, 0, 1);
-  const an = Math.atan2(s.hero.y - l.y, s.hero.x - l.x);
-  for (let i = 0; i < n; i++) {
-    const a = an + (i - (n - 1) / 2) * q.obre * (2 - k);
-    flama(E, l.x + Math.cos(a) * 13, l.y - 4 + Math.sin(a) * 13 + 4, 3 + 6 * k, l.id + i * 3);
+  const f = tirara(E);
+  if (!f || f.l !== l) return;
+  const { ctx } = E.v;
+  const { s, time } = E;
+  const { F, k } = f;
+  const fix = F.t <= FAR.robat.fixa; // ja no canviarà de lloc
+  const dalt = l.y - 4;
+  ctx.lineCap = 'round';
+  for (const [i, a] of ventall(F, FAR.robat.n[grao(s, s.boss)]).entries()) {
+    const [cx, cy] = [Math.cos(a), Math.sin(a)];
+    const lluny = 34 + 76 * suau(k);
+    ctx.setLineDash([5, 5]);
+    ctx.lineDashOffset = -time * 26;
+    for (const [w, color, q] of [[4.6, INK, 0.5], [2.4, ACC.warn.base, fix ? 1 : 0.7]]) {
+      ctx.strokeStyle = withAlpha(color, q * Math.min(1, k * 4));
+      ctx.lineWidth = w * ACC.warn.edge;
+      ctx.beginPath();
+      ctx.moveTo(l.x + cx * 30, dalt + cy * 30);
+      ctx.lineTo(l.x + cx * lluny, dalt + cy * lluny);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    robada(E, l.x + cx * (13 + 7 * (1 - k)), dalt + cy * (13 + 7 * (1 - k)), a, 0.4 + 0.5 * k, i * 3 + l.id, Math.min(1, k * 4));
   }
+}
+// Una llum robada: un caliu que vola, amb la flama cap enrere
+function robada(E, x, y, an, esc, llavor, a) {
+  const t = ACC.calm ? 0 : E.time;
+  const viu = Math.floor(t * 9 + llavor) % 2;
+  ATC.posa(E.v.ctx, viu ? 'robada' : 'robada2', x, y, esc, { a, gir: an - Math.PI / 2, sy: 1 + 0.1 * Math.sin(t * 14 + llavor * 2) });
 }
 
 // Els avisos que són d'aquí. Retorna si ja l'ha pintat
@@ -439,7 +461,7 @@ function robades(E, e, y) {
       if (i % mig < q.buit[f]) continue;
       const an = e.gir + (i / q.llums) * TAU;
       const r = 44 - 27 * k * k;
-      flama(E, e.x + Math.cos(an) * r, e.y - 4 + Math.sin(an) * r + 3, 3.4 + 4.6 * k, i);
+      robada(E, e.x + Math.cos(an) * r, e.y - 4 + Math.sin(an) * r, an, 0.35 + 0.6 * k, i, 1);
     }
   } else if (e.st === 'gira' || (e.st === 'avis' && e.next === 'gira')) {
     const n = FAR.gira.bracos[f];
@@ -448,21 +470,20 @@ function robades(E, e, y) {
     for (let i = 0; i < n; i++) {
       const an = g + (i / n) * TAU;
       const r = 40 - 24 * k;
-      flama(E, e.x + Math.cos(an) * r, y - 2 + Math.sin(an) * r * 0.9, 5 + 5 * k, i * 3);
+      robada(E, e.x + Math.cos(an) * r, y - 2 + Math.sin(an) * r * 0.9, an, 0.5 + 0.5 * k, i * 3, 1);
     }
   }
 }
 
-// Una llum robada: una flameta que va a poc a poc
+// Una de les llums que tira
 export function bala(E, b) {
   const { ctx } = E.v;
   const a = Math.min(1, b.life * 4);
   ctx.globalCompositeOperation = 'lighter';
-  lluir(ctx, b.x, b.y, 9.5, ACC.warn.hot, 0.75 * a);
+  lluir(ctx, b.x, b.y, 11, ACC.warn.base, 0.6 * a);
   ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = a;
-  flama(E, b.x, b.y + 4.4, 9.4, Math.floor(b.vx * 1.3 + b.vy * 0.7));
   ctx.globalAlpha = 1;
+  robada(E, b.x, b.y, Math.atan2(b.vy, b.vx), 1, Math.floor(b.vx * 1.3 + b.vy * 0.7), a);
 }
 
 // ---------- El que hi ha dret ----------
@@ -519,8 +540,10 @@ export function ordena(E, L) {
 }
 function con(E, x, y, alt, alpha = 1) {
   const { ctx } = E.v;
+  const h = E.s.hero;
+  const tapa = Math.abs(h.x - x) < 30 && h.y < y - alt + 9 && h.y > y - alt - 84; // si l'heroi queda al darrere, se l'ha de veure
   ctx.save();
-  ctx.globalAlpha = alpha * clamp((225 - alt) / 60, 0, 1);
+  ctx.globalAlpha = alpha * clamp((225 - alt) / 60, 0, 1) * (tapa ? 0.45 : 1);
   // La cadena d'on penja
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.4;
@@ -805,6 +828,9 @@ export function senyal(E, ev, { avisa, anell }) {
       return true;
     case 'llumeta':
       A.play('llumeta', undefined, 0.13);
+      return true;
+    case 'inflama':
+      A.play('metxa', undefined, 0.2);
       return true;
     case 'escup':
       A.play('escup', undefined, 0.15);

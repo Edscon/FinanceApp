@@ -3,7 +3,8 @@
 // Si li toca la claror d'algun fanal, l'Apagallums rep tot el mal; a les fosques, gairebé gens. Per això els va apagant. Un fanal es torna a encendre
 // quedant-s'hi al costat una estona o, de cop, aturant-s'hi amb el molinet carregat; i, si ell és a prop, l'esclat de llum l'enlluerna. També se'l pot
 // aturar amb un molinet carregat mentre n'apaga un, o fer-lo envestir contra el pilar del mig. A l'heroi tampoc no li convenen les fosques: en surten mans.
-// I des de la segona fase, un fanal apagat és d'ell: cada tant en surten llums robades cap a l'heroi, fins que es torna a encendre.
+// I des de la segona fase, un fanal apagat és d'ell: per torns, i avisant, en surten llums robades cap a l'heroi, fins que es torna a encendre. Tot el que fa té
+// sempre per on sortir-ne: ho comprova tools/escapa.mjs.
 // Fa quatre fases (FAR.talls), i no se'n salta cap per fort que se li pegui. En canviar de fase ho apaga tot i s'embolcalla de fosca: no li fa mal res fins
 // que hi ha uns quants fanals encesos alhora, i llavors la fosca es trenca i es queda estabornit. A l'última, el que l'acaba és la llum: el quart fanal és
 // el cop de gràcia. Res no travessa la plataforma de cop: tot es veu venir.
@@ -15,9 +16,10 @@ const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
 
+// foc: el fanal apagat que està a punt de tirar (id, o 0), el que li falta (t), cap on (an) i a quina distància (d); cd: segons fins al següent.
 // llum: fins on arriba ara la claror d'un fanal. fosc: quanta estona fa que l'heroi és a les fosques. fi: el que falta perquè s'acabi, un cop vençut.
 // enlluerna, atura, xoca, trenca: quants cops se l'ha aturat de cada manera
-export const nou = () => ({ llum: FAR.llum[0], fosc: 0, fi: 0, enlluerna: 0, atura: 0, xoca: 0, trenca: 0 });
+export const nou = () => ({ llum: FAR.llum[0], fosc: 0, fi: 0, foc: { cd: FAR.robat.primer, id: 0, t: 0, an: 0, d: 0 }, enlluerna: 0, atura: 0, xoca: 0, trenca: 0 });
 // Si ja és a l'última fase
 export const darrera = (e) => e.fase > FAR.talls.length;
 export const encesos = (s) => s.lamps.filter((l) => l.lit).length;
@@ -27,6 +29,13 @@ export const clar = (s, x, y) => s.lamps.some((l) => l.lit && hyp(l.x - x, l.y -
 export const grao = (s, e) => (darrera(e) ? e.fase - 1 : Math.min(FAR.talls.length - 1, e.fase - 1 + FAR.avanca[s.grau]));
 // Per quant es multipliquen les seves pauses
 export const ritme = (s, e) => FAR.ritme[grao(s, e)] * (1 - FAR.grau * s.grau) * (1 - FAR.pressa[2] * clamp((s.tm - FAR.pressa[0]) / FAR.pressa[1], 0, 1));
+
+// Cap on van les llums d'un fanal: tan obertes que, a la distància on era l'heroi, entre l'una i l'altra s'hi passi
+export function ventall(F, n) {
+  const { forat, obre } = FAR.robat;
+  const g = clamp(forat / Math.max(1, F.d), obre[0], obre[1]);
+  return Array.from({ length: n }, (_, i) => F.an + (i - (n - 1) / 2) * g);
+}
 
 export function far({ hurt, spawn, pick }) {
   const ev = (s, t, o) => s.events.push({ t, ...o });
@@ -66,20 +75,36 @@ export function far({ hurt, spawn, pick }) {
     } else if (hyp(e.x - l.x, e.y - l.y) < s.far.llum) atura(s, e, FAR.enlluerna, 'enlluerna');
   }
   function apaga(s, l) {
-    Object.assign(l, { lit: false, fill: 0, t: s.t, tir: FAR.robat.primer + 0.7 * s.lamps.filter((o) => !o.lit).length });
+    Object.assign(l, { lit: false, fill: 0, t: s.t });
     ev(s, 'apaga', { x: l.x, y: l.y, id: l.id, n: encesos(s) });
   }
-  // Un fanal apagat, des de la segona fase: compta enrere i n'escup unes quantes, obertes en ventall cap a l'heroi. Mentre l'heroi l'encén, no
-  function escup(s, e, l, dt) {
+  // Els fanals apagats, des de la segona fase, són d'ell. Tiren per torns, mai dos alhora; i si l'heroi l'està encenent, el que tocava ho deixa córrer
+  function robat(s, e, dt) {
     const q = FAR.robat;
+    const F = s.far.foc || (s.far.foc = nou().foc); // en una partida desada d'abans de la 0.075 no hi és
     const f = grao(s, e);
     const h = s.hero;
-    if (!q.n[f] || l.near || e.daze > 0) return;
-    if ((l.tir = (l.tir ?? q.primer) - dt) > 0) return;
-    l.tir = q.cada[f] * (0.9 + 0.2 * s.rnd());
-    const an = Math.atan2(h.y - l.y, h.x - l.x);
-    for (let i = 0; i < q.n[f]; i++) llum(s, l, an + (i - (q.n[f] - 1) / 2) * q.obre, q.v);
+    const L = s.lamps.filter((l) => !l.lit);
+    if (!q.n[f] || !L.length || e.daze > 0 || e.st === 'canvi') return void Object.assign(F, { id: 0, cd: Math.max(F.cd, q.primer) });
+    if (!F.id) {
+      if ((F.cd -= dt) > 0) return;
+      // El que toca: cap que l'heroi tingui a tocar, i no dos cops seguits el mateix si n'hi ha un altre
+      const lluny = L.filter((l) => hyp(l.x - h.x, l.y - h.y) > q.prop);
+      const D = lluny.length > 1 ? lluny.filter((l) => l.id !== F.vell) : lluny;
+      if (!D.length) return;
+      Object.assign(F, { id: D[Math.floor(s.rnd() * D.length)].id, t: q.T });
+      ev(s, 'inflama', { id: F.id });
+    }
+    const l = L.find((o) => o.id === F.id);
+    if (!l || l.near) return void Object.assign(F, { id: 0, cd: 0.5 });
+    F.t -= dt;
+    const d = hyp(h.x - l.x, h.y - l.y);
+    if (F.t > q.fixa || !F.d) [F.an, F.d] = [Math.atan2(h.y - l.y, h.x - l.x), d];
+    else F.d = Math.min(F.d, d); // cap on apunta ja no canvia; però, si s'hi acosta, s'obren més
+    if (F.t > 0) return;
+    for (const an of ventall(F, q.n[f])) llum(s, l, an, q.v);
     ev(s, 'escup', { x: l.x, y: l.y, id: l.id });
+    Object.assign(F, { id: 0, d: 0, vell: l.id, cd: Math.max(0.3, (q.cada[f] - q.mes * (L.length - 1)) * (1 - FAR.grau * s.grau) - q.T) });
   }
   // El molinet carregat encén de cop el fanal apagat que té més a prop
   function fuet(s, pow) {
@@ -205,10 +230,11 @@ export function far({ hurt, spawn, pick }) {
       Object.assign(e, { st: null, did: s.t + 0.3, wait: q.n * q.cada * R * (1 - FAR.alhora[f]) });
     } else if (next === 'marea') {
       const q = FAR.marea;
-      let g = s.rnd() * TAU;
+      // El primer forat no queda mai a l'altra banda de l'heroi, i el segon cercle ve prou separat per anar de l'un a l'altre
+      let g = Math.atan2(h.y, h.x) + (s.rnd() - 0.5) * 2 * q.prop;
       for (let i = 0; i < q.n[f]; i++) {
         s.waves.push({ k: 'marea', x: 0, y: 0, r: FAR.r + 10 + i * q.cada, v: q.v, min: FAR.mig + 4, max: 1e9, gap: g, w: q.buit, dmg: 1 });
-        g += (s.rnd() < 0.5 ? -1 : 1) * (0.5 + 0.4 * s.rnd());
+        g += (s.rnd() < 0.5 ? -1 : 1) * (q.gir[0] + q.gir[1] * s.rnd());
       }
       Object.assign(e, { st: null, did: s.t + 0.3, wait: (1.6 + q.n[f] * 0.9) * R * (1 - FAR.alhora[f]) });
     } else {
@@ -239,7 +265,7 @@ export function far({ hurt, spawn, pick }) {
       Object.assign(e, { st: null, wait: 1.2 * R });
     } else if (e.next === 'corona') {
       rotllana(s, e);
-      e.gir += TAU / 4 + (s.rnd() - 0.5) * 0.9;
+      e.gir += (s.rnd() < 0.5 ? -1 : 1) * (FAR.corona.gir[0] + FAR.corona.gir[1] * s.rnd());
       e.left--;
       if (e.left > 0) e.wait = FAR.corona.cada;
       else Object.assign(e, { st: null, wait: 1.5 * R });
@@ -290,7 +316,7 @@ export function far({ hurt, spawn, pick }) {
       return;
     }
     if (e.st === 'avis') {
-      if (e.next === 'carrega' && e.wait > 0.32) e.an = Math.atan2(dy, dx); // apunta fins a l'últim moment, i llavors ja no
+      if (e.next === 'carrega' && e.wait > FAR.carrega.fixa) e.an = Math.atan2(dy, dx); // apunta fins a l'últim moment, i llavors ja no
       if (e.next === 'carrega') e.face = Math.cos(e.an) < 0 ? -1 : 1;
       if (e.wait <= 0) fa(s, e, dx, dy);
       return;
@@ -380,7 +406,7 @@ export function far({ hurt, spawn, pick }) {
       if (l.fill >= 1) encen(s, l, 'peu');
     }
     const e = s.boss;
-    if (e && !e.dead && e.st !== 'canvi') for (const l of s.lamps) if (!l.lit) escup(s, e, l, dt);
+    if (e && !e.dead) robat(s, e, dt);
     // A les fosques, de terra en surten mans que busquen l'heroi
     if (!e || e.dead || e.st === 'entra' || e.st === 'canvi' || clar(s, h.x, h.y)) F.fosc = Math.max(0, F.fosc - 3 * dt);
     else {

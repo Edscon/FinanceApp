@@ -917,7 +917,14 @@ module.exports = async (page, shot) => {
 
   if (what === 'tria') {
     await pilot(false);
-    await fins(60);
+    // Pel camí es pot trobar un altar, que també dona a triar: se n'agafa una i se segueix fins que puja de nivell
+    for (let i = 0; i < 6; i++) {
+      await fins(60);
+      if (!(await obert()) || /^Nivell/.test(await page.locator('.vel.on .titol').innerText())) break;
+      await page.waitForTimeout(350);
+      await page.locator('.vel.on .carta.eix').first().click();
+      await page.waitForTimeout(400);
+    }
     must(await obert(), 'no ha pujat de nivell en un minut');
     // Amb les monedes justes per canviar-les un cop (el preu puja amb els cofres que ha obert); el plafó s'obre un altre cop, que és quan mira què hi ha
     const costa = +(await page.locator('.vel.on .boto.canvi').innerText()).replace(/\D/g, '');
@@ -2189,7 +2196,7 @@ module.exports = async (page, shot) => {
         return window.bot(...a);
       };
     });
-    must(await fins(60, 'E.s.bolts.length > 60 && E.s.lamps.some((l) => l.lit) && !E.avis'), `la tercera fase no s’omple: ${await mira('E.s.bolts.length')}`);
+    must(await fins(60, 'E.s.bolts.length > 34 && E.s.lamps.some((l) => l.lit) && !E.avis'), `la tercera fase no s’omple: ${await mira('E.s.bolts.length')}`);
     await traduit('el far, a la tercera fase');
     await foto(mes ? `eixam-far-ple-${mes}.jpg` : '376-eixam-far-ple.jpg');
     // La pausa diu on s'és

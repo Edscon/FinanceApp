@@ -338,7 +338,7 @@ export const FOES = {
 
   // ---------- L'últim mapa ----------
   // L'Apagallums (vegeu FAR i eixam-far.js). fosc: el que rep de cada cop quan no li toca la claror de cap fanal
-  apagallums: { sprite: 'apagallums', name: 'L’Apagallums', scale: 1.75, r: 21, hp: 66000000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'apagallums', cap: true, fosc: 0.35 },
+  apagallums: { sprite: 'apagallums', name: 'L’Apagallums', scale: 1.62, r: 18, hp: 66000000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'apagallums', cap: true, fosc: 0.35 },
 
   // --- El que passa a mitja nit (vegeu FETS) ---
   // La garsa no ataca: vola al voltant amb el que ha robat, es posa a terra una estona i, si no la fan caure, se'n va.
@@ -598,7 +598,7 @@ export const VIATGE = {
   graus: [[1, 1, 1, 1], [1, 1.2, 1.05, 2.2], [1, 1.75, 2, 5.6], [1, 1, 1, 1]],
   capgraus: [[1, 1, 1, 1], [1, 1, 1, 1.1], [1, 1.1, 1.35, 2], [1, 0.85, 1, 1.55]], vidacap: [270000, 3000000, 15500000, 75000000],
   avis: [null, 'Aquí cada cop treu mig cor més', 'Aquí cada cop treu un cor més', 'L’últim combat. D’aquí no se’n surt per cap portal'],
-  amb: 0.35, cors: 3, cop: [1.25, 2.25, 3.25, 4.25], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
+  amb: 0.35, cors: 3, cop: [1.25, 2.25, 3.25, 6.25], lent: 0.35, cura: [0.5, 0.5, 0.5, 1], llum: [1, 1.8, 2.6, 1],
   portal: { sep: 47, r: 13, obre: 1.6, entra: 0.7, passa: 1.1, lluny: [74, 20], mossega: [120, 60] },
   punts: { mort: 1, fort: 25, cap: 500, fanal: 50, cada: 20 },
   paga: { fanal: 5, cofre: 2.5, cap: 25, mapa: [1, 1.5, 2, 4], canvi: 500, granats: 5 },
@@ -608,8 +608,8 @@ export const VIATGE = {
 // quatre fanals: si li toca la claror d'algun rep tot el mal, i a les fosques gairebé gens; per això els va apagant. Es tornen a encendre quedant-s'hi al
 // costat una estona o, de cop, aturant-s'hi amb el molinet carregat (vegeu eixam-far.js).
 export const FAR = {
-  r: 156, mig: 17, entra: [0, 86], ve: 2.4, // la plataforma; el pilar del mig, que atura llums i envestides; on arriba l'heroi, i segons fins que surt ell
-  n: 4, lluny: 98, llum: [66, 46], minva: 130, // els fanals: quants, a quina distància del mig i fins on fan claror, en començar i al cap de tants segons
+  r: 168, vista: 348, mig: 17, entra: [0, 90], ve: 2.4, // la plataforma, i el que es veu d'esquerra a dreta: hi cap tota; el pilar del mig, que atura llums i envestides; on arriba l'heroi, i segons fins que surt ell
+  n: 4, lluny: 104, llum: [70, 49], minva: 130, // els fanals: quants, a quina distància del mig i fins on fan claror, en començar i al cap de tants segons
   encen: [25, 1.5], fuet: [42, 0.7], nou: 3.5, // per encendre'n un: on s'ha de ser i quanta estona; des d'on hi arriba el molinet i com ha d'anar de carregada. nou: segons que ell el deixa estar
   enlluerna: 1.7, atura: 2, xoca: 2.3, crema: 0.03, // segons que es queda aturat: si se li encén un fanal al costat, si un molinet carregat l'enxampa apagant-ne un, i si envesteix el pilar.
   //   crema: des de la tercera fase, cada fanal que s'encén li treu aquesta part de la vida, sigui on sigui
@@ -621,7 +621,10 @@ export const FAR = {
   mans: [[3, 1.6], [1.9, 1.05], [1.7, 0.95], [1.7, 0.95]], // l'heroi a les fosques: quan surt la primera mà de terra i cada quant les altres, a cada fase
   mantell: [0, 2, 3, 4], trenca: 2.6, // en canviar de fase ho apaga tot i s'embolcalla de fosca: no rep mal fins que hi ha tants fanals encesos alhora. trenca: segons que llavors es queda aturat.
   //   A l'última el que el venç són els fanals: cadascun li crema una part del que li queda, i el quart l'acaba
-  robat: { n: [0, 5, 6, 5], cada: [0, 2.3, 2.1, 2.3], primer: 1.4, obre: 0.36, v: 61, T: 0.8 }, // a partir de la segona fase, dels fanals apagats en surten llums cap a l'heroi: quantes i cada quant
+  // Des de la segona fase, els fanals apagats tiren llums cap a l'heroi. Només un cada cop, i per torns: s'infla durant T segons i, quan en falten `fixa`, ja no
+  // canvia de lloc on apunta. Surten obertes de manera que, allà on és l'heroi, entre l'una i l'altra hi ha `forat` unitats: sempre s'hi passa. obre: l'angle,
+  // de mínim i de màxim. cada: segons entre una tirada i l'altra, amb un sol fanal apagat; cada un de més n'escurça `mes`. prop: no tira si hi és tan a prop
+  robat: { n: [0, 3, 4, 5], cada: [0, 3.1, 2.7, 2.9], mes: 0.25, primer: 1.6, T: 1.1, fixa: 0.4, forat: 34, obre: [0.3, 0.85], prop: 42, v: 60 },
   // El que fa a cada fase, per ordre
   plans: [
     ['apaga', 'corona', 'con', 'apaga', 'marea', 'con', 'corona'],
@@ -630,12 +633,12 @@ export const FAR = {
     ['marea', 'con', 'corona', 'ombres', 'gira', 'carrega'],
   ],
   va: 84, apaga: 1.6, totfosc: 2.3, // la pressa amb què va cap a un fanal, i el que triga a apagar-lo; i a apagar-los tots
-  corona: { n: [2, 4, 4, 3], cada: 0.62, llums: 26, buit: [4, 4, 3, 4], v: 65 }, // rotllanes de llums robades, amb dos forats per on passar
-  gira: { dura: 3.4, cada: 0.15, bracos: [2, 4, 4, 3], gir: 0.24, v: 69 }, // una espiral que a mig fer canvia de sentit
-  con: { n: [4, 6, 6, 5], cada: 0.78, r: 29, T: 1.25, segueix: 0.4 }, // l'apagador, que cau on és l'heroi
-  marea: { n: [1, 2, 2, 2], cada: 46, v: -43, buit: 0.52 }, // un cercle de fosca que es tanca des de la vora, amb dos forats
+  corona: { n: [2, 4, 4, 3], cada: 0.66, llums: 24, buit: [4, 4, 4, 4], gir: [0.5, 0.35], v: 62 }, // rotllanes de llums robades, amb dos forats per on passar; gir: el que es desplacen els forats de l'una a l'altra
+  gira: { dura: 3.6, cada: 0.29, bracos: [2, 3, 4, 3], gir: 0.44, v: 66 }, // una espiral que a mig fer canvia de sentit. Entre dues llums hi ha espai per passar
+  con: { n: [4, 6, 6, 5], cada: 0.8, r: 28, T: 1.25, segueix: 0.4 }, // l'apagador, que cau on és l'heroi
+  marea: { n: [1, 2, 2, 2], cada: 66, v: -42, buit: 0.56, prop: 0.8, gir: [0.4, 0.35] }, // un cercle de fosca que es tanca des de la vora, amb dos forats. prop: com de lluny de l'heroi pot quedar el primer; gir: el que es desplaça el de després
   ombres: { n: 10, cada: 0.42, r: 15, T: 0.8 }, // mans que surten de terra darrere dels passos de l'heroi
-  carrega: { n: [1, 2, 2, 1], T: 0.85, v: 225, dura: 0.55 }, // una envestida curta
+  carrega: { n: [1, 2, 2, 1], T: 0.95, fixa: 0.42, v: 225, dura: 0.58 }, // una envestida curta. fixa: quan falten tants segons, ja no canvia de direcció
   alba: 5.5, punts: [240, 12], // un cop vençut, segons que es veu el far encès; i els punts de més per cada segon que ha sobrat de tants
 };
 

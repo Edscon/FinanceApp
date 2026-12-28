@@ -283,6 +283,9 @@ export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCa
     body.append(peu);
   }
   show(body, `rapid${rapid ? ' altres' : ''}`);
+  // Amb targetes llargues no hi cap tot: la filera se'n va, que ja és a baix, al camp, i el botó no la trepitja
+  const v = body.parentElement;
+  body.classList.toggle('just', !!v && v.scrollHeight > v.clientHeight + 1);
   engega(body, mostra);
   // Cada targeta fa el seu soroll en sortir: l'orella sap si n'hi ha cap de bona abans que l'ull
   ofertes.forEach((o, i) => A.play('targeta', { k: o.rar || 0, i, d: 0.03 + 0.06 * i }, 0));

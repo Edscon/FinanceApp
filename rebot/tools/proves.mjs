@@ -40,6 +40,7 @@ import { TIRES, VOLTA } from '../web/js/esclats.js';
 import { TROSSOS } from '../web/js/eixam-joc.js';
 import { esFerit } from '../web/js/eixam-dibuix.js';
 import { createBot, think, play, triaArtefacte } from './eixam-bot.mjs';
+import { escapa, alFar } from './escapa.mjs';
 
 const room = (o = {}) => createRoom({ seed: 3, start: [80, 200], enemies: [], props: [], pits: [], traps: [], ...o });
 const shoot = (s, ang, p = 1) => {
@@ -8526,7 +8527,10 @@ const farA = (o = {}, arts = []) => {
   Object.assign(e, { st: null, next: null, wait: 1e9 });
   return { s, e };
 };
-const apagat = (s, i) => Object.assign(s.lamps[i], { lit: false, fill: 0, t: s.t, tir: 1e9 });
+const apagat = (s, i) => {
+  s.far.foc.cd = 1e9; // i que no tiri fins que la prova ho vulgui
+  return Object.assign(s.lamps[i], { lit: false, fill: 0, t: s.t });
+};
 // L'heroi es queda al costat del fanal i fins que l'encén
 const encenA = (s, i) => {
   [s.hero.x, s.hero.y] = [s.lamps[i].x * 0.9, s.lamps[i].y * 0.9];
@@ -8570,6 +8574,12 @@ test('l’Eixam, el Far: les quatre fases tenen tots els números, i res no és 
   for (const v of [F.corona.v, F.gira.v, F.robat.v, -F.marea.v]) assert.ok(v > 20 && v < 70, `${v}`);
   for (const t of [F.con.T, F.ombres.T, F.carrega.T, F.robat.T, F.apaga, F.totfosc, F.canvi]) assert.ok(t >= 0.75, `${t}`);
   assert.ok(F.carrega.v * F.carrega.dura < F.r, 'l’envestida és curta');
+  // La plataforma hi cap sencera, d'esquerra a dreta: res no ve de fora de la pantalla
+  assert.ok(F.vista >= 2 * F.r && F.vista < 2 * F.r + 30);
+  // Entre dues de les llums que tira un fanal hi cap l'heroi més de dues vegades, i entre dues de l'espiral, a mig camí, també hi passa
+  const toca = 2 * (3.2 + 5.2 * 0.75);
+  assert.ok(F.robat.forat > 2.2 * toca && F.robat.prop * F.robat.obre[1] > 2 * toca);
+  assert.ok(Math.hypot(F.gira.v * F.gira.cada, F.gira.gir * 55) > 1.9 * toca);
   // Els forats de la rotllana: hi passa l'heroi amb marge quan li arriba
   for (const b of F.corona.buit) assert.ok(60 * 2 * Math.PI * ((b + 1) / F.corona.llums) > 30);
   const text = ['name', 'desc', 'inici', 'final', 've'].map((k) => `${ED.NITS.far[k]} ${TEXTS[ED.NITS.far[k]].join(' ')}`).join(' ');
@@ -8734,28 +8744,78 @@ test('l’Eixam, el Far: a les fosques surten mans de terra; i des de la segona 
   assert.equal(compta(primera - 0.2)('mans'), 0);
   assert.ok(compta(0.4)('mans') === 1 && s.marks.some((m) => m.k === 'ma' && m.T === ED.FAR.ombres.T));
   // A la primera fase, un fanal apagat no fa res
-  Object.assign(apagat(s, 2), { tir: 0 });
+  apagat(s, 2);
+  s.far.foc.cd = 0;
   assert.equal(compta(4)('escup'), 0);
-  // A la segona, escup llums cap a l'heroi
+  // A la segona tiren per torns: mai dos alhora, cada un s'infla abans i no repeteix si n'hi ha un altre
   canviaA(s, e);
   [s.hero.x, s.hero.y] = [0, 60];
   s.bolts.length = 0;
-  // Primer tots quatre, l'un darrere l'altre; després, cada un al seu ritme
-  const trets = {};
-  for (let i = 0; i < (ED.FAR.robat.primer + 0.7 * 4 + 0.1) * 60; i++) for (const v of mira(s, 1 / 60)) if (v.t === 'escup') (trets[v.id] = trets[v.id] || []).push(i / 60);
-  assert.equal(Object.keys(trets).length, 4);
-  for (const L of Object.values(trets)) for (let i = 1; i < L.length; i++) assert.ok(L[i] - L[i - 1] > ED.FAR.robat.cada[1] * 0.88, String(L));
-  assert.ok(s.bolts.every((b) => b.k === 'llum' && Math.abs(Math.hypot(b.vx, b.vy) - ED.FAR.robat.v) < 1e-6));
-  // El que s'està encenent no en treu cap, i tampoc quan l'Apagallums és estabornit
-  for (let i = 1; i < 4; i++) Object.assign(s.lamps[i], { lit: true });
-  Object.assign(s.lamps[0], { tir: 0.05 });
-  [s.hero.x, s.hero.y] = [s.lamps[0].x, s.lamps[0].y - 12];
-  assert.equal(compta(0.5)('escup'), 0);
+  const q = ED.FAR.robat;
+  const N = q.n[1];
+  const L = [];
+  for (let i = 0; i < 15 * 60; i++) {
+    const n = s.bolts.length;
+    const h = { x: s.hero.x, y: s.hero.y };
+    for (const v of mira(s, 1 / 60)) {
+      if (v.t === 'inflama') L.push({ id: v.id, de: i / 60 });
+      if (v.t !== 'escup') continue;
+      const o = L.at(-1);
+      assert.ok(o.id === v.id && !o.a, 'el que tira és el que s’havia inflat');
+      o.a = i / 60;
+      const B = s.bolts.slice(-N);
+      assert.ok(s.bolts.length >= n - N && B.every((b) => b.k === 'llum' && Math.abs(Math.hypot(b.vx, b.vy) - q.v) < 1e-6));
+      // Allà on és l'heroi, entre l'una i l'altra hi ha el forat promès
+      const D = Math.hypot(h.x - v.x, h.y - v.y);
+      const A = B.map((b) => Math.atan2(b.vy, b.vx));
+      for (let k = 1; k < N; k++) {
+        const g = Math.abs(Math.atan2(Math.sin(A[k] - A[k - 1]), Math.cos(A[k] - A[k - 1])));
+        assert.ok(2 * D * Math.sin(g / 2) > q.forat * 0.85, `${D.toFixed(0)} lluny, ${g.toFixed(2)} obert`);
+      }
+    }
+    s.hero.hp = 9999;
+  }
+  const F = L.filter((o) => o.a);
+  assert.ok(F.length >= 4 && new Set(F.map((o) => o.id)).size >= 3, `${F.length} tirades`);
+  for (const [i, o] of F.entries()) assert.ok(Math.abs(o.a - o.de - q.T) < 0.05 && (!i || (o.de >= F[i - 1].a && o.id !== F[i - 1].id)));
+  // Al final ja no canvia de lloc on apunta: qui es mou, l'esquiva
+  Object.assign(s.far.foc, { id: 0, cd: 0 });
+  mira(s, 0.05);
+  s.far.foc.t = q.fixa - 0.01;
+  mira(s, 1 / 60);
+  const an = s.far.foc.an;
+  s.hero.x = 40;
+  mira(s, 0.1);
+  assert.equal(s.far.foc.an, an);
+  // Si l'heroi l'està encenent ho deixa córrer, i quan l'Apagallums és estabornit no en tira cap
+  for (const l of s.lamps) Object.assign(l, { lit: l.id !== s.far.foc.id });
+  const l = s.lamps.find((o) => !o.lit);
+  [s.hero.x, s.hero.y] = [l.x, l.y - 12];
+  assert.equal(compta(0.6)('escup'), 0);
+  assert.equal(s.far.foc.id, 0);
   [s.hero.x, s.hero.y] = [0, 60];
-  s.lamps[0].fill = 0;
+  Object.assign(l, { lit: false, fill: 0 });
+  s.far.foc.cd = 0;
   e.daze = 2;
-  assert.equal(compta(1)('escup'), 0);
+  assert.equal(compta(1.8)('escup'), 0);
+  // Una partida desada d'abans que tiressin per torns
+  delete s.far.foc;
+  const v = EIX.repren(EIX.desa(s));
+  mira(v, 0.5);
+  assert.ok(v.far.foc);
 });
+
+test('l’Eixam, el Far: faci el que faci, i amb els quatre fanals apagats, sempre hi ha per on sortir-ne', () => {
+  // Es busca un camí sense cap cop des de cada un dels atacs de cada fase, l'un darrere l'altre com els fa de debò (vegeu escapa.mjs). L'heroi hi fa el
+  // doble de bulto i només canvia de direcció quatre cops per segon: si així se'n surt, hi ha un forat que es veu
+  const tancats = [];
+  ED.FAR.plans.forEach((P, f) => P.forEach((a, i) => {
+    const o = { fase: f + 1, primer: i, grau: (i % 2) * 3, seed: 11 + i, lloc: i };
+    const surt = [16, 60].some((feix) => escapa(alFar(o).s, { segons: 7, cada: 0.25, marge: 2, feix }).viu >= 7);
+    if (!surt) tancats.push(`fase ${f + 1}, ${a}, grau ${o.grau}`);
+  }));
+  assert.deepEqual(tancats, []);
+}, true);
 
 test('l’Eixam, el Far: si envesteix contra el pilar es queda estabornit, i ni ell ni l’heroi no surten de la plataforma', () => {
   const { s, e } = farA();
@@ -8816,7 +8876,7 @@ test('l’Eixam, el Far: amb un bon equip, el jugador automàtic el venç; a cad
     for (const [id, n] of [['tall', 3], ['orbes', 3], ['espurna', 3], ['oli', 3], ['cor', 3], ['botes', 3]]) for (let i = 0; i < n; i++) EIX.take(s, { id });
     s.power *= 340;
   };
-  // Mesurat amb setze llavors per heroi: l'Arna hi guanya quinze cops; l'Escuder, un de cada tres; el Roc i el Cremallot, mai
+  // Mesurat amb setze llavors per heroi, tots al màxim: l'Arna i l'Escuder hi guanyen sempre; el Cremallot i el Fanaler, sis cops; el Roc, dos. A Infern, l'Escuder, cap
   const R = [['escuder', 5], ['escuder', 6], ['arna', 1], ['arna', 2]].map(([hero, seed]) => {
     let posat = false;
     return play({ ...HL.alEixam(hero, ...PLE), seed, nit: 'far', first: null, hp: 60 }, { max: 900, onStep: (s) => posat || ((posat = true), equip(s)) });

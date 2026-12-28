@@ -1260,6 +1260,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 /* Els panells s'obren a mitja nit: el camp es continua veient a sota */
 .vel.rapid { background: rgba(6, 5, 9, 0.66); transition-duration: 0.1s; }
 .cos.eixam-tria { gap: calc(var(--u) * 9); }
+.cos.eixam-tria.just .motxilla-eix { display: none; }
 .carta.eix { min-height: calc(var(--u) * 92); padding-right: calc(var(--u) * 14); transition-delay: calc(var(--i, 0) * 45ms); }
 .carta.eix .ic { flex: none; display: flex; align-items: center; justify-content: center; min-width: calc(var(--u) * 50); }
 .carta.eix.extra .rar { display: none; }

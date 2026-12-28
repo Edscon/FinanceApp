@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.074",
+ "versio": "0.075",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -3227,31 +3227,46 @@
   {
    "nom": "Un combat final just",
    "versio": "0.075",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "L’Apagallums ha de ser difícil, però sempre s’ha de poder esquivar.",
    "fet": [
-    "Repàs de tots els atacs de l’Apagallums amb un cercador de sortides: n’ha trobat que de vegades no en tenien cap, i ja estan canviats.",
-    "Els fanals tiren d’un en un i sempre deixen un forat per on passar.",
-    "La plataforma es veu sencera, i el foc dels fanals té un dibuix propi, vermell, que es veu venir."
+    "Un cercador de sortides prova cada atac de l’Apagallums, sol i de dos en dos, i mira si l’heroi té per on escapar-ne. N’ha trobat que no en tenien cap: tots estan canviats, i ara sempre hi ha sortida.",
+    "Els fanals apagats tiren foc d’un en un, no tots de cop, i entre dos focs sempre hi ha un forat per passar. Abans de tirar, unes ratlles vermelles a terra diuen per on anirà.",
+    "La plataforma es veu sencera a la pantalla: ja no t’arriba res de fora de la vista.",
+    "El foc dels fanals té un dibuix propi, vermell, que no es confon amb els teus atacs.",
+    "Continua sent difícil: cada cop que et toquen fa més mal que abans.",
+    "Proves passades: 439 proves de regles, 421 recorreguts automàtics al navegador i la prova del joc dins de l’APK."
    ],
-   "falta": [
-    "Proves completes i lliurament."
+   "captures": [
+    {
+     "fitxer": "shots/531-plataforma-sencera.jpg",
+     "peu": "La plataforma sencera, amb els quatre fanals encesos."
+    },
+    {
+     "fitxer": "shots/532-un-fanal-cada-cop.jpg",
+     "peu": "Un fanal apagat avisa per on tirarà; els altres s’esperen."
+    },
+    {
+     "fitxer": "shots/533-la-tercera-fase.jpg",
+     "peu": "L’última part, la més plena."
+    }
    ]
   },
   {
    "bloc": "Mapes i monedes",
    "nom": "Monedes noves i final de partida",
    "versio": "0.076",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Poques monedes, cada una per a una cosa, i saber sempre què has guanyat.",
-   "inclou": [
-    "Granats (vermells): per millorar. En surten molt pocs a cada partida.",
-    "Safirs (blaus), nous: la moneda cara. Només en donen algunes missions, la botiga del dia i la masmorra dels safirs.",
-    "Torxes: la moneda per entrar als mapes. En tens 7 com a màxim i es van refent soles.",
-    "Claus: per obrir els cofres i les gerres bons.",
-    "Les espurnes desapareixen. Les que tinguis es canvien per granats.",
-    "Pantalla de final de partida amb el que has guanyat i un botó per multiplicar-ho per 1,5.",
-    "En tornar a l’inici, «Objectes aconseguits»: tot el que t’emportes, sobre un fons fosc."
+   "fet": [
+    "Les quatre monedes, amb dibuix nou: granats, safirs, torxes i claus. Les espurnes desapareixen i es canvien per granats.",
+    "A dalt de l’inici, col·locat com a la teva captura: les torxes amb el temps que falta per a la pròxima i, al costat, granats i safirs.",
+    "Pantalla de final de partida amb el que has guanyat i el botó «Guanya ×1,5».",
+    "«Objectes aconseguits» en tornar a l’inici, sobre un fons fosc."
+   ],
+   "falta": [
+    "Ajustar quants granats surten a cada partida.",
+    "Proves completes i lliurament."
    ]
   },
   {

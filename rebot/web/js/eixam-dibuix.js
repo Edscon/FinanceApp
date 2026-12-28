@@ -11,7 +11,7 @@ import { ACC } from './acces.js';
 import { Q } from './qualitat.js';
 import * as FX from './fx.js';
 import { HEROES } from './data.js';
-import { FOES, FANALS, PREMIS, FETS, TRETS, MERCAT, MENES, REACCIONS, NITS, VIATGE } from './eixam-dades.js';
+import { FOES, FANALS, PREMIS, FETS, TRETS, MERCAT, MENES, REACCIONS, NITS, VIATGE, FAR } from './eixam-dades.js';
 import { R, volta, tretApunt, radiFum, anunci } from './eixam.js';
 import { COSES, LLOCS, barri, solarDe, amaga, hash } from './eixam-camp.js';
 import * as PZ from './pinzell.js';
@@ -54,11 +54,12 @@ const LLAC = 9; // la llum es pinta en un full tantes vegades més petit
 // `suau`: es continua amb els dibuixos que ja hi ha fets
 export function mida(E, suau = false) {
   const { v } = E;
+  const veu = E.s && E.s.far ? FAR.vista : AMPLE; // dalt del far s'hi veu la plataforma sencera
   const W = v.cv.width;
   const H = v.cv.height;
-  E.S = W / AMPLE;
+  E.S = W / veu;
   if (!suau || !E.res) E.res = Math.ceil(E.S * COSA * 2) / 2;
-  E.w = AMPLE / 2;
+  E.w = veu / 2;
   E.h = H / E.S / 2;
   if (!E.llac) E.llac = document.createElement('canvas');
   E.llac.width = Math.ceil(W / LLAC);

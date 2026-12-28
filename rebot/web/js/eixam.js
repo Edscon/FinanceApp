@@ -58,7 +58,7 @@ function rng(seed) {
   return azar((seed * 2654435761) >>> 0);
 }
 // a: per on va la sèrie (es desa amb la nit, vegeu `desa`)
-function azar(a) {
+export function azar(a) {
   const f = () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
