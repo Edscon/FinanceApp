@@ -129,7 +129,7 @@ export const colorFos = (id) => COLOR[id] || MENES[ARTEFACTES[id].mena].color;
 
 // El nom és el de la forma i, al darrere, el que hi posa l'altre: «Orbes de tro». En anglès va al revés: «Thunder orbs»
 export const NOM = {
-  orbes: 'Orbes', ganivet: 'Ganivet', baldufa: 'Baldufa', tall: 'Tall', fona: 'Fona', fantasma: 'Fantasma', oliba: 'Òliba', martell: 'Martell', carambell: 'Caramell', espurna: 'Llampec', cometa: 'Cometa', rusc: 'Rusc',
+  orbes: 'Orbes', ganivet: 'Ganivet', baldufa: 'Baldufa', tall: 'Segadora', fona: 'Fona', fantasma: 'Fantasma', oliba: 'Òliba', martell: 'Martell', carambell: 'Caramell', espurna: 'Llampec', cometa: 'Cometa', rusc: 'Rusc',
   tro: 'Tro', encenser: 'Encenser', oli: 'Oli', polvora: 'Barril', escut: 'Escut', espines: 'Capa', cor: 'Cor', botes: 'Botes', mussol: 'Ull', trevol: 'Trèvol', pedra: 'Pedra', bossa: 'Bossa', pic: 'Pic', ratxa: 'Ratxa',
   emboscada: 'Emboscada', guant: 'Guant', bena: 'Bena', esquitx: 'Esquitx', molla: 'Molla',
 };
@@ -142,7 +142,7 @@ export const FORMA = {
   orbes: 'Orbes que giren i piquen qui toquen.',
   ganivet: 'Ganivets que van cap als enemics més propers.',
   baldufa: 'Una baldufa que va d’un enemic a l’altre.',
-  tall: 'Una fulla que talla el que tens al davant.',
+  tall: 'Una dalla enorme que talla el que tens al davant.',
   fona: 'Pedres que surten totes alhora quan t’atures.',
   fantasma: 'Esperits que travessen els enemics.',
   oliba: 'Una òliba que es llança sobre els més forts.',

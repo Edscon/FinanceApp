@@ -29,7 +29,7 @@ nav_herois nav_millores missions regal mapes modes records fites jugar llibre ch
 constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra
 trobada a_espasa a_fletxa a_daga a_maca palla llit cambra
 cuca lluna garsa gripau cendra veta
-rusc oliba encenser carambell reina cacera processo hivern abella abella2 glac
+rusc oliba encenser carambell reina cacera processo hivern
 eixam
 mn_foc mn_glac mn_llamp mn_veri mn_tall mn_cop mn_esperit iman
 tr_llima tr_pendol tr_espero tr_pa tr_didal tr_lupa tr_dau tr_candela tr_salabret tr_foradada tr_ullal tr_morter
@@ -55,22 +55,54 @@ FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_equip': EQUIP, 'icones_
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 
+# Les que ensenyen la mateixa eina que surt al camp (maquetes/fig_atacs.py, exportades a sortida/eines amb la línia més gruixuda).
+# De darrere a davant: (dibuix, x i y del centre, el costat llarg, graus de gir i si va girat de costat), en les unitats de les altres icones
+EINES = os.path.join(AQUI, 'sortida', 'eines')
+FETES = dict(
+    tall=[('dalla', 0, 0, 27, 0, 0)], martell=[('martell', 0, 0, 27, 38, 0)], ganivet=[('ganivet', 0, 0, 29, -48, 0)], escut=[('escut', 0, 0, 27, 0, 0)],
+    cometa=[('cometa', 0, 0, 29, -24, 0)], baldufa=[('baldufa', 0, 0, 27, 12, 0)],
+    orbes=[('orbe', -7.4, -6.2, 11.5, 40, 0), ('orbe', 7.6, -5.0, 11.5, 85, 0), ('orbe', 0, 4.4, 17.5, 0, 0)],
+    fil=[('cercol', 0, 0, 27, 0, 0), ('dalla', 2.6, 0.4, 25, 36, 1), ('dalla', -2.6, 0.4, 25, -36, 0)],
+    pluja=[('cercol', 0, 0, 27, 0, 0), ('cometa', 6.4, -5.4, 11, -10, 0), ('cometa', -6.4, -2.4, 12.5, -10, 0), ('cometa', 2.2, 4.6, 17, -10, 0)])
+ZOOM, LLENC = 20, 40  # píxels per unitat i costat, en unitats, del llenç on es munten
+
+
+def retall(nom):
+    f = os.path.join(FIN, 'ic_cercol.png') if nom == 'cercol' else os.path.join(EINES, f'at_{nom}.png')
+    im = Image.open(f).convert('RGBA')
+    return im.crop(im.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox())
+
+
 def dibuix(nom):
-    return Image.open(os.path.join(FIN, f'ic_{nom}.png')).convert('RGBA')
+    """La imatge, i píxels per unitat i lloc de l'origen."""
+    if nom not in FETES:
+        m = json.load(open(os.path.join(FIN, f'ic_{nom}.meta.json')))
+        return Image.open(os.path.join(FIN, f'ic_{nom}.png')).convert('RGBA'), m
+    tot = Image.new('RGBA', (LLENC * ZOOM, LLENC * ZOOM))
+    for eina, x, y, costat, gir, girat in FETES[nom]:
+        im = retall(eina)
+        if girat:
+            im = im.transpose(Image.FLIP_LEFT_RIGHT)
+        q = costat * ZOOM / max(im.size)
+        im = im.convert('RGBa').resize((round(im.width * q), round(im.height * q)), Image.LANCZOS).rotate(-gir, Image.BICUBIC, expand=True).convert('RGBA')
+        capa = Image.new('RGBA', tot.size)
+        capa.paste(im, (round((LLENC / 2 + x) * ZOOM - im.width / 2), round((LLENC / 2 + y) * ZOOM - im.height / 2)))
+        tot = Image.alpha_composite(tot, capa)
+    return tot, dict(k=ZOOM, ox=LLENC / 2, oy=LLENC / 2)
 
 
 def marc(nom):
     """Quadrat, en unitats de la maqueta, que envolta el dibuix sense comptar la resplendor."""
     if nom in MOTIUS:
         return (-QUADRAT / 2, -QUADRAT / 2, QUADRAT)
-    im, m = dibuix(nom), json.load(open(os.path.join(FIN, f'ic_{nom}.meta.json')))
+    im, m = dibuix(nom)
     x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 110 else 0).getbbox()
     c = max(x1 - x0, y1 - y0) / PLE
     return ((x0 + x1 - c) / 2 / m['k'] - m['ox'], (y0 + y1 - c) / 2 / m['k'] - m['oy'], c / m['k'])
 
 
 def casella(nom):
-    im, m = dibuix(nom), json.load(open(os.path.join(FIN, f'ic_{nom}.meta.json')))
+    im, m = dibuix(nom)
     x, y, c = marc(IGUAL.get(nom, nom))
     k = m['k']
     x, y, c = (x + m['ox']) * k, (y + m['oy']) * k, c * k

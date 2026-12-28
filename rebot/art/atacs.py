@@ -4,7 +4,7 @@
 Són fetes com els herois: maqueta, llum pintada i tinta. Desa web/assets/art/atacs.webp i web/js/taula-atacs.js, que diu on és cada una
 i d'on penja, i posa el que pesa a taula-art.js.
 
-  maquetes/fes.sh at_torna && node tinta/exporta.cjs sortida/fin 14 0.9 at_torna
+  maquetes/fes.sh at_dalla at_martell … && node tinta/exporta.cjs sortida/fin 14 0.9 at_dalla at_martell …
   python3 -I art/atacs.py
 """
 import json, os, re
@@ -16,7 +16,9 @@ ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
 JS = os.path.join(AQUI, '..', 'web', 'js')
 AMPLE = 1024
 # nom: (unitats del joc per cada unitat de la maqueta quan es posa a escala 1, píxels per unitat del joc)
-NOMS = dict(torna=(1.4, 5))
+NOMS = dict(
+    torna=(1.4, 5), escut=(0.92, 4), dalla=(1.25, 5.2), martell=(1.28, 4), puny=(1.25, 4), cometa=(1.15, 4), ganivet=(1.13, 4), tallant=(1.1, 4),
+    baldufa=(1.1, 4), barril=(1.15, 4), pedra=(1.25, 4), glac=(1.1, 4), fantasma=(1.05, 4), abella=(1.15, 4), abella2=(1.15, 4), orbe=(1.2, 4))
 
 
 def retall(nom, u, K):

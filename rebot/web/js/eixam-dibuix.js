@@ -26,6 +26,8 @@ import * as VLD from './eixam-vila-dibuix.js';
 import * as GDD from './eixam-geoda-dibuix.js';
 import * as CPD from './eixam-caps-dibuix.js';
 import * as FOD from './eixam-fosos-dibuix.js';
+import * as EN from './eixam-eines-dibuix.js';
+import * as ATC from './atacs.js';
 import * as UD from './eixam-ulti-dibuix.js';
 import * as TXD from './eixam-trets-dibuix.js';
 import { idDe, colorFos } from './eixam-fosos.js';
@@ -1228,7 +1230,7 @@ function capEsVeu(E) {
   const [x, y] = [B.x, B.y - 28];
   const toca = (o, r) => hyp(o.x - x, o.y - y) < r + 30;
   let n = 0;
-  for (const o of E.talls) if (toca(o, o.r)) n += 2;
+  for (const o of E.eines) if (toca(o, o.r || 20)) n += 2;
   for (const o of E.reac) if (toca(o, o.r)) n += 2;
   for (const o of E.punxes) if (toca(o, o.r)) n += 2;
   for (const o of fx.rings) if (toca(o, o.r1)) n += 0.5;
@@ -1514,7 +1516,7 @@ function vol(E) {
   const { s, time } = E;
   for (const b of s.bombs) {
     const k = b.life < 1.4 && !ACC.calm ? 1 + Math.sin(time * 26) * 0.06 : 1;
-    cosa(E, FOD.peca(E, 'polvora'), b.x, b.y - 5, 15, 0, k, k);
+    ATC.posa(ctx, 'barril', b.x, b.y, 0.72 * k, { to: FOD.to(E, 'polvora', '') });
   }
   const bull = ACC.calm ? 0 : Math.floor(time * 10) * 1.7; // el traç «bull» com en un dibuix animat a mà (amb «menys moviment», no)
   for (const p of s.shots) {
@@ -1541,13 +1543,11 @@ function vol(E) {
       ctx.ellipse(p.tx, p.ty, p.r * (0.3 + 0.4 * k), p.r * (0.13 + 0.17 * k), 0, 0, TAU);
       ctx.fill();
       if (p.k === 'calamarsa') FE.pedraGlac(E, p, k);
-      else if (p.k === 'puny') cosa(E, 'guant', p.tx, p.ty - 14 - 120 * q, 38, Math.PI, -1);
+      else if (p.k === 'puny') ATC.posa(ctx, 'puny', p.tx, p.ty + 3 - 130 * q, 1);
       else {
         const x = p.tx - 48 * q;
         const y = p.ty - 6 - 110 * q;
-        PZ.estela(ctx, x, y, 1.16, 52, 3.6, FOD.to(E, p.by, '#7ab8ff'), 0.85, p.tx * 0.31 + bull, { llum: true, tinta: 0.35 });
-        if (p.by === 'pluja') FE.estelGlac(E, x, y, 8.6, p.tx);
-        else cosa(E, FOD.peca(E, 'cometa'), x, y, 17);
+        ATC.posa(ctx, 'cometa', x, y, p.by === 'pluja' ? 0.6 : 0.95, { gir: 0.13, to: FOD.to(E, 'cometa', '') });
       }
       continue;
     }
@@ -1559,13 +1559,12 @@ function vol(E) {
     const [color, llarg, gruix, llum] = ESTELES[p.k] || ESTELES.fona;
     PZ.estela(ctx, p.x, p.y - 5, an, llarg, gruix, FOD.to(E, p.by, color), 0.8, p.vx * 0.13 + p.vy * 0.07 + bull, { llum, tinta: llum ? 0.35 : 0.5, clar: llum ? '#ffffff' : null });
     if (p.k === 'carta') drawSprite(ctx, 'carta', p.x, p.y - 2, { res: E.res, scale: 1.5, rot: an + (ACC.calm ? 0 : Math.sin(time * 14 + p.x * 0.05) * 0.35), flip: Math.cos(an) < 0 });
-    else if (p.k === 'glac') cosa(E, 'glac', p.x, p.y - 5, 14, an);
-    else if (p.k === 'ganivet') cosa(E, FOD.peca(E, 'ganivet'), p.x, p.y - 5, 12, an + Math.PI / 4);
+    else if (p.k === 'glac') ATC.posa(ctx, 'glac', p.x, p.y - 5, 0.62, { gir: an, to: FOD.to(E, p.by, '') });
+    else if (p.k === 'ganivet') ATC.posa(ctx, 'ganivet', p.x, p.y - 5, 0.8, { gir: an, sy: Math.cos(an) < 0 ? -1 : 1, to: FOD.to(E, p.by, '') });
     else if (p.k === 'os') PZ.punxa(ctx, p.x + Math.cos(an) * 6, p.y - 5 + Math.sin(an) * 6, an + Math.PI, 12, 3.1, '#efe3c4', 1, p.x * 0.1);
-    else if (p.k === 'carnisser') cosa(E, 'ganivet', p.x, p.y - 5, 15, time * 21);
+    else if (p.k === 'carnisser') ATC.posa(ctx, 'tallant', p.x, p.y - 5, 0.72, { gir: time * 17 });
     else if (p.k === 'moneda') cosa(E, 'coin', p.x, p.y - 5, 7.5, 0, Math.max(0.2, Math.abs(Math.cos(time * 16))));
-    else if (p.by === 'fona' && s.fos.de.fona) pedra(ctx, p.x, p.y - 5, 3.3, time * 9, FOD.to(E, 'fona'), '#ffffff');
-    else pedra(ctx, p.x, p.y - 5, 3.1, time * 9);
+    else ATC.posa(ctx, 'pedra', p.x, p.y - 5, 0.72, { gir: time * 9, to: p.by === 'fona' ? FOD.to(E, 'fona', '') : '' });
   }
   for (const m of s.marks) {
     if (m.t <= 0) continue;
@@ -1667,7 +1666,7 @@ function vol(E) {
     lluir(ctx, g.x, g.y - 8, 14, FOD.to(E, g.by, '#4fe6cf'), 0.5 * a);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    cosa(E, FOD.peca(E, 'fantasma'), g.x, g.y - 9 + Math.sin(time * 6 + g.x * 0.05) * 1.6, 19, 0, g.face, 1, a);
+    ATC.posa(ctx, 'fantasma', g.x, g.y - 9 + Math.sin(time * 6 + g.x * 0.05) * 1.6, 0.68, { a, flip: g.face < 0, to: FOD.to(E, g.by, '') });
   }
   for (const t of s.tops) {
     const gran = t.by === 'perpetu' ? 17 : 13.5;
@@ -1675,7 +1674,7 @@ function vol(E) {
     const a = time * 19;
     // El gir: dues pinzellades que es persegueixen als seus peus
     for (const m of [0, Math.PI]) PZ.arc(ctx, t.x, t.y, gran * 0.62, gran * 0.27, a + m, a + m - 2.5, gran * 0.085, PZ.PUNTA, col, 0.9, m + 1, { llum: true, tinta: 0.35, clar: '#fff6e0' });
-    cosa(E, t.by === 'perpetu' ? 'baldufa' : FOD.peca(E, 'baldufa'), t.x, t.y - gran * 0.42, gran, Math.sin(time * 15) * 0.13, Math.cos(time * 23) > 0 ? 1 : -1);
+    ATC.posa(ctx, 'baldufa', t.x, t.y + 1, gran / 19, { gir: ACC.calm ? 0 : Math.sin(time * 15) * 0.17, to: t.by === 'perpetu' ? '' : FOD.to(E, t.by, '') });
   }
   for (const w of s.winds) remoli(E, w);
   TXD.damunt(E);
@@ -1700,7 +1699,7 @@ function abelles(E, a) {
   ctx.globalCompositeOperation = 'source-over';
   a.bees.forEach((b, i) => {
     const bat = !ACC.calm && Math.floor(E.time * 24 + i * 1.7) % 2;
-    cosa(E, FOD.peca(E, 'rusc', bat ? 'abella2' : 'abella'), b.x, b.y - 8 + Math.sin(b.ph * 1.3) * 1.3, m, 0.16 * b.d * Math.sin(b.ph * 0.7), b.d);
+    ATC.posa(ctx, bat ? 'abella2' : 'abella', b.x, b.y - 8 + Math.sin(b.ph * 1.3) * 1.3, m / 20, { gir: 0.16 * b.d * Math.sin(b.ph * 0.7), flip: b.d < 0, to: a.ids[0] === 'rusc' ? FOD.to(E, 'rusc', '') : '' });
   });
 }
 
@@ -1934,7 +1933,7 @@ function orbe(E, x, y, k, tenyit = '') {
   lluir(ctx, x, y, (tenyit ? 11 : 9) * k, tenyit || PAL.spirit, tenyit ? 0.85 : 0.6);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
-  drawSprite(ctx, 'orbe', x, y, tenyit ? { res: E.res, scale: k, tint: tenyit, tintA: 0.5 } : { res: E.res, scale: k });
+  ATC.posa(ctx, 'orbe', x, y, 0.76 * k, { gir: ACC.calm ? 0 : E.time * 2.6 + x * 0.02, to: tenyit });
 }
 
 function constel(E, a) {
@@ -1987,44 +1986,6 @@ function ombraPropia(E, o) {
     drawSprite(ctx, postura(nom, '_a'), o.fx + (o.x - o.fx) * q, o.fy + (o.y - o.fy) * q, { res: E.res, scale: ESC, flip: o.face < 0, alpha: al, tint: '#0f3a3c', tintA: 0.9 });
   }
   drawSprite(ctx, postura(nom, '_a'), x, y, { res: E.res, scale: ESC, flip: o.face < 0, alpha: 0.72, tint: '#0f3a3c', tintA: 0.8 });
-}
-
-// Un tall de llum: una mitja lluna que escombra i s'aprima
-function mitjaLluna(ctx, x, y, r, an, w, k, color, clar) {
-  const cap = an - w + 2 * w * Math.min(1, k * 1.7); // fins on ha arribat el tall
-  const cua = an - w + 2 * w * clamp(k * 1.7 - 0.75, 0, 1);
-  if (cap - cua < 0.03) return;
-  const n = 14;
-  // f0, f1: entre quines parts del gruix va la forma (0, el tall; 1, el llom)
-  const punt = (i, f) => {
-    const q = i / n;
-    const a = cua + (cap - cua) * q;
-    const gruix = Math.sin(Math.min(1, q * 1.08) * Math.PI) ** 0.7 * r * 0.3 * (1 - k * 0.6);
-    return [x + Math.cos(a) * (r - f * gruix), y + Math.sin(a) * (r - f * gruix)];
-  };
-  const forma = (f0, f1) => {
-    ctx.beginPath();
-    for (let i = 0; i <= n; i++) ctx.lineTo(...punt(i, f0));
-    for (let i = n; i >= 0; i--) ctx.lineTo(...punt(i, f1));
-    ctx.closePath();
-  };
-  forma(0, 1);
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 2.4;
-  ctx.strokeStyle = withAlpha(INK, 0.75 * (1 - k));
-  ctx.stroke();
-  ctx.fillStyle = withAlpha(color, 0.95 * (1 - k * k));
-  ctx.fill();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = withAlpha(color, 0.3 * (1 - k));
-  ctx.stroke();
-  ctx.globalCompositeOperation = 'source-over';
-  if (!clar) return;
-  // El fil de la fulla
-  forma(0.06, 0.42);
-  ctx.fillStyle = withAlpha(clar, 0.95 * (1 - k * k));
-  ctx.fill();
 }
 
 // Una ratlla de llum d'un punt a un altre: comença ampla i s'aprima fins que desapareix
@@ -2088,43 +2049,9 @@ function rafega(E, p, an) {
   ctx.globalCompositeOperation = 'source-over';
 }
 
-// Una fulla que vola cap a `an`: mitja lluna prima, amb el tall clar al davant i tres línies d'aire al darrere
-function fulla(ctx, x, y, an, r, w, cua, color, a) {
-  const [tx, ty] = [r * (Math.cos(1.2) - 1), r * Math.sin(1.2)];
-  const lluna = (g) => {
-    ctx.beginPath();
-    ctx.arc(-r, 0, r, -1.2, 1.2);
-    ctx.quadraticCurveTo(-2 * g - tx, 0, tx, -ty);
-    ctx.closePath();
-  };
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(an);
-  ctx.fillStyle = withAlpha(color, 0.5 * a);
-  for (const [q, l] of [[-0.6, 0.55], [0.04, 1], [0.58, 0.7]]) {
-    const x0 = -w - r * q * q * 0.6;
-    ctx.beginPath();
-    ctx.moveTo(x0, r * q - 0.8);
-    ctx.lineTo(x0 - cua * l, r * q);
-    ctx.lineTo(x0, r * q + 0.8);
-    ctx.fill();
-  }
-  ctx.lineJoin = 'round';
-  lluna(w);
-  ctx.lineWidth = 1.8;
-  ctx.strokeStyle = withAlpha(INK, 0.9 * a);
-  ctx.stroke();
-  ctx.fillStyle = withAlpha(color, a);
-  ctx.fill();
-  lluna(w * 0.42);
-  ctx.fillStyle = withAlpha('#fff0f1', a);
-  ctx.fill();
-  ctx.restore();
-}
-
 function tallades(E) {
   const { ctx } = E.v;
-  for (const t of E.talls) mitjaLluna(ctx, t.x, t.y - 6, t.r, t.an, t.w, t.life / t.max, FOD.to(E, 'tall', '#ff5468'), '#ffe3e6');
+  EN.sobre(E);
   // L'estrebada del Pescallunes: un fil de cada enemic cap al munt, que es tiba i es desfà
   for (const o of E.estrebades) {
     const k = o.life / o.max;
@@ -2136,13 +2063,13 @@ function tallades(E) {
   }
   for (const f of E.fils) {
     const k = f.life / f.max;
-    // Dues mitges llunes que surten de l'heroi i volen, una cap a cada banda, fins a la vora de la pantalla. Mai una ratlla sencera: semblaria un raig
+    // Dues dalles que surten de l'heroi i volen girant, una cap a cada banda, fins a la vora de la pantalla
     const L = 14 + hyp(E.w, E.h) * 1.05 * k ** 0.9;
     for (const an of [f.an, f.an + Math.PI]) {
       const [c, g] = [Math.cos(an), Math.sin(an)];
       const [x, y] = [f.x + c * L, f.y - 5 + g * L];
       if (Math.abs(x - E.cam.x) > E.w + 60 || Math.abs(y - E.cam.y) > E.h + 60) continue;
-      fulla(ctx, x, y, an, 11 + f.w * 0.8, f.w * 0.42, Math.min(L * 0.8, 44), '#f0405a', 1 - k ** 4);
+      EN.dallaVola(ctx, x, y, an, f.life, 0.5 + f.w * 0.012, 1 - k ** 5);
     }
   }
   for (const o of E.ratlles) ratlla(ctx, o.x0, o.y0 - 8, o.x1, o.y1 - 8, o.w || 5.2, o.life / o.max, o.color || '#35d6bd', o.fons || '#0c2a2e');
@@ -2959,6 +2886,7 @@ export function pintaMostra(E) {
   FX.drawFloor(ctx, fx);
   FE.sota(E);
   FOD.sota(E);
+  EN.sota(E);
   UD.sota(E);
   escena(E);
   FX.drawTop(ctx, fx, E.res);
@@ -2982,6 +2910,7 @@ export function pinta(E) {
   FX.drawFloor(ctx, fx);
   FE.sota(E);
   FOD.sota(E);
+  EN.sota(E);
   escena(E);
   brases(E);
   // Amb un panell obert, els rètols del camp no hi pinten res

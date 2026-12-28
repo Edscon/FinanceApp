@@ -19,6 +19,7 @@ import * as OR from './eixam-or.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
 import * as PZ from './pinzell.js';
+import * as ATC from './atacs.js';
 
 const TAU = Math.PI * 2;
 const RND = Math.random;
@@ -34,7 +35,7 @@ const clarDe = (id) => (ULTIS[id].mena ? MENES[ULTIS[id].mena].clar : '#fff2c2')
 
 // Els dibuixos que fa servir cada una; el medalló i l'anell del botó, sempre
 const DIBUIXOS = {
-  mitjanit: ['u_toc'], correfoc: ['diable', 'diable_b'], gelada: ['u_gel1', 'u_gel2'], estels: ['u_estel'], corbs: ['corb', 'corb_b', 'corb_c'],
+  mitjanit: ['u_toc'], correfoc: ['diable', 'diable_b'], gelada: ['u_gel1', 'u_gel2'], estels: [], corbs: ['corb', 'corb_b', 'corb_c'],
   esbarzer: ['u_esbarzer1', 'u_esbarzer2', 'u_esbarzer3'], arrel: [], mans: ['u_ma'], passes: ['u_petjada'],
 };
 export const noms = (s) => ['u_medalla', 'u_anell', ...s.ulti.te.flatMap((u) => DIBUIXOS[u.id])];
@@ -289,8 +290,9 @@ const TERRA = {
     const R = abast(E.s, a.q);
     const q = f * (1 - (a.n ? clamp(a.r / (R + 60), 0, 1) : 0));
     if (q > 0.01) {
-      ctx.globalAlpha = 0.62 * q;
-      ctx.drawImage(halo('#cdf0ff', 0.9, 0.72), O.x - O.r * 1.06, O.y - O.r, O.r * 2.12, O.r * 2);
+      // Terra gelada, però fosca: a sobre s'hi han de continuar veient els enemics
+      ctx.globalAlpha = 0.5 * q;
+      ctx.drawImage(halo('#4f8fb8', 0.9, 0.72), O.x - O.r * 1.06, O.y - O.r, O.r * 2.12, O.r * 2);
       ctx.globalAlpha = 1;
       // Les vetes del glaç, que fan ziga-zaga i es bifurquen, i a la vora les punxes que han quedat mirant enfora
       const n = QUAL.menys ? 14 : 26;
@@ -375,7 +377,7 @@ const TERRA = {
     const R = abast(E.s, a.q);
     const O = a.ona;
     const r = Math.min(R, O.r);
-    ctx.globalAlpha = 0.5 * f;
+    ctx.globalAlpha = 0.34 * f;
     ctx.drawImage(halo(DAURAT, 0.62, 0.55), O.x - r, O.y - r * 0.94, r * 2, r * 1.88);
     ctx.globalAlpha = 1;
     if (O.r < R) onada(ctx, O.x, O.y, O.r, (O.r / R) * 0.7, DAURAT, '#fff6d6', 8, 5);
@@ -528,7 +530,7 @@ const DALT = {
       lluir(ctx, px, py, 25, '#4fe6cf', 0.75 * f);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
-      drawSprite(ctx, 'u_estel', px, py, { res: E.res, scale: 1.05, rot: 0.258, alpha: f });
+      ATC.posa(ctx, 'cometa', px, py, 0.72, { a: f, flip: true, gir: -0.28, to: '#4fe6cf' });
     }
   },
 };

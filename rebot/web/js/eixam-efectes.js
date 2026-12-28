@@ -88,29 +88,6 @@ export function estrella(ctx, x, y, r, n, llavor, color, a, { dins = 0.46, tinta
   ctx.fill();
 }
 
-// Un estel de glaç, el de la Pluja d'estels
-export function estelGlac(E, x, y, r, llavor) {
-  const { ctx } = E.v;
-  brilla(ctx, x, y, r * 2, '#8fdcff', 0.6);
-  for (const [k, color, tinta] of [[1, '#8fd8ff', 0.95], [0.58, '#ffffff', 0]]) {
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const [px, py] = polar(x, y, r * k * (i % 2 ? 0.46 : 1), llavor + (i * Math.PI) / 5);
-      if (i) ctx.lineTo(px, py);
-      else ctx.moveTo(px, py);
-    }
-    ctx.closePath();
-    if (tinta) {
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = withAlpha(INK, tinta);
-      ctx.stroke();
-    }
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-}
-
 // Una bafarada de fum o de vapor: uns quants cercles amb la vora de tinta i la llum a dalt
 export function bafarada(ctx, x, y, r, a, clar = '#e9edf2', fosc = '#8d97a6') {
   if (a <= 0.02 || r < 0.6) return;

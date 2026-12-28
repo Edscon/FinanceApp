@@ -95,7 +95,7 @@ FAR = dict(far_lent=.8, far_lent_viva=.8, far_con=1.05, far_ma=.62)
 # Els minicaps de L'Eixam (fig_gegant.py, fig_cucafera.py, fig_drac.py). El cap i el coll de la Cucafera van a part, perquè mossega lluny
 MINICAPS = {f'{b}{v}': e for b, e in dict(gegant=1, cucafera=1.2, drac=.98, talp=1).items() for v in ('', '_a', '_ferit', '_ferit_a')} | dict(cucafera_cap=1.2, cucafera_mos=1.2, cucafera_coll=1.2, talp_clavat=1, talp_ferit_clavat=1)
 # El que surt al camp quan es llança una ulti (fig_ulti.py), i l'anell del botó
-ULTI = dict(diable=.84, diable_b=.84, corb=.8, corb_b=.8, corb_c=.8, u_toc=1.15, u_estel=.9, u_esbarzer1=.95, u_esbarzer2=.95, u_esbarzer3=.95,
+ULTI = dict(diable=.84, diable_b=.84, corb=.8, corb_b=.8, corb_c=.8, u_toc=1.15, u_esbarzer1=.95, u_esbarzer2=.95, u_esbarzer3=.95,
             u_ma=1.15, u_gel1=1.1, u_gel2=1.1, u_petjada=1.15, u_medalla=.85, u_anell=.93)
 # El que surt amb els caps finals (fig_caps.py): el batall i la cadena de la Campana, el clot que obre, la corda del campanar i els pètals de la Flor
 DELSCAPS = dict(batall=1, baula=1, clot=1, corda_cap=1, corda_cap_fi=1, petal_a=1, petal_b=1)

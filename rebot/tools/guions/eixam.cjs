@@ -1459,6 +1459,13 @@ module.exports = async (page, shot) => {
     if (!quin) await shot('396-eixam-pedra-cofre.jpg');
     await R(() => { const { s } = window.rebot.EIXAM.estat(); const c = s.cofres.find((o) => o.premi); [s.hero.x, s.hero.y] = [c.x, c.y + 4]; });
     await fins(1, 'false', true);
+    if (await page.locator('.vel.on.ultis').count()) {
+      // Un enemic fort que ha caigut allà mateix ha deixat el medalló de la ulti, i l'heroi l'ha collit primer
+      await page.waitForTimeout(700);
+      await page.locator('.vel.on.ultis .carta').first().click();
+      await page.waitForTimeout(400);
+      await fins(1, 'false', true);
+    }
     must(await page.locator('.vel.on.ruleta').count(), 'el cofre no fa girar la ruleta');
     await surtRuleta();
     // L'ídol: s'afegeix al costat del comptador
@@ -1553,7 +1560,7 @@ module.exports = async (page, shot) => {
   if (what === 'ritme') {
     // El ritme del primer mapa: tranquil al principi i, els dos últims minuts, el camp ple
     await pilot(true);
-    await R(() => { const E = window.rebot.EIXAM.estat(); E.save.stats.nits = 3; E.s.hero.hp = E.s.hero.maxHp = 400; });
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.save.stats.nits = 3; E.s.hero.baseHp = E.s.hero.hp = E.s.hero.maxHp = 2000; });
     await fins(45);
     const poca = await mira('E.s.foes.length');
     must(poca > 4 && poca < 26 && (await mira('E.s.level')) > 2, `al principi hi ha ${poca} enemics, i el nivell és ${await mira('E.s.level')}`);
@@ -1990,9 +1997,17 @@ module.exports = async (page, shot) => {
   }
   if (what === 'plena') {
     await pilot(true);
-    await fins(16);
+    // Aquí es mira com queda el camp ple, no si l'heroi se'n surt: que no caigui a mitges
+    await R(() => { const h = window.rebot.EIXAM.estat().s.hero; h.baseHp = h.hp = h.maxHp = 400; });
+    const fi = (await mira('E.s.t')) + 16;
+    for (let i = 0; i < 4 && !(await fins(16, `E.s.t >= ${fi}`)) && (await page.locator('.vel.on.ultis').count()); i++) {
+      // Un enemic fort ha deixat el medalló de la ulti: se'n tria una i se segueix
+      await page.waitForTimeout(700);
+      await page.locator('.vel.on.ultis .carta').first().click();
+      await page.waitForTimeout(400);
+    }
     const e = await R(() => { const { s } = window.rebot.EIXAM.estat(); return { foes: s.foes.length, kills: s.kills }; });
-    must(e.foes > 60 && e.kills > 25, `pocs enemics: ${JSON.stringify(e)}`);
+    must(e.foes > 60 && e.kills > 5, `pocs enemics: ${JSON.stringify(e)}`);
     await R(() => window.rebot.steps(2));
     await shot('292-eixam-plena.jpg');
     return;

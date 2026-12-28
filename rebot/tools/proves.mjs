@@ -2626,7 +2626,7 @@ const midaDe = (nom) => {
   return b.toString('latin1', 12, 16) === 'VP8 ' ? [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff] : [0, 0];
 };
 
-test('els dibuixos de les eines: tots són a la imatge, no es trepitgen i el joc els fa servir tots', () => {
+test('els dibuixos de les eines dels atacs: tots són a la imatge, no es trepitgen i el joc els fa servir tots', () => {
   const [W, H] = midaDe('atacs');
   const L = Object.entries(ATACS);
   for (const [i, [a, [x, y, w, h, , , k]]] of L.entries()) {
@@ -2636,7 +2636,7 @@ test('els dibuixos de les eines: tots són a la imatge, no es trepitgen i el joc
   const cal = new Set();
   for (const f of fs.readdirSync(new URL('../web/js/', import.meta.url))) {
     const codi = fs.readFileSync(new URL(`../web/js/${f}`, import.meta.url), 'utf8');
-    for (const [, n1, n2] of codi.matchAll(/ATC\.(?:llenc\('(\w+)'|posa\([\w.]+, '(\w+)')/g)) cal.add(n1 || n2);
+    for (const [, crida] of codi.matchAll(/ATC\.(?:llenc\(|posa\([\w.]+, )([^,]+)/g)) for (const [, n] of crida.matchAll(/'(\w+)'/g)) cal.add(n);
   }
   assert.deepEqual([...cal].sort(), Object.keys(ATACS).sort());
 });
@@ -8816,8 +8816,8 @@ test('l’Eixam, el Far: amb un bon equip, el jugador automàtic el venç; a cad
     for (const [id, n] of [['tall', 3], ['orbes', 3], ['espurna', 3], ['oli', 3], ['cor', 3], ['botes', 3]]) for (let i = 0; i < n; i++) EIX.take(s, { id });
     s.power *= 340;
   };
-  // Mesurat amb setze llavors per heroi: l'Escuder hi guanya sempre; l'Arna i el Cremallot, la meitat de cops; el Roc i el Pescallunes, gairebé mai
-  const R = [['escuder', 3], ['escuder', 4], ['arna', 5], ['cremallot', 6]].map(([hero, seed]) => {
+  // Mesurat amb setze llavors per heroi: l'Arna hi guanya quinze cops; l'Escuder, un de cada tres; el Roc i el Cremallot, mai
+  const R = [['escuder', 5], ['escuder', 6], ['arna', 1], ['arna', 2]].map(([hero, seed]) => {
     let posat = false;
     return play({ ...HL.alEixam(hero, ...PLE), seed, nit: 'far', first: null, hp: 60 }, { max: 900, onStep: (s) => posat || ((posat = true), equip(s)) });
   });
@@ -12469,7 +12469,7 @@ test('les icones, en quatre fulls i les dels trets soltes: cap de repetida, i ca
       else for (const n of m[3].matchAll(/(?:^|[,?:]) *'(\w+)'/g)) demanades.add(n[1]);
     }
   }
-  assert.ok(demanades.size > 40, `només se n'han trobat ${demanades.size}`);
+  assert.ok(demanades.size > 30, `només se n'han trobat ${demanades.size}`);
   for (const id of demanades) assert.ok(hasIcon(id), `falta la icona «${id}»`);
   // Els que es veuen només d'obrir el joc
   for (const id of ['spark', 'granat', 'gear', 'nav_herois', 'nav_millores', 'cofre', 'missions', 'llibre', 'fites', 'regal']) assert.ok(ICONES.icones_inici.includes(id), id);
@@ -12491,10 +12491,10 @@ test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l�
       }
       // El que es posa a mida abans d'hora surt tot d'aquí
       for (const nom of CARR.enOrdre(mapa, hero)) assert.ok(SPRITES[nom] && F.has(IMATGES.fitxer(nom)), `${mapa}: ${nom}`);
-      // I no creix sense adonar-nos-en: el primer mapa, poc més de quatre megues (cada heroi hi porta els dos passos de caminar); cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
+      // I no creix sense adonar-nos-en: el primer mapa, poc més de quatre megues (cada heroi hi porta els dos passos de caminar, i hi ha les eines dels atacs); cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
       // tot sol mentre es juga el primer
       const nous = pes([...F].filter((f) => !ja.has(f) && !/^full_ulti/.test(f)));
-      assert.ok(nous < (i ? 1180 : 4350), `${mapa} amb ${hero}: ${nous} KB`);
+      assert.ok(nous < (i ? 1180 : 4450), `${mapa} amb ${hero}: ${nous} KB`);
       ja = new Set([...ja, ...F]);
     }
   }

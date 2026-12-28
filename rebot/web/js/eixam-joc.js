@@ -24,6 +24,7 @@ import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, una, xifra, preu } fro
 import * as PU from './eixam-pujades.js';
 import { idDe, nomDe, descDe, esFos } from './eixam-fosos.js';
 import * as FOD from './eixam-fosos-dibuix.js';
+import * as EN from './eixam-eines-dibuix.js';
 import { ULTIS } from './eixam-ulti.js';
 import * as UD from './eixam-ulti-dibuix.js';
 import * as TXD from './eixam-trets-dibuix.js';
@@ -57,7 +58,7 @@ const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: tr
 
 // El que s'està veient al camp i s'acaba sol. En passar a un altre mapa, comença de zero.
 const net = () => ({
-  fx: Object.assign(FX.createFx(), { lletra: LLETRA }), brases: [], talls: [], batudes: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [],
+  fx: Object.assign(FX.createFx(), { lletra: LLETRA }), brases: [], batudes: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [],
   tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
   forts: [], ferits: new Set(), enemic: null, assenyalat: 0, capHp: 1,
   lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
@@ -65,6 +66,7 @@ const net = () => ({
   ...GDD.nou(), // els cristalls de la Geoda que es trenquen
   caps: CPD.nou(), // les entrades i els canvis dels caps finals
   ...IND.nou(), // els llocs del camp i el que fan les coses que cauen
+  ...EN.nou(), // les eines que cauen: la guadanya, el martell…
   ...FOD.nou(), // el que fan els artefactes fosos
   ...UD.nou(), // la ulti: la franja, el que deixa i el botó
 });
@@ -507,6 +509,7 @@ function passa(ev) {
     const P = E.save.pistes || (E.save.pistes = {});
     P.ulti = 1;
   }
+  EN.senyal(E, ev);
   if (FOD.senyal(E, ev, EINES) || UD.senyal(E, ev, EINES) || TXD.senyal(E, ev, EINES)) return;
   switch (ev.t) {
     case 'cop': {
@@ -602,10 +605,6 @@ function passa(ev) {
         if (runa) FX.chips(fx, ev.x, ev.y - 3, 4, runa, ev.r * 3.6);
         if (ev.k !== 'batec') FX.dust(fx, ev.x, ev.y, 4, '#8f8b96', ev.r * 1.6);
       }
-      if (ev.k === 'tro') for (let i = 0; i < 5; i++) {
-        const a = RND() * 6.28;
-        FX.bolt(fx, ev.x + Math.cos(a) * 8, ev.y + Math.sin(a) * 8, ev.x + Math.cos(a) * ev.r * 0.95, ev.y + Math.sin(a) * ev.r * 0.95, '#b18cff', 0.22);
-      }
       // El que té de propi cada un: punxes, un cor que s'infla, o el terra que s'esquerda
       if (ev.by === 'cuirassa') E.punxes.push({ x: ev.x, y: ev.y, r: ev.r, s: RND() * 50, life: 0, max: 0.36 });
       else if (ev.k === 'batec') E.batecs.push({ x: ev.x, y: ev.y, life: 0, max: 0.42 });
@@ -652,21 +651,23 @@ function passa(ev) {
       A.play('glacada');
       break;
     case 'llampec':
-      FX.bolt(fx, ev.x0, ev.y0 - 7, ev.x1, ev.y1 - 7, FOD.to(E, ev.by, MENES[ev.m || 'llamp'].color), 0.17);
       A.play('zap', undefined, 0.12);
       break;
     case 'tall':
-      E.talls.push({ ...ev, life: 0, max: 0.2 });
       A.play('gir', undefined, 0.14);
       break;
     case 'fil':
-      E.fils.push({ ...ev, life: 0, max: 0.36 });
+      E.fils.push({ ...ev, life: 0, max: 0.6 });
       // Gotes de tinta que salten al llarg del tall
       if (fx.parts.length < 200) for (const d of [-70, -25, 25, 70]) FX.splat(fx, ev.x + Math.cos(ev.an) * d, ev.y - 5 + Math.sin(ev.an) * d, 2, 55, ev.an + Math.PI / 2, 0.9, '#ff8a96');
       A.play('fil', undefined, 0.2);
       break;
     case 'ombra':
-      E.ratlles.push({ ...ev, life: 0, max: 0.24 });
+      {
+        // Només l'última embranzida: una ratlla de punta a punta semblaria un raig
+        const q = Math.min(1, 42 / (Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) || 1));
+        E.ratlles.push({ x0: ev.x1, y0: ev.y1, x1: ev.x1 + (ev.x0 - ev.x1) * q, y1: ev.y1 + (ev.y0 - ev.y1) * q, life: 0, max: 0.24 });
+      }
       A.play('dash', undefined, 0.16);
       break;
     case 'fona':
@@ -1598,6 +1599,7 @@ function anima(dt) {
   CPD.avanca(E, dt, EINES);
   GDD.envelleix(E, dt);
   FOD.avanca(E, dt);
+  EN.avanca(E, dt);
   UD.avanca(E, dt);
   if (s.far) FD.avanca(E, dt);
   E.xp += (s.xp / s.need - E.xp) * Math.min(1, 12 * dt);
@@ -1618,7 +1620,7 @@ function anima(dt) {
     A.buzz(24);
   }
   E.tretT = Math.max(0, E.tretT - dt * 2.4);
-  for (const L of [E.talls, E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels, E.estrebades, E.esferes, E.gebres]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
+  for (const L of [E.fils, E.ratlles, E.punxes, E.batecs, E.esquerdes, E.creus, E.arrels, E.estrebades, E.esferes, E.gebres]) for (let i = L.length - 1; i >= 0; i--) if ((L[i].life += dt) >= L[i].max) L.splice(i, 1);
   for (let i = E.brases.length - 1; i >= 0; i--) if ((E.brases[i].t += dt) >= E.brases[i].T) E.brases.splice(i, 1);
   if (!E.pas) E.fosa = Math.max(0, E.fosa - dt / 0.5);
   E.lluna += ((X.passant(s, 'lluna') ? 1 : 0) - E.lluna) * Math.min(1, dt * 1.8);

@@ -6,6 +6,7 @@ import { noise1 } from './ink.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
+import * as ATC from './atacs.js';
 import * as PZ from './pinzell.js';
 import { cosa, escala, flama, lluir, HEROI } from './eixam-dibuix.js';
 
@@ -499,7 +500,7 @@ export function damunt(E) {
     ctx.globalCompositeOperation = 'source-over';
     T.L.forEach((b, i) => {
       const bat = !ACC.calm && Math.floor(time * 24 + i * 1.7) % 2;
-      cosa(E, bat ? 'abella2' : 'abella', b.x, b.y - 10 + Math.sin(b.ph * 1.7) * 1.5, b.to ? 12 : 10.5, b.d * (b.to ? 0.35 : 0.14 * Math.sin(b.ph)), b.d);
+      ATC.posa(ctx, bat ? 'abella2' : 'abella', b.x, b.y - 10 + Math.sin(b.ph * 1.7) * 1.5, b.to ? 0.6 : 0.52, { gir: b.d * (b.to ? 0.35 : 0.14 * Math.sin(b.ph)), flip: b.d < 0 });
     });
   } else if (h.type === 'homuncle') {
     // L'element que porta ara, i el que ve: una bombolla que li puja del cap i s'omple
