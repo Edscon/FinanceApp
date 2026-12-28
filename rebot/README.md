@@ -307,6 +307,8 @@ Els bots trien el millor d'uns quants llançaments provats sobre una còpia de l
 1. Edita `seguiment/fases.json` (estat, què s'ha fet, captures a `seguiment/shots/`).
 2. `node tools/seguiment.cjs` regenera `seguiment/index.html`.
 
+En començar un pla nou: `plegades` diu quantes fases són de plans ja acabats (van plegades a sota), `bloc` posa títol a un grup de fases i `decisions` és el que falta decidir, amb una proposta.
+
 ## Crèdits
 
 Vegeu `CREDITS.md`.

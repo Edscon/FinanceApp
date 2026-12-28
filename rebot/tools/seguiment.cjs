@@ -10,6 +10,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // fases.json té tres parts: `pla` (les fases de millora, numerades des de l'1),
 // `idees` (l'última fase, sempre oberta) i `base` (les fases ja tancades de la versió de partida).
 // Si hi ha `pausa`, és el que diu la capçalera mentre el treball està aturat.
+// `plegades`: quantes fases, des de la primera, són de plans ja acabats. Van plegades a sota, i a dalt queda el pla d'ara.
+// `bloc`, en una fase, és el títol del grup que comença. `decisions`: el que falta decidir, amb una proposta.
 const ESTAT = { fet: 'Fet', en_curs: 'En curs', pendent: 'Pendent', viu: 'Sempre oberta' };
 const fetes = d.pla.filter((f) => f.estat === 'fet').length;
 const total = d.pla.length;
@@ -18,7 +20,7 @@ const seguent = d.pla.findIndex((f) => f.estat === 'pendent');
 const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
 // Un punt d'una llista és un text, o { text, fonts: [[nom, adreça], …] } si diu d'on surt
-const punt = (x) => (x.fonts ? `${esc(x.text)} <span class="fonts">${x.fonts.map(([nom, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(nom)}</a>`).join(' · ')}</span>` : esc(x));
+const punt = (x) => (typeof x === 'string' ? esc(x) : !x.fonts ? esc(x.text) : `${esc(x.text)} <span class="fonts">${x.fonts.map(([nom, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(nom)}</a>`).join(' · ')}</span>`);
 const llista = (items, cls, titol) => (items && items.length ? `${titol ? `
       <p class="etq">${titol}</p>` : ''}
       <ul class="${cls}">${items.map((x) => `
@@ -69,10 +71,24 @@ const idees = (f, n) => `
       <div class="cap">
         <span class="num">${n}</span>
         <h3>${esc(f.nom)}</h3>
-        <span class="estat">${d.pausa ? 'En pausa' : ESTAT.viu}</span>
+        <span class="estat">${ESTAT.viu}</span>
       </div>
-      <p class="resum">${esc(f.resum)}</p>${f.grups.map((g) => llista(g.items, 'idees', esc(g.titol))).join('')}
+      <p class="resum">${esc(f.resum)}</p>${f.grups.map((g) => `
+      <details class="detall">
+        <summary>${esc(g.titol)} (${g.items.length})</summary>${llista(g.items, 'idees')}
+      </details>`).join('')}
     </li>`;
+
+const velles = d.plegades || 0;
+const numerada = (f, i) => `${f.bloc ? `
+    <li class="grup"><h3>${esc(f.bloc)}</h3></li>` : ''}${fase(f, i + 1, `fase-${i + 1}`)}`;
+const decisions = d.decisions && d.decisions.length ? `
+  <section class="bloc" aria-labelledby="decidir">
+    <h2 id="decidir">Per decidir</h2>
+    <ol class="decisions">${d.decisions.map((x) => `
+      <li><b>${esc(x.nom)}</b> ${punt(x)}</li>`).join('')}
+    </ol>
+  </section>` : '';
 
 const html = `<!DOCTYPE html>
 <html lang="ca">
@@ -137,6 +153,12 @@ const html = `<!DOCTYPE html>
   .fonts { display: block; font-size: 14px; color: var(--apagat); }
   .fonts a { color: var(--esperit); text-underline-offset: 3px; }
   .fonts a:focus-visible { outline: 2px solid var(--esperit); outline-offset: 2px; }
+  .grup { margin-top: 14px; }
+  .grup:first-child { margin-top: 0; }
+  .grup h3 { font-family: var(--titol); font-weight: 400; font-size: 24px; line-height: 1.15; }
+  ol.decisions { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; max-width: 66ch; }
+  ol.decisions li::marker { color: var(--brasa); font-weight: 600; }
+  ol.decisions b { display: block; font-weight: 600; }
   .fase.viu { border-color: var(--or); }
   .viu .num { background: var(--or); color: var(--fons); }
   .viu .estat { border-color: var(--or); color: var(--or); }
@@ -187,14 +209,22 @@ const html = `<!DOCTYPE html>
     <div class="barra"><i style="width:${(fetes / total) * 100}%"></i>${actual >= 0 ? `<b style="width:${(1 / total) * 100}%"></b>` : ''}</div>
   </section>${d.joc_url ? `
   <a class="jugar" href="${esc(d.joc_url)}">Juga a l'última versió</a>` : ''}
+${decisions}
   <section class="bloc" aria-labelledby="pla">
     <h2 id="pla">Pla de millora</h2>
     <p class="nota">${esc(d.nota_pla)}</p>
-    <ol class="fases">${d.pla.map((f, i) => fase(f, i + 1, `fase-${i + 1}`)).join('')}${idees(d.idees, d.pla.length + 1)}
+    <ol class="fases">${d.pla.map(numerada).slice(velles).join('')}${idees(d.idees, d.pla.length + 1)}
     </ol>
-  </section>
+  </section>${velles ? `
   <details class="base">
-    <summary><b>${esc(d.base.nom)}: el que ja està fet</b><span>${d.base.fases.length} fases fetes</span></summary>
+    <summary><b>El que ja està fet</b><span>Fases 1 a ${velles}</span></summary>
+    <div class="dins">
+      <ol class="fases">${d.pla.map(numerada).slice(0, velles).reverse().join('')}
+      </ol>
+    </div>
+  </details>` : ''}
+  <details class="base">
+    <summary><b>${esc(d.base.nom)}: la de partida</b><span>${d.base.fases.length} fases fetes</span></summary>
     <div class="dins">
       <p class="nota">${esc(d.base.resum)}</p>
       <ol class="fases">${d.base.fases.map((f, i) => fase(f, i)).join('')}

@@ -4,7 +4,7 @@
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
  "versio": "0.071.1",
- "nota_pla": "Parteix de la versió 0.001. Cada fase tancada dona una versió nova. El pla és viu: les fases es poden canviar a mesura que el joc avança. L'última fase sempre és pensar com millorar el joc, i d'allà en surt el pla següent. Pausa: els herois ja estan acabats i el treball està aturat fins que tu diguis de continuar.",
+ "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis. No es comença res fins que diguis l’ok.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -3135,11 +3135,374 @@
      "peu": "El cadenat, a la cantonada, i els retrats tancats, una mica més clars."
     }
    ]
+  },
+  {
+   "bloc": "La partida",
+   "nom": "Que es vegi tot",
+   "versio": "0.072",
+   "estat": "pendent",
+   "resum": "Veure sempre on ets, qui et ve a sobre i què fan els teus atacs.",
+   "inclou": [
+    "La càmera, més lluny: es veu al voltant d’un 30 % més de camp, i l’heroi i els enemics surten més petits.",
+    "Fora els artefactes que giren al voltant de l’heroi. Ja es veuen a baix, amb la seva icona.",
+    "El terra dels sis mapes, molt més simple i fosc: gairebé llis, amb un color propi a cada mapa i pocs objectes.",
+    "Enemics i heroi amb més contrast contra el terra.",
+    "Mesurat amb el camp ple: l’heroi s’ha de trobar d’un cop d’ull."
+   ]
+  },
+  {
+   "nom": "Més pausat i més difícil",
+   "versio": "0.073",
+   "estat": "pendent",
+   "resum": "Que el joc no es passi a la primera, i que el moment en què no es veu res arribi més tard.",
+   "inclou": [
+    "Els enemics, un punt més lents, però cada cop fa més mal.",
+    "Es puja de nivell més a poc a poc.",
+    "La multitud arriba cap al final del mapa i no a la meitat.",
+    "Amb el primer heroi i sense millores, el primer mapa ha de costar uns quants intents.",
+    "En morir, 15 segons per decidir si tornes a la vida, un sol cop per partida. L’anunci queda preparat i apagat."
+   ]
+  },
+  {
+   "nom": "Atacs que es reconeixen",
+   "versio": "0.074",
+   "estat": "pendent",
+   "resum": "Cada atac ha de semblar el que és, i no una ratlla de llum.",
+   "inclou": [
+    "El Tall passa a ser una guadanya: gran, ben dibuixada, que cau de dalt a baix.",
+    "El mateix per a la resta d’artefactes que ataquen, un per un: martell, ganivet, fona, cometa, baldufa, òliba i companyia.",
+    "També les ultis i les fusions, que hereten la forma dels artefactes de què surten.",
+    "Cap raig i cap llampegueig a tota la pantalla, com fins ara."
+   ]
+  },
+  {
+   "nom": "Un combat final just",
+   "versio": "0.075",
+   "estat": "pendent",
+   "resum": "L’Apagallums ha de ser difícil, però sempre s’ha de poder esquivar.",
+   "inclou": [
+    "El foc que surt dels fanals: sempre hi ha un forat entre dos per on passar, i es veu venir.",
+    "Repàs de tots els seus atacs, sols i quan en coincideixen dos.",
+    "Un jugador automàtic busca, a cada atac, si hi ha sortida. Si no n’hi ha, l’atac es canvia.",
+    "Amb l’heroi i el cap una mica més petits, hi ha més espai per moure’s."
+   ]
+  },
+  {
+   "bloc": "Mapes i monedes",
+   "nom": "Monedes noves i final de partida",
+   "versio": "0.076",
+   "estat": "pendent",
+   "resum": "Poques monedes, cada una per a una cosa, i saber sempre què has guanyat.",
+   "inclou": [
+    "Granats (vermells): per millorar. En surten molt pocs a cada partida.",
+    "Safirs (blaus), nous: la moneda cara. Només en donen algunes missions, la botiga del dia i la masmorra dels safirs.",
+    "Torxes: la moneda per entrar als mapes. En tens 7 com a màxim i es van refent soles.",
+    "Claus: per obrir els cofres i les gerres bons.",
+    "Les espurnes desapareixen. Les que tinguis es canvien per granats.",
+    "Pantalla de final de partida amb el que has guanyat i un botó per multiplicar-ho per 1,5.",
+    "En tornar a l’inici, «Objectes aconseguits»: tot el que t’emportes, sobre un fons fosc."
+   ]
+  },
+  {
+   "nom": "Tria de mapa",
+   "versio": "0.077",
+   "estat": "pendent",
+   "resum": "«Juga» obre els mapes, i jugues al que vulguis.",
+   "inclou": [
+    "Cinc mapes per separat: el Cementiri, el Pantà, la Farga, la Vila Buida i la Geoda. El far, amb el cap final, queda a part.",
+    "Una partida és un mapa sencer, d’uns 10 minuts, i es guanya vencent-ne el cap.",
+    "Quatre dificultats a cada mapa: Normal, Difícil, Infern i Abisme. Cada una s’obre passant l’anterior.",
+    "Més dificultat no vol dir més enemics: peguen més fort, i els forts surten abans.",
+    "Entrar-hi gasta una torxa.",
+    "Informació de cada mapa: temps, com es guanya, enemics que hi surten i objectes que hi pots trobar.",
+    "Un cofre a cada mapa, que ensenya el premi de cada dificultat.",
+    "Monstres tranquils, que només ataquen si els pegues i deixen un bon premi."
+   ]
+  },
+  {
+   "nom": "Dificultat sense fi",
+   "versio": "0.078",
+   "estat": "pendent",
+   "resum": "Passat l’Abisme, el mapa continua pujant, nivell a nivell, fins al 440.",
+   "inclou": [
+    "A cada mapa, en lloc de quedar-se a l’Abisme: Abisme 1, 2, 3… fins al 440.",
+    "La dificultat creix de pressa, i els premis també.",
+    "Cada cinc nivells, un premi gros.",
+    "Una llista amb el premi de cada nivell, per veure què ve després."
+   ]
+  },
+  {
+   "bloc": "Herois",
+   "nom": "Herois de fantasia fosca: els llegendaris",
+   "versio": "0.079",
+   "estat": "pendent",
+   "resum": "Herois que vinguin ganes de tenir. Aquests són els que marquen el nivell de la resta.",
+   "inclou": [
+    "Es queda el Comte Arnau.",
+    "Es tornen a crear la Dalla, l’Hivernera i l’Astròloga.",
+    "Un de nou en lloc del Pescallunes: un drac.",
+    "El Fanaler, de nou: ara és massa bàsic, i és el primer que veu tothom.",
+    "Més a prop dels personatges d’exemple: figura clara, fosca i amb caràcter. Dissenys propis.",
+    "Cada un amb cinc postures, retrat, efectes i sons."
+   ]
+  },
+  {
+   "nom": "Herois de fantasia fosca: els rars",
+   "versio": "0.080",
+   "estat": "pendent",
+   "resum": "Set rars: un es queda, quatre es tornen a crear i dos són nous.",
+   "inclou": [
+    "Es queda l’Escuder.",
+    "Es tornen a crear l’Arna, l’Homuncle, el Cérvol i l’Ocellaire.",
+    "Dos de nous en lloc del Núvol i el Gall del penell: el rei esquelet i la gàrgola."
+   ]
+  },
+  {
+   "nom": "Herois de fantasia fosca: els poc comuns",
+   "versio": "0.081",
+   "estat": "pendent",
+   "resum": "Nou poc comuns: tres es queden, dos es tornen a crear i quatre són nous.",
+   "inclou": [
+    "Es queden el Carter, el Cremallot i l’Abellaire.",
+    "Es tornen a crear el Timbaler i el Titellaire.",
+    "Quatre de nous en lloc de la Teixidora, el Bus, la Cuinera i el Barrinaire: el nigromant, el botxí, la bruixa i el metge de la pesta."
+   ]
+  },
+  {
+   "nom": "Herois de fantasia fosca: els comuns",
+   "versio": "0.082",
+   "estat": "pendent",
+   "resum": "Nou comuns, els que té tothom al principi. I equilibri de tots trenta.",
+   "inclou": [
+    "Es tornen a crear l’Arlequí i el Roc. El Fanaler ja estarà fet.",
+    "Sis de nous en lloc del Boter, el Boletaire, el Carboner, l’Escura-xemeneies, el Moliner i el Pastor: el cavaller errant, el soldat esquelet, el lladre de tombes, la mercenària, el monjo negre i l’home llop.",
+    "Qui tenia un heroi que marxa, es queda el que el substitueix, amb el mateix nivell.",
+    "Equilibri de tots trenta herois."
+   ]
+  },
+  {
+   "bloc": "Millorar",
+   "nom": "Millores permanents a l’atzar",
+   "versio": "0.083",
+   "estat": "pendent",
+   "resum": "Gastes granats i la sort decideix quina millora puja.",
+   "inclou": [
+    "Vuit millores amb nivell: mal, vida, velocitat, recàrrega, experiència, probabilitat de crític, mal del crític i curació.",
+    "Un sol botó. La llum va saltant d’una a l’altra i s’atura en una.",
+    "Cada cop costa més granats.",
+    "El que ja tens millorat no es perd: es torna en granats."
+   ]
+  },
+  {
+   "nom": "Equipament que creix",
+   "versio": "0.084",
+   "estat": "pendent",
+   "resum": "Cada peça es pot millorar, equipar i vendre.",
+   "inclou": [
+    "Nou graus: poc comú, rar, rar+, èlit, èlit+, èlit++, èpic, èpic+ i llegendari.",
+    "Millorar una peça amb granats, d’un en un o de deu en deu, amb un límit segons el grau.",
+    "Trets que s’obren amb el grau: alguns fan més fort un artefacte concret.",
+    "Els trets que encara no has obert surten amb un interrogant.",
+    "Una fitxa clara per a cada peça, amb els botons d’equipar, millorar i vendre."
+   ]
+  },
+  {
+   "nom": "Combinar peces",
+   "versio": "0.085",
+   "estat": "pendent",
+   "resum": "La peça que vols es queda i puja de grau. Unes altres dues es trenquen.",
+   "inclou": [
+    "Un botó «Combina» a baix de tot de la pantalla d’equip.",
+    "El plafó s’obre damunt de l’heroi, i a sota continues veient les teves peces.",
+    "Abans d’acceptar veus com quedarà la peça.",
+    "Combinar-ho tot de cop: tries fins a quin grau, i les petites es van ajuntant soles."
+   ]
+  },
+  {
+   "nom": "Cofres i gerres",
+   "versio": "0.086",
+   "estat": "pendent",
+   "resum": "Els cofres donen equip i monedes. Les gerres, només fragments d’herois.",
+   "inclou": [
+    "Dos cofres bàsics, un cop al dia cada un, i cofres bons que s’obren amb clau o amb safirs.",
+    "Tres gerres d’herois, de menys a més bona, amb safirs o amb la clau que donen les missions.",
+    "Els cofres pugen de nivell a còpia d’obrir-ne, fins al 8, i cada nivell dona coses més rares.",
+    "Un botó de % ensenya les probabilitats de cada nivell. Pots triar a quin nivell obrir; si no toques res, és el més alt que tens.",
+    "Tocar un cofre o una gerra n’ensenya tot el que en pot sortir, i tocar un objecte n’obre la fitxa.",
+    "Una peça bona garantida cada tantes obertures, amb el compte a la vista."
+   ]
+  },
+  {
+   "bloc": "Pàgina principal i botiga",
+   "nom": "Pàgina principal nova",
+   "versio": "0.087",
+   "estat": "pendent",
+   "resum": "L’heroi al mig, «Juga» a sota i tota la resta a un toc.",
+   "inclou": [
+    "Un botó petit de canvi d’heroi a sota del personatge, que obre la pantalla d’herois.",
+    "La pestanya dels herois desapareix, i el seu lloc és per a la botiga.",
+    "Al costat de «Juga», la masmorra dels safirs i l’Arena.",
+    "Als costats: missions, passis, lots, guardiola, rànquing i amics. Cada botó surt quan el que obre ja existeix.",
+    "A dalt: torxes, granats i safirs.",
+    "El mode de rebots continua a part."
+   ]
+  },
+  {
+   "nom": "La botiga",
+   "versio": "0.088",
+   "estat": "pendent",
+   "resum": "Una pestanya nova, amb apartats propis a baix.",
+   "inclou": [
+    "Botiga del dia: sis objectes que canvien cada dia. El primer, uns 30 o 50 safirs de franc.",
+    "Herois: les gerres, i lots d’un heroi concret a preu alt. Tots es poden aconseguir també jugant.",
+    "Cofres: els bàsics i els de clau.",
+    "Monedes: lots de safirs, 50 granats de franc cada dia, 250 més amb un anunci, i torxes.",
+    "Cada apartat, amb el seu fons pintat.",
+    "De moment no es cobra res de debò: les compres i els anuncis es connecten al final."
+   ]
+  },
+  {
+   "bloc": "Modes nous",
+   "nom": "La masmorra dels safirs",
+   "versio": "0.089",
+   "estat": "pendent",
+   "resum": "Una sala a les fosques amb el temps comptat, per anar a buscar safirs.",
+   "inclou": [
+    "Tres minuts, sense portals ni cap final.",
+    "Dues entrades al dia, amb un passi que costa d’aconseguir. Se’n podran comprar més.",
+    "Safirs escampats per terra. Els enemics només deixen experiència.",
+    "Campaments amb un fanal: si t’hi estàs deu segons, te’n donen més.",
+    "Uns 70 safirs en una partida normal, i 300 com a màxim.",
+    "En acabar, el total, el botó d’1,5 i tornar a l’inici."
+   ]
+  },
+  {
+   "nom": "L’Arena",
+   "versio": "0.090",
+   "estat": "pendent",
+   "resum": "Aguantar tant com puguis, tothom amb les mateixes cartes.",
+   "inclou": [
+    "Abans de començar tries un heroi d’entre tres, una sola peça d’equip i una habilitat.",
+    "Els enemics no paren de créixer. Compta el temps.",
+    "Rànquing de la setmana, amb podi, la llista a sota i el teu lloc sempre a la vista.",
+    "Premi segons el lloc on quedes.",
+    "Aquí encara juga contra marques de mostra. La gent de debò arriba amb els comptes."
+   ]
+  },
+  {
+   "bloc": "Motius per tornar cada dia",
+   "nom": "Missions i passi de missions",
+   "versio": "0.091",
+   "estat": "pendent",
+   "resum": "Coses per fer avui, aquesta setmana i aquest mes.",
+   "inclou": [
+    "Missions del dia, de la setmana i del mes, i fites que no caduquen.",
+    "Una barra de punts amb cinc cofres pel camí, i un botó per cobrar-ho tot de cop.",
+    "El passi de missions: els punts obren premis, amb una part de franc i dues de pagament. Torna a començar cada mes."
+   ]
+  },
+  {
+   "nom": "La parada del Corb i la guardiola",
+   "versio": "0.092",
+   "estat": "pendent",
+   "resum": "Un corb que ven el que troba als camps de batalla, amb lots que canvien.",
+   "inclou": [
+    "Lots del dia, de la setmana i del mes. El primer de cada grup, de franc amb un anunci.",
+    "Cada lot, amb el seu fons pintat i el seu personatge.",
+    "La guardiola: un cofre amb dents que s’empassa safirs mentre jugues. Per obrir-lo, s’ha de pagar.",
+    "El que diu cada lot ha de ser veritat: res de descomptes inventats."
+   ]
+  },
+  {
+   "nom": "Passi de temporada",
+   "versio": "0.093",
+   "estat": "pendent",
+   "resum": "Una temporada amb tema propi i premis a cada nivell.",
+   "inclou": [
+    "Tres columnes: una de franc i dues de pagament.",
+    "Missions de la temporada per anar pujant.",
+    "Un heroi o un aspecte especial al capdamunt."
+   ]
+  },
+  {
+   "bloc": "Connectar i publicar",
+   "nom": "Compte, rànquing i amics",
+   "versio": "0.094",
+   "estat": "pendent",
+   "resum": "Que la partida no es perdi i que al rànquing hi hagi gent de debò.",
+   "inclou": [
+    "Entrar com a convidat, sense res, o amb el compte de Google. És el més fàcil: no cal ni correu ni contrasenya.",
+    {
+     "text": "Amb el compte, la partida queda desada i la pots recuperar en un altre mòbil.",
+     "fonts": [
+      [
+       "Google Play Games: què ofereix",
+       "https://developer.android.com/games/pgs/overview"
+      ]
+     ]
+    },
+    {
+     "text": "Rànquing setmanal i de sempre amb la gent que hi juga.",
+     "fonts": [
+      [
+       "Google Play Games: rànquings",
+       "https://developer.android.com/games/pgs/leaderboards"
+      ]
+     ]
+    },
+    "Convidar amics amb un codi, amb premis per a 1, 2, 4, 7, 10 i 15 amics.",
+    "Els codis necessiten un servidor petit. Primer la pantalla, i després la connexió."
+   ]
+  },
+  {
+   "nom": "Equilibri de tot plegat",
+   "versio": "0.095",
+   "estat": "pendent",
+   "resum": "Que cada cosa costi el que ha de costar, del primer dia a l’últim nivell.",
+   "inclou": [
+    "Comprovar que un heroi millorat del tot, amb el millor equip, es pot passar el nivell 440.",
+    "Quant es guanya i quant es gasta cada dia de cada moneda, sense pagar i pagant.",
+    "La dificultat de cada mapa, de Normal al 440.",
+    "Tots els herois, totes les peces i els dos modes nous."
+   ]
+  },
+  {
+   "nom": "Anuncis i compres de debò",
+   "versio": "0.096",
+   "estat": "pendent",
+   "resum": "El que fins aquí era de mostra, connectat a Google Play.",
+   "inclou": [
+    "Anuncis només quan tu els tries: reviure, multiplicar, cofres i regals.",
+    "Compres amb el preu en euros sempre a la vista.",
+    {
+     "text": "Les probabilitats de cada cofre i de cada gerra, abans de comprar. Google Play hi obliga.",
+     "fonts": [
+      [
+       "Normes de Google Play",
+       "https://support.google.com/googleplay/android-developer/answer/9858738"
+      ]
+     ]
+    },
+    "Tornar a tenir el que has comprat si canvies de mòbil.",
+    "Cal el teu compte de desenvolupador de Google Play."
+   ]
+  },
+  {
+   "nom": "Preparar la publicació",
+   "versio": "0.097",
+   "estat": "pendent",
+   "resum": "Tot el que demana la botiga abans d’obrir les portes.",
+   "inclou": [
+    "El nom definitiu: «Rebot» ve del mode que ara és el secundari.",
+    "Fitxa de la botiga: icona, captures, vídeo i textos en tres idiomes.",
+    "Signatura definitiva, política de privacitat i classificació per edats.",
+    "Prova tancada en mòbils de debò, de bons i de senzills."
+   ]
   }
  ],
  "idees": {
   "nom": "Pensar com millorar el joc",
-  "resum": "L'última fase, sempre oberta. Quan s'acabin les fases d'aquí dalt, aquesta fase repassa totes les idees i en fa un pla nou de fases, que tornarà a acabar amb una fase com aquesta: el cicle no s'atura. Mentrestant, hi recullo la millora de l'art, l'encàrrec de quan s'acabi el pla, idees i comentaris.",
+  "resum": "L’última fase, sempre oberta. Quan s’acabin les fases d’aquí dalt, repassa totes les idees i en fa un pla nou, que tornarà a acabar amb una fase com aquesta. Mentrestant, hi recullo idees, millores de l’art i comentaris teus.",
   "grups": [
    {
     "titol": "Què fan els altres (consultat el 25 de desembre)",
@@ -3477,7 +3840,8 @@
      "27 de desembre: fase 67 tancada, versió 0.068. Herois per raresa, fitxa de cada un i fragments dels cofres. La Guilla se’n va i hi entra l’Arlequí. Ara, vuit herois nous.",
      "27 de desembre: fase 68 tancada, versió 0.069. Ja hi ha setze herois. Ara, vuit més.",
      "27 de desembre: fase 69 tancada, versió 0.070. Ja hi ha vint-i-quatre herois. Ara, els sis últims.",
-     "27 de desembre: fase 70 tancada, versió 0.071. Ja hi ha els trenta herois. El treball queda en pausa, com has demanat; el següent, quan ho diguis, és «Pensar com millorar el joc»."
+     "27 de desembre: fase 70 tancada, versió 0.071. Ja hi ha els trenta herois. El treball queda en pausa, com has demanat; el següent, quan ho diguis, és «Pensar com millorar el joc».",
+     "28 de desembre: pla nou de 26 fases, de la 71 a la 96, amb els teus dos missatges i les 40 captures. Pendent del teu ok."
     ]
    },
    {
@@ -3826,5 +4190,34 @@
    }
   ]
  },
- "pausa": "En pausa: el pla d’herois està acabat"
+ "pausa": "Pla nou, a punt perquè el revisis",
+ "plegades": 70,
+ "decisions": [
+  {
+   "nom": "El viatge amb portals",
+   "text": "Ara passes de mapa en mapa fins al far. Si es juga mapa a mapa, proposo deixar el viatge com una targeta a part, al final de la tria: tres mapes seguits i el cap final."
+  },
+  {
+   "nom": "Quins herois es queden",
+   "text": "Es queden els cinc que t’agraden: el Comte Arnau, el Carter, l’Escuder, el Cremallot i l’Abellaire. Proposo tornar a crear-ne dotze que encaixen amb la fantasia fosca i canviar-ne tretze per personatges nous (fases 78 a 81). Falta que diguis quins vols de sèrie. Si no em dius res, seran el Fanaler, l’Arlequí i el Roc."
+  },
+  {
+   "nom": "Cofres i gerres de pagament",
+   "text": "Si es poden comprar objectes a l’atzar amb diners, a Europa el joc es classifica per a 16 anys o més. Com que va dirigit a gent de 20 o 30 anys, proposo acceptar-ho.",
+   "fonts": [
+    [
+     "Què diu PEGI",
+     "https://askaboutgames.com/news/loot-boxes-and-paid-random-items"
+    ],
+    [
+     "Resum legal",
+     "https://www.reedsmith.com/articles/pegi-launches-interactive-risk-categories-overhauls-age-ratings-for-loot-boxes-in-game-spending-and-communication-features/"
+    ]
+   ]
+  },
+  {
+   "nom": "Una frase que va quedar tallada",
+   "text": "Al primer missatge deies «si t’hi fixes també, quan apretes la shop no entres a…», i s’acaba aquí. Com continuava?"
+  }
+ ]
 }
