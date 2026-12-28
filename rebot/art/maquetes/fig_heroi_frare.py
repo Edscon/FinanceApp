@@ -1,0 +1,62 @@
+# El Monjo negre: fa vot de silenci i vot de fosca. L'orde va plegar; les espelmes, no. Dins la caputxa no hi ha ningú que se'n recordi.
+import sys
+from heroi import *
+HAB, HAB2, HAB3, INT, CER, CER2, CER3, FER, FER2, FER3, OR, OR2, COR, COR2, PELL, PELL2, VER, VER2, PAP, PAP2, LL = '#3b3448', '#120f19', '#6a5e7c', '#07060b', '#4a3f52', '#1a1520', '#84728f', '#4a4554', '#17151d', '#8c869a', '#c08e44', '#5f3c22', '#a88a5c', '#4a3828', '#8d8796', '#3f3a48', '#7a1f3c', '#2c0a18', '#cbbd98', '#75664c', '#a55cff'
+FO = ('#6a20d8', '#b978ff', '#f6e9ff'); dor = taques(OR, OR2, 1.6, 0.16, 5, 0.3); pellm = taques(PELL, PELL2, 1.2, 0.2, 5, 0.3); fer = lambda s=5: taques(FER, FER2, 2.0, 0.17, s, 0.3)
+habit = lambda s=1: (lambda V, N: (lambda C: C + (hexa(HAB3) - C) * (st(0.30, 0.95, 0.7 * N[:, 1] + 0.4 * soroll3(V * 0.5, s + 4)) * 0.55)[:, None])(drap(HAB, HAB2, s, 0.42, -0.02, 0.5)(V, N)))
+cera = lambda s=1: (lambda V, N: (lambda C: C + (hexa(CER3) - C) * (st(0.2, 0.9, N[:, 1] + 0.3 * soroll3(V, s)) * 0.7)[:, None])(taques(CER, CER2, 1.4, 0.16, s, 0.3)(V, N)))
+
+def espelma(g, n, p, u, h, r, foc=1.0, z=0.0, regalim=3):
+    """Espelma negra: torta, amb la cera que regalima, i una flama violeta que no fa calor."""
+    u = u / np.linalg.norm(u); B = base(u, (0.2, 0.1, 1)); t = p + u * h; g.posa(n + 'c', torn([(0, -0.6), (r * 1.25, -0.6), (r * 1.08, h * 0.25), (r, h * 0.7), (r * 1.12, h * 0.96), (r * 0.75, h * 1.02), (0, h * 0.94)], p, B, ang=lambda a, r_, y: 1 + 0.05 * np.cos(3 * a + 1)), CER, w=1.0, res=0.1, brill=0.35, pell=cera(3))
+    for i in range(regalim): a = -1.0 + 2.0 * i / max(regalim - 1, 1) + 0.3; l = h * (0.35 + 0.25 * ((i * 7) % 3)); b = lambda y, k=1.0: p + B @ A(np.sin(a) * r * k, y, np.cos(a) * r * k); g.posa(n + 'r%d' % i, U(con(b(h * 0.96), b(h - l), r * 0.26, r * 0.22), esfera(b(h - l, 1.05), r * 0.33), k=0.2), CER3, w=0.7, res=0.08, brill=0.4, pell=cera(5 + i))
+    fh = 2.9 * r * foc; flama3(g, n + 'f', t - u * 0.15, fh + 1.4, FO, r * 0.50, -0.07 * z); g.glow(t + A(0, fh * 0.4, 0.5), 3.1 * r * foc + 1.4, LL, 0.5); return t
+
+def testa(g, c, T, cara='', k=1.0, z=0.0):
+    """La caputxa: punxeguda, pesada, i buida. Dos ulls al fons i una rotllana d'espelmes que s'hi van fondre a sobre."""
+    X = lambda *v: c + T @ (A(*v) * k); R_ = lambda *r: np.array(r) * k; E = lambda P: [(r * k, y * k) for r, y in P]; an = lambda a, r, y: 1 + 0.04 * np.cos(4 * a + 0.8) + 0.10 * np.maximum(np.cos(a), 0) ** 4
+    fo = torn(E([(6.2, -7.4), (7.0, -6.4), (7.7, -2.6), (7.6, 1.4), (6.5, 5.2), (4.4, 8.2), (2.2, 10.2), (0, 11.0)]), X(0, 0, 0), T, ang=an); dn = torn(E([(0, -8.0), (6.0, -7.6), (6.7, -2.4), (6.6, 1.2), (5.5, 4.8), (3.4, 7.4), (0, 8.8)]), X(0, 0, 0), T, ang=an); bo = U(ovoide(X(0, -0.4, 7.4), R_(4.9, 5.6, 5.0), T), con(X(0, 3.0, 7.6), X(0, 6.6, 7.0), 2.6 * k, 0.7 * k), k=1.0 * k); g.posa('cap', treu(fo, dn, bo, k=0.35 * k), HAB, w=1.35, res=0.15, rev=INT, pell=habit(3))
+    g.posa('bui', ovoide(X(0, -0.6, 1.2), R_(6.4, 6.6, 5.0), T), INT, w=0, pla=1, res=0.2)
+    M = np.array([X(5.15 * np.sin(a) * (1 - 0.22 * max(np.cos(a), 0) ** 3), -0.4 + 6.0 * np.cos(a) + 1.3 * max(np.cos(a), 0) ** 6, 5.9 + 0.8 * np.cos(a) - 1.9 * np.abs(np.sin(a)) + 0.5 * (np.cos(a) < -0.5)) for a in np.linspace(-np.pi, np.pi, 33)]); g.posa('vor', tubm(M, 0.85 * k, 10), HAB3, w=1.1, pell=habit(6))
+    ob = {'f': 0.45, 'a': 1.2}.get(cara, 0.85)
+    for x in (-1, 1): p = X(2.05 * x, 0.1, 6.2); B = T @ rot((0, 0, 1), 20 * x); g.posa('ui%d' % x, comu(ovoide(p, R_(1.4, 0.95 * ob, 0.35), B), pla(p + B @ A(0, 0.45 * ob * k, 0), B @ A(0, 1, 0)), 0.05), FO[1], w=0, emet=1, ombra=0, res=0.06); g.posa('up%d' % x, ovoide(p + T @ A(0, -0.12, 0.35) * k, R_(0.66, 0.42 * ob, 0.2), B), FO[2], w=0, emet=1, ombra=0, res=0.05); g.glow(p + T @ A(0, 0, 0.8) * k, 4.2 * k, LL, 0.7); g.fanal(p + T @ A(0, -0.5, 2.0) * k, LL, 0.35, 6)
+    if cara == 'a': g.posa('boc', comu(ovoide(X(0, -3.6, 5.6), R_(1.9, 1.1, 0.4), T), pla(X(0, -3.3, 5.6), T @ A(0, 1, 0)), 0.1), FO[0], w=0, emet=0.9, ombra=0, res=0.07)
+    # la punta de la caputxa cau enrere, i a sobre, cinc espelmes de cera fosa
+    P = corba([X(0, 9.8, -0.4), X(-1.2, 12.8, -2.2), X(-4.4 - 0.4 * z, 13.4, -4.6), X(-7.6 - 0.8 * z, 10.4 + 0.4 * z, -6.0)], pas=8); g.posa('pun', tubm(P, np.interp(np.linspace(0, 1, len(P)), [0, 0.4, 1], [2.7, 1.8, 0.3]) * k, 14), HAB, w=1.25, pell=habit(8))
+    for i, (a, h, r) in enumerate(((-66, 3.4, 1.05), (-30, 4.8, 1.15), (4, 3.6, 1.05), (38, 5.4, 1.2), (72, 3.2, 1.0))): a = np.radians(a); d = T @ A(np.sin(a) * 0.55, 1, np.cos(a) * 0.35); q = X(5.0 * np.sin(a), 6.6 + 0.6 * np.cos(a) - 0.8 * abs(np.sin(a)), 4.4 * np.cos(a)); espelma(g, 'e%d' % i, q, d, h * k, r * k, {'a': 1.35, 'f': 0.7}.get(cara, 1.0), z); g.posa('ce%d' % i, rugos(ovoide(q - T @ A(0, 0.5, 0), R_(2.3, 0.9, 1.9), T @ rot((0, 0, 1), -np.degrees(a) * 0.6)), 0.2, 1.2, 4 + i), CER, w=0.95, res=0.11, brill=0.35, pell=cera(9 + i))
+    return X
+
+def canelobre(g, m, d, n, baix, dalt, k=1.0, foc=1.0, z=0.0):
+    """El canelobre gros del refetor, arrencat de terra: pesa com una maça i encara hi cremen tres espelmes."""
+    d = d / np.linalg.norm(d); B = base(d, n); w_ = lambda x, y, zz=0.0: m + B @ A(x, y, zz); g.posa('cb', con(w_(0, -baix), w_(0, dalt), 0.95 * k, 0.85 * k), FER, w=1.1, res=0.12, brill=0.45, pell=fer(4)); [g.posa('cn%d' % i, ovoide(w_(0, y), (1.75 * k, 1.05 * k, 1.75 * k), B), OR, w=0.95, brill=0.5, res=0.1, pell=dor) for i, y in enumerate((-4.4, 5.0, dalt * 0.62))]
+    g.posa('cp', torn([(0, -1.6), (3.6 * k, -1.6), (3.9 * k, -0.7), (1.8 * k, 0.6), (1.1 * k, 2.4), (0, 2.6)], w_(0, -baix), B), FER, w=1.15, brill=0.45, res=0.12, pell=fer(6)); y0 = dalt - 2.0 * k
+    for x in (-1, 1): g.posa('ca%d' % x, tubm(corba([w_(0, y0 - 1.0 * k), w_(2.6 * x * k, y0 - 2.6 * k), w_(5.6 * x * k, y0 - 0.8 * k), w_(5.8 * x * k, y0 + 2.6 * k)], pas=7), 0.72 * k, 10), FER, w=1.05, brill=0.45, pell=fer(8)); g.posa('cv%d' % x, tubm(corba([w_(0.4 * x, y0 - 4.6 * k), w_(3.0 * x * k, y0 - 5.6 * k), w_(3.4 * x * k, y0 - 3.4 * k), w_(2.0 * x * k, y0 - 3.4 * k)], pas=6), 0.42 * k, 8), OR, w=0.8, brill=0.5, pell=dor)
+    for i, (x, y, h) in enumerate(((-5.8, 2.6, 3.6), (0, 3.4, 5.2), (5.8, 2.6, 4.2))): q = w_(x * k, y0 + y * k); g.posa('cpl%d' % i, torn([(0, -0.7 * k), (1.2 * k, -0.6 * k), (2.5 * k, 0.4 * k), (2.3 * k, 0.8 * k), (0, 0.5 * k)], q, B), OR, w=1.0, brill=0.5, res=0.1, pell=dor); espelma(g, 'cf%d' % i, q + d * 0.5 * k, d, h * k, 1.2 * k, foc, z, 2)
+    g.fanal(w_(0, dalt + 8 * k, 4), LL, 0.6 * foc, 13); return w_
+
+def fes(pose=''):
+    g = Figura(gir=-24, cap=8, U=92, y0=66, alt=72); o = cosse(pose, a=(0.7, -0.4, 0.8)); z = tria(pose, q=0, a=-2.2, f=2.6, c=-1.0, d=0.8)
+    botes(g, pose, (2.8, 8.0 + o[1], -0.3), '#241d22', 1.9, 2.6, 3.4, 4.0, '#17141c', r=(2.4, 2.0), punta=1.1)
+    tors = U(ovoide(A(0, 17.0, 0) + o, (7.0, 6.8, 6.0)), ovoide(A(0, 10.8, 0.2) + o * 0.7, (7.2, 5.0, 6.2)), k=1.6); g.posa('tors', tors, HAB, w=1.0, res=0.15, pell=habit(4)); f = lambda x, y, e=0.0: toca(tors.infla(e), A(x, y, 0) + o * 0.9, (0, 0, -1))
+    G = vestit(tors.infla(0.5), 21.0 + o[1], 0.9, (6.6, 5.8), (11.6, 9.8), (o[0] * 0.9, o[2] * 0.9), (z * 0.4, -0.4), 1.1, 10, nu=104, nv=32, s=11, vent=(z * 1.1, 0, -2.2), passos=230); g.posa('hab', graella(esparraca(fina(G, 4), 0.12, 16, 6, True), True), HAB, rev=INT, w=1.35, plec=0.40, pell=lambda V, N: (lambda C: C + (hexa('#5a4c3c') - C) * (st(5.0, 1.0, V[:, 1] + 1.6 * soroll3(V * 0.4, 6)) * 0.5)[:, None])(habit(8)(V, N)))
+    # l'escapulari: una tira llarga davant, esquinçada, amb la vora violeta
+    Y = np.linspace(20.6, 3.0, 17); P = np.array([f(0.2 * np.sin(y), y, 1.0)[0] if y > 9.4 else A(0.2 + 0.10 * z * (9.4 - y) * 0.3, y, f(0, 9.4, 1.0)[0][2] + 0.24 * (9.4 - y)) for y in Y]); C = P; u = np.linspace(-1, 1, 15); Ga = np.stack([C + np.stack([k_ * np.interp(Y, [3, 12, 21], [3.6, 2.9, 2.6]), np.zeros(17), 0.35 * np.cos(k_ * 5 + Y * 0.3) - 0.9 * k_ * k_], 1) for k_ in u], 0); g.posa('esc', graella(esparraca(fina(Ga, 3), 0.16, 5, 9)), VER, rev=VER2, w=1.15, plec=0.36, pell=lambda V, N: (lambda C_: np.where((np.abs(np.abs(V[:, 0] - 0.2 - o[0] * 0.8) - np.interp(V[:, 1], [3, 12, 21], [2.7, 2.05, 1.8])) < 0.28)[:, None], hexa('#c08e44'), C_))(drap(VER, VER2, 5, 0.45, 0.0, 0.5)(V, N)))
+    # la corda amb nusos, el llibre tancat amb cadena i un manat d'espelmes
+    C0 = A(0, 12.0, 0.2) + o * 0.75; a_ = np.linspace(-np.pi, np.pi, 40); corda(g, 'cor', np.array([C0 + A(8.0 * np.sin(a), 0.4 * np.sin(2 * a), 7.4 * np.cos(a)) for a in a_]), 0.78, COR, w=0.95); q = C0 + A(3.2, -0.2, 7.2); corda(g, 'cop', corba([q, q + A(0.5, -3.0, 0.8), q + A(0.2 + 0.2 * z, -7.4, 0.8)], pas=8), 0.68, COR, w=0.9); [g.posa('cnu%d' % i, ovoide(q + A(0.45 - 0.05 * i, y, 0.9), (1.15, 0.95, 1.05)), COR, w=0.9, res=0.1, pell=drap(COR, COR2, 5 + i)) for i, y in enumerate((-0.2, -3.0, -5.6))]
+    b = C0 + A(-6.6, -4.4, 5.6); Tb = rot((0, 1, 0), -34) @ rot((0, 0, 1), 8); g.posa('lp', caixa(b, (2.5, 3.2, 0.85), 0.1, Tb), PAP, w=0.9, res=0.1, pell=taques(PAP, PAP2, 0.8, 0.2, 3, 0.1, (0.3, 0.3, 3))); [g.posa('lt%d' % s, caixa(b + Tb @ A(-0.1, 0, 0.95 * s), (2.8, 3.5, 0.28), 0.12, Tb), '#4a2030', w=1.0, res=0.1, pell=drap('#5c2438', '#21101a', 5)) for s in (-1, 1)]; g.posa('lg', ovoide(b + Tb @ A(0, 0.2, 1.3), (1.0, 1.4, 0.35), Tb), FO[1], w=0.8, emet=0.85, ombra=0, res=0.07); g.glow(b + Tb @ A(0, 0.2, 1.8), 2.8, LL, 0.45); cadena(g, 'lc', corba([C0 + A(-5.8, 0, 5.0), b + A(0.4, 4.6, 0.6)], pas=5), FER3, 0.8)
+    # la capeta de la caputxa, amb la cera de les espatlles
+    G2 = vestit(U(tors, ovoide(A(0, 20.4, 0) + o, (9.0, 4.6, 6.2)), k=1.5).infla(0.4), 25.4 + o[1], 17.2 + o[1], (4.4, 4.2), (12.0, 8.8), (o[0], o[2]), (o[0], o[2]), 0.6, 8, nu=96, nv=20, s=4, vent=(z * 0.6, 0, -1), passos=150); g.posa('cpt', graella(esparraca(fina(G2, 4), 0.18, 14, 8, True), True), HAB, rev=INT, w=1.3, plec=0.38, pell=habit(12))
+    foc = tria(pose, q=1.0, a=1.35, f=0.7)
+    for s in (-1, 1):
+        for i, (x, y, zz, h, r) in enumerate(((7.6, 24.0, 0.4, 5.6, 1.3), (10.0, 22.2, 1.4, 3.6, 1.15), (6.6, 23.6, 3.2, 3.2, 1.05))): q = A(x * s, y - 0.2 * (s > 0), zz) + o; espelma(g, 'h%d%d' % (s, i), q, A(0.10 * s * (i + 0.5), 1, 0.04), h + (0.7 if s > 0 and i == 1 else 0), r, foc, z)
+        g.posa('hc%d' % s, rugos(U(ovoide(A(8.4 * s, 22.9, 1.4) + o, (3.7, 1.1, 2.9), rot((0, 0, 1), -20 * s)), con(A(9.6 * s, 22.0, 2.6) + o, A(10.8 * s, 18.8, 4.0) + o, 0.75, 0.55), con(A(7.0 * s, 22.8, 3.4) + o, A(7.0 * s, 19.6, 5.4) + o, 0.7, 0.5), k=0.6), 0.2, 1.1, 5), CER, w=1.05, res=0.12, brill=0.35, pell=cera(14 + s))
+    cc = A(0, 32.0, 1.6) + o * 1.35; T = rot((0, 0, 1), tria(pose, q=-4, a=-8, f=12, c=-7, d=1)) @ rot((0, 1, 0), tria(pose, q=8, a=4, f=4, c=7, d=9)) @ rot((1, 0, 0), tria(pose, q=8, a=10, f=-9, c=10, d=8)); testa(g, cc, T, pose, 1.04, z)
+    sh = A(8.2, 20.4, 0.4) + o; co, m, d = gest(pose, q=((13.8, 15.0, 2.0), (16.6, 16.6, 7.4), (0.07, 1, 0.0)), a=((14.4, 18.6, -1.0), (16.6, 20.6, 4.6), (-0.30, 1, 0.42)), f=((13.6, 16.0, 1.0), (17.4, 17.6, 5.6), (0.32, 1, -0.05)), c=((13.4, 15.0, 1.0), (16.0, 16.0, 6.4), (0.13, 1, 0.02)), d=((13.8, 15.2, 3.0), (16.8, 16.8, 8.6), (0.01, 1, 0.0))); co, m = co + o, m + o; d /= np.linalg.norm(d); canelobre(g, m, d, (-0.1, 0, 1), tria(pose, q=15.0, a=13.6, f=14.5), tria(pose, q=22.5, a=17.5, f=20.0), 1.0, foc, z); agafa(g, '1', 1, sh, co, m, d, 1.0, PELL, HAB, 1.35, (3.4, 3.1, 3.0, 4.4), INT, habit(16))
+    # l'altra mà, amb el palmell amunt i una flama que hi balla
+    sh = A(-8.2, 20.4, 0.4) + o; co, wr, dd = gest(pose, q=((-13.6, 14.6, 2.0), (-14.4, 16.0, 8.0), (-0.25, 0.25, 1)), a=((-14.6, 16.0, 0.0), (-18.8, 18.6, 4.0), (-0.65, 0.35, 0.7)), f=((-13.6, 16.0, 2.0), (-13.4, 20.4, 6.6), (-0.1, 0.9, 0.5)), c=((-13.4, 14.4, 3.0), (-14.0, 15.6, 9.0), (-0.25, 0.25, 1)), d=((-13.8, 14.6, 1.0), (-15.0, 16.2, 7.0), (-0.25, 0.25, 1))); co, wr = co + o, wr + o; dd /= np.linalg.norm(dd); up = A(0.0, -1, 0.25) if pose != 'f' else A(-0.2, -0.3, -1); maniga(g, 'b2', sh, co, wr, HAB, (3.4, 3.1, 3.0, 4.4), INT, habit(18)); ma(g, 'm2', wr, dd, up, PELL, 1.3, corb=0.55, sep=18, w=0.9, urpa='#1a1620', pell=pellm)
+    if pose != 'f': fl = wr + dd * 4.6 + A(0, 1.9, 0); flama3(g, 'fm', fl, 6.0 * foc, FO, 1.15, -0.07 * z); g.glow(fl + A(0, 2.4, 0.6), 6.4 * foc, LL, 0.55); g.fanal(fl + A(0, 2, 2), LL, 0.7 * foc, 11)
+    return g
+
+NOMS = {'frare': '', 'frare_a': 'a', 'frare_f': 'f', 'frare_c': 'c', 'frare_d': 'd'}
+if __name__ == '__main__':
+    for n in sys.argv[1:]: fes(NOMS[n]).fes(n)
