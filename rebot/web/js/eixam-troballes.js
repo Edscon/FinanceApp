@@ -82,7 +82,7 @@ export function xifra(id, n = 1) {
 
 // El que en guarda la nit. n: quantes se'n porten de cada. ordre: per ordre d'arribada. oberts: cofres del camp pagats. dobles i francs: els que
 // han sortit de doble fons o sense pagar. seca: cofres seguits sense res de bo. cua: els del camp que s'han d'ensenyar. fix: cofres posats a mà.
-// bons: dels de la cua, els que no tenen res de comú. frac: trossos de moneda. guanyat: tot l'or de la nit. cd: fins quan s'ha d'esperar cada una. La
+// bons: dels que es porten, els que no tenen res de comú. frac: trossos de moneda. guanyat: tot l'or de la nit. cd: fins quan s'ha d'esperar cada una. La
 // resta, el que compta cada una.
 export const nova = () => ({
   n: {}, ordre: [], total: 0, oberts: 0, nMapa: 0, vistos: 0, // oberts: els pagats en tot el viatge; nMapa: en aquest mapa

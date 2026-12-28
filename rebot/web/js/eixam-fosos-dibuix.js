@@ -5,9 +5,9 @@
 import { MENES } from './eixam-dades.js';
 import { colorFos } from './eixam-fosos.js';
 import { cosa, lluir, retol, flama } from './eixam-dibuix.js';
-import { alcada, bafarada } from './eixam-efectes.js';
+import { alcada, bafarada, linies, planxa } from './eixam-efectes.js';
 import { icon } from './icons.js';
-import { PAL } from './art.js';
+import { PAL, withAlpha } from './art.js';
 import { halo } from './ink.js';
 import { ACC } from './acces.js';
 import { tr } from './i18n.js';
@@ -238,58 +238,46 @@ export function cartell(E, b) {
   const W = cv.width;
   const k = clamp(b.t / 0.22, 0, 1);
   const out = clamp((b.dur - b.t) / 0.35, 0, 1);
-  const y = cv.height * alcada(E, b, 0.3);
   const { id, de } = b.fusio;
   const c = id.includes('+') ? colorFos(de[1]) : '#ffd98a';
-  const lletra = 13.5 * u * Math.min(1.15, ACC.text);
+  const lletra = 12 * u * Math.min(1.15, ACC.text);
+  const pas = lletra * 1.26;
   ctx.font = `600 ${lletra}px "Rebot Text", sans-serif`;
-  const L = [''];
-  for (const p of tr(b.sub).split(' ')) {
-    const t = L[L.length - 1] ? `${L[L.length - 1]} ${p}` : p;
-    if (ctx.measureText(t).width > W * 0.86 && L[L.length - 1]) L.push(p);
-    else L[L.length - 1] = t;
-  }
-  const pas = lletra * 1.28;
-  const baix = 24 * u + L.length * pas + (b.peu ? 24 : 8) * u;
+  const L = linies(ctx, tr(b.sub), W * 0.74);
+  const ws = Math.max(...L.map((t) => ctx.measureText(t).width), b.peu ? ctx.measureText(tr(b.peu)).width : 0);
+  const nom = tr(b.text);
+  ctx.font = '100px "Rebot Tinta", sans-serif';
+  const mida0 = Math.min(23 * u, (W * 0.8 * 100) / ctx.measureText(nom).width);
+  const w = Math.max(ws, (ctx.measureText(nom).width * mida0) / 100, 110 * u) + 24 * u;
+  const h = 78 * u + (L.length + (b.peu ? 1 : 0)) * pas;
+  const y0 = cv.height * alcada(E, b) - 24 * u;
   ctx.globalAlpha = k * out;
-  const g = ctx.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0, 'rgba(6,5,9,0.1)');
-  g.addColorStop(0.2, 'rgba(6,5,9,0.82)');
-  g.addColorStop(0.8, 'rgba(6,5,9,0.82)');
-  g.addColorStop(1, 'rgba(6,5,9,0.1)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, y - 92 * u, W, 92 * u + baix);
+  planxa(ctx, u, W / 2, y0 + h / 2, w, h, withAlpha(c, 0.6));
   // Els dos que es fonen
   const T = ACC.calm ? 0 : 0.46;
-  const cy = y - 55 * u;
-  const q = Math.round(46 * u);
+  const cy = y0 + 24 * u;
+  const q = Math.round(32 * u);
   if (b.t < T) {
     const t = (b.t / T) ** 2.2;
-    for (const [i, m] of [[0, -1], [1, 1]]) {
-      ctx.globalAlpha = k * out;
-      ctx.drawImage(icon(de[i], q), W / 2 + m * (78 * (1 - t) + 9) * u - q / 2, cy - q / 2, q, q);
-    }
+    for (const [i, m] of [[0, -1], [1, 1]]) ctx.drawImage(icon(de[i], q), W / 2 + m * (42 * (1 - t) + 7) * u - q / 2, cy - q / 2, q, q);
   } else {
     const t = b.t - T;
     const pop = ACC.calm ? 1 : 0.55 + 0.45 * surt(t / 0.16) + 0.26 * Math.sin(clamp(t / 0.34, 0, 1) * Math.PI);
     ctx.globalCompositeOperation = 'lighter';
-    const h = 84 * u * (0.7 + 0.5 * surt(t / 0.3));
-    ctx.globalAlpha = out * (0.55 + 0.45 * Math.max(0, 1 - t * 2.6));
-    ctx.drawImage(halo(c, 0.6, 0.4), W / 2 - h, cy - h, h * 2, h * 2);
+    const r = 46 * u * (0.7 + 0.5 * surt(t / 0.3));
+    ctx.globalAlpha = out * (0.4 + 0.45 * Math.max(0, 1 - t * 2.6));
+    ctx.drawImage(halo(c, 0.6, 0.4), W / 2 - r, cy - r, r * 2, r * 2);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = out;
-    const m = Math.round(74 * u);
+    const m = Math.round(44 * u);
     ctx.drawImage(icon(id, m), W / 2 - (m * pop) / 2, cy - (m * pop) / 2, m * pop, m * pop);
     // I l'anell que deixa el xoc
-    if (t < 0.4) PZ.anell(ctx, W / 2, cy, (26 + 60 * surt(t / 0.4)) * u, t / 0.4, c, 5 * u, 3, true);
+    if (t < 0.4) PZ.anell(ctx, W / 2, cy, (18 + 38 * surt(t / 0.4)) * u, t / 0.4, c, 4 * u, 3, true);
   }
   const vist = ACC.calm ? 1 : clamp((b.t - T) / 0.18, 0, 1);
   ctx.globalAlpha = vist * out;
-  const nom = tr(b.text);
-  ctx.font = '100px "Rebot Tinta", sans-serif';
-  const mida = Math.min(33 * u, (W * 0.92 * 100) / ctx.measureText(nom).width) * (0.85 + 0.15 * surt(vist));
-  retol(ctx, nom, W / 2, y - 2 * u, mida, c);
-  L.forEach((t, i) => retol(ctx, t, W / 2, y + 25 * u + i * pas, lletra, PAL.bone, 'center', 'Rebot Text'));
-  if (b.peu) retol(ctx, tr(b.peu), W / 2, y + 27 * u + L.length * pas, 12 * u, '#ffb3dc', 'center', 'Rebot Text');
+  retol(ctx, nom, W / 2, y0 + 58 * u, mida0 * (0.85 + 0.15 * surt(vist)), c);
+  L.forEach((t, i) => retol(ctx, t, W / 2, y0 + 79 * u + i * pas, lletra, PAL.bone, 'center', 'Rebot Text'));
+  if (b.peu) retol(ctx, tr(b.peu), W / 2, y0 + 79 * u + L.length * pas, lletra, '#ffb3dc', 'center', 'Rebot Text');
   ctx.globalAlpha = 1;
 }

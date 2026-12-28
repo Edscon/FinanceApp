@@ -402,8 +402,9 @@ export function drawTop(ctx, fx, res) {
   for (const n of fx.nums) {
     const k = n.life / n.max;
     const sc = k < 0.12 ? 0.4 + (k / 0.12) * 0.9 : k < 0.26 ? 1.3 - ((k - 0.12) / 0.14) * 0.3 : 1;
-    const q = rotul(String(n.text), n.color, Math.max(6, Math.round(n.size * px)));
-    const e = (n.size * sc) / q.mida;
+    const size = n.size * (fx.lletra || 1); // si el camp es veu de més lluny, la lletra ha de ser més grossa
+    const q = rotul(String(n.text), n.color, Math.max(6, Math.round(size * px)));
+    const e = (size * sc) / q.mida;
     ctx.globalAlpha = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
     ctx.drawImage(q.cv, n.x - (q.cv.width / 2) * e, n.y - easeOut(k) * 9 - (q.cv.height / 2) * e, q.cv.width * e, q.cv.height * e);
   }

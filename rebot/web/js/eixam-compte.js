@@ -7,10 +7,8 @@ import { idDe, nomDe, colorFos } from './eixam-fosos.js';
 import { put } from './i18n.js';
 
 const COP = '#f0e6d2';
-// El que piquen tots plegats, de tocar: la cua, mentre es camina; la roda, quan l'heroi s'atura; i la fuetada
-const JUNTS = { fuetada: 'fuetada', cua: 'fuetada', roda: 'fuetada' };
 const ALTRES = {
-  fuetada: { name: 'La fuetada', icon: 'arrencada', color: COP },
+  fuetada: { name: 'El molinet', icon: 'arrencada', color: COP },
   fanal: { name: 'Els fanals', icon: 'cap', color: '#ffb35a' },
   bomba: { name: 'Les bombes', icon: 'polvora', color: '#ff8a4a' },
   ball: { name: 'El Gegant', icon: 'elite', color: '#e2574f' }, // quan balla, s'emporta els altres
@@ -40,7 +38,7 @@ export function repartiment(s) {
   for (const a of s.slots) if (a.ids.length > 1) for (const id of a.ids) F[id] = a;
   const foses = new Map();
   for (const k in s.by) {
-    const by = F[k] ? idDe(F[k]) : JUNTS[k] || k;
+    const by = F[k] ? idDe(F[k]) : k;
     if (F[k]) foses.set(by, F[k]);
     L[by] = (L[by] || 0) + s.by[k];
   }

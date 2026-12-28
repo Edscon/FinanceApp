@@ -1,4 +1,4 @@
-// eixam-bot.mjs — un jugador automàtic per a L'Eixam: camina, esquiva, recull, obre cofres, carrega altars, s'atura per fer la fuetada, encén fanals i
+// eixam-bot.mjs — un jugador automàtic per a L'Eixam: camina, esquiva, recull, obre cofres, carrega altars, s'atura per fer el molinet, encén fanals i
 // passa d'un mapa a l'altre pel portal.
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
@@ -50,13 +50,13 @@ export function think(b) {
 
   // Dins del portal, s'espera que el xucli
   if (port && hyp(port.x - h.x, port.y - h.y) < VIATGE.portal.r * 0.75) return (b.inp = { x: 0, y: 0 });
-  // Quan val la pena quedar-se quiet: si la fuetada és a punt i n'hi ha uns quants a tocar, o si és a dins d'un fanal
+  // Quan val la pena quedar-se quiet: si el molinet és a punt i n'hi ha uns quants a tocar, o si és a dins d'un fanal
   if (b.still > 0) {
     b.still -= b.reflexos;
     if (risk < 2.6 * b.calma || s.whip) return (b.inp = { x: 0, y: 0 });
     b.still = 0;
   }
-  // La Flor tancada només s'obre amb una fuetada ben carregada: s'hi acosta caminant i s'atura al seu costat
+  // La Flor tancada només s'obre amb un molinet ben carregat: s'hi acosta caminant i s'atura al seu costat
   const c = s.boss;
   if (c && c.shut > 0 && s.load >= 0.72 && hyp(c.x - h.x, c.y - h.y) < c.r + 26 && !imminent(s, h.x, h.y)) {
     b.still = 0.5;
@@ -68,7 +68,7 @@ export function think(b) {
   if (fa) return (b.inp = fa);
   const want = s.load > 0.85 && close >= Math.min(4, 1 + X.etapa(s)) && min > 1;
   if (want && !imminent(s, h.x, h.y)) {
-    b.still = 0.7 + 0.12 * Math.min(8, s.slots.length);
+    b.still = 0.42; // el que dura el molinet
     return (b.inp = { x: 0, y: 0 });
   }
   // El mercader: si hi ha monedes per gastar i ningú a tocar, s'atura al seu costat
@@ -107,7 +107,7 @@ export function think(b) {
   return (b.inp = best);
 }
 
-// Dalt del far, val la pena aturar-se amb la fuetada carregada a tocar d'un fanal apagat, que s'encén de cop, o al costat de l'Apagallums mentre n'apaga un
+// Dalt del far, val la pena aturar-se amb el molinet carregat a tocar d'un fanal apagat, que s'encén de cop, o al costat de l'Apagallums mentre n'apaga un
 function alFar(b) {
   const { s } = b;
   const h = s.hero;
@@ -227,7 +227,7 @@ function tret(b, near, close, min) {
     return quiet;
   }
   if (h.type === 'pescallunes') {
-    // Amb la fuetada prou carregada i uns quants a l'abast: s'atura, els aplega i es queda a picar el munt
+    // Amb el molinet prou carregat i uns quants a l'abast: s'atura, els aplega i es queda a picar el munt
     const q = TRETS.pescallunes.q;
     if (!h.walk || s.load < q.carrega || min < 5 || imminent(s, h.x, h.y)) return null;
     const r = q.r[T.rang];
@@ -494,7 +494,7 @@ function wish(s, lamp, port) {
   const garsa = s.fets.ara && s.fets.ara.id === 'garsa' && s.foes.find((e) => e.id === s.fets.ara.qui && !e.dead);
   if (garsa && h.hp > 2) cap(garsa.x, garsa.y, garsa.st === 'posa' ? 5 : 2.5);
   for (const j of s.jars) if (Math.abs(j.x - h.x) < s.view[0] && Math.abs(j.y - h.y) < s.view[1]) to(j.x, j.y, 0.5 + hurt);
-  // La Flor no es mou: és l'heroi qui hi ha d'anar. Tancada, encara més, per obrir-la d'una fuetada
+  // La Flor no es mou: és l'heroi qui hi ha d'anar. Tancada, encara més, per obrir-la d'un molinet
   const c = s.boss;
   if (c && FOES[c.type].ai === 'flor') {
     const d = hyp(c.x - h.x, c.y - h.y) || 1;
@@ -504,7 +504,7 @@ function wish(s, lamp, port) {
       vx += (w * (c.x - h.x)) / d;
       vy += (w * (c.y - h.y)) / d;
     } else if (c.shut > 0 && s.load < 0.72) {
-      // Ja hi és: volta al seu costat fins que la fuetada sigui a punt
+      // Ja hi és: volta al seu costat fins que el molinet sigui a punt
       vx += (-w * (c.y - h.y)) / d;
       vy += (w * (c.x - h.x)) / d;
     }

@@ -4,7 +4,7 @@
 // l'enemic, a les xifres i als efectes. Una reacció barreja sempre els dos colors de les seves menes i té una forma que no té cap altra.
 // El que surt a cada enemic i a cada instant (les marques, els noms) es pinta un cop en un full i després només s'enganxa.
 import { INK, PAL, withAlpha, drawSprite } from './art.js';
-import { halo, noise1 } from './ink.js';
+import { noise1 } from './ink.js';
 import { icon } from './icons.js';
 import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
@@ -411,11 +411,32 @@ const VOLUM = {
   contagi: (E, o, k, posa) => posa(o.y + 4, () => ES.tira(E.v.ctx, 'llot', k, o.x, o.y + 3, 17)),
   pustula: (E, o, k, posa) => posa(o.y + 6, () => ES.tira(E.v.ctx, 'llot', k, o.x, o.y + 4, o.r, tapa(E, o))),
 };
-// A quina part de la pantalla surt un avís. Amb un cap final al camp, a l'altra banda d'on és ell: que no el tapi
-export function alcada(E, b, y) {
+// A quina part de la pantalla surt un avís: a dalt, sota del marcador, que no tapi el camp. Amb un cap final allà mateix, a sota de l'heroi
+const DALT = 0.224;
+export function alcada(E, b) {
   const B = E.s.far ? null : E.s.boss;
-  if (B && !b.y) b.y = B.y - 36 < E.cam.y ? 0.75 : y;
-  return b.y || y;
+  if (B && !b.y) b.y = B.y - 36 < E.cam.y - E.h * 0.3 ? 0.63 : DALT;
+  return b.y || DALT;
+}
+// La planxa on s'escriu un avís: petita, de la mida del que hi va. (x, y): el mig
+export function planxa(ctx, u, x, y, w, h, color = 'rgba(221,214,198,0.4)') {
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, y - h / 2, w, h, 5 * u);
+  ctx.fillStyle = 'rgba(14,13,18,0.84)';
+  ctx.fill();
+  ctx.lineWidth = 1 * u;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+// Un text partit en tantes línies com calgui perquè cap no passi d'aquesta amplada (amb la lletra que hi hagi posada)
+export function linies(ctx, text, ample) {
+  const L = [''];
+  for (const p of text.split(' ')) {
+    const t = L[L.length - 1] ? `${L[L.length - 1]} ${p}` : p;
+    if (ctx.measureText(t).width > ample && L[L.length - 1]) L.push(p);
+    else L[L.length - 1] = t;
+  }
+  return L;
 }
 // Si l'heroi és just darrere de l'esclat, l'esclat s'aclareix; i com més gent hi ha, o amb un cap final al davant, menys dura el fum
 function tapa(E, o) {
@@ -829,6 +850,7 @@ function anomena(E, id, x, y) {
 }
 export function noms(E) {
   const { ctx } = E.v;
+  const h = E.s.hero;
   const L = [];
   const B = E.s.far ? null : E.s.boss;
   for (const o of E.noms) {
@@ -841,6 +863,7 @@ export function noms(E) {
     const x = clamp(o.x, E.cam.x - E.w + w / 2 + 3, E.cam.x + E.w - w / 2 - 3);
     let y = clamp(o.y - 30 - 7 * surt(Math.min(1, o.t)), E.cam.y - E.h + 62, E.cam.y + E.h - 58);
     if (B && Math.abs(x - B.x) < 34 + w / 2 && y > B.y - 92 && y < B.y + 12) y = Math.max(B.y - 94, E.cam.y - E.h + 62); // ni que tapi el cap final: li queda a sobre
+    if (Math.abs(x - h.x) < 9 + w / 2 && y > h.y - 44 && y < h.y + 10) y = h.y - 45; // ni l'heroi, ni la seva vida
     for (const [px, py, pw] of L) if (Math.abs(px - x) < (pw + w) / 2 && Math.abs(py - y) < 13.5) y = py - 14;
     L.push([x, y, w]);
     ctx.globalAlpha = a;
@@ -892,48 +915,38 @@ export function cartell(E, b) {
   const W = cv.width;
   const k = clamp(b.t / 0.22, 0, 1);
   const out = clamp((b.dur - b.t) / 0.35, 0, 1);
-  const y = cv.height * alcada(E, b, 0.28);
   const [A, B] = dos(b.reaccio);
-  const lletra = 13.5 * u * Math.min(1.15, ACC.text);
+  const lletra = 12 * u * Math.min(1.15, ACC.text);
+  const pas = lletra * 1.26;
   ctx.font = `600 ${lletra}px "Rebot Text", sans-serif`;
-  // El que fa, en tantes línies com calgui
-  const L = [''];
-  for (const p of tr(b.sub).split(' ')) {
-    const t = L[L.length - 1] ? `${L[L.length - 1]} ${p}` : p;
-    if (ctx.measureText(t).width > W * 0.86 && L[L.length - 1]) L.push(p);
-    else L[L.length - 1] = t;
-  }
-  const pas = lletra * 1.28;
-  const baix = 24 * u + L.length * pas + 15 * u;
-  ctx.globalAlpha = k * out;
-  const g = ctx.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0, 'rgba(6,5,9,0.1)');
-  g.addColorStop(0.2, 'rgba(6,5,9,0.8)');
-  g.addColorStop(0.8, 'rgba(6,5,9,0.8)');
-  g.addColorStop(1, 'rgba(6,5,9,0.1)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, y - 62 * u, W, 62 * u + baix);
-  // Les dues menes, que s'ajunten
-  const q = Math.round(34 * u);
-  const d = (22 + 26 * (1 - surt(k))) * u;
-  for (const [m, s] of [[A, -1], [B, 1]]) {
-    ctx.globalAlpha = 0.5 * k * out;
-    ctx.drawImage(halo(m.color, 0.35, 0.35), W / 2 + s * d - q, y - 40 * u - q, q * 2, q * 2);
-    ctx.globalAlpha = k * out;
-    ctx.drawImage(icon(m.icon, q), W / 2 + s * d - q / 2, y - 40 * u - q / 2, q, q);
-  }
-  retol(ctx, '+', W / 2, y - 40 * u, 20 * u, PAL.bone);
+  const L = linies(ctx, tr(b.sub), W * 0.74);
+  const ws = Math.max(...L.map((t) => ctx.measureText(t).width), b.peu ? ctx.measureText(tr(b.peu)).width : 0);
   const nom = tr(b.text);
-  const mida = 31 * u * (0.8 + 0.2 * surt(k));
+  const q = Math.round(23 * u);
+  const icones = q * 2 + 13 * u;
+  ctx.font = '100px "Rebot Tinta", sans-serif';
+  const mida = Math.min(21 * u, ((W * 0.8 - icones) * 100) / ctx.measureText(nom).width);
   ctx.font = `${mida}px "Rebot Tinta", sans-serif`;
   const w = ctx.measureText(nom).width;
-  const c = ctx.createLinearGradient(W / 2 - w / 2, 0, W / 2 + w / 2, 0);
+  const alt = 30 * u + (L.length + (b.peu ? 1 : 0)) * pas + 8 * u;
+  const y0 = cv.height * alcada(E, b) - 22 * u;
+  ctx.globalAlpha = k * out;
+  planxa(ctx, u, W / 2, y0 + alt / 2, Math.max(ws, w + icones + 7 * u) + 22 * u, alt, withAlpha(B.color, 0.55));
+  // Les dues menes, que s'ajunten
+  const y = y0 + 18 * u;
+  const x = W / 2 - (w + icones + 7 * u) / 2;
+  const d = 14 * (1 - surt(k)) * u;
+  ctx.drawImage(icon(A.icon, q), x - d, y - q / 2, q, q);
+  ctx.drawImage(icon(B.icon, q), x + icones - q + d, y - q / 2, q, q);
+  retol(ctx, '+', x + icones / 2, y, 14 * u, PAL.bone);
+  const x1 = x + icones + 7 * u;
+  const c = ctx.createLinearGradient(x1, 0, x1 + w, 0);
   c.addColorStop(0.1, A.color);
   c.addColorStop(0.5, '#fff8ea');
   c.addColorStop(0.9, B.color);
-  retol(ctx, nom, W / 2, y - 2 * u, mida, c);
-  L.forEach((t, i) => retol(ctx, t, W / 2, y + 25 * u + i * pas, lletra, PAL.bone, 'center', 'Rebot Text'));
-  if (b.peu) retol(ctx, tr(b.peu), W / 2, y + 27 * u + L.length * pas, 12 * u, '#ffb3dc', 'center', 'Rebot Text');
+  retol(ctx, nom, x1, y + 0.5 * u, mida, c, 'left');
+  L.forEach((t, i) => retol(ctx, t, W / 2, y0 + 40 * u + i * pas, lletra, PAL.bone, 'center', 'Rebot Text'));
+  if (b.peu) retol(ctx, tr(b.peu), W / 2, y0 + 40 * u + L.length * pas, lletra, '#ffb3dc', 'center', 'Rebot Text');
   ctx.globalAlpha = 1;
 }
 

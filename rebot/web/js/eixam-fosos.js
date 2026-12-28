@@ -101,7 +101,7 @@ export function reaccioCasa(a) {
   return m && n && m !== n ? reaccioDe(m, n) : null;
 }
 // Dos talismans. QUAN: cada quant passa (cops, morts, segons o passos, segons quin sigui). PASSA: el que en surt i, com a mínim, quants segons han de passar entre dues vegades (cd)
-export const QUAN = { espines: 1, cor: 1, botes: 240, mussol: 1.8, trevol: 12, pedra: 1, bossa: 40, pic: 40, ratxa: 10, emboscada: 30, guant: 40, bena: 8, esquitx: 20, molla: 8 };
+export const QUAN = { espines: 1, cor: 1, botes: 240, mussol: 1.8, trevol: 12, pedra: 1, bossa: 40, pic: 40, ratxa: 10, emboscada: 30, guant: 20, bena: 8, esquitx: 20, molla: 8 };
 export const PASSA = {
   cor: { cd: 10, n: 1 },
   botes: { cd: 5, T: 3, spd: 0.4 },
@@ -110,7 +110,7 @@ export const PASSA = {
   pedra: { cd: 7, T: 4, dmg: 0.6 },
   bossa: { cd: 6, n: 7, part: 0.06 },
   pic: { cd: 8 },
-  ratxa: { cd: 7, T: 4, touch: 2 },
+  ratxa: { cd: 7, T: 5, touch: 2 },
   emboscada: { cd: 7 },
   guant: { cd: 4, r: 78, dmg: 26, push: 280, stun: 0.4 },
   bena: { cd: 8, T: 1.5 },
@@ -198,12 +198,12 @@ export const QUAN_ES = {
   botes: 'Cada cent passos',
   mussol: 'Quan t’estàs quiet un moment',
   trevol: 'Cada dotze crítics',
-  pedra: 'Amb cada fuetada ben carregada',
+  pedra: 'Amb cada molinet ben carregat',
   bossa: 'Cada quaranta cuques de llum',
   pic: 'Cada quaranta enemics morts',
   ratxa: 'Cada deu reaccions seguides',
   emboscada: 'Cada trenta enemics que toques per primer cop',
-  guant: 'Cada quaranta enemics que toquen els artefactes',
+  guant: 'Cada vint enemics que toca el molinet',
   bena: 'Després de vuit segons sense cap cop',
   esquitx: 'Cada vint esclats',
   molla: 'Cada vuit segons',
@@ -216,7 +216,7 @@ export const PASSA_QUE = {
   pedra: 'fas un 60 % més de mal durant quatre segons',
   bossa: 'cau un grapat de cuques de llum',
   pic: 'cau una moneda',
-  ratxa: 'els artefactes piquen el triple en tocar durant quatre segons',
+  ratxa: 'el molinet pica el triple durant cinc segons',
   emboscada: 'tots els enemics tornen a rebre el primer cop',
   guant: 'una onada ho empeny tot enfora',
   bena: 'no et poden fer mal durant un segon i mig',

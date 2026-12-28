@@ -3,7 +3,7 @@
 import * as X from './eixam.js';
 import { COSES, LLOCS } from './eixam-camp.js';
 import { ARTEFACTES, RECEPTES, FOES, TOMBA, FANALS, NITS, GRAUS, FETS, TRETS, MENES, REACCIONS, RUTA, MAPES, PASSOS, DARRER, VIATGE, tretDiu } from './eixam-dades.js';
-import { mida, pinta, midaMostra, pintaMostra, resolucio, esFerit, escala } from './eixam-dibuix.js';
+import { mida, pinta, midaMostra, pintaMostra, resolucio, esFerit, escala, LLETRA } from './eixam-dibuix.js';
 import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
@@ -56,7 +56,7 @@ const nomNit = (s) => (s.grau ? T('{a} · {b}', { a: tr(NITS[s.nit].name), b: tr
 
 // El que s'està veient al camp i s'acaba sol. En passar a un altre mapa, comença de zero.
 const net = () => ({
-  fx: FX.createFx(), brases: [], talls: [], batudes: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [],
+  fx: Object.assign(FX.createFx(), { lletra: LLETRA }), brases: [], talls: [], batudes: [], fils: [], ratlles: [], punxes: [], batecs: [], esquerdes: [], creus: [], arrels: [], estrebades: [], esferes: [], gebres: [],
   tapes: new Map(), // coses del camp que tapen l'heroi, i com de transparents es veuen
   forts: [], ferits: new Set(), enemic: null, assenyalat: 0, capHp: 1,
   lluna: 0, // com de roja és la nit ara mateix (la lluna roja entra i se'n va a poc a poc)
@@ -121,17 +121,17 @@ export function inicia(o) {
   for (const a of s.slots) E.vists.add(idDe(a)); // els que ja es portaven no s'estrenen
   E.or.veu = s.gold;
   E.girs = s.tro.total;
-  UI.pauseButton(true, pausa);
+  UI.pauseButton(true, pausa, true);
   A.music(NITS[s.nit].musica);
   if (s.far) [E.cam.x, E.cam.y] = FD.camera(E);
   if (o.nit) {
     if (!s.far) [E.cam.x, E.cam.y] = [s.hero.x, s.hero.y];
     E.capHp = s.boss ? s.boss.hp / s.boss.maxHp : 1;
   } else {
-    avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: primera ? 4 : 2.6, y: s.far ? 0.73 : 0.3 });
+    avisa({ text: nomNit(s), sub: NITS[s.nit].inici, dur: primera ? 4 : 2.6, y: s.far ? 0.63 : 0 });
     // I el tret de l'heroi amb què s'hi entra, en una frase (la primera nit, amb l'objectiu i el gest ja n'hi ha prou)
     const d = TRETS[id];
-    if (!primera) avisa({ segueix: true, text: put(`${tr(d.name)}${['', ' II', ' III', ' IV'][s.tret.rang]}`), sub: d.hint, icones: [d.icon], color: '#ffd98a', dur: 3, y: 0.3 });
+    if (!primera) avisa({ segueix: true, text: put(`${tr(d.name)}${['', ' II', ' III', ' IV'][s.tret.rang]}`), sub: d.hint, icones: [d.icon], color: '#ffd98a', dur: 3 });
   }
   window.addEventListener('keydown', tecla);
   window.addEventListener('keyup', tecla);
@@ -296,7 +296,7 @@ export function pausa() {
   UI.settings({
     run: true,
     opts: E.save.opts,
-    note: [put(`${h.name}, ${nomNit(E.s)}. ${T('Mapa {n} de {total}', { n: E.s.mapa + 1, total: PASSOS })}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina i els artefactes et segueixen en filera; atura’t i giren al teu voltant.')],
+    note: [put(`${h.name}, ${nomNit(E.s)}. ${T('Mapa {n} de {total}', { n: E.s.mapa + 1, total: PASSOS })}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina per carregar el molinet; atura’t i pica tot el que tens al voltant.')],
     relics: E.s.slots.map(idDe),
     relicsName: E.s.tro.total ? 'Artefactes i troballes' : 'Artefactes',
     trob: E.s.tro.ordre.map((k) => [iconaDe(k), E.s.tro.n[k]]),
@@ -1469,8 +1469,8 @@ function primeres() {
   const { s, apres } = E;
   if (s.hero.walk) apres.camina += 1 / 60;
   if (apres.camina < 0.6) return E.time > 0.6 ? 'Arrossega el dit per caminar' : '';
-  if (apres.fuets < 1) return s.load > 0.7 ? 'Ara deixa anar el dit:\nels artefactes s’enrosquen i piquen fort' : '';
-  if (s.re.total && apres.fortes < 1 && s.load > 0.7) return 'Deixa anar el dit entre els marcats:\nla fuetada els fa reaccionar tots';
+  if (apres.fuets < 1) return s.load > 0.7 ? 'Ara deixa anar el dit:\nel molinet pica tot el que tens al voltant' : '';
+  if (s.re.total && apres.fortes < 1 && s.load > 0.7) return 'Deixa anar el dit entre els marcats:\nel molinet els fa reaccionar tots';
   if (s.level < 2 && s.gems.length > 1) return 'Recull les cuques de llum:\namb prou llum puges de nivell';
   const l = s.lamps.find((o) => !o.lit && o.near);
   if (l && s.lit < 1) return 'Lluita dins del cercle:\ncada enemic vençut encén una mica el fanal';
@@ -1690,7 +1690,7 @@ export function tick(dt, cec = false) {
       if (E.pas.t === 0) aPunt();
       if (VI.avancaPas(E, dt)) {
         E.arrenca = 0;
-        UI.pauseButton(true, pausa);
+        UI.pauseButton(true, pausa, true);
       }
     } else if (E.gel > 0) E.gel -= dt;
     else {

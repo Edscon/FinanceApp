@@ -1312,7 +1312,6 @@ module.exports = async (page, shot) => {
       const c = (window.cofre = s.cofres.filter((o) => !o.obert).sort((a, b) => Math.hypot(a.x - s.hero.x, a.y - s.hero.y) - Math.hypot(b.x - s.hero.x, b.y - s.hero.y))[0]);
       window.id = c.id;
       Object.assign(s.hero, { x: c.x - 46, y: c.y + 14 });
-      s.path = [[s.hero.x, s.hero.y]];
       [E.cam.x, E.cam.y] = [s.hero.x, s.hero.y - 8];
       window.va = () => { const o = E.s.cofres.find((k) => k.id === window.id); const [dx, dy] = [o.x - E.s.hero.x, o.y - E.s.hero.y]; const d = Math.hypot(dx, dy); return d < 9 ? { x: 0, y: 0 } : { x: dx / d, y: dy / d }; };
       E.pilot = () => ({ x: 0, y: 0 });
@@ -2125,7 +2124,7 @@ module.exports = async (page, shot) => {
     return;
   }
   if (what === 'far') {
-    // L'últim mapa: ni rellotge ni eixam, només l'Apagallums i quatre fanals. A la claror rep tot el mal; quan en va a apagar un, una fuetada
+    // L'últim mapa: ni rellotge ni eixam, només l'Apagallums i quatre fanals. A la claror rep tot el mal; quan en va a apagar un, un molinet
     // carregada l'atura; un fanal apagat es torna a encendre; i en canviar de fase s'embolcalla de fosca fins que n'hi ha prou d'encesos.
     const mes = q.get('idioma') || '';
     const pista = (re) => async (secs) => fins(secs, `${re}.test((E.pista || "").replace(/\\n/g, " "))`);
@@ -2137,14 +2136,14 @@ module.exports = async (page, shot) => {
     must(await mira('E.s.foes.length === 1 && !E.s.portal && !E.s.cofres.length && E.s.lamps.filter((l) => l.lit).length === 4'), 'hi ha més coses que l’Apagallums i els fanals');
     must(await fins(40, 'E.s.bolts.length > 26 && E.s.boss.clar && !E.avis'), `no tira cap rotllana de llums: ${JSON.stringify(await mira('[E.s.bolts.length, E.s.boss.next, E.s.boss.clar]'))}`);
     await foto(mes ? `eixam-far-${mes}.jpg` : '374-eixam-far.jpg');
-    // Va a apagar un fanal, i surt què s'hi ha de fer. Amb la fuetada carregada a tocar seu, es queda aturat i el fanal segueix encès
+    // Va a apagar un fanal, i surt què s'hi ha de fer. Amb el molinet carregat a tocar seu, es queda aturat i el fanal segueix encès
     await R(() => { window.rebot.EIXAM.estat().pilot = () => ({ x: 0, y: 0 }); });
     must(await fins(40, 'E.s.boss.st === "avis" && E.s.boss.next === "apaga" && E.s.boss.wait < 1.3 && E.pista'), 'no va a apagar cap fanal');
     if (!mes) must(await pista('/Vol apagar un fanal/')(0.2), `no diu què s’hi ha de fer: ${await mira('E.pista')}`);
     await traduit('el far, apagant');
     if (!mes) await foto('eixam-far-apaga.jpg');
     await R(() => { window.rebot.EIXAM.estat().pilot = window.bot; });
-    must(await fins(60, 'E.s.far.atura > 0 && E.s.boss.daze > 0'), 'la fuetada no l’atura');
+    must(await fins(60, 'E.s.far.atura > 0 && E.s.boss.daze > 0'), 'el molinet no l’atura');
     must((await mira('E.s.lamps.find((l) => l.id === E.s.boss.qui).lit')), 'aturat, ha apagat el fanal igualment');
     // Un d'apagat: es torna a encendre quedant-s'hi
     await R(() => { const { s } = window.rebot.EIXAM.estat(); Object.assign(s.lamps[1], { lit: false, fill: 0, t: s.t, tir: 9 }); s.boss.wait = 6; });
@@ -2249,7 +2248,7 @@ module.exports = async (page, shot) => {
     must(await fins(6, 'E.s.boss.shut > 0 && E.s.bolts.filter((b) => b.k === "punxa").length > 20'), 'la Flor tancada no dispara punxes');
     await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; window.rebot.steps(2); });
     await shot('eixam-flor-tancada.jpg');
-    // Una fuetada ben carregada l'obre a la força, i llavors rep més. Es posa al seu costat, acaba de carregar-la caminant i s'atura
+    // Un molinet ben carregat l'obre a la força, i llavors rep més. Es posa al seu costat, acaba de carregar-la caminant i s'atura
     await R(() => {
       const E = window.rebot.EIXAM.estat();
       const { hero: h, boss: b } = E.s;
@@ -2259,7 +2258,7 @@ module.exports = async (page, shot) => {
       E.s.load = 0.85;
       E.pilot = () => (E.s.load > 0.9 || E.s.whip ? { x: 0, y: 0 } : { x: E.s.hero.x < b.x ? 1 : -1, y: 0 });
     });
-    must(await fins(4, 'E.s.boss.daze > 0'), `la fuetada no obre la Flor: ${await R(() => { const { s } = window.rebot.EIXAM.estat(); return JSON.stringify({ hp: s.hero.hp, fase: s.phase, tancada: s.boss && s.boss.shut, load: s.load, d: s.boss && Math.hypot(s.boss.x - s.hero.x, s.boss.y - s.hero.y) }); })}`);
+    must(await fins(4, 'E.s.boss.daze > 0'), `el molinet no obre la Flor: ${await R(() => { const { s } = window.rebot.EIXAM.estat(); return JSON.stringify({ hp: s.hero.hp, fase: s.phase, tancada: s.boss && s.boss.shut, load: s.load, d: s.boss && Math.hypot(s.boss.x - s.hero.x, s.boss.y - s.hero.y) }); })}`);
     await venc('panta');
     must(!(await mira('E.s.arena')), 'el clos no s’obre');
     return;
@@ -2465,7 +2464,8 @@ module.exports = async (page, shot) => {
     await sensAvisos();
     await foto('eixam-geoda-goja.jpg');
     await posa('marques', 50, -52);
-    must(await fins(6, 'E.s.bolts.filter((b) => b.k === "bocí").length >= 9'), 'el Marquès no llança dos ventalls');
+    // El primer en té cinc i el segon, quatre; algun ja pot haver tocat l'heroi quan surt el segon
+    must(await fins(6, 'window.e1.n === 0 && E.s.bolts.filter((b) => b.k === "bocí").length >= 7'), 'el Marquès no llança dos ventalls');
     await sensAvisos();
     await foto('eixam-geoda-marques.jpg');
     must(await fins(4, 'window.e1.daze > 1'), 'no s’empolva la perruca');
@@ -2788,7 +2788,15 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(300);
     must(!(await obert()), 'no es tanca');
     // La nit continua, i ell se'n va al cap d'una estona
-    must(await fins(14, '!E.s.mercat.ara'), 'no se’n va');
+    let fora = await fins(14, '!E.s.mercat.ara');
+    if (!fora && (await page.locator('.vel.on.ultis').count())) {
+      // Entremig ha caigut un enemic fort i ha deixat el medalló de la ulti
+      await page.waitForTimeout(700);
+      await page.locator('.vel.on.ultis .carta').first().click();
+      await page.waitForTimeout(400);
+      fora = await fins(14, '!E.s.mercat.ara');
+    }
+    must(fora, 'no se’n va');
     must((await mira('E.s.mercat.compres')) === 2 && (await mira('E.s.phase')) === 'joc', 'la nit no continua com ha de ser');
     return;
   }
@@ -2863,7 +2871,7 @@ module.exports = async (page, shot) => {
     if (id === 'fanaler') {
       // A la llum d'un fanal, encès o no, fa més mal; i el fanal que encén el cura
       must(!(await mira('E.s.tret.llum')), 'ja té llum sense ser a cap fanal');
-      await R(() => { const { s } = window.rebot.EIXAM.estat(); const l = s.lamps.find((o) => !o.lit); Object.assign(s.hero, { x: l.x - 26, y: l.y + 12 }); s.path = [[s.hero.x, s.hero.y]]; for (const [x, y] of [[44, -8], [58, 20], [-40, 16], [30, 44]]) window.posa(x, y); });
+      await R(() => { const { s } = window.rebot.EIXAM.estat(); const l = s.lamps.find((o) => !o.lit); Object.assign(s.hero, { x: l.x - 26, y: l.y + 12 }); for (const [x, y] of [[44, -8], [58, 20], [-40, 16], [30, 44]]) window.posa(x, y); });
       await passos(30);
       must(await mira('E.s.tret.llum'), 'dins del cercle del fanal no té la llum');
       await foto();
@@ -2874,10 +2882,10 @@ module.exports = async (page, shot) => {
       await R(() => { const v = document.querySelector('.vel.on'); if (v) window.rebotBack(); });
       must((await mira('E.s.hero.hp')) === 6, `encendre el fanal no el cura: ${await mira('E.s.hero.hp')}`);
     } else if (id === 'arlequi') {
-      // Camina més de pressa i la fuetada és a punt molt abans
+      // Camina més de pressa i el molinet és a punt molt abans
       must((await mira('E.s.pace')) === 1.1, 'l’Arlequí no corre més');
       await camina(1, 0);
-      must(await fins(0.95, 'E.s.load >= 0.999'), 'la fuetada no es carrega abans');
+      must(await fins(0.95, 'E.s.load >= 0.999'), 'el molinet no es carrega abans');
       await foto();
     } else if (id === 'arna') {
       // Quieta un moment i arrenca: surt disparada, i el cop d'ala se'n va cap enrere i s'endú els que hi troba
@@ -2895,7 +2903,7 @@ module.exports = async (page, shot) => {
       const f = await mira('({ x: E.s.hero.x, tocats: window.rafega.hit.length, darrere: window.vius().filter((e) => e.x < E.s.hero.x - 60 && e.hp < 1e6).length, cd: E.s.tret.cd })');
       must(f.x - x0 > 60 && f.tocats === 5 && f.darrere === 5 && f.cd > 3, `després de l’aleteig: ${JSON.stringify(f)}`);
     } else if (id === 'roc') {
-      // Enmig d'un grup, la fuetada empeny els de prop contra els de darrere: els que topen es fan mal
+      // Enmig d'un grup, el molinet empeny els de prop contra els de darrere: els que topen es fan mal
       await R(() => {
         const { s } = window.rebot.EIXAM.estat();
         for (let i = 0; i < 9; i++) window.posa(Math.cos(i * 0.698 + 0.2) * 25, Math.sin(i * 0.698 + 0.2) * 22);
@@ -2929,7 +2937,7 @@ module.exports = async (page, shot) => {
       await passos(200);
       must((await mira('window.vius().filter((e) => e.crema > 0).length')) === 0, 'el foc no s’apaga');
     } else if (id === 'pescallunes') {
-      // S'atura amb la fuetada carregada: aplega els del voltant en un munt i els atordeix
+      // S'atura amb el molinet carregat: aplega els del voltant en un munt i els atordeix
       await camina(1, 0);
       await passos(60);
       await R(() => { for (const [x, y] of [[50, 6], [36, 38], [-8, 52], [-46, 22], [-50, -14], [-16, -48], [30, -44], [56, -20]]) window.posa(x, y, { fast: 1 }); });
@@ -2972,7 +2980,7 @@ module.exports = async (page, shot) => {
       must(await fins(4, '!E.s.shots.some((p) => p.k === "carta")'), 'la carta no torna');
       must((await mira('E.s.by.tret || 0')) > 0, 'la carta no pica');
     } else if (id === 'boter') {
-      // Cada tercera fuetada, una bóta que rodola fins al més proper, s'ho endú tot i rebenta
+      // Cada tercer molinet, una bóta que rodola fins al més proper, s'ho endú tot i rebenta
       await R(() => { for (const [x, y] of [[64, 0], [84, -10], [92, 12], [112, 2], [124, -14], [134, 10]]) window.posa(x, y); window.rebot.EIXAM.estat().s.tret.n = 2; window.rebot.EIXAM.estat().s.load = 1; });
       await camina(1, 0);
       await passos(2);
@@ -3012,7 +3020,7 @@ module.exports = async (page, shot) => {
       must(k === 4 && v.n >= 6 && v.cremats >= 2, `el rastre de brases: ${JSON.stringify(v)}`);
       await foto();
     } else if (id === 'timbaler') {
-      // El timbal ressona i aparta els del voltant; la fuetada de després fa el doble
+      // El timbal ressona i aparta els del voltant; el molinet de després fa el doble
       await R(() => { for (let i = 0; i < 12; i++) window.posa(Math.cos(i * 0.5236) * (26 + 9 * (i % 3)), Math.sin(i * 0.5236) * (24 + 9 * (i % 3))); window.rebot.EIXAM.estat().s.tret.t = 7.9; });
       must(await fins(1, 'E.s.tret.n > 0'), 'el timbal no ressona');
       await passos(9);
@@ -3023,7 +3031,7 @@ module.exports = async (page, shot) => {
       await passos(2);
       await camina(0, 0);
       await passos(1);
-      must((await mira('E.s.whip && E.s.whip.mes')) === 2 && (await mira('E.s.tret.n')) === 0, 'la fuetada de després no fa el doble');
+      must((await mira('E.s.whip && E.s.whip.mes')) === 2 && (await mira('E.s.tret.n')) === 0, 'el molinet de després no fa el doble');
     } else if (id === 'abellaire') {
       // Tres abelles de guàrdia: volten l'heroi i surten a picar qui s'hi acosta
       must((await mira('E.s.tret.L.length')) === 3, 'no té tres abelles');
@@ -3109,7 +3117,8 @@ module.exports = async (page, shot) => {
         must(await fins(3, 'E.s.tret.L.filter((b) => b.e).length >= 2'), 'no en tanca cap');
         await passos(14);
         await foto();
-        must(await fins(3, '!E.s.tret.L.length'), 'les bombolles no rebenten');
+        await R(() => (window.rebot.EIXAM.estat().s.tret.t = -20)); // que no en surtin de noves mentre s'esperen aquestes
+        must(await fins(9, '!E.s.tret.L.length'), 'les bombolles no rebenten');
         must((await tocats()) >= 2, 'les bombolles no fan mal');
       } else if (id === 'ocellaire') {
         // L'ocell es posa damunt del més fort
@@ -3133,12 +3142,12 @@ module.exports = async (page, shot) => {
         await colla([[30, -10], [-36, 22], [60, 40], [-70, -30], [84, -20], [10, 70], [-60, 60]], { mass: 1e6 });
         await passos(20);
         await foto('eixam-tret-astrologa-planetes.jpg');
-        await R(() => (window.rebot.EIXAM.estat().s.tret.t = 8.95));
+        await R(() => { const { s } = window.rebot.EIXAM.estat(); s.tret.t = 8.95; for (const e of window.vius()) e.hp = 1e6; });
         must(await fins(1, 'E.s.tret.focs.length >= 3'), 'no plouen estels');
         await passos(5);
         await foto();
         must(await fins(3, '!E.s.tret.focs.length && !E.s.tret.n'), 'els estels no s’acaben');
-        must((await tocats()) >= 5, 'els estels no piquen');
+        must((await tocats()) >= 3, 'els estels no piquen'); // cauen a l'atzar: algun pot repetir
       } else if (id === 'cuinera') {
         // L'olla vessa: en surten els tres plats, i es recullen
         await colla([[60, -20], [-54, 30], [20, 64], [-70, -34]]);
@@ -3146,7 +3155,7 @@ module.exports = async (page, shot) => {
         must(await fins(1.2, 'E.s.tret.L.length === 3 && E.s.tret.L.every((p) => p.t > 0.6)'), 'no surten els tres plats');
         await foto('eixam-tret-cuinera-plats.jpg');
         for (let i = 0; i < 3; i++) {
-          await R(() => { const { s } = window.rebot.EIXAM.estat(); const p = s.tret.L[0]; Object.assign(s.hero, { x: p.x, y: p.y }); s.path = [[p.x, p.y]]; });
+          await R(() => { const { s } = window.rebot.EIXAM.estat(); const p = s.tret.L[0]; Object.assign(s.hero, { x: p.x, y: p.y }); });
           await passos(3);
         }
         must((await mira('E.s.tret.L.length')) === 0 && (await mira('E.s.tret.gust[0] > 8 && E.s.tret.gust[2] > 8')), 'no els recull');

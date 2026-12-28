@@ -202,7 +202,7 @@ export function plaques(E) {
     const q = PECA[l.k];
     const nom = tr(d.name);
     const text = descDe(l.k);
-    const m = 7.4 * Math.min(1.25, ACC.text);
+    const m = 9 * Math.min(1.25, ACC.text);
     ctx.font = '11.5px "Rebot Tinta", sans-serif';
     const w0 = ctx.measureText(nom).width;
     ctx.font = `600 ${m}px "Rebot Text", sans-serif`;

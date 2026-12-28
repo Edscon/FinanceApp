@@ -12,6 +12,8 @@ import fnmatch, json, os, sys
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+import terres
 SORTIDA = os.path.join(AQUI, 'sortida')
 JOC = os.path.join(SORTIDA, 'joc')  # cada dibuix, retallat i a la mida del joc, abans d'anar al full
 ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
@@ -214,26 +216,13 @@ def passa(carpeta, nom, K, e):
     return r, [w, h, K, round((m['ox'] * k - x0) * w / (x1 - x0), 1), round((oy * k - y0) * h / (y1 - y0), 1)]
 
 
-# Terres que es repeteixen (fig_eixam.py): el dibuix sobra M unitats per banda, i allà es fon amb l'altra vora
-CAMPS = {'camp_nit': (256, 8, 76), 'camp_panta': (256, 8, 76), 'camp_farga': (256, 8, 76), 'camp_vila': (256, 8, 56), 'camp_geoda': (256, 8, 42), 'camp_far': (256, 8, 70)}  # costat, marge i qualitat
+# Els terres de L'Eixam, que es repeteixen: es pinten sols (terres.py). TROS: les unitats que fa cada un
+CAMPS = {f'camp_{nom}': 88 for nom in terres.MAPES}  # qualitat
+TROS = 384
 
 
-def camp(nom, L, M):
-    import numpy as np
-    fin = os.path.join(SORTIDA, 'fin')
-    k = json.load(open(os.path.join(fin, nom + '.meta.json')))['k']  # píxels per unitat; exporta.cjs hi deixa una unitat de marge
-    im = np.asarray(Image.open(os.path.join(fin, nom + '.png')).convert('RGB')).astype(np.float32)[k:, k:]
-    l, m = L * k, M * k
-
-    def lliga(a):
-        t = a[m:m + l].copy()
-        w = .5 + .5 * (np.arange(m) + .5) / m
-        w = (w * w * (3 - 2 * w)).reshape((-1, 1, 1))
-        t[:m] = a[m:2 * m] * w + a[m + l:l + 2 * m] * (1 - w)
-        t[-m:] = a[l:l + m] * w[::-1] + a[:m] * (1 - w[::-1])
-        return t
-    t = lliga(lliga(im).transpose(1, 0, 2)).transpose(1, 0, 2)
-    return Image.fromarray(t.clip(0, 255).round().astype('uint8')), [l, l, k, 0, 0]
+def camp(nom):
+    return terres.pinta(nom[5:]), [terres.COSTAT, terres.COSTAT, round(terres.COSTAT / TROS, 4), 0, 0]
 
 
 # ---------- Els fulls ----------
@@ -342,13 +331,13 @@ def main():
     for carpeta, K, noms in GRUPS:
         for nom, e in noms.items():
             troba(nom, lambda: passa(carpeta, nom, K, e) if os.path.exists(os.path.join(SORTIDA, carpeta, nom + '.png')) else None)
-    for nom, (L, M, q) in CAMPS.items():
-        troba(nom, lambda: camp(nom, L, M) if os.path.exists(os.path.join(SORTIDA, 'fin', nom + '.png')) else None)
+    for nom in CAMPS:
+        troba(nom, lambda: camp(nom) if nom in tria else None)  # triguen un minut cada un: només si es demanen
     json.dump(fitxes, open(desats, 'w'))
     obre = lambda nom: Image.open(os.path.join(JOC, nom + '.png'))
 
     taula, vius = {}, set()
-    sol = lambda nom: next((q for p, q in SOLS.items() if fnmatch.fnmatchcase(nom, p)), None) or (CAMPS[nom][2] if nom in CAMPS else None)
+    sol = lambda nom: next((q for p, q in SOLS.items() if fnmatch.fnmatchcase(nom, p)), None) or CAMPS.get(nom)
     petits = []
     for nom in fitxa:
         q = sol(nom)

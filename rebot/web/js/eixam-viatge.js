@@ -351,34 +351,34 @@ function figura(ctx, nom, x, y, w, h) {
 
 // ---------- El rellotge ----------
 
-// Al mig de dalt: el que queda per al cap final; o, amb el portal obert, el que fa que s'hi està de més i per quant es multipliquen els punts.
-// Retorna fins on arriba, perquè el que hi va a sota s'hi posi.
-export function rellotge(E, y1) {
+// El que queda per al cap final o, amb el portal obert, el que fa que s'hi està de més. (x, y): el costat esquerre, a mitja alçada
+export function rellotge(E, x, y) {
+  const { ctx, u } = E.v;
+  const { s } = E;
+  if (s.portal) return void retol(ctx, `+${temps(obertPortal(s) ? s.portal.t : 0)}`, x, y, 22 * u, '#ff9c86', 'left');
+  const q = queda(s);
+  const n = Math.ceil(q);
+  const [a, b] = VIATGE.avisos;
+  const c = q <= 0 ? 'rgba(221,214,198,0.45)' : n <= b ? '#ff7a68' : n <= a ? '#ffa06a' : n <= VIATGE.desperta ? '#ffcf6e' : PAL.bone;
+  // Els últims segons batega: cada segon fa un cop i es calma
+  const cop = n <= b && q > 0 && !ACC.calm ? (q % 1) ** 3 : 0;
+  retol(ctx, temps(n), x, y, 22 * u * (1 + 0.24 * cop + 0.3 * E.quedaT), c, 'left');
+}
+// Amb el portal obert, al mig: els punts que s'hi van fent i qui és el següent del rànquing. Retorna fins on arriba
+export function farmeja(E, y1) {
   const { ctx, cv, u } = E.v;
   const { s } = E;
   const W = cv.width;
-  if (!s.portal) {
-    const q = queda(s);
-    const n = Math.ceil(q);
-    const [a, b] = VIATGE.avisos;
-    const c = n <= b ? '#ff7a68' : n <= a ? '#ffa06a' : n <= VIATGE.desperta ? '#ffcf6e' : PAL.bone;
-    // Els últims segons batega: cada segon fa un cop i es calma
-    const cop = n <= b && q > 0 && !ACC.calm ? (q % 1) ** 3 : 0;
-    retol(ctx, temps(n), W / 2, y1, 22 * u * (1 + 0.24 * cop + 0.3 * E.quedaT), c);
-    return y1 + 19 * u;
-  }
-  const obert = obertPortal(s);
   const m = mult(s);
-  retol(ctx, `+${temps(obert ? s.portal.t : 0)}`, W / 2, y1, 22 * u, '#ff9c86');
   const punts = num(Math.floor(s.punts));
   const per = m > 1 ? `×${num(m, 1)}` : '';
-  const mida = 14 * u;
+  const mida = 17 * u;
   ctx.font = `${mida}px "Rebot Tinta", sans-serif`;
   const wp = ctx.measureText(punts).width;
   const wm = per ? ctx.measureText(per).width + 7 * u : 0;
-  const q = 15 * u;
+  const q = 17 * u;
   const x = W / 2 - (q + 4 * u + wp + wm) / 2;
-  const y = y1 + 20 * u;
+  const y = y1 + 2 * u;
   ctx.drawImage(icon('estrella', Math.round(q)), x, y - q / 2 - u, q, q);
   retol(ctx, punts, x + q + 4 * u, y, mida, PAL.bone, 'left');
   if (per) retol(ctx, per, x + q + 11 * u + wp, y, mida * (1 + 0.6 * E.multT), PAL.gold, 'left');

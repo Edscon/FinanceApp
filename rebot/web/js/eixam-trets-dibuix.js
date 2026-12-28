@@ -561,7 +561,7 @@ export function damunt(E) {
     }
   }
   else if (h.type === 'timbaler' && T.n > 0) {
-    // Després del redoble: el cercle dels peus diu quant li queda per fer la fuetada doble
+    // Després del redoble: el cercle dels peus diu quant li queda per fer el molinet doble
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
     ctx.strokeStyle = withAlpha('#ffb648', 0.85);

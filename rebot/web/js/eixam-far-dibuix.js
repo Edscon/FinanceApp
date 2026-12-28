@@ -577,7 +577,7 @@ export function marcador(E, y1) {
   const ple = !b ? 0 : b.st === 'entra' ? clamp((ENTRADA.apagallums.cop - b.wait) / 0.55, 0, 1) : 1; // com les dels altres caps: s'omple quan ja ha caigut
   if (ple) {
     retol(ctx, tr(FOES[b.type].name), W / 2, y1 - 2 * u, 16 * u, PAL.bone);
-    const bw = 150 * u;
+    const bw = 132 * u;
     const x = Math.round(W / 2 - bw / 2);
     const y = Math.round(y1 + 12 * u);
     const k = clamp(b.hp / b.maxHp, 0, ple);
@@ -642,7 +642,7 @@ export function pista(E) {
     if (V[id] > 7) (P[id] = 1), (E.desar = true);
     return t;
   };
-  if (e.st === 'avis' && e.next === 'apaga') return cal('far_atura', 'Vol apagar un fanal! Deixa anar el dit\na tocar seu amb la fuetada carregada');
+  if (e.st === 'avis' && e.next === 'apaga') return cal('far_atura', 'Vol apagar un fanal! Deixa anar el dit\na tocar seu amb el molinet carregat');
   if (e.mantell) {
     const t = cal('far_mantell', T('La fosca el tapa: no li fa mal res\nfins que hi hagi {n} fanals encesos', { n: e.mantell }));
     if (t) return t;
@@ -795,7 +795,7 @@ export function senyal(E, ev, { avisa, anell }) {
       else if (ev.what === 'corona' || ev.what === 'gira') A.play('reculls', undefined, 0.3);
       else if (ev.what === 'marea') A.play('marea', undefined, 0.3);
       else if (ev.what === 'totfosc') {
-        avisa({ text: 'Ho vol apagar tot', sub: 'Atura’l amb la fuetada carregada', color: FRED, dur: 2, y: BAIX });
+        avisa({ text: 'Ho vol apagar tot', sub: 'Atura’l amb el molinet carregat', color: FRED, dur: 2, y: BAIX });
         A.play('fosca');
       }
       return true;
@@ -852,7 +852,7 @@ export function senyal(E, ev, { avisa, anell }) {
       E.lent = 1.2;
       E.avis = null;
       E.cua.length = 0;
-      avisa({ text: NITS[s.nit].final, dur: 5, color: '#ffe9c0', y: 0.24 });
+      avisa({ text: NITS[s.nit].final, dur: 5, color: '#ffe9c0' });
       anell(ev.x, ev.y - 20, 10, 280, '#ffe0a0', 1.2, 5, true);
       FX.sparks(fx, ev.x, ev.y - 40, 44, PAL.gold, 230);
       FX.dust(fx, ev.x, ev.y - 20, 20, '#2f3868', 90);

@@ -1,8 +1,8 @@
 // eixam-far.js — L'Eixam: les regles de l'últim mapa. Dalt d'un far apagat no hi ha eixam, ni rellotge, ni cofres: només l'Apagallums i quatre fanals.
 //
 // Si li toca la claror d'algun fanal, l'Apagallums rep tot el mal; a les fosques, gairebé gens. Per això els va apagant. Un fanal es torna a encendre
-// quedant-s'hi al costat una estona o, de cop, aturant-s'hi amb la fuetada carregada; i, si ell és a prop, l'esclat de llum l'enlluerna. També se'l pot
-// aturar amb una fuetada carregada mentre n'apaga un, o fer-lo envestir contra el pilar del mig. A l'heroi tampoc no li convenen les fosques: en surten mans.
+// quedant-s'hi al costat una estona o, de cop, aturant-s'hi amb el molinet carregat; i, si ell és a prop, l'esclat de llum l'enlluerna. També se'l pot
+// aturar amb un molinet carregat mentre n'apaga un, o fer-lo envestir contra el pilar del mig. A l'heroi tampoc no li convenen les fosques: en surten mans.
 // I des de la segona fase, un fanal apagat és d'ell: cada tant en surten llums robades cap a l'heroi, fins que es torna a encendre.
 // Fa quatre fases (FAR.talls), i no se'n salta cap per fort que se li pegui. En canviar de fase ho apaga tot i s'embolcalla de fosca: no li fa mal res fins
 // que hi ha uns quants fanals encesos alhora, i llavors la fosca es trenca i es queda estabornit. A l'última, el que l'acaba és la llum: el quart fanal és
@@ -46,7 +46,6 @@ export function far({ hurt, spawn, pick }) {
     s.clock.boss = FAR.ve;
     [h.x, h.y] = FAR.entra;
     h.dir = -Math.PI / 2;
-    s.path = [[h.x, h.y]];
   }
 
   // ---------- Els fanals ----------
@@ -82,7 +81,7 @@ export function far({ hurt, spawn, pick }) {
     for (let i = 0; i < q.n[f]; i++) llum(s, l, an + (i - (q.n[f] - 1) / 2) * q.obre, q.v);
     ev(s, 'escup', { x: l.x, y: l.y, id: l.id });
   }
-  // La fuetada carregada encén de cop el fanal apagat que té més a prop
+  // El molinet carregat encén de cop el fanal apagat que té més a prop
   function fuet(s, pow) {
     if (!s.far || pow < FAR.fuet[1] || s.phase !== 'joc') return;
     const h = s.hero;
@@ -103,7 +102,7 @@ export function far({ hurt, spawn, pick }) {
     s.far[com]++;
     ev(s, com, { x: e.x, y: e.y });
   }
-  // Una fuetada carregada l'enxampa apagant un fanal, o a punt d'apagar-los tots
+  // Un molinet carregat l'enxampa apagant un fanal, o a punt d'apagar-los tots
   function esquerda(s, e) {
     if (e.st === 'va' || (e.st === 'avis' && (e.next === 'apaga' || e.next === 'totfosc'))) atura(s, e, FAR.atura, 'atura');
   }

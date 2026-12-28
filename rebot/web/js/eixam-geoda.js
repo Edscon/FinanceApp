@@ -102,7 +102,7 @@ export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, p
       }
       if (!crescut(v)) continue;
       const r = v.or === 2 ? 17 : CRISTALLS.toca;
-      if (hyp(h.x - v.x, h.y - v.y) < r || s.slots.some((a) => hyp(a.x - v.x, a.y - v.y) < r)) peta(s, v);
+      if (hyp(h.x - v.x, h.y - v.y) < Math.max(r, s.whip ? s.whip.r : 0)) peta(s, v);
       else if (!v.rosa && (v.life -= dt) <= 0) {
         v.gone = true;
         ev(s, 'vidre_fon', v.x, v.y);

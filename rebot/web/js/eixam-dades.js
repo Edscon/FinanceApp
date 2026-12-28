@@ -1,14 +1,14 @@
 // eixam-dades.js — L'Eixam, el mode sense rebots: artefactes, fusions, enemics i etapes de la nit. Només dades.
 
-// Els artefactes segueixen l'heroi: en filera quan camina (la cua) i girant al seu voltant quan s'atura (la roda).
-// Tots piquen pel sol fet de tocar; a més, cadascun fa una cosa. Les icones són les de les relíquies.
+// Els artefactes surten de l'heroi i ataquen sols. A més, tots compten al molinet: el cop que fa l'heroi en aturar-se (vegeu eixam.js).
+// Les icones són les de les relíquies.
 // q: xifres per nivell (I, II i III). cd: segons entre atac i atac. r: radi. far: fins on arriba.
 // st: el que canvia de l'heroi (talismans), també per nivell.
 // tancat: no surt fins que s'obre amb una proesa (vegeu PROESES); la nit rep els que hi ha oberts a `oberts`.
 // mena: de què és el seu cop (vegeu MENES). La Constel·lació en té dues: la dels orbes i la dels llampecs que els lliguen.
 export const ARTEFACTES = {
   // --- Armes: ataquen soles ---
-  orbes: { name: 'Orbes', mena: 'esperit', desc: 'Dos orbes. Quan t’atures, giren al teu voltant i piquen qui toquen.', up: ['Tres orbes, més forts i més lluny.', 'Quatre orbes, més forts i més lluny.'], q: { n: [2, 3, 4], dmg: [11, 15, 21], r: [36, 42, 48] } },
+  orbes: { name: 'Orbes', mena: 'esperit', desc: 'Dos orbes que fan guàrdia al teu voltant i piquen qui toquen.', up: ['Tres orbes, més forts i més lluny.', 'Quatre orbes, més forts i més lluny.'], q: { n: [2, 3, 4], dmg: [11, 15, 21], r: [36, 42, 48] } },
   espurna: { name: 'Llampec', mena: 'llamp', desc: 'Fulmina l’enemic més proper.', up: ['Més fort, i salta a dos enemics més.', 'Més fort, i salta a cinc enemics més.'], q: { cd: [1, 0.85, 0.7], dmg: [26, 32, 38], far: [78, 90, 102], salts: [0, 2, 5] } },
   baldufa: { name: 'Baldufa', mena: 'cop', desc: 'Surt rodant i va d’un enemic a l’altre.', up: ['Pica més fort i en toca més.', 'Pica més fort i encara en toca més.'], q: { cd: [2.4, 2, 1.6], dmg: [18, 26, 36], salts: [7, 10, 14] } },
   polvora: { name: 'Pólvora', mena: 'foc', desc: 'Deixa barrils a terra que esclaten quan algú els toca.', up: ['Esclats més grossos i més sovint.', 'Esclats encara més grossos i més sovint.'], q: { cd: [2.6, 2.2, 1.8], dmg: [30, 50, 76], r: [25, 29, 34] } },
@@ -30,7 +30,7 @@ export const ARTEFACTES = {
   carambell: { name: 'Caramell de glaç', mena: 'glac', tancat: true, desc: 'Llança una punta de glaç que esclata: qui la rep camina a poc a poc.', up: ['Dues puntes, i més fortes.', 'Tres puntes, i qui les rep es queda glaçat un moment.'], q: { cd: [1.5, 1.35, 1.2], n: [1, 2, 3], dmg: [18, 23, 30], r: [17, 19, 22], fred: [1.3, 1.6, 1.9], gel: [0, 0, 0.9] } },
   // --- Talismans: et canvien a tu o a tots els altres ---
   molla: { name: 'Molla rovellada', tal: true, desc: 'Tots els artefactes ataquen un 12 % més de pressa.', up: ['Un 24 % més de pressa.', 'Un 36 % més de pressa.'], st: { cad: [0.12, 0.24, 0.36] } },
-  guant: { name: 'Guant de ferro', tal: true, desc: 'Els artefactes piquen un 30 % més en tocar, i empenyen més.', up: ['Un 60 % més en tocar.', 'El doble en tocar.'], st: { touch: [0.3, 0.6, 1], knock: [0.4, 0.8, 1.2] } },
+  guant: { name: 'Guant de ferro', tal: true, desc: 'El molinet pica un 50 % més, i empeny més.', up: ['El doble de fort.', 'Dues vegades i mitja més fort.'], st: { touch: [0.5, 1, 1.5], knock: [0.4, 0.8, 1.2] } },
   espines: { name: 'Capa d’espines', mena: 'veri', tal: true, desc: 'Qui et toca rep 25 de mal.', up: ['Qui et toca en rep 50.', 'Qui et toca en rep 90.'], st: { thorns: [25, 50, 90] } },
   cor: { name: 'Cor de vidre', tal: true, desc: 'Un cor més, i te’l cura.', up: ['Un altre cor més.', 'Un altre cor més.'], st: { maxHp: [2, 4, 6] } },
   bena: { name: 'Bena', tal: true, desc: 'Recuperes mig cor cada 30 segons.', up: ['Cada 20 segons.', 'Cada 13 segons.'], st: { regen: [30, 20, 13] } },
@@ -98,10 +98,10 @@ export const MENES = {
 };
 export const MARCA = 5; // segons que dura una marca
 
-// Una reacció per a cada parella de menes. cd: segons que han de passar entre dues d'iguals (una fuetada ben carregada no s'espera).
+// Una reacció per a cada parella de menes. cd: segons que han de passar entre dues d'iguals (un molinet ben carregat no s'espera).
 // Totes creixen amb el nivell (REACCIO.nivell). dmg: el mal; r: el radi; T: el que dura; n: quants.
 // pausa: segons que han de passar entre dues reaccions qualssevol, perquè cada una tingui el seu moment i es pugui llegir. Només se la salta
-// la fuetada ben carregada, que en fa passar fins a `fuet` seguides, cada `pas` segons.
+// el molinet ben carregat, que en fa passar fins a `fuet` seguides, cada `pas` segons.
 export const REACCIO = { nivell: 0.075, cadena: 0.004, maxCadena: 100, fuet: 8, pas: 0.05, pausa: 0.35 };
 export const REACCIONS = {
   vapor: { name: 'Vapor', de: ['foc', 'glac'], cd: 0.8, desc: 'Un núvol bullent crema els del voltant i els deixa a les palpentes.', q: { dmg: 21, r: 38, fred: 1.8 } },
@@ -154,7 +154,7 @@ export const INICI = { fanaler: 'orbes', arlequi: 'fantasma', arna: 'espurna', r
   cuinera: 'ganivet', titellaire: 'fantasma', barrinaire: 'baldufa', penell: 'cometa', hivernera: 'oliba', dalla: 'tall' };
 
 // El tret de cada heroi: el que el fa jugar la nit d'una altra manera. Surt del que ja és al mode de rebots, i cada un s'enganxa
-// a un gest diferent: els fanals, la fuetada, arrencar a caminar, empènyer, aturar-se, rebre un cop.
+// a un gest diferent: els fanals, el molinet, arrencar a caminar, empènyer, aturar-se, rebre un cop.
 // Les xifres de `q` que són llistes van per rang, del 0 al 3: és el rang de l'habilitat de l'heroi, que puja amb el seu nivell
 // (vegeu herois.js). pas: el que camina. hp: la vida amb què entra a la nit, en mitjos cors (aquí tothom en té tres de sencers,
 // i el Roc quatre: els dos cors del Cremallot i del Pescallunes són del mode de rebots). `desc` s'omple amb les xifres de `diu`,
@@ -163,8 +163,8 @@ export const TRETS = {
   // mal: el que fa de més a la llum d'un fanal (dins del seu cercle, encès o per encendre). cura: mitjos cors per fanal encès.
   // (Abans li calia menys per encendre'ls: arribava al cap final amb menys nivell i hi perdia.)
   fanaler: { name: 'Encenedor', icon: 't_encenedor', pas: 1, hp: 6, crit: 0.03, hint: 'Fa més mal a la llum dels fanals', desc: 'A la llum d’un fanal, encès o per encendre, fa un {a} % més de mal. Cada fanal que encén el cura mig cor.', diu: { a: [20, 25, 30, 35] }, mesura: 'Mal a la llum dels fanals: {a} %', q: { mal: [0.2, 0.25, 0.3, 0.35], cura: 1 } },
-  // carrega: part del temps que li cal per carregar la fuetada
-  arlequi: { name: 'Pirueta', icon: 't_gir', pas: 1.1, hp: 6, crit: 0.05, hint: 'La fuetada es carrega molt abans', desc: 'Camina un 10 % més de pressa i carrega la fuetada un {a} % abans.', diu: { a: [50, 54, 57, 60] }, mesura: 'La fuetada es carrega un {a} % abans', q: { carrega: [0.5, 0.46, 0.43, 0.4] } },
+  // carrega: part del temps que li cal per carregar el molinet
+  arlequi: { name: 'Pirueta', icon: 't_gir', pas: 1.1, hp: 6, crit: 0.05, hint: 'El molinet es carrega molt abans', desc: 'Camina un 10 % més de pressa i carrega el molinet un {a} % abans.', diu: { a: [50, 54, 57, 60] }, mesura: 'El molinet es carrega un {a} % abans', q: { carrega: [0.5, 0.46, 0.43, 0.4] } },
   // v: quantes vegades més de pressa va durant el salt. T: el que dura. r: a quina distància pica. quieta: segons aturada perquè surti
   arna: { name: 'Aleteig', mena: 'esperit', icon: 't_aleteig', pas: 1, hp: 6, crit: 0.04, hint: 'Arrenca a caminar i escombra els de darrere', desc: 'Quan arrenca a caminar, surt disparada sense que la puguin tocar, i el cop d’ala escombra els enemics que deixa enrere. Cada {a} s.', diu: { a: [6, 5.5, 5, 4.5] }, mesura: 'Cada {a} s', q: { cd: [6, 5.5, 5, 4.5], dmg: [22, 28, 35, 44], v: 3.4, T: 0.26, r: 13, quieta: 0.2, vent: 210, lluny: 150, ample: 20, empenta: 150 } },
   // knock: el que empeny de més. v: a quina velocitat ha d'anar un enemic empès perquè faci mal en topar amb un altre. passa: part de l'empenta que s'endú l'altre
@@ -172,25 +172,25 @@ export const TRETS = {
   // llarg: fins on arriba la metxa. tram: cada quant hi ha un esclat. r: radi de cada esclat. pas: segons entre un esclat i el següent
   cremallot: { name: 'Metxa', mena: 'foc', icon: 't_metxa', pas: 1.05, hp: 6, crit: 0.03, hint: 'Atura’t i cala foc als del voltant', desc: 'Quan s’atura, cala foc als enemics del voltant: {a} de mal per segon. Els que moren cremant esclaten i encenen els veïns.', diu: { a: [21, 27, 33, 42] }, mesura: 'Crema: {a} de mal per segon', q: { crema: [21, 27, 33, 42], dmg: [14, 18, 23, 29], r: [50, 55, 60, 65], dura: 3, esclat: 24, llarg: 60, pas: 0.09, tic: 0.3 } },
   // r: fins on arriba. stun: segons atordits. lluny: on queda el munt, com a mínim. pes: a partir de quina massa només s'acosten una mica
-  pescallunes: { name: 'Estrebada', mena: 'cop', icon: 't_estrebada', pas: 1, hp: 6, crit: 0.03, hint: 'Atura’t amb la fuetada carregada', desc: 'Quan s’atura amb la fuetada carregada, aplega en un munt els enemics del voltant i els atordeix {a} s.', diu: { a: [1.4, 1.5, 1.6, 1.7] }, mesura: 'Els atordeix {a} s', q: { r: [72, 76, 80, 86], stun: [1.4, 1.5, 1.6, 1.7], dmg: [14, 18, 23, 29], lluny: 27, pes: 4, carrega: 0.5 } },
+  pescallunes: { name: 'Estrebada', mena: 'cop', icon: 't_estrebada', pas: 1, hp: 6, crit: 0.03, hint: 'Atura’t amb el molinet carregat', desc: 'Quan s’atura amb el molinet carregat, aplega en un munt els enemics del voltant i els atordeix {a} s.', diu: { a: [1.4, 1.5, 1.6, 1.7] }, mesura: 'Els atordeix {a} s', q: { r: [72, 76, 80, 86], stun: [1.4, 1.5, 1.6, 1.7], dmg: [14, 18, 23, 29], lluny: 27, pes: 4, carrega: 0.5 } },
   // planta: segons que l'armadura fa d'esquer. refa: segons fins que la torna a portar, si no la recull. crida: fins on atreu.
   // lleuger: el que corre sense. fora: s'ha d'haver allunyat això abans de poder-la recollir
   escuder: { name: 'Armadura', mena: 'cop', icon: 't_armadura', pas: 0.9, hp: 6, crit: 0.03, hint: 'L’armadura para un cop i fa d’esquer', desc: 'L’armadura para un cop i es queda plantada {a} s: els enemics van per ella. Amb ella camina a poc a poc i, sense, corre. Es refà sola, i el doble de ràpid si la recull.', diu: { a: [4, 5, 6, 7] }, mesura: 'L’armadura fa d’esquer {a} s', q: { planta: [4, 5, 6, 7], refa: [56, 50, 44, 38], recull: 0.5, crida: 85, lleuger: 1.25, fora: 34, esclat: 12 } },
   // far: fins on va la carta. v: de pressa que va
   carter: { name: 'Carta', mena: 'esperit', icon: 't_carta', pas: 0.95, hp: 6, crit: 0.05, hint: 'La carta va lluny i torna amb les cuques', desc: 'Cada {a} s envia una carta lluny. Torna cap a ell amb les cuques de llum que troba, i pica d’anada i de tornada.', diu: { a: [7.5, 7, 6.5, 6] }, mesura: 'Cada {a} s', q: { cd: [7.5, 7, 6.5, 6], dmg: [15, 20, 26, 33], far: 135, v: 250 } },
   // Els que han vingut després: les seves regles són a eixam-trets.js
-  // cada: fuetades fins a la bóta. far: fins on rodola. fi: part del mal que fa en rebentar, i esclat: fins on
-  boter: { name: 'Barrilada', mena: 'cop', icon: 't_barrilada', pas: 0.95, hp: 8, crit: 0.03, hint: 'Cada tercera fuetada, engega una bóta', desc: 'Cada tercera fuetada engega una bóta que rodola, s’endú els enemics i rebenta: {a} de mal. Té un cor més.', diu: { a: [38, 48, 60, 76] }, mesura: 'La bóta fa {a} de mal', q: { cada: 3, dmg: [38, 48, 60, 76], v: 170, far: 160, r: 11, push: 170, esclat: 38, fi: 0.8 } },
+  // cada: molinets fins a la bóta. far: fins on rodola. fi: part del mal que fa en rebentar, i esclat: fins on
+  boter: { name: 'Barrilada', mena: 'cop', icon: 't_barrilada', pas: 0.95, hp: 8, crit: 0.03, hint: 'Cada tercer molinet, engega una bóta', desc: 'Cada tercer molinet engega una bóta que rodola, s’endú els enemics i rebenta: {a} de mal. Té un cor més.', diu: { a: [38, 48, 60, 76] }, mesura: 'La bóta fa {a} de mal', q: { cada: 3, dmg: [38, 48, 60, 76], v: 170, far: 160, r: 11, push: 170, esclat: 38, fi: 0.8 } },
   // cada: morts fins que en brota un. max: quants n'hi pot haver. peu: a quina distància es trepitja. viu: segons fins que rebenta sol. corre: quantes vegades més de pressa, i correT: quants segons. far: al far, cada quant en surt un de sol
   boletaire: { name: 'Espores', mena: 'veri', icon: 't_espores', pas: 1, hp: 6, crit: 0.03, hint: 'Trepitja els bolets que broten', desc: 'Cada {a} enemics que cauen, brota un bolet. Si el trepitja, rebenta en un núvol de verí i el fa córrer una estona.', diu: { a: [14, 12, 10, 8] }, mesura: 'Un bolet cada {a} enemics', q: { cada: [14, 12, 10, 8], dps: [16, 20, 26, 33], r: [36, 39, 42, 46], dura: 3.6, max: 4, peu: 14, viu: 14, corre: 1.25, correT: 3, far: 7 } },
   // cada: distància entre brasa i brasa
   carboner: { name: 'Brases', mena: 'foc', icon: 't_brases', pas: 1, hp: 6, crit: 0.03, hint: 'Deixa brases per on camina', desc: 'Per on camina deixa brases que cremen els que el segueixen: {a} de mal per segon.', diu: { a: [16, 21, 27, 35] }, mesura: 'Brases: {a} de mal per segon', q: { cada: 13, r: 10, dps: [16, 21, 27, 35], dura: 2.6 } },
-  // doble: segons que té per fer la fuetada que fa el doble
-  timbaler: { name: 'Redoble', mena: 'cop', icon: 't_redoble', pas: 1, hp: 6, crit: 0.03, hint: 'Després del redoble, la fuetada fa el doble', desc: 'Cada {a} s el timbal ressona i aparta els enemics. La fuetada que ve just després fa el doble de mal.', diu: { a: [8, 7.4, 6.7, 6] }, mesura: 'Cada {a} s', q: { cd: [8, 7.4, 6.7, 6], dmg: [32, 41, 52, 66], r: 60, push: 170, stun: 0.3, doble: 4 } },
+  // doble: segons que té per fer el molinet que fa el doble
+  timbaler: { name: 'Redoble', mena: 'cop', icon: 't_redoble', pas: 1, hp: 6, crit: 0.03, hint: 'Després del redoble, el molinet fa el doble', desc: 'Cada {a} s el timbal ressona i aparta els enemics. El molinet que ve just després fa el doble de mal.', diu: { a: [8, 7.4, 6.7, 6] }, mesura: 'Cada {a} s', q: { cd: [8, 7.4, 6.7, 6], dmg: [32, 41, 52, 66], r: 60, push: 170, stun: 0.3, doble: 4 } },
   // cd: segons que descansa cada abella entre picada i picada
   abellaire: { name: 'Guàrdia', mena: 'veri', icon: 't_guardia', pas: 1, hp: 6, crit: 0.03, hint: 'Les abelles piquen qui s’acosta', desc: '{a} abelles de guàrdia volten l’heroi, i piquen i frenen qui s’hi acosta.', diu: { a: [3, 4, 5, 6] }, mesura: '{a} abelles de guàrdia', q: { n: [3, 4, 5, 6], dmg: [13, 15, 17, 20], far: 58, v: 230, cd: 1 } },
   // reac: el que fan de més les reaccions. dmg i r: l'esquitxada de quan canvia
-  homuncle: { name: 'Elements', icon: 't_elements', pas: 1, hp: 6, crit: 0.03, hint: 'Cada pocs segons canvia d’element', desc: 'Cada 4 s canvia d’element: foc, glaç, llamp o verí. La cua i les fuetades en porten, i les reaccions fan un {a} % més de mal.', diu: { a: [30, 40, 50, 60] }, mesura: 'Les reaccions fan un {a} % més', q: { cd: 4, reac: [0.3, 0.4, 0.5, 0.6], dmg: [10, 13, 17, 22], r: 46 } },
+  homuncle: { name: 'Elements', icon: 't_elements', pas: 1, hp: 6, crit: 0.03, hint: 'Cada pocs segons canvia d’element', desc: 'Cada 4 s canvia d’element: foc, glaç, llamp o verí. El molinet el porta, i les reaccions fan un {a} % més de mal.', diu: { a: [30, 40, 50, 60] }, mesura: 'Les reaccions fan un {a} % més', q: { cd: 4, reac: [0.3, 0.4, 0.5, 0.6], dmg: [10, 13, 17, 22], r: 46 } },
   // cada: segons caminant per cada llumeta
   cervol: { name: 'Llumetes', mena: 'esperit', icon: 't_llumetes', pas: 1.05, hp: 6, crit: 0.05, hint: 'Camina per encendre llumetes i atura’t', desc: 'Mentre camina se li encenen llumetes a les banyes, fins a {a}. Quan s’atura, volen cap als enemics.', diu: { a: [5, 6, 7, 8] }, mesura: 'Fins a {a} llumetes', q: { n: [5, 6, 7, 8], cada: 0.5, dmg: [18, 22, 27, 34], v: 215 } },
   // cada: morts fins que ve el cavall. min: segons entre l'un i l'altre, com a mínim. cap: amb un cap final al camp, cada quants segons ve encara que no caigui ningú
@@ -262,8 +262,8 @@ export const FOES = {
   mosquit: { sprite: 'mosquit', pista: 'El mosquit es llança sobre qui s’atura:\nno et quedis quiet', r: 4.1, hp: 6, spd: 60, mass: 0.4, xp: 1, fly: true, ai: 'pica', far: 76, avis: 0.45, cd: 3, corre: 190 },
   // nuvol: el radi del núvol d'espores, de petit a gros, i el que creix per segon. Cada cop que rep, s'encongeix.
   bolet: { sprite: 'bolet', pista: 'El núvol del bolet creix i fa mal:\ncada cop que li dones el fa petit', r: 5.7, hp: 44, spd: 9, mass: 2.4, xp: 3, max: 4, nuvol: [12, 36, 3] },
-  // closca: la part del mal que passa mentre la té sencera. Es trenca amb una fuetada ben carregada o un cop molt fort.
-  cargol: { sprite: 'cargol', pista: 'La closca del cargol para els cops:\ntrenca-la amb una fuetada ben carregada', nu: 'cargol_nu', r: 6.3, hp: 46, spd: 13, mass: 1.5, xp: 4, max: 5, closca: 0.3 },
+  // closca: la part del mal que passa mentre la té sencera. Es trenca amb un molinet ben carregat o un cop molt fort.
+  cargol: { sprite: 'cargol', pista: 'La closca del cargol para els cops:\ntrenca-la amb el molinet ben carregat', nu: 'cargol_nu', r: 6.3, hp: 46, spd: 13, mass: 1.5, xp: 4, max: 5, closca: 0.3 },
   // Escup tres gotes en ventall: obert, l'angle entre l'una i l'altra
   trito: { sprite: 'trito', pista: 'El tritó escup tres gotes en ventall:\npassa entre dues', r: 5.9, hp: 24, spd: 21, mass: 1.1, xp: 3, ai: 'escup', far: 98, avis: 0.8, cd: 6, torn: 1.3, max: 2, tret: 62, obert: 0.24 },
   // Teixeix una teranyina allà on vas. tela: el radi. Qui la trepitja camina a poc a poc, i llavors l'aranya ve.
@@ -606,12 +606,12 @@ export const VIATGE = {
 
 // L'últim mapa: el capdamunt d'un far apagat, rodó i sense barana. No hi ha ningú més que l'Apagallums, que es guarda les llums que ha anat apagant. Hi ha
 // quatre fanals: si li toca la claror d'algun rep tot el mal, i a les fosques gairebé gens; per això els va apagant. Es tornen a encendre quedant-s'hi al
-// costat una estona o, de cop, aturant-s'hi amb la fuetada carregada (vegeu eixam-far.js).
+// costat una estona o, de cop, aturant-s'hi amb el molinet carregat (vegeu eixam-far.js).
 export const FAR = {
   r: 156, mig: 17, entra: [0, 86], ve: 2.4, // la plataforma; el pilar del mig, que atura llums i envestides; on arriba l'heroi, i segons fins que surt ell
   n: 4, lluny: 98, llum: [66, 46], minva: 130, // els fanals: quants, a quina distància del mig i fins on fan claror, en començar i al cap de tants segons
-  encen: [25, 1.5], fuet: [42, 0.7], nou: 3.5, // per encendre'n un: on s'ha de ser i quanta estona; des d'on hi arriba la fuetada i com ha d'anar de carregada. nou: segons que ell el deixa estar
-  enlluerna: 1.7, atura: 2, xoca: 2.3, crema: 0.03, // segons que es queda aturat: si se li encén un fanal al costat, si una fuetada carregada l'enxampa apagant-ne un, i si envesteix el pilar.
+  encen: [25, 1.5], fuet: [42, 0.7], nou: 3.5, // per encendre'n un: on s'ha de ser i quanta estona; des d'on hi arriba el molinet i com ha d'anar de carregada. nou: segons que ell el deixa estar
+  enlluerna: 1.7, atura: 2, xoca: 2.3, crema: 0.03, // segons que es queda aturat: si se li encén un fanal al costat, si un molinet carregat l'enxampa apagant-ne un, i si envesteix el pilar.
   //   crema: des de la tercera fase, cada fanal que s'encén li treu aquesta part de la vida, sigui on sigui
   talls: [0.68, 0.37, 0.1], canvi: 1.7, cors: 1, // a quina part de la vida canvia de fase, el que dura el canvi i els cors que hi deixa caure
   avanca: [0, 1, 1, 2], // a cada grau, de quantes fases va avançat en tot el que té un número per fase (menys a l'última)

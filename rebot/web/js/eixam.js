@@ -1,7 +1,7 @@
 // eixam.js — L'Eixam, el mode sense rebots: regles i simulació. No sap res de la pantalla: el que passa surt a s.events.
 //
-// L'heroi camina per un camp de nit i els artefactes el segueixen. Quan camina van en filera (la cua); quan s'atura giren al
-// seu voltant (la roda). En aturar-se, la cua s'enrosca de cop: és la fuetada, i pica més fort com més s'ha caminat (s.load).
+// L'heroi camina per un camp de nit i els artefactes que porta ataquen sols. Caminant es va carregant (s.load) i, en aturar-se, fa el molinet: un cop
+// a tot el que té al voltant, més fort com més s'ha caminat i amb tots els artefactes alhora. Per dins, el molinet es diu «fuetada».
 // Les cuques de llum que deixen els enemics fan pujar de nivell, cada nivell deixa triar un artefacte, i dos a nivell 3 es poden fondre
 // quan s'encén un fanal, lluitant al seu cercle.
 // Una partida és un viatge (VIATGE) pels mapes de RUTA, d'un en un i amb tot el que es porta: el Cementiri, el Pantà i la Farga (NITS), cadascun amb
@@ -23,24 +23,22 @@ import { fosos, nous as fososNous, apunta as apuntaFosos, suma as sumaFosos, ord
 import { COSES, SOLAR, barri, solar, solarDe, vora, amaga, espai, hash } from './eixam-camp.js';
 
 export const DT = 1 / 60;
-// No hi ha límit d'artefactes. Caminant van en filera: els CUA.ample primers, a la distància de sempre; els de més, més junts. En aturar-se fan una roda;
-// passats CUA.sola, dues o tres, que giren a l'inrevés l'una de l'altra: [quants n'hi caben, a quina distància de l'heroi]
-export const CUA = { ample: 7, junts: 4.2, sola: 8, rodes: [[7, 27], [12, 43], [99, 59]], gir: [1, -0.62, 0.45] };
+export const VISTA = [156, 330]; // mitja amplada i mitja alçada del camp que es veu, si no se sap la pantalla
 // Quina part de les targetes porta artefactes nous, com a molt, segons quants se'n porten: si no, amb tants per triar, mai no pujaria res
 const NOUS = [1, 1, 0.8, 0.7, 0.6, 0.5, 0.4, 0.34, 0.3, 0.27, 0.25];
-// Quan torna a poder rebre un enemic de cada cosa que el toca (e.tick): els esperits, els orbes, els focs follets i, després, cada artefacte de la cua
-const TIC = { esperit: 0, orbe: 1, follet: 2, cua: 3 };
-const TICS = Array.from({ length: TIC.cua + 40 }, () => 0);
+// Quan torna a poder rebre un enemic de cada cosa que el toca (e.tick): els esperits, els orbes i els focs follets
+const TIC = { esperit: 0, orbe: 1, follet: 2 };
+const TICS = Object.keys(TIC).map(() => 0);
 export const MAX_LVL = 3;
 const TAU = Math.PI * 2;
 export const R = {
   speed: 55, // el que camina l'heroi, en unitats per segon
   rabia: 1.4, // el que corren més els que ha esverat una mandràgora
-  first: 13, gap: 12.5, // separació dels artefactes a la cua
-  load: 1.5, min: 0.3, // segons caminant per carregar la fuetada del tot, i part mínima perquè n'hi hagi
-  whip: 0.44, turns: 1.5, // el que dura la fuetada i les voltes que fa
-  ring: 25, spin: 3.7, // radi i velocitat de la roda
-  touch: 9, touchR: 7.4, every: 0.42, // mal, radi i segons entre toc i toc d'un artefacte
+  // El molinet (per dins, «fuetada»): caminant es carrega i, en aturar-se, l'heroi escombra tot el que té al voltant
+  load: 1.5, min: 0.3, // segons caminant per carregar-lo del tot, i part mínima perquè n'hi hagi
+  whip: 0.34, // segons que dura la volta
+  abast: [36, 3.2, 9], // fins on arriba: el de sempre, el que hi suma cada artefacte que es porta, i fins a quants compten
+  touch: 9, tocs: 3, // el mal de cada artefacte al molinet, i quants en noten, com a molt, cada enemic
   inv: 0.95, invCap: 1.5, // segons sense rebre després d'un cop; amb un cap final viu, més, perquè els seus atacs venen en sèrie
   fora: 215, // la força amb què el cos d'un cap final aparta l'heroi quan el toca
   magnet: 30,
@@ -50,7 +48,7 @@ export const R = {
   teles: 7, // teranyines que hi pot haver alhora
   mira: [30, 84], // amb un cap final al camp, fins on es decanta la pantalla cap a ell, de costat i d'alt a baix
 };
-const LV = [1, 1.5, 2.1]; // el que pica en tocar un artefacte, segons el nivell
+const LV = [1, 1.5, 2.1]; // el que pica un artefacte al molinet, segons el nivell
 const CANVI = [0.6, 0.4]; // el que costa canviar les targetes i el que puja cada vegada, en cofres (vegeu `grapat`)
 const FUSED = 4.4;
 
@@ -83,7 +81,7 @@ const HN = 2048;
 // crit: la part dels seus cops que fan el triple de mal. inici: a quin nivell porta l'artefacte amb què surt
 // calma: segons que la nit s'espera, si l'heroi no es mou, abans d'enviar ningú (la primera nit de totes)
 // oberts: els artefactes tancats que ja s'han obert. crida: la fusió marcada al receptari; les seves dues parts surten més sovint
-export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, calma = 0, crit = 0, inici = 1, view = [125, 262], first = INICI[hero] } = {}) {
+export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, calma = 0, crit = 0, inici = 1, view = VISTA, first = INICI[hero] } = {}) {
   const ruta = rutaFins(nit, pas);
   const s = {
     seed, nit, ruta, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), rnd: rng(seed), t: 0, calma,
@@ -95,7 +93,7 @@ export function create({ seed = 1, nit = RUTA[0], pas, grau = 0, hero = 'fanaler
     phase: 'joc', view, power, power0: power, pace: speed * TRETS[hero].pas, revives,
     tret: tretNou(rank), rebaixa: clamp(discount, 0, 0.5), sort: luck, oberts: [...oberts], crida: crida && (RECEPTES[crida] || esFos(crida)) ? crida : null, foses: 0, cim: 0, llegendes: 0, // foses: fusions fetes en aquest viatge; cim: fins a quin nivell ha arribat un artefacte; llegendes: pujades llegendàries
     hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, crit, r: 5.2, inv: 0, walk: false, snare: 0, kx: 0, ky: 0 },
-    path: [[0, 0]], load: 0, whip: null, spin: 0, sense: 1,
+    load: 0, whip: null, sense: 1,
     slots: [], st: null, heat: 0,
     foes: [], shots: [], bombs: [], pools: [], ghosts: [], tops: [], winds: [], // el que llancen els artefactes
     bolts: [], marks: [], waves: [], // el que llancen els enemics
@@ -463,13 +461,13 @@ export const cansat = (s) => {
 };
 
 // o: { by: artefacte que pica, kx, ky: empenta, stun, slow, finish: remata per sota d'aquesta part de vida,
-//      crack: és una fuetada ben carregada, que trenca closques i obre la Flor quan es tanca,
+//      crack: és un molinet ben carregat, que trenca closques i obre la Flor quan es tanca,
 //      gel: segons que es queda glaçat (al cap final no li fa res),
 //      suau: el fum i la neu, que fan mal a cada instant: ni pampallugues ni xifres grosses,
 //      raw: el mal ja ve comptat (l'esclat d'una bomba): no hi fan res ni la força de l'heroi ni les seves millores,
 //      mena: la del cop, si no és la de qui el fa (vegeu menaDe), fort: fa reaccionar encara que la reacció s'hagués d'esperar,
 //      re: la reacció que fa aquest mal; el mal d'una reacció no en fa començar cap altra,
-//      art: l'artefacte que ha tocat, si és un cop de la cua o de la roda, fx: el fa un artefacte fos: no en surt cap altre efecte }
+//      art: l'artefacte que pica, si és un cop del molinet, fx: el fa un artefacte fos: no en surt cap altre efecte }
 function hurt(s, e, n, o) {
   if (e.dead || e.sota || intocable(e)) return;
   if (e.shell && FOES[e.type].salt) return GD.salta(s, e); // el Reflex: el primer cop se l'endú el vidre
@@ -503,7 +501,7 @@ function hurt(s, e, n, o) {
   }
   if (e.cover > s.t && !FOES[e.type].aura) d *= 0.5;
   if (e.shell) {
-    // La closca del cargol: es trenca amb una fuetada ben carregada o amb un cop que li hauria tret mitja vida
+    // La closca del cargol: es trenca amb un molinet ben carregat o amb un cop que li hauria tret mitja vida
     if (o.crack || d >= e.maxHp * 0.5) esclofolla(s, e);
     else d *= FOES[e.type].closca;
   }
@@ -939,7 +937,7 @@ function tret(s, dt) {
   } else TX.pas(s, dt);
 }
 
-// ---------- La cua, la fuetada i la roda ----------
+// ---------- El molinet ----------
 
 function walk(s, inp, dt) {
   const h = s.hero;
@@ -999,14 +997,9 @@ function walk(s, inp, dt) {
   if (on) {
     const dir = Math.atan2(ty, tx);
     const turn = Math.atan2(Math.sin(dir - h.dir), Math.cos(dir - h.dir));
-    if (Math.abs(turn) > 0.02) s.sense = turn > 0 ? 1 : -1; // la cua s'enrosca cap on giraves
+    if (Math.abs(turn) > 0.02) s.sense = turn > 0 ? 1 : -1; // el molinet va cap on giraves
     h.dir = dir;
     if (Math.abs(tx) > 4) h.face = tx < 0 ? -1 : 1;
-  }
-  const last = s.path[s.path.length - 1];
-  if (hyp(h.x - last[0], h.y - last[1]) > 1.5) {
-    s.path.push([h.x, h.y]);
-    if (s.path.length > 150) s.path.shift();
   }
   // El Cremallot: la metxa s'allarga amb el que camina
   if (h.type === 'cremallot' && on) T.metxa = Math.min(tq(s, 'llarg'), T.metxa + hyp(h.x - abans[0], h.y - abans[1]));
@@ -1025,56 +1018,19 @@ function walk(s, inp, dt) {
   h.inv = Math.max(0, h.inv - dt);
 }
 
-// Punt de la cua a una distància donada, enrere pel camí que ha fet l'heroi
-function trail(s, d) {
-  const P = s.path;
-  let x = s.hero.x;
-  let y = s.hero.y;
-  for (let i = P.length - 1; i >= 0; i--) {
-    const q = hyp(P[i][0] - x, P[i][1] - y);
-    if (q >= d) return [x + ((P[i][0] - x) * d) / q, y + ((P[i][1] - y) * d) / q];
-    d -= q;
-    x = P[i][0];
-    y = P[i][1];
-  }
-  return [x, y];
-}
-
-// On va, dels n que es porten, l'artefacte i quan l'heroi s'atura. a: a quina roda; r: a quina distància; an: l'angle dins la roda
-export function roda(n, i) {
-  if (n <= CUA.sola) return { a: 0, r: R.ring + Math.max(0, n - 4) * 2, an: (i * TAU) / n };
-  let a = 0;
-  for (; i >= CUA.rodes[a][0]; a++) {
-    i -= CUA.rodes[a][0];
-    n -= CUA.rodes[a][0];
-  }
-  return { a, r: CUA.rodes[a][1], an: (i * TAU) / Math.min(n, CUA.rodes[a][0]) };
-}
-// La distància entre un artefacte de la cua i el següent
-export const pas = (n) => (n <= CUA.ample ? R.gap : ((CUA.ample - 1) * R.gap + (n - CUA.ample) * CUA.junts) / (n - 1));
+// Fins on arriba el molinet, segons quants artefactes es porten
+export const abastDe = (s) => R.abast[0] + R.abast[1] * Math.min(R.abast[2], s.slots.length);
 
 function whip(s) {
   const pow = s.load;
   s.load = 0;
   const h = s.hero;
-  const n = s.slots.length;
-  const a0 = s.slots.map((a) => Math.atan2(a.y - h.y, a.x - h.x));
-  const base = a0[0] || 0;
-  if (pow < R.min || !n) {
-    s.spin = base;
-    return;
-  }
-  const by = s.slots.map((a, i) => {
-    const q = roda(n, i);
-    const end = base + q.an * s.sense;
-    const more = (((end - a0[i]) * s.sense) % TAU + TAU) % TAU; // el que falta per quedar repartits
-    return { a0: a0[i], r0: hyp(a.x - h.x, a.y - h.y), r1: q.r, sweep: s.sense * (R.turns * TAU + more), last: a0[i], hit: [] };
-  });
-  s.whip = { t: 0, pow, by };
+  if (pow < R.min || !s.slots.length) return;
+  s.whip = { t: 0, pow, an: h.dir, r: abastDe(s) * (0.8 + 0.2 * pow), hit: [] };
   TX.fuet(s, pow);
   FR.fuet(s, pow);
   s.re.fuet = 0;
-  s.events.push({ t: 'fuetada', x: h.x, y: h.y, pow, r: Math.max(...by.map((b) => b.r0)) });
+  s.events.push({ t: 'fuetada', x: h.x, y: h.y, pow, r: s.whip.r });
   // Artefactes que fan alguna cosa en el moment d'aturar-se
   for (const a of s.slots) {
     const id = a.ids[0];
@@ -1108,75 +1064,36 @@ const touchOf = (s, a) => R.touch * s.st.touch * (1 + PU.PUJA.toc * (a.mes || 0)
 // La mena amb què toca un artefacte; si en té dues, s'alternen
 const menaToc = (s, a) => TX.mena(s) || (a.menes.length > 1 ? a.menes[Math.floor(s.t * 2.4) % a.menes.length] : a.menes[0]);
 
-function follow(s, dt) {
+// Quina part de la volta ha fet el molinet, de 0 a 1
+export const volta = (W) => 1 - (1 - Math.min(1, W.t / R.whip)) ** 2;
+
+// Els artefactes van amb l'heroi: els atacs surten d'ell, i al seu voltant no hi volta res que el tapi. Aquí també passa el molinet
+function escombra(s, dt) {
   const h = s.hero;
-  const n = s.slots.length;
+  for (const a of s.slots) {
+    a.x = h.x;
+    a.y = h.y;
+  }
   const W = s.whip;
-  if (W) {
-    W.t += dt;
-    const k = Math.min(1, W.t / R.whip);
-    const e = 1 - (1 - k) * (1 - k);
-    for (let i = 0; i < n; i++) {
-      const a = s.slots[i];
-      const b = W.by[i];
-      if (!b) continue;
-      const an = b.a0 + b.sweep * e;
-      const r = b.r0 + (b.r1 - b.r0) * e * e + Math.sin(k * Math.PI) * 15 * W.pow;
-      a.x = h.x + Math.cos(an) * r;
-      a.y = h.y + Math.sin(an) * r;
-      // Escombra tot l'arc que ha fet en aquest pas
-      const from = b.last;
-      const span = Math.abs(an - from);
-      near(s, h.x, h.y, r + R.touchR, (f, dx, dy) => {
-        if (b.hit.includes(f.id)) return;
-        const d = hyp(dx, dy) || 1;
-        if (Math.abs(d - r) > R.touchR + f.r + 3) return;
-        const q = (((Math.atan2(dy, dx) - from) * s.sense) % TAU + TAU) % TAU;
-        if (q > span + 0.25) return;
-        b.hit.push(f.id);
-        const push = 90 + 90 * W.pow;
-        FU.quan(s, 'guant');
-        hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow) * (W.mes || 1), { by: 'fuetada', art: a, mena: menaToc(s, a), fort: W.pow >= 0.7, crack: W.pow >= 0.7, kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * push, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * push, big: W.pow > 0.9 });
-      });
-      b.last = an;
+  if (!W) return;
+  W.t += dt;
+  const fet = TAU * volta(W);
+  const n = s.slots.length;
+  near(s, h.x, h.y, W.r, (f, dx, dy) => {
+    if (W.hit.includes(f.id)) return;
+    if ((((Math.atan2(dy, dx) - W.an) * s.sense) % TAU + TAU) % TAU > fet) return;
+    W.hit.push(f.id);
+    FU.quan(s, 'guant');
+    const d = hyp(dx, dy) || 1;
+    const push = 90 + 90 * W.pow;
+    // Hi piquen uns quants dels artefactes que es porten, i a cada enemic uns de diferents: així tots els elements hi surten
+    for (let i = 0; i < Math.min(n, R.tocs) && !f.dead; i++) {
+      const a = s.slots[(f.id + i) % n];
+      const e = i ? 0 : push; // l'empenta, un sol cop
+      hurt(s, f, touchOf(s, a) * (1 + 2.1 * W.pow) * (W.mes || 1), { by: 'fuetada', art: a, mena: menaToc(s, a), fort: W.pow >= 0.7, crack: W.pow >= 0.7, kx: ((dx / d) * 0.8 - (dy / d) * 0.6 * s.sense) * e, ky: ((dy / d) * 0.8 + (dx / d) * 0.6 * s.sense) * e });
     }
-    if (k >= 1) {
-      s.spin = W.by[0].a0 + W.by[0].sweep;
-      s.whip = null;
-    }
-    return;
-  }
-  if (!h.walk) s.spin += s.sense * R.spin * dt;
-  const f = Math.min(1, (h.walk ? 11 : 15) * dt);
-  const entre = pas(n);
-  for (let i = 0; i < n; i++) {
-    const a = s.slots[i];
-    let x;
-    let y;
-    if (h.walk) [x, y] = trail(s, R.first + i * entre);
-    else {
-      const q = roda(n, i);
-      const an = s.spin * CUA.gir[q.a] + q.an * s.sense;
-      x = h.x + Math.cos(an) * q.r;
-      y = h.y + Math.sin(an) * q.r;
-    }
-    a.x += (x - a.x) * f;
-    a.y += (y - a.y) * f;
-    near(s, a.x, a.y, R.touchR, (e, dx, dy) => {
-      if (e.tick[TIC.cua + i] > s.t) return;
-      e.tick[TIC.cua + i] = s.t + R.every;
-      // A la roda, empeny cap enfora; a la cua, cap als costats
-      let ux = dx;
-      let uy = dy;
-      if (!h.walk) {
-        ux = e.x - h.x;
-        uy = e.y - h.y;
-      }
-      const d = hyp(ux, uy) || 1;
-      FU.quan(s, 'guant');
-      hurt(s, e, touchOf(s, a) * (h.walk ? 1 : 1.5), { by: h.walk ? 'cua' : 'roda', art: a, mena: menaToc(s, a), kx: (ux / d) * 55, ky: (uy / d) * 55 });
-    });
-  }
+  });
+  if (W.t >= R.whip) s.whip = null;
 }
 
 // ---------- Què fa cada artefacte ----------
@@ -1204,21 +1121,16 @@ function zap(s, x, y, e, n, by) {
 }
 
 const ACTS = {
-  // Mentre camines volten l'artefacte; quan t'atures, s'eixamplen i et volten a tu
+  // Fan guàrdia al voltant de l'heroi, sempre prou lluny perquè no el tapin
   orbes(s, a, q, L, k, dt) {
     const n = q.n[L];
     const h = s.hero;
-    const f = Math.min(1, 7 * dt);
-    a.wide = (a.wide || 0) + ((h.walk ? 0 : 1) - (a.wide || 0)) * f;
-    a.orb = (a.orb || 0) + dt * 4.6;
+    a.orb = (a.orb || 0) + dt * 3.4;
     a.orbs = [];
-    const cx = a.x + (h.x - a.x) * a.wide;
-    const cy = a.y + (h.y - a.y) * a.wide;
-    const far = 13 + (q.r[L] - 13) * a.wide;
     for (let i = 0; i < n; i++) {
       const an = a.orb + (i * TAU) / n;
-      const x = cx + Math.cos(an) * far;
-      const y = cy + Math.sin(an) * far;
+      const x = h.x + Math.cos(an) * q.r[L];
+      const y = h.y + Math.sin(an) * q.r[L];
       a.orbs.push([x, y]);
       near(s, x, y, 5, (e, dx, dy) => {
         if (e.tick[TIC.orbe] > s.t) return;
@@ -1274,7 +1186,6 @@ const ACTS = {
   martell(s, a, q, L, k, dt) {
     if (!ready(s, a, 'martell', q.cd[L], dt)) return;
     if (!closest(s, a.x, a.y, q.r[L] * s.st.area)) return hold(a, 'martell');
-    a.swing = 0.3;
     blast(s, a.x, a.y, q.r[L], q.dmg[L] * k, { by: 'martell', push: 150 });
   },
   escut(s, a, q, L, k, dt) {
@@ -1690,7 +1601,6 @@ export function segD(x, y, a, b) {
 
 function acts(s, dt) {
   for (const a of s.slots) {
-    if (a.swing) a.swing = Math.max(0, a.swing - dt);
     // D'un de fos, n'ataca la forma; l'altre hi posa l'efecte
     const id = a.ids[0];
     const dos = a.ids.length > 1;
@@ -2195,7 +2105,6 @@ export function arriba(s, n, a = n >= PASSOS - 1 ? DARRER : camins(s)[0], dona =
   s.fets = primersFets(s.seed);
   s.mercat = { n: 0, ara: null, compres: s.mercat.compres };
   Object.assign(h, { x: 0, y: 0, vx: 0, vy: 0, kx: 0, ky: 0, snare: 0, inv: 0.65 });
-  s.path = [[0, 0]];
   // El que el segueix arriba amb ell, posat igual que anava
   for (const a of s.slots) {
     a.x -= x;
@@ -2339,7 +2248,7 @@ const FER = {
       if (a.avis == null || (a.avis -= dt) > 0) return;
       a.avis = null;
       const h = s.hero;
-      const n = Math.min(32, Math.round((11 + 3 * etapa(s)) * G(s).gent));
+      const n = Math.min(32, Math.round((12.5 + 3.4 * etapa(s)) * G(s).gent));
       const q = Math.min(s.view[0], s.view[1]) + 6;
       for (let i = 0; i < n && s.foes.length < R.max + 60; i++) {
         const an = a.ph + (i / n) * TAU;
@@ -3236,7 +3145,7 @@ function abast(e, h) {
 
 // No es mou. Tanca l'heroi dins d'un cercle d'esbarzers i, des del mig, fa sortir arrels en files, escampa espores i crida
 // llotets per menjar-se'ls. A mitja vida es desclou: de tant en tant es tanca i dispara punxes, i gairebé no rep mal fins que
-// una fuetada ben carregada la torna a obrir.
+// un molinet ben carregat la torna a obrir.
 function arrela(s, e) {
   s.arena = { x: e.x, y: e.y, r: R.clos, t: s.t };
   // Amb ella a fora, els que embruten el terra s'enfonsen al fang: el combat és amb ella, i amb gripaus i mosquits
@@ -3598,7 +3507,7 @@ function entorn(s, force = false) {
   s.coses = [];
   s.cofres = s.tro.fix.filter((c) => Math.abs(c.x - s.hero.x) < SOLAR * 3 && Math.abs(c.y - s.hero.y) < SOLAR * 4).map((c) => ({ ...c, obert: s.broken.has(c.id) }));
   for (let i = i0 - 2; i <= i0 + 2; i++) {
-    for (let j = j0 - 3; j <= j0 + 3; j++) {
+    for (let j = j0 - 4; j <= j0 + 4; j++) {
       const L = solar(s.seed, i, j, s.nit);
       for (const c of L) if (s.broken.has(c.id)) c.trencada = true;
       s.coses.push(...L);
@@ -3694,7 +3603,7 @@ function smash(s) {
   const h = s.hero;
   for (const j of s.jars) {
     const by = (x, y, r) => hyp(j.x - x, j.y - y) < r;
-    if (!by(h.x, h.y, 11) && !s.slots.some((a) => by(a.x, a.y, 11))) continue;
+    if (!by(h.x, h.y, 13) && !(s.whip && by(h.x, h.y, s.whip.r))) continue;
     j.gone = true;
     s.broken.add(j.id);
     s.events.push({ t: 'gerra', x: j.x, y: j.y });
@@ -3789,7 +3698,6 @@ export function porta(s, nom) {
         const b = barri(s.seed, i, j, s.nit);
         if (b.nom !== nom || b.i !== i || b.j !== j) continue;
         [h.x, h.y] = [i * SOLAR, j * SOLAR + 34];
-        s.path = [[h.x, h.y]];
         s.lamps.length = s.foes.length = 0;
         entorn(s, true);
         lampAt(s, 118, Math.PI / 2, 'cofre');
@@ -3833,7 +3741,7 @@ export function desa(s) {
   return JSON.stringify(o);
 }
 // Retorna la nit tal com era, o null si el text no és bo (d'una altra versió, o malmès)
-export function repren(text, view = [125, 262]) {
+export function repren(text, view = VISTA) {
   try {
     const { format, atzar, cap, trencades, ...o } = JSON.parse(text);
     o.foes = o.foes.filter((e) => !RETIRATS.includes(e.type)).map((e) => {
@@ -3855,6 +3763,9 @@ export function repren(text, view = [125, 262]) {
       if (s[k] === undefined) s[k] = v;
       else if (v && typeof v === 'object' && !Array.isArray(v) && s[k]) s[k] = { ...v, ...s[k] }; // i el que s'hi ha afegit d'ençà que es va desar
     }
+    if (s.whip && !s.whip.hit) s.whip = null; // d'abans de la 0.072, quan els artefactes anaven en filera
+    delete s.path;
+    delete s.spin;
     if (!equipBo(s.eq)) s.eq = null;
     // Abans de poder triar camí, tothom feia el mateix, i cada mapa tenia un sol portal
     if (!Array.isArray(s.ruta) || s.ruta.length !== s.mapa + 1 || s.ruta.at(-1) !== s.nit || !s.ruta.every((id) => NITS[id])) s.ruta = rutaFins(s.nit, s.mapa);
@@ -3943,9 +3854,9 @@ const QUIET = { on: false, x: 0, y: 0 };
 
 // El camp d'una mostra: el mateix combat, petit i net, perquè es vegi què fa un sol artefacte (vegeu eixam-mostra.js). a: el que ja se'n porta, si se'n
 // porta; o: la targeta que hi puja. toquen: si els enemics poden ferir l'heroi, pels que responen quan els toquen (l'heroi no en cau mai)
-export function creaMostra({ nit, hero, power = 1, view, seed = 1, a = null, o = null, toquen = false }) {
+export function creaMostra({ nit, hero, power = 1, view, seed = 1, a = null, o = null, toquen = false, tomba = COPS_MOSTRA }) {
   const s = create({ seed, nit: NITS[nit].sol ? RUTA[0] : nit, hero, power, view, calma: 1 });
-  Object.assign(s, { calma: 0, slots: [], jars: [], picks: [], lamps: [], coses: [], cofres: [], foes: [], events: [], mostra: { toquen, cops: new Map() } });
+  Object.assign(s, { calma: 0, slots: [], jars: [], picks: [], lamps: [], coses: [], cofres: [], foes: [], events: [], mostra: { toquen, tomba, cuques: !!a && a.ids.includes('tresor'), cops: new Map() } });
   if (a) s.slots.push({ ...slot([...a.ids], a.lvl, a.own), mes: a.mes || 0, m: structuredClone(a.m || {}) });
   if (o) puja(s, o);
   stats(s);
@@ -3958,12 +3869,22 @@ export function pasMostra(s, inp, dt = DT) {
   const { cops } = s.mostra;
   s.t += dt;
   s.hero.hp = s.hero.maxHp;
-  s.load = 0; // sense fuetada, que la fan tots: aquí només s'hi ha de veure el que fa aquest
+  s.load = 0; // sense molinet, que el fan tots: aquí només s'hi ha de veure el que fa aquest
   index(s);
   if (inp.ulti) (s.ulti.c = 1), UL.llanca(s); // sempre a punt
   walk(s, inp, dt);
-  follow(s, dt);
+  escombra(s, dt);
   acts(s, dt);
+  if (s.mostra.cuques) {
+    // La Butxaca sense fons només dispara quan es recull una cuca: n'hi ha d'haver
+    while (s.gems.length < 9) {
+      const an = s.rnd() * TAU;
+      const d = 26 + s.rnd() * 40;
+      s.gems.push({ x: s.hero.x + Math.cos(an) * d, y: s.hero.y + Math.sin(an) * d, v: 1, sp: 0, on: false });
+    }
+    gems(s, dt);
+    s.xp = 0;
+  } else s.gems.length = 0;
   flying(s, dt);
   RE.pas(s, dt);
   FU.pas(s, dt);
@@ -3975,13 +3896,16 @@ export function pasMostra(s, inp, dt = DT) {
       continue;
     }
     const c = cops.get(e.id);
-    if (!c) cops.set(e.id, { hp: e.hp, n: 0 });
+    if (!c) {
+      if (s.mostra.tomba === 1) e.hp = Math.min(e.hp, 0.01);
+      cops.set(e.id, { hp: e.hp, n: 0 });
+    }
     else if (e.hp < c.hp) {
-      if (++c.n >= COPS_MOSTRA - 1) e.hp = Math.min(e.hp, 0.01);
+      if (++c.n >= s.mostra.tomba - 1) e.hp = Math.min(e.hp, 0.01);
       c.hp = e.hp;
     }
   }
-  s.gems.length = s.picks.length = 0;
+  s.picks.length = 0;
   if (s.foes.some((e) => e.dead)) s.foes = s.foes.filter((e) => !e.dead);
 }
 // Hi fa entrar un enemic. hp: la vida que té; com que cau al tercer cop, només cal que sigui prou
@@ -3993,7 +3917,7 @@ export function step(s, inp, dt = DT) {
     // El rellotge no corre ni ve ningú fins que l'heroi arrenca a caminar
     index(s);
     walk(s, inp, dt);
-    follow(s, dt);
+    escombra(s, dt);
     acts(s, dt);
     s.calma = s.hero.walk ? 0 : Math.max(0, s.calma - dt);
     if (!s.calma) s.clock.spawn = 5;
@@ -4010,7 +3934,7 @@ export function step(s, inp, dt = DT) {
   if (inp.ulti && UL.llanca(s)) EQ.llanca(s);
   walk(s, inp, dt);
   encara(s, dt);
-  follow(s, dt);
+  escombra(s, dt);
   acts(s, dt);
   tret(s, dt);
   flying(s, dt);

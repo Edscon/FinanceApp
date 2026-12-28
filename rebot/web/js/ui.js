@@ -1218,16 +1218,17 @@ export function hub(o) {
   }
 }
 
-// Botó de pausa de la partida (a baix a la dreta)
+// Botó de pausa de la partida (a baix a la dreta; a l'Eixam, `dalt`, el quadre del menú a dalt a la dreta)
 let pauseBtn = null;
-export function pauseButton(on, onClick) {
+export function pauseButton(on, onClick, dalt = false) {
   if (pauseBtn) pauseBtn.remove();
   pauseBtn = null;
   if (!on) return;
-  const b = el('button', 'pausa');
+  const b = el('button', dalt ? 'pausa dalt' : 'pausa');
   b.type = 'button';
   b.setAttribute('aria-label', tr('Pausa'));
-  b.append(iconEl('pause', 20));
+  if (dalt) b.append(el('i'), el('i'), el('i'));
+  else b.append(iconEl('pause', 20));
   b.addEventListener('click', () => {
     A.play('tap');
     onClick();

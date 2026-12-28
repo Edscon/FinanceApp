@@ -421,7 +421,7 @@ export function moneda(E, x, y, n = 1) {
 export function comptador(E, x, y) {
   const { ctx, u } = E.v;
   const { s, or } = E;
-  const r = 11.5 * u;
+  const r = 9 * u;
   const p = preu(s);
   const k = clamp(or.veu / p, 0, 1);
   or.x = x;
@@ -451,9 +451,11 @@ export function comptador(E, x, y) {
   ctx.globalAlpha = or.apunt ? 1 : 0.72;
   ctx.drawImage(icon('cofre', Math.round(r * 1.6)), x - q / 2, y - q / 2, q, q);
   ctx.globalAlpha = 1;
-  const x1 = x + r + 5 * u;
-  retol(ctx, String(Math.round(or.veu)), x1, y - 4 * u, 14.5 * u * (1 + 0.1 * or.pop), '#ffd76a', 'left');
-  retol(ctx, `/ ${p}`, x1, y + 8.6 * u, 10 * u, or.apunt ? '#ffe9b0' : '#a8a297', 'left');
+  const x1 = x + r + 4 * u;
+  const te = String(Math.round(or.veu));
+  const m1 = 15 * u * (1 + 0.1 * or.pop);
+  retol(ctx, te, x1, y, m1, '#ffd76a', 'left');
+  retol(ctx, `/ ${p}`, x1 + ctx.measureText(te).width + 4 * u, y + 0.8 * u, 11.5 * u, or.apunt ? '#ffe9b0' : '#a8a297', 'left');
   for (const m of or.M) {
     if (m.t < 0) continue;
     const t = m.t / m.T;

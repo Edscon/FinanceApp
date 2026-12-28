@@ -6,25 +6,27 @@ import { ARTEFACTES, NITS, REACCIONS } from './eixam-dades.js';
 
 const TAU = Math.PI * 2;
 // ample: les unitats del camp que es veuen de banda a banda. gent: quants enemics hi ha alhora. a: com vénen, «volta» (de tot arreu) o «colla» (junts,
-// d'un sol costat). toquen: poden tocar l'heroi, pels que responen quan els toquen. quiet: segons que l'heroi està aturat cada cop, i camina, caminant
+// d'un sol costat). toquen: poden tocar l'heroi, pels que responen quan els toquen. quiet: segons que l'heroi està aturat cada cop, i camina, caminant.
+// tomba: a quants cops cau un enemic (vegeu COPS_MOSTRA)
 const DE_SERIE = { ample: 104, gent: 5, a: 'volta', camina: 1.3, quiet: 1.7 };
 const GUIONS = {
+  orbes: { gent: 6, tomba: 1 },
   espurna: { a: 'colla' },
   baldufa: { a: 'colla' },
   polvora: { camina: 2.2, quiet: 0.8 },
-  tro: { gent: 7, ample: 132 },
+  tro: { gent: 7, ample: 132, tomba: 2 },
   martell: { a: 'colla' },
-  escut: { toquen: true, camina: 0.6, quiet: 3 },
+  escut: { toquen: true, camina: 0.6, quiet: 3, tomba: 1 },
   tall: { gent: 6, ample: 122 },
   oli: { camina: 2.6, quiet: 0.6 },
   fona: { ample: 122 },
   cometa: { a: 'colla' },
   ganivet: { ample: 118 },
-  oliba: { ample: 118 },
+  oliba: { ample: 118, tomba: 2 },
   encenser: { gent: 6 },
   carambell: { ample: 118 },
   rellotge: { gent: 7, ample: 122 },
-  volca: { gent: 7, ample: 132, camina: 0.8, quiet: 2.4 },
+  volca: { gent: 8, ample: 122, camina: 0.6, quiet: 4.6, tomba: 1 },
   puny: { gent: 7, ample: 122 },
   cuirassa: { toquen: true, gent: 6, ample: 118, camina: 0.6, quiet: 3 },
   batec: { gent: 7, ample: 122 },
@@ -36,7 +38,7 @@ const GUIONS = {
   reina: { gent: 6, ample: 122 },
   hivern: { gent: 7, ample: 122 },
   processo: { gent: 7, ample: 128 },
-  tresor: { gent: 6, ample: 122 },
+  tresor: { gent: 6, ample: 122, camina: 2.6, quiet: 0.6, tomba: 1 },
   ombra: { gent: 6, ample: 122 },
   cacera: { gent: 6, ample: 122 },
   carnisser: { gent: 6, ample: 122 },
@@ -70,7 +72,7 @@ export const enTe = (ids) => ids.some((id) => !ARTEFACTES[id] || !ARTEFACTES[id]
 export function crea({ nit, hero, power, seed, alt = 1.3, a = null, o = null, ulti = null }) {
   const g = ulti ? { ...ULTI, ...(ULTIS[ulti.id] || {}) } : guioDe(a ? a.ids : [o.id]);
   const w = (g.ample / 2) * Math.max(1, 0.78 / alt); // en una d'ampla mana l'alçada: que hi càpiga igualment tot l'atac
-  const s = X.creaMostra({ nit, hero, power, seed, a, o, toquen: !!g.toquen, view: [w, w * alt] });
+  const s = X.creaMostra({ nit, hero, power, seed, a, o, toquen: !!g.toquen, tomba: g.tomba, view: [w, w * alt] });
   const M = { s, g, w, h: w * alt, t: 0, an: hashA(seed), falten: 0, colla: 0, ulti: ulti ? 0.5 : 0 };
   if (ulti) X.donaUlti(s, ulti.id, ulti.lvl);
   // Per començar ja n'hi ha a la vora: la primera estona és la que més es mira
@@ -93,7 +95,7 @@ function entra(M, k = 1) {
   X.entraMostra(s, NITS[s.nit].primers, h.x + x, h.y + y, ...(g.cada ? [52] : []));
 }
 
-// Un pas: l'heroi va i ve, i s'atura perquè la fuetada surti; els que falten van entrant
+// Un pas: l'heroi va i ve, i s'atura perquè el molinet surti; els que falten van entrant
 export function pas(M, dt) {
   const { s, g } = M;
   M.t += dt;

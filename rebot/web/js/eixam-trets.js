@@ -1,11 +1,11 @@
 // eixam-trets.js — L'Eixam: el tret dels herois que han anat venint després dels vuit primers (els d'aquells són a eixam.js). Només regles; el que passa surt a s.events.
 //
 // Cada un s'enganxa a un gest diferent. A FA, el que fa cada heroi en cada moment:
-//   camina(s, d)   ha caminat una distància d            atura(s, pow)  s'ha aturat, amb la fuetada carregada fins a pow
-//   fuet(s, pow)   ha fet una fuetada                     mata(s, e)     ha caigut un enemic
+//   camina(s, d)   ha caminat una distància d            atura(s, pow)  s'ha aturat, amb el molinet carregat fins a pow
+//   fuet(s, pow)   ha fet un molinet                     mata(s, e)     ha caigut un enemic
 //   pas(s, dt)     cada pas                               apunt(s)       com de a punt és el tret, de 0 a 1
 //   corre(s)       quantes vegades més de pressa camina   stats(s, st)   el que hi suma sempre
-//   mena(s)        de quin element piquen la fuetada, la cua i la roda
+//   mena(s)        de quin element piquen el molinet
 //   mes(s, e)      quantes vegades més de mal rep aquest enemic
 //   toca(s, e, d, o)  un cop, de qui sigui, li ha tret d de vida
 // El que en guarda la partida és a s.tret: n (un compte), t (un rellotge) i L (el que té al camp).
@@ -66,7 +66,7 @@ export function trets(U) {
   }
 
   const FA = {
-    // Cada tres fuetades, una bóta que rodola cap on hi ha algú, s'ho endú tot i rebenta
+    // Cada tres molinets, una bóta que rodola cap on hi ha algú, s'ho endú tot i rebenta
     boter: {
       fuet(s) {
         const T = s.tret;
@@ -124,7 +124,7 @@ export function trets(U) {
         pou(s, 'brases', s.hero.x, s.hero.y, x.r, tq(s, 'dps'), x.dura);
       },
     },
-    // El timbal ressona de tant en tant; la fuetada de just després fa el doble
+    // El timbal ressona de tant en tant; el molinet de just després fa el doble
     timbaler: {
       pas(s, dt) {
         const T = s.tret;

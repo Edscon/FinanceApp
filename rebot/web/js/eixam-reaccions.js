@@ -2,7 +2,7 @@
 //
 // Cada artefacte que ataca té una mena (MENES, a eixam-dades.js). El primer cop deixa l'enemic marcat; si abans que la marca
 // s'esborri el toca una altra mena, les dues reaccionen: la marca es gasta i passa una cosa grossa, diferent per a cada parella.
-// Qui mor marcat passa la marca al del costat. Una fuetada ben carregada fa reaccionar tot el que toca, sense esperar-se.
+// Qui mor marcat passa la marca al del costat. Un molinet ben carregat fa reaccionar tot el que toca, sense esperar-se.
 // Les reaccions seguides fan cadena: cada una pica una mica més, i de tant en tant la cadena dona un premi.
 import { FOES, MARCA, REACCIO, REACCIONS, reaccioDe, CADENA, ARTEFACTES, RECEPTES, TRETS } from './eixam-dades.js';
 import { grapat } from './eixam-troballes.js';
@@ -13,7 +13,7 @@ const hyp = (x, y) => Math.sqrt(x * x + y * y);
 const DOBLE = 0.42; // segons fins que una reacció passa per segona vegada (el Bocí de lluna)
 
 // El que en guarda la nit. cd: fins quan s'ha d'esperar cada reacció. pausa: fins quan s'han d'esperar totes. cua: les que són a punt de passar. n: quantes se n'han fet de cada.
-// elms: focs de Sant Elm que hi ha ara. ecos: cops que s'han de repetir. sang: els que porta la set de sang. fuet: les que ha fet la fuetada d'ara.
+// elms: focs de Sant Elm que hi ha ara. ecos: cops que s'han de repetir. sang: els que porta la set de sang. fuet: les que ha fet el molinet d'ara.
 export const nova = () => ({ cd: {}, pausa: 0, cua: [], n: {}, total: 0, altres: [], elms: [], ecos: [], sang: 0, fuet: 0, cadena: { n: 0, t: 0, T: 1, max: 0 } });
 
 // Les menes d'un artefacte: una, dues (una fusió) o cap (un talismà)
@@ -46,7 +46,7 @@ export function reaccions(U) {
     e.menaT = s.t + MARCA;
   };
 
-  // Un cop de mena `m`. fort: és d'una fuetada ben carregada
+  // Un cop de mena `m`. fort: és d'un molinet ben carregat
   function tenyeix(s, e, m, fort) {
     if (FOES[e.type].manso || e.neix > 0) return;
     if (!e.mena || e.mena === m || e.menaT <= s.t) {

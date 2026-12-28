@@ -429,16 +429,16 @@ const GEODA = {
 };
 // Els llocs: un per nit, cadascun amb cinc barris. fons: la imatge del terra, que es repeteix. nit: el color de la fosca.
 export const LLOCS = {
-  cementiri: { fons: 'camp_nit', base: '#3e4645', nit: '#767c9e', barris: CEMENTIRI },
-  panta: { fons: 'camp_panta', base: '#414736', nit: '#6a8a7c', barris: PANTA },
-  farga: { fons: 'camp_farga', base: '#463f3e', nit: '#9a7a6a', barris: FARGA },
-  vila: { fons: 'camp_vila', base: '#4a4350', nit: '#8a7aa4', barris: VILA },
-  geoda: { fons: 'camp_geoda', base: '#3a3350', nit: '#7a74b4', barris: GEODA },
+  cementiri: { fons: 'camp_nit', base: '#545864', nit: '#a2a5b0', barris: CEMENTIRI },
+  panta: { fons: 'camp_panta', base: '#525b4e', nit: '#a0aba2', barris: PANTA },
+  farga: { fons: 'camp_farga', base: '#655650', nit: '#aea19b', barris: FARGA },
+  vila: { fons: 'camp_vila', base: '#5b5363', nit: '#a8a0b0', barris: VILA },
+  geoda: { fons: 'camp_geoda', base: '#544f72', nit: '#a4a0b8', barris: GEODA },
   far: { fons: 'camp_far', base: '#17324a', nit: '#3e4c84', barris: {} }, // dalt d'una torre: no hi ha barris (eixam-far-dibuix.js)
 };
 const NOMS = {};
 for (const id in LLOCS) NOMS[id] = Object.keys(LLOCS[id].barris);
-const BUITS = 0.3; // part dels solars que queden buits
+const BUITS = 0.66; // part dels solars que queden buits: el que s'ha de veure són l'heroi i els enemics
 const [AMPLE, ALT] = [3, 4]; // solars que fa un barri
 
 export const hash = (a, b, c) => {
