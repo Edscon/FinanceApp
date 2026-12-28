@@ -114,7 +114,7 @@ function casella(c, id) {
   dins.append(bustEl(id, 98));
   quadre.append(dins);
   if (lv.open) quadre.append(rombeEl(lv.level, r));
-  else quadre.append(iconEl('lock', 34));
+  else quadre.append(iconEl('lock', 27)); // a la cantonada: al mig li tapava la cara
   if (save.hero === id) quadre.append(iconEl('check', 24));
   else if (META.canLevel(save, id)) quadre.append(el('i', 'avis-puja'));
   b.append(quadre, nomEl(id), barraFrag(lv, r, false));

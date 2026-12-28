@@ -1541,9 +1541,8 @@ button.peca:active { transform: scale(0.94); }
 .carta.heroi .quadre > .marc { z-index: 1; pointer-events: none; }
 .carta.heroi .rombe-nv { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--u) * -10); margin-left: calc(var(--u) * -15); --k: 30; }
 .carta.heroi .quadre > .icona { position: absolute; z-index: 2; }
-.carta.heroi.tancat .pintura { filter: brightness(0.42) saturate(0.3); }
-.carta.heroi.tancat .quadre > .icona { left: 50%; top: 50%; transform: translate(-50%, -54%); }
-.carta.heroi:not(.tancat) .quadre > .icona { top: calc(var(--u) * -6); right: calc(var(--u) * -6); }
+.carta.heroi.tancat .pintura { filter: brightness(0.6) saturate(0.4); }
+.carta.heroi .quadre > .icona { top: calc(var(--u) * -6); right: calc(var(--u) * -6); }
 .carta.heroi.triat .quadre { filter: drop-shadow(0 0 calc(var(--u) * 4) var(--c)); }
 .carta.heroi .nom { margin-top: calc(var(--u) * 11); font-size: calc(var(--u) * 16.5); line-height: 1.05; white-space: nowrap; }
 .carta.heroi.tancat .nom { color: var(--apagat); }
