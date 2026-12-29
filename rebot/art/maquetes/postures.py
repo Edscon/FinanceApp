@@ -298,7 +298,7 @@ def prisma(g):
         else: ma(g, 'ma1', wr, (0.35, 0.72, 0.6), (0.2, 0.4, -0.9), PELL, 1.0, corb=0.12, sep=17, polze=-1, w=0.75)
         u = wr - co; u /= np.linalg.norm(u); g.posa('man%d' % s, tub([A(4.4 * s, 13.4, 1.4), co, wr - u * 0.8], [2.0, 2.5, 2.7], k=0.9), HAB, w=1.0, res=0.15); g.posa('bocam%d' % s, torn([(0, -0.6), (2.6, -0.6), (3.0, 0.5), (2.5, 0.6), (0, 0.2)], wr - u * 0.3, base(u, (0, 1, 0.2))), OR, w=0.75, res=0.12)
     p0 = e + A(0.2, 5.4, 0.4); p1 = h(-4.6, 0.6, 2.2); g.posa('blanca', con(p0, p1, 0.45, 0.75), '#fffdf4', w=0, emet=1, ombra=0, res=0.1); g.glow((p0 + p1) / 2, 4.0, '#ffffff', 0.4); o = h(4.4, -1.4, 2.4)
-    for i, (x, y, z, col) in enumerate(((17.6, 27.6, 9.0, '#ff5a78'), (18.0, 21.6, 12.0, '#ffc64a'), (15.6, 15.8, 15.0, '#59d8ff'))): p = A(x, y, z); d = p - o; g.posa('raig%d' % i, con(o, p, 0.32, 1.05), col, w=0, emet=1, ombra=0, res=0.11); g.posa('nucli%d' % i, con(o + A(0, 0, 0.5), p + A(0, 0, 0.9), 0.1, 0.42), '#ffffff', w=0, emet=1, ombra=0, res=0.08); g.glow(p, 4.6, col, 0.5); g.glow((o + p) / 2, 4.0, col, 0.3)
+    for i, (x, y, z, col) in enumerate(((17.6, 27.6, 9.0, '#ff5a78'), (18.0, 21.6, 12.0, '#ffc64a'), (15.6, 15.8, 15.0, '#59d8ff'))): p = o + 0.84 * (A(x, y, z) - o); g.posa('raig%d' % i, con(o, p, 0.32, 1.05), col, w=0, emet=1, ombra=0, res=0.11); g.posa('nucli%d' % i, con(o + A(0, 0, 0.5), p + A(0, 0, 0.9), 0.1, 0.42), '#ffffff', w=0, emet=1, ombra=0, res=0.08); g.glow(p, 4.6, col, 0.5); g.glow((o + p) / 2, 4.0, col, 0.3)
     aixafa(g, 1.22, 1.16, y=26.1, noms='blanc iris nin bri', c=(0.1, 3.6)); g.glow(h(0, 0, 4), 10.0, '#e6dcff', 0.34)
 
 

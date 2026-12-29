@@ -1,5 +1,6 @@
 # mira.py — de la maqueta al dibuix: qui tapa què, on van les línies, on toca la llum. Surt un pintat (PNG) i les línies (JSON).
 import os
+import re
 import numpy as np, numba as nb, json, os
 from scipy import ndimage as nd
 from skimage.morphology import skeletonize
@@ -10,6 +11,9 @@ from maq import rot, Malla
 SORT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sortida', '')
 hexa = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+# Els que surten del full expressament: els que l'omplen de banda a banda i els trossos que en continuen un altre
+SAGNEN = re.compile(r'^(camp|sala|lot|tem|botiga|retrat|inici|marc|mapa|terra|paret|dalt|forat|porta)_|^(ret_podi|ret_corb|corda_cap|corda_cap_fi|baula|titol)$')
+MARGE = 1.3  # el que ocupa la línia de fora, en unitats, i una mica d'aire
 
 
 @nb.njit(cache=True, fastmath=True)
@@ -178,7 +182,20 @@ class Figura:
     def pantalla(s, Q):
         k = s.D / (s.D - Q[..., 2]); return Q[..., 0] * k * s.px + s.W / 2, s.y0 * s.px - Q[..., 1] * k * s.px
 
+    def encabeix(s):
+        """El full creix fins que hi cap tota la figura, amb la seva claror: cap dibuix no ha de quedar tallat en pla."""
+        x, dalt, baix = s.U / 2, s.y0, s.alt - s.y0
+        for p in s.P:
+            X, Y = s.pantalla(s.cam(p['m'].V)); X, Y = (X - s.W / 2) / s.px, Y / s.px - s.y0
+            x = max(x, float(np.abs(X).max()) + MARGE); dalt = max(dalt, MARGE - float(Y.min())); baix = max(baix, float(Y.max()) + MARGE)
+        for h in s.halo:
+            X, Y = s.pantalla(s.cam(np.array([h['p']], float))); X, Y = float(X[0] - s.W / 2) / s.px, float(Y[0]) / s.px - s.y0
+            x = max(x, abs(X) + h['r']); dalt = max(dalt, h['r'] - Y); baix = max(baix, Y + h['r'])
+        if (x, dalt, baix) == (s.U / 2, s.y0, s.alt - s.y0): return
+        s.U, s.y0 = 2 * int(np.ceil(x)), int(np.ceil(dalt)) if dalt > s.y0 else s.y0; s.alt = int(np.ceil(s.y0 + baix)); s.W, s.H = int(s.U * s.px), int(s.alt * s.px)
+
     def fes(s, nom, kuw=5.5, quiet=False):
+        if not SAGNEN.match(nom): s.encabeix()
         H, W, px = s.H, s.W, s.px; zb = np.full((H, W), -1e9); ib = np.zeros((H, W), np.int32); N = np.zeros((H, W, 3)); C = np.zeros((H, W, 3)); bk = np.zeros((H, W), np.bool_)
         VS, FS, n0 = [], [], 0
         for i, p in enumerate(s.P):

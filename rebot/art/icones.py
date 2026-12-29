@@ -4,7 +4,7 @@ les peces d'equipament i el dels motius que s'afegeixen a la icona d'un artefact
 herois van cada una en el seu fitxer (t_*.webp), que jugant només cal la d'un, i els dos dibuixos del final de partida (final_*.webp), també.
 
 Cada icona es retalla pel seu dibuix, es centra i omple una casella de la mateixa mida; la resplendor es fon abans d'arribar a la
-vora. Els motius, en canvi, es retallen tots pel mateix quadrat, que el lloc on van és part del dibuix.
+vora. Els motius, en canvi, es retallen tots pel mateix quadrat, que el lloc on van és part del dibuix; si algun en surt, s'encongeix fins que hi cap.
 Desa web/assets/art/icones_inici.webp, icones.webp, icones_casa.webp, icones_equip.webp i icones_fos.webp, i web/js/taula-icones.js, que diu a quina casella és cada una.
 
   python3 -I art/icones.py
@@ -57,7 +57,7 @@ FINALS, AMPLE = ['perd', 'guany'], 600
 TRETS = '''t_encenedor t_gir t_aleteig t_estampada t_metxa t_alenada t_armadura t_carta t_llancada t_trossos t_espoli t_redoble
 t_guardia t_elements t_llumetes t_cavall t_virot t_cercle t_lluna t_fossa t_sentencia t_ocell t_pedra t_planetes
 t_gripaus t_titelles t_pesta t_tribut t_gebre t_sega'''.split()
-QUADRAT = 28  # el costat, en unitats de la maqueta, del quadrat dels motius, amb l'origen al mig
+QUADRAT = 30  # el costat, en unitats de la maqueta, del quadrat dels motius, amb l'origen al mig
 FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_casa': CASA, 'icones_equip': EQUIP, 'icones_fos': MOTIUS}
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
@@ -100,9 +100,11 @@ def dibuix(nom):
 
 def marc(nom):
     """Quadrat, en unitats de la maqueta, que envolta el dibuix sense comptar la resplendor."""
-    if nom in MOTIUS:
-        return (-QUADRAT / 2, -QUADRAT / 2, QUADRAT)
     im, m = dibuix(nom)
+    if nom in MOTIUS:
+        x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox()
+        c = max(QUADRAT, 0.8 + 2 * max(m['ox'] - x0 / m['k'], m['oy'] - y0 / m['k'], x1 / m['k'] - m['ox'], y1 / m['k'] - m['oy']))
+        return (-c / 2, -c / 2, c)
     x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 110 else 0).getbbox()
     c = max(x1 - x0, y1 - y0) / PLE
     return ((x0 + x1 - c) / 2 / m['k'] - m['ox'], (y0 + y1 - c) / 2 / m['k'] - m['oy'], c / m['k'])

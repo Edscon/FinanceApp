@@ -4844,6 +4844,13 @@
      "peu": "L’únic mode de rebots: la Baixada."
     }
    ]
+  },
+  {
+   "nom": "Repàs visual sencer",
+   "versio": "0.099",
+   "estat": "en_curs",
+   "resum": "Repàs sencer de tot el que es veu.",
+   "fet": []
   }
  ],
  "idees": {
