@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.084",
+ "versio": "0.085",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4398,17 +4398,16 @@
   {
    "nom": "Combinar peces",
    "versio": "0.085",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "La peça que vols es queda i puja de grau. Unes altres dues es trenquen.",
    "fet": [
     "Un botó «Combina» a baix de la pantalla d’equip. El plafó s’obre damunt de l’heroi i a sota continues veient les peces.",
     "La peça que tries es queda i puja de grau. Unes altres dues es trenquen, i no costa cap moneda.",
     "Abans d’acceptar veus com quedarà: el grau nou, els números i el tret que s’obre.",
-    "Combinar-ho tot de cop: tries fins a quin grau, i les petites es van ajuntant soles."
-   ],
-   "falta": [
-    "Recorreguts per totes les pantalles.",
-    "Lliurament."
+    "Combinar-ho tot de cop: tries fins a quin grau, i les petites es van ajuntant soles.",
+    "Les peces que portes i les que tens bloquejades no es trenquen mai, i els granats que hi havies posat tornen.",
+    "Al combat no canvia cap regla: l’equilibri és el que es va mesurar a la 0.084.",
+    "455 proves de regles i 13 recorreguts per les pantalles que canvien, tots bé. L’APK s’obre i no demana res a fora."
    ],
    "captures": [
     {
@@ -4418,21 +4417,37 @@
     {
      "fitxer": "shots/586-de-cop.jpg",
      "peu": "Combinar-ho tot de cop, fins al grau que triïs."
+    },
+    {
+     "fitxer": "shots/587-han-pujat.jpg",
+     "peu": "Les que han pujat, i els granats que tornen."
     }
    ]
   },
   {
    "nom": "Cofres i gerres",
    "versio": "0.086",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Els cofres donen equip i monedes. Les gerres, només fragments d’herois.",
-   "inclou": [
-    "Dos cofres bàsics, un cop al dia cada un, i cofres bons que s’obren amb clau o amb safirs.",
-    "Tres gerres d’herois, de menys a més bona, amb safirs o amb la clau que donen les missions.",
+   "fet": [
+    "Dos cofres d’un cop al dia, i dos de bons que s’obren amb claus o amb safirs.",
+    "Tres gerres d’herois, de menys a més bona.",
     "Els cofres pugen de nivell a còpia d’obrir-ne, fins al 8, i cada nivell dona coses més rares.",
-    "Un botó de % ensenya les probabilitats de cada nivell. Pots triar a quin nivell obrir; si no toques res, és el més alt que tens.",
-    "Tocar un cofre o una gerra n’ensenya tot el que en pot sortir, i tocar un objecte n’obre la fitxa.",
+    "Un botó de % amb les probabilitats de cada nivell.",
     "Una peça bona garantida cada tantes obertures, amb el compte a la vista."
+   ],
+   "falta": [
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/588-cofres.jpg",
+     "peu": "Els cofres."
+    },
+    {
+     "fitxer": "shots/589-gerres.jpg",
+     "peu": "Les gerres d’herois."
+    }
    ]
   },
   {

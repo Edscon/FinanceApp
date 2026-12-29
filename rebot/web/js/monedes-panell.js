@@ -170,9 +170,16 @@ function canviEl(c, k) {
 // ---------- Objectes aconseguits ----------
 
 // Tot el que s'acaba d'aconseguir, sobre un fons gairebé negre: una caixa per cosa i un sol botó. premi: el de `dona` (monedes.js) i, a més,
-// obre: [proeses] que han obert un artefacte o una ulti. nota: una frase, si cal dir d'on surt. Retorna fals si no hi havia res per ensenyar
-export function aconseguits(premi, { nota = null, onClose = null } = {}) {
+// obre: [proeses] que han obert un artefacte o una ulti. nota: una frase, si cal dir d'on surt. peces: caselles ja fetes
+// (vegeu `casella` a equip-panell.js). Retorna fals si no hi havia res per ensenyar
+export function aconseguits(premi, { nota = null, onClose = null, titol = 'Objectes aconseguits', peces = [] } = {}) {
   const coses = [];
+  for (const p of peces) {
+    const x = el('div', 'cosa');
+    x.append(p);
+    x.style.setProperty('--i', coses.length);
+    coses.push(x);
+  }
   const cosa = (cls, icona, n, nom, mostra = false) => {
     const x = el('div', `cosa ${cls}`);
     const q = el('div', 'casella-premi');
@@ -199,10 +206,10 @@ export function aconseguits(premi, { nota = null, onClose = null } = {}) {
     close();
     if (onClose) onClose();
   };
-  body.append(iconEl('bossa', 34), el('h2', 'titol', 'Objectes aconseguits'), el('i', 'rombet'));
+  body.append(iconEl('bossa', 34), el('h2', 'titol', titol), el('i', 'rombet'));
   if (nota) body.append(el('p', 'sub', nota));
   body.append(grid, button('Confirma', fi));
   show(body, 'aconseguit').back = fi;
-  A.play(premi.obre && premi.obre.length ? 'fusio' : 'buy');
+  A.play(peces.length || (premi.obre && premi.obre.length) ? 'fusio' : 'buy');
   return true;
 }

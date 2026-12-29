@@ -25,7 +25,7 @@ RESTA = '''heart heartHalf heartEmpty coin granat stun skull combat hard elite c
 pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma
 ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa emboscada vidre rabia avar plom rellotge corona eco tempesta cega
 m_vida m_forca m_sort m_repos m_ale
-m_mal m_cors m_rapid m_recarrega m_saber m_crit m_critmal m_cura
+m_mal m_cors m_rapid m_recarrega m_saber m_crit m_critmal m_cura combina
 nav_herois nav_millores missions regal mapes modes records fites jugar llibre check lock gear fletxa_d pause
 constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra
 trobada a_espasa a_fletxa a_daga a_maca palla llit cambra

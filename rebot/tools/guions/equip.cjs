@@ -1,5 +1,5 @@
-// L'equipament: la pestanya amb l'heroi i els sis llocs, la fitxa d'una peça, posar-la i treure-la, millorar-la, bloquejar-la, vendre-la, pujar-la de
-// grau, la que surt d'un cofre, i el que fan a l'Eixam. També un desat d'abans que n'hi hagués, que té vidres en lloc de granats.
+// L'equipament: la pestanya amb l'heroi i els sis llocs, la fitxa d'una peça, posar-la i treure-la, millorar-la, bloquejar-la, vendre-la,
+// combinar-la (d'una en una i totes de cop), vendre'n unes quantes, endreçar-les, la que surt d'un cofre, i el que fan a l'Eixam. També un desat d'abans que n'hi hagués, que té vidres en lloc de granats.
 //   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&herois=tots&heroi=escuder&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&herois=tots&heroi=carter&dia=20000&idioma=es" 360 600 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&dia=20000&idioma=en&text=2&calma=1" 320 640 1
@@ -26,11 +26,11 @@ module.exports = async (page, shot) => {
     const f = await R(() => {
       const W = document.getElementById('app').getBoundingClientRect();
       const fora = [];
-      for (const e of document.querySelectorAll('.equipament .peca, .equipament .lloc span, .totals, .vel.on .boto, .vel.on .peca, .vel.on .titol, .vel.on .dada, .vel.on .nom-peca, .vel.on .tros .desc, .vel.on .fila-tret .desc')) {
+      for (const e of document.querySelectorAll('.equipament .peca, .nino .lloc span, .dreceres .boto, .barra-equip .boto, .plafo, .plafo .boto, .plafo .titol, .plafo .nom-peca, .vel.on .grau span, .vel.on .boto, .vel.on .peca, .vel.on .titol, .vel.on .dada, .vel.on .nom-peca, .vel.on .tros .desc, .vel.on .fila-tret .desc')) {
         const r = e.getBoundingClientRect();
         if (!r.width) continue;
         if (r.left < W.left - 1 || r.right > W.right + 1) fora.push(`${e.className}: ${Math.round(r.left)}–${Math.round(r.right)}`);
-        if (!e.classList.contains('peca') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') fora.push(`${e.className}: text ample`);
+        if (!e.classList.contains('peca') && !e.querySelector('.avis') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') fora.push(`${e.className}: text ample`);
       }
       return fora;
     });
@@ -69,15 +69,14 @@ module.exports = async (page, shot) => {
       return ok;
     }), 'no s’arriba a l’última peça');
 
-    // «Equipa el millor» posa la més bona de cada lloc, i després ja no surt
-    const drecera = page.locator('.dreceres .boto');
-    const n0 = await drecera.count();
-    must(n0 === 2, `les dreceres: ${n0}`);
-    await drecera.first().click();
+    // «Equipa el millor» posa la més bona de cada lloc, i després ja no es pot tocar
+    const drecera = page.locator('.dreceres .millor');
+    must(!(await drecera.isDisabled()), 'no es pot equipar el millor');
+    await drecera.click();
     await page.waitForTimeout(300);
     d = await desat();
     must(await R(async () => !(await import('./js/equip.js')).potMillorar(window.rebot.save).length), '«Equipa el millor» no ho fa');
-    must((await drecera.count()) === 1, '«Equipa el millor» encara hi és');
+    must(await drecera.isDisabled(), '«Equipa el millor» encara es pot tocar');
     await escrit('en equipar');
 
     // Tot el que suma
@@ -148,26 +147,125 @@ module.exports = async (page, shot) => {
     await page.click('.creu');
     await page.waitForTimeout(300);
 
-    // Pujar-ne una de grau: se'n trenquen dues altres, i el que s'ensenya és el que surt
-    await page.locator('.dreceres .boto').last().click();
-    await page.waitForSelector('.vel.on .combina-peca', { timeout: 5000 });
-    await be('pujar de grau');
-    await foto('combinar', 444);
+    // Endreçar-les i veure'n només les d'un lloc
+    await page.click('.de-ordre');
+    await page.waitForTimeout(200);
+    const graus = await R(() => [...document.querySelectorAll('.peces .peca')].map((x) => window.rebot.save.equip.peces.find((p) => p.i === +x.dataset.i).r));
+    must(graus.every((r, i) => !i || r <= graus[i - 1]), `per grau: ${graus}`);
+    await page.click('.de-lloc');
+    await page.waitForTimeout(200);
     d = await desat();
-    const nom = await page.locator('.combina-peca .surt .nom-peca').innerText();
-    const oberts = await page.locator('.combina-peca .surt .tros:not(.tancat)').count();
-    await page.click('.combina-peca .principal');
-    await page.waitForSelector('.vel.on .fitxa-peca.nova', { timeout: 5000 });
-    const e = await desat();
-    const puja = e.peces.filter((p) => d.peces.some((x) => x.i === p.i && x.r === p.r - 1));
-    must(e.peces.length === d.peces.length - 2 && puja.length === 1 && e.granats >= d.granats, `pujar de grau: ${d.peces.length} → ${e.peces.length} peces`);
-    must((await page.locator('.fitxa-peca .nom-peca').innerText()) === nom && (await page.locator('.fitxa-peca .tros:not(.tancat)').count()) === oberts, 'no ha sortit el que s’ensenyava');
-    await escrit('en pujar de grau');
-    await page.waitForTimeout(900);
-    await be('la peça que ha pujat');
-    await foto('peca-nova', 445);
+    must((await page.locator('.peces .peca').count()) === (await R(async () => {
+      const EQ = await import('./js/equip.js');
+      return window.rebot.save.equip.peces.filter((p) => EQ.llocDe(p) === 'casc').length;
+    })), 'no surten només els cascos');
+    await be('només els cascos');
+    for (let i = 0; i < 6; i++) await page.click('.de-lloc');
+    for (let i = 0; i < 2; i++) await page.click('.de-ordre');
+    must((await page.locator('.peces .peca').count()) === d.peces.length, 'no tornen a ser-hi totes');
 
-    // Vendre-la demana dos tocs, i torna els granats que s'hi havien posat
+    // Combinar: ja n'hi ha una de triada amb les dues que es trencaran. Se'n treu una i es torna a posar
+    await page.click('.de-combina');
+    await page.waitForSelector('.plafo.de-combinar', { timeout: 5000 });
+    must((await page.locator('.peces .triada').count()) === 3 && !(await page.locator('.nino').count()), 'no n’hi ha tres de triades');
+    await be('combinar');
+    await foto('combinar', 444);
+    await page.locator('.trencades .peca').first().click();
+    await page.waitForTimeout(200);
+    must((await page.locator('.peces .triada').count()) === 2 && (await page.locator('.peu-plafo .principal').isDisabled()), 'amb una de sola encara es pot combinar');
+    await page.locator('.peces .peca:not(.triada):not(.fora)').first().click();
+    await page.waitForTimeout(200);
+    must((await page.locator('.peces .triada').count()) === 3, 'la que falta no s’hi posa');
+    // La que puja surt, i se'n tria una altra
+    await page.locator('.suma > .casa .peca').click();
+    await page.waitForTimeout(200);
+    must((await page.locator('.peces .triada').count()) === 0, 'la que pujava no surt');
+    await be('combinar, sense cap');
+    await page.locator('.peces .peca:not(.fora)').first().click();
+    await page.waitForTimeout(200);
+    must((await page.locator('.peces .triada').count()) === 3, 'no se’n tria una altra');
+    // El «?» ho explica
+    await page.click('.pregunta');
+    await page.waitForSelector('.vel.on .ajuda-combina', { timeout: 5000 });
+    await be('l’ajuda');
+    await page.click('.ajuda-combina .boto');
+    await page.waitForTimeout(300);
+    // El que s'ensenya és el que surt
+    d = await desat();
+    const nom = await page.locator('.plafo .nom-peca').innerText();
+    await page.click('.peu-plafo .principal');
+    await page.waitForFunction((n) => window.rebot.save.equip.peces.length === n, d.peces.length - 2, { timeout: 5000 });
+    await page.waitForTimeout(900);
+    let e = await desat();
+    const puja = e.peces.filter((p) => d.peces.some((x) => x.i === p.i && x.r === p.r - 1));
+    must(puja.length === 1 && e.granats >= d.granats, `combinar: ${d.peces.length} → ${e.peces.length} peces`);
+    must((await R(async (p) => {
+      const EQ = await import('./js/equip.js');
+      const { tr } = await import('./js/i18n.js');
+      return `[${tr(EQ.GRAUS[p.r].name)}] ${tr(EQ.PECES[p.m].name)}`;
+    }, puja[0])) === nom, `no ha sortit el que s’ensenyava: ${nom}`);
+    await escrit('en combinar');
+    await be('després de combinar');
+    await foto('combinada', 445);
+
+    // Combinar-ho tot fins a un grau
+    await R(async () => {
+      const EQ = await import('./js/equip.js');
+      for (let i = 0; i < 9; i++) EQ.guarda(window.rebot.save, EQ.nova(EQ.PECA_IDS[i], 0));
+    });
+    await page.click('.peu-plafo .principal ~ .boto');
+    await page.waitForTimeout(200);
+    must(await page.locator('.nino').isVisible(), '«Cancel·la» no torna a l’heroi');
+    await page.click('.de-combina');
+    await page.click('.peu-plafo .tot');
+    await page.waitForSelector('.vel.on .de-cop', { timeout: 5000 });
+    await be('combinar-ho tot');
+    await foto('combina-tot', 446);
+    must((await page.locator('.grau').count()) === 8, 'no hi ha els vuit graus');
+    d = await desat();
+    await page.locator('.grau:not(:disabled)').first().click();
+    await page.click('.de-cop .principal');
+    await page.waitForSelector('.vel.on .aconseguits', { timeout: 5000 });
+    await page.waitForTimeout(500);
+    await be('les que han pujat');
+    await foto('han-pujat', 447);
+    e = await desat();
+    must(e.peces.length < d.peces.length && (await page.locator('.aconseguits .peca').count()) > 0, 'combinar-ho tot no fa res');
+    await escrit('en combinar-ho tot');
+    await page.click('.aconseguits .boto');
+    await page.waitForTimeout(300);
+    // Enrere deixa el que s'estava fent, i no la pestanya
+    await R(() => window.rebotBack());
+    await page.waitForTimeout(200);
+    must(await page.locator('.nino').isVisible(), 'enrere no torna a l’heroi');
+
+    // Vendre'n unes quantes
+    await R(async () => {
+      const EQ = await import('./js/equip.js');
+      for (let i = 0; i < 4; i++) EQ.guarda(window.rebot.save, EQ.nova(EQ.PECA_IDS[i], 0));
+    });
+    await page.click('.de-ven');
+    await page.waitForSelector('.plafo.de-vendre', { timeout: 5000 });
+    await page.click('.peu-plafo .tot');
+    await page.waitForTimeout(200);
+    const n = await page.locator('.peces .triada').count();
+    must(n >= 4, `no es trien totes les del grau: ${n}`);
+    await be('vendre’n unes quantes');
+    await foto('vendre', 448);
+    d = await desat();
+    await page.click('.peu-plafo .principal');
+    must((await desat()).peces.length === d.peces.length, 'es venen d’un sol toc');
+    await page.click('.peu-plafo .principal');
+    await page.waitForTimeout(300);
+    e = await desat();
+    must(e.peces.length === d.peces.length - n && e.granats > d.granats, 'no es venen');
+    await escrit('en vendre’n unes quantes');
+    await page.click('.de-ven');
+    await page.waitForTimeout(200);
+
+    // Des de la fitxa d'una es va de dret a vendre-la: demana dos tocs, i torna els granats que s'hi havien posat
+    await page.locator('.peces .peca').first().click();
+    await page.waitForSelector('.vel.on .fitxa-peca', { timeout: 5000 });
     const ven = page.locator('.accions .ven');
     await ven.click();
     must((await desat()).peces.length === e.peces.length, 'es ven d’un sol toc');

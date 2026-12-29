@@ -283,6 +283,17 @@ export function deCop(save, fins) {
   return out;
 }
 
+// Què passaria si es combinés tot fins al grau `fins`, sense tocar res: { n: pujades, trencades, granats }
+export function provaDeCop(save, fins) {
+  const c = JSON.parse(JSON.stringify({ granats: 0, equip: save.equip }));
+  const { n, granats } = deCop(c, fins);
+  return { n, trencades: n * CALEN, granats };
+}
+// Les que es poden vendre de cop: ni posades ni bloquejades
+export const venal = (save, p) => !p.b && !duta(save, p);
+// Ven una colla de peces. Retorna els granats
+export const venTot = (save, L) => L.reduce((n, i) => n + ven(save, i), 0);
+
 // La millor de cada lloc: la de més grau i, amb el mateix, la de més nivell; si encara n'hi ha més d'una, la que ja es porta, o la més nova
 export function millor(save, lloc) {
   let b = null;

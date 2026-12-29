@@ -13146,6 +13146,45 @@ test('pujar una peça de grau: es queda, i se’n trenquen dues altres del matei
   assert.ok(!EQUIP.materials(s3, m).length && !EQUIP.potPujar(s3, m) && EQUIP.perPujar(s3) === null);
 });
 
+test('combinar-ho tot de cop: fins al grau que es tria, abans les que es porten, i el que s’anuncia és el que passa', () => {
+  let k = 5;
+  const rnd = () => ((k = (k * 48271) % 2147483647) / 2147483647);
+  const fes = () => {
+    const save = META.newSave();
+    for (let i = 0; i < 60; i++) EQUIP.guarda(save, EQUIP.nova(EQUIP.PECA_IDS[Math.floor(rnd() * 24)], [0, 0, 0, 1, 1, 3][Math.floor(rnd() * 6)], Math.floor(rnd() * 4)));
+    return save;
+  };
+  for (let fins = 1; fins <= EQUIP.ULTIM; fins++) {
+    const save = fes();
+    const posades = JSON.stringify(save.equip.posat);
+    const fix = save.equip.peces.find((p) => !EQUIP.duta(save, p) && p.r === 0);
+    EQUIP.bloqueja(save, fix.i);
+    const [abans, granats, val] = [save.equip.peces.length, save.granats, save.equip.peces.reduce((n, p) => n + EQUIP.posat(p.l), 0)];
+    const diu = EQUIP.provaDeCop(save, fins);
+    assert.equal(save.equip.peces.length, abans, 'provar-ho no toca res');
+    const x = EQUIP.deCop(save, fins);
+    assert.deepEqual([x.n, x.n * 2, x.granats], [diu.n, diu.trencades, diu.granats]);
+    assert.ok(x.n > 0 && save.equip.peces.length === abans - 2 * x.n && save.granats === granats + x.granats);
+    // Cap granat no es perd: els que hi havia a les peces, ara són a les que queden o al moneder
+    assert.equal(save.equip.peces.reduce((n, p) => n + EQUIP.posat(p.l), 0) + x.granats, val);
+    assert.equal(JSON.stringify(save.equip.posat), posades, 'les que es porten es queden posades');
+    assert.ok(EQUIP.peca(save, fix.i), 'una de bloquejada no es trenca');
+    // Per sota del grau triat, no en queda cap que encara es pugui pujar; i cap no hi passa per sobre
+    assert.ok(!save.equip.peces.some((p) => p.r < fins && EQUIP.potPujar(save, p)));
+    assert.ok(x.peces.length && x.peces.every((p) => p.r <= Math.max(fins, 3)));
+    assert.equal(EQUIP.deCop(save, fins).n, 0);
+  }
+});
+
+test('vendre’n unes quantes de cop: ni les que es porten ni les bloquejades', () => {
+  const [save, a, b, c, d] = ambPeces([['capell', 0], ['corb', 0, 2], ['barretina', 1], ['corb', 0]], 0);
+  EQUIP.bloqueja(save, d.i);
+  assert.deepEqual([a, b, c, d].map((p) => EQUIP.venal(save, p)), [false, true, true, false]);
+  const n = EQUIP.preuVenda(b) + EQUIP.preuVenda(c);
+  assert.equal(EQUIP.venTot(save, [b.i, c.i, d.i]), n);
+  assert.ok(save.granats === n && save.equip.peces.length === 2);
+});
+
 test('l’equip: posar, treure, el millor de cada lloc i la bossa plena', () => {
   const [save, a, b] = ambPeces([['espardenyes', 0], ['follet', 2]], 0);
   assert.deepEqual(EQUIP.potMillorar(save), ['botes']);

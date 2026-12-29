@@ -200,7 +200,8 @@ export function back() {
   }
   if (camp && camp.tab && !camp.leaving) {
     A.play('tab');
-    camp.tab = null;
+    if (!camp.feina) camp.tab = null;
+    camp.feina = null; // el que s'estava fent a la pestanya d'equip (vegeu equip-panell.js)
     hubRefresh();
     return true;
   }
@@ -774,6 +775,7 @@ export function hubRefresh(flash = null) {
   hubAvisos();
   c.node.classList.toggle('panell', !!c.tab);
   c.node.classList.toggle('de-tria', c.tab === 'mapes');
+  c.node.classList.toggle('de-feina', !!c.feina);
   const again = !!c.list && c.kept === `${c.tab}/${c.sub}`;
   const keep = again ? c.list.scrollTop : 0;
   c.kept = `${c.tab}/${c.sub}`;
@@ -807,6 +809,7 @@ export function hubOpen(tab, sub = null, flash = null) {
   if (!c || c.leaving) return;
   if (sub) c.sub = sub;
   c.tab = tab;
+  c.feina = null;
   hubRefresh(tab && flash);
 }
 

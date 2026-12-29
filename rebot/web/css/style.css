@@ -361,6 +361,7 @@ button {
 
 .camp {
   position: absolute;
+  isolation: isolate;
   inset: 0;
   display: flex;
   flex-direction: column;
@@ -1527,7 +1528,7 @@ button.peca:active { transform: scale(0.94); }
 .peca .fix { left: calc(var(--u) * var(--m, 58) * 0.06); bottom: calc(var(--u) * var(--m, 58) * 0.06); }
 .peca .duta { position: absolute; top: calc(var(--u) * -3); right: calc(var(--u) * -3); width: calc(var(--u) * 13); height: calc(var(--u) * 13); border-radius: 50%; background: var(--esperit); border: calc(var(--u) * 2.4) solid #0b0a0d; }
 
-.camp .rotlle.equipament { gap: 0; padding-top: calc(var(--u) * 6); }
+.camp .rotlle.equipament { gap: 0; margin: 0 calc(var(--u) * -9); padding: 0 calc(var(--u) * 9); border-top: calc(var(--u) * 1.2) solid #34313a; background: rgba(9, 8, 11, 0.5); }
 .nino { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--u) * 4); }
 .nino .llocs { display: flex; flex-direction: column; gap: calc(var(--u) * 7); }
 .nino .lloc { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); }
@@ -1536,18 +1537,97 @@ button.peca:active { transform: scale(0.94); }
 .nino .figura { position: relative; display: flex; align-items: flex-end; justify-content: center; width: calc(var(--u) * 158); }
 .nino .figura::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: calc(var(--u) * -4); height: calc(var(--u) * 26); border-radius: 50%; background: radial-gradient(closest-side, rgba(98, 234, 255, 0.28), transparent); }
 .nino .figura .icona { position: relative; }
-.totals { position: relative; align-self: center; display: flex; align-items: baseline; gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 8); padding: calc(var(--u) * 7) calc(var(--u) * 14); font-size: calc(var(--u) * 13 * var(--t, 1)); color: var(--apagat); cursor: pointer; }
-.totals > *:not(.marc) { position: relative; }
-.totals b { font-weight: 600; color: var(--esperit); }
-.dreceres { display: flex; justify-content: center; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 8); }
-.dreceres .boto { min-width: 0; margin: 0; }
-.equipament .peces, .tria-peca .peces { display: grid; grid-template-columns: repeat(5, calc(var(--u) * 56)); gap: calc(var(--u) * 11); justify-content: center; align-content: start; padding: calc(var(--u) * 14) 0 calc(var(--u) * 26); }
+.dreceres { flex: none; display: flex; justify-content: center; gap: calc(var(--u) * 10); margin: calc(var(--u) * 10) 0 calc(var(--u) * 8); }
+.dreceres .boto { display: flex; justify-content: center; min-width: calc(var(--u) * 128); margin: 0; font-size: calc(var(--u) * 15.5); }
+.equipament .peces, .tria-peca .peces { display: grid; grid-template-columns: repeat(5, calc(var(--u) * 56)); gap: calc(var(--u) * 11); justify-content: center; align-content: start; padding: calc(var(--u) * 12) 0 calc(var(--u) * 22); }
 .tria-peca .peces { grid-template-columns: repeat(4, calc(var(--u) * 62)); }
 .equipament .buit { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--apagat); font-size: calc(var(--u) * 14 * var(--t, 1)); }
 .equipament .buit p { margin: calc(var(--u) * 12) calc(var(--u) * 20) 0; }
 
+/* Triar peces de la llista: les triades amb la vora blanca de pinzell; les que no serveixen, apagades */
+.equipament .peca { transition: opacity 0.15s ease; }
+.equipament .peca.fora { opacity: 0.28; }
+.equipament .peca.triada::before { content: ''; position: absolute; inset: calc(var(--u) * -5.5); border: calc(var(--u) * 3.6) solid #e9e4da; border-radius: calc(var(--u) * 6) calc(var(--u) * 4) calc(var(--u) * 7) calc(var(--u) * 5); box-shadow: 0 0 calc(var(--u) * 9) rgba(233, 228, 218, 0.35); }
+
+/* A baix de tot: combinar, vendre, endreçar i què es veu */
+.barra-equip { flex: none; display: flex; align-items: stretch; gap: calc(var(--u) * 7); padding: calc(var(--u) * 8) calc(var(--u) * 2) calc(var(--u) * 6); border-top: calc(var(--u) * 1.2) solid #34313a; }
+.barra-equip .boto { flex: 1 1 0; min-width: 0; min-height: calc(var(--u) * 42); margin: 0; padding: calc(var(--u) * 5) calc(var(--u) * 3) calc(var(--u) * 7); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(var(--u) * 15); line-height: 1; }
+.barra-equip .de-combina { flex: 1.35 1 0; margin-right: calc(var(--u) * 12); font-size: calc(var(--u) * 18); }
+.barra-equip small { margin-top: calc(var(--u) * 2); font-family: 'Rebot Text', sans-serif; font-size: calc(var(--u) * 11 * min(1.15, var(--t, 1))); font-weight: 500; line-height: 1.05; color: var(--apagat); }
+.barra-equip .actiu { color: var(--esperit); }
+.barra-equip .avis { display: block; position: absolute; top: calc(var(--u) * -4); right: calc(var(--u) * -4); }
+
+/* El plafó que tapa l'heroi mentre es combina o es ven. Puja fins a tapar el capdamunt, i els botons van a cavall de la vora de baix */
+.plafo { position: relative; z-index: 3; flex: none; display: flex; flex-direction: column; gap: calc(var(--u) * 7); margin: calc(var(--u) * -58) calc(var(--u) * -2) calc(var(--u) * 27); padding: calc(var(--u) * 13) calc(var(--u) * 14) calc(var(--u) * 26); pointer-events: auto; }
+.camp.de-feina .dalt { visibility: hidden; }
+.plafo > *:not(.marc) { position: relative; }
+.plafo .sub { margin: 0; }
+.cap-plafo { display: flex; align-items: center; gap: calc(var(--u) * 9); }
+.cap-plafo .titol, .cap-plafo .sub { text-align: left; }
+.cap-plafo .tx { flex: 1; min-width: 0; }
+.cap-plafo .titol { margin: 0; font-size: calc(var(--u) * 23); line-height: 1.05; }
+.cap-plafo .sub { margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.2; color: #a49c8f; }
+.pregunta { position: relative; align-self: flex-start; flex: none; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 30); height: calc(var(--u) * 30); padding: 0; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 20); line-height: 1; color: var(--text); cursor: pointer; }
+.pregunta > span { position: relative; }
+.pregunta::after { content: ''; position: absolute; inset: calc(var(--u) * -8); }
+.plafo .suma { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 13); }
+.plafo .suma i { font-style: normal; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; line-height: 1; color: #b9b1a4; }
+.plafo .suma .fletxa { font-size: calc(var(--u) * 24); }
+.plafo .suma .mes { font-size: calc(var(--u) * 30); }
+.plafo .casa { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 11.5 * var(--t, 1)); line-height: 1; color: #a49c8f; }
+.plafo .trencades { display: flex; align-items: center; gap: calc(var(--u) * 11); }
+.plafo .surt { display: flex; flex-direction: column; gap: calc(var(--u) * 5); min-height: 0; }
+.de-combinar .surt { min-height: calc(var(--u) * 206); }
+.plafo .surt > .sub { padding: calc(var(--u) * 34) calc(var(--u) * 10); text-align: center; font-size: calc(var(--u) * 14 * var(--t, 1)); }
+.plafo .surt .nom-peca { text-align: center; font-size: calc(var(--u) * 19); }
+.plafo .surt .dada { justify-content: center; margin: 0; font-size: calc(var(--u) * 13.5 * var(--t, 1)); }
+.plafo .surt .fins { margin-left: calc(var(--u) * 8); color: #a49c8f; }
+.plafo .trosos { gap: calc(var(--u) * 6); max-height: calc(var(--u) * 158); padding: calc(var(--u) * 9) calc(var(--u) * 10); overflow-y: auto; }
+.plafo .tros { font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.22; }
+.plafo .tros small { font-size: calc(var(--u) * 10.5 * var(--t, 1)); }
+.peu-plafo { position: absolute !important; left: calc(var(--u) * 12); right: calc(var(--u) * 12); bottom: calc(var(--u) * -19); display: flex; align-items: stretch; gap: calc(var(--u) * 7); }
+.peu-plafo .boto { flex: 1 1 0; min-width: 0; min-height: calc(var(--u) * 38); margin: 0; padding: calc(var(--u) * 5) calc(var(--u) * 4); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(var(--u) * 16); line-height: 1; }
+.peu-plafo .tot { margin-right: calc(var(--u) * 16); font-size: calc(var(--u) * 13); }
+.de-vendre .suma { padding-top: calc(var(--u) * 26); }
+.de-vendre .suma b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 40); line-height: 1; color: #b9e08f; }
+.de-vendre > .sub { padding-bottom: calc(var(--u) * 26); text-align: center; font-size: calc(var(--u) * 14 * var(--t, 1)); }
+.es-fonen .trencades .casa:first-child .peca { animation: fon-a 0.46s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+.es-fonen .trencades .casa:last-child .peca { animation: fon-b 0.46s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+.es-fonen .suma i, .es-fonen .casa span { opacity: 0; transition: opacity 0.2s ease; }
+.pujada .suma > .casa .peca { animation: compra 0.6s ease; }
+.pujada .surt .nom-peca { animation: puja-xifra 0.5s ease; }
+@keyframes fon-a { 35% { transform: translateX(calc(var(--u) * 8)); } 100% { transform: translateX(calc(var(--u) * -92)) scale(0.5); filter: brightness(3); opacity: 0; } }
+@keyframes fon-b { 35% { transform: translateX(calc(var(--u) * 8)); } 100% { transform: translateX(calc(var(--u) * -178)) scale(0.5); filter: brightness(3); opacity: 0; } }
+
+@media (min-aspect-ratio: 360/690) {
+  .nino .llocs { gap: calc(var(--u) * 2); }
+  .dreceres { margin: calc(var(--u) * 6) 0 calc(var(--u) * 6); }
+  .plafo { gap: calc(var(--u) * 5); padding-top: calc(var(--u) * 10); }
+  .plafo .trosos { max-height: calc(var(--u) * 104); }
+  .de-combinar .surt { min-height: calc(var(--u) * 150); }
+  .plafo .surt > .sub { padding: calc(var(--u) * 16) calc(var(--u) * 10); }
+  .de-cop { gap: calc(var(--u) * 7); }
+  .llista-graus { gap: calc(var(--u) * 5); padding: calc(var(--u) * 11) 0; }
+  .grau { min-height: calc(var(--u) * 32); }
+}
+
+/* Combinar-ho tot fins a un grau, i el «?» */
+.de-cop, .ajuda-combina { align-items: center; gap: calc(var(--u) * 11); }
+.de-cop .titol, .ajuda-combina .titol { font-size: calc(var(--u) * 26); }
+.llista-graus { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 7); width: calc(var(--u) * 190); padding: calc(var(--u) * 16) 0; }
+.grau { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 116); min-height: calc(var(--u) * 35); padding: 0 calc(var(--u) * 4); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 18); line-height: 1; color: var(--c); cursor: pointer; }
+.grau > *:not(.marc) { position: relative; }
+.grau:disabled { opacity: 0.4; cursor: default; }
+.grau[aria-pressed='true'] { color: #fff; }
+.grau[aria-pressed='true']::before { content: ''; position: absolute; inset: calc(var(--u) * -3); border: calc(var(--u) * 2.6) solid var(--c); border-radius: calc(var(--u) * 5); }
+.de-cop .compte { margin: 0; font-size: calc(var(--u) * 14.5 * var(--t, 1)); font-weight: 600; color: var(--esperit); }
+.dos-botons { display: flex; gap: calc(var(--u) * 14); }
+.dos-botons .boto { min-width: calc(var(--u) * 104); margin: 0; }
+.ajuda-combina .sub { margin: 0; max-width: calc(var(--u) * 290); font-size: calc(var(--u) * 14 * var(--t, 1)); line-height: 1.35; }
+.ajuda-combina .graus { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 5) calc(var(--u) * 13); max-width: calc(var(--u) * 290); padding: calc(var(--u) * 6) 0; font-weight: 600; font-size: calc(var(--u) * 14 * var(--t, 1)); }
+
 /* La fitxa d'una peça: la targeta, el pany a cavall de la dreta i els quatre botons a sota */
-.fitxa-peca, .combina-peca { gap: calc(var(--u) * 12); }
+.fitxa-peca { gap: calc(var(--u) * 12); }
 .targeta-peca { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * 7); padding: calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 14); text-align: left; }
 .targeta-peca > *:not(.marc):not(.creu):not(.pany):not(.banda) { position: relative; }
 .banda { position: absolute; z-index: 2; top: calc(var(--u) * -13); left: calc(var(--u) * 13); display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 32); height: calc(var(--u) * 40); padding-bottom: calc(var(--u) * 4); background: #6d665f; clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%); }
@@ -1609,20 +1689,6 @@ button.peca:active { transform: scale(0.94); }
 .fitxa-peca .accions .ven .preu b { color: #b9e08f; }
 .fitxa-peca .accions .no .preu, .fitxa-peca .accions .boto:disabled { opacity: 0.5; }
 .fitxa-peca.nova .cap-peca .peca { animation: compra 0.5s ease; }
-.combina-peca .suma { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 14); padding: calc(var(--u) * 6) 0; }
-.combina-peca .suma .mes { font-style: normal; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 34); line-height: 1; color: var(--apagat); }
-.combina-peca .altres { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 10); }
-.combina-peca .altres .peca { opacity: 0.6; }
-.combina-peca .altres .triada { opacity: 1; outline: calc(var(--u) * 2) solid var(--esperit); outline-offset: calc(var(--u) * 3); border-radius: calc(var(--u) * 6); }
-.combina-peca .surt { display: flex; flex-direction: column; gap: calc(var(--u) * 8); }
-.combina-peca .suma .fletxa { font-style: normal; font-size: calc(var(--u) * 26); line-height: 1; color: #b9b1a4; }
-.combina-peca .trencades { display: flex; align-items: center; gap: calc(var(--u) * 9); }
-.combina-peca .surt .nom-peca { text-align: center; }
-.combina-peca .surt .dada { justify-content: center; margin: 0; }
-.es-fonen .trencades .peca { animation: fon-b 0.52s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
-.es-fonen .suma > .peca { animation: compra 0.5s 0.1s ease; }
-.es-fonen .suma .mes, .es-fonen .suma .fletxa, .es-fonen .altres, .es-fonen .surt, .es-fonen .boto { opacity: 0; transition: opacity 0.2s ease; }
-@keyframes fon-b { 40% { transform: translateX(calc(var(--u) * 14)); } 100% { transform: translateX(calc(var(--u) * -62)) scale(0.7); filter: brightness(3); } }
 .troballa.de-peca { align-self: center; padding: calc(var(--u) * 4) 0 calc(var(--u) * 6); }
 .troballa.de-peca .nom-peca { margin-top: calc(var(--u) * 6); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 22); line-height: 1; color: var(--text); }
 .troballa.de-peca .nom-peca + span { font-weight: 600; color: var(--c); }
