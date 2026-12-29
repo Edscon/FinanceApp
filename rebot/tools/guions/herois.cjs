@@ -27,7 +27,7 @@ module.exports = async (page, shot) => {
     const mal = await R(() => {
       const out = [];
       const W = document.getElementById('app').getBoundingClientRect();
-      for (const e of document.querySelectorAll('.vel.on *, .camp .mid *, .camp .placa *')) {
+      for (const e of document.querySelectorAll('.vel.on *, .camp .mig *, .camp .placa *')) {
         if (e.tagName === 'CANVAS' || !e.offsetParent || e.closest('svg')) continue;
         const r = e.getBoundingClientRect();
         const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());

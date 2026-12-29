@@ -1,0 +1,32 @@
+rules_version = '2';
+// Els codis d'amic. Vegeu android/play/src/app/rebot/joc/Convits.java
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // El codi de cadascú: es posa un cop i no es canvia
+    match /codis/{codi} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && codi.matches('^[A-HJKMNP-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['amo'])
+        && request.resource.data.amo == request.auth.uid;
+
+      // Qui l'ha fet servir: un cop cada joc, i mai amb el codi propi
+      match /qui/{usuari} {
+        allow list: if request.auth != null;
+        allow create: if request.auth != null
+          && request.auth.uid == usuari
+          && request.resource.data.size() == 0
+          && exists(/databases/$(db)/documents/codis/$(codi))
+          && get(/databases/$(db)/documents/codis/$(codi)).data.amo != usuari
+          && getAfter(/databases/$(db)/documents/fets/$(usuari)).data.de == codi;
+      }
+    }
+
+    match /fets/{usuari} {
+      allow create: if request.auth != null
+        && request.auth.uid == usuari
+        && request.resource.data.keys().hasOnly(['de'])
+        && existsAfter(/databases/$(db)/documents/codis/$(request.resource.data.de)/qui/$(usuari));
+    }
+  }
+}

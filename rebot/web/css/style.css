@@ -2073,7 +2073,8 @@ button.quadret:active { transform: scale(0.93); }
 .camp .seccio-venda:first-child .cap .titol { font-size: calc(var(--u) * 32); }
 .camp .cap .boto.renova { position: absolute; right: calc(var(--u) * 1); top: calc(var(--u) * 1); min-width: 0; margin: 0; padding: calc(var(--u) * 5) calc(var(--u) * 9) calc(var(--u) * 7); font-size: calc(var(--u) * 13.5); }
 .camp .cap.de-dia .titol { font-size: calc(var(--u) * 29); }
-.boto.renova .marca-anunci { width: calc(var(--u) * 28); height: calc(var(--u) * 28); margin-top: calc(var(--u) * -14); left: calc(var(--u) * -13); }
+.boto.renova .marca-anunci { width: calc(var(--u) * 24); height: calc(var(--u) * 24); margin-top: calc(var(--u) * -12); left: calc(var(--u) * -8); }
+.camp .cap .boto.renova.amb-anunci { top: calc(var(--u) * -20); padding-left: calc(var(--u) * 18); }
 .graella-venda { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 9) calc(var(--u) * 8); }
 .graella-venda.de-quatre { grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 9) calc(var(--u) * 6); }
 .camp .carta.article { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; min-width: 0; min-height: 0; margin: 0; padding: calc(var(--u) * 13) calc(var(--u) * 6) calc(var(--u) * 12); text-align: center; cursor: default; }
@@ -2083,6 +2084,9 @@ button.quadret:active { transform: scale(0.93); }
 .article button.figura::after { content: ''; position: absolute; inset: calc(var(--u) * -10) calc(var(--u) * -20) calc(var(--u) * -26); }
 .article .nom { display: flex; align-items: center; justify-content: center; min-height: calc(var(--u) * 31); margin: calc(var(--u) * 5) 0 calc(var(--u) * 5); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 15.5); line-height: 1; color: #f4efe4; text-wrap: balance; }
 .article .boto { display: flex; align-items: center; justify-content: center; width: calc(100% - var(--u) * 6); min-width: 0; margin: auto 0 0; padding: calc(var(--u) * 6) calc(var(--u) * 3) calc(var(--u) * 8); font-size: calc(var(--u) * 15.5); white-space: nowrap; }
+.article .boto.amb-anunci { padding-left: calc(var(--u) * 17); font-size: calc(var(--u) * 14.5); }
+.de-quatre .article .boto.amb-anunci { padding: calc(var(--u) * 7) calc(var(--u) * 2) calc(var(--u) * 9) calc(var(--u) * 16); font-size: calc(var(--u) * 12); }
+.article .marca-anunci { width: calc(var(--u) * 27); height: calc(var(--u) * 27); margin-top: calc(var(--u) * -13.5); left: calc(var(--u) * -10); }
 .boto.preu .marc { filter: sepia(0.9) saturate(2.1) hue-rotate(-12deg) brightness(0.74); }
 .boto.preu.car { opacity: 0.66; }
 .boto.preu .val, .boto.euros span { font-size: calc(var(--u) * 16); }
@@ -2695,3 +2699,9 @@ button.tasca-temp { cursor: pointer; }
   .una-llista { height: calc(var(--u) * 28); }
   .una-llista::after { inset: calc(var(--u) * -1) 0; }
 }
+
+/* ---------- Dues partides: la del compte i la d'aquest mòbil ---------- */
+.de-nuvol { gap: calc(var(--u) * 10); }
+.de-nuvol h3 { margin: calc(var(--u) * 6) 0 0; text-align: center; }
+.de-nuvol .resum { gap: 0; padding: calc(var(--u) * 8) calc(var(--u) * 18); }
+.de-nuvol .fila { min-height: calc(var(--u) * 30); }

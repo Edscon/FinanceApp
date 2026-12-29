@@ -32,7 +32,8 @@ function deFora(c, id, abast) {
   if (!fora.has(clau)) {
     fora.set(clau, { L: [], espera: true });
     CONNEXIO.llista(id, abast, LLISTES.deMostra(id, abast, ARENA.setmana(c.o.day))).then((r) => {
-      fora.set(clau, r ? { L: r.L.filter((m) => !m.jo) } : { L: [], falla: true });
+      if (r && id === 'arena' && abast === 'setmana') ARENA.apuntaLloc(c.o.save, c.o.day, r.L.find((m) => m.jo));
+      fora.set(clau, r ? { L: r.L } : { L: [], falla: true });
       if (c.list && c.list.isConnected && c.list.classList.contains('de-llocs')) hubRefresh();
     });
   }
@@ -172,8 +173,8 @@ export function figura(id, w, h) {
   return cv;
 }
 const segell = (n) => {
-  const s = el('i', `segell${n <= 10 ? ' or' : n <= 50 ? ' roig' : ''}${n > 99 ? ' llarg' : ''}`);
-  s.append(el('b', null, String(n)));
+  const s = el('i', `segell${!n ? '' : n <= 10 ? ' or' : n <= 50 ? ' roig' : ''}${n > 99 ? ' llarg' : ''}`);
+  s.append(el('b', null, n ? String(n) : '–')); // sense número: més avall del que se'n sap
   return s;
 };
 function fila(c, W, f) {
@@ -237,7 +238,7 @@ function premis(c) {
   const { node, list } = finestra('Premis de la setmana', null, 'info-mapa premis-arena', () => close());
   let de = 1;
   for (const p of ARENA.PREMIS) {
-    const r = el('div', `fila-premi${jo && ARENA.premiDe(jo.n) === p ? ' ara' : ''}`);
+    const r = el('div', `fila-premi${jo && jo.n && ARENA.premiDe(jo.n) === p ? ' ara' : ''}`);
     r.append(el('b', 'on', put(de === p.fins ? String(de) : `${de}–${p.fins}`)), xips(p));
     list.append(r);
     de = p.fins + 1;

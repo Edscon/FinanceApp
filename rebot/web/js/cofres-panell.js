@@ -170,7 +170,7 @@ function basic(c, id) {
     const hi = COFRES.franc(save, id, c.o.day);
     const f = button(put(`${tr('De franc')} (${hi ? 1 : 0}/1)`), () => {
       if (!COFRES.franc(save, id, c.o.day)) return shake(f);
-      mira('cofre').then((vist) => vist && f.isConnected && obre(c, id, 1, c.o.day));
+      mira('cofre').then((vist) => vist && obre(c, id, 1, c.o.day));
     }, `petit franc${hi ? '' : ' gastat'}`);
     if (hi) marca(f);
     const p = COFRES.preu(save, id);

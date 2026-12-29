@@ -1,18 +1,17 @@
 // corb-panell.js — la parada del Corb i la guardiola, a l'inici. El Corb treu el cap i el bastó per dalt del plafó; a dins, els lots del grup que es mira, cada
 // un amb el seu lloc pintat, i a baix, els tres grups. La guardiola és una fitxa sola, amb el cofre assegut a dalt. Les regles són a corb.js.
-import { el, button, frame, iconEl, hash, hubRefresh, show, close, shake } from './ui.js';
+import { el, button, frame, iconEl, hash, hubRefresh, show, close } from './ui.js';
 import * as CORB from './corb.js';
 import { diesFins } from './missions.js';
 import { HEROES } from './data.js';
 import { MONEDES } from './monedes.js';
 import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
-import { cobra } from './compres.js';
 import { marca, mira } from './anuncis.js';
 import { creu, embolcall } from './mapes-panell.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
 import { fragmentEl } from './herois-panell.js';
 import { caixaPremi } from './monedes-panell.js';
-import { encara, euros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
+import { botoEuros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
@@ -83,11 +82,11 @@ function lot(c, g, x) {
   coses.append(...caselles(c, x));
   let boto;
   if (x.fet) boto = el('span', 'ja', x.id ? 'Comprat' : 'Recollit');
-  else if (x.id) boto = botoEuros(c, x.id);
+  else if (x.id) boto = botoEuros(c, x.id, { on: 'El Corb', icona: 'corb' });
   else {
     boto = button('De franc', () =>
       mira('lot').then((vist) => {
-        const got = vist && boto.isConnected && CORB.franc(save, g, day);
+        const got = vist && CORB.franc(save, g, day);
         if (got) fet(c, got, 'franc');
       }), 'petit franc');
     boto.dataset.franc = `corb_${g}`;
@@ -128,23 +127,6 @@ function fitxaPeca(p) {
   sola({ petit: GRAUS[p.r].name, nom: PECES[p.m].name, figura: iconEl(iconaDe(p.m), 46), cos });
 }
 
-// El botó d'un preu en euros. Un cop pagat, es dona encara que ja no es miri el plafó
-// finestra: si és damunt de l'inici, dins d'una finestra pròpia, el node on és
-function botoEuros(c, id, finestra = null) {
-  const { save, day } = c.o;
-  const b = button(put(euros(id)), () => {
-    if (!CORB.potPagar(save, id, day)) return shake(b);
-    cobra(id).then((si) => {
-      if (!si) return finestra ? encara('La guardiola', 'guardiola', finestra) : encara('El Corb', 'corb');
-      const got = CORB.pagat(save, id, day);
-      if (finestra && finestra.isConnected) close();
-      if (got) fet(c, got);
-    });
-  }, 'petit euros');
-  b.dataset.producte = id;
-  return b;
-}
-
 // ---------- La guardiola ----------
 
 export function guardiola(c) {
@@ -168,7 +150,10 @@ export function guardiola(c) {
   const max = el('div', 'max');
   max.append(iconEl('saf4', 56), el('b', null, num(CORB.MAX)));
   barra.append(pista, max);
-  const b = botoEuros(c, CORB.GUARDIOLA, body);
+  const b = botoEuros(c, CORB.GUARDIOLA, { on: 'La guardiola', icona: 'guardiola', damunt: body, llest: (got) => {
+    if (body.isConnected) close();
+    fet(c, got);
+  } });
   b.disabled = !plena;
   f.append(el('h2', null, 'La guardiola'), el('i', 'ratlla'), el('p', null, 'Cada partida s’empassa uns quants safirs. Quan és plena, la pots obrir i són teus.'), barra, b);
   f.append(el('p', 'nota', plena ? T('És ×{n}: pels mateixos diners, la botiga te’n dona {m}.', { n: CORB.vegades(CORB.GUARDIOLA, { safirs: CORB.MAX }), m: num(CORB.aLaBotiga(CORB.GUARDIOLA)) }) : 'No caduca: el que hi ha, s’hi queda.'));

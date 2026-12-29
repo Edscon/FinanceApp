@@ -1,4 +1,8 @@
 build/
 dist/
-debug.keystore
+*.keystore
+*.jks
 *.idsig
+play/.gradle/
+play/play.properties
+play/signatura.properties

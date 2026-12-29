@@ -58,18 +58,26 @@ export function meva(save, id, abast, dia) {
   return v ? { v, h: save.mapa.fonsH[id] || save.hero } : null;
 }
 
-// Una llista sencera, de dalt a baix: { L: [{ n, id, name, v, h, jo }], jo: la fila pròpia, o null }. altres: les marques de debò, si n'han arribat
+// Una llista sencera, de dalt a baix: { L: [{ n, id, name, v, h, jo }], jo: la fila pròpia, o null }. n: el lloc, o 0 si no se sap. altres: les marques de debò, si n'han arribat
 export function llista(save, id, abast, dia, altres = null) {
   const set = ARENA.setmana(dia);
   const jo = meva(save, id, abast, dia);
-  const L = (altres || deMostra(id, abast, set)).map((m) => ({ ...m, jo: false }));
+  const meu = altres && altres.find((m) => m.jo); // el lloc de debò
+  const L = (altres || deMostra(id, abast, set)).filter((m) => !m.jo).map((m) => ({ ...m, jo: false }));
   let fila = null;
   if (jo) {
     fila = { id: 0, name: save.compte.nom || 'Tu', v: jo.v, h: jo.h, jo: true };
     const on = L.findIndex((m) => m.v <= jo.v); // empatant, passa
+    if (meu && meu.v >= jo.v) fila.n = meu.n;
+    else if (altres && on < 0) fila.lluny = true; // més avall de tots els que es coneixen: no se sap quant
     L.splice(on < 0 ? L.length : on, 0, fila);
   }
-  L.forEach((f, i) => (f.n = i + 1));
+  // Les de debò porten el seu lloc: entre les de dalt de tot i les del voltant de la pròpia pot faltar-ne un tros
+  let n = 0;
+  for (const f of L) {
+    f.n = f.lluny ? 0 : (n = Math.max(n + 1, (altres && f.n) || 0));
+    if (altres && !HEROES[f.h]) f.h = HEROIS[0];
+  }
   return { L, jo: fila };
 }
 export function deMostra(id, abast, set) {

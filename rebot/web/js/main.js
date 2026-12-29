@@ -27,6 +27,7 @@ import * as ARENA from './arena.js';
 import * as COMPTE from './compte.js';
 import * as CONNEXIO from './connexio.js';
 import { entrada } from './compte-panell.js';
+import * as SERVEIS from './serveis.js';
 import { puja } from './llistes.js';
 import { ending, prepara as preparaFinal } from './final.js';
 import { dona as donaFrags } from './fragments.js';
@@ -191,6 +192,7 @@ function openCamp(premi = null, on = null) {
       deFons(kind === 'rebots' ? perRebots(META.rebots(save).i, save.hero) : deFonsAra(save));
     },
   });
+  SERVEIS.alInici();
 }
 
 const setOpt = (quina) => {
@@ -223,6 +225,15 @@ function records() {
   ];
 }
 
+// Posa una altra partida al lloc d'aquesta: una de nova, o la que hi havia al compte
+function canviaPartida(altra) {
+  for (const k of Object.keys(save)) delete save[k];
+  Object.assign(save, altra);
+  VESTITS.vesteix(save);
+  SAVE.store(save);
+  openCamp();
+}
+
 // Ajustos, des del campament
 function llengua(code) {
   save.opts.idioma = code;
@@ -234,6 +245,7 @@ function openSettings() {
   UI.settings({
     opts: save.opts,
     onOpts: setOpt,
+    mes: SERVEIS.ajustos(),
     onTutor: () => {
       ses.tutor = true;
       META.setMode(save, false); // el tutorial és del mode de rebots
@@ -247,11 +259,7 @@ function openSettings() {
     onReset: () => {
       const fresh = META.newSave();
       fresh.opts = save.opts;
-      for (const k of Object.keys(save)) delete save[k];
-      Object.assign(save, fresh);
-      VESTITS.vesteix(save);
-      SAVE.store(save);
-      openCamp();
+      canviaPartida(fresh);
     },
   });
 }
@@ -2487,7 +2495,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       openPause();
-      CONNEXIO.buida(); // el sistema pot tancar l'aplicació sense avisar
+      CONNEXIO.buida(true); // el sistema pot tancar l'aplicació sense avisar
     }
   });
   if (HEROES[q.get('heroi')]) {
@@ -2607,6 +2615,16 @@ async function boot() {
       openCamp();
     }
   }
+  SERVEIS.engega({
+    save,
+    dia: today,
+    desa: () => {
+      SAVE.store(save);
+      CONNEXIO.buida(true);
+    },
+    hiSom: () => g.mode === 'camp' && COMPTE.haEntrat(save) && !UI.isOpen() && !UI.hubTab() && !g.exiting,
+    canvia: (text) => canviaPartida(SAVE.llegeix(text)),
+  });
   window.addEventListener('resize', remida);
   requestAnimationFrame((t) => {
     last = t;

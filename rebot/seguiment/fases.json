@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.095",
+ "versio": "0.096",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4750,33 +4750,50 @@
   {
    "nom": "Anuncis i compres de debò",
    "versio": "0.096",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "El que fins aquí era de mostra, connectat a Google Play.",
    "fet": [
-    "Dues versions del mateix joc: una per instal·lar a mà, sense connexió, i una per a Google Play, amb compres, anuncis i rànquing.",
+    "Hi ha dues versions del mateix joc: una per instal·lar a mà, sense connexió, i una per a Google Play, amb compres, anuncis i rànquing.",
     "Les compres es donen un sol cop i no es perden, encara que el joc es tanqui pel mig o canviïs de mòbil.",
     "Els anuncis només surten quan tu els tries, i només donen premi si es veuen sencers.",
-    "La partida es pot desar al compte de Google i continuar en un altre mòbil.",
-    "Els codis d’amic, provats contra un simulador del servei."
+    "Rànquing amb gent de debò i amics amb codi. Si no hi ha connexió, el joc continua igual i ho diu.",
+    "La partida es pot desar al compte de Google. Si n’hi ha dues de diferents, tu tries quina continua.",
+    "Als cofres i a les gerres ja no hi surt cap equivalència en euros: només la clau o els safirs.",
+    "Hi ha la guia i la llista dels 27 productes, a punt per donar-los d’alta. Fins que no hi hagi compte de desenvolupador, tot va amb els anuncis de prova de Google i no es cobra res."
    ],
-   "falta": [
-    "La guia per donar d’alta el compte i els productes.",
-    "Proves completes i lliurament.",
-    "Provar-ho amb diners de debò: cal el teu compte de desenvolupador de Google Play."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/635-ranquing.jpg",
+     "peu": "Rànquing amb gent de debò."
+    },
+    {
+     "fitxer": "shots/636-dues.jpg",
+     "peu": "Quina partida continua."
+    },
+    {
+     "fitxer": "shots/637-cofres.jpg",
+     "peu": "Clau o safirs, i prou."
+    }
+   ]
   },
   {
    "nom": "Preparar la publicació",
    "versio": "0.097",
-   "estat": "pendent",
-   "resum": "Tot el que demana la botiga abans d’obrir les portes.",
-   "inclou": [
-    "El nom definitiu: «Rebot» ve del mode que ara és el secundari.",
-    "Fitxa de la botiga: icona, captures, vídeo i textos en tres idiomes.",
-    "Signatura definitiva, política de privacitat i classificació per edats.",
-    "Prova tancada en mòbils de debò, de bons i de senzills."
-   ]
+   "estat": "en_curs",
+   "resum": "Tot el que demana Google Play per posar-hi el joc.",
+   "fet": [
+    "Les gerres es paguen només amb safirs, com al joc d’exemple. Els cofres són els únics que tenen clau.",
+    "Ajustos › Privacitat: què es guarda, i esborrar les dades dels amics amb un botó.",
+    "El títol, dibuixat també amb un altre nom possible, per poder comparar."
+   ],
+   "falta": [
+    "Captures, portada, vídeo i textos de la botiga, en tres idiomes.",
+    "Política de privacitat, classificació per edats i guia per publicar, pas a pas.",
+    "La proposta de nom definitiu.",
+    "Com fer la prova tancada amb gent de debò.",
+    "Proves completes i lliurament."
+   ],
+   "captures": []
   }
  ],
  "idees": {

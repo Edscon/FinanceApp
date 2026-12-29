@@ -19,6 +19,10 @@ import * as MISSIONS from '../web/js/missions.js';
 import * as MONEDES from '../web/js/monedes.js';
 import * as BOTIGA from '../web/js/botiga.js';
 import * as COMPRES from '../web/js/compres.js';
+import * as ANUNCIS from '../web/js/anuncis.js';
+import * as APP from '../web/js/aplicacio.js';
+import * as LLIU from '../web/js/lliuraments.js';
+import * as PRO from '../web/js/productes.js';
 import * as CORB from '../web/js/corb.js';
 import * as TEMPORADA from '../web/js/temporada.js';
 import * as VESTITS from '../web/js/vestits.js';
@@ -1735,9 +1739,7 @@ test('de franc a la botiga: un cop al dia cada cosa, i 50 granats sense cap anun
   assert.equal(BOTIGA.franc(s, 'res', 10), null);
 });
 
-test('les compres amb diners: apagades de moment; els safirs, el doble el primer cop, i un lot de cada raresa per setmana', () => {
-  assert.equal(COMPRES.ACTIVES, false);
-  assert.ok(!COMPRES.espotpagar(), 'no es cobra res');
+test('les compres amb diners: els safirs, el doble el primer cop, i un lot de cada raresa per setmana', () => {
   // Els dels passis, la parada del Corb i la guardiola tenen proves pròpies
   const deBotiga = Object.keys(COMPRES.PRODUCTES).filter((id) => !/^(passi|temp|corb_|guardiola)/.test(id));
   assert.deepEqual(deBotiga.sort(), [...Object.keys(BOTIGA.SAFIRS), ...Object.keys(BOTIGA.ESPELMES), ...BOTIGA.LOTS.map((_, r) => `lot${r}`)].sort());
@@ -15155,17 +15157,198 @@ test('el poder: mil per començar, i puja amb el nivell, les millores i l’equi
   assert.ok(nivell > 1100 && casa > 1100 && equip > 1050, [nivell, casa, equip].join());
 });
 
+// ---------- Els serveis de Google, amb una aplicació de mentida (vegeu web/js/aplicacio.js) ----------
+
+// Executa fn amb la que es digui: fa(que, amb) respon. Torna-la a treure en acabar
+async function ambAplicacio(sap, fa, fn) {
+  const abans = globalThis.window;
+  const cridades = [];
+  globalThis.window = { RebotApp: { sap: () => sap, demana: (id, que, amb) => {
+    cridades.push(que);
+    const x = fa(que, JSON.parse(amb));
+    if (x !== undefined) setTimeout(() => globalThis.window.rebotResposta(id, x === null ? '' : JSON.stringify(x)), 0); // undefined: no respon mai
+  } } };
+  APP.oblida();
+  try {
+    return await fn(cridades);
+  } finally {
+    await new Promise((r) => setTimeout(r, 5)); // les respostes que encara vinguin
+    globalThis.window = abans;
+    APP.oblida();
+  }
+}
+const DIA = 20816;
+const engegat = (save) => {
+  let desats = 0;
+  COMPRES.engega({ save, desa: () => desats++, dia: () => DIA });
+  return () => desats;
+};
+const respira = () => new Promise((r) => setTimeout(r, 5));
+
+const compresFetes = await (async () => {
+  const R = {};
+  // Sense l'aplicació, no es cobra ni es dona res
+  const s = META.newSave();
+  engegat(s);
+  R.apagat = [COMPRES.actives(), await COMPRES.compra('safirs1'), s.safirs, await COMPRES.pendents(), await COMPRES.demanaPreus()];
+  // Una compra que va bé: es dona, es desa i es tanca
+  R.be = await ambAplicacio('compres', (que) => (que === 'compra' ? { estat: 'pagat', rebut: 'a', quan: 1 } : { be: true }), async (cridades) => {
+    const q = META.newSave();
+    const desats = engegat(q);
+    const r = await COMPRES.compra('safirs1');
+    const alMoment = [q.safirs, [...q.rebuts], desats()];
+    await respira();
+    return [r.got.premi.safirs, alMoment, [...q.rebuts], cridades];
+  });
+  // Pagada, i Google no se n'assabenta: el rebut queda apuntat i a la pròxima no es dona dos cops; encara que la partida s'hagi tornat a llegir
+  R.dosCops = await ambAplicacio('compres', (que) => (que === 'compra' ? { estat: 'pagat', rebut: 'b', quan: 1 } : que === 'pendents' ? { L: [{ id: 'safirs1', rebut: 'b', quan: 1 }, { id: 'res', rebut: 'z' }] } : null), async () => {
+    const q = META.newSave();
+    engegat(q);
+    await COMPRES.compra('safirs1');
+    await respira();
+    const torna = META.normalize(JSON.parse(JSON.stringify(q)));
+    engegat(torna);
+    return [q.rebuts, torna.rebuts, await COMPRES.pendents(), torna.safirs];
+  });
+  // Pagada amb el joc tancat: es dona en obrir-lo
+  R.tard = await ambAplicacio('compres', (que) => (que === 'pendents' ? { L: [{ id: 'lot0', rebut: 'c', quan: 1 }] } : { be: true }), async () => {
+    const q = META.newSave();
+    engegat(q);
+    const L = await COMPRES.pendents();
+    await respira();
+    return [L.map((x) => x.id), L[0].got.frags[0].n, q.safirs, q.rebuts];
+  });
+  // Cancel·lar, pagar més tard i no saber què ha passat: no es dona res
+  R.no = [];
+  for (const x of [{ estat: 'cancelat' }, { estat: 'pendent' }, { estat: 'error' }, null]) {
+    R.no.push(await ambAplicacio('compres', () => x, async () => {
+      const q = META.newSave();
+      const desats = engegat(q);
+      const r = await COMPRES.compra('safirs3');
+      return [r.que, q.safirs, desats()];
+    }));
+  }
+  // Els passis: es donen, es guarden sense consumir-los, tornen en un mòbil nou, i els d'un altre temps es tanquen
+  R.passis = await ambAplicacio('compres', (que) => (que === 'pendents' ? { L: [
+    { id: 'passi1', rebut: 'p', quan: DIA * 864e5, guardat: true }, { id: 'temp2', rebut: 't', quan: DIA * 864e5, guardat: true },
+    { id: 'passi2', rebut: 'v', quan: (DIA - 70) * 864e5, guardat: true }] } : { be: true }), async (cridades) => {
+    const q = META.newSave();
+    engegat(q);
+    const un = await COMPRES.pendents();
+    const dos = await COMPRES.pendents(); // el segon cop ja hi són
+    return [un.map((x) => x.id), un.every((x) => x.got.passi), dos, LLIU.potPagar(q, 'passi1', DIA), LLIU.potPagar(q, 'temp2', DIA), q.rebuts, cridades.filter((x) => x === 'consumeix').length];
+  });
+  R.preus = await ambAplicacio('compres', () => ({ preus: { safirs1: { t: '1,19 €', m: 1190000, c: 'EUR' } } }), async () => {
+    const be = await COMPRES.demanaPreus();
+    const r = [be, PRO.preuDe('safirs1').t, PRO.preuDe('safirs2')];
+    PRO.posaPreus({});
+    return r;
+  });
+  return R;
+})();
+test('les compres de debò: es dona el que s’ha pagat, un sol cop, passi el que passi pel mig', () => {
+  assert.deepEqual(compresFetes.apagat, [false, { que: 'apagat' }, 0, [], false]);
+  assert.deepEqual(compresFetes.be, [160, [160, ['a'], 1], [], ['compra', 'consumeix']]);
+  assert.deepEqual(compresFetes.dosCops, [['b'], ['b'], [], 160]);
+  assert.deepEqual(compresFetes.tard, [['lot0'], BOTIGA.LOTS[0].frags, BOTIGA.LOTS[0].safirs, []]);
+  assert.deepEqual(compresFetes.no, [['cancelat', 0, 0], ['pendent', 0, 0], ['error', 0, 0], ['error', 0, 0]]);
+  assert.deepEqual(compresFetes.passis, [['passi1', 'temp2'], true, [], false, false, [], 2]);
+  assert.deepEqual(compresFetes.preus, [true, '1,19 €', null]);
+  // Tot el que es ven se sap donar, i el desat no s'espatlla amb rebuts estranys
+  for (const id of PRO.PRODUCTE_IDS) {
+    const q = META.newSave();
+    assert.equal(typeof LLIU.potPagar(q, id, DIA), 'boolean', id);
+    assert.ok(LLIU.dona(q, id, DIA), id);
+  }
+  assert.equal(LLIU.potPagar(META.newSave(), 'res', DIA), false);
+  assert.deepEqual(META.normalize({ rebuts: ['a', 3, '', null, 'b'] }).rebuts, ['a', 'b']);
+  assert.deepEqual(META.normalize({ rebuts: 'x' }).rebuts, []);
+});
+
+const anuncisVistos = await (async () => {
+  const mira = (r, motiu = 'cofre') => ambAplicacio('anuncis', (que) => (que === 'prepara' ? { pot: true, privacitat: true } : r), async () => {
+    let avis = 0;
+    ANUNCIS.quanNoNHiHa(() => avis++);
+    await ANUNCIS.prepara();
+    const [a, b] = await Promise.all([ANUNCIS.mira(motiu), ANUNCIS.mira(motiu)]); // dos tocs seguits: només un anunci
+    return [a, b, avis, ANUNCIS.teOpcions()];
+  });
+  return [await ANUNCIS.mira('cofre'), await mira({ vist: true }), await mira({ vist: false }), await mira({ vist: false, cap: true }), await mira(null), await mira(null, 'tornar'), await mira({ vist: false }, 'tornar')];
+})();
+test('els anuncis: només donen premi si es veuen sencers, i quan no n’hi ha cap es diu; però qui ha caigut hi pot tornar igual', () => {
+  assert.deepEqual(anuncisVistos, [true, [true, false, 0, true], [false, false, 0, true], [false, false, 1, true], [false, false, 1, true], [true, false, 0, true], [false, false, 0, true]]);
+});
+
+test('el rànquing amb gent de debò: el lloc propi és el que diu Google, i si no se sap no se n’inventa cap', () => {
+  const s = META.newSave();
+  s.arena = { ...s.arena, set: ARENA.setmana(DIA), t: 412, h: 'escuder', rec: 412, recH: 'escuder' };
+  const altres = [...Array(25)].map((_, i) => ({ n: i + 1, name: `J${i}`, v: 1490 - i * 17, h: i ? 'escuder' : 'res' }));
+  const meu = { n: 412, name: 'Jo', v: 412, h: 'escuder', jo: true };
+  const prop = [{ n: 411, name: 'A', v: 414, h: 'roc' }, meu, { n: 413, name: 'B', v: 400, h: 'roc' }];
+  const amb = (L) => LLISTES.llista(s, 'arena', 'setmana', DIA, L);
+  const a = amb([...altres, ...prop]);
+  assert.deepEqual([a.jo.n, a.L.filter((x) => x.jo).length, a.L[a.L.length - 1].n, a.L.length], [412, 1, 413, 28]);
+  assert.ok(a.L.every((x) => HEROES[x.h]), 'un heroi que aquesta versió no coneix');
+  assert.deepEqual([amb(altres).jo.n, amb([]).jo.n], [0, 0]);
+  // Una marca millor que la que té Google: passa al davant dels que supera
+  s.arena.t = 1475;
+  assert.equal(amb([...altres, ...prop]).jo.n, 2);
+  // I el premi de la setmana és el del lloc de debò
+  s.arena.t = 412;
+  ARENA.apuntaLloc(s, DIA, meu);
+  const q = META.normalize(JSON.parse(JSON.stringify(s)));
+  assert.ok(ARENA.tancaSetmana(q, DIA + 7) && q.arena.premi.lloc === 412);
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(q))).arena.premi, q.arena.premi);
+  assert.equal(ARENA.premiDe(412), ARENA.PREMIS[ARENA.PREMIS.length - 1]);
+});
+
+const alNuvol = await (async () => {
+  const desats = [];
+  return ambAplicacio('jocs', (que, amb) => {
+    if (que === 'desa') desats.push(amb);
+    return que === 'nuvol' ? { text: 'x' } : { be: true };
+  }, async () => {
+    globalThis.window.RebotApp.guarda = () => {};
+    const s = META.newSave();
+    s.stats.nits = 7;
+    CONNEXIO.copia('u');
+    CONNEXIO.buida(true);
+    const abans = desats.length; // encara no s'ha llegit la del compte: no es pot trepitjar
+    const text = await CONNEXIO.nuvol();
+    CONNEXIO.alNuvol(() => QUI.avenc(s));
+    CONNEXIO.copia('dos');
+    CONNEXIO.buida(true);
+    CONNEXIO.copia('tres');
+    CONNEXIO.buida(); // de seguida després: s'espera
+    const mig = desats.length;
+    CONNEXIO.buida(true);
+    CONNEXIO.alNuvol(null);
+    return [abans, text, mig, desats];
+  });
+})();
+test('la partida al compte: no s’hi desa res fins que no s’ha llegit la que hi ha, i després, no a cada moment', () => {
+  assert.deepEqual(alNuvol, [0, 'x', 1, [{ text: 'dos', avenc: 7 }, { text: 'tres', avenc: 7 }]]);
+  // Com de lluny va una partida només puja
+  const s = META.newSave();
+  assert.equal(QUI.avenc(s), 0);
+  let abans = 0;
+  for (const fes of [() => s.stats.runs++, () => s.stats.nits++, () => s.arena.cops++, () => BOTIGA.pagat(s, 'safirs1', DIA), () => s.obres.n++]) {
+    fes();
+    assert.ok(QUI.avenc(s) > abans);
+    abans = QUI.avenc(s);
+  }
+});
+
 test('la connexió, apagada: no es demana res a fora, no s’apunta cap marca i res no queda esperant', () => {
-  assert.equal(CONNEXIO.ACTIVA, false, 'fins que el joc no sigui a Google Play');
-  assert.equal(CONNEXIO.hiEs(), false);
-  // Tot el que surt cap enfora passa per connexio.js i, els anuncis i les compres, pels seus fitxers: cap altre fitxer no parla amb l'aplicació, i cap ni un amb cap adreça
+  assert.deepEqual([CONNEXIO.hiEs(), CONNEXIO.hiHaAmics(), COMPRES.actives(), ANUNCIS.hiHa()], [false, false, false, false]);
+  // Tot el que surt cap enfora passa per aplicacio.js, i la còpia i compartir, per connexio.js: cap altre fitxer no parla amb l'aplicació, i cap ni un amb cap adreça
   const JS = new URL('../web/js/', import.meta.url);
   for (const f of fs.readdirSync(JS)) {
     const t = fs.readFileSync(new URL(f, JS), 'utf8');
     assert.ok(f === 'imatges.js' || !/\bfetch\(/.test(t), f); // els dibuixos, que són a la mateixa carpeta que el joc
     assert.ok(!/XMLHttpRequest|WebSocket|sendBeacon/.test(t), f);
     assert.ok(f === 'compte-panell.js' || !/['"`]https?:/.test(t), f); // l'enllaç per convidar
-    if (!['connexio.js', 'anuncis.js', 'compres.js'].includes(f)) assert.ok(!/RebotApp|navigator\.share/.test(t.replace(/\/\/.*$/gm, '')), f);
+    if (!['connexio.js', 'aplicacio.js'].includes(f)) assert.ok(!/RebotApp|navigator\.share/.test(t.replace(/\/\/.*$/gm, '')), f);
   }
 });
 

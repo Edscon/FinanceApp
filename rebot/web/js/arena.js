@@ -141,12 +141,16 @@ export const PREMIS = [
   { fins: 50, safirs: 30, granats: 60 },
   { fins: TOTS, safirs: 15, granats: 30 },
 ];
-export const premiDe = (n) => PREMIS.find((p) => n <= p.fins);
+export const premiDe = (n) => PREMIS.find((p) => n <= p.fins) || PREMIS[PREMIS.length - 1]; // amb gent de debò es pot quedar més avall del cent
+// Amb el rànquing de debò, l'últim lloc que se n'ha sabut: és el que compta per al premi de la setmana
+export function apuntaLloc(save, dia, jo) {
+  if (jo && jo.n >= 1) save.arena.real = { set: setmana(dia), n: Math.floor(jo.n) };
+}
 // Si la setmana de la marca ja s'ha acabat, en deixa el premi a punt. Retorna si n'hi ha cap per recollir
 export function tancaSetmana(save, dia) {
   const a = save.arena;
   if (a.t && a.set < setmana(dia)) {
-    a.premi = { set: a.set, t: a.t, lloc: lloc(a.t, a.set) };
+    a.premi = { set: a.set, t: a.t, lloc: a.real && a.real.set === a.set ? a.real.n : lloc(a.t, a.set) };
     Object.assign(a, { t: 0, h: null, k: 0, l: 1 });
   }
   return !!a.premi;
@@ -167,6 +171,7 @@ export function normalitza(s, raw, num) {
   const p = q.premi;
   s.arena = {
     dia: num(q.dia), n: num(q.n), set: num(q.set), t: num(q.t), h: HEROES[q.h] ? q.h : null, k: num(q.k), l: Math.max(1, num(q.l)), rec: num(q.rec), recH: HEROES[q.recH] ? q.recH : null, cops: num(q.cops),
-    premi: p && typeof p === 'object' && num(p.lloc) >= 1 && num(p.lloc) <= TOTS ? { set: num(p.set), t: num(p.t), lloc: num(p.lloc) } : null,
+    premi: p && typeof p === 'object' && num(p.lloc) >= 1 ? { set: num(p.set), t: num(p.t), lloc: num(p.lloc) } : null,
+    ...(q.real && num(q.real.n) >= 1 ? { real: { set: num(q.real.set), n: num(q.real.n) } } : {}),
   };
 }

@@ -24,12 +24,14 @@ import android.window.OnBackInvokedDispatcher;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
  * Rebot: el joc és una pàgina web empaquetada dins l'aplicació (carpeta assets/web).
  * Se serveix des d'una adreça https interna perquè els mòduls, el desat i el so funcionin
- * igual que en un navegador, sense cap connexió a Internet.
+ * igual que en un navegador, sense cap connexió a Internet. El que necessita Google (compres, anuncis,
+ * rànquing i amics) no hi passa: ho fa Serveis, i només a la versió que va a Google Play.
  */
 public class MainActivity extends Activity {
     private static final String HOST = "rebot.joc";
@@ -50,6 +52,7 @@ public class MainActivity extends Activity {
     }
 
     private WebView web;
+    private Serveis serveis;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -82,7 +85,20 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setTextZoom(100); // la mida del text no depèn de l'ajust d'accessibilitat del sistema: el joc ja escala sol
 
-        web.addJavascriptInterface(new Pont(this), "RebotApp"); // només s'hi carrega la pàgina del joc
+        // Arriba una compra que el joc no esperava: que miri què hi ha pagat
+        serveis = new Serveis(this, new Runnable() {
+            @Override
+            public void run() {
+                corre("window.rebotPagat&&window.rebotPagat()");
+            }
+        });
+        // Només s'hi carrega la pàgina del joc
+        web.addJavascriptInterface(new Pont(this, serveis, new Pont.Pagina() {
+            @Override
+            public void corre(String js) {
+                MainActivity.this.corre(js);
+            }
+        }), "RebotApp");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -111,6 +127,10 @@ public class MainActivity extends Activity {
         setContentView(frame(web));
         backGesture();
         web.loadUrl(START);
+    }
+
+    private void corre(String js) {
+        if (!isDestroyed()) web.evaluateJavascript(js, null);
     }
 
     /**
@@ -150,7 +170,7 @@ public class MainActivity extends Activity {
         if (path == null || path.isEmpty() || "/".equals(path)) path = "/index.html";
         if (path.contains("..")) return missing();
         int dot = path.lastIndexOf('.');
-        String type = dot < 0 ? null : TYPES.get(path.substring(dot + 1).toLowerCase());
+        String type = dot < 0 ? null : TYPES.get(path.substring(dot + 1).toLowerCase(Locale.ROOT));
         if (type == null) return missing();
         try {
             InputStream in = getAssets().open("web" + path);
@@ -205,6 +225,7 @@ public class MainActivity extends Activity {
         web.resumeTimers();
         web.onResume();
         web.evaluateJavascript("window.rebotTorna&&window.rebotTorna()", null);
+        serveis.torna();
         immersive();
     }
 
@@ -213,21 +234,23 @@ public class MainActivity extends Activity {
         // El joc es posa en pausa i el so calla (la pàgina també rep l'avís que queda amagada)
         web.evaluateJavascript("window.rebotAmaga&&window.rebotAmaga()", null);
         web.onPause();
-        web.pauseTimers();
+        if (!serveis.ocupat()) web.pauseTimers(); // atura tots els WebView de l'aplicació, també el d'un anunci
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
+        serveis.tanca();
         if (web.getParent() != null) ((android.view.ViewGroup) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
     }
 
     @Override
+    @SuppressLint("GestureBackNavigation")
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        goBack(); // Android 12 i anteriors
+        goBack(); // Android 12 i anteriors; als altres, el gest es rep a onCreate
     }
 
     /** El botó «enrere» tanca panells o posa la pausa; des del campament, surt del joc. */

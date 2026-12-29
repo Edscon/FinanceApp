@@ -7,8 +7,7 @@ import * as CODEX from './codex.js';
 import { queObre } from './proeses.js';
 import { featPrize } from './panells.js';
 import { MONEDES, clausComptades, suma } from './monedes.js';
-import { cobra } from './compres.js';
-import { euros, encara } from './venda-panell.js';
+import { botoEuros } from './venda-panell.js';
 import { finestra, creu } from './mapes-panell.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
 import { iconaClau } from './cofres.js';
@@ -362,21 +361,11 @@ function nivell(c, i, fins) {
   return row;
 }
 
-function botoPassi(c, id) {
-  const { save } = c.o;
-  const b = button(put(euros(id)), () => {
-    if (!MIS.potPagar(save, id)) return;
-    cobra(id).then((si) => {
-      if (!si) return encara('Passi del mes', MIS.COLUMNES.find((x) => x.id === id).icon);
-      if (!MIS.pagat(save, id)) return;
-      A.play('fusio');
-      c.o.onChange('passi');
-      hubRefresh();
-    });
-  }, 'petit euros');
-  b.dataset.producte = id;
-  return b;
-}
+const botoPassi = (c, id) => botoEuros(c, id, { on: 'Passi del mes', icona: MIS.COLUMNES.find((x) => x.id === id).icon, llest: () => {
+  A.play('fusio');
+  c.o.onChange('passi');
+  hubRefresh();
+} });
 
 // El drap: la vora de baix, estripada, amb una punta llarga; tinta gruixuda, un fil vermell a dins i quatre plecs
 function estendard(node) {

@@ -12,6 +12,7 @@ import { NITS, RUTA, PASSOS } from './eixam-dades.js';
 import { poder } from './poder.js';
 import * as COMPTE from './compte.js';
 import * as CONNEXIO from './connexio.js';
+import { delNuvol } from './serveis.js';
 import * as RANG from './rang.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import * as A from './audio.js';
@@ -25,8 +26,11 @@ const minuts = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padSta
 function ambGoogle(save, b, fi) {
   b.disabled = true;
   b.classList.add('espera');
-  CONNEXIO.entra().then((r) => {
-    if (r) COMPTE.entra(save, 'google', r.nom);
+  CONNEXIO.entra().then(async (r) => {
+    if (r) {
+      COMPTE.entra(save, 'google', r.nom);
+      await delNuvol(); // potser hi té una partida d'un altre mòbil
+    }
     b.disabled = false;
     b.classList.remove('espera');
     fi(!!r);
@@ -229,7 +233,7 @@ const TREUEN = ['escuder', 'fanaler', 'abellaire']; // els que treuen el cap per
 export function amics(c) {
   const { save } = c.o;
   const q = save.compte;
-  const obert = CONNEXIO.hiEs();
+  const obert = CONNEXIO.hiHaAmics();
   const node = el('div', 'amics');
   const body = el('div', 'cos');
   body.append(node);
@@ -269,7 +273,7 @@ export function amics(c) {
   }
   const gent = el('p', 'gent', T('Amics que han fet servir el teu codi: {n}', { n: q.n }));
   const botons = el('div', 'botons');
-  const convida = button('Convida', () => CONNEXIO.comparteix(T('Juga amb mi a Rebot! Posa-hi el meu codi, {codi}, i t’enduràs {n} safirs. {url}', { codi: COMPTE.mostraCodi(q.codi), n: COMPTE.PER_CODI.safirs, url: BOTIGA })).then((r) => r === 'copiat' && (nota.textContent = tr('S’ha copiat l’enllaç. Enganxa’l on vulguis.'))), 'petit', { fill: '#3a3236', marc: 'or' });
+  const convida = button('Convida', () => CONNEXIO.comparteix(T('Juga amb mi a Rebot! Posa-hi el meu codi, {codi}, i t’enduràs {n} safirs. {url}', { codi: COMPTE.mostraCodi(q.codi), n: COMPTE.PER_CODI.safirs, url: `${BOTIGA}&referrer=${q.codi}` })).then((r) => r === 'copiat' && (nota.textContent = tr('S’ha copiat l’enllaç. Enganxa’l on vulguis.'))), 'petit', { fill: '#3a3236', marc: 'or' });
   const posa = button('Posa un codi', () => posaCodi(c), 'petit');
   const extra = el('span', 'extra');
   extra.append(iconEl('safir', 17), el('b', null, put(`+${COMPTE.PER_CODI.safirs}`)));

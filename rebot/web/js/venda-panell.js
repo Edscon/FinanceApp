@@ -2,7 +2,9 @@
 // Les regles són a botiga.js, i el que es paga amb diners de debò, a compres.js.
 import { el, button, frame, iconEl, show, close, hash, hubRefresh, shake, RAR_LINE } from './ui.js';
 import * as B from './botiga.js';
-import { PRODUCTES, cobra } from './compres.js';
+import { compra } from './compres.js';
+import { PRODUCTES, preuDe } from './productes.js';
+import { potPagar } from './lliuraments.js';
 import { MONEDES, TORXA } from './monedes.js';
 import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
 import { HEROES } from './data.js';
@@ -28,7 +30,7 @@ export function capDe(titol, sub, boto = null) {
   if (boto) cap.append(boto);
   return cap;
 }
-export const euros = (id) => T('{n} €', { n: num(PRODUCTES[id].eur, 2) });
+export const euros = (id) => (preuDe(id) ? preuDe(id).t : T('{n} €', { n: num(PRODUCTES[id].eur, 2) }));
 
 // El botó d'un preu en moneda del joc. abans: el preu sense rebaixa
 function botoPreu(c, mon, val, fn, { abans = 0, nom }) {
@@ -50,7 +52,7 @@ function botoFranc(c, id, compta = true) {
   const b = button(put(compta ? `${tr('De franc')} (${hi ? 1 : 0}/1)` : tr(hi ? 'De franc' : 'Recollit')), () => {
     if (!B.potFranc(save, id, day)) return shake(b);
     const dona = () => {
-      const premi = b.isConnected && B.franc(save, id, day);
+      const premi = B.franc(save, id, day);
       if (premi) fet(c, { premi, equip: [], frags: [] }, 'franc');
     };
     if (anunci) mira('monedes').then((vist) => vist && dona());
@@ -153,7 +155,7 @@ export function avui(c) {
   const nou = button(put(`${tr('Renova')} ${queden}/${B.RENOVA}`), () => {
     if (!B.renovacions(save, day)) return shake(nou);
     mira('renova').then((vist) => {
-      if (!vist || !nou.isConnected || !B.renova(save, day)) return;
+      if (!vist || !B.renova(save, day)) return;
       A.play('pick');
       c.o.onChange('renova');
       hubRefresh();
@@ -256,24 +258,30 @@ function triaHeroi(c, r) {
 
 // ---------- Amb diners de debò ----------
 
-function botoEuros(c, id) {
-  const b = button(put(euros(id)), () => {
-    if (!B.potPagar(c.o.save, id, c.o.day)) return shake(b);
-    cobra(id).then((si) => {
-      if (!si) return encara();
-      // Un cop pagat, es dona encara que ja no es miri la botiga
-      const got = B.pagat(c.o.save, id, c.o.day);
-      if (got) fet(c, got);
-    });
+// El botó d'un preu en euros. on i icona: qui ho diu, si no es pot. damunt: la finestra que ja hi ha oberta, si n'hi ha. fet: què es fa amb el que s'ha donat
+export function botoEuros(c, id, { on = 'Botiga', icona = 'nav_botiga', damunt = null, llest = (got) => fet(c, got) } = {}) {
+  const b = button(put(euros(id)), async () => {
+    if (!potPagar(c.o.save, id, c.o.day)) return shake(b);
+    b.disabled = true; // mentre hi ha la pantalla de pagar al davant
+    const r = await compra(id);
+    b.disabled = false;
+    if (r.got) llest(r.got);
+    else if (r.que !== 'cancelat') noHaAnat(r.que || 'error', on, icona, damunt);
   }, 'petit euros');
   b.dataset.producte = id;
   return b;
 }
-// De moment no es cobra res: es diu, i prou. damunt: la finestra que ja hi ha oberta, si n'hi ha
-export function encara(on = 'Botiga', icona = 'nav_botiga', damunt = null) {
+// Per què no s'ha comprat
+const PER_QUE = {
+  apagat: ['Encara no es pot comprar', 'Les compres amb diners encara no estan obertes. Quan el joc surti, es faran des d’aquí.'],
+  pendent: ['El pagament és en camí', 'Quan arribi, tindràs el que has comprat en obrir el joc. No cal que hi facis res més.'],
+  error: ['No s’ha pogut comprar', 'Google Play no ha respost. Torna-ho a provar d’aquí a una estona. Si s’hagués cobrat res, ho tindràs la pròxima vegada que obris el joc.'],
+};
+function noHaAnat(que, on, icona, damunt) {
+  const [nom, text] = PER_QUE[que] || PER_QUE.error;
   const cos = el('div');
-  cos.append(el('p', null, 'Les compres amb diners encara no estan obertes. Quan el joc surti, es faran des d’aquí.'));
-  const o = { petit: on, nom: 'Encara no es pot comprar', figura: iconEl(icona, 48), cos };
+  cos.append(el('p', null, text));
+  const o = { petit: on, nom, figura: iconEl(icona, 48), cos };
   if (damunt) fitxaDamunt(damunt, o);
   else sola(o);
 }

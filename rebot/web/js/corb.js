@@ -5,7 +5,7 @@
 // La guardiola s'empassa safirs mentre es juga i, un cop plena, s'obre pagant. El que té a dins no caduca ni es perd.
 import { dona, refes } from './monedes.js';
 import { setmanaDe, mesDe } from './missions.js';
-import { PRODUCTES } from './compres.js';
+import { PRODUCTES } from './productes.js';
 import { SAFIRS, CANVIS, FRAG_VAL, PECA_VAL } from './botiga.js';
 import { PECA_IDS, guarda } from './equip.js';
 import * as FRAG from './fragments.js';

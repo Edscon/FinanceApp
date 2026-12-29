@@ -15,13 +15,22 @@ export const relleu = (text) => String(text).replace(/"([a-z]+)(_[a-z]+)?"/g, (t
 export function load() {
   try {
     const raw = localStorage.getItem(KEY) || deLaCopia(); // en un mòbil nou, la que hi ha tornat Android
-    if (raw) {
-      const s = normalize({ ...JSON.parse(relleu(raw)), compte: JSON.parse(raw).compte }); // el nom de qui juga no és cap heroi: no es toca
-      settleFeats(s); // les proeses que ja s'havien fet abans que n'hi hagués
-      return s;
-    }
+    if (raw) return deText(raw);
   } catch (_) { /* partida nova */ }
   return newSave();
+}
+function deText(raw) {
+  const s = normalize({ ...JSON.parse(relleu(raw)), compte: JSON.parse(raw).compte }); // el nom de qui juga no és cap heroi: no es toca
+  settleFeats(s); // les proeses que ja s'havien fet abans que n'hi hagués
+  return s;
+}
+// La partida que hi ha en un text (la que ve del compte, vegeu serveis.js), o null si no s'entén
+export function llegeix(raw) {
+  try {
+    return deText(raw);
+  } catch (_) {
+    return null;
+  }
 }
 
 export function store(save) {

@@ -25,7 +25,7 @@ module.exports = async (page, shot) => {
     const mal = await R(() => {
       const out = [];
       const W = document.getElementById('app').getBoundingClientRect();
-      const L = document.querySelector('.vel.on') ? '.vel.on *' : '.camp .mid *';
+      const L = document.querySelector('.vel.on') ? '.vel.on *' : '.camp .mig *';
       for (const e of document.querySelectorAll(L)) {
         if (e.tagName === 'CANVAS' || !e.offsetParent || e.closest('svg')) continue;
         const r = e.getBoundingClientRect();

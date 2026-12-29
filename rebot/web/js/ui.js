@@ -1396,6 +1396,18 @@ export function settings(o) {
     });
     box.append(row);
   }
+  // Els de la versió de Google Play (vegeu serveis.js): [text, valor, què fa]
+  for (const [text, valor, fes] of o.mes || []) {
+    const row = el('button', 'fila enllac');
+    row.type = 'button';
+    row.append(el('span', null, text), el('b', null, valor));
+    row.addEventListener('click', () => {
+      A.play('tap');
+      close();
+      fes();
+    });
+    box.append(row);
+  }
   body.append(box);
   const done = (fn) => () => {
     close();

@@ -1,9 +1,9 @@
 // compte.js — qui juga: com ha entrat al joc, el seu nom, el codi per convidar gent i els premis que se'n treuen. Només dades i regles (sense DOM).
-// El que lliga tot això amb el compte de Google i amb la gent de debò és a connexio.js, i de moment està apagat.
+// El que lliga tot això amb el compte de Google i amb la gent de debò és a connexio.js.
 import { dona } from './monedes.js';
 
 // com: '' mentre no s'ha triat com entrar-hi; després, 'convidat' o 'google'. nom: el que es veu al rànquing. codi: el propi. n: els amics que l'han fet servir.
-// cobrats: els premis que ja s'han recollit, un bit cada un. de: el codi d'amic que s'hi ha posat
+// cobrats: els premis que ja s'han recollit, un bit cada un. de: el codi d'amic que s'hi ha posat. mirat: ja s'ha mirat si l'enllaç d'instal·lació en portava un
 export const buit = () => ({ com: '', nom: '', codi: '', n: 0, cobrats: 0, de: '' });
 
 // ---------- El nom ----------
@@ -45,6 +45,8 @@ export function entra(save, com, nom = null, rnd = Math.random) {
   q.codi = q.codi || codiNou(rnd);
   return q;
 }
+// Com de lluny va una partida: només puja. Serveix per saber quina de dues és la bona
+export const avenc = (save) => save.stats.runs + save.stats.nits + save.arena.cops + 5 * Object.values(save.comprats).reduce((a, b) => a + b, 0) + save.obres.n;
 export const haEntrat = (save) => !!save.compte.com;
 // Canvia el nom. Retorna si valia
 export function canviaNom(save, text) {
@@ -99,6 +101,7 @@ export function normalitza(s, raw, num) {
     n: num(q.n),
     cobrats: num(q.cobrats) & ((1 << PREMIS.length) - 1),
     de: codiBe(q.de) || '',
+    ...(q.mirat ? { mirat: true } : {}),
   };
   const jugava = num(raw.stats && raw.stats.runs) + num(raw.stats && raw.stats.nits) > 0;
   if (s.compte.com ? !s.compte.nom || !s.compte.codi : jugava) entra(s, s.compte.com || 'convidat');

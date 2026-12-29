@@ -1,18 +1,17 @@
 // temporada-panell.js — el passi de temporada, a l'inici: el bàner de dalt i el plafó. A dalt del plafó, el paisatge pintat de la temporada amb l'heroi que
 // duu l'aspecte especial, el nivell i el botó de les missions; a sota, les tres columnes de premis o les missions, setmana per setmana. Les regles són a temporada.js.
-import { el, button, frame, iconEl, hash, hubRefresh, show, close, shake } from './ui.js';
+import { el, button, frame, iconEl, hash, hubRefresh, show, close } from './ui.js';
 import * as TEMP from './temporada.js';
 import * as VESTITS from './vestits.js';
 import { MONEDES, clausComptades } from './monedes.js';
 import { HEROES } from './data.js';
-import { cobra } from './compres.js';
 import { finestra, creu, embolcall } from './mapes-panell.js';
 import { bustEl, figuraEl, fragmentEl } from './herois-panell.js';
 import { queHiHa } from './cofres-panell.js';
 import { COFRES, iconaClau } from './cofres.js';
 import { caixaPremi } from './monedes-panell.js';
 import { barraFeta } from './missions-panell.js';
-import { encara, euros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
+import { botoEuros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
@@ -125,7 +124,7 @@ function premis(c, marc) {
     const q = el('div', `col c${k}${P.obert(save, k) ? ' oberta' : ''}`);
     if (k) q.append(iconEl(col.icon, 34));
     q.append(el('span', 'nom-col', col.name));
-    if (k) q.append(P.obert(save, k) ? iconEl('check', 20) : botoEuros(c, col.id));
+    if (k) q.append(P.obert(save, k) ? iconEl('check', 20) : botoPassi(c, col.id));
     caps.append(q);
     if (!k) caps.append(el('i'));
   });
@@ -212,21 +211,11 @@ export function fitxaVestit(id, f = null) {
   sola({ petit: 'Aspecte', nom: v.name, figura: figuraEl(v.heroi, 116, 132, id), cos, sola: true });
 }
 
-function botoEuros(c, id) {
-  const { save } = c.o;
-  const b = button(put(euros(id)), () => {
-    if (!TEMP.PASSI.potPagar(save, id)) return shake(b);
-    cobra(id).then((si) => {
-      if (!si) return encara('Passi de temporada', id);
-      if (!TEMP.PASSI.pagat(save, id)) return;
-      A.play('fusio');
-      c.o.onChange('temporada');
-      hubRefresh();
-    });
-  }, 'petit euros');
-  b.dataset.producte = id;
-  return b;
-}
+const botoPassi = (c, id) => botoEuros(c, id, { on: 'Passi de temporada', icona: id, llest: () => {
+  A.play('fusio');
+  c.o.onChange('temporada');
+  hubRefresh();
+} });
 
 // ---------- Les missions ----------
 

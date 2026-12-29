@@ -1,42 +1,17 @@
 // connexio.js — el que surt del joc cap enfora: el compte de Google, el rànquing amb gent de debò i els codis dels amics. I la còpia de la partida al mòbil.
-// De moment està apagat: no es demana res a Internet, i on hi hauria d'haver gent s'hi veuen marques de mostra. Quan el joc sigui a Google Play, `ACTIVA` serà
-// cert i qui respondrà serà l'aplicació d'Android (window.RebotApp), amb els serveis de Google Play Games.
-export const ACTIVA = false;
+// Tot ho fa l'aplicació d'Android (vegeu aplicacio.js), i només la versió de Google Play. On no hi és no es demana res a Internet, i on hi hauria d'haver gent
+// s'hi veuen marques de mostra.
+import { app, demana as aLAplicacio, pot } from './aplicacio.js';
 
 let prova = null; // per a les proves: { nom, amics, falla }, i respon aquest fitxer
 export const enProva = (o) => (prova = o);
-export const hiEs = () => ACTIVA || !!prova;
+export const hiEs = () => !!prova || pot('jocs'); // el compte i el rànquing
+export const hiHaAmics = () => !!prova || pot('amics');
 
-const app = () => (typeof window === 'undefined' ? null : window.RebotApp) || null;
-
-// Demana una cosa a l'aplicació i n'espera la resposta: null si no pot, o si triga massa
-const esperes = new Map();
-let n = 0;
-const PACIENCIA = 12000;
+// Demana una cosa i n'espera la resposta: null si no pot, o si triga massa. En entrar amb el compte hi ha una pantalla de Google, i es té més paciència
 function demana(que, amb = {}) {
   if (prova) return new Promise((fet) => setTimeout(() => fet(prova.falla ? null : deMostra(que, amb)), 300));
-  const a = app();
-  if (!ACTIVA || !a || !a.demana) return Promise.resolve(null);
-  return new Promise((fet) => {
-    const id = ++n;
-    const acaba = (x) => {
-      clearTimeout(t);
-      esperes.delete(id);
-      fet(x);
-    };
-    const t = setTimeout(() => acaba(null), PACIENCIA);
-    esperes.set(id, acaba);
-    window.rebotResposta = (quin, text) => {
-      const f = esperes.get(quin);
-      if (!f) return;
-      try {
-        f(text ? JSON.parse(text) : null);
-      } catch (_) {
-        f(null);
-      }
-    };
-    a.demana(id, que, JSON.stringify(amb));
-  });
+  return aLAplicacio(que, amb, que === 'entra' ? 120000 : undefined);
 }
 function deMostra(que, amb) {
   if (que === 'entra') return { nom: prova.nom || 'Foguera' };
@@ -55,6 +30,11 @@ export const puntua = (id, v, h) => (hiEs() ? demana('puntua', { id, v, h }) : P
 export const codi = (c) => demana('codi', { c });
 // Quants amics han fet servir el codi propi: { n }
 export const amics = (c) => demana('amics', { c });
+// El codi de l'enllaç amb què s'ha instal·lat el joc, si venia d'un amic. '' si no en venia, i null si no s'ha pogut saber
+export const deLEnllac = async () => {
+  const r = pot('amics') ? await demana('enllac') : null;
+  return r ? r.c || '' : null;
+};
 
 // ---------- La còpia de la partida ----------
 
@@ -63,18 +43,21 @@ export const amics = (c) => demana('amics', { c });
 const ESPERA = 1500;
 let text = null;
 let t = 0;
-export function buida() {
+// ja: se'n va, o s'acaba de pagar una cosa. No s'espera a res
+export function buida(ja = false) {
   clearTimeout(t);
   t = 0;
   const a = app();
   if (text !== null && a && a.guarda) a.guarda(text);
+  if (text !== null) perPujar = text;
   text = null;
+  puja(ja);
 }
 export function copia(nou) {
   const a = app();
   if (!a || !a.guarda) return;
   text = nou;
-  if (!t) t = setTimeout(buida, ESPERA);
+  if (!t) t = setTimeout(() => buida(), ESPERA);
 }
 export function deLaCopia() {
   const a = app();
@@ -84,6 +67,26 @@ export function deLaCopia() {
     return null;
   }
 }
+
+// I a qui ha entrat amb el seu compte de Google se li desa allà, i la troba a qualsevol mòbil. avenc(): com de lluny va, que és el que mira Google si dos
+// mòbils n'han desat una alhora
+const CADA = 60000; // no cal fer-ho a cada moneda
+let avenc = null;
+let pujat = 0;
+let perPujar = null;
+export const alNuvol = (fn) => (avenc = fn);
+export const desaAlNuvol = () => !!avenc;
+function puja(ja) {
+  if (!avenc || perPujar === null || (!ja && Date.now() - pujat < CADA)) return;
+  pujat = Date.now();
+  demana('desa', { text: perPujar, avenc: avenc() });
+  perPujar = null;
+}
+// La partida del compte: un text, '' si encara no n'hi ha cap, o null si no s'ha pogut saber
+export const nuvol = async () => {
+  const r = hiEs() ? await demana('nuvol') : null;
+  return r ? r.text || '' : null;
+};
 export const teCopia = () => !!(app() && app().guarda);
 
 // Obre el menú de compartir del mòbil amb un text. Si no n'hi ha, el copia. Retorna 'obert', 'copiat' o ''

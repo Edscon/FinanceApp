@@ -1,7 +1,7 @@
 // Obre el joc en un navegador sense finestra i executa un guió de prova.
 // Ús: node tools/play.cjs <guio.cjs> [consulta] [amplada] [alçada] [escala]
 // El guió exporta async (page, shot) => {...}; shot(nom) desa una captura. Qualsevol error a la consola el fa fallar, tret dels que diu
-// que espera (exports.tolera, una expressió).
+// que espera (exports.tolera, una expressió). Pot exportar també `abans(page, consulta)`, que s'executa abans d'obrir el joc.
 const { chromium } = require('playwright');
 const path = require('path');
 
@@ -15,6 +15,7 @@ const outDir = process.env.REBOT_OUT || path.join(__dirname, '..', 'seguiment', 
   const guio = require(path.resolve(script));
   page.on('console', (m) => { if (m.type() === 'error' && !(guio.tolera && guio.tolera.test(m.text()))) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
+  if (guio.abans) await guio.abans(page, new URLSearchParams(query)); // el que s'ha de posar a la pàgina abans que hi hagi el joc
   // Els recorreguts donen el tutorial per fet, tret dels que el demanen (?tutorial=si)
   const full = /(^|&)tutorial=/.test(query) ? query : `${query}${query ? '&' : ''}tutorial=no`;
   await page.goto(base + 'index.html?' + full);

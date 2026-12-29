@@ -1,0 +1,121 @@
+// Rebot per a Google Play: el mateix joc i les mateixes fonts que android/build.sh, i a més els serveis de Google (src/).
+// El que s'ha de posar al dia per a cada compte (identificadors d'anuncis, marcadors…) és a play.properties. Vegeu LLEGEIX.md.
+import groovy.xml.XmlSlurper
+
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+def arrel = file('..')
+def joc = file('../../web')
+def base = new XmlSlurper().parse(new File(arrel, 'AndroidManifest.xml')).declareNamespace(android: 'http://schemas.android.com/apk/res/android')
+
+// Els identificadors: els de play.properties o, si encara no hi és, els de prova que dona Google
+def ids = new Properties()
+def meus = file('play.properties')
+(meus.exists() ? meus : file('play.exemple.properties')).withReader('UTF-8') { ids.load(it) }
+def id = { String k -> (ids.getProperty(k) ?: '').trim() }
+def text = { String v -> '"' + v.replace('\\', '\\\\').replace('"', '\\"') + '"' }
+
+// Un marcador per a cada llista del joc: marcador.arena=…, marcador.cementiri=…
+def marcadors = ids.findAll { k, v -> k.toString().startsWith('marcador.') && v.toString().trim() }
+        .collect { k, v -> '"' + k.toString().substring(9) + '":"' + v.toString().trim() + '"' }.join(',')
+
+// La clau amb què se signa el que es puja a la botiga: fora del repositori sempre
+def clau = new Properties()
+def signatura = file('signatura.properties')
+if (signatura.exists()) signatura.withReader('UTF-8') { clau.load(it) }
+
+android {
+    namespace 'app.rebot.joc'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'app.rebot.joc'
+        minSdk 24
+        targetSdk 36
+        versionCode base.'@android:versionCode'.text() as int
+        versionName base.'@android:versionName'.text()
+        manifestPlaceholders = [anuncisApp: id('anuncis.app') ?: 'ca-app-pub-3940256099942544~3347511713']
+        resValue 'string', 'jocs_app', id('jocs.app') ?: '0'
+        buildConfigField 'boolean', 'COMPRES', id('compres') == 'si' ? 'true' : 'false'
+        buildConfigField 'String', 'CLAU_PLAY', text(id('compres.clau'))
+        buildConfigField 'String', 'ANUNCI', text(id('anuncis.premi'))
+        buildConfigField 'String', 'JOCS', text(id('jocs.app'))
+        buildConfigField 'String', 'MARCADORS', text('{' + marcadors + '}')
+        buildConfigField 'String', 'AMICS_PROJECTE', text(id('amics.projecte'))
+        buildConfigField 'String', 'AMICS_CLAU', text(id('amics.clau'))
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = [new File(arrel, 'src'), 'src']
+            res.srcDirs = [new File(arrel, 'res')]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    signingConfigs {
+        if (clau.getProperty('fitxer')) {
+            botiga {
+                storeFile file(clau.getProperty('fitxer'))
+                storePassword clau.getProperty('clau.fitxer')
+                keyAlias clau.getProperty('nom')
+                keyPassword clau.getProperty('clau')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'regles.pro'
+            if (clau.getProperty('fitxer')) signingConfig signingConfigs.botiga
+        }
+    }
+
+    androidResources {
+        noCompress += ['woff2', 'webp', 'png', 'jpg']
+    }
+
+    lint {
+        abortOnError true
+        checkDependencies false
+        // Els textos del joc són a la pàgina, i les versions de les biblioteques es toquen a posta
+        disable 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable', 'OldTargetApi'
+        // El joc és vertical a posta, i el fons de la icona omple tot el quadre perquè Android el retalla
+        disable 'LockedOrientationActivity', 'DiscouragedApi', 'IconLauncherShape', 'UnusedAttribute'
+    }
+}
+
+// El joc, sense les pàgines de prova
+def pagina = tasks.register('pagina', Sync) {
+    from(joc) {
+        include 'index.html', 'css/**', 'js/**', 'assets/**'
+        into 'web'
+    }
+    into layout.buildDirectory.dir('joc')
+}
+android.sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('joc').get().asFile]
+tasks.configureEach { t ->
+    if (t.name.contains('Assets') || t.name.toLowerCase().contains('lint')) t.dependsOn(pagina)
+}
+
+dependencies {
+    implementation 'com.android.billingclient:billing:9.2.1'
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+    implementation 'com.google.android.gms:play-services-games-v2:22.1.0'
+    implementation 'com.android.installreferrer:installreferrer:2.2'
+}
