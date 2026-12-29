@@ -20,6 +20,8 @@ import * as EQUIP from './equip-panell.js';
 import * as HEROIS from './herois-panell.js';
 import { mapes } from './mapes-panell.js';
 import { masmorres } from './masmorra-panell.js';
+import { arena } from './arena-panell.js';
+import * as ARENA from './arena.js';
 import * as MAS from './masmorra.js';
 import { botiga, avisBotiga } from './botiga-panell.js';
 import { algunPerCobrar } from './mapes.js';
@@ -747,7 +749,7 @@ export function mastery({ save, id, onChange, onClose }) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, millores };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, millores };
 // Les pestanyes de baix. Dels altres apartats, se'n torna amb la fletxa de dalt
 const PESTANYES = [['equip', 'Equip', 'nav_equip'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['botiga', 'Botiga', 'nav_botiga'], ['missions', 'Missions', 'missions']];
 
@@ -766,8 +768,9 @@ export function hubAvisos() {
     herois: save.heroes.some((id) => id !== save.hero && META.canLevel(save, id)), // la de qui es porta és a la seva placa
     equip: potMillorar(save).length > 0 || !!perPujar(save),
     millores: META.potMillorar(save),
-    // Si queden entrades d'avui a la masmorra i es poden pagar, i si la Mina d'avui encara està per fer
+    // Si queden entrades d'avui a la masmorra i es poden pagar, si en queden a l'Arena o hi ha el premi de la setmana, i si la Mina d'avui encara està per fer
     masmorres: jugat && MAS.queden(save, c.o.day) > 0 && MAS.potEntrar(save, c.o.day),
+    arena: !!save.arena.premi || (jugat && ARENA.queden(save, c.o.day) > 0),
     modes: META.isOpen(save, DUNGEONS.findIndex((x) => x.mine)) && !COFRES.mineDone(save, c.o.day),
   };
   for (const b of c.node.querySelectorAll('[data-va]')) {
@@ -784,9 +787,9 @@ export function hubRefresh(flash = null) {
   c.cap.refresca();
   hubAvisos();
   c.node.classList.toggle('panell', !!c.tab);
-  c.node.classList.toggle('de-tria', c.tab === 'mapes' || c.tab === 'masmorres');
+  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena'].includes(c.tab));
   c.node.classList.toggle('de-feina', !!c.feina);
-  const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.sub}`;
+  const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.tab === 'arena' ? c.entra : c.sub}`;
   const again = !!c.list && c.kept === aqui;
   const keep = again ? c.list.scrollTop : 0;
   c.kept = aqui;
@@ -840,6 +843,7 @@ export function hubOpen(tab, sub = null, flash = null) {
   const c = camp;
   if (!c || c.leaving) return;
   if (tab === 'botiga' && sub) c.apartat = sub;
+  else if (tab === 'arena') c.entra = sub;
   else if (sub) c.sub = sub;
   c.tab = tab;
   c.feina = null;
@@ -888,6 +892,7 @@ function home(c) {
       ['regal', 'Regal', 'regal', () => hubOpen('regal')],
       ['cofres', 'Cofres', 'cofre', () => hubOpen('botiga', 'cofres')],
       ['fites', 'Fites', 'fites', () => hubOpen('fites')],
+      ['modes', 'Rebots', 'modes', () => hubOpen('modes')],
     ]),
     side('dreta', [
       ['rang', 'Rànquing', 'records', () => hubOpen('rang')],
@@ -946,7 +951,7 @@ function home(c) {
   play.append(
     flanc('masmorres', 'masmorra', 'Masmorres', 'masmorres'),
     go,
-    flanc('modes', 'modes', 'Rebots', 'modes'),
+    flanc('arena', 'arena', 'Arena', 'arena'),
   );
   c.mid.append(play);
 }
@@ -1165,6 +1170,7 @@ export function hub(o) {
     canvi();
   };
   if (o.premi) cap.rete(o.premi);
+  if (o.on) hubOpen(...o.on);
   if (!o.premi || !aconseguits(o.premi, { onClose: compta })) compta();
 }
 

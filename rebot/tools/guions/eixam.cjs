@@ -292,7 +292,7 @@ module.exports = async (page, shot) => {
     graus: [...e.querySelectorAll('.grau-mapa')].map((g) => (g.classList.contains('tancat') ? '-' : 'o')).join(''), grau: [...e.querySelectorAll('.grau-mapa')].findIndex((g) => g.classList.contains('actiu')),
   })));
   const alsModes = async () => {
-    await page.click('.flanc.modes');
+    await page.click('.rombe[data-va=modes]');
     await page.waitForSelector('.rotlle.mapes', { timeout: 5000 });
     await page.waitForTimeout(500);
   };
@@ -358,7 +358,7 @@ module.exports = async (page, shot) => {
     // Els rebots, amb els seus mapes. «Juga» no canvia mai de mode
     await page.waitForTimeout(500);
     const costats = () => page.locator('.flanc').evaluateAll((L) => L.map((e) => e.className.replace(/flanc|actiu|tancat|pendent|n\d/g, '').trim()).join());
-    must((await costats()) === 'masmorres,modes', `al costat de «Juga»: ${await costats()}`);
+    must((await costats()) === 'masmorres,arena', `al costat de «Juga»: ${await costats()}`);
     await alsModes();
     const ids = await page.locator('.mapa').evaluateAll((L) => L.map((e) => e.dataset.id));
     must(ids.join() === 'baixada,torre,vetlla,pou,mina,vila', `els rebots: ${ids}`);
@@ -804,7 +804,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     const files = () => page.locator('.vel.on .nivell-fons').evaluateAll((X) => X.map((e) => ({ n: +e.dataset.n, fet: e.classList.contains('fet'), ara: e.classList.contains('ara'), q: e.querySelectorAll('.quadret').length })).sort((a, b) => a.n - b.n));
     let L = await files();
-    must(L.filter((x) => x.fet).map((x) => x.n).join() === '1,2,3' && L.find((x) => x.ara).n === 4 && L.every((x) => x.q === (x.n % 5 ? 3 : 4)), `la llista: ${JSON.stringify(L)}`);
+    must(L.filter((x) => x.fet).map((x) => x.n).join() === '1,2,3' && L.find((x) => x.ara).n === 4 && L.every((x) => x.q === (x.n % 5 ? 3 : 5)), `la llista: ${JSON.stringify(L)}`);
     await traduit('premis de l’Abisme');
     await alLloc('premis de l’Abisme');
     await shot(nom('premis'));

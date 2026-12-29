@@ -19,6 +19,8 @@ import * as MONEDES from '../web/js/monedes.js';
 import * as BOTIGA from '../web/js/botiga.js';
 import * as COMPRES from '../web/js/compres.js';
 import * as MASMORRA from '../web/js/masmorra.js';
+import * as ARENA from '../web/js/arena.js';
+import * as SORRA from '../web/js/eixam-arena.js';
 import { SPRITES } from '../web/js/art.js';
 import { teBust } from '../web/js/bustos.js';
 import * as FRAG from '../web/js/fragments.js';
@@ -5869,8 +5871,8 @@ test('l’Eixam: cada artefacte té tres nivells, cada recepta té les seves due
     if (d.ai && !d.cap) assert.ok(TAULA[d.fora || `${d.sprite}_a`], `${id} avisa amb la postura d’atac`);
   }
   assert.equal(ED.LLUM.length, ED.FANALS);
-  // Hi ha els mapes i, a part, la masmorra dels safirs, que no és de cap viatge ni té cap final (té proves pròpies)
-  assert.deepEqual(Object.keys(ED.NITS).sort(), [...ED.MAPES, ED.SALA.nit].sort());
+  // Hi ha els mapes i, a part, la masmorra dels safirs i l'Arena, que no són de cap viatge ni tenen cap final (tenen proves pròpies)
+  assert.deepEqual(Object.keys(ED.NITS).sort(), [...ED.MAPES, ED.SALA.nit, ED.SORRA.nit].sort());
   // Un viatge: el Cementiri, dos dels d'entremig i un últim combat. La ruta de sempre és una de les que es poden fer
   assert.ok(ED.RUTA.length === ED.PASSOS && ED.PASSOS === 4 && ED.RUTA[0] === ED.PRIMER && ED.RUTA.at(-1) === ED.DARRER && ED.NITS[ED.DARRER].sol);
   assert.ok(ED.MITJOS.length >= ED.PASSOS - 2 && ED.RUTA.slice(1, -1).every((id) => ED.MITJOS.includes(id)), 'tres mapes i un últim combat');
@@ -5878,6 +5880,7 @@ test('l’Eixam: cada artefacte té tres nivells, cada recepta té les seves due
   // Si en un mapa els cops fan més mal que a l'anterior, es diu
   ED.VIATGE.avis.forEach((a, i) => assert.ok(a ? ED.VIATGE.cop[i] > ED.VIATGE.cop[i - 1] && TEXTS[a] : i === 0, `mapa ${i + 1}: avís`));
   for (const [id, N] of Object.entries(ED.NITS)) {
+    if (id === ED.SORRA.nit) continue; // qui hi surt no va per etapes
     assert.equal(N.etapes.length, N.sol ? 0 : 7, id); // una per cada sisena part del rellotge i la del cap final
     for (const e of N.etapes) for (const q in e.mix) assert.ok(ED.FOES[q] && !ED.FOES[q].cap && !ED.FOES[q].elit, `${id}: ${q}`);
     // La primera etapa només té l'enemic amb què es comença, que és el primer de totes les altres (el que surt quan d'un altre ja n'hi ha prou)
@@ -13137,6 +13140,16 @@ test('els dibuixos, en fulls: tots hi caben sense trepitjar-se, i a la carpeta h
   for (const f of hi) assert.ok(Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1000) <= 1.5 || Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1024) <= 1.5, `${f}: diu que pesa ${PES[f]}`);
 });
 
+test('els quadres que demanen les pantalles hi són tots: cap adreça del codi porta a un dibuix que no existeix', () => {
+  const JS = new URL('../web/js/', import.meta.url);
+  const vistos = new Set();
+  for (const f of fs.readdirSync(JS)) for (const [, nom] of fs.readFileSync(new URL(f, JS), 'utf8').matchAll(/assets\/art\/([a-z0-9_]+)\.webp/g)) {
+    assert.ok(fs.existsSync(new URL(`${nom}.webp`, CARPETA)), `${f}: ${nom}`);
+    vistos.add(nom);
+  }
+  assert.ok(vistos.size > 1);
+});
+
 test('les icones, en cinc fulls i les dels trets soltes: cap de repetida, i cada full té les caselles que toquen', () => {
   const { ICONES, SOLES, COSTAT: C, COLS } = TAULA_IC;
   assert.deepEqual(Object.keys(ICONES), ['icones_inici', 'icones', 'icones_casa', 'icones_equip', 'icones_fos']);
@@ -14542,6 +14555,178 @@ test('la masmorra dels safirs: qui comença se n’emporta unes quantes desenes,
   }
   L.sort((a, b) => a - b);
   assert.ok(L[0] >= 15 && L[3] >= 45 && L[3] <= 170 && L.at(-1) < ED.SALA.max * 0.8, L.join());
+});
+
+// ---------- L'Arena ----------
+
+const sorraBuida = (o = {}) => {
+  const s = EIX.create({ seed: 5, hero: 'fanaler', first: null, sorra: true, ...o });
+  s.foes.length = 0;
+  s.clock.spawn = -1e9;
+  s.clock.flock = 1e9;
+  return s;
+};
+
+test('l’Arena, la tria: cada dia, les mateixes tres coses de cada per a tothom, i sempre amb un heroi dels bons', () => {
+  const vist = { herois: new Set(), habilitats: new Set(), peces: new Set() };
+  for (let dia = 20000; dia < 20120; dia++) {
+    const o = ARENA.ofertes(dia);
+    assert.deepEqual(o, ARENA.ofertes(dia));
+    for (const k of Object.keys(vist)) {
+      assert.equal(o[k].length, ARENA.DE_CADA);
+      const L = o[k].map((x) => (k === 'peces' ? x.m : x));
+      assert.equal(new Set(L).size, L.length, `${dia} ${k}: ${L}`);
+      L.forEach((x) => vist[k].add(x));
+    }
+    assert.ok(o.herois.some((id) => HL.rarDe(id) >= 2), `${dia}: ${o.herois}`);
+    assert.equal(new Set(o.peces.map(EQUIP.llocDe)).size, ARENA.DE_CADA);
+    // L'habilitat s'afegeix a la de l'heroi: mai no és la mateixa, ni cap talismà
+    for (const id of o.habilitats) assert.ok(!ED.ARTEFACTES[id].tal && !o.herois.some((h) => ED.INICI[h] === id), `${dia} ${id}`);
+  }
+  assert.equal(vist.herois.size, Object.keys(HEROES).length, 'amb uns mesos, hi surten tots');
+  assert.equal(vist.peces.size, Object.keys(EQUIP.PECES).length);
+});
+
+test('l’Arena: s’hi entra amb el que s’ha triat, ni més ni menys, i es millori el que es millori és igual per a tothom', () => {
+  const o = ARENA.ofertes(20003);
+  const q = { heroi: o.herois[1], peca: o.peces[2], habilitat: o.habilitats[0] };
+  const p = ARENA.dePartida(20003, q);
+  assert.deepEqual(p, ARENA.dePartida(20003, q));
+  const s = EIX.create(p);
+  assert.ok(s.sorra && s.solt && s.un && s.nit === 'arena' && !s.far && s.hero.type === q.heroi);
+  assert.deepEqual(s.slots.map((x) => x.ids[0]), [ED.INICI[q.heroi], q.habilitat]);
+  assert.equal(s.seed, ARENA.dePartida(20003, { heroi: o.herois[0], peca: o.peces[0], habilitat: o.habilitats[1] }).seed, 'l’Arena d’un dia és la mateixa per a tothom');
+});
+
+test('l’Arena: un clos sense portals, ni cap final, ni mercader; hi cauen cofres, i no se’n surt', () => {
+  const s = sorraBuida({ hp: 99 });
+  const ev = [];
+  for (let i = 0; i < 60 * 240; i++) {
+    EIX.step(s, { x: 1, y: Math.sin(i / 900) });
+    s.hero.hp = 99;
+    s.foes.length = 0;
+    ev.push(...s.events.splice(0));
+    assert.ok(Math.hypot(s.hero.x, s.hero.y) <= ED.SORRA.r && !s.portal && !s.boss && s.cofres.filter((c) => !c.obert).length <= ED.SORRA.cofre[2] && s.jars.length <= ED.SORRA.gerra[2]);
+    for (const c of s.cofres) assert.ok(Math.hypot(c.x, c.y) < ED.SORRA.r - 20, 'un cofre dins del clos');
+  }
+  assert.equal(s.phase, 'joc', 'no s’acaba mai');
+  assert.ok(ev.filter((e) => e.t === 'caucofre').length >= 2);
+  assert.ok(!ev.some((e) => ['temps', 'cap', 'portal', 'mercader', 'guanyada', 'queda'].includes(e.t)));
+  // I qui hi cau no torna
+  s.phase = 'mort';
+  assert.equal(EIX.potTornar(s), false);
+});
+
+test('l’Arena, les tongades: comença el Cementiri, passen les cinc famílies una per una i després es barregen', () => {
+  for (const seed of [3, 71, 999]) {
+    const s = sorraBuida({ seed });
+    const { tongada } = ED.SORRA;
+    const L = Array.from({ length: 24 }, (_, k) => SORRA.families(s, k));
+    assert.deepEqual(L[0], [ED.PRIMER]);
+    assert.deepEqual(L.slice(0, 5).map((l) => l.length), [1, 1, 1, 1, 1]);
+    assert.deepEqual([...L.slice(0, 5).flat()].sort(), [ED.PRIMER, ...ED.MITJOS].sort());
+    assert.ok(L.slice(5, 10).every((l) => new Set(l).size === 2) && L.slice(10).every((l) => new Set(l).size === 3), JSON.stringify(L));
+    // Tot el que en surt existeix i té dibuix
+    for (let k = 0; k < 24; k++) {
+      for (const mig of [0.1, 0.9]) {
+        s.tm = (k + mig) * tongada;
+        for (const [id, n] of Object.entries(SORRA.mescla(s))) assert.ok(ED.FOES[id] && n > 0, id);
+      }
+    }
+  }
+});
+
+test('l’Arena no para de créixer: cada minut hi ha més gent, més dura, i passats deu minuts també peguen més, corren més i són més ferms', () => {
+  const s = sorraBuida();
+  const a = (m) => {
+    s.tm = m * 60;
+    return [SORRA.gent(s), EIX.duresa(s), SORRA.cop(s), SORRA.ferms(s), SORRA.pas(s)];
+  };
+  let abans = a(0.5);
+  for (let m = 1.5; m < 40; m++) {
+    const ara = a(m);
+    assert.ok(ara[0] > abans[0] && ara[1] > abans[1], `minut ${m}`);
+    if (m > 11) assert.ok(ara[2] > abans[2] && ara[3] > abans[3] && ara[4] >= abans[4], `minut ${m}`);
+    else if (m < 10) assert.deepEqual(ara.slice(2), [0, 1, 1]);
+    abans = ara;
+  }
+  // Els que ja hi són també
+  const e = gent(s, 'calavera', 200, 0);
+  s.tm = 60 * 14;
+  EIX.step(s, { x: 0, y: 0 });
+  const [m, f] = [e.mass, e.fast];
+  s.tm = 60 * 18;
+  EIX.step(s, { x: 0, y: 0 });
+  assert.ok(e.mass > m && e.fast > f);
+});
+
+test('l’Arena, el rànquing: cent llocs de dalt a baix, i qui hi entra es posa on li toca', () => {
+  const L = ARENA.marques(2857);
+  assert.equal(L.length, ARENA.TOTS - 1);
+  assert.equal(new Set(L.map((m) => m.name)).size, L.length, 'cap nom repetit');
+  for (let i = 1; i < L.length; i++) assert.ok(L[i].t <= L[i - 1].t && HEROES[L[i].h]);
+  assert.notDeepEqual(L, ARENA.marques(2858), 'cada setmana, unes altres');
+  assert.equal(ARENA.lloc(0, 2857), ARENA.TOTS);
+  assert.equal(ARENA.lloc(L[0].t + 1, 2857), 1);
+  assert.equal(ARENA.seguent(L[0].t + 1, 2857), null);
+  assert.equal(ARENA.lloc(L[20].t, 2857), 1 + L.filter((m) => m.t > L[20].t).length, 'empatant, passa');
+  const s = META.newSave();
+  const dia = 2857 * 7 - 3;
+  assert.equal(ARENA.setmana(dia), 2857);
+  assert.deepEqual([ARENA.setmana(dia + 6), ARENA.setmana(dia + 7), ARENA.diesFins(dia), ARENA.diesFins(dia + 6)], [2857, 2858, 6, 0]);
+  assert.equal(new Date(dia * 86400000).getUTCDay(), 1, 'les setmanes comencen en dilluns');
+  assert.deepEqual([ARENA.taula(s, dia).jo, ARENA.taula(s, dia).L.length], [null, 99]);
+  const got = ARENA.tanca(s, dia, { t: L[30].t + 3.7, heroi: 'escuder', kills: 200, level: 14 });
+  assert.ok(got.record && got.era === null && !got.sempre && got.abans === 0 && got.seguent.falten > 0);
+  const q = ARENA.taula(s, dia);
+  assert.ok(q.L.length === 100 && q.jo.n === got.lloc && q.L[got.lloc - 1] === q.jo && q.L.every((f, i) => f.n === i + 1));
+  // Una de pitjor no canvia res; una de millor, sí
+  const pitjor = ARENA.tanca(s, dia + 1, { t: 40, heroi: 'roc', kills: 9, level: 3 });
+  assert.ok(!pitjor.record && pitjor.lloc === got.lloc && pitjor.era === got.lloc && s.arena.h === 'escuder');
+  const millor = ARENA.tanca(s, dia + 2, { t: L[3].t + 1, heroi: 'roc', kills: 900, level: 30 });
+  assert.ok(millor.record && millor.sempre && millor.lloc <= 4 && millor.era === got.lloc && s.arena.h === 'roc');
+});
+
+test('l’Arena, les entrades i la setmana: tres al dia, i el premi arriba el dilluns i es cobra un sol cop', () => {
+  const s = META.newSave();
+  const dia = 20000;
+  assert.equal(ARENA.queden(s, dia), ARENA.AL_DIA);
+  for (let i = 0; i < ARENA.AL_DIA; i++) assert.ok(ARENA.entra(s, dia));
+  assert.ok(!ARENA.entra(s, dia) && ARENA.queden(s, dia) === 0 && ARENA.queden(s, dia + 1) === ARENA.AL_DIA);
+  const got = ARENA.tanca(s, dia, { t: 700, heroi: 'fanaler', kills: 500, level: 25 });
+  const back = META.normalize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(back.arena, s.arena, 'el desat ho guarda');
+  const dilluns = (ARENA.setmana(dia) + 1) * 7 - 3;
+  ARENA.tancaSetmana(s, dilluns - 1);
+  assert.equal(s.arena.premi, null, 'fins diumenge, no');
+  ARENA.tancaSetmana(s, dilluns);
+  assert.deepEqual([s.arena.premi.lloc, s.arena.t, ARENA.marca(s, dilluns)], [got.lloc, 0, 0]);
+  assert.equal(s.arena.rec, 700, 'el màxim de sempre es queda');
+  const [saf, gra] = [s.safirs, s.granats];
+  const p = ARENA.cobra(s);
+  const P = ARENA.premiDe(got.lloc);
+  assert.deepEqual([s.safirs - saf, s.granats - gra, s.arena.premi, p.lloc], [P.safirs, P.granats, null, got.lloc]);
+  // Els premis pugen amb el lloc, i n'hi ha per a tothom
+  for (let i = 1; i < ARENA.PREMIS.length; i++) assert.ok(ARENA.PREMIS[i].fins > ARENA.PREMIS[i - 1].fins && ARENA.PREMIS[i].safirs < ARENA.PREMIS[i - 1].safirs && ARENA.PREMIS[i].granats < ARENA.PREMIS[i - 1].granats);
+  assert.ok(ARENA.premiDe(ARENA.TOTS));
+  // Un desat d'abans, o de trencat, comença de zero
+  const vell = JSON.parse(JSON.stringify(s));
+  delete vell.arena;
+  assert.deepEqual(META.normalize(vell).arena, ARENA.buida());
+  assert.deepEqual(META.normalize({ ...vell, arena: { dia: 'x', n: -4, t: null, h: 'ningu', premi: 7 } }).arena, ARENA.buida());
+});
+
+test('l’Arena: es triï el que es triï s’hi aguanta uns minuts, i ningú no s’hi queda per sempre', () => {
+  const L = [];
+  for (let i = 0; i < 8; i++) {
+    const dia = 20400 + i;
+    const o = ARENA.ofertes(dia);
+    const { s } = play(ARENA.dePartida(dia, { heroi: o.herois[i % 3], peca: o.peces[(i >> 1) % 3], habilitat: o.habilitats[(i >> 2) % 3] }), { max: 2400 });
+    assert.equal(s.phase, 'mort');
+    L.push(Math.round(s.t));
+  }
+  L.sort((a, b) => a - b);
+  assert.ok(L[0] >= 100 && L[4] >= 270 && L[4] <= 900 && L.at(-1) < 1800, L.join());
 });
 
 if (fallen.length) {

@@ -449,6 +449,11 @@ export const NITS = {
       { mix: { rata: 5, calavera: 4, guardia: 2 }, esbart: 1.5 },
     ],
   },
+  // L'Arena: tampoc no és cap mapa. Hi surten els de tots els altres, i per això no en té cap de seu (vegeu SORRA i `mescla` a eixam-arena.js)
+  arena: {
+    name: 'L’Arena', desc: 'Aguanta tant com puguis.', inici: 'Aguanta tant com puguis',
+    musica: 'brasa', dur: 1, durcap: 1, primers: 'rata', esbart: 'ratpenat', elits: [], cap: null, etapes: [{ mix: { rata: 1 } }],
+  },
   // sol: aquí no hi ha eixam, ni rellotge, ni cofres, ni portal: només el cap final (vegeu FAR)
   far: {
     name: 'El Far Apagat', desc: 'Només hi ha l’Apagallums. A les fosques gairebé no rep mal: porta’l a la llum.', sol: true,
@@ -646,6 +651,29 @@ export const UN = {
   dur: { cementiri: 1, panta: 0.74, farga: 0.7, vila: 0.9, geoda: 0.78 },
   fi: 3.4,
 };
+// El valor en un punt d'una corba feta de trams rectes: [[on, quant], …]
+export function corba(C, x) {
+  let i = 1;
+  while (i < C.length - 1 && C[i][0] < x) i++;
+  const [[a, u], [b, v]] = [C[i - 1], C[i]];
+  return u + (v - u) * Math.max(0, Math.min(1, (x - a) / (b - a)));
+}
+// L'Arena (vegeu eixam-arena.js): el clos i el que hi creix. r: el radi. reixes: quantes n'hi ha; prop: per les que té més a la vora, no en surten.
+// tongada: segons que cada família surt sola. dura: segons fins que hi ha tants enemics com al final d'un mapa. gent i vida: com UN, minut a minut; mes: el
+// que hi suma cada minut passat l'últim punt (la vida, per quant es multiplica; el cop, en mitjos cors), i pressa: com més petit, més s'acceleren;
+// ferm i corren: el que costa d'empènyer-los i com corren de més, amb el màxim. fort: la vida dels forts i dels minicaps (com UN.fort).
+// forts: quan ve el primer i cada quants segons; menys: els que es descompten per minut, fins a `min`; mini: cada quants ve un minicap; dos: a partir de quin minut venen de dos en dos.
+// cofre i gerra: quan cau el primer, cada quants segons i quants n'hi pot haver. nivell: el dels herois, tots iguals. grau i millora: els de la peça d'equip.
+export const SORRA = {
+  nit: 'arena', r: 330, reixes: 8, prop: 90, tongada: 75, dura: 560,
+  gent: [[0, 0.6], [1.5, 1.3], [3, 2.4], [5, 4.3], [7.5, 6.8], [10, 10]],
+  vida: [[0, 0], [1.5, 0.9], [3, 2.6], [5, 6.5], [7.5, 13], [10, 21]],
+  mes: { gent: 0.9, vida: 1.15, cop: 0.5, pressa: 7, ferm: 0.12, corren: [0.03, 1.2] },
+  fort: { elit: [150, 80], mini: [500, 125] },
+  forts: { primer: 42, cada: 42, menys: 2.6, min: 13, mini: 3, dos: 7 },
+  cofre: [14, 26, 3], gerra: [30, 38, 3],
+  nivell: 5, grau: 2, millora: 5,
+};
 // La masmorra dels safirs (vegeu eixam-sala.js). dura: el temps que hi ha. max: els que se'n poden treure, com a molt, d'una sola entrada.
 // terra: els que hi ha escampats: un, com a molt, a cada casella d'aquestes unitats; part: quantes en tenen; grossos: quina part d'aquests en val tres; iman: des
 // d'on venen sols. fanal: r, el cercle; temps, els segons que s'hi ha d'estar; perd, els que triga a tornar a zero si se'n surt; dona, els safirs de cada
@@ -659,7 +687,7 @@ export const SALA = {
   vida: [[0, 0], [0.35, 1.4], [0.7, 4], [1, 7.5]],
 };
 // Els segons de rellotge del mapa, i la part que ja n'ha corregut
-export const dura = (s) => (s.sala ? SALA.dura : s.un ? UN.dura : VIATGE.dura);
+export const dura = (s) => (s.sala ? SALA.dura : s.sorra ? SORRA.dura : s.un ? UN.dura : VIATGE.dura);
 export const corre = (s) => Math.min(1, s.tm / dura(s));
 // Com de lluny s'és, comptat en mapes del viatge
 export const lluny = (s) => (s.un ? UN.fins * corre(s) : s.mapa);

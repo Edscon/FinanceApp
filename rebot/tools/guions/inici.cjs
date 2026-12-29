@@ -107,7 +107,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     must((await page.locator('.apartats .actiu').getAttribute('data-sub')) === 'monedes', 'el «+» no porta a les monedes');
     await home();
-    for (const q of ['.canvia', '.flanc.modes', '.rombe[data-va=rang]', '.rombe[data-va=codex]', '.rombe[data-va=fites]', '.rombe[data-va=regal]']) {
+    for (const q of ['.canvia', '.rombe[data-va=modes]', '.rombe[data-va=rang]', '.rombe[data-va=codex]', '.rombe[data-va=fites]', '.rombe[data-va=regal]']) {
       await page.click(q);
       await page.waitForTimeout(350);
       must((await page.locator('.cap .torna').count()) === 1, `a ${q} no hi ha com tornar`);

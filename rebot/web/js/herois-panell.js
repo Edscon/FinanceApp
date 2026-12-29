@@ -28,7 +28,7 @@ function llenc(w, h, cls, pinta) {
   else carrega(['bustos']).then(fes);
   return cv;
 }
-const bustEl = (id, w) => llenc(w, (w * MIDA_BUST.h) / MIDA_BUST.w, 'pintura', (c, a, b) => pintaBust(c, id, 0, 0, a, b));
+export const bustEl = (id, w) => llenc(w, (w * MIDA_BUST.h) / MIDA_BUST.w, 'pintura', (c, a, b) => pintaBust(c, id, 0, 0, a, b));
 export const fragmentEl = (id, w) => llenc(w, (w * MIDA_BUST.h) / MIDA_BUST.w, 'fragment', (c, a) => pintaFragment(c, id, rarDe(id), 0, 0, a));
 
 // La figura sencera, caminant al lloc. Es para sola quan surt de la pantalla

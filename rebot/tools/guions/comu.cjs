@@ -2,7 +2,7 @@
 
 // Els rebots no surten a l'inici: s'hi entra des del botó del costat de «Juga». Obre el plafó i, si cal, tria el mapa i la dificultat (0–3)
 const modes = async (page, id = null, nivell = null) => {
-  if (!(await page.locator('.rotlle.mapes').count())) await page.click('.flanc.modes');
+  if (!(await page.locator('.rotlle.mapes').count())) await page.click('.rombe[data-va=modes]');
   await page.waitForSelector('.rotlle.mapes', { timeout: 5000 });
   await page.waitForTimeout(300);
   if (id && !(await page.locator(`.carta.mapa.triat[data-id=${id}]`).count())) {

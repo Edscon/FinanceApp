@@ -21,6 +21,7 @@ export function prepara() {
 // gran: [xifra, etiqueta], el que es veu sota el títol. punts i rang: els punts del viatge i el que en diu RANG.apunta, a l'Eixam.
 // path: { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }, als rebots; viatge: { mapes: [{ icon, name, fet, ara }] }, a l'Eixam.
 // stats: [[xifra, etiqueta]]. loot: { granats o safirs, claus, chests: [ids] }. feats: les proeses que s'han fet.
+// lloc: el que va sota la xifra gran, ja fet (l'Arena). Sense `loot`, no hi ha res per cobrar. altre: [text, funció], un segon botó.
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened }: els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir.
 // onMes(): suma els granats de més i retorna quants. onDone(): quan es torna a l'inici
 export function ending(o) {
@@ -34,10 +35,34 @@ export function ending(o) {
   card.append(corona, el('h2', 'titol', title), el('p', 'on', sub));
   card.append(el('span', 'que', gran[1]), el('b', 'gran', String(gran[0])));
   if (o.rang) card.append(rangEl(o.punts, o.rang));
+  if (o.lloc) card.append(...o.lloc);
   if (note) card.append(el('p', 'avis', note));
-  card.append(el('hr'), el('span', 'que', 'Has guanyat'));
+  if (loot) guanys(card, loot, onMes);
+  body.append(card);
+  let fet = false;
+  const boto = (text, fn, cls) => button(text, () => {
+    if (fet) return;
+    fet = true;
+    close();
+    fn();
+  }, cls);
+  const peu = el('div', 'peu-fi');
+  if (o.altre) peu.append(boto(o.altre[0], o.altre[1], 'altre'));
+  peu.append(boto('Torna a l’inici', onDone, 'inici'));
+  body.append(peu);
+  // L'anàlisi, a dalt a la dreta, petita
+  const obre = () => {
+    const v = show(body, `fi ${won ? 'guany' : 'derrota'}`);
+    const an = button('Anàlisi del combat', () => analisi(o, obre), 'fluix analisi');
+    v.append(an);
+  };
+  obre();
+  if (o.punts && card.querySelector('.pt')) compta([[card.querySelector('.pt'), o.punts]]);
+}
 
-  // El que s'ha guanyat, i el botó que ho multiplica, que surt per la dreta de la targeta
+// El que s'ha guanyat, i el botó que ho multiplica, que surt per la dreta de la targeta
+function guanys(card, loot, onMes) {
+  card.append(el('hr'), el('span', 'que', 'Has guanyat'));
   const row = el('div', 'guanys');
   const mon = loot.safirs === undefined ? 'granats' : 'safirs';
   const n = el('b', null, num(loot[mon]));
@@ -74,22 +99,6 @@ export function ending(o) {
     for (const id in C) cr.append(spriteEl(COFRES[id].art, 34), el('b', null, `×${C[id]}`));
     card.append(cr);
   }
-  body.append(card);
-  let fet = false;
-  body.append(button('Torna a l’inici', () => {
-    if (fet) return;
-    fet = true;
-    close();
-    onDone();
-  }, 'inici'));
-  // L'anàlisi, a dalt a la dreta, petita
-  const obre = () => {
-    const v = show(body, `fi ${won ? 'guany' : 'derrota'}`);
-    const an = button('Anàlisi del combat', () => analisi(o, obre), 'fluix analisi');
-    v.append(an);
-  };
-  obre();
-  if (o.punts && card.querySelector('.pt')) compta([[card.querySelector('.pt'), o.punts]]);
 }
 
 // Fa pujar unes xifres comptant; sense animacions, de cop

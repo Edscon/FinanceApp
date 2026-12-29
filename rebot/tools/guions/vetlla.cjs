@@ -21,7 +21,7 @@ module.exports = async (page, shot) => {
     await shot(name);
   };
   if (what === 'campament') {
-    await page.click('.flanc.modes');
+    await page.click('.rombe[data-va=modes]');
     await page.waitForTimeout(500);
     must((await page.locator('.mapa.triat[data-id=vetlla]').count()) === 1, 'la Vetlla no és el que hi ha triat');
     await shot('207-vetlla-campament.jpg');

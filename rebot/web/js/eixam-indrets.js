@@ -175,7 +175,7 @@ export function indrets(U) {
     const q = s.indrets;
     if (s.phase !== 'joc') return;
     cau(s, dt);
-    if (s.far || s.sala) return;
+    if (s.far || s.solt) return;
     cues(s, dt);
     const h = s.hero;
     for (const l of q.L) {

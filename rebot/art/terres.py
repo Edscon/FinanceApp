@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""terres.py — el terra dels sis mapes de L'Eixam i de la masmorra dels safirs: gairebé llis i fosc, amb quatre traços de tinta i prou, perquè el que es vegi siguin l'heroi i els enemics.
+"""terres.py — el terra dels sis mapes de L'Eixam, de la masmorra dels safirs i de l'Arena: gairebé llis i fosc, amb quatre traços de tinta i prou, perquè el que es vegi siguin l'heroi i els enemics.
 
 Ús: python3 art/terres.py <carpeta de sortida> [mapa …]
 Cada imatge fa COSTAT píxels i es repeteix: tot el que surt per un cantó torna a entrar per l'altre.
@@ -23,6 +23,7 @@ MAPES = {
     'vila': dict(base=(83, 77, 88), tinta=(39, 36, 44), a=0.76, to=0.045, motiu='llambordes'),
     'geoda': dict(base=(77, 73, 97), tinta=(36, 33, 54), a=0.76, to=0.05, motiu='facetes'),
     'masmorra': dict(base=(70, 76, 90), tinta=(30, 33, 42), a=0.80, to=0.06, motiu='carreus'),
+    'arena': dict(base=(91, 79, 67), tinta=(46, 36, 31), a=0.74, to=0.06, motiu='sorra'),
     'far': dict(base=(40, 62, 92), tinta=(22, 36, 60), a=0.70, to=0.04, motiu='mar'),
 }
 
@@ -132,6 +133,40 @@ def carreus(f, c, r):
                 f.tras(trencat(r, x + w * r.uniform(0.2, 0.8), y, r.uniform(0.9, 2.2), h * r.uniform(0.6, 1.1), 0.6, (18, 40)), r.uniform(2.2, 3.6), r, 220)
 
 
+def sorra(f, c, r):
+    # Sorra trepitjada: ones curtes de vent, rastres d'algú que han arrossegat, petjades, i taques velles que no s'han volgut escombrar
+    for x, y in llocs(r, 24, 190):
+        an = r.uniform(-0.35, 0.35)
+        n = r.randrange(5, 10)
+        fase, alt = r.random() * 9, r.uniform(4, 9)
+        for k in range(r.randrange(1, 4)):
+            P = [(x + i * 21 + k * 17, y + k * 15 + math.sin(fase + i * 0.7) * alt + i * 21 * math.sin(an)) for i in range(k, n - k)]
+            if len(P) > 2:
+                f.tras(P, r.uniform(2.6, 4.6) * (1 - 0.22 * k), r, 235 - 40 * k)
+    for x, y in llocs(r, 5, 420):
+        an, gir = r.random() * math.tau, r.choice((-1, 1)) * r.uniform(0.05, 0.12)
+        P = [(x, y)]
+        for _ in range(r.randrange(8, 14)):
+            an += gir
+            P.append((P[-1][0] + math.cos(an) * 26, P[-1][1] + math.sin(an) * 20))
+        for d in (-9, 9):
+            f.tras([(a - math.sin(an) * d, b + math.cos(an) * d * 0.8) for a, b in P], r.uniform(3.0, 4.6), r, 205)
+    for x, y in llocs(r, 8, 260):
+        an = r.random() * math.tau
+        for i in range(r.randrange(4, 8)):
+            q, z = x + math.cos(an) * i * 30 - math.sin(an) * 8 * (-1) ** i, y + math.sin(an) * i * 24 + math.cos(an) * 7 * (-1) ** i
+            f.taca([(q + math.cos(v) * 6.4 * math.cos(an) - math.sin(v) * 3.6 * math.sin(an), z + (math.cos(v) * 6.4 * math.sin(an) + math.sin(v) * 3.6 * math.cos(an)) * 0.8) for v in [k * math.tau / 14 for k in range(14)]], 120)
+    for x, y in llocs(r, 5, 380):
+        a, b = r.uniform(34, 78), r.uniform(18, 38)
+        fase = r.random() * 9
+        V = [i * math.tau / 40 for i in range(40)]
+        c.taca([(x + math.cos(v) * a * (1 + 0.2 * math.sin(3 * v + fase) + 0.12 * math.sin(7 * v)), y + math.sin(v) * b * (1 + 0.18 * math.sin(4 * v + fase))) for v in V], 255)
+        for _ in range(6):
+            v, q = r.random() * math.tau, r.uniform(1.1, 1.7)
+            g = r.uniform(2.5, 6)
+            c.taca([(x + math.cos(v) * a * q + math.cos(k * math.tau / 10) * g, y + math.sin(v) * b * q + math.sin(k * math.tau / 10) * g * 0.7) for k in range(10)], 255)
+
+
 def fang(f, c, r):
     # Fang moll: plecs llargs i suaus, i uns quants bassals de color pla
     for x, y in llocs(r, 26, 180):
@@ -209,7 +244,7 @@ def mar(f, c, r):
 
 
 # Com es veuen les taques clares de cada mapa: [color que hi posen, quant]
-CLARS = {'fang': ((62, 76, 74), 0.5), 'facetes': ((106, 100, 146), 0.26), 'mar': ((112, 146, 178), 0.42)}
+CLARS = {'sorra': ((66, 49, 42), 0.46), 'fang': ((62, 76, 74), 0.5), 'facetes': ((106, 100, 146), 0.26), 'mar': ((112, 146, 178), 0.42)}
 
 
 def pinta(nom):

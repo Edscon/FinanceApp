@@ -5,7 +5,7 @@ import { TAULA, FULLS } from './taula-art.js';
 import { HEROES, ENEMIES } from './data.js';
 import { companys } from './herois.js';
 import { SOLES } from './taula-icones.js';
-import { NITS, FOES, MAPES, TRANQUILS, TRETS } from './eixam-dades.js';
+import { NITS, FOES, MAPES, MITJOS, PRIMER, TRANQUILS, TRETS, SORRA } from './eixam-dades.js';
 import { LLOCS } from './eixam-camp.js';
 import { DUNGEONS } from './run.js';
 import { triat } from './mapes.js';
@@ -29,16 +29,28 @@ const heroi = (id) => totDe(HEROES[id].sprite);
 
 // ---------- L'Eixam ----------
 
-// Els dibuixos propis d'un mapa: els enemics, les coses del camp i el portal
-export function delMapa(mapa) {
+// Els enemics d'un mapa, i el que llancen. mes: els que no vénen amb l'eixam (els tranquils i el cap final)
+function deGent(mapa, mes = []) {
   const N = NITS[mapa];
-  const F = new Set([N.primers, N.esbart, ...(N.elits || []), TRANQUILS[mapa], N.cap, ...N.etapes.flatMap((e) => Object.keys(e.mix))].filter((f) => FOES[f]));
+  const F = new Set([N.primers, N.esbart, ...(N.elits || []), ...mes, ...N.etapes.flatMap((e) => Object.keys(e.mix))].filter((f) => FOES[f]));
   for (const f of [...F]) if (FOES[f].parts) F.add(FOES[f].parts[0]);
   const L = new Set();
   for (const f of F) for (const base of [FOES[f].sprite, FOES[f].fora, FOES[f].nu]) if (base) for (const n of totDe(base)) L.add(n);
   for (const f of F) for (const n of FOES[f].amb || []) L.add(n); // el que llança
+  return L;
+}
+// Els dibuixos propis d'un mapa: els enemics, les coses del camp i el portal
+export function delMapa(mapa) {
+  if (mapa === SORRA.nit) return deLArena();
+  const L = new Set(deGent(mapa, [TRANQUILS[mapa], NITS[mapa].cap]));
   for (const n of anomenats(LLOCS[mapa].barris, L)) L.add(n);
   for (const n of [`portal_${mapa}`, ...(mapa === 'far' || mapa === 'masmorra' ? NOMS.filter((k) => k.startsWith(mapa === 'far' ? 'far_' : 'mas_')) : [])]) if (TAULA[n]) L.add(n);
+  return [...L];
+}
+// L'Arena: els de tots els mapes, i el clos
+function deLArena() {
+  const L = new Set(NOMS.filter((n) => n.startsWith('are_')));
+  for (const m of [PRIMER, ...MITJOS]) for (const n of deGent(m)) L.add(n);
   return [...L];
 }
 // Els que surten a tots els mapes

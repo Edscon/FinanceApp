@@ -20,7 +20,7 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(500);
   if (what === 'camp') {
     // El campament avisa que a Infern hi ha algú més
-    await page.click('.flanc.modes');
+    await page.click('.rombe[data-va=modes]');
     await page.waitForTimeout(400);
     const tx = await page.$eval('.mapa.triat', (x) => x.textContent);
     must(/Abisme/.test(tx) && /cap amagat al fons/.test(tx), `la targeta no avisa del cap amagat: ${tx}`);

@@ -81,7 +81,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
   await page.waitForTimeout(900);
   // Si s'hi ha guanyat res, primer surten els objectes aconseguits
   if (await page.locator('.vel.on.aconseguit').count()) await page.locator('.vel.on .boto').tap(), await page.waitForTimeout(500);
-  await page.tap('.flanc.modes');
+  await page.tap('.rombe[data-va=modes]');
   await page.waitForTimeout(500);
   // Jugar amb el dit: baixa, apunta i llança
   await page.tap('.carta.mapa.triat .entra');

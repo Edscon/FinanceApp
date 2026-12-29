@@ -19,11 +19,12 @@ import * as COMPRES from './compres.js';
 import * as COFRES from './cofres.js';
 import * as MONEDA from './monedes.js';
 import * as MAS from './masmorra.js';
+import * as ARENA from './arena.js';
 import { ending, prepara as preparaFinal } from './final.js';
 import { dona as donaFrags } from './fragments.js';
 import * as MESTRIA from './mestria.js';
 import * as SAVE from './save.js';
-import { ARTEFACTES, RECEPTES, REACCIONS, RUTA, GRAUS, FONS, NITS, SALA } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, REACCIONS, RUTA, GRAUS, FONS, NITS, SALA, SORRA } from './eixam-dades.js';
 import { queSurt } from './eixam-fosos.js';
 import { TROB_IDS } from './eixam-troballes.js';
 import * as A from './audio.js';
@@ -124,8 +125,8 @@ function campRoom() {
 // Dia d'avui, per a les missions i el regal (?dia=20000 el fixa a les proves)
 const today = () => +q.get('dia') || COFRES.dayOf();
 
-// premi: el que s'acaba de guanyar, per ensenyar-ho en arribar-hi (vegeu `aconseguits`)
-function openCamp(premi = null) {
+// premi: el que s'acaba de guanyar, per ensenyar-ho en arribar-hi (vegeu `aconseguits`). on: l'apartat que s'hi ha de trobar obert
+function openCamp(premi = null, on = null) {
   g.mode = 'camp';
   META.setMode(save, true); // «Juga» és sempre l'Eixam; als rebots s'hi entra des de «Rebots»
   g.leaving = false;
@@ -146,6 +147,7 @@ function openCamp(premi = null) {
   busy = 0;
   campRoom();
   if (COFRES.refresh(save, today(), META.openIds(save))) SAVE.store(save);
+  if (ARENA.tancaSetmana(save, today())) SAVE.store(save); // la setmana de l'Arena s'ha acabat: hi ha un premi per recollir
   g.home = { save, chest: COFRES.chests(save) > 0 };
   deFons(deFonsAra(save)); // el que caldrà per jugar
   paused = false;
@@ -156,9 +158,11 @@ function openCamp(premi = null) {
     save,
     day: today(),
     premi,
+    on,
     stats: records,
-    onStart: descend,
-    onMasmorra: () => descend(true),
+    onStart: () => descend(),
+    onMasmorra: () => descend({ sala: true }),
+    onArena: (tria) => descend({ sorra: { dia: today(), ...tria } }),
     onSettings: openSettings,
     onChange: (kind) => {
       SAVE.store(save);
@@ -271,29 +275,33 @@ function openPause() {
 
 // A l'inici, quan ja s'ha baixat tot el que cal per jugar a L'Eixam, es van posant a mida els dibuixos del primer mapa: en tocar «Juga» ja
 // hi són, i la partida comença sense estrebades. Torna si ja està fet. `ara`: sense esperar el pròxim repàs.
+// `on`: a quin lloc s'entra. Buit, al mapa que s'ha triat; { sala: true }, a la masmorra dels safirs; { sorra: { dia, heroi, peca, habilitat } }, a l'Arena
 const apunt = { de: '', t: 0 };
-function aPuntPerJugar(ara = false, dt = 0, sala = false) {
+const nitDe = (on) => (on.sala ? SALA.nit : on.sorra ? SORRA.nit : MAPA.triat(save).nit);
+const heroiDe = (on) => (on.sorra ? on.sorra.heroi : save.hero);
+const calen = (on) => (on.sala || on.sorra ? perEixam(nitDe(on), heroiDe(on)) : perJugar(save));
+function aPuntPerJugar(ara = false, dt = 0, on = {}) {
   if (!RUN.DUNGEONS[save.dungeon].swarm) return true;
-  const nit = sala ? SALA.nit : MAPA.triat(save).nit;
-  const de = `${save.hero}|${nit}|${v.cv.width}`;
+  const nit = nitDe(on);
+  const de = `${heroiDe(on)}|${nit}|${v.cv.width}`;
   if (apunt.de !== de) {
     apunt.t -= dt;
     if (!ara && apunt.t > 0) return false;
     apunt.t = 0.5;
-    if (part(sala ? perEixam(nit, save.hero) : perJugar(save)).k < 1) return false;
+    if (part(calen(on)).k < 1) return false;
     apunt.de = de;
-    EIXAM.prepara(v, nit, save.hero);
+    EIXAM.prepara(v, nit, heroiDe(on));
   }
   return preparat();
 }
 
-// «Juga»: l'heroi se'n va cap a la porta i comença la partida. sala: cap a la masmorra dels safirs
-function descend(sala = false) {
+// «Juga»: l'heroi se'n va cap a la porta i comença la partida
+function descend(on = {}) {
   UI.hubClose();
   g.leaving = true;
   g.aim = null;
   drag = null;
-  g.exiting = { kind: 'next', t: 0, sala, cal: sala ? perEixam(SALA.nit, save.hero) : perJugar(save) };
+  g.exiting = { kind: 'next', t: 0, on, cal: calen(on) };
   carrega(g.exiting.cal);
 }
 
@@ -320,16 +328,17 @@ function shotTo(target) {
 // ---------- Partida ----------
 
 // L'Eixam no té sales ni rebots: la partida la porta eixam-joc.js, i aquí només s'hi entra i se'n surt
-// nit: la que s'ha de reprendre, si n'hi havia una a mitges. sala: la masmorra dels safirs, que no és cap mapa
-function startSwarm(test = false, nit = null, sala = false) {
+// nit: la que s'ha de reprendre, si n'hi havia una a mitges. on: el lloc on s'entra (vegeu aPuntPerJugar)
+function startSwarm(test = false, nit = null, on = {}) {
   ses.first = false;
   apunt.de = '';
   UI.hubClose();
   run = null;
   Object.assign(g, { mode: 'eixam', run: null, room: null, leaving: false, exiting: null, fade: 0 });
   if (!test && !nit) {
-    // Entrar-hi costa una torxa, i a la masmorra, una espelma; reprendre una partida a mitges, no
-    if (sala) MAS.entra(save, today());
+    // Entrar-hi costa una torxa; a la masmorra, una espelma, i a l'Arena, una de les entrades del dia. Reprendre una partida a mitges, no
+    if (on.sala) MAS.entra(save, today());
+    else if (on.sorra) ARENA.entra(save, on.sorra.dia);
     else MONEDA.gastaTorxa(save);
     SAVE.store(save);
   }
@@ -343,7 +352,8 @@ function startSwarm(test = false, nit = null, sala = false) {
     seed: test && q.get('seed') ? +q.get('seed') : undefined,
     prova: test ? q : null,
     quina: que.nit,
-    sala: sala || (test && q.get('nit') === SALA.nit),
+    sala: on.sala || (test && q.get('nit') === SALA.nit),
+    sorra: on.sorra || (test && q.get('nit') === SORRA.nit ? sorraDeProva() : null),
     un: que.un,
     grau: que.grau,
     fons: que.fons,
@@ -357,7 +367,14 @@ function startSwarm(test = false, nit = null, sala = false) {
     onFi: openCamp,
   });
 }
-const partida = (sala = false) => (sala || RUN.DUNGEONS[save.dungeon].swarm ? startSwarm(false, null, sala) : startRun());
+const partida = (on = {}) => (on.sala || on.sorra || RUN.DUNGEONS[save.dungeon].swarm ? startSwarm(false, null, on) : startRun());
+// ?mode=eixam&nit=arena: amb el primer de cada tres del dia, o amb ?tria=1,2,0
+function sorraDeProva() {
+  const dia = today();
+  const o = ARENA.ofertes(dia);
+  const [i, j, k] = (q.get('tria') || '').split(',').map((x) => +x || 0);
+  return { dia, heroi: o.herois[i || 0], peca: o.peces[j || 0], habilitat: o.habilitats[k || 0] };
+}
 
 function startRun() {
   const test = ses.first;
@@ -2339,12 +2356,12 @@ function tick(dt) {
     if (g.exiting.t >= 0.36) {
       if (g.mode === 'camp') {
         // Si encara arriben dibuixos (connexió lenta), s'espera amb la barra
-        const { cal, sala } = g.exiting;
+        const { cal, on } = g.exiting;
         if (tinc(cal)) {
           UI.espera(null);
           // I que estiguin posats a mida: si s'ha esperat una mica a l'inici, ja ho estan
-          if (aPuntPerJugar(true, 0, sala) || g.exiting.t > 2) partida(sala);
-        } else if (g.exiting.t > 0.6) UI.espera(part(cal), sala ? NITS[SALA.nit].name : RUN.DUNGEONS[save.dungeon].swarm ? NITS[MAPA.triat(save).nit].name : RUN.DUNGEONS[save.dungeon].name);
+          if (aPuntPerJugar(true, 0, on) || g.exiting.t > 2) partida(on);
+        } else if (g.exiting.t > 0.6) UI.espera(part(cal), on.sala || on.sorra ? NITS[nitDe(on)].name : RUN.DUNGEONS[save.dungeon].swarm ? NITS[MAPA.triat(save).nit].name : RUN.DUNGEONS[save.dungeon].name);
       }
       else enter(g.exiting.kind);
     }
@@ -2426,6 +2443,12 @@ async function boot() {
   // ?espelmes=2 en dona, i ?entrades=2 fa que avui ja s'hagi entrat dos cops a la masmorra
   for (const k of ['granats', 'safirs', 'claus', 'espelmes']) if (q.get(k)) save[k] = +q.get(k);
   if (q.get('entrades')) Object.assign(save.sala, { dia: today(), n: +q.get('entrades'), rec: +q.get('rec') || 0 });
+  // ?arena=412,ferrer,2 (segons, heroi i entrades d'avui): la marca d'aquesta setmana. ?premi=8: el lloc on es va quedar la setmana passada
+  if (q.get('arena')) {
+    const [t, h, n] = q.get('arena').split(',');
+    Object.assign(save.arena, { dia: today(), n: +n || 0, set: ARENA.setmana(today()), t: +t, rec: +t, h: HEROES[h] ? h : save.hero, cops: 1 });
+  }
+  if (q.get('premi')) save.arena.premi = { set: ARENA.setmana(today()) - 1, lloc: +q.get('premi'), t: ARENA.marques(ARENA.setmana(today()) - 1)[+q.get('premi') - 1].t };
   if (q.get('torxes')) {
     const [n, seg] = q.get('torxes').split(',').map(Number);
     save.torxes = { n, t: seg ? Date.now() + seg * 1000 - MONEDA.TORXA.cada : 0 };

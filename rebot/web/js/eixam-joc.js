@@ -8,6 +8,7 @@ import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as SD from './eixam-sala-dibuix.js';
+import * as ARD from './eixam-arena-dibuix.js';
 import * as VI from './eixam-viatge.js';
 import * as RV from './eixam-rang.js';
 import * as FD from './eixam-far-dibuix.js';
@@ -39,6 +40,8 @@ import * as EQUIP from './equip.js';
 import * as PROESA from './proeses.js';
 import { suma } from './monedes.js';
 import * as MAS from './masmorra.js';
+import * as ARENA from './arena.js';
+import { alFinal } from './arena-panell.js';
 import { ending } from './final.js';
 import * as AN from './anuncis.js';
 import { PAL, llumDe, postura, prepare, clearSprites, quedaNomes } from './art.js';
@@ -91,12 +94,13 @@ const escenari = (v, s, save, o) => ({
   racons: [0, 0], // fins on arriba el que hi ha escrit als dos racons de dalt
   llanca: false, teclat: false, // s'ha demanat la ulti; i es juga amb el teclat
   avis: null, cua: [], pista: '', desar: false, fosa: 1, cauT: 0, sols: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
-  ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, fortes: 0 }, gest: false,
+  ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, fortes: 0, vist: {} }, gest: false,
   ...net(),
   ...OR.nou(), // l'or, els cofres i les troballes
   ...VI.nou(), // el rellotge, el portal i el pas d'un mapa a l'altre
   ...FD.nou(), // l'últim mapa
   ...RV.nou(save, s), // a qui s'ha passat al rànquing
+  ...ARD.nou(save, s), // l'Arena: el lloc on es va i el que hi ha al voltant del clos
   girs: 0, // ruletes que s'han vist aquest viatge: les primeres són més llargues
 });
 
@@ -105,13 +109,14 @@ const escenari = (v, s, save, o) => ({
 //      de prova }
 export function inicia(o) {
   const { v, save } = o;
-  const id = save.hero;
+  // A l'Arena no hi va l'heroi de l'inici, ni les millores ni l'equip: només el que s'hi ha triat (vegeu arena.js)
+  const id = o.nit ? o.nit.hero.type : o.sorra ? o.sorra.heroi : save.hero;
   // «rang=2» prova el tret de l'heroi amb aquest rang, sense haver-lo de pujar de nivell
   const rang = o.prova && o.prova.get('rang');
   const de = alEixam(id, META.heroLevel(save, id).level, META.metaOf(save), EQUIP.sumari(save));
   // La primera nit de totes s'espera que es llegeixi què s'ha de fer (primera=si, per provar-ho)
-  const primera = o.prova ? o.prova.get('primera') === 'si' : !save.stats.nits;
-  const s = o.nit || X.create({
+  const primera = o.sorra ? false : o.prova ? o.prova.get('primera') === 'si' : !save.stats.nits;
+  const s = o.nit || X.create(o.sorra ? ARENA.dePartida(o.sorra.dia, o.sorra) : {
     seed: o.seed ?? Math.floor(RND() * 1e9),
     ...(o.sala ? { sala: true } : { nit: MAPES.includes(o.quina) ? o.quina : RUTA[0], un: !!o.un, pas: o.pas, grau: o.grau || 0, fons: o.fons || 0 }),
     ...de,
@@ -120,6 +125,7 @@ export function inicia(o) {
     crida: save.crida,
     calma: primera ? 14 : 0,
   });
+  if (o.sorra) s.sorra.dia = o.sorra.dia; // si s'acaba passada la mitjanit, compta pel dia que s'hi ha entrat
   E = escenari(v, s, save, o);
   mida(E);
   s.view = [E.w, E.h];
@@ -318,6 +324,34 @@ function acabaSala(won, quit) {
   });
 }
 
+// L'Arena: el temps que s'ha aguantat, el lloc on es queda i el que en sortiria si la setmana s'acabés ara
+function acabaArena(quit) {
+  const { s, save, o } = E;
+  const { dia } = s.sorra;
+  const got = ARENA.tanca(save, dia, { t: s.t, heroi: s.hero.type, kills: s.kills, level: s.level });
+  o.store();
+  const torna = (on) => {
+    tanca();
+    o.onFi(null, on);
+  };
+  const altra = ARENA.queden(save, dia);
+  ending({
+    won: got.record && got.lloc <= 10,
+    title: quit ? 'Retirada' : 'Has caigut',
+    sub: nomNit(s),
+    gran: [rellotge(got.t), 'Has aguantat'],
+    note: got.sempre ? 'No havies aguantat mai tant' : got.record ? '' : T('La teva marca de la setmana: {t}', { t: rellotge(got.abans) }),
+    lloc: alFinal(got),
+    path: null,
+    stats: [[rellotge(s.t), 'temps'], [num(s.kills), 'enemics'], [s.elits + s.minis, 'forts'], [`×${s.re.cadena.max}`, 'cadena'], [s.level, 'nivell']],
+    relics: s.slots.map(idDe),
+    mal: PANELL.quiPica(s, 6),
+    trob: s.tro.ordre.map((k) => [iconaDe(k), s.tro.n[k]]),
+    onDone: () => torna(['arena']),
+    altre: altra ? [T('Torna-hi ({n})', { n: altra }), () => torna(['arena', 'tria'])] : null,
+  });
+}
+
 function acaba(won, quit = false) {
   if (E.fet) return;
   E.fet = true;
@@ -325,6 +359,7 @@ function acaba(won, quit = false) {
   UI.pauseButton(false);
   if (o.guarda) o.guarda(null);
   if (s.sala) return acabaSala(won, quit);
+  if (s.sorra) return acabaArena(quit);
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     un: s.un, nit: s.nit, tranquils: s.tranq.morts,
@@ -381,7 +416,7 @@ export function pausa() {
   UI.settings({
     run: true,
     opts: E.save.opts,
-    note: [put(`${h.name}, ${nomNit(E.s)}. ${E.s.sala ? T('Has recollit {n} safirs', { n: num(E.s.sala.safirs) }) : E.s.un ? T('Guanyes quan vences {name}', { name: tr(NITS[E.s.nit].el) }) : T('Mapa {n} de {total}', { n: E.s.mapa + 1, total: PASSOS })}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina per carregar el molinet; atura’t i pica tot el que tens al voltant.')],
+    note: [put(`${h.name}, ${nomNit(E.s)}. ${E.s.sala ? T('Has recollit {n} safirs', { n: num(E.s.sala.safirs) }) : E.s.sorra ? T('Ara et quedaries al lloc {n}', { n: E.sorra.lloc }) : E.s.un ? T('Guanyes quan vences {name}', { name: tr(NITS[E.s.nit].el) }) : T('Mapa {n} de {total}', { n: E.s.mapa + 1, total: PASSOS })}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina per carregar el molinet; atura’t i pica tot el que tens al voltant.')],
     relics: E.s.slots.map(idDe),
     relicsName: E.s.tro.total ? 'Artefactes i troballes' : 'Artefactes',
     trob: E.s.tro.ordre.map((k) => [iconaDe(k), E.s.tro.n[k]]),
@@ -553,6 +588,7 @@ function passa(ev) {
   if (s.far && FD.senyal(E, ev, { avisa, anell })) return;
   if (IND.senyal(E, ev, { avisa, anell })) return;
   if (E.s.sala && SD.senyal(E, ev, { avisa, anell })) return;
+  if (E.s.sorra && ARD.senyal(E, ev, { avisa, anell })) return;
   if (MCD.senyal(E, ev, { anell, so: (nom, gap) => A.play(nom, undefined, gap) })) return;
   if (CPD.senyal(E, ev, EINES) || VLD.senyal(E, ev, EINES) || GDD.senyal(E, ev, EINES)) return;
   if (ev.t === 'ulti' && !E.mostra) {
@@ -1563,14 +1599,20 @@ function primeres() {
   const { s, apres } = E;
   if (s.hero.walk) apres.camina += 1 / 60;
   if (apres.camina < 0.6) return E.time > 0.6 ? 'Arrossega el dit per caminar' : '';
-  if (apres.fuets < 1) return s.load > 0.7 ? 'Ara deixa anar el dit:\nel molinet pica tot el que tens al voltant' : '';
-  if (s.re.total && apres.fortes < 1 && s.load > 0.7) return 'Deixa anar el dit entre els marcats:\nel molinet els fa reaccionar tots';
-  if (s.level < 2 && s.gems.length > 1) return 'Recull les cuques de llum:\namb prou llum puges de nivell';
+  // Si en catorze segons no se'n fa cas, cada pista calla: no s'ha de quedar escrita tota la partida
+  const calla = (k) => (apres.vist[k] || 0) >= 14;
+  const diu = (k, text) => {
+    apres.vist[k] = (apres.vist[k] || 0) + 1 / 60;
+    return text;
+  };
+  if (apres.fuets < 1 && !calla('molinet')) return s.load > 0.7 ? diu('molinet', 'Ara deixa anar el dit:\nel molinet pica tot el que tens al voltant') : '';
+  if (s.re.total && apres.fortes < 1 && s.load > 0.7 && !calla('marcats')) return diu('marcats', 'Deixa anar el dit entre els marcats:\nel molinet els fa reaccionar tots');
+  if (s.level < 2 && s.gems.length > 1 && !calla('cuques')) return diu('cuques', 'Recull les cuques de llum:\namb prou llum puges de nivell');
   const l = s.lamps.find((o) => !o.lit && o.near);
-  if (l && s.lit < 1) return 'Lluita dins del cercle:\ncada enemic vençut encén una mica el fanal';
+  if (l && s.lit < 1 && !calla('fanal')) return diu('fanal', 'Lluita dins del cercle:\ncada enemic vençut encén una mica el fanal');
   if (!s.mapa && s.level > 1 && s.tm > 24 && s.tm < 33) return 'Dalt hi ha el rellotge: quan arriba a zero\nve el cap final. Puja tan de pressa com puguis';
   if (s.lit === 1 && s.t - s.stageT < 9 && s.t - s.stageT > 3) return 'Tria cap a quin fanal vas:\ncadascun dona un premi diferent';
-  if (!l && s.lit > 0 && X.fusions(s).length) return 'Tens dos artefactes a nivell 3:\nencén un fanal per fondre’ls';
+  if (!l && s.lit > 0 && X.fusions(s).length && !calla('fosa')) return diu('fosa', 'Tens dos artefactes a nivell 3:\nencén un fanal per fondre’ls');
   return '';
 }
 
@@ -1649,6 +1691,7 @@ function anima(dt) {
   VI.avanca(E, dt);
   IND.avanca(E, dt);
   SD.avanca(E, dt);
+  if (E.s.sorra) ARD.avanca(E, dt);
   MCD.avanca(E, dt);
   VLD.avanca(E, dt);
   VLD.envelleix(E, dt);
@@ -1807,7 +1850,7 @@ export function tick(dt, cec = false) {
   for (const ev of s.events.splice(0)) passa(ev);
   anima(dt);
   if (s.phase === 'joc' && !s.sala) {
-    const a = RV.passat(E);
+    const a = s.sorra ? ARD.passat(E) : RV.passat(E);
     if (a) {
       avisa(a);
       A.play('passa', undefined, 1);

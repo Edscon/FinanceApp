@@ -176,7 +176,7 @@ export function avanca(E, dt) {
 }
 
 // El que fan, en so i en efectes. Torna true si l'esdeveniment és d'un minicap
-const TERRA = { cementiri: '#8f8b96', panta: '#5a6a3e', farga: '#5a3a30', vila: '#6b5f68', geoda: '#5a4e74' };
+const TERRA = { cementiri: '#8f8b96', panta: '#5a6a3e', farga: '#5a3a30', vila: '#6b5f68', geoda: '#5a4e74', arena: '#8a7358' };
 export function senyal(E, ev, { anell, so }) {
   const { fx } = E;
   switch (ev.t) {

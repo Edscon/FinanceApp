@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.089",
+ "versio": "0.090",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4562,18 +4562,18 @@
   {
    "nom": "L’Arena",
    "versio": "0.090",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Aguantar tant com puguis, tothom amb les mateixes cartes.",
    "fet": [
     "Abans de començar tries un heroi d’entre tres, una sola peça d’equip i una habilitat. Aquí no compten ni les teves millores ni el teu equip.",
+    "Les pistes de les primeres nits ja no es queden escrites tota la partida: al cap d’una estona callen.",
     "Un clos nou, amb el públic a la graderia. Els enemics no paren de créixer, i compta el temps.",
-    "Rànquing de la setmana, amb podi, la llista a sota i el teu lloc sempre a la vista.",
+    "Mesurat amb cinquanta partides automàtiques: la meitat passen de 7:42, i la millor arriba a 20:17.",
+    "Rànquing de la setmana, amb podi, la llista a sota i el teu lloc sempre a la vista. Mentre jugues es veu a quin lloc vas.",
     "Premis segons el lloc on quedes. Es donen cada dilluns.",
     "Tres entrades al dia.",
-    "De moment es juga contra marques de mostra, i la pantalla ho diu. La gent de debò arriba amb els comptes."
-   ],
-   "falta": [
-    "Proves de tot el joc i lliurament."
+    "De moment es juga contra marques de mostra, i la pantalla ho diu. La gent de debò arriba amb els comptes.",
+    "479 proves de regles i 457 recorreguts automàtics, tots bé: cinc es van haver de corregir i repetir."
    ],
    "captures": [
     {
@@ -4581,8 +4581,16 @@
      "peu": "El rànquing de la setmana."
     },
     {
+     "fitxer": "shots/616-arena-tria.jpg",
+     "peu": "La tria: un heroi d’entre tres."
+    },
+    {
      "fitxer": "shots/615-arena.jpg",
      "peu": "El clos, amb el públic."
+    },
+    {
+     "fitxer": "shots/617-arena-final.jpg",
+     "peu": "El final, amb el lloc on quedes."
     }
    ]
   },
@@ -4590,12 +4598,26 @@
    "bloc": "Motius per tornar cada dia",
    "nom": "Missions i passi de missions",
    "versio": "0.091",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Coses per fer avui, aquesta setmana i aquest mes.",
-   "inclou": [
-    "Missions del dia, de la setmana i del mes, i fites que no caduquen.",
-    "Una barra de punts amb cinc cofres pel camí, i un botó per cobrar-ho tot de cop.",
-    "El passi de missions: els punts obren premis, amb una part de franc i dues de pagament. Torna a començar cada mes."
+   "fet": [
+    "Missions del dia, de la setmana i del mes, i fites que no caduquen. Cada una en un apartat.",
+    "Una barra de segells amb cinc cofres pel camí, i un botó per recollir-ho tot de cop.",
+    "El passi de missions: els segells obren premis, amb una part de franc i dues de pagament. Torna a començar cada mes.",
+    "De moment, les dues parts de pagament no es poden comprar."
+   ],
+   "falta": [
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/618-missions.jpg",
+     "peu": "Les missions del dia."
+    },
+    {
+     "fitxer": "shots/619-passi.jpg",
+     "peu": "El passi del mes."
+    }
    ]
   },
   {

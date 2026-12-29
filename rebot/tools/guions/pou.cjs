@@ -15,7 +15,7 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(700);
 
   if (what === 'modes') {
-    await page.click('.flanc.modes');
+    await page.click('.rombe[data-va=modes]');
     await page.waitForTimeout(500);
     const card = page.locator('.mapa[data-id=pou]');
     must(/triat/.test(await card.getAttribute('class')), 'el Pou no és el que hi ha triat');

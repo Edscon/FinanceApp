@@ -96,7 +96,7 @@ module.exports = async (page, shot) => {
     await page.click('.pestanya[data-va=missions]');
     await fits('missions');
     await page.click('.pestanya[data-va=jugar]');
-    await page.click('.flanc.modes');
+    await page.click('.rombe[data-va=modes]');
     await fits('modes');
     await page.click('.pestanya[data-va=jugar]');
     await R(() => { window.rebot.save.stats.nits = window.rebot.save.stats.nits || 1; window.rebot.camp(); });

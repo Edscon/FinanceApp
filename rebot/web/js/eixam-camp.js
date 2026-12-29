@@ -506,6 +506,7 @@ export const LLOCS = {
   vila: { fons: 'camp_vila', base: '#5b5363', nit: '#a8a0b0', barris: VILA },
   geoda: { fons: 'camp_geoda', base: '#544f72', nit: '#a4a0b8', barris: GEODA },
   masmorra: { fons: 'camp_masmorra', base: '#444a58', nit: '#23252e', barris: MASMORRA }, // la dels safirs
+  arena: { fons: 'camp_arena', base: '#6b5a48', nit: '#a89c8e', barris: {} }, // sorra neta, i la paret al voltant (eixam-arena-dibuix.js)
   far: { fons: 'camp_far', base: '#17324a', nit: '#3e4c84', barris: {} }, // dalt d'una torre: no hi ha barris (eixam-far-dibuix.js)
 };
 const NOMS = {};
@@ -550,7 +551,7 @@ export function barri(seed, i, j, lloc = 'cementiri') {
 
 // Les coses d'un solar. id: per recordar quines s'han trencat.
 export function solar(seed, i, j, lloc = 'cementiri') {
-  if (!i && !j) return [];
+  if ((!i && !j) || !NOMS[lloc].length) return [];
   const b = barri(seed, i, j, lloc);
   const B = LLOCS[lloc].barris[b.nom];
   const gran = b.i === i && b.j === j;

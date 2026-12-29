@@ -6,7 +6,7 @@
 // quan s'encén un fanal, lluitant al seu cercle.
 // Una partida és un viatge (VIATGE) pels mapes de RUTA, d'un en un i amb tot el que es porta: el Cementiri, el Pantà i la Farga (NITS), cadascun amb
 // el seu lloc, els seus enemics i el seu cap. A cada mapa corre un rellotge (s.tm); quan s'acaba ve el cap final i, quan cau, s'obre un portal.
-import { ARTEFACTES, RECEPTES, PARELLA, recepta, INICI, TRETS, TRET_NIVELL, TRET_VIDA, TRET_FAR, FOES, NITS, RUTA, MITJOS, DARRER, PASSOS, REGALS, rutaFins, VIATGE, UN, SALA, dura, corre, deMapa, dia, RETIRATS, FANALS, LLUM, MAX_GRAU, FONS, durDe, vidaGrau, REACCIONS, BANDA, CRISTALLS, FETS, FET_RITME, MERCAT, RITME, CAMPANA, ENTRADA, PETALS, COLADA, PIC, FAR } from './eixam-dades.js';
+import { ARTEFACTES, RECEPTES, PARELLA, recepta, INICI, TRETS, TRET_NIVELL, TRET_VIDA, TRET_FAR, FOES, NITS, RUTA, MITJOS, DARRER, PASSOS, REGALS, rutaFins, VIATGE, UN, SALA, SORRA, corba, dura, corre, deMapa, dia, RETIRATS, FANALS, LLUM, MAX_GRAU, FONS, durDe, vidaGrau, REACCIONS, BANDA, CRISTALLS, FETS, FET_RITME, MERCAT, RITME, CAMPANA, ENTRADA, PETALS, COLADA, PIC, FAR } from './eixam-dades.js';
 import { trets, esGripau, gros } from './eixam-trets.js';
 import { nova as novesReaccions, reaccions, menaDe, menesDe } from './eixam-reaccions.js';
 import { nova as novesTroballes, troballes, suma, una, nobles, delSolar, preu, grapat, COFRE, TROBALLES } from './eixam-troballes.js';
@@ -15,6 +15,7 @@ import { minicaps } from './eixam-minicaps.js';
 import { vila, SEUS } from './eixam-vila.js';
 import { geoda, DAQUI } from './eixam-geoda.js';
 import { sala as masmorra, nova as salaNova } from './eixam-sala.js';
+import { arena, nova as sorraNova, gent, vida, creix as creixArena, cop as copArena, mescla, familia } from './eixam-arena.js';
 import { caps, intocable } from './eixam-caps.js';
 import { indrets, nous as indretsNous, mapaNou, sumaIndrets, vidaIdols, guanya, aturat, CAIGUDES, CAUEN } from './eixam-indrets.js';
 import * as PU from './eixam-pujades.js';
@@ -81,12 +82,13 @@ const HN = 2048;
 // luck: com li surten de sovint els artefactes que lliguen amb el que porta. gift: talismans que porta de casa.
 // nit: el mapa on comença el viatge (el primer, si no es diu), i pas: quin fa (vegeu `rutaFins`). un: si es juga aquest mapa sol. grau: com de dur és (GRAUS)
 // fons: a quin nivell de l'Abisme (FONS), si s'hi ha arribat; només en un mapa sol. sala: la masmorra dels safirs (SALA), que no és cap mapa
+// sorra: l'Arena (SORRA), que tampoc no ho és. amb: els artefactes que porta, a més del seu, des del començament
 // crit: la part dels seus cops que fan el triple de mal. inici: a quin nivell porta l'artefacte amb què surt
 // calma: segons que la nit s'espera, si l'heroi no es mou, abans d'enviar ningú (la primera nit de totes)
 // oberts: els artefactes tancats que ja s'han obert. crida: la fusió marcada al receptari; les seves dues parts surten més sovint
 // El nivell de l'Abisme, si n'hi pot haver
 const nivellFons = (un, grau, n) => (un && grau >= MAX_GRAU ? clamp(Math.round(n) || 0, 0, FONS.max) : 0);
-export function create({ seed = 1, sala = false, nit = sala ? SALA.nit : RUTA[0], un = sala, pas, grau = 0, fons = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, casa = null, calma = 0, crit = 0, inici = 1, view = VISTA, first = INICI[hero] } = {}) {
+export function create({ seed = 1, sala = false, sorra = false, amb = [], nit = sala ? SALA.nit : sorra ? SORRA.nit : RUTA[0], un = sala || sorra, pas, grau = 0, fons = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, casa = null, calma = 0, crit = 0, inici = 1, view = VISTA, first = INICI[hero] } = {}) {
   const ruta = un ? [nit] : rutaFins(nit, pas);
   const s = {
     seed, nit, ruta, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), fons: nivellFons(un, grau, fons), rnd: rng(seed), t: 0, calma,
@@ -105,6 +107,8 @@ export function create({ seed = 1, sala = false, nit = sala ? SALA.nit : RUTA[0]
     bolts: [], marks: [], waves: [], // el que llancen els enemics
     far: null, // l'últim mapa: fins on fan claror els fanals i què li passa a qui és a les fosques (vegeu eixam-far.js)
     vidres: [], // els cristalls de la Geoda (vegeu eixam-geoda.js)
+    solt: sala || sorra, // si no és cap mapa: ni cap final, ni portal, ni altars, ni res del que passa pel camí
+    sorra: sorra ? sorraNova(seed) : null, // l'Arena (vegeu eixam-arena.js)
     sala: sala ? salaNova() : null, safirs: [], // la masmorra dels safirs, i els que hi ha a prop (vegeu eixam-sala.js)
     webs: [], gasos: [], arena: null, quiet: 0, gas: 0, // teranyines, núvols d'espores, el clos del cap, i quant fa que l'heroi és quiet o respira espores
     brases: [], // el foc que deixen a terra els carbons del braser i el martell del Forjador
@@ -129,6 +133,7 @@ export function create({ seed = 1, sala = false, nit = sala ? SALA.nit : RUTA[0]
     head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160),
   };
   if (first) s.slots.push(slot([first], inici));
+  for (const id of amb) if (!s.slots.some((a) => a.ids.includes(id))) s.slots.push(slot([id]));
   // La Butxaca: un talismà de casa, a l'atzar (amb la mateixa llavor, sempre el mateix)
   const talismans = Object.keys(ARTEFACTES).filter((id) => ARTEFACTES[id].tal && obert(s, id));
   for (let i = 0; i < gift && talismans.length; i++) s.slots.push(slot(talismans.splice(Math.floor(hash(seed, 917, i) * talismans.length), 1)));
@@ -145,6 +150,7 @@ function comenca(s) {
   s.far = null;
   if (NITS[s.nit].sol) return FR.prepara(s), entorn(s, true);
   if (s.sala) return SL.comenca(s), entorn(s, true);
+  if (s.sorra) return (s.arena = { x: 0, y: 0, r: SORRA.r, t: -9 }), entorn(s, true);
   lampAt(s, 118, -Math.PI / 2 + (s.rnd() - 0.5) * 1.2, 'cofre');
   primerCofre(s);
   entorn(s, true);
@@ -745,7 +751,7 @@ function hitHero(s, n, e) {
     return false;
   }
   if (s.eq && EQ.para(s)) return false;
-  n += G(s).cop + deMapa(s, VIATGE.cop) + (s.un && s.boss ? UN.capcop : 0) + mossega(s);
+  n += G(s).cop + deMapa(s, VIATGE.cop) + (s.sorra ? copArena(s) : 0) + (s.un && s.boss ? UN.capcop : 0) + mossega(s);
   h.hp -= n;
   h.inv = s.boss && !s.boss.dead ? R.invCap : R.inv;
   s.heat = 0;
@@ -775,7 +781,7 @@ function hitHero(s, n, e) {
   return true;
 }
 // Un cop per partida, qui ha caigut es pot tornar a aixecar: amb tota la vida, uns segons sense rebre i el que tenia a sobre, escombrat
-export const potTornar = (s) => s.phase === 'mort' && !s.tornat && !s.sala; // a la masmorra dels safirs, no
+export const potTornar = (s) => s.phase === 'mort' && !s.tornat && !s.solt; // a la masmorra i a l'Arena, no
 export function torna(s) {
   if (!potTornar(s)) return false;
   const h = s.hero;
@@ -1773,28 +1779,22 @@ function flying(s, dt) {
 
 // Els segons que falten perquè vingui el cap final
 export const queda = (s) => Math.max(0, dura(s) - s.tm);
-// El valor en un punt d'una corba feta de trams rectes: [[on, quant], …]
-function corba(C, x) {
-  let i = 1;
-  while (i < C.length - 1 && C[i][0] < x) i++;
-  const [[a, u], [b, v]] = [C[i - 1], C[i]];
-  return u + (v - u) * clamp((x - a) / (b - a), 0, 1);
-}
 // Els últims minuts abans del cap final, amb l'eixam ja despert
 const desperta = (s) => (s.un ? UN : VIATGE).desperta;
-export const despert = (s) => !s.far && !s.sala && !s.portal && queda(s) <= desperta(s);
+export const despert = (s) => !s.far && !s.solt && !s.portal && queda(s) <= desperta(s);
 // A quina etapa del mapa s'és (les `etapes` de NITS): una per cada sisena part del rellotge i, quan s'ha acabat, l'última. Com més dur, més de pressa passen
 export const etapa = (s) => (corre(s) >= 1 ? 6 : Math.min(5, Math.floor((corre(s) / G(s).aviat) * 6)));
 // Quanta gent hi ha ara mateix: cada mapa comença més fluix que no ha acabat l'anterior i, passat el rellotge, no para de créixer
-export const pressure = (s) => (s.sala ? corba(SALA.gent, corre(s)) : s.un ? UN.gent * corba(UN.corba.gent, corre(s)) + UN.segon.gent * s.mes : VIATGE.gent.mapa[s.mapa] + VIATGE.gent.rellotge[s.mapa] * corba(VIATGE.corba.gent, corre(s)) + VIATGE.gent.segon * s.mes);
+export const pressure = (s) => (s.sala ? corba(SALA.gent, corre(s)) : s.sorra ? gent(s) : s.un ? UN.gent * corba(UN.corba.gent, corre(s)) + UN.segon.gent * s.mes : VIATGE.gent.mapa[s.mapa] + VIATGE.gent.rellotge[s.mapa] * corba(VIATGE.corba.gent, corre(s)) + VIATGE.gent.segon * s.mes);
 // I per quant es multiplica la vida dels que surten: això sí que puja sempre, d'un mapa a l'altre
 export const hpAt = (p) => RITME.vida.reduce((a, k, i) => a + k * p ** i, 0);
-export const duresa = (s) => hpAt(s.sala ? corba(SALA.vida, corre(s)) : s.un ? UN.vida * UN.dur[s.nit] * corba(UN.corba.vida, corre(s)) + UN.segon.vida * s.mes : VIATGE.vida.mapa[s.mapa] + VIATGE.vida.rellotge[s.mapa] * corba(VIATGE.corba.vida, corre(s)) + VIATGE.vida.segon * s.mes) * NITS[s.nit].dur * vidaGrau(s.grau, etapa(s), s.un ? null : s.mapa, s.fons) * vidaIdols(s);
+export const duresa = (s) => (s.sorra ? hpAt(vida(s)) * creixArena(s) : hpAt(s.sala ? corba(SALA.vida, corre(s)) : s.un ? UN.vida * UN.dur[s.nit] * corba(UN.corba.vida, corre(s)) + UN.segon.vida * s.mes : VIATGE.vida.mapa[s.mapa] + VIATGE.vida.rellotge[s.mapa] * corba(VIATGE.corba.vida, corre(s)) + VIATGE.vida.segon * s.mes) * NITS[s.nit].dur * vidaGrau(s.grau, etapa(s), s.un ? null : s.mapa, s.fons) * vidaIdols(s));
 // La dels enemics forts. Al viatge, els de cada mapa surten a la seva hora; en un sol mapa han de valer igual a tots, i tant al principi com al final
 export function duresaFort(s, type) {
   const d = duresa(s);
   if (!s.un) return d;
-  const [a, b] = FOES[type].mini ? UN.fort.mini : UN.fort.elit;
+  const F = (s.sorra ? SORRA : UN).fort;
+  const [a, b] = FOES[type].mini ? F.mini : F.elit;
   const [de, fins] = UN.fort.entre;
   return (d * a * (b / a) ** clamp((corre(s) - de) / (fins - de), 0, 1)) / FOES[type].hp;
 }
@@ -1841,8 +1841,8 @@ function spawn(s, type, x, y, o = {}) {
   const hpk = o.hpk ?? duresa(s);
   const hp = d.hp * hpk;
   const e = enemic({
-    id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass, hp, maxHp: hp, hpk, xp: d.xp,
-    fast: (RITME.pas[2] + s.rnd() * 0.16 + Math.min(RITME.pas[1], RITME.pas[0] * p)) * g.pas, face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
+    id: s.ids++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: d.r, mass: d.mass * (s.sorra ? s.sorra.ferm : 1), hp, maxHp: hp, hpk, xp: d.xp,
+    fast: (RITME.pas[2] + s.rnd() * 0.16 + Math.min(RITME.pas[1], RITME.pas[0] * p)) * g.pas * (s.sorra ? s.sorra.pas : 1), face: x > s.hero.x ? -1 : 1, st: null, wait: 0, cd: (d.cd || 0) * (0.3 + 0.5 * s.rnd()),
     stun: 0, slow: 0, flash: 0, cover: 0, hit: false, ph: s.rnd() * TAU, tick: TICS.slice(), boss: !!d.cap, dead: false, cx: 0, cy: 0, born: s.t,
   });
   if (o.kick) {
@@ -1859,6 +1859,9 @@ function spawn(s, type, x, y, o = {}) {
 
 // Un punt just fora de la pantalla. Si l'heroi camina, la meitat surten per davant.
 function edge(s, m = 16) {
+  return s.sorra ? SO.vora(s, () => fora(s, m)) : fora(s, m);
+}
+function fora(s, m) {
   const h = s.hero;
   const [x, y] = [h.x + s.mira[0], h.y + s.mira[1]];
   const [w, t] = [s.view[0] + m, s.view[1] + m];
@@ -1898,7 +1901,7 @@ function director(s, dt) {
   const p = pressure(s);
   const c = s.clock;
   const N = NITS[s.nit];
-  const stage = N.etapes[etapa(s)];
+  const stage = s.sorra ? { mix: mescla(s), esbart: s.tm > 60 ? 1 + 0.08 * (s.tm / 60) : 0 } : N.etapes[etapa(s)];
   const g = G(s);
   const busy = (s.boss ? VIATGE.amb : 1) * (passant(s, 'lluna') ? 1.5 : 1);
   let cap = Math.min(R.max - 30, (RITME.alhora[0] + RITME.alhora[1] * p) * busy);
@@ -1968,6 +1971,7 @@ function rellotge(s, dt) {
   const tm0 = s.tm;
   s.tm += dt;
   if (s.far) return; // a l'últim mapa només compta el temps
+  if (s.sorra) return void (tm0 % SORRA.dura < 180 && s.tm % SORRA.dura >= 180 && tm0 > 60 && (s.ulti.donada = false)); // i, de tant en tant, una altra ulti
   const ara = queda(s);
   if (s.sala) {
     for (const n of SALA.avisos) if (abans > n && ara <= n) s.events.push({ t: 'queda', n });
@@ -2000,7 +2004,7 @@ function rellotge(s, dt) {
   }
 }
 // Si l'eixam ja s'ha retirat i el cap final encara no hi és
-const retirats = (s) => !s.sala && !s.boss && !s.portal && queda(s) <= VIATGE.cap.retira;
+const retirats = (s) => !s.solt && !s.boss && !s.portal && queda(s) <= VIATGE.cap.retira;
 // Amb el cap final al camp, quina part de l'eixam ha tornat: 0, encara és cosa d'ells dos; 1, tothom
 export const tornada = (s) => {
   const k = clamp((s.clock.cap - VIATGE.cap.sols) / VIATGE.cap.torna, 0, 1);
@@ -2189,7 +2193,7 @@ function clar(s, r, d, an) {
     const e = d + (k ? (r() - 0.5) * 36 : 0);
     const x = h.x + Math.cos(a) * e;
     const y = h.y + Math.sin(a) * e;
-    const l = espai(s.seed, x, y, s.broken, s.nit);
+    const l = s.sorra ? SORRA.r - 24 - hyp(x, y) : espai(s.seed, x, y, s.broken, s.nit);
     if (l <= q) continue;
     q = l;
     lloc = [x, y];
@@ -2389,7 +2393,7 @@ const alCompas = (s) => (passant(s, 'banda') ? (s.fets.ara.sona ? BANDA.corre : 
 
 function fets(s, dt) {
   const F = s.fets;
-  if (s.phase !== 'joc' || s.far || s.sala) return;
+  if (s.phase !== 'joc' || s.far || s.solt) return;
   const a = F.ara;
   if (a) {
     a.t -= dt;
@@ -2438,7 +2442,7 @@ export function passa(s, id) {
 
 function mercader(s, dt) {
   const M = s.mercat;
-  if (s.phase !== 'joc' || s.far || s.sala) return;
+  if (s.phase !== 'joc' || s.far || s.solt) return;
   const a = M.ara;
   if (!a) {
     if (s.boss || s.fets.ara) return;
@@ -2568,7 +2572,7 @@ export function ven(s, a) {
 
 // Arriben els enemics forts que toquen: 0, el de sempre; 1, el minicap (vegeu `dia` a eixam-dades.js)
 function arriben(s, qui) {
-  const L = NITS[s.nit].elits;
+  const L = NITS[s.sorra ? familia(s) : s.nit].elits;
   const m = qui.filter((k) => k === 1).length;
   forts(s, L[1], m);
   forts(s, L[0], qui.length - m, { darrere: m > 0 });
@@ -2586,7 +2590,7 @@ function flock(s, n) {
   n = Math.min(n, R.max + 30 - s.foes.length); // amb el camp ple no en venen més
   if (n <= 0) return;
   const h = s.hero;
-  const qui = NITS[s.nit].esbart;
+  const qui = NITS[s.sorra ? familia(s) : s.nit].esbart;
   if (FOES[qui].ai === 'pica') {
     // Els mosquits no passen de llarg: arriben junts i es queden
     const [x, y] = edge(s, 22);
@@ -2622,7 +2626,7 @@ function foes(s, dt) {
     }
     const d = FOES[e.type];
     e.flash = Math.max(0, e.flash - dt);
-    e.slow = Math.max(0, e.slow - dt);
+    e.slow = Math.max(0, e.slow - dt * (s.sorra ? s.sorra.ferm : 1));
     e.cd -= dt;
     e.x += e.kx * dt;
     e.y += e.ky * dt;
@@ -2638,7 +2642,7 @@ function foes(s, dt) {
     }
     if (((d.mini && e.st) || e.st === 'salta') && !quieta) e.stun = 0; // un minicap que ja ha començat no s'atura per res
     if (e.stun > 0) {
-      e.stun -= dt;
+      e.stun -= dt * (s.sorra ? s.sorra.ferm : 1);
       e.vx = e.vy = 0;
       if (e.bot) e.bot = 0;
       if ((e.st === 'avis' || e.st === 'canta') && !d.mini) e.st = null;
@@ -3532,8 +3536,9 @@ function entorn(s, force = false) {
   if (s.far) return void (s.coses.length = s.jars.length = s.cofres.length = 0);
   if (!force && s.on === `${i0},${j0}`) return;
   s.on = `${i0},${j0}`;
-  s.jars = [];
+  if (!s.sorra) s.jars = [];
   s.coses = [];
+  if (s.sorra) return void (s.cofres = s.tro.fix.map((c) => ({ ...c, obert: s.broken.has(c.id) }))); // la sorra és neta: només els cofres que cauen, i les gerres
   s.cofres = s.tro.fix.filter((c) => Math.abs(c.x - s.hero.x) < SOLAR * 3 && Math.abs(c.y - s.hero.y) < SOLAR * 4).map((c) => ({ ...c, obert: s.broken.has(c.id) }));
   for (let i = i0 - 2; i <= i0 + 2; i++) {
     for (let j = j0 - 4; j <= j0 + 4; j++) {
@@ -3675,7 +3680,7 @@ function nextLamps(s) {
   lampAt(s, 215 + s.rnd() * 50, a + Math.PI * (0.7 + 0.6 * s.rnd()), L[(i + 1 + Math.floor(s.rnd() * 2)) % 3]);
 }
 function lamps(s, dt) {
-  if (s.phase !== 'joc' || s.far || s.sala) return;
+  if (s.phase !== 'joc' || s.far || s.solt) return;
   const h = s.hero;
   for (const l of s.lamps) {
     if (l.lit) continue;
@@ -3837,6 +3842,7 @@ const atzar = (s, a, b) => rng(Math.floor(hash(s.seed, a, b) * 4294967296));
 const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, atzar });
 const FU = fosos({ near, hurt, closest, seen, heal, blast, zap, comet, shot, gem, pick, stats, forca, segD, esclofolla, abelles, olibes, canvia: PU.canvia, or: (s, n) => TR.or(s, n), escuda: (s, a, dt) => ACTS.escut(s, a, s.q.escut, 2, 1, dt) });
 const EQ = equips({ near, hurt, blast, forca });
+const SO = arena({ arriben, cofre: (s, id, x, y) => (s.tro.fix.push({ id, x, y }), s.cofres.push({ id, x, y, obert: false })) });
 const SL = masmorra({ clar, atzar, blast, spawn, vora: edge, mix: (s) => draft(s, NITS[s.nit].etapes[etapa(s)].mix) });
 const TQ = tranquils({ spawn, clar, atzar, duresaFort, queda, grapat, or: (s, n) => TR.or(s, n), cofre: (s, id, x, y) => cofrePremi(s, id, x, y) });
 // En deixa un a tocar (per a proves)
@@ -3965,6 +3971,7 @@ export function step(s, inp, dt = DT) {
     inp = QUIET;
   } else rellotge(s, dt);
   if (s.sala) SL.pas(s, dt);
+  if (s.sorra) SO.pas(s, dt);
   if (s.far) FR.pas(s, dt, G(s).cap * VIATGE.capgraus[s.mapa][s.grau] * vidaIdols(s));
   if (s.phase === 'alba' && s.un && (s.clock.fi -= dt) <= 0) {
     s.phase = 'fi';

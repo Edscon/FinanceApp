@@ -591,6 +591,13 @@ export function createEngine(ctx) {
         tone(t + d, { f: 110, f1: 82, dur: 0.24, vol: 0.24 });
       }
     },
+    // L'Arena: el cofre que tiren a la sorra des de la grada
+    caucofre: (t) => {
+      noise(t, { type: 'bandpass', f: 1500, f1: 420, q: 1.2, dur: 0.16, vol: 0.1, a: 0.08 });
+      tone(t + 0.14, { f: 118, f1: 46, dur: 0.24, vol: 0.5 });
+      noise(t + 0.14, { f: 760, f1: 160, dur: 0.2, vol: 0.34, send: 0.2 });
+      for (const [d, f] of [[0.2, 1480], [0.27, 1976], [0.33, 1661]]) bell(t + d, f, 0.05, 0.4);
+    },
     // Els minicaps. El Gegant ve amb tabal i gralla, fa sonar la gralla abans de ballar i xiula a cada volta; la Cucafera fa petar les dents, estira la manxa
     // del coll i mossega; el Drac xiula com un coet abans d'esclatar. I quan un es queda sense alè, esbufega
     gegant: (t) => {

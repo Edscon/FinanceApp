@@ -13,8 +13,8 @@ module.exports = async (page, shot) => {
   await page.waitForFunction(() => window.rebot && !document.getElementById('carrega'), null, { timeout: 20000 });
   await page.waitForTimeout(700);
   if (what === 'targeta') {
-    must((await page.locator('.flanc.modes.pendent').count()) === 1, 'el botó de modes no avisa que la Mina està per fer');
-    await page.click('.flanc.modes');
+    must((await page.locator('.rombe[data-va=modes].pendent').count()) === 1, 'el botó de modes no avisa que la Mina està per fer');
+    await page.click('.rombe[data-va=modes]');
     await page.waitForTimeout(400);
     const card = page.locator('.mapa[data-id=mina]');
     must(/Avui: /.test(await card.innerText()), 'la targeta no diu la norma');

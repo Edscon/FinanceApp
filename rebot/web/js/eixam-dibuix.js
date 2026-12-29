@@ -22,6 +22,7 @@ import { pintaCara } from './cares.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
 import * as SD from './eixam-sala-dibuix.js';
+import * as ARD from './eixam-arena-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
 import * as VLD from './eixam-vila-dibuix.js';
 import * as GDD from './eixam-geoda-dibuix.js';
@@ -236,6 +237,7 @@ function terra(E) {
     }
   }
   mon(E);
+  if (E.s.sorra) return ARD.terra(E);
   // Quatre coses escampades i apagades, perquè no es noti que el terra es repeteix
   const P = 176;
   for (let i = Math.floor((cam.x - E.w - 24) / P); i <= (cam.x + E.w + 24) / P; i++) {
@@ -295,6 +297,7 @@ function llum(E) {
   const h = s.hero;
   if (s.far) FD.llum(E, c, lamp);
   else if (s.sala) SD.llum(E, lamp);
+  else if (s.sorra) ARD.llum(E, lamp);
   else lamp(h.x, h.y - 6, 176, '#cfdde6', 0.3); // una claror ampla i fluixa: enlloc no és negra nit
   lamp(h.x, h.y - 6, 46 + 14 * s.load, llumDe(h.type), 0.2 + 0.16 * s.load);
   GDD.llum(E, lamp);
@@ -606,7 +609,7 @@ function bri(E, v) {
 }
 function esbarzers(E) {
   const a = E.s.arena;
-  if (!a || E.s.far) return; // la torre ja té la seva vora
+  if (!a || E.s.far || E.s.sorra) return; // la torre i l'Arena ja tenen la seva vora
   const { ctx } = E.v;
   const { cam } = E;
   const n = Math.round((TAU * a.r) / 15.4);
@@ -2202,6 +2205,7 @@ function escena(E) {
   GDD.ordena(E, L, dins);
   CPD.ordena(E, L);
   if (s.sala) SD.ordena(E, L, dins);
+  if (s.sorra) ARD.ordena(E, L, dins);
   UD.ordena(E, L);
   TXD.ordena(E, L);
   L.sort((a, b) => a[0] - b[0]);
@@ -2265,6 +2269,7 @@ function escena(E) {
   OR.sobre(E);
   IND.sobre(E, dins);
   if (s.sala) SD.sobre(E, dins);
+  if (s.sorra) ARD.sobre(E, dins);
   // La vida del que porta premi, i qui està atordit
   for (const e of s.foes) {
     if (e.dead || e.sota || e.calm || GDD.amagat(e) || CPD.amagat(e) || !dins(e)) continue;
@@ -2474,7 +2479,7 @@ function marcador(E) {
   }
   let y = cy + r + 14 * u;
   if (!s.far) {
-    VI.rellotge(E, 13 * u, y);
+    (s.sorra ? ARD : VI).rellotge(E, 13 * u, y);
     y += 22 * u;
   }
   const q = Math.round(15 * u);
@@ -2484,7 +2489,7 @@ function marcador(E) {
     // L'or (dalt del far i a la masmorra no hi ha res per comprar) i els fanals encesos
     y += 22 * u;
     OR.comptador(E, 20.5 * u, y);
-    if (!s.portal) {
+    if (!s.portal && !s.sorra) {
       y += 20 * u;
       for (let i = 0; i < FANALS; i++) flameta(E, (17.5 + i * 12) * u, y, i < s.lit);
     }
@@ -2498,6 +2503,7 @@ function marcador(E) {
   let y2 = y1;
   if (s.far) y2 = FD.marcador(E, y1);
   else if (s.sala) y2 = SD.marcador(E, y1);
+  else if (s.sorra) y2 = ARD.marcador(E, y1);
   else if (b && CPD.imposa(b)) { // mentre entra, ni nom ni barra
     const nom = tr(FOES[b.type].name);
     const ple = CPD.imposa(b);
