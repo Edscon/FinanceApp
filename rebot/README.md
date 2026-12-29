@@ -33,6 +33,7 @@ Còmic fosc a tinta i pintura: contorn negre i gruixut, colors treballats, ombra
 | `web/js/herois-panell.js` | La graella d'herois per raresa i la fitxa de cada un |
 | `web/js/monedes.js`, `monedes-panell.js` | Les quatre monedes: per a què és cada una, les torxes que es refan soles i els canvis (només regles); i la capçalera, el plafó de monedes i «Objectes aconseguits» |
 | `web/js/cofres.js`, `cofres-panell.js` | Els cofres i les gerres del campament, les missions del dia i el regal diari (només dades i regles); i la pantalla dels cofres i les gerres |
+| `web/js/botiga-panell.js` | La botiga: els seus apartats (cofres, gerres i monedes) i la barra per anar de l'un a l'altre |
 | `web/js/final.js` | El final d'una partida, de tots dos modes: la targeta amb el que s'ha guanyat i «Anàlisi del combat» |
 | `web/js/inici.js`, `panells.js` | La pantalla d'inici: l'escena amb l'heroi, i els apartats de rebots, cofres, missions, regal, rànquing, fites i còdex |
 | `web/js/mapes.js`, `mapes-panell.js` | La tria de mapa de l'Eixam: quins mapes hi ha, quines dificultats s'hi han obert, el cofre amb els premis i les millors marques (només regles); i les seves pantalles |

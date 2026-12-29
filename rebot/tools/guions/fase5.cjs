@@ -23,7 +23,7 @@ module.exports = async (page, shot) => {
     must((await R(() => window.rebot.g.mode)) === 'run', 'la partida no ha començat');
     must((await R(() => window.rebot.g.s.enemies.length)) > 0, 'la primera sala no té enemics');
   } else if (what === 'herois') {
-    await page.click('.pestanya[data-va=herois]');
+    await page.click('.canvia');
     await page.waitForTimeout(400);
     must((await R(() => document.querySelectorAll('.carta.heroi.tancat').length)) === (await R(() => window.rebot.META.HERO_IDS.length - 2)), 'només haurien d’estar oberts el Fanaler i l’Arlequí');
     await page.click('.carta.heroi[data-id=arlequi]');

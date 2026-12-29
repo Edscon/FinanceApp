@@ -2,6 +2,7 @@
 //   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:5&granats=90&cofres=2,1,1&calabos=torre" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=regal&dia=20000" 360 640 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=botiga&dia=20000&cofres=1&granats=90" 360 760 2
 const { rebots, confirma } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
@@ -20,7 +21,7 @@ module.exports = async (page, shot) => {
     // Tot cap a la pantalla, cada cosa al seu lloc, i els punts d'avís on toca
     const out = await page.$$eval('.camp button', (els) => els.filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.width < 30 || r.height + (b.closest('.pila') ? 8 : 0) < 28; }).map((b) => b.textContent));
     must(!out.length, `botons fora de lloc o massa petits: ${out}`);
-    must((await dot('.rombe[data-va=cofres]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.pestanya[data-va=herois]')) && !(await dot('.rombe[data-va=missions]')), 'els punts d’avís no lliguen');
+    must((await dot('.rombe[data-va=cofres]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.canvia')) && !(await dot('.pestanya[data-va=missions]')), 'els punts d’avís no lliguen');
     await shot('216-inici.jpg');
     // Tocar l'heroi obre la seva fitxa o la llista; tocar el cofre de l'escena, els cofres
     await page.mouse.click(w / 2, h * 0.53);
@@ -52,7 +53,7 @@ module.exports = async (page, shot) => {
       window.rebot.camp();
     });
     await page.waitForTimeout(700);
-    must((await dot('.rombe[data-va=missions]')) && (await page.locator('.tira.feta').count()), 'no avisa de les missions fetes');
+    must((await dot('.pestanya[data-va=missions]')) && (await page.locator('.tira.feta').count()), 'no avisa de les missions fetes');
     await page.click('.tira');
     await page.waitForTimeout(500);
     await shot('219-missions.jpg');
@@ -86,5 +87,33 @@ module.exports = async (page, shot) => {
     await shot('220-regal.jpg');
     await home();
     must(!(await dot('.rombe[data-va=regal]')), 'continua avisant del regal ja recollit');
+  } else if (what === 'botiga') {
+    // Cinc pestanyes a baix; la de la botiga, amb els seus apartats. Dels plafons que no en són cap, se'n torna amb la fletxa
+    const P = await page.locator('.pestanya').evaluateAll((L) => L.map((e) => e.dataset.va));
+    must(P.join() === 'equip,millores,jugar,botiga,missions', `les pestanyes: ${P}`);
+    must(await dot('.pestanya[data-va=botiga]'), 'la botiga no avisa que hi ha un cofre per obrir');
+    await page.click('.pestanya[data-va=botiga]');
+    await page.waitForSelector('.rotlle.baguls', { timeout: 4000 });
+    await page.waitForTimeout(400);
+    const A = await page.locator('.apartats button').evaluateAll((L) => L.map((e) => e.dataset.sub));
+    must(A.join() === 'cofres,gerres,monedes', `els apartats: ${A}`);
+    must(!(await page.locator('.cap .torna').count()), 'la botiga és una pestanya: no li cal fletxa de tornar');
+    await page.click('.apartats [data-sub=monedes]');
+    await page.waitForTimeout(400);
+    must((await page.locator('.apartats .actiu').getAttribute('data-sub')) === 'monedes' && (await page.locator('.rotlle.baguls').count()) === 0, 'no canvia d’apartat');
+    // La botiga recorda on era, i el «+» de les monedes hi porta de dret
+    await home();
+    await page.locator('.camp .mes').first().click();
+    await page.waitForTimeout(400);
+    must((await page.locator('.apartats .actiu').getAttribute('data-sub')) === 'monedes', 'el «+» no porta a les monedes');
+    await home();
+    for (const q of ['.canvia', '.ala.modes', '.rombe[data-va=rang]', '.rombe[data-va=codex]', '.rombe[data-va=fites]', '.rombe[data-va=regal]']) {
+      await page.click(q);
+      await page.waitForTimeout(350);
+      must((await page.locator('.cap .torna').count()) === 1, `a ${q} no hi ha com tornar`);
+      await page.click('.cap .torna');
+      await page.waitForTimeout(350);
+      must((await page.locator('.boto.baixa').count()) === 1, `de ${q} no es torna a l’inici`);
+    }
   } else throw new Error('captura desconeguda: ' + what);
 };

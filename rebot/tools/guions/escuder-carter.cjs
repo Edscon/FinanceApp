@@ -140,7 +140,7 @@ module.exports = async (page, shot) => {
     console.log(JSON.stringify(camp));
     must(camp.amics.length === camp.total - 1 && camp.heroi === 'escuder', `inici incorrecte: ${JSON.stringify(camp)}`);
     await shot('248-inici-escuder.jpg');
-    await page.tap('.pestanya >> nth=0');
+    await page.tap('.canvia');
     await page.waitForTimeout(700);
     for (const [id, nom, habilitat] of [['escuder', 'Escuder', 'Salt'], ['carter', 'Carter', 'Carta']]) {
       await page.locator(`.carta.heroi[data-id=${id}]`).scrollIntoViewIfNeeded();

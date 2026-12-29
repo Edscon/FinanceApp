@@ -14,7 +14,7 @@ module.exports = async (page, shot) => {
   };
   // La fitxa d'un heroi, i d'allà, els seus reptes
   const obre = async (id) => {
-    if (!(await page.locator('.galeria').count())) await page.click('.pestanya[data-va=herois]');
+    if (!(await page.locator('.galeria').count())) await page.click('.canvia');
     await page.waitForTimeout(500);
     await page.locator(`.carta.heroi[data-id="${id}"]`).scrollIntoViewIfNeeded();
     await page.click(`.carta.heroi[data-id="${id}"]`);

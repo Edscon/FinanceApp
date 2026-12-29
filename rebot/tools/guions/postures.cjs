@@ -14,7 +14,7 @@ module.exports = async (page, shot) => {
   await page.waitForTimeout(700);
   if (what === 'retrats') {
     await page.waitForTimeout(1500); // els dibuixos que falten arriben després de la portada
-    await page.click('[data-va=herois]');
+    await page.click('.canvia');
     await page.waitForTimeout(1400);
     // Cada bust té un fons diferent: es mira una franja de dalt, on no hi arriba l'heroi
     const tons = await R(() =>

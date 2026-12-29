@@ -94,7 +94,7 @@ module.exports = async (page, shot) => {
     await shot('69-vibria-alenada.jpg');
   } else if (what === 'compra') {
     // Un heroi que no es té no es pot triar; quan s'ajunten els seus fragments, sí
-    await page.tap('.pestanya >> nth=0');
+    await page.tap('.canvia');
     await page.waitForTimeout(600);
     const mira = async (id) => {
       await page.locator(`.carta.heroi[data-id=${id}]`).scrollIntoViewIfNeeded();

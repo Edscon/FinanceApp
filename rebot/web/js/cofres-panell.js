@@ -37,9 +37,8 @@ function ambMarques(cls, text, { n = null, g = null } = {}) {
 
 // ---------- Les targetes ----------
 
-// La pestanya: a dalt el nom i un interrogant; al mig, les targetes; a baix, el canvi entre cofres i gerres
-export function cofres(c) {
-  const { save } = c.o;
+// Dos apartats de la botiga (vegeu botiga-panell.js): a dalt el nom i un interrogant i, a sota, les targetes
+const capDe = (titol, sub, gerres) => {
   const cap = el('div', 'cap de-cofres');
   const ajut = el('button', 'quadret info');
   ajut.type = 'button';
@@ -48,41 +47,27 @@ export function cofres(c) {
   ajut.append(el('b', null, '?'));
   ajut.addEventListener('click', () => {
     A.play('tap');
-    explica(c);
+    explica(gerres);
   });
-  cap.append(
-    el('h2', 'titol', c.gerres ? 'Gerres' : 'Cofres'),
-    el('p', 'sub', c.gerres ? 'Només hi ha fragments d’heroi.' : save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'A dins hi ha peces d’equip i granats.'),
-    ajut,
-  );
-  const list = el('div', `rotlle baguls${c.gerres ? ' de-gerres' : ''}`);
-  if (c.gerres) {
-    const fila = el('div', 'gerres');
-    for (const id of COFRES.GERRA_IDS) fila.append(gerra(c, id));
-    list.append(fila, elMeu(c));
-  } else {
-    for (const id of COFRES.BONS) list.append(bo(c, id));
-    const fila = el('div', 'basics');
-    for (const id of COFRES.BASICS) fila.append(basic(c, id));
-    list.append(fila);
-  }
-  const tira = el('div', 'apartats');
-  frame(tira, { fill: '#3a3537', inner: false, line: 1.2, seed: 23 });
-  for (const [g, nom] of [[false, 'Cofres'], [true, 'Gerres']]) {
-    const b = el('button', !!c.gerres === g ? 'actiu' : '', nom);
-    b.type = 'button';
-    b.dataset.sub = g ? 'gerres' : 'cofres';
-    const avis = g ? COFRES.GERRA_IDS.some((id) => save.cofres[id]) : COFRES.perObrir(save, c.o.day);
-    if (avis) b.classList.add('pendent');
-    b.addEventListener('click', () => {
-      if (c.leaving || !!c.gerres === g) return;
-      A.play('tab');
-      c.gerres = g;
-      hubRefresh();
-    });
-    tira.append(b);
-  }
-  c.mid.append(cap, list, tira);
+  cap.append(el('h2', 'titol', titol), el('p', 'sub', sub), ajut);
+  return cap;
+};
+export function cofres(c) {
+  const { save } = c.o;
+  const list = el('div', 'rotlle baguls');
+  for (const id of COFRES.BONS) list.append(bo(c, id));
+  const fila = el('div', 'basics');
+  for (const id of COFRES.BASICS) fila.append(basic(c, id));
+  list.append(fila);
+  c.mid.append(capDe('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'A dins hi ha peces d’equip i granats.', false), list);
+  return list;
+}
+export function gerres(c) {
+  const list = el('div', 'rotlle baguls de-gerres');
+  const fila = el('div', 'gerres');
+  for (const id of COFRES.GERRA_IDS) fila.append(gerra(c, id));
+  list.append(fila, elMeu(c));
+  c.mid.append(capDe('Gerres', 'Només hi ha fragments d’heroi.', true), list);
   return list;
 }
 
@@ -411,9 +396,9 @@ function triaLloc(c) {
   show(body, 'finestres').back = () => close();
 }
 
-function explica(c) {
-  const { body, list } = finestraDe(c.gerres ? 'fang' : 'or', c.gerres ? 'Com van les gerres' : 'Com van els cofres', null, 'de-ajuda');
-  const L = c.gerres
+function explica(gerres) {
+  const { body, list } = finestraDe(gerres ? 'fang' : 'or', gerres ? 'Com van les gerres' : 'Com van els cofres', null, 'de-ajuda');
+  const L = gerres
     ? ['Les gerres només porten fragments d’heroi. Amb prou fragments, un heroi s’obre o puja de nivell.', 'Sempre n’hi ha de l’heroi que portes.', 'Primer es gasten les que has guanyat, després les claus i, si no n’hi ha prou, els safirs.', 'Toca una gerra per veure tots els herois que en poden sortir.']
     : ['Els dos de dalt pugen de nivell a còpia d’obrir-ne, i cada nivell dona peces més rares.', 'El comptador diu, com a molt, quantes obertures falten per a una peça bona segura.', 'Els dos de baix es poden obrir de franc un cop al dia cada un.', 'Primer es gasten els que has guanyat, després les claus i, si no n’hi ha prou, els safirs.', 'Toca un cofre per veure tot el que en pot sortir.'];
   const u = el('ul', 'punts-ajuda');

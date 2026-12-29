@@ -54,7 +54,7 @@ module.exports = async (page, shot) => {
   if (what === 'graella') {
     await page.waitForTimeout(900);
     await be('l’inici');
-    await page.click('.pestanya[data-va=herois]');
+    await page.click('.canvia');
     await page.waitForTimeout(900);
     const a = await R((ple) => {
       const P = eval(ple);
@@ -86,7 +86,7 @@ module.exports = async (page, shot) => {
     must((await page.locator('.galeria').count()) === 1 && !(await page.locator('.vel.on').count()) && (await desat()).hero === abans, 'en tornar de la fitxa s’ha de veure la graella');
   } else if (what === 'fitxa') {
     await page.waitForTimeout(900);
-    await page.click('.pestanya[data-va=herois]');
+    await page.click('.canvia');
     await page.waitForTimeout(500);
     const mira = () =>
       R((ple) => {
@@ -204,15 +204,17 @@ module.exports = async (page, shot) => {
     await page.waitForSelector('.placa', { timeout: 5000 });
     await page.waitForTimeout(800);
     await be('l’inici');
-    // La placa diu quants fragments té, i el botó de pujar només hi és quan es pot
+    // La placa diu quants fragments té i avisa quan pot pujar; tocant-la, la fitxa, i d'allà es puja
     must((await page.locator('.placa .barra-frag b').textContent()) === '7/4', 'la barra de la placa');
-    await page.click('.boto.puja');
-    await page.waitForTimeout(500);
-    const b = await R(() => ({ granats: window.rebot.save.granats, frag: window.rebot.save.frag.fanaler, nivell: document.querySelector('.placa .rombe-nv b').textContent, guany: document.querySelector('.camp .guany').textContent, boto: document.querySelectorAll('.boto.puja').length }));
-    must(b.granats === a.granats && b.frag === 3 && b.nivell === '2' && /^Nivell 2/.test(b.guany) && !b.boto, `no ha pujat de nivell: ${JSON.stringify(b)}`);
-    // Tocar la placa obre la fitxa del que es porta
+    must((await page.locator('.placa.pot').count()) === 1 && !(await page.locator('.canvia.pendent').count()), 'l’avís ha de ser a la placa, i no a «Canvia d’heroi»');
     await page.click('.placa');
     await page.waitForSelector('.vel.on .fitxa-heroi', { timeout: 4000 });
+    await page.click('.fitxa-heroi .boto.pot');
+    await page.waitForTimeout(500);
+    await page.click('.fitxa-heroi .tanca');
+    await page.waitForTimeout(500);
+    const b = await R(() => ({ granats: window.rebot.save.granats, frag: window.rebot.save.frag.fanaler, nivell: document.querySelector('.placa .rombe-nv b').textContent, pot: document.querySelectorAll('.placa.pot').length }));
+    must(b.granats === a.granats && b.frag === 3 && b.nivell === '2' && !b.pot, `no ha pujat de nivell: ${JSON.stringify(b)}`);
   } else if (what === 'clavada') {
     // Fanaler de nivell 6: la clavada colpeja al voltant
     const a = await R(() => {

@@ -358,7 +358,7 @@ module.exports = async (page, shot) => {
     // Els rebots, amb els seus mapes. «Juga» no canvia mai de mode
     await page.waitForTimeout(500);
     const costats = () => page.locator('.ala').evaluateAll((L) => L.map((e) => e.className.replace(/ala|actiu|tancat|pendent|n\d/g, '').trim()).join());
-    must((await costats()) === 'modes,rang', `al costat de «Juga»: ${await costats()}`);
+    must((await costats()) === 'modes', `al costat de «Juga»: ${await costats()}`);
     await alsModes();
     const ids = await page.locator('.mapa').evaluateAll((L) => L.map((e) => e.dataset.id));
     must(ids.join() === 'baixada,torre,vetlla,pou,mina,vila', `els rebots: ${ids}`);
@@ -419,7 +419,7 @@ module.exports = async (page, shot) => {
     // La taula: dotze i tu, de dalt a baix, al lloc que et toca; el que falta per passar el següent, els teus millors viatges i els teus números
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
-    await page.click('.ala.rang');
+    await page.click('.rombe[data-va=rang]');
     await page.waitForSelector('.rotlle.de-rang', { timeout: 5000 });
     await page.waitForTimeout(500);
     const F = await page.locator('.posicio').evaluateAll((L) => L.map((e) => ({ id: e.dataset.id, jo: e.classList.contains('jo'), passat: e.classList.contains('passat'), n: +e.querySelector('.lloc').textContent, p: +e.querySelector('.punts').textContent.replace(/\D/g, ''), cara: !!e.querySelector('canvas') })));
@@ -467,7 +467,7 @@ module.exports = async (page, shot) => {
     // El receptari, des de l'inici: les fusions descobertes i les que falten, i se'n pot marcar una
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
-    await page.click('.pestanya[data-va=receptari]');
+    await page.click('.rombe[data-va=receptari]');
     await page.waitForTimeout(600);
     const tot = await page.locator('.recepta[data-id]:not(.per-obrir)').count();
     const amagades = await page.locator('.recepta.oculta:not(.per-obrir)').count();
@@ -527,7 +527,7 @@ module.exports = async (page, shot) => {
     // Les reaccions, al receptari: les vint-i-una, de quina parella surt cada una, i les que encara no s'han vist, sense dir-ne el nom
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
-    await page.click('.pestanya[data-va=receptari]');
+    await page.click('.rombe[data-va=receptari]');
     await page.waitForTimeout(500);
     await page.click('.sub[data-sub=reaccions]');
     await page.waitForTimeout(400);
@@ -573,7 +573,7 @@ module.exports = async (page, shot) => {
     // Es recorda on s'era, i de tornada a les fusions tot és al seu lloc
     await page.locator('.receptari > .boto').click();
     await page.waitForTimeout(300);
-    await page.click('.pestanya[data-va=receptari]');
+    await page.click('.rombe[data-va=receptari]');
     await page.waitForTimeout(400);
     must(await page.locator('.sub[data-sub=reaccions].actiu').count(), 'no recorda l’apartat');
     await page.click('.sub[data-sub=fusions]');
@@ -596,7 +596,7 @@ module.exports = async (page, shot) => {
     // Les troballes, al receptari: les trenta-tres, per raresa, primer les que ja s'han trobat; de les altres no se'n diu ni el nom ni què fan
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
-    await page.click('.pestanya[data-va=receptari]');
+    await page.click('.rombe[data-va=receptari]');
     await page.waitForTimeout(500);
     await page.click('.sub[data-sub=troballes]');
     await page.waitForTimeout(400);
@@ -625,7 +625,7 @@ module.exports = async (page, shot) => {
     // Les proeses, a «Missions»: les que falten primer, amb el que se'n porta fet, i què dona cada una
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
-    await page.click('[data-va="missions"]');
+    await page.click('.pestanya[data-va=missions]');
     await page.waitForTimeout(500);
     const P = await page.locator('.proesa').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('cobrada'), !!e.querySelector('.obre'), e.innerText]));
     must(P.length === 32 && P.filter((p) => p[2]).length === 10, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
@@ -645,7 +645,7 @@ module.exports = async (page, shot) => {
   if (what === 'herois') {
     // La fitxa de cada heroi diu què fa a l'Eixam: els cors amb què hi entra, el seu efecte i amb què surt
     await page.waitForTimeout(500);
-    await page.click('[data-va=herois]');
+    await page.click('.canvia');
     await page.waitForTimeout(700);
     const ids = await page.locator('.carta.heroi').evaluateAll((C) => C.map((c) => c.dataset.id));
     const L = [];

@@ -70,7 +70,8 @@ module.exports = async (page, shot) => {
     await page.click('.pestanya[data-va=millores]');
     await fits('millores');
     if (lang !== 'ca') await pic(162, 'millores');
-    await page.click('.pestanya[data-va=herois]');
+    await page.click('.pestanya[data-va=jugar]');
+    await page.click('.canvia');
     await page.waitForTimeout(200);
     await fits('herois');
     await page.click('.carta.heroi >> nth=0');
@@ -82,11 +83,19 @@ module.exports = async (page, shot) => {
     await R(() => window.rebot.UI.close(true));
     await page.click('.pestanya[data-va=jugar]');
     await fits('inici');
-    for (const va of ['cofres', 'missions', 'regal', 'rang', 'fites']) {
-      await page.click(va === 'rang' ? '.ala.rang' : `.rombe[data-va=${va}]`);
+    for (const va of ['cofres', 'regal', 'rang', 'fites']) {
+      await page.click(`.rombe[data-va=${va}]`);
       await fits(va);
       await page.click('.pestanya[data-va=jugar]');
     }
+    await page.click('.pestanya[data-va=botiga]');
+    for (const sub of ['gerres', 'monedes']) {
+      await page.click(`.apartats [data-sub=${sub}]`);
+      await fits(`botiga ${sub}`);
+    }
+    await page.click('.pestanya[data-va=missions]');
+    await fits('missions');
+    await page.click('.pestanya[data-va=jugar]');
     await page.click('.ala.modes');
     await fits('modes');
     await page.click('.pestanya[data-va=jugar]');
@@ -170,7 +179,7 @@ module.exports = async (page, shot) => {
     await page.click('.ajustos .idioma');
     await page.waitForTimeout(500);
     must((await page.textContent('.ajustos h2')) === 'Ajustes', 'no ha passat al castellà');
-    must(/Héroes/.test(await page.$$eval('.camp', (c) => c[c.length - 1].textContent)), 'el campament no ha passat al castellà');
+    must(/Tienda/.test(await page.$$eval('.camp', (c) => c[c.length - 1].textContent)), 'el campament no ha passat al castellà');
     await page.click('.ajustos .idioma');
     await page.waitForTimeout(500);
     must((await page.textContent('.ajustos h2')) === 'Settings', 'no ha passat a l’anglès');

@@ -419,7 +419,7 @@ button.caixa:active { transform: scale(0.95); }
 }
 .camp.panell .mig {
   justify-content: flex-start;
-  padding-top: calc(var(--u) * 4);
+  padding-top: calc(var(--u) * 8);
   background: rgba(9, 8, 11, 0.94);
   pointer-events: auto;
 }
@@ -438,34 +438,38 @@ button.caixa:active { transform: scale(0.95); }
   flex: none;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
-  padding: calc(var(--u) * 6) calc(var(--u) * 12) calc(var(--u) * 9);
+  gap: calc(var(--u) * 3);
+  padding: calc(var(--u) * 20) calc(var(--u) * 6) calc(var(--u) * 6);
   background: linear-gradient(to top, #0b0a0d 72%, rgba(11, 10, 13, 0));
   pointer-events: auto;
 }
 /* Amb una pestanya oberta, la barra de baix continua el fons del panell (sense deixar veure la sala) */
 .camp.panell .baix { background: linear-gradient(to top, #0b0a0d 72%, rgba(9, 8, 11, 0.94)); }
+/* Cada pestanya és una placa, i la icona en surt per dalt; la que es mira és més alta */
 .pestanya {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 1);
   position: relative;
-  width: calc(var(--u) * 67);
-  padding: calc(var(--u) * 4) 0 0;
-  font-size: calc(var(--u) * 11.5 * var(--t, 1));
-  font-weight: 500;
-  color: var(--apagat);
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--u) * 50);
+  padding: calc(var(--u) * 26) 0 0;
+  font-family: 'Rebot Tinta', 'Rebot Text', sans-serif;
+  font-size: calc(var(--u) * 14.5);
+  line-height: 1;
+  text-align: center;
+  color: #b9b1a5;
   cursor: pointer;
-  transition: color 0.15s ease;
 }
-.pestanya .icona { opacity: 0.72; transition: transform 0.15s ease, opacity 0.15s ease; }
-.pestanya.actiu { color: var(--esperit); }
-.pestanya.actiu .icona { opacity: 1; transform: translateY(calc(var(--u) * -2)) scale(1.08); }
-.pestanya:active .icona { transform: scale(0.92); }
+.pestanya > *:not(.marc) { position: relative; }
+.pestanya .icona { position: absolute; left: 50%; top: calc(var(--u) * -18); margin-left: calc(var(--u) * -23); filter: brightness(0.78) saturate(0.85); transition: transform 0.15s ease, filter 0.15s ease; }
+.pestanya.actiu { height: calc(var(--u) * 62); padding-top: calc(var(--u) * 36); font-size: calc(var(--u) * 17); color: #fbf3e4; }
+.pestanya.actiu .icona { filter: none; transform: translateY(calc(var(--u) * 2)) scale(1.24); }
+.pestanya:active .icona { transform: scale(0.94); }
 
 .camp .cap { flex: none; margin-bottom: calc(var(--u) * 8); }
 .camp .cap .titol { font-size: calc(var(--u) * 32); }
+.camp .cap.amb-torna { position: relative; padding: 0 calc(var(--u) * 44); }
+.camp .cap .torna { position: absolute; left: 0; top: calc(var(--u) * 1); width: calc(var(--u) * 36); height: calc(var(--u) * 36); }
+.camp .cap .torna .icona { transform: scaleX(-1); }
 .camp .cap .sub { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 12.5 * var(--t, 1)); }
 /* La llista s'esvaeix a baix: en pantalles curtes es veu que continua */
 .camp .rotlle {
@@ -594,7 +598,15 @@ button.caixa:active { transform: scale(0.95); }
 @media (min-aspect-ratio: 360/690) {
   .atzar { padding-bottom: calc(var(--u) * 8); }
   .tauler { gap: calc(var(--u) * 4) 0; padding: calc(var(--u) * 5) calc(var(--u) * 4) calc(var(--u) * 7); }
-  .atzar .explica { min-height: calc(var(--u) * 66); padding: calc(var(--u) * 5) 0; }
+  .atzar .explica { min-height: calc(var(--u) * 54); padding: calc(var(--u) * 3) 0; }
+  .losang .nv { margin-top: 0; }
+  .boto.millora-una { padding: calc(var(--u) * 6) calc(var(--u) * 18) calc(var(--u) * 7); }
+}
+@media (min-aspect-ratio: 360/620) {
+  .salta { padding-top: 0; padding-bottom: calc(var(--u) * 4); }
+  .tauler { gap: 0; padding-top: 0; padding-bottom: calc(var(--u) * 2); }
+  .losang .dib { width: calc(var(--u) * 78); height: calc(var(--u) * 78); }
+  .losang .dib > .icona { inset: calc(var(--u) * 14) auto auto calc(var(--u) * 16); width: calc(var(--u) * 46); height: calc(var(--u) * 46); }
 }
 .punts { display: inline-flex; gap: calc(var(--u) * 5); margin-left: calc(var(--u) * 10); }
 .punts i {
@@ -1028,19 +1040,23 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
   box-shadow: 0 0 0 calc(var(--u) * 1.5) #121116, 0 0 calc(var(--u) * 6) rgba(255, 90, 74, 0.7);
 }
 .pendent > .avis:is(i) { display: block; }
-.pestanya .avis:is(i) { top: calc(var(--u) * 3); right: calc(var(--u) * 14); }
-.pestanya[data-va='jugar'] .icona { transform: scale(1.14); }
+.pestanya .avis:is(i) { position: absolute; top: calc(var(--u) * -14); right: calc(var(--u) * 10); }
 
 .camp .mig > *:not(.rotlle) { flex: none; }
 .camp .mig > .aire { flex: 1; min-height: 0; }
 .boto.petit, .boto.entra, .boto.obre { min-width: 0; align-self: center; }
+/* A dalt: els botons als costats i, entremig, la missió que toca */
+.casa { position: relative; padding-top: calc(var(--u) * 4); }
 .tira {
-  position: relative;
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--u) * 7);
+  left: calc(var(--u) * 58);
+  right: calc(var(--u) * 58);
   display: flex;
   align-items: center;
-  gap: calc(var(--u) * 9);
-  width: 100%;
-  padding: calc(var(--u) * 8) calc(var(--u) * 12);
+  gap: calc(var(--u) * 7);
+  padding: calc(var(--u) * 7) calc(var(--u) * 10);
   text-align: left;
   color: var(--text);
   cursor: pointer;
@@ -1064,7 +1080,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .de-claus b { color: #ecc367; }
 
 /* Botons dels costats: un rombe amb la icona i el nom a sota */
-.laterals { display: flex; justify-content: space-between; margin: calc(var(--u) * 12) calc(var(--u) * -4) 0; }
+.laterals { display: flex; justify-content: space-between; margin: 0 calc(var(--u) * -9); }
 .lateral { display: flex; flex-direction: column; gap: calc(var(--u) * 9); pointer-events: auto; }
 .rombe {
   position: relative;
@@ -1100,11 +1116,14 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 
 /* La placa de l'heroi, sota els seus peus */
 .placa { align-self: center; pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: calc(var(--u) * 13); width: calc(var(--u) * 216); }
+.placa { position: relative; }
+.placa > .avis:is(i) { position: absolute; left: calc(var(--u) * 32); top: calc(var(--u) * -3); }
+.placa.pot > .avis:is(i) { display: block; }
+.placa.pot { animation: crida 1.8s ease-in-out infinite; }
 .placa .tx { flex: 1; min-width: 0; }
 .placa .nom { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 25); line-height: 1; text-shadow: 0 calc(var(--u) * 1.5) 0 #0b0a0d; }
-.camp .guany { align-self: center; margin: 0 0 calc(var(--u) * 4); font-size: calc(var(--u) * 13.5 * var(--t, 1)); font-weight: 500; text-shadow: 0 1px 3px #000, 0 0 calc(var(--u) * 8) #000; }
-.camp .guany b { color: #ff8a7a; font-weight: 600; }
-.accions { display: flex; justify-content: center; gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 6); pointer-events: auto; }
+.accions { position: relative; align-self: stretch; display: flex; justify-content: center; margin-top: calc(var(--u) * 7); pointer-events: auto; }
+.canvia > .avis:is(i) { position: absolute; top: calc(var(--u) * -3); right: calc(var(--u) * -2); }
 .boto.petit { margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 14) calc(var(--u) * 9); font-size: calc(var(--u) * 17); }
 .boto.petit { display: flex; align-items: center; gap: calc(var(--u) * 5); }
 .boto.petit b { font-weight: 400; }
@@ -1112,43 +1131,40 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .boto.puja.pot { animation: crida 1.8s ease-in-out infinite; }
 @keyframes crida { 50% { filter: brightness(1.18) drop-shadow(0 0 calc(var(--u) * 7) rgba(255, 122, 217, 0.75)); } }
 
-/* L'heroi: la placa i, a sota, els botons. En pantalles curtes van de costat, i «Canvia d'heroi» es deixa per a la pestanya */
+/* L'heroi: la placa i, a sota, el botó per canviar-lo. L'altre mode, a la dreta */
 .qui { display: flex; flex-direction: column; align-items: center; }
 @media (min-aspect-ratio: 360 / 700) {
-  .qui { flex-direction: row; justify-content: space-between; }
-  .qui .placa { width: calc(var(--u) * 176); }
-  .qui .accions { margin-top: 0; }
-  .qui .canvia { display: none; }
+  .placa .nom { display: none; }
+  .accions { margin-top: calc(var(--u) * 4); }
 }
 
 /* Jugar */
 .camp .pista { margin: calc(var(--u) * 7) 0 0; }
-.juga { display: flex; align-items: center; justify-content: space-between; margin: calc(var(--u) * 7) 0 calc(var(--u) * 6); pointer-events: auto; }
+.juga { display: flex; align-items: center; justify-content: center; margin: calc(var(--u) * 7) 0 calc(var(--u) * 6); pointer-events: auto; }
 /* En pantalles curtes no hi ha lloc per a la frase */
 @media (min-aspect-ratio: 360 / 700) { .camp .pista { display: none; } }
-.boto.baixa { flex: none; width: calc(var(--u) * 172); margin: 0; padding: calc(var(--u) * 9) calc(var(--u) * 8) calc(var(--u) * 11); font-size: calc(var(--u) * 33); line-height: 1; }
+.boto.baixa { flex: none; width: calc(var(--u) * 212); margin: 0; padding: calc(var(--u) * 9) calc(var(--u) * 8) calc(var(--u) * 11); font-size: calc(var(--u) * 33); line-height: 1; }
 .boto.baixa { text-shadow: 0 calc(var(--u) * 1.5) 0 #0b0a0d; }
 .boto.baixa small .icona { margin: 0 calc(var(--u) * 1) 0 calc(var(--u) * 7); }
 .boto.baixa small { position: relative; display: flex; align-items: center; justify-content: center; margin-top: calc(var(--u) * 2); font-family: 'Rebot Text', sans-serif; font-size: calc(var(--u) * 11.5 * var(--t, 1)); font-weight: 500; opacity: 0.75; }
 .ala {
-  position: relative;
-  flex: none;
+  position: absolute;
+  right: calc(var(--u) * -6);
+  top: 50%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: calc(var(--u) * 2);
-  width: calc(var(--u) * 72);
-  min-height: calc(var(--u) * 58);
-  padding: calc(var(--u) * 6) 0;
-  font-size: calc(var(--u) * 12 * var(--t, 1));
+  gap: calc(var(--u) * 3);
+  height: calc(var(--u) * 38);
+  margin-top: calc(var(--u) * -19);
+  padding: 0 calc(var(--u) * 11) 0 calc(var(--u) * 5);
+  font-size: calc(var(--u) * 13 * var(--t, 1));
   font-weight: 500;
   color: var(--text);
   cursor: pointer;
   transition: transform 0.12s ease;
 }
 .ala > *:not(.marc) { position: relative; }
-.ala > .avis:is(i) { position: absolute; top: calc(var(--u) * 5); right: calc(var(--u) * 14); }
+.ala > .avis:is(i) { position: absolute; top: calc(var(--u) * -2); right: calc(var(--u) * -1); }
 .ala:active { transform: scale(0.95); }
 .ala.tancat { color: var(--apagat); }
 
@@ -2039,8 +2055,9 @@ button.quadret:active { transform: scale(0.93); }
 .el-meu .desc { margin: calc(var(--u) * 2) 0 calc(var(--u) * 6); font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.25; color: #a9a195; }
 .el-meu .boto { flex: none; margin: 0; min-width: 0; }
 
-/* A baix, el canvi entre cofres i gerres */
+/* La botiga: a baix, els apartats, i la punta que diu de quina pestanya són */
 .apartats { position: relative; flex: none; display: flex; justify-content: center; margin: calc(var(--u) * 7) 0 calc(var(--u) * 4); }
+.apartats::after { content: ''; position: absolute; left: 70%; bottom: calc(var(--u) * -7); margin-left: calc(var(--u) * -8); border: calc(var(--u) * 8) solid transparent; border-bottom: 0; border-top-color: #3a3537; }
 .apartats button { position: relative; flex: 1; text-align: center; padding: calc(var(--u) * 11) 0 calc(var(--u) * 12); border: 0; background: none; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 17.5); line-height: 1; color: #9d958a; cursor: pointer; }
 .apartats button.actiu { color: #fbf3e4; }
 .apartats button.actiu::before { content: ''; position: absolute; left: 32%; right: 32%; bottom: calc(var(--u) * 5); height: calc(var(--u) * 2); background: #cfe9f2; }

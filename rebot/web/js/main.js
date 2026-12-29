@@ -2098,7 +2098,8 @@ cv.addEventListener('pointerdown', (e) => {
     const hit = hitHome(v, ((e.clientX - rect.left) * cv.width) / rect.width, ((e.clientY - rect.top) * cv.height) / rect.height, g.home.chest);
     if (!hit) return;
     A.play('tab');
-    UI.hubOpen(hit === 'heroi' ? 'herois' : 'cofres');
+    if (hit === 'heroi') UI.hubOpen('herois');
+    else UI.hubOpen('botiga', 'cofres');
     return;
   }
   e.preventDefault();

@@ -113,7 +113,7 @@ export function equip(c) {
   const triades = F ? [F.i, ...F.L] : [];
   if (!save.equip.peces.length) {
     const buit = el('div', 'buit');
-    buit.append(el('p', null, 'Encara no tens cap peça. Surten dels cofres del campament.'), button('Cofres', () => c.obre('cofres'), 'petit'));
+    buit.append(el('p', null, 'Encara no tens cap peça. Surten dels cofres del campament.'), button('Cofres', () => c.obre('botiga', 'cofres'), 'petit'));
     bossa.append(buit);
   } else if (!totes.length) bossa.append(el('p', 'buit', 'Encara no en tens cap. Les peces surten dels cofres del campament.'));
   for (const p of totes) {

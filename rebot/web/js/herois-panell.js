@@ -264,7 +264,7 @@ export function fitxa(c, id, fresc = null) {
     p.append(iconEl(fragIcon(id), 22), el('span', null, falta === 1 ? 'Falta 1 fragment per tenir-lo' : T('Falten {n} fragments per tenir-lo', { n: falta })));
     peu.append(p, button('Gerres', () => {
       close();
-      hubOpen('cofres', 'gerres');
+      hubOpen('botiga', 'gerres');
     }, 'puja pot'));
   }
   body.append(dalt, baix, masteryRow(c, id, () => fitxa(c, id)), peu);
