@@ -676,14 +676,6 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .carta.fitxa.incognit .nom { color: #6f6a62; }
 .carta.fitxa.incognit .desc { color: #6f6a62; }
 .carta.fitxa.incognit .ic .icona { opacity: 0.45; }
-.carta.fita { min-height: calc(var(--u) * 58); padding-left: calc(var(--u) * 14); }
-.carta.fita .avanc { display: flex; align-items: center; gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 5); font-size: calc(var(--u) * 11 * var(--t, 1)); font-variant-numeric: tabular-nums; color: var(--apagat); }
-.carta.fita .barra { flex: 1; height: calc(var(--u) * 4); border-radius: calc(var(--u) * 2); background: #35333b; overflow: hidden; }
-.carta.fita .barra i { display: block; height: 100%; border-radius: inherit; background: #7d786f; }
-.carta.fita.cobra .barra i { background: var(--esperit); }
-.carta.fita.cobra .estat.tria { color: var(--esperit); }
-.carta.fita.cobrada { opacity: 0.62; }
-.carta.fita.cobrada .costat .estat { color: #58c9da; }
 
 .calma .camp *, .calma .camp, .calma .camp .carta, .calma .camp .pista, .calma .caixa, .calma .pestanya .icona { transition: none; animation: none; }
 
@@ -1199,8 +1191,6 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .boto.entra { margin: 0 0 0 auto; padding: calc(var(--u) * 8) calc(var(--u) * 22) calc(var(--u) * 10); font-size: calc(var(--u) * 21); }
 
 /* Missions, regal i rècords */
-.carta.missio .nom { font-family: 'Rebot Text', sans-serif; font-size: calc(var(--u) * 15 * var(--t, 1)) !important; font-weight: 500; }
-.carta.missio.totes { margin-top: calc(var(--u) * 6); }
 .regals.rotlle { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 9); align-content: start; }
 .camp .carta.regal { flex-direction: column; justify-content: center; gap: calc(var(--u) * 7); min-height: calc(var(--u) * 108); margin: 0; padding: calc(var(--u) * 10) calc(var(--u) * 4); text-align: center; }
 .carta.regal:not(.ara) { cursor: default; }
@@ -2344,3 +2334,106 @@ button.quadret:active { transform: scale(0.93); }
 .que-fa p, .que-fa .desc { margin: 0; font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.3; color: #cfc6b8; }
 .que-fa .surt { color: #ffcf8a; }
 .boto.comenca { flex: none; min-width: calc(var(--u) * 170); margin: calc(var(--u) * 9) auto 0; padding: calc(var(--u) * 8) calc(var(--u) * 20) calc(var(--u) * 10); font-size: calc(var(--u) * 23); }
+
+/* ---------- Missions i passi ---------- */
+
+/* La barra dels segells: cinc cofres pel camí, i el total al principi, que tapa la punta de la pista */
+.camp.panell .de-missions:not(.apartats) { flex: none; padding: calc(var(--u) * 6) calc(var(--u) * 14) 0; }
+.barra-segells { position: relative; height: calc(var(--u) * 62); margin: 0 calc(var(--u) * 20) 0 calc(var(--u) * 40); }
+.barra-segells .pista { position: absolute; left: calc(var(--u) * -14); right: 0; top: calc(var(--u) * 22); height: calc(var(--u) * 11); background: #262227; box-shadow: 0 0 0 calc(var(--u) * 1.2) #0b0a0d, 0 0 0 calc(var(--u) * 2.2) #5b555c; }
+.barra-segells .pista i { display: block; height: 100%; background: linear-gradient(to bottom, #b8323a, #7c1c25); transition: width 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.barra-segells .total { position: absolute; left: calc(var(--u) * -42); top: calc(var(--u) * 5); width: calc(var(--u) * 44); display: flex; flex-direction: column; align-items: center; }
+.barra-segells .total b { margin-top: calc(var(--u) * -4); }
+.barra-segells b { position: relative; min-width: calc(var(--u) * 30); padding: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3); background: #0b0a0d; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 14.5); line-height: 1; text-align: center; color: #d9d0c1; font-variant-numeric: tabular-nums; }
+.barra-segells .total b { color: #ff8d80; }
+.cofre-fita { position: absolute; bottom: 0; display: flex; flex-direction: column; align-items: center; width: calc(var(--u) * 46); margin-left: calc(var(--u) * -23); padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.cofre-fita .icona { margin-bottom: calc(var(--u) * -4); }
+.cofre-fita:not(.pot):not(.obert) .icona { filter: brightness(0.62) saturate(0.7); }
+.cofre-fita.obert .icona { opacity: 0.8; }
+.cofre-fita.pot .icona { filter: drop-shadow(0 0 calc(var(--u) * 4) rgba(255, 190, 90, 0.9)); animation: crida-cofre 1.5s ease-in-out infinite; }
+.cofre-fita.pot b { color: #ffd98a; }
+@keyframes crida-cofre { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-6deg) translateY(calc(var(--u) * -2)); } 82% { transform: rotate(5deg); } }
+.calma .cofre-fita.pot .icona { animation: none; }
+
+.fila-temps { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 10); padding: calc(var(--u) * 6) calc(var(--u) * 2) calc(var(--u) * 7); border-bottom: calc(var(--u) * 1) solid #3b373d; }
+.fila-temps .tx { min-width: 0; }
+.fila-temps p { margin: 0; font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.25; color: #9d958a; }
+.fila-temps .tx b { display: block; margin-top: calc(var(--u) * 1); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 18.5); line-height: 1.1; color: #f1e9db; }
+.boto.recull-tot { position: relative; flex: none; margin: 0; }
+.boto.recull-tot:disabled { opacity: 0.45; }
+.boto.recull-tot.pendent::after { content: ''; position: absolute; top: calc(var(--u) * 2); right: calc(var(--u) * 2); width: calc(var(--u) * 9); height: calc(var(--u) * 9); border-radius: 50%; background: #ff5a48; box-shadow: 0 0 0 calc(var(--u) * 1.5) #17161b; }
+
+/* Una missió: el nom i el que s'ha de fer a l'esquerra; a la dreta, el que dona i el botó */
+.de-tasques { display: flex; flex-direction: column; gap: calc(var(--u) * 8); padding-top: calc(var(--u) * 9) !important; }
+.tasca { position: relative; flex: none; display: flex; align-items: stretch; gap: calc(var(--u) * 8); min-height: calc(var(--u) * 86); padding: calc(var(--u) * 11) calc(var(--u) * 11) calc(var(--u) * 11) calc(var(--u) * 16); }
+.tasca > *:not(.marc) { position: relative; }
+.tasca .tx { flex: 1; min-width: 0; text-align: left; }
+.tasca .nom { position: relative; padding-left: calc(var(--u) * 14); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 17); line-height: 1.12; color: #f1e9db; }
+.tasca .nom::before { content: ''; position: absolute; left: 0; top: calc(var(--u) * 6); width: calc(var(--u) * 6.5); height: calc(var(--u) * 6.5); background: #7a7269; transform: rotate(45deg); }
+.tasca.cobra .nom::before { background: #58c9da; }
+.tasca .ratlla { display: block; width: 72%; height: calc(var(--u) * 1); margin: calc(var(--u) * 6) 0 calc(var(--u) * 7); background: linear-gradient(to right, #57525c 70%, transparent); }
+.tasca .desc { font-size: calc(var(--u) * 14 * var(--t, 1)); line-height: 1.28; color: #cdc4b5; }
+.tasca .obre { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: #ffd98a; }
+.tasca .costat { flex: none; width: calc(var(--u) * 88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 5); }
+.tasca .casella-premi > b { right: calc(var(--u) * 5); bottom: calc(var(--u) * 3); font-size: calc(var(--u) * 16); }
+.tasca .boto.recull { margin: 0; min-width: calc(var(--u) * 84); padding-left: calc(var(--u) * 6); padding-right: calc(var(--u) * 6); }
+.tasca .quant { min-width: calc(var(--u) * 78); padding: calc(var(--u) * 5) calc(var(--u) * 4) calc(var(--u) * 6); background: #0d0c0f; box-shadow: inset 0 0 0 calc(var(--u) * 1) #46414a; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 15); line-height: 1; text-align: center; color: #d9d0c1; font-variant-numeric: tabular-nums; }
+.tasca.cobrada .tx, .tasca.cobrada .casella-premi { opacity: 0.5; }
+.de-tasques .seccio { flex: none; }
+.segells-p { display: flex; align-items: center; gap: calc(var(--u) * 3); }
+
+/* La tira de baix, amb el botó del passi a la dreta */
+.apartats.de-missions { align-items: center; padding: 0 calc(var(--u) * 5) 0 0; }
+.apartats.de-missions::after { left: 90%; }
+.apartats.de-missions button { font-size: calc(var(--u) * 16); }
+.apartats.de-missions .al-passi { flex: 0 0 auto; display: flex; align-items: center; gap: calc(var(--u) * 3); min-width: 0; margin: 0; padding: calc(var(--u) * 6) calc(var(--u) * 13) calc(var(--u) * 7) calc(var(--u) * 5); color: #f1e9db; }
+.apartats.de-missions .al-passi > *:not(.marc) { position: relative; }
+.apartats.de-missions .al-passi .icona { margin: calc(var(--u) * -9) 0; }
+.apartats.de-missions .al-passi::before, .apartats.de-missions .al-passi::after { display: none; }
+
+/* El passi: un estendard que penja d'una barra, a l'alçada de tot el mig */
+.camp.panell.de-tria .mig:has(.passi) { padding: 0; justify-content: flex-start; }
+.camp.panell .mig > .passi { flex: 1 1 0; }
+.passi { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--u) * 30); animation: entra 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.passi .pal { position: absolute; z-index: 2; left: 50%; top: calc(var(--u) * -30); width: calc(var(--u) * 396); margin-left: calc(var(--u) * -198); clip-path: inset(calc(var(--u) * 26) 0 0 0); pointer-events: none; }
+.passi .drap { position: relative; flex: 1 1 0; display: flex; flex-direction: column; width: calc(var(--u) * 312); min-height: 0; padding: calc(var(--u) * 69) calc(var(--u) * 15) calc(var(--u) * 62); }
+.passi .drap > *:not(.marc) { position: relative; }
+.passi .creu { position: absolute; z-index: 4; right: calc(var(--u) * 14); top: calc(var(--u) * 92); }
+.cap-passi { flex: none; text-align: center; }
+.cap-passi h2 { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--u) * -55); margin: 0; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 25); line-height: 1; color: #fbeede; text-shadow: 0 calc(var(--u) * 2) 0 #1d0508, 0 0 calc(var(--u) * 5) #1d0508; }
+.cap-passi p { margin: 0 calc(var(--u) * 20); font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.28; color: #b9a79c; }
+.cap-passi p.fins { color: #d98a78; }
+.fila-passi { display: grid; grid-template-columns: 1fr repeat(3, 1fr); }
+.fila-passi.caps { flex: none; align-items: end; padding: calc(var(--u) * 6) 0 calc(var(--u) * 6); border-bottom: calc(var(--u) * 1.4) solid #7c2329; }
+.fila-passi.caps span { display: block; font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.1; color: #cdc4b5; }
+.fila-passi.caps .segells, .fila-passi.caps .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 3); text-align: center; }
+.fila-passi.caps .xifra { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); min-width: calc(var(--u) * 58); padding: calc(var(--u) * 2) calc(var(--u) * 5); background: #0b0a0d; }
+.fila-passi.caps .xifra b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 17); line-height: 1; color: #fbf3e4; }
+.fila-passi.caps .c1 span { color: #9fd0ff; }
+.fila-passi.caps .c2 span { color: #ffcf7a; }
+.fila-passi.caps .boto { margin: 0; min-width: calc(var(--u) * 64); padding: calc(var(--u) * 5) calc(var(--u) * 4) calc(var(--u) * 6); font-size: calc(var(--u) * 14); }
+.camp .rotlle.de-passi { flex: 1; min-height: 0; margin: 0; padding: 0; gap: 0; -webkit-mask-image: none; mask-image: none; background: rgba(8, 7, 10, 0.5); }
+.nivell-passi { position: relative; flex: none; min-height: calc(var(--u) * 76); border-bottom: calc(var(--u) * 1) solid #38323a; }
+.nivell-passi > * + * { border-left: calc(var(--u) * 1) solid #2c272e; }
+.nivell-passi > .c0 { border-left-color: #6b2228; }
+.nivell-passi.obert { background: rgba(120, 72, 64, 0.2); }
+.nivell-passi .demana { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1); }
+.nivell-passi .demana b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 19); line-height: 1; color: #f1e9db; }
+.nivell-passi:not(.obert) .demana b { color: #aaa196; }
+.nivell-passi .demana span { font-size: calc(var(--u) * 11.5 * var(--t, 1)); color: #9d958a; }
+.nivell-passi .demana .icona { opacity: 0.75; }
+.nivell-passi .fins { position: absolute; left: 0; bottom: 0; height: calc(var(--u) * 4); background: #b8323a; }
+.premi-passi { position: relative; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; font: inherit; }
+.premi-passi .casella-premi > b { right: calc(var(--u) * 5); bottom: calc(var(--u) * 3); font-size: calc(var(--u) * 16); }
+.nivell-passi:not(.obert) .casella-premi, .premi-passi.tancat .casella-premi { filter: brightness(0.62); }
+.premi-passi.pot { cursor: pointer; }
+.premi-passi.pot .casella-premi { filter: drop-shadow(0 0 calc(var(--u) * 4) rgba(255, 190, 90, 0.75)); animation: crida-premi 1.6s ease-in-out infinite; }
+@keyframes crida-premi { 50% { transform: translateY(calc(var(--u) * -2)); } }
+.calma .premi-passi.pot .casella-premi { animation: none; }
+.premi-passi.pres .casella-premi { filter: brightness(0.42); }
+.premi-passi.pres > .icona { position: absolute; }
+.fila-passi.sota { flex: none; align-items: center; padding: calc(var(--u) * 7) 0 0; border-top: calc(var(--u) * 1.4) solid #7c2329; }
+.fila-passi.sota .recull-tot { grid-column: 1 / 3; justify-self: start; }
+.fila-passi.sota .suma { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); margin: 0 calc(var(--u) * 3); padding: calc(var(--u) * 4) 0; background: #0b0a0d; box-shadow: inset 0 0 0 calc(var(--u) * 1) #46414a; }
+.fila-passi.sota .suma b { font-weight: 500; font-size: calc(var(--u) * 13); color: #cfe9f2; }
+.info-mapa.que-hi-ha .coses { display: flex; justify-content: center; gap: calc(var(--u) * 9); padding: calc(var(--u) * 14) 0; }

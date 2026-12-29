@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.090",
+ "versio": "0.091",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4598,21 +4598,24 @@
    "bloc": "Motius per tornar cada dia",
    "nom": "Missions i passi de missions",
    "versio": "0.091",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Coses per fer avui, aquesta setmana i aquest mes.",
    "fet": [
     "Missions del dia, de la setmana i del mes, i fites que no caduquen. Cada una en un apartat.",
     "Una barra de segells amb cinc cofres pel camí, i un botó per recollir-ho tot de cop.",
     "El passi de missions: els segells obren premis, amb una part de franc i dues de pagament. Torna a començar cada mes.",
-    "De moment, les dues parts de pagament no es poden comprar."
-   ],
-   "falta": [
-    "Proves completes i lliurament."
+    "Les missions fan passar per tots els modes: mapes, masmorra i Arena.",
+    "De moment, les dues parts de pagament no es poden comprar.",
+    "481 proves de regles i 40 recorreguts automàtics de les pantalles que han canviat, tots bé."
    ],
    "captures": [
     {
      "fitxer": "shots/618-missions.jpg",
      "peu": "Les missions del dia."
+    },
+    {
+     "fitxer": "shots/620-fites.jpg",
+     "peu": "Les fites, que no caduquen."
     },
     {
      "fitxer": "shots/619-passi.jpg",
@@ -4623,13 +4626,27 @@
   {
    "nom": "La parada del Corb i la guardiola",
    "versio": "0.092",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Un corb que ven el que troba als camps de batalla, amb lots que canvien.",
-   "inclou": [
+   "fet": [
     "Lots del dia, de la setmana i del mes. El primer de cada grup, de franc amb un anunci.",
     "Cada lot, amb el seu fons pintat i el seu personatge.",
-    "La guardiola: un cofre amb dents que s’empassa safirs mentre jugues. Per obrir-lo, s’ha de pagar.",
-    "El que diu cada lot ha de ser veritat: res de descomptes inventats."
+    "La guardiola: un cofre amb dents que s’empassa safirs mentre jugues. Per obrir-lo, s’haurà de pagar.",
+    "El que diu cada lot surt d’un compte: quants cops més val que si ho compressis solt a la botiga. Res de descomptes inventats.",
+    "De moment no es cobra res de debò."
+   ],
+   "falta": [
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/621-corb.jpg",
+     "peu": "La parada del Corb."
+    },
+    {
+     "fitxer": "shots/622-guardiola.jpg",
+     "peu": "La guardiola."
+    }
    ]
   },
   {

@@ -1,6 +1,6 @@
-// panells.js — els apartats de la pantalla d'inici: rebots, rànquing, missions i regal del dia.
+// panells.js — els apartats de la pantalla d'inici: rebots, rànquing i regal del dia.
 // Cada funció omple `c.mid` amb una capçalera i una llista, com la resta de pestanyes del campament (vegeu ui.js).
-import { el, button, frame, iconEl, caraEl, hash, hubRefresh, RAR_LINE } from './ui.js';
+import { el, button, frame, iconEl, caraEl, hubRefresh, RAR_LINE } from './ui.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
@@ -191,82 +191,6 @@ export function ranquing(c) {
 export function llibre(c) {
   const { save } = c.o;
   receptari({ save, mostra: c.o.mostra, onMarca: () => c.o.onChange('recepta', save.crida), onClose: () => hubRefresh() });
-}
-
-// ---------- Missions ----------
-
-export function missionsPanel(c) {
-  const { save } = c.o;
-  const list = el('div', 'rotlle missions');
-  const all = COFRES.missions(save);
-  const rank = (m) => (m.done && !m.paid ? 0 : m.paid ? 2 : 1);
-  for (const m of [...all].sort((a, b) => rank(a) - rank(b))) list.append(missionCard(m.id, T(m.text, { n: m.goal }), m, () => COFRES.claimMission(save, m.id), c));
-  const paid = all.filter((m) => m.paid).length;
-  const full = { n: paid, goal: all.length, prize: COFRES.FULL_DAY, done: paid === all.length && paid > 0, paid: save.mis.all };
-  const last = missionCard('totes', 'Totes les missions d’avui', full, () => COFRES.claimAll(save), c);
-  last.classList.add('totes');
-  list.append(last);
-  // Les proeses de l'Eixam: d'un sol cop, i es cobren soles
-  const noves = save.proeses.noves.splice(0);
-  if (noves.length) c.o.onChange('proeses', noves);
-  const sec = el('div', 'seccio');
-  sec.append(el('h3', null, 'Proeses de l’Eixam'), el('p', 'sub', 'Es fan un sol cop. Sis obren un artefacte nou i quatre, una ulti.'));
-  list.append(sec);
-  for (const p of META.feats(save)) list.append(featCard(p, noves.includes(p.id)));
-  c.mid.append(head('Missions', 'Cada dia n’hi ha quatre de noves.'), list);
-  return list;
-}
-
-function featCard(p, nova) {
-  const card = el('div', `carta fitxa fita missio proesa${p.feta ? ' cobrada' : ''}${nova ? ' nova' : ''}`);
-  card.dataset.id = p.id;
-  frame(card, { fill: '#201f26', inner: nova ? '#c9963a' : RAR_LINE[0], seed: hash(p.id) });
-  const ic = el('div', 'ic');
-  ic.append(iconEl(p.icon, 30));
-  const tx = el('div', 'tx');
-  tx.append(el('div', 'nom', T(p.desc, { n: num(p.goal), cops: p.cops })));
-  if (p.obre) tx.append(el('div', 'obre', T(p.feta ? 'Ha obert: {x}' : 'Obre: {x}', { x: tr(PROESA.queObre(p).name) })));
-  if (!p.feta) tx.append(progressRow(p));
-  const side = el('div', 'costat');
-  side.append(featPrize(p, 20));
-  if (p.feta) side.append(iconEl('check', 20));
-  card.append(ic, tx, side);
-  return card;
-}
-
-function missionCard(id, text, m, claim, c) {
-  const can = m.done && !m.paid;
-  const card = el(can ? 'button' : 'div', `carta fitxa fita missio${can ? ' cobra' : m.paid ? ' cobrada' : ''}`);
-  if (can) card.type = 'button';
-  card.dataset.id = id;
-  frame(card, { fill: can ? '#22262c' : '#201f26', inner: can ? '#2f8fa0' : RAR_LINE[0], seed: hash(id) });
-  const tx = el('div', 'tx');
-  tx.append(el('div', 'nom', text), progressRow(m));
-  const side = el('div', 'costat');
-  if (m.paid) side.append(iconEl('check', 22), el('span', 'estat', 'Cobrada'));
-  else {
-    side.append(prizeEl(m.prize));
-    if (can) side.append(el('span', 'estat tria', 'Cobra'));
-  }
-  card.append(tx, side);
-  if (can) card.addEventListener('click', () => {
-    const p = claim();
-    if (!p) return;
-    c.o.onChange('missio', id);
-    hubRefresh(id);
-    aconseguits(p);
-  });
-  return card;
-}
-
-export function progressRow(m) {
-  const row = el('div', 'avanc');
-  const bar = el('div', 'barra');
-  const fill = el('i');
-  fill.style.width = `${Math.round((m.n / m.goal) * 100)}%`;
-  bar.append(fill);
-  row.append(bar, el('span', null, `${m.n}/${m.goal}`));
-  return row;
 }
 
 // ---------- Regal del dia ----------

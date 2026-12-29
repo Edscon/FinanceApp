@@ -622,10 +622,12 @@ module.exports = async (page, shot) => {
   }
 
   if (what === 'proeses') {
-    // Les proeses, a «Missions»: les que falten primer, amb el que se'n porta fet, i què dona cada una
+    // Les proeses, a «Missions», amb les fites: les que falten primer, amb el que se'n porta fet, i què dona cada una
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
     await page.click('.pestanya[data-va=missions]');
+    await page.waitForTimeout(300);
+    await page.click('.apartats [data-sub=fites]');
     await page.waitForTimeout(500);
     const P = await page.locator('.proesa').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('cobrada'), !!e.querySelector('.obre'), e.innerText]));
     must(P.length === 32 && P.filter((p) => p[2]).length === 10, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);

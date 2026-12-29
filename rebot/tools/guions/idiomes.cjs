@@ -31,7 +31,7 @@ module.exports = async (page, shot) => {
       const out = [];
       const W = innerWidth + 0.5;
       for (const e of document.querySelectorAll('#ui *')) {
-        if (e.tagName === 'CANVAS' || !e.offsetParent) continue;
+        if (e.tagName === 'CANVAS' || e.tagName === 'IMG' || !e.offsetParent) continue; // els dibuixos poden sortir de la vora
         const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
         const r = e.getBoundingClientRect();
         if (r.right > W || r.left < -0.5) out.push(`fora: ${e.className} «${e.textContent.slice(0, 40)}»`);
@@ -83,7 +83,7 @@ module.exports = async (page, shot) => {
     await R(() => window.rebot.UI.close(true));
     await page.click('.pestanya[data-va=jugar]');
     await fits('inici');
-    for (const va of ['cofres', 'regal', 'rang', 'fites']) {
+    for (const va of ['cofres', 'regal', 'rang', 'passi']) {
       await page.click(`.rombe[data-va=${va}]`);
       await fits(va);
       await page.click('.pestanya[data-va=jugar]');
@@ -94,7 +94,10 @@ module.exports = async (page, shot) => {
       await fits(`botiga ${sub}`);
     }
     await page.click('.pestanya[data-va=missions]');
-    await fits('missions');
+    for (const g of ['dia', 'set', 'mes', 'fites']) {
+      await page.click(`.apartats [data-sub=${g}]`);
+      await fits(`missions ${g}`);
+    }
     await page.click('.pestanya[data-va=jugar]');
     await page.click('.rombe[data-va=modes]');
     await fits('modes');

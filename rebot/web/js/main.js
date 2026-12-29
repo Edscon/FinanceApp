@@ -17,6 +17,7 @@ import * as RANG from './rang.js';
 import * as CODEX from './codex.js';
 import * as COMPRES from './compres.js';
 import * as COFRES from './cofres.js';
+import * as MISSIONS from './missions.js';
 import * as MONEDA from './monedes.js';
 import * as MAS from './masmorra.js';
 import * as ARENA from './arena.js';
@@ -146,7 +147,7 @@ function openCamp(premi = null, on = null) {
   timers.length = 0;
   busy = 0;
   campRoom();
-  if (COFRES.refresh(save, today(), META.openIds(save))) SAVE.store(save);
+  if (MISSIONS.refresca(save, today(), META.openIds(save))) SAVE.store(save);
   if (ARENA.tancaSetmana(save, today())) SAVE.store(save); // la setmana de l'Arena s'ha acabat: hi ha un premi per recollir
   g.home = { save, chest: COFRES.chests(save) > 0 };
   deFons(deFonsAra(save)); // el que caldrà per jugar
@@ -360,7 +361,7 @@ function startSwarm(test = false, nit = null, on = {}) {
     nit,
     guarda: test ? null : (text) => (text ? SAVE.storeNit(text) : SAVE.clearNit()),
     store: () => {
-      COFRES.refresh(save, today(), META.openIds(save));
+      MISSIONS.refresca(save, today(), META.openIds(save));
       SAVE.store(save);
     },
     onOpts: setOpt,
@@ -704,7 +705,7 @@ function finish(won, quit = false) {
   const trams = RUN.stretches(run);
   const record = vigil ? (run.hours || 0) > (save.rec.vetlla || 0) : well && trams > 0 && run.zone > (save.rec.pou || 0);
   const near = well ? Math.max(0, run.zone - 3) : 0; // del Pou es dibuixen els quatre últims trams
-  COFRES.refresh(save, today(), META.openIds(save));
+  MISSIONS.refresca(save, today(), META.openIds(save));
   const loot = META.bankRun(save, run);
   // I l'avenç dels seus reptes passa al desat
   const mastery = META.bankMastery(save, run);
@@ -2477,6 +2478,14 @@ async function boot() {
   }
   if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 20); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
   if (q.get('obres')) save.obres.n = +q.get('obres');
+  // ?segells=20,100,0 fa missions del dia, de la setmana i del mes fins a arribar-hi (sense recollir-les), i ?passi=240,1,2 hi posa els segells i les columnes pagades
+  if (q.get('segells') || q.get('passi')) {
+    MISSIONS.refresca(save, today(), META.openIds(save));
+    (q.get('segells') || '').split(',').forEach((n, i) => MISSIONS.omple(save, MISSIONS.GRUPS[i], +n || 0));
+    const [p, ...cols] = (q.get('passi') || '0').split(',').map((x) => +x || 0);
+    save.mis.passi.p = p;
+    for (const col of cols) if (MISSIONS.COLUMNES[col]) MISSIONS.pagat(save, MISSIONS.COLUMNES[col].id);
+  }
   if (q.get('compres')) COMPRES.enProva(true); // ?compres=si: fa veure que tot el que es ven amb diners es paga
   if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""botiga.py — els quatre fons pintats de la botiga i el podi de l'Arena: retalla el marc de la maqueta i desa web/assets/art/botiga_<nom>.webp (o ret_podi.webp)
+"""botiga.py — els quatre fons pintats de la botiga, el podi de l'Arena i l'asta del passi: retalla el marc de la maqueta i desa web/assets/art/botiga_<nom>.webp
+(o ret_podi.webp i ret_passi.webp)
 
 Abans:  node tinta/exporta.cjs sortida/fin 14 0.9 botiga_avui botiga_cofres botiga_herois botiga_monedes   (maquetes/fig_botiga.py)
         node tinta/exporta.cjs sortida/fin 14 0.9 ret_podi   (maquetes/fig_podi.py)
+        node tinta/exporta.cjs sortida/fin 14 1.0 passi_pal   (maquetes/fig_passi.py)
 
   python3 -I art/botiga.py [nom …]
 """
@@ -17,7 +19,14 @@ FIN = os.path.join(os.environ.get('SORTIDA') or os.path.join(AQUI, 'sortida'), '
 ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
 W, H = 760, 512  # el doble de com es veu en un mòbil
 
-for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', 'podi'):
+for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', 'podi', 'passi'):
+    if nom == 'passi':  # va sol, sense marc ni fons
+        im = Image.open(os.path.join(FIN, 'passi_pal.png')).convert('RGBA')
+        im = im.crop(im.getbbox())
+        im = im.resize((900, round(900 * im.height / im.width)), Image.LANCZOS)
+        im.save(os.path.join(ART, 'ret_passi.webp'), quality=84, method=6)
+        print(nom, im.size, os.path.getsize(os.path.join(ART, 'ret_passi.webp')) // 1024, 'KB')
+        continue
     podi = nom == 'podi'
     im = Image.open(os.path.join(FIN, 'ret_podi.png' if podi else f'botiga_{nom}.png')).convert('RGB')
     w, h = im.size

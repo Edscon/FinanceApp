@@ -4,6 +4,8 @@
 // Hi ha sis llocs, i a cada un una peça. Una peça té un grau (nou, de poc comú a llegendari) i un nivell, que es puja amb granats fins on deixa el grau.
 // Dona la xifra del seu lloc, el tret propi del seu model i, a mesura que puja de grau, cinc coses més, cada una d'un model o d'un element concret.
 // Per pujar-la de grau se'n trenquen dues altres del mateix color, de qualsevol lloc (vegeu `combina`).
+import { progress } from './missions.js';
+
 
 // El que poden donar les ratlles de tipus 'st': quina xifra de l'heroi creix (vegeu `stats` a eixam.js) i com es diu. cors: es compta en mitjos cors
 export const QUE = {
@@ -229,6 +231,7 @@ export function millora(save, i, n = 1) {
   if (!c.n || save.granats < c.preu) return 0;
   save.granats -= c.preu;
   p.l += c.n;
+  progress(save, { puja: 1 });
   return c.n;
 }
 // El que en donen: el del seu grau, i tot el que s'hi ha posat

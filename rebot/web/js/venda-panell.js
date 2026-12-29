@@ -30,7 +30,7 @@ export function capDe(titol, sub, boto = null) {
   if (boto) cap.append(boto);
   return cap;
 }
-const euros = (id) => T('{n} €', { n: num(PRODUCTES[id].eur, 2) });
+export const euros = (id) => T('{n} €', { n: num(PRODUCTES[id].eur, 2) });
 
 // El botó d'un preu en moneda del joc. abans: el preu sense rebaixa
 function botoPreu(c, mon, val, fn, { abans = 0, nom }) {
@@ -269,10 +269,10 @@ function botoEuros(c, id) {
   return b;
 }
 // De moment no es cobra res: es diu, i prou
-function encara() {
+export function encara(on = 'Botiga', icona = 'nav_botiga') {
   const cos = el('div');
   cos.append(el('p', null, 'Les compres amb diners encara no estan obertes. Quan el joc surti, es faran des d’aquí.'));
-  sola({ petit: 'Botiga', nom: 'Encara no es pot comprar', figura: iconEl('nav_botiga', 48), cos });
+  sola({ petit: on, nom: 'Encara no es pot comprar', figura: iconEl(icona, 48), cos });
 }
 
 // ---------- Les monedes ----------

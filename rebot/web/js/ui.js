@@ -23,9 +23,11 @@ import { masmorres } from './masmorra-panell.js';
 import { arena } from './arena-panell.js';
 import * as ARENA from './arena.js';
 import * as MAS from './masmorra.js';
+import { missions, passi, premiSegells, barraFeta } from './missions-panell.js';
+import * as MIS from './missions.js';
 import { botiga, avisBotiga } from './botiga-panell.js';
 import { algunPerCobrar } from './mapes.js';
-import { capsalera, prizeEl, aconseguits } from './monedes-panell.js';
+import { capsalera, aconseguits } from './monedes-panell.js';
 import * as A from './audio.js';
 import { T, tr, num, put, LANGS, getLang } from './i18n.js';
 import { SIZES } from './acces.js';
@@ -749,7 +751,7 @@ export function mastery({ save, id, onChange, onClose }) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, millores };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions, passi, regal: PANELL.giftPanel, millores };
 // Les pestanyes de baix. Dels altres apartats, se'n torna amb la fletxa de dalt
 const PESTANYES = [['equip', 'Equip', 'nav_equip'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['botiga', 'Botiga', 'nav_botiga'], ['missions', 'Missions', 'missions']];
 
@@ -760,11 +762,11 @@ export function hubAvisos() {
   const { save } = c.o;
   const jugat = save.stats.nits + save.stats.runs > 0;
   const marks = {
-    missions: COFRES.pending(save) > 0 || save.proeses.noves.length > 0,
+    missions: MIS.pendents(save) > 0 || CODEX.claimable(save) > 0 || save.proeses.noves.length > 0 || !!save.mis.deute,
+    passi: MIS.pendentsPassi(save) > 0,
     botiga: avisBotiga(c.o),
     cofres: COFRES.chests(save) > 0 || COFRES.perObrir(save, c.o.day),
     regal: COFRES.giftReady(save, c.o.day),
-    fites: CODEX.claimable(save) > 0,
     herois: save.heroes.some((id) => id !== save.hero && META.canLevel(save, id)), // la de qui es porta és a la seva placa
     equip: potMillorar(save).length > 0 || !!perPujar(save),
     millores: META.potMillorar(save),
@@ -787,9 +789,9 @@ export function hubRefresh(flash = null) {
   c.cap.refresca();
   hubAvisos();
   c.node.classList.toggle('panell', !!c.tab);
-  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena'].includes(c.tab));
+  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena', 'passi'].includes(c.tab));
   c.node.classList.toggle('de-feina', !!c.feina);
-  const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.tab === 'arena' ? c.entra : c.sub}`;
+  const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.tab === 'arena' ? c.entra : c.tab === 'missions' ? c.grup : c.sub}`;
   const again = !!c.list && c.kept === aqui;
   const keep = again ? c.list.scrollTop : 0;
   c.kept = aqui;
@@ -844,6 +846,8 @@ export function hubOpen(tab, sub = null, flash = null) {
   if (!c || c.leaving) return;
   if (tab === 'botiga' && sub) c.apartat = sub;
   else if (tab === 'arena') c.entra = sub;
+  else if (tab === 'passi') c.dePassi = sub;
+  else if (tab === 'missions' && sub) c.grup = sub;
   else if (sub) c.sub = sub;
   c.tab = tab;
   c.feina = null;
@@ -871,18 +875,18 @@ function home(c) {
   };
   // Missió: primer la que es pot cobrar; si no, la que està més a prop
   const casa = el('div', 'casa');
-  const list = COFRES.missions(save).filter((m) => !m.paid);
+  const list = MIS.llista(save, 'dia').filter((m) => !m.paid);
   const m = list.find((x) => x.done) || [...list].sort((a, b) => b.n / b.goal - a.n / a.goal)[0];
   if (m) {
     const strip = el('button', `tira${m.done ? ' feta' : ''}`);
     strip.type = 'button';
     frame(strip, { fill: 'rgba(20,19,25,0.86)', inner: false, line: 1, brush: 4, k: 2, seed: 23 });
     const tx = el('div', 'tx');
-    tx.append(el('b', null, T(m.text, { n: m.goal })), PANELL.progressRow(m));
-    strip.append(iconEl('missions', 22), tx, prizeEl(m.prize, 17));
+    tx.append(el('b', null, T(m.text, { n: num(m.goal) })), barraFeta(m));
+    strip.append(iconEl('missions', 22), tx, premiSegells(m.p, 20));
     strip.addEventListener('click', () => {
       A.play('tab');
-      hubOpen('missions');
+      hubOpen('missions', 'dia');
     });
     casa.append(strip);
   }
@@ -891,7 +895,7 @@ function home(c) {
     side('esquerra', [
       ['regal', 'Regal', 'regal', () => hubOpen('regal')],
       ['cofres', 'Cofres', 'cofre', () => hubOpen('botiga', 'cofres')],
-      ['fites', 'Fites', 'fites', () => hubOpen('fites')],
+      ['passi', 'Passi', 'passi', () => hubOpen('passi')],
       ['modes', 'Rebots', 'modes', () => hubOpen('modes')],
     ]),
     side('dreta', [
@@ -954,18 +958,6 @@ function home(c) {
     flanc('arena', 'arena', 'Arena', 'arena'),
   );
   c.mid.append(play);
-}
-
-// Les fites: primer les que es poden cobrar, després les que falten i, al final, les cobrades
-function fitesPanel(c) {
-  const fs = CODEX.fites(c.o.save);
-  const head = el('div', 'cap');
-  head.append(el('h2', 'titol', 'Fites'), el('p', 'sub', T('{n} de {m} cobrades', { n: fs.filter((f) => f.paid).length, m: fs.length })));
-  const rank = (f) => (f.done && !f.paid ? 0 : f.paid ? 2 : 1);
-  const list = el('div', 'rotlle codex de-fites');
-  for (const f of [...fs].sort((a, b) => rank(a) - rank(b))) list.append(fitaCard(c, f));
-  c.mid.append(head, list);
-  return list;
 }
 
 // El còdex del campament: dues pestanyes, enemics i relíquies, damunt d'una llista
@@ -1077,42 +1069,6 @@ function relicEntry(save, r) {
   const tx = el('div', 'tx');
   tx.append(el('div', 'nom', '???'), el('div', 'rar', rarityOf(r)), el('div', 'desc', 'Encara no l’has trobat.'));
   card.append(ic, tx);
-  return card;
-}
-
-function fitaCard(c, f) {
-  const { save } = c.o;
-  const can = f.done && !f.paid;
-  const card = el(can ? 'button' : 'div', `carta fitxa fita${can ? ' cobra' : f.paid ? ' cobrada' : ''}`);
-  if (can) card.type = 'button';
-  card.dataset.id = f.id;
-  frame(card, { fill: can ? '#22262c' : '#201f26', inner: can ? '#2f8fa0' : RAR_LINE[0], seed: hash(f.id) });
-  const tx = el('div', 'tx');
-  tx.append(el('div', 'nom', f.name), el('div', 'desc', f.desc));
-  if (!f.paid) {
-    const bar = el('div', 'barra');
-    const fill = el('i');
-    fill.style.width = `${Math.round((f.n / f.goal) * 100)}%`;
-    bar.append(fill);
-    const row = el('div', 'avanc');
-    row.append(bar, el('span', null, `${num(f.n)}/${num(f.goal)}`));
-    tx.append(row);
-  }
-  const side = el('div', 'costat');
-  if (f.paid) side.append(iconEl('check', 22), el('span', 'estat', 'Cobrada'));
-  else {
-    side.append(prizeEl(f.prize));
-    if (can) side.append(el('span', 'estat tria', 'Cobra'));
-  }
-  card.append(tx, side);
-  if (can) {
-    card.addEventListener('click', () => {
-      if (!camp || camp.leaving || !CODEX.claim(save, f.id)) return;
-      c.o.onChange('fita', f.id);
-      hubRefresh(f.id);
-      aconseguits(f.prize);
-    });
-  }
   return card;
 }
 

@@ -5,6 +5,7 @@ import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
 import * as FRAG from './fragments.js';
 import * as BOTIGA from './botiga.js';
 import * as COFRES from './cofres.js';
+import * as MISSIONS from './missions.js';
 import { REPTES, stateOf } from './mestria.js';
 import { FITA, bankDex, normalizeDex } from './codex.js';
 import * as PROESA from './proeses.js';
@@ -42,14 +43,14 @@ export function newSave() {
   // equip: les peces que es tenen i les que es porten posades (vegeu equip.js)
   // granats, safirs, claus, espelmes i torxes ({ n, t }): les cinc monedes (vegeu monedes.js); sala i arena: la masmorra dels safirs i l'Arena (vegeu masmorra.js i arena.js); canvi: els granats que ha donat canviar les espurnes, fins que s'ha dit
   // frag: els fragments que es tenen de cada heroi (vegeu fragments.js); lvl: el nivell de cada un (si no hi és, l'1)
-  // cofres: els cofres i les gerres que falten per obrir; obres, diari i tria: el nivell dels cofres bons, els de franc d'avui i la calaixera a mig obrir; gifts: relíquies de sortida guardades; mis i regal: missions del dia i regal diari (vegeu cofres.js)
+  // cofres: els cofres i les gerres que falten per obrir; obres, diari i tria: el nivell dels cofres bons, els de franc d'avui i la calaixera a mig obrir; gifts: relíquies de sortida guardades; regal: el regal diari (vegeu cofres.js); mis: les missions i el passi (vegeu missions.js)
   // parada: els objectes de la botiga del dia; lots: els d'herois de la setmana i a qui van; comprats: quants cops s'ha pagat cada producte (vegeu botiga.js)
   // reptes: avenç dels tres reptes de cada heroi; alt: herois que juguen amb la variant de l'habilitat (vegeu mestria.js)
   // proeses: les fites d'un sol cop de l'Eixam (fetes, el que es porta de les altres i els herois que hi han vençut un cap; noves: per ensenyar);
   // mapa: el mapa triat, la dificultat de cada un, els premis del cofre que ja s'han cobrat i les millors marques (vegeu mapes.js)
   // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 3, mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, claus: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), comprats: {}, gifts: 0, mis: { day: 0, ids: [], n: {}, paid: {}, all: false }, regal: { day: 0, n: 0 }, rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, mina: { day: 0, pick: 'granats' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
+  return { v: 3, mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, claus: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), regal: { day: 0, n: 0 }, rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, mina: { day: 0, pick: 'granats' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -65,6 +66,7 @@ export function normalize(raw) {
   if (s.heroes.includes(raw.hero)) s.hero = raw.hero;
   let xpLeft = 0;
   COFRES.normalizeChests(s, raw);
+  MISSIONS.normalitza(s, raw, num);
   MONEDA.normalitza(s, raw, num);
   SALA.normalitza(s, raw, num);
   ARENA.normalitza(s, raw, num);
@@ -145,7 +147,7 @@ export function millora(save, rnd = Math.random) {
   const L = UPGRADES.filter((u) => levelOf(save, u.id) < NIVELLS);
   const { id } = L[Math.min(L.length - 1, Math.floor(rnd() * L.length))];
   save.mil[id] = levelOf(save, id) + 1;
-  COFRES.progress(save, { puja: 1 });
+  MISSIONS.progress(save, { puja: 1 });
   return id;
 }
 // El que dona una millora a un nivell, tal com es llegeix: tants per cent, cors o segons
@@ -182,7 +184,7 @@ export function levelUp(save, id) {
   save.frag[id] -= need;
   if (!save.frag[id]) delete save.frag[id];
   save.lvl[id] = level + 1;
-  COFRES.progress(save, { puja: 1 });
+  MISSIONS.progress(save, { puja: 1 });
   return { level: level + 1, ...rewardAt(id, level + 1) };
 }
 // Mestria d'un heroi: els tres reptes amb el seu avenç i si la variant ja és oberta (vegeu `stateOf` a mestria.js)
@@ -360,7 +362,7 @@ export function bankSwarm(save, n) {
   }
   if (n.won && !n.un) chests.push(abans.t ? 'ferro' : 'or');
   MONEDA.dona(save, { granats, cofres: chests });
-  COFRES.progress(save, { sales: n.lit, enemics: n.kills, elits: n.elits, tranquils: n.tranquils, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, altars: n.altars, portals: n.passats });
+  MISSIONS.progress(save, { partida: 1, sales: n.lit, enemics: n.kills, elits: n.elits, tranquils: n.tranquils, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, altars: n.altars, portals: n.passats });
   const obreFar = !far && MAPA.obert(save, MAPA.FAR);
   if (n.un) {
     const record = !n.fons && MAPA.apuntaMarca(save, n.nit, grau, n.t, n.won);
@@ -403,7 +405,7 @@ export function bankRun(save, run) {
   const chests = COFRES.chestsOf(run, first, save.rec.pou || 0);
   if (prize.cofre) chests.push(prize.cofre);
   MONEDA.dona(save, { granats, claus, cofres: chests });
-  COFRES.progress(save, COFRES.progressOf(run));
+  MISSIONS.progress(save, COFRES.progressOf(run));
   if (mine && run.won) {
     save.mina.day = Math.max(save.mina.day, run.day);
     if (Object.keys(prize).length) save.stats.mines++;
