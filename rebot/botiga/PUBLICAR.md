@@ -10,18 +10,18 @@ Els noms dels menús són els de la consola a finals del 2026. Si en canvia algu
 |---|---|
 | `icona-512.png` | La icona de la fitxa (512 × 512) |
 | `portada.jpg` | La imatge de capçalera (1024 × 500) |
-| `ca/`, `es/`, `en/` | El nom, la descripció curta, la llarga i les vuit captures (1080 × 1920) de cada idioma |
+| `en/`, `es/`, `ca/`, `ko/` | El nom, la descripció curta, la llarga i les vuit captures (1080 × 1920) de cada idioma: anglès, castellà, català i coreà |
 | `privadesa/` | La política de privacitat, a punt per penjar |
-| [NOM.md](NOM.md) | La proposta de nom definitiu |
+| [NOM.md](NOM.md) | El nom, i què falta mirar abans de publicar-lo |
 | [PROVA.md](PROVA.md) | Com fer la prova tancada: a qui, com i què mirar |
 
 Tot surt del joc de debò i es torna a fer sol quan canvia: `node tools/botiga.cjs captures`, `portada` o `video` (vegeu el principi del fitxer). El vídeo no es guarda aquí perquè pesa.
 
 ## Els passos
 
-1. **El nom.** S'ha de decidir abans de res: vegeu [NOM.md](NOM.md). El títol es pot canviar després, però l'identificador (`app.rebot.joc`) no es pot canviar mai.
+1. **El nom.** És Rebot. Falta mirar que no sigui marca registrada d'algú altre: vegeu [NOM.md](NOM.md). El títol de la fitxa es pot canviar després, però l'identificador (`app.rebot.joc`) no es pot canviar mai.
 2. **El compte de desenvolupador.** 25 dòlars un sol cop, tenir 18 anys i verificar la identitat. El nom legal, el país i el correu de contacte es veuen a la fitxa, i com que el joc ven coses, l'adreça també. Val la pena fer un correu només per a això.
-3. **La política de privacitat.** Omplir els tres camps entre claudàtors de `privadesa/ca.html`, `es.html` i `en.html` (nom legal, correu i data) i penjar la carpeta en una adreça pública. Si ja hi ha el projecte de Firebase dels codis d'amic, *Firebase Hosting* serveix i és de franc. L'adreça va a dos llocs: a la consola i a `privadesa=` de `play.properties`.
+3. **La política de privacitat.** Omplir els tres camps entre claudàtors de `privadesa/en.html`, `es.html`, `ca.html` i `ko.html` (nom legal, correu i data) i penjar la carpeta en una adreça pública. Si ja hi ha el projecte de Firebase dels codis d'amic, *Firebase Hosting* serveix i és de franc. L'adreça va a dos llocs: a la consola i a `privadesa=` de `play.properties`.
 4. **Construir i pujar** el joc a la prova interna, i engegar els serveis un per un. És tot a [LLEGEIX.md](../android/play/LLEGEIX.md).
 5. **La fitxa** i **el contingut de l'aplicació**: els dos apartats de sota.
 6. **La prova tancada:** 12 persones apuntades durant 14 dies seguits. Vegeu [PROVA.md](PROVA.md).
@@ -30,13 +30,23 @@ Tot surt del joc de debò i es torna a fer sol quan canvia: `node tools/botiga.c
 
 ## La fitxa
 
-*Fes créixer els usuaris › Presència a Play Store › Fitxa principal*. L'idioma per defecte, l'anglès; el català i el castellà s'afegeixen com a traduccions.
+*Fes créixer els usuaris › Presència a Play Store › Fitxa principal*. L'idioma per defecte, l'anglès; el castellà, el català i el coreà s'afegeixen com a traduccions.
 
 - **Nom, descripció curta i llarga:** els de cada carpeta. Caben als límits (30, 80 i 4.000 lletres).
 - **Icona i portada:** les d'aquesta carpeta.
 - **Captures de telèfon:** les vuit, en l'ordre del número.
 - **Vídeo:** pujar-lo a YouTube, públic o ocult, sense anuncis i sense límit d'edat, i enganxar-ne l'adreça. És opcional.
 - **Categoria** (a *Configuració de la botiga*): Joc, *Acció*. Etiquetes: *Roguelike*, *Acció*, *Fantasia*, *Un sol jugador*, *Sense connexió*.
+
+## Els preus i les monedes
+
+Se n'encarrega Google Play. No cal fer res per a cada país:
+
+- A la consola es posa **un sol preu base en euros** per producte (els de [PRODUCTES.md](../android/play/PRODUCTES.md)). Google en fa el de la resta de països, en la seva moneda, amb el canvi del dia, els impostos on toca i un preu rodó dels que s'hi fan servir. On no hi ha moneda pròpia, surt en dòlars o en euros.
+- **El joc ensenya el preu que li dona Google**, ja escrit amb el seu símbol. Si no hi ha connexió no n'ensenya cap, i tothom veu el preu exacte a la pantalla de Google abans de pagar.
+- Cada jugador paga en la seva moneda, i Google et paga a tu en la del teu compte.
+- El preu de cada país **es pot canviar a mà** (la icona del llapis). Val la pena de fer-ho si en algun lloc surt massa car per al que s'hi guanya.
+- El canvi és el del dia que es posa el preu, i no es refà sol: convé repassar-los un cop o dos l'any.
 
 ## El contingut de l'aplicació
 
@@ -71,6 +81,8 @@ Resultat que cal esperar a Europa: **PEGI 16**. És el que hi ha des del juny de
 
 Google també demana que **les probabilitats es vegin abans de pagar**. Al joc són al botó «%» i en tocar cada cofre o gerra.
 
+**Corea** també ho demana per llei, i allà és on hi ha més control: les probabilitats hi han de ser en coreà, i ja hi són. A partir de 1.000 instal·lacions noves al dia de mitjana en un any, un joc de fora [hi ha de tenir un representant](https://www.koreaherald.com/article/10593422). Abans d'obrir-hi la venda, val la pena mirar si la llei ha canviat.
+
 Una cosa a tenir present: la xarxa europea de protecció dels consumidors [recomana](https://www.twobirds.com/en/insights/2025/european-move-towards-protecting-users-from-harmful-practices-in-video-games-eu-consumer-protection) que al costat d'un preu en moneda del joc hi hagi l'equivalent en euros. Ara no hi és, com al joc de referència. No ho demana Google Play, i posar-l'hi seria ràpid.
 
 ### La seguretat de les dades
@@ -91,10 +103,10 @@ Les compres no s'hi posen: les cobra Google Play i el joc no n'envia res enlloc.
 ## Què no es pot fer sense tu
 
 - El compte de desenvolupador, el de pagaments i la verificació d'identitat.
-- Decidir el nom i mirar que no el tingui registrat ningú (vegeu [NOM.md](NOM.md)).
-- Que algú que hi entengui es miri la política de privacitat, i que algú que tingui l'anglès de llengua materna es miri els textos.
+- Mirar que el nom no el tingui registrat ningú (vegeu [NOM.md](NOM.md)).
+- Que algú que hi entengui es miri la política de privacitat, i que algú que tingui l'anglès de llengua materna, i algú que hi tingui el coreà, es mirin els textos.
 - Els impostos del que es vengui, que depenen d'on vius i de si ets autònom o empresa.
 
 ## Fonts
 
-[Fitxa i imatges](https://support.google.com/googleplay/android-developer/answer/9866151) · [prova tancada](https://support.google.com/googleplay/android-developer/answer/14151465) · [seguretat de les dades](https://support.google.com/googleplay/android-developer/answer/10787469) · [públic objectiu](https://support.google.com/googleplay/android-developer/answer/9867159) · [classificació per edats](https://support.google.com/googleplay/android-developer/answer/9859455) · [probabilitats a la vista](https://support.google.com/googleplay/android-developer/answer/9858738) · [PEGI i els objectes a l'atzar](https://askaboutgames.com/news/loot-boxes-and-paid-random-items)
+[Preus per país](https://support.google.com/googleplay/android-developer/answer/6334373) · [monedes i cobraments](https://support.google.com/googleplay/android-developer/answer/1169947) · [impostos](https://support.google.com/googleplay/android-developer/answer/138000) · [Fitxa i imatges](https://support.google.com/googleplay/android-developer/answer/9866151) · [prova tancada](https://support.google.com/googleplay/android-developer/answer/14151465) · [seguretat de les dades](https://support.google.com/googleplay/android-developer/answer/10787469) · [públic objectiu](https://support.google.com/googleplay/android-developer/answer/9867159) · [classificació per edats](https://support.google.com/googleplay/android-developer/answer/9859455) · [probabilitats a la vista](https://support.google.com/googleplay/android-developer/answer/9858738) · [PEGI i els objectes a l'atzar](https://askaboutgames.com/news/loot-boxes-and-paid-random-items)

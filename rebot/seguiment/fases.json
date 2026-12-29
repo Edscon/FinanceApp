@@ -4,7 +4,7 @@
  "actualitzat": "29 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
  "versio": "0.097",
- "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats. Totes les fases estan fetes. Queda l’última, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "nota_pla": "Totes les fases dels teus dos missatges del 28 de desembre estan fetes. Ara faig els ajustos que has demanat després de provar el joc. L’última fase, la de pensar com millorar el joc, començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -4808,6 +4808,29 @@
      "peu": "Les gerres, amb safirs i prou."
     }
    ]
+  },
+  {
+   "nom": "Ajustos després de provar-lo",
+   "versio": "0.098",
+   "estat": "en_curs",
+   "bloc": "El que has vist jugant",
+   "resum": "El que has demanat després de jugar a la 0.097, i prou.",
+   "fet": [
+    "El títol ja no surt deformat en obrir el joc.",
+    "Es puja de nivell més a poc a poc: hi ha menys llum blava.",
+    "Les peces vermelles de terra són poques i a l’atzar: deu com a molt en una partida.",
+    "Els minicaps aguanten més i piquen més.",
+    "Els fragments d’heroi costen més d’aconseguir: menys als cofres, a les gerres i a la resta.",
+    "Del mode de rebots només queda la Baixada.",
+    "Música nova, fosca i de cova, a tot arreu.",
+    "L’anglès és l’idioma principal; després, castellà i català."
+   ],
+   "falta": [
+    "El quart idioma, el coreà.",
+    "Els preus, en la moneda de cada país.",
+    "Provar-ho tot i lliurar la versió."
+   ],
+   "captures": []
   }
  ],
  "idees": {
@@ -5595,10 +5618,6 @@
  "plegades": 70,
  "decisions": [
   {
-   "nom": "El nom definitiu",
-   "text": "«Rebot» ve del mode que ara és el secundari, i a la botiga queda enterrat entre jocs de robots. Et proposo «Fosca»: curt, igual en tots tres idiomes, i a Google Play no n’he trobat cap d’igual. El títol i la portada ja hi són. S’ha de decidir abans de crear l’aplicació a Google."
-  },
-  {
    "nom": "Claus als lots i als amics",
    "text": "Vas dir que les claus només surtin dels mapes, les missions i els passis. Al joc d’exemple també en donen els lots del follet i convidar amics. Si les hi vols, les hi poso."
   },
@@ -5606,6 +5625,5 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ],
- "pausa": "En pausa: la versió 0.097 està lliurada i el joc, a punt per publicar"
+ ]
 }

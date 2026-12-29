@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ca">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rebot · Privacitat · Privacidad · Privacy</title>
+<title>Rebot · Privacy · Privacidad · Privacitat · 개인정보</title>
 <style>
   :root { color-scheme: light dark; --fons: #fbfaf7; --tinta: #1d1b20; --fluix: #6a665f; --ratlla: #ddd8cd; --enllac: #1c5fa8; }
   @media (prefers-color-scheme: dark) { :root { --fons: #141318; --tinta: #ece7da; --fluix: #a39c8f; --ratlla: #34313a; --enllac: #8fc4ff; } }
@@ -24,16 +24,17 @@
 <script>
   // Va sol a la pàgina en l'idioma del mòbil; sense JavaScript, s'ha de triar
   var i = (navigator.language || '').slice(0, 2);
-  location.replace((/^(ca|es)$/.test(i) ? i : 'en') + '.html');
+  location.replace((/^(es|ca|ko)$/.test(i) ? i : 'en') + '.html');
 </script>
 </head>
 <body>
 <main>
 <h1>Rebot</h1>
 <ul>
-<li><a href="ca.html" hreflang="ca">Política de privacitat</a></li>
-<li><a href="es.html" hreflang="es">Política de privacidad</a></li>
 <li><a href="en.html" hreflang="en">Privacy policy</a></li>
+<li><a href="es.html" hreflang="es">Política de privacidad</a></li>
+<li><a href="ca.html" hreflang="ca">Política de privacitat</a></li>
+<li><a href="ko.html" hreflang="ko">개인정보처리방침</a></li>
 </ul>
 </main>
 </body>
