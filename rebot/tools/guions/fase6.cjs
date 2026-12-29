@@ -67,7 +67,7 @@ module.exports = async (page, shot) => {
     await rebots(page);
     await page.waitForTimeout(2400);
     await drag(15, 120);
-    await page.waitForTimeout(2600);
+    await page.waitForTimeout(500); // en ple vol: més tard, si el tret buida la sala, sortiria el premi i no la pausa
     await page.click('.pausa');
     await page.waitForTimeout(450);
     await shot('29-pausa.jpg');

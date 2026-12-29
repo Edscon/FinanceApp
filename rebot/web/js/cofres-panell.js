@@ -509,7 +509,7 @@ function peus(c, peu, got, amb, fi, body) {
     obre(c, id, n);
   };
   if (!hi.tria) {
-    const caixa = el('button', `seguit${seguit ? ' si' : ''}`);
+    const caixa = el('button', `obre-seguit${seguit ? ' si' : ''}`);
     caixa.type = 'button';
     caixa.setAttribute('role', 'switch');
     caixa.setAttribute('aria-checked', String(seguit));
@@ -545,7 +545,7 @@ function peus(c, peu, got, amb, fi, body) {
 function triaPeca(c) {
   const { save } = c.o;
   const L = save.tria;
-  const body = el('div', 'cos tria-peca');
+  const body = el('div', 'cos tria-cinc');
   const fi = () => {
     close();
     hubRefresh();

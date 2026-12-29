@@ -4,6 +4,7 @@ import * as COFRES from './cofres.js';
 import { perRecollir, monedesDeFranc } from './botiga.js';
 import { cofres, gerres } from './cofres-panell.js';
 import { avui, capDe, lots, monedes } from './venda-panell.js';
+import { posaFons } from './imatges.js';
 import * as A from './audio.js';
 
 // Els herois: les gerres i, a sota, els lots d'un heroi concret
@@ -26,7 +27,7 @@ export const avisBotiga = (o) => APARTATS.some(([, , , avis]) => avis(o));
 export function botiga(c) {
   if (!APARTATS.some(([id]) => id === c.apartat)) c.apartat = APARTATS[0][0];
   const fons = el('div', 'fons-botiga');
-  fons.style.backgroundImage = `url(assets/art/botiga_${FONS[c.apartat]}.webp)`;
+  posaFons(fons, `botiga_${FONS[c.apartat]}`);
   c.mid.append(fons);
   const list = APARTATS.find(([id]) => id === c.apartat)[2](c);
   list.classList.add('amb-fons');

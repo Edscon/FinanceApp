@@ -2,6 +2,7 @@
 // el que s'ha fet, i la finestra per convidar amics. Les regles són a compte.js, i el que surt del joc cap enfora, a connexio.js.
 import { el, button, frame, iconEl, caraEl, show, close, root, hubRefresh, seccio } from './ui.js';
 import { finestra, creu } from './mapes-panell.js';
+import { imatgeEl } from './imatges.js';
 import { figura } from './rang-panell.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
 import { MONEDES } from './monedes.js';
@@ -42,8 +43,7 @@ function ambGoogle(save, b, fi) {
 // El primer cop que s'obre el joc: el nom a dalt, l'heroi al mig i, a baix, com s'hi vol entrar. onLang(codi) en canvia la llengua, i onFet() porta a l'inici
 export function entrada({ save, onLang, onFet }) {
   const node = el('div', 'entrada');
-  const marca = el('img', 'marca');
-  marca.src = 'assets/art/titol.webp';
+  const marca = imatgeEl('titol', 'marca');
   marca.alt = 'Rebot';
   const peu = el('div', 'peu-entrada');
   const fora = () => {
@@ -211,7 +211,7 @@ export function compte(c) {
     });
     list.append(seccio('Els teus millors viatges', ''), fitxa('viatges', ...files));
   }
-  list.append(seccio('Els teus números', 'Tot el que has fet fins ara.'), fitxa('numeros', ...c.o.stats().map(([label, value]) => {
+  list.append(seccio('Els teus números', 'Tot el que has fet fins ara.'), fitxa('de-numeros', ...c.o.stats().map(([label, value]) => {
     const row = el('div', 'fila');
     row.append(el('span', null, label), el('b', null, typeof value === 'number' ? num(value) : value));
     return row;

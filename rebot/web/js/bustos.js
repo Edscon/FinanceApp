@@ -1,10 +1,9 @@
 // bustos.js — el bust de cada heroi, per a la graella, i els fragments: un tros de vidre amb l'heroi a dins i la vora del color de la seva raresa.
 // Tot és en un full fet amb art/bustos.py.
 import { W, H, COLS, VORES, FORAT, BUSTOS } from './taula-bustos.js';
-import { imatge, hiEs } from './imatges.js';
+import { imatge } from './imatges.js';
 
 export const MIDA_BUST = { w: W, h: H };
-export const bustosAPunt = () => hiEs('bustos');
 export const teBust = (id) => BUSTOS.includes(id);
 
 function posa(c, i, x, y, w, h) {

@@ -13,7 +13,7 @@ for (const n of SOLES) LLOC[n] = [n, 0]; // les dels trets dels herois, cada una
 const MIRALL = { fletxa_e: 'fletxa_d' }; // les que són una altra vista de cara al mirall
 const cache = new Map();
 const MOTIUS = 'icones_fos';
-const FORMA = 0.8; // quina part de la casella ocupa el primer, dins del motiu
+const FORMA = 0.76; // quina part de la casella ocupa el primer, dins del motiu
 const TENYIT = 0.42;
 const nua = (name) => name.replace('+', '');
 
@@ -25,12 +25,14 @@ function dosDe(name) {
 }
 
 export const hasIcon = (name) => (dosDe(name) ? dosDe(name).slice(0, 2).every((id) => !!llocDe(id)) : !!llocDe(nua(name)));
-// Ja es pot pintar? Si no, `icon` la torna buida i s'ha de repintar quan arribi el seu full
-export function iconaAPunt(name) {
+// Els fulls que li calen
+export function fullsDe(name) {
   const dos = dosDe(name);
-  if (dos) return hiEs(llocDe(dos[0])[0]) && (!dos[2] || hiEs(MOTIUS));
-  return hiEs(llocDe(nua(name))[0]) && (!name.endsWith('+') || hiEs(LLOC.plus[0]));
+  if (dos) return [llocDe(dos[0])[0], ...(dos[2] ? [MOTIUS] : [])];
+  return [llocDe(nua(name))[0], ...(name.endsWith('+') ? [LLOC.plus[0]] : [])];
 }
+// Ja es pot pintar? Si no, `icon` la torna buida i s'ha de repintar quan arribi el seu full
+const iconaAPunt = (name) => fullsDe(name).every(hiEs);
 
 function llenc(w) {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, w);

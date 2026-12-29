@@ -7,7 +7,7 @@ import { TROBALLES, TROB_IDS, RARESES, iconaDe, xifra } from './eixam-troballes.
 import { COFRES, iconaClau } from './cofres.js';
 import { clausComptades } from './monedes.js';
 import { aconseguits } from './monedes-panell.js';
-import { carrega } from './imatges.js';
+import { carrega, imatgeEl } from './imatges.js';
 import { totDe } from './carregues.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
@@ -77,9 +77,7 @@ function targeta(c, id) {
   const far = id === MAPA.FAR;
   const card = el('div', `carta-mapa${far ? ' far' : ''}${obert ? '' : ' tancat'}`);
   card.dataset.id = id;
-  const art = el('img', 'art');
-  art.src = `assets/art/mapa_${id}.webp`;
-  art.alt = '';
+  const art = imatgeEl(`mapa_${id}`, 'art');
   frame(card, { fill: null, inner: '#6d665f', line: 2, k: 2, seed: 7 + hash(id) });
   card.prepend(art);
   const tx = el('div', 'tx');
@@ -96,8 +94,8 @@ function targeta(c, id) {
   card.append(eines);
   if (!obert) {
     const n = MAPA.capsVencuts(save);
-    const pany = el('div', 'pany');
-    pany.append(iconEl('lock', 40), el('span', null, T('Venç el cap de {n} mapes ({m}/{n})', { n: MAPA.OBRE_FAR, m: n })));
+    const pany = el('div', 'cal');
+    pany.append(iconEl('lock', 30), el('span', null, T('Venç el cap de {n} mapes ({m}/{n})', { n: MAPA.OBRE_FAR, m: n })));
     card.append(pany);
     return card;
   }

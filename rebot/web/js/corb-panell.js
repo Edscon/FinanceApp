@@ -8,6 +8,7 @@ import { MONEDES } from './monedes.js';
 import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
 import { marca, mira } from './anuncis.js';
 import { creu, embolcall } from './mapes-panell.js';
+import { imatgeEl } from './imatges.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
 import { fragmentEl } from './herois-panell.js';
 import { caixaPremi } from './monedes-panell.js';
@@ -16,13 +17,6 @@ import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
 const NOMS = { dia: ['Avui', 'Lots d’avui'], set: ['Setmana', 'Lots de la setmana'], mes: ['Mes', 'Lots del mes'] };
-const pintura = (nom, cls) => {
-  const im = el('img', cls);
-  im.src = `assets/art/${nom}.webp`;
-  im.alt = '';
-  im.draggable = false;
-  return im;
-};
 
 // El que falta perquè hi hagi lots nous
 function falten(g, dia) {
@@ -64,7 +58,7 @@ export function corb(c) {
     tira.append(b);
   }
   marc.append(cap, list, tira);
-  node.append(marc, pintura('ret_corb', 'qui-ven'), creu(() => c.obre(null)));
+  node.append(marc, imatgeEl('ret_corb', 'qui-ven'), creu(() => c.obre(null)));
   c.mid.append(node);
   const tic = setInterval(() => (quan.isConnected ? (quan.textContent = put(falten(g, day))) : clearInterval(tic)), 20000);
   return list;
@@ -77,7 +71,7 @@ function lot(c, g, x) {
   card.dataset.id = x.id || 'franc';
   frame(card, { fill: '#120f13', inner: x.id ? '#6a5c50' : '#a32f35', line: 2, shade: 0, light: 0, seed: hash(x.name + g) });
   const fons = el('div', 'fons');
-  fons.append(pintura(`lot_${x.art}`));
+  fons.append(imatgeEl(`lot_${x.art}`));
   const coses = el('div', 'coses-lot');
   coses.append(...caselles(c, x));
   let boto;
@@ -158,6 +152,6 @@ export function guardiola(c) {
   f.append(el('h2', null, 'La guardiola'), el('i', 'ratlla'), el('p', null, 'Cada partida s’empassa uns quants safirs. Quan és plena, la pots obrir i són teus.'), barra, b);
   f.append(el('p', 'nota', plena ? T('És ×{n}: pels mateixos diners, la botiga te’n dona {m}.', { n: CORB.vegades(CORB.GUARDIOLA, { safirs: CORB.MAX }), m: num(CORB.aLaBotiga(CORB.GUARDIOLA)) }) : 'No caduca: el que hi ha, s’hi queda.'));
   f.append(creu(() => close()));
-  node.append(pintura('ret_guardiola', 'qui-guarda'), f);
+  node.append(imatgeEl('ret_guardiola', 'qui-guarda'), f);
   show(body, 'finestres').back = () => close();
 }

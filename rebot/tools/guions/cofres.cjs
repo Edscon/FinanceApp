@@ -58,7 +58,7 @@ module.exports = async (page, shot) => {
   const net = async (on) => must(!(await page.locator('.vel.on').count()), `${on}: queda una finestra oberta`);
   // Espera que s'acabi d'obrir. Si surt un heroi nou, primer se'l veu a ell
   const obert = async () => {
-    await page.waitForSelector('.vel.on .obrint.obert, .vel.on .tria-peca, .vel.on .heroi-nou', { timeout: 8000 });
+    await page.waitForSelector('.vel.on .obrint.obert, .vel.on .tria-cinc, .vel.on .heroi-nou', { timeout: 8000 });
     while (await page.locator('.vel.on .heroi-nou').count()) {
       await page.click('.vel.on .heroi-nou .tria');
       await page.waitForTimeout(500);
@@ -131,12 +131,12 @@ module.exports = async (page, shot) => {
     await targ('fusta').scrollIntoViewIfNeeded();
     await targ('fusta').locator('.obre').click();
     await obert();
-    await page.click('.vel.on .seguit');
-    must((await page.locator('.vel.on .seguit.si').count()) === 1, '«Obre seguit» no s’engega');
+    await page.click('.vel.on .obre-seguit');
+    must((await page.locator('.vel.on .obre-seguit.si').count()) === 1, '«Obre seguit» no s’engega');
     await page.waitForFunction(() => !window.rebot.save.cofres.fusta, null, { timeout: 12000 });
     await page.waitForTimeout(3600);
     const c = await desat();
-    must(c.safirs === b.safirs && c.equip.peces.length === b.equip.peces.length + 3 && !(await page.locator('.vel.on .seguit.si').count()), `obrir seguit: ${JSON.stringify([c.safirs, c.equip.peces.length])}`);
+    must(c.safirs === b.safirs && c.equip.peces.length === b.equip.peces.length + 3 && !(await page.locator('.vel.on .obre-seguit.si').count()), `obrir seguit: ${JSON.stringify([c.safirs, c.equip.peces.length])}`);
     await be('obrir seguit');
     await foto('un');
     await creu();
@@ -158,13 +158,13 @@ module.exports = async (page, shot) => {
     await targ('ferro').scrollIntoViewIfNeeded();
     await targ('ferro').locator('.boto.tria').click();
     await page.waitForTimeout(500);
-    await page.click('.tria-peca .boto');
-    must((await page.locator('.tria-peca').count()) === 1, 'sense triar-ne cap no s’ha de tancar');
+    await page.click('.tria-cinc .boto');
+    must((await page.locator('.tria-cinc').count()) === 1, 'sense triar-ne cap no s’ha de tancar');
     await page.locator('.cinc .peca').nth(3).click();
     await be('una de les cinc');
     await foto('calaixera');
     const triada = (await desat()).tria[3].m;
-    await page.click('.tria-peca .boto');
+    await page.click('.tria-cinc .boto');
     await page.waitForTimeout(500);
     const d = await desat();
     must(d.equip.peces.length === c.equip.peces.length + 1 && d.equip.peces.at(-1).m === triada && !d.tria && !d.disc.tria, 'no s’ha endut la que tocava');

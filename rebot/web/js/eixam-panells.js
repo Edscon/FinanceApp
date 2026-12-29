@@ -118,10 +118,11 @@ function obriria(slots, id, save) {
   if (!L.length) return null;
   const line = el('div', 'conj reaccions');
   line.append(el('span', null, L.length > 1 ? 'Reaccions noves:' : 'Reacció nova:'));
+  const curt = L.length > 2; // si en són moltes, només les icones: tot en una línia
   for (const [k, r] of L) {
     const vista = !save || save.reaccions[r];
     const c = menaEl(k, vista ? null : '?');
-    if (vista) c.append(reaccioEl(r));
+    if (vista && !curt) c.append(reaccioEl(r));
     else c.classList.add('per-veure');
     line.append(c);
   }
@@ -139,8 +140,8 @@ function parella(slots, id) {
 }
 
 // La finestreta on es veu un artefacte en acció (vegeu eixam-mostra.js), amb la seva icona en un racó (o les que digui `icones`). S'engega quan el panell ja és a la pàgina, que és
-// quan se sap quant fa. a: el que ja se'n porta; o: la targeta que hi puja
-function mostraEl(ids, a, o, icones = [ids.join('+')]) {
+// quan se sap quant fa. a: el que ja se'n porta
+function mostraEl(ids, a, icones = [ids.join('+')]) {
   const e = el('div', 'mostra');
   const cv = document.createElement('canvas');
   const ic = el('span', 'segells');
@@ -151,7 +152,7 @@ function mostraEl(ids, a, o, icones = [ids.join('+')]) {
     const r = Math.min(2.5, window.devicePixelRatio || 1);
     cv.width = Math.round(e.clientWidth * r);
     cv.height = Math.round(e.clientHeight * r);
-    if (!mostra(cv, { a, o, seed: hash(ids.join()) % 9973 })) e.classList.add('sense');
+    if (!mostra(cv, { a, seed: hash(ids.join()) % 9973 })) e.classList.add('sense');
   };
   return e;
 }
@@ -159,8 +160,7 @@ const engega = (body, mostra) => mostra && body.querySelectorAll('.mostra').forE
 export const ataca = (ids) => ids.some((id) => !ARTEFACTES[id] || !ARTEFACTES[id].tal); // els talismans no ataquen: no tenen res per ensenyar
 
 // Una targeta: un artefacte nou, amb el que fa, o un que ja es porta, amb els números que li milloren. El marc, el color i la cinta són els de la raresa.
-// viva: si ha de portar la finestreta on es veu el que fa (els talismans no en tenen: no ataquen)
-function targeta(s, o, i, save, viva = false) {
+function targeta(s, o, i, save) {
   const especial = EXTRES[o.id];
   const { slots } = s;
   const a = ARTEFACTES[o.id] || RECEPTES[o.id];
@@ -173,10 +173,8 @@ function targeta(s, o, i, save, viva = false) {
   c.style.setProperty('--c', RARESES[r].color);
   frame(c, { fill: FONS_RAR[r], inner: r ? RARESES[r].color : LINIA.nou, marc: MARC_RAR[r], seed: hash(o.id) });
   const ids = duu ? duu.ids : [o.id];
-  const ambMostra = viva && !especial && ataca(ids);
-  if (ambMostra) c.classList.add('amb-mostra');
-  const ic = ambMostra ? mostraEl(ids, duu || null, o) : el('div', 'ic');
-  if (!ambMostra) ic.append(iconEl(especial ? especial.icon : ids.join('+'), 50));
+  const ic = el('div', 'ic');
+  ic.append(iconEl(especial ? especial.icon : ids.join('+'), 56));
   const tx = el('div', 'tx');
   if (especial) tx.append(el('div', 'nom', especial.name), el('div', 'desc', especial.desc));
   else {
@@ -242,7 +240,7 @@ function escolta(fn) {
 }
 
 // Pujada de nivell: tria una targeta, o paga per canviar-les. `queden`: quantes tries més vindran darrere
-export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCanvi = null, rapid = false, save = null, mostra = null }) {
+export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCanvi = null, rapid = false, save = null }) {
   const body = el('div', 'cos eixam-tria');
   body.append(el('h2', 'titol', T('Nivell {n}', { n: level })), el('p', 'sub', queden > 1 ? T('Tria’n un. Te’n queden {n} més.', { n: queden }) : queden ? 'Tria’n un. Te’n queda un altre.' : 'Tria’n un.'));
   let done = false;
@@ -260,7 +258,7 @@ export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCa
     }, 170);
   };
   const L = ofertes.map((o, i) => {
-    const c = targeta(s, o, i, save, !!mostra);
+    const c = targeta(s, o, i, save);
     c.addEventListener('click', () => pick(o, c));
     body.append(c);
     return c;
@@ -283,10 +281,8 @@ export function tria({ s, level, ofertes, queden, onPick, or = 0, preu = 0, onCa
     body.append(peu);
   }
   show(body, `rapid${rapid ? ' altres' : ''}`);
-  // Amb targetes llargues no hi cap tot: la filera se'n va, que ja és a baix, al camp, i el botó no la trepitja
-  const v = body.parentElement;
-  body.classList.toggle('just', !!v && v.scrollHeight > v.clientHeight + 1);
-  engega(body, mostra);
+  // Amb targetes llargues, primer se'n va la filera, que ja és a baix, al camp; després tot s'estreny; i al final, amb què combina
+  encabeix(body, ['just', 'estret', 'curt']);
   // Cada targeta fa el seu soroll en sortir: l'orella sap si n'hi ha cap de bona abans que l'ull
   ofertes.forEach((o, i) => A.play('targeta', { k: o.rar || 0, i, d: 0.03 + 0.06 * i }, 0));
   const bo = Math.max(...ofertes.map((o) => o.rar || 0));
@@ -392,6 +388,7 @@ export function ulti({ s, ofertes, mostra, onPick }) {
     return c;
   });
   show(body, 'rapid ultis');
+  encabeix(body, ['estret', 'curt', 'minim']); // amb la lletra gran, el que s'escurça és la demostració
   ofertes.forEach((u, i) => A.play('targeta', { k: 3, i, d: 0.05 + 0.08 * i }, 0));
   A.buzz([20, 30, 50]);
   engega(body, mostra);
@@ -484,6 +481,13 @@ export function tornar({ total, onTria }) {
   };
 }
 
+// Tot ha de cabre sense baixar: mentre no hi càpiga, es va estrenyent un pas més
+function encabeix(body, passos) {
+  const v = body.parentElement;
+  body.classList.remove(...passos);
+  for (const c of passos) if (v && v.scrollHeight > v.clientHeight + 1) body.classList.add(c);
+}
+
 // L'altar: tria'n una de tres o, amb prou or, emporta-te-les totes. onPick(id): la triada, o null si són totes
 export function altar({ s, gran, ofertes, preu, save, onPick }) {
   const body = el('div', 'cos eixam-tria eixam-altar');
@@ -520,6 +524,7 @@ export function altar({ s, gran, ofertes, preu, save, onPick }) {
   peu.append(b, el('span', null, T('En tens {n}', { n: s.gold })));
   body.append(peu);
   show(body, `rapid altar${gran ? ' gran' : ''}`);
+  encabeix(body, ['estret']);
   ofertes.forEach((id, i) => A.play('targeta', { k: TROBALLES[id].rar, i, d: 0.05 + 0.07 * i }, 0));
   const bo = Math.max(...ofertes.map((id) => TROBALLES[id].rar));
   if (bo > 1) A.buzz(bo > 2 ? [20, 30, 50] : 14);
@@ -609,6 +614,7 @@ export function mercader({ s, X, onSurt, save = null }) {
       b.append(p);
       peu.append(b);
     } else peu.append(el('span', null, 'Toca’n un per vendre’l'));
+    encabeix(body, ['estret', 'curt', 'minim']); // el botó de seguir, sempre a la vista
   };
   const surt = () => {
     escolta(null);
@@ -618,6 +624,7 @@ export function mercader({ s, X, onSurt, save = null }) {
   pinta();
   body.append(cap, taula, teus, peu, button('Segueix', surt));
   show(body, 'rapid mercat').back = surt;
+  encabeix(body, ['estret', 'curt', 'minim']);
   escolta((e) => {
     const i = ['1', '2', '3'].indexOf(e.key);
     if (i >= 0 && taula.children[i]) taula.children[i].click();
@@ -718,8 +725,9 @@ export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
     const casa = casaEl(nou);
     if (casa) tx.append(casa);
     tx.append(xifresEl(s, nou, { max: 3 }));
-    const e = ambMostra && mostraEl(ids, nou, null);
+    const e = ambMostra && mostraEl(ids, nou);
     cos.append(e || ic, tx);
+    encabeix(body, ['estret', 'curt']); // abans d'engegar: la finestreta pren la mida que li toca
     if (e && cos.isConnected) e.engega(mostra);
   };
   pinta();
@@ -731,6 +739,7 @@ export function fornal({ s, premi, parelles, onFuse, onSkip, mostra = null }) {
     onSkip();
   }, 'fluix'));
   show(body, 'rapid');
+  encabeix(body, ['estret', 'curt']);
   engega(body, mostra);
   escolta((e) => {
     if (e.key === 'Enter') go.click();
@@ -774,7 +783,7 @@ export function receptari({ save, onMarca, onClose, obre = null, mostra = null }
     }
     c.dataset.id = id;
     frame(c, { fill: on ? '#2a2418' : '#201f26', inner: on ? '#c9963a' : vista ? LINIA.fos : LINIA.nou, marc: vista ? 'trena' : on ? 'or' : null, seed: hash(id) });
-    const ic = viva ? viu(id, () => mostraEl(a.ids, a, null)) : el('div', 'ic');
+    const ic = viva ? viu(id, () => mostraEl(a.ids, a)) : el('div', 'ic');
     if (!viva) ic.append(iconEl(id, gran ? 48 : 60));
     const tx = el('div', 'tx');
     tx.append(el('div', 'nom', vista ? put(nomDe(a)) : 'Per descobrir'));
@@ -811,7 +820,7 @@ export function receptari({ save, onMarca, onClose, obre = null, mostra = null }
     const c = el('div', `carta eix recepta${viva ? ' amb-mostra' : ''}${tancat ? ' oculta per-obrir' : ''}`);
     c.dataset.id = art;
     frame(c, { fill: tancat ? '#1b1a20' : '#201f26', inner: LINIA.nou, marc: tancat ? null : 'ferro', seed: hash(art) });
-    const ic = viva ? viu(art, () => mostraEl([art], { ids: [art], lvl: MAX_LVL, own: false }, null)) : el('div', 'ic');
+    const ic = viva ? viu(art, () => mostraEl([art], { ids: [art], lvl: MAX_LVL, own: false })) : el('div', 'ic');
     if (!viva) ic.append(iconEl(art, tancat ? 44 : 54));
     const tx = el('div', 'tx');
     const rar = el('div', 'rar');
@@ -918,7 +927,7 @@ export function receptari({ save, onMarca, onClose, obre = null, mostra = null }
       c.dataset.id = id;
       frame(c, { fill: '#201f26', inner: vista ? MENES[r.de[0]].color : LINIA.nou, marc: vista ? 'ferro' : null, seed: hash(id) });
       const a = viva && perReaccio(id);
-      const ic = viva ? viu(id, () => mostraEl(a.ids, a, null, r.de.map((m) => MENES[m].icon))) : el('div', 'ic doble');
+      const ic = viva ? viu(id, () => mostraEl(a.ids, a, r.de.map((m) => MENES[m].icon))) : el('div', 'ic doble');
       if (!viva) ic.append(...r.de.map((m) => iconEl(MENES[m].icon, 36)));
       const tx = el('div', 'tx');
       const nom = el('div', 'nom', vista ? null : 'Per descobrir');
@@ -1080,7 +1089,7 @@ export function llista({ s, onClose, mostra = null }) {
     const c = el('div', `carta eix${viva ? ' amb-mostra' : ''}`);
     c.dataset.id = id;
     frame(c, { fill: '#201f26', inner: fos(a) ? LINIA.fos : LINIA.nou, marc: fos(a) ? 'trena' : MARC[a.lvl], seed: hash(id) });
-    const ic = viva ? mostraEl(a.ids, { ids: a.ids, lvl: a.lvl, own: a.own, mes: a.mes || 0, m: a.m || {} }, null) : el('div', 'ic');
+    const ic = viva ? mostraEl(a.ids, { ids: a.ids, lvl: a.lvl, own: a.own, mes: a.mes || 0, m: a.m || {} }) : el('div', 'ic');
     if (!viva) ic.append(iconEl(id, a.ids.length > 1 ? 52 : 42));
     const tx = el('div', 'tx');
     const rar = el('div', 'rar');

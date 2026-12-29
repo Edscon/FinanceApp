@@ -6,6 +6,7 @@ import * as VESTITS from './vestits.js';
 import { MONEDES, clausComptades } from './monedes.js';
 import { HEROES } from './data.js';
 import { finestra, creu, embolcall } from './mapes-panell.js';
+import { imatgeEl } from './imatges.js';
 import { bustEl, figuraEl, fragmentEl } from './herois-panell.js';
 import { queHiHa } from './cofres-panell.js';
 import { COFRES, iconaClau } from './cofres.js';
@@ -20,13 +21,7 @@ function finsQuan(k) {
   const d = new Date(TEMP.ultimDia(k) * 86400000);
   return T('Fins al {d} de {mes}', { d: d.getUTCDate(), mes: tr(MESOS[d.getUTCMonth()]) });
 }
-const paisatge = (t) => {
-  const im = el('img', 'fons');
-  im.src = `assets/art/tem_${t.id}.webp`;
-  im.alt = '';
-  im.draggable = false;
-  return im;
-};
+const paisatge = (t) => imatgeEl(`tem_${t.id}`, 'fons');
 // El nivell: la gemma amb el número a dins
 const gemma = (n, mida) => {
   const q = el('span', 'gemma-nv');

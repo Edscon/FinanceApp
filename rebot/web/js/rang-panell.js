@@ -6,7 +6,7 @@ import { MARC_RAR } from './eixam-panells.js';
 import { aconseguits } from './monedes-panell.js';
 import { MONEDES } from './monedes.js';
 import { SPRITES, drawSprite } from './art.js';
-import { carrega } from './imatges.js';
+import { imatgeEl, quanHiSiguin } from './imatges.js';
 import { HEROES } from './data.js';
 import { caraDe } from './cares.js';
 import { RARS, rarDe } from './herois.js';
@@ -131,10 +131,7 @@ function peu(c, W, abast, jo) {
 // Els tres primers, dempeus a sobre de les pedres del quadre (vegeu art/maquetes/fig_podi.py), amb el nom i la marca a la cara de cada una
 function podi(c, W, L) {
   const box = el('div', 'podi-arena');
-  const im = el('img');
-  im.src = 'assets/art/ret_podi.webp';
-  im.alt = '';
-  box.append(im);
+  box.append(imatgeEl('ret_podi'));
   for (const f of L) {
     const p = el('button', `al-podi p${f.n}${f.jo ? ' jo' : ''}`);
     p.type = 'button';
@@ -163,13 +160,13 @@ export function figura(id, w, h) {
   const cv = el('canvas');
   cv.width = midaPx(w);
   cv.height = midaPx(h);
-  carrega([nom]).then(() => {
+  quanHiSiguin([nom], () => {
     const [bx, by, bw, bh] = SPRITES[nom].box;
-    const k = Math.min(cv.width / bw, cv.height / bh);
+    const k = Math.min(cv.width / bw, cv.height / bh) * 0.97; // una mica d'aire, que la tinta no toqui la vora
     const x = cv.getContext('2d');
     x.setTransform(k, 0, 0, k, 0, 0);
-    drawSprite(x, nom, cv.width / 2 / k - (bx + bw / 2), cv.height / k - (by + bh), { res: Math.min(17, k) });
-  });
+    drawSprite(x, nom, cv.width / 2 / k - (bx + bw / 2), (cv.height * 0.99) / k - (by + bh), { res: Math.min(17, k) });
+  }, cv);
   return cv;
 }
 const segell = (n) => {

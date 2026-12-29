@@ -86,15 +86,16 @@ export function perRebots(hero) {
 export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm
   ? [...perEixam(triat(save).nit, save.hero), ...(Object.keys(save.equip.posat).length ? ['icones_equip'] : [])]
   : perRebots(save.hero));
-// I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins
+// I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, els cofres i les icones dels plafons (pesen poc, i són el primer que
+// s'obre), el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins
 // passat mig minut) i els mapes que vénen després.
 // L'altre mode no es baixa fins que es tria.
 export const deFonsAra = (save) => [
   ...[save.hero, ...companys(save)].map((id) => HEROES[id].sprite),
-  ...perJugar(save),
-  'icones_equip',
   'icones_casa',
   ...fulls('baguls'),
+  'icones_equip',
+  ...perJugar(save),
   'bustos',
   ...SOLES,
   ...(DUNGEONS[save.dungeon].swarm ? [...fulls('ulti'), ...MAPES.filter((m) => m !== triat(save).nit).flatMap((m) => perEixam(m, save.hero))] : []),

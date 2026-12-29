@@ -2,10 +2,10 @@
 // que surten d'un cofre i un heroi acabat d'obrir. Les regles són a herois.js, fragments.js i eixam-dades.js; aquí només s'ensenya i es toca.
 import { el, button, frame, iconEl, show, close, hubRefresh, hubOpen, shake, midaPx, masteryRow } from './ui.js';
 import { MARC_RAR } from './eixam-panells.js';
-import { MIDA_BUST, bustosAPunt, pintaBust, pintaFragment, teBust } from './bustos.js';
+import { MIDA_BUST, pintaBust, pintaFragment, teBust } from './bustos.js';
 import { fitxaDamunt } from './mapes-panell.js';
 import { SPRITES, drawSprite, passa, llumDe } from './art.js';
-import { carrega } from './imatges.js';
+import { carrega, quanHiSiguin } from './imatges.js';
 import { totDe } from './carregues.js';
 import { HEROES } from './data.js';
 import * as VESTITS from './vestits.js';
@@ -25,9 +25,7 @@ function llenc(w, h, cls, pinta) {
   cv.height = midaPx(h);
   cv.style.width = `calc(var(--u) * ${w})`;
   cv.style.height = `calc(var(--u) * ${h})`;
-  const fes = () => pinta(cv.getContext('2d'), cv.width, cv.height);
-  if (bustosAPunt()) fes();
-  else carrega(['bustos']).then(fes);
+  quanHiSiguin(['bustos'], () => pinta(cv.getContext('2d'), cv.width, cv.height), cv);
   return cv;
 }
 // id: un heroi (amb l'aspecte que duu) o un aspecte. seu: l'heroi amb el dibuix de sempre
@@ -35,6 +33,23 @@ const quinBust = (id) => (HEROES[id] && teBust(HEROES[id].sprite) ? HEROES[id].s
 export const bustEl = (id, w, seu = false) => llenc(w, (w * MIDA_BUST.h) / MIDA_BUST.w, 'pintura', (c, a, b) => pintaBust(c, seu ? id : quinBust(id), 0, 0, a, b));
 export const fragmentEl = (id, w) => llenc(w, (w * MIDA_BUST.h) / MIDA_BUST.w, 'fragment', (c, a) => pintaFragment(c, id, rarDe(id), 0, 0, a));
 
+// El que ocupa un heroi mentre camina, de les seves passes i del que es decanta: [esquerra, dreta, dalt, baix], des d'on toca a terra
+const DECANTA = 0.02;
+const ESTIRA = 0.015;
+const SALT = 0.7;
+function volta(nom) {
+  const V = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const n of [nom, `${nom}_c`, `${nom}_d`]) {
+    if (!SPRITES[n]) continue;
+    const [bx, by, bw, bh] = SPRITES[n].box;
+    const dec = Math.max(Math.abs(by), Math.abs(by + bh)) * DECANTA;
+    V[0] = Math.min(V[0], bx - dec);
+    V[1] = Math.max(V[1], bx + bw + dec);
+    V[2] = Math.min(V[2], by * (1 + ESTIRA) - SALT);
+    V[3] = Math.max(V[3], (by + bh) * (1 + ESTIRA));
+  }
+  return V;
+}
 // La figura sencera, caminant al lloc. Es para sola quan surt de la pantalla. nom: el dibuix, si no és el que duu ara
 export function figuraEl(id, w, h, nom = HEROES[id].sprite) {
   const cv = el('canvas', 'figura-viva');
@@ -44,9 +59,12 @@ export function figuraEl(id, w, h, nom = HEROES[id].sprite) {
   cv.style.height = `calc(var(--u) * ${h})`;
   const c = cv.getContext('2d');
   const [bx, by, bw, bh] = SPRITES[nom].box;
-  const k = Math.min((cv.width * 0.94) / bw, (cv.height * 0.86) / bh); // píxels per unitat del dibuix
-  const x = cv.width / 2 / k - (bx + bw / 2);
-  const y = cv.height / k - 3 - (by + bh);
+  const [esq, dreta, dalt, baix] = volta(nom);
+  // Píxels per unitat del dibuix: prou grossa, i que hi càpiga en totes les passes
+  const k = Math.min((cv.width * 0.94) / bw, (cv.height * 0.86) / bh, (cv.width * 0.98) / (dreta - esq), (cv.height * 0.98) / (baix - dalt));
+  const mig = cv.width / 2 / k - (bx + bw / 2);
+  const x = Math.max(cv.width * 0.01 / k - esq, Math.min(cv.width * 0.99 / k - dreta, mig));
+  const y = Math.max(cv.height * 0.01 / k - dalt, Math.min(cv.height * 0.99 / k - baix, cv.height / k - 3 - (by + bh)));
   let t0 = 0;
   const pinta = (t) => {
     if (t0 && !cv.isConnected) return;
@@ -70,10 +88,11 @@ export function figuraEl(id, w, h, nom = HEROES[id].sprite) {
     c.fillRect(px - bw, py - bw, bw * 2, bw * 2);
     c.restore();
     const b = quiet ? 0 : Math.abs(Math.sin(f));
-    drawSprite(c, quiet ? nom : passa(nom, f), x, y - b * 0.7, { res: Math.min(17, k), sy: 1 + (quiet ? 0 : (b - 0.5) * 0.03), lean: quiet ? 0 : Math.sin(f) * 0.02 });
+    drawSprite(c, quiet ? nom : passa(nom, f), x, y - b * SALT, { res: Math.min(17, k), sy: 1 + (quiet ? 0 : (b - 0.5) * 2 * ESTIRA), lean: quiet ? 0 : Math.sin(f) * DECANTA });
     if (!quiet) requestAnimationFrame(pinta);
   };
-  carrega(totDe(nom)).then(() => requestAnimationFrame(pinta));
+  carrega(totDe(nom)); // les passes: mentre no hi són, camina amb el dibuix de sempre
+  quanHiSiguin([nom], () => requestAnimationFrame(pinta), cv);
   return cv;
 }
 
@@ -198,7 +217,7 @@ export function fitxa(c, id, fresc = null) {
   const nom = el('div', 'capsal');
   nom.append(lv.open ? rombeEl(lv.level, r, 'gros') : iconEl('lock', 34), el('h2', 'titol', h.name));
   const mig = el('div', 'mig-fitxa');
-  const esq = el('div', 'numeros');
+  const esq = el('div', 'numeros-heroi');
   const cors = el('span', 'cors');
   for (let i = 0; i < st.hp / 2; i++) cors.append(iconEl('heart', 14));
   const pct = (x) => T('{n} %', { n: num(Math.round(x * 100)) });

@@ -3,6 +3,7 @@
 // El guió exporta async (page, shot) => {...}; shot(nom) desa una captura. Qualsevol error a la consola el fa fallar, tret dels que diu
 // que espera (exports.tolera, una expressió). Pot exportar també `abans(page, consulta)`, que s'executa abans d'obrir el joc.
 const { chromium } = require('playwright');
+const fs = require('fs');
 const path = require('path');
 
 const [, , script, query = '', w = '360', h = '760', dpr = '3'] = process.argv;
@@ -23,6 +24,9 @@ const outDir = process.env.REBOT_OUT || path.join(__dirname, '..', 'seguiment', 
   const shot = async (name, opts = {}) => {
     const file = path.join(outDir, name);
     await page.screenshot({ path: file, type: name.endsWith('.jpg') ? 'jpeg' : 'png', quality: name.endsWith('.jpg') ? 88 : undefined, ...opts });
+    if (process.env.REBOT_REPASSA) { // i, si es demana, què s'hi veu malament
+      for (const f of await require('./repassa.cjs')(page)) fs.appendFileSync(process.env.REBOT_REPASSA, JSON.stringify({ captura: name, mida: `${w}x${h}`, consulta: query, ...f }) + '\n');
+    }
     console.log('captura', file);
   };
   try {

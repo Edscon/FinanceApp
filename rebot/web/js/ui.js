@@ -1,11 +1,11 @@
 // ui.js — panells per sobre del joc (HTML), amb marcs dibuixats a tinta.
 import { shape, rng } from './ink.js';
-import { icon, iconaAPunt } from './icons.js';
+import { icon, fullsDe } from './icons.js';
 import { FORA, marcAPunt, pintaMarc } from './marcs.js';
-import { caresAPunt, pintaCara } from './cares.js';
+import { pintaCara } from './cares.js';
 import { RELIC, RELICS, FUSIONS, SETS, fusionOf, rarityOf, setCounts, setGain, setState } from './relics.js';
 import { SPRITES } from './art.js';
-import { carrega, hiEs, quanArribi } from './imatges.js';
+import { quanHiSiguin } from './imatges.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
@@ -121,17 +121,9 @@ export function frame(node, o = {}) {
   };
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(paint).observe(node);
   requestAnimationFrame(paint);
+  if (o.marc && !marcAPunt()) quanHiSiguin(['marcs'], paint); // mentre no arriba, un marc senzill
   return node;
 }
-
-// Les icones que s'han demanat abans que arribés el seu full: es pinten quan arriba
-let tard = [];
-quanArribi((f) => {
-  if (!f.startsWith('icones')) return;
-  const L = tard;
-  tard = L.filter(([name]) => !iconaAPunt(name));
-  for (const [name, pinta] of L) if (iconaAPunt(name)) pinta();
-});
 
 // Icona de tinta com a element; `size` en unitats de pantalla (360 = amplada del joc)
 export function iconEl(name, size) {
@@ -139,9 +131,7 @@ export function iconEl(name, size) {
   const cv = el('canvas', 'icona');
   cv.width = cv.height = px;
   cv.style.width = cv.style.height = `calc(var(--u) * ${size})`;
-  const pinta = () => cv.getContext('2d').drawImage(icon(name, px), 0, 0);
-  if (iconaAPunt(name)) pinta();
-  else tard.push([name, pinta]);
+  quanHiSiguin(fullsDe(name), () => cv.getContext('2d').drawImage(icon(name, px), 0, 0), cv);
   return cv;
 }
 
@@ -158,9 +148,7 @@ export function caraEl(id, size, anell) {
   const cv = el('canvas', 'icona cara');
   cv.width = cv.height = px;
   cv.style.width = cv.style.height = `calc(var(--u) * ${size})`;
-  const pinta = () => pintaCara(cv.getContext('2d'), id, 0, 0, px, anell);
-  if (caresAPunt()) pinta();
-  else carrega(['cares']).then(pinta);
+  quanHiSiguin(['cares'], () => pintaCara(cv.getContext('2d'), id, 0, 0, px, anell), cv);
   return cv;
 }
 
@@ -639,8 +627,7 @@ export function spriteEl(name, size, shadow = false) {
     c.fillStyle = '#34313c';
     c.fillRect(0, 0, px, px);
   };
-  if (hiEs(SPRITES[name].img)) pinta();
-  else carrega([SPRITES[name].img]).then(pinta);
+  quanHiSiguin([name], pinta, cv);
   return cv;
 }
 
@@ -1413,15 +1400,20 @@ export function settings(o) {
     if (fn) fn();
   };
   const torna = button(o.run ? 'Continua' : 'Torna', done(o.onClose));
-  if (o.run) {
-    // Per molt que s'hi porti, el botó de continuar sempre queda a la vista
-    const peu = el('div', 'peu-fix');
-    peu.append(torna);
-    body.append(peu);
-  } else body.append(torna);
-  if (o.onSkip) body.append(button('Salta el tutorial', done(o.onSkip), 'fluix'));
-  else if (o.run) body.append(sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit)));
-  else body.append(sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset)), el('p', 'versio', `Rebot ${VERSION}`));
+  const peu = el('div', o.run ? 'peu-fix' : '');
+  if (o.run) peu.append(torna);
+  body.append(o.run ? peu : torna);
+  const segon = o.onSkip ? button('Salta el tutorial', done(o.onSkip), 'fluix')
+    : o.run ? sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit))
+      : sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset));
+  body.append(segon);
+  if (!o.run && !o.onSkip) body.append(el('p', 'versio', `Rebot ${VERSION}`));
   show(body, 'fosc').back = done(o.onClose);
+  // Per molt que s'hi porti, els dos botons sempre queden a la vista: si no hi cap tot, van de costat, enganxats a baix
+  const v = body.parentElement;
+  if (o.run && v && v.scrollHeight > v.clientHeight + 1) {
+    peu.append(segon);
+    peu.classList.add('dos');
+  }
 }
 

@@ -784,7 +784,13 @@ export function titol(E) {
   const lloc = W - q - 40 * u;
   const ampleT = ctx.measureText(text).width;
   if (ampleT > lloc) mida *= lloc / ampleT;
-  const total = q + 8 * u + Math.min(ampleT, lloc);
+  // La línia de sota, tan gran com hi càpiga: tot el conjunt va al mig, amb aire a banda i banda
+  const sub = o.sub ? tr(o.sub) : '';
+  let petit = 11.5 * u;
+  ctx.font = `${petit}px "Rebot Text", sans-serif`;
+  const ampleS = sub ? ctx.measureText(sub).width : 0;
+  if (ampleS > lloc) petit *= lloc / ampleS;
+  const total = q + 8 * u + Math.min(Math.max(ampleT, ampleS), lloc);
   const x = (W - total) / 2;
   const k = ACC.calm ? 1 : clamp((o.t - 0.1) / 0.18, 0, 1);
   ctx.globalAlpha = a * k;
@@ -795,11 +801,7 @@ export function titol(E) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (o.sub) {
     ctx.globalAlpha = a * clamp((o.t - 0.32) * 5, 0, 1);
-    const petit = 11.5 * u;
-    ctx.font = `${petit}px "Rebot Text", sans-serif`;
-    const sub = tr(o.sub);
-    const w2 = ctx.measureText(sub).width;
-    retol(ctx, sub, x + q + 9 * u, y + 15 * u, petit * Math.min(1, (W - x - q - 14 * u) / w2), PAL.bone, 'left', 'Rebot Text');
+    retol(ctx, sub, x + q + 9 * u, y + 15 * u, petit, PAL.bone, 'left', 'Rebot Text');
   }
   ctx.globalAlpha = a * k;
   pintaCara(ctx, o.cara, x, y - q / 2, q, 'or');

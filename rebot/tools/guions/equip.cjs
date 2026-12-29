@@ -301,7 +301,7 @@ module.exports = async (page, shot) => {
       if (id === 'ferro') {
         await page.waitForSelector('.vel.on .cinc .peca', { timeout: 8000 });
         await page.locator('.vel.on .cinc .peca').nth(2).click();
-        await page.click('.vel.on .tria-peca .boto');
+        await page.click('.vel.on .tria-cinc .boto');
         await page.waitForTimeout(500);
       } else await page.waitForSelector('.vel.on .obrint.obert .de-peca', { timeout: 8000 });
       await page.waitForTimeout(900);
@@ -342,7 +342,7 @@ module.exports = async (page, shot) => {
     await page.locator('.baguls [data-id=ferro] .obre').click();
     await page.waitForSelector('.vel.on .cinc .peca', { timeout: 8000 });
     await page.locator('.vel.on .cinc .peca').first().click();
-    await page.click('.vel.on .tria-peca .boto');
+    await page.click('.vel.on .tria-cinc .boto');
     await page.waitForTimeout(500);
     const b = await obreAmb(false);
     must(b[1] === 2 && b[2] === 1, `en tornar-hi: ${b}`);

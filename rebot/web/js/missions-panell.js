@@ -9,6 +9,7 @@ import { featPrize } from './panells.js';
 import { MONEDES, clausComptades, suma } from './monedes.js';
 import { botoEuros } from './venda-panell.js';
 import { finestra, creu } from './mapes-panell.js';
+import { imatgeEl } from './imatges.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
 import { iconaClau } from './cofres.js';
 import { rng } from './ink.js';
@@ -270,9 +271,7 @@ export function passi(c) {
   const { save, day } = c.o;
   const M = save.mis.passi;
   const node = el('div', 'passi');
-  const pal = el('img', 'pal');
-  pal.src = 'assets/art/ret_passi.webp';
-  pal.alt = '';
+  const pal = imatgeEl('ret_passi', 'pal');
   const drap = el('div', 'drap');
   estendard(drap);
   const cap = el('div', 'cap-passi');

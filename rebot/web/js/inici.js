@@ -3,7 +3,7 @@
 // l'alçada que toqui.
 import { withAlpha, glow, noise1 } from './ink.js';
 import { drawSprite, sprite, llumDe, SPRITES } from './art.js';
-import { posa, carrega, quanArribi, imatge, hiEs } from './imatges.js';
+import { posa, quanArribi, quanHiSiguin, imatge, hiEs } from './imatges.js';
 import { HEROES, ENEMIES } from './data.js';
 import { companys } from './herois.js';
 import { THEMES } from './scene.js';
@@ -370,7 +370,7 @@ export function paintCard(cv, i) {
     }
   };
   pinta();
-  carrega(['inici_fons', PORTA[d.id], ...dinsDe(d), ...(cap ? [SPRITES[cap].img] : [])]).then(pinta);
+  quanHiSiguin(['inici_fons', PORTA[d.id], ...dinsDe(d), ...(cap ? [cap] : [])], pinta);
 }
 
 // La vista d'un mapa de l'Eixam per a la seva targeta: el camp cap a l'horitzó, el fanal encès i, al fons, el cap final a contrallum
@@ -455,5 +455,5 @@ export function paintNight(cv, nit, closed) {
     ctx.fillRect(0, 0, w, h);
   };
   pinta();
-  carrega([V.terra, ...[cap, V.prop, V.lluny, ...V.drets, ...(V.torre ? [V.torre] : [])].map((n) => SPRITES[n].img)]).then(pinta);
+  quanHiSiguin([V.terra, cap, V.prop, V.lluny, ...V.drets, ...(V.torre ? [V.torre] : [])].map((n) => (SPRITES[n] ? SPRITES[n].img : n)), pinta);
 }

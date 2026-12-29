@@ -9,7 +9,7 @@ import { put } from './i18n.js';
 const COP = '#f0e6d2';
 const ALTRES = {
   fuetada: { name: 'El molinet', icon: 'arrencada', color: COP },
-  fanal: { name: 'Els fanals', icon: 'cap', color: '#ffb35a' },
+  fanal: { name: 'Els fanals', icon: 'jugar', color: '#ffb35a' },
   bomba: { name: 'Les bombes', icon: 'polvora', color: '#ff8a4a' },
   ball: { name: 'El Gegant', icon: 'elite', color: '#e2574f' }, // quan balla, s'emporta els altres
   esclat: { name: 'L’esclat', icon: 'esclat', color: '#ffe08a' },

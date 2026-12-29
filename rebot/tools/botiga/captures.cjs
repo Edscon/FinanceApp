@@ -37,7 +37,7 @@ module.exports = [
         window.rebot.steps(2);
       }, j.BASE);
       await j.page.waitForSelector('.vel.on .carta.eix');
-      await j.page.waitForTimeout(3200); // que les mostres de les targetes ja facin el seu atac
+      await j.page.waitForTimeout(900); // que les targetes ja hagin entrat
     },
   },
   {

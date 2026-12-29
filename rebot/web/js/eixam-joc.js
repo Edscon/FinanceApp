@@ -1510,7 +1510,7 @@ function panells() {
     E.tecles.clear();
     const obre = (ofertes, rapid) => PANELL.tria({
       s, level: s.level - s.pending + 1, ofertes, queden: s.pending - 1, onPick: pren, rapid,
-      or: s.gold, preu: X.preuCanvi(s), save: E.save, mostra,
+      or: s.gold, preu: X.preuCanvi(s), save: E.save,
       onCanvi: X.hiHaAltres(s, ofertes) ? () => {
         const n = X.canvia(s, ofertes);
         if (n) obre(n, true);

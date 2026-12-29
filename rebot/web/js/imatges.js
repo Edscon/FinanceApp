@@ -6,6 +6,7 @@ import { SOLES } from './taula-icones.js';
 
 const LLOC = new URL('../assets/art/', import.meta.url).href;
 const COPS = 5; // si un fitxer falla tantes tongades seguides, no s'espera més
+const ESPERA = [4000, 12000]; // un que ha fallat es torna a demanar al cap de tant i, si ja ha fallat molts cops, de més
 // Els que es fan servir a cada fotograma es guarden ja descomprimits: si el navegador els oblida, refer-los atura el joc un moment
 const SEMPRE = new Set(['icones_inici', 'icones', 'marcs', 'efectes', 'atacs']);
 // Un fitxer: { im, ok, espera, blob: tal com ha arribat, obert: descomprimit de moment, falla: quan ha fallat, cops: quantes tongades }
@@ -54,7 +55,7 @@ async function baixa(f, fons) {
 
 function demana(f, fons = false) {
   const vell = fets.get(f);
-  if (vell && !(vell.falla && performance.now() > vell.falla + 4000)) return vell;
+  if (vell && !(vell.falla && performance.now() > vell.falla + ESPERA[vell.cops < COPS ? 0 : 1])) return vell;
   const d = { im: null, ok: false, espera: null, blob: null, obert: null, falla: 0, cops: vell ? vell.cops : 0 };
   fets.set(f, d);
   d.espera = (async () => {
@@ -64,6 +65,7 @@ function demana(f, fons = false) {
         Object.assign(d, await baixa(f, fons));
         d.ok = true;
         for (const nom of dins.get(f) || [f]) for (const avisa of oients) avisa(nom);
+        repassa();
         return true;
       } catch (_) { /* s'hi torna */ }
     }
@@ -117,6 +119,56 @@ export function hiEs(nom) {
   return !!d && d.ok;
 }
 
+// El que es pinta un sol cop (un cofre, un retrat, el fons d'una pantalla) espera aquí fins que hi ha tots els dibuixos que li calen. Si algun falla, es
+// torna a demanar tantes vegades com calgui: una estona sense connexió no hi ha de deixar cap forat. `node`: l'element on es pinta, si n'hi ha
+const esperen = new Set();
+let rellotge = 0;
+const totsHiSon = (F) => F.every((f) => fets.has(f) && fets.get(f).ok);
+export function quanHiSiguin(noms, fes, node = null) {
+  const F = fitxers(noms);
+  if (totsHiSon(F)) return void fes();
+  if (node) node.classList.add('arribant');
+  esperen.add({ F, fes, node });
+  F.forEach((f) => demana(f));
+  if (!rellotge) rellotge = setInterval(repassa, 1000);
+}
+function repassa() {
+  for (const q of esperen) {
+    if (!totsHiSon(q.F)) {
+      q.F.forEach((f) => demana(f));
+      continue;
+    }
+    esperen.delete(q);
+    if (q.node) q.node.classList.remove('arribant');
+    q.fes();
+  }
+  if (esperen.size > 400) for (const q of esperen) if (q.node && !q.node.isConnected) esperen.delete(q); // molta estona sense connexió: els que ja no es veuen
+  if (esperen.size || !rellotge) return;
+  clearInterval(rellotge);
+  rellotge = 0;
+}
+// Torna la connexió: el que havia fallat es demana de seguida
+if (typeof addEventListener === 'function') {
+  addEventListener('online', () => {
+    for (const d of fets.values()) if (d.falla) d.falla = -1e9;
+    repassa();
+  });
+}
+// Un dibuix sencer (un paisatge, una corona) posat en una <img>, o de fons d'un element
+const adreca = (f) => {
+  const { im } = fets.get(f);
+  return im.src || `${LLOC}${f}.webp`;
+};
+export function imatgeEl(nom, cls = '') {
+  const im = document.createElement('img');
+  if (cls) im.className = cls;
+  im.alt = '';
+  im.draggable = false;
+  quanHiSiguin([nom], () => (im.src = adreca(nom)));
+  return im;
+}
+export const posaFons = (node, nom) => quanHiSiguin([nom], () => (node.style.backgroundImage = `url("${adreca(nom)}")`));
+
 // Carrega els fitxers d'una llista de dibuixos, uns quants alhora. `avis(k)` rep la part feta, de 0 a 1, segons el que pesen.
 export function carrega(noms, avis = null, alhora = 8) {
   const cua = fitxers(noms);
@@ -140,10 +192,11 @@ let fils = 0;
 function corre() {
   while (fils < FONS && cua.length) {
     const f = cua.shift();
-    if (fets.has(f)) continue;
+    if (fets.has(f) && !fets.get(f).falla) continue;
     fils++;
-    demana(f, true).espera.then(() => {
+    demana(f, true).espera.then((be) => {
       fils--;
+      if (!be) setTimeout(() => (cua.push(f), corre()), ESPERA[1]); // sense presses, però que acabi arribant
       corre();
     });
   }

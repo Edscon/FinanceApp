@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "29 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.098",
- "nota_pla": "Els ajustos que has demanat després de provar el joc estan fets. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "versio": "0.099",
+ "nota_pla": "El repàs visual que has demanat està fet. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -4848,9 +4848,44 @@
   {
    "nom": "Repàs visual sencer",
    "versio": "0.099",
-   "estat": "en_curs",
-   "resum": "Repàs sencer de tot el que es veu.",
-   "fet": []
+   "estat": "fet",
+   "resum": "Repàs sencer de tot el que es veu: cada dibuix, cada personatge i cada pantalla.",
+   "fet": [
+    "Els cofres ja es veuen sempre. Si un dibuix no arribava a la primera, es quedava en blanc fins que tornaves a entrar a la pantalla. Ara el joc el torna a demanar tot sol fins que arriba, i una prova nova ho comprova a les pantalles amb més dibuixos.",
+    "L’Home llop, refet. Tenia les cuixes separades del cos i, en moure’s, semblava tallat.",
+    "Més de cent cinquanta dibuixos tenien un tros tallat a la vora: puntes d’arma, flames, banyes, ales. Refets, tots surten sencers.",
+    "A les pantalles d’heroi, nou figures quedaven retallades pels costats; la que més, l’Arlequí. Ara hi caben totes.",
+    "En pujar de nivell, cada targeta ensenya l’objecte i prou, sense la demostració: són més petites, i les tres i el botó de canviar-les es veuen senceres, sense baixar la pantalla.",
+    "En mòbils petits o amb la lletra gran, al Mercader, a la fornal i a la tria d’ulti s’havia de baixar per trobar els botons. Ara tot es fa petit fins que hi cap. A la pausa, «Continua» i «Abandona la partida» queden sempre a la vista.",
+    "Textos que es tapaven, es partien o se sortien del seu lloc, arreglats als quatre idiomes i amb la lletra gran.",
+    "Un repassador automàtic mira cada captura de les proves i avisa si hi ha un dibuix en blanc o un text tapat, tallat o partit."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/646-cofres.jpg",
+     "peu": "Els cofres de la botiga."
+    },
+    {
+     "fitxer": "shots/647-llop.jpg",
+     "peu": "L’Home llop, abans i ara."
+    },
+    {
+     "fitxer": "shots/648-figures.jpg",
+     "peu": "Postures d’atac, abans i ara."
+    },
+    {
+     "fitxer": "shots/649-pujada.jpg",
+     "peu": "Pujar de nivell, abans i ara."
+    },
+    {
+     "fitxer": "shots/650-icones.jpg",
+     "peu": "Icones, abans i ara."
+    },
+    {
+     "fitxer": "shots/651-caben.jpg",
+     "peu": "El Mercader i la fornal en un mòbil petit amb la lletra gran, abans i ara."
+    }
+   ]
   }
  ],
  "idees": {
@@ -5646,5 +5681,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.098 està lliurada, amb els ajustos que has demanat"
+ "pausa": "En pausa: la versió 0.099 està lliurada, amb el repàs visual i les targetes que has demanat"
 }

@@ -8,14 +8,15 @@ import { iconaClau } from './cofres.js';
 import { queObre } from './proeses.js';
 import { MONEDES, MES, clausComptades, mesDe } from './monedes.js';
 import { mira, marca } from './anuncis.js';
+import { carrega, imatgeEl } from './imatges.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 
-const CORONA = { true: 'assets/art/final_guany.webp', false: 'assets/art/final_perd.webp' };
+const CORONA = { true: 'final_guany', false: 'final_perd' };
 // El dibuix que corona la targeta es demana en començar la partida: quan s'acaba, ja hi és
 export function prepara() {
-  for (const k in CORONA) new Image().src = CORONA[k];
+  carrega(Object.values(CORONA));
 }
 
 // gran: [xifra, etiqueta], el que es veu sota el títol. punts i rang: els punts del viatge i el que en diu RANG.apunta, a l'Eixam.
@@ -29,10 +30,9 @@ export function ending(o) {
   const body = el('div', 'cos fi final');
   const card = el('div', `fitxa-fi ${won ? 'guany' : 'derrota'}`);
   frame(card, { fill: '#17161b', inner: '#6d665f', line: 2.6, shade: 0.14, light: 0.03, seed: 41 });
-  const corona = el('img', 'corona');
-  corona.src = CORONA[!!won];
-  corona.alt = '';
-  card.append(corona, el('h2', 'titol', title), el('p', 'on', sub));
+  const corona = imatgeEl(CORONA[!!won], 'corona');
+  const titol = el('h2', 'titol', title);
+  card.append(corona, titol, el('p', 'on', sub));
   card.append(el('span', 'que', gran[1]), el('b', 'gran', String(gran[0])));
   if (o.rang) card.append(rangEl(o.punts, o.rang));
   if (o.lloc) card.append(...o.lloc);
@@ -55,9 +55,19 @@ export function ending(o) {
     const v = show(body, `fi ${won ? 'guany' : 'derrota'}`);
     const an = button('Anàlisi del combat', () => analisi(o, obre), 'fluix analisi');
     v.append(an);
+    encaixa(titol, card);
   };
   obre();
   if (o.punts && card.querySelector('.pt')) compta([[card.querySelector('.pt'), o.punts]]);
+}
+
+// Un títol llarg («Temps esgotat») es fa més petit fins que hi cap, sense tocar el marc
+function encaixa(titol, card) {
+  titol.style.fontSize = '';
+  const g = document.createRange();
+  g.selectNodeContents(titol);
+  const k = (card.clientWidth * 0.86) / g.getBoundingClientRect().width;
+  if (k < 1) titol.style.fontSize = `calc(${getComputedStyle(titol).fontSize} * ${k.toFixed(3)})`;
 }
 
 // El que s'ha guanyat, i el botó que ho multiplica, que surt per la dreta de la targeta

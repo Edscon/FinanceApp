@@ -944,8 +944,11 @@ module.exports = async (page, shot) => {
     await traduit('tria de mapa');
     await alLloc('tria de mapa');
     if (!vistos) {
-      must(/Venç el cap de 3 mapes \(0\/3\)/.test(F.text) && !(await cartaDe('far').locator('.entra-mapa').count()), `no diu com s’obre: ${F.text}`);
-      await shot('eixam-far-tancat.jpg');
+      must((mes ? /\(0\/3\)/ : /Venç el cap de 3 mapes \(0\/3\)/).test(F.text) && !(await cartaDe('far').locator('.entra-mapa').count()), `no diu com s’obre: ${F.text}`);
+      // Què cal per obrir-lo, en una filera: ni trepitja la descripció ni surt de la targeta
+      const [t, k, y] = await cartaDe('far').evaluate((e) => [e, e.querySelector('.tx'), e.querySelector('.cal')].map((x) => x.getBoundingClientRect()).map((r) => [r.top, r.bottom, r.width]));
+      must(y[0] >= k[1] - 1 && y[1] <= t[1] && y[2] > t[2] * 0.6, `el que cal per obrir el far no hi cap bé: ${JSON.stringify([t, k, y])}`);
+      await shot(mes ? `eixam-far-tancat-${mes}.jpg` : 'eixam-far-tancat.jpg');
       return;
     }
     must(F.graus === ['o---', 'oo--', 'ooo-', 'oooo'][grau], `els graus del far, amb ${caps}: ${JSON.stringify(F)}`);
@@ -978,7 +981,8 @@ module.exports = async (page, shot) => {
     await R(() => window.rebot.manual(true));
     const e = await mira('({ nit: E.s.nit, grau: E.s.grau, avis: E.avis && E.avis.text })');
     must(e.nit === 'cementiri' && e.grau === 2 && e.avis === 'El Cementiri · Infern', `no és un viatge a l’Infern: ${JSON.stringify(e)}`);
-    await page.waitForTimeout(900);
+    await R(() => window.rebot.steps(70)); // que el camp ja s'hagi aclarit
+    await page.waitForTimeout(300);
     await shot('eixam-grau-inici.jpg');
     // A la pausa també hi diu el grau
     await R(() => window.rebotBack());
@@ -1201,7 +1205,7 @@ module.exports = async (page, shot) => {
     return;
   }
   if (what === 'mostres') {
-    // Que es vegi què fas: a cada targeta, l'artefacte en acció; l'estrena d'un de nou; l'anell que s'omple; i qui ha fet el mal
+    // Que es vegi què fas: a cada targeta, l'objecte; l'estrena d'un de nou; l'anell que s'omple; i qui ha fet el mal
     const quin = [q.get('idioma'), q.has('text') && 'gran'].filter(Boolean).join('-');
     const foto = (nom, n) => shot(quin ? `eixam-${nom}-${quin}.jpg` : `${n}-eixam-${nom}.jpg`);
     await R(async (base) => {
@@ -1218,29 +1222,21 @@ module.exports = async (page, shot) => {
       Object.assign(window, { X, P, J, mira });
     }, base);
     const missing = () => R(() => window.rebot.I18N.missing());
-    // La tria: una finestreta per a cada artefacte que ataca, i cap per a un talismà
+    // La tria: a cada targeta, el dibuix de l'objecte i prou, i tot es veu sense baixar
     await R(() => {
       const E = J.estat();
       const { s } = E;
       s.pending = 0;
       window.L = [X.carta(s, 'tall', 2), X.carta(s, 'cometa', 1), X.carta(s, 'pedra', 0)];
-      P.tria({ s, level: 23, ofertes: L, queden: 0, onPick: (o) => X.take(s, o), or: s.gold, preu: X.preuCanvi(s), save: E.save, onCanvi: () => {}, mostra: J.mostra });
+      P.tria({ s, level: 23, ofertes: L, queden: 0, onPick: (o) => X.take(s, o), or: s.gold, preu: X.preuCanvi(s), save: E.save, onCanvi: () => {} });
     });
     await page.waitForTimeout(700);
     const A = await R(() => {
-      const { s } = J.estat();
-      const abans = X.desa(s);
-      const vist = [mira()];
-      const n = [];
-      for (let k = 0; k < 3; k++) {
-        for (let i = 0; i < 12; i++) n.push(J.avancaMostres(1 / 30));
-        vist.push(mira());
-      }
-      return { finestres: [...document.querySelectorAll('.vel.on .carta.eix')].map((c) => !!c.querySelector('.mostra > canvas')), n: [...new Set(n)], vist, igual: X.desa(s) === abans };
+      const v = document.querySelector('.vel.on');
+      return { icones: [...v.querySelectorAll('.carta.eix')].map((c) => c.querySelectorAll('.ic > .icona').length), mostres: v.querySelectorAll('.mostra').length, sobra: v.scrollHeight - v.clientHeight, peu: Math.round(window.innerHeight - v.querySelector('.peu-tria').getBoundingClientRect().bottom) };
     });
-    must(A.finestres.join() === 'true,true,false' && A.n.join() === '2', `les finestretes: ${JSON.stringify([A.finestres, A.n])}`);
-    must(A.vist[0].every((_, i) => new Set(A.vist.map((v) => v[i])).size === 4), `una finestreta no es mou: ${JSON.stringify(A.vist)}`);
-    must(A.igual, 'ensenyar una mostra canvia la partida');
+    must(A.icones.join() === '1,1,1' && !A.mostres, `les targetes de pujar de nivell: ${JSON.stringify(A)}`);
+    must(A.sobra <= 0 && A.peu >= 0, `la tria no hi cap sencera: ${JSON.stringify(A)}`);
     must(!(await cap()).length, `la tria, fora de lloc: ${JSON.stringify(await cap())}`);
     must(!(await missing()).length, `sense traduir: ${JSON.stringify(await missing())}`);
     await foto('mostres', 385);
@@ -1761,9 +1757,13 @@ module.exports = async (page, shot) => {
     const gent = await mira('E.s.foes.length');
     must(gent > 8, `hi ha poca gent: ${gent}`);
     await cau('temps', 0.35, 'E.s.indrets.atur > E.s.t', '398-eixam-temps.jpg');
-    const [x, tm] = await mira('[E.s.foes[0].x, E.s.tm]');
+    // Els que hi segueixen sent al cap d'un segon són on eren (els artefactes sí que en maten, mentrestant)
+    const [on, tm] = await mira('[Object.fromEntries(E.s.foes.map((e) => [e.id, [e.x, e.y]])), E.s.tm]');
     await fins(1);
-    must((await mira('E.s.tm')) - tm < 0.05 && Math.abs((await mira('E.s.foes[0].x')) - x) < 20, 'el temps no s’atura');
+    const [ara, tm2] = await mira('[E.s.foes.map((e) => [e.id, e.x, e.y]), E.s.tm]');
+    const queden = ara.filter(([id]) => on[id]);
+    const quiets = queden.filter(([id, x, y]) => Math.hypot(on[id][0] - x, on[id][1] - y) < 20).length;
+    must(tm2 - tm < 0.05 && queden.length > 3 && quiets >= queden.length * 0.8, `el temps no s’atura: ${JSON.stringify([tm2 - tm, quiets, queden.length])}`);
     await fins(4);
     await cau('esclat', 0.3, 'E.s.indrets.ona', '399-eixam-esclat.jpg');
     await fins(2);
@@ -2116,13 +2116,13 @@ module.exports = async (page, shot) => {
     must(n >= 3 && (await page.locator('.bloc-ulti .una-ulti.actiu').getAttribute('data-id')) === 'gelada', `a la pausa n’hi ha ${n}`);
     await traduit('pausa');
     await alLloc('pausa');
-    must(await page.locator('.vel.on .peu-fix .boto').isVisible(), 'a la pausa no es veu «Continua»');
+    must(await page.locator('.vel.on .peu-fix .boto:not(.fluix)').isVisible(), 'a la pausa no es veu «Continua»');
     await shot(nom(424, 'pausa'));
     await page.locator('.bloc-ulti .una-ulti[data-id=corbs]').click();
     await page.waitForTimeout(250);
     must((await page.locator('.bloc-ulti .una-ulti.actiu').getAttribute('data-id')) === 'corbs' && (await mira('E.s.ulti.id')) === 'corbs', 'no es canvia');
     must((await mira('[E.s.t, E.s.tm, E.s.ulti.c].join()')) === abans, 'canviar-la mou la càrrega o el temps');
-    await page.locator('.vel.on .peu-fix .boto').click();
+    await page.locator('.vel.on .peu-fix .boto:not(.fluix)').click();
     await page.waitForTimeout(400);
     must(!(await obert()), 'no es reprèn');
     await passos(20);

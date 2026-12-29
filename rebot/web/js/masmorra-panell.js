@@ -2,6 +2,7 @@
 // fitxa que explica què s'hi fa. Les regles són a masmorra.js, i el que passa a dins, a eixam-sala.js.
 import { el, button, frame, iconEl, show, close, shake, hash } from './ui.js';
 import { finestra, quadret } from './mapes-panell.js';
+import { imatgeEl } from './imatges.js';
 import { SALA } from './eixam-dades.js';
 import * as MAS from './masmorra.js';
 import { T, num } from './i18n.js';
@@ -19,9 +20,7 @@ function targeta(c) {
   const { save, day } = c.o;
   const card = el('div', 'carta-mapa masmorra');
   card.dataset.id = 'safirs';
-  const art = el('img', 'art');
-  art.src = 'assets/art/mapa_masmorra.webp';
-  art.alt = '';
+  const art = imatgeEl('mapa_masmorra', 'art');
   frame(card, { fill: null, inner: '#6d665f', line: 2, k: 2, seed: 7 + hash('masmorra') });
   // El penó, a l'esquerra: el que s'hi va a buscar
   const peno = el('div', 'peno');
