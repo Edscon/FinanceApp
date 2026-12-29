@@ -286,13 +286,15 @@ export function drawHome(v, g) {
     drawSprite(ctx, 'cofre', cx, cy, { res: Math.ceil(k * 1.5 * 2) / 2, scale: 1.5, rot: Math.sin(time * 34) * 0.05 * hop, sy: 1 + hop * 0.05 });
   }
 
-  // L'heroi
+  // L'heroi. Si el que porta a la mà el fa molt ample, es posa una mica cap a l'altra banda, i així no queda a sota dels botons del costat
+  const caixa = SPRITES[HEROES[save.hero].sprite].box;
+  const hx = UW / 2 + Math.min(0, 29 - caixa[0] - caixa[2]) * S;
   ctx.fillStyle = 'rgba(5,4,8,0.6)';
   ctx.beginPath();
-  ctx.ellipse(UW / 2, y, 11.5 * S, 3 * S, 0, 0, 7);
+  ctx.ellipse(hx, y, 11.5 * S, 3 * S, 0, 0, 7);
   ctx.fill();
   const br = ACC.calm ? 0 : Math.sin(time * 2) * 0.013;
-  drawSprite(ctx, HEROES[save.hero].sprite, UW / 2, y + 1.5, { res: heroRes(L), scale: S, sx: 1 - br, sy: 1 + br, lean: ACC.calm ? 0 : Math.sin(time * 1.3) * 0.018 + go * 0.06, tint: '#0b0a10', tintA: go * 0.6 });
+  drawSprite(ctx, HEROES[save.hero].sprite, hx, y + 1.5, { res: heroRes(L), scale: S, sx: 1 - br, sy: 1 + br, lean: ACC.calm ? 0 : Math.sin(time * 1.3) * 0.018 + go * 0.06, tint: '#0b0a10', tintA: go * 0.6 });
 
   // Acaba de triar-se o de pujar de nivell: un anell i una claror
   const fl = g.home.flash || 0;

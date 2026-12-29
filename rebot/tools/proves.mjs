@@ -8243,7 +8243,8 @@ test('l’Eixam, el Pantà: una nit a mitges es desa i es reprèn igual, i les d
 });
 
 test('l’Eixam, el Pantà: el jugador automàtic hi arriba i el passa', () => {
-  const { com, n } = viatges([['carter', 8], ['escuder', 9], ['arna', 8]]);
+  // Amb les millores del campament posades: el que es mira és que el Pantà es pugui passar, i no com n'és de difícil
+  const { com, n } = viatges([['carter', 8], ['escuder', 9], ['arna', 8], ['gargola', 8]], PLE);
   assert.ok(n(1) >= 2 && n(2) >= 1, com);
 }, true);
 
@@ -9688,8 +9689,8 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
     assert.deepEqual([1, 3, 6, 9, 10].map((l) => HL.alEixam(id, l).rank), [0, 1, 2, 3, 3], id);
     assert.equal(EIX.create({ hero: id, rank: 9 }).tret.rang, 3);
     assert.equal(EIX.create({ hero: id }).pace, d.pas);
-    // A l'Eixam tothom entra amb tres cors; el Boter, l'Arnau, el Moliner, el Bus, la Cuinera i el Rei d’ossos, amb quatre, i el Roc amb cinc. Qui en té de més, ho diu
-    assert.equal(d.hp, { roc: 10, boter: 8, arnau: 8, moliner: 8, bus: 8, cuinera: 8 }[id] || 6, id);
+    // A l'Eixam tothom entra amb tres cors; el Boter, l'Arnau, el Moliner, el Botxí i la Bruixa, amb quatre, i el Roc amb cinc. Qui en té de més, ho diu
+    assert.equal(d.hp, { roc: 10, boter: 8, arnau: 8, moliner: 8, botxi: 8, bruixa: 8 }[id] || 6, id);
     assert.equal(d.hp > 6, /un cor més|dos cors més/.test(d.desc), id);
     assert.deepEqual([EIX.create({ hero: id }).hero.hp, HL.alEixam(id).hp], [d.hp, d.hp], id);
   }
@@ -9714,28 +9715,28 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
   iguals(Q.escura.q.mes.map((x) => x * 100), Q.escura.diu.a);
   iguals(Q.moliner.q.dmg, Q.moliner.diu.a);
   iguals(Q.pastor.q.dmg, Q.pastor.diu.a);
-  iguals(Q.teixidora.q.n, Q.teixidora.diu.a);
-  iguals(Q.bus.q.n, Q.bus.diu.a);
+  iguals(Q.nigromant.q.dps, Q.nigromant.diu.a);
+  iguals(Q.botxi.q.dmg, Q.botxi.diu.a);
   iguals(Q.ocellaire.q.mes.map((x) => x * 100), Q.ocellaire.diu.a);
   iguals(Q.gargola.q.dmg, Q.gargola.diu.a);
   iguals(Q.astrologa.q.estels, Q.astrologa.diu.a);
-  iguals(Q.cuinera.q.mes.map((x) => x * 100), Q.cuinera.diu.a);
+  iguals(Q.bruixa.q.n, Q.bruixa.diu.a);
   iguals(Q.titellaire.q.max, Q.titellaire.diu.a);
-  iguals(Q.barrinaire.q.dmg, Q.barrinaire.diu.a);
+  iguals(Q.metge.q.dps, Q.metge.diu.a);
   iguals(Q.rei.q.dmg, Q.rei.diu.a);
   iguals(Q.hivernera.q.dmg, Q.hivernera.diu.a);
   iguals(Q.dalla.q.max.map((x) => x * Q.dalla.q.anima * 100), Q.dalla.diu.a);
-  assert.ok(Q.cuinera.desc.includes(`Cada ${Q.cuinera.q.cada} enemics`) && Q.cuinera.q.cura === 1 && Q.titellaire.desc.includes(`${Q.titellaire.q.viu} s cada un`) && Q.barrinaire.desc.includes(`Cada ${Q.barrinaire.q.cd} s`) && Q.rei.desc.includes(`Cada ${Q.rei.q.cd} s`) && Q.rei.q.anells === 3 && Q.rei.q.or === 1 && Q.dalla.desc.includes(`Cada ${Q.dalla.q.cd} s`) && Q.vibria.desc.includes(`Cada ${Q.vibria.q.cd} s`));
-  assert.ok(Q.bus.desc.includes('Cada 4,5 s') && Q.bus.q.cd === 4.5 && Q.gargola.desc.includes(`Cada ${Q.gargola.q.cd} s`) && Q.gargola.desc.includes(`${String(Q.gargola.q.dura).replace('.', ',')} s`) && Q.astrologa.desc.includes(`Cada ${Q.astrologa.q.cd} s`));
+  assert.ok(Q.bruixa.desc.includes(`Cada ${Q.bruixa.q.cd} s`) && Q.bruixa.desc.includes(`durant ${Q.bruixa.q.dura} s`) && Q.bruixa.q.mes === 1 && Q.titellaire.desc.includes(`${Q.titellaire.q.viu} s cada un`) && Q.metge.desc.includes(`Cada ${Q.metge.q.cd} s`) && Q.metge.desc.includes(`durant ${Q.metge.q.dura} s`) && Q.metge.q.n === 4 && Q.metge.q.salts === 2 && Q.rei.desc.includes(`Cada ${Q.rei.q.cd} s`) && Q.rei.q.anells === 3 && Q.rei.q.or === 1 && Q.dalla.desc.includes(`Cada ${Q.dalla.q.cd} s`) && Q.vibria.desc.includes(`Cada ${Q.vibria.q.cd} s`));
+  assert.ok(Q.nigromant.desc.includes(`Cada ${Q.nigromant.q.cd} s`) && Q.nigromant.desc.includes(`Cada ${Q.nigromant.q.anima} que`) && Q.botxi.desc.includes(`Cada ${Q.botxi.q.cd} s`) && Q.botxi.q.terc === 0.33 && Q.gargola.desc.includes(`Cada ${Q.gargola.q.cd} s`) && Q.gargola.desc.includes(`${String(Q.gargola.q.dura).replace('.', ',')} s`) && Q.astrologa.desc.includes(`Cada ${Q.astrologa.q.cd} s`));
   // Cada rang és millor que l'anterior
   const puja = (L, cap = 1) => L.every((x, i) => !i || (x - L[i - 1]) * cap > 0);
   assert.ok(puja(Q.fanaler.q.mal) && puja(Q.arlequi.q.carrega, -1) && puja(Q.arna.q.cd, -1) && puja(Q.arna.q.dmg) && puja(Q.roc.q.knock) && puja(Q.roc.q.dmg));
   assert.ok(puja(Q.cremallot.q.crema) && puja(Q.cremallot.q.r) && puja(Q.cremallot.q.dmg) && puja(Q.vibria.q.dps) && puja(Q.escuder.q.planta) && puja(Q.escuder.q.refa, -1) && puja(Q.carter.q.cd, -1) && puja(Q.carter.q.dmg));
   assert.ok(puja(Q.boter.q.dmg) && puja(Q.boletaire.q.cada, -1) && puja(Q.boletaire.q.dps) && puja(Q.boletaire.q.r) && puja(Q.carboner.q.dps) && puja(Q.timbaler.q.cd, -1) && puja(Q.timbaler.q.dmg) && puja(Q.abellaire.q.n) && puja(Q.abellaire.q.dmg));
   assert.ok(puja(Q.homuncle.q.reac) && puja(Q.homuncle.q.dmg) && puja(Q.cervol.q.n) && puja(Q.cervol.q.dmg) && puja(Q.arnau.q.cada, -1) && puja(Q.arnau.q.dmg) && puja(Q.arnau.q.dps));
-  assert.ok(puja(Q.escura.q.mes) && puja(Q.escura.q.dps) && puja(Q.moliner.q.r) && puja(Q.moliner.q.dmg) && puja(Q.pastor.q.v) && puja(Q.pastor.q.dmg) && puja(Q.teixidora.q.cd, -1) && puja(Q.teixidora.q.n) && puja(Q.teixidora.q.part) && puja(Q.teixidora.q.dmg));
-  assert.ok(puja(Q.bus.q.n) && puja(Q.bus.q.dmg) && puja(Q.ocellaire.q.mes) && puja(Q.ocellaire.q.dmg) && puja(Q.gargola.q.dmg) && puja(Q.astrologa.q.dmg) && puja(Q.astrologa.q.estels) && puja(Q.astrologa.q.estel));
-  assert.ok(puja(Q.cuinera.q.mes) && puja(Q.cuinera.q.cad) && puja(Q.cuinera.q.dmg) && puja(Q.titellaire.q.max) && puja(Q.titellaire.q.dmg) && puja(Q.barrinaire.q.dmg) && puja(Q.rei.q.dmg) && puja(Q.hivernera.q.dmg) && puja(Q.dalla.q.max) && puja(Q.dalla.q.dmg));
+  assert.ok(puja(Q.escura.q.mes) && puja(Q.escura.q.dps) && puja(Q.moliner.q.r) && puja(Q.moliner.q.dmg) && puja(Q.pastor.q.v) && puja(Q.pastor.q.dmg) && puja(Q.nigromant.q.dps));
+  assert.ok(puja(Q.botxi.q.dmg) && puja(Q.ocellaire.q.mes) && puja(Q.ocellaire.q.dmg) && puja(Q.gargola.q.dmg) && puja(Q.astrologa.q.dmg) && puja(Q.astrologa.q.estels) && puja(Q.astrologa.q.estel));
+  assert.ok(puja(Q.bruixa.q.n) && puja(Q.bruixa.q.dmg) && puja(Q.titellaire.q.max) && puja(Q.titellaire.q.dmg) && puja(Q.metge.q.dps) && puja(Q.rei.q.dmg) && puja(Q.hivernera.q.dmg) && puja(Q.dalla.q.max) && puja(Q.dalla.q.dmg));
   // L'armadura sempre cau abans de refer-se
   for (let r = 0; r < 4; r++) assert.ok(Q.escuder.q.refa[r] > Q.escuder.q.planta[r] + 3);
   // El mal del tret creix amb el nivell de la nit
@@ -9819,6 +9820,11 @@ test('desat: el que s’havia guanyat amb un heroi que ja no hi és passa al que
   // Qui tenia el Pescallunes té la Víbria, amb el mateix nivell
   const p = META.normalize(JSON.parse(DESAT.relleu(JSON.stringify({ v: META.newSave().v, heroes: ['fanaler', 'pescallunes'], hero: 'pescallunes', lvl: { pescallunes: 5 }, frag: { pescallunes: 2 } }))));
   assert.deepEqual([p.heroes, p.hero, META.heroLevel(p, 'vibria').level, FRAG.fragsDe(p, 'vibria')], [['fanaler', 'vibria'], 'vibria', 5, 2]);
+  // I els altres que han marxat, cada un amb el seu
+  for (const [abans, ara] of [['penell', 'rei'], ['nuvol', 'gargola'], ['teixidora', 'nigromant'], ['bus', 'botxi'], ['cuinera', 'bruixa'], ['barrinaire', 'metge']]) {
+    const q = META.normalize(JSON.parse(DESAT.relleu(JSON.stringify({ v: META.newSave().v, heroes: ['fanaler', abans], hero: abans, lvl: { [abans]: 6 }, frag: { [abans]: 1 } }))));
+    assert.deepEqual([q.heroes, q.hero, META.heroLevel(q, ara).level, FRAG.fragsDe(q, ara)], [['fanaler', ara], ara, 6, 1]);
+  }
   // També les partides a mitges, amb els noms dels dibuixos; i res més no canvia
   assert.equal(DESAT.relleu('{"type":"guilla","sprite":"guilla_bola","altre":"la guilla"}'), '{"type":"arlequi","sprite":"arlequi_bola","altre":"la guilla"}');
   const text = JSON.stringify(META.newSave());
@@ -10374,54 +10380,62 @@ test('l’Eixam, el Pastor: el gos mossega qui s’acosta i l’aparta, i cada t
   assert.ok(Math.hypot(r.x, r.y) > 70, 'l’aparta');
 });
 
-test('l’Eixam, la Teixidora: el mal que rep un dels lligats, el noten els altres; ni en cadena ni els que no hi són', () => {
-  const Q = ED.TRETS.teixidora.q;
-  const s = nit({ hero: 'teixidora' });
-  const L = [0, 1, 2, 3].map((i) => ninot(s, 60, -45 + 30 * i));
-  const fora = ninot(s, 170, 0);
-  s.tret.t = Q.cd[0];
-  assert.ok(mira(s, 0.1).some((e) => e.t === 'lliga') && s.tret.L.length === 4 && !s.tret.L.includes(fora.id));
-  const h0 = L.map((e) => e.hp);
-  EIX.fereix(s, L[0], 100, { by: 'prova', raw: true });
-  const d = L.map((e, i) => h0[i] - e.hp);
-  assert.ok(d[0] >= 100 && d.slice(1).every((x) => Math.abs(x - d[0] * Q.part[0]) < 1e-6), d.join());
-  assert.equal(fora.hp, 1e6);
-  // Amb dos o menys no val la pena; i el fil s'acaba desfent
+test('l’Eixam, el Nigromant: la fossa s’obre sota la colla, agafa els petits, frena els forts i torna mig cor cada tants morts', () => {
+  const Q = ED.TRETS.nigromant.q;
+  const s = nit({ hero: 'nigromant', hp: 999 });
+  const L = [0, 1, 2, 3].map((i) => gent(s, 'rata', 70 + 8 * i, -10 + 6 * i, { hp: 1e6, maxHp: 1e6, mass: 3 }));
+  const fort = gent(s, 'banyut', 82, 8, { hp: 1e6, maxHp: 1e6, cd: 1e9, mass: 1e6 });
+  const fora = ninot(s, -90, 0);
+  s.tret.t = Q.cd;
+  assert.ok(mira(s, 0.1).some((e) => e.t === 'fossa') && s.tret.L.length === 1);
+  const f = s.tret.L[0];
+  assert.ok(f.x > 60, 'on n’hi ha més');
+  mira(s, Q.obre + 0.1);
+  assert.ok(L.every((e) => e.stun > 0 && e.hp < 1e6) && !(fort.stun > 0) && fort.slow > 0 && fort.hp < 1e6 && fora.hp === 1e6);
+  // Els que hi moren compten; els de fora, no
+  s.hero.hp = 1;
+  for (let i = 0; i < Q.anima; i++) {
+    EIX.fereix(s, gent(s, 'rata', -150, 0, { hp: 1 }), 50, { by: 'prova' });
+    assert.equal(s.hero.hp, 1);
+  }
+  for (let i = 0; i < Q.anima; i++) EIX.fereix(s, gent(s, 'rata', f.x, f.y, { hp: 1 }), 50, { by: 'prova' });
+  assert.equal(s.hero.hp, 2);
   mira(s, Q.dura);
-  assert.ok(!s.tret.L.length);
-  const t = nit({ hero: 'teixidora' });
-  [0, 1].forEach((i) => ninot(t, 60, 20 * i));
-  t.tret.t = 9;
-  assert.ok(!mira(t, 0.5).some((e) => e.t === 'lliga'));
-  // Els forts, primer
-  const u = nit({ hero: 'teixidora' });
-  for (let i = 0; i < 9; i++) ninot(u, 40, -40 + 10 * i);
-  const fort = gent(u, 'banyut', 85, 0, { hp: 1e6, maxHp: 1e6, stun: 1e9 });
-  u.tret.t = 9;
-  mira(u, 0.1);
-  assert.ok(u.tret.L.includes(fort.id) && u.tret.L.length === Q.n[0]);
+  assert.ok(!s.tret.L.length, 'es tanca');
+  // Sense ningú a prop, espera
+  const t = nit({ hero: 'nigromant' });
+  t.tret.t = Q.cd;
+  assert.ok(!mira(t, 1).some((e) => e.t === 'fossa'));
 });
 
-test('l’Eixam, el Bus: cada bombolla tanca un enemic petit i rebenta; amb els grossos, peta de seguida', () => {
-  const Q = ED.TRETS.bus.q;
-  const s = nit({ hero: 'bus' });
-  const L = [[70, 0], [-70, 20], [0, 75]].map(([x, y]) => gent(s, 'rata', x, y, { hp: 1e6, maxHp: 1e6, spd: 0 }));
+test('l’Eixam, el Botxí: la destral cau sobre el més fort, el mata si està prou tocat i llavors torna a caure de seguida', () => {
+  const Q = ED.TRETS.botxi.q;
+  const s = nit({ hero: 'botxi', hp: 999 });
+  const petit = ninot(s, -80, 0, { hp: 500, maxHp: 500 });
+  const gros = ninot(s, 75, 0);
+  const costat = ninot(s, 75 + Q.r - 4, 0, { hp: 9e5, maxHp: 9e5 });
   s.tret.t = Q.cd;
-  const ev = mira(s, 0.1);
-  assert.ok(ev.some((e) => e.t === 'bombolles') && s.tret.L.length === Q.n[0]);
-  const mes = mira(s, 1.6);
-  assert.ok(mes.filter((e) => e.t === 'presa').length >= 2);
-  const presos = s.tret.L.filter((b) => b.e).map((b) => b.e);
-  assert.equal(new Set(presos).size, presos.length, 'cadascuna, un de diferent');
-  assert.ok(presos.every((id) => s.foes.find((e) => e.id === id).stun > 0), 'a dins no es mouen');
-  const fi = mira(s, 2.8);
-  assert.ok(fi.filter((e) => e.t === 'esclat' && e.k === 'bombolla').length >= 2 && L.some((e) => e.hp < 1e6));
-  const t = nit({ hero: 'bus' });
-  const g = gent(t, 'banyut', 50, 0, { hp: 1e6, maxHp: 1e6, cd: 1e9, stun: 1e9 });
+  assert.ok(mira(s, 0.1).some((e) => e.t === 'sentencia'));
+  assert.equal(s.tret.L[0].id, gros.id);
+  assert.equal(gros.hp, 1e6, 'encara no ha caigut');
+  const ev = mira(s, Q.baixa).filter((e) => e.t === 'destral');
+  assert.ok(ev.length === 1 && !ev[0].mort && gros.hp < 1e6 && costat.hp < 9e5 && petit.hp === 500);
+  assert.ok(1e6 - gros.hp > (9e5 - costat.hp) * 1.5, 'als del costat, menys');
+  // Amb menys d'un terç, cau; i la següent ve de seguida
+  const t = nit({ hero: 'botxi', hp: 999 });
+  const a = ninot(t, 60, 0, { hp: 3e5 });
+  ninot(t, -60, 0, { hp: 1e5, maxHp: 1e5 });
   t.tret.t = Q.cd;
-  const ev2 = mira(t, 2);
-  assert.ok(!ev2.some((e) => e.t === 'presa') && ev2.some((e) => e.t === 'esclat' && e.k === 'bombolla') && g.hp < 1e6);
-  assert.ok(mira(t, Q.viu + 1).length >= 0 && t.tret.L.length <= Q.n[0], 'i no se n’acumulen');
+  const e1 = mira(t, Q.baixa + 0.1);
+  assert.ok(a.dead && e1.some((e) => e.t === 'destral' && e.mort));
+  assert.ok(mira(t, Q.aviat + 0.1).some((e) => e.t === 'sentencia'));
+  // Al cap final no el remata, però hi va primer
+  const u = nit({ hero: 'botxi', hp: 999 });
+  ninot(u, 30, 0);
+  const cap = ninot(u, 60, 0, { hp: 1e5, boss: true });
+  u.tret.t = Q.cd;
+  mira(u, Q.baixa + 0.1);
+  assert.ok(!cap.dead && cap.hp < 1e5);
 });
 
 test('l’Eixam, l’Ocellaire: l’ocell es posa damunt del més fort, que rep més mal de tot, i quan cau deixa un regal', () => {
@@ -10516,48 +10530,37 @@ const copDe = (s, e, n = 100) => {
   return h0 - e.hp;
 };
 
-test('l’Eixam, la Cuinera: de l’olla en surt un plat cada tants enemics; el picant pica més, el brou cura i el flam fa anar de pressa', () => {
-  const Q = ED.TRETS.cuinera.q;
-  const s = nit({ hero: 'cuinera' });
-  const recull = () => {
-    for (let i = 0; i < Q.cada; i++) {
-      assert.ok(!s.tret.L.length);
-      EIX.fereix(s, gent(s, 'rata', 150, 0, { hp: 1 }), 50, { by: 'prova' });
-      s.gems.length = 0;
-    }
-    assert.ok(mira(s, 0.05).some((e) => e.t === 'plat') && s.tret.L.length === 1);
-    const p = s.tret.L[0];
-    const d = Math.hypot(p.x - s.hero.x, p.y - s.hero.y);
-    assert.ok(d >= Q.prop - 1 && d <= Q.lluny + 1, `cau a ${d}`);
-    mira(s, 0.6);
-    assert.equal(s.tret.L.length, 1, 'no es recull sol');
-    Object.assign(s.hero, { x: p.x, y: p.y });
-    const ev = mira(s, 0.05).filter((e) => e.t === 'menja_plat');
-    assert.equal(ev.length, 1);
-    return ev[0].k;
-  };
-  const e = ninot(s, 0, 300);
-  const net = copDe(s, e);
-  assert.equal(recull(), 0);
-  assert.ok(Math.abs(copDe(s, e) / net - 1 - Q.mes[0]) < 0.02);
-  s.hero.hp = 3;
-  assert.equal(recull(), 1);
-  assert.equal(s.hero.hp, 3 + Q.cura);
-  const v = () => {
-    mira(s, 0.1, { x: 1, y: 0 });
-    return Math.hypot(s.hero.vx, s.hero.vy);
-  };
-  const [cad, abans] = [s.st.cad, v()];
-  assert.equal(recull(), 2);
-  assert.ok(Math.abs(s.st.cad - cad - Q.cad[0]) < 1e-9 && Math.abs(v() / abans - Q.corre) < 0.01);
-  mira(s, Q.dura + 0.2);
-  assert.ok(Math.abs(s.st.cad - cad) < 1e-9 && Math.abs(copDe(s, e) - net) < 1e-6, 'i el gust s’acaba');
-  // El que no es recull, es refreda i desapareix
-  s.tret.t = Q.cada;
-  mira(s, 0.1);
-  Object.assign(s.hero, { x: s.hero.x + 900, y: 0 });
-  mira(s, Q.viu + 0.2);
-  assert.ok(!s.tret.L.length);
+test('l’Eixam, la Bruixa: els petits es tornen gripaus: ni toquen ni persegueixen i reben el doble; els forts, no s’hi tornen', () => {
+  const Q = ED.TRETS.bruixa.q;
+  const s = nit({ hero: 'bruixa' });
+  const L = [0, 1, 2].map((i) => gent(s, 'rata', 70, -10 + 10 * i, { hp: 1e6, maxHp: 1e6 }));
+  const fort = gent(s, 'banyut', 84, 0, { hp: 1e6, maxHp: 1e6, cd: 1e9, stun: 1e9 });
+  const net = copDe(s, L[0]);
+  const netFort = copDe(s, fort);
+  s.tret.t = Q.cd;
+  assert.ok(mira(s, 0.1).some((e) => e.t === 'ampolla') && !L[0].grip);
+  const ev = mira(s, Q.vol + 0.05);
+  assert.equal(ev.filter((e) => e.t === 'gripau').length, 3);
+  assert.ok(ev.some((e) => e.t === 'pocio') && L.every((e) => e.hp < 1e6 && e.grip > s.t) && fort.grip > s.t);
+  assert.ok(Math.abs(copDe(s, L[0]) / net - 1 - Q.mes) < 0.02 && Math.abs(copDe(s, fort) / netFort - 1 - Q.fort) < 0.02);
+  // Enganxats a l'heroi, no li fan res
+  const cors = s.hero.hp;
+  for (let i = 0; i < 10; i++) {
+    for (const e of L) Object.assign(e, { x: s.hero.x, y: s.hero.y });
+    s.hero.inv = 0;
+    mira(s, 0.05);
+  }
+  assert.equal(s.hero.hp, cors);
+  // I quan s'acaba, tornen a ser el que eren
+  for (const e of L) Object.assign(e, { x: s.hero.x + 4, y: s.hero.y, grip: s.t - 1 });
+  s.tret.t = 0;
+  mira(s, 0.5);
+  assert.ok(s.hero.hp < cors);
+  // N'hi caben uns quants, no tots
+  const t = nit({ hero: 'bruixa' });
+  for (let i = 0; i < Q.n[0] + 6; i++) ninot(t, 70 + 2 * i, 0, { mass: 3 });
+  t.tret.t = Q.cd;
+  assert.equal(mira(t, Q.vol + 0.1).filter((e) => e.t === 'gripau').length, Q.n[0]);
 });
 
 test('l’Eixam, el Titellaire: els que cauen s’aixequen, lluiten pel seu compte i al cap d’una estona cauen', () => {
@@ -10581,28 +10584,39 @@ test('l’Eixam, el Titellaire: els que cauen s’aixequen, lluiten pel seu comp
   assert.ok(!mira(t, Q.sols - 0.2).some((v) => v.t === 'aixeca') && mira(t, 0.4).some((v) => v.t === 'aixeca'));
 });
 
-test('l’Eixam, el Barrinaire: surt una veta, en passar-hi hi planta un cartutx i peta amb tots els del voltant', () => {
-  const Q = ED.TRETS.barrinaire.q;
-  const s = nit({ hero: 'barrinaire' });
-  assert.ok(mira(s, Q.cd + 0.1).some((e) => e.t === 'veta') && s.tret.L.length === 1);
-  const v = s.tret.L[0];
-  const prop = ninot(s, v.x + 30, v.y);
-  const fora = ninot(s, v.x - 110, v.y);
-  mira(s, 0.5);
-  assert.ok(!v.m && prop.hp === 1e6, 'sola no peta');
-  Object.assign(s.hero, { x: v.x, y: v.y + 4 });
-  assert.ok(mira(s, 0.05).some((e) => e.t === 'cartutx') && v.m > 0);
-  const [or, cors] = [s.gold, s.hero.hp];
-  const ev = mira(s, Q.metxa + 0.1);
-  assert.ok(ev.some((e) => e.t === 'esclat' && e.k === 'cartutx') && prop.hp < 1e6 && fora.hp === 1e6 && s.gold >= or + 1 && s.hero.hp === cors, `${s.gold} i ${or}`);
-  // Les que ningú no fa servir no s'acumulen
-  Object.assign(s.hero, { x: 5000, y: 0 });
-  s.foes.length = 0;
-  mira(s, 12);
-  assert.ok(s.tret.L.length <= Q.max);
-  Object.assign(s.hero, { x: -5000, y: 0 });
-  mira(s, Q.viu + 0.5);
-  assert.ok(s.tret.L.every((o) => o.t < Q.viu));
+test('l’Eixam, el Metge de la pesta: empesta els més propers i, quan en mor un, la pesta salta als del costat', () => {
+  const Q = ED.TRETS.metge.q;
+  const s = nit({ hero: 'metge', hp: 999 });
+  const L = [40, 50, 60, 70, 80].map((x) => ninot(s, x, 0));
+  const lluny = ninot(s, 100 + Q.passa, 0);
+  s.tret.t = Q.cd;
+  const ev = mira(s, 0.1);
+  assert.equal(ev.find((e) => e.t === 'empesta').L.length, Q.n);
+  assert.ok(L.slice(0, 4).every((e) => e.pesta > s.t) && !L[4].pesta);
+  mira(s, 1.2);
+  assert.ok(L.slice(0, 4).every((e) => e.hp < 1e6 && e.slow > 0) && L[4].hp === 1e6);
+  // En mor un: la té el que encara era net i és a prop; el de lluny, no
+  s.events.length = 0;
+  EIX.fereix(s, L[3], 2e6, { by: 'prova' });
+  assert.ok(s.events.some((e) => e.t === 'salta_pesta') && L[4].pesta > s.t && !lluny.pesta);
+  // Un de net que mor no encomana res
+  s.events.length = 0;
+  EIX.fereix(s, lluny, 2e6, { by: 'prova' });
+  assert.ok(!s.events.some((e) => e.t === 'salta_pesta'));
+  // Se'ls passa, i mai no n'hi ha més del compte
+  s.tret.t = 0;
+  mira(s, Q.dura - 1.3);
+  const net = L[0].hp;
+  s.tret.t = 0;
+  mira(s, 1.5);
+  assert.equal(L[0].hp, net);
+  const t = nit({ hero: 'metge', hp: 999 });
+  for (let i = 0; i < 60; i++) ninot(t, 40 + (i % 10) * 3, -20 + Math.floor(i / 10) * 6);
+  for (let i = 0; i < 40; i++) {
+    t.tret.t = Q.cd;
+    mira(t, 0.05);
+  }
+  assert.ok(t.foes.filter((e) => e.pesta > t.t).length <= Q.max + Q.n);
 });
 
 test('l’Eixam, el Rei d’ossos: tres anells de puntes, un cop a cada un, que els claven i els fan pagar tribut', () => {
@@ -10729,14 +10743,14 @@ test('l’Eixam, els trets: el que es porta de fora també hi compta, i la nit e
     ['escura', (u) => (ninot(u, 40, 0), (u.tret.t = 6), mira(u, 0.3, { x: 1, y: 0 }), mira(u, 0.2))],
     ['moliner', (u) => (ninot(u, 40, 0), mira(u, 1))],
     ['pastor', (u) => (ninot(u, 60, 0), mira(u, 0.8))],
-    ['teixidora', (u) => ([0, 1, 2].forEach((i) => ninot(u, 60, 20 * i)), (u.tret.t = 9), mira(u, 0.3))],
-    ['bus', (u) => (gent(u, 'rata', 60, 0, { hp: 1e6, maxHp: 1e6 }), (u.tret.t = 9), mira(u, 0.7))],
+    ['nigromant', (u) => ([0, 1, 2].forEach((i) => ninot(u, 60, 20 * i)), (u.tret.t = 9), mira(u, 0.7))],
+    ['botxi', (u) => (ninot(u, 60, 0), (u.tret.t = 9), mira(u, 0.2))],
     ['ocellaire', (u) => (ninot(u, 60, 0), mira(u, 0.9))],
     ['gargola', (u) => (ninot(u, 40, 0), (u.tret.t = 9), mira(u, 0.8))],
     ['astrologa', (u) => (ninot(u, 40, 0), (u.tret.t = 8.9), mira(u, 0.4))],
-    ['cuinera', (u) => ((u.tret.t = 99), (u.tret.gust = [3, 0, 2]), mira(u, 0.3))],
+    ['bruixa', (u) => (gent(u, 'rata', 60, 0, { hp: 1e6, maxHp: 1e6 }), (u.tret.t = 9), mira(u, 0.7))],
     ['titellaire', (u) => (ninot(u, 60, 0), (u.tret.t = 9), mira(u, 0.9))],
-    ['barrinaire', (u) => (ninot(u, 60, 0), u.tret.L.push({ x: 0, y: 0, t: 1, m: 0 }), (u.tret.t = 9), mira(u, 0.3))],
+    ['metge', (u) => (ninot(u, 60, 0), (u.tret.t = 9), mira(u, 0.7))],
     ['rei', (u) => (ninot(u, 40, 0), (u.tret.t = 9), mira(u, 0.2))],
     ['hivernera', (u) => (ninot(u, 40, 0), ninot(u, 30, 20), mira(u, 1.6))],
     ['dalla', (u) => (ninot(u, 40, 0), ninot(u, 0, 40, { hp: 10 }), (u.tret.t = 9), mira(u, 0.3))],

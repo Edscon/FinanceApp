@@ -41,9 +41,9 @@ CAPS = dict(
     troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3,
     carceller=1.3, carceller_pres=1.3, carceller2=1.3, carceller2_pres=1.3)
 HEROIS = dict(fanaler=.89, arlequi=.95, arna=.95, roc=.9, cremallot=1, vibria=1.02, escuder=.95, escuder_sol=.82, carter=1,
-    boter=1.06, boletaire=1.08, carboner=.94, timbaler=1.02, abellaire=.98, homuncle=.92, cervol=.88, arnau=.98,
-    escura=.82, moliner=.88, pastor=1.04, teixidora=.9, bus=.95, gargola=.98, ocellaire=.95, astrologa=.96,
-    cuinera=.94, titellaire=.96, barrinaire=1.06, rei=.95, hivernera=.92, dalla=.88)
+    boter=1.06, boletaire=1.08, carboner=.94, timbaler=.95, abellaire=.98, homuncle=.92, cervol=.88, arnau=.98,
+    escura=.82, moliner=.88, pastor=1.04, nigromant=.9, botxi=.93, gargola=.98, ocellaire=.95, astrologa=.96,
+    bruixa=.92, titellaire=.92, metge=.92, rei=.95, hivernera=.92, dalla=.88)
 # Les postures van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop; i els herois, «_c» i «_d», una passa i l'altra.
 # Les dels herois són al fitxer de cada un (art/maquetes/fig_heroi_*.py); les altres, a postures.py
 AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
@@ -51,10 +51,10 @@ AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit g
     campana campana2 flor flor2 forjador forjador2 cucut_rei cucut_rei2 rellotger rellotger2 mirallera mirallera2
     apagallums apagallums_clar apagallums2 apagallums2_clar espantall espantall2 troll troll2 carceller carceller2'''.split()
 POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e for h, e in HEROIS.items() for s in ('_a', '_f', '_c', '_d')} | {'escuder_arm': HEROIS['escuder']}  # i l'armadura de l'Escuder, plantada sense ell
-# El que treuen al camp amb el seu tret (fig_trets*.py): la bóta que roda, el bolet que rebenta, el cavall de foc, el gos, l'ocell, els planetes, els plats, les titelles, la dalla… Van al full del seu heroi
-DELTRET = dict(boter_x1=1, boletaire_x1=.86, arnau_x1=1, arnau_x2=1, escura_x1=1, moliner_x1=1, pastor_x1=.86, pastor_x2=.86, teixidora_x1=1, gargola_x1=.98, gargola_x2=1,
+# El que treuen al camp amb el seu tret (fig_trets*.py): la bóta que roda, el bolet que rebenta, el cavall de foc, el gos, l'ocell, els planetes, la fossa, la destral, el gripau, les titelles, la dalla… Van al full del seu heroi
+DELTRET = dict(boter_x1=1, boletaire_x1=.86, arnau_x1=1, arnau_x2=1, escura_x1=1, moliner_x1=1, pastor_x1=.86, pastor_x2=.86, nigromant_x1=.9, nigromant_x2=1, botxi_x1=1, gargola_x1=.98, gargola_x2=1,
     ocellaire_x1=.8, ocellaire_x2=.8, astrologa_x1=1, astrologa_x2=1, astrologa_x3=1, astrologa_x4=1, astrologa_x5=.9,
-    cuinera_x1=1, cuinera_x2=1, cuinera_x3=1.05, titellaire_x1=.95, titellaire_x2=.95, barrinaire_x1=1, barrinaire_x2=1, rei_x1=1, rei_x2=1,
+    bruixa_x1=1, bruixa_x2=.9, metge_x1=.9, titellaire_x1=.95, titellaire_x2=.95, rei_x1=1, rei_x2=1,
     hivernera_x1=1, hivernera_x2=.8, dalla_x1=1.35, dalla_x2=.85, vibria_x1=1.5, vibria_x2=1.5)
 BOLES = {f'{h}_bola': .82 for h in HEROIS} | {'escuder_sol_bola': .62, 'carbassa_bola': .76}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
 OBJECTES = dict(

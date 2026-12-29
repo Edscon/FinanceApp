@@ -7,7 +7,7 @@
 // Una partida és un viatge (VIATGE) pels mapes de RUTA, d'un en un i amb tot el que es porta: el Cementiri, el Pantà i la Farga (NITS), cadascun amb
 // el seu lloc, els seus enemics i el seu cap. A cada mapa corre un rellotge (s.tm); quan s'acaba ve el cap final i, quan cau, s'obre un portal.
 import { ARTEFACTES, RECEPTES, PARELLA, recepta, INICI, TRETS, TRET_NIVELL, TRET_VIDA, TRET_FAR, FOES, NITS, RUTA, MITJOS, DARRER, PASSOS, REGALS, rutaFins, VIATGE, UN, dura, corre, deMapa, dia, RETIRATS, FANALS, LLUM, MAX_GRAU, FONS, durDe, vidaGrau, REACCIONS, BANDA, CRISTALLS, FETS, FET_RITME, MERCAT, RITME, CAMPANA, ENTRADA, PETALS, COLADA, PIC, FAR } from './eixam-dades.js';
-import { trets } from './eixam-trets.js';
+import { trets, esGripau } from './eixam-trets.js';
 import { nova as novesReaccions, reaccions, menaDe, menesDe } from './eixam-reaccions.js';
 import { nova as novesTroballes, troballes, suma, una, nobles, delSolar, preu, grapat, COFRE, TROBALLES } from './eixam-troballes.js';
 import { far, clar as clarFar } from './eixam-far.js';
@@ -568,7 +568,7 @@ function hurt(s, e, n, o) {
   const mena = o.re ? null : o.mena || menaDe(s, o.by);
   if (!o.foc) s.events.push({ t: 'cop', x: e.x, y: e.y, n: d, id: e.id, big: !!o.big || crit > 0, crit, suau: !!o.suau, mena, re: o.re, ulti: o.by === 'ulti' && !e.boss && !FOES[e.type].elit }); // el foc del Cremallot crema sense fer saltar xifres
   if (mena) RE.tenyeix(s, e, mena, o.fort);
-  TX.toca(s, e, real, o); // el fil de la Teixidora i el gel de l'Hivernera
+  TX.toca(s, e, real, o); // el gel de l'Hivernera
   if (!o.tro && !o.foc && s.tro.total) TR.fereix(s, e, d, o, crit);
   if (!o.tro && !o.foc && s.eq) EQ.fereix(s, e, o);
   if (e.hp <= 0 && !e.dead) {
@@ -1817,6 +1817,7 @@ const enemic = (o) => ({
   rabia: o.rabia, llocs: o.llocs, // fins quan va esverat (a la Vila Buida), i on hi ha els altres espantaocells mentre l'Espantall s'hi amaga, o els miralls de la Mirallera
   bat: o.bat, gira: o.gira, // el batall de la Campana, i el camí de la Baldufa de l'Espantall (vegeu eixam-caps.js)
   sota: o.sota, copies: o.copies, rastre: o.rastre, // a la Geoda: si no hi és (el Talp sota terra, la Mirallera a dins d'un mirall), els reflexos que ha tret i el camí que ha fet l'heroi
+  grip: o.grip, pesta: o.pesta, pestaT: o.pestaT, // fins quan és un gripau de la Bruixa (o l'ha tocat la poció, si és dels forts); fins quan té la pesta del Metge, i quan li torna a fer mal
   calm: o.calm, // un dels tranquils, mentre no se li ha fet res
   ver: o.ver, verT: o.verT, osca: o.osca, emb: o.emb, // d'un artefacte fos: fins quan va enverinat i quan li torna a fer mal, quantes osques porta i si ja ha rebut el primer cop
 });
@@ -2624,6 +2625,18 @@ function foes(s, dt) {
       if ((e.st === 'avis' || e.st === 'canta') && !d.mini) e.st = null;
       continue;
     }
+    if (esGripau(s, e)) {
+      // Fet gripau: ni persegueix ni toca. Va a saltirons, cada un cap on vol
+      const g = s.t * 1.7 + e.ph;
+      const an = Math.floor(g) * 2.4 + e.ph * 5;
+      const v = g % 1 < 0.5 ? 34 : 0;
+      e.vx = Math.cos(an) * v;
+      e.vy = Math.sin(an) * v;
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      if (v) e.face = e.vx < 0 ? -1 : 1;
+      continue;
+    }
     const dx = h.x - e.x;
     const dy = h.y - e.y;
     const D = hyp(dx, dy) || 1;
@@ -3284,7 +3297,7 @@ function fang(s, dt) {
     if (e.dead || !e.cloud) continue;
     const d = FOES[e.type].nuvol;
     if (e.stun <= 0) e.cloud = Math.min(d[1], e.cloud + d[2] * dt);
-    if (hyp(h.x - e.x, h.y - e.y) < e.cloud - 2) dins = true;
+    if (hyp(h.x - e.x, h.y - e.y) < e.cloud - 2 && !esGripau(s, e)) dins = true;
   }
   for (const g of s.gasos) {
     g.life -= dt;

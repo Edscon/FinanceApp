@@ -29,6 +29,7 @@ import * as FOD from './eixam-fosos-dibuix.js';
 import * as EN from './eixam-eines-dibuix.js';
 import * as ATC from './atacs.js';
 import * as UD from './eixam-ulti-dibuix.js';
+import { esGripau } from './eixam-trets.js';
 import * as TXD from './eixam-trets-dibuix.js';
 import { idDe, colorFos } from './eixam-fosos.js';
 
@@ -1020,6 +1021,7 @@ export const esFerit = (e) => !e.boss && FOES[e.type].elit && e.hp <= e.maxHp / 
 function enemic(E, e, damunt = 1) {
   if (e.fase) return FD.cap(E, e);
   if (e.boss && CPD.transicio(E, e)) return;
+  if (esGripau(E.s, e)) return TXD.gripau(E, e, damunt);
   const { ctx } = E.v;
   const { S, cam, time } = E;
   const d = FOES[e.type];

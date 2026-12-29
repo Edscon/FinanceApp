@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.080",
+ "versio": "0.081",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4227,35 +4227,78 @@
   {
    "nom": "Herois de fantasia fosca: els poc comuns",
    "versio": "0.081",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Nou poc comuns: tres es queden, dos es tornen a crear i quatre són nous.",
    "fet": [
-    "Quatre herois nous dibuixats: el Nigromant, una cobra amb el bastó de la calavera; el Botxí, un senglar amb la destral; la Bruixa, un gripau; i el Metge de la pesta, una rata amb la màscara de bec.",
-    "El Timbaler, un ós, i el Titellaire, una aranya, fets de nou. El Carter, el Cremallot i l’Abellaire es queden com estan.",
-    "Les regles dels quatre nous. El Nigromant obre una fossa i en surten mans d’os; el Botxí fa caure la destral damunt del més fort; la Bruixa torna gripaus els enemics; la pesta del Metge salta d’un enemic a l’altre."
-   ],
-   "falta": [
-    "Veure’ls dins del joc i ajustar el que calgui.",
-    "Equilibri dels poc comuns.",
-    "Proves completes i lliurament."
+    "El Nigromant, una cobra, en lloc de la Teixidora. Obre una fossa sota la colla: les mans els agafen i els van traient la vida.",
+    "El Botxí, un senglar, en lloc del Bus. La destral cau damunt del més fort; si li queda poca vida, el mata.",
+    "La Bruixa, un gripau, en lloc de la Cuinera. Tira una poció i els enemics petits es tornen gripaus: no fan mal i en reben el doble.",
+    "El Metge de la pesta, una rata, en lloc de la Barrinaire. Deixa un fum que els empesta, i la pesta salta d’un enemic a l’altre.",
+    "Qui tenia un dels quatre que marxen té ara el nou, amb el mateix nivell.",
+    "El Timbaler, ara un ós, i el Titellaire, ara una aranya, fets de nou. El Carter, el Cremallot i l’Abellaire es queden com estaven.",
+    "De cada un: cinc postures, la forma de bola, el retrat amb el seu lloc pintat, la cara, la icona i els sons del seu efecte.",
+    "Equilibri: a Difícil, amb un personatge a mig fer, els nou poc comuns guanyen entre el 24 i el 32 % de les partides.",
+    "449 proves de regles i 431 recorreguts sencers per la pantalla, tots correctes."
    ],
    "captures": [
     {
      "fitxer": "shots/560-poc-comuns-nous.jpg",
      "peu": "El Nigromant, el Botxí, la Bruixa, el Metge de la pesta, el Titellaire i el Timbaler."
+    },
+    {
+     "fitxer": "shots/561-nigromant-inici.jpg",
+     "peu": "El Nigromant a la pàgina principal."
+    },
+    {
+     "fitxer": "shots/562-poc-comuns-graella.jpg",
+     "peu": "Els poc comuns a la pantalla d’herois."
+    },
+    {
+     "fitxer": "shots/563-bruixa-fitxa.jpg",
+     "peu": "La fitxa de la Bruixa."
+    },
+    {
+     "fitxer": "shots/564-nigromant-fossa.jpg",
+     "peu": "La fossa del Nigromant, en una partida."
+    },
+    {
+     "fitxer": "shots/565-botxi-destral.jpg",
+     "peu": "La destral del Botxí, a punt de caure."
+    },
+    {
+     "fitxer": "shots/566-bruixa-gripaus.jpg",
+     "peu": "Els gripaus de la Bruixa."
+    },
+    {
+     "fitxer": "shots/567-metge-pesta.jpg",
+     "peu": "La pesta del Metge, que va saltant."
+    },
+    {
+     "fitxer": "shots/568-titellaire.jpg",
+     "peu": "Les titelles que lluiten amb el Titellaire."
     }
    ]
   },
   {
    "nom": "Herois de fantasia fosca: els comuns",
    "versio": "0.082",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Nou comuns, els que té tothom al principi. I equilibri de tots trenta.",
-   "inclou": [
-    "Es tornen a crear l’Arlequí i el Roc. El Fanaler ja estarà fet.",
-    "Sis de nous en lloc del Boter, el Boletaire, el Carboner, l’Escura-xemeneies, el Moliner i el Pastor: el cavaller errant, el soldat esquelet, el lladre de tombes, la mercenària, el monjo negre i l’home llop.",
-    "Qui tenia un heroi que marxa, es queda el que el substitueix, amb el mateix nivell.",
-    "Equilibri de tots trenta herois."
+   "fet": [
+    "Sis herois nous dibuixats: el Cavaller errant; el Soldat esquelet; el Lladre de tombes, un teixó; la Mercenària, un linx amb la ballesta; el Monjo negre, amb la corona d’espelmes; i l’Home llop.",
+    "El Roc, un gòlem amb una espasa clavada, i l’Arlequí, fets de nou.",
+    "Les regles dels sis nous. La llança del Cavaller travessa els del davant; el Soldat es desmunta quan el toquen; el Lladre recull sacs; la Mercenària dispara un virot al més fort; el Monjo fa un cercle d’espelmes; i a l’Home llop li surt la lluna plena."
+   ],
+   "falta": [
+    "Veure’ls dins del joc i ajustar el que calgui.",
+    "Equilibri de tots trenta herois.",
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/569-comuns-nous.jpg",
+     "peu": "El Cavaller errant, el Soldat esquelet, el Lladre de tombes, la Mercenària, el Monjo negre, l’Home llop, el Roc i l’Arlequí."
+    }
    ]
   },
   {

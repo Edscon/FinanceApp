@@ -3,5 +3,5 @@
 export const COSTAT = 132;
 export const COLS = 8;
 export const DINS = 0.809; // quina part de l’anell ocupa la cara
-export const CARES = ["porquet", "titella", "mandragora", "erico", "casera", "garsa", "monjo", "mercader", "cavaller", "mirallera", "rellotger", "apagallums", "fanaler", "arlequi", "arna", "roc", "cremallot", "vibria", "escuder", "carter", "boter", "boletaire", "carboner", "timbaler", "abellaire", "homuncle", "cervol", "arnau", "escura", "moliner", "pastor", "teixidora", "bus", "ocellaire", "gargola", "astrologa", "cuinera", "titellaire", "barrinaire", "rei", "hivernera", "dalla", "campana", "flor", "forjador", "espantall"];
+export const CARES = ["porquet", "titella", "mandragora", "erico", "casera", "garsa", "monjo", "mercader", "cavaller", "mirallera", "rellotger", "apagallums", "fanaler", "arlequi", "arna", "roc", "cremallot", "vibria", "escuder", "carter", "boter", "boletaire", "carboner", "timbaler", "abellaire", "homuncle", "cervol", "arnau", "escura", "moliner", "pastor", "nigromant", "botxi", "ocellaire", "gargola", "astrologa", "bruixa", "titellaire", "metge", "rei", "hivernera", "dalla", "campana", "flor", "forjador", "espantall"];
 export const ANELLS = ["ferro", "esmalt", "or"];

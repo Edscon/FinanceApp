@@ -119,14 +119,14 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=escura&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=moliner&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=pastor&herois=tots&seed=3&fet=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=teixidora&herois=tots&seed=3&fet=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=bus&herois=tots&seed=3&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=nigromant&herois=tots&seed=3&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=botxi&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=ocellaire&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=gargola&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=astrologa&herois=tots&seed=3&fet=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=cuinera&herois=tots&seed=3&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=bruixa&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=titellaire&herois=tots&seed=3&fet=no" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=barrinaire&herois=tots&seed=3&fet=no" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=metge&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=rei&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=hivernera&herois=tots&seed=3&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=tret&mode=eixam&heroi=dalla&herois=tots&seed=3&fet=no" 360 760 2
@@ -665,7 +665,7 @@ module.exports = async (page, shot) => {
       await page.waitForTimeout(350);
     }
     must(L.length === (await R(() => window.rebot.META.HERO_IDS.length)), `falten herois: ${JSON.stringify(ids)}`);
-    for (const o of L) must(o.icona === 1 && o.cors === ({ roc: 5, boter: 4, arnau: 4, moliner: 4, bus: 4, cuinera: 4 }[o.id] || 3) && o.nom && o.text.length > 30 && !/\{a\}/.test(o.text), `la fitxa de ${o.id}: ${JSON.stringify(o)}`);
+    for (const o of L) must(o.icona === 1 && o.cors === ({ roc: 5, boter: 4, arnau: 4, moliner: 4, botxi: 4, bruixa: 4 }[o.id] || 3) && o.nom && o.text.length > 30 && !/\{a\}/.test(o.text), `la fitxa de ${o.id}: ${JSON.stringify(o)}`);
     must(new Set(L.map((o) => o.nom)).size === L.length, 'hi ha efectes repetits');
     must(L.every((o) => o.surt), `no diu amb què surt cadascú: ${JSON.stringify(L.map((o) => o.surt))}`);
     const sense = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
@@ -3163,8 +3163,8 @@ module.exports = async (page, shot) => {
     const id = q.get('heroi') || 'fanaler';
     const NOM = { fanaler: 'Encenedor', arlequi: 'Pirueta', arna: 'Aleteig', roc: 'Estampada', cremallot: 'Metxa', vibria: 'Alenada', escuder: 'Armadura', carter: 'Carta',
       boter: 'Barrilada', boletaire: 'Espores', carboner: 'Brases', timbaler: 'Redoble', abellaire: 'Guàrdia', homuncle: 'Elements', cervol: 'Llumetes', arnau: 'El cavall de foc',
-      escura: 'Sutge', moliner: 'Aspes', pastor: 'Gos d’atura', teixidora: 'El fil', bus: 'Bombolles', ocellaire: 'Ocell de presa', gargola: 'Pedra viva', astrologa: 'Alineació',
-      cuinera: 'Plats', titellaire: 'Titelles', barrinaire: 'Filó', rei: 'Tribut', hivernera: 'Gebre', dalla: 'Sega' };
+      escura: 'Sutge', moliner: 'Aspes', pastor: 'Gos d’atura', nigromant: 'Fossa', botxi: 'Sentència', ocellaire: 'Ocell de presa', gargola: 'Pedra viva', astrologa: 'Alineació',
+      bruixa: 'Gripaus', titellaire: 'Titelles', metge: 'Pesta', rei: 'Tribut', hivernera: 'Gebre', dalla: 'Sega' };
     const FOTO = { fanaler: '324-eixam-tret-fanaler.jpg', arna: '325-eixam-tret-arna.jpg', roc: '326-eixam-tret-roc.jpg', cremallot: '327-eixam-tret-cremallot.jpg', vibria: '328-eixam-tret-vibria.jpg', escuder: '329-eixam-tret-escuder.jpg', carter: '330-eixam-tret-carter.jpg' };
     const passos = (n) => R((n) => { window.rebot.steps(n); window.rebot.EIXAM.tick(0); }, n);
     const camina = (x, y) => R(([x, y]) => (window.rebot.EIXAM.estat().pilot = () => ({ x, y })), [x, y]);
@@ -3198,8 +3198,8 @@ module.exports = async (page, shot) => {
       window.vius = () => s.foes.filter((e) => !e.dead);
     });
     await R(async (base) => { const X = await import(`${base}js/eixam.js`); window.fereix = (e, n) => X.fereix(window.rebot.EIXAM.estat().s, e, n, { by: 'prova' }); }, base);
-    // Tres cors per a tothom; un més per al Boter, l'Arnau, el Moliner, el Bus, la Cuinera i el Rei d'ossos, i dos per al Roc
-    must((await mira('E.s.tret.rang')) === 0 && (await mira('E.s.hero.hp')) === ({ roc: 10, boter: 8, arnau: 8, moliner: 8, bus: 8, cuinera: 8 }[id] || 6), `no entra amb els cors que toca: ${await mira('E.s.hero.hp')}`);
+    // Tres cors per a tothom; un més per al Boter, l'Arnau, el Moliner, el Botxí i la Bruixa, i dos per al Roc
+    must((await mira('E.s.tret.rang')) === 0 && (await mira('E.s.hero.hp')) === ({ roc: 10, boter: 8, arnau: 8, moliner: 8, botxi: 8, bruixa: 8 }[id] || 6), `no entra amb els cors que toca: ${await mira('E.s.hero.hp')}`);
     if (id === 'fanaler') {
       // A la llum d'un fanal, encès o no, fa més mal; i el fanal que encén el cura
       must(!(await mira('E.s.tret.llum')), 'ja té llum sense ser a cap fanal');
@@ -3435,25 +3435,28 @@ module.exports = async (page, shot) => {
         await passos(6);
         await foto();
         must((await mira('E.s.tret.L.length')) === 1, 'hi ha d’haver un gos');
-      } else if (id === 'teixidora') {
-        // Lliga els del voltant amb un fil
-        await colla([[52, -30], [66, 16], [-50, -12], [-34, 44], [14, 62], [130, 60]]);
-        await R(() => (window.rebot.EIXAM.estat().s.tret.t = 9));
-        must(await fins(0.5, 'E.s.tret.L.length === 5'), 'no en lliga cinc');
-        await passos(20);
+      } else if (id === 'nigromant') {
+        // La fossa s'obre sota la colla: les mans els agafen i els van traient la vida
+        await colla([[62, -20], [78, -4], [58, 10], [84, 18], [70, 30], [-60, -40]]);
+        await R(() => (window.rebot.EIXAM.estat().s.tret.t = 7));
+        must(await fins(0.6, 'E.s.tret.L.length === 1 && E.s.tret.L[0].t > 0.02'), 'no s’obre la fossa');
+        await passos(62);
         await foto();
-        must((await mira('window.vius().filter((e) => e.hp < 1e6).length')) === 5, 'només els lligats');
-      } else if (id === 'bus') {
-        // Les bombolles tanquen els petits
-        await colla([[54, -8], [-48, 22], [10, 58], [60, 44]]);
-        await R(() => (window.rebot.EIXAM.estat().s.tret.t = 4.5));
-        must(await fins(0.3, 'E.s.tret.L.length === 3'), 'no fa tres bombolles');
-        must(await fins(3, 'E.s.tret.L.filter((b) => b.e).length >= 2'), 'no en tanca cap');
-        await passos(14);
+        must((await tocats()) >= 4, 'les mans no fan mal');
+        must(await fins(5, '!E.s.tret.L.length'), 'la fossa no es tanca');
+      } else if (id === 'botxi') {
+        // La destral cau sobre el més fort; tocat, no en surt viu
+        await colla([[40, 30], [-44, 22], [-36, -34]]);
+        await R(() => window.posa(62, -10, { hp: 2e6, maxHp: 1e7 }));
+        await R(() => (window.rebot.EIXAM.estat().s.tret.t = 7));
+        must(await fins(0.5, 'E.s.tret.L.length === 1'), 'no tria ningú');
+        await passos(16);
+        await foto('eixam-tret-botxi-cau.jpg');
+        must(await fins(1, 'E.s.tret.L.some((o) => o.fet)'), 'la destral no cau');
+        await passos(4);
         await foto();
-        await R(() => (window.rebot.EIXAM.estat().s.tret.t = -20)); // que no en surtin de noves mentre s'esperen aquestes
-        must(await fins(9, '!E.s.tret.L.length'), 'les bombolles no rebenten');
-        must((await tocats()) >= 2, 'les bombolles no fan mal');
+        must(await mira('!window.vius().some((e) => e.maxHp === 1e7)'), 'el condemnat encara viu');
+        must((await mira('E.s.tret.t')) > 3, 'la següent no és a punt');
       } else if (id === 'ocellaire') {
         // L'ocell es posa damunt del més fort
         await colla([[44, 20], [-40, 34], [-56, -20]]);
@@ -3486,41 +3489,35 @@ module.exports = async (page, shot) => {
         await foto();
         must(await fins(3, '!E.s.tret.focs.length && !E.s.tret.n'), 'els estels no s’acaben');
         must((await tocats()) >= 3, 'els estels no piquen'); // cauen a l'atzar: algun pot repetir
-      } else if (id === 'cuinera') {
-        // L'olla vessa: en surten els tres plats, i es recullen
-        await colla([[60, -20], [-54, 30], [20, 64], [-70, -34]]);
-        await R(() => { const { s } = window.rebot.EIXAM.estat(); s.tret.t = 99; window.rebot.steps(2); s.tret.t = 99; window.rebot.steps(2); s.tret.t = 99; });
-        must(await fins(1.2, 'E.s.tret.L.length === 3 && E.s.tret.L.every((p) => p.t > 0.6)'), 'no surten els tres plats');
-        await foto('eixam-tret-cuinera-plats.jpg');
-        for (let i = 0; i < 3; i++) {
-          await R(() => { const { s } = window.rebot.EIXAM.estat(); const p = s.tret.L[0]; Object.assign(s.hero, { x: p.x, y: p.y }); });
-          await passos(3);
-        }
-        must((await mira('E.s.tret.L.length')) === 0 && (await mira('E.s.tret.gust[0] > 8 && E.s.tret.gust[2] > 8')), 'no els recull');
-        await passos(8);
+      } else if (id === 'bruixa') {
+        // La poció vola cap a la colla i els petits es tornen gripaus
+        await colla([[60, -14], [76, 4], [54, 16], [84, 24], [66, 34], [-60, 20]]);
+        await R(() => (window.rebot.EIXAM.estat().s.tret.t = 8));
+        must(await fins(0.4, 'E.s.tret.L.length === 1 && E.s.tret.L[0].t > 0.24'), 'no tira l’ampolla');
+        await foto('eixam-tret-bruixa-ampolla.jpg');
+        must(await fins(1, 'window.vius().filter((e) => e.grip > E.s.t).length >= 4'), 'no es tornen gripaus');
+        await passos(26);
         await foto();
+        must(await fins(5, '!window.vius().some((e) => e.grip > E.s.t)'), 'no tornen a ser qui eren');
       } else if (id === 'titellaire') {
         // Els que cauen s'aixequen i lluiten
         await colla([[62, -14], [-58, 24], [30, 58], [-30, -58]]);
         await R(() => { const { s } = window.rebot.EIXAM.estat(); for (let i = 0; i < 18; i++) window.fereix(window.posa([34, -30, 6][i % 3], [10, 16, -36][i % 3], { hp: 1, maxHp: 1 }), 50); s.gems.length = 0; });
-        must((await mira('E.s.tret.L.length')) === 3, `no s’aixequen tres titelles: ${await mira('E.s.tret.L.length')}`);
-        must(await fins(3, 'window.vius().filter((e) => e.hp < 1e6).length >= 3'), 'les titelles no lluiten');
+        must((await mira('E.s.tret.L.length')) === 2, `no s’aixequen dues titelles: ${await mira('E.s.tret.L.length')}`);
+        must(await fins(3, 'window.vius().filter((e) => e.hp < 1e6).length >= 2'), 'les titelles no lluiten');
         await foto();
         must(await fins(9, '!E.s.tret.L.length || E.s.tret.L.every((p) => p.t < 4)'), 'les titelles no cauen mai');
-      } else if (id === 'barrinaire') {
-        // Passa per la veta, hi planta el cartutx i peta
-        await colla([[70, -20], [84, 16], [50, 26], [96, -8], [-60, 30]]);
-        await R(() => { const { s } = window.rebot.EIXAM.estat(); s.tret.L.push({ x: s.hero.x + 60, y: s.hero.y + 4, t: 0, m: 0 }, { x: s.hero.x - 50, y: s.hero.y - 40, t: 0, m: 0 }); });
-        await passos(40);
-        await foto('eixam-tret-barrinaire-veta.jpg');
-        await camina(1, 0);
-        must(await fins(2, 'E.s.tret.L.some((v) => v.m > 0)'), 'no hi planta el cartutx');
-        await camina(-1, 0);
-        await passos(14);
+      } else if (id === 'metge') {
+        // N'empesta quatre; quan en mor un, la pesta salta
+        await colla([[34, -14], [-36, 18], [16, 40], [-20, -38], [58, -20], [66, 8], [-66, 30]]);
+        await R(() => (window.rebot.EIXAM.estat().s.tret.t = 7));
+        must(await fins(0.3, 'window.vius().filter((e) => e.pesta > E.s.t).length === 4'), 'no n’empesta quatre');
+        await passos(5);
+        await foto('eixam-tret-metge-fum.jpg');
+        await passos(30);
         await foto();
-        must(await fins(1.5, 'window.vius().filter((e) => e.hp < 1e6).length >= 3'), 'el cartutx no peta');
-        await passos(3);
-        await foto('eixam-tret-barrinaire-peta.jpg');
+        await R(() => { const s = window.rebot.EIXAM.estat().s; const e = window.vius().filter((o) => o.pesta > s.t).sort((a, b) => b.x - a.x)[0]; e.hp = 1; window.fereix(e, 50); });
+        must((await mira('window.vius().filter((e) => e.pesta > E.s.t).length')) === 5, 'la pesta no salta a dos més');
       } else if (id === 'rei') {
         // Clava l'espasa i surten els tres anells de puntes: els enemics hi queden clavats
         await colla([[24, -8], [-26, 14], [44, 22], [-40, -30], [10, 66], [-70, 20], [66, -36]], { mass: 1e6 });

@@ -1,7 +1,7 @@
 // eixam-trets-dibuix.js — L'Eixam: com es veu i com sona el tret dels herois d'eixam-trets.js. Rep l'estat (E) i el pinta; no en canvia res.
 import { SPRITES, drawSprite, withAlpha } from './art.js';
 import { TRETS, MENES, FOES } from './eixam-dades.js';
-import { ELEMENTS, orbita, planeta, flamarada } from './eixam-trets.js';
+import { ELEMENTS, orbita, planeta, flamarada, esGripau } from './eixam-trets.js';
 import { noise1 } from './ink.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -150,9 +150,10 @@ export function ordena(E, L) {
   else if (s.hero.type === 'astrologa') {
     L.push([TERRA, 20, () => orbites(E)]);
     T.L.forEach((p, i) => p.x === undefined || L.push([p.y, 20, () => astre(E, p, i)]));
-  } else if (s.hero.type === 'cuinera') for (const p of T.L) L.push([p.t < 0.5 ? 1e6 : p.y, 20, () => plat(E, p)]);
+  } else if (s.hero.type === 'nigromant') for (const f of T.L) fossa(E, f, L);
+  else if (s.hero.type === 'botxi') for (const o of T.L) L.push([TERRA, 20, () => condemna(E, o)], [o.fet ? o.y + 1 : 1e6, 20, () => destral(E, o)]);
+  else if (s.hero.type === 'bruixa') for (const a of T.L) L.push([1e6, 20, () => ampolla(E, a)]);
   else if (s.hero.type === 'titellaire') for (const p of T.L) L.push([p.y, 20, () => titella(E, p)]);
-  else if (s.hero.type === 'barrinaire') for (const v of T.L) L.push([v.y, 20, () => veta(E, v)]);
   else if (s.hero.type === 'hivernera') {
     L.push([TERRA, 20, () => gebrada(E)]);
     for (const e of s.foes) if (e.gebre && !e.dead) L.push([e.y + 0.5, 20, () => glacada(E, e)]);
@@ -203,36 +204,6 @@ function foc(E, f) {
   centrat(E, nom, x0 + (Math.cos(an) * l) / 2, y0 + (Math.sin(an) * l) / 2, { scale: m, sy: obert * (1 + t), rot: an, alpha: Math.min(1, f.t * 9) });
 }
 
-// Un plat de la Cuinera: surt de l'olla fent un arc i s'espera a terra, fumejant
-const GUSTOS = ['#ff8a4a', '#7fe6b4', '#ff9ad4'];
-function plat(E, p) {
-  const { ctx } = E.v;
-  const k = clamp(p.t / 0.5, 0, 1);
-  const x = p.x0 + (p.x - p.x0) * k;
-  const y = p.y0 - 24 * (1 - k) + (p.y - p.y0) * k;
-  const z = 46 * 4 * k * (1 - k);
-  const queda = clamp((TRETS.cuinera.q.viu - p.t) / 1.4, 0, 1);
-  const col = GUSTOS[p.k];
-  const t = ACC.calm ? 0 : E.time;
-  ombra(ctx, x, k < 1 ? p.y0 + (p.y - p.y0) * k : p.y + 1, 9 * (0.5 + 0.5 * k));
-  if (k >= 1) {
-    ctx.strokeStyle = withAlpha(col, (0.55 + 0.2 * Math.sin(t * 3 + p.x)) * queda);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.ellipse(x, p.y + 1, 14, 6.6, 0, 0, TAU);
-    ctx.stroke();
-  }
-  const bot = k < 1 ? 0 : Math.max(0, Math.sin(t * 2.6 + p.x)) * 1.6;
-  drawSprite(ctx, `cuinera_x${p.k + 1}`, x, y - z - bot + (k < 1 ? 0 : 2), { res: E.res, scale: HEROI * (0.5 + 0.5 * k) * (0.6 + 0.4 * queda), rot: k < 1 ? (1 - k) * 0.7 : 0 });
-  if (k < 1) return;
-  // El fum que en puja, del color del gust
-  for (let i = 0; i < 3; i++) {
-    const q = (t * 0.55 + i / 3) % 1;
-    lluir(ctx, x + 3 * Math.sin(q * 6 + i * 2 + p.x), p.y - 11 - q * 15, 4.5 + 4 * q, col, 0.42 * (1 - q) * queda);
-  }
-  ctx.globalAlpha = 1;
-}
-
 const PASSES = new WeakMap(); // el que ha caminat cada titella, per saber quin peu toca
 // Una titella: els fils la pugen de terra, i camina a batzegades
 function titella(E, p) {
@@ -248,45 +219,103 @@ function titella(E, p) {
   const bot = ACC.calm ? 0 : Math.abs(Math.sin(c.q * 0.13 * Math.PI)) * 2.4;
   ombra(ctx, p.x, p.y, 8 * neix);
   ctx.globalCompositeOperation = 'lighter';
-  lluir(ctx, p.x, p.y - 14, 17, '#7dffa0', 0.34 * mor);
+  lluir(ctx, p.x, p.y - 14, 17, '#ff3a50', 0.34 * mor);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
   drawSprite(ctx, (pas % 2 === 0) !== cop > 0.05 ? 'titellaire_x1' : 'titellaire_x2', p.x + p.d * cop * 5, p.y - bot + 1, { res: E.res, scale: HEROI, flip: p.d < 0, sy: Math.min(neix, 0.35 + 0.65 * mor), alpha: mor, lean: p.d * (0.05 + 0.28 * cop) });
 }
 
-// La veta: els cristalls rebenten el terra. Amb el cartutx plantat, un cercle que es tanca diu quan peta
-function veta(E, v) {
+// La fossa del Nigromant: s'obre a terra, amb el foc verd a dins, i unes quantes mans d'os que estiren el que troben
+const MANS = [[-0.52, -0.2, 0.9], [0.06, -0.44, 0.8], [0.56, -0.12, 1], [-0.24, 0.26, 1.05], [0.34, 0.36, 0.95]]; // on surt cada una (en radis) i com és de grossa
+function fossa(E, f, L) {
   const { ctx } = E.v;
-  const x = TRETS.barrinaire.q;
-  const neix = surt(clamp(v.t / 0.4, 0, 1));
-  const queda = v.m ? 1 : clamp((x.viu - v.t) / 1.2, 0, 1);
+  const x = TRETS.nigromant.q;
+  const k = surt(clamp(f.t / x.obre, 0, 1)) * clamp((x.obre + x.dura - f.t) / 0.3, 0, 1);
+  if (k <= 0.02) return;
   const t = ACC.calm ? 0 : E.time;
-  ctx.fillStyle = 'rgba(20,8,14,0.5)';
+  L.push([TERRA, 20, () => {
+    const m = (f.r * 2.15) / SPRITES.nigromant_x2.box[2];
+    ctx.globalCompositeOperation = 'lighter';
+    lluir(ctx, f.x, f.y, f.r * 1.7 * k, '#4fd84a', 0.32 + 0.06 * Math.sin(t * 5));
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    drawSprite(ctx, 'nigromant_x2', f.x, f.y, { res: E.res, scale: m, sx: k, sy: k });
+  }]);
+  MANS.forEach(([mx, my, mm], i) => {
+    const q = clamp((f.t - 0.12 - i * 0.06) / 0.28, 0, 1) * clamp((x.obre + x.dura - f.t) / 0.35, 0, 1);
+    if (q <= 0.02) return;
+    const y = f.y + my * f.r;
+    L.push([y, 20, () => drawSprite(ctx, 'nigromant_x1', f.x + mx * f.r, y + 2, { res: E.res, scale: HEROI * mm * (f.r / 36), sy: surt(q), flip: i % 2 === 1, lean: 0.2 * Math.sin(t * (4.2 + i * 0.4) + i * 2.1) })]);
+  });
+}
+
+// A terra, sota el condemnat: una rodona que es va fent petita fins que la destral hi cau
+function condemna(E, o) {
+  if (o.fet) return;
+  const { ctx } = E.v;
+  const k = clamp(o.t / TRETS.botxi.q.baixa, 0, 1);
+  const r = 13 + 17 * (1 - k);
+  ombra(ctx, o.x, o.y, 6 + 10 * k, 0.2 + 0.35 * k);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(16,6,4,0.6)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.ellipse(v.x, v.y, 15 * neix, 6.4 * neix, 0, 0, TAU);
-  ctx.fill();
-  if (v.m) {
-    const k = clamp(v.m / x.metxa, 0, 1);
-    const r = x.r * E.s.st.area;
-    ctx.strokeStyle = withAlpha('#ff8a9a', 0.75);
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(v.x, v.y, r, r * 0.92, 0, 0, TAU);
-    ctx.stroke();
-    ctx.strokeStyle = withAlpha('#ffe0a0', 0.8);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.ellipse(v.x, v.y, 10 + (r - 10) * k, (10 + (r - 10) * k) * 0.92, 0, 0, TAU);
-    ctx.stroke();
-  } else {
-    ctx.strokeStyle = withAlpha('#ff9aaa', (0.55 + 0.2 * Math.sin(t * 3 + v.x)) * queda);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.ellipse(v.x, v.y + 1, 18, 8.2, 0, 0, TAU);
-    ctx.stroke();
+  ctx.ellipse(o.x, o.y, r, r * 0.5, 0, 0, TAU);
+  ctx.stroke();
+  ctx.strokeStyle = withAlpha('#ff8a3a', 0.95);
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// La destral: baixa de dalt, girant, i es queda clavada un moment
+function destral(E, o) {
+  const { ctx } = E.v;
+  const x = TRETS.botxi.q;
+  if (!o.fet) {
+    const k = clamp(o.t / x.baixa, 0, 1);
+    const alt = 96 * (1 - k * k);
+    if (!ACC.calm && k > 0.2) PZ.estela(ctx, o.x - 6, o.y - alt - 20, Math.PI / 2, 34 * k, 9, '#ff7a2a', 0.55 * k, o.id, { llum: true, tinta: 0.25, clar: '#ffe2b0' });
+    drawSprite(ctx, 'botxi_x1', o.x, o.y - alt, { res: E.res, scale: HEROI, rot: ACC.calm ? 0 : 0.9 * (1 - k), alpha: clamp(k * 6, 0, 1), pivotY: -14 });
+    return;
   }
-  const infla = v.m ? 0.05 * Math.sin((x.metxa - v.m) * 22) : 0;
-  drawSprite(ctx, v.m ? 'barrinaire_x2' : 'barrinaire_x1', v.x, v.y + 3, { res: E.res, scale: HEROI, sx: neix * (1 + infla), sy: neix * queda * (1 - infla) });
+  const v = o.t - x.baixa;
+  const a = clamp((x.queda - v) / 0.18, 0, 1);
+  const vibra = ACC.calm ? 0 : Math.sin(v * 70) * 0.07 * Math.exp(-v * 9);
+  ctx.globalCompositeOperation = 'lighter';
+  lluir(ctx, o.x, o.y - 4, 22, '#ff7a2a', 0.5 * a);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  drawSprite(ctx, 'botxi_x1', o.x, o.y + 3, { res: E.res, scale: HEROI, rot: vibra, alpha: a });
+}
+
+// L'ampolla de la Bruixa: vola fent un arc i tomba pel camí
+function ampolla(E, a) {
+  const { ctx } = E.v;
+  const k = clamp(a.t / TRETS.bruixa.q.vol, 0, 1);
+  const x = a.x0 + (a.x - a.x0) * k;
+  const y = a.y0 + (a.y - a.y0) * k;
+  const z = 44 * 4 * k * (1 - k) + 10 * (1 - k);
+  ombra(ctx, x, y, 6);
+  ctx.globalCompositeOperation = 'lighter';
+  lluir(ctx, x, y - z - 6, 20, '#ff5ae0', 0.6);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  centrat(E, 'bruixa_x2', x, y - z - 6, { scale: HEROI, rot: ACC.calm ? 0 : (a.x < a.x0 ? -1 : 1) * a.t * 11 });
+}
+
+// Un enemic fet gripau. Els últims instants, tremola: està a punt de tornar a ser qui era
+export function gripau(E, e, alfa = 1) {
+  const { ctx } = E.v;
+  const g = E.s.t * 1.7 + e.ph; // els mateixos saltirons que a eixam.js
+  const b = g % 1 < 0.5 && !(e.stun > 0) ? Math.sin((g % 1) * TAU) : 0;
+  const queda = e.grip - E.s.t;
+  const neix = surt(clamp((TRETS.bruixa.q.dura - queda) * 5, 0, 1));
+  const tr = queda < 0.6 && !ACC.calm ? Math.sin(E.time * 46) * 0.8 : 0;
+  const m = HEROI * clamp(e.r / 8, 0.85, 1.25) * neix;
+  if (alfa === 1) ombra(ctx, e.x, e.y, 7 * neix, 0.42 - 0.16 * b);
+  const o = { res: E.res, scale: m, flip: e.face < 0, sx: 1 - 0.1 * b, sy: 1 + 0.14 * b, alpha: alfa };
+  if (e.flash > 0) Object.assign(o, { tint: '#ffffff', tintA: (e.flash / 0.12) * 0.7 });
+  drawSprite(ctx, 'bruixa_x1', e.x + tr, e.y - 9 * b, o);
 }
 
 // El fred de l'Hivernera, a terra: un cercle de gebre amb agulles que apunten cap enfora
@@ -612,11 +641,11 @@ export function damunt(E) {
       PZ.estela(ctx, l.x, l.y - 8, Math.atan2(l.vy, l.vx), 20, 3.4, '#2fc4b0', 0.75 * Math.min(1, l.t * 4), l.vx * 0.1 + bull, { llum: true, tinta: 0.4, clar: '#d9fff7' });
       llumeta(E, l.x, l.y - 8, 1.25);
     }
-  } else if (h.type === 'teixidora') lligats(E);
-  else if (h.type === 'bus') for (const b of T.L) bombolla(E, b);
+  } else if (h.type === 'nigromant') animes(E, T.n);
+  else if (h.type === 'bruixa') potinga(E);
+  else if (h.type === 'metge') empestats(E);
   else if (h.type === 'ocellaire' && T.L[0]) ocell(E, T.L[0]);
   else if (h.type === 'astrologa') for (const f of T.focs) estel(E, f);
-  else if (h.type === 'cuinera' && T.gust) tast(E, T.gust);
   else if (h.type === 'dalla') {
     // Les que té recollides, voltant-li el cap; i les que hi van
     const n = Math.ceil((6 * T.n) / TRETS.dalla.q.max[T.rang]);
@@ -642,76 +671,71 @@ export function damunt(E) {
   }
 }
 
-// El fil: va d'un lligat a l'altre, fluix i penjant, amb un llaç a cada un. S'esfilagarsa quan és a punt de desfer-se
-function lligats(E) {
+// Les ànimes que la fossa ja s'ha begut, voltant la calavera del bastó: quan el cercle es tanca, mig cor
+function animes(E, n) {
+  if (!n) return;
   const { ctx } = E.v;
-  const { s } = E;
-  const T = s.tret;
-  const L = T.L.map((id) => es(s, id)).filter(Boolean);
-  if (L.length < 2) return;
-  const a = clamp(T.n / 0.7, 0, 1) * clamp((TRETS.teixidora.q.dura - T.n) * 5, 0.2, 1);
-  // Del que és més a l'esquerra cap a la dreta: així el fil no fa creus
-  L.sort((p, q) => p.x - q.x);
-  const P = L.map((e) => [e.x, e.y - alt(e) * 0.5]);
-  const fila = () => {
-    ctx.beginPath();
-    ctx.moveTo(P[0][0], P[0][1]);
-    for (let i = 1; i < P.length; i++) {
-      const [x0, y0] = P[i - 1];
-      const [x1, y1] = P[i];
-      const d = Math.hypot(x1 - x0, y1 - y0);
-      const cau = 5 + d * 0.2 + (ACC.calm ? 0 : 1.6 * Math.sin(E.time * 3 + i * 1.9));
-      ctx.bezierCurveTo(x0 + (x1 - x0) * 0.25, y0 + (y1 - y0) * 0.1 + cau, x0 + (x1 - x0) * 0.75, y0 + (y1 - y0) * 0.9 + cau, x1, y1);
-    }
-    ctx.stroke();
-  };
+  const h = E.s.hero;
+  const max = TRETS.nigromant.q.anima;
+  const y = h.y - 47;
   ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = `rgba(40,10,24,${0.75 * a})`;
-  ctx.lineWidth = 2.7;
-  fila();
-  ctx.strokeStyle = withAlpha('#ff86a8', 0.95 * a);
-  ctx.lineWidth = 1.35;
-  fila();
-  L.forEach((e, i) => centrat(E, 'teixidora_x1', P[i][0], P[i][1], { scale: HEROI * (e.boss || FOES[e.type].elit ? 1.15 : 0.8) * surt(clamp((TRETS.teixidora.q.dura - T.n) * 4, 0, 1)), alpha: a, rot: ACC.calm ? 0 : 0.12 * Math.sin(E.time * 3 + i) }));
+  ctx.strokeStyle = 'rgba(6,18,8,0.7)';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(h.x, y, 5.2, 0, TAU);
+  ctx.stroke();
+  ctx.strokeStyle = withAlpha('#8dff70', 0.95);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(h.x, y, 5.2, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(n / max, 0, 1));
+  ctx.stroke();
 }
 
-// Una bombolla: vidre prim amb la vora encesa i dues llunes de llum. Amb algú a dins, és tan grossa com ell
-function bombolla(E, b) {
+// Els forts que la poció ha esquitxat: no es tornen gripaus, però els bull la pell
+function potinga(E) {
   const { ctx } = E.v;
-  const e = es(E.s, b.e);
-  const t = ACC.calm ? 0 : E.time;
-  const neix = surt(clamp(b.t / 0.25, 0, 1));
-  const r = e ? Math.max(9, alt(e) * 0.6 + 2) : 7.4 * b.m * neix;
-  const x = b.x;
-  const y = e ? e.y - alt(e) * 0.48 + Math.sin(t * 3 + b.m * 20) * 0.8 : b.y - 10 + Math.sin(t * 2.6 + b.m * 20) * 1.6;
-  const w = 0.045 * Math.sin(t * 5 + b.m * 30);
-  if (!e) ombra(ctx, x, b.y, r * 0.8, 0.26);
-  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.2, x, y, r);
-  g.addColorStop(0, 'rgba(190,255,246,0.04)');
-  g.addColorStop(0.72, 'rgba(120,230,220,0.14)');
-  g.addColorStop(1, 'rgba(120,235,225,0.5)');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.ellipse(x, y, r * (1 + w), r * (1 - w), 0, 0, TAU);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(10,34,40,0.6)';
-  ctx.lineWidth = 2.1;
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(190,255,246,0.92)';
-  ctx.lineWidth = 0.95;
-  ctx.stroke();
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-  ctx.lineWidth = Math.max(1, r * 0.13);
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.7, Math.PI * 1.08, Math.PI * 1.42);
-  ctx.stroke();
-  ctx.lineWidth = Math.max(0.7, r * 0.07);
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.74, 0.25, 0.75);
-  ctx.stroke();
+  const t = ACC.calm ? 0.4 : E.time;
+  for (const e of E.s.foes) {
+    if (!(e.grip > E.s.t) || e.dead || esGripau(E.s, e)) continue;
+    const a = alt(e);
+    for (let i = 0; i < 5; i++) {
+      const k = (t * 0.7 + i * 0.37) % 1;
+      const x = e.x + Math.sin(i * 2.4 + e.id) * a * 0.3;
+      const y = e.y - a * (0.25 + 0.75 * k);
+      const r = (1.4 + (i % 3) * 0.8) * (1 - k * 0.5);
+      ctx.fillStyle = `rgba(48,8,44,${0.8 * (1 - k)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r + 0.7, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = withAlpha(i % 2 ? '#ff5ae0' : '#ffc0f4', 0.95 * (1 - k));
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+    }
+  }
 }
+
+// La pesta: la marca damunt de cada malalt, i el fum que va de l'un a l'altre quan salta
+function empestats(E) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const t = ACC.calm ? 0 : E.time;
+  const L = s.foes.filter((e) => e.pesta > s.t && !e.dead);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const e of L) lluir(ctx, e.x, e.y - alt(e) * 0.45, alt(e) * 0.7, '#d8c020', 0.4);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  for (const e of L) drawSprite(ctx, 'metge_x1', e.x, e.y - alt(e) - 1 + Math.sin(t * 3 + e.id) * 1.1, { res: E.res, scale: HEROI * (e.boss || FOES[e.type].elit ? 1.2 : 0.62) * surt(clamp((TRETS.metge.q.dura - (e.pesta - s.t)) * 4, 0, 1)), alpha: clamp((e.pesta - s.t) * 3, 0, 1) });
+  const F = (E.fums || []).filter((f) => time_(E, f) < 1);
+  E.fums = F;
+  for (const f of F) {
+    const k = time_(E, f);
+    const x = f.x0 + (f.x1 - f.x0) * k;
+    const y = f.y0 + (f.y1 - f.y0) * k - 14 * Math.sin(k * Math.PI) - 10;
+    PZ.estela(ctx, x, y, Math.atan2(f.y1 - f.y0, f.x1 - f.x0), 20, 5, '#e0c020', 0.85 * (1 - k * 0.5), f.x1, { llum: true, tinta: 0.35, clar: '#fffbd0' });
+  }
+}
+const time_ = (E, f) => (E.time - f.t0) / 0.26; // el camí del fum, de 0 a 1
 
 // L'ocell: bat les ales pel camí i, quan es posa, se li queda al cap
 function ocell(E, b) {
@@ -752,30 +776,6 @@ function anima(E, x, y, m, rot, flip) {
   centrat(E, 'dalla_x2', x, y, { scale: HEROI * m, rot, flip });
 }
 
-// El gust que li dura: cada plat, petit, damunt del cap, amb un cercle que es buida
-function tast(E, G) {
-  const { ctx } = E.v;
-  const h = E.s.hero;
-  const L = [0, 2].filter((i) => G[i] > 0);
-  L.forEach((i, j) => {
-    const k = clamp(G[i] / TRETS.cuinera.q.dura, 0, 1);
-    const x = h.x + (j - (L.length - 1) / 2) * 18;
-    const y = h.y - 48 + (ACC.calm ? 0 : Math.sin(E.time * 2.4 + i) * 0.8);
-    centrat(E, `cuinera_x${i + 1}`, x, y, { scale: HEROI * 0.46 });
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(10,8,14,0.7)';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(x, y, 8, 0, TAU);
-    ctx.stroke();
-    ctx.strokeStyle = withAlpha(GUSTOS[i], 0.95);
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.arc(x, y, 8, -Math.PI / 2, -Math.PI / 2 + TAU * k);
-    ctx.stroke();
-  });
-}
-
 function llumeta(E, x, y, m) {
   const { ctx } = E.v;
   ctx.globalCompositeOperation = 'lighter';
@@ -812,7 +812,6 @@ export function llum(E, lamp) {
     for (const p of s.pools) if (p.k === 'sutge') lamp(p.x, p.y - 6, p.r * 1.25, '#ffb45a', 0.42 * Math.min(1, p.life * 1.7)); // enmig del fum, els que hi són es veuen
   } else if (h.type === 'moliner') lamp(h.x, h.y - 14, 40 + 34 * T.n, '#ffd890', 0.16 + 0.3 * T.n);
   else if (h.type === 'pastor' && T.L[0]) lamp(T.L[0].x, T.L[0].y - 8, 34, '#ffc860', 0.45);
-  else if (h.type === 'bus') for (const b of T.L) lamp(b.x, b.y - 9, 26, '#8ff0e4', 0.4);
   else if (h.type === 'ocellaire' && T.L[0]) lamp(T.L[0].x, T.L[0].y - 20, 58 + noise1(time * 5, 2) * 4, '#ff9a38', 0.62);
   else if (h.type === 'rei') {
     lamp(h.x, h.y - 20, 42, '#ff5a90', 0.24);
@@ -824,11 +823,20 @@ export function llum(E, lamp) {
   else if (h.type === 'astrologa') {
     T.L.forEach((p, i) => p.x === undefined || lamp(p.x, p.y - 5, 26, ASTRES[i], 0.5));
     for (const f of T.focs) lamp(f.x, f.y, 30, '#ffe9a8', 0.5);
-  } else if (h.type === 'cuinera') {
-    for (const p of T.L) lamp(p.x, p.y - 6, 30, GUSTOS[p.k], 0.45);
-    if (T.gust && T.gust[0] > 0) lamp(h.x, h.y - 14, 50, '#ff8a4a', 0.35);
-  } else if (h.type === 'titellaire') for (const p of T.L) lamp(p.x, p.y - 14, 30, '#8dffa8', 0.42);
-  else if (h.type === 'barrinaire') for (const v of T.L) lamp(v.x, v.y - 8, v.m ? 50 : 36, v.m ? '#ffb070' : '#ff7a90', 0.55);
+  } else if (h.type === 'nigromant') {
+    lamp(h.x + 12 * h.face, h.y - 34, 40, '#6dff5a', 0.3);
+    for (const f of T.L) lamp(f.x, f.y - 4, f.r * 1.7, '#5aff5a', 0.62 * clamp(f.t * 4, 0, 1) * clamp((TRETS.nigromant.q.obre + TRETS.nigromant.q.dura - f.t) * 3, 0, 1));
+  } else if (h.type === 'botxi') {
+    lamp(h.x + 12 * h.face, h.y - 28, 38, '#ff8a3a', 0.28);
+    for (const o of T.L) lamp(o.x, o.y - 10, 46, '#ff8a3a', o.fet ? 0.6 : 0.35);
+  } else if (h.type === 'bruixa') {
+    lamp(h.x, h.y - 22, 40, '#ff5ae0', 0.28);
+    for (const a of T.L) lamp(a.x0 + (a.x - a.x0) * (a.t / TRETS.bruixa.q.vol), a.y0 + (a.y - a.y0) * (a.t / TRETS.bruixa.q.vol) - 20, 36, '#ff5ae0', 0.55);
+    for (const e of s.foes) if (esGripau(s, e)) lamp(e.x, e.y - 6, 20, '#ff8ae8', 0.4);
+  } else if (h.type === 'metge') {
+    lamp(h.x + 14 * h.face, h.y - 24, 42, '#ffe03a', 0.32);
+    for (const e of s.foes) if (e.pesta > s.t) lamp(e.x, e.y - 10, 24, '#e8d040', 0.4);
+  } else if (h.type === 'titellaire') for (const p of T.L) lamp(p.x, p.y - 14, 30, '#ff6a7a', 0.42);
   else if (h.type === 'hivernera') lamp(h.x, h.y - 16, 58, '#a8e4ff', 0.34);
   else if (h.type === 'vibria') {
     lamp(h.x + 5 * Math.cos(h.dir), h.y - 20, 36 + 12 * clamp(T.t / TRETS.vibria.q.cd, 0, 1), '#ff8a3a', 0.2 + 0.2 * clamp(T.t / TRETS.vibria.q.cd, 0, 1));
@@ -845,7 +853,7 @@ export function llum(E, lamp) {
 
 // ----- El que passa -----
 
-const DISCRETS = ['pessic', 'banya', 'brota', 'aspes', 'mossega', 'presa', 'pica', 'lladra', 'titella', 'gebre', 'cau', 'anima']; // passen tan sovint que l'anell del tret no s'encén
+const DISCRETS = ['pessic', 'banya', 'brota', 'aspes', 'mossega', 'presa', 'pica', 'lladra', 'titella', 'gebre', 'cau', 'anima', 'gripau', 'salta_pesta']; // passen tan sovint que l'anell del tret no s'encén
 
 export function senyal(E, ev, { anell, so }) {
   const { fx } = E;
@@ -930,18 +938,6 @@ export function senyal(E, ev, { anell, so }) {
       if (poc) FX.sparks(fx, ev.x, ev.y - 9, 5, '#fff2d8', 130, ev.d > 0 ? 0 : Math.PI, 1.6);
       so('queixal', 0.14);
       break;
-    case 'lliga':
-      if (poc) for (const [x, y] of ev.L) FX.sparks(fx, x, y - 12, 3, '#ffc0d0', 60);
-      so('lligam', 0.2);
-      break;
-    case 'bombolles':
-      anell(ev.x, ev.y - 6, 6, 26, '#a8fff0', 0.32, 1.8, true);
-      so('bub', 0.2);
-      break;
-    case 'presa':
-      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 4, '#d8fff8', 60);
-      A.play('bub', { n: 1 }, 0.1);
-      break;
     case 'posat':
       if (poc) FX.sparks(fx, ev.x, ev.y - 22, 6, '#ffc070', 80);
       so('xiscle', 0.5);
@@ -989,40 +985,71 @@ export function senyal(E, ev, { anell, so }) {
       A.buzz(18);
       so('alinea', 0.4);
       break;
-    case 'plat':
-      if (poc) FX.sparks(fx, ev.x, ev.y - 30, 8, '#ffc86a', 100, -Math.PI / 2, 1.8);
-      so('vessa', 0.3);
-      break;
-    case 'menja_plat':
-      anell(ev.x, ev.y - 6, 6, 34, GUSTOS[ev.k], 0.36, 2.6, true);
-      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 12, GUSTOS[ev.k], 130);
-      so('mossegada', 0.2);
-      break;
     case 'aixeca':
-      anell(ev.x, ev.y - 3, 14, 5, '#8dffa8', 0.32, 1.8, true);
-      if (poc) FX.dust(fx, ev.x, ev.y, 5, '#6a7a6e', 46);
+      anell(ev.x, ev.y - 3, 14, 5, '#ff6a7a', 0.32, 1.8, true);
+      if (poc) FX.dust(fx, ev.x, ev.y, 5, '#7a666e', 46);
       so('fusta', 0.22);
       break;
     case 'titella':
-      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 3, '#eafff0', 110, ev.d > 0 ? 0 : Math.PI, 1.4);
+      if (poc) FX.sparks(fx, ev.x, ev.y - 10, 3, '#ffe6de', 110, ev.d > 0 ? 0 : Math.PI, 1.4);
       A.play('tac', undefined, 0.12);
       break;
     case 'cau':
       if (poc) FX.chips(fx, ev.x, ev.y - 6, 4, '#e8e0cc', 60);
       so('fusta', 0.3);
       break;
-    case 'veta':
-      if (poc) FX.chips(fx, ev.x, ev.y - 4, 6, '#ff7a90', 90);
-      FX.dust(fx, ev.x, ev.y, 6, '#6a5560', 60);
-      so('roca', 0.3);
+    case 'fossa':
+      if (poc) {
+        FX.dust(fx, ev.x, ev.y, 12, '#4a463f', 120);
+        FX.chips(fx, ev.x, ev.y - 4, 8, '#6c7068', 120);
+      }
+      FX.shake(fx, 0.9);
+      A.buzz(16);
+      so('fossa', 0.3);
       break;
-    case 'cartutx':
-      if (poc) FX.sparks(fx, ev.x + 4, ev.y - 20, 8, '#ffe08a', 80);
-      so('metxa', 0.2);
+    case 'beu':
+      anell(ev.x, ev.y - 40, 18, 5, '#8dff70', 0.34, 2.2, true);
+      if (poc) FX.sparks(fx, ev.x, ev.y - 34, 10, '#c8ffb0', 110);
+      so('beu', 0.2);
       break;
-    case 'filo':
-      if (poc) FX.chips(fx, ev.x, ev.y - 8, 12, '#ff5a78', 190);
-      A.play('coin', undefined, 0.1);
+    case 'sentencia':
+      so('condemna', 0.2);
+      break;
+    case 'destral':
+      anell(ev.x, ev.y - 3, 6, ev.r, '#ff8a3a', 0.3, 2.6, true);
+      if (poc) {
+        FX.chips(fx, ev.x, ev.y - 4, 8, '#5a4a48', 150);
+        FX.sparks(fx, ev.x, ev.y - 8, ev.mort ? 16 : 8, '#ffd08a', ev.mort ? 220 : 150);
+      }
+      if (ev.mort) FX.splat(fx, ev.x, ev.y - 8, 12, 120);
+      FX.shake(fx, ev.mort ? 1.9 : 1.2);
+      A.buzz(ev.mort ? 24 : 14);
+      so('destral', 0.1);
+      break;
+    case 'ampolla':
+      so('molinet', 0.2);
+      break;
+    case 'pocio':
+      anell(ev.x, ev.y - 3, 10, ev.r, '#ff5ae0', 0.4, 2.6, true);
+      if (poc) {
+        FX.splat(fx, ev.x, ev.y - 4, 12, 120, null, undefined, '#c83ab8');
+        FX.chips(fx, ev.x, ev.y - 6, 6, '#e8c8f0', 140);
+      }
+      FX.shake(fx, 0.6);
+      so('pocio', 0.2);
+      break;
+    case 'gripau':
+      if (poc) FX.dust(fx, ev.x, ev.y - 6, 4, '#d86ac8', 50);
+      so('croak', 0.16);
+      break;
+    case 'empesta':
+    case 'salta_pesta':
+      for (const [x, y] of ev.L) (E.fums || (E.fums = [])).push({ x0: ev.x, y0: ev.y - 14, x1: x, y1: y, t0: E.time });
+      if (ev.t === 'empesta') so('pesta', 0.3);
+      else {
+        if (poc) FX.dust(fx, ev.x, ev.y - 6, 4, '#b8a030', 50);
+        A.play('esbufegada', undefined, 0.12);
+      }
       break;
     case 'gebre':
       if (poc) FX.sparks(fx, ev.x, ev.y - 10, 4, '#dff6ff', 60);

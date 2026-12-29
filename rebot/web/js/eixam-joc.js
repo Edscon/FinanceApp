@@ -478,8 +478,8 @@ const ESCLAT = {
   metxa: ['#ffb35a', 'flama', 0.3, '#3b2a26'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
   bola: ['#ff8a3a', 'boom', 1, '#3b2a26'], calamarsa: ['#a9e4ff', 'glac', 0.15, '#cfefff'], // les reaccions que cauen o que roden
   bota: ['#ff7a8a', 'boom', 1, '#6b4a30'], redoble: ['#ffb648', 'tabal', 0, null], // la bóta del Boter i el timbal del Timbaler
-  bombolla: ['#9ff5e6', 'bub', 0.15, null], doll: ['#6fd8ff', 'glac', 0, null], estel: ['#ffd66a', 'burst', 0.35, null], // les del Bus, l'aigua de la Gàrgola i els estels de l'Astròloga
-  plat: ['#ffb45a', 'flama', 0.3, null], cartutx: ['#ff9a5a', 'boom', 1.6, '#8a3a4c'], gebre: ['#bfeaff', 'glac', 0.2, '#cfefff'], // l'olor dels plats, els cartutxos i el gel que es trenca
+  doll: ['#6fd8ff', 'glac', 0, null], estel: ['#ffd66a', 'burst', 0.35, null], // l'aigua de la Gàrgola i els estels de l'Astròloga
+  gebre: ['#bfeaff', 'glac', 0.2, '#cfefff'], // el gel que es trenca
   petard: ['#ff8a3a', 'petard', 0.35, null], esquella: ['#ffe9b0', 'soft', 0.5, null], // les troballes que esclaten
   eq_davantal: ['#ff9a4a', 'flama', 0.6, '#3b2a26'], eq_brasa: ['#ff9a4a', 'petard', 0.2, '#3b2a26'], // i les peces d'equip
   eq_lluna: ['#cfd8ff', 'burst', 0.3, null], eq_esclops: ['#e8c79a', 'slam', 0.5, '#6b5a48'],
