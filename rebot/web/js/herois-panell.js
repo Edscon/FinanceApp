@@ -94,7 +94,7 @@ export function barraFrag(lv, r, amb = true) {
   return box;
 }
 
-// El nom, en una sola línia: els llargs (Escura-xemeneies), una mica més petits perquè hi càpiguen sencers
+// El nom, en una sola línia: els llargs (Metge de la pesta), una mica més petits perquè hi càpiguen sencers
 const nomEl = (id) => el('span', tr(HEROES[id].name).length > 13 ? 'nom llarg' : 'nom', HEROES[id].name);
 
 // ---------- La graella ----------

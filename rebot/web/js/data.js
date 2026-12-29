@@ -4,7 +4,7 @@
 // rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.081';
+export const VERSION = '0.082';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -122,7 +122,7 @@ export const HEROES = {
 // Els que han vingut després comparteixen l'habilitat dels rebots amb un dels de sempre: n'agafen el que fa, els rangs i la variant. El que té de propi cada un
 // és com es mou, com pega i els seus avantatges; i, a L'Eixam, un tret que no té ningú més (vegeu eixam-trets.js).
 const com = (id) => JSON.parse(JSON.stringify(Object.fromEntries(['skill', 'skillName', 'tap', 'skillDesc', 'ranks', 'alt', 'quake', 'quakeR', 'blast', 'blastR', 'pullR', 'pull', 'breath', 'breathR', 'obre'].filter((k) => k in HEROES[id]).map((k) => [k, HEROES[id][k]]))));
-// El Cérvol té l'estrebada, que no és de cap dels de sempre: va davant perquè el Pastor l'agafa d'ell.
+// El Cérvol té l'estrebada, que no és de cap dels de sempre: va davant perquè l'Home llop l'agafa d'ell.
 // pullR: fins on arriba. pull: part del camí que fa un enemic lleuger cap a l'heroi. yank: part de l'atac que fa.
 Object.assign(HEROES, {
   cervol: { name: 'Cérvol', sprite: 'cervol', ball: 'cervol_bola', r: 6.3, hp: 6, atk: 10, speed: 1.05, rar: 2, trail: '#a8ffe8', pullR: 56, pull: 0.75, skill: 'estrebada', skillName: 'Estrebada', tap: 'Toca per estirar els enemics', skillDesc: 'Toca en ple vol per estirar cap a tu els enemics del voltant.', mods: { mul: { bonk: 1.2 } }, desc: 'Aplega els enemics i els estampa més fort.',
@@ -140,22 +140,22 @@ Object.assign(HEROES, {
   },
 });
 Object.assign(HEROES, {
-  boter: { name: 'Boter', sprite: 'boter', ball: 'boter_bola', r: 6.6, hp: 6, atk: 10, speed: 1, rar: 0, trail: '#ff9a8a', ...com('arlequi'), mods: { mul: { knock: 1.25 } }, desc: 'Rodola i empeny fort.',
+  errant: { name: 'Cavaller errant', sprite: 'errant', ball: 'errant_bola', r: 6.7, hp: 6, atk: 10, speed: 0.95, rar: 0, trail: '#cfe6ff', ...com('roc'), mods: { mul: { bonk: 1.15 } }, desc: 'Atordeix. Pesa molt, i estampa més fort.',
     perks: [
-      { name: 'Bóta plena', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
-      { name: 'Cop de maça', desc: 'Estampar fa un 15 % més de mal.', mul: { bonk: 1.15 } },
+      { name: 'Cuirassa', desc: 'Qui et colpeja rep 6 de mal.', add: { thorns: 6 } },
+      { name: 'Estocada', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
     ],
   },
-  boletaire: { name: 'Boletaire', sprite: 'boletaire', ball: 'boletaire_bola', r: 6.2, hp: 6, atk: 9, speed: 1, rar: 0, trail: '#d8ff9a', ...com('fanaler'), mods: { add: { thorns: 4 } }, desc: 'Qui el toca rep 4 de mal.',
+  soldat: { name: 'Soldat esquelet', sprite: 'soldat', ball: 'soldat_bola', r: 6.3, hp: 6, atk: 9, speed: 1, rar: 0, trail: '#a8d8ff', ...com('cremallot'), mods: { add: { thorns: 4 } }, desc: 'Resistent. Qui el toca rep 4 de mal.',
     perks: [
-      { name: 'Pell de verí', desc: 'Qui et colpeja rep 6 de mal més.', add: { thorns: 6 } },
-      { name: 'Ull de bosc', desc: 'La punteria és més llarga i mostra un rebot més.', add: { aim: 1 } },
+      { name: 'Ossos esmolats', desc: 'Qui et colpeja rep 6 de mal més.', add: { thorns: 6 } },
+      { name: 'Casc de ferro', desc: 'Estampar fa un 15 % més de mal.', mul: { bonk: 1.15 } },
     ],
   },
-  carboner: { name: 'Carboner', sprite: 'carboner', ball: 'carboner_bola', r: 6.4, hp: 6, atk: 9, speed: 0.95, rar: 0, trail: '#ffb066', ...com('cremallot'), desc: 'Resistent. Com més rebots, més fort esclaten les flames.',
+  lladre: { name: 'Lladre de tombes', sprite: 'lladre', ball: 'lladre_bola', r: 6.4, hp: 6, atk: 9, speed: 1, rar: 0, trail: '#ffd08a', ...com('fanaler'), mods: { mul: { gold: 1.2 } }, desc: 'Els enemics deixen un 20 % més de monedes.',
     perks: [
-      { name: 'Caliu', desc: 'Cada rebot suma un 3 % més de mal.', add: { comboStep: 0.03 } },
-      { name: 'Sac ple', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
+      { name: 'Butxaques fondes', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
+      { name: 'Regateig', desc: 'La botiga et fa un 15 % de descompte.', mul: { price: 0.85 } },
     ],
   },
   timbaler: { name: 'Timbaler', sprite: 'timbaler', ball: 'timbaler_bola', r: 6.2, hp: 6, atk: 10, speed: 1, rar: 1, trail: '#ffd890', ...com('roc'), mods: { add: { comboStart: 1 } }, desc: 'Comença cada llançament amb un rebot ja comptat.',
@@ -182,22 +182,22 @@ Object.assign(HEROES, {
       { name: 'Galop', desc: 'Llisca un 10 % més lluny.', mul: { decel: 0.9 } },
     ],
   },
-  escura: { name: 'Escura-xemeneies', sprite: 'escura', ball: 'escura_bola', r: 6.2, hp: 6, atk: 9, speed: 1.05, rar: 0, trail: '#ffc890', ...com('fanaler'), mods: { add: { comboStep: 0.03 } }, desc: 'Cada rebot suma un 3 % més de mal.',
+  mercenaria: { name: 'Mercenària', sprite: 'mercenaria', ball: 'mercenaria_bola', r: 6.2, hp: 6, atk: 10, speed: 1.05, rar: 0, trail: '#d8ff9a', ...com('carter'), letter: 0.5, mods: { add: { aim: 1 } }, desc: 'Pica de lluny. La punteria mostra un rebot més.',
     perks: [
-      { name: 'Raspall', desc: 'Qui et colpeja rep 6 de mal.', add: { thorns: 6 } },
-      { name: 'De teulada en teulada', desc: 'Llisca un 10 % més lluny.', mul: { decel: 0.9 } },
+      { name: 'L’ull bo', desc: 'La punteria és més llarga i mostra un rebot més.', add: { aim: 1 } },
+      { name: 'Virots de ferro', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
     ],
   },
-  moliner: { name: 'Moliner', sprite: 'moliner', ball: 'moliner_bola', r: 6.6, hp: 6, atk: 10, speed: 0.95, rar: 0, trail: '#ffe6b0', ...com('roc'), mods: { mul: { gold: 1.2 } }, desc: 'Els enemics deixen un 20 % més de monedes.',
+  frare: { name: 'Monjo negre', sprite: 'frare', ball: 'frare_bola', r: 6.6, hp: 6, atk: 10, speed: 0.95, rar: 0, trail: '#d8b0ff', ...com('cervol'), mods: { add: { comboStep: 0.03 } }, desc: 'Aplega els enemics. Cada rebot suma un 3 % més de mal.',
     perks: [
-      { name: 'Farina', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
-      { name: 'Vent de cara', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
+      { name: 'Cera negra', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
+      { name: 'Caputxa buida', desc: 'Cada rebot suma un 3 % més de mal.', add: { comboStep: 0.03 } },
     ],
   },
-  pastor: { name: 'Pastor', sprite: 'pastor', ball: 'pastor_bola', r: 6.3, hp: 6, atk: 10, speed: 1, rar: 0, trail: '#ffe2a8', ...com('cervol'), mods: { add: { aim: 1 } }, desc: 'Aplega els enemics. La punteria mostra un rebot més.',
+  llop: { name: 'Home llop', sprite: 'llop', ball: 'llop_bola', r: 6.8, hp: 6, atk: 10, speed: 1.05, rar: 0, trail: '#ffe28a', ...com('arlequi'), mods: { mul: { knock: 1.25 } }, desc: 'Rodola i empeny fort.',
     perks: [
-      { name: 'Gaiato', desc: 'Estampar fa un 15 % més de mal.', mul: { bonk: 1.15 } },
-      { name: 'Transhumància', desc: 'La botiga et fa un 15 % de descompte.', mul: { price: 0.85 } },
+      { name: 'Pes de bèstia', desc: 'Empeny un 20 % més fort.', mul: { knock: 1.2 } },
+      { name: 'A quatre grapes', desc: 'Llisca un 10 % més lluny.', mul: { decel: 0.9 } },
     ],
   },
   nigromant: { name: 'Nigromant', sprite: 'nigromant', ball: 'nigromant_bola', r: 6, hp: 6, atk: 10, speed: 1.05, rar: 1, trail: '#a8ffb8', ...com('carter'), letter: 0.5, mods: { add: { streak: 1 } }, desc: 'Pica de lluny, i cada enemic que mates en un llançament et dona +1 d’atac.',

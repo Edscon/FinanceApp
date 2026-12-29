@@ -7,7 +7,7 @@
 // Una partida és un viatge (VIATGE) pels mapes de RUTA, d'un en un i amb tot el que es porta: el Cementiri, el Pantà i la Farga (NITS), cadascun amb
 // el seu lloc, els seus enemics i el seu cap. A cada mapa corre un rellotge (s.tm); quan s'acaba ve el cap final i, quan cau, s'obre un portal.
 import { ARTEFACTES, RECEPTES, PARELLA, recepta, INICI, TRETS, TRET_NIVELL, TRET_VIDA, TRET_FAR, FOES, NITS, RUTA, MITJOS, DARRER, PASSOS, REGALS, rutaFins, VIATGE, UN, dura, corre, deMapa, dia, RETIRATS, FANALS, LLUM, MAX_GRAU, FONS, durDe, vidaGrau, REACCIONS, BANDA, CRISTALLS, FETS, FET_RITME, MERCAT, RITME, CAMPANA, ENTRADA, PETALS, COLADA, PIC, FAR } from './eixam-dades.js';
-import { trets, esGripau } from './eixam-trets.js';
+import { trets, esGripau, gros } from './eixam-trets.js';
 import { nova as novesReaccions, reaccions, menaDe, menesDe } from './eixam-reaccions.js';
 import { nova as novesTroballes, troballes, suma, una, nobles, delSolar, preu, grapat, COFRE, TROBALLES } from './eixam-troballes.js';
 import { far, clar as clarFar } from './eixam-far.js';
@@ -486,7 +486,7 @@ function hurt(s, e, n, o) {
   if (!o.raw) {
     d *= s.power * st.dmg * (1 + s.heat);
     if (s.tret.llum) d *= 1 + tq(s, 'mal'); // el Fanaler, a la llum d'un fanal
-    d *= TX.mes(s, e); // el sutge de l'Escura-xemeneies, l'ocell de l'Ocellaire…
+    d *= TX.mes(s, e); // els gripaus de la Bruixa, l'ocell de l'Ocellaire…
     if (fos) d *= FU.mal(s, fos, e);
     if (st.first && !e.hit) d *= 1 + st.first;
     if (!e.hit) FU.quan(s, 'emboscada');
@@ -722,6 +722,7 @@ function hitHero(s, n, e) {
   if (s.boss && intocable(s.boss)) return false; // mentre el cap entra o canvia tothom mira: ni ell rep, ni tu
   if (TR.esquiva(s)) return false;
   if (h.type === 'escuder' && s.tret.sola <= 0) return planta(s);
+  if (TX.para(s)) return false;
   const sh = s.slots.find((a) => a.shield && (a.ids.includes('escut') || a.ids.includes('cuirassa')));
   if (sh) {
     sh.shield = false;
@@ -1621,7 +1622,7 @@ function flying(s, dt) {
     p.life -= dt;
     if (p.life <= 0) {
       p.gone = true;
-      if (p.fi) (p.re ? RE : TX).acaba(s, p);
+      if (p.fi) RE.acaba(s, p);
       continue;
     }
     if (p.back && p.life < (p.gira ?? 0.95)) {
@@ -1656,7 +1657,7 @@ function flying(s, dt) {
       p.hit.push(e.id);
       const v = hyp(p.vx, p.vy) || 1;
       const push = p.push ?? 30;
-      hurt(s, e, p.dmg, { by: p.by, re: p.re, kx: (p.vx / v) * push, ky: (p.vy / v) * push, finish: p.finish });
+      hurt(s, e, p.dmg * (p.forts && gros(e) ? p.forts : 1), { by: p.by, re: p.re, kx: (p.vx / v) * push, ky: (p.vy / v) * push, finish: p.finish });
       if (p.marca) RE.posa(s, e, p.marca);
       if (p.pierce-- <= 0) p.gone = true;
     });

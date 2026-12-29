@@ -606,7 +606,7 @@ export function createEngine(ctx) {
       for (const [k, v] of [[1, 0.05], [1.007, 0.042], [2, 0.022]]) tone(t, { type: 'sawtooth', f: f * k * 0.97, f1: f * k, dur, vol: v, a: 0.012, send: 0.3 });
       noise(t, { type: 'bandpass', f: 2600, q: 3, dur: dur * 0.8, vol: 0.05, a: 0.01 });
     },
-    // El cavall de foc de l'Arnau: un renill, el galop que passa i la bufada de les flames. I el bolet que brota
+    // El cavall de foc de l'Arnau: un renill, el galop que passa i la bufada de les flames. I el sac que cau, ple de monedes
     cavall: (t) => {
       noise(t, { f: 700, f1: 200, dur: 0.75, vol: 0.3, a: 0.12, send: 0.3 });
       for (let i = 0; i < 4; i++) for (const [d, v] of [[0, 0.3], [0.07, 0.22], [0.14, 0.34]]) {
@@ -615,25 +615,15 @@ export function createEngine(ctx) {
       }
       for (const k of [1, 1.51]) tone(t, { type: 'sawtooth', f: 520 * k, f1: 250 * k, dur: 0.5, vol: 0.05, a: 0.03, send: 0.4 });
     },
-    brota: (t) => {
-      tone(t, { f: 220, f1: 560, dur: 0.11, vol: 0.2 });
-      noise(t, { type: 'bandpass', f: 900, q: 2, dur: 0.05, vol: 0.12 });
+    sac: (t) => {
+      noise(t, { type: 'lowpass', f: 620, f1: 180, dur: 0.12, vol: 0.26, a: 0.003 });
+      [0.03, 0.08, 0.12].forEach((d, i) => tone(t + d, { type: 'triangle', f: 1900 + 340 * i, f1: 1850 + 340 * i, dur: 0.09, vol: 0.05, a: 0.001, send: 0.3 }));
     },
     tabal: (t) => {
       for (const d of [0, 0.11, 0.22]) tone(t + d, { f: 140, f1: 70, dur: 0.14, vol: 0.34 });
       noise(t + 0.05, { type: 'bandpass', f: 420, f1: 1100, q: 1, dur: 0.3, vol: 0.24, a: 0.05 });
     },
-    // Els trets de la 0.070: la bufada de sutge, el lladruc, el xiscle de l'ocell i els planetes que s'alineen
-    bufada: (t) => {
-      noise(t, { type: 'lowpass', f: 900, f1: 180, dur: 0.42, vol: 0.34, a: 0.02, send: 0.2 });
-      tone(t, { f: 120, f1: 60, dur: 0.18, vol: 0.2 });
-    },
-    lladruc: (t) => {
-      for (const [d, k] of [[0, 1], [0.15, 1.08]]) {
-        tone(t + d, { type: 'sawtooth', f: 430 * k, f1: 210 * k, dur: 0.075, vol: 0.09, a: 0.006 });
-        noise(t + d, { type: 'bandpass', f: 1100 * k, f1: 600, q: 1.6, dur: 0.07, vol: 0.24, a: 0.004 });
-      }
-    },
+    // Els trets de la 0.070: el xiscle de l'ocell i els planetes que s'alineen
     xiscle: (t) => {
       tone(t, { type: 'sawtooth', f: 1750, f1: 1180, dur: 0.24, vol: 0.035, a: 0.02, send: 0.5 });
       noise(t, { type: 'bandpass', f: 2700, f1: 1700, q: 5, dur: 0.24, vol: 0.1, a: 0.02, send: 0.4 });
@@ -663,6 +653,32 @@ export function createEngine(ctx) {
       // L'encenser que gronxa: la cadena i el fum que en surt
       [0, 0.05, 0.11].forEach((d, i) => tone(t + d, { type: 'triangle', f: 2100 + 260 * i, f1: 2060 + 260 * i, dur: 0.12, vol: 0.04, a: 0.001, send: 0.6 }));
       noise(t + 0.06, { type: 'bandpass', f: 1800, f1: 700, q: 0.9, dur: 0.5, vol: 0.18, a: 0.1, send: 0.3 });
+    },
+    // Els de la 0.082: la llança que surt, els ossos que s'escampen, la ballesta, les espelmes que s'encenen i l'udol
+    estocada: (t) => {
+      noise(t, { type: 'bandpass', f: 700, f1: 3200, q: 1.3, dur: 0.14, vol: 0.26, a: 0.02 });
+      tone(t + 0.07, { type: 'triangle', f: 1480, f1: 1440, dur: 0.22, vol: 0.05, a: 0.002, send: 0.4 });
+    },
+    ossos: (t) => {
+      noise(t, { type: 'lowpass', f: 1500, f1: 260, dur: 0.16, vol: 0.32, a: 0.002 });
+      [0, 0.04, 0.07, 0.12, 0.17, 0.25].forEach((d, i) => tone(t + d, { type: 'triangle', f: 880 - 70 * ((i * 3) % 5), f1: 560 - 40 * i, dur: 0.045, vol: 0.12, a: 0.001 }));
+    },
+    ballesta: (t) => {
+      tone(t, { type: 'triangle', f: 310, f1: 120, dur: 0.09, vol: 0.26, a: 0.001 });
+      noise(t, { type: 'bandpass', f: 2600, f1: 900, q: 1, dur: 0.05, vol: 0.24, a: 0.001 });
+      noise(t + 0.03, { type: 'bandpass', f: 3400, f1: 1300, q: 2.2, dur: 0.26, vol: 0.1, a: 0.01 });
+    },
+    espelmes: (t) => {
+      noise(t, { type: 'bandpass', f: 520, f1: 980, q: 1.2, dur: 0.34, vol: 0.1, a: 0.08, send: 0.3 });
+      [0, 3].forEach((n) => tone(t, { type: 'triangle', f: 110 * semi(n), dur: 0.4, vol: 0.05, a: 0.08, send: 0.6 }));
+    },
+    udol: (t) => {
+      // Puja, s'hi està i cau
+      for (const [k, v] of [[1, 0.075], [1.5, 0.026], [2.01, 0.018]]) {
+        tone(t, { type: 'triangle', f: 290 * k, f1: 520 * k, dur: 0.34, vol: v, a: 0.05, send: 0.7 });
+        tone(t + 0.3, { type: 'triangle', f: 520 * k, f1: 505 * k, dur: 0.6, vol: v, a: 0.04, send: 0.8 });
+        tone(t + 0.86, { type: 'triangle', f: 505 * k, f1: 300 * k, dur: 0.44, vol: v * 0.8, a: 0.03, send: 0.8 });
+      }
     },
     esbufegada: (t) => noise(t, { type: 'bandpass', f: 1500, f1: 800, q: 1.2, dur: 0.18, vol: 0.1, a: 0.03 }),
     // Els de la 0.071: la fusta de les titelles, la roca que s'obre, el gall, el gel que cruix, la dalla i les ànimes

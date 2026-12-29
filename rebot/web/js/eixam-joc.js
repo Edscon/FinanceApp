@@ -477,7 +477,7 @@ const ESCLAT = {
   oliba: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], cacera: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], gel: ['#a9e4ff', 'glac', 0, '#cfefff'],
   metxa: ['#ffb35a', 'flama', 0.3, '#3b2a26'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
   bola: ['#ff8a3a', 'boom', 1, '#3b2a26'], calamarsa: ['#a9e4ff', 'glac', 0.15, '#cfefff'], // les reaccions que cauen o que roden
-  bota: ['#ff7a8a', 'boom', 1, '#6b4a30'], redoble: ['#ffb648', 'tabal', 0, null], // la bóta del Boter i el timbal del Timbaler
+  redoble: ['#ffb648', 'tabal', 0, null], // el timbal del Timbaler
   doll: ['#6fd8ff', 'glac', 0, null], estel: ['#ffd66a', 'burst', 0.35, null], // l'aigua de la Gàrgola i els estels de l'Astròloga
   gebre: ['#bfeaff', 'glac', 0.2, '#cfefff'], // el gel que es trenca
   petard: ['#ff8a3a', 'petard', 0.35, null], esquella: ['#ffe9b0', 'soft', 0.5, null], // les troballes que esclaten

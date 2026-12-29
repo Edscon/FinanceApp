@@ -265,7 +265,7 @@ export function mon(E) {
 
 const llumFanal = (l) => (l.lit ? R.glow * 1.75 : 22 + 46 * (l.fill / l.need));
 
-const CLAROR = { gebre: '#8fd8ff', bolet: '#a2dc4e', brases: '#ff8a3a', espora: '#a2dc4e' }; // la dels bassals; la resta, la de qui els ha fet
+const CLAROR = { gebre: '#8fd8ff', bolet: '#a2dc4e', brases: '#ff8a3a' }; // la dels bassals; la resta, la de qui els ha fet
 function llum(E) {
   const { ctx, cv } = E.v;
   const { s, cam, llac, time } = E;
@@ -1178,17 +1178,20 @@ function heroi(E, damunt = 1) {
   const h = s.hero;
   const nom = h.type === 'escuder' && s.tret.sola > 0 ? 'escuder_sol' : HEROES[h.type].sprite; // sense l'armadura, el ratolí tot sol
   const esc = HEROI * VI.encongit(s) * UD.gegant(E); // entrant al portal, s'hi fa petit
-  const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t) || !!s.tret.ale || (h.type === 'gargola' && (!!s.tret.pedra || s.tret.L.length > 0)); // amb la ulti en marxa, mentre sona la campaneta que porta, bufant foc o feta pedra
+  const trossos = h.type === 'soldat' && s.tret.n > 0 && s.phase !== 'mort'; // el Soldat esquelet, desmuntat: només en queda la calavera, que va fent bots, fins que els ossos tornen
+  const segur = UD.segur(E) || (!!s.eq && s.eq.guarda > s.t) || !!s.tret.ale || (h.type === 'gargola' && (!!s.tret.pedra || s.tret.L.length > 0)) || trossos; // amb la ulti en marxa, mentre sona la campaneta que porta, bufant foc, feta pedra o fet trossos
   const ferit = h.inv > R.inv - 0.3 && !segur;
   const vol = s.tret.vol; // l'Arna, disparada
   const pas = time * 11;
-  const clava = h.type === 'rei' && s.tret.L.some((o) => o.t < 0.3); // el Rei d'ossos, que baixa l'espasa
-  const p = s.tret.pedra ? 'gargola_x1' : ferit ? postura(nom, '_f') : s.whip || clava ? postura(nom, '_a') : h.walk && !vol ? passa(nom, pas) : nom;
+  const clava = (h.type === 'rei' && s.tret.L.some((o) => o.t < 0.3)) || ((h.type === 'errant' || h.type === 'llop') && s.tret.L.length > 0); // el Rei d'ossos, que baixa l'espasa; el Cavaller, que clava la llança, i l'Home llop, que esgarrapa
+  const p = s.tret.pedra ? 'gargola_x1' : trossos ? (s.tret.n > 0.2 ? 'soldat_x2' : 'soldat_x3') : ferit ? postura(nom, '_f') : s.whip || clava ? postura(nom, '_a') : h.walk && !vol ? passa(nom, pas) : nom;
   let y = h.y;
   let sx = 1;
   let sy = 1;
   let lean = 0;
-  if (h.walk && !ACC.calm) {
+  if (trossos) {
+    if (!ACC.calm && s.tret.n > 0.2) y -= Math.abs(Math.sin(time * 13)) * 7;
+  } else if (h.walk && !ACC.calm) {
     // Amb els peus junts és quan és més amunt; amb les cames obertes, quan toca a terra
     const b = Math.abs(Math.sin(pas));
     y -= b * 1.7;

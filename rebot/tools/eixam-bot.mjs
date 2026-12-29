@@ -246,8 +246,8 @@ function tret(b, near, close, min) {
     return best;
   }
   const aProp = (r) => near.filter((e) => hyp(e.x - h.x, e.y - h.y) < r + e.r).length;
-  if (h.type === 'boletaire') {
-    // Va a trepitjar el bolet que té més a prop, si no s'hi ha de jugar la pell
+  if (h.type === 'lladre') {
+    // Va a recollir el sac que té més a prop, si no s'hi ha de jugar la pell
     let m = null;
     let bd = 80;
     for (const o of T.L) if (hyp(o.x - h.x, o.y - h.y) < bd) [bd, m] = [hyp(o.x - h.x, o.y - h.y), o];
@@ -272,16 +272,9 @@ function tret(b, near, close, min) {
     b.still = q.para + 0.1;
     return quiet;
   }
-  if (h.type === 'escura') {
-    // Amb el sutge a punt i una colla a tocar: s'atura un instant
-    const q = TRETS.escura.q;
-    if (T.t < q.cd || !h.walk || min < 3 || imminent(s, h.x, h.y) || aProp(q.r) < 4) return null;
-    b.still = 0.3;
-    return quiet;
-  }
-  if (h.type === 'moliner') {
-    // Si n'hi ha uns quants a l'abast de les aspes i cap d'imminent, es planta i les deixa girar; mentre no li vagi a sobre res, s'hi queda
-    const q = TRETS.moliner.q;
+  if (h.type === 'frare') {
+    // Si n'hi ha uns quants a l'abast del cercle i cap d'imminent, es planta i el deixa créixer; mentre no li vagi a sobre res, s'hi queda
+    const q = TRETS.frare.q;
     if (imminent(s, h.x, h.y) || min < 1.5) return null;
     if (aProp(q.r[T.rang] + (h.walk ? 4 : 16)) < (h.walk ? 4 : 2)) return null;
     b.still = 0.4;

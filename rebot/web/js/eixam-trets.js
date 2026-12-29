@@ -7,6 +7,7 @@
 //   corre(s)       quantes vegades més de pressa camina   stats(s, st)   el que hi suma sempre
 //   mena(s)        de quin element piquen el molinet
 //   mes(s, e)      quantes vegades més de mal rep aquest enemic
+//   para(s)        li han de fer mal: torna si ho ha parat
 //   toca(s, e, d, o)  un cop, de qui sigui, li ha tret d de vida
 // El que en guarda la partida és a s.tret: n (un compte), t (un rellotge) i L (el que té al camp).
 import { TRETS, FOES } from './eixam-dades.js';
@@ -36,6 +37,9 @@ export const alVentall = (dx, dy, er, an, obre) => {
 // Quant ha crescut la flamarada: surt de cop i, al final, s'escurça
 export const flamarada = (f, dura) => Math.min(1, 0.35 + (dura - f.t) / 0.22, 0.25 + f.t / 0.16);
 
+// La llança del Cavaller errant: surt de cop, s'hi està un instant i torna. k: de 0 a 1
+export const estocada = (k) => (k < 0.3 ? 1 - (1 - k / 0.3) ** 3 : k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45);
+
 // U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, blast, shot, tq, creix, gem, or, glaca, heal, stats
 export function trets(U) {
   const { near, hurt, blast, tq, creix } = U;
@@ -43,13 +47,35 @@ export function trets(U) {
   const bo = (e) => !e.dead && !e.sota && !(e.neix > 0) && !FOES[e.type].manso;
   const pou = (s, k, x, y, r, dps, life, o) => s.pools.push({ k, x, y, r: r * s.st.area, dps: dps * creix(s), life, max: life, tick: 0.1, by: 'tret', slow: 0, ...o });
 
-  // El Boletaire: el bolet rebenta en un núvol d'espores
-  function rebenta(s, m, trepitjat) {
-    m.gone = true;
-    const r = tq(s, 'r');
-    pou(s, 'espora', m.x, m.y, r, tq(s, 'dps'), q(s).dura, { mena: 'veri', slow: 0.4 });
-    s.events.push({ t: 'espores', x: m.x, y: m.y, r: r * s.st.area, trepitjat });
-    if (trepitjat) s.tret.t = q(s).correT;
+  // Els que hi ha en una línia recta que surt de l'heroi: fins a `llarg`, i `ample` a cada banda
+  function enfilats(s, a, llarg, ample) {
+    const h = s.hero;
+    const [c, g] = [Math.cos(a), Math.sin(a)];
+    return s.foes.filter((e) => {
+      const [dx, dy] = [e.x - h.x, e.y - h.y];
+      const al = dx * c + dy * g;
+      return bo(e) && al > 0 && al < llarg + e.r && Math.abs(dy * c - dx * g) < ample + e.r;
+    });
+  }
+  // El cap final, si es veu; si no, el que té més vida
+  function fort(s, far) {
+    const h = s.hero;
+    let top = 0;
+    let c = null;
+    for (const e of s.foes) {
+      if (!bo(e) || hyp(e.x - h.x, e.y - h.y) - e.r > far || !U.seen(s, e, 0)) continue;
+      const n = e.hp + (e.boss ? 2e9 : 0);
+      if (n > top) [top, c] = [n, e];
+    }
+    return c;
+  }
+  // Surt la lluna plena de l'Home llop
+  function lluna(s) {
+    const T = s.tret;
+    T.n = 0;
+    T.t = tq(s, 'dura');
+    T.cd = 0;
+    s.events.push({ t: 'lluna_plena', x: s.hero.x, y: s.hero.y });
   }
 
   // L'Arnau: el cavall travessa el camp de banda a banda, per on n'hi ha més; si hi ha un cap final, per sobre seu
@@ -77,24 +103,63 @@ export function trets(U) {
   }
 
   const FA = {
-    // Cada tres molinets, una bóta que rodola cap on hi ha algú, s'ho endú tot i rebenta
-    boter: {
-      fuet(s) {
+    // La llança surt cap on camina i travessa tothom que té al davant. Sense ningú a l'abast, s'espera
+    errant: {
+      pas(s, dt) {
         const T = s.tret;
         const h = s.hero;
         const x = q(s);
-        if (++T.n < x.cada) return;
-        T.n = 0;
-        const e = U.closest(s, h.x, h.y, x.far);
-        const an = e ? Math.atan2(e.y - h.y, e.x - h.x) : h.dir;
-        const n = tq(s, 'dmg') * creix(s);
-        U.shot(s, 'bota', h.x + Math.cos(an) * 8, h.y + Math.sin(an) * 8, an, x.v, n, { by: 'tret', pierce: 999, life: x.far / x.v, r: x.r, push: x.push, fi: { r: x.esclat, dmg: n * x.fi } });
-        s.events.push({ t: 'barrilada', x: h.x, y: h.y, an });
+        const llarg = x.llarg * s.st.area;
+        T.t = Math.min(x.cd, T.t + dt * s.st.cad);
+        if (T.t >= x.cd && !T.L.length && enfilats(s, h.dir, llarg, x.ample).length) {
+          T.t = 0;
+          T.L.push({ a: h.dir, t: 0, llarg, hit: [] });
+          s.events.push({ t: 'llancada', x: h.x, y: h.y, a: h.dir, llarg });
+        }
+        for (const l of T.L) {
+          l.t += dt;
+          if (l.t >= x.dura) l.gone = true;
+          else {
+            for (const e of enfilats(s, l.a, l.llarg * estocada(l.t / x.dura), x.ample)) {
+              if (l.hit.includes(e.id)) continue;
+              l.hit.push(e.id);
+              hurt(s, e, tq(s, 'dmg') * creix(s), { by: 'tret', kx: Math.cos(l.a) * x.push, ky: Math.sin(l.a) * x.push });
+            }
+          }
+        }
+        if (T.L.some((l) => l.gone)) T.L = T.L.filter((l) => !l.gone);
       },
-      apunt: (s) => s.tret.n / (q(s).cada - 1),
+      apunt: (s) => s.tret.t / q(s).cd,
     },
-    // Cada uns quants que cauen brota un bolet; trepitjar-lo el rebenta
-    boletaire: {
+    // Quan li han de fer mal, es desmunta: el cop no compta, i els ossos surten disparats i tornen a refer-lo
+    soldat: {
+      para(s) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        if (T.sola > 0) return false;
+        T.sola = x.cd;
+        T.n = x.refa;
+        h.inv = x.refa + x.inv;
+        const a0 = s.rnd() * TAU;
+        for (let i = 0; i < x.n; i++) {
+          const an = a0 + (i * TAU) / x.n;
+          U.shot(s, 'os', h.x + Math.cos(an) * 6, h.y + Math.sin(an) * 6, an, x.v, tq(s, 'dmg') * creix(s), { by: 'tret', pierce: 999, r: x.r, life: x.life, back: true, gira: x.gira, vmax: 260, push: x.push });
+        }
+        s.events.push({ t: 'trossos', x: h.x, y: h.y });
+        return true;
+      },
+      pas(s, dt) {
+        const T = s.tret;
+        T.sola = Math.max(0, T.sola - dt * s.st.cad);
+        if (!T.n) return;
+        T.n = Math.max(0, T.n - dt);
+        if (!T.n) s.events.push({ t: 'refet', x: s.hero.x, y: s.hero.y });
+      },
+      apunt: (s) => 1 - s.tret.sola / q(s).cd,
+    },
+    // Cada uns quants que cauen, un deixa un sac. Recollir-lo dona monedes i pressa
+    lladre: {
       mata(s, e) {
         const T = s.tret;
         if (s.far) return;
@@ -102,14 +167,17 @@ export function trets(U) {
         if (T.n < tq(s, 'cada') || T.L.length >= q(s).max) return;
         T.n = 0;
         T.L.push({ x: e.x, y: e.y, t: 0 });
-        s.events.push({ t: 'brota', x: e.x, y: e.y });
+        s.events.push({ t: 'sac', x: e.x, y: e.y });
       },
       pas(s, dt) {
         const T = s.tret;
         const h = s.hero;
         const x = q(s);
-        T.t = Math.max(0, T.t - dt);
-        // Al far hi ha pocs enemics: els bolets hi broten sols, no gaire lluny dels seus peus
+        if (T.t > 0) {
+          T.t = Math.max(0, T.t - dt);
+          if (!T.t) U.stats(s);
+        }
+        // Al far hi ha pocs enemics: els sacs hi surten sols, no gaire lluny dels seus peus
         if (s.far && (T.n += dt) >= x.far && T.L.length < 2) {
           T.n = 0;
           const a = s.rnd() * TAU;
@@ -117,23 +185,19 @@ export function trets(U) {
         }
         for (const m of T.L) {
           m.t += dt;
-          if (m.t > 0.45 && hyp(m.x - h.x, m.y - h.y) < x.peu) rebenta(s, m, true);
-          else if (m.t > x.viu) rebenta(s, m, false);
+          if (m.t > x.viu) m.gone = true;
+          else if (m.t > 0.45 && hyp(m.x - h.x, m.y - h.y) < x.peu) {
+            m.gone = true;
+            T.t = x.dura;
+            U.stats(s);
+            U.or(s, x.or);
+            s.events.push({ t: 'espoli', x: m.x, y: m.y });
+          }
         }
         if (T.L.some((m) => m.gone)) T.L = T.L.filter((m) => !m.gone);
       },
-      corre: (s) => (s.tret.t > 0 ? q(s).corre : 1),
+      stats: (s, st) => s.tret.t > 0 && (st.cad *= 1 + tq(s, 'pressa')),
       apunt: (s) => (s.tret.L.length ? 1 : s.tret.n / (s.far ? q(s).far : tq(s, 'cada'))),
-    },
-    // Per on camina deixa brases
-    carboner: {
-      camina(s, d) {
-        const T = s.tret;
-        const x = q(s);
-        if ((T.n += d) < x.cada) return;
-        T.n = 0;
-        pou(s, 'brases', s.hero.x, s.hero.y, x.r, tq(s, 'dps'), x.dura);
-      },
     },
     // El timbal ressona de tant en tant; el molinet de just després fa el doble
     timbaler: {
@@ -313,34 +377,29 @@ export function trets(U) {
   }
 
   Object.assign(FA, {
-    // En aturar-se amb gent a prop, un núvol de sutge: qui és a dins va a les palpentes i tot li fa més mal
-    escura: {
-      pas: (s, dt) => void (s.tret.t = Math.min(q(s).cd, s.tret.t + dt * s.st.cad)),
-      atura(s) {
+    // Cada tres molinets, un virot: va al més fort que hi ha a prop, i travessa tothom que troba pel camí
+    mercenaria: {
+      fuet(s) {
         const T = s.tret;
         const h = s.hero;
         const x = q(s);
-        if (T.t < x.cd || !U.closest(s, h.x, h.y, x.r * s.st.area)) return; // sense ningú a prop, se'l guarda
-        T.t = 0;
-        pou(s, 'sutge', h.x, h.y, x.r, tq(s, 'dps'), x.dura, { slow: 0.7, mena: 'cop' });
-        near(s, h.x, h.y, x.r * s.st.area, (e, dx, dy) => {
-          const d = hyp(dx, dy) || 1;
-          hurt(s, e, tq(s, 'dps') * creix(s), { by: 'tret', stun: x.stun, kx: (dx / d) * 45, ky: (dy / d) * 45 });
-        });
-        s.events.push({ t: 'sutge', x: h.x, y: h.y, r: x.r * s.st.area });
+        if (++T.n < x.cada) return;
+        T.n = 0;
+        const e = fort(s, x.far);
+        const an = e ? Math.atan2(e.y - h.y, e.x - h.x) : h.dir;
+        U.shot(s, 'virot', h.x + Math.cos(an) * 10, h.y + Math.sin(an) * 10, an, x.v, tq(s, 'dmg') * creix(s), { by: 'tret', pierce: 999, life: x.far / x.v, r: x.r, push: x.push, forts: x.forts });
+        s.events.push({ t: 'virot', x: h.x, y: h.y, an });
       },
-      mes: (s, e) => (s.pools.some((p) => p.k === 'sutge' && hyp(p.x - e.x, p.y - e.y) < p.r + e.r) ? 1 + tq(s, 'mes') : 1),
-      apunt: (s) => s.tret.t / q(s).cd,
+      apunt: (s) => s.tret.n / (q(s).cada - 1),
     },
-    // Quiet, les aspes giren: com més estona, més lluny arriben
-    moliner: {
+    // Quiet, el cercle d'espelmes creix: qui hi entra va més a poc a poc i hi deixa la vida
+    frare: {
       pas(s, dt) {
         const T = s.tret;
         const h = s.hero;
         const x = q(s);
-        const g = T.L[0] || (T.L[0] = { a: 0, r: 0 });
+        const g = T.L[0] || (T.L[0] = { r: 0 });
         T.n = Math.max(0, Math.min(1, T.n + (h.walk ? -dt / x.para : dt / x.puja)));
-        g.a = (g.a + dt * (0.6 + 9 * T.n)) % TAU;
         g.r = (x.r0 + (tq(s, 'r') - x.r0) * T.n) * s.st.area;
         if (T.n < 0.12) return void (T.t = 0);
         if ((T.t += dt * s.st.cad) < x.cada) return;
@@ -349,60 +408,43 @@ export function trets(U) {
         near(s, h.x, h.y, g.r, (e, dx, dy) => {
           const d = hyp(dx, dy) || 1;
           n++;
-          hurt(s, e, tq(s, 'dmg') * creix(s) * (0.5 + 0.5 * T.n), { by: 'tret', suau: true, kx: (dx / d) * x.push, ky: (dy / d) * x.push });
+          hurt(s, e, tq(s, 'dmg') * creix(s) * (0.5 + 0.5 * T.n), { by: 'tret', suau: true, slow: e.boss ? 0 : x.fre, kx: (dx / d) * x.push, ky: (dy / d) * x.push });
         });
-        s.events.push({ t: 'aspes', x: h.x, y: h.y, r: g.r, n, k: T.n });
+        s.events.push({ t: 'cercle', x: h.x, y: h.y, r: g.r, n, k: T.n });
       },
       apunt: (s) => s.tret.n,
     },
-    // El gos corre sol: mossega qui s'acosta a l'heroi i, cada tantes mossegades, va a buscar les cuques de llum que han quedat lluny
-    pastor: {
+    // Cada uns quants que cauen surt la lluna: una estona corre més i esgarrapa sol tot el que té al voltant
+    llop: {
+      mata(s) {
+        const T = s.tret;
+        if (!s.far && !(T.t > 0) && ++T.n >= q(s).cada) lluna(s);
+      },
       pas(s, dt) {
         const T = s.tret;
         const h = s.hero;
         const x = q(s);
-        const g = T.L[0] || (T.L[0] = { x: h.x - 14, y: h.y + 4, d: 1, to: 0, t: 0, cerca: null, quiet: 0 });
-        g.t -= dt * s.st.cad;
-        if (hyp(g.x - h.x, g.y - h.y) > 330) [g.x, g.y, g.to, g.cerca] = [h.x - 14, h.y + 4, 0, null];
-        if (!g.cerca && T.n >= x.cada) {
-          // La colla de cuques més lluny de l'heroi, d'entre les que són a l'abast
-          let bd = x.prop;
-          for (const c of s.gems) if (!c.on && hyp(c.x - h.x, c.y - h.y) < x.lluny && hyp(c.x - h.x, c.y - h.y) > bd) [bd, g.cerca] = [hyp(c.x - h.x, c.y - h.y), { x: c.x, y: c.y }];
-          T.n = 0;
-          if (g.cerca) s.events.push({ t: 'lladra', x: g.x, y: g.y });
-        }
-        const v = tq(s, 'v') * dt;
-        if (g.cerca) {
-          if (va(g, g.cerca.x, g.cerca.y, v) > 6) return;
-          let n = 0;
-          for (const c of s.gems) if (!c.on && hyp(c.x - g.x, c.y - g.y) < x.porta) [c.on, c.sp, n] = [true, 40, n + 1];
-          if (n) s.events.push({ t: 'porta', x: g.x, y: g.y, n });
-          g.cerca = null;
+        for (const u of T.L) u.t += dt;
+        if (T.L.length) T.L = T.L.filter((u) => u.t < 0.24);
+        if (!(T.t > 0)) {
+          if (s.far && (T.n += (dt * x.cada) / x.far) >= x.cada) lluna(s);
           return;
         }
-        let e = viu(s, g.to);
-        if (!e || hyp(e.x - h.x, e.y - h.y) > x.far * 1.5) {
-          e = U.closest(s, h.x, h.y, x.far);
-          if (e && !bo(e)) e = null;
-          g.to = e ? e.id : 0;
-        }
-        if (!e) {
-          // Sense feina, trota al costat de l'heroi
-          const c = h.face < 0 ? 1 : -1;
-          if (hyp(h.x + c * 17 - g.x, h.y + 5 - g.y) > 5) va(g, h.x + c * 17, h.y + 5, Math.min(v, 150 * dt + hyp(h.x - g.x, h.y - g.y) * 2.5 * dt));
-          if (s.gems.length > 12) T.n = Math.min(x.cada, T.n + dt * 2);
-          return;
-        }
-        if (va(g, e.x, e.y + 1, v) > e.r + 7 || g.t > 0) return;
-        g.t = x.cd;
-        T.n++;
-        const dx = e.x - h.x;
-        const dy = e.y - h.y;
-        const d = hyp(dx, dy) || 1;
-        hurt(s, e, tq(s, 'dmg') * creix(s), { by: 'tret', slow: 1, kx: (dx / d) * 120, ky: (dy / d) * 120 }); // l'aparta de l'heroi
-        s.events.push({ t: 'mossega', x: e.x, y: e.y, d: g.d });
-        g.to = 0;
+        T.t = Math.max(0, T.t - dt);
+        T.cd -= dt * s.st.cad;
+        if (T.cd > 0) return;
+        const e = U.closest(s, h.x, h.y, x.r * s.st.area + 10);
+        if (!e) return void (T.cd = 0.05);
+        T.cd = x.cop;
+        T.L.push({ a: Math.atan2(e.y - h.y, e.x - h.x), t: 0 });
+        near(s, h.x, h.y, x.r * s.st.area, (f, dx, dy) => {
+          const d = hyp(dx, dy) || 1;
+          hurt(s, f, tq(s, 'dmg') * creix(s), { by: 'tret', kx: (dx / d) * x.push, ky: (dy / d) * x.push });
+        });
+        s.events.push({ t: 'urpada', x: h.x, y: h.y, a: T.L[T.L.length - 1].a });
       },
+      corre: (s) => (s.tret.t > 0 ? q(s).corre : 1),
+      apunt: (s) => (s.tret.t > 0 ? 1 : s.tret.n / q(s).cada),
     },
     // Una fossa s'obre sota la colla més grossa: les mans agafen els petits, frenen els forts i els van traient la vida
     nigromant: {
@@ -962,7 +1004,7 @@ export function trets(U) {
     mes: (s, e) => (de(s, 'mes') ? de(s, 'mes')(s, e) : 1),
     toca: crida('toca'),
     apunt: (s) => (FA[s.hero.type] ? (de(s, 'apunt') ? Math.max(0, Math.min(1, de(s, 'apunt')(s))) : 1) : null),
-    // La bóta, quan s'acaba, rebenta
-    acaba: (s, p) => blast(s, p.x, p.y, p.fi.r, p.fi.dmg, { by: 'tret', k: 'bota', push: 130 }),
+    // Un cop que li ha de fer mal: torna si el tret l'ha parat
+    para: (s) => !!de(s, 'para') && !!de(s, 'para')(s),
   };
 }

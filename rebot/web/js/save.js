@@ -6,7 +6,9 @@ const KEY = 'rebot.desat.v1';
 // Un heroi pot marxar i deixar el lloc a un altre: el que se n'havia guanyat (nivell, fragments, mestria, marques) passa al nou.
 // 0.068: la Guilla se'n va i hi ha l'Arlequí. 0.079: el Pescallunes se'n va i hi ha la Víbria. 0.080: el Gall del penell és ara el Rei d'ossos, i el Núvol, la Gàrgola.
 // 0.081: la Teixidora és ara el Nigromant; el Bus, el Botxí; la Cuinera, la Bruixa, i el Barrinaire, el Metge de la pesta.
-const RELLEU = { guilla: 'arlequi', pescallunes: 'vibria', penell: 'rei', nuvol: 'gargola', teixidora: 'nigromant', bus: 'botxi', cuinera: 'bruixa', barrinaire: 'metge' };
+// 0.082: el Boter és ara el Cavaller errant; el Boletaire, el Soldat esquelet; el Carboner, el Lladre de tombes; l'Escura-xemeneies, la Mercenària; el Moliner, el Monjo negre, i el Pastor, l'Home llop.
+const RELLEU = { guilla: 'arlequi', pescallunes: 'vibria', penell: 'rei', nuvol: 'gargola', teixidora: 'nigromant', bus: 'botxi', cuinera: 'bruixa', barrinaire: 'metge',
+  boter: 'errant', boletaire: 'soldat', carboner: 'lladre', escura: 'mercenaria', moliner: 'frare', pastor: 'llop' };
 export const relleu = (text) => String(text).replace(/"([a-z]+)(_[a-z]+)?"/g, (tot, id, cua) => (Object.hasOwn(RELLEU, id) ? `"${RELLEU[id]}${cua || ''}"` : tot));
 
 export function load() {

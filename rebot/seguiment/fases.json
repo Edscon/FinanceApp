@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.081",
+ "versio": "0.082",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4282,22 +4282,60 @@
   {
    "nom": "Herois de fantasia fosca: els comuns",
    "versio": "0.082",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Nou comuns, els que té tothom al principi. I equilibri de tots trenta.",
    "fet": [
-    "Sis herois nous dibuixats: el Cavaller errant; el Soldat esquelet; el Lladre de tombes, un teixó; la Mercenària, un linx amb la ballesta; el Monjo negre, amb la corona d’espelmes; i l’Home llop.",
+    "El Cavaller errant, en lloc del Boter. La llança surt cap on camina i travessa tots els que té al davant.",
+    "El Soldat esquelet, en lloc del Boletaire. Quan l’han de ferir, es desmunta: no perd vida i els ossos surten disparats.",
+    "El Lladre de tombes, un teixó, en lloc del Carboner. Recull sacs que li donen monedes i pressa.",
+    "La Mercenària, un linx amb ballesta, en lloc de l’Escura-xemeneies. Cada tercer cop dispara un virot al més fort.",
+    "El Monjo negre, amb la corona d’espelmes, en lloc del Moliner. Quan s’està quiet, un cercle d’espelmes crema els que hi entren.",
+    "L’Home llop, en lloc del Pastor. Cada tants enemics surt la lluna plena, i corre i esgarrapa.",
     "El Roc, un gòlem amb una espasa clavada, i l’Arlequí, fets de nou.",
-    "Les regles dels sis nous. La llança del Cavaller travessa els del davant; el Soldat es desmunta quan el toquen; el Lladre recull sacs; la Mercenària dispara un virot al més fort; el Monjo fa un cercle d’espelmes; i a l’Home llop li surt la lluna plena."
-   ],
-   "falta": [
-    "Veure’ls dins del joc i ajustar el que calgui.",
-    "Equilibri de tots trenta herois.",
-    "Proves completes i lliurament."
+    "Qui tenia un dels sis que marxen té ara el nou, amb el mateix nivell.",
+    "Equilibri: a Difícil, amb un personatge a mig fer, els nou comuns guanyen entre el 21 i el 32 % de les partides.",
+    "449 proves de regles i 431 recorreguts sencers per la pantalla, tots correctes."
    ],
    "captures": [
     {
      "fitxer": "shots/569-comuns-nous.jpg",
      "peu": "El Cavaller errant, el Soldat esquelet, el Lladre de tombes, la Mercenària, el Monjo negre, l’Home llop, el Roc i l’Arlequí."
+    },
+    {
+     "fitxer": "shots/570-llop-inici.jpg",
+     "peu": "L’Home llop a la pàgina principal."
+    },
+    {
+     "fitxer": "shots/571-comuns-graella.jpg",
+     "peu": "Els nou comuns a la pantalla d’herois."
+    },
+    {
+     "fitxer": "shots/572-soldat-fitxa.jpg",
+     "peu": "La fitxa del Soldat esquelet."
+    },
+    {
+     "fitxer": "shots/573-roc-inici.jpg",
+     "peu": "El Roc, fet de nou."
+    },
+    {
+     "fitxer": "shots/574-errant-llancada.jpg",
+     "peu": "La llançada del Cavaller errant, en una partida."
+    },
+    {
+     "fitxer": "shots/575-soldat-trossos.jpg",
+     "peu": "El Soldat esquelet es desmunta i els ossos surten disparats."
+    },
+    {
+     "fitxer": "shots/576-mercenaria-virot.jpg",
+     "peu": "El virot de la Mercenària, cap al més fort."
+    },
+    {
+     "fitxer": "shots/577-frare-cercle.jpg",
+     "peu": "El cercle d’espelmes del Monjo negre."
+    },
+    {
+     "fitxer": "shots/578-llop-lluna.jpg",
+     "peu": "L’Home llop amb la lluna plena."
     }
    ]
   },
@@ -4305,13 +4343,23 @@
    "bloc": "Millorar",
    "nom": "Millores permanents a l’atzar",
    "versio": "0.083",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Gastes granats i la sort decideix quina millora puja.",
-   "inclou": [
-    "Vuit millores amb nivell: mal, vida, velocitat, recàrrega, experiència, probabilitat de crític, mal del crític i curació.",
-    "Un sol botó. La llum va saltant d’una a l’altra i s’atura en una.",
-    "Cada cop costa més granats.",
-    "El que ja tens millorat no es perd: es torna en granats."
+   "fet": [
+    "Vuit millores amb deu nivells: mal, vida, velocitat, recàrrega, experiència, probabilitat de crític, mal del crític i curació.",
+    "Un sol botó. La llum va saltant d’una millora a l’altra i s’atura en la que puja.",
+    "Cada cop costa més granats, i el que ja es tenia millorat es torna en granats.",
+    "Un dibuix nou per a cada millora, amb el mateix estil que els herois."
+   ],
+   "falta": [
+    "Ajustar quant pesa cada millora.",
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/579-millores.jpg",
+     "peu": "La pantalla de millores."
+    }
    ]
   },
   {
