@@ -36,14 +36,14 @@ module.exports = async (page, shot) => {
 
   if (what === 'premi') {
     // La setmana passada ja s'ha acabat: en obrir l'Arena surt el premi, i es cobra un sol cop
-    const abans = await R(() => ({ s: window.rebot.save.safirs, g: window.rebot.save.granats, c: window.rebot.save.claus }));
+    const abans = await R(() => ({ s: window.rebot.save.safirs, g: window.rebot.save.granats, e: window.rebot.save.espelmes }));
     must((await page.locator('.flanc.arena.pendent').count()) === 1, 'el botó no avisa que hi ha premi');
     await page.click('.flanc.arena');
     await page.waitForSelector('.vel.on .aconseguits .cosa', { timeout: 6000 });
     await page.waitForTimeout(700);
     await snap('arena-premi');
-    const ara = await R(() => ({ s: window.rebot.save.safirs, g: window.rebot.save.granats, c: window.rebot.save.claus, p: window.rebot.save.arena.premi, n: document.querySelectorAll('.aconseguits .cosa').length }));
-    must(ara.s - abans.s === 120 && ara.g - abans.g === 200 && ara.c - abans.c === 1 && !ara.p && ara.n === 3, `el premi: ${JSON.stringify([abans, ara])}`);
+    const ara = await R(() => ({ s: window.rebot.save.safirs, g: window.rebot.save.granats, e: window.rebot.save.espelmes, p: window.rebot.save.arena.premi, n: document.querySelectorAll('.aconseguits .cosa').length }));
+    must(ara.s - abans.s === 150 && ara.g - abans.g === 250 && ara.e - abans.e === 1 && !ara.p && ara.n === 3, `el premi: ${JSON.stringify([abans, ara])}`);
     await page.click('.aconseguits .boto');
     await page.waitForSelector('.finestra.de-rang', { timeout: 4000 });
     return;

@@ -6,12 +6,12 @@ import * as META from './meta.js';
 import * as CODEX from './codex.js';
 import { queObre } from './proeses.js';
 import { featPrize } from './panells.js';
-import { suma, MONEDES } from './monedes.js';
+import { MONEDES, clausComptades, suma } from './monedes.js';
 import { cobra } from './compres.js';
 import { euros, encara } from './venda-panell.js';
 import { finestra, creu } from './mapes-panell.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
-import { bagulEl } from './cofres-panell.js';
+import { iconaClau } from './cofres.js';
 import { rng } from './ink.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
@@ -148,10 +148,10 @@ function queHiHa(g, i, obert) {
   show(node, 'finestres').back = () => close();
 }
 // Un premi, en caixes: una per cosa
-const ORDRE = ['safirs', 'granats', 'claus', 'torxes', 'espelmes'];
+const ORDRE = ['safirs', 'granats', 'torxes', 'espelmes'];
 function caixes(p, mida) {
   const L = ORDRE.filter((k) => p[k]).map((k) => caixaPremi(iconEl(MONEDES[k].icon, mida * 0.62), p[k], mida));
-  if (p.cofre) L.push(caixaPremi(bagulEl(p.cofre, mida * 0.86), 0, mida));
+  for (const [id, n] of Object.entries(clausComptades(p))) L.push(caixaPremi(iconEl(iconaClau(id), mida * 0.74), n, mida));
   return L;
 }
 

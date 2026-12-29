@@ -820,7 +820,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     const files = () => page.locator('.vel.on .nivell-fons').evaluateAll((X) => X.map((e) => ({ n: +e.dataset.n, fet: e.classList.contains('fet'), ara: e.classList.contains('ara'), q: e.querySelectorAll('.quadret').length })).sort((a, b) => a.n - b.n));
     let L = await files();
-    must(L.filter((x) => x.fet).map((x) => x.n).join() === '1,2,3' && L.find((x) => x.ara).n === 4 && L.every((x) => x.q === (x.n % 5 ? 3 : 5)), `la llista: ${JSON.stringify(L)}`);
+    must(L.filter((x) => x.fet).map((x) => x.n).join() === '1,2,3' && L.find((x) => x.ara).n === 4 && L.every((x) => x.q === (x.n % 5 ? 2 : x.n % 10 ? 3 : 5)), `la llista: ${JSON.stringify(L)}`);
     await traduit('premis de l’Abisme');
     await alLloc('premis de l’Abisme');
     await shot(nom('premis'));
@@ -860,12 +860,12 @@ module.exports = async (page, shot) => {
     await alLloc('final');
     await shot(nom('final'));
     const ara = await R(() => ({ safirs: window.rebot.save.safirs, or: window.rebot.save.cofres.or || 0, fons: window.rebot.save.mapa.fons.cementiri }));
-    must(ara.fons === 6 && ara.safirs === abans.safirs + 50 && ara.or > abans.or, `els premis: ${JSON.stringify([abans, ara])}`);
+    must(ara.fons === 6 && ara.safirs === abans.safirs + 25 && ara.or > abans.or, `els premis: ${JSON.stringify([abans, ara])}`);
     await page.click('.vel.on .inici');
     await page.waitForSelector('.vel.on .aconseguits', { timeout: 15000 });
     await page.waitForTimeout(600);
     await shot(nom('aconseguits'));
-    must((await page.locator('.vel.on .cosa.de-safirs').count()) === 1 && (await page.locator('.vel.on .cosa.de-cofre').count()) >= 1, 'a l’inici no surten els premis');
+    must((await page.locator('.vel.on .cosa.de-safirs').count()) === 1 && (await page.locator('.vel.on .cosa.de-clau').count()) >= 1, 'a l’inici no surten els premis');
     await page.click('.vel.on .aconseguits .boto');
     await page.waitForTimeout(400);
     await alsMapes();

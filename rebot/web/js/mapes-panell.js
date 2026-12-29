@@ -4,7 +4,8 @@ import { el, button, frame, iconEl, spriteEl, show, close, hash, hubRefresh, sha
 import * as MAPA from './mapes.js';
 import { NITS, FOES, GRAUS, MAX_GRAU, FONS, grauFons } from './eixam-dades.js';
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, xifra } from './eixam-troballes.js';
-import { COFRES } from './cofres.js';
+import { COFRES, iconaClau } from './cofres.js';
+import { clausComptades } from './monedes.js';
 import { aconseguits } from './monedes-panell.js';
 import { carrega } from './imatges.js';
 import { totDe } from './carregues.js';
@@ -196,10 +197,8 @@ function premis(p, pla = false) {
     q.append(ic, el('b', null, num(n)));
     box.append(q);
   };
-  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['claus', 'clau'], ['torxes', 'torxa'], ['espelmes', 'espelma']]) if (p[k]) posa(`de-${k}`, iconEl(ic, pla ? 21 : 24), p[k]);
-  const C = {};
-  for (const id of [...(p.cofre ? [p.cofre] : []), ...(p.cofres || [])]) C[id] = (C[id] || 0) + 1;
-  for (const id in C) posa('de-cofre', spriteEl(COFRES[id].art, pla ? 27 : 30), C[id]);
+  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['torxes', 'torxa'], ['espelmes', 'espelma']]) if (p[k]) posa(`de-${k}`, iconEl(ic, pla ? 21 : 24), p[k]);
+  for (const [id, n] of Object.entries(clausComptades(p))) posa('de-clau', iconEl(iconaClau(id), pla ? 25 : 28), n);
   return box;
 }
 

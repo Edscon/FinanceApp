@@ -1,9 +1,9 @@
 // Les millores permanents: vuit rombes, un sol botó i la llum que va saltant.
-//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=400&millores=11" 360 760 2
+//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=6000&millores=11" 360 760 2
 //   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=400" 360 640 2
-//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=900&millores=70&idioma=es" 360 760 2
-//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=900&millores=33&idioma=en" 360 640 2
-//   node tools/play.cjs tools/guions/millores.cjs "captura=salta&granats=9999&millores=74" 360 760 2
+//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=60000&millores=70&idioma=es" 360 760 2
+//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=20000&millores=33&idioma=en" 360 640 2
+//   node tools/play.cjs tools/guions/millores.cjs "captura=salta&granats=140000&millores=74" 360 760 2
 //   node tools/play.cjs tools/guions/millores.cjs "captura=pobre&granats=3&millores=5" 360 760 2
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
@@ -41,7 +41,7 @@ module.exports = async (page, shot) => {
   };
   await bones();
   let a = await estat();
-  must(a.nv.length === 8 && a.boto === String(a.preu ?? a.boto) && a.dalt === String(a.granats), `la pantalla: ${JSON.stringify(a)}`);
+  must(a.nv.length === 8 && a.boto.replace(/[.,]/g, '') === String(a.preu ?? a.boto) && a.dalt === String(a.granats), `la pantalla: ${JSON.stringify(a)}`);
 
   if (what === 'una') {
     await snap('millores');
@@ -75,7 +75,7 @@ module.exports = async (page, shot) => {
     must(salts >= 8 && vistes.size >= 4, `la llum no es passeja: ${salts} salts, ${[...vistes]}`);
     must(b.toca.length === 1 && b.n === a.n + 1 && b.mil[b.toca[0]] === (a.mil[b.toca[0]] || 0) + 1, `la que ha tocat: ${JSON.stringify([a.mil, b.mil, b.toca])}`);
     must(ara === b.toca[0], `la llum s’ha aturat a ${ara} i ha pujat ${b.toca[0]}`);
-    must(b.granats === a.granats - a.preu && b.dalt === String(b.granats) && b.boto === String(b.preu), `el preu: ${JSON.stringify([a, b])}`);
+    must(b.granats === a.granats - a.preu && b.dalt === String(b.granats) && b.boto.replace(/[.,]/g, '') === String(b.preu), `el preu: ${JSON.stringify([a, b])}`);
     const desat = await R(() => JSON.parse(localStorage.getItem('rebot.desat.v1') || 'null'));
     must(!desat || desat.mil[b.toca[0]] === b.mil[b.toca[0]], 'no s’ha desat');
     // Un toc mentre salta, i s'atura de seguida

@@ -6,7 +6,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { playRun } from './partida.mjs';
 import * as META from '../web/js/meta.js';
-import { addChest, obre, tria, COFRE_IDS } from '../web/js/cofres.js';
+import { donaClau, obre, tria, COFRE_IDS } from '../web/js/cofres.js';
 import { rng } from '../web/js/ink.js';
 import { HEROES, ENEMIES } from '../web/js/data.js';
 import { ZONES, DUNGEONS, RULES } from '../web/js/run.js';
@@ -43,7 +43,7 @@ function career(seed, skill, cap = 60, steady = false) {
     min += r.ritme.reduce((a, x) => a + x.t + x.turns * 2, 0) / 60;
     if (save.gifts > 0) save.gifts--;
     save.granats += r.granats;
-    for (const id of r.chests) addChest(save, id);
+    for (const id of r.claus) donaClau(save, id);
     for (const id of COFRE_IDS) while (save.cofres[id]) if (obre(save, id, 1, { rnd: chance }).tria) tria(save, 0);
     while (META.levelUp(save, save.hero));
     if ([3, 5, 10, 20].includes(i)) out.trace.push(META.heroLevel(save, save.hero).level);

@@ -20,7 +20,7 @@ const ROMAN = ['', 'II', 'III', 'IV'];
 
 // Fragments per tenir un heroi, i per pujar-lo del nivell n al n+1 (null al màxim)
 export const OBRE = 10;
-export const PRICE = [4, 6, 8, 11, 14, 18, 22, 27, 34];
+export const PRICE = [4, 8, 12, 18, 26, 36, 48, 62, 80];
 export const priceOf = (n) => PRICE[n - 1] ?? null;
 
 // Els que esperen al fons de l'inici, al darrere del que es porta: els quatre que més s'han fet pujar i, si van iguals, els més rars.
@@ -60,7 +60,7 @@ export function gains(id, level = 1) {
 export function alEixam(id, level = 1, m = {}, equip = null) {
   const g = gains(id, level);
   return {
-    hero: id, hp: TRETS[id].hp + (m.hp || 0) + g.hp, power: (1 + 0.06 * g.atk + 0.03 * g.rank) * (1 + (m.dmg || 0)), rank: g.rank, equip,
+    hero: id, hp: TRETS[id].hp + (m.hp || 0) + g.hp, power: (1 + 0.08 * g.atk + 0.04 * g.rank) * (1 + (m.dmg || 0)), rank: g.rank, equip,
     crit: TRETS[id].crit + (level >= NIVELL_CRIT ? MES_CRIT : 0) + (m.crit || 0), inici: level >= NIVELL_INICI ? 2 : 1,
     casa: { spd: m.spd || 0, cad: m.cad || 0, xp: m.xp || 0, critmes: m.critmes || 0, regen: m.regen || 0 },
   };

@@ -6,12 +6,12 @@ import { HERO_MAX, OBRE, RARS, priceOf, rarDe } from './herois.js';
 // Què hi ha a cada gerra. propis: fragments (de…a) de l'heroi amb què es juga, que sempre n'hi ha. altres: quants herois més, a l'atzar.
 // pes: el de cada raresa. per: per quant es multipliquen els de cada un. minim: la raresa que té, com a mínim, el primer dels altres
 export const GERRES = {
-  fang: { propis: [4, 6], altres: 3, pes: [66, 26, 7, 1], per: 1 },
-  negra: { propis: [9, 12], altres: 5, pes: [40, 37, 19, 4], per: 1.6, minim: 2 },
-  reial: { propis: [18, 24], altres: 6, pes: [18, 38, 33, 11], per: 2.6, minim: 3 },
+  fang: { propis: [4, 6], altres: 2, pes: [76, 20, 3.6, 0.4], per: 1 },
+  negra: { propis: [9, 12], altres: 4, pes: [52, 34, 12, 2], per: 1.4, minim: 2 },
+  reial: { propis: [18, 24], altres: 5, pes: [26, 40, 27, 7], per: 2.4, minim: 3 },
 };
 // Quants en surten de cop, segons la raresa: com més rar, menys
-export const DE_COP = [[3, 5], [2, 4], [2, 3], [1, 3]];
+export const DE_COP = [[2, 4], [2, 3], [1, 3], [1, 2]];
 // L'heroi per obrir que ja porta més fragments surt més sovint que els altres de la seva raresa: així no s'escampen
 export const SEGUIT = 3;
 // Si tothom és al màxim, cada fragment que hauria sortit es torna granats

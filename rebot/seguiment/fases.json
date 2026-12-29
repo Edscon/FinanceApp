@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.094",
+ "versio": "0.095",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4721,41 +4721,50 @@
   {
    "nom": "Equilibri de tot plegat",
    "versio": "0.095",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Que cada cosa costi el que ha de costar, del primer dia a l’últim nivell.",
    "fet": [
-    "Una eina que juga mesos sencers en un moment: diu quant es guanya i quant es gasta cada dia de cada moneda, sense pagar i pagant.",
-    "Un heroi millorat del tot, amb el millor equip, moria en nou segons al nivell 440. Ara el pot passar.",
-    "Tot s’aconseguia massa de pressa: en dues setmanes ja tenies totes les millores. Preus i premis nous, encara per acabar de provar.",
-    "La dificultat dels cinc mapes, de Normal al 440, mesurada amb un miler de partides automàtiques: cap mapa no és gaire més difícil que un altre."
+    "El principi és amable i el primer cofre arriba aviat. Després, tot costa de debò: la millora 24 ja val 2.420 granats, com al joc d’exemple, i l’última, més de 20.000.",
+    "Els granats són per terra: s’han d’anar a buscar. N’hi ha pocs, i en deixen també els enemics forts i els caps finals.",
+    "Cada cofre i cada gerra té la seva clau. Les claus només es guanyen als mapes, a les missions i als dos passis. Els cofres bons també s’obren amb safirs.",
+    "Sense pagar, en tres mesos s’arriba al nivell 9 de l’Abisme; comprant-ho gairebé tot, al 33. Ho calcula una eina que juga mesos sencers en un moment.",
+    "Dificultat mesurada amb gairebé 700 partides automàtiques. Un heroi millorat del tot guanya la meitat dels cops al nivell 440 de l’Abisme, l’últim.",
+    "Els tres herois que quedaven curts (Fanaler, Arlequí i Llop) són més forts.",
+    "Arreglat: en castellà i en anglès, el panell de fites fallava i un premi del passi no arribava."
    ],
-   "falta": [
-    "Igualar uns quants herois que queden curts o que passen massa.",
-    "La masmorra i l’Arena, amb els números nous.",
-    "Proves completes i lliurament."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/632-terra.jpg",
+     "peu": "Granats per terra."
+    },
+    {
+     "fitxer": "shots/633-claus.jpg",
+     "peu": "Els mapes donen claus."
+    },
+    {
+     "fitxer": "shots/634-cofres.jpg",
+     "peu": "Cada cofre, la seva clau."
+    }
+   ]
   },
   {
    "nom": "Anuncis i compres de debò",
    "versio": "0.096",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "El que fins aquí era de mostra, connectat a Google Play.",
-   "inclou": [
-    "Anuncis només quan tu els tries: reviure, multiplicar, cofres i regals.",
-    "Compres amb el preu en euros sempre a la vista.",
-    {
-     "text": "Les probabilitats de cada cofre i de cada gerra, abans de comprar. Google Play hi obliga.",
-     "fonts": [
-      [
-       "Normes de Google Play",
-       "https://support.google.com/googleplay/android-developer/answer/9858738"
-      ]
-     ]
-    },
-    "Tornar a tenir el que has comprat si canvies de mòbil.",
-    "Cal el teu compte de desenvolupador de Google Play."
-   ]
+   "fet": [
+    "Dues versions del mateix joc: una per instal·lar a mà, sense connexió, i una per a Google Play, amb compres, anuncis i rànquing.",
+    "Les compres es donen un sol cop i no es perden, encara que el joc es tanqui pel mig o canviïs de mòbil.",
+    "Els anuncis només surten quan tu els tries, i només donen premi si es veuen sencers.",
+    "La partida es pot desar al compte de Google i continuar en un altre mòbil.",
+    "Els codis d’amic, provats contra un simulador del servei."
+   ],
+   "falta": [
+    "La guia per donar d’alta el compte i els productes.",
+    "Proves completes i lliurament.",
+    "Provar-ho amb diners de debò: cal el teu compte de desenvolupador de Google Play."
+   ],
+   "captures": []
   },
   {
    "nom": "Preparar la publicació",

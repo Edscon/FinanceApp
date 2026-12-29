@@ -4,8 +4,8 @@
 // nivells amb un premi de franc i dos de pagament. El passi torna a començar el primer dia de cada mes. El que s'havia guanyat i no s'havia recollit no es
 // perd: es dona sol quan canvia el dia, la setmana o el mes.
 import { rng } from './ink.js';
-import { dona, suma } from './monedes.js';
-import { COFRE_IDS } from './cofres.js';
+import { MONEDA_IDS, dona, suma } from './monedes.js';
+import { COFRE_IDS, vellesClaus } from './cofres.js';
 import * as TEMPORADA from './temporada.js';
 import { avanca, buit, fesPassi, mesDe, nomesBons, normalitzaPassi, primerDia, setmanaDe } from './passis.js';
 
@@ -89,9 +89,9 @@ export function tria(dia, open = []) {
 
 export const FITES = [20, 40, 60, 80, 100];
 export const COFRES = {
-  dia: [{ granats: 20 }, { torxes: 1 }, { granats: 30 }, { claus: 1 }, { safirs: 20, espelmes: 1, cofre: 'fang' }],
-  set: [{ granats: 80 }, { torxes: 4 }, { claus: 2 }, { granats: 150 }, { safirs: 60, cofre: 'or' }],
-  mes: [{ granats: 200 }, { torxes: 6 }, { claus: 3 }, { granats: 300 }, { safirs: 150, cofre: 'negra' }],
+  dia: [{ granats: 20 }, { torxes: 1 }, { granats: 30 }, { cofre: 'fusta' }, { safirs: 20, cofre: 'fusta' }],
+  set: [{ granats: 80 }, { torxes: 4 }, { cofre: 'ferro' }, { granats: 150 }, { safirs: 60, cofre: 'or' }],
+  mes: [{ granats: 200 }, { torxes: 6 }, { cofre: 'or' }, { granats: 300 }, { safirs: 150, cofre: 'negra' }],
 };
 
 // ---------- El passi del mes ----------
@@ -100,15 +100,15 @@ export const PER_NIVELL = 50; // segells
 const de = (k, n) => ({ [k]: n });
 // El que hi ha a cada nivell: la part de franc, la del passi de ferro i la del passi d'or
 const DE_FRANC = [
-  de('granats', 50), de('torxes', 2), de('safirs', 10), de('granats', 60), de('claus', 1),
+  de('granats', 50), de('torxes', 2), de('safirs', 10), de('granats', 60), { cofre: 'fusta' },
   de('granats', 60), de('espelmes', 1), de('safirs', 10), de('torxes', 2), { cofre: 'fang' },
-  de('granats', 80), de('torxes', 3), de('safirs', 15), de('granats', 80), de('claus', 1),
+  de('granats', 80), de('torxes', 3), de('safirs', 15), de('granats', 80), { cofre: 'ferro' },
   de('granats', 90), de('espelmes', 1), de('safirs', 15), de('torxes', 3), { cofre: 'or' },
-  de('granats', 100), de('torxes', 3), de('safirs', 20), de('granats', 100), de('claus', 2),
+  de('granats', 100), de('torxes', 3), de('safirs', 20), de('granats', 100), { cofre: 'ferrer' },
   de('granats', 120), de('espelmes', 1), de('safirs', 20), de('torxes', 4), { cofre: 'negra' },
 ];
 export const NIVELLS = DE_FRANC.length;
-const BONS = [[{ claus: 2 }, { cofre: 'or' }, { claus: 3 }, { cofre: 'or' }, { claus: 3 }, { cofre: 'negra' }], [{ cofre: 'or' }, { cofre: 'negra' }, { cofre: 'or' }, { cofre: 'negra' }, { cofre: 'or' }, { cofre: 'reial' }]];
+const BONS = [[{ cofre: 'ferro' }, { cofre: 'or' }, { cofre: 'fang' }, { cofre: 'or' }, { cofre: 'ferrer' }, { cofre: 'negra' }], [{ cofre: 'or' }, { cofre: 'negra' }, { cofre: 'or' }, { cofre: 'negra' }, { cofre: 'or' }, { cofre: 'reial' }]];
 export const COLUMNES = [
   { id: 'franc', name: 'De franc', premis: DE_FRANC },
   { id: 'passi1', name: 'Passi de ferro', icon: 'passi1', premis: DE_FRANC.map((_, i) => (i % 5 === 4 ? BONS[0][(i - 4) / 5] : { safirs: 100 })) },
@@ -232,9 +232,9 @@ export function normalitza(s, raw, num) {
   const p = m.passi;
   s.mis.passi = { k: num(p.k), ...normalitzaPassi(p, num, NIVELLS, PER_NIVELL) };
   if (m.deute && typeof m.deute === 'object') {
-    const d = { cofres: [] };
-    for (const k of ['granats', 'safirs', 'claus', 'torxes', 'espelmes']) if (num(m.deute[k])) d[k] = num(m.deute[k]);
-    if (Array.isArray(m.deute.cofres)) d.cofres = m.deute.cofres.filter((id) => COFRE_IDS.includes(id));
+    const d = { cofres: vellesClaus(num(m.deute.claus)) };
+    for (const k of MONEDA_IDS) if (num(m.deute[k])) d[k] = num(m.deute[k]);
+    if (Array.isArray(m.deute.cofres)) d.cofres.push(...m.deute.cofres.filter((id) => COFRE_IDS.includes(id)));
     if (hiHa(d)) s.mis.deute = d;
   }
 }

@@ -157,7 +157,7 @@ function openCamp(premi = null, on = null) {
   campRoom();
   if (MISSIONS.refresca(save, today(), META.openIds(save))) SAVE.store(save);
   if (ARENA.tancaSetmana(save, today())) SAVE.store(save); // la setmana de l'Arena s'ha acabat: hi ha un premi per recollir
-  g.home = { save, chest: COFRES.chests(save) > 0 };
+  g.home = { save, chest: COFRES.claus(save) > 0 };
   deFons(deFonsAra(save)); // el que caldrà per jugar
   paused = false;
   UI.pauseButton(false);
@@ -184,7 +184,7 @@ function openCamp(premi = null, on = null) {
     onChange: (kind) => {
       SAVE.store(save);
       if (kind === 'alt') A.play('pick');
-      g.home.chest = COFRES.chests(save) > 0;
+      g.home.chest = COFRES.claus(save) > 0;
       if (kind === 'hero') campRoom();
       if (kind === 'hero' || kind === 'nivell') g.home.flash = 1;
       // Si ha canviat l'heroi, en calen uns altres. I a «Rebots», els del mapa de rebots que hi ha triat, per si s'hi entra
@@ -753,7 +753,7 @@ function finish(won, quit = false) {
       SAVE.store(save);
       return mes;
     },
-    onDone: () => openCamp({ granats: loot.granats, claus: loot.claus, cofres: loot.chests }),
+    onDone: () => openCamp({ granats: loot.granats, cofres: loot.claus }),
   });
 }
 
@@ -2461,9 +2461,9 @@ async function boot() {
     setTimeout(() => splash.remove(), 500);
   }
   // Paràmetres per a proves: ?granats=500&herois=tots&heroi=arlequi&millores=max&calabos=torre&dificultat=2
-  // ?granats=120, ?safirs=90, ?claus=3 i ?torxes=5 (o 5,300: en falten 300 segons per a la pròxima) en donen; ?cofres=2,1,1,0,3 en dona de cada mena, per l'ordre de COFRE_IDS; ?obres=75, els cofres bons que ja s'han obert
+  // ?granats=120, ?safirs=90 i ?torxes=5 (o 5,300: en falten 300 segons per a la pròxima) en donen; ?cofres=2,1,1,0,3 dona claus de cada cofre, per l'ordre de COFRE_IDS; ?obres=75, els cofres bons que ja s'han obert
   // ?espelmes=2 en dona, i ?entrades=2 fa que avui ja s'hagi entrat dos cops a la masmorra
-  for (const k of ['granats', 'safirs', 'claus', 'espelmes']) if (q.get(k)) save[k] = +q.get(k);
+  for (const k of ['granats', 'safirs', 'espelmes']) if (q.get(k)) save[k] = +q.get(k);
   if (q.get('entrades')) Object.assign(save.sala, { dia: today(), n: +q.get('entrades'), rec: +q.get('rec') || 0 });
   // ?arena=412,ferrer,2 (segons, heroi i entrades d'avui): la marca d'aquesta setmana. ?premi=8: el lloc on es va quedar la setmana passada
   if (q.get('arena')) {
@@ -2528,7 +2528,7 @@ async function boot() {
   if (q.get('vestits')) for (const id of q.get('vestits').split(',')) VESTITS.dona(save, id);
   if (q.get('guardiola')) save.guardiola.n = Math.min(CORB.MAX, +q.get('guardiola') || 0); // ?guardiola=1240: els safirs que s'ha empassat
   if (q.get('compres')) COMPRES.enProva(true); // ?compres=si: fa veure que tot el que es ven amb diners es paga
-  if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));
+  if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.donaClau(save, COFRES.COFRE_IDS[i], +n));
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar
   if (q.get('tutorial') === 'no') save.tutor = true;
   if (q.get('tutorial') === 'si') save.tutor = false;

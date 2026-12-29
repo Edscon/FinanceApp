@@ -80,7 +80,7 @@ module.exports = async (page, shot) => {
     await espera();
     must((await save('granats')) === abans + 80 && (await page.locator('.lot-corb.franc.fet .ja').count()) === 1, 'el lot de franc');
     must(!(await dot('.grup-corb[data-grup=dia]')) && (await dot('.grup-corb[data-grup=set]')), 'els punts dels grups');
-    // Tocar una casella diu què és; la d'un cofre, tot el que en pot sortir i cada quant
+    // Tocar una casella diu què és; la d'uns fragments, de quin heroi són
     await page.click('.lot-corb[data-id=corb_dia2] .cosa-lot');
     await espera();
     must((await page.locator('.vel.on').count()) === 1, 'tocar una casella no diu què és');
@@ -88,10 +88,10 @@ module.exports = async (page, shot) => {
     await espera();
     await page.click('.grup-corb[data-grup=mes]');
     await espera();
-    await page.click('.lot-corb[data-id=corb_mes3] .cosa-lot >> nth=1');
+    await page.locator('.lot-corb[data-id=corb_mes3] .cosa-lot').filter({ hasText: '16' }).first().click();
     await espera(700);
-    const text = await page.locator('.vel.on').innerText();
-    must(/%/.test(text), `el cofre del lot no diu les probabilitats: ${text.slice(0, 120)}`);
+    const que = await R(() => { const v = document.querySelector('.vel.on'); return [!!v.querySelector('canvas, img'), v.innerText]; });
+    must(que[0] && /fragment|shards/i.test(que[1]), `els fragments del lot no diuen de qui són: ${que[1].slice(0, 160)}`);
     await snap('corb-que-hi-ha');
     await R(() => window.rebotBack());
     await espera();

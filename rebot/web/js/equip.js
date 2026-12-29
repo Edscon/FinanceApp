@@ -59,7 +59,7 @@ export const TRET = [1, 2, 2, 3, 4, 5, 6, 7, 8];
 export const LLOCS = {
   casc: { name: 'Casc', stat: 'Abast', v: [3, 5, 6, 8, 9, 10, 12, 14, 17], pas: 0.15 },
   cuirassa: { name: 'Cuirassa', stat: 'Cors', v: [1, 1, 2, 2, 2, 3, 3, 4, 5], pas: 1 / 10, mig: true },
-  guants: { name: 'Guants', stat: 'Mal', v: [4, 7, 8, 10, 12, 14, 17, 20, 25], pas: 0.25 },
+  guants: { name: 'Guants', stat: 'Mal', v: [8, 14, 20, 28, 38, 50, 66, 86, 110], pas: 1 },
   botes: { name: 'Botes', stat: 'Velocitat', v: [2, 3, 3.5, 4, 4.5, 5, 6, 7, 8], pas: 0.05 },
   anell: { name: 'Anell', stat: 'Crítics', v: [2, 3, 4, 5, 6, 7, 8, 10, 12], pas: 0.1 },
   amulet: { name: 'Amulet', stat: 'Càrrega de la ulti', curt: 'Ulti', v: [6, 9, 11, 14, 16, 18, 22, 26, 32], pas: 0.4 },
@@ -133,13 +133,13 @@ export const iconaDe = (m) => `eq_${m}`;
 
 export const MAX_PECES = 100; // les que hi caben; si en surt una altra, es ven sola
 export const VEN = [10, 25, 45, 75, 125, 180, 275, 500, 900]; // granats que dona una peça de cada grau, sense comptar-hi els que s'hi han posat
-const PREU = { base: 10, mes: 5 / 3 }; // el que costa el primer nivell, i el que puja a cada un
+const PREU = { base: 50, mes: 15 }; // el que costa el primer nivell, i com puja: els deu primers valen 1.175 granats; els seixanta, uns 29.500
 
 // Què surt de cada cofre: la probabilitat de cada grau, en tants per cent. Els bons (vegeu cofres.js) en tenen una per nivell
-export const SURT = { fusta: [82, 16, 0, 2], ferro: [60, 33, 0, 7] };
+export const SURT = { fusta: [86, 13.5, 0, 0.5], ferro: [70, 28, 0, 2] };
 export const NIVELLS = [
-  [52, 38, 0, 9.5, 0, 0, 0.5], [48, 40, 0, 11.3, 0, 0, 0.7], [44, 42, 0, 13, 0, 0, 1], [40, 43.7, 0, 15, 0, 0, 1.3],
-  [36, 45.3, 0, 17, 0, 0, 1.7], [31, 47.8, 0, 19, 0, 0, 2.2], [26, 50.2, 0, 21, 0, 0, 2.8], [20, 53, 0, 23.5, 0, 0, 3.5],
+  [70, 26, 0, 3.7, 0, 0, 0.3], [68, 27, 0, 4.6, 0, 0, 0.4], [66, 28, 0, 5.4, 0, 0, 0.6], [63.5, 29.2, 0, 6.5, 0, 0, 0.8],
+  [61, 30.3, 0, 7.6, 0, 0, 1.1], [58, 31.7, 0, 8.9, 0, 0, 1.4], [55, 33, 0, 10.2, 0, 0, 1.8], [52, 34, 0, 11.7, 0, 0, 2.3],
 ];
 export const pesos = (id, nivell = 1) => SURT[id] || NIVELLS[nivell - 1];
 
@@ -212,7 +212,7 @@ export function bloqueja(save, i) {
 // ---------- Millorar i vendre ----------
 
 // El que costa passar del nivell l al següent, i el que s'ha pagat fins al nivell l
-export const preuNivell = (l) => PREU.base + Math.floor(l * PREU.mes);
+export const preuNivell = (l) => PREU.base + l * PREU.mes;
 export function posat(l) {
   let n = 0;
   for (let k = 0; k < l; k++) n += preuNivell(k);

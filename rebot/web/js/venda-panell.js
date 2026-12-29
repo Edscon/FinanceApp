@@ -3,7 +3,6 @@
 import { el, button, frame, iconEl, show, close, hash, hubRefresh, shake, RAR_LINE } from './ui.js';
 import * as B from './botiga.js';
 import { PRODUCTES, cobra } from './compres.js';
-import { COFRES } from './cofres.js';
 import { MONEDES, TORXA } from './monedes.js';
 import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
 import { HEROES } from './data.js';
@@ -14,7 +13,6 @@ import { finestra, embolcall, fitxaDamunt } from './mapes-panell.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
 import { ambXifres, barraFrag, figuraEl, fragmentEl, heroiNou, vestitNou } from './herois-panell.js';
 import { heroLevel } from './meta.js';
-import { bagulEl } from './cofres-panell.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
 import { marca, mira } from './anuncis.js';
 import { T, tr, num, put } from './i18n.js';
@@ -111,7 +109,7 @@ export function fet(c, got, que = 'compra', nota = null) {
 
 // ---------- La botiga del dia ----------
 
-const NOM = { peca: (x) => PECES[x.m].name, frag: (x) => HEROES[x.id].name, cofre: (x) => COFRES[x.id].name };
+const NOM = { peca: (x) => PECES[x.m].name, frag: (x) => HEROES[x.id].name };
 const nomDe = (x) => (NOM[x.k] ? NOM[x.k](x) : MONEDES[x.k].name);
 function figuraDe(x) {
   if (x.k === 'peca') return casella({ m: x.m, r: x.r, l: 0 }, { size: 62 });
@@ -120,7 +118,7 @@ function figuraDe(x) {
     q.append(fragmentEl(x.id, 66), el('b', null, `×${num(x.n)}`));
     return q;
   }
-  return caixaPremi(x.k === 'cofre' ? bagulEl(x.id, 54) : iconEl(MONEDES[x.k].icon, 42), x.n, 62);
+  return caixaPremi(iconEl(MONEDES[x.k].icon, 42), x.n, 62);
 }
 // La fitxa del que es ven, tota sola damunt de la botiga
 export function sola(o) {
@@ -135,7 +133,6 @@ function fitxaDe(c, x) {
     cos.append(el('p', 'on', put(`${tr(LLOCS[lloc].stat)} ${valorEl(lloc, LLOCS[lloc].v[x.r])}`)), tretEl(x.m, 1));
     sola({ petit: GRAUS[x.r].name, nom: PECES[x.m].name, figura: iconEl(iconaDe(x.m), 46), cos });
   } else if (x.k === 'frag') fitxaHeroi(c, x.id);
-  else if (x.k === 'cofre') sola({ petit: 'Gerra', nom: COFRES[x.id].name, figura: bagulEl(x.id, 50), cos: el('p', null, 'A dins hi ha fragments del teu heroi i d’uns quants més.') });
   else fitxaMoneda(x.k);
 }
 export const fitxaMoneda = (k) => sola({ petit: 'Moneda', nom: MONEDES[k].name, figura: iconEl(MONEDES[k].icon, 46), cos: el('p', null, T(MONEDES[k].desc, { n: TORXA.cada / 60000 })) });
@@ -283,7 +280,7 @@ export function encara(on = 'Botiga', icona = 'nav_botiga', damunt = null) {
 
 // ---------- Les monedes ----------
 
-const IC = { granats1: 'gra2', granats2: 'gra3', granats3: 'gra4', torxes1: 'torxa', torxes2: 'tor2', torxes3: 'tor3', claus1: 'clau', claus2: 'cla2', claus3: 'cla3', espelmes1: 'espelma', espelmes2: 'esp2', espelmes3: 'esp3' };
+const IC = { granats1: 'gra2', granats2: 'gra3', granats3: 'gra4', torxes1: 'torxa', torxes2: 'tor2', torxes3: 'tor3', espelmes1: 'espelma', espelmes2: 'esp2', espelmes3: 'esp3' };
 const quants = (n) => el('div', 'quants', `×${num(n)}`);
 function canviEl(c, x, k) {
   const boto = botoPreu(c, 'safirs', x.val, (b) => {
@@ -329,8 +326,6 @@ export function monedes(c) {
   const tor = el('div', 'graella-venda');
   tor.append(...B.canvisDe('torxes').map((x) => canviEl(c, x, 'torxes')));
   tor.firstChild.append(botoFranc(c, 'torxes'));
-  const cla = el('div', 'graella-venda');
-  cla.append(...B.canvisDe('claus').map((x) => canviEl(c, x, 'claus')));
 
   const esp = el('div', 'graella-venda');
   Object.keys(B.ESPELMES).forEach((id, i) => {
@@ -339,7 +334,7 @@ export function monedes(c) {
     esp.append(card);
   });
 
-  list.append(part('safirs', 'Safirs', desc('safirs'), saf), part('granats', 'Granats', desc('granats'), cada, gra), part('torxes', 'Torxes', desc('torxes'), tor), part('claus', 'Claus', desc('claus'), cla), part('espelmes', 'Espelmes blaves', desc('espelmes'), esp));
+  list.append(part('safirs', 'Safirs', desc('safirs'), saf), part('granats', 'Granats', desc('granats'), cada, gra), part('torxes', 'Torxes', desc('torxes'), tor), part('espelmes', 'Espelmes blaves', desc('espelmes'), esp));
   c.mid.append(list);
   return list;
 }

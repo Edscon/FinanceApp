@@ -4,7 +4,6 @@ import { HEROES } from './data.js';
 import { rarDe } from './herois.js';
 import { PECES, PECA_IDS, guarda } from './equip.js';
 import * as FRAG from './fragments.js';
-import { COFRES } from './cofres.js';
 import { dona, refes } from './monedes.js';
 
 // ---------- La botiga del dia ----------
@@ -13,16 +12,14 @@ export const RENOVA = 3; // cops al dia que es poden canviar els objectes
 export const SAFIRS_DIA = [30, 50]; // el primer objecte: uns quants safirs de franc
 // Els altres cinc. val: [moneda, preu sencer]. El que també es ven a un altre lloc hi té el mateix preu, o sigui que la rebaixa sempre és de debò
 export const PECA_VAL = [['granats', 200], ['granats', 400], ['safirs', 500], ['safirs', 1000]]; // per grau (vegeu GRAUS, a equip.js)
-const FRAGS = { n: [10, 8, 5, 2], val: [15, 30, 55, 150], pes: [38, 32, 22, 8] }; // per raresa: quants, el que val cada un i com surten
+export const FRAG_VAL = [15, 30, 55, 150]; // el que val un fragment, per raresa
+const FRAGS = { n: [10, 8, 5, 2], pes: [38, 32, 22, 8] }; // per raresa: quants, i com surten
 export const COSES = [
   { k: 'torxes', n: 3, val: 100 },
-  { k: 'claus', n: 2, val: 160 },
   { k: 'espelmes', n: 1, val: 400, mon: 'granats' },
   { k: 'granats', n: 750, val: 150 },
-  { k: 'cofre', id: 'fang', n: 1, val: COFRES.fang.safirs },
-  { k: 'cofre', id: 'negra', n: 1, val: COFRES.negra.safirs },
 ];
-const REBAIXA = [0, 0, 25, 25, 40]; // tants per cent, a l'atzar
+const RETALLS = [0, 0, 25, 25, 40]; // tants per cent de rebaixa, a l'atzar
 export const preu = (x) => (x.des ? 5 * Math.round((x.val * (1 - x.des / 100)) / 5) : x.val);
 
 // Un atzar que surt sempre igual amb la mateixa llavor
@@ -46,15 +43,15 @@ function omple(save, dia, r) {
     const m = un(PECA_IDS.filter((id) => !fora.includes(id)), rnd);
     fora.push(m);
     const [mon, val] = PECA_VAL[g];
-    return { k: 'peca', m, r: g, n: 1, mon, val, des: un(REBAIXA, rnd) };
+    return { k: 'peca', m, r: g, n: 1, mon, val, des: un(RETALLS, rnd) };
   };
-  const cosa = () => ({ mon: 'safirs', ...un(COSES, rnd), des: un(REBAIXA, rnd) });
+  const cosa = () => ({ mon: 'safirs', ...un(COSES, rnd), des: un(RETALLS, rnd) });
   const frag = () => {
     const L = FRAGS.pes.map((_, q) => Object.keys(HEROES).filter((id) => rarDe(id) === q && FRAG.falten(save, id) >= FRAGS.n[q]));
     let k = rnd() * FRAGS.pes.reduce((s, p, q) => s + (L[q].length ? p : 0), 0);
     const q = L.findIndex((l, i) => l.length && (k -= FRAGS.pes[i]) < 0);
     if (q < 0) return cosa(); // tothom és al màxim
-    return { k: 'frag', id: un(L[q], rnd), n: FRAGS.n[q], mon: 'safirs', val: FRAGS.n[q] * FRAGS.val[q], des: un(REBAIXA, rnd) };
+    return { k: 'frag', id: un(L[q], rnd), n: FRAGS.n[q], mon: 'safirs', val: FRAGS.n[q] * FRAG_VAL[q], des: un(RETALLS, rnd) };
   };
   return [{ k: 'safirs', n: a + 5 * Math.floor((rnd() * (b - a + 5)) / 5), mon: 'safirs', val: 0, des: 0 }, peca(0), peca(rnd() < 0.5 ? 0 : 1), frag(), cosa(), peca(rnd() < 0.65 ? 2 : 3)];
 }
@@ -73,7 +70,7 @@ function lliura(save, x) {
   const got = { premi: {}, equip: [], frags: [] };
   if (x.k === 'peca') got.equip.push(guarda(save, { m: x.m, r: x.r, l: 0 }));
   else if (x.k === 'frag') got.frags.push(FRAG.dona(save, x.id, x.n));
-  else got.premi = dona(save, x.k === 'cofre' ? { cofres: Array(x.n).fill(x.id) } : { [x.k]: x.n });
+  else got.premi = dona(save, { [x.k]: x.n });
   return got;
 }
 // Compra l'objecte i d'avui. Retorna el que torna `lliura`, o null si no es pot
@@ -119,9 +116,6 @@ export const CANVIS = [
   { id: 'torxes1', torxes: 3, val: 100 },
   { id: 'torxes2', torxes: 6, val: 180 },
   { id: 'torxes3', torxes: 12, val: 350 },
-  { id: 'claus1', claus: 1, val: 80 },
-  { id: 'claus2', claus: 5, val: 375 },
-  { id: 'claus3', claus: 10, val: 700 },
 ];
 export const canvisDe = (k) => CANVIS.filter((x) => x[k]);
 // Canvia safirs per una altra moneda. Retorna el que en surt, o null si no n'hi ha prou
@@ -130,7 +124,7 @@ export function canvia(save, id, ara = Date.now()) {
   if (!x || save.safirs < x.val) return null;
   refes(save, ara);
   save.safirs -= x.val;
-  return dona(save, { granats: x.granats, torxes: x.torxes, claus: x.claus });
+  return dona(save, { granats: x.granats, torxes: x.torxes });
 }
 
 // ---------- El que es paga amb diners ----------
@@ -191,7 +185,7 @@ export function normalitza(s, raw, num) {
     s.parada = {
       dia: num(p.dia),
       r: Math.min(RENOVA, num(p.r)),
-      L: p.L.map((x) => ({ ...x })),
+      L: p.L.map((x) => (x.k === 'cofre' ? { k: 'granats', n: 750, mon: 'safirs', val: 150, des: 0 } : { ...x })), // fins a la 0.094 s'hi venien cofres
       fets: de(p.fets, (i) => Number.isInteger(i) && i >= 0 && i < 6),
       franc: de(p.franc, (id) => !!FRANC[id]),
     };
@@ -213,4 +207,4 @@ const bona = (x, i) =>
   Number.isInteger(x.val) && (x.val > 0 || i === 0) &&
   [0, 25, 40].includes(x.des) &&
   ['granats', 'safirs'].includes(x.mon) &&
-  (x.k === 'peca' ? !!PECES[x.m] && !!PECA_VAL[x.r] : x.k === 'frag' ? !!HEROES[x.id] : x.k === 'cofre' ? !!COFRES[x.id] : ['safirs', 'granats', 'torxes', 'claus', 'espelmes'].includes(x.k));
+  (x.k === 'peca' ? !!PECES[x.m] && !!PECA_VAL[x.r] : x.k === 'frag' ? !!HEROES[x.id] : ['cofre', 'safirs', 'granats', 'torxes', 'espelmes'].includes(x.k));

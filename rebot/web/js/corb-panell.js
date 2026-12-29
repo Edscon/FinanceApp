@@ -3,16 +3,16 @@
 import { el, button, frame, iconEl, hash, hubRefresh, show, close, shake } from './ui.js';
 import * as CORB from './corb.js';
 import { diesFins } from './missions.js';
-import { COFRES, COFRE_IDS } from './cofres.js';
+import { HEROES } from './data.js';
 import { MONEDES } from './monedes.js';
 import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
 import { cobra } from './compres.js';
 import { marca, mira } from './anuncis.js';
 import { creu, embolcall } from './mapes-panell.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
-import { bagulEl, queHiHa } from './cofres-panell.js';
+import { fragmentEl } from './herois-panell.js';
 import { caixaPremi } from './monedes-panell.js';
-import { encara, euros, fet, fitxaMoneda, sola } from './venda-panell.js';
+import { encara, euros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
@@ -102,7 +102,7 @@ function cinta(n) {
   q.setAttribute('aria-label', put(T('Dona {n} vegades el que et donaria la botiga', { n })));
   return q;
 }
-// El que porta un lot, en caselles. Tocant-ne una es veu què és; i d'un cofre o una gerra, tot el que en pot sortir i cada quant
+// El que porta un lot, en caselles. Tocant-ne una es veu què és
 function caselles(c, x) {
   const L = [];
   const una = (node, nom, info) => {
@@ -117,8 +117,8 @@ function caselles(c, x) {
     L.push(b);
   };
   if (x.peca) una(casella(x.peca, { size: 44 }), PECES[x.peca.m].name, () => fitxaPeca(x.peca));
-  for (const id of COFRE_IDS) if (x.que.cofres && x.que.cofres[id]) una(caixaPremi(bagulEl(id, 38), x.que.cofres[id], 44), COFRES[id].name, () => queHiHa(c, id));
-  for (const k of ['claus', 'torxes', 'espelmes', 'granats', 'safirs']) if (x.que[k]) una(caixaPremi(iconEl(MONEDES[k].icon, 28), x.que[k], 44), MONEDES[k].name, () => fitxaMoneda(k));
+  for (const f of x.frags) una(caixaPremi(fragmentEl(f.id, 31), f.n, 44), HEROES[f.id].name, () => fitxaHeroi(c, f.id));
+  for (const k of ['torxes', 'espelmes', 'granats', 'safirs']) if (x.que[k]) una(caixaPremi(iconEl(MONEDES[k].icon, 28), x.que[k], 44), MONEDES[k].name, () => fitxaMoneda(k));
   return L;
 }
 function fitxaPeca(p) {

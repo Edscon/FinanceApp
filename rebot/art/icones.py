@@ -19,7 +19,7 @@ TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-icones.js')
 COSTAT, COLS, PLE = 160, 10, 0.94  # píxels de cada casella, columnes, i quina part n'omple el dibuix
 
 # Les que surten a la pantalla d'inici, en tots dos modes
-INICI = '''amics a_espasa granat safir torxa clau espelma masmorra arena corb guardiola temporada temp1 temp2 frag0 frag1 frag2 frag3 gear nav_herois nav_equip nav_millores nav_botiga eixam cofre cofre_buit segell passi passi1 passi2 missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d
+INICI = '''amics a_espasa granat safir torxa espelma masmorra arena corb guardiola temporada temp1 temp2 frag0 frag1 frag2 frag3 gear nav_herois nav_equip nav_millores nav_botiga eixam cofre cofre_buit segell passi passi1 passi2 missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d
 grau0 grau1 grau2 grau3 mapa_grau0 mapa_grau1 mapa_grau2 mapa_grau3 codex'''.split()
 RESTA = '''heart heartHalf heartEmpty coin granat stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
 pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma
@@ -39,11 +39,12 @@ tr_petard tr_neu tr_ampolla tr_bolet tr_navalla tr_capsa
 tr_doblefons tr_dalla tr_bocilluna
 portal mp_cementiri mp_panta mp_farga mp_vila mp_geoda mp_far
 ofrena crida idol esclat temps furia
-ulti u_mitjanit u_correfoc u_gelada u_estels u_corbs u_esbarzer u_arrel u_mans u_passes'''.split()
+ulti u_mitjanit u_correfoc u_gelada u_estels u_corbs u_esbarzer u_arrel u_mans u_passes
+gra2 clau_fusta clau_ferro clau_or clau_ferrer clau_fang clau_negra clau_reial'''.split()
 RESTA = [n for n in RESTA if n not in INICI]
 # Les que només surten als apartats de la pantalla d'inici (les millores i la botiga): a la partida no es demanen
 CASA = '''m_mal m_cors m_rapid m_recarrega m_saber m_crit m_critmal m_cura
-saf2 saf3 saf4 saf5 saf6 gra2 gra3 gra4 tor2 tor3 cla2 cla3 esp2 esp3'''.split()
+saf2 saf3 saf4 saf5 saf6 gra3 gra4 tor2 tor3 esp2 esp3'''.split()
 # Les peces d'equipament: només es demanen si se'n porten o si s'obre el plafó
 EQUIP = '''eq_capell eq_corb eq_barretina eq_roses eq_pitral eq_llop eq_davantal eq_molsa eq_ferro eq_lladre eq_os eq_brasa
 eq_espardenyes eq_follet eq_esclops eq_llegues eq_serp eq_neu eq_trevol eq_calavera eq_dent eq_lluna eq_campaneta eq_corall'''.split()

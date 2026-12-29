@@ -8,7 +8,7 @@ import * as RUN from '../web/js/run.js';
 import { RELICS, RELIC, fusionOf } from '../web/js/relics.js';
 import { ENEMIES, PROPS } from '../web/js/data.js';
 import * as META from '../web/js/meta.js';
-import { granatsOf, chestsOf } from '../web/js/cofres.js';
+import { granatsOf, clausOf } from '../web/js/cofres.js';
 import { score } from './bot.mjs';
 
 export function rng(seed) {
@@ -315,7 +315,7 @@ export function playRun(seed, skill = 1, log = null, o = {}) {
   out.list = run.relics;
   out.gold = run.earned;
   out.granats = granatsOf({ ...run, won: out.won });
-  out.chests = chestsOf({ ...run, won: out.won }, !!o.first);
+  out.claus = clausOf({ ...run, won: out.won }, !!o.first);
   return out;
 }
 

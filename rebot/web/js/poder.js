@@ -6,7 +6,7 @@ import * as EQUIP from './equip.js';
 
 const DE_SORTIDA = 1000;
 const BASE = 0.78; // el que surt del compte amb el Fanaler acabat de començar
-const PLA = 0.8; // perquè els números no es disparin al final
+const PLA = 0.7; // perquè els números no es disparin al final
 export function poderDe(q) {
   const E = { mal: 0, cors: 0, abast: 0, velocitat: 0, critics: 0, ulti: 0, peces: [], ...q.equip };
   const pic = q.power * (1 + E.mal / 100) * (1 + (q.crit + E.critics / 100) * (2 + 3 * q.casa.critmes));

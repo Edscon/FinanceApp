@@ -7,7 +7,7 @@ import { HEROES } from './data.js';
 import * as MONEDA from './monedes.js';
 import * as FRAG from './fragments.js';
 import * as VESTITS from './vestits.js';
-import { COFRE_IDS } from './cofres.js';
+import { COFRE_IDS, vellesClaus } from './cofres.js';
 import { avanca, buit, fesPassi, mesDe, nomesBons, normalitzaPassi, primerDia } from './passis.js';
 
 // ---------- Les temporades ----------
@@ -53,17 +53,16 @@ export const NIVELLS = 24;
 const S = (n) => ({ safirs: n });
 const G = (n) => ({ granats: n });
 const T = (n) => ({ torxes: n });
-const C = (n) => ({ claus: n });
 const E = (n) => ({ espelmes: n });
-const B = (cofre) => ({ cofre });
+const B = (cofre, n = 1) => ({ cofres: Array(n).fill(cofre) }); // les claus d'aquest cofre
 const F = (n) => ({ frags: n }); // de l'heroi llegendari de la temporada
 // [de franc, passi de cristall, passi negre]
 const PREMIS = [
-  [C(1), F(1), { vestit: true, ...F(2) }], [T(2), S(300), S(800)], [G(80), G(250), G(600)], [T(3), T(8), T(20)],
-  [S(15), S(300), S(800)], [C(1), C(3), C(6)], [G(100), G(250), G(600)], [B('fang'), B('or'), B('negra')],
-  [T(3), S(300), S(800)], [E(1), E(2), E(4)], [G(100), S(300), S(800)], [C(2), F(1), F(2)],
+  [B('fusta'), F(1), { vestit: true, ...F(2) }], [T(2), S(300), S(800)], [G(80), G(250), G(600)], [T(3), T(8), T(20)],
+  [S(15), S(300), S(800)], [B('fusta'), B('or'), B('or', 2)], [G(100), G(250), G(600)], [B('fang'), B('or'), B('negra')],
+  [T(3), S(300), S(800)], [E(1), E(2), E(4)], [G(100), S(300), S(800)], [B('ferro'), F(1), F(2)],
   [S(20), G(300), G(700)], [T(3), S(300), S(800)], [G(120), T(10), T(25)], [B('or'), B('negra'), B('negra')],
-  [C(2), S(300), S(800)], [G(120), C(4), C(8)], [E(1), S(300), S(800)], [T(4), G(350), G(800)],
+  [B('ferrer'), S(300), S(800)], [G(120), B('ferrer'), B('ferrer', 2)], [E(1), S(300), S(800)], [T(4), G(350), G(800)],
   [S(25), S(300), S(800)], [G(150), E(2), E(4)], [B('fang'), B('negra'), B('negra')], [F(1), F(1), F(2)],
 ];
 const NOMS = [['franc', 'De franc'], ['temp1', 'Passi de cristall', 'temp1'], ['temp2', 'Passi negre', 'temp2']];
@@ -190,9 +189,9 @@ export function normalitza(s, raw, num) {
   if (t.passi && typeof t.passi === 'object') q.passi = normalitzaPassi(t.passi, num, NIVELLS, PER_NIVELL);
   const d = t.deute;
   if (!d || typeof d !== 'object' || !d.premi) return;
-  const premi = { cofres: [] };
+  const premi = { cofres: vellesClaus(num(d.premi.claus)) };
   for (const k of MONEDA.MONEDA_IDS) if (num(d.premi[k])) premi[k] = num(d.premi[k]);
-  if (Array.isArray(d.premi.cofres)) premi.cofres = d.premi.cofres.filter((id) => COFRE_IDS.includes(id));
+  if (Array.isArray(d.premi.cofres)) premi.cofres.push(...d.premi.cofres.filter((id) => COFRE_IDS.includes(id)));
   const frags = (Array.isArray(d.frags) ? d.frags : []).filter((f) => f && HEROES[f.id] && num(f.n)).map((f) => ({ id: f.id, n: num(f.n), abans: num(f.abans), ara: num(f.ara), calen: num(f.calen), nou: !!f.nou }));
   const got = { premi, equip: [], frags, vestits: nomesBons(d.vestits, (id) => VESTITS.VESTITS[id]) };
   if (hiHa(got)) q.deute = got;

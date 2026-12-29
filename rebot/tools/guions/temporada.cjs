@@ -98,12 +98,13 @@ module.exports = async (page, shot) => {
     await enrere();
     must((await save('vestits')).te.length === 0, 'l’aspecte s’ha donat sense pagar');
     // Un de franc, i després tots
-    const claus = await save('claus');
+    const claus = async () => Object.values(await save('cofres')).reduce((a, b) => a + b, 0);
+    const abans = await claus();
     await page.locator('.premi-temp.pot').first().click();
     await espera();
     await confirma(page);
     await espera();
-    must((await save('claus')) === claus + 1 && (await page.locator('.premi-temp.pres').count()) === 1, 'la clau del primer nivell');
+    must((await claus()) === abans + 1 && (await page.locator('.premi-temp.pres').count()) === 1, 'la clau del primer nivell');
     await page.click('.recull-tot');
     await espera(700);
     await snap('recollit');

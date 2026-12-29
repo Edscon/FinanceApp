@@ -41,7 +41,6 @@ export function suma(s, st) {
   const t = (m) => tret(s, m) / 100;
   st.area += de.abast / 100;
   st.maxHp += de.cors;
-  st.dmg += de.mal / 100;
   st.spd += de.velocitat / 100;
   st.crit += de.critics / 100;
   st.ulti += de.ulti / 100;
@@ -61,6 +60,7 @@ export function suma(s, st) {
     if (k === 'esq') st.esq = junta(st.esq, de.mes.esq / 100);
     else st[k] += QUE[k].cors ? de.mes[k] : de.mes[k] / 100;
   }
+  st.dmg *= 1 + de.mal / 100; // els guants, sobre tot el que es té: si només s'hi sumessin, a mitja partida ja no es notarien
   const m = tret(s, 'molsa');
   if (m) st.regen = st.regen ? 1 / (1 / st.regen + 1 / m) : m;
 }

@@ -1,11 +1,10 @@
 // compte-panell.js — qui juga, a la pantalla: l'entrada del primer dia (de convidat o amb el compte de Google), el compte, amb el nom, el codi i els números de tot
 // el que s'ha fet, i la finestra per convidar amics. Les regles són a compte.js, i el que surt del joc cap enfora, a connexio.js.
-import { el, button, frame, iconEl, spriteEl, caraEl, show, close, root, hubRefresh, seccio } from './ui.js';
+import { el, button, frame, iconEl, caraEl, show, close, root, hubRefresh, seccio } from './ui.js';
 import { finestra, creu } from './mapes-panell.js';
 import { figura } from './rang-panell.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
 import { MONEDES } from './monedes.js';
-import { COFRES } from './cofres.js';
 import { HEROES } from './data.js';
 import { caraDe } from './cares.js';
 import { rarDe, RARS } from './herois.js';
@@ -221,10 +220,8 @@ export function compte(c) {
 
 // La icona d'un premi, quants n'hi ha i com es diu
 function icPremi(p, mida) {
-  const k = ['safirs', 'claus', 'granats'].find((x) => p[x]);
-  if (k) return [iconEl(MONEDES[k].icon, mida), p[k], MONEDES[k].name];
-  const id = p.cofres[0];
-  return [spriteEl(COFRES[id].art, mida * 1.25), p.cofres.length, COFRES[id].name];
+  const k = Object.keys(MONEDES).find((x) => p[x]);
+  return [iconEl(MONEDES[k].icon, mida), p[k], MONEDES[k].name];
 }
 
 const TREUEN = ['escuder', 'fanaler', 'abellaire']; // els que treuen el cap per sobre de la finestra

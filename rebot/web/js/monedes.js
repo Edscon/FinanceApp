@@ -1,16 +1,15 @@
-// monedes.js — les cinc monedes: per a què és cada una, i les torxes que es refan soles. El que se'n ven, a botiga.js. Només dades i regles (sense DOM).
-//   granats  per millorar: en deixen els enemics forts i els caps finals, i són pocs
+// monedes.js — les quatre monedes: per a què és cada una, i les torxes que es refan soles. El que se'n ven, a botiga.js. Només dades i regles (sense DOM).
+//   granats  per millorar: són per terra, i en deixen els enemics forts i els caps finals. N'hi ha pocs
 //   safirs   la moneda cara: només en donen els cofres dels mapes i algunes missions
 //   torxes   per entrar als mapes: set com a molt, i es van refent soles
-//   claus    per obrir cofres
 //   espelmes per entrar a la masmorra dels safirs, i costen d'aconseguir
+// Les claus són a part: cada cofre té la seva (vegeu cofres.js).
 // Fins a la 0.075 hi havia espurnes: cada desat que en tenia les troba canviades per granats (vegeu `canviaEspurnes`).
 
 export const MONEDES = {
   torxes: { name: 'Torxes', icon: 'torxa', desc: 'Cada mapa en gasta una. Se’n refà una cada {n} minuts.' },
-  granats: { name: 'Granats', icon: 'granat', desc: 'Per millorar. En deixen els enemics forts i els caps finals.' },
+  granats: { name: 'Granats', icon: 'granat', desc: 'Per millorar. N’hi ha pocs: són per terra, i en deixen els enemics forts i els caps finals.' },
   safirs: { name: 'Safirs', icon: 'safir', desc: 'Els més rars. En donen els cofres dels mapes i algunes missions.' },
-  claus: { name: 'Claus', icon: 'clau', desc: 'Per obrir cofres. Surten de mapes, missions, fites i regals.' },
   espelmes: { name: 'Espelmes blaves', icon: 'espelma', desc: 'Per entrar a la masmorra dels safirs. N’hi ha als cofres bons i als dels mapes, i en acabar les missions del dia.' },
 };
 export const PER_COMENCAR = 2; // espelmes que té tothom d'entrada
@@ -54,12 +53,20 @@ export function gastaTorxa(save, ara = Date.now()) {
 // Quant se'n té, d'una moneda
 export const quant = (save, k) => (k === 'torxes' ? save.torxes.n : save[k]);
 
-// Dona un premi: { granats, safirs, torxes, claus, espelmes, cofre, cofres: [ids] }, amb una d'aquestes coses o més. El retorna
+// Dona un premi: { granats, safirs, torxes, espelmes, cofre, cofres: [ids] }, amb una d'aquestes coses o més. El retorna. `cofre` i `cofres` diuen de quins
+// cofres són les claus: cap premi no dona mai el cofre
 export function dona(save, p) {
-  for (const k of ['granats', 'safirs', 'claus', 'espelmes']) if (p[k]) save[k] += p[k];
+  for (const k of ['granats', 'safirs', 'espelmes']) if (p[k]) save[k] += p[k];
   if (p.torxes) save.torxes.n += p.torxes;
-  for (const id of [...(p.cofre ? [p.cofre] : []), ...(p.cofres || [])]) save.cofres[id] = (save.cofres[id] || 0) + 1;
+  for (const id of clausDe(p)) save.cofres[id] = (save.cofres[id] || 0) + 1;
   return p;
+}
+// Les claus d'un premi: [de quin cofre és cada una]. I les mateixes comptades: { cofre: quantes }
+export const clausDe = (p) => [...(p.cofre ? [p.cofre] : []), ...(p.cofres || [])];
+export function clausComptades(p) {
+  const C = {};
+  for (const id of clausDe(p)) C[id] = (C[id] || 0) + 1;
+  return C;
 }
 
 // Uns quants premis en un de sol
@@ -67,8 +74,8 @@ export function suma(...L) {
   const tot = { cofres: [] };
   for (const p of L) {
     if (!p) continue;
-    for (const k of ['granats', 'safirs', 'claus', 'torxes', 'espelmes']) if (p[k]) tot[k] = (tot[k] || 0) + p[k];
-    tot.cofres.push(...(p.cofre ? [p.cofre] : []), ...(p.cofres || []));
+    for (const k of MONEDA_IDS) if (p[k]) tot[k] = (tot[k] || 0) + p[k];
+    tot.cofres.push(...clausDe(p));
   }
   return tot;
 }
@@ -84,7 +91,6 @@ export const tornaMillores = (up, num) => (up && typeof up === 'object' ? Object
 export function normalitza(s, raw, num) {
   if (!(raw.v >= 3)) s.granats *= CINC;
   s.safirs = num(raw.safirs);
-  s.claus = num(raw.claus);
   if (raw.espelmes !== undefined) s.espelmes = num(raw.espelmes);
   const q = raw.torxes;
   if (q && typeof q === 'object') s.torxes = { n: Math.min(999, num(q.n)), t: num(q.t) };

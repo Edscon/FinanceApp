@@ -70,7 +70,7 @@ module.exports = async (page, shot) => {
     must((await page.locator('.cofre-fita.obert').count()) === 1 && !(await page.locator('.cofre-fita.pot').count()), 'el cofre no queda obert');
     await page.click('.cofre-fita.final');
     await page.waitForTimeout(400);
-    must((await page.locator('.que-hi-ha .casella-premi').count()) === 3, 'no ensenya què hi ha al cofre del final');
+    must((await page.locator('.que-hi-ha .casella-premi').count()) === 2, 'no ensenya què hi ha al cofre del final');
     await page.click('.que-hi-ha .creu');
     await page.waitForTimeout(400);
     // I tota la resta, d'un cop
@@ -123,8 +123,8 @@ module.exports = async (page, shot) => {
     await page.click('.regal.ara');
     await page.waitForTimeout(500);
     const surt = await confirma(page);
-    must(surt.join() === 'de-granats 30', `el regal: ${surt}`);
-    must((await R(() => window.rebot.save.granats)) === 30 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
+    must(surt.join() === 'de-granats 50', `el regal: ${surt}`);
+    must((await R(() => window.rebot.save.granats)) === 50 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
     await shot('220-regal.jpg');
     await home();
     must(!(await dot('.rombe[data-va=regal]')), 'continua avisant del regal ja recollit');

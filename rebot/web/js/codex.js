@@ -164,7 +164,7 @@ export function fillDex(save, how) {
   Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, fons: 2, pactes: 16, mines: 8, nits: 9, albes: 6, viatges: 5 } : { runs: 9, wins: 2, kills: 140, best: 7, fons: 0, pactes: 1 });
 }
 
-// Fites: `of(save)` diu fins on s'ha arribat; en arribar a `goal` es pot cobrar el premi, un sol cop: granats o, les més grosses, claus
+// Fites: `of(save)` diu fins on s'ha arribat; en arribar a `goal` es pot cobrar el premi, un sol cop: granats o, les més grosses, la clau d’un cofre
 const kills = (id) => (save) => dexOf(save).e[id] || 0;
 const wins = (save, id) => (save.won && save.won[id]) || 0;
 const PLACES = DUNGEONS.filter((d) => !d.at);
@@ -176,23 +176,23 @@ export const FITES = [
   { id: 'flor', name: 'Males herbes', desc: 'Venç la Flor del Fang.', goal: 1, prize: { granats: 20 }, of: kills('flor') },
   { id: 'forjador', name: 'Ferro fred', desc: 'Venç el Forjador.', goal: 1, prize: { granats: 25 }, of: kills('forjador') },
   { id: 'mirallera', name: 'Set anys de mala sort', desc: 'Venç la Mirallera.', goal: 1, prize: { granats: 35 }, of: kills('mirallera') },
-  { id: 'apagallums', name: 'L’últim fanal', desc: 'Venç l’Apagallums, al fons de tot.', goal: 1, prize: { claus: 2 }, of: kills('apagallums') },
+  { id: 'apagallums', name: 'L’últim fanal', desc: 'Venç l’Apagallums, al fons de tot.', goal: 1, prize: { cofre: 'ferro' }, of: kills('apagallums') },
   { id: 'victoria1', name: 'Primera sortida', desc: 'Acaba una partida.', goal: 1, prize: { granats: 20 }, of: stat('wins') },
   { id: 'victoria5', name: 'Camí après', desc: 'Acaba 5 partides.', goal: 5, prize: { granats: 40 }, of: stat('wins') },
   { id: 'victoria15', name: 'Com a casa', desc: 'Acaba 15 partides.', goal: 15, prize: { granats: 80 }, of: stat('wins') },
   { id: 'torre', name: 'Fora d’hora', desc: 'Venç la Torre del Rellotge.', goal: 1, prize: { granats: 60 }, of: (save) => Math.min(1, wins(save, 'torre')) },
   { id: 'vila', name: 'Fora de temporada', desc: 'Venç la Vila Buida.', goal: 1, prize: { granats: 70 }, of: (save) => Math.min(1, wins(save, 'vila')) },
   { id: 'fosc1', name: 'Més avall', desc: 'Venç un calabós a Infern.', goal: 1, prize: { granats: 60 }, of: beat(2) },
-  { id: 'fosc', name: 'Fins on s’acaba', desc: 'Venç tots els calabossos a Infern.', goal: PLACES.length, prize: { claus: 3 }, of: beat(2) },
-  { id: 'abisme1', name: 'Res a perdre', desc: 'Venç un calabós a Abisme.', goal: 1, prize: { claus: 3 }, of: beat(3) },
+  { id: 'fosc', name: 'Fins on s’acaba', desc: 'Venç tots els calabossos a Infern.', goal: PLACES.length, prize: { cofre: 'or' }, of: beat(2) },
+  { id: 'abisme1', name: 'Res a perdre', desc: 'Venç un calabós a Abisme.', goal: 1, prize: { cofre: 'or' }, of: beat(3) },
   { id: 'pou3', name: 'Mal de fondària', desc: 'Supera el tram 3 del Pou.', goal: 3, prize: { granats: 30 }, of: well },
   { id: 'pou6', name: 'On no arriba la corda', desc: 'Supera el tram 6 del Pou.', goal: 6, prize: { granats: 70 }, of: well },
-  { id: 'pou10', name: 'Sense fons', desc: 'Supera el tram 10 del Pou.', goal: 10, prize: { claus: 3 }, of: well },
+  { id: 'pou10', name: 'Sense fons', desc: 'Supera el tram 10 del Pou.', goal: 10, prize: { cofre: 'or' }, of: well },
   { id: 'mina1', name: 'Primera veta', desc: 'Completa la Mina un dia.', goal: 1, prize: { granats: 15 }, of: stat('mines') },
-  { id: 'mina7', name: 'Miner de debò', desc: 'Completa la Mina 7 dies.', goal: 7, prize: { claus: 2 }, of: stat('mines') },
+  { id: 'mina7', name: 'Miner de debò', desc: 'Completa la Mina 7 dies.', goal: 7, prize: { cofre: 'ferro' }, of: stat('mines') },
   { id: 'nit1', name: 'Primera llum', desc: 'Venç un cap final de l’Eixam.', goal: 1, prize: { granats: 30 }, of: stat('albes') },
-  { id: 'nit5', name: 'Nits en blanc', desc: 'Venç 5 caps finals de l’Eixam.', goal: 5, prize: { claus: 2 }, of: stat('albes') },
-  { id: 'viatge5', name: 'Camí fet', desc: 'Acaba 5 viatges de l’Eixam.', goal: 5, prize: { claus: 3 }, of: stat('viatges') },
+  { id: 'nit5', name: 'Nits en blanc', desc: 'Venç 5 caps finals de l’Eixam.', goal: 5, prize: { cofre: 'ferro' }, of: stat('albes') },
+  { id: 'viatge5', name: 'Camí fet', desc: 'Acaba 5 viatges de l’Eixam.', goal: 5, prize: { cofre: 'or' }, of: stat('viatges') },
   { id: 'enemics100', name: 'Mà trencada', desc: 'Venç 100 enemics.', goal: 100, prize: { granats: 15 }, of: stat('kills') },
   { id: 'enemics500', name: 'Ofici', desc: 'Venç 500 enemics.', goal: 500, prize: { granats: 40 }, of: stat('kills') },
   { id: 'enemics2000', name: 'Plaga de plagues', desc: 'Venç 2.000 enemics.', goal: 2000, prize: { granats: 90 }, of: stat('kills') },
@@ -200,14 +200,14 @@ export const FITES = [
   { id: 'ratxa10', name: 'Pilota boja', desc: 'Fes una ratxa de 10 rebots.', goal: 10, prize: { granats: 40 }, of: stat('best') },
   { id: 'pacte1', name: 'Paraula donada', desc: 'Compleix un pacte de zona.', goal: 1, prize: { granats: 15 }, of: stat('pactes') },
   { id: 'pacte5', name: 'Bon pagador', desc: 'Compleix 5 pactes de zona.', goal: 5, prize: { granats: 30 }, of: stat('pactes') },
-  { id: 'pacte15', name: 'Signatura fàcil', desc: 'Compleix 15 pactes de zona.', goal: 15, prize: { claus: 1 }, of: stat('pactes') },
-  { id: 'gent', name: 'Gent de tracte', desc: 'Fes tractes amb tota la gent del camí.', goal: GENT.length, prize: { claus: 1 }, of: seenFolk },
+  { id: 'pacte15', name: 'Signatura fàcil', desc: 'Compleix 15 pactes de zona.', goal: 15, prize: { cofre: 'fusta' }, of: stat('pactes') },
+  { id: 'gent', name: 'Gent de tracte', desc: 'Fes tractes amb tota la gent del camí.', goal: GENT.length, prize: { cofre: 'fusta' }, of: seenFolk },
   { id: 'reliquies15', name: 'Butxaques plenes', desc: 'Troba 15 relíquies diferents.', goal: 15, prize: { granats: 20 }, of: seenRelics },
   { id: 'reliquies30', name: 'Col·leccionista', desc: 'Troba 30 relíquies diferents.', goal: 30, prize: { granats: 40 }, of: seenRelics },
-  { id: 'reliquies', name: 'Vitrina plena', desc: 'Troba totes les relíquies.', goal: RELICS.length, prize: { claus: 2 }, of: seenRelics },
-  { id: 'bestiari', name: 'Coneixes el veïnat', desc: 'Troba tots els enemics del còdex.', goal: BEAST_IDS.length, prize: { claus: 1 }, of: seenBeasts },
-  { id: 'caps', name: 'Cap per cap', desc: 'Venç tots els caps de zona.', goal: BOSSES.length, prize: { claus: 1 }, of: (save) => BOSSES.filter((b) => kills(b)(save) > 0).length },
-  { id: 'herois', name: 'Colla completa', desc: 'Tingues tots els herois.', goal: Object.keys(HEROES).length, prize: { claus: 4 }, of: (save) => save.heroes.length },
+  { id: 'reliquies', name: 'Vitrina plena', desc: 'Troba totes les relíquies.', goal: RELICS.length, prize: { cofre: 'ferro' }, of: seenRelics },
+  { id: 'bestiari', name: 'Coneixes el veïnat', desc: 'Troba tots els enemics del còdex.', goal: BEAST_IDS.length, prize: { cofre: 'fusta' }, of: seenBeasts },
+  { id: 'caps', name: 'Cap per cap', desc: 'Venç tots els caps de zona.', goal: BOSSES.length, prize: { cofre: 'fusta' }, of: (save) => BOSSES.filter((b) => kills(b)(save) > 0).length },
+  { id: 'herois', name: 'Colla completa', desc: 'Tingues tots els herois.', goal: Object.keys(HEROES).length, prize: { cofre: 'ferrer' }, of: (save) => save.heroes.length },
   { id: 'nivell10', name: 'Mestre d’ofici', desc: `Puja un heroi al nivell ${HERO_MAX}.`, goal: HERO_MAX, prize: { granats: 50 }, of: (save) => Math.max(1, ...Object.values(save.lvl || {})) },
 ];
 export const FITA = Object.fromEntries(FITES.map((f) => [f.id, f]));

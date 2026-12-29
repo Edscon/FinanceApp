@@ -1,12 +1,12 @@
 // Els cofres i les gerres: les targetes, les probabilitats i el nivell, el que en pot sortir, el lloc de l'arca, obrir-ne un, deu o tots seguits,
 // la calaixera, el cofre de franc de cada dia, i les gerres amb els seus fragments.
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&claus=21&obres=52&cofres=3,0,1&herois=tots&heroi=escuder" 360 760 2
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&claus=21&obres=52&cofres=3,0,1&herois=tots&heroi=escuder&idioma=es" 360 600 1
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&claus=21&obres=52&cofres=3,0,1&herois=tots&heroi=escuder&idioma=en&text=2&calma=1" 320 640 1
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&claus=11&cofres=0,0,0,0,2&frags=escuder:7&herois=tots&heroi=escuder" 360 760 2
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&claus=11&cofres=0,0,0,0,2&frags=escuder:7&herois=tots&heroi=escuder&idioma=es&text=2" 320 640 1
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&claus=11&cofres=0,0,0,0,2&frags=escuder:7&herois=tots&heroi=escuder&idioma=en&calma=1" 360 600 1
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=preus&dia=20000&claus=6&safirs=300" 360 760 1
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&obres=52&cofres=3,0,1,2&herois=tots&heroi=escuder" 360 760 2
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&obres=52&cofres=3,0,1,2&herois=tots&heroi=escuder&idioma=es" 360 600 1
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&obres=52&cofres=3,0,1,2&herois=tots&heroi=escuder&idioma=en&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&cofres=0,0,0,0,2,1&frags=escuder:7&herois=tots&heroi=escuder" 360 760 2
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&cofres=0,0,0,0,2,1&frags=escuder:7&herois=tots&heroi=escuder&idioma=es&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&cofres=0,0,0,0,2,1&frags=escuder:7&herois=tots&heroi=escuder&idioma=en&calma=1" 360 600 1
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=preus&dia=20000&cofres=0,1,1&safirs=300" 360 760 1
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -108,7 +108,7 @@ module.exports = async (page, shot) => {
     await page.locator('.vel.on .damunt .creu').click();
     await creu();
     await net('la llista');
-    // L'arca del ferrer: es tria el lloc i deu de cop surten d'aquell lloc. Sense 50 claus, es paguen amb safirs
+    // L'arca del ferrer: es tria el lloc i deu de cop surten d'aquell lloc. Amb dues claus no n'hi ha prou: es paguen amb safirs, i les claus es queden
     await targ('ferrer').scrollIntoViewIfNeeded();
     await targ('ferrer').locator('.lloc').click();
     await be('de quin lloc');
@@ -120,14 +120,14 @@ module.exports = async (page, shot) => {
     await obert();
     const b = await desat();
     const surten = await R(() => { const s = window.rebot.save; return s.equip.peces.slice(-10).map((p) => window.rebot.EQUIP.llocDe(p)); }).catch(() => null);
-    must(b.safirs === a.safirs - 3240 && b.claus === a.claus && b.equip.peces.length === a.equip.peces.length + 10 && b.obres.n === a.obres.n + 10 && b.granats > a.granats, `deu de cop: ${JSON.stringify([a.safirs, b.safirs, b.equip.peces.length])}`);
+    must(b.safirs === a.safirs - 2970 && b.cofres.ferrer === 2 && b.equip.peces.length === a.equip.peces.length + 10 && b.obres.n === a.obres.n + 10 && b.granats > a.granats, `deu de cop: ${JSON.stringify([a.safirs, b.safirs, b.equip.peces.length])}`);
     must(!surten || surten.every((l) => l === 'guants'), `l’arca ha de donar guants: ${surten}`);
     await be('deu de cop');
     await foto('deu');
     must((await page.locator('.vel.on .cosa.de-peca').count()) === 10, 'no es veuen les deu peces');
     await creu();
     await net('deu de cop');
-    // «Obre seguit»: continua amb els guanyats i s'atura abans de gastar claus
+    // «Obre seguit»: continua mentre hi ha claus d'aquell cofre, i s'atura
     await targ('fusta').scrollIntoViewIfNeeded();
     await targ('fusta').locator('.obre').click();
     await obert();
@@ -136,7 +136,7 @@ module.exports = async (page, shot) => {
     await page.waitForFunction(() => !window.rebot.save.cofres.fusta, null, { timeout: 12000 });
     await page.waitForTimeout(3600);
     const c = await desat();
-    must(c.claus === b.claus && c.equip.peces.length === b.equip.peces.length + 3 && !(await page.locator('.vel.on .seguit.si').count()), `obrir seguit: ${JSON.stringify([c.claus, c.equip.peces.length])}`);
+    must(c.safirs === b.safirs && c.equip.peces.length === b.equip.peces.length + 3 && !(await page.locator('.vel.on .seguit.si').count()), `obrir seguit: ${JSON.stringify([c.safirs, c.equip.peces.length])}`);
     await be('obrir seguit');
     await foto('un');
     await creu();
@@ -148,7 +148,7 @@ module.exports = async (page, shot) => {
     await be('la calaixera');
     await creu();
     await be('una tria pendent');
-    await R(() => history.replaceState(null, '', location.href.replace(/&(cofres|claus|safirs|granats|obres)=[^&]*/g, '')));
+    await R(() => history.replaceState(null, '', location.href.replace(/&(cofres|safirs|granats|obres)=[^&]*/g, '')));
     await page.reload();
     await page.waitForFunction(() => window.rebot && document.querySelector('.camp.on') && !document.getElementById('carrega'), null, { timeout: 20000 });
     await page.waitForTimeout(700);
@@ -195,9 +195,9 @@ module.exports = async (page, shot) => {
     await foto('gerra-heroi');
     await page.locator('.vel.on .damunt .creu').click();
     await creu();
-    // Una de guanyada, una amb claus i una amb safirs: només fragments, i sempre de l'heroi que es porta
+    // Dues amb la seva clau i una amb safirs: només fragments, i sempre de l'heroi que es porta
     let a = await desat();
-    for (const [id, claus, safirs] of [['fang', 0, 0], ['negra', 10, 0], ['reial', 0, 2500]]) {
+    for (const [id, clau, safirs] of [['fang', 1, 0], ['negra', 1, 0], ['reial', 0, 2500]]) {
       await targ(id).locator('.obre').click();
       if (id === 'negra' && !q.get('calma')) {
         await page.waitForTimeout(420);
@@ -205,9 +205,9 @@ module.exports = async (page, shot) => {
       }
       await obert();
       const b = await desat();
-      must(b.claus === a.claus - claus && b.safirs === a.safirs - safirs && b.equip.peces.length === a.equip.peces.length, `la gerra ${id}: ${JSON.stringify([b.claus, b.safirs])}`);
+      must((b.cofres[id] || 0) === (a.cofres[id] || 0) - clau && b.safirs === a.safirs - safirs && b.equip.peces.length === a.equip.peces.length, `la gerra ${id}: ${JSON.stringify([b.cofres, b.safirs])}`);
       must((b.frag.escuder || 0) > (a.frag.escuder || 0) && b.disc.frag.escuder === b.frag.escuder, `la gerra ${id} no dona fragments de l’heroi que es porta`);
-      must((await page.locator('.vel.on .frag-surt').count()) >= 4 && !(await page.locator('.vel.on .de-peca').count()), `el que surt de la gerra ${id}`);
+      must((await page.locator('.vel.on .frag-surt').count()) >= (id === 'fang' ? 3 : 4) && !(await page.locator('.vel.on .de-peca').count()), `el que surt de la gerra ${id}`);
       await be(`la gerra ${id}`);
       if (id !== 'fang') await foto(`gerra-${id}`);
       await creu();
@@ -220,29 +220,29 @@ module.exports = async (page, shot) => {
     await page.click('.el-meu .boto');
     await page.waitForSelector('.carta.heroi', { timeout: 5000 });
   } else if (what === 'preus') {
-    // Amb sis claus i 300 safirs: el que s'hi arriba, s'obre i es paga; el que no, no fa res
-    const mira = async () => { const s = await desat(); return [s.claus, s.safirs, s.equip.peces.length + (s.tria ? 1 : 0)].join(); };
+    // Amb la clau del reial, la de la calaixera i 300 safirs: el que s'hi arriba, s'obre i es paga; el que no, no fa res
+    const mira = async () => { const s = await desat(); return [s.cofres.or || 0, s.cofres.ferro || 0, s.safirs, s.equip.peces.length + (s.tria ? 1 : 0)].join(); };
     must((await targ('or').locator('.obre.car').count()) === 1, 'el de deu ha de sortir com a car');
     await targ('or').locator('.obre').nth(1).click();
     await page.waitForTimeout(300);
-    must((await mira()) === '6,300,0', 'deu, sense prou safirs');
+    must((await mira()) === '1,1,300,0', 'deu, sense prou safirs');
     await targ('or').locator('.obre').first().click();
     await obert();
-    must((await mira()) === '2,300,1', 'un, amb quatre claus');
+    must((await mira()) === '0,1,300,1', 'un, amb la seva clau');
     await creu();
     await targ('or').locator('.obre').first().click();
     await obert();
-    must((await mira()) === '2,0,2', 'un, amb 300 safirs');
+    must((await mira()) === '0,1,0,2', 'un, amb 300 safirs');
     must((await page.locator('.vel.on .obre.car').count()) === 2, 'ja no se’n pot pagar cap');
     await creu();
     await targ('ferro').scrollIntoViewIfNeeded();
     await targ('ferro').locator('.obre').click();
     await obert();
-    must((await mira()) === '0,0,3', 'la calaixera, amb dues claus');
+    must((await mira()) === '0,0,0,3', 'la calaixera, amb la seva clau');
     await creu();
     await targ('fusta').locator('.obre').click();
     await page.waitForTimeout(300);
-    must((await mira()) === '0,0,3', 'el cofre vell, sense claus');
+    must((await mira()) === '0,0,0,3', 'el cofre vell, sense clau');
     await page.click('.apartats [data-sub=gerres]');
     await page.waitForTimeout(400);
     must((await page.locator('.gerres .obre.car').count()) === 3, 'les tres gerres han de sortir com a cares');

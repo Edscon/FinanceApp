@@ -455,6 +455,7 @@ function wish(s, lamp, port) {
     vy *= 1.6 / much;
   }
   for (const m of s.safirs) if (!m.on && !(m.salta > 0) && Math.abs(m.x - h.x) < s.view[0] && Math.abs(m.y - h.y) < s.view[1]) to(m.x, m.y, 1.5 * m.n);
+  for (const o of s.gra.L) if (!(o.salta > 0) && Math.abs(o.x - h.x) < s.view[0] && Math.abs(o.y - h.y) < s.view[1]) to(o.x, o.y, 2 + o.n);
   const hurt = 1 - h.hp / h.maxHp;
   for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'tresor' || p.k === 'ulti' ? 9 : p.k === 'cor' ? 5 * hurt : p.life != null ? 2.5 : 1);
   // El que passa a mitja nit: el cofre que ha caigut (s'enfonsa aviat), el riu de cuques i la garsa quan es posa a terra

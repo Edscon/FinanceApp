@@ -3,12 +3,13 @@
 import { el, button, frame, iconEl, hash, hubRefresh, show, close, shake } from './ui.js';
 import * as TEMP from './temporada.js';
 import * as VESTITS from './vestits.js';
-import { MONEDES } from './monedes.js';
+import { MONEDES, clausComptades } from './monedes.js';
 import { HEROES } from './data.js';
 import { cobra } from './compres.js';
 import { finestra, creu, embolcall } from './mapes-panell.js';
 import { bustEl, figuraEl, fragmentEl } from './herois-panell.js';
-import { bagulEl, queHiHa } from './cofres-panell.js';
+import { queHiHa } from './cofres-panell.js';
+import { COFRES, iconaClau } from './cofres.js';
 import { caixaPremi } from './monedes-panell.js';
 import { barraFeta } from './missions-panell.js';
 import { encara, euros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
@@ -197,7 +198,8 @@ function casella(c, p) {
     return [q, () => fitxaVestit(v, f), VESTITS.VESTITS[v].name];
   }
   if (f) return [caixaPremi(fragmentEl(f.id, 37), f.n, M), () => fitxaHeroi(c, f.id), HEROES[f.id].name];
-  if (p.cofre) return [caixaPremi(bagulEl(p.cofre, 45), 0, M), () => queHiHa(c, p.cofre), 'Cofre'];
+  const [clau] = Object.entries(clausComptades(p));
+  if (clau) return [caixaPremi(iconEl(iconaClau(clau[0]), 38), clau[1], M), () => queHiHa(c, clau[0]), COFRES[clau[0]].clau];
   const m = Object.keys(MONEDES).find((x) => p[x]);
   return [caixaPremi(iconEl(MONEDES[m].icon, 32), p[m], M), () => fitxaMoneda(m), MONEDES[m].name];
 }

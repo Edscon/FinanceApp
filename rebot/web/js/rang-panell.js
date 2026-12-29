@@ -19,7 +19,7 @@ import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
 const temps = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-const ORDRE = ['safirs', 'granats', 'claus'];
+const ORDRE = ['safirs', 'granats', 'espelmes'];
 const MOSTRA = 'Les altres marques encara són de mostra.';
 const marcaDe = (mena, v) => (mena === 'temps' ? temps(v) : mena === 'nivell' ? put(T('Nivell {n}', { n: v })) : num(v));
 const curta = (mena, v) => (mena === 'nivell' ? String(v) : marcaDe(mena, v));

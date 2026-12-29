@@ -79,28 +79,25 @@ function targeta(id, cls) {
   frame(card, { fill: '#1b1a20', inner: VORA[id], seed: hash(id) });
   return card;
 }
-// El dibuix, que es toca per veure què en pot sortir; a sobre, els que se n'han guanyat i encara no s'han obert
+// El dibuix, que es toca per veure què en pot sortir
 function dibuix(c, id, size) {
   const b = el('button', 'figura');
   b.type = 'button';
   b.setAttribute('aria-label', put(`${tr(D[id].name)}: ${tr('què en pot sortir')}`));
   b.append(bagulEl(id, size));
-  const n = c.o.save.cofres[id] || 0;
-  if (n) b.append(el('b', 'compte', put(`×${num(n)}`)));
   b.addEventListener('click', () => {
     A.play('tap');
     contingut(c, id);
   });
   return b;
 }
-// El que costa: els que ja se'n tenen, claus o safirs
+// El que costa: la seva clau (les que se'n tenen i les que calen) o, si no n'hi ha prou, safirs
 function preuEl(save, id, n) {
   const p = COFRES.preu(save, id, n);
   const x = el('span', `val de-${p.amb}${p.pot ? '' : ' falta'}`);
-  x.append(p.amb === 'seu' ? bagulEl(id, 17) : iconEl(p.amb === 'clau' ? 'clau' : 'safir', 15), el('b', null, put(p.amb === 'safir' ? num(p.val) : `${num(p.te)}/${num(p.val)}`)));
+  x.append(iconEl(p.amb === 'clau' ? COFRES.iconaClau(id) : 'safir', p.amb === 'clau' ? 19 : 15), el('b', null, put(p.amb === 'safir' ? num(p.val) : `${num(p.te)}/${num(p.val)}`)));
   return x;
 }
-const QUE = { seu: 'dels que has guanyat', clau: 'claus', safir: 'safirs' };
 function botoObre(c, id, n, text = T('Obre ×{n}', { n })) {
   const { save } = c.o;
   const p = COFRES.preu(save, id, n);
@@ -109,7 +106,7 @@ function botoObre(c, id, n, text = T('Obre ×{n}', { n })) {
   }, `petit obre${p.pot ? '' : ' car'}`);
   b.dataset.n = n;
   b.append(preuEl(save, id, n));
-  b.setAttribute('aria-label', put(`${tr('Obre')} ${n}, ${tr(D[id].name)}: ${num(p.val)} ${tr(QUE[p.amb])}`));
+  b.setAttribute('aria-label', put(`${tr('Obre')} ${n}, ${tr(D[id].name)}: ${num(p.val)} ${tr(p.amb === 'clau' ? D[id].clau : 'safirs')}`));
   return b;
 }
 function botoPercent(c, id) {
@@ -182,7 +179,7 @@ function basic(c, id) {
     }, `petit obre${p.pot ? '' : ' car'}`);
     b.querySelector('span').remove();
     b.append(preuEl(save, id, 1));
-    b.setAttribute('aria-label', put(`${tr('Obre')}, ${tr(D[id].name)}: ${num(p.val)} ${tr(QUE[p.amb])}`));
+    b.setAttribute('aria-label', put(`${tr('Obre')}, ${tr(D[id].name)}: ${num(p.val)} ${tr(D[id].clau)}`));
     bot.append(f, b);
   }
   card.append(bot);
@@ -407,8 +404,8 @@ function triaLloc(c) {
 function explica(gerres) {
   const { body, list } = finestraDe(gerres ? 'fang' : 'or', gerres ? 'Com van les gerres' : 'Com van els cofres', null, 'de-ajuda');
   const L = gerres
-    ? ['Les gerres només porten fragments d’heroi. Amb prou fragments, un heroi s’obre o puja de nivell.', 'Sempre n’hi ha de l’heroi que portes.', 'Primer es gasten les que has guanyat, després les claus i, si no n’hi ha prou, els safirs.', 'Toca una gerra per veure tots els herois que en poden sortir.']
-    : ['Els dos de dalt pugen de nivell a còpia d’obrir-ne, i cada nivell dona peces més rares.', 'El comptador diu, com a molt, quantes obertures falten per a una peça bona segura.', 'Els dos de baix es poden obrir de franc un cop al dia cada un.', 'Primer es gasten els que has guanyat, després les claus i, si no n’hi ha prou, els safirs.', 'Toca un cofre per veure tot el que en pot sortir.'];
+    ? ['Les gerres només porten fragments d’heroi. Amb prou fragments, un heroi s’obre o puja de nivell.', 'Sempre n’hi ha de l’heroi que portes.', 'Cada gerra té la seva clau, que surt dels mapes, les missions i els passis. Sense clau, es paga amb safirs.', 'Toca una gerra per veure tots els herois que en poden sortir.']
+    : ['Els dos de dalt pugen de nivell a còpia d’obrir-ne, i cada nivell dona peces més rares.', 'El comptador diu, com a molt, quantes obertures falten per a una peça bona segura.', 'Cada cofre té la seva clau. Surten dels mapes, les missions i els passis.', 'Sense clau, els dos de dalt es paguen amb safirs. Els dos de baix, només amb la seva clau o, un cop al dia, de franc.', 'Toca un cofre per veure tot el que en pot sortir.'];
   const u = el('ul', 'punts-ajuda');
   for (const t of L) u.append(el('li', null, t));
   list.append(u);
@@ -530,7 +527,7 @@ function peus(c, peu, got, amb, fi, body) {
     const quants = hi.nivells ? [1, COFRES.DEU] : [1];
     for (const k of quants) bot.append(botoObre(c, id, k));
     peu.append(bot);
-    // Continua sol mentre es pagui de la mateixa manera: si s'acaben els guanyats o les claus, s'atura i no gasta safirs sense dir-ho
+    // Continua sol mentre es pagui de la mateixa manera: si s'acaben les claus, s'atura i no gasta safirs sense dir-ho
     const p = COFRES.preu(save, id, n);
     clearTimeout(body.torna);
     if (seguit && p.pot && (amb == null || p.amb === amb) && !got.puja) body.torna = setTimeout(() => seguit && altre(), 1300);

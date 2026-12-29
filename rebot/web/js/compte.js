@@ -58,11 +58,11 @@ export function canviaNom(save, text) {
 // Per quants amics (n) hi ha cada premi
 export const PREMIS = [
   { n: 1, safirs: 300 },
-  { n: 2, claus: 4 },
-  { n: 4, cofres: ['negra'] },
-  { n: 7, granats: 1000 },
-  { n: 10, cofres: ['or', 'or', 'or'] },
-  { n: 15, cofres: ['reial'] },
+  { n: 2, granats: 750 },
+  { n: 4, safirs: 600 },
+  { n: 7, espelmes: 5 },
+  { n: 10, granats: 2500 },
+  { n: 15, safirs: 2000 },
 ];
 export const PER_CODI = { safirs: 200 }; // el que es dona a qui posa el codi d'un amic, un sol cop
 // Els premis amb el que hi falta: { ...premi, fets, a punt, cobrat }
@@ -72,8 +72,8 @@ export function cobra(save, i) {
   const p = premis(save)[i];
   if (!p || !p.fet || p.cobrat) return null;
   save.compte.cobrats |= 1 << i;
-  const { safirs = 0, claus = 0, granats = 0, cofres = [] } = PREMIS[i];
-  return dona(save, { safirs, claus, granats, cofres });
+  const { n: _, ...premi } = PREMIS[i];
+  return dona(save, premi);
 }
 // Es pot posar aquest codi? '' si sí; si no, per què no
 export function perQueNo(save, text) {

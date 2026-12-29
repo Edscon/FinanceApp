@@ -1,9 +1,9 @@
 // La botiga: els sis objectes del dia, el que és de franc, les gerres i els lots d'heroi, i les monedes. Els quatre apartats, sencers i en l'idioma triat.
-//   node tools/play.cjs tools/guions/botiga.cjs "captura=avui&dia=20000&granats=715&safirs=2560&claus=3&torxes=5&herois=tots&heroi=dalla&frags=dalla:3,rei:3" 360 760 2
-//   node tools/play.cjs tools/guions/botiga.cjs "captura=lots&dia=20000&granats=715&safirs=2560&claus=3&torxes=5&herois=fanaler,arlequi,roc&heroi=fanaler&compres=si" 360 760 2
-//   node tools/play.cjs tools/guions/botiga.cjs "captura=monedes&dia=20000&granats=715&safirs=560&claus=3&torxes=5&compres=si" 360 760 2
-//   node tools/play.cjs tools/guions/botiga.cjs "captura=tot&dia=20003&granats=715&safirs=560&claus=3&idioma=es&herois=tots" 360 600 1
-//   node tools/play.cjs tools/guions/botiga.cjs "captura=tot&dia=20005&granats=12715&safirs=14560&claus=3&idioma=en&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/botiga.cjs "captura=avui&dia=20000&granats=715&safirs=2560&torxes=5&herois=tots&heroi=dalla&frags=dalla:3,rei:3" 360 760 2
+//   node tools/play.cjs tools/guions/botiga.cjs "captura=lots&dia=20000&granats=715&safirs=2560&torxes=5&herois=fanaler,arlequi,roc&heroi=fanaler&compres=si" 360 760 2
+//   node tools/play.cjs tools/guions/botiga.cjs "captura=monedes&dia=20000&granats=715&safirs=560&torxes=5&compres=si" 360 760 2
+//   node tools/play.cjs tools/guions/botiga.cjs "captura=tot&dia=20003&granats=715&safirs=560&idioma=es&herois=tots" 360 600 1
+//   node tools/play.cjs tools/guions/botiga.cjs "captura=tot&dia=20005&granats=12715&safirs=14560&idioma=en&text=2&calma=1" 320 640 1
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -47,7 +47,7 @@ module.exports = async (page, shot) => {
     const sense = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
     must(!sense.length, `${on}, sense traduir: ${JSON.stringify(sense.slice(0, 8))}`);
   };
-  const desat = () => R(() => { const s = window.rebot.save; return { granats: s.granats, safirs: s.safirs, claus: s.claus, torxes: s.torxes.n, peces: s.equip.peces.length, frag: { ...s.frag }, cofres: { ...s.cofres }, heroes: s.heroes.length }; });
+  const desat = () => R(() => { const s = window.rebot.save; return { granats: s.granats, safirs: s.safirs, torxes: s.torxes.n, peces: s.equip.peces.length, frag: { ...s.frag }, cofres: { ...s.cofres }, heroes: s.heroes.length }; });
   const apartat = async (id) => {
     await page.click(`.apartats [data-sub=${id}]`);
     await page.waitForTimeout(350);
@@ -96,7 +96,7 @@ module.exports = async (page, shot) => {
       await page.click(`[data-id=dia${i}] .boto`);
       await confirma();
       b = await desat();
-      const mes = x.k === 'peca' ? b.peces - a.peces === 1 : x.k === 'frag' ? (b.frag[x.id] || 0) - (a.frag[x.id] || 0) === x.n || b.heroes > a.heroes : x.k === 'cofre' ? (b.cofres[x.id] || 0) - (a.cofres[x.id] || 0) === 1 : true;
+      const mes = x.k === 'peca' ? b.peces - a.peces === 1 : x.k === 'frag' ? (b.frag[x.id] || 0) - (a.frag[x.id] || 0) === x.n || b.heroes > a.heroes : true;
       must(val > 0 && b[x.mon] === a[x.mon] - val + (x.k === x.mon ? x.n : 0) && mes, `${JSON.stringify(x)}: ${JSON.stringify([a, b])}`);
     }
     await foto('avui-comprat');
@@ -170,7 +170,7 @@ module.exports = async (page, shot) => {
       must(b.safirs === a.safirs + n && (await page.locator('[data-id=safirs2] .cinta').count()) === hi, `la compra de safirs: ${JSON.stringify([a, b])}`);
       a = b;
     }
-    await baixaA('[data-id=claus3]');
+    await baixaA('[data-id=torxes3]');
     await foto('torxes');
   } else if (what === 'tot') {
     // Tot de dalt a baix, i sense poder pagar amb diners encara

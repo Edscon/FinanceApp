@@ -65,6 +65,9 @@ const orig = new WeakMap(); // objecte → { clau: text original }
 const SKIP = new Set(['id', 'icon', 'theme', 'type', 'kind', 'sprite', 'amb', 'voice', 'beat', 'hero', 'set', 'zoneId', 'key', 'color', 'art']);
 const TEXTY = new Set(['warn', 'name', 'up', 'skillName', 'skillDesc', 'tap', 'desc', 'now', 'text', 'hint', 'curse', 'sub', 'to', 'zone', 'list', 'title', 'stat', 'curt', 'tret']);
 
+// Una sola paraula en minúscules és sempre un identificador, també quan és una paraula que es tradueix: el cofre «or», per exemple
+const ID = /^[a-z0-9_]+$/;
+
 export function tables(...list) {
   for (const r of list) if (r && typeof r === 'object' && !roots.includes(r)) roots.push(r);
   apply();
@@ -82,7 +85,7 @@ function apply() {
         if (SKIP.has(k)) continue;
         let keep = orig.get(o);
         const src = keep && k in keep ? keep[k] : v;
-        if (typeof src !== 'string') continue;
+        if (typeof src !== 'string' || ID.test(src)) continue;
         const t = TEXTS[said(src)];
         if (!t) {
           // A les llistes hi ha identificadors en minúscula («rata», «bolet»): no són text

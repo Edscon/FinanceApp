@@ -1,12 +1,12 @@
 // final.js — el final d'una partida, de tots dos modes: una targeta amb fins on s'ha arribat i el que s'ha guanyat, i un sol botó per tornar a
 // l'inici. La resta (el camí, les xifres, el que es portava i qui ha fet el mal) és a «Anàlisi del combat», que s'obre a sobre.
-import { el, button, frame, iconEl, spriteEl, caraEl, show, close, trobEl } from './ui.js';
+import { el, button, frame, iconEl, caraEl, show, close, trobEl } from './ui.js';
 import { featPrize } from './panells.js';
 import { ambNom, RIVALS } from './rang.js';
 import { PROESES } from './eixam-dades.js';
-import { COFRES } from './cofres.js';
+import { iconaClau } from './cofres.js';
 import { queObre } from './proeses.js';
-import { MONEDES, mesDe, MES } from './monedes.js';
+import { MONEDES, MES, clausComptades, mesDe } from './monedes.js';
 import { mira, marca } from './anuncis.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
@@ -20,7 +20,7 @@ export function prepara() {
 
 // gran: [xifra, etiqueta], el que es veu sota el títol. punts i rang: els punts del viatge i el que en diu RANG.apunta, a l'Eixam.
 // path: { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }, als rebots; viatge: { mapes: [{ icon, name, fet, ara }] }, a l'Eixam.
-// stats: [[xifra, etiqueta]]. loot: { granats o safirs, claus, chests: [ids] }. feats: les proeses que s'han fet.
+// stats: [[xifra, etiqueta]]. loot: { granats o safirs, claus: [de quins cofres són] }. feats: les proeses que s'han fet.
 // lloc: el que va sota la xifra gran, ja fet (l'Arena). Sense `loot`, no hi ha res per cobrar. altre: [text, funció], un segon botó.
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened }: els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir.
 // onMes(): suma els granats de més i retorna quants. onDone(): quan es torna a l'inici
@@ -91,12 +91,9 @@ function guanys(card, loot, onMes) {
     row.append(mes);
   }
   card.append(row);
-  if (loot.claus || loot.chests.length) {
+  if (loot.claus.length) {
     const cr = el('div', 'cofres');
-    if (loot.claus) cr.append(iconEl('clau', 26), el('b', null, `×${loot.claus}`));
-    const C = {};
-    for (const id of loot.chests) C[id] = (C[id] || 0) + 1;
-    for (const id in C) cr.append(spriteEl(COFRES[id].art, 34), el('b', null, `×${C[id]}`));
+    for (const [id, n] of Object.entries(clausComptades({ cofres: loot.claus }))) cr.append(iconEl(iconaClau(id), 32), el('b', null, `×${n}`));
     card.append(cr);
   }
 }

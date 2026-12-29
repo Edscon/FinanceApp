@@ -6,33 +6,36 @@
 import { dona, refes } from './monedes.js';
 import { setmanaDe, mesDe } from './missions.js';
 import { PRODUCTES } from './compres.js';
-import { SAFIRS, CANVIS, PECA_VAL } from './botiga.js';
-import { COFRES, REBAIXA } from './cofres.js';
+import { SAFIRS, CANVIS, FRAG_VAL, PECA_VAL } from './botiga.js';
 import { PECA_IDS, guarda } from './equip.js';
+import * as FRAG from './fragments.js';
+import { HEROES } from './data.js';
+import { rarDe } from './herois.js';
 import { rng } from './ink.js';
 
 // ---------- Els lots ----------
 
-// que: el que porta (cofres: quants de cada; peca: el grau d'una peça d'equip). id: el producte de compres.js. art: el fons
+// que: el que porta (frags: { raresa: quants fragments d'un heroi d'aquesta raresa }; peca: el grau d'una peça d'equip). id: el producte de compres.js.
+// art: el fons. Cap lot no porta claus: només surten dels mapes, les missions i els dos passis
 export const GRUPS = ['dia', 'set', 'mes'];
 export const LOTS = {
   dia: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { granats: 80, torxes: 1 } },
     { id: 'corb_dia1', art: 'neu', name: 'Ració de guàrdia', que: { torxes: 6, granats: 300, safirs: 100 } },
-    { id: 'corb_dia2', art: 'garsa', name: 'El niu de la garsa', que: { claus: 5, granats: 750, safirs: 250 } },
+    { id: 'corb_dia2', art: 'garsa', name: 'El niu de la garsa', que: { frags: { 0: 12, 1: 4 }, safirs: 420 } },
     { id: 'corb_dia3', art: 'farga', name: 'Caliu de farga', que: { peca: 2, granats: 3000, safirs: 500 } },
   ],
   set: [
-    { art: 'franc', name: 'De la butxaca del Corb', que: { claus: 1, safirs: 20 } },
-    { id: 'corb_set1', art: 'caldera', name: 'L’olla del gripau', que: { cofres: { negra: 1, fang: 3 }, safirs: 800 } },
-    { id: 'corb_set2', art: 'preso', name: 'El manat del carceller', que: { claus: 25, espelmes: 10, safirs: 2000 } },
-    { id: 'corb_set3', art: 'celler', name: 'El celler de les gerres', que: { cofres: { negra: 6, fang: 6 }, safirs: 1500 } },
+    { art: 'franc', name: 'De la butxaca del Corb', que: { granats: 150, safirs: 20 } },
+    { id: 'corb_set1', art: 'caldera', name: 'L’olla del gripau', que: { frags: { 1: 12, 2: 6 }, granats: 1500, safirs: 1150 } },
+    { id: 'corb_set2', art: 'preso', name: 'El botí del carceller', que: { peca: 2, espelmes: 10, granats: 3000, safirs: 2700 } },
+    { id: 'corb_set3', art: 'celler', name: 'El celler de les gerres', que: { frags: { 1: 24, 2: 20, 3: 6 }, safirs: 4050 } },
   ],
   mes: [
-    { art: 'franc', name: 'De la butxaca del Corb', que: { cofres: { or: 1 }, safirs: 50 } },
+    { art: 'franc', name: 'De la butxaca del Corb', que: { granats: 300, safirs: 50 } },
     { id: 'corb_mes1', art: 'veta', name: 'La veta del menairó', que: { espelmes: 10, granats: 3600, safirs: 2400 } },
-    { id: 'corb_mes2', art: 'niu', name: 'La llocada de la Víbria', que: { cofres: { reial: 2, negra: 4 }, safirs: 5000 } },
-    { id: 'corb_mes3', art: 'tresor', name: 'La cambra del rei', que: { cofres: { reial: 3, or: 12 }, peca: 3, safirs: 9000 } },
+    { id: 'corb_mes2', art: 'niu', name: 'La llocada de la Víbria', que: { frags: { 1: 40, 2: 30, 3: 12 }, safirs: 7500 } },
+    { id: 'corb_mes3', art: 'tresor', name: 'La cambra del rei', que: { frags: { 2: 40, 3: 16 }, peca: 3, granats: 12000, safirs: 12400 } },
   ],
 };
 const onEs = (id) => {
@@ -45,15 +48,15 @@ const onEs = (id) => {
 
 // ---------- El que val un lot ----------
 
-// El que costaria cada cosa a la botiga, en safirs i comprada de la manera més barata que hi ha. Cap preu no és d'ofici: tots surten de botiga.js i cofres.js
+// El que costaria cada cosa a la botiga, en safirs i comprada de la manera més barata que hi ha. Cap preu no és d'ofici: tots surten de botiga.js
 const barat = (k) => Math.min(...CANVIS.filter((x) => x[k]).map((x) => x.val / x[k]));
-const VAL = { safirs: 1, granats: barat('granats'), torxes: barat('torxes'), claus: barat('claus') };
+const VAL = { safirs: 1, granats: barat('granats'), torxes: barat('torxes') };
 const enSafirs = ([mon, n]) => (mon === 'safirs' ? n : n * VAL.granats);
 export function valor(que) {
   let s = 0;
   for (const k in VAL) s += (que[k] || 0) * VAL[k];
   s += (que.espelmes || 0) * enSafirs(['granats', 400]);
-  for (const id in que.cofres || {}) s += que.cofres[id] * COFRES[id].safirs * REBAIXA;
+  for (const q in que.frags || {}) s += que.frags[q] * FRAG_VAL[q];
   if (que.peca !== undefined) s += enSafirs(PECA_VAL[que.peca]);
   return s;
 }
@@ -84,18 +87,29 @@ export function pecaDe(g, i, dia) {
   R();
   return { m: PECA_IDS[Math.floor(R() * PECA_IDS.length)], r: que.peca, l: 0 };
 }
-// Els quatre lots d'un grup, amb el que en queda: { i, id, art, name, que, peca, fet }
-export const lots = (save, g, dia) => LOTS[g].map((l, i) => ({ ...l, i, peca: pecaDe(g, i, dia), fet: grup(save, g, dia).fets.includes(i) }));
+// Els fragments d'un lot: { id, n } de cada heroi. També són els mateixos fins que el grup torna a començar, i es veuen abans de pagar. Un heroi que ja és
+// al màxim no hi surt, si n'hi ha cap altre de la seva raresa
+export function fragsDe(save, g, i, dia) {
+  const { frags = {} } = LOTS[g][i].que;
+  return Object.keys(frags).map((q) => {
+    const R = rng(clauDe[g](dia) * 31 + i * 7 + q * 101 + 3);
+    R();
+    const L = Object.keys(HEROES).filter((id) => rarDe(id) === +q).map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    return { id: L.find((id) => FRAG.falten(save, id) > 0) || L[0], n: frags[q] };
+  });
+}
+// Els quatre lots d'un grup, amb el que en queda: { i, id, art, name, que, peca, frags, fet }
+export const lots = (save, g, dia) => LOTS[g].map((l, i) => ({ ...l, i, peca: pecaDe(g, i, dia), frags: fragsDe(save, g, i, dia), fet: grup(save, g, dia).fets.includes(i) }));
 
 function lliura(save, g, i, dia, ara) {
   const { que } = LOTS[g][i];
   if (que.torxes) refes(save, ara);
-  const { cofres = {}, peca: _, ...premi } = que;
-  premi.cofres = Object.keys(cofres).flatMap((id) => Array(cofres[id]).fill(id));
+  const { peca: _p, frags: _f, ...premi } = que;
   const p = pecaDe(g, i, dia);
+  const F = fragsDe(save, g, i, dia);
   const q = grup(save, g, dia);
   if (!q.fets.includes(i)) q.fets.push(i);
-  return { premi: dona(save, premi), equip: p ? [guarda(save, p)] : [], frags: [] };
+  return { premi: dona(save, premi), equip: p ? [guarda(save, p)] : [], frags: F.map((x) => FRAG.dona(save, x.id, x.n)) };
 }
 // El lot de franc d'un grup. Retorna { premi, equip, frags }, o null si ja s'havia agafat
 export const potFranc = (save, g, dia) => !grup(save, g, dia).fets.includes(0);

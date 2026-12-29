@@ -8,6 +8,7 @@ import { alEixam, rarDe } from './herois.js';
 import * as EQUIP from './equip.js';
 import { progress } from './missions.js';
 import { engreixa } from './corb.js';
+import { dona } from './monedes.js';
 
 export const AL_DIA = 3; // les entrades de cada dia
 export const DE_CADA = 3; // herois, peces i habilitats per triar
@@ -132,9 +133,9 @@ export function seguent(t, set) {
 
 // Fins a quin lloc val cada un, i què dona
 export const PREMIS = [
-  { fins: 1, safirs: 200, granats: 300, claus: 2 },
-  { fins: 2, safirs: 150, granats: 250, claus: 1 },
-  { fins: 3, safirs: 120, granats: 200, claus: 1 },
+  { fins: 1, safirs: 300, granats: 500, espelmes: 2 },
+  { fins: 2, safirs: 200, granats: 350, espelmes: 1 },
+  { fins: 3, safirs: 150, granats: 250, espelmes: 1 },
   { fins: 10, safirs: 80, granats: 150 },
   { fins: 25, safirs: 50, granats: 100 },
   { fins: 50, safirs: 30, granats: 60 },
@@ -150,16 +151,13 @@ export function tancaSetmana(save, dia) {
   }
   return !!a.premi;
 }
-// Recull el premi. Retorna { lloc, t, safirs, granats, claus }
+// Recull el premi. Retorna { lloc, t, safirs, granats, espelmes }
 export function cobra(save) {
   const p = save.arena.premi;
   if (!p) return null;
-  const q = premiDe(p.lloc);
-  save.safirs += q.safirs;
-  save.granats += q.granats;
-  save.claus += q.claus || 0;
+  const { safirs, granats, espelmes = 0 } = premiDe(p.lloc);
   save.arena.premi = null;
-  return { lloc: p.lloc, t: p.t, safirs: q.safirs, granats: q.granats, claus: q.claus || 0 };
+  return { lloc: p.lloc, t: p.t, ...dona(save, { safirs, granats, espelmes }) };
 }
 
 // Repara la part del desat que és d'aquest fitxer

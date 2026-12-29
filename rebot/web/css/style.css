@@ -1059,11 +1059,11 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .tira.feta .barra i { background: var(--esperit); }
 .premi { flex: none; display: flex; align-items: center; gap: calc(var(--u) * 7); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 19); line-height: 1; }
 .premi b { font-size: inherit; font-weight: 400; }
-.de-granats, .de-safirs, .de-torxes, .de-claus { display: inline-flex; align-items: center; gap: calc(var(--u) * 3); }
+.de-granats, .de-safirs, .de-torxes, .de-clau { display: inline-flex; align-items: center; gap: calc(var(--u) * 3); }
 .de-granats b { color: #ff7a6e; }
 .de-safirs b { color: #7cc4ff; }
 .de-torxes b { color: #ffb35a; }
-.de-claus b { color: #ecc367; }
+.de-clau b { color: #ecc367; }
 
 /* Botons dels costats: un rombe amb la icona i el nom a sota */
 .laterals { display: flex; justify-content: space-between; margin: 0 calc(var(--u) * -9); }
@@ -1908,7 +1908,7 @@ button.quadret:active { transform: scale(0.93); }
 .info-mapa .etiqueta, .llista-objectes .etiqueta { text-align: center; }
 .info-mapa .etiqueta h2 { width: fit-content; margin: 0 auto; padding: 0 calc(var(--u) * 12) calc(var(--u) * 4); border-bottom: 1px solid #5d5963; }
 .cofre-mapa .etiqueta { display: none; }
-.cofre-mapa .bagul { position: absolute; z-index: 2; top: calc(var(--u) * -29); left: 50%; transform: translateX(-50%); }
+.cofre-mapa .bagul { position: absolute; z-index: 2; top: calc(var(--u) * -46); left: 50%; transform: translateX(-50%); }
 .cofre-mapa .nom-f { flex: none; margin: 0 0 calc(var(--u) * 9); text-align: center; }
 .cofre-mapa .rotlle { display: flex; flex-direction: column; gap: calc(var(--u) * 9); }
 .premi-mapa { position: relative; flex: none; display: flex; align-items: center; gap: calc(var(--u) * 9); min-height: calc(var(--u) * 78); padding: calc(var(--u) * 8) calc(var(--u) * 9) calc(var(--u) * 8) calc(var(--u) * 7); }
@@ -1923,6 +1923,8 @@ button.quadret:active { transform: scale(0.93); }
 .quadrets { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 5); }
 .quadrets .quadret { width: calc(var(--u) * 38); height: calc(var(--u) * 38); }
 .quadrets .quadret > b { position: absolute; right: calc(var(--u) * 3); bottom: calc(var(--u) * 1.5); font-size: calc(var(--u) * 11.5 * var(--t, 1)); font-weight: 600; line-height: 1; color: #f4efe4; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 calc(var(--u) * 3) #000; }
+.premi-mapa .quadrets { gap: calc(var(--u) * 4); }
+.premi-mapa .quadret { width: calc(var(--u) * 37); height: calc(var(--u) * 37); }
 .premi-mapa .cobrat-ja { flex: none; padding: calc(var(--u) * 5) calc(var(--u) * 9); border: 1px solid #6d665f; font-size: calc(var(--u) * 12.5 * var(--t, 1)); font-weight: 500; color: #b9b1a4; }
 .premi-mapa .boto.cobra { flex: none; margin: 0; }
 
@@ -1979,7 +1981,6 @@ button.quadret:active { transform: scale(0.93); }
 .bagul .figura { position: relative; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.12s ease; }
 .bagul .figura:active { transform: scale(0.96); }
 .bagul .figura .icona { display: block; }
-.bagul .compte { position: absolute; right: calc(var(--u) * 2); bottom: calc(var(--u) * 6); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 25); line-height: 1; color: var(--or); text-shadow: 0 0 calc(var(--u) * 3) #000, 0 0 calc(var(--u) * 3) #000, 0 calc(var(--u) * 2) calc(var(--u) * 2) #000; }
 .bagul .boto { min-width: 0; margin: 0; }
 .bagul .boto.car { opacity: 0.62; }
 .val.falta b { color: #ff8a78; }
@@ -1995,7 +1996,6 @@ button.quadret:active { transform: scale(0.93); }
 .bo .falten b { font-weight: 600; }
 .falten .gros { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21); line-height: 1; color: #ff9a5c; }
 .bo .figura { position: absolute; top: calc(var(--u) * -9); right: calc(var(--u) * 3); }
-.bo .compte { display: none; }
 .bagul .botons { display: flex; gap: calc(var(--u) * 8); }
 .bagul .obre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1); min-width: calc(var(--u) * 82); padding: calc(var(--u) * 6) calc(var(--u) * 9) calc(var(--u) * 8); font-size: calc(var(--u) * 16.5); line-height: 1; }
 .val { display: inline-flex; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 12.5 * var(--t, 1)); font-variant-numeric: tabular-nums; }

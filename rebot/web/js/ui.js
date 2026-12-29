@@ -784,7 +784,7 @@ export function hubAvisos() {
     guardiola: CORB.plena(save) && !save.guardiola.vist,
     amics: COMPTE.pendents(save) > 0,
     botiga: avisBotiga(c.o),
-    cofres: COFRES.chests(save) > 0 || COFRES.perObrir(save, c.o.day),
+    cofres: COFRES.claus(save) > 0 || COFRES.perObrir(save, c.o.day),
     regal: COFRES.giftReady(save, c.o.day),
     herois: save.heroes.some((id) => id !== save.hero && META.canLevel(save, id)), // la de qui es porta és a la seva placa
     equip: potMillorar(save).length > 0 || !!perPujar(save),

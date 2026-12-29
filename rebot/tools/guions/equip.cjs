@@ -109,7 +109,7 @@ module.exports = async (page, shot) => {
     await page.click('.accions .millora[data-n="1"]');
     await page.waitForTimeout(250);
     must((await casc()).l === p0.l + 1 && (await desat()).granats === g0 - vista.un, 'un nivell');
-    await R(() => { window.rebot.save.granats += 500; });
+    await R(() => { window.rebot.save.granats += 9000; });
     await page.click('.accions .millora[data-n="10"]');
     await page.waitForTimeout(250);
     must((await casc()).l === Math.min(vista.sostre, p0.l + 11), `deu nivells: ${(await casc()).l}`);

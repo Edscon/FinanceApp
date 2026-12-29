@@ -9,10 +9,10 @@ export const SOLS = MAPES.filter((id) => id !== FAR);
 export const TRIABLES = [...SOLS, FAR]; // per ordre, a la pantalla
 export const OBRE_FAR = 3; // quants caps diferents s'han d'haver vençut perquè s'hi pugui anar
 
-// El que hi ha al cofre de cada mapa, per dificultat: es cobra un sol cop, quan s'ha vençut
+// El que hi ha al cofre de cada mapa, per dificultat: es cobra un sol cop, quan s'ha vençut. `cofres`: les claus d'aquests cofres
 export const PREMIS = {
-  mapa: [{ safirs: 40, claus: 2, espelmes: 1 }, { safirs: 60, cofres: ['ferro', 'fang'] }, { safirs: 80, claus: 5, espelmes: 2 }, { safirs: 120, cofres: ['or', 'negra'] }],
-  far: [{ safirs: 80, claus: 4, espelmes: 2 }, { safirs: 120, cofres: ['ferro', 'fang', 'fang'] }, { safirs: 160, claus: 8, espelmes: 3 }, { safirs: 240, cofres: ['or', 'or', 'negra'] }],
+  mapa: [{ safirs: 40, espelmes: 1, cofres: ['ferro'] }, { safirs: 60, cofres: ['or', 'fang'] }, { safirs: 80, espelmes: 2, cofres: ['or', 'ferrer'] }, { safirs: 120, cofres: ['or', 'ferrer', 'negra'] }],
+  far: [{ safirs: 80, espelmes: 2, cofres: ['or'] }, { safirs: 120, cofres: ['or', 'fang', 'fang'] }, { safirs: 160, espelmes: 3, cofres: ['or', 'ferrer', 'ferrer'] }, { safirs: 240, cofres: ['or', 'or', 'negra'] }],
 };
 export const premisDe = (id) => PREMIS[id === FAR ? 'far' : 'mapa'];
 
@@ -75,12 +75,12 @@ export const sensefi = (save, id) => id !== FAR && vencut(save, id) > MAX_GRAU;
 // El nivell que toca ara (0, si encara no hi ha res per baixar). Un cop vençut l'últim, es pot tornar a jugar
 export const toca = (save, id) => (sensefi(save, id) ? Math.min(FONS.max, baixat(save, id) + 1) : 0);
 export const gros = (n) => n % FONS.gros === 0;
-// El premi de cada nivell: com més avall, més. Cada cinc n'hi ha un de gros, amb cofres reials i gerres negres
+// El premi de cada nivell: com més avall, més. Cada cinc n'hi ha un de gros, amb les claus dels cofres bons i de les gerres
 export function premiFons(n) {
-  const safirs = 10 + Math.floor(n / 8);
-  const granats = 75 + 5 * Math.floor(n / 3);
-  if (!gros(n)) return { safirs, granats, claus: 1 };
-  return { safirs: safirs * 3, granats: granats * 2, claus: 3, espelmes: 1, cofres: ['or', 'negra', 'or'].slice(0, n >= 250 ? 3 : n >= 100 ? 2 : 1) };
+  const safirs = 5 + Math.floor(n / 12);
+  const granats = 30 + 2 * Math.floor(n / 10);
+  if (!gros(n)) return { safirs, granats };
+  return { safirs: safirs * 3, granats: granats * 2, ...(n % 10 ? {} : { espelmes: 1 }), cofres: n % 10 ? ['or'] : ['ferrer', n % 50 ? 'fang' : 'negra'] };
 }
 // Quants nivells es baixen de cop: un i, a qui acaba amb molta vida, dos o tres. vida: la part que li'n queda
 export const salts = (vida) => 1 + FONS.net.filter((x) => vida >= x).length;

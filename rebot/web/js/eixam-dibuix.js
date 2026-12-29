@@ -11,8 +11,8 @@ import { ACC } from './acces.js';
 import { Q } from './qualitat.js';
 import * as FX from './fx.js';
 import { HEROES } from './data.js';
-import { FOES, FANALS, PREMIS, FETS, TRETS, MERCAT, MENES, REACCIONS, NITS, VIATGE, FAR, dura, deMapa, dia } from './eixam-dades.js';
-import { R, volta, tretApunt, radiFum, anunci } from './eixam.js';
+import { FOES, FANALS, PREMIS, FETS, TRETS, MERCAT, MENES, REACCIONS, NITS, FAR, dura, dia } from './eixam-dades.js';
+import { R, mesCop, volta, tretApunt, radiFum, anunci } from './eixam.js';
 import { COSES, LLOCS, barri, solarDe, amaga, hash } from './eixam-camp.js';
 import * as PZ from './pinzell.js';
 import * as FE from './eixam-efectes.js';
@@ -22,6 +22,7 @@ import { pintaCara, caraDe } from './cares.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
 import * as SD from './eixam-sala-dibuix.js';
+import * as GRD from './eixam-granats-dibuix.js';
 import * as ARD from './eixam-arena-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
 import * as VLD from './eixam-vila-dibuix.js';
@@ -2205,6 +2206,7 @@ function escena(E) {
   GDD.ordena(E, L, dins);
   CPD.ordena(E, L);
   if (s.sala) SD.ordena(E, L, dins);
+  else GRD.ordena(E, L, dins);
   if (s.sorra) ARD.ordena(E, L, dins);
   UD.ordena(E, L);
   TXD.ordena(E, L);
@@ -2269,6 +2271,7 @@ function escena(E) {
   OR.sobre(E);
   IND.sobre(E, dins);
   if (s.sala) SD.sobre(E, dins);
+  else GRD.sobre(E, dins);
   if (s.sorra) ARD.sobre(E, dins);
   // La vida del que porta premi, i qui està atordit
   for (const e of s.foes) {
@@ -2346,7 +2349,7 @@ function vida(E) {
   const alt = 2.9 * LLETRA;
   const x = h.x - w / 2 + (E.malT > 0 && !ACC.calm ? Math.sin(E.malT * 60) * 1.6 * E.malT : 0);
   const y = h.y - sprite(postura(HEROES[h.type].sprite, ''), E.res).oy * HEROI * UD.gegant(E) - 7 * LLETRA;
-  const poca = h.hp <= 1 + deMapa(s, VIATGE.cop); // amb un altre cop, cau
+  const poca = h.hp <= 1 + mesCop(s); // amb un altre cop, cau
   ctx.fillStyle = INK;
   ctx.fillRect(x - 0.9, y - 0.9, w + 1.8, alt + 1.8);
   ctx.fillStyle = '#3a2224';
@@ -2489,6 +2492,10 @@ function marcador(E) {
     // L'or (dalt del far i a la masmorra no hi ha res per comprar) i els fanals encesos
     y += 22 * u;
     OR.comptador(E, 20.5 * u, y);
+    if (!s.sorra) {
+      y += 21 * u;
+      GRD.comptador(E, 20.5 * u, y);
+    }
     if (!s.portal && !s.sorra) {
       y += 20 * u;
       for (let i = 0; i < FANALS; i++) flameta(E, (17.5 + i * 12) * u, y, i < s.lit);
@@ -2930,7 +2937,7 @@ export function pinta(E) {
   VI.placa(E);
   if (s.far) FD.alba(E);
   // Vermell a les vores quan et toquen o quan et queda poca vida
-  const low = s.hero.hp > 0 && s.hero.hp <= 1 + deMapa(s, VIATGE.cop) && s.phase === 'joc' ? 0.16 + 0.07 * Math.sin(E.time * 4.2) : 0;
+  const low = s.hero.hp > 0 && s.hero.hp <= 1 + mesCop(s) && s.phase === 'joc' ? 0.16 + 0.07 * Math.sin(E.time * 4.2) : 0;
   const a = Math.max(low, Math.min(0.34, E.malT * 0.8)); // només a les vores: el camp s'ha de continuar veient
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (a > 0.01) {

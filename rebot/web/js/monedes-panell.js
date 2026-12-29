@@ -1,17 +1,17 @@
 // monedes-panell.js — les monedes a la pantalla: la capçalera de l'inici, com s'escriu un premi i «Objectes aconseguits».
 // Les regles són a monedes.js, i el que se'n ven, a venda-panell.js.
-import { el, button, frame, iconEl, spriteEl, show, close, hash } from './ui.js';
-import { MONEDES, TORXA, falta } from './monedes.js';
-import { COFRES, COFRE_IDS } from './cofres.js';
+import { el, button, frame, iconEl, show, close, hash } from './ui.js';
+import { MONEDES, TORXA, clausComptades, falta } from './monedes.js';
+import { COFRES, COFRE_IDS, iconaClau } from './cofres.js';
 import { queObre } from './proeses.js';
 import { tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import { perfil } from './compte-panell.js';
 import * as A from './audio.js';
 
-const ORDRE = ['granats', 'safirs', 'torxes', 'claus', 'espelmes'];
+const ORDRE = ['granats', 'safirs', 'torxes', 'espelmes'];
 
-// Un premi amb les seves icones: { granats, safirs, torxes, claus, espelmes, cofre }, amb una d'aquestes coses o més
+// Un premi amb les seves icones: { granats, safirs, torxes, espelmes, cofre, cofres }, amb una d'aquestes coses o més
 export function prizeEl(p, size = 18) {
   const box = el('span', 'premi');
   for (const k of ORDRE) {
@@ -20,9 +20,9 @@ export function prizeEl(p, size = 18) {
     x.append(el('b', null, `+${num(p[k])}`), iconEl(MONEDES[k].icon, size));
     box.append(x);
   }
-  if (p.cofre) {
-    const x = el('span', 'de-cofre');
-    x.append(spriteEl(COFRES[p.cofre].art, size * 1.7));
+  for (const [id, n] of Object.entries(clausComptades(p))) {
+    const x = el('span', 'de-clau');
+    x.append(el('b', null, `+${n}`), iconEl(iconaClau(id), size * 1.35));
     box.append(x);
   }
   return box;
@@ -152,9 +152,8 @@ export function aconseguits(premi, { nota = null, onClose = null, titol = 'Objec
     coses.push(x);
   };
   for (const k of ORDRE) if (premi[k]) cosa(`de-${k}`, iconEl(MONEDES[k].icon, 46), premi[k], MONEDES[k].name);
-  const C = {};
-  for (const id of [...(premi.cofre ? [premi.cofre] : []), ...(premi.cofres || [])]) C[id] = (C[id] || 0) + 1;
-  for (const id of COFRE_IDS) if (C[id]) cosa('de-cofre', spriteEl(COFRES[id].art, 58), C[id], COFRES[id].name);
+  const C = clausComptades(premi);
+  for (const id of COFRE_IDS) if (C[id]) cosa('de-clau', iconEl(iconaClau(id), 52), C[id], COFRES[id].clau, true);
   for (const p of premi.obre || []) cosa('nova', iconEl(queObre(p).icon, 52), 0, queObre(p).name, true);
   if (!coses.length) return false;
   const body = el('div', 'cos aconseguits');

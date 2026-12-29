@@ -8,6 +8,8 @@ import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as SD from './eixam-sala-dibuix.js';
+import * as GR from './eixam-granats.js';
+import * as GRD from './eixam-granats-dibuix.js';
 import * as ARD from './eixam-arena-dibuix.js';
 import * as VI from './eixam-viatge.js';
 import * as RV from './eixam-rang.js';
@@ -74,6 +76,7 @@ const net = () => ({
   caps: CPD.nou(), // les entrades i els canvis dels caps finals
   ...IND.nou(), // els llocs del camp i el que fan les coses que cauen
   ...SD.nou(), // la masmorra dels safirs: el comptador i els fanals
+  ...GRD.nou(), // els granats: el comptador
   ...EN.nou(), // les eines que cauen: la guadanya, el martell…
   ...FOD.nou(), // el que fan els artefactes fosos
   ...UD.nou(), // la ulti: la franja, el que deixa i el botó
@@ -311,7 +314,7 @@ function acabaSala(won, quit) {
     stats: [[rellotge(s.t), 'temps'], [num(s.kills), 'enemics'], [s.sala.fanals, 'fanals'], [s.level, 'nivell']],
     relics: s.slots.map(idDe),
     mal: PANELL.quiPica(s, 6),
-    loot: { safirs: got.safirs, chests: [] },
+    loot: { safirs: got.safirs, claus: [] },
     onMes: () => {
       mes = MAS.mes(save, got.safirs);
       o.store();
@@ -363,7 +366,7 @@ function acaba(won, quit = false) {
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     un: s.un, nit: s.nit, tranquils: s.tranq.morts,
-    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, set: ARENA.setmana(o.dia), won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
+    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, set: ARENA.setmana(o.dia), won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), granats: GR.total(s), kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
     foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
   });
   o.store();
@@ -386,7 +389,7 @@ function acaba(won, quit = false) {
     relics: s.slots.map(idDe),
     mal: PANELL.quiPica(s, 6),
     trob: s.tro.ordre.map((k) => [iconaDe(k), s.tro.n[k]]),
-    loot: { granats: got.granats, chests: got.chests },
+    loot: { granats: got.granats, claus: got.claus },
     feats: got.proeses,
     onMes: () => {
       mes = META.bankMes(save, got.granats);
@@ -396,7 +399,7 @@ function acaba(won, quit = false) {
     // A l'inici es veu tot junt: el del viatge i el de les proeses que s'hi han fet
     onDone: () => {
       tanca();
-      o.onFi({ ...suma({ granats: got.granats + mes, cofres: got.chests }, got.fons && got.fons.premi, ...fetes.filter((p) => !p.obre)), obre: fetes.filter((p) => p.obre) });
+      o.onFi({ ...suma({ granats: got.granats + mes, cofres: got.claus }, got.fons && got.fons.premi, ...fetes.filter((p) => !p.obre)), obre: fetes.filter((p) => p.obre) });
     },
   });
 }
@@ -587,7 +590,7 @@ function passa(ev) {
   const h = s.hero;
   if (s.far && FD.senyal(E, ev, { avisa, anell })) return;
   if (IND.senyal(E, ev, { avisa, anell })) return;
-  if (E.s.sala && SD.senyal(E, ev, { avisa, anell })) return;
+  if ((E.s.sala && SD.senyal(E, ev, { avisa, anell })) || GRD.senyal(E, ev)) return;
   if (E.s.sorra && ARD.senyal(E, ev, { avisa, anell })) return;
   if (MCD.senyal(E, ev, { anell, so: (nom, gap) => A.play(nom, undefined, gap) })) return;
   if (CPD.senyal(E, ev, EINES) || VLD.senyal(E, ev, EINES) || GDD.senyal(E, ev, EINES)) return;
@@ -1691,6 +1694,7 @@ function anima(dt) {
   VI.avanca(E, dt);
   IND.avanca(E, dt);
   SD.avanca(E, dt);
+  GRD.avanca(E, dt);
   if (E.s.sorra) ARD.avanca(E, dt);
   MCD.avanca(E, dt);
   VLD.avanca(E, dt);
