@@ -11,6 +11,7 @@ import { PRODUCTES } from './productes.js';
 import { fet, sola } from './venda-panell.js';
 import { aconseguits } from './monedes-panell.js';
 import * as MIS from './missions.js';
+import * as PRIV from './privadesa-panell.js';
 import { num } from './i18n.js';
 
 // save, desa(), dia() i hiSom(): si ara es veu l'inici, sense res al davant. canvia(text): posa una altra partida al lloc d'aquesta
@@ -56,8 +57,8 @@ export function alInici() {
     sola({ petit: mes ? 'Passi del mes' : 'Passi de temporada', nom: 'Ja és obert', figura: iconEl(mes ? MIS.COLUMNES.find((x) => x.id === id).icon : id, 46), cos: el('p', null, 'És el que havies comprat.') });
   }
 }
-// Els botons d'Ajustos que només tenen sentit amb els serveis: [text, valor, què fa]
-export function ajustos() {
+// Els botons d'Ajustos que depenen dels serveis: [text, valor, què fa]. torna(): torna a obrir Ajustos
+export function ajustos(torna) {
   const L = [];
   if (COMPRES.actives()) L.push(['Compres', 'Recupera-les', async () => {
     const r = await reclama();
@@ -65,6 +66,7 @@ export function ajustos() {
     sola({ petit: 'Compres', nom: r ? 'Tot és al seu lloc' : 'No hi ha connexió', figura: iconEl('nav_botiga', 46), cos: el('p', null, r ? 'No hi ha cap compra pendent de lliurar.' : 'Google Play no ha respost. Torna-ho a provar més tard.') });
   }]);
   if (ANUNCIS.teOpcions()) L.push(['Privacitat dels anuncis', 'Canvia', () => ANUNCIS.opcions()]);
+  L.push(['Privacitat', '›', () => PRIV.obre({ codi: o ? o.save.compte.codi : '', torna })]);
   return L;
 }
 

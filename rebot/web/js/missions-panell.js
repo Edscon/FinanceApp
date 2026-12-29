@@ -206,7 +206,7 @@ function fites(c, list) {
       nova: noves.includes(p.id),
       desc: T(p.desc, { n: num(p.goal), cops: p.cops }),
       obre: p.obre ? T(p.feta ? 'Ha obert: {x}' : 'Obre: {x}', { x: tr(queObre(p).name) }) : null,
-      premi: p.obre ? caixaPremi(iconEl(queObre(p).icon, 34), 0, 50) : p.cofre || p.granats ? caixes({ granats: p.granats, cofre: p.cofre }, 50)[0] : featPrize(p, 20),
+      premi: p.obre ? caixaPremi(iconEl(queObre(p).icon, 34), 0, 50) : p.cofre || p.granats || p.safirs ? caixes({ granats: p.granats, safirs: p.safirs, cofre: p.cofre }, 50)[0] : featPrize(p, 20),
     });
     card.classList.add('proesa');
     list.append(card);

@@ -46,7 +46,10 @@ final class Amics {
         fil.execute(() -> {
             JSONObject o = null;
             try {
-                o = que.equals("codi") ? Botiga.fes("be", convits.fesServir(codi)) : Botiga.fes("n", convits.quants(codi));
+                if (que.equals("oblida")) {
+                    convits.oblida(codi);
+                    o = Botiga.fes("be", true);
+                } else o = que.equals("codi") ? Botiga.fes("be", convits.fesServir(codi)) : Botiga.fes("n", convits.quants(codi));
             } catch (IOException | JSONException | RuntimeException e) {
                 // sense connexió: el joc ho diu i es torna a provar un altre dia
             }

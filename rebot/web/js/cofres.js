@@ -1,7 +1,7 @@
 // cofres.js — els cofres i les gerres del campament, les missions del dia i el regal diari. Només dades i regles (sense DOM). Les monedes són a monedes.js.
-// Els cofres donen equip i granats. Les gerres, només fragments d'heroi (vegeu fragments.js). Cada un té la seva clau: jugant no es
-// guanyen mai cofres, sinó la clau d'un cofre concret. Els dos bàsics només s'obren amb la clau o, un cop al dia cada un, de franc. Els dos de bons i les
-// gerres, si no hi ha prou claus, també amb safirs. Els dos de bons pugen de nivell a còpia d'obrir-ne.
+// Els cofres donen equip i granats, i cada un té la seva clau: jugant no es guanyen mai cofres, sinó la clau d'un cofre concret. Els dos bàsics només
+// s'obren amb la clau o, un cop al dia cada un, de franc. Els dos de bons, si no hi ha prou claus, també amb safirs, i pugen de nivell a còpia d'obrir-ne.
+// Les gerres només porten fragments d'heroi (vegeu fragments.js), i no tenen clau: es paguen sempre amb safirs.
 import { levelAt, dungeonOf, isMine, isWell, stretches } from './run.js';
 import { dona } from './monedes.js';
 import { progress } from './missions.js';
@@ -17,9 +17,9 @@ export const COFRES = {
   ferro: { name: 'Calaixera', clau: 'Clau de la calaixera', art: 'bagul_triar', granats: [40, 60], gift: 0.35, dia: true, tria: 5 },
   or: { name: 'Cofre reial', clau: 'Clau del cofre reial', art: 'bagul_rei', granats: [60, 90], gift: 1, espelma: 0.05, safirs: 300, nivells: true },
   ferrer: { name: 'Arca del ferrer', clau: 'Clau de l’arca del ferrer', art: 'bagul_ferrer', granats: [40, 60], gift: 0, espelma: 0.05, safirs: 330, nivells: true, lloc: true },
-  fang: { name: 'Gerra de fang', clau: 'Clau de la gerra de fang', art: 'gerra_fang', gerra: true, safirs: 225 },
-  negra: { name: 'Gerra negra', clau: 'Clau de la gerra negra', art: 'gerra_negra', gerra: true, safirs: 750 },
-  reial: { name: 'Gerra reial', clau: 'Clau de la gerra reial', art: 'gerra_reial', gerra: true, safirs: 2500 },
+  fang: { name: 'Gerra de fang', art: 'gerra_fang', gerra: true, safirs: 225 },
+  negra: { name: 'Gerra negra', art: 'gerra_negra', gerra: true, safirs: 750 },
+  reial: { name: 'Gerra reial', art: 'gerra_reial', gerra: true, safirs: 2500 },
 };
 export const iconaClau = (id) => `clau_${id}`;
 export const COFRE_IDS = Object.keys(COFRES);
@@ -32,8 +32,10 @@ export const GIFT_MAX = 3; // relíquies de sortida que es poden guardar
 
 // Les claus que es tenen, save.cofres[id], i les que en donen un premi: { cofres: [ids], cofre } vol dir les claus d'aquests cofres (vegeu monedes.js)
 export const claus = (save) => COFRE_IDS.reduce((n, id) => n + (save.cofres[id] || 0), 0);
+// Les gerres no en tenen: la d'un desat d'abans de la 0.097 es torna els safirs que val
 export function donaClau(save, id, n = 1) {
-  save.cofres[id] = (save.cofres[id] || 0) + n;
+  if (COFRES[id].gerra) save.safirs += COFRES[id].safirs * n;
+  else save.cofres[id] = (save.cofres[id] || 0) + n;
 }
 
 // ---------- Obrir-ne ----------
@@ -41,7 +43,7 @@ export function donaClau(save, id, n = 1) {
 // Si avui encara se'n pot obrir un de franc
 export const franc = (save, id, dia) => !!COFRES[id].dia && !(save.diari.dia === dia && save.diari.fets[id]);
 // Si hi ha cap cofre per obrir ara: amb una clau, el de franc d'avui o una peça per triar
-export const perObrir = (save, dia) => !!save.tria || COFRE_IDS.some((id) => !COFRES[id].gerra && (save.cofres[id] || franc(save, id, dia)));
+export const perObrir = (save, dia) => !!save.tria || COFRE_IDS.some((id) => save.cofres[id] || franc(save, id, dia));
 // Amb què s'obren n cofres ara mateix: { amb: 'clau' o 'safir', val, te: el que se'n té, pot }. Una clau per cofre i, si no n'hi ha prou, safirs
 export function preu(save, id, n = 1) {
   const te = save.cofres[id] || 0;
@@ -181,18 +183,18 @@ export function tria(save, k) {
 export const bossesOf = (run) => (isMine(run) ? 0 : run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
 // Granats que dona una partida dels rebots: els que s'han trobat, uns quants per cada cap i uns quants més si s'acaba. Com més dificultat, més en dona.
 export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 8 + (run.won && !isMine(run) ? 8 : 0)) * (1 + levelAt(run.level).premi + dungeonOf(run).premi));
-// Les claus que dona una partida: la del cofre vell per cap; l'últim, la de la gerra de fang i la de la calaixera, o la del cofre reial si és el primer cop
-// que es venç. Al Pou, una per tram: cada tres, la d'una gerra; cada cinc, la del reial el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
+// Les claus que dona una partida: la del cofre vell per cap; l'últim, dues de la calaixera, o una i la del cofre reial si és el primer cop
+// que es venç. Al Pou, una per tram: cada tres, la de la calaixera; cada cinc, la del reial el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
 export function clausOf(run, first, record = 0) {
   if (isMine(run)) return [];
   if (isWell(run)) {
     const out = [];
-    for (let n = (run.from || 0) + 1; n <= run.zone; n++) out.push(n % 5 === 0 ? (n > record ? 'or' : 'ferro') : n % 3 === 0 ? 'fang' : 'fusta');
+    for (let n = (run.from || 0) + 1; n <= run.zone; n++) out.push(n % 5 === 0 ? (n > record ? 'or' : 'ferro') : n % 3 === 0 ? 'ferro' : 'fusta');
     return out;
   }
   const n = run.won ? run.zone + 1 : run.zone;
   const out = Array(run.won ? n - 1 : n).fill('fusta');
-  if (run.won) out.push(first ? 'or' : 'ferro', 'fang');
+  if (run.won) out.push(first ? 'or' : 'ferro', 'ferro');
   return out;
 }
 
@@ -204,7 +206,7 @@ export const progressOf = (run) => ({ partida: 1, sales: run.rooms - (run.won ? 
 
 // ---------- La Mina ----------
 // El premi es tria abans d'entrar i es cobra un cop al dia
-export const VETES = [{ id: 'granats', prize: { granats: 90 } }, { id: 'claus', prize: { cofre: 'ferro' } }, { id: 'cofre', prize: { cofre: 'fang' } }];
+export const VETES = [{ id: 'granats', prize: { granats: 90 } }, { id: 'claus', prize: { cofre: 'ferro' } }, { id: 'cofre', prize: { cofres: ['fusta', 'fusta', 'fusta'] } }];
 export const veta = (save) => VETES.find((v) => v.id === save.mina.pick) || VETES[0];
 export const mineDone = (save, day) => save.mina.day === day;
 
@@ -230,12 +232,12 @@ export function normalizeChests(s, raw) {
   s.gifts = Math.min(GIFT_MAX, num(raw.gifts));
   for (const id of COFRE_IDS) {
     const n = Math.min(999, num(raw.cofres && raw.cofres[id]));
-    if (n) s.cofres[id] = n;
+    if (n) donaClau(s, id, n);
   }
   // Fins a la 0.094, els cofres guanyats es quedaven sencers, i ara en són la clau; i hi havia una sola mena de clau, que els obria tots: el reial en demanava
   // quatre, i el vell, una
   for (const id of vellesClaus(num(raw.claus))) donaClau(s, id);
-  // Fins a la 0.085, els cofres també duien fragments d'heroi: els que hi havia per obrir es queden, i els fragments van a part, en gerres
+  // Fins a la 0.085, els cofres també duien fragments d'heroi: els que hi havia per obrir es queden, i els fragments van a part, en safirs per a gerres
   if (!raw.obres && raw.cofres) {
     const de = (id) => s.cofres[id] || 0;
     const [fang, negra] = [de('ferro') + Math.ceil(de('fusta') / 2), de('or')];

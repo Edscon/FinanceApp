@@ -9,6 +9,7 @@ service cloud.firestore {
         && codi.matches('^[A-HJKMNP-Z2-9]{8}$')
         && request.resource.data.keys().hasOnly(['amo'])
         && request.resource.data.amo == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.amo == request.auth.uid;
 
       // Qui l'ha fet servir: un cop cada joc, i mai amb el codi propi
       match /qui/{usuari} {
@@ -19,14 +20,22 @@ service cloud.firestore {
           && exists(/databases/$(db)/documents/codis/$(codi))
           && get(/databases/$(db)/documents/codis/$(codi)).data.amo != usuari
           && getAfter(/databases/$(db)/documents/fets/$(usuari)).data.de == codi;
+        // Marxar vol dir esborrar-ho tot, i no només el que deixaria tornar a triar
+        allow delete: if request.auth != null
+          && request.auth.uid == usuari
+          && !existsAfter(/databases/$(db)/documents/fets/$(usuari));
       }
     }
 
     match /fets/{usuari} {
+      allow get: if request.auth != null && request.auth.uid == usuari;
       allow create: if request.auth != null
         && request.auth.uid == usuari
         && request.resource.data.keys().hasOnly(['de'])
         && existsAfter(/databases/$(db)/documents/codis/$(request.resource.data.de)/qui/$(usuari));
+      allow delete: if request.auth != null
+        && request.auth.uid == usuari
+        && !existsAfter(/databases/$(db)/documents/codis/$(resource.data.de)/qui/$(usuari));
     }
   }
 }

@@ -47,6 +47,21 @@ public final class Prova {
         igual(joc(calaix).quants("ABCD2345"), 2, "tancar el joc i tornar-hi: es continua sent el mateix");
         igual(biel.quants("ABCD2345"), 2, "demanar un codi que ja és d'algú no el canvia de mans");
         igual(anna.fesServir("abcd2345") || anna.fesServir("ABCD234") || anna.fesServir("ABCD23450"), false, "codis mal escrits");
+
+        Map<String, String> meu = new HashMap<>();
+        Convits dora = joc(meu);
+        dora.oblida("GHJK2345");
+        igual(meu.isEmpty(), true, "qui no ha fet servir mai els codis no té res per esborrar, i no se'n crea cap usuari");
+        igual(dora.quants("GHJK2345"), 0, "un codi nou");
+        igual(dora.fesServir("ABCD2345"), true, "que entra amb el d'un amic");
+        dora.oblida("GHJK2345");
+        igual(meu.get("usuari") == null, true, "s'esborra tot, i també l'usuari");
+        igual(anna.quants("ABCD2345"), 2, "i deixa de comptar");
+        igual(biel.fesServir("GHJK2345"), false, "el seu codi ja no hi és");
+        igual(dora.quants("GHJK2345"), 0, "si hi torna, hi entra com un de nou");
+        biel.oblida("ABCD2345");
+        igual(cesc.fesServir("ABCD2345"), false, "ningú no pot esborrar el codi d'un altre");
+        igual(anna.quants("ABCD2345"), 1, "que encara és de qui era");
         System.out.println(be + " proves correctes");
     }
 }

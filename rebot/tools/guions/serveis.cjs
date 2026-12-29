@@ -6,6 +6,7 @@
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=anuncis&dia=20000&nits=3&granats=15" 360 760 2
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=ajustos&dia=20000&nits=3" 360 760 2
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=ajustos&dia=20000&nits=3&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/serveis.cjs "captura=ajustos&dia=20000&nits=3&idioma=es" 360 760 2
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=compte&dia=20000&entrada=si" 360 760 2
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=dues&dia=20000&nits=3" 360 760 2
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=dues&dia=20000&nits=3&idioma=en&text=2" 320 640 1
@@ -58,11 +59,13 @@ const fals = () => {
     puntua: () => ({ be: true }),
     llista: () => (Q.llista ? { L: [...Array(25)].map((_, i) => ({ n: i + 1, name: `Jugador ${i + 1}`, v: 1490 - i * 17, h: i % 2 ? 'roc' : 'res', jo: false })).concat({ n: 412, name: 'Foguera', v: 412, h: 'escuder', jo: true }) } : null),
     codi: () => ({ be: true }),
+    oblida: () => (Q.oblida === 'falla' ? null : { be: true }),
+    privadesa: () => ({ be: true }),
     amics: () => ({ n: 2 }),
     enllac: () => ({ c: Q.enllac || localStorage.getItem('fals.enllac') || '' }),
   };
   window.RebotApp = {
-    sap: () => 'compres,anuncis,jocs,amics',
+    sap: () => 'compres,anuncis,jocs,amics,privadesa',
     guarda: () => {},
     guardat: () => null,
     demana: (id, que, amb) => {
@@ -116,7 +119,7 @@ module.exports = async (page, shot) => {
     await espera();
   };
   const sense = async (on) => {
-    const L = (await R(() => window.rebot.I18N.missing())).filter((t) => !/^Rebot( |$)|^(Català|Español|English)$/.test(t));
+    const L = (await R(() => window.rebot.I18N.missing())).filter((t) => !/^Rebot( |$)|^Google Play Games$|^(Català|Castellano|Español|English)$/.test(t));
     must(!L.length, `${on}, sense traduir: ${JSON.stringify(L.slice(0, 8))}`);
   };
   const tanca = async () => {
@@ -131,7 +134,7 @@ module.exports = async (page, shot) => {
   };
 
   if (what !== 'compte') await alInici();
-  await guions[what]({ page, R, snap, espera, reobre, alInici, que, G, save, text, be, botiga, compra, sense, tanca });
+  await guions[what]({ page, R, snap, espera, reobre, alInici, que, G, save, text, be, botiga, compra, sense, tanca, idioma });
 };
 
 const guions = {
@@ -255,7 +258,7 @@ const guions = {
     await espera(900);
     must((await tot()) !== abans, 'un anunci vist no ha donat premi');
   },
-  async ajustos({ page, R, snap, espera, be, sense }) {
+  async ajustos({ page, R, snap, espera, be, sense, que, idioma }) {
     await page.click('.camp .menu');
     await page.waitForSelector('.vel.on .ajustos', { timeout: 4000 });
     await espera();
@@ -264,9 +267,43 @@ const guions = {
     await sense('ajustos');
     await page.locator('.ajustos .fila.enllac').last().scrollIntoViewIfNeeded();
     await snap('serveis-ajustos');
-    await page.locator('.ajustos .fila.enllac').last().click();
+    const fila = (nom) => page.locator('.ajustos .fila.enllac').filter({ hasText: nom });
+    const [anuncis, tot] = { en: ['Ad privacy', /^Privacy/], es: ['Privacidad de los anuncios', /^Privacidad(?! de)/] }[idioma] || ['Privacitat dels anuncis', /^Privacitat(?! dels)/];
+    await fila(anuncis).click();
     await espera(300);
     must((await R(() => window.fals.cridades)).includes('privacitat'), 'no obre la privacitat dels anuncis');
+    // Què es desa i on; el text sencer; i esborrar el que hi ha a Internet: un toc pregunta, l'altre ho fa, i sense connexió es pot tornar a provar
+    await page.click('.camp .menu');
+    await page.waitForSelector('.vel.on .ajustos', { timeout: 4000 });
+    await fila(tot).click();
+    await page.waitForSelector('.vel.on .privadesa', { timeout: 4000 });
+    await espera();
+    must((await page.locator('.privadesa .part').count()) >= 5, 'falten serveis a la privacitat');
+    await be('privacitat', '.vel.on .privadesa *');
+    await sense('privacitat');
+    await snap('serveis-privadesa');
+    await page.locator('.privadesa > .boto').first().click();
+    await espera(200);
+    must((await R(() => window.fals.cridades)).includes('privadesa'), 'no obre el text sencer');
+    const b = page.locator('.privadesa .esborra .boto');
+    const cops = () => R(() => window.fals.cridades.filter((x) => x === 'oblida').length);
+    await b.click();
+    await espera(200);
+    must((await cops()) === 0, 'esborra sense preguntar');
+    await be('privacitat, pregunta', '.vel.on .privadesa *');
+    await que({ oblida: 'falla' });
+    await b.click();
+    await espera(400);
+    must((await cops()) === 1 && (await b.count()) === 1, 'sense connexió s’ha de poder tornar a provar');
+    await que({ oblida: '' });
+    await b.click();
+    await espera(200);
+    await b.click();
+    await espera(400);
+    must((await cops()) === 2 && !(await b.count()), 'no s’ha esborrat');
+    await sense('privacitat, esborrat');
+    await page.locator('.privadesa > .boto').last().click();
+    await page.waitForSelector('.vel.on .ajustos', { timeout: 4000 });
   },
   // Un mòbil nou: s'hi entra amb el compte i la partida és la que hi havia desada. I la partida buida no la trepitja
   async compte({ page, R, espera, save, G }) {

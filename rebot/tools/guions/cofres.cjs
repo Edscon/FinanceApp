@@ -3,9 +3,9 @@
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&obres=52&cofres=3,0,1,2&herois=tots&heroi=escuder" 360 760 2
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&obres=52&cofres=3,0,1,2&herois=tots&heroi=escuder&idioma=es" 360 600 1
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=cofres&dia=20000&granats=900&safirs=6000&obres=52&cofres=3,0,1,2&herois=tots&heroi=escuder&idioma=en&text=2&calma=1" 320 640 1
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&cofres=0,0,0,0,2,1&frags=escuder:7&herois=tots&heroi=escuder" 360 760 2
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&cofres=0,0,0,0,2,1&frags=escuder:7&herois=tots&heroi=escuder&idioma=es&text=2" 320 640 1
-//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=2600&cofres=0,0,0,0,2,1&frags=escuder:7&herois=tots&heroi=escuder&idioma=en&calma=1" 360 600 1
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=3480&frags=escuder:7&herois=tots&heroi=escuder" 360 760 2
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=3480&frags=escuder:7&herois=tots&heroi=escuder&idioma=es&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=3480&frags=escuder:7&herois=tots&heroi=escuder&idioma=en&calma=1" 360 600 1
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=preus&dia=20000&cofres=0,1,1&safirs=300" 360 760 1
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
@@ -179,10 +179,11 @@ module.exports = async (page, shot) => {
     await foto('ajuda');
     await creu();
   } else if (what === 'gerres') {
-    must((await page.locator('.apartats [data-sub=gerres].pendent').count()) === 1, 'no avisa que hi ha gerres per obrir');
+    must(!(await page.locator('.apartats [data-sub=gerres].pendent').count()), 'les gerres sempre es paguen: no hi ha res per obrir');
     await page.click('.apartats [data-sub=gerres]');
     await page.waitForTimeout(500);
     must((await page.locator('.gerres .gerra').count()) === 3 && (await page.locator('.el-meu').count()) === 1, 'hi ha d’haver tres gerres i l’heroi');
+    must((await page.locator('.gerres .val').allInnerTexts()).join('|').replace(/[\s.,]/g, '') === '225|750|2500' && !(await page.locator('.gerres .de-clau').count()), 'les gerres es paguen amb safirs, i prou');
     await be('les gerres');
     await foto('gerres');
     await targ('negra').locator('.figura').click();
@@ -195,9 +196,9 @@ module.exports = async (page, shot) => {
     await foto('gerra-heroi');
     await page.locator('.vel.on .damunt .creu').click();
     await creu();
-    // Dues amb la seva clau i una amb safirs: només fragments, i sempre de l'heroi que es porta
+    // Totes tres amb safirs: només fragments, i sempre de l'heroi que es porta
     let a = await desat();
-    for (const [id, clau, safirs] of [['fang', 1, 0], ['negra', 1, 0], ['reial', 0, 2500]]) {
+    for (const [id, safirs] of [['fang', 225], ['negra', 750], ['reial', 2500]]) {
       await targ(id).locator('.obre').click();
       if (id === 'negra' && !q.get('calma')) {
         await page.waitForTimeout(420);
@@ -205,7 +206,7 @@ module.exports = async (page, shot) => {
       }
       await obert();
       const b = await desat();
-      must((b.cofres[id] || 0) === (a.cofres[id] || 0) - clau && b.safirs === a.safirs - safirs && b.equip.peces.length === a.equip.peces.length, `la gerra ${id}: ${JSON.stringify([b.cofres, b.safirs])}`);
+      must(!b.cofres[id] && b.safirs === a.safirs - safirs && b.equip.peces.length === a.equip.peces.length, `la gerra ${id}: ${JSON.stringify([b.cofres, b.safirs])}`);
       must((b.frag.escuder || 0) > (a.frag.escuder || 0) && b.disc.frag.escuder === b.frag.escuder, `la gerra ${id} no dona fragments de l’heroi que es porta`);
       must((await page.locator('.vel.on .frag-surt').count()) >= (id === 'fang' ? 3 : 4) && !(await page.locator('.vel.on .de-peca').count()), `el que surt de la gerra ${id}`);
       await be(`la gerra ${id}`);

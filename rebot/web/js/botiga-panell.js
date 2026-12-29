@@ -17,7 +17,7 @@ function herois(c) {
 export const APARTATS = [
   ['avui', 'Avui', avui, (o) => perRecollir(o.save, o.day)],
   ['cofres', 'Cofres', cofres, (o) => COFRES.perObrir(o.save, o.day)],
-  ['gerres', 'Herois', herois, (o) => COFRES.GERRA_IDS.some((id) => o.save.cofres[id])],
+  ['gerres', 'Herois', herois, () => false], // les gerres sempre es paguen: no hi ha res esperant
   ['monedes', 'Monedes', monedes, (o) => monedesDeFranc(o.save, o.day)],
 ];
 const FONS = { avui: 'avui', cofres: 'cofres', gerres: 'herois', monedes: 'monedes' };

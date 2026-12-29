@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebot · Privacitat · Privacidad · Privacy</title>
+<style>
+  :root { color-scheme: light dark; --fons: #fbfaf7; --tinta: #1d1b20; --fluix: #6a665f; --ratlla: #ddd8cd; --enllac: #1c5fa8; }
+  @media (prefers-color-scheme: dark) { :root { --fons: #141318; --tinta: #ece7da; --fluix: #a39c8f; --ratlla: #34313a; --enllac: #8fc4ff; } }
+  body { margin: 0; background: var(--fons); color: var(--tinta); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+  h2 { font-size: 20px; line-height: 1.3; margin: 40px 0 8px; }
+  p, ul { margin: 0 0 14px; }
+  ul { padding-left: 22px; }
+  a { color: var(--enllac); }
+  .data, nav { color: var(--fluix); font-size: 15px; }
+  nav { margin-bottom: 28px; }
+  .taula { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--ratlla); }
+  th { color: var(--fluix); font-weight: 600; }
+</style>
+<script>
+  // Va sol a la pàgina en l'idioma del mòbil; sense JavaScript, s'ha de triar
+  var i = (navigator.language || '').slice(0, 2);
+  location.replace((/^(ca|es)$/.test(i) ? i : 'en') + '.html');
+</script>
+</head>
+<body>
+<main>
+<h1>Rebot</h1>
+<ul>
+<li><a href="ca.html" hreflang="ca">Política de privacitat</a></li>
+<li><a href="es.html" hreflang="es">Política de privacidad</a></li>
+<li><a href="en.html" hreflang="en">Privacy policy</a></li>
+</ul>
+</main>
+</body>
+</html>

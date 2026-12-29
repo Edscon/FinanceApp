@@ -7,8 +7,8 @@
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=en&calma=1" 360 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&cofres=0,0,0,0,2,1" 360 760 2
-//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&cofres=0,0,0,0,2,1&idioma=es&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&safirs=975" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&safirs=975&idioma=es&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=11&frags=fanaler:7" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=clavada&seed=7&pas=3&sala=hard&nivell=6" 360 760 2
 const { aInici } = require('./comu.cjs');

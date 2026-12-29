@@ -1,6 +1,5 @@
-# Les claus dels cofres i de les gerres (0.095): una per a cada un. Totes tenen la mateixa mida i la mateixa inclinació, i es distingeixen pel color i pel
-# cap, que és el tret del seu cofre: el dit del cofre vell, el tirador de la calaixera, la corona del rei, el caliu del ferrer, el fang amb el cordill, la
-# cara de la gerra negra i l'esmalt de la reial.
+# Les claus dels cofres (0.095): una per a cada un. Totes tenen la mateixa mida i la mateixa inclinació, i es distingeixen pel color i pel cap, que és el
+# tret del seu cofre: el dit del cofre vell, el tirador de la calaixera, la corona del rei i el caliu del ferrer.
 from fig_baguls import *
 FUSTA_, VERD, VERD2, OR_, OR2 = '#6a4a34', '#5f9a86', '#234a44', '#d8ad58', '#74502a'
 
@@ -57,42 +56,8 @@ def ferrer_():    # la de l'arca del ferrer: ferro fosc acabat de forjar, roent 
     g.posa('de', placa([(0.4, 0), (6.8, 0), (6.8, 2.4), (4.6, 2.4), (4.6, 3.6), (6.8, 3.6), (6.8, 6.4), (0.4, 6.4)], 1.15, h(0, -12.8), R, r=0.14, bisell=0.2), k, w=1.45, res=0.11, pell=ro, emet=0.25); g.glow(h(6.4, -9.6, 2), 5.5, CL, 0.5); xispes(g, [(9.4, -9.0, 1.0, 1.8, 0.5), (10.4, -5.4, 0.4, 1.5, 0.45)], CA[2], 5)
     return g
 
-def fang_():      # la de la gerra de fang: el cap és de terra cuita, esquerdat i lligat amb cordill
-    g, T, R, h = taller(); m = lambda s: dict(brill=0.35, pell=rovell(s)); k = '#6d7180'; pe = taques('#c07a52', '#5c3323', 2.2, 0.34, 4)
-    s = rugos(treu(torn([(0, -4.6), (1.9, -4.5), (4.6, -2.0), (5.2, 0.8), (3.6, 3.4), (2.5, 4.2), (3.2, 5.6), (0, 5.8)], h(0, 9.0), R, r=0.2), ovoide(h(0, 9.4, 4.8), (1.9, 1.9, 3.0), R)), 0.2, 1.6, 5); g.posa('ge', s, '#a8674a', w=1.55, res=0.13, brill=0.3, pell=pe)
-    g.posa('gl', gemma(h(0, 9.4, 3.0), R @ rot(Z_, 12) @ A(0, 1, 0), 3.4, 1.15, 5, 3), '#e8f0fa', w=0.95, brill=0.9, emet=0.5, res=0.08); g.glow(h(0, 9.4, 5), 4.2, '#cfe2ff', 0.55)
-    esquerda(g, s, h, R, [(-2.6, 11.4), (-3.4, 9.8), (-2.7, 8.4), (-3.4, 7.0)], 0.5); esquerda(g, s, h, R, [(2.6, 7.6), (3.3, 6.6), (2.2, 5.8)], 0.45)
-    corda(g, 'co', [h(2.75 * np.cos(a), 13.2, 2.75 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 20)], 0.55, '#dcc497')
-    for i, L in enumerate(([h(-1.6, 13.0, 2.6), h(-4.4, 12.4, 3.2), h(-6.6, 9.6, 2.6), h(-6.0, 6.6, 2.2)], [h(-1.2, 12.8, 2.8), h(-3.6, 10.8, 4.4), h(-4.8, 7.4, 4.6)])): corda(g, 'cu%d' % i, corba(L, pas=6), 0.48, '#dcc497')
-    canya(g, h, R, k, m, 4.9, anells=(3.2, 1.0)); dents(g, h, R, k, m, [(0.4, 0), (6.4, 0), (6.4, 2.0), (4.4, 2.0), (4.4, 4.0), (6.4, 4.0), (6.4, 6.0), (0.4, 6.0)])
-    return g
-
-def negra_():     # la de la gerra negra: la mateixa cara, amb les banyes i el foc a dins
-    g, T, R, h = taller(U=33); pe = lambda s: taques('#5c5a6c', '#1d1a26', 2.2, 0.3, s); m = lambda s: dict(brill=0.75, pell=pe(s)); k = '#4a4854'; Q = T @ rot(Z_, 24); o = h(0, 8.6, 0)
-    q = lambda x, y, z=0.0: o + Q @ A(x, y, z)
-    s = rugos(torn([(0, -5.4), (2.0, -5.2), (4.8, -2.2), (5.2, 0.8), (3.8, 3.8), (1.6, 5.2), (0, 5.4)], o, Q, r=0.2), 0.1, 1.8, 5)
-    ull = [placa([(-1.9 * d, 1.1), (0.5 * d, 0.2), (1.5 * d, -0.9), (0, -1.3), (-1.5 * d, -0.5)][::d], 1.8, q(-2.3 * d, 0.9, 4.6), Q @ rot(Y_, -20 * d), r=0.1) for d in (1, -1)]
-    bo = placa([(-3.3, 0.9), (-1.6, 0.2), (0, 0.5), (1.6, 0.2), (3.3, 0.9), (2.2, -1.2), (0, -1.9), (-2.2, -1.2)], 2.2, q(0, -2.3, 4.6), Q, r=0.1)
-    g.posa('ge', treu(s, *ull, bo, k=0.1), k, w=1.6, res=0.13, brill=0.75, pell=pe(4)); g.posa('in', torn([(0, -4.4), (1.6, -4.2), (4.0, -1.8), (4.3, 0.8), (3.0, 3.0), (0, 4.0)], o, Q), '#ff3a2a', w=0.4, emet=0.95, ombra=0, res=0.16, pell=taques('#ff7a3a', '#a01420', 1.6, 0.4, 3)); g.glow(q(0, -0.4, 7), 7, '#ff3a2a', 0.5)
-    for i, x in enumerate((-1.7, -0.55, 0.55, 1.7)): g.posa('de%d' % i, con(q(x, -1.5, 4.5 - 0.2 * x * x), q(x, -2.8, 4.6 - 0.2 * x * x), 0.5, 0.1), '#e6dabc', w=0.8, res=0.08)
-    for d in (1, -1):
-        P = [q(3.4 * d, 3.2, 0), q(6.2 * d, 4.2, 0.2), q(7.4 * d, 6.8, 0.2), q(6.6 * d, 9.6, 0.4)]
-        for i, (a, b, ra, rb) in enumerate(zip(P[:-1], P[1:], (1.35, 1.1, 0.8), (1.1, 0.8, 0.14))): g.posa('ba%d%d' % (d, i), con(a, b, ra, rb), '#d3c6a8', w=1.2, res=0.11, pell=taques('#dccfb0', '#7f6f54', 1.4, 0.3, 4 + i))
-    canya(g, h, R, k, m, 3.4, anells=(1.6, -0.6)); dents(g, h, R, k, m, [(0.4, 0), (7.0, -0.8), (5.0, 1.4), (7.0, 2.8), (4.8, 4.0), (6.4, 6.6), (0.4, 6.0)])
-    return g
-
-def reial_():     # la de la gerra reial: esmalt blau vorejat d'or, amb la gemma encesa
-    g, T, R, h = taller(U=32); G = lambda s: metall('#e6bb62', '#74502a', s); m = lambda s: dict(brill=0.75, pell=G(s)); BL = taques('#3a68c4', '#142a5c', 2.4, 0.34, 4)
-    F_ = lambda e: [(-(5.0 + e) , 2.6), (-(3.2 + e * 0.7), 5.4 + e * 0.6), (0, 6.6 + e), (3.2 + e * 0.7, 5.4 + e * 0.6), (5.0 + e, 2.6), (4.2 + e, -1.6 - e * 0.3), (0, -5.0 - e), (-(4.2 + e), -1.6 - e * 0.3)]
-    g.posa('or', placa(F_(1.0), 1.0, h(0, 8.6), R, r=0.2, bisell=0.2), OR_, w=1.55, res=0.13, brill=0.75, pell=G(3)); g.posa('es', placa(F_(0.0), 1.1, h(0, 8.6, 1.0), R, r=0.15, bisell=0.1), '#2f58aa', w=1.1, res=0.12, brill=0.95, pell=BL)
-    g.posa('vo', aro(h(0, 9.0, 2.3), 1.9, 2.6, 0.5, R @ rot(X_, 90)), OR_, w=1.0, res=0.1, brill=0.75, pell=G(4)); g.posa('gm', gemma(h(0, 9.0, 2.4), R @ A(0, 1, 0), 4.4, 1.6, 6, 4), FO[1], w=1.05, brill=1, emet=0.5, res=0.09); g.glow(h(0, 9, 5), 6, LL, 0.4)
-    for i, (x, y, a, l) in enumerate(((-4.2, 14.2, 24, 3.0), (0, 15.6, 0, 4.0), (4.2, 14.2, -24, 3.0))): g.posa('pu%d' % i, con(h(x, y), h(x, y) + R @ rot(Z_, a) @ A(0, l, 0), 1.15, 0.16), '#eec56c', w=1.1, res=0.1, brill=0.75, pell=G(5 + i)); g.posa('bo%d' % i, esfera(h(x, y) + R @ rot(Z_, a) @ A(0, l, 0), 0.7), FO[2], w=0.8, res=0.08, brill=1, emet=0.4)
-    canya(g, h, R, OR_, m, 3.2, anells=(1.8, -5.0)); g.posa('an', torn([(1.2, -2.6), (2.0, -2.4), (2.2, 0), (2.0, 2.4), (1.2, 2.6)], h(0, -1.6), R), '#2f58aa', w=1.0, res=0.1, brill=0.95, pell=BL)
-    dents(g, h, R, OR_, m, [(0.4, 0), (6.6, 0), (7.4, 1.6), (6.0, 2.0), (6.0, 3.0), (7.4, 3.4), (7.4, 4.6), (6.0, 5.0), (6.0, 6.4), (0.4, 6.4)]); g.posa('dg', gemma(h(3.2, -9.6, 1.1), R @ A(0, 1, 0), 2.6, 0.9, 6, 5), FO[1], w=0.8, brill=1, emet=0.4, res=0.08)
-    return g
-
-FES_ = {'fusta': fusta, 'ferro': ferro, 'or': rei_, 'ferrer': ferrer_, 'fang': fang_, 'negra': negra_, 'reial': reial_}
+FES_ = {'fusta': fusta, 'ferro': ferro, 'or': rei_, 'ferrer': ferrer_}
 def fes(v): return FES_[v]()
-NOMS = {'ic_clau_fusta': 'fusta', 'ic_clau_ferro': 'ferro', 'ic_clau_or': 'or', 'ic_clau_ferrer': 'ferrer', 'ic_clau_fang': 'fang', 'ic_clau_negra': 'negra', 'ic_clau_reial': 'reial'}
+NOMS = {'ic_clau_fusta': 'fusta', 'ic_clau_ferro': 'ferro', 'ic_clau_or': 'or', 'ic_clau_ferrer': 'ferrer'}
 if __name__ == '__main__':
     for n in sys.argv[1:]: fes(NOMS[n]).fes(n)

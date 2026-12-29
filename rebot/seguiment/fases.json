@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.096",
- "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
+ "versio": "0.097",
+ "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats. Totes les fases estan fetes. Queda l’última, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -4779,21 +4779,35 @@
   {
    "nom": "Preparar la publicació",
    "versio": "0.097",
-   "estat": "en_curs",
-   "resum": "Tot el que demana Google Play per posar-hi el joc.",
+   "estat": "fet",
+   "resum": "Tot el que demana Google Play per posar-hi el joc, a punt.",
    "fet": [
+    "Fitxa de la botiga en català, castellà i anglès: textos, vuit captures, portada i un vídeo de mig minut. Tot surt del joc de debò i es pot tornar a fer amb una ordre.",
+    "Política de privacitat en tres idiomes. Només falta posar-hi el teu nom legal i un correu.",
+    "Una guia per publicar, pas a pas, amb les respostes que toquen a cada pregunta de Google. Per edats, sortirà PEGI 16, perquè els cofres i les gerres es poden pagar.",
+    "Com fer la prova tancada: a qui, amb quins mòbils, la invitació escrita i què mirar.",
+    "Al joc: Ajustos › Privacitat, amb què es desa i un botó per esborrar el que hi ha a Internet.",
     "Les gerres es paguen només amb safirs, com al joc d’exemple. Els cofres són els únics que tenen clau.",
-    "Ajustos › Privacitat: què es guarda, i esborrar les dades dels amics amb un botó.",
-    "El títol, dibuixat també amb un altre nom possible, per poder comparar."
+    "El títol, dibuixat també amb «Fosca», el nom que et proposo."
    ],
-   "falta": [
-    "Captures, portada, vídeo i textos de la botiga, en tres idiomes.",
-    "Política de privacitat, classificació per edats i guia per publicar, pas a pas.",
-    "La proposta de nom definitiu.",
-    "Com fer la prova tancada amb gent de debò.",
-    "Proves completes i lliurament."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/638-portada.jpg",
+     "peu": "La portada de la botiga."
+    },
+    {
+     "fitxer": "shots/639-fitxa.jpg",
+     "peu": "Quatre de les vuit captures."
+    },
+    {
+     "fitxer": "shots/640-noms.jpg",
+     "peu": "La mateixa portada amb els dos noms."
+    },
+    {
+     "fitxer": "shots/641-gerres.jpg",
+     "peu": "Les gerres, amb safirs i prou."
+    }
+   ]
   }
  ],
  "idees": {
@@ -5578,30 +5592,17 @@
  "plegades": 70,
  "decisions": [
   {
-   "nom": "El viatge amb portals",
-   "text": "Ara passes de mapa en mapa fins al far. Si es juga mapa a mapa, proposo deixar el viatge com una targeta a part, al final de la tria: tres mapes seguits i el cap final."
+   "nom": "El nom definitiu",
+   "text": "«Rebot» ve del mode que ara és el secundari, i a la botiga queda enterrat entre jocs de robots. Et proposo «Fosca»: curt, igual en tots tres idiomes, i a Google Play no n’he trobat cap d’igual. El títol i la portada ja hi són. S’ha de decidir abans de crear l’aplicació a Google."
   },
   {
-   "nom": "Quins herois es queden",
-   "text": "Es queden els cinc que t’agraden: el Comte Arnau, el Carter, l’Escuder, el Cremallot i l’Abellaire. Proposo tornar a crear-ne dotze que encaixen amb la fantasia fosca i canviar-ne tretze per personatges nous (fases 78 a 81). Falta que diguis quins vols de sèrie. Si no em dius res, seran el Fanaler, l’Arlequí i el Roc."
+   "nom": "Claus als lots i als amics",
+   "text": "Vas dir que les claus només surtin dels mapes, les missions i els passis. Al joc d’exemple també en donen els lots del follet i convidar amics. Si les hi vols, les hi poso."
   },
   {
-   "nom": "Cofres i gerres de pagament",
-   "text": "Si es poden comprar objectes a l’atzar amb diners, a Europa el joc es classifica per a 16 anys o més. Com que va dirigit a gent de 20 o 30 anys, proposo acceptar-ho.",
-   "fonts": [
-    [
-     "Què diu PEGI",
-     "https://askaboutgames.com/news/loot-boxes-and-paid-random-items"
-    ],
-    [
-     "Resum legal",
-     "https://www.reedsmith.com/articles/pegi-launches-interactive-risk-categories-overhauls-age-ratings-for-loot-boxes-in-game-spending-and-communication-features/"
-    ]
-   ]
-  },
-  {
-   "nom": "Una frase que va quedar tallada",
-   "text": "Al primer missatge deies «si t’hi fixes també, quan apretes la shop no entres a…», i s’acaba aquí. Com continuava?"
+   "nom": "El compte de Google Play",
+   "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ]
+ ],
+ "pausa": "En pausa: la versió 0.097 està lliurada i el joc, a punt per publicar"
 }

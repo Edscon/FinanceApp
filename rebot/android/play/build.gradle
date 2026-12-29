@@ -44,6 +44,7 @@ android {
         buildConfigField 'String', 'ANUNCI', text(id('anuncis.premi'))
         buildConfigField 'String', 'JOCS', text(id('jocs.app'))
         buildConfigField 'String', 'MARCADORS', text('{' + marcadors + '}')
+        buildConfigField 'String', 'PRIVADESA', text(id('privadesa'))
         buildConfigField 'String', 'AMICS_PROJECTE', text(id('amics.projecte'))
         buildConfigField 'String', 'AMICS_CLAU', text(id('amics.clau'))
     }

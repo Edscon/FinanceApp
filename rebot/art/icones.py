@@ -40,7 +40,7 @@ tr_doblefons tr_dalla tr_bocilluna
 portal mp_cementiri mp_panta mp_farga mp_vila mp_geoda mp_far
 ofrena crida idol esclat temps furia
 ulti u_mitjanit u_correfoc u_gelada u_estels u_corbs u_esbarzer u_arrel u_mans u_passes
-gra2 clau_fusta clau_ferro clau_or clau_ferrer clau_fang clau_negra clau_reial'''.split()
+gra2 clau_fusta clau_ferro clau_or clau_ferrer'''.split()
 RESTA = [n for n in RESTA if n not in INICI]
 # Les que només surten als apartats de la pantalla d'inici (les millores i la botiga): a la partida no es demanen
 CASA = '''m_mal m_cors m_rapid m_recarrega m_saber m_crit m_critmal m_cura

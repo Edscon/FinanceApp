@@ -1,6 +1,6 @@
 // monedes.js — les quatre monedes: per a què és cada una, i les torxes que es refan soles. El que se'n ven, a botiga.js. Només dades i regles (sense DOM).
 //   granats  per millorar: són per terra, i en deixen els enemics forts i els caps finals. N'hi ha pocs
-//   safirs   la moneda cara: només en donen els cofres dels mapes i algunes missions
+//   safirs   la moneda cara, la de les gerres: només en donen els cofres dels mapes, l'Abisme, algunes missions i els passis
 //   torxes   per entrar als mapes: set com a molt, i es van refent soles
 //   espelmes per entrar a la masmorra dels safirs, i costen d'aconseguir
 // Les claus són a part: cada cofre té la seva (vegeu cofres.js).
@@ -90,7 +90,7 @@ export const tornaMillores = (up, num) => (up && typeof up === 'object' ? Object
 // Repara la part del desat que és d'aquest fitxer
 export function normalitza(s, raw, num) {
   if (!(raw.v >= 3)) s.granats *= CINC;
-  s.safirs = num(raw.safirs);
+  s.safirs += num(raw.safirs); // sumats als de les claus de gerra que hi hagués (vegeu cofres.js)
   if (raw.espelmes !== undefined) s.espelmes = num(raw.espelmes);
   const q = raw.torxes;
   if (q && typeof q === 'object') s.torxes = { n: Math.min(999, num(q.n)), t: num(q.t) };

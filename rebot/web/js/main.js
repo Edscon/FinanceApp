@@ -245,7 +245,7 @@ function openSettings() {
   UI.settings({
     opts: save.opts,
     onOpts: setOpt,
-    mes: SERVEIS.ajustos(),
+    mes: SERVEIS.ajustos(openSettings),
     onTutor: () => {
       ses.tutor = true;
       META.setMode(save, false); // el tutorial és del mode de rebots

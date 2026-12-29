@@ -15,7 +15,7 @@ function demana(que, amb = {}) {
 }
 function deMostra(que, amb) {
   if (que === 'entra') return { nom: prova.nom || 'Foguera' };
-  if (que === 'codi') return { be: true };
+  if (que === 'codi' || que === 'oblida') return { be: true };
   if (que === 'amics') return { n: +prova.amics || 0 };
   return que === 'llista' ? { L: amb.mostra } : {};
 }
@@ -30,6 +30,11 @@ export const puntua = (id, v, h) => (hiEs() ? demana('puntua', { id, v, h }) : P
 export const codi = (c) => demana('codi', { c });
 // Quants amics han fet servir el codi propi: { n }
 export const amics = (c) => demana('amics', { c });
+// Esborra tot el que hi ha dels codis d'amic a Internet: el propi, el que s'ha fet servir i l'usuari sense nom. { be }, o null si no s'ha pogut
+export const oblida = (c) => demana('oblida', { c });
+// Obre la política de privacitat al navegador del mòbil. Només hi és si l'aplicació en porta l'adreça
+export const teFull = () => pot('privadesa');
+export const obreFull = () => aLAplicacio('privadesa');
 // El codi de l'enllaç amb què s'ha instal·lat el joc, si venia d'un amic. '' si no en venia, i null si no s'ha pogut saber
 export const deLEnllac = async () => {
   const r = pot('amics') ? await demana('enllac') : null;

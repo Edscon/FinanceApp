@@ -2,7 +2,7 @@
 // s'instal·la a mà, no hi ha cap servei de Google: `pot` és fals per a tot, i cada part del joc que en demana un funciona sense.
 export const app = () => (typeof window === 'undefined' ? null : window.RebotApp) || null;
 
-// Quins serveis hi ha en aquesta versió: 'compres', 'anuncis', 'jocs' (el rànquing) i 'amics'. No canvien mentre el joc és obert
+// Quins serveis hi ha en aquesta versió: 'compres', 'anuncis', 'jocs' (el rànquing), 'amics' i 'privadesa' (el text sencer). No canvien mentre el joc és obert
 let sap = null;
 export const oblida = () => (sap = null); // per a les proves
 export function pot(que) {

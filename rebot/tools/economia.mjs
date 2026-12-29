@@ -66,6 +66,7 @@ function jugador(quin, llavor) {
   };
   let euros = 0;
   let jugades = 0;
+  const safirsA = { herois: 0, equip: 0 }; // els que se n'han gastat en cada cosa
   const estats = {};
   const paga = (id) => (euros += PRODUCTES[id].eur);
   const surt = (x) => x || {};
@@ -107,11 +108,12 @@ function jugador(quin, llavor) {
     for (const id of BONES) while (save.cofres[id]) compta('cofres amb clau', () => obreUn(id, null));
     // Els safirs van a parts iguals a herois i a equip, i sempre de la manera que surt més a compte
     for (let k = 0; k < 400; k++) {
-      const herois = save.vol !== 'equip' && FRAG.falten(save, save.hero) > 0;
-      if (save.safirs >= 2700 && !herois) compta('cofres amb safirs', () => obreUn('or', null, 10));
-      else if (save.safirs >= 750 && herois) compta('gerres amb safirs', () => obreUn('negra', null));
-      else break;
-      save.vol = herois ? 'equip' : 'herois';
+      const herois = safirsA.herois <= safirsA.equip && FRAG.falten(save, save.hero) > 0;
+      const [id, n] = herois ? ['negra', 1] : ['or', COFRES.DEU];
+      const { val, pot } = COFRES.preu(save, id, n);
+      if (!pot) break;
+      compta(herois ? 'gerres amb safirs' : 'cofres amb safirs', () => obreUn(id, null, n));
+      safirsA[herois ? 'herois' : 'equip'] += val;
     }
     for (const id of save.heroes) while (canLevel(save, id)) levelUp(save, id);
     // Si un altre heroi que ja es té va prou per sobre, hi canvia

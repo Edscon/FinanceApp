@@ -49,13 +49,27 @@ def lletra(g, nom, ch, x, y, gir, k, s, osques=(), gruix=3.0):
     g.posa(nom, m, '#cfc6bd', w=2.1, res=0.19, rev='#1a1218', pell=pell_lletra(s, y, y + 20)); return m
 
 def titol():
-    g = cosa(96, 30, gir=-9, cap=-9, alt=42, px=20); k = 20.5 / 660.0   # px: punts per unitat
     X = dict(R=(-41.5, 0.0, 3.0), E=(-24.8, -0.9, -2.2), B=(-9.6, 0.5, 1.6), T=(25.8, 0.2, -3.0))
     OSQ = dict(R=((-41.6, 20.6, 1.9), (-31.0, 0.6, 1.5)), E=((-12.4, 18.2, 1.5), (-24.0, -0.4, 1.3)), B=((4.0, 0.4, 1.4),), T=((38.8, 18.6, 1.7), (28.6, 0.6, 1.2)))
+    ESQ = (('R', ((-38.4, 20.0), (-37.0, 17.0), (-38.4, 14.6), (-37.2, 12.0), (-38.2, 10.0)), 0.8), ('B', ((4.6, 5.6), (2.8, 6.4), (2.2, 8.2), (0.8, 9.0)), 0.7),
+           ('T', ((30.8, 11.0), (29.2, 8.6), (30.4, 6.4), (29.4, 4.4)), 0.7), ('E', ((-22.6, 2.6), (-20.2, 4.4), (-19.4, 7.4)), 0.7))
+    return pedra(X, OSQ, ESQ, 15.2)
+
+def titol_fosca():
+    """El nom que es proposa per publicar-lo (vegeu botiga/NOM.md): el mateix rètol, amb el fanal al seu lloc."""
+    X = dict(F=(-38.4, 0.2, 3.0), S=(-4.6, 0.3, -1.8), C=(10.4, -0.6, 2.2), A=(24.6, 0.3, -2.6))
+    OSQ = dict(F=((-38.6, 20.4, 1.9), (-26.2, 17.6, 1.4)), S=((8.8, 17.4, 1.4), (-4.2, 1.0, 1.3)), C=((23.0, 2.4, 1.5),), A=((25.2, 0.2, 1.5), (40.0, 0.4, 1.6)))
+    ESQ = (('F', ((-35.6, 18.6), (-34.2, 15.8), (-35.6, 13.2), (-34.4, 10.6), (-35.2, 8.4)), 0.8), ('S', ((-1.0, 16.4), (0.6, 14.4), (0.0, 12.4)), 0.7),
+           ('C', ((12.6, 7.6), (14.4, 9.0), (13.6, 11.2), (14.8, 13.0)), 0.7), ('A', ((37.0, 4.0), (35.4, 6.2), (36.0, 8.6), (34.4, 10.6)), 0.7))
+    return pedra(X, OSQ, ESQ, -16.0)
+
+def pedra(X, OSQ, ESQ, xo):
+    """X: on va cada lletra i com està girada; OSQ: els trossos que n'han saltat; ESQ: les esquerdes; xo: on penja el fanal, que fa d'O."""
+    g = cosa(96, 30, gir=-9, cap=-9, alt=42, px=20); k = 20.5 / 660.0   # px: punts per unitat
     m = {}
     for i, (ch, (x, y, a)) in enumerate(X.items()): m[ch] = lletra(g, 'l' + ch, ch, x, y, a, k, 11 + i, OSQ[ch])
     # la O: un cèrcol de ferro reblat, amb la flama a dins i la cadena de què penja
-    o = A(15.2, 10.4, 0.4); F = taques('#5c6070', '#7d4f3a', 1.8, 0.26, 4, 0.14)
+    o = A(xo, 10.4, 0.4); F = taques('#5c6070', '#7d4f3a', 1.8, 0.26, 4, 0.14)
     g.posa('of', ovoide(o + A(0, 0, -2.2), (7.2, 8.8, 0.8)), '#10222e', w=0, pla=1, res=0.2, ombra=0, emet=1, pell=lambda V, N: hexa('#46b4e6') + (hexa('#0b1622') - hexa('#46b4e6')) * st(1.0, 8.2, np.hypot(V[:, 0] - o[0], (V[:, 1] - o[1] + 1.2) * 0.85))[:, None])
     an = treu(ovoide(o, (9.6, 11.6, 9.0)), ovoide(o, (6.0, 7.8, 30.0)), k=0.5); an = comu(an, caixa(o, (20, 20, 3.0), 0.4), 0.5)
     g.posa('oa', cares(rugos(an, 0.09, 1.5, 7), 1.7, 0.08, 7), '#5c6070', w=2.1, res=0.17, brill=0.5, rev='#120f16', pell=F)
@@ -67,9 +81,9 @@ def titol():
     g.posa('oh', aro(o + A(0, 13.0, 0), 1.0, 2.3, 0.7, base((0, 0, 1), (0, 1, 0))), '#6b6f7e', w=1.3, res=0.12, brill=0.5)
     cadena(g, 'oc', corba([o + A(0, 14.4, 0), o + A(0.2, 18.2, 0), o + A(-0.1, 24.0, 0)], pas=8), '#8a8f9c', 2.5, w=1.0, gruix=0.24)
     # esquerdes i els anys que té
-    clivella(g, m['R'], [(-38.4, 20.0), (-37.0, 17.0), (-38.4, 14.6), (-37.2, 12.0), (-38.2, 10.0)], 0.8); clivella(g, m['B'], [(4.6, 5.6), (2.8, 6.4), (2.2, 8.2), (0.8, 9.0)], 0.7); clivella(g, m['T'], [(30.8, 11.0), (29.2, 8.6), (30.4, 6.4), (29.4, 4.4)], 0.7); clivella(g, m['E'], [(-22.6, 2.6), (-20.2, 4.4), (-19.4, 7.4)], 0.7)
+    for ch, q, w in ESQ: clivella(g, m[ch], list(q), w)
     return g
 
-FA = dict(titol=titol)
+FA = dict(titol=titol, titol_fosca=titol_fosca)
 def fes(v): return FA[v]()
-NOMS = {'titol': 'titol'}
+NOMS = {'titol': 'titol', 'titol_fosca': 'titol_fosca'}

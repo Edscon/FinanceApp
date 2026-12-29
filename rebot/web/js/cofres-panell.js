@@ -404,7 +404,7 @@ function triaLloc(c) {
 function explica(gerres) {
   const { body, list } = finestraDe(gerres ? 'fang' : 'or', gerres ? 'Com van les gerres' : 'Com van els cofres', null, 'de-ajuda');
   const L = gerres
-    ? ['Les gerres només porten fragments d’heroi. Amb prou fragments, un heroi s’obre o puja de nivell.', 'Sempre n’hi ha de l’heroi que portes.', 'Cada gerra té la seva clau, que surt dels mapes, les missions i els passis. Sense clau, es paga amb safirs.', 'Toca una gerra per veure tots els herois que en poden sortir.']
+    ? ['Les gerres només porten fragments d’heroi. Amb prou fragments, un heroi s’obre o puja de nivell.', 'Sempre n’hi ha de l’heroi que portes.', 'Es paguen amb safirs. En donen els mapes, les missions i els passis.', 'Toca una gerra per veure tots els herois que en poden sortir.']
     : ['Els dos de dalt pugen de nivell a còpia d’obrir-ne, i cada nivell dona peces més rares.', 'El comptador diu, com a molt, quantes obertures falten per a una peça bona segura.', 'Cada cofre té la seva clau. Surten dels mapes, les missions i els passis.', 'Sense clau, els dos de dalt es paguen amb safirs. Els dos de baix, només amb la seva clau o, un cop al dia, de franc.', 'Toca un cofre per veure tot el que en pot sortir.'];
   const u = el('ul', 'punts-ajuda');
   for (const t of L) u.append(el('li', null, t));

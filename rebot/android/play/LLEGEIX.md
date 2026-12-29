@@ -15,6 +15,9 @@ Cada servei s'engega tot sol quan té el seu identificador a `play.properties`. 
 2. **Compte de pagaments** (el demana la mateixa consola), per cobrar.
 3. Crear-hi l'aplicació amb l'identificador `app.rebot.joc`. **No es pot canviar mai més**: si el joc s'ha de dir d'una altra manera, s'ha de decidir abans (és a `play/build.gradle`, a `../AndroidManifest.xml` i a les carpetes de `src/`).
 4. `cp play.exemple.properties play.properties`. Aquest fitxer no va al repositori, i `signatura.properties` tampoc.
+5. **La política de privacitat**: omplir i penjar les pàgines de `../../botiga/privadesa/`, i posar-ne l'adreça a `privadesa=`. S'obre des d'*Ajustos › Privacitat*. Sense, Google no deixa publicar.
+
+La fitxa, les preguntes de la consola i la prova tancada són a [botiga/PUBLICAR.md](../../botiga/PUBLICAR.md).
 
 ## Signar
 
@@ -75,6 +78,8 @@ Mentre es prova, feu servir els de mostra que ja hi ha a l'exemple. Tocar els an
 2. *Authentication*: activar l'entrada **anònima**. El joc no demana ni correu ni nom.
 3. *Firestore*: crear la base de dades en mode de producció i enganxar-hi les regles de `../servidor/firestore.rules`.
 
+Cadascú pot esborrar el que hi té des d'*Ajustos › Privacitat*: el codi, qui l'ha fet servir i l'usuari anònim. És el que demana Google a qualsevol joc que desi dades de la gent.
+
 Es pot provar tot sense compte amb `tools/convits/prova.sh`, que engega un simulador de Firebase i en comprova les regles.
 
 ## Què està provat i què no
@@ -90,3 +95,4 @@ Provat: que es construeix, que passa la revisió de codi d'Android i la de `bund
 - [ ] Entrar amb el compte, fer una marca i veure-la al rànquing.
 - [ ] Instal·lar el joc en un altre mòbil amb el mateix compte i recuperar-hi la partida i el passi.
 - [ ] Obrir l'enllaç d'un amic i instal·lar el joc des d'allà.
+- [ ] Esborrar els codis des d'*Ajustos › Privacitat* i veure que a Firebase no hi queda res.

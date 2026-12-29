@@ -106,7 +106,7 @@ export function normalize(raw) {
   BOTIGA.normalitza(s, raw, num);
   CORB.normalitza(s, raw, num);
   PRODUCTES.normalitza(s, raw);
-  // Qui ja jugava quan els herois pujaven amb granats (fins a la 0.067) els conserva, i troba quatre gerres per començar a trobar fragments
+  // Qui ja jugava quan els herois pujaven amb granats (fins a la 0.067) els conserva, i troba els safirs de quatre gerres per començar a trobar fragments
   if (!raw.frag && (num(raw.stats && raw.stats.runs) > 0 || num(raw.stats && raw.stats.nits) > 0)) COFRES.donaClau(s, 'fang', 4);
   // Qui ja ha jugat alguna partida no torna a passar pel tutorial
   s.tutor = raw.tutor === true || num(raw.stats && raw.stats.runs) > 0;
@@ -353,8 +353,8 @@ export function settleFeats(save) {
 
 // Tanca un viatge de l'Eixam. n: { grau, won, vencuts: els mapes on n'ha caigut el cap, passats: els portals travessats, t, punts, lit, kills,
 // elits, granats: els que s'han recollit (vegeu eixam-granats.js)… }. Retorna { granats, claus, record, puja, proeses, rang }. claus: de quins cofres són
-// La d'un cofre vell per cada quatre fanals; per cada cap final, el primer cop que cau en cada grau, la d'una calaixera; i, si s'acaba el viatge, la d'una
-// gerra de fang i la d'una calaixera més (la del cofre reial, el primer cop en cada grau).
+// La d'un cofre vell per cada quatre fanals; per cada cap final, el primer cop que cau en cada grau, la d'una calaixera; i, si s'acaba el viatge, dues
+// calaixeres més (una i la del cofre reial, el primer cop en cada grau).
 // record: si els punts són els millors que s'han fet mai. puja: el grau que s'acaba d'obrir (0 si cap). rang: en quin lloc del rànquing queda.
 // un: era un mapa sol (nit, quin). No puntua al rànquing: se'n guarda la millor marca. obreFar: si s'acaba d'obrir el camí del far
 // fons: el nivell de l'Abisme que s'ha jugat; vida: la part que en quedava en acabar, i set: la setmana en què es juga. Es retorna el que s'ha baixat (vegeu `baixa`, a mapes.js), i obreFons, si s'acaba d'obrir
@@ -374,7 +374,7 @@ export function bankSwarm(save, n) {
     claus.push('ferro');
     (save.rec.caps = save.rec.caps || {})[id] = grau + 1;
   }
-  if (n.won && !n.un) claus.push('fang', abans.t ? 'ferro' : 'or');
+  if (n.won && !n.un) claus.push('ferro', abans.t ? 'ferro' : 'or');
   MONEDA.dona(save, { granats, cofres: claus });
   CORB.engreixa(save, { kills: n.kills, elits: n.elits, caps: n.vencuts.length });
   MISSIONS.progress(save, { partida: 1, sales: n.lit, enemics: n.kills, elits: n.elits, tranquils: n.tranquils, caps: n.vencuts.length, fusions: n.foses, reaccions: n.reaccions, compres: n.compres, nivell: n.level, camp: n.cofres, altars: n.altars, portals: n.passats });
@@ -417,7 +417,7 @@ export function bankRun(save, run) {
   const prize = mine && run.won && !COFRES.mineDone(save, run.day) ? COFRES.veta(save).prize : {};
   const granats = COFRES.granatsOf(run) + (prize.granats || 0);
   const claus = COFRES.clausOf(run, first, save.rec.pou || 0);
-  if (prize.cofre) claus.push(prize.cofre);
+  claus.push(...MONEDA.clausDe(prize));
   MONEDA.dona(save, { granats, cofres: claus });
   const fet = COFRES.progressOf(run);
   CORB.engreixa(save, { kills: fet.enemics, elits: fet.elits, caps: fet.caps });

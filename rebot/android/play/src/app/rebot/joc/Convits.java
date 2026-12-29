@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
  * codis/{codi}: { amo }           el codi d'algú
  * codis/{codi}/qui/{usuari}       un joc que ha entrat amb aquest codi
  * fets/{usuari}: { de }           el codi que ha fet servir cada joc: un i prou
+ * Tot el que és d'un joc es pot esborrar des d'Ajustos › Privacitat (vegeu `oblida`).
  *
  * No depèn d'Android: tools/convits prova aquest mateix fitxer contra el simulador de Firebase.
  */
@@ -80,6 +81,40 @@ final class Convits {
         return new JSONArray(r.text).getJSONObject(0).getJSONObject("result").getJSONObject("aggregateFields").getJSONObject("n").getInt("integerValue");
     }
 
+    /**
+     * Esborra tot el que hi ha d'aquest joc: el seu codi, amb quin va entrar i l'usuari anònim. Si no hi ha res, ja està fet. No es crea cap usuari
+     * nou per esborrar-lo.
+     */
+    void oblida(String codi) throws IOException, JSONException {
+        if (memoria.llegeix("usuari") == null) return;
+        entra();
+        JSONArray w = new JSONArray();
+        JSONObject fet = llegeix("fets/" + usuari);
+        if (fet != null) {
+            w.put(new JSONObject().put("delete", arrel + "/codis/" + fet.getJSONObject("de").getString("stringValue") + "/qui/" + usuari));
+            w.put(new JSONObject().put("delete", arrel + "/fets/" + usuari));
+        }
+        JSONObject propi = codi.matches(SIGNES) ? llegeix("codis/" + codi) : null;
+        if (propi != null && usuari.equals(propi.getJSONObject("amo").getString("stringValue"))) w.put(new JSONObject().put("delete", arrel + "/codis/" + codi));
+        if (w.length() > 0) {
+            int estat = demana(documents + ":commit", new JSONObject().put("writes", w).toString(), "application/json", testimoni).estat;
+            if (estat != 200) throw new IOException("Firestore: " + estat);
+        }
+        int estat = demana(entrades + "/v1/accounts:delete?key=" + clau, new JSONObject().put("idToken", testimoni).toString(), "application/json", null).estat;
+        if (estat != 200) throw new IOException("Firebase: " + estat);
+        testimoni = null;
+        usuari = null;
+        memoria.escriu("usuari", null);
+    }
+
+    /** Els camps d'un document, o null si no hi és. */
+    private JSONObject llegeix(String on) throws IOException, JSONException {
+        Resposta r = demana(documents + "/" + on, null, null, testimoni);
+        if (r.estat == 404) return null;
+        if (r.estat != 200) throw new IOException("Firestore: " + r.estat);
+        return new JSONObject(r.text).getJSONObject("fields");
+    }
+
     // ---------- L'usuari anònim ----------
 
     private void entra() throws IOException, JSONException {
@@ -122,16 +157,19 @@ final class Convits {
         String text = "";
     }
 
+    /** cos: el que s'hi envia, o null si només es llegeix. */
     private static Resposta demana(String on, String cos, String tipus, String testimoni) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(on).openConnection();
         try {
             c.setConnectTimeout(8000);
             c.setReadTimeout(8000);
-            c.setRequestMethod("POST");
-            c.setDoOutput(true);
-            c.setRequestProperty("Content-Type", tipus);
             if (testimoni != null) c.setRequestProperty("Authorization", "Bearer " + testimoni);
-            c.getOutputStream().write(cos.getBytes(StandardCharsets.UTF_8));
+            if (cos != null) {
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", tipus);
+                c.getOutputStream().write(cos.getBytes(StandardCharsets.UTF_8));
+            }
             Resposta r = new Resposta();
             r.estat = c.getResponseCode();
             InputStream in = r.estat < 400 ? c.getInputStream() : c.getErrorStream();

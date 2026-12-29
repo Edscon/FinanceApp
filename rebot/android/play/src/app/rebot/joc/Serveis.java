@@ -1,6 +1,9 @@
 package app.rebot.joc;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 
 import org.json.JSONObject;
 
@@ -14,6 +17,7 @@ final class Serveis {
         void diu(JSONObject que);
     }
 
+    private final Activity app;
     private final Botiga botiga;
     private final Anuncis anuncis;
     private final Jocs jocs;
@@ -21,6 +25,7 @@ final class Serveis {
 
     /** avis: es crida quan arriba una compra que el joc no esperava (per exemple, una que s'ha pagat després en una botiga). */
     Serveis(Activity app, Runnable avis) {
+        this.app = app;
         botiga = BuildConfig.COMPRES ? new Botiga(app, BuildConfig.CLAU_PLAY, avis) : null;
         anuncis = BuildConfig.ANUNCI.isEmpty() ? null : new Anuncis(app, BuildConfig.ANUNCI);
         jocs = BuildConfig.JOCS.isEmpty() ? null : new Jocs(app);
@@ -34,6 +39,7 @@ final class Serveis {
         if (anuncis != null) s.append("anuncis,");
         if (jocs != null) s.append("jocs,");
         if (amics != null) s.append("amics,");
+        if (!BuildConfig.PRIVADESA.isEmpty()) s.append("privadesa,");
         return s.toString();
     }
 
@@ -51,12 +57,25 @@ final class Serveis {
                 if (jocs != null) jocs.demana(que, amb, r);
                 else r.diu(null);
                 return;
-            case "codi": case "amics": case "enllac":
+            case "codi": case "amics": case "enllac": case "oblida":
                 if (amics != null) amics.demana(que, amb, r);
                 else r.diu(null);
                 return;
+            case "privadesa":
+                r.diu(Botiga.fes("be", obre(BuildConfig.PRIVADESA)));
+                return;
             default:
                 r.diu(null);
+        }
+    }
+
+    /** Obre una pàgina al navegador del mòbil. Només les que ja porta l'aplicació: el joc no en pot demanar cap altra. */
+    private boolean obre(String pagina) {
+        try {
+            app.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(pagina)));
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
         }
     }
 

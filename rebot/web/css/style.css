@@ -2033,7 +2033,7 @@ button.quadret:active { transform: scale(0.93); }
 .gerres { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 7); }
 .carta.bagul.gerra { padding: calc(var(--u) * 12) calc(var(--u) * 9) calc(var(--u) * 12); }
 .gerra .nom { font-size: calc(var(--u) * 16.5); }
-.gerra .desc { font-size: calc(var(--u) * 12 * var(--t, 1)); }
+.gerra .desc { flex: 1; font-size: calc(var(--u) * 12 * var(--t, 1)); }
 .gerra .figura { margin-bottom: calc(var(--u) * 4); }
 .gerra .obre { width: 100%; margin-top: calc(var(--u) * 9); padding: calc(var(--u) * 9) calc(var(--u) * 4) calc(var(--u) * 11); }
 .gerra .val { font-size: calc(var(--u) * 15.5); }
@@ -2701,6 +2701,12 @@ button.tasca-temp { cursor: pointer; }
 }
 
 /* ---------- Dues partides: la del compte i la d'aquest mòbil ---------- */
+.privadesa { gap: calc(var(--u) * 10); }
+.privadesa .resum { gap: calc(var(--u) * 9); padding: calc(var(--u) * 14) calc(var(--u) * 18); }
+.privadesa .part b { display: block; font-size: calc(var(--u) * 14 * var(--t, 1)); }
+.privadesa .part p { margin: calc(var(--u) * 1) 0 0; font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.32; color: #b9b2a6; }
+.privadesa .esborra { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 6); }
+.privadesa .esborra .sub { margin: 0; }
 .de-nuvol { gap: calc(var(--u) * 10); }
 .de-nuvol h3 { margin: calc(var(--u) * 6) 0 0; text-align: center; }
 .de-nuvol .resum { gap: 0; padding: calc(var(--u) * 8) calc(var(--u) * 18); }

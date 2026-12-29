@@ -1,0 +1,27 @@
+La nit s’ha omplert de rates, calaveres enceses i coses pitjors. Tu portes l’únic llum.
+
+Rebot és un roguelike d’acció de fantasia fosca, amb tot l’art fet a tinta. Es juga amb un sol dit: mou-te i el teu heroi ataca sol. La gràcia és què en fas, dels poders que trobes pel camí.
+
+FUSIONA PODERS
+A cada nivell tries un artefacte nou o en fas créixer un. Ajunta’n dos i en neix un de diferent: hi ha gairebé 500 combinacions. El foc, el gel i el llamp també reaccionen entre ells.
+
+VENÇ CAPS FINALS
+Cada mapa acaba amb un cap final amb espai propi, atacs que es veuen venir i cap pietat. Aprèn-te’ls, perquè al mapa següent no t’esperaran.
+
+30 HEROIS
+Una segadora, un comte condemnat, un rei d’ossos, un ratolí amb una torre per armadura. Cada un té el seu atac i puja de nivell amb els seus fragments.
+
+SIS MAPES I UN ABISME
+Cada mapa té quatre dificultats. L’última és l’Abisme, que un cop vençut continua baixant fins al nivell 440.
+
+I A MÉS
+• Equipament per trobar, millorar i combinar.
+• Fites, missions de cada dia i dos passis amb premis de franc.
+• L’Arena: tria entre tres herois i aguanta tant com puguis.
+• Un segon mode, el dels rebots, on llances l’heroi i el fas rebotar sala a sala.
+• Rànquing setmanal i amics.
+• En català, castellà i anglès, amb lletra gran i moviment reduït per a qui ho necessiti.
+
+Es pot jugar sense connexió. El rànquing, els anuncis i les compres en necessiten.
+
+El joc és gratuït, amb compres opcionals. Alguns cofres i gerres donen premis a l’atzar, i les probabilitats de cada un es veuen al joc. Els anuncis només surten quan tu tries veure’n un a canvi d’un premi.
