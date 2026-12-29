@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.092",
+ "versio": "0.093",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4654,22 +4654,29 @@
   {
    "nom": "Passi de temporada",
    "versio": "0.093",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Una temporada amb tema propi i premis a cada nivell.",
    "fet": [
     "La primera temporada: la gran nevada. Vint-i-quatre nivells.",
     "Tres columnes: una de franc i dues de pagament.",
     "Missions de la temporada, noves cada setmana. Totes es poden fer fins que s’acaba.",
-    "Aspectes nous per a herois, com el Fanaler de la nevada, dibuixats a posta.",
-    "De moment, les dues parts de pagament no es poden comprar."
-   ],
-   "falta": [
-    "Proves completes i lliurament."
+    "Aspectes nous per a herois, com el Fanaler de la nevada, dibuixats a posta. Es posen i es treuen a la fitxa de l’heroi.",
+    "De franc, al llarg de la temporada: 60 safirs, 670 granats, 15 torxes, 6 claus i 2 espelmes.",
+    "De moment, les dues parts de pagament no es poden comprar.",
+    "488 proves de regles i 106 recorreguts automàtics de les pantalles que han canviat, tots bé."
    ],
    "captures": [
     {
+     "fitxer": "shots/626-temporada-inici.jpg",
+     "peu": "La temporada, a la pàgina principal."
+    },
+    {
      "fitxer": "shots/624-temporada.jpg",
-     "peu": "Els premis de la temporada."
+     "peu": "Els premis de cada nivell."
+    },
+    {
+     "fitxer": "shots/627-temporada-missions.jpg",
+     "peu": "Les missions de la temporada."
     },
     {
      "fitxer": "shots/625-aspecte.jpg",
@@ -4681,30 +4688,28 @@
    "bloc": "Connectar i publicar",
    "nom": "Compte, rànquing i amics",
    "versio": "0.094",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Que la partida no es perdi i que al rànquing hi hagi gent de debò.",
-   "inclou": [
-    "Entrar com a convidat, sense res, o amb el compte de Google. És el més fàcil: no cal ni correu ni contrasenya.",
-    {
-     "text": "Amb el compte, la partida queda desada i la pots recuperar en un altre mòbil.",
-     "fonts": [
-      [
-       "Google Play Games: què ofereix",
-       "https://developer.android.com/games/pgs/overview"
-      ]
-     ]
-    },
-    {
-     "text": "Rànquing setmanal i de sempre amb la gent que hi juga.",
-     "fonts": [
-      [
-       "Google Play Games: rànquings",
-       "https://developer.android.com/games/pgs/leaderboards"
-      ]
-     ]
-    },
+   "fet": [
+    "El primer dia tries com hi entres: com a convidat, sense res, o amb Google. No cal ni correu ni contrasenya.",
+    "El teu compte: el nom, el poder i el codi per convidar gent.",
+    "Set llistes de rànquing: l’Arena, l’Abisme de cada mapa i el viatge. De la setmana i de sempre.",
     "Convidar amics amb un codi, amb premis per a 1, 2, 4, 7, 10 i 15 amics.",
-    "Els codis necessiten un servidor petit. Primer la pantalla, i després la connexió."
+    "La partida també es guarda a la còpia de seguretat del telèfon."
+   ],
+   "falta": [
+    "Proves completes i lliurament.",
+    "La connexió de debò amb Google Play arriba a la fase 95. Fins llavors, les marques dels altres són de mostra, i la pantalla ho diu."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/628-entrada.jpg",
+     "peu": "El primer dia."
+    },
+    {
+     "fitxer": "shots/629-rang.jpg",
+     "peu": "El rànquing."
+    }
    ]
   },
   {

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """botiga.py — els quatre fons pintats de la botiga, el podi de l'Arena, l'asta del passi i la parada del Corb: retalla el marc de la maqueta i desa
-web/assets/art/botiga_<nom>.webp (o ret_podi.webp, ret_passi.webp, ret_corb.webp, ret_guardiola.webp i lot_<nom>.webp)
+web/assets/art/botiga_<nom>.webp (o ret_podi.webp, ret_passi.webp, ret_corb.webp, ret_guardiola.webp lot_<nom>.webp i, els paisatges del passi de temporada, tem_<nom>.webp)
 
 Abans:  node tinta/exporta.cjs sortida/fin 14 0.9 botiga_avui botiga_cofres botiga_herois botiga_monedes   (maquetes/fig_botiga.py)
         node tinta/exporta.cjs sortida/fin 14 0.9 ret_podi   (maquetes/fig_podi.py)
         node tinta/exporta.cjs sortida/fin 14 1.0 passi_pal   (maquetes/fig_passi.py)
         node tinta/exporta.cjs sortida/fin 14 1.0 ret_corb ret_guardiola   (maquetes/fig_corb.py)
         node tinta/exporta.cjs sortida/fin 14 0.9 lot_franc lot_neu …   (maquetes/fig_lots.py)
+        node tinta/exporta.cjs sortida/fin 14 0.9 tem_neu tem_carnaval   (maquetes/fig_temporada.py)
 
   python3 -I art/botiga.py [nom …]
 """
@@ -22,9 +23,10 @@ ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
 W, H = 760, 512  # el doble de com es veu en un mòbil
 
 LOTS = ('franc', 'neu', 'garsa', 'farga', 'caldera', 'preso', 'celler', 'veta', 'niu', 'tresor')
+TEMPORADES = ('neu', 'carnaval')
 SOLS = {'passi': ('passi_pal', 'ret_passi', 900), 'corb': ('ret_corb', 'ret_corb', 640), 'guardiola': ('ret_guardiola', 'ret_guardiola', 580)}
 
-for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', *SOLS, 'podi', *LOTS):
+for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', *SOLS, 'podi', *LOTS, *(f'tem_{t}' for t in TEMPORADES)):
     if nom in SOLS:  # van sols, sense marc ni fons
         de, a, ample = SOLS[nom]
         im = Image.open(os.path.join(FIN, de + '.png')).convert('RGBA')
@@ -32,6 +34,14 @@ for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', *SOLS, 'podi'
         im = im.resize((ample, round(ample * im.height / im.width)), Image.LANCZOS)
         im.save(os.path.join(ART, a + '.webp'), quality=84, method=6)
         print(nom, im.size, os.path.getsize(os.path.join(ART, a + '.webp')) // 1024, 'KB')
+        continue
+    if nom.startswith('tem_'):  # els paisatges: tan amples com el plafó
+        im = Image.open(os.path.join(FIN, nom + '.png')).convert('RGB')
+        m = round(im.width * 0.008)
+        im = im.crop((m, m, im.width - m, im.height - m))
+        im = im.resize((900, round(900 * im.height / im.width)), Image.LANCZOS)
+        im.save(os.path.join(ART, nom + '.webp'), quality=80, method=6)
+        print(nom, im.size, os.path.getsize(os.path.join(ART, nom + '.webp')) // 1024, 'KB')
         continue
     if nom in LOTS:  # apaïsats, un punt més foscos: a sobre hi va el que porta el lot
         im = Image.open(os.path.join(FIN, f'lot_{nom}.png')).convert('RGB')

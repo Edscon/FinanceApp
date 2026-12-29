@@ -2,11 +2,13 @@
 // que surten d'un cofre i un heroi acabat d'obrir. Les regles són a herois.js, fragments.js i eixam-dades.js; aquí només s'ensenya i es toca.
 import { el, button, frame, iconEl, show, close, hubRefresh, hubOpen, shake, midaPx, masteryRow } from './ui.js';
 import { MARC_RAR } from './eixam-panells.js';
-import { MIDA_BUST, bustosAPunt, pintaBust, pintaFragment } from './bustos.js';
+import { MIDA_BUST, bustosAPunt, pintaBust, pintaFragment, teBust } from './bustos.js';
+import { fitxaDamunt } from './mapes-panell.js';
 import { SPRITES, drawSprite, passa, llumDe } from './art.js';
 import { carrega } from './imatges.js';
 import { totDe } from './carregues.js';
 import { HEROES } from './data.js';
+import * as VESTITS from './vestits.js';
 import { RARS, HERO_MAX, alEixam, premiEixam, rarDe } from './herois.js';
 import { TRETS, INICI, ARTEFACTES, tretDiu } from './eixam-dades.js';
 import * as META from './meta.js';
@@ -28,12 +30,13 @@ function llenc(w, h, cls, pinta) {
   else carrega(['bustos']).then(fes);
   return cv;
 }
-export const bustEl = (id, w) => llenc(w, (w * MIDA_BUST.h) / MIDA_BUST.w, 'pintura', (c, a, b) => pintaBust(c, id, 0, 0, a, b));
+// id: un heroi (amb l'aspecte que duu) o un aspecte. seu: l'heroi amb el dibuix de sempre
+const quinBust = (id) => (HEROES[id] && teBust(HEROES[id].sprite) ? HEROES[id].sprite : id);
+export const bustEl = (id, w, seu = false) => llenc(w, (w * MIDA_BUST.h) / MIDA_BUST.w, 'pintura', (c, a, b) => pintaBust(c, seu ? id : quinBust(id), 0, 0, a, b));
 export const fragmentEl = (id, w) => llenc(w, (w * MIDA_BUST.h) / MIDA_BUST.w, 'fragment', (c, a) => pintaFragment(c, id, rarDe(id), 0, 0, a));
 
-// La figura sencera, caminant al lloc. Es para sola quan surt de la pantalla
-export function figuraEl(id, w, h) {
-  const nom = HEROES[id].sprite;
+// La figura sencera, caminant al lloc. Es para sola quan surt de la pantalla. nom: el dibuix, si no és el que duu ara
+export function figuraEl(id, w, h, nom = HEROES[id].sprite) {
   const cv = el('canvas', 'figura-viva');
   cv.width = midaPx(w);
   cv.height = midaPx(h);
@@ -206,7 +209,10 @@ export function fitxa(c, id, fresc = null) {
     dada('botes', 'Velocitat', pct(d.pas)),
     dada('tr_ullal', 'Crítics', pct(st.crit)),
   );
-  mig.append(esq, figuraEl(id, 128, 146));
+  const fig = el('div', 'fig-fitxa');
+  fig.append(figuraEl(id, 128, 146));
+  if (VESTITS.delHeroi(id).length) fig.append(aspectes(c, id, lv.open));
+  mig.append(esq, fig);
   const surt = ARTEFACTES[INICI[id]];
   dalt.append(
     el('span', 'etiqueta', RARS[r].name), tanca, nom, mig, el('i', 'ratlla'),
@@ -293,6 +299,52 @@ export function fragments(L, mida = L.length > 3 ? 76 : 92) {
 }
 
 // Un heroi que s'acaba d'obrir: tot el plafó és seu
+// Els aspectes d'un heroi, sota de la figura: el de sempre i els altres. Es toca per posar-se'l; dels que no es tenen, es diu on són
+function aspectes(c, id, obert) {
+  const { save } = c.o;
+  const fila = el('div', 'aspectes');
+  const ara = VESTITS.quinDuu(save, id);
+  for (const v of [null, ...VESTITS.delHeroi(id)]) {
+    const te = !v || VESTITS.te(save, v);
+    const b = el('button', `aspecte${v === ara ? ' triat' : ''}${te ? '' : ' tancat'}`);
+    b.type = 'button';
+    b.dataset.vestit = v || 'seu';
+    b.setAttribute('aria-label', v ? tr(VESTITS.VESTITS[v].name) : tr('Aspecte de sempre'));
+    b.append(bustEl(v || id, 32, true));
+    if (!te) b.append(iconEl('lock', 14));
+    b.addEventListener('click', () => {
+      if (te && obert && v !== ara) {
+        VESTITS.posa(save, id, v);
+        A.play('pick');
+        c.o.onChange('hero', null);
+        fitxa(c, id);
+      } else if (!te) {
+        A.play('tap');
+        const cos = el('div');
+        cos.append(el('p', 'on', 'On es troba'), el('p', null, VESTITS.VESTITS[v].on));
+        fitxaDamunt(b.closest('.cos'), { petit: 'Aspecte', nom: VESTITS.VESTITS[v].name, figura: figuraEl(id, 104, 118, v), cos, sola: true });
+      }
+    });
+    fila.append(b);
+  }
+  return fila;
+}
+// Un aspecte acabat de guanyar: l'heroi ja el duu posat
+export function vestitNou(v, segueix) {
+  const d = VESTITS.VESTITS[v];
+  const r = rarDe(d.heroi);
+  const body = el('div', 'cos heroi-nou');
+  body.style.setProperty('--c', RARS[r].color);
+  const escena = el('div', 'escena-nou');
+  escena.append(el('i', 'claror'), figuraEl(d.heroi, 230, 250, v));
+  body.append(el('p', 'dalt-nou', 'Aspecte nou!'), escena, el('h2', 'titol gran', d.name), el('p', 'desc', 'Ja el duu posat. Es canvia a la fitxa de l’heroi.'));
+  const peu = el('div', 'peu-fitxa');
+  peu.append(button('Continua', segueix, 'tria'));
+  body.append(peu);
+  show(body, 'ple').back = segueix;
+  A.play('fusio');
+}
+
 export function heroiNou(c, x, segueix) {
   const { save } = c.o;
   const { id } = x;

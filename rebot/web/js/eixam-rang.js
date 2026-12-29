@@ -1,7 +1,7 @@
 // eixam-rang.js — el rànquing mentre es juga (vegeu rang.js): avisa quan passes algú que encara no havies passat mai i, amb el portal obert, ensenya qui
 // ve ara i quants punts falten per atrapar-lo.
 import * as RANG from './rang.js';
-import { pintaCara } from './cares.js';
+import { pintaCara, caraDe } from './cares.js';
 import { retol } from './eixam-dibuix.js';
 import { PAL } from './art.js';
 import { T, num } from './i18n.js';
@@ -32,7 +32,7 @@ export function seguent(E, x, y) {
   const m = E.rang.millor;
   let r = RANG.seguent(s.punts);
   const jo = m > s.punts && (!r || m < r.p);
-  if (jo) r = { id: s.hero.type, falten: m - Math.floor(s.punts) };
+  if (jo) r = { id: caraDe(s.hero.type), falten: m - Math.floor(s.punts) };
   if (!r) return 0;
   const text = `−${num(r.falten)}`;
   const mida = 13 * u;

@@ -10,6 +10,7 @@ import { MONEDES } from './monedes.js';
 import { SPRITES, drawSprite } from './art.js';
 import { carrega } from './imatges.js';
 import { HEROES } from './data.js';
+import { caraDe } from './cares.js';
 import { alEixam, RARS, rarDe } from './herois.js';
 import { ARTEFACTES, INICI, SORRA, tretDiu } from './eixam-dades.js';
 import * as EQUIP from './equip.js';
@@ -93,7 +94,7 @@ function fila(f) {
   const r = el('div', `fila-lloc${f.jo ? ' jo' : ''}`);
   const n = el('i', `segell${f.n <= 10 ? ' or' : f.n <= 50 ? ' roig' : ''}${f.n > 99 ? ' llarg' : ''}`);
   n.append(el('b', null, String(f.n)));
-  r.append(n, caraEl(f.h, 34, f.n <= 10 ? 'or' : 'ferro'), nomDe(f), el('b', 't', temps(f.t)));
+  r.append(n, caraEl(f.jo ? caraDe(f.h) : f.h, 34, f.n <= 10 ? 'or' : 'ferro'), nomDe(f), el('b', 't', temps(f.t)));
   return r;
 }
 

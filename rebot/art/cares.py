@@ -34,6 +34,7 @@ CARES = {
     'hivernera': (0.52, 0.36, 0.145, '#4a6ad0'), 'dalla': (0.525, 0.405, 0.13, '#2f9a6a'),
     # Els caps finals de L'Eixam que no són a la taula: la seva cara surt amb el nom, quan entren
     'campana': (0.535, 0.405, 0.19, '#4f8f78'), 'flor': (0.53, 0.385, 0.2, '#7f9a4a'), 'forjador': (0.53, 0.41, 0.165, '#c8662e'), 'espantall': (0.5, 0.37, 0.165, '#c08a3a'),
+    'neu_fanaler': (0.535, 0.315, 0.155, '#d0843a'), 'gala_arlequi': (0.505, 0.375, 0.125, '#d09a34'),  # els aspectes
 }
 
 

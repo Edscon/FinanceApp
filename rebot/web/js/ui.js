@@ -24,6 +24,8 @@ import { arena } from './arena-panell.js';
 import * as ARENA from './arena.js';
 import * as MAS from './masmorra.js';
 import { missions, passi, premiSegells, barraFeta } from './missions-panell.js';
+import { baner, temporada } from './temporada-panell.js';
+import * as TEMPORADA from './temporada.js';
 import * as MIS from './missions.js';
 import { corb, guardiola } from './corb-panell.js';
 import * as CORB from './corb.js';
@@ -754,7 +756,7 @@ export function mastery({ save, id, onChange, onClose }) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions, passi, corb, regal: PANELL.giftPanel, millores };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions, passi, temporada, corb, regal: PANELL.giftPanel, millores };
 // Les pestanyes de baix. Dels altres apartats, se'n torna amb la fletxa de dalt
 const PESTANYES = [['equip', 'Equip', 'nav_equip'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['botiga', 'Botiga', 'nav_botiga'], ['missions', 'Missions', 'missions']];
 
@@ -767,6 +769,7 @@ export function hubAvisos() {
   const marks = {
     missions: MIS.pendents(save) > 0 || CODEX.claimable(save) > 0 || save.proeses.noves.length > 0 || !!save.mis.deute,
     passi: MIS.pendentsPassi(save) > 0,
+    temporada: TEMPORADA.pendents(save) > 0,
     corb: CORB.perRecollir(save, c.o.day),
     guardiola: CORB.plena(save) && !save.guardiola.vist,
     botiga: avisBotiga(c.o),
@@ -794,9 +797,9 @@ export function hubRefresh(flash = null) {
   c.cap.refresca();
   hubAvisos();
   c.node.classList.toggle('panell', !!c.tab);
-  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena', 'passi', 'corb'].includes(c.tab));
+  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena', 'passi', 'temporada', 'corb'].includes(c.tab));
   c.node.classList.toggle('de-feina', !!c.feina);
-  const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.tab === 'arena' ? c.entra : c.tab === 'missions' ? c.grup : c.tab === 'corb' ? c.lots : c.sub}`;
+  const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.tab === 'arena' ? c.entra : c.tab === 'missions' ? c.grup : c.tab === 'corb' ? c.lots : c.tab === 'temporada' ? c.temp : c.sub}`;
   const again = !!c.list && c.kept === aqui;
   const keep = again ? c.list.scrollTop : 0;
   c.kept = aqui;
@@ -852,6 +855,7 @@ export function hubOpen(tab, sub = null, flash = null) {
   if (tab === 'botiga' && sub) c.apartat = sub;
   else if (tab === 'arena') c.entra = sub;
   else if (tab === 'passi') c.dePassi = sub;
+  else if (tab === 'temporada') c.temp = sub;
   else if (tab === 'missions' && sub) c.grup = sub;
   else if (sub) c.sub = sub;
   c.tab = tab;
@@ -880,6 +884,7 @@ function home(c) {
   };
   // Missió: primer la que es pot cobrar; si no, la que està més a prop
   const casa = el('div', 'casa');
+  casa.append(baner(c));
   const list = MIS.llista(save, 'dia').filter((m) => !m.paid);
   const m = list.find((x) => x.done) || [...list].sort((a, b) => b.n / b.goal - a.n / a.goal)[0];
   if (m) {

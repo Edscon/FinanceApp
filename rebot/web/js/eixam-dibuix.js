@@ -18,7 +18,7 @@ import * as PZ from './pinzell.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as VI from './eixam-viatge.js';
-import { pintaCara } from './cares.js';
+import { pintaCara, caraDe } from './cares.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
 import * as SD from './eixam-sala-dibuix.js';
@@ -2466,7 +2466,7 @@ function marcador(E) {
   ctx.arc(cx, cy, r, 0, TAU);
   ctx.fillStyle = '#17151c';
   ctx.fill();
-  pintaCara(ctx, s.hero.type, cx - r, cy - r, r * 2, 'ferro');
+  pintaCara(ctx, caraDe(s.hero.type), cx - r, cy - r, r * 2, 'ferro');
   const ap = tretApunt(s);
   const pop = E.tretT || 0;
   if (ap > 0.01) {

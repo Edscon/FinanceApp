@@ -20,6 +20,8 @@ import * as MONEDES from '../web/js/monedes.js';
 import * as BOTIGA from '../web/js/botiga.js';
 import * as COMPRES from '../web/js/compres.js';
 import * as CORB from '../web/js/corb.js';
+import * as TEMPORADA from '../web/js/temporada.js';
+import * as VESTITS from '../web/js/vestits.js';
 import * as MASMORRA from '../web/js/masmorra.js';
 import * as ARENA from '../web/js/arena.js';
 import * as SORRA from '../web/js/eixam-arena.js';
@@ -2141,6 +2143,100 @@ test('la guardiola: s’empassa safirs a cada partida, no en deixa escapar cap i
   // Un desat estrany no la trenca, ni els lots
   const s = META.normalize({ guardiola: { n: 1e9, cops: -3 }, corb: { dia: { p: 5, fets: [0, 9, 'a', 2] }, set: 7 }, comprats: { guardiola: 2, corb_mes3: 1, res: 4 } });
   assert.deepEqual([s.guardiola, s.corb, s.comprats], [{ n: 2000, cops: 0, vist: false }, { dia: { p: 5, fets: [0, 2] }, set: { p: 0, fets: [] }, mes: { p: 0, fets: [] } }, { corb_mes3: 1, guardiola: 2 }]);
+});
+
+// ---------- El passi de temporada ----------
+
+const DIA_NEU = 20816; // 29 de desembre de 2026
+test('el passi de temporada: dos mesos cada un, quatre missions més cada setmana, i amb totes se n’acaba de sobra', () => {
+  const k = TEMPORADA.quina(DIA_NEU);
+  const data = (d) => new Date(d * 86400000).toISOString().slice(0, 10);
+  assert.deepEqual([data(TEMPORADA.comenca(k)), data(TEMPORADA.ultimDia(k)), TEMPORADA.temporadaDe(k).id], ['2026-12-01', '2027-01-31', 'neu']);
+  assert.deepEqual([data(TEMPORADA.comenca(k + 1)), data(TEMPORADA.ultimDia(k + 1)), TEMPORADA.temporadaDe(k + 1).id], ['2027-02-01', '2027-03-31', 'carnaval']);
+  for (let d = TEMPORADA.comenca(k); d < TEMPORADA.comenca(k) + 800; d++) {
+    const q = TEMPORADA.quina(d);
+    assert.ok(d >= TEMPORADA.comenca(q) && d <= TEMPORADA.ultimDia(q), data(d));
+  }
+  const save = META.newSave();
+  MISSIONS.refresca(save, TEMPORADA.comenca(k));
+  assert.equal(save.temp.ids.length, 4);
+  assert.equal(TEMPORADA.diesPerSetmana(1, TEMPORADA.comenca(k)), 7);
+  MISSIONS.refresca(save, DIA_NEU);
+  assert.equal(save.temp.ids.length, 20);
+  assert.equal(TEMPORADA.obertes(TEMPORADA.ultimDia(k)), TEMPORADA.SETMANES);
+  // Fins a l'última setmana queden dies per fer-la, i no cal fer-les totes
+  assert.ok(TEMPORADA.ultimDia(k) - TEMPORADA.comenca(k) - 7 * (TEMPORADA.SETMANES - 1) >= 7);
+  const L = Object.values(TEMPORADA.MISSIONS);
+  const punts = L.reduce((s, m) => s + m.p, 0);
+  const cal = TEMPORADA.PER_NIVELL * TEMPORADA.NIVELLS;
+  assert.ok(punts >= cal * 1.15 && punts <= cal * 1.35, `${punts} punts de ${cal}`);
+});
+
+test('el passi de temporada: les missions s’omplen jugant, donen punts, i cada columna es cobra un sol cop i només si és oberta', () => {
+  const save = META.newSave();
+  MISSIONS.refresca(save, DIA_NEU);
+  for (let i = 0; i < 5; i++) MISSIONS.progress(save, { partida: 1, enemics: 600 });
+  assert.equal(TEMPORADA.missionsPendents(save), 2);
+  assert.equal(TEMPORADA.cobraMissio(save, 't0_0'), 40);
+  assert.equal(TEMPORADA.cobraMissio(save, 't0_0'), 0);
+  assert.equal(TEMPORADA.cobraMissions(save), 50);
+  const P = TEMPORADA.PASSI;
+  assert.deepEqual([P.nivell(save), P.pendents(save), P.pot(save, 0, 0), P.pot(save, 1, 0), P.pot(save, 0, 1)], [1, 1, true, false, false]);
+  const claus = save.claus;
+  assert.equal(P.cobra(save, 0, 0).premi.claus, 1);
+  assert.deepEqual([save.claus - claus, P.cobra(save, 0, 0), P.cobra(save, 2, 0)], [1, null, null]);
+  // Un passi pagat dona també els nivells d'abans, i un de sol no obre l'altre
+  assert.ok(P.pagat(save, 'temp2'));
+  assert.ok(!P.pagat(save, 'temp2') && !P.obert(save, 1));
+  const got = P.cobra(save, 2, 0);
+  assert.deepEqual([got.vestits, got.frags.map((f) => [f.id, f.n])], [['neu_fanaler'], [['hivernera', 2]]]);
+  assert.equal(HEROES.fanaler.sprite, 'neu_fanaler');
+  VESTITS.posa(save, 'fanaler', null);
+  assert.equal(HEROES.fanaler.sprite, 'fanaler');
+});
+
+test('el passi de temporada: el que no s’ha recollit es dona sol en acabar-se, els passis no passen a la següent i el rellotge endarrerit no hi fa res', () => {
+  const save = META.newSave();
+  MISSIONS.refresca(save, DIA_NEU);
+  TEMPORADA.PASSI.pagat(save, 'temp1');
+  TEMPORADA.omple(save, 200);
+  const k = save.temp.k;
+  const safirs = save.safirs;
+  assert.equal(TEMPORADA.refresca(save, DIA_NEU - 60), false);
+  assert.deepEqual([save.temp.k, save.temp.ids.length], [k, 20]);
+  MISSIONS.refresca(save, TEMPORADA.comenca(k + 1));
+  assert.deepEqual([save.temp.k, save.temp.ids.length, TEMPORADA.PASSI.obert(save, 1), TEMPORADA.PASSI.nivell(save)], [k + 1, 4, false, 0]);
+  assert.equal(save.safirs - safirs, 300);
+  assert.equal(TEMPORADA.pendents(save), 1);
+  const s = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual(s.temp, save.temp);
+  const d = TEMPORADA.deute(save);
+  assert.ok(d.premi.safirs === 300 && d.premi.claus === 1 + 0 && d.frags[0].id === 'hivernera');
+  assert.equal(TEMPORADA.deute(save), null);
+  // Un aspecte que ja es té, i els fragments que ja no serveixen, es donen en safirs
+  VESTITS.dona(save, 'gala_arlequi');
+  const v = TEMPORADA.valdria(save, TEMPORADA.columnes(save)[2].premis[0]);
+  assert.deepEqual([v.vestits, v.safirs], [[], TEMPORADA.PER_VESTIT]);
+  VESTITS.posa(save, 'arlequi', null);
+});
+
+test('el passi de temporada: a cada nivell hi ha premi a les tres columnes, i cada columna de pagament dona més que l’anterior', () => {
+  const save = META.newSave();
+  for (const t of TEMPORADA.TEMPORADES) {
+    assert.equal(HL.rarDe(t.heroi), 3, t.heroi);
+    assert.ok(VESTITS.VESTITS[t.vestit] && TAULA[t.vestit] && PES[`tem_${t.id}`], t.vestit);
+    for (const e of ['_a', '_f', '_c', '_d', '_bola']) assert.ok(TAULA[t.vestit + e], t.vestit + e);
+    const C = TEMPORADA.columnesDe(t);
+    assert.ok(C.length === 3 && C.every((c) => c.premis.length === TEMPORADA.NIVELLS));
+    const frags = C.map((c) => c.premis.reduce((s, p) => s + (p.frags ? p.frags[0].n : 0), 0));
+    assert.deepEqual(frags, [1, 3, 6]);
+  }
+  MISSIONS.refresca(save, DIA_NEU);
+  assert.deepEqual([0, 1, 2].map((c) => TEMPORADA.totalDe(save, c, 'safirs')), [60, 2400, 6400]);
+  // Un desat estrany no el trenca
+  const s = META.normalize({ temp: { k: 12162, ids: ['t0_0', 'x', 't0_0'], n: { t0_0: 99 }, fetes: ['t0_0', 't0_1'], passi: { p: -4, pagats: [1, 7], fets: [[0, 0, 90], 3] }, deute: 5 }, vestits: { te: ['neu_fanaler', 'x'], duu: { fanaler: 'gala_arlequi' } } });
+  assert.deepEqual([s.temp.ids, s.temp.n, s.temp.fetes, s.temp.passi.p, s.temp.deute], [['t0_0'], { t0_0: 5 }, ['t0_0'], 0, null]);
+  assert.equal(VESTITS.quinDuu(s, 'fanaler'), null);
 });
 
 test('regal del dia: un per dia, set de diferents, i saltar-se un dia no fa perdre res', () => {
@@ -13325,10 +13421,10 @@ test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l�
       }
       // El que es posa a mida abans d'hora surt tot d'aquí
       for (const nom of CARR.enOrdre(mapa, hero)) assert.ok(SPRITES[nom] && F.has(IMATGES.fitxer(nom)), `${mapa}: ${nom}`);
-      // I no creix sense adonar-nos-en: el primer mapa, poc més de quatre megues (cada heroi hi porta els dos passos de caminar, i hi ha les eines dels atacs); cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
+      // I no creix sense adonar-nos-en: el primer mapa, quatre megues i mitja (cada heroi hi porta els dos passos de caminar, i hi ha les eines dels atacs); cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
       // tot sol mentre es juga el primer
       const nous = pes([...F].filter((f) => !ja.has(f) && !/^full_ulti/.test(f)));
-      assert.ok(nous < (i ? 1180 : 4520), `${mapa} amb ${hero}: ${nous} KB`);
+      assert.ok(nous < (i ? 1180 : 4600), `${mapa} amb ${hero}: ${nous} KB`);
       ja = new Set([...ja, ...F]);
     }
   }

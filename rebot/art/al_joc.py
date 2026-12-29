@@ -43,7 +43,8 @@ CAPS = dict(
 HEROIS = dict(fanaler=.89, arlequi=.92, arna=.95, roc=.88, cremallot=1, vibria=1.02, escuder=.95, escuder_sol=.82, carter=1,
     errant=.8, soldat=.8, lladre=.88, timbaler=.95, abellaire=.98, homuncle=.92, cervol=.88, arnau=.98,
     mercenaria=.92, frare=.88, llop=1.04, nigromant=.9, botxi=.93, gargola=.98, ocellaire=.95, astrologa=.96,
-    bruixa=.92, titellaire=.92, metge=.92, rei=.95, hivernera=.92, dalla=.88)
+    bruixa=.92, titellaire=.92, metge=.92, rei=.95, hivernera=.92, dalla=.88,
+    neu_fanaler=.89, gala_arlequi=.92)  # els aspectes, a la mida del seu heroi (fig_vestits.py)
 # Les postures van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop; i els herois, «_c» i «_d», una passa i l'altra.
 # Les dels herois són al fitxer de cada un (art/maquetes/fig_heroi_*.py); les altres, a postures.py
 AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
@@ -209,7 +210,7 @@ def passa(carpeta, nom, K, e):
     k = m['k']
     if nom in RETALL:
         im = im.crop((0, 0, im.width, min(im.height, round((m['oy'] + RETALL[nom][1]) * k))))
-    if nom.split('_')[0] in HEROIS:
+    if nom.split('_')[0] in HEROIS or nom in HEROIS or nom.rsplit('_', 1)[0] in HEROIS:
         im = esvaeix(im, m)
     b = im.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     x0, y0, x1, y1 = max(0, b[0] - 2), max(0, b[1] - 2), min(im.width, b[2] + 2), min(im.height, b[3] + 2)
@@ -378,7 +379,7 @@ def main():
             ple = sum(fitxa[n][0] * fitxa[n][1] for n in noms) / (w * h)
             print(f'{nom}: {len(noms)} dibuixos, {w}×{h}, ple al {100 * ple:.0f} %, {os.path.getsize(os.path.join(ART, nom + ".webp")) / 1000:.0f} KB')
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'atacs', 'cares', 'bustos', 't_', 'final_', 'mapa_', 'botiga_', 'ret_')):
+        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'atacs', 'cares', 'bustos', 't_', 'final_', 'mapa_', 'botiga_', 'ret_', 'lot_', 'tem_')):
             os.remove(os.path.join(ART, x))
     pes = {x[:-5]: round(os.path.getsize(os.path.join(ART, x)) / 1000) for x in sorted(os.listdir(ART)) if x.endswith('.webp')}
     with open(TAULA, 'w', encoding='utf8') as f:

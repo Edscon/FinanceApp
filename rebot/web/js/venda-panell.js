@@ -12,7 +12,7 @@ import { fragsDe, calen } from './fragments.js';
 import { tretDiu } from './eixam-dades.js';
 import { finestra, embolcall, fitxaDamunt } from './mapes-panell.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
-import { ambXifres, barraFrag, figuraEl, fragmentEl, heroiNou } from './herois-panell.js';
+import { ambXifres, barraFrag, figuraEl, fragmentEl, heroiNou, vestitNou } from './herois-panell.js';
 import { heroLevel } from './meta.js';
 import { bagulEl } from './cofres-panell.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
@@ -87,7 +87,7 @@ function article(cls, { id, figura, nom = null, boto, cinta = null, fet = null, 
 }
 
 // Ja és seu: es desa, es torna a pintar la botiga i s'ensenya el que n'ha sortit
-export function fet(c, got, que = 'compra') {
+export function fet(c, got, que = 'compra', nota = null) {
   const { save } = c.o;
   c.o.onChange(que);
   hubRefresh();
@@ -99,10 +99,13 @@ export function fet(c, got, que = 'compra') {
       return q;
     }),
   ];
+  // Primer, un aspecte o un heroi nous, cada un amb la seva pantalla; després, tot plegat
   const nou = got.frags.find((x) => x.nou);
-  const mostra = () => aconseguits(got.premi, { peces, nota: got.equip.some((x) => x.posada) ? 'Ja la portes posada.' : null });
-  if (nou) heroiNou(c, nou, mostra);
-  else mostra();
+  const mostra = () => aconseguits(got.premi, { peces, nota: got.equip.some((x) => x.posada) ? 'Ja la portes posada.' : nota }) || close();
+  const heroi = () => (nou ? heroiNou(c, nou, mostra) : mostra());
+  const [vestit] = got.vestits || [];
+  if (vestit) vestitNou(vestit, heroi);
+  else heroi();
   return save;
 }
 
@@ -136,7 +139,7 @@ function fitxaDe(c, x) {
   else fitxaMoneda(x.k);
 }
 export const fitxaMoneda = (k) => sola({ petit: 'Moneda', nom: MONEDES[k].name, figura: iconEl(MONEDES[k].icon, 46), cos: el('p', null, T(MONEDES[k].desc, { n: TORXA.cada / 60000 })) });
-function fitxaHeroi(c, k) {
+export function fitxaHeroi(c, k) {
   const { save } = c.o;
   const r = rarDe(k);
   const n = calen(save, k);

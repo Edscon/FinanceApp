@@ -6,17 +6,14 @@
 import { rng } from './ink.js';
 import { dona, suma } from './monedes.js';
 import { COFRE_IDS } from './cofres.js';
+import * as TEMPORADA from './temporada.js';
+import { avanca, buit, fesPassi, mesDe, nomesBons, normalitzaPassi, primerDia, setmanaDe } from './passis.js';
 
-// ---------- Els dies, les setmanes i els mesos ----------
-
-// Els dies es compten des de l'1 de gener de 1970, que era dijous: les setmanes comencen en dilluns
-export const setmanaDe = (dia) => Math.floor((dia + 3) / 7);
-const dataDe = (dia) => new Date(dia * 86400000);
-export const mesDe = (dia) => dataDe(dia).getUTCFullYear() * 12 + dataDe(dia).getUTCMonth();
+export { setmanaDe, mesDe };
 export const GRUPS = ['dia', 'set', 'mes'];
 const clauDe = { dia: (d) => d, set: setmanaDe, mes: mesDe };
 // Els dies que falten perquè un grup torni a començar, a més del que queda d'avui
-export const diesFins = (g, dia) => (g === 'dia' ? 0 : g === 'set' ? 6 - ((dia + 3) % 7) : Math.round(Date.UTC(Math.floor(mesDe(dia) / 12), (mesDe(dia) % 12) + 1, 1) / 86400000) - dia - 1);
+export const diesFins = (g, dia) => (g === 'dia' ? 0 : g === 'set' ? 6 - ((dia + 3) % 7) : primerDia(mesDe(dia) + 1) - dia - 1);
 
 // ---------- Les missions ----------
 
@@ -124,14 +121,14 @@ export const safirsDe = (col) => COLUMNES[col].premis.reduce((s, p) => s + (p.sa
 
 // k: quin dia, setmana o mes és; ids: les missions; n: el que se'n porta fet; fetes: les que ja s'han recollit; cof: els cofres de la barra ja oberts
 const grup = (k = 0) => ({ k, ids: [], n: {}, fetes: [], cof: [] });
-const passiBuit = (k = 0) => ({ k, p: 0, fets: [[], [], []], pagats: [] }); // p: segells; pagats: les columnes de pagament que es tenen
+const passiBuit = (k = 0) => ({ k, ...buit() });
 // deute: el que s'havia guanyat i es va donar sol en canviar de dia, fins que s'ensenya
 export const buides = () => ({ dia: grup(), set: grup(), mes: grup(), passi: passiBuit(), deute: null });
 
 // Posa les missions que toquen si ha canviat el dia, la setmana o el mes. Retorna si ha canviat res
 export function refresca(save, dia, open = []) {
   const m = save.mis;
-  let canvi = false;
+  let canvi = TEMPORADA.refresca(save, dia);
   const sols = [];
   const pk = mesDe(dia);
   for (const g of GRUPS) {
@@ -162,14 +159,8 @@ export function deute(save) {
 // Suma avenços: { partida, enemics, cofre, puja, masmorra, arena, sales, elits, caps, camp, altars, fusions, reaccions, compres, tranquils, nivell, portals,
 // ratxa, hores, mina, trams, barra, setmana }
 export function progress(save, add) {
-  for (const g of GRUPS) {
-    const G = save.mis[g];
-    for (const id of G.ids) {
-      const { que, n, max } = MISSIONS[id];
-      const got = add[que] || 0;
-      if (got > 0) G.n[id] = Math.min(n, max ? Math.max(G.n[id] || 0, got) : (G.n[id] || 0) + got);
-    }
-  }
+  for (const g of GRUPS) avanca(save.mis[g], MISSIONS, add);
+  TEMPORADA.progress(save, add);
 }
 
 // Per a les proves: dona per fetes les primeres missions d'un grup, fins a sumar aquests segells
@@ -199,7 +190,7 @@ export function cobra(save, g, id) {
   if (!x || !x.done || x.paid) return 0;
   const abans = segells(save, g);
   save.mis[g].fetes.push(id);
-  save.mis.passi.p = Math.min(PER_NIVELL * NIVELLS, save.mis.passi.p + x.p);
+  PASSI.guanya(save, x.p);
   if (abans < 100 && segells(save, g) >= 100) progress(save, g === 'dia' ? { barra: 1 } : g === 'set' ? { setmana: 1 } : {});
   return x.p;
 }
@@ -218,32 +209,15 @@ export function cobraTot(save, g) {
 export const perCobrar = (save, g) => llista(save, g).filter((x) => x.done && !x.paid).length + FITES.filter((_, i) => potCofre(save, g, i)).length;
 export const pendents = (save) => GRUPS.reduce((s, g) => s + perCobrar(save, g), 0);
 
-// El passi: fins a quin nivell s'ha arribat, i si es pot recollir el premi d'una columna a un nivell (comptant des de 0)
-export const nivellPassi = (save) => Math.min(NIVELLS, Math.floor(save.mis.passi.p / PER_NIVELL));
-export const obertPassi = (save, col) => !col || save.mis.passi.pagats.includes(col);
-export const potPassi = (save, col, i) => obertPassi(save, col) && i < nivellPassi(save) && !save.mis.passi.fets[col].includes(i);
-export function cobraPassi(save, col, i) {
-  if (!COLUMNES[col] || !COLUMNES[col].premis[i] || !potPassi(save, col, i)) return null;
-  save.mis.passi.fets[col].push(i);
-  return dona(save, COLUMNES[col].premis[i]);
-}
-export const cobraTotPassi = (save) => suma(...COLUMNES.flatMap((c, col) => c.premis.map((_, i) => cobraPassi(save, col, i))));
-export const pendentsPassi = (save) => COLUMNES.reduce((s, c, col) => s + c.premis.filter((_, i) => potPassi(save, col, i)).length, 0);
-// Obre una columna de pagament, ja pagada (vegeu compres.js), fins que s'acabi el mes
-export const potPagar = (save, id) => COLUMNES.findIndex((c) => c.id === id) > 0 && !save.mis.passi.pagats.includes(COLUMNES.findIndex((c) => c.id === id));
-export function pagat(save, id) {
-  const col = COLUMNES.findIndex((c) => c.id === id);
-  if (!(col > 0) || save.mis.passi.pagats.includes(col)) return false;
-  save.mis.passi.pagats.push(col);
-  return true;
-}
+// El passi del mes (vegeu passis.js)
+const PASSI = fesPassi({ lloc: (save) => save.mis.passi, columnes: () => COLUMNES, per: PER_NIVELL, dona, suma });
+export const { nivell: nivellPassi, obert: obertPassi, pot: potPassi, cobra: cobraPassi, cobraTot: cobraTotPassi, pendents: pendentsPassi, potPagar, pagat } = PASSI;
 
 // Repara la part del desat que és d'aquest fitxer. Les missions d'un desat de fins a la 0.090 no hi passen: en surten de noves
 export function normalitza(s, raw, num) {
   const m = raw.mis;
   s.mis = buides();
   if (!m || typeof m !== 'object' || !m.passi) return;
-  const bons = (L, bo) => (Array.isArray(L) ? [...new Set(L.filter(bo))] : []);
   for (const g of GRUPS) {
     const q = m[g];
     if (!q || !Array.isArray(q.ids) || !q.ids.length || !q.ids.every((id) => DE_GRUP[g].some((x) => x.id === id))) continue;
@@ -252,11 +226,11 @@ export function normalitza(s, raw, num) {
       const n = Math.min(MISSIONS[id].n, num(q.n && q.n[id]));
       if (n) G.n[id] = n;
     }
-    G.fetes = bons(q.fetes, (id) => G.ids.includes(id) && G.n[id] >= MISSIONS[id].n);
-    G.cof = bons(q.cof, (i) => Number.isInteger(i) && i >= 0 && i < FITES.length);
+    G.fetes = nomesBons(q.fetes, (id) => G.ids.includes(id) && G.n[id] >= MISSIONS[id].n);
+    G.cof = nomesBons(q.cof, (i) => Number.isInteger(i) && i >= 0 && i < FITES.length);
   }
   const p = m.passi;
-  s.mis.passi = { k: num(p.k), p: Math.min(PER_NIVELL * NIVELLS, num(p.p)), fets: COLUMNES.map((_, c) => bons(p.fets && p.fets[c], (i) => Number.isInteger(i) && i >= 0 && i < NIVELLS)), pagats: bons(p.pagats, (c) => c === 1 || c === 2) };
+  s.mis.passi = { k: num(p.k), ...normalitzaPassi(p, num, NIVELLS, PER_NIVELL) };
   if (m.deute && typeof m.deute === 'object') {
     const d = { cofres: [] };
     for (const k of ['granats', 'safirs', 'claus', 'torxes', 'espelmes']) if (num(m.deute[k])) d[k] = num(m.deute[k]);

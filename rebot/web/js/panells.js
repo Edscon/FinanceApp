@@ -10,6 +10,7 @@ import * as RANG from './rang.js';
 import { receptari } from './eixam-panells.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
+import { caraDe } from './cares.js';
 import { paintCard } from './inici.js';
 import { prizeEl, aconseguits } from './monedes-panell.js';
 
@@ -154,7 +155,7 @@ export function ranquing(c) {
     const tx = el('div', 'tx');
     tx.append(el('div', 'nom', f.name));
     if (f.jo) tx.append(el('div', 'desc', !f.p ? 'Encara no has fet cap viatge.' : seg ? RANG.ambNom('Et falten {n} punts per passar {name}.', seg.name, { n: num(seg.falten) }) : 'Ets el primer.'));
-    row.append(el('b', 'lloc', String(f.n)), caraEl(f.jo ? save.hero : f.id, 46, f.jo ? 'esmalt' : f.n < 4 ? 'or' : 'ferro'), tx, el('b', 'punts', f.p ? num(f.p) : '—'));
+    row.append(el('b', 'lloc', String(f.n)), caraEl(f.jo ? caraDe(save.hero) : f.id, 46, f.jo ? 'esmalt' : f.n < 4 ? 'or' : 'ferro'), tx, el('b', 'punts', f.p ? num(f.p) : '—'));
     list.append(row);
   }
   const L = RANG.meves(save);
@@ -165,7 +166,7 @@ export function ranquing(c) {
     for (const r of L) {
       const row = el('div', 'fila viatge');
       const qui = el('span', 'qui');
-      if (r.h) qui.append(caraEl(r.h, 30));
+      if (r.h) qui.append(caraEl(caraDe(r.h), 30));
       qui.append(el('span', null, put([r.m >= PASSOS ? T('Acabat en {t}', { t: minuts(r.t) }) : tr(NITS[r.a || RUTA[Math.min(r.m, PASSOS - 1)]].name), r.l > 1 ? T('nivell {n}', { n: r.l }) : ''].filter(Boolean).join(' · '))));
       const pt = el('b', null, num(r.p));
       if (r.g) pt.prepend(iconEl(`grau${r.g}`, 20)); // amb quina dificultat, si no és la primera

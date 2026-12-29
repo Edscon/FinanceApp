@@ -19,6 +19,8 @@ import * as COMPRES from './compres.js';
 import * as CORB from './corb.js';
 import * as COFRES from './cofres.js';
 import * as MISSIONS from './missions.js';
+import * as TEMPORADA from './temporada.js';
+import * as VESTITS from './vestits.js';
 import * as MONEDA from './monedes.js';
 import * as MAS from './masmorra.js';
 import * as ARENA from './arena.js';
@@ -71,6 +73,7 @@ const g = {
 };
 const ses = { pending: 0, shots: 0, doors: 0, skills: 0, first: true, tips: {}, tutor: false, nudges: 0, stung: {} };
 const save = SAVE.load();
+VESTITS.vesteix(save);
 // Idioma: el que s'ha triat als ajustos; si no, el del telèfon. Les proves automàtiques (navigator.webdriver) van en català,
 // que és la llengua dels textos que comproven; ?idioma=es|en|ca|auto el força.
 I18N.tables(...TAULES, SCENES);
@@ -231,6 +234,7 @@ function openSettings() {
       fresh.opts = save.opts;
       for (const k of Object.keys(save)) delete save[k];
       Object.assign(save, fresh);
+      VESTITS.vesteix(save);
       SAVE.store(save);
       openCamp();
     },
@@ -2487,6 +2491,15 @@ async function boot() {
     save.mis.passi.p = p;
     for (const col of cols) if (MISSIONS.COLUMNES[col]) MISSIONS.pagat(save, MISSIONS.COLUMNES[col].id);
   }
+  // ?temporada=260,1,2 hi posa els punts i les columnes pagades; ?fetes=90 dona per fetes missions de la temporada fins a sumar-los; ?vestits=neu_fanaler els dona
+  if (q.get('temporada') || q.get('fetes')) {
+    MISSIONS.refresca(save, today(), META.openIds(save));
+    const [p, ...cols] = (q.get('temporada') || '0').split(',').map((x) => +x || 0);
+    TEMPORADA.PASSI.guanya(save, p);
+    for (const col of cols) TEMPORADA.PASSI.pagat(save, `temp${col}`);
+    if (q.get('fetes')) TEMPORADA.omple(save, +q.get('fetes') || 0);
+  }
+  if (q.get('vestits')) for (const id of q.get('vestits').split(',')) VESTITS.dona(save, id);
   if (q.get('guardiola')) save.guardiola.n = Math.min(CORB.MAX, +q.get('guardiola') || 0); // ?guardiola=1240: els safirs que s'ha empassat
   if (q.get('compres')) COMPRES.enProva(true); // ?compres=si: fa veure que tot el que es ven amb diners es paga
   if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));

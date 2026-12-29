@@ -22,6 +22,10 @@ DINS = [(-3.9, 9.9), (3.8, 8.6), (8.2, 2.4), (5.8, -9.1), (-1.5, -10.8), (-8.2, 
 VIDRE, MIGX, MIGY = 26.6, .75, -.4  # unitats d'alt que fa una casella amb una vora, i on en té el mig
 
 
+# Els aspectes tenen de fons el paisatge de la seva temporada (fig_temporada.py)
+LLOC = {'neu_fanaler': 'tem_neu', 'gala_arlequi': 'tem_carnaval'}
+
+
 def cares():
     """On té la cara cada un i de quin color és la seva llum: és a la taula de cares.py."""
     t = open(os.path.join(AQUI, 'cares.py'), encoding='utf8').read()
@@ -50,7 +54,7 @@ def bust(nom, cara):
     gran.paste(im, (v, v))
     d = gran.convert('RGBa').resize((w, h), Image.LANCZOS, box=(x0 + v, y0 + v, x1 + v, y1 + v)).convert('RGBA')
     # El seu lloc, una mica fosc i desenfocat, que la cara se'n desenganxi
-    f = Image.open(os.path.join(SORT, 'fin', f'retrat_{nom}.png')).convert('RGB')
+    f = Image.open(os.path.join(SORT, 'fin', f"{LLOC.get(nom, 'retrat_' + nom)}.png")).convert('RGB')
     q = min(f.width * 0.8, f.height * 0.8 * W / H)
     x, y = (f.width - q) / 2, (f.height - q * H / W) * 0.36
     f = f.resize((w, h), Image.LANCZOS, box=(x, y, x + q, y + q * H / W)).filter(ImageFilter.GaussianBlur(w / 220))
