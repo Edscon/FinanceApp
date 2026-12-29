@@ -1,14 +1,14 @@
-// fragments.js — els fragments dels herois: trossos de vidre amb l'heroi a dins, que surten dels cofres. Només dades i regles (sense DOM).
+// fragments.js — els fragments dels herois: trossos de vidre amb l'heroi a dins, que surten de les gerres. Només dades i regles (sense DOM).
 // Cada heroi té els seus. Amb prou fragments puja de nivell i, si encara no es tenia, queda obert. No hi ha cap moneda que els substitueixi.
 import { HEROES } from './data.js';
 import { HERO_MAX, OBRE, RARS, priceOf, rarDe } from './herois.js';
 
-// Què hi ha a cada cofre. propis: fragments (de…a) de l'heroi amb què es juga, que sempre n'hi ha. altres: quants herois més, a l'atzar.
+// Què hi ha a cada gerra. propis: fragments (de…a) de l'heroi amb què es juga, que sempre n'hi ha. altres: quants herois més, a l'atzar.
 // pes: el de cada raresa. per: per quant es multipliquen els de cada un. minim: la raresa que té, com a mínim, el primer dels altres
-export const SURTEN = {
-  fusta: { propis: [2, 3], altres: 1, pes: [68, 25, 6, 1], per: 1 },
-  ferro: { propis: [4, 6], altres: 2, pes: [50, 33, 14, 3], per: 1.4 },
-  or: { propis: [8, 11], altres: 3, pes: [28, 36, 27, 9], per: 2, minim: 2 },
+export const GERRES = {
+  fang: { propis: [4, 6], altres: 3, pes: [66, 26, 7, 1], per: 1 },
+  negra: { propis: [9, 12], altres: 5, pes: [40, 37, 19, 4], per: 1.6, minim: 2 },
+  reial: { propis: [18, 24], altres: 6, pes: [18, 38, 33, 11], per: 2.6, minim: 3 },
 };
 // Quants en surten de cop, segons la raresa: com més rar, menys
 export const DE_COP = [[3, 5], [2, 4], [2, 3], [1, 3]];
@@ -48,20 +48,20 @@ function perPes(w, rnd) {
   while (r < w.length - 1 && (k -= w[r]) >= 0) r++; // el que té pes zero, no surt mai
   return r;
 }
-// Un heroi a l'atzar que encara pugui fer servir fragments; `fora`: els que ja han sortit d'aquest cofre. null si no en queda cap
+// Un heroi a l'atzar que encara pugui fer servir fragments; `fora`: els que ja han sortit d'aquesta gerra. null si no en queda cap
 function algu(save, w, fora, rnd) {
   const L = RARS.map((_, r) => Object.keys(HEROES).filter((id) => rarDe(id) === r && !fora.includes(id) && falten(save, id) > 0));
   const p = w.map((x, r) => (L[r].length ? x : 0));
-  if (!p.some((x) => x > 0)) L.forEach((l, r) => (p[r] = l.length)); // si no en queda cap de les rareses del cofre, de qualsevol
+  if (!p.some((x) => x > 0)) L.forEach((l, r) => (p[r] = l.length)); // si no en queda cap de les rareses de la gerra, de qualsevol
   if (!p.some((x) => x > 0)) return null;
   const tria = L[perPes(p, rnd)];
   const mes = Math.max(0, ...tria.filter((id) => !save.heroes.includes(id)).map((id) => fragsDe(save, id)));
   return tria[perPes(tria.map((id) => (mes && !save.heroes.includes(id) && fragsDe(save, id) === mes ? SEGUIT : 1)), rnd)];
 }
 
-// Els fragments d'un cofre: { frags: el que torna `dona` per a cada heroi, granats: els que han sortit en lloc de fragments que ja no feien falta }
-export function deCofre(save, cofre, rnd = Math.random) {
-  const d = SURTEN[cofre];
+// Els fragments d'una gerra: { frags: el que torna `dona` per a cada heroi, granats: els que han sortit en lloc de fragments que ja no feien falta }
+export function deGerra(save, gerra, rnd = Math.random) {
+  const d = GERRES[gerra];
   const L = [];
   let granats = 0;
   const posa = (id, n) => {

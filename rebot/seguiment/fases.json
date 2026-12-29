@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.085",
+ "versio": "0.086",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4427,26 +4427,34 @@
   {
    "nom": "Cofres i gerres",
    "versio": "0.086",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Els cofres donen equip i monedes. Les gerres, només fragments d’herois.",
    "fet": [
-    "Dos cofres d’un cop al dia, i dos de bons que s’obren amb claus o amb safirs.",
-    "Tres gerres d’herois, de menys a més bona.",
-    "Els cofres pugen de nivell a còpia d’obrir-ne, fins al 8, i cada nivell dona coses més rares.",
-    "Un botó de % amb les probabilitats de cada nivell.",
-    "Una peça bona garantida cada tantes obertures, amb el compte a la vista."
-   ],
-   "falta": [
-    "Proves completes i lliurament."
+    "Quatre cofres, com a la captura. El reial i l’arca del ferrer s’obren amb claus o amb safirs, d’un en un o de deu en deu. A l’arca es tria quina mena de peça hi surt.",
+    "El cofre vell i la calaixera, de franc un cop al dia. La calaixera ensenya cinc peces i te n’endús una.",
+    "Tres gerres, només amb fragments d’herois: de fang, negra i reial. A cada una n’hi ha sempre de l’heroi que portes, i el pots canviar des d’allà mateix.",
+    "Els cofres pugen de nivell a còpia d’obrir-ne, fins al 8, i cada nivell dona graus més alts. Pots triar a quin nivell els obres.",
+    "Un botó de % amb la probabilitat de cada grau a cada nivell, i la llista de tot el que hi pot sortir, amb la fitxa de cada peça.",
+    "Una peça d’Èlit garantida cada 10 obertures i una d’Èpic cada 40, amb el compte a la vista.",
+    "En obrir-ne un, el cofre s’il·lumina i surt la pantalla d’objectes aconseguits. Des d’allà mateix es pot tornar a obrir.",
+    "461 proves de regles i 439 recorreguts per tot el joc, tots bé. L’APK s’obre i no demana res a fora."
    ],
    "captures": [
     {
-     "fitxer": "shots/588-cofres.jpg",
-     "peu": "Els cofres."
+     "fitxer": "shots/590-percent.jpg",
+     "peu": "Les probabilitats de cada nivell, a la vista."
     },
     {
-     "fitxer": "shots/589-gerres.jpg",
-     "peu": "Les gerres d’herois."
+     "fitxer": "shots/591-obrint.jpg",
+     "peu": "Un cofre obrint-se."
+    },
+    {
+     "fitxer": "shots/592-aconseguits.jpg",
+     "peu": "Deu cofres de cop, i el que n’ha sortit."
+    },
+    {
+     "fitxer": "shots/593-una.jpg",
+     "peu": "La calaixera: cinc peces, i te n’endús una."
     }
    ]
   },
@@ -4454,15 +4462,27 @@
    "bloc": "Pàgina principal i botiga",
    "nom": "Pàgina principal nova",
    "versio": "0.087",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "L’heroi al mig, «Juga» a sota i tota la resta a un toc.",
-   "inclou": [
-    "Un botó petit de canvi d’heroi a sota del personatge, que obre la pantalla d’herois.",
-    "La pestanya dels herois desapareix, i el seu lloc és per a la botiga.",
-    "Al costat de «Juga», la masmorra dels safirs i l’Arena.",
-    "Als costats: missions, passis, lots, guardiola, rànquing i amics. Cada botó surt quan el que obre ja existeix.",
-    "A dalt: torxes, granats i safirs.",
-    "El mode de rebots continua a part."
+   "fet": [
+    "L’heroi al mig, «Juga» a sota i un botó petit de «Canvia d’heroi».",
+    "La pestanya dels herois ja no hi és. El seu lloc és per a la botiga, amb els cofres, les gerres i les monedes.",
+    "Els botons dels costats, en rombe, com a la captura: regal, cofres, fites, rànquing, còdex i receptari.",
+    "El mode de rebots, a part, amb el seu botó.",
+    "Icones noves a la barra de baix, dibuixades amb el mateix procés que els herois."
+   ],
+   "falta": [
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/594-inici.jpg",
+     "peu": "La pàgina principal nova."
+    },
+    {
+     "fitxer": "shots/595-botiga.jpg",
+     "peu": "La botiga, al lloc de la pestanya dels herois."
+    }
    ]
   },
   {

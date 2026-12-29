@@ -158,7 +158,7 @@ module.exports = async (page, shot) => {
       await page.waitForTimeout(400);
     }
     must(await card(what === 'victoria' ? 'baixada' : 'torre').locator('.nivel.n1').isEnabled(), 'no s’ofereix la dificultat següent');
-    must((await R(() => window.rebot.save.cofres.or)) === 1, 'el primer cop que es venç un mapa ha de donar un cofre d’or');
+    must((await R(() => window.rebot.save.cofres.or)) === 1, 'el primer cop que es venç un mapa ha de donar un cofre reial');
   } else if (what === 'taller' || what === 'maquina') {
     const s = await R(() => ({ rodes: window.rebot.g.s.hazards.filter((h) => h.turn).length, label: window.rebot.g.label }));
     must(s.rodes > 0 && s.label.includes(what === 'taller' ? 'Taller' : 'Maquinària'), `la sala no és la que toca: ${JSON.stringify(s)}`);

@@ -10,8 +10,8 @@ export const OBRE_FAR = 3; // quants caps diferents s'han d'haver vençut perqu�
 
 // El que hi ha al cofre de cada mapa, per dificultat: es cobra un sol cop, quan s'ha vençut
 export const PREMIS = {
-  mapa: [{ safirs: 40, claus: 1 }, { safirs: 60, cofres: ['ferro', 'ferro'] }, { safirs: 80, claus: 3 }, { safirs: 120, cofres: ['or', 'or'] }],
-  far: [{ safirs: 80, claus: 2 }, { safirs: 120, cofres: ['ferro', 'ferro', 'ferro'] }, { safirs: 160, claus: 5 }, { safirs: 240, cofres: ['or', 'or', 'or'] }],
+  mapa: [{ safirs: 40, claus: 2 }, { safirs: 60, cofres: ['ferro', 'fang'] }, { safirs: 80, claus: 5 }, { safirs: 120, cofres: ['or', 'negra'] }],
+  far: [{ safirs: 80, claus: 4 }, { safirs: 120, cofres: ['ferro', 'fang', 'fang'] }, { safirs: 160, claus: 8 }, { safirs: 240, cofres: ['or', 'or', 'negra'] }],
 };
 export const premisDe = (id) => PREMIS[id === FAR ? 'far' : 'mapa'];
 
@@ -72,12 +72,12 @@ export const sensefi = (save, id) => id !== FAR && vencut(save, id) > MAX_GRAU;
 // El nivell que toca ara (0, si encara no hi ha res per baixar). Un cop vençut l'últim, es pot tornar a jugar
 export const toca = (save, id) => (sensefi(save, id) ? Math.min(FONS.max, baixat(save, id) + 1) : 0);
 export const gros = (n) => n % FONS.gros === 0;
-// El premi de cada nivell: com més avall, més. Cada cinc n'hi ha un de gros, amb cofres d'or
+// El premi de cada nivell: com més avall, més. Cada cinc n'hi ha un de gros, amb cofres reials i gerres negres
 export function premiFons(n) {
   const safirs = 10 + Math.floor(n / 8);
   const granats = 15 + Math.floor(n / 3);
   if (!gros(n)) return { safirs, granats, claus: 1 };
-  return { safirs: safirs * 3, granats: granats * 2, claus: 3, cofres: Array(n >= 250 ? 3 : n >= 100 ? 2 : 1).fill('or') };
+  return { safirs: safirs * 3, granats: granats * 2, claus: 3, cofres: ['or', 'negra', 'or'].slice(0, n >= 250 ? 3 : n >= 100 ? 2 : 1) };
 }
 // Quants nivells es baixen de cop: un i, a qui acaba amb molta vida, dos o tres. vida: la part que li'n queda
 export const salts = (vida) => 1 + FONS.net.filter((x) => vida >= x).length;

@@ -128,7 +128,7 @@ function casella(c, id) {
 export function herois(c) {
   const { save } = c.o;
   const cap = el('div', 'cap');
-  cap.append(el('h2', 'titol', 'Herois'), el('p', 'sub', T('En tens {a} de {b}. Els fragments surten dels cofres.', { a: save.heroes.length, b: META.HERO_IDS.length })));
+  cap.append(el('h2', 'titol', 'Herois'), el('p', 'sub', T('En tens {a} de {b}. Els fragments, a les gerres.', { a: save.heroes.length, b: META.HERO_IDS.length })));
   const list = el('div', 'rotlle galeria');
   RARS.forEach((d, r) => {
     const L = META.HERO_IDS.filter((id) => rarDe(id) === r);
@@ -146,7 +146,7 @@ export function herois(c) {
 // ---------- La fitxa ----------
 
 // Un text amb les xifres marcades
-function ambXifres(t, cls) {
+export function ambXifres(t, cls) {
   const e = el('span', cls);
   for (const [i, s] of t.split(/(\d+(?:[.,]\d+)?(?:[\s\u00a0]?%)?)/).entries()) if (s) e.append(i % 2 ? el('b', 'xf', put(s)) : s);
   return e;
@@ -262,9 +262,9 @@ export function fitxa(c, id, fresc = null) {
     const falta = lv.need - lv.into;
     const p = el('p', 'falten');
     p.append(iconEl(fragIcon(id), 22), el('span', null, falta === 1 ? 'Falta 1 fragment per tenir-lo' : T('Falten {n} fragments per tenir-lo', { n: falta })));
-    peu.append(p, button('Cofres', () => {
+    peu.append(p, button('Gerres', () => {
       close();
-      hubOpen('cofres');
+      hubOpen('cofres', 'gerres');
     }, 'puja pot'));
   }
   body.append(dalt, baix, masteryRow(c, id, () => fitxa(c, id)), peu);
@@ -277,7 +277,7 @@ export function fitxa(c, id, fresc = null) {
 // ---------- El que surt d'un cofre ----------
 
 // Els fragments, un al costat de l'altre: cada un amb quants n'han sortit i com queda la barra. L: el que torna `dona`, a fragments.js, per a cada heroi
-export function fragments(L) {
+export function fragments(L, mida = L.length > 3 ? 76 : 92) {
   const box = el('div', `fragments n${L.length}`);
   L.forEach((x, i) => {
     const r = rarDe(x.id);
@@ -285,7 +285,7 @@ export function fragments(L) {
     t.style.setProperty('--c', RARS[r].color);
     t.style.setProperty('--i', i);
     const ve = el('div', 'vidre');
-    ve.append(fragmentEl(x.id, L.length > 3 ? 76 : 92), el('b', 'mes', `+${x.n}`));
+    ve.append(fragmentEl(x.id, mida), el('b', 'mes', `+${x.n}`));
     t.append(ve, nomEl(x.id), x.nou ? el('b', 'es-nou', 'Nou!') : barraFrag({ into: x.ara, need: x.calen }, r, false));
     box.append(t);
   });

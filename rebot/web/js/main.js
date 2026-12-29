@@ -2416,7 +2416,7 @@ async function boot() {
     setTimeout(() => splash.remove(), 500);
   }
   // Paràmetres per a proves: ?granats=500&herois=tots&heroi=arlequi&millores=max&calabos=torre&dificultat=2
-  // ?granats=120, ?safirs=90, ?claus=3 i ?torxes=5 (o 5,300: en falten 300 segons per a la pròxima) en donen; ?cofres=2,1,1, de fusta, de ferro i d'or
+  // ?granats=120, ?safirs=90, ?claus=3 i ?torxes=5 (o 5,300: en falten 300 segons per a la pròxima) en donen; ?cofres=2,1,1,0,3 en dona de cada mena, per l'ordre de COFRE_IDS; ?obres=75, els cofres bons que ja s'han obert
   for (const k of ['granats', 'safirs', 'claus']) if (q.get(k)) save[k] = +q.get(k);
   if (q.get('torxes')) {
     const [n, seg] = q.get('torxes').split(',').map(Number);
@@ -2444,7 +2444,8 @@ async function boot() {
     const [r, l] = q.get('equip').split(',').map((x) => +x || 0);
     EQUIP.omple(save, Math.min(EQUIP.ULTIM, r), rng(+q.get('seed') || 5), null, l || 0);
   }
-  if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 9); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
+  if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 20); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
+  if (q.get('obres')) save.obres.n = +q.get('obres');
   if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar
   if (q.get('tutorial') === 'no') save.tutor = true;

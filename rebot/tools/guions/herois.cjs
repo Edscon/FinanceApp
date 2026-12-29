@@ -1,4 +1,4 @@
-// Captures i comprovacions dels herois: la graella per raresa, la fitxa de cadascun, els fragments que surten dels cofres, un heroi nou, comprar cofres,
+// Captures i comprovacions dels herois: la graella per raresa, la fitxa de cadascun, els fragments que surten de les gerres, un heroi nou,
 // el botí al final d'una partida i l'habilitat millorada.
 // Ús (una captura per crida, segons el paràmetre `captura`):
 //   node tools/play.cjs tools/guions/herois.cjs "captura=graella&dia=20000&nivell=1&frags=fanaler:9,arlequi:14,roc:23,arna:6,cremallot:4,escuder:3" 360 760 2
@@ -7,10 +7,8 @@
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=en&calma=1" 360 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&cofres=2,1,1" 360 760 2
-//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&cofres=2,1,1&idioma=es&text=2&calma=1" 320 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=compra&dia=20000&granats=5&claus=7" 360 760 2
-//   node tools/play.cjs tools/guions/herois.cjs "captura=compra&dia=20000&granats=5&claus=7&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&cofres=0,0,0,0,2,1" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&cofres=0,0,0,0,2,1&idioma=es&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=11&frags=fanaler:7" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=clavada&seed=7&pas=3&sala=hard&nivell=6" 360 760 2
 const { aInici } = require('./comu.cjs');
@@ -129,7 +127,7 @@ module.exports = async (page, shot) => {
     await page.click('.fitxa-heroi .tanca');
     await page.waitForTimeout(400);
     must(!(await page.locator('.vel.on').count()), 'la fitxa no es tanca');
-    // Un que no es té: enfosquit, diu quants en falten i porta als cofres
+    // Un que no es té: enfosquit, diu quants en falten i porta a les gerres
     await page.locator('.carta.heroi[data-id=arna]').scrollIntoViewIfNeeded();
     await page.click('.carta.heroi[data-id=arna]');
     await page.waitForTimeout(700);
@@ -138,21 +136,22 @@ module.exports = async (page, shot) => {
     await be('la fitxa tancada');
     await foto('488-heroi-tancat');
     await page.click('.fitxa-heroi .peu-fitxa .boto');
-    await page.waitForSelector('.rotlle.cofres', { timeout: 4000 });
+    await page.waitForSelector('.rotlle.baguls.de-gerres', { timeout: 4000 });
     must((await desat()).hero === 'fanaler', 'mirar una fitxa no ha de triar l’heroi');
   } else if (what === 'nou') {
-    // El cofre dona els fragments que faltaven: primer es presenta l'heroi, i després surt tot
+    // La gerra dona els fragments que faltaven: primer es presenta l'heroi, i després surt tot
     await page.click('.rombe[data-va=cofres]');
+    await page.waitForTimeout(400);
+    await page.click('.apartats [data-sub=gerres]');
     await page.waitForTimeout(500);
-    await be('els cofres');
-    await foto('489-cofres-fragments');
+    await be('les gerres');
     await R(() => { window.atzar = Math.random; Math.random = () => 0; });
-    await page.click('.carta.cofre[data-id=fusta] .obre');
+    await page.click('.gerra[data-id=fang] .obre');
     await page.waitForSelector('.vel.on .heroi-nou', { timeout: 6000 });
     await R(() => { Math.random = window.atzar; });
     await page.waitForTimeout(1500);
     const s = await desat();
-    must(s.heroes.includes('arlequi') && s.frag.arlequi === 2 && s.frag.fanaler === 2 && s.disc.heroes.includes('arlequi'), `l’heroi nou: ${JSON.stringify(s)}`);
+    must(s.heroes.includes('arlequi') && s.frag.fanaler === 4 && s.disc.heroes.includes('arlequi'), `l’heroi nou: ${JSON.stringify(s)}`);
     await be('un heroi nou');
     await foto('490-heroi-nou');
     await page.click('.heroi-nou .boto.pot');
@@ -160,42 +159,24 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(1500);
     must((await desat()).hero === 'arlequi', '«Juga-hi» no el tria');
     const L = await page.locator('.frag-surt').evaluateAll((E) => E.map((e) => [e.querySelector('.mes').textContent, e.classList.contains('nou')]));
-    must(JSON.stringify(L) === '[["+2",false],["+3",true]]', `els fragments que surten: ${JSON.stringify(L)}`);
-    await be('el que surt del cofre');
-    await foto('491-cofre-surt');
-    // El d'or: quatre herois
+    must(L.length === 4 && L[0][0] === '+4' && !L[0][1] && L[1][1] && L.slice(2).every((x) => !x[1]), `els fragments que surten: ${JSON.stringify(L)}`);
+    await be('el que surt de la gerra');
+    await foto('491-gerra-surt');
+    // La gerra negra: sis herois
     await R(() => window.rebotBack());
     await page.waitForTimeout(400);
     await R(() => { let k = 9; Math.random = () => (k = (k * 48271) % 2147483647) / 2147483647; });
-    await page.click('.carta.cofre[data-id=or] .obre');
+    await page.click('.gerra[data-id=negra] .obre');
     await page.waitForTimeout(2600);
-    for (let i = 0; i < 4 && (await page.locator('.vel.on .heroi-nou').count()); i++) {
+    for (let i = 0; i < 6 && (await page.locator('.vel.on .heroi-nou').count()); i++) {
       await be('un altre heroi nou');
       await page.click('.heroi-nou .boto.tria');
       await page.waitForTimeout(900);
     }
     await R(() => { Math.random = window.atzar; });
-    must((await page.locator('.frag-surt').count()) === 4, 'el cofre d’or dona fragments de quatre herois');
-    await be('el que surt del cofre d’or');
-    await foto('492-cofre-or');
-  } else if (what === 'compra') {
-    await page.click('.rombe[data-va=cofres]');
-    await page.waitForTimeout(500);
-    await be('els cofres');
-    const compra = async (id) => {
-      await page.locator(`.carta.cofre[data-id=${id}] .compra`).scrollIntoViewIfNeeded();
-      await page.click(`.carta.cofre[data-id=${id}] .compra`);
-      await page.waitForTimeout(350);
-      const s = await desat();
-      return [s.claus, s.granats, s.cofres.fusta || 0, s.cofres.ferro || 0, s.cofres.or || 0].join();
-    };
-    must((await compra('or')) === '3,5,0,0,1', 'comprar el d’or');
-    must((await compra('or')) === '3,5,0,0,1', 'el d’or s’ha comprat sense prou claus');
-    must((await compra('ferro')) === '1,5,0,1,1', 'comprar el de ferro');
-    must((await compra('fusta')) === '0,5,1,1,1', 'comprar el de fusta');
-    must((await compra('fusta')) === '0,5,1,1,1', 'el de fusta s’ha comprat sense claus');
-    must((await page.locator('.carta.cofre .compra.car').count()) === 3 && (await page.locator('.carta.cofre .obre').count()) === 3, 'els botons no diuen el que es pot fer');
-    await be('els cofres, comprats');
+    must((await page.locator('.frag-surt').count()) === 6, 'la gerra negra dona fragments de sis herois');
+    await be('el que surt de la gerra negra');
+    await foto('492-gerra-negra');
   } else if (what === 'final') {
     // En acabar una partida es recullen granats i cofres, i a l'inici l'heroi puja amb els seus fragments
     await R(() => {

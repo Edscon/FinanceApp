@@ -4,6 +4,7 @@ import { el, button, frame, iconEl, spriteEl, show, close, hash, hubRefresh, sha
 import * as MAPA from './mapes.js';
 import { NITS, FOES, GRAUS, MAX_GRAU, FONS, grauFons } from './eixam-dades.js';
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, xifra } from './eixam-troballes.js';
+import { COFRES } from './cofres.js';
 import { aconseguits } from './monedes-panell.js';
 import { carrega } from './imatges.js';
 import { totDe } from './carregues.js';
@@ -87,7 +88,7 @@ function targeta(c, id) {
   card.append(tx);
   const fitxa = quadret('info', '?', 'Informació del mapa', () => informacio(c, id));
   // El cofre: els quatre premis del mapa i, quan ja s'han cobrat tots, els de l'Abisme
-  const bagul = quadret('cofre', spriteEl('cofre_fusta', 27), 'Cofre del mapa', () => (acabat(save, id) ? abisme(c, id) : tresor(c, id)));
+  const bagul = quadret('cofre', spriteEl(COFRES.fusta.art, 27), 'Cofre del mapa', () => (acabat(save, id) ? abisme(c, id) : tresor(c, id)));
   if (MAPA.perCobrar(save, id)) bagul.classList.add('pendent');
   const eines = el('div', 'eines');
   eines.append(fitxa, bagul);
@@ -156,7 +157,7 @@ function tresor(c, id) {
   const { save } = c.o;
   const { node, marc, list } = finestra('', null, 'cofre-mapa', () => close());
   const bagul = el('div', 'bagul');
-  bagul.append(spriteEl('cofre_ferro', 52));
+  bagul.append(spriteEl(COFRES.or.art, 62));
   marc.prepend(bagul);
   list.before(el('h2', 'nom-f', 'Cofre del mapa'));
   const L = MAPA.cofre(save, id);
@@ -198,7 +199,7 @@ function premis(p, pla = false) {
   for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['claus', 'clau'], ['torxes', 'torxa']]) if (p[k]) posa(`de-${k}`, iconEl(ic, pla ? 21 : 24), p[k]);
   const C = {};
   for (const id of [...(p.cofre ? [p.cofre] : []), ...(p.cofres || [])]) C[id] = (C[id] || 0) + 1;
-  for (const id in C) posa('de-cofre', spriteEl(`cofre_${id}`, pla ? 27 : 30), C[id]);
+  for (const id in C) posa('de-cofre', spriteEl(COFRES[id].art, pla ? 27 : 30), C[id]);
   return box;
 }
 
@@ -249,7 +250,7 @@ function nivellEl(n, fet, ara) {
   return x;
 }
 
-const embolcall = (...L) => {
+export const embolcall = (...L) => {
   const body = el('div', 'cos de-finestra');
   body.append(...L);
   return body;
@@ -348,20 +349,24 @@ function objectes(c, id) {
 }
 function fitxaObjecte(body, k) {
   const d = TROBALLES[k];
-  const vel = el('div', 'damunt');
-  const tanca = () => vel.remove();
-  const f = el('div', `fitxa-obj r${d.rar}`);
-  frame(f, { fill: '#1c1b21', inner: '#6d665f', line: 2.2, shade: 0.12, light: 0.03, seed: 83 });
-  const nom = el('div', 'nom');
-  nom.append(el('small', null, RARESES[d.rar].name), el('span', null, d.name));
-  const q = el('span', 'quadret');
-  frame(q, { fill: '#0f0e12', inner: '#4a4750', line: 1.4, k: 2, seed: 85 });
-  q.append(iconEl(iconaDe(k), 46));
-  const row = el('div', 'fila-obj');
   const [a, b] = tr(d.desc).split('{x}');
   const p = el('p', null, put(a));
   if (b != null) p.append(el('b', null, num(xifra(k, 1))), b);
-  row.append(q, p);
+  fitxaDamunt(body, { r: d.rar, petit: RARESES[d.rar].name, nom: d.name, figura: iconEl(iconaDe(k), 46), cos: p });
+}
+// La fitxa d'una cosa de la llista, a sobre de la finestra. petit: el que va davant del nom. sola: la figura, sense quadre
+export function fitxaDamunt(body, { r = 0, petit, nom: titol, figura, cos, sola = false }) {
+  const vel = el('div', 'damunt');
+  const tanca = () => vel.remove();
+  const f = el('div', `fitxa-obj r${r}`);
+  frame(f, { fill: '#1c1b21', inner: '#6d665f', line: 2.2, shade: 0.12, light: 0.03, seed: 83 });
+  const nom = el('div', 'nom');
+  nom.append(el('small', null, petit), el('span', null, titol));
+  const q = el('span', sola ? 'figura-sola' : 'quadret');
+  if (!sola) frame(q, { fill: '#0f0e12', inner: '#4a4750', line: 1.4, k: 2, seed: 85 });
+  q.append(figura);
+  const row = el('div', 'fila-obj');
+  row.append(q, cos);
   f.append(nom, row, creu(tanca));
   vel.append(f);
   vel.addEventListener('click', (e) => {

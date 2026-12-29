@@ -6,7 +6,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { playRun } from './partida.mjs';
 import * as META from '../web/js/meta.js';
-import { addChest, openChest, COFRE_IDS } from '../web/js/cofres.js';
+import { addChest, obre, tria, COFRE_IDS } from '../web/js/cofres.js';
 import { rng } from '../web/js/ink.js';
 import { HEROES, ENEMIES } from '../web/js/data.js';
 import { ZONES, DUNGEONS, RULES } from '../web/js/run.js';
@@ -22,7 +22,7 @@ export function saveAt(frac) {
   return save;
 }
 
-// Què fa un jugador amb els granats que té: tantes millores com pot pagar, i li toquen a l'atzar (els herois no es compren: surten dels cofres)
+// Què fa un jugador amb els granats que té: tantes millores com pot pagar, i li toquen a l'atzar (els herois no es compren: surten de les gerres)
 function spend(save, rnd) {
   while (META.millora(save, rnd));
   return META.preuMillora(save) === null;
@@ -44,7 +44,7 @@ function career(seed, skill, cap = 60, steady = false) {
     if (save.gifts > 0) save.gifts--;
     save.granats += r.granats;
     for (const id of r.chests) addChest(save, id);
-    for (const id of COFRE_IDS) while (openChest(save, id, chance));
+    for (const id of COFRE_IDS) while (save.cofres[id]) if (obre(save, id, 1, { rnd: chance }).tria) tria(save, 0);
     while (META.levelUp(save, save.hero));
     if ([3, 5, 10, 20].includes(i)) out.trace.push(META.heroLevel(save, save.hero).level);
     if (i === 1) out.first = r.zone * 6 + r.step;

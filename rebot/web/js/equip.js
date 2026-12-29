@@ -133,8 +133,13 @@ export const MAX_PECES = 100; // les que hi caben; si en surt una altra, es ven 
 export const VEN = [2, 5, 9, 15, 25, 36, 55, 100, 180]; // granats que dona una peça de cada grau, sense comptar-hi els que s'hi han posat
 const PREU = { base: 2, cada: 3 }; // el que costa el primer nivell, i cada quants puja un granat
 
-// Què surt de cada cofre: el pes de cada grau
-export const SURT = { fusta: [82, 16, 0, 2], ferro: [45, 42, 0, 12, 0, 0, 1], or: [0, 60, 0, 34, 0, 0, 6] };
+// Què surt de cada cofre: la probabilitat de cada grau, en tants per cent. Els bons (vegeu cofres.js) en tenen una per nivell
+export const SURT = { fusta: [82, 16, 0, 2], ferro: [60, 33, 0, 7] };
+export const NIVELLS = [
+  [52, 38, 0, 9.5, 0, 0, 0.5], [48, 40, 0, 11.3, 0, 0, 0.7], [44, 42, 0, 13, 0, 0, 1], [40, 43.7, 0, 15, 0, 0, 1.3],
+  [36, 45.3, 0, 17, 0, 0, 1.7], [31, 47.8, 0, 19, 0, 0, 2.2], [26, 50.2, 0, 21, 0, 0, 2.8], [20, 53, 0, 23.5, 0, 0, 3.5],
+];
+export const pesos = (id, nivell = 1) => SURT[id] || NIVELLS[nivell - 1];
 
 // ---------- Una peça ----------
 // { i: número propi, m: model, r: grau, l: nivell, b: 1 si està bloquejada (ni es ven ni es trenca) }
@@ -152,13 +157,14 @@ export function valor(p, l = p.l) {
 export const ratlles = (p) => PECES[p.m].mes.map((q, k) => ({ q, r: OBRE[k], obert: p.r >= OBRE[k], amagada: k === AMAGADA && p.r < OBRE[k] }));
 
 export const nova = (m, r = 0, l = 0) => ({ m, r, l });
-// La peça que surt d'un cofre
-export function deCofre(id, rnd = Math.random) {
-  const w = SURT[id];
+// La peça que surt d'un cofre. nivell: el dels bons. lloc: si ha de ser d'un lloc del cos concret
+export function deCofre(id, rnd = Math.random, nivell = 1, lloc = null) {
+  const w = pesos(id, nivell);
   let k = rnd() * w.reduce((a, b) => a + b, 0);
   let r = 0;
   while (r < w.length - 1 && (k -= w[r]) > 0) r++;
-  return nova(PECA_IDS[Math.floor(rnd() * PECA_IDS.length)], r);
+  const L = lloc ? MODELS[lloc] : PECA_IDS;
+  return nova(L[Math.floor(rnd() * L.length)], r);
 }
 
 // ---------- El desat ----------

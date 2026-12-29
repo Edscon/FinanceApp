@@ -64,6 +64,8 @@ OBJECTES = dict(
     esquerda=.68, esquerda_tocada=.68, mercader=.84, erico=.98, casera=.88, fornal=.9, taula_te=.62, llit=.86, carbo=.66, armadura=1, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
     barrots=.6, barrots_baix=.6, barrots_dret=.6, barrots_dret_baix=.6, gabia=.7,
     cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74)
+# Els cofres i les gerres del campament (fig_baguls.py): a la seva pantalla es veuen ben grossos
+BAGULS = {n: .75 for n in 'bagul_vell bagul_triar bagul_rei bagul_ferrer gerra_fang gerra_negra gerra_reial'.split()}
 # El camp de nit de L'Eixam (fig_camp.py)
 NIT = dict(
     nit_tomba1=.92, nit_tomba2=.88, nit_creu1=.95, nit_creu2=.9, nit_angel=1.05, nit_arbre1=1.25, nit_arbre2=1, nit_tanca1=.88, nit_tanca2=.88, nit_tanca3=.88,
@@ -119,6 +121,7 @@ GRUPS = [
     ('fin', 9, CAPS),  # a L'Eixam es veuen gairebé el doble de grossos
     ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
     ('fin', 7, DELTRET),
+    ('fin', 14, BAGULS),
     ('fin', 6, {**NIT, **PANTA, **FARGA, **VILA, **GEODA, **LLOCS}),
     ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS, **TRANQUILS, **DELSCAPS}),
     ('fin', 5.5, ULTI),
@@ -145,6 +148,7 @@ FULLS = [
         garsa garsa_a oliba oliba_a monjo monjo_a llot llot_a bomba bomba_a orbe carta foc? focblau? toll_cera teranyina terra_manta roca roca_panta bota
         terra_cera terra_fulles terra_palla terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros terra_toll terra_encenalls terra_claus
         nit_estelles nit_runes columna runa'''),
+    ('baguls', 'bagul_* gerra_fang gerra_negra gerra_reial'),  # els cofres del campament: amb l'inici
     ('ulti', 'diable* corb* u_*'),  # es baixa de fons: la primera ulti no surt fins al primer enemic fort
     ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* boc boc_a campana* batall baula clot corda_cap* nit_* portal_cementiri roca_vetlla
         terra_tardor terra_cercle'''),

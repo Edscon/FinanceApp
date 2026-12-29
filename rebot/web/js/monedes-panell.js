@@ -2,6 +2,7 @@
 // i «Objectes aconseguits». Les regles són a monedes.js.
 import { el, button, frame, iconEl, spriteEl, show, close, hash, hubRefresh, shake, RAR_LINE } from './ui.js';
 import { MONEDES, MONEDA_IDS, TORXA, CANVIS, refes, falta, quant, potCanviar, canvia } from './monedes.js';
+import { COFRES, COFRE_IDS } from './cofres.js';
 import { queObre } from './proeses.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
@@ -20,7 +21,7 @@ export function prizeEl(p, size = 18) {
   }
   if (p.cofre) {
     const x = el('span', 'de-cofre');
-    x.append(spriteEl(`cofre_${p.cofre}`, size * 1.7));
+    x.append(spriteEl(COFRES[p.cofre].art, size * 1.7));
     box.append(x);
   }
   return box;
@@ -169,6 +170,16 @@ function canviEl(c, k) {
 
 // ---------- Objectes aconseguits ----------
 
+// Una caixa amb una cosa i quantes n'hi ha. mida: en unitats de pantalla
+export function caixaPremi(icona, n, mida = 74) {
+  const q = el('div', 'casella-premi');
+  if (mida !== 74) q.style.setProperty('--m', mida);
+  frame(q, { fill: '#141318', inner: '#7d756b', line: 2, shade: 0.12, light: 0.02, k: 2, seed: 11 + mida });
+  q.append(icona);
+  if (n) q.append(el('b', null, num(n)));
+  return q;
+}
+
 // Tot el que s'acaba d'aconseguir, sobre un fons gairebé negre: una caixa per cosa i un sol botó. premi: el de `dona` (monedes.js) i, a més,
 // obre: [proeses] que han obert un artefacte o una ulti. nota: una frase, si cal dir d'on surt. peces: caselles ja fetes
 // (vegeu `casella` a equip-panell.js). Retorna fals si no hi havia res per ensenyar
@@ -182,11 +193,7 @@ export function aconseguits(premi, { nota = null, onClose = null, titol = 'Objec
   }
   const cosa = (cls, icona, n, nom, mostra = false) => {
     const x = el('div', `cosa ${cls}`);
-    const q = el('div', 'casella-premi');
-    frame(q, { fill: '#141318', inner: '#7d756b', line: 2, shade: 0.12, light: 0.02, k: 2, seed: 11 + coses.length });
-    q.append(icona);
-    if (n) q.append(el('b', null, num(n)));
-    x.append(q);
+    x.append(caixaPremi(icona, n));
     if (mostra) x.append(el('span', null, nom));
     else x.setAttribute('aria-label', put(`${n ? `${num(n)} ` : ''}${tr(nom)}`));
     x.style.setProperty('--i', coses.length);
@@ -195,7 +202,7 @@ export function aconseguits(premi, { nota = null, onClose = null, titol = 'Objec
   for (const k of ORDRE) if (premi[k]) cosa(`de-${k}`, iconEl(MONEDES[k].icon, 46), premi[k], MONEDES[k].name);
   const C = {};
   for (const id of [...(premi.cofre ? [premi.cofre] : []), ...(premi.cofres || [])]) C[id] = (C[id] || 0) + 1;
-  for (const id of ['fusta', 'ferro', 'or']) if (C[id]) cosa('de-cofre', spriteEl(`cofre_${id}`, 56), C[id], 'Cofres');
+  for (const id of COFRE_IDS) if (C[id]) cosa('de-cofre', spriteEl(COFRES[id].art, 58), C[id], COFRES[id].name);
   for (const p of premi.obre || []) cosa('nova', iconEl(queObre(p).icon, 52), 0, queObre(p).name, true);
   if (!coses.length) return false;
   const body = el('div', 'cos aconseguits');

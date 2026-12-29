@@ -3,8 +3,8 @@
 //   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&herois=tots&heroi=escuder&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&herois=tots&heroi=carter&dia=20000&idioma=es" 360 600 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&dia=20000&idioma=en&text=2&calma=1" 320 640 1
-//   node tools/play.cjs tools/guions/equip.cjs "captura=buit&granats=3&cofres=1,1,1&dia=20000" 360 760 2
-//   node tools/play.cjs tools/guions/equip.cjs "captura=buit&granats=3&cofres=1,1,1&dia=20000&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/equip.cjs "captura=buit&granats=3&cofres=1,1,1,1&dia=20000" 360 760 2
+//   node tools/play.cjs tools/guions/equip.cjs "captura=buit&granats=3&cofres=1,1,1,1&dia=20000&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=vell" 360 760 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=camp&mode=eixam&equip=7,20&seed=3&fet=no&mercat=no&cofre=no&indret=no&temps=200&arts=orbes:2,tall:2,espurna:1&ulti=correfoc:2" 360 760 2
 //   node tools/play.cjs tools/guions/equip.cjs "captura=camp&mode=eixam&equip=7,20&seed=4&fet=no&mercat=no&cofre=no&indret=no&temps=200&arts=orbes:2,tall:2,espurna:1&ulti=correfoc:2&idioma=es&text=2&calma=1" 320 640 1
@@ -282,16 +282,6 @@ module.exports = async (page, shot) => {
     return;
   }
 
-  // Un cofre obert: si porta els últims fragments d'un heroi que no es tenia, primer es veu ell, i després el que hi ha a dins
-  const dinsDelCofre = async () => {
-    await page.waitForSelector('.vel.on .de-peca, .vel.on .heroi-nou', { timeout: 8000 });
-    while (await page.locator('.vel.on .heroi-nou').count()) {
-      await page.click('.vel.on .heroi-nou .tria');
-      await page.waitForTimeout(400);
-    }
-    await page.waitForSelector('.vel.on .de-peca', { timeout: 5000 });
-  };
-
   if (what === 'buit') {
     // Sense cap peça: diu d'on surten i hi porta. El primer cofre en dona una, i ja queda posada
     await obre();
@@ -304,26 +294,31 @@ module.exports = async (page, shot) => {
     await R(() => window.rebotBack());
     await page.waitForTimeout(300);
     await page.click('.peces .buit .boto');
-    await page.waitForSelector('.carta[data-id=fusta]', { timeout: 5000 });
-    await be('els cofres');
-    for (const [i, id] of ['fusta', 'ferro', 'or'].entries()) {
-      await page.locator(`.carta[data-id=${id}] .boto, .carta[data-id=${id}] .obre`).first().click();
-      await dinsDelCofre();
-      await page.waitForTimeout(1300);
+    await page.waitForSelector('.baguls [data-id=fusta]', { timeout: 5000 });
+    for (const [i, id] of ['fusta', 'ferro', 'or', 'ferrer'].entries()) {
+      await page.locator(`.baguls [data-id=${id}] .obre`).first().scrollIntoViewIfNeeded();
+      await page.locator(`.baguls [data-id=${id}] .obre`).first().click();
+      if (id === 'ferro') {
+        await page.waitForSelector('.vel.on .cinc .peca', { timeout: 8000 });
+        await page.locator('.vel.on .cinc .peca').nth(2).click();
+        await page.click('.vel.on .tria-peca .boto');
+        await page.waitForTimeout(500);
+      } else await page.waitForSelector('.vel.on .obrint.obert .de-peca', { timeout: 8000 });
+      await page.waitForTimeout(900);
       const d = await desat();
       must(d.peces.length === i + 1, `el cofre ${id} no ha donat cap peça`);
       if (!i) must(Object.keys(d.posat).length === 1, 'la primera peça no queda posada');
       await be(`el cofre ${id}`);
       await escrit(`el cofre ${id}`);
       if (id === 'or') await foto('cofre-peca', 'equip');
-      await R(() => window.rebotBack());
+      if (id !== 'ferro') await R(() => window.rebotBack());
       await page.waitForTimeout(400);
     }
     return;
   }
 
   if (what === 'vell') {
-    // Un desat de la 0.062: els vidres són granats, i hi ha dos cofres de ferro més per estrenar l'equip, un sol cop
+    // Un desat de la 0.062: els vidres són granats, i hi ha dues calaixeres més per estrenar l'equip, un sol cop
     const obreAmb = async (canvia) => {
       await R((c) => {
         history.replaceState(null, '', `${location.pathname}?tutorial=no`);
@@ -343,8 +338,12 @@ module.exports = async (page, shot) => {
     const a = await obreAmb(true);
     must(a.join() === '37,3,0,false', `un desat d’abans: ${a}`);
     await R(() => window.rebot.save && document.querySelector('.rombe[data-va=cofres]').click());
-    await page.locator('.carta[data-id=ferro] .boto, .carta[data-id=ferro] .obre').first().click();
-    await dinsDelCofre();
+    await page.locator('.baguls [data-id=ferro] .obre').scrollIntoViewIfNeeded();
+    await page.locator('.baguls [data-id=ferro] .obre').click();
+    await page.waitForSelector('.vel.on .cinc .peca', { timeout: 8000 });
+    await page.locator('.vel.on .cinc .peca').first().click();
+    await page.click('.vel.on .tria-peca .boto');
+    await page.waitForTimeout(500);
     const b = await obreAmb(false);
     must(b[1] === 2 && b[2] === 1, `en tornar-hi: ${b}`);
     return;

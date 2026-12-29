@@ -1,21 +1,14 @@
-// panells.js — els apartats de la pantalla d'inici: rebots, rànquing, cofres, missions i regal del dia.
+// panells.js — els apartats de la pantalla d'inici: rebots, rànquing, missions i regal del dia.
 // Cada funció omple `c.mid` amb una capçalera i una llista, com la resta de pestanyes del campament (vegeu ui.js).
-import { el, button, frame, iconEl, spriteEl, caraEl, hash, show, close, hubRefresh, shake, RAR_LINE } from './ui.js';
+import { el, button, frame, iconEl, caraEl, hash, hubRefresh, RAR_LINE } from './ui.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
 import { NITS, RUTA, PASSOS } from './eixam-dades.js';
 import * as PROESA from './proeses.js';
 import * as RANG from './rang.js';
-import { HEROES } from './data.js';
 import { receptari } from './eixam-panells.js';
-import { sortida } from './equip-panell.js';
-import { fragments, heroiNou } from './herois-panell.js';
-import { SURTEN } from './fragments.js';
-import { rarDe } from './herois.js';
-import { GRAUS, SURT, colorDe } from './equip.js';
 import { T, tr, num, put } from './i18n.js';
-import { ACC } from './acces.js';
 import * as A from './audio.js';
 import { paintCard } from './inici.js';
 import { prizeEl, aconseguits } from './monedes-panell.js';
@@ -198,137 +191,6 @@ export function ranquing(c) {
 export function llibre(c) {
   const { save } = c.o;
   receptari({ save, mostra: c.o.mostra, onMarca: () => c.o.onChange('recepta', save.crida), onClose: () => hubRefresh() });
-}
-
-// ---------- Cofres ----------
-
-const DE_ON = { fusta: 'En deixa un cada cap de zona.', ferro: 'Per acabar una partida o totes les missions del dia.', or: 'El primer cop que vences un mapa.' };
-
-export function chestsPanel(c) {
-  const { save } = c.o;
-  const list = el('div', 'rotlle cofres');
-  for (const id of [...COFRES.COFRE_IDS].reverse()) {
-    const d = COFRES.COFRES[id];
-    const n = save.cofres[id] || 0;
-    const card = el('div', `carta cofre${n ? '' : ' buit'}`);
-    card.dataset.id = id;
-    frame(card, { fill: n ? '#22212a' : '#1c1b21', inner: n ? { fusta: '#8a6a4a', ferro: '#7f8da8', or: '#c9963a' }[id] : RAR_LINE[0], seed: hash(id) });
-    const ic = el('div', 'ic');
-    ic.append(spriteEl(`cofre_${id}`, 66));
-    if (n) ic.append(el('b', 'compte', `×${n}`));
-    const tx = el('div', 'tx');
-    tx.append(el('div', 'nom', d.name));
-    // Els fragments: els de l'heroi que es porta i els d'uns quants més, i de quines rareses poden ser
-    const S = SURTEN[id];
-    const fr = el('div', 'dins de-frags');
-    fr.append(iconEl(`frag${rarDe(save.hero)}`, 19), el('span', null, put(`${S.propis[0]}–${S.propis[1]} · ${tr(HEROES[save.hero].name)}`)));
-    fr.append(el('span', 'mes', S.altres === 1 ? 'i un altre heroi' : T('i {n} herois més', { n: S.altres })));
-    tx.append(fr);
-    const what = el('div', 'dins');
-    what.append(el('span', null, `${d.granats[0]}–${d.granats[1]}`), iconEl('granat', 15));
-    tx.append(what);
-    // Sempre hi ha una peça d'equip: què és més fàcil que hi surti
-    const w = SURT[id];
-    const tot = w.reduce((a, b) => a + b, 0);
-    const odds = el('div', 'dins odds');
-    odds.append(el('span', null, 'Una peça:'));
-    w.forEach((x, r) => {
-      if (!x) return;
-      const o = el('b', null, T('{n} %', { n: Math.round((100 * x) / tot) }));
-      o.style.color = colorDe(r);
-      o.setAttribute('aria-label', `${tr(GRAUS[r].name)}: ${Math.round((100 * x) / tot)} %`);
-      odds.append(o);
-    });
-    tx.append(odds);
-    if (d.gift) {
-      const g = el('div', 'dins relic');
-      g.append(iconEl('bossa', 16), el('span', null, d.gift === 1 ? 'Una relíquia de sortida' : 'A vegades, una relíquia de sortida'));
-      tx.append(g);
-    }
-    if (!n) tx.append(el('div', 'desc', DE_ON[id]));
-    card.append(ic, tx);
-    // Obrir-ne un, o comprar-ne amb claus
-    const bot = el('div', 'botons');
-    if (n) bot.append(button('Obre', () => openOne(c, id), 'obre'));
-    const preu = COFRES.PREUS[id];
-    const pot = COFRES.canBuyChest(save, id);
-    const compra = button('Compra', () => {
-      if (!COFRES.buyChest(save, id)) {
-        shake(compra);
-        return;
-      }
-      A.play('buy');
-      c.o.onChange('compra-cofre', id);
-      hubRefresh(id);
-    }, `petit compra${pot ? '' : ' car'}`);
-    compra.append(el('b', null, String(preu)), iconEl('clau', 20));
-    compra.setAttribute('aria-label', put(`${tr('Compra')}: ${tr(d.name)}, ${preu} ${tr(preu === 1 ? 'clau' : 'claus')}`));
-    bot.append(compra);
-    card.append(bot);
-    list.append(card);
-  }
-  c.mid.append(head('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'A dins hi ha fragments d’heroi, una peça d’equip i granats.'), list);
-  return list;
-}
-
-// Obre un cofre a la vista: tremola, s'obre i surt el que hi ha
-export function openOne(c, id) {
-  const { save } = c.o;
-  const got = COFRES.openChest(save, id);
-  if (!got) return;
-  c.o.onChange('cofre', id);
-  const body = el('div', 'cos obertura');
-  const stage = el('div', 'escena');
-  const shut = spriteEl(`cofre_${id}`, 150);
-  stage.append(el('i', 'raig'), shut);
-  const loot = el('div', 'boti');
-  body.append(el('h2', 'titol', COFRES.COFRES[id].name), stage, loot);
-  const leave = () => {
-    close();
-    hubRefresh();
-  };
-  const nous = got.frags.filter((x) => x.nou).sort((a, b) => rarDe(a.id) - rarDe(b.id)); // el més rar, l'últim
-  const reveal = () => {
-    if (!shut.isConnected) return;
-    A.play('buy');
-    stage.classList.add('obert');
-    shut.replaceWith(spriteEl(`cofre_${id}_obert`, 150));
-    const cell = (icon, n, label) => {
-      const x = el('div', 'troballa');
-      x.append(icon, el('b', null, n), el('span', null, label));
-      return x;
-    };
-    if (got.frags.length) stage.after(fragments(got.frags));
-    loot.append(cell(iconEl('granat', 34), `+${got.granats}`, 'granats'));
-    if (got.gift) loot.append(cell(iconEl('bossa', 34), '+1', 'relíquia de sortida'));
-    body.insertBefore(sortida(got.equip), loot);
-    if (got.equip.peca.r > 2) A.play('fusio');
-    if (save.cofres[id] > 0) {
-      body.append(button(T('Obre’n un altre ({n})', { n: save.cofres[id] }), () => {
-        close(true);
-        openOne(c, id);
-      }));
-      body.append(button('Torna', leave, 'fluix'));
-    } else body.append(button('Recull-ho', leave));
-  };
-  const mostra = () => {
-    show(body, 'ple').back = leave;
-    reveal();
-  };
-  // Si hi ha els últims fragments d'un heroi que no es tenia, primer es veu ell, sol
-  const presenta = () => (nous.length ? heroiNou(c, nous.shift(), presenta) : mostra());
-  const obre = () => {
-    if (!shut.isConnected) return;
-    if (nous.length) presenta();
-    else reveal();
-  };
-  show(body, 'ple').back = leave;
-  A.play('pick');
-  if (ACC.calm) obre();
-  else {
-    stage.classList.add('tremola');
-    setTimeout(obre, 620);
-  }
 }
 
 // ---------- Missions ----------

@@ -4,6 +4,7 @@ import { el, button, frame, iconEl, spriteEl, caraEl, show, close, trobEl } from
 import { featPrize } from './panells.js';
 import { ambNom, RIVALS } from './rang.js';
 import { PROESES } from './eixam-dades.js';
+import { COFRES } from './cofres.js';
 import { queObre } from './proeses.js';
 import { mesDe, MES } from './monedes.js';
 import { mira, marca } from './anuncis.js';
@@ -69,7 +70,7 @@ export function ending(o) {
     if (loot.claus) cr.append(iconEl('clau', 26), el('b', null, `×${loot.claus}`));
     const C = {};
     for (const id of loot.chests) C[id] = (C[id] || 0) + 1;
-    for (const id in C) cr.append(spriteEl(`cofre_${id}`, 32), el('b', null, `×${C[id]}`));
+    for (const id in C) cr.append(spriteEl(COFRES[id].art, 34), el('b', null, `×${C[id]}`));
     card.append(cr);
   }
   body.append(card);

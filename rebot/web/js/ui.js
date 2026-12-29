@@ -19,6 +19,7 @@ import { millores } from './millores-panell.js';
 import * as EQUIP from './equip-panell.js';
 import * as HEROIS from './herois-panell.js';
 import { mapes } from './mapes-panell.js';
+import { cofres } from './cofres-panell.js';
 import { algunPerCobrar } from './mapes.js';
 import { capsalera, monedes, prizeEl, aconseguits } from './monedes-panell.js';
 import * as A from './audio.js';
@@ -744,7 +745,7 @@ export function mastery({ save, id, onChange, onClose }) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, modes: PANELL.modes, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, monedes, millores };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, modes: PANELL.modes, rang: PANELL.ranquing, cofres, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, monedes, millores };
 
 // Els punts d'avís (el que es pot recollir, obrir o pujar) i quin apartat és obert
 export function hubAvisos() {
@@ -753,7 +754,7 @@ export function hubAvisos() {
   const { save } = c.o;
   const marks = {
     missions: COFRES.pending(save) > 0 || save.proeses.noves.length > 0,
-    cofres: COFRES.chests(save) > 0,
+    cofres: COFRES.chests(save) > 0 || COFRES.perObrir(save, c.o.day),
     regal: COFRES.giftReady(save, c.o.day),
     fites: CODEX.claimable(save) > 0,
     herois: save.heroes.some((id) => META.canLevel(save, id)),
@@ -776,9 +777,10 @@ export function hubRefresh(flash = null) {
   c.node.classList.toggle('panell', !!c.tab);
   c.node.classList.toggle('de-tria', c.tab === 'mapes');
   c.node.classList.toggle('de-feina', !!c.feina);
-  const again = !!c.list && c.kept === `${c.tab}/${c.sub}`;
+  const aqui = `${c.tab}/${c.sub}/${c.gerres ? 'gerres' : ''}`;
+  const again = !!c.list && c.kept === aqui;
   const keep = again ? c.list.scrollTop : 0;
-  c.kept = `${c.tab}/${c.sub}`;
+  c.kept = aqui;
   c.mid.textContent = '';
   c.list = null;
   if (!c.tab) {
@@ -807,7 +809,8 @@ export function hubRefresh(flash = null) {
 export function hubOpen(tab, sub = null, flash = null) {
   const c = camp;
   if (!c || c.leaving) return;
-  if (sub) c.sub = sub;
+  if (tab === 'cofres') c.gerres = sub === 'gerres';
+  else if (sub) c.sub = sub;
   c.tab = tab;
   c.feina = null;
   hubRefresh(tab && flash);

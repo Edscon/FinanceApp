@@ -636,11 +636,3 @@ function resum(c) {
   body.append(button('Torna', () => close(), 'fluix'));
   show(body, 'fosc').back = () => close();
 }
-
-// La peça que ha sortit d'un cofre (vegeu `openOne` a panells.js). x: { peca, posada, granats }
-export function sortida(x) {
-  const e = el('div', 'troballa de-peca');
-  e.style.setProperty('--c', EQ.colorDe(x.peca.r));
-  e.append(casella(x.peca, { size: 74 }), el('span', 'nom-peca', PECES[x.peca.m].name), el('span', null, x.granats ? T('No hi cabia: +{n} granats', { n: x.granats }) : GRAUS[x.peca.r].name));
-  return e;
-}

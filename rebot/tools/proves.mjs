@@ -727,9 +727,9 @@ test('els calabossos: cada un s’obre vencent l’anterior, i cada dificultat, 
     run.won = true;
     const o = META.opens(save, run);
     assert.deepEqual(n < RUN.MAX_LEVEL ? [o.next, o.level] : o, n < RUN.MAX_LEVEL ? [null, n + 1] : null);
-    assert.equal(META.bankRun(save, run, 10).chests.at(-1), 'or', RUN.LEVELS[n].name);
+    assert.equal(META.bankRun(save, run, 10).chests.at(-2), 'or', RUN.LEVELS[n].name);
     assert.equal(META.wonAt(save, 0), n + 1);
-    assert.equal(META.bankRun(save, run, 10).chests.at(-1), 'ferro');
+    assert.equal(META.bankRun(save, run, 10).chests.at(-2), 'ferro');
   }
   // La Torre obre la Vila Buida, encara que a la llista hi hagi altres modes entremig; i l'últim calabós no n'obre cap
   const VILA = RUN.DUNGEONS.findIndex((d) => d.id === 'vila');
@@ -1411,33 +1411,33 @@ test('els fragments: els rars costen més, no en surten de més i, quan ja no en
     let k = seed;
     return () => ((k = (k * 48271) % 2147483647) / 2147483647);
   };
-  // De cada raresa, tants com toca: el primer dels altres d'un cofre de fusta, amb tothom per obrir
+  // De cada raresa, tants com toca: el primer dels altres d'una gerra de fang, amb tothom per obrir
   const n = [0, 0, 0, 0];
   const r = rnd(77);
   for (let i = 0; i < 3000; i++) {
     const s = META.newSave();
-    n[HL.rarDe(FRAG.deCofre(s, 'fusta', r).frags[1].id)]++;
+    n[HL.rarDe(FRAG.deGerra(s, 'fang', r).frags[1].id)]++;
   }
-  FRAG.SURTEN.fusta.pes.forEach((w, k) => assert.ok(Math.abs(n[k] / 3000 - w / 100) < 0.035, `raresa ${k}: ${n}`));
+  FRAG.GERRES.fang.pes.forEach((w, k) => assert.ok(Math.abs(n[k] / 3000 - w / 100) < 0.035, `raresa ${k}: ${n}`));
   // L'heroi per obrir que en té més surt més que els altres de la seva raresa
   const c = {};
   for (let i = 0; i < 2000; i++) {
     const s = META.newSave();
     s.frag.roc = 4;
-    const id = FRAG.deCofre(s, 'fusta', r).frags[1].id;
+    const id = FRAG.deGerra(s, 'fang', r).frags[1].id;
     c[id] = (c[id] || 0) + 1;
   }
   assert.ok(c.roc > c.arlequi * 2, JSON.stringify(c));
-  // Obrint cofres i més cofres: tothom arriba al màxim, ningú no en té de més, i llavors surten granats
+  // Obrint gerres i més gerres: tothom arriba al màxim, ningú no en té de més, i llavors surten granats
   const save = META.newSave();
   for (let i = 0; i < 600; i++) {
-    FRAG.deCofre(save, 'or', r);
+    FRAG.deGerra(save, 'negra', r);
     for (const id of save.heroes) while (META.levelUp(save, id));
     if (i % 9 === 0) save.hero = save.heroes[i % save.heroes.length];
   }
   assert.deepEqual([save.heroes.length, save.frag, META.HERO_IDS.every((id) => META.heroLevel(save, id).level === HL.HERO_MAX)], [META.HERO_IDS.length, {}, true]);
-  const buit = FRAG.deCofre(save, 'or', r);
-  assert.ok(!buit.frags.length && buit.granats >= FRAG.SURTEN.or.propis[0] * FRAG.GRANATS);
+  const buit = FRAG.deGerra(save, 'negra', r);
+  assert.ok(!buit.frags.length && buit.granats >= FRAG.GERRES.negra.propis[0] * FRAG.GRANATS);
   // El desat: anada i tornada, i el que ve malmès
   const s2 = META.newSave();
   FRAG.dona(s2, 'arna', 6);
@@ -1447,17 +1447,168 @@ test('els fragments: els rars costen més, no en surten de més i, quan ja no en
   assert.equal(mal.frag.fanaler, HL.PRICE.reduce((a, b) => a + b, 0));
 });
 
-test('els cofres també es poden obrir amb claus, i com millors són, més en demanen', () => {
-  const save = META.newSave();
+test('obrir un cofre o una gerra: primer els guanyats, després les claus i, si no arriben, els safirs', () => {
+  const obre = (id, n, posa) => {
+    const s = Object.assign(META.newSave(), posa);
+    const p = COFRES.preu(s, id, n);
+    const got = COFRES.obre(s, id, n, { rnd: () => 0.5 });
+    return { p, got, s };
+  };
   for (const id of COFRES.COFRE_IDS) {
-    const preu = COFRES.PREUS[id];
-    save.claus = preu - 1;
-    assert.deepEqual([COFRES.canBuyChest(save, id), COFRES.buyChest(save, id), save.cofres[id] || 0], [false, null, 0]);
-    save.claus++;
-    assert.ok(COFRES.canBuyChest(save, id));
-    assert.deepEqual([COFRES.buyChest(save, id), save.claus, save.cofres[id]], [preu, 0, 1]);
+    const d = COFRES.COFRES[id];
+    // Un de guanyat no costa res més
+    let x = obre(id, 1, { cofres: { [id]: 1 }, claus: 50, safirs: 9999 });
+    assert.deepEqual([x.p.amb, x.got.n, x.s.cofres[id], x.s.claus, x.s.safirs], ['seu', 1, undefined, 50, 9999], id);
+    // Sense res, no se n'obre cap i no canvia res
+    x = obre(id, 1, {});
+    assert.deepEqual([x.p.pot, x.got, x.s.claus, x.s.safirs, x.s.equip.peces.length], [false, null, 0, 0, 0], id);
+    if (d.claus) {
+      x = obre(id, 1, { claus: d.claus, safirs: 9999 });
+      assert.deepEqual([x.p.amb, !!x.got, x.s.claus, x.s.safirs], ['clau', true, 0, 9999], id);
+      assert.equal(obre(id, 1, { claus: d.claus - 1 }).got, null, id);
+    }
+    if (d.safirs) {
+      x = obre(id, 1, { claus: (d.claus || 1) - 1, safirs: d.safirs + 5 });
+      assert.deepEqual([x.p.amb, !!x.got, x.s.safirs], ['safir', true, 5], id);
+      // De deu en deu, amb rebaixa
+      const deu = COFRES.preu(META.newSave(), id, COFRES.DEU).val;
+      assert.ok(deu < 10 * d.safirs && deu >= 8 * d.safirs, id);
+      x = obre(id, COFRES.DEU, { safirs: deu });
+      assert.deepEqual([x.got.n, x.s.safirs], [10, 0], id);
+    } else assert.equal(COFRES.preu(Object.assign(META.newSave(), { safirs: 1e6 }), id, 1).amb, 'clau', `${id}: només amb clau`);
   }
-  assert.ok(COFRES.PREUS.fusta < COFRES.PREUS.ferro && COFRES.PREUS.ferro < COFRES.PREUS.or);
+  // Com millors són, més costen
+  const c = (id) => COFRES.COFRES[id].claus;
+  const s = (id) => COFRES.COFRES[id].safirs;
+  assert.ok(c('fusta') < c('ferro') && c('ferro') < c('or') && c('fang') < c('negra') && s('fang') < s('negra') && s('negra') < s('reial'));
+});
+
+test('els dos cofres bàsics: un de franc cada dia, i prou', () => {
+  assert.deepEqual(COFRES.BASICS, ['fusta', 'ferro']);
+  const s = META.newSave();
+  assert.ok(COFRES.perObrir(s, 100));
+  assert.deepEqual([COFRES.obre(s, 'fusta', 1, { dia: 100 }).n, COFRES.obre(s, 'fusta', 1, { dia: 100 }), COFRES.franc(s, 'ferro', 100)], [1, null, true]);
+  assert.ok(COFRES.obre(s, 'ferro', 1, { dia: 100 }).tria.length === 5 && COFRES.perObrir(s, 100), 'queda una peça per triar');
+  COFRES.tria(s, 0);
+  assert.equal(COFRES.perObrir(s, 100), false);
+  // Es recorda en tancar el joc, i l'endemà n'hi torna a haver
+  const back = META.normalize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual([COFRES.franc(back, 'fusta', 100), COFRES.franc(back, 'fusta', 101), COFRES.franc(back, 'or', 101)], [false, true, false]);
+  assert.equal(COFRES.obre(back, 'or', 1, { dia: 101 }), null, 'els altres no en tenen');
+});
+
+test('els cofres bons pugen de nivell a còpia d’obrir-ne, i cada nivell dona peces més rares', () => {
+  const s = META.newSave();
+  const total = COFRES.PASSOS.reduce((a, b) => a + b, 0);
+  assert.deepEqual([COFRES.nivell(s), COFRES.avenc(s)], [1, { nivell: 1, n: 0, de: COFRES.PASSOS[0] }]);
+  s.obres.n = COFRES.PASSOS[0] - 1;
+  s.cofres.or = 1;
+  assert.deepEqual([COFRES.obre(s, 'or').puja, COFRES.nivell(s), COFRES.nivellTriat(s)], [2, 2, 2]);
+  s.obres.n = total;
+  assert.deepEqual([COFRES.nivell(s), COFRES.avenc(s).de], [EQUIP.NIVELLS.length, 0]);
+  // Es pot triar un nivell dels que es tenen; si no es toca res, el més alt
+  assert.ok(COFRES.triaNivell(s, 3) && COFRES.nivellTriat(s) === 3 && !COFRES.triaNivell(s, 9) && !COFRES.triaNivell(s, 0));
+  assert.ok(COFRES.triaNivell(s, 8) && COFRES.nivellTriat(s) === 8);
+  const petit = META.newSave();
+  assert.ok(!COFRES.triaNivell(petit, 2));
+  // Les probabilitats sumen cent, no hi surt cap grau amb +, i a cada nivell n'hi ha més de bones i menys de les altres
+  for (const w of [...Object.values(EQUIP.SURT), ...EQUIP.NIVELLS]) {
+    assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) - 100) < 1e-9, w.join());
+    w.forEach((x, r) => assert.ok(!x || !EQUIP.mesos(r)));
+  }
+  for (let k = 1; k < EQUIP.NIVELLS.length; k++) {
+    const [a, b] = [EQUIP.NIVELLS[k - 1], EQUIP.NIVELLS[k]];
+    assert.ok(b[0] < a[0] && b[1] > a[1] && b[3] > a[3] && b[6] > a[6], `nivell ${k + 1}`);
+  }
+  // Els cofres bàsics no compten per pujar
+  const n = s.obres.n;
+  s.cofres = { fusta: 1, ferro: 1, fang: 1 };
+  for (const id of ['fusta', 'ferro', 'fang']) COFRES.obre(s, id);
+  assert.equal(s.obres.n, n);
+});
+
+test('els cofres bons: una peça bona segura cada tantes obertures, amb el compte a la vista', () => {
+  for (const id of COFRES.BONS) {
+    const s = META.newSave();
+    const [a, b] = COFRES.GARANTIA;
+    assert.deepEqual(COFRES.falten(s, id), [{ r: a.r, n: a.n }, { r: b.r, n: b.n }]);
+    // Amb la pitjor sort del món (l'atzar sempre al començament), les bones són les segures
+    const graus = [];
+    for (let i = 0; i < 2 * b.n; i++) {
+      s.cofres[id] = 1;
+      const segur = COFRES.falten(s, id);
+      const { peca } = COFRES.obre(s, id, 1, { rnd: () => 0 }).equip[0];
+      graus.push(peca.r);
+      for (const g of segur) if (g.n === 1) assert.ok(peca.r >= g.r, `${id}, obertura ${i + 1}`);
+    }
+    assert.deepEqual([graus.filter((r) => r === a.r).length, graus.filter((r) => r === b.r).length], [6, 2], id);
+    // El compte es recorda, i cada cofre porta el seu
+    const back = META.normalize(JSON.parse(JSON.stringify(s)));
+    assert.deepEqual(COFRES.falten(back, id), COFRES.falten(s, id));
+    const altre = COFRES.BONS.find((x) => x !== id);
+    assert.deepEqual(COFRES.falten(back, altre), [{ r: a.r, n: a.n }, { r: b.r, n: b.n }]);
+  }
+});
+
+test('l’arca del ferrer dona peces del lloc que es demana; la calaixera n’ensenya cinc i se n’endú una', () => {
+  const s = META.newSave();
+  for (const lloc of EQUIP.LLOC_IDS) {
+    assert.ok(COFRES.triaLloc(s, lloc));
+    s.cofres.ferrer = 10;
+    for (const x of COFRES.obre(s, 'ferrer', 10).equip) assert.equal(EQUIP.llocDe(x.peca), lloc);
+  }
+  assert.ok(!COFRES.triaLloc(s, 'cua'));
+  assert.equal(META.normalize(JSON.parse(JSON.stringify(s))).obres.lloc, EQUIP.LLOC_IDS.at(-1));
+  // La calaixera: cinc de diferents, també amb un atzar encallat, i cap no és teva fins que la tries
+  for (const rnd of [() => 0, () => 0.999, Math.random]) {
+    const q = META.newSave();
+    q.cofres.ferro = 2;
+    const got = COFRES.obre(q, 'ferro', 1, { rnd });
+    assert.deepEqual([new Set(got.tria.map((p) => p.m)).size, q.equip.peces.length, got.equip.length], [5, 0, 0]);
+    // Si es tanca el joc, les cinc esperen; i mentre esperen no se n'obre cap més
+    const back = META.normalize(JSON.parse(JSON.stringify(q)));
+    assert.deepEqual([back.tria, COFRES.obre(back, 'ferro'), back.cofres.ferro], [got.tria, null, 1]);
+    assert.equal(COFRES.tria(back, 7), null);
+    const e = COFRES.tria(back, 3);
+    assert.deepEqual([e.peca.m, back.equip.peces.length, back.tria, COFRES.tria(back, 3)], [got.tria[3].m, 1, undefined, null]);
+    assert.ok(COFRES.obre(back, 'ferro'));
+  }
+});
+
+test('les gerres només donen fragments d’heroi, i com millor és la gerra, més rars i més n’hi ha', () => {
+  let abans = null;
+  for (const id of COFRES.GERRA_IDS) {
+    const F = FRAG.GERRES[id];
+    let [k, meus, altres, rars] = [11, 0, 0, 0];
+    const rnd = () => ((k = (k * 48271) % 2147483647) / 2147483647);
+    for (let i = 0; i < 400; i++) {
+      const s = META.newSave();
+      s.cofres[id] = 1;
+      const got = COFRES.obre(s, id, 1, { rnd });
+      assert.deepEqual([got.equip.length, got.granats, got.gifts, got.frags.length, got.frags[0].id], [0, 0, 0, 1 + F.altres, 'fanaler'], id);
+      assert.ok(got.frags[0].n >= F.propis[0] && got.frags[0].n <= F.propis[1], id);
+      if (F.minim) assert.ok(got.frags.some((x) => x.id !== 'fanaler' && HL.rarDe(x.id) >= F.minim), id);
+      meus += got.frags[0].n;
+      altres += got.frags.slice(1).reduce((a, x) => a + x.n, 0);
+      rars += got.frags.slice(1).filter((x) => HL.rarDe(x.id) >= 2).length / F.altres;
+    }
+    if (abans) assert.ok(meus > abans[0] && altres > abans[1] && rars > abans[2], `${id}: ${[meus, altres, rars]} · ${abans}`);
+    abans = [meus, altres, rars];
+  }
+  // Deu de cop: cada heroi surt un sol cop a la llista, amb tot el que li toca
+  const s = META.newSave();
+  s.cofres.fang = 10;
+  const got = COFRES.obre(s, 'fang', 10);
+  assert.equal(new Set(got.frags.map((x) => x.id)).size, got.frags.length);
+});
+
+test('els cofres d’un desat d’abans es queden, i els fragments que duien van a part, en gerres, un sol cop', () => {
+  const s = META.normalize({ v: 2, frag: {}, cofres: { fusta: 5, ferro: 2, or: 1 } });
+  assert.deepEqual(s.cofres, { fusta: 5, ferro: 2, or: 1, fang: 5, negra: 1 });
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(s))).cofres, s.cofres);
+  // El que ve malmès s'arregla
+  const m = META.normalize({ v: 2, frag: {}, obres: { n: -4, nivell: 7, lloc: 'cua', sec: { or: [99, 'x'] } }, diari: { dia: 9, fets: { fusta: 1, or: true } }, tria: [{ m: 'cap', r: 1 }, null], cofres: { rar: 3 } });
+  assert.deepEqual([m.obres, m.diari, m.tria, m.cofres], [{ n: 0, nivell: 0, sec: { or: [9, 0] }, lloc: EQUIP.LLOC_IDS[0] }, { dia: 9, fets: {} }, undefined, {}]);
 });
 
 test('les torxes: n’hi ha set, entrar en gasta una i es refan soles, també amb el joc tancat', () => {
@@ -1506,7 +1657,7 @@ test('les monedes: es canvien per safirs, els premis se sumen, i les espurnes d�
   assert.deepEqual([nou.granats, nou.canvi], [31, 21]);
   // De safirs només en donen les missions, i cada dia n'hi ha
   const surt = (o) => JSON.stringify(o).includes('safirs');
-  assert.ok(!surt(COFRES.COFRES) && !surt(COFRES.REGALS) && !surt(COFRES.VETES) && !surt(CODEX.FITES) && surt(COFRES.MISSIONS) && COFRES.FULL_DAY.safirs > 0);
+  assert.ok(COFRES.COFRE_IDS.every((id) => !surt(COFRES.obre(Object.assign(META.newSave(), { cofres: { [id]: 1 } }), id))) && !surt(COFRES.REGALS) && !surt(COFRES.VETES) && !surt(CODEX.FITES) && surt(COFRES.MISSIONS) && COFRES.FULL_DAY.safirs > 0);
   // El botó del final: la meitat més, arrodonint a favor
   s.granats = 0;
   assert.deepEqual([META.bankMes(s, 7), s.granats], [4, 4]);
@@ -1535,39 +1686,33 @@ test('granats i cofres: en donen els enemics d’elit i els caps, i cada cofre d
   assert.equal(COFRES.granatsOf(run), 3 + 2 * 4);
   assert.ok(COFRES.granatsOf({ ...run, level: 1 }) > COFRES.granatsOf(run));
   assert.deepEqual(COFRES.chestsOf(run, false), ['fusta', 'fusta']);
-  assert.deepEqual(COFRES.chestsOf({ ...run, zone: 3, won: true }, true), ['fusta', 'fusta', 'fusta', 'or']);
-  assert.deepEqual(COFRES.chestsOf({ ...run, zone: 3, won: true }, false), ['fusta', 'fusta', 'fusta', 'ferro']);
+  assert.deepEqual(COFRES.chestsOf({ ...run, zone: 3, won: true }, true), ['fusta', 'fusta', 'fusta', 'or', 'fang']);
+  assert.deepEqual(COFRES.chestsOf({ ...run, zone: 3, won: true }, false), ['fusta', 'fusta', 'fusta', 'ferro', 'fang']);
   const save = META.newSave();
   const got = META.bankRun(save, { ...run, zone: 3, won: true }, 0);
-  assert.deepEqual(got.chests, ['fusta', 'fusta', 'fusta', 'or']);
-  assert.equal(META.bankRun(save, { ...run, zone: 3, won: true }, 0).chests[3], 'ferro', 'el d’or és només el primer cop');
-  assert.equal(COFRES.chests(save), 8);
-  for (const id of COFRES.COFRE_IDS) {
+  assert.deepEqual(got.chests, ['fusta', 'fusta', 'fusta', 'or', 'fang']);
+  assert.equal(META.bankRun(save, { ...run, zone: 3, won: true }, 0).chests[3], 'ferro', 'el reial és només el primer cop');
+  assert.equal(COFRES.chests(save), 10);
+  for (const id of COFRES.COFRE_IDS.filter((x) => !COFRES.COFRES[x].gerra)) {
     const d = COFRES.COFRES[id];
     for (const k of [0, 0.5, 0.999]) {
       const one = META.newSave();
-      assert.equal(COFRES.openChest(one, id), null, 'no se’n pot obrir cap que no hi sigui');
       COFRES.addChest(one, id);
-      const r = COFRES.openChest(one, id, () => k);
+      const r = COFRES.obre(one, id, 1, { rnd: () => k });
       assert.ok(r.granats >= d.granats[0] && r.granats <= d.granats[1]);
-      // Els fragments: de l'heroi que es porta i d'uns quants de diferents
-      const F = FRAG.SURTEN[id];
-      assert.deepEqual([r.frags.length, r.frags[0].id, new Set(r.frags.map((x) => x.id)).size], [1 + F.altres, 'fanaler', 1 + F.altres]);
-      assert.ok(r.frags[0].n >= F.propis[0] && r.frags[0].n <= F.propis[1]);
-      if (F.minim) assert.ok(HL.rarDe(r.frags[1].id) >= F.minim, 'el primer dels altres, si més no, rar');
-      assert.deepEqual([one.granats, one.cofres[id]], [r.granats, 0]);
+      assert.deepEqual([r.frags, r.equip.length, one.granats, one.cofres[id]], [[], d.tria ? 0 : 1, r.granats, undefined]);
     }
   }
   // La relíquia de sortida: la partida següent comença amb una de poc comuna o millor
   save.gifts = 0;
-  COFRES.openChest(save, 'or', () => 0.5);
+  COFRES.obre(save, 'or', 1, { rnd: () => 0.5 });
   assert.equal(save.gifts, 1);
   const start = RUN.newRun(8, 'fanaler', META.metaOf(save));
   assert.equal(start.relics.length, 1);
   assert.ok(RELIC[start.relics[0]].rar >= 2);
   // I el desat ho conserva tot
   const back = META.normalize(JSON.parse(JSON.stringify(save)));
-  assert.deepEqual([back.granats, back.cofres, back.gifts], [save.granats, { fusta: 6, ferro: 1 }, 1]);
+  assert.deepEqual([back.granats, back.cofres, back.gifts], [save.granats, { fusta: 6, ferro: 1, fang: 2 }, 1]);
 });
 
 test('la paga: els campions deixen un granat un sí i un no, i els d’elit de debò, sempre', () => {
@@ -1649,7 +1794,7 @@ test('el Pou: començar més avall, cofres per tram i rècord', () => {
   let run = RUN.newRun(6, 'fanaler', {}, 0, 1, false, POU);
   run.zone = 5;
   let got = META.bankRun(save, run, 10);
-  assert.deepEqual(got.chests, ['fusta', 'fusta', 'ferro', 'fusta', 'or']);
+  assert.deepEqual(got.chests, ['fusta', 'fusta', 'fang', 'fusta', 'or']);
   assert.equal(save.rec.pou, 5);
   assert.equal(COFRES.bossesOf(run), 5);
   // Ara es pot tornar a començar des del tram 5, amb relíquies, i el cofre d'or ja no hi és
@@ -1659,7 +1804,7 @@ test('el Pou: començar més avall, cofres per tram i rècord', () => {
   assert.equal(COFRES.bossesOf(run), 0);
   assert.deepEqual(META.bankRun(save, run, 0).chests, []);
   run.zone = 6;
-  assert.deepEqual(META.bankRun(save, run, 0).chests, ['ferro', 'ferro']);
+  assert.deepEqual(META.bankRun(save, run, 0).chests, ['ferro', 'fang']);
   const back = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.deepEqual([back.rec.pou, back.pouAvall, META.wellFrom(back)], [6, true, 5]);
   assert.equal(META.normalize({ rec: { pou: 1e9 } }).rec.pou, RUN.WELL_MAX);
@@ -1705,7 +1850,7 @@ test('la Mina: el premi es tria, es cobra un cop al dia i no compta com a calab�
   assert.deepEqual(META.bankRun(save, run, 5).chests, [], 'caure no dona el premi');
   run.won = true;
   let got = META.bankRun(save, run, 5);
-  assert.deepEqual([got.chests, got.paid], [['ferro'], true]);
+  assert.deepEqual([got.chests, got.paid], [['fang'], true]);
   got = META.bankRun(save, run, 5);
   assert.deepEqual([got.chests, got.paid, save.stats.wins, save.stats.mines], [[], false, 0, 1]);
   assert.deepEqual(save.won, {});
@@ -1743,14 +1888,14 @@ test('missions del dia: quatre de diferents, canvien cada dia, i es cobren un so
   assert.deepEqual(COFRES.claimMission(save, 'sales'), { granats: 4 });
   assert.equal(COFRES.claimMission(save, 'sales'), null);
   assert.equal(save.granats, 4);
-  // Totes fetes i cobrades: un cofre de ferro
+  // Totes fetes i cobrades: safirs i una gerra
   assert.equal(COFRES.claimAll(save), null);
   COFRES.progress(save, Object.fromEntries(save.mis.ids.map((id) => [id, 99])));
   for (const id of save.mis.ids) COFRES.claimMission(save, id);
   assert.equal(COFRES.pending(save), 1);
   assert.deepEqual(COFRES.claimAll(save), COFRES.FULL_DAY);
   assert.equal(COFRES.claimAll(save), null);
-  assert.ok(save.cofres.ferro >= 1);
+  assert.ok(save.cofres.fang >= 1);
   const back = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.deepEqual(back.mis, save.mis);
   // L'endemà, missions noves
@@ -7512,19 +7657,19 @@ test('l’Eixam: el que es guanya en un viatge va al desat: granats, cofres, mis
   // Amb més punts que mai, rècord; amb els mateixos, no
   assert.equal(META.bankSwarm(save, { t: 300, kills: 1, punts: 1700 }).record, true);
   assert.equal(META.bankSwarm(save, { t: 300, kills: 1, punts: 1700 }).record, false);
-  // Un cap vençut dona granats i, el primer cop, un cofre de ferro; quatre fanals, un de fusta
+  // Un cap vençut dona granats, una gerra i, el primer cop, una calaixera; quatre fanals, un cofre vell
   const b = META.bankSwarm(save, { vencuts: ['cementiri'], passats: 1, t: 420, kills: 1, lit: 4 });
-  assert.deepEqual([b.granats, b.chests], [V.paga.cap, ['fusta', 'ferro']]);
+  assert.deepEqual([b.granats, b.chests], [V.paga.cap, ['fusta', 'fang', 'ferro']]);
   assert.deepEqual([META.bossWon(save, 'cementiri'), META.bossWon(save, 'panta'), META.tripRec(save).m], [1, 0, 1]);
-  // El mateix cap, un altre cop: de fusta
-  assert.deepEqual(META.bankSwarm(save, { vencuts: ['cementiri'], passats: 1, t: 420, kills: 1 }).chests, ['fusta']);
-  // El primer viatge acabat dona un cofre d'or i obre el grau Difícil; els altres, un de ferro
+  // El mateix cap, un altre cop: només la gerra
+  assert.deepEqual(META.bankSwarm(save, { vencuts: ['cementiri'], passats: 1, t: 420, kills: 1 }).chests, ['fang']);
+  // El primer viatge acabat dona un cofre reial i obre el grau Difícil; els altres, una calaixera
   const tot = { vencuts: ED.RUTA, passats: 3, won: true, t: 980.7, kills: 1, lit: 12, punts: 30000 };
   const c = META.bankSwarm(save, tot);
-  assert.deepEqual([c.chests, c.record, c.puja, c.granats], [['fusta', 'fusta', 'fusta', 'fusta', 'ferro', 'ferro', 'ferro', 'or'], true, 1, 4 * V.paga.cap]);
+  assert.deepEqual([c.chests, c.record, c.puja, c.granats], [['fusta', 'fusta', 'fusta', 'fang', 'fang', 'ferro', 'fang', 'ferro', 'fang', 'ferro', 'or'], true, 1, 4 * V.paga.cap]);
   assert.deepEqual(META.tripRec(save), { m: 3, p: 30000, k: 30, t: 980 });
   const d = META.bankSwarm(save, { ...tot, t: 1020 });
-  assert.deepEqual([d.chests, d.record, d.puja, META.tripRec(save).t], [[...Array(7).fill('fusta'), 'ferro'], false, 0, 980]);
+  assert.deepEqual([d.chests, d.record, d.puja, META.tripRec(save).t], [[...Array(3).fill('fusta'), ...Array(4).fill('fang'), 'ferro'], false, 0, 980]);
   assert.deepEqual([save.stats.nits, save.stats.albes, save.stats.viatges, save.stats.runs], [7, 10, 2, 0]);
   const fixed = META.normalize(JSON.parse(JSON.stringify(save)));
   assert.deepEqual([META.tripRec(fixed), META.bossWon(fixed, 'farga'), fixed.stats.albes], [{ m: 3, p: 30000, k: 30, t: 980 }, 1, 10]);
@@ -9311,16 +9456,16 @@ test('l’Eixam, els graus: cada un s’obre acabant el viatge en l’anterior, 
   // El grau Difícil: rècord propi, cofres nous i més premi
   const base = fi();
   const b = fi({ grau: 1, t: 1020.9, punts: 12000 });
-  assert.deepEqual([b.puja, b.chests], [2, ['ferro', 'ferro', 'ferro', 'ferro', 'or']]);
+  assert.deepEqual([b.puja, b.chests], [2, ['fang', 'ferro', 'fang', 'ferro', 'fang', 'ferro', 'fang', 'ferro', 'or']]);
   assert.equal(b.granats, Math.round(base.granats * (1 + ED.GRAUS[1].premi)));
   assert.equal(b.granats, Math.round((10 * V.paga.fort + 4 * V.paga.cap) * (1 + ED.GRAUS[1].premi)));
   assert.deepEqual([META.tripRec(save), META.tripRec(save, 1), META.tripRec(save, 2)], [{ m: 3, p: 20000, k: 9000, t: 900 }, { m: 3, p: 12000, k: 9000, t: 1020 }, { m: 0, p: 0, k: 0, t: 0 }]);
-  // Tornar-hi: cada cap final deixa un cofre de fusta, i acabar el viatge, un de ferro
-  assert.deepEqual([fi({ grau: 1 }).chests, fi({ grau: 1 }).puja], [['fusta', 'fusta', 'fusta', 'fusta', 'ferro'], 0]);
+  // Tornar-hi: cada cap final deixa una gerra, i acabar el viatge, una calaixera
+  assert.deepEqual([fi({ grau: 1 }).chests, fi({ grau: 1 }).puja], [['fang', 'fang', 'fang', 'fang', 'ferro'], 0]);
   assert.equal(META.bossWon(save, 'cementiri'), 2);
   // Caure en un grau també hi desa fins on s'ha arribat i els punts
   const c = fi({ grau: 2, won: false, vencuts: ['cementiri'], passats: 1, punts: 5000 });
-  assert.deepEqual([c.puja, c.chests, META.tripRec(save, 2)], [0, ['ferro'], { m: 1, p: 5000, k: 9000, t: 0 }]);
+  assert.deepEqual([c.puja, c.chests, META.tripRec(save, 2)], [0, ['fang', 'ferro'], { m: 1, p: 5000, k: 9000, t: 0 }]);
   // L'últim grau no n'obre cap més
   fi({ grau: 2 });
   assert.deepEqual([fi({ grau: 3 }).puja, META.gradeOpen(save, 3), META.gradeOpen(save, 4)], [0, true, false]);
@@ -13205,35 +13350,27 @@ test('l’equip: posar, treure, el millor de cada lloc i la bossa plena', () => 
   assert.equal(new Set(s2.equip.peces.map((p) => p.i)).size, EQUIP.MAX_PECES, 'cada peça té un número propi');
 });
 
-test('cada cofre del campament porta una peça, més bona com millor és el cofre', () => {
-  const mitjana = {};
-  for (const id of COFRES.COFRE_IDS) {
-    const save = META.newSave();
-    save.cofres[id] = 1;
-    const got = COFRES.openChest(save, id);
-    assert.ok(got.equip.peca && got.equip.posada && save.equip.peces.length === 1, id);
-    let k = 7;
-    const rnd = () => ((k = (k * 48271) % 2147483647) / 2147483647);
+test('cada cofre porta una peça, més bona com millor és el cofre, i sempre en la proporció que diu el %', () => {
+  const mitjana = (id, nivell) => {
+    const rnd = rng(7);
     const n = EQUIP.GRAUS.map(() => 0);
-    for (let i = 0; i < 4000; i++) n[EQUIP.deCofre(id, rnd).r]++;
-    const w = EQUIP.SURT[id];
-    const tot = w.reduce((a, b) => a + b, 0);
-    n.forEach((x, r) => assert.ok(Math.abs(x / 4000 - (w[r] || 0) / tot) < 0.03, `${id}, grau ${r}: ${n}`));
-    // Els graus amb + no surten mai d'un cofre: s'han de fer
-    w.forEach((x, r) => assert.ok(!x || !EQUIP.mesos(r), `${id} dona un grau amb +`));
-    mitjana[id] = n.reduce((a, x, r) => a + x * r, 0) / 4000;
-  }
-  assert.ok(mitjana.fusta < mitjana.ferro && mitjana.ferro < mitjana.or);
+    for (let i = 0; i < 6000; i++) n[EQUIP.deCofre(id, rnd, nivell).r]++;
+    const w = EQUIP.pesos(id, nivell);
+    n.forEach((x, r) => assert.ok(Math.abs(x / 60 - (w[r] || 0)) < 2.5, `${id} ${nivell}, grau ${r}: ${n}`));
+    return n.reduce((a, x, r) => a + x * r, 0) / 6000;
+  };
+  const M = [mitjana('fusta'), mitjana('ferro'), ...EQUIP.NIVELLS.map((_, i) => mitjana('or', i + 1))];
+  M.forEach((x, i) => assert.ok(!i || x > M[i - 1], M.map((y) => y.toFixed(2)).join(' ')));
 });
 
 test('el desat: els vidres passen a granats, i l’equip es repara si ve malmès', () => {
   const n = (raw) => META.normalize({ v: 2, ...raw });
   assert.deepEqual([n({ vidres: 37 }).granats, n({ granats: 5, vidres: 37 }).granats, 'vidres' in n({ vidres: 37 })], [37, 5, false]);
-  // Qui ja jugava troba cofres de ferro, un sol cop: dos per a les peces i tres per als fragments
+  // Qui ja jugava troba, un sol cop, dues calaixeres per a les peces i unes quantes gerres per als fragments
   const vell = n({ vidres: 3, stats: { runs: 12 }, cofres: { ferro: 1 } });
-  assert.equal(vell.cofres.ferro, 6);
-  assert.equal(n(JSON.parse(JSON.stringify(vell))).cofres.ferro, 6);
-  assert.equal(n({}).cofres.ferro || 0, 0);
+  assert.deepEqual([vell.cofres.ferro, vell.cofres.fang >= 4], [3, true]);
+  assert.deepEqual(n(JSON.parse(JSON.stringify(vell))).cofres, vell.cofres);
+  assert.deepEqual(n({}).cofres, {});
   // Anada i tornada
   const [save, a, b] = ambPeces([['capell', 2, 5], ['lluna', 1]]);
   EQUIP.bloqueja(save, b.i);
