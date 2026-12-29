@@ -3,7 +3,7 @@
 // el mercader, les reaccions (la primera que es veu, la cadena, el que en diuen les cartes i cadascuna de les vint-i-una), i els cofres
 // del camp: el primer, la ruleta, les troballes que es porten i l'apartat del receptari. I els altars, la pedra que crida, l'ídol i les coses que cauen.
 // I com es veuen els enemics forts a mitja vida, i com entra, com canvia i com cau cada cap final.
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=porta&calabos=eixam" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=porta" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=modes" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=principal&nou=1" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ranquing&viatge=4,2&marques=21000,9000&herois=tots&heroi=arlequi" 360 760 2
@@ -145,27 +145,27 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mercader&mode=eixam&seed=5&fet=no&arts=orbes:3,tall:2,espurna:2,cor:1,fona:1,oli:1&temps=90&fanals=2&nivell=9&or=100&mercat=2&idioma=es" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mercader&mode=eixam&seed=5&fet=no&arts=orbes:3,tall:2,espurna:2,cor:1,fona:1,oli:1&temps=90&fanals=2&nivell=9&or=100&mercat=2&idioma=en" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=mercader&mode=eixam&seed=5&fet=no&arts=orbes:3,tall:2,espurna:2,cor:1,fona:1,oli:1&temps=90&fanals=2&nivell=9&or=100&mercat=si&text=2&daltonic=1&calma=1" 320 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&viatge=1&receptes=6" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&receptes=2&idioma=es" 360 760 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&receptes=tots&oberts=tots&idioma=en" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&viatge=1&receptes=6" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&receptes=2&idioma=es" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&receptes=tots&oberts=tots&idioma=en" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=primera&mode=eixam&seed=6&arts=orbes:2,tall:2&temps=70&fanals=1&nivell=6&fet=no&mercat=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cadena&mode=eixam&seed=6&arts=orbes:3,tall:3,espurna:3,oli:3,cometa:3&temps=220&fanals=3&nivell=18&reaccions=tots&fet=no&mercat=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&indret=no&seed=3&reaccions=setdesang,follet,llamproig&fet=no" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&indret=no&seed=3&reaccions=setdesang,follet,llamproig&fet=no&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cartes&mode=eixam&indret=no&seed=3&reaccions=tots&fet=no&idioma=en&text=2" 320 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&viatge=1&reaccions=9&receptes=5" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=es" 360 760 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&calabos=eixam&reaccions=tots&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&viatge=1&reaccions=9&receptes=5" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&reaccions=tots&idioma=es" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=apartat&reaccions=tots&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=totes&mode=eixam&seed=3&fet=no&mercat=no&reaccions=tots&nivell=8" 360 760 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=totes&mode=eixam&seed=3&fet=no&mercat=no&reaccions=tots&nivell=8&calma=1&daltonic=1" 360 760 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&viatge=1&receptes=3" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&idioma=es" 360 760 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&calabos=eixam&idioma=en" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&viatge=1&receptes=3" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&idioma=es" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=proeses&idioma=en" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=premis&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:2&temps=200&fanals=4&morts=2400&nivell=20" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=premis&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:2&temps=200&fanals=4&morts=2400&nivell=20&idioma=en" 320 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&calabos=eixam&trob=14" 360 760 2
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&calabos=eixam&trob=totes&idioma=es" 360 640 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&calabos=eixam&trob=totes&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&trob=14" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&trob=totes&idioma=es" 360 640 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&trob=totes&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cofre&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:2,tall:1&temps=40&nivell=4" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ruleta&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:2,tall:1&troballes=llima:2,capsa&temps=90&fanals=1&nivell=7" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ruleta&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:2,tall:1&troballes=llima:2,capsa&temps=90&fanals=1&nivell=7&idioma=es" 360 640 1
@@ -203,7 +203,7 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ultis&reaccions=tots&mode=eixam&seed=6&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=orbes:3,tall:2&temps=225&fanals=3&nivell=18&oberts=tots" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ultis&reaccions=tots&mode=eixam&nit=farga&seed=7&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=orbes:3,tall:2&temps=225&fanals=3&nivell=18&oberts=tots&calma=1&daltonic=1" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ultis&reaccions=tots&mode=eixam&nit=panta&seed=8&herois=tots&fet=no&mercat=no&cofre=no&indret=no&deixa=no&arts=orbes:3,tall:2&fanals=4&cap=si&oberts=tots" 360 760 1
-//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&calabos=eixam&viatge=1&receptes=6&fusions=40" 360 760 1
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=receptari&viatge=1&receptes=6&fusions=40" 360 760 1
 const fs = require('fs');
 const path = require('path');
 const must = (ok, msg) => {
@@ -362,14 +362,14 @@ module.exports = async (page, shot) => {
     return;
   }
   if (what === 'modes') {
-    // Els rebots, amb els seus mapes. «Juga» no canvia mai de mode
+    // Els rebots: un sol mode, amb les seves quatre dificultats. «Juga» no canvia mai de mode
     await page.waitForTimeout(500);
     const costats = () => page.locator('.flanc').evaluateAll((L) => L.map((e) => e.className.replace(/flanc|actiu|tancat|pendent|n\d/g, '').trim()).join());
     must((await costats()) === 'masmorres,arena', `al costat de «Juga»: ${await costats()}`);
     await alsModes();
     const ids = await page.locator('.mapa').evaluateAll((L) => L.map((e) => e.dataset.id));
-    must(ids.join() === 'baixada,torre,vetlla,pou,mina,vila', `els rebots: ${ids}`);
-    must((await page.locator('.mapa.triat').count()) === 1, 'no hi ha un sol mapa de rebots triat');
+    must(ids.join() === 'baixada', `els rebots: ${ids}`);
+    must((await page.locator('.mapa .nivel').count()) === 4 && (await page.locator('.mapa .nivel.actiu').count()) === 1, 'les quatre dificultats dels rebots');
     await alLloc('modes');
     await traduit('modes');
     await shot('436-modes.jpg');
@@ -379,7 +379,7 @@ module.exports = async (page, shot) => {
     await R(() => window.rebot.camp());
     await page.waitForSelector('.boto.baixa', { timeout: 5000 });
     await page.waitForTimeout(900);
-    must(await R(() => { const { save } = window.rebot; return !!window.rebot.RUN.DUNGEONS[save.dungeon].swarm && save.abans[0] === 0; }), 'després dels rebots, «Juga» ja no és l’Eixam');
+    must(await R(() => { const { save } = window.rebot; return !!window.rebot.RUN.DUNGEONS[save.dungeon].swarm && save.abans === 0; }), 'després dels rebots, «Juga» ja no és l’Eixam');
     await juga(page);
     await comenca();
     must(await mira('E.s.nit === "cementiri" && E.s.un'), '«Juga» no comença l’Eixam');
@@ -1482,8 +1482,8 @@ module.exports = async (page, shot) => {
     await shot('356-eixam-reaccio-nova.jpg');
     // La segona vegada ja no s'explica ni dona cap vidre
     must(await fins(25, 'E.s.re.total > 3 && !E.avis'), 'no en fa més');
-    const b = await R(() => { const E = window.rebot.EIXAM.estat(); return { granats: E.save.granats, cua: E.cua.filter((x) => x.reaccio).length, vegades: E.save.reaccions.setdesang }; });
-    must(b.granats === granats + 5 && !b.cua && b.vegades > 3, `la segona: ${JSON.stringify(b)}`);
+    const b = await R(() => { const E = window.rebot.EIXAM.estat(); return { granats: E.save.granats, cua: E.cua.filter((x) => x.reaccio).length, vegades: E.save.reaccions.setdesang, noves: Object.keys(E.save.reaccions).length + Object.keys(E.save.trob).length }; }); // el jugador automàtic també pot haver obert un cofre: cada troballa nova en dona cinc més
+    must(b.granats === granats + 5 * b.noves && !b.cua && b.vegades > 3, `la segona: ${JSON.stringify(b)}`);
     // A la pausa, el receptari compta les que s'han vist
     await R(() => window.rebotBack());
     const llibre = await page.locator('.vel.on .llibre').innerText();

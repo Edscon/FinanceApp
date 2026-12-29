@@ -4,7 +4,7 @@
 //   QUI=franc,anuncis,passis,gros (qui juga: vegeu PERFILS)   ESTONA=45 (minuts que juga cada dia)   DETALL=1 (d'on surt i on va cada moneda)
 import { newSave, bankSwarm, bankMes, millora, preuMillora, quantes, potMillorar, levelUp, canLevel, pickHero, metaOf } from '../web/js/meta.js';
 import { poder } from '../web/js/poder.js';
-import { FONS, GRAUS, MAX_GRAU, grauFons } from '../web/js/eixam-dades.js';
+import { FONS, GRAUS, MAX_GRAU } from '../web/js/eixam-dades.js';
 import { rarDe } from '../web/js/herois.js';
 import * as MAPA from '../web/js/mapes.js';
 import * as MONEDA from '../web/js/monedes.js';
@@ -83,7 +83,7 @@ function jugador(quin, llavor) {
     if (!L.length) return 0;
     const q = L.sort((a, b) => b.p - a.p || a.id.localeCompare(b.id))[0];
     const won = rnd() < q.p;
-    const R = PARTIDA(q.grau, won, rnd, (q.fons ? grauFons(q.fons) : GRAUS[q.grau]).premi);
+    const R = PARTIDA(q.grau, won, rnd);
     MAPA.triaGrau(save, q.id, q.grau);
     const vida = won ? Math.min(1, Math.max(0.05, q.p * (0.6 + 0.8 * rnd()))) : 0;
     const got = compta('partides', () => bankSwarm(save, { un: true, nit: q.id, grau: q.grau, fons: q.fons, vida, set: ARENA.setmana(dia), won, vencuts: won ? [q.id] : [], hero: save.hero, ...R }));

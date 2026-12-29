@@ -148,7 +148,7 @@ module.exports = async (page, shot) => {
     await fins('fi', 60);
     await R(() => window.rebot.manual(false));
     must(!(await page.locator('.reviu').count()), 'a la masmorra no es torna a la vida');
-    await final('Has caído');
+    await final({ es: 'Has caído', en: 'You fell', ko: '쓰러졌습니다' }[new URL(page.url()).searchParams.get('idioma')] || 'Has caigut');
     return;
   }
   throw new Error('captura desconeguda: ' + what);

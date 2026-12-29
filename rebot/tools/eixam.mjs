@@ -13,7 +13,6 @@ import { fileURLToPath } from 'node:url';
 import * as DADES from '../web/js/eixam-dades.js';
 import * as TROB from '../web/js/eixam-troballes.js';
 import * as INDR from '../web/js/eixam-indrets.js';
-import * as GRA from '../web/js/eixam-granats.js';
 import { alEixam } from '../web/js/herois.js';
 import { TANCATS_TOTS } from '../web/js/proeses.js';
 import { newSave, metaOf, repartides } from '../web/js/meta.js';
@@ -81,7 +80,7 @@ if (process.send) {
     });
     const cop = log.hurt[log.hurt.length - 1];
     process.send({
-      hero, seed, trams, fase: s.phase, un: s.un, mapa: s.mapa, ruta: s.ruta, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, granats: GRA.total(s), qui: cop ? cop[1] : '',
+      hero, seed, trams, fase: s.phase, un: s.un, mapa: s.mapa, ruta: s.ruta, t: s.t, tm: s.tm, portal: !!s.portal, punts: s.punts, granats: s.gra.n, qui: cop ? cop[1] : '',
       mal: s.by, porta: s.slots.flatMap((a) => a.ids),
     });
   });

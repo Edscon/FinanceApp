@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ca">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
@@ -17,13 +17,20 @@
 <script>
 // Si el joc no arrenca (navegador massa antic, un fitxer que falta), ho diu en lloc de quedar-se carregant
 (function () {
+  // El joc encara no hi és, i no pot traduir res: aquest text porta els seus idiomes a sobre
+  var AVIS = {
+    en: 'The game could not be opened. Update \u00abAndroid System WebView\u00bb or your browser and try again.',
+    es: 'No se ha podido abrir el juego. Actualiza \u00abAndroid System WebView\u00bb o el navegador y vuelve a intentarlo.',
+    ca: 'No s\u2019ha pogut obrir el joc. Actualitza \u00abAndroid System WebView\u00bb o el navegador i torna-ho a provar.',
+    ko: '게임을 열 수 없습니다. \u2018Android System WebView\u2019 또는 브라우저를 업데이트한 뒤 다시 시도하세요.'
+  };
   var detail = '';
   function note(text) {
     if (!detail && text) detail = String(text).slice(0, 140);
   }
   window.addEventListener('error', function (e) {
     var el = e.target;
-    if (el && el !== window && (el.src || el.href)) note('No es pot llegir ' + (el.src || el.href).split('/').pop());
+    if (el && el !== window && (el.src || el.href)) note((el.src || el.href).split('/').pop());
     else note(e.message);
   }, true);
   window.addEventListener('unhandledrejection', function (e) {
@@ -37,7 +44,7 @@
       return;
     }
     var p = splash.querySelector('.avis');
-    p.textContent = 'No s\u2019ha pogut obrir el joc. Actualitza \u00abAndroid System WebView\u00bb o el navegador i torna-ho a provar.';
+    p.textContent = AVIS[(navigator.language || '').slice(0, 2)] || AVIS.en;
     if (detail) {
       var small = document.createElement('small');
       small.textContent = detail;

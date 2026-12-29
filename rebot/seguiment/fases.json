@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "29 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.097",
- "nota_pla": "Totes les fases dels teus dos missatges del 28 de desembre estan fetes. Ara faig els ajustos que has demanat després de provar el joc. L’última fase, la de pensar com millorar el joc, començarà quan ho diguis.",
+ "versio": "0.098",
+ "nota_pla": "Els ajustos que has demanat després de provar el joc estan fets. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -4812,25 +4812,38 @@
   {
    "nom": "Ajustos després de provar-lo",
    "versio": "0.098",
-   "estat": "en_curs",
+   "estat": "fet",
    "bloc": "El que has vist jugant",
    "resum": "El que has demanat després de jugar a la 0.097, i prou.",
    "fet": [
-    "El títol ja no surt deformat en obrir el joc.",
-    "Es puja de nivell més a poc a poc: hi ha menys llum blava.",
+    "El títol ja no surt deformat en obrir el joc. El nom es queda: Rebot.",
+    "Quatre idiomes: anglès, que és el principal, castellà, català i coreà. El joc s’obre en l’idioma del telèfon i, si no el té, en anglès. El coreà l’he triat pel que es gasta en jocs d’aquesta mena a Android.",
+    "Es puja de nivell més a poc a poc, perquè hi ha menys llum blava.",
     "Les peces vermelles de terra són poques i a l’atzar: deu com a molt en una partida.",
     "Els minicaps aguanten més i piquen més.",
-    "Els fragments d’heroi costen més d’aconseguir: menys als cofres, a les gerres i a la resta.",
-    "Del mode de rebots només queda la Baixada.",
-    "Música nova, fosca i de cova, a tot arreu.",
-    "L’anglès és l’idioma principal; després, castellà i català."
+    "Els fragments d’heroi costen més d’aconseguir: n’hi ha menys a les gerres, als lots i a la resta.",
+    "Dels rebots només queda un mode, la Baixada. Els altres ja no hi són.",
+    "Música nova, fosca i de cova, feta de cap i de nou per a cada mapa. Creix amb la partida i es torna més dura contra els caps finals.",
+    "Els preus surten en la moneda de cada país, tal com els diu Google Play."
    ],
-   "falta": [
-    "El quart idioma, el coreà.",
-    "Els preus, en la moneda de cada país.",
-    "Provar-ho tot i lliurar la versió."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/642-idiomes.jpg",
+     "peu": "L’inici en anglès, castellà, català i coreà."
+    },
+    {
+     "fitxer": "shots/643-preus.jpg",
+     "peu": "Els mateixos preus als Estats Units i a Corea, amb un canvi de mostra."
+    },
+    {
+     "fitxer": "shots/644-titol.jpg",
+     "peu": "El títol, amb la seva forma."
+    },
+    {
+     "fitxer": "shots/645-baixada.jpg",
+     "peu": "L’únic mode de rebots: la Baixada."
+    }
+   ]
   }
  ],
  "idees": {
@@ -5625,5 +5638,6 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ]
+ ],
+ "pausa": "En pausa: la versió 0.098 està lliurada, amb els ajustos que has demanat"
 }

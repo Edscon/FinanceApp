@@ -1,4 +1,5 @@
-// i18n.js — idiomes. El text en català fa de clau: `TEXTS[català] = [castellà, anglès]` (a lang.js).
+// i18n.js — idiomes. El principal és l'anglès: és el que surt si el telèfon va en un idioma que no tenim. Els textos s'escriuen en català, i el text en català
+// fa de clau: `TEXTS[català] = [castellà, anglès, coreà]` (a lang.js).
 // Tres maneres d'arribar-hi:
 //  · tr(text): cerca exacta. La fan servir els punts on el text arriba a la pantalla (el() i button() de ui.js,
 //    els textos del canvas), així que un literal fix no cal tocar-lo.
@@ -7,8 +8,9 @@
 //    i tothom que les llegeix ja les troba traduïdes.
 import { TEXTS } from './lang.js';
 
-export const LANGS = [['ca', 'Català'], ['es', 'Castellano'], ['en', 'English']];
-const COL = { es: 0, en: 1 };
+export const LANGS = [['en', 'English'], ['es', 'Castellano'], ['ca', 'Català'], ['ko', '한국어']];
+export const hiEs = (codi) => LANGS.some(([c]) => c === codi);
+const COL = { es: 0, en: 1, ko: 2 };
 let lang = 'ca';
 const made = new Set(); // textos que ja han sortit traduïts (per no donar-los per pendents)
 const pending = new Set(); // textos que han arribat a la pantalla sense traducció
@@ -17,7 +19,7 @@ const pending = new Set(); // textos que han arribat a la pantalla sense traducc
 export function pick(langs) {
   for (const l of langs || []) {
     const c = String(l).slice(0, 2).toLowerCase();
-    if (COL[c] != null || c === 'ca') return c;
+    if (hiEs(c)) return c;
     if (c === 'gl' || c === 'eu') return 'es';
   }
   return 'en';
@@ -55,9 +57,25 @@ export function T(text, vals) {
     s = text;
   }
   if (vals) s = s.replace(/\{(\w+)\}/g, (m, k) => (vals[k] != null ? vals[k] : m));
+  if (lang === 'ko') s = particules(s);
   if (lang !== 'ca') made.add(s);
   return s;
 }
+
+// Les partícules del coreà canvien segons si la paraula del davant acaba en consonant, i aquí la paraula hi arriba en omplir el forat: el text porta les dues
+// formes, «{name}을(를)», i se'n queda la que toca. Un nombre compta com es llegeix (영, 일, 이…)
+const DUES = /(\S)([”’»)\]]*)(을\(를\)|를\(을\)|이\(가\)|가\(이\)|은\(는\)|는\(은\)|과\(와\)|와\(과\)|\(으\)로|\(이\))/g;
+const PARELLA = { 을: '을를', 를: '을를', 이: '이가', 가: '이가', 은: '은는', 는: '은는', 과: '과와', 와: '과와' };
+function cua(c) {
+  const n = c.charCodeAt(0);
+  if (n >= 0xac00 && n <= 0xd7a3) return (n - 0xac00) % 28; // 0: acaba en vocal; 8: en ㄹ
+  return { 0: 21, 1: 8, 3: 16, 6: 1, 7: 8, 8: 8 }[c] || (/[lmnr]/i.test(c) ? 8 : 0);
+}
+export const particules = (s) => s.replace(DUES, (_, c, tanca, p) => {
+  const q = cua(c);
+  const que = p === '(으)로' ? (q && q !== 8 ? '으로' : '로') : p === '(이)' ? (q ? '이' : '') : PARELLA[p[0]][q ? 0 : 1];
+  return c + tanca + que;
+});
 
 // ---------- Taules ----------
 const roots = [];
@@ -114,7 +132,7 @@ export const put = (s) => {
 };
 
 export function setLang(l) {
-  lang = l === 'es' || l === 'en' ? l : 'ca';
+  lang = hiEs(l) ? l : 'en';
   if (typeof document !== 'undefined') document.documentElement.lang = lang;
   apply();
   return lang;
@@ -124,7 +142,7 @@ export const getLang = () => lang;
 export const num = (n, dec) => {
   const s = dec != null ? n.toFixed(dec) : String(n);
   const [i, d] = s.split('.');
-  const [k, p] = lang === 'en' ? [',', '.'] : ['.', ','];
+  const [k, p] = lang === 'en' || lang === 'ko' ? [',', '.'] : ['.', ','];
   return i.replace(/\B(?=(\d{3})+$)/g, k) + (d ? p + d : '');
 };
 // Per a les proves: textos que han arribat a la pantalla sense traducció

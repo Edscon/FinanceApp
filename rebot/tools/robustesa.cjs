@@ -20,7 +20,7 @@ const shotFile = process.argv[2];
   await page.goto(base + 'index.html');
   await page.waitForSelector('#carrega.error', { timeout: 12000 }).catch(() => fails.push('sense un fitxer, la pantalla de càrrega no avisa'));
   const text = await page.evaluate(() => document.querySelector('#carrega .avis').textContent);
-  must(/No s’ha pogut obrir el joc/.test(text) && /main\.js|fx\.js/.test(text), `l’avís no diu què passa: ${text}`);
+  must(/The game could not be opened/.test(text) && /main\.js|fx\.js/.test(text), `l’avís no diu què passa: ${text}`);
   if (shotFile) await page.screenshot({ path: shotFile, type: 'jpeg', quality: 88 });
   await page.close();
 

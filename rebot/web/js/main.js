@@ -1,7 +1,7 @@
 // main.js — bucle principal: connecta la partida, la simulació, la pantalla, el tacte i els efectes.
 import { createRoom, step, launch, brake, skill, preview, applyMods, heal, shift, DT, P } from './sim.js';
 import * as SIM from './sim.js';
-import { createView, resize, setRoom, addGap, addPit, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, COSA, escala, INTRO } from './render.js';
+import { createView, resize, setRoom, draw, punch, tween, animOf, updateAnim, stain, speck, toWorld, SPR, COSA, escala, INTRO } from './render.js';
 import * as FX from './fx.js';
 import * as QUAL from './qualitat.js';
 import { PAL, INK, preparat } from './art.js';
@@ -80,7 +80,7 @@ const ses = { pending: 0, shots: 0, doors: 0, skills: 0, first: true, tips: {}, 
 const save = SAVE.load();
 VESTITS.vesteix(save);
 // Idioma: el que s'ha triat als ajustos; si no, el del telèfon. Les proves automàtiques (navigator.webdriver) van en català,
-// que és la llengua dels textos que comproven; ?idioma=es|en|ca|auto el força.
+// que és la llengua dels textos que comproven; ?idioma=en|es|ca|ko|auto el força.
 I18N.tables(...TAULES, SCENES);
 {
   const asked = q.get('idioma');
@@ -103,7 +103,6 @@ let busy = 0; // panells que s'han d'obrir d'aquí a un moment
 let paused = false;
 let blind = false; // les proves llargues avancen sense dibuixar cada fotograma
 let manual = false; // les proves avancen el joc fotograma a fotograma
-const DROP = 0.13; // el que triga una gàbia a arribar a terra, en segons
 const timers = [];
 const log = [];
 // El nombre de zones, amb lletres, per al resum de la victòria
@@ -189,7 +188,7 @@ function openCamp(premi = null, on = null) {
       if (kind === 'hero') campRoom();
       if (kind === 'hero' || kind === 'nivell') g.home.flash = 1;
       // Si ha canviat l'heroi, en calen uns altres. I a «Rebots», els del mapa de rebots que hi ha triat, per si s'hi entra
-      deFons(kind === 'rebots' ? perRebots(META.rebots(save).i, save.hero) : deFonsAra(save));
+      deFons(kind === 'rebots' ? perRebots(save.hero) : deFonsAra(save));
     },
   });
   SERVEIS.alInici();
@@ -216,9 +215,6 @@ function records() {
     ['Victòries', st.wins],
     ['Enemics vençuts', st.kills],
     ['Millor ratxa de rebots', st.best],
-    ...(st.wins > 0 ? [['Calabossos vençuts', `${RUN.DUNGEONS.filter((d) => !d.at && save.won[d.id]).length}/${RUN.DUNGEONS.filter((d) => !d.at).length}`]] : []),
-    ...(save.rec.pou ? [['Rècord del Pou (trams)', save.rec.pou]] : []),
-    ...(save.rec.vetlla ? [['Rècord de la Vetlla (hores)', `${save.rec.vetlla}/${RUN.NIGHT}`]] : []),
     ...(st.nits > 0 ? [['Viatges de l’Eixam acabats', `${st.viatges}/${st.nits}`], ['Caps finals de l’Eixam vençuts', st.albes]] : []),
     ...(puntsEixam() ? [['Rècord de punts de l’Eixam', I18N.num(puntsEixam())]] : []),
     ...(st.fons > 0 ? [['Vegades al fons de tot', st.fons]] : []),
@@ -238,6 +234,7 @@ function canviaPartida(altra) {
 function llengua(code) {
   save.opts.idioma = code;
   I18N.setLang(code);
+  lletres();
   SAVE.store(save);
   openCamp();
 }
@@ -415,16 +412,13 @@ function startRun() {
   g.mode = 'run';
   g.leaving = false;
   paused = false;
-  const mine = !!RUN.DUNGEONS[save.dungeon].mine;
-  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : mine ? RUN.mineSeed(today()) : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero), save.dungeon);
-  if (mine) RUN.startMine(run, today());
-  if (RUN.isWell(run) && !test) RUN.startAt(run, META.wellFrom(save));
+  run = RUN.newRun(test && q.get('seed') ? +q.get('seed') : Math.floor(Math.random() * 1e9), save.hero, META.metaOf(save), save.level, META.heroLevel(save, save.hero).level, META.usesAlt(save, save.hero), save.dungeon);
   // La relíquia de sortida, si n'hi havia cap, ja és a la bossa
   if (run.meta.gift) {
     save.gifts--;
     SAVE.store(save);
   }
-  let kind = mine ? 'hard' : 'combat';
+  let kind = 'combat';
   // La primera vegada (o si es demana des dels ajustos), abans de la partida hi ha el tutorial
   if (!test && (ses.tutor || !save.tutor)) kind = 'guia';
   ses.tutor = false;
@@ -496,15 +490,10 @@ function enter(kind, test = false, at = null) {
   g.exiting = null;
   g.gate = s.cleared ? 1 : 0;
   g.intro = s.enemies.some((e) => e.boss) && !s.cleared ? { t: 0, done: false } : null;
-  // D'hora en hora, a la Vetlla, no s'apaga res: la nit continua
   g.fade = at ? 0 : 1;
   g.iris = { x: s.hero.x, y: s.hero.y - 8 };
   const pact = RUN.PACTS[run.pact];
   g.label = run.level ? `${I18N.tr(r.zone.name)} · ${I18N.tr(RUN.levelAt(run.level).name)}` : r.zone.name;
-  const night = RUN.isVigil(run) && r.kind !== 'botiga' ? T('Hora {n} de {total}', { n: RUN.hourOf(run), total: RUN.NIGHT }) : '';
-  if (RUN.isMine(run)) g.label = `${I18N.tr('La Mina')} · ${I18N.tr(RUN.normaOf(run.day).name)}`;
-  if (RUN.isWell(run)) g.label = `${r.zone.name} · ${I18N.tr(r.zone.place)}`;
-  if (night) g.label = `${I18N.tr(r.zone.name)} · ${night}`;
   g.pact = pact ? pact.name : '';
   g.banner = null;
   g.told = {};
@@ -514,7 +503,7 @@ function enter(kind, test = false, at = null) {
   // Consell sobre la primera cosa nova que hi hagi a la sala
   g.tip = '';
   const champs = s.enemies.filter((e) => e.trait);
-  for (const t of r.tutor ? [] : [...(champs.length ? ['campio'] : []), ...(s.gaps.length ? ['barana'] : []), ...(s.props.some((p) => PROPS[p.type].gate) ? ['reixa'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
+  for (const t of r.tutor ? [] : [...(champs.length ? ['campio'] : []), ...s.enemies.map((e) => e.type), ...s.hazards.map((hz) => hz.kind), ...s.props.map((p) => p.type)]) {
     const k = t.replace(/_(vell|gros)$/, '');
     if (!TIPS[k] || (ses.tips[k] || 0) >= 2) continue;
     ses.tips[k] = (ses.tips[k] || 0) + 1;
@@ -536,13 +525,12 @@ function enter(kind, test = false, at = null) {
     g.tutorLen = RUN.TUTOR.length;
     g.banner = { text: t.name, sub: t.sub || skillOf(s.hero).tap, t: 0, dur: 2.2, color: PAL.spirit };
   } else if (r.kind === 'cap') g.banner = r.deep ? { text: ENEMIES[r.boss].name, sub: 'Al fons de tot', t: 0, dur: 2.4, color: '#8fb4ff' } : { text: ENEMIES[r.zone.boss].name, sub: s.call ? 'Li arriben reforços' : 'Cap final', t: 0, dur: 1.8, color: '#ff8a6a' };
-  else if (RUN.isMine(run) && run.step === 1) g.banner = { text: RUN.normaOf(run.day).name, sub: RUN.normaOf(run.day).desc, t: 0, dur: 3.2, color: PAL.gold };
   else if (g.challenge) g.banner = { text: 'Repte', sub: g.challenge.text, t: 0, dur: 2.2, color: PAL.gold };
   else if (r.who) g.banner = { text: RUN.TROBADES[r.who].name, t: 0, dur: 1.6, color: PAL.gold };
   else if (r.kind === 'maleida') g.banner = { text: 'Sala maleïda', sub: 'Tots els enemics són campions', t: 0, dur: 2, color: '#c79bff' };
-  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : RUN.isWell(run) ? r.zone.place : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
-  if (night && r.kind === 'hora' && run.step > 1) g.banner = { text: night, sub: '', t: 0, dur: 1.3, color: PAL.bone };
-  setRoom(v, { seed: RUN.isVigil(run) ? run.seed % 100000 : r.seed, theme: r.zone.theme, pits: r.spec.pits, gaps: r.spec.gaps, doors: s.doors, traps: r.spec.traps });
+  else if (run.step === 1) g.banner = { text: r.zone.name, sub: pact ? I18N.put(`${pact.name}: ${pact.curse.toLowerCase().replace(/\.$/, '')}`) : r.zone.warn ? r.zone.warn : T('Zona {n} de {total}', { n: run.zone + 1, total: RUN.zonesOf(run).length }), t: 0, dur: pact || r.zone.warn ? 2.6 : 1.8, color: pact ? '#c79bff' : PAL.bone };
+  setRoom(v, { seed: r.seed, theme: r.zone.theme, pits: r.spec.pits, doors: s.doors, traps: r.spec.traps });
+  A.empenta(r.deep ? 3 : 1.7);
   A.music(r.zone.theme, r.kind === 'cap');
   for (const e of s.enemies) animOf(v, e.id);
   FX.ring(g.fx, s.hero.x, s.hero.y, 3, 18, PAL.spirit, 0.45, 1.2);
@@ -572,11 +560,6 @@ function bank(s) {
     run.gold += s.gold;
     run.earned += s.gold;
     s.gold = 0;
-  }
-  // El peatge del Troll: el que ha cobrat o el que ha tornat. No són monedes guanyades
-  if (s.fee) {
-    run.gold += s.fee;
-    s.fee = 0;
   }
   run.hp = s.hero.hp;
   run.vampN = s.vampN;
@@ -718,9 +701,6 @@ function openDeal(id) {
   });
 }
 
-// És una hora de la Vetlla (el Mercader no compta)?
-const onVigil = () => RUN.isVigil(run) && g.room.kind !== 'botiga';
-
 function finish(won, quit = false) {
   run.won = won;
   run.over = true;
@@ -729,11 +709,6 @@ function finish(won, quit = false) {
   if (won) A.play('victory');
   const zone = RUN.zonesOf(run)[run.zone];
   const opened = META.opens(save, run);
-  const vigil = RUN.isVigil(run);
-  const well = RUN.isWell(run);
-  const trams = RUN.stretches(run);
-  const record = vigil ? (run.hours || 0) > (save.rec.vetlla || 0) : well && trams > 0 && run.zone > (save.rec.pou || 0);
-  const near = well ? Math.max(0, run.zone - 3) : 0; // del Pou es dibuixen els quatre últims trams
   MISSIONS.refresca(save, today(), META.openIds(save));
   const loot = META.bankRun(save, run);
   // I l'avenç dels seus reptes passa al desat
@@ -742,13 +717,13 @@ function finish(won, quit = false) {
   let mes = 0; // els granats que hi suma el botó del final
   ending({
     won,
-    title: won ? (RUN.isMine(run) ? 'Veta trobada' : vigil ? 'S’ha fet de dia' : 'Has vençut') : quit ? 'Retirada' : 'Has caigut',
-    sub: RUN.isMine(run) ? (won ? (loot.paid ? 'Has buidat la mina d’avui. Demà, una altra.' : 'El premi d’avui ja el tenies.') : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: 3 })) : well ? T('Has arribat al tram {n} del Pou, sala {m} de {total}.', { n: run.zone + 1, m: run.step, total: RUN.lenOf(run) }) : vigil ? (won ? 'Has aguantat tota la nit vora el foc.' : T('Has aguantat {n} hores de {total}.', { n: run.hours || 0, total: RUN.NIGHT })) : won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} a {nivell}.', { name: I18N.tr(RUN.dungeonOf(run).to), nivell: I18N.tr(RUN.levelAt(run.level).name) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
-    note: record ? 'Rècord nou!' : opened ? (opened.next ? T('S’ha obert {name}, i també la dificultat {nivell} del mapa que acabes de vèncer.', { name: I18N.tr(opened.next.to), nivell: I18N.tr(RUN.levelAt(opened.level).name) }) : T('S’ha obert la dificultat {nivell} d’aquest mapa.', { nivell: I18N.tr(RUN.levelAt(opened.level).name) })) : null,
-    gran: vigil ? [run.hours || 0, 'Hores aguantades'] : [run.rooms - (won ? 0 : 1), 'Sales superades'],
-    path: { zones: (well ? RUN.zonesOf(run).slice(near, run.zone + 1) : RUN.zonesOf(run)).map((z) => z.name), len: RUN.lenOf(run), zone: run.zone - near, step: run.step, deep: run.deep ? 'Fons' : null },
+    title: won ? 'Has vençut' : quit ? 'Retirada' : 'Has caigut',
+    sub: won && run.deep ? 'Has arribat al fons de tot i has encès l’últim fanal.' : won ? (run.level ? T('Has vençut {name} a {nivell}.', { name: I18N.tr(RUN.DUNGEONS[RUN.BAIXADA].to), nivell: I18N.tr(RUN.levelAt(run.level).name) }) : T('Has travessat les {n} zones.', { n: zonesTxt() })) : run.deep ? `${RUN.DEEP.name} · ${ENEMIES[RUN.DEEP.boss].name}` : T('{zona} · sala {n} de {total}', { zona: zone.name, n: run.step, total: RUN.ZONE_LEN }),
+    note: opened ? T('S’ha obert la dificultat {nivell}.', { nivell: I18N.tr(RUN.levelAt(opened).name) }) : null,
+    gran: [run.rooms - (won ? 0 : 1), 'Sales superades'],
+    path: { zones: RUN.zonesOf(run).map((z) => z.name), len: RUN.lenOf(run), zone: run.zone, step: run.step, deep: run.deep ? 'Fons' : null },
     stats: [
-      vigil ? [run.hours || 0, 'hores'] : [run.rooms - (won ? 0 : 1), 'sales'],
+      [run.rooms - (won ? 0 : 1), 'sales'],
       [run.kills, 'enemics'],
       [run.best, 'millor ratxa'],
       [run.earned, 'or'],
@@ -941,11 +916,6 @@ function onEvent(ev) {
         FX.dust(fx, ev.px, ev.py, 8, '#6f6b78', 30);
         if (run0) FX.num(fx, Math.max(22, Math.min(RW - 22, ev.x)), ev.y - 18, 'A baix!', PAL.gold, 8);
       }
-      if (ev.src === 'fosa') {
-        // La Vetlladora s'ha acabat de fondre
-        FX.splat(fx, ev.x, ev.y, 14, 70, null, TAU, '#e6d9b8', 0.7);
-        FX.num(fx, ev.x, ev.y - d.r - 16, 'S’ha fos!', '#ffe2ae', 7.5);
-      }
       drop(ev.x, ev.y - 4, ev.gold);
       v.anim.delete(ev.id);
       // Quan només en queda un, es diu: rep el doble de mal
@@ -971,53 +941,10 @@ function onEvent(ev) {
         drop(ev.x, ev.y - 6, ev.gold);
         break;
       }
-      if (PROPS[ev.type].roll) {
-        // La carbassa rebenta: polpa, llavors i alguna moneda
-        FX.splat(fx, ev.x, ev.y, 16, 110, null, TAU, '#d9742c', 0.7);
-        FX.chips(fx, ev.x, ev.y - 3, 14, '#e8873a', 130);
-        FX.chips(fx, ev.x, ev.y - 3, 8, '#f3e3b0', 90);
-        FX.shake(fx, 2.4);
-        drop(ev.x, ev.y - 3, ev.gold);
-        v.anim.delete(ev.id);
-        break;
-      }
-      if (PROPS[ev.type].gate || ev.type === 'gabia') {
-        // Una reixa o una gàbia que rebenta: ferro pertot
-        FX.chips(fx, ev.x, ev.y - 5, 16, PAL.steel, 140);
-        FX.chips(fx, ev.x, ev.y - 3, 6, PAL.rust, 100);
-        FX.dust(fx, ev.x, ev.y, 9, '#8f8b96', 44);
-        FX.shake(fx, 2.6);
-        v.anim.delete(ev.id);
-        break;
-      }
       FX.chips(fx, ev.x, ev.y - 3, 9, PAL.rust, 90);
       FX.dust(fx, ev.x, ev.y, 5, '#a08070', 30);
       FX.shake(fx, 1);
       drop(ev.x, ev.y - 3, ev.gold);
-      break;
-    case 'roll':
-      FX.dust(fx, ev.x, ev.y + 4, 5, '#8c7a62', 34, ev.ang + Math.PI, 1.4);
-      break;
-    case 'thud':
-      FX.dust(fx, ev.x, ev.y, 3 + Math.round(Math.min(1, ev.v / 300) * 4), '#8c7a62', 24, Math.atan2(ev.ny, ev.nx), 2);
-      animOf(v, ev.id).sqv = 6;
-      if (ev.v > 160) FX.shake(fx, 0.7);
-      break;
-    case 'bowl':
-      // Una carbassa enxampa un enemic
-      FX.burst(fx, ev.x, ev.y, 6 + Math.min(1, ev.v / 300) * 4, '#ffd9a0', Math.atan2(ev.ny, ev.nx) + Math.PI / 2, 0.14);
-      FX.chips(fx, ev.x, ev.y - 2, 7, '#e8873a', 110);
-      FX.shake(fx, 1.8);
-      freeze = Math.max(freeze, 0.04);
-      animOf(v, ev.id).sqv = 9;
-      break;
-    case 'dent':
-      FX.chips(fx, ev.x, ev.y - 3, 5, '#f3e3b0', 70);
-      break;
-    case 'sink':
-      FX.ghost(fx, PROPS[ev.type].sprite, ev.x, ev.y + 4, { kind: 'fall', tx: ev.px, ty: ev.py, scale: COSA });
-      FX.dust(fx, ev.px, ev.py, 6, '#6f6b78', 26);
-      v.anim.delete(ev.id);
       break;
     case 'crack':
       animOf(v, ev.id).sqv = 7;
@@ -1362,147 +1289,6 @@ function onEvent(ev) {
           for (let d = 16; d < z.len; d += 16) FX.dust(fx, z.x + Math.cos(z.ang) * d, z.y + Math.sin(z.ang) * d, 2, '#6f7a55', 22);
         }
         FX.shake(fx, 3);
-      } else if (ev.kind === 'grab') {
-        // Mandràgora: una arrel que surt de terra
-        const z = ev.zones[0];
-        FX.zoneFlash(fx, ev.zones, '#c9b27a');
-        FX.dust(fx, z.x, z.y, 10, '#7a6448', 46);
-        FX.chips(fx, z.x, z.y - 2, 7, '#8a6a44', 90);
-        FX.ring(fx, z.x, z.y, 3, z.r, '#e2cf9a', 0.26, 1.6);
-        FX.shake(fx, 1.2);
-      } else if (ev.kind === 'fork') {
-        // L'Espantall clava la forca: tres carrers que s'obren de cop
-        FX.zoneFlash(fx, ev.zones, '#ffb35a');
-        ev.zones.forEach((z, i) =>
-          later(i * 0.03, () => {
-            const [x1, y1] = [z.x + Math.cos(z.ang) * z.len, z.y + Math.sin(z.ang) * z.len];
-            FX.streak(fx, z.x, z.y, x1, y1, '#ffe2ae', 0.18);
-            for (let d = 14; d < z.len; d += 20) FX.dust(fx, z.x + Math.cos(z.ang) * d, z.y + Math.sin(z.ang) * d, 2, '#8c7a62', 26);
-          })
-        );
-        FX.shake(fx, 3);
-        a.sqv = 10;
-      } else if (ev.kind === 'crows') {
-        // Els corbs es deixen caure, cadascun al seu cercle
-        ev.zones.forEach((z, i) =>
-          later(i * 0.05, () => {
-            FX.streak(fx, z.x + (i % 2 ? 26 : -26), z.y - 96, z.x, z.y, '#15131c', 0.2);
-            FX.streak(fx, z.x + (i % 2 ? 22 : -22), z.y - 92, z.x, z.y, '#4a4f63', 0.14);
-            FX.dust(fx, z.x, z.y, 7, '#2a2833', 52);
-            FX.chips(fx, z.x, z.y - 3, 5, '#1c1a24', 90);
-            FX.ring(fx, z.x, z.y, 3, z.r, '#c9d2f0', 0.24, 1.4);
-          })
-        );
-        FX.zoneFlash(fx, ev.zones, '#8a90a8');
-        FX.shake(fx, 2.2);
-      } else if (ev.kind === 'lash') {
-        // Titella: gira com una baldufa, amb els fils tibats
-        const z = ev.zones[0];
-        FX.zoneFlash(fx, ev.zones, '#ffb35a');
-        FX.ring(fx, z.x, z.y, z.r * 0.4, z.r, '#ffe6b0', 0.24, 1.6);
-        FX.sparks(fx, z.x, z.y, 7, '#ffe6b0', 90);
-        a.sqv = 10;
-      } else if (ev.kind === 'clapper') {
-        // Cavaller de la campana: cop de batall
-        const z = ev.zones[0];
-        FX.zoneFlash(fx, ev.zones, '#ffb070');
-        for (let i = 0; i < 2; i++) later(i * 0.07, () => FX.ring(g.fx, z.x, z.y, 5, z.r, i ? '#ffe6b0' : '#ffcf8a', 0.3, 2.2 - i * 0.8));
-        FX.dust(fx, z.x, z.y + 3, 12, '#8f8b96', 60);
-        FX.shake(fx, 3);
-        a.sqv = 11;
-      } else if (ev.kind === 'gate') {
-        // La barrera escombra el pont de banda a banda
-        const z = ev.zones[0];
-        FX.zoneFlash(fx, ev.zones, '#e6ddcb');
-        FX.zoneFlash(fx, [{ ...z, hw: z.hw * 0.35 }], '#d8443c');
-        for (let x = 14; x < RW; x += 18) later((x / RW) * 0.12, () => FX.dust(g.fx, x, z.y + 3, 2, '#8f8b96', 34));
-        FX.shake(fx, 2.6);
-        a.sqv = 10;
-      } else if (ev.kind === 'chunks') {
-        // Trossos de pont que cauen a sobre
-        ev.zones.forEach((z, i) =>
-          later(i * 0.05, () => {
-            FX.streak(g.fx, ev.x, ev.y - 26, z.x, z.y, '#c9c4d0', 0.2);
-            FX.chips(g.fx, z.x, z.y - 3, 8, '#8b8a93', 120);
-            FX.dust(g.fx, z.x, z.y, 8, '#8f8b96', 52);
-            FX.ring(g.fx, z.x, z.y, 3, z.r, '#e6e1ea', 0.26, 1.6);
-          })
-        );
-        FX.zoneFlash(fx, ev.zones, '#a9a6b2');
-        FX.shake(fx, 4);
-        a.sqv = 12;
-      } else if (ev.kind === 'blaze') {
-        // La Vetlladora: la flama s'obre en rotllana
-        const z = ev.zones[0];
-        FX.zoneFlash(fx, ev.zones, '#ffb35a');
-        FX.ring(fx, z.x, z.y, 5, z.r, '#ffe2ae', 0.32, 2);
-        fx.rings[fx.rings.length - 1].light = true;
-        FX.sparks(fx, z.x, z.y - 10, 14, '#ffc46a', 40 + z.r * 2.4);
-        FX.shake(fx, 1.6);
-        a.sqv = 9;
-      } else if (ev.kind === 'sip' || ev.kind === 'hunt') {
-        a.sqv = 8; // el que es veu ve amb `sip` i amb `stride`
-      } else if (ev.kind === 'chain') {
-        // L'argolla surt disparada
-        for (const z of ev.zones) {
-          if (z.spears) continue; // la reixa nova: vegeu `spring`
-          const [x1, y1] = [z.x + Math.cos(z.ang) * z.len, z.y + Math.sin(z.ang) * z.len];
-          FX.streak(fx, z.x, z.y, x1, y1, '#e8eeff', 0.2);
-          for (let k = 12; k < z.len; k += 9) FX.sparks(fx, z.x + Math.cos(z.ang) * k, z.y + Math.sin(z.ang) * k, 1, '#cdd6ea', 40);
-          if (z.stop) {
-            // Ha topat amb una reixa
-            FX.sparks(fx, x1, y1, 12, '#ffe6b0', 130, z.ang + Math.PI, 2.2);
-            if (!g.told.chainStop) FX.num(fx, x1, y1 - 16, 'Aturada', PAL.steel, 6.5);
-            g.told.chainStop = true;
-          }
-        }
-        FX.zoneFlash(fx, ev.zones, '#cdd6ea');
-        FX.shake(fx, 1.6);
-        a.sqv = 9;
-      } else if (ev.kind === 'thrash') {
-        // El Grilló fa voltar la cadena amb tu a l'altre cap
-        const z = ev.zones[0];
-        FX.zoneFlash(fx, ev.zones, '#cdd6ea');
-        FX.ring(fx, z.x, z.y, z.r * 0.4, z.r, '#e8eeff', 0.26, 1.8);
-        FX.sparks(fx, z.x, z.y, 9, '#ffe6b0', 110);
-        FX.shake(fx, 2);
-        a.sqv = 11;
-      } else if (ev.kind === 'clout') {
-        // El Carceller descarrega la clau
-        const z = ev.zones[0];
-        FX.zoneFlash(fx, ev.zones, '#ffc764');
-        FX.ring(fx, z.x, z.y, 6, z.r, '#ffe6b0', 0.3, 2.6);
-        FX.ring(fx, z.x, z.y, 3, z.r * 0.6, PAL.gold, 0.22, 1.6);
-        FX.dust(fx, z.x, z.y + 3, 16, '#8f8b96', 76);
-        FX.chips(fx, z.x, z.y, 9, '#8b8a93', 130);
-        FX.shake(fx, 5);
-        freeze = Math.max(freeze, 0.04);
-        a.sqv = 14;
-      } else if (ev.kind === 'cages') {
-        // Gàbies que cauen del sostre
-        for (const z of ev.zones) FX.streak(fx, z.x, z.y - 130, z.x, z.y - 8, '#cdd6ea', DROP);
-        later(DROP, () => {
-          for (const z of ev.zones) {
-            FX.chips(g.fx, z.x, z.y - 3, 8, PAL.steel, 120);
-            FX.dust(g.fx, z.x, z.y + 3, 9, '#8f8b96', 56);
-            FX.ring(g.fx, z.x, z.y, 3, z.r, '#e6e1ea', 0.26, 1.6);
-          }
-          FX.shake(g.fx, 4);
-        });
-        FX.zoneFlash(fx, ev.zones, '#a9a6b2');
-        a.sqv = 12;
-      } else if (ev.kind === 'hop') {
-        const z = ev.zones[0];
-        later(0.16, () => {
-          FX.zoneFlash(g.fx, ev.zones);
-          FX.ring(g.fx, z.x, z.y, 6, ev.zones[1].r1, '#ffcf8a', 0.36, 2.4);
-          FX.dust(g.fx, z.x, z.y, 18, '#8c7a62', 80);
-          FX.chips(g.fx, z.x, z.y, 8, '#d8b25e', 120);
-          FX.shake(g.fx, 4.5);
-        });
-      } else if (ev.kind === 'sow') {
-        FX.chips(fx, ev.x, ev.y - 18, 12, '#d8b25e', 110);
-        a.sqv = 11;
       } else if (ev.kind === 'seeds') {
         for (const z of ev.zones) {
           FX.streak(fx, ev.x, ev.y - 20, z.x, z.y, '#b7f26a', 0.22);
@@ -1557,8 +1343,7 @@ function onEvent(ev) {
       // De cara al mirall: el cop hi rellisca
       FX.sparks(fx, ev.x, ev.y, 9, '#e8eeff', 140, Math.atan2(ev.ny, ev.nx), 1.6);
       FX.ring(fx, ev.x, ev.y, 2, 11, '#c9d2f0', 0.2, 1.2);
-      const by = s.enemies.find((o) => o.id === ev.id);
-      if (!g.told.glance) FX.num(fx, ev.x, ev.y - 15, by && ENEMIES[by.type].jail ? 'Ferro!' : 'Mirall!', '#c9d2f0', 7);
+      if (!g.told.glance) FX.num(fx, ev.x, ev.y - 15, 'Mirall!', '#c9d2f0', 7);
       g.told.glance = true;
       break;
     }
@@ -1634,25 +1419,6 @@ function onEvent(ev) {
         FX.dust(fx, ev.x, ev.y, 4, '#8f8b96', 20);
       }
       break;
-    case 'weight': {
-      // Contrapès avall: diu quants en queden
-      animOf(v, ev.id).sqv = 10;
-      FX.ring(fx, ev.x, ev.y - 3, 5, 20, '#ffd890', 0.3, 1.6);
-      FX.sparks(fx, ev.x, ev.y - 6, 9, '#ffd890', 110);
-      FX.num(fx, ev.x, ev.y - 20, ev.left ? T('En falta {n}', { n: ev.left }) : 'Aturat!', '#ffd890', 7);
-      FX.shake(fx, 1.6);
-      break;
-    }
-    case 'wheel':
-      FX.ring(fx, ev.x, ev.y, 6, ev.r, '#ffd890', 0.24, 1);
-      break;
-    case 'heat':
-      // El foc de la Vetlla: l'heroi en surt encès
-      FX.ring(fx, ev.x, ev.y, 3, 22, '#ffb35a', 0.35, 1.8);
-      FX.sparks(fx, ev.x, ev.y, 12, '#ffd08a', 120);
-      if (!g.told.heat) FX.num(fx, ev.x, ev.y - 20, 'Escalfat!', '#ffb35a', 7);
-      g.told.heat = true;
-      break;
     case 'stuck':
       // Enganxat a la teranyina: s'esquinça i l'heroi queda clavat al mig
       FX.ring(fx, ev.x, ev.y, 4, ev.r + 8, '#dee6f2', 0.35, 1.6);
@@ -1660,11 +1426,6 @@ function onEvent(ev) {
       FX.num(fx, ev.x, ev.y - 18, 'Enganxat!', '#dee6f2', 7);
       break;
     case 'rubble':
-      if (ev.type === 'gabia') {
-        // Cau del sostre: la pols i les espurnes, quan toca a terra (vegeu el cop `cages`)
-        animOf(v, ev.id).drop = DROP;
-        break;
-      }
       // Un tros de volta que cau
       FX.dust(fx, ev.x, ev.y, 10, '#8f8b96', 46);
       FX.chips(fx, ev.x, ev.y, 7, '#8f8b96', 90);
@@ -1674,9 +1435,6 @@ function onEvent(ev) {
       // L'aigua refreda el Forjador: tot el bassal se'n va en vapor
       FX.dust(fx, ev.x, ev.y, 22, '#d6e6ea', 80);
       FX.ring(fx, ev.x, ev.y, 8, ev.r + 14, '#bfe6ee', 0.5, 2.4);
-      break;
-    case 'douse':
-      FX.dust(fx, ev.x, ev.y - 3, 9, '#8f8790', 34);
       break;
     case 'gulp':
       FX.splat(fx, ev.x, ev.y, 9, 60, null, 6.3, '#4d6238');
@@ -1705,169 +1463,6 @@ function onEvent(ev) {
       });
       break;
     }
-    case 'hop':
-      tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.26, 34);
-      FX.dust(fx, ev.x0, ev.y0 + 4, 9, '#8c7a62', 40);
-      break;
-    case 'clonk': {
-      // El Porquet s'ha estampat i l'olla li ha caigut als ulls
-      const [px, py] = [ev.x + Math.cos(ev.ang) * 8, ev.y + Math.sin(ev.ang) * 8 - 4];
-      later(0.17, () => {
-        FX.sparks(g.fx, px, py, 12, '#ffe2ae', 130, ev.ang + Math.PI, 2.4);
-        FX.ring(g.fx, px, py, 3, 18, '#ffe2ae', 0.24, 1.5);
-        FX.shake(g.fx, 2.4);
-        animOf(v, ev.id).sqv = -12;
-        if (!g.told.clonk) FX.num(g.fx, ev.x, ev.y - 24, 'Encegat!', '#ffd890', 7);
-        g.told.clonk = true;
-      });
-      break;
-    }
-    case 'count':
-      // Ha sentit un rebot
-      FX.ring(fx, ev.x, ev.y - 10, 16, 6, ev.left ? '#d7e8a0' : ACC.warn.hot, 0.22, 1.1);
-      animOf(v, ev.id).sqv = 4 + (3 - ev.left) * 2;
-      break;
-    case 'shriek': {
-      FX.zoneFlash(fx, [{ shape: 'circle', x: ev.x, y: ev.y, r: ev.r }], '#e8f0a8');
-      for (let i = 0; i < 4; i++) later(i * 0.06, () => FX.ring(g.fx, ev.x, ev.y - 6, 5, ev.r * (1 + i * 0.45), i % 2 ? '#d7e8a0' : '#fff6d0', 0.42, 2.2 - i * 0.4));
-      FX.ring(fx, ev.hx, ev.hy, 14, 3, '#fff6d0', 0.26, 1.6);
-      FX.dust(fx, ev.hx, ev.hy, 6, '#8f8b96', 30);
-      FX.shake(fx, 6);
-      freeze = Math.max(freeze, 0.12);
-      animOf(v, ev.id).sqv = 14;
-      if (!g.told.shriek) FX.num(fx, ev.x, ev.y - 30, 'Massa soroll!', '#fff6d0', 8);
-      g.told.shriek = true;
-      break;
-    }
-    // ---------- El Pont ----------
-    case 'tug': {
-      // Un rebot ha estirat els fils: la Titella fa un salt fins a l'altra marca
-      const e = s.enemies.find((o) => o.id === ev.id);
-      tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.2, 22);
-      for (const d of [-3.4, 0, 3.4]) FX.streak(fx, ev.x0 + d, ev.y0 - 12, ev.x1 + d, ev.y1 - 14, '#ffe6b0', 0.2);
-      FX.dust(fx, ev.x0, ev.y0 + 4, 4, '#8f8b96', 24);
-      if (e) FX.ring(fx, ev.x1, ev.y1 + e.r * 0.45, 9, 3, '#ffd98a', 0.24, 1.1);
-      break;
-    }
-    case 'bell':
-      // La campana del Cavaller: les ones van fins a tots els altres
-      punch(v, ev.id, 1.4);
-      for (let i = 0; i < 4; i++) later(i * 0.06, () => FX.ring(g.fx, ev.x, ev.y - 12, 8, 46 + i * 42, '#ffcf8a', 0.42, 2 - i * 0.35));
-      FX.num(fx, ev.x, ev.y - 34, 'Dong!', '#ffcf8a', 9);
-      FX.shake(fx, 2.2);
-      for (const e of s.enemies) if (e.alive && e.id !== ev.id) animOf(v, e.id).sqv = 5;
-      break;
-    case 'breach':
-    case 'hole': {
-      // El Troll rebenta un tros de barana o fa un forat a terra: cau quan ell hi arriba
-      const wall = ev.t === 'breach';
-      const [x, y] = [ev.x, ev.y];
-      later(wall ? 0.17 : 0.05, () => {
-        if (g.s !== s) return;
-        if (wall) addGap(v, { side: ev.side, y0: ev.y0, y1: ev.y1 });
-        else addPit(v, { x: ev.x, y: ev.y, rx: ev.rx, ry: ev.ry, seed: ev.seed });
-        for (let k = 0; k < 5; k++) {
-          const at = wall ? [x, ev.y0 + ((k + 0.5) / 5) * (ev.y1 - ev.y0)] : [x + (k - 2) * 5, y];
-          FX.dust(g.fx, at[0], at[1], 4, '#8f8b96', 46);
-          FX.chips(g.fx, at[0], at[1], 4, k % 2 ? '#8b8a93' : '#6c6b75', 120);
-        }
-        FX.shake(g.fx, wall ? 6 : 4);
-        freeze = Math.max(freeze, 0.06);
-      });
-      break;
-    }
-    // ---------- La Presó ----------
-    case 'gates':
-      // Les reixes s'intercanvien: les que pugen fan pols i trontollen; les que baixen, només pols
-      for (const p of s.props) {
-        if (!p.alive || !PROPS[p.type].gate || p.held) continue;
-        const up = ev.up.includes(p.id);
-        const flat = p.hw > p.hh;
-        for (const q of [-0.8, -0.27, 0.27, 0.8]) FX.dust(fx, p.x + (flat ? q * p.hw : 0), p.y + (flat ? 2 : q * p.hh), up ? 2 : 1, '#8f8b96', up ? 28 : 16);
-        if (up) animOf(v, p.id).sqv = 8;
-      }
-      if (ev.up.length) FX.shake(fx, 1.1);
-      break;
-    case 'snap':
-      // La reixa puja amb algú a sobre: l'aparta d'una empenta o, si és un cap, el deixa clavat
-      if (ev.x0 !== ev.x1 || ev.y0 !== ev.y1) tween(v, ev.who, ev.x0, ev.y0, ev.x1, ev.y1, 0.2, ev.boss ? 1.5 : 7);
-      if (!ev.bad) break;
-      FX.sparks(fx, ev.x0, ev.y0, ev.boss ? 26 : 12, '#ffe6b0', ev.boss ? 170 : 120, -Math.PI / 2, 2.4);
-      FX.ring(fx, ev.x0, ev.y0, 3, ev.boss ? 26 : 15, PAL.steel, 0.26, 1.7);
-      if (ev.boss) FX.chips(fx, ev.x0, ev.y0, 12, PAL.steel, 130);
-      break;
-    case 'spring': {
-      // Una reixa nova que surt de terra
-      animOf(v, ev.id).up = 0;
-      const [hw, hh] = PROPS[ev.type].box;
-      for (const q of [-0.8, -0.4, 0, 0.4, 0.8]) {
-        const [x, y] = hw > hh ? [ev.x + q * hw, ev.y] : [ev.x, ev.y + q * hh];
-        FX.dust(fx, x, y, 3, '#8f8b96', 44);
-        FX.chips(fx, x, y, 3, '#6c6b75', 110);
-      }
-      FX.shake(fx, 3);
-      break;
-    }
-    case 'chain':
-      FX.ring(fx, ev.x, ev.y + 3, 15, 4, '#cdd6ea', 0.24, 1.8);
-      FX.sparks(fx, ev.x, ev.y + 2, 11, '#e8eeff', 110);
-      FX.num(fx, ev.x, ev.y - 26, 'Encadenat!', '#cdd6ea', 7.5);
-      FX.shake(fx, 1.8);
-      break;
-    case 'unchain':
-      FX.chips(fx, ev.x, ev.y + 2, 7, PAL.steel, 90);
-      FX.ring(fx, ev.x, ev.y + 2, 4, 12, '#cdd6ea', 0.22, 1.2);
-      break;
-    case 'haul': {
-      // La cadena l'arrossega
-      tween(v, 0, ev.x0, ev.y0, ev.x1, ev.y1, 0.26, 1.5);
-      const n = Math.ceil(Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) / 9);
-      for (let k = 0; k <= n; k++) FX.dust(fx, ev.x0 + ((ev.x1 - ev.x0) * k) / n, ev.y0 + 4 + ((ev.y1 - ev.y0) * k) / n, 2, '#8f8b96', 20);
-      break;
-    }
-    case 'stride': {
-      // El Carceller corre cap a on ets
-      tween(v, ev.id, ev.x0, ev.y0, ev.x1, ev.y1, 0.34, 3);
-      const n = Math.ceil(Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) / 16);
-      for (let k = 0; k <= n; k++) later((k / n) * 0.3, () => FX.dust(g.fx, ev.x0 + ((ev.x1 - ev.x0) * k) / n + (k % 2 ? 5 : -5), ev.y0 + 6 + ((ev.y1 - ev.y0) * k) / n, 3, '#8f8b96', 26));
-      later(0.3, () => {
-        FX.shake(g.fx, 2);
-        if (ev.rail) FX.sparks(g.fx, ev.x1, ev.y1 + 4, 9, '#ffe6b0', 80, -Math.PI / 2, 2.6);
-      });
-      break;
-    }
-    case 'sip': {
-      // La Vetlladora pren vida a un company
-      for (let k = 0; k < 4; k++) later(k * 0.05, () => FX.streak(g.fx, ev.x0 + (k - 1.5) * 3, ev.y0 - 6, ev.x1, ev.y1 - 14, '#ffcf8a', 0.22));
-      punch(v, ev.from, 0.6);
-      FX.num(fx, ev.x0, ev.y0 - 18, `−${ev.n}`, PAL.pale, 6.5);
-      later(0.2, () => {
-        FX.ring(g.fx, ev.x1, ev.y1 - 8, 13, 4, '#ffcf8a', 0.24, 1.4);
-        FX.num(g.fx, ev.x1, ev.y1 - 28, `+${ev.n}`, '#ffcf8a', 6.5);
-      });
-      break;
-    }
-    case 'toll':
-      // Ha travessat la corda: el Troll cobra
-      if (ev.n) {
-        FX.num(fx, ev.x, ev.y - 12, `−${ev.n}`, PAL.gold, 9);
-        FX.chips(fx, ev.x, ev.y - 4, ev.n * 2, '#f2c14e', 90);
-        FX.ring(fx, ev.x, ev.y, 3, 14, PAL.gold, 0.26, 1.4);
-        if (!g.told.toll) FX.num(fx, ev.x, ev.y - 24, 'Peatge', PAL.pale, 6.5);
-        g.told.toll = true;
-      } else FX.num(fx, ev.x, ev.y - 24, 'Sense monedes!', '#ff8a6a', 7);
-      break;
-    case 'refund':
-      // Vençut, torna tot el que havia cobrat
-      drop(ev.x, ev.y - 8, ev.n);
-      FX.num(fx, Math.max(40, Math.min(RW - 40, ev.x)), ev.y - 44, 'Et torna el peatge', PAL.gold, 7.5);
-      break;
-    case 'sprout':
-      animOf(v, ev.id).sqv = -11;
-      FX.dust(fx, ev.x, ev.y + 3, 8, '#7a6448', 40);
-      FX.chips(fx, ev.x, ev.y, 5, '#8fa35a', 70);
-      FX.ring(fx, ev.x, ev.y, 3, 14, '#ffb35a', 0.28, 1.4);
-      break;
     case 'hazard':
       if (ev.kind === 'aigua') {
         FX.splat(fx, ev.x, ev.y, 14, 90, null, 6.3, '#3f8aa3');
@@ -1993,7 +1588,6 @@ function onEvent(ev) {
       break;
     case 'clear': {
       slowmo = 0.35;
-      if (onVigil()) run.hours = RUN.hourOf(run);
       if (g.room.kind === 'cap') A.music(g.room.zone.theme, false);
       // L'arma de l'Eriçó gasta un ús i, si era l'últim, es trenca
       const worn = RUN.wearArma(run, g.room.kind);
@@ -2014,7 +1608,7 @@ function onEvent(ev) {
         });
         break;
       }
-      g.banner = { text: onVigil() ? 'Una hora menys' : 'Sala neta', t: 0, dur: 0.95, color: PAL.spiritHot };
+      g.banner = { text: 'Sala neta', t: 0, dur: 0.95, color: PAL.spiritHot };
       // Sala de repte: el premi és millor si s'ha complert la condició
       let won = true;
       if (g.challenge) {
@@ -2370,15 +1964,6 @@ function tick(dt) {
   const open = g.s.cleared && busy === 0 && !UI.isOpen() ? 1 : 0;
   g.gate += Math.max(-dt / 0.3, Math.min(dt / 0.45, open - g.gate));
   if (g.home && g.home.flash > 0) g.home.flash = Math.max(0, g.home.flash - dt * 1.6);
-  // Entre hora i hora de la Vetlla no hi ha portes: triada la relíquia, la següent comença sola
-  if (g.mode === 'run' && g.room.auto && g.s.cleared && g.s.phase === 'clear' && busy === 0 && !UI.isOpen() && !g.exiting && !run.over) {
-    g.restT = (g.restT || 0) + dt;
-    if (g.restT > 0.7) {
-      g.restT = 0;
-      bank(g.s);
-      return enter('hora', false, [g.s.hero.x, g.s.hero.y]);
-    }
-  } else g.restT = 0;
   if (g.mode === 'camp' && !g.exiting) aPuntPerJugar(false, dt);
   if (g.exiting && busy === 0 && !UI.isOpen()) {
     g.exiting.t += dt;
@@ -2433,10 +2018,15 @@ function tick(dt) {
   if (!blind && g.mode !== 'eixam') draw(v, g);
 }
 
-async function boot() {
+// La lletra ha de ser-hi abans de dibuixar res al llenç. La coreana és en fitxers a part, que només es carreguen si fan falta (vegeu style.css)
+async function lletres() {
+  const mostra = I18N.getLang() === 'ko' ? '12+가' : '12+';
   try {
-    await Promise.all([document.fonts.load('20px "Rebot Tinta"'), document.fonts.load('500 14px "Rebot Text"'), document.fonts.load('600 14px "Rebot Text"'), document.fonts.load('400 14px "Rebot Text"'), document.fonts.load('20px "Rebot Tinta"', '12+')]);
+    await Promise.all(['20px "Rebot Tinta"', '400 14px "Rebot Text"', '500 14px "Rebot Text"', '600 14px "Rebot Text"'].map((f) => document.fonts.load(f, mostra)));
   } catch (_) { /* es fa servir la lletra del sistema */ }
+}
+async function boot() {
+  await lletres();
   // ?dibuix=alta|mitjana|baixa: la qualitat, per a proves
   if (QUAL.QUALITATS.some(([id]) => id === q.get('dibuix'))) save.opts.dibuix = q.get('dibuix');
   triaQualitat();
@@ -2451,12 +2041,12 @@ async function boot() {
   const nit = directe ? null : EIXAM.repren(SAVE.loadNit());
   if (!snap) META.setMode(save, true); // a l'inici hi ha sempre l'Eixam (vegeu openCamp)
   let cal = imatgesInici(save);
-  if (snap) cal = perRebots(snap.run.dungeon || 0, snap.run.hero);
+  if (snap) cal = perRebots(snap.run.hero);
   else if (nit) cal = perEixam(nit.nit, nit.hero.type);
   else if (directe) {
     // «fons=no»: només el que toca al lloc on es va, per comprovar que n'hi ha prou
     const h = q.get('heroi') || save.hero;
-    cal = !q.has('fons') ? TOTES : q.get('mode') === 'eixam' ? perEixam(q.get('nit') || RUTA[0], h) : perRebots(Math.max(0, RUN.DUNGEONS.findIndex((d) => d.id === q.get('calabos'))), h);
+    cal = !q.has('fons') ? TOTES : q.get('mode') === 'eixam' ? perEixam(q.get('nit') || RUTA[0], h) : perRebots(h);
   }
   await carrega(cal, (k) => {
     if (bar) bar.style.transform = `scaleX(${k})`;
@@ -2468,7 +2058,7 @@ async function boot() {
     splash.classList.add('fora');
     setTimeout(() => splash.remove(), 500);
   }
-  // Paràmetres per a proves: ?granats=500&herois=tots&heroi=arlequi&millores=max&calabos=torre&dificultat=2
+  // Paràmetres per a proves: ?granats=500&herois=tots&heroi=arlequi&millores=max&dificultat=2
   // ?granats=120, ?safirs=90 i ?torxes=5 (o 5,300: en falten 300 segons per a la pròxima) en donen; ?cofres=2,1,1,0,3 dona claus de cada cofre, per l'ordre de COFRE_IDS; ?obres=75, els cofres bons que ja s'han obert
   // ?espelmes=2 en dona, i ?entrades=2 fa que avui ja s'hagi entrat dos cops a la masmorra
   for (const k of ['granats', 'safirs', 'espelmes']) if (q.get(k)) save[k] = +q.get(k);
@@ -2545,20 +2135,12 @@ async function boot() {
   if (deDret) META.setMode(save, false);
   // ?codex=mig (o ple) omple el còdex i les estadístiques; ?panell=codex l'obre en arribar al campament
   if (q.get('codex')) CODEX.fillDex(save, q.get('codex'));
-  // ?calabos=torre (o el número) el tria, amb els d'abans vençuts; ?dificultat=1 (Difícil), 2 (Infern) o 3 (Abisme) la tria; ?fosc=si és Infern
+  // ?dificultat=1 (Difícil), 2 (Infern) o 3 (Abisme): la dels rebots; ?fosc=si és Infern
   const hard = q.get('fosc') === 'si' ? RUN.DEEP_LEVEL : Math.min(RUN.MAX_LEVEL, +q.get('dificultat') || 0);
-  if (q.get('calabos') || hard) {
-    const i = Math.max(0, RUN.DUNGEONS.findIndex((d, k) => d.id === q.get('calabos') || k + 1 === +q.get('calabos')));
-    RUN.DUNGEONS.forEach((d, k) => {
-      if (k < i) save.won[d.id] = save.won[d.id] || 1;
-      if (k === i && hard) save.won[d.id] = Math.max(save.won[d.id] || 0, hard);
-    });
+  if (hard) {
+    save.won.baixada = Math.max(META.wonAt(save), hard);
     save.stats.runs = save.stats.runs || 1;
-    if (RUN.DUNGEONS[i].at) save.stats.deepest = Math.max(save.stats.deepest, RUN.DUNGEONS[i].at);
-    // ?record=7: hores del rècord de la Vetlla, o trams del Pou; ?avall=si comença el Pou des de l'últim tram
-    if (q.get('record')) save.rec[RUN.DUNGEONS[i].id] = +q.get('record');
-    if (q.get('avall') === 'si') save.pouAvall = true;
-    META.setDungeon(save, i);
+    META.setMode(save, false);
     META.setLevel(save, hard);
   }
   // ?viatge=3,1: l'Eixam, fins on s'ha arribat en cada grau: els caps vençuts en el primer, en el segon… (amb 4, el viatge s'ha acabat i s'obre el grau següent)

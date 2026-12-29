@@ -8,7 +8,6 @@ import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
 import * as SD from './eixam-sala-dibuix.js';
-import * as GR from './eixam-granats.js';
 import * as GRD from './eixam-granats-dibuix.js';
 import * as ARD from './eixam-arena-dibuix.js';
 import * as VI from './eixam-viatge.js';
@@ -366,7 +365,7 @@ function acaba(won, quit = false) {
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     un: s.un, nit: s.nit, tranquils: s.tranq.morts,
-    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, set: ARENA.setmana(o.dia), won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), granats: GR.total(s), kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
+    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, set: ARENA.setmana(o.dia), won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), granats: s.gra.n, kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
     foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
   });
   o.store();
@@ -1741,6 +1740,8 @@ function anima(dt) {
   const sols = s.far || s.portal || s.phase !== 'joc' ? 0 : s.boss ? 1 - X.tornada(s) : 1 - X.queda(s) / VIATGE.cap.retira;
   E.sols += (Math.max(0, sols) - E.sols) * Math.min(1, dt * 2.4);
   if (s.phase === 'mort') E.fiT += dt;
+  // La música creix amb la partida: cap a l'última mitja hi toca tothom
+  if (s.phase === 'joc') A.empenta(s.far || s.portal ? 2 : Math.min(3, 0.6 + (3.6 * s.tm) / dura(s)));
   E.obert = UI.isOpen() || !!E.pas; // amb un panell obert, els avisos s'esperen
   // Mentre un cap entra o canvia, a la pantalla només hi ha ell: els avisos també s'esperen
   E.mirat = !!s.boss && !s.boss.dead && intocable(s.boss);

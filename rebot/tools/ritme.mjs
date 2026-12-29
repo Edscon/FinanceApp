@@ -2,7 +2,7 @@
 // quantes partides es guanyen. Serveix per comparar dues versions de les regles amb les mateixes partides.
 // Ús: node tools/ritme.mjs [partides per heroi] [jugadors: novell,mitjà,bo] [moments: 0,0.5,1] [llavor]
 //   moment: la part de les millores permanents que ja té comprades (0 = acabada de començar, 1 = tot i l'heroi al màxim)
-//   CALABOS=2, NIVELL=1 i HEROIS=fanaler,roc canvien el cas; MIRA=2 són els segons que es triga a apuntar; TRIA=llesta fa que el
+//   NIVELL=1 i HEROIS=fanaler,roc canvien el cas; MIRA=2 són els segons que es triga a apuntar; TRIA=llesta fa que el
 //   bot triï les millores mirant què porta (si no, a l'atzar), i AJUST='{"rules":{"tough":1},"ritme":{"rush":3}}' prova altres valors.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,7 @@ import { RELIC } from '../web/js/relics.js';
 
 // Els mateixos jugadors de referència que a equilibri.mjs (importar-lo des d'un fil n'engegaria els seus missatges)
 const PLAYERS = { maldestre: 0, novell: 0.2, mitjà: 0.5, bo: 0.8 };
-const FIGHT = ['combat', 'hard', 'repte', 'maleida', 'altar', 'hora'];
+const FIGHT = ['combat', 'hard', 'repte', 'maleida', 'altar'];
 const metaAt = (frac) => {
   const save = META.newSave();
   save.mil = META.repartides(Math.round(80 * frac));
@@ -31,7 +31,7 @@ if (!isMainThread && workerData && workerData.ritme) {
   for (const id in A.zones || {}) A.zones[id].forEach((z, i) => Object.assign(DUNGEONS.find((d) => d.id === id).zones[i], z));
   parentPort.on('message', (j) => {
     if (!j) return process.exit(0);
-    const o = playRun(j.seed, j.skill, null, { hero: j.hero, level: j.level, dungeon: j.dungeon, steady: true, meta: metaAt(j.m), hl: Math.max(1, Math.round(10 * j.m)), tria: j.tria });
+    const o = playRun(j.seed, j.skill, null, { hero: j.hero, level: j.level, steady: true, meta: metaAt(j.m), hl: Math.max(1, Math.round(10 * j.m)), tria: j.tria });
     parentPort.postMessage({ cas: j.cas, won: o.won, zone: o.zone, rooms: o.rooms, granats: o.granats, picks: o.millores, fus: (o.list || []).filter((id) => RELIC[id].fusion).length, list: o.list || [], ritme: o.ritme, problems: o.problems.map((p) => `llavor ${j.seed} ${j.hero}: ${p}`) });
   });
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -44,7 +44,7 @@ if (!isMainThread && workerData && workerData.ritme) {
   const heroes = E.HEROIS ? E.HEROIS.split(',') : Object.keys(HEROES);
   const cases = moments.flatMap((m) => qui.map((who) => ({ who, m })));
   const jobs = [];
-  for (let i = 0; i < n; i++) cases.forEach((c, cas) => heroes.forEach((hero) => jobs.push({ cas, seed: seed0 + i, skill: PLAYERS[c.who], m: c.m, hero, level: +(E.NIVELL || 0), dungeon: +(E.CALABOS || 1) - 1, tria: E.TRIA })));
+  for (let i = 0; i < n; i++) cases.forEach((c, cas) => heroes.forEach((hero) => jobs.push({ cas, seed: seed0 + i, skill: PLAYERS[c.who], m: c.m, hero, level: +(E.NIVELL || 0) - 1, tria: E.TRIA })));
   const runs = [];
   await Promise.all(
     Array.from({ length: Math.min(+(E.FILS || 4), jobs.length) }, () => new Promise((ok) => {
@@ -59,7 +59,7 @@ if (!isMainThread && workerData && workerData.ritme) {
   const mean = (l, f) => (l.length ? l.reduce((a, x) => a + f(x), 0) / l.length : 0);
   const secs = (x) => x.t + x.turns * aim;
   const f1 = (x, k = 5) => x.toFixed(1).padStart(k);
-  console.log(`calabós ${+(E.CALABOS || 1)}, dificultat ${+(E.NIVELL || 0)}, ${n * heroes.length} partides per cas\n`);
+  console.log(`dificultat ${+(E.NIVELL || 0)}, ${n * heroes.length} partides per cas\n`);
   console.log('cas              guanya  sales  millores  fusions  minuts (guanyant)   combat: llançaments · segons · per enemic     segons per zona      elits     caps');
   cases.forEach((c, k) => {
     const rs = runs.filter((r) => r.cas === k);

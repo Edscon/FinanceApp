@@ -33,11 +33,11 @@ const M = (que, n, p, text, o = {}) => ({ que, n, p, text, ...o });
 const PER_SETMANA = [
   [M('partida', 5, 40, 'Juga {n} partides.'), M('cofre', 4, 40, 'Obre {n} cofres o gerres.'), M('enemics', 2500, 50, 'Venç {n} enemics.'), M('elits', 15, 50, 'Venç {n} enemics forts.')],
   [M('altars', 8, 40, 'Omple {n} altars a l’Eixam.'), M('masmorra', 3, 40, 'Baixa {n} cops a la masmorra dels safirs.'), M('camp', 30, 50, 'Obre {n} cofres del camp a l’Eixam.'), M('caps', 3, 50, 'Venç {n} caps finals.')],
-  [M('arena', 5, 40, 'Juga {n} cops a l’Arena.'), M('puja', 6, 40, 'Fes {n} millores: herois, peces o permanents.'), M('fusions', 6, 50, 'Fes {n} fusions a l’Eixam.'), M('nivell', 25, 50, 'Arriba al nivell {n} en una partida.', { max: true })],
+  [M('arena', 5, 40, 'Juga {n} cops a l’Arena.'), M('puja', 6, 40, 'Fes {n} millores: herois, peces o permanents.'), M('fusions', 6, 50, 'Fes {n} fusions a l’Eixam.'), M('nivell', 20, 50, 'Arriba al nivell {n} en una partida.', { max: true })],
   [M('tranquils', 6, 40, 'Venç {n} monstres tranquils a l’Eixam.'), M('partida', 8, 40, 'Juga {n} partides.'), M('reaccions', 1500, 50, 'Fes {n} reaccions a l’Eixam.'), M('barra', 4, 50, 'Arriba als 100 segells del dia {n} vegades.')],
   [M('cofre', 10, 40, 'Obre {n} cofres o gerres.'), M('compres', 5, 40, 'Compra {n} coses al Mercader de l’Eixam.'), M('enemics', 6000, 50, 'Venç {n} enemics.'), M('elits', 40, 50, 'Venç {n} enemics forts.')],
   [M('masmorra', 5, 40, 'Baixa {n} cops a la masmorra dels safirs.'), M('altars', 15, 40, 'Omple {n} altars a l’Eixam.'), M('caps', 6, 50, 'Venç {n} caps finals.'), M('camp', 60, 50, 'Obre {n} cofres del camp a l’Eixam.')],
-  [M('puja', 12, 40, 'Fes {n} millores: herois, peces o permanents.'), M('arena', 8, 40, 'Juga {n} cops a l’Arena.'), M('nivell', 32, 50, 'Arriba al nivell {n} en una partida.', { max: true }), M('fusions', 12, 50, 'Fes {n} fusions a l’Eixam.')],
+  [M('puja', 12, 40, 'Fes {n} millores: herois, peces o permanents.'), M('arena', 8, 40, 'Juga {n} cops a l’Arena.'), M('nivell', 25, 50, 'Arriba al nivell {n} en una partida.', { max: true }), M('fusions', 12, 50, 'Fes {n} fusions a l’Eixam.')],
   [M('tranquils', 10, 40, 'Venç {n} monstres tranquils a l’Eixam.'), M('partida', 12, 40, 'Juga {n} partides.'), M('setmana', 1, 50, 'Arriba als 100 segells de la setmana.'), M('enemics', 10000, 50, 'Venç {n} enemics.')],
 ];
 export const MISSIONS = Object.fromEntries(PER_SETMANA.flatMap((L, s) => L.map((m, i) => [`t${s}_${i}`, { ...m, s }])));

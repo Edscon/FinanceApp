@@ -1,5 +1,5 @@
 // Captures i comprovacions de la pantalla d'inici: l'escena, les missions, el passi i el regal del dia (els cofres, a cofres.cjs).
-//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:5&granats=90&cofres=2,1,1&calabos=torre" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:5&granats=90&cofres=2,1,1&dificultat=1" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000&segells=50" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000&segells=50&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/inici.cjs "captura=passi&dia=20000&passi=160&compres=si" 360 760 2
@@ -25,7 +25,7 @@ module.exports = async (page, shot) => {
     const out = await page.$$eval('.camp button', (els) => els.filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.width < 30 || r.height + (b.closest('.pila') ? 8 : 0) < 28; }).map((b) => b.textContent));
     must(!out.length, `botons fora de lloc o massa petits: ${out}`);
     must((await dot('.rombe[data-va=cofres]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.canvia')), 'els punts d’avís no lliguen');
-    // La de missions avisa si hi ha alguna fita per cobrar (haver vençut els calabossos d'abans ja en fa una)
+    // La de missions avisa si hi ha alguna fita per cobrar (haver vençut les dificultats d'abans en pot fer alguna)
     const cobra = await R(async () => (await import('/js/codex.js')).claimable(window.rebot.save));
     must(!!(await dot('.pestanya[data-va=missions]')) === (cobra > 0), `el punt de les missions, amb ${cobra} fites per cobrar`);
     await shot('216-inici.jpg');
@@ -47,10 +47,10 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     must(await page.locator('.rotlle.baguls').count(), 'tocar el cofre no obre els cofres');
     await home();
-    // I «Juga» comença la partida al mapa triat
+    // Els rebots comencen a la dificultat triada
     await rebots(page);
     await page.waitForFunction(() => window.rebot.g.mode === 'run', null, { timeout: 5000 });
-    must((await R(() => window.rebot.run.dungeon)) === 1, 'la partida no és a la Torre');
+    must((await R(() => window.rebot.run.level)) === 1, 'la partida no és a Difícil');
   } else if (what === 'missions') {
     // Amb ?segells=50: hi ha tres missions del dia fetes, i dues ja fan 40 segells
     must((await dot('.pestanya[data-va=missions]')) && (await page.locator('.tira.feta').count()), 'no avisa de les missions fetes');

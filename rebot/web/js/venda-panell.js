@@ -2,7 +2,7 @@
 // Les regles són a botiga.js, i el que es paga amb diners de debò, a compres.js.
 import { el, button, frame, iconEl, show, close, hash, hubRefresh, shake, RAR_LINE } from './ui.js';
 import * as B from './botiga.js';
-import { compra } from './compres.js';
+import { compra, reals } from './compres.js';
 import { PRODUCTES, preuDe } from './productes.js';
 import { potPagar } from './lliuraments.js';
 import { MONEDES, TORXA } from './monedes.js';
@@ -30,7 +30,8 @@ export function capDe(titol, sub, boto = null) {
   if (boto) cap.append(boto);
   return cap;
 }
-export const euros = (id) => (preuDe(id) ? preuDe(id).t : T('{n} €', { n: num(PRODUCTES[id].eur, 2) }));
+// El preu que diu Google Play. Mentre no ha contestat no se'n diu cap, perquè pot ser d'un altre país: surt a la seva pantalla abans de pagar
+export const preuReal = (id) => (preuDe(id) ? preuDe(id).t : reals() ? '…' : T('{n} €', { n: num(PRODUCTES[id].eur, 2) }));
 
 // El botó d'un preu en moneda del joc. abans: el preu sense rebaixa
 function botoPreu(c, mon, val, fn, { abans = 0, nom }) {
@@ -179,7 +180,7 @@ export function avui(c) {
     }
     graella.append(article(`del-dia k-${x.k}`, {
       id: `dia${i}`, figura: figuraDe(x), nom, boto, info: () => fitxaDe(c, x),
-      cinta: x.des ? [`−${x.des} %`, 'rebaixa'] : null,
+      cinta: x.des ? [`−${T('{n} %', { n: x.des })}`, 'rebaixa'] : null,
       fet: P.fets.includes(i) ? (val ? 'Comprat' : 'Recollit') : null,
     }));
   });
@@ -258,9 +259,10 @@ function triaHeroi(c, r) {
 
 // ---------- Amb diners de debò ----------
 
-// El botó d'un preu en euros. on i icona: qui ho diu, si no es pot. damunt: la finestra que ja hi ha oberta, si n'hi ha. fet: què es fa amb el que s'ha donat
+// El botó del que es paga amb diners. on i icona: qui ho diu, si no es pot. damunt: la finestra que ja hi ha oberta, si n'hi ha. fet: què es fa amb el que s'ha donat
 export function botoEuros(c, id, { on = 'Botiga', icona = 'nav_botiga', damunt = null, llest = (got) => fet(c, got) } = {}) {
-  const b = button(put(euros(id)), async () => {
+  const preu = preuReal(id);
+  const b = button(put(preu), async () => {
     if (!potPagar(c.o.save, id, c.o.day)) return shake(b);
     b.disabled = true; // mentre hi ha la pantalla de pagar al davant
     const r = await compra(id);
@@ -269,6 +271,7 @@ export function botoEuros(c, id, { on = 'Botiga', icona = 'nav_botiga', damunt =
     else if (r.que !== 'cancelat') noHaAnat(r.que || 'error', on, icona, damunt);
   }, 'petit euros');
   b.dataset.producte = id;
+  b.style.setProperty('--cap', Math.min(1, 8 / preu.length).toFixed(2)); // en algunes monedes, un preu és llarg («COP 459,900.00»)
   return b;
 }
 // Per què no s'ha comprat

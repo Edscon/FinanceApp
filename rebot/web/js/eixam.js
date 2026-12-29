@@ -632,7 +632,7 @@ function kill(s, e, quiet = false) {
   if (e.crema > 0 && s.hero.type === 'cremallot' && s.tret.focs.length < 40) s.tret.focs.push({ x: e.x, y: e.y, t: TRETS.cremallot.q.pas });
   // Amb la lluna roja, tot val el doble: les cuques de llum i el que encén el fanal
   const doble = passant(s, 'lluna') ? 2 : 1;
-  if (d.xp) gem(s, e.x, e.y, e.xp * doble);
+  if (d.xp) cuca(s, e, doble);
   if (!d.manso) FU.quan(s, 'pic');
   if (!d.manso) TX.mata(s, e);
   if (!d.manso) TR.or(s, (d.elit ? COFRE.fort : COFRE.mort) * doble);
@@ -657,10 +657,10 @@ function kill(s, e, quiet = false) {
   if (d.parts) for (let i = 0; i < d.parts[1]; i++) spawn(s, d.parts[0], e.x + (s.rnd() - 0.5) * 10, e.y + (s.rnd() - 0.5) * 10, { kick: 60, hpk: e.hpk });
   // La bomba, morta o amb la metxa acabada, esclata: un avís rodó i, tot seguit, l'esclat
   if (d.esclat) s.marks.push({ x: e.x, y: e.y, r: d.esclat[0], t: 0, T: e.fuse ? 0.02 : d.esclat[3], dmg: 1, k: 'bomba', foes: d.esclat[1] * e.hpk });
-  if (d.tranquil) TQ.mort(s, e), GR.cau(s, e.x, e.y, GRANATS.tranquil);
+  if (d.tranquil) TQ.mort(s, e), GR.cau(s, e.x, e.y, +(s.rnd() < GRANATS.tranquil));
   else if (d.elit) {
     s.elits++;
-    if (!e.boss) GR.cau(s, e.x, e.y, d.mini ? GRANATS.mini : +(s.rnd() < GRANATS.fort));
+    if (!e.boss) GR.cau(s, e.x, e.y, +(s.rnd() < (d.mini ? GRANATS.mini : GRANATS.fort)));
     pick(s, UL.deixa(s) ? 'ulti' : 'cofre', e.x, e.y); // el primer de cada mapa, una ulti per triar
     if (d.mini) {
       s.minis[e.type] = (s.minis[e.type] || 0) + 1;
@@ -682,7 +682,7 @@ function kill(s, e, quiet = false) {
     // La claror s'emporta tots els altres, i les seves cuques de llum venen soles
     for (const f of s.foes) {
       if (f.dead) continue;
-      if (f.xp) gem(s, f.x, f.y, f.xp);
+      if (f.xp) cuca(s, f);
       kill(s, f, true);
     }
     for (const g of s.gems) g.on = true;
@@ -1802,11 +1802,12 @@ export const duresa = (s) => (s.sorra ? hpAt(vida(s)) * creixArena(s) : hpAt(s.s
 // La dels enemics forts. Al viatge, els de cada mapa surten a la seva hora; en un sol mapa han de valer igual a tots, i tant al principi com al final
 export function duresaFort(s, type) {
   const d = duresa(s);
-  if (!s.un) return d;
+  const { mini } = FOES[type];
+  if (!s.un) return mini ? d * VIATGE.mini : d;
   const F = (s.sorra ? SORRA : UN).fort;
-  const [a, b] = FOES[type].mini ? F.mini : F.elit;
+  const [a, b] = mini ? F.mini : F.elit;
   const [de, fins] = UN.fort.entre;
-  return (d * a * (b / a) ** clamp((corre(s) - de) / (fins - de), 0, 1)) / FOES[type].hp;
+  return (d * a * (b / a) ** clamp((corre(s) - de) / (fins - de), 0, 1) * (mini && s.un ? UN.fort.minigraus[s.grau] : 1)) / FOES[type].hp;
 }
 // Per quant es multipliquen els punts: quedar-se amb el portal obert val cada cop més
 export const mult = (s) => (s.portal ? 1 + 0.5 * Math.floor(s.portal.t / VIATGE.punts.cada) : 1);
@@ -2137,7 +2138,7 @@ export function arriba(s, n, a = n >= PASSOS - 1 ? DARRER : camins(s)[0], dona =
   s.clock = { ...rellotges(), regen: s.clock.regen };
   s.fets = primersFets(s.seed);
   s.tranq = { ...tranquilsNous(), n: s.tranq.n, morts: s.tranq.morts };
-  s.gra.L = [];
+  GR.net(s);
   s.mercat = { n: 0, ara: null, compres: s.mercat.compres };
   Object.assign(h, { x: 0, y: 0, vx: 0, vy: 0, kx: 0, ky: 0, snare: 0, inv: 0.65 });
   // El que el segueix arriba amb ell, posat igual que anava
@@ -3470,6 +3471,11 @@ function gem(s, x, y, v) {
   }
   s.gems.push({ x: x + (s.rnd() - 0.5) * 6, y: y + (s.rnd() - 0.5) * 6, v, sp: 0, on: false });
 }
+// La llum que deixa un enemic vençut. Els petits no en deixen sempre: si no, no es veuria el terra i es pujaria massa de pressa
+function cuca(s, e, per = 1) {
+  if (e.mass < 5 && s.rnd() >= RITME.cuca) return;
+  gem(s, e.x, e.y, e.xp * per);
+}
 const pick = (s, k, x, y) => s.picks.push({ k, x, y, t: 0 });
 
 function gems(s, dt) {
@@ -3571,7 +3577,6 @@ function entorn(s, force = false) {
     }
   }
   if (s.sala) SL.entorn(s);
-  else GR.entorn(s);
 }
 
 // ---------- Topar amb les coses ----------
@@ -3853,7 +3858,7 @@ const TX = trets({ near, hurt, closest, seen, blast, shot, tq, creix, gem, glaca
 const RE = reaccions({ near, hurt, closest, seen, heal, or: (s, n) => TR.or(s, n), quan: (s, id, n) => FU.quan(s, id, n) });
 const atzar = (s, a, b) => rng(Math.floor(hash(s.seed, a, b) * 4294967296));
 const TR = troballes({ near, hurt, closest, heal, blast, stats, forca, atzar });
-const FU = fosos({ near, hurt, closest, seen, heal, blast, zap, comet, shot, gem, pick, stats, forca, segD, esclofolla, abelles, olibes, canvia: PU.canvia, or: (s, n) => TR.or(s, n), escuda: (s, a, dt) => ACTS.escut(s, a, s.q.escut, 2, 1, dt) });
+const FU = fosos({ near, hurt, closest, seen, heal, blast, zap, comet, shot, gem, cuca, pick, stats, forca, segD, esclofolla, abelles, olibes, canvia: PU.canvia, or: (s, n) => TR.or(s, n), escuda: (s, a, dt) => ACTS.escut(s, a, s.q.escut, 2, 1, dt) });
 const EQ = equips({ near, hurt, blast, forca });
 const SO = arena({ arriben, cofre: (s, id, x, y) => (s.tro.fix.push({ id, x, y }), s.cofres.push({ id, x, y, obert: false })) });
 const SL = masmorra({ clar, atzar, blast, spawn, vora: edge, mix: (s) => draft(s, NITS[s.nit].etapes[etapa(s)].mix) });

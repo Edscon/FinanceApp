@@ -12,8 +12,8 @@ export const RENOVA = 3; // cops al dia que es poden canviar els objectes
 export const SAFIRS_DIA = [30, 50]; // el primer objecte: uns quants safirs de franc
 // Els altres cinc. val: [moneda, preu sencer]. El que també es ven a un altre lloc hi té el mateix preu, o sigui que la rebaixa sempre és de debò
 export const PECA_VAL = [['granats', 200], ['granats', 400], ['safirs', 500], ['safirs', 1000]]; // per grau (vegeu GRAUS, a equip.js)
-export const FRAG_VAL = [15, 30, 55, 150]; // el que val un fragment, per raresa
-const FRAGS = { n: [10, 8, 5, 2], pes: [38, 32, 22, 8] }; // per raresa: quants, i com surten
+export const FRAG_VAL = [25, 50, 90, 250]; // el que val un fragment, per raresa
+const FRAGS = { n: [5, 4, 3, 1], pes: [38, 32, 22, 8] }; // per raresa: quants, i com surten
 export const COSES = [
   { k: 'torxes', n: 3, val: 100 },
   { k: 'espelmes', n: 1, val: 400, mon: 'granats' },
@@ -135,7 +135,7 @@ export const doble = (save, id) => !!SAFIRS[id] && !save.comprats[id];
 // Espelmes blaves, per a qui vulgui entrar a la masmorra dels safirs més sovint
 export const ESPELMES = { espelmes1: 3, espelmes2: 10, espelmes3: 25 };
 // Un lot per raresa i setmana: fragments de l'heroi d'aquesta raresa que es vulgui, i safirs. Tots els herois es poden aconseguir també jugant
-export const LOTS = [{ frags: 30, safirs: 500 }, { frags: 20, safirs: 600 }, { frags: 10, safirs: 750 }, { frags: 3, safirs: 1000 }];
+export const LOTS = [{ frags: 18, safirs: 500 }, { frags: 12, safirs: 600 }, { frags: 6, safirs: 750 }, { frags: 2, safirs: 1000 }];
 export const setmanaDe = (dia) => Math.floor((dia + 3) / 7); // comencen en dilluns
 export const lotFet = (save, r, dia) => save.lots.set === setmanaDe(dia) && save.lots.fets.includes(r);
 // Els herois que es poden triar per a un lot: els que encara poden fer servir fragments. Els que es tenen, primer

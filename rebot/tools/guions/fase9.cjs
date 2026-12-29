@@ -1,5 +1,5 @@
 // Captures del repàs final en altres mides de pantalla.
-// Ús: node tools/play.cjs tools/guions/fase9.cjs "captura=petit&granats=320&herois=tots&calabos=baixada&fosc=si" 360 640 2
+// Ús: node tools/play.cjs tools/guions/fase9.cjs "captura=petit&granats=320&herois=tots&fosc=si" 360 640 2
 //     node tools/play.cjs tools/guions/fase9.cjs "captura=tauleta&seed=9&zona=1&pas=6&sala=cap" 800 1280 1
 //     node tools/play.cjs tools/guions/fase9.cjs "captura=ajustos&granats=320" 360 760 2
 module.exports = async (page, shot) => {

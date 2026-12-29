@@ -15,7 +15,7 @@ const TRASTOS = {
   fornal: [['carbo', RW / 2 + 38, RH * 0.35]],
 };
 
-export const ZONE_LEN = 6; // sales per zona; l'última és el cap final (la Vetlla en té un altre nombre: vegeu `lenOf`)
+export const ZONE_LEN = 6; // sales per zona; l'última és el cap final
 
 // Regles generals que es poden afinar
 export const RULES = {
@@ -31,15 +31,13 @@ export const RULES = {
   secret: 0.2, // probabilitat que una sala de combat amagui una paret esquerdada
   levelUp: 0.8, // si porta relíquies de nivell 1, probabilitat que una oferta inclogui pujar-ne una
   crowd: [1, 2, 3, 4], // enemics de més a cada sala de combat, segons la zona (tret de la primera sala de totes)
-  // La Vetlla: enemics de la primera hora, els que se n'hi afegeixen cada hora i la part de la vida que porten
-  horde: { base: 12, hour: 1.5, hp: 0.8 },
   squad: 1, // enemics de més a les sales amb un grup pensat, des de la segona zona
   champ: { p: [0.06, 0.16, 0.32, 0.45], max: [1, 2, 4, 5] }, // campions: probabilitat de cada enemic i màxim per sala, segons la zona
   call: { zone: 1, every: 3, max: 5 }, // reforços dels caps: a partir de quina zona (0 = la primera), cada quants torns i fins a quants de vius
   shaped: 1, // enemics de més a les sales amb forma: entre columnes i murs hi ha més rebots i el combat és més fàcil
 };
 // ---------- Dificultats ----------
-// `run.level` diu quina és (0 a 3). Cada una s'obre vencent el mateix calabós en l'anterior.
+// `run.level` diu quina és (0 a 3). Cada una s'obre vencent la Baixada en l'anterior.
 //   hp i big: vida dels enemics, i dels elits i els caps (menys, si no els combats s'allarguen massa)
 //   more: enemics de més per sala. escort: de més amb els elits i els caps. champ, max: probabilitat i nombre de campions de més
 //   sure: campions segurs per sala. phase: a quina part de la vida els caps passen a la segona fase. call: cada quants torns criden reforços
@@ -66,180 +64,23 @@ export const ZONES = [
   { id: 'geoda', name: 'Geoda', warn: 'Grossos i campions treuen un cor i mig', to: 'a la Geoda', theme: 'geoda', hp: 7.8, pool: [['mirall', 2.2, 1, 2], ['reflex', 2.4, 1], ['prisma', 1.8, 1, 2], ['diapaso', 1.1, 2, 1]], squads: [['mirall', 'diapaso'], ['mirall', 'prisma'], ['reflex', 'diapaso', 'prisma']], elite: 'mirall_gros', boss: 'mirallera', adds: 'reflex', hit: { all: 2, big: 3, wide: 1.5, pace: 2 }, feat: { drusa: [1, 2], spikes: [0, 1] } },
 ];
 
-// ---------- Calabossos ----------
-// Cada calabós té les seves zones, amb els enemics, les trampes i els caps que li toquen. S'obren vencent l'anterior.
+// ---------- On es juga ----------
+// Les partides desades diuen el lloc pel número: 0, els rebots; 1, l'Eixam.
 //   base: quantes zones «ja portes» en començar-lo (més enemics i més campions des de la primera sala)
 //   premi: granats de més que dona. deep: a Infern i a Abisme, darrere de l'últim cap encara hi ha el fons (vegeu DEEP)
-//   after: el calabós que s'ha de vèncer per obrir-lo, si no és el de sobre a la llista
 export const DUNGEONS = [
   { id: 'baixada', name: 'La Baixada', to: 'la Baixada', theme: 'cripta', desc: 'Quatre zones cap avall: Cripta, Pantà, Brasa i Geoda.', base: 0, premi: 0, deep: true, zones: ZONES },
   {
-    id: 'torre', name: 'La Torre del Rellotge', to: 'la Torre del Rellotge', theme: 'taller', desc: 'Tres plantes de rodes, soldats de corda i campanes.', base: 1, premi: 0.5,
-    zones: [
-      { id: 'taller', name: 'Taller', warn: 'Les rodes corben el teu camí', to: 'al Taller', theme: 'taller', hp: 1.5, pool: [['corda', 2.4, 1], ['cucut', 1.8, 1, 3], ['engranatge', 1.4, 2, 2], ['sorra', 0.9, 3, 1]], squads: [['corda', 'sorra'], ['corda', 'cucut', 'corda'], ['engranatge', 'cucut']], elite: 'corda_gros', boss: 'cucut_rei', adds: 'corda', hit: { all: 1, big: 2, wide: 1.2, pace: 1.4 }, feat: { rodes: [1, 2], spikes: [0, 1] } },
-      { id: 'maquina', name: 'Maquinària', warn: 'Aquí cada cop treu un cor', to: 'a la Maquinària', theme: 'maquina', hp: 2.8, pool: [['engranatge', 1.4, 1, 2], ['corda', 2, 1], ['pendol', 1.4, 2, 2], ['cucut', 1.4, 1, 2], ['sorra', 0.9, 2, 1]], squads: [['pendol', 'sorra'], ['engranatge', 'cucut', 'cucut'], ['corda', 'sorra', 'corda']], elite: 'engranatge_gros', boss: 'rellotger', bossAt: [RW / 2, 112], adds: 'corda', hit: { all: 2, big: 2, wide: 1.35, pace: 1.7 }, feat: { rodes: [2, 3], spikes: [0, 1] } },
-      { id: 'campanar', name: 'Campanar', warn: 'Dos bessons esperen a dalt de tot', to: 'al Campanar', theme: 'campanar', hp: 4.8, pool: [['cucut', 1.8, 1, 2], ['pendol', 1.6, 1, 2], ['corda', 1.6, 1], ['ratpenat', 1.6, 1, 2], ['engranatge', 1.2, 2, 2], ['sorra', 0.9, 2, 1]], squads: [['pendol', 'sorra'], ['ratpenat', 'cucut', 'ratpenat'], ['corda', 'pendol', 'engranatge']], elite: 'cucut_gros', boss: 'bessons', bossAt: [44, 62], adds: 'corda', hit: { all: 2, big: 3, wide: 1.5, pace: 2 }, feat: { rodes: [1, 2], spikes: [1, 2] } },
-    ],
-  },
-  {
-    // La Vetlla: un mode a part. Una sola sala al ras, amb un foc al mig; cada sala de la partida és una hora de la nit
-    id: 'vetlla', name: 'La Vetlla', to: 'la Vetlla', theme: 'vetlla', desc: 'Una nit vora el foc: una sola sala i molts més enemics.', base: 1, premi: 0.25, vigil: true, at: 6, len: 4,
-    zones: [
-      { id: 'vespre', name: 'Vespre', warn: 'Aguanta fins que es faci de dia', to: 'al Vespre', theme: 'vetlla', hp: 1.9, bosses: ['campana', 'flor'], adds: 'rata', hit: { all: 1, big: 2, wide: 1.15, pace: 1.45 }, pool: [['rata', 3, 1], ['ratpenat', 2, 1, 3], ['mosquit', 1.6, 2, 2], ['ull', 1, 2, 2], ['calavera', 1.2, 3, 2]] },
-      { id: 'mitjanit', name: 'Mitjanit', warn: 'La part més llarga de la nit', to: 'a Mitjanit', theme: 'vetlla', hp: 3.1, bosses: ['forjador', 'cucut_rei'], adds: 'ratpenat', hit: { all: 1, big: 2, wide: 1.3, pace: 1.7 }, pool: [['rata', 1.6, 1], ['ratpenat', 2, 1, 3], ['corda', 2, 1, 3], ['bomba', 1.3, 1, 2], ['aranya', 0.8, 2, 1], ['caliu', 1.4, 2, 3], ['trito', 1, 2, 2]] },
-      { id: 'matinada', name: 'Matinada', warn: 'L’hora més fosca és la d’abans de l’alba', to: 'a la Matinada', theme: 'vetlla', hp: 5.2, bosses: ['mirallera', 'rellotger'], adds: 'corda', hit: { all: 2, big: 3, wide: 1.45, pace: 1.9 }, pool: [['corda', 2, 1, 4], ['cucut', 1.6, 1, 3], ['caliu', 1.4, 1, 3], ['espinos', 1.2, 1, 2], ['prisma', 1, 2, 2], ['follet', 0.8, 2, 1], ['pendol', 1, 3, 1]] },
-    ],
-  },
-  {
-    // El Pou: un mode sense final. Trams de quatre sales i, a la cinquena, un cap; cada tram és un tros d'un altre lloc (vegeu wellZone)
-    id: 'pou', name: 'El Pou', to: 'el Pou', theme: 'pou', desc: 'No s’acaba mai: quatre sales i un cap, i cada cop més avall.', base: 0, premi: 0, well: true, at: 12, len: 5, zones: [],
-  },
-  {
-    // La Mina: tres sales curtes, amb una norma que canvia cada dia (vegeu NORMES), i un premi que es tria abans d'entrar
-    id: 'mina', name: 'La Mina', to: 'la Mina', theme: 'mina', desc: 'Tres sales, una norma diferent cada dia i un premi per triar.', base: 1, premi: 0, mine: true, at: 6, len: 3, zones: [],
-  },
-  {
-    // El tercer calabós. Els nous sempre van al final de la llista, perquè les partides desades diuen el calabós pel número
-    id: 'vila', name: 'La Vila Buida', to: 'la Vila Buida', theme: 'hort', desc: 'Un poble on ja no hi viu ningú: l’hort, el pont i la presó.', base: 2, premi: 0.75, after: 'torre',
-    zones: [
-      { id: 'hort', name: 'Hort', warn: 'Les carbasses rodolen: fes-les servir', to: 'a l’Hort', theme: 'hort', hp: 1.8, pool: [['porquet', 2.4, 1, 3], ['rata', 1.6, 1], ['cargol', 1.6, 1, 2], ['mandragora', 1.3, 2, 1], ['ratpenat', 1.2, 2, 2], ['espinos', 1.2, 2, 2]], squads: [['porquet', 'mandragora'], ['cargol', 'mandragora', 'porquet'], ['espinos', 'porquet']], elite: 'porquet_gros', boss: 'espantall', bossAt: [RW / 2, 58], adds: 'rata', hit: { all: 1, big: 2, wide: 1.2, pace: 1.45 }, feat: { carbasses: [2, 4], spikes: [0, 1] } },
-      // bossFeat: el que hi ha a la sala del cap
-      { id: 'pont', name: 'Pont', warn: 'Falten trossos de barana: per allà s’hi cau', to: 'al Pont', theme: 'pont', hp: 3.3, pool: [['titella', 2.2, 1, 3], ['porquet', 1.8, 1, 2], ['rata', 1.6, 1], ['cavaller', 1.3, 2, 1], ['trito', 1.3, 2, 2], ['corda', 1.3, 1, 2]], squads: [['cavaller', 'titella', 'titella'], ['cavaller', 'porquet'], ['porquet', 'titella', 'trito']], elite: 'cavaller_gros', boss: 'troll', bossAt: [RW / 2, 58], bossFeat: { gaps: 2 }, adds: 'titella', hit: { all: 2, big: 2, wide: 1.35, pace: 1.7 }, feat: { gaps: [2, 3], spikes: [0, 1] } },
-      { id: 'preso', name: 'Presó', warn: 'Cada cop que t’atures, les reixes canvien', to: 'a la Presó', theme: 'preso', hp: 5.6, pool: [['grillo', 2, 1, 2], ['rata', 1.8, 1], ['cera', 1.6, 1, 2], ['calavera', 1.3, 1, 2], ['guardia', 1.1, 2, 1], ['ull', 1, 2, 1]], squads: [['guardia', 'cera'], ['guardia', 'cera', 'rata'], ['grillo', 'cera', 'grillo']], elite: 'cera_gros', boss: 'carceller', bossAt: [RW / 2, 58], adds: 'rata', hit: { all: 2, big: 3, wide: 1.5, pace: 2 }, feat: { reixes: [3, 5], spikes: [0, 1] } },
-    ],
-  },
-  {
-    // L'Eixam: un mode sense rebots ni sales, amb les seves pròpies regles (vegeu eixam.js). Obert des del principi
-    id: 'eixam', name: 'L’Eixam', to: 'l’Eixam', theme: 'vetlla', desc: 'Sense rebots: camines i els artefactes ataquen sols. Tres mapes, cada un amb el seu cap final i el seu portal, i un últim combat.', base: 0, premi: 0, swarm: true, at: -1, len: 1, zones: [],
+    // L'Eixam: el mode principal, sense rebots ni sales, amb les seves pròpies regles (vegeu eixam.js)
+    id: 'eixam', name: 'L’Eixam', to: 'l’Eixam', desc: 'Sense rebots: camines i els artefactes ataquen sols. Tres mapes, cada un amb el seu cap final i el seu portal, i un últim combat.', base: 0, premi: 0, swarm: true, len: 1, zones: [],
   },
 ];
+export const [BAIXADA, EIXAM] = [0, 1];
 export const dungeonOf = (run) => DUNGEONS[run.dungeon || 0] || DUNGEONS[0];
-// El calabós que obre aquest, i el que s'obre en vèncer aquest (-1 si cap). Els modes a part no hi compten.
-export const beforeOf = (i) => (DUNGEONS[i].after ? DUNGEONS.findIndex((d) => d.id === DUNGEONS[i].after) : i - 1);
-export const nextOf = (i) => DUNGEONS.findIndex((d, j) => j > 0 && !d.at && beforeOf(j) === i);
-
-// ---------- El Pou ----------
-// Els trams surten de les zones de tots els calabossos. El primer és sempre la Cripta; després, cada volta les barreja totes.
-const PLACES = DUNGEONS.filter((d) => !d.vigil && !d.well).flatMap((d) => d.zones);
-const HARD = PLACES.slice(1).filter((z) => z.hit.all > 1); // aquestes no surten fins que ja s'és una mica avall
-const SOFT = PLACES.slice(1).filter((z) => z.hit.all < 2);
-export const WELL_MAX = 99;
-export const WELL = {
-  // Vida dels enemics al tram n (0 = el primer). Les relíquies se sumen sense parar: a partir del quart, ha de créixer per multiplicació
-  hp: (n) => (n < 4 ? [1, 1.85, 4, 7.8][n] : 7.8 * 1.6 ** (n - 3)),
-  hit: (n) => ({ all: n >= 10 ? 4 : n >= 6 ? 3 : n >= 2 ? 2 : 1, big: n >= 10 ? 5 : n >= 6 ? 4 : n >= 3 ? 3 : n >= 1 ? 2 : 1, wide: Math.min(1.55, 1.1 + 0.14 * n), pace: Math.min(2, 1.25 + 0.25 * n) }),
-  relics: 4, // relíquies per cada tram que se salta qui no comença des de dalt
-  gold: 15,
-};
-const shuffle = (list, R) => {
-  const a = list.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(R() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
-const wells = new Map();
-// Els trams d'una partida, fins a un més avall d'on s'és: no n'hi ha mai cap que sigui l'últim
-function wellZones(run) {
-  const k = `${run.dungeon}:${run.seed}`;
-  if (!wells.has(k)) {
-    if (wells.size > 20) wells.clear();
-    const R = rng(run.seed * 83 + 11);
-    wells.set(k, { R, list: [], order: [PLACES[0], ...shuffle(SOFT, R), ...shuffle(HARD, R)] });
-  }
-  const w = wells.get(k);
-  const want = Math.min(WELL_MAX, Math.max(0, Math.floor(run.zone) || 0)) + 2;
-  while (w.list.length < want) {
-    const n = w.list.length;
-    if (n >= w.order.length) {
-      const again = shuffle(PLACES.slice(1), w.R);
-      // Mai dos trams iguals de seguit
-      if (again[0].id === w.order[n - 1].id) again.push(again.shift());
-      w.order.push(...again);
-    }
-    const z = w.order[n];
-    w.list.push({ ...z, name: T('Tram {n}', { n: n + 1 }), place: z.name, warn: null, to: T('al tram {n}', { n: n + 1 }), hp: WELL.hp(n), hit: WELL.hit(n) });
-  }
-  return w.list.slice(0, want);
-}
-export const isWell = (run) => !!dungeonOf(run).well;
-// Trams que s'han superat en aquesta partida, i l'últim (1, 2, 3…), que és el rècord
-export const stretches = (run) => (isWell(run) ? run.zone - (run.from || 0) : 0);
-// Comença més avall: amb relíquies i or per cada tram que se salta
-export function startAt(run, n) {
-  run.from = run.zone = Math.max(0, Math.min(WELL_MAX - 1, n));
-  const R = rng(run.seed * 89 + 7);
-  for (let i = 0; i < run.from * WELL.relics; i++) {
-    const [r] = rollRelics(R, run.relics, 1, 0.8, { level: RULES.levelUp });
-    if (r) addRelic(run, r.id);
-  }
-  run.gold += run.from * WELL.gold;
-  run.hp = maxHpOf(run);
-  return run;
-}
-
-// ---------- La Mina ----------
-// Les normes. count i hp: multiplicadors dels enemics i de la seva vida. crystals: cristalls de més. relics: relíquies de sortida.
-// mods: el mateix que una relíquia (vegeu relics.js)
-export const NORMES = [
-  { id: 'fosca', name: 'A les fosques', desc: 'No veus on rebotaràs: la línia de punteria és curtíssima.', mods: { add: { aim: -3 } } },
-  { id: 'eixam', name: 'Multitud', desc: 'El doble d’enemics, amb la meitat de vida.', count: 2, hp: 0.5 },
-  { id: 'gel', name: 'Terra gelat', desc: 'Llisques molt més lluny. Vigila on t’atures.', mods: { mul: { decel: 0.42 } } },
-  { id: 'cristalls', name: 'Mina de cristall', desc: 'Cristalls pertot, i exploten amb el triple de força.', crystals: 5, hp: 1.25, mods: { mul: { boom: 3 } } },
-  { id: 'gegants', name: 'Pocs i durs', desc: 'La meitat d’enemics, amb el doble de vida.', count: 0.5, hp: 2 },
-  { id: 'rebots', name: 'Mur a mur', desc: 'El primer cop és fluix. Cada rebot de més suma el doble.', mods: { mul: { first: 0.4 }, add: { comboStep: 0.15 } } },
-  { id: 'cor', name: 'Un sol cor', desc: 'Entres amb un cor. Els enemics tenen un 40 % menys de vida.', hp: 0.6, mods: { add: { maxHp: -40 } } },
-  { id: 'prestec', name: 'De prestat', desc: 'Comences amb sis relíquies. Els enemics són molt més durs.', relics: 6, hp: 2 },
-];
-// Cada dia, una: en vuit dies surten totes
-export const normaOf = (day) => NORMES[(((day * 5 + 3) % NORMES.length) + NORMES.length) % NORMES.length];
-export const isMine = (run) => !!dungeonOf(run).mine;
-const normOf = (run) => (isMine(run) && NORMES.find((n) => n.id === run.norma)) || null;
-// La duresa segueix el nivell de l'heroi, perquè sigui un repte tant al principi com al final
-function mineZones(run) {
-  const day = run.day || 0;
-  const all = [...PLACES.slice(1)];
-  const z = all[Math.floor(rng(day * 131 + 7)() * all.length)];
-  const n = (run.hl || 1) - 1;
-  return [{ ...z, name: 'La Mina', place: z.name, warn: null, to: 'a la Mina', theme: 'mina', feat: { ...z.feat, gaps: 0 }, hp: 1.35 + 0.24 * n, hit: { all: n >= 4 ? 2 : 1, big: n >= 7 ? 3 : 2, wide: 1.3, pace: 1.6 } }];
-}
-// Prepara una partida per a la mina d'un dia: tothom hi troba les mateixes sales
-export function startMine(run, day) {
-  run.day = day;
-  run.norma = normaOf(day).id;
-  const R = rng(run.seed * 89 + 7);
-  for (let i = 0; i < (normOf(run).relics || 0); i++) {
-    const [r] = rollRelics(R, run.relics, 1, 1);
-    if (r) addRelic(run, r.id);
-  }
-  run.hp = maxHpOf(run);
-  return run;
-}
-export const mineSeed = (day) => day * 977 + 13;
-
-// A la Vetlla, el cap de cada part de la nit surt d'una llista: cada partida n'encadena uns de diferents
-const nights = new Map();
-export function zonesOf(run) {
-  const d = dungeonOf(run);
-  if (d.well) return wellZones(run);
-  if (d.mine) return mineZones(run);
-  if (!d.vigil) return d.zones;
-  const k = `${run.dungeon}:${run.seed}`;
-  if (!nights.has(k)) {
-    if (nights.size > 40) nights.clear();
-    const R = rng(run.seed * 71 + 3);
-    nights.set(k, d.zones.map((z) => ({ ...z, boss: z.bosses[Math.floor(R() * z.bosses.length)] })));
-  }
-  return nights.get(k);
-}
+export const zonesOf = (run) => dungeonOf(run).zones;
 export const lenOf = (run) => dungeonOf(run).len || ZONE_LEN;
-// La Vetlla: hora de la nit on s'és (1, 2, 3…) i quantes en té
-export const isVigil = (run) => !!dungeonOf(run).vigil;
-export const hourOf = (run) => run.zone * lenOf(run) + Math.min(run.step, lenOf(run));
-export const NIGHT = 12;
-// Com de fonda és la zona on s'és, comptant d'on parteix el calabós: d'aquí surten els enemics de més i els campions
-const stage = (run) => (isWell(run) ? Math.min(4, run.zone) : run.zone + dungeonOf(run).base);
+// Com de fonda és la zona on s'és: d'aquí surten els enemics de més i els campions
+const stage = (run) => run.zone + dungeonOf(run).base;
 export const lastZone = (run) => run.zone >= zonesOf(run).length - 1;
 
 // Tipus de sala. `hint` és el que es diu de cada porta quan s'hi apunta (curt: ha de cabre en una línia).
@@ -249,7 +90,6 @@ export const KINDS = {
   elite: { name: 'Elit', icon: 'elite', hint: 'Un enemic gros. Dona una relíquia molt millor.' },
   repte: { name: 'Repte', icon: 'repte', hint: 'Compleix la condició i la relíquia serà millor.' },
   maleida: { name: 'Maleïda', icon: 'maleida', hint: 'Tots campions. Premi millor, amb una de maleïda.' },
-  hora: { name: 'Hora', icon: 'hard', hint: 'Una hora més de nit.' },
   altar: { name: 'Altar', icon: 'altar', hint: 'Un combat i, després, vida a canvi d’una relíquia.' },
   cofre: { name: 'Tresor', icon: 'cofre', hint: 'Una relíquia de franc.' },
   botiga: { name: 'Botiga', icon: 'botiga', hint: 'Relíquies i pocions a canvi d’or.' },
@@ -273,17 +113,9 @@ export const TUTOR = [
 
 // ---------- El fons ----------
 // A la Baixada, a Infern i a Abisme, després de l'últim cap hi ha una sala més: el fons, amb el cap amagat i tres fanals.
-// Objectes fixos de la sala d'un cap: els contrapesos del Gran Rellotge i les bótes d'aigua del Forjador
-// Llocs que ha de deixar lliures la sala per al cap (i per al seu bessó)
-const bossSpots = (zone) => (!zone.bossAt ? [] : ENEMIES[zone.boss].twin ? [zone.bossAt, [RW - zone.bossAt[0], zone.bossAt[1]]] : [zone.bossAt]);
+// Objectes fixos de la sala d'un cap: les bótes d'aigua del Forjador
 const FIXED = {
-  rellotger: [['pes', 26, 62], ['pes', RW - 26, 178]],
-  bessons: [['bronze', RW / 2, 52]],
-  forjador: [['bota', 30, 96], ['bota', RW - 30, 96], ['bota', RW / 2, 172]],
-  espantall: [['carbassa', 44, 132], ['carbassa', RW - 44, 132], ['carbassa', RW / 2, 186]],
-  troll: [],
-  // Reixes: les dels dos costats sempre van canviades, i les del davant i les del darrere també
-  carceller: [['barrots', 46, 124, true], ['barrots', RW - 46, 124, false], ['barrots', 46, 186, false], ['barrots', RW - 46, 186, true]],
+  forjador: [{ type: 'bota', x: 30, y: 96 }, { type: 'bota', x: RW - 30, y: 96 }, { type: 'bota', x: RW / 2, y: 172 }],
 };
 export const DEEP = { name: 'El fons', theme: 'fons', boss: 'apagallums', lamps: [[38, 118], [RW - 38, 118], [RW / 2, 196]] };
 export const hasDeep = (run) => run.level >= DEEP_LEVEL && !!dungeonOf(run).deep;
@@ -310,8 +142,8 @@ export function pactPrize(zone, id, zones = ZONES.length) {
   const last = zone >= zones - 1;
   return { gold: last ? 0 : Math.round((30 + 10 * Math.min(4, zone)) * k), granats: Math.round((last ? 10 : 4) * k), luck: 1.5 };
 }
-// Zones que té la partida, per saber quina és l'última (el Pou no en té cap)
-export const zoneCount = (run) => (isWell(run) ? Infinity : zonesOf(run).length);
+// Zones que té la partida, per saber quina és l'última
+export const zoneCount = (run) => zonesOf(run).length;
 const pactOf = (run) => (run.pact && PACTS[run.pact]) || null;
 // Els dos pactes que s'ofereixen en baixar a la zona `zone` (un atzar propi: no mou la resta de la partida).
 // Amb dos cors o menys no s'ofereix el de vidre.
@@ -323,7 +155,7 @@ export function pactOffers(run, zone = run.zone + 1) {
   return out;
 }
 // Tria el pacte de la zona on s'està a punt de baixar (o cap): comença a comptar en entrar-hi
-export const mustPact = (run) => isWell(run) || !!levelAt(run.level).pact;
+export const mustPact = (run) => !!levelAt(run.level).pact;
 export function setPact(run, id) {
   run.nextPact = PACTS[id] ? id : null;
 }
@@ -336,7 +168,7 @@ export function rrand(run) {
 }
 
 // meta: el que donen les millores permanents (vegeu metaOf a meta.js)
-// level: la dificultat (vegeu LEVELS). dungeon: quin calabós (vegeu DUNGEONS)
+// level: la dificultat (vegeu LEVELS). dungeon: el lloc (vegeu DUNGEONS)
 // hl: nivell propi de l'heroi (1 a HERO_MAX; vegeu herois.js)
 // alt: l'heroi juga amb la variant de la seva habilitat (vegeu mestria.js)
 export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt = false, dungeon = 0) {
@@ -399,8 +231,8 @@ export function validRun(r, kind) {
   const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
   return (
     !!r && typeof r === 'object' && !!KINDS[kind] && !!HEROES[r.hero] && !r.over &&
-    (r.dungeon === undefined || int(r.dungeon, 0, DUNGEONS.length - 1)) && // les d'abans dels calabossos no en porten
-    int(r.zone, 0, zonesOf(r).length - 1) && int(r.step, 0, lenOf(r) + (isVigil(r) ? 1 : 0)) && int(r.level, 0, MAX_LEVEL) && Number.isInteger(r.rs) &&
+    (r.dungeon === undefined || r.dungeon === BAIXADA) && // fins a la 0.097 n'hi havia cinc més
+    int(r.zone, 0, zonesOf(r).length - 1) && int(r.step, 0, lenOf(r)) && int(r.level, 0, MAX_LEVEL) && Number.isInteger(r.rs) &&
     (r.hl === undefined || int(r.hl, 1, HERO_MAX)) && // les partides desades abans dels nivells d'heroi no en porten
     int(r.hp, 1, 99) && int(r.baseMaxHp, 2, 99) && int(r.rooms, 0, 999) && Number.isFinite(r.gold) &&
     (r.granats === undefined || int(r.granats, 0, 9999)) && // les d'abans de la 0.049 no en porten
@@ -410,7 +242,7 @@ export function validRun(r, kind) {
   );
 }
 
-export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { mul: { atkMul: 1 + run.meta.dmg, speed: 1 + run.meta.spd } }, (pactOf(run) || {}).mods, (normOf(run) || {}).mods, run.arma ? ARMES[run.arma.id] : null);
+export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { mul: { atkMul: 1 + run.meta.dmg, speed: 1 + run.meta.spd } }, (pactOf(run) || {}).mods, run.arma ? ARMES[run.arma.id] : null);
 export const maxHpOf = (run) => Math.max(2, run.baseMaxHp + modsOf(run).maxHp);
 
 const pick = (run, table) => {
@@ -427,10 +259,7 @@ const pick = (run, table) => {
 // Portes que s'oferiran en acabar la sala actual
 export function nextDoors(run) {
   const next = run.step + 1;
-  if (isMine(run)) return [next < 3 ? 'hard' : 'elite'];
-  // La Vetlla: hores seguides, el cap, el Mercader i una altra part de la nit
-  if (isVigil(run)) return run.kind === 'botiga' ? ['next'] : run.kind === 'cap' ? ['botiga'] : [next >= lenOf(run) ? 'cap' : 'hora'];
-  // Després de l'últim cap, si el calabós té fons, encara hi ha una porta: el fons
+  // Després de l'últim cap, si hi ha fons, encara hi ha una porta
   const len = lenOf(run);
   if (run.step >= len) return [lastZone(run) ? 'fons' : 'next'];
   if (next === len) return ['cap'];
@@ -647,30 +476,8 @@ export function shapeOf(run, seed) {
 }
 
 // Multiplicador de vida dels enemics: la zona, la dificultat i el pacte
-export const hpScale = (run, big = false) => zonesOf(run)[run.zone].hp * RULES.tough * levelAt(run.level)[big ? 'big' : 'hp'] * ((pactOf(run) || {}).hp || 1) * ((normOf(run) || {}).hp || 1);
+export const hpScale = (run, big = false) => zonesOf(run)[run.zone].hp * RULES.tough * levelAt(run.level)[big ? 'big' : 'hp'] * ((pactOf(run) || {}).hp || 1);
 const scaled = (type, run, big = false) => Math.round(ENEMIES[type].hp * hpScale(run, big));
-
-// ---------- La Vetlla ----------
-// El foc, sempre al mateix lloc
-const FIRE = [{ type: 'foc_viu', x: RW / 2, y: Math.round(RH * 0.5) }];
-// Els de les onades són molts i fluixos: una part de la vida que tindrien en una sala normal
-const hordeHp = (type, run) => Math.max(1, Math.round(scaled(type, run) * RULES.horde.hp));
-// Qui ve en una hora de la nit, i a quin ritme
-export function hordeOf(run, seed, zone) {
-  const R = rng(seed * 59 + 23);
-  const H = RULES.horde;
-  const total = Math.round(H.base + H.hour * (hourOf(run) - 1)) + levelAt(run.level).more * 3;
-  const list = zone.pool.filter((p) => run.step >= (p[2] || 1));
-  const left = [];
-  while (left.length < total) {
-    // Com a molt, un de cada tres del mateix tipus especial: el gruix sempre són els de cop directe
-    const ok = list.filter((p) => !p[3] || left.filter((o) => o.type === p[0]).length < p[3] + Math.floor(total / 8));
-    let r = R() * ok.reduce((a, p) => a + p[1], 0);
-    const type = (ok.find((p) => (r -= p[1]) <= 0) || ok[ok.length - 1])[0];
-    left.push({ type, hp: hordeHp(type, run) });
-  }
-  return { left, first: Math.min(left.length, 6 + run.zone), n: 3 + run.zone, cap: 10 + run.zone * 2 };
-}
 
 // Entra a una sala del tipus triat i en construeix la descripció per a la simulació.
 // `o.pool` i `o.count` permeten forçar els enemics, `o.champ` els campions i `o.shape` la forma de la sala (per a proves).
@@ -678,9 +485,9 @@ export function enterRoom(run, kind, o = {}) {
   if (kind === 'next') {
     run.zone++;
     run.step = 0;
-    kind = isVigil(run) ? 'hora' : 'combat';
+    kind = 'combat';
     // El pacte de la zona que es deixa s'acaba, i comença el que s'hagi triat per a aquesta
-    run.pact = run.nextPact || (mustPact(run) ? pactOffers(run, run.zone)[0] : null); // al Pou i a Abisme, sense pacte no es baixa
+    run.pact = run.nextPact || (mustPact(run) ? pactOffers(run, run.zone)[0] : null); // a Abisme, sense pacte no es baixa
     run.nextPact = null;
     run.hp = Math.min(run.hp, maxHpOf(run));
   }
@@ -708,7 +515,6 @@ export function enterRoom(run, kind, o = {}) {
   const zone = zonesOf(run)[run.zone];
   const seed = (Math.floor(rrand(run) * 1e9) | 0) + run.rooms;
   const depth = run.zone * lenOf(run) + run.step;
-  if (isVigil(run) && kind === 'combat') kind = run.kind = 'hora';
   const pool = o.pool || zone.pool.filter((p) => run.step >= (p[2] || 1)).map((p) => [p[0], p[1], p[3] || 0]);
   // Perills propis de la zona: [mínim, màxim] per sala
   const feat = {};
@@ -723,10 +529,6 @@ export function enterRoom(run, kind, o = {}) {
   const fight = kind === 'combat' || kind === 'hard' || kind === 'repte' || kind === 'maleida' || kind === 'altar';
   if (guide) {
     // la sala ja està feta
-  } else if (kind === 'hora') {
-    // Sempre el mateix lloc: la llavor de la sala és la de la nit, no la de l'hora
-    spec = combatRoom(run.seed % 100000, { pool: [], count: 0, pits: 0, rocks: 2, crystals: 1 + (run.zone > 0 ? 1 : 0), jars: 2, fixed: FIRE });
-    spec.horde = hordeOf(run, seed, zone);
   } else if (fight) {
     const more = levelAt(run.level).more + ((pactOf(run) || {}).more || 0);
     // La sala de l'altar és sempre oberta: l'altar ja ocupa el mig
@@ -738,29 +540,23 @@ export function enterRoom(run, kind, o = {}) {
     // Un grup pensat porta gent que ajuda i no pega: des de la segona zona, la sala té un enemic de més
     const squad = o.pool ? null : squadOf(run, seed, zone);
     const extra = squad && stage(run) > 0 ? RULES.squad : 0;
-    const norm = normOf(run) || {};
-    const count = o.count || Math.max(2, Math.round((norm.count || 1) * (extra + Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + stage(run) + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd) - ease)));
+    const count = o.count || Math.max(2, extra + Math.min(8 + (more > 1 ? 1 : 0) + crowd, 2 + Math.ceil((run.step + 1) / 2) + stage(run) + ({ hard: 2, maleida: 1, repte: 1 }[kind] || 0) + more + crowd) - ease);
     if (stage(run) === 0 && run.step === 1) feat.spikes = 0;
     feat.spikes = (feat.spikes || 0) + ((pactOf(run) || {}).spikes || 0);
     // Les sales amb forma ja porten les seves pedres: de soltes, cap o una
     const rocks = shape === 'oberta' ? 2 + (seed % 2) - (feat.bumpers ? 1 : 0) : shape === 'passadis' ? seed % 2 : 0;
-    spec = combatRoom(seed, { pool, count, pits: !feat.gaps && (depth % 2 === 0 || kind === 'hard') ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0) + (norm.crystals || 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', squad, secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
+    spec = combatRoom(seed, { pool, count, pits: depth % 2 === 0 || kind === 'hard' ? 1 : 0, rocks, crystals: 1 + (kind === 'hard' ? 1 : 0), jars: 2 + (seed % 2), shape, altar: kind === 'altar', squad, secret: o.secret ?? (run.step >= 2 && rng(seed * 43 + 1)() < RULES.secret), ...feat });
   } else if (kind === 'elite' || kind === 'cap') {
     const boss = kind === 'cap';
     if (run.deep) {
       // Al fons només hi ha el cap i tres fanals apagats
       spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: 0, keepTop: true });
       for (const [x, y] of DEEP.lamps) spec.props.push({ type: 'fanal', x, y });
-    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelAt(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? (isVigil(run) ? { fixed: FIRE } : zone.bossFeat) : feat), ...(boss && FIXED[zone.boss] ? { fixed: [...FIXED[zone.boss].filter(([, x, y]) => !isVigil(run) || Math.hypot(x - FIRE[0].x, y - FIRE[0].y) > 30).map(([type, x, y, up]) => ({ type, x, y, ...(up == null ? {} : { up }) })), ...(isVigil(run) ? FIRE : [])], room: bossSpots(zone) } : {}) });
+    } else spec = combatRoom(seed, { pool: [[zone.adds, 1]], count: (boss ? 3 : 2) + levelAt(run.level).escort - (run.gentle && run.zone === 0 ? 1 : 0), pits: 0, rocks: boss ? 1 : 2, crystals: 2, jars: 2, keepTop: true, ...(boss ? {} : feat), ...(boss && FIXED[zone.boss] ? { fixed: FIXED[zone.boss] } : {}) });
     const type = run.deep ? DEEP.boss : boss ? zone.boss : zone.elite;
-    const [bx, by] = (boss && !run.deep && zone.bossAt) || [RW / 2, 46];
-    // A la Vetlla els caps ja venien amb una relíquia per hora: es queden com eren
-    const part = !boss ? RULES.elite : isVigil(run) ? 1 : 1 + RULES.cap * run.zone;
-    spec.enemies.unshift({ type, x: bx, y: by, hp: Math.round(scaled(type, run, true) * part), boss });
-    // El bessó, a l'altra banda de la sala
-    if (ENEMIES[type].twin) spec.enemies.splice(1, 0, { type: ENEMIES[type].twin, x: RW - bx, y: by, hp: Math.round(scaled(type, run, true) * part) });
+    const part = !boss ? RULES.elite : 1 + RULES.cap * run.zone;
+    spec.enemies.unshift({ type, x: RW / 2, y: 46, hp: Math.round(scaled(type, run, true) * part), boss });
     spec.boss = boss ? type : null;
-    if (boss && isVigil(run)) spec.horde = { left: Array.from({ length: 7 + run.zone * 3 }, () => ({ type: zone.adds, hp: hordeHp(zone.adds, run) })), first: 2, n: 2, cap: 6 + run.zone };
   } else {
     spec = combatRoom(seed, { pool: [], count: 0, pits: 0, rocks: 0, crystals: 0, jars: kind === 'cofre' ? 3 : 2, keepTop: true });
     if (kind === 'cofre') spec.props.push({ type: 'cofre', x: RW / 2, y: RH * 0.4 });
@@ -778,20 +574,16 @@ export function enterRoom(run, kind, o = {}) {
   const lv = levelAt(run.level);
   spec.hit = lv.hit ? { ...zone.hit, all: zone.hit.all + lv.hit, big: zone.hit.big + lv.hit } : zone.hit;
   if (lv.phase) spec.phase = lv.phase;
-  if (kind === 'cap' && !run.deep && !isVigil(run) && (stage(run) >= RULES.call.zone || lv.call)) spec.call = { every: lv.call || RULES.call.every, max: RULES.call.max, what: zone.adds };
-  // D'hora en hora no es canvia de lloc: l'heroi segueix on era
-  spec.start = kind === 'hora' && o.at ? o.at.slice() : START.slice();
+  if (kind === 'cap' && !run.deep && (stage(run) >= RULES.call.zone || lv.call)) spec.call = { every: lv.call || RULES.call.every, max: RULES.call.max, what: zone.adds };
+  spec.start = START.slice();
   const gn = gains(run.hero, run.hl || 1);
   spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + gn.atk, speed: h.speed, rank: gn.rank, alt: !!run.alt };
   spec.mods = modsOf(run);
   spec.vampN = run.vampN;
-  spec.purse = run.gold; // d'aquí surt el peatge del Troll
   // La partida s'acaba amb l'últim cap; a la Baixada, a Infern i a Abisme, amb el cap amagat del fons
-  const last = isMine(run) ? run.step >= 3 : lastZone(run) && kind === 'cap' && (run.deep || !hasDeep(run));
-  // Entre hora i hora no hi ha portes: la següent comença tota sola (`auto`)
-  const auto = kind === 'hora' && nextDoors(run)[0] === 'hora';
-  spec.doors = last || auto ? [] : doorSlots(guide ? [run.tutor < TUTOR.length ? 'guia' : 'combat'] : nextDoors(run));
-  return { who, spec, seed, zone: run.deep ? { ...zone, name: DEEP.name, theme: DEEP.theme } : zone, kind, last, auto, boss: spec.boss || null, deep: !!run.deep, tutor: guide ? run.tutor : 0 };
+  const last = lastZone(run) && kind === 'cap' && (run.deep || !hasDeep(run));
+  spec.doors = last ? [] : doorSlots(guide ? [run.tutor < TUTOR.length ? 'guia' : 'combat'] : nextDoors(run));
+  return { who, spec, seed, zone: run.deep ? { ...zone, name: DEEP.name, theme: DEEP.theme } : zone, kind, last, boss: spec.boss || null, deep: !!run.deep, tutor: guide ? run.tutor : 0 };
 }
 
 // Ofrenes que es poden fer a l'altar amb la vida que es té (mai no es pot quedar a zero)
@@ -810,7 +602,7 @@ export const challengeDone = (ch, r) => (ch.kind === 'net' ? r.hurt === 0 : r.tu
 // Recompensa en netejar una sala: tots els combats donen una relíquia, i els que costen més la donen millor.
 // `ok`: si s'ha complert el repte (només per a les sales de repte)
 export function rewardOf(run, kind, ok = true) {
-  if (kind === 'combat' || kind === 'altar' || kind === 'hora') return { relics: 3, luck: 0 };
+  if (kind === 'combat' || kind === 'altar') return { relics: 3, luck: 0 };
   if (kind === 'repte') return ok ? { relics: 3, luck: 1.2, granats: 2 } : { relics: 3, luck: 0 };
   if (kind === 'maleida') return { relics: 3, luck: 1.8, granats: 4, curse: true };
   if (kind === 'hard') return { relics: 3, luck: 0.8 };

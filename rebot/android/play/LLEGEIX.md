@@ -47,7 +47,7 @@ Amb això, `./construeix.sh` fa `dist/rebot-<versió>-play.aab`, que és el que 
 3. La clau de llicència és a la configuració de la monetització, a l'apartat de llicències. Va a `compres.clau`: amb ella, el joc comprova que cada compra ve de Google.
 4. Afegir els comptes que han de provar a *Proves de llicència*: compren igual que tothom, però no paguen.
 
-El preu que es veu al joc és el que posa la consola, amb la moneda de cada país. Si es canvia un preu en euros, també s'ha de canviar a `web/js/productes.js`.
+A cada producte s'hi posa només el preu base, en euros: Google en fa el de cada país, amb la seva moneda i els seus impostos, i és el que s'ensenya al joc i el que es cobra. Mentre no se sap (sense connexió), el botó no diu cap preu. Si es canvia un preu base, també s'ha de canviar a `web/js/productes.js`, que és el que es veu a les versions on no es pot comprar.
 
 ## Anuncis
 

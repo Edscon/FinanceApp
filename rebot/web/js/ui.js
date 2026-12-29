@@ -377,7 +377,7 @@ export function altar({ offers, onPick, onSkip }) {
 
 // Pacte de zona: abans de baixar, es pot acceptar una maledicció fins al cap a canvi de més botí.
 // `zone`: on es baixa, amb l'article («al Pantà»). `offers`: [{ id, name, icon, curse, prize: { gold, granats } }]. `onPick(id)` rep null si es baixa sense pacte.
-// `forced`: s'ha de triar per força (el Pou)
+// `forced`: s'ha de triar per força (a Abisme)
 export function pact({ zone, offers, onPick, forced = false }) {
   const body = el('div', 'cos altar pacte');
   body.append(el('h2', 'titol', 'Pacte'), el('p', 'sub', T(forced ? 'Per baixar {zona} n’has de signar un. Tu tries quin.' : 'Abans de baixar {zona}: una maledicció fins al cap, a canvi de més botí.', { zona: zone })));
@@ -789,10 +789,9 @@ export function hubAvisos() {
     herois: save.heroes.some((id) => id !== save.hero && META.canLevel(save, id)), // la de qui es porta és a la seva placa
     equip: potMillorar(save).length > 0 || !!perPujar(save),
     millores: META.potMillorar(save),
-    // Si queden entrades d'avui a la masmorra i es poden pagar, si en queden a l'Arena o hi ha el premi de la setmana, i si la Mina d'avui encara està per fer
+    // Si queden entrades d'avui a la masmorra i es poden pagar i si en queden a l'Arena o hi ha el premi de la setmana
     masmorres: jugat && MAS.queden(save, c.o.day) > 0 && MAS.potEntrar(save, c.o.day),
     arena: !!save.arena.premi || (jugat && ARENA.queden(save, c.o.day) > 0),
-    modes: META.isOpen(save, DUNGEONS.findIndex((x) => x.mine)) && !COFRES.mineDone(save, c.o.day),
   };
   for (const b of c.node.querySelectorAll('[data-va]')) {
     const va = b.dataset.va;

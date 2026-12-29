@@ -22,20 +22,20 @@ export const LOTS = {
   dia: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { granats: 80, torxes: 1 } },
     { id: 'corb_dia1', art: 'neu', name: 'Ració de guàrdia', que: { torxes: 6, granats: 300, safirs: 100 } },
-    { id: 'corb_dia2', art: 'garsa', name: 'El niu de la garsa', que: { frags: { 0: 12, 1: 4 }, safirs: 420 } },
+    { id: 'corb_dia2', art: 'garsa', name: 'El niu de la garsa', que: { frags: { 0: 7, 1: 3 }, safirs: 420 } },
     { id: 'corb_dia3', art: 'farga', name: 'Caliu de farga', que: { peca: 2, granats: 3000, safirs: 500 } },
   ],
   set: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { granats: 150, safirs: 20 } },
-    { id: 'corb_set1', art: 'caldera', name: 'L’olla del gripau', que: { frags: { 1: 12, 2: 6 }, granats: 1500, safirs: 1150 } },
+    { id: 'corb_set1', art: 'caldera', name: 'L’olla del gripau', que: { frags: { 1: 7, 2: 4 }, granats: 1500, safirs: 1150 } },
     { id: 'corb_set2', art: 'preso', name: 'El botí del carceller', que: { peca: 2, espelmes: 10, granats: 3000, safirs: 2700 } },
-    { id: 'corb_set3', art: 'celler', name: 'El celler de les gerres', que: { frags: { 1: 24, 2: 20, 3: 6 }, safirs: 4050 } },
+    { id: 'corb_set3', art: 'celler', name: 'El celler de les gerres', que: { frags: { 1: 14, 2: 12, 3: 4 }, safirs: 4050 } },
   ],
   mes: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { granats: 300, safirs: 50 } },
     { id: 'corb_mes1', art: 'veta', name: 'La veta del menairó', que: { espelmes: 10, granats: 3600, safirs: 2400 } },
-    { id: 'corb_mes2', art: 'niu', name: 'La llocada de la Víbria', que: { frags: { 1: 40, 2: 30, 3: 12 }, safirs: 7500 } },
-    { id: 'corb_mes3', art: 'tresor', name: 'La cambra del rei', que: { frags: { 2: 40, 3: 16 }, peca: 3, granats: 12000, safirs: 12400 } },
+    { id: 'corb_mes2', art: 'niu', name: 'La llocada de la Víbria', que: { frags: { 1: 24, 2: 18, 3: 7 }, safirs: 7500 } },
+    { id: 'corb_mes3', art: 'tresor', name: 'La cambra del rei', que: { frags: { 2: 24, 3: 10 }, peca: 3, granats: 12000, safirs: 12400 } },
   ],
 };
 const onEs = (id) => {

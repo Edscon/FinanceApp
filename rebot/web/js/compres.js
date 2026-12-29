@@ -9,7 +9,8 @@ export { PRODUCTES } from './productes.js';
 
 let prova = false;
 export const enProva = (si) => (prova = !!si); // per a les proves: fa veure que tot es paga
-export const actives = () => prova || pot('compres');
+export const reals = () => pot('compres');
+export const actives = () => prova || reals();
 
 // save: la partida; desa(): la guarda a l'instant; dia(): el d'avui (vegeu serveis.js)
 let joc = null;

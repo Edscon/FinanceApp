@@ -23,12 +23,18 @@ export function engega(x) {
   COMPRES.engega(o);
   ANUNCIS.quanNoNHiHa(() => sola({ petit: 'Anunci', nom: 'Ara no n’hi ha cap', figura: iconEl('nav_botiga', 46), cos: el('p', null, 'No hi ha cap anunci per veure. Torna-ho a provar d’aquí a una estona.') }));
   ANUNCIS.prepara();
-  COMPRES.demanaPreus().then((si) => si && !isOpen() && hubRefresh());
+  preus();
   window.rebotPagat = () => comencat && reclama(); // una compra que s'ha acabat de pagar fora del joc
   alInici();
 }
 
 // ---------- Les compres ----------
+
+// Els preus del país. Sense connexió no n'hi ha: es tornen a demanar fins que arriben
+function preus() {
+  if (!COMPRES.reals()) return;
+  COMPRES.demanaPreus().then((si) => (si ? !isOpen() && hubRefresh() : setTimeout(preus, 20000)));
+}
 
 async function reclama() {
   const L = await COMPRES.pendents();

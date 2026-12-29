@@ -21,12 +21,13 @@ const ESCENES = [
   { que: 'joc', dura: 5, de: '2-cap', figura: 'art/dalla', abans: 6, zoom: 1.62, mira: { x: 0.5, y: 0.46 }, so: [['dong', 0]] },
   { que: 'herois', dura: 4.4, llum: '#ffb04a', fons: 'camp_nit', text: '5-herois', so: [['vestir', 0], ['clang', 0.05]], herois: ['vibria', 'arnau', 'astrologa', 'hivernera', 'rei', 'escuder', 'cervol', 'gargola', 'homuncle', 'llop', 'soldat', 'bruixa', 'nigromant', 'botxi'] },
   { que: 'joc', dura: 4, de: '8-arena', figura: 'art/arlequi', abans: 298, so: [['gong', 0]] },
-  { que: 'final', dura: 3.6, llum: '#38b6ff', fons: 'camp_nit', ca: 'Que no s’apagui.', es: 'Que no se apague.', en: 'Keep it burning.', so: [['flama', 0], ['dong', 0.3]] },
+  { que: 'final', dura: 3.6, llum: '#38b6ff', fons: 'camp_nit', ca: 'Que no s’apagui.', es: 'Que no se apague.', en: 'Keep it burning.', ko: '꺼지지 않게.', so: [['flama', 0], ['dong', 0.3]] },
 ];
 const TOTAL = ESCENES.reduce((a, e) => a + e.dura, 0);
 
 const CSS = (FIGURA) => `
   @font-face { font-family: 'Rebot Tinta'; src: url(${BASE}assets/fonts/RebotTinta.woff2); }
+  @font-face { font-family: 'Rebot Tinta'; src: url(${BASE}assets/fonts/RebotTinta-ko.woff2); size-adjust: 94%; unicode-range: U+3000-318F, U+AC00-D7AF; }
   * { box-sizing: border-box; margin: 0; }
   body { width: ${W}px; height: ${H}px; overflow: hidden; position: relative; background: #0b0a0e; font-family: 'Rebot Tinta'; color: #f4efe4; }
   .ple { position: absolute; inset: 0; }
@@ -34,7 +35,7 @@ const CSS = (FIGURA) => `
   .vora { background: radial-gradient(80% 90% at 50% 50%, transparent 50%, #07070be6); }
   .mobil { position: absolute; left: 606px; top: -40px; width: 708px; height: 1160px; border: 10px solid #08070a; overflow: hidden; }
   .mobil img { position: absolute; }
-  h1 { position: absolute; left: 70px; top: 0; width: 500px; height: ${H}px; display: flex; align-items: center; font-weight: 400; font-size: 104px; line-height: 1; text-wrap: balance;
+  h1 { position: absolute; left: 70px; top: 0; width: 500px; height: ${H}px; display: flex; align-items: center; font-weight: 400; font-size: 104px; line-height: 1; text-wrap: balance; word-break: keep-all;
     text-shadow: -4px -4px 0 #08070a, 4px -4px 0 #08070a, -4px 4px 0 #08070a, 4px 4px 0 #08070a, 0 7px 0 #08070a, 0 16px 30px #000a; }
   h1.dalt { left: 100px; right: 100px; width: auto; height: 260px; top: 30px; justify-content: center; text-align: center; font-size: 128px; }
   h1.baix { left: 100px; right: 100px; width: auto; height: 220px; top: 780px; justify-content: center; text-align: center; font-size: 92px; }

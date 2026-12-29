@@ -208,7 +208,7 @@ module.exports = async (page, shot) => {
       const b = await desat();
       must(!b.cofres[id] && b.safirs === a.safirs - safirs && b.equip.peces.length === a.equip.peces.length, `la gerra ${id}: ${JSON.stringify([b.cofres, b.safirs])}`);
       must((b.frag.escuder || 0) > (a.frag.escuder || 0) && b.disc.frag.escuder === b.frag.escuder, `la gerra ${id} no dona fragments de l’heroi que es porta`);
-      must((await page.locator('.vel.on .frag-surt').count()) >= (id === 'fang' ? 3 : 4) && !(await page.locator('.vel.on .de-peca').count()), `el que surt de la gerra ${id}`);
+      must((await page.locator('.vel.on .frag-surt').count()) >= (id === 'fang' ? 2 : 3) && !(await page.locator('.vel.on .de-peca').count()), `el que surt de la gerra ${id}`);
       await be(`la gerra ${id}`);
       if (id !== 'fang') await foto(`gerra-${id}`);
       await creu();

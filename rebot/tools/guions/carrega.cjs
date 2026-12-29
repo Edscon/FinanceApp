@@ -2,7 +2,7 @@
 // viatge desat en obrir el joc i la qualitat del dibuix. Aquí es frena o es talla la xarxa expressament, i per això els errors de xarxa no compten.
 //   node tools/play.cjs tools/guions/carrega.cjs "captura=lent" 360 760 2
 //   node tools/play.cjs tools/guions/carrega.cjs "captura=lent&idioma=en&text=2" 360 640 1
-//   node tools/play.cjs tools/guions/carrega.cjs "captura=lent&calabos=torre" 360 760 1
+//   node tools/play.cjs tools/guions/carrega.cjs "captura=lent&rebots=si" 360 760 1
 //   node tools/play.cjs tools/guions/carrega.cjs "captura=sense" 360 760 2
 //   node tools/play.cjs tools/guions/carrega.cjs "captura=pas&mode=eixam&seed=4&portal=si&fanals=4&nivell=20&hp=60&arts=orbes:3,tall:3&fet=no&fons=no" 360 760 2
 //   node tools/play.cjs tools/guions/carrega.cjs "captura=pas&mode=eixam&nit=farga&seed=4&portal=si&fanals=4&nivell=30&hp=60&arts=orbes:3,tall:3&fet=no&fons=no&idioma=es" 360 640 1
@@ -47,12 +47,12 @@ module.exports = async (page, shot) => {
     for (const ok of xarxa.espera.splice(0)) ok();
   };
   const barra = () => R(() => { const e = document.querySelector('.espera'); return e && { text: e.textContent, w: +(/scaleX\(([\d.]+)/.exec(e.querySelector('i').style.transform) || [0, 0])[1], r: e.getBoundingClientRect().toJSON() }; });
-  const dit = { ca: ['Carregant', 'Sense connexió'], es: ['Cargando', 'Sin conexión'], en: ['Loading', 'No connection'] }[lang];
+  const dit = { ca: ['Carregant', 'Sense connexió'], es: ['Cargando', 'Sin conexión'], en: ['Loading', 'No connection'], ko: ['불러오는 중', '연결이 끊겼습니다'] }[lang];
 
   if (what === 'lent') {
     // Es toca «Juga» i encara falten dibuixos: hi ha una barra que avança, i la partida comença quan ja hi són tots
     await obre('atura');
-    if (Q.get('calabos')) await rebots(page);
+    if (Q.get('rebots')) await rebots(page);
     else await juga(page);
     await page.waitForFunction(() => document.querySelector('.espera'), null, { timeout: 6000 });
     await page.waitForTimeout(900);
@@ -60,7 +60,7 @@ module.exports = async (page, shot) => {
     must(a.text.includes(dit[0]), `la barra diu «${a.text}»`);
     must(a.r.left >= 0 && a.r.right <= 360.5 && a.r.bottom <= page.viewportSize().height, `la barra surt de la pantalla: ${JSON.stringify(a.r)}`);
     must(!(await enJoc()), 'la partida ha començat sense els dibuixos');
-    if (!Q.get('calabos')) await snap('407-carrega-lenta.png');
+    if (!Q.get('rebots')) await snap('407-carrega-lenta.png');
     // N'arriben uns quants: la barra ha d'avançar
     for (const ok of xarxa.espera.splice(0, 3)) ok();
     await page.waitForTimeout(700);
@@ -157,7 +157,7 @@ module.exports = async (page, shot) => {
 
   if (what === 'qualitat') {
     // Als ajustos: cada toc, la següent; es nota de seguida i es recorda
-    const noms = { ca: ['Automàtica', 'Alta', 'Mitjana', 'Lleugera'], es: ['Automática', 'Alta', 'Media', 'Ligera'], en: ['Automatic', 'High', 'Medium', 'Low'] }[lang];
+    const noms = { ca: ['Automàtica', 'Alta', 'Mitjana', 'Lleugera'], es: ['Automática', 'Alta', 'Media', 'Ligera'], en: ['Automatic', 'High', 'Medium', 'Low'], ko: ['자동', '높음', '중간', '낮음'] }[lang];
     await page.click('.camp .menu');
     await page.waitForTimeout(400);
     const llegeix = () => R(() => ({ text: document.querySelector('.fila.dibuix b').textContent, w: document.querySelector('canvas').width }));

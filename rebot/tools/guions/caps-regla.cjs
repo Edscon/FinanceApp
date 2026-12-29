@@ -4,9 +4,6 @@
 //   node tools/play.cjs tools/guions/caps-regla.cjs "captura=campana&seed=4&zona=1&sala=cap&pas=6" 360 760 2
 //   node tools/play.cjs tools/guions/caps-regla.cjs "captura=flor&seed=4&zona=2&sala=cap&pas=6" 360 760 2
 //   node tools/play.cjs tools/guions/caps-regla.cjs "captura=forjador&seed=4&zona=3&sala=cap&pas=6" 360 760 2
-//   node tools/play.cjs tools/guions/caps-regla.cjs "captura=campanar&calabos=torre&seed=12&zona=3&pas=3&sala=hard" 360 760 2
-//   node tools/play.cjs tools/guions/caps-regla.cjs "captura=bessons&calabos=torre&seed=9&zona=3&pas=6&sala=cap" 360 760 2
-//   node tools/play.cjs tools/guions/caps-regla.cjs "captura=bessons&calabos=torre&seed=9&zona=3&pas=6&sala=cap" 360 640 2
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -134,32 +131,5 @@ module.exports = async (page, shot) => {
     });
     must(open, 'l’aigua no ha refredat el Forjador');
     await snap('199-forjador-refredat.jpg', 7);
-  } else if (what === 'campanar') {
-    const label = await R(() => window.rebot.g.label);
-    must(/Campanar/.test(label), `la sala no és del Campanar: ${label}`);
-    await snap('200-campanar.jpg');
-  } else if (what === 'bessons') {
-    await alone(['bronze']);
-    await pass();
-    let b = await boss();
-    must(b.kind === 'rest', `ara li tocava a la Lluna: ${JSON.stringify(b)}`);
-    await pass();
-    b = await boss();
-    must(b.kind === 'chime', `ara tocaven la campana: ${JSON.stringify(b)}`);
-    await snap('201-bessons.jpg');
-    // Tocar-los tots dos en el mateix llançament
-    await R(() => {
-      const rb = window.rebot;
-      const s = rb.g.s;
-      s.props = [];
-      s.hero.hp = s.hero.maxHp;
-      s.hero.x = 89;
-      s.hero.y = 62;
-      rb.launch(0, 1);
-      rb.steps(2400, (log, st) => st.phase === 'aim' || st.phase === 'dead');
-    });
-    b = await boss();
-    must(b.open && b.others[0], `no han quedat atordits: ${JSON.stringify(b)}`);
-    await snap('202-bessons-atordits.jpg');
   } else throw new Error(`captura desconeguda: ${what}`);
 };

@@ -2,6 +2,8 @@
 // partida al compte, el rànquing i els amics, amb tot el que hi pot anar malament.
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=compres&dia=20000&nits=3&granats=715&safirs=560" 360 760 2
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=compres&dia=20000&nits=3&granats=715&safirs=560&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/serveis.cjs "captura=preus&dia=20000&nits=3&idioma=en" 360 760 2
+//   node tools/play.cjs tools/guions/serveis.cjs "captura=preus&dia=20000&nits=3&idioma=ko&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=passis&dia=20816&nits=3" 360 760 1
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=anuncis&dia=20000&nits=3&granats=15" 360 760 2
 //   node tools/play.cjs tools/guions/serveis.cjs "captura=ajustos&dia=20000&nits=3" 360 760 2
@@ -24,8 +26,11 @@ const fals = () => {
   window.fals = { G, desa, que: { compra: 'pagat', anunci: 'vist', nuvol: true, llista: true }, cridades: [] };
   const Q = window.fals.que;
   const MILIONS = { safirs1: 1190000, guardiola: 5990000 };
+  // Un preu com l'escriu Google Play a cada país
+  const MON = { USD: ['en-US', 1.1], KRW: ['ko-KR', 1600], JPY: ['ja-JP', 170], COP: ['en-CO', 4600], IDR: ['id-ID', 18500], CHF: ['de-CH', 0.95] };
+  const enMoneda = (eur, c) => new Intl.NumberFormat(MON[c][0], { style: 'currency', currency: c, currencyDisplay: c === 'COP' ? 'code' : 'symbol' }).format(eur * MON[c][1]);
   const fa = {
-    preus: ({ ids }) => ({ preus: Object.fromEntries(ids.map((id) => [id, { t: `${((MILIONS[id] || 6490000) / 1e6).toFixed(2).replace('.', ',')} €`, m: MILIONS[id] || 6490000, c: 'EUR' }])) }),
+    preus: ({ ids }) => (Q.preus === 'cap' ? null : Q.preus ? { preus: Object.fromEntries(ids.map((id) => [id, { t: enMoneda(Q.base ? Q.base[id].eur : 104.99, Q.preus), m: 1, c: Q.preus }])) } : { preus: Object.fromEntries(ids.map((id) => [id, { t: `${((MILIONS[id] || 6490000) / 1e6).toFixed(2).replace('.', ',')} €`, m: MILIONS[id] || 6490000, c: 'EUR' }])) }),
     compra: ({ id }) => {
       if (Q.compra === 'cancelat' || Q.compra === 'error') return { estat: Q.compra };
       const x = { id, rebut: `r${++G.n}`, quan: +new URLSearchParams(location.search).get('dia') * 864e5, guardat: false, pendent: Q.compra === 'pendent' };
@@ -119,7 +124,7 @@ module.exports = async (page, shot) => {
     await espera();
   };
   const sense = async (on) => {
-    const L = (await R(() => window.rebot.I18N.missing())).filter((t) => !/^Rebot( |$)|^Google Play Games$|^(Català|Castellano|Español|English)$/.test(t));
+    const L = (await R(() => window.rebot.I18N.missing())).filter((t) => !/^Rebot( |$)|^Google Play Games$|^(Català|Castellano|Español|English|한국어)$/.test(t));
     must(!L.length, `${on}, sense traduir: ${JSON.stringify(L.slice(0, 8))}`);
   };
   const tanca = async () => {
@@ -138,6 +143,35 @@ module.exports = async (page, shot) => {
 };
 
 const guions = {
+  // La moneda de cada país: el joc ensenya el preu tal com el diu Google Play, hi cap sempre i, si encara no se sap, no se n'inventa cap en euros
+  async preus({ page, R, snap, espera, be, botiga, que, idioma }) {
+    const llocs = async (c) => {
+      await botiga('monedes');
+      await be(`monedes, ${c}`, '[data-producte], [data-producte] *:not(canvas):not(svg):not(path)');
+      const L = await page.locator('[data-producte]').allInnerTexts();
+      await botiga('avui').catch(() => {});
+      return L;
+    };
+    const demana = (c, deDebo = false) => R(async ([base, c, deDebo]) => {
+      window.fals.que.preus = c;
+      const [C, P, U] = await Promise.all(['compres', 'productes', 'ui'].map((x) => import(`${base}js/${x}.js`)));
+      window.fals.que.base = deDebo && P.PRODUCTES; // si no, tots com el més car, que és el que ha de cabre
+      P.posaPreus({});
+      await C.demanaPreus();
+      U.hubRefresh();
+    }, [page.url().split('index.html')[0], c, deDebo]);
+    for (const [c, re] of [['USD', /^\$/], ['KRW', /^₩/], ['JPY', /^[¥￥]/], ['COP', /^COP/], ['IDR', /^Rp/], ['CHF', /CHF/], ['cap', /^…$/]]) {
+      await demana(c);
+      await espera(200);
+      const L = await llocs(c);
+      must(L.length >= 9 && L.every((t) => re.test(t.trim())), `${c}: ${L.join(' | ')}`);
+      if (c === (idioma === 'ko' ? 'KRW' : 'USD')) {
+        await demana(c, true);
+        await botiga('monedes');
+        await snap('serveis-preus');
+      }
+    }
+  },
   // Pagar, cancel·lar, pagar més tard, un error i un joc que es tanca just després de pagar: no es perd res ni es dona dos cops
   async compres({ page, snap, espera, reobre, que, G, save, text, be, botiga, compra, sense, tanca, R }) {
     await botiga('monedes');
@@ -268,7 +302,7 @@ const guions = {
     await page.locator('.ajustos .fila.enllac').last().scrollIntoViewIfNeeded();
     await snap('serveis-ajustos');
     const fila = (nom) => page.locator('.ajustos .fila.enllac').filter({ hasText: nom });
-    const [anuncis, tot] = { en: ['Ad privacy', /^Privacy/], es: ['Privacidad de los anuncios', /^Privacidad(?! de)/] }[idioma] || ['Privacitat dels anuncis', /^Privacitat(?! dels)/];
+    const [anuncis, tot] = { en: ['Ad privacy', /^Privacy/], es: ['Privacidad de los anuncios', /^Privacidad(?! de)/], ko: ['광고 개인정보 설정', /^개인정보 보호/] }[idioma] || ['Privacitat dels anuncis', /^Privacitat(?! dels)/];
     await fila(anuncis).click();
     await espera(300);
     must((await R(() => window.fals.cridades)).includes('privacitat'), 'no obre la privacitat dels anuncis');

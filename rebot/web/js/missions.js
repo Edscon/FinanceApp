@@ -39,12 +39,9 @@ const DE_TORN = [
   M('reaccions', 'reaccions', 300, 20, 'Reacció en cadena', 'Fes {n} reaccions a l’Eixam.'),
   M('compres', 'compres', 2, 20, 'Bon client', 'Compra {n} coses al Mercader de l’Eixam.'),
   M('tranquils', 'tranquils', 2, 20, 'Qui la busca, la troba', 'Venç {n} monstres tranquils a l’Eixam.'),
-  M('nivell', 'nivell', 20, 20, 'Cada cop més fort', 'Arriba al nivell {n} en una partida.', { max: true }),
+  M('nivell', 'nivell', 16, 20, 'Cada cop més fort', 'Arriba al nivell {n} en una partida.', { max: true }),
   M('portals', 'portals', 2, 20, 'Camí del far', 'Travessa {n} portals al viatge al far.', { when: 'far' }),
   M('ratxa', 'ratxa', 6, 20, 'Rebot net', 'Fes una ratxa de {n} rebots.', { max: true, rebots: true }),
-  M('hores', 'hores', 4, 20, 'Nit en blanc', 'Aguanta {n} hores a la Vetlla.', { when: 'vetlla', rebots: true }),
-  M('mina', 'mina', 1, 20, 'Pic i pala', 'Completa la Mina d’avui.', { when: 'mina', rebots: true }),
-  M('trams', 'trams', 2, 20, 'Pou avall', 'Supera {n} trams del Pou.', { when: 'pou', rebots: true }),
 ];
 const DE_SETMANA = [
   M('s_barra', 'barra', 4, 20, 'Constància', 'Arriba als 100 segells del dia {n} vegades.'),
@@ -72,7 +69,7 @@ export const MISSIONS = Object.fromEntries([...CADA_DIA, ...DE_TORN, ...DE_SETMA
 export const DE_GRUP = { dia: [...CADA_DIA, ...DE_TORN], set: DE_SETMANA, mes: DE_MES };
 export const AL_DIA = CADA_DIA.length + 3;
 
-// Les del dia: les de sempre i tres més, triades amb el dia com a llavor. `open`: noms dels calabossos i modes oberts
+// Les del dia: les de sempre i tres més, triades amb el dia com a llavor. `open`: els modes oberts que demana alguna missió
 export function tria(dia, open = []) {
   const R = rng(dia * 7919 + 13);
   const de = (L, n) => {
@@ -157,7 +154,7 @@ export function deute(save) {
 }
 
 // Suma avenços: { partida, enemics, cofre, puja, masmorra, arena, sales, elits, caps, camp, altars, fusions, reaccions, compres, tranquils, nivell, portals,
-// ratxa, hores, mina, trams, barra, setmana }
+// ratxa, barra, setmana }
 export function progress(save, add) {
   for (const g of GRUPS) avanca(save.mis[g], MISSIONS, add);
   TEMPORADA.progress(save, add);

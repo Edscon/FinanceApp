@@ -101,7 +101,7 @@ export function reaccioCasa(a) {
   return m && n && m !== n ? reaccioDe(m, n) : null;
 }
 // Dos talismans. QUAN: cada quant passa (cops, morts, segons o passos, segons quin sigui). PASSA: el que en surt i, com a mínim, quants segons han de passar entre dues vegades (cd)
-export const QUAN = { espines: 1, cor: 1, botes: 240, mussol: 1.8, trevol: 12, pedra: 1, bossa: 40, pic: 40, ratxa: 10, emboscada: 30, guant: 20, bena: 8, esquitx: 20, molla: 8 };
+export const QUAN = { espines: 1, cor: 1, botes: 240, mussol: 1.8, trevol: 12, pedra: 1, bossa: 16, pic: 40, ratxa: 10, emboscada: 30, guant: 20, bena: 8, esquitx: 20, molla: 8 };
 export const PASSA = {
   cor: { cd: 10, n: 1 },
   botes: { cd: 5, T: 3, spd: 0.4 },
@@ -199,7 +199,7 @@ export const QUAN_ES = {
   mussol: 'Quan t’estàs quiet un moment',
   trevol: 'Cada dotze crítics',
   pedra: 'Amb cada molinet ben carregat',
-  bossa: 'Cada quaranta cuques de llum',
+  bossa: 'Cada setze cuques de llum',
   pic: 'Cada quaranta enemics morts',
   ratxa: 'Cada deu reaccions seguides',
   emboscada: 'Cada trenta enemics que toques per primer cop',
@@ -265,7 +265,7 @@ export function suma(s, st) {
 
 const LENTS = { orbes: 1, escut: 1 }; // els que piquen de tocar: no poden anar més de pressa, i piquen més fort
 
-// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, heal, or, blast, zap, comet, shot, gem, pick, stats, forca, segD, glaca, esclofolla, abella
+// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, heal, or, blast, zap, comet, shot, gem, cuca, pick, stats, forca, segD, glaca, esclofolla, abella
 export function fosos(U) {
   // Si n'hi ha cap a punt. Se'n carrega un cada `cada` segons i se'n guarden fins a `max`: així, el que pica molts cops i el que en fa pocs valen el mateix
   function carrega(s, id, cada, max) {
@@ -504,7 +504,7 @@ export function fosos(U) {
       F.n.cor = 0;
       diu(s, 'cor', e.x, e.y);
     } else if (id === 'ratxa') F.n.ratxa = (F.n.ratxa || 0) + 1;
-    else if (id === 'bossa') U.gem(s, e.x, e.y, e.xp * FOS.bossa.mes);
+    else if (id === 'bossa') U.cuca(s, e, FOS.bossa.mes);
     else if (id === 'pic') U.or(s, COFRE.mort * FOS.pic.mes);
     else if (id === 'mussol') {
       for (const g of s.gems) if (!g.on && Math.abs(g.x - e.x) < 5 && Math.abs(g.y - e.y) < 5) [g.on, g.sp] = [true, -45];

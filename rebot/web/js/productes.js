@@ -1,6 +1,7 @@
 // productes.js — el que es ven amb diners de debò, i a quin preu. El que dona cada producte, a botiga.js, corb.js, missions.js i temporada.js.
 
-// El preu, en euros, que s'ensenya mentre no se sap el de Google Play, que és el que val. passi: fins quan dura, si és un passi
+// eur: el preu base. Google Play en fa el de cada país, amb la seva moneda i els seus impostos, i és el que s'ensenya i es cobra. El preu en euros només
+// es veu on no es pot comprar (el navegador i l'APK de prova). passi: fins quan dura, si és un passi
 export const PRODUCTES = {
   safirs1: { eur: 1.09 },
   safirs2: { eur: 5.49 },
@@ -32,7 +33,7 @@ export const PRODUCTES = {
 };
 export const PRODUCTE_IDS = Object.keys(PRODUCTES);
 
-// Els preus de Google Play, amb la moneda i els impostos del país: { id: { t: '1,09 €', m: milionèsimes, c: 'EUR' } }
+// Els preus de Google Play, amb la moneda i els impostos del país: { id: { t: '$1.09', m: milionèsimes, c: 'USD' } }
 let preus = {};
 export const posaPreus = (P) => (preus = P);
 export const preuDe = (id) => preus[id] || null;

@@ -16,11 +16,11 @@ const FET = [
   { si: [600, 5030, 26, 2, 4, 21, 5, 3, 1260, 36], no: [296, 1500, 12, 0.8, 3, 12, 5, 2.4, 410, 20] },
   { si: [595, 4000, 32, 2.2, 4, 22, 5, 3.2, 1250, 33], no: [310, 1750, 18, 1, 3, 12, 5, 2.2, 640, 21] },
 ];
-// Els granats que s'hi recullen, sense la part de més de la dificultat
-const GRANATS = [[26, 12], [28, 10], [31, 7], [35, 8]];
+// Els granats que s'hi recullen
+const GRANATS = [[8, 4], [8, 4], [8, 3], [8, 3]];
 const CLAUS = ['t', 'kills', 'elits', 'tranquils', 'lit', 'cofres', 'altars', 'foses', 'reaccions', 'level'];
-export function PARTIDA(grau, won, rnd, premi = 0) {
+export function PARTIDA(grau, won, rnd) {
   const q = FET[grau][won ? 'si' : 'no'];
   const v = won ? 0.85 + 0.3 * rnd() : 0.5 + rnd();
-  return { ...Object.fromEntries(CLAUS.map((k, i) => [k, k === 'lit' ? Math.min(4, Math.round(q[i] * v)) : Math.round(q[i] * (won && k === 't' ? 1 : v))])), compres: rnd() < 0.6 ? 1 : 0, granats: Math.round(GRANATS[grau][won ? 0 : 1] * v * (1 + premi)), punts: 0 };
+  return { ...Object.fromEntries(CLAUS.map((k, i) => [k, k === 'lit' ? Math.min(4, Math.round(q[i] * v)) : Math.round(q[i] * (won && k === 't' ? 1 : v))])), compres: rnd() < 0.6 ? 1 : 0, granats: Math.round(GRANATS[grau][won ? 0 : 1] * v), punts: 0 };
 }

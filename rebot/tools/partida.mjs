@@ -120,10 +120,10 @@ function walk(s, to, done) {
   return ok;
 }
 
-// o: { hero, meta, level, hl } — l'heroi, el que donen les millores permanents, la dificultat (level: 0 a 3), el nivell de l'heroi i el calabós (dungeon)
+// o: { hero, meta, level, hl } — l'heroi, el que donen les millores permanents, la dificultat (level: 0 a 3) i el nivell de l'heroi
 export function playRun(seed, skill = 1, log = null, o = {}) {
   const R = rng(seed * 7919 + 13);
-  const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt, o.dungeon || 0);
+  const run = RUN.newRun(seed, o.hero || 'fanaler', o.meta || {}, o.level || 0, o.hl || 1, !!o.alt);
   run.gentle = !!o.gentle; // la primera partida de totes
   if (RUN.isMine(run)) RUN.startMine(run, o.day || 1);
   if (o.from) RUN.startAt(run, o.from); // el Pou, des de més avall
@@ -329,16 +329,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // Per provar canvis d'equilibri sense tocar el joc: DUR=1.2 multiplica la vida dels enemics
   if (process.env.DUR) RUN.RULES.tough = +process.env.DUR;
   if (process.env.MES) RUN.RULES.crowd = [].concat(RUN.RULES.crowd).map((n) => n + +process.env.MES); // MES=1: un enemic més per sala, a totes les zones
-  // CALABOS=2 juga al segon calabós; NIVELL=2, a Infern (0 a 3); MILLORES=max, amb totes les millores permanents
+  // NIVELL=2, a Infern (0 a 3); MILLORES=max, amb totes les millores permanents
   const level = +(process.env.NIVELL || 0);
-  const dungeon = +(process.env.CALABOS || 1) - 1;
   const meta = process.env.MILLORES === 'max' ? META.metaOf({ mil: META.repartides(80) }) : {};
   const t0 = Date.now();
   const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, granats: 0, problems: [], reptes: {}, kinds: {}, tractes: {} };
   const seen = new Set();
   const died = {};
   for (let i = 0; i < n; i++) {
-    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, dungeon, meta, steady: !!process.env.PRUDENT, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, trobades: process.env.TROBADES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
+    const o = playRun(seed0 + i, skill, n === 1 ? console.log : null, { hero, hl, alt, level, meta, steady: !!process.env.PRUDENT, altar: process.env.ALTAR, pacts: process.env.PACTES, doors: process.env.PORTES, trobades: process.env.TROBADES, relics: (process.env.RELIQUIES || '').split(',').filter(Boolean) });
     if (o.won) tot.won++;
     else died[`${o.zone}.${o.step}`] = (died[`${o.zone}.${o.step}`] || 0) + 1;
     tot.rooms += o.rooms;

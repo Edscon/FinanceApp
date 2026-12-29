@@ -30,8 +30,8 @@ export function layout(v) {
   return { k, ox: (v.cv.width - wide) / 2, H, G, E: Math.min(2.7, Math.max(1.9, (G - 70) / 58)), left: -(v.cv.width - wide) / 2 / k };
 }
 
-// La porta de cada calabós
-const PORTA = { baixada: 'inici_cripta', torre: 'inici_torre', vetlla: 'inici_vetlla', pou: 'inici_pou', mina: 'inici_mina', vila: 'inici_vila', eixam: 'inici_eixam' };
+// La porta de cada mode
+const PORTA = { baixada: 'inici_cripta', eixam: 'inici_eixam' };
 // Com es veu cada mapa de l'Eixam, a la seva targeta i, el primer del viatge, també a la reixa: el terra, el cel, la llum, qui hi ronda (a prop i lluny)
 // i el que hi ha dret a l'horitzó
 const VISTES = {
@@ -47,7 +47,7 @@ const vistaDe = (nit) => VISTES[nit] || VISTES.cementiri;
 const dinsDe = (d, nit = RUTA[0]) => (d.swarm ? ['fanal_ences', vistaDe(nit).terra, vistaDe(nit).prop, vistaDe(nit).lluny] : []);
 // La claror de la porta diu la dificultat triada; a la normal, és la del lloc
 const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
-const claror = (i, level = 0, nit = null) => DOOR[level] || (DUNGEONS[i].swarm && nit ? vistaDe(nit).llum : null) || THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent;
+const claror = (i, level = 0, nit = RUTA[0]) => DOOR[level] || (DUNGEONS[i].swarm ? vistaDe(nit).llum : THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent);
 // Les imatges que cal tenir per ensenyar l'escena
 export const imatgesInici = (save) => ['icones_inici', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', HEROES[save.hero].sprite];
 
@@ -342,8 +342,8 @@ export function prepareHome(v, id) {
   sprite(HEROES[id].sprite, heroRes(layout(v)));
 }
 
-// La vista d'un mapa per a la seva targeta: la porta del lloc, amb la seva llum i la silueta de l'últim cap a dins
-export function paintCard(cv, i, closed) {
+// La vista d'un mode per a la seva targeta: la porta del lloc, amb la seva llum i la silueta de l'últim cap a dins
+export function paintCard(cv, i) {
   const d = DUNGEONS[i];
   const [w, h, k] = [96, 84, 3];
   cv.width = w * k;
@@ -360,17 +360,13 @@ export function paintCard(cv, i, closed) {
     ctx.translate(48, 97);
     ctx.scale(0.62, 0.62);
     posa(ctx, 'inici_fons');
-    porta(ctx, i, color, closed ? 0.2 : 1);
+    porta(ctx, i, color);
     ctx.restore();
     if (cap) {
       // El cap, dret al llindar, a contrallum
       const [bx, by, bw, bh] = SPRITES[cap].box;
       const z = Math.min(44 / bw, 42 / bh);
-      drawSprite(ctx, cap, 48 - (bx + bw / 2) * z, 77 - (by + bh) * z, { res: Math.ceil(k * z), scale: z, tint: '#0a080e', tintA: closed ? 0.97 : 0.62 });
-    }
-    if (closed) {
-      ctx.fillStyle = 'rgba(11,10,13,0.45)';
-      ctx.fillRect(0, 0, w, h);
+      drawSprite(ctx, cap, 48 - (bx + bw / 2) * z, 77 - (by + bh) * z, { res: Math.ceil(k * z), scale: z, tint: '#0a080e', tintA: 0.62 });
     }
   };
   pinta();

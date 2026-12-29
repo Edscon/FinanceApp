@@ -2,7 +2,7 @@
 // Els cofres donen equip i granats, i cada un té la seva clau: jugant no es guanyen mai cofres, sinó la clau d'un cofre concret. Els dos bàsics només
 // s'obren amb la clau o, un cop al dia cada un, de franc. Els dos de bons, si no hi ha prou claus, també amb safirs, i pugen de nivell a còpia d'obrir-ne.
 // Les gerres només porten fragments d'heroi (vegeu fragments.js), i no tenen clau: es paguen sempre amb safirs.
-import { levelAt, dungeonOf, isMine, isWell, stretches } from './run.js';
+import { levelAt } from './run.js';
 import { dona } from './monedes.js';
 import { progress } from './missions.js';
 import { guarda, deCofre, LLOC_IDS, PECES } from './equip.js';
@@ -179,19 +179,12 @@ export function tria(save, k) {
   return guarda(save, p);
 }
 
-// Caps vençuts en una partida (també els de la Vetlla)
-export const bossesOf = (run) => (isMine(run) ? 0 : run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
-// Granats que dona una partida dels rebots: els que s'han trobat, uns quants per cada cap i uns quants més si s'acaba. Com més dificultat, més en dona.
-export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 8 + (run.won && !isMine(run) ? 8 : 0)) * (1 + levelAt(run.level).premi + dungeonOf(run).premi));
-// Les claus que dona una partida: la del cofre vell per cap; l'últim, dues de la calaixera, o una i la del cofre reial si és el primer cop
-// que es venç. Al Pou, una per tram: cada tres, la de la calaixera; cada cinc, la del reial el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
-export function clausOf(run, first, record = 0) {
-  if (isMine(run)) return [];
-  if (isWell(run)) {
-    const out = [];
-    for (let n = (run.from || 0) + 1; n <= run.zone; n++) out.push(n % 5 === 0 ? (n > record ? 'or' : 'ferro') : n % 3 === 0 ? 'ferro' : 'fusta');
-    return out;
-  }
+// Caps vençuts en una partida dels rebots
+export const bossesOf = (run) => (run.won ? run.zone + 1 : run.zone) + (run.deep && run.won ? 1 : 0);
+// Granats que dona: els que s'han trobat, uns quants per cada cap i uns quants més si s'acaba. Com més dificultat, més en dona.
+export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 8 + (run.won ? 8 : 0)) * (1 + levelAt(run.level).premi));
+// Les claus que dona: la del cofre vell per cap; l'últim, dues de la calaixera, o una i la del cofre reial si és el primer cop que es venç
+export function clausOf(run, first) {
   const n = run.won ? run.zone + 1 : run.zone;
   const out = Array(run.won ? n - 1 : n).fill('fusta');
   if (run.won) out.push(first ? 'or' : 'ferro', 'ferro');
@@ -202,13 +195,7 @@ export function clausOf(run, first, record = 0) {
 export const dayOf = (date = new Date()) => Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
 
 // El que compta per a les missions d'una partida dels rebots (vegeu missions.js)
-export const progressOf = (run) => ({ partida: 1, sales: run.rooms - (run.won ? 0 : 1), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best, hores: run.hours || 0, trams: stretches(run), mina: isMine(run) && run.won ? 1 : 0 });
-
-// ---------- La Mina ----------
-// El premi es tria abans d'entrar i es cobra un cop al dia
-export const VETES = [{ id: 'granats', prize: { granats: 90 } }, { id: 'claus', prize: { cofre: 'ferro' } }, { id: 'cofre', prize: { cofres: ['fusta', 'fusta', 'fusta'] } }];
-export const veta = (save) => VETES.find((v) => v.id === save.mina.pick) || VETES[0];
-export const mineDone = (save, day) => save.mina.day === day;
+export const progressOf = (run) => ({ partida: 1, sales: run.rooms - (run.won ? 0 : 1), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best });
 
 // ---------- Regal del dia ----------
 

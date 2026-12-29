@@ -18,6 +18,29 @@
   font-weight: 600 900;
   font-display: block;
 }
+/* El coreà: les mateixes famílies, amb les lletres que hi falten. Només es baixa si hi ha res escrit en coreà */
+@font-face {
+  font-family: 'Rebot Tinta';
+  src: url('../assets/fonts/RebotTinta-ko.woff2') format('woff2');
+  size-adjust: 94%; /* les lletres coreanes omplen més alçada que les nostres */
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7AF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Rebot Text';
+  src: url('../assets/fonts/RebotText-ko-500.woff2') format('woff2');
+  font-weight: 300 500;
+  font-display: block;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7AF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Rebot Text';
+  src: url('../assets/fonts/RebotText-ko-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7AF, U+FF00-FFEF;
+}
 
 :root {
   --fons: #0b0b0e;
@@ -38,7 +61,9 @@
 
 * { box-sizing: border-box; }
 
-html, body {
+html, /* En coreà, les línies es tallen entre paraules, no a mitja paraula */
+:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
+body {
   margin: 0;
   height: 100%;
   background: var(--fons);
@@ -820,6 +845,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 #carrega .marca {
   align-self: center;
   width: calc(var(--u) * 268);
+  height: auto; /* els atributs width i height de l'etiqueta només donen la proporció: sense això, l'alçada es queda fixa i el títol surt estirat */
   margin: 0;
   -webkit-mask: linear-gradient(transparent, #000 16%);
   mask: linear-gradient(transparent, #000 16%);
@@ -2094,7 +2120,7 @@ button.quadret:active { transform: scale(0.93); }
 .boto.preu .val s { margin-right: calc(var(--u) * 1); font-size: calc(var(--u) * 12); font-weight: 500; color: #a59c8f; text-decoration-color: #ff8a78; text-decoration-thickness: 1.5px; }
 .boto.euros .marc { filter: sepia(1) saturate(4.6) hue-rotate(-8deg) brightness(1.02); }
 .boto.euros { color: #fff6e2; text-shadow: 0 1px 3px rgba(40, 14, 0, 0.9); }
-.boto.euros span { font-size: calc(var(--u) * 18); }
+.boto.euros span { font-size: calc(var(--u) * 18 * var(--cap, 1)); white-space: nowrap; }
 .article .quants { margin: calc(var(--u) * 3) 0 calc(var(--u) * 7); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 19); line-height: 1; color: #f4efe4; }
 .casella-frag { position: relative; display: grid; place-items: center; }
 .casella-frag b { position: absolute; right: calc(var(--u) * -3); bottom: calc(var(--u) * 0); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 19); line-height: 1; color: #f7f1e4; text-shadow: 0 0 calc(var(--u) * 3) #000, 0 0 calc(var(--u) * 3) #000, 0 calc(var(--u) * 1) calc(var(--u) * 2) #000; }
@@ -2133,7 +2159,7 @@ button.quadret:active { transform: scale(0.93); }
 .lot .desc { margin: calc(var(--u) * 3) 0 calc(var(--u) * 8); font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.25; color: #c3baad; }
 .coses-lot { display: flex; align-items: center; gap: calc(var(--u) * 12); margin-bottom: calc(var(--u) * 9); }
 .lot .euros { min-width: calc(var(--u) * 120); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10); }
-.lot .euros span { font-size: calc(var(--u) * 21); }
+.lot .euros span { font-size: calc(var(--u) * 21 * var(--cap, 1)); }
 .tria-lot .quadrets { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 8); }
 .tria-lot .vidre { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); width: auto; height: auto; padding: calc(var(--u) * 8) calc(var(--u) * 4); border: 1px solid transparent; }
 .tria-lot .vidre.triat { border-color: #cfe9f2; background: rgba(207, 233, 242, 0.08); }

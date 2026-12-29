@@ -65,7 +65,7 @@ module.exports = async (page, shot) => {
     const c = await counts();
     must(c.enemics === `${mig}/${N}` && c.reliquies === '18/42' && !('fites' in c), `els comptadors del còdex no lliguen: ${JSON.stringify(c)}`);
     const beasts = await page.$$eval('.rotlle.codex .carta:not(.gent)', (els) => ({ all: els.length, unknown: els.filter((e) => e.classList.contains('incognit')).length, zones: document.querySelectorAll('.rotlle.codex .zona').length }));
-    must(N >= 48 && beasts.all === N && beasts.unknown === N - mig && beasts.zones === 8, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
+    must(N >= 33 && beasts.all === N && beasts.unknown === N - mig && beasts.zones === 6, `el bestiari no és el que toca: ${JSON.stringify(beasts)}`);
     // I, al final, la gent del camí: de qui no s'ha fet tracte només en surt la silueta
     const folk = await page.$$eval('.rotlle.codex .carta.gent', (els) => els.map((e) => [e.dataset.id, e.classList.contains('incognit'), e.textContent]));
     must(folk.length === 3 && folk.filter((f) => f[1]).length === 2 && folk.every((f) => !f[1] || /\?\?\?/.test(f[2])), `la gent del camí no és la que toca: ${JSON.stringify(folk)}`);

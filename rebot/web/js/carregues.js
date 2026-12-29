@@ -7,7 +7,7 @@ import { companys } from './herois.js';
 import { SOLES } from './taula-icones.js';
 import { NITS, FOES, MAPES, MITJOS, PRIMER, TRANQUILS, TRETS, SORRA } from './eixam-dades.js';
 import { LLOCS } from './eixam-camp.js';
-import { DUNGEONS } from './run.js';
+import { DUNGEONS, BAIXADA } from './run.js';
 import { triat } from './mapes.js';
 import { THEMES, imatgesDe } from './scene.js';
 
@@ -63,10 +63,9 @@ export const perEixam = (mapa, hero) => [...COMU, TRETS[hero].icon, ...heroi(her
 
 // ---------- Els rebots ----------
 
-// El que cal per jugar a un calabós. El Pou i la Mina no tenen zones seves: agafen les de tots els altres
-export function perRebots(i, hero) {
-  const d = DUNGEONS[i];
-  const zones = d.zones.length ? d.zones : DUNGEONS.flatMap((o) => o.zones);
+// El que cal per jugar als rebots
+export function perRebots(hero) {
+  const { theme, zones } = DUNGEONS[BAIXADA];
   const F = new Set();
   const enemics = (dades) => {
     if (typeof dades === 'string') ENEMIES[dades] && F.add(dades);
@@ -75,7 +74,7 @@ export function perRebots(i, hero) {
   enemics(zones);
   for (const f of F) enemics(ENEMIES[f]); // els que en surten o els acompanyen (un Set admet que se n'hi afegeixin mentre es recorre)
   const L = new Set(['icones_inici', 'marcs', 'icones', ...fulls('inici'), ...fulls('comu'), ...fulls('rebots'), ...heroi(hero), HEROES[hero].ball]);
-  for (const t of new Set([d.theme, ...zones.map((z) => z.theme)])) if (THEMES[t]) for (const n of imatgesDe(THEMES[t])) L.add(n);
+  for (const t of new Set([theme, ...zones.map((z) => z.theme)])) if (THEMES[t]) for (const n of imatgesDe(THEMES[t])) L.add(n);
   for (const f of F) for (const n of totDe(ENEMIES[f].sprite)) L.add(n);
   return [...L];
 }
@@ -86,7 +85,7 @@ export function perRebots(i, hero) {
 // (les icones de les peces, només si se'n porta alguna)
 export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm
   ? [...perEixam(triat(save).nit, save.hero), ...(Object.keys(save.equip.posat).length ? ['icones_equip'] : [])]
-  : perRebots(save.dungeon, save.hero));
+  : perRebots(save.hero));
 // I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins
 // passat mig minut) i els mapes que vénen després.
 // L'altre mode no es baixa fins que es tria.

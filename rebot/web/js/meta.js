@@ -1,6 +1,6 @@
 // meta.js — progressió permanent: millores, herois i el que es guanya a cada partida. Només dades i regles (sense DOM).
 import { HEROES } from './data.js';
-import { DUNGEONS, beforeOf, nextOf, NIGHT, WELL_MAX, MAX_LEVEL, levelAt, DEEP_LEVEL, isMine, stretches } from './run.js';
+import { DUNGEONS, BAIXADA, EIXAM, MAX_LEVEL, levelAt, DEEP_LEVEL } from './run.js';
 import { HERO_MAX, rewardAt, priceOf, fromXp } from './herois.js';
 import * as FRAG from './fragments.js';
 import * as BOTIGA from './botiga.js';
@@ -19,6 +19,7 @@ import * as MONEDA from './monedes.js';
 import * as SALA from './masmorra.js';
 import * as ARENA from './arena.js';
 import * as MAPA from './mapes.js';
+import { hiEs } from './i18n.js';
 import * as COMPTE from './compte.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
 import { RUTA, MAPES, PASSOS, DARRER, FANALS, FOES, PISTES, GRAUS, MAX_GRAU } from './eixam-dades.js';
@@ -40,12 +41,13 @@ export const UPGRADE = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 export const HERO_IDS = Object.keys(HEROES);
 
 export function newSave() {
-  // won: calabossos vençuts i fins a quina dificultat (1, Normal; 2, Difícil; 3, Infern; 4, Abisme). dungeon i level: el que s'ha triat per a la propera partida
-  // A l'inici hi ha sempre l'Eixam; abans: el mapa de rebots i la dificultat que hi ha triats a «Rebots», per quan s'hi entra (vegeu setMode i triaRebots)
+  // won.baixada: fins a quina dificultat s'ha vençut la Baixada (1, Normal; 2, Difícil; 3, Infern; 4, Abisme). dungeon i level: on es juga la propera partida, i la dificultat
+  // A l'inici hi ha sempre l'Eixam; abans: la dificultat triada a «Rebots», per quan s'hi entra (vegeu setMode i triaRebots)
   // rang: les millors partides de l'Eixam (vegeu rang.js)
   // compte: qui juga, el codi per convidar i els amics (vegeu compte.js)
   // v: 2 des que hi ha quatre dificultats (abans, amb una de sola de més, won 2 era la versió fosca, que ara és Infern)
   //    3 des que els granats, i tot el que es paga i es dona amb granats, valen cinc cops més (0.088)
+  //    4 des que l'únic mode de rebots és la Baixada (0.098): abans n'hi havia cinc més, i l'Eixam era el setè de la llista
   // equip: les peces que es tenen i les que es porten posades (vegeu equip.js)
   // granats, safirs, espelmes i torxes ({ n, t }): les quatre monedes (vegeu monedes.js); sala i arena: la masmorra dels safirs i l'Arena (vegeu masmorra.js i arena.js); canvi: els granats que ha donat canviar les espurnes, fins que s'ha dit
   // frag: els fragments que es tenen de cada heroi (vegeu fragments.js); lvl: el nivell de cada un (si no hi és, l'1)
@@ -58,7 +60,7 @@ export function newSave() {
   // mapa: el mapa triat, la dificultat de cada un, els premis del cofre que ja s'han cobrat i les millors marques (vegeu mapes.js)
   // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 3, rebuts: [], mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), compte: COMPTE.buit(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), corb: CORB.buit(), guardiola: CORB.buida(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), temp: TEMPORADA.buida(), vestits: VESTITS.buits(), regal: { day: 0, n: 0 }, rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, mina: { day: 0, pick: 'granats' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
+  return { v: 4, rebuts: [], mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), compte: COMPTE.buit(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), corb: CORB.buit(), guardiola: CORB.buida(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), temp: TEMPORADA.buida(), vestits: VESTITS.buits(), regal: { day: 0, n: 0 }, rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: 0, rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -112,8 +114,6 @@ export function normalize(raw) {
   s.tutor = raw.tutor === true || num(raw.stats && raw.stats.runs) > 0;
   s.dex = normalizeDex(raw.dex);
   for (const id in raw.fites || {}) if (FITA[id] && raw.fites[id] === true) s.fites[id] = true;
-  if (raw.rec && num(raw.rec.vetlla)) s.rec.vetlla = Math.min(NIGHT, num(raw.rec.vetlla));
-  if (raw.rec && num(raw.rec.pou)) s.rec.pou = Math.min(WELL_MAX, num(raw.rec.pou));
   normalizeTrip(s, raw.rec, num, !Array.isArray(raw.rang));
   s.rang = RANG.normalitza(raw.rang, HEROES, s.rec.viatge, num);
   MAPA.normalitza(s, raw, num);
@@ -121,24 +121,20 @@ export function normalize(raw) {
   s.grau = gradeOpen(s, raw.grau) ? raw.grau : 0;
   for (const id in raw.pistes || {}) if (FOES[id] && FOES[id].pista && raw.pistes[id]) s.pistes[id] = 1; // enemics de l'Eixam dels quals ja s'ha ensenyat la pista
   for (const k of PISTES) if (raw.pistes && raw.pistes[k]) s.pistes[k] = 1; // i les altres: els cofres, el portal, els altars, el far…
-  s.pouAvall = !!raw.pouAvall;
-  if (raw.mina) s.mina = { day: num(raw.mina.day), pick: COFRES.VETES.some((v) => v.id === raw.mina.pick) ? raw.mina.pick : 'granats' };
-  for (const d of DUNGEONS) {
-    const n = Math.min(MAX_LEVEL + 1, num(raw.won && raw.won[d.id]));
-    if (n) s.won[d.id] = !(raw.v >= 2) && n > 1 ? DEEP_LEVEL + 1 : n;
-  }
-  // Desats d'abans dels calabossos: tenir oberta alguna fondària vol dir haver vençut la Baixada
+  const vencut = Math.min(MAX_LEVEL + 1, num(raw.won && raw.won.baixada));
+  if (vencut) s.won.baixada = !(raw.v >= 2) && vencut > 1 ? DEEP_LEVEL + 1 : vencut;
+  // Els primers desats: tenir oberta alguna fondària vol dir haver vençut la Baixada
   if (num(raw.depth) > 0) s.won.baixada = Math.max(s.won.baixada || 0, num(raw.stats && raw.stats.fons) > 0 ? DEEP_LEVEL + 1 : 1);
   for (const k in s.stats) s.stats[k] = num(raw.stats && raw.stats[k]);
-  // El mapa de rebots on s'era abans de passar a l'Eixam, si encara és obert
-  const ab = Array.isArray(raw.abans) ? raw.abans.map(num) : [0, 0];
-  if (DUNGEONS[ab[0]] && !DUNGEONS[ab[0]].swarm && setDungeon(s, ab[0])) setLevel(s, ab[1]);
-  s.abans = [s.dungeon, s.level];
-  setDungeon(s, num(raw.dungeon));
-  setLevel(s, raw.won ? (raw.v >= 2 || !num(raw.level) ? num(raw.level) : DEEP_LEVEL) : 0);
+  // La dificultat triada als rebots. Fins a la 0.097 era [quin mapa, quina dificultat]: la dels mapes que ja no hi són no val
+  const ab = Array.isArray(raw.abans) ? (num(raw.abans[0]) ? 0 : num(raw.abans[1])) : num(raw.abans);
+  s.abans = ab <= MAX_LEVEL && wonAt(s) >= ab ? ab : 0;
+  const on = num(raw.dungeon);
+  s.dungeon = raw.v >= 4 ? (DUNGEONS[on] ? on : BAIXADA) : on === 6 ? EIXAM : BAIXADA;
+  if (s.dungeon === BAIXADA && (raw.v >= 4 || !on)) setLevel(s, raw.won ? (raw.v >= 2 || !num(raw.level) ? num(raw.level) : DEEP_LEVEL) : 0);
   for (const k in s.opts) if (raw.opts && typeof raw.opts[k] === 'boolean' && typeof s.opts[k] === 'boolean') s.opts[k] = raw.opts[k];
-  // idioma: 'ca', 'es' o 'en'; si no s'ha triat mai, el del telèfon
-  if (raw.opts && ['ca', 'es', 'en'].includes(raw.opts.idioma)) s.opts.idioma = raw.opts.idioma;
+  // idioma: el que s'ha triat; si no s'ha triat mai, el del telèfon
+  if (raw.opts && hiEs(raw.opts.idioma)) s.opts.idioma = raw.opts.idioma;
   // text: mida de la lletra (0 normal, 1 gran, 2 molt gran)
   if (raw.opts && [1, 2].includes(raw.opts.text)) s.opts.text = raw.opts.text;
   // dibuix: la qualitat triada; fluid: fins on ha hagut d'abaixar-la l'automàtica, i en quina versió (vegeu qualitat.js)
@@ -240,59 +236,42 @@ export const setHeroLevel = (save, id, level) => {
   save.lvl[id] = Math.max(1, Math.min(HERO_MAX, Math.floor(level)));
 };
 
-// Calabossos: cada un s'obre en vèncer l'anterior, i cada dificultat, en vèncer-lo en l'anterior
-export const wonAt = (save, i) => save.won[DUNGEONS[i].id] || 0;
-// La Vetlla i el Pou són modes a part: s'obren en passar unes quantes sales seguides en una partida (`at`), i no van a la cua dels calabossos
-export const isOpen = (save, i) => (DUNGEONS[i].at ? save.stats.deepest >= DUNGEONS[i].at || save.stats.wins > 0 : i === 0 || wonAt(save, beforeOf(i)) > 0);
-export const openIds = (save) => [...DUNGEONS.filter((d, i) => isOpen(save, i)).map((d) => d.id), ...(MAPA.obert(save, MAPA.FAR) ? [MAPA.FAR] : [])];
-// Tram del Pou des d'on comença la partida (0 = des de dalt): l'últim que s'ha superat, si s'ha triat així
-export const wellFrom = (save) => (save.pouAvall && save.rec.pou > 1 ? save.rec.pou - 1 : 0);
-export function setDungeon(save, i) {
-  if (!DUNGEONS[i] || !isOpen(save, i)) return false;
-  if (DUNGEONS[i].swarm && !DUNGEONS[save.dungeon].swarm) save.abans = [save.dungeon, save.level];
-  save.dungeon = i;
-  save.level = 0;
+// Fins a quina dificultat s'ha vençut la Baixada (0: encara no). Cada dificultat s'obre vencent l'anterior
+export const wonAt = (save) => save.won.baixada || 0;
+// Els modes que demana alguna missió (`when`) i que ja són oberts
+export const openIds = (save) => (MAPA.obert(save, MAPA.FAR) ? [MAPA.FAR] : []);
+// La dificultat triada als rebots, s'hi sigui o no
+export const rebots = (save) => (save.dungeon === EIXAM ? save.abans : save.level);
+const valid = (save, n) => Number.isInteger(n) && n >= 0 && n <= MAX_LEVEL && wonAt(save) >= n;
+// Tria la dificultat dels rebots, sense moure's de l'inici. Retorna si s'ha pogut
+export function triaRebots(save, n = 0) {
+  if (!valid(save, n)) return false;
+  if (save.dungeon === EIXAM) save.abans = n;
+  else save.level = n;
   return true;
 }
-// Què hi ha triat als rebots: { i: el mapa, n: la dificultat }
-export const rebots = (save) => {
-  const i = DUNGEONS[save.dungeon].swarm ? save.abans : [save.dungeon, save.level];
-  return isOpen(save, i[0]) ? { i: i[0], n: i[1] } : { i: 0, n: 0 };
-};
-// Tria un mapa i una dificultat dels rebots, sense moure's de l'inici. Retorna si s'ha pogut
-export function triaRebots(save, i, n = 0) {
-  if (!DUNGEONS[i] || DUNGEONS[i].swarm || !isOpen(save, i) || !Number.isInteger(n) || n < 0 || n > MAX_LEVEL || wonAt(save, i) < n) return false;
-  if (DUNGEONS[save.dungeon].swarm) save.abans = [i, n];
-  else [save.dungeon, save.level] = [i, n];
-  return true;
-}
-// Canvia de mode: l'Eixam o els rebots, que tornen al mapa i la dificultat que s'hi havien triat. Retorna si ha canviat res
+// Canvia de mode: l'Eixam o els rebots, que tornen a la dificultat que s'hi havia triat. Retorna si ha canviat res
 export function setMode(save, swarm) {
-  if (!!DUNGEONS[save.dungeon].swarm === swarm) return false;
-  if (swarm) return setDungeon(save, DUNGEONS.findIndex((d) => d.swarm));
-  const [i, n] = save.abans;
-  if (!setDungeon(save, i)) setDungeon(save, 0);
-  else setLevel(save, n);
+  if ((save.dungeon === EIXAM) === swarm) return false;
+  if (swarm) [save.abans, save.level] = [save.level, 0];
+  else save.level = valid(save, save.abans) ? save.abans : 0;
+  save.dungeon = swarm ? EIXAM : BAIXADA;
   return true;
 }
 export function setLevel(save, n) {
-  if (!Number.isInteger(n) || n < 0 || n > MAX_LEVEL || wonAt(save, save.dungeon) < n) return false;
+  if (!valid(save, n)) return false;
   save.level = n;
   return true;
 }
-// Què obre aquesta partida: { next: el calabós següent, level: la dificultat nova d'aquest }; null si res de nou
+// Quina dificultat obre aquesta partida, o 0 si no n'obre cap
 export function opens(save, run) {
-  const i = run.dungeon || 0;
   const lv = run.level || 0;
-  if (!run.won || DUNGEONS[i].at || wonAt(save, i) > lv) return null;
-  const next = DUNGEONS[nextOf(i)];
-  const out = { next: (!wonAt(save, i) && next) || null, level: lv < MAX_LEVEL ? lv + 1 : 0 };
-  return out.next || out.level ? out : null;
+  return run.won && wonAt(save) <= lv && lv < MAX_LEVEL ? lv + 1 : 0;
 }
-// Què canvia en una dificultat d'un calabós, per explicar-ho a la llista de mapes
-export function levelInfo(i, n) {
+// Què canvia en una dificultat dels rebots, per explicar-ho a «Rebots»
+export function levelInfo(n) {
   const p = levelAt(n);
-  return { name: p.name, rule: p.rule, hp: Math.round((p.hp - 1) * 100), premi: Math.round(p.premi * 100), deep: n >= DEEP_LEVEL && !!DUNGEONS[i].deep };
+  return { name: p.name, rule: p.rule, hp: Math.round((p.hp - 1) * 100), premi: Math.round(p.premi * 100), deep: n >= DEEP_LEVEL };
 }
 
 // El que les millores donen a una partida nova. hp: mig cors. regen: cada quants segons torna mig cor. gift: la relíquia de sortida d'un cofre
@@ -304,7 +283,7 @@ export function metaOf(save) {
 // ---------- L'Eixam: el viatge ----------
 
 // Què se'n desa, a rec:
-//   caps: fins a quin grau s'ha vençut el cap final de cada mapa (1, Normal; 2, Difícil…), com `won` amb els calabossos
+//   caps: fins a quin grau s'ha vençut el cap final de cada mapa (1, Normal; 2, Difícil…)
 //   viatge: el millor de cada grau: { m: mapes passats, p: punts, k: enemics, t: segons del viatge acabat més curt (si se n'ha acabat cap) }
 //   grau: el més alt que es pot triar
 export const bossWon = (save, id) => (save.rec.caps && save.rec.caps[id]) || 0;
@@ -409,35 +388,19 @@ export function bankMes(save, granats) {
 }
 
 // Tanca una partida dels rebots: suma els granats i les claus, i actualitza missions i estadístiques.
-// Retorna { granats, claus: [de quins cofres], paid } (a la Mina, amb el premi triat; paid: si era el primer cop del dia)
+// Retorna { granats, claus: [de quins cofres] }
 export function bankRun(save, run) {
-  const open = opens(save, run);
-  const first = run.won && wonAt(save, run.dungeon || 0) <= (run.level || 0);
-  const mine = isMine(run);
-  const prize = mine && run.won && !COFRES.mineDone(save, run.day) ? COFRES.veta(save).prize : {};
-  const granats = COFRES.granatsOf(run) + (prize.granats || 0);
-  const claus = COFRES.clausOf(run, first, save.rec.pou || 0);
-  claus.push(...MONEDA.clausDe(prize));
+  const first = run.won && wonAt(save) <= (run.level || 0);
+  const granats = COFRES.granatsOf(run);
+  const claus = COFRES.clausOf(run, first);
   MONEDA.dona(save, { granats, cofres: claus });
   const fet = COFRES.progressOf(run);
   CORB.engreixa(save, { kills: fet.enemics, elits: fet.elits, caps: fet.caps });
   MISSIONS.progress(save, fet);
-  if (mine && run.won) {
-    save.mina.day = Math.max(save.mina.day, run.day);
-    if (Object.keys(prize).length) save.stats.mines++;
-  } else if (run.won) {
-    const d = DUNGEONS[run.dungeon || 0];
-    save.won[d.id] = Math.max(save.won[d.id] || 0, (run.level || 0) + 1);
-    // El següent queda triat per a la propera partida
-    if (open && open.next) setDungeon(save, (run.dungeon || 0) + 1);
-  }
-  // Rècord de la Vetlla: hores aguantades
-  // I del Pou: l'últim tram superat
-  if (stretches(run) > 0) save.rec.pou = Math.max(save.rec.pou || 0, run.zone);
-  if (run.hours) save.rec[DUNGEONS[run.dungeon].id] = Math.max(save.rec[DUNGEONS[run.dungeon].id] || 0, run.hours);
+  if (run.won) save.won.baixada = Math.max(wonAt(save), (run.level || 0) + 1);
   const st = save.stats;
   st.runs++;
-  if (run.won && !mine) {
+  if (run.won) {
     st.wins++;
     if (run.deep) st.fons++; // vegades que ha vençut el cap amagat
   }
@@ -446,5 +409,5 @@ export function bankRun(save, run) {
   bankDex(save, run);
   st.best = Math.max(st.best, run.best);
   st.deepest = Math.max(st.deepest, run.rooms - (run.won ? 0 : 1));
-  return { granats, claus, paid: Object.keys(prize).length > 0 };
+  return { granats, claus };
 }

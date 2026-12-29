@@ -151,7 +151,7 @@ module.exports = async (page, shot) => {
     await R(() => { Math.random = window.atzar; });
     await page.waitForTimeout(1500);
     const s = await desat();
-    must(s.heroes.includes('arlequi') && s.frag.fanaler === 4 && s.disc.heroes.includes('arlequi'), `l’heroi nou: ${JSON.stringify(s)}`);
+    must(s.heroes.includes('arlequi') && s.frag.fanaler === 2 && s.disc.heroes.includes('arlequi'), `l’heroi nou: ${JSON.stringify(s)}`);
     await be('un heroi nou');
     await foto('490-heroi-nou');
     await page.click('.heroi-nou .boto.pot');
@@ -159,7 +159,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(1500);
     must((await desat()).hero === 'arlequi', '«Juga-hi» no el tria');
     const L = await page.locator('.frag-surt').evaluateAll((E) => E.map((e) => [e.querySelector('.mes').textContent, e.classList.contains('nou')]));
-    must(L.length === 3 && L[0][0] === '+4' && !L[0][1] && L[1][1] && L.slice(2).every((x) => !x[1]), `els fragments que surten: ${JSON.stringify(L)}`);
+    must(L.length === 2 && L[0][0] === '+2' && !L[0][1] && L[1][1] && L.slice(2).every((x) => !x[1]), `els fragments que surten: ${JSON.stringify(L)}`);
     await be('el que surt de la gerra');
     await foto('491-gerra-surt');
     // La gerra negra: sis herois
@@ -174,7 +174,7 @@ module.exports = async (page, shot) => {
       await page.waitForTimeout(900);
     }
     await R(() => { Math.random = window.atzar; });
-    must((await page.locator('.frag-surt').count()) === 5, 'la gerra negra dona fragments de cinc herois');
+    must((await page.locator('.frag-surt').count()) === 3, 'la gerra negra dona fragments de tres herois');
     await be('el que surt de la gerra negra');
     await foto('492-gerra-negra');
   } else if (what === 'final') {

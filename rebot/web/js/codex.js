@@ -1,7 +1,6 @@
 // codex.js — el còdex: què se sap de cada enemic i les fites amb premi. Només dades i regles (sense DOM).
 import { ENEMIES, HEROES } from './data.js';
 import { RELICS, RELIC, baseOf } from './relics.js';
-import { DUNGEONS } from './run.js';
 import { HERO_MAX } from './herois.js';
 import { dona } from './monedes.js';
 
@@ -60,39 +59,6 @@ export const BESTIARI = [
     ],
   },
   {
-    zone: 'La Torre del Rellotge',
-    list: [
-      ['corda', 'Envesteix tres cops, cada vegada més lluny, i s’atura a donar-se corda: llavors rep el doble de mal.'],
-      ['cucut', 'Un torn tancat a casa, on gairebé no rep mal, i el següent surt a picar en creu.'],
-      ['engranatge', 'Roda en línia recta fins a la paret: de costat a costat o de dalt a baix.'],
-      ['sorra', 'Quan s’acaba la sorra, cura tots els altres. Un cop torna a girar el compte.'],
-      ['pendol', 'Plantat a terra: un torn escombra de costat a costat i el següent, de dalt a baix.'],
-      ['corda_gros', 'Un soldat de corda enorme: envesteix més lluny i pica més fort.'],
-      ['engranatge_gros', 'Un engranatge enorme, que ocupa mig passadís quan roda.'],
-      ['cucut_rei', 'Pica en creu quan surt de casa. Si el bec no et toca, s’hi queda encallat.'],
-      ['cucut_gros', 'La casa més grossa de la torre: quan surt, el bec arriba molt més lluny.'],
-      ['rellotger', 'Les agulles escombren la sala. Toca els dos contrapesos per aturar-lo.'],
-      ['bessons', 'El Sol i la Lluna piquen per torns i comparteixen la vida. Toca’ls tots dos en un mateix llançament.'],
-    ],
-  },
-  {
-    zone: 'La Vila Buida',
-    list: [
-      ['porquet', 'Envesteix fins a la paret. Si hi topa sense enxampar-te, l’olla li tapa els ulls i rep el doble de mal.'],
-      ['mandragora', 'Compta els teus rebots: al quart, crida, t’atura en sec i fa mal a tothom que té a prop.'],
-      ['porquet_gros', 'Un porquet enorme: envesteix més ample i treu un cor.'],
-      ['espantall', 'És de palla i els cops gairebé no hi entren: una carbassa li fa saltar el cap. Encès, crema qui el toca.'],
-      ['titella', 'Té dues marques a terra i salta de l’una a l’altra a cada rebot teu. Pica tot el que té al voltant.'],
-      ['cavaller', 'El primer cop de cada tir fa sonar la campana: queda atordit, però tots els altres fan un pas cap a tu.'],
-      ['cavaller_gros', 'La campana més grossa: no s’atordeix i, un torn sí i un no, el toc arriba molt més lluny.'],
-      ['troll', 'Pell de pedra: els cops gairebé no hi entren. Si envesteix cap on falta la barana, a la vora rep el doble.'],
-      ['grillo', 'Llança l’argolla en línia recta. Si t’enxampa, el tir següent no te’n pots allunyar fins que el piques.'],
-      ['cera', 'Es fon a cada torn i deixa cera, que frena. Un torn crema al voltant i el següent beu vida d’un company.'],
-      ['cera_gros', 'Una espelma enorme: el cercle de foc arriba molt més lluny i beu vida de dos companys alhora.'],
-      ['carceller', 'Davant de ferro: pica’l per darrere. Si trepitja un rail quan puja la reixa, s’hi queda clavat.'],
-    ],
-  },
-  {
     zone: 'El fons',
     list: [['apagallums', 'A les fosques gairebé no rep mal: encén un fanal i pica’l a la claror.']],
   },
@@ -104,7 +70,7 @@ export const GENT = [
   ['casera', 'Porta la casa posada de barret i lloga llits. Qui dorm de franc a la palla es desperta sense or.'],
   ['fornal', 'Un forn que camina. Puja una relíquia al nivell 2, o en fon dues en una de més forta.'],
 ];
-const BOSSES = ['campana', 'flor', 'forjador', 'mirallera', 'cucut_rei', 'rellotger', 'bessons', 'espantall', 'troll', 'carceller'];
+const BOSSES = ['campana', 'flor', 'forjador', 'mirallera'];
 
 const empty = () => ({ e: {}, r: {}, g: {} });
 const dexOf = (save) => save.dex || empty();
@@ -127,8 +93,8 @@ export function beast(save, id) {
 // Passa al desat el que la partida ha vist: enemics trobats (`run.seen`), vençuts (`run.slain`) i relíquies agafades
 export function bankDex(save, run) {
   const d = (save.dex = save.dex || empty());
-  for (const t of run.seen || []) if (ENEMIES[t] && !ENEMIES[t].link && !(t in d.e)) d.e[t] = 0;
-  for (const t in run.slain || {}) if (ENEMIES[t] && !ENEMIES[t].link) d.e[t] = (d.e[t] || 0) + run.slain[t];
+  for (const t of run.seen || []) if (ENEMIES[t] && !(t in d.e)) d.e[t] = 0;
+  for (const t in run.slain || {}) if (ENEMIES[t]) d.e[t] = (d.e[t] || 0) + run.slain[t];
   d.g = d.g || {};
   for (const [id] of GENT) if ((run.tractes || {})[id]) d.g[id] = (d.g[id] || 0) + run.tractes[id];
   // Una fusió compta com les dues relíquies de què surt
@@ -159,17 +125,13 @@ export function fillDex(save, how) {
   GENT.forEach(([id], i) => {
     if (full || i < 1) d.g[id] = 3 - i;
   });
-  if (full) save.rec.pou = 10;
-  save.won = full ? Object.fromEntries(DUNGEONS.map((x) => [x.id, 4])) : { baixada: 1 };
-  Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, fons: 2, pactes: 16, mines: 8, nits: 9, albes: 6, viatges: 5 } : { runs: 9, wins: 2, kills: 140, best: 7, fons: 0, pactes: 1 });
+  save.won = { baixada: full ? 4 : 1 };
+  Object.assign(save.stats, full ? { runs: 40, wins: 16, kills: 2100, best: 11, fons: 2, pactes: 16, nits: 9, albes: 6, viatges: 5 } : { runs: 9, wins: 2, kills: 140, best: 7, fons: 0, pactes: 1 });
 }
 
 // Fites: `of(save)` diu fins on s'ha arribat; en arribar a `goal` es pot cobrar el premi, un sol cop: granats o, les més grosses, la clau d’un cofre
 const kills = (id) => (save) => dexOf(save).e[id] || 0;
-const wins = (save, id) => (save.won && save.won[id]) || 0;
-const PLACES = DUNGEONS.filter((d) => !d.at);
-const beat = (level) => (save) => PLACES.filter((d) => wins(save, d.id) > level).length;
-const well = (save) => (save.rec && save.rec.pou) || 0;
+const beat = (level) => (save) => (((save.won && save.won.baixada) || 0) > level ? 1 : 0);
 const stat = (k) => (save) => save.stats[k] || 0;
 export const FITES = [
   { id: 'campana', name: 'Fora campanes', desc: 'Venç la Campana Vella.', goal: 1, prize: { granats: 15 }, of: kills('campana') },
@@ -180,16 +142,8 @@ export const FITES = [
   { id: 'victoria1', name: 'Primera sortida', desc: 'Acaba una partida.', goal: 1, prize: { granats: 20 }, of: stat('wins') },
   { id: 'victoria5', name: 'Camí après', desc: 'Acaba 5 partides.', goal: 5, prize: { granats: 40 }, of: stat('wins') },
   { id: 'victoria15', name: 'Com a casa', desc: 'Acaba 15 partides.', goal: 15, prize: { granats: 80 }, of: stat('wins') },
-  { id: 'torre', name: 'Fora d’hora', desc: 'Venç la Torre del Rellotge.', goal: 1, prize: { granats: 60 }, of: (save) => Math.min(1, wins(save, 'torre')) },
-  { id: 'vila', name: 'Fora de temporada', desc: 'Venç la Vila Buida.', goal: 1, prize: { granats: 70 }, of: (save) => Math.min(1, wins(save, 'vila')) },
-  { id: 'fosc1', name: 'Més avall', desc: 'Venç un calabós a Infern.', goal: 1, prize: { granats: 60 }, of: beat(2) },
-  { id: 'fosc', name: 'Fins on s’acaba', desc: 'Venç tots els calabossos a Infern.', goal: PLACES.length, prize: { cofre: 'or' }, of: beat(2) },
-  { id: 'abisme1', name: 'Res a perdre', desc: 'Venç un calabós a Abisme.', goal: 1, prize: { cofre: 'or' }, of: beat(3) },
-  { id: 'pou3', name: 'Mal de fondària', desc: 'Supera el tram 3 del Pou.', goal: 3, prize: { granats: 30 }, of: well },
-  { id: 'pou6', name: 'On no arriba la corda', desc: 'Supera el tram 6 del Pou.', goal: 6, prize: { granats: 70 }, of: well },
-  { id: 'pou10', name: 'Sense fons', desc: 'Supera el tram 10 del Pou.', goal: 10, prize: { cofre: 'or' }, of: well },
-  { id: 'mina1', name: 'Primera veta', desc: 'Completa la Mina un dia.', goal: 1, prize: { granats: 15 }, of: stat('mines') },
-  { id: 'mina7', name: 'Miner de debò', desc: 'Completa la Mina 7 dies.', goal: 7, prize: { cofre: 'ferro' }, of: stat('mines') },
+  { id: 'fosc1', name: 'Més avall', desc: 'Venç la Baixada a Infern.', goal: 1, prize: { granats: 60 }, of: beat(2) },
+  { id: 'abisme1', name: 'Res a perdre', desc: 'Venç la Baixada a Abisme.', goal: 1, prize: { cofre: 'or' }, of: beat(3) },
   { id: 'nit1', name: 'Primera llum', desc: 'Venç un cap final de l’Eixam.', goal: 1, prize: { granats: 30 }, of: stat('albes') },
   { id: 'nit5', name: 'Nits en blanc', desc: 'Venç 5 caps finals de l’Eixam.', goal: 5, prize: { cofre: 'ferro' }, of: stat('albes') },
   { id: 'viatge5', name: 'Camí fet', desc: 'Acaba 5 viatges de l’Eixam.', goal: 5, prize: { cofre: 'or' }, of: stat('viatges') },

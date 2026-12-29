@@ -26,20 +26,15 @@ ENEMICS = dict(
     bomba=.97, espinos=1.02, espinos_fora=1.02, espinos_ferit=1.02, espinos_ferit_fora=1.02, caliu=.94, follet=.9, braser=.96,
     mirall=1.02, mirall_baix=1.02, mirall_ferit=1.02, prisma=1, reflex=.92, diapaso=1,
     menairo=.94, espia=.9, espia_b=.9, reflex_nu=.92, sembrador=.96, goja=1,  # els de la Geoda de L'Eixam (fig_menairo.py, fig_espia.py…)
-    corda=.94, cucut=.96, cucut_fora=.96, engranatge=.96, sorra=.94, pendol=1,
     porquet=1, porquet_cec=1, mandragora=1, mandragora_crida=1, titella=1, cavaller=1, cavaller_ferit=1, napet=.9,
-    cera=1, cera_fosa=1, grillo=1, grillo_pres=1,
     garsa=1.06, garsa_a=.88,  # la garsa de L'Eixam té les dues postures a fig_garsa.py: posada i volant
     oliba=.7, oliba_a=.7, monjo=.8, monjo_a=.8)  # els que surten d'un artefacte de L'Eixam (fig_oliba.py, fig_monjo.py)
 CAPS = dict(
     campana=1.18, campana2=1.18, campana2_buida=1.18, flor=1.1, flor2=1.12, flor2_tancada=1.12, forjador=1.38, forjador2=1.38, forjador_fred=1.38,
-    cucut_rei=1.1, cucut_rei_fora=1.1, cucut_rei2=1.1, cucut_rei2_fora=1.1, rellotger=1.14, rellotger2=1.14,
-    sol=1.16, sol_despert=1.16, sol2=1.16, sol2_despert=1.16, lluna=1.16, lluna_desperta=1.16, lluna2=1.16, lluna2_desperta=1.16,
     mirallera=1.16, mirallera_baixa=1.16, mirallera2=1.16, mirallera2_esquerdada=1.16, mirallera2_baixa=1.16,
     apagallums=1.18, apagallums_clar=1.18, apagallums2=1.18, apagallums2_clar=1.18,
     espantall=1.42, espantall_caigut=1.42, espantall2=1.42, espantall2_caigut=1.42, espantall_fals=1.42,
-    troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3,
-    carceller=1.3, carceller_pres=1.3, carceller2=1.3, carceller2_pres=1.3)
+    troll=1.3, troll_vora=1.3, troll2=1.3, troll2_vora=1.3)
 HEROIS = dict(fanaler=.89, arlequi=.92, arna=.95, roc=.88, cremallot=1, vibria=1.02, escuder=.95, escuder_sol=.82, carter=1,
     errant=.8, soldat=.8, lladre=.88, timbaler=.95, abellaire=.98, homuncle=.92, cervol=.88, arnau=.98,
     mercenaria=.92, frare=.88, llop=1.04, nigromant=.9, botxi=.93, gargola=.98, ocellaire=.95, astrologa=.96,
@@ -48,9 +43,9 @@ HEROIS = dict(fanaler=.89, arlequi=.92, arna=.95, roc=.88, cremallot=1, vibria=1
 # Les postures van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop; i els herois, «_c» i «_d», una passa i l'altra.
 # Les dels herois són al fitxer de cada un (art/maquetes/fig_heroi_*.py); les altres, a postures.py
 AMB_ATAC = '''rata ratpenat ull llot calavera banyut banyut_ferit gripau_ferit guardia taut enterramorts gripau bolet cargol mosquit trito aranya
-    bomba caliu follet braser mirall mirall_ferit prisma reflex diapaso corda engranatge sorra pendol porquet mandragora titella cavaller cavaller_ferit napet cera grillo menairo sembrador goja
-    campana campana2 flor flor2 forjador forjador2 cucut_rei cucut_rei2 rellotger rellotger2 mirallera mirallera2
-    apagallums apagallums_clar apagallums2 apagallums2_clar espantall espantall2 troll troll2 carceller carceller2'''.split()
+    bomba caliu follet braser mirall mirall_ferit prisma reflex diapaso porquet mandragora titella cavaller cavaller_ferit napet menairo sembrador goja
+    campana campana2 flor flor2 forjador forjador2 mirallera mirallera2
+    apagallums apagallums_clar apagallums2 apagallums2_clar espantall espantall2 troll troll2'''.split()
 POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e for h, e in HEROIS.items() for s in ('_a', '_f', '_c', '_d')} | {'escuder_arm': HEROIS['escuder']}  # i l'armadura de l'Escuder, plantada sense ell
 # El que treuen al camp amb el seu tret (fig_trets*.py): la llança, els ossos, el sac, les espelmes, el cavall de foc, l'ocell, els planetes, la fossa, la destral, el gripau, les titelles, la dalla… Van al full del seu heroi
 DELTRET = dict(errant_x1=1, soldat_x1=1, soldat_x2=.9, soldat_x3=.9, lladre_x1=.95, mercenaria_x1=1, frare_x1=.95, llop_x1=1, llop_x2=1.3, arnau_x1=1, arnau_x2=1, nigromant_x1=.9, nigromant_x2=1, botxi_x1=1, gargola_x1=.98, gargola_x2=1,
@@ -59,11 +54,10 @@ DELTRET = dict(errant_x1=1, soldat_x1=1, soldat_x2=.9, soldat_x3=.9, lladre_x1=.
     hivernera_x1=1, hivernera_x2=.8, dalla_x1=1.35, dalla_x2=.85, vibria_x1=1.5, vibria_x2=1.5)
 BOLES = {f'{h}_bola': .82 for h in HEROIS} | {'escuder_sol_bola': .62, 'carbassa_bola': .76}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
 OBJECTES = dict(
-    roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_torre=.68, roca_vetlla=.7, roca_mina=.68, roca_hort=.7, roca_pont=.7, roca_preso=.7,
+    roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_vetlla=.7,
     columna=.66, mur=.6, mur_dret=.6, cristall=.76, gerra=.68, carbassa=.76, carbassa_tocada=.76, runa=.6, bronze=.66, bota=.7, bolet_salt=.76, drusa=.76,
     fanal=.66, fanal_ences=.66, foguera=.8, altar=.72, altar_usat=.72, font=.72, font_seca=.72, pes=.7, pes_avall=.7,
     esquerda=.68, esquerda_tocada=.68, mercader=.84, erico=.98, casera=.88, fornal=.9, taula_te=.62, llit=.86, carbo=.66, armadura=1, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
-    barrots=.6, barrots_baix=.6, barrots_dret=.6, barrots_dret_baix=.6, gabia=.7,
     cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74)
 # Els cofres i les gerres del campament (fig_baguls.py): a la seva pantalla es veuen ben grossos
 BAGULS = {n: .75 for n in 'bagul_vell bagul_triar bagul_rei bagul_ferrer gerra_fang gerra_negra gerra_reial'.split()}
@@ -108,16 +102,23 @@ ULTI = dict(diable=.84, diable_b=.84, corb=.8, corb_b=.8, corb_c=.8, u_toc=1.15,
             u_ma=1.15, u_gel1=1.1, u_gel2=1.1, u_petjada=1.15, u_medalla=.85, u_anell=.93)
 # El que surt amb els caps finals (fig_caps.py): el batall i la cadena de la Campana, el clot que obre, la corda del campanar i els pètals de la Flor
 DELSCAPS = dict(batall=1, baula=1, clot=1, corda_cap=1, corda_cap_fi=1, petal_a=1, petal_b=1)
-TEMES = 'cripta panta brasa geoda taller maquina campanar vetlla mina fons hort pont preso'.split()
+TEMES = 'cripta panta brasa geoda fons'.split()
 
 
 def peces(*noms):
     return {n: 1 for n in noms}
 
 
+# Peces de sala dibuixades per a llocs que ja no són al joc (la torre, l'hort, el pont, la presó…): el dibuix es queda aquí, al joc no hi van
+FORA = '''porta_torre porta_hort porta_pont porta_preso porta_mina porta_pou porta_vetlla llum_oli* llum_nap* llum_farola* llum_ciris* llum_calid*
+    paret_serres paret_prestatge paret_manometre paret_quadre paret_finestra paret_campaneta paret_dalla paret_forcs paret_canyes paret_peatge
+    paret_bustia paret_rems paret_reixeta paret_claus paret_cep paret_escut paret_pell paret_penjador paret_vena terra_planol terra_rodetes terra_rasclet
+    terra_comptes dalt_oliera dalt_corb dalt_gerra forat_taller forat_maquina forat_campanar forat_hort forat_pont forat_preso forat_mina forat_vetlla'''.split()
+
+
 def de(prefix):
     fin = os.path.join(SORTIDA, 'fin')
-    return peces(*sorted(f[:-4] for f in os.listdir(fin) if f.startswith(prefix) and f.endswith('.png')))
+    return peces(*sorted(f[:-4] for f in os.listdir(fin) if f.startswith(prefix) and f.endswith('.png') and not any(fnmatch.fnmatchcase(f[:-4], p) for p in FORA)))
 
 
 # (carpeta d'on surten, píxels per unitat del joc, dibuixos). Els píxels: els que calen perquè es vegi nítid en un mòbil de 1290 d'ample
@@ -133,14 +134,14 @@ GRUPS = [
     ('fin', 5, peces('far_terra')),
     ('gran', 17, HEROIS),
     ('fin', 7, peces(*[f'sala_{t}' for t in TEMES])),
-    ('fin', 8, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **de('barana_'), **peces('lava')}),
+    ('fin', 8, {**de('porta_'), **de('llum_'), **de('paret_'), **de('terra_'), **de('dalt_'), **de('forat_'), **peces('lava')}),
     ('fin', 10, {**peces('toll_llot', 'toll_aigua', 'toll_cera', 'teranyina'), 'orbe': .58, 'carta': .95, **{f'foc{b}{i}': .5 for b in ('', 'blau') for i in (1, 2, 3)}}),
-    ('inici', 7, peces(*[f'inici_{n}' for n in 'fons cripta torre vetlla pou mina vila eixam'.split()])),
+    ('inici', 7, peces(*[f'inici_{n}' for n in 'fons cripta eixam'.split()])),
     ('fin', 12, peces('inici_fanal')),
     ('fin', 10, peces('titol')),  # el nom del joc (fig_titol.py), per a la pantalla d'inici i la de càrrega
 ]
 # Els que van sols, cada un en el seu fitxer, amb la seva qualitat
-SOLS = {'sala_*': 78, 'inici_fons': 80, 'inici_cripta': 80, 'inici_torre': 80, 'inici_vetlla': 80, 'inici_pou': 80, 'inici_mina': 80, 'inici_vila': 80, 'inici_eixam': 80,
+SOLS = {'sala_*': 78, 'inici_fons': 80, 'inici_cripta': 80, 'inici_eixam': 80,
         'far_terra': 78, 'titol': 86, **{h: 86 for h in HEROIS}}
 # Els fulls, per l'ordre en què fan falta. Un dibuix va al primer que el demana; el que no demana ningú va a l'últim. Quins es carreguen a cada
 # lloc ho decideix web/js/carregues.js; una prova mira que cap mapa de L'Eixam no necessiti el full d'un altre.
@@ -161,24 +162,19 @@ FULLS = [
     ('arena', 'are_*'),
     ('panta', 'gripau* cucafera* tortuga* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* petal_* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
     ('farga', 'caliu* follet* espinos* drac* salamandra* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_oli'),
-    # Els personatges de la Vila Buida surten a L'Eixam i al calabós dels rebots que hi passa
     ('vilabuida', '''napet* porquet* mandragora* mulassa* titella* cavaller* troll* espantall* carbassa* vila_* portal_vila terra_confeti terra_llambordes terra_penons
         terra_solcs'''),
-    # I els de la Geoda, a L'Eixam i al calabós de la Baixada
+    # Els de la Geoda surten a L'Eixam i a la Baixada
     ('geoda', '''menairo* espia* reflex* sembrador* diapaso* goja* mirall* talp* escarabat* vidre_* geoda_* portal_geoda terra_esquerdills terra_llesca terra_vidres
         terra_via terra_pic'''),
     ('far', 'apagallums* far_*'),
-    # Els rebots: primer el que hi ha a tot arreu i després cada calabós
+    # Els rebots: primer el que hi ha a tot arreu i després els seus llocs
     ('rebots', '''*_bola mur mur_dret cristall bronze drusa altar* font* pes pes_avall esquerda* erico casera fornal taula_te llit punxes* roda reixa lava toll_*
         ull ull_a'''),
     ('baixada', '''prisma* porta_cripta porta_panta porta_brasa porta_geoda llum_blau* llum_bolet* llum_brasa* llum_cristall*
         paret_ninxol paret_cadenes paret_estendard paret_cara paret_bolets paret_forn paret_eines paret_agata paret_drusa terra_claveguera
-        dalt_crani dalt_herba dalt_cristalls forat_cripta forat_panta forat_brasa forat_geoda roca_geoda'''),
-    ('torre', '''corda* cucut* engranatge* sorra* sol sol_* sol2* lluna* pendol* rellotger* porta_torre llum_oli* paret_serres paret_prestatge paret_manometre
-        paret_quadre paret_finestra paret_campaneta terra_planol terra_rodetes dalt_oliera dalt_corb forat_taller forat_maquina forat_campanar roca_torre'''),
-    ('vila', '''cera* grillo* carceller* barrots* gabia* barana_* porta_hort porta_pont
-        porta_preso llum_nap* llum_farola* llum_ciris* paret_dalla paret_forcs paret_canyes paret_peatge paret_bustia paret_rems paret_reixeta paret_claus
-        paret_cep terra_rasclet terra_comptes terra_grillo forat_hort forat_pont forat_preso roca_hort roca_pont roca_preso'''),
+        dalt_crani dalt_herba dalt_cristalls forat_cripta forat_panta forat_brasa forat_geoda roca_geoda
+        porta_fons llum_fred* paret_fanals paret_gravat terra_grillo terra_cera_f forat_fons'''),
     ('altres', '*'),
 ]
 COSTAT, SEP = 2048, 6  # el que fa un full, com a màxim, i l'aire entre un dibuix i l'altre
@@ -366,7 +362,7 @@ def main():
         P = vol.split()
         meus = [n for n in petits if any(fnmatch.fnmatchcase(n, p) for p in P)]
         petits = [n for n in petits if n not in set(meus)]
-        lots = reparteix(meus, fitxa)
+        lots = reparteix(meus, fitxa) if meus else []
         for i, (noms, w, llocs, h) in enumerate(lots):
             nom = f'full_{id}' + (str(i + 1) if len(lots) > 1 else '')
             full = Image.new('RGBA', (w, h))

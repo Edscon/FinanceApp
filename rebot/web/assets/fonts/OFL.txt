@@ -4,6 +4,12 @@ Copyright 2020 The Protest Project Authors (https://github.com/octaviopardo/Prot
 Rebot Text is a modified version of Alegreya Sans:
 Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
 
+The Korean part of Rebot Tinta is a subset of Black Han Sans:
+Copyright 2015 The Black Han Sans Project Authors (https://github.com/zesstype/Black-Han-Sans)
+
+The Korean part of Rebot Text is a subset of Noto Sans KR:
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

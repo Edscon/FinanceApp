@@ -2,7 +2,7 @@
 // (què s'hi ha de fer, qui hi viu i què s'hi pot trobar). Les regles són a mapes.js.
 import { el, button, frame, iconEl, spriteEl, show, close, hash, hubRefresh, shake } from './ui.js';
 import * as MAPA from './mapes.js';
-import { NITS, FOES, GRAUS, MAX_GRAU, FONS, grauFons } from './eixam-dades.js';
+import { NITS, FOES, GRAUS, MAX_GRAU, FONS } from './eixam-dades.js';
 import { TROBALLES, TROB_IDS, RARESES, iconaDe, xifra } from './eixam-troballes.js';
 import { COFRES, iconaClau } from './cofres.js';
 import { clausComptades } from './monedes.js';
@@ -272,12 +272,11 @@ function informacio(c, id) {
   }
   const grau = MAPA.grauDe(save, id);
   const nivell = grau === MAX_GRAU ? MAPA.toca(save, id) : 0;
-  const G = nivell ? grauFons(nivell) : GRAUS[grau];
   if (nivell) {
     p(T('Abisme {n} de {max}. Cada nivell és més dur que l’anterior i dona més bon premi.', { n: nivell, max: FONS.max }));
     p('Si guanyes amb molta vida, en baixes dos o tres de cop.');
   }
-  p(nivell ? T('+{n} % de granats.', { n: num(Math.round(G.premi * 100)) }) : grau ? put(`${tr(G.name)}: ${tr(G.rule)} ${T('+{n} % de granats.', { n: Math.round(G.premi * 100) })}`) : 'Com més dificultat, més fort peguen i abans surten els més forts. També dona més granats i troballes millors.');
+  if (!nivell) p(grau ? put(`${tr(GRAUS[grau].name)}: ${tr(GRAUS[grau].rule)}`) : 'Com més dificultat, més fort peguen i abans surten els més forts. També hi ha troballes millors.');
   const m = far || nivell ? { t: 0, s: 0 } : MAPA.marca(save, id, grau);
   if (m.t || m.s) list.append(el('p', 'marca', m.t ? T('El teu millor temps en {grau}: {t}', { grau: tr(GRAUS[grau].name), t: minuts(m.t) }) : T('Has aguantat {t} en {grau}', { grau: tr(GRAUS[grau].name), t: minuts(m.s) })));
   const H = MAPA.habitants(id);

@@ -1,8 +1,6 @@
 // Les sales de cada zona: terra propi, llums de paret i objectes amb la llum de la sala.
 //   node tools/play.cjs tools/guions/zones.cjs "captura=212-sala-panta&zona=2&pas=3&seed=8" 360 760 2
 //   node tools/play.cjs tools/guions/zones.cjs "captura=213-sala-brasa&zona=3&pas=3&seed=8" 360 760 2
-//   node tools/play.cjs tools/guions/zones.cjs "captura=214-sala-taller&calabos=torre&zona=1&pas=2&seed=4" 360 760 2
-//   node tools/play.cjs tools/guions/zones.cjs "captura=215-sala-maquinaria&calabos=torre&zona=2&pas=3&seed=4" 360 760 2
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };

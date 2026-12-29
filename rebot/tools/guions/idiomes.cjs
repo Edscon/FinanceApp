@@ -3,7 +3,10 @@
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=en&codex=ple&granats=900&herois=tots&nivell=6&mestria=feta" 360 760 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=es&codex=ple&granats=900&herois=tots&nivell=6&text=2" 360 640 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=ca&codex=ple&granats=900&herois=tots&nivell=6&text=2" 360 640 2
+//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=ko&codex=ple&granats=900&herois=tots&nivell=6&mestria=9,20,7" 360 760 2
+//   node tools/play.cjs tools/guions/idiomes.cjs "captura=pantalles&idioma=ko&codex=ple&granats=900&herois=tots&nivell=6&text=2" 360 640 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=joc&idioma=en&seed=5" 360 760 2
+//   node tools/play.cjs tools/guions/idiomes.cjs "captura=joc&idioma=ko&seed=5" 360 760 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=joc&idioma=es&seed=5&text=2&daltonic=1" 360 640 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=tria" 360 760 2
 //   node tools/play.cjs tools/guions/idiomes.cjs "captura=daltonic&daltonic=1&calma=1&seed=5&enemics=ull,calavera,guardia,braser&zona=2" 360 760 2
@@ -56,7 +59,7 @@ module.exports = async (page, shot) => {
     for (const b of bad.slice(0, 5)) problems.push(`${name}: ${b}`);
   };
   const untranslated = async () => {
-    const left = (await R(() => window.rebot.I18N.missing())).filter((t) => !/ (II|III|IV)$/.test(t) && !/^(Rebot|Català|Castellano|English)/.test(t));
+    const left = (await R(() => window.rebot.I18N.missing())).filter((t) => !/ (II|III|IV)$/.test(t) && !/^(Rebot|Català|Castellano|English|한국어)/.test(t));
     if (left.length) problems.push(`per traduir (${lang}): ${left.slice(0, 12).join(' | ')}`);
   };
 
@@ -179,13 +182,14 @@ module.exports = async (page, shot) => {
     await page.click('.camp .menu');
     await page.waitForSelector('.ajustos', { timeout: 4000 });
     must((await page.textContent('.ajustos h2')) === 'Ajustos', 'hauria de començar en català');
-    await page.click('.ajustos .idioma');
-    await page.waitForTimeout(500);
-    must((await page.textContent('.ajustos h2')) === 'Ajustes', 'no ha passat al castellà');
-    must(/Tienda/.test(await page.$$eval('.camp', (c) => c[c.length - 1].textContent)), 'el campament no ha passat al castellà');
-    await page.click('.ajustos .idioma');
-    await page.waitForTimeout(500);
-    must((await page.textContent('.ajustos h2')) === 'Settings', 'no ha passat a l’anglès');
+    const passa = async (titol, botiga) => {
+      await page.click('.ajustos .idioma');
+      await page.waitForTimeout(500);
+      const h2 = await page.textContent('.ajustos h2');
+      must(h2 === titol, `havia de dir «${titol}» i diu «${h2}»`);
+      must((await page.$$eval('.camp', (c) => c[c.length - 1].textContent)).includes(botiga), `el campament no diu «${botiga}»`);
+    };
+    for (const x of [['설정', '상점'], ['Settings', 'Shop'], ['Ajustes', 'Tienda'], ['Ajustos', 'Botiga'], ['설정', '상점'], ['Settings', 'Shop']]) await passa(...x);
     // L'accessibilitat: la mida del text es veu a l'acte
     const size = () => page.$eval('.accessibilitat .commuta', (e) => parseFloat(getComputedStyle(e).fontSize));
     await page.click('.ajustos .acces');

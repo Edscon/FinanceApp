@@ -1,7 +1,7 @@
 // Postures: qui t'atacarà ja ho té a punt, l'heroi s'ajup quan apunta i es doblega quan rep, i cada bust té el seu lloc.
 //   node tools/play.cjs tools/guions/postures.cjs "captura=apunt&seed=8&zona=1&sala=combat&enemics=banyut,calavera,rata:1&n=3&hp=6&heroi=arlequi" 360 760 2
 //   node tools/play.cjs tools/guions/postures.cjs "captura=cop&seed=3&zona=1&sala=combat&enemics=guardia,rata:1&n=3&heroi=arlequi&hp=6" 360 760 2
-//   node tools/play.cjs tools/guions/postures.cjs "captura=cap&calabos=vila&seed=5&zona=2&sala=cap&hp=6" 360 760 2
+//   node tools/play.cjs tools/guions/postures.cjs "captura=cap&seed=5&zona=2&sala=cap&hp=6" 360 760 2
 //   node tools/play.cjs tools/guions/postures.cjs "captura=retrats&herois=tots" 360 760 2
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);

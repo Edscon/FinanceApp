@@ -5,7 +5,6 @@ import { noise1 } from './ink.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 import * as FX from './fx.js';
-import { total } from './eixam-granats.js';
 import { retol, lluir } from './eixam-dibuix.js';
 
 const TAU = Math.PI * 2;
@@ -45,7 +44,7 @@ export function comptador(E, x, y) {
   const k = 1 + 0.3 * E.gra.puja;
   const q = 18 * u * k;
   ctx.drawImage(icon('granat', Math.round(18 * u)), x - q / 2, y - q / 2, q, q);
-  retol(ctx, String(total(E.s)), x + 12.5 * u, y + 0.5 * u, 15 * u, E.gra.puja > 0 ? CLAR : PAL.bone, 'left');
+  retol(ctx, String(E.s.gra.n), x + 12.5 * u, y + 0.5 * u, 15 * u, E.gra.puja > 0 ? CLAR : PAL.bone, 'left');
 }
 export function avanca(E, dt) {
   E.gra.puja = Math.max(0, E.gra.puja - dt * 3);

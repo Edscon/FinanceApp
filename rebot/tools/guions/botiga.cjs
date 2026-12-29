@@ -127,7 +127,7 @@ module.exports = async (page, shot) => {
     await page.click('[data-id=lot3] .euros');
     await confirma();
     const b = await desat();
-    must(b.safirs === a.safirs + 1000 && (b.frag[nom] || 0) === 3 && (await page.locator('[data-id=lot3].fet').count()) === 1 && !(await page.locator('[data-id=lot3] .euros').count()), `el lot: ${JSON.stringify([a, b])}`);
+    must(b.safirs === a.safirs + 1000 && (b.frag[nom] || 0) === 2 && (await page.locator('[data-id=lot3].fet').count()) === 1 && !(await page.locator('[data-id=lot3] .euros').count()), `el lot: ${JSON.stringify([a, b])}`);
     // Un lot comú dona l'heroi de seguida
     await baixaA('[data-id=lot0]');
     const tria = await R(() => document.querySelector('[data-id=lot0] .desc').textContent);

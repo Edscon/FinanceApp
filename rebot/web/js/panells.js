@@ -3,7 +3,7 @@
 import { el, button, frame, iconEl, hubRefresh, RAR_LINE } from './ui.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
-import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
+import { DUNGEONS, BAIXADA, LEVELS } from './run.js';
 import * as PROESA from './proeses.js';
 import { receptari } from './eixam-panells.js';
 import { T, tr } from './i18n.js';
@@ -29,104 +29,52 @@ export function featPrize(p, size = 18) {
 
 // Vora de la targeta segons la dificultat triada
 const LEVEL_LINE = ['#2f8fa0', '#b98a34', '#b04a2c', '#8358c4'];
-// Els rebots, amb els seus mapes i els seus reptes. A l'Eixam s'hi entra amb «Juga», per la tria de mapa (mapes-panell.js)
+// Els rebots: la Baixada, amb les seves quatre dificultats. A l'Eixam s'hi entra amb «Juga», per la tria de mapa (mapes-panell.js)
 export function modes(c) {
-  const list = el('div', 'rotlle mapes');
-  DUNGEONS.forEach((d, i) => {
-    if (!d.swarm) list.append(rebotsCard(c, d, i));
-  });
-  c.o.onChange('rebots', null); // el que caldrà si s'hi entra, que es vagi baixant
-  c.mid.append(head('Rebots', 'Llança l’heroi i fes-lo rebotar, sala a sala.'), list);
-  return list;
-}
-
-// Un mapa de rebots, o un dels seus reptes (la Vetlla, el Pou i la Mina). Només el que hi ha triat s'obre, amb el que s'hi pot triar i el botó d'entrar-hi
-function rebotsCard(c, d, i) {
   const { save } = c.o;
-  const open = META.isOpen(save, i);
-  const won = META.wonAt(save, i);
-  const tria = META.rebots(save);
-  const picked = open && tria.i === i;
-  const level = picked ? tria.n : 0;
-  const card = el(open && !picked ? 'button' : 'div', `carta mapa${picked ? ' triat' : ''}${open ? '' : ' tancat'}`);
-  if (open && !picked) card.type = 'button';
+  const won = META.wonAt(save);
+  const level = META.rebots(save);
+  const d = DUNGEONS[BAIXADA];
+  const list = el('div', 'rotlle mapes');
+  const card = el('div', 'carta mapa triat');
   card.dataset.id = d.id;
-  frame(card, { fill: level > 1 ? '#1d1719' : '#1c1b21', inner: picked ? LEVEL_LINE[level] : RAR_LINE[0], seed: 53 + i });
+  frame(card, { fill: level > 1 ? '#1d1719' : '#1c1b21', inner: LEVEL_LINE[level], seed: 53 });
   const art = el('canvas', 'vista');
-  paintCard(art, i, !open);
+  paintCard(art, BAIXADA);
   const tx = el('div', 'tx');
-  tx.append(el('div', 'nom', d.name), el('div', 'desc', !open ? (d.vigil || d.mine ? 'Tancada. Venç el primer cap d’una partida per obrir-la.' : d.well ? 'Tancat. Venç dos caps en una partida per obrir-lo.' : T('Tancada. Venç {name} per obrir-la.', { name: tr(DUNGEONS[beforeOf(i)].to.replace(/^a /, '')) })) : d.desc));
-  const canvia = (n = 0) => {
-    A.play('tab');
-    META.triaRebots(save, i, n);
-    c.o.onChange('rebots', i);
-    hubRefresh();
-  };
-  if (open && !picked) card.addEventListener('click', () => canvia());
-  if (open && d.vigil && save.rec.vetlla) tx.append(el('div', 'record', T('Rècord: {n} hores de {total}', { n: save.rec.vetlla, total: NIGHT })));
-  if (open && d.well && save.rec.pou) tx.append(el('div', 'record', T('Rècord: tram {n}', { n: save.rec.pou })));
-  const done = d.mine && COFRES.mineDone(save, c.o.day);
-  if (open && d.mine) {
-    const n = normaOf(c.o.day);
-    tx.lastChild.textContent = '';
-    tx.lastChild.append(el('b', 'norma', T('Avui: {name}.', { name: tr(n.name) })), ` ${tr(n.desc)}`);
-  }
-  card.append(art, tx);
-  if (!picked) return card;
-
-  const row = el('div', 'peu');
-  const opcio = (cls, on, free, label, fn, dada) => {
-    const b = el('button', `nivel ${cls}${on ? ' actiu' : ''}`);
+  tx.append(el('div', 'nom', d.name), el('div', 'desc', d.desc));
+  // Cada dificultat s'obre vencent-la en l'anterior
+  const tabs = el('div', 'nivells');
+  LEVELS.forEach((l, n) => {
+    const b = el('button', `nivel n${n}${level === n ? ' actiu' : ''}`);
     b.type = 'button';
-    b.setAttribute('aria-pressed', String(on));
-    Object.assign(b.dataset, dada);
-    if (!free) b.append(iconEl('lock', 13));
-    b.append(...label);
-    b.disabled = !free;
-    b.addEventListener('click', fn);
-    return b;
-  };
-  if (d.mine) {
-    // El premi: es tria abans d'entrar
-    const tabs = el('div', 'nivells vetes');
-    for (const v of COFRES.VETES) {
-      const b = opcio('', COFRES.veta(save).id === v.id, true, [prizeEl(v.prize, 16)], () => {
-        save.mina.pick = v.id;
-        canvia();
-      }, { veta: v.id });
-      b.disabled = done;
-      tabs.append(b);
-    }
-    card.append(tabs);
-    row.append(el('div', 'desc avisnivell', done ? 'Feta. Demà n’hi haurà una altra.' : 'Tria el premi. Es cobra un cop al dia.'));
-  } else if (d.well) {
-    // El Pou es comença des de dalt o des de l'últim tram que s'ha superat
-    const from = (deep, n, free) => opcio('', !!save.pouAvall === deep, free, [el('span', null, T('Tram {n}', { n }))], () => {
-      save.pouAvall = deep;
-      canvia();
-    }, { avall: String(deep) });
-    row.append(from(false, 1, true), from(true, Math.max(2, save.rec.pou || 0), save.rec.pou > 1));
-    if (META.wellFrom(save)) tx.append(el('div', 'desc', 'Comences amb relíquies i or.'));
-  } else if (!d.at) {
-    // Les quatre dificultats: cada una s'obre vencent el mapa en l'anterior
-    const tabs = el('div', 'nivells');
-    LEVELS.forEach((l, n) => {
-      const b = opcio(`n${n}`, level === n, won >= n, [el('span', null, l.name)], () => canvia(n), { nivell: String(n) });
-      b.setAttribute('aria-label', tr(l.name));
-      if (won > n) b.append(iconEl('check', 12));
-      tabs.append(b);
+    b.setAttribute('aria-pressed', String(level === n));
+    b.setAttribute('aria-label', tr(l.name));
+    b.dataset.nivell = String(n);
+    b.disabled = won < n;
+    if (b.disabled) b.append(iconEl('lock', 13));
+    b.append(el('span', null, l.name));
+    if (won > n) b.append(iconEl('check', 12));
+    b.addEventListener('click', () => {
+      A.play('tab');
+      META.triaRebots(save, n);
+      c.o.onChange('rebots', n);
+      hubRefresh();
     });
-    card.append(tabs);
-    const info = META.levelInfo(i, level);
-    const say = level ? `${tr(info.rule)} ${T('+{n} % de vida i +{m} % de granats.', { n: info.hp, m: info.premi })}${info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : ''}` : won > 0 ? 'Vençut. Prova’l en una dificultat més alta.' : 'Venç-lo per obrir la dificultat següent.';
-    row.append(el('div', `desc avisnivell n${level}`, say));
-  }
-  row.append(button('Entra', () => {
+    tabs.append(b);
+  });
+  const info = META.levelInfo(level);
+  const say = level ? `${tr(info.rule)} ${T('+{n} % de vida i +{m} % de granats.', { n: info.hp, m: info.premi })}${info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : ''}` : won > 0 ? 'Vençuda. Prova-la en una dificultat més alta.' : 'Venç-la per obrir la dificultat següent.';
+  const row = el('div', 'peu');
+  row.append(el('div', `desc avisnivell n${level}`, say), button('Entra', () => {
     META.setMode(save, false);
     c.start();
   }, 'entra'));
-  card.append(row);
-  return card;
+  card.append(art, tx, tabs, row);
+  list.append(card);
+  c.o.onChange('rebots', null); // el que caldrà si s'hi entra, que es vagi baixant
+  c.mid.append(head('Rebots', 'Llança l’heroi i fes-lo rebotar, sala a sala.'), list);
+  return list;
 }
 
 // El receptari de fusions, que s'obre des dels costats del botó de jugar
