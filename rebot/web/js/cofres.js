@@ -51,7 +51,7 @@ export function openChest(save, id, rnd = Math.random) {
 // Caps vençuts en una partida (també els de la Vetlla)
 export const bossesOf = (run) => (isMine(run) ? 0 : run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
 // Granats que dona una partida dels rebots: els que s'han trobat, uns quants per cada cap i uns quants més si s'acaba. Com més dificultat, més en dona.
-export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 4 + (run.won && !isMine(run) ? 4 : 0)) * (1 + levelAt(run.level).premi + dungeonOf(run).premi + ((run.meta && run.meta.harvest) || 0)));
+export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 4 + (run.won && !isMine(run) ? 4 : 0)) * (1 + levelAt(run.level).premi + dungeonOf(run).premi));
 // Cofres que dona una partida: un de fusta per cap; l'últim, de ferro, o d'or si és el primer cop que es venç
 // Al Pou, un per tram: cada tres, de ferro; cada cinc, d'or el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
 export function chestsOf(run, first, record = 0) {
@@ -80,7 +80,7 @@ export const MISSIONS = {
   cofre: { text: 'Obre {n} cofres al campament', n: 2, prize: { safirs: 10 } },
   camp: { text: 'Obre {n} cofres del camp a l’Eixam', n: 20, prize: { granats: 4 } },
   altars: { text: 'Omple {n} altars a l’Eixam', n: 5, prize: { claus: 1 } },
-  puja: { text: 'Puja un heroi de nivell o compra una millora', n: 1, prize: { granats: 3 } },
+  puja: { text: 'Puja un heroi de nivell o fes una millora', n: 1, prize: { granats: 3 } },
   hores: { text: 'Aguanta {n} hores a la Vetlla', n: 4, prize: { claus: 1 }, when: 'vetlla' },
   mina: { text: 'Completa la Mina d’avui', n: 1, prize: { safirs: 15 }, when: 'mina' },
   fusions: { text: 'Fes {n} fusions a l’Eixam', n: 2, prize: { granats: 5 } },

@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.082",
+ "versio": "0.083",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4343,36 +4343,57 @@
    "bloc": "Millorar",
    "nom": "Millores permanents a l’atzar",
    "versio": "0.083",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Gastes granats i la sort decideix quina millora puja.",
    "fet": [
     "Vuit millores amb deu nivells: mal, vida, velocitat, recàrrega, experiència, probabilitat de crític, mal del crític i curació.",
     "Un sol botó. La llum va saltant d’una millora a l’altra i s’atura en la que puja.",
     "Cada cop costa més granats, i el que ja es tenia millorat es torna en granats.",
-    "Un dibuix nou per a cada millora, amb el mateix estil que els herois."
-   ],
-   "falta": [
-    "Ajustar quant pesa cada millora.",
-    "Proves completes i lliurament."
+    "Un dibuix nou per a cada millora, amb el mateix estil que els herois.",
+    "Tocant una millora es veu què dona ara i què donarà al nivell següent.",
+    "Una casella per saltar-se l’animació.",
+    "Mesurat amb el jugador automàtic, 12 partides a cada mapa: guanya el 46 % en Normal sense millores, el 62 % amb dotze millores i, en Difícil, el 64 % amb vint-i-sis. La versió anterior donava 51, 62 i 62: pesen igual que abans.",
+    "450 proves de regles i 39 recorreguts per la pantalla, tots bé. L’APK s’obre i no demana res a fora."
    ],
    "captures": [
     {
-     "fitxer": "shots/579-millores.jpg",
-     "peu": "La pantalla de millores."
+     "fitxer": "shots/580-millores.jpg",
+     "peu": "Les vuit millores i l’únic botó."
+    },
+    {
+     "fitxer": "shots/581-millores-llum.jpg",
+     "peu": "La llum va saltant d’una a l’altra."
+    },
+    {
+     "fitxer": "shots/582-millores-toca.jpg",
+     "peu": "La que ha tocat, amb el que dona ara."
     }
    ]
   },
   {
    "nom": "Equipament que creix",
    "versio": "0.084",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Cada peça es pot millorar, equipar i vendre.",
-   "inclou": [
-    "Nou graus: poc comú, rar, rar+, èlit, èlit+, èlit++, èpic, èpic+ i llegendari.",
-    "Millorar una peça amb granats, d’un en un o de deu en deu, amb un límit segons el grau.",
-    "Trets que s’obren amb el grau: alguns fan més fort un artefacte concret.",
-    "Els trets que encara no has obert surten amb un interrogant.",
-    "Una fitxa clara per a cada peça, amb els botons d’equipar, millorar i vendre."
+   "fet": [
+    "Nou graus, cada un amb el seu color: poc comú, rar, rar+, èlit, èlit+, èlit++, èpic, èpic+ i llegendari.",
+    "Cada peça es millora amb granats, d’un nivell o de deu en deu, fins on deixa el seu grau.",
+    "Cada grau obre un tret més, i alguns fan més fort un artefacte concret. Els que encara no s’han obert surten amb un interrogant.",
+    "Una fitxa per a cada peça, amb els botons d’equipar, millorar i vendre."
+   ],
+   "falta": [
+    "Mesurar quant pesa l’equip a cada dificultat.",
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/583-equip.jpg",
+     "peu": "La pantalla d’equip."
+    },
+    {
+     "fitxer": "shots/584-peca.jpg",
+     "peu": "La fitxa d’una peça, amb els trets que encara no s’han obert."
+    }
    ]
   },
   {

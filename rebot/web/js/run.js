@@ -171,7 +171,7 @@ export function startAt(run, n) {
   run.from = run.zone = Math.max(0, Math.min(WELL_MAX - 1, n));
   const R = rng(run.seed * 89 + 7);
   for (let i = 0; i < run.from * WELL.relics; i++) {
-    const [r] = rollRelics(R, run.relics, 1, 0.8 + run.meta.luck * 0.5, { level: RULES.levelUp });
+    const [r] = rollRelics(R, run.relics, 1, 0.8, { level: RULES.levelUp });
     if (r) addRelic(run, r.id);
   }
   run.gold += run.from * WELL.gold;
@@ -341,7 +341,7 @@ export function rrand(run) {
 // alt: l'heroi juga amb la variant de la seva habilitat (vegeu mestria.js)
 export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt = false, dungeon = 0) {
   const h = HEROES[hero];
-  const maxHp = h.hp + (meta.hp || 0) * 2 + gains(hero, hl).hp;
+  const maxHp = h.hp + (meta.hp || 0) + gains(hero, hl).hp;
   const run = {
     seed,
     rs: Math.imul(seed + 7, 2654435761) | 0,
@@ -350,14 +350,14 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     alt: !!alt,
     level,
     dungeon,
-    meta: { hp: 0, atk: 0, gold: 0, luck: 0, aim: 0, rest: 0, harvest: 0, revive: 0, price: 0, start: 0, gift: 0, ...meta },
-    revives: meta.revive || 0, // vegades que encara pot reviure
+    meta: { hp: 0, dmg: 0, spd: 0, rest: 0, gift: 0, ...meta },
+    revives: 0, // vegades que encara pot reviure
     zone: 0,
     step: 0,
     rooms: 0,
     hp: maxHp,
     baseMaxHp: maxHp,
-    gold: meta.gold || 0,
+    gold: 0,
     earned: 0, // or total recollit
     relics: [],
     vampN: 0,
@@ -375,12 +375,7 @@ export function newRun(seed, hero = 'fanaler', meta = {}, level = 0, hl = 1, alt
     slain: {},
     won: false,
   };
-  // Butxaca: una relíquia comuna per començar, triada amb un atzar propi que no mou la resta de la partida
-  if (run.meta.start > 0) {
-    const commons = RELICS.filter((r) => r.rar === 1 && !r.curse);
-    addRelic(run, commons[Math.floor(rng(seed * 61 + 17)() * commons.length)].id);
-  }
-  // Relíquia de sortida, d'un cofre: com a mínim, poc comuna
+  // Relíquia de sortida, d'un cofre: com a mínim, poc comuna. Es tria amb un atzar propi, que no mou la resta de la partida
   if (run.meta.gift > 0) {
     const good = RELICS.filter((r) => r.rar >= 2 && !r.curse);
     addRelic(run, good[Math.floor(rng(seed * 67 + 23)() * good.length)].id);
@@ -411,11 +406,11 @@ export function validRun(r, kind) {
     (r.granats === undefined || int(r.granats, 0, 9999)) && // les d'abans de la 0.049 no en porten
     (r.arma == null || (!!ARMES[r.arma.id] && int(r.arma.left, 1, RULES.arma))) &&
     (r.pact == null || !!PACTS[r.pact]) && (r.nextPact == null || !!PACTS[r.nextPact]) &&
-    Array.isArray(r.relics) && r.relics.every((id) => RELIC[id]) && !!r.meta && typeof r.meta === 'object' && ['hp', 'atk', 'gold', 'luck', 'aim', 'rest', 'harvest', 'revive'].every((k) => Number.isFinite(r.meta[k]))
+    Array.isArray(r.relics) && r.relics.every((id) => RELIC[id]) && !!r.meta && typeof r.meta === 'object' && ['hp', 'dmg', 'spd', 'rest'].every((k) => Number.isFinite(r.meta[k]))
   );
 }
 
-export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { add: { aim: run.meta.aim } }, (pactOf(run) || {}).mods, (normOf(run) || {}).mods, run.arma ? ARMES[run.arma.id] : null);
+export const modsOf = (run) => computeMods(run.relics, HEROES[run.hero].mods, ...gains(run.hero, run.hl || 1).mods, { mul: { atkMul: 1 + run.meta.dmg, speed: 1 + run.meta.spd } }, (pactOf(run) || {}).mods, (normOf(run) || {}).mods, run.arma ? ARMES[run.arma.id] : null);
 export const maxHpOf = (run) => Math.max(2, run.baseMaxHp + modsOf(run).maxHp);
 
 const pick = (run, table) => {
@@ -528,7 +523,7 @@ function forges(run) {
 export const dealsOf = (run, who) => offers(run, who).map((d) => ({ ...d, who }));
 function offers(run, who) {
   const R = dice(run, 4);
-  const cut = modsOf(run).price * (1 - (run.meta.price || 0));
+  const cut = modsOf(run).price;
   const cost = (n) => Math.round((n + run.zone * 4) * cut);
   if (who === 'erico') {
     const ids = ARMA_IDS.filter((id) => !run.arma || run.arma.id !== id);
@@ -787,7 +782,7 @@ export function enterRoom(run, kind, o = {}) {
   // D'hora en hora no es canvia de lloc: l'heroi segueix on era
   spec.start = kind === 'hora' && o.at ? o.at.slice() : START.slice();
   const gn = gains(run.hero, run.hl || 1);
-  spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + run.meta.atk + gn.atk, speed: h.speed, rank: gn.rank, alt: !!run.alt };
+  spec.hero = { type: run.hero, hp: run.hp, maxHp: run.baseMaxHp, atk: h.atk + gn.atk, speed: h.speed, rank: gn.rank, alt: !!run.alt };
   spec.mods = modsOf(run);
   spec.vampN = run.vampN;
   spec.purse = run.gold; // d'aquí surt el peatge del Troll
@@ -830,11 +825,11 @@ export function rewardOf(run, kind, ok = true) {
 
 // `o.curse`: una de les relíquies que surten és segur maleïda
 export function offer(run, n = 3, luck = 0, o = {}) {
-  return rollRelics(() => rrand(run), run.relics, n, luck + run.meta.luck * 0.5 + modsOf(run).luck, { level: RULES.levelUp, ...o });
+  return rollRelics(() => rrand(run), run.relics, n, luck + modsOf(run).luck, { level: RULES.levelUp, ...o });
 }
 
 export function shopStock(run) {
-  const cut = modsOf(run).price * (1 - (run.meta.price || 0));
+  const cut = modsOf(run).price;
   // Dues relíquies a la vista i una a cegues (l'aposta: no se sap quina és fins que es paga). Si en queden poques, totes a la vista.
   const blind = RELICS.length - run.relics.length > 3;
   const items = offer(run, blind ? 2 : 3, 0.5).map((r) => ({ relic: r.id, price: Math.round(PRICE[r.rar] * (0.9 + rrand(run) * 0.25) * cut) }));
@@ -845,7 +840,7 @@ export function shopStock(run) {
 
 // La relíquia que surt en comprar-ne una a cegues (cap de les que la botiga ja ensenya: `skip`)
 export function blindRelic(run, skip = []) {
-  return rollRelics(() => rrand(run), [...run.relics, ...skip], 1, RULES.blind.luck + run.meta.luck * 0.5 + modsOf(run).luck)[0] || null;
+  return rollRelics(() => rrand(run), [...run.relics, ...skip], 1, RULES.blind.luck + modsOf(run).luck)[0] || null;
 }
 
 export function addRelic(run, id) {

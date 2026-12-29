@@ -84,15 +84,19 @@ export function canvia(save, k, ara = Date.now()) {
 // Les espurnes d'un desat d'abans, en granats: ningú no hi perd res del que tenia
 export const canviaEspurnes = (n) => Math.ceil(n / ESPURNES);
 
+// Fins a la 0.082 hi havia deu millores que es compraven una per una: el que hi havia pagat cada nivell, per tornar-ho
+const VELLES = { vida: [14, 36], forca: [5, 12, 24, 40], estalvis: [4, 10, 20], sort: [8, 20, 36], ull: [7, 20], repos: [10, 24], collita: [12, 26, 44], ale: [44], regateig: [14, 30], butxaca: [32] };
+export const tornaMillores = (up, num) => (up && typeof up === 'object' ? Object.entries(VELLES).reduce((s, [id, L]) => s + L.slice(0, num(up[id])).reduce((a, b) => a + b, 0), 0) : 0);
+
 // Repara la part del desat que és d'aquest fitxer
 export function normalitza(s, raw, num) {
   s.safirs = num(raw.safirs);
   s.claus = num(raw.claus);
   const q = raw.torxes;
   if (q && typeof q === 'object') s.torxes = { n: Math.min(999, num(q.n)), t: num(q.t) };
-  const g = canviaEspurnes(num(raw.sparks));
+  // El que ja no hi és torna en granats, i es diu el primer cop que s'entra al joc
+  const g = canviaEspurnes(num(raw.sparks)) + tornaMillores(raw.up, num);
   s.granats += g;
-  // El que ha donat el canvi es diu el primer cop que s'entra al joc
   if (g) s.canvi = g;
   else if (num(raw.canvi)) s.canvi = num(raw.canvi);
 }

@@ -18,26 +18,14 @@ export const PLAYERS = { novell: 0.2, mitjà: 0.5, bo: 0.8 };
 // Un desat amb totes les millores a una part del màxim (0..1)
 export function saveAt(frac) {
   const save = META.newSave();
-  for (const u of META.UPGRADES) {
-    const n = Math.round(u.cost.length * frac);
-    if (n) save.up[u.id] = n;
-  }
+  save.mil = META.repartides(Math.round(80 * frac));
   return save;
 }
 
-// Què compra un jugador amb els granats que té: primer el més barat (els herois no es compren: surten dels cofres)
-function spend(save) {
-  for (let guard = 0; guard < 80; guard++) {
-    const opts = [];
-    for (const u of META.UPGRADES) {
-      const c = META.costOf(save, u.id);
-      if (c !== null) opts.push({ c, buy: () => META.buyUpgrade(save, u.id) });
-    }
-    opts.sort((a, b) => a.c - b.c);
-    if (!opts.length || opts[0].c > save.granats) return opts.length === 0;
-    opts[0].buy();
-  }
-  return false;
+// Què fa un jugador amb els granats que té: tantes millores com pot pagar, i li toquen a l'atzar (els herois no es compren: surten dels cofres)
+function spend(save, rnd) {
+  while (META.millora(save, rnd));
+  return META.preuMillora(save) === null;
 }
 
 // Una carrera: partides seguides comprant millores i passant al calabós (i a la dificultat) següent a cada victòria
@@ -68,7 +56,7 @@ function career(seed, skill, cap = 60, steady = false) {
       at = Math.min(steps.length - 1, at + 1);
     }
     if (i <= 10) out.first10 += r.granats;
-    if (spend(save) && !out.all) Object.assign(out, { all: i, allMin: min });
+    if (spend(save, chance) && !out.all) Object.assign(out, { all: i, allMin: min });
   }
   out.level = at;
   return out;

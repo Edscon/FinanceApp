@@ -54,16 +54,15 @@ export function gains(id, level = 1) {
 
 // Amb què entra un heroi a l'Eixam: el que porta de fora, pel seu nivell i per les millores del campament (m: el que torna metaOf).
 // hp: mig cors. power: el que pica. rank: el rang del seu tret (TRETS, a eixam-dades.js), que és el de la seva habilitat.
-// I les millores que també hi compten: monedes de sortida (Estalvis), canviar targetes més barat (Regateig),
-// un talismà de casa (Butxaca) i artefactes que lliguen més sovint (Sort).
+// casa: el que les millores sumen a la partida (velocitat, recàrrega, experiència, mal dels crítics i curació; vegeu `stats` a eixam.js).
 // crit: la part dels cops que fan el triple de mal, que és de cada heroi i creix al nivell 4. inici: a quin nivell porta l'artefacte amb què surt (al 7, el II).
 // equip: l'equipament posat (el que torna `sumari` a equip.js), igual per a tots els herois.
 export function alEixam(id, level = 1, m = {}, equip = null) {
   const g = gains(id, level);
   return {
-    hero: id, hp: TRETS[id].hp + (m.hp || 0) * 2 + g.hp, power: 1 + 0.06 * ((m.atk || 0) + g.atk) + 0.03 * g.rank, revives: m.revive || 0, rank: g.rank,
-    gold: m.gold || 0, discount: m.price || 0, luck: m.luck || 0, gift: m.start || 0, equip,
-    crit: TRETS[id].crit + (level >= NIVELL_CRIT ? MES_CRIT : 0), inici: level >= NIVELL_INICI ? 2 : 1,
+    hero: id, hp: TRETS[id].hp + (m.hp || 0) + g.hp, power: (1 + 0.06 * g.atk + 0.03 * g.rank) * (1 + (m.dmg || 0)), rank: g.rank, equip,
+    crit: TRETS[id].crit + (level >= NIVELL_CRIT ? MES_CRIT : 0) + (m.crit || 0), inici: level >= NIVELL_INICI ? 2 : 1,
+    casa: { spd: m.spd || 0, cad: m.cad || 0, xp: m.xp || 0, critmes: m.critmes || 0, regen: m.regen || 0 },
   };
 }
 const MES_CRIT = 0.03;

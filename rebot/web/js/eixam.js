@@ -85,7 +85,7 @@ const HN = 2048;
 // oberts: els artefactes tancats que ja s'han obert. crida: la fusió marcada al receptari; les seves dues parts surten més sovint
 // El nivell de l'Abisme, si n'hi pot haver
 const nivellFons = (un, grau, n) => (un && grau >= MAX_GRAU ? clamp(Math.round(n) || 0, 0, FONS.max) : 0);
-export function create({ seed = 1, nit = RUTA[0], un = false, pas, grau = 0, fons = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, calma = 0, crit = 0, inici = 1, view = VISTA, first = INICI[hero] } = {}) {
+export function create({ seed = 1, nit = RUTA[0], un = false, pas, grau = 0, fons = 0, hero = 'fanaler', hp = TRETS[hero].hp, power = 1, speed = 1, revives = 0, rank = 0, gold = 0, discount = 0, luck = 0, gift = 0, oberts = [], crida = null, equip = null, casa = null, calma = 0, crit = 0, inici = 1, view = VISTA, first = INICI[hero] } = {}) {
   const ruta = un ? [nit] : rutaFins(nit, pas);
   const s = {
     seed, nit, ruta, grau: clamp(Math.round(grau) || 0, 0, MAX_GRAU), fons: nivellFons(un, grau, fons), rnd: rng(seed), t: 0, calma,
@@ -119,6 +119,7 @@ export function create({ seed = 1, nit = RUTA[0], un = false, pas, grau = 0, fon
     re: novesReaccions(), // les marques i les reaccions entre menes (vegeu eixam-reaccions.js)
     tro: novesTroballes(), cofres: [], // les troballes que es porten i els cofres del camp que hi ha a prop (vegeu eixam-troballes.js)
     eq: equipat(equip), // el que porta de casa (vegeu eixam-equip.js)
+    casa, // el que hi sumen les millores permanents (vegeu alEixam a herois.js)
     ulti: novaUlti(), // la que porta, les que té i com de plena està (vegeu eixam-ulti.js)
     indrets: indretsNous(), // els altars, les pedres i els ídols, i el que deixen caure els enemics (vegeu eixam-indrets.js)
     tranq: tranquilsNous(), // els monstres tranquils (vegeu eixam-tranquils.js)
@@ -188,6 +189,11 @@ function stats(s) {
   apuntaFosos(s);
   sumaFosos(s, st);
   sumaEquip(s, st);
+  if (s.casa) {
+    const { regen, ...mes } = s.casa;
+    for (const k in mes) st[k] += mes[k];
+    if (regen) st.regen = st.regen ? 1 / (1 / st.regen + 1 / regen) : regen;
+  }
   const h = s.hero;
   if (h.type === 'roc') st.knock *= 1 + tq(s, 'knock');
   TX.stats(s, st);
@@ -3769,7 +3775,7 @@ export function repren(text, view = VISTA) {
       if (o.tro) o.tro.nMapa = Math.min(8, o.tro.oberts || 0);
     }
     const s = { ...o, view, rnd: azar(atzar), broken: new Set(trencades), jars: [], coses: [], cofres: [], events: [], head: new Int32Array(HN).fill(-1), next: new Int32Array(R.max + 160) };
-    for (const [k, v] of Object.entries({ clock: rellotges(), mira: [0, 0], nit: 'cementiri', un: false, tranq: tranquilsNous(), grau: 0, cim: 0, llegendes: 0, far: null, webs: [], gasos: [], brases: [], vidres: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions(), fu: fososNous(), tro: novesTroballes(), indrets: indretsNous(), ulti: novaUlti(), minis: {}, mes: 0, vencuts: [], portal: null, tresors: 0, punts: 0, copsMapa: 0, encesos: s.lit || 0, net: null, multMax: 1, abans: { t: 0, morts: 0, cofres: 0, punts: 0 } })) {
+    for (const [k, v] of Object.entries({ clock: rellotges(), mira: [0, 0], nit: 'cementiri', un: false, casa: null, tranq: tranquilsNous(), grau: 0, cim: 0, llegendes: 0, far: null, webs: [], gasos: [], brases: [], vidres: [], arena: null, quiet: 0, gas: 0, torns: {}, fets: { espera: FET_RITME.entre[0], baralla: [], ara: null, darrer: null, n: 0 }, tret: tretNou(0), rebaixa: 0, sort: 0, oberts: [], crida: null, foses: 0, mercat: { n: 0, ara: null, compres: 0 }, re: novesReaccions(), fu: fososNous(), tro: novesTroballes(), indrets: indretsNous(), ulti: novaUlti(), minis: {}, mes: 0, vencuts: [], portal: null, tresors: 0, punts: 0, copsMapa: 0, encesos: s.lit || 0, net: null, multMax: 1, abans: { t: 0, morts: 0, cofres: 0, punts: 0 } })) {
       if (s[k] === undefined) s[k] = v;
       else if (v && typeof v === 'object' && !Array.isArray(v) && s[k]) s[k] = { ...v, ...s[k] }; // i el que s'hi ha afegit d'ençà que es va desar
     }

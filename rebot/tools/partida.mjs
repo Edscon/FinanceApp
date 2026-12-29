@@ -332,7 +332,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // CALABOS=2 juga al segon calabós; NIVELL=2, a Infern (0 a 3); MILLORES=max, amb totes les millores permanents
   const level = +(process.env.NIVELL || 0);
   const dungeon = +(process.env.CALABOS || 1) - 1;
-  const meta = process.env.MILLORES === 'max' ? META.metaOf({ up: Object.fromEntries(META.UPGRADES.map((u) => [u.id, u.cost.length])) }) : {};
+  const meta = process.env.MILLORES === 'max' ? META.metaOf({ mil: META.repartides(80) }) : {};
   const t0 = Date.now();
   const tot = { won: 0, rooms: 0, relics: 0, hurt: 0, turns: 0, granats: 0, problems: [], reptes: {}, kinds: {}, tractes: {} };
   const seen = new Set();

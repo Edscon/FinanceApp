@@ -547,15 +547,53 @@ button.caixa:active { transform: scale(0.95); }
 }
 .estat.tria { color: var(--text); }
 
-.carta.millora {
-  gap: calc(var(--u) * 11);
-  min-height: calc(var(--u) * 56);
-  padding: calc(var(--u) * 9) calc(var(--u) * 12) calc(var(--u) * 9) calc(var(--u) * 11);
+/* Les millores permanents: «Salta l'animació» a dalt, vuit rombes entre dues línies, el que dona la triada i un sol botó */
+.atzar { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: calc(var(--u) * 14); }
+.salta { align-self: flex-end; display: flex; align-items: center; gap: calc(var(--u) * 9); padding: calc(var(--u) * 6) calc(var(--u) * 2) calc(var(--u) * 7) calc(var(--u) * 12); font-size: calc(var(--u) * 13 * var(--t, 1)); font-weight: 500; color: #8d847c; cursor: pointer; }
+.salta i { position: relative; width: calc(var(--u) * 21); height: calc(var(--u) * 21); border: calc(var(--u) * 2) solid #a59a90; border-radius: calc(var(--u) * 3) calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 2); background: #4b4542; }
+.salta.si { color: var(--text); }
+.salta.si i::after { content: ''; position: absolute; left: 31%; top: 6%; width: 30%; height: 62%; border: solid #f6ead2; border-width: 0 calc(var(--u) * 3) calc(var(--u) * 3) 0; transform: rotate(40deg); }
+.marc-atzar { width: 100%; padding: calc(var(--u) * 5) 0; border: solid #3b3531; border-width: calc(var(--u) * 2) 0; }
+.tauler { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 9) 0; padding: calc(var(--u) * 11) calc(var(--u) * 4) calc(var(--u) * 12); background: rgba(9, 8, 11, 0.86); }
+.losang { position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.losang .dib { position: relative; width: calc(var(--u) * 86); height: calc(var(--u) * 86); transition: transform 0.12s ease; }
+.losang .dib > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.losang .dib > .icona { inset: calc(var(--u) * 15) auto auto calc(var(--u) * 18); width: calc(var(--u) * 50); height: calc(var(--u) * 50); }
+.losang .encesa { opacity: 0; }
+.losang .nom { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 92); min-height: calc(var(--u) * 21); margin-top: calc(var(--u) * -25); padding: calc(var(--u) * 2) calc(var(--u) * 4); }
+.losang .nom b { position: relative; font-size: calc(var(--u) * 12.5 * var(--t, 1)); font-weight: 500; line-height: 1.1; text-align: center; color: #ece4d6; }
+.losang .nv { margin-top: calc(var(--u) * 3); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 15 * var(--t, 1)); color: #cfc6b8; }
+.losang.zero .nv { color: #7b736d; }
+.losang.ple .nv { color: var(--or); }
+.losang.triada .nom b { color: var(--or); }
+.losang:active .dib { transform: scale(0.95); }
+.gira .losang .dib { opacity: 0.62; }
+.gira .losang.llum .dib { opacity: 1; transform: scale(1.07); transition: none; }
+.losang.llum .encesa { opacity: 1; }
+.losang.toca .dib { animation: toca-dib 0.7s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.losang.toca .encesa { animation: toca-llum 1.5s ease-out; }
+.losang.toca .nv { animation: toca-nv 0.6s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.losang.toca::before { content: ''; position: absolute; left: 50%; top: calc(var(--u) * 43); width: calc(var(--u) * 150); height: calc(var(--u) * 150); margin: calc(var(--u) * -75) 0 0 calc(var(--u) * -75); border-radius: 50%; background: radial-gradient(circle, #fff3d0, var(--c) 34%, transparent 68%); pointer-events: none; animation: toca-esclat 0.75s ease-out both; z-index: 1; }
+@keyframes toca-dib { 0% { transform: scale(1.3); } 100% { transform: none; } }
+@keyframes toca-llum { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes toca-nv { 0% { transform: scale(1.7); color: #fff3d0; } 100% { transform: none; } }
+@keyframes toca-esclat { 0% { transform: scale(0.35); opacity: 0.95; } 100% { transform: scale(1.15); opacity: 0; } }
+.atzar .explica { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(var(--u) * 74); padding: calc(var(--u) * 8) 0; text-align: center; }
+.atzar .explica p { display: flex; flex-direction: column; gap: calc(var(--u) * 2); margin: 0; font-size: calc(var(--u) * 13 * var(--t, 1)); color: #b3a99c; }
+.atzar .explica b { font-size: calc(var(--u) * 16 * var(--t, 1)); font-weight: 600; color: var(--text); }
+.atzar .explica small { font-size: calc(var(--u) * 11 * var(--t, 1)); color: #7f8f8c; }
+.atzar .explica.nova b { font-size: calc(var(--u) * 20 * var(--t, 1)); color: var(--or); animation: toca-nv 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.boto.millora-una { flex-direction: column; gap: calc(var(--u) * 1); min-width: calc(var(--u) * 142); margin: 0; padding: calc(var(--u) * 9) calc(var(--u) * 20) calc(var(--u) * 10); font-size: calc(var(--u) * 17); }
+.boto.millora-una .preu { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); font-size: calc(var(--u) * 23); color: var(--text); }
+.boto.millora-una .preu b { font-weight: 400; }
+.boto.millora-una.car .preu b { color: #d0635c; }
+.boto.millora-una:disabled { opacity: 0.6; }
+/* Una pantalla curta: tot una mica més junt */
+@media (min-aspect-ratio: 360/690) {
+  .atzar { padding-bottom: calc(var(--u) * 8); }
+  .tauler { gap: calc(var(--u) * 4) 0; padding: calc(var(--u) * 5) calc(var(--u) * 4) calc(var(--u) * 7); }
+  .atzar .explica { min-height: calc(var(--u) * 66); padding: calc(var(--u) * 5) 0; }
 }
-.carta.millora.ple { cursor: default; }
-.carta.millora .nom { display: flex; align-items: center; font-size: calc(var(--u) * 21 * var(--t, 1)); }
-.carta.millora .desc { margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 12.5 * var(--t, 1)); }
-.carta.millora .a-eixam { margin-top: calc(var(--u) * 1.5); font-size: calc(var(--u) * 11.5 * var(--t, 1)); line-height: 1.25; color: #8fb7b3; }
 .punts { display: inline-flex; gap: calc(var(--u) * 5); margin-left: calc(var(--u) * 10); }
 .punts i {
   width: calc(var(--u) * 6.5);
@@ -566,10 +604,6 @@ button.caixa:active { transform: scale(0.95); }
 }
 .punts i.ple { border-color: #0f3a44; background: var(--esperit); box-shadow: 0 0 calc(var(--u) * 5) rgba(98, 234, 255, 0.55); }
 
-.preu.de-granats { min-width: 0; }
-.preu.de-granats b { font-weight: 400; }
-.preu.de-granats.car b { color: #8a6f6a; }
-.preu.de-granats.car .icona { opacity: 0.5; }
 
 /* Les quatre monedes: per a què és cada una i, a la dreta, el que se'n pot canviar per safirs */
 .carta.moneda { gap: calc(var(--u) * 11); min-height: calc(var(--u) * 84); cursor: default; }

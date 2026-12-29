@@ -2431,7 +2431,7 @@ async function boot() {
     if (!save.heroes.includes(q.get('heroi'))) save.heroes.push(q.get('heroi'));
     save.hero = q.get('heroi');
   }
-  if (q.get('millores') === 'max') for (const u of META.UPGRADES) save.up[u.id] = u.cost.length;
+  if (q.get('millores')) save.mil = META.repartides(q.get('millores') === 'max' ? META.UPGRADES.length * META.NIVELLS : +q.get('millores') || 0); // millores=max, o quantes
   // ?mestria=feta dona per fets els reptes de l'heroi triat (o ?mestria=9,20,7 hi posa xifres); ?variant=1 li tria la variant
   if (q.get('mestria')) META.setMastery(save, save.hero, q.get('mestria'));
   if (q.get('variant')) META.setAlt(save, save.hero, q.get('variant') === '1');

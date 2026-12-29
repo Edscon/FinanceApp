@@ -1,10 +1,9 @@
-// Captures i comprovacions de la fase 5 (campament, herois, millores, habilitats i segon alè).
+// Captures i comprovacions de la fase 5 (campament, herois, habilitats i segon alè).
 // Ús:
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=camp&granats=135&herois=tots" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=herois&frags=arlequi:10" 360 760 2
-//   node tools/play.cjs tools/guions/fase5.cjs "captura=millores&granats=400" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=habilitat&heroi=roc&seed=5&enemics=rata,ratpenat&n=6" 360 760 2
-//   node tools/play.cjs tools/guions/fase5.cjs "captura=ale&seed=5&millores=max" 360 760 2
+//   node tools/play.cjs tools/guions/fase5.cjs "captura=ale&seed=5" 360 760 2
 const { rebots } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
@@ -34,23 +33,6 @@ module.exports = async (page, shot) => {
     const s = await R(() => ({ hero: window.rebot.save.hero, room: window.rebot.g.s.hero.type }));
     must(s.hero === 'arlequi' && s.room === 'arlequi', `triar un heroi: ${JSON.stringify(s)}`);
     await shot('23-herois.jpg');
-  } else if (what === 'millores') {
-    await page.click('.pestanya[data-va=millores]');
-    await page.waitForTimeout(400);
-    const bought = ['vida', 'forca', 'forca', 'estalvis', 'sort', 'repos'];
-    const spent = await R((ids) => {
-      const lvl = {};
-      return ids.reduce((a, id) => a + window.rebot.META.UPGRADE[id].cost[(lvl[id] = (lvl[id] || 0) + 1) - 1], 0);
-    }, bought);
-    for (const id of bought) {
-      await page.click(`.carta.millora[data-id="${id}"]`);
-      await page.waitForTimeout(160);
-    }
-    await page.waitForTimeout(500);
-    const s = await R(() => ({ up: window.rebot.save.up, granats: window.rebot.save.granats, saved: JSON.parse(localStorage.getItem('rebot.desat.v1')) }));
-    must(s.up.forca === 2 && s.up.vida === 1 && s.granats === +q.get('granats') - spent, `millores incorrectes (gastat ${spent}): ${JSON.stringify(s)}`);
-    must(s.saved && s.saved.up.forca === 2, 'no s’ha desat');
-    await shot('24-millores.jpg');
   } else if (what === 'habilitat') {
     await R(() => window.rebot.manual(true));
     await R(() => window.rebot.steps(130)); // espera que marxi el rètol de la zona
@@ -64,7 +46,7 @@ module.exports = async (page, shot) => {
     await shot(`25-habilitat.jpg`);
     await R(() => window.rebot.steps(400, (log, s) => s.phase !== 'flight'));
   } else if (what === 'ale') {
-    must((await R(() => window.rebot.run.revives)) === 1, 'hauria de tenir un segon alè');
+    await R(() => { window.rebot.run.revives = 1; });
     await R(() => {
       const s = window.rebot.g.s;
       s.hero.hp = 0;

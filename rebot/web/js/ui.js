@@ -15,6 +15,7 @@ import { DUNGEONS, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains, rarDe } from './herois.js';
 import { potMillorar, potCombinar } from './equip.js';
+import { millores } from './millores-panell.js';
 import * as EQUIP from './equip-panell.js';
 import * as HEROIS from './herois-panell.js';
 import { mapes } from './mapes-panell.js';
@@ -644,12 +645,6 @@ export const shake = (node) => {
   node.classList.add('no');
 };
 
-function price(cost, can) {
-  const p = el('div', `preu de-granats${can ? '' : ' car'}`);
-  p.append(el('b', null, String(cost)), iconEl('granat', 18));
-  return p;
-}
-
 // Tres rombes: un per repte, ple si ja és fet
 function gems(m) {
   const box = el('span', 'gemmes');
@@ -747,50 +742,14 @@ export function mastery({ save, id, onChange, onClose }) {
   show(body, 'fosc').back = done;
 }
 
-function upgradeCard(c, u) {
-  const { save } = c.o;
-  const lvl = META.levelOf(save, u.id);
-  const cost = META.costOf(save, u.id);
-  const card = el('button', `carta millora${cost === null ? ' ple' : ''}`);
-  card.type = 'button';
-  card.dataset.id = u.id;
-  frame(card, { fill: '#201f26', inner: cost === null ? '#2f8fa0' : RAR_LINE[0], seed: hash(u.id) });
-  const ic = el('div', 'ic');
-  ic.append(iconEl(`m_${u.id}`, 40));
-  const tx = el('div', 'tx');
-  const pips = el('span', 'punts');
-  for (let i = 0; i < u.cost.length; i++) pips.append(el('i', i < lvl ? 'ple' : null));
-  const head = el('div', 'nom');
-  head.append(u.name, pips);
-  tx.append(head, el('div', 'desc', u.desc));
-  if (u.sub) tx.append(el('div', 'a-eixam', u.sub));
-  const side = el('div', 'costat');
-  if (cost === null) side.append(el('span', 'estat', 'Màxim'));
-  else side.append(price(cost, save.granats >= cost));
-  card.append(ic, tx, side);
-  card.addEventListener('click', () => {
-    if (cost === null) return;
-    if (!META.buyUpgrade(save, u.id)) {
-      shake(card);
-      return;
-    }
-    A.play('buy');
-    c.o.onChange('upgrade', u.id);
-    hubRefresh(u.id);
-  });
-  return card;
-}
-
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, modes: PANELL.modes, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, monedes };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, modes: PANELL.modes, rang: PANELL.ranquing, cofres: PANELL.chestsPanel, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, monedes, millores };
 
-// Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
-export function hubRefresh(flash = null) {
+// Els punts d'avís (el que es pot recollir, obrir o pujar) i quin apartat és obert
+export function hubAvisos() {
   const c = camp;
   if (!c) return;
   const { save } = c.o;
-  c.cap.refresca();
-  // Punts d'avís: el que es pot recollir, obrir o pujar
   const marks = {
     missions: COFRES.pending(save) > 0 || save.proeses.noves.length > 0,
     cofres: COFRES.chests(save) > 0,
@@ -798,16 +757,21 @@ export function hubRefresh(flash = null) {
     fites: CODEX.claimable(save) > 0,
     herois: save.heroes.some((id) => META.canLevel(save, id)),
     equip: potMillorar(save).length > 0 || potCombinar(save),
-    millores: META.UPGRADES.some((u) => META.costOf(save, u.id) !== null && META.costOf(save, u.id) <= save.granats),
+    millores: META.potMillorar(save),
   };
-  const mark = () => {
-    for (const b of c.node.querySelectorAll('[data-va]')) {
-      const va = b.dataset.va;
-      b.classList.toggle('actiu', va === (c.tab || 'jugar'));
-      b.classList.toggle('pendent', !!marks[va]);
-    }
-  };
-  mark();
+  for (const b of c.node.querySelectorAll('[data-va]')) {
+    const va = b.dataset.va;
+    b.classList.toggle('actiu', va === (c.tab || 'jugar'));
+    b.classList.toggle('pendent', !!marks[va]);
+  }
+}
+
+// Torna a pintar la pantalla d'inici (després d'una compra o en canviar d'apartat). `flash`: la targeta que s'acaba de comprar.
+export function hubRefresh(flash = null) {
+  const c = camp;
+  if (!c) return;
+  c.cap.refresca();
+  hubAvisos();
   c.node.classList.toggle('panell', !!c.tab);
   c.node.classList.toggle('de-tria', c.tab === 'mapes');
   const again = !!c.list && c.kept === `${c.tab}/${c.sub}`;
@@ -817,22 +781,14 @@ export function hubRefresh(flash = null) {
   c.list = null;
   if (!c.tab) {
     home(c);
-    mark();
+    hubAvisos();
     return;
   }
   if (c.tab === 'codex') {
     codexPanel(c, keep, flash);
     return;
   }
-  let list;
-  if (PANELS[c.tab]) list = PANELS[c.tab](c);
-  else {
-    const head = el('div', 'cap');
-    head.append(el('h2', 'titol', 'Millores'), el('p', 'sub', 'Les millores valen per a totes les partides.'));
-    list = el('div', 'rotlle');
-    for (const u of META.UPGRADES) list.append(upgradeCard(c, u));
-    c.mid.append(head, list);
-  }
+  const list = PANELS[c.tab](c);
   c.list = list;
   list.scrollTop = keep;
   // En obrir una llista, el que hi ha triat s'ha de veure sencer.
@@ -1182,7 +1138,7 @@ export function hub(o) {
     delete o.save.canvi;
     o.onChange('canvi');
     cap.rete(p);
-    aconseguits(p, { nota: 'Les espurnes ara són granats.', onClose: cap.compta });
+    aconseguits(p, { nota: 'El que tenies d’abans ara són granats.', onClose: cap.compta });
   };
   const compta = () => {
     cap.compta();

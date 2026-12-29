@@ -1,10 +1,9 @@
-// Captures i comprovacions del còdex, les fites i les millores noves (fase 17).
+// Captures i comprovacions del còdex i les fites (fase 17).
 //   node tools/play.cjs tools/guions/codex.cjs "captura=codex&codex=mig&granats=90" 360 760 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=codex&codex=mig&granats=90" 360 640 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=ple&codex=ple&herois=tots&nivell=10" 360 760 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=buit" 360 760 2
 //   node tools/play.cjs tools/guions/codex.cjs "captura=partida&seed=4&enemics=rata&n=2" 360 760 2
-//   node tools/play.cjs tools/guions/codex.cjs "captura=millores&granats=400" 360 760 2
 const premi = require('../premi.cjs');
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
@@ -174,30 +173,5 @@ module.exports = async (page, shot) => {
     const card = await page.$eval('.rotlle.codex .carta[data-id="rata"]', (e) => e.textContent);
     must(/Rata/.test(card) && /2/.test(card) && /vençuts/.test(card), `la fitxa de la rata no diu el que toca: ${card}`);
     must((await counts()).enemics === `1/${N}`, 'el comptador d’enemics no ha pujat');
-  } else if (what === 'millores') {
-    await page.click('.pestanya[data-va=millores]');
-    await page.waitForSelector('.rotlle .carta.millora', { timeout: 5000 });
-    await page.waitForTimeout(400);
-    for (const id of ['regateig', 'butxaca']) {
-      await page.$eval(`.carta.millora[data-id="${id}"]`, (e) => e.scrollIntoView({ block: 'center' }));
-      await page.waitForTimeout(150);
-      await page.click(`.carta.millora[data-id="${id}"]`);
-      await page.waitForTimeout(350);
-    }
-    const up = await R(() => ({ ...window.rebot.save.up, granats: window.rebot.save.granats }));
-    must(up.regateig === 1 && up.butxaca === 1 && up.granats === 400 - 14 - 32, `no s’han comprat les millores noves: ${JSON.stringify(up)}`);
-    await page.$eval('.rotlle', (l) => { l.scrollTop = l.scrollHeight; });
-    await page.waitForTimeout(350);
-    await snap('152-millores-noves.jpg');
-    // La partida comença amb una relíquia comuna i la botiga és més barata
-    const run = await R(() => {
-      const rb = window.rebot;
-      const run = rb.RUN.newRun(9, rb.save.hero, rb.META.metaOf(rb.save));
-      const plain = rb.RUN.newRun(9, rb.save.hero);
-      plain.relics = [...run.relics]; // amb les mateixes relíquies, la botiga posa els mateixos objectes
-      return { relics: run.relics, price: run.meta.price, shop: rb.RUN.shopStock(run).map((i) => i.price), full: rb.RUN.shopStock(plain).map((i) => i.price) };
-    });
-    must(run.relics.length === 1 && Math.abs(run.price - 0.1) < 1e-9, `la partida no porta les millores noves: ${JSON.stringify(run)}`);
-    must(run.shop.reduce((a, b) => a + b, 0) < run.full.reduce((a, b) => a + b, 0), `la botiga no és més barata: ${JSON.stringify(run)}`);
   } else throw new Error(`captura desconeguda: ${what}`);
 };

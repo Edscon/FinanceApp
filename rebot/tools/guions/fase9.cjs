@@ -10,7 +10,7 @@ module.exports = async (page, shot) => {
   };
   await page.waitForTimeout(1200);
   if (what === 'petit') {
-    // En un mòbil curt hi cap tot, sense trepitjar-se, i la llista de millores es pot recórrer fins al final
+    // En un mòbil curt hi cap tot, sense trepitjar-se, i el botó de millorar queda sencer
     const boxes = await page.evaluate(() => ['.tira', '.laterals', '.qui', '.juga', '.baix'].map((q) => {
       const r = document.querySelector(`.camp ${q}`).getBoundingClientRect();
       return [q, Math.round(r.top), Math.round(r.bottom)];
@@ -27,12 +27,10 @@ module.exports = async (page, shot) => {
     must((await page.locator('.camp .pista').count()) === 0, 'a qui ja ha jugat no li cal el consell de principiant');
     await page.click('.pestanya[data-va=millores]');
     await page.waitForTimeout(400);
-    const last = page.locator('.camp .rotlle .carta').last();
-    await last.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(200);
+    const last = page.locator('.camp .millora-una');
     const lb = await last.boundingBox();
     const nav = await page.locator('.camp .baix').boundingBox();
-    must(lb && lb.y + lb.height <= nav.y + 2, 'l’última millora queda tapada per la barra de baix');
+    must(lb && lb.y + lb.height <= nav.y + 2, 'el botó de millorar queda tapat per la barra de baix');
   } else if (what === 'tauleta') {
     await page.waitForTimeout(1800);
     await shot('38-tauleta.jpg');

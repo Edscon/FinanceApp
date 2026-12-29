@@ -24,7 +24,7 @@ const RELICS_AT = [3, 6, 9, 12];
 const MAX_TURNS = 60;
 const only = +(process.env.ZONA || 0);
 const save = META.newSave();
-if (process.env.MILLORES === 'max') for (const u of META.UPGRADES) save.up[u.id] = u.cost.length;
+if (process.env.MILLORES) save.mil = META.repartides(process.env.MILLORES === 'max' ? 80 : +process.env.MILLORES);
 const meta = META.metaOf(save);
 
 let bad = 0;

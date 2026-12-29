@@ -670,13 +670,6 @@ module.exports = async (page, shot) => {
     must(L.every((o) => o.surt), `no diu amb què surt cadascú: ${JSON.stringify(L.map((o) => o.surt))}`);
     const sense = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
     must(!sense.length, `sense traduir: ${JSON.stringify(sense)}`);
-    // Les millores del campament diuen si també compten a l'Eixam
-    await page.click('[data-va=millores]');
-    await page.waitForTimeout(700);
-    const M = await page.locator('.carta.millora .a-eixam').allInnerTexts();
-    must(M.length === 8 && M.every((t) => (q.get('idioma') === 'en' ? /Swarm/ : /Eixam/).test(t)), `les millores no diuen què fan a l’Eixam: ${JSON.stringify(M)}`);
-    must(!(await cap()).length, `a les millores hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
-    await shot(q.get('idioma') ? `eixam-${q.get('idioma')}-millores.jpg` : '333-eixam-millores.jpg');
     return;
   }
 

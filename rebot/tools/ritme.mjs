@@ -18,7 +18,7 @@ const PLAYERS = { maldestre: 0, novell: 0.2, mitjà: 0.5, bo: 0.8 };
 const FIGHT = ['combat', 'hard', 'repte', 'maleida', 'altar', 'hora'];
 const metaAt = (frac) => {
   const save = META.newSave();
-  for (const u of META.UPGRADES) if (Math.round(u.cost.length * frac)) save.up[u.id] = Math.round(u.cost.length * frac);
+  save.mil = META.repartides(Math.round(80 * frac));
   return META.metaOf(save);
 };
 

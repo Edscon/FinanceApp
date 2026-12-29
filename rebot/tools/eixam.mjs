@@ -2,7 +2,7 @@
 // Ús: node tools/eixam.mjs [viatges per heroi] ['nom|{"VIATGE.gent.mapa":[0,4,6],"GRAUS.2.cap":2,"TRETS.roc.pas":"*1.1"}' …]
 // Cada «nom|{…}» és una variant: els mateixos viatges amb uns altres números de eixam-dades.js («*1.1» multiplica el que hi ha), per saber què
 // pesa sense tocar el joc. Sense cap, es juga tal com és. Entorn:
-//   GRAU=2  PERFIL=nu|mig|max (el que es porta de fora: res, mitges millores o totes)  HEROIS=roc,arna  LLAVOR=700  FILS=4 (processos alhora)
+//   GRAU=2  PERFIL=nu|mig|max|tot (el que es porta de fora: res, unes quantes millores, una bona colla o les vuitanta)  HEROIS=roc,arna  LLAVOR=700  FILS=4 (processos alhora)
 //   EQUIP=0|1|2|3 (amb una peça d'aquesta raresa a cada lloc, triades a l'atzar)
 //   FARMEJA=20 (segons que es queda amb el portal obert)  REFLEXOS=0.35 (un jugador més lent)  MAPA=panta (per quin comença)  MAPES=1 (quants en juga)
 //   UN=1 (el mapa de MAPA tot sol, com una partida de cada dia)  FONS=12 (amb UN i GRAU=3, el nivell de l'Abisme)  PAS=2 (amb MAPA, quin mapa del viatge fa)  CAMI=farga,panta (quins portals prefereix; si no, n'hi va variant)
@@ -15,7 +15,7 @@ import * as TROB from '../web/js/eixam-troballes.js';
 import * as INDR from '../web/js/eixam-indrets.js';
 import { alEixam } from '../web/js/herois.js';
 import { TANCATS_TOTS } from '../web/js/proeses.js';
-import { newSave } from '../web/js/meta.js';
+import { newSave, metaOf, repartides } from '../web/js/meta.js';
 import * as EQUIP from '../web/js/equip.js';
 import * as ULT from '../web/js/eixam-ulti.js';
 import { play } from './eixam-bot.mjs';
@@ -25,8 +25,8 @@ const { INICI, PRIMER, PASSOS, NITS, GRAUS, VIATGE, dura } = DADES;
 const TRAMS = ['rellotge', 'cap', 'portal'];
 // En quin tros del mapa s'és. A l'últim només hi ha el cap
 const tram = (s) => (s.mapa === PASSOS - 1 ? 1 : s.portal ? 2 : s.tm >= dura(s) ? 1 : 0);
-// El que es porta de fora: [nivell de l'heroi, millores del campament tal com les dona metaOf]
-const PERFILS = { nu: [1, {}], mig: [5, { hp: 1, atk: 2, gold: 10, luck: 1 }], max: [10, { hp: 2, atk: 4, revive: 1, gold: 30, price: 0.2, luck: 3, start: 1 }] };
+// El que es porta de fora: [nivell de l'heroi, quantes millores permanents]
+const PERFILS = { nu: [1, 0], mig: [5, +ENV.MIG || 12], max: [10, +ENV.MAX || 26], tot: [10, 80] };
 const perfil = PERFILS[ENV.PERFIL] ? ENV.PERFIL : 'mig';
 const grau = +ENV.GRAU || 0;
 // CAMI=farga,panta: quins mapes prefereix, per ordre (si no, n'hi va variant)
@@ -60,7 +60,7 @@ if (process.send) {
     let hp = null;
     let morts = 0;
     const { s, log } = play({
-      ...alEixam(hero, nivell, millores, equipament(seed)), seed, grau, fons: +ENV.FONS || 0, nit: ENV.MAPA || PRIMER, un: !!ENV.UN, pas: ENV.PAS ? +ENV.PAS : undefined, oberts: perfil === 'max' ? TANCATS_TOTS : [],
+      ...alEixam(hero, nivell, metaOf({ ...newSave(), mil: repartides(millores) }), equipament(seed)), seed, grau, fons: +ENV.FONS || 0, nit: ENV.MAPA || PRIMER, un: !!ENV.UN, pas: ENV.PAS ? +ENV.PAS : undefined, oberts: perfil === 'max' || perfil === 'tot' ? TANCATS_TOTS : [],
     }, {
       max: 4500, reflexos: +ENV.REFLEXOS || 0.2, farmeja: ENV.FARMEJA ? +ENV.FARMEJA : 20, cami, mapes: +ENV.MAPES || 9,
       onStep: (s) => {

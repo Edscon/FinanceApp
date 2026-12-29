@@ -24,7 +24,8 @@ grau0 grau1 grau2 grau3 mapa_grau0 mapa_grau1 mapa_grau2 mapa_grau3 codex'''.spl
 RESTA = '''heart heartHalf heartEmpty coin granat stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
 pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma
 ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa emboscada vidre rabia avar plom rellotge corona eco tempesta cega
-m_vida m_forca m_estalvis m_sort m_ull m_repos m_collita m_ale m_regateig m_butxaca
+m_vida m_forca m_sort m_repos m_ale
+m_mal m_cors m_rapid m_recarrega m_saber m_crit m_critmal m_cura
 nav_herois nav_millores missions regal mapes modes records fites jugar llibre check lock gear fletxa_d pause
 constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra
 trobada a_espasa a_fletxa a_daga a_maca palla llit cambra
