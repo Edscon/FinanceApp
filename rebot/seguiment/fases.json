@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.083",
+ "versio": "0.084",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4373,22 +4373,21 @@
   {
    "nom": "Equipament que creix",
    "versio": "0.084",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Cada peça es pot millorar, equipar i vendre.",
    "fet": [
     "Nou graus, cada un amb el seu color: poc comú, rar, rar+, èlit, èlit+, èlit++, èpic, èpic+ i llegendari.",
     "Cada peça es millora amb granats, d’un nivell o de deu en deu, fins on deixa el seu grau.",
     "Cada grau obre un tret més, i alguns fan més fort un artefacte concret. Els que encara no s’han obert surten amb un interrogant.",
-    "Una fitxa per a cada peça, amb els botons d’equipar, millorar i vendre."
-   ],
-   "falta": [
-    "Mesurar quant pesa l’equip a cada dificultat.",
-    "Proves completes i lliurament."
+    "Una fitxa per a cada peça, amb els botons d’equipar, millorar i vendre.",
+    "Les peces que ja es tenien passen al grau que els toca, sense perdre res.",
+    "Mesurat amb el jugador automàtic, 12 partides a cada mapa. Amb totes les millores i sense equip guanya el 63 % en Difícil, com abans. A Infern, el 41 % amb peces rares de nivell 5 i el 68 % amb peces d’èlit+ de nivell 20. A l’Abisme, el 33 % amb les d’èlit+ i el 70 % amb les llegendàries al màxim.",
+    "453 proves de regles i 435 recorreguts per la pantalla, tots bé. L’APK s’obre i no demana res a fora."
    ],
    "captures": [
     {
      "fitxer": "shots/583-equip.jpg",
-     "peu": "La pantalla d’equip."
+     "peu": "La pantalla d’equip: l’heroi al mig i sis llocs."
     },
     {
      "fitxer": "shots/584-peca.jpg",
@@ -4399,13 +4398,27 @@
   {
    "nom": "Combinar peces",
    "versio": "0.085",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "La peça que vols es queda i puja de grau. Unes altres dues es trenquen.",
-   "inclou": [
-    "Un botó «Combina» a baix de tot de la pantalla d’equip.",
-    "El plafó s’obre damunt de l’heroi, i a sota continues veient les teves peces.",
-    "Abans d’acceptar veus com quedarà la peça.",
+   "fet": [
+    "Un botó «Combina» a baix de la pantalla d’equip. El plafó s’obre damunt de l’heroi i a sota continues veient les peces.",
+    "La peça que tries es queda i puja de grau. Unes altres dues es trenquen, i no costa cap moneda.",
+    "Abans d’acceptar veus com quedarà: el grau nou, els números i el tret que s’obre.",
     "Combinar-ho tot de cop: tries fins a quin grau, i les petites es van ajuntant soles."
+   ],
+   "falta": [
+    "Recorreguts per totes les pantalles.",
+    "Lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/585-combina.jpg",
+     "peu": "El plafó de combinar, amb les peces a sota."
+    },
+    {
+     "fitxer": "shots/586-de-cop.jpg",
+     "peu": "Combinar-ho tot de cop, fins al grau que triïs."
+    }
    ]
   },
   {

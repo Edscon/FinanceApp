@@ -19,7 +19,7 @@ import { indrets, nous as indretsNous, mapaNou, sumaIndrets, vidaIdols, guanya, 
 import * as PU from './eixam-pujades.js';
 import { ultis, novaUlti, mapaUlti, enMarxa, ULTIS } from './eixam-ulti.js';
 import { tranquils, nous as tranquilsNous } from './eixam-tranquils.js';
-import { equips, equipat, bo as equipBo, suma as sumaEquip } from './eixam-equip.js';
+import { equips, equipat, bo as equipBo, suma as sumaEquip, malArt, cadArt, malMena } from './eixam-equip.js';
 import { fosos, nous as fososNous, apunta as apuntaFosos, suma as sumaFosos, ordena, pica, esFos, fetaDe } from './eixam-fosos.js';
 import { COSES, SOLAR, barri, solar, solarDe, vora, amaga, espai, hash } from './eixam-camp.js';
 
@@ -501,6 +501,7 @@ function hurt(s, e, n, o) {
     if (st.mancat) d *= 1 + (st.mancat * (s.hero.maxHp - s.hero.hp)) / 2;
     if (st.ferit && s.hero.hp * 2 <= s.hero.maxHp) d *= 1 + st.ferit;
     if (o.re) d *= 1 + st.reac;
+    else if (s.eq) d *= malMena(s, o.mena || menaDe(s, o.by));
     if (st.crit) {
       // Un crític fa el triple. Passat el 100 %, cada un que se suma torna a doblar
       crit = Math.floor(st.crit) + (s.rnd() < st.crit % 1 ? 1 : 0);
@@ -1602,7 +1603,7 @@ function acts(s, dt) {
     // D'un de fos, n'ataca la forma; l'altre hi posa l'efecte
     const id = a.ids[0];
     const dos = a.ids.length > 1;
-    if (ACTS[id]) ACTS[id](s, a, s.q[id], a.lvl - 1, more(a), dos ? dt * FU.pressa(s, a) : dt);
+    if (ACTS[id]) ACTS[id](s, a, s.q[id], a.lvl - 1, more(a) * malArt(s, a), dt * cadArt(s, a) * (dos ? FU.pressa(s, a) : 1));
     if (dos) FU.acompanya(s, a, dt);
   }
 }

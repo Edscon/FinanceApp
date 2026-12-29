@@ -2439,8 +2439,11 @@ async function boot() {
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
   // ?frags=arlequi:9,roc:4 dona fragments d'aquests herois
   if (q.get('frags')) for (const x of q.get('frags').split(',')) donaFrags(save, x.split(':')[0], +x.split(':')[1]);
-  // ?equip=2 posa una peça d'aquesta raresa (de 0 a 3) a cada lloc, i &peces=12 en deixa tantes més a la bossa
-  if (q.get('equip')) EQUIP.omple(save, Math.min(3, +q.get('equip') || 0), rng(+q.get('seed') || 5));
+  // ?equip=3 posa una peça d'aquest grau (de 0 a 8) a cada lloc, i amb ?equip=3,12 també d'aquest nivell; &peces=12 en deixa tantes més a la bossa
+  if (q.get('equip')) {
+    const [r, l] = q.get('equip').split(',').map((x) => +x || 0);
+    EQUIP.omple(save, Math.min(EQUIP.ULTIM, r), rng(+q.get('seed') || 5), null, l || 0);
+  }
   if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 9); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
   if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar

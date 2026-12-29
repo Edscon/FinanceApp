@@ -1,13 +1,13 @@
-// L'equipament: la pestanya amb l'heroi i els sis llocs, la fitxa d'una peça, posar-la i treure-la, combinar-ne dues, desfer-ne una, la que surt d'un
-// cofre, i el que fan a l'Eixam. També un desat d'abans que n'hi hagués, que té vidres en lloc de granats.
-//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1&peces=14&granats=120&herois=tots&heroi=escuder&dia=20000" 360 760 2
-//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1&peces=14&granats=120&herois=tots&heroi=carter&dia=20000&idioma=es" 360 600 1
-//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1&peces=14&granats=120&dia=20000&idioma=en&text=2&calma=1" 320 640 1
+// L'equipament: la pestanya amb l'heroi i els sis llocs, la fitxa d'una peça, posar-la i treure-la, millorar-la, bloquejar-la, vendre-la, pujar-la de
+// grau, la que surt d'un cofre, i el que fan a l'Eixam. També un desat d'abans que n'hi hagués, que té vidres en lloc de granats.
+//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&herois=tots&heroi=escuder&dia=20000" 360 760 2
+//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&herois=tots&heroi=carter&dia=20000&idioma=es" 360 600 1
+//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&dia=20000&idioma=en&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=buit&granats=3&cofres=1,1,1&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/equip.cjs "captura=buit&granats=3&cofres=1,1,1&dia=20000&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=vell" 360 760 1
-//   node tools/play.cjs tools/guions/equip.cjs "captura=camp&mode=eixam&equip=3&seed=3&fet=no&mercat=no&cofre=no&indret=no&temps=200&arts=orbes:2,tall:2,espurna:1&ulti=correfoc:2" 360 760 2
-//   node tools/play.cjs tools/guions/equip.cjs "captura=camp&mode=eixam&equip=3&seed=4&fet=no&mercat=no&cofre=no&indret=no&temps=200&arts=orbes:2,tall:2,espurna:1&ulti=correfoc:2&idioma=es&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/equip.cjs "captura=camp&mode=eixam&equip=7,20&seed=3&fet=no&mercat=no&cofre=no&indret=no&temps=200&arts=orbes:2,tall:2,espurna:1&ulti=correfoc:2" 360 760 2
+//   node tools/play.cjs tools/guions/equip.cjs "captura=camp&mode=eixam&equip=7,20&seed=4&fet=no&mercat=no&cofre=no&indret=no&temps=200&arts=orbes:2,tall:2,espurna:1&ulti=correfoc:2&idioma=es&text=2&calma=1" 320 640 1
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -26,7 +26,7 @@ module.exports = async (page, shot) => {
     const f = await R(() => {
       const W = document.getElementById('app').getBoundingClientRect();
       const fora = [];
-      for (const e of document.querySelectorAll('.equipament .peca, .equipament .lloc span, .totals, .vel.on .boto, .vel.on .peca, .vel.on .titol, .vel.on .dada, .vel.on .fila-tret .desc')) {
+      for (const e of document.querySelectorAll('.equipament .peca, .equipament .lloc span, .totals, .vel.on .boto, .vel.on .peca, .vel.on .titol, .vel.on .dada, .vel.on .nom-peca, .vel.on .tros .desc, .vel.on .fila-tret .desc')) {
         const r = e.getBoundingClientRect();
         if (!r.width) continue;
         if (r.left < W.left - 1 || r.right > W.right + 1) fora.push(`${e.className}: ${Math.round(r.left)}–${Math.round(r.right)}`);
@@ -56,6 +56,7 @@ module.exports = async (page, shot) => {
     let d = await desat();
     must((await page.locator('.peces .peca').count()) === d.peces.length, 'no hi són totes les peces');
     must((await page.locator('.peces .peca .duta').count()) === Object.keys(d.posat).length, 'no es veu quines es porten');
+    must((await page.locator('.peces .peca .nv').count()) === d.peces.filter((p) => p.l).length, 'no es veu el nivell de cada una');
     await be('l’equip');
     await foto('equip', 441);
 
@@ -88,50 +89,94 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(300);
     must(await page.locator('.rotlle.equipament').isVisible(), 'enrere no torna a l’equip');
 
-    // Una peça: es treu i es torna a posar
+    // Una peça: el grau, la xifra, els sis trets amb els tancats a la vista i el darrer amb un interrogant
     await page.click('.nino .peca[data-lloc=casc]');
     await page.waitForSelector('.vel.on .fitxa-peca', { timeout: 5000 });
     await be('la fitxa');
-    await page.locator('.accions .boto').first().click();
+    await foto('peca', 443);
+    const casc = () => desat().then((x) => x.peces.find((p) => p.i === x.posat.casc));
+    const p0 = await casc();
+    const vista = await R(async (p) => {
+      const EQ = await import('./js/equip.js');
+      const L = EQ.ratlles(p);
+      return { trossos: L.length + 1, tancats: L.filter((x) => !x.obert).length, amagats: L.filter((x) => x.amagada).length, un: EQ.costMillora(p, 1).preu, deu: EQ.costMillora(p, 10), sostre: EQ.sostre(p) };
+    }, p0);
+    must((await page.locator('.trosos .tros').count()) === vista.trossos && (await page.locator('.trosos .tros.tancat').count()) === vista.tancats, 'no hi ha tots els trets');
+    must((await page.locator('.trosos .tros .desc', { hasText: /^\?$/ }).count()) === vista.amagats, 'el tret amagat no té l’interrogant');
+    must((await page.locator('.accions .boto').count()) === 4, 'no hi ha els quatre botons');
+
+    // Millorar-la: d'un en un, i de deu en deu fins al límit del seu grau
+    const g0 = (await desat()).granats;
+    await page.click('.accions .millora[data-n="1"]');
+    await page.waitForTimeout(250);
+    must((await casc()).l === p0.l + 1 && (await desat()).granats === g0 - vista.un, 'un nivell');
+    await R(() => { window.rebot.save.granats += 500; });
+    await page.click('.accions .millora[data-n="10"]');
+    await page.waitForTimeout(250);
+    must((await casc()).l === Math.min(vista.sostre, p0.l + 11), `deu nivells: ${(await casc()).l}`);
+    if ((await casc()).l === vista.sostre) must(await page.locator('.accions .millora[data-n="1"]').isDisabled(), 'al màxim encara es pot millorar');
+    await escrit('en millorar');
+    await be('en millorar');
+
+    // Bloquejada no es ven
+    await page.click('.pany');
+    await page.waitForTimeout(250);
+    must((await casc()).b === 1 && (await page.locator('.accions .ven').isDisabled()), 'bloquejada, encara es ven');
+    await page.click('.pany');
+    await page.waitForTimeout(250);
+    must(!(await casc()).b && !(await page.locator('.accions .ven').isDisabled()), 'no es desbloqueja');
+
+    // Es treu i es torna a posar
+    await page.click('.accions .equipa');
+    await page.waitForTimeout(250);
+    must(!(await desat()).posat.casc, 'la peça no es treu');
+    await be('treta');
+    await page.click('.accions .equipa');
+    await page.waitForTimeout(250);
+    must((await desat()).posat.casc === p0.i, 'la peça no es posa');
+    await page.click('.accions .equipa');
+    await page.click('.creu');
     await page.waitForTimeout(300);
-    must(!(await desat()).posat.casc && (await page.locator('.nino .peca.buida[data-lloc=casc]').count()) === 1, 'la peça no es treu');
+    must((await page.locator('.nino .peca.buida[data-lloc=casc]').count()) === 1, 'el lloc no queda buit');
     await page.click('.nino .peca.buida[data-lloc=casc]');
     await page.waitForSelector('.vel.on .tria-peca, .vel.on .fitxa-peca', { timeout: 5000 });
     await be('triar una peça');
     if (await page.locator('.vel.on .tria-peca').count()) await page.locator('.tria-peca .peca').first().click();
-    await page.locator('.vel.on .fitxa-peca .accions .boto').first().click();
-    await page.waitForTimeout(300);
+    await page.click('.vel.on .fitxa-peca .accions .equipa');
+    await page.waitForTimeout(250);
     must((await desat()).posat.casc, 'la peça no es posa');
+    await page.click('.creu');
+    await page.waitForTimeout(300);
 
-    // Combinar: el que s'ensenya és el que surt
+    // Pujar-ne una de grau: se'n trenquen dues altres, i el que s'ensenya és el que surt
     await page.locator('.dreceres .boto').last().click();
     await page.waitForSelector('.vel.on .combina-peca', { timeout: 5000 });
-    await be('combinar');
-    await foto('combinar', 443);
+    await be('pujar de grau');
+    await foto('combinar', 444);
     d = await desat();
-    const promes = await page.locator('.combina-peca .surt .fila-tret').count();
-    const nom = await page.locator('.combina-peca .surt .nom').innerText();
-    await page.locator('.combina-peca .boto').first().click();
+    const nom = await page.locator('.combina-peca .surt .nom-peca').innerText();
+    const oberts = await page.locator('.combina-peca .surt .tros:not(.tancat)').count();
+    await page.click('.combina-peca .principal');
     await page.waitForSelector('.vel.on .fitxa-peca.nova', { timeout: 5000 });
     const e = await desat();
-    const nova = e.peces[e.peces.length - 1];
-    must(e.peces.length === d.peces.length - 1 && e.granats < d.granats, `combinar: ${d.peces.length} → ${e.peces.length} peces, ${d.granats} → ${e.granats} granats`);
-    must((await page.locator('.fitxa-peca .fila-tret').count()) === promes && (await page.locator('.fitxa-peca .titol').innerText()) === nom && nova.t.filter(Boolean).length === promes, 'no ha sortit el que s’ensenyava');
-    await escrit('en combinar');
+    const puja = e.peces.filter((p) => d.peces.some((x) => x.i === p.i && x.r === p.r - 1));
+    must(e.peces.length === d.peces.length - 2 && puja.length === 1 && e.granats >= d.granats, `pujar de grau: ${d.peces.length} → ${e.peces.length} peces`);
+    must((await page.locator('.fitxa-peca .nom-peca').innerText()) === nom && (await page.locator('.fitxa-peca .tros:not(.tancat)').count()) === oberts, 'no ha sortit el que s’ensenyava');
+    await escrit('en pujar de grau');
     await page.waitForTimeout(900);
-    await be('la peça nova');
-    await foto('peca-nova', 444);
+    await be('la peça que ha pujat');
+    await foto('peca-nova', 445);
 
-    // Desfer-ne una demana dos tocs
-    const desfes = page.locator('.peu-peca .boto').first();
-    await desfes.click();
-    must((await desat()).peces.length === e.peces.length, 'es desfà d’un sol toc');
-    await be('abans de desfer');
-    await desfes.click();
+    // Vendre-la demana dos tocs, i torna els granats que s'hi havien posat
+    const ven = page.locator('.accions .ven');
+    await ven.click();
+    must((await desat()).peces.length === e.peces.length, 'es ven d’un sol toc');
+    await be('abans de vendre');
+    await ven.click();
     await page.waitForTimeout(300);
     const f = await desat();
-    must(f.peces.length === e.peces.length - 1 && f.granats > e.granats, 'no es desfà');
-    await escrit('en desfer');
+    must(f.peces.length === e.peces.length - 1 && f.granats > e.granats, 'no es ven');
+    await escrit('en vendre');
     // En tornar a obrir el joc hi és tot
     await page.reload();
     await page.waitForFunction(() => window.rebot && document.querySelector('.camp.on') && !document.getElementById('carrega'), null, { timeout: 20000 });
@@ -172,7 +217,7 @@ module.exports = async (page, shot) => {
       if (!i) must(Object.keys(d.posat).length === 1, 'la primera peça no queda posada');
       await be(`el cofre ${id}`);
       await escrit(`el cofre ${id}`);
-      if (id === 'or') await foto('cofre-peca', 445);
+      if (id === 'or') await foto('cofre-peca', 'equip');
       await R(() => window.rebotBack());
       await page.waitForTimeout(400);
     }
@@ -215,7 +260,7 @@ module.exports = async (page, shot) => {
     await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; E.cua.length = 0; E.s.need = 1e9; E.pilot = (s) => { if (s.hero.hp < 10) [s.hero.hp, s.hero.maxHp] = [15, 18]; return { x: Math.cos(s.t), y: Math.sin(s.t) }; }; });
     const vist = await R(() => {
       const L = new Set();
-      for (let i = 0; i < 900; i++) {
+      for (let i = 0; i < 1800; i++) {
         window.rebot.EIXAM.estat().s.gold = 0; // que no obri cap cofre
         if (document.querySelector('.vel.on')) window.rebotBack();
         window.rebot.steps(1);
@@ -241,7 +286,7 @@ module.exports = async (page, shot) => {
     await page.click('.vel.on .motxilla');
     await page.waitForSelector('.vel.on .de-tot', { timeout: 5000 });
     await R(() => { const b = document.querySelector('.vel.on .de-tot'); b.scrollIntoView({ block: 'center' }); });
-    must((await page.locator('.vel.on .de-tot .fila-tret').count()) === eq.trets, 'a la pausa no hi ha tots els trets');
+    must((await page.locator('.vel.on .de-tot .fila-tret').count()) === eq.n, 'a la pausa no hi ha tots els trets');
     await be('la pausa');
     await foto('equip-pausa', 'eixam');
     return;

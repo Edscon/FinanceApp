@@ -1,22 +1,66 @@
-// equip.js — l'equipament: les peces que porta l'heroi, el que en surt dels cofres i com es combinen. Només dades i regles (sense DOM).
-// El que fan a la partida és a eixam-equip.js. Val per a tots els herois alhora, i només compta a l'Eixam.
+// equip.js — l'equipament: les peces que porta l'heroi, el que en surt dels cofres, i com es milloren, es venen i es combinen. Només dades i regles
+// (sense DOM). El que fan a la partida és a eixam-equip.js. Val per a tots els herois alhora, i només compta a l'Eixam.
 //
-// Hi ha sis llocs, i a cada un una peça. La peça dona una xifra fixa, que depèn del lloc i de la raresa, i porta trets: cada model en té un de propi. Dues
-// peces del mateix lloc i de la mateixa raresa es combinen, pagant granats, en una de la raresa següent: té la forma de la primera i es queda els trets de
-// totes dues. Si les dues porten el mateix tret, a la nova puja de nivell. Per això una peça sempre porta tants nivells de tret com peces comunes hi han
-// anat a parar: 1, 2, 4 i 8.
-import { RARESES } from './eixam-troballes.js';
+// Hi ha sis llocs, i a cada un una peça. Una peça té un grau (nou, de poc comú a llegendari) i un nivell, que es puja amb granats fins on deixa el grau.
+// Dona la xifra del seu lloc, el tret propi del seu model i, a mesura que puja de grau, cinc coses més, cada una d'un model o d'un element concret.
+// Per pujar-la de grau se'n trenquen dues altres del mateix color, de qualsevol lloc (vegeu `combina`).
 
-export const RARS = RARESES;
+// El que poden donar les ratlles de tipus 'st': quina xifra de l'heroi creix (vegeu `stats` a eixam.js) i com es diu. cors: es compta en mitjos cors
+export const QUE = {
+  dmg: { text: 'Fas un {x} % més de mal.' },
+  touch: { text: 'El molinet pica un {x} % més fort.' },
+  knock: { text: 'Empenys els enemics un {x} % més lluny.' },
+  crit: { text: 'Un {x} % més de cops crítics.' },
+  critmes: { text: 'Els crítics fan un {x} % més de mal.' },
+  xp: { text: 'Les cuques de llum et donen un {x} % més.' },
+  mag: { text: 'Reculls les cuques de llum un {x} % més lluny.' },
+  first: { text: 'El primer cop a cada enemic fa un {x} % més de mal.' },
+  ferit: { text: 'Amb mitja vida o menys, fas un {x} % més de mal.' },
+  gel: { text: 'Fas un {x} % més de mal als enemics glaçats.' },
+  fort: { text: 'Fas un {x} % més de mal als enemics forts i als caps.' },
+  reac: { text: 'Les reaccions fan un {x} % més de mal.' },
+  or: { text: 'Els enemics et donen un {x} % més d’or.' },
+  sort: { text: 'Als cofres hi surten coses rares un {x} % més sovint.' },
+  cad: { text: 'Els artefactes ataquen un {x} % més de pressa.' },
+  area: { text: 'Els artefactes arriben un {x} % més lluny.' },
+  spd: { text: 'Camines un {x} % més de pressa.' },
+  esq: { text: 'Esquives un {x} % dels cops.' },
+  dent: { text: 'La ulti fa un {x} % més de mal.' },
+  ulti: { text: 'La ulti es carrega un {x} % més de pressa.' },
+  maxHp: { text: 'Tens {x} cors més.', cors: true },
+};
 
-// stat: què dona el lloc. curt: el mateix, on no hi cap. v: quant, a cada raresa. mig: es compta en mitjos cors; si no, en tant per cent
+// Els graus. c: el color, de 0 a 4 (els que porten un + són del mateix color que el de sota)
+export const GRAUS = [
+  { name: 'Poc comú', c: 0, max: 5 },
+  { name: 'Rar', c: 1, max: 10 },
+  { name: 'Rar+', c: 1, max: 15 },
+  { name: 'Èlit', c: 2, max: 20 },
+  { name: 'Èlit+', c: 2, max: 25 },
+  { name: 'Èlit++', c: 2, max: 30 },
+  { name: 'Èpic', c: 3, max: 40 },
+  { name: 'Èpic+', c: 3, max: 50 },
+  { name: 'Llegendari', c: 4, max: 60 },
+];
+export const COLORS = ['#93c955', '#55a4e6', '#b07be0', '#ec8b3a', '#f3cf57'];
+export const colorDe = (r) => COLORS[GRAUS[r].c];
+export const mesos = (r) => r - GRAUS.findIndex((g) => g.c === GRAUS[r].c); // quants + porta
+export const ULTIM = GRAUS.length - 1;
+// A quin grau s'obre cada una de les cinc ratlles. L'última no diu què és fins que s'obre
+export const OBRE = [1, 3, 6, 7, 8];
+export const AMAGADA = 4;
+// El nivell del tret propi, segons el grau
+export const TRET = [1, 2, 2, 3, 4, 5, 6, 7, 8];
+
+// stat: què dona el lloc. curt: el mateix, on no hi cap. v: quant, a cada grau. pas: el que hi suma cada nivell. mig: es compta en mitjos cors, i en
+// suma un cada tants nivells; si no, en tant per cent
 export const LLOCS = {
-  casc: { name: 'Casc', stat: 'Abast', v: [3, 5, 8, 11], fem: false },
-  cuirassa: { name: 'Cuirassa', stat: 'Cors', v: [1, 2, 3, 4], mig: true, fem: true },
-  guants: { name: 'Guants', stat: 'Mal', v: [4, 7, 10, 14] },
-  botes: { name: 'Botes', stat: 'Velocitat', v: [2, 4, 5, 7] },
-  anell: { name: 'Anell', stat: 'Crítics', v: [2, 4, 6, 9] },
-  amulet: { name: 'Amulet', stat: 'Càrrega de la ulti', curt: 'Ulti', v: [6, 10, 16, 24] },
+  casc: { name: 'Casc', stat: 'Abast', v: [3, 5, 6, 8, 9, 10, 12, 14, 17], pas: 0.15 },
+  cuirassa: { name: 'Cuirassa', stat: 'Cors', v: [1, 1, 2, 2, 2, 3, 3, 4, 5], pas: 1 / 10, mig: true },
+  guants: { name: 'Guants', stat: 'Mal', v: [4, 7, 8, 10, 12, 14, 17, 20, 25], pas: 0.25 },
+  botes: { name: 'Botes', stat: 'Velocitat', v: [2, 3, 3.5, 4, 4.5, 5, 6, 7, 8], pas: 0.05 },
+  anell: { name: 'Anell', stat: 'Crítics', v: [2, 3, 4, 5, 6, 7, 8, 10, 12], pas: 0.1 },
+  amulet: { name: 'Amulet', stat: 'Càrrega de la ulti', curt: 'Ulti', v: [6, 9, 11, 14, 16, 18, 22, 26, 32], pas: 0.4 },
 };
 export const LLOC_IDS = Object.keys(LLOCS);
 
@@ -24,74 +68,97 @@ export const LLOC_IDS = Object.keys(LLOCS);
 const part = (p, n) => Math.round(1000 * (1 - 1 / (1 + p * n))) / 10;
 const cada = (T, k) => (n) => Math.round(T / (1 + k * (n - 1)));
 
-// Els vint-i-quatre models. x(n): la xifra del tret al nivell n. cors: la xifra es llegeix en cors
+// Els vint-i-quatre models. tret i x(n): el tret propi, i la seva xifra al nivell n; el porta sempre, i creix amb el grau (vegeu TRET).
+// mes: les cinc ratlles que s'obren amb el grau (vegeu OBRE). ['mal', artefacte, %], ['cad', artefacte, %], ['mena', element, %] o ['st', què, quant]
 export const PECES = {
-  capell: { lloc: 'casc', name: 'Capell de ferro', tret: 'Cada {x} segons, para un cop sencer.', x: cada(150, 0.25) },
-  corb: { lloc: 'casc', name: 'Caputxa de corb', tret: 'Els crítics fan un {x} % més de mal.', x: (n) => 9 * n },
-  barretina: { lloc: 'casc', name: 'Barretina', tret: 'Les cuques de llum et donen un {x} % més.', x: (n) => 3 * n },
-  roses: { lloc: 'casc', name: 'Corona de roses seques', tret: 'Qui et toca es punxa: {x} de mal.', x: (n) => 14 * n },
+  capell: { lloc: 'casc', name: 'Capell de ferro', tret: 'Cada {x} segons, para un cop sencer.', x: cada(150, 0.25),
+    mes: [['mal', 'escut', 15], ['st', 'touch', 10], ['mal', 'martell', 20], ['cad', 'escut', 20], ['st', 'dmg', 12]] },
+  corb: { lloc: 'casc', name: 'Caputxa de corb', tret: 'Els crítics fan un {x} % més de mal.', x: (n) => 9 * n,
+    mes: [['mal', 'oliba', 15], ['st', 'crit', 3], ['mal', 'ganivet', 20], ['cad', 'oliba', 20], ['st', 'critmes', 40]] },
+  barretina: { lloc: 'casc', name: 'Barretina', tret: 'Les cuques de llum et donen un {x} % més.', x: (n) => 3 * n,
+    mes: [['mal', 'fona', 15], ['st', 'mag', 15], ['mal', 'baldufa', 20], ['cad', 'fona', 20], ['st', 'xp', 20]] },
+  roses: { lloc: 'casc', name: 'Corona de roses seques', tret: 'Qui et toca es punxa: {x} de mal.', x: (n) => 14 * n,
+    mes: [['mal', 'rusc', 15], ['mena', 'veri', 10], ['mal', 'orbes', 20], ['cad', 'rusc', 20], ['mena', 'veri', 40]] },
 
-  pitral: { lloc: 'cuirassa', name: 'Pitral reblat', tret: 'Quan et toquen, no et poden tornar a tocar durant {x} dècimes més.', x: (n) => 0.5 + 0.5 * n },
-  llop: { lloc: 'cuirassa', name: 'Pell de llop', tret: 'Amb mitja vida o menys, fas un {x} % més de mal.', x: (n) => 6 * n },
-  davantal: { lloc: 'cuirassa', name: 'Davantal de ferrer', tret: 'Quan et toquen, esclates en flames: {x} de mal al teu voltant.', x: (n) => 40 * n },
-  molsa: { lloc: 'cuirassa', name: 'Capa de molsa', tret: 'Recuperes mig cor cada {x} segons.', x: cada(200, 0.22) },
+  pitral: { lloc: 'cuirassa', name: 'Pitral reblat', tret: 'Quan et toquen, no et poden tornar a tocar durant {x} dècimes més.', x: (n) => 0.5 + 0.5 * n,
+    mes: [['mal', 'martell', 15], ['st', 'knock', 20], ['mal', 'escut', 20], ['cad', 'martell', 20], ['st', 'maxHp', 3]] },
+  llop: { lloc: 'cuirassa', name: 'Pell de llop', tret: 'Amb mitja vida o menys, fas un {x} % més de mal.', x: (n) => 6 * n,
+    mes: [['mal', 'tall', 15], ['st', 'first', 10], ['mal', 'ganivet', 20], ['cad', 'tall', 20], ['st', 'ferit', 30]] },
+  davantal: { lloc: 'cuirassa', name: 'Davantal de ferrer', tret: 'Quan et toquen, esclates en flames: {x} de mal al teu voltant.', x: (n) => 40 * n,
+    mes: [['mal', 'oli', 15], ['mena', 'foc', 10], ['mal', 'polvora', 20], ['cad', 'oli', 20], ['mena', 'foc', 40]] },
+  molsa: { lloc: 'cuirassa', name: 'Capa de molsa', tret: 'Recuperes mig cor cada {x} segons.', x: cada(200, 0.22),
+    mes: [['mal', 'orbes', 15], ['st', 'mag', 15], ['mal', 'rusc', 20], ['cad', 'fantasma', 20], ['st', 'maxHp', 3]] },
 
-  ferro: { lloc: 'guants', name: 'Guantellets de ferro', tret: 'Fas un {x} % més de mal als enemics forts i als caps.', x: (n) => 4 * n },
-  lladre: { lloc: 'guants', name: 'Guants de lladre', tret: 'Els enemics et donen un {x} % més d’or.', x: (n) => 4 * n },
-  os: { lloc: 'guants', name: 'Urpes d’os', tret: 'Els artefactes ataquen un {x} % més de pressa.', x: (n) => 2 * n },
-  brasa: { lloc: 'guants', name: 'Manyopla de brasa', tret: 'Un {x} % dels enemics morts exploten.', x: (n) => part(0.035, n) },
+  ferro: { lloc: 'guants', name: 'Guantellets de ferro', tret: 'Fas un {x} % més de mal als enemics forts i als caps.', x: (n) => 4 * n,
+    mes: [['mal', 'martell', 15], ['st', 'knock', 20], ['mal', 'tro', 20], ['cad', 'martell', 20], ['st', 'fort', 25]] },
+  lladre: { lloc: 'guants', name: 'Guants de lladre', tret: 'Els enemics et donen un {x} % més d’or.', x: (n) => 4 * n,
+    mes: [['mal', 'ganivet', 15], ['st', 'critmes', 10], ['mal', 'fona', 20], ['cad', 'ganivet', 20], ['st', 'sort', 40]] },
+  os: { lloc: 'guants', name: 'Urpes d’os', tret: 'Els artefactes ataquen un {x} % més de pressa.', x: (n) => 2 * n,
+    mes: [['mal', 'fantasma', 15], ['st', 'dmg', 4], ['mal', 'orbes', 20], ['cad', 'fantasma', 20], ['st', 'cad', 12]] },
+  brasa: { lloc: 'guants', name: 'Manyopla de brasa', tret: 'Un {x} % dels enemics morts exploten.', x: (n) => part(0.035, n),
+    mes: [['mal', 'polvora', 15], ['mena', 'foc', 10], ['mal', 'encenser', 20], ['cad', 'polvora', 20], ['st', 'area', 20]] },
 
-  espardenyes: { lloc: 'botes', name: 'Espardenyes', tret: 'Reculls les cuques de llum un {x} % més lluny.', x: (n) => 9 * n },
-  follet: { lloc: 'botes', name: 'Botes de follet', tret: 'Esquives un {x} % dels cops.', x: (n) => part(0.018, n) },
-  esclops: { lloc: 'botes', name: 'Esclops', tret: 'De tant en tant, una trepitjada fa {x} de mal al teu voltant.', x: (n) => 10 + 8 * n },
-  llegues: { lloc: 'botes', name: 'Botes de set llegües', tret: 'En obrir un cofre, corres molt més durant {x} segons.', x: (n) => 1 + n },
+  espardenyes: { lloc: 'botes', name: 'Espardenyes', tret: 'Reculls les cuques de llum un {x} % més lluny.', x: (n) => 9 * n,
+    mes: [['mal', 'baldufa', 15], ['st', 'spd', 2], ['mal', 'fona', 20], ['cad', 'baldufa', 20], ['st', 'spd', 10]] },
+  follet: { lloc: 'botes', name: 'Botes de follet', tret: 'Esquives un {x} % dels cops.', x: (n) => part(0.018, n),
+    mes: [['mal', 'fantasma', 15], ['st', 'spd', 2], ['mal', 'espurna', 20], ['cad', 'fantasma', 20], ['st', 'esq', 10]] },
+  esclops: { lloc: 'botes', name: 'Esclops', tret: 'De tant en tant, una trepitjada fa {x} de mal al teu voltant.', x: (n) => 10 + 8 * n,
+    mes: [['mal', 'tro', 15], ['st', 'knock', 20], ['mal', 'martell', 20], ['cad', 'tro', 20], ['st', 'area', 20]] },
+  llegues: { lloc: 'botes', name: 'Botes de set llegües', tret: 'En obrir un cofre, corres molt més durant {x} segons.', x: (n) => 1 + n,
+    mes: [['mal', 'cometa', 15], ['st', 'spd', 2], ['mal', 'oliba', 20], ['cad', 'cometa', 20], ['st', 'or', 30]] },
 
-  serp: { lloc: 'anell', name: 'Anell de la serp', tret: 'Un {x} % dels cops enverinen.', x: (n) => part(0.03, n) },
-  neu: { lloc: 'anell', name: 'Anell de neu', tret: 'Un {x} % dels cops glacen l’enemic un segon.', x: (n) => part(0.012, n) },
-  trevol: { lloc: 'anell', name: 'Anell de trèvol', tret: 'Als cofres hi surten coses rares un {x} % més sovint.', x: (n) => 5 * n },
-  calavera: { lloc: 'anell', name: 'Anell de la calavera', tret: 'Els enemics que queden amb menys d’un {x} % de la vida cauen.', x: (n) => 2 * n },
+  serp: { lloc: 'anell', name: 'Anell de la serp', tret: 'Un {x} % dels cops enverinen.', x: (n) => part(0.03, n),
+    mes: [['mal', 'rusc', 15], ['mena', 'veri', 10], ['mal', 'tall', 20], ['cad', 'rusc', 20], ['mena', 'veri', 40]] },
+  neu: { lloc: 'anell', name: 'Anell de neu', tret: 'Un {x} % dels cops glacen l’enemic un segon.', x: (n) => part(0.012, n),
+    mes: [['mal', 'cometa', 15], ['st', 'gel', 15], ['mal', 'carambell', 20], ['cad', 'cometa', 20], ['st', 'gel', 50]] },
+  trevol: { lloc: 'anell', name: 'Anell de trèvol', tret: 'Als cofres hi surten coses rares un {x} % més sovint.', x: (n) => 5 * n,
+    mes: [['mal', 'baldufa', 15], ['st', 'crit', 3], ['mal', 'ganivet', 20], ['cad', 'baldufa', 20], ['st', 'crit', 10]] },
+  calavera: { lloc: 'anell', name: 'Anell de la calavera', tret: 'Els enemics que queden amb menys d’un {x} % de la vida cauen.', x: (n) => 2 * n,
+    mes: [['mal', 'orbes', 15], ['st', 'first', 10], ['mal', 'fantasma', 20], ['cad', 'oliba', 20], ['st', 'first', 60]] },
 
-  dent: { lloc: 'amulet', name: 'Dent de drac', tret: 'La ulti fa un {x} % més de mal.', x: (n) => 6 * n },
-  lluna: { lloc: 'amulet', name: 'Medalló de lluna', tret: 'Cada {x} enemics morts, cau una llàgrima de lluna.', x: cada(45, 0.3) },
-  campaneta: { lloc: 'amulet', name: 'Campaneta de plata', tret: 'Quan llances la ulti, res no et toca durant {x} segons.', x: (n) => 1 + 0.5 * n },
-  corall: { lloc: 'amulet', name: 'Branca de corall', tret: 'Un cop per partida, t’aixeques amb un {x} % de la vida.', x: (n) => 20 + 5 * n },
+  dent: { lloc: 'amulet', name: 'Dent de drac', tret: 'La ulti fa un {x} % més de mal.', x: (n) => 6 * n,
+    mes: [['mal', 'encenser', 15], ['mena', 'foc', 10], ['mal', 'oli', 20], ['cad', 'encenser', 20], ['st', 'dent', 40]] },
+  lluna: { lloc: 'amulet', name: 'Medalló de lluna', tret: 'Cada {x} enemics morts, cau una llàgrima de lluna.', x: cada(45, 0.3),
+    mes: [['mal', 'espurna', 15], ['mena', 'glac', 10], ['mal', 'cometa', 20], ['cad', 'espurna', 20], ['st', 'ulti', 40]] },
+  campaneta: { lloc: 'amulet', name: 'Campaneta de plata', tret: 'Quan llances la ulti, res no et toca durant {x} segons.', x: (n) => 1 + 0.5 * n,
+    mes: [['mal', 'tro', 15], ['mena', 'llamp', 10], ['mal', 'espurna', 20], ['cad', 'tro', 20], ['mena', 'llamp', 40]] },
+  corall: { lloc: 'amulet', name: 'Branca de corall', tret: 'Un cop per partida, t’aixeques amb un {x} % de la vida.', x: (n) => 20 + 5 * n,
+    mes: [['mal', 'carambell', 15], ['mena', 'glac', 10], ['mal', 'cometa', 20], ['cad', 'carambell', 20], ['st', 'reac', 40]] },
 };
 export const PECA_IDS = Object.keys(PECES);
 export const MODELS = Object.fromEntries(LLOC_IDS.map((l) => [l, PECA_IDS.filter((id) => PECES[id].lloc === l)]));
 export const iconaDe = (m) => `eq_${m}`;
 
-export const MAX_PECES = 60; // les que hi caben; si en surt una altra, es desfà sola
-export const NIVELLS = [1, 2, 4, 8]; // nivells de tret que porta una peça de cada raresa
-export const COST = [10, 25, 60]; // granats per combinar-ne dues de cada raresa
-export const DESFA = [2, 5, 13, 35]; // granats que torna una peça en desfer-la
+export const MAX_PECES = 100; // les que hi caben; si en surt una altra, es ven sola
+export const VEN = [2, 5, 9, 15, 25, 36, 55, 100, 180]; // granats que dona una peça de cada grau, sense comptar-hi els que s'hi han posat
+const PREU = { base: 2, cada: 3 }; // el que costa el primer nivell, i cada quants puja un granat
 
-// Què surt de cada cofre: el pes de cada raresa
-export const SURT = { fusta: [80, 18, 2, 0], ferro: [30, 50, 18, 2], or: [0, 30, 52, 18] };
+// Què surt de cada cofre: el pes de cada grau
+export const SURT = { fusta: [82, 16, 0, 2], ferro: [45, 42, 0, 12, 0, 0, 1], or: [0, 60, 0, 34, 0, 0, 6] };
 
 // ---------- Una peça ----------
-// { i: número propi, m: model, r: raresa, t: nivells de tret, un per a cada model del lloc (en l'ordre de MODELS) }
+// { i: número propi, m: model, r: grau, l: nivell, b: 1 si està bloquejada (ni es ven ni es trenca) }
 
 export const llocDe = (p) => PECES[p.m].lloc;
-export const trets = (p) => MODELS[llocDe(p)].map((m, k) => ({ m, n: p.t[k] })).filter((x) => x.n > 0);
 export const xifraTret = (m, n) => PECES[m].x(n);
-export const valor = (p) => LLOCS[llocDe(p)].v[p.r];
-
-export function nova(m, r, rnd = Math.random) {
-  const L = MODELS[PECES[m].lloc];
-  const t = L.map(() => 0);
-  const jo = L.indexOf(m);
-  t[jo] = 1;
-  // La resta de nivells: gairebé la meitat, a trets dels altres models
-  for (let k = 1; k < NIVELLS[r]; k++) t[rnd() < 0.55 ? jo : Math.floor(rnd() * L.length)]++;
-  return { m, r, t };
+export const nivellTret = (p) => TRET[p.r];
+export const sostre = (p) => GRAUS[p.r].max;
+// La xifra del lloc, amb un decimal com a molt
+export function valor(p, l = p.l) {
+  const d = LLOCS[llocDe(p)];
+  return d.mig ? d.v[p.r] + Math.floor(l * d.pas + 1e-9) : Math.round(10 * (d.v[p.r] + l * d.pas)) / 10;
 }
+// Les cinc ratlles: { q: què fa, r: a quin grau s'obre, obert, amagada }
+export const ratlles = (p) => PECES[p.m].mes.map((q, k) => ({ q, r: OBRE[k], obert: p.r >= OBRE[k], amagada: k === AMAGADA && p.r < OBRE[k] }));
+
+export const nova = (m, r = 0, l = 0) => ({ m, r, l });
 // La peça que surt d'un cofre
 export function deCofre(id, rnd = Math.random) {
   const w = SURT[id];
   let k = rnd() * w.reduce((a, b) => a + b, 0);
   let r = 0;
-  while (r < 3 && (k -= w[r]) > 0) r++;
-  return nova(PECA_IDS[Math.floor(rnd() * PECA_IDS.length)], r, rnd);
+  while (r < w.length - 1 && (k -= w[r]) > 0) r++;
+  return nova(PECA_IDS[Math.floor(rnd() * PECA_IDS.length)], r);
 }
 
 // ---------- El desat ----------
@@ -102,13 +169,13 @@ export const peca = (save, i) => save.equip.peces.find((p) => p.i === i) || null
 export const posada = (save, lloc) => (save.equip.posat[lloc] ? peca(save, save.equip.posat[lloc]) : null);
 export const duta = (save, p) => save.equip.posat[llocDe(p)] === p.i;
 
-// Hi entra una peça. Si no n'hi cap cap més, es desfà. Si el seu lloc és buit, ja queda posada. Retorna { peca, posada, granats }
+// Hi entra una peça. Si no n'hi cap cap més, es ven. Si el seu lloc és buit, ja queda posada. Retorna { peca, posada, granats }
 export function guarda(save, p) {
   if (save.equip.peces.length >= MAX_PECES) {
-    save.granats += DESFA[p.r];
-    return { peca: p, posada: false, granats: DESFA[p.r] };
+    save.granats += VEN[p.r];
+    return { peca: p, posada: false, granats: VEN[p.r] };
   }
-  const q = { i: ++save.equip.n, m: p.m, r: p.r, t: p.t.slice() };
+  const q = { i: ++save.equip.n, m: p.m, r: p.r, l: p.l || 0 };
   save.equip.peces.push(q);
   const lloc = llocDe(q);
   const lliure = !posada(save, lloc);
@@ -126,38 +193,100 @@ export function treu(save, lloc) {
   delete save.equip.posat[lloc];
   return true;
 }
-
-// Amb quines es pot combinar una peça
-export const parelles = (save, p) => (p.r >= 3 ? [] : save.equip.peces.filter((q) => q.i !== p.i && q.r === p.r && llocDe(q) === llocDe(p)));
-// El que en sortiria, sense fer-ho: té la forma de la primera
-export const barreja = (a, b) => ({ m: a.m, r: a.r + 1, t: a.t.map((n, k) => n + b.t[k]) });
-// Combina dues peces. Retorna la nova, o null si no es pot
-export function combina(save, i, j) {
-  const a = peca(save, i);
-  const b = peca(save, j);
-  if (!a || !b || !parelles(save, a).includes(b) || save.granats < COST[a.r]) return null;
-  const lloc = llocDe(a);
-  const posat = duta(save, a) || duta(save, b);
-  save.granats -= COST[a.r];
-  const q = { i: ++save.equip.n, ...barreja(a, b) };
-  save.equip.peces = save.equip.peces.filter((p) => p !== a && p !== b);
-  save.equip.peces.push(q);
-  if (posat) save.equip.posat[lloc] = q.i;
-  return q;
+export function bloqueja(save, i) {
+  const p = peca(save, i);
+  if (!p) return false;
+  if (p.b) delete p.b;
+  else p.b = 1;
+  return !!p.b;
 }
-// Desfà una peça. Retorna els granats que en surten
-export function desfes(save, i) {
+
+// ---------- Millorar i vendre ----------
+
+// El que costa passar del nivell l al següent, i el que s'ha pagat fins al nivell l
+export const preuNivell = (l) => PREU.base + Math.floor(l / PREU.cada);
+export function posat(l) {
+  let n = 0;
+  for (let k = 0; k < l; k++) n += preuNivell(k);
+  return n;
+}
+// El que costa pujar-la n nivells (o els que hi càpiguen): { n, preu }
+export function costMillora(p, n = 1) {
+  const m = Math.max(0, Math.min(n, sostre(p) - p.l));
+  return { n: m, preu: posat(p.l + m) - posat(p.l) };
+}
+// Puja-la n nivells, o cap si no hi ha prou granats per a tots. Retorna quants n'ha pujat
+export function millora(save, i, n = 1) {
   const p = peca(save, i);
   if (!p) return 0;
+  const c = costMillora(p, n);
+  if (!c.n || save.granats < c.preu) return 0;
+  save.granats -= c.preu;
+  p.l += c.n;
+  return c.n;
+}
+// El que en donen: el del seu grau, i tot el que s'hi ha posat
+export const preuVenda = (p) => VEN[p.r] + posat(p.l);
+function trenca(save, p) {
   if (duta(save, p)) delete save.equip.posat[llocDe(p)];
   save.equip.peces = save.equip.peces.filter((q) => q !== p);
-  save.granats += DESFA[p.r];
-  return DESFA[p.r];
 }
-// La millor de cada lloc: la de més raresa; si n'hi ha més d'una, la que ja es porta, o la més nova
+// Ven una peça. Retorna els granats que en surten; una de bloquejada no es ven
+export function ven(save, i) {
+  const p = peca(save, i);
+  if (!p || p.b) return 0;
+  const n = preuVenda(p);
+  trenca(save, p);
+  save.granats += n;
+  return n;
+}
+
+// ---------- Combinar ----------
+
+// Les que es poden trencar per pujar-ne una de grau: del mateix color, de qualsevol lloc, ni posades ni bloquejades. Les que valen menys, primer
+export const materials = (save, p) => (p.r >= ULTIM ? [] : save.equip.peces.filter((q) => q !== p && !q.b && !duta(save, q) && GRAUS[q.r].c === GRAUS[p.r].c).sort((a, b) => a.r - b.r || a.l - b.l || a.i - b.i));
+export const CALEN = 2;
+export const potPujar = (save, p) => materials(save, p).length >= CALEN;
+// Com quedarà
+export const pujada = (p) => ({ ...p, r: p.r + 1 });
+// Puja la peça trencant les dues de L. Els granats que s'hi havien posat tornen. Retorna { peca, granats }, o null si no es pot
+export function combina(save, i, L) {
+  const p = peca(save, i);
+  if (!p) return null;
+  const M = materials(save, p);
+  const D = [...new Set(L)].map((k) => M.find((q) => q.i === k));
+  if (D.length !== CALEN || D.includes(undefined)) return null;
+  let granats = 0;
+  for (const q of D) {
+    granats += posat(q.l);
+    trenca(save, q);
+  }
+  save.granats += granats;
+  p.r++;
+  return { peca: p, granats };
+}
+// Combina tot sol les que es pugui, de les petites a les grans, fins al grau `fins`. Puja abans les que es porten i les de més nivell.
+// Retorna { n: quantes n'ha pujat, granats, peces: les que han pujat i encara hi són }
+export function deCop(save, fins) {
+  const out = { n: 0, granats: 0, peces: new Set() };
+  for (let r = 0; r < Math.min(fins, ULTIM); r++) {
+    for (;;) {
+      const p = save.equip.peces.filter((q) => q.r === r && potPujar(save, q)).sort((a, b) => duta(save, b) - duta(save, a) || b.l - a.l || (b.b || 0) - (a.b || 0) || a.i - b.i)[0];
+      if (!p) break;
+      const c = combina(save, p.i, materials(save, p).slice(0, CALEN).map((q) => q.i));
+      out.n++;
+      out.granats += c.granats;
+      out.peces.add(p.i);
+    }
+  }
+  out.peces = [...out.peces].map((i) => peca(save, i)).filter(Boolean);
+  return out;
+}
+
+// La millor de cada lloc: la de més grau i, amb el mateix, la de més nivell; si encara n'hi ha més d'una, la que ja es porta, o la més nova
 export function millor(save, lloc) {
   let b = null;
-  for (const p of save.equip.peces) if (llocDe(p) === lloc && (!b || p.r > b.r || (p.r === b.r && !duta(save, b)))) b = p;
+  for (const p of save.equip.peces) if (llocDe(p) === lloc && (!b || p.r > b.r || (p.r === b.r && (p.l > b.l || (p.l === b.l && !duta(save, b)))))) b = p;
   return b;
 }
 export const potMillorar = (save) => LLOC_IDS.filter((l) => {
@@ -169,49 +298,50 @@ export function posaMillor(save) {
   for (const l of L) save.equip.posat[l] = millor(save, l).i;
   return L;
 }
-// La primera parella que ara mateix es podria combinar, [i, j], o null: les de menys raresa primer i, si pot ser, la que es porta al davant, que n'hereta
-// la forma
-export function properaParella(save) {
-  let b = null;
-  for (const p of save.equip.peces) {
-    if (p.r > 2 || save.granats < COST[p.r]) continue;
-    const L = parelles(save, p);
-    if (!L.length) continue;
-    const w = p.r * 2 + (duta(save, p) ? 0 : 1);
-    if (!b || w < b.w) b = { w, i: p.i, j: L[0].i };
-  }
-  return b && [b.i, b.j];
+// La primera que ara mateix es pot pujar de grau: de les que es porten, la de menys grau; si no, qualsevol
+export function perPujar(save) {
+  const L = save.equip.peces.filter((p) => potPujar(save, p));
+  return L.sort((a, b) => duta(save, b) - duta(save, a) || a.r - b.r || b.l - a.l)[0] || null;
 }
-export const potCombinar = (save) => !!properaParella(save);
 
-// Tot el que es porta posat: { abast, cors (mitjos), mal, velocitat, critics, ulti, trets: { model: nivell } }, o null si no es porta res
+// Tot el que es porta posat, o null si no es porta res:
+// { abast, cors (mitjos), mal, velocitat, critics, ulti,
+//   trets: { model: nivell }, mes: { què: quant }, art: { artefacte: { mal, cad } }, mena: { element: % }, peces: [[model, grau, nivell]…] }
 const CLAU = { casc: 'abast', cuirassa: 'cors', guants: 'mal', botes: 'velocitat', anell: 'critics', amulet: 'ulti' };
 export function sumari(save) {
-  const out = { abast: 0, cors: 0, mal: 0, velocitat: 0, critics: 0, ulti: 0, trets: {}, peces: [] };
+  const out = { abast: 0, cors: 0, mal: 0, velocitat: 0, critics: 0, ulti: 0, trets: {}, mes: {}, art: {}, mena: {}, peces: [] };
   for (const l of LLOC_IDS) {
     const p = posada(save, l);
     if (!p) continue;
     out[CLAU[l]] = valor(p);
-    out.peces.push([p.m, p.r, p.t.slice()]);
-    for (const { m, n } of trets(p)) out.trets[m] = n;
+    out.peces.push([p.m, p.r, p.l]);
+    out.trets[p.m] = nivellTret(p);
+    for (const { q, obert } of ratlles(p)) {
+      if (!obert) continue;
+      const [k, de, n] = q;
+      if (k === 'st') out.mes[de] = (out.mes[de] || 0) + n;
+      else if (k === 'mena') out.mena[de] = (out.mena[de] || 0) + n;
+      else (out.art[de] = out.art[de] || { mal: 0, cad: 0 })[k] += n;
+    }
   }
   return out.peces.length ? out : null;
 }
 
-// Repara la part del desat que és d'aquest fitxer
+// Repara la part del desat que és d'aquest fitxer. Fins a la 0.083 hi havia quatre rareses i cada peça portava una llista de trets (t)
+const ABANS = [0, 1, 3, 6];
 export function normalitza(s, raw, num) {
   s.equip = buit();
   const E = raw.equip;
   if (!E || typeof E !== 'object' || !Array.isArray(E.peces)) return;
   const vist = new Set();
   for (const p of E.peces.slice(0, MAX_PECES)) {
-    if (!p || !PECES[p.m] || !Number.isInteger(p.r) || p.r < 0 || p.r > 3 || !(num(p.i) > 0) || vist.has(p.i)) continue;
-    const L = MODELS[PECES[p.m].lloc];
-    const t = L.map((_, k) => num(Array.isArray(p.t) ? p.t[k] : 0));
-    // Sempre porta els nivells de la seva raresa, i com a mínim un del seu model
-    if (t.reduce((a, b) => a + b, 0) !== NIVELLS[p.r] || !t[L.indexOf(p.m)]) L.forEach((m, k) => (t[k] = m === p.m ? NIVELLS[p.r] : 0));
+    if (!p || !PECES[p.m] || !(num(p.i) > 0) || vist.has(p.i)) continue;
+    const r = Array.isArray(p.t) ? ABANS[p.r] : p.r;
+    if (!Number.isInteger(r) || r < 0 || r > ULTIM) continue;
     vist.add(p.i);
-    s.equip.peces.push({ i: p.i, m: p.m, r: p.r, t });
+    const q = { i: p.i, m: p.m, r, l: Math.min(Math.max(0, Math.floor(num(p.l))), GRAUS[r].max) };
+    if (p.b) q.b = 1;
+    s.equip.peces.push(q);
   }
   s.equip.n = Math.max(num(E.n), 0, ...vist);
   for (const l of LLOC_IDS) {
@@ -219,7 +349,7 @@ export function normalitza(s, raw, num) {
     if (p && llocDe(p) === l) s.equip.posat[l] = p.i;
   }
 }
-// Per a proves: tots els llocs amb una peça d'aquesta raresa ('mig' o 'ple' a l'adreça). m: quin model de cada lloc
-export function omple(save, r, rnd = Math.random, m = null) {
-  for (const l of LLOC_IDS) posa(save, guarda(save, nova(m === null ? MODELS[l][Math.floor(rnd() * 4)] : MODELS[l][m], r, rnd)).peca.i);
+// Per a proves: tots els llocs amb una peça d'aquest grau i nivell. m: quin model de cada lloc
+export function omple(save, r, rnd = Math.random, m = null, l = 0) {
+  for (const lloc of LLOC_IDS) posa(save, guarda(save, nova(m === null ? MODELS[lloc][Math.floor(rnd() * 4)] : MODELS[lloc][m], r, Math.min(l, GRAUS[r].max))).peca.i);
 }

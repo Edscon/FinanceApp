@@ -13005,22 +13005,22 @@ test('la qualitat del dibuix: baixa si el mòbil fa tard, i si no hi guanya res 
   for (const [, nom] of QUAL.QUALITATS) assert.ok(TEXTS[nom], nom);
 });
 
-// ---------- L'equipament (0.063) ----------
+// ---------- L'equipament (0.063; els graus i els nivells, 0.084) ----------
 
 import * as EQUIP from '../web/js/equip.js';
 import * as EQX from '../web/js/eixam-equip.js';
 
-// Una partida desada nova amb granats, i peces de les que es diuen: [model, raresa]
+// Una partida desada nova amb granats, i peces de les que es diuen: [model, grau, nivell]
 const ambPeces = (L, granats = 999) => {
   const save = META.newSave();
   save.granats = granats;
-  const peces = L.map(([m, r]) => EQUIP.guarda(save, EQUIP.nova(m, r, () => 0)).peca);
+  const peces = L.map(([m, r, l]) => EQUIP.guarda(save, EQUIP.nova(m, r, l || 0)).peca);
   return [save, ...peces];
 };
 // L'heroi al camp amb aquests trets i prou: { model: nivell }
 const ambTrets = (trets, o = {}) => {
   const base = { abast: 0, cors: 0, mal: 0, velocitat: 0, critics: 0, ulti: 0 };
-  return camp({ seed: 21, hp: 40, equip: { ...base, ...o.xifres, trets, peces: Object.keys(trets).map((m) => [m, 0, [1, 0, 0, 0]]) }, ...o });
+  return camp({ seed: 21, hp: 40, equip: { ...base, ...o.xifres, trets, mes: o.mes || {}, art: o.art || {}, mena: o.mena || {}, peces: Object.keys(trets).map((m) => [m, 0, 0]) }, ...o });
 };
 const senyals = (s, id) => s.events.filter((e) => e.t === 'tro' && e.id === `eq_${id}`);
 // Un enemic li cau a sobre i el toca un cop. Torna els mitjos cors que ha perdut
@@ -13033,20 +13033,30 @@ const toca = (s) => {
   return abans - s.hero.hp;
 };
 
-test('l’equipament: sis llocs, quatre models a cada un, i cada tret millora amb el nivell', () => {
+test('l’equipament: nou graus de cinc colors, sis llocs i vint-i-quatre models, i tot hi creix', () => {
+  const G = EQUIP.GRAUS;
+  assert.deepEqual(G.map((g) => g.name), ['Poc comú', 'Rar', 'Rar+', 'Èlit', 'Èlit+', 'Èlit++', 'Èpic', 'Èpic+', 'Llegendari']);
+  assert.ok(G.every((g, r) => TEXTS[g.name] && (!r || (g.max > G[r - 1].max && g.c >= G[r - 1].c))));
+  assert.deepEqual(G.map((g, r) => EQUIP.mesos(r)), [0, 0, 1, 0, 1, 2, 0, 1, 0]);
   assert.equal(EQUIP.PECA_IDS.length, 24);
   for (const l of EQUIP.LLOC_IDS) {
     const d = EQUIP.LLOCS[l];
     assert.equal(EQUIP.MODELS[l].length, 4, l);
-    assert.ok(d.v.length === 4 && d.v.every((v, i) => !i || v > d.v[i - 1]), `${l}: cada raresa ha de donar més`);
-    for (const t of [d.name, d.stat]) assert.ok(TEXTS[t], t);
+    assert.ok(d.v.length === G.length && d.v.every((v, i) => !i || v >= d.v[i - 1]) && d.v.at(-1) > 3 * d.v[0] - 1, `${l}: cada grau ha de donar tant o més`);
+    for (const x of [d.name, d.stat]) assert.ok(TEXTS[x], x);
+    // I cada nivell també, fins al límit del grau
+    for (let r = 0; r < G.length; r++) {
+      const v = (n) => EQUIP.valor({ m: EQUIP.MODELS[l][0], r, l: n });
+      for (let n = 1; n <= G[r].max; n++) assert.ok(v(n) >= v(n - 1), `${l} ${r} ${n}`);
+      assert.ok(v(G[r].max) > v(0) || (d.mig && G[r].max < 10), `${l}: millorar-la no fa res`);
+    }
   }
   const noms = new Set();
   // Els que compten quant s'espera milloren baixant; la resta, pujant
   const baixen = ['capell', 'molsa', 'lluna'];
   for (const [m, d] of Object.entries(EQUIP.PECES)) {
     assert.ok(TEXTS[d.name] && TEXTS[d.tret], `${m} no té traducció`);
-    assert.ok(d.tret.includes('{x}') && TEXTS[d.tret].every((t) => t.includes('{x}')), m);
+    assert.ok(d.tret.includes('{x}') && TEXTS[d.tret].every((x) => x.includes('{x}')), m);
     assert.ok(Object.values(TAULA_IC.ICONES).flat().includes(EQUIP.iconaDe(m)), `${m} no té icona`);
     noms.add(d.name);
     for (let n = 1; n < 8; n++) {
@@ -13054,72 +13064,105 @@ test('l’equipament: sis llocs, quatre models a cada un, i cada tret millora am
       assert.ok(baixen.includes(m) ? b < a && b > 0 : b > a, `${m}: el nivell ${n + 1} no és millor que el ${n}`);
     }
     if (/ \{x\} %/.test(d.tret) && !/més|vida/.test(d.tret)) assert.ok(d.x(8) < 40, `${m}: massa sovint`);
+    // Les cinc ratlles: artefactes, elements i xifres que existeixen, amb text
+    assert.equal(d.mes.length, EQUIP.OBRE.length, m);
+    for (const [k, de, n] of d.mes) {
+      assert.ok(n > 0 && (k === 'st' ? EQUIP.QUE[de] && de in EIX.create({ seed: 1 }).st : k === 'mena' ? ED.MENES[de] : ['mal', 'cad'].includes(k) && ED.ARTEFACTES[de]), `${m}: ${k} ${de} ${n}`);
+      if (k === 'st') assert.ok(TEXTS[EQUIP.QUE[de].text].every((x) => x.includes('{x}')), de);
+    }
+    assert.ok(d.mes.filter((x) => x[0] === 'mal').length >= 2 && d.mes.some((x) => x[0] === 'cad'), `${m}: algun tret ha de fer més fort un artefacte concret`);
   }
   assert.equal(noms.size, 24);
-  assert.ok(EQUIP.COST.every((c, i) => !i || c > EQUIP.COST[i - 1]));
-  // Desfer mai no surt a compte: ni combinar per desfer
-  for (let r = 0; r < 3; r++) assert.ok(EQUIP.DESFA[r + 1] < 2 * EQUIP.DESFA[r] + EQUIP.COST[r], `raresa ${r}`);
 });
 
-test('una peça porta tants nivells de tret com peces comunes hi han anat a parar', () => {
-  let k = 0;
-  const rnd = () => ((k = (k * 16807 + 11) % 2147483647) % 1000) / 1000;
-  for (const m of EQUIP.PECA_IDS) {
-    for (let r = 0; r < 4; r++) {
-      const p = EQUIP.nova(m, r, rnd);
-      assert.equal(p.t.reduce((a, b) => a + b, 0), EQUIP.NIVELLS[r]);
-      assert.ok(p.t[EQUIP.MODELS[EQUIP.llocDe(p)].indexOf(m)] >= 1, 'sempre porta el tret del seu model');
-      assert.equal(EQUIP.trets(p).reduce((a, x) => a + x.n, 0), EQUIP.NIVELLS[r]);
-    }
+test('els trets s’obren amb el grau; el darrer no diu què és fins que la peça és llegendària', () => {
+  const oberts = (r) => EQUIP.ratlles({ m: 'capell', r, l: 0 }).filter((x) => x.obert).length;
+  assert.deepEqual(EQUIP.GRAUS.map((g, r) => oberts(r)), [0, 1, 1, 2, 2, 2, 3, 4, 5]);
+  for (let r = 0; r <= EQUIP.ULTIM; r++) {
+    const L = EQUIP.ratlles({ m: 'dent', r, l: 0 });
+    assert.deepEqual(L.map((x) => x.amagada), [false, false, false, false, r < EQUIP.ULTIM]);
+    if (r) assert.ok(EQUIP.nivellTret({ m: 'dent', r }) >= EQUIP.nivellTret({ m: 'dent', r: r - 1 }));
   }
-  for (let r = 0; r < 3; r++) assert.equal(EQUIP.NIVELLS[r + 1], 2 * EQUIP.NIVELLS[r], 'dues d’una raresa en fan una de la següent');
 });
 
-test('combinar dues peces: en surt una de la raresa següent amb els trets de totes dues', () => {
-  const [save, a, b, c, d] = ambPeces([['capell', 0], ['corb', 0], ['capell', 0], ['ferro', 0]], 30);
-  assert.deepEqual([EQUIP.duta(save, a), EQUIP.duta(save, b), EQUIP.duta(save, d)], [true, false, true], 'al primer lloc buit ja s’hi posa sola');
-  assert.deepEqual(EQUIP.parelles(save, a).map((p) => p.i), [b.i, c.i]);
-  // El que s'ensenya abans és el que en surt
-  const prev = EQUIP.barreja(a, b);
-  const q = EQUIP.combina(save, a.i, b.i);
-  assert.deepEqual([q.m, q.r, q.t], [prev.m, prev.r, prev.t]);
-  assert.deepEqual([q.m, q.r, q.t], ['capell', 1, [1, 1, 0, 0]]);
-  assert.equal(save.granats, 30 - EQUIP.COST[0]);
-  assert.ok(EQUIP.duta(save, q), 'si se’n portava una, la nova queda posada');
-  assert.ok(!EQUIP.peca(save, a.i) && !EQUIP.peca(save, b.i) && save.equip.peces.length === 3);
-  // Dos trets iguals pugen de nivell
-  assert.deepEqual(EQUIP.barreja(a, c).t, [2, 0, 0, 0]);
-  // El que no es pot: raresa diferent, lloc diferent, amb ella mateixa, una que no hi és, sense granats
-  for (const [x, y] of [[q.i, c.i], [c.i, d.i], [c.i, c.i], [c.i, 999]]) assert.equal(EQUIP.combina(save, x, y), null);
-  const [pobre, e, f] = ambPeces([['os', 1], ['brasa', 1]], EQUIP.COST[1] - 1);
-  assert.equal(EQUIP.combina(pobre, e.i, f.i), null);
-  assert.ok(pobre.granats === EQUIP.COST[1] - 1 && pobre.equip.peces.length === 2 && !EQUIP.potCombinar(pobre));
-  pobre.granats++;
-  assert.deepEqual(EQUIP.properaParella(pobre), [e.i, f.i]);
-  // Dues de llegendàries no pugen més
-  const [ric, g, h] = ambPeces([['dent', 3], ['lluna', 3]]);
-  assert.ok(!EQUIP.parelles(ric, g).length && EQUIP.combina(ric, g.i, h.i) === null);
+test('millorar una peça: d’un en un o de deu en deu, amb el límit del seu grau', () => {
+  const [save, a] = ambPeces([['ferro', 1]], 1000);
+  assert.equal(EQUIP.sostre(a), 10);
+  const u = EQUIP.costMillora(a, 1);
+  assert.deepEqual(u, { n: 1, preu: EQUIP.preuNivell(0) });
+  assert.equal(EQUIP.millora(save, a.i), 1);
+  assert.deepEqual([a.l, save.granats], [1, 1000 - u.preu]);
+  // Deu de cop fan els que hi càpiguen, i costen el mateix que d'un en un
+  const d = EQUIP.costMillora(a, 10);
+  assert.equal(d.n, 9);
+  let suma = 0;
+  for (let l = 1; l < 10; l++) suma += EQUIP.preuNivell(l);
+  assert.equal(d.preu, suma);
+  // Sense prou granats per a tots, cap
+  save.granats = d.preu - 1;
+  assert.equal(EQUIP.millora(save, a.i, 10), 0);
+  save.granats++;
+  assert.deepEqual([EQUIP.millora(save, a.i, 10), a.l, save.granats], [9, 10, 0]);
+  save.granats = 999;
+  assert.deepEqual([EQUIP.millora(save, a.i), EQUIP.costMillora(a), save.granats], [0, { n: 0, preu: 0 }, 999]);
+  // Cada cop costa més
+  for (let l = 1; l < 60; l++) assert.ok(EQUIP.preuNivell(l) >= EQUIP.preuNivell(l - 1));
+  assert.ok(EQUIP.preuNivell(59) > 5 * EQUIP.preuNivell(0));
 });
 
-test('l’equip: posar, treure, desfer, el millor de cada lloc i la bossa plena', () => {
+test('vendre una peça torna els granats que s’hi han posat; bloquejada, ni es ven ni es trenca', () => {
+  const [save, a, b, c, d] = ambPeces([['dent', 3, 7], ['lluna', 3], ['neu', 3], ['serp', 3]], 0);
+  assert.equal(EQUIP.preuVenda(a), EQUIP.VEN[3] + EQUIP.posat(7));
+  assert.equal(EQUIP.bloqueja(save, a.i), true);
+  assert.deepEqual([EQUIP.ven(save, a.i), save.granats, save.equip.peces.length], [0, 0, 4]);
+  assert.ok(!EQUIP.materials(save, b).includes(a));
+  assert.equal(EQUIP.bloqueja(save, a.i), false);
+  assert.equal(EQUIP.ven(save, a.i), EQUIP.VEN[3] + EQUIP.posat(7));
+  assert.ok(save.granats === EQUIP.VEN[3] + EQUIP.posat(7) && !EQUIP.posada(save, 'amulet') && EQUIP.ven(save, a.i) === 0);
+  assert.ok(EQUIP.VEN.every((x, r) => !r || x > EQUIP.VEN[r - 1]));
+  // Pujar-ne una de grau per vendre-la mai no surt a compte
+  for (let r = 0; r < EQUIP.ULTIM; r++) assert.ok(EQUIP.VEN[r + 1] < 3 * EQUIP.VEN[r], `grau ${r}`);
+  assert.ok(c && d);
+});
+
+test('pujar una peça de grau: es queda, i se’n trenquen dues altres del mateix color', () => {
+  const [save, a, b, c, d, e] = ambPeces([['capell', 1, 6], ['corb', 2, 4], ['neu', 1], ['serp', 1, 2], ['ferro', 3]], 0);
+  // Ni les posades, ni les d'un altre color: el capell, la neu i el ferro es porten
+  assert.deepEqual(EQUIP.materials(save, a).map((p) => p.i), [d.i, b.i], 'les que valen menys, primer');
+  assert.deepEqual(EQUIP.materials(save, c).map((p) => p.i), [d.i, b.i]);
+  assert.ok(EQUIP.potPujar(save, a) && !EQUIP.potPujar(save, e) && EQUIP.perPujar(save) === a, 'primer, les que es porten; de les del mateix grau, la de més nivell');
+  const prev = EQUIP.pujada(a);
+  const x = EQUIP.combina(save, a.i, [b.i, d.i]);
+  assert.ok(x.peca === a && a.r === prev.r && a.r === 2 && a.l === 6 && a.m === 'capell', 'conserva el model i el nivell');
+  assert.deepEqual([x.granats, save.granats], [EQUIP.posat(4) + EQUIP.posat(2), EQUIP.posat(4) + EQUIP.posat(2)], 'els granats de les trencades tornen');
+  assert.ok(!EQUIP.peca(save, b.i) && !EQUIP.peca(save, d.i) && EQUIP.duta(save, a) && save.equip.peces.length === 3);
+  // El que no es pot: una de sola, la mateixa dos cops, una que es porta, una que no hi és
+  const [s2, f, g, h, k] = ambPeces([['os', 0], ['brasa', 0], ['lladre', 0], ['molsa', 0]]);
+  for (const L of [[g.i], [g.i, g.i], [g.i, k.i], [g.i, 99], [f.i, g.i]]) assert.equal(EQUIP.combina(s2, f.i, L), null, JSON.stringify(L));
+  assert.equal(s2.equip.peces.length, 4);
+  assert.ok(EQUIP.combina(s2, f.i, [g.i, h.i]).peca.r === 1);
+  // Una de llegendària no puja més
+  const [s3, m] = ambPeces([['dent', 8], ['lluna', 8], ['corall', 8]]);
+  assert.ok(!EQUIP.materials(s3, m).length && !EQUIP.potPujar(s3, m) && EQUIP.perPujar(s3) === null);
+});
+
+test('l’equip: posar, treure, el millor de cada lloc i la bossa plena', () => {
   const [save, a, b] = ambPeces([['espardenyes', 0], ['follet', 2]], 0);
   assert.deepEqual(EQUIP.potMillorar(save), ['botes']);
   assert.deepEqual(EQUIP.posaMillor(save), ['botes']);
   assert.ok(EQUIP.duta(save, b) && !EQUIP.potMillorar(save).length);
   assert.ok(EQUIP.posa(save, a.i) && EQUIP.duta(save, a) && !EQUIP.posa(save, 77));
   assert.ok(EQUIP.treu(save, 'botes') && !EQUIP.treu(save, 'botes') && EQUIP.sumari(save) === null);
-  EQUIP.posa(save, b.i);
-  assert.equal(EQUIP.desfes(save, b.i), EQUIP.DESFA[2]);
-  assert.ok(save.granats === EQUIP.DESFA[2] && !EQUIP.posada(save, 'botes') && save.equip.peces.length === 1);
-  assert.equal(EQUIP.desfes(save, b.i), 0);
-  // Amb la mateixa raresa no cal canviar la que es porta
-  const [s2, c] = ambPeces([['neu', 1], ['serp', 1]]);
+  // Amb el mateix grau i nivell no cal canviar la que es porta; amb més nivell, sí
+  const [s2, c, d] = ambPeces([['neu', 1], ['serp', 1]]);
   assert.ok(!EQUIP.potMillorar(s2).length && EQUIP.millor(s2, 'anell') === c);
-  // Quan no n'hi caben més, la que surt es desfà sola
-  while (s2.equip.peces.length < EQUIP.MAX_PECES) EQUIP.guarda(s2, EQUIP.nova('neu', 0, () => 0));
+  d.l = 1;
+  assert.ok(EQUIP.millor(s2, 'anell') === d);
+  // Quan no n'hi caben més, la que surt es ven sola
+  while (s2.equip.peces.length < EQUIP.MAX_PECES) EQUIP.guarda(s2, EQUIP.nova('neu', 0));
   const g = s2.granats;
-  const r = EQUIP.guarda(s2, EQUIP.nova('dent', 3, () => 0));
-  assert.deepEqual([r.granats, r.posada, s2.granats - g, s2.equip.peces.length], [EQUIP.DESFA[3], false, EQUIP.DESFA[3], EQUIP.MAX_PECES]);
+  const r = EQUIP.guarda(s2, EQUIP.nova('dent', 3));
+  assert.deepEqual([r.granats, r.posada, s2.granats - g, s2.equip.peces.length], [EQUIP.VEN[3], false, EQUIP.VEN[3], EQUIP.MAX_PECES]);
   assert.equal(new Set(s2.equip.peces.map((p) => p.i)).size, EQUIP.MAX_PECES, 'cada peça té un número propi');
 });
 
@@ -13132,11 +13175,13 @@ test('cada cofre del campament porta una peça, més bona com millor és el cofr
     assert.ok(got.equip.peca && got.equip.posada && save.equip.peces.length === 1, id);
     let k = 7;
     const rnd = () => ((k = (k * 48271) % 2147483647) / 2147483647);
-    const n = [0, 0, 0, 0];
+    const n = EQUIP.GRAUS.map(() => 0);
     for (let i = 0; i < 4000; i++) n[EQUIP.deCofre(id, rnd).r]++;
     const w = EQUIP.SURT[id];
     const tot = w.reduce((a, b) => a + b, 0);
-    w.forEach((x, r) => assert.ok(Math.abs(n[r] / 4000 - x / tot) < 0.03, `${id}, raresa ${r}: ${n}`));
+    n.forEach((x, r) => assert.ok(Math.abs(x / 4000 - (w[r] || 0) / tot) < 0.03, `${id}, grau ${r}: ${n}`));
+    // Els graus amb + no surten mai d'un cofre: s'han de fer
+    w.forEach((x, r) => assert.ok(!x || !EQUIP.mesos(r), `${id} dona un grau amb +`));
     mitjana[id] = n.reduce((a, x, r) => a + x * r, 0) / 4000;
   }
   assert.ok(mitjana.fusta < mitjana.ferro && mitjana.ferro < mitjana.or);
@@ -13151,31 +13196,75 @@ test('el desat: els vidres passen a granats, i l’equip es repara si ve malmès
   assert.equal(n(JSON.parse(JSON.stringify(vell))).cofres.ferro, 6);
   assert.equal(n({}).cofres.ferro || 0, 0);
   // Anada i tornada
-  const [save, a, b] = ambPeces([['capell', 2], ['lluna', 1]]);
+  const [save, a, b] = ambPeces([['capell', 2, 5], ['lluna', 1]]);
+  EQUIP.bloqueja(save, b.i);
   const torna = n(JSON.parse(JSON.stringify(save)));
   assert.deepEqual(torna.equip, save.equip);
+  // Les peces d'abans de la 0.084, amb quatre rareses, passen al grau del seu color
+  const E = n({ equip: { n: 4, peces: [0, 1, 2, 3].map((r) => ({ i: r + 1, m: 'neu', r, t: [1, 0, 0, 0] })), posat: { anell: 3 } } }).equip;
+  assert.deepEqual(E, { n: 4, peces: [0, 1, 3, 6].map((r, i) => ({ i: i + 1, m: 'neu', r, l: 0 })), posat: { anell: 3 } });
   // El que no s'entén se'n va; el que li falta, s'arregla
-  const E = n({ equip: { n: 2, peces: [{ i: 9, m: 'capell', r: 1, t: [5, 0, 0, 0] }, { i: 9, m: 'corb', r: 0, t: [0, 1, 0, 0] }, { i: 3, m: 'espasa', r: 0, t: [1] }, { i: 4, m: 'os', r: 9, t: [1] }, null, { i: 5, m: 'os', r: 0 }], posat: { casc: 9, guants: 9, amulet: 44 } } }).equip;
-  assert.deepEqual(E, { n: 9, peces: [{ i: 9, m: 'capell', r: 1, t: [2, 0, 0, 0] }, { i: 5, m: 'os', r: 0, t: [0, 0, 1, 0] }], posat: { casc: 9 } });
+  const F = n({ equip: { n: 2, peces: [{ i: 9, m: 'capell', r: 1, l: 99 }, { i: 9, m: 'corb', r: 0, l: 0 }, { i: 3, m: 'espasa', r: 0 }, { i: 4, m: 'os', r: 19 }, null, { i: 5, m: 'os', r: 0 }], posat: { casc: 9, guants: 9, amulet: 44 } } }).equip;
+  assert.deepEqual(F, { n: 9, peces: [{ i: 9, m: 'capell', r: 1, l: 10 }, { i: 5, m: 'os', r: 0, l: 0 }], posat: { casc: 9 } });
   for (const x of [7, [], { peces: 4 }, null]) assert.deepEqual(n({ equip: x }).equip, EQUIP.buit());
-  assert.ok(a && b);
+  assert.ok(a);
 });
 
-test('l’equip a l’Eixam: les xifres dels sis llocs se sumen a l’heroi, a tots per igual', () => {
+test('l’equip a l’Eixam: les xifres dels sis llocs i els trets oberts se sumen a l’heroi, a tots per igual', () => {
   const save = META.newSave();
-  EQUIP.omple(save, 3, () => 0, 0);
+  EQUIP.omple(save, 1, () => 0, 0, 10);
   const de = EQUIP.sumari(save);
-  assert.deepEqual([de.abast, de.cors, de.mal, de.velocitat, de.critics, de.ulti], [11, 4, 14, 7, 9, 24]);
-  assert.deepEqual(de.trets, { capell: 8, pitral: 8, ferro: 8, espardenyes: 8, serp: 8, dent: 8 });
+  assert.deepEqual([de.abast, de.cors, de.mal, de.velocitat, de.critics, de.ulti], ['capell', 'pitral', 'ferro', 'espardenyes', 'serp', 'dent'].map((m) => EQUIP.valor({ m, r: 1, l: 10 })));
+  assert.deepEqual(de.trets, { capell: 2, pitral: 2, ferro: 2, espardenyes: 2, serp: 2, dent: 2 });
+  assert.deepEqual([de.mes, de.mena, de.art.martell, de.art.escut], [{}, {}, { mal: 30, cad: 0 }, { mal: 15, cad: 0 }], 'el mateix artefacte se suma');
   for (const hero of Object.keys(ED.INICI)) {
     const a = nit({ ...HL.alEixam(hero, 3, {}, null) }).st;
     const b = nit({ ...HL.alEixam(hero, 3, {}, de) }).st;
     const d = (k) => Math.round((b[k] - a[k]) * 1000) / 1000;
-    assert.deepEqual([d('area'), d('maxHp'), d('dmg'), d('spd'), d('crit'), d('ulti'), d('fort'), d('dent')], [0.11, 4, 0.14, 0.07, 0.09, 0.24, 0.32, 0.48], hero);
+    assert.deepEqual([d('area'), d('maxHp'), d('dmg'), d('spd'), d('crit'), d('ulti'), d('fort'), d('dent')], [de.abast / 100, de.cors, de.mal / 100, de.velocitat / 100, de.critics / 100, de.ulti / 100, 0.08, 0.12], hero);
   }
+  // Amb tot llegendari, les ratlles obertes hi són totes
+  const ric = META.newSave();
+  EQUIP.omple(ric, 8, () => 0, 0);
+  const t = EQUIP.sumari(ric);
+  const x = nit({ ...HL.alEixam('fanaler', 3, {}, t) }).st;
+  const y = nit({ ...HL.alEixam('fanaler', 3, {}, { ...t, mes: {} }) }).st;
+  assert.deepEqual(Object.keys(t.mes).filter((k) => Math.abs(x[k] - y[k] - (EQUIP.QUE[k].cors ? t.mes[k] : t.mes[k] / 100)) > 1e-9), []);
   // Sense res posat, res no canvia
   assert.equal(EIX.create({ seed: 2, equip: null }).eq, null);
   assert.equal(EIX.create({ seed: 2, equip: EQUIP.sumari(META.newSave()) }).eq, null);
+});
+
+test('un tret que fa més fort un artefacte només toca aquell, i un d’element, els atacs d’aquell element', () => {
+  const fa = (o) => {
+    const s = ambTrets({ dent: 1 }, { ...o, crit: 0, first: null });
+    s.slots.length = 0;
+    EIX.take(s, { id: 'orbes' });
+    s.st.crit = 0;
+    const e = gent(s, 'taut', 50, 0, { hp: 1e8, maxHp: 1e8 });
+    for (let i = 0; i < 400; i++) {
+      Object.assign(e, { x: s.hero.x + 34, y: s.hero.y });
+      s.hero.inv = 1;
+      EIX.step(s, { x: 0, y: 0 });
+    }
+    return s.by.orbes;
+  };
+  const res = fa({});
+  assert.ok(res > 0);
+  assert.ok(Math.abs(fa({ art: { orbes: { mal: 50, cad: 0 } } }) / res - 1.5) < 0.12, `mal: ${fa({ art: { orbes: { mal: 50, cad: 0 } } }) / res}`);
+  assert.equal(fa({ art: { fona: { mal: 50, cad: 50 } } }), res);
+  assert.ok(fa({ art: { orbes: { mal: 0, cad: 50 } } }) > res);
+  // L'element, a tot cop que en sigui
+  const cop = (mena, by) => {
+    const s = ambTrets({ dent: 1 }, { mena });
+    s.st.crit = 0;
+    const e = gent(s, 'taut', 60, 0, { hp: 1e8, maxHp: 1e8 });
+    EIX.fereix(s, e, 1000, { by });
+    return 1e8 - e.hp;
+  };
+  const foc = Object.keys(ED.ARTEFACTES).find((a) => ED.ARTEFACTES[a].mena === 'foc');
+  const altre = Object.keys(ED.ARTEFACTES).find((a) => ED.ARTEFACTES[a].mena && ED.ARTEFACTES[a].mena !== 'foc');
+  assert.ok(Math.abs(cop({ foc: 40 }, foc) / cop({}, foc) - 1.4) < 0.01 && Math.abs(cop({ foc: 40 }, altre) / cop({}, altre) - 1) < 1e-6);
 });
 
 test('els trets que sumen: cada un toca la seva xifra', () => {
@@ -13304,7 +13393,7 @@ test('els anells: la serp enverina i la neu glaça, de tant en tant', () => {
 
 test('la partida desada guarda el que l’equip té a mig fer, i una de vella hi entra sense', () => {
   const save = META.newSave();
-  EQUIP.omple(save, 2, () => 0.4);
+  EQUIP.omple(save, 7, () => 0.4, null, 12);
   const s = camp({ seed: 3, hp: 20, equip: EQUIP.sumari(save) });
   passa(s, 1, { x: 1, y: 0 });
   Object.assign(s.eq, { morts: 7, pas: 55, alcat: true });
@@ -13314,8 +13403,11 @@ test('la partida desada guarda el que l’equip té a mig fer, i una de vella hi
   assert.deepEqual(t.st, s.st);
   delete d.eq;
   assert.equal(EIX.repren(JSON.stringify(d)).eq, null);
-  d.eq = { de: { trets: { espasa: 2 }, peces: [] } };
-  assert.equal(EIX.repren(JSON.stringify(d)).eq, null, 'un equip que no s’entén no trenca la partida');
+  const de = s.eq.de;
+  for (const mal of [{ trets: { espasa: 2 }, peces: [] }, { ...de, mes: { no: 3 } }, { ...de, art: { os: 4 } }, { ...de, mes: null }, { ...de, peces: [['capell', 1, [1, 0, 0, 0]], ['espasa', 1, 1]] }, { ...de, mena: { aire: 2 } }]) {
+    d.eq = { de: mal };
+    assert.equal(EIX.repren(JSON.stringify(d)).eq, null, 'un equip que no s’entén no trenca la partida');
+  }
 });
 
 test('tot el que fa una peça al camp es veu: cada senyal i cada esclat tenen el seu dibuix', () => {

@@ -14,7 +14,7 @@ import * as PANELL from './panells.js';
 import { DUNGEONS, ARMES, RULES, TROBADES, TRACTES } from './run.js';
 import * as CODEX from './codex.js';
 import { gains, rarDe } from './herois.js';
-import { potMillorar, potCombinar } from './equip.js';
+import { potMillorar, perPujar } from './equip.js';
 import { millores } from './millores-panell.js';
 import * as EQUIP from './equip-panell.js';
 import * as HEROIS from './herois-panell.js';
@@ -756,7 +756,7 @@ export function hubAvisos() {
     regal: COFRES.giftReady(save, c.o.day),
     fites: CODEX.claimable(save) > 0,
     herois: save.heroes.some((id) => META.canLevel(save, id)),
-    equip: potMillorar(save).length > 0 || potCombinar(save),
+    equip: potMillorar(save).length > 0 || !!perPujar(save),
     millores: META.potMillorar(save),
   };
   for (const b of c.node.querySelectorAll('[data-va]')) {

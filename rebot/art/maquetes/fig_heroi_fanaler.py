@@ -3,19 +3,20 @@ import sys
 from heroi import *
 ABR, ABR2, PEL, PEL2, REV, BOT, VERM, VERM2, FE, FE2, FE3, OR, CUIR, LL = '#2c3352', '#14162a', '#33406a', '#191e38', '#4c1f2a', '#2e2733', '#c4302e', '#5e1424', '#3a3e4e', '#171923', '#737c92', '#c99a4e', '#54382e', '#2fc4f0'
 CYAN = ('#1489c8', '#58dcfa', '#f2feff')
+VIDRE, CARA = ('#1f9cc8', '#0f4668', '#081a30', '#14587c'), '#f4feff'  # el vidre, del mig a la vora, i el blanc dels ulls i de la rialla
 fer = lambda s=5, m=2.2: taques(FE, FE2, m, 0.16, s, 0.25)
 
-def flama(g, nom, p, h, k=1.0, gir=0.0, inc=0.0, cols=CYAN):
+def flama(g, nom, p, h, k=1.0, gir=0.0, inc=0.0, cols=None):
     """Una llengua de foc que mira a càmera, ajaguda pel vent (gir, en graus)."""
-    B = g.R.T @ rot((0, 0, 1), gir); p = np.asarray(p, float); F = [(-0.45, 0.0), (-0.95, 0.5), (-0.62, 1.05), (-0.98, 1.65), (-0.3, 1.45), (0.05 + inc, 2.6), (0.28, 1.5), (0.8, 1.85), (0.68, 1.0), (0.92, 0.5), (0.45, 0.0)]
+    B = g.R.T @ rot((0, 0, 1), gir); p = np.asarray(p, float); cols = cols or CYAN; F = [(-0.45, 0.0), (-0.95, 0.5), (-0.62, 1.05), (-0.98, 1.65), (-0.3, 1.45), (0.05 + inc, 2.6), (0.28, 1.5), (0.8, 1.85), (0.68, 1.0), (0.92, 0.5), (0.45, 0.0)]
     for i, (c, s) in enumerate(zip(cols, (1, 0.68, 0.38))): g.posa(nom + str(i), placa(np.array(F) * h / 2.6 * s * np.array([k, 1]), 0.12, p + B @ A(0, 0.05 * i * h, 0.16 * i), B, r=0.03, suau=True), c, w=0, emet=1, res=0.09, ombra=0)
 
 def cap_fanal(g, c, T, k=1.0, cara='', vent=16.0, fl=1.0):
     """El fanal que porta per cap: ferro negre, el vidre fosc, la cara encesa i el foc que surt pel sostre obert. c: on seu, damunt de les espatlles."""
     q = lambda *v: c + T @ (A(*v) * k); P = lambda L: [(r * k, y * k) for r, y in L]; sq = quad(10); B = T @ rot((1, 0, 0), 10.5); zf = lambda y: 3.2 + (y - 0.9) * 0.186
     def llum(V, N):
-        L = (V - c) @ T / k; d = np.linalg.norm((L - A(0, 4.4, 3.4)) * A(0.72, 0.8, 0.5), axis=1); a, b, e = hexa('#1f9cc8'), hexa('#0f4668'), hexa('#081a30'); t = st(0.4, 2.9, d)[:, None]; u = st(2.4, 5.0, d)[:, None]; return (a * (1 - t) + b * t) * (1 - u) + e * u
-    g.posa('vidre', torn(P([(0, 0.9), (3.2, 0.9), (4.75, 9.2), (0, 9.2)]), c, T, ang=sq), '#14587c', w=0.9, emet=1, res=0.14, pell=llum, ombra=1)
+        L = (V - c) @ T / k; d = np.linalg.norm((L - A(0, 4.4, 3.4)) * A(0.72, 0.8, 0.5), axis=1); a, b, e = (hexa(x) for x in VIDRE[:3]); t = st(0.4, 2.9, d)[:, None]; u = st(2.4, 5.0, d)[:, None]; return (a * (1 - t) + b * t) * (1 - u) + e * u
+    g.posa('vidre', torn(P([(0, 0.9), (3.2, 0.9), (4.75, 9.2), (0, 9.2)]), c, T, ang=sq), VIDRE[3], w=0.9, emet=1, res=0.14, pell=llum, ombra=1)
     for i, (sx, sz) in enumerate(((-1, 1), (1, 1), (1, -1), (-1, -1))):
         g.posa('post%d' % i, U(con(q(3.25 * sx, 0.4, 3.25 * sz), q(4.85 * sx, 9.6, 4.85 * sz), 0.72 * k, 0.8 * k), con(q(3.2 * sx, 0.4, 3.2 * sz), q(3.0 * sx, -1.9, 3.0 * sz), 0.75 * k, 0.12 * k)), FE, w=1.0, res=0.12, brill=0.45, pell=fer(3 + i))
         g.posa('pin%d' % i, U(ovoide(q(5.0 * sx, 10.6, 5.0 * sz), (1.05 * k, 0.9 * k, 1.05 * k), T), con(q(5.05 * sx, 10.8, 5.05 * sz), q(5.9 * sx, 15.0, 5.9 * sz), 0.85 * k, 0.06 * k), k=0.4), FE, w=0.95, res=0.12, brill=0.45, pell=fer(8 + i))
@@ -30,11 +31,11 @@ def cap_fanal(g, c, T, k=1.0, cara='', vent=16.0, fl=1.0):
     al = 1.0 if cara != 'f' else 0.55; sac = -3 if cara == 'f' else 0
     U_ = [(-1.75, 0.95), (-0.2, 0.55), (1.45, -0.45), (1.25, -1.25), (0.0, -1.2), (-1.2, -0.55)]
     for s in (-1, 1):
-        for j, (e, col) in enumerate(((1.28, CYAN[1]), (1.0, '#f4feff'))): g.posa('ull%d%d' % (s, j), placa([(-x * s * k * e, y * k * e * al) for x, y in U_][::1 if s < 0 else -1], 0.14, q(2.0 * s, 6.5 + sac * 0.1, zf(6.5) + 0.35) + B @ A(0, 0, 0.12 * j), B, r=0.05), col, w=0, emet=1, res=0.06, ombra=0)
+        for j, (e, col) in enumerate(((1.28, CYAN[1]), (1.0, CARA))): g.posa('ull%d%d' % (s, j), placa([(-x * s * k * e, y * k * e * al) for x, y in U_][::1 if s < 0 else -1], 0.14, q(2.0 * s, 6.5 + sac * 0.1, zf(6.5) + 0.35) + B @ A(0, 0, 0.12 * j), B, r=0.05), col, w=0, emet=1, res=0.06, ombra=0)
         g.glow(q(2.0 * s, 6.5, zf(6.5) + 1.0), 3.4 * k, LL, 0.55)
     ob = {'': 1.0, 'a': 1.75, 'f': 0.8}.get(cara, 1.0); xs = np.linspace(-3.15, 3.15, 11); cor = lambda x: 0.13 * x * x - 0.2 if cara != 'f' else 0.35 - 0.06 * x * x
     dalt = [(x, cor(x) + (0.62 if i % 2 else 0.05) * (1 - 0.09 * x * x) * (1 if 0 < i < 10 else 0)) for i, x in enumerate(xs)]; baix = [(x, cor(x) - ob * ((0.45 if i % 2 else 1.35) * (1 - 0.088 * x * x)) * (1 if 0 < i < 10 else 0) - 0.03) for i, x in enumerate(xs)]
-    for j, (e, col) in enumerate(((0.32, CYAN[1]), (0.0, '#f4feff'))): g.posa('boca%d' % j, placa([(x * k, y * k) for x, y in dalt[::-1] + baix][::-1], 0.14, q(0, 3.15, zf(3.15) + 0.32) + B @ A(0, 0, 0.12 * j), B, r=0.05).infla(e * k * 0.6), col, w=0, emet=1, res=0.06, ombra=0)
+    for j, (e, col) in enumerate(((0.32, CYAN[1]), (0.0, CARA))): g.posa('boca%d' % j, placa([(x * k, y * k) for x, y in dalt[::-1] + baix][::-1], 0.14, q(0, 3.15, zf(3.15) + 0.32) + B @ A(0, 0, 0.12 * j), B, r=0.05).infla(e * k * 0.6), col, w=0, emet=1, res=0.06, ombra=0)
     # el foc que s'escapa: una cabellera ajaguda pel vent
     for i, (x, z, H, b, gi) in enumerate(((0.2, -1.6, 13.5, 1.15, 1.0), (-1.9, -1.4, 11.5, 1.0, 1.9), (2.0, -1.2, 9.6, 1.0, 0.3), (-2.9, -0.4, 8.4, 0.85, 2.7), (0.6, 0.2, 8.2, 0.95, 0.7), (2.7, 0.2, 6.0, 0.8, -0.2))): flama(g, 'foc%d' % i, q(x, 12.6, z), H * k * fl, b, vent * gi, 0.1)
     g.glow(q(-1.5, 17, 0), 10.5 * k, LL, 0.5); g.glow(q(0, 5, 2), 8.5 * k, LL, 0.2); g.fanal(q(0, 1.0, 8.5), LL, 0.9, 13.0); g.fanal(q(0, 17.0, 6.0), LL, 0.7, 12.0); g.fanal(q(0, -3.5, 4.0), LL, 0.6, 9.0); return q

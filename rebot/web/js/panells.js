@@ -13,7 +13,7 @@ import { sortida } from './equip-panell.js';
 import { fragments, heroiNou } from './herois-panell.js';
 import { SURTEN } from './fragments.js';
 import { rarDe } from './herois.js';
-import { RARS, SURT } from './equip.js';
+import { GRAUS, SURT, colorDe } from './equip.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -235,8 +235,8 @@ export function chestsPanel(c) {
     w.forEach((x, r) => {
       if (!x) return;
       const o = el('b', null, T('{n} %', { n: Math.round((100 * x) / tot) }));
-      o.style.color = RARS[r].color;
-      o.setAttribute('aria-label', `${tr(RARS[r].name)}: ${Math.round((100 * x) / tot)} %`);
+      o.style.color = colorDe(r);
+      o.setAttribute('aria-label', `${tr(GRAUS[r].name)}: ${Math.round((100 * x) / tot)} %`);
       odds.append(o);
     });
     tx.append(odds);
@@ -302,7 +302,7 @@ export function openOne(c, id) {
     loot.append(cell(iconEl('granat', 34), `+${got.granats}`, 'granats'));
     if (got.gift) loot.append(cell(iconEl('bossa', 34), '+1', 'relíquia de sortida'));
     body.insertBefore(sortida(got.equip), loot);
-    if (got.equip.peca.r > 1) A.play('fusio');
+    if (got.equip.peca.r > 2) A.play('fusio');
     if (save.cofres[id] > 0) {
       body.append(button(T('Obre’n un altre ({n})', { n: save.cofres[id] }), () => {
         close(true);

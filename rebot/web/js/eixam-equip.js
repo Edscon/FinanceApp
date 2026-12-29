@@ -3,8 +3,8 @@
 //
 // Les xifres dels llocs i la meitat dels trets són números que se sumen als de l'heroi (vegeu `suma`). Els altres fan passar coses: quan el toquen, quan
 // mata, quan camina, quan obre un cofre o quan llança la ulti.
-import { PECES } from './equip.js';
-import { FOES } from './eixam-dades.js';
+import { PECES, GRAUS, QUE } from './equip.js';
+import { FOES, ARTEFACTES, MENES } from './eixam-dades.js';
 
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
 
@@ -27,7 +27,9 @@ export const Q = {
 // tornar a fer cada cosa; alcat: el corall ja ha fet servei; guarda: fins quan dura la campaneta
 export const equipat = (de) => (de && de.peces && de.peces.length ? { de, capell: 0, pas: 0, llegues: 0, morts: 0, focs: [], llagrimes: [], cd: {}, alcat: false, guarda: 0 } : null);
 // Si el que porta una partida desada encara té sentit
-export const bo = (eq) => !!eq && !!eq.de && !!eq.de.trets && Object.keys(eq.de.trets).every((m) => PECES[m]) && Array.isArray(eq.de.peces) && eq.de.peces.every((p) => PECES[p[0]]);
+const conjunt = (o, clau, val) => !!o && typeof o === 'object' && Object.keys(o).every((k) => clau(k) && val(o[k]));
+export const bo = (eq) => !!eq && !!eq.de && conjunt(eq.de.trets, (m) => PECES[m], Number.isFinite) && conjunt(eq.de.mes, (k) => k in QUE, Number.isFinite) && conjunt(eq.de.mena, (k) => MENES[k], Number.isFinite)
+  && conjunt(eq.de.art, (k) => ARTEFACTES[k], (v) => !!v && Number.isFinite(v.mal) && Number.isFinite(v.cad)) && Array.isArray(eq.de.peces) && eq.de.peces.every((p) => Array.isArray(p) && PECES[p[0]] && GRAUS[p[1]]);
 
 // La xifra d'un tret, o 0 si no es porta
 export const tret = (s, m) => (s.eq && s.eq.de.trets[m] ? PECES[m].x(s.eq.de.trets[m]) : 0);
@@ -54,9 +56,20 @@ export function suma(s, st) {
   st.sort += t('trevol');
   st.remata = Math.max(st.remata, t('calavera'));
   st.dent += t('dent');
+  // El que obren els graus. L'escomesa d'esquivar es junta amb la que ja es té, i els cors es compten en mitjos
+  for (const k in de.mes) {
+    if (k === 'esq') st.esq = junta(st.esq, de.mes.esq / 100);
+    else st[k] += QUE[k].cors ? de.mes[k] : de.mes[k] / 100;
+  }
   const m = tret(s, 'molsa');
   if (m) st.regen = st.regen ? 1 / (1 / st.regen + 1 / m) : m;
 }
+
+// El que hi posa l'equip a un artefacte (també si és mig d'un de fos): el mal, i com ataca de seguit
+const dArt = (s, a, k) => (s.eq ? 1 + a.ids.reduce((n, id) => n + (s.eq.de.art[id] ? s.eq.de.art[id][k] : 0), 0) / 100 : 1);
+export const malArt = (s, a) => dArt(s, a, 'mal');
+export const cadArt = (s, a) => dArt(s, a, 'cad');
+export const malMena = (s, mena) => (mena && s.eq && s.eq.de.mena[mena] ? 1 + s.eq.de.mena[mena] / 100 : 1);
 
 // U: el que cal del motor (vegeu eixam.js): near, hurt, blast, forca
 export function equips(U) {

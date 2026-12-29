@@ -3,6 +3,7 @@ import sys, importlib
 from heroi import *
 H = lambda n: next(importlib.import_module(p + n) for p in ('fig_heroi_', 'fig_nou_') if importlib.util.find_spec(p + n))
 C = A(0, 9.0, 0)
+VIDRE = ('#1f9cc8', '#0f4668', '#081a30')  # el vidre del Fanaler, del mig cap a fora
 
 def bufanda(g, c, T, r, col, col2, k=1.5, cua=True):
     t = np.linspace(0, 2 * np.pi, 57); g.posa('buf', tubm(np.array([c + T @ A(r * np.sin(q), 0.4 * np.sin(2 * q), r * np.cos(q)) for q in t]), k * (1 + 0.1 * np.sin(5 * t)), 11), col, w=1.0, pell=drap(col, col2, 5, 0.6))
@@ -11,7 +12,7 @@ def bufanda(g, c, T, r, col, col2, k=1.5, cua=True):
 def fanaler(g, T):
     """El fanal, arrodonit: vidre fosc, gàbia de ferro negre amb punxes, i la mateixa mala cara a dins."""
     F = H('fanaler'); q = lambda *v: C + T @ A(*v); r = 7.8; vid = ovoide(C, (r, r, r)); f = lambda x, y: toca(vid, q(x, y, 0), T @ A(0, 0, -1))
-    def llum(V, N): L = (V - C) @ T; d = np.linalg.norm((L - A(0, -0.6, 7.0)) * A(0.66, 0.8, 0.6), axis=1); t = st(0.6, 3.6, d)[:, None]; u = st(3.0, 7.4, d)[:, None]; return (hexa('#1f9cc8') * (1 - t) + hexa('#0f4668') * t) * (1 - u) + hexa('#081a30') * u
+    def llum(V, N): L = (V - C) @ T; d = np.linalg.norm((L - A(0, -0.6, 7.0)) * A(0.66, 0.8, 0.6), axis=1); t = st(0.6, 3.6, d)[:, None]; u = st(3.0, 7.4, d)[:, None]; return (hexa(VIDRE[0]) * (1 - t) + hexa(VIDRE[1]) * t) * (1 - u) + hexa(VIDRE[2]) * u
     g.posa('vidre', vid, '#14587c', w=1.0, emet=1, res=0.14, pell=llum)
     for i, a in enumerate((-56, 56, 118, 180, 242)): g.posa('gab%d' % i, tubm(np.array([q(np.sin(np.radians(a)) * r * np.cos(e), r * np.sin(e), np.cos(np.radians(a)) * r * np.cos(e)) for e in np.linspace(-1.25, 1.25, 21)]), 0.85, 9), F.FE, w=1.0, brill=0.4, pell=F.fer(3 + i)); d = T @ A(np.sin(np.radians(a)), 0.55, np.cos(np.radians(a))); g.posa('pun%d' % i, con(C + d * 6.6, C + d * 10.6, 1.35, 0.08), F.FE, w=0.95, brill=0.4, res=0.12, pell=F.fer(9 + i))
     g.posa('cer', torn([(0, 5.0), (6.6, 5.0), (7.0, 5.7), (6.2, 6.8), (0, 6.8)], C, T), F.FE, w=1.1, res=0.14, brill=0.45, pell=F.fer(6)); B = T @ rot((1, 0, 0), 4)
