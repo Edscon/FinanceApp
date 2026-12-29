@@ -56,7 +56,7 @@ export function mapes(c) {
   return list;
 }
 
-function quadret(cls, icona, label, onClick) {
+export function quadret(cls, icona, label, onClick) {
   const b = el('button', `quadret ${cls}`);
   b.type = 'button';
   b.setAttribute('aria-label', tr(label));
@@ -196,7 +196,7 @@ function premis(p, pla = false) {
     q.append(ic, el('b', null, num(n)));
     box.append(q);
   };
-  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['claus', 'clau'], ['torxes', 'torxa']]) if (p[k]) posa(`de-${k}`, iconEl(ic, pla ? 21 : 24), p[k]);
+  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['claus', 'clau'], ['torxes', 'torxa'], ['espelmes', 'espelma']]) if (p[k]) posa(`de-${k}`, iconEl(ic, pla ? 21 : 24), p[k]);
   const C = {};
   for (const id of [...(p.cofre ? [p.cofre] : []), ...(p.cofres || [])]) C[id] = (C[id] || 0) + 1;
   for (const id in C) posa('de-cofre', spriteEl(COFRES[id].art, pla ? 27 : 30), C[id]);

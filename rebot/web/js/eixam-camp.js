@@ -13,6 +13,14 @@ export const SOLAR = 150;
 // alt: fins on puja el dibuix (amagaria qui passa pel darrere). ferm: no es trenca quan hi envesteixen. fusta: en trencar-se fa estelles.
 // llums: [x, y, radi, color, força], la claror que fa. flames: [x, y, mida], espelmes que cremen.
 export const COSES = {
+  mas_pilar: { a: 3, r: 7, dy: -2, alt: 38, ferm: true },
+  mas_mur: { a: 19, r: 5.5, dy: -2, alt: 48, ferm: true },
+  mas_reixa: { a: 13, r: 5, dy: -1, alt: 22 },
+  mas_gabia: { a: 2, r: 8.5, dy: -2, alt: 28, ferm: true },
+  mas_ossos: { a: 6, r: 4.5, dy: -1, alt: 14 },
+  mas_runes: { a: 9, r: 6.5, dy: -2, alt: 24, ferm: true },
+  mas_cep: { a: 10, r: 4.5, dy: -1, alt: 28, fusta: true },
+  mas_braser: { a: 1, r: 6, dy: -1, alt: 18, ferm: true },
   nit_tomba1: { a: 5.5, r: 5, dy: -1, alt: 24, llums: [[-3, -2, 34, '#ffb35a', 0.5]], flames: [[-3.9, 0.3, 1], [-1.7, 1.7, 0.8]] },
   nit_tomba2: { a: 10, r: 5, dy: -1, alt: 20 },
   nit_creu1: { a: 3, r: 5, dx: 1.5, dy: -2, alt: 32 },
@@ -427,6 +435,69 @@ const GEODA = {
     ],
   },
 };
+// La masmorra dels safirs: les cel·les, la sala dels turments, l'ossera, el cos de guàrdia i el que ja s'ha ensorrat
+const MASMORRA = {
+  celles: {
+    to: '#5d6a82',
+    terra: ['terra_ferros', 'terra_palla', 'terra_petjades', 'terra_ferros', 'terra_palla'],
+    gran: [[['mas_mur', 0, -16], ['mas_ossos', 50, 30]]],
+    petites: [
+      [['mas_reixa', -4, -12], ['mas_ossos', 40, 26]],
+      [['mas_gabia', 0, -10]],
+      [['mas_mur', 6, -14, 1]],
+      [['mas_pilar', -26, -10], ['mas_reixa', 34, 20, 1]],
+      [['mas_ossos', -8, -4]],
+    ],
+  },
+  turments: {
+    to: '#7a5a5c',
+    terra: ['terra_claus', 'terra_cendra', 'terra_ferros', 'terra_carbo', 'terra_claus'],
+    gran: [[['mas_cep', 0, -12], ['mas_braser', -44, 26], ['mas_gabia', 46, 22]]],
+    petites: [
+      [['mas_braser', 4, -6]],
+      [['mas_cep', -4, -10, 1], ['mas_ossos', 40, 24]],
+      [['mas_gabia', -14, -10, 1], ['mas_braser', 34, 20]],
+      [['mas_pilar', 0, -12]],
+      [['mas_cep', 8, -8]],
+    ],
+  },
+  ossera: {
+    to: '#79725f',
+    terra: ['terra_ossos', 'terra_ossos', 'terra_cendra', 'terra_ossos', 'terra_petjades'],
+    gran: [[['nit_sarcofag', 0, -14], ['mas_ossos', -46, 24], ['mas_ossos', 44, 30, 1]]],
+    petites: [
+      [['mas_ossos', -18, -8], ['mas_ossos', 28, 16, 1]],
+      [['nit_sarcofag', 2, -8, 1]],
+      [['mas_ossos', 0, -6]],
+      [['mas_pilar', -20, -12], ['mas_ossos', 24, 18]],
+      [['mas_runes', 0, -6, 1], ['mas_ossos', -38, 20]],
+    ],
+  },
+  guardia: {
+    to: '#566078',
+    terra: ['terra_claus', 'terra_petjades', 'terra_carbo', 'terra_claus', 'terra_cendra'],
+    gran: [[['mas_braser', 0, -10], ['mas_pilar', -46, -16], ['mas_pilar', 46, -16, 1]]],
+    petites: [
+      [['mas_pilar', 0, -12]],
+      [['mas_braser', -22, -8], ['mas_pilar', 30, 6, 1]],
+      [['mas_reixa', 0, -10, 1]],
+      [['mas_braser', 6, 0]],
+      [['mas_pilar', -30, -14], ['mas_pilar', 30, 18, 1]],
+    ],
+  },
+  ensorrada: {
+    to: '#5a5f6c',
+    terra: ['terra_cendra', 'terra_ferros', 'terra_cendra', 'terra_ossos', 'terra_petjades'],
+    gran: [[['nit_pou', 0, -14], ['mas_runes', -46, 26], ['mas_mur', 40, 34, 1]]],
+    petites: [
+      [['mas_runes', 0, -8], ['mas_ossos', 40, 22, 1]],
+      [['mas_mur', -4, -14]],
+      [['mas_runes', -26, -10, 1], ['mas_runes', 26, 16]],
+      [['mas_pilar', 10, -12, 1], ['mas_runes', -34, 18]],
+      [['mas_reixa', 0, -6]],
+    ],
+  },
+};
 // Els llocs: un per nit, cadascun amb cinc barris. fons: la imatge del terra, que es repeteix. nit: el color de la fosca.
 export const LLOCS = {
   cementiri: { fons: 'camp_nit', base: '#545864', nit: '#a2a5b0', barris: CEMENTIRI },
@@ -434,6 +505,7 @@ export const LLOCS = {
   farga: { fons: 'camp_farga', base: '#655650', nit: '#aea19b', barris: FARGA },
   vila: { fons: 'camp_vila', base: '#5b5363', nit: '#a8a0b0', barris: VILA },
   geoda: { fons: 'camp_geoda', base: '#544f72', nit: '#a4a0b8', barris: GEODA },
+  masmorra: { fons: 'camp_masmorra', base: '#444a58', nit: '#23252e', barris: MASMORRA }, // la dels safirs
   far: { fons: 'camp_far', base: '#17324a', nit: '#3e4c84', barris: {} }, // dalt d'una torre: no hi ha barris (eixam-far-dibuix.js)
 };
 const NOMS = {};

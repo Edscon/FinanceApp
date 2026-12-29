@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.088",
+ "versio": "0.089",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4533,22 +4533,25 @@
    "bloc": "Modes nous",
    "nom": "La masmorra dels safirs",
    "versio": "0.089",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Una sala a les fosques amb el temps comptat, per anar a buscar safirs.",
    "fet": [
-    "Tres minuts, sense portals ni cap final.",
+    "Tres minuts a les fosques, sense portals ni cap final.",
     "Dues entrades al dia, i cada una gasta una espelma blava, que costa d’aconseguir.",
     "Safirs escampats per terra. Els enemics només deixen experiència.",
-    "Fanals apagats: si t’hi estàs deu segons, s’encenen i te’n donen més.",
-    "En acabar, el total, el botó d’1,5 i tornar a l’inici."
-   ],
-   "falta": [
-    "Proves completes i lliurament."
+    "Fanals apagats: si t’hi estàs deu segons, s’encenen i te’n donen més. Una fletxa diu cap on és el més proper.",
+    "Mesurat amb el jugador automàtic: uns 100 safirs sense cap millora, uns 125 amb un heroi a mig fer, i 300 com a màxim.",
+    "En acabar, el total, el botó d’1,5 i tornar a l’inici, on surt el que has aconseguit.",
+    "470 proves de regles i 56 recorreguts per les pantalles tocades, tots bé."
    ],
    "captures": [
     {
+     "fitxer": "shots/613-masmorra-targeta.jpg",
+     "peu": "La targeta, amb les entrades que et queden."
+    },
+    {
      "fitxer": "shots/611-masmorra.jpg",
-     "peu": "La masmorra dels safirs, encenent un fanal."
+     "peu": "A les fosques, encenent un fanal."
     },
     {
      "fitxer": "shots/612-masmorra-final.jpg",
@@ -4559,14 +4562,28 @@
   {
    "nom": "L’Arena",
    "versio": "0.090",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Aguantar tant com puguis, tothom amb les mateixes cartes.",
-   "inclou": [
-    "Abans de començar tries un heroi d’entre tres, una sola peça d’equip i una habilitat.",
-    "Els enemics no paren de créixer. Compta el temps.",
+   "fet": [
+    "Abans de començar tries un heroi d’entre tres, una sola peça d’equip i una habilitat. Aquí no compten ni les teves millores ni el teu equip.",
+    "Un clos nou, amb el públic a la graderia. Els enemics no paren de créixer, i compta el temps.",
     "Rànquing de la setmana, amb podi, la llista a sota i el teu lloc sempre a la vista.",
-    "Premi segons el lloc on quedes.",
-    "Aquí encara juga contra marques de mostra. La gent de debò arriba amb els comptes."
+    "Premis segons el lloc on quedes. Es donen cada dilluns.",
+    "Tres entrades al dia.",
+    "De moment es juga contra marques de mostra, i la pantalla ho diu. La gent de debò arriba amb els comptes."
+   ],
+   "falta": [
+    "Proves de tot el joc i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/614-arena-rang.jpg",
+     "peu": "El rànquing de la setmana."
+    },
+    {
+     "fitxer": "shots/615-arena.jpg",
+     "peu": "El clos, amb el públic."
+    }
    ]
   },
   {

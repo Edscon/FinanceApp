@@ -7,6 +7,7 @@ import { mida, pinta, midaMostra, pintaMostra, resolucio, esFerit, escala, LLETR
 import * as MO from './eixam-mostra.js';
 import * as FE from './eixam-efectes.js';
 import * as OR from './eixam-or.js';
+import * as SD from './eixam-sala-dibuix.js';
 import * as VI from './eixam-viatge.js';
 import * as RV from './eixam-rang.js';
 import * as FD from './eixam-far-dibuix.js';
@@ -37,6 +38,7 @@ import { alEixam } from './herois.js';
 import * as EQUIP from './equip.js';
 import * as PROESA from './proeses.js';
 import { suma } from './monedes.js';
+import * as MAS from './masmorra.js';
 import { ending } from './final.js';
 import * as AN from './anuncis.js';
 import { PAL, llumDe, postura, prepare, clearSprites, quedaNomes } from './art.js';
@@ -68,6 +70,7 @@ const net = () => ({
   ...GDD.nou(), // els cristalls de la Geoda que es trenquen
   caps: CPD.nou(), // les entrades i els canvis dels caps finals
   ...IND.nou(), // els llocs del camp i el que fan les coses que cauen
+  ...SD.nou(), // la masmorra dels safirs: el comptador i els fanals
   ...EN.nou(), // les eines que cauen: la guadanya, el martell…
   ...FOD.nou(), // el que fan els artefactes fosos
   ...UD.nou(), // la ulti: la franja, el que deixa i el botó
@@ -110,8 +113,7 @@ export function inicia(o) {
   const primera = o.prova ? o.prova.get('primera') === 'si' : !save.stats.nits;
   const s = o.nit || X.create({
     seed: o.seed ?? Math.floor(RND() * 1e9),
-    nit: MAPES.includes(o.quina) ? o.quina : RUTA[0], un: !!o.un, pas: o.pas,
-    grau: o.grau || 0, fons: o.fons || 0,
+    ...(o.sala ? { sala: true } : { nit: MAPES.includes(o.quina) ? o.quina : RUTA[0], un: !!o.un, pas: o.pas, grau: o.grau || 0, fons: o.fons || 0 }),
     ...de,
     rank: rang ? +rang : de.rank,
     oberts: o.prova && o.prova.get('oberts') === 'tots' ? PROESA.TANCATS_TOTS : PROESA.oberts(save),
@@ -287,12 +289,42 @@ function diuFons({ de, fins }) {
   return fins >= FONS.max ? 'Has arribat al fons de l’Abisme' : n > 1 ? T('Has baixat {n} nivells de cop: ara, l’Abisme {k}', { n, k: fins + 1 }) : T('Abisme {n} superat: ara, el {k}', { n: fins, k: fins + 1 });
 }
 
+// La masmorra dels safirs: caigui com caigui, el que s'hi ha recollit no es perd
+function acabaSala(won, quit) {
+  const { s, save, o } = E;
+  const got = MAS.tanca(save, { safirs: s.sala.safirs, fanals: s.sala.fanals, kills: s.kills, level: s.level });
+  o.store();
+  let mes = 0;
+  ending({
+    won,
+    title: won ? 'Temps esgotat' : quit ? 'Retirada' : 'Has caigut',
+    sub: nomNit(s),
+    gran: [rellotge(s.t), 'Temps'],
+    note: got.record && got.abans ? 'No n’havies tret mai tants' : got.abans ? T('El màxim que n’has tret: {n}', { n: num(Math.max(got.abans, got.safirs)) }) : '',
+    path: null,
+    stats: [[rellotge(s.t), 'temps'], [num(s.kills), 'enemics'], [s.sala.fanals, 'fanals'], [s.level, 'nivell']],
+    relics: s.slots.map(idDe),
+    mal: PANELL.quiPica(s, 6),
+    loot: { safirs: got.safirs, chests: [] },
+    onMes: () => {
+      mes = MAS.mes(save, got.safirs);
+      o.store();
+      return mes;
+    },
+    onDone: () => {
+      tanca();
+      o.onFi(suma({ safirs: got.safirs + mes }));
+    },
+  });
+}
+
 function acaba(won, quit = false) {
   if (E.fet) return;
   E.fet = true;
   const { s, save, o } = E;
   UI.pauseButton(false);
   if (o.guarda) o.guarda(null);
+  if (s.sala) return acabaSala(won, quit);
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     un: s.un, nit: s.nit, tranquils: s.tranq.morts,
@@ -349,7 +381,7 @@ export function pausa() {
   UI.settings({
     run: true,
     opts: E.save.opts,
-    note: [put(`${h.name}, ${nomNit(E.s)}. ${E.s.un ? T('Guanyes quan vences {name}', { name: tr(NITS[E.s.nit].el) }) : T('Mapa {n} de {total}', { n: E.s.mapa + 1, total: PASSOS })}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina per carregar el molinet; atura’t i pica tot el que tens al voltant.')],
+    note: [put(`${h.name}, ${nomNit(E.s)}. ${E.s.sala ? T('Has recollit {n} safirs', { n: num(E.s.sala.safirs) }) : E.s.un ? T('Guanyes quan vences {name}', { name: tr(NITS[E.s.nit].el) }) : T('Mapa {n} de {total}', { n: E.s.mapa + 1, total: PASSOS })}.`), put(`${tr(TRETS[E.s.hero.type].name)}${['', ' II', ' III', ' IV'][E.s.tret.rang]}: ${tretDiu(E.s.hero.type, E.s.tret.rang, num)}`), tr('Camina per carregar el molinet; atura’t i pica tot el que tens al voltant.')],
     relics: E.s.slots.map(idDe),
     relicsName: E.s.tro.total ? 'Artefactes i troballes' : 'Artefactes',
     trob: E.s.tro.ordre.map((k) => [iconaDe(k), E.s.tro.n[k]]),
@@ -520,6 +552,7 @@ function passa(ev) {
   const h = s.hero;
   if (s.far && FD.senyal(E, ev, { avisa, anell })) return;
   if (IND.senyal(E, ev, { avisa, anell })) return;
+  if (E.s.sala && SD.senyal(E, ev, { avisa, anell })) return;
   if (MCD.senyal(E, ev, { anell, so: (nom, gap) => A.play(nom, undefined, gap) })) return;
   if (CPD.senyal(E, ev, EINES) || VLD.senyal(E, ev, EINES) || GDD.senyal(E, ev, EINES)) return;
   if (ev.t === 'ulti' && !E.mostra) {
@@ -612,6 +645,7 @@ function passa(ev) {
       break;
     }
     case 'esclat': {
+      if (E.s.sala && ev.by === 'fanal') break; // a la masmorra, l'onada del fanal és de llum, i deixa veure els safirs que en surten
       const clau = ESCLAT[ev.by] && ev.k !== 'lava' ? ev.by : ev.k;
       const [col0, so, sac, runa] = ESCLAT[clau] || ESCLAT.martell;
       const col = FOD.to(E, ev.by, col0);
@@ -805,7 +839,8 @@ function passa(ev) {
     case 'queda':
       E.quedaT = 1;
       if (ev.n < 30) break;
-      avisa({ text: 'Queda un minut', sub: T('Després ve {el}', { el: tr(NITS[s.nit].el) }), color: '#ffcf6e', dur: 2.2 });
+      if (s.sala) avisa({ text: 'Queda un minut', color: SD.BLAU, dur: 2.2 });
+      else avisa({ text: 'Queda un minut', sub: T('Després ve {el}', { el: tr(NITS[s.nit].el) }), color: '#ffcf6e', dur: 2.2 });
       A.play('minut');
       A.buzz(20);
       break;
@@ -1613,6 +1648,7 @@ function anima(dt) {
   OR.avanca(E, dt);
   VI.avanca(E, dt);
   IND.avanca(E, dt);
+  SD.avanca(E, dt);
   MCD.avanca(E, dt);
   VLD.avanca(E, dt);
   VLD.envelleix(E, dt);
@@ -1770,7 +1806,7 @@ export function tick(dt, cec = false) {
   if (!E) return;
   for (const ev of s.events.splice(0)) passa(ev);
   anima(dt);
-  if (s.phase === 'joc') {
+  if (s.phase === 'joc' && !s.sala) {
     const a = RV.passat(E);
     if (a) {
       avisa(a);

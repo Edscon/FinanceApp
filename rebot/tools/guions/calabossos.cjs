@@ -24,7 +24,7 @@ module.exports = async (page, shot) => {
   // ---- Campament ----
   const card = (id) => page.locator(`.mapa[data-id="${id}"]`);
   const maps = async () => {
-    await page.click('.ala.modes');
+    await page.click('.flanc.modes');
     await page.waitForSelector('.rotlle.mapes', { timeout: 4000 });
     await page.waitForTimeout(300);
   };

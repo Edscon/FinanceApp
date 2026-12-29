@@ -21,6 +21,7 @@ import * as VI from './eixam-viatge.js';
 import { pintaCara } from './cares.js';
 import * as FD from './eixam-far-dibuix.js';
 import * as IND from './eixam-indrets-dibuix.js';
+import * as SD from './eixam-sala-dibuix.js';
 import * as MCD from './eixam-minicaps-dibuix.js';
 import * as VLD from './eixam-vila-dibuix.js';
 import * as GDD from './eixam-geoda-dibuix.js';
@@ -293,6 +294,7 @@ function llum(E) {
   };
   const h = s.hero;
   if (s.far) FD.llum(E, c, lamp);
+  else if (s.sala) SD.llum(E, lamp);
   else lamp(h.x, h.y - 6, 176, '#cfdde6', 0.3); // una claror ampla i fluixa: enlloc no és negra nit
   lamp(h.x, h.y - 6, 46 + 14 * s.load, llumDe(h.type), 0.2 + 0.16 * s.load);
   GDD.llum(E, lamp);
@@ -341,7 +343,7 @@ function llum(E) {
 function foscor(E, x, y) {
   const h = E.s.hero;
   let k = clamp((hyp(x - h.x, y - h.y) - 62) / 62, 0, 1);
-  for (const l of E.s.lamps) if (l.lit) k = Math.min(k, clamp((hyp(x - l.x, y - l.y) - 60) / 55, 0, 1));
+  for (const l of E.s.sala ? E.s.sala.F : E.s.lamps) if (l.lit || l.ple) k = Math.min(k, clamp((hyp(x - l.x, y - l.y) - 60) / 55, 0, 1));
   return k;
 }
 
@@ -2199,6 +2201,7 @@ function escena(E) {
   VLD.ordena(E, L, dins);
   GDD.ordena(E, L, dins);
   CPD.ordena(E, L);
+  if (s.sala) SD.ordena(E, L, dins);
   UD.ordena(E, L);
   TXD.ordena(E, L);
   L.sort((a, b) => a[0] - b[0]);
@@ -2261,6 +2264,7 @@ function escena(E) {
   UD.sobre(E);
   OR.sobre(E);
   IND.sobre(E, dins);
+  if (s.sala) SD.sobre(E, dins);
   // La vida del que porta premi, i qui està atordit
   for (const e of s.foes) {
     if (e.dead || e.sota || e.calm || GDD.amagat(e) || CPD.amagat(e) || !dins(e)) continue;
@@ -2476,8 +2480,8 @@ function marcador(E) {
   const q = Math.round(15 * u);
   ctx.drawImage(icon('skull', q), 13 * u, y - q / 2 - 0.5 * u, q, q);
   retol(ctx, String(s.kills), 33 * u, y, 15 * u, PAL.bone, 'left');
-  if (!s.far) {
-    // L'or (dalt del far no hi ha res per comprar) i els fanals encesos
+  if (!s.far && !s.sala) {
+    // L'or (dalt del far i a la masmorra no hi ha res per comprar) i els fanals encesos
     y += 22 * u;
     OR.comptador(E, 20.5 * u, y);
     if (!s.portal) {
@@ -2493,6 +2497,7 @@ function marcador(E) {
   const b = s.boss;
   let y2 = y1;
   if (s.far) y2 = FD.marcador(E, y1);
+  else if (s.sala) y2 = SD.marcador(E, y1);
   else if (b && CPD.imposa(b)) { // mentre entra, ni nom ni barra
     const nom = tr(FOES[b.type].name);
     const ple = CPD.imposa(b);
@@ -2662,6 +2667,7 @@ function fletxes(E) {
   else for (const l of s.lamps) if (!l.lit) L.push([l.x, l.y - 20, PREMIS[l.prize].icon, FOC]);
   if (s.mercat.ara) L.push([s.mercat.ara.x, s.mercat.ara.y - 14, 'botiga', ROSA]);
   IND.fletxes(E, L);
+  if (s.sala) SD.fletxes(E, L);
   const fa = s.fets.ara;
   const lladre = fa && fa.id === 'garsa' && s.foes.find((e) => e.id === fa.qui && !e.dead);
   if (lladre) L.push([lladre.x, lladre.y - 14, 'garsa', PAL.gold]);
@@ -2890,6 +2896,7 @@ export function pinta(E) {
   llum(E);
   aTerra(E);
   IND.cercles(E);
+  if (E.s.sala) SD.cercles(E);
   UD.sota(E); // sota dels perills: el vermell ha de quedar sempre a la vista
   perills(E);
   FX.drawFloor(ctx, fx);

@@ -292,7 +292,7 @@ module.exports = async (page, shot) => {
     graus: [...e.querySelectorAll('.grau-mapa')].map((g) => (g.classList.contains('tancat') ? '-' : 'o')).join(''), grau: [...e.querySelectorAll('.grau-mapa')].findIndex((g) => g.classList.contains('actiu')),
   })));
   const alsModes = async () => {
-    await page.click('.ala.modes');
+    await page.click('.flanc.modes');
     await page.waitForSelector('.rotlle.mapes', { timeout: 5000 });
     await page.waitForTimeout(500);
   };
@@ -357,8 +357,8 @@ module.exports = async (page, shot) => {
   if (what === 'modes') {
     // Els rebots, amb els seus mapes. «Juga» no canvia mai de mode
     await page.waitForTimeout(500);
-    const costats = () => page.locator('.ala').evaluateAll((L) => L.map((e) => e.className.replace(/ala|actiu|tancat|pendent|n\d/g, '').trim()).join());
-    must((await costats()) === 'modes', `al costat de «Juga»: ${await costats()}`);
+    const costats = () => page.locator('.flanc').evaluateAll((L) => L.map((e) => e.className.replace(/flanc|actiu|tancat|pendent|n\d/g, '').trim()).join());
+    must((await costats()) === 'masmorres,modes', `al costat de «Juga»: ${await costats()}`);
     await alsModes();
     const ids = await page.locator('.mapa').evaluateAll((L) => L.map((e) => e.dataset.id));
     must(ids.join() === 'baixada,torre,vetlla,pou,mina,vila', `els rebots: ${ids}`);

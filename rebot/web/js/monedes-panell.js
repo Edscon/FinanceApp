@@ -8,9 +8,9 @@ import { tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 
-const ORDRE = ['granats', 'safirs', 'torxes', 'claus'];
+const ORDRE = ['granats', 'safirs', 'torxes', 'claus', 'espelmes'];
 
-// Un premi amb les seves icones: { granats, safirs, torxes, claus, cofre }, amb una d'aquestes coses o més
+// Un premi amb les seves icones: { granats, safirs, torxes, claus, espelmes, cofre }, amb una d'aquestes coses o més
 export function prizeEl(p, size = 18) {
   const box = el('span', 'premi');
   for (const k of ORDRE) {

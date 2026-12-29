@@ -17,7 +17,7 @@ module.exports = async (page, shot) => {
 
   if (what === 'entrada') {
     await shot('250-inici-vila.jpg');
-    await page.click('.ala.modes');
+    await page.click('.flanc.modes');
     await page.waitForTimeout(500);
     // La Vila, triada, és l'última de la llista: s'obre amb ella a la vista
     const seen = await R(() => {

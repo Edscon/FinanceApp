@@ -17,6 +17,7 @@ const FRAGS = { n: [10, 8, 5, 2], val: [15, 30, 55, 150], pes: [38, 32, 22, 8] }
 export const COSES = [
   { k: 'torxes', n: 3, val: 100 },
   { k: 'claus', n: 2, val: 160 },
+  { k: 'espelmes', n: 1, val: 400, mon: 'granats' },
   { k: 'granats', n: 750, val: 150 },
   { k: 'cofre', id: 'fang', n: 1, val: COFRES.fang.safirs },
   { k: 'cofre', id: 'negra', n: 1, val: COFRES.negra.safirs },
@@ -47,7 +48,7 @@ function omple(save, dia, r) {
     const [mon, val] = PECA[g];
     return { k: 'peca', m, r: g, n: 1, mon, val, des: un(REBAIXA, rnd) };
   };
-  const cosa = () => ({ ...un(COSES, rnd), mon: 'safirs', des: un(REBAIXA, rnd) });
+  const cosa = () => ({ mon: 'safirs', ...un(COSES, rnd), des: un(REBAIXA, rnd) });
   const frag = () => {
     const L = FRAGS.pes.map((_, q) => Object.keys(HEROES).filter((id) => rarDe(id) === q && FRAG.falten(save, id) >= FRAGS.n[q]));
     let k = rnd() * FRAGS.pes.reduce((s, p, q) => s + (L[q].length ? p : 0), 0);
@@ -136,7 +137,9 @@ export function canvia(save, id, ara = Date.now()) {
 
 // La primera compra de cada munt de safirs en dona el doble
 export const SAFIRS = { safirs1: 80, safirs2: 500, safirs3: 1200, safirs4: 2500, safirs5: 6600, safirs6: 14000 };
-export const doble = (save, id) => !save.comprats[id];
+export const doble = (save, id) => !!SAFIRS[id] && !save.comprats[id];
+// Espelmes blaves, per a qui vulgui entrar a la masmorra dels safirs més sovint
+export const ESPELMES = { espelmes1: 3, espelmes2: 10, espelmes3: 25 };
 // Un lot per raresa i setmana: fragments de l'heroi d'aquesta raresa que es vulgui, i safirs. Tots els herois es poden aconseguir també jugant
 export const LOTS = [{ frags: 30, safirs: 500 }, { frags: 20, safirs: 600 }, { frags: 10, safirs: 750 }, { frags: 3, safirs: 1000 }];
 export const setmanaDe = (dia) => Math.floor((dia + 3) / 7); // comencen en dilluns
@@ -153,13 +156,17 @@ export function triaLot(save, r, id) {
   return true;
 }
 // Si es pot demanar de pagar-lo (es mira abans de cobrar)
-export const potPagar = (save, id, dia) => !!SAFIRS[id] || (!!LOTS[+id.slice(3)] && !lotFet(save, +id.slice(3), dia) && !!heroiLot(save, +id.slice(3)));
+export const potPagar = (save, id, dia) => !!SAFIRS[id] || !!ESPELMES[id] || (!!LOTS[+id.slice(3)] && !lotFet(save, +id.slice(3), dia) && !!heroiLot(save, +id.slice(3)));
 // Dona el que hi ha en un producte ja pagat (vegeu compres.js). El que s'ha pagat es dona sempre. Retorna el mateix que `compra`, o null
 export function pagat(save, id, dia) {
   if (SAFIRS[id]) {
     const n = SAFIRS[id] * (doble(save, id) ? 2 : 1);
     save.comprats[id] = (save.comprats[id] || 0) + 1;
     return { premi: dona(save, { safirs: n }), equip: [], frags: [] };
+  }
+  if (ESPELMES[id]) {
+    save.comprats[id] = (save.comprats[id] || 0) + 1;
+    return { premi: dona(save, { espelmes: ESPELMES[id] }), equip: [], frags: [] };
   }
   const r = +id.slice(3);
   if (!LOTS[r]) return null;
@@ -189,7 +196,7 @@ export function normalitza(s, raw, num) {
       franc: de(p.franc, (id) => !!FRANC[id]),
     };
   }
-  for (const id of [...Object.keys(SAFIRS), ...LOTS.map((_, r) => `lot${r}`)]) {
+  for (const id of [...Object.keys(SAFIRS), ...Object.keys(ESPELMES), ...LOTS.map((_, r) => `lot${r}`)]) {
     const n = num(raw.comprats && raw.comprats[id]);
     if (n) s.comprats[id] = n;
   }
@@ -206,4 +213,4 @@ const bona = (x, i) =>
   Number.isInteger(x.val) && (x.val > 0 || i === 0) &&
   [0, 25, 40].includes(x.des) &&
   ['granats', 'safirs'].includes(x.mon) &&
-  (x.k === 'peca' ? !!PECES[x.m] && !!PECA[x.r] : x.k === 'frag' ? !!HEROES[x.id] : x.k === 'cofre' ? !!COFRES[x.id] : ['safirs', 'granats', 'torxes', 'claus'].includes(x.k));
+  (x.k === 'peca' ? !!PECES[x.m] && !!PECA[x.r] : x.k === 'frag' ? !!HEROES[x.id] : x.k === 'cofre' ? !!COFRES[x.id] : ['safirs', 'granats', 'torxes', 'claus', 'espelmes'].includes(x.k));

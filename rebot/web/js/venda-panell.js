@@ -277,7 +277,7 @@ function encara() {
 
 // ---------- Les monedes ----------
 
-const IC = { granats1: 'gra2', granats2: 'gra3', granats3: 'gra4', torxes1: 'torxa', torxes2: 'tor2', torxes3: 'tor3', claus1: 'clau', claus2: 'cla2', claus3: 'cla3' };
+const IC = { granats1: 'gra2', granats2: 'gra3', granats3: 'gra4', torxes1: 'torxa', torxes2: 'tor2', torxes3: 'tor3', claus1: 'clau', claus2: 'cla2', claus3: 'cla3', espelmes1: 'espelma', espelmes2: 'esp2', espelmes3: 'esp3' };
 const quants = (n) => el('div', 'quants', `×${num(n)}`);
 function canviEl(c, x, k) {
   const boto = botoPreu(c, 'safirs', x.val, (b) => {
@@ -326,7 +326,14 @@ export function monedes(c) {
   const cla = el('div', 'graella-venda');
   cla.append(...B.canvisDe('claus').map((x) => canviEl(c, x, 'claus')));
 
-  list.append(part('safirs', 'Safirs', desc('safirs'), saf), part('granats', 'Granats', desc('granats'), cada, gra), part('torxes', 'Torxes', desc('torxes'), tor), part('claus', 'Claus', desc('claus'), cla));
+  const esp = el('div', 'graella-venda');
+  Object.keys(B.ESPELMES).forEach((id, i) => {
+    const card = article('munt m-espelmes', { id, figura: iconEl(IC[id], i ? 72 : 62), boto: botoEuros(c, id) });
+    card.querySelector('.figura').after(quants(B.ESPELMES[id]));
+    esp.append(card);
+  });
+
+  list.append(part('safirs', 'Safirs', desc('safirs'), saf), part('granats', 'Granats', desc('granats'), cada, gra), part('torxes', 'Torxes', desc('torxes'), tor), part('claus', 'Claus', desc('claus'), cla), part('espelmes', 'Espelmes blaves', desc('espelmes'), esp));
   c.mid.append(list);
   return list;
 }

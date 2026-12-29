@@ -275,6 +275,11 @@ function contingut(c, id) {
     r.append(iconEl('bossa', 22), el('span', null, 'Relíquia de sortida'), el('b', null, percent(d.gift * 100)));
     mes.append(r);
   }
+  if (d.espelma) {
+    const r = el('span');
+    r.append(iconEl('espelma', 22), el('span', null, 'Espelma blava'), el('b', null, percent(d.espelma * 100)));
+    mes.append(r);
+  }
   list.append(mes);
   show(body, 'finestres').back = () => close();
 }
@@ -487,6 +492,7 @@ function omple(surt, got) {
   const petita = got.equip.length > 1 ? 56 : 74;
   if (got.granats + vesses) posa(caixaPremi(iconEl('granat', petita * 0.62), got.granats + vesses, petita), null, 'de-granats').setAttribute('aria-label', put(`${num(got.granats + vesses)} ${tr('granats')}`));
   if (got.gifts) posa(caixaPremi(iconEl('bossa', petita * 0.62), got.gifts, petita), got.equip.length > 1 ? null : 'Relíquia de sortida', 'de-relic');
+  if (got.espelmes) posa(caixaPremi(iconEl('espelma', petita * 0.66), got.espelmes, petita), got.equip.length > 1 ? null : 'Espelma blava', 'de-espelma');
   if (coses.children.length) surt.append(coses);
 }
 // A sota: «Obre seguit», obrir-ne més i la creu

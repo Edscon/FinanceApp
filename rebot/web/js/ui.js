@@ -19,6 +19,8 @@ import { millores } from './millores-panell.js';
 import * as EQUIP from './equip-panell.js';
 import * as HEROIS from './herois-panell.js';
 import { mapes } from './mapes-panell.js';
+import { masmorres } from './masmorra-panell.js';
+import * as MAS from './masmorra.js';
 import { botiga, avisBotiga } from './botiga-panell.js';
 import { algunPerCobrar } from './mapes.js';
 import { capsalera, prizeEl, aconseguits } from './monedes-panell.js';
@@ -745,7 +747,7 @@ export function mastery({ save, id, onChange, onClose }) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, millores };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions: PANELL.missionsPanel, regal: PANELL.giftPanel, fites: fitesPanel, millores };
 // Les pestanyes de baix. Dels altres apartats, se'n torna amb la fletxa de dalt
 const PESTANYES = [['equip', 'Equip', 'nav_equip'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['botiga', 'Botiga', 'nav_botiga'], ['missions', 'Missions', 'missions']];
 
@@ -754,6 +756,7 @@ export function hubAvisos() {
   const c = camp;
   if (!c) return;
   const { save } = c.o;
+  const jugat = save.stats.nits + save.stats.runs > 0;
   const marks = {
     missions: COFRES.pending(save) > 0 || save.proeses.noves.length > 0,
     botiga: avisBotiga(c.o),
@@ -763,6 +766,9 @@ export function hubAvisos() {
     herois: save.heroes.some((id) => id !== save.hero && META.canLevel(save, id)), // la de qui es porta és a la seva placa
     equip: potMillorar(save).length > 0 || !!perPujar(save),
     millores: META.potMillorar(save),
+    // Si queden entrades d'avui a la masmorra i es poden pagar, i si la Mina d'avui encara està per fer
+    masmorres: jugat && MAS.queden(save, c.o.day) > 0 && MAS.potEntrar(save, c.o.day),
+    modes: META.isOpen(save, DUNGEONS.findIndex((x) => x.mine)) && !COFRES.mineDone(save, c.o.day),
   };
   for (const b of c.node.querySelectorAll('[data-va]')) {
     const va = b.dataset.va;
@@ -778,7 +784,7 @@ export function hubRefresh(flash = null) {
   c.cap.refresca();
   hubAvisos();
   c.node.classList.toggle('panell', !!c.tab);
-  c.node.classList.toggle('de-tria', c.tab === 'mapes');
+  c.node.classList.toggle('de-tria', c.tab === 'mapes' || c.tab === 'masmorres');
   c.node.classList.toggle('de-feina', !!c.feina);
   const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.sub}`;
   const again = !!c.list && c.kept === aqui;
@@ -892,7 +898,7 @@ function home(c) {
   casa.append(cols);
   c.mid.append(casa, el('div', 'aire'));
 
-  // La placa de l'heroi: nivell, nom i fragments; tocant-la, la seva fitxa. A sota, el botó petit per canviar-lo i, a la dreta, l'altre mode
+  // La placa de l'heroi: nivell, nom i fragments; tocant-la, la seva fitxa. A sota, el botó petit per canviar-lo
   const lv = META.heroLevel(save, save.hero);
   const plate = el('div', `placa${META.canLevel(save, save.hero) ? ' pot' : ''}`);
   const r = rarDe(save.hero);
@@ -908,19 +914,8 @@ function home(c) {
   const canvia = button('Canvia d’heroi', () => hubOpen('herois'), 'petit canvia');
   canvia.dataset.va = 'herois';
   canvia.append(el('i', 'avis'));
-  // Punt vermell si la Mina d'avui encara està per fer
-  const modes = el('button', 'ala modes');
-  modes.type = 'button';
-  frame(modes, { fill: '#26242d', inner: RAR_LINE[0], seed: 31 });
-  modes.append(iconEl('modes', 26), el('span', null, 'Rebots'), el('i', 'avis'));
-  if (META.isOpen(save, DUNGEONS.findIndex((x) => x.mine)) && !COFRES.mineDone(save, c.o.day)) modes.classList.add('pendent');
-  modes.addEventListener('click', () => {
-    if (!camp || camp.leaving) return;
-    A.play('tab');
-    hubOpen('modes');
-  });
   const row = el('div', 'accions');
-  row.append(canvia, modes);
+  row.append(canvia);
   const qui = el('div', 'qui');
   qui.append(plate, row);
   c.mid.append(qui);
@@ -928,12 +923,31 @@ function home(c) {
   // De què va el joc, en una frase: fins que s'han fet uns quants viatges
   if (save.stats.nits < 3) c.mid.append(el('p', 'pista', 'Tu camines, els artefactes ataquen sols'));
 
+  // Els altres llocs on es pot anar, un a cada banda de «Juga», amb la icona que en surt per dalt
+  const flanc = (cls, icona, nom, tab) => {
+    const b = el('button', `flanc ${cls}`);
+    b.type = 'button';
+    frame(b, { fill: '#26242d', inner: RAR_LINE[0], seed: 31 + cls.length });
+    b.dataset.va = tab;
+    b.append(iconEl(icona, 38), el('span', null, nom), el('i', 'avis'));
+    b.addEventListener('click', () => {
+      if (!camp || camp.leaving) return;
+      A.play('tab');
+      hubOpen(tab);
+    });
+    return b;
+  };
+
   // «Juga» obre la tria de mapa; el primer cop de tots, s'hi entra de dret
   const play = el('div', 'juga');
   const nou = !save.stats.nits && !save.stats.runs;
   const go = button('Juga', () => (nou ? c.start() : hubOpen('mapes')), 'baixa', { fill: '#3a3236', marc: 'or' });
   if (algunPerCobrar(save)) go.append(el('i', 'avis viu'));
-  play.append(go);
+  play.append(
+    flanc('masmorres', 'masmorra', 'Masmorres', 'masmorres'),
+    go,
+    flanc('modes', 'modes', 'Rebots', 'modes'),
+  );
   c.mid.append(play);
 }
 

@@ -93,6 +93,8 @@ PORTALS = dict(portal_cementiri=1.1, portal_panta=1.06, portal_farga=1.1, portal
 # Els llocs del camp de L'Eixam (fig_llocs.py): cada un, abans i després de fer-lo servir
 LLOCS = {f'lloc_{n}': e for n, e in dict(altar=.95, altar_buit=.95, gran=1, gran_buit=1, pedra=1, pedra_muda=1, idol=.95, idol_ple=.95).items()}
 # L'últim mapa de L'Eixam (fig_far.py): la lent del mig, l'apagador que cau i la mà que surt de la fosca
+# La masmorra dels safirs (fig_masmorra.py)
+MASMORRA = dict(mas_pilar=.95, mas_mur=.95, mas_reixa=.95, mas_gabia=.9, mas_ossos=.85, mas_runes=.95, mas_cep=.95, mas_braser=.9, mas_fanal=.92, mas_fanal_ences=.92)
 FAR = dict(far_lent=.8, far_lent_viva=.8, far_con=1.05, far_ma=.62)
 # Els minicaps de L'Eixam (fig_gegant.py, fig_cucafera.py, fig_drac.py). El cap i el coll de la Cucafera van a part, perquè mossega lluny
 MINICAPS = {f'{b}{v}': e for b, e in dict(gegant=1, cucafera=1.2, drac=.98, talp=1).items() for v in ('', '_a', '_ferit', '_ferit_a')} | dict(cucafera_cap=1.2, cucafera_mos=1.2, cucafera_coll=1.2, talp_clavat=1, talp_ferit_clavat=1)
@@ -122,7 +124,7 @@ GRUPS = [
     ('fin', 8, {**OBJECTES, **BOLES, **POSTURES}),
     ('fin', 7, DELTRET),
     ('fin', 14, BAGULS),
-    ('fin', 6, {**NIT, **PANTA, **FARGA, **VILA, **GEODA, **LLOCS}),
+    ('fin', 6, {**NIT, **PANTA, **FARGA, **VILA, **GEODA, **LLOCS, **MASMORRA}),
     ('fin', 6.5, {**PORTALS, **FAR, **MINICAPS, **TRANQUILS, **DELSCAPS}),
     ('fin', 5.5, ULTI),
     ('fin', 5, peces('far_terra')),
@@ -152,6 +154,7 @@ FULLS = [
     ('ulti', 'diable* corb* u_*'),  # es baixa de fons: la primera ulti no surt fins al primer enemic fort
     ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* boc boc_a campana* batall baula clot corda_cap* nit_* portal_cementiri roca_vetlla
         terra_tardor terra_cercle'''),
+    ('masmorra', 'mas_*'),
     ('panta', 'gripau* cucafera* tortuga* mosquit* bolet bolet_a bolet_salt cargol* trito* aranya* flor* petal_* panta_* portal_panta terra_canyes terra_closques terra_nenufars terra_raspa terra_rotllana'),
     ('farga', 'caliu* follet* espinos* drac* salamandra* braser* forjador* farga_* portal_farga roca_brasa carbo terra_carbo terra_oli'),
     # Els personatges de la Vila Buida surten a L'Eixam i al calabós dels rebots que hi passa
@@ -372,7 +375,7 @@ def main():
             ple = sum(fitxa[n][0] * fitxa[n][1] for n in noms) / (w * h)
             print(f'{nom}: {len(noms)} dibuixos, {w}×{h}, ple al {100 * ple:.0f} %, {os.path.getsize(os.path.join(ART, nom + ".webp")) / 1000:.0f} KB')
     for x in os.listdir(ART):
-        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'atacs', 'cares', 'bustos', 't_', 'final_', 'mapa_')):
+        if x.endswith('.webp') and x[:-5] not in vius and not x.startswith(('icones', 'marcs', 'efectes', 'atacs', 'cares', 'bustos', 't_', 'final_', 'mapa_', 'botiga_')):
             os.remove(os.path.join(ART, x))
     pes = {x[:-5]: round(os.path.getsize(os.path.join(ART, x)) / 1000) for x in sorted(os.listdir(ART)) if x.endswith('.webp')}
     with open(TAULA, 'w', encoding='utf8') as f:

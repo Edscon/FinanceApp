@@ -38,7 +38,7 @@ export function delMapa(mapa) {
   for (const f of F) for (const base of [FOES[f].sprite, FOES[f].fora, FOES[f].nu]) if (base) for (const n of totDe(base)) L.add(n);
   for (const f of F) for (const n of FOES[f].amb || []) L.add(n); // el que llança
   for (const n of anomenats(LLOCS[mapa].barris, L)) L.add(n);
-  for (const n of [`portal_${mapa}`, ...(mapa === 'far' ? NOMS.filter((k) => k.startsWith('far_')) : [])]) if (TAULA[n]) L.add(n);
+  for (const n of [`portal_${mapa}`, ...(mapa === 'far' || mapa === 'masmorra' ? NOMS.filter((k) => k.startsWith(mapa === 'far' ? 'far_' : 'mas_')) : [])]) if (TAULA[n]) L.add(n);
   return [...L];
 }
 // Els que surten a tots els mapes

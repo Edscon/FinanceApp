@@ -761,6 +761,18 @@ export function createEngine(ctx) {
       for (const [k, v] of [[1, 0.13], [1.006, 0.1], [2, 0.05]]) tone(t, { type: 'sawtooth', f: 123 * k, f1: 130.8 * k, dur: 0.7, vol: v, a: 0.12, send: 0.5 });
       for (let i = 0; i < 8; i++) tone(t + 0.2 + i * 0.12, { f: 84 - (i % 3) * 9, f1: 44, dur: 0.12, vol: 0.07 + 0.024 * i });
     },
+    // Un safir: una nota de vidre, més aguda com més se'n porten
+    safir: (t, o) => {
+      const f = 1174.7 * semi(Math.round(7 * (o.k ?? 0)) + Math.floor(Math.random() * 3) * 2);
+      bell(t, f, 0.075, 0.4);
+      tone(t, { type: 'triangle', f: f / 2, f1: f / 2, dur: 0.06, vol: 0.08, a: 0.001, send: 0.3 });
+    },
+    // Un fanal que s'encén: el foc que agafa i un acord fred que s'obre
+    fanal: (t) => {
+      noise(t, { type: 'bandpass', f: 420, f1: 2600, q: 0.8, dur: 0.5, vol: 0.3, a: 0.05, send: 0.4 });
+      tone(t, { f: 90, f1: 46, dur: 0.24, vol: 0.4 });
+      [0, 7, 12, 16].forEach((n, i) => bell(t + 0.08 + i * 0.07, 523.3 * semi(n), 0.07, 1.3));
+    },
     compte: (t, o) => {
       const k = o.k ?? 0.5;
       tone(t, { type: 'triangle', f: 740 + 440 * k, f1: 660 + 400 * k, dur: 0.07, vol: 0.12 + 0.1 * k, a: 0.001, send: 0.25 });

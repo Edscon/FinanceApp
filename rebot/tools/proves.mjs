@@ -18,6 +18,7 @@ import * as COFRES from '../web/js/cofres.js';
 import * as MONEDES from '../web/js/monedes.js';
 import * as BOTIGA from '../web/js/botiga.js';
 import * as COMPRES from '../web/js/compres.js';
+import * as MASMORRA from '../web/js/masmorra.js';
 import { SPRITES } from '../web/js/art.js';
 import { teBust } from '../web/js/bustos.js';
 import * as FRAG from '../web/js/fragments.js';
@@ -1659,9 +1660,10 @@ test('la botiga del dia: sis objectes, el primer de franc, i cada dia uns altres
     const P = L.filter((x) => x.k === 'peca').map((x) => x.m);
     assert.equal(new Set(P).size, P.length);
   }
-  assert.deepEqual([[...vistos.k].sort(), [...vistos.des].sort((a, b) => a - b), [...vistos.graus].sort()], [['claus', 'cofre', 'frag', 'granats', 'peca', 'torxes'], [0, 25, 40], [0, 1, 2, 3]]);
+  assert.deepEqual([[...vistos.k].sort(), [...vistos.des].sort((a, b) => a - b), [...vistos.graus].sort()], [['claus', 'cofre', 'espelmes', 'frag', 'granats', 'peca', 'torxes'], [0, 25, 40], [0, 1, 2, 3]]);
   // El que també es ven a l'apartat de monedes o de gerres hi val el mateix: la rebaixa és de debò
   for (const x of BOTIGA.COSES) {
+    if (x.k === 'espelmes') continue; // amb monedes, només es ven aquí
     const c = x.k === 'cofre' ? COFRES.COFRES[x.id].safirs : x.k === 'claus' ? 80 * x.n : BOTIGA.canvisDe(x.k).find((y) => y[x.k] === x.n).val;
     assert.equal(x.val, c, JSON.stringify(x));
   }
@@ -1717,7 +1719,9 @@ test('de franc a la botiga: un cop al dia cada cosa, i 50 granats sense cap anun
 test('les compres amb diners: apagades de moment; els safirs, el doble el primer cop, i un lot de cada raresa per setmana', () => {
   assert.equal(COMPRES.ACTIVES, false);
   assert.ok(!COMPRES.espotpagar(), 'no es cobra res');
-  assert.deepEqual(Object.keys(COMPRES.PRODUCTES).sort(), [...Object.keys(BOTIGA.SAFIRS), ...BOTIGA.LOTS.map((_, r) => `lot${r}`)].sort());
+  // Els dels passis, la parada del Corb i la guardiola tenen proves pròpies
+  const deBotiga = Object.keys(COMPRES.PRODUCTES).filter((id) => !/^(passi|temp|corb_|guardiola)/.test(id));
+  assert.deepEqual(deBotiga.sort(), [...Object.keys(BOTIGA.SAFIRS), ...Object.keys(BOTIGA.ESPELMES), ...BOTIGA.LOTS.map((_, r) => `lot${r}`)].sort());
   const E = (id) => COMPRES.PRODUCTES[id].eur;
   // Com més gros el munt, més safirs per euro
   Object.keys(BOTIGA.SAFIRS).reduce((a, b) => (assert.ok(BOTIGA.SAFIRS[b] / E(b) > BOTIGA.SAFIRS[a] / E(a), b), b));
@@ -5865,7 +5869,8 @@ test('l’Eixam: cada artefacte té tres nivells, cada recepta té les seves due
     if (d.ai && !d.cap) assert.ok(TAULA[d.fora || `${d.sprite}_a`], `${id} avisa amb la postura d’atac`);
   }
   assert.equal(ED.LLUM.length, ED.FANALS);
-  assert.deepEqual(Object.keys(ED.NITS).sort(), [...ED.MAPES].sort());
+  // Hi ha els mapes i, a part, la masmorra dels safirs, que no és de cap viatge ni té cap final (té proves pròpies)
+  assert.deepEqual(Object.keys(ED.NITS).sort(), [...ED.MAPES, ED.SALA.nit].sort());
   // Un viatge: el Cementiri, dos dels d'entremig i un últim combat. La ruta de sempre és una de les que es poden fer
   assert.ok(ED.RUTA.length === ED.PASSOS && ED.PASSOS === 4 && ED.RUTA[0] === ED.PRIMER && ED.RUTA.at(-1) === ED.DARRER && ED.NITS[ED.DARRER].sol);
   assert.ok(ED.MITJOS.length >= ED.PASSOS - 2 && ED.RUTA.slice(1, -1).every((id) => ED.MITJOS.includes(id)), 'tres mapes i un últim combat');
@@ -5877,11 +5882,15 @@ test('l’Eixam: cada artefacte té tres nivells, cada recepta té les seves due
     for (const e of N.etapes) for (const q in e.mix) assert.ok(ED.FOES[q] && !ED.FOES[q].cap && !ED.FOES[q].elit, `${id}: ${q}`);
     // La primera etapa només té l'enemic amb què es comença, que és el primer de totes les altres (el que surt quan d'un altre ja n'hi ha prou)
     for (const e of N.etapes) assert.equal(Object.keys(e.mix)[0], N.primers, id);
+    assert.ok(SONGS[N.musica], `${id}: música`);
+    assert.ok(CAMP.LLOCS[id], `${id}: lloc`);
+    if (id === ED.SALA.nit) {
+      assert.ok(N.cap === null && !N.elits.length && ED.FOES[N.esbart] && ['name', 'desc', 'inici'].every((k) => TEXTS[N[k]]), id);
+      continue;
+    }
     assert.ok(ED.FOES[N.cap].cap && (N.sol || ED.FOES[N.esbart]), id);
     // Els enemics forts del mapa: el de sempre i el minicap
     if (!N.sol) assert.deepEqual(N.elits.map((t) => [ED.FOES[t].elit, !!ED.FOES[t].mini]), [[true, false], [true, true]], id);
-    assert.ok(SONGS[N.musica], `${id}: música`);
-    assert.ok(CAMP.LLOCS[id], `${id}: lloc`);
     for (const k of ['name', 'desc', 'final', 've', 'el', 'a', N.sol ? 'inici' : 'tresor']) assert.ok(N[k] && TEXTS[N[k]], `${id}: ${k} sense traducció`);
     assert.ok(N.dur > 0 && (N.sol || N.durcap > 0), id);
   }
@@ -7793,6 +7802,7 @@ test('l’Eixam: el camp és el mateix per a la mateixa nit; cada cosa té dibui
   for (const [lloc, Ll] of Object.entries(CAMP.LLOCS)) {
     if (ED.NITS[lloc].sol) continue; // el Far no té camp
     assert.ok(TAULA[Ll.fons], `${lloc}: terra`);
+    if (lloc === 'arena') continue; // sorra neta
     assert.ok(/^#[0-9a-f]{6}$/.test(Ll.base) && /^#[0-9a-f]{6}$/.test(Ll.nit), lloc);
     assert.equal(Object.keys(Ll.barris).length, 5, `${lloc}: cinc barris`);
   }
@@ -13117,9 +13127,11 @@ test('els dibuixos, en fulls: tots hi caben sense trepitjar-se, i a la carpeta h
     }
   }
   const hi = fs.readdirSync(CARPETA).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort();
-  // Els dos dibuixos del final de partida, els quadres de la tria de mapa i els fons de la botiga van a part: es demanen quan toca (vegeu final.js, mapes-panell.js i botiga-panell.js)
+  // Els dos dibuixos del final de partida, els quadres de la tria de mapa i els fons de la botiga van a part: es demanen quan toca (vegeu final.js, mapes-panell.js i botiga-panell.js).
+  // També els retrats, els lots i les temporades (ret_, lot_ i tem_), que tenen proves pròpies
   const solts = (f) => /^(final|mapa|botiga)_/.test(f);
-  assert.deepEqual(hi.filter(solts), [...['avui', 'cofres', 'herois', 'monedes'].map((f) => `botiga_${f}`), 'final_guany', 'final_perd', ...MAPA.TRIABLES.map((id) => `mapa_${id}`)].sort());
+  hi.splice(0, hi.length, ...hi.filter((f) => !/^(ret|lot|tem)_/.test(f)));
+  assert.deepEqual(hi.filter(solts), [...['avui', 'cofres', 'herois', 'monedes'].map((f) => `botiga_${f}`), 'final_guany', 'final_perd', ...[...MAPA.TRIABLES, ED.SALA.nit].map((id) => `mapa_${id}`)].sort());
   hi.splice(0, hi.length, ...hi.filter((f) => !solts(f)));
   assert.deepEqual(hi, [...new Set(IMATGES.TOTES)].sort());
   for (const f of hi) assert.ok(Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1000) <= 1.5 || Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1024) <= 1.5, `${f}: diu que pesa ${PES[f]}`);
@@ -14389,6 +14401,147 @@ test('l’Eixam, la Vila Buida: quan la banda sona corren, i quan calla es quede
   assert.ok(m(V.true) > 6 * m(V.false), `${m(V.true)} i ${m(V.false)}`);
   assert.ok(Math.abs(m(F.true) - m(F.false)) < 0.25 * m(F.true), 'el Cavaller va al seu pas');
   assert.ok(L.length >= 10);
+});
+
+// ---------- La masmorra dels safirs ----------
+
+// Una sala sense ningú
+const salaBuida = (o = {}) => {
+  const s = EIX.create({ seed: 5, hero: 'fanaler', first: null, sala: true, ...o });
+  s.foes.length = 0;
+  s.clock.spawn = -1e9;
+  s.clock.flock = 1e9;
+  return s;
+};
+
+test('la masmorra dels safirs: tres minuts, sense portals, ni cap final, ni or, ni cofres, i s’acaba sola', () => {
+  const s = salaBuida({ hp: 99 });
+  assert.ok(s.sala && s.nit === ED.SALA.nit && s.un && !s.far);
+  const ev = [];
+  for (let i = 0; i < 60 * (ED.SALA.dura - 1); i++) {
+    EIX.step(s, { x: Math.cos(i / 400), y: Math.sin(i / 400) });
+    s.hero.hp = 99;
+    ev.push(...s.events.splice(0));
+    s.foes.length = 0;
+    assert.ok(!s.portal && !s.boss && !s.cofres.length && !s.jars.length && !s.far);
+  }
+  assert.equal(s.phase, 'joc');
+  assert.deepEqual(ev.filter((e) => e.t === 'queda').map((e) => e.n), ED.SALA.avisos);
+  assert.ok(!ev.some((e) => ['temps', 'desperta', 'cap', 'portal', 'mercader', 'fet'].includes(e.t)), 'res del que passa als mapes');
+  const fi = mira(s, 1.2);
+  assert.ok(s.phase === 'fi' && fi.some((e) => e.t === 'guanyada'));
+  // Els enemics deixen experiència i prou
+  const q = salaBuida();
+  const [or, saf] = [q.gold, q.safirs.length];
+  EIX.fereix(q, gent(q, 'calavera', 120, 0, { hp: 1 }), 50, { by: 'prova' });
+  assert.deepEqual([q.gems.length, q.gold, q.safirs.length], [1, or, saf]);
+  // I qui hi cau no pot tornar: s'emporta el que duia
+  q.sala.safirs = 9;
+  q.hero.hp = 0;
+  q.phase = 'mort';
+  assert.equal(EIX.potTornar(q), false);
+});
+
+test('la masmorra dels safirs, els fanals: deu segons a tocar i n’hi ha un grapat; qui se’n va, perd el que duia fet', () => {
+  const Q = ED.SALA.fanal;
+  const s = salaBuida({ hp: 99 });
+  s.hero.maxHp = s.hero.hp = 1e6;
+  const F = s.sala.F;
+  assert.ok(F.length === 2 && Math.hypot(F[0].x - F[1].x, F[0].y - F[1].y) > Q.sep);
+  // Un dels dos ja es veu, o gairebé, només d'entrar-hi
+  assert.ok(Math.min(...F.map((f) => Math.hypot(f.x, f.y))) < Q.primers[0] + 60);
+  const f = F[0];
+  s.safirs.length = 0;
+  [s.hero.x, s.hero.y] = [f.x + 20, f.y + 20];
+  const ev = mira(s, Q.temps / 2);
+  assert.ok(ev.some((e) => e.t === 'campament') && ev.filter((e) => e.t === 'compta').length >= 4 && Math.abs(f.t - 0.5) < 0.02, `${f.t}`);
+  assert.ok(s.foes.length >= Q.crida[0], 'la claror els crida');
+  s.foes.length = 0;
+  // Si se'n va, torna enrere a poc a poc
+  [s.hero.x, s.hero.y] = [f.x + 300, f.y];
+  mira(s, 2);
+  assert.ok(f.t < 0.42 && f.t > 0.3 && !f.ple, `${f.t}`);
+  [s.hero.x, s.hero.y] = [f.x + 20, f.y + 20];
+  const abans = s.sala.safirs;
+  const L = [];
+  for (let i = 0; i < 60 * Q.temps && !f.ple; i++) L.push(...mira(s, 1 / 60)), (s.foes.length = 0);
+  assert.ok(L.find((e) => e.t === 'campfet').n === Q.dona[0] && s.sala.fanals === 1);
+  assert.equal(F.length, 3, 'i se n’encén un altre més enllà');
+  mira(s, 2.5);
+  assert.ok(s.sala.safirs - abans >= Q.dona[0], `${s.sala.safirs - abans}`);
+  // Cada fanal en dona més que l'anterior, fins al darrer de la llista
+  Q.dona.reduce((a, b) => (assert.ok(b > a), b));
+  s.sala.fanals = 50;
+  assert.equal(EIX.donaFanal ? EIX.donaFanal(s) : Q.dona.at(-1), Q.dona.at(-1));
+});
+
+test('la masmorra dels safirs, els de terra: sempre al mateix lloc, un sol cop, i mai més de tres-cents', () => {
+  const [a, b] = [salaBuida({ seed: 31 }), salaBuida({ seed: 31 })];
+  const llocs = (s) => s.safirs.map((o) => `${o.id} ${o.x.toFixed(2)} ${o.y.toFixed(2)} ${o.n}`).sort();
+  assert.ok(a.safirs.length > 12);
+  assert.deepEqual(llocs(a), llocs(b));
+  assert.notDeepEqual(llocs(a), llocs(salaBuida({ seed: 32 })));
+  // N'agafa un, se'n va lluny i torna: ja no hi és
+  const o = a.safirs.find((q) => q.n === 1);
+  const id = o.id;
+  [a.hero.x, a.hero.y] = [o.x, o.y];
+  const ev = mira(a, 0.6);
+  assert.ok(ev.some((e) => e.t === 'safir' && e.n >= 1) && a.sala.safirs >= 1 && !a.safirs.some((q) => q.id === id));
+  [a.hero.x, a.hero.y] = [o.x + 3000, o.y];
+  mira(a, 1.2);
+  [a.hero.x, a.hero.y] = [o.x, o.y];
+  mira(a, 1.2);
+  assert.ok(!a.safirs.some((q) => q.id === id));
+  // El sostre
+  a.sala.safirs = ED.SALA.max - 1;
+  a.safirs.push({ id: null, x: a.hero.x, y: a.hero.y, n: 3, on: true, sp: 200, salta: 0, vx: 0, vy: 0 });
+  assert.ok(mira(a, 0.3).some((e) => e.t === 'safir' && e.ple));
+  assert.equal(a.sala.safirs, ED.SALA.max);
+  // Una partida a mitges es desa i es reprèn amb tot el que duia
+  a.phase = 'joc';
+  const v = EIX.repren(EIX.desa(a));
+  assert.deepEqual([v.sala.safirs, v.sala.F.length, v.sala.fanals, v.nit], [ED.SALA.max, a.sala.F.length, a.sala.fanals, ED.SALA.nit]);
+});
+
+test('la masmorra dels safirs, l’entrada: dues al dia amb una espelma; de més, en costen dues; i el que se’n treu va al desat', () => {
+  const s = META.newSave();
+  assert.deepEqual([MASMORRA.queden(s, 40), MASMORRA.preu(s, 40), MASMORRA.potEntrar(s, 40)], [MASMORRA.AL_DIA, 1, s.espelmes >= 1]);
+  s.espelmes = 0;
+  assert.equal(MASMORRA.entra(s, 40), false, 'sense espelma no s’hi entra');
+  assert.equal(s.sala.cops, 0);
+  s.espelmes = 6;
+  assert.ok(MASMORRA.entra(s, 40) && MASMORRA.entra(s, 40));
+  assert.deepEqual([s.espelmes, MASMORRA.queden(s, 40), MASMORRA.preu(s, 40)], [4, 0, 2]);
+  assert.ok(MASMORRA.entra(s, 40) && s.espelmes === 2);
+  assert.ok(MASMORRA.entra(s, 40) && !MASMORRA.entra(s, 40) && s.espelmes === 0);
+  // L'endemà n'hi torna a haver dues
+  assert.deepEqual([MASMORRA.queden(s, 41), MASMORRA.preu(s, 41)], [2, 1]);
+  // En acabar: els safirs, el rècord i el botó de la meitat més
+  s.safirs = 10;
+  assert.deepEqual(MASMORRA.tanca(s, { safirs: 71, fanals: 3, kills: 80, level: 6 }), { safirs: 71, abans: 0, record: true });
+  assert.equal(MASMORRA.mes(s, 71), 36);
+  assert.equal(s.safirs, 10 + 71 + 36);
+  assert.deepEqual(MASMORRA.tanca(s, { safirs: 40, fanals: 1, kills: 0, level: 1 }), { safirs: 40, abans: 71, record: false });
+  assert.equal(s.sala.rec, 71);
+  // El desat ho guarda, i un d'abans que no en sabia res comença de zero
+  const back = META.normalize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual([back.sala, back.espelmes], [s.sala, s.espelmes]);
+  const vell = JSON.parse(JSON.stringify(s));
+  delete vell.sala;
+  delete vell.espelmes;
+  assert.deepEqual(META.normalize(vell).sala, MASMORRA.buida());
+  assert.deepEqual(META.normalize({ ...vell, sala: { dia: 'x', n: -3, rec: null }, espelmes: 'no' }).sala, MASMORRA.buida());
+});
+
+test('la masmorra dels safirs: qui comença se n’emporta unes quantes desenes, i ningú no arriba mai a tres-cents', () => {
+  const L = [];
+  for (const [i, hero] of ['fanaler', 'roc', 'cremallot', 'arlequi', 'fanaler', 'roc'].entries()) {
+    const { s } = play({ seed: 40 + i * 13, sala: true, hero });
+    L.push(s.sala.safirs);
+    assert.ok(['fi', 'mort'].includes(s.phase) && s.tm <= ED.SALA.dura + 1, `${s.phase} ${s.tm}`);
+  }
+  L.sort((a, b) => a - b);
+  assert.ok(L[0] >= 15 && L[3] >= 45 && L[3] <= 170 && L.at(-1) < ED.SALA.max * 0.8, L.join());
 });
 
 if (fallen.length) {

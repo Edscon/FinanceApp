@@ -9,7 +9,7 @@ import { icon } from './icons.js';
 import { T, tr, put, num } from './i18n.js';
 import { ACC } from './acces.js';
 import { HEROES } from './data.js';
-import { NITS, FOES, PASSOS, REGALS, VIATGE, UN, dura } from './eixam-dades.js';
+import { NITS, FOES, PASSOS, REGALS, VIATGE, UN, SALA, dura } from './eixam-dades.js';
 import { queda, mult, mossega, obertPortal } from './eixam.js';
 import { lluir, retol, esVeu, cosa } from './eixam-dibuix.js';
 import { alcada } from './eixam-or.js';
@@ -361,8 +361,8 @@ export function rellotge(E, x, y) {
   if (s.portal) return void retol(ctx, `+${temps(obertPortal(s) ? s.portal.t : 0)}`, x, y, 22 * u, '#ff9c86', 'left');
   const q = queda(s);
   const n = Math.ceil(q);
-  const [a, b] = (s.un ? UN : VIATGE).avisos;
-  const c = q <= 0 ? 'rgba(221,214,198,0.45)' : n <= b ? '#ff7a68' : n <= a ? '#ffa06a' : n <= (s.un ? UN : VIATGE).desperta ? '#ffcf6e' : PAL.bone;
+  const [a, b] = (s.sala ? SALA : s.un ? UN : VIATGE).avisos;
+  const c = q <= 0 ? 'rgba(221,214,198,0.45)' : n <= b ? '#ff7a68' : n <= a ? '#ffa06a' : !s.sala && n <= (s.un ? UN : VIATGE).desperta ? '#ffcf6e' : PAL.bone;
   // Els últims segons batega: cada segon fa un cop i es calma
   const cop = n <= b && q > 0 && !ACC.calm ? (q % 1) ** 3 : 0;
   retol(ctx, temps(n), x, y, 22 * u * (1 + 0.24 * cop + 0.3 * E.quedaT), c, 'left');

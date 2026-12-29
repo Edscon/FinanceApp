@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""terres.py — el terra dels sis mapes de L'Eixam: gairebé llis i fosc, amb quatre traços de tinta i prou, perquè el que es vegi siguin l'heroi i els enemics.
+"""terres.py — el terra dels sis mapes de L'Eixam i de la masmorra dels safirs: gairebé llis i fosc, amb quatre traços de tinta i prou, perquè el que es vegi siguin l'heroi i els enemics.
 
 Ús: python3 art/terres.py <carpeta de sortida> [mapa …]
 Cada imatge fa COSTAT píxels i es repeteix: tot el que surt per un cantó torna a entrar per l'altre.
@@ -22,6 +22,7 @@ MAPES = {
     'farga': dict(base=(88, 78, 74), tinta=(43, 35, 34), a=0.72, to=0.05, motiu='clivelles'),
     'vila': dict(base=(83, 77, 88), tinta=(39, 36, 44), a=0.76, to=0.045, motiu='llambordes'),
     'geoda': dict(base=(77, 73, 97), tinta=(36, 33, 54), a=0.76, to=0.05, motiu='facetes'),
+    'masmorra': dict(base=(70, 76, 90), tinta=(30, 33, 42), a=0.80, to=0.06, motiu='carreus'),
     'far': dict(base=(40, 62, 92), tinta=(22, 36, 60), a=0.70, to=0.04, motiu='mar'),
 }
 
@@ -110,6 +111,25 @@ def pissarra(f, c, r):
             f.tras(trencat(r, *a, an + r.choice((-1, 1)) * r.uniform(0.9, 1.6), r.uniform(34, 100), 0.35, (20, 42)), r.uniform(2.2, 4), r, 225)
         if r.random() < 0.4:
             f.tras([(a + 8, b + 11) for a, b in P[: max(3, len(P) - 1)]], 2, r, 130)
+
+
+def carreus(f, c, r):
+    # Carreus de presó: files dretes de lloses grosses. Només se'n veuen trossos de junta; la resta s'ha omplert de pols. Alguna està partida
+    files, cols = 7, 5
+    h, w = COSTAT / files, COSTAT / cols
+    for j in range(files):
+        y = j * h + r.uniform(-8, 8)
+        for i in range(cols):
+            x = (i + 0.5 * (j % 2)) * w + r.uniform(-14, 14)
+            if r.random() < 0.62:
+                de, fins = r.uniform(0, 0.2), r.uniform(0.6, 1.0)
+                n = 6
+                f.tras([(x + w * (de + (fins - de) * k / n), y + r.uniform(-2.4, 2.4)) for k in range(n + 1)], r.uniform(3.6, 6.4), r)
+            if r.random() < 0.5:
+                de, fins = r.uniform(0, 0.3), r.uniform(0.6, 1.0)
+                f.tras([(x + r.uniform(-2.4, 2.4), y + h * (de + (fins - de) * k / 4)) for k in range(5)], r.uniform(3.2, 5.4), r)
+            if r.random() < 0.2:
+                f.tras(trencat(r, x + w * r.uniform(0.2, 0.8), y, r.uniform(0.9, 2.2), h * r.uniform(0.6, 1.1), 0.6, (18, 40)), r.uniform(2.2, 3.6), r, 220)
 
 
 def fang(f, c, r):

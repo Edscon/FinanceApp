@@ -10,8 +10,8 @@ export const OBRE_FAR = 3; // quants caps diferents s'han d'haver vençut perqu�
 
 // El que hi ha al cofre de cada mapa, per dificultat: es cobra un sol cop, quan s'ha vençut
 export const PREMIS = {
-  mapa: [{ safirs: 40, claus: 2 }, { safirs: 60, cofres: ['ferro', 'fang'] }, { safirs: 80, claus: 5 }, { safirs: 120, cofres: ['or', 'negra'] }],
-  far: [{ safirs: 80, claus: 4 }, { safirs: 120, cofres: ['ferro', 'fang', 'fang'] }, { safirs: 160, claus: 8 }, { safirs: 240, cofres: ['or', 'or', 'negra'] }],
+  mapa: [{ safirs: 40, claus: 2, espelmes: 1 }, { safirs: 60, cofres: ['ferro', 'fang'] }, { safirs: 80, claus: 5, espelmes: 2 }, { safirs: 120, cofres: ['or', 'negra'] }],
+  far: [{ safirs: 80, claus: 4, espelmes: 2 }, { safirs: 120, cofres: ['ferro', 'fang', 'fang'] }, { safirs: 160, claus: 8, espelmes: 3 }, { safirs: 240, cofres: ['or', 'or', 'negra'] }],
 };
 export const premisDe = (id) => PREMIS[id === FAR ? 'far' : 'mapa'];
 
@@ -77,7 +77,7 @@ export function premiFons(n) {
   const safirs = 10 + Math.floor(n / 8);
   const granats = 75 + 5 * Math.floor(n / 3);
   if (!gros(n)) return { safirs, granats, claus: 1 };
-  return { safirs: safirs * 3, granats: granats * 2, claus: 3, cofres: ['or', 'negra', 'or'].slice(0, n >= 250 ? 3 : n >= 100 ? 2 : 1) };
+  return { safirs: safirs * 3, granats: granats * 2, claus: 3, espelmes: 1, cofres: ['or', 'negra', 'or'].slice(0, n >= 250 ? 3 : n >= 100 ? 2 : 1) };
 }
 // Quants nivells es baixen de cop: un i, a qui acaba amb molta vida, dos o tres. vida: la part que li'n queda
 export const salts = (vida) => 1 + FONS.net.filter((x) => vida >= x).length;

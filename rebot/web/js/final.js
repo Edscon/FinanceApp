@@ -6,7 +6,7 @@ import { ambNom, RIVALS } from './rang.js';
 import { PROESES } from './eixam-dades.js';
 import { COFRES } from './cofres.js';
 import { queObre } from './proeses.js';
-import { mesDe, MES } from './monedes.js';
+import { MONEDES, mesDe, MES } from './monedes.js';
 import { mira, marca } from './anuncis.js';
 import { T, tr, num } from './i18n.js';
 import { ACC } from './acces.js';
@@ -20,7 +20,7 @@ export function prepara() {
 
 // gran: [xifra, etiqueta], el que es veu sota el títol. punts i rang: els punts del viatge i el que en diu RANG.apunta, a l'Eixam.
 // path: { zones: [noms], len, zone, step, deep: nom del fons si s'hi ha arribat }, als rebots; viatge: { mapes: [{ icon, name, fet, ara }] }, a l'Eixam.
-// stats: [[xifra, etiqueta]]. loot: { granats, claus, chests: [ids] }. feats: les proeses que s'han fet.
+// stats: [[xifra, etiqueta]]. loot: { granats o safirs, claus, chests: [ids] }. feats: les proeses que s'han fet.
 // mastery: { rows: [{ name, n, goal, done, gain, fresh }], opened }: els reptes de l'heroi que han avançat i la variant, si s'acaba d'obrir.
 // onMes(): suma els granats de més i retorna quants. onDone(): quan es torna a l'inici
 export function ending(o) {
@@ -39,12 +39,13 @@ export function ending(o) {
 
   // El que s'ha guanyat, i el botó que ho multiplica, que surt per la dreta de la targeta
   const row = el('div', 'guanys');
-  const n = el('b', null, num(loot.granats));
-  const box = el('div', 'caixa de-granats');
+  const mon = loot.safirs === undefined ? 'granats' : 'safirs';
+  const n = el('b', null, num(loot[mon]));
+  const box = el('div', `caixa de-${mon}`);
   frame(box, { fill: '#0f0e12', inner: false, line: 1, k: 2, seed: 19 });
-  box.append(iconEl('granat', 22), n);
+  box.append(iconEl(MONEDES[mon].icon, 22), n);
   row.append(box);
-  if (loot.granats > 0) {
+  if (loot[mon] > 0) {
     const mes = button(T('Guanya ×{n}', { n: num(1 + MES) }), async () => {
       if (mes.disabled) return;
       mes.disabled = true;
@@ -52,15 +53,15 @@ export function ending(o) {
         mes.disabled = false;
         return;
       }
-      const de = loot.granats;
+      const de = loot[mon];
       const tot = de + onMes();
-      loot.granats = tot;
+      loot[mon] = tot;
       A.play('buy');
       mes.classList.add('fet');
       box.classList.add('puja');
       compta([[n, tot]], de);
     }, 'mes', { fill: '#a3201c', inner: '#ff7a5c', line: 1.6, shade: 0.22, light: 0.08 });
-    mes.setAttribute('aria-label', `${T('Guanya ×{n}', { n: num(1 + MES) })}: +${mesDe(loot.granats)}`);
+    mes.setAttribute('aria-label', `${T('Guanya ×{n}', { n: num(1 + MES) })}: +${mesDe(loot[mon])}`);
     marca(mes);
     row.append(mes);
   }

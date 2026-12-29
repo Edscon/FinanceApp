@@ -7,14 +7,14 @@ import { dona } from './monedes.js';
 import { guarda, deCofre, LLOC_IDS, PECES } from './equip.js';
 import { deGerra } from './fragments.js';
 
-// granats: de…a. gift: la probabilitat d'una relíquia de sortida, per als rebots. claus i safirs: el que costa obrir-ne un (sense safirs, només amb clau).
+// granats: de…a. gift: la probabilitat d'una relíquia de sortida, per als rebots. espelma: la d'una espelma blava. claus i safirs: el que costa obrir-ne un (sense safirs, només amb clau).
 // dia: un cop al dia és de franc. tria: quantes peces ensenya, i se n'endú una. nivells: dona coses més rares com més se n'obren (vegeu PASSOS).
 // lloc: la peça és del lloc del cos que es demana. gerra: només fragments
 export const COFRES = {
   fusta: { name: 'Cofre vell', art: 'bagul_vell', granats: [20, 30], gift: 0, claus: 1, dia: true },
   ferro: { name: 'Calaixera', art: 'bagul_triar', granats: [40, 60], gift: 0.35, claus: 2, dia: true, tria: 5 },
-  or: { name: 'Cofre reial', art: 'bagul_rei', granats: [100, 140], gift: 1, claus: 4, safirs: 300, nivells: true },
-  ferrer: { name: 'Arca del ferrer', art: 'bagul_ferrer', granats: [50, 80], gift: 0, claus: 5, safirs: 360, nivells: true, lloc: true },
+  or: { name: 'Cofre reial', art: 'bagul_rei', granats: [100, 140], gift: 1, espelma: 0.12, claus: 4, safirs: 300, nivells: true },
+  ferrer: { name: 'Arca del ferrer', art: 'bagul_ferrer', granats: [50, 80], gift: 0, espelma: 0.12, claus: 5, safirs: 360, nivells: true, lloc: true },
   fang: { name: 'Gerra de fang', art: 'gerra_fang', gerra: true, claus: 3, safirs: 225 },
   negra: { name: 'Gerra negra', art: 'gerra_negra', gerra: true, claus: 10, safirs: 750 },
   reial: { name: 'Gerra reial', art: 'gerra_reial', gerra: true, safirs: 2500 },
@@ -109,7 +109,7 @@ function peca(save, id, rnd) {
 }
 
 // Obre n cofres o gerres, i els paga. dia: si es dona, és el de franc d'avui, i no es paga. Retorna null si no es pot, o
-// { id, n, granats, gifts, equip: [el que torna `guarda`], frags: [el que torna `dona` de fragments.js], puja: el nivell nou del cofre, o 0 }.
+// { id, n, granats, gifts, espelmes, equip: [el que torna `guarda`], frags: [el que torna `dona` de fragments.js], puja: el nivell nou del cofre, o 0 }.
 // De la calaixera en surt { …, tria: [peces] } i encara no s'ha donat cap peça: s'endú la que digui `tria`
 export function obre(save, id, n = 1, { rnd = Math.random, dia = null } = {}) {
   const d = COFRES[id];
@@ -124,7 +124,7 @@ export function obre(save, id, n = 1, { rnd = Math.random, dia = null } = {}) {
     if (!paga(save, id, n)) return null;
   }
   const entre = ([a, b]) => a + Math.floor(rnd() * (b - a + 1));
-  const got = { id, n, granats: 0, gifts: 0, equip: [], frags: [], puja: 0 };
+  const got = { id, n, granats: 0, gifts: 0, espelmes: 0, equip: [], frags: [], puja: 0 };
   const era = nivell(save);
   for (let i = 0; i < n; i++) {
     if (d.gerra) {
@@ -141,6 +141,10 @@ export function obre(save, id, n = 1, { rnd = Math.random, dia = null } = {}) {
     if (rnd() < d.gift && save.gifts < GIFT_MAX) {
       save.gifts++;
       got.gifts++;
+    }
+    if (d.espelma && rnd() < d.espelma) {
+      save.espelmes++;
+      got.espelmes++;
     }
     if (d.tria) got.tria = save.tria = triades(d.tria, rnd);
     else got.equip.push(guarda(save, peca(save, id, rnd)));
@@ -216,7 +220,7 @@ export const MISSIONS = {
 };
 export const PER_DAY = 4;
 // En acabar-les totes: per això cada dia es poden aconseguir uns quants safirs, toquin les missions que toquin
-export const FULL_DAY = { safirs: 20, cofre: 'fang' };
+export const FULL_DAY = { safirs: 20, espelmes: 1, cofre: 'fang' };
 
 // Dia (nombre) en l'hora del telèfon
 export const dayOf = (date = new Date()) => Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);

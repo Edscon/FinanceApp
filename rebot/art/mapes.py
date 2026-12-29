@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mapes.py — el quadre de cada mapa a la tria: el seu cap final de prop, a la dreta, damunt del seu lloc pintat d'un sol color; cap a l'esquerra es perd en la fosca,
+"""mapes.py — el quadre de cada mapa a la tria, i el de la masmorra dels safirs: el seu cap final de prop, a la dreta, damunt del seu lloc pintat d'un sol color; cap a l'esquerra es perd en la fosca,
 que és on va el text. Surt de les maquetes que ja hi ha: el cap final, exportat gros a sortida/gran, i les coses del camp, a sortida/fin.
 
 Abans:  node tinta/exporta.cjs sortida/gran 26 1.0 campana_a flor_a forjador_a espantall2_a mirallera_a apagallums_a
@@ -39,6 +39,10 @@ MAPES = {
     'geoda': dict(cel=('#2c1f66', '#8f6ae0'), terra='#2a1d55', boira='#6a4cc0', llum=('#f0c8ff', 1.82, 0.36, 0.8, 0.7),
                   coses=[('geoda_gran', 1.12, 0.98, 0.95, 0.5, 0), ('geoda_bastida', 2.24, 0.94, 0.9, 0.62, 0), ('geoda_estalagmites', 1.42, 1.05, 0.5, 0.3, 0)],
                   cap=('mirallera_a', 0.46, 0.27, 1.75, 1.64)),
+    # No és cap mapa, sinó la masmorra dels safirs: al lloc del cap final hi ha el fanal
+    'masmorra': dict(cel=('#0c1626', '#24507e'), terra='#0e1a2c', boira='#1d4672', llum=('#8fd4ff', 1.72, 0.5, 0.85, 0.9),
+                     coses=[('mas_pilar', 1.16, 0.96, 0.92, 0.5, 0), ('mas_mur', 2.2, 0.9, 0.9, 0.6, 0), ('mas_ossos', 1.36, 1.03, 0.3, 0.25, 0), ('mas_cep', 2.26, 1.1, 0.5, 0.22, 0)],
+                     cap=('mas_fanal_ences', 0.50, 0.44, 1.25, 1.70)),
     'far': dict(cel=('#0f2a5a', '#5a8ad0'), terra='#12274c', boira='#3f6ab0', llum=('#a8c8ff', 1.9, 0.3, 0.75, 0.5),
                 coses=[('far_lent', 1.16, 0.9, 0.7, 0.5, 0)],
                 cap=('apagallums_a', 0.50, 0.24, 1.7, 1.66)),

@@ -175,7 +175,7 @@ export function indrets(U) {
     const q = s.indrets;
     if (s.phase !== 'joc') return;
     cau(s, dt);
-    if (s.far) return;
+    if (s.far || s.sala) return;
     cues(s, dt);
     const h = s.hero;
     for (const l of q.L) {
@@ -281,7 +281,7 @@ export function indrets(U) {
   function mort(s, e) {
     const q = s.indrets.cau;
     const f = FOES[e.type];
-    if (q.t > 0 || s.far || s.phase !== 'joc' || e.boss || f.elit || f.manso) return;
+    if (q.t > 0 || s.far || s.sala || s.phase !== 'joc' || e.boss || f.elit || f.manso) return;
     if (Math.abs(e.x - s.hero.x - s.mira[0]) > s.view[0] - 14 || Math.abs(e.y - s.hero.y - s.mira[1]) > s.view[1] - 50) return;
     deixa(s, e.x, e.y);
   }

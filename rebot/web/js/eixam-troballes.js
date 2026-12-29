@@ -165,6 +165,7 @@ export function troballes(U) {
 
   // L'or: amb la Moneda foradada en surten trossos, que es van guardant
   function or(s, n) {
+    if (s.sala) return 0; // a la masmorra dels safirs no n'hi ha
     const T = s.tro;
     T.frac += n * s.st.or;
     const k = Math.floor(T.frac + 1e-6);

@@ -407,7 +407,6 @@ export const NITS = {
       { mix: { caliu: 1 }, esbart: 1 }, // amb el Forjador, les úniques bombes són les seves
     ],
   },
-  // sol: aquí no hi ha eixam, ni rellotge, ni cofres, ni portal: només el cap final (vegeu FAR)
   vila: {
     name: 'La Vila Buida', desc: 'La festa parada i ningú als carrers: naps, titelles i corbs.',
     final: 'L’Espantall ha caigut del pal.', ve: 'Els corbs callen de cop…', el: 'l’Espantall', tresor: 'El tresor de l’Espantall', a: 'cap a la Vila Buida',
@@ -436,6 +435,21 @@ export const NITS = {
       { mix: { menairo: 7, reflex: 1 }, esbart: 1 },
     ],
   },
+  // La masmorra dels safirs: no és cap mapa del viatge, i no té cap final (vegeu SALA)
+  masmorra: {
+    name: 'La masmorra dels safirs', desc: 'Tres minuts a les fosques.', inici: 'Tens tres minuts. Els fanals blaus són els que en donen més.',
+    musica: 'far', dur: 1, durcap: 1, primers: 'rata', esbart: 'ratpenat', elits: [], cap: null,
+    etapes: [
+      { mix: { rata: 1 } },
+      { mix: { rata: 6, calavera: 1 }, esbart: 1 },
+      { mix: { rata: 6, calavera: 2, llot: 1 }, esbart: 1 },
+      { mix: { rata: 6, calavera: 3, llot: 1, guardia: 1 }, esbart: 1 },
+      { mix: { rata: 5, calavera: 3, llot: 1, guardia: 1.5 }, esbart: 1.3 },
+      { mix: { rata: 5, calavera: 4, guardia: 2 }, esbart: 1.5 },
+      { mix: { rata: 5, calavera: 4, guardia: 2 }, esbart: 1.5 },
+    ],
+  },
+  // sol: aquí no hi ha eixam, ni rellotge, ni cofres, ni portal: només el cap final (vegeu FAR)
   far: {
     name: 'El Far Apagat', desc: 'Només hi ha l’Apagallums. A les fosques gairebé no rep mal: porta’l a la llum.', sol: true,
     inici: 'Dalt de tot hi ha algú', final: 'El far torna a cremar.', ve: 'S’apaga una llum…', el: 'l’Apagallums', a: 'cap al far',
@@ -632,8 +646,20 @@ export const UN = {
   dur: { cementiri: 1, panta: 0.74, farga: 0.7, vila: 0.9, geoda: 0.78 },
   fi: 3.4,
 };
+// La masmorra dels safirs (vegeu eixam-sala.js). dura: el temps que hi ha. max: els que se'n poden treure, com a molt, d'una sola entrada.
+// terra: els que hi ha escampats: un, com a molt, a cada casella d'aquestes unitats; part: quantes en tenen; grossos: quina part d'aquests en val tres; iman: des
+// d'on venen sols. fanal: r, el cercle; temps, els segons que s'hi ha d'estar; perd, els que triga a tornar a zero si se'n surt; dona, els safirs de cada
+// un que s'encén; crida, els enemics que hi venen de cop, i els que s'hi sumen per cada fanal ja encès; primers i lluny, a quina distància surten; sep, el que se separen.
+// gent i vida: quants enemics hi ha i com de durs són, segons la part del temps que ha passat.
+export const SALA = {
+  nit: 'masmorra', dura: 180, max: 300, avisos: [60, 10],
+  terra: { casella: 74, part: 0.42, grossos: 0.1, iman: 30 },
+  fanal: { r: 46, temps: 10, perd: 16, dona: [6, 8, 10, 12, 14, 16, 18], crida: [6, 2], primers: [120, 210], lluny: [190, 270], sep: 170 },
+  gent: [[0, 0.2], [0.3, 1.8], [0.65, 4], [1, 7]],
+  vida: [[0, 0], [0.35, 1.4], [0.7, 4], [1, 7.5]],
+};
 // Els segons de rellotge del mapa, i la part que ja n'ha corregut
-export const dura = (s) => (s.un ? UN.dura : VIATGE.dura);
+export const dura = (s) => (s.sala ? SALA.dura : s.un ? UN.dura : VIATGE.dura);
 export const corre = (s) => Math.min(1, s.tm / dura(s));
 // Com de lluny s'és, comptat en mapes del viatge
 export const lluny = (s) => (s.un ? UN.fins * corre(s) : s.mapa);

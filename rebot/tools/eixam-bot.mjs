@@ -3,7 +3,7 @@
 // No veu res que no es vegi a la pantalla, i només canvia d'idea cada tants dècims, com una persona.
 import * as X from '../web/js/eixam.js';
 import { abast, garrotada, dinsGarrot } from '../web/js/eixam-minicaps.js';
-import { ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR, ESPANTALL, MIRALLERA, FONA, COLADA, BALDUFA } from '../web/js/eixam-dades.js';
+import { SALA, ARTEFACTES, PARELLA, FOES, TRETS, MERCAT, VIATGE, FAR, ESPANTALL, MIRALLERA, FONA, COLADA, BALDUFA } from '../web/js/eixam-dades.js';
 import { cami } from '../web/js/eixam-caps.js';
 import { clar } from '../web/js/eixam-far.js';
 import { vora } from '../web/js/eixam-camp.js';
@@ -454,6 +454,7 @@ function wish(s, lamp, port) {
     vx *= 1.6 / much;
     vy *= 1.6 / much;
   }
+  for (const m of s.safirs) if (!m.on && !(m.salta > 0) && Math.abs(m.x - h.x) < s.view[0] && Math.abs(m.y - h.y) < s.view[1]) to(m.x, m.y, 1.5 * m.n);
   const hurt = 1 - h.hp / h.maxHp;
   for (const p of s.picks) to(p.x, p.y, p.k === 'cofre' ? 4 : p.k === 'tresor' || p.k === 'ulti' ? 9 : p.k === 'cor' ? 5 * hurt : p.life != null ? 2.5 : 1);
   // El que passa a mitja nit: el cofre que ha caigut (s'enfonsa aviat), el riu de cuques i la garsa quan es posa a terra
@@ -532,7 +533,8 @@ function wish(s, lamp, port) {
   if (lamp && !cofre && !lloc) {
     // De lluny hi va de dret; a dins del cercle, s'hi mou com vol sense sortir-ne
     const d = hyp(lamp.x - h.x, lamp.y - h.y) || 1;
-    const w = d > X.R.lampR * 0.7 ? Math.min(9, 2.6 + (d - X.R.lampR * 0.7) / 45) : 2.6 * (d / X.R.lampR) ** 2;
+    const R = s.sala ? SALA.fanal.r : X.R.lampR;
+    const w = d > R * 0.7 ? Math.min(9, 2.6 + (d - R * 0.7) / 45) : (s.sala ? 9 : 2.6) * (d / R) ** 2;
     vx += (w * (lamp.x - h.x)) / d;
     vy += (w * (lamp.y - h.y)) / d;
   }
@@ -542,6 +544,8 @@ function wish(s, lamp, port) {
 function target(s) {
   if (s.far) return null;
   const h = s.hero;
+  // La masmorra dels safirs: el fanal apagat de més a prop, si encara hi ha temps d'encendre'l
+  if (s.sala) return s.sala.F.filter((f) => !f.ple && hyp(f.x - h.x, f.y - h.y) / 50 + (1 - f.t) * SALA.fanal.temps < X.queda(s)).sort((a, b) => hyp(a.x - h.x, a.y - h.y) - hyp(b.x - h.x, b.y - h.y))[0] || null;
   const L = s.lamps.filter((l) => !l.lit);
   const full = s.slots.filter((a) => a.lvl < 3).length;
   const w = (l) => hyp(l.x - h.x, l.y - h.y) - (l.prize === 'cofre' && full ? 90 : 0) - (l.prize === 'font' && h.hp < h.maxHp * 0.6 ? 160 : 0);
