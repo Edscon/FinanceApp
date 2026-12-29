@@ -15,7 +15,7 @@ export const DE_COP = [[3, 5], [2, 4], [2, 3], [1, 3]];
 // L'heroi per obrir que ja porta més fragments surt més sovint que els altres de la seva raresa: així no s'escampen
 export const SEGUIT = 3;
 // Si tothom és al màxim, cada fragment que hauria sortit es torna granats
-export const GRANATS = 2;
+export const GRANATS = 10;
 
 export const fragsDe = (save, id) => save.frag[id] || 0;
 const nivell = (save, id) => save.lvl[id] || 1;

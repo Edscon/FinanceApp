@@ -619,15 +619,6 @@ button.caixa:active { transform: scale(0.95); }
 .punts i.ple { border-color: #0f3a44; background: var(--esperit); box-shadow: 0 0 calc(var(--u) * 5) rgba(98, 234, 255, 0.55); }
 
 
-/* Les quatre monedes: per a què és cada una i, a la dreta, el que se'n pot canviar per safirs */
-.carta.moneda { gap: calc(var(--u) * 11); min-height: calc(var(--u) * 84); cursor: default; }
-.carta.moneda .ic { flex: none; width: calc(var(--u) * 56); }
-.carta.moneda .nom { display: flex; align-items: baseline; gap: calc(var(--u) * 9); font-size: calc(var(--u) * 21 * var(--t, 1)); }
-.carta.moneda .nom b { font-weight: 400; font-size: calc(var(--u) * 21); }
-.boto.canvi-moneda { flex: none; flex-direction: column; gap: calc(var(--u) * 3); min-width: calc(var(--u) * 70); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 9) calc(var(--u) * 9); font-size: calc(var(--u) * 19); }
-.canvi-moneda .val { font-size: calc(var(--u) * 15); }
-.boto.canvi-moneda.car { opacity: 0.6; }
-
 /* ---------- Còdex ---------- */
 
 .subpestanyes { display: flex; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 6); }
@@ -2063,6 +2054,91 @@ button.quadret:active { transform: scale(0.93); }
 .apartats button.actiu::before { content: ''; position: absolute; left: 32%; right: 32%; bottom: calc(var(--u) * 5); height: calc(var(--u) * 2); background: #cfe9f2; }
 .apartats button.pendent::after { content: ''; position: absolute; top: calc(var(--u) * 8); margin-left: calc(var(--u) * 5); width: calc(var(--u) * 8); height: calc(var(--u) * 8); border-radius: 50%; background: #ff5a48; box-shadow: 0 0 0 calc(var(--u) * 1.5) #17161b; }
 
+/* El lloc de cada apartat, pintat al darrere. S'esvaeix cap avall, que és on comencen les targetes */
+.camp.panell .mig { position: relative; }
+.fons-botiga { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: calc(var(--u) * 250); background: center top / cover no-repeat; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 42%, transparent); mask-image: linear-gradient(to bottom, #000 42%, transparent); }
+.fons-botiga::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, #0b0a0d, rgba(11, 10, 13, 0.16) 7%, rgba(9, 8, 11, 0.06) 30%, rgba(9, 8, 11, 0.66) 76%); }
+.fons-botiga ~ * { position: relative; }
+.camp .rotlle.amb-fons { padding-top: calc(var(--u) * 104); }
+.amb-fons > .cap:first-child .titol, .amb-fons > .seccio-venda:first-child .titol { text-shadow: 0 0 calc(var(--u) * 10) #000, 0 calc(var(--u) * 2) calc(var(--u) * 4) #000, 0 0 calc(var(--u) * 3) #000; }
+.amb-fons > .cap:first-child .sub, .amb-fons > .seccio-venda:first-child .cap .sub { color: #d6cdbd; text-shadow: 0 0 calc(var(--u) * 5) #000, 0 0 calc(var(--u) * 3) #000, 0 1px 2px #000; }
+
+/* ---------- El que es ven ---------- */
+
+.seccio-venda { flex: none; }
+.lot .boto, .cada-dia .boto { display: flex; align-items: center; justify-content: center; }
+.camp .venda { gap: calc(var(--u) * 9); }
+.cap.de-venda { position: relative; margin-bottom: calc(var(--u) * 2); }
+.amb-fons > .cap.de-venda:not(:first-child), .seccio-venda + .seccio-venda { margin-top: calc(var(--u) * 16); }
+.amb-fons > .cap.de-venda:not(:first-child)::before, .seccio-venda + .seccio-venda::before { content: ''; display: block; height: 1px; margin: 0 calc(var(--u) * 14) calc(var(--u) * 14); background: linear-gradient(to right, transparent, #5d5963 18%, #5d5963 82%, transparent); }
+.camp .seccio-venda .cap .titol, .amb-fons > .cap.de-venda:not(:first-child) .titol { font-size: calc(var(--u) * 26); }
+.camp .seccio-venda:first-child .cap .titol { font-size: calc(var(--u) * 32); }
+.camp .cap .boto.renova { position: absolute; right: calc(var(--u) * 1); top: calc(var(--u) * 1); min-width: 0; margin: 0; padding: calc(var(--u) * 5) calc(var(--u) * 9) calc(var(--u) * 7); font-size: calc(var(--u) * 13.5); }
+.camp .cap.de-dia .titol { font-size: calc(var(--u) * 29); }
+.boto.renova .marca-anunci { width: calc(var(--u) * 28); height: calc(var(--u) * 28); margin-top: calc(var(--u) * -14); left: calc(var(--u) * -13); }
+.graella-venda { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 9) calc(var(--u) * 8); }
+.graella-venda.de-quatre { grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 9) calc(var(--u) * 6); }
+.camp .carta.article { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; min-width: 0; min-height: 0; margin: 0; padding: calc(var(--u) * 13) calc(var(--u) * 6) calc(var(--u) * 12); text-align: center; cursor: default; }
+.camp .carta.article:active, .camp .carta.lot:active, .camp .carta.cada-dia:active { transform: none; }
+.article .figura { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+.article button.figura { cursor: pointer; }
+.article button.figura::after { content: ''; position: absolute; inset: calc(var(--u) * -10) calc(var(--u) * -20) calc(var(--u) * -26); }
+.article .nom { display: flex; align-items: center; justify-content: center; min-height: calc(var(--u) * 31); margin: calc(var(--u) * 5) 0 calc(var(--u) * 5); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 15.5); line-height: 1; color: #f4efe4; text-wrap: balance; }
+.article .boto { display: flex; align-items: center; justify-content: center; width: calc(100% - var(--u) * 6); min-width: 0; margin: auto 0 0; padding: calc(var(--u) * 6) calc(var(--u) * 3) calc(var(--u) * 8); font-size: calc(var(--u) * 15.5); white-space: nowrap; }
+.boto.preu .marc { filter: sepia(0.9) saturate(2.1) hue-rotate(-12deg) brightness(0.74); }
+.boto.preu.car { opacity: 0.66; }
+.boto.preu .val, .boto.euros span { font-size: calc(var(--u) * 16); }
+.boto.preu .val b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 18); line-height: 1; }
+.boto.preu .val s { margin-right: calc(var(--u) * 1); font-size: calc(var(--u) * 12); font-weight: 500; color: #a59c8f; text-decoration-color: #ff8a78; text-decoration-thickness: 1.5px; }
+.boto.euros .marc { filter: sepia(1) saturate(4.6) hue-rotate(-8deg) brightness(1.02); }
+.boto.euros { color: #fff6e2; text-shadow: 0 1px 3px rgba(40, 14, 0, 0.9); }
+.boto.euros span { font-size: calc(var(--u) * 18); }
+.article .quants { margin: calc(var(--u) * 3) 0 calc(var(--u) * 7); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 19); line-height: 1; color: #f4efe4; }
+.casella-frag { position: relative; display: grid; place-items: center; }
+.casella-frag b { position: absolute; right: calc(var(--u) * -3); bottom: calc(var(--u) * 0); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 19); line-height: 1; color: #f7f1e4; text-shadow: 0 0 calc(var(--u) * 3) #000, 0 0 calc(var(--u) * 3) #000, 0 calc(var(--u) * 1) calc(var(--u) * 2) #000; }
+.del-dia .figura { min-height: calc(var(--u) * 68); }
+.article.fet .figura, .article.fet .nom, .lot.fet .figura, .lot.fet .coses-lot { opacity: 0.32; filter: saturate(0.4); }
+.article .ja, .lot .ja { margin-top: auto; padding: calc(var(--u) * 7) 0 calc(var(--u) * 9); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 16); line-height: 1; color: #a39b8f; }
+/* La rebaixa, a la cantonada; la primera compra, un banderí a l'altra */
+.camp .carta > .cinta { position: absolute; z-index: 2; font-style: normal; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; line-height: 1; color: #fff3e6; pointer-events: none; }
+.camp .carta > .cinta.rebaixa { top: calc(var(--u) * -1); right: calc(var(--u) * -1); width: calc(var(--u) * 50); height: calc(var(--u) * 50); clip-path: polygon(0 0, 100% 0, 100% 100%); background: linear-gradient(45deg, #8f1420 52%, #c2263a); }
+.camp .carta > .cinta.rebaixa { display: block; padding: calc(var(--u) * 7) calc(var(--u) * 3) 0 0; font-size: calc(var(--u) * 12); text-align: right; }
+.camp .carta > .cinta.primera { top: calc(var(--u) * -2); left: calc(var(--u) * 5); width: calc(var(--u) * 41); padding: calc(var(--u) * 6) 0 calc(var(--u) * 11); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); background: linear-gradient(#a81c2c, #7c111d); text-align: center; font-size: calc(var(--u) * 20); }
+.cinta.primera small { display: block; margin-bottom: calc(var(--u) * 1); font-family: 'Rebot Text', sans-serif; font-weight: 600; font-size: calc(var(--u) * 9); line-height: 1.05; }
+.munt .figura { height: calc(var(--u) * 72); }
+.camp .carta.munt { padding-top: calc(var(--u) * 17); }
+.de-quatre .munt .figura { height: calc(var(--u) * 56); }
+.de-quatre .munt .icona { zoom: 0.92; }
+.munt .boto.franc { padding-inline: calc(var(--u) * 2); font-size: calc(var(--u) * 14.5); }
+.camp .carta.m-safirs { padding-top: calc(var(--u) * 27); }
+.munt.m-torxes .boto + .boto { margin-top: calc(var(--u) * 6); }
+.dema { margin: calc(var(--u) * 4) 0 0; text-align: center; font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: var(--apagat); }
+.camp .carta.cada-dia { display: flex; align-items: center; gap: calc(var(--u) * 11); min-height: 0; margin: 0 0 calc(var(--u) * 8); padding: calc(var(--u) * 8) calc(var(--u) * 13); cursor: default; }
+.cada-dia .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cada-dia .tx b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21); line-height: 1.05; color: #ffd9cf; }
+.cada-dia .tx span { font-size: calc(var(--u) * 13 * var(--t, 1)); color: #d3b3ac; }
+.cada-dia .boto { flex: none; min-width: calc(var(--u) * 92); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10); font-size: calc(var(--u) * 16.5); }
+
+/* Els lots: l'heroi a l'esquerra i, a la dreta, el que hi ha i el preu */
+.lots { display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
+.camp .carta.lot { position: relative; display: grid; grid-template-columns: calc(var(--u) * 142) 1fr; align-items: center; column-gap: calc(var(--u) * 6); min-height: calc(var(--u) * 166); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10) calc(var(--u) * 6); cursor: default; }
+.lot .figura { position: relative; align-self: end; margin-bottom: calc(var(--u) * 22); }
+.lot .figura::before { content: ''; position: absolute; inset: 6% -4% 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 34%, transparent), transparent); }
+.lot .figura > * { position: relative; }
+.lot .canvia-lot { position: absolute; left: calc(var(--u) * 12); bottom: calc(var(--u) * 11); width: calc(var(--u) * 128); min-width: 0; margin: 0; padding: calc(var(--u) * 6) calc(var(--u) * 4) calc(var(--u) * 8); font-size: calc(var(--u) * 14.5); }
+.lot .tx { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.lot .nom { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 19.5); line-height: 1.05; color: var(--c); }
+.lot .desc { margin: calc(var(--u) * 3) 0 calc(var(--u) * 8); font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.25; color: #c3baad; }
+.coses-lot { display: flex; align-items: center; gap: calc(var(--u) * 12); margin-bottom: calc(var(--u) * 9); }
+.lot .euros { min-width: calc(var(--u) * 120); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10); }
+.lot .euros span { font-size: calc(var(--u) * 21); }
+.tria-lot .quadrets { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 8); }
+.tria-lot .vidre { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); width: auto; height: auto; padding: calc(var(--u) * 8) calc(var(--u) * 4); border: 1px solid transparent; }
+.tria-lot .vidre.triat { border-color: #cfe9f2; background: rgba(207, 233, 242, 0.08); }
+.tria-lot .vidre span { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 14.5); line-height: 1; color: #f4efe4; text-align: center; }
+.tria-lot .vidre small { font-size: calc(var(--u) * 10.5); color: var(--apagat); }
+.tria-lot .barra-frag { width: 90%; }
+
 /* El que en pot sortir */
 .de-bagul .etiqueta { display: flex; flex-direction: column; align-items: center; margin-top: calc(var(--u) * -30); text-align: center; }
 .de-bagul .etiqueta .icona { margin-bottom: calc(var(--u) * -9); filter: brightness(0.82); }
@@ -2133,6 +2209,7 @@ button.quadret:active { transform: scale(0.93); }
 .surt-bagul .cosa.de-peca > small { font-size: calc(var(--u) * 13 * var(--t, 1)); font-weight: 600; }
 .surt-bagul .plena .peca { opacity: 0.45; }
 .casella-premi { width: calc(var(--u) * var(--m, 74)); height: calc(var(--u) * var(--m, 74)); }
+.casella-premi > b.llarg { right: calc(var(--u) * 5); font-size: calc(var(--u) * 14.5); }
 .surt-bagul .fragments { flex-wrap: wrap; gap: calc(var(--u) * 12) calc(var(--u) * 5); width: 100%; margin: 0; }
 .surt-bagul .frag-surt { width: calc(var(--u) * 78); }
 .surt-bagul .frag-surt .nom { font-size: calc(var(--u) * 14); line-height: 1.05; }

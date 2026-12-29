@@ -59,7 +59,8 @@ export function cofres(c) {
   const fila = el('div', 'basics');
   for (const id of COFRES.BASICS) fila.append(basic(c, id));
   list.append(fila);
-  c.mid.append(capDe('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'A dins hi ha peces d’equip i granats.', false), list);
+  list.prepend(capDe('Cofres', save.gifts ? T('Relíquies a punt per a la sortida: {n}', { n: save.gifts }) : 'A dins hi ha peces d’equip i granats.', false));
+  c.mid.append(list);
   return list;
 }
 export function gerres(c) {
@@ -67,7 +68,8 @@ export function gerres(c) {
   const fila = el('div', 'gerres');
   for (const id of COFRES.GERRA_IDS) fila.append(gerra(c, id));
   list.append(fila, elMeu(c));
-  c.mid.append(capDe('Gerres', 'Només hi ha fragments d’heroi.', true), list);
+  list.prepend(capDe('Gerres', 'Només hi ha fragments d’heroi.', true));
+  c.mid.append(list);
   return list;
 }
 

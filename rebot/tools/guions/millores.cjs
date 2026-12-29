@@ -1,8 +1,8 @@
 // Les millores permanents: vuit rombes, un sol botó i la llum que va saltant.
 //   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=400&millores=11" 360 760 2
 //   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=400" 360 640 2
-//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=400&millores=70&idioma=es" 360 760 2
-//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=400&millores=33&idioma=en" 360 640 2
+//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=900&millores=70&idioma=es" 360 760 2
+//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=900&millores=33&idioma=en" 360 640 2
 //   node tools/play.cjs tools/guions/millores.cjs "captura=salta&granats=9999&millores=74" 360 760 2
 //   node tools/play.cjs tools/guions/millores.cjs "captura=pobre&granats=3&millores=5" 360 760 2
 const must = (ok, msg) => {

@@ -82,8 +82,8 @@ module.exports = async (page, shot) => {
     await page.click('.regal.ara');
     await page.waitForTimeout(500);
     const surt = await confirma(page);
-    must(surt.join() === 'de-granats 6', `el regal: ${surt}`);
-    must((await R(() => window.rebot.save.granats)) === 6 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
+    must(surt.join() === 'de-granats 30', `el regal: ${surt}`);
+    must((await R(() => window.rebot.save.granats)) === 30 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
     await shot('220-regal.jpg');
     await home();
     must(!(await dot('.rombe[data-va=regal]')), 'continua avisant del regal ja recollit');
@@ -93,10 +93,10 @@ module.exports = async (page, shot) => {
     must(P.join() === 'equip,millores,jugar,botiga,missions', `les pestanyes: ${P}`);
     must(await dot('.pestanya[data-va=botiga]'), 'la botiga no avisa que hi ha un cofre per obrir');
     await page.click('.pestanya[data-va=botiga]');
-    await page.waitForSelector('.rotlle.baguls', { timeout: 4000 });
+    await page.waitForSelector('.rotlle.venda', { timeout: 4000 });
     await page.waitForTimeout(400);
     const A = await page.locator('.apartats button').evaluateAll((L) => L.map((e) => e.dataset.sub));
-    must(A.join() === 'cofres,gerres,monedes', `els apartats: ${A}`);
+    must(A.join() === 'avui,cofres,gerres,monedes', `els apartats: ${A}`);
     must(!(await page.locator('.cap .torna').count()), 'la botiga és una pestanya: no li cal fletxa de tornar');
     await page.click('.apartats [data-sub=monedes]');
     await page.waitForTimeout(400);

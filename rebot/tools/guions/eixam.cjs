@@ -1460,14 +1460,14 @@ module.exports = async (page, shot) => {
     const granats = await R(() => window.rebot.save.granats);
     must(await fins(25, 'E.s.re.total > 0'), 'cap reacció en mig minut');
     const a = await R(() => { const E = window.rebot.EIXAM.estat(); return { n: E.s.re.n, vistes: E.save.reaccions, granats: E.save.granats, lent: E.lent, avis: [E.avis, ...E.cua].filter((x) => x && x.reaccio).map((x) => x.reaccio) }; });
-    must(JSON.stringify(a.n) === '{"setdesang":1}' && a.vistes.setdesang === 1 && a.granats === granats + 1 && a.lent > 0 && a.avis.join() === 'setdesang', `la primera reacció: ${JSON.stringify(a)}`);
+    must(JSON.stringify(a.n) === '{"setdesang":1}' && a.vistes.setdesang === 1 && a.granats === granats + 5 && a.lent > 0 && a.avis.join() === 'setdesang', `la primera reacció: ${JSON.stringify(a)}`);
     must(await fins(5, 'E.avis && E.avis.reaccio'), 'el rètol no surt');
     await R(() => window.rebot.steps(26));
     await shot('356-eixam-reaccio-nova.jpg');
     // La segona vegada ja no s'explica ni dona cap vidre
     must(await fins(25, 'E.s.re.total > 3 && !E.avis'), 'no en fa més');
     const b = await R(() => { const E = window.rebot.EIXAM.estat(); return { granats: E.save.granats, cua: E.cua.filter((x) => x.reaccio).length, vegades: E.save.reaccions.setdesang }; });
-    must(b.granats === granats + 1 && !b.cua && b.vegades > 3, `la segona: ${JSON.stringify(b)}`);
+    must(b.granats === granats + 5 && !b.cua && b.vegades > 3, `la segona: ${JSON.stringify(b)}`);
     // A la pausa, el receptari compta les que s'han vist
     await R(() => window.rebotBack());
     const llibre = await page.locator('.vel.on .llibre').innerText();
@@ -2058,7 +2058,7 @@ module.exports = async (page, shot) => {
     await page.locator('.eixam-ulti .carta.ulti').nth(1).click();
     await page.waitForTimeout(400);
     must((await mira('[E.s.ulti.id, E.s.ulti.c, E.s.ulti.te.length].join()')) === `${id},1,1` && !(await obert()), 'no s’ha quedat la que s’ha triat, posada i plena');
-    must((await R((id) => window.rebot.save.ultis[id], id)) === 1 && (await R(() => window.rebot.save.granats)) === granats + 5, 'la primera vegada no dona granats');
+    must((await R((id) => window.rebot.save.ultis[id], id)) === 1 && (await R(() => window.rebot.save.granats)) === granats + 25, 'la primera vegada no dona granats');
     // El botó: hi és sencer, amb un text que ho diu. Tocar-lo la llança
     await passos(70);
     const B = await boto();

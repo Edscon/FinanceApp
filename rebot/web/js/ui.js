@@ -806,6 +806,7 @@ export function hubRefresh(flash = null) {
   if (flash) {
     const hit = [...list.children].find((n) => n.dataset.id === flash) || list.querySelector('.triat');
     if (hit) hit.classList.add('comprat');
+    if (hit && c.tab === 'botiga') list.scrollTop = hit.offsetTop - list.firstChild.offsetTop;
   }
 }
 
@@ -827,7 +828,7 @@ function torna(c) {
   cap.prepend(b);
 }
 
-// Obre un apartat (o torna a l'inici, amb null). De la botiga, `sub` diu quin: 'cofres', 'gerres' o 'monedes'
+// Obre un apartat (o torna a l'inici, amb null). De la botiga, `sub` diu quin: 'avui', 'cofres', 'gerres' o 'monedes'
 // `flash`: la targeta que s'hi ha de mirar primer
 export function hubOpen(tab, sub = null, flash = null) {
   const c = camp;
@@ -1102,7 +1103,7 @@ export function hub(o) {
   close(true);
   const node = el('div', 'camp');
   const lliure = (fn) => (...a) => camp && !camp.leaving && fn(...a);
-  const cap = capsalera({ save: o.save, onMes: lliure((k) => (camp.tab === 'botiga' && camp.apartat === 'monedes' ? hubOpen(null) : hubOpen('botiga', 'monedes', k))), onMenu: lliure(o.onSettings) });
+  const cap = capsalera({ save: o.save, onMes: lliure((k) => hubOpen('botiga', 'monedes', k)), onMenu: lliure(o.onSettings) });
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
   for (const [name, label, icon] of PESTANYES) {
@@ -1133,7 +1134,7 @@ export function hub(o) {
   root().append(node);
   void node.offsetWidth;
   node.classList.add('on');
-  camp = { node, o, mid, cap, start, obre: hubOpen, tab: null, sub: 'enemics', apartat: 'cofres', list: null, leaving: false };
+  camp = { node, o, mid, cap, start, obre: hubOpen, tab: null, sub: 'enemics', apartat: 'avui', list: null, leaving: false };
   hubRefresh();
   // El que s'acaba de guanyar, sencer i en un sol lloc; en confirmar-ho, els números de dalt pugen
   const c = camp;

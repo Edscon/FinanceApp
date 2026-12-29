@@ -355,9 +355,9 @@ function fitxaObjecte(body, k) {
   fitxaDamunt(body, { r: d.rar, petit: RARESES[d.rar].name, nom: d.name, figura: iconEl(iconaDe(k), 46), cos: p });
 }
 // La fitxa d'una cosa de la llista, a sobre de la finestra. petit: el que va davant del nom. sola: la figura, sense quadre
-export function fitxaDamunt(body, { r = 0, petit, nom: titol, figura, cos, sola = false }) {
+export function fitxaDamunt(body, { r = 0, petit, nom: titol, figura, cos, sola = false, fi = null }) {
   const vel = el('div', 'damunt');
-  const tanca = () => vel.remove();
+  const tanca = () => (fi ? fi() : vel.remove());
   const f = el('div', `fitxa-obj r${r}`);
   frame(f, { fill: '#1c1b21', inner: '#6d665f', line: 2.2, shade: 0.12, light: 0.03, seed: 83 });
   const nom = el('div', 'nom');

@@ -1,7 +1,7 @@
 // sim.js — simulació pura del combat (sense DOM). L'estat només conté dades:
 // es pot clonar amb structuredClone, desar en JSON i executar fora del navegador.
 import { RW, RH } from './scene.js';
-import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP, LIGHT } from './data.js';
+import { ENEMIES, PROPS, HEROES, TRAPS, TRAITS, CHAMP, LIGHT, GRANAT_ELIT } from './data.js';
 import { aiOf, reinforce, backup, mirrored, glances, called, dropOf } from './ai.js';
 import { BASE_MODS } from './relics.js';
 import { route } from './cami.js';
@@ -1097,7 +1097,7 @@ function reward(s, e) {
   e.granat = isElit(e) && (!!d.elite || (s.champs = (s.champs || 0) + 1) % CHAMP.granat === 1);
   // I algun dels altres, de tant en tant (els que ha cridat un cap no en porten)
   if (!e.poor && rand(s) < GRANAT_ODDS) e.granat = true;
-  if (e.granat) s.stats.granats++;
+  if (e.granat) s.stats.granats += GRANAT_ELIT;
   if (s.shot) s.shot.kills++;
   s.vampN++;
   if (s.mods.vamp > 0 && s.vampN % s.mods.vamp === 0) heal(s, 1);

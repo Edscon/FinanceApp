@@ -1261,7 +1261,7 @@ function reaccio(ev) {
     E.lent = Math.max(E.lent, 0.5);
     anell(ev.x, ev.y - 6, 10, 80, MENES[R.de[1]].color, 0.7, 3.2, true);
     A.play('troballa', undefined, 0.3);
-    if (E.cua.length < 2) avisa({ text: R.name, sub: R.desc, peu: T('Reacció nova: +{n} granat', { n: PROESA.PREMI_REACCIO }), reaccio: ev.id, dur: 2.7, segueix: true });
+    if (E.cua.length < 2) avisa({ text: R.name, sub: R.desc, peu: T('Reacció nova: +{n} granats', { n: PROESA.PREMI_REACCIO }), reaccio: ev.id, dur: 2.7, segueix: true });
   }
 }
 

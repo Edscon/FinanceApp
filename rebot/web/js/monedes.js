@@ -1,4 +1,4 @@
-// monedes.js — les quatre monedes: per a què és cada una, les torxes que es refan soles i què es pot canviar per què. Només dades i regles (sense DOM).
+// monedes.js — les quatre monedes: per a què és cada una, i les torxes que es refan soles. El que se'n ven, a botiga.js. Només dades i regles (sense DOM).
 //   granats  per millorar: en deixen els enemics forts i els caps finals, i són pocs
 //   safirs   la moneda cara: només en donen els cofres dels mapes i algunes missions
 //   torxes   per entrar als mapes: set com a molt, i es van refent soles
@@ -15,12 +15,10 @@ export const MONEDA_IDS = Object.keys(MONEDES);
 
 // max: les que es refan soles; passar-ne, se’n pot passar amb regals. cada: mil·lisegons que triga cada una
 export const TORXA = { max: 7, cada: 15 * 60000 };
-// Quants safirs costa cada canvi, i què en surt
-export const CANVIS = { torxes: { dona: 3, val: 60 }, granats: { dona: 30, val: 100 }, claus: { dona: 1, val: 80 } };
 // La part de més que hi suma el botó del final de partida
 export const MES = 0.5;
 export const mesDe = (n) => Math.ceil(n * MES);
-const ESPURNES = 5; // les que valien un granat
+const CINC = 5; // fins a la 0.087, un granat valia per cinc dels d'ara
 
 // Posa al dia les torxes: les que s'han refet des de l'últim cop. t: quan va començar a refer-se la que toca (0 si hi són totes)
 export function refes(save, ara = Date.now()) {
@@ -72,24 +70,16 @@ export function suma(...L) {
   return tot;
 }
 
-// Canvia safirs per una altra moneda. Retorna el que en surt, o null si no n'hi ha prou
-export const potCanviar = (save, k) => !!CANVIS[k] && save.safirs >= CANVIS[k].val;
-export function canvia(save, k, ara = Date.now()) {
-  if (!potCanviar(save, k)) return null;
-  refes(save, ara);
-  save.safirs -= CANVIS[k].val;
-  return dona(save, { [k]: CANVIS[k].dona });
-}
-
 // Les espurnes d'un desat d'abans, en granats: ningú no hi perd res del que tenia
-export const canviaEspurnes = (n) => Math.ceil(n / ESPURNES);
+export const canviaEspurnes = (n) => n; // cinc espurnes valien un granat dels d'abans
 
 // Fins a la 0.082 hi havia deu millores que es compraven una per una: el que hi havia pagat cada nivell, per tornar-ho
 const VELLES = { vida: [14, 36], forca: [5, 12, 24, 40], estalvis: [4, 10, 20], sort: [8, 20, 36], ull: [7, 20], repos: [10, 24], collita: [12, 26, 44], ale: [44], regateig: [14, 30], butxaca: [32] };
-export const tornaMillores = (up, num) => (up && typeof up === 'object' ? Object.entries(VELLES).reduce((s, [id, L]) => s + L.slice(0, num(up[id])).reduce((a, b) => a + b, 0), 0) : 0);
+export const tornaMillores = (up, num) => (up && typeof up === 'object' ? Object.entries(VELLES).reduce((s, [id, L]) => s + L.slice(0, num(up[id])).reduce((a, b) => a + b, 0), 0) * CINC : 0);
 
 // Repara la part del desat que és d'aquest fitxer
 export function normalitza(s, raw, num) {
+  if (!(raw.v >= 3)) s.granats *= CINC;
   s.safirs = num(raw.safirs);
   s.claus = num(raw.claus);
   const q = raw.torxes;

@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.087",
+ "versio": "0.088",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4499,17 +4499,16 @@
   {
    "nom": "La botiga",
    "versio": "0.088",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Una pestanya nova, amb apartats propis a baix.",
    "fet": [
     "Quatre apartats a baix: avui, cofres, herois i monedes, cada un amb el seu fons pintat.",
     "La botiga del dia: sis objectes que canvien cada dia. El primer, entre 30 i 50 safirs de franc.",
-    "Lots d’herois, i lots de safirs, de granats i de torxes.",
-    "50 granats de franc cada dia, i 250 més amb un anunci.",
-    "De moment no es cobra res de debò, i els anuncis estan apagats."
-   ],
-   "falta": [
-    "Proves completes i lliurament."
+    "Herois: les gerres i un lot per cada raresa. L’heroi del lot el tries tu, i tots es poden aconseguir també jugant.",
+    "Monedes: lots de safirs, 50 granats de franc cada dia, 250 més amb un anunci, torxes i claus.",
+    "Els preus i les quantitats segueixen les teves captures.",
+    "De moment no es cobra res de debò, i els anuncis estan apagats: es connecten a la fase 95.",
+    "465 proves de regles i 75 recorreguts per les pantalles tocades, tots bé."
    ],
    "captures": [
     {
@@ -4519,6 +4518,14 @@
     {
      "fitxer": "shots/598-lots-heroi.jpg",
      "peu": "Els lots d’herois."
+    },
+    {
+     "fitxer": "shots/599-cofres.jpg",
+     "peu": "Els cofres, amb el seu fons."
+    },
+    {
+     "fitxer": "shots/610-safirs.jpg",
+     "peu": "Els lots de safirs."
     }
    ]
   },
@@ -4526,15 +4533,27 @@
    "bloc": "Modes nous",
    "nom": "La masmorra dels safirs",
    "versio": "0.089",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Una sala a les fosques amb el temps comptat, per anar a buscar safirs.",
-   "inclou": [
+   "fet": [
     "Tres minuts, sense portals ni cap final.",
-    "Dues entrades al dia, amb un passi que costa d’aconseguir. Se’n podran comprar més.",
+    "Dues entrades al dia, i cada una gasta una espelma blava, que costa d’aconseguir.",
     "Safirs escampats per terra. Els enemics només deixen experiència.",
-    "Campaments amb un fanal: si t’hi estàs deu segons, te’n donen més.",
-    "Uns 70 safirs en una partida normal, i 300 com a màxim.",
+    "Fanals apagats: si t’hi estàs deu segons, s’encenen i te’n donen més.",
     "En acabar, el total, el botó d’1,5 i tornar a l’inici."
+   ],
+   "falta": [
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/611-masmorra.jpg",
+     "peu": "La masmorra dels safirs, encenent un fanal."
+    },
+    {
+     "fitxer": "shots/612-masmorra-final.jpg",
+     "peu": "El final, amb els safirs que t’endús."
+    }
    ]
   },
   {

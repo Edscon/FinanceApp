@@ -1,0 +1,332 @@
+// venda-panell.js — el que es ven a la botiga, a la pantalla: els sis objectes del dia, els lots de cada heroi i les monedes.
+// Les regles són a botiga.js, i el que es paga amb diners de debò, a compres.js.
+import { el, button, frame, iconEl, show, close, hash, hubRefresh, shake, RAR_LINE } from './ui.js';
+import * as B from './botiga.js';
+import { PRODUCTES, cobra } from './compres.js';
+import { COFRES } from './cofres.js';
+import { MONEDES, TORXA } from './monedes.js';
+import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
+import { HEROES } from './data.js';
+import { RARS, rarDe } from './herois.js';
+import { fragsDe, calen } from './fragments.js';
+import { tretDiu } from './eixam-dades.js';
+import { finestra, embolcall, fitxaDamunt } from './mapes-panell.js';
+import { casella, tretEl, valorEl } from './equip-panell.js';
+import { ambXifres, barraFrag, figuraEl, fragmentEl, heroiNou } from './herois-panell.js';
+import { heroLevel } from './meta.js';
+import { bagulEl } from './cofres-panell.js';
+import { aconseguits, caixaPremi } from './monedes-panell.js';
+import { marca, mira } from './anuncis.js';
+import { T, tr, num, put } from './i18n.js';
+import * as A from './audio.js';
+
+// ---------- Peces que es repeteixen ----------
+
+// El títol d'una part: el nom, una frase i, si cal, un botó a la dreta
+export function capDe(titol, sub, boto = null) {
+  const cap = el('div', 'cap de-venda');
+  cap.append(el('h2', 'titol', titol));
+  if (sub) cap.append(el('p', 'sub', sub));
+  if (boto) cap.append(boto);
+  return cap;
+}
+const euros = (id) => T('{n} €', { n: num(PRODUCTES[id].eur, 2) });
+
+// El botó d'un preu en moneda del joc. abans: el preu sense rebaixa
+function botoPreu(c, mon, val, fn, { abans = 0, nom }) {
+  const pot = c.o.save[mon] >= val;
+  const b = button('', () => fn(b), `petit preu${pot ? '' : ' car'}`);
+  b.querySelector('span').remove();
+  const v = el('span', `val de-${mon}${pot ? '' : ' falta'}`);
+  if (abans) v.append(el('s', null, num(abans)));
+  v.append(iconEl(MONEDES[mon].icon, 16), el('b', null, num(val)));
+  b.append(v);
+  b.setAttribute('aria-label', put(`${nom}: ${num(val)} ${tr(MONEDES[mon].name).toLowerCase()}`));
+  return b;
+}
+// El botó vermell del que és de franc un cop al dia. Si és el premi d'un anunci, porta la seva marca
+function botoFranc(c, id, compta = true) {
+  const { save, day } = c.o;
+  const hi = B.potFranc(save, id, day);
+  const { anunci } = B.FRANC[id];
+  const b = button(put(compta ? `${tr('De franc')} (${hi ? 1 : 0}/1)` : tr(hi ? 'De franc' : 'Recollit')), () => {
+    if (!B.potFranc(save, id, day)) return shake(b);
+    const dona = () => {
+      const premi = b.isConnected && B.franc(save, id, day);
+      if (premi) fet(c, { premi, equip: [], frags: [] }, 'franc');
+    };
+    if (anunci) mira('monedes').then((vist) => vist && dona());
+    else dona();
+  }, `petit franc${hi ? '' : ' gastat'}`);
+  b.dataset.franc = id;
+  if (hi && anunci) marca(b);
+  return b;
+}
+// Una targeta: la figura, el nom i, a baix, el botó. cinta: [text, classe]. fet: el que hi diu si ja no es pot
+function article(cls, { id, figura, nom = null, boto, cinta = null, fet = null, info = null, color = null }) {
+  const card = el('div', `carta article ${cls}${fet ? ' fet' : ''}`);
+  if (id) card.dataset.id = id;
+  frame(card, { fill: '#201f26', inner: RAR_LINE[0], seed: hash(id || cls) });
+  if (color) card.style.setProperty('--c', color);
+  const f = el(info ? 'button' : 'div', 'figura');
+  if (info) {
+    f.type = 'button';
+    f.setAttribute('aria-label', put(`${nom ? tr(nom) : ''}: ${tr('Què és')}`));
+    f.addEventListener('click', () => {
+      A.play('tap');
+      info();
+    });
+  }
+  f.append(figura);
+  card.append(f);
+  if (nom) card.append(el('div', 'nom', nom));
+  if (fet) card.append(el('span', 'ja', fet));
+  else card.append(boto);
+  if (cinta && !fet) card.append(el('i', `cinta ${cinta[1]}`, cinta[0]));
+  return card;
+}
+
+// Ja és seu: es desa, es torna a pintar la botiga i s'ensenya el que n'ha sortit
+function fet(c, got, que = 'compra') {
+  const { save } = c.o;
+  c.o.onChange(que);
+  hubRefresh();
+  const peces = [
+    ...got.equip.map((x) => casella(x.peca, { size: 66 })),
+    ...got.frags.map((x) => {
+      const q = el('div', 'casella-frag');
+      q.append(fragmentEl(x.id, 74), el('b', null, `×${num(x.n)}`));
+      return q;
+    }),
+  ];
+  const nou = got.frags.find((x) => x.nou);
+  const mostra = () => aconseguits(got.premi, { peces, nota: got.equip.some((x) => x.posada) ? 'Ja la portes posada.' : null });
+  if (nou) heroiNou(c, nou, mostra);
+  else mostra();
+  return save;
+}
+
+// ---------- La botiga del dia ----------
+
+const NOM = { peca: (x) => PECES[x.m].name, frag: (x) => HEROES[x.id].name, cofre: (x) => COFRES[x.id].name };
+const nomDe = (x) => (NOM[x.k] ? NOM[x.k](x) : MONEDES[x.k].name);
+function figuraDe(x) {
+  if (x.k === 'peca') return casella({ m: x.m, r: x.r, l: 0 }, { size: 62 });
+  if (x.k === 'frag') {
+    const q = el('div', 'casella-frag');
+    q.append(fragmentEl(x.id, 66), el('b', null, `×${num(x.n)}`));
+    return q;
+  }
+  return caixaPremi(x.k === 'cofre' ? bagulEl(x.id, 54) : iconEl(MONEDES[x.k].icon, 42), x.n, 62);
+}
+// La fitxa del que es ven, tota sola damunt de la botiga
+function sola(o) {
+  const body = el('div', 'cos nomes-fitxa');
+  fitxaDamunt(body, { ...o, fi: close });
+  show(body, 'finestres').back = () => close();
+}
+function fitxaDe(c, x) {
+  if (x.k === 'peca') {
+    const { lloc } = PECES[x.m];
+    const cos = el('div');
+    cos.append(el('p', 'on', put(`${tr(LLOCS[lloc].stat)} ${valorEl(lloc, LLOCS[lloc].v[x.r])}`)), tretEl(x.m, 1));
+    sola({ petit: GRAUS[x.r].name, nom: PECES[x.m].name, figura: iconEl(iconaDe(x.m), 46), cos });
+  } else if (x.k === 'frag') fitxaHeroi(c, x.id);
+  else if (x.k === 'cofre') sola({ petit: 'Gerra', nom: COFRES[x.id].name, figura: bagulEl(x.id, 50), cos: el('p', null, 'A dins hi ha fragments del teu heroi i d’uns quants més.') });
+  else sola({ petit: 'Moneda', nom: MONEDES[x.k].name, figura: iconEl(MONEDES[x.k].icon, 46), cos: el('p', null, T(MONEDES[x.k].desc, { n: TORXA.cada / 60000 })) });
+}
+function fitxaHeroi(c, k) {
+  const { save } = c.o;
+  const r = rarDe(k);
+  const n = calen(save, k);
+  const cos = el('div');
+  cos.append(el('p', 'on', n ? put(`${tr('Fragments')}: ${num(fragsDe(save, k))}/${num(n)}`) : 'Ja és al màxim.'), ambXifres(tretDiu(k, 0, num), 'desc'));
+  sola({ r, petit: RARS[r].name, nom: HEROES[k].name, figura: fragmentEl(k, 58), cos, sola: true });
+}
+
+export function avui(c) {
+  const { save, day } = c.o;
+  const P = B.parada(save, day);
+  const list = el('div', 'rotlle venda');
+  const queden = B.renovacions(save, day);
+  const nou = button(put(`${tr('Renova')} ${queden}/${B.RENOVA}`), () => {
+    if (!B.renovacions(save, day)) return shake(nou);
+    mira('renova').then((vist) => {
+      if (!vist || !nou.isConnected || !B.renova(save, day)) return;
+      A.play('pick');
+      c.o.onChange('renova');
+      hubRefresh();
+    });
+  }, `petit franc renova${queden ? '' : ' gastat'}`);
+  if (queden) marca(nou);
+  const graella = el('div', 'graella-venda');
+  P.L.forEach((x, i) => {
+    const val = B.preu(x);
+    const nom = nomDe(x);
+    const paga = (b) => {
+      const got = B.compra(save, i, day);
+      if (!got) return shake(b);
+      fet(c, got);
+    };
+    let boto;
+    if (val) boto = botoPreu(c, x.mon, val, paga, { abans: x.des ? x.val : 0, nom: tr(nom) });
+    else {
+      boto = button('De franc', () => paga(boto), 'petit franc');
+      boto.dataset.franc = 'safirs';
+    }
+    graella.append(article(`del-dia k-${x.k}`, {
+      id: `dia${i}`, figura: figuraDe(x), nom, boto, info: () => fitxaDe(c, x),
+      cinta: x.des ? [`−${x.des} %`, 'rebaixa'] : null,
+      fet: P.fets.includes(i) ? (val ? 'Comprat' : 'Recollit') : null,
+    }));
+  });
+  const cap = capDe('Botiga del dia', 'Sis objectes que canvien cada dia.', nou);
+  cap.classList.add('de-dia');
+  list.append(cap, graella, demaEl());
+  c.mid.append(list);
+  return list;
+}
+// El que falta perquè canviïn els objectes
+function demaEl() {
+  const p = el('p', 'dema');
+  const diu = () => {
+    const ara = new Date();
+    const min = Math.max(1, Math.ceil((new Date(ara.getFullYear(), ara.getMonth(), ara.getDate() + 1) - ara) / 60000));
+    p.textContent = T('Objectes nous d’aquí a {h} h {m} min', { h: Math.floor(min / 60), m: min % 60 });
+  };
+  diu();
+  const tic = setInterval(() => (p.isConnected ? diu() : clearInterval(tic)), 20000);
+  return p;
+}
+
+// ---------- Els lots d'heroi ----------
+
+const LOT = ['Lot d’heroi comú', 'Lot d’heroi poc comú', 'Lot d’heroi rar', 'Lot d’heroi llegendari'];
+export function lots(c) {
+  const { save, day } = c.o;
+  const L = el('div', 'lots');
+  B.LOTS.forEach((d, r) => {
+    const h = B.heroiLot(save, r);
+    if (!h) return; // tots els d'aquesta raresa són al màxim
+    const id = `lot${r}`;
+    const ja = B.lotFet(save, r, day);
+    const card = el('div', `carta lot r${r}${ja ? ' fet' : ''}`);
+    card.dataset.id = id;
+    card.style.setProperty('--c', RARS[r].color);
+    frame(card, { fill: '#1d1218', inner: RARS[r].color, line: 1.8, seed: 61 + r });
+    const fig = el('div', 'figura');
+    fig.append(figuraEl(h, 142, 138));
+    const tx = el('div', 'tx');
+    const coses = el('div', 'coses-lot');
+    const q = el('div', 'casella-frag');
+    q.append(fragmentEl(h, 50), el('b', null, `×${d.frags}`));
+    coses.append(q, caixaPremi(iconEl('safir', 34), d.safirs, 50));
+    tx.append(el('div', 'nom', LOT[r]), el('p', 'desc', put(`${tr(HEROES[h].name)} · ${tr('Un per setmana')} (${ja ? 0 : 1}/1)`)), coses, ja ? el('span', 'ja', 'Comprat') : botoEuros(c, id));
+    card.append(fig, tx);
+    if (!ja) card.append(button('Canvia d’heroi', () => triaHeroi(c, r), 'petit canvia-lot'));
+    L.append(card);
+  });
+  return L;
+}
+// L'heroi d'un lot: tots els d'aquesta raresa que encara poden pujar
+function triaHeroi(c, r) {
+  const { save } = c.o;
+  const { node, list } = finestra('Canvia d’heroi', RARS[r].name, 'llista-objectes tria-lot', () => close());
+  const body = embolcall(node);
+  const q = el('div', 'quadrets');
+  for (const id of B.delLot(save, r)) {
+    const b = el('button', `vidre${id === B.heroiLot(save, r) ? ' triat' : ''}`);
+    b.type = 'button';
+    b.dataset.id = id;
+    b.setAttribute('aria-label', tr(HEROES[id].name));
+    b.append(fragmentEl(id, 60), el('span', null, HEROES[id].name), save.heroes.includes(id) ? barraFrag(heroLevel(save, id), r, false) : el('small', null, 'Encara no el tens'));
+    b.addEventListener('click', () => {
+      if (!B.triaLot(save, r, id)) return;
+      A.play('pick');
+      c.o.onChange('lot');
+      close();
+      hubRefresh();
+    });
+    q.append(b);
+  }
+  list.append(q);
+  show(body, 'finestres').back = () => close();
+}
+
+// ---------- Amb diners de debò ----------
+
+function botoEuros(c, id) {
+  const b = button(put(euros(id)), () => {
+    if (!B.potPagar(c.o.save, id, c.o.day)) return shake(b);
+    cobra(id).then((si) => {
+      if (!si) return encara();
+      // Un cop pagat, es dona encara que ja no es miri la botiga
+      const got = B.pagat(c.o.save, id, c.o.day);
+      if (got) fet(c, got);
+    });
+  }, 'petit euros');
+  b.dataset.producte = id;
+  return b;
+}
+// De moment no es cobra res: es diu, i prou
+function encara() {
+  const cos = el('div');
+  cos.append(el('p', null, 'Les compres amb diners encara no estan obertes. Quan el joc surti, es faran des d’aquí.'));
+  sola({ petit: 'Botiga', nom: 'Encara no es pot comprar', figura: iconEl('nav_botiga', 48), cos });
+}
+
+// ---------- Les monedes ----------
+
+const IC = { granats1: 'gra2', granats2: 'gra3', granats3: 'gra4', torxes1: 'torxa', torxes2: 'tor2', torxes3: 'tor3', claus1: 'clau', claus2: 'cla2', claus3: 'cla3' };
+const quants = (n) => el('div', 'quants', `×${num(n)}`);
+function canviEl(c, x, k) {
+  const boto = botoPreu(c, 'safirs', x.val, (b) => {
+    const premi = B.canvia(c.o.save, x.id);
+    if (!premi) return shake(b);
+    fet(c, { premi, equip: [], frags: [] }, 'canvi');
+  }, { nom: `${num(x[k])} ${tr(MONEDES[k].name).toLowerCase()}` });
+  boto.dataset.canvi = x.id;
+  const card = article(`munt m-${k}`, { id: x.id, figura: iconEl(IC[x.id], 62), boto });
+  card.querySelector('.figura').after(quants(x[k]));
+  return card;
+}
+const part = (k, titol, sub, ...nodes) => {
+  const s = el('div', `seccio-venda`);
+  s.dataset.id = k;
+  s.append(capDe(titol, sub), ...nodes);
+  return s;
+};
+export function monedes(c) {
+  const { save } = c.o;
+  const list = el('div', 'rotlle venda de-monedes');
+  const desc = (k) => T(MONEDES[k].desc, { n: TORXA.cada / 60000 });
+
+  const saf = el('div', 'graella-venda');
+  Object.keys(B.SAFIRS).forEach((id, i) => {
+    const doble = B.doble(save, id);
+    const card = article('munt m-safirs', { id, figura: iconEl(i ? `saf${i + 1}` : 'safir', i > 2 ? 78 : 66), boto: botoEuros(c, id), cinta: doble ? ['×2', 'primera'] : null });
+    if (doble) card.querySelector('.cinta').prepend(el('small', null, 'Primera compra'));
+    card.querySelector('.figura').after(quants(B.SAFIRS[id]));
+    saf.append(card);
+  });
+
+  const cada = el('div', 'carta cada-dia');
+  frame(cada, { fill: '#2a171b', inner: '#8a3b40', seed: 91 });
+  const tx = el('div', 'tx');
+  tx.append(el('b', null, T('{n} granats', { n: B.FRANC.granats.granats })), el('span', null, 'Cada dia, de franc'));
+  cada.append(iconEl('granat', 40), tx, botoFranc(c, 'granats', false));
+  const gra = el('div', 'graella-venda de-quatre');
+  const mes = article('munt m-granats', { id: 'mes', figura: iconEl('granat', 52), boto: botoFranc(c, 'mes', false) });
+  mes.querySelector('.figura').after(quants(B.FRANC.mes.granats));
+  gra.append(mes, ...B.canvisDe('granats').map((x) => canviEl(c, x, 'granats')));
+
+  const tor = el('div', 'graella-venda');
+  tor.append(...B.canvisDe('torxes').map((x) => canviEl(c, x, 'torxes')));
+  tor.firstChild.append(botoFranc(c, 'torxes'));
+  const cla = el('div', 'graella-venda');
+  cla.append(...B.canvisDe('claus').map((x) => canviEl(c, x, 'claus')));
+
+  list.append(part('safirs', 'Safirs', desc('safirs'), saf), part('granats', 'Granats', desc('granats'), cada, gra), part('torxes', 'Torxes', desc('torxes'), tor), part('claus', 'Claus', desc('claus'), cla));
+  c.mid.append(list);
+  return list;
+}

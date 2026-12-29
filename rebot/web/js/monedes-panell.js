@@ -1,10 +1,10 @@
-// monedes-panell.js — les monedes a la pantalla: la capçalera de l'inici, el plafó que diu per a què és cada una, com s'escriu un premi
-// i «Objectes aconseguits». Les regles són a monedes.js.
-import { el, button, frame, iconEl, spriteEl, show, close, hash, hubRefresh, shake, RAR_LINE } from './ui.js';
-import { MONEDES, MONEDA_IDS, TORXA, CANVIS, refes, falta, quant, potCanviar, canvia } from './monedes.js';
+// monedes-panell.js — les monedes a la pantalla: la capçalera de l'inici, com s'escriu un premi i «Objectes aconseguits».
+// Les regles són a monedes.js, i el que se'n ven, a venda-panell.js.
+import { el, button, frame, iconEl, spriteEl, show, close, hash } from './ui.js';
+import { MONEDES, TORXA, falta } from './monedes.js';
 import { COFRES, COFRE_IDS } from './cofres.js';
 import { queObre } from './proeses.js';
-import { T, tr, num, put } from './i18n.js';
+import { tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 
@@ -120,54 +120,6 @@ export function capsalera({ save, onMes, onMenu }) {
   };
 }
 
-// ---------- Per a què és cada una ----------
-
-export function monedes(c) {
-  const { save } = c.o;
-  refes(save);
-  const cap = el('div', 'cap');
-  cap.append(el('h2', 'titol', 'Monedes'), el('p', 'sub', save.torxes.n < 1 ? 'Sense torxes no es pot entrar als mapes. Se’n refan soles.' : 'Quatre, i cada una per a una cosa.'));
-  const list = el('div', 'rotlle de-monedes');
-  for (const k of MONEDA_IDS) {
-    const d = MONEDES[k];
-    const card = el('div', `carta moneda de-${k}`);
-    card.dataset.id = k;
-    frame(card, { fill: '#201f26', inner: RAR_LINE[0], seed: hash(k) });
-    const ic = el('div', 'ic');
-    ic.append(iconEl(d.icon, 54));
-    const tx = el('div', 'tx');
-    const nom = el('div', 'nom', d.name);
-    nom.append(el('b', null, num(quant(save, k))));
-    tx.append(nom, el('div', 'desc', T(d.desc, { n: TORXA.cada / 60000 })));
-    card.append(ic, tx);
-    if (CANVIS[k]) card.append(canviEl(c, k));
-    list.append(card);
-  }
-  c.mid.append(cap, list);
-  return list;
-}
-
-// El botó que canvia safirs per una altra moneda: el que en surt i, a sota, el que costa
-function canviEl(c, k) {
-  const { save } = c.o;
-  const { dona, val } = CANVIS[k];
-  const b = button('', () => {
-    const p = canvia(save, k);
-    if (!p) return shake(b);
-    c.o.onChange('canvi', k);
-    hubRefresh(k);
-    aconseguits(p);
-  }, `petit canvi-moneda${potCanviar(save, k) ? '' : ' car'}`);
-  const surt = el('span', `surt de-${k}`);
-  surt.append(el('b', null, `+${dona}`), iconEl(MONEDES[k].icon, 17));
-  const preu = el('span', 'val de-safirs');
-  preu.append(iconEl('safir', 14), el('b', null, num(val)));
-  b.querySelector('span').remove(); // el text, que aquí no en porta
-  b.append(surt, preu);
-  b.setAttribute('aria-label', put(`${diu(dona, k)}: ${diu(val, 'safirs')}`));
-  return b;
-}
-
 // ---------- Objectes aconseguits ----------
 
 // Una caixa amb una cosa i quantes n'hi ha. mida: en unitats de pantalla
@@ -176,7 +128,7 @@ export function caixaPremi(icona, n, mida = 74) {
   if (mida !== 74) q.style.setProperty('--m', mida);
   frame(q, { fill: '#141318', inner: '#7d756b', line: 2, shade: 0.12, light: 0.02, k: 2, seed: 11 + mida });
   q.append(icona);
-  if (n) q.append(el('b', null, num(n)));
+  if (n) q.append(el('b', n > 999 && mida < 60 ? 'llarg' : null, num(n)));
   return q;
 }
 

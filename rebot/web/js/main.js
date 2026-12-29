@@ -7,7 +7,7 @@ import * as QUAL from './qualitat.js';
 import { PAL, INK, preparat } from './art.js';
 import { carrega, deFons, tinc, part, TOTES } from './imatges.js';
 import { perJugar, perEixam, perRebots, deFonsAra } from './carregues.js';
-import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT, VERSION, lookOf } from './data.js';
+import { ENEMIES, PROPS, HEROES, TIPS, TRAITS, LIGHT, GRANAT_ELIT, VERSION, lookOf } from './data.js';
 import * as RUN from './run.js';
 import { RELIC, computeMods } from './relics.js';
 import * as UI from './ui.js';
@@ -15,6 +15,7 @@ import * as META from './meta.js';
 import * as MAPA from './mapes.js';
 import * as RANG from './rang.js';
 import * as CODEX from './codex.js';
+import * as COMPRES from './compres.js';
 import * as COFRES from './cofres.js';
 import * as MONEDA from './monedes.js';
 import { ending, prepara as preparaFinal } from './final.js';
@@ -859,8 +860,8 @@ function onEvent(ev) {
       if (run) {
         run.kills++;
         if (ev.granat) {
-          run.granats = (run.granats ?? run.elits ?? 0) + 1;
-          FX.num(fx, ev.x, ev.y - d.r - 10, '+1 granat', '#ff6a5e', 6.5);
+          run.granats = (run.granats ?? run.elits ?? 0) + GRANAT_ELIT;
+          FX.num(fx, ev.x, ev.y - d.r - 10, T('+{n} granats', { n: GRANAT_ELIT }), '#ff6a5e', 6.5);
         }
         if (ev.elit) run.elits = (run.elits || 0) + 1;
         RUN.slay(run, ev.type);
@@ -2447,6 +2448,7 @@ async function boot() {
   }
   if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 20); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
   if (q.get('obres')) save.obres.n = +q.get('obres');
+  if (q.get('compres')) COMPRES.enProva(true); // ?compres=si: fa veure que tot el que es ven amb diners es paga
   if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar
   if (q.get('tutorial') === 'no') save.tutor = true;

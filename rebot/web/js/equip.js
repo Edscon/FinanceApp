@@ -130,8 +130,8 @@ export const MODELS = Object.fromEntries(LLOC_IDS.map((l) => [l, PECA_IDS.filter
 export const iconaDe = (m) => `eq_${m}`;
 
 export const MAX_PECES = 100; // les que hi caben; si en surt una altra, es ven sola
-export const VEN = [2, 5, 9, 15, 25, 36, 55, 100, 180]; // granats que dona una peça de cada grau, sense comptar-hi els que s'hi han posat
-const PREU = { base: 2, cada: 3 }; // el que costa el primer nivell, i cada quants puja un granat
+export const VEN = [10, 25, 45, 75, 125, 180, 275, 500, 900]; // granats que dona una peça de cada grau, sense comptar-hi els que s'hi han posat
+const PREU = { base: 10, mes: 5 / 3 }; // el que costa el primer nivell, i el que puja a cada un
 
 // Què surt de cada cofre: la probabilitat de cada grau, en tants per cent. Els bons (vegeu cofres.js) en tenen una per nivell
 export const SURT = { fusta: [82, 16, 0, 2], ferro: [60, 33, 0, 7] };
@@ -210,7 +210,7 @@ export function bloqueja(save, i) {
 // ---------- Millorar i vendre ----------
 
 // El que costa passar del nivell l al següent, i el que s'ha pagat fins al nivell l
-export const preuNivell = (l) => PREU.base + Math.floor(l / PREU.cada);
+export const preuNivell = (l) => PREU.base + Math.floor(l * PREU.mes);
 export function posat(l) {
   let n = 0;
   for (let k = 0; k < l; k++) n += preuNivell(k);

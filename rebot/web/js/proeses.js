@@ -11,11 +11,11 @@ import { addChest } from './cofres.js';
 
 export const IDS = Object.keys(PROESES);
 export const TANCATS = Object.keys(ARTEFACTES).filter((id) => ARTEFACTES[id].tancat);
-export const PREMI_RECEPTA = 4; // granats, el primer cop que es fa cada gran fusió
-export const PREMI_FUSIO = 2; // i cada una de les altres
+export const PREMI_RECEPTA = 20; // granats, el primer cop que es fa cada gran fusió
+export const PREMI_FUSIO = 10; // i cada una de les altres
 
 export const TANCATS_TOTS = [...TANCATS, ...ULTIS_TANCADES];
-export const PREMI_ULTI = 5; // el primer cop que es tria cada ulti
+export const PREMI_ULTI = 25; // el primer cop que es tria cada ulti
 
 // Quina proesa obre un artefacte, o una ulti, dels tancats
 export const quiObre = (art) => IDS.find((id) => PROESES[id].obre === art) || null;
@@ -112,7 +112,7 @@ export function fosa(save, ids) {
   return n;
 }
 // Les reaccions que s'han vist alguna vegada, i una que acaba de passar (retorna true si és la primera vegada)
-export const PREMI_REACCIO = 1;
+export const PREMI_REACCIO = 5;
 export const vistes = (save) => Object.keys(save.reaccions).length;
 export function reacciona(save, id) {
   if (!REACCIONS[id]) return false;
@@ -122,7 +122,7 @@ export function reacciona(save, id) {
   return nova;
 }
 // El mateix, amb les troballes dels cofres
-export const PREMI_TROBALLA = 1;
+export const PREMI_TROBALLA = 5;
 export const trobades = (save) => Object.keys(save.trob).length;
 export function trobada(save, id) {
   if (!TROBALLES[id]) return false;

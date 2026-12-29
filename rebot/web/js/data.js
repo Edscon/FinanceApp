@@ -4,7 +4,7 @@
 // rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.087';
+export const VERSION = '0.088';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -371,6 +371,7 @@ export const TRAITS = {
   blindat: { name: 'Blindat', color: '#a9c0d6', armor: 0.6 },
   explosiu: { name: 'Explosiu', color: '#ff6a3c', r: 30, dmg: 14 },
 };
+export const GRANAT_ELIT = 2; // els que deixa cada enemic que en porta, al mode de rebots
 export const CHAMP = { hp: 1.5, gold: 2, granat: 2 }; // granat: cada quants campions d'una sala en deixa un
 
 // Radi de la claror d'un fanal encès
@@ -412,7 +413,7 @@ export const PROPS = {
   // L'armadura que l'Escuder deixa plantada (vegeu `plant` a sim.js)
   armadura: { sprite: 'escuder_arm', r: 6.3, solid: true, suit: true },
   // Secret: un tros de paret esquerdada. L'heroi l'obre a cops i a dins hi ha or i un granat
-  esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], granats: 1 },
+  esquerda: { sprite: 'esquerda', worn: 'esquerda_tocada', r: 7, solid: true, hits: 2, gold: [10, 15], granats: 2 },
   // Carbassa: l'heroi la pica i surt rodolant contra qui trobi (vegeu `rollers` a sim.js). roll: què pesa; wear: xocs que aguanta
   carbassa: { sprite: 'carbassa', worn: 'carbassa_tocada', ball: 'carbassa_bola', r: 7.5, solid: true, roll: 0.9, wear: 3, gold: [1, 3] },
   // Reixes de la Presó: cada cop que l'heroi s'atura, les alçades baixen i les abaixades pugen (vegeu `swap` a sim.js).

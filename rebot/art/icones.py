@@ -5,7 +5,7 @@ herois van cada una en el seu fitxer (t_*.webp), que jugant només cal la d'un, 
 
 Cada icona es retalla pel seu dibuix, es centra i omple una casella de la mateixa mida; la resplendor es fon abans d'arribar a la
 vora. Els motius, en canvi, es retallen tots pel mateix quadrat, que el lloc on van és part del dibuix.
-Desa web/assets/art/icones_inici.webp, icones.webp, icones_equip.webp i icones_fos.webp, i web/js/taula-icones.js, que diu a quina casella és cada una.
+Desa web/assets/art/icones_inici.webp, icones.webp, icones_casa.webp, icones_equip.webp i icones_fos.webp, i web/js/taula-icones.js, que diu a quina casella és cada una.
 
   python3 -I art/icones.py
 """
@@ -25,7 +25,7 @@ RESTA = '''heart heartHalf heartEmpty coin granat stun skull combat hard elite c
 pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma
 ale estrella segon cascavell cometa pic segell trevol baldufa ganivet ratxa emboscada vidre rabia avar plom rellotge corona eco tempesta cega
 m_vida m_forca m_sort m_repos m_ale
-m_mal m_cors m_rapid m_recarrega m_saber m_crit m_critmal m_cura combina
+combina
 nav_herois nav_millores missions regal mapes modes records fites jugar llibre check lock gear fletxa_d pause
 constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carnisser ombra
 trobada a_espasa a_fletxa a_daga a_maca palla llit cambra
@@ -41,6 +41,9 @@ portal mp_cementiri mp_panta mp_farga mp_vila mp_geoda mp_far
 ofrena crida idol esclat temps furia
 ulti u_mitjanit u_correfoc u_gelada u_estels u_corbs u_esbarzer u_arrel u_mans u_passes'''.split()
 RESTA = [n for n in RESTA if n not in INICI]
+# Les que només surten als apartats de la pantalla d'inici (les millores i la botiga): a la partida no es demanen
+CASA = '''m_mal m_cors m_rapid m_recarrega m_saber m_crit m_critmal m_cura
+saf2 saf3 saf4 saf5 saf6 gra2 gra3 gra4 tor2 tor3 cla2 cla3'''.split()
 # Les peces d'equipament: només es demanen si se'n porten o si s'obre el plafó
 EQUIP = '''eq_capell eq_corb eq_barretina eq_roses eq_pitral eq_llop eq_davantal eq_molsa eq_ferro eq_lladre eq_os eq_brasa
 eq_espardenyes eq_follet eq_esclops eq_llegues eq_serp eq_neu eq_trevol eq_calavera eq_dent eq_lluna eq_campaneta eq_corall'''.split()
@@ -54,7 +57,7 @@ TRETS = '''t_encenedor t_gir t_aleteig t_estampada t_metxa t_alenada t_armadura 
 t_guardia t_elements t_llumetes t_cavall t_virot t_cercle t_lluna t_fossa t_sentencia t_ocell t_pedra t_planetes
 t_gripaus t_titelles t_pesta t_tribut t_gebre t_sega'''.split()
 QUADRAT = 28  # el costat, en unitats de la maqueta, del quadrat dels motius, amb l'origen al mig
-FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_equip': EQUIP, 'icones_fos': MOTIUS}
+FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_casa': CASA, 'icones_equip': EQUIP, 'icones_fos': MOTIUS}
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre
 
 

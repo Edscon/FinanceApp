@@ -82,6 +82,7 @@ export const deFonsAra = (save) => [
   ...[save.hero, ...companys(save)].map((id) => HEROES[id].sprite),
   ...perJugar(save),
   'icones_equip',
+  'icones_casa',
   ...fulls('baguls'),
   'bustos',
   ...SOLES,

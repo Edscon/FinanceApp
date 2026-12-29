@@ -75,7 +75,7 @@ export const gros = (n) => n % FONS.gros === 0;
 // El premi de cada nivell: com més avall, més. Cada cinc n'hi ha un de gros, amb cofres reials i gerres negres
 export function premiFons(n) {
   const safirs = 10 + Math.floor(n / 8);
-  const granats = 15 + Math.floor(n / 3);
+  const granats = 75 + 5 * Math.floor(n / 3);
   if (!gros(n)) return { safirs, granats, claus: 1 };
   return { safirs: safirs * 3, granats: granats * 2, claus: 3, cofres: ['or', 'negra', 'or'].slice(0, n >= 250 ? 3 : n >= 100 ? 2 : 1) };
 }

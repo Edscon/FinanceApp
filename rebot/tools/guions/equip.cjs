@@ -1,8 +1,8 @@
 // L'equipament: la pestanya amb l'heroi i els sis llocs, la fitxa d'una peça, posar-la i treure-la, millorar-la, bloquejar-la, vendre-la,
 // combinar-la (d'una en una i totes de cop), vendre'n unes quantes, endreçar-les, la que surt d'un cofre, i el que fan a l'Eixam. També un desat d'abans que n'hi hagués, que té vidres en lloc de granats.
-//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&herois=tots&heroi=escuder&dia=20000" 360 760 2
-//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&herois=tots&heroi=carter&dia=20000&idioma=es" 360 600 1
-//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=1,2&peces=14&granats=120&dia=20000&idioma=en&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=0,1&peces=14&granats=120&herois=tots&heroi=escuder&dia=20000" 360 760 2
+//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=0,1&peces=14&granats=120&herois=tots&heroi=carter&dia=20000&idioma=es" 360 600 1
+//   node tools/play.cjs tools/guions/equip.cjs "captura=equip&equip=0,1&peces=14&granats=120&dia=20000&idioma=en&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=buit&granats=3&cofres=1,1,1,1&dia=20000" 360 760 2
 //   node tools/play.cjs tools/guions/equip.cjs "captura=buit&granats=3&cofres=1,1,1,1&dia=20000&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=vell" 360 760 1
@@ -326,7 +326,7 @@ module.exports = async (page, shot) => {
         if (c) {
           delete d.equip;
           delete d.granats;
-          Object.assign(d, { vidres: 37, cofres: { ferro: 1 } });
+          Object.assign(d, { v: 2, vidres: 37, cofres: { ferro: 1 } });
           d.stats.runs = 12;
         }
         localStorage.setItem('rebot.desat.v1', JSON.stringify(d));
@@ -336,7 +336,7 @@ module.exports = async (page, shot) => {
       return R(() => { const s = window.rebot.save; return [s.granats, s.cofres.ferro, s.equip.peces.length, 'vidres' in s]; });
     };
     const a = await obreAmb(true);
-    must(a.join() === '37,3,0,false', `un desat d’abans: ${a}`);
+    must(a.join() === '185,3,0,false', `un desat d’abans: ${a}`);
     await R(() => window.rebot.save && document.querySelector('.rombe[data-va=cofres]').click());
     await page.locator('.baguls [data-id=ferro] .obre').scrollIntoViewIfNeeded();
     await page.locator('.baguls [data-id=ferro] .obre').click();

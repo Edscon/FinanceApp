@@ -11,10 +11,10 @@ import { deGerra } from './fragments.js';
 // dia: un cop al dia és de franc. tria: quantes peces ensenya, i se n'endú una. nivells: dona coses més rares com més se n'obren (vegeu PASSOS).
 // lloc: la peça és del lloc del cos que es demana. gerra: només fragments
 export const COFRES = {
-  fusta: { name: 'Cofre vell', art: 'bagul_vell', granats: [4, 6], gift: 0, claus: 1, dia: true },
-  ferro: { name: 'Calaixera', art: 'bagul_triar', granats: [8, 12], gift: 0.35, claus: 2, dia: true, tria: 5 },
-  or: { name: 'Cofre reial', art: 'bagul_rei', granats: [20, 28], gift: 1, claus: 4, safirs: 300, nivells: true },
-  ferrer: { name: 'Arca del ferrer', art: 'bagul_ferrer', granats: [10, 16], gift: 0, claus: 5, safirs: 360, nivells: true, lloc: true },
+  fusta: { name: 'Cofre vell', art: 'bagul_vell', granats: [20, 30], gift: 0, claus: 1, dia: true },
+  ferro: { name: 'Calaixera', art: 'bagul_triar', granats: [40, 60], gift: 0.35, claus: 2, dia: true, tria: 5 },
+  or: { name: 'Cofre reial', art: 'bagul_rei', granats: [100, 140], gift: 1, claus: 4, safirs: 300, nivells: true },
+  ferrer: { name: 'Arca del ferrer', art: 'bagul_ferrer', granats: [50, 80], gift: 0, claus: 5, safirs: 360, nivells: true, lloc: true },
   fang: { name: 'Gerra de fang', art: 'gerra_fang', gerra: true, claus: 3, safirs: 225 },
   negra: { name: 'Gerra negra', art: 'gerra_negra', gerra: true, claus: 10, safirs: 750 },
   reial: { name: 'Gerra reial', art: 'gerra_reial', gerra: true, safirs: 2500 },
@@ -174,7 +174,7 @@ export function tria(save, k) {
 // Caps vençuts en una partida (també els de la Vetlla)
 export const bossesOf = (run) => (isMine(run) ? 0 : run.won ? run.zone + 1 : run.zone - (run.from || 0)) + (run.deep && run.won ? 1 : 0);
 // Granats que dona una partida dels rebots: els que s'han trobat, uns quants per cada cap i uns quants més si s'acaba. Com més dificultat, més en dona.
-export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 4 + (run.won && !isMine(run) ? 4 : 0)) * (1 + levelAt(run.level).premi + dungeonOf(run).premi));
+export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 8 + (run.won && !isMine(run) ? 8 : 0)) * (1 + levelAt(run.level).premi + dungeonOf(run).premi));
 // Cofres que dona una partida: un de vell per cap; l'últim, una gerra i una calaixera, o un cofre reial si és el primer cop que es venç
 // Al Pou, un per tram: cada tres, una gerra; cada cinc, un de reial el primer cop que s'hi arriba (`record`: trams que ja s'havien superat).
 export function chestsOf(run, first, record = 0) {
@@ -195,24 +195,24 @@ export function chestsOf(run, first, record = 0) {
 // A l'Eixam, cada fanal encès compta com una sala.
 // key: què compta; max: es queda amb el millor en lloc de sumar; n: el que es demana; when: el mode que cal tenir obert
 export const MISSIONS = {
-  sales: { text: 'Supera {n} sales o fanals', n: 10, prize: { granats: 4 } },
-  enemics: { text: 'Venç {n} enemics', n: 40, prize: { granats: 4 } },
-  elits: { text: 'Venç {n} enemics d’elit', n: 3, prize: { granats: 5 } },
+  sales: { text: 'Supera {n} sales o fanals', n: 10, prize: { granats: 20 } },
+  enemics: { text: 'Venç {n} enemics', n: 40, prize: { granats: 20 } },
+  elits: { text: 'Venç {n} enemics d’elit', n: 3, prize: { granats: 25 } },
   caps: { text: 'Venç {n} caps', n: 2, prize: { claus: 1 } },
   ratxa: { text: 'Fes una ratxa de {n} rebots', n: 6, max: true, prize: { safirs: 10 } },
   cofre: { text: 'Obre {n} cofres o gerres al campament', n: 2, prize: { safirs: 10 } },
-  camp: { text: 'Obre {n} cofres del camp a l’Eixam', n: 20, prize: { granats: 4 } },
+  camp: { text: 'Obre {n} cofres del camp a l’Eixam', n: 20, prize: { granats: 20 } },
   altars: { text: 'Omple {n} altars a l’Eixam', n: 5, prize: { claus: 1 } },
-  puja: { text: 'Puja un heroi de nivell o fes una millora', n: 1, prize: { granats: 3 } },
+  puja: { text: 'Puja un heroi de nivell o fes una millora', n: 1, prize: { granats: 15 } },
   hores: { text: 'Aguanta {n} hores a la Vetlla', n: 4, prize: { claus: 1 }, when: 'vetlla' },
   mina: { text: 'Completa la Mina d’avui', n: 1, prize: { safirs: 15 }, when: 'mina' },
-  fusions: { text: 'Fes {n} fusions a l’Eixam', n: 2, prize: { granats: 5 } },
+  fusions: { text: 'Fes {n} fusions a l’Eixam', n: 2, prize: { granats: 25 } },
   reaccions: { text: 'Fes {n} reaccions a l’Eixam', n: 400, prize: { torxes: 1 } },
   compres: { text: 'Compra {n} coses al Mercader de l’Eixam', n: 2, prize: { safirs: 10 } },
-  tranquils: { text: 'Venç {n} monstres tranquils a l’Eixam', n: 2, prize: { granats: 5 } },
+  tranquils: { text: 'Venç {n} monstres tranquils a l’Eixam', n: 2, prize: { granats: 25 } },
   nivell: { text: 'Arriba al nivell {n} a l’Eixam', n: 20, max: true, prize: { safirs: 10 } },
   trams: { text: 'Supera {n} trams del Pou', n: 2, prize: { claus: 1 }, when: 'pou' },
-  portals: { text: 'Travessa {n} portals al viatge al far', n: 2, prize: { granats: 5 }, when: 'far' },
+  portals: { text: 'Travessa {n} portals al viatge al far', n: 2, prize: { granats: 25 }, when: 'far' },
 };
 export const PER_DAY = 4;
 // En acabar-les totes: per això cada dia es poden aconseguir uns quants safirs, toquin les missions que toquin
@@ -247,7 +247,7 @@ export const progressOf = (run) => ({ sales: run.rooms - (run.won ? 0 : 1), enem
 
 // ---------- La Mina ----------
 // El premi es tria abans d'entrar i es cobra un cop al dia
-export const VETES = [{ id: 'granats', prize: { granats: 18 } }, { id: 'claus', prize: { claus: 2 } }, { id: 'cofre', prize: { cofre: 'fang' } }];
+export const VETES = [{ id: 'granats', prize: { granats: 90 } }, { id: 'claus', prize: { claus: 2 } }, { id: 'cofre', prize: { cofre: 'fang' } }];
 export const veta = (save) => VETES.find((v) => v.id === save.mina.pick) || VETES[0];
 export const mineDone = (save, day) => save.mina.day === day;
 export const missions = (save) =>
@@ -275,7 +275,7 @@ export const pending = (save) => missions(save).filter((m) => m.done && !m.paid)
 // ---------- Regal del dia ----------
 
 // Set regals que donen la volta. Saltar-se un dia no fa perdre res: el següent és el que tocava.
-export const REGALS = [{ granats: 6 }, { torxes: 2 }, { cofre: 'fang' }, { claus: 1 }, { granats: 12 }, { cofre: 'or' }, { cofre: 'negra' }];
+export const REGALS = [{ granats: 30 }, { torxes: 2 }, { cofre: 'fang' }, { claus: 1 }, { granats: 60 }, { cofre: 'or' }, { cofre: 'negra' }];
 export const giftReady = (save, day) => day > save.regal.day;
 export function claimGift(save, day) {
   if (!giftReady(save, day)) return null;

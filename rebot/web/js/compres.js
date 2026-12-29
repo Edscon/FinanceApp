@@ -1,0 +1,35 @@
+// compres.js — les compres amb diners de debò. De moment estan apagades: es veu tot el que s'hi podrà comprar, i no es cobra res.
+// Quan el joc surti a la venda, `ACTIVES` serà cert i `cobra` cridarà la botiga de l'aplicació d'Android. El que dona cada producte, a botiga.js.
+export const ACTIVES = false;
+
+// Els productes: el preu, en euros, i de quina mena és. El preu que val és el de la botiga d'Android; aquests són els que s'ensenyen mentrestant
+export const PRODUCTES = {
+  safirs1: { eur: 1.09 },
+  safirs2: { eur: 5.49 },
+  safirs3: { eur: 10.99 },
+  safirs4: { eur: 20.99 },
+  safirs5: { eur: 54.99 },
+  safirs6: { eur: 104.99 },
+  lot0: { eur: 3.19 },
+  lot1: { eur: 4.99 },
+  lot2: { eur: 7.49 },
+  lot3: { eur: 19.99 },
+};
+
+let prova = false;
+export const enProva = (si) => (prova = !!si); // per a les proves: fa veure que tot es paga
+export const espotpagar = () => ACTIVES || prova;
+
+// Demana de cobrar un producte. Compleix amb cert només si s'ha pagat, i llavors es dona el que hi ha
+export function cobra(id) {
+  if (prova) return Promise.resolve(true);
+  const app = ACTIVES && PRODUCTES[id] && window.RebotApp;
+  if (!app || !app.compra) return Promise.resolve(false);
+  return new Promise((fet) => {
+    window.rebotCompra = (pagat) => {
+      window.rebotCompra = null;
+      fet(!!pagat);
+    };
+    app.compra(id);
+  });
+}

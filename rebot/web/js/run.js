@@ -308,7 +308,7 @@ export const PACTS = {
 export function pactPrize(zone, id, zones = ZONES.length) {
   const k = (PACTS[id] || {}).prize || 1;
   const last = zone >= zones - 1;
-  return { gold: last ? 0 : Math.round((30 + 10 * Math.min(4, zone)) * k), granats: Math.round((last ? 5 : 2) * k), luck: 1.5 };
+  return { gold: last ? 0 : Math.round((30 + 10 * Math.min(4, zone)) * k), granats: Math.round((last ? 10 : 4) * k), luck: 1.5 };
 }
 // Zones que té la partida, per saber quina és l'última (el Pou no en té cap)
 export const zoneCount = (run) => (isWell(run) ? Infinity : zonesOf(run).length);
@@ -811,10 +811,10 @@ export const challengeDone = (ch, r) => (ch.kind === 'net' ? r.hurt === 0 : r.tu
 // `ok`: si s'ha complert el repte (només per a les sales de repte)
 export function rewardOf(run, kind, ok = true) {
   if (kind === 'combat' || kind === 'altar' || kind === 'hora') return { relics: 3, luck: 0 };
-  if (kind === 'repte') return ok ? { relics: 3, luck: 1.2, granats: 1 } : { relics: 3, luck: 0 };
-  if (kind === 'maleida') return { relics: 3, luck: 1.8, granats: 2, curse: true };
+  if (kind === 'repte') return ok ? { relics: 3, luck: 1.2, granats: 2 } : { relics: 3, luck: 0 };
+  if (kind === 'maleida') return { relics: 3, luck: 1.8, granats: 4, curse: true };
   if (kind === 'hard') return { relics: 3, luck: 0.8 };
-  if (kind === 'elite') return { relics: 3, luck: 1.6, granats: 1 };
+  if (kind === 'elite') return { relics: 3, luck: 1.6, granats: 2 };
   if (kind === 'cap') {
     // Amb un pacte, el cap deixa més coses
     const prize = pactOf(run) ? pactPrize(run.zone, run.pact, zoneCount(run)) : { gold: 0, granats: 0, luck: 0 };

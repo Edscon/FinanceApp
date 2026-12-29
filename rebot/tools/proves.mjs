@@ -10,12 +10,14 @@ import { RW, THEMES, lamps as wallLamps } from '../web/js/scene.js';
 import { rng } from '../web/js/ink.js';
 import * as META from '../web/js/meta.js';
 import { HEROES } from '../web/js/data.js';
-import { ENEMIES, TRAITS, CHAMP } from '../web/js/data.js';
+import { ENEMIES, TRAITS, CHAMP, GRANAT_ELIT } from '../web/js/data.js';
 import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
 import * as COFRES from '../web/js/cofres.js';
 import * as MONEDES from '../web/js/monedes.js';
+import * as BOTIGA from '../web/js/botiga.js';
+import * as COMPRES from '../web/js/compres.js';
 import { SPRITES } from '../web/js/art.js';
 import { teBust } from '../web/js/bustos.js';
 import * as FRAG from '../web/js/fragments.js';
@@ -391,7 +393,7 @@ test('un campió explosiu esclata en morir: fa mal als veïns i deixa foc que cr
   // Dona el doble d'or i, el primer de la sala, un granat
   const kill = s.events.find((e) => e.t === 'kill');
   assert.ok(kill.gold >= ENEMIES.rata.gold[0] * CHAMP.gold);
-  assert.ok(kill.granat && s.stats.granats === 1);
+  assert.ok(kill.granat && s.stats.granats === GRANAT_ELIT);
 });
 
 test('els campions surten més sovint com més avall, mai a l’inici, i tenen més vida', () => {
@@ -583,7 +585,7 @@ test('les millores: es paga amb granats i en toca una a l’atzar; cada cop cost
   const abans = META.preuMillora(save);
   assert.equal(META.millora(save, () => 0), META.UPGRADES[0].id);
   assert.equal(META.millora(save, () => 0.999), META.UPGRADES[7].id);
-  assert.equal(save.granats, 1e6 - abans - abans);
+  assert.equal(save.granats, 1e6 - abans - META.PREU.base - Math.floor(META.PREU.mes));
   let preu = 0;
   let n = 2;
   let pagat = 1e6 - save.granats;
@@ -637,11 +639,11 @@ test('les millores: les que valen als rebots hi compten, i el que diu cada una �
 });
 
 test('les millores: d’un desat d’abans, el que s’havia pagat torna en granats, i es diu un sol cop', () => {
-  const vell = { ...META.newSave(), granats: 12, up: { vida: 2, forca: 3, ale: 1, butxaca: 1, inventada: 4 } };
+  const vell = { ...META.newSave(), v: 2, granats: 12, up: { vida: 2, forca: 3, ale: 1, butxaca: 1, inventada: 4 } };
   delete vell.mil;
   const s = META.normalize(vell);
-  assert.equal(s.granats, 12 + 14 + 36 + 5 + 12 + 24 + 44 + 32);
-  assert.equal(s.canvi, s.granats - 12);
+  assert.equal(s.granats, 5 * (12 + 14 + 36 + 5 + 12 + 24 + 44 + 32), 'i cada granat d’abans en són cinc');
+  assert.equal(s.canvi, s.granats - 5 * 12);
   assert.deepEqual([s.mil, s.up], [{}, undefined]);
   // Un cop tornat, ja no torna a passar
   assert.equal(META.normalize(JSON.parse(JSON.stringify(s))).granats, s.granats);
@@ -747,7 +749,7 @@ test('els calabossos: cada un s’obre vencent l’anterior, i cada dificultat, 
   assert.deepEqual(META.normalize({ v: 2, won: { baixada: 99, torre: 2 } }).won, { baixada: 4, torre: 2 });
   // La versió fosca d'abans és ara Infern, i el desat nou no es torna a convertir
   const dark = META.normalize({ v: 1, won: { baixada: 2 }, dungeon: 0, level: 1 });
-  assert.deepEqual([dark.won.baixada, dark.level, dark.v], [3, 2, 2]);
+  assert.deepEqual([dark.won.baixada, dark.level, dark.v], [3, 2, 3]);
   assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(dark))).won, { baixada: 3 });
   const old = META.normalize({ depth: 3, level: 3, stats: { runs: 9 } });
   assert.deepEqual([old.won.baixada, old.dungeon, old.level], [1, 0, 0]);
@@ -1638,23 +1640,128 @@ test('les torxes: n’hi ha set, entrar en gasta una i es refan soles, també am
   assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(s))).torxes, s.torxes);
 });
 
-test('les monedes: es canvien per safirs, els premis se sumen, i les espurnes d’abans passen a ser granats', () => {
+test('la botiga del dia: sis objectes, el primer de franc, i cada dia uns altres', () => {
+  const vistos = { k: new Set(), des: new Set(), graus: new Set() };
+  for (let dia = 20000; dia < 20160; dia++) {
+    const s = META.newSave();
+    const { L } = BOTIGA.parada(s, dia);
+    assert.equal(L.length, 6);
+    assert.deepEqual([L[0].k, BOTIGA.preu(L[0])], ['safirs', 0]);
+    assert.ok(L[0].n >= 30 && L[0].n <= 50, `${L[0].n}`);
+    assert.deepEqual(BOTIGA.parada(META.newSave(), dia).L, L, 'el mateix dia, els mateixos objectes');
+    for (const x of L.slice(1)) {
+      assert.ok(BOTIGA.preu(x) > 0 && BOTIGA.preu(x) <= x.val && (x.des ? BOTIGA.preu(x) < x.val : BOTIGA.preu(x) === x.val), JSON.stringify(x));
+      vistos.k.add(x.k);
+      vistos.des.add(x.des);
+      if (x.k === 'peca') vistos.graus.add(x.r);
+    }
+    // Cap peça repetida
+    const P = L.filter((x) => x.k === 'peca').map((x) => x.m);
+    assert.equal(new Set(P).size, P.length);
+  }
+  assert.deepEqual([[...vistos.k].sort(), [...vistos.des].sort((a, b) => a - b), [...vistos.graus].sort()], [['claus', 'cofre', 'frag', 'granats', 'peca', 'torxes'], [0, 25, 40], [0, 1, 2, 3]]);
+  // El que també es ven a l'apartat de monedes o de gerres hi val el mateix: la rebaixa és de debò
+  for (const x of BOTIGA.COSES) {
+    const c = x.k === 'cofre' ? COFRES.COFRES[x.id].safirs : x.k === 'claus' ? 80 * x.n : BOTIGA.canvisDe(x.k).find((y) => y[x.k] === x.n).val;
+    assert.equal(x.val, c, JSON.stringify(x));
+  }
+});
+
+test('comprar a la botiga del dia: es paga, es rep i no torna a sortir fins l’endemà; renovar, tres cops', () => {
   const s = META.newSave();
-  for (const k of Object.keys(MONEDES.CANVIS)) {
-    const { dona, val } = MONEDES.CANVIS[k];
+  const dia = 20000;
+  Object.assign(s, { granats: 0, safirs: 0, claus: 0 });
+  assert.ok(BOTIGA.perRecollir(s, dia));
+  const n = BOTIGA.parada(s, dia).L[0].n;
+  assert.deepEqual([BOTIGA.compra(s, 0, dia).premi.safirs, s.safirs], [n, n]);
+  assert.deepEqual([BOTIGA.compra(s, 0, dia), s.safirs, BOTIGA.perRecollir(s, dia)], [null, n, false]);
+  s.safirs = 0;
+  for (let i = 1; i < 6; i++) assert.equal(BOTIGA.compra(s, i, dia), null, 'sense monedes, no');
+  for (let r = 0; r <= BOTIGA.RENOVA; r++) {
+    Object.assign(s, { granats: 9999, safirs: 9999 });
+    const { L } = BOTIGA.parada(s, dia);
+    for (let i = 1; i < 6; i++) {
+      const x = L[i];
+      const abans = { g: s.granats, z: s.safirs, cofres: x.k === 'cofre' ? s.cofres[x.id] || 0 : 0 };
+      const got = BOTIGA.compra(s, i, dia, 1e12);
+      assert.ok(got, JSON.stringify(x));
+      const pagat = x.mon === 'granats' ? abans.g - s.granats : abans.z - s.safirs;
+      assert.equal(pagat, BOTIGA.preu(x), JSON.stringify(x));
+      if (x.k === 'peca') assert.equal(got.equip[0].peca.m, x.m);
+      if (x.k === 'frag') assert.deepEqual([got.frags[0].id, got.frags[0].n], [x.id, x.n]);
+      if (x.k === 'cofre') assert.equal(s.cofres[x.id], abans.cofres + 1);
+      if (x.k === 'granats') assert.equal(s.granats, abans.g + x.n);
+    }
+    assert.equal(BOTIGA.renova(s, dia), r < BOTIGA.RENOVA);
+    if (r < BOTIGA.RENOVA) assert.deepEqual([BOTIGA.parada(s, dia).fets, BOTIGA.renovacions(s, dia), BOTIGA.parada(s, dia).L[0].n], [[0], BOTIGA.RENOVA - r - 1, n], 'el de franc no torna a sortir');
+  }
+  // Es desa, i l'endemà tot és nou
+  const t = META.normalize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(t.parada, s.parada);
+  assert.ok(BOTIGA.perRecollir(t, dia + 1) && BOTIGA.renovacions(t, dia + 1) === BOTIGA.RENOVA);
+  // Una parada malmesa es llença
+  for (const dolenta of [{ dia, L: [1, 2] }, { dia, L: s.parada.L.map(() => ({ k: 'peca', m: 'res' })) }, 7]) assert.deepEqual(META.normalize({ v: 3, parada: dolenta }).parada, BOTIGA.buida());
+});
+
+test('de franc a la botiga: un cop al dia cada cosa, i 50 granats sense cap anunci', () => {
+  const s = META.newSave();
+  s.granats = 0;
+  assert.deepEqual([BOTIGA.franc(s, 'granats', 9).granats, s.granats, BOTIGA.franc(s, 'granats', 9)], [50, 50, null]);
+  assert.deepEqual([BOTIGA.franc(s, 'mes', 9).granats, s.granats, !!BOTIGA.FRANC.mes.anunci, !!BOTIGA.FRANC.granats.anunci], [250, 300, true, false]);
+  assert.ok(BOTIGA.monedesDeFranc(s, 9));
+  BOTIGA.franc(s, 'torxes', 9);
+  assert.deepEqual([MONEDES.quant(s, 'torxes'), BOTIGA.monedesDeFranc(s, 9), BOTIGA.monedesDeFranc(s, 10)], [MONEDES.TORXA.max + 3, false, true]);
+  assert.equal(BOTIGA.franc(s, 'res', 10), null);
+});
+
+test('les compres amb diners: apagades de moment; els safirs, el doble el primer cop, i un lot de cada raresa per setmana', () => {
+  assert.equal(COMPRES.ACTIVES, false);
+  assert.ok(!COMPRES.espotpagar(), 'no es cobra res');
+  assert.deepEqual(Object.keys(COMPRES.PRODUCTES).sort(), [...Object.keys(BOTIGA.SAFIRS), ...BOTIGA.LOTS.map((_, r) => `lot${r}`)].sort());
+  const E = (id) => COMPRES.PRODUCTES[id].eur;
+  // Com més gros el munt, més safirs per euro
+  Object.keys(BOTIGA.SAFIRS).reduce((a, b) => (assert.ok(BOTIGA.SAFIRS[b] / E(b) > BOTIGA.SAFIRS[a] / E(a), b), b));
+  const s = META.newSave();
+  s.safirs = 0;
+  BOTIGA.pagat(s, 'safirs1', 1);
+  assert.deepEqual([s.safirs, BOTIGA.doble(s, 'safirs1'), BOTIGA.doble(s, 'safirs2')], [160, false, true]);
+  BOTIGA.pagat(s, 'safirs1', 1);
+  assert.equal(s.safirs, 240);
+  const dll = 20003 - ((20003 + 3) % 7); // un dilluns
+  BOTIGA.LOTS.forEach((d, r) => {
+    const L = BOTIGA.delLot(s, r);
+    assert.ok(L.length >= 5 && L.every((id) => HL.rarDe(id) === r));
+    assert.ok(BOTIGA.triaLot(s, r, L[L.length - 1]) && !BOTIGA.triaLot(s, (r + 1) % 4, L[0]));
+    assert.ok(BOTIGA.potPagar(s, `lot${r}`, dll));
+    const abans = s.safirs;
+    const got = BOTIGA.pagat(s, `lot${r}`, dll);
+    assert.deepEqual([got.frags[0].id, got.frags[0].n, s.safirs - abans], [L[L.length - 1], d.frags, d.safirs]);
+    assert.deepEqual([0, 6, 7].map((k) => BOTIGA.potPagar(s, `lot${r}`, dll + k)), [false, false, true], 'fins dilluns vinent');
+  });
+  // El que s'ha pagat es dona sempre, encara que el lot de la setmana ja hi fos
+  assert.ok(BOTIGA.pagat(s, 'lot0', dll).frags[0].n);
+  const t = META.normalize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual([t.lots, t.comprats], [s.lots, s.comprats]);
+});
+
+test('les monedes: es compren amb safirs, els premis se sumen, i les espurnes d’abans passen a ser granats', () => {
+  const s = META.newSave();
+  for (const { id, val, ...x } of BOTIGA.CANVIS) {
+    const [k] = Object.keys(x);
     const abans = MONEDES.quant(s, k);
     s.safirs = val - 1;
-    assert.deepEqual([MONEDES.potCanviar(s, k), MONEDES.canvia(s, k), MONEDES.quant(s, k)], [false, null, abans], k);
+    assert.deepEqual([BOTIGA.canvia(s, id), MONEDES.quant(s, k)], [null, abans], id);
     s.safirs = val + 1;
-    assert.deepEqual([MONEDES.canvia(s, k), MONEDES.quant(s, k), s.safirs], [{ [k]: dona }, abans + dona, 1], k);
+    assert.deepEqual([BOTIGA.canvia(s, id)[k], MONEDES.quant(s, k), s.safirs], [x[k], abans + x[k], 1], id);
   }
-  assert.ok(!MONEDES.potCanviar(s, 'safirs') && MONEDES.canvia(s, 'safirs') === null);
+  // Com més gros el munt, més en donen per cada safir
+  for (const k of ['granats', 'torxes', 'claus']) BOTIGA.canvisDe(k).reduce((a, b) => (assert.ok(b[k] / b.val > a[k] / a.val, b.id), b));
   assert.deepEqual(MONEDES.suma({ granats: 3, cofre: 'fusta' }, null, { granats: 2, claus: 1, cofres: ['ferro', 'fusta'] }), { granats: 5, claus: 1, cofres: ['fusta', 'ferro', 'fusta'] });
   // Un desat amb espurnes: es canvien un sol cop, arrodonint a favor, i queda apuntat per dir-ho
   const vell = META.normalize({ v: 2, granats: 10, sparks: 101 });
-  assert.deepEqual([vell.granats, vell.canvi, 'sparks' in vell, vell.torxes.n], [31, 21, false, MONEDES.TORXA.max]);
+  assert.deepEqual([vell.granats, vell.canvi, 'sparks' in vell, vell.torxes.n], [151, 101, false, MONEDES.TORXA.max]);
   const nou = META.normalize(JSON.parse(JSON.stringify(vell)));
-  assert.deepEqual([nou.granats, nou.canvi], [31, 21]);
+  assert.deepEqual([nou.granats, nou.canvi], [151, 101], 'el canvi de mida dels granats es fa un sol cop');
   // De safirs només en donen les missions, i cada dia n'hi ha
   const surt = (o) => JSON.stringify(o).includes('safirs');
   assert.ok(COFRES.COFRE_IDS.every((id) => !surt(COFRES.obre(Object.assign(META.newSave(), { cofres: { [id]: 1 } }), id))) && !surt(COFRES.REGALS) && !surt(COFRES.VETES) && !surt(CODEX.FITES) && surt(COFRES.MISSIONS) && COFRES.FULL_DAY.safirs > 0);
@@ -1683,7 +1790,7 @@ test('l’Eixam: cada heroi té els seus cops crítics, que creixen al nivell 4,
 
 test('granats i cofres: en donen els enemics d’elit i els caps, i cada cofre dona el que diu', () => {
   const run = { hero: 'fanaler', rooms: 13, kills: 50, elits: 3, zone: 2, won: false, level: 0, best: 5, dungeon: 0 };
-  assert.equal(COFRES.granatsOf(run), 3 + 2 * 4);
+  assert.equal(COFRES.granatsOf(run), 3 + 2 * 8);
   assert.ok(COFRES.granatsOf({ ...run, level: 1 }) > COFRES.granatsOf(run));
   assert.deepEqual(COFRES.chestsOf(run, false), ['fusta', 'fusta']);
   assert.deepEqual(COFRES.chestsOf({ ...run, zone: 3, won: true }, true), ['fusta', 'fusta', 'fusta', 'or', 'fang']);
@@ -1727,13 +1834,13 @@ test('la paga: els campions deixen un granat un sí i un no, i els d’elit de d
     for (const ev of s.events) if (ev.t === 'kill' || ev.t === 'fall') granats.push(ev.granat);
     s.events.length = 0;
   }
-  assert.deepEqual([s.stats.elits, s.stats.granats], [5, 3]);
+  assert.deepEqual([s.stats.elits, s.stats.granats], [5, 3 * GRANAT_ELIT]);
   assert.deepEqual(granats, [true, false, true, false, true]);
   const run = RUN.newRun(3, 'fanaler');
   assert.equal(run.granats, 0);
   Object.assign(run, { granats: 7, elits: 12, zone: 2 });
-  assert.equal(COFRES.granatsOf(run), 7 + 2 * 4, 'es cobren els granats que han caigut, no els enemics');
-  assert.equal(COFRES.granatsOf({ ...run, granats: undefined }), 12 + 2 * 4, 'una partida desada d’abans compta com abans');
+  assert.equal(COFRES.granatsOf(run), 7 + 2 * 8, 'es cobren els granats que han caigut, no els enemics');
+  assert.equal(COFRES.granatsOf({ ...run, granats: undefined }), 12 + 2 * 8, 'una partida desada d’abans compta com abans');
 });
 
 test('els enemics d’elit vençuts es compten', () => {
@@ -1885,9 +1992,9 @@ test('missions del dia: quatre de diferents, canvien cada dia, i es cobren un so
   COFRES.progress(save, { sales: 6 });
   COFRES.progress(save, { sales: 7 });
   assert.equal(COFRES.pending(save), 1);
-  assert.deepEqual(COFRES.claimMission(save, 'sales'), { granats: 4 });
+  assert.deepEqual(COFRES.claimMission(save, 'sales'), { granats: 20 });
   assert.equal(COFRES.claimMission(save, 'sales'), null);
-  assert.equal(save.granats, 4);
+  assert.equal(save.granats, 20);
   // Totes fetes i cobrades: safirs i una gerra
   assert.equal(COFRES.claimAll(save), null);
   COFRES.progress(save, Object.fromEntries(save.mis.ids.map((id) => [id, 99])));
@@ -4315,7 +4422,7 @@ test('el còdex: la partida apunta què ha trobat i vençut, i en acabar passa a
 
 test('les fites: es fan amb el que diu el desat i el premi es cobra un sol cop', () => {
   assert.equal(new Set(CODEX.FITES.map((f) => f.id)).size, CODEX.FITES.length);
-  for (const f of CODEX.FITES) assert.ok(f.name && f.desc.endsWith('.') && f.goal > 0 && Object.keys(f.prize).length === 1 && (f.prize.claus ? f.prize.claus <= 4 : f.prize.granats >= 3 && f.prize.granats <= 20), f.id);
+  for (const f of CODEX.FITES) assert.ok(f.name && f.desc.endsWith('.') && f.goal > 0 && Object.keys(f.prize).length === 1 && (f.prize.claus ? f.prize.claus <= 4 : f.prize.granats >= 15 && f.prize.granats <= 100), f.id);
   const save = META.newSave();
   assert.equal(CODEX.claimable(save), 0);
   assert.ok(CODEX.fites(save).every((f) => !f.done && !f.paid && f.n <= f.goal));
@@ -4330,12 +4437,12 @@ test('les fites: es fan amb el que diu el desat i el premi es cobra un sol cop',
   assert.deepEqual(done.sort(), ['campana', 'ratxa6', 'victoria1']);
   assert.equal(CODEX.claimable(save), 3);
   const before = save.granats;
-  assert.deepEqual(CODEX.claim(save, 'campana'), { granats: 3 });
-  assert.equal(save.granats, before + 3);
+  assert.deepEqual(CODEX.claim(save, 'campana'), { granats: 15 });
+  assert.equal(save.granats, before + 15);
   assert.equal(CODEX.claim(save, 'campana'), null, 'no es cobra dues vegades');
   assert.equal(CODEX.claim(save, 'flor'), null, 'ni una que no està feta');
   assert.equal(CODEX.claim(save, 'res'), null);
-  assert.equal(save.granats, before + 3);
+  assert.equal(save.granats, before + 15);
   assert.equal(CODEX.claimable(save), 2);
   assert.equal(CODEX.fites(save).find((f) => f.id === 'campana').paid, true);
   // Les dels calabossos compten els vençuts a Infern
@@ -9262,7 +9369,7 @@ test('l’Abisme, nivell a nivell: s’obre vencent-hi el mapa, cada partida gua
 });
 
 test('l’Abisme, nivell a nivell: cada un és més dur, no hi ha més enemics, i cada cinc el premi és gros', () => {
-  const val = (p) => (p.safirs || 0) + (p.granats || 0) + 80 * (p.claus || 0) + 100 * (p.cofres || []).length;
+  const val = (p) => (p.safirs || 0) + (p.granats || 0) / 5 + 80 * (p.claus || 0) + 100 * (p.cofres || []).length;
   for (let n = 1; n <= ED.FONS.max; n++) {
     const [a, b] = [ED.grauFons(n - 1), ED.grauFons(n)];
     assert.ok(b.hp > a.hp && b.cap > a.cap && b.cop > a.cop && b.premi > a.premi, `nivell ${n}`);
@@ -13010,17 +13117,17 @@ test('els dibuixos, en fulls: tots hi caben sense trepitjar-se, i a la carpeta h
     }
   }
   const hi = fs.readdirSync(CARPETA).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort();
-  // Els dos dibuixos del final de partida i els quadres de la tria de mapa van a part: es demanen quan toca (vegeu final.js i mapes-panell.js)
-  const solts = (f) => /^(final|mapa)_/.test(f);
-  assert.deepEqual(hi.filter(solts), ['final_guany', 'final_perd', ...MAPA.TRIABLES.map((id) => `mapa_${id}`)].sort());
+  // Els dos dibuixos del final de partida, els quadres de la tria de mapa i els fons de la botiga van a part: es demanen quan toca (vegeu final.js, mapes-panell.js i botiga-panell.js)
+  const solts = (f) => /^(final|mapa|botiga)_/.test(f);
+  assert.deepEqual(hi.filter(solts), [...['avui', 'cofres', 'herois', 'monedes'].map((f) => `botiga_${f}`), 'final_guany', 'final_perd', ...MAPA.TRIABLES.map((id) => `mapa_${id}`)].sort());
   hi.splice(0, hi.length, ...hi.filter((f) => !solts(f)));
   assert.deepEqual(hi, [...new Set(IMATGES.TOTES)].sort());
   for (const f of hi) assert.ok(Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1000) <= 1.5 || Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1024) <= 1.5, `${f}: diu que pesa ${PES[f]}`);
 });
 
-test('les icones, en quatre fulls i les dels trets soltes: cap de repetida, i cada full té les caselles que toquen', () => {
+test('les icones, en cinc fulls i les dels trets soltes: cap de repetida, i cada full té les caselles que toquen', () => {
   const { ICONES, SOLES, COSTAT: C, COLS } = TAULA_IC;
-  assert.deepEqual(Object.keys(ICONES), ['icones_inici', 'icones', 'icones_equip', 'icones_fos']);
+  assert.deepEqual(Object.keys(ICONES), ['icones_inici', 'icones', 'icones_casa', 'icones_equip', 'icones_fos']);
   // Els motius de les fusions: el que hi ha darrere i davant de la forma, un parell per artefacte que en pot ser el segon
   assert.deepEqual([...new Set(LLIURES.map((id) => FOS.parts(id)[1]))].flatMap((id) => [`mb_${id}`, `mf_${id}`]).sort(), [...ICONES.icones_fos].sort());
   const totes = [...Object.values(ICONES).flat(), ...SOLES];
@@ -13079,6 +13186,7 @@ test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l�
 test('el full de les peces d’equipament només es demana si se’n porta alguna', () => {
   const save = { ...META.newSave(), dungeon: RUN.DUNGEONS.findIndex((d) => d.swarm) };
   assert.ok(!CARR.perJugar(save).includes('icones_equip') && CARR.deFonsAra(save).includes('icones_equip'));
+  assert.ok(!CARR.perJugar(save).includes('icones_casa') && CARR.deFonsAra(save).includes('icones_casa'), 'les de la botiga i les millores no fan falta per jugar');
   EQUIP.guarda(save, EQUIP.nova('corb', 0));
   assert.ok(CARR.perJugar(save).includes('icones_equip'));
   assert.equal(new Set(CARR.perJugar(save)).size, CARR.perJugar(save).length);
@@ -13365,7 +13473,7 @@ test('cada cofre porta una peça, més bona com millor és el cofre, i sempre en
 
 test('el desat: els vidres passen a granats, i l’equip es repara si ve malmès', () => {
   const n = (raw) => META.normalize({ v: 2, ...raw });
-  assert.deepEqual([n({ vidres: 37 }).granats, n({ granats: 5, vidres: 37 }).granats, 'vidres' in n({ vidres: 37 })], [37, 5, false]);
+  assert.deepEqual([n({ vidres: 37 }).granats, n({ granats: 5, vidres: 37 }).granats, 'vidres' in n({ vidres: 37 })], [185, 25, false]);
   // Qui ja jugava troba, un sol cop, dues calaixeres per a les peces i unes quantes gerres per als fragments
   const vell = n({ vidres: 3, stats: { runs: 12 }, cofres: { ferro: 1 } });
   assert.deepEqual([vell.cofres.ferro, vell.cofres.fang >= 4], [3, true]);

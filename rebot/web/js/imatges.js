@@ -177,7 +177,7 @@ export function part(noms) {
 }
 
 // Tots els fitxers del joc. Les icones, els marcs, els efectes, els atacs i les cares del rànquing tenen la seva pròpia taula.
-export const TOTES = ['icones_inici', 'marcs', 'icones', 'icones_equip', 'icones_fos', 'efectes', 'atacs', 'cares', 'bustos', ...SOLES, ...new Set(Object.keys(TAULA).map(fitxer))];
+export const TOTES = ['icones_inici', 'marcs', 'icones', 'icones_casa', 'icones_equip', 'icones_fos', 'efectes', 'atacs', 'cares', 'bustos', ...SOLES, ...new Set(Object.keys(TAULA).map(fitxer))];
 
 // Quant ocupa un dibuix, en unitats del joc i amb l'origen al punt d'on penja: [x, y, amplada, alçada]
 export function caixa(nom) {
