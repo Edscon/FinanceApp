@@ -10,4 +10,6 @@ D=${1:?falta la carpeta de sortida}
 mkdir -p "$D"
 cp -r web/index.html web/css web/assets "$D/"
 ${ESBUILD:-npx --yes esbuild@0.28.2} web/js/main.js --bundle --format=esm --target=chrome80 --charset=utf8 --legal-comments=none --minify-whitespace --log-level=warning --outfile="$D/js/main.js"
+# La música es fa en un altre fil, que demana el seu fitxer a part: sense, sona igual però pot fer alguna estrebada
+${ESBUILD:-npx --yes esbuild@0.28.2} web/js/musica-obrer.js --bundle --format=esm --target=chrome80 --charset=utf8 --legal-comments=none --minify-whitespace --log-level=warning --outfile="$D/js/musica-obrer.js"
 echo "$D · $(find "$D" -type f | wc -l) fitxers · codi: $(du -k "$D/js/main.js" | cut -f1) KB"
