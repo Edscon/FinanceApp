@@ -2,6 +2,7 @@
 // i regles (sense DOM). Cada mapa es juga tot sol i s'hi guanya vencent-ne el cap final; al far, que és a part, s'hi arriba passant per tres mapes seguits.
 import { MAPES, PRIMER, DARRER, GRAUS, MAX_GRAU, FONS, NITS, UN, FOES, TRANQUILS } from './eixam-dades.js';
 import { dona, suma } from './monedes.js';
+import { HEROES } from './data.js';
 
 export const FAR = DARRER;
 export const SOLS = MAPES.filter((id) => id !== FAR);
@@ -68,6 +69,8 @@ export function cobra(save, id, grau) {
 
 // Quan s'ha vençut un mapa a l'Abisme, hi continua baixant (vegeu FONS): cada partida guanyada obre el nivell següent. save.mapa.fons: l'últim que s'ha vençut
 export const baixat = (save, id) => save.mapa.fons[id] || 0;
+// El mateix, comptant només el que s'ha baixat aquesta setmana. save.mapa.fonsSet: { set: la setmana, n: { mapa: nivell } }, i fonsH: amb quin heroi s'hi va arribar
+export const baixatSet = (save, id, set) => (save.mapa.fonsSet.set === set ? save.mapa.fonsSet.n[id] || 0 : 0);
 export const sensefi = (save, id) => id !== FAR && vencut(save, id) > MAX_GRAU;
 // El nivell que toca ara (0, si encara no hi ha res per baixar). Un cop vençut l'últim, es pot tornar a jugar
 export const toca = (save, id) => (sensefi(save, id) ? Math.min(FONS.max, baixat(save, id) + 1) : 0);
@@ -82,12 +85,15 @@ export function premiFons(n) {
 // Quants nivells es baixen de cop: un i, a qui acaba amb molta vida, dos o tres. vida: la part que li'n queda
 export const salts = (vida) => 1 + FONS.net.filter((x) => vida >= x).length;
 // S'ha vençut el nivell n d'un mapa: en cobra el premi, i el dels que es passen de llarg. Retorna { de, fins, premi }, o null si ja s'hi havia estat
-export function baixa(save, id, n, vida = 0) {
+export function baixa(save, id, n, vida = 0, set = 0, heroi = save.hero) {
   if (!sensefi(save, id) || n !== toca(save, id) || baixat(save, id) >= n) return null;
   const fins = Math.min(FONS.max, n + salts(vida) - 1);
   const L = [];
   for (let k = n; k <= fins; k++) L.push(premiFons(k));
   save.mapa.fons[id] = fins;
+  save.mapa.fonsH[id] = heroi;
+  if (save.mapa.fonsSet.set !== set) save.mapa.fonsSet = { set, n: {} };
+  save.mapa.fonsSet.n[id] = fins;
   return { de: n, fins, premi: dona(save, suma(...L)) };
 }
 
@@ -115,7 +121,7 @@ export const minuts = Math.round(UN.dura / 60);
 
 // ---------- El desat ----------
 
-export const buit = () => ({ id: PRIMER, graus: {}, cobrat: {}, marques: {}, fons: {} });
+export const buit = () => ({ id: PRIMER, graus: {}, cobrat: {}, marques: {}, fons: {}, fonsH: {}, fonsSet: { set: 0, n: {} } });
 export function normalitza(s, raw, num) {
   s.mapa = buit();
   const q = raw.mapa && typeof raw.mapa === 'object' ? raw.mapa : {};
@@ -127,7 +133,15 @@ export function normalitza(s, raw, num) {
     const c = num(de('cobrat', id)) & 15;
     if (c) s.mapa.cobrat[id] = c;
     const f = Math.min(FONS.max, num(de('fons', id)));
-    if (f && id !== FAR) s.mapa.fons[id] = f;
+    if (f && id !== FAR) {
+      s.mapa.fons[id] = f;
+      if (HEROES[de('fonsH', id)]) s.mapa.fonsH[id] = q.fonsH[id];
+      const w = q.fonsSet && typeof q.fonsSet === 'object' && q.fonsSet.n;
+      if (w && num(w[id])) {
+        s.mapa.fonsSet.set = num(q.fonsSet.set);
+        s.mapa.fonsSet.n[id] = Math.min(f, num(w[id]));
+      }
+    }
     const M = de('marques', id);
     for (let n = 0; n <= MAX_GRAU; n++) {
       const r = M && typeof M === 'object' && M[n];

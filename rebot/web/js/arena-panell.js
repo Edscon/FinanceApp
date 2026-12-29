@@ -1,16 +1,11 @@
-// arena-panell.js — l'Arena, a l'inici: el rànquing de la setmana, amb el podi i el lloc on s'és; els premis; i la tria d'un heroi, una peça i una habilitat
-// abans d'entrar-hi. Les regles són a arena.js, i el que passa a dins, a eixam-arena.js i eixam-arena-dibuix.js.
-import { el, button, frame, iconEl, caraEl, show, close, midaPx } from './ui.js';
+// arena-panell.js — l'Arena, a l'inici: la tria d'un heroi, una peça i una habilitat abans d'entrar-hi. El rànquing de la setmana i els premis són a rang-panell.js. Les regles són a arena.js, i el que passa a dins, a eixam-arena.js i eixam-arena-dibuix.js.
+import { el, button, frame, iconEl } from './ui.js';
+import { ranquing, xips } from './rang-panell.js';
 import { finestra } from './mapes-panell.js';
 import { MARC_RAR } from './eixam-panells.js';
 import { bustEl } from './herois-panell.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
-import { aconseguits } from './monedes-panell.js';
-import { MONEDES } from './monedes.js';
-import { SPRITES, drawSprite } from './art.js';
-import { carrega } from './imatges.js';
 import { HEROES } from './data.js';
-import { caraDe } from './cares.js';
 import { alEixam, RARS, rarDe } from './herois.js';
 import { ARTEFACTES, INICI, SORRA, tretDiu } from './eixam-dades.js';
 import * as EQUIP from './equip.js';
@@ -19,120 +14,11 @@ import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
 const temps = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-const ORDRE = ['safirs', 'granats', 'claus'];
 const FONS = ['#1f1e24', '#1a252b', '#251e31', '#2d2217'];
 
+// Primer, el seu rànquing (vegeu rang-panell.js), amb el botó per entrar-hi
 export function arena(c) {
-  return c.entra === 'tria' ? tria(c) : ranquing(c);
-}
-
-// ---------- El rànquing ----------
-
-function ranquing(c) {
-  const { save, day } = c.o;
-  const { L, jo } = ARENA.taula(save, day);
-  const { node, marc, list } = finestra('Rànquing', null, 'tria de-rang', () => c.obre(null));
-  const cap = el('div', 'cap-rang');
-  const pr = button('Premis', () => premis(c), 'de-premis', { fill: '#24232a', inner: '#8d857b', line: 1.4, shade: 0.18, light: 0.05 });
-  pr.prepend(iconEl('cofre', 27));
-  cap.append(el('h2', null, 'Rànquing'), el('p', null, 'L’Arena'), pr);
-  list.before(cap, podi(L.slice(0, 3)));
-  list.classList.add('de-llocs');
-  for (const f of L.slice(3)) list.append(fila(f));
-  // La fila pròpia, sempre a la vista
-  const meva = el('div', 'fila-meva');
-  if (jo) meva.append(fila(jo));
-  else meva.append(el('p', null, 'Aquesta setmana encara no hi has entrat.'));
-  marc.append(meva);
-  c.mid.append(node);
-
-  const q = ARENA.queden(save, day);
-  const peu = el('div', 'peu-arena');
-  const tx = el('div', 'tx');
-  const h = 24 - new Date().getHours();
-  const d = ARENA.diesFins(day) + (h === 24 ? 1 : 0);
-  tx.append(el('b', null, d ? T('Falten {d} d {h} h', { d, h: h % 24 }) : T('Falten {h} h', { h })), el('small', null, 'Les altres marques encara són de mostra.'));
-  const go = button('Entra', () => c.obre('arena', 'tria'), 'entra-arena', { fill: '#3a3236', marc: 'or' });
-  go.dataset.va = 'entra-arena';
-  go.append(el('small', null, q ? T('Avui: {n}/{m}', { n: q, m: ARENA.AL_DIA }) : 'Fins demà'));
-  go.disabled = !q;
-  peu.append(tx, go);
-  c.mid.append(peu);
-  if (save.arena.premi) recull(c);
-  return list;
-}
-// Els tres primers, dempeus a sobre de les pedres del quadre (vegeu art/maquetes/fig_podi.py), amb el nom i el temps a la cara de cada una
-function podi(L) {
-  const box = el('div', 'podi-arena');
-  const im = el('img');
-  im.src = 'assets/art/ret_podi.webp';
-  im.alt = '';
-  box.append(im);
-  for (const f of L) {
-    const p = el('div', `al-podi p${f.n}${f.jo ? ' jo' : ''}`);
-    p.append(figura(f.h, 100, 92), nomDe(f), el('span', null, temps(f.t)));
-    box.append(p);
-  }
-  return box;
-}
-const nomDe = (f) => el('b', 'nom', f.jo ? 'Tu' : put(f.name));
-function figura(id, w, h) {
-  const nom = HEROES[id].sprite;
-  const cv = el('canvas');
-  cv.width = midaPx(w);
-  cv.height = midaPx(h);
-  carrega([nom]).then(() => {
-    const [bx, by, bw, bh] = SPRITES[nom].box;
-    const k = Math.min(cv.width / bw, cv.height / bh);
-    const x = cv.getContext('2d');
-    x.setTransform(k, 0, 0, k, 0, 0);
-    drawSprite(x, nom, cv.width / 2 / k - (bx + bw / 2), cv.height / k - (by + bh), { res: Math.min(17, k) });
-  });
-  return cv;
-}
-function fila(f) {
-  const r = el('div', `fila-lloc${f.jo ? ' jo' : ''}`);
-  const n = el('i', `segell${f.n <= 10 ? ' or' : f.n <= 50 ? ' roig' : ''}${f.n > 99 ? ' llarg' : ''}`);
-  n.append(el('b', null, String(f.n)));
-  r.append(n, caraEl(f.jo ? caraDe(f.h) : f.h, 34, f.n <= 10 ? 'or' : 'ferro'), nomDe(f), el('b', 't', temps(f.t)));
-  return r;
-}
-
-// ---------- Els premis ----------
-
-function xips(p) {
-  const q = el('div', 'xips-premi');
-  for (const k of ORDRE) {
-    if (!p[k]) continue;
-    const x = el('span', `de-${k}`);
-    x.append(iconEl(MONEDES[k].icon, 21), el('b', null, num(p[k])));
-    x.setAttribute('aria-label', put(`${num(p[k])} ${tr(MONEDES[k].name)}`));
-    q.append(x);
-  }
-  return q;
-}
-function premis(c) {
-  const { save, day } = c.o;
-  const { jo } = ARENA.taula(save, day);
-  const { node, list } = finestra('Premis de la setmana', null, 'info-mapa premis-arena', () => close());
-  let de = 1;
-  for (const p of ARENA.PREMIS) {
-    const r = el('div', `fila-premi${jo && ARENA.premiDe(jo.n) === p ? ' ara' : ''}`);
-    r.append(el('b', 'on', put(de === p.fins ? String(de) : `${de}–${p.fins}`)), xips(p));
-    list.append(r);
-    de = p.fins + 1;
-  }
-  list.append(el('p', null, 'Es donen el dilluns, segons el lloc on hagis quedat. Aquí no compten ni les teves millores ni el teu equip: tothom hi entra igual.'));
-  const body = el('div', 'cos');
-  body.append(node);
-  show(body, 'finestres').back = () => close();
-}
-// La setmana passada ja s'ha acabat: el que hi toca, abans de res
-function recull(c) {
-  const p = ARENA.cobra(c.o.save);
-  c.cap.rete(p);
-  c.o.onChange('premi');
-  aconseguits(p, { titol: 'La setmana s’ha acabat', nota: T('Vas quedar al lloc {n}, amb {t}.', { n: p.lloc, t: temps(p.t) }), onClose: c.cap.compta });
+  return c.entra === 'tria' ? tria(c) : ranquing(c, 'arena');
 }
 
 // ---------- La tria ----------

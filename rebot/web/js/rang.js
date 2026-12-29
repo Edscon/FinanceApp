@@ -38,14 +38,6 @@ export function seguent(punts) {
 }
 // Els que es passen anant d'uns punts a uns altres, de menys a més
 export const passats = (de, a) => RIVALS.filter((r) => r.p > de && r.p <= a);
-// La taula sencera, de dalt a baix. Qui no ha jugat mai hi surt l'últim, sense punts
-export function taula(save) {
-  const p = millor(save);
-  const files = [...RIVALS].reverse().map((r) => ({ id: r.id, name: r.name, p: r.p, jo: false }));
-  files.splice(lloc(p) - 1, 0, { id: null, name: 'Tu', p, jo: true });
-  return files.map((f, i) => ({ ...f, n: i + 1 }));
-}
-
 const ordena = (L) => L.sort((a, b) => b.p - a.p).slice(0, MARQUES);
 // Hi apunta una partida. Retorna { lloc, millor: els punts de la millor, curt: si aquesta no hi ha arribat, record: si l'ha millorat, passats: [ids], seguent }
 export function apunta(save, partida) {

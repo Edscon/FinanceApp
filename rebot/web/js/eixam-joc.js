@@ -363,7 +363,7 @@ function acaba(won, quit = false) {
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     un: s.un, nit: s.nit, tranquils: s.tranq.morts,
-    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
+    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, set: ARENA.setmana(o.dia), won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
     foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
   });
   o.store();

@@ -6,6 +6,7 @@ import { COFRES, COFRE_IDS } from './cofres.js';
 import { queObre } from './proeses.js';
 import { tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
+import { perfil } from './compte-panell.js';
 import * as A from './audio.js';
 
 const ORDRE = ['granats', 'safirs', 'torxes', 'claus', 'espelmes'];
@@ -31,13 +32,11 @@ const diu = (n, k) => `${num(n)} ${tr(MONEDES[k].name).toLowerCase()}`;
 
 // ---------- La capçalera ----------
 
-// A l'esquerra, el nom del joc. A la dreta, les torxes amb el que falta per a la pròxima; els granats i els safirs, l'un sota l'altre, amb el botó
+// A l'esquerra, qui juga, amb el poder que té; en tocar-ho, onQui(). A la dreta, les torxes amb el que falta per a la pròxima; els granats i els safirs, l'un sota l'altre, amb el botó
 // de més; i el menú. onMes(moneda) quan es toca una caixa. Retorna { node, refresca, rete, compta }
-export function capsalera({ save, onMes, onMenu }) {
+export function capsalera({ save, onQui, onMes, onMenu }) {
   const node = el('header', 'dalt');
-  const nom = el('img', 'marca');
-  nom.src = 'assets/art/titol.webp';
-  nom.alt = 'Rebot';
+  const qui = perfil(save, onQui);
   const caixa = (k, mida) => {
     const b = el('button', `caixa de-${k}`);
     b.type = 'button';
@@ -70,7 +69,7 @@ export function capsalera({ save, onMes, onMenu }) {
   });
   const dreta = el('div', 'dreta');
   dreta.append(torxes, pila, menu);
-  node.append(nom, dreta);
+  node.append(qui.node, dreta);
 
   let retingut = null; // el que s'acaba de guanyar i encara no s'ha comptat a la vista
   const posa = (k, n) => {
@@ -87,6 +86,7 @@ export function capsalera({ save, onMes, onMenu }) {
     torxes.setAttribute('aria-label', `${diu(n, 'torxes')} / ${TORXA.max}`);
   };
   const refresca = () => {
+    qui.refresca();
     for (const k in files) posa(k, Math.max(0, save[k] - ((retingut && retingut[k]) || 0)));
     laTorxa();
   };

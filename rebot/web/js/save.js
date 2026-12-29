@@ -1,5 +1,6 @@
 // save.js — desa la progressió al dispositiu. Si no es pot (mode privat, sense espai), el joc continua igual.
 import { newSave, normalize, settleFeats } from './meta.js';
+import { copia, deLaCopia } from './connexio.js';
 
 const KEY = 'rebot.desat.v1';
 
@@ -13,9 +14,9 @@ export const relleu = (text) => String(text).replace(/"([a-z]+)(_[a-z]+)?"/g, (t
 
 export function load() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) || deLaCopia(); // en un mòbil nou, la que hi ha tornat Android
     if (raw) {
-      const s = normalize(JSON.parse(relleu(raw)));
+      const s = normalize({ ...JSON.parse(relleu(raw)), compte: JSON.parse(raw).compte }); // el nom de qui juga no és cap heroi: no es toca
       settleFeats(s); // les proeses que ja s'havien fet abans que n'hi hagués
       return s;
     }
@@ -25,7 +26,9 @@ export function load() {
 
 export function store(save) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(save));
+    const text = JSON.stringify(save);
+    copia(text);
+    localStorage.setItem(KEY, text);
     return true;
   } catch (_) {
     return false;

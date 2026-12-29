@@ -21,6 +21,9 @@ import * as HEROIS from './herois-panell.js';
 import { mapes } from './mapes-panell.js';
 import { masmorres } from './masmorra-panell.js';
 import { arena } from './arena-panell.js';
+import { ranquing } from './rang-panell.js';
+import { compte, amics } from './compte-panell.js';
+import * as COMPTE from './compte.js';
 import * as ARENA from './arena.js';
 import * as MAS from './masmorra.js';
 import { missions, passi, premiSegells, barraFeta } from './missions-panell.js';
@@ -40,7 +43,7 @@ import { QUALITATS } from './qualitat.js';
 
 export const RAR_LINE = ['#4a4750', '#5d5963', '#2f8fa0', '#b98a2c', '#c9613a'];
 const CURSE_LINE = '#7d4fc2';
-const root = () => document.getElementById('ui');
+export const root = () => document.getElementById('ui');
 const unit = () => (document.getElementById('app').clientWidth || 360) / 360;
 const dprOf = () => Math.min(window.devicePixelRatio || 1, 3);
 export const midaPx = (n) => Math.max(1, Math.round(n * unit() * dprOf())); // unitats de pantalla → píxels d'un llenç
@@ -141,6 +144,13 @@ export function iconEl(name, size) {
   else tard.push([name, pinta]);
   return cv;
 }
+
+// El títol d'un apartat dins d'una llista
+export const seccio = (title, sub) => {
+  const s = el('div', 'seccio');
+  s.append(el('h3', null, title), el('p', 'sub', sub));
+  return s;
+};
 
 // La cara d'un personatge o d'un heroi, dins del seu anell (vegeu cares.js); `size` en unitats de pantalla
 export function caraEl(id, size, anell) {
@@ -756,7 +766,7 @@ export function mastery({ save, id, onChange, onClose }) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions, passi, temporada, corb, regal: PANELL.giftPanel, millores };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: ranquing, compte, botiga, missions, passi, temporada, corb, regal: PANELL.giftPanel, millores };
 // Les pestanyes de baix. Dels altres apartats, se'n torna amb la fletxa de dalt
 const PESTANYES = [['equip', 'Equip', 'nav_equip'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['botiga', 'Botiga', 'nav_botiga'], ['missions', 'Missions', 'missions']];
 
@@ -772,6 +782,7 @@ export function hubAvisos() {
     temporada: TEMPORADA.pendents(save) > 0,
     corb: CORB.perRecollir(save, c.o.day),
     guardiola: CORB.plena(save) && !save.guardiola.vist,
+    amics: COMPTE.pendents(save) > 0,
     botiga: avisBotiga(c.o),
     cofres: COFRES.chests(save) > 0 || COFRES.perObrir(save, c.o.day),
     regal: COFRES.giftReady(save, c.o.day),
@@ -797,7 +808,7 @@ export function hubRefresh(flash = null) {
   c.cap.refresca();
   hubAvisos();
   c.node.classList.toggle('panell', !!c.tab);
-  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena', 'passi', 'temporada', 'corb'].includes(c.tab));
+  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena', 'rang', 'compte', 'passi', 'temporada', 'corb'].includes(c.tab));
   c.node.classList.toggle('de-feina', !!c.feina);
   const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.tab === 'arena' ? c.entra : c.tab === 'missions' ? c.grup : c.tab === 'corb' ? c.lots : c.tab === 'temporada' ? c.temp : c.sub}`;
   const again = !!c.list && c.kept === aqui;
@@ -852,6 +863,7 @@ function torna(c) {
 export function hubOpen(tab, sub = null, flash = null) {
   const c = camp;
   if (!c || c.leaving) return;
+  c.miraLlista = null; // el rànquing de l'Arena s'obre sempre per la seva llista
   if (tab === 'botiga' && sub) c.apartat = sub;
   else if (tab === 'arena') c.entra = sub;
   else if (tab === 'passi') c.dePassi = sub;
@@ -934,8 +946,19 @@ function home(c) {
   const canvia = button('Canvia d’heroi', () => hubOpen('herois'), 'petit canvia');
   canvia.dataset.va = 'herois';
   canvia.append(el('i', 'avis'));
+  // A la dreta, sobre l'Arena, convidar amics
+  const convida = el('button', 'convida');
+  convida.type = 'button';
+  convida.dataset.va = 'amics';
+  frame(convida, { fill: '#1c1b21', inner: '#6d665f', line: 1.3, k: 2, seed: 57 });
+  convida.append(iconEl('amics', 34), el('span', null, 'Convida amics'), el('i', 'avis'));
+  convida.addEventListener('click', () => {
+    if (!camp || camp.leaving) return;
+    A.play('tab');
+    amics(c);
+  });
   const row = el('div', 'accions');
-  row.append(canvia);
+  row.append(canvia, convida);
   const qui = el('div', 'qui');
   qui.append(plate, row);
   c.mid.append(qui);
@@ -1100,7 +1123,7 @@ export function hub(o) {
   close(true);
   const node = el('div', 'camp');
   const lliure = (fn) => (...a) => camp && !camp.leaving && fn(...a);
-  const cap = capsalera({ save: o.save, onMes: lliure((k) => hubOpen('botiga', 'monedes', k)), onMenu: lliure(o.onSettings) });
+  const cap = capsalera({ save: o.save, onQui: lliure(() => hubOpen('compte')), onMes: lliure((k) => hubOpen('botiga', 'monedes', k)), onMenu: lliure(o.onSettings) });
   const mid = el('section', 'mig');
   const nav = el('nav', 'baix');
   for (const [name, label, icon] of PESTANYES) {

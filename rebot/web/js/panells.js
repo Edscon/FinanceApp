@@ -1,16 +1,13 @@
-// panells.js — els apartats de la pantalla d'inici: rebots, rànquing i regal del dia.
+// panells.js — els apartats de la pantalla d'inici: rebots i regal del dia.
 // Cada funció omple `c.mid` amb una capçalera i una llista, com la resta de pestanyes del campament (vegeu ui.js).
-import { el, button, frame, iconEl, caraEl, hubRefresh, RAR_LINE } from './ui.js';
+import { el, button, frame, iconEl, hubRefresh, RAR_LINE } from './ui.js';
 import * as META from './meta.js';
 import * as COFRES from './cofres.js';
 import { DUNGEONS, beforeOf, LEVELS, NIGHT, normaOf } from './run.js';
-import { NITS, RUTA, PASSOS } from './eixam-dades.js';
 import * as PROESA from './proeses.js';
-import * as RANG from './rang.js';
 import { receptari } from './eixam-panells.js';
-import { T, tr, num, put } from './i18n.js';
+import { T, tr } from './i18n.js';
 import * as A from './audio.js';
-import { caraDe } from './cares.js';
 import { paintCard } from './inici.js';
 import { prizeEl, aconseguits } from './monedes-panell.js';
 
@@ -32,13 +29,6 @@ export function featPrize(p, size = 18) {
 
 // Vora de la targeta segons la dificultat triada
 const LEVEL_LINE = ['#2f8fa0', '#b98a34', '#b04a2c', '#8358c4'];
-const minuts = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-const seccio = (title, sub) => {
-  const s = el('div', 'seccio');
-  s.append(el('h3', null, title), el('p', 'sub', sub));
-  return s;
-};
-
 // Els rebots, amb els seus mapes i els seus reptes. A l'Eixam s'hi entra amb «Juga», per la tria de mapa (mapes-panell.js)
 export function modes(c) {
   const list = el('div', 'rotlle mapes');
@@ -137,55 +127,6 @@ function rebotsCard(c, d, i) {
   }, 'entra'));
   card.append(row);
   return card;
-}
-
-// ---------- Rànquing ----------
-
-// La taula: la gent del joc, i la teva millor marca al lloc que li toca. A sota, les teves millors partides i els teus números
-export function ranquing(c) {
-  const { save } = c.o;
-  const list = el('div', 'rotlle de-rang');
-  const files = RANG.taula(save);
-  const jo = files.find((f) => f.jo);
-  const seg = RANG.seguent(jo.p);
-  for (const f of files) {
-    const row = el('div', `carta posicio${f.jo ? ' jo triat' : ''}${f.n < 4 ? ` podi p${f.n}` : ''}${!f.jo && f.p <= jo.p ? ' passat' : ''}`);
-    row.dataset.id = f.id || 'jo';
-    frame(row, f.jo ? { fill: '#22303a', inner: '#2f8fa0', marc: 'esmalt', seed: 90 } : { fill: '#1c1b21', inner: RAR_LINE[0], seed: 90 + f.n });
-    const tx = el('div', 'tx');
-    tx.append(el('div', 'nom', f.name));
-    if (f.jo) tx.append(el('div', 'desc', !f.p ? 'Encara no has fet cap viatge.' : seg ? RANG.ambNom('Et falten {n} punts per passar {name}.', seg.name, { n: num(seg.falten) }) : 'Ets el primer.'));
-    row.append(el('b', 'lloc', String(f.n)), caraEl(f.jo ? caraDe(save.hero) : f.id, 46, f.jo ? 'esmalt' : f.n < 4 ? 'or' : 'ferro'), tx, el('b', 'punts', f.p ? num(f.p) : '—'));
-    list.append(row);
-  }
-  const L = RANG.meves(save);
-  if (L.length) {
-    list.append(seccio('Els teus millors viatges', ''));
-    const box = el('div', 'resum');
-    frame(box, { fill: '#1c1b21', seed: 63 });
-    for (const r of L) {
-      const row = el('div', 'fila viatge');
-      const qui = el('span', 'qui');
-      if (r.h) qui.append(caraEl(caraDe(r.h), 30));
-      qui.append(el('span', null, put([r.m >= PASSOS ? T('Acabat en {t}', { t: minuts(r.t) }) : tr(NITS[r.a || RUTA[Math.min(r.m, PASSOS - 1)]].name), r.l > 1 ? T('nivell {n}', { n: r.l }) : ''].filter(Boolean).join(' · '))));
-      const pt = el('b', null, num(r.p));
-      if (r.g) pt.prepend(iconEl(`grau${r.g}`, 20)); // amb quina dificultat, si no és la primera
-      row.append(qui, pt);
-      box.append(row);
-    }
-    list.append(box);
-  }
-  list.append(seccio('Els teus números', 'Tot el que has fet fins ara.'));
-  const box = el('div', 'resum');
-  frame(box, { fill: '#1c1b21', seed: 61 });
-  for (const [label, value] of c.o.stats()) {
-    const row = el('div', 'fila');
-    row.append(el('span', null, label), el('b', null, typeof value === 'number' ? num(value) : value));
-    box.append(row);
-  }
-  list.append(box);
-  c.mid.append(head('Rànquing', 'Compta el teu millor viatge. A més dificultat, més punts.'), list);
-  return list;
 }
 
 // El receptari de fusions, que s'obre des dels costats del botó de jugar

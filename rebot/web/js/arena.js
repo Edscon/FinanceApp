@@ -15,8 +15,8 @@ const HEROIS = Object.keys(HEROES);
 const BO = 2; // de quina raresa ha de ser, com a mínim, un dels tres: rar
 
 // dia i n: quantes entrades se n'han fet avui. set: la setmana de la marca; t, h, k i l: els segons, l'heroi, els enemics i el nivell de la millor. rec: el
-// màxim de sempre. cops: les vegades que s'hi ha entrat. premi: el d'una setmana ja tancada, fins que es recull ({ set, lloc, t })
-export const buida = () => ({ dia: 0, n: 0, set: 0, t: 0, h: null, k: 0, l: 1, rec: 0, cops: 0, premi: null });
+// màxim de sempre, i recH, amb quin heroi. cops: les vegades que s'hi ha entrat. premi: el d'una setmana ja tancada, fins que es recull ({ set, lloc, t })
+export const buida = () => ({ dia: 0, n: 0, set: 0, t: 0, h: null, k: 0, l: 1, rec: 0, recH: null, cops: 0, premi: null });
 
 // ---------- Les setmanes ----------
 
@@ -75,7 +75,7 @@ export function tanca(save, dia, n) {
   const era = abans ? lloc(abans, set) : null;
   const sempre = a.rec > 0 && t > a.rec;
   if (t > abans) Object.assign(a, { set, t, h: n.heroi, k: n.kills, l: n.level });
-  a.rec = Math.max(a.rec, t);
+  if (t > a.rec) Object.assign(a, { rec: t, recH: n.heroi });
   engreixa(save, { kills: n.kills });
   progress(save, { partida: 1, arena: 1, enemics: n.kills, nivell: n.level });
   const top = Math.max(abans, t);
@@ -90,22 +90,31 @@ const FORMES = [(n) => n, (n, k) => `${n}${10 + (k % 89)}`, (n) => `${n}_`, (n, 
 // Els segons que aguanta qui queda en cada lloc: [lloc, segons]. Entremig, en proporció
 const CORBA = [[1, 1025], [3, 900], [10, 735], [25, 585], [50, 430], [80, 250], [99, 95]];
 const setmanes = new Map();
-// Les marques d'una setmana, de dalt a baix: { id, name, t, h }
+// Noranta-nou noms, sense cap de repetit. sal: perquè cada llista en tingui uns altres
+export function noms(sal = 721) {
+  const L = new Set();
+  for (let i = 1; i < TOTS; i++) {
+    let name = '';
+    // Ni repetits ni de més de deu lletres, que a la fila no hi cabrien
+    for (let k = 0; !name || L.has(name) || [...name].length > 10; k++) {
+      const q = Math.floor(hash(i, k, sal) * 1e6);
+      name = FORMES[q % FORMES.length](NOMS[Math.floor(q / 8) % NOMS.length], Math.floor(q / 500));
+    }
+    L.add(name);
+  }
+  return [...L];
+}
+const SEMPRE = 1.34; // les millors marques de sempre (set 0), al costat de les d'una setmana
+// Les marques d'una setmana, de dalt a baix: { id, name, t, h }. set 0: les de sempre
 export function marques(set) {
   if (setmanes.has(set)) return setmanes.get(set);
   const L = [];
-  const noms = new Set();
+  const qui = noms();
   for (let i = 1; i < TOTS; i++) {
     const j = CORBA.findIndex(([l]) => l >= i) || 1;
     const [[a, u], [b, v]] = [CORBA[j - 1], CORBA[j]];
-    const t = Math.round((u + ((v - u) * (i - a)) / (b - a)) * (0.95 + 0.1 * hash(set, i, 720)));
-    let name = '';
-    for (let k = 0; !name || noms.has(name); k++) {
-      const q = Math.floor(hash(i, k, 721) * 1e6);
-      name = FORMES[q % FORMES.length](NOMS[Math.floor(q / 8) % NOMS.length], Math.floor(q / 500));
-    }
-    noms.add(name);
-    L.push({ id: i, name, t, h: HEROIS[Math.floor(hash(set, i, 722) * HEROIS.length)] });
+    const t = Math.round((u + ((v - u) * (i - a)) / (b - a)) * (0.95 + 0.1 * hash(set, i, 720)) * (set ? 1 : SEMPRE));
+    L.push({ id: i, name: qui[i - 1], t, h: HEROIS[Math.floor(hash(set, i, 722) * HEROIS.length)] });
   }
   L.sort((a, b) => b.t - a.t || a.id - b.id);
   if (setmanes.size > 6) setmanes.clear();
@@ -119,17 +128,6 @@ export function seguent(t, set) {
   const L = marques(set).filter((m) => m.t > t);
   return L.length ? { ...L[L.length - 1], falten: L[L.length - 1].t - Math.floor(t) } : null;
 }
-// La taula sencera. Qui encara no hi ha jugat no hi surt: retorna { L, jo: la seva fila, o null }
-export function taula(save, dia) {
-  const set = setmana(dia);
-  const t = marca(save, dia);
-  const L = marques(set).map((m) => ({ ...m, jo: false }));
-  const jo = t ? { id: 0, name: 'Tu', t, h: save.arena.h, jo: true } : null;
-  if (jo) L.splice(lloc(t, set) - 1, 0, jo);
-  L.forEach((f, i) => (f.n = i + 1));
-  return { L, jo };
-}
-
 // ---------- Els premis ----------
 
 // Fins a quin lloc val cada un, i què dona
@@ -170,7 +168,7 @@ export function normalitza(s, raw, num) {
   if (!q || typeof q !== 'object') return;
   const p = q.premi;
   s.arena = {
-    dia: num(q.dia), n: num(q.n), set: num(q.set), t: num(q.t), h: HEROES[q.h] ? q.h : null, k: num(q.k), l: Math.max(1, num(q.l)), rec: num(q.rec), cops: num(q.cops),
+    dia: num(q.dia), n: num(q.n), set: num(q.set), t: num(q.t), h: HEROES[q.h] ? q.h : null, k: num(q.k), l: Math.max(1, num(q.l)), rec: num(q.rec), recH: HEROES[q.recH] ? q.recH : null, cops: num(q.cops),
     premi: p && typeof p === 'object' && num(p.lloc) >= 1 && num(p.lloc) <= TOTS ? { set: num(p.set), t: num(p.t), lloc: num(p.lloc) } : null,
   };
 }

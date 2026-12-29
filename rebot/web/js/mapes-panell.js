@@ -207,9 +207,8 @@ function premis(p, pla = false) {
 
 // Una fila per nivell, amb el que s'hi guanya. N'hi ha 440: només es fan les que es veuen, i s'obre pel nivell que toca
 const FILA = 47; // el que ocupa cada fila, en unitats de la pantalla (com a l'estil)
-function abisme(c, id) {
+export function abisme(c, id, torna = () => (acabat(c.o.save, id) ? close() : tresor(c, id))) {
   const { save } = c.o;
-  const torna = () => (acabat(save, id) ? close() : tresor(c, id));
   const { node, list } = finestra('Premis de l’Abisme', MAPA.sensefi(save, id) ? NITS[id].name : T('{map}: s’obre quan el vences en Abisme', { map: tr(NITS[id].name) }), 'abisme', torna);
   const fet = MAPA.baixat(save, id);
   const ara = MAPA.toca(save, id);

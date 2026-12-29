@@ -24,6 +24,10 @@ import * as VESTITS from './vestits.js';
 import * as MONEDA from './monedes.js';
 import * as MAS from './masmorra.js';
 import * as ARENA from './arena.js';
+import * as COMPTE from './compte.js';
+import * as CONNEXIO from './connexio.js';
+import { entrada } from './compte-panell.js';
+import { puja } from './llistes.js';
 import { ending, prepara as preparaFinal } from './final.js';
 import { dona as donaFrags } from './fragments.js';
 import * as MESTRIA from './mestria.js';
@@ -158,6 +162,14 @@ function openCamp(premi = null, on = null) {
   paused = false;
   UI.pauseButton(false);
   A.music('camp');
+  // El primer dia, abans de res, com s'hi vol entrar
+  if (!COMPTE.haEntrat(save)) {
+    UI.hubClose();
+    UI.close(true);
+    entrada({ save, onLang: (code) => llengua(code), onFet: () => { SAVE.store(save); openCamp(premi, on); } });
+    return;
+  }
+  puja(save, today());
   UI.hub({
     mostra: (cv, o) => EIXAM.mostra(cv, { hero: save.hero, ...o }), // les finestretes del receptari
     save,
@@ -212,6 +224,12 @@ function records() {
 }
 
 // Ajustos, des del campament
+function llengua(code) {
+  save.opts.idioma = code;
+  I18N.setLang(code);
+  SAVE.store(save);
+  openCamp();
+}
 function openSettings() {
   UI.settings({
     opts: save.opts,
@@ -223,10 +241,7 @@ function openSettings() {
     },
     // Canvi d'idioma: es desa, es tradueixen les taules i es torna a pintar el campament i els ajustos
     onLang: (code) => {
-      save.opts.idioma = code;
-      I18N.setLang(code);
-      SAVE.store(save);
-      openCamp();
+      llengua(code);
       openSettings();
     },
     onReset: () => {
@@ -357,6 +372,7 @@ function startSwarm(test = false, nit = null, on = {}) {
     save,
     seed: test && q.get('seed') ? +q.get('seed') : undefined,
     prova: test ? q : null,
+    dia: today(),
     quina: que.nit,
     sala: on.sala || (test && q.get('nit') === SALA.nit),
     sorra: on.sorra || (test && q.get('nit') === SORRA.nit ? sorraDeProva() : null),
@@ -2460,9 +2476,19 @@ async function boot() {
     save.torxes = { n, t: seg ? Date.now() + seg * 1000 - MONEDA.TORXA.cada : 0 };
   }
   if (q.get('herois') === 'tots') save.heroes = Object.keys(HEROES);
+  // Els recorreguts de prova no passen per l'entrada; amb ?entrada=si, sí. ?nom=Foguera hi posa el nom, ?amics=4,1 els amics convidats i els premis cobrats (bits),
+  // i ?connexio=si fa veure que el joc ja és a Google Play
+  if (q.get('entrada') === 'si') save.compte = COMPTE.buit();
+  else if (!COMPTE.haEntrat(save) && (directe || q.has('tutorial'))) COMPTE.entra(save, 'convidat', q.get('nom') || 'Brasa4821', rng(7));
+  else if (q.get('nom')) COMPTE.canviaNom(save, q.get('nom'));
+  if (q.get('amics')) [save.compte.n, save.compte.cobrats] = q.get('amics').split(',').map((x) => +x || 0).concat(0);
+  if (q.get('connexio')) CONNEXIO.enProva({ nom: 'Foguera', falla: q.get('connexio') === 'mal', amics: q.get('amics') ? +q.get('amics').split(',')[0] : 0 });
   A.init(save.opts);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) openPause();
+    if (document.hidden) {
+      openPause();
+      CONNEXIO.buida(); // el sistema pot tancar l'aplicació sense avisar
+    }
   });
   if (HEROES[q.get('heroi')]) {
     if (!save.heroes.includes(q.get('heroi'))) save.heroes.push(q.get('heroi'));

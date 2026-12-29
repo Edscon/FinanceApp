@@ -18,6 +18,7 @@ import * as MONEDA from './monedes.js';
 import * as SALA from './masmorra.js';
 import * as ARENA from './arena.js';
 import * as MAPA from './mapes.js';
+import * as COMPTE from './compte.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
 import { RUTA, MAPES, PASSOS, DARRER, FANALS, FOES, PISTES, GRAUS, MAX_GRAU, grauFons, VIATGE } from './eixam-dades.js';
 
@@ -41,6 +42,7 @@ export function newSave() {
   // won: calabossos vençuts i fins a quina dificultat (1, Normal; 2, Difícil; 3, Infern; 4, Abisme). dungeon i level: el que s'ha triat per a la propera partida
   // A l'inici hi ha sempre l'Eixam; abans: el mapa de rebots i la dificultat que hi ha triats a «Rebots», per quan s'hi entra (vegeu setMode i triaRebots)
   // rang: les millors partides de l'Eixam (vegeu rang.js)
+  // compte: qui juga, el codi per convidar i els amics (vegeu compte.js)
   // v: 2 des que hi ha quatre dificultats (abans, amb una de sola de més, won 2 era la versió fosca, que ara és Infern)
   //    3 des que els granats, i tot el que es paga i es dona amb granats, valen cinc cops més (0.088)
   // equip: les peces que es tenen i les que es porten posades (vegeu equip.js)
@@ -55,7 +57,7 @@ export function newSave() {
   // mapa: el mapa triat, la dificultat de cada un, els premis del cofre que ja s'han cobrat i les millors marques (vegeu mapes.js)
   // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 3, mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, claus: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), corb: CORB.buit(), guardiola: CORB.buida(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), temp: TEMPORADA.buida(), vestits: VESTITS.buits(), regal: { day: 0, n: 0 }, rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, mina: { day: 0, pick: 'granats' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
+  return { v: 3, mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, claus: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), compte: COMPTE.buit(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), corb: CORB.buit(), guardiola: CORB.buida(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), temp: TEMPORADA.buida(), vestits: VESTITS.buits(), regal: { day: 0, n: 0 }, rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, mina: { day: 0, pick: 'granats' }, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: [0, 0], rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, mines: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -77,6 +79,7 @@ export function normalize(raw) {
   MONEDA.normalitza(s, raw, num);
   SALA.normalitza(s, raw, num);
   ARENA.normalitza(s, raw, num);
+  COMPTE.normalitza(s, raw, num);
   EQUIP.normalitza(s, raw, num);
   // Qui ja jugava abans que hi hagués equipament (0.063) troba dos cofres per estrenar-lo
   if (!raw.equip && num(raw.stats && raw.stats.runs) > 0) COFRES.addChest(s, 'ferro', 2);
@@ -349,9 +352,9 @@ export function settleFeats(save) {
 // Un cofre vell per cada quatre fanals; per cada cap final, una gerra de fang i, el primer cop que cau en cada grau, una calaixera; i, si s'acaba el viatge, una calaixera més (un cofre reial, el primer cop en cada grau).
 // record: si els punts són els millors que s'han fet mai. puja: el grau que s'acaba d'obrir (0 si cap). rang: en quin lloc del rànquing queda.
 // un: era un mapa sol (nit, quin). No puntua al rànquing: se'n guarda la millor marca. obreFar: si s'acaba d'obrir el camí del far
-// fons: el nivell de l'Abisme que s'ha jugat, i vida: la part que en quedava en acabar. Es retorna el que s'ha baixat (vegeu `baixa`, a mapes.js), i obreFons, si s'acaba d'obrir
+// fons: el nivell de l'Abisme que s'ha jugat; vida: la part que en quedava en acabar, i set: la setmana en què es juga. Es retorna el que s'ha baixat (vegeu `baixa`, a mapes.js), i obreFons, si s'acaba d'obrir
 export function bankSwarm(save, n) {
-  n = { grau: 0, fons: 0, vida: 0, won: false, un: false, tranquils: 0, vencuts: [], passats: 0, t: 0, punts: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
+  n = { grau: 0, fons: 0, vida: 0, set: 0, won: false, un: false, tranquils: 0, vencuts: [], passats: 0, t: 0, punts: 0, lit: 0, kills: 0, elits: 0, cofres: 0, ...n };
   const st = save.stats;
   const grau = GRAUS[n.grau] ? n.grau : 0;
   const abans = tripRec(save, grau);
@@ -375,7 +378,7 @@ export function bankSwarm(save, n) {
   const obreFar = !far && MAPA.obert(save, MAPA.FAR);
   if (n.un) {
     const record = !n.fons && MAPA.apuntaMarca(save, n.nit, grau, n.t, n.won);
-    const fons = n.fons && n.won ? MAPA.baixa(save, n.nit, n.fons, n.vida) : null;
+    const fons = n.fons && n.won ? MAPA.baixa(save, n.nit, n.fons, n.vida, n.set, n.hero) : null;
     const ara = bossWon(save, n.nit);
     st.nits++;
     st.albes += n.vencuts.length;

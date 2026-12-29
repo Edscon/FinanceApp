@@ -151,8 +151,9 @@ module.exports = async (page, shot) => {
     for (const q of ['.canvia', '.rombe[data-va=modes]', '.rombe[data-va=rang]', '.rombe[data-va=codex]', '.rombe[data-va=regal]']) {
       await page.click(q);
       await page.waitForTimeout(350);
-      must((await page.locator('.cap .torna').count()) === 1, `a ${q} no hi ha com tornar`);
-      await page.click('.cap .torna');
+      const torna = page.locator('.cap .torna, .finestra .creu'); // les finestres es tanquen amb la creu
+      must((await torna.count()) === 1, `a ${q} no hi ha com tornar`);
+      await torna.click();
       await page.waitForTimeout(350);
       must((await page.locator('.boto.baixa').count()) === 1, `de ${q} no es torna a l’inici`);
     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 i posteriors: de tot el que té l'aplicació, a la còpia només hi va la partida (vegeu Pont.java) -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="partida.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="partida.json" />
+    </device-transfer>
+</data-extraction-rules>

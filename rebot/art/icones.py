@@ -19,7 +19,7 @@ TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-icones.js')
 COSTAT, COLS, PLE = 160, 10, 0.94  # píxels de cada casella, columnes, i quina part n'omple el dibuix
 
 # Les que surten a la pantalla d'inici, en tots dos modes
-INICI = '''granat safir torxa clau espelma masmorra arena corb guardiola temporada temp1 temp2 frag0 frag1 frag2 frag3 gear nav_herois nav_equip nav_millores nav_botiga eixam cofre cofre_buit segell passi passi1 passi2 missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d
+INICI = '''amics a_espasa granat safir torxa clau espelma masmorra arena corb guardiola temporada temp1 temp2 frag0 frag1 frag2 frag3 gear nav_herois nav_equip nav_millores nav_botiga eixam cofre cofre_buit segell passi passi1 passi2 missions regal fites llibre records jugar mapes lock modes check coin heart fletxa_d
 grau0 grau1 grau2 grau3 mapa_grau0 mapa_grau1 mapa_grau2 mapa_grau3 codex'''.split()
 RESTA = '''heart heartHalf heartEmpty coin granat stun skull combat hard elite cofre botiga font repte maleida altar cap next plus
 pedra oli molla cor bossa mussol guant botes fona bena orbes espurna martell tall tro polvora espines arrencada set escut esquitx fantasma

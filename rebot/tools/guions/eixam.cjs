@@ -423,25 +423,31 @@ module.exports = async (page, shot) => {
   }
 
   if (what === 'ranquing') {
-    // La taula: dotze i tu, de dalt a baix, al lloc que et toca; el que falta per passar el següent, els teus millors viatges i els teus números
+    // La llista del viatge: dotze i tu, de dalt a baix, al lloc que et toca, i el que falta per passar el següent. Els teus millors viatges i els teus números són al compte
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
     await page.click('.rombe[data-va=rang]');
-    await page.waitForSelector('.rotlle.de-rang', { timeout: 5000 });
+    await page.waitForSelector('.finestra.de-rang', { timeout: 5000 });
+    await page.click('.una-llista[data-llista=viatge]');
     await page.waitForTimeout(500);
-    const F = await page.locator('.posicio').evaluateAll((L) => L.map((e) => ({ id: e.dataset.id, jo: e.classList.contains('jo'), passat: e.classList.contains('passat'), n: +e.querySelector('.lloc').textContent, p: +e.querySelector('.punts').textContent.replace(/\D/g, ''), cara: !!e.querySelector('canvas') })));
+    const F = await page.locator('.al-podi, .de-llocs .fila-lloc').evaluateAll((L) => L.map((e) => ({ jo: e.classList.contains('jo'), p: +(e.querySelector('.t') || e.querySelector('span')).textContent.replace(/\D/g, ''), cara: !!e.querySelector('canvas') })));
     const jo = F.findIndex((f) => f.jo);
-    must(F.length === 13 && F.every((f, i) => f.n === i + 1 && f.cara && (!i || f.p <= F[i - 1].p)), `la taula no va de més a menys: ${JSON.stringify(F)}`);
-    must(F.every((f, i) => f.passat === i > jo) && F[jo].p === (await R(() => window.rebot.save.rang[0].p)), `no surts al teu lloc: ${JSON.stringify(F)}`);
-    must(await page.locator('.posicio.jo').evaluate((e) => { const r = e.getBoundingClientRect(); const l = document.querySelector('.rotlle.de-rang').getBoundingClientRect(); return r.top >= l.top - 1 && r.bottom <= l.bottom + 1; }), 'en obrir-lo, no et veus');
+    const meu = await R(() => window.rebot.save.rang[0].p);
+    must(F.length === 13 && F.every((f, i) => f.cara && (!i || f.p <= F[i - 1].p)), `la llista no va de més a menys: ${JSON.stringify(F)}`);
+    must(jo >= 0 && F[jo].p === meu, `no surts al teu lloc: ${JSON.stringify(F)}`);
+    must(+(await page.locator('.fila-meva .segell b').innerText()) === jo + 1, 'la fila de baix no diu el teu lloc');
     await alLloc('rànquing');
     await traduit('rànquing');
     await shot(idioma ? `rang-${idioma}.jpg` : '437-ranquing.jpg');
+    await R(() => window.rebotBack());
+    await page.waitForTimeout(300);
+    await page.click('.perfil');
+    await page.waitForSelector('.finestra.de-compte', { timeout: 5000 });
     const n = await R(() => window.rebot.save.rang.length);
     must((await page.locator('.fila.viatge').count()) === n && n > 0 && n <= 5, 'no hi ha els teus millors viatges');
-    await R(() => { const r = document.querySelector('.rotlle.de-rang'); r.scrollTop = r.scrollHeight; });
+    await R(() => { const r = document.querySelector('.de-compte .rotlle'); r.scrollTop = r.scrollHeight; });
     await page.waitForTimeout(300);
-    await alLloc('rànquing, a baix de tot');
+    await alLloc('compte, a baix de tot');
     await shot(idioma ? `rang-${idioma}-2.jpg` : '438-ranquing-meus.jpg');
     return;
   }

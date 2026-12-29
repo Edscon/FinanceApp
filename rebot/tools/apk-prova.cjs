@@ -51,6 +51,12 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
   await page.waitForTimeout(800);
   must(await R(() => document.fonts.check('20px "Rebot Tinta"') && document.fonts.check('14px "Rebot Text"')), 'les lletres no s’han carregat');
   must((await R(() => window.rebot.g.mode)) === 'camp', 'no arrenca al campament');
+  // El primer dia es tria com s'hi entra: de convidat
+  await page.waitForSelector('.entrada .boto.baixa', { timeout: 5000 }).catch(() => errors.push('no surt l’entrada del primer dia'));
+  must((await R(() => window.rebotBack())) === false, 'enrere a l’entrada hauria de sortir de l’aplicació');
+  await page.tap('.entrada .boto.baixa');
+  await page.waitForTimeout(900);
+  must(await R(() => !document.querySelector('.entrada') && window.rebot.save.compte.com === 'convidat'), 'no s’hi pot entrar de convidat');
   // Botó «enrere»: al campament surt; amb una pestanya oberta, la tanca
   must((await R(() => window.rebotBack())) === false, 'enrere al campament hauria de sortir de l’aplicació');
   await page.tap('.pestanya >> nth=0');

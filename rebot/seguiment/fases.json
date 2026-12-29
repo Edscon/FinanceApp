@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.093",
+ "versio": "0.094",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4688,18 +4688,16 @@
    "bloc": "Connectar i publicar",
    "nom": "Compte, rànquing i amics",
    "versio": "0.094",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Que la partida no es perdi i que al rànquing hi hagi gent de debò.",
    "fet": [
     "El primer dia tries com hi entres: com a convidat, sense res, o amb Google. No cal ni correu ni contrasenya.",
     "El teu compte: el nom, el poder i el codi per convidar gent.",
     "Set llistes de rànquing: l’Arena, l’Abisme de cada mapa i el viatge. De la setmana i de sempre.",
     "Convidar amics amb un codi, amb premis per a 1, 2, 4, 7, 10 i 15 amics.",
-    "La partida també es guarda a la còpia de seguretat del telèfon."
-   ],
-   "falta": [
-    "Proves completes i lliurament.",
-    "La connexió de debò amb Google Play arriba a la fase 95. Fins llavors, les marques dels altres són de mostra, i la pantalla ho diu."
+    "La partida també entra a la còpia de seguretat d’Android. No s’ha pogut provar en un telèfon de debò.",
+    "La connexió amb Google Play arriba a la fase 95. Fins llavors, les marques dels altres són de mostra, i la pantalla ho diu.",
+    "495 proves de regles i 136 recorreguts automàtics de les pantalles que han canviat, tots bé: sis es van haver de corregir i repetir."
    ],
    "captures": [
     {
@@ -4709,20 +4707,34 @@
     {
      "fitxer": "shots/629-rang.jpg",
      "peu": "El rànquing."
+    },
+    {
+     "fitxer": "shots/630-compte.jpg",
+     "peu": "El teu compte."
+    },
+    {
+     "fitxer": "shots/631-amics.jpg",
+     "peu": "Convidar amics."
     }
    ]
   },
   {
    "nom": "Equilibri de tot plegat",
    "versio": "0.095",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Que cada cosa costi el que ha de costar, del primer dia a l’últim nivell.",
-   "inclou": [
-    "Comprovar que un heroi millorat del tot, amb el millor equip, es pot passar el nivell 440.",
-    "Quant es guanya i quant es gasta cada dia de cada moneda, sense pagar i pagant.",
-    "La dificultat de cada mapa, de Normal al 440.",
-    "Tots els herois, totes les peces i els dos modes nous."
-   ]
+   "fet": [
+    "Una eina que juga mesos sencers en un moment: diu quant es guanya i quant es gasta cada dia de cada moneda, sense pagar i pagant.",
+    "Un heroi millorat del tot, amb el millor equip, moria en nou segons al nivell 440. Ara el pot passar.",
+    "Tot s’aconseguia massa de pressa: en dues setmanes ja tenies totes les millores. Preus i premis nous, encara per acabar de provar.",
+    "La dificultat dels cinc mapes, de Normal al 440, mesurada amb un miler de partides automàtiques: cap mapa no és gaire més difícil que un altre."
+   ],
+   "falta": [
+    "Igualar uns quants herois que queden curts o que passen massa.",
+    "La masmorra i l’Arena, amb els números nous.",
+    "Proves completes i lliurament."
+   ],
+   "captures": []
   },
   {
    "nom": "Anuncis i compres de debò",
@@ -5565,5 +5577,6 @@
    "nom": "Una frase que va quedar tallada",
    "text": "Al primer missatge deies «si t’hi fixes també, quan apretes la shop no entres a…», i s’acaba aquí. Com continuava?"
   }
- ]
+ ],
+ "pausa": "En pausa: la versió 0.094 està lliurada i la fase 94 queda a mig fer"
 }

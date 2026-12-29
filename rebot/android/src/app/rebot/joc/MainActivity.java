@@ -64,11 +64,11 @@ public class MainActivity extends Activity {
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
         web.setHapticFeedbackEnabled(false);
-        web.setLongClickable(false);
         web.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
-                return true; // sense menú de selecció de text
+                // Sense menú de selecció de text, si no és en un camp per escriure: allà ha de poder sortir «Enganxa»
+                return web.getHitTestResult().getType() != WebView.HitTestResult.EDIT_TEXT_TYPE;
             }
         });
 
@@ -81,6 +81,8 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setTextZoom(100); // la mida del text no depèn de l'ajust d'accessibilitat del sistema: el joc ja escala sol
+
+        web.addJavascriptInterface(new Pont(this), "RebotApp"); // només s'hi carrega la pàgina del joc
 
         web.setWebViewClient(new WebViewClient() {
             @Override

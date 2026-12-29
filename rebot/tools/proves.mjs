@@ -12633,14 +12633,14 @@ test('el rànquing: en quin lloc quedes, qui tens a sobre i a qui passes', () =>
   assert.deepEqual(RANG.passats(R[3].p, R[3].p), []);
   // La taula, de dalt a baix, amb tu al mig
   const save = META.newSave();
-  const files = (s) => RANG.taula(s);
+  const files = (s) => LLISTES.llista(s, 'viatge', 'sempre', 20000).L;
   let T = files(save);
   assert.equal(T.length, 13);
-  assert.ok(T[12].jo && T[12].p === 0, 'qui no ha jugat mai hi surt l’últim');
+  assert.ok(T[12].jo && T[12].v === 0, 'qui no ha jugat mai hi surt l’últim');
   save.rang = [{ p: R[4].p + 5, g: 0, m: 1, t: 500, k: 100, l: 9, h: 'arlequi' }];
   T = files(save);
   assert.equal(T.findIndex((f) => f.jo), 13 - 6);
-  T.forEach((f, i) => assert.ok(f.n === i + 1 && (!i || f.p <= T[i - 1].p), JSON.stringify(f)));
+  T.forEach((f, i) => assert.ok(f.n === i + 1 && (!i || f.v <= T[i - 1].v), JSON.stringify(f)));
 });
 
 test('el rànquing: cada viatge s’hi apunta, en queden cinc, i es diu si és un rècord', () => {
@@ -14897,10 +14897,11 @@ test('l’Arena, el rànquing: cent llocs de dalt a baix, i qui hi entra es posa
   assert.equal(ARENA.setmana(dia), 2857);
   assert.deepEqual([ARENA.setmana(dia + 6), ARENA.setmana(dia + 7), ARENA.diesFins(dia), ARENA.diesFins(dia + 6)], [2857, 2858, 6, 0]);
   assert.equal(new Date(dia * 86400000).getUTCDay(), 1, 'les setmanes comencen en dilluns');
-  assert.deepEqual([ARENA.taula(s, dia).jo, ARENA.taula(s, dia).L.length], [null, 99]);
+  const taula = () => LLISTES.llista(s, 'arena', 'setmana', dia);
+  assert.deepEqual([taula().jo, taula().L.length], [null, 99]);
   const got = ARENA.tanca(s, dia, { t: L[30].t + 3.7, heroi: 'escuder', kills: 200, level: 14 });
   assert.ok(got.record && got.era === null && !got.sempre && got.abans === 0 && got.seguent.falten > 0);
-  const q = ARENA.taula(s, dia);
+  const q = taula();
   assert.ok(q.L.length === 100 && q.jo.n === got.lloc && q.L[got.lloc - 1] === q.jo && q.L.every((f, i) => f.n === i + 1));
   // Una de pitjor no canvia res; una de millor, sí
   const pitjor = ARENA.tanca(s, dia + 1, { t: 40, heroi: 'roc', kills: 9, level: 3 });
@@ -14949,6 +14950,169 @@ test('l’Arena: es triï el que es triï s’hi aguanta uns minuts, i ningú no
   }
   L.sort((a, b) => a - b);
   assert.ok(L[0] >= 100 && L[4] >= 270 && L[4] <= 900 && L.at(-1) < 1800, L.join());
+});
+
+// ---------- El compte, les llistes del rànquing i els amics ----------
+import * as QUI from '../web/js/compte.js';
+import * as LLISTES from '../web/js/llistes.js';
+import * as CONNEXIO from '../web/js/connexio.js';
+import { poder } from '../web/js/poder.js';
+
+test('el compte: s’hi entra un cop, el nom es pot canviar, i qui ja jugava no torna a passar per l’entrada', () => {
+  const s = META.newSave();
+  assert.ok(!QUI.haEntrat(s) && s.compte.nom === '' && s.compte.codi === '');
+  QUI.entra(s, 'convidat');
+  const { nom, codi } = s.compte;
+  assert.ok(QUI.haEntrat(s) && QUI.nomBe(nom) === nom && QUI.codiBe(codi) === codi, `${nom} ${codi}`);
+  // Entrar després amb Google es queda el codi; i el nom, si Google no en dona cap de bo
+  QUI.entra(s, 'google', '??');
+  assert.deepEqual([s.compte.com, s.compte.nom, s.compte.codi], ['google', nom, codi]);
+  QUI.entra(s, 'google', 'Foguera');
+  assert.equal(s.compte.nom, 'Foguera');
+  // Els noms: nets, de 3 a 14 signes, i sense res d'estrany
+  for (const [a, b] of [['  Mussol   Vell ', 'Mussol Vell'], ['Òliba_7', 'Òliba_7'], ['L·la', null], ['ab', null], ['<b>corb</b>', null], ['_corb', null], ['quinzelletres15', null], ['catorzelletres', 'catorzelletres'], ['', null], [null, null]]) assert.equal(QUI.nomBe(a), b, a);
+  assert.ok(!QUI.canviaNom(s, 'x') && s.compte.nom === 'Foguera');
+  assert.ok(QUI.canviaNom(s, 'Corb Negre') && s.compte.nom === 'Corb Negre');
+  for (let i = 0; i < 300; i++) assert.ok(QUI.nomBe(QUI.nomNou()));
+  // Un desat d'abans: de convidat si ja hi havia jugat, i per l'entrada si no
+  const vell = JSON.parse(JSON.stringify(META.newSave()));
+  delete vell.compte;
+  assert.equal(META.normalize(JSON.parse(JSON.stringify(vell))).compte.com, '');
+  vell.stats.nits = 3;
+  const q = META.normalize(vell).compte;
+  assert.ok(q.com === 'convidat' && q.nom && q.codi);
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(s))).compte, s.compte, 'el desat ho guarda');
+  // Un desat trencat no pot portar ni un nom ni un codi que no valguin
+  assert.deepEqual(META.normalize({ compte: { com: 'lladre', nom: '<i>', codi: 'AAAA', n: -3, cobrats: 'x', de: 7 } }).compte, QUI.buit());
+});
+
+test('el codi per convidar: no es confon, i un de mal copiat no val', () => {
+  const vistos = new Set();
+  let colats = 0;
+  for (let i = 0; i < 400; i++) {
+    const c = QUI.codiNou();
+    vistos.add(c);
+    assert.ok(/^[A-HJKMNP-Z2-9]{8}$/.test(c), c);
+    assert.equal(QUI.codiBe(` ${QUI.mostraCodi(c).toLowerCase()} `), c);
+    const k = i % 8;
+    const mal = c.slice(0, k) + (c[k] === 'A' ? 'B' : 'A') + c.slice(k + 1);
+    if (QUI.codiBe(mal)) colats++;
+  }
+  assert.ok(vistos.size === 400 && colats < 40, `${colats} de mal copiats s’han donat per bons`);
+  for (const c of ['', 'ABC', 'O000-1111', null]) assert.equal(QUI.codiBe(c), null);
+  const s = META.newSave();
+  QUI.entra(s, 'convidat');
+  let c = QUI.codiNou();
+  while (c === s.compte.codi) c = QUI.codiNou();
+  assert.deepEqual([QUI.perQueNo(s, 'res'), QUI.perQueNo(s, s.compte.codi), QUI.perQueNo(s, c)], ['mal', 'teu', '']);
+  assert.equal(QUI.posaCodi(s, s.compte.codi), null);
+  const saf = s.safirs;
+  assert.ok(QUI.posaCodi(s, c));
+  assert.deepEqual([s.safirs - saf, s.compte.de, QUI.perQueNo(s, c), QUI.posaCodi(s, c)], [QUI.PER_CODI.safirs, c, 'ja', null], 'un sol cop');
+});
+
+test('convidar amics: cada premi es cobra un cop, quan ja hi ha prou amics', () => {
+  const s = META.newSave();
+  QUI.entra(s, 'convidat');
+  assert.equal(QUI.PREMIS.length, 6);
+  QUI.PREMIS.forEach((p, i) => assert.ok(!i || p.n > QUI.PREMIS[i - 1].n));
+  for (const p of QUI.PREMIS) for (const id of p.cofres || []) assert.ok(COFRES.COFRES[id], id);
+  assert.ok(QUI.pendents(s) === 0 && QUI.cobra(s, 0) === null);
+  s.compte.n = 4;
+  assert.equal(QUI.pendents(s), 3);
+  const [saf, clau] = [s.safirs, s.claus];
+  assert.ok(QUI.cobra(s, 0) && QUI.cobra(s, 1) && QUI.cobra(s, 2));
+  assert.deepEqual([s.safirs - saf, s.claus - clau, s.cofres.negra], [300, 4, 1]);
+  assert.deepEqual([QUI.cobra(s, 0), QUI.cobra(s, 3), QUI.pendents(s)], [null, null, 0]);
+  const p = QUI.premis(META.normalize(JSON.parse(JSON.stringify(s))));
+  assert.deepEqual(p.map((x) => [x.fets, x.fet, x.cobrat]), [[1, true, true], [2, true, true], [4, true, true], [4, false, false], [4, false, false], [4, false, false]]);
+});
+
+test('les llistes del rànquing: set, ordenades, i cadascuna amb la marca pròpia al seu lloc', () => {
+  const dia = 20816;
+  const set = ARENA.setmana(dia);
+  assert.deepEqual(LLISTES.LLISTES.map((l) => l.id), ['arena', ...MAPA.SOLS, 'viatge']);
+  for (const l of LLISTES.LLISTES) for (const abast of l.abasts ? LLISTES.ABASTS : ['sempre']) {
+    const L = LLISTES.deMostra(l.id, abast, set);
+    assert.equal(L.length, l.id === 'viatge' ? 12 : 99, l.id);
+    L.forEach((m, i) => assert.ok(m.v > 0 && m.name && m.h && (!i || m.v <= L[i - 1].v), `${l.id} ${abast} ${i}`));
+    assert.deepEqual(L, LLISTES.deMostra(l.id, abast, set), 'sempre la mateixa');
+    if (l.mena === 'nivell') assert.ok(L[0].v <= ED.FONS.max && L.every((m) => HEROES[m.h]));
+  }
+  assert.notDeepEqual(LLISTES.deMostra('panta', 'setmana', set), LLISTES.deMostra('panta', 'setmana', set + 1), 'cada setmana, unes altres');
+  // Els noms de mostra són noms que també podria tenir algú
+  for (const m of LLISTES.deMostra('cementiri', 'sempre', set)) assert.equal(QUI.nomBe(m.name), m.name);
+  // La pròpia: la de la setmana compta només el que s'ha fet aquesta setmana
+  const s = META.newSave();
+  QUI.entra(s, 'convidat', 'Foguera');
+  s.rec.caps = { panta: 4 };
+  assert.equal(LLISTES.llista(s, 'panta', 'sempre', dia).jo, null);
+  assert.ok(MAPA.baixa(s, 'panta', 1, 0, set, 'roc'));
+  assert.ok(MAPA.baixa(s, 'panta', 2, 0, set, 'arlequi'));
+  const L = LLISTES.llista(s, 'panta', 'setmana', dia);
+  assert.deepEqual([L.jo.v, L.jo.h, L.jo.name, L.L.length, L.L[L.jo.n - 1] === L.jo], [2, 'arlequi', 'Foguera', 100, true]);
+  assert.deepEqual([LLISTES.meva(s, 'panta', 'setmana', dia + 7), LLISTES.meva(s, 'panta', 'sempre', dia + 7).v], [null, 2]);
+  assert.ok(MAPA.baixa(s, 'panta', 3, 0, set + 1));
+  assert.deepEqual([MAPA.baixatSet(s, 'panta', set), MAPA.baixatSet(s, 'panta', set + 1)], [0, 3]);
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(s))).mapa, s.mapa, 'el desat ho guarda');
+  // Empatant, passa; i les marques de debò, quan n'hi hagi, ocupen el lloc de les de mostra
+  const altres = [{ id: 'a', name: 'Anna', v: 9, h: 'roc' }, { id: 'b', name: 'Biel', v: 3, h: 'fanaler' }, { id: 'c', name: 'Cesc', v: 1, h: 'fanaler' }];
+  assert.deepEqual(LLISTES.llista(s, 'panta', 'sempre', dia, altres).L.map((f) => [f.n, f.name]), [[1, 'Anna'], [2, 'Foguera'], [3, 'Biel'], [4, 'Cesc']]);
+});
+
+test('el poder: mil per començar, i puja amb el nivell, les millores i l’equip', () => {
+  const s = META.newSave();
+  assert.equal(poder(s), 1000);
+  const amb = (fes) => {
+    const x = META.newSave();
+    fes(x);
+    return poder(x);
+  };
+  const nivell = amb((x) => (x.lvl.fanaler = 5));
+  const casa = amb((x) => (x.mil = META.repartides(40)));
+  const [porta] = ambPeces([['espardenyes', 4, 10]], 0);
+  EQUIP.posaMillor(porta);
+  const equip = poder(porta);
+  assert.ok(nivell > 1100 && casa > 1100 && equip > 1100, [nivell, casa, equip].join());
+});
+
+test('la connexió, apagada: no es demana res a fora, no s’apunta cap marca i res no queda esperant', () => {
+  assert.equal(CONNEXIO.ACTIVA, false, 'fins que el joc no sigui a Google Play');
+  assert.equal(CONNEXIO.hiEs(), false);
+  // Tot el que surt cap enfora passa per connexio.js i, els anuncis i les compres, pels seus fitxers: cap altre fitxer no parla amb l'aplicació, i cap ni un amb cap adreça
+  const JS = new URL('../web/js/', import.meta.url);
+  for (const f of fs.readdirSync(JS)) {
+    const t = fs.readFileSync(new URL(f, JS), 'utf8');
+    assert.ok(f === 'imatges.js' || !/\bfetch\(/.test(t), f); // els dibuixos, que són a la mateixa carpeta que el joc
+    assert.ok(!/XMLHttpRequest|WebSocket|sendBeacon/.test(t), f);
+    assert.ok(f === 'compte-panell.js' || !/['"`]https?:/.test(t), f); // l'enllaç per convidar
+    if (!['connexio.js', 'anuncis.js', 'compres.js'].includes(f)) assert.ok(!/RebotApp|navigator\.share/.test(t.replace(/\/\/.*$/gm, '')), f);
+  }
+});
+
+test('el desat: el nom de qui juga no es confon mai amb cap heroi, i en un mòbil nou torna la còpia d’Android', () => {
+  const abans = { localStorage: globalThis.localStorage, window: globalThis.window };
+  const calaix = new Map();
+  let fitxer = '';
+  globalThis.localStorage = { getItem: (k) => (calaix.has(k) ? calaix.get(k) : null), setItem: (k, v) => calaix.set(k, v), removeItem: (k) => calaix.delete(k) };
+  globalThis.window = { RebotApp: { guarda: (t) => (fitxer = t), guardat: () => fitxer } };
+  try {
+    const s = META.newSave();
+    QUI.entra(s, 'convidat', 'pastor'); // un heroi que ja no hi és (vegeu RELLEU)
+    s.granats = 321;
+    DESAT.store(s);
+    assert.equal(fitxer, '', 'no cada vegada que es desa');
+    CONNEXIO.buida();
+    assert.ok(fitxer.includes('"granats":321'));
+    assert.equal(DESAT.load().compte.nom, 'pastor');
+    calaix.clear();
+    const nou = DESAT.load();
+    assert.deepEqual([nou.granats, nou.compte.nom], [321, 'pastor'], 'en un mòbil nou');
+    fitxer = 'trencat{';
+    assert.equal(DESAT.load().granats, 0, 'una còpia trencada: es comença de nou');
+  } finally {
+    Object.assign(globalThis, abans);
+  }
 });
 
 if (fallen.length) {
