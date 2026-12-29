@@ -2,17 +2,18 @@
 import importlib
 from heroi import *
 from fig_icones import *
-from fig_icones2 import ona
+from fig_icones2 import ona, xispes
 H = lambda n: importlib.import_module('fig_heroi_' + n)
+FO, LL = ['#1b4fc4', '#4aa8ff', '#e6f6ff'], '#5ab4ff'  # el foc fred
 SAN, SAN2, FE, FE2, ROV = '#a5202c', '#5a0f1c', '#8b93a3', '#4c5262', '#9a5a32'
 ferro = lambda s=1: taques(FE, FE2, 2.2, 0.3, s, 0.12)
 
 def fes(v):
-    g = fig(U={'mal': 33, 'rapid': 29, 'recarrega': 28, 'critmal': 32}.get(v, 28)); B = g.R.T; q = lambda x, y, z=0.0: B @ A(x, y, z)
+    g = fig(U={'mal': 33, 'rapid': 33, 'saber': 31, 'recarrega': 28, 'critmal': 38}.get(v, 28)); B = g.R.T; q = lambda x, y, z=0.0: B @ A(x, y, z)
     if v == 'mal':          # una espasa curta i ampla, plantada en foc fred
-        R = H('rei')
-        for i, (x, y, h, k) in enumerate(((-6.6, -7.6, 11.0, 1.9), (6.4, -7.8, 12.0, 1.9), (-3.0, -8.4, 7.0, 1.5), (3.6, -8.6, 7.2, 1.5))): flama3(g, 'fo%d' % i, q(x, y, -6 + 1.5 * (i > 1)), h, R.FO, k, 0.12 * np.sign(x))
-        d = B @ A(0.10, 0.99, 0); R.mandoble(g, q(-0.9, -5.2, 3), d, B @ A(0, 0, 1), 17.0, 0.8); g.glow(q(0, -4, -4), 15, R.LL, 0.4)
+        R = H('rei'); R.FO, R.LL, R.FULL, R.FULL2 = FO, LL, '#b4bccb', '#5c6478'  # la del Rei, amb la ranura de foc fred
+        for i, (x, y, h, k) in enumerate(((-6.6, -7.6, 11.0, 1.9), (6.4, -7.8, 12.0, 1.9), (-3.0, -8.4, 7.0, 1.5), (3.6, -8.6, 7.2, 1.5))): flama3(g, 'fo%d' % i, q(x, y, -6 + 1.5 * (i > 1)), h, FO, k, 0.12 * np.sign(x))
+        d = B @ A(0.10, 0.99, 0); R.mandoble(g, q(-0.9, -5.2, 3), d, B @ A(0, 0, 1), 17.0, 0.8); g.glow(q(0, -4, -4), 15, LL, 0.4)
     elif v == 'vida':       # un cor de debò, amb venes, cinglat amb ferro
         T = B @ rot((0, 0, 1), -7); X = lambda *w_: q(0, -1.2, 0) + T @ (A(*w_) * 1.0); s = rugos(cor(1.16, q(0, -1.2, 0), T), 0.28, 2.2, 4)
         for i, (x, y, dx, r) in enumerate(((-2.0, 6.2, -1.5, 1.75), (1.8, 6.4, 1.7, 2.1), (4.7, 6.2, 3.0, 1.25))): a, b = X(x, y, -1), X(x + dx, y + 5.2 - 1.2 * (i == 2), -1.4); g.posa('tu%d' % i, treu(con(a, b, r, r * 0.92), con(b - (b - a) * 0.12, b + (b - a) * 0.5, r * 0.6, r * 0.6)), SAN, w=1.25, res=0.13, pell=taques('#b8323a', SAN2, 1.4, 0.2, 3 + i))
@@ -34,10 +35,10 @@ def fes(v):
         R = H('rei'); T = B @ rot((0, 0, 1), -13); X = lambda x, y, z=0.0: T @ A(x, y, z)
         for y, n in ((-10.2, 'a'), (10.2, 'b')): g.posa('t' + n, torn([(0, -1.4), (8.2, -1.4), (8.8, -0.8), (8.8, 0.8), (8.2, 1.4), (0, 1.4)], X(0, y), T), FE, w=1.45, res=0.15, brill=0.5, pell=ferro(3)); [g.posa('r%s%d' % (n, i), esfera(X(np.sin(a) * 8.6, y, np.cos(a) * 8.6), 0.62), OR, w=0.75, brill=0.6, res=0.08) for i, a in enumerate((-0.95, -0.3, 0.35, 1.0))]
         p = [(0, -8.8), (5.4, -8.8), (6.1, -6.6), (5.2, -3.6), (2.0, -1.2), (0.95, 0), (2.0, 1.2), (5.2, 3.6), (6.1, 6.6), (5.4, 8.8), (0, 8.8)]
-        def pell(V, N): L = V @ T; y = L[:, 1]; r = np.hypot(L[:, 0], L[:, 2]); k = (y < -4.0) | ((y > 0.4) & (y < 3.4 + 0.25 * r)) | (r < 1.5); return np.where(k[:, None], taques(R.FO[1], R.FO[0], 1.6, 0.34, 4)(V, N), taques('#aebdc9', '#5d7284', 2.4, 0.3, 6)(V, N))
+        def pell(V, N): L = V @ T; y = L[:, 1]; r = np.hypot(L[:, 0], L[:, 2]); k = (y < -4.0) | ((y > 0.4) & (y < 3.4 + 0.25 * r)) | (r < 1.5); return np.where(k[:, None], taques(FO[1], FO[0], 1.6, 0.34, 4)(V, N), taques('#aebdc9', '#5d7284', 2.4, 0.3, 6)(V, N))
         g.posa('v', torn(p, X(0, 0), T, r=0.1), '#aebdc9', w=1.4, res=0.13, brill=1.0, pell=pell, emet=0.18)
         for i, a in enumerate((0.95, 2.5, 3.8, -0.95)): e = A(np.sin(a), 0, np.cos(a)) * 7.4; os(g, 'c%d' % i, X(*(e + A(0, -8.6, 0))), X(*(e + A(0, 8.6, 0))), 0.95, '#ddd2ba', w=1.1, cap=1.5, res=0.12)
-        g.glow(X(0, -6, 4), 9, R.LL, 0.55); g.glow(X(0, 1.5, 4), 6, R.LL, 0.4)
+        g.glow(X(0, -6, 4), 9, LL, 0.55); g.glow(X(0, 1.5, 4), 6, LL, 0.4)
     elif v == 'saber':      # un llibre gruixut, lligat amb ferro, i la marca que crema a la tapa
         T = B @ rot((0, 0, 1), -10) @ rot((0, 1, 0), -24) @ rot((1, 0, 0), 6); X = lambda x, y, z=0.0: T @ A(x, y, z); R = H('rei'); pe = taques('#5a2c34', '#2c141c', 2.6, 0.3, 4)
         g.posa('pa', caixa(X(0.3, 0, 0), (6.9, 9.3, 2.5), 0.2, T), BO, w=1.2, res=0.16, pell=lambda V, N: taques(BO, BO2, 1.6, 0.3, 3, 0.12, (0.5, 0.5, 5))(V, N))
@@ -45,12 +46,12 @@ def fes(v):
         g.posa('ll', comu(con(X(-7.7, -10.2), X(-7.7, 10.2), 3.8, 3.8), pla(X(-6.6, 0), T @ A(1, 0, 0)), 0.1), '#5a2c34', w=1.45, res=0.16, pell=pe)
         for i, y in enumerate((-6.6, 0, 6.6)): g.posa('ne%d' % i, comu(aro(X(-7.7, y), 3.2, 4.4, 0.8, T), pla(X(-6.2, 0), T @ A(1, 0, 0))), FE, w=1.1, res=0.13, pell=ferro(5 + i))
         for i, (x, y) in enumerate(((7.0, 9.4), (7.0, -9.4), (-4.4, 9.4), (-4.4, -9.4))): sx, sy = np.sign(x) if x > 0 else -1, np.sign(y); P = [(x + 0.9 * (x > 0) , y + 1.0 * sy), (x - 4.2 * (1 if x > 0 else 0) , y + 1.0 * sy), (x + 0.9 * (x > 0), y - 4.2 * sy)] if x > 0 else None; P and g.posa('cn%d' % i, placa(P if sy > 0 else P[::-1], 0.6, X(0, 0, 3.9), T, r=0.06), OR, w=1.1, brill=0.6, res=0.12, pell=metall(OR, OR2))
-        g.posa('ma', aro(X(0.8, 0.2, 4.0), 3.4, 4.3, 0.35, T @ rot((1, 0, 0), 90)), R.FO[1], w=1.0, emet=0.9, ombra=0, res=0.1); g.posa('es', placa(estel(4, 5.6, 1.35), 0.4, X(0.8, 0.2, 4.2), T, r=0.05), R.FO[2], w=1.0, emet=1, ombra=0, res=0.1); g.glow(X(0.8, 0.2, 5), 11, R.LL, 0.6); g.fanal(X(0.8, 0.2, 9), R.LL, 0.5, 12)
+        g.posa('ma', aro(X(0.8, 0.2, 4.0), 3.4, 4.3, 0.35, T @ rot((1, 0, 0), 90)), FO[1], w=1.0, emet=0.9, ombra=0, res=0.1); g.posa('es', placa(estel(4, 5.6, 1.35), 0.4, X(0.8, 0.2, 4.2), T, r=0.05), FO[2], w=1.0, emet=1, ombra=0, res=0.1); g.glow(X(0.8, 0.2, 5), 11, LL, 0.6); g.fanal(X(0.8, 0.2, 9), LL, 0.5, 12)
         g.posa('tn', placa([(6.6, 1.7), (6.6, -1.7), (9.4, -1.5), (9.4, 1.5)], 0.7, X(0, 0, 3.2), T, r=0.1), FE, w=1.0, res=0.11, pell=ferro(7))
     elif v == 'crit':       # un dau d'os: a la cara que mira, una calavera
         T = B @ rot((0, 0, 1), 12) @ rot((1, 0, 0), 30) @ rot((0, 1, 0), -34); X = lambda x, y, z=0.0: q(0, -0.4, 0) + T @ A(x, y, z); h = 7.0; oss = taques('#e6dcc4', '#ab9878', 2.8, 0.26, 4)
         s = rugos(caixa(X(0, 0, 0), (h, h, h), 1.5, T), 0.16, 2.2, 5); g.posa('da', s, '#e6dcc4', w=1.7, res=0.16, brill=0.35, pell=oss)
-        E = T @ rot((0, 1, 0), 0); c = X(0, 0.2, h - 1.9); crani(g, 'ca', c, E, 0.98, '#c0323c', w=1.1, barra=True, dents=4, ull=None, fons='#1a0a0e', pell=taques('#c8363f', '#7a1a28', 1.6, 0.2, 3))
+        E = T @ rot((0, 1, 0), 0); c = X(0, 1.1, h - 2.3); crani(g, 'ca', c, E, 0.86, '#c0323c', w=1.1, barra=True, dents=4, ull=None, fons='#1a0a0e', pell=taques('#c8363f', '#7a1a28', 1.6, 0.2, 3))
         for i, (x, z) in enumerate(((-3.4, -3.4), (3.4, 3.4), (0, 0))): g.posa('pt%d' % i, ovoide(X(x, h, z), (1.55, 0.35, 1.55), T), '#2a1518', w=0.9, res=0.09)
         for i, (y, z) in enumerate(((-3.3, -3.3), (3.3, 3.3), (-3.3, 3.3), (3.3, -3.3), (0, 0))): g.posa('pr%d' % i, ovoide(X(h, y, z), (0.35, 1.45, 1.45), T), '#2a1518', w=0.9, res=0.09)
         g.raya([toca(s, X(x, h + 3, z), T @ A(0, -1, 0))[0] for x, z in ((-6.0, 2.2), (-4.0, 3.4), (-2.6, 2.6), (-1.2, 4.4))], 0.55, marge=1.0); g.glow(q(0, 0, -6), 15, '#ffb03a', 0.4)
