@@ -24,7 +24,7 @@ export const BASICS = COFRE_IDS.filter((id) => COFRES[id].dia);
 export const BONS = COFRE_IDS.filter((id) => COFRES[id].nivells);
 export const GERRA_IDS = COFRE_IDS.filter((id) => COFRES[id].gerra);
 export const DEU = 10; // els que s'obren de cop, com a molt
-const REBAIXA = 0.9; // el que es paga, en safirs, quan s'obren de deu en deu
+export const REBAIXA = 0.9; // el que es paga, en safirs, quan s'obren de deu en deu
 export const GIFT_MAX = 3; // relíquies de sortida que es poden guardar
 
 export const chests = (save) => COFRE_IDS.reduce((n, id) => n + (save.cofres[id] || 0), 0);

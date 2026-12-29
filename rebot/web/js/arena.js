@@ -7,6 +7,7 @@ import { hash } from './eixam-camp.js';
 import { alEixam, rarDe } from './herois.js';
 import * as EQUIP from './equip.js';
 import { progress } from './missions.js';
+import { engreixa } from './corb.js';
 
 export const AL_DIA = 3; // les entrades de cada dia
 export const DE_CADA = 3; // herois, peces i habilitats per triar
@@ -75,6 +76,7 @@ export function tanca(save, dia, n) {
   const sempre = a.rec > 0 && t > a.rec;
   if (t > abans) Object.assign(a, { set, t, h: n.heroi, k: n.kills, l: n.level });
   a.rec = Math.max(a.rec, t);
+  engreixa(save, { kills: n.kills });
   progress(save, { partida: 1, arena: 1, enemics: n.kills, nivell: n.level });
   const top = Math.max(abans, t);
   return { t, abans, lloc: lloc(top, set), era, record: t > abans, sempre, seguent: seguent(top, set) };

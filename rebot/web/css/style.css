@@ -2437,3 +2437,58 @@ button.quadret:active { transform: scale(0.93); }
 .fila-passi.sota .suma { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); margin: 0 calc(var(--u) * 3); padding: calc(var(--u) * 4) 0; background: #0b0a0d; box-shadow: inset 0 0 0 calc(var(--u) * 1) #46414a; }
 .fila-passi.sota .suma b { font-weight: 500; font-size: calc(var(--u) * 13); color: #cfe9f2; }
 .info-mapa.que-hi-ha .coses { display: flex; justify-content: center; gap: calc(var(--u) * 9); padding: calc(var(--u) * 14) 0; }
+
+/* ---------- La parada del Corb i la guardiola ---------- */
+
+/* El plafó: el Corb a dalt a l'esquerra, amb el casc i el bastó fora del marc; el rètol a la dreta; els lots, i a baix, els tres grups */
+.camp.panell.de-tria .mig:has(.corb) { padding: 0; justify-content: flex-start; }
+.camp.panell .mig > .corb { flex: 0 1 auto; }
+.corb { position: relative; display: flex; flex-direction: column; min-height: 0; max-height: 100%; margin: 0 calc(var(--u) * 17); padding-top: calc(var(--u) * 56); animation: entra 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.marc-corb { position: relative; display: flex; flex-direction: column; min-height: 0; padding: calc(var(--u) * 10) calc(var(--u) * 11) calc(var(--u) * 12); }
+.marc-corb > *:not(.marc) { position: relative; }
+.corb .qui-ven { position: absolute; z-index: 2; left: calc(var(--u) * -9); top: 0; width: calc(var(--u) * 202); pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 94%, transparent); mask-image: linear-gradient(to bottom, #000 94%, transparent); }
+.corb .creu { top: calc(var(--u) * 38); right: calc(var(--u) * -12); }
+.cap-corb { flex: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; height: calc(var(--u) * 86); padding: 0 calc(var(--u) * 6) calc(var(--u) * 7) 0; background: radial-gradient(60% 90% at 30% 100%, rgba(120, 58, 44, 0.5), transparent); border-bottom: calc(var(--u) * 1.4) solid #6b2228; }
+.cap-corb .retol { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 122); min-height: calc(var(--u) * 38); padding: calc(var(--u) * 8) calc(var(--u) * 6) calc(var(--u) * 6); text-align: center; }
+.cap-corb .retol .icona { position: absolute; left: 50%; top: calc(var(--u) * -22); margin-left: calc(var(--u) * -16); }
+.cap-corb h2 { position: relative; margin: 0; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 17); line-height: 1.05; color: #f1e6d3; }
+.cap-corb .quan { width: calc(var(--u) * 122); margin: calc(var(--u) * 5) 0 0; font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.1; text-align: center; color: #e0a08c; }
+.camp .rotlle.de-lots { flex: 0 1 auto; min-height: 0; gap: calc(var(--u) * 6.5); margin: 0 calc(var(--u) * -4); padding: calc(var(--u) * 9) calc(var(--u) * 4) calc(var(--u) * 7); }
+.lot-corb { position: relative; flex: none; height: calc(var(--u) * 87); }
+.lot-corb > *:not(.marc) { position: absolute; }
+.lot-corb .fons { inset: calc(var(--u) * 3.5); overflow: hidden; -webkit-mask-image: linear-gradient(to right, #000 36%, transparent 77%); mask-image: linear-gradient(to right, #000 36%, transparent 77%); }
+.lot-corb .fons img { display: block; height: 100%; width: auto; }
+.lot-corb .nom { left: calc(var(--u) * 10); bottom: calc(var(--u) * 7); max-width: calc(var(--u) * 136); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 14.5); line-height: 1.02; color: #f6ecd9; text-shadow: 0 0 calc(var(--u) * 3) #0b0709, 0 0 calc(var(--u) * 3) #0b0709, 0 0 calc(var(--u) * 5) #0b0709, 0 0 calc(var(--u) * 7) #0b0709; }
+.lot-corb .coses-lot { right: calc(var(--u) * 9); top: calc(var(--u) * 6.5); display: flex; gap: calc(var(--u) * 4); }
+.cosa-lot { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.cosa-lot .casella-premi > b { right: calc(var(--u) * 4); bottom: calc(var(--u) * 2); font-size: calc(var(--u) * 15); }
+.cosa-lot .casella-premi > b.llarg { font-size: calc(var(--u) * 13); }
+.lot-corb > .boto { right: calc(var(--u) * 9); bottom: calc(var(--u) * 5.5); margin: 0; min-width: calc(var(--u) * 96); padding: calc(var(--u) * 4) calc(var(--u) * 12) calc(var(--u) * 5); }
+.lot-corb > .ja { right: calc(var(--u) * 12); bottom: calc(var(--u) * 10); min-width: calc(var(--u) * 90); text-align: center; font-size: calc(var(--u) * 14 * var(--t, 1)); color: #b9b1a4; }
+.lot-corb.fet .fons, .lot-corb.fet .coses-lot { filter: brightness(0.45) saturate(0.6); }
+.cinta-corb { left: calc(var(--u) * 9); top: calc(var(--u) * -2); z-index: 1; min-width: calc(var(--u) * 30); padding: calc(var(--u) * 7) calc(var(--u) * 4) calc(var(--u) * 12); background: linear-gradient(to bottom, #7c1c25, #b8323a); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); text-align: center; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-style: normal; font-size: calc(var(--u) * 17); line-height: 1; color: #ffe9d2; }
+.nota-lots { flex: none; margin: calc(var(--u) * 1) calc(var(--u) * 6) 0; font-size: calc(var(--u) * 11.5 * var(--t, 1)); line-height: 1.25; text-align: center; color: #9d9186; }
+.grups-corb { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 7); padding-top: calc(var(--u) * 9); border-top: calc(var(--u) * 1.4) solid #6b2228; }
+.grup-corb { position: relative; text-align: center; min-height: calc(var(--u) * 38); padding: calc(var(--u) * 6) calc(var(--u) * 4); border: 0; background: none; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 16); line-height: 1; color: #a89f94; cursor: pointer; }
+.grup-corb > span { position: relative; }
+.grup-corb.actiu { color: #fbeede; }
+.grup-corb .avis { position: absolute; top: calc(var(--u) * -3); right: calc(var(--u) * -3); }
+
+/* La guardiola: el cofre assegut damunt de la fitxa */
+.guardiola { position: relative; padding-top: calc(var(--u) * 122); }
+.qui-guarda { position: absolute; z-index: 1; left: 50%; top: 0; width: calc(var(--u) * 190); margin-left: calc(var(--u) * -95); pointer-events: none; }
+.fitxa-guardiola { position: relative; display: flex; flex-direction: column; align-items: center; padding: calc(var(--u) * 22) calc(var(--u) * 20) calc(var(--u) * 30); text-align: center; }
+.fitxa-guardiola > *:not(.marc):not(.creu) { position: relative; }
+.fitxa-guardiola h2 { margin: 0; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 26); line-height: 1.05; color: #f3ece0; }
+.fitxa-guardiola .ratlla { width: 70%; height: 1px; margin: calc(var(--u) * 9) 0; background: #4d4a52; }
+.fitxa-guardiola p { margin: 0; font-size: calc(var(--u) * 13.5 * var(--t, 1)); line-height: 1.32; color: #b9b1a4; }
+.fitxa-guardiola p.nota { margin-top: calc(var(--u) * 9); font-size: calc(var(--u) * 12 * var(--t, 1)); color: #9fb8d0; }
+.barra-guardiola { display: flex; align-items: center; width: 100%; margin: calc(var(--u) * 14) 0 calc(var(--u) * 15); }
+.barra-guardiola .pista { position: relative; flex: 1; height: calc(var(--u) * 22); margin-right: calc(var(--u) * -14); background: #0e0f16; box-shadow: 0 0 0 calc(var(--u) * 1.6) #0a090c, 0 0 0 calc(var(--u) * 2.8) #55606e; }
+.barra-guardiola .pista i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(to bottom, #3fb4ff, #1a66d0); }
+.barra-guardiola .pista b { position: relative; display: block; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 18); line-height: calc(var(--u) * 21); color: #fff; text-shadow: 0 0 calc(var(--u) * 3) #06121f, 0 0 calc(var(--u) * 3) #06121f; }
+.barra-guardiola .max { position: relative; z-index: 1; flex: none; display: flex; flex-direction: column; align-items: center; }
+.barra-guardiola .max b { min-width: calc(var(--u) * 46); margin-top: calc(var(--u) * -6); padding: calc(var(--u) * 2) calc(var(--u) * 4); background: #0b0a0d; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 15); line-height: 1; color: #cfe9ff; }
+.fitxa-guardiola > .boto { margin: 0; min-width: calc(var(--u) * 126); }
+.fitxa-guardiola > .boto:disabled { filter: grayscale(0.8) brightness(0.62); }
+.fitxa-guardiola .creu { top: auto; right: auto; left: 50%; bottom: calc(var(--u) * -20); margin-left: calc(var(--u) * -21); }

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""botiga.py — els quatre fons pintats de la botiga, el podi de l'Arena i l'asta del passi: retalla el marc de la maqueta i desa web/assets/art/botiga_<nom>.webp
-(o ret_podi.webp i ret_passi.webp)
+"""botiga.py — els quatre fons pintats de la botiga, el podi de l'Arena, l'asta del passi i la parada del Corb: retalla el marc de la maqueta i desa
+web/assets/art/botiga_<nom>.webp (o ret_podi.webp, ret_passi.webp, ret_corb.webp, ret_guardiola.webp i lot_<nom>.webp)
 
 Abans:  node tinta/exporta.cjs sortida/fin 14 0.9 botiga_avui botiga_cofres botiga_herois botiga_monedes   (maquetes/fig_botiga.py)
         node tinta/exporta.cjs sortida/fin 14 0.9 ret_podi   (maquetes/fig_podi.py)
         node tinta/exporta.cjs sortida/fin 14 1.0 passi_pal   (maquetes/fig_passi.py)
+        node tinta/exporta.cjs sortida/fin 14 1.0 ret_corb ret_guardiola   (maquetes/fig_corb.py)
+        node tinta/exporta.cjs sortida/fin 14 0.9 lot_franc lot_neu …   (maquetes/fig_lots.py)
 
   python3 -I art/botiga.py [nom …]
 """
@@ -19,13 +21,27 @@ FIN = os.path.join(os.environ.get('SORTIDA') or os.path.join(AQUI, 'sortida'), '
 ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
 W, H = 760, 512  # el doble de com es veu en un mòbil
 
-for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', 'podi', 'passi'):
-    if nom == 'passi':  # va sol, sense marc ni fons
-        im = Image.open(os.path.join(FIN, 'passi_pal.png')).convert('RGBA')
+LOTS = ('franc', 'neu', 'garsa', 'farga', 'caldera', 'preso', 'celler', 'veta', 'niu', 'tresor')
+SOLS = {'passi': ('passi_pal', 'ret_passi', 900), 'corb': ('ret_corb', 'ret_corb', 640), 'guardiola': ('ret_guardiola', 'ret_guardiola', 580)}
+
+for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', *SOLS, 'podi', *LOTS):
+    if nom in SOLS:  # van sols, sense marc ni fons
+        de, a, ample = SOLS[nom]
+        im = Image.open(os.path.join(FIN, de + '.png')).convert('RGBA')
         im = im.crop(im.getbbox())
-        im = im.resize((900, round(900 * im.height / im.width)), Image.LANCZOS)
-        im.save(os.path.join(ART, 'ret_passi.webp'), quality=84, method=6)
-        print(nom, im.size, os.path.getsize(os.path.join(ART, 'ret_passi.webp')) // 1024, 'KB')
+        im = im.resize((ample, round(ample * im.height / im.width)), Image.LANCZOS)
+        im.save(os.path.join(ART, a + '.webp'), quality=84, method=6)
+        print(nom, im.size, os.path.getsize(os.path.join(ART, a + '.webp')) // 1024, 'KB')
+        continue
+    if nom in LOTS:  # apaïsats, un punt més foscos: a sobre hi va el que porta el lot
+        im = Image.open(os.path.join(FIN, f'lot_{nom}.png')).convert('RGB')
+        m = round(im.width * 0.008)
+        im = im.crop((m, m, im.width - m, im.height - m))
+        im = im.resize((round(276 * im.width / im.height), 276), Image.LANCZOS)
+        im = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(0.94)).enhance(0.9)
+        on = os.path.join(ART, f'lot_{nom}.webp')
+        im.save(on, quality=80, method=6)
+        print(nom, im.size, os.path.getsize(on) // 1024, 'KB')
         continue
     podi = nom == 'podi'
     im = Image.open(os.path.join(FIN, 'ret_podi.png' if podi else f'botiga_{nom}.png')).convert('RGB')

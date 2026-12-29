@@ -87,7 +87,7 @@ function article(cls, { id, figura, nom = null, boto, cinta = null, fet = null, 
 }
 
 // Ja és seu: es desa, es torna a pintar la botiga i s'ensenya el que n'ha sortit
-function fet(c, got, que = 'compra') {
+export function fet(c, got, que = 'compra') {
   const { save } = c.o;
   c.o.onChange(que);
   hubRefresh();
@@ -120,7 +120,7 @@ function figuraDe(x) {
   return caixaPremi(x.k === 'cofre' ? bagulEl(x.id, 54) : iconEl(MONEDES[x.k].icon, 42), x.n, 62);
 }
 // La fitxa del que es ven, tota sola damunt de la botiga
-function sola(o) {
+export function sola(o) {
   const body = el('div', 'cos nomes-fitxa');
   fitxaDamunt(body, { ...o, fi: close });
   show(body, 'finestres').back = () => close();
@@ -133,8 +133,9 @@ function fitxaDe(c, x) {
     sola({ petit: GRAUS[x.r].name, nom: PECES[x.m].name, figura: iconEl(iconaDe(x.m), 46), cos });
   } else if (x.k === 'frag') fitxaHeroi(c, x.id);
   else if (x.k === 'cofre') sola({ petit: 'Gerra', nom: COFRES[x.id].name, figura: bagulEl(x.id, 50), cos: el('p', null, 'A dins hi ha fragments del teu heroi i d’uns quants més.') });
-  else sola({ petit: 'Moneda', nom: MONEDES[x.k].name, figura: iconEl(MONEDES[x.k].icon, 46), cos: el('p', null, T(MONEDES[x.k].desc, { n: TORXA.cada / 60000 })) });
+  else fitxaMoneda(x.k);
 }
+export const fitxaMoneda = (k) => sola({ petit: 'Moneda', nom: MONEDES[k].name, figura: iconEl(MONEDES[k].icon, 46), cos: el('p', null, T(MONEDES[k].desc, { n: TORXA.cada / 60000 })) });
 function fitxaHeroi(c, k) {
   const { save } = c.o;
   const r = rarDe(k);
@@ -268,11 +269,13 @@ function botoEuros(c, id) {
   b.dataset.producte = id;
   return b;
 }
-// De moment no es cobra res: es diu, i prou
-export function encara(on = 'Botiga', icona = 'nav_botiga') {
+// De moment no es cobra res: es diu, i prou. damunt: la finestra que ja hi ha oberta, si n'hi ha
+export function encara(on = 'Botiga', icona = 'nav_botiga', damunt = null) {
   const cos = el('div');
   cos.append(el('p', null, 'Les compres amb diners encara no estan obertes. Quan el joc surti, es faran des d’aquí.'));
-  sola({ petit: on, nom: 'Encara no es pot comprar', figura: iconEl(icona, 48), cos });
+  const o = { petit: on, nom: 'Encara no es pot comprar', figura: iconEl(icona, 48), cos };
+  if (damunt) fitxaDamunt(damunt, o);
+  else sola(o);
 }
 
 // ---------- Les monedes ----------

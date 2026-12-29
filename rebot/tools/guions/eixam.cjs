@@ -211,6 +211,13 @@ const must = (ok, msg) => {
 };
 
 const { aInici: delFinal, analisi, surtAnalisi, juga } = require('./comu.cjs');
+// El receptari és dins del còdex
+const obreReceptari = async (page) => {
+  const c = page.locator('.rombe[data-va=codex]');
+  if (await c.count()) await c.click();
+  await page.click('.sub[data-sub=receptari]');
+};
+
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
@@ -467,7 +474,7 @@ module.exports = async (page, shot) => {
     // El receptari, des de l'inici: les fusions descobertes i les que falten, i se'n pot marcar una
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
-    await page.click('.rombe[data-va=receptari]');
+    await obreReceptari(page);
     await page.waitForTimeout(600);
     const tot = await page.locator('.recepta[data-id]:not(.per-obrir)').count();
     const amagades = await page.locator('.recepta.oculta:not(.per-obrir)').count();
@@ -517,6 +524,7 @@ module.exports = async (page, shot) => {
     await page.locator('.receptari > .boto').click();
     await page.waitForTimeout(400);
     // En entrar a la nit, la recepta marcada hi compta
+    await page.click('.pestanya[data-va=jugar]');
     await juga(page);
     await comenca();
     must((await R(() => window.rebot.EIXAM.estat().s.crida)) === id, 'la nit no sap quina recepta s’ha marcat');
@@ -527,7 +535,7 @@ module.exports = async (page, shot) => {
     // Les reaccions, al receptari: les vint-i-una, de quina parella surt cada una, i les que encara no s'han vist, sense dir-ne el nom
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
-    await page.click('.rombe[data-va=receptari]');
+    await obreReceptari(page);
     await page.waitForTimeout(500);
     await page.click('.sub[data-sub=reaccions]');
     await page.waitForTimeout(400);
@@ -536,7 +544,7 @@ module.exports = async (page, shot) => {
     const t = await C();
     must(t.length === 21 && t.filter((c) => !c[1]).length === vistes.length, `${t.length} reaccions, ${t.filter((c) => !c[1]).length} de vistes`);
     must(t.findIndex((c) => c[1]) === (vistes.length < 21 ? vistes.length : -1), 'les vistes no van primer');
-    must((await page.locator('.sub.actiu').innerText()).includes(`${vistes.length}/21`), 'la pestanya no diu quantes se n’han vist');
+    must((await page.locator('.sub.actiu[data-sub=reaccions]').innerText()).includes(`${vistes.length}/21`), 'la pestanya no diu quantes se n’han vist');
     if (vistes.length < 21) {
       const noms = await R(async (base) => { const D = await import(`${base}js/eixam-dades.js`); return Object.entries(D.REACCIONS).filter(([id]) => !window.rebot.save.reaccions[id]).map(([, r]) => r.name); }, base);
       const text = await page.locator('.cos.receptari').innerText();
@@ -573,7 +581,7 @@ module.exports = async (page, shot) => {
     // Es recorda on s'era, i de tornada a les fusions tot és al seu lloc
     await page.locator('.receptari > .boto').click();
     await page.waitForTimeout(300);
-    await page.click('.rombe[data-va=receptari]');
+    await obreReceptari(page);
     await page.waitForTimeout(400);
     must(await page.locator('.sub[data-sub=reaccions].actiu').count(), 'no recorda l’apartat');
     await page.click('.sub[data-sub=fusions]');
@@ -596,7 +604,7 @@ module.exports = async (page, shot) => {
     // Les troballes, al receptari: les trenta-tres, per raresa, primer les que ja s'han trobat; de les altres no se'n diu ni el nom ni què fan
     const idioma = q.get('idioma');
     await page.waitForTimeout(500);
-    await page.click('.rombe[data-va=receptari]');
+    await obreReceptari(page);
     await page.waitForTimeout(500);
     await page.click('.sub[data-sub=troballes]');
     await page.waitForTimeout(400);
@@ -604,7 +612,7 @@ module.exports = async (page, shot) => {
     const t = await page.locator('.de-troballa').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('oculta'), e.innerText]));
     must(t.length === 33 && t.filter((c) => !c[1]).length === vistes.length, `${t.length} troballes, ${t.filter((c) => !c[1]).length} de vistes`);
     must((await page.locator('.seccio.de-raresa').count()) === 4, 'no surten les quatre rareses');
-    must((await page.locator('.sub.actiu').innerText()).includes(`${vistes.length}/33`), 'la pestanya no diu quantes se n’han trobat');
+    must((await page.locator('.sub.actiu[data-sub=troballes]').innerText()).includes(`${vistes.length}/33`), 'la pestanya no diu quantes se n’han trobat');
     must(t.filter((c) => !c[1]).every((c) => !c[2].includes('{x}')), 'una descripció no diu la seva xifra');
     if (vistes.length < 33) {
       const noms = await R(async (base) => { const D = await import(`${base}js/eixam-troballes.js`); return Object.entries(D.TROBALLES).filter(([id]) => !window.rebot.save.trob[id]).map(([, r]) => r.name); }, base);

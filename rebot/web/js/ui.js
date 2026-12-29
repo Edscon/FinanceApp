@@ -25,6 +25,9 @@ import * as ARENA from './arena.js';
 import * as MAS from './masmorra.js';
 import { missions, passi, premiSegells, barraFeta } from './missions-panell.js';
 import * as MIS from './missions.js';
+import { corb, guardiola } from './corb-panell.js';
+import * as CORB from './corb.js';
+import { alReceptari } from './proeses.js';
 import { botiga, avisBotiga } from './botiga-panell.js';
 import { algunPerCobrar } from './mapes.js';
 import { capsalera, aconseguits } from './monedes-panell.js';
@@ -751,7 +754,7 @@ export function mastery({ save, id, onChange, onClose }) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions, passi, regal: PANELL.giftPanel, millores };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: PANELL.ranquing, botiga, missions, passi, corb, regal: PANELL.giftPanel, millores };
 // Les pestanyes de baix. Dels altres apartats, se'n torna amb la fletxa de dalt
 const PESTANYES = [['equip', 'Equip', 'nav_equip'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['botiga', 'Botiga', 'nav_botiga'], ['missions', 'Missions', 'missions']];
 
@@ -764,6 +767,8 @@ export function hubAvisos() {
   const marks = {
     missions: MIS.pendents(save) > 0 || CODEX.claimable(save) > 0 || save.proeses.noves.length > 0 || !!save.mis.deute,
     passi: MIS.pendentsPassi(save) > 0,
+    corb: CORB.perRecollir(save, c.o.day),
+    guardiola: CORB.plena(save) && !save.guardiola.vist,
     botiga: avisBotiga(c.o),
     cofres: COFRES.chests(save) > 0 || COFRES.perObrir(save, c.o.day),
     regal: COFRES.giftReady(save, c.o.day),
@@ -789,9 +794,9 @@ export function hubRefresh(flash = null) {
   c.cap.refresca();
   hubAvisos();
   c.node.classList.toggle('panell', !!c.tab);
-  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena', 'passi'].includes(c.tab));
+  c.node.classList.toggle('de-tria', ['mapes', 'masmorres', 'arena', 'passi', 'corb'].includes(c.tab));
   c.node.classList.toggle('de-feina', !!c.feina);
-  const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.tab === 'arena' ? c.entra : c.tab === 'missions' ? c.grup : c.sub}`;
+  const aqui = `${c.tab}/${c.tab === 'botiga' ? c.apartat : c.tab === 'arena' ? c.entra : c.tab === 'missions' ? c.grup : c.tab === 'corb' ? c.lots : c.sub}`;
   const again = !!c.list && c.kept === aqui;
   const keep = again ? c.list.scrollTop : 0;
   c.kept = aqui;
@@ -893,15 +898,16 @@ function home(c) {
   const cols = el('div', 'laterals');
   cols.append(
     side('esquerra', [
-      ['regal', 'Regal', 'regal', () => hubOpen('regal')],
+      ['guardiola', 'Guardiola', 'guardiola', () => guardiola(c)],
       ['cofres', 'Cofres', 'cofre', () => hubOpen('botiga', 'cofres')],
-      ['passi', 'Passi', 'passi', () => hubOpen('passi')],
+      ['regal', 'Regal', 'regal', () => hubOpen('regal')],
       ['modes', 'Rebots', 'modes', () => hubOpen('modes')],
     ]),
     side('dreta', [
+      ['passi', 'Passi', 'passi', () => hubOpen('passi')],
+      ['corb', 'El Corb', 'corb', () => hubOpen('corb')],
       ['rang', 'Rànquing', 'records', () => hubOpen('rang')],
       ['codex', 'Còdex', 'codex', () => hubOpen('codex')],
-      ['receptari', 'Receptari', 'llibre', () => PANELL.llibre(c)], // s'obre a sobre, tan gran com la pantalla
     ]),
   );
   casa.append(cols);
@@ -983,6 +989,17 @@ function codexPanel(c, keep, flash) {
     sub('enemics', 'Enemics', `${CODEX.seenBeasts(save)}/${CODEX.BEAST_IDS.length}`),
     sub('reliquies', 'Relíquies', `${CODEX.seenRelics(save)}/${RELICS.length}`),
   );
+  // El receptari s'obre a sobre, tan gran com la pantalla
+  const rec = el('button', 'sub');
+  rec.type = 'button';
+  rec.dataset.sub = 'receptari';
+  rec.append(el('span', null, 'Receptari'), el('b', null, alReceptari(save).join('/')));
+  rec.addEventListener('click', () => {
+    if (!camp || camp.leaving) return;
+    A.play('tab');
+    PANELL.llibre(c);
+  });
+  subs.append(rec);
   head.append(subs);
   const list = el('div', `rotlle codex de-${c.sub}`);
   if (c.sub === 'enemics') {

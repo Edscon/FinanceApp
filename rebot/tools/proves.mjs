@@ -19,6 +19,7 @@ import * as MISSIONS from '../web/js/missions.js';
 import * as MONEDES from '../web/js/monedes.js';
 import * as BOTIGA from '../web/js/botiga.js';
 import * as COMPRES from '../web/js/compres.js';
+import * as CORB from '../web/js/corb.js';
 import * as MASMORRA from '../web/js/masmorra.js';
 import * as ARENA from '../web/js/arena.js';
 import * as SORRA from '../web/js/eixam-arena.js';
@@ -2069,6 +2070,77 @@ test('el passi del mes: trenta nivells i tres columnes, i les de pagament només
   assert.ok(20 * 100 + 4 * 100 >= MISSIONS.NIVELLS * MISSIONS.PER_NIVELL);
   // I totes les missions tenen nom i text en els tres idiomes
   for (const [id, m] of Object.entries(MISSIONS.MISSIONS)) assert.ok(TEXTS[m.name] && TEXTS[m.text] && [10, 20].includes(m.p) && m.n > 0, id);
+});
+
+test('la parada del Corb: tres grups de quatre lots, el primer de franc, i cada un un cop fins que el grup torna a començar', () => {
+  const save = META.newSave();
+  const DIA = 20000; // un dimecres
+  for (const g of CORB.GRUPS) {
+    const L = CORB.lots(save, g, DIA);
+    assert.ok(L.length === 4 && !L[0].id && L.slice(1).every((x) => COMPRES.PRODUCTES[x.id].eur > 0) && L.every((x) => !x.fet && TEXTS[x.name]), g);
+  }
+  // El de franc es dona un cop, i torna quan toca: l'endemà, el dilluns o el dia 1
+  assert.ok(CORB.perRecollir(save, DIA));
+  const abans = save.granats;
+  assert.deepEqual([CORB.franc(save, 'dia', DIA).premi.granats, save.granats - abans, CORB.franc(save, 'dia', DIA), CORB.potFranc(save, 'dia', DIA + 1)], [80, 80, null, true]);
+  assert.ok(CORB.franc(save, 'set', DIA) && CORB.franc(save, 'mes', DIA) && save.cofres.or === 1);
+  const cops = (g) => [...Array(70)].reduce((n, _, i) => n + (CORB.franc(save, g, DIA + 1 + i) ? 1 : 0), 0);
+  assert.equal(cops('set'), 10);
+  assert.ok([2, 3].includes(cops('mes')));
+  assert.equal(CORB.perRecollir(save, DIA + 71), true);
+  // Un lot pagat es dona sencer, i no es pot tornar a demanar fins que el grup torna a començar
+  const s2 = META.newSave();
+  for (const g of CORB.GRUPS) for (const x of CORB.lots(s2, g, DIA).slice(1)) {
+    assert.ok(CORB.potPagar(s2, x.id, DIA), x.id);
+    const te = { ...s2, torxes: s2.torxes.n, cofres: { ...s2.cofres } };
+    const got = CORB.pagat(s2, x.id, DIA, 1);
+    for (const k of ['granats', 'safirs', 'claus', 'espelmes']) assert.equal(s2[k] - te[k], x.que[k] || 0, `${x.id} ${k}`);
+    assert.equal(s2.torxes.n - te.torxes, x.que.torxes || 0);
+    for (const id in x.que.cofres || {}) assert.equal((s2.cofres[id] || 0) - (te.cofres[id] || 0), x.que.cofres[id], `${x.id} ${id}`);
+    assert.deepEqual(got.equip.map((e) => [e.peca.m, e.peca.r]), x.peca ? [[x.peca.m, x.que.peca]] : [], 'la peça que es dona és la que s’ensenyava');
+    assert.ok(!CORB.potPagar(s2, x.id, DIA) && CORB.potPagar(s2, x.id, DIA + 40) && s2.comprats[x.id] === 1);
+  }
+  assert.ok(!CORB.potPagar(s2, 'lot0', DIA) && !CORB.potPagar(s2, undefined, DIA) && !CORB.pagat(s2, 'safirs1', DIA));
+});
+
+test('la parada del Corb: el «×N» de cada lot és veritat, comptat amb els preus de la botiga', () => {
+  // La vara de mesurar: per aquests diners, els safirs que donaria la botiga. Pagant el que val cada munt, com a mínim els seus
+  for (const id in BOTIGA.SAFIRS) assert.ok(CORB.safirsPer(COMPRES.PRODUCTES[id].eur) >= BOTIGA.SAFIRS[id] - 1e-6, id);
+  // Tot el que hi ha en un lot es ven a la botiga: cada cosa, al seu preu més baix
+  for (const x of BOTIGA.CANVIS) assert.ok(x.val >= CORB.valor({ granats: x.granats, torxes: x.torxes, claus: x.claus }) - 1e-6, x.id);
+  for (const x of BOTIGA.COSES) if (x.k !== 'cofre') assert.ok(CORB.valor({ [x.k]: x.n }) <= (x.mon === 'granats' ? CORB.valor({ granats: x.val }) : x.val) + 1e-6, x.k);
+  for (const g of CORB.GRUPS) for (const x of CORB.LOTS[g].slice(1)) {
+    const n = CORB.vegades(x.id, x.que);
+    assert.ok(n >= 3 && n <= 5, `${x.id}: ×${n}`);
+    assert.ok(CORB.valor(x.que) >= n * CORB.safirsPer(COMPRES.PRODUCTES[x.id].eur) - 1e-6, `${x.id} no arriba a ×${n}`);
+  }
+  assert.deepEqual([CORB.vegades('guardiola', { safirs: CORB.MAX }), CORB.aLaBotiga('guardiola')], [4, 500]);
+  // Qui no paga també té alguna cosa cada dia, cada setmana i cada mes
+  for (const g of CORB.GRUPS) assert.ok(CORB.valor(CORB.LOTS[g][0].que) > 0);
+});
+
+test('la guardiola: s’empassa safirs a cada partida, no en deixa escapar cap i només s’obre plena', () => {
+  const save = META.newSave();
+  META.bankSwarm(save, { un: true, nit: 'cementiri', grau: 0, won: true, vencuts: ['cementiri'], t: 700, kills: 1600, elits: 8 });
+  assert.equal(save.guardiola.n, 40 + 16 + 15);
+  assert.ok(CORB.queSempassa({ kills: 90000, elits: 90, caps: 4 }) === 100 && CORB.queSempassa({}) === 0);
+  assert.ok(!CORB.potPagar(save, 'guardiola', 1));
+  // Entre vint i seixanta partides, plena; i a partir d'aquí ja no n'hi caben més
+  let n = 0;
+  while (!CORB.plena(save)) CORB.engreixa(save, { kills: 1600, elits: 8, caps: 1 }), n++;
+  assert.ok(n >= 20 && n <= 60, `${n} partides`);
+  assert.equal(CORB.engreixa(save, { kills: 1600 }), 0);
+  const abans = save.safirs;
+  assert.ok(CORB.potPagar(save, 'guardiola', 1));
+  assert.equal(CORB.pagat(save, 'guardiola', 1).premi.safirs, 2000);
+  assert.deepEqual([save.safirs - abans, save.guardiola, CORB.potPagar(save, 'guardiola', 1)], [2000, { n: 0, cops: 1, vist: false }, false]);
+  // També s'engreixa a la masmorra, a l'Arena i als rebots
+  MASMORRA.tanca(save, { safirs: 0, fanals: 0, kills: 400, level: 1 });
+  ARENA.tanca(save, 20000, { t: 60, heroi: 'fanaler', kills: 400, level: 1 });
+  assert.equal(save.guardiola.n, 20);
+  // Un desat estrany no la trenca, ni els lots
+  const s = META.normalize({ guardiola: { n: 1e9, cops: -3 }, corb: { dia: { p: 5, fets: [0, 9, 'a', 2] }, set: 7 }, comprats: { guardiola: 2, corb_mes3: 1, res: 4 } });
+  assert.deepEqual([s.guardiola, s.corb, s.comprats], [{ n: 2000, cops: 0, vist: false }, { dia: { p: 5, fets: [0, 2] }, set: { p: 0, fets: [] }, mes: { p: 0, fets: [] } }, { corb_mes3: 1, guardiola: 2 }]);
 });
 
 test('regal del dia: un per dia, set de diferents, i saltar-se un dia no fa perdre res', () => {

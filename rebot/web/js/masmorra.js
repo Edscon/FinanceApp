@@ -3,6 +3,7 @@
 // se'n facin de més, en gasten dues.
 import { mesDe } from './monedes.js';
 import { progress } from './missions.js';
+import { engreixa } from './corb.js';
 
 export const AL_DIA = 2;
 export const PREU = [1, 2]; // espelmes: les entrades del dia, i les de més
@@ -27,6 +28,7 @@ export function tanca(save, n) {
   const abans = save.sala.rec;
   save.safirs += n.safirs;
   save.sala.rec = Math.max(abans, n.safirs);
+  engreixa(save, { kills: n.kills });
   progress(save, { partida: 1, masmorra: 1, sales: n.fanals, enemics: n.kills, nivell: n.level });
   return { safirs: n.safirs, abans, record: n.safirs > abans };
 }

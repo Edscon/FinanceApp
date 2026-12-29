@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "28 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.091",
+ "versio": "0.092",
  "nota_pla": "Són els teus dos missatges del 28 de desembre, ordenats: primer el que es nota jugant, després els mapes, els herois i les millores, i al final la botiga i la publicació. Cada fase dona una versió nova, i pots canviar-ne l’ordre o treure’n el que vulguis.",
  "pla": [
   {
@@ -4626,22 +4626,24 @@
   {
    "nom": "La parada del Corb i la guardiola",
    "versio": "0.092",
-   "estat": "en_curs",
+   "estat": "fet",
    "resum": "Un corb que ven el que troba als camps de batalla, amb lots que canvien.",
    "fet": [
     "Lots del dia, de la setmana i del mes. El primer de cada grup, de franc amb un anunci.",
-    "Cada lot, amb el seu fons pintat i el seu personatge.",
-    "La guardiola: un cofre amb dents que s’empassa safirs mentre jugues. Per obrir-lo, s’haurà de pagar.",
+    "Cada lot, amb el seu fons pintat i el seu personatge. Tocant una cosa, es veu què és.",
+    "La guardiola: un cofre amb dents que s’empassa safirs mentre jugues. S’omple en unes quantes desenes de partides i no caduca.",
     "El que diu cada lot surt d’un compte: quants cops més val que si ho compressis solt a la botiga. Res de descomptes inventats.",
-    "De moment no es cobra res de debò."
-   ],
-   "falta": [
-    "Proves completes i lliurament."
+    "De moment no es cobra res de debò.",
+    "484 proves de regles i 56 recorreguts automàtics de les pantalles que han canviat, tots bé: quatre es van haver de corregir o repetir."
    ],
    "captures": [
     {
      "fitxer": "shots/621-corb.jpg",
-     "peu": "La parada del Corb."
+     "peu": "La parada del Corb: els lots del dia."
+    },
+    {
+     "fitxer": "shots/623-corb-mes.jpg",
+     "peu": "Els lots del mes."
     },
     {
      "fitxer": "shots/622-guardiola.jpg",
@@ -4652,12 +4654,27 @@
   {
    "nom": "Passi de temporada",
    "versio": "0.093",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Una temporada amb tema propi i premis a cada nivell.",
-   "inclou": [
+   "fet": [
+    "La primera temporada: la gran nevada. Vint-i-quatre nivells.",
     "Tres columnes: una de franc i dues de pagament.",
-    "Missions de la temporada per anar pujant.",
-    "Un heroi o un aspecte especial al capdamunt."
+    "Missions de la temporada, noves cada setmana. Totes es poden fer fins que s’acaba.",
+    "Aspectes nous per a herois, com el Fanaler de la nevada, dibuixats a posta.",
+    "De moment, les dues parts de pagament no es poden comprar."
+   ],
+   "falta": [
+    "Proves completes i lliurament."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/624-temporada.jpg",
+     "peu": "Els premis de la temporada."
+    },
+    {
+     "fitxer": "shots/625-aspecte.jpg",
+     "peu": "Un aspecte nou."
+    }
    ]
   },
   {

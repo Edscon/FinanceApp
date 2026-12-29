@@ -16,6 +16,7 @@ import * as MAPA from './mapes.js';
 import * as RANG from './rang.js';
 import * as CODEX from './codex.js';
 import * as COMPRES from './compres.js';
+import * as CORB from './corb.js';
 import * as COFRES from './cofres.js';
 import * as MISSIONS from './missions.js';
 import * as MONEDA from './monedes.js';
@@ -2486,6 +2487,7 @@ async function boot() {
     save.mis.passi.p = p;
     for (const col of cols) if (MISSIONS.COLUMNES[col]) MISSIONS.pagat(save, MISSIONS.COLUMNES[col].id);
   }
+  if (q.get('guardiola')) save.guardiola.n = Math.min(CORB.MAX, +q.get('guardiola') || 0); // ?guardiola=1240: els safirs que s'ha empassat
   if (q.get('compres')) COMPRES.enProva(true); // ?compres=si: fa veure que tot el que es ven amb diners es paga
   if (q.get('cofres')) q.get('cofres').split(',').forEach((n, i) => COFRES.addChest(save, COFRES.COFRE_IDS[i], +n));
   // ?tutorial=no el dona per fet (els recorreguts de prova el porten sempre); ?tutorial=si el torna a posar

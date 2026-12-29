@@ -1,5 +1,5 @@
 // compres.js — les compres amb diners de debò. De moment estan apagades: es veu tot el que s'hi podrà comprar, i no es cobra res.
-// Quan el joc surti a la venda, `ACTIVES` serà cert i `cobra` cridarà la botiga de l'aplicació d'Android. El que dona cada producte, a botiga.js; el que obren els passis, a missions.js.
+// Quan el joc surti a la venda, `ACTIVES` serà cert i `cobra` cridarà la botiga de l'aplicació d'Android. El que dona cada producte, a botiga.js; el que obren els passis, a missions.js; els lots del Corb i la guardiola, a corb.js.
 export const ACTIVES = false;
 
 // Els productes: el preu, en euros, i de quina mena és. El preu que val és el de la botiga d'Android; aquests són els que s'ensenyen mentrestant
@@ -19,6 +19,16 @@ export const PRODUCTES = {
   lot3: { eur: 19.99 },
   passi1: { eur: 5.49 },
   passi2: { eur: 12.99 },
+  corb_dia1: { eur: 1.09 },
+  corb_dia2: { eur: 3.19 },
+  corb_dia3: { eur: 5.49 },
+  corb_set1: { eur: 7.49 },
+  corb_set2: { eur: 12.99 },
+  corb_set3: { eur: 19.99 },
+  corb_mes1: { eur: 10.99 },
+  corb_mes2: { eur: 32.99 },
+  corb_mes3: { eur: 54.99 },
+  guardiola: { eur: 5.49 },
 };
 
 let prova = false;

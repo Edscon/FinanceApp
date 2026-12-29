@@ -244,6 +244,7 @@ const grausDe = (id, nivell) => {
   return w.map((x, r) => [GRAUS[r].name, colorDe(r), x]).filter((f) => f[2]);
 };
 
+export { contingut as queHiHa };
 function contingut(c, id) {
   const { save } = c.o;
   const d = D[id];

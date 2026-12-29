@@ -12,7 +12,7 @@ import { dona, refes } from './monedes.js';
 export const RENOVA = 3; // cops al dia que es poden canviar els objectes
 export const SAFIRS_DIA = [30, 50]; // el primer objecte: uns quants safirs de franc
 // Els altres cinc. val: [moneda, preu sencer]. El que també es ven a un altre lloc hi té el mateix preu, o sigui que la rebaixa sempre és de debò
-const PECA = [['granats', 200], ['granats', 400], ['safirs', 500], ['safirs', 1000]]; // per grau (vegeu GRAUS, a equip.js)
+export const PECA_VAL = [['granats', 200], ['granats', 400], ['safirs', 500], ['safirs', 1000]]; // per grau (vegeu GRAUS, a equip.js)
 const FRAGS = { n: [10, 8, 5, 2], val: [15, 30, 55, 150], pes: [38, 32, 22, 8] }; // per raresa: quants, el que val cada un i com surten
 export const COSES = [
   { k: 'torxes', n: 3, val: 100 },
@@ -45,7 +45,7 @@ function omple(save, dia, r) {
   const peca = (g) => {
     const m = un(PECA_IDS.filter((id) => !fora.includes(id)), rnd);
     fora.push(m);
-    const [mon, val] = PECA[g];
+    const [mon, val] = PECA_VAL[g];
     return { k: 'peca', m, r: g, n: 1, mon, val, des: un(REBAIXA, rnd) };
   };
   const cosa = () => ({ mon: 'safirs', ...un(COSES, rnd), des: un(REBAIXA, rnd) });
@@ -213,4 +213,4 @@ const bona = (x, i) =>
   Number.isInteger(x.val) && (x.val > 0 || i === 0) &&
   [0, 25, 40].includes(x.des) &&
   ['granats', 'safirs'].includes(x.mon) &&
-  (x.k === 'peca' ? !!PECES[x.m] && !!PECA[x.r] : x.k === 'frag' ? !!HEROES[x.id] : x.k === 'cofre' ? !!COFRES[x.id] : ['safirs', 'granats', 'torxes', 'claus', 'espelmes'].includes(x.k));
+  (x.k === 'peca' ? !!PECES[x.m] && !!PECA_VAL[x.r] : x.k === 'frag' ? !!HEROES[x.id] : x.k === 'cofre' ? !!COFRES[x.id] : ['safirs', 'granats', 'torxes', 'claus', 'espelmes'].includes(x.k));
