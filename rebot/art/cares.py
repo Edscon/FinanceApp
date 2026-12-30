@@ -31,7 +31,7 @@ CARES = {
     'mercenaria': (0.52, 0.268, 0.13, '#6f9a2e'), 'frare': (0.53, 0.335, 0.135, '#7a4ac8'), 'llop': (0.543, 0.268, 0.125, '#b89a2a'), 'nigromant': (0.512, 0.335, 0.142, '#2f9a4a'),
     'botxi': (0.525, 0.338, 0.135, '#c8662e'), 'ocellaire': (0.56, 0.317, 0.155, '#b8762e'), 'gargola': (0.538, 0.346, 0.15, '#2f7ab0'), 'astrologa': (0.515, 0.4, 0.14, '#5a4ac8'),
     'bruixa': (0.527, 0.352, 0.15, '#b03aa0'), 'titellaire': (0.53, 0.322, 0.14, '#b03a4a'), 'metge': (0.525, 0.312, 0.145, '#b89a2a'), 'rei': (0.54, 0.342, 0.155, '#b03a5a'),
-    'hivernera': (0.52, 0.36, 0.145, '#4a6ad0'), 'dalla': (0.525, 0.405, 0.13, '#2f9a6a'),
+    'hivernera': (0.52, 0.36, 0.145, '#4a6ad0'), 'dalla': (0.525, 0.405, 0.13, '#2f9a6a'), 'ofegat': (0.52, 0.44, 0.138, '#2f8f98'), 'filadora': (0.522, 0.4, 0.13, '#b03a78'),
     # Els caps finals de L'Eixam que no són a la taula: la seva cara surt amb el nom, quan entren
     'campana': (0.535, 0.405, 0.19, '#4f8f78'), 'flor': (0.53, 0.385, 0.2, '#7f9a4a'), 'forjador': (0.53, 0.41, 0.165, '#c8662e'), 'espantall': (0.5, 0.37, 0.165, '#c08a3a'),
     'neu_fanaler': (0.535, 0.315, 0.155, '#d0843a'), 'gala_arlequi': (0.505, 0.375, 0.125, '#d09a34'),  # els aspectes

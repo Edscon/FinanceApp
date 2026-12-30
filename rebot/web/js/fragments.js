@@ -3,13 +3,16 @@
 import { HEROES } from './data.js';
 import { HERO_MAX, PER_RAR, RARS, deRaresa, obreDe, priceOf, rarDe } from './herois.js';
 
-// Què hi ha a cada gerra: sempre el mateix. n: quants fragments de cada raresa. de: entre quants herois es reparteixen. beneida: la Benedicció hi compta
+// Què hi ha a cada gerra: sempre el mateix. n: quants fragments de cada raresa. de: entre quants herois es reparteixen. beneida: la Benedicció hi compta.
+// especial: als seus llegendaris hi ha també els dos que només surten d'aquestes, i el doble de sovint que els altres
 export const GERRES = {
   fang: { n: [20, 3, 1, 0], de: [3, 1, 1, 0] },
   negra: { n: [30, 8, 3, 1], de: [3, 2, 1, 1] },
   reial: { n: [40, 20, 10, 4], de: [4, 3, 2, 2], beneida: true },
+  lligada: { n: [30, 9, 4, 1], de: [3, 2, 1, 1], especial: true },
+  enfonsada: { n: [40, 22, 12, 5], de: [4, 3, 2, 2], especial: true },
 };
-// L'heroi per obrir que ja porta més fragments surt més sovint que els altres de la seva raresa: així no s'escampen
+// L'heroi per obrir que ja porta més fragments surt més sovint que els altres de la seva raresa: així no s'escampen. A les especials, només entre els dos seus
 export const SEGUIT = 6;
 // La Benedicció: fins a quatre llegendaris, i surten el doble de sovint que els altres
 export const BENEDICCIO = { max: 4, cops: 2 };
@@ -62,15 +65,17 @@ function pesPer(cops, b, n, k) {
 }
 // Els herois que poden sortir en una raresa d'una gerra, i quant pesa cada un
 export function pesos(save, gerra, r) {
-  const L = deRaresa(r).filter((id) => falten(save, id) > 0);
+  const { especial } = GERRES[gerra];
+  const L = deRaresa(r, especial).filter((id) => falten(save, id) > 0);
+  const seu = (id) => !!HEROES[id].especial;
   const B = GERRES[gerra].beneida && r === RARS.length - 1 ? save.beneits.filter((id) => L.includes(id)) : [];
-  if (B.length) {
-    const w = pesPer(BENEDICCIO.cops, B.length, L.length - B.length, GERRES[gerra].de[r]);
-    return L.map((id) => [id, B.includes(id) ? w : 1]);
-  }
-  const tancats = L.filter((id) => !save.heroes.includes(id));
+  const pes = (S) => pesPer(BENEDICCIO.cops, S.length, L.length - S.length, GERRES[gerra].de[r]);
+  if (B.length) return L.map((id) => [id, B.includes(id) ? pes(B) : 1]);
+  const S = L.filter(seu);
+  const w = pes(S);
+  const tancats = L.filter((id) => !save.heroes.includes(id) && (!S.length || seu(id)));
   const mes = Math.max(0, ...tancats.map((id) => fragsDe(save, id)));
-  return L.map((id) => [id, mes && tancats.includes(id) && fragsDe(save, id) === mes ? SEGUIT : 1]);
+  return L.map((id) => [id, mes && tancats.includes(id) && fragsDe(save, id) === mes ? SEGUIT : seu(id) ? w : 1]);
 }
 
 // La probabilitat que té cada heroi de sortir a la gerra: [{ id: de 0 a 1 }, …], una llista per raresa. En surten `de` de diferents, l'un rere l'altre
@@ -78,7 +83,7 @@ export function oportunitats(save, gerra) {
   const g = GERRES[gerra];
   return g.n.map((n, r) => {
     const P = n ? pesos(save, gerra, r) : [];
-    const out = Object.fromEntries((n ? deRaresa(r) : []).map((id) => [id, 0]));
+    const out = Object.fromEntries((n ? deRaresa(r, g.especial) : []).map((id) => [id, 0]));
     const treu = (L, p, k) => {
       const total = L.reduce((t, x) => t + x[1], 0);
       L.forEach((x, i) => {

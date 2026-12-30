@@ -1,7 +1,7 @@
 // codex.js — el còdex: què se sap de cada enemic i les fites amb premi. Només dades i regles (sense DOM).
-import { ENEMIES, HEROES } from './data.js';
+import { ENEMIES } from './data.js';
 import { RELICS, RELIC, baseOf } from './relics.js';
-import { HERO_MAX } from './herois.js';
+import { HERO_MAX, NORMALS } from './herois.js';
 import { dona } from './monedes.js';
 
 // Bestiari: els enemics per zones, en l'ordre en què es troben, amb una línia que diu què fan
@@ -161,7 +161,7 @@ export const FITES = [
   { id: 'reliquies', name: 'Vitrina plena', desc: 'Troba totes les relíquies.', goal: RELICS.length, prize: { cofre: 'ferro' }, of: seenRelics },
   { id: 'bestiari', name: 'Coneixes el veïnat', desc: 'Troba tots els enemics del còdex.', goal: BEAST_IDS.length, prize: { cofre: 'fusta' }, of: seenBeasts },
   { id: 'caps', name: 'Cap per cap', desc: 'Venç tots els caps de zona.', goal: BOSSES.length, prize: { cofre: 'fusta' }, of: (save) => BOSSES.filter((b) => kills(b)(save) > 0).length },
-  { id: 'herois', name: 'Colla completa', desc: 'Tingues tots els herois.', goal: Object.keys(HEROES).length, prize: { cofre: 'ferrer' }, of: (save) => save.heroes.length },
+  { id: 'herois', name: 'Colla completa', desc: 'Tingues tots els herois.', goal: NORMALS.length, prize: { cofre: 'ferrer' }, of: (save) => save.heroes.filter((id) => NORMALS.includes(id)).length },
   { id: 'nivell10', name: 'Mestre d’ofici', desc: `Puja un heroi al nivell ${HERO_MAX}.`, goal: HERO_MAX, prize: { granats: 50 }, of: (save) => Math.max(1, ...Object.values(save.lvl || {})) },
 ];
 export const FITA = Object.fromEntries(FITES.map((f) => [f.id, f]));

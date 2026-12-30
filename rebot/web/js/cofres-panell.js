@@ -4,20 +4,22 @@ import { el, button, frame, iconEl, spriteEl, show, close, hash, hubRefresh, sha
 import * as COFRES from './cofres.js';
 import { GRAUS, LLOCS, LLOC_IDS, MODELS, PECES, PECA_IDS, colorDe, iconaDe, nivellTret, pesos, valor } from './equip.js';
 import { BENEDICCIO, GERRES, beneeix, calen, fragsDe, oportunitats } from './fragments.js';
-import { RARS, deRaresa, rarDe } from './herois.js';
+import { ESPECIALS, RARS, deRaresa, rarDe } from './herois.js';
 import { HEROES } from './data.js';
 import { finestra, creu, embolcall, fitxaDamunt } from './mapes-panell.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
-import { ambXifres, fragmentEl, fragments, heroiNou } from './herois-panell.js';
+import { ambXifres, figuraEl, fitxa, fragmentEl, fragments, heroiNou } from './herois-panell.js';
 import { tretDiu } from './eixam-dades.js';
 import { caixaPremi } from './monedes-panell.js';
 import { botoAnunci } from './venda-panell.js';
+import { posaFons } from './imatges.js';
+import { finsDia } from './temporada-panell.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
 
 const D = COFRES.COFRES;
-const VORA = { fusta: '#8a6a4a', ferro: '#8d7a58', or: '#8f8a86', ferrer: '#8f8a86', fang: '#7a5a48', negra: '#6d6473', reial: '#b98a34' };
+const VORA = { fusta: '#8a6a4a', ferro: '#8d7a58', or: '#8f8a86', ferrer: '#8f8a86', fang: '#7a5a48', negra: '#6d6473', reial: '#b98a34', lligada: '#b5517f', enfonsada: '#3a9298' };
 export const bagulEl = (id, size) => spriteEl(D[id].art, size);
 const percent = (x) => T('{n} %', { n: num(x, x % 1 ? 1 : 0) });
 
@@ -67,10 +69,43 @@ export function gerres(c) {
   const list = el('div', 'rotlle baguls de-gerres');
   const fila = el('div', 'gerres');
   for (const id of COFRES.GERRA_IDS) fila.append(gerra(c, id));
-  list.append(fila);
-  list.prepend(capDe('Gerres', 'Només hi ha fragments d’heroi.', true));
+  list.append(capDe('Gerres', 'Només hi ha fragments d’heroi.', true), fila);
+  especials(c, list);
   c.mid.append(list);
   return list;
+}
+// Les especials, a dalt de tot: els dos herois que només surten d'aquestes, l'un rere l'altre, i al costat la petita i la gran. Quan no hi són, el dia que tornen
+function especials(c, list) {
+  const [a, b] = ESPECIALS.map((id) => tr(HEROES[id].name));
+  const { hi, fins, torna } = COFRES.especials(c.o.day);
+  if (!hi) {
+    const n = torna - c.o.day;
+    list.prepend(el('p', 'tornen', n === 1 ? 'Les gerres especials tornen demà.' : T('Les gerres especials tornen d’aquí a {n} dies.', { n })));
+    return;
+  }
+  const cap = capDe('Gerres especials', T('{a} i {b} només surten d’aquestes gerres.', { a, b: b[0].toLowerCase() + b.slice(1) }), true);
+  const caixa = el('div', 'especials');
+  const qui = el('div', 'qui');
+  ESPECIALS.forEach((id, i) => {
+    const l = el('div', `lloc l${i}`);
+    posaFons(l, `lloc_${id}`);
+    const f = el('button', `figura f${i}`);
+    f.type = 'button';
+    f.setAttribute('aria-label', put(`${tr(HEROES[id].name)}, ${tr(RARS[rarDe(id)].name)}`));
+    f.append(figuraEl(id, 168, 176));
+    f.addEventListener('click', () => {
+      A.play('tap');
+      fitxa(c, id);
+    });
+    qui.append(l, f);
+  });
+  const placa = el('div', 'placa-doble');
+  frame(placa, { fill: '#17131a', inner: RARS[RARS.length - 1].color, line: 1.2, k: 2, seed: 61 });
+  placa.append(...ESPECIALS.map((id) => fragmentEl(id, 31)), el('b', null, T('×{n} de sort', { n: BENEDICCIO.cops })));
+  const fila = el('div', 'parella');
+  for (const id of COFRES.ESPECIAL_IDS) fila.append(gerra(c, id, 84));
+  caixa.append(qui, el('i', 'penjoll', 'Temps limitat'), placa, fila);
+  list.prepend(cap, caixa, el('p', 'fins', finsDia(fins)));
 }
 
 function targeta(id, cls) {
@@ -183,9 +218,9 @@ function basic(c, id) {
 }
 
 // Una gerra: només el dibuix i el preu. El que porta i les probabilitats, a la fitxa que s'obre en tocar-la
-function gerra(c, id) {
+function gerra(c, id, mida = 100) {
   const card = targeta(id, 'gerra');
-  card.append(dibuix(c, id, 100));
+  card.append(dibuix(c, id, mida));
   if (GERRES[id].beneida) card.append(segellBenedit(c));
   const b = botoObre(c, id, 1, '');
   b.querySelector('span').remove();
@@ -331,8 +366,8 @@ function contingutGerra(c, id) {
     h.append(el('b', null, `×${num(g.n[r])}`));
     h.style.color = R.color;
     const q = el('div', 'quadrets');
-    for (const k of deRaresa(r)) {
-      const b = el('button', 'vidre');
+    for (const k of deRaresa(r, g.especial).sort((x, y) => ESPECIALS.includes(y) - ESPECIALS.includes(x))) {
+      const b = el('button', `vidre${ESPECIALS.includes(k) ? ' seu' : ''}`);
       b.type = 'button';
       b.dataset.id = k;
       const p = percent(P[r][k] * 100);
@@ -439,7 +474,7 @@ function triaLloc(c) {
 function explica(gerres) {
   const { body, list } = finestraDe(gerres ? 'fang' : 'or', gerres ? 'Com van les gerres' : 'Com van els cofres', null, 'de-ajuda');
   const L = gerres
-    ? ['Les gerres només porten fragments d’heroi. Amb prou fragments, un heroi s’obre o puja de nivell.', 'Cada gerra porta sempre els mateixos fragments de cada raresa. A quins herois toquen, ho diu l’atzar.', 'L’heroi per obrir que ja té més fragments surt més sovint que els altres de la seva raresa.', 'A la gerra reial, amb la Benedicció, tries quins llegendaris surten més.', 'Es paguen amb safirs. En donen els mapes, les missions i els passis.', 'Toca una gerra per veure tots els herois que en poden sortir.']
+    ? ['Les gerres només porten fragments d’heroi. Amb prou fragments, un heroi s’obre o puja de nivell.', 'Cada gerra porta sempre els mateixos fragments de cada raresa. A quins herois toquen, ho diu l’atzar.', 'L’heroi per obrir que ja té més fragments surt més sovint que els altres de la seva raresa.', 'A la gerra reial, amb la Benedicció, tries quins llegendaris surten més.', 'Els herois de les gerres especials surten el doble de sovint que els altres llegendaris.', 'Es paguen amb safirs. En donen els mapes, les missions i els passis.', 'Toca una gerra per veure tots els herois que en poden sortir.']
     : ['Els dos de dalt pugen de nivell a còpia d’obrir-ne, i cada nivell dona peces més rares.', 'El comptador diu, com a molt, quantes obertures falten per a una peça bona segura.', 'Cada cofre té la seva clau. Surten dels mapes, les missions i els passis.', 'Sense clau, els dos de dalt es paguen amb safirs. Els dos de baix, només amb la seva clau o, un cop al dia, mirant un anunci.', 'Toca un cofre per veure tot el que en pot sortir.'];
   const u = el('ul', 'punts-ajuda');
   for (const t of L) u.append(el('li', null, t));
@@ -504,7 +539,9 @@ function mostra(c, got, amb) {
 }
 function omple(surt, got) {
   if (got.puja) surt.append(el('p', 'puja-cofre', T('Els cofres bons ja són de nivell {n}!', { n: got.puja })));
-  if (got.frags.length) surt.append(fragments(got.frags, got.frags.length > 4 ? 66 : 76));
+  if (got.frags.length) surt.append(fragments(got.frags, got.frags.length > 7 ? 56 : got.frags.length > 4 ? 66 : 76));
+  // De les gerres grans en surten d'una colla d'herois: més petits i de quatre en quatre, i es veuen tots alhora
+  surt.classList.toggle('molts', got.frags.length > 7);
   const coses = el('div', `coses${got.equip.length > 1 ? ' moltes' : ''}`);
   let i = 0;
   const posa = (node, text = null, cls = '') => {

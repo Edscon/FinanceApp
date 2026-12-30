@@ -619,6 +619,29 @@ export function createEngine(ctx, obrer = null) {
       noise(t + 0.1, { type: 'bandpass', f: 3200, f1: 5200, q: 2, dur: 0.6, vol: 0.04, a: 0.2, send: 0.5 });
     },
     // Els de la 0.081: la fossa que s'obre, l'ànima que es beu, la sentència, la destral que cau, la poció que es trenca i l'encenser
+    // Els dels dos herois de les gerres especials: l'aigua que bull i s'obre, el tentacle que surt i estreny, els fils que xiulen i l'agulla que es clava
+    bombolles: (t) => {
+      noise(t, { type: 'lowpass', f: 380, f1: 900, dur: 0.42, vol: 0.3, a: 0.06, send: 0.2 });
+      [0, 0.06, 0.13, 0.19, 0.27].forEach((d, i) => tone(t + d, { type: 'sine', f: 190 + 55 * ((i * 3) % 5), f1: 420 + 90 * i, dur: 0.07, vol: 0.1, a: 0.004 }));
+    },
+    tentacle: (t) => {
+      noise(t, { type: 'lowpass', f: 1900, f1: 240, dur: 0.32, vol: 0.32, a: 0.006, send: 0.2 });
+      tone(t, { type: 'sine', f: 128, f1: 52, dur: 0.26, vol: 0.3, a: 0.003 });
+      tone(t + 0.02, { type: 'sawtooth', f: 92, f1: 60, dur: 0.18, vol: 0.05, a: 0.01 });
+    },
+    estreny: (t) => {
+      noise(t, { type: 'bandpass', f: 520, f1: 190, q: 1.1, dur: 0.2, vol: 0.34, a: 0.004 });
+      tone(t, { type: 'sine', f: 96, f1: 44, dur: 0.24, vol: 0.28, a: 0.003 });
+    },
+    teixeix: (t) => {
+      noise(t, { type: 'bandpass', f: 1500, f1: 5200, q: 2.2, dur: 0.18, vol: 0.2, a: 0.02, send: 0.3 });
+      [0, 7, 12].forEach((n, i) => tone(t + 0.03 * i, { type: 'triangle', f: 392 * semi(n), f1: 404 * semi(n), dur: 0.3, vol: 0.045, a: 0.004, send: 0.6 }));
+    },
+    agulla: (t) => {
+      noise(t, { type: 'bandpass', f: 4200, f1: 1200, q: 1.2, dur: 0.1, vol: 0.24, a: 0.002 });
+      tone(t, { type: 'sine', f: 150, f1: 56, dur: 0.26, vol: 0.32, a: 0.002 });
+      tone(t + 0.02, { type: 'triangle', f: 1240, f1: 1200, dur: 0.5, vol: 0.06, a: 0.002, send: 0.6 });
+    },
     fossa: (t) => {
       noise(t, { type: 'lowpass', f: 520, f1: 110, dur: 0.6, vol: 0.36, a: 0.03 });
       tone(t + 0.05, { type: 'sawtooth', f: 73, f1: 55, dur: 0.7, vol: 0.05, a: 0.1, send: 0.6 });

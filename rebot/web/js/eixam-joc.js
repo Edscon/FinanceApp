@@ -549,6 +549,7 @@ const ESCLAT = {
   redoble: ['#ffb648', 'tabal', 0, null], // el timbal del Timbaler
   doll: ['#6fd8ff', 'glac', 0, null], estel: ['#ffd66a', 'burst', 0.35, null], // l'aigua de la Gàrgola i els estels de l'Astròloga
   gebre: ['#bfeaff', 'glac', 0.2, '#cfefff'], // el gel que es trenca
+  tentacle: ['#38f0dc', 'estreny', 0.8, null], // els tentacles de l'Ofegat, quan estrenyen
   petard: ['#ff8a3a', 'petard', 0.35, null], esquella: ['#ffe9b0', 'soft', 0.5, null], // les troballes que esclaten
   eq_davantal: ['#ff9a4a', 'flama', 0.6, '#3b2a26'], eq_brasa: ['#ff9a4a', 'petard', 0.2, '#3b2a26'], // i les peces d'equip
   eq_lluna: ['#cfd8ff', 'burst', 0.3, null], eq_esclops: ['#e8c79a', 'slam', 0.5, '#6b5a48'],

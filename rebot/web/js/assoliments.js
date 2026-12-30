@@ -2,7 +2,7 @@
 //
 // Cada un té uns quants esglaons, i cada esglaó es recull un cop i dona safirs. És d'on en surten més, jugant: les primeres cinc hores en donen uns quants
 // milers, i després costen cada cop més.
-import { HEROES } from './data.js';
+import { NORMALS } from './herois.js';
 import { MAPES, DARRER, MAX_GRAU, FONS } from './eixam-dades.js';
 
 // que: el que es va sumant (el mateix que les missions; vegeu `progress` a missions.js), o de(save): el que es mira al desat. max: es queda amb el millor.
@@ -28,7 +28,7 @@ export const LLISTA = [
   A('arena', 'arena', 'Crits de la grada', 'Juga {n} cops a l’Arena', [[1, 80], [6, 150], [25, 300], [80, 550]], { que: 'arena', un: 'Juga a l’Arena' }),
   A('millores', 'nav_millores', 'Cada cop més dur', 'Aconsegueix {n} millores permanents', [[3, 100], [8, 190], [16, 300], [30, 500], [50, 750], [80, 1250]], { de: (save) => Object.values(save.mil).reduce((a, b) => a + b, 0) }),
   A('equip', 'nav_equip', 'Bona planxa', 'Porta una peça fins al grau {n}', [[2, 100], [3, 190], [4, 300], [5, 450], [6, 600], [7, 900], [9, 1500]], { de: (save) => save.equip.peces.reduce((n, p) => Math.max(n, p.r + 1), 0) }),
-  A('herois', 'nav_herois', 'Fes colla', 'Tingues {n} herois', [[2, 150], [4, 250], [7, 400], [11, 550], [16, 750], [22, 1000], [Object.keys(HEROES).length, 1900]], { de: (save) => save.heroes.length }),
+  A('herois', 'nav_herois', 'Fes colla', 'Tingues {n} herois', [[2, 150], [4, 250], [7, 400], [11, 550], [16, 750], [22, 1000], [NORMALS.length, 1900]], { de: (save) => save.heroes.length }),
   A('heroi', 'frag2', 'A pols', 'Puja un heroi al nivell {n}', [[2, 100], [4, 190], [6, 300], [8, 500], [10, 900]], { de: (save) => Math.max(1, ...Object.values(save.lvl)) }),
   A('abisme', 'mapa_grau3', 'Sense llum', 'Baixa al nivell {n} de l’Abisme', [[3, 250], [10, 400], [25, 600], [60, 900], [150, 1250], [FONS.max, 3750]], { de: (save) => Math.max(0, ...Object.values(save.mapa.fons)) }),
   A('dies', 'rellotge', 'De la casa', 'Entra {n} dies al joc', [[2, 100], [5, 190], [10, 250], [20, 400], [45, 600], [100, 1100]], { que: 'dies' }),

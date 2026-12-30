@@ -4,7 +4,7 @@
 // rar: la raresa, del 0 (comú) al 3 (llegendari). Diu com costen de trobar els seus fragments (vegeu herois.js i fragments.js).
 // ranks: com millora l'habilitat als nivells 3, 6 i 9 de l'heroi (desc: què hi afegeix; now: com queda). perks: avantatges dels nivells 4 i 7 (vegeu herois.js).
 // Versió del joc (la mateixa que android/AndroidManifest.xml; build.sh ho comprova)
-export const VERSION = '0.104';
+export const VERSION = '0.105';
 
 export const HEROES = {
   fanaler: { name: 'Fanaler', sprite: 'fanaler', ball: 'fanaler_bola', r: 6, hp: 6, atk: 10, speed: 1, rar: 0, skill: 'clavada', skillName: 'Clavada', tap: 'Toca per clavar-te', desc: 'Equilibrat i fiable.', skillDesc: 'Toca en ple vol per aturar-te en sec.',
@@ -264,6 +264,19 @@ Object.assign(HEROES, {
     perks: [
       { name: 'Tall net', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
       { name: 'L’hora justa', desc: 'El primer cop de cada llançament fa un 30 % més de mal.', mul: { first: 1.3 } },
+    ],
+  },
+  // Els dos de les gerres especials (`especial`): no surten enlloc més (vegeu `deRaresa`, a herois.js)
+  ofegat: { name: 'L’Ofegat', sprite: 'ofegat', ball: 'ofegat_bola', r: 6.5, hp: 7, atk: 12, speed: 0.95, rar: 3, especial: true, trail: '#38f0dc', ...com('roc'), mods: { mul: { bonk: 1.3 } }, desc: 'Atordeix, i estampar fa un 30 % més de mal.',
+    perks: [
+      { name: 'Fons de mar', desc: 'Fas un 25 % més de mal als enemics atordits.', mul: { stunBonus: 1.25 } },
+      { name: 'Tresor enfonsat', desc: 'Els enemics deixen un 25 % més de monedes.', mul: { gold: 1.25 } },
+    ],
+  },
+  filadora: { name: 'La Filadora', sprite: 'filadora', ball: 'filadora_bola', r: 6.3, hp: 6, atk: 12, speed: 1.05, rar: 3, especial: true, trail: '#ff5aa0', ...com('arna'), mods: { add: { pierce: 1, comboStart: 1 } }, desc: 'Travessa el primer enemic, i comença cada llançament amb un rebot ja comptat.',
+    perks: [
+      { name: 'Fil fi', desc: 'Travessa un enemic més a cada llançament.', add: { pierce: 1 } },
+      { name: 'Vuit ulls', desc: 'La punteria és més llarga i mostra un rebot més.', add: { aim: 1 } },
     ],
   },
 });

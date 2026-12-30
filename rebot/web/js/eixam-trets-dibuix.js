@@ -95,6 +95,8 @@ export function ordena(E, L) {
     L.push([TERRA, 20, () => gebrada(E)]);
     for (const e of s.foes) if (e.gebre && !e.dead) L.push([e.y + 0.5, 20, () => glacada(E, e)]);
   } else if (s.hero.type === 'dalla' && T.volta) L.push([TERRA, 20, () => solc(E, T.volta)], [s.hero.y - 0.5, 20, () => segada(E, T.volta)]);
+  else if (s.hero.type === 'ofegat') for (const c of T.L) aigua(E, c, L);
+  else if (s.hero.type === 'filadora') for (const w of T.L) tela(E, w, L);
   else if (s.hero.type === 'vibria' && T.ale) L.push([TERRA, 20, () => socarrat(E, T.ale)], [s.hero.y + (Math.sin(T.ale.a) < -0.2 ? -0.5 : 60), 20, () => foc(E, T.ale)]);
 }
 
@@ -325,6 +327,83 @@ function segada(E, v) {
   PZ.arc(ctx, h.x, y, r * 0.9, r * 0.9, Math.max(v.a, a - 2.1), a, 13, undefined, '#5cffb0', 0.55, 3, { llum: true, tinta: 0.2, clar: '#eafff4' });
   if (!ACC.calm) for (let j = 2; j >= 1; j--) if (v.k > 0.04 * j) drawSprite(ctx, 'dalla_x1', h.x, y, { res: E.res, scale: m, flip: true, rot: a + Math.PI / 2 - j * 0.2, alpha: 0.2 / j });
   drawSprite(ctx, 'dalla_x1', h.x, y, { res: E.res, scale: m, flip: true, rot: a + Math.PI / 2 });
+}
+
+// Els tentacles de l'Ofegat: l'aigua s'obre a terra, en surten tres i, quan tenen algú, es tanquen cap al mig
+const BRACOS = [[-0.5, -0.24, 0.92, 0], [0.52, -0.12, 0.84, 1], [-0.04, 0.42, 1, 0]]; // on surt cada un (en radis), com és de gros i si va del revés
+function aigua(E, c, L) {
+  const { ctx } = E.v;
+  const x = TRETS.ofegat.q;
+  const fi = x.obre + x.puja + x.agafa;
+  const obre = surt(clamp(c.t / x.obre, 0, 1)) * clamp((fi + x.baixa - c.t) / 0.24, 0, 1);
+  if (c.t <= 0 || obre <= 0.02) return;
+  const t = ACC.calm ? 0 : E.time;
+  L.push([TERRA, 20, () => {
+    ctx.globalCompositeOperation = 'lighter';
+    lluir(ctx, c.x, c.y, c.r * 1.6 * obre, '#1fb8a8', 0.3 + 0.05 * Math.sin(t * 5 + c.i));
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    centrat(E, 'ofegat_x2', c.x, c.y, { scale: (c.r * 2.15) / SPRITES.ofegat_x2.box[2], sx: obre, sy: obre });
+  }]);
+  // Estrenyen de mica en mica i, just abans de deixar-los, d'una estrebada
+  const k = clamp((c.t - x.obre - x.puja) / x.agafa, 0, 1);
+  const tanca = c.t < x.obre + x.puja ? 0 : 0.1 + 0.1 * k + 0.16 * clamp((k - 0.82) / 0.18, 0, 1);
+  BRACOS.forEach(([mx, my, mm, rev], i) => {
+    const q = clamp((c.t - x.obre - i * 0.03) / x.puja, 0, 1) * clamp((fi + x.baixa - c.t) / x.baixa, 0, 1);
+    if (q <= 0.02) return;
+    const y = c.y + my * c.r;
+    const cap = mx > 0.1 ? -1 : 1; // cap al mig
+    L.push([y + 1, 20, () => drawSprite(ctx, 'ofegat_x1', c.x + mx * c.r * (1 - 0.25 * tanca), y + 3, { res: E.res, scale: HEROI * 1.05 * mm * (c.r / 25), sx: 1 - 0.12 * k, sy: surt(q) * (1 + 0.03 * Math.sin(t * 6 + i * 2)), flip: !!rev, lean: cap * tanca + 0.07 * Math.sin(t * 5.2 + i * 2.1 + c.i) })]);
+  });
+}
+
+// La teranyina de la Filadora: a terra la tela, per sobre els fils que lliguen cada enemic i, al final, l'agulla
+function fil(ctx, x0, y0, x1, y1, penja, a, w = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + penja, x1, y1);
+  ctx.strokeStyle = `rgba(30,6,22,${0.7 * a})`;
+  ctx.lineWidth = 2.1 * w;
+  ctx.stroke();
+  ctx.strokeStyle = withAlpha('#ffc6de', 0.95 * a);
+  ctx.lineWidth = 0.85 * w;
+  ctx.stroke();
+}
+function tela(E, w, L) {
+  const { ctx } = E.v;
+  const { s } = E;
+  const h = s.hero;
+  const x = TRETS.filadora.q;
+  const cop = x.llanca + x.tira;
+  const n = surt(clamp(w.t / 0.26, 0, 1));
+  const a = clamp((cop + x.clava - w.t) / 0.3, 0, 1);
+  if (a <= 0.01) return;
+  L.push([TERRA, 20, () => {
+    ctx.globalCompositeOperation = 'lighter';
+    lluir(ctx, w.x, w.y, w.r * 1.5 * n, '#ff3f8e', 0.26 * a);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    centrat(E, 'filadora_x1', w.x, w.y, { scale: (w.r * 2.3) / SPRITES.filadora_x1.box[2], sx: n, sy: n * 0.66, alpha: 0.95 * a });
+  }]);
+  // Els fils: primer surten de la mà; quan arriben, tiben cap a la teranyina
+  const surten = clamp(w.t / x.llanca, 0, 1);
+  L.push([w.y + 90, 20, () => {
+    ctx.lineCap = 'round';
+    for (const id of w.fils) {
+      const e = es(s, id);
+      if (!e) continue;
+      const y = e.y - Math.min(12, alt(e) * 0.45);
+      if (w.k === 0 && surten < 1) fil(ctx, h.x + 9 * h.face, h.y - 24, h.x + 9 * h.face + (e.x - h.x - 9 * h.face) * surten, h.y - 24 + (y - h.y + 24) * surten, -7 * (1 - surten), 1);
+      else fil(ctx, w.x, w.y - 2, e.x, y, 0, a, 0.9);
+    }
+  }]);
+  // L'agulla cau de punta al mig i s'hi queda, tremolant
+  const cau = clamp((w.t - cop + 0.12) / 0.12, 0, 1);
+  if (cau > 0) L.push([w.y + 2, 20, () => {
+    const d = w.t - cop;
+    const vibra = ACC.calm || d < 0 ? 0 : 0.12 * Math.exp(-5 * d) * Math.sin(d * 46);
+    drawSprite(ctx, 'filadora_x2', w.x, w.y + 2 - 74 * (1 - cau ** 2), { res: E.res, scale: HEROI * 1.15 * (w.r / 30), lean: vibra, alpha: a });
+  }]);
 }
 
 // El cercle negre: a terra, fosc i amb la vora encesa; tot al voltant, les espelmes, que creixen amb ell
@@ -839,6 +918,12 @@ export function llum(E, lamp) {
       const l = llargada(E, T.ale);
       for (const k of [0.35, 0.8]) lamp(h.x + Math.cos(T.ale.a) * l * k, h.y - 8 + Math.sin(T.ale.a) * l * k, 40 + 40 * k + noise1(time * 9, 4) * 5, '#ff8a3a', 0.6);
     }
+  } else if (h.type === 'ofegat') {
+    lamp(h.x, h.y - 28, 44, '#38f0dc', 0.32);
+    for (const c of T.L) if (c.t > 0) lamp(c.x, c.y - 4, c.r * 1.8, '#38f0dc', 0.6 * clamp(c.t * 5, 0, 1) * clamp((TRETS.ofegat.q.obre + TRETS.ofegat.q.puja + TRETS.ofegat.q.agafa + TRETS.ofegat.q.baixa - c.t) * 3, 0, 1));
+  } else if (h.type === 'filadora') {
+    lamp(h.x, h.y - 26, 42, '#ff5aa0', 0.3);
+    for (const w of T.L) lamp(w.x, w.y - 4, w.r * 1.9, '#ff5aa0', 0.55 * clamp(w.t * 6, 0, 1) * clamp((TRETS.filadora.q.llanca + TRETS.filadora.q.tira + TRETS.filadora.q.clava - w.t) * 3, 0, 1));
   } else if (h.type === 'dalla') {
     if (T.volta) lamp(h.x, h.y - 6, TRETS.dalla.q.r * s.st.area * 1.1, '#5cffb0', 0.4);
     if (T.n) lamp(h.x, h.y - 24, 30 + 12 * (T.n / TRETS.dalla.q.max[T.rang]), '#5cffb0', 0.3);
@@ -848,7 +933,7 @@ export function llum(E, lamp) {
 
 // ----- El que passa -----
 
-const DISCRETS = ['pessic', 'banya', 'sac', 'cercle', 'urpada', 'refet', 'presa', 'pica', 'titella', 'gebre', 'cau', 'anima', 'gripau', 'salta_pesta']; // passen tan sovint que l'anell del tret no s'encén
+const DISCRETS = ['pessic', 'banya', 'sac', 'cercle', 'urpada', 'refet', 'presa', 'pica', 'titella', 'gebre', 'cau', 'anima', 'gripau', 'salta_pesta', 'tentacle', 'estreny']; // passen tan sovint que l'anell del tret no s'encén
 
 export function senyal(E, ev, { anell, so }) {
   const { fx } = E;
@@ -1073,6 +1158,31 @@ export function senyal(E, ev, { anell, so }) {
       FX.shake(fx, 1.2);
       A.buzz(18);
       so('sega', 0.3);
+      break;
+    case 'aigua':
+      so('bombolles', 0.3);
+      break;
+    case 'tentacle':
+      if (poc) {
+        FX.sparks(fx, ev.x, ev.y - 6, 7, '#b8fff4', 150);
+        FX.chips(fx, ev.x, ev.y - 3, 4, '#2a6a70', 120);
+      }
+      FX.shake(fx, 0.5);
+      A.buzz(9);
+      so('tentacle', 0.06);
+      break;
+    case 'estreny':
+      if (poc) FX.splat(fx, ev.x, ev.y - 5, 7, 90, null, undefined, '#1f8a88');
+      break;
+    case 'teranyina':
+      so('teixeix', 0.3);
+      break;
+    case 'agulla':
+      anell(ev.x, ev.y - 3, 8, ev.r * 1.1, '#ff7ab4', 0.34, 2.6, true);
+      if (poc) FX.sparks(fx, ev.x, ev.y - 8, 14, '#ffe0b0', 190);
+      FX.shake(fx, 1.4);
+      A.buzz(22);
+      so('agulla', 0.2);
       break;
     case 'anima':
       if (ev.ple) anell(ev.x, ev.y - 26, 18, 7, '#8dffc8', 0.3, 1.8, true);

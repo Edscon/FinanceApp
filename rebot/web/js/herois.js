@@ -11,7 +11,9 @@ export const RARS = [
 ];
 export const rarDe = (id) => HEROES[id].rar;
 // Els d'una raresa que surten a tot arreu. Els especials, no: només a les gerres especials
-export const deRaresa = (r) => Object.keys(HEROES).filter((id) => rarDe(id) === r && !HEROES[id].especial);
+export const deRaresa = (r, ambEspecials = false) => Object.keys(HEROES).filter((id) => rarDe(id) === r && (ambEspecials || !HEROES[id].especial));
+export const ESPECIALS = Object.keys(HEROES).filter((id) => HEROES[id].especial);
+export const NORMALS = Object.keys(HEROES).filter((id) => !HEROES[id].especial);
 
 export const HERO_MAX = 10;
 // El que dona cada nivell, del 2 al 10. L'atac i el cor són iguals per a tothom;

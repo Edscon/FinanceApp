@@ -931,7 +931,117 @@ export function trets(U) {
       mes: (s) => 1 + s.tret.n * q(s).anima,
       apunt: (s) => (s.tret.volta ? 1 : s.tret.t / q(s).cd),
     },
+    // L'aigua s'obre sota els més junts i en surten els tentacles: agafen qui hi ha, estrenyen i se'n tornen
+    ofegat: {
+      pas(s, dt) {
+        const T = s.tret;
+        const x = q(s);
+        T.t = Math.min(x.cd, T.t + dt * s.st.cad);
+        if (T.t >= x.cd && !T.L.length) {
+          const L = colles(s, x.far, x.r * s.st.area, x.lluny * s.st.area, tq(s, 'n'));
+          if (L.length) {
+            T.t = 0;
+            // Surten l'un rere l'altre, no tots de cop
+            L.forEach((c, i) => T.L.push({ x: c.x, y: c.y, r: x.r * s.st.area, t: -0.07 * i, i, k: 0 }));
+            s.events.push({ t: 'aigua', x: L[0].x, y: L[0].y, n: L.length });
+          } else T.t = x.cd - 0.25;
+        }
+        const [dalt, fi] = [x.obre + x.puja, x.obre + x.puja + x.agafa];
+        for (const c of T.L) {
+          c.t += dt;
+          if (c.k === 0 && c.t >= dalt) {
+            c.k = 1;
+            near(s, c.x, c.y, c.r, (e, dx, dy) => {
+              if (!bo(e)) return;
+              const d = hyp(dx, dy) || 1;
+              const g = gros(e);
+              if (!g) e.clavat = s.t + x.agafa;
+              hurt(s, e, tq(s, 'dmg') * creix(s), { by: 'tret', big: true, stun: g ? 0 : x.agafa, slow: g ? 0.6 : 0, kx: (-dx / d) * x.tira, ky: (-dy / d) * x.tira });
+            });
+            s.events.push({ t: 'tentacle', x: c.x, y: c.y, r: c.r, i: c.i });
+          } else if (c.k === 1 && c.t >= fi) {
+            c.k = 2;
+            blast(s, c.x, c.y, x.r, tq(s, 'dmg') * x.estreny * creix(s), { by: 'tret', k: 'tentacle', mena: 'cop', push: 0 });
+            s.events.push({ t: 'estreny', x: c.x, y: c.y, r: c.r });
+          }
+          if (c.t >= fi + x.baixa) c.gone = true;
+        }
+        if (T.L.some((c) => c.gone)) T.L = T.L.filter((c) => !c.gone);
+      },
+      apunt: (s) => (s.tret.L.length ? 1 : s.tret.t / q(s).cd),
+    },
+    // Teixeix una teranyina, hi lliga els que té a prop, els hi arrossega i, quan hi són tots, l'agulla els travessa
+    filadora: {
+      pas(s, dt) {
+        const T = s.tret;
+        const h = s.hero;
+        const x = q(s);
+        if (!T.L.length) T.t = Math.min(x.cd, T.t + dt * s.st.cad);
+        if (T.t >= x.cd && !T.L.length) {
+          const c = colla(s, x.far, x.r * 1.6 * s.st.area);
+          const L = c ? s.foes.filter((e) => bo(e) && hyp(e.x - h.x, e.y - h.y) - e.r < x.far && U.seen(s, e, 0)).map((e) => [hyp(e.x - c.x, e.y - c.y), e.id]).sort((a, b) => a[0] - b[0]).slice(0, tq(s, 'n')) : [];
+          if (L.length) {
+            // Prop de la colla, però on la Filadora la vegi
+            const [dx, dy] = [c.x - h.x, c.y - h.y];
+            const m = Math.min(1, x.on / (hyp(dx, dy) || 1));
+            T.t = 0;
+            T.L.push({ x: h.x + dx * m, y: h.y + dy * m, r: x.r * s.st.area, t: 0, k: 0, fils: L.map((a) => a[1]) });
+            s.events.push({ t: 'teranyina', x: T.L[0].x, y: T.L[0].y });
+          } else T.t = x.cd - 0.25;
+        }
+        for (const w of T.L) {
+          w.t += dt;
+          const te = new Set(w.fils);
+          const L = s.foes.filter((e) => te.has(e.id) && !e.dead);
+          if (w.k === 0 && w.t >= x.llanca) {
+            for (const e of L) {
+              if (gros(e)) {
+                e.slow = Math.max(e.slow, x.tira);
+                continue;
+              }
+              // Cada un es queda una mica apartat dels altres: estirats tots al mateix punt, no se'n veu cap
+              const [dx, dy] = [e.x - w.x, e.y - w.y];
+              const d = hyp(dx, dy);
+              const vol = Math.min(d, w.r * (0.25 + 0.55 * ((e.id * 0.618) % 1)));
+              const k = Math.min(1, (dt * 3.2) / x.tira);
+              if (d > 0.1) {
+                const n = d + (vol - d) * k;
+                e.x = w.x + (dx / d) * n;
+                e.y = w.y + (dy / d) * n;
+              }
+              e.st = null; // el que anava a fer, ja no ho fa
+              e.stun = Math.max(e.stun, 0.12);
+              e.clavat = s.t + 0.12;
+            }
+          }
+          if (w.k === 0 && w.t >= x.llanca + x.tira) {
+            w.k = 1;
+            for (const e of L) {
+              const g = gros(e);
+              if (!g) e.clavat = s.t + x.clava;
+              hurt(s, e, tq(s, 'dmg') * (g ? x.fort : 1) * creix(s), { by: 'tret', big: true, stun: g ? 0 : x.clava, slow: g ? x.clava : 0 });
+            }
+            s.events.push({ t: 'agulla', x: w.x, y: w.y, r: w.r, n: L.length });
+          }
+          if (w.t >= x.llanca + x.tira + x.clava) w.gone = true;
+        }
+        if (T.L.some((w) => w.gone)) T.L = T.L.filter((w) => !w.gone);
+      },
+      apunt: (s) => (s.tret.L.length ? 1 : s.tret.t / q(s).cd),
+    },
   });
+  // El mig de les n colles més grosses que hi ha a prop, separades entre elles
+  function colles(s, far, r, lluny, n) {
+    const h = s.hero;
+    const L = s.foes.filter((e) => bo(e) && hyp(e.x - h.x, e.y - h.y) - e.r < far && U.seen(s, e, 0));
+    const P = L.map((e) => [L.reduce((t, f) => t + (hyp(f.x - e.x, f.y - e.y) < r ? (f.boss ? 6 : FOES[f.type].elit ? 3 : 1) : 0), 0), e]).sort((a, b) => b[0] - a[0]);
+    const out = [];
+    for (const [, e] of P) {
+      if (out.length >= n) break;
+      if (out.every((o) => hyp(o.x - e.x, o.y - e.y) >= lluny)) out.push(e);
+    }
+    return out;
+  }
   // El mig de la colla més grossa que hi ha a prop de l'heroi; els forts compten per tres, i un cap final, per sis
   function colla(s, far, r) {
     const h = s.hero;

@@ -6,6 +6,8 @@
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=3480&frags=escuder:7&herois=tots&heroi=escuder" 360 760 2
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=3480&frags=escuder:7&herois=tots&heroi=escuder&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=3480&frags=escuder:7&herois=tots&heroi=escuder&idioma=en&calma=1" 360 600 1
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=especials&dia=20817&safirs=4300" 360 760 2
+//   node tools/play.cjs tools/guions/cofres.cjs "captura=especials&dia=20817&safirs=4300&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=preus&dia=20000&cofres=0,1,1&safirs=300" 360 760 1
 const { alsCofres } = require('./comu.cjs');
 const must = (ok, msg) => {
@@ -64,7 +66,16 @@ module.exports = async (page, shot) => {
       await page.click('.vel.on .heroi-nou .tria');
       await page.waitForTimeout(500);
     }
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(q.get('calma') ? 700 : 1700);
+    // El que ha sortit no es tapa amb el títol ni amb els botons de sota
+    const tapat = await R(() => {
+      const [t, s, p] = ['.obrint > .titol', '.surt-bagul', '.peu-bagul'].map((x) => document.querySelector(`.vel.on ${x}`));
+      if (!s || !s.children.length) return null;
+      const L = [...s.querySelectorAll('.frag-surt, .cosa')].map((x) => x.getBoundingClientRect());
+      const [dalt, baix] = [Math.min(...L.map((r) => r.top)), Math.max(...L.map((r) => r.bottom))];
+      return dalt < t.getBoundingClientRect().bottom - 1 || baix > p.getBoundingClientRect().top + 1 ? [dalt, baix, t.getBoundingClientRect().bottom, p.getBoundingClientRect().top] : null;
+    });
+    must(!tapat, `el que surt queda tapat: ${tapat}`);
   };
   const targ = (id) => page.locator(`.baguls [data-id=${id}]`);
   await alsCofres(page);
@@ -191,7 +202,7 @@ module.exports = async (page, shot) => {
     await foto('gerres');
     await targ('negra').locator('.figura').click();
     await page.waitForSelector('.vel.on .vidre');
-    must((await page.locator('.vel.on .vidre').count()) === 30, 'han de sortir tots els herois');
+    must((await page.locator('.vel.on .vidre').count()) === 30, 'han de sortir tots els herois que s’hi poden trobar');
     must((await page.locator('.vel.on h3 b').allInnerTexts()).join() === '×1,×3,×8,×30' && (await page.locator('.vel.on .vidre small').allInnerTexts()).every((x) => /\d.*%/.test(x)), 'ha de dir quants de cada raresa, i les probabilitats');
     await be('els fragments que en poden sortir');
     await foto('gerra-llista');
@@ -230,6 +241,39 @@ module.exports = async (page, shot) => {
     await page.click('.cap .info');
     await be('com van les gerres');
     await creu();
+  } else if (what === 'especials') {
+    // Les gerres especials: a dalt de tot, amb els dos herois al costat, i només la gerra i el preu
+    await page.click('.apartats [data-sub=gerres]');
+    await page.waitForTimeout(500);
+    const [e, g] = [await page.locator('.especials').boundingBox(), await page.locator('.gerra[data-id=fang]').boundingBox()];
+    must(e && g && e.y + e.height <= g.y, 'han d’anar per sobre de les altres');
+    must((await page.locator('.especials .val').allInnerTexts()).join('|').replace(/[\s.,]/g, '') === '1000|3000' && (await page.locator('.especials .qui .figura').count()) === 2, 'dues gerres, amb els dos herois');
+    await be('les gerres especials');
+    await foto('especials');
+    await page.waitForTimeout(q.get('calma') ? 0 : 3400);
+    await foto('especials-altre');
+    await targ('enfonsada').locator('.figura').click();
+    await page.waitForSelector('.vel.on .vidre');
+    must((await page.locator('.vel.on .vidre.seu').evaluateAll((L) => L.map((x) => x.dataset.id))).join() === 'ofegat,filadora' && (await page.locator('.vel.on .vidre').first().getAttribute('data-id')) === 'ofegat', 'els dos herois han de sortir els primers');
+    await be('el que porta la gerra enfonsada');
+    await foto('especials-llista');
+    await page.locator('.vel.on .vidre[data-id=ofegat]').click();
+    await be('la fitxa de l’Ofegat');
+    await foto('especials-heroi');
+    await page.locator('.vel.on .damunt .creu').click();
+    await creu();
+    let a = await desat();
+    for (const [id, safirs] of [['lligada', 1000], ['enfonsada', 3000]]) {
+      await targ(id).locator('.obre').click();
+      await obert();
+      const b = await desat();
+      must(b.safirs === a.safirs - safirs && JSON.stringify(a.frag) !== JSON.stringify(b.frag), `la gerra ${id}: ${JSON.stringify([a.safirs, b.safirs])}`);
+      await be(`la gerra ${id}`);
+      await foto(`especials-${id}`);
+      await creu();
+      a = b;
+    }
+    must((await page.locator('.especials .obre.car').count()) === 2, 'ja no se’n pot pagar cap');
   } else if (what === 'preus') {
     // Amb la clau del reial, la de la calaixera i 300 safirs: el que s'hi arriba, s'obre i es paga; el que no, no fa res
     const mira = async () => { const s = await desat(); return [s.cofres.or || 0, s.cofres.ferro || 0, s.safirs, s.equip.peces.length + (s.tria ? 1 : 0)].join(); };

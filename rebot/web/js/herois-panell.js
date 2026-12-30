@@ -287,6 +287,7 @@ export function fitxa(c, id, fresc = null) {
     const falta = lv.need - lv.into;
     const p = el('p', 'falten');
     p.append(iconEl(fragIcon(id), 22), el('span', null, falta === 1 ? 'Falta 1 fragment per tenir-lo' : T('Falten {n} fragments per tenir-lo', { n: falta })));
+    if (h.especial) p.lastChild.append(el('small', null, 'Només surt de les gerres especials'));
     peu.append(p, button('Gerres', () => {
       close();
       hubOpen('botiga', 'gerres');

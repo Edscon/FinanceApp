@@ -17,10 +17,11 @@ import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
 const MESOS = { 0: 'gener', 2: 'març', 4: 'maig', 6: 'juliol', 8: 'setembre', 10: 'novembre' }; // els mesos en què s'acaba una temporada
-function finsQuan(k) {
-  const d = new Date(TEMP.ultimDia(k) * 86400000);
+export function finsDia(dia) {
+  const d = new Date(dia * 86400000);
   return T('Fins al {d} de {mes}', { d: d.getUTCDate(), mes: tr(MESOS[d.getUTCMonth()]) });
 }
+const finsQuan = (k) => finsDia(TEMP.ultimDia(k));
 const paisatge = (t) => imatgeEl(`tem_${t.id}`, 'fons');
 // El nivell: la gemma amb el número a dins
 const gemma = (n, mida) => {

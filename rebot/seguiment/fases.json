@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.104",
+ "versio": "0.105",
  "nota_pla": "El que has demanat després de provar la 0.099, en set fases. Cada una es tanca amb captures, una versió nova del joc i l’APK. A l’última es repassa la teva llista punt per punt.",
  "pla": [
   {
@@ -5089,31 +5089,57 @@
   {
    "nom": "Gerres especials i dos herois nous",
    "versio": "0.105",
-   "estat": "en_curs",
-   "resum": "Dos llegendaris que només surten aquí, per temps limitat.",
+   "estat": "fet",
+   "resum": "Dos llegendaris que només surten en dues gerres noves, a dalt de tot i per temps limitat.",
    "fet": [
-    "Dos herois llegendaris nous, l’Ofegat i la Filadora, dibuixats com els altres i amb un efecte propi.",
-    "Una gerra especial petita i una de gran, a dalt de tot, amb els dos herois al costat i el banderí «Temps limitat»."
-   ],
-   "falta": [
-    "Igualar-los amb els altres llegendaris, proves, captures i versió nova."
+    "Dos herois llegendaris nous, dibuixats com els altres: l’Ofegat, que fa sortir tentacles de terra, i la Filadora, que lliga els enemics amb una teranyina i els clava l’agulla.",
+    "Només surten de les gerres especials: ni a les altres gerres, ni als cofres, ni als packs.",
+    "Dues gerres, una de petita (1.000 safirs) i una de gran (3.000), a dalt de tot de la pestanya d’herois, amb l’heroi dibuixat al costat i el banderí «Temps limitat» amb la data de final.",
+    "A la targeta, només la gerra i el preu; en tocar-la surt el que porta sempre i les probabilitats. L’Ofegat i la Filadora hi surten el doble que els altres llegendaris.",
+    "En obrir una gerra gran es veuen tots els fragments de cop, també els llegendaris del final, en qualsevol mida de mòbil.",
+    "Igualats amb els altres llegendaris: jugant sols, els dos arriben tan lluny com la resta.",
+    "Final de la masmorra: la icona de l’anunci ja no tapa el text de «Guanya ×1,5».",
+    "Provat amb totes les proves de regles i cent trenta-cinc recorreguts al navegador, en quatre idiomes."
    ],
    "captures": [
     {
      "fitxer": "shots/679-especials.jpg",
      "peu": "Les gerres especials, amb l’Ofegat."
+    },
+    {
+     "fitxer": "shots/680-filadora.jpg",
+     "peu": "Les mateixes gerres, amb la Filadora."
+    },
+    {
+     "fitxer": "shots/681-contingut-especial.jpg",
+     "peu": "El que porta la gerra gran, en tocar-la."
+    },
+    {
+     "fitxer": "shots/682-oberta.jpg",
+     "peu": "Una gerra gran oberta: tots els fragments a la vista."
+    },
+    {
+     "fitxer": "shots/683-ofegat.jpg",
+     "peu": "Els tentacles de l’Ofegat."
+    },
+    {
+     "fitxer": "shots/684-teranyina.jpg",
+     "peu": "La teranyina de la Filadora."
     }
    ]
   },
   {
    "nom": "Repàs punt per punt",
    "versio": "0.106",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "La teva llista sencera, comprovada dins del joc abans de parar.",
-   "inclou": [
-    "Cada punt del missatge, mirat al joc i arreglat si no és com l’has demanat.",
-    "Proves senceres, captures i versió final."
-   ]
+   "fet": [
+    "Repassats jugant com algú nou: assistència, missions guiades, botiga, cofres, millores, mapes, equip per heroi, enemics i masmorra dels safirs."
+   ],
+   "falta": [
+    "Els punts que queden de la llista, proves senceres i versió final."
+   ],
+   "captures": []
   }
  ],
  "idees": {

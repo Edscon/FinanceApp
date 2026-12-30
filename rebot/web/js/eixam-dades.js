@@ -151,7 +151,7 @@ export const EXTRES = {
 export const INICI = { fanaler: 'orbes', arlequi: 'fantasma', arna: 'espurna', roc: 'tall', cremallot: 'polvora', vibria: 'polvora', escuder: 'tall', carter: 'ganivet',
   errant: 'martell', soldat: 'tall', lladre: 'ganivet', timbaler: 'tro', abellaire: 'rusc', homuncle: 'orbes', cervol: 'oliba', arnau: 'tall',
   mercenaria: 'ganivet', frare: 'encenser', llop: 'baldufa', nigromant: 'fantasma', botxi: 'tall', ocellaire: 'oliba', gargola: 'martell', astrologa: 'orbes',
-  bruixa: 'encenser', titellaire: 'fantasma', metge: 'encenser', rei: 'tall', hivernera: 'oliba', dalla: 'tall' };
+  bruixa: 'encenser', titellaire: 'fantasma', metge: 'encenser', rei: 'tall', hivernera: 'oliba', dalla: 'tall', ofegat: 'martell', filadora: 'fantasma' };
 
 // El tret de cada heroi: el que el fa jugar la nit d'una altra manera. Surt del que ja és al mode de rebots, i cada un s'enganxa
 // a un gest diferent: els fanals, el molinet, arrencar a caminar, empènyer, aturar-se, rebre un cop.
@@ -223,6 +223,11 @@ export const TRETS = {
   hivernera: { name: 'Gebre', mena: 'glac', icon: 't_gebre', pas: 1, hp: 6, crit: 0.05, hint: 'Acosta-t’hi, glaça’ls i trenca’ls', desc: 'Els enemics que té a prop es van glaçant. El primer cop que reben els fa a miques: {a} de mal als del voltant, i si també són glaçats, es trenquen en cadena.', diu: { a: [32, 41, 52, 67] }, mesura: 'En trencar-se, {a} de mal', q: { r: 56, temps: 1.1, cap: 2.2, cada: 0.22, gel: 2.6, esclat: 30, cadena: 0.09, dmg: [32, 41, 52, 67] } },
   // tall i fort: per sota de quina part de la vida els remata, els petits i els forts. anima: el que dona cada ànima. volta: segons que triga a fer-la
   dalla: { name: 'Sega', mena: 'tall', icon: 't_sega', pas: 1, hp: 6, crit: 0.05, hint: 'La dalla remata els que estan ferits', desc: 'Cada 5 s la dalla fa la volta i remata els enemics a qui queda poca vida. Cada ànima que recull li dona un 1 % més de mal, fins a un {a} %.', diu: { a: [22, 30, 38, 48] }, mesura: 'Les ànimes sumen fins a un {a} % de mal', q: { cd: 5, r: 68, volta: 0.5, tall: 0.45, fort: 0.2, anima: 0.01, max: [22, 30, 38, 48], dmg: [26, 33, 42, 54] } },
+  // Els dos de les gerres especials.
+  // n: quants tentacles. far: fins a quina distància busquen gent. lluny: el que hi ha, com a mínim, entre l'un i l'altre. obre: el que triga l'aigua a obrir-se abans que surtin. puja: el que triguen a sortir. agafa: el que estrenyen. baixa: el que triguen a tornar-se'n. r: fins on arriben. estreny: el mal del final, en parts del primer cop
+  ofegat: { name: 'Tentacles', mena: 'cop', icon: 't_tentacles', pas: 0.95, hp: 8, crit: 0.05, hint: 'Porta’ls junts: els tentacles els agafen', desc: 'Cada 4 s surten {a} tentacles sota els enemics més junts: els agafen, els estrenyen i els deixen clavats un segon. Té un cor més.', diu: { a: [3, 4, 5, 6] }, mesura: 'Surten {a} tentacles', q: { cd: 4, n: [3, 4, 5, 6], far: 118, lluny: 34, obre: 0.32, puja: 0.16, agafa: 1, baixa: 0.3, r: 25, tira: 40, estreny: 1.4, dmg: [24, 31, 40, 52] } },
+  // n: quants fils. far: fins a quina distància lliga. on: a quina distància de la Filadora teixeix la teranyina, com a molt. llanca: el que triga el fil a arribar. tira: el que triga a arrossegar-los. r: el que fa de gran. clava: segons que s'hi queden enganxats. fort: el mal de més als que no es deixen arrossegar
+  filadora: { name: 'Teranyina', mena: 'esperit', icon: 't_teranyina', pas: 1.05, hp: 6, crit: 0.05, hint: 'Els lliga, els ajunta i l’agulla els travessa', desc: 'Cada 5 s lliga {a} enemics amb els seus fils i els arrossega fins a una teranyina. Quan hi són tots, l’agulla els travessa.', diu: { a: [9, 12, 15, 19] }, mesura: 'Lliga {a} enemics', q: { cd: 5, n: [9, 12, 15, 19], far: 125, on: 70, llanca: 0.16, tira: 0.42, r: 30, clava: 1.3, fort: 1.5, dmg: [52, 67, 86, 112] } },
 };
 // El mal dels trets creix amb el nivell de la nit, perquè no es quedin enrere: un 12 % per nivell
 export const TRET_NIVELL = 0.12;

@@ -56,7 +56,8 @@ FINALS, AMPLE = ['perd', 'guany'], 600
 # Els trets dels herois, cada un en el seu fitxer
 TRETS = '''t_encenedor t_gir t_aleteig t_estampada t_metxa t_alenada t_armadura t_carta t_llancada t_trossos t_espoli t_redoble
 t_guardia t_elements t_llumetes t_cavall t_virot t_cercle t_lluna t_fossa t_sentencia t_ocell t_pedra t_planetes
-t_gripaus t_titelles t_pesta t_tribut t_gebre t_sega'''.split()
+t_gripaus t_titelles t_pesta t_tribut t_gebre t_sega
+t_tentacles t_teranyina'''.split()
 QUADRAT = 30  # el costat, en unitats de la maqueta, del quadrat dels motius, amb l'origen al mig
 FULLS = {'icones_inici': INICI, 'icones': RESTA, 'icones_casa': CASA, 'icones_equip': EQUIP, 'icones_fos': MOTIUS}
 IGUAL = {'heartHalf': 'heart', 'heartEmpty': 'heart'}  # els tres cors han de quedar clavats l'un sobre l'altre

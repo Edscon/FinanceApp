@@ -38,7 +38,7 @@ CAPS = dict(
 HEROIS = dict(fanaler=.89, arlequi=.92, arna=.95, roc=.88, cremallot=1, vibria=1.02, escuder=.95, escuder_sol=.82, carter=1,
     errant=.8, soldat=.8, lladre=.88, timbaler=.95, abellaire=.98, homuncle=.92, cervol=.88, arnau=.98,
     mercenaria=.92, frare=.88, llop=1.04, nigromant=.9, botxi=.93, gargola=.98, ocellaire=.95, astrologa=.96,
-    bruixa=.92, titellaire=.92, metge=.92, rei=.95, hivernera=.92, dalla=.88,
+    bruixa=.92, titellaire=.92, metge=.92, rei=.95, hivernera=.92, dalla=.88, ofegat=.93, filadora=.9,
     neu_fanaler=.89, gala_arlequi=.92)  # els aspectes, a la mida del seu heroi (fig_vestits.py)
 # Les postures van a la mida del seu personatge: «_a», a punt d'atacar (o de saltar); «_f», rebent un cop; i els herois, «_c» i «_d», una passa i l'altra.
 # Les dels herois són al fitxer de cada un (art/maquetes/fig_heroi_*.py); les altres, a postures.py
@@ -51,7 +51,7 @@ POSTURES = {f'{n}_a': {**ENEMICS, **CAPS}[n] for n in AMB_ATAC} | {f'{h}{s}': e 
 DELTRET = dict(errant_x1=1, soldat_x1=1, soldat_x2=.9, soldat_x3=.9, lladre_x1=.95, mercenaria_x1=1, frare_x1=.95, llop_x1=1, llop_x2=1.3, arnau_x1=1, arnau_x2=1, nigromant_x1=.9, nigromant_x2=1, botxi_x1=1, gargola_x1=.98, gargola_x2=1,
     ocellaire_x1=.8, ocellaire_x2=.8, astrologa_x1=1, astrologa_x2=1, astrologa_x3=1, astrologa_x4=1, astrologa_x5=.9,
     bruixa_x1=1, bruixa_x2=.9, metge_x1=.9, titellaire_x1=.95, titellaire_x2=.95, rei_x1=1, rei_x2=1,
-    hivernera_x1=1, hivernera_x2=.8, dalla_x1=1.35, dalla_x2=.85, vibria_x1=1.5, vibria_x2=1.5)
+    hivernera_x1=1, hivernera_x2=.8, dalla_x1=1.35, dalla_x2=.85, ofegat_x1=1, ofegat_x2=1, filadora_x1=1, filadora_x2=1, vibria_x1=1.5, vibria_x2=1.5)
 BOLES = {f'{h}_bola': .82 for h in HEROIS} | {'escuder_sol_bola': .62, 'carbassa_bola': .76}  # giren: l'origen és el centre, que a la maqueta és a 9 unitats de terra
 OBJECTES = dict(
     roca=.68, roca_panta=.68, roca_brasa=.68, roca_geoda=.68, roca_vetlla=.7,
@@ -60,7 +60,7 @@ OBJECTES = dict(
     esquerda=.68, esquerda_tocada=.68, mercader=.84, erico=.98, casera=.88, fornal=.9, taula_te=.62, llit=.86, carbo=.66, armadura=1, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
     cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74)
 # Els cofres i les gerres del campament (fig_baguls.py): a la seva pantalla es veuen ben grossos
-BAGULS = {n: .75 for n in 'bagul_vell bagul_triar bagul_rei bagul_ferrer gerra_fang gerra_negra gerra_reial'.split()}
+BAGULS = {n: .75 for n in 'bagul_vell bagul_triar bagul_rei bagul_ferrer gerra_fang gerra_negra gerra_reial gerra_lligada gerra_enfonsada'.split()}
 # El camp de nit de L'Eixam (fig_camp.py)
 NIT = dict(
     nit_tomba1=.92, nit_tomba2=.88, nit_creu1=.95, nit_creu2=.9, nit_angel=1.05, nit_arbre1=1.25, nit_arbre2=1, nit_tanca1=.88, nit_tanca2=.88, nit_tanca3=.88,
@@ -154,7 +154,7 @@ FULLS = [
         garsa garsa_a oliba oliba_a monjo monjo_a llot llot_a bomba bomba_a orbe carta foc? focblau? toll_cera teranyina terra_manta roca roca_panta bota
         terra_cera terra_fulles terra_palla terra_ossos terra_petjades terra_plomes terra_rotllo terra_carro terra_cendra terra_ferros terra_toll terra_encenalls terra_claus
         nit_estelles nit_runes columna runa'''),
-    ('baguls', 'bagul_* gerra_fang gerra_negra gerra_reial'),  # els cofres del campament: amb l'inici
+    ('baguls', 'bagul_* gerra_fang gerra_negra gerra_reial gerra_lligada gerra_enfonsada'),  # els cofres del campament: amb l'inici
     ('ulti', 'diable* corb* u_*'),  # es baixa de fons: la primera ulti no surt fins al primer enemic fort
     ('cementiri', '''rata* ratpenat* calavera* llot* taut* guardia* enterramorts* banyut* gegant* boc boc_a campana* batall baula clot corda_cap* nit_* portal_cementiri roca_vetlla
         terra_tardor terra_cercle'''),

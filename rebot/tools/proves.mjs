@@ -1188,13 +1188,14 @@ test('els fragments: a quins herois toquen, no en surten de més i, quan ja no e
   // Un heroi que ja és al màxim no surt, i no n'hi diu cap
   const ple = Object.assign(META.newSave(), { heroes: ['fanaler', 'roc'], lvl: { roc: HL.HERO_MAX } });
   assert.equal(FRAG.oportunitats(ple, 'fang')[0].roc, 0);
-  // Obrint gerres i més gerres: tothom arriba al màxim, ningú no en té de més, i llavors surten granats
+  // Obrint gerres i més gerres: tothom arriba al màxim, ningú no en té de més, i llavors surten granats. Els de les gerres especials, d'aquestes no en surten
   const save = META.newSave();
+  const tots = META.HERO_IDS.filter((id) => !HEROES[id].especial);
   for (let i = 0; i < 1500; i++) {
     FRAG.deGerra(save, 'reial', r);
     for (const id of save.heroes) while (META.levelUp(save, id));
   }
-  assert.deepEqual([save.heroes.length, save.frag, META.HERO_IDS.every((id) => META.heroLevel(save, id).level === HL.HERO_MAX)], [META.HERO_IDS.length, {}, true]);
+  assert.deepEqual([save.heroes.length, save.frag, tots.every((id) => META.heroLevel(save, id).level === HL.HERO_MAX)], [tots.length, {}, true]);
   const buit = FRAG.deGerra(save, 'negra', r);
   assert.deepEqual([buit.frags, buit.granats], [[], FRAG.GERRES.negra.n.reduce((t, n, q) => t + n * FRAG.GRANATS[q], 0)]);
   // El desat: anada i tornada, i el que ve malmès
@@ -1226,6 +1227,63 @@ test('la Benedicció: fins a quatre llegendaris, es treuen i es posen, i no val 
   assert.deepEqual(COFRES.GERRA_IDS.filter((id) => FRAG.GERRES[id].beneida), ['reial']);
 });
 
+test('les gerres especials: dues, més cares que les seves iguals, i les úniques d’on surten l’Ofegat i la Filadora', () => {
+  assert.deepEqual([COFRES.ESPECIAL_IDS, HL.ESPECIALS], [['lligada', 'enfonsada'], ['ofegat', 'filadora']]);
+  assert.ok(HL.ESPECIALS.every((id) => HL.rarDe(id) === 3 && !HL.deRaresa(3).includes(id) && HL.deRaresa(3, true).includes(id)));
+  assert.equal(HL.NORMALS.length + 2, Object.keys(HEROES).length);
+  const [petita, gran] = COFRES.ESPECIAL_IDS;
+  for (const [e, n] of [[petita, 'negra'], [gran, 'reial']]) {
+    assert.ok(COFRES.COFRES[e].safirs > COFRES.COFRES[n].safirs && FRAG.GERRES[e].n.every((x, r) => x >= FRAG.GERRES[n].n[r]) && !FRAG.GERRES[e].beneida, e);
+    const s = META.newSave();
+    const P = FRAG.oportunitats(s, e)[3];
+    // El doble de sovint que els altres. I si la Benedicció està posada, aquí no hi compta
+    assert.ok(HL.ESPECIALS.every((id) => HL.deRaresa(3).every((o) => Math.abs(P[id] - 2 * P[o]) < 1e-6)) && Math.abs(Object.values(P).reduce((a, b) => a + b, 0) - FRAG.GERRES[e].de[3]) < 1e-9, e);
+    FRAG.beneeix(s, 'vibria');
+    assert.deepEqual(FRAG.oportunitats(s, e)[3], P);
+    // El que n'està a punt surt més; i un altre llegendari a mig fer no els passa al davant
+    s.frag = { filadora: 3, dalla: 20 };
+    const Q = FRAG.oportunitats(s, e)[3];
+    assert.ok(Q.filadora > Q.ofegat && Q.ofegat > Q.dalla && Math.abs(Q.dalla - Q.vibria) < 1e-9, e);
+    // El que hi diu i el que en surt van a l'una
+    const r = rng(e === petita ? 105 : 106);
+    const N = 4000;
+    const cops = {};
+    let total = 0;
+    for (let i = 0; i < N; i++) {
+      const u = META.newSave();
+      const { frags } = FRAG.deGerra(u, e, r);
+      for (const f of frags) if (HL.rarDe(f.id) === 3) cops[f.id] = (cops[f.id] || 0) + 1;
+      total += frags.reduce((t, f) => t + (HL.rarDe(f.id) === 3 ? f.n : 0), 0);
+    }
+    assert.equal(total, N * FRAG.GERRES[e].n[3]);
+    for (const id of HL.deRaresa(3, true)) assert.ok(Math.abs(cops[id] / N - P[id]) < 0.035, `${e} ${id} ${cops[id] / N} ${P[id]}`);
+  }
+  // Enlloc més: ni a les altres gerres, ni a l'assistència, als packs, al Corb, a la botiga del dia o als passis
+  const r = rng(107);
+  const s = META.newSave();
+  for (let i = 0; i < 400; i++) for (const id of COFRES.GERRA_IDS) assert.ok(!FRAG.deGerra(META.newSave(), id, r).frags.some((f) => HL.ESPECIALS.includes(f.id)), id);
+  for (let dia = 20000; dia < 20120; dia++) {
+    const t = JSON.stringify([BOTIGA.parada(s, dia).L, BOTIGA.packs(s, dia), CORB.LOTS]);
+    assert.ok(!/ofegat|filadora/.test(t), `${dia}`);
+  }
+  assert.ok(!/ofegat|filadora/.test(JSON.stringify([TEMPORADA.TEMPORADES, MISSIONS.COFRES, MISSIONS.COLUMNES, ASSIST.MENES])));
+  // I els altres comptes no els demanen: la colla completa es fa amb els trenta de sempre
+  assert.equal(CODEX.FITES.find((f) => f.id === 'herois').goal, HL.NORMALS.length);
+});
+
+test('les gerres especials: fins al 28 del segon mes de cada temporada, i tornen amb la que ve', () => {
+  const dia = (a, m, d) => Math.round(Date.UTC(a, m - 1, d) / 86400000);
+  const ara = COFRES.especials(dia(2026, 12, 30));
+  assert.deepEqual(ara, { hi: true, fins: dia(2027, 1, 28), torna: dia(2027, 2, 1) });
+  assert.deepEqual([28, 29, 31].map((d) => COFRES.especials(dia(2027, 1, d)).hi), [true, false, false]);
+  assert.deepEqual(COFRES.especials(dia(2027, 2, 1)), { hi: true, fins: dia(2027, 3, 28), torna: dia(2027, 4, 1) });
+  for (let d = dia(2026, 12, 1); d < dia(2028, 6, 1); d++) {
+    const e = COFRES.especials(d);
+    const k = TEMPORADA.quina(d);
+    assert.ok(e.torna === TEMPORADA.comenca(k + 1) && e.fins < TEMPORADA.ultimDia(k) && e.fins > TEMPORADA.comenca(k) && e.hi === d <= e.fins, `${d}`);
+  }
+});
+
 test('obrir un cofre: cada un amb la seva clau i, els bons, si no n’hi ha prou, amb safirs; les gerres, sempre amb safirs', () => {
   const obre = (id, n, posa) => {
     const s = Object.assign(META.newSave(), posa);
@@ -1234,7 +1292,7 @@ test('obrir un cofre: cada un amb la seva clau i, els bons, si no n’hi ha prou
     return { p, got, s };
   };
   const altra = (id) => COFRES.COFRE_IDS.find((x) => x !== id);
-  const ambClau = COFRES.COFRE_IDS.filter((id) => !COFRES.GERRA_IDS.includes(id));
+  const ambClau = COFRES.COFRE_IDS.filter((id) => !COFRES.COFRES[id].gerra);
   for (const id of ambClau) {
     const d = COFRES.COFRES[id];
     // Una clau, un cofre: els safirs no es toquen
@@ -1261,7 +1319,7 @@ test('obrir un cofre: cada un amb la seva clau i, els bons, si no n’hi ha prou
   }
   assert.equal(new Set(ambClau.map((id) => COFRES.COFRES[id].clau)).size, ambClau.length);
   // Les gerres no tenen clau, i la d'un desat d'abans torna els safirs que val
-  for (const id of COFRES.GERRA_IDS) {
+  for (const id of [...COFRES.GERRA_IDS, ...COFRES.ESPECIAL_IDS]) {
     const { safirs, clau } = COFRES.COFRES[id];
     let x = obre(id, 1, { safirs: safirs + 5 });
     assert.deepEqual([clau, x.p.amb, !!x.got, x.s.safirs], [undefined, 'safir', true, 5], id);
@@ -9516,8 +9574,8 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
     assert.deepEqual([1, 3, 6, 9, 10].map((l) => HL.alEixam(id, l).rank), [0, 1, 2, 3, 3], id);
     assert.equal(EIX.create({ hero: id, rank: 9 }).tret.rang, 3);
     assert.equal(EIX.create({ hero: id }).pace, d.pas);
-    // A l'Eixam tothom entra amb tres cors; el Cavaller errant, l'Arnau, el Monjo, el Botxí i la Bruixa, amb quatre, i el Roc amb cinc. Qui en té de més, ho diu
-    assert.equal(d.hp, { roc: 10, errant: 8, arnau: 8, frare: 8, botxi: 8, bruixa: 8 }[id] || 6, id);
+    // A l'Eixam tothom entra amb tres cors; el Cavaller errant, l'Arnau, el Monjo, el Botxí, la Bruixa i l'Ofegat, amb quatre, i el Roc amb cinc. Qui en té de més, ho diu
+    assert.equal(d.hp, { roc: 10, errant: 8, arnau: 8, frare: 8, botxi: 8, bruixa: 8, ofegat: 8 }[id] || 6, id);
     assert.equal(d.hp > 6, /un cor més|dos cors més/.test(d.desc), id);
     assert.deepEqual([EIX.create({ hero: id }).hero.hp, HL.alEixam(id).hp], [d.hp, d.hp], id);
   }
@@ -9555,6 +9613,9 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
   iguals(Q.rei.q.dmg, Q.rei.diu.a);
   iguals(Q.hivernera.q.dmg, Q.hivernera.diu.a);
   iguals(Q.dalla.q.max.map((x) => x * Q.dalla.q.anima * 100), Q.dalla.diu.a);
+  iguals(Q.ofegat.q.n, Q.ofegat.diu.a);
+  iguals(Q.filadora.q.n, Q.filadora.diu.a);
+  assert.ok(Q.ofegat.desc.includes(`Cada ${Q.ofegat.q.cd} s`) && Q.ofegat.q.agafa === 1 && Q.ofegat.hp === 8 && Q.filadora.desc.includes(`Cada ${Q.filadora.q.cd} s`));
   assert.ok(Q.bruixa.desc.includes(`Cada ${Q.bruixa.q.cd} s`) && Q.bruixa.desc.includes(`durant ${Q.bruixa.q.dura} s`) && Q.bruixa.q.mes === 1 && Q.titellaire.desc.includes(`${Q.titellaire.q.viu} s cada un`) && Q.metge.desc.includes(`Cada ${Q.metge.q.cd} s`) && Q.metge.desc.includes(`durant ${Q.metge.q.dura} s`) && Q.metge.q.n === 4 && Q.metge.q.salts === 2 && Q.rei.desc.includes(`Cada ${Q.rei.q.cd} s`) && Q.rei.q.anells === 3 && Q.rei.q.or === 1 && Q.dalla.desc.includes(`Cada ${Q.dalla.q.cd} s`) && Q.vibria.desc.includes(`Cada ${Q.vibria.q.cd} s`));
   assert.ok(Q.nigromant.desc.includes(`Cada ${Q.nigromant.q.cd} s`) && Q.nigromant.desc.includes(`Cada ${Q.nigromant.q.anima} que`) && Q.botxi.desc.includes(`Cada ${Q.botxi.q.cd} s`) && Q.botxi.q.terc === 0.33 && Q.gargola.desc.includes(`Cada ${Q.gargola.q.cd} s`) && Q.gargola.desc.includes(`${String(Q.gargola.q.dura).replace('.', ',')} s`) && Q.astrologa.desc.includes(`Cada ${Q.astrologa.q.cd} s`));
   // Cada rang és millor que l'anterior
@@ -9565,7 +9626,7 @@ test('l’Eixam, els trets: cada heroi en té un, amb quatre rangs, i el que diu
   assert.ok(puja(Q.homuncle.q.reac) && puja(Q.homuncle.q.dmg) && puja(Q.cervol.q.n) && puja(Q.cervol.q.dmg) && puja(Q.arnau.q.cada, -1) && puja(Q.arnau.q.dmg) && puja(Q.arnau.q.dps));
   assert.ok(puja(Q.mercenaria.q.dmg) && puja(Q.frare.q.r) && puja(Q.frare.q.dmg) && puja(Q.llop.q.dura) && puja(Q.llop.q.dmg) && puja(Q.nigromant.q.dps));
   assert.ok(puja(Q.botxi.q.dmg) && puja(Q.ocellaire.q.mes) && puja(Q.ocellaire.q.dmg) && puja(Q.gargola.q.dmg) && puja(Q.astrologa.q.dmg) && puja(Q.astrologa.q.estels) && puja(Q.astrologa.q.estel));
-  assert.ok(puja(Q.bruixa.q.n) && puja(Q.bruixa.q.dmg) && puja(Q.titellaire.q.max) && puja(Q.titellaire.q.dmg) && puja(Q.metge.q.dps) && puja(Q.rei.q.dmg) && puja(Q.hivernera.q.dmg) && puja(Q.dalla.q.max) && puja(Q.dalla.q.dmg));
+  assert.ok(puja(Q.bruixa.q.n) && puja(Q.bruixa.q.dmg) && puja(Q.titellaire.q.max) && puja(Q.titellaire.q.dmg) && puja(Q.metge.q.dps) && puja(Q.rei.q.dmg) && puja(Q.hivernera.q.dmg) && puja(Q.dalla.q.max) && puja(Q.dalla.q.dmg) && puja(Q.ofegat.q.n) && puja(Q.ofegat.q.dmg) && puja(Q.filadora.q.n) && puja(Q.filadora.q.dmg));
   // L'armadura sempre cau abans de refer-se
   for (let r = 0; r < 4; r++) assert.ok(Q.escuder.q.refa[r] > Q.escuder.q.planta[r] + 3);
   // El mal del tret creix amb el nivell de la nit
@@ -10522,6 +10583,56 @@ test('l’Eixam, la Dalla: la volta remata els que ja estan ferits, i les ànime
   assert.equal(s.tret.n, Q.max[0]);
 });
 
+test('l’Eixam, l’Ofegat: els tentacles surten sota els més junts, els claven i estrenyen', () => {
+  const Q = ED.TRETS.ofegat.q;
+  const s = nit({ hero: 'ofegat' });
+  const A = [[60, 0], [70, 8], [64, -9]].map(([x, y]) => gent(s, 'rata', x, y, { hp: 1e6, maxHp: 1e6, stun: 1e9, cd: 1e9 }));
+  const B = [[-60, 30], [-66, 40]].map(([x, y]) => gent(s, 'rata', x, y, { hp: 1e6, maxHp: 1e6, stun: 1e9, cd: 1e9 }));
+  const sol = ninot(s, 0, 90);
+  const quart = ninot(s, 20, -90);
+  const cap = gent(s, 'banyut', 62, 20, { hp: 1e6, maxHp: 1e6, stun: 0, cd: 1e9, spd: 0 });
+  s.tret.t = Q.cd;
+  assert.ok(mira(s, 0.05).some((e) => e.t === 'aigua' && e.n === Q.n[0]));
+  assert.ok([...A, ...B].every((e) => e.hp === 1e6), 'abans de sortir no fan mal');
+  // Mai dos al mateix lloc, i el primer, on n'hi ha més
+  const L = s.tret.L.map((c) => [c.x, c.y]);
+  assert.ok(Math.hypot(L[0][0] - 62, L[0][1] - 4) < 20, `${L[0]}`);
+  for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(L[i][0] - L[j][0], L[i][1] - L[j][1]) >= Q.lluny);
+  const ev = mira(s, Q.obre + Q.puja + 0.2);
+  assert.equal(ev.filter((e) => e.t === 'tentacle').length, Q.n[0]);
+  const cop = 1e6 - A[0].hp;
+  assert.ok(cop > 0 && A.every((e) => e.clavat > s.t) && !(cap.clavat > s.t) && cap.hp < 1e6);
+  assert.ok(sol.hp === 1e6 || quart.hp === 1e6, 'amb tres tentacles no arriben a tot arreu');
+  const ev2 = mira(s, Q.agafa + 0.2);
+  assert.equal(ev2.filter((e) => e.t === 'esclat' && e.k === 'tentacle').length, Q.n[0]);
+  assert.ok(1e6 - A[0].hp > cop * (1 + Q.estreny) * 0.9);
+  mira(s, 0.6);
+  assert.equal(s.tret.L.length, 0);
+});
+
+test('l’Eixam, la Filadora: lliga els de prop, els arrossega a la teranyina i l’agulla els travessa tots', () => {
+  const Q = ED.TRETS.filadora.q;
+  const s = nit({ hero: 'filadora' });
+  const L = [[80, 0], [96, 20], [70, 34], [90, -26], [60, -40]].map(([x, y]) => gent(s, 'rata', x, y, { hp: 1e6, maxHp: 1e6 }));
+  const lluny = ninot(s, -170, 0);
+  const cap = gent(s, 'banyut', 100, 40, { hp: 1e6, maxHp: 1e6, cd: 1e9 });
+  s.tret.t = Q.cd;
+  assert.ok(mira(s, 0.05).some((e) => e.t === 'teranyina'));
+  const w = s.tret.L[0];
+  assert.ok(Math.hypot(w.x - s.hero.x, w.y - s.hero.y) <= Q.on + 1e-6 && !w.fils.includes(lluny.id) && w.fils.length === 6);
+  assert.ok(mira(s, Q.llanca + Q.tira + 0.03).some((e) => e.t === 'agulla' && e.n === 6));
+  assert.ok(L.every((e) => Math.hypot(e.x - w.x, e.y - w.y) < w.r && e.hp < 1e6 && e.clavat > s.t), 'no hi són tots');
+  assert.ok(cap.hp < 1e6 && Math.hypot(cap.x - w.x, cap.y - w.y) > 12 && lluny.hp === 1e6, 'als forts els fa mal, però no els arrossega');
+  mira(s, Q.clava + 0.1);
+  assert.equal(s.tret.L.length, 0);
+  // No en lliga més dels que toca
+  const u = nit({ hero: 'filadora' });
+  for (let i = 0; i < 20; i++) ninot(u, 60 + (i % 5) * 9, -20 + Math.floor(i / 5) * 9);
+  u.tret.t = Q.cd;
+  mira(u, 0.05);
+  assert.equal(u.tret.L[0].fils.length, Q.n[0]);
+});
+
 test('l’Eixam: totes les millores permanents hi compten', () => {
   const res = JSON.stringify(HL.alEixam('fanaler', 1, META.metaOf(META.newSave())));
   for (const u of META.UPGRADES) assert.notEqual(JSON.stringify(HL.alEixam('fanaler', 1, META.metaOf({ ...META.newSave(), mil: { [u.id]: 1 } }))), res, u.id);
@@ -10580,6 +10691,8 @@ test('l’Eixam, els trets: el que es porta de fora també hi compta, i la nit e
     ['rei', (u) => (ninot(u, 40, 0), (u.tret.t = 9), mira(u, 0.2))],
     ['hivernera', (u) => (ninot(u, 40, 0), ninot(u, 30, 20), mira(u, 1.6))],
     ['dalla', (u) => (ninot(u, 40, 0), ninot(u, 0, 40, { hp: 10 }), (u.tret.t = 9), mira(u, 0.3))],
+    ['ofegat', (u) => (ninot(u, 60, 0), ninot(u, -50, 20), (u.tret.t = 9), mira(u, 0.7))],
+    ['filadora', (u) => (gent(u, 'rata', 60, 0, { hp: 1e6, maxHp: 1e6 }), ninot(u, 40, 30), (u.tret.t = 9), mira(u, 0.4))],
   ]) {
     const u = EIX.create({ seed: 8, hero, rank: 2, hp: 999 });
     prepara(u);

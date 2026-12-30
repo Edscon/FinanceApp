@@ -6,6 +6,7 @@ import { levelAt } from './run.js';
 import { progress } from './missions.js';
 import { guarda, deCofre, LLOC_IDS, PECES } from './equip.js';
 import { deGerra } from './fragments.js';
+import { mesDe, primerDia } from './passis.js';
 
 // clau: com es diu la seva. safirs: el que costa obrir-lo sense clau; si no n'hi ha, només amb clau.
 // granats: de…a. gift: la probabilitat d'una relíquia de sortida, per als rebots. espelma: la d'una espelma blava.
@@ -19,12 +20,16 @@ export const COFRES = {
   fang: { name: 'Gerra de fang', art: 'gerra_fang', gerra: true, safirs: 225 },
   negra: { name: 'Gerra negra', art: 'gerra_negra', gerra: true, safirs: 750 },
   reial: { name: 'Gerra reial', art: 'gerra_reial', gerra: true, safirs: 2500 },
+  // Les dues especials: només hi són una part de cada temporada, i són les úniques que porten l'Ofegat i la Filadora
+  lligada: { name: 'Gerra lligada', art: 'gerra_lligada', gerra: true, especial: true, safirs: 1000 },
+  enfonsada: { name: 'Gerra enfonsada', art: 'gerra_enfonsada', gerra: true, especial: true, safirs: 3000 },
 };
 export const iconaClau = (id) => `clau_${id}`;
 export const COFRE_IDS = Object.keys(COFRES);
 export const BASICS = COFRE_IDS.filter((id) => COFRES[id].dia);
 export const BONS = COFRE_IDS.filter((id) => COFRES[id].nivells);
-export const GERRA_IDS = COFRE_IDS.filter((id) => COFRES[id].gerra);
+export const GERRA_IDS = COFRE_IDS.filter((id) => COFRES[id].gerra && !COFRES[id].especial);
+export const ESPECIAL_IDS = COFRE_IDS.filter((id) => COFRES[id].especial);
 export const DEU = 10; // els que s'obren de cop, com a molt
 export const REBAIXA = 0.9; // el que es paga, en safirs, quan s'obren de deu en deu
 export const GIFT_MAX = 3; // relíquies de sortida que es poden guardar
@@ -35,6 +40,16 @@ export const claus = (save) => COFRE_IDS.reduce((n, id) => n + (save.cofres[id] 
 export function donaClau(save, id, n = 1) {
   if (COFRES[id].gerra) save.safirs += COFRES[id].safirs * n;
   else save.cofres[id] = (save.cofres[id] || 0) + n;
+}
+
+// ---------- Les gerres especials ----------
+
+// Cada temporada (dos mesos, vegeu temporada.js) hi són fins al 28 del segon mes. Retorna { hi: si avui hi són, fins: el darrer dia, torna: quan tornen }
+export const FINS = 28;
+export function especials(dia) {
+  const mes = 2 * Math.floor((mesDe(dia) + 1) / 2); // el segon mes de la temporada
+  const fins = primerDia(mes) + FINS - 1;
+  return { hi: dia <= fins, fins, torna: primerDia(mes + 1) };
 }
 
 // ---------- Obrir-ne ----------

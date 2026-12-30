@@ -66,7 +66,7 @@ export function passa(nom, f) {
 const LLUM = { fanaler: '#62eaff', arlequi: '#ff6aa8', arna: '#c79bff', roc: '#8dff9a', cremallot: '#ff8a3a', vibria: '#ff8a3a', escuder: '#ffb450', carter: '#8fdcff',
   errant: '#cfe6ff', soldat: '#6fb8ff', lladre: '#ffb03a', timbaler: '#ffb648', abellaire: '#ffc640', homuncle: '#a6ff4a', cervol: '#5ff0d0', arnau: '#ff4a26',
   mercenaria: '#c8ff4a', frare: '#b06aff', llop: '#ffd23a', nigromant: '#5dff8a', botxi: '#ff7a2e', ocellaire: '#ff9a38', gargola: '#4fd0ff', astrologa: '#ffd66a',
-  bruixa: '#ff5ad8', titellaire: '#ff4a5e', metge: '#ffdf3a', rei: '#ff5a90', hivernera: '#a8e4ff', dalla: '#6affbe' };
+  bruixa: '#ff5ad8', titellaire: '#ff4a5e', metge: '#ffdf3a', rei: '#ff5a90', hivernera: '#a8e4ff', dalla: '#6affbe', ofegat: '#38f0dc', filadora: '#ff5aa0' };
 export const llumDe = (name) => LLUM[name] || PAL.spirit;
 
 function canvas(w, h) {
