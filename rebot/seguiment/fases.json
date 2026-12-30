@@ -4,7 +4,7 @@
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
  "versio": "0.106",
- "nota_pla": "El que vas demanar després de provar la 0.099 està fet, en set fases, i repassat punt per punt. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "nota_pla": "Aquí hi ha el que has anat demanant després de provar la 0.106. En acabar aquesta fase, m’aturo; l’última, la de pensar com millorar el joc, començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5166,6 +5166,27 @@
      "peu": "Corrent cap a la dreta: els enemics venen junts per l’esquerra."
     }
    ]
+  },
+  {
+   "nom": "Tot ben encaixat, i sons i música nous",
+   "versio": "0.107",
+   "estat": "en_curs",
+   "resum": "El que has demanat després de provar la 0.106: lletra més petita, monedes i textos al mig del seu requadre, sons de fusta i música per a la pàgina principal.",
+   "fet": [
+    "Lletra una mica més petita a tot el joc.",
+    "Premis: la moneda i la xifra, totes dues al mig de la caixa i sense tocar la vora.",
+    "Botons amb preu o amb anunci: el text i la icona, centrats i dins del filet."
+   ],
+   "falta": [
+    "Acabar de repassar els botons i les caixes de totes les pantalles, en els quatre idiomes i en mòbils petits.",
+    "Assistència: el dia 7, sense text, només amb la peça de l’heroi i més gros que els altres dies.",
+    "So nou en canviar de pestanya, de fusta.",
+    "So de colpejar un enemic: tornar al d’abans.",
+    "Monstre pacífic: que surti força menys i que, en vèncer-lo, deixi un cofre especial seu amb safirs.",
+    "Buscar errors a tot el joc i arreglar els que surtin.",
+    "Resum curt de què cal per publicar a la Play Store i per activar els anuncis.",
+    "L’última: música tètrica per a la pàgina principal, germana de la dels mapes."
+   ]
   }
  ],
  "idees": {
@@ -5960,6 +5981,5 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ],
- "pausa": "En pausa: la versió 0.106 està lliurada, amb la teva llista feta i repassada"
+ ]
 }
