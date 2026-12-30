@@ -49,7 +49,7 @@ const dinsDe = (d, nit = RUTA[0]) => (d.swarm ? ['fanal_ences', vistaDe(nit).ter
 const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
 const claror = (i, level = 0, nit = RUTA[0]) => DOOR[level] || (DUNGEONS[i].swarm ? vistaDe(nit).llum : THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent);
 // Les imatges que cal tenir per ensenyar l'escena
-export const imatgesInici = (save) => ['icones_inici', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), 'cofre_fusta', HEROES[save.hero].sprite];
+export const imatgesInici = (save) => ['icones_inici', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), HEROES[save.hero].sprite];
 
 // La porta i el que s'hi veu a dins: el buit fosc i la claror. L'origen és als peus de l'heroi, al mig.
 function porta(c, i, color, a = 1, nit = RUTA[0]) {
@@ -206,7 +206,7 @@ export function drawEspera(v, g) {
   ctx.restore();
 }
 
-// L'escena sencera. g.home = { save, chest: hi ha cofres per obrir }; g.exiting: l'heroi ja se'n va cap a la porta
+// L'escena sencera. g.home = { save }; g.exiting: l'heroi ja se'n va cap a la porta
 export function drawHome(v, g) {
   const { ctx } = v;
   const { time } = g;
@@ -270,22 +270,6 @@ export function drawHome(v, g) {
   glow(ctx, UW / 2, y - 17 * S, 25 * S, color, 0.2 * puls);
   ctx.restore();
 
-  if (g.home.chest) {
-    // El cofre que espera: es pot tocar
-    const cx = 141;
-    const cy = G + 10;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    glow(ctx, cx, cy - 9, 26, '#ffc860', 0.2 + 0.08 * Math.sin(time * 2.6));
-    ctx.restore();
-    ctx.fillStyle = 'rgba(5,4,8,0.55)';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 16, 4, 0, 0, 7);
-    ctx.fill();
-    const hop = ACC.calm ? 0 : Math.max(0, Math.sin(time * 1.3)) ** 24;
-    drawSprite(ctx, 'cofre', cx, cy, { res: Math.ceil(k * 1.5 * 2) / 2, scale: 1.5, rot: Math.sin(time * 34) * 0.05 * hop, sy: 1 + hop * 0.05 });
-  }
-
   // L'heroi. Si el que porta a la mà el fa molt ample, es posa una mica cap a l'altra banda, i així no queda a sota dels botons del costat
   const caixa = SPRITES[HEROES[save.hero].sprite].box;
   const hx = UW / 2 + Math.min(0, 29 - caixa[0] - caixa[2]) * S;
@@ -326,14 +310,12 @@ export function drawHome(v, g) {
   }
 }
 
-// Què s'ha tocat de l'escena: 'heroi', 'cofre' o null (px i py en píxels de la pantalla de dibuix)
-export function hitHome(v, px, py, chest) {
+// Si s'ha tocat l'heroi de l'escena (px i py en píxels de la pantalla de dibuix)
+export function hitHome(v, px, py) {
   const L = layout(v);
   const x = (px - L.ox) / L.k;
   const y = py / L.k;
-  if (chest && Math.abs(x - 141) < 17 && y > L.G - 14 && y < L.G + 16) return 'cofre';
-  if (Math.abs(x - UW / 2) < 14 * L.E && y > L.G - 32 * L.E && y < L.G + 5) return 'heroi';
-  return null;
+  return Math.abs(x - UW / 2) < 14 * L.E && y > L.G - 32 * L.E && y < L.G + 5;
 }
 
 const heroRes = (L) => Math.min(20, Math.ceil(L.k * L.E));

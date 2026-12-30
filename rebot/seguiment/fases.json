@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.105",
- "nota_pla": "El que has demanat després de provar la 0.099, en set fases. Cada una es tanca amb captures, una versió nova del joc i l’APK. A l’última es repassa la teva llista punt per punt.",
+ "versio": "0.106",
+ "nota_pla": "El que vas demanar després de provar la 0.099 està fet, en set fases, i repassat punt per punt. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5131,15 +5131,41 @@
   {
    "nom": "Repàs punt per punt",
    "versio": "0.106",
-   "estat": "en_curs",
-   "resum": "La teva llista sencera, comprovada dins del joc abans de parar.",
+   "estat": "fet",
+   "resum": "La teva llista del 30 de desembre, repassada punt per punt dins del joc.",
    "fet": [
-    "Repassats jugant com algú nou: assistència, missions guiades, botiga, cofres, millores, mapes, equip per heroi, enemics i masmorra dels safirs."
+    "Començada una partida des de zero, com algú que obre el joc per primer cop: assistència, missió de dalt, cofre, primera partida i minut 2.",
+    "Trobat i arreglat: a la pàgina principal encara sortia un cofre a terra quan tenies una clau. Havies demanat cap cofre allà, i ja no hi és.",
+    "Combat, mesurat amb un heroi nou: cap enemic fort abans del 2:05, els minicaps cauen en uns 10–70 segons, i les peces vermelles passen de 9 a 21 per partida.",
+    "Safirs: unes cinc hores de joc en donen uns 10.000 sense mirar anuncis i uns 12.000 mirant-ne. La major part surten dels assoliments.",
+    "Mapes: l’Infern, que obre el mapa següent, es passa la meitat dels cops amb un heroi ben millorat.",
+    "Economia: millores des de 120 granats, una torxa cada 20 minuts, només els 250 granats del dia i res que digui «de franc» quan és un anunci.",
+    "Equip, missions, botiga, packs i gerres, mirats un per un: l’equip es queda a cada heroi, els premis s’expliquen en tocar-los i a les gerres només hi ha la gerra i el preu.",
+    "Tornar a la vida i el final de partida, revisats en els quatre idiomes i en mòbils petits.",
+    "Provat amb 478 proves de regles i cent trenta-cinc recorreguts al navegador."
    ],
-   "falta": [
-    "Els punts que queden de la llista, proves senceres i versió final."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/685-inici.jpg",
+     "peu": "La pàgina principal, sense cap cofre."
+    },
+    {
+     "fitxer": "shots/686-assistencia.jpg",
+     "peu": "L’assistència, el primer cop que s’obre el joc."
+    },
+    {
+     "fitxer": "shots/687-primer-dia.jpg",
+     "peu": "Les missions del primer dia."
+    },
+    {
+     "fitxer": "shots/688-equip.jpg",
+     "peu": "L’equip de l’Arlequí: el que porta no surt a la llista de sota."
+    },
+    {
+     "fitxer": "shots/689-mur.jpg",
+     "peu": "Corrent cap a la dreta: els enemics venen junts per l’esquerra."
+    }
+   ]
   }
  ],
  "idees": {
@@ -5934,5 +5960,6 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ]
+ ],
+ "pausa": "En pausa: la versió 0.106 està lliurada, amb la teva llista feta i repassada"
 }

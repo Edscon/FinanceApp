@@ -160,7 +160,7 @@ function openCamp(premi = null, on = null) {
   campRoom();
   if (MISSIONS.refresca(save, today(), META.openIds(save))) SAVE.store(save);
   if (ARENA.tancaSetmana(save, today())) SAVE.store(save); // la setmana de l'Arena s'ha acabat: hi ha un premi per recollir
-  g.home = { save, chest: COFRES.claus(save) > 0 };
+  g.home = { save };
   deFons(deFonsAra(save)); // el que caldrà per jugar
   paused = false;
   UI.pauseButton(false);
@@ -190,7 +190,6 @@ function openCamp(premi = null, on = null) {
     onChange: (kind) => {
       SAVE.store(save);
       if (kind === 'alt') A.play('pick');
-      g.home.chest = COFRES.claus(save) > 0;
       if (kind === 'hero') campRoom();
       if (kind === 'hero' || kind === 'nivell') g.home.flash = 1;
       // Si ha canviat l'heroi, en calen uns altres. I a «Rebots», els del mapa de rebots que hi ha triat, per si s'hi entra
@@ -1743,15 +1742,13 @@ function aimAt(ang, power) {
 
 cv.addEventListener('pointerdown', (e) => {
   if (g.mode === 'eixam') return EIXAM.dit(e, cv.getBoundingClientRect());
-  // A l'inici, tocar l'heroi obre la llista d'herois i tocar el cofre, els cofres
+  // A l'inici, tocar l'heroi obre la llista d'herois
   if (g.mode === 'camp') {
     if (blocked()) return;
     const rect = cv.getBoundingClientRect();
-    const hit = hitHome(v, ((e.clientX - rect.left) * cv.width) / rect.width, ((e.clientY - rect.top) * cv.height) / rect.height, g.home.chest);
-    if (!hit) return;
+    if (!hitHome(v, ((e.clientX - rect.left) * cv.width) / rect.width, ((e.clientY - rect.top) * cv.height) / rect.height)) return;
     A.play('tab');
-    if (hit === 'heroi') UI.hubOpen('herois');
-    else UI.hubOpen('botiga', 'cofres');
+    UI.hubOpen('herois');
     return;
   }
   e.preventDefault();

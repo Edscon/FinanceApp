@@ -32,7 +32,7 @@ module.exports = async (page, shot) => {
     const cobra = await R(async () => (await import('/js/codex.js')).claimable(window.rebot.save));
     must(!!(await dot('.pestanya[data-va=missions]')) === (cobra > 0), `el punt de les missions, amb ${cobra} fites per cobrar`);
     await shot('216-inici.jpg');
-    // Tocar l'heroi obre la seva fitxa o la llista; tocar el cofre de l'escena, els cofres
+    // Tocar l'heroi obre la llista. A terra no hi ha cap cofre, encara que hi hagi claus: són a la botiga
     await page.mouse.click(w / 2, h * 0.53);
     await page.waitForTimeout(400);
     must(await page.locator('.carta.heroi').count(), 'tocar l’heroi no obre la llista');
@@ -48,7 +48,7 @@ module.exports = async (page, shot) => {
     await home();
     await page.mouse.click(w * 0.78, h * 0.6);
     await page.waitForTimeout(400);
-    must(await page.locator('.rotlle.baguls').count(), 'tocar el cofre no obre els cofres');
+    must(!(await page.locator('.rotlle.baguls').count()), 'a l’inici encara hi ha un cofre');
     await home();
     // Els rebots comencen a la dificultat triada
     await rebots(page);
