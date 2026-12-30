@@ -1,4 +1,4 @@
-// equip-panell.js — la pestanya «Equip» del campament: l'heroi amb els sis llocs i, a sota, les peces que es tenen, amb la fitxa de cada una (el que dona, el que
+// equip-panell.js — la pestanya «Equip» del campament: l'heroi amb els sis llocs i, a sota, les peces que no porta cap heroi, amb la fitxa de cada una (el que dona, el que
 // obren els graus, millorar-la, equipar-la i vendre-la). Amb «Combina» i «Ven», un plafó tapa l'heroi i les peces es trien a la mateixa llista.
 // Les regles són a equip.js; aquí només s'ensenya i es toca.
 import { el, button, frame, iconEl, spriteEl, show, close, hubRefresh, shake } from './ui.js';
@@ -109,11 +109,13 @@ export function equip(c) {
   const F = c.feina;
   const list = el('div', 'rotlle equipament');
   const bossa = el('div', 'peces');
-  const totes = ordenades(save.equip.peces.filter((p) => !vista.lloc || EQ.llocDe(p) === vista.lloc), ORDRES[vista.ordre][0]);
+  // Les que porta un heroi són seves i no hi surten; només en combinar, que l'heroi no es veu, les del d'ara, perquè també poden pujar
+  const hiSon = save.equip.peces.filter((p) => !EQ.duta(save, p) || (F && F.que === 'combina' && EQ.seva(save, p)));
+  const totes = ordenades(hiSon.filter((p) => !vista.lloc || EQ.llocDe(p) === vista.lloc), ORDRES[vista.ordre][0]);
   const triades = F ? [F.i, ...F.L] : [];
-  if (!save.equip.peces.length) {
+  if (!hiSon.length) {
     const buit = el('div', 'buit');
-    buit.append(el('p', null, 'Encara no tens cap peça. Surten dels cofres del campament.'), button('Cofres', () => c.obre('botiga', 'cofres'), 'petit'));
+    buit.append(el('p', null, save.equip.peces.length ? 'No et queda cap peça per posar. En surten més dels cofres.' : 'Encara no tens cap peça. Surten dels cofres del campament.'), button('Cofres', () => c.obre('botiga', 'cofres'), 'petit'));
     bossa.append(buit);
   } else if (!totes.length) bossa.append(el('p', 'buit', 'Encara no en tens cap. Les peces surten dels cofres del campament.'));
   for (const p of totes) {
@@ -228,7 +230,7 @@ function serveix(c, p) {
   const F = c.feina;
   if (F.que === 'ven') return EQ.venal(save, p);
   const jo = F.i && EQ.peca(save, F.i);
-  return (jo && EQ.materials(save, jo).includes(p)) || EQ.potPujar(save, p);
+  return (jo && EQ.materials(save, jo).includes(p)) || (EQ.aMa(save, p) && EQ.potPujar(save, p));
 }
 function toca(c, p, x) {
   const { save } = c.o;
@@ -483,7 +485,7 @@ function fitxa(c, i, o = {}) {
   const p = EQ.peca(save, i);
   if (!p) return hubRefresh();
   const lloc = EQ.llocDe(p);
-  const duta = EQ.duta(save, p);
+  const duta = EQ.seva(save, p);
   const ara = EQ.posada(save, lloc);
   const torna = () => {
     close();
@@ -578,7 +580,7 @@ function fitxa(c, i, o = {}) {
 // Les peces d'un lloc buit, per triar-ne una
 function tria(c, lloc) {
   const { save } = c.o;
-  const L = ordenades(save.equip.peces.filter((p) => EQ.llocDe(p) === lloc));
+  const L = ordenades(EQ.lliures(save).filter((p) => EQ.llocDe(p) === lloc));
   if (L.length === 1) return fitxa(c, L[0].i);
   const body = el('div', 'cos tria-peca');
   body.append(el('h2', 'titol', LLOCS[lloc].name));
@@ -631,7 +633,7 @@ export function trets(s) {
 function resum(c) {
   const s = EQ.sumari(c.o.save);
   const body = el('div', 'cos fitxa-peca tot-equip');
-  body.append(el('h2', 'titol', 'El que portes posat'), el('p', 'sub', 'El porten tots els herois, a l’Eixam.'));
+  body.append(el('h2', 'titol', 'El que portes posat'), el('p', 'sub', 'Cada heroi porta el seu equip, a l’Eixam.'));
   if (s) body.append(trets(s));
   body.append(button('Torna', () => close(), 'fluix'));
   show(body, 'fosc').back = () => close();

@@ -119,8 +119,10 @@ function jugador(quin, llavor) {
     for (const id of save.heroes) while (canLevel(save, id)) levelUp(save, id);
     // Si un altre heroi que ja es té va prou per sobre, hi canvia
     const pw = poder(save);
-    const millor = save.heroes.map((id) => [id, poder(save, id)]).sort((a, b) => b[1] - a[1])[0];
-    if (millor[1] > pw * 1.15) pickHero(save, millor[0]);
+    const amb = (id) => { save.equip.posat = { [id]: EQUIP.duu(save) }; save.hero = id; }; // s'endú l'equip d'un a l'altre
+    const seu = save.hero;
+    const millor = save.heroes.map((id) => (amb(id), [id, poder(save)])).sort((a, b) => b[1] - a[1])[0];
+    amb(millor[1] > pw * 1.15 ? millor[0] : seu);
     EQUIP.posaMillor(save);
     compta('combinar', () => EQUIP.deCop(save, EQUIP.ULTIM));
     EQUIP.posaMillor(save);

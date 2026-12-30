@@ -1113,7 +1113,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
   box-shadow: inset 0 0 0 calc(var(--u) * 1) #57525f, 0 calc(var(--u) * 3) calc(var(--u) * 8) rgba(0, 0, 0, 0.55);
   transform: rotate(45deg);
 }
-.rombe > * { position: relative; }
+.rombe > * { position: relative; text-align: center; line-height: 1.12; }
 .rombe .icona { margin-bottom: calc(var(--u) * 7); }
 .rombe:active { transform: scale(0.93); }
 .rombe .avis:is(i) { position: absolute; top: calc(var(--u) * 3); right: calc(var(--u) * 9); }
@@ -2211,6 +2211,12 @@ button.quadret:active { transform: scale(0.93); }
 .fila-obj > div p { margin: 0; }
 .fila-obj .on { margin-bottom: calc(var(--u) * 3); font-weight: 600; color: #f4efe4; }
 .fila-obj .desc { margin: 0; font-size: inherit; color: inherit; }
+.fila-obj .de-clau { display: flex; align-items: center; gap: calc(var(--u) * 8); }
+.fila-obj .de-clau > div { flex: 1; min-width: 0; }
+.fila-obj .de-clau .sprite { flex: none; }
+.fila-obj .tens { margin-top: calc(var(--u) * 4); color: #b9b1a4; }
+/* Tot el que es guanya s'explica en tocar-ho */
+[data-que] { cursor: pointer; }
 .punts-ajuda { margin: 0; padding: 0; list-style: none; }
 .punts-ajuda li { position: relative; margin: 0 0 calc(var(--u) * 9); padding-left: calc(var(--u) * 16); font-size: calc(var(--u) * 14 * var(--t, 1)); line-height: 1.38; color: #d8cfbe; }
 .punts-ajuda li::before { content: ''; position: absolute; left: calc(var(--u) * 1); top: calc(var(--u) * 6); width: calc(var(--u) * 7); height: calc(var(--u) * 7); transform: rotate(45deg); background: #7d756b; }
@@ -2736,6 +2742,7 @@ button.tasca-temp { cursor: pointer; }
 .premi-amic.a-punt .fan { background: #6a4a1a; color: #fff0c8; }
 .premi-amic.a-punt > .avis:is(i) { display: block; position: absolute; top: calc(var(--u) * -3); right: calc(var(--u) * -2); }
 .premi-amic.cobrat { opacity: 0.45; }
+.premi-amic.tancat { cursor: pointer; }
 .fitxa-amics .el-teu { margin: calc(var(--u) * 11) 0 calc(var(--u) * 5); text-align: center; font-size: calc(var(--u) * 13.5 * var(--t, 1)); color: #cfc6b8; }
 .fitxa-amics .gent { margin: calc(var(--u) * 9) 0 0; text-align: center; font-size: calc(var(--u) * 13.5 * var(--t, 1)); font-weight: 500; color: #e4dccd; }
 .fitxa-amics .botons { display: flex; align-items: flex-start; justify-content: center; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 11); }

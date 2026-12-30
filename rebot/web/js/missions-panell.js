@@ -77,7 +77,7 @@ export function missions(c) {
         tasca(c, {
           ...m,
           desc: T(m.text, { n: num(m.goal) }),
-          premi: caixaPremi(iconEl('segell', 34), m.p, 50),
+          premi: caixaPremi(iconEl('segell', 34), m.p, 50, 'segell'),
           recull: () => {
             if (!MIS.cobra(save, g, m.id)) return;
             A.play('buy');
@@ -152,8 +152,8 @@ function queHiHa(g, i, obert) {
 // Un premi, en caixes: una per cosa
 const ORDRE = ['safirs', 'granats', 'torxes', 'espelmes'];
 function caixes(p, mida) {
-  const L = ORDRE.filter((k) => p[k]).map((k) => caixaPremi(iconEl(MONEDES[k].icon, mida * 0.62), p[k], mida));
-  for (const [id, n] of Object.entries(clausComptades(p))) L.push(caixaPremi(iconEl(iconaClau(id), mida * 0.74), n, mida));
+  const L = ORDRE.filter((k) => p[k]).map((k) => caixaPremi(iconEl(MONEDES[k].icon, mida * 0.62), p[k], mida, k));
+  for (const [id, n] of Object.entries(clausComptades(p))) L.push(caixaPremi(iconEl(iconaClau(id), mida * 0.74), n, mida, `clau:${id}`));
   return L;
 }
 
@@ -237,7 +237,7 @@ function fites(c, list) {
       nova: noves.includes(p.id),
       desc: T(p.desc, { n: num(p.goal), cops: p.cops }),
       obre: p.obre ? T(p.feta ? 'Ha obert: {x}' : 'Obre: {x}', { x: tr(queObre(p).name) }) : null,
-      premi: p.obre ? caixaPremi(iconEl(queObre(p).icon, 34), 0, 50) : p.cofre || p.granats || p.safirs ? caixes({ granats: p.granats, safirs: p.safirs, cofre: p.cofre }, 50)[0] : featPrize(p, 20),
+      premi: p.obre ? caixaPremi(iconEl(queObre(p).icon, 34), 0, 50, `artefacte:${p.obre}`) : p.cofre || p.granats || p.safirs ? caixes({ granats: p.granats, safirs: p.safirs, cofre: p.cofre }, 50)[0] : featPrize(p, 20),
     });
     card.classList.add('proesa');
     list.append(card);

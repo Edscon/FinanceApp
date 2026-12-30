@@ -1,17 +1,18 @@
 // corb-panell.js — la parada del Corb i la guardiola, a l'inici. El Corb treu el cap i el bastó per dalt del plafó; a dins, els lots del grup que es mira, cada
-// un amb el seu lloc pintat, i a baix, els tres grups. La guardiola és una fitxa sola, amb el cofre assegut a dalt. Les regles són a corb.js.
+// un amb el seu lloc pintat, i a baix, els tres grups. La guardiola és una fitxa sola, amb el porquet a dalt. Les regles són a corb.js.
 import { el, frame, iconEl, hash, hubRefresh, show, close } from './ui.js';
 import * as CORB from './corb.js';
 import { diesFins } from './missions.js';
 import { HEROES } from './data.js';
 import { MONEDES } from './monedes.js';
-import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
+import { PECES } from './equip.js';
 import { creu, embolcall } from './mapes-panell.js';
 import { imatgeEl } from './imatges.js';
-import { casella, tretEl, valorEl } from './equip-panell.js';
+import { casella } from './equip-panell.js';
 import { fragmentEl } from './herois-panell.js';
 import { caixaPremi } from './monedes-panell.js';
-import { botoAnunci, botoEuros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
+import { botoAnunci, botoEuros, fet } from './venda-panell.js';
+import { queEs } from './que-es.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
@@ -75,7 +76,7 @@ function lot(c, g, x) {
   coses.append(...caselles(c, x));
   let boto;
   if (x.fet) boto = el('span', 'ja', x.id ? 'Comprat' : 'Recollit');
-  else if (x.id) boto = botoEuros(c, x.id, { on: 'El Corb', icona: 'corb' });
+  else if (x.id) boto = botoEuros(c, x.id, { on: 'Botiga del Corb', icona: 'corb' });
   else {
     boto = botoAnunci('lot', true, () => {
       const got = CORB.franc(save, g, day);
@@ -106,16 +107,10 @@ function caselles(c, x) {
     });
     L.push(b);
   };
-  if (x.peca) una(casella(x.peca, { size: 44 }), PECES[x.peca.m].name, () => fitxaPeca(x.peca));
-  for (const f of x.frags) una(caixaPremi(fragmentEl(f.id, 31), f.n, 44), HEROES[f.id].name, () => fitxaHeroi(c, f.id));
-  for (const k of ['torxes', 'espelmes', 'granats', 'safirs']) if (x.que[k]) una(caixaPremi(iconEl(MONEDES[k].icon, 28), x.que[k], 44), MONEDES[k].name, () => fitxaMoneda(k));
+  if (x.peca) una(casella(x.peca, { size: 44 }), PECES[x.peca.m].name, () => queEs(c.o.save, `peca:${x.peca.m}:${x.peca.r}`));
+  for (const f of x.frags) una(caixaPremi(fragmentEl(f.id, 31), f.n, 44), HEROES[f.id].name, () => queEs(c.o.save, `frag:${f.id}`));
+  for (const k of ['torxes', 'espelmes', 'granats', 'safirs']) if (x.que[k]) una(caixaPremi(iconEl(MONEDES[k].icon, 28), x.que[k], 44), MONEDES[k].name, () => queEs(c.o.save, k));
   return L;
-}
-function fitxaPeca(p) {
-  const { lloc } = PECES[p.m];
-  const cos = el('div');
-  cos.append(el('p', 'on', put(`${tr(LLOCS[lloc].stat)} ${valorEl(lloc, LLOCS[lloc].v[p.r])}`)), tretEl(p.m, 1));
-  sola({ petit: GRAUS[p.r].name, nom: PECES[p.m].name, figura: iconEl(iconaDe(p.m), 46), cos });
 }
 
 // ---------- La guardiola ----------

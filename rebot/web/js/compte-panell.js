@@ -5,6 +5,7 @@ import { finestra, creu } from './mapes-panell.js';
 import { imatgeEl } from './imatges.js';
 import { figura } from './rang-panell.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
+import { explica } from './que-es.js';
 import { MONEDES } from './monedes.js';
 import { HEROES } from './data.js';
 import { caraDe } from './cares.js';
@@ -222,10 +223,10 @@ export function compte(c) {
 
 // ---------- Els amics ----------
 
-// La icona d'un premi, quants n'hi ha i com es diu
+// La icona d'un premi, quants n'hi ha, com es diu i quina moneda és
 function icPremi(p, mida) {
   const k = Object.keys(MONEDES).find((x) => p[x]);
-  return [iconEl(MONEDES[k].icon, mida), p[k], MONEDES[k].name];
+  return [iconEl(MONEDES[k].icon, mida), p[k], MONEDES[k].name, k];
 }
 
 const TREUEN = ['escuder', 'fanaler', 'abellaire']; // els que treuen el cap per sobre de la finestra
@@ -254,13 +255,17 @@ export function amics(c) {
     const b = el('button', `premi-amic${p.fet && !p.cobrat ? ' a-punt' : ''}${p.cobrat ? ' cobrat' : ''}`);
     b.type = 'button';
     frame(b, { fill: '#141318', inner: p.fet && !p.cobrat ? '#c9973c' : '#4a4650', line: 1.5, seed: 85 + p.i });
-    const [icona, n, nom] = icPremi(p, 42);
-    b.append(caixaPremi(icona, n), el('b', 'fan', put(`${p.fets}/${p.n}`)), el('i', 'avis'));
+    const [icona, n, nom, que] = icPremi(p, 42);
+    const caixa = caixaPremi(icona, n, 74, que);
+    b.append(caixa, el('b', 'fan', put(`${p.fets}/${p.n}`)), el('i', 'avis'));
     b.setAttribute('aria-label', put(`${n} ${tr(nom)} · ${p.fets}/${p.n}`));
-    b.disabled = !p.fet || p.cobrat;
+    b.classList.toggle('tancat', !p.fet || p.cobrat);
     b.addEventListener('click', () => {
       const g = COMPTE.cobra(save, p.i);
-      if (!g) return;
+      if (!g) {
+        A.play('tap');
+        return explica(save, caixa);
+      }
       c.cap.rete(g);
       c.o.onChange('premi');
       hubRefresh();

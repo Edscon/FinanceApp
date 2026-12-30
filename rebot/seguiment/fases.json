@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.101",
+ "versio": "0.102",
  "nota_pla": "El que has demanat després de provar la 0.099, en set fases. Cada una es tanca amb captures, una versió nova del joc i l’APK. A l’última es repassa la teva llista punt per punt.",
  "pla": [
   {
@@ -4977,31 +4977,54 @@
   {
    "nom": "Equip de cada heroi i inici net",
    "versio": "0.102",
-   "estat": "en_curs",
-   "resum": "El que porta un heroi es queda amb ell, i cada premi s’explica.",
+   "estat": "fet",
+   "resum": "Cada heroi té el seu equip, els premis s’expliquen en tocar-los i la pàgina principal queda més neta.",
    "fet": [
-    "Cada heroi té el seu equip, i el que porta posat ja no surt a la llista de sota.",
-    "Tocant qualsevol premi s’obre la seva fitxa i explica què és.",
-    "La parada del Corb es diu «Botiga del Corb» i l’opció de cofres ja no és a l’inici.",
-    "La guardiola, dibuixada com un porquet."
+    "Equip per heroi: el que porta un heroi es queda en aquell heroi. Cada un té els seus sis llocs, i «Equipa el millor» només toca el que es veu.",
+    "Les peces que ja porta algú no surten a la llista de sota.",
+    "Tocant qualsevol premi (missions, assoliments, passis, botiga, mapes) s’obre la seva fitxa: què és i per a què serveix.",
+    "La parada del Corb ara es diu «Botiga del Corb».",
+    "A la pàgina principal ja no hi ha l’opció de cofres: són a la Botiga.",
+    "La guardiola és un porquet de fang apedaçat que s’omple de safirs, dibuixat amb el mateix procés que els herois.",
+    "Provat amb totes les proves de regles i quaranta recorreguts al navegador, en quatre idiomes."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/664-inici.jpg",
+     "peu": "La pàgina principal, sense cofres i amb la Botiga del Corb."
+    },
+    {
+     "fitxer": "shots/665-equip.jpg",
+     "peu": "El Fanaler, amb les seves sis peces: a la llista de sota no hi surten."
+    },
+    {
+     "fitxer": "shots/666-equip-altre.jpg",
+     "peu": "El Comte Arnau, amb els seus llocs buits: cada heroi té el seu equip."
+    },
+    {
+     "fitxer": "shots/667-guardiola.jpg",
+     "peu": "La guardiola, feta un porquet."
+    },
+    {
+     "fitxer": "shots/668-fitxa.jpg",
+     "peu": "En tocar un premi, la seva fitxa."
+    }
+   ]
+  },
+  {
+   "nom": "Assistència i primeres missions",
+   "versio": "0.103",
+   "estat": "en_curs",
+   "resum": "Que qui obre el joc per primer cop sàpiga què fer i hi trobi premis.",
+   "fet": [
+    "Assistència de set dies a la pàgina principal, des del primer cop que s’obre el joc: claus, equip i safirs, i el dia 7, fragments d’un heroi que no és comú.",
+    "Missions guiades a dalt de la pàgina principal, amb el botó «Reclama».",
+    "Les primeres missions del dia, de la setmana i del mes són diferents i donen més."
    ],
    "falta": [
     "Proves, captures i versió nova."
    ],
    "captures": []
-  },
-  {
-   "nom": "Assistència i primeres missions",
-   "versio": "0.103",
-   "estat": "pendent",
-   "resum": "Que qui obre el joc per primer cop sàpiga què fer i hi trobi premis.",
-   "inclou": [
-    "Assistència de set dies a la vista des del primer dia. El setè, un fragment d’un heroi rar o llegendari, i torna a començar.",
-    "Claus, equip i safirs sovint; granats, poc; torxes, mai.",
-    "A dalt de l’inici, missions que guien, amb el botó de reclamar el premi al costat.",
-    "Si tens dues peces que es poden combinar, surt la missió de combinar-les.",
-    "Les primeres missions del dia, de la setmana i del mes són diferents i donen més."
-   ]
   },
   {
    "nom": "La botiga",

@@ -28,6 +28,7 @@ import * as COMPTE from './compte.js';
 import * as CONNEXIO from './connexio.js';
 import { entrada } from './compte-panell.js';
 import * as SERVEIS from './serveis.js';
+import { escolta } from './que-es.js';
 import { puja } from './llistes.js';
 import { ending, prepara as preparaFinal } from './final.js';
 import { dona as donaFrags } from './fragments.js';
@@ -78,6 +79,7 @@ const g = {
 };
 const ses = { pending: 0, shots: 0, doors: 0, skills: 0, first: true, tips: {}, tutor: false, nudges: 0, stung: {} };
 const save = SAVE.load();
+escolta(() => save);
 VESTITS.vesteix(save);
 // Idioma: el que s'ha triat als ajustos; si no, el del telèfon. Les proves automàtiques (navigator.webdriver) van en català,
 // que és la llengua dels textos que comproven; ?idioma=en|es|ca|ko|auto el força.

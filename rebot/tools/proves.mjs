@@ -12835,11 +12835,33 @@ test('l’equip: posar, treure, el millor de cada lloc i la bossa plena', () => 
   d.l = 1;
   assert.ok(EQUIP.millor(s2, 'anell') === d);
   // Quan no n'hi caben més, la que surt es ven sola
-  while (s2.equip.peces.length < EQUIP.MAX_PECES) EQUIP.guarda(s2, EQUIP.nova('neu', 0));
+  while (EQUIP.lliures(s2).length < EQUIP.MAX_PECES) EQUIP.guarda(s2, EQUIP.nova('neu', 0));
   const g = s2.granats;
   const r = EQUIP.guarda(s2, EQUIP.nova('dent', 3));
-  assert.deepEqual([r.granats, r.posada, s2.granats - g, s2.equip.peces.length], [EQUIP.VEN[3], false, EQUIP.VEN[3], EQUIP.MAX_PECES]);
-  assert.equal(new Set(s2.equip.peces.map((p) => p.i)).size, EQUIP.MAX_PECES, 'cada peça té un número propi');
+  assert.deepEqual([r.granats, r.posada, s2.granats - g, EQUIP.lliures(s2).length], [EQUIP.VEN[3], false, EQUIP.VEN[3], EQUIP.MAX_PECES]);
+  assert.equal(new Set(s2.equip.peces.map((p) => p.i)).size, EQUIP.MAX_PECES + 1, 'cada peça té un número propi, i la que es porta posada no ocupa lloc');
+});
+
+test('l’equip és de cada heroi: el que porta un no surt a la llista, ni es ven, ni es trenca, ni li pren un altre sense voler', () => {
+  const [save, a, b, c] = ambPeces([['espardenyes', 0], ['follet', 2], ['neu', 1]], 0);
+  save.heroes = ['fanaler', 'roc'];
+  EQUIP.posa(save, b.i);
+  EQUIP.posa(save, c.i);
+  assert.deepEqual([save.hero, EQUIP.quiDuu(save, b), EQUIP.lliures(save).map((p) => p.i)], ['fanaler', 'fanaler', [a.i]]);
+  // Es canvia d'heroi: no porta res, i la llista continua ensenyant només el que és lliure
+  save.hero = 'roc';
+  assert.deepEqual([EQUIP.duu(save), EQUIP.sumari(save), EQUIP.lliures(save).map((p) => p.i), EQUIP.seva(save, b), EQUIP.duta(save, b)], [{}, null, [a.i], false, true]);
+  assert.ok(EQUIP.sumari(save, 'fanaler'));
+  // «El millor» tria entre el que és lliure: no despulla ningú
+  assert.deepEqual([EQUIP.potMillorar(save), EQUIP.posaMillor(save), EQUIP.quiDuu(save, a), EQUIP.quiDuu(save, b), EQUIP.lliures(save).length], [['botes'], ['botes'], 'roc', 'fanaler', 0]);
+  // Ni es ven ni serveix per combinar el que porta algú
+  assert.ok(!EQUIP.venal(save, b) && !EQUIP.venal(save, a) && EQUIP.ven(save, b.i) === 0);
+  // Si se li dona expressament a un altre, canvia de mans: una peça no la porten dos
+  EQUIP.posa(save, b.i, 'roc');
+  assert.deepEqual([EQUIP.quiDuu(save, b), EQUIP.posada(save, 'botes', 'fanaler'), EQUIP.posada(save, 'anell', 'fanaler').i, EQUIP.lliures(save).map((p) => p.i)], ['roc', null, c.i, [a.i]]);
+  // I en desar i tornar, cadascú amb el seu
+  const torna = META.normalize(JSON.parse(JSON.stringify({ v: 2, ...save })));
+  assert.deepEqual(torna.equip.posat, save.equip.posat);
 });
 
 test('cada cofre porta una peça, més bona com millor és el cofre, i sempre en la proporció que diu el %', () => {
@@ -12870,12 +12892,22 @@ test('el desat: els vidres passen a granats, i l’equip es repara si ve malmès
   assert.deepEqual(torna.equip, save.equip);
   // Les peces d'abans de la 0.084, amb quatre rareses, passen al grau del seu color
   const E = n({ equip: { n: 4, peces: [0, 1, 2, 3].map((r) => ({ i: r + 1, m: 'neu', r, t: [1, 0, 0, 0] })), posat: { anell: 3 } } }).equip;
-  assert.deepEqual(E, { n: 4, peces: [0, 1, 3, 6].map((r, i) => ({ i: i + 1, m: 'neu', r, l: 0 })), posat: { anell: 3 } });
+  assert.deepEqual(E, { n: 4, peces: [0, 1, 3, 6].map((r, i) => ({ i: i + 1, m: 'neu', r, l: 0 })), posat: { fanaler: { anell: 3 } } }, 'i les que es portaven es queden a l’heroi triat');
   // El que no s'entén se'n va; el que li falta, s'arregla
   const F = n({ equip: { n: 2, peces: [{ i: 9, m: 'capell', r: 1, l: 99 }, { i: 9, m: 'corb', r: 0, l: 0 }, { i: 3, m: 'espasa', r: 0 }, { i: 4, m: 'os', r: 19 }, null, { i: 5, m: 'os', r: 0 }], posat: { casc: 9, guants: 9, amulet: 44 } } }).equip;
-  assert.deepEqual(F, { n: 9, peces: [{ i: 9, m: 'capell', r: 1, l: 10 }, { i: 5, m: 'os', r: 0, l: 0 }], posat: { casc: 9 } });
+  assert.deepEqual(F, { n: 9, peces: [{ i: 9, m: 'capell', r: 1, l: 10 }, { i: 5, m: 'os', r: 0, l: 0 }], posat: { fanaler: { casc: 9 } } });
   for (const x of [7, [], { peces: 4 }, null]) assert.deepEqual(n({ equip: x }).equip, EQUIP.buit());
   assert.ok(a);
+});
+
+test('tot el que es guanya s’explica en tocar-ho: cada clau, fragment, peça i moneda té la seva fitxa, amb textos als quatre idiomes', () => {
+  const src = ['monedes-panell', 'mapes-panell', 'missions-panell', 'rang-panell', 'compte-panell', 'venda-panell', 'corb-panell', 'temporada-panell', 'cofres-panell', 'herois-panell'].map((n) => [n, fs.readFileSync(new URL(`../web/js/${n}.js`, import.meta.url), 'utf8')]);
+  for (const [n, t] of src) assert.ok(/dataset\.que|\bque\b|caixaPremi|caixes\(/.test(t), `${n}: els premis no diuen què són`);
+  const q = fs.readFileSync(new URL('../web/js/que-es.js', import.meta.url), 'utf8');
+  for (const k of ['clau', 'frag', 'peca', 'artefacte', 'segell']) assert.ok(new RegExp(`  ${k}(\\(|:)`).test(q), k);
+  // Cada clau diu quin cofre obre
+  for (const [id, c] of Object.entries(COFRES.COFRES)) if (c.clau) assert.ok(c.name && c.art, id);
+  for (const k of ['Obre: {cofre}', 'Clau', 'Artefacte', 'És a la Botiga, a «Cofres». Cada clau l’obre un cop.', 'A partir d’ara pot sortir a les partides.', 'Botiga del Corb']) assert.equal(TEXTS[k]?.length, 3, k);
 });
 
 test('l’equip a l’Eixam: les xifres dels sis llocs i els trets oberts se sumen a l’heroi, a tots per igual', () => {

@@ -86,13 +86,13 @@ module.exports = async (page, shot) => {
     await R(() => window.rebot.UI.close(true));
     await page.click('.pestanya[data-va=jugar]');
     await fits('inici');
-    for (const va of ['cofres', 'regal', 'rang', 'passi']) {
+    for (const va of ['regal', 'rang', 'passi']) {
       await page.click(`.rombe[data-va=${va}]`);
       await fits(va);
       await page.click('.pestanya[data-va=jugar]');
     }
     await page.click('.pestanya[data-va=botiga]');
-    for (const sub of ['gerres', 'monedes']) {
+    for (const sub of ['cofres', 'gerres', 'monedes']) {
       await page.click(`.apartats [data-sub=${sub}]`);
       await fits(`botiga ${sub}`);
     }

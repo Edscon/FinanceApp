@@ -1,5 +1,5 @@
 // equip.js — l'equipament: les peces que porta l'heroi, el que en surt dels cofres, i com es milloren, es venen i es combinen. Només dades i regles
-// (sense DOM). El que fan a la partida és a eixam-equip.js. Val per a tots els herois alhora, i només compta a l'Eixam.
+// (sense DOM). El que fan a la partida és a eixam-equip.js. Cada heroi porta les seves, i només compten a l'Eixam.
 //
 // Hi ha sis llocs, i a cada un una peça. Una peça té un grau (nou, de poc comú a llegendari) i un nivell, que es puja amb granats fins on deixa el grau.
 // Dona la xifra del seu lloc, el tret propi del seu model i, a mesura que puja de grau, cinc coses més, cada una d'un model o d'un element concret.
@@ -131,7 +131,7 @@ export const PECA_IDS = Object.keys(PECES);
 export const MODELS = Object.fromEntries(LLOC_IDS.map((l) => [l, PECA_IDS.filter((id) => PECES[id].lloc === l)]));
 export const iconaDe = (m) => `eq_${m}`;
 
-export const MAX_PECES = 100; // les que hi caben; si en surt una altra, es ven sola
+export const MAX_PECES = 100; // les que hi caben, sense comptar les que porta algun heroi; si en surt una altra, es ven sola
 export const VEN = [10, 25, 45, 75, 125, 180, 275, 500, 900]; // granats que dona una peça de cada grau, sense comptar-hi els que s'hi han posat
 const PREU = { base: 50, mes: 15 }; // el que costa el primer nivell, i com puja: els deu primers valen 1.175 granats; els seixanta, uns 29.500
 
@@ -170,16 +170,23 @@ export function deCofre(id, rnd = Math.random, nivell = 1, lloc = null) {
 }
 
 // ---------- El desat ----------
-// save.equip = { n: l'últim número donat, peces: [peça…], posat: { lloc: número } }
+// save.equip = { n: l'últim número donat, peces: [peça…], posat: { heroi: { lloc: número } } }
+// El que porta un heroi és seu: cap altre no ho pot fer servir fins que se li treu. Si no es diu quin heroi, el que juga ara
 
 export const buit = () => ({ n: 0, peces: [], posat: {} });
 export const peca = (save, i) => save.equip.peces.find((p) => p.i === i) || null;
-export const posada = (save, lloc) => (save.equip.posat[lloc] ? peca(save, save.equip.posat[lloc]) : null);
-export const duta = (save, p) => save.equip.posat[llocDe(p)] === p.i;
+export const duu = (save, heroi = save.hero) => save.equip.posat[heroi] || {};
+export const posada = (save, lloc, heroi = save.hero) => (duu(save, heroi)[lloc] ? peca(save, duu(save, heroi)[lloc]) : null);
+// Quin heroi la porta, si la porta algú; si la porta el d'ara; i si la pot fer servir: seva o de ningú
+export const quiDuu = (save, p) => Object.keys(save.equip.posat).find((h) => save.equip.posat[h][llocDe(p)] === p.i) || null;
+export const duta = (save, p) => quiDuu(save, p) !== null;
+export const seva = (save, p) => duu(save)[llocDe(p)] === p.i;
+export const aMa = (save, p) => seva(save, p) || !duta(save, p);
+export const lliures = (save) => save.equip.peces.filter((p) => !duta(save, p));
 
 // Hi entra una peça. Si no n'hi cap cap més, es ven. Si el seu lloc és buit, ja queda posada. Retorna { peca, posada, granats }
 export function guarda(save, p) {
-  if (save.equip.peces.length >= MAX_PECES) {
+  if (lliures(save).length >= MAX_PECES) {
     save.granats += VEN[p.r];
     return { peca: p, posada: false, granats: VEN[p.r] };
   }
@@ -187,18 +194,24 @@ export function guarda(save, p) {
   save.equip.peces.push(q);
   const lloc = llocDe(q);
   const lliure = !posada(save, lloc);
-  if (lliure) save.equip.posat[lloc] = q.i;
+  if (lliure) posa(save, q.i);
   return { peca: q, posada: lliure, granats: 0 };
 }
-export function posa(save, i) {
+// La posa a un heroi. Si la portava un altre, la hi treu
+export function posa(save, i, heroi = save.hero) {
   const p = peca(save, i);
   if (!p) return false;
-  save.equip.posat[llocDe(p)] = i;
+  const lloc = llocDe(p);
+  const abans = quiDuu(save, p);
+  if (abans && abans !== heroi) treu(save, lloc, abans);
+  save.equip.posat[heroi] = { ...duu(save, heroi), [lloc]: i };
   return true;
 }
-export function treu(save, lloc) {
-  if (!save.equip.posat[lloc]) return false;
-  delete save.equip.posat[lloc];
+export function treu(save, lloc, heroi = save.hero) {
+  const D = duu(save, heroi);
+  if (!D[lloc]) return false;
+  delete D[lloc];
+  if (!Object.keys(D).length) delete save.equip.posat[heroi];
   return true;
 }
 export function bloqueja(save, i) {
@@ -237,13 +250,14 @@ export function millora(save, i, n = 1) {
 // El que en donen: el del seu grau, i tot el que s'hi ha posat
 export const preuVenda = (p) => VEN[p.r] + posat(p.l);
 function trenca(save, p) {
-  if (duta(save, p)) delete save.equip.posat[llocDe(p)];
+  const qui = quiDuu(save, p);
+  if (qui) treu(save, llocDe(p), qui);
   save.equip.peces = save.equip.peces.filter((q) => q !== p);
 }
-// Ven una peça. Retorna els granats que en surten; una de bloquejada no es ven
+// Ven una peça. Retorna els granats que en surten; una de bloquejada, o que porta un altre heroi, no es ven
 export function ven(save, i) {
   const p = peca(save, i);
-  if (!p || p.b) return 0;
+  if (!p || p.b || !aMa(save, p)) return 0;
   const n = preuVenda(p);
   trenca(save, p);
   save.granats += n;
@@ -274,13 +288,14 @@ export function combina(save, i, L) {
   p.r++;
   return { peca: p, granats };
 }
-// Combina tot sol les que es pugui, de les petites a les grans, fins al grau `fins`. Puja abans les que es porten i les de més nivell.
+// Combina tot sol les que es pugui, de les petites a les grans, fins al grau `fins`. Puja abans les que es porten i les de més nivell; les que porta un
+// altre heroi, no les toca.
 // Retorna { n: quantes n'ha pujat, granats, peces: les que han pujat i encara hi són }
 export function deCop(save, fins) {
   const out = { n: 0, granats: 0, peces: new Set() };
   for (let r = 0; r < Math.min(fins, ULTIM); r++) {
     for (;;) {
-      const p = save.equip.peces.filter((q) => q.r === r && potPujar(save, q)).sort((a, b) => duta(save, b) - duta(save, a) || b.l - a.l || (b.b || 0) - (a.b || 0) || a.i - b.i)[0];
+      const p = save.equip.peces.filter((q) => q.r === r && aMa(save, q) && potPujar(save, q)).sort((a, b) => seva(save, b) - seva(save, a) || b.l - a.l || (b.b || 0) - (a.b || 0) || a.i - b.i)[0];
       if (!p) break;
       const c = combina(save, p.i, materials(save, p).slice(0, CALEN).map((q) => q.i));
       out.n++;
@@ -294,7 +309,7 @@ export function deCop(save, fins) {
 
 // Què passaria si es combinés tot fins al grau `fins`, sense tocar res: { n: pujades, trencades, granats }
 export function provaDeCop(save, fins) {
-  const c = JSON.parse(JSON.stringify({ granats: 0, equip: save.equip }));
+  const c = JSON.parse(JSON.stringify({ granats: 0, hero: save.hero, equip: save.equip }));
   const { n, granats } = deCop(c, fins);
   return { n, trencades: n * CALEN, granats };
 }
@@ -303,35 +318,35 @@ export const venal = (save, p) => !p.b && !duta(save, p);
 // Ven una colla de peces. Retorna els granats
 export const venTot = (save, L) => L.reduce((n, i) => n + ven(save, i), 0);
 
-// La millor de cada lloc: la de més grau i, amb el mateix, la de més nivell; si encara n'hi ha més d'una, la que ja es porta, o la més nova
+// La millor de cada lloc, de les que l'heroi pot fer servir: la de més grau i, amb el mateix, la de més nivell; si encara n'hi ha més d'una, la que ja es porta, o la més nova
 export function millor(save, lloc) {
   let b = null;
-  for (const p of save.equip.peces) if (llocDe(p) === lloc && (!b || p.r > b.r || (p.r === b.r && (p.l > b.l || (p.l === b.l && !duta(save, b)))))) b = p;
+  for (const p of save.equip.peces) if (llocDe(p) === lloc && aMa(save, p) && (!b || p.r > b.r || (p.r === b.r && (p.l > b.l || (p.l === b.l && !seva(save, b)))))) b = p;
   return b;
 }
 export const potMillorar = (save) => LLOC_IDS.filter((l) => {
   const b = millor(save, l);
-  return b && !duta(save, b);
+  return b && !seva(save, b);
 });
 export function posaMillor(save) {
   const L = potMillorar(save);
-  for (const l of L) save.equip.posat[l] = millor(save, l).i;
+  for (const l of L) posa(save, millor(save, l).i);
   return L;
 }
 // La primera que ara mateix es pot pujar de grau: de les que es porten, la de menys grau; si no, qualsevol
 export function perPujar(save) {
-  const L = save.equip.peces.filter((p) => potPujar(save, p));
-  return L.sort((a, b) => duta(save, b) - duta(save, a) || a.r - b.r || b.l - a.l)[0] || null;
+  const L = save.equip.peces.filter((p) => aMa(save, p) && potPujar(save, p));
+  return L.sort((a, b) => seva(save, b) - seva(save, a) || a.r - b.r || b.l - a.l)[0] || null;
 }
 
-// Tot el que es porta posat, o null si no es porta res:
+// Tot el que porta un heroi, o null si no porta res:
 // { abast, cors (mitjos), mal, velocitat, critics, ulti,
 //   trets: { model: nivell }, mes: { què: quant }, art: { artefacte: { mal, cad } }, mena: { element: % }, peces: [[model, grau, nivell]…] }
 const CLAU = { casc: 'abast', cuirassa: 'cors', guants: 'mal', botes: 'velocitat', anell: 'critics', amulet: 'ulti' };
-export function sumari(save) {
+export function sumari(save, heroi = save.hero) {
   const out = { abast: 0, cors: 0, mal: 0, velocitat: 0, critics: 0, ulti: 0, trets: {}, mes: {}, art: {}, mena: {}, peces: [] };
   for (const l of LLOC_IDS) {
-    const p = posada(save, l);
+    const p = posada(save, l, heroi);
     if (!p) continue;
     out[CLAU[l]] = valor(p);
     out.peces.push([p.m, p.r, p.l]);
@@ -347,14 +362,15 @@ export function sumari(save) {
   return out.peces.length ? out : null;
 }
 
-// Repara la part del desat que és d'aquest fitxer. Fins a la 0.083 hi havia quatre rareses i cada peça portava una llista de trets (t)
+// Repara la part del desat que és d'aquest fitxer. Fins a la 0.083 hi havia quatre rareses i cada peça portava una llista de trets (t). Fins a la 0.101,
+// el que es portava valia per a tots els herois: es queda amb el que jugava
 const ABANS = [0, 1, 3, 6];
 export function normalitza(s, raw, num) {
   s.equip = buit();
   const E = raw.equip;
   if (!E || typeof E !== 'object' || !Array.isArray(E.peces)) return;
   const vist = new Set();
-  for (const p of E.peces.slice(0, MAX_PECES)) {
+  for (const p of E.peces.slice(0, MAX_PECES + LLOC_IDS.length * s.heroes.length)) {
     if (!p || !PECES[p.m] || !(num(p.i) > 0) || vist.has(p.i)) continue;
     const r = Array.isArray(p.t) ? ABANS[p.r] : p.r;
     if (!Number.isInteger(r) || r < 0 || r > ULTIM) continue;
@@ -364,9 +380,11 @@ export function normalitza(s, raw, num) {
     s.equip.peces.push(q);
   }
   s.equip.n = Math.max(num(E.n), 0, ...vist);
-  for (const l of LLOC_IDS) {
-    const p = E.posat && peca(s, E.posat[l]);
-    if (p && llocDe(p) === l) s.equip.posat[l] = p.i;
+  const P = E.posat && typeof E.posat === 'object' ? E.posat : {};
+  const D = LLOC_IDS.some((l) => num(P[l])) ? { [s.hero]: P } : P;
+  for (const h of s.heroes) for (const l of LLOC_IDS) {
+    const p = D[h] && typeof D[h] === 'object' && peca(s, D[h][l]);
+    if (p && llocDe(p) === l && !duta(s, p)) posa(s, p.i, h);
   }
 }
 // Per a proves: tots els llocs amb una peça d'aquest grau i nivell. m: quin model de cada lloc

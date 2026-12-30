@@ -84,7 +84,7 @@ export function perRebots(hero) {
 // El que cal per començar, amb el mode i l'heroi que hi ha triats
 // (les icones de les peces, només si se'n porta alguna)
 export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm
-  ? [...perEixam(triat(save).nit, save.hero), ...(Object.keys(save.equip.posat).length ? ['icones_equip'] : [])]
+  ? [...perEixam(triat(save).nit, save.hero), ...(Object.keys((save.equip.posat[save.hero]) || {}).length ? ['icones_equip'] : [])]
   : perRebots(save.hero));
 // I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, els cofres i les icones dels plafons (pesen poc, i són el primer que
 // s'obre), el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins

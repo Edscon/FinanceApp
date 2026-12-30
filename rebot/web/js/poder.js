@@ -16,4 +16,4 @@ export function poderDe(q) {
   const trets = E.peces.reduce((k, [, r]) => k * (1 + 0.012 * r * (r + 1) ** 0.5), 1); // les ratlles que s'obren amb el grau
   return DE_SORTIDA * ((pic * ritme * vida * peus * trets * (1 + q.casa.xp / 4) * (1 + 0.04 * q.rank)) / BASE) ** PLA;
 }
-export const poder = (save, id = save.hero) => Math.round(poderDe(alEixam(id, heroLevel(save, id).level, metaOf(save), EQUIP.sumari(save))));
+export const poder = (save, id = save.hero) => Math.round(poderDe(alEixam(id, heroLevel(save, id).level, metaOf(save), EQUIP.sumari(save, id))));

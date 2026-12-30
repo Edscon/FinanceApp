@@ -478,15 +478,17 @@ function omple(surt, got) {
   };
   for (const e of got.equip) {
     const una = got.equip.length === 1;
-    const x = posa(casella(e.peca, { size: una ? 78 : 56 }), una ? PECES[e.peca.m].name : null, `de-peca${e.granats ? ' plena' : ''}`);
+    const q = casella(e.peca, { size: una ? 78 : 56 });
+    q.dataset.que = `peca:${e.peca.m}:${e.peca.r}`;
+    const x = posa(q, una ? PECES[e.peca.m].name : null, `de-peca${e.granats ? ' plena' : ''}`);
     x.style.setProperty('--c', colorDe(e.peca.r));
     if (una) x.append(el('small', null, e.granats ? T('No hi cabia: +{n} granats', { n: e.granats }) : GRAUS[e.peca.r].name));
   }
   const vesses = got.equip.length > 1 ? got.equip.reduce((n, e) => n + (e.granats || 0), 0) : 0;
   const petita = got.equip.length > 1 ? 56 : 74;
-  if (got.granats + vesses) posa(caixaPremi(iconEl('granat', petita * 0.62), got.granats + vesses, petita), null, 'de-granats').setAttribute('aria-label', put(`${num(got.granats + vesses)} ${tr('granats')}`));
+  if (got.granats + vesses) posa(caixaPremi(iconEl('granat', petita * 0.62), got.granats + vesses, petita, 'granats'), null, 'de-granats').setAttribute('aria-label', put(`${num(got.granats + vesses)} ${tr('granats')}`));
   if (got.gifts) posa(caixaPremi(iconEl('bossa', petita * 0.62), got.gifts, petita), got.equip.length > 1 ? null : 'Relíquia de sortida', 'de-relic');
-  if (got.espelmes) posa(caixaPremi(iconEl('espelma', petita * 0.66), got.espelmes, petita), got.equip.length > 1 ? null : 'Espelma blava', 'de-espelma');
+  if (got.espelmes) posa(caixaPremi(iconEl('espelma', petita * 0.66), got.espelmes, petita, 'espelmes'), got.equip.length > 1 ? null : 'Espelma blava', 'de-espelma');
   if (coses.children.length) surt.append(coses);
 }
 // A sota: «Obre seguit», obrir-ne més i la creu

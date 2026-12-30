@@ -7,6 +7,7 @@
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=3480&frags=escuder:7&herois=tots&heroi=escuder&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=gerres&dia=20000&safirs=3480&frags=escuder:7&herois=tots&heroi=escuder&idioma=en&calma=1" 360 600 1
 //   node tools/play.cjs tools/guions/cofres.cjs "captura=preus&dia=20000&cofres=0,1,1&safirs=300" 360 760 1
+const { alsCofres } = require('./comu.cjs');
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -66,7 +67,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(700);
   };
   const targ = (id) => page.locator(`.baguls [data-id=${id}]`);
-  await page.click('.rombe[data-va=cofres]');
+  await alsCofres(page);
   await page.waitForSelector('.rotlle.baguls', { timeout: 5000 });
   await page.waitForTimeout(700);
 
@@ -152,8 +153,8 @@ module.exports = async (page, shot) => {
     await page.reload();
     await page.waitForFunction(() => window.rebot && document.querySelector('.camp.on') && !document.getElementById('carrega'), null, { timeout: 20000 });
     await page.waitForTimeout(700);
-    must((await page.locator('.rombe[data-va=cofres].pendent').count()) === 1, 'no avisa de la tria pendent');
-    await page.click('.rombe[data-va=cofres]');
+    must((await page.locator('.pestanya[data-va=botiga].pendent').count()) === 1, 'no avisa de la tria pendent');
+    await alsCofres(page);
     await page.waitForTimeout(600);
     await targ('ferro').scrollIntoViewIfNeeded();
     await targ('ferro').locator('.boto.tria').click();

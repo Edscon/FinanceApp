@@ -32,6 +32,14 @@ const juga = async (page, id = null, grau = null) => {
   await carta.locator('.entra-mapa').click();
 };
 
+// Als cofres s'hi va per la botiga
+const alsCofres = async (page) => {
+  await page.click('.pestanya[data-va=botiga]');
+  await page.waitForTimeout(300);
+  await page.click('.apartats [data-sub=cofres]');
+  await page.waitForTimeout(400);
+};
+
 // Del final d'una partida a l'inici: el botó i, si s'hi ha guanyat res, la pantalla «Objectes aconseguits», que es confirma. Retorna què hi sortia
 const aInici = async (page) => {
   await page.click('.vel.on .inici');
@@ -59,4 +67,4 @@ const surtAnalisi = async (page) => {
   await page.waitForTimeout(250);
 };
 
-module.exports = { modes, rebots, juga, aInici, confirma, analisi, surtAnalisi };
+module.exports = { modes, rebots, juga, aInici, alsCofres, confirma, analisi, surtAnalisi };

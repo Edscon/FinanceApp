@@ -310,6 +310,7 @@ export function fragments(L, mida = L.length > 3 ? 76 : 92) {
     t.style.setProperty('--c', RARS[r].color);
     t.style.setProperty('--i', i);
     const ve = el('div', 'vidre');
+    ve.dataset.que = `frag:${x.id}`;
     ve.append(fragmentEl(x.id, mida), el('b', 'mes', `+${x.n}`));
     t.append(ve, nomEl(x.id), x.nou ? el('b', 'es-nou', 'Nou!') : barraFrag({ into: x.ara, need: x.calen }, r, false));
     box.append(t);

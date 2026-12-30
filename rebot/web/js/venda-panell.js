@@ -6,16 +6,15 @@ import { compra, reals } from './compres.js';
 import { PRODUCTES, preuDe } from './productes.js';
 import { potPagar } from './lliuraments.js';
 import { MONEDES, TORXA } from './monedes.js';
-import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
+import { PECES } from './equip.js';
 import { HEROES } from './data.js';
-import { RARS, rarDe } from './herois.js';
-import { fragsDe, calen } from './fragments.js';
-import { tretDiu } from './eixam-dades.js';
+import { RARS } from './herois.js';
 import { finestra, embolcall, fitxaDamunt } from './mapes-panell.js';
-import { casella, tretEl, valorEl } from './equip-panell.js';
-import { ambXifres, barraFrag, figuraEl, fragmentEl, heroiNou, vestitNou } from './herois-panell.js';
+import { casella } from './equip-panell.js';
+import { barraFrag, figuraEl, fragmentEl, heroiNou, vestitNou } from './herois-panell.js';
 import { heroLevel } from './meta.js';
 import { aconseguits, caixaPremi } from './monedes-panell.js';
+import { queEs, sola } from './que-es.js';
 import { marca, mira } from './anuncis.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
@@ -94,9 +93,14 @@ export function fet(c, got, que = 'compra', nota = null) {
   c.o.onChange(que);
   hubRefresh();
   const peces = [
-    ...got.equip.map((x) => casella(x.peca, { size: 66 })),
+    ...got.equip.map((x) => {
+      const q = casella(x.peca, { size: 66 });
+      q.dataset.que = `peca:${x.peca.m}:${x.peca.r}`;
+      return q;
+    }),
     ...got.frags.map((x) => {
       const q = el('div', 'casella-frag');
+      q.dataset.que = `frag:${x.id}`;
       q.append(fragmentEl(x.id, 74), el('b', null, `×${num(x.n)}`));
       return q;
     }),
@@ -124,30 +128,8 @@ function figuraDe(x) {
   }
   return caixaPremi(iconEl(MONEDES[x.k].icon, 42), x.n, 62);
 }
-// La fitxa del que es ven, tota sola damunt de la botiga
-export function sola(o) {
-  const body = el('div', 'cos nomes-fitxa');
-  fitxaDamunt(body, { ...o, fi: close });
-  show(body, 'finestres').back = () => close();
-}
-function fitxaDe(c, x) {
-  if (x.k === 'peca') {
-    const { lloc } = PECES[x.m];
-    const cos = el('div');
-    cos.append(el('p', 'on', put(`${tr(LLOCS[lloc].stat)} ${valorEl(lloc, LLOCS[lloc].v[x.r])}`)), tretEl(x.m, 1));
-    sola({ petit: GRAUS[x.r].name, nom: PECES[x.m].name, figura: iconEl(iconaDe(x.m), 46), cos });
-  } else if (x.k === 'frag') fitxaHeroi(c, x.id);
-  else fitxaMoneda(x.k);
-}
-export const fitxaMoneda = (k) => sola({ petit: 'Moneda', nom: MONEDES[k].name, figura: iconEl(MONEDES[k].icon, 46), cos: el('p', null, T(MONEDES[k].desc, { n: TORXA.cada / 60000 })) });
-export function fitxaHeroi(c, k) {
-  const { save } = c.o;
-  const r = rarDe(k);
-  const n = calen(save, k);
-  const cos = el('div');
-  cos.append(el('p', 'on', n ? put(`${tr('Fragments')}: ${num(fragsDe(save, k))}/${num(n)}`) : 'Ja és al màxim.'), ambXifres(tretDiu(k, 0, num), 'desc'));
-  sola({ r, petit: RARS[r].name, nom: HEROES[k].name, figura: fragmentEl(k, 58), cos, sola: true });
-}
+// Què és el que es ven, com ho diu que-es.js
+const queDe = (x) => (x.k === 'peca' ? `peca:${x.m}:${x.r}` : x.k === 'frag' ? `frag:${x.id}` : x.k);
 
 export function avui(c) {
   const { save, day } = c.o;
@@ -180,7 +162,7 @@ export function avui(c) {
       boto.dataset.franc = 'safirs';
     }
     graella.append(article(`del-dia k-${x.k}`, {
-      id: `dia${i}`, figura: figuraDe(x), nom, boto, info: () => fitxaDe(c, x),
+      id: `dia${i}`, figura: figuraDe(x), nom, boto, info: () => queEs(save, queDe(x)),
       cinta: x.des ? [`−${T('{n} %', { n: x.des })}`, 'rebaixa'] : null,
       fet: P.fets.includes(i) ? (val ? 'Comprat' : 'Recollit') : null,
     }));
@@ -224,8 +206,9 @@ export function lots(c) {
     const tx = el('div', 'tx');
     const coses = el('div', 'coses-lot');
     const q = el('div', 'casella-frag');
+    q.dataset.que = `frag:${h}`;
     q.append(fragmentEl(h, 50), el('b', null, `×${d.frags}`));
-    coses.append(q, caixaPremi(iconEl('safir', 34), d.safirs, 50));
+    coses.append(q, caixaPremi(iconEl('safir', 34), d.safirs, 50, 'safirs'));
     tx.append(el('div', 'nom', LOT[r]), el('p', 'desc', put(`${tr(HEROES[h].name)} · ${tr('Un per setmana')} (${ja ? 0 : 1}/1)`)), coses, ja ? el('span', 'ja', 'Comprat') : botoEuros(c, id));
     card.append(fig, tx);
     if (!ja) card.append(button('Canvia d’heroi', () => triaHeroi(c, r), 'petit canvia-lot'));

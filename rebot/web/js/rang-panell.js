@@ -223,6 +223,7 @@ export function xips(p) {
   for (const k of ORDRE) {
     if (!p[k]) continue;
     const x = el('span', `de-${k}`);
+    x.dataset.que = k;
     x.append(iconEl(MONEDES[k].icon, 21), el('b', null, num(p[k])));
     x.setAttribute('aria-label', put(`${num(p[k])} ${tr(MONEDES[k].name)}`));
     q.append(x);

@@ -772,7 +772,6 @@ export function hubAvisos() {
     guardiola: CORB.plena(save) && !save.guardiola.vist,
     amics: COMPTE.pendents(save) > 0,
     botiga: avisBotiga(c.o),
-    cofres: COFRES.claus(save) > 0 || COFRES.perObrir(save, c.o.day),
     regal: COFRES.giftReady(save, c.o.day),
     herois: save.heroes.some((id) => id !== save.hero && META.canLevel(save, id)), // la de qui es porta és a la seva placa
     equip: potMillorar(save).length > 0 || !!perPujar(save),
@@ -903,13 +902,12 @@ function home(c) {
   cols.append(
     side('esquerra', [
       ['guardiola', 'Guardiola', 'guardiola', () => guardiola(c)],
-      ['cofres', 'Cofres', 'cofre', () => hubOpen('botiga', 'cofres')],
       ['regal', 'Regal', 'regal', () => hubOpen('regal')],
       ['modes', 'Rebots', 'modes', () => hubOpen('modes')],
     ]),
     side('dreta', [
       ['passi', 'Passi', 'passi', () => hubOpen('passi')],
-      ['corb', 'El Corb', 'corb', () => hubOpen('corb')],
+      ['corb', 'Botiga del Corb', 'corb', () => hubOpen('corb')],
       ['rang', 'Rànquing', 'records', () => hubOpen('rang')],
       ['codex', 'Còdex', 'codex', () => hubOpen('codex')],
     ]),

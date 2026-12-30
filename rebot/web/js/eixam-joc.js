@@ -115,7 +115,7 @@ export function inicia(o) {
   const id = o.nit ? o.nit.hero.type : o.sorra ? o.sorra.heroi : save.hero;
   // «rang=2» prova el tret de l'heroi amb aquest rang, sense haver-lo de pujar de nivell
   const rang = o.prova && o.prova.get('rang');
-  const de = alEixam(id, META.heroLevel(save, id).level, META.metaOf(save), EQUIP.sumari(save));
+  const de = alEixam(id, META.heroLevel(save, id).level, META.metaOf(save), EQUIP.sumari(save, id));
   // La primera nit de totes s'espera que es llegeixi què s'ha de fer (primera=si, per provar-ho)
   const primera = o.sorra ? false : o.prova ? o.prova.get('primera') === 'si' : !save.stats.nits;
   const s = o.nit || X.create(o.sorra ? ARENA.dePartida(o.sorra.dia, o.sorra) : {

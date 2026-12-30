@@ -8,6 +8,7 @@
 //   node tools/play.cjs tools/guions/equip.cjs "captura=vell" 360 760 1
 //   node tools/play.cjs tools/guions/equip.cjs "captura=camp&mode=eixam&equip=7,20&seed=3&fet=no&mercat=no&cofre=no&indret=no&temps=200&arts=orbes:2,tall:2,espurna:1&ulti=correfoc:2" 360 760 2
 //   node tools/play.cjs tools/guions/equip.cjs "captura=camp&mode=eixam&equip=7,20&seed=4&fet=no&mercat=no&cofre=no&indret=no&temps=200&arts=orbes:2,tall:2,espurna:1&ulti=correfoc:2&idioma=es&text=2&calma=1" 320 640 1
+const { alsCofres } = require('./comu.cjs');
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -38,7 +39,7 @@ module.exports = async (page, shot) => {
     const L = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
     must(!L.length, `${on}, sense traduir: ${JSON.stringify(L)}`);
   };
-  const desat = () => R(() => { const { equip, granats } = window.rebot.save; return { peces: equip.peces.map((p) => ({ ...p })), posat: { ...equip.posat }, granats }; });
+  const desat = () => R(() => { const { equip, granats } = window.rebot.save; return { peces: equip.peces.map((p) => ({ ...p })), posat: { ...equip.posat[window.rebot.save.hero] }, granats }; });
   // El que hi ha escrit al telèfon és el mateix que es té a la mà
   const escrit = async (on) => must(await R(() => {
     const d = JSON.parse(localStorage.getItem('rebot.desat.v1'));
@@ -54,9 +55,10 @@ module.exports = async (page, shot) => {
     await obre();
     must((await page.locator('.nino .peca').count()) === 6, 'no hi ha els sis llocs');
     let d = await desat();
-    must((await page.locator('.peces .peca').count()) === d.peces.length, 'no hi són totes les peces');
-    must((await page.locator('.peces .peca .duta').count()) === Object.keys(d.posat).length, 'no es veu quines es porten');
-    must((await page.locator('.peces .peca .nv').count()) === d.peces.filter((p) => p.l).length, 'no es veu el nivell de cada una');
+    // El que es porta és als sis llocs, i no a la llista de sota
+    const lliures = (x) => x.peces.filter((p) => !Object.values(x.posat).includes(p.i));
+    must((await page.locator('.peces .peca').count()) === lliures(d).length && !(await page.locator('.peces .peca .duta').count()), 'a la llista no hi ha d’haver el que es porta, i sí tota la resta');
+    must((await page.locator('.peces .peca .nv').count()) === lliures(d).filter((p) => p.l).length, 'no es veu el nivell de cada una');
     await be('l’equip');
     await foto('equip', 441);
 
@@ -157,12 +159,12 @@ module.exports = async (page, shot) => {
     d = await desat();
     must((await page.locator('.peces .peca').count()) === (await R(async () => {
       const EQ = await import('./js/equip.js');
-      return window.rebot.save.equip.peces.filter((p) => EQ.llocDe(p) === 'casc').length;
+      return EQ.lliures(window.rebot.save).filter((p) => EQ.llocDe(p) === 'casc').length;
     })), 'no surten només els cascos');
     await be('només els cascos');
     for (let i = 0; i < 6; i++) await page.click('.de-lloc');
     for (let i = 0; i < 2; i++) await page.click('.de-ordre');
-    must((await page.locator('.peces .peca').count()) === d.peces.length, 'no tornen a ser-hi totes');
+    must((await page.locator('.peces .peca').count()) === lliures(await desat()).length, 'no tornen a ser-hi totes');
 
     // Combinar: ja n'hi ha una de triada amb les dues que es trencaran. Se'n treu una i es torna a posar
     await page.click('.de-combina');
@@ -337,7 +339,7 @@ module.exports = async (page, shot) => {
     };
     const a = await obreAmb(true);
     must(a.join() === '185,3,0,false', `un desat d’abans: ${a}`);
-    await R(() => window.rebot.save && document.querySelector('.rombe[data-va=cofres]').click());
+    await alsCofres(page);
     await page.locator('.baguls [data-id=ferro] .obre').scrollIntoViewIfNeeded();
     await page.locator('.baguls [data-id=ferro] .obre').click();
     await page.waitForSelector('.vel.on .cinc .peca', { timeout: 8000 });

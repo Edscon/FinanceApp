@@ -24,7 +24,7 @@ module.exports = async (page, shot) => {
     // Tot cap a la pantalla, cada cosa al seu lloc, i els punts d'avís on toca
     const out = await page.$$eval('.camp button', (els) => els.filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.width < 30 || r.height + (b.closest('.pila') ? 8 : 0) < 28; }).map((b) => b.textContent));
     must(!out.length, `botons fora de lloc o massa petits: ${out}`);
-    must((await dot('.rombe[data-va=cofres]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.canvia')), 'els punts d’avís no lliguen');
+    must((await dot('.pestanya[data-va=botiga]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.canvia')), 'els punts d’avís no lliguen');
     // La de missions avisa si hi ha alguna fita per cobrar (haver vençut les dificultats d'abans en pot fer alguna)
     const cobra = await R(async () => (await import('/js/codex.js')).claimable(window.rebot.save));
     must(!!(await dot('.pestanya[data-va=missions]')) === (cobra > 0), `el punt de les missions, amb ${cobra} fites per cobrar`);

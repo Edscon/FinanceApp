@@ -190,14 +190,15 @@ function tresor(c, id) {
 // Els premis en quadrets, amb la quantitat al racó. pla: sense marc de tinta, per a les llistes llargues
 function premis(p, pla = false) {
   const box = el('div', 'quadrets');
-  const posa = (cls, ic, n) => {
+  const posa = (cls, que, ic, n) => {
     const q = el('span', `quadret ${cls}`);
+    q.dataset.que = que;
     if (!pla) frame(q, { fill: '#0f0e12', inner: '#4a4750', line: 1.1, k: 2, seed: hash(cls) });
     q.append(ic, el('b', null, num(n)));
     box.append(q);
   };
-  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['torxes', 'torxa'], ['espelmes', 'espelma']]) if (p[k]) posa(`de-${k}`, iconEl(ic, pla ? 21 : 24), p[k]);
-  for (const [id, n] of Object.entries(clausComptades(p))) posa('de-clau', iconEl(iconaClau(id), pla ? 25 : 28), n);
+  for (const [k, ic] of [['safirs', 'safir'], ['granats', 'granat'], ['torxes', 'torxa'], ['espelmes', 'espelma']]) if (p[k]) posa(`de-${k}`, k, iconEl(ic, pla ? 21 : 24), p[k]);
+  for (const [id, n] of Object.entries(clausComptades(p))) posa('de-clau', `clau:${id}`, iconEl(iconaClau(id), pla ? 25 : 28), n);
   return box;
 }
 

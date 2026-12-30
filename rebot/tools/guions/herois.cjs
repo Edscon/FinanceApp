@@ -11,7 +11,7 @@
 //   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:14&safirs=975&idioma=es&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=11&frags=fanaler:7" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=clavada&seed=7&pas=3&sala=hard&nivell=6" 360 760 2
-const { aInici } = require('./comu.cjs');
+const { aInici, alsCofres } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
@@ -140,7 +140,7 @@ module.exports = async (page, shot) => {
     must((await desat()).hero === 'fanaler', 'mirar una fitxa no ha de triar l’heroi');
   } else if (what === 'nou') {
     // La gerra dona els fragments que faltaven: primer es presenta l'heroi, i després surt tot
-    await page.click('.rombe[data-va=cofres]');
+    await alsCofres(page);
     await page.waitForTimeout(400);
     await page.click('.apartats [data-sub=gerres]');
     await page.waitForTimeout(500);

@@ -17,11 +17,13 @@ export function prizeEl(p, size = 18) {
   for (const k of ORDRE) {
     if (!p[k]) continue;
     const x = el('span', `de-${k}`);
+    x.dataset.que = k;
     x.append(el('b', null, `+${num(p[k])}`), iconEl(MONEDES[k].icon, size));
     box.append(x);
   }
   for (const [id, n] of Object.entries(clausComptades(p))) {
     const x = el('span', 'de-clau');
+    x.dataset.que = `clau:${id}`;
     x.append(el('b', null, `+${n}`), iconEl(iconaClau(id), size * 1.35));
     box.append(x);
   }
@@ -122,9 +124,10 @@ export function capsalera({ save, onQui, onMes, onMenu }) {
 
 // ---------- Objectes aconseguits ----------
 
-// Una caixa amb una cosa i quantes n'hi ha. mida: en unitats de pantalla
-export function caixaPremi(icona, n, mida = 74) {
+// Una caixa amb una cosa i quantes n'hi ha. mida: en unitats de pantalla. que: què és, per explicar-ho en tocar-la (vegeu que-es.js)
+export function caixaPremi(icona, n, mida = 74, que = null) {
   const q = el('div', 'casella-premi');
+  if (que) q.dataset.que = que;
   if (mida !== 74) q.style.setProperty('--m', mida);
   frame(q, { fill: '#141318', inner: '#7d756b', line: 2, shade: 0.12, light: 0.02, k: 2, seed: 11 + mida });
   q.append(icona);
@@ -143,18 +146,18 @@ export function aconseguits(premi, { nota = null, onClose = null, titol = 'Objec
     x.style.setProperty('--i', coses.length);
     coses.push(x);
   }
-  const cosa = (cls, icona, n, nom, mostra = false) => {
+  const cosa = (cls, que, icona, n, nom, mostra = false) => {
     const x = el('div', `cosa ${cls}`);
-    x.append(caixaPremi(icona, n));
+    x.append(caixaPremi(icona, n, 74, que));
     if (mostra) x.append(el('span', null, nom));
     else x.setAttribute('aria-label', put(`${n ? `${num(n)} ` : ''}${tr(nom)}`));
     x.style.setProperty('--i', coses.length);
     coses.push(x);
   };
-  for (const k of ORDRE) if (premi[k]) cosa(`de-${k}`, iconEl(MONEDES[k].icon, 46), premi[k], MONEDES[k].name);
+  for (const k of ORDRE) if (premi[k]) cosa(`de-${k}`, k, iconEl(MONEDES[k].icon, 46), premi[k], MONEDES[k].name);
   const C = clausComptades(premi);
-  for (const id of COFRE_IDS) if (C[id]) cosa('de-clau', iconEl(iconaClau(id), 52), C[id], COFRES[id].clau, true);
-  for (const p of premi.obre || []) cosa('nova', iconEl(queObre(p).icon, 52), 0, queObre(p).name, true);
+  for (const id of COFRE_IDS) if (C[id]) cosa('de-clau', `clau:${id}`, iconEl(iconaClau(id), 52), C[id], COFRES[id].clau, true);
+  for (const p of premi.obre || []) cosa('nova', `artefacte:${p.obre}`, iconEl(queObre(p).icon, 52), 0, queObre(p).name, true);
   if (!coses.length) return false;
   const body = el('div', 'cos aconseguits');
   const grid = el('div', `coses${coses.length > 6 ? ' moltes' : ''}`);

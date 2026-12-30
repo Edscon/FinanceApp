@@ -48,7 +48,7 @@ export function ofertes(dia) {
 }
 // El que cal per començar una partida amb el que s'ha triat (vegeu `create` a eixam.js). Amb el mateix dia, l'Arena és sempre la mateixa
 export function dePartida(dia, { heroi, peca, habilitat }) {
-  const save = { equip: EQUIP.buit(), granats: 0 };
+  const save = { equip: EQUIP.buit(), granats: 0, hero: heroi };
   EQUIP.posa(save, EQUIP.guarda(save, { ...peca }).peca.i);
   return { seed: dia * 7 + 3, sorra: true, ...alEixam(heroi, SORRA.nivell, {}, EQUIP.sumari(save)), amb: [habilitat] };
 }
