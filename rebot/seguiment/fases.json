@@ -1,10 +1,10 @@
 {
  "titol": "Rebot",
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
- "actualitzat": "29 de desembre de 2026",
+ "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
  "versio": "0.099",
- "nota_pla": "El repàs visual que has demanat està fet. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "nota_pla": "El que has demanat després de provar la 0.099, en set fases. Cada una es tanca amb captures, una versió nova del joc i l’APK. A l’última es repassa la teva llista punt per punt.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -4886,6 +4886,100 @@
      "peu": "El Mercader i la fornal en un mòbil petit amb la lletra gran, abans i ara."
     }
    ]
+  },
+  {
+   "nom": "Un combat amb més pes",
+   "versio": "0.100",
+   "estat": "en_curs",
+   "bloc": "El que has demanat el 30 de desembre",
+   "resum": "Enemics junts i de prop, minicaps que aguanten, sons plens i música des del primer moment.",
+   "fet": [
+    "Mesurat com es juga ara cada mapa, per comparar-ho amb el d’abans."
+   ],
+   "falta": [
+    "La música comença en obrir el joc, sense esperar.",
+    "El monstre tranquil i els minicaps tenen molta vida, que creix amb el temps que portes a la zona. Cap no surt abans del minut 2.",
+    "Mínim el doble de peces vermelles per terra.",
+    "Els esquelets ja no tiren ossos: els enemics normals, a tots els mapes, només fan mal si s’acosten.",
+    "Els enemics van junts: si corres cap a la dreta, per l’esquerra ve un mur.",
+    "Els sons de combat, més plens. Canviar de pestanya sona com una porta que s’obre de cop.",
+    "A la masmorra dels safirs, pocs fanals i poques peces per terra, ben repartits."
+   ]
+  },
+  {
+   "nom": "Economia i camí dels mapes",
+   "versio": "0.101",
+   "estat": "pendent",
+   "resum": "Què costa cada cosa, d’on surt i com s’obren els mapes.",
+   "inclou": [
+    "Cap botó no diu «De franc»: diu que és mirant un anunci. Val per als cofres i les torxes.",
+    "Granats a la botiga: només els 250 de cada dia. Els 50 desapareixen.",
+    "Una torxa cada 20 minuts.",
+    "Les millores permanents comencen a 100 granats o més, pugen de pressa i després en línia recta.",
+    "Menys fragments d’heroi als cofres, i uns quants més per obrir cada heroi.",
+    "Els dos primers mapes, oberts. Cada un dels altres s’obre passant l’Infern del d’abans. El viatge es queda igual.",
+    "Assoliments, i tot plegat ajustat perquè unes cinc hores de joc donin al voltant de 12.000 safirs."
+   ]
+  },
+  {
+   "nom": "Equip de cada heroi i inici net",
+   "versio": "0.102",
+   "estat": "pendent",
+   "resum": "El que porta un heroi es queda amb ell, i cada premi s’explica.",
+   "inclou": [
+    "L’equip és de cada heroi, i el que porta posat no surt a la llista de sota.",
+    "Els premis es poden tocar i diuen què són: per exemple, quina clau et donen.",
+    "«La Botiga del Corb», en lloc de «El Corb».",
+    "Fora l’opció de cofres de la pantalla d’inici.",
+    "La guardiola passa a ser un porquet, dibuixat de nou."
+   ]
+  },
+  {
+   "nom": "Assistència i primeres missions",
+   "versio": "0.103",
+   "estat": "pendent",
+   "resum": "Que qui obre el joc per primer cop sàpiga què fer i hi trobi premis.",
+   "inclou": [
+    "Assistència de set dies a la vista des del primer dia. El setè, un fragment d’un heroi rar o llegendari, i torna a començar.",
+    "Claus, equip i safirs sovint; granats, poc; torxes, mai.",
+    "A dalt de l’inici, missions que guien, amb el botó de reclamar el premi al costat.",
+    "Si tens dues peces que es poden combinar, surt la missió de combinar-les.",
+    "Les primeres missions del dia, de la setmana i del mes són diferents i donen més."
+   ]
+  },
+  {
+   "nom": "La botiga",
+   "versio": "0.104",
+   "estat": "pendent",
+   "resum": "Ofertes que es veuen d’un cop d’ull i gerres que diuen què donen.",
+   "inclou": [
+    "Etiqueta «−25 % OFF» a la cantonada. Només el preu, sense el d’abans.",
+    "Packs d’herois: els llegendaris primer, tres o quatre, cada un amb el seu fons, etiqueta de valor i tres compres per setmana com a molt. Sempre hi ha prou fragments per obrir l’heroi.",
+    "Cada gerra diu el que dona: tantes comunes, tantes rares, tantes llegendàries.",
+    "Benedicció a la gerra més cara: tries quatre llegendaris i surten una mica més.",
+    "Fora l’opció de l’heroi que portes a les gerres."
+   ]
+  },
+  {
+   "nom": "Gerres especials i dos herois nous",
+   "versio": "0.105",
+   "estat": "pendent",
+   "resum": "Dos llegendaris que només surten aquí, per temps limitat.",
+   "inclou": [
+    "Dos herois llegendaris nous, dibuixats com els altres.",
+    "Una gerra especial petita i una de gran, més cares que les normals, amb una petita probabilitat que surtin.",
+    "A dalt de tot de les gerres, amb els herois dibuixats al costat i els dies que queden."
+   ]
+  },
+  {
+   "nom": "Repàs punt per punt",
+   "versio": "0.106",
+   "estat": "pendent",
+   "resum": "La teva llista sencera, comprovada dins del joc abans de parar.",
+   "inclou": [
+    "Cada punt del missatge, mirat al joc i arreglat si no és com l’has demanat.",
+    "Proves senceres, captures i versió final."
+   ]
   }
  ],
  "idees": {
@@ -5670,7 +5764,7 @@
    }
   ]
  },
- "plegades": 70,
+ "plegades": 98,
  "decisions": [
   {
    "nom": "Claus als lots i als amics",
@@ -5680,6 +5774,5 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ],
- "pausa": "En pausa: la versió 0.099 està lliurada, amb el repàs visual i les targetes que has demanat"
+ ]
 }

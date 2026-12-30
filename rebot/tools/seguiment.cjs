@@ -216,13 +216,14 @@ const html = `<!DOCTYPE html>
     <div class="barra"><i style="width:${(fetes / total) * 100}%"></i>${actual >= 0 ? `<b style="width:${(1 / total) * 100}%"></b>` : ''}</div>
   </section>${d.joc_url ? `
   <a class="jugar" href="${esc(d.joc_url)}">Juga a l'última versió</a>` : ''}
-${decisions}
+
   <section class="bloc" aria-labelledby="pla">
     <h2 id="pla">Pla de millora</h2>
     <p class="nota">${esc(d.nota_pla)}</p>
     <ol class="fases">${d.pla.map(numerada).slice(velles).join('')}${idees(d.idees, d.pla.length + 1)}
     </ol>
-  </section>${velles ? `
+  </section>
+${decisions}${velles ? `
   <details class="base">
     <summary><b>El que ja està fet</b><span>Fases 1 a ${velles}</span></summary>
     <div class="dins">
