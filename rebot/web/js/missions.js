@@ -8,6 +8,7 @@ import { MONEDA_IDS, dona, suma } from './monedes.js';
 import { COFRES as BAGULS, COFRE_IDS, vellesClaus } from './cofres.js';
 import * as TEMPORADA from './temporada.js';
 import * as ASSOL from './assoliments.js';
+import * as GUIA from './guia.js';
 import { avanca, buit, fesPassi, mesDe, nomesBons, normalitzaPassi, primerDia, setmanaDe } from './passis.js';
 
 export { setmanaDe, mesDe };
@@ -66,7 +67,36 @@ const DE_MES = [
   M('m_elits', 'elits', 150, 10, 'Caçador de monstres', 'Venç {n} enemics forts.'),
   M('m_tranquils', 'tranquils', 15, 10, 'Mal veí', 'Venç {n} monstres tranquils a l’Eixam.'),
 ];
-export const MISSIONS = Object.fromEntries([...CADA_DIA, ...DE_TORN, ...DE_SETMANA, ...DE_MES].map((m) => [m.id, m]));
+// Les del primer dia, la primera setmana i el primer mes de qui comença: més fàcils de fer, i amb els cofres de la barra més bons (vegeu PRIMERS)
+export const PRIMERES = {
+  dia: [
+    M('p_partida', 'partida', 1, 20, 'La primera nit', 'Juga una partida.'),
+    M('p_enemics', 'enemics', 250, 20, 'Fer lloc', 'Venç {n} enemics.'),
+    M('p_cofre', 'cofre', 1, 20, 'Què hi haurà?', 'Obre un cofre o una gerra.'),
+    M('p_puja', 'puja', 1, 20, 'Una mica més fort', 'Millora un heroi, una peça o una millora permanent.'),
+    M('p_nivell', 'nivell', 8, 10, 'Llum a les mans', 'Arriba al nivell {n} en una partida.', { max: true }),
+    M('p_camp', 'camp', 3, 10, 'Mà dins del pany', 'Obre {n} cofres del camp a l’Eixam.'),
+  ],
+  set: [
+    M('ps_partida', 'partida', 8, 20, 'Agafar el costum', 'Juga {n} partides.'),
+    M('ps_enemics', 'enemics', 3000, 20, 'Ossos per tot arreu', 'Venç {n} enemics.'),
+    M('ps_caps', 'caps', 2, 20, 'Ja no fan tanta por', 'Venç {n} caps finals.'),
+    M('ps_cofre', 'cofre', 6, 10, 'Clau rere clau', 'Obre {n} cofres o gerres.'),
+    M('ps_puja', 'puja', 6, 10, 'A cops de martell', 'Fes {n} millores: herois, peces o permanents.'),
+    M('ps_masmorra', 'masmorra', 2, 10, 'Blau sota terra', 'Baixa {n} cops a la masmorra dels safirs.'),
+    M('ps_arena', 'arena', 2, 10, 'Trepitjar la sorra', 'Juga {n} cops a l’Arena.'),
+  ],
+  mes: [
+    M('pm_barra', 'barra', 7, 20, 'Set nits', 'Arriba als 100 segells del dia {n} vegades.'),
+    M('pm_partida', 'partida', 30, 20, 'De la casa', 'Juga {n} partides.'),
+    M('pm_caps', 'caps', 10, 20, 'Deu corones', 'Venç {n} caps finals.'),
+    M('pm_setmana', 'setmana', 2, 10, 'Dues de dues', 'Arriba als 100 segells de la setmana {n} vegades.'),
+    M('pm_cofre', 'cofre', 25, 10, 'Dit de lladre', 'Obre {n} cofres o gerres.'),
+    M('pm_elits', 'elits', 60, 10, 'Els grossos també cauen', 'Venç {n} enemics forts.'),
+    M('pm_masmorra', 'masmorra', 8, 10, 'Els ulls s’hi acostumen', 'Baixa {n} cops a la masmorra dels safirs.'),
+  ],
+};
+export const MISSIONS = Object.fromEntries([...CADA_DIA, ...DE_TORN, ...DE_SETMANA, ...DE_MES, ...GRUPS.flatMap((g) => PRIMERES[g])].map((m) => [m.id, m]));
 export const DE_GRUP = { dia: [...CADA_DIA, ...DE_TORN], set: DE_SETMANA, mes: DE_MES };
 export const AL_DIA = CADA_DIA.length + 3;
 
@@ -91,6 +121,15 @@ export const COFRES = {
   set: [{ granats: 80 }, { torxes: 4 }, { cofre: 'ferro' }, { granats: 150 }, { safirs: 60, cofre: 'or' }],
   mes: [{ granats: 200 }, { torxes: 6 }, { cofre: 'or' }, { granats: 300 }, { safirs: 700 }],
 };
+// Els de qui comença
+export const PRIMERS = {
+  dia: [{ safirs: 40 }, { cofre: 'fusta' }, { granats: 60 }, { cofre: 'ferro' }, { safirs: 120, cofre: 'or' }],
+  set: [{ safirs: 60 }, { cofre: 'ferro' }, { granats: 200 }, { cofre: 'or' }, { safirs: 250, cofre: 'ferrer' }],
+  mes: [{ safirs: 150 }, { cofre: 'or' }, { granats: 400 }, { cofres: ['or', 'ferrer'] }, { safirs: 1200 }],
+};
+// Si, en començar, queden menys dies que aquests, la setmana o el mes següent també compta com el primer
+const CURT = { dia: 0, set: 4, mes: 15 };
+export const cofres = (save, g) => (save.mis[g].pr ? PRIMERS : COFRES)[g];
 
 // ---------- El passi del mes ----------
 
@@ -117,8 +156,9 @@ export const safirsDe = (col) => COLUMNES[col].premis.reduce((s, p) => s + (p.sa
 
 // ---------- El desat ----------
 
-// k: quin dia, setmana o mes és; ids: les missions; n: el que se'n porta fet; fetes: les que ja s'han recollit; cof: els cofres de la barra ja oberts
-const grup = (k = 0) => ({ k, ids: [], n: {}, fetes: [], cof: [] });
+// k: quin dia, setmana o mes és; ids: les missions; n: el que se'n porta fet; fetes: les que ja s'han recollit; cof: els cofres de la barra ja oberts;
+// pr: 1 si és el primer de qui comença, 2 si, a més, el següent també ho serà
+const grup = (k = 0) => ({ k, ids: [], n: {}, fetes: [], cof: [], pr: 0 });
 const passiBuit = (k = 0) => ({ k, ...buit() });
 // deute: el que s'havia guanyat i es va donar sol en canviar de dia, fins que s'ensenya
 export const buides = () => ({ dia: grup(), set: grup(), mes: grup(), passi: passiBuit(), deute: null });
@@ -134,7 +174,9 @@ export function refresca(save, dia, open = []) {
     const k = clauDe[g](dia);
     if (m[g].k === k && m[g].ids.length) continue;
     if (m[g].ids.length) sols.push(cobraTot(save, g).premi);
-    m[g] = { ...grup(k), ids: g === 'dia' ? tria(dia, open) : DE_GRUP[g].map((x) => x.id) };
+    const primer = m[g].k ? m[g].pr === 2 : !(save.stats.nits + save.stats.runs);
+    const pr = primer ? (diesFins(g, dia) + 1 < CURT[g] ? 2 : 1) : 0;
+    m[g] = { ...grup(k), pr, ids: pr ? PRIMERES[g].map((x) => x.id) : g === 'dia' ? tria(dia, open) : DE_GRUP[g].map((x) => x.id) };
     canvi = true;
     if (g === 'dia') nou = true;
   }
@@ -158,11 +200,12 @@ export function deute(save) {
 }
 
 // Suma avenços: { partida, enemics, cofre, puja, masmorra, arena, sales, elits, caps, camp, altars, fusions, reaccions, compres, tranquils, nivell, portals,
-// ratxa, barra, setmana, dies }
+// ratxa, barra, setmana, dies, peca, combina, gerra, missio }
 export function progress(save, add) {
   for (const g of GRUPS) avanca(save.mis[g], MISSIONS, add);
   TEMPORADA.progress(save, add);
   ASSOL.progress(save, add);
+  GUIA.progress(save, add);
 }
 
 // Per a les proves: dona per fetes les primeres missions d'un grup, fins a sumar aquests segells
@@ -193,6 +236,7 @@ export function cobra(save, g, id) {
   const abans = segells(save, g);
   save.mis[g].fetes.push(id);
   PASSI.guanya(save, x.p);
+  GUIA.progress(save, { missio: 1 });
   if (abans < 100 && segells(save, g) >= 100) progress(save, g === 'dia' ? { barra: 1 } : g === 'set' ? { setmana: 1 } : {});
   return x.p;
 }
@@ -201,7 +245,7 @@ export const potCofre = (save, g, i) => segells(save, g) >= FITES[i] && !save.mi
 export function cobraCofre(save, g, i) {
   if (!COFRES[g][i] || !potCofre(save, g, i)) return null;
   save.mis[g].cof.push(i);
-  return dona(save, COFRES[g][i]);
+  return dona(save, cofres(save, g)[i]);
 }
 // Ho recull tot d'un cop: les missions fetes i els cofres que s'obren. Retorna { p: els segells, premi }
 export function cobraTot(save, g) {
@@ -222,8 +266,8 @@ export function normalitza(s, raw, num) {
   if (!m || typeof m !== 'object' || !m.passi) return;
   for (const g of GRUPS) {
     const q = m[g];
-    if (!q || !Array.isArray(q.ids) || !q.ids.length || !q.ids.every((id) => DE_GRUP[g].some((x) => x.id === id))) continue;
-    const G = (s.mis[g] = { ...grup(num(q.k)), ids: [...new Set(q.ids)] });
+    if (!q || !Array.isArray(q.ids) || !q.ids.length || !q.ids.every((id) => (q.pr ? PRIMERES : DE_GRUP)[g].some((x) => x.id === id))) continue;
+    const G = (s.mis[g] = { ...grup(num(q.k)), ids: [...new Set(q.ids)], pr: Math.min(2, num(q.pr)) });
     for (const id of G.ids) {
       const n = Math.min(MISSIONS[id].n, num(q.n && q.n[id]));
       if (n) G.n[id] = n;

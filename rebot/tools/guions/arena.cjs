@@ -69,8 +69,8 @@ module.exports = async (page, shot) => {
       const fet = await R(() => {
         const s = window.rebot.EIXAM.estat().s;
         s.hero.hp = Math.min(s.hero.hp, 1);
-        for (const e of s.foes.slice(0, 6)) [e.x, e.y] = [s.hero.x + 4, s.hero.y];
-        window.rebot.steps(60);
+        for (const e of s.foes.slice(0, 6)) [e.x, e.y, e.hp] = [s.hero.x + 4, s.hero.y, 1e6]; // que l'heroi no els mati abans
+        window.rebot.steps(60, null, true);
         return s.phase !== 'joc';
       });
       if (fet) break;

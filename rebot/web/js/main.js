@@ -19,6 +19,7 @@ import * as COMPRES from './compres.js';
 import * as CORB from './corb.js';
 import * as COFRES from './cofres.js';
 import * as MISSIONS from './missions.js';
+import * as GUIA from './guia.js';
 import * as TEMPORADA from './temporada.js';
 import * as VESTITS from './vestits.js';
 import * as MONEDA from './monedes.js';
@@ -133,7 +134,7 @@ function campRoom() {
   drag = null;
   v.anim.clear();
 }
-// Dia d'avui, per a les missions i el regal (?dia=20000 el fixa a les proves)
+// Dia d'avui, per a les missions i l'assistència (?dia=20000 el fixa a les proves)
 const today = () => +q.get('dia') || COFRES.dayOf();
 
 // premi: el que s'acaba de guanyar, per ensenyar-ho en arribar-hi (vegeu `aconseguits`). on: l'apartat que s'hi ha de trobar obert
@@ -179,6 +180,8 @@ function openCamp(premi = null, on = null) {
     day: today(),
     premi,
     on,
+    // (Les proves, que porten el dia o el tutorial a l'adreça, l'han de demanar: ?assist=si)
+    assist: q.has('assist') || !(q.has('tutorial') || q.has('dia')),
     stats: records,
     onStart: () => descend(),
     onMasmorra: () => descend({ sala: true }),
@@ -2112,6 +2115,14 @@ async function boot() {
   }
   if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 20); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
   if (q.get('obres')) save.obres.n = +q.get('obres');
+  // ?guia=fetes: ja ha jugat, i les missions que ensenyen el joc són totes reclamades; ?guia=camp, totes les d'abans d'aquesta. ?assist=4: quants dies d'assistència ha recollit
+  if (q.get('guia')) {
+    const i = GUIA.GUIA.findIndex((x) => x.id === q.get('guia'));
+    save.guia.fetes = GUIA.GUIA.slice(0, i < 0 ? 99 : i).map((x) => x.id);
+    save.stats.nits = Math.max(save.stats.nits, 3);
+  }
+  if (+q.get('assist')) save.assist.n = +q.get('assist');
+  if (q.get('dia') && q.get('assist')) save.assist.llavor = 5;
   // ?segells=20,100,0 fa missions del dia, de la setmana i del mes fins a arribar-hi (sense recollir-les), i ?passi=240,1,2 hi posa els segells i les columnes pagades
   if (q.get('segells') || q.get('passi')) {
     MISSIONS.refresca(save, today(), META.openIds(save));

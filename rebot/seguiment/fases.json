@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.102",
+ "versio": "0.103",
  "nota_pla": "El que has demanat després de provar la 0.099, en set fases. Cada una es tanca amb captures, una versió nova del joc i l’APK. A l’última es repassa la teva llista punt per punt.",
  "pla": [
   {
@@ -5014,30 +5014,55 @@
   {
    "nom": "Assistència i primeres missions",
    "versio": "0.103",
-   "estat": "en_curs",
-   "resum": "Que qui obre el joc per primer cop sàpiga què fer i hi trobi premis.",
+   "estat": "fet",
+   "resum": "Assistència de set dies, missions guiades a dalt de la pàgina principal i primeres missions que donen més.",
    "fet": [
-    "Assistència de set dies a la pàgina principal, des del primer cop que s’obre el joc: claus, equip i safirs, i el dia 7, fragments d’un heroi que no és comú.",
-    "Missions guiades a dalt de la pàgina principal, amb el botó «Reclama».",
-    "Les primeres missions del dia, de la setmana i del mes són diferents i donen més."
+    "Assistència de set dies: surt sola el primer cop que s’obre el joc i, després, un cop al dia. El primer dia dona claus i equip; el setè, un fragment d’un heroi que no és comú, i torna a començar.",
+    "Als altres dies hi surten claus, equip i safirs sovint, i granats de tant en tant. Mai torxes.",
+    "El rombe «Regal» de la pàgina principal ara es diu «Assistència» i té dibuix propi.",
+    "Missions guiades a dalt de la pàgina principal: d’una en una, porten pel joc i, en acabar-les, es cobren allà mateix amb «Reclama».",
+    "Les primeres missions del dia, de la setmana i del mes d’un jugador nou són diferents i donen més.",
+    "Arreglat: a l’entrada de l’Arena, triar l’heroi, la peça o l’habilitat donava un error intern des de la 0.102.",
+    "Provat amb totes les proves de regles i cent trenta recorreguts al navegador, en quatre idiomes."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/669-inici.jpg",
+     "peu": "La pàgina principal, amb la missió guiada a dalt."
+    },
+    {
+     "fitxer": "shots/670-assistencia.jpg",
+     "peu": "L’assistència: set dies, i el setè, un fragment d’heroi."
+    },
+    {
+     "fitxer": "shots/671-guia.jpg",
+     "peu": "Una missió guiada acabada, a punt per reclamar."
+    },
+    {
+     "fitxer": "shots/672-missions.jpg",
+     "peu": "Les missions del dia."
+    },
+    {
+     "fitxer": "shots/673-primeres.jpg",
+     "peu": "Les primeres missions de la setmana, amb més premi."
+    }
+   ]
+  },
+  {
+   "nom": "La botiga",
+   "versio": "0.104",
+   "estat": "en_curs",
+   "resum": "Ofertes que es veuen d’un cop d’ull i gerres que diuen què donen.",
+   "fet": [
+    "Botiga d’avui amb l’etiqueta «−25 % OFF», sense el preu d’abans.",
+    "Packs d’herois amb els llegendaris primer, cada un amb el seu fons, i sempre prou fragments per obrir l’heroi.",
+    "Gerres on només es veu la gerra i el preu; en tocar-les, el contingut fix i les probabilitats.",
+    "Benedicció a la gerra gran: quatre llegendaris que surten el doble de sovint."
    ],
    "falta": [
     "Proves, captures i versió nova."
    ],
    "captures": []
-  },
-  {
-   "nom": "La botiga",
-   "versio": "0.104",
-   "estat": "pendent",
-   "resum": "Ofertes que es veuen d’un cop d’ull i gerres que diuen què donen.",
-   "inclou": [
-    "Etiqueta «−25 % OFF» a la cantonada. Només el preu, sense el d’abans.",
-    "Packs d’herois: els llegendaris primer, tres o quatre, cada un amb el seu fons, etiqueta de valor i tres compres per setmana com a molt. Sempre hi ha prou fragments per obrir l’heroi.",
-    "Cada gerra diu el que dona: tantes comunes, tantes rares, tantes llegendàries.",
-    "Benedicció a la gerra més cara: tries quatre llegendaris i surten una mica més.",
-    "Fora l’opció de l’heroi que portes a les gerres."
-   ]
   },
   {
    "nom": "Gerres especials i dos herois nous",

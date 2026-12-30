@@ -8,7 +8,6 @@ import { SPRITES } from './art.js';
 import { quanHiSiguin } from './imatges.js';
 import { HEROES, VERSION } from './data.js';
 import * as META from './meta.js';
-import * as COFRES from './cofres.js';
 import { refes } from './monedes.js';
 import * as PANELL from './panells.js';
 import { DUNGEONS, ARMES, RULES, TROBADES, TRACTES } from './run.js';
@@ -26,7 +25,10 @@ import { compte, amics } from './compte-panell.js';
 import * as COMPTE from './compte.js';
 import * as ARENA from './arena.js';
 import * as MAS from './masmorra.js';
-import { missions, passi, premiSegells, barraFeta } from './missions-panell.js';
+import { missions, passi } from './missions-panell.js';
+import { tira } from './guia-panell.js';
+import { assistencia } from './assistencia-panell.js';
+import * as ASSIST from './assistencia.js';
 import { baner, temporada } from './temporada-panell.js';
 import * as TEMPORADA from './temporada.js';
 import * as MIS from './missions.js';
@@ -38,7 +40,7 @@ import { botiga, avisBotiga } from './botiga-panell.js';
 import { algunPerCobrar } from './mapes.js';
 import { capsalera, aconseguits } from './monedes-panell.js';
 import * as A from './audio.js';
-import { T, tr, num, put, LANGS, getLang } from './i18n.js';
+import { T, tr, put, LANGS, getLang } from './i18n.js';
 import { SIZES } from './acces.js';
 import { QUALITATS } from './qualitat.js';
 
@@ -754,7 +756,7 @@ export function mastery({ save, id, onChange, onClose }) {
 }
 
 // Apartats de la pantalla d'inici que omplen el mig (vegeu panells.js)
-const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: ranquing, compte, botiga, missions, passi, temporada, corb, regal: PANELL.giftPanel, millores };
+const PANELS = { herois: HEROIS.herois, equip: EQUIP.equip, mapes, masmorres, arena, modes: PANELL.modes, rang: ranquing, compte, botiga, missions, passi, temporada, corb, millores };
 // Les pestanyes de baix. Dels altres apartats, se'n torna amb la fletxa de dalt
 const PESTANYES = [['equip', 'Equip', 'nav_equip'], ['millores', 'Millores', 'nav_millores'], ['jugar', 'Jugar', 'eixam'], ['botiga', 'Botiga', 'nav_botiga'], ['missions', 'Missions', 'missions']];
 
@@ -772,7 +774,7 @@ export function hubAvisos() {
     guardiola: CORB.plena(save) && !save.guardiola.vist,
     amics: COMPTE.pendents(save) > 0,
     botiga: avisBotiga(c.o),
-    regal: COFRES.giftReady(save, c.o.day),
+    assistencia: ASSIST.aPunt(save, c.o.day),
     herois: save.heroes.some((id) => id !== save.hero && META.canLevel(save, id)), // la de qui es porta és a la seva placa
     equip: potMillorar(save).length > 0 || !!perPujar(save),
     millores: META.potMillorar(save),
@@ -880,29 +882,15 @@ function home(c) {
     }
     return col;
   };
-  // Missió: primer la que es pot cobrar; si no, la que està més a prop
   const casa = el('div', 'casa');
   casa.append(baner(c));
-  const list = MIS.llista(save, 'dia').filter((m) => !m.paid);
-  const m = list.find((x) => x.done) || [...list].sort((a, b) => b.n / b.goal - a.n / a.goal)[0];
-  if (m) {
-    const strip = el('button', `tira${m.done ? ' feta' : ''}`);
-    strip.type = 'button';
-    frame(strip, { fill: 'rgba(20,19,25,0.86)', inner: false, line: 1, brush: 4, k: 2, seed: 23 });
-    const tx = el('div', 'tx');
-    tx.append(el('b', null, T(m.text, { n: num(m.goal) })), barraFeta(m));
-    strip.append(iconEl('missions', 22), tx, premiSegells(m.p, 20));
-    strip.addEventListener('click', () => {
-      A.play('tab');
-      hubOpen('missions', 'dia');
-    });
-    casa.append(strip);
-  }
+  const missio = tira(c);
+  if (missio) casa.append(missio);
   const cols = el('div', 'laterals');
   cols.append(
     side('esquerra', [
       ['guardiola', 'Guardiola', 'guardiola', () => guardiola(c)],
-      ['regal', 'Regal', 'regal', () => hubOpen('regal')],
+      ['assistencia', 'Assistència', 'assistencia', () => assistencia(c)],
       ['modes', 'Rebots', 'modes', () => hubOpen('modes')],
     ]),
     side('dreta', [
@@ -1102,7 +1090,9 @@ function relicEntry(save, r) {
   return card;
 }
 
-// o: { save, day, premi, stats(), onStart, onChange(kind, id), onSettings }. premi: el que s'acaba de guanyar, si se'n ve d'una partida
+// o: { save, day, premi, assist, stats(), onStart, onChange(kind, id), onSettings }. premi: el que s'acaba de guanyar, si se'n ve d'una partida. assist: si
+// l'assistència ha de sortir sola el primer cop del dia
+let assistida = 0; // l'últim dia que ha sortit sola
 export function hub(o) {
   hubClose();
   close(true);
@@ -1143,13 +1133,25 @@ export function hub(o) {
   hubRefresh();
   // El que s'acaba de guanyar, sencer i en un sol lloc; en confirmar-ho, els números de dalt pugen
   const c = camp;
+  const deldia = () => {
+    if (camp !== c || c.tab || c.leaving || !o.assist || assistida === o.day || !ASSIST.aPunt(o.save, o.day)) return;
+    assistida = o.day;
+    assistencia(c);
+  };
   const canvi = () => {
-    if (camp !== c || !o.save.canvi) return;
+    if (camp !== c) return;
+    if (!o.save.canvi) {
+      deldia();
+      return;
+    }
     const p = { granats: o.save.canvi };
     delete o.save.canvi;
     o.onChange('canvi');
     cap.rete(p);
-    aconseguits(p, { nota: 'El que tenies d’abans ara són granats.', onClose: cap.compta });
+    aconseguits(p, { nota: 'El que tenies d’abans ara són granats.', onClose: () => {
+      cap.compta();
+      deldia();
+    } });
   };
   const compta = () => {
     cap.compta();

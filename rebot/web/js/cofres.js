@@ -1,9 +1,8 @@
-// cofres.js — els cofres i les gerres del campament, les missions del dia i el regal diari. Només dades i regles (sense DOM). Les monedes són a monedes.js.
+// cofres.js — els cofres i les gerres del campament, i les missions del dia. Només dades i regles (sense DOM). Les monedes són a monedes.js.
 // Els cofres donen equip i granats, i cada un té la seva clau: jugant no es guanyen mai cofres, sinó la clau d'un cofre concret. Els dos bàsics només
 // s'obren amb la clau o, un cop al dia cada un, de franc. Els dos de bons, si no hi ha prou claus, també amb safirs, i pugen de nivell a còpia d'obrir-ne.
 // Les gerres només porten fragments d'heroi (vegeu fragments.js), i no tenen clau: es paguen sempre amb safirs.
 import { levelAt } from './run.js';
-import { dona } from './monedes.js';
 import { progress } from './missions.js';
 import { guarda, deCofre, LLOC_IDS, PECES } from './equip.js';
 import { deGerra } from './fragments.js';
@@ -155,7 +154,7 @@ export function obre(save, id, n = 1, { rnd = Math.random, dia = null } = {}) {
   }
   save.granats += got.granats;
   if (nivell(save) > era) got.puja = nivell(save);
-  progress(save, { cofre: n });
+  progress(save, { cofre: n, gerra: d.gerra ? n : 0 });
   return got;
 }
 // Les de la calaixera, totes diferents
@@ -196,18 +195,6 @@ export const dayOf = (date = new Date()) => Math.floor((date.getTime() - date.ge
 
 // El que compta per a les missions d'una partida dels rebots (vegeu missions.js)
 export const progressOf = (run) => ({ partida: 1, sales: run.rooms - (run.won ? 0 : 1), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best });
-
-// ---------- Regal del dia ----------
-
-// Set regals que donen la volta. Saltar-se un dia no fa perdre res: el següent és el que tocava.
-export const REGALS = [{ granats: 50 }, { torxes: 2 }, { granats: 80 }, { espelmes: 1 }, { torxes: 3 }, { granats: 120 }, { espelmes: 2 }];
-export const giftReady = (save, day) => day > save.regal.day;
-export function claimGift(save, day) {
-  if (!giftReady(save, day)) return null;
-  const i = save.regal.n % REGALS.length;
-  save.regal = { day, n: save.regal.n + 1 };
-  return dona(save, REGALS[i]);
-}
 
 // Les claus d'ara que valen n de les d'abans
 export const vellesClaus = (n) => [...Array(Math.floor(n / 4)).fill('or'), ...Array(n % 4).fill('fusta')];
@@ -251,5 +238,4 @@ export function normalizeChests(s, raw) {
     const L = raw.tria.filter((p) => p && PECES[p.m] && Number.isInteger(p.r) && p.r >= 0 && p.r <= 8).map((p) => ({ m: p.m, r: p.r, l: 0 }));
     if (L.length) s.tria = L.slice(0, COFRES.ferro.tria);
   }
-  if (raw.regal) s.regal = { day: num(raw.regal.day), n: num(raw.regal.n) };
 }

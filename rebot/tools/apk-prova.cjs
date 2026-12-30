@@ -57,6 +57,10 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
   await page.tap('.entrada .boto.baixa');
   await page.waitForTimeout(900);
   must(await R(() => !document.querySelector('.entrada') && window.rebot.save.compte.com === 'convidat'), 'no s’hi pot entrar de convidat');
+  // El primer cop surt l'assistència, i «enrere» la tanca
+  await page.waitForSelector('.vel.on .full-assist', { timeout: 4000 }).catch(() => errors.push('no surt l’assistència el primer dia'));
+  must((await R(() => window.rebotBack())) === true, 'enrere no tanca l’assistència');
+  await page.waitForTimeout(500);
   // Botó «enrere»: al campament surt; amb una pestanya oberta, la tanca
   must((await R(() => window.rebotBack())) === false, 'enrere al campament hauria de sortir de l’aplicació');
   await page.tap('.pestanya >> nth=0');

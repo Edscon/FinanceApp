@@ -14,6 +14,9 @@ import { ENEMIES, TRAITS, CHAMP, GRANAT_ELIT } from '../web/js/data.js';
 import * as RUN from '../web/js/run.js';
 import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
+import * as ASSIST from '../web/js/assistencia.js';
+import * as GUIA from '../web/js/guia.js';
+import { rarDe as H_RAR, HERO_MAX } from '../web/js/herois.js';
 import * as COFRES from '../web/js/cofres.js';
 import * as MISSIONS from '../web/js/missions.js';
 import * as ASSOL from '../web/js/assoliments.js';
@@ -1043,7 +1046,8 @@ test('una partida desada malmesa es repara', () => {
   assert.deepEqual(s.heroes, ['fanaler', 'arlequi']);
   assert.equal(s.hero, 'fanaler');
   assert.equal(s.stats.runs, 0);
-  assert.deepEqual(META.normalize(null), META.newSave());
+  const nou = (x) => ({ ...x, assist: { ...x.assist, llavor: 0 } }); // la llavor de l'assistència és a l'atzar
+  assert.deepEqual(nou(META.normalize(null)), nou(META.newSave()));
 });
 
 test('els herois s’obren ajuntant els seus fragments i tenen estadístiques pròpies', () => {
@@ -1249,15 +1253,15 @@ test('obrir un cofre: cada un amb la seva clau i, els bons, si no n’hi ha prou
   assert.ok(!s('fusta') && !s('ferro') && s('or') && s('ferrer') && s('fang') < s('negra') && s('negra') < s('reial'));
 });
 
-test('les claus només surten dels mapes, de les missions i dels dos passis: ni es venen ni es regalen enlloc més', () => {
+test('les claus només surten dels mapes, de les missions, de l’assistència i dels dos passis: ni es venen ni es regalen enlloc més', () => {
   const porta = (o) => /"cofres?"/.test(JSON.stringify(o));
   for (const id of MAPA.TRIABLES) assert.ok(MAPA.premisDe(id).every(porta), id);
   assert.ok(MISSIONS.GRUPS.every((g) => porta(MISSIONS.COFRES[g])) && porta(MISSIONS.COLUMNES) && TEMPORADA.TEMPORADES.every((_, k) => porta(TEMPORADA.columnes({ temp: { k } }))));
-  for (const L of [BOTIGA.COSES, BOTIGA.CANVIS, CORB.LOTS, ARENA.PREMIS, QUI.PREMIS, COFRES.REGALS]) assert.ok(L && !porta(L), JSON.stringify(L).slice(0, 200));
+  for (const L of [BOTIGA.COSES, BOTIGA.CANVIS, CORB.LOTS, ARENA.PREMIS, QUI.PREMIS]) assert.ok(L && !porta(L), JSON.stringify(L).slice(0, 200));
   for (let dia = 20000; dia < 20060; dia++) assert.ok(!porta(BOTIGA.parada(META.newSave(), dia).L), `${dia}`);
   // I cap premi no dona la clau d'una gerra, que no en tenen
   const fons = Array.from({ length: 100 }, (_, i) => MAPA.premiFons(i + 1));
-  for (const o of [MAPA.PREMIS, fons, MISSIONS.COFRES, MISSIONS.COLUMNES, TEMPORADA.TEMPORADES.map((_, k) => TEMPORADA.columnes({ temp: { k } })), ED.PROESES]) assert.ok(!/"(fang|negra|reial)"/.test(JSON.stringify(o)), JSON.stringify(o).slice(0, 200));
+  for (const o of [MAPA.PREMIS, fons, MISSIONS.COFRES, MISSIONS.PRIMERS, MISSIONS.COLUMNES, GUIA.GUIA, ASSIST.MENES, TEMPORADA.TEMPORADES.map((_, k) => TEMPORADA.columnes({ temp: { k } })), ED.PROESES]) assert.ok(!/"(fang|negra|reial)"/.test(JSON.stringify(o)), JSON.stringify(o).slice(0, 200));
   // Qui tenia un cofre a la botiga d'avui, d'abans d'aquest canvi, hi troba granats
   const vell = META.normalize({ parada: { dia: 20000, n: 0, fets: [], L: [{ k: 'safirs', n: 40, mon: 'granats', val: 0, des: 0 }, { k: 'cofre', id: 'or', n: 1, mon: 'safirs', val: 300, des: 0 }] } });
   assert.ok(!porta(vell.parada));
@@ -1543,9 +1547,9 @@ test('les monedes: es compren amb safirs, els premis se sumen, i les espurnes d�
   assert.deepEqual([vell.granats, vell.canvi, 'sparks' in vell, vell.torxes.n], [151, 101, false, MONEDES.TORXA.max]);
   const nou = META.normalize(JSON.parse(JSON.stringify(vell)));
   assert.deepEqual([nou.granats, nou.canvi], [151, 101], 'el canvi de mida dels granats es fa un sol cop');
-  // De safirs només en donen les missions, i cada dia n'hi ha
+  // Dels cofres i de les fites no en surten safirs; de les missions, cada dia
   const surt = (o) => JSON.stringify(o).includes('safirs');
-  assert.ok(COFRES.COFRE_IDS.every((id) => !surt(COFRES.obre(Object.assign(META.newSave(), { cofres: { [id]: 1 } }), id))) && !surt(COFRES.REGALS) && !surt(CODEX.FITES) && MISSIONS.GRUPS.every((g) => surt(MISSIONS.COFRES[g])) && MISSIONS.safirsDe(0) > 0);
+  assert.ok(COFRES.COFRE_IDS.every((id) => !surt(COFRES.obre(Object.assign(META.newSave(), { cofres: { [id]: 1 } }), id))) && !surt(CODEX.FITES) && MISSIONS.GRUPS.every((g) => surt(MISSIONS.COFRES[g])) && MISSIONS.safirsDe(0) > 0);
   // El botó del final: la meitat més, arrodonint a favor
   s.granats = 0;
   assert.deepEqual([META.bankMes(s, 7), s.granats], [4, 4]);
@@ -1647,6 +1651,7 @@ test('missions: les del dia canvien cada dia, la barra té cinc cofres, i tot es
   assert.equal(seen.size, MISSIONS.DE_GRUP.dia.length, 'han de sortir totes');
   for (const g of ['set', 'mes']) assert.ok(total(MISSIONS.DE_GRUP[g].map((m) => m.id)) >= 100, g);
   const save = META.newSave();
+  save.stats.nits = 1; // ja ha jugat: les missions de sempre, i no les de qui comença
   assert.equal(MISSIONS.refresca(save, 20000), true);
   assert.equal(MISSIONS.refresca(save, 20000), false);
   assert.deepEqual([MISSIONS.pendents(save), MISSIONS.cobra(save, 'dia', 'enemics')], [0, 0], 'encara no és feta');
@@ -1672,6 +1677,7 @@ test('missions: les del dia canvien cada dia, la barra té cinc cofres, i tot es
 
 test('missions: el dia, la setmana i el mes tornen a començar quan toca, i el que no s’havia recollit es dona sol', () => {
   const save = META.newSave();
+  save.stats.nits = 1; // ja ha jugat: les missions de sempre, i no les de qui comença
   const dia = 20000; // un divendres: el 4 d'octubre de 2024
   assert.deepEqual(MISSIONS.GRUPS.map((g) => MISSIONS.diesFins(g, dia)), [0, 2, 27]);
   for (let d = dia; d < dia + 70; d++) {
@@ -1697,13 +1703,14 @@ test('missions: el dia, la setmana i el mes tornen a començar quan toca, i el q
   assert.deepEqual([save.granats - g, save.safirs - s], [50, 200]);
   // Un desat d'abans, o de trencat, en té de noves i no perd res més
   for (const mis of [{ day: 5, ids: ['sales'], n: { sales: 3 }, paid: {}, all: false }, 7, { passi: 3, dia: { ids: ['res'] } }, { passi: { k: 'x', p: 1e9, fets: [[99, 'a', 2]], pagats: [0, 1, 7] }, deute: { granats: -3, cofres: ['cap'] } }]) {
-    const f = META.normalize({ v: 3, granats: 9, mis });
+    const f = META.normalize({ v: 3, granats: 9, stats: { nits: 1 }, mis });
     assert.ok(f.granats === 9 && MISSIONS.refresca(f, dia) && MISSIONS.llista(f, 'dia').length === MISSIONS.AL_DIA && f.mis.deute === null, JSON.stringify(mis));
   }
 });
 
 test('el passi del mes: trenta nivells i tres columnes, i les de pagament només si s’han pagat', () => {
   const save = META.newSave();
+  save.stats.nits = 1; // ja ha jugat: les missions de sempre
   MISSIONS.refresca(save, 20000);
   assert.ok(MISSIONS.COLUMNES.length === 3 && MISSIONS.COLUMNES.every((c) => c.premis.length === MISSIONS.NIVELLS && c.premis.every((p) => MISSIONS.hiHa(p))));
   save.mis.passi.p = 149;
@@ -1720,7 +1727,7 @@ test('el passi del mes: trenta nivells i tres columnes, i les de pagament només
   // Amb un mes de missions, sense fer-les totes, s'arriba al final: dos dies de cada tres i les setmanes senceres
   assert.ok(20 * 100 + 4 * 100 >= MISSIONS.NIVELLS * MISSIONS.PER_NIVELL);
   // I totes les missions tenen nom i text en els tres idiomes
-  for (const [id, m] of Object.entries(MISSIONS.MISSIONS)) assert.ok(TEXTS[m.name] && TEXTS[m.text] && [10, 20].includes(m.p) && m.n > 0, id);
+  for (const [id, m] of Object.entries(MISSIONS.MISSIONS)) assert.ok(TEXTS[m.name] && TEXTS[m.text] && m.p >= 10 && m.p % 5 === 0 && m.n > 0, id);
 });
 
 test('la parada del Corb: tres grups de quatre lots, el primer de franc, i cada un un cop fins que el grup torna a començar', () => {
@@ -1891,15 +1898,144 @@ test('el passi de temporada: a cada nivell hi ha premi a les tres columnes, i ca
   assert.equal(VESTITS.quinDuu(s, 'fanaler'), null);
 });
 
-test('regal del dia: un per dia, set de diferents, i saltar-se un dia no fa perdre res', () => {
+test('assistència: un premi per dia, set per volta, i saltar-se un dia no fa perdre res', () => {
   const save = META.newSave();
-  assert.deepEqual(COFRES.claimGift(save, 50), COFRES.REGALS[0]);
-  assert.equal(COFRES.claimGift(save, 50), null);
-  assert.equal(COFRES.claimGift(save, 49), null, 'canviar el rellotge enrere no en dona cap');
-  assert.deepEqual(COFRES.claimGift(save, 58), COFRES.REGALS[1]);
-  for (let d = 0; d < 5; d++) COFRES.claimGift(save, 60 + d);
-  assert.deepEqual(COFRES.claimGift(save, 70), COFRES.REGALS[0], 'després del setè torna a començar');
-  // El dia és el del telèfon, no el de Greenwich
+  const { llavor } = save.assist;
+  const conta = {};
+  for (let k = 0; k < 400; k++) {
+    const V = ASSIST.volta(llavor + k, k % 5);
+    assert.deepEqual(ASSIST.volta(llavor + k, k % 5), V, 'es veu des del primer dia, i no canvia');
+    // El primer, una clau i una peça d'equip; el setè, un fragment d'un heroi rar o llegendari; i mai torxes
+    assert.ok(V.length === 7 && COFRES.COFRES[V[0].cofre] && !COFRES.COFRES[V[0].cofre].gerra && EQUIP.PECES[V[0].peca.m], JSON.stringify(V[0]));
+    assert.ok(H_RAR(V[6].frag) >= 2 && Object.keys(V[6]).length === 1, JSON.stringify(V[6]));
+    assert.ok(!/torxes|espelmes/.test(JSON.stringify(V)));
+    V.slice(1, 6).forEach((p, i) => {
+      const [q, ...mes] = Object.keys(p);
+      assert.ok(!mes.length && (!i || Object.keys(V[i])[0] !== q), `${JSON.stringify(V)}: dos dies seguits el mateix`);
+      conta[q] = (conta[q] || 0) + 1;
+    });
+  }
+  // Els safirs són el que més surt, i els granats, el que menys
+  assert.ok(conta.safirs > conta.cofre && conta.safirs > conta.peca && conta.granats < conta.peca && conta.granats < conta.cofre && conta.granats > 40, JSON.stringify(conta));
+  // El primer cop que s'obre el joc ja n'hi ha un
+  assert.ok(ASSIST.aPunt(save, 50));
+  const V = ASSIST.premis(save);
+  let E = ASSIST.estat(save, 50);
+  assert.deepEqual([E.i, E.fets, E.ara], [0, 0, true]);
+  const got = ASSIST.recull(save, 50);
+  assert.deepEqual([MONEDES.clausComptades(got.premi), got.equip.length, save.cofres[V[0].cofre], save.equip.peces.length], [{ [V[0].cofre]: 1 }, 1, 1, 1]);
+  assert.equal(ASSIST.recull(save, 50), null);
+  assert.equal(ASSIST.recull(save, 49), null, 'canviar el rellotge enrere no en dona cap');
+  E = ASSIST.estat(save, 50);
+  assert.deepEqual([E.i, E.fets, E.ara], [0, 1, false]);
+  assert.deepEqual([ASSIST.estat(save, 58).i, ASSIST.estat(save, 58).ara], [1, true], 'tot i els dies perduts, toca el segon');
+  for (let d = 0; d < 5; d++) assert.ok(ASSIST.recull(save, 60 + d));
+  // El setè: el fragment, i la volta es veu plena fins l'endemà
+  const f = ASSIST.recull(save, 70).frags[0];
+  assert.deepEqual([f.id, f.n, save.frag[f.id]], [V[6].frag, 1, 1]);
+  E = ASSIST.estat(save, 70);
+  assert.deepEqual([E.i, E.fets, E.ara, E.premis], [6, 7, false, V]);
+  E = ASSIST.estat(save, 71);
+  assert.ok(E.i === 0 && E.fets === 0 && E.ara && JSON.stringify(E.premis) !== JSON.stringify(V), 'després del setè, una altra volta, amb altres premis');
+  // Si l'heroi ja és al màxim, safirs
+  const ple = META.newSave();
+  const h = ASSIST.premis(ple)[6].frag;
+  Object.assign(ple, { heroes: ['fanaler', h], lvl: { [h]: HERO_MAX }, assist: { ...ple.assist, n: 6 } });
+  assert.deepEqual([ASSIST.recull(ple, 5).premi.safirs, ple.frag[h]], [ASSIST.PER_FRAGMENT, undefined]);
+  // Es desa, i qui ja havia recollit el regal d'avui, d'abans que hi hagués l'assistència, no en té un altre fins demà
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(save))).assist, save.assist);
+  const vell = META.normalize({ regal: { day: 90, n: 12 } });
+  assert.deepEqual([ASSIST.aPunt(vell, 90), ASSIST.aPunt(vell, 91), vell.assist.n, 'regal' in vell], [false, true, 0, false]);
+});
+
+test('la guia: ensenya el joc amb missions, la que es pot fer ara passa al davant, i cada premi es reclama un sol cop', () => {
+  const ids = GUIA.GUIA.map((g) => g.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const g of GUIA.GUIA) assert.ok(TEXTS[g.text] && g.n > 0 && MISSIONS.hiHa(g.premi) && g.va.length && !/%|«/.test(g.text), g.id);
+  const save = META.newSave();
+  const ara = () => GUIA.actual(save);
+  assert.deepEqual([ara().id, ara().n, ara().goal, ara().done], ['partida', 0, 1, false], 'la primera, jugar');
+  assert.equal(GUIA.cobra(save, 'partida'), null, 'encara no és feta');
+  // Amb la clau de l'assistència, obrir el cofre passa al davant
+  save.cofres.fusta = 1;
+  assert.equal(ara().id, 'cofre');
+  COFRES.obre(save, 'fusta', 1, { rnd: rng(3) });
+  assert.deepEqual([ara().id, ara().done], ['cofre', true]);
+  assert.deepEqual([GUIA.cobra(save, 'cofre').safirs, GUIA.cobra(save, 'cofre'), save.safirs], [40, null, 40]);
+  assert.equal(ara().id, 'partida');
+  MISSIONS.progress(save, { partida: 1 });
+  assert.ok(ara().done && MONEDES.clausComptades(GUIA.cobra(save, 'partida')).fusta === 1);
+  delete save.cofres.fusta;
+  // Dues peces iguals: es poden combinar, i és el que es demana. Amb una de gastada, ja no
+  assert.equal(ara().id, 'equip');
+  for (let i = 0; i < 4; i++) EQUIP.guarda(save, EQUIP.nova(EQUIP.PECA_IDS[0], 0));
+  assert.ok(EQUIP.perPujar(save));
+  assert.ok(ara().done && GUIA.cobra(save, 'equip'), 'la del cofre i aquesta, posades: n’hi ha dues');
+  assert.equal(ara().id, 'combina');
+  assert.ok(EQUIP.deCop(save, 3).n > 0);
+  assert.deepEqual([ara().id, ara().done], ['combina', true]);
+  assert.equal(GUIA.cobra(save, 'combina').safirs, 60);
+  // Prou fragments per pujar un heroi, i prou safirs per a una gerra
+  save.frag.fanaler = 50;
+  assert.equal(ara().id, 'heroi');
+  assert.ok(META.levelUp(save, 'fanaler') && ara().done && GUIA.cobra(save, 'heroi'));
+  save.safirs = COFRES.COFRES.fang.safirs;
+  assert.equal(ara().id, 'gerra');
+  COFRES.obre(save, 'fang', 1, { rnd: rng(5) });
+  assert.ok(ara().done && GUIA.cobra(save, 'gerra'));
+  // Es desa; i, quan són totes fetes, no en queda cap
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(save))).guia, save.guia);
+  save.guia.fetes = ids.slice();
+  assert.equal(GUIA.actual(save), null);
+  // Qui ja jugava abans que n'hi hagués només en troba les que li queden de debò, i cap de feta per cobrar
+  const vell = META.normalize({ v: 4, stats: { nits: 20 }, ass: { n: { partida: 20, cofre: 9, caps: 3 } }, mil: { [META.UPGRADES[0].id]: 6 }, rec: { caps: { cementiri: 2 } } });
+  assert.ok(['partida', 'cofre', 'equip', 'cap', 'dificil', 'millores'].every((id) => vell.guia.fetes.includes(id)) && !vell.guia.fetes.includes('infern'), vell.guia.fetes.join());
+  assert.ok(!GUIA.actual(vell).done);
+  assert.deepEqual(META.normalize({ guia: { n: { peca: -3, x: 9 }, fetes: ['x', 'cofre', 'cofre'] } }).guia, { n: {}, fetes: ['cofre'] });
+});
+
+test('missions: el primer dia, la primera setmana i el primer mes de qui comença en tenen d’altres, i els cofres són més bons', () => {
+  const val = (g) => { // el que valen, a ull: els safirs, i cada clau segons el cofre
+    const V = { fusta: 40, ferro: 90, or: 220, ferrer: 260 };
+    return (L) => L[g].reduce((s, p) => s + (p.safirs || 0) + (p.granats || 0) * 0.3 + Object.entries(MONEDES.clausComptades(p)).reduce((x, [id, n]) => x + n * V[id], 0), 0);
+  };
+  for (const g of MISSIONS.GRUPS) {
+    assert.equal(MISSIONS.PRIMERES[g].reduce((s, m) => s + m.p, 0), 100, g);
+    assert.ok(MISSIONS.PRIMERS[g].length === 5 && val(g)(MISSIONS.PRIMERS) > 1.6 * val(g)(MISSIONS.COFRES), `${g}: ${val(g)(MISSIONS.PRIMERS)} i ${val(g)(MISSIONS.COFRES)}`);
+  }
+  // Un dilluns 2: tot és el primer
+  const dl = COFRES.dayOf(new Date(2024, 8, 2, 12));
+  const save = META.newSave();
+  MISSIONS.refresca(save, dl);
+  assert.deepEqual(MISSIONS.GRUPS.map((g) => save.mis[g].pr), [1, 1, 1]);
+  assert.deepEqual(save.mis.dia.ids, MISSIONS.PRIMERES.dia.map((m) => m.id));
+  MISSIONS.progress(save, { partida: 1, enemics: 300, cofre: 1, puja: 1, nivell: 9, camp: 3 });
+  const { p, premi } = MISSIONS.cobraTot(save, 'dia');
+  assert.deepEqual([p, premi], [100, MONEDES.suma(...MISSIONS.PRIMERS.dia)]);
+  assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(save))).mis, save.mis);
+  // L'endemà, les de sempre; la setmana i el mes segueixen fins que s'acaben
+  save.stats.nits = 1;
+  MISSIONS.refresca(save, dl + 1);
+  assert.deepEqual([MISSIONS.GRUPS.map((g) => save.mis[g].pr), save.mis.dia.ids], [[0, 1, 1], MISSIONS.tria(dl + 1)]);
+  MISSIONS.refresca(save, dl + 7);
+  assert.deepEqual([save.mis.set.pr, save.mis.mes.pr, MISSIONS.cofres(save, 'set')], [0, 1, MISSIONS.COFRES.set]);
+  // Qui comença un dissabte 28 en té tan pocs dies que la setmana i el mes següents també ho són
+  const tard = META.newSave();
+  const ds = COFRES.dayOf(new Date(2024, 8, 28, 12));
+  MISSIONS.refresca(tard, ds);
+  tard.stats.nits = 4;
+  assert.deepEqual(MISSIONS.GRUPS.map((g) => tard.mis[g].pr), [1, 2, 2]);
+  MISSIONS.refresca(tard, ds + 3);
+  assert.deepEqual(MISSIONS.GRUPS.map((g) => tard.mis[g].pr), [0, 1, 1]);
+  MISSIONS.refresca(tard, ds + 40);
+  assert.deepEqual(MISSIONS.GRUPS.map((g) => tard.mis[g].pr), [0, 0, 0]);
+  // I qui ja jugava no les té
+  const vell = META.normalize({ stats: { nits: 9 } });
+  MISSIONS.refresca(vell, dl);
+  assert.deepEqual(MISSIONS.GRUPS.map((g) => vell.mis[g].pr), [0, 0, 0]);
+});
+
+test('el dia és el del telèfon, no el de Greenwich', () => {
   const noon = new Date(2026, 11, 24, 0, 30);
   assert.equal(COFRES.dayOf(noon), COFRES.dayOf(new Date(2026, 11, 24, 23, 30)));
   assert.equal(COFRES.dayOf(noon) + 1, COFRES.dayOf(new Date(2026, 11, 25, 0, 5)));
@@ -12543,7 +12679,7 @@ test('les icones, en cinc fulls i les dels trets soltes: cap de repetida, i cada
   assert.ok(demanades.size > 30, `només se n'han trobat ${demanades.size}`);
   for (const id of demanades) assert.ok(hasIcon(id), `falta la icona «${id}»`);
   // Els que es veuen només d'obrir el joc
-  for (const id of ['granat', 'safir', 'torxa', 'gear', 'nav_herois', 'nav_millores', 'cofre', 'missions', 'llibre', 'fites', 'regal']) assert.ok(ICONES.icones_inici.includes(id), id);
+  for (const id of ['granat', 'safir', 'torxa', 'gear', 'nav_herois', 'nav_millores', 'cofre', 'missions', 'llibre', 'fites', 'assistencia', 'segellat']) assert.ok(ICONES.icones_inici.includes(id), id);
 });
 
 test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l’heroi', () => {

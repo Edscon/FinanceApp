@@ -24,7 +24,7 @@ exports = module.exports = async (page, shot) => {
   const casa = '.pestanya[data-va=jugar]';
   const PASSOS = {
     botiga: [['avui', ['.pestanya[data-va=botiga]']], ['cofres', ['.apartats [data-sub=cofres]']], ['gerres', ['.apartats [data-sub=gerres]']], ['monedes', ['.apartats [data-sub=monedes]']], ['triar', [casa, '.canvia']]],
-    inici: [['inici', []], ['equip', ['.pestanya[data-va=equip]']], ['millores', ['.pestanya[data-va=millores]']], ['missions', ['.pestanya[data-va=missions]']], ['regal', [casa, '.rombe[data-va=regal]']], ['ranquing', [casa, '.rombe[data-va=rang]']]],
+    inici: [['inici', []], ['equip', ['.pestanya[data-va=equip]']], ['millores', ['.pestanya[data-va=millores]']], ['missions', ['.pestanya[data-va=missions]']], ['ranquing', [casa, '.rombe[data-va=rang]']], ['assistencia', [casa, '.rombe[data-va=assistencia]']]],
   };
   for (const [nom, clics] of PASSOS[what]) {
     for (const c of clics) {

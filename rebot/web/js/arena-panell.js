@@ -34,7 +34,7 @@ function tria(c) {
   const fitxa = el('div', 'que-fa');
   const pinta = () => {
     for (const b of list.querySelectorAll('.opcio-a')) {
-      const on = q[b.dataset.que] === +b.dataset.i;
+      const on = q[b.dataset.tria] === +b.dataset.i;
       b.classList.toggle('triat', on);
       b.setAttribute('aria-pressed', String(on));
     }
@@ -46,7 +46,7 @@ function tria(c) {
     O[de].forEach((x, i) => {
       const b = el('button', 'opcio-a');
       b.type = 'button';
-      b.dataset.que = que;
+      b.dataset.tria = que;
       b.dataset.i = i;
       b.append(...cara(que, x));
       b.addEventListener('click', () => {

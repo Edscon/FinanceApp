@@ -244,7 +244,7 @@ export function millora(save, i, n = 1) {
   if (!c.n || save.granats < c.preu) return 0;
   save.granats -= c.preu;
   p.l += c.n;
-  progress(save, { puja: 1 });
+  progress(save, { puja: 1, peca: 1 });
   return c.n;
 }
 // El que en donen: el del seu grau, i tot el que s'hi ha posat
@@ -274,6 +274,11 @@ export const potPujar = (save, p) => materials(save, p).length >= CALEN;
 export const pujada = (p) => ({ ...p, r: p.r + 1 });
 // Puja la peça trencant les dues de L. Els granats que s'hi havien posat tornen. Retorna { peca, granats }, o null si no es pot
 export function combina(save, i, L) {
+  const c = ajunta(save, i, L);
+  if (c) progress(save, { combina: 1 });
+  return c;
+}
+function ajunta(save, i, L) {
   const p = peca(save, i);
   if (!p) return null;
   const M = materials(save, p);
@@ -292,12 +297,17 @@ export function combina(save, i, L) {
 // altre heroi, no les toca.
 // Retorna { n: quantes n'ha pujat, granats, peces: les que han pujat i encara hi són }
 export function deCop(save, fins) {
+  const r = tots(save, fins);
+  if (r.n) progress(save, { combina: r.n });
+  return r;
+}
+function tots(save, fins) {
   const out = { n: 0, granats: 0, peces: new Set() };
   for (let r = 0; r < Math.min(fins, ULTIM); r++) {
     for (;;) {
       const p = save.equip.peces.filter((q) => q.r === r && aMa(save, q) && potPujar(save, q)).sort((a, b) => seva(save, b) - seva(save, a) || b.l - a.l || (b.b || 0) - (a.b || 0) || a.i - b.i)[0];
       if (!p) break;
-      const c = combina(save, p.i, materials(save, p).slice(0, CALEN).map((q) => q.i));
+      const c = ajunta(save, p.i, materials(save, p).slice(0, CALEN).map((q) => q.i));
       out.n++;
       out.granats += c.granats;
       out.peces.add(p.i);
@@ -310,7 +320,7 @@ export function deCop(save, fins) {
 // Què passaria si es combinés tot fins al grau `fins`, sense tocar res: { n: pujades, trencades, granats }
 export function provaDeCop(save, fins) {
   const c = JSON.parse(JSON.stringify({ granats: 0, hero: save.hero, equip: save.equip }));
-  const { n, granats } = deCop(c, fins);
+  const { n, granats } = tots(c, fins);
   return { n, trencades: n * CALEN, granats };
 }
 // Les que es poden vendre de cop: ni posades ni bloquejades

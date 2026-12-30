@@ -20,6 +20,9 @@ import * as A from './audio.js';
 const GRUPS = [['dia', 'Avui'], ['set', 'Setmana'], ['mes', 'Mes'], ['fites', 'Assoliments']];
 const DIU = { dia: 'Les del dia canvien cada nit.', set: 'Les de la setmana, cada dilluns.', mes: 'Les del mes, el dia 1.', fites: 'Sumen amb tot el que jugues, i no caduquen.' };
 
+// El primer dia, la primera setmana i el primer mes de qui comença
+const PRIMERES = { dia: 'El teu primer dia: els cofres són més bons.', set: 'La teva primera setmana: els cofres són més bons.', mes: 'El teu primer mes: els cofres són més bons.' };
+
 // El que falta perquè un grup torni a començar: «Falten 4 h 26 min» o «Falten 3 d 5 h»
 function falta(g, dia) {
   const ara = new Date();
@@ -36,12 +39,7 @@ function deute(c) {
   aconseguits(p, { nota: 'Ho havies guanyat i no ho havies recollit.' });
 }
 
-// Els segells que dona una missió, i la seva barra: per a la tira de l'inici
-export function premiSegells(n, mida) {
-  const q = el('div', 'premi segells-p');
-  q.append(iconEl('segell', mida), el('b', null, String(n)));
-  return q;
-}
+// La barra d'una missió: el que se'n porta fet
 export function barraFeta(m) {
   const row = el('div', 'avanc');
   const bar = el('div', 'barra');
@@ -62,7 +60,8 @@ export function missions(c) {
   const tx = el('div', 'tx');
   const F = g === 'fites';
   const [n, m] = F ? ASSOL.recollits(save) : [0, 0];
-  tx.append(el('p', null, DIU[g]), el('b', null, F ? T('{n} de {m} recollits', { n, m }) : falta(g, day)));
+  const primer = !F && save.mis[g].pr > 0;
+  tx.append(el('p', primer ? 'primeres' : null, primer ? PRIMERES[g] : DIU[g]), el('b', null, F ? T('{n} de {m} recollits', { n, m }) : falta(g, day)));
   const pot = F ? CODEX.claimable(save) + ASSOL.perCobrar(save) : MIS.perCobrar(save, g);
   const tot = button('Recull-ho tot', () => reculltot(c, g), `petit recull-tot${pot ? ' pendent' : ''}`);
   tot.disabled = !pot;
@@ -129,7 +128,7 @@ function barra(c, g) {
       const p = MIS.cobraCofre(save, g, i);
       if (!p) {
         A.play('tap');
-        return queHiHa(g, i, obert);
+        return queHiHa(c, g, i, obert);
       }
       c.o.onChange('segells');
       hubRefresh();
@@ -142,16 +141,16 @@ function barra(c, g) {
 }
 
 // El que hi ha en un cofre de la barra que encara no es pot obrir
-function queHiHa(g, i, obert) {
+function queHiHa(c, g, i, obert) {
   const { node, list } = finestra(T('Cofre dels {n} segells', { n: MIS.FITES[i] }), obert ? 'Ja l’has obert.' : 'Fes missions per arribar-hi.', 'info-mapa que-hi-ha', () => close());
   const q = el('div', 'coses');
-  q.append(...caixes(MIS.COFRES[g][i], 62));
+  q.append(...caixes(MIS.cofres(c.o.save, g)[i], 62));
   list.append(q);
   show(node, 'finestres').back = () => close();
 }
 // Un premi, en caixes: una per cosa
 const ORDRE = ['safirs', 'granats', 'torxes', 'espelmes'];
-function caixes(p, mida) {
+export function caixes(p, mida) {
   const L = ORDRE.filter((k) => p[k]).map((k) => caixaPremi(iconEl(MONEDES[k].icon, mida * 0.62), p[k], mida, k));
   for (const [id, n] of Object.entries(clausComptades(p))) L.push(caixaPremi(iconEl(iconaClau(id), mida * 0.74), n, mida, `clau:${id}`));
   return L;

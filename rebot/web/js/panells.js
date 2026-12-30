@@ -1,15 +1,14 @@
-// panells.js — els apartats de la pantalla d'inici: rebots i regal del dia.
+// panells.js — l'apartat dels rebots, el premi d'una proesa i el receptari, a la pantalla d'inici.
 // Cada funció omple `c.mid` amb una capçalera i una llista, com la resta de pestanyes del campament (vegeu ui.js).
-import { el, button, frame, iconEl, hubRefresh, RAR_LINE } from './ui.js';
+import { el, button, frame, iconEl, hubRefresh } from './ui.js';
 import * as META from './meta.js';
-import * as COFRES from './cofres.js';
 import { DUNGEONS, BAIXADA, LEVELS } from './run.js';
 import * as PROESA from './proeses.js';
 import { receptari } from './eixam-panells.js';
 import { T, tr } from './i18n.js';
 import * as A from './audio.js';
 import { paintCard } from './inici.js';
-import { prizeEl, aconseguits } from './monedes-panell.js';
+import { prizeEl } from './monedes-panell.js';
 
 const head = (title, sub) => {
   const h = el('div', 'cap');
@@ -81,37 +80,4 @@ export function modes(c) {
 export function llibre(c) {
   const { save } = c.o;
   receptari({ save, mostra: c.o.mostra, onMarca: () => c.o.onChange('recepta', save.crida), onClose: () => hubRefresh() });
-}
-
-// ---------- Regal del dia ----------
-
-export function giftPanel(c) {
-  const { save, day } = c.o;
-  const ready = COFRES.giftReady(save, day);
-  const at = save.regal.n % COFRES.REGALS.length;
-  // Recollit el setè, la setmana es veu plena fins l'endemà
-  const done = !ready && at === 0 && save.regal.n > 0 ? COFRES.REGALS.length : at;
-  const grid = el('div', 'rotlle regals');
-  COFRES.REGALS.forEach((p, i) => {
-    const now = ready && i === at;
-    const cell = el(now ? 'button' : 'div', `carta regal${i < done ? ' recollit' : now ? ' ara' : ''}${i === COFRES.REGALS.length - 1 ? ' gran' : ''}`);
-    if (now) cell.type = 'button';
-    cell.dataset.id = `dia${i + 1}`;
-    frame(cell, { fill: now ? '#22262c' : '#1f1e25', inner: now ? '#2f8fa0' : RAR_LINE[0], seed: 31 + i });
-    cell.append(el('span', 'dia', T('Dia {n}', { n: i + 1 })), prizeEl(p, 24));
-    if (i < done) cell.append(iconEl('check', 24));
-    if (now) {
-      cell.append(el('span', 'estat tria', 'Recull'));
-      cell.addEventListener('click', () => {
-        const got = COFRES.claimGift(save, day);
-        if (!got) return;
-        c.o.onChange('regal', i);
-        hubRefresh(cell.dataset.id);
-        aconseguits(got);
-      });
-    }
-    grid.append(cell);
-  });
-  c.mid.append(head('Regal del dia', ready ? 'Si un dia no entres, no perds res.' : 'Ja tens el d’avui. Demà, un altre.'), grid);
-  return grid;
 }

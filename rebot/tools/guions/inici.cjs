@@ -1,10 +1,13 @@
-// Captures i comprovacions de la pantalla d'inici: l'escena, les missions, el passi i el regal del dia (els cofres, a cofres.cjs).
+// Captures i comprovacions de la pantalla d'inici: l'escena, les missions, el passi, l'assistència i la guia (els cofres, a cofres.cjs).
 //   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:5&granats=90&cofres=2,1,1&dificultat=1" 360 760 2
-//   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000&segells=50" 360 760 2
-//   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000&segells=50&idioma=en&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000&guia=fetes&segells=50" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000&guia=fetes&segells=50&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/inici.cjs "captura=passi&dia=20000&passi=160&compres=si" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=passi&dia=20000&passi=160&compres=si&idioma=es&text=2" 320 640 1
-//   node tools/play.cjs tools/guions/inici.cjs "captura=regal&dia=20000" 360 640 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=assistencia&dia=20000&assist=si" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=assistencia&dia=20000&assist=6&idioma=es&text=2" 320 568 1
+//   node tools/play.cjs tools/guions/inici.cjs "captura=guia&dia=20000&cofres=1&granats=200&frags=fanaler:6" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=primeres&dia=20000&idioma=ko&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/inici.cjs "captura=botiga&dia=20000&cofres=1&granats=90" 360 760 2
 const { rebots, confirma } = require('./comu.cjs');
 module.exports = async (page, shot) => {
@@ -24,7 +27,7 @@ module.exports = async (page, shot) => {
     // Tot cap a la pantalla, cada cosa al seu lloc, i els punts d'avís on toca
     const out = await page.$$eval('.camp button', (els) => els.filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.width < 30 || r.height + (b.closest('.pila') ? 8 : 0) < 28; }).map((b) => b.textContent));
     must(!out.length, `botons fora de lloc o massa petits: ${out}`);
-    must((await dot('.pestanya[data-va=botiga]')) && (await dot('.rombe[data-va=regal]')) && (await dot('.canvia')), 'els punts d’avís no lliguen');
+    must((await dot('.pestanya[data-va=botiga]')) && (await dot('.rombe[data-va=assistencia]')) && (await dot('.canvia')), 'els punts d’avís no lliguen');
     // La de missions avisa si hi ha alguna fita per cobrar (haver vençut les dificultats d'abans en pot fer alguna)
     const cobra = await R(async () => (await import('/js/codex.js')).claimable(window.rebot.save));
     must(!!(await dot('.pestanya[data-va=missions]')) === (cobra > 0), `el punt de les missions, amb ${cobra} fites per cobrar`);
@@ -54,7 +57,8 @@ module.exports = async (page, shot) => {
   } else if (what === 'missions') {
     // Amb ?segells=50: hi ha tres missions del dia fetes, i dues ja fan 40 segells
     must((await dot('.pestanya[data-va=missions]')) && (await page.locator('.tira.feta').count()), 'no avisa de les missions fetes');
-    await page.click('.tira');
+    must((await page.locator('.tira .premis [data-que=segell]').count()) === 1, 'la targeta de dalt no diu quants segells dona');
+    await page.click('.pestanya[data-va=missions]');
     await page.waitForTimeout(500);
     const segells = () => R(() => [...document.querySelectorAll('.barra-segells .total b')].map((e) => +e.textContent)[0]);
     must((await page.locator('.tasca.cobra').count()) === 3 && (await page.locator('.tasca').count()) === 9, 'n’hi hauria d’haver tres per recollir, de nou');
@@ -117,17 +121,68 @@ module.exports = async (page, shot) => {
     await page.click('.passi .creu');
     await page.waitForTimeout(400);
     must((await page.locator('.de-tasques').count()) === 1, 'la creu del passi no torna a les missions');
-  } else if (what === 'regal') {
-    await page.click('.rombe[data-va=regal]');
+  } else if (what === 'assistencia') {
+    // Surt sola. Els set dies, a la vista, i cada premi s'explica en tocar-lo
+    const D = '.assistencia .dia-assist';
+    const fets = await R(() => window.rebot.save.assist.n);
+    must((await page.locator(D).count()) === 7 && (await page.locator(`${D}.pres`).count()) === fets && (await page.locator(`${D}.avui`).count()) === 1, 'l’assistència no surt sola, o no té set dies');
+    const fora = await page.$$eval(D, (els) => els.flatMap((e) => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('.casella-premi, .casella, .peca')].map((x) => x.getBoundingClientRect()).filter((x) => x.left < r.left - 0.5 || x.right > r.right + 0.5 || x.bottom > r.bottom + 0.5).map(() => e.dataset.dia); }));
+    must(!fora.length, `premis que surten del seu dia: ${fora}`);
+    const full = await page.locator('.full-assist').boundingBox();
+    must(full.x >= 0 && full.x + full.width <= w && full.y >= 0 && full.y + full.height <= h, `el full no hi cap: ${JSON.stringify(full)}`);
+    await shot('220-assistencia.jpg');
+    await page.click(`${D}.ultim [data-que]`);
     await page.waitForTimeout(400);
-    await page.click('.regal.ara');
-    await page.waitForTimeout(500);
+    must((await page.locator('.vel.on .damunt .fitxa-obj').count()) === 1, 'el premi del setè dia no s’explica');
+    await page.click('.vel.on .damunt .creu');
+    await page.waitForTimeout(400);
+    // El segell cau, el premi s'ensenya, i ja no avisa més
+    await page.click('.full-assist > .boto');
+    await page.waitForTimeout(150);
+    must((await page.locator(`${D}.pres`).count()) === fets + 1, 'el dia no queda segellat');
+    await page.waitForTimeout(1100);
     const surt = await confirma(page);
-    must(surt.join() === 'de-granats 50', `el regal: ${surt}`);
-    must((await R(() => window.rebot.save.granats)) === 50 && (await page.locator('.regal.recollit').count()) === 1 && !(await page.locator('.regal.ara').count()), 'el regal no s’ha recollit bé');
-    await shot('220-regal.jpg');
-    await home();
-    must(!(await dot('.rombe[data-va=regal]')), 'continua avisant del regal ja recollit');
+    must(surt.length === (fets ? 1 : 2), `el premi del dia: ${surt}`);
+    must(!(await dot('.rombe[data-va=assistencia]')) && (await R(() => window.rebot.save.assist.n)) === fets + 1, 'continua avisant, o no s’ha recollit');
+    await page.click('.rombe[data-va=assistencia]');
+    await page.waitForTimeout(400);
+    must((await page.locator(`${D}.pres`).count()) === fets + 1 && (await page.locator('.full-assist > .boto').isDisabled()), 'avui ja no se’n pot recollir cap més');
+    await shot('220-assistencia-fet.jpg');
+  } else if (what === 'guia') {
+    // Amb ?cofres=1: hi ha una clau. La targeta de dalt porta als cofres, i en obrir-ne un es pot reclamar
+    const diu = () => page.locator('.tira').getAttribute('data-id');
+    must((await diu()) === 'cofre' && !(await page.locator('.tira.feta').count()), `la primera missió: ${await diu()}`);
+    await page.click('.tira .premis [data-que]');
+    await page.waitForTimeout(350);
+    must((await page.locator('.vel.on .nomes-fitxa').count()) === 1, 'el premi de la missió no s’explica');
+    await R(() => window.rebotBack());
+    await page.waitForTimeout(350);
+    await page.click('.tira .boto');
+    await page.waitForTimeout(500);
+    must((await page.locator('.apartats .actiu').getAttribute('data-sub')) === 'cofres', 'no porta als cofres');
+    await R(async () => { (await import('/js/cofres.js')).obre(window.rebot.save, 'fusta'); window.rebot.camp(); });
+    await page.waitForTimeout(700);
+    must((await diu()) === 'cofre' && (await page.locator('.tira.feta').count()) === 1, 'el cofre obert no fa la missió');
+    await shot('221-guia.jpg');
+    await page.click('.tira .boto');
+    await page.waitForTimeout(700);
+    must((await confirma(page)).join() === 'de-safirs 40', 'el premi de la missió');
+    // Amb fragments de sobra, la d'abans de tot és pujar l'heroi
+    must((await diu()) === 'heroi', `després: ${await diu()}`);
+    await page.click('.tira .boto');
+    await page.waitForTimeout(500);
+    must(await page.locator('.carta.heroi').count(), 'no porta als herois');
+  } else if (what === 'primeres') {
+    await page.click('.pestanya[data-va=missions]');
+    await page.waitForTimeout(500);
+    for (const g of ['dia', 'set', 'mes']) {
+      if (g !== 'dia') await page.click(`.apartats [data-sub=${g}]`);
+      await page.waitForTimeout(400);
+      must((await page.locator('.fila-temps .primeres').count()) === 1 && (await page.locator('.tasca').count()) >= 6, `les primeres missions, a ${g}`);
+      const surt = await page.$$eval('.de-missions *, .tasca *', (els) => els.filter((e) => e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible').map((e) => e.className));
+      must(!surt.length, `textos tallats a ${g}: ${surt}`);
+      await shot(`222-primeres-${g}.jpg`);
+    }
   } else if (what === 'botiga') {
     // Cinc pestanyes a baix; la de la botiga, amb els seus apartats. Dels plafons que no en són cap, se'n torna amb la fletxa
     const P = await page.locator('.pestanya').evaluateAll((L) => L.map((e) => e.dataset.va));
@@ -148,10 +203,10 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     must((await page.locator('.apartats .actiu').getAttribute('data-sub')) === 'monedes', 'el «+» no porta a les monedes');
     await home();
-    for (const q of ['.canvia', '.rombe[data-va=modes]', '.rombe[data-va=rang]', '.rombe[data-va=codex]', '.rombe[data-va=regal]']) {
+    for (const q of ['.canvia', '.rombe[data-va=modes]', '.rombe[data-va=rang]', '.rombe[data-va=codex]', '.rombe[data-va=assistencia]']) {
       await page.click(q);
       await page.waitForTimeout(350);
-      const torna = page.locator('.cap .torna, .finestra .creu'); // les finestres es tanquen amb la creu
+      const torna = page.locator('.cap .torna, .finestra .creu, .full-assist .creu'); // les finestres es tanquen amb la creu
       must((await torna.count()) === 1, `a ${q} no hi ha com tornar`);
       await torna.click();
       await page.waitForTimeout(350);

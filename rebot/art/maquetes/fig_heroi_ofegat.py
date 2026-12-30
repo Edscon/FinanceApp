@@ -10,7 +10,7 @@ def tentacle(g, nom, P, r0, v, s=1, r1=0.22, vent=0.9, w=1.05, res=1.0, n0=0.10)
     C = corba(P, pas=9); n = len(C); t = np.linspace(0, 1, n); R = r0 * (1 - t) ** 0.85 + r1; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = A(*v); Q = []
     for k in T: u = u - k * (u @ k); u /= np.linalg.norm(u); Q.append(u)
     Q = np.array(Q); from scipy.spatial import cKDTree; arb = cKDTree(C)
-    def pell(V, N): i = arb.query(V)[1]; q = (N * Q[i]).sum(1); D = taques(TEN, TEN2, 1.5, 0.16, 30 + s, 0.25)(V, N); return D + (taques(VEN, VEN2, 1.6, 0.25, 40 + s)(V, N) - D) * st(0.35, 0.62, q)[:, None]
+    def pell(V, N): i = arb.query(V)[1]; q = ((V - C[i]) * Q[i]).sum(1) / R[i]; D = taques(TEN, TEN2, 1.5, 0.16, 30 + s, 0.25)(V, N); return D + (taques(VEN, VEN2, 1.6, 0.25, 40 + s)(V, N) - D) * st(0.30, 0.60, q)[:, None]
     g.posa(nom, tubm(C, R, 14), TEN, w=w, brill=0.45, pell=pell); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; x = L[-1] * n0; k = 0
     while x < L[-1] * 0.95:
         i = min(n - 1, int(np.searchsorted(L, x))); r = R[i]; b = np.cross(T[i], Q[i]) * (1 if k % 2 else -1); d = Q[i] * vent + b * 0.42; d /= np.linalg.norm(d); p = C[i] + d * r * 0.96; m = max(0.14, 0.40 * r); B = base(T[i], d)

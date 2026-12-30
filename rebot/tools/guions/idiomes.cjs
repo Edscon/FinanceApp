@@ -86,9 +86,10 @@ module.exports = async (page, shot) => {
     await R(() => window.rebot.UI.close(true));
     await page.click('.pestanya[data-va=jugar]');
     await fits('inici');
-    for (const va of ['regal', 'rang', 'passi']) {
+    for (const va of ['assistencia', 'rang', 'passi']) {
       await page.click(`.rombe[data-va=${va}]`);
       await fits(va);
+      await R(() => window.rebot.UI.close(true)); // l'assistència és una finestra: tapa les pestanyes
       await page.click('.pestanya[data-va=jugar]');
     }
     await page.click('.pestanya[data-va=botiga]');

@@ -12,6 +12,8 @@ import * as COFRES from '../web/js/cofres.js';
 import * as FRAG from '../web/js/fragments.js';
 import * as MISSIONS from '../web/js/missions.js';
 import * as ASSOL from '../web/js/assoliments.js';
+import * as ASSIST from '../web/js/assistencia.js';
+import * as GUIA from '../web/js/guia.js';
 import * as TEMPORADA from '../web/js/temporada.js';
 import * as EQUIP from '../web/js/equip.js';
 import * as SALA from '../web/js/masmorra.js';
@@ -169,7 +171,8 @@ function jugador(quin, llavor) {
     let ara = dia * 86400000 + 18 * 3600000;
     MONEDA.refes(save, ara);
     compta('missions', () => MISSIONS.refresca(save, dia, MAPA.obert(save, MAPA.FAR) ? ['far'] : []));
-    compta('regal del dia', () => COFRES.claimGift(save, dia));
+    compta('assistència', () => surt(ASSIST.recull(save, dia)));
+    compta('guia', () => GUIA.actual(save) && GUIA.cobra(save, GUIA.actual(save).id));
     BOTIGA.parada(save, dia);
     if (P.anuncis) compta('botiga: anuncis', () => BOTIGA.compra(save, 0, dia, ara));
     if (P.anuncis) for (const id of ['mes', 'torxes']) compta('botiga: anuncis', () => BOTIGA.franc(save, id, dia, ara));
