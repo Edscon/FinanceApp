@@ -1,7 +1,7 @@
 // eixam-tranquils.js — L'Eixam: els monstres tranquils. A cada mapa n'hi ha d'una mena, grossos i sols, que pasturen o dormen i no fan cas de ningú: només
 // ataquen si se'ls pega. Mentre l'heroi és lluny, cap atac no els busca ni els toca; si s'hi acosta prou, sí, i així és ell qui decideix. Deixen un cofre
 // sense res de comú i més granats que un enemic fort.
-import { FOES, NITS, CALMA, TRANQUILS } from './eixam-dades.js';
+import { FOES, CALMA, TRANQUILS } from './eixam-dades.js';
 
 const TAU = Math.PI * 2;
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -18,8 +18,7 @@ export function tranquils(U) {
     const r = U.atzar(s, 641, q.n++);
     const [a, b] = CALMA.prop;
     const [x, y] = on || U.clar(s, r, a + r() * b, r() * TAU);
-    const fort = NITS[s.nit].elits[0];
-    const e = U.spawn(s, type, x, y, { force: true, hpk: (U.duresaFort(s, fort) * FOES[fort].hp * CALMA.vida) / FOES[type].hp });
+    const e = U.spawn(s, type, x, y, { force: true, hpk: U.duresaFort(s, type) });
     Object.assign(e, { calm: true, sota: true, wait: 1 + 2 * r(), face: r() < 0.5 ? -1 : 1, an: r() * TAU });
     return e;
   }

@@ -1,8 +1,9 @@
-// audio.js — els efectes i l'ambient, sintetitzats amb WebAudio: cap fitxer de so. La música és a musica.js.
+// audio.js — els efectes i l'ambient, sintetitzats amb WebAudio: cap fitxer de so. La música és a musica.js, i els cops amb cos, a cops.js.
 // `createEngine(ctx)` funciona igual amb un AudioContext normal que amb un OfflineAudioContext (per a proves).
 
 import { REACCIONS } from './eixam-dades.js';
-import { TEMES, creaMusica, mostra } from './musica.js';
+import { TEMES, SR as SRM, FONTS, creaMusica, mostra } from './musica.js';
+import { COPS, TOTS_COPS, mostraCop } from './cops.js';
 
 const semi = (n) => 2 ** (n / 12);
 
@@ -140,10 +141,37 @@ export function createEngine(ctx, obrer = null) {
     return f;
   };
 
-  const boom = (t, k = 1) => {
-    noise(t, { f: 2400, f1: 110, dur: 0.5 * k, vol: 0.6 * k, send: 0.3 });
-    tone(t, { f: 115, f1: 36, dur: 0.5 * k, vol: 0.7 * k });
+  // Les mostres de cops.js. k: com de fort. to: més agut o més greu, en semitons. Cada cop se n'agafa una altra versió i es desafina una mica, que no
+  // soni mai ben bé igual. Si encara s'està fent, no sona
+  const cops = new Map();
+  const tria = rng(91);
+  const desaCop = (id, m, d) => {
+    const b = ctx.createBuffer(1, d.length, SRM);
+    b.copyToChannel(d, 0);
+    cops.set(`${id}:${m}`, b);
   };
+  if (obrer) obrer(TOTS_COPS, desaCop, true);
+  const ultim = {};
+  let copAnt = -1; // quan ha estat l'últim cop en un enemic
+  function cop(t, id, k = 1, to = 0, send = 0.12) {
+    const { n, vol } = COPS[id];
+    let m = Math.floor(tria() * n);
+    if (m === ultim[id]) m = (m + 1) % n;
+    ultim[id] = m;
+    if (!cops.has(`${id}:${m}`)) {
+      if (obrer) return;
+      desaCop(id, m, mostraCop(id, m));
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = cops.get(`${id}:${m}`);
+    src.playbackRate.value = semi(to + (tria() - 0.5) * 1.6);
+    const g = mk(vol * k * (0.88 + 0.24 * tria()), sfxBus);
+    src.connect(g);
+    if (send) g.connect(mk(send, sfxRev));
+    src.start(t);
+  }
+
+  const boom = (t, k = 1) => cop(t, 'esclat', k, (1 - k) * 5, 0.22);
   const shing = (t, vol = 0.2) => {
     noise(t, { type: 'bandpass', f: 5200, q: 3, dur: 0.09, vol });
     tone(t, { type: 'triangle', f: 2300, f1: 1400, dur: 0.06, vol: vol * 0.4 });
@@ -153,10 +181,8 @@ export function createEngine(ctx, obrer = null) {
   const SFX = {
     launch: (t, o) => {
       const p = o.power ?? 1;
-      noise(t, { type: 'bandpass', f: 480, f1: 1500 + 1100 * p, q: 0.9, dur: 0.1 + 0.08 * p, vol: 0.12 + 0.14 * p });
-      tone(t, { f: 130 + 30 * p, f1: 85, dur: 0.09, vol: 0.2 + 0.1 * p });
-      // A tota força, la fona espetega
-      if (p > 0.85) noise(t + 0.01, { type: 'highpass', f: 3600, dur: 0.04, vol: 0.09 });
+      cop(t, 'llanca', 0.55 + 0.55 * p, p * 2 - 1);
+      if (p > 0.85) noise(t + 0.01, { type: 'highpass', f: 3600, dur: 0.04, vol: 0.09 }); // a tota força, la fona espetega
     },
     // k: força del rebot, de 0 a 1. Els rebots forts tenen un cop greu a sota.
     bounce: (t, o) => {
@@ -168,10 +194,8 @@ export function createEngine(ctx, obrer = null) {
     // f: força del cop, de 0 a 1. Un cop fort és més greu, més llarg i més ple.
     hit: (t, o) => {
       const f = o.f ?? 0.6;
-      tone(t, { f: 205 - f * 40, f1: 74 - f * 16, dur: 0.08 + f * 0.06, vol: 0.26 + f * 0.24 });
-      tone(t, { type: 'triangle', f: 430, f1: 170, dur: 0.07, vol: 0.12 + f * 0.12 });
-      noise(t, { f: 700 + f * 500, dur: 0.05 + f * 0.04, vol: 0.14 + f * 0.16 });
-      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.16 + f * 0.08, vol: 0.11 + f * 0.09, send: 0.3 });
+      cop(t, f > 0.7 ? 'cop' : 'carn', 0.8 + f * 0.5, -f * 2);
+      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.16 + f * 0.08, vol: 0.09 + f * 0.07, send: 0.3 });
     },
     // Ratxa de rebots: una escala que puja, més llarga com més alta és la ratxa (k: 1, 2 o 3)
     streak: (t, o) => {
@@ -185,40 +209,27 @@ export function createEngine(ctx, obrer = null) {
       noise(t, { type: 'bandpass', f: 420, f1: 2600 + k * 300, dur: 0.24, vol: 0.13, q: 1.1, a: 0.05 });
       for (let i = 0; i < 3; i++) bell(t + 0.05 + i * 0.05, note(2 + k + i * 2), 0.075, 0.5);
     },
-    soft: (t) => {
-      tone(t, { f: 150, f1: 70, dur: 0.08, vol: 0.2 });
-      noise(t, { f: 700, dur: 0.05, vol: 0.12 });
+    // Un cop en un enemic. crit: un de crític, amb més pes i un tall a sobre
+    soft: (t, o) => {
+      if (o.crit) cop(t, 'cop', 0.8, 1), cop(t, 'tall', 0.5, 3);
+      else cop(t, 'carn', t - copAnt < 0.16 ? 0.72 : 1); // quan en plouen, cada un més fluix
+      copAnt = t;
     },
-    clank: (t) => {
-      tone(t, { type: 'square', f: 1250, dur: 0.05, vol: 0.07 });
-      tone(t, { type: 'square', f: 1873, dur: 0.07, vol: 0.05 });
-      noise(t, { type: 'bandpass', f: 3200, q: 4, dur: 0.05, vol: 0.22 });
-      tone(t, { f: 170, f1: 80, dur: 0.07, vol: 0.25 });
-    },
-    bonk: (t) => {
-      tone(t, { f: 125, f1: 52, dur: 0.14, vol: 0.5 });
-      tone(t, { type: 'triangle', f: 310, f1: 130, dur: 0.09, vol: 0.2 });
-      noise(t, { f: 700, dur: 0.06, vol: 0.28 });
-    },
+    clank: (t) => cop(t, 'metall'),
+    bonk: (t) => cop(t, 'cop'),
     kill: (t, o) => {
-      noise(t, { type: 'bandpass', f: 720, f1: 170, q: 1.2, dur: 0.22, vol: 0.42 });
-      tone(t, { f: 140, f1: 44, dur: 0.2, vol: 0.45 });
+      cop(t, 'mort', o.big ? 1.2 : 1 + Math.min(0.3, (o.n || 0) * 0.04));
       // Amb ratxa, l'enemic cau amb la nota que toca: com més rebots, més aguda
-      if (o.n >= 3) bell(t + 0.02, note(Math.min(12, o.n)), 0.05, 0.6);
-      if (o.big) boom(t + 0.03, 1.1);
+      if (o.n >= 3) bell(t + 0.02, note(Math.min(12, o.n)), 0.06, 0.6);
+      if (o.big) cop(t + 0.03, 'ensorra', 1, 0, 0.25);
     },
     fall: (t) => tone(t, { f: 520, f1: 90, dur: 0.4, vol: 0.16 }),
-    smash: (t) => {
-      noise(t, { type: 'highpass', f: 2200, dur: 0.12, vol: 0.26 });
-      tone(t, { type: 'triangle', f: 900, f1: 480, dur: 0.05, vol: 0.1 });
-      for (let i = 0; i < 3; i++) tone(t + 0.03 + i * 0.035, { f: 2300 + ((i * 577) % 1400), dur: 0.05, vol: 0.05 });
-    },
+    smash: (t) => cop(t, 'trenca', 1.1),
     // Un enemic fort a mitja vida: el cruixit del que se li trenca i un bram curt
     ferit: (t) => {
-      noise(t, { type: 'bandpass', f: 1500, f1: 420, q: 1.1, dur: 0.11, vol: 0.4 });
-      noise(t + 0.05, { type: 'highpass', f: 2600, dur: 0.05, vol: 0.18 });
-      tone(t + 0.04, { type: 'sawtooth', f: 118, f1: 62, dur: 0.34, vol: 0.13 });
-      tone(t, { f: 150, f1: 58, dur: 0.12, vol: 0.34 });
+      cop(t, 'trenca', 0.8, -5);
+      cop(t + 0.02, 'cop', 0.8, -2);
+      tone(t + 0.04, { type: 'sawtooth', f: 118, f1: 62, dur: 0.34, vol: 0.1 });
     },
     // Carbassa: un cop buit, més greu com més fort; i com rebenta
     carbassa: (t, o) => {
@@ -336,10 +347,7 @@ export function createEngine(ctx, obrer = null) {
       tone(t, { f: 165, f1: 58, dur: 0.1, vol: 0.4 });
       noise(t, { f: 950, dur: 0.08, vol: 0.24 });
     },
-    gir: (t) => {
-      noise(t, { type: 'bandpass', f: 900, f1: 3800, q: 2, dur: 0.13, vol: 0.42 });
-      tone(t, { type: 'triangle', f: 520, f1: 1040, dur: 0.1, vol: 0.1 });
-    },
+    gir: (t) => cop(t, 'gir', 1.1),
     aleteig: (t) => {
       for (let i = 0; i < 3; i++) noise(t + i * 0.06, { type: 'bandpass', f: 1500 + i * 300, q: 1.4, dur: 0.05, vol: 0.32 });
     },
@@ -423,10 +431,7 @@ export function createEngine(ctx, obrer = null) {
       tone(t, { type: 'sawtooth', f: 1480, f1: 980, dur: 0.24, vol: 0.016, a: 0.03, send: 0.5 });
       noise(t + 0.14, { type: 'bandpass', f: 500, f1: 1500, q: 1, dur: 0.18, vol: 0.26 });
     },
-    urpes: (t) => {
-      noise(t, { type: 'bandpass', f: 2100, f1: 900, q: 1.6, dur: 0.08, vol: 0.28 });
-      tone(t, { f: 190, f1: 70, dur: 0.12, vol: 0.3 });
-    },
+    urpes: (t) => cop(t, 'tall', 1, -3),
     glac: (t) => {
       noise(t, { type: 'highpass', f: 4800, dur: 0.07, vol: 0.14, send: 0.3 });
       for (let i = 0; i < 3; i++) tone(t + i * 0.022, { f: 2350 + ((i * 787) % 1200), dur: 0.09 - i * 0.015, vol: 0.05, a: 0.002, send: 0.4 });
@@ -442,20 +447,13 @@ export function createEngine(ctx, obrer = null) {
       bell(t + 0.42, 392, 0.13, 1.2);
       tone(t + 0.42, { f: 98, dur: 0.6, vol: 0.2 });
     },
-    zap: (t) => {
-      noise(t, { type: 'highpass', f: 4000, dur: 0.05, vol: 0.22 });
-      tone(t, { type: 'square', f: 1800, f1: 900, dur: 0.05, vol: 0.05 });
-    },
-    coin: (t) => {
-      tone(t, { f: 1568, dur: 0.05, vol: 0.11 });
-      tone(t + 0.05, { f: 2093, dur: 0.1, vol: 0.11, send: 0.2 });
-    },
+    zap: (t) => cop(t, 'llamp', 0.8, 2),
+    coin: (t) => cop(t, 'moneda'),
     spark: (t) => chime(t, [1318.5, 1975.5], 0.07, 0.06),
     banya: (t, o) => tone(t, { type: 'triangle', f: 880 * semi([0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, (o.n ?? 1) - 1)]), dur: 0.12, vol: 0.06, send: 0.5 }),
     hurt: (t) => {
-      tone(t, { type: 'sawtooth', f: 330, f1: 66, dur: 0.28, vol: 0.2 });
-      tone(t, { f: 110, f1: 45, dur: 0.25, vol: 0.5 });
-      noise(t, { type: 'bandpass', f: 520, q: 1, dur: 0.14, vol: 0.3 });
+      cop(t, 'mal', 1.15);
+      tone(t, { type: 'sawtooth', f: 330, f1: 66, dur: 0.26, vol: 0.08 });
     },
     block: (t) => {
       tone(t, { type: 'triangle', f: 700, dur: 0.09, vol: 0.24, send: 0.3 });
@@ -467,26 +465,20 @@ export function createEngine(ctx, obrer = null) {
       tone(t, { f: 390, f1: 800, dur: 0.16, vol: 0.09 });
     },
     // Atacs dels enemics
-    bite: (t) => {
-      noise(t, { type: 'bandpass', f: 1800, q: 1.5, dur: 0.06, vol: 0.42 });
-      tone(t, { type: 'square', f: 220, f1: 105, dur: 0.08, vol: 0.1 });
-    },
+    bite: (t) => cop(t, 'tall', 0.9, -6),
     slam: (t) => boom(t, 0.75),
     // El Fil perfecte: una fulla que surt volant
     fil: (t) => {
-      noise(t, { type: 'bandpass', f: 3400, f1: 900, q: 1.1, dur: 0.24, vol: 0.2 });
-      tone(t, { type: 'triangle', f: 2100, f1: 1500, dur: 0.2, vol: 0.07 });
-      bell(t + 0.01, 2640, 0.05, 0.35);
+      cop(t, 'gir', 1, 3);
+      cop(t + 0.04, 'tall', 1.1, 2, 0.3);
+      bell(t + 0.05, 2640, 0.035, 0.35);
     },
     beam: (t) => {
       tone(t, { type: 'sawtooth', f: 880, f1: 170, dur: 0.3, vol: 0.17 });
       tone(t, { f: 1760, f1: 340, dur: 0.3, vol: 0.09 });
       noise(t, { type: 'highpass', f: 3000, dur: 0.2, vol: 0.08 });
     },
-    lob: (t) => {
-      tone(t, { f: 720, f1: 240, dur: 0.2, vol: 0.13 });
-      noise(t + 0.2, { f: 1400, f1: 300, dur: 0.18, vol: 0.34 });
-    },
+    lob: (t) => cop(t, 'llanca', 0.9, -4),
     // La Geoda. n: quants cristalls s'han trencat seguits: cada un, una mica més agut
     vidre: (t, o) => {
       const f = 1180 * 2 ** (Math.min(14, o.n ?? 0) / 12) * (o.or ? 1.25 : 1);
@@ -534,13 +526,17 @@ export function createEngine(ctx, obrer = null) {
       tone(t + 0.02, { f: 420, f1: 180, dur: 0.14, vol: 0.1 });
     },
     mend: (t) => [2, 5].forEach((n, i) => tone(t + i * 0.09, { type: 'triangle', f: note(n) * 0.5, dur: 0.34, vol: 0.1, send: 0.5 })),
-    spikes: (t) => shing(t, 0.34),
-    trap: (t) => shing(t, 0.22),
+    spikes: (t) => {
+      cop(t, 'tall', 1);
+      shing(t + 0.03, 0.12);
+    },
+    trap: (t) => cop(t, 'metall', 0.8, 4),
     summon: (t) => {
       tone(t, { type: 'sawtooth', f: 70, f1: 140, dur: 0.5, vol: 0.12, a: 0.2 });
       noise(t, { type: 'bandpass', f: 300, f1: 900, q: 1, dur: 0.5, vol: 0.12, a: 0.2, send: 0.3 });
     },
-    dash: (t) => noise(t, { type: 'bandpass', f: 400, f1: 1400, q: 1, dur: 0.17, vol: 0.5 }),
+    dash: (t) => cop(t, 'gir', 1.1, -4),
+    embat: (t, o) => cop(t, 'embat', o.gros ? 1.3 : 0.9, o.gros ? -4 : 0),
     spawn: (t) => tone(t, { f: 260, f1: 520, dur: 0.12, vol: 0.12 }),
     // Sala i partida
     clear: (t) => {
@@ -1197,11 +1193,13 @@ export function createEngine(ctx, obrer = null) {
       noise(t + 0.12, { type: 'bandpass', f: 2700, q: 4, dur: 0.05, vol: 0.2, send: 0.4 });
     },
     // Interfície
-    tap: (t) => tone(t, { f: 880, dur: 0.035, vol: 0.15 }),
-    tab: (t) => tone(t, { f: 660, dur: 0.04, vol: 0.13 }),
+    tap: (t) => cop(t, 'toc', 1, 0, 0.05),
+    // Canviar de pestanya: una porta que s'obre de cop
+    tab: (t) => cop(t, 'porta', 1, 0, 0.16),
     buy: (t) => {
-      SFX.coin(t);
-      bell(t + 0.08, 1318.5, 0.1, 0.7);
+      cop(t, 'moneda', 1.1);
+      cop(t + 0.09, 'moneda', 0.9, 3);
+      bell(t + 0.1, 1318.5, 0.07, 0.7);
     },
     pick: (t) => chime(t, [659.3, 987.8], 0.07, 0.07),
     deny: (t) => {
@@ -1244,30 +1242,12 @@ export function createEngine(ctx, obrer = null) {
     },
   };
   const VEUS = {
-    foc: (t, k) => {
-      noise(t, { type: 'bandpass', f: 380, f1: 1500, q: 0.8, dur: 0.2, vol: 0.34 * k, a: 0.012 });
-      tone(t, { f: 130, f1: 46, dur: 0.22, vol: 0.34 * k });
-    },
-    glac: (t, k) => {
-      noise(t, { type: 'highpass', f: 5200, dur: 0.06, vol: 0.13 * k, send: 0.4 });
-      for (let i = 0; i < 4; i++) tone(t + i * 0.024, { f: 2100 + ((i * 911) % 1700), dur: 0.1, vol: 0.05 * k, a: 0.002, send: 0.4 });
-    },
-    llamp: (t, k) => {
-      for (let i = 0; i < 3; i++) noise(t + i * 0.028, { type: 'highpass', f: 3400 - i * 700, dur: 0.026, vol: 0.26 * k });
-      tone(t, { type: 'square', f: 1500, f1: 240, dur: 0.11, vol: 0.055 * k });
-    },
-    veri: (t, k) => {
-      for (let i = 0; i < 4; i++) tone(t + i * 0.045, { f: 210 + ((i * 97) % 160), f1: 430 + ((i * 131) % 260), dur: 0.05, vol: 0.17 * k });
-      noise(t, { type: 'bandpass', f: 640, f1: 300, q: 2, dur: 0.18, vol: 0.13 * k });
-    },
-    tall: (t, k) => {
-      noise(t, { type: 'bandpass', f: 2600, f1: 6200, q: 2.4, dur: 0.11, vol: 0.32 * k });
-      tone(t + 0.02, { type: 'triangle', f: 2500, f1: 1500, dur: 0.1, vol: 0.07 * k, send: 0.3 });
-    },
-    cop: (t, k) => {
-      tone(t, { f: 150, f1: 44, dur: 0.16, vol: 0.36 * k });
-      noise(t, { type: 'bandpass', f: 1100, q: 1.4, dur: 0.045, vol: 0.24 * k });
-    },
+    foc: (t, k) => cop(t, 'foc', k),
+    glac: (t, k) => cop(t, 'glac', k, 0, 0.3),
+    llamp: (t, k) => cop(t, 'llamp', k),
+    veri: (t, k) => cop(t, 'veri', k),
+    tall: (t, k) => cop(t, 'tall', k),
+    cop: (t, k) => cop(t, 'cop', k),
     esperit: (t, k) => {
       tone(t, { f: 660, f1: 990, dur: 0.3, vol: 0.075 * k, a: 0.04, send: 0.7 });
       tone(t + 0.02, { type: 'triangle', f: 992, f1: 1320, dur: 0.26, vol: 0.045 * k, a: 0.05, send: 0.7 });
@@ -1441,6 +1421,7 @@ export function createEngine(ctx, obrer = null) {
     names: Object.keys(SFX),
     setMusic,
     musicUntil: mus.fins,
+    avanca: mus.avanca,
     empenta: mus.empenta,
     setKey: (name) => {
       if (THEMES[name]) key = THEMES[name];
@@ -1466,37 +1447,49 @@ let eng = null;
 let want = { theme: null, boss: false };
 const opts = { so: true, musica: true, vibra: true };
 
-// Les mostres dels instruments es fan en un altre fil, que no s'aturi res mentre es juga. fes(quines, rep): les demana, i `rep` les va rebent d'una en
-// una. Si el lloc on corre el joc no en deixa engegar cap, es fan aquí mateix, a estones
+const feina = (i, m) => (FONTS[i] ? mostra(i, m) : mostraCop(i, m));
+// Les mostres dels instruments i dels cops es fan en un altre fil, que no s'aturi res mentre es juga. fes(quines, rep, despres): les demana, i `rep` les va rebent
+// d'una en una. Les últimes demanades passen davant de les que quedaven, si no és que són per a més tard (`despres`): qui canvia de lloc no ha d'esperar
+// la música d'abans. Si el lloc on corre el joc no en deixa engegar cap, es fan aquí mateix, a estones
 function obrer() {
   let w = null;
-  let rep = null;
-  let falten = [];
+  let falten = []; // [qui, nota o versió, qui la rep]
+  let fent = []; // les que l'altre fil té entre mans: dues, que no s'esperi mai
+  const es = (q) => (p) => q[0] === p[0] && q[1] === p[1];
   const aqui = () => {
     const q = falten.shift();
     if (!q) return;
-    rep(q[0], q[1], mostra(q[0], q[1]));
+    q[2](q[0], q[1], feina(q[0], q[1]));
     setTimeout(aqui, 14);
+  };
+  const envia = () => {
+    while (w && fent.length < 2 && falten.length) {
+      fent.push(falten.shift());
+      w.postMessage([fent.at(-1).slice(0, 2)]);
+    }
   };
   try {
     w = new Worker(new URL('./musica-obrer.js', import.meta.url), { type: 'module' });
-    w.onmessage = ({ data: [i, m, d] }) => {
-      falten = falten.filter((q) => q[0] !== i || q[1] !== m);
-      rep(i, m, d);
+    w.onmessage = ({ data }) => {
+      const q = fent.find(es(data));
+      fent = fent.filter((x) => x !== q);
+      envia();
+      if (q) q[2](...data);
     };
     w.onerror = () => {
       if (!w) return;
       w = null;
+      falten = [...fent, ...falten];
       aqui();
     };
   } catch (_) {
     w = null;
   }
-  return (quines, f) => {
-    rep = f;
+  return (quines, rep, despres) => {
     const lliure = !falten.length;
-    falten.push(...quines.filter(([i, m]) => !falten.some((q) => q[0] === i && q[1] === m)));
-    if (w) w.postMessage(quines);
+    const noves = quines.filter((q) => !fent.some(es(q))).map(([i, m]) => [i, m, rep]);
+    falten = despres ? [...falten, ...noves.filter((q) => !falten.some(es(q)))] : [...noves, ...falten.filter((q) => !noves.some(es(q)))];
+    if (w) envia();
     else if (lliure) setTimeout(aqui, 0);
   };
 }
@@ -1511,16 +1504,18 @@ function ensure() {
   eng.sfxVolume(opts.so ? 1 : 0);
   eng.ambientVolume(opts.so ? 1 : 0);
   eng.musicVolume(opts.musica ? 1 : 0);
-  setInterval(() => {
+  const toca = () => {
     if (eng.ctx.state !== 'running') return;
     if (opts.musica) eng.musicUntil(eng.ctx.currentTime + 1.5);
     // L'ambient és so, no música: va amb l'interruptor del so
     if (opts.so) eng.ambientUntil(eng.ctx.currentTime + 1.5);
-  }, 300);
+  };
+  setInterval(toca, 300);
+  eng.ctx.addEventListener('statechange', toca);
   return eng;
 }
 
-// Els navegadors només deixen sonar després d'un gest: s'engega al primer toc
+// A l'aplicació sona des que s'obre. Els navegadors només en deixen després d'un gest: la música ja és feta, i entra al primer toc
 export function unlock() {
   const e = ensure();
   if (!e) return;
@@ -1532,6 +1527,7 @@ export function unlock() {
 export function init(o) {
   Object.assign(opts, o);
   if (typeof window === 'undefined') return;
+  ensure();
   for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, unlock, { passive: true });
   document.addEventListener('visibilitychange', () => sleep(document.hidden));
 }
@@ -1572,8 +1568,10 @@ export function music(theme, boss = false) {
   if (!eng) return;
   eng.setKey(theme);
   if (opts.so) eng.setAmbient(theme);
-  if (opts.musica && eng.ctx.state === 'running') eng.setMusic(theme, boss);
+  if (opts.musica) eng.setMusic(theme, boss);
 }
+// La cançó que potser vindrà després: que la tingui feta
+export const avanca = (theme) => eng && opts.musica && eng.avanca(theme);
 
 // Com més empenta (de 0 a 3), més instruments hi toquen: la música creix amb la partida
 export function empenta(x) {

@@ -1,9 +1,8 @@
 // eixam-geoda.js — L'Eixam: les regles de la Geoda, una mina de sota la muntanya on els cristalls tornen a créixer.
 //
 // El que la fa diferent són els cristalls (`s.vidres`): broten sols, o en planten els enemics, i s'estan a terra fins que algú els trenca. L'heroi ho fa passant-hi
-// per sobre o tocant-los amb un artefacte: el vidre s'emporta els enemics del voltant i fa petar els cristalls del costat. Són del jugador… tret que un Diapasó els
-// faci cantar: llavors es tornen rosa, i en un moment peten contra tothom.
-// Aquí també hi ha els enemics que hi tenen un atac propi (el Reflex, el Sembrador, el Diapasó, la Goja i el Marquès del Mirall) i el cap final, la Mirallera. Cap
+// per sobre o tocant-los amb un artefacte: el vidre s'emporta els enemics del voltant i fa petar els cristalls del costat. A l'heroi no li fan mai mal.
+// Aquí també hi ha els enemics que hi fan alguna cosa pròpia (el Reflex, el Sembrador, la Goja i el Marquès del Mirall) i el cap final, la Mirallera. Cap
 // no ataca amb un raig. Els números són a FOES, a CRISTALLS i a MIRALLERA (eixam-dades.js); el que passa surt a s.events; com es veu és a eixam-geoda-dibuix.js.
 // El Talp, com els altres minicaps, és a eixam-minicaps.js.
 import { FOES, CRISTALLS, MIRALLERA } from './eixam-dades.js';
@@ -13,7 +12,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
 
 // Els que ataquen d'una manera que només es veu aquí
-export const DAQUI = new Set(['sembra', 'canta', 'vibra', 'ventall']);
+export const DAQUI = new Set(['sembra', 'canta', 'ventall']);
 // Si un cristall ja ha acabat de créixer
 export const crescut = (v) => v.t >= v.T;
 // On és ara mateix cada reflex de l'heroi que ha tret la Mirallera: [[x, y, fins a quin punt s'ha format (0..1)], …]. Repeteixen el camí que ha fet, amb retard
@@ -41,7 +40,7 @@ export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, p
       if (s.vidres.length >= CRISTALLS.max) s.vidres.shift();
       if (s.vidres.some((v) => hyp(v.x - x, v.y - y) < 9)) return null;
     }
-    const v = { id: s.ids++, x, y, t: 0, T, life, or, rosa: 0, esb: 0 };
+    const v = { id: s.ids++, x, y, t: 0, T, life, or, esb: 0 };
     s.vidres.push(v);
     return v;
   }
@@ -51,7 +50,6 @@ export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, p
     v.gone = true;
     const q = CRISTALLS;
     const r = v.or === 2 ? q.r * 2 : q.r;
-    if (v.rosa) s.marks = s.marks.filter((m) => m.vidre !== v.id);
     near(s, v.x, v.y, r, (o, dx, dy) => {
       if (o.boss) return;
       const D = hyp(dx, dy) || 1;
@@ -65,13 +63,8 @@ export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, p
       for (let i = 0; i < 4; i++) pick(s, 'moneda', v.x + Math.cos(i * 1.57) * 14, v.y + Math.sin(i * 1.57) * 11);
     } else if (v.or) pick(s, 'moneda', v.x, v.y);
     else if ((v.id * 7) % q.llum[0] === 0) gem(s, v.x, v.y, q.llum[1]);
-    ev(s, 'vidre', v.x, v.y, { r, or: v.or, rosa: !!v.rosa });
+    ev(s, 'vidre', v.x, v.y, { r, or: v.or });
   }
-  // Ha acabat de cantar: peta contra tothom (de l'heroi ja se n'ha encarregat el cercle)
-  const petaRosa = (s, id) => {
-    const v = s.vidres.find((o) => o.id === id);
-    if (v) peta(s, v);
-  };
   // En broten cada tant, a la vora de l'heroi i en un lloc net
   function brota(s) {
     const h = s.hero;
@@ -103,7 +96,7 @@ export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, p
       if (!crescut(v)) continue;
       const r = v.or === 2 ? 17 : CRISTALLS.toca;
       if (hyp(h.x - v.x, h.y - v.y) < Math.max(r, s.whip ? s.whip.r : 0)) peta(s, v);
-      else if (!v.rosa && (v.life -= dt) <= 0) {
+      else if ((v.life -= dt) <= 0) {
         v.gone = true;
         ev(s, 'vidre_fon', v.x, v.y);
       }
@@ -127,32 +120,16 @@ export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, p
 
   // S'ha acabat l'avís: ataca
   function comenca(s, e, d) {
-    const h = s.hero;
     if (d.ai === 'sembra') {
-      // El Sembrador tira tres llavors de través al davant de l'heroi: on cauen, surt un cristall de punta
-      const { n, sep, r, T, avanca } = d.sembra;
-      const v = hyp(h.vx, h.vy);
-      const an = v > 12 ? Math.atan2(h.vy, h.vx) : Math.atan2(h.y - e.y, h.x - e.x);
-      const [x, y] = [h.x + h.vx * avanca, h.y + h.vy * avanca];
-      const serie = s.ids++;
+      // El Sembrador planta uns quants cristalls al seu voltant
+      const { n, r: [a, b], T } = d.sembra;
+      const ph = s.rnd() * TAU;
       for (let i = 0; i < n; i++) {
-        const j = (i - (n - 1) / 2) * sep;
-        marca(s, x - Math.sin(an) * j, y + Math.cos(an) * j, r, T + 0.07 * Math.abs(i - (n - 1) / 2), 'punxa', { planta: true, serie, x0: e.x + e.face * 8, y0: e.y - 14 });
+        const an = ph + ((i + 0.6 * s.rnd()) / n) * TAU;
+        const l = a + (b - a) * s.rnd();
+        planta(s, e.x + Math.cos(an) * l, e.y + Math.sin(an) * l, { T: T * (0.8 + 0.5 * s.rnd()) });
       }
       ev(s, 'sembra', e.x, e.y, { id: e.id });
-    } else if (d.ai === 'vibra') {
-      // El Diapasó pica la forca: tots els cristalls que el senten es posen a cantar, i peten
-      const { lluny, r, T } = d.vibra;
-      const serie = s.ids++;
-      let n = 0;
-      for (const v of s.vidres) {
-        const D = hyp(v.x - e.x, v.y - e.y);
-        if (v.or || v.rosa || v.esb || !crescut(v) || D > lluny) continue;
-        v.rosa = 1;
-        marca(s, v.x, v.y, r, T, 'rosa', { t: -D * 0.004, vidre: v.id, serie });
-        n++;
-      }
-      ev(s, 'vibra', e.x, e.y, { lluny, n, id: e.id });
     } else if (d.ai === 'canta') {
       Object.assign(e, { st: 'canta', wait: d.cant.T });
       ev(s, 'canta', e.x, e.y, { r: d.cant.r, T: d.cant.T, id: e.id });
@@ -385,5 +362,5 @@ export function geoda({ near, hurt, hitHero, encerta, seen, trenca, vora, gem, p
     ev(s, 'mirall_surt', e.x, e.y);
   }
 
-  return { planta, peta, petaRosa, pas, salta, comenca, pasEnemic, cap };
+  return { planta, peta, pas, salta, comenca, pasEnemic, cap };
 }

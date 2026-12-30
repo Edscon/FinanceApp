@@ -435,37 +435,6 @@ export function banda(ctx, x, y, an, llarg, w, k, time, fletxes) {
   ctx.restore();
 }
 
-// L'anell on toca el rauc d'un gripau: entre dues distàncies. A tocar d'ell i lluny, no fa res.
-// El tritó: un ventall curt davant de la boca. Res de línies llargues: les gotes van a poc a poc i ja es veuen venir.
-function ventall(ctx, x, y, an, obert, llarg, k, time) {
-  const R = llarg * (0.55 + 0.45 * k);
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.arc(x, y, R, an - obert - 0.12, an + obert + 0.12);
-  ctx.closePath();
-  ctx.fillStyle = withAlpha(ACC.warn.base, 0.14 + 0.2 * k);
-  ctx.fill();
-  ctx.setLineDash([3.2, 2.6]);
-  ctx.lineDashOffset = -time * 6;
-  ctx.strokeStyle = withAlpha(ACC.warn.hot, 0.9);
-  ctx.lineWidth = 0.8 * ACC.warn.edge;
-  ctx.stroke();
-  ctx.setLineDash([]);
-  // Tres puntes: cap on sortirà cada gota
-  ctx.fillStyle = withAlpha(ACC.warn.arrow, 0.55 + 0.4 * k);
-  for (const q of [-1, 0, 1]) {
-    const a = an + q * obert;
-    const px = x + Math.cos(a) * (R + 3);
-    const py = y + Math.sin(a) * (R + 3);
-    ctx.beginPath();
-    ctx.moveTo(px + Math.cos(a) * 3.2, py + Math.sin(a) * 3.2);
-    ctx.lineTo(px + Math.cos(a + 2.4) * 2.4, py + Math.sin(a + 2.4) * 2.4);
-    ctx.lineTo(px + Math.cos(a - 2.4) * 2.4, py + Math.sin(a - 2.4) * 2.4);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
-
 // El mosquit: tres puntes de fletxa curtes davant seu, que s'encenen l'una darrere l'altra. Tampoc cap línia llarga.
 function puntes(ctx, x, y, an, k) {
   ctx.save();
@@ -515,6 +484,7 @@ function tombaAvis(ctx, x, y, r, k) {
   ctx.globalCompositeOperation = 'source-over';
 }
 
+// L'anell on toca el rauc d'un gripau vell: entre dues distàncies. A tocar d'ell i lluny, no fa res.
 function anellAvis(ctx, x, y, a, b, k, time) {
   ctx.beginPath();
   ctx.arc(x, y, b, 0, TAU);
@@ -976,14 +946,13 @@ function perills(E) {
     }
     if (e.fase) FD.avisos(E, e);
     if (d.mini) MCD.terra(E, e, d);
-    if (d.ai === 'crida' || d.ai === 'escombra') VLD.terra(E, e, d);
+    if (d.ai === 'escombra') VLD.terra(E, e, d);
     else if (d.ai === 'canta' || d.ai === 'ventall') GDD.terra(E, e, d);
     if (e.st !== 'avis' || e.boss || d.mini) continue;
     const k = 1 - e.wait / d.avis;
     if (d.ai === 'envesteix') banda(ctx, e.x, e.y, e.an, d.corre * 0.62 + e.r, e.r, k, time, true);
     else if (d.ai === 'rauca') anellAvis(ctx, e.x, e.y, d.anell[0], d.anell[1], k, time);
     else if (d.ai === 'pica') puntes(ctx, e.x, e.y, e.an, k);
-    else if (d.ai === 'escup') ventall(ctx, e.x, e.y - 3, e.an, d.obert, 30, k, time);
     else if (d.ai === 'punxes') pues(ctx, e.x, e.y - 3, e.an + (e.segona ? Math.PI / d.punxes[0] : 0), d.punxes, e.r, e.segona ? 1 - e.wait / d.dues : k, time);
     else if (d.ai === 'teixeix') {
       avis(ctx, e.tx, e.ty, d.tela, k, time);
@@ -1043,7 +1012,7 @@ function enemic(E, e, damunt = 1) {
   // La garsa té dues postures: volant i posada a terra
   const garsa = d.ai === 'garsa';
   const posada = garsa && e.st === 'posa';
-  const nom = CPD.nomDe(E, e, d, base) || VLD.nomDe(E, e, d, base) || GDD.nomDe(E, e, d, base) || (garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !d.tranquil && !(e.shut > 0) ? (d.fora && e.st === 'avis' ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base);
+  const nom = CPD.nomDe(E, e, d, base) || VLD.nomDe(E, e, d, base) || GDD.nomDe(E, e, d, base) || (garsa ? (posada ? 'garsa' : 'garsa_a') : alerta && !d.tranquil && !(e.shut > 0) ? (d.fora && (e.st === 'avis' || (d.embat && e.st === 'corre')) ? (ferit ? postura(base, '_fora') : d.fora) : postura(base, '_a')) : base);
   // Els que surten de terra (una emboscada, el toc de difunts) pugen a poc a poc
   const neix = Math.min(1, (E.s.t - e.born) * 4) * (e.neix > 0 ? clamp(1 - e.neix / 0.7, 0.1, 1) : 1);
   let sx = 1;
@@ -1651,15 +1620,7 @@ function vol(E) {
       ctx.globalCompositeOperation = 'source-over';
       continue;
     }
-    if (b.k === 'gota') {
-      // L'escopinada del tritó
-      const an = Math.atan2(b.vy, b.vx);
-      PZ.estela(ctx, b.x, b.y, an, 13, 3.4, '#5fd6c9', 0.85, b.vx * 0.2 + bull, { llum: true, tinta: 0.5, clar: '#e6fffb' });
-      ctx.globalCompositeOperation = 'lighter';
-      lluir(ctx, b.x, b.y, 9, ACC.warn.hot, 0.7);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
-    } else if (b.k === 'punxa') {
+    if (b.k === 'punxa') {
       const an = Math.atan2(b.vy, b.vx);
       ctx.globalCompositeOperation = 'lighter';
       lluir(ctx, b.x, b.y, 8, ACC.warn.hot, 0.6);

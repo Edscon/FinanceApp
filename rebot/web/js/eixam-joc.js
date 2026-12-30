@@ -623,7 +623,7 @@ function passa(ev) {
         E.sumes.set(ev.id, { n: ev.n, cops: 1, o: FX.num(fx, ev.x, ev.y - dalt, `${curt(ev.n)}${ev.crit ? '!' : ''}`, col, mida) });
         if (E.sumes.size > 80) for (const [id, q] of E.sumes) if (q.o.life >= q.o.max) E.sumes.delete(id);
       }
-      if (!ev.suau) A.play('soft', undefined, 0.075);
+      if (!ev.suau) A.play('soft', ev.crit || ev.big ? { crit: true } : undefined, 0.075);
       break;
     }
     // ----- Les reaccions i la cadena -----
@@ -997,8 +997,9 @@ function passa(ev) {
       if (ev.type === 'banyut') A.play('bite', undefined, 0.25);
       else if (ev.type === 'gripau' || ev.type === 'gripau_vell') A.play('croak', undefined, 0.3);
       break;
-    case 'tret':
-      A.play(ev.type === 'trito' ? 'spit' : 'lob', undefined, 0.1);
+    // Un enemic s'hi tira
+    case 'embat':
+      A.play('embat', { gros: FOES[ev.type].mass > 1.6 }, 0.12);
       break;
     // ----- El Pantà -----
     case 'rauc':

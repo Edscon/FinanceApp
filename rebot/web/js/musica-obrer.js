@@ -1,9 +1,10 @@
-// musica-obrer.js — fa les mostres dels instruments en un altre fil i les va enviant (vegeu `obrer` a audio.js).
-import { mostra } from './musica.js';
+// musica-obrer.js — fa les mostres dels instruments i dels efectes en un altre fil i les va enviant (vegeu `obrer` a audio.js).
+import { mostra, FONTS } from './musica.js';
+import { mostraCop } from './cops.js';
 
 onmessage = ({ data }) => {
   for (const [i, m] of data) {
-    const d = mostra(i, m);
+    const d = FONTS[i] ? mostra(i, m) : mostraCop(i, m);
     postMessage([i, m, d], [d.buffer]);
   }
 };

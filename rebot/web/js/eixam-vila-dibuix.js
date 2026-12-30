@@ -5,7 +5,7 @@
 import { FOES, ESPANTALL } from './eixam-dades.js';
 import { garrotada } from './eixam-minicaps.js';
 import { drawSprite, PAL } from './art.js';
-import { avis, lluir, escala } from './eixam-dibuix.js';
+import { lluir, escala } from './eixam-dibuix.js';
 import { withAlpha, noise1 } from './ink.js';
 import { ACC } from './acces.js';
 import { T } from './i18n.js';
@@ -86,8 +86,7 @@ function mitja(ctx, x, y, r, a0, k, time) {
 }
 export function terra(E, e, d) {
   const { ctx } = E.v;
-  if (d.ai === 'crida' && e.st === 'avis') avis(ctx, e.x, e.y, d.xiscle[0], 1 - e.wait / d.avis, E.time);
-  else if (d.ai === 'escombra') {
+  if (d.ai === 'escombra') {
     const g = garrotada(e, d);
     if (g) mitja(ctx, e.x, e.y, g.r, g.a0, g.k, E.time);
   }
@@ -270,9 +269,7 @@ export function senyal(E, ev, { anell, so, avisa }) {
       so(SO_AVIS[ev.type], 0.3);
       return true;
     case 'xiscle':
-      anell(ev.x, ev.y - 6, 6, ev.r, '#ff8a9a', 0.34, 3, true);
-      anell(ev.x, ev.y - 6, ev.r * 0.7, ev.lluny, '#c98aa8', 0.62, 1.6);
-      FX.shake(fx, 1.2);
+      anell(ev.x, ev.y - 6, 8, ev.lluny, '#c98aa8', 0.6, 1.8);
       so('crit', 0.15);
       return true;
     case 'compas':

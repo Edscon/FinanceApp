@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.099",
+ "versio": "0.100",
  "nota_pla": "El que has demanat després de provar la 0.099, en set fases. Cada una es tanca amb captures, una versió nova del joc i l’APK. A l’última es repassa la teva llista punt per punt.",
  "pla": [
   {
@@ -4890,36 +4890,65 @@
   {
    "nom": "Un combat amb més pes",
    "versio": "0.100",
-   "estat": "en_curs",
+   "estat": "fet",
    "bloc": "El que has demanat el 30 de desembre",
    "resum": "Enemics junts i de prop, minicaps que aguanten, sons plens i música des del primer moment.",
    "fet": [
-    "Mesurat com es juga ara cada mapa, per comparar-ho amb el d’abans."
-   ],
-   "falta": [
     "La música comença en obrir el joc, sense esperar.",
-    "El monstre tranquil i els minicaps tenen molta vida, que creix amb el temps que portes a la zona. Cap no surt abans del minut 2.",
-    "Mínim el doble de peces vermelles per terra.",
-    "Els esquelets ja no tiren ossos: els enemics normals, a tots els mapes, només fan mal si s’acosten.",
-    "Els enemics van junts: si corres cap a la dreta, per l’esquerra ve un mur.",
-    "Els sons de combat, més plens. Canviar de pestanya sona com una porta que s’obre de cop.",
-    "A la masmorra dels safirs, pocs fanals i poques peces per terra, ben repartits."
+    "Els enemics van en colles i venen gairebé tots d’un cantó. Si corres cap a la dreta, per l’esquerra t’arriba un mur.",
+    "Els esquelets ja no tiren ossos. A tots els mapes, els enemics normals només fan mal si s’acosten: alguns s’hi tiren de cop, i es veu venir. De lluny, només els caps finals i els minicaps.",
+    "Cap enemic fort ni minicap abans del minut 2.",
+    "El monstre tranquil i els minicaps tenen molta vida, i més com més estona portes a la zona. Mesurat: aguanten entre 13 i 49 segons.",
+    "Més del doble de peces vermelles: una partida en dona entre 17 i 21, quan abans eren entre 7 i 10.",
+    "Els sons de combat, fets de nou: tenen cos i greu, i no sonen buits. Canviar de pestanya sona com una porta que s’obre de cop.",
+    "A la masmorra dels safirs hi ha pocs fanals i poques peces per terra, ben repartits.",
+    "Mesurat que passar cada mapa costa més o menys el mateix que abans."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/652-mur.jpg",
+     "peu": "Corrent cap a la dreta: el mur d’enemics ve per l’esquerra."
+    },
+    {
+     "fitxer": "shots/653-colles.jpg",
+     "peu": "La Farga: els enemics van en colles, i no escampats."
+    },
+    {
+     "fitxer": "shots/654-cucafera.jpg",
+     "peu": "El primer minicap del Pantà surt passat el minut 2."
+    },
+    {
+     "fitxer": "shots/655-prop.jpg",
+     "peu": "El Cementiri: els esquelets ataquen de prop, sense tirar res."
+    },
+    {
+     "fitxer": "shots/656-peces.jpg",
+     "peu": "Les peces vermelles que queden per terra es van trobant tota la partida."
+    },
+    {
+     "fitxer": "shots/657-masmorra.jpg",
+     "peu": "La masmorra dels safirs: pocs fanals, ben separats."
+    }
    ]
   },
   {
    "nom": "Economia i camí dels mapes",
    "versio": "0.101",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Què costa cada cosa, d’on surt i com s’obren els mapes.",
-   "inclou": [
-    "Cap botó no diu «De franc»: diu que és mirant un anunci. Val per als cofres i les torxes.",
-    "Granats a la botiga: només els 250 de cada dia. Els 50 desapareixen.",
+   "fet": [
+    "Els botons que deien «De franc» ara diuen que és mirant un anunci: cofres, torxes, granats i la parada del Corb.",
+    "Els 50 granats de cada dia ja no hi són: només els 250, mirant un anunci.",
     "Una torxa cada 20 minuts.",
-    "Les millores permanents comencen a 100 granats o més, pugen de pressa i després en línia recta.",
-    "Menys fragments d’heroi als cofres, i uns quants més per obrir cada heroi.",
-    "Els dos primers mapes, oberts. Cada un dels altres s’obre passant l’Infern del d’abans. El viatge es queda igual.",
-    "Assoliments, i tot plegat ajustat perquè unes cinc hores de joc donin al voltant de 12.000 safirs."
-   ]
+    "Els dos primers mapes, oberts. Cada un dels altres s’obre passant l’Infern del d’abans.",
+    "Assoliments: vint, cada un amb uns quants esglaons que donen safirs."
+   ],
+   "falta": [
+    "Ajustar l’Infern perquè es pugui passar amb un heroi millorat, ara que obre els mapes.",
+    "Ajustar els assoliments perquè unes cinc hores de joc donin al voltant de 12.000 safirs.",
+    "Proves, captures i versió nova."
+   ],
+   "captures": []
   },
   {
    "nom": "Equip de cada heroi i inici net",

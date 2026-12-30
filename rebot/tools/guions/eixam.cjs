@@ -989,18 +989,20 @@ module.exports = async (page, shot) => {
     must((await obert()) && /El Cementiri · Infern/.test(await page.locator('.vel.on').innerText()), 'la pausa no diu el grau');
     await R(() => window.rebotBack());
     await page.waitForTimeout(300);
-    // Els enemics forts hi surten molt abans que en el grau normal
+    // Cap enemic fort abans del minut 2; a partir d'aquí, hi venen molt més seguits que en el grau normal
     await pilot(true);
     await R(async (base) => {
       const X = await import(`${base}js/eixam.js`);
       const { s } = window.rebot.EIXAM.estat();
       s.hero.hp = s.hero.maxHp = 12;
       const D = await import(`${base}js/eixam-dades.js`);
-      window.quan = [D.dia(s)[0][0], D.VIATGE.forts.dia[0][0][0]];
-      X.posaHora(s, window.quan[0] - 0.5);
+      const [a, b] = [D.dia(s), D.VIATGE.forts.dia[0]];
+      window.quan = [a[1][0] - a[0][0], b[1][0] - b[0][0], a[0][0]];
+      X.posaHora(s, a[0][0] - 0.5);
     }, base);
-    const [ara, abans] = await R(() => window.quan);
-    must(ara < abans * 0.75, `els forts no surten abans: ${ara} i ${abans}`);
+    const [ara, abans, primer] = await R(() => window.quan);
+    must(primer >= 120, `el primer fort ve abans del minut 2: ${primer}`);
+    must(ara < abans * 0.75, `els forts no venen més seguits: cada ${ara} s, i al normal, cada ${abans}`);
     must(await fins(8, 'E.s.foes.some((o) => o.type === "banyut" && !o.dead) && E.avis && /Banyut/.test(E.avis.text)'), `no ve el primer fort: ${JSON.stringify(await mira('({ tm: E.s.tm, avis: E.avis })'))}`);
     await R(() => window.rebot.steps(20));
     await shot('315-eixam-infern.jpg');
@@ -1220,6 +1222,9 @@ module.exports = async (page, shot) => {
         return t;
       });
       Object.assign(window, { X, P, J, mira });
+      const { hero } = J.estat().s;
+      hero.hp = hero.maxHp;
+      hero.inv = 1e9; // s'està quiet una bona estona, i no ha de caure
     }, base);
     const missing = () => R(() => window.rebot.I18N.missing());
     // La tria: a cada targeta, el dibuix de l'objecte i prou, i tot es veu sense baixar

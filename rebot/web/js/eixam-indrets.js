@@ -21,7 +21,7 @@ const hyp = (x, y) => Math.sqrt(x * x + y * y);
 export const INDRETS = {
   altar: { name: 'Altar', icon: 'ofrena', desc: 'Tria una troballa de tres', n: 4, r: 21, T: 3.2, y: -9, dur: 9, totes: 2 },
   gran: { name: 'Altar gran', icon: 'ofrena', desc: 'Tria una troballa rara de tres', n: 1, r: 26, T: 5, y: -12, dur: 13, totes: 4 },
-  pedra: { name: 'Pedra que crida', icon: 'crida', desc: 'Crida enemics forts, que deixen un cofre', n: 2, r: 20, T: 1.6, y: -8, dur: 10, forts: [1, 2, 2], vida: 1.5 },
+  pedra: { name: 'Pedra que crida', icon: 'crida', desc: 'Crida enemics forts, que deixen un cofre', n: 2, r: 20, T: 1.6, y: -8, dur: 10, forts: [1, 2, 2] },
   idol: { name: 'Ídol', icon: 'idol', desc: 'Enemics +{hp} % de vida · or i punts +{or} %, llum +{xp} %', n: 1, r: 20, T: 2.4, y: -9, dur: 11, hp: 0.15, or: 0.25, xp: 0.12, punts: 0.25 },
 };
 export const BUIDA = 0.35; // com es buida en sortir-ne, respecte de com s'omple
@@ -29,7 +29,7 @@ export const BUIDA = 0.35; // com es buida en sortir-ne, respecte de com s'omple
 // primer i, després de fer-ne servir un, el següent. lluny: a partir d'on es considera que l'ha deixat enrere
 export const CUES = {
   altars: { de: ['altar', 'gran'], vius: 2, prop: [165, 90], primer: 9, espera: 24, lluny: 540 },
-  altres: { de: ['pedra', 'idol'], vius: 1, prop: [135, 60], primer: 36, espera: 28, lluny: 430 },
+  altres: { de: ['pedra', 'idol'], vius: 1, prop: [135, 60], primer: 110, espera: 28, lluny: 430 },
 };
 const cuaDe = (k) => (CUES.altars.de.includes(k) ? 'altars' : 'altres');
 export const esAltar = (k) => cuaDe(k) === 'altars';
@@ -73,7 +73,7 @@ export function sumaIndrets(s, st) {
   }
 }
 
-// U: el que cal del motor (vegeu eixam.js): near, hurt, spawn, clar, buida, stats, duresa, agafa, cofre, atzar
+// U: el que cal del motor (vegeu eixam.js): near, hurt, spawn, clar, buida, stats, duresaFort, agafa, cofre, atzar
 export function indrets(U) {
   const barreja = (L, r) => {
     for (let i = L.length - 1; i > 0; i--) {
@@ -127,7 +127,7 @@ export function indrets(U) {
       l.qui = [];
       for (let i = 0; i < n; i++) {
         const an = a0 + (i * TAU) / n;
-        const e = U.spawn(s, NITS[s.nit].elits[0], l.x + Math.cos(an) * 60, l.y + Math.sin(an) * 60, { force: true, hpk: U.duresa(s) * d.vida });
+        const e = U.spawn(s, NITS[s.nit].elits[0], l.x + Math.cos(an) * 60, l.y + Math.sin(an) * 60, { force: true, hpk: U.duresaFort(s, NITS[s.nit].elits[0]) });
         e.neix = 0.9;
         l.qui.push(e.id);
         s.events.push({ t: 'surt', x: e.x, y: e.y, type: e.type, id: e.id });

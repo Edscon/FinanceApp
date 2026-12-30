@@ -120,10 +120,10 @@ function cristall(E, v) {
   const { time } = E;
   const calma = ACC.calm;
   const k = surt(clamp(v.t / v.T, 0, 1));
-  const cau = v.or || v.rosa ? 1 : clamp(v.life / 1.4, 0, 1); // els que ja s'enfonsen
+  const cau = v.or ? 1 : clamp(v.life / 1.4, 0, 1); // els que ja s'enfonsen
   let lean = 0;
-  if (!calma) lean = v.rosa ? Math.sin(time * 58 + v.id) * 0.075 : v.esb ? Math.sin(time * 70) * 0.1 : 0;
-  const nom = v.or === 2 ? 'vidre_gran' : v.or ? `vidre_or_${'ab'[v.id % 2]}` : v.rosa ? `vidre_rosa_${lletra(v)}` : `vidre_${lletra(v)}`;
+  if (!calma) lean = v.esb ? Math.sin(time * 70) * 0.1 : 0;
+  const nom = v.or === 2 ? 'vidre_gran' : v.or ? `vidre_or_${'ab'[v.id % 2]}` : `vidre_${lletra(v)}`;
   const gran = MIDA * (v.or === 2 ? 1 : v.or ? 0.96 : 0.9 + 0.05 * (v.id % 3));
   drawSprite(ctx, nom, v.x, v.y + 2, { res: E.res, scale: gran, flip: v.id % 2 === 1, sx: 0.6 + 0.4 * k, sy: Math.max(0.03, k * cau), lean });
 }
@@ -239,13 +239,13 @@ export function vola(E, b) {
 
 // ---------- Les llums ----------
 
-const llumV = (v) => (v.or ? OR : v.rosa ? ROSA : '#b48cff');
+const llumV = (v) => (v.or ? OR : '#b48cff');
 export function llum(E, lamp) {
   const { s, time } = E;
   for (const v of s.vidres) {
     const k = clamp(v.t / v.T, 0, 1);
     if (v.or === 2) lamp(v.x, v.y - 10, 62 + noise1(time * 3, v.id) * 4, OR, 0.75 * k);
-    else lamp(v.x, v.y - 7, v.rosa ? 34 : v.or ? 34 : 25, llumV(v), (v.rosa ? 0.65 : v.or ? 0.6 : 0.42) * k);
+    else lamp(v.x, v.y - 7, v.or ? 34 : 25, llumV(v), (v.or ? 0.6 : 0.42) * k);
   }
   for (const e of s.foes) {
     if (e.dead) continue;
@@ -308,7 +308,7 @@ export function senyal(E, ev, { anell, so, avisa }) {
       return true;
     case 'vidre': {
       // Se'n trenca un: cada un de seguit sona una mica més agut
-      const c = ev.or ? OR : ev.rosa ? ROSA : VIDRE;
+      const c = ev.or ? OR : VIDRE;
       anell(ev.x, ev.y - 5, 5, ev.r, c, ev.or === 2 ? 0.6 : 0.3, ev.or === 2 ? 3.6 : 2.4, true);
       if (!ple) {
         FX.chips(fx, ev.x, ev.y - 7, ev.or === 2 ? 22 : 8, c, ev.or === 2 ? 170 : 125);
@@ -348,12 +348,7 @@ export function senyal(E, ev, { anell, so, avisa }) {
       so('vidre', 0.06, { n: 2 });
       return true;
     case 'sembra':
-      so('lob', 0.15);
-      return true;
-    case 'vibra':
-      anell(ev.x, ev.y - 16, 8, ev.lluny, ROSA, 0.55, 2.4, true);
-      anell(ev.x, ev.y - 16, 8, ev.lluny * 0.6, '#ffd0ec', 0.5, 1.6);
-      so('forqueta', 0.2, { fort: true });
+      so('brotvidre', 0.15);
       return true;
     case 'canta':
       so('cant', 0.4);
@@ -447,7 +442,7 @@ export function senyal(E, ev, { anell, so, avisa }) {
         }
         return true;
       }
-      if (ev.k === 'rosa' || ev.k === 'talp') return true; // ja ho diuen el vidre i el Talp
+      if (ev.k === 'talp') return true; // ja ho diu el Talp
       if (ev.k === 'mirall') return true;
       return false;
     default:

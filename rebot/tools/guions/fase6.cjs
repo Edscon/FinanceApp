@@ -40,8 +40,8 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(3000);
     must(!(await R(() => window.rebot.g.demo)), 'el gest d’ajuda hauria de desaparèixer després del primer llançament');
   } else if (what === 'so') {
-    // El so s'engega amb el primer toc; la música segueix la zona i el cap final
-    must(!(await R(() => window.rebot.A.state().on)), 'el so no s’hauria d’engegar sense cap toc');
+    // La música ja és a punt en obrir el joc, i sona així que l'aparell ho permet; segueix la zona i el cap final
+    must(await R(() => window.rebot.A.state().on && !!window.rebot.A.state().want), 'la música no és a punt des del principi');
     await drag(15, 120);
     await page.waitForTimeout(1500);
     const a = await R(() => window.rebot.A.state());

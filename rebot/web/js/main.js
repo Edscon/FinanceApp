@@ -162,6 +162,7 @@ function openCamp(premi = null, on = null) {
   paused = false;
   UI.pauseButton(false);
   A.music('camp');
+  A.avanca(NITS[MAPA.triat(save).id].musica);
   // El primer dia, abans de res, com s'hi vol entrar
   if (!COMPTE.haEntrat(save)) {
     UI.hubClose();
@@ -2026,6 +2027,13 @@ async function lletres() {
   } catch (_) { /* es fa servir la lletra del sistema */ }
 }
 async function boot() {
+  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida', 'mode'].some((k) => q.has(k));
+  let snap = directe ? null : SAVE.loadRun();
+  if (snap && !RUN.validRun(snap.run, snap.kind)) snap = null;
+  const nit = directe ? null : EIXAM.repren(SAVE.loadNit());
+  // La música, el primer de tot: comença a fer-se, i a sonar, mentre es carrega la resta
+  A.init(save.opts);
+  if (!directe && !snap && !nit) A.music('camp');
   await lletres();
   // ?dibuix=alta|mitjana|baixa: la qualitat, per a proves
   if (QUAL.QUALITATS.some(([id]) => id === q.get('dibuix'))) save.opts.dibuix = q.get('dibuix');
@@ -2035,10 +2043,6 @@ async function boot() {
   // Si hi ha una partida a mitges, el que cal per continuar-la; i les proves que hi van de dret ho carreguen tot.
   const splash = document.getElementById('carrega');
   const bar = splash && splash.querySelector('i');
-  const directe = ['seed', 'sala', 'zona', 'pas', 'enemics', 'partida', 'mode'].some((k) => q.has(k));
-  let snap = directe ? null : SAVE.loadRun();
-  if (snap && !RUN.validRun(snap.run, snap.kind)) snap = null;
-  const nit = directe ? null : EIXAM.repren(SAVE.loadNit());
   if (!snap) META.setMode(save, true); // a l'inici hi ha sempre l'Eixam (vegeu openCamp)
   let cal = imatgesInici(save);
   if (snap) cal = perRebots(snap.run.hero);
@@ -2081,7 +2085,6 @@ async function boot() {
   else if (q.get('nom')) COMPTE.canviaNom(save, q.get('nom'));
   if (q.get('amics')) [save.compte.n, save.compte.cobrats] = q.get('amics').split(',').map((x) => +x || 0).concat(0);
   if (q.get('connexio')) CONNEXIO.enProva({ nom: 'Foguera', falla: q.get('connexio') === 'mal', amics: q.get('amics') ? +q.get('amics').split(',')[0] : 0 });
-  A.init(save.opts);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       openPause();

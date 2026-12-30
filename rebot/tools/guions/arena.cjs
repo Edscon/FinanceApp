@@ -154,8 +154,8 @@ module.exports = async (page, shot) => {
       return { x: dx / d, y: dy / d };
     };
   });
-  const passa = async (seg) => { // a trossos, perquè la pàgina respiri
-    for (let k = 0; k < seg; k++) await R(() => window.rebot.steps(60));
+  const passa = async (seg) => { // a trossos, perquè la pàgina respiri; es dibuixa només el final de cada segon
+    for (let k = 0; k < seg; k++) await R(() => (window.rebot.steps(52, null, true), window.rebot.steps(8)));
   };
   // Es comença a baix de tot, i s'hi va pujant
   await passa(20);

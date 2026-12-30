@@ -23,13 +23,12 @@ export function vila({ near, hitHero, spawn, seen, trenca, vora, CP }) {
   function comenca(s, e, d) {
     const h = s.hero;
     if (d.ai === 'crida') {
-      // La Mandràgora xiscla: fa mal a qui té a dins del cercle, i els seus corren una estona més
-      const [r, lluny, T] = d.xiscle;
-      if (hyp(h.x - e.x, h.y - e.y) < r + h.r * 0.4) hitHero(s, d.dmg || 1, { type: 'xiscle' });
+      // La Mandràgora xiscla: els seus corren una estona més
+      const [lluny, T] = d.xiscle;
       near(s, e.x, e.y, lluny, (o) => {
         if (o !== e && !o.boss && !FOES[o.type].manso) o.rabia = s.t + T;
       });
-      ev(s, 'xiscle', e.x, e.y, { r, lluny });
+      ev(s, 'xiscle', e.x, e.y, { lluny });
     } else if (d.ai === 'penja') {
       // La Titella puja amunt pels fils i cau allà on serà l'heroi
       Object.assign(e, { st: 'salta', wait: d.vol, air: 0, x0: e.x, y0: e.y, tx: h.x + h.vx * 0.45, ty: h.y + h.vy * 0.45 });

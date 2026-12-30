@@ -383,20 +383,22 @@ function danger(s, x, y, T) {
       if (A && D < A + 24) v += D < A + 5 ? 8 : (1 - (D - A - 5) / 19) ** 2 * 3;
       if (d.ai === 'traca' && e.st && D < 30) v += 3;
     }
-    // El Pantà: l'anell del gripau, la picada del mosquit, el ventall del tritó, la tela de l'aranya i el núvol del bolet
+    // Els que s'hi tiren de prop, mentre avisen i mentre hi van
+    if (d.ai === 'cop' && (e.st === 'avis' || e.st === 'corre')) {
+      const l = d.corre * d.embat + e.r;
+      if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an) * l, e.y + Math.sin(e.an) * l]) < e.r + 6) v += 3.5;
+    }
+    // El Pantà: l'anell del gripau vell, la picada del mosquit, la tela de l'aranya i el núvol del bolet
     if (e.st === 'avis' && d.ai === 'rauca') {
       const D = hyp(e.x - x, e.y - y);
       if (D > d.anell[0] - 3 && D < d.anell[1] + 3) v += 5 * (d.dmg || 1);
     } else if (e.st === 'avis' && d.ai === 'pica') {
       if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an) * 95, e.y + Math.sin(e.an) * 95]) < 7) v += 3;
-    } else if (e.st === 'avis' && d.ai === 'escup') {
-      for (const k of [-1, 0, 1]) if (X.segD(x, y, [e.x, e.y], [e.x + Math.cos(e.an + k * d.obert) * 150, e.y + Math.sin(e.an + k * d.obert) * 150]) < 6.5) v += 3;
     } else if (e.st === 'avis' && d.ai === 'teixeix') {
       if (hyp(e.tx - x, e.ty - y) < d.tela + 2) v += 2.5;
     }
     if (e.cloud && hyp(e.x - x, e.y - y) < e.cloud + 2) v += 3.5;
-    // La Vila Buida: el xiscle de la mandràgora i el garrot del Troll (on cau la titella, la maça i la forca són cercles, més avall)
-    if (e.st === 'avis' && d.ai === 'crida' && hyp(e.x - x, e.y - y) < d.xiscle[0] + 5) v += 5;
+    // La Vila Buida: el garrot del Troll (on cau la titella, la maça i la forca són cercles, més avall)
     const g = d.mini && garrotada(e, d);
     if (g && dinsGarrot(e, g, x, y, 6)) v += 8;
     // La Farga: la bomba amb la metxa encesa (si encara hi serà quan peti) i les punxes de l'espinós
@@ -473,7 +475,7 @@ function wish(s, lamp, port) {
   for (const v of s.vidres) {
     if (v.or && v.t >= v.T * 0.4) {
       if (!veta || v.id < veta.id) veta = v;
-    } else if (!v.or && !v.rosa && !v.esb && Math.abs(v.x - h.x) < 70 && Math.abs(v.y - h.y) < 70) {
+    } else if (!v.or && !v.esb && Math.abs(v.x - h.x) < 70 && Math.abs(v.y - h.y) < 70) {
       let n = 0;
       for (const e of s.foes) if (!e.sota && Math.abs(e.x - v.x) < 28 && Math.abs(e.y - v.y) < 28) n++;
       to(v.x, v.y, Math.min(2.4, 0.3 + n * 0.45));

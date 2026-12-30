@@ -2,11 +2,11 @@
 // del registre) i després només se'n toquen les mostres, que costa molt menys que sintetitzar-los nota a nota mentre es juga.
 // `FONTS` són els instruments, `TEMES` les partitures i `creaMusica` qui les toca. Els efectes i l'ambient són a audio.js.
 
-const SR = 32000; // les mostres. No hi ha res d'agut: amb això n'hi ha de sobres
+export const SR = 32000; // les mostres. No hi ha res d'agut: amb això n'hi ha de sobres
 const TAU = Math.PI * 2;
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
-function atzar(seed) {
+export function atzar(seed) {
   let a = seed | 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -120,6 +120,8 @@ function ressona(font, L) {
   for (const [f, q, amp] of L) suma(d, banda(font.slice(), f, q), amp);
   return d;
 }
+
+export const eines = { nova, soroll, greus, aguts, banda, parcial, serrada, forma, suma, satura, anivella }; // per als efectes (cops.js)
 
 // ---------- Els instruments ----------
 
@@ -605,29 +607,41 @@ export function llegeix(capa, k, n) {
 }
 // Les mostres que fan falta per tocar un tema, també contra el cap final
 const mesA = (font, m) => FONTS[font].notes.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
+// Les que toca una capa al compàs k
+const acordDe = (T, k) => (Math.floor(k / COMPASSOS) % 4 === 2 && T.altres ? T.altres : T.acords);
+function quines(T, c, k) {
+  if (DE_PELL.includes(c.i)) return [[c.i, FONTS[c.i].notes[0]]];
+  const A = acordDe(T, k);
+  const N = c.fons ? A[k % A.length] : llegeix(c, c.cada ? 0 : k, T.n).N.map((n) => n[1]);
+  return N.map((q) => [c.i, mesA(c.i, T.tonic + c.puja + q)]);
+}
+// Totes, per l'ordre en què fan falta: així la cançó pot començar amb les del primer compàs, mentre es fan les altres. Al final, les del cap final
 export function calenPer(nom) {
   const T = TEMES[nom];
   const L = new Map();
-  const vol = (i, m) => L.set(`${i}:${mesA(i, m)}`, [i, mesA(i, m)]);
-  const acords = [...T.acords, ...(T.altres || [])];
-  for (const c of [...T.capes, ...DE_CAP[T.n]]) {
-    if (DE_PELL.includes(c.i)) vol(c.i, FONTS[c.i].notes[0]);
-    else if (c.fons) for (const a of acords) for (const q of a) vol(c.i, T.tonic + c.puja + q);
-    else for (const t of c.p) for (const x of t.split(/\s+/)) if (x !== '.') vol(c.i, T.tonic + c.puja + +x);
+  const vol = (q) => L.has(q.join(':')) || L.set(q.join(':'), q);
+  const primer = [...T.capes].sort((a, b) => !!a.des - !!b.des); // les que hi són encara que no hi hagi empenta, davant
+  for (let k = 0; k < COMPASSOS * 4; k++) {
+    for (const c of primer) if (!c.seg || c.seg.includes(String(Math.floor(k / COMPASSOS)))) quines(T, c, k).forEach(vol);
   }
-  for (const a of acords) vol('bram', T.tonic - 12 + a[0]);
-  vol('alenada', 60);
+  vol(['alenada', 60]);
+  for (const c of DE_CAP[T.n]) quines(T, c, 0).forEach(vol);
+  for (const a of [...T.acords, ...(T.altres || [])]) vol(['bram', mesA('bram', T.tonic - 12 + a[0])]);
   return [...L.values()];
 }
+// El que cal per començar: el primer compàs de les capes que hi són sempre
+export const perComencar = (nom) => TEMES[nom].capes.filter((c) => !c.des && (!c.seg || c.seg.includes('0'))).flatMap((c) => quines(TEMES[nom], c, 0));
 export const mostra = (i, m) => anivella(FONTS[i].fes(hz(m), atzar(i.length * 131 + m)));
 
 // ---------- Qui la toca ----------
 
-// surt i cova: on van el so i la reverberació. obrer(quines, rep): qui fa les mostres a part (vegeu audio.js); la música entra quan hi són totes.
-// Sense ell es fan al moment, que és el que cal per mesurar-la o gravar-la sense altaveu
+// surt i cova: on van el so i la reverberació. obrer(quines, rep, despres): qui fa les mostres a part (vegeu audio.js). La música entra quan hi ha les del
+// primer compàs, i cada instrument, quan té les seves; mentrestant continua sonant la d'abans. Sense obrer es fan al moment, que és el que cal per
+// mesurar-la o gravar-la sense altaveu
 export function creaMusica(ctx, surt, cova, obrer = null) {
   const buf = new Map();
   let mus = null;
+  let espera = null; // la que ha d'entrar quan tingui el primer compàs: { nom, cap }
   // Un mòbil no fa sentir els greus, i aquí n'hi ha molts: se'n treu el que només ocuparia lloc i s'obre una mica la part de dalt
   const filtre = (type, f, gain, on) => {
     const b = ctx.createBiquadFilter();
@@ -645,12 +659,13 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
     const b = ctx.createBuffer(1, d.length, SR);
     b.copyToChannel(d, 0);
     buf.set(`${i}:${m}`, b);
-    if (mus && mus.next == null && calenPer(mus.nom).every((q) => te(...q))) mus.next = ctx.currentTime + 0.12;
+    if (espera && aPunt(espera.nom)) entra(espera.nom, espera.cap);
   }
-  function prepara(nom) {
+  const aPunt = (nom) => perComencar(nom).every((q) => te(...q));
+  function prepara(nom, despres = false) {
     const L = calenPer(nom).filter((q) => !te(...q));
-    if (!L.length) mus.next = ctx.currentTime + 0.12;
-    else if (obrer) obrer(L, desa);
+    if (!L.length) return;
+    if (obrer) obrer(L, desa, despres);
     else for (const q of L) desa(...q, mostra(...q));
   }
 
@@ -703,7 +718,7 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
 
   function nota(m, i, midi, t, vol, dur) {
     const base = mesA(i, midi);
-    if (!te(i, base)) desa(i, base, mostra(i, base));
+    if (!te(i, base)) return;
     const src = ctx.createBufferSource();
     src.buffer = buf.get(`${i}:${base}`);
     src.playbackRate.value = 2 ** ((midi - base) / 12);
@@ -731,6 +746,7 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
     const toca = (c, forca = 1) => {
       if (c.cada && m.k % c.cada !== (c.a || 0)) return;
       if (!cap && c.des > empenta) return;
+      if (!quines(T, c, m.k).every((q) => te(...q))) return; // encara s'està fent
       const { N } = llegeix(c, c.cada ? 0 : m.k, T.n);
       const pell = DE_PELL.includes(c.i);
       const vol = (c.vol || 1) * forca;
@@ -743,7 +759,7 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
         }
       }
     };
-    const A = tros === 2 && T.altres ? T.altres : T.acords;
+    const A = acordDe(T, m.k);
     const acord = A[m.k % A.length];
     for (const c of T.capes) {
       // Contra el cap final hi són tots, i la melodia no s'espera
@@ -772,37 +788,58 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
     m.k++;
   }
 
+  // La que sona s'esvaeix
+  function surtAra() {
+    if (!mus) return;
+    const ara = ctx.currentTime;
+    const { mestre, taula: q } = mus;
+    for (const g of [mestre.gain, q.aCova.gain]) {
+      g.cancelScheduledValues(ara);
+      g.setValueAtTime(g.value, ara);
+      g.linearRampToValueAtTime(0.0001, ara + 1.6);
+    }
+    if (obrer) setTimeout(() => [mestre, q.aCova, q.eco].forEach((x) => x.disconnect()), 9000);
+    mus = null;
+  }
+  function entra(nom, cap) {
+    const T = TEMES[nom];
+    const ara = ctx.currentTime;
+    const mestre = ctx.createGain();
+    mestre.gain.setValueAtTime(0.0001, ara);
+    mestre.gain.linearRampToValueAtTime(T.vol, ara + (mus ? 1 : 0.25));
+    surtAra();
+    espera = null;
+    mus = { T, nom, cap, mestre, taula: taula(T, mestre), next: ara + 0.12, k: 0, R: atzar(nom.length * 97 + 5) };
+    if (obrer && ctx.state === 'running') fins(ara + 1.5);
+  }
+  function fins(moment) {
+    if (!mus) return;
+    // Si el joc s'ha aturat una estona, no es toca de cop tot el que faltava
+    if (mus.next < ctx.currentTime - 0.05) mus.next = ctx.currentTime + 0.05;
+    for (let g = 0; mus.next < moment && g < 64; g++) compas(mus);
+  }
+
   return {
-    fins(moment) {
-      if (!mus || mus.next == null) return;
-      // Si el joc s'ha aturat una estona, no es toca de cop tot el que faltava
-      if (mus.next < ctx.currentTime - 0.05) mus.next = ctx.currentTime + 0.05;
-      for (let g = 0; mus.next < moment && g < 64; g++) compas(mus);
-    },
+    fins,
     posa(nom, cap = 0) {
-      const T = TEMES[nom] || null;
-      if (mus && T && mus.T === T) return void (mus.cap = +cap);
-      const ara = ctx.currentTime;
-      if (mus) {
-        const { mestre, taula: q } = mus;
-        for (const g of [mestre.gain, q.aCova.gain]) {
-          g.cancelScheduledValues(ara);
-          g.setValueAtTime(g.value, ara);
-          g.linearRampToValueAtTime(0.0001, ara + 1.6);
-        }
-        if (obrer) setTimeout(() => [mestre, q.aCova, q.eco].forEach((x) => x.disconnect()), 9000);
-        mus = null;
+      if (!TEMES[nom]) {
+        espera = null;
+        return surtAra();
       }
-      if (!T) return;
-      const mestre = ctx.createGain();
-      mestre.gain.setValueAtTime(0.0001, ara);
-      mestre.gain.linearRampToValueAtTime(T.vol, ara + 1);
-      mus = { T, nom, cap: +cap, mestre, taula: taula(T, mestre), next: null, k: 0, R: atzar(nom.length * 97 + 5) };
+      if (mus && mus.nom === nom) {
+        espera = null;
+        return void (mus.cap = +cap);
+      }
+      if (espera && espera.nom === nom) return void (espera.cap = +cap);
+      espera = { nom, cap: +cap };
       prepara(nom);
+      if (espera && aPunt(nom)) entra(nom, +cap);
     },
+    // Fa les mostres d'una cançó que potser vindrà, darrere de tot el que hi hagi per fer
+    avanca: (nom) => TEMES[nom] && prepara(nom, true),
     empenta: (x) => (empenta = Math.max(0, Math.min(3, x))),
     get nom() {
-      return mus ? mus.nom : null;
+      return espera ? espera.nom : mus ? mus.nom : null;
     },
   };
 }
