@@ -143,10 +143,12 @@ La **paga** va amb el ritme: com que cada partida arriba més lluny, cada enemic
 
 | | Difícil als cinc mapes | Infern als cinc mapes | Poder als tres mesos | Nivell de l'Abisme |
 |---|---|---|---|---|
-| Sense pagar res | 1 setmana | 2 setmanes | 13 000 | 65 |
-| Sense pagar, amb anuncis | 1 setmana | 2 setmanes | 16 000 | 77 |
-| Els dos passis barats | 1 setmana | 2 setmanes | 21 000 | 88 |
-| Comprant-ho gairebé tot | 1 setmana | 2 setmanes | 62 000 | 133 |
+| Sense pagar res | 1 setmana | 2 setmanes | 12 500 | 65 |
+| Sense pagar, amb anuncis | 1 setmana | 2 setmanes | 16 000 | 75 |
+| Els dos passis barats | 1 setmana | 2 setmanes | 19 000 | 85 |
+| Comprant-ho gairebé tot | 1 setmana | 2 setmanes | 57 000 | 130 |
+
+Els safirs: cinc hores de joc en donen uns 11 000, o uns 13 000 mirant els anuncis (`ESTONA=300 DETALL=1 node tools/economia.mjs 1 12`). Si els mapes es passen més de pressa, també cauen abans els assoliments i els cofres dels mapes: en tocar la dificultat, cal tornar-ho a mirar.
 
 L'heroi amb tot al màxim fa uns 98 000 de poder.
 
