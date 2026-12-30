@@ -10,7 +10,7 @@ import * as I18N from '../web/js/i18n.js';
 
 const LLARG = { nom: 55, desc: 200 }; // el màxim que admet Google Play
 const RAR = [['common', 'común', 'comú', '일반'], ['uncommon', 'poco común', 'poc comú', '고급'], ['rare', 'raro', 'rar', '희귀'], ['legendary', 'legendario', 'llegendari', '전설']];
-const LOTS = ['Lot d’heroi comú', 'Lot d’heroi poc comú', 'Lot d’heroi rar', 'Lot d’heroi llegendari'];
+const PACKS = { pack1: ['Heroi llegendari', ' I'], pack2: ['Heroi llegendari', ' II'], pack3: ['Heroi rar', ''], pack4: ['Heroi poc comú', ''] };
 const PASSIS = { temp1: 'Passi de cristall', temp2: 'Passi negre' };
 const P = {
   safirs: ['The blue currency: open chests and jars, and shop at the daily stall.', 'La moneda azul: para abrir cofres y jarras, y para la tienda del día.', 'La moneda blava: per obrir cofres i gerres, i per a la botiga del dia.', '파란색 재화입니다. 상자와 항아리를 열고 오늘의 상점에서 사용합니다.'],
@@ -40,9 +40,9 @@ function fitxa(id, i) {
   const { tr } = I18N;
   if (BOTIGA.SAFIRS[id]) return [quant(BOTIGA.SAFIRS[id], 'Safirs'), P.safirs[i]];
   if (BOTIGA.ESPELMES[id]) return [quant(BOTIGA.ESPELMES[id], 'Espelmes blaves'), P.espelmes[i]];
-  if (/^lot/.test(id)) {
-    const r = +id.slice(3);
-    return [tr(LOTS[r]), coses({ frags: { [r]: BOTIGA.LOTS[r].frags }, safirs: BOTIGA.LOTS[r].safirs }, i)];
+  if (PACKS[id]) {
+    const { r, frags, safirs } = BOTIGA.PACKS.find((p) => p.id === id);
+    return [`${tr(PACKS[id][0])}${PACKS[id][1]}`, coses({ frags: { [r]: frags }, safirs }, i)];
   }
   if (id === CORB.GUARDIOLA) return [tr('Guardiola'), P.guardiola[i]];
   if (PRODUCTES[id].passi) return [tr(passi(id).name), P[PRODUCTES[id].passi][i]];

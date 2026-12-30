@@ -2059,8 +2059,8 @@ button.quadret:active { transform: scale(0.93); }
 /* Els dos bàsics, l'un al costat de l'altre */
 .basics { display: grid; grid-template-columns: 1fr 1.62fr; gap: calc(var(--u) * 9); }
 .carta.bagul.basic, .carta.bagul.gerra { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; min-width: 0; padding: calc(var(--u) * 6) calc(var(--u) * 8) calc(var(--u) * 12); text-align: center; }
-.basic .nom, .gerra .nom, .el-meu .nom { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 18); line-height: 1.05; color: #f4efe4; }
-.basic .desc, .gerra .desc { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.25; color: #a9a195; }
+.basic .nom { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 18); line-height: 1.05; color: #f4efe4; }
+.basic .desc { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.25; color: #a9a195; }
 .basic .botons { margin-top: auto; padding-top: calc(var(--u) * 8); }
 .basic:not(.ample) .botons { flex-direction: column; align-items: stretch; gap: calc(var(--u) * 6); width: 100%; }
 .basic .boto { padding: calc(var(--u) * 7) calc(var(--u) * 9) calc(var(--u) * 9); font-size: calc(var(--u) * 15.5); white-space: nowrap; }
@@ -2075,17 +2075,21 @@ button.quadret:active { transform: scale(0.93); }
 /* Les gerres: tres columnes i, a sota, l'heroi que es porta */
 .gerres { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 7); }
 .carta.bagul.gerra { padding: calc(var(--u) * 12) calc(var(--u) * 9) calc(var(--u) * 12); }
-.gerra .nom { font-size: calc(var(--u) * 16.5); }
-.gerra .desc { flex: 1; font-size: calc(var(--u) * 12 * var(--t, 1)); }
 .gerra .figura { margin-bottom: calc(var(--u) * 4); }
+/* A la gerra més cara, el segell de la Benedicció */
+.carta.gerra > .segell-benedit { position: absolute; z-index: 2; top: calc(var(--u) * -10); right: calc(var(--u) * -8); display: grid; place-items: center; width: calc(var(--u) * 46); height: calc(var(--u) * 46); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.segell-benedit b { position: absolute; bottom: calc(var(--u) * -4); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 12.5); line-height: 1; color: #dff1ff; text-shadow: 0 0 calc(var(--u) * 3) #000, 0 0 calc(var(--u) * 3) #000; }
+.segell-benedit.ple { filter: drop-shadow(0 0 calc(var(--u) * 5) rgba(111, 180, 255, 0.85)); }
+.de-benediccio .compte-benedit { margin: 0 0 calc(var(--u) * 10); text-align: center; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 22); line-height: 1; color: #9fd0ff; }
+.de-benediccio .quadrets { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 8); margin-bottom: calc(var(--u) * 6); }
+.de-benediccio .vidre { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); width: auto; height: auto; padding: calc(var(--u) * 8) calc(var(--u) * 4); border: 1px solid transparent; }
+.de-benediccio .vidre span { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 14.5); line-height: 1.05; color: #f4efe4; text-align: center; }
+.de-benediccio .vidre.triat { border-color: #6fb4ff; background: rgba(111, 180, 255, 0.12); }
+.de-benediccio .marca { position: absolute; top: calc(var(--u) * 5); right: calc(var(--u) * 5); opacity: 0; }
+.de-benediccio .triat .marca { opacity: 1; }
 .gerra .obre { width: 100%; margin-top: calc(var(--u) * 9); padding: calc(var(--u) * 9) calc(var(--u) * 4) calc(var(--u) * 11); }
 .gerra .val { font-size: calc(var(--u) * 15.5); }
 .gerra .val b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 17.5); line-height: 1; }
-.camp .carta.el-meu { display: flex; align-items: center; gap: calc(var(--u) * 10); margin: calc(var(--u) * 4) 0 0; padding: calc(var(--u) * 9) calc(var(--u) * 12); cursor: default; }
-.camp .carta.el-meu:active { transform: none; }
-.el-meu .tx { flex: 1; min-width: 0; }
-.el-meu .desc { margin: calc(var(--u) * 2) 0 calc(var(--u) * 6); font-size: calc(var(--u) * 12.5 * var(--t, 1)); line-height: 1.25; color: #a9a195; }
-.el-meu .boto { flex: none; margin: 0; min-width: 0; }
 
 /* La botiga: a baix, els apartats, i la punta que diu de quina pestanya són */
 .apartats { position: relative; flex: none; display: flex; justify-content: center; margin: calc(var(--u) * 7) 0 calc(var(--u) * 4); }
@@ -2107,7 +2111,7 @@ button.quadret:active { transform: scale(0.93); }
 /* ---------- El que es ven ---------- */
 
 .seccio-venda { flex: none; }
-.lot .boto { display: flex; align-items: center; justify-content: center; }
+.pack .boto { display: flex; align-items: center; justify-content: center; }
 .camp .venda { gap: calc(var(--u) * 9); }
 .cap.de-venda { position: relative; margin-bottom: calc(var(--u) * 2); }
 .amb-fons > .cap.de-venda:not(:first-child), .seccio-venda + .seccio-venda { margin-top: calc(var(--u) * 16); }
@@ -2121,7 +2125,7 @@ button.quadret:active { transform: scale(0.93); }
 .graella-venda { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 9) calc(var(--u) * 8); }
 .graella-venda.de-quatre { grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 9) calc(var(--u) * 6); }
 .camp .carta.article { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; min-width: 0; min-height: 0; margin: 0; padding: calc(var(--u) * 13) calc(var(--u) * 6) calc(var(--u) * 12); text-align: center; cursor: default; }
-.camp .carta.article:active, .camp .carta.lot:active { transform: none; }
+.camp .carta.article:active { transform: none; }
 .article .figura { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
 .article button.figura { cursor: pointer; }
 .article button.figura::after { content: ''; position: absolute; inset: calc(var(--u) * -10) calc(var(--u) * -20) calc(var(--u) * -26); }
@@ -2135,7 +2139,6 @@ button.quadret:active { transform: scale(0.93); }
 .boto.preu.car { opacity: 0.66; }
 .boto.preu .val, .boto.euros span { font-size: calc(var(--u) * 16); }
 .boto.preu .val b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 18); line-height: 1; }
-.boto.preu .val s { margin-right: calc(var(--u) * 1); font-size: calc(var(--u) * 12); font-weight: 500; color: #a59c8f; text-decoration-color: #ff8a78; text-decoration-thickness: 1.5px; }
 .boto.euros .marc { filter: sepia(1) saturate(4.6) hue-rotate(-8deg) brightness(1.02); }
 .boto.euros { color: #fff6e2; text-shadow: 0 1px 3px rgba(40, 14, 0, 0.9); }
 .boto.euros span { font-size: calc(var(--u) * 18 * var(--cap, 1)); white-space: nowrap; }
@@ -2143,12 +2146,12 @@ button.quadret:active { transform: scale(0.93); }
 .casella-frag { position: relative; display: grid; place-items: center; }
 .casella-frag b { position: absolute; right: calc(var(--u) * -3); bottom: calc(var(--u) * 0); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 19); line-height: 1; color: #f7f1e4; text-shadow: 0 0 calc(var(--u) * 3) #000, 0 0 calc(var(--u) * 3) #000, 0 calc(var(--u) * 1) calc(var(--u) * 2) #000; }
 .del-dia .figura { min-height: calc(var(--u) * 68); }
-.article.fet .figura, .article.fet .nom, .lot.fet .figura, .lot.fet .coses-lot { opacity: 0.32; filter: saturate(0.4); }
-.article .ja, .lot .ja { margin-top: auto; padding: calc(var(--u) * 7) 0 calc(var(--u) * 9); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 16); line-height: 1; color: #a39b8f; }
+.article.fet .figura, .article.fet .nom, .pack.fet .figura, .pack.fet .lloc, .pack.fet .coses-pack { opacity: 0.32; filter: saturate(0.4); }
+.article .ja, .pack .ja { margin-top: auto; padding: calc(var(--u) * 7) 0 calc(var(--u) * 9); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 16); line-height: 1; color: #a39b8f; }
 /* La rebaixa, a la cantonada; la primera compra, un banderí a l'altra */
 .camp .carta > .cinta { position: absolute; z-index: 2; font-style: normal; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; line-height: 1; color: #fff3e6; pointer-events: none; }
-.camp .carta > .cinta.rebaixa { top: calc(var(--u) * -1); right: calc(var(--u) * -1); width: calc(var(--u) * 50); height: calc(var(--u) * 50); clip-path: polygon(0 0, 100% 0, 100% 100%); background: linear-gradient(45deg, #8f1420 52%, #c2263a); }
-.camp .carta > .cinta.rebaixa { display: block; padding: calc(var(--u) * 7) calc(var(--u) * 3) 0 0; font-size: calc(var(--u) * 12); text-align: right; }
+.camp .carta > .cinta.rebaixa { top: calc(var(--u) * -2); right: calc(var(--u) * -2); display: block; width: calc(var(--u) * 60); height: calc(var(--u) * 60); overflow: hidden; }
+.cinta.rebaixa span { position: absolute; top: calc(var(--u) * 12); right: calc(var(--u) * -23); width: calc(var(--u) * 90); padding: calc(var(--u) * 3) 0 calc(var(--u) * 4); transform: rotate(45deg); background: linear-gradient(#c2263a, #96141f); box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, 0.6); text-align: center; font-size: calc(var(--u) * 11); white-space: nowrap; }
 .camp .carta > .cinta.primera { top: calc(var(--u) * -2); left: calc(var(--u) * 5); width: calc(var(--u) * 41); padding: calc(var(--u) * 6) 0 calc(var(--u) * 11); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); background: linear-gradient(#a81c2c, #7c111d); text-align: center; font-size: calc(var(--u) * 20); }
 .cinta.primera small { display: block; margin-bottom: calc(var(--u) * 1); font-family: 'Rebot Text', sans-serif; font-weight: 600; font-size: calc(var(--u) * 9); line-height: 1.05; }
 .munt .figura { height: calc(var(--u) * 72); }
@@ -2161,25 +2164,32 @@ button.quadret:active { transform: scale(0.93); }
 .munt.m-torxes .boto + .boto { margin-top: calc(var(--u) * 6); }
 .dema { margin: calc(var(--u) * 4) 0 0; text-align: center; font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: var(--apagat); }
 
-/* Els lots: l'heroi a l'esquerra i, a la dreta, el que hi ha i el preu */
-.lots { display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
-.camp .carta.lot { position: relative; display: grid; grid-template-columns: calc(var(--u) * 142) 1fr; align-items: center; column-gap: calc(var(--u) * 6); min-height: calc(var(--u) * 166); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10) calc(var(--u) * 6); cursor: default; }
-.lot .figura { position: relative; align-self: end; margin-bottom: calc(var(--u) * 22); }
-.lot .figura::before { content: ''; position: absolute; inset: 6% -4% 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 34%, transparent), transparent); }
-.lot .figura > * { position: relative; }
-.lot .canvia-lot { position: absolute; left: calc(var(--u) * 12); bottom: calc(var(--u) * 11); width: calc(var(--u) * 128); min-width: 0; margin: 0; padding: calc(var(--u) * 6) calc(var(--u) * 4) calc(var(--u) * 8); font-size: calc(var(--u) * 14.5); }
-.lot .tx { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
-.lot .nom { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 19.5); line-height: 1.05; color: var(--c); }
-.lot .desc { margin: calc(var(--u) * 3) 0 calc(var(--u) * 8); font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.25; color: #c3baad; }
-.coses-lot { display: flex; align-items: center; gap: calc(var(--u) * 12); margin-bottom: calc(var(--u) * 9); }
-.lot .euros { min-width: calc(var(--u) * 120); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10); }
-.lot .euros span { font-size: calc(var(--u) * 21 * var(--cap, 1)); }
-.tria-lot .quadrets { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 8); }
-.tria-lot .vidre { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); width: auto; height: auto; padding: calc(var(--u) * 8) calc(var(--u) * 4); border: 1px solid transparent; }
-.tria-lot .vidre.triat { border-color: #cfe9f2; background: rgba(207, 233, 242, 0.08); }
-.tria-lot .vidre span { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 14.5); line-height: 1; color: #f4efe4; text-align: center; }
-.tria-lot .vidre small { font-size: calc(var(--u) * 10.5); line-height: 1.2; text-align: center; color: var(--apagat); }
-.tria-lot .barra-frag { width: 90%; }
+/* Els packs d'heroi: el seu lloc pintat al darrere, l'heroi a l'esquerra i, a la dreta, el que hi ha i el preu */
+.packs { display: flex; flex-direction: column; gap: calc(var(--u) * 15); padding-top: calc(var(--u) * 6); }
+.camp .carta.pack { position: relative; display: grid; grid-template-columns: calc(var(--u) * 146) 1fr; align-items: center; column-gap: calc(var(--u) * 4); min-height: calc(var(--u) * 194); margin: 0; padding: calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 8); cursor: default; }
+.camp .carta.pack:active { transform: none; }
+.pack .lloc { position: absolute; inset: calc(var(--u) * 4); overflow: hidden; border-radius: calc(var(--u) * 3); background: #17131a center / cover no-repeat; }
+.pack .lloc::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(12, 9, 14, 0.08) 26%, rgba(12, 9, 14, 0.74) 58%, rgba(12, 9, 14, 0.86)), linear-gradient(to bottom, transparent 62%, rgba(12, 9, 14, 0.6)); }
+.pack .figura { position: relative; align-self: end; margin-bottom: calc(var(--u) * 26); filter: drop-shadow(0 0 calc(var(--u) * 7) rgba(8, 5, 10, 0.75)); }
+.pack .canvia-pack { position: absolute; left: calc(var(--u) * 13); bottom: calc(var(--u) * 13); width: calc(var(--u) * 132); min-width: 0; margin: 0; padding: calc(var(--u) * 6) calc(var(--u) * 4) calc(var(--u) * 8); font-size: calc(var(--u) * 14.5); }
+.pack .tx { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.pack .nom { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; line-height: 1.05; text-shadow: 0 0 calc(var(--u) * 4) #0c090e; }
+.pack .nom small { display: block; margin-bottom: calc(var(--u) * 2); font-size: calc(var(--u) * 14.5); color: var(--c); }
+.pack .nom span { display: block; font-size: calc(var(--u) * 21); color: #fbf4e6; }
+.pack .desc { margin: calc(var(--u) * 3) 0 calc(var(--u) * 8); font-size: calc(var(--u) * 12 * var(--t, 1)); line-height: 1.25; color: #ded5c7; }
+.coses-pack { display: flex; align-items: center; gap: calc(var(--u) * 13); margin-bottom: calc(var(--u) * 9); }
+.pack .euros { min-width: calc(var(--u) * 124); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10); }
+.pack .euros span { font-size: calc(var(--u) * 21 * var(--cap, 1)); }
+.pack .limit { margin: calc(var(--u) * 5) 0 0; font-size: calc(var(--u) * 11.5 * var(--t, 1)); line-height: 1.2; color: #c9bfb1; }
+.camp .carta > .cinta.valor { top: calc(var(--u) * -5); left: calc(var(--u) * 11); min-width: calc(var(--u) * 48); padding: calc(var(--u) * 8) calc(var(--u) * 4) calc(var(--u) * 14); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); background: linear-gradient(#7c111d, #b8232f); text-align: center; }
+.cinta.valor b { display: block; font-weight: 400; font-size: calc(var(--u) * 17); }
+.cinta.valor span { display: block; margin-top: calc(var(--u) * 1); font-size: calc(var(--u) * 11.5); }
+.tria-pack .quadrets { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 8); }
+.tria-pack .vidre { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); width: auto; height: auto; padding: calc(var(--u) * 8) calc(var(--u) * 4); border: 1px solid transparent; }
+.tria-pack .vidre.triat { border-color: #cfe9f2; background: rgba(207, 233, 242, 0.08); }
+.tria-pack .vidre span { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 14.5); line-height: 1; color: #f4efe4; text-align: center; }
+.tria-pack .vidre small { font-size: calc(var(--u) * 10.5); line-height: 1.2; text-align: center; color: var(--apagat); }
+.tria-pack .barra-frag { width: 90%; }
 
 /* El que en pot sortir */
 .de-bagul .etiqueta { display: flex; flex-direction: column; align-items: center; margin-top: calc(var(--u) * -30); text-align: center; }
@@ -2201,6 +2211,7 @@ button.quadret:active { transform: scale(0.93); }
 .de-herois .vidre { padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.12s ease; }
 .de-herois .vidre:active { transform: scale(0.93); }
 .de-herois .vidre .fragment { display: block; }
+.de-herois .vidre small { display: block; margin-top: calc(var(--u) * 1); text-align: center; font-size: calc(var(--u) * 11 * var(--t, 1)); line-height: 1.1; color: #c9bfb1; }
 .figura-sola { flex: none; }
 .fila-obj > div { flex: 1; min-width: 0; font-size: calc(var(--u) * 14 * var(--t, 1)); line-height: 1.35; color: #a8d8e6; }
 .fila-obj > div p { margin: 0; }

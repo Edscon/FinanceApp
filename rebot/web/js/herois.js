@@ -10,6 +10,8 @@ export const RARS = [
   { id: 'llegendari', name: 'Llegendari', color: '#ff9a3c' },
 ];
 export const rarDe = (id) => HEROES[id].rar;
+// Els d'una raresa que surten a tot arreu. Els especials, no: només a les gerres especials
+export const deRaresa = (r) => Object.keys(HEROES).filter((id) => rarDe(id) === r && !HEROES[id].especial);
 
 export const HERO_MAX = 10;
 // El que dona cada nivell, del 2 al 10. L'atac i el cor són iguals per a tothom;
@@ -18,10 +20,12 @@ export const HERO_MAX = 10;
 const TRACK = ['atk', 'rank', 'perk', 'atk', 'rank', 'perk', 'atk', 'rank', 'hp'];
 const ROMAN = ['', 'II', 'III', 'IV'];
 
-// Fragments per tenir un heroi, i per pujar-lo del nivell n al n+1 (null al màxim)
-export const OBRE = 15;
+// Fragments per tenir un heroi i per pujar-lo del nivell n al n+1 (null al màxim), segons la raresa: dels comuns en surten molts i en calen molts
+export const OBRE = [80, 50, 25, 20];
 export const PRICE = [4, 8, 12, 18, 26, 36, 48, 62, 80];
-export const priceOf = (n) => PRICE[n - 1] ?? null;
+export const PER_RAR = [2.5, 1.8, 1.25, 1];
+export const obreDe = (id) => OBRE[rarDe(id)];
+export const priceOf = (id, n) => (PRICE[n - 1] ? Math.round(PRICE[n - 1] * PER_RAR[rarDe(id)]) : null);
 
 // Els que esperen al fons de l'inici, al darrere del que es porta: els quatre que més s'han fet pujar i, si van iguals, els més rars.
 // Amb trenta herois no hi caben tots, i cada un són cent kB per baixar

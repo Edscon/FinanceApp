@@ -1,11 +1,10 @@
 // assistencia.js — l'assistència: un premi cada dia que s'entra al joc, set per volta. Només dades i regles (sense DOM).
 //
 // Els set premis d'una volta surten a l'atzar, tots d'un cop, i es veuen des del primer dia. El primer porta sempre una clau i una peça d'equip, i el setè, un
-// fragment d'un heroi rar o llegendari. Saltar-se un dia no fa perdre res: el següent és el que tocava. Recollit el setè, comença una altra volta.
+// fragments d'un heroi rar o llegendari. Saltar-se un dia no fa perdre res: el següent és el que tocava. Recollit el setè, comença una altra volta.
 import { rng } from './ink.js';
-import { HEROES } from './data.js';
 import { dona as donaMonedes } from './monedes.js';
-import { rarDe } from './herois.js';
+import { deRaresa } from './herois.js';
 import * as EQUIP from './equip.js';
 import * as FRAG from './fragments.js';
 
@@ -20,6 +19,7 @@ export const MENES = {
 // Els del primer dia: la clau i el grau de la peça que l'acompanya. A la primera volta de totes, una de més bona
 const PRIMER = [{ clau: 'ferro', r: 1 }, { clau: 'fusta', r: 0 }];
 export const RARESES = [[2, 70], [3, 30]]; // el setè dia: heroi rar o llegendari
+const QUANTS = { 2: 3, 3: 1 }; // i quants fragments
 export const PER_FRAGMENT = 60; // safirs, si aquell heroi ja és al màxim
 
 const tria = (L, w, R) => {
@@ -30,7 +30,7 @@ const tria = (L, w, R) => {
 };
 const iguals = (L) => L.map(() => 1);
 
-// Els set premis d'una volta: { safirs } | { granats } | { cofre } | { peca: { m, r } } | { cofre, peca } | { frag: heroi }
+// Els set premis d'una volta: { safirs } | { granats } | { cofre } | { peca: { m, r } } | { cofre, peca } | { frag: heroi, n }
 export function volta(llavor, n) {
   const R = rng((llavor * 97 + n * 7919 + 31) >>> 0);
   const peca = (r) => ({ m: EQUIP.PECA_IDS[Math.floor(R() * EQUIP.PECA_IDS.length)], r });
@@ -48,8 +48,8 @@ export function volta(llavor, n) {
     abans = k;
   }
   const r = tria(RARESES.map((x) => x[0]), RARESES.map((x) => x[1]), R);
-  const H = Object.keys(HEROES).filter((id) => rarDe(id) === r);
-  out.push({ frag: H[Math.floor(R() * H.length)] });
+  const H = deRaresa(r);
+  out.push({ frag: H[Math.floor(R() * H.length)], n: QUANTS[r] });
   return out;
 }
 
@@ -70,15 +70,15 @@ export function estat(save, dia) {
 // Recull el d'avui. Retorna { premi, equip, frags, vestits }: el que cal per ensenyar-ho (vegeu `fet` a venda-panell.js), o null
 export function recull(save, dia) {
   if (!aPunt(save, dia)) return null;
-  const { cofre, peca, frag, ...q } = premis(save)[save.assist.n % DIES];
+  const { cofre, peca, frag, n = 0, ...q } = premis(save)[save.assist.n % DIES];
   save.assist.dia = dia;
   save.assist.n++;
-  const cap = frag && FRAG.falten(save, frag) < 1;
-  if (cap) q.safirs = (q.safirs || 0) + PER_FRAGMENT;
+  const cap = frag && FRAG.falten(save, frag) < n;
+  if (cap) q.safirs = (q.safirs || 0) + PER_FRAGMENT * n;
   return {
     premi: donaMonedes(save, { ...q, ...(cofre ? { cofre } : {}) }),
     equip: peca ? [EQUIP.guarda(save, EQUIP.nova(peca.m, peca.r))] : [],
-    frags: frag && !cap ? [FRAG.dona(save, frag, 1)] : [],
+    frags: frag && !cap ? [FRAG.dona(save, frag, n)] : [],
     vestits: [],
   };
 }

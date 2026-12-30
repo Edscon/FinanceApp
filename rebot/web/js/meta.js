@@ -63,7 +63,7 @@ export function newSave() {
   // mapa: el mapa triat, la dificultat de cada un, els premis del cofre que ja s'han cobrat i les millors marques (vegeu mapes.js)
   // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 4, rebuts: [], mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), compte: COMPTE.buit(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), corb: CORB.buit(), guardiola: CORB.buida(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), temp: TEMPORADA.buida(), vestits: VESTITS.buits(), assist: ASSIST.buit(), guia: GUIA.buida(), rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, ass: ASSOL.buit(), proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: 0, rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
+  return { v: 5, rebuts: [], mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), compte: COMPTE.buit(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), beneits: [], corb: CORB.buit(), guardiola: CORB.buida(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), temp: TEMPORADA.buida(), vestits: VESTITS.buits(), assist: ASSIST.buit(), guia: GUIA.buida(), rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, ass: ASSOL.buit(), proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: 0, rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -195,7 +195,7 @@ export const heroNext = (save, id) => {
 };
 export const canLevel = (save, id) => {
   const { level } = heroLevel(save, id);
-  return save.heroes.includes(id) && level < HERO_MAX && FRAG.fragsDe(save, id) >= priceOf(level);
+  return save.heroes.includes(id) && level < HERO_MAX && FRAG.fragsDe(save, id) >= priceOf(id, level);
 };
 // Puja un heroi de nivell amb els seus fragments. Retorna el que ha guanyat, o null
 export function levelUp(save, id) {

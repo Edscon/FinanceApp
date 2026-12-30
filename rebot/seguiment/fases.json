@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.103",
+ "versio": "0.104",
  "nota_pla": "El que has demanat després de provar la 0.099, en set fases. Cada una es tanca amb captures, una versió nova del joc i l’APK. A l’última es repassa la teva llista punt per punt.",
  "pla": [
   {
@@ -5051,28 +5051,58 @@
   {
    "nom": "La botiga",
    "versio": "0.104",
-   "estat": "en_curs",
-   "resum": "Ofertes que es veuen d’un cop d’ull i gerres que diuen què donen.",
+   "estat": "fet",
+   "resum": "Ofertes que es veuen d’un cop d’ull, packs que sempre obren l’heroi i gerres on només hi ha la gerra i el preu.",
    "fet": [
-    "Botiga d’avui amb l’etiqueta «−25 % OFF», sense el preu d’abans.",
-    "Packs d’herois amb els llegendaris primer, cada un amb el seu fons, i sempre prou fragments per obrir l’heroi.",
-    "Gerres on només es veu la gerra i el preu; en tocar-les, el contingut fix i les probabilitats.",
-    "Benedicció a la gerra gran: quatre llegendaris que surten el doble de sovint."
+    "Botiga d’avui: la rebaixa és una cinta a la cantonada, «−25 % OFF», i a sota només hi ha el preu final.",
+    "Packs d’heroi: primer els dos llegendaris; en total en són tres cada setmana, i quatre algunes setmanes. Cada un té el fons del seu heroi i l’etiqueta de valor (fins a 770 %).",
+    "Mateix preu i molts més fragments: un pack sempre obre l’heroi que ensenya i encara en sobren per pujar-lo. Si ja el tens, serveixen per pujar de nivell. Es pot canviar d’heroi, i cada pack es pot comprar tres cops per setmana.",
+    "Gerres: a la targeta, només la gerra i el preu. En tocar-la surt el que porta sempre, per raresa, i la probabilitat de cada heroi.",
+    "Benedicció a la gerra gran: un segell blau on es trien quatre herois llegendaris, que surten exactament el doble de sovint que els altres.",
+    "Fora l’opció de l’heroi que es porta: ja no surt a cap gerra.",
+    "Fragments per obrir un heroi, segons la raresa: 80 si és comú, 50 si és poc comú, 25 si és rar i 20 si és llegendari. Els desats d’abans es converteixen i no hi perden res.",
+    "Provat amb totes les proves de regles i cent vint-i-vuit recorreguts al navegador, en quatre idiomes."
    ],
-   "falta": [
-    "Proves, captures i versió nova."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/674-avui.jpg",
+     "peu": "La botiga d’avui, amb la rebaixa a la cantonada."
+    },
+    {
+     "fitxer": "shots/675-packs.jpg",
+     "peu": "Un pack d’heroi llegendari, amb el seu fons, el valor i el límit de la setmana."
+    },
+    {
+     "fitxer": "shots/676-gerres.jpg",
+     "peu": "Les gerres: només la gerra i el preu."
+    },
+    {
+     "fitxer": "shots/677-contingut.jpg",
+     "peu": "El que porta una gerra, en tocar-la."
+    },
+    {
+     "fitxer": "shots/678-benediccio.jpg",
+     "peu": "La Benedicció: quatre llegendaris que surten el doble."
+    }
+   ]
   },
   {
    "nom": "Gerres especials i dos herois nous",
    "versio": "0.105",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "Dos llegendaris que només surten aquí, per temps limitat.",
-   "inclou": [
-    "Dos herois llegendaris nous, dibuixats com els altres.",
-    "Una gerra especial petita i una de gran, més cares que les normals, amb una petita probabilitat que surtin.",
-    "A dalt de tot de les gerres, amb els herois dibuixats al costat i els dies que queden."
+   "fet": [
+    "Dos herois llegendaris nous, l’Ofegat i la Filadora, dibuixats com els altres i amb un efecte propi.",
+    "Una gerra especial petita i una de gran, a dalt de tot, amb els dos herois al costat i el banderí «Temps limitat»."
+   ],
+   "falta": [
+    "Igualar-los amb els altres llegendaris, proves, captures i versió nova."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/679-especials.jpg",
+     "peu": "Les gerres especials, amb l’Ofegat."
+    }
    ]
   },
   {

@@ -1,6 +1,6 @@
 // La botiga: els sis objectes del dia, el que és de franc, les gerres i els lots d'heroi, i les monedes. Els quatre apartats, sencers i en l'idioma triat.
 //   node tools/play.cjs tools/guions/botiga.cjs "captura=avui&dia=20000&granats=715&safirs=2560&torxes=5&herois=tots&heroi=dalla&frags=dalla:3,rei:3" 360 760 2
-//   node tools/play.cjs tools/guions/botiga.cjs "captura=lots&dia=20000&granats=715&safirs=2560&torxes=5&herois=fanaler,arlequi,roc&heroi=fanaler&compres=si" 360 760 2
+//   node tools/play.cjs tools/guions/botiga.cjs "captura=packs&dia=20000&granats=715&safirs=2560&torxes=5&herois=fanaler,arlequi,roc&heroi=fanaler&compres=si" 360 760 2
 //   node tools/play.cjs tools/guions/botiga.cjs "captura=monedes&dia=20000&granats=715&safirs=560&torxes=5&compres=si" 360 760 2
 //   node tools/play.cjs tools/guions/botiga.cjs "captura=tot&dia=20003&granats=715&safirs=560&idioma=es&herois=tots" 360 600 1
 //   node tools/play.cjs tools/guions/botiga.cjs "captura=tot&dia=20005&granats=12715&safirs=14560&idioma=en&text=2&calma=1" 320 640 1
@@ -25,10 +25,19 @@ module.exports = async (page, shot) => {
       const L = document.querySelector('.vel.on') ? '.vel.on *' : '.camp .mig *';
       for (const e of document.querySelectorAll(L)) {
         if (e.tagName === 'CANVAS' || !e.offsetParent || e.closest('svg')) continue;
-        const r = e.getBoundingClientRect();
+        let r = e.getBoundingClientRect();
         const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
         if (!text && !e.matches('button')) continue;
         const diu = `${e.className || e.tagName} «${e.textContent.slice(0, 34)}»`;
+        // De la cinta de la rebaixa, que va de biaix i retallada, el que compta és que se'n llegeixi tot el text
+        const cinta = e.closest('.cinta.rebaixa');
+        if (cinta) {
+          const g = document.createRange();
+          g.selectNodeContents(e);
+          r = g.getBoundingClientRect();
+          const C = cinta.getBoundingClientRect();
+          if (r.left < C.left - 1 || r.right > C.right + 1 || r.top < C.top - 1 || r.bottom > C.bottom + 1) out.push(`cinta tallada: ${diu}`);
+        }
         if (r.left < W.left - 1 || r.right > W.right + 1) out.push(`fora: ${diu}`);
         else if (text && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`tallat: ${diu}`);
         let corre = false;
@@ -110,31 +119,32 @@ module.exports = async (page, shot) => {
     await page.click('[data-id=dia2] .boto');
     await page.waitForTimeout(300);
     must(JSON.stringify(await desat()) === JSON.stringify(a) && !(await page.locator('.vel.on').count()), 'ha comprat sense pagar');
-  } else if (what === 'lots') {
+  } else if (what === 'packs') {
     await apartat('gerres');
-    must((await page.locator('.carta.lot').count()) === 4, 'no hi ha els quatre lots');
-    await baixaA('[data-id=lot3]');
-    await be('els lots');
-    await foto('lots');
-    await page.click('[data-id=lot3] .canvia-lot');
+    // Els llegendaris primer, i cada pack amb el seu lloc al darrere, el que val i el límit de la setmana
+    const quins = await R(() => [...document.querySelectorAll('.carta.pack')].map((x) => [x.dataset.id, x.className.match(/ r(\d)/)[1], x.querySelector('.lloc').style.backgroundImage, x.querySelector('.cinta').innerText, x.querySelector('.limit').innerText]));
+    must(quins.length >= 3 && quins.length <= 4 && quins[0][1] === '3' && quins[1][1] === '3' && new Set(quins.map((x) => x[2])).size === quins.length && quins.every((x) => /url\(/.test(x[2]) && /\d{3}/.test(x[3]) && /0\/3/.test(x[4])), `els packs: ${JSON.stringify(quins)}`);
+    await baixaA('[data-id=pack1]');
+    await be('els packs');
+    await foto('packs');
+    await page.click('[data-id=pack1] .canvia-pack');
     await be('la tria');
-    await foto('lot-tria');
-    const nom = await page.locator('.tria-lot .vidre').last().getAttribute('data-id');
-    await page.locator('.tria-lot .vidre').last().click();
+    await foto('pack-tria');
+    const nom = await page.locator('.tria-pack .vidre').last().getAttribute('data-id');
+    await page.locator('.tria-pack .vidre').last().click();
     await page.waitForTimeout(400);
-    must((await R(() => window.rebot.save.lots.tria[3])) === nom, 'no canvia d’heroi');
-    const a = await desat();
-    await page.click('[data-id=lot3] .euros');
-    await confirma();
-    const b = await desat();
-    must(b.safirs === a.safirs + 1000 && (b.frag[nom] || 0) === 2 && (await page.locator('[data-id=lot3].fet').count()) === 1 && !(await page.locator('[data-id=lot3] .euros').count()), `el lot: ${JSON.stringify([a, b])}`);
-    // Un lot comú dona l'heroi de seguida
-    await baixaA('[data-id=lot0]');
-    const tria = await R(() => document.querySelector('[data-id=lot0] .desc').textContent);
-    await page.click('[data-id=lot0] .euros');
-    await confirma();
-    must((await desat()).safirs === b.safirs + 500, `el lot comú: ${tria}`);
-    await foto('lots-fets');
+    must((await R(() => window.rebot.save.lots.tria.pack1)) === nom, 'no canvia d’heroi');
+    // El primer ja obre l'heroi; al tercer, s'ha acabat fins a la setmana que ve
+    for (let k = 1; k <= 3; k++) {
+      const a = await desat();
+      await page.click('[data-id=pack1] .euros');
+      await confirma();
+      const b = await desat();
+      must(b.safirs === a.safirs + 1000 && (k > 1 || b.heroes === a.heroes + 1), `el pack, ${k}: ${JSON.stringify([a, b])}`);
+      must(new RegExp(`${k}/3`).test(await page.locator('[data-id=pack1] .limit').innerText()), `no compta que ja en són ${k}`);
+    }
+    must((await page.locator('[data-id=pack1].fet').count()) === 1 && !(await page.locator('[data-id=pack1] .euros').count()), 'el quart no s’hauria de poder comprar');
+    await foto('packs-fets');
   } else if (what === 'monedes') {
     await page.click('.pestanya[data-va=jugar]');
     await page.waitForTimeout(400);

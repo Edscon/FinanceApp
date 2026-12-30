@@ -1,21 +1,23 @@
 // Captures i comprovacions dels herois: la graella per raresa, la fitxa de cadascun, els fragments que surten de les gerres, un heroi nou,
 // el botí al final d'una partida i l'habilitat millorada.
 // Ús (una captura per crida, segons el paràmetre `captura`):
-//   node tools/play.cjs tools/guions/herois.cjs "captura=graella&dia=20000&nivell=1&frags=fanaler:9,arlequi:14,roc:23,arna:6,cremallot:4,escuder:3" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=graella&dia=20000&nivell=1&frags=fanaler:19,arlequi:64,roc:83,arna:6,cremallot:4,escuder:3" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=graella&dia=20000&herois=tots&nivell=8&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=graella&dia=20000&frags=arlequi:12&idioma=en&calma=1" 360 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6" 360 760 2
-//   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=es&text=2" 320 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=en&calma=1" 360 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:14&safirs=975" 360 760 2
-//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:14&safirs=975&idioma=es&text=2&calma=1" 320 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=11&frags=fanaler:7" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:19,arna:6" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:19,arna:6&idioma=es&text=2" 320 640 1
+//   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:19,arna:6&idioma=en&calma=1" 360 640 1
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:78&safirs=975" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:78&safirs=975&idioma=es&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/herois.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=11&frags=fanaler:17" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=clavada&seed=7&pas=3&sala=hard&nivell=6" 360 760 2
 const { aInici, alsCofres } = require('./comu.cjs');
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const q = new URL(page.url()).searchParams;
   const what = q.get('captura');
+  // Els fragments que calen per obrir un heroi i per pujar-lo, segons les regles del joc
+  const cal = (id, nivell = 0) => R(async ([i, n]) => { const H = await import(new URL('js/herois.js', location.href).href); return n ? H.priceOf(i, n) : H.obreDe(i); }, [id, nivell]);
   const ca = (q.get('idioma') || 'ca') === 'ca';
   const must = (ok, msg) => {
     if (!ok) throw new Error(msg);
@@ -105,13 +107,14 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(500);
     const a = await mira();
     console.log(JSON.stringify(a));
-    must(a.nivell === '1' && a.barra === '9/4' && a.dades === 4 && a.cors === 3 && a.figura >= 4 && a.efectes.length === 2 && a.textos.every((n) => n > 14) && a.nivells === 9 && !a.fets && a.ara === 1, `la fitxa: ${JSON.stringify(a)}`);
+    const [p1, p2, obre] = [await cal('fanaler', 1), await cal('fanaler', 2), await cal('arna')];
+    must(a.nivell === '1' && a.barra === `19/${p1}` && a.dades === 4 && a.cors === 3 && a.figura >= 4 && a.efectes.length === 2 && a.textos.every((n) => n > 14) && a.nivells === 9 && !a.fets && a.ara === 1, `la fitxa: ${JSON.stringify(a)}`);
     await be('la fitxa');
     await foto('487-heroi-fitxa');
     await page.click('.fitxa-heroi .boto.pot');
     await page.waitForTimeout(500);
     const [b, s] = [await mira(), await desat()];
-    must(b.nivell === '2' && b.barra === '5/8' && b.fets === 1 && s.lvl.fanaler === 2 && s.frag.fanaler === 5 && s.disc.lvl.fanaler === 2, `pujar de nivell: ${JSON.stringify([b, s.lvl, s.frag])}`);
+    must(b.nivell === '2' && b.barra === `${19 - p1}/${p2}` && b.fets === 1 && s.lvl.fanaler === 2 && s.frag.fanaler === 19 - p1 && s.disc.lvl.fanaler === 2, `pujar de nivell: ${JSON.stringify([b, s.lvl, s.frag])}`);
     // Sense prou fragments no puja
     await page.click('.fitxa-heroi .peu-fitxa .puja');
     await page.waitForTimeout(300);
@@ -132,7 +135,7 @@ module.exports = async (page, shot) => {
     await page.click('.carta.heroi[data-id=arna]');
     await page.waitForTimeout(700);
     const c = await mira();
-    must(c.nivell === null && c.barra === '6/15' && !c.ara && /\b9\b/.test(await page.locator('.fitxa-heroi .falten').innerText()) && c.botons.length === 1, `la fitxa d’un heroi tancat: ${JSON.stringify(c)}`);
+    must(c.nivell === null && c.barra === `6/${obre}` && !c.ara && new RegExp(`\\b${obre - 6}\\b`).test(await page.locator('.fitxa-heroi .falten').innerText()) && c.botons.length === 1, `la fitxa d’un heroi tancat: ${JSON.stringify(c)}`);
     await be('la fitxa tancada');
     await foto('488-heroi-tancat');
     await page.click('.fitxa-heroi .peu-fitxa .boto');
@@ -159,10 +162,10 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(1500);
     must((await desat()).hero === 'arlequi', '«Juga-hi» no el tria');
     const L = await page.locator('.frag-surt').evaluateAll((E) => E.map((e) => [e.querySelector('.mes').textContent, e.classList.contains('nou')]));
-    must(L.length === 2 && L[0][0] === '+1' && !L[0][1] && L[1][1] && L.slice(2).every((x) => !x[1]), `els fragments que surten: ${JSON.stringify(L)}`);
+    must(L.length === 5 && L.filter((x) => x[1]).length === 1, `els fragments que surten: ${JSON.stringify(L)}`);
     await be('el que surt de la gerra');
     await foto('491-gerra-surt');
-    // La gerra negra: sis herois
+    // La gerra negra: set herois
     await R(() => window.rebotBack());
     await page.waitForTimeout(400);
     await R(() => { let k = 9; Math.random = () => (k = (k * 48271) % 2147483647) / 2147483647; });
@@ -174,7 +177,7 @@ module.exports = async (page, shot) => {
       await page.waitForTimeout(900);
     }
     await R(() => { Math.random = window.atzar; });
-    must((await page.locator('.frag-surt').count()) === 3, 'la gerra negra dona fragments de tres herois');
+    must((await page.locator('.frag-surt').count()) === 7, 'la gerra negra dona fragments de set herois');
     await be('el que surt de la gerra negra');
     await foto('492-gerra-negra');
   } else if (what === 'final') {
@@ -205,7 +208,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(800);
     await be('l’inici');
     // La placa diu quants fragments té i avisa quan pot pujar; tocant-la, la fitxa, i d'allà es puja
-    must((await page.locator('.placa .barra-frag b').textContent()) === '7/4', 'la barra de la placa');
+    must((await page.locator('.placa .barra-frag b').textContent()) === `17/${await cal('fanaler', 1)}`, 'la barra de la placa');
     must((await page.locator('.placa.pot').count()) === 1 && !(await page.locator('.canvia.pendent').count()), 'l’avís ha de ser a la placa, i no a «Canvia d’heroi»');
     await page.click('.placa');
     await page.waitForSelector('.vel.on .fitxa-heroi', { timeout: 4000 });
@@ -214,7 +217,7 @@ module.exports = async (page, shot) => {
     await page.click('.fitxa-heroi .tanca');
     await page.waitForTimeout(500);
     const b = await R(() => ({ granats: window.rebot.save.granats, frag: window.rebot.save.frag.fanaler, nivell: document.querySelector('.placa .rombe-nv b').textContent, pot: document.querySelectorAll('.placa.pot').length }));
-    must(b.granats === a.granats && b.frag === 3 && b.nivell === '2' && !b.pot, `no ha pujat de nivell: ${JSON.stringify(b)}`);
+    must(b.granats === a.granats && b.frag === 17 - (await cal('fanaler', 1)) && b.nivell === '2' && !b.pot, `no ha pujat de nivell: ${JSON.stringify(b)}`);
   } else if (what === 'clavada') {
     // Fanaler de nivell 6: la clavada colpeja al voltant
     const a = await R(() => {

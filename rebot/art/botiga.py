@@ -9,6 +9,8 @@ Abans:  node tinta/exporta.cjs sortida/fin 14 0.9 botiga_avui botiga_cofres boti
         node tinta/exporta.cjs sortida/fin 14 0.9 lot_franc lot_neu …   (maquetes/fig_lots.py)
         node tinta/exporta.cjs sortida/fin 14 0.9 tem_neu tem_carnaval   (maquetes/fig_temporada.py)
 
+Els packs d'heroi porten al darrere el lloc de cada un, lloc_<heroi>.webp: un tros apaïsat del fons del seu retrat (maquetes/fig_retrats*.py).
+
   python3 -I art/botiga.py [nom …]
 """
 import os
@@ -24,9 +26,12 @@ W, H = 760, 512  # el doble de com es veu en un mòbil
 
 LOTS = ('franc', 'neu', 'garsa', 'farga', 'caldera', 'preso', 'celler', 'veta', 'niu', 'tresor')
 TEMPORADES = ('neu', 'carnaval')
+# A quina alçada del retrat es retalla, de 0 (dalt de tot) a 1
+LLOCS = {'vibria': 0.42, 'arnau': 0.45, 'astrologa': 0.36, 'hivernera': 0.5, 'dalla': 0.3, 'arna': 0.2, 'escuder': 0.5, 'cervol': 0.5, 'homuncle': 0.5, 'ocellaire': 0.5,
+         'gargola': 0.42, 'rei': 0.4, 'cremallot': 0.5, 'carter': 0.5, 'timbaler': 0.45, 'abellaire': 0.5, 'nigromant': 0.5, 'botxi': 0.4, 'bruixa': 0.45, 'titellaire': 0.5, 'metge': 0.4}
 SOLS = {'passi': ('passi_pal', 'ret_passi', 900), 'corb': ('ret_corb', 'ret_corb', 640), 'guardiola': ('ret_guardiola', 'ret_guardiola', 580)}
 
-for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', *SOLS, 'podi', *LOTS, *(f'tem_{t}' for t in TEMPORADES)):
+for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', *SOLS, 'podi', *LOTS, *(f'tem_{t}' for t in TEMPORADES), *(f'lloc_{h}' for h in LLOCS)):
     if nom in SOLS:  # van sols, sense marc ni fons
         de, a, ample = SOLS[nom]
         im = Image.open(os.path.join(FIN, de + '.png')).convert('RGBA')
@@ -34,6 +39,17 @@ for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', *SOLS, 'podi'
         im = im.resize((ample, round(ample * im.height / im.width)), Image.LANCZOS)
         im.save(os.path.join(ART, a + '.webp'), quality=84, method=6)
         print(nom, im.size, os.path.getsize(os.path.join(ART, a + '.webp')) // 1024, 'KB')
+        continue
+    if nom.startswith('lloc_'):
+        im = Image.open(os.path.join(FIN, f'retrat_{nom[5:]}.png')).convert('RGB')
+        m = round(im.width * 0.014)
+        w, h = im.width - 2 * m, round((im.width - 2 * m) * 0.56)
+        y = m + round((im.height - 2 * m - h) * LLOCS[nom[5:]])
+        im = im.crop((m, y, m + w, y + h)).resize((700, 392), Image.LANCZOS)
+        im = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(0.94)).enhance(0.9)
+        on = os.path.join(ART, nom + '.webp')
+        im.save(on, quality=78, method=6)
+        print(nom, im.size, os.path.getsize(on) // 1024, 'KB')
         continue
     if nom.startswith('tem_'):  # els paisatges: tan amples com el plafó
         im = Image.open(os.path.join(FIN, nom + '.png')).convert('RGB')

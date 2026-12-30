@@ -3,15 +3,15 @@ import { el, frame, hubRefresh } from './ui.js';
 import * as COFRES from './cofres.js';
 import { perRecollir, monedesDeFranc } from './botiga.js';
 import { cofres, gerres } from './cofres-panell.js';
-import { avui, capDe, lots, monedes } from './venda-panell.js';
+import { avui, capDe, monedes, packs } from './venda-panell.js';
 import { posaFons } from './imatges.js';
 import * as A from './audio.js';
 
-// Els herois: les gerres i, a sota, els lots d'un heroi concret
+// Els herois: les gerres i, a sota, els packs d'un heroi concret
 function herois(c) {
   const list = gerres(c);
-  const L = lots(c);
-  if (L.childElementCount) list.append(capDe('Lots d’heroi', 'De l’heroi que triïs. Tots surten també jugant.'), L);
+  const L = packs(c);
+  if (L.childElementCount) list.append(capDe('Packs d’heroi', 'Tots els herois surten també jugant.'), L);
   return list;
 }
 // [apartat, nom, el que l'omple, si hi ha res per recollir o per obrir]

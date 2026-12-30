@@ -9,8 +9,7 @@ import { PRODUCTES } from './productes.js';
 import { SAFIRS, CANVIS, FRAG_VAL, PECA_VAL } from './botiga.js';
 import { PECA_IDS, guarda } from './equip.js';
 import * as FRAG from './fragments.js';
-import { HEROES } from './data.js';
-import { rarDe } from './herois.js';
+import { deRaresa } from './herois.js';
 import { rng } from './ink.js';
 
 // ---------- Els lots ----------
@@ -22,20 +21,20 @@ export const LOTS = {
   dia: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { torxes: 1, safirs: 10 } },
     { id: 'corb_dia1', art: 'neu', name: 'Ració de guàrdia', que: { torxes: 6, granats: 300, safirs: 100 } },
-    { id: 'corb_dia2', art: 'garsa', name: 'El niu de la garsa', que: { frags: { 0: 7, 1: 3 }, safirs: 420 } },
+    { id: 'corb_dia2', art: 'garsa', name: 'El niu de la garsa', que: { frags: { 0: 28, 1: 8 }, safirs: 420 } },
     { id: 'corb_dia3', art: 'farga', name: 'Caliu de farga', que: { peca: 2, granats: 3000, safirs: 500 } },
   ],
   set: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { torxes: 2, safirs: 40 } },
-    { id: 'corb_set1', art: 'caldera', name: 'L’olla del gripau', que: { frags: { 1: 7, 2: 4 }, granats: 1500, safirs: 1150 } },
+    { id: 'corb_set1', art: 'caldera', name: 'L’olla del gripau', que: { frags: { 1: 18, 2: 6 }, granats: 1500, safirs: 1150 } },
     { id: 'corb_set2', art: 'preso', name: 'El botí del carceller', que: { peca: 2, espelmes: 10, granats: 3000, safirs: 2700 } },
-    { id: 'corb_set3', art: 'celler', name: 'El celler de les gerres', que: { frags: { 1: 14, 2: 12, 3: 4 }, safirs: 4050 } },
+    { id: 'corb_set3', art: 'celler', name: 'El celler de les gerres', que: { frags: { 1: 36, 2: 14, 3: 3 }, safirs: 4050 } },
   ],
   mes: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { torxes: 3, safirs: 100 } },
     { id: 'corb_mes1', art: 'veta', name: 'La veta del menairó', que: { espelmes: 10, granats: 3600, safirs: 2400 } },
-    { id: 'corb_mes2', art: 'niu', name: 'La llocada de la Víbria', que: { frags: { 1: 24, 2: 18, 3: 7 }, safirs: 7500 } },
-    { id: 'corb_mes3', art: 'tresor', name: 'La cambra del rei', que: { frags: { 2: 24, 3: 10 }, peca: 3, granats: 12000, safirs: 12400 } },
+    { id: 'corb_mes2', art: 'niu', name: 'La llocada de la Víbria', que: { frags: { 1: 60, 2: 24, 3: 5 }, safirs: 7500 } },
+    { id: 'corb_mes3', art: 'tresor', name: 'La cambra del rei', que: { frags: { 2: 30, 3: 8 }, peca: 3, granats: 12000, safirs: 12400 } },
   ],
 };
 const onEs = (id) => {
@@ -67,6 +66,8 @@ export function safirsPer(eur) {
 }
 // El «×3» de la cinta: quantes vegades més dona el lot que la botiga. Sempre arrodonit cap avall
 export const vegades = (id, que) => Math.floor(valor(que) / safirsPer(PRODUCTES[id].eur) + 1e-6);
+// El «770 % de valor» d'un pack d'heroi: el mateix compte, en tants per cent i de deu en deu
+export const percentDe = (id, que) => 10 * Math.floor((valor(que) / safirsPer(PRODUCTES[id].eur)) * 10 + 1e-6);
 export const aLaBotiga = (id) => Math.floor(safirsPer(PRODUCTES[id].eur) + 1e-6);
 
 // ---------- El que ja s'ha agafat ----------
@@ -94,7 +95,7 @@ export function fragsDe(save, g, i, dia) {
   return Object.keys(frags).map((q) => {
     const R = rng(clauDe[g](dia) * 31 + i * 7 + q * 101 + 3);
     R();
-    const L = Object.keys(HEROES).filter((id) => rarDe(id) === +q).map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const L = deRaresa(+q).map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     return { id: L.find((id) => FRAG.falten(save, id) > 0) || L[0], n: frags[q] };
   });
 }

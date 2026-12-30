@@ -35,7 +35,7 @@ const PERFILS = {
   franc: { nom: 'Sense pagar ni anuncis' },
   anuncis: { nom: 'Sense pagar, amb anuncis', anuncis: true },
   passis: { nom: 'Els dos passis barats', anuncis: true, compra: ['passi1', 'temp1', 'guardiola'] },
-  gros: { nom: 'Ho paga gairebé tot', anuncis: true, compra: ['passi1', 'passi2', 'temp1', 'temp2', 'guardiola', 'lot2', 'lot3', 'corb_dia2', 'corb_set2', 'corb_set3', 'corb_mes1', 'corb_mes2', 'corb_mes3'] },
+  gros: { nom: 'Ho paga gairebé tot', anuncis: true, compra: ['passi1', 'passi2', 'temp1', 'temp2', 'guardiola', 'pack1', 'pack3', 'corb_dia2', 'corb_set2', 'corb_set3', 'corb_mes1', 'corb_mes2', 'corb_mes3'] },
 };
 const COSES = ['granats', 'safirs', 'espelmes'];
 
@@ -149,8 +149,8 @@ function jugador(quin, llavor) {
     for (const id of P.compra || []) {
       if (id === 'guardiola' || id.startsWith('corb')) {
         if (CORB.potPagar(save, id, dia)) paga(id), compta(id === 'guardiola' ? 'guardiola (€)' : 'lots del Corb (€)', () => CORB.pagat(save, id, dia));
-      } else if (id.startsWith('lot')) {
-        if (BOTIGA.potPagar(save, id, dia)) paga(id), compta('lots d’herois (€)', () => BOTIGA.pagat(save, id, dia));
+      } else if (id.startsWith('pack')) {
+        if (BOTIGA.potPagar(save, id, dia)) paga(id), compta('packs d’heroi (€)', () => BOTIGA.pagat(save, id, dia));
       } else if (id.startsWith('passi')) {
         if (MISSIONS.potPagar(save, id)) paga(id), MISSIONS.pagat(save, id);
       } else if (TEMPORADA.PASSI.potPagar(save, id)) paga(id), TEMPORADA.PASSI.pagat(save, id);

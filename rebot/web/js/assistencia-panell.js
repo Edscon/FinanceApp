@@ -25,7 +25,7 @@ function caixes(p, mida) {
     q.dataset.que = `peca:${p.peca.m}:${p.peca.r}`;
     L.push(q);
   }
-  if (p.frag) L.push(caixaPremi(fragmentEl(p.frag, mida * 0.72), 1, mida, `frag:${p.frag}`));
+  if (p.frag) L.push(caixaPremi(fragmentEl(p.frag, mida * 0.72), p.n, mida, `frag:${p.frag}`));
   for (const k of ['safirs', 'granats']) if (p[k]) L.push(caixaPremi(iconEl(MONEDES[k].icon, mida * 0.62), p[k], mida, k));
   return L;
 }
@@ -52,7 +52,7 @@ export function assistencia(c) {
     const cap = el('span', 'quin-dia', T('Dia {n}', { n: i + 1 }));
     if (ultim) {
       const tx = el('div', 'tx');
-      tx.append(cap, el('p', null, 'Un fragment d’heroi, mai d’un de comú'));
+      tx.append(cap, el('p', null, 'Fragments d’heroi, mai d’un de comú'));
       q.append(tx, coses);
     } else q.append(cap, coses);
     if (pres) q.append(iconEl('segellat', ultim ? 54 : 46));

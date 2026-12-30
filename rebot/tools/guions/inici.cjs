@@ -1,5 +1,5 @@
 // Captures i comprovacions de la pantalla d'inici: l'escena, les missions, el passi, l'assistència i la guia (els cofres, a cofres.cjs).
-//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:5&granats=90&cofres=2,1,1&dificultat=1" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=inici&dia=20000&herois=tots&heroi=arlequi&frags=roc:12&granats=90&cofres=2,1,1&dificultat=1" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000&guia=fetes&segells=50" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=missions&dia=20000&guia=fetes&segells=50&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/inici.cjs "captura=passi&dia=20000&passi=160&compres=si" 360 760 2
@@ -42,7 +42,7 @@ module.exports = async (page, shot) => {
     await page.click('.fitxa-heroi .boto.pot');
     await page.waitForTimeout(400);
     const s = await R(() => [window.rebot.save.hero, window.rebot.save.lvl.roc, window.rebot.save.frag.roc]);
-    must(s.join() === 'arlequi,2,1', `pujar des de la fitxa: ${s}`);
+    must(s.join() === 'arlequi,2,2', `pujar des de la fitxa: ${s}`);
     await page.click('.fitxa-heroi .tanca');
     await page.waitForTimeout(400);
     await home();

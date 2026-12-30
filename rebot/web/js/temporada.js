@@ -58,12 +58,12 @@ const B = (cofre, n = 1) => ({ cofres: Array(n).fill(cofre) }); // les claus d'a
 const F = (n) => ({ frags: n }); // de l'heroi llegendari de la temporada
 // [de franc, passi de cristall, passi negre]
 const PREMIS = [
-  [B('fusta'), F(1), { vestit: true, ...F(2) }], [T(2), S(300), S(800)], [G(80), G(250), G(600)], [T(3), T(8), T(20)],
+  [B('fusta'), F(2), { vestit: true, ...F(4) }], [T(2), S(300), S(800)], [G(80), G(250), G(600)], [T(3), T(8), T(20)],
   [S(15), S(300), S(800)], [B('fusta'), B('or'), B('or', 2)], [G(100), G(250), G(600)], [S(150), B('or'), S(1000)],
-  [T(3), S(300), S(800)], [E(1), E(2), E(4)], [G(100), S(300), S(800)], [B('ferro'), F(1), F(2)],
+  [T(3), S(300), S(800)], [E(1), E(2), E(4)], [G(100), S(300), S(800)], [B('ferro'), F(2), F(4)],
   [S(20), G(300), G(700)], [T(3), S(300), S(800)], [G(120), T(10), T(25)], [B('or'), S(750), S(1000)],
   [B('ferrer'), S(300), S(800)], [G(120), B('ferrer'), B('ferrer', 2)], [E(1), S(300), S(800)], [T(4), G(350), G(800)],
-  [S(25), S(300), S(800)], [G(150), E(2), E(4)], [S(150), S(750), S(1000)], [F(1), F(1), F(2)],
+  [S(25), S(300), S(800)], [G(150), E(2), E(4)], [S(150), S(750), S(1000)], [F(2), F(2), F(4)],
 ];
 const NOMS = [['franc', 'De franc'], ['temp1', 'Passi de cristall', 'temp1'], ['temp2', 'Passi negre', 'temp2']];
 const ESPECIALS = [0, 11, 23]; // els nivells que es marquen

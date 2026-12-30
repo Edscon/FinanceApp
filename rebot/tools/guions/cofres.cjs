@@ -183,13 +183,16 @@ module.exports = async (page, shot) => {
     must(!(await page.locator('.apartats [data-sub=gerres].pendent').count()), 'les gerres sempre es paguen: no hi ha res per obrir');
     await page.click('.apartats [data-sub=gerres]');
     await page.waitForTimeout(500);
-    must((await page.locator('.gerres .gerra').count()) === 3 && (await page.locator('.el-meu').count()) === 1, 'hi ha d’haver tres gerres i l’heroi');
+    must((await page.locator('.gerres .gerra').count()) === 3 && !(await page.locator('.el-meu').count()), 'hi ha d’haver tres gerres, i prou');
+    // A la targeta, només la gerra i el preu; el que porta i les probabilitats, en tocar-la
+    must((await page.locator('.gerra[data-id=fang]').innerText()).replace(/\s/g, '') === '225', `la targeta diu coses: ${await page.locator('.gerra[data-id=fang]').innerText()}`);
     must((await page.locator('.gerres .val').allInnerTexts()).join('|').replace(/[\s.,]/g, '') === '225|750|2500' && !(await page.locator('.gerres .de-clau').count()), 'les gerres es paguen amb safirs, i prou');
     await be('les gerres');
     await foto('gerres');
     await targ('negra').locator('.figura').click();
     await page.waitForSelector('.vel.on .vidre');
     must((await page.locator('.vel.on .vidre').count()) === 30, 'han de sortir tots els herois');
+    must((await page.locator('.vel.on h3 b').allInnerTexts()).join() === '×1,×3,×8,×30' && (await page.locator('.vel.on .vidre small').allInnerTexts()).every((x) => /\d.*%/.test(x)), 'ha de dir quants de cada raresa, i les probabilitats');
     await be('els fragments que en poden sortir');
     await foto('gerra-llista');
     await page.locator('.vel.on .vidre[data-id=nigromant]').click();
@@ -197,7 +200,16 @@ module.exports = async (page, shot) => {
     await foto('gerra-heroi');
     await page.locator('.vel.on .damunt .creu').click();
     await creu();
-    // Totes tres amb safirs: només fragments, i sempre de l'heroi que es porta
+    // La Benedicció, a la més cara: es trien quatre llegendaris, i el cinquè no hi cap
+    await page.click('.segell-benedit');
+    await page.waitForSelector('.vel.on .de-benediccio');
+    for (let i = 0; i < 5; i++) await page.locator('.de-benediccio .vidre').nth(i).click();
+    must((await page.locator('.de-benediccio .vidre.triat').count()) === 4 && (await desat()).beneits.length === 4, 'la Benedicció: se n’han de poder triar quatre');
+    await be('la Benedicció');
+    await foto('benediccio');
+    await creu();
+    must((await page.locator('.segell-benedit b').innerText()) === '4/4', 'el segell no diu quants n’hi ha');
+    // Totes tres amb safirs: només fragments, i sempre els que diu la fitxa
     let a = await desat();
     for (const [id, safirs] of [['fang', 225], ['negra', 750], ['reial', 2500]]) {
       await targ(id).locator('.obre').click();
@@ -208,7 +220,7 @@ module.exports = async (page, shot) => {
       await obert();
       const b = await desat();
       must(!b.cofres[id] && b.safirs === a.safirs - safirs && b.equip.peces.length === a.equip.peces.length, `la gerra ${id}: ${JSON.stringify([b.cofres, b.safirs])}`);
-      must((b.frag.escuder || 0) > (a.frag.escuder || 0) && b.disc.frag.escuder === b.frag.escuder, `la gerra ${id} no dona fragments de l’heroi que es porta`);
+      must(JSON.stringify(b.disc.frag) === JSON.stringify(b.frag) && JSON.stringify(a.frag) !== JSON.stringify(b.frag), `la gerra ${id} no dona fragments, o no es desen`);
       must((await page.locator('.vel.on .frag-surt').count()) >= (id === 'fang' ? 2 : 3) && !(await page.locator('.vel.on .de-peca').count()), `el que surt de la gerra ${id}`);
       await be(`la gerra ${id}`);
       if (id !== 'fang') await foto(`gerra-${id}`);
@@ -218,9 +230,6 @@ module.exports = async (page, shot) => {
     await page.click('.cap .info');
     await be('com van les gerres');
     await creu();
-    // Canviar d'heroi des d'aquí porta a la llista
-    await page.click('.el-meu .boto');
-    await page.waitForSelector('.carta.heroi', { timeout: 5000 });
   } else if (what === 'preus') {
     // Amb la clau del reial, la de la calaixera i 300 safirs: el que s'hi arriba, s'obre i es paga; el que no, no fa res
     const mira = async () => { const s = await desat(); return [s.cofres.or || 0, s.cofres.ferro || 0, s.safirs, s.equip.peces.length + (s.tria ? 1 : 0)].join(); };

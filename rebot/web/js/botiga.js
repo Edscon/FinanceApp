@@ -1,7 +1,7 @@
-// botiga.js — el que ven la botiga: els sis objectes que canvien cada dia, el que és de franc, els lots de cada heroi i les monedes.
+// botiga.js — el que ven la botiga: els sis objectes que canvien cada dia, el que és de franc, els packs d'heroi i les monedes.
 // Només dades i regles (sense DOM). Els cofres i les gerres són a cofres.js, i el que es paga amb diners de debò, a compres.js.
 import { HEROES } from './data.js';
-import { rarDe } from './herois.js';
+import { deRaresa } from './herois.js';
 import { PECES, PECA_IDS, guarda } from './equip.js';
 import * as FRAG from './fragments.js';
 import { dona, refes } from './monedes.js';
@@ -12,8 +12,8 @@ export const RENOVA = 3; // cops al dia que es poden canviar els objectes
 export const SAFIRS_DIA = [30, 50]; // el primer objecte: uns quants safirs, mirant un anunci
 // Els altres cinc. val: [moneda, preu sencer]. El que també es ven a un altre lloc hi té el mateix preu, o sigui que la rebaixa sempre és de debò
 export const PECA_VAL = [['granats', 200], ['granats', 400], ['safirs', 500], ['safirs', 1000]]; // per grau (vegeu GRAUS, a equip.js)
-export const FRAG_VAL = [25, 50, 90, 250]; // el que val un fragment, per raresa
-const FRAGS = { n: [5, 4, 3, 1], pes: [38, 32, 22, 8] }; // per raresa: quants, i com surten
+export const FRAG_VAL = [6, 20, 80, 400]; // el que val un fragment, per raresa
+const FRAGS = { n: [20, 10, 4, 1], pes: [38, 32, 22, 8] }; // per raresa: quants, i com surten
 export const COSES = [
   { k: 'torxes', n: 3, val: 100 },
   { k: 'espelmes', n: 1, val: 400, mon: 'granats' },
@@ -47,7 +47,7 @@ function omple(save, dia, r) {
   };
   const cosa = () => ({ mon: 'safirs', ...un(COSES, rnd), des: un(RETALLS, rnd) });
   const frag = () => {
-    const L = FRAGS.pes.map((_, q) => Object.keys(HEROES).filter((id) => rarDe(id) === q && FRAG.falten(save, id) >= FRAGS.n[q]));
+    const L = FRAGS.pes.map((_, q) => deRaresa(q).filter((id) => FRAG.falten(save, id) >= FRAGS.n[q]));
     let k = rnd() * FRAGS.pes.reduce((s, p, q) => s + (L[q].length ? p : 0), 0);
     const q = L.findIndex((l, i) => l.length && (k -= FRAGS.pes[i]) < 0);
     if (q < 0) return cosa(); // tothom és al màxim
@@ -132,23 +132,48 @@ export const SAFIRS = { safirs1: 80, safirs2: 500, safirs3: 1200, safirs4: 2500,
 export const doble = (save, id) => !!SAFIRS[id] && !save.comprats[id];
 // Espelmes blaves, per a qui vulgui entrar a la masmorra dels safirs més sovint
 export const ESPELMES = { espelmes1: 3, espelmes2: 10, espelmes3: 25 };
-// Un lot per raresa i setmana: fragments de l'heroi d'aquesta raresa que es vulgui, i safirs. Tots els herois es poden aconseguir també jugant
-export const LOTS = [{ frags: 18, safirs: 500 }, { frags: 12, safirs: 600 }, { frags: 6, safirs: 750 }, { frags: 2, safirs: 1000 }];
+// Els packs d'heroi, amb els llegendaris primer. r: la raresa. frags: sempre n'hi ha prou per obrir l'heroi i encara en sobren per pujar-lo.
+// cada: surt una setmana de cada tantes; els altres, sempre. Tots els herois dels packs es poden aconseguir també jugant
+export const PACKS = [
+  { id: 'pack1', r: 3, frags: 40, safirs: 1000 },
+  { id: 'pack2', r: 3, frags: 40, safirs: 1000 },
+  { id: 'pack3', r: 2, frags: 40, safirs: 750 },
+  { id: 'pack4', r: 1, frags: 60, safirs: 600, cada: 3 },
+];
+const PACK = Object.fromEntries(PACKS.map((p) => [p.id, p]));
+export const PER_SETMANA = 3; // quants se'n poden comprar de cada un
 export const setmanaDe = (dia) => Math.floor((dia + 3) / 7); // comencen en dilluns
-export const lotFet = (save, r, dia) => save.lots.set === setmanaDe(dia) && save.lots.fets.includes(r);
-// Els herois que es poden triar per a un lot: els que encara poden fer servir fragments. Els que es tenen, primer
-export const delLot = (save, r) => Object.keys(HEROES).filter((id) => rarDe(id) === r && FRAG.falten(save, id) > 0).sort((a, b) => save.heroes.includes(b) - save.heroes.includes(a));
-export function heroiLot(save, r) {
-  const L = delLot(save, r);
-  return L.includes(save.lots.tria[r]) ? save.lots.tria[r] : L[0] || null;
+export const packFets = (save, id, dia) => (save.lots.set === setmanaDe(dia) && save.lots.fets[id]) || 0;
+// Els herois que es poden triar per a un pack: els que encara poden fer servir fragments. Els que no es tenen, primer
+export const delPack = (save, id) => deRaresa(PACK[id].r).filter((h) => FRAG.falten(save, h) > 0).sort((a, b) => save.heroes.includes(a) - save.heroes.includes(b));
+// Els d'aquesta setmana: [{ …pack, heroi }]. Si no se n'ha triat cap, cada setmana en toca un altre, i mai el mateix a dos packs
+export function packs(save, dia) {
+  const set = setmanaDe(dia);
+  const L = PACKS.filter((p) => !p.cada || set % p.cada === 0).map((p) => ({ ...p, heroi: null }));
+  const lliures = (p) => delPack(save, p.id).filter((h) => !L.some((q) => q.heroi === h));
+  for (const p of L) if (lliures(p).includes(save.lots.tria[p.id])) p.heroi = save.lots.tria[p.id];
+  for (const p of L) {
+    if (p.heroi) continue;
+    const H = lliures(p);
+    const nous = H.filter((h) => !save.heroes.includes(h));
+    const G = nous.length ? nous : H;
+    p.heroi = G[set % G.length] || null;
+  }
+  return L.filter((p) => p.heroi);
 }
-export function triaLot(save, r, id) {
-  if (!delLot(save, r).includes(id)) return false;
-  save.lots.tria[r] = id;
+export const packDe = (save, id, dia) => packs(save, dia).find((p) => p.id === id) || null;
+// Canvia l'heroi d'un pack. Si ja era al d'un altre, se'ls canvien
+export function triaPack(save, id, heroi, dia) {
+  if (!PACK[id] || !delPack(save, id).includes(heroi)) return false;
+  const L = packs(save, dia);
+  const era = L.find((p) => p.id === id);
+  const altre = L.find((p) => p.id !== id && p.heroi === heroi);
+  if (altre && era) save.lots.tria[altre.id] = era.heroi;
+  save.lots.tria[id] = heroi;
   return true;
 }
 // Si es pot demanar de pagar-lo (es mira abans de cobrar)
-export const potPagar = (save, id, dia) => !!SAFIRS[id] || !!ESPELMES[id] || (!!LOTS[+id.slice(3)] && !lotFet(save, +id.slice(3), dia) && !!heroiLot(save, +id.slice(3)));
+export const potPagar = (save, id, dia) => !!SAFIRS[id] || !!ESPELMES[id] || (!!packDe(save, id, dia) && packFets(save, id, dia) < PER_SETMANA);
 // Dona el que hi ha en un producte ja pagat (vegeu compres.js). El que s'ha pagat es dona sempre. Retorna el mateix que `compra`, o null
 export function pagat(save, id, dia) {
   if (SAFIRS[id]) {
@@ -160,21 +185,23 @@ export function pagat(save, id, dia) {
     save.comprats[id] = (save.comprats[id] || 0) + 1;
     return { premi: dona(save, { espelmes: ESPELMES[id] }), equip: [], frags: [] };
   }
-  const r = +id.slice(3);
-  if (!LOTS[r]) return null;
-  const h = heroiLot(save, r);
-  if (save.lots.set !== setmanaDe(dia)) Object.assign(save.lots, { set: setmanaDe(dia), fets: [] });
-  if (!save.lots.fets.includes(r)) save.lots.fets.push(r);
+  const p = PACK[id];
+  if (!p) return null;
+  const q = packDe(save, id, dia);
+  const h = q ? q.heroi : save.lots.tria[id] || delPack(save, id)[0]; // es pot haver pagat una setmana i arribar la següent
+  if (save.lots.set !== setmanaDe(dia)) Object.assign(save.lots, { set: setmanaDe(dia), fets: {} });
+  save.lots.fets[id] = (save.lots.fets[id] || 0) + 1;
+  save.lots.tria[id] = h; // qui en compra un altre, el vol del mateix
   save.comprats[id] = (save.comprats[id] || 0) + 1;
-  const frags = h ? [FRAG.dona(save, h, LOTS[r].frags)] : []; // els que no li calguin, li queden
-  return { premi: dona(save, { safirs: LOTS[r].safirs }), equip: [], frags };
+  const frags = h ? [FRAG.dona(save, h, p.frags)] : []; // els que no li calguin, li queden
+  return { premi: dona(save, { safirs: p.safirs }), equip: [], frags };
 }
 
 // Si hi ha res per recollir sense gastar
 export const perRecollir = (save, dia) => !parada(save, dia).fets.includes(0);
 export const monedesDeFranc = (save, dia) => Object.keys(FRANC).some((id) => potFranc(save, id, dia));
 
-export const buitsLots = () => ({ set: 0, fets: [], tria: {} });
+export const buitsLots = () => ({ set: 0, fets: {}, tria: {} });
 // Repara la part del desat que és d'aquest fitxer
 export function normalitza(s, raw, num) {
   const p = raw.parada;
@@ -188,15 +215,19 @@ export function normalitza(s, raw, num) {
       franc: de(p.franc, (id) => !!FRANC[id]),
     };
   }
-  for (const id of [...Object.keys(SAFIRS), ...Object.keys(ESPELMES), ...LOTS.map((_, r) => `lot${r}`)]) {
+  for (const id of [...Object.keys(SAFIRS), ...Object.keys(ESPELMES), ...Object.keys(PACK)]) {
     const n = num(raw.comprats && raw.comprats[id]);
     if (n) s.comprats[id] = n;
   }
   const l = raw.lots;
   if (l && typeof l === 'object') {
     s.lots.set = num(l.set);
-    if (Array.isArray(l.fets)) s.lots.fets = LOTS.map((_, r) => r).filter((r) => l.fets.includes(r));
-    LOTS.forEach((_, r) => l.tria && HEROES[l.tria[r]] && rarDe(l.tria[r]) === r && (s.lots.tria[r] = l.tria[r]));
+    for (const p of PACKS) {
+      const n = num(l.fets && l.fets[p.id]);
+      if (n) s.lots.fets[p.id] = n;
+      const h = l.tria && l.tria[p.id];
+      if (HEROES[h] && deRaresa(p.r).includes(h)) s.lots.tria[p.id] = h;
+    }
   }
 }
 const bona = (x, i) =>
