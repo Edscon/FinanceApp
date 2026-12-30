@@ -1,4 +1,4 @@
-// cops.js — els efectes que han de tenir cos: cops, morts, esclats, talls, la porta de les pestanyes, monedes… Com els instruments de la música, es
+// cops.js — els efectes que han de tenir cos: cops, morts, esclats, talls, la fusta de les pestanyes, monedes… Com els instruments de la música, es
 // calculen un cop (cada un, en unes quantes versions, que no soni sempre igual) i després només se'n toca la mostra. Qui les toca és audio.js.
 import { eines, atzar, SR } from './musica.js';
 
@@ -82,15 +82,6 @@ function parets(d, amp) {
 
 // n: quantes versions se'n fan. vol: a quin volum surt. fes(R, k): la mostra; k desafina una mica cada versió
 export const COPS = {
-  // Un cop en un enemic: el que més se sent, i per això és curt i no té res d'agut que cansi
-  carn: { n: 5, vol: 0.52, fes(R, k) {
-    const d = nova(0.24);
-    cau(d, 250 * k, 98 * k, 0.02, 1, 0.17);
-    cau(d, 470 * k, 230 * k, 0.012, 0.5, 0.08);
-    esquitx(d, R, 1150 * k, 0.6, 0.62, 0.06);
-    trossos(d, R, 3, 0.004, 0.03, 0.3, [1700, 3000], 0.012);
-    return parets(greus(satura(d, 1.9), 5200), 0.35);
-  } },
   // Un de fort: amb pes a sota i un cruixit
   cop: { n: 4, vol: 0.72, fes(R, k) {
     const d = nova(0.42);
@@ -99,14 +90,6 @@ export const COPS = {
     esquitx(d, R, 850 * k, 0.5, 0.9, 0.09);
     trossos(d, R, 4, 0.006, 0.07, 0.4, [1300, 2700], 0.018);
     return parets(greus(satura(d, 2.3), 5600), 0.5);
-  } },
-  // Un enemic que cau: un buf de pols i els ossos per terra
-  mort: { n: 5, vol: 0.6, fes(R, k) {
-    const d = nova(0.5);
-    cau(d, 200 * k, 58 * k, 0.045, 1, 0.3);
-    for (const [f, a, T] of [[2100, 0.42, 0.07], [980, 0.6, 0.15], [430, 0.6, 0.26]]) esquitx(d, R, f * k, 0.7, a, T);
-    for (let i = 0; i < 6; i++) cos(d, [[620 + R() * 1500, 0.4, 0.05], [1700 + R() * 1200, 0.2, 0.03]], 0.9 - i * 0.1, 1, 0.015 + i * 0.03 + R() * 0.02);
-    return parets(greus(satura(d, 2), 6200), 0.55);
   } },
   // Un esclat: el pic, l'ona i la runa que cau
   esclat: { n: 3, vol: 0.78, fes(R, k) {
@@ -230,19 +213,12 @@ export const COPS = {
     return parets(greus(satura(d, 1.7), 3600), 0.4);
   } },
   // ----- Fora del combat -----
-  // La porta de les pestanyes, que s'obre de cop: el pany, l'aire i la fusta contra la paret
-  porta: { n: 3, vol: 0.5, fes(R, k) {
-    const d = nova(0.78);
-    esquitx(d, R, 2700, 2.2, 0.45, 0.014);
-    cos(d, [[1420, 0.22, 0.04], [2260, 0.14, 0.03]], 1, k);
-    aire(d, R, 0.085, 260, 900, 700, 1.1, 0.9, 0.8);
-    const c = 0.062;
-    cau(d, 205 * k, 66 * k, 0.026, 1.5, 0.3, c);
-    cos(d, [[151, 0.9, 0.26], [236, 0.8, 0.2], [352, 0.62, 0.15], [517, 0.44, 0.11], [746, 0.3, 0.08], [1090, 0.18, 0.05]], 0.9, k, c);
-    esquitx(d, R, 1300 * k, 0.5, 1, 0.06, c);
-    ona(d, R, 620, 1.1, 0.22, c);
-    trossos(d, R, 4, c + 0.06, c + 0.22, 0.25, [1100, 2300], 0.02);
-    return parets(greus(satura(d, 2.2), 5400), 0.8);
+  // Canviar de pestanya: dues fustes que es toquen, un cop sec i net. Només el to de la fusta, que s'apaga de seguida: res que bufi, rellisqui o ressoni
+  fusta: { n: 4, vol: 0.5, fes(R, k) {
+    const d = nova(0.2);
+    cos(d, [[318, 0.5, 0.075], [534, 1, 0.095], [1012, 0.5, 0.05], [1476, 0.42, 0.036], [2390, 0.2, 0.018], [3460, 0.1, 0.01]], 1, k);
+    cos(d, [[1890, 0.5, 0.006], [2950, 0.35, 0.005]], 1, k); // el pic del toc
+    return greus(satura(d, 1.35), 7000);
   } },
   // Un botó: un copet de nus dels dits a la fusta
   toc: { n: 3, vol: 0.3, fes(R, k) {

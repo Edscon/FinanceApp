@@ -286,7 +286,7 @@ function peu(c) {
   }
   const p = button('Passi', () => c.obre('passi', 'missions'), 'al-passi', { fill: '#1c1a1f', inner: '#8b2a31', line: 1.4 });
   p.dataset.va = 'passi';
-  p.querySelector('span').before(iconEl('passi', 30));
+  p.querySelector('span').before(iconEl('passi', 24));
   p.append(el('i', 'avis'));
   tira.append(p);
   return tira;

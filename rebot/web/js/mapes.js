@@ -13,7 +13,7 @@ export const OBRE_FAR = 3; // quants caps diferents s'han d'haver vençut perqu�
 
 // El que hi ha al cofre de cada mapa, per dificultat: es cobra un sol cop, quan s'ha vençut. `cofres`: les claus d'aquests cofres
 export const PREMIS = {
-  mapa: [{ safirs: 150, espelmes: 1, cofres: ['ferro'] }, { safirs: 250, cofres: ['or'] }, { safirs: 350, espelmes: 2, cofres: ['or', 'ferrer'] }, { safirs: 500, cofres: ['or', 'ferrer'] }],
+  mapa: [{ safirs: 60, espelmes: 1, cofres: ['ferro'] }, { safirs: 100, cofres: ['or'] }, { safirs: 180, espelmes: 2, cofres: ['or', 'ferrer'] }, { safirs: 500, cofres: ['or', 'ferrer'] }],
   far: [{ safirs: 250, espelmes: 2, cofres: ['or'] }, { safirs: 400, cofres: ['or'] }, { safirs: 500, espelmes: 3, cofres: ['or', 'ferrer', 'ferrer'] }, { safirs: 650, cofres: ['or', 'or'] }],
 };
 export const premisDe = (id) => PREMIS[id === FAR ? 'far' : 'mapa'];

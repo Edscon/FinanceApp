@@ -2,7 +2,7 @@
 // Els cofres donen equip i granats, i cada un té la seva clau: jugant no es guanyen mai cofres, sinó la clau d'un cofre concret. Els dos bàsics només
 // s'obren amb la clau o, un cop al dia cada un, de franc. Els dos de bons, si no hi ha prou claus, també amb safirs, i pugen de nivell a còpia d'obrir-ne.
 // Les gerres només porten fragments d'heroi (vegeu fragments.js), i no tenen clau: es paguen sempre amb safirs.
-import { levelAt } from './run.js';
+import { levelAt, lenOf } from './run.js';
 import { progress } from './missions.js';
 import { guarda, deCofre, LLOC_IDS, PECES } from './equip.js';
 import { deGerra } from './fragments.js';
@@ -11,7 +11,7 @@ import { mesDe, primerDia } from './passis.js';
 // clau: com es diu la seva. safirs: el que costa obrir-lo sense clau; si no n'hi ha, només amb clau.
 // granats: de…a. gift: la probabilitat d'una relíquia de sortida, per als rebots. espelma: la d'una espelma blava.
 // dia: un cop al dia és de franc. tria: quantes peces ensenya, i se n'endú una. nivells: dona coses més rares com més se n'obren (vegeu PASSOS).
-// lloc: la peça és del lloc del cos que es demana. gerra: només fragments
+// lloc: es pot demanar de quin lloc del cos ha de ser la peça. gerra: només fragments
 export const COFRES = {
   fusta: { name: 'Cofre vell', clau: 'Clau del cofre vell', art: 'bagul_vell', granats: [20, 30], gift: 0, dia: true },
   ferro: { name: 'Calaixera', clau: 'Clau de la calaixera', art: 'bagul_triar', granats: [40, 60], gift: 0.35, dia: true, tria: 5 },
@@ -77,13 +77,13 @@ function paga(save, id, n) {
 
 // ---------- El nivell dels cofres bons ----------
 // save.obres = { n: quants se n'han obert, nivell: el que s'ha triat (0: el més alt que es té), sec: { cofre: [quants fa que no en surt cap de cada garantia] },
-// lloc: el que es demana a l'arca del ferrer }
+// tria: el lloc del cos que es demana a l'arca del ferrer (null: a l'atzar, com surt de sèrie) }
 
 // Els que cal obrir per passar de cada nivell al següent. Comú als dos cofres bons
 export const PASSOS = [10, 20, 40, 60, 80, 110, 150];
 // Com a molt cada n obertures, en surt una d'aquest grau o més
 export const GARANTIA = [{ r: 3, n: 10 }, { r: 6, n: 40 }];
-export const buitObres = () => ({ n: 0, nivell: 0, sec: {}, lloc: LLOC_IDS[0] });
+export const buitObres = () => ({ n: 0, nivell: 0, sec: {}, tria: null });
 export function nivell(save) {
   let k = 1;
   for (let n = save.obres.n; k <= PASSOS.length && n >= PASSOS[k - 1]; k++) n -= PASSOS[k - 1];
@@ -104,8 +104,8 @@ export function triaNivell(save, k) {
   return true;
 }
 export function triaLloc(save, lloc) {
-  if (!LLOC_IDS.includes(lloc)) return false;
-  save.obres.lloc = lloc;
+  if (lloc !== null && !LLOC_IDS.includes(lloc)) return false;
+  save.obres.tria = lloc;
   return true;
 }
 // Quantes obertures falten, com a molt, per a cada garantia d'un cofre
@@ -114,7 +114,7 @@ export const falten = (save, id) => GARANTIA.map((g, i) => ({ r: g.r, n: g.n - (
 function peca(save, id, rnd) {
   const d = COFRES[id];
   if (!d.nivells) return deCofre(id, rnd);
-  const p = deCofre('bo', rnd, nivellTriat(save), d.lloc ? save.obres.lloc : null);
+  const p = deCofre('bo', rnd, nivellTriat(save), d.lloc ? save.obres.tria : null);
   const sec = (save.obres.sec[id] = save.obres.sec[id] || GARANTIA.map(() => 0));
   GARANTIA.forEach((g, i) => {
     if (++sec[i] >= g.n) p.r = Math.max(p.r, g.r);
@@ -197,6 +197,18 @@ export function tria(save, k) {
 export const bossesOf = (run) => (run.won ? run.zone + 1 : run.zone) + (run.deep && run.won ? 1 : 0);
 // Granats que dona: els que s'han trobat, uns quants per cada cap i uns quants més si s'acaba. Com més dificultat, més en dona.
 export const granatsOf = (run) => Math.round(((run.granats ?? run.elits ?? 0) + bossesOf(run) * 8 + (run.won ? 8 : 0)) * (1 + levelAt(run.level).premi));
+// Els safirs que dona: uns quants per cada sala que es passa, més com més avall; un grapat per cada cap, i un altre si es guanya. Amb més dificultat, més
+export const SAFIRS_REBOTS = { sala: [2, 3, 4, 6], cap: [6, 12, 18, 24], guanyar: 40 };
+export const passades = (run) => Math.max(0, run.rooms - (run.won ? 0 : 1));
+const deZona = (L, zona) => L[Math.min(L.length - 1, zona)];
+const mesSafirs = (run, n) => Math.round(n * (1 + levelAt(run.level).premi));
+export const safirsSala = (run) => mesSafirs(run, deZona(SAFIRS_REBOTS.sala, run.zone)); // els de la sala on s'és
+export function safirsOf(run) {
+  let n = run.won ? SAFIRS_REBOTS.guanyar : 0;
+  for (let i = 0; i < passades(run); i++) n += deZona(SAFIRS_REBOTS.sala, Math.floor(i / lenOf(run)));
+  for (let i = 0; i < bossesOf(run); i++) n += deZona(SAFIRS_REBOTS.cap, i);
+  return mesSafirs(run, n);
+}
 // Les claus que dona: la del cofre vell per cap; l'últim, dues de la calaixera, o una i la del cofre reial si és el primer cop que es venç
 export function clausOf(run, first) {
   const n = run.won ? run.zone + 1 : run.zone;
@@ -209,7 +221,7 @@ export function clausOf(run, first) {
 export const dayOf = (date = new Date()) => Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
 
 // El que compta per a les missions d'una partida dels rebots (vegeu missions.js)
-export const progressOf = (run) => ({ partida: 1, sales: run.rooms - (run.won ? 0 : 1), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best });
+export const progressOf = (run) => ({ partida: 1, sales: passades(run), enemics: run.kills, elits: run.elits || 0, caps: bossesOf(run), ratxa: run.best });
 
 // Les claus d'ara que valen n de les d'abans
 export const vellesClaus = (n) => [...Array(Math.floor(n / 4)).fill('or'), ...Array(n % 4).fill('fusta')];
@@ -237,7 +249,7 @@ export function normalizeChests(s, raw) {
   if (o && typeof o === 'object') {
     s.obres.n = Math.min(9999, num(o.n));
     if (num(o.nivell) < nivell(s)) s.obres.nivell = num(o.nivell);
-    if (LLOC_IDS.includes(o.lloc)) s.obres.lloc = o.lloc;
+    if (LLOC_IDS.includes(o.tria)) s.obres.tria = o.tria;
     for (const id of BONS) {
       const L = o.sec && o.sec[id];
       if (Array.isArray(L)) s.obres.sec[id] = GARANTIA.map((g, i) => Math.min(g.n - 1, num(L[i])));

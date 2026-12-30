@@ -35,25 +35,30 @@ export const nou = () => ({ or: { veu: 0, pop: 0, apunt: false, nou: 0, M: [], x
 
 export function cofre(E, c) {
   const { ctx } = E.v;
-  if (c.obert) return drawSprite(ctx, 'cofre_fusta_obert', c.x, c.y, { res: E.res, scale: 1.12, alpha: 0.8 });
+  const [nom, gran] = c.safirs ? ['cofre_calma', 1.42] : ['cofre_fusta', 1.22]; // el del monstre tranquil és només seu
+  if (c.obert) return drawSprite(ctx, `${nom}_obert`, c.x, c.y, { res: E.res, scale: gran * 0.92, alpha: c.safirs ? 1 : 0.8 });
   // El que deixa la pedra cau de dalt i rebota un cop
   const k = c.premi ? (E.s.t - c.t) / COFRE.cau : 1;
   if (k < 1) {
     const alt = k < 0.5 ? 1 - (k / 0.5) ** 2 : 0.16 * Math.sin(((k - 0.5) / 0.5) * Math.PI);
     const xafa = k > 0.46 && k < 0.6 ? 0.16 : 0;
-    return drawSprite(ctx, 'cofre_fusta', c.x, c.y - 70 * alt, { res: E.res, scale: 1.22, sx: 1 + xafa, sy: 1 - xafa, alpha: Math.min(1, k * 5) });
+    return drawSprite(ctx, nom, c.x, c.y - 70 * alt, { res: E.res, scale: gran, sx: 1 + xafa, sy: 1 - xafa, alpha: Math.min(1, k * 5) });
   }
   const bot = (E.or.apunt || c.premi) && !ACC.calm ? Math.max(0, Math.sin(E.time * 5 + c.x)) ** 2 : 0;
-  return drawSprite(ctx, 'cofre_fusta', c.x, c.y - bot * 2.2, { res: E.res, scale: 1.22, sx: 1 - 0.05 * bot, sy: 1 + 0.07 * bot });
+  return drawSprite(ctx, nom, c.x, c.y - bot * 2.2, { res: E.res, scale: gran, sx: 1 - 0.05 * bot, sy: 1 + 0.07 * bot });
 }
-export const llumCofre = (E, c) => c.obert || lluir(E.v.ctx, c.x, c.y - 8, E.or.apunt || c.premi ? 30 : 19, '#ffd98a', E.or.apunt || c.premi ? 0.55 : 0.28);
+export function llumCofre(E, c) {
+  if (c.safirs) return lluir(E.v.ctx, c.x, c.y - 14, 52, '#4fb2ff', c.obert ? 0.22 : 0.3);
+  const bo = E.or.apunt || c.premi;
+  if (!c.obert) lluir(E.v.ctx, c.x, c.y - 8, bo ? 30 : 19, '#ffd98a', bo ? 0.55 : 0.28);
+}
 
 // El preu, a sobre de cada cofre
 export function preus(E) {
   const { ctx } = E.v;
   const val = String(preu(E.s));
   for (const c of E.s.cofres) {
-    if (c.obert || !esVeu(E, c.x, c.y - 14) || damuntCap(E, c.x, c.y - 31) || (c.premi && E.s.t - c.t < COFRE.cau)) continue;
+    if (c.obert || c.safirs || !esVeu(E, c.x, c.y - 14) || damuntCap(E, c.x, c.y - 31) || (c.premi && E.s.t - c.t < COFRE.cau)) continue;
     const p = c.premi ? T('Gratis') : val; // el que deixa la pedra que crida no es paga
     const pot = E.or.apunt || c.premi;
     ctx.font = '11px "Rebot Tinta", sans-serif';

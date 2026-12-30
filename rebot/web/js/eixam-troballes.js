@@ -196,6 +196,15 @@ export function troballes(U) {
       const d = hyp(c.x - h.x, c.y - h.y);
       if (d > COFRE.r + 9) c.no = false;
       if (d > COFRE.r || (c.premi && s.t - c.t < COFRE.cau)) continue;
+      // El del monstre tranquil: safirs, i res per triar
+      if (c.safirs) {
+        c.obert = true;
+        s.broken.add(c.id);
+        s.blaus += c.safirs;
+        T.vistos++;
+        s.events.push({ t: 'cofre_calma', x: c.x, y: c.y, n: c.safirs });
+        continue;
+      }
       const p = c.premi ? 0 : preu(s);
       const franc = !c.premi && s.st.franc > 0 && hash(s.seed, 419, T.vistos) < s.st.franc;
       if (!franc && s.gold < p) {

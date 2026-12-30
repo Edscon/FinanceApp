@@ -51,13 +51,13 @@ export function capsalera({ save, onQui, onMes, onMenu }) {
     });
     return b;
   };
-  const torxes = caixa('torxes', 24);
+  const torxes = caixa('torxes', 22);
   const temps = el('small');
   torxes.append(temps);
   const pila = el('div', 'pila');
   const files = {};
   for (const k of ['granats', 'safirs']) {
-    files[k] = caixa(k, 19);
+    files[k] = caixa(k, 16);
     files[k].append(el('i', 'mes'));
     pila.append(files[k]);
   }
@@ -124,14 +124,20 @@ export function capsalera({ save, onQui, onMes, onMenu }) {
 
 // ---------- Objectes aconseguits ----------
 
-// Una caixa amb una cosa i quantes n'hi ha. mida: en unitats de pantalla. que: què és, per explicar-ho en tocar-la (vegeu que-es.js)
+// Una caixa amb una cosa i quantes n'hi ha: el dibuix a dalt i la xifra a sota, sense tapar-se mai. Si n'hi ha una de sola, el dibuix i prou. mida: en unitats de
+// pantalla; les petites (menys de PETITA) porten la xifra al costat. que: què és, per explicar-ho en tocar-la (vegeu que-es.js)
+const PETITA = 44;
 export function caixaPremi(icona, n, mida = 74, que = null) {
   const q = el('div', 'casella-premi');
   if (que) q.dataset.que = que;
   if (mida !== 74) q.style.setProperty('--m', mida);
   frame(q, { fill: '#141318', inner: '#7d756b', line: 2, shade: 0.12, light: 0.02, k: 2, seed: 11 + mida });
-  q.append(icona);
-  if (n) q.append(el('b', n > 999 && mida < 60 ? 'llarg' : null, num(n)));
+  if (n > 1) {
+    const d = el('i', 'dibuix');
+    d.append(icona);
+    q.classList.add(mida < PETITA ? 'de-costat' : 'amb-n');
+    q.append(d, el('b', n > 999 && mida < 60 ? 'llarg' : null, num(n)));
+  } else q.append(icona);
   return q;
 }
 

@@ -199,8 +199,8 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(3000);
     const a = await R(() => ({ deixats: window.rebot.run.granats, granats: window.rebot.save.granats, cofres: window.rebot.save.cofres, linia: document.querySelector('.final .caixa.de-granats b').textContent, dibuixos: document.querySelectorAll('.final .cofres canvas').length, nivell: window.rebot.META.heroLevel(window.rebot.save, 'fanaler').level }));
     console.log(JSON.stringify(a));
-    // Zona 2: un cap vençut (8 granats i la clau d'un cofre de fusta) i els que hagin deixat els enemics d'elit
-    must(a.granats === 11 + 8 + a.deixats && a.linia === String(8 + a.deixats) && a.cofres.fusta === 1 && a.dibuixos === 1, `el botí no lliga: ${JSON.stringify(a)}`);
+    // Zona 2: un cap vençut (8 granats i la clau d'un cofre de fusta), els que hagin deixat els enemics d'elit i els safirs de les sales passades
+    must(a.granats === 11 + 8 + a.deixats && a.linia === String(8 + a.deixats) && a.cofres.fusta === 1 && a.dibuixos === 2, `el botí no lliga: ${JSON.stringify(a)}`);
     must(a.nivell === 1, 'jugar no ha de pujar el nivell');
     await shot('59-final-granats.jpg');
     await aInici(page);

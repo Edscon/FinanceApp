@@ -268,7 +268,7 @@ function informacio(c, id) {
     p('És l’únic que compta per al rànquing.');
   } else {
     p(T('El cap final arriba quan han passat {n} minuts. Guanyes quan el vences.', { n: MAPA.minuts }));
-    p('Pel mapa hi ronda un monstre tranquil. No fa res si no el toques, i qui el venç s’endú un bon premi.');
+    p('Pel mapa hi ronda un monstre tranquil, un de sol per partida. No fa res si no el toques, i guarda un cofre de safirs.');
   }
   const grau = MAPA.grauDe(save, id);
   const nivell = grau === MAX_GRAU ? MAPA.toca(save, id) : 0;

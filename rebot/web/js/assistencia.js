@@ -56,7 +56,8 @@ export function volta(llavor, n) {
 // save.assist = { dia: l'últim que se'n va recollir un, n: quants se n'han recollit, llavor: la dels premis d'aquesta partida }
 export const buit = () => ({ dia: 0, n: 0, llavor: 1 + Math.floor(Math.random() * 1e6) });
 export const premis = (save) => volta(save.assist.llavor, Math.floor(save.assist.n / DIES));
-export const aPunt = (save, dia) => dia > save.assist.dia;
+// Si l'últim és de més enllà de demà, el rellotge del mòbil anava avançat: no s'ha d'esperar fins aquell dia
+export const aPunt = (save, dia) => dia > save.assist.dia || save.assist.dia > dia + 1;
 // Com es veu avui: { premis, i: quin toca (o l'últim recollit), fets: quants se n'han recollit d'aquesta volta, ara: si es pot recollir }
 export function estat(save, dia) {
   const ara = aPunt(save, dia);

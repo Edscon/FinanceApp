@@ -50,25 +50,47 @@ function volta(nom) {
   }
   return V;
 }
-// La figura sencera, caminant al lloc. Es para sola quan surt de la pantalla. nom: el dibuix, si no és el que duu ara
-export function figuraEl(id, w, h, nom = HEROES[id].sprite) {
+// On té el pes un dibuix, d'esquerra a dreta: amb una llança o un fanal a un costat, el mig de la capsa no és el mig del cos
+const pes = {};
+function migDe(nom) {
+  if (pes[nom] !== undefined) return pes[nom];
+  const [bx, by, bw, bh] = SPRITES[nom].box;
+  let mig = bx + bw / 2;
+  try {
+    const cv = el('canvas');
+    [cv.width, cv.height] = [64, Math.max(1, Math.round((64 * bh) / bw))];
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    const k = 64 / bw;
+    c.setTransform(k, 0, 0, k, -bx * k, -by * k);
+    SPRITES[nom].draw(c);
+    const D = c.getImageData(0, 0, 64, cv.height).data;
+    let [n, sx] = [0, 0];
+    for (let i = 3; i < D.length; i += 4) if (D[i] > 200) (n++, (sx += (i >> 2) % 64));
+    if (n) mig = bx + (sx / n + 0.5) / k;
+  } catch { /* si el navegador no el deixa llegir, el mig de la capsa */ }
+  return (pes[nom] = mig);
+}
+// La figura sencera, caminant al lloc. Es para sola quan surt de la pantalla. nom: el dibuix, si no és el que duu ara. aire: el que el llenç s'estén per cada costat, perquè
+// el cos quedi al mig encara que porti alguna cosa llarga en una mà
+export function figuraEl(id, w, h, nom = HEROES[id].sprite, aire = 0) {
   const cv = el('canvas', 'figura-viva');
-  cv.width = midaPx(w);
+  const ample = midaPx(w);
+  cv.width = midaPx(w + 2 * aire);
   cv.height = midaPx(h);
-  cv.style.width = `calc(var(--u) * ${w})`;
+  cv.style.width = `calc(var(--u) * ${w + 2 * aire})`;
   cv.style.height = `calc(var(--u) * ${h})`;
   const c = cv.getContext('2d');
-  const [bx, by, bw, bh] = SPRITES[nom].box;
+  const [, by, bw, bh] = SPRITES[nom].box;
   const [esq, dreta, dalt, baix] = volta(nom);
   // Píxels per unitat del dibuix: prou grossa, i que hi càpiga en totes les passes
-  const k = Math.min((cv.width * 0.94) / bw, (cv.height * 0.86) / bh, (cv.width * 0.98) / (dreta - esq), (cv.height * 0.98) / (baix - dalt));
-  const mig = cv.width / 2 / k - (bx + bw / 2);
-  const x = Math.max(cv.width * 0.01 / k - esq, Math.min(cv.width * 0.99 / k - dreta, mig));
+  const k = Math.min((ample * 0.94) / bw, (cv.height * 0.86) / bh, (ample * 0.98) / (dreta - esq), (cv.height * 0.98) / (baix - dalt));
+  let x = null;
   const y = Math.max(cv.height * 0.01 / k - dalt, Math.min(cv.height * 0.99 / k - baix, cv.height / k - 3 - (by + bh)));
   let t0 = 0;
   const pinta = (t) => {
     if (t0 && !cv.isConnected) return;
     t0 = t0 || t;
+    if (x === null) x = Math.max((cv.width * 0.01) / k - esq, Math.min((cv.width * 0.99) / k - dreta, cv.width / 2 / k - migDe(nom)));
     const f = ((t - t0) / 1000) * 7.5;
     const quiet = ACC.calm;
     c.setTransform(k, 0, 0, k, 0, 0);

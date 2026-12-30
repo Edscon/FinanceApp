@@ -122,8 +122,10 @@ module.exports = async (page, shot) => {
     await net('la llista');
     // L'arca del ferrer: es tria el lloc i deu de cop surten d'aquell lloc. Amb dues claus no n'hi ha prou: es paguen amb safirs, i les claus es queden
     await targ('ferrer').scrollIntoViewIfNeeded();
+    must((await R(() => window.rebot.save.obres.tria)) === null, 'de sèrie, l’arca ha d’anar a l’atzar');
     await targ('ferrer').locator('.lloc').click();
     await be('de quin lloc');
+    must((await page.locator('.lloc-gran.triat').getAttribute('data-id')) === 'atzar', 'no surt triat l’atzar');
     await foto('lloc');
     await page.locator('.lloc-gran[data-id=guants]').click();
     await page.waitForTimeout(400);

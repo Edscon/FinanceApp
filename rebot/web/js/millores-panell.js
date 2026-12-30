@@ -221,7 +221,7 @@ export function millores(c) {
   pinta();
   const marc = el('div', 'marc-atzar');
   marc.append(tauler);
-  body.append(casella, marc, diu, boto);
+  body.append(casella, marc, boto, diu);
   c.mid.append(body);
   return body;
 }

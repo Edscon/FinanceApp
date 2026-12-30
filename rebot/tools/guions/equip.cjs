@@ -359,7 +359,7 @@ module.exports = async (page, shot) => {
     await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; E.cua.length = 0; E.s.need = 1e9; E.pilot = (s) => { if (s.hero.hp < 10) [s.hero.hp, s.hero.maxHp] = [15, 18]; return { x: Math.cos(s.t), y: Math.sin(s.t) }; }; });
     const vist = await R(() => {
       const L = new Set();
-      for (let i = 0; i < 1800; i++) {
+      for (let i = 0; i < 3600 && L.size < 2; i++) {
         window.rebot.EIXAM.estat().s.gold = 0; // que no obri cap cofre
         if (document.querySelector('.vel.on')) window.rebotBack();
         window.rebot.steps(1);

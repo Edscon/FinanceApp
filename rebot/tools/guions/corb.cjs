@@ -88,7 +88,7 @@ module.exports = async (page, shot) => {
     await espera();
     await page.click('.grup-corb[data-grup=mes]');
     await espera();
-    await page.locator('.lot-corb[data-id=corb_mes3] .cosa-lot').filter({ hasText: '10' }).first().click();
+    await page.locator('.lot-corb[data-id=corb_mes3] .cosa-lot').filter({ hasText: /^\s*8\s*$/ }).first().click();
     await espera(700);
     const que = await R(() => { const v = document.querySelector('.vel.on'); return [!!v.querySelector('canvas, img'), v.innerText]; });
     must(que[0] && /fragment|shards|조각/i.test(que[1]), `els fragments del lot no diuen de qui són: ${que[1].slice(0, 160)}`);

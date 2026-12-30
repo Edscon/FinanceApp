@@ -612,7 +612,7 @@ export const PISTES = ['ulti', 'cofre', 'portal', 'indret', 'esclat', 'temps', '
 // distància de l'heroi; alhora: quants n'hi pot haver per terra dels que surten sols; perd: a partir de quina distància es perd; agafa: de com a prop se n'ha de passar.
 // fort, mini i tranquil: les possibilitats que té de deixar-ne un cada enemic fort, cada minicap i cada tranquil. tope: els que dona un mapa de nou minuts, com a
 // molt; cap: els del cap final, a part
-export const GRANATS = { primer: [15, 32], cada: [20, 38], lluny: [80, 145], alhora: 4, perd: 460, agafa: 13, fort: 0.12, mini: 0.8, tranquil: 1, tope: 18, cap: 4 };
+export const GRANATS = { primer: [15, 32], cada: [20, 38], lluny: [80, 145], alhora: 4, perd: 460, agafa: 13, fort: 0.12, mini: 1, tranquil: 1, tope: 18, cap: 4 };
 
 export const VIATGE = {
   dura: 300, avisos: [60, 10], ve: 2.4, desperta: 78, brot: 22,
@@ -624,12 +624,12 @@ export const VIATGE = {
   gent: { mapa: [0, 3.3, 5.3, 12.5], rellotge: [8.5, 8.2, 8.2, 0], segon: 1 / 18 },
   vida: { mapa: [0, 16.5, 44, 47], rellotge: [9.6, 14.2, 24, 0], segon: 1 / 13 },
   xp: [1.4, 2.2, 3.1, 1],
-  fort: { elit: 1.9, mini: 0.95, calma: 4 }, // per quant es multiplica, aquí, la vida dels enemics forts, dels minicaps i dels tranquils (aquests, respecte del fort del mapa)
+  fort: { elit: 1.9, mini: 0.76, calma: 4 }, // per quant es multiplica, aquí, la vida dels enemics forts, dels minicaps i dels tranquils (aquests, respecte del fort del mapa)
   forts: {
     dia: [
-      [[120, 0], [142, 1], [170, 0], [198, 1], [228, 1, 0], [258, 1, 0]],
-      [[120, 0], [143, 1], [165, 0], [187, 1, 0], [210, 0], [232, 1, 0], [258, 1, 0]],
-      [[120, 0], [143, 1], [165, 0], [187, 1, 0], [210, 0], [232, 1, 0], [258, 1, 0]],
+      [[120, 0], [144, 1], [170, 0], [204, 1], [228, 0], [258, 1, 0]],
+      [[120, 0], [146, 1], [168, 0], [189, 0], [211, 1, 0], [234, 0], [258, 1, 0]],
+      [[120, 0], [146, 1], [168, 0], [189, 0], [211, 1, 0], [234, 0], [258, 1, 0]],
       [],
     ],
     cada: 50, min: 14,
@@ -647,9 +647,11 @@ export const VIATGE = {
 // fins: on s'arriba, comptat en mapes del viatge (vegeu `lluny`): el mal, la llum i el que costen els fanals van d'un número a l'altre de les llistes de VIATGE
 // or: per quant es multiplica el que val un cofre. fort: la vida dels enemics forts, dels minicaps i dels tranquils, al principi i al final (cada mapa té els seus, i al viatge
 //   surten en hores diferents). entre: des de quan i fins quan passa d'una a l'altra. fi: el que es veu un cop vençut el cap
-// dur i durcap: el que es corregeix a cada mapa perquè tots siguin igual de difícils, la vida dels enemics i la del cap final (mesurat amb tools/eixam.mjs,
-//   UN=si). normal: en dificultat normal, en canvi, els mapes van de més fàcil a més difícil: la vida de tots, cap final inclòs. capcop: el que treu de més cada cop mentre hi ha el cap. graus: per quant més es multiplica la vida de cada dificultat (vegeu GRAUS)
-// infern: a l'Infern, que és el que obre el mapa següent, també van de més fàcil a més difícil: [la vida de tots, els mitjos cors de menys per cop que al viatge]
+// dur i durcap: el que es corregeix a cada mapa perquè tots siguin igual de difícils, la vida dels enemics i la del cap final (mesurat amb tools/eixam.mjs, UN=si).
+// ordre: com es passa de fàcil a difícil: per a cada mapa i cada grau, [per quant es multiplica la vida de tots, cap final inclòs; els mitjos cors de menys per cop que
+//   al viatge]. Mesurat amb tools/corba.mjs, amb el que es porta de debò quan s'hi arriba, perquè cap pas no sigui un salt. A l'Abisme, de nivell en nivell, tots els
+//   mapes es van igualant: al fons de tot ja no es descompta res.
+// capcop: el que treu de més cada cop mentre hi ha el cap.
 export const UN = {
   dura: 540, avisos: [180, 60, 10], desperta: 88, brot: 22, fins: 0.8, or: 1,
   corba: {
@@ -657,13 +659,18 @@ export const UN = {
     vida: [[0, 0], [0.18, 0.06], [0.36, 0.17], [0.55, 0.34], [0.75, 0.62], [1, 1]],
   },
   gent: 11, vida: 24.5, segon: { gent: 1 / 18, vida: 1 / 13 },
-  forts: [[122, 0], [150, 1], [180, 0], [210, 0], [240, 1], [280, 0], [320, 1, 0], [360, 0], [400, 1, 0], [435, 0], [468, 1, 0], [500, 1, 0]], cada: 34,
-  fort: { elit: [720, 190], mini: [3300, 430], calma: [6000, 520], entre: [0.35, 0.8], minigraus: [1, 0.7, 0.65, 0.65] },
-  graus: [1, 2.7, 5, 15], capgraus: [1, 2.1, 3.2, 4.9], vidacap: 1200000,
-  durcap: { cementiri: 1, panta: 1.15, farga: 1.4, vila: 0.9, geoda: 0.9 }, capcop: 1.5,
+  forts: [[122, 0], [156, 1], [184, 0], [212, 0], [244, 1], [280, 0], [332, 1, 0], [364, 0], [394, 0], [420, 1, 0], [456, 0], [500, 1, 0]], cada: 34,
+  fort: { elit: [720, 190], mini: [2640, 344], calma: [6000, 520], entre: [0.35, 0.8], minigraus: [1, 0.7, 0.65, 0.65] },
+  vidacap: 1200000,
+  durcap: { cementiri: 0.75, panta: 1.15, farga: 1.4, vila: 0.9, geoda: 0.9 }, capcop: 1.5,
   dur: { cementiri: 1, panta: 0.74, farga: 0.7, vila: 0.9, geoda: 0.78 },
-  normal: { cementiri: 0.28, panta: 0.45, farga: 0.9, vila: 1.15, geoda: 1.3 },
-  infern: { cementiri: [0.58, 1.9], panta: [1, 1.7], farga: [1.3, 1.4], vila: [1.7, 1], geoda: [1.9, 0.9] },
+  ordre: {
+    cementiri: [[0.11, 0.5], [0.17, 2], [0.22, 3.5], [0.38, 4]],
+    panta: [[0.32, 0], [0.36, 2], [0.36, 3.4], [0.62, 3.8]],
+    farga: [[0.78, 0], [0.72, 1.8], [0.58, 3], [0.8, 3.5]],
+    vila: [[1.1, 0], [0.95, 1.6], [0.88, 2.8], [1.05, 3.2]],
+    geoda: [[1.3, 0], [1.05, 1.5], [0.9, 2.6], [1.2, 3]],
+  },
   fi: 3.4,
 };
 // El valor en un punt d'una corba feta de trams rectes: [[on, quant], …]
@@ -684,8 +691,8 @@ export const SORRA = {
   gent: [[0, 0.6], [1.5, 1.3], [3, 2.4], [5, 4.3], [7.5, 6.8], [10, 10]],
   vida: [[0, 0], [1.5, 0.6], [3, 1.7], [5, 4.2], [7.5, 8.6], [10, 14]],
   mes: { gent: 0.9, vida: 1.15, cop: 0.5, pressa: 7, ferm: 0.12, corren: [0.03, 1.2] },
-  fort: { elit: [330, 170], mini: [1900, 420] },
-  forts: { primer: 120, cada: 42, menys: 2.6, min: 13, mini: 3, dos: 7 },
+  fort: { elit: [330, 170], mini: [1520, 336] },
+  forts: { primer: 120, cada: 42, menys: 2.6, min: 13, mini: 4, dos: 7 },
   cofre: [14, 26, 3], gerra: [30, 38, 3],
   nivell: 5, grau: 2, millora: 5,
 };
@@ -780,12 +787,12 @@ export const FETS = {
   banda: { nit: 'vila', name: 'La banda toca', sub: 'Quan sona, corren. Quan calla, són teus', icon: 'tr_corn', dura: 15 },
   veta: { nit: 'geoda', name: 'S’obre una veta', sub: 'Trenca els cristalls d’or abans que s’enfonsin', icon: 'veta', dura: 26 },
 };
-// Els monstres tranquils: quin hi ha a cada mapa, i com van. primer, cada: els segons fins al primer i d'un a l'altre, [mínim, el que pot variar]. vius: quants n'hi ha alhora.
-// prop: a quina distància de l'heroi surten. lluny: a partir d'on es considera que l'ha deixat enrere. veu: des d'on se'n diu el nom, el primer cop. r: fins on l'heroi es pot
-// acostar sense que els seus atacs el toquin. v: com camina. (La vida que tenen, a UN.fort.calma i a VIATGE.fort.) fi: quan falten tants segons, ja no en surten. or: el que
-// deixa, comptat en cofres
+// Els monstres tranquils: quin hi ha a cada mapa, i com van. En surt un de sol en tota la partida, també al viatge. surt: a quin segon arriba, [mínim, el que pot variar]. torna: si
+// l'heroi ha tirat cap a un altre cantó i no l'ha arribat a veure, els segons fins que el troba en un altre lloc. vora: a quina distància de la vora de la pantalla surt, i obert, l'angle que fa amb els costats. lluny: a partir d'on
+// es considera que l'ha deixat enrere. veu: des d'on se'n diu el nom, el primer cop. r: fins on l'heroi es pot acostar sense que els seus atacs el toquin. v: com camina. (La vida
+// que té, a UN.fort.calma i a VIATGE.fort.) fi: quan falten tants segons, ja no surt. or: el que deixa, comptat en cofres. safirs: els del seu cofre, a cada dificultat
 export const TRANQUILS = { cementiri: 'boc', panta: 'tortuga', farga: 'salamandra', vila: 'mulassa', geoda: 'escarabat' };
-export const CALMA = { primer: 125, cada: [62, 24], vius: 2, prop: [150, 80], lluny: 520, veu: 105, r: 44, v: 7, fi: 60, or: 0.8 };
+export const CALMA = { surt: [130, 130], torna: 7, vora: 30, obert: 1.6, lluny: 440, veu: 105, r: 44, v: 7, fi: 60, or: 0.8, safirs: [10, 15, 20, 25] };
 // La banda de la Vila: els segons que sona i els que calla, i per quant es multiplica la pressa dels enemics mentrestant
 export const BANDA = { sona: 0.62, calla: 0.95, corre: 2.1, para: 0.04 };
 // Segons fins al primer i entre l'un i l'altre: [mínim, el que pot variar]
@@ -870,7 +877,14 @@ export const grauDe = (n) => GRAUS[Math.max(0, Math.min(MAX_GRAU, n || 0))];
 // vida: la dels enemics i la del cap final, (1 + n/vida[0])^vida[1] vegades. cop: mitjos cors de més per cada cop, per nivell. aviat i pas: els de l'Abisme van
 // fins a aquests al cap de tants nivells: [a quant arriba, en quants]. punts i sort: el que hi suma cada nivell (la sort, fins a sortMax).
 // gros: cada quants nivells hi ha un premi gros. net: amb quina part de la vida s'ha d'acabar per baixar dos nivells de cop, o tres
-export const FONS = { max: 440, vida: [493, 0.93], cop: 0.0077, aviat: [0.4, 440], pas: [1.2, 440], punts: 0.05, sort: 0.02, sortMax: 1.5, gros: 5, net: [0.5, 0.8] };
+export const FONS = { max: 440, vida: [55, 1.5], cop: 0.0077, aviat: [0.4, 440], pas: [1.2, 440], punts: 0.05, sort: 0.02, sortMax: 1.5, gros: 5, net: [0.5, 0.8] };
+// En un mapa sol, el que hi toca per l'ordre en què es juga (vegeu UN.ordre)
+export function ordreDe(s) {
+  const o = s.un && UN.ordre[s.nit] && UN.ordre[s.nit][s.grau];
+  if (!o || !s.fons) return o || [1, 0];
+  const x = s.fons / FONS.max;
+  return [o[0] ** (1 - x), o[1] * (1 - x)];
+}
 export const vidaFons = (n) => (n ? (1 + n / FONS.vida[0]) ** FONS.vida[1] : 1);
 const FONDARIES = new Map();
 export function grauFons(n) {
@@ -889,7 +903,7 @@ export const durDe = (s) => (s.fons ? grauFons(s.fons) : grauDe(s.grau));
 // entrés de cop, el viatge es decidiria als dos primers minuts, quan encara no es porta gairebé res (mesurat: hi queien gairebé totes les morts).
 export const GRAU_PES = [0.35, 0.45, 0.55, 0.75];
 // mapa: quin fa, al viatge; en un sol mapa, null. fons: el nivell de l'Abisme, si n'hi ha
-export const vidaPlena = (n, mapa = 0, fons = 0) => vidaFons(fons) * grauDe(n).hp * (mapa == null ? UN.graus : VIATGE.graus[mapa])[GRAUS.indexOf(grauDe(n))];
+export const vidaPlena = (n, mapa = 0, fons = 0) => vidaFons(fons) * grauDe(n).hp * (mapa == null ? 1 : VIATGE.graus[mapa][GRAUS.indexOf(grauDe(n))]);
 export const vidaGrau = (n, etapa, mapa = 0, fons = 0) => 1 + (vidaPlena(n, mapa, fons) - 1) * (mapa ? 1 : GRAU_PES[etapa] ?? 1);
 // Enemics que hi havia hagut i ja no hi són: si una nit desada en té, es reprèn sense ells
 export const RETIRATS = ['ull'];

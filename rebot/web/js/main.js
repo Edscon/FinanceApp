@@ -28,6 +28,7 @@ import * as ARENA from './arena.js';
 import * as COMPTE from './compte.js';
 import * as CONNEXIO from './connexio.js';
 import { entrada } from './compte-panell.js';
+import { reinici } from './reinici-panell.js';
 import * as SERVEIS from './serveis.js';
 import { escolta } from './que-es.js';
 import { puja } from './llistes.js';
@@ -258,11 +259,19 @@ function openSettings() {
       llengua(code);
       openSettings();
     },
-    onReset: () => {
-      const fresh = META.newSave();
-      fresh.opts = save.opts;
-      canviaPartida(fresh);
-    },
+    onReset: () => reinici({
+      save,
+      torna: openSettings,
+      fes: () => {
+        SAVE.clearRun();
+        SAVE.clearNit();
+        Object.assign(ses, { pending: 0, first: true, tips: {}, tutor: false, nudges: 0, stung: {} });
+        UI.comDeNou();
+        canviaPartida(META.deZero(save));
+        CONNEXIO.buida(true); // i la còpia, al moment: la d'abans no ha de tornar
+        SERVEIS.reclama();
+      },
+    }),
   });
 }
 
@@ -715,7 +724,8 @@ function finish(won, quit = false) {
   const zone = RUN.zonesOf(run)[run.zone];
   const opened = META.opens(save, run);
   MISSIONS.refresca(save, today(), META.openIds(save));
-  const loot = META.bankRun(save, run);
+  const { safirs: blaus, ...loot } = META.bankRun(save, run);
+  loot.blaus = blaus;
   // I l'avenç dels seus reptes passa al desat
   const mastery = META.bankMastery(save, run);
   SAVE.store(save);
@@ -741,7 +751,7 @@ function finish(won, quit = false) {
       SAVE.store(save);
       return mes;
     },
-    onDone: () => openCamp({ granats: loot.granats, cofres: loot.claus }),
+    onDone: () => openCamp({ granats: loot.granats, safirs: loot.blaus, cofres: loot.claus }),
   });
 }
 
@@ -1613,13 +1623,14 @@ function onEvent(ev) {
         });
         break;
       }
-      g.banner = { text: 'Sala neta', t: 0, dur: 0.95, color: PAL.spiritHot };
+      const guany = T('+{n} safirs', { n: COFRES.safirsSala(run) });
+      g.banner = { text: 'Sala neta', sub: guany, t: 0, dur: 1.15, color: PAL.spiritHot };
       // Sala de repte: el premi és millor si s'ha complert la condició
       let won = true;
       if (g.challenge) {
         won = !g.challenge.lost && RUN.challengeDone(g.challenge, { turns: s.turn, hurt: s.stats.hurt });
         g.challenge.done = won;
-        g.banner = won ? { text: 'Repte superat', t: 0, dur: 1.3, color: PAL.gold } : { text: 'Sala neta', sub: 'El repte s’ha perdut', t: 0, dur: 1.5, color: PAL.pale };
+        g.banner = won ? { text: 'Repte superat', sub: guany, t: 0, dur: 1.3, color: PAL.gold } : { text: 'Sala neta', sub: 'El repte s’ha perdut', t: 0, dur: 1.5, color: PAL.pale };
       }
       const rw = RUN.rewardOf(run, s.kind, won);
       if (rw) {

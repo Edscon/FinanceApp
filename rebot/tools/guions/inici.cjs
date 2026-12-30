@@ -80,7 +80,7 @@ module.exports = async (page, shot) => {
     // I tota la resta, d'un cop
     await page.click('.recull-tot');
     await page.waitForTimeout(400);
-    must((await confirma(page)).join() === 'de-torxes 1', 'en recollir-ho tot falta el segon cofre');
+    must((await confirma(page)).join().trim() === 'de-torxes', 'en recollir-ho tot falta el segon cofre'); // una de sola va sense xifra
     must((await segells()) === 50 && !(await page.locator('.tasca.cobra').count()) && (await page.locator('.recull-tot').isDisabled()), 'encara queda alguna cosa per recollir');
     // La setmana, el mes i les fites, a la tira de baix
     for (const g of ['set', 'mes', 'fites']) {

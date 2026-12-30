@@ -37,7 +37,8 @@ function preus() {
   COMPRES.demanaPreus().then((si) => (si ? !isOpen() && hubRefresh() : setTimeout(preus, 20000)));
 }
 
-async function reclama() {
+// (després de començar de zero, també: el passi que encara dura no es perd)
+export async function reclama() {
   const L = await COMPRES.pendents();
   if (L) arribats.push(...L);
   alInici();
@@ -86,7 +87,8 @@ export async function delNuvol() {
   const text = await CONNEXIO.nuvol();
   if (text === null) return;
   const seva = text && SAVE.llegeix(text);
-  if (seva && COMPTE.avenc(seva) > COMPTE.avenc(o.save) && (!COMPTE.avenc(o.save) || await tria(seva))) {
+  // En un mòbil nou es posa sola; a qui ha tornat a començar expressament se li pregunta
+  if (seva && COMPTE.avenc(seva) > COMPTE.avenc(o.save) && ((!COMPTE.avenc(o.save) && !o.save.compte.nou) || await tria(seva))) {
     o.canvia(text);
     o.save.compte.com = 'google';
   }

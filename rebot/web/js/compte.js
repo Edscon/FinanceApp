@@ -3,7 +3,8 @@
 import { dona } from './monedes.js';
 
 // com: '' mentre no s'ha triat com entrar-hi; després, 'convidat' o 'google'. nom: el que es veu al rànquing. codi: el propi. n: els amics que l'han fet servir.
-// cobrats: els premis que ja s'han recollit, un bit cada un. de: el codi d'amic que s'hi ha posat. mirat: ja s'ha mirat si l'enllaç d'instal·lació en portava un
+// cobrats: els premis que ja s'han recollit, un bit cada un. de: el codi d'amic que s'hi ha posat. mirat: ja s'ha mirat si l'enllaç d'instal·lació en portava un.
+// nou: ha reiniciat el progrés expressament
 export const buit = () => ({ com: '', nom: '', codi: '', n: 0, cobrats: 0, de: '' });
 
 // ---------- El nom ----------
@@ -102,6 +103,7 @@ export function normalitza(s, raw, num) {
     cobrats: num(q.cobrats) & ((1 << PREMIS.length) - 1),
     de: codiBe(q.de) || '',
     ...(q.mirat ? { mirat: true } : {}),
+    ...(q.nou ? { nou: true } : {}),
   };
   const jugava = num(raw.stats && raw.stats.runs) + num(raw.stats && raw.stats.nits) > 0;
   if (s.compte.com ? !s.compte.nom || !s.compte.codi : jugava) entra(s, s.compte.com || 'convidat');

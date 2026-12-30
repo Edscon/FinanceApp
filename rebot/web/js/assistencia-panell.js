@@ -16,6 +16,15 @@ import * as A from './audio.js';
 
 const COLOR = ['#e9e4d8', '#55a4e6', '#b07be0', '#ec8b3a']; // el de cada raresa d'heroi
 
+// L'últim dia: la peça de l'heroi, sola i grossa. Quantes n'hi ha, només si és més d'una
+function pecaGran(p) {
+  const q = el('div', 'peca-gran');
+  q.dataset.que = `frag:${p.frag}`;
+  q.append(fragmentEl(p.frag, 112));
+  if (p.n > 1) q.append(el('b', null, `×${p.n}`));
+  return q;
+}
+
 // Les caixes d'un premi, una per cosa
 function caixes(p, mida) {
   const L = [];
@@ -46,16 +55,11 @@ export function assistencia(c) {
     q.dataset.dia = i + 1;
     if (ultim) q.style.setProperty('--c', COLOR[rarDe(p.frag)]);
     frame(q, { fill: avui ? '#2a2023' : '#141318', inner: avui ? '#d8584a' : ultim ? COLOR[rarDe(p.frag)] : '#4d4a52', line: avui ? 2.2 : 1.6, shade: 0.1, light: 0.02, k: 2, seed: 41 + i });
-    const L = caixes(p, ultim ? 62 : p.cofre && p.peca ? 37 : 50);
+    const L = ultim && p.frag ? [pecaGran(p)] : caixes(p, p.cofre && p.peca ? 37 : 50);
     const coses = el('div', `coses-dia n${L.length}`);
     coses.append(...L);
-    const cap = el('span', 'quin-dia', T('Dia {n}', { n: i + 1 }));
-    if (ultim) {
-      const tx = el('div', 'tx');
-      tx.append(cap, el('p', null, 'Fragments d’heroi, mai d’un de comú'));
-      q.append(tx, coses);
-    } else q.append(cap, coses);
-    if (pres) q.append(iconEl('segellat', ultim ? 54 : 46));
+    q.append(el('span', 'quin-dia', T('Dia {n}', { n: i + 1 })), coses);
+    if (pres) q.append(iconEl('segellat', ultim ? 78 : 46));
     graella.append(q);
   });
   const b = button(E.ara ? 'Reclama' : 'Torna demà', () => {
@@ -65,7 +69,7 @@ export function assistencia(c) {
     const q = graella.children[E.i];
     q.classList.add('pres', 'cau');
     q.classList.remove('avui');
-    q.append(iconEl('segellat', E.i === ASSIST.DIES - 1 ? 54 : 46));
+    q.append(iconEl('segellat', E.i === ASSIST.DIES - 1 ? 78 : 46));
     b.disabled = true;
     A.play('segell');
     setTimeout(() => {

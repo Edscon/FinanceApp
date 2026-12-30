@@ -86,10 +86,13 @@ function rough(W, H, inset, seed, cut = 2.2) {
 // `o.fill`: null si no n'ha de tenir. `o.marc`: un marc pintat (marcs.js) en lloc del de tinta; el llenç és una mica més gros que la targeta, perquè en sobresurt
 function drawFrame(cv, w, h, o) {
   const dpr = dprOf();
-  const k = unit() * (o.k || 2.3); // píxels de pantalla per unitat de tinta
+  // píxels de pantalla per unitat de tinta. En una caixa petita la vora s'aprima, perquè el filet no es mengi el lloc del que hi ha a dins
+  const prim = o.marc ? 1 : Math.max(0.68, Math.min(1, Math.min(w, h) / unit() / 54));
+  const k = unit() * (o.k || 2.3) * prim;
   const f = o.marc ? FORA * unit() : 0;
   cv.width = Math.max(1, Math.round((w + 2 * f) * dpr));
   cv.height = Math.max(1, Math.round((h + 2 * f) * dpr));
+  if (o.inner !== false && !o.marc) cv.fil = (3.4 * k) / unit(); // on és el filet, en unitats de pantalla: tools/repassa.cjs hi mira que res no el toqui
   const c = cv.getContext('2d');
   c.setTransform(dpr * k, 0, 0, dpr * k, f * dpr, f * dpr);
   const W = w / k;
@@ -103,8 +106,8 @@ function drawFrame(cv, w, h, o) {
     pintaMarc(c, o.marc, cv.width, cv.height, unit() * dpr);
     return;
   }
-  shape(c, edge, { fill: null, line: (o.line ?? 1.25) * 0.5, seed, stroke: o.stroke, amp: 0.06 });
-  if (o.inner !== false) shape(c, rough(W, H, 3.4, seed + 7, 1.6), { fill: null, line: 0.26, seed: seed + 7, stroke: o.inner || RAR_LINE[0], amp: 0.05 });
+  shape(c, edge, { fill: null, line: ((o.line ?? 1.25) * 0.5) / Math.sqrt(prim), seed, stroke: o.stroke, amp: 0.06 });
+  if (o.inner !== false) shape(c, rough(W, H, 3.4, seed + 7, 1.6), { fill: null, line: 0.26 / Math.sqrt(prim), seed: seed + 7, stroke: o.inner || RAR_LINE[0], amp: 0.05 });
 }
 
 // Posa un marc de fons a un element (es redibuixa si canvia de mida)
@@ -862,6 +865,14 @@ export function hubOpen(tab, sub = null, flash = null) {
   c.feina = null;
   hubRefresh(tab && flash);
 }
+// La posa a la vista i li fa una crida: el cofre que es pot obrir, quan és una missió la que hi porta
+export function hubMira(id) {
+  const x = camp && camp.list && camp.list.querySelector(`[data-id="${id}"]`);
+  if (!x) return;
+  const L = camp.list;
+  L.scrollTop += x.getBoundingClientRect().top - L.getBoundingClientRect().top - (L.clientHeight - x.offsetHeight) / 2;
+  x.classList.add('crida');
+}
 
 // L'inici: la missió que toca a dalt, els botons als costats, l'heroi (dibuixat a sota, vegeu inici.js) amb el seu nivell, i el botó de jugar
 function home(c) {
@@ -1093,6 +1104,7 @@ function relicEntry(save, r) {
 // o: { save, day, premi, assist, stats(), onStart, onChange(kind, id), onSettings }. premi: el que s'acaba de guanyar, si se'n ve d'una partida. assist: si
 // l'assistència ha de sortir sola el primer cop del dia
 let assistida = 0; // l'últim dia que ha sortit sola
+export const comDeNou = () => (assistida = 0); // qui torna a començar la troba com el primer dia
 export function hub(o) {
   hubClose();
   close(true);
@@ -1406,7 +1418,7 @@ export function settings(o) {
   body.append(o.run ? peu : torna);
   const segon = o.onSkip ? button('Salta el tutorial', done(o.onSkip), 'fluix')
     : o.run ? sureButton('Abandona la partida', 'Segur? Torna a tocar per abandonar', done(o.onQuit))
-      : sureButton('Esborra el progrés', 'Segur? Es perd tot. Torna a tocar', done(o.onReset));
+      : button('Reinicia el progrés', done(o.onReset), 'fluix');
   body.append(segon);
   if (!o.run && !o.onSkip) body.append(el('p', 'versio', `Rebot ${VERSION}`));
   show(body, 'fosc').back = done(o.onClose);

@@ -40,7 +40,7 @@ const DE_TORN = [
   M('fusions', 'fusions', 2, 20, 'Aliatge', 'Fes {n} fusions a l’Eixam.'),
   M('reaccions', 'reaccions', 300, 20, 'Reacció en cadena', 'Fes {n} reaccions a l’Eixam.'),
   M('compres', 'compres', 2, 20, 'Bon client', 'Compra {n} coses al Mercader de l’Eixam.'),
-  M('tranquils', 'tranquils', 2, 20, 'Qui la busca, la troba', 'Venç {n} monstres tranquils a l’Eixam.'),
+  M('tranquils', 'tranquils', 1, 20, 'Qui la busca, la troba', 'Venç un monstre tranquil a l’Eixam.'),
   M('nivell', 'nivell', 16, 20, 'Cada cop més fort', 'Arriba al nivell {n} en una partida.', { max: true }),
   M('portals', 'portals', 2, 20, 'Camí del far', 'Travessa {n} portals al viatge al far.', { when: 'far' }),
   M('ratxa', 'ratxa', 6, 20, 'Rebot net', 'Fes una ratxa de {n} rebots.', { max: true, rebots: true }),
@@ -65,7 +65,7 @@ const DE_MES = [
   M('m_masmorra', 'masmorra', 20, 10, 'Client de la masmorra', 'Baixa {n} cops a la masmorra dels safirs.'),
   M('m_arena', 'arena', 30, 10, 'Gladiador', 'Juga {n} cops a l’Arena.'),
   M('m_elits', 'elits', 150, 10, 'Caçador de monstres', 'Venç {n} enemics forts.'),
-  M('m_tranquils', 'tranquils', 15, 10, 'Mal veí', 'Venç {n} monstres tranquils a l’Eixam.'),
+  M('m_tranquils', 'tranquils', 10, 10, 'Mal veí', 'Venç {n} monstres tranquils a l’Eixam.'),
 ];
 // Les del primer dia, la primera setmana i el primer mes de qui comença: més fàcils de fer, i amb els cofres de la barra més bons (vegeu PRIMERS)
 export const PRIMERES = {

@@ -1,6 +1,6 @@
 // Les millores permanents: vuit rombes, un sol botó i la llum que va saltant.
 //   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=6000&millores=11" 360 760 2
-//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=400" 360 640 2
+//   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=4000" 360 640 2
 //   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=60000&millores=70&idioma=es" 360 760 2
 //   node tools/play.cjs tools/guions/millores.cjs "captura=una&granats=20000&millores=33&idioma=en" 360 640 2
 //   node tools/play.cjs tools/guions/millores.cjs "captura=salta&granats=140000&millores=74" 360 760 2
@@ -32,7 +32,7 @@ module.exports = async (page, shot) => {
     const nav = r(document.querySelector('.pestanya')).top;
     for (const e of document.querySelectorAll('.losang, .salta, .millora-una, .explica')) if (r(e).left < 0 || r(e).right > innerWidth + 0.5 || r(e).bottom > nav + 1) dolents.push(e.className);
     for (const e of document.querySelectorAll('.losang .nom b')) if (r(e).width > r(e.parentNode).width || r(e).height > r(e.parentNode).height + 1) dolents.push(e.textContent);
-    if (r(document.querySelector('.explica')).bottom > r(document.querySelector('.millora-una')).top + 1) dolents.push('explica');
+    if (r(document.querySelector('.millora-una')).bottom > r(document.querySelector('.explica')).top + 1) dolents.push('explica');
     return dolents;
   });
   const bones = async () => {

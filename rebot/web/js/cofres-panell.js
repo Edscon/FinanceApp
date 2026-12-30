@@ -166,12 +166,13 @@ function bo(c, id) {
   nom.append(el('i', 'rombet'), el('span', null, D[id].name));
   tx.append(nom);
   if (D[id].lloc) {
-    const l = save.obres.lloc;
+    const l = save.obres.tria;
+    const nomLloc = l ? LLOCS[l].name : 'A l’atzar';
     const b = el('button', 'lloc');
     b.type = 'button';
     frame(b, { fill: '#26242b', inner: false, line: 1, brush: 4, k: 2, seed: 47 });
-    b.append(iconEl(iconaDe(MODELS[l][0]), 21), el('span', null, LLOCS[l].name), el('small', null, 'Canvia'));
-    b.setAttribute('aria-label', put(`${tr(LLOCS[l].name)}. ${tr('Canvia de lloc')}`));
+    b.append(iconEl(l ? iconaDe(MODELS[l][0]) : 'tr_dau', 21), el('span', null, nomLloc), el('small', null, l ? 'Canvia' : 'Tria'));
+    b.setAttribute('aria-label', put(`${tr(nomLloc)}. ${tr('Canvia de lloc')}`));
     b.addEventListener('click', () => {
       A.play('tap');
       triaLloc(c);
@@ -316,7 +317,8 @@ function contingut(c, id) {
   if (d.nivells) list.append(espai(T('Nivell {n}', { n: COFRES.nivellTriat(save) })));
   list.append(taula(grausDe(id, COFRES.nivellTriat(save))));
   const g = el('div', 'quadrets');
-  for (const m of d.lloc ? MODELS[save.obres.lloc] : PECA_IDS) {
+  const demanat = d.lloc && save.obres.tria;
+  for (const m of demanat ? MODELS[demanat] : PECA_IDS) {
     const b = el('button', 'quadret');
     b.type = 'button';
     b.dataset.id = m;
@@ -329,7 +331,7 @@ function contingut(c, id) {
     });
     g.append(b);
   }
-  list.append(espai(d.lloc ? LLOCS[save.obres.lloc].name : 'Una peça d’equip'), g, espai('I també'));
+  list.append(espai(demanat ? LLOCS[demanat].name : 'Una peça d’equip'), g, espai('I també'));
   const mes = el('div', 'mes-coses');
   const granats = el('span');
   granats.append(iconEl('granat', 22), el('b', null, `${d.granats[0]}–${d.granats[1]}`));
@@ -447,17 +449,19 @@ function probabilitats(c, id) {
   show(body, 'fosc').back = fi;
 }
 
-// L'arca del ferrer: de quin lloc del cos ha de ser la peça
+// L'arca del ferrer: si no es toca res, la peça surt a l'atzar; qui en vulgui una de concreta, en tria el lloc
 function triaLloc(c) {
   const { save } = c.o;
-  const { body, list } = finestraDe('ferrer', 'Per a quin lloc?', 'Totes les peces que surtin de l’arca seran d’aquest.', 'de-llocs');
+  const { body, list } = finestraDe('ferrer', 'Per a quin lloc?', 'Si en tries un, totes les peces de l’arca seran d’aquell lloc.', 'de-llocs');
   const g = el('div', 'llocs');
-  for (const l of LLOC_IDS) {
-    const b = el('button', `lloc-gran${save.obres.lloc === l ? ' triat' : ''}`);
+  for (const l of [null, ...LLOC_IDS]) {
+    const triat = save.obres.tria === l;
+    const b = el('button', `lloc-gran${triat ? ' triat' : ''}${l ? '' : ' atzar'}`);
     b.type = 'button';
-    b.dataset.id = l;
-    frame(b, { fill: '#1d1c22', inner: save.obres.lloc === l ? '#7fd4ea' : '#4a4750', line: 1.4, k: 2, seed: hash(l) });
-    b.append(iconEl(iconaDe(MODELS[l][0]), 50), el('span', null, LLOCS[l].name), el('small', null, LLOCS[l].stat));
+    b.dataset.id = l || 'atzar';
+    frame(b, { fill: '#1d1c22', inner: triat ? '#7fd4ea' : '#4a4750', line: 1.4, k: 2, seed: hash(b.dataset.id) });
+    if (l) b.append(iconEl(iconaDe(MODELS[l][0]), 50), el('span', null, LLOCS[l].name), el('small', null, LLOCS[l].stat));
+    else b.append(iconEl('tr_dau', 44), el('span', null, 'A l’atzar'), el('small', null, 'Una peça de qualsevol lloc'));
     b.addEventListener('click', () => {
       A.play('pick');
       COFRES.triaLloc(save, l);

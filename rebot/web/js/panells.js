@@ -2,10 +2,11 @@
 // Cada funció omple `c.mid` amb una capçalera i una llista, com la resta de pestanyes del campament (vegeu ui.js).
 import { el, button, frame, iconEl, hubRefresh } from './ui.js';
 import * as META from './meta.js';
-import { DUNGEONS, BAIXADA, LEVELS } from './run.js';
+import { DUNGEONS, BAIXADA, LEVELS, lenOf } from './run.js';
+import { safirsOf } from './cofres.js';
 import * as PROESA from './proeses.js';
 import { receptari } from './eixam-panells.js';
-import { T, tr } from './i18n.js';
+import { T, tr, num } from './i18n.js';
 import * as A from './audio.js';
 import { paintCard } from './inici.js';
 import { prizeEl } from './monedes-panell.js';
@@ -65,11 +66,14 @@ export function modes(c) {
   const info = META.levelInfo(level);
   const say = level ? `${tr(info.rule)} ${T('+{n} % de vida i +{m} % de granats.', { n: info.hp, m: info.premi })}${info.deep ? ` ${tr('Hi ha un cap amagat al fons.')}` : ''}` : won > 0 ? 'Vençuda. Prova-la en una dificultat més alta.' : 'Venç-la per obrir la dificultat següent.';
   const row = el('div', 'peu');
+  // El que hi ha per guanyar: baixant fins al fons, en aquesta dificultat
+  const guany = el('div', 'guany-rebots');
+  guany.append(iconEl('safir', 22), el('span', null, T('Cada sala dona safirs: fins a {n} si arribes al fons.', { n: num(safirsOf({ won: true, zone: d.zones.length - 1, rooms: d.zones.length * lenOf({ dungeon: BAIXADA }) + (info.deep ? 1 : 0), level, dungeon: BAIXADA, deep: !!info.deep })) })));
   row.append(el('div', `desc avisnivell n${level}`, say), button('Entra', () => {
     META.setMode(save, false);
     c.start();
   }, 'entra'));
-  card.append(art, tx, tabs, row);
+  card.append(art, tx, tabs, guany, row);
   list.append(card);
   c.o.onChange('rebots', null); // el que caldrà si s'hi entra, que es vagi baixant
   c.mid.append(head('Rebots', 'Llança l’heroi i fes-lo rebotar, sala a sala.'), list);

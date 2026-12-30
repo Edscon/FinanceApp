@@ -923,8 +923,17 @@ module.exports = async (page, shot) => {
     must(await fins(12, 'E.s.foes.some((f) => f.type === "' + T[0] + '" && !f.calm)'), 'els atacs no el desperten');
     await R(() => window.rebot.steps(40));
     await shot(idioma ? `tranquil-${idioma}-2.jpg` : 'eixam-tranquil-enfadat.jpg');
-    await R(async (base) => { const X = await import(`${base}js/eixam.js`); const { s } = window.rebot.EIXAM.estat(); X.fereix(s, s.foes.find((f) => f.type && !f.dead && !f.calm && f.maxHp > 50), 1e9, { by: 'prova' }); }, base);
-    must(await mira('E.s.tranq.morts === 1 && E.s.cofres.some((c) => c.premi)'), 'no deixa cap cofre');
+    await R(async (base) => { const X = await import(`${base}js/eixam.js`); const { s } = window.rebot.EIXAM.estat(); s.need = 1e9; X.fereix(s, s.foes.find((f) => f.type && !f.dead && !f.calm && f.maxHp > 50), 1e9, { by: 'prova' }); }, base);
+    must(await mira('E.s.tranq.morts === 1 && E.s.cofres.some((c) => c.safirs)'), 'no deixa cap cofre');
+    // El seu cofre cau, es queda allà i, en tocar-lo, dona els safirs
+    await R(() => { window.rebot.EIXAM.estat().pilot = () => ({ x: 0, y: 0 }); });
+    await R(() => window.rebot.steps(70));
+    await shot(idioma ? `tranquil-${idioma}-3.jpg` : 'eixam-tranquil-cofre.jpg');
+    await R(() => { const { s } = window.rebot.EIXAM.estat(); const c = s.cofres.find((q) => q.safirs); s.hero.x = c.x - 13; s.hero.y = c.y + 2; });
+    must(await fins(4, 'E.s.blaus > 0'), 'el cofre no s’obre en tocar-lo');
+    await R(() => window.rebot.steps(16));
+    must(await mira('E.s.blaus > 0 && E.s.blaus === E.s.cofres.find((c) => c.safirs).safirs && E.s.phase === "joc"'), 'el cofre no dona els safirs');
+    await shot(idioma ? `tranquil-${idioma}-4.jpg` : 'eixam-tranquil-safirs.jpg');
     return;
   }
 

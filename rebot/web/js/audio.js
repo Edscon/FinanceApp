@@ -152,7 +152,6 @@ export function createEngine(ctx, obrer = null) {
   };
   if (obrer) obrer(TOTS_COPS, desaCop, true);
   const ultim = {};
-  let copAnt = -1; // quan ha estat l'últim cop en un enemic
   function cop(t, id, k = 1, to = 0, send = 0.12) {
     const { n, vol } = COPS[id];
     let m = Math.floor(tria() * n);
@@ -194,8 +193,10 @@ export function createEngine(ctx, obrer = null) {
     // f: força del cop, de 0 a 1. Un cop fort és més greu, més llarg i més ple.
     hit: (t, o) => {
       const f = o.f ?? 0.6;
-      cop(t, f > 0.7 ? 'cop' : 'carn', 0.8 + f * 0.5, -f * 2);
-      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.16 + f * 0.08, vol: 0.09 + f * 0.07, send: 0.3 });
+      tone(t, { f: 205 - f * 40, f1: 74 - f * 16, dur: 0.08 + f * 0.06, vol: 0.26 + f * 0.24 });
+      tone(t, { type: 'triangle', f: 430, f1: 170, dur: 0.07, vol: 0.12 + f * 0.12 });
+      noise(t, { f: 700 + f * 500, dur: 0.05 + f * 0.04, vol: 0.14 + f * 0.16 });
+      tone(t, { type: 'triangle', f: note(o.n ?? 0), dur: 0.16 + f * 0.08, vol: 0.11 + f * 0.09, send: 0.3 });
     },
     // Ratxa de rebots: una escala que puja, més llarga com més alta és la ratxa (k: 1, 2 o 3)
     streak: (t, o) => {
@@ -209,18 +210,23 @@ export function createEngine(ctx, obrer = null) {
       noise(t, { type: 'bandpass', f: 420, f1: 2600 + k * 300, dur: 0.24, vol: 0.13, q: 1.1, a: 0.05 });
       for (let i = 0; i < 3; i++) bell(t + 0.05 + i * 0.05, note(2 + k + i * 2), 0.075, 0.5);
     },
-    // Un cop en un enemic. crit: un de crític, amb més pes i un tall a sobre
+    // Un cop en un enemic: curt i rodó, sense res d'agut, que és el que més se sent. crit: el mateix, amb més pes
     soft: (t, o) => {
-      if (o.crit) cop(t, 'cop', 0.8, 1), cop(t, 'tall', 0.5, 3);
-      else cop(t, 'carn', t - copAnt < 0.16 ? 0.72 : 1); // quan en plouen, cada un més fluix
-      copAnt = t;
+      const k = o.crit ? 1.5 : 1;
+      tone(t, { f: o.crit ? 172 : 150, f1: o.crit ? 60 : 70, dur: 0.08 * k, vol: 0.2 * k });
+      noise(t, { f: o.crit ? 950 : 700, dur: 0.05 * k, vol: 0.12 * k });
     },
     clank: (t) => cop(t, 'metall'),
-    bonk: (t) => cop(t, 'cop'),
+    bonk: (t) => {
+      tone(t, { f: 125, f1: 52, dur: 0.14, vol: 0.5 });
+      tone(t, { type: 'triangle', f: 310, f1: 130, dur: 0.09, vol: 0.2 });
+      noise(t, { f: 700, dur: 0.06, vol: 0.28 });
+    },
     kill: (t, o) => {
-      cop(t, 'mort', o.big ? 1.2 : 1 + Math.min(0.3, (o.n || 0) * 0.04));
+      noise(t, { type: 'bandpass', f: 720, f1: 170, q: 1.2, dur: 0.22, vol: 0.42 });
+      tone(t, { f: 140, f1: 44, dur: 0.2, vol: 0.45 });
       // Amb ratxa, l'enemic cau amb la nota que toca: com més rebots, més aguda
-      if (o.n >= 3) bell(t + 0.02, note(Math.min(12, o.n)), 0.06, 0.6);
+      if (o.n >= 3) bell(t + 0.02, note(Math.min(12, o.n)), 0.05, 0.6);
       if (o.big) cop(t + 0.03, 'ensorra', 1, 0, 0.25);
     },
     fall: (t) => tone(t, { f: 520, f1: 90, dur: 0.4, vol: 0.16 }),
@@ -1217,8 +1223,8 @@ export function createEngine(ctx, obrer = null) {
     },
     // Interfície
     tap: (t) => cop(t, 'toc', 1, 0, 0.05),
-    // Canviar de pestanya: una porta que s'obre de cop
-    tab: (t) => cop(t, 'porta', 1, 0, 0.16),
+    // Canviar de pestanya: un cop sec de fusta
+    tab: (t) => cop(t, 'fusta', 1, 0, 0),
     buy: (t) => {
       cop(t, 'moneda', 1.1);
       cop(t + 0.09, 'moneda', 0.9, 3);

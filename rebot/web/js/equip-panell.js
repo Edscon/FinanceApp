@@ -1,11 +1,12 @@
 // equip-panell.js — la pestanya «Equip» del campament: l'heroi amb els sis llocs i, a sota, les peces que no porta cap heroi, amb la fitxa de cada una (el que dona, el que
 // obren els graus, millorar-la, equipar-la i vendre-la). Amb «Combina» i «Ven», un plafó tapa l'heroi i les peces es trien a la mateixa llista.
 // Les regles són a equip.js; aquí només s'ensenya i es toca.
-import { el, button, frame, iconEl, spriteEl, show, close, hubRefresh, shake } from './ui.js';
+import { el, button, frame, iconEl, show, close, hubRefresh, shake } from './ui.js';
 import * as EQ from './equip.js';
 import { MARC_RAR } from './eixam-panells.js';
 import { ARTEFACTES, MENES } from './eixam-dades.js';
 import { creu } from './mapes-panell.js';
+import { figuraEl } from './herois-panell.js';
 import { aconseguits } from './monedes-panell.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
@@ -159,7 +160,7 @@ function deLHeroi(c) {
     return col;
   });
   const mig = el('div', 'figura');
-  mig.append(spriteEl(save.hero, 150));
+  mig.append(figuraEl(save.hero, 152, 196, undefined, 24));
   nino.append(esq, mig, dre);
 
   const fila = el('div', 'dreceres');

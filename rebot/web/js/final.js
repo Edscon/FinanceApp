@@ -70,7 +70,7 @@ function encaixa(titol, card) {
   if (k < 1) titol.style.fontSize = `calc(${getComputedStyle(titol).fontSize} * ${k.toFixed(3)})`;
 }
 
-// El que s'ha guanyat, i el botó que ho multiplica, que surt per la dreta de la targeta
+// El que s'ha guanyat, i el botó que ho multiplica, al costat
 function guanys(card, loot, onMes) {
   card.append(el('hr'), el('span', 'que', 'Has guanyat'));
   const row = el('div', 'guanys');
@@ -101,8 +101,9 @@ function guanys(card, loot, onMes) {
     row.append(mes);
   }
   card.append(row);
-  if (loot.claus.length) {
+  if (loot.claus.length || loot.blaus) {
     const cr = el('div', 'cofres');
+    if (loot.blaus) cr.append(iconEl(MONEDES.safirs.icon, 28), el('b', 'blaus', `+${num(loot.blaus)}`)); // els del cofre del monstre tranquil
     for (const [id, n] of Object.entries(clausComptades({ cofres: loot.claus }))) cr.append(iconEl(iconaClau(id), 32), el('b', null, `×${n}`));
     card.append(cr);
   }

@@ -252,6 +252,7 @@ function prova(q) {
   else if (m) (s.mercat.n = Math.max(0, (+m || 1) - 1)), X.para(s);
   if (q.get('tranquil') === 'no') s.tranq.t = 1e9;
   else if (q.get('tranquil')) X.posaTranquil(s, s.hero.x + 62, s.hero.y - 12);
+  if (q.get('cofrecalma')) X.posaCofreCalma(s, s.hero.x + 44, s.hero.y + 6, +q.get('cofrecalma')); // ?cofrecalma=15: el cofre del monstre tranquil, amb quinze safirs
   if (q.get('fet') === 'no') s.fets.espera = 1e9;
   else if (q.get('fet')) X.passa(s, q.get('fet'));
 }
@@ -365,7 +366,7 @@ function acaba(won, quit = false) {
   const passats = s.mapa; // els portals: de l'últim mapa no se'n surt per cap
   const got = META.bankSwarm(save, {
     un: s.un, nit: s.nit, tranquils: s.tranq.morts,
-    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, set: ARENA.setmana(o.dia), won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), granats: s.gra.n, kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
+    grau: s.grau, fons: s.fons, vida: s.hero.hp / s.hero.maxHp, set: ARENA.setmana(o.dia), won, vencuts: s.vencuts, passats, t: s.t, punts: Math.floor(s.punts), granats: s.gra.n, safirs: s.blaus, kills: s.kills, lit: s.encesos, elits: s.elits, minis: s.minis, ultis: s.ulti.n, revolada: s.ulti.max, or: s.tro.guanyat, hero: s.hero.type, level: s.level,
     foses: s.foses, reaccions: s.re.total, cadena: s.re.cadena.max, compres: s.mercat.compres, cofres: s.tro.vistos, altars: fets(s, 'altar', 'gran'), idols: s.indrets.idols, cim: s.cim, llegendes: s.llegendes, net: s.net, mult: s.multMax, far: s.far,
   });
   o.store();
@@ -388,7 +389,7 @@ function acaba(won, quit = false) {
     relics: s.slots.map(idDe),
     mal: PANELL.quiPica(s, 6),
     trob: s.tro.ordre.map((k) => [iconaDe(k), s.tro.n[k]]),
-    loot: { granats: got.granats, claus: got.claus },
+    loot: { granats: got.granats, blaus: got.safirs, claus: got.claus },
     feats: got.proeses,
     onMes: () => {
       mes = META.bankMes(save, got.granats);
@@ -398,7 +399,7 @@ function acaba(won, quit = false) {
     // A l'inici es veu tot junt: el del viatge i el de les proeses que s'hi han fet
     onDone: () => {
       tanca();
-      o.onFi({ ...suma({ granats: got.granats + mes, cofres: got.claus }, got.fons && got.fons.premi, ...fetes.filter((p) => !p.obre)), obre: fetes.filter((p) => p.obre) });
+      o.onFi({ ...suma({ granats: got.granats + mes, safirs: got.safirs, cofres: got.claus }, got.fons && got.fons.premi, ...fetes.filter((p) => !p.obre)), obre: fetes.filter((p) => p.obre) });
     },
   });
 }
@@ -662,6 +663,18 @@ function passa(ev) {
       FX.dust(fx, ev.x, ev.y, 5, '#8a7763', 50);
       anell(ev.x, ev.y - 6, 6, 40, PAL.gold, 0.45, 2.4, true);
       A.buzz(16);
+      break;
+    case 'cofre_calma':
+      // S'obre de cop: la llum blava, els safirs que salten i el que s'emporta
+      FX.sparks(fx, ev.x, ev.y - 14, 30, '#6fc4ff', 170);
+      FX.sparks(fx, ev.x, ev.y - 14, 12, '#e6f8ff', 110);
+      FX.dust(fx, ev.x, ev.y, 5, '#6d7386', 50);
+      anell(ev.x, ev.y - 8, 8, 66, '#4fb2ff', 0.6, 3, true);
+      FX.num(fx, ev.x, ev.y - 66, T('+{n} safirs', { n: ev.n }), '#a9dcff', 17);
+      A.play('safir', { k: 0.2 });
+      A.play('safir', { k: 0.9 }, 0);
+      A.play('relic');
+      A.buzz([18, 40, 26]);
       break;
     case 'cadena_fi':
       E.cadena.n = ev.n;
@@ -942,7 +955,7 @@ function passa(ev) {
       E.vistos = E.vistos || new Set();
       if (E.vistos.has(ev.type)) break;
       E.vistos.add(ev.type);
-      avisa({ text: FOES[ev.type].name, sub: 'No et farà res si no el toques. Deixa un bon premi', color: '#d8e6c4', dur: 3, segueix: true });
+      avisa({ text: FOES[ev.type].name, sub: 'No et farà res si no el toques. Guarda un cofre de safirs', color: '#d8e6c4', dur: 3, segueix: true });
       break;
     case 'enfada':
       anell(ev.x, ev.y - 6, 8, 52, '#ff9a7a', 0.45, 3, true);

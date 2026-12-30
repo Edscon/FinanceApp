@@ -1,6 +1,6 @@
 // guia-panell.js — la missió de dalt de l'inici: què s'ha de fer, quant se'n porta, el premi i el botó per anar-hi o per reclamar-lo. Mentre en quedin, són les
 // que ensenyen el joc (guia.js); després, les del dia, de la setmana i del mes (missions.js).
-import { el, button, frame, iconEl, hubOpen, hubRefresh } from './ui.js';
+import { el, button, frame, iconEl, hubOpen, hubMira, hubRefresh } from './ui.js';
 import * as GUIA from './guia.js';
 import * as MIS from './missions.js';
 import { barraFeta, caixes } from './missions-panell.js';
@@ -55,7 +55,11 @@ export function tira(c) {
   const ves = lliure(() => {
     A.play('tab');
     if (!g) return hubOpen('missions', q.grup);
-    if (g.va[0] !== 'juga') return hubOpen(...g.va);
+    if (g.va[0] !== 'juga') {
+      hubOpen(...g.va);
+      if (g.mira) hubMira(g.mira);
+      return;
+    }
     if (save.stats.nits + save.stats.runs) return hubOpen('mapes');
     c.start();
   });

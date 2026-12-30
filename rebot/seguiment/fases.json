@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.106",
- "nota_pla": "Aquí hi ha el que has anat demanant després de provar la 0.106. En acabar aquesta fase, m’aturo; l’última, la de pensar com millorar el joc, començarà quan ho diguis.",
+ "versio": "0.107",
+ "nota_pla": "El que vas demanar després de provar la 0.106 està fet i provat. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5170,30 +5170,47 @@
   {
    "nom": "Tot ben encaixat, i sons i música nous",
    "versio": "0.107",
-   "estat": "en_curs",
-   "resum": "El que has demanat després de provar la 0.106: lletra més petita, tot al mig del seu requadre, sons nous, el principi més fàcil i música per a la pàgina principal.",
+   "estat": "fet",
+   "resum": "El que has demanat després de provar la 0.106: tot més petit i ben encaixat, sons i música nous, el porquet, i un principi més fàcil que puja a poc a poc.",
    "fet": [
-    "Lletra una mica més petita a tot el joc.",
-    "Premis: la moneda es veu sencera i la xifra va a sota o al costat, mai a sobre, a la pàgina principal, l’assistència, les missions, els passis i la parada del Corb.",
-    "Botons amb preu o amb anunci: el text i la icona, centrats i dins del filet.",
+    "Lletra una mica més petita a tot el joc, i textos, botons i monedes al mig del seu requadre, repassats en els quatre idiomes i en tres mides de mòbil.",
+    "Premis: la moneda es veu sencera i la xifra va a sota o al costat, mai a sobre.",
     "Assistència: el dia 7, sense text, només amb la peça de l’heroi i més gros que els altres dies.",
-    "So nou en canviar de pestanya, de fusta.",
-    "So de colpejar un enemic: torna a ser el d’abans.",
+    "Guardiola: un porquet de fantasia fosca, dibuixat com un heroi més. És de fang, cosit amb grapes, amb llum blava als ulls i a les esquerdes, porta de caixa forta a la panxa i una clau tan alta com ell.",
+    "Sons: canviar de pestanya sona a fusta, i colpejar un enemic torna a sonar com abans.",
+    "Música pròpia per a la pàgina principal, tètrica i germana de la dels mapes. La dels mapes no s’ha tocat.",
+    "Primers mapes i caps, més fàcils: el Cementiri i la Campana cauen amb un heroi nou, i cada mapa i dificultat demana una mica més que l’anterior, sense el salt que hi havia de Normal a Difícil.",
+    "Menys cops per enemic als primers mapes, i les millores i l’equip es noten més.",
     "Monstre pacífic: en surt un de sol en tota la partida i, en vèncer-lo, deixa un cofre que només té ell, amb safirs.",
     "Minicaps: en surten una mica menys, i amb un 20 % menys de vida.",
-    "Arca del ferrer: si no toques res, la peça surt a l’atzar; qui vulgui un casc, una cuirassa o el que sigui, encara ho pot triar.",
-    "Pantalla d’equip: l’heroi al mig de debò i caminant, com a la seva fitxa.",
-    "Lletra, botons i monedes repassats a totes les pantalles, en els quatre idiomes i en tres mides de mòbil: tot cap i queda al mig.",
-    "Reiniciar el progrés: abans d’esborrar-ho tot surt un avís clar amb el que es perd, i les missions guiades tornen a començar des de la primera.",
-    "Pantalla de Millores: el botó de millorar, més amunt.",
     "Mode de rebots: dona safirs segons les sales que es passen, i més si es guanya.",
-    "Dos errors arreglats: l’assistència es quedava encallada si el rellotge del mòbil havia anat avançat, i un passi pagat no tornava fins a reobrir el joc després de reiniciar el progrés."
+    "Reiniciar el progrés: abans d’esborrar-ho tot surt un avís clar amb el que es perd, i les missions guiades tornen a començar des de la primera.",
+    "Arca del ferrer: si no toques res, la peça surt a l’atzar. Equip: l’heroi, al mig i caminant. Millores: el botó, més amunt.",
+    "Safirs: com que els mapes es passen abans, els assoliments i els cofres dels mapes en donaven massa. Ajustat: cinc hores de joc en donen uns 11.000, o uns 13.000 mirant anuncis.",
+    "Dos errors arreglats: l’assistència es quedava encallada si el rellotge del mòbil havia anat avançat, i un passi pagat no tornava fins a reobrir el joc després de reiniciar el progrés.",
+    "Simulades més de mil partides senceres, amb herois nous i amb millorats. I tot el joc, provat amb 482 proves de regles i 239 recorreguts al navegador."
    ],
-   "falta": [
-    "1. Guardiola: porquet de fantasia fosca, dibuixat com un heroi més: fet, i sortirà amb la 0.107.",
-    "2. Primers mapes i caps més fàcils, i que la dificultat pugi a poc a poc: fet i mesurat amb més de mil partides, i totes les proves de regles passen.",
-    "3. Música tètrica per a la pàgina principal: feta, i sortirà amb la 0.107.",
-    "4. Resum curt de què cal per publicar a la Play Store i per activar els anuncis."
+   "captures": [
+    {
+     "fitxer": "shots/690-porquet.jpg",
+     "peu": "La guardiola, amb el porquet de fantasia fosca."
+    },
+    {
+     "fitxer": "shots/691-inici.jpg",
+     "peu": "La pàgina principal: premis i textos, encaixats."
+    },
+    {
+     "fitxer": "shots/692-dia-7.jpg",
+     "peu": "L’assistència: el dia 7, només la peça de l’heroi."
+    },
+    {
+     "fitxer": "shots/693-reinici.jpg",
+     "peu": "L’avís abans de reiniciar el progrés."
+    },
+    {
+     "fitxer": "shots/694-millores.jpg",
+     "peu": "Millores, amb el botó més amunt."
+    }
    ]
   }
  ],
@@ -5989,5 +6006,6 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ]
+ ],
+ "pausa": "En pausa: la versió 0.107 està lliurada, amb tot el que vas demanar després de provar la 0.106"
 }
