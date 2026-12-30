@@ -58,7 +58,8 @@ OBJECTES = dict(
     columna=.66, mur=.6, mur_dret=.6, cristall=.76, gerra=.68, carbassa=.76, carbassa_tocada=.76, runa=.6, bronze=.66, bota=.7, bolet_salt=.76, drusa=.76,
     fanal=.66, fanal_ences=.66, foguera=.8, altar=.72, altar_usat=.72, font=.72, font_seca=.72, pes=.7, pes_avall=.7,
     esquerda=.68, esquerda_tocada=.68, mercader=.84, erico=.98, casera=.88, fornal=.9, taula_te=.62, llit=.86, carbo=.66, armadura=1, punxes=.78, punxes_mig=.78, punxes_fora=.78, roda=.675, reixa=1,
-    cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74)
+    cofre_fusta=.74, cofre_fusta_obert=.74, cofre_ferro=.74, cofre_ferro_obert=.74, cofre_or=.74, cofre_or_obert=.74,
+    cofre_calma=.7, cofre_calma_obert=.7)
 # Els cofres i les gerres del campament (fig_baguls.py): a la seva pantalla es veuen ben grossos
 BAGULS = {n: .75 for n in 'bagul_vell bagul_triar bagul_rei bagul_ferrer gerra_fang gerra_negra gerra_reial gerra_lligada gerra_enfonsada'.split()}
 # El camp de nit de L'Eixam (fig_camp.py)

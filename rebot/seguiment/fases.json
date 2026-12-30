@@ -5171,21 +5171,26 @@
    "nom": "Tot ben encaixat, i sons i música nous",
    "versio": "0.107",
    "estat": "en_curs",
-   "resum": "El que has demanat després de provar la 0.106: lletra més petita, monedes i textos al mig del seu requadre, sons de fusta i música per a la pàgina principal.",
+   "resum": "El que has demanat després de provar la 0.106: lletra més petita, tot al mig del seu requadre, sons nous, el principi més fàcil i música per a la pàgina principal.",
    "fet": [
     "Lletra una mica més petita a tot el joc.",
     "Premis: la moneda i la xifra, totes dues al mig de la caixa i sense tocar la vora.",
-    "Botons amb preu o amb anunci: el text i la icona, centrats i dins del filet."
+    "Botons amb preu o amb anunci: el text i la icona, centrats i dins del filet.",
+    "Assistència: el dia 7, sense text, només amb la peça de l’heroi i més gros que els altres dies.",
+    "So nou en canviar de pestanya, de fusta.",
+    "So de colpejar un enemic: torna a ser el d’abans.",
+    "Monstre pacífic: en surt un de sol en tota la partida i, en vèncer-lo, deixa un cofre que només té ell, amb safirs.",
+    "Minicaps: en surten una mica menys, i amb un 20 % menys de vida."
    ],
    "falta": [
     "Acabar de repassar els botons i les caixes de totes les pantalles, en els quatre idiomes i en mòbils petits.",
-    "Assistència: el dia 7, sense text, només amb la peça de l’heroi i més gros que els altres dies.",
-    "So nou en canviar de pestanya, de fusta.",
-    "So de colpejar un enemic: tornar al d’abans.",
-    "Monstre pacífic: que surti força menys i que, en vèncer-lo, deixi un cofre especial seu amb safirs.",
     "Buscar errors a tot el joc i arreglar els que surtin.",
+    "Primers mapes: un punt més fàcils i amb menys cops per enemic, sense que siguin regalats.",
+    "Que les millores de l’heroi es notin de debò.",
     "Resum curt de què cal per publicar a la Play Store i per activar els anuncis.",
-    "L’última: música tètrica per a la pàgina principal, germana de la dels mapes."
+    "Música tètrica per a la pàgina principal, germana de la dels mapes.",
+    "Al final: la Campana i els altres caps dels primers mapes, força més fàcils.",
+    "Al final: simular moltes partides, amb millores, equip i cofres oberts, a tots els mapes i dificultats, i que la dificultat pugi a poc a poc, sense cap salt."
    ]
   }
  ],
