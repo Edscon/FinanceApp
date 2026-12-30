@@ -85,6 +85,7 @@ node tools/caps.mjs 40 0.6 fanaler 6                      # només els combats c
 node tools/equilibri.mjs 24 4                             # informe d'equilibri (triga uns 10 minuts)
 node tools/ritme.mjs 2 novell,mitjà 0,0.5                 # el ritme: segons per combat, millores per partida i què costa la vida
 node tools/eixam.mjs 8                                    # L'Eixam: 8 viatges per heroi amb un jugador automàtic (GRAU=2 PERFIL=max EQUIP=3,20; vegeu la capçalera: també compara variants)
+node tools/corba.mjs 20                                   # la dificultat, pas a pas: cada mapa i cada grau amb el que es porta quan s'hi arriba
 node tools/economia.mjs 180 5                             # l'economia: 5 jugadors que hi juguen 45 minuts cada dia durant 180 dies (DETALL=1 diu d'on surt cada moneda)
 node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
 tools/regressio.sh                                        # tots els guions de prova (uns 17 minuts amb FILS=3)
@@ -136,16 +137,16 @@ El **ritme** d'una sala es toca a `RITME` (`web/js/sim.js`). Tres coses fan que 
 
 La **paga** va amb el ritme: com que cada partida arriba més lluny, cada enemic en deixa menys (`CHAMP` a `web/js/data.js`, `SPARK_ODDS` a `web/js/sim.js` i `payout()` a `web/js/run.js`). Per minut, la Baixada paga semblant a una nit de l'Eixam.
 
-**L'economia.** `tools/economia.mjs` juga mesos sencers amb les regles de debò (cofres, missions, botiga, passis, masmorra, Arena) i diu, dia a dia, fins on s'arriba i d'on surt i on va cada moneda, per a qui no paga, qui mira anuncis, qui compra els passis i qui ho compra gairebé tot. Les partides no les juga: si es guanyen o no surt del poder de l'heroi (`tools/economia-dades.mjs`), i aquests números s'han tret de gairebé set-centes partides senceres del jugador automàtic. Si es toca la dificultat, s'han de tornar a mesurar.
+**L'economia.** `tools/economia.mjs` juga mesos sencers amb les regles de debò (cofres, missions, botiga, passis, masmorra, Arena) i diu, dia a dia, fins on s'arriba i d'on surt i on va cada moneda, per a qui no paga, qui mira anuncis, qui compra els passis i qui ho compra gairebé tot. Les partides no les juga: si es guanyen o no surt del poder de l'heroi (`tools/economia-dades.mjs`), i aquests números s'han tret de 520 partides senceres del jugador automàtic (`tools/ajusta.mjs`). La vida dels enemics i el que piquen es llegeixen del joc, o sigui que si es toca la dificultat els resultats es mouen sols; si es toca molt, val la pena tornar-ho a mesurar.
 
 És dura a posta: els dos primers nivells de cada cosa són gairebé de regal i, a partir d'aquí, cada pas costa bastant més que l'anterior. Les claus dels cofres només surten dels mapes, de les missions i dels dos passis; els granats, de terra i dels cofres del camp. El que ha de sortir, amb tres quarts d'hora al dia:
 
 | | Difícil als cinc mapes | Infern als cinc mapes | Poder als tres mesos | Nivell de l'Abisme |
 |---|---|---|---|---|
-| Sense pagar res | 2 setmanes | 1 mes | 13 000 | 8 |
-| Sense pagar, amb anuncis | 1 setmana | 1 mes | 16 500 | 11 |
-| Els dos passis barats | 1 setmana | 2 setmanes | 23 000 | 16 |
-| Comprant-ho gairebé tot | 1 setmana | 1 setmana | 61 000 | 37 |
+| Sense pagar res | 1 setmana | 2 setmanes | 13 000 | 65 |
+| Sense pagar, amb anuncis | 1 setmana | 2 setmanes | 16 000 | 77 |
+| Els dos passis barats | 1 setmana | 2 setmanes | 21 000 | 88 |
+| Comprant-ho gairebé tot | 1 setmana | 2 setmanes | 62 000 | 133 |
 
 L'heroi amb tot al màxim fa uns 98 000 de poder.
 
@@ -220,21 +221,22 @@ Per provar-ho: `?indret=altar,gran,pedra,idol` posa els llocs que es diguin al v
 
 **La tria de mapa.** Una partida és **un sol mapa**: es tria el lloc i la dificultat, dura nou minuts de rellotge i es guanya vencent-ne el cap final (`create({ un: true, nit })`, amb els números a `UN`, a `eixam-dades.js`). Entrar-hi costa una torxa. Els cinc mapes són oberts des del primer dia i cada un porta les seves quatre dificultats: només la normal és oberta, i cada una de les altres s'obre vencent el mapa en l'anterior (`mapes.js`, `grauObert()`). Cada mapa té un **cofre** amb un premi per dificultat, que es cobra un sol cop (`PREMIS`, `cobra()`), i una **fitxa** que diu què s'hi ha de fer, qui hi viu i què pot sortir dels cofres del camp. El **viatge al far** (més avall) és a part, a l'última targeta: s'obre amb tres caps diferents vençuts i és l'únic que compta per al rànquing. El quadre de cada targeta el fa `art/mapes.py`, amb el cap final del mapa. Per provar-ho: `?mapes=cementiri:4,panta:2` (fins a quina dificultat s'ha vençut cada un), `?cobrats=cementiri:3` (premis ja cobrats) i, per entrar-hi de dret, `?mode=eixam&un=si&nit=vila&grau=2`. Recorreguts: `captura=mapes` i `captura=sol`.
 
-El que creix d'un mapa a l'altre del viatge, en un mapa sol creix amb el rellotge (`lluny()`, `deMapa()`): el mal de cada cop, la llum que demanen els fanals i el preu dels cofres. Els enemics forts venen a les hores de `UN.forts`, iguals a tots els mapes, i `duresaFort()` fa que valguin el mateix encara que a cada lloc siguin uns altres. Els cinc mapes són igual de difícils: `dur` i `durcap` corregeixen el que fa que un costi més que un altre.
+El que creix d'un mapa a l'altre del viatge, en un mapa sol creix amb el rellotge (`lluny()`, `deMapa()`): el mal de cada cop, la llum que demanen els fanals i el preu dels cofres. Els enemics forts venen a les hores de `UN.forts`, iguals a tots els mapes, i `duresaFort()` fa que valguin el mateix encara que a cada lloc siguin uns altres. `dur` i `durcap` corregeixen el que fa que un mapa costi més que un altre, i `ordre` diu com es passa de fàcil a difícil: per a cada mapa i cada dificultat, quanta vida tenen tots, cap final inclòs, i quant pica cada cop. Els primers passos són amables a posta i cada un demana una mica més que l'anterior, comptant el que ja es porta quan s'hi arriba; `tools/corba.mjs` juga aquests passos, un rere l'altre, i diu quantes partides se'n guanyen, quants cops aguanta cada enemic i quant dura el cap.
 
-**L'Abisme no s'acaba.** Qui venç un mapa a l'Abisme hi pot continuar baixant: el botó de l'Abisme passa a dir el nivell que toca, i cada partida guanyada obre el següent, fins al 440 (`FONS` a `eixam-dades.js`; `sensefi()`, `toca()` i `baixa()` a `mapes.js`). Cada nivell multiplica la vida dels enemics i la del cap (`vidaFons()`: al fons de tot, gairebé el doble que al primer) i el que treu cada cop, i fa venir els forts més aviat; no hi ha més enemics. Tot surt de `grauFons(n)`, que és l'Abisme amb els números del nivell, i `durDe(s)` diu quina dificultat té una partida. Qui acaba amb la meitat de la vida o més en baixa dos de cop, i amb vuit desenes parts, tres. Cada nivell té el seu premi (`premiFons()`), que es dona sol en guanyar, i cada cinc n'hi ha un de gros. La llista és a «Premis de l'Abisme», dins del cofre del mapa: té 440 files i només es fan les que es veuen. El far no en té. Per provar-ho: `?mapes=cementiri:4&abisme=cementiri:12` (els nivells que ja s'hi han baixat) i, per entrar-hi de dret, `?mode=eixam&un=si&nit=farga&grau=3&abisme=20`. Recorregut: `captura=abisme`. Amb el jugador automàtic, `UN=1 GRAU=3 FONS=5 MAPA=vila node tools/eixam.mjs`.
+**L'Abisme no s'acaba.** Qui venç un mapa a l'Abisme hi pot continuar baixant: el botó de l'Abisme passa a dir el nivell que toca, i cada partida guanyada obre el següent, fins al 440 (`FONS` a `eixam-dades.js`; `sensefi()`, `toca()` i `baixa()` a `mapes.js`). Cada nivell multiplica la vida dels enemics i la del cap (`vidaFons()`) i el que treu cada cop, i de mica en mica desapareix el que cada mapa perdonava (`ordreDe()`): al fons de tot són igual de durs, i fa venir els forts més aviat; no hi ha més enemics. Tot surt de `grauFons(n)`, que és l'Abisme amb els números del nivell, i `durDe(s)` diu quina dificultat té una partida. Qui acaba amb la meitat de la vida o més en baixa dos de cop, i amb vuit desenes parts, tres. Cada nivell té el seu premi (`premiFons()`), que es dona sol en guanyar, i cada cinc n'hi ha un de gros. La llista és a «Premis de l'Abisme», dins del cofre del mapa: té 440 files i només es fan les que es veuen. El far no en té. Per provar-ho: `?mapes=cementiri:4&abisme=cementiri:12` (els nivells que ja s'hi han baixat) i, per entrar-hi de dret, `?mode=eixam&un=si&nit=farga&grau=3&abisme=20`. Recorregut: `captura=abisme`. Amb el jugador automàtic, `UN=1 GRAU=3 FONS=5 MAPA=vila node tools/eixam.mjs`.
 
 Als mapes sols, el que decideix és el poder de l'heroi (el número que es veu a l'inici). Amb el jugador automàtic, de cada cent partides se'n guanyen:
 
-| Poder | Difícil | Infern | Abisme | Abisme 220 | Abisme 440 |
-|---|---|---|---|---|---|
-| 2 000 | 10 | 4 | — | — | — |
-| 5 000 | 50 | 10 | 5 | — | — |
-| 10 000 | 80 | 20 | 10 | — | — |
-| 33 000 | 100 | 55 | 35 | 25 | 20 |
-| 98 000 (tot al màxim) | 100 | 80 | 65 | 55 | 50 |
+| Poder | Normal | Difícil | Infern | Abisme | Abisme 50 | Abisme 150 |
+|---|---|---|---|---|---|---|
+| 1 000 (acabat de començar) | 55 | 35 | 25 | 10 | — | — |
+| 2 000 | 75 | 60 | 45 | 20 | 10 | — |
+| 5 000 | 90 | 85 | 75 | 50 | 25 | 5 |
+| 10 000 | 95 | 95 | 90 | 70 | 45 | 20 |
+| 30 000 | 100 | 100 | 100 | 95 | 80 | 55 |
+| 98 000 (tot al màxim) | 100 | 100 | 100 | 100 | 95 | 85 |
 
-(Surt d'ajustar una corba a 687 partides, `tools/economia-dades.mjs`: cada xifra pot ballar cinc punts.) La Normal, amb un heroi acabat de començar, es guanya dos cops de cada tres.
+És la mitjana dels cinc mapes, i surt d'ajustar una corba a 520 partides (`tools/ajusta.mjs`): cada xifra pot ballar cinc punts. El Cementiri és el més fàcil: en Normal, un heroi acabat de començar el guanya vuit cops de cada deu.
 
 **Els monstres tranquils** (`TRANQUILS` i `CALMA` a `eixam-dades.js`, regles a `eixam-tranquils.js`). A cada mapa n'hi ha un que hi pastura o hi dorm: el Boc de les tombes, la Tortuga de molsa, la Salamandra vella, la Mulassa i l'Escarabat de quars. No fan cap mal, ni tan sols si s'hi passa per sobre, i els atacs no els busquen mentre l'heroi és lluny: s'ha de voler. El primer cop els desperta i ja no paren. Són tan durs com un enemic fort gros, i en caure deixen un cofre sense res de comú, or i dos granats. Per veure'n un: `?mode=eixam&un=si&nit=geoda&tranquil=si`. Recorregut: `captura=tranquil`. Les maquetes, a `art/maquetes/fig_tranquils.py`.
 
@@ -266,7 +268,7 @@ Cada **mapa** és una entrada de `NITS` (`eixam-dades.js`): amb quin enemic come
 
 Hi ha quatre **dificultats** (`GRAUS` a `eixam-dades.js`), amb els mateixos noms que les dels rebots: Normal, Difícil, Infern i Abisme. Més dificultat **no vol dir més enemics**: peguen més fort (`cop`), aguanten més (`hp`, `cap`), van una mica més de pressa (`pas`) i els forts surten abans (`aviat`: a l'Abisme, gairebé a la meitat del temps, i quan s'acaba el calendari en continuen venint); a partir de l'Infern el cap final té escorta. A canvi, donen més granats (`premi`), troballes millors (`sort`) i més punts (`punts`: ×1, ×1,5, ×2 i ×3). Cada mapa sol té oberta la seva (`save.mapa.graus`), i el viatge, la que s'ha obert acabant-lo (`save.grau`, `META.gradeOpen()`, amb el rècord de cada una a `META.tripRec()`). La vida de més no entra de cop: puja durant el primer mapa i és tota a partir de la quarta part (`GRAU_PES`, `vidaGrau()`). Al viatge i als mapes sols es pot fer pesar més o menys (`graus` i `capgraus`, a `VIATGE` i a `UN`): com més lluny s'és, més fort és l'heroi, i cal més vida perquè la dificultat s'hi noti.
 
-El Normal és per a un heroi sense millores; les altres compten que se'n tenen, i equip. Als mapes sols pugen molt més que al viatge (`UN.graus` i `UN.capgraus`), perquè s'hi entra amb tot el que s'ha guanyat aquells dies; quantes partides s'hi guanyen és a la taula de poder de més amunt, i la vida de més només val per als enemics, no per als trets de l'heroi (`creix()`). Del viatge al far, se n'acaben 42 de cada cent en Normal a mig millorar, 50 en Difícil i en Infern amb tot millorat i equip rar o llegendari, i 33 en Abisme (24 viatges cada un). El jugador automàtic no torna mai a la vida, i una persona sí que ho pot fer un cop. Cada partida té la seva llavor.
+El Normal és per a un heroi sense millores; les altres compten que se'n tenen, i equip. Als mapes sols, cada dificultat té els seus números (`UN.ordre`); quantes partides s'hi guanyen és a la taula de poder de més amunt, i la vida de més només val per als enemics, no per als trets de l'heroi (`creix()`). Del viatge al far, se n'acaben 42 de cada cent en Normal a mig millorar, 50 en Difícil i en Infern amb tot millorat i equip rar o llegendari, i 33 en Abisme (24 viatges cada un). El jugador automàtic no torna mai a la vida, i una persona sí que ho pot fer un cop. Cada partida té la seva llavor.
 
 El **terreny** de cada mapa és a `LLOCS` (`eixam-camp.js`): el terra que es repeteix (`fons`), el to de la llum i cinc **barris**, cadascun amb el seu color de llum, les seves taques de terra i les seves escenes de peces grans i petites. El camp no s'acaba mai: es reparteix en solars (`SOLAR`), i a cada un `solar()` hi posa un barri i les seves peces, sempre les mateixes per a la mateixa llavor. Les peces són a `COSES`: quant ocupen a terra (`a`, `r`), fins on tapen (`alt`), si aturen (`ferm`) i les llums i flames que porten. Els barris del Pantà són el canyar, l'embarcador, els bolets, els ídols i els negats, els de la Farga, l'obrador, la carbonera, la ferralla, la fosa i el martinet, i els de la Vila Buida, la plaça, el carrer, l'hort, el safareig i el mercat, i els de la Geoda, la cambra dels cristalls, la mina, la bassa, la sala dels miralls i el taller dels menairons; `&lloc=idols` hi porta de dret. Dues peces d'una mateixa escena o es toquen o deixen pas (deu unitats), i cap no surt del seu solar: ho comprova una prova de regles. Les flames de les peces no són al dibuix: les posa el joc a sobre, i es mouen (`flames` a `COSES`). Les maquetes són a `art/maquetes/fig_camp.py` (Cementiri), `fig_panta.py` (Pantà), `fig_farga.py` (Farga), `fig_vila.py` i `fig_vila2.py` (Vila Buida), `fig_geoda.py` (Geoda), `fig_terres.py` (taques de terra); el terra que es repeteix el pinta `art/terres.py`, gairebé llis i fosc perquè es vegin l’heroi i els enemics.
 

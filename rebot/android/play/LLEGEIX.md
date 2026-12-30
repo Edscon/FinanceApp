@@ -13,7 +13,7 @@ Cada servei s'engega tot sol quan té el seu identificador a `play.properties`. 
 
 1. **Compte de desenvolupador** a [Google Play Console](https://play.google.com/console/signup): 25 dòlars, un sol cop, i verificar la identitat. Com que el joc ven coses, Google n'ensenya el nom legal i l'adreça a la fitxa. Un compte personal nou ha de fer, a més, una prova tancada amb 12 persones durant 14 dies seguits abans de publicar.
 2. **Compte de pagaments** (el demana la mateixa consola), per cobrar.
-3. Crear-hi l'aplicació amb l'identificador `app.rebot.joc`. **No es pot canviar mai més**: si el joc s'ha de dir d'una altra manera, s'ha de decidir abans (és a `play/build.gradle`, a `../AndroidManifest.xml` i a les carpetes de `src/`).
+3. Crear-hi l'aplicació amb l'identificador `app.rebot.joc`. **No es pot canviar mai més**: si el joc s'ha de dir d'una altra manera, s'ha de decidir abans (és a `play/build.gradle`, a `../AndroidManifest.xml` i a les carpetes de `src/`). En crear-la, la consola el [registra a nom vostre](https://developer.android.com/developer-verification/guides/google-play-console). Com que les versions per instal·lar a mà ja el fan servir, pot demanar que es demostri que la clau amb què s'han signat és vostra (`android/debug.keystore`); si no la teniu, abans de publicar res encara es pot canviar l'identificador als tres llocs de més amunt.
 4. `cp play.exemple.properties play.properties`. Aquest fitxer no va al repositori, i `signatura.properties` tampoc.
 5. **La política de privacitat**: omplir i penjar les pàgines de `../../botiga/privadesa/`, i posar-ne l'adreça a `privadesa=`. S'obre des d'*Ajustos › Privacitat*. Sense, Google no deixa publicar.
 
@@ -53,7 +53,8 @@ A cada producte s'hi posa només el preu base, en euros: Google en fa el de cada
 
 1. A [AdMob](https://apps.admob.com): crear l'aplicació i, a dins, un bloc d'anuncis **amb recompensa**. El codi de l'aplicació (amb `~`) va a `anuncis.app`, i el del bloc (amb `/`), a `anuncis.premi`.
 2. *Privadesa i missatges*: crear i publicar el missatge del reglament europeu. Sense, a Europa gairebé no surten anuncis.
-3. Quan el joc sigui públic, posar el fitxer `app-ads.txt` a la web del desenvolupador, com explica AdMob.
+3. Quan el joc sigui públic, enllaçar-lo a AdMob i posar el fitxer `app-ads.txt` a l'arrel de la web del desenvolupador (la mateixa adreça que surt a la fitxa de Google Play). És [obligatori per a les aplicacions noves](https://support.google.com/admob/answer/14538460): mentre AdMob no el troba, surten molt pocs anuncis. Pot trigar uns dies.
+4. A AdMob, omplir les dades de cobrament. Els diners arriben quan se'n junten prou (el mínim depèn de la moneda) i s'ha verificat l'adreça.
 
 Mentre es prova, feu servir els de mostra que ja hi ha a l'exemple. Tocar els anuncis propis pot fer tancar el compte.
 
