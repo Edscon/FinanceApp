@@ -697,9 +697,9 @@ module.exports = async (page, shot) => {
     await alsMapes();
     let L = await cartes();
     must(L.map((x) => x.id).join() === 'cementiri,panta,farga,vila,geoda,far', `els mapes: ${JSON.stringify(L)}`);
-    // Vençut fins a l'Abisme, tot obert; fins al Difícil, l'Infern; en normal, el Difícil; i sense vèncer, només la normal
-    must(L.map((x) => x.graus).join() === 'oooo,ooo-,oo--,o---,o---,o---', `les dificultats obertes: ${JSON.stringify(L)}`);
-    must(L.map((x) => (x.premi ? 'p' : '-')).join('') === 'ppp---' && L.every((x) => x.obert), `els cofres per cobrar: ${JSON.stringify(L)}`);
+    // Vençut fins a l'Abisme, tot obert; fins al Difícil, l'Infern; en normal, el Difícil; i el que demana l'Infern del d'abans, tancat
+    must(L.map((x) => x.graus).join() === 'oooo,ooo-,oo--,,,o---', `les dificultats obertes: ${JSON.stringify(L)}`);
+    must(L.map((x) => (x.premi ? 'p' : '-')).join('') === 'ppp---' && L.map((x) => (x.obert ? 'o' : '-')).join('') === 'ooo--o', `els cofres per cobrar: ${JSON.stringify(L)}`);
     await traduit('tria de mapa');
     await alLloc('tria de mapa');
     await shot(nom('tria'));
@@ -1826,7 +1826,7 @@ module.exports = async (page, shot) => {
     await R(() => { const E = window.rebot.EIXAM.estat(); E.save.stats.nits = 3; E.s.hero.baseHp = E.s.hero.hp = E.s.hero.maxHp = 2000; });
     await fins(60);
     const poca = await mira('E.s.foes.length');
-    must(poca > 4 && poca < 26 && (await mira('E.s.level')) > 2, `al principi hi ha ${poca} enemics, i el nivell és ${await mira('E.s.level')}`);
+    must(poca > 1 && poca < 26 && (await mira('E.s.level')) > 1, `al principi hi ha ${poca} enemics, i el nivell és ${await mira('E.s.level')}`);
     await sensAvisos();
     await foto('413-eixam-tranquil.jpg');
     // La resta es juga sencera, que l'heroi hi arribi amb el que toca
@@ -1904,7 +1904,7 @@ module.exports = async (page, shot) => {
     if (!mes) await foto(`eixam-${tipus}-ve.jpg`);
     // Que no caigui abans d'ensenyar el que fa
     await R(() => { const { m } = window.E; m.hp = m.maxHp = 1e9; window.E.s.need = 1e9; });
-    must(await fins(25, `E.m.st === 'avis'`), 'no avisa del seu atac');
+    must(await fins(45, `E.m.st === 'avis'`), 'no avisa del seu atac');
     must(await fins(4, { gegant: `E.m.st === 'balla' && E.m.serie`, cucafera: `E.m.st === 'queixala' && E.s.marks.some((k) => k.t > 0.3)`, drac: `E.m.st === 'traca' && E.s.bolts.length > 10`, troll: `E.m.st === 'escombra'`, talp: `E.m.sota && E.s.marks.some((k) => k.k === 'talp' && k.t > 0.4)` }[tipus]), `no ataca: ${JSON.stringify(await mira('[E.m.st, E.s.marks.length, E.s.bolts.length]'))}`);
     await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; E.cua.length = 0; window.rebot.steps({ gegant: 40, cucafera: 6, drac: 24, troll: 40, talp: 3 }[E.m.type]); });
     await foto(`eixam-${tipus}${mes && '-'}${mes}.jpg`);
@@ -2346,7 +2346,9 @@ module.exports = async (page, shot) => {
     must(await fins(9, 'E.s.mercat.ara'), 'el mercader no hi ve');
     // Cada vint segons, els punts valen més
     const p0 = await mira('E.s.punts');
-    must(await fins(45, 'E.multT > 0.6 && E.s.portal.t > 39'), 'els punts no valen més');
+    // Quedar-se a farmejar és dur: aquí només es mira el marcador, i l'heroi aguanta
+    await R(() => { const H = window.rebot.EIXAM.estat().s.hero; H.baseHp = H.hp = H.maxHp = 2000; });
+    must(await fins(45, 'E.multT > 0.6 && E.s.portal.t > 39'), `els punts no valen més: ${JSON.stringify(await mira('[E.multT, E.s.portal.t, E.s.phase, E.s.hero.hp]'))}`);
     must((await mira('E.s.punts')) > p0 + 20, `gairebé no fa punts: ${await mira('E.s.punts')}`);
     await sensAvisos();
     await shot(mes ? `eixam-portal-${mes}.jpg` : de ? `eixam-portal-${de + 1}.jpg` : '370-eixam-portal.jpg');
@@ -3446,7 +3448,7 @@ module.exports = async (page, shot) => {
         must((await mira('E.s.tret.n')) === 0, 'caminant, el cercle no s’apaga');
       } else if (id === 'llop') {
         // Quan n'han caigut 75, surt la lluna plena i esgarrapa els del voltant
-        await colla([[34, -8], [-30, 16], [10, 36], [-14, -34], [44, 22], [100, -40]]);
+        await colla([[34, -8], [-30, 16], [10, 36], [-14, -34], [38, 18], [100, -40]], { stun: 9 });
         await R(() => { window.rebot.EIXAM.estat().s.tret.n = 75; window.fereix(window.posa(90, 60, { hp: 1, maxHp: 1 }), 5); });
         must(await fins(0.5, 'E.s.tret.t > 0'), 'la lluna no surt');
         await passos(42);

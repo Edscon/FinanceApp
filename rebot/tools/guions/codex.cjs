@@ -36,7 +36,8 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(400);
     return cobrades();
   };
-  const cobrades = async () => parseInt(await page.locator('.fila-temps .tx b').innerText(), 10);
+  const FITA = '.tasca:not(.proesa):not(.assoliment)';
+  const cobrades = async () => page.locator(`${FITA}.cobrada`).count();
   const tab = async (name) => {
     await page.click(`.subpestanyes .sub[data-sub="${name}"]`);
     await page.waitForSelector(`.rotlle.codex.de-${name}`, { timeout: 5000 });
@@ -79,21 +80,33 @@ module.exports = async (page, shot) => {
     must(rel.all === 42 + 12 && rel.unknown === 24, `les relíquies del còdex no són les que toquen: ${JSON.stringify(rel)}`);
     await snap('148-codex-reliquies.jpg');
     must((await openFites()) === 0, 'encara no s’ha cobrat cap fita');
-    const fit = await page.$$eval('.tasca:not(.proesa)', (els) => ({ all: els.length, can: els.filter((e) => e.classList.contains('cobra')).length, first: els[0].classList.contains('cobra') }));
+    const fit = await page.$$eval(FITA, (els) => ({ all: els.length, can: els.filter((e) => e.classList.contains('cobra')).length, first: els[0].classList.contains('cobra') }));
     must(fit.all >= 20 && fit.can >= 3 && fit.first, `les fites no surten amb les cobrables al davant: ${JSON.stringify(fit)}`);
     await snap('149-codex-fites.jpg');
     // Cobrar-ne una: surt el que se n'aconsegueix, puja a la capçalera, la fita queda cobrada i es desa
     const before = await R(() => ({ granats: window.rebot.save.granats, claus: Object.values(window.rebot.save.cofres).reduce((a, b) => a + b, 0) }));
-    const id = await page.$eval('.tasca.cobra', (e) => e.dataset.id);
-    await page.click('.tasca.cobra .recull');
+    const id = await page.$eval(`${FITA}.cobra`, (e) => e.dataset.id);
+    await page.click(`${FITA}.cobra .recull`);
     await page.waitForTimeout(500);
     const surt = await confirma(page);
     await page.waitForTimeout(1200);
     const after = await R((id) => ({ granats: window.rebot.save.granats, claus: Object.values(window.rebot.save.cofres).reduce((a, b) => a + b, 0), paid: !!window.rebot.save.fites[id], chip: document.querySelector('.caixa.de-granats b').textContent, stored: Object.keys(localStorage).some((k) => localStorage.getItem(k).includes(`"${id}":true`)) }), id);
     const mes = after.granats - before.granats ? `de-granats ${after.granats - before.granats}` : `de-clau ${after.claus - before.claus}`;
     must(surt.length === 1 && surt[0] === mes && !/ 0$/.test(mes) && after.paid && after.chip === String(after.granats) && after.stored, `la fita no s’ha cobrat bé: ${surt} · ${JSON.stringify([before, after])}`);
-    must((await page.$$eval('.tasca.cobra', (els) => els.length)) === fit.can - 1, 'la fita cobrada es pot tornar a cobrar');
+    must((await page.locator(`${FITA}.cobra`).count()) === fit.can - 1, 'la fita cobrada es pot tornar a cobrar');
     must((await cobrades()) === 1, 'el comptador de fites no ha pujat');
+    // Els assoliments, a dalt de tot: es recull l'esglaó, dona safirs, i en surt el següent
+    const ass = '.tasca.assoliment.cobra';
+    if (await page.locator(ass).count()) {
+      const d = await page.$eval(ass, (e) => ({ id: e.dataset.id, s: Number(e.querySelector('.casella-premi b').textContent.replace(/\D/g, '')) }));
+      const abans = await R((id) => [window.rebot.save.safirs, window.rebot.save.ass.fets[id] || 0], d.id);
+      await page.click(`${ass} .recull`);
+      await page.waitForTimeout(300);
+      await confirma(page);
+      const ara = await R((id) => [window.rebot.save.safirs, window.rebot.save.ass.fets[id]], d.id);
+      must(d.s > 0 && ara[0] - abans[0] === d.s && ara[1] === abans[1] + 1, `l’assoliment no s’ha cobrat bé: ${JSON.stringify([d, abans, ara])}`);
+    }
+    must((await page.locator('.tasca.assoliment').count()) >= 8, 'falten els assoliments');
     // «Jugar» torna a l'inici
     await page.click('.pestanya[data-va=jugar]');
     await page.waitForTimeout(400);
@@ -110,13 +123,19 @@ module.exports = async (page, shot) => {
     await openFites();
     // Es cobren totes, una darrere l'altra: el punt d'avís s'apaga
     let n = 0;
-    for (; n < 40 && (await page.locator('.tasca.cobra').count()); n++) {
-      await page.click('.tasca.cobra .recull');
+    for (; n < 40 && (await page.locator(`${FITA}.cobra`).count()); n++) {
+      await page.click(`${FITA}.cobra .recull`);
       await page.waitForTimeout(120);
       await confirma(page);
     }
     const st = await R(() => ({ granats: window.rebot.save.granats, claus: Object.values(window.rebot.save.cofres).reduce((a, b) => a + b, 0), paid: Object.keys(window.rebot.save.fites).length }));
     must(n === st.paid && n >= 20 && st.granats >= 100 && st.claus >= 5, `no s’han cobrat totes les fites: ${n} · ${JSON.stringify(st)}`);
+    // I el que quedi, de cop
+    if (await page.locator('.recull-tot.pendent').count()) {
+      await page.click('.recull-tot');
+      await page.waitForTimeout(300);
+      await confirma(page);
+    }
     await page.click('.pestanya[data-va=jugar]');
     must(!(await page.locator('.pestanya[data-va=missions].pendent').count()), 'el botó continua avisant sense fites per cobrar');
     await openFites();

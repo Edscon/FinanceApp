@@ -791,6 +791,13 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .peu-tornar .deixa { color: #cfc6b8; }
 .boto.amb-anunci { position: relative; padding-left: calc(var(--u) * 24); }
 .boto > .marca-anunci { position: absolute; left: calc(var(--u) * -17); top: 50%; width: calc(var(--u) * 36); height: calc(var(--u) * 36); margin-top: calc(var(--u) * -18); pointer-events: none; }
+/* Als vermells del dia, a dins i al costat del text */
+.camp .boto.franc.amb-anunci { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 5); padding-inline: calc(var(--u) * 4); white-space: nowrap; }
+.camp .boto.franc > .marca-anunci { position: relative; order: -1; z-index: 1; flex: none; left: 0; top: 0; width: calc(var(--u) * 19); height: calc(var(--u) * 19); margin: calc(var(--u) * -3) 0; }
+.camp .article .boto.franc.amb-anunci, .camp .basic:not(.ample) .boto.franc.amb-anunci { gap: calc(var(--u) * 3); padding-inline: 0; font-size: calc(var(--u) * 13); }
+.camp .article .boto.franc > .marca-anunci, .camp .basic:not(.ample) .boto.franc > .marca-anunci { width: calc(var(--u) * 16); height: calc(var(--u) * 16); }
+.nota-anunci { position: fixed; z-index: 90; left: 50%; bottom: calc(var(--u) * 92); width: max-content; max-width: calc(var(--u) * 300); margin: 0; padding: calc(var(--u) * 9) calc(var(--u) * 14); background: rgba(13, 12, 16, 0.94); box-shadow: inset 0 0 0 calc(var(--u) * 1) #6d665f; font-size: calc(var(--u) * 13.5 * var(--t, 1)); line-height: 1.3; text-align: center; color: #e4dccd; pointer-events: none; transform: translateX(-50%); animation: nota-anunci 2.6s ease both; }
+@keyframes nota-anunci { 0%, 100% { opacity: 0; } 8%, 82% { opacity: 1; } }
 .marca-anunci svg { display: block; width: 100%; height: 100%; }
 .marca-anunci circle { fill: #0d0c10; stroke: #6d665f; stroke-width: 2.4; }
 .marca-anunci path { fill: #f4efe6; stroke: #f4efe6; stroke-width: 2.4; stroke-linejoin: round; }
@@ -2105,7 +2112,7 @@ button.quadret:active { transform: scale(0.93); }
 /* ---------- El que es ven ---------- */
 
 .seccio-venda { flex: none; }
-.lot .boto, .cada-dia .boto { display: flex; align-items: center; justify-content: center; }
+.lot .boto { display: flex; align-items: center; justify-content: center; }
 .camp .venda { gap: calc(var(--u) * 9); }
 .cap.de-venda { position: relative; margin-bottom: calc(var(--u) * 2); }
 .amb-fons > .cap.de-venda:not(:first-child), .seccio-venda + .seccio-venda { margin-top: calc(var(--u) * 16); }
@@ -2119,15 +2126,16 @@ button.quadret:active { transform: scale(0.93); }
 .graella-venda { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 9) calc(var(--u) * 8); }
 .graella-venda.de-quatre { grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 9) calc(var(--u) * 6); }
 .camp .carta.article { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; min-width: 0; min-height: 0; margin: 0; padding: calc(var(--u) * 13) calc(var(--u) * 6) calc(var(--u) * 12); text-align: center; cursor: default; }
-.camp .carta.article:active, .camp .carta.lot:active, .camp .carta.cada-dia:active { transform: none; }
+.camp .carta.article:active, .camp .carta.lot:active { transform: none; }
 .article .figura { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
 .article button.figura { cursor: pointer; }
 .article button.figura::after { content: ''; position: absolute; inset: calc(var(--u) * -10) calc(var(--u) * -20) calc(var(--u) * -26); }
 .article .nom { display: flex; align-items: center; justify-content: center; min-height: calc(var(--u) * 31); margin: calc(var(--u) * 5) 0 calc(var(--u) * 5); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 15.5); line-height: 1; color: #f4efe4; text-wrap: balance; }
 .article .boto { display: flex; align-items: center; justify-content: center; width: calc(100% - var(--u) * 6); min-width: 0; margin: auto 0 0; padding: calc(var(--u) * 6) calc(var(--u) * 3) calc(var(--u) * 8); font-size: calc(var(--u) * 15.5); white-space: nowrap; }
-.article .boto.amb-anunci { padding-left: calc(var(--u) * 17); font-size: calc(var(--u) * 14.5); }
-.de-quatre .article .boto.amb-anunci { padding: calc(var(--u) * 7) calc(var(--u) * 2) calc(var(--u) * 9) calc(var(--u) * 16); font-size: calc(var(--u) * 12); }
-.article .marca-anunci { width: calc(var(--u) * 27); height: calc(var(--u) * 27); margin-top: calc(var(--u) * -13.5); left: calc(var(--u) * -10); }
+.de-quatre .article .boto.amb-anunci { padding-block: calc(var(--u) * 7) calc(var(--u) * 9); font-size: calc(var(--u) * 12); }
+.camp .de-quatre .article .boto.franc.amb-anunci { gap: calc(var(--u) * 2); width: calc(100% - var(--u) * 2); font-size: calc(var(--u) * 9.8); }
+.camp .ample .boto.franc.amb-anunci { gap: calc(var(--u) * 3); padding-inline: 0; font-size: calc(var(--u) * 14); }
+.camp .de-quatre .article .boto.franc > .marca-anunci { width: calc(var(--u) * 13); height: calc(var(--u) * 13); }
 .boto.preu .marc { filter: sepia(0.9) saturate(2.1) hue-rotate(-12deg) brightness(0.74); }
 .boto.preu.car { opacity: 0.66; }
 .boto.preu .val, .boto.euros span { font-size: calc(var(--u) * 16); }
@@ -2157,11 +2165,6 @@ button.quadret:active { transform: scale(0.93); }
 .camp .carta.m-safirs { padding-top: calc(var(--u) * 27); }
 .munt.m-torxes .boto + .boto { margin-top: calc(var(--u) * 6); }
 .dema { margin: calc(var(--u) * 4) 0 0; text-align: center; font-size: calc(var(--u) * 12.5 * var(--t, 1)); color: var(--apagat); }
-.camp .carta.cada-dia { display: flex; align-items: center; gap: calc(var(--u) * 11); min-height: 0; margin: 0 0 calc(var(--u) * 8); padding: calc(var(--u) * 8) calc(var(--u) * 13); cursor: default; }
-.cada-dia .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.cada-dia .tx b { font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-weight: 400; font-size: calc(var(--u) * 21); line-height: 1.05; color: #ffd9cf; }
-.cada-dia .tx span { font-size: calc(var(--u) * 13 * var(--t, 1)); color: #d3b3ac; }
-.cada-dia .boto { flex: none; min-width: calc(var(--u) * 92); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10); font-size: calc(var(--u) * 16.5); }
 
 /* Els lots: l'heroi a l'esquerra i, a la dreta, el que hi ha i el preu */
 .lots { display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
@@ -2442,12 +2445,19 @@ button.quadret:active { transform: scale(0.93); }
 .tasca .quant { min-width: calc(var(--u) * 78); padding: calc(var(--u) * 5) calc(var(--u) * 4) calc(var(--u) * 6); background: #0d0c0f; box-shadow: inset 0 0 0 calc(var(--u) * 1) #46414a; font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 15); line-height: 1; text-align: center; color: #d9d0c1; font-variant-numeric: tabular-nums; }
 .tasca.cobrada .tx, .tasca.cobrada .casella-premi { opacity: 0.5; }
 .de-tasques .seccio { flex: none; }
+.tasca.amb-icona { padding-left: calc(var(--u) * 9); }
+.tasca.amb-icona > .icona { flex: none; align-self: center; }
+.tasca.cobrada > .icona { opacity: 0.5; }
+.tasca .esglaons { display: flex; gap: calc(var(--u) * 5); margin-top: calc(var(--u) * 8); padding-left: calc(var(--u) * 2); }
+.tasca .esglaons i { width: calc(var(--u) * 6); height: calc(var(--u) * 6); background: #3a363e; transform: rotate(45deg); }
+.tasca .esglaons i.fet { background: #58c9da; }
 .segells-p { display: flex; align-items: center; gap: calc(var(--u) * 3); }
 
 /* La tira de baix, amb el botó del passi a la dreta */
 .apartats.de-missions { align-items: center; padding: 0 calc(var(--u) * 5) 0 0; }
 .apartats.de-missions::after { left: 90%; }
-.apartats.de-missions button { font-size: calc(var(--u) * 16); }
+.apartats.de-missions button { flex: 1 1 auto; font-size: calc(var(--u) * 15.5); }
+.apartats.de-missions button.pendent::after { margin-left: 0; width: calc(var(--u) * 7); height: calc(var(--u) * 7); }
 .apartats.de-missions .al-passi { flex: 0 0 auto; display: flex; align-items: center; gap: calc(var(--u) * 3); min-width: 0; margin: 0; padding: calc(var(--u) * 6) calc(var(--u) * 13) calc(var(--u) * 7) calc(var(--u) * 5); color: #f1e9db; }
 .apartats.de-missions .al-passi > *:not(.marc) { position: relative; }
 .apartats.de-missions .al-passi .icona { margin: calc(var(--u) * -9) 0; }

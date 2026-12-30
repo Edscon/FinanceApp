@@ -644,6 +644,7 @@ export const VIATGE = {
 //   surten en hores diferents). entre: des de quan i fins quan passa d'una a l'altra. fi: el que es veu un cop vençut el cap
 // dur i durcap: el que es corregeix a cada mapa perquè tots siguin igual de difícils, la vida dels enemics i la del cap final (mesurat amb tools/eixam.mjs,
 //   UN=si). normal: en dificultat normal, en canvi, els mapes van de més fàcil a més difícil: la vida de tots, cap final inclòs. capcop: el que treu de més cada cop mentre hi ha el cap. graus: per quant més es multiplica la vida de cada dificultat (vegeu GRAUS)
+// infern: a l'Infern, que és el que obre el mapa següent, també van de més fàcil a més difícil: [la vida de tots, els mitjos cors de menys per cop que al viatge]
 export const UN = {
   dura: 540, avisos: [180, 60, 10], desperta: 88, brot: 22, fins: 0.8, or: 1,
   corba: {
@@ -653,10 +654,11 @@ export const UN = {
   gent: 11, vida: 24.5, segon: { gent: 1 / 18, vida: 1 / 13 },
   forts: [[122, 0], [150, 1], [180, 0], [210, 0], [240, 1], [280, 0], [320, 1, 0], [360, 0], [400, 1, 0], [435, 0], [468, 1, 0], [500, 1, 0]], cada: 34,
   fort: { elit: [720, 190], mini: [3300, 430], calma: [6000, 520], entre: [0.35, 0.8], minigraus: [1, 0.7, 0.65, 0.65] },
-  graus: [1, 2.7, 13.5, 15], capgraus: [1, 2.1, 5.7, 4.9], vidacap: 1200000,
+  graus: [1, 2.7, 5, 15], capgraus: [1, 2.1, 3.2, 4.9], vidacap: 1200000,
   durcap: { cementiri: 1, panta: 1.15, farga: 1.4, vila: 0.9, geoda: 0.9 }, capcop: 1.5,
   dur: { cementiri: 1, panta: 0.74, farga: 0.7, vila: 0.9, geoda: 0.78 },
   normal: { cementiri: 0.28, panta: 0.45, farga: 0.9, vila: 1.15, geoda: 1.3 },
+  infern: { cementiri: [0.58, 1.9], panta: [1, 1.7], farga: [1.3, 1.4], vila: [1.7, 1], geoda: [1.9, 0.9] },
   fi: 3.4,
 };
 // El valor en un punt d'una corba feta de trams rectes: [[on, quant], …]
@@ -891,11 +893,18 @@ export const FANALS = 4; // els que es poden encendre a cada mapa
 // pot haver a la vegada. vida: per quant es multiplica la de tots amb la pressió p: vida[0] + vida[1]·p + vida[2]·p² + vida[3]·p³. pas: el que corren de més
 // per cada punt, com a molt, i de sortida. nivell: el que costa pujar del nivell n al següent: nivell[0] + nivell[1]·n^nivell[2].
 // cuca: les possibilitats que té cada enemic petit de deixar una cuca de llum (els forts, sempre)
-// Com venen: en colles, com més gent més grosses (n: [de sortida, el que s'hi suma per punt de pressió], max), i gairebé sempre pel mateix cantó.
+// Com venen: un a un i en onades, i la majoria pel mateix cantó, que va canviant. ona: el que puja i baixa el ritme (dues ones que no lliguen: [quant, com de pressa]).
 // muda: cada quants segons canvien de cantó, [mínim, el que pot variar]. cara: la part que en ve per aquell cantó, amb l'heroi quiet; darrere i davant: i amb l'heroi
-// caminant, les parts que en venen de darrere seu i de cara. empaita: el que corren de més els que ha deixat enrere, com a molt, i dins: des de quanta estona abans
-// d'arribar a la vora de la pantalla ho fan (en unitats). junts: el lloc que es fan entre ells, respecte del que ocupen
-export const COLLA = { n: [2.4, 0.75], max: 12, muda: [7, 6], cara: 0.62, darrere: 0.42, davant: 0.27, dins: 26, empaita: 46, junts: 0.72 };
+// caminant, les parts que en venen de darrere seu i de cara. obert: com d'ample és el front. fora: a quina distància de la vora neixen, [mínim, el que pot variar].
+// Cadascun va a la seva: front: fins on es desvia cada un del camí recte (unitats), i entre quines distàncies de l'heroi ho deixa de fer. serp: el que serpenteja.
+// lluny: on deixa que se li escapi l'heroi abans de córrer, com a part de la pantalla, [el que menys, el que pot variar]. empaita: el que corren de més, com a molt.
+// junts: el lloc que es fan segur, respecte del que ocupen; aire: el que els agrada tenir, [mínim, el que pot variar], i amb quina força se'l fan.
+// gent: el front s'eixampla quan són molts: [amb quants és el de sèrie, el que menys, el que més]. tendre: la vida dels normals es multiplica per això:
+// com que no van apilats, cada cop de l'heroi en toca menys
+export const COLLA = {
+  ona: [[0.5, 0.62], [0.35, 1.45]], muda: [7, 6], cara: 0.6, darrere: 0.5, davant: 0.18, obert: 0.5, fora: [14, 40],
+  front: 105, prop: [22, 75], serp: 0.3, lluny: [0.74, 0.55], empaita: 42, junts: 0.8, aire: [1.3, 0.85, 0.14], gent: [40, 0.8, 1.7], tendre: 0.7,
+};
 export const RITME = { surt: [1.1, 1.8], alhora: [12, 21], vida: [1, 0.6, 0.5, 0.12], pas: [0.055, 0.55, 0.84], nivell: [4, 2.4, 1.76], cuca: 0.33 };
 export const LLUM = [30, 120, 240, 380]; // enemics que has de vèncer sent dins del cercle de cada fanal per encendre'l, al primer mapa (vegeu VIATGE.llum)
 

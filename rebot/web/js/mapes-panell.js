@@ -95,7 +95,8 @@ function targeta(c, id) {
   if (!obert) {
     const n = MAPA.capsVencuts(save);
     const pany = el('div', 'cal');
-    pany.append(iconEl('lock', 30), el('span', null, T('Venç el cap de {n} mapes ({m}/{n})', { n: MAPA.OBRE_FAR, m: n })));
+    const cal = far ? T('Venç el cap de {n} mapes ({m}/{n})', { n: MAPA.OBRE_FAR, m: n }) : T('Venç {mapa} ({grau})', { mapa: tr(nomDe(MAPA.abans(id))), grau: tr(GRAUS[MAPA.OBRE].name) });
+    pany.append(iconEl('lock', 30), el('span', null, cal));
     card.append(pany);
     return card;
   }

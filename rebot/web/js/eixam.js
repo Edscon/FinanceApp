@@ -737,7 +737,7 @@ function aparta(s, e) {
 }
 
 // Els mitjos cors que hi ha de més a cada cop, ara mateix: la dificultat, el mapa del viatge, l'Arena, el cap final i el que fa que s'hi és
-export const mesCop = (s) => G(s).cop + deMapa(s, VIATGE.cop) + (s.sorra ? copArena(s) : 0) + (s.un && s.boss ? UN.capcop : 0) + mossega(s);
+export const mesCop = (s) => G(s).cop - inf(s)[1] + deMapa(s, VIATGE.cop) + (s.sorra ? copArena(s) : 0) + (s.un && s.boss ? UN.capcop : 0) + mossega(s);
 
 function hitHero(s, n, e) {
   const h = s.hero;
@@ -1797,7 +1797,8 @@ export const pressure = (s) => (s.sala ? corba(SALA.gent, corre(s)) : s.sorra ? 
 // I per quant es multiplica la vida dels que surten: això sí que puja sempre, d'un mapa a l'altre
 export const hpAt = (p) => RITME.vida.reduce((a, k, i) => a + k * p ** i, 0);
 // Les dificultats altes són iguals a tots els mapes; la normal, no: els dos primers són fàcils i cada un dels altres demana una mica més que l'anterior
-const perOrdre = (s) => (s.un && !s.grau ? UN.normal[s.nit] || 1 : 1);
+const inf = (s) => (s.un && s.grau === 2 && UN.infern[s.nit]) || [1, 0];
+const perOrdre = (s) => (s.un && !s.grau ? UN.normal[s.nit] || 1 : inf(s)[0]);
 export const duresa = (s) => (s.sorra ? hpAt(vida(s)) * creixArena(s) : hpAt(s.sala ? corba(SALA.vida, corre(s)) : s.un ? UN.vida * UN.dur[s.nit] * corba(UN.corba.vida, corre(s)) + UN.segon.vida * s.mes : VIATGE.vida.mapa[s.mapa] + VIATGE.vida.rellotge[s.mapa] * corba(VIATGE.corba.vida, corre(s)) + VIATGE.vida.segon * s.mes) * NITS[s.nit].dur * vidaGrau(s.grau, etapa(s), s.un ? null : s.mapa, s.fons) * vidaIdols(s) * perOrdre(s));
 // La dels enemics forts. Al viatge, els de cada mapa surten a la seva hora; en un sol mapa han de valer igual a tots, i tant al principi com al final
 export function duresaFort(s, type) {
@@ -1833,7 +1834,7 @@ const enemic = (o) => ({
   left: o.left, n: o.n, mark: o.mark, dig: o.dig, x0: o.x0, y0: o.y0, y1: o.y1, air: o.air, gap: o.gap, shut: o.shut,
   tir: o.tir, gir: o.gir, sentit: o.sentit, daze: o.daze, fuet: o.fuet, segona: o.segona, roent: o.roent, pas: o.pas,
   fred: o.fred, next: o.next, tx: o.tx, ty: o.ty, net: o.net, fuse: o.fuse, gel: o.gel, atur: o.atur, fum: o.fum,
-  menjats: o.menjats, tanda: o.tanda, serie: o.serie, cap: o.cap, clar: o.clar, fase: o.fase, qui: o.qui, mantell: o.mantell, mena: o.mena, menaT: o.menaT, reT: o.reT, mal: o.mal, // la marca, fins quan dura, fins quan no reacciona i fins quan és maleït
+  vax: o.vax ?? 0, vay: o.vay ?? 0, vaq: o.vaq ?? 1, aire: o.aire ?? 1, menjats: o.menjats, tanda: o.tanda, serie: o.serie, cap: o.cap, clar: o.clar, fase: o.fase, qui: o.qui, mantell: o.mantell, mena: o.mena, menaT: o.menaT, reT: o.reT, mal: o.mal, // la marca, fins quan dura, fins quan no reacciona i fins quan és maleït
   daurat: o.daurat, // fins quan és d'or, amb la ulti de les mans d'or
   clavat: o.clavat, gela: o.gela, gelaT: o.gelaT, gebre: o.gebre, // fins quan està clavat a les puntes del Rei d'ossos; i el fred que li fa l'Hivernera, quan ha sigut l'últim, i si ja és dins del gel
   rabia: o.rabia, llocs: o.llocs, // fins quan va esverat (a la Vila Buida), i on hi ha els altres espantaocells mentre l'Espantall s'hi amaga, o els miralls de la Mirallera
@@ -1862,6 +1863,14 @@ function spawn(s, type, x, y, o = {}) {
     e.ky = Math.sin(an) * o.kick;
   }
   if (o.dir != null) e.dir = o.dir;
+  // La seva manera d'anar-hi (vegeu COLLA): cap on es desvia, a quina distància es queda i quant lloc vol. Surt del número que té, ben repartit, i no gasta atzar
+  const [a, b, q] = [(e.id * 0.6180339887) % 1, (e.id * 0.7548776662) % 1, (e.id * 0.5698402911) % 1];
+  const lliure = d.mini || d.cap || d.tranquil ? 0 : d.elit ? 0.4 : 1;
+  if (lliure === 1 && !s.sorra) e.hp = e.maxHp *= COLLA.tendre;
+  e.vax = Math.cos(a * TAU) * Math.sqrt(b) * COLLA.front * lliure;
+  e.vay = Math.sin(a * TAU) * Math.sqrt(b) * COLLA.front * lliure;
+  e.vaq = COLLA.lluny[0] + COLLA.lluny[1] * q;
+  e.aire = COLLA.aire[0] + COLLA.aire[1] * ((q + a) % 1);
   if (d.closca || d.salt) e.shell = true;
   if (d.nuvol) e.cloud = d.nuvol[0];
   s.foes.push(e);
@@ -1936,12 +1945,13 @@ function director(s, dt) {
       s.events.push({ t: 'tornen' });
     }
   } else if (retirats(s)) surten = 0;
-  // Venen en colles, no d'un en un: s'espera a tenir-ne prou i surten junts pel mateix cantó
-  c.spawn += dt * surten;
-  const n = Math.max(1, Math.min(COLLA.max, Math.round(COLLA.n[0] + COLLA.n[1] * p)));
-  while (c.spawn >= n) {
-    c.spawn -= n;
-    colla(s, stage.mix, Math.min(n, Math.ceil(cap - s.foes.length)));
+  // Venen un a un, però en onades: ara molts de cop, ara un respir
+  let ona = 1;
+  for (const [k, [quant, pressa]] of COLLA.ona.entries()) ona += quant * Math.sin(s.t * pressa + k * 2 + (s.seed % 7));
+  c.spawn += dt * surten * ona;
+  while (c.spawn >= 1) {
+    c.spawn--;
+    if (s.foes.length < cap) unMes(s, stage.mix);
   }
   // Un esbart de ratpenats creua la pantalla; al Pantà, arriba un núvol de mosquits
   if (stage.esbart && !s.boss && !retirats(s) && (c.flock -= dt * stage.esbart) <= 0) {
@@ -1958,10 +1968,9 @@ function director(s, dt) {
     else if ((c.boss -= dt) <= 0) entraCap(s);
   }
 }
-// Una colla: n enemics de costat i en files, com un tros de mur. Quan l'heroi camina, la majoria venen del seu darrere, que és on ja hi ha els que ha deixat enrere, i
-// uns quants li tallen el pas; quan està quiet, gairebé tots venen del mateix cantó, que va canviant a poc a poc
-function colla(s, mix, n) {
-  if (n <= 0) return;
+// En surt un. Quan l'heroi camina, la majoria venen del seu darrere, que és on ja hi ha els que ha deixat enrere, i uns quants li tallen el pas; quan està quiet, la majoria
+// venen del mateix cantó, que va canviant. Cada un, per un punt i a una distància diferents: el front és ample i irregular
+function unMes(s, mix) {
   const c = s.clock;
   const h = s.hero;
   if (s.t > (c.mudaT || 0)) {
@@ -1969,20 +1978,14 @@ function colla(s, mix, n) {
     c.cara = c.cara == null ? s.rnd() * TAU : c.cara + (s.rnd() < 0.5 ? -1 : 1) * (0.9 + s.rnd() * 1.3);
   }
   const k = s.rnd();
+  const obert = (s.rnd() + s.rnd() + s.rnd() - 1.5) * 2 * COLLA.obert; // més espès al mig que a les puntes
   let an = s.rnd() * TAU;
   if (h.walk) {
-    if (k < COLLA.darrere) an = h.dir + Math.PI + (s.rnd() - 0.5) * 1.1;
-    else if (k < COLLA.darrere + COLLA.davant) an = h.dir + (s.rnd() - 0.5) * 1.3;
-  } else if (k < COLLA.cara) an = c.cara + (s.rnd() - 0.5) * 0.7;
-  const [x, y] = edge(s, 20, an);
-  const a = Math.atan2(h.y - y, h.x - x);
-  const [ux, uy] = [Math.cos(a), Math.sin(a)];
-  const fila = Math.max(3, Math.ceil(n / 2));
-  for (let i = 0; i < n; i++) {
-    const costat = ((i % fila) - (fila - 1) / 2) * 11 + (s.rnd() - 0.5) * 5;
-    const fons = Math.floor(i / fila) * 11 + s.rnd() * 5;
-    spawn(s, draft(s, mix), x - uy * costat - ux * fons, y + ux * costat - uy * fons);
-  }
+    if (k < COLLA.darrere) an = h.dir + Math.PI + obert;
+    else if (k < COLLA.darrere + COLLA.davant) an = h.dir + obert * 1.2;
+  } else if (k < COLLA.cara) an = c.cara + obert;
+  const [x, y] = edge(s, COLLA.fora[0] + s.rnd() * COLLA.fora[1], an);
+  spawn(s, draft(s, mix), x, y);
 }
 // Surt el cap final, tot sol; quan ha acabat d'entrar, vénen els que l'acompanyen
 function companyia(s) {
@@ -2662,6 +2665,7 @@ function foes(s, dt) {
   const lent = quieta ? CAIGUDES.temps.cap : 1; // amb el temps aturat, el cap encara es mou una mica
   const esquer = s.tret.arm; // l'armadura plantada de l'Escuder
   const estampa = h.type === 'roc' ? tq(s, 'v') ** 2 : 0;
+  const ample = clamp(Math.sqrt(F.length / COLLA.gent[0]), COLLA.gent[1], COLLA.gent[2]);
   for (const e of F) {
     if (e.dead) continue;
     if (e.calm && e.dir == null) {
@@ -2716,6 +2720,16 @@ function foes(s, dt) {
     for (const l of lit) if (hyp(l.x - e.x, l.y - e.y) < R.glow) v *= 0.72;
     let ux = dx / D;
     let uy = dy / D;
+    if (e.vax && D > COLLA.prop[0] && e.st == null) {
+      // De lluny, cadascun hi va pel seu camí, i serpenteja una mica; com més a prop, més de dret. Així fan un front ample, i no una pilota
+      const k = Math.min(1, (D - COLLA.prop[0]) / COLLA.prop[1]);
+      const z = Math.sin(s.t * (0.7 + e.vaq * 0.6) + e.ph) * COLLA.serp * k;
+      const x = dx + e.vax * k * ample;
+      const y = dy + e.vay * k * ample;
+      const q = hyp(x, y) || 1;
+      ux = (x - y * z) / q;
+      uy = (y + x * z) / q;
+    }
     if (e.feed) {
       // Els llotets que crida la Flor no van cap a l'heroi: van cap a ella, i si hi arriben se'ls menja i es cura
       const B = s.boss;
@@ -2789,10 +2803,10 @@ function foes(s, dt) {
       v *= k < 0.42 ? 2.38 : 0;
     } else if (e.bot) e.bot = 0;
     if (d.ai === 'teixeix' && h.snare > 0) v *= 1.9; // amb l'heroi enganxat, l'aranya ve de pressa
-    // Els que l'heroi deixa enrere corren per no perdre'l de vista: així s'apleguen a la vora de la pantalla, tots junts, i són un mur que el segueix
+    // Els que l'heroi deixa enrere corren per no perdre'l de vista. Cada un comença a córrer a una distància diferent: el que el segueix és una massa ampla i fonda, no una ratlla
     if (e.st == null && e.dir == null && !e.feed && !d.manso && !d.tranquil && !crida) {
-      const lluny = Math.max(Math.abs(dx) - s.view[0], Math.abs(dy) - s.view[1]) + COLLA.dins;
-      if (lluny > 0) v += Math.min(COLLA.empaita, lluny * 1.7) * (e.slow > 0 ? 0.6 : 1) * compas;
+      const lluny = D - (e.vaq * D) / (hyp(dx / s.view[0], dy / s.view[1]) || 1);
+      if (lluny > 0) v += Math.min(COLLA.empaita, lluny * 1.5) * (e.slow > 0 ? 0.6 : 1) * compas;
     }
     e.vx = ux * v;
     e.vy = uy * v;
@@ -2818,10 +2832,11 @@ function foes(s, dt) {
           const dx = o.x - e.x;
           const dy = o.y - e.y;
           const min = (e.r + o.r) * COLLA.junts;
+          const aire = e.r * e.aire + o.r * o.aire;
           const q = dx * dx + dy * dy;
-          if (q >= min * min) continue;
+          if (q >= min * min && q >= aire * aire) continue;
           const D = Math.sqrt(q) || 0.01;
-          const k = ((min - D) / D) * 0.5;
+          const k = (Math.max(0, min - D) + Math.max(0, aire - D) * COLLA.aire[2]) / D / 2;
           const m = o.boss ? 0 : e.mass / (e.mass + o.mass);
           e.x -= dx * k * 2 * (1 - m) * 0.6;
           e.y -= dy * k * 2 * (1 - m) * 0.6;

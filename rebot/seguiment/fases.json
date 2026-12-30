@@ -3,7 +3,7 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "30 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.100",
+ "versio": "0.101",
  "nota_pla": "El que has demanat després de provar la 0.099, en set fases. Cada una es tanca amb captures, una versió nova del joc i l’APK. A l’última es repassa la teva llista punt per punt.",
  "pla": [
   {
@@ -4934,34 +4934,61 @@
   {
    "nom": "Economia i camí dels mapes",
    "versio": "0.101",
-   "estat": "en_curs",
-   "resum": "Què costa cada cosa, d’on surt i com s’obren els mapes.",
+   "estat": "fet",
+   "resum": "L’eixam es mou de manera natural, i l’economia ajustada: res de franc, assoliments que donen safirs i mapes que s’obren per l’Infern.",
    "fet": [
-    "Els botons que deien «De franc» ara diuen que és mirant un anunci: cofres, torxes, granats i la parada del Corb.",
-    "Els 50 granats de cada dia ja no hi són: només els 250, mirant un anunci.",
-    "Una torxa cada 20 minuts.",
-    "Els dos primers mapes, oberts. Cada un dels altres s’obre passant l’Infern del d’abans.",
-    "Assoliments: vint, cada un amb uns quants esglaons que donen safirs."
+    "L’eixam, refet perquè sigui natural: un front ample i irregular que arriba en onades. Cada enemic té el seu camí, el seu ritme i el seu espai, i ja no s’amunteguen en una pilota.",
+    "Com que els enemics ja no van amuntegats, els normals tenen una mica menys de vida: passar cada mapa costa el mateix que abans. Mesurat amb centenars de partides.",
+    "Res de franc: els cofres, les torxes, els granats i la parada del Corb diuen que és mirant un anunci.",
+    "Granats: només els 250 de cada dia, mirant un anunci.",
+    "Una torxa nova cada 20 minuts.",
+    "Les millores permanents comencen a 120 granats, pugen de pressa i, després, en línia recta.",
+    "Menys fragments d’heroi als cofres, i en calen més per obrir un heroi.",
+    "Els dos primers mapes, oberts. Cada un dels altres s’obre passant l’Infern del d’abans. El viatge al far, igual que estava.",
+    "Assoliments: 111 esglaons que donen safirs. Mesurat: unes cinc hores de joc en donen al voltant de 12.000."
    ],
-   "falta": [
-    "Ajustar l’Infern perquè es pugui passar amb un heroi millorat, ara que obre els mapes.",
-    "Ajustar els assoliments perquè unes cinc hores de joc donin al voltant de 12.000 safirs.",
-    "Proves, captures i versió nova."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/658-eixam.jpg",
+     "peu": "L’eixam nou: un front ample i irregular, cadascun amb el seu espai."
+    },
+    {
+     "fitxer": "shots/659-eixam-volta.jpg",
+     "peu": "Voltant: s’escampen i cada un busca el seu camí."
+    },
+    {
+     "fitxer": "shots/660-assoliments.jpg",
+     "peu": "Assoliments, amb safirs a cada esglaó."
+    },
+    {
+     "fitxer": "shots/661-mapes.jpg",
+     "peu": "Cada mapa s’obre passant l’Infern del d’abans."
+    },
+    {
+     "fitxer": "shots/662-millores.jpg",
+     "peu": "La primera millora costa 120 granats."
+    },
+    {
+     "fitxer": "shots/663-safirs.jpg",
+     "peu": "Els safirs surten dels assoliments, dels cofres dels mapes i de les missions."
+    }
+   ]
   },
   {
    "nom": "Equip de cada heroi i inici net",
    "versio": "0.102",
-   "estat": "pendent",
+   "estat": "en_curs",
    "resum": "El que porta un heroi es queda amb ell, i cada premi s’explica.",
-   "inclou": [
-    "L’equip és de cada heroi, i el que porta posat no surt a la llista de sota.",
-    "Els premis es poden tocar i diuen què són: per exemple, quina clau et donen.",
-    "«La Botiga del Corb», en lloc de «El Corb».",
-    "Fora l’opció de cofres de la pantalla d’inici.",
-    "La guardiola passa a ser un porquet, dibuixat de nou."
-   ]
+   "fet": [
+    "Cada heroi té el seu equip, i el que porta posat ja no surt a la llista de sota.",
+    "Tocant qualsevol premi s’obre la seva fitxa i explica què és.",
+    "La parada del Corb es diu «Botiga del Corb» i l’opció de cofres ja no és a l’inici.",
+    "La guardiola, dibuixada com un porquet."
+   ],
+   "falta": [
+    "Proves, captures i versió nova."
+   ],
+   "captures": []
   },
   {
    "nom": "Assistència i primeres missions",

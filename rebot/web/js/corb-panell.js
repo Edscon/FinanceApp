@@ -1,18 +1,17 @@
 // corb-panell.js — la parada del Corb i la guardiola, a l'inici. El Corb treu el cap i el bastó per dalt del plafó; a dins, els lots del grup que es mira, cada
 // un amb el seu lloc pintat, i a baix, els tres grups. La guardiola és una fitxa sola, amb el cofre assegut a dalt. Les regles són a corb.js.
-import { el, button, frame, iconEl, hash, hubRefresh, show, close } from './ui.js';
+import { el, frame, iconEl, hash, hubRefresh, show, close } from './ui.js';
 import * as CORB from './corb.js';
 import { diesFins } from './missions.js';
 import { HEROES } from './data.js';
 import { MONEDES } from './monedes.js';
 import { GRAUS, LLOCS, PECES, iconaDe } from './equip.js';
-import { marca, mira } from './anuncis.js';
 import { creu, embolcall } from './mapes-panell.js';
 import { imatgeEl } from './imatges.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
 import { fragmentEl } from './herois-panell.js';
 import { caixaPremi } from './monedes-panell.js';
-import { botoEuros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
+import { botoAnunci, botoEuros, fet, fitxaHeroi, fitxaMoneda, sola } from './venda-panell.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
@@ -78,13 +77,11 @@ function lot(c, g, x) {
   if (x.fet) boto = el('span', 'ja', x.id ? 'Comprat' : 'Recollit');
   else if (x.id) boto = botoEuros(c, x.id, { on: 'El Corb', icona: 'corb' });
   else {
-    boto = button('De franc', () =>
-      mira('lot').then((vist) => {
-        const got = vist && CORB.franc(save, g, day);
-        if (got) fet(c, got, 'franc');
-      }), 'petit franc');
+    boto = botoAnunci('lot', true, () => {
+      const got = CORB.franc(save, g, day);
+      if (got) fet(c, got, 'franc');
+    });
     boto.dataset.franc = `corb_${g}`;
-    marca(boto);
   }
   card.append(fons, el('div', 'nom', x.name), coses, boto);
   if (x.id && !x.fet) card.append(cinta(CORB.vegades(x.id, x.que)));

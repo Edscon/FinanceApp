@@ -1,7 +1,7 @@
 // Captures i comprovacions de la fase 5 (campament, herois, habilitats i segon alè).
 // Ús:
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=camp&granats=135&herois=tots" 360 760 2
-//   node tools/play.cjs tools/guions/fase5.cjs "captura=herois&frags=arlequi:10" 360 760 2
+//   node tools/play.cjs tools/guions/fase5.cjs "captura=herois&frags=arlequi:15" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=habilitat&heroi=roc&seed=5&enemics=rata,ratpenat&n=6" 360 760 2
 //   node tools/play.cjs tools/guions/fase5.cjs "captura=ale&seed=5" 360 760 2
 const { rebots } = require('./comu.cjs');

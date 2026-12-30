@@ -73,12 +73,12 @@ module.exports = async (page, shot) => {
     // El de franc, un cop per grup
     await page.click('.grup-corb[data-grup=dia]');
     await espera();
-    const abans = await save('granats');
+    const abans = await save('safirs');
     await page.click('.boto[data-franc=corb_dia]');
     await espera();
     await confirma(page);
     await espera();
-    must((await save('granats')) === abans + 80 && (await page.locator('.lot-corb.franc.fet .ja').count()) === 1, 'el lot de franc');
+    must((await save('safirs')) === abans + 10 && (await page.locator('.lot-corb.franc.fet .ja').count()) === 1, 'el lot de franc');
     must(!(await dot('.grup-corb[data-grup=dia]')) && (await dot('.grup-corb[data-grup=set]')), 'els punts dels grups');
     // Tocar una casella diu què és; la d'uns fragments, de quin heroi són
     await page.click('.lot-corb[data-id=corb_dia2] .cosa-lot');

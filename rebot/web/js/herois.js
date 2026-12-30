@@ -19,7 +19,7 @@ const TRACK = ['atk', 'rank', 'perk', 'atk', 'rank', 'perk', 'atk', 'rank', 'hp'
 const ROMAN = ['', 'II', 'III', 'IV'];
 
 // Fragments per tenir un heroi, i per pujar-lo del nivell n al n+1 (null al màxim)
-export const OBRE = 10;
+export const OBRE = 15;
 export const PRICE = [4, 8, 12, 18, 26, 36, 48, 62, 80];
 export const priceOf = (n) => PRICE[n - 1] ?? null;
 

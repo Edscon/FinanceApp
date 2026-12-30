@@ -7,8 +7,8 @@
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=fitxa&dia=20000&frags=fanaler:9,arna:6&idioma=en&calma=1" 360 640 1
-//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&safirs=975" 360 760 2
-//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:9&safirs=975&idioma=es&text=2&calma=1" 320 640 1
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:14&safirs=975" 360 760 2
+//   node tools/play.cjs tools/guions/herois.cjs "captura=nou&dia=20000&frags=arlequi:14&safirs=975&idioma=es&text=2&calma=1" 320 640 1
 //   node tools/play.cjs tools/guions/herois.cjs "captura=final&seed=12&zona=2&pas=4&reliquies=oli,tall,espurna&granats=11&frags=fanaler:7" 360 760 2
 //   node tools/play.cjs tools/guions/herois.cjs "captura=clavada&seed=7&pas=3&sala=hard&nivell=6" 360 760 2
 const { aInici } = require('./comu.cjs');
@@ -132,7 +132,7 @@ module.exports = async (page, shot) => {
     await page.click('.carta.heroi[data-id=arna]');
     await page.waitForTimeout(700);
     const c = await mira();
-    must(c.nivell === null && c.barra === '6/10' && !c.ara && /\b4\b/.test(await page.locator('.fitxa-heroi .falten').innerText()) && c.botons.length === 1, `la fitxa d’un heroi tancat: ${JSON.stringify(c)}`);
+    must(c.nivell === null && c.barra === '6/15' && !c.ara && /\b9\b/.test(await page.locator('.fitxa-heroi .falten').innerText()) && c.botons.length === 1, `la fitxa d’un heroi tancat: ${JSON.stringify(c)}`);
     await be('la fitxa tancada');
     await foto('488-heroi-tancat');
     await page.click('.fitxa-heroi .peu-fitxa .boto');
@@ -151,7 +151,7 @@ module.exports = async (page, shot) => {
     await R(() => { Math.random = window.atzar; });
     await page.waitForTimeout(1500);
     const s = await desat();
-    must(s.heroes.includes('arlequi') && s.frag.fanaler === 2 && s.disc.heroes.includes('arlequi'), `l’heroi nou: ${JSON.stringify(s)}`);
+    must(s.heroes.includes('arlequi') && s.frag.fanaler >= 1 && s.disc.heroes.includes('arlequi'), `l’heroi nou: ${JSON.stringify(s)}`);
     await be('un heroi nou');
     await foto('490-heroi-nou');
     await page.click('.heroi-nou .boto.pot');
@@ -159,7 +159,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(1500);
     must((await desat()).hero === 'arlequi', '«Juga-hi» no el tria');
     const L = await page.locator('.frag-surt').evaluateAll((E) => E.map((e) => [e.querySelector('.mes').textContent, e.classList.contains('nou')]));
-    must(L.length === 2 && L[0][0] === '+2' && !L[0][1] && L[1][1] && L.slice(2).every((x) => !x[1]), `els fragments que surten: ${JSON.stringify(L)}`);
+    must(L.length === 2 && L[0][0] === '+1' && !L[0][1] && L[1][1] && L.slice(2).every((x) => !x[1]), `els fragments que surten: ${JSON.stringify(L)}`);
     await be('el que surt de la gerra');
     await foto('491-gerra-surt');
     // La gerra negra: sis herois

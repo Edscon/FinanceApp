@@ -30,6 +30,7 @@ import { missions, passi, premiSegells, barraFeta } from './missions-panell.js';
 import { baner, temporada } from './temporada-panell.js';
 import * as TEMPORADA from './temporada.js';
 import * as MIS from './missions.js';
+import * as ASSOL from './assoliments.js';
 import { corb, guardiola } from './corb-panell.js';
 import * as CORB from './corb.js';
 import { alReceptari } from './proeses.js';
@@ -764,7 +765,7 @@ export function hubAvisos() {
   const { save } = c.o;
   const jugat = save.stats.nits + save.stats.runs > 0;
   const marks = {
-    missions: MIS.pendents(save) > 0 || CODEX.claimable(save) > 0 || save.proeses.noves.length > 0 || !!save.mis.deute,
+    missions: MIS.pendents(save) > 0 || CODEX.claimable(save) > 0 || ASSOL.perCobrar(save) > 0 || save.proeses.noves.length > 0 || !!save.mis.deute,
     passi: MIS.pendentsPassi(save) > 0,
     temporada: TEMPORADA.pendents(save) > 0,
     corb: CORB.perRecollir(save, c.o.day),

@@ -5,8 +5,10 @@
 export const MEITAT = [800, 5100, 24000, 48500];
 export const FONDO = { max: 440, fins: 79000 };
 const PENDENT = [1.4, 2.2, 1.3, 1.3];
-export function guanya(poder, grau, fons = 0) {
-  const m = grau === 3 ? MEITAT[3] * (FONDO.fins / MEITAT[3]) ** (fons / FONDO.max) : MEITAT[grau];
+// A l'Infern, que obre els mapes, cada mapa demana més que l'anterior (UN.infern)
+export const INFERN = { cementiri: 6100, panta: 6500, farga: 7600, vila: 9200, geoda: 15000 };
+export function guanya(poder, grau, fons = 0, mapa = null) {
+  const m = grau === 3 ? MEITAT[3] * (FONDO.fins / MEITAT[3]) ** (fons / FONDO.max) : grau === 2 && INFERN[mapa] ? INFERN[mapa] : MEITAT[grau];
   return 1 / (1 + Math.exp(-PENDENT[grau] * Math.log(poder / m)));
 }
 // Què s'hi fa, de mitjana, si es guanya i si es perd
@@ -17,7 +19,7 @@ const FET = [
   { si: [595, 4000, 32, 2.2, 4, 22, 5, 3.2, 1250, 33], no: [310, 1750, 18, 1, 3, 12, 5, 2.2, 640, 21] },
 ];
 // Els granats que s'hi recullen
-const GRANATS = [[8, 4], [8, 4], [8, 3], [8, 3]];
+const GRANATS = [[20, 11], [20, 11], [20, 8], [20, 8]];
 const CLAUS = ['t', 'kills', 'elits', 'tranquils', 'lit', 'cofres', 'altars', 'foses', 'reaccions', 'level'];
 export function PARTIDA(grau, won, rnd) {
   const q = FET[grau][won ? 'si' : 'no'];

@@ -1,9 +1,10 @@
 // missions-panell.js — les missions i el passi, a l'inici. A dalt, la barra amb els cinc cofres i el que falta perquè tornin a començar; al mig, les
-// missions; i a baix, el grup que es mira i el botó del passi. El passi és un estendard que penja davant de l'inici. Les regles són a missions.js.
+// missions (o els assoliments); i a baix, el grup que es mira i el botó del passi. El passi és un estendard que penja davant de l'inici. Les regles són a missions.js.
 import { el, button, frame, iconEl, hash, hubRefresh, show, close } from './ui.js';
 import * as MIS from './missions.js';
 import * as META from './meta.js';
 import * as CODEX from './codex.js';
+import * as ASSOL from './assoliments.js';
 import { queObre } from './proeses.js';
 import { featPrize } from './panells.js';
 import { MONEDES, clausComptades, suma } from './monedes.js';
@@ -16,8 +17,8 @@ import { rng } from './ink.js';
 import { T, tr, num, put } from './i18n.js';
 import * as A from './audio.js';
 
-const GRUPS = [['dia', 'Avui'], ['set', 'Setmana'], ['mes', 'Mes'], ['fites', 'Fites']];
-const DIU = { dia: 'Les del dia canvien cada nit.', set: 'Les de la setmana, cada dilluns.', mes: 'Les del mes, el dia 1.', fites: 'Un sol cop, i no caduquen.' };
+const GRUPS = [['dia', 'Avui'], ['set', 'Setmana'], ['mes', 'Mes'], ['fites', 'Assoliments']];
+const DIU = { dia: 'Les del dia canvien cada nit.', set: 'Les de la setmana, cada dilluns.', mes: 'Les del mes, el dia 1.', fites: 'Sumen amb tot el que jugues, i no caduquen.' };
 
 // El que falta perquè un grup torni a començar: «Falten 4 h 26 min» o «Falten 3 d 5 h»
 function falta(g, dia) {
@@ -59,9 +60,10 @@ export function missions(c) {
   if (g !== 'fites') dalt.append(barra(c, g));
   const fila = el('div', 'fila-temps');
   const tx = el('div', 'tx');
-  const F = g === 'fites' ? [...CODEX.fites(save), ...META.feats(save).map((p) => ({ paid: p.feta }))] : null;
-  tx.append(el('p', null, DIU[g]), el('b', null, F ? T('{n} de {m} recollides', { n: F.filter((f) => f.paid).length, m: F.length }) : falta(g, day)));
-  const pot = F ? CODEX.claimable(save) : MIS.perCobrar(save, g);
+  const F = g === 'fites';
+  const [n, m] = F ? ASSOL.recollits(save) : [0, 0];
+  tx.append(el('p', null, DIU[g]), el('b', null, F ? T('{n} de {m} recollits', { n, m }) : falta(g, day)));
+  const pot = F ? CODEX.claimable(save) + ASSOL.perCobrar(save) : MIS.perCobrar(save, g);
   const tot = button('Recull-ho tot', () => reculltot(c, g), `petit recull-tot${pot ? ' pendent' : ''}`);
   tot.disabled = !pot;
   fila.append(tx, tot);
@@ -158,26 +160,56 @@ function caixes(p, mida) {
 // Una targeta: el nom, el que s'ha de fer i, a la dreta, el que dona i el botó (o el que se'n porta fet)
 function tasca(c, m) {
   const can = m.done && !m.paid;
-  const card = el('div', `tasca${can ? ' cobra' : m.paid ? ' cobrada' : ''}${m.nova ? ' nova' : ''}`);
+  const card = el('div', `tasca${can ? ' cobra' : m.paid ? ' cobrada' : ''}${m.nova ? ' nova' : ''}${m.icon ? ' amb-icona' : ''}`);
   card.dataset.id = m.id;
   frame(card, { fill: can ? '#22242b' : '#1b1a20', inner: m.nova ? '#c9963a' : can ? '#2f8fa0' : '#57525c', line: 1.6, seed: hash(m.id) });
   const tx = el('div', 'tx');
   const nom = el('div', 'nom', m.name);
   tx.append(nom, el('i', 'ratlla'), el('div', 'desc', m.desc));
   if (m.obre) tx.append(el('div', 'obre', m.obre));
+  if (m.de) {
+    const q = el('div', 'esglaons');
+    for (let i = 0; i < m.de; i++) q.append(el('i', i < m.k ? 'fet' : ''));
+    q.setAttribute('aria-label', T('Esglaó {n} de {m}', { n: Math.min(m.k + 1, m.de), m: m.de }));
+    tx.append(q);
+  }
   const side = el('div', 'costat');
   side.append(m.premi);
   if (m.paid) side.append(iconEl('check', 24));
   else if (can) side.append(button('Recull', m.recull, 'petit recull'));
   else side.append(el('span', 'quant', `${num(m.n)}/${num(m.goal)}`));
+  if (m.icon) card.append(iconEl(m.icon, 34));
   card.append(tx, side);
   return card;
 }
 
-// Les fites i, a sota, les proeses de l'Eixam, que es cobren soles
+// Els assoliments i, a sota, el que es fa un sol cop: les fites i les proeses de l'Eixam, que es cobren soles
 function fites(c, list) {
   const { save } = c.o;
   const ordre = (f) => (f.done && !f.paid ? 0 : f.paid ? 2 : 1);
+  const seccio = (titol, sub) => {
+    const s = el('div', 'seccio');
+    s.append(el('h3', null, titol));
+    if (sub) s.append(el('p', 'sub', sub));
+    list.append(s);
+  };
+  for (const x of ASSOL.llista(save).sort((a, b) => ordre(a) - ordre(b))) {
+    const card = tasca(c, {
+      ...x,
+      desc: T(x.text, { n: num(x.goal) }),
+      premi: caixes({ safirs: x.safirs }, 50)[0],
+      recull: () => {
+        const p = ASSOL.cobra(save, x.id);
+        if (!p) return;
+        c.o.onChange('assoliment', x.id);
+        hubRefresh(x.id);
+        aconseguits(p);
+      },
+    });
+    card.classList.add('assoliment');
+    list.append(card);
+  }
+  seccio('Fites', 'Es fan un sol cop.');
   const L = CODEX.fites(save).sort((a, b) => ordre(a) - ordre(b));
   const posa = (f) =>
     list.append(
@@ -196,9 +228,7 @@ function fites(c, list) {
   L.filter((f) => !f.paid).forEach(posa);
   const noves = save.proeses.noves.splice(0);
   if (noves.length) c.o.onChange('proeses', noves);
-  const cap = el('div', 'seccio');
-  cap.append(el('h3', null, 'Proeses de l’Eixam'), el('p', 'sub', 'Es fan un sol cop. Sis obren un artefacte nou i quatre, una ulti.'));
-  list.append(cap);
+  seccio('Proeses de l’Eixam', 'Es fan un sol cop. Sis obren un artefacte nou i quatre, una ulti.');
   for (const p of META.feats(save)) {
     const card = tasca(c, {
       ...p,
@@ -214,9 +244,7 @@ function fites(c, list) {
   }
   const fetes = L.filter((f) => f.paid);
   if (fetes.length) {
-    const h = el('div', 'seccio');
-    h.append(el('h3', null, 'Fetes'));
-    list.append(h);
+    seccio('Fetes');
     fetes.forEach(posa);
   }
 }
@@ -224,7 +252,7 @@ function fites(c, list) {
 function reculltot(c, g) {
   const { save } = c.o;
   if (g === 'fites') {
-    const premi = suma(...CODEX.fites(save).filter((f) => f.done && !f.paid).map((f) => CODEX.claim(save, f.id)));
+    const premi = suma(ASSOL.cobraTot(save), ...CODEX.fites(save).filter((f) => f.done && !f.paid).map((f) => CODEX.claim(save, f.id)));
     if (!MIS.hiHa(premi)) return;
     c.o.onChange('fita');
     hubRefresh();
@@ -245,7 +273,7 @@ function peu(c) {
   const tira = el('div', 'apartats de-missions');
   frame(tira, { fill: '#3a3537', inner: false, line: 1.2, seed: 29 });
   for (const [g, nom] of GRUPS) {
-    const pot = g === 'fites' ? CODEX.claimable(save) > 0 || save.proeses.noves.length > 0 : MIS.perCobrar(save, g) > 0;
+    const pot = g === 'fites' ? CODEX.claimable(save) + ASSOL.perCobrar(save) > 0 || save.proeses.noves.length > 0 : MIS.perCobrar(save, g) > 0;
     const b = el('button', `${c.grup === g ? 'actiu' : ''}${pot ? ' pendent' : ''}`, nom);
     b.type = 'button';
     b.dataset.sub = g;

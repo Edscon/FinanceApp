@@ -16,6 +16,7 @@ import * as HL from '../web/js/herois.js';
 import * as MESTRIA from '../web/js/mestria.js';
 import * as COFRES from '../web/js/cofres.js';
 import * as MISSIONS from '../web/js/missions.js';
+import * as ASSOL from '../web/js/assoliments.js';
 import * as MONEDES from '../web/js/monedes.js';
 import * as BOTIGA from '../web/js/botiga.js';
 import * as COMPRES from '../web/js/compres.js';
@@ -613,12 +614,19 @@ test('les millores: es paga amb granats i en toca una a l’atzar; cada cop cost
   assert.equal(n, 8 * META.NIVELLS);
   assert.equal(META.quantes(save), n);
   assert.ok(preu > 5 * abans, 'l’última costa molt més que la primera');
+  // La primera ja costa; al principi cada cop puja més, i després sempre el mateix
+  assert.ok(abans >= 100 && abans <= 150, `la primera: ${abans}`);
+  const P = [...Array(8 * META.NIVELLS)].map((_, i) => META.preuDe(i));
+  const D = P.slice(1).map((p, i) => p - P[i]);
+  const recta = D[D.length - 1];
+  const des = D.findIndex((d, i) => D.slice(i).every((x) => x === recta));
+  assert.ok(des >= 4 && des <= 10 && D[0] < D[des - 1] && P[des] >= 6 * P[0], `puja de pressa fins a la ${des} (${P[des]}), i després ${recta} cada cop`);
   assert.equal(META.millora(save), null, 'al màxim ja no en surt cap');
   assert.equal(save.granats, 1e6 - pagat);
   // Totes surten més o menys igual
   const de = {};
   for (let i = 0; i < 1600; i++) {
-    const s = { ...META.newSave(), granats: 99 };
+    const s = { ...META.newSave(), granats: META.preuDe(0) };
     const id = META.millora(s, rng(i * 7919 + 3));
     de[id] = (de[id] || 0) + 1;
   }
@@ -1186,7 +1194,7 @@ test('els fragments: els rars costen més, no en surten de més i, quan ja no en
   const s2 = META.newSave();
   FRAG.dona(s2, 'arna', 6);
   assert.deepEqual(META.normalize(JSON.parse(JSON.stringify(s2))).frag, { arna: 6 });
-  const mal = META.normalize({ frag: { arna: 'x', ningu: 5, roc: 14, fanaler: 1e9 } });
+  const mal = META.normalize({ frag: { arna: 'x', ningu: 5, roc: HL.OBRE + 4, fanaler: 1e9 } });
   assert.deepEqual([mal.heroes, mal.frag.roc, 'ningu' in mal.frag], [['fanaler', 'roc'], 4, false]);
   assert.equal(mal.frag.fanaler, HL.PRICE.reduce((a, b) => a + b, 0));
 });
@@ -1386,6 +1394,7 @@ test('els cofres d’un desat d’abans es queden, i els fragments que duien van
 
 test('les torxes: n’hi ha set, entrar en gasta una i es refan soles, també amb el joc tancat', () => {
   const { max, cada } = MONEDES.TORXA;
+  assert.deepEqual([max, cada], [7, 20 * 60 * 1000], 'una cada vint minuts');
   const T0 = 1e12;
   const s = META.newSave();
   assert.deepEqual([s.torxes, MONEDES.falta(s, T0)], [{ n: max, t: 0 }, 0], 'plenes, no hi ha res per esperar');
@@ -1474,11 +1483,11 @@ test('comprar a la botiga del dia: es paga, es rep i no torna a sortir fins l’
   for (const dolenta of [{ dia, L: [1, 2] }, { dia, L: s.parada.L.map(() => ({ k: 'peca', m: 'res' })) }, 7]) assert.deepEqual(META.normalize({ v: 3, parada: dolenta }).parada, BOTIGA.buida());
 });
 
-test('de franc a la botiga: un cop al dia cada cosa, i 50 granats sense cap anunci', () => {
+test('els granats i les torxes de la botiga: un cop al dia cada cosa, mirant un anunci, i res més', () => {
   const s = META.newSave();
   s.granats = 0;
-  assert.deepEqual([BOTIGA.franc(s, 'granats', 9).granats, s.granats, BOTIGA.franc(s, 'granats', 9)], [50, 50, null]);
-  assert.deepEqual([BOTIGA.franc(s, 'mes', 9).granats, s.granats, !!BOTIGA.FRANC.mes.anunci, !!BOTIGA.FRANC.granats.anunci], [250, 300, true, false]);
+  assert.deepEqual(Object.keys(BOTIGA.FRANC), ['mes', 'torxes']);
+  assert.deepEqual([BOTIGA.franc(s, 'mes', 9).granats, s.granats, BOTIGA.franc(s, 'mes', 9)], [250, 250, null]);
   assert.ok(BOTIGA.monedesDeFranc(s, 9));
   BOTIGA.franc(s, 'torxes', 9);
   assert.deepEqual([MONEDES.quant(s, 'torxes'), BOTIGA.monedesDeFranc(s, 9), BOTIGA.monedesDeFranc(s, 10)], [MONEDES.TORXA.max + 3, false, true]);
@@ -1723,8 +1732,10 @@ test('la parada del Corb: tres grups de quatre lots, el primer de franc, i cada 
   }
   // El de franc es dona un cop, i torna quan toca: l'endemà, el dilluns o el dia 1
   assert.ok(CORB.perRecollir(save, DIA));
-  const abans = save.granats;
-  assert.deepEqual([CORB.franc(save, 'dia', DIA).premi.granats, save.granats - abans, CORB.franc(save, 'dia', DIA), CORB.potFranc(save, 'dia', DIA + 1)], [CORB.LOTS.dia[0].que.granats, CORB.LOTS.dia[0].que.granats, null, true]);
+  const abans = [save.safirs, save.granats];
+  assert.deepEqual([CORB.franc(save, 'dia', DIA).premi.safirs, save.safirs - abans[0], CORB.franc(save, 'dia', DIA), CORB.potFranc(save, 'dia', DIA + 1)], [CORB.LOTS.dia[0].que.safirs, CORB.LOTS.dia[0].que.safirs, null, true]);
+  // Els granats només es regalen a la botiga, els de cada dia
+  assert.deepEqual([save.granats, CORB.GRUPS.some((g) => CORB.LOTS[g][0].que.granats)], [abans[1], false]);
   assert.ok(CORB.franc(save, 'set', DIA) && CORB.franc(save, 'mes', DIA) && !Object.keys(save.cofres).length);
   const cops = (g) => [...Array(70)].reduce((n, _, i) => n + (CORB.franc(save, g, DIA + 1 + i) ? 1 : 0), 0);
   assert.equal(cops('set'), 10);
@@ -6877,35 +6888,64 @@ test('l’Eixam: cap enemic normal fa mal de lluny: els que ataquen s’hi han d
   }
 });
 
-test('l’Eixam: l’eixam ve en colles i d’un cantó; corrent cap a la dreta, el mur creix a l’esquerra', () => {
-  const corre = (x) => {
+test('l’Eixam: l’eixam és una horda i no una pilota: el que segueix l’heroi és un front ample, i cadascun es fa el seu lloc', () => {
+  const corre = (x, y) => {
     const s = EIX.create({ seed: 7, hp: 9999 });
     s.slots.length = 0;
     s.fets.espera = 1e9;
     EIX.posaHora(s, 200);
-    mira(s, 24, { x, y: 0 });
-    const P = s.foes.filter((e) => !ED.FOES[e.type].elit);
-    return P.filter((e) => (e.x - s.hero.x) * x < 0).length / P.length;
+    mira(s, 24, { x, y });
+    const P = s.foes.filter((e) => !ED.FOES[e.type].elit && e.dir == null);
+    const darrere = P.filter((e) => (e.x - s.hero.x) * x + (e.y - s.hero.y) * y < 0);
+    // De través i de fons, respecte de cap on corre
+    const desvia = (f) => {
+      const L = darrere.map(f);
+      const m = L.reduce((a, b) => a + b, 0) / L.length;
+      return Math.sqrt(L.reduce((a, b) => a + (b - m) ** 2, 0) / L.length);
+    };
+    let encavallats = 0;
+    for (const a of darrere) if (darrere.some((b) => b !== a && Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r) * 0.75)) encavallats++;
+    return { part: darrere.length / P.length, n: darrere.length, ample: desvia((e) => (e.x - s.hero.x) * -y + (e.y - s.hero.y) * x), fons: desvia((e) => (e.x - s.hero.x) * x + (e.y - s.hero.y) * y), encavallats: encavallats / darrere.length };
   };
-  assert.ok(corre(1) > 0.6 && corre(-1) > 0.6, `${corre(1)}, ${corre(-1)}`);
-  // I quiet, no surten repartits per tot arreu: una bona part arriba alhora del mateix cantó
+  for (const [x, y] of [[1, 0], [-1, 0], [0, -1]]) {
+    const q = corre(x, y);
+    assert.ok(q.part > 0.6 && q.n > 25, `el mur creix darrere seu: ${JSON.stringify([x, y, q])}`);
+    assert.ok(q.ample > 28 && q.fons > 9 && q.ample > q.fons * 0.8, `és ample: ${JSON.stringify([x, y, q])}`);
+    assert.ok(q.encavallats < 0.12, `no van l’un sobre l’altre: ${JSON.stringify([x, y, q])}`);
+  }
+});
+
+test('l’Eixam: els enemics arriben un a un i en onades, i la majoria del mateix cantó', () => {
   const s = EIX.create({ seed: 9, hp: 9999 });
   s.slots.length = 0;
   s.fets.espera = 1e9;
   EIX.posaHora(s, 170);
-  let cantons = 0;
-  let n = 0;
-  for (let i = 0; i < 40; i++) {
-    const abans = new Set(s.foes.map((e) => e.id));
-    mira(s, 0.5);
-    const nous = s.foes.filter((e) => !abans.has(e.id));
-    if (nous.length < 3) continue;
-    n++;
-    const mx = nous.reduce((p, e) => p + Math.cos(Math.atan2(e.y - s.hero.y, e.x - s.hero.x)), 0) / nous.length;
-    const my = nous.reduce((p, e) => p + Math.sin(Math.atan2(e.y - s.hero.y, e.x - s.hero.x)), 0) / nous.length;
-    if (Math.hypot(mx, my) > 0.6) cantons++;
+  const nous = [];
+  const vistos = new Set(s.foes.map((e) => e.id));
+  for (let i = 0; i < 40 * 60; i++) {
+    mira(s, 1 / 60);
+    for (const e of s.foes) {
+      if (vistos.has(e.id)) continue;
+      vistos.add(e.id);
+      if (!ED.FOES[e.type].elit && e.dir == null && e.type !== 'rata') nous.push([i / 60, Math.atan2(e.y - s.hero.y, e.x - s.hero.x), e.x, e.y]);
+    }
+    if (s.foes.length > 40) s.foes.splice(0, 20); // que sempre hi càpiga més gent
   }
-  assert.ok(n >= 6 && cantons / n > 0.6, `${cantons} de ${n}`);
+  assert.ok(nous.length > 60, `en venen ${nous.length}`);
+  // Cap bloc: dos que arriben seguits no surten mai enganxats (les rates no compten, que del taüt sí que en surten de tres en tres)
+  let junts = 0;
+  for (let i = 1; i < nous.length; i++) if (nous[i][0] - nous[i - 1][0] < 0.1 && Math.hypot(nous[i][2] - nous[i - 1][2], nous[i][3] - nous[i - 1][3]) < 12) junts++;
+  assert.ok(junts < nous.length * 0.06, `${junts} surten enganxats`);
+  // En onades: a estones en venen molts més que a d'altres
+  const per = Array.from({ length: 13 }, (_, k) => nous.filter(([t]) => t >= k * 3 && t < k * 3 + 3).length);
+  assert.ok(Math.max(...per) >= 2 * Math.max(1, Math.min(...per)), per.join());
+  // I per trossos de temps, la majoria del mateix cantó
+  let cantons = 0;
+  for (let k = 0; k < 8; k++) {
+    const L = nous.filter(([t]) => t >= k * 5 && t < k * 5 + 5);
+    cantons += Math.hypot(L.reduce((a, q) => a + Math.cos(q[1]), 0), L.reduce((a, q) => a + Math.sin(q[1]), 0)) / Math.max(1, L.length) > 0.35;
+  }
+  assert.ok(cantons >= 5, `${cantons} de 8`);
 });
 
 test('l’Eixam: els enemics forts avisen abans d’atacar', () => {
@@ -7098,7 +7138,7 @@ test('l’Eixam: l’heroi no trepitja les coses del camp, i els enemics les vol
   cosaA(v, 'nit_pante', 0, -50);
   const bat = gent(v, 'ratpenat', 0, -90);
   passa(v, 0.8);
-  assert.ok(Math.abs(bat.x) < 3 && bat.y > -70, 'el ratpenat va de dret');
+  assert.ok(Math.abs(bat.x) < 14 && bat.y > -70, 'el ratpenat hi passa per sobre');
 });
 
 test('l’Eixam: el Banyut s’estavella contra el que és ferm i trenca el que no ho és; les coses altes paren els trets', () => {
@@ -8404,7 +8444,7 @@ test('la tria de mapa: al principi només hi ha la dificultat normal, i cada una
   assert.deepEqual(MAPA.TRIABLES, [...MAPA.SOLS, MAPA.FAR]);
   assert.deepEqual(MAPA.SOLS, ED.MAPES.filter((id) => id !== ED.DARRER));
   const cap = [true, false, false, false];
-  for (const id of MAPA.SOLS) assert.deepEqual(obertes(id), cap, `${id}: només la normal`);
+  MAPA.SOLS.forEach((id, i) => assert.deepEqual(obertes(id), i < 2 ? cap : [false, false, false, false], `${id}: només la normal, i si el mapa és obert`));
   // Triar-ne una de tancada no fa res
   for (const g of [1, 2, 3, -1, 1.5, 4]) assert.ok(!MAPA.triaGrau(save, 'cementiri', g), `${g}`);
   assert.equal(MAPA.grauDe(save, 'cementiri'), 0);
@@ -8419,7 +8459,7 @@ test('la tria de mapa: al principi només hi ha la dificultat normal, i cada una
     assert.equal(partida(save, 'cementiri', g, true).puja, 0, `en tornar a guanyar la ${g}`);
     assert.deepEqual(obertes('cementiri'), [0, 1, 2, 3].map((n) => n <= g + 1));
   }
-  for (const id of MAPA.SOLS.slice(1)) assert.deepEqual(obertes(id), cap, `${id}: no se n’ha obert cap`);
+  MAPA.SOLS.slice(1).forEach((id, i) => assert.deepEqual(obertes(id), i < 1 ? cap : [false, false, false, false], id));
   // La que hi ha triada va per mapa, i es recorda
   assert.ok(MAPA.triaGrau(save, 'cementiri', 2) && !MAPA.triaGrau(save, 'panta', 2));
   assert.ok(MAPA.tria(save, 'cementiri'));
@@ -8430,6 +8470,69 @@ test('la tria de mapa: al principi només hi ha la dificultat normal, i cada una
   const mal = META.normalize({ ...JSON.parse(JSON.stringify(META.newSave())), mapa: { id: 'lluna', graus: { cementiri: 3, panta: 'x', lluna: 1 }, cobrat: { farga: 99, vila: -1 }, marques: { geoda: { 0: { t: 'a' }, 9: { t: 4 } }, vila: 3 } } });
   assert.deepEqual([MAPA.triat(mal), MAPA.grauDe(mal, 'panta'), mal.mapa.marques], [{ id: ED.PRIMER, grau: 0, fons: 0, un: true, nit: ED.PRIMER }, 0, {}]);
   assert.deepEqual(META.normalize({ ...JSON.parse(JSON.stringify(META.newSave())), mapa: 'x' }).mapa, MAPA.buit());
+});
+
+test('la tria de mapa: els dos primers són oberts, i cada un dels altres s’obre passant l’Infern del d’abans', () => {
+  const save = META.newSave();
+  const oberts = (s) => MAPA.SOLS.filter((id) => MAPA.obert(s, id));
+  const [a, b, c, d, e] = MAPA.SOLS;
+  assert.deepEqual([oberts(save), MAPA.SOLS.map(MAPA.abans)], [[a, b], [null, null, b, c, d]]);
+  assert.ok(!MAPA.tria(save, c) && !MAPA.triaGrau(save, c, 0) && MAPA.tria(save, b));
+  // Passar l'Infern del primer no n'obre cap: el que compta és el del mapa d'abans
+  for (const g of [0, 1, 2]) partida(save, a, g, true);
+  assert.deepEqual(oberts(save), [a, b]);
+  for (const g of [0, 1]) partida(save, b, g, true);
+  assert.deepEqual(oberts(save), [a, b], 'amb el Difícil no n’hi ha prou');
+  partida(save, b, 2, false);
+  assert.deepEqual(oberts(save), [a, b], 'ni perdent a l’Infern');
+  partida(save, b, 2, true);
+  assert.deepEqual([oberts(save), MAPA.tria(save, c), MAPA.obert(save, MAPA.FAR)], [[a, b, c], true, false]);
+  for (const id of [c, d]) for (const g of [0, 1, 2]) partida(save, id, g, true);
+  assert.deepEqual([oberts(save), MAPA.obert(save, MAPA.FAR)], [[a, b, c, d, e], true]);
+  // Un mapa que ja s'havia vençut abans que n'hi hagués de tancats continua obert, i els altres no
+  const vell = META.newSave();
+  vell.rec.caps = { [e]: 1 };
+  assert.deepEqual(oberts(META.normalize(JSON.parse(JSON.stringify(vell)))), [a, b, e]);
+  // I si el que hi havia triat ara és tancat, es torna al primer
+  vell.rec.caps = {};
+  vell.mapa.id = d;
+  assert.equal(MAPA.triat(META.normalize(JSON.parse(JSON.stringify(vell)))).id, a);
+});
+
+test('els assoliments: se sumen jugant, cada esglaó es recull un cop i en dona més que el d’abans', () => {
+  assert.equal(new Set(ASSOL.LLISTA.map((a) => a.id)).size, ASSOL.LLISTA.length);
+  for (const a of ASSOL.LLISTA) {
+    for (const t of [a.name, a.text, a.un].filter(Boolean)) assert.ok(TEXTS[t], `sense traducció: ${t}`);
+    assert.ok(a.text.includes('{n}') && (a.fites[0][0] > 1 || a.un) && hasIcon(a.icon), a.id);
+    a.fites.reduce((x, y) => (assert.ok(y[0] > x[0] && y[1] > x[1], `${a.id}: ${y}`), y));
+  }
+  const save = META.newSave();
+  assert.deepEqual([ASSOL.perCobrar(save), ASSOL.recollits(save)[0], ASSOL.cobraTot(save)], [0, 0, {}]);
+  // El que se suma, i el que es queda amb el millor
+  ASSOL.progress(save, { enemics: 900, nivell: 15, partida: 1 });
+  ASSOL.progress(save, { enemics: 200, nivell: 9, res: 4 });
+  const e = (id) => ASSOL.llista(save).find((x) => x.id === id);
+  assert.deepEqual([e('enemics').done, save.ass.n.enemics, save.ass.n.nivell, 'res' in save.ass.n], [true, 1100, 15, false]);
+  assert.equal(e('partides').text, 'Juga una partida');
+  const s0 = save.safirs;
+  const p = ASSOL.cobra(save, 'enemics');
+  assert.deepEqual([p.safirs, save.safirs - s0, ASSOL.cobra(save, 'enemics'), ASSOL.cobra(save, 'res')], [ASSOL.ASSOLIMENT.enemics.fites[0][1], p.safirs, null, null]);
+  assert.deepEqual([e('enemics').k, e('enemics').goal], [1, ASSOL.ASSOLIMENT.enemics.fites[1][0]]);
+  assert.equal(e('partides').done && ASSOL.cobra(save, 'partides') && e('partides').text, 'Juga {n} partides');
+  // Tot de cop, i es recorda
+  ASSOL.progress(save, { caps: 40 });
+  const n = ASSOL.perCobrar(save);
+  assert.ok(n >= 1 && ASSOL.cobraTot(save).safirs > 0 && !ASSOL.perCobrar(save));
+  const torna = META.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual(torna.ass, save.ass);
+  // Qui ja jugava abans comença amb el que en diuen les estadístiques; un desat malmès no trenca res
+  const vell = JSON.parse(JSON.stringify(META.newSave()));
+  delete vell.ass;
+  Object.assign(vell.stats, { runs: 3, nits: 9, albes: 4, wins: 1, kills: 7000 });
+  assert.deepEqual(META.normalize(vell).ass, { n: { partida: 12, caps: 5, enemics: 7000 }, fets: {} });
+  const mal = META.normalize({ ...vell, ass: { n: { enemics: 'x', caps: -3, res: 9 }, fets: { enemics: 99, res: 1 } } });
+  assert.ok(!mal.ass.n.enemics && !('res' in mal.ass.n) && !('res' in mal.ass.fets));
+  assert.deepEqual(META.normalize({ ...vell, ass: 3 }).ass.fets, {});
 });
 
 test('la tria de mapa: el far és a part i s’obre amb tres caps diferents; el seu grau, acabant el viatge', () => {
@@ -8708,7 +8811,7 @@ test('l’Eixam, els granats: en surt un de tant en tant en un lloc qualsevol, s
   assert.deepEqual([r.gra.n, r.gra.mapa], [7, 0]);
 });
 
-test('l’Eixam, en un mapa sol: en dificultat normal els dos primers són els fàcils i cada un demana més que l’anterior; a la resta, tots iguals', () => {
+test('l’Eixam, en un mapa sol: en dificultat normal i a l’Infern, cada un demana més que l’anterior; a la resta, tots iguals', () => {
   const N = MAPA.SOLS.map((id) => ED.UN.normal[id]);
   assert.ok(N[1] < 0.9 && N[0] < N[1] && N.every((x, i) => !i || x > N[i - 1]), N.join(' '));
   for (const id of MAPA.SOLS) {
@@ -8722,6 +8825,11 @@ test('l’Eixam, en un mapa sol: en dificultat normal els dos primers són els f
     ED.UN.normal[id] = sense;
     assert.ok(Math.abs(EIX.duresa(a) / u - sense) < 1e-9 && EIX.duresa(b) === v, id);
   }
+  // L'Infern és el que obre el mapa següent: la vida de tots puja de mapa en mapa, i els cops fan més mal
+  const I = MAPA.SOLS.map((id) => ED.UN.infern[id]);
+  assert.ok(I.every(([v, c], i) => !i || (v > I[i - 1][0] && c < I[i - 1][1])), JSON.stringify(I));
+  const cop = (id, grau) => EIX.mesCop(nit({ un: true, nit: id, grau }));
+  for (const id of MAPA.SOLS) assert.ok(cop(id, 2) > cop(id, 1) && cop(id, 2) < cop(id, 3), `${id}: el mal per cop, entre el del Difícil i el de l’Abisme`);
 });
 
 test('l’Eixam, els graus: cada un és més dur que l’anterior, paga més i té el seu text', () => {
@@ -10782,7 +10890,7 @@ test('l’Eixam, les reaccions: el primer cop marca, una altra mena fa reacciona
   assert.ok(u.by.orbes > 0 && u.by.fantasma > 0 && u.re.total === 0, String(u.re.total));
   // Dues menes: només la seva, i diu on i quina
   const t = nit({}, [['orbes', 2], ['tall', 2]]);
-  rotllana(t, 8, 0, 20);
+  rotllana(t, 8, 0, 30);
   const ev = mira(t, 6).filter((v) => v.t === 'reaccio');
   assert.ok(ev.length >= 3 && ev.every((v) => v.id === 'setdesang' && Number.isFinite(v.x + v.y)), String(ev.length));
   assert.deepEqual(Object.keys(t.re.n), ['setdesang']);

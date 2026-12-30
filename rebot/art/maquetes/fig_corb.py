@@ -1,7 +1,6 @@
-# El Corb i la guardiola (0.092), en gran, per treure el cap per dalt dels seus plafons.
+# El Corb (0.092), en gran, per treure el cap per dalt del seu plafó.
 # El Corb va darrere dels exèrcits, mai al davant: quan els altres enterren, ell tria. Porta a l'esquena el que ja no farà servir ningú i el ven rient, amb la
 # punta del bec de llautó, que la de debò la va perdre estirant un anell massa ben posat. El casc també és d'algú, i la fletxa ja hi era.
-# La guardiola és un cofre amb gana: no mossega ningú mentre li caiguin safirs.
 from heroi import *
 from fig_baguls import tapa, cercol, posts, rovell, llenya, tomb, FUS
 from fig_piles import munt, SA
@@ -85,35 +84,5 @@ def corb_():
     for i, (x, y) in enumerate(((-5.4, 12.0), (5.4, 13.6), (4.8, 6.4))): [g.raya([cp + A(x, y, 1) - v, cp + A(x, y, 1) + v], 0.4, marge=99, c='#ffe9b0') for v in (A(0, 1.3, 0), A(0.85, 0, 0))]
     return g
 
-def guardiola():
-    """El cofre amb dents: la tapa és la mandíbula de dalt i de dins li surten la llengua i els safirs que encara no s'ha empassat."""
-    g = Figura(gir=0, cap=0, U=62, y0=20, alt=50, px=12); T = tomb(g, -18, 13, -3); X = lambda x, y, z=0.0: g.R.T @ A(0, -5.0, 0) + T @ A(x, y, z); D = T @ rot(X_, -40); H = lambda x, y, z=0.0: X(0, 2.6, -8.6) + D @ A(x, y, z + 8.6)
-    # la caixa, ampla i baixa, i el fons fosc de la gola
-    posts(g, 'po', X, T, 3, 17.0, 13.0, 9.4, -11.0, lambda s: llenya(s, '#6d4734', '#33211a'), FUS, 0.2)
-    g.posa('go', caixa(X(0, 1.6, 0), (16.2, 1.2, 8.6), 0.4, T), '#3d0b16', w=0.6, res=0.2, pla=0.7)
-    ta = rugos(treu(tapa(H, D, 17.6, 9.6, 0.7, 0.8), tapa(H, D, 16.2, 8.3, -0.6, 0.8)), 0.16, 2.6, 5); g.posa('ta', ta, '#73503a', w=1.7, res=0.2, rev='#4a1420', pell=llenya(8, '#735139', '#3a271d'))
-    g.posa('pa', comu(con(H(-15.8, -1.6, 0), H(15.8, -1.6, 0), 8.0, 8.0), pla(H(0, 0.9, 0), -(D @ A(0, 1, 0)))), '#4a101c', w=0.7, res=0.2, pla=0.6)
-    for i, x in enumerate((-11.6, 11.6)):
-        g.posa('cb%d' % i, caixa(X(x, -4.6, 9.7), (1.9, 6.8, 0.55), 0.2, T), '#6d7180', w=1.45, res=0.17, brill=0.45, pell=rovell(6 + i)); [g.posa('rb%d%d' % (i, j), esfera(X(x, y, 10.4), 0.78), '#a9adb8', w=0.85, res=0.1, brill=0.6) for j, y in enumerate((-9.4, 0.2))]
-        g.posa('ca%d' % i, cercol(H, D, x, 9.6, 0.7, 1.9, 0.55, 0.8), '#6d7180', w=1.45, res=0.17, brill=0.45, pell=rovell(3 + i))
-    for i, (x, z) in enumerate(((-16.2, 8.6), (16.2, 8.6), (16.2, -8.0))): g.posa('pe%d' % i, caixa(X(x, -11.0, z), (2.2, 2.2, 2.2), 0.4, T), '#c39a4e', w=1.4, res=0.16, brill=0.6, pell=met(9 + i))
-    # les dents: les de baix, dretes i desiguals; les de dalt, com ganivets
-    R = np.random.default_rng(4)
-    for i, x in enumerate(np.linspace(-14.6, 14.6, 9)):
-        if abs(x) < 1: continue
-        l = 3.0 + R.uniform(-0.5, 1.1) + (1.5 if i in (1, 7) else 0); p = X(x, 1.4, 8.6); g.posa('db%d' % i, con(p, p + T @ A(R.uniform(-0.4, 0.4), l, 0.5), 1.25, 0.14), '#e6dabb', w=1.15, res=0.11, brill=0.4, pell=taques('#ece1c4', '#9a8458', 1.4, 0.24, 3 + i))
-    for i, x in enumerate(np.linspace(-15.0, 15.0, 10)):
-        l = 3.6 + R.uniform(-0.6, 0.9) + (2.4 if i in (2, 7) else 0); p = H(x, -0.1, 7.9); g.posa('dd%d' % i, con(p, p + D @ A(R.uniform(-0.3, 0.3), -l, 0.8), 1.4, 0.14), '#e6dabb', w=1.15, res=0.11, brill=0.4, pell=taques('#ece1c4', '#9a8458', 1.4, 0.24, 23 + i))
-    # la llengua, que ja en té un d'agafat, i el pany que penja
-    L = corba([X(-1.0, 1.6, -2.0), X(-0.4, 3.0, 6.0), X(0.6, 1.4, 12.2), X(1.6, -4.0, 13.8), X(3.6, -7.6, 14.6)], pas=9); n_ = np.array([T @ A(0, 1, 0.1)] * 14 + [T @ A(0, 0.5, 1)] * 9 + [T @ A(0, 0.1, 1)] * (len(L) - 23)); g.posa('lg', cinta(L, np.interp(np.linspace(0, 1, len(L)), [0, 0.5, 0.85, 1], [4.6, 4.4, 3.6, 1.0]), n_, 1.3), '#8a1f36', w=1.4, brill=0.35, pell=taques('#96243c', '#4c0c1c', 2.4, 0.3, 4)); g.raya([L[i] + n_[i] * 0.9 for i in range(8, len(L) - 4)], 0.7, marge=1.4)
-    gm = lambda n, p, k, gz, s, ll=1.05, w=1.35: gema(g, n, p, g.R.T, k, SA, gz, s, ll, w)
-    for i, (x, y, z, k, gz) in enumerate(((-9.4, 4.4, 2.6, 0.62, 24), (8.2, 4.6, 2.0, 0.66, -22), (-4.4, 5.4, 0.4, 0.60, -10), (3.6, 6.0, -0.6, 0.64, 12), (12.6, 3.6, 4.4, 0.46, -40), (-13.0, 3.6, 4.6, 0.46, 44))): gm('g%d' % i, X(x, y, z), k, gz, 4 + i)
-    gm('gg', X(0.4, 5.4, 8.2), 0.60, -8, 21, 1.1, 1.5)
-    for i, (x, y, z, k, gz) in enumerate(((-15.4, -11.8, 12.4, 0.50, 30), (-10.0, -13.0, 14.4, 0.40, -48), (13.4, -12.0, 13.6, 0.58, -20), (8.4, -13.4, 15.0, 0.36, 60), (18.6, -12.6, 10.4, 0.40, 24))): gm('t%d' % i, X(x, y, z), k, gz, 31 + i, 1.1, 1.25)
-    # els ulls, sota la tapa, i la llum blava que en surt
-    for s in (-1, 1): p = H(5.6 * s, 2.7, 8.9); B = D @ rot(X_, 12) @ rot(Z_, -16 * s); g.posa('uf%d' % s, ovoide(p, (3.0, 2.2, 1.2), B), '#17131f', w=1.3, res=0.12); g.posa('ul%d' % s, ovoide(p + B @ A(0, -0.1, 0.7), (2.1, 1.35, 0.8), B), '#8fdcff', w=0.7, res=0.09, emet=1, ombra=0); g.posa('un%d' % s, ovoide(p + B @ A(-0.3 * s, -0.2, 1.4), (0.5, 1.05, 0.3), B), '#0a1524', w=0, emet=1, res=0.06); g.posa('ce%d' % s, caixa(p + B @ A(0, 1.9, 0.9), (3.1, 0.8, 1.1), 0.4, B), '#6d7180', w=1.2, res=0.12, brill=0.4, pell=rovell(12 + s)); g.glow(p + B @ A(0, 0, 1.5), 5.2, '#4fb2ff', 0.6)
-    g.glow(X(0, 5, 9), 17, '#2f8cff', 0.42); g.fanal(X(0, 9, 15), '#6fb4ff', 0.8, 26)
-    return g
-
-def fes(v): return corb_() if v == 'corb' else guardiola()
-NOMS = {'ret_corb': 'corb', 'ret_guardiola': 'guardiola'}
+def fes(v): return corb_()
+NOMS = {'ret_corb': 'corb'}

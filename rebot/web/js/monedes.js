@@ -9,14 +9,14 @@
 export const MONEDES = {
   torxes: { name: 'Torxes', icon: 'torxa', desc: 'Cada mapa en gasta una. Se’n refà una cada {n} minuts.' },
   granats: { name: 'Granats', icon: 'granat', desc: 'Per millorar. N’hi ha pocs: són per terra, i en deixen els enemics forts i els caps finals.' },
-  safirs: { name: 'Safirs', icon: 'safir', desc: 'Els més rars. En donen els cofres dels mapes i algunes missions.' },
+  safirs: { name: 'Safirs', icon: 'safir', desc: 'Els més rars. En donen els assoliments, els cofres dels mapes i algunes missions.' },
   espelmes: { name: 'Espelmes blaves', icon: 'espelma', desc: 'Per entrar a la masmorra dels safirs. N’hi ha als cofres bons i als dels mapes, i en acabar les missions del dia.' },
 };
 export const PER_COMENCAR = 2; // espelmes que té tothom d'entrada
 export const MONEDA_IDS = Object.keys(MONEDES);
 
 // max: les que es refan soles; passar-ne, se’n pot passar amb regals. cada: mil·lisegons que triga cada una
-export const TORXA = { max: 7, cada: 15 * 60000 };
+export const TORXA = { max: 7, cada: 20 * 60000 };
 // La part de més que hi suma el botó del final de partida
 export const MES = 0.5;
 export const mesDe = (n) => Math.ceil(n * MES);

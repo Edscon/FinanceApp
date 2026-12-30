@@ -11,6 +11,7 @@ import * as MONEDA from '../web/js/monedes.js';
 import * as COFRES from '../web/js/cofres.js';
 import * as FRAG from '../web/js/fragments.js';
 import * as MISSIONS from '../web/js/missions.js';
+import * as ASSOL from '../web/js/assoliments.js';
 import * as TEMPORADA from '../web/js/temporada.js';
 import * as EQUIP from '../web/js/equip.js';
 import * as SALA from '../web/js/masmorra.js';
@@ -76,10 +77,10 @@ function jugador(quin, llavor) {
     if (!MONEDA.gastaTorxa(save, ara)) return 0;
     const pw = poder(save);
     // On va: al lloc més dur que té prou possibilitats de passar; si no n'hi ha cap, al més fàcil dels que li queden
-    const L = MAPA.SOLS.map((id) => {
+    const L = MAPA.SOLS.filter((id) => MAPA.obert(save, id)).map((id) => {
       const v = MAPA.vencut(save, id);
       return v > MAX_GRAU ? { id, grau: MAX_GRAU, fons: MAPA.toca(save, id), acabat: MAPA.baixat(save, id) >= FONS.max } : { id, grau: v, fons: 0 };
-    }).filter((x) => !x.acabat).map((x) => ({ ...x, p: guanya(pw, x.grau, x.fons) }));
+    }).filter((x) => !x.acabat).map((x) => ({ ...x, p: guanya(pw, x.grau, x.fons, x.id) }));
     if (!L.length) return 0;
     const q = L.sort((a, b) => b.p - a.p || a.id.localeCompare(b.id))[0];
     const won = rnd() < q.p;
@@ -153,6 +154,7 @@ function jugador(quin, llavor) {
   }
   function recull(dia) {
     for (const g of MISSIONS.GRUPS) compta('missions', () => MISSIONS.cobraTot(save, g));
+    compta('assoliments', () => ASSOL.cobraTot(save));
     compta('passi del mes', () => MISSIONS.cobraTotPassi(save));
     TEMPORADA.cobraMissions(save);
     compta('passi de temporada', () => TEMPORADA.PASSI.cobraTot(save));
@@ -167,10 +169,9 @@ function jugador(quin, llavor) {
     compta('missions', () => MISSIONS.refresca(save, dia, MAPA.obert(save, MAPA.FAR) ? ['far'] : []));
     compta('regal del dia', () => COFRES.claimGift(save, dia));
     BOTIGA.parada(save, dia);
-    compta('botiga: de franc', () => BOTIGA.compra(save, 0, dia, ara));
-    compta('botiga: de franc', () => BOTIGA.franc(save, 'granats', dia, ara));
+    if (P.anuncis) compta('botiga: anuncis', () => BOTIGA.compra(save, 0, dia, ara));
     if (P.anuncis) for (const id of ['mes', 'torxes']) compta('botiga: anuncis', () => BOTIGA.franc(save, id, dia, ara));
-    for (const g of CORB.GRUPS) compta('Corb: de franc', () => surt(CORB.franc(save, g, dia, ara)));
+    if (P.anuncis) for (const g of CORB.GRUPS) compta('Corb: anuncis', () => surt(CORB.franc(save, g, dia, ara)));
     compres(dia);
     recull(dia);
     obreTot(dia);

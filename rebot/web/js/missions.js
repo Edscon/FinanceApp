@@ -7,6 +7,7 @@ import { rng } from './ink.js';
 import { MONEDA_IDS, dona, suma } from './monedes.js';
 import { COFRES as BAGULS, COFRE_IDS, vellesClaus } from './cofres.js';
 import * as TEMPORADA from './temporada.js';
+import * as ASSOL from './assoliments.js';
 import { avanca, buit, fesPassi, mesDe, nomesBons, normalitzaPassi, primerDia, setmanaDe } from './passis.js';
 
 export { setmanaDe, mesDe };
@@ -127,6 +128,7 @@ export function refresca(save, dia, open = []) {
   const m = save.mis;
   let canvi = TEMPORADA.refresca(save, dia);
   const sols = [];
+  let nou = false;
   const pk = mesDe(dia);
   for (const g of GRUPS) {
     const k = clauDe[g](dia);
@@ -134,7 +136,9 @@ export function refresca(save, dia, open = []) {
     if (m[g].ids.length) sols.push(cobraTot(save, g).premi);
     m[g] = { ...grup(k), ids: g === 'dia' ? tria(dia, open) : DE_GRUP[g].map((x) => x.id) };
     canvi = true;
+    if (g === 'dia') nou = true;
   }
+  if (nou) ASSOL.progress(save, { dies: 1 });
   // El passi, després dels grups: el que s'hi acaba de recollir encara compta per al que es tanca
   if (m.passi.k !== pk) {
     if (m.passi.k) sols.push(cobraTotPassi(save));
@@ -154,10 +158,11 @@ export function deute(save) {
 }
 
 // Suma avenços: { partida, enemics, cofre, puja, masmorra, arena, sales, elits, caps, camp, altars, fusions, reaccions, compres, tranquils, nivell, portals,
-// ratxa, barra, setmana }
+// ratxa, barra, setmana, dies }
 export function progress(save, add) {
   for (const g of GRUPS) avanca(save.mis[g], MISSIONS, add);
   TEMPORADA.progress(save, add);
+  ASSOL.progress(save, add);
 }
 
 // Per a les proves: dona per fetes les primeres missions d'un grup, fins a sumar aquests segells

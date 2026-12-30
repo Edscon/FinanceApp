@@ -146,14 +146,13 @@ module.exports = async (page, shot) => {
     await be('els granats');
     await foto('granats');
     let a = await desat();
-    await page.click('[data-franc=granats]');
-    await confirma();
+    must(!(await page.locator('[data-franc=granats]').count()), 'els 50 granats encara hi són');
     await page.click('[data-franc=mes]');
     await confirma();
     await page.click('[data-franc=torxes]');
     await confirma();
     let b = await desat();
-    must(b.granats === a.granats + 300 && b.torxes === a.torxes + 3 && !(await page.locator('.apartats [data-sub=monedes].pendent').count()), `de franc: ${JSON.stringify([a, b])}`);
+    must(b.granats === a.granats + 250 && b.torxes === a.torxes + 3 && !(await page.locator('.apartats [data-sub=monedes].pendent').count()), `de franc: ${JSON.stringify([a, b])}`);
     a = b;
     await page.click('[data-canvi=granats1]');
     await confirma();

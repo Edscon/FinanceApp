@@ -21,6 +21,7 @@ import * as ARENA from './arena.js';
 import * as MAPA from './mapes.js';
 import { hiEs } from './i18n.js';
 import * as COMPTE from './compte.js';
+import * as ASSOL from './assoliments.js';
 import { QUALITATS, ESGLAONS } from './qualitat.js';
 import { RUTA, MAPES, PASSOS, DARRER, FANALS, FOES, PISTES, GRAUS, MAX_GRAU } from './eixam-dades.js';
 
@@ -60,7 +61,7 @@ export function newSave() {
   // mapa: el mapa triat, la dificultat de cada un, els premis del cofre que ja s'han cobrat i les millors marques (vegeu mapes.js)
   // receptes i fusions: les grans fusions i les de qualsevol altra parella («orbes+tro») que s'han descobert, i quantes vegades s'ha fet cada una; reaccions, trob i ultis: el mateix, amb les de les menes, amb les troballes dels cofres i amb les ultis que s'han triat; crida: la recepta marcada (vegeu proeses.js)
   // dex: enemics trobats (amb els vençuts de cada un), relíquies agafades i tractes fets amb la gent del camí; fites: les que ja s'han cobrat (vegeu codex.js)
-  return { v: 4, rebuts: [], mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), compte: COMPTE.buit(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), corb: CORB.buit(), guardiola: CORB.buida(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), temp: TEMPORADA.buida(), vestits: VESTITS.buits(), regal: { day: 0, n: 0 }, rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: 0, rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
+  return { v: 4, rebuts: [], mil: {}, heroes: ['fanaler'], hero: 'fanaler', granats: 0, safirs: 0, espelmes: MONEDA.PER_COMENCAR, sala: SALA.buida(), arena: ARENA.buida(), compte: COMPTE.buit(), torxes: { n: MONEDA.TORXA.max, t: 0 }, equip: EQUIP.buit(), frag: {}, lvl: {}, cofres: {}, obres: COFRES.buitObres(), diari: { dia: 0, fets: {} }, parada: BOTIGA.buida(), lots: BOTIGA.buitsLots(), corb: CORB.buit(), guardiola: CORB.buida(), comprats: {}, gifts: 0, mis: MISSIONS.buides(), temp: TEMPORADA.buida(), vestits: VESTITS.buits(), regal: { day: 0, n: 0 }, rec: {}, grau: 0, mapa: MAPA.buit(), pistes: {}, reptes: {}, alt: {}, dex: { e: {}, r: {}, g: {} }, fites: {}, ass: ASSOL.buit(), proeses: { fetes: {}, n: {}, herois: {}, noves: [] }, receptes: {}, fusions: {}, reaccions: {}, trob: {}, ultis: {}, crida: null, tutor: false, won: {}, dungeon: 0, level: 0, abans: 0, rang: [], stats: { runs: 0, wins: 0, kills: 0, best: 0, deepest: 0, fons: 0, pactes: 0, nits: 0, albes: 0, viatges: 0 }, opts: { so: true, musica: true, vibra: true, idioma: null, text: 0, daltonic: false, calma: false, salta: false, dibuix: 'auto' }, fluid: null };
 }
 
 // Repara una partida desada: treu el que no es coneix i limita els nivells
@@ -117,6 +118,7 @@ export function normalize(raw) {
   normalizeTrip(s, raw.rec, num, !Array.isArray(raw.rang));
   s.rang = RANG.normalitza(raw.rang, HEROES, s.rec.viatge, num);
   MAPA.normalitza(s, raw, num);
+  ASSOL.normalitza(s, raw, num);
   PROESA.normalizeFeats(s, raw, HEROES);
   s.grau = gradeOpen(s, raw.grau) ? raw.grau : 0;
   for (const id in raw.pistes || {}) if (FOES[id] && FOES[id].pista && raw.pistes[id]) s.pistes[id] = 1; // enemics de l'Eixam dels quals ja s'ha ensenyat la pista
@@ -146,9 +148,12 @@ export function normalize(raw) {
 export const levelOf = (save, id) => save.mil[id] || 0;
 export const quantes = (save) => UPGRADES.reduce((n, u) => n + levelOf(save, u.id), 0); // les que ja es tenen, totes sumades
 // El que costa la pròxima, i cada cop una mica més; null si ja ho són totes al màxim
-// Les dues primeres són barates, i després puja de pressa: la desena val 610 granats; la 24a, 2.420, i l'última, uns 20.500
-export const PREU = { base: 30, mes: 40, cop: 2.78 };
-export const preuDe = (n) => PREU.base + Math.floor(PREU.mes * n + PREU.cop * n * n);
+// La primera en val 120, i les primeres pugen molt de pressa (la setena ja en val 1.200). A partir d'aquí, sempre el mateix de més: la 24a, 3.240, i l’última, uns 10.000
+export const PREU = { base: 120, mes: 60, cop: 20, fins: 6, pas: 120 };
+export function preuDe(n) {
+  const k = Math.min(n, PREU.fins);
+  return PREU.base + PREU.mes * k + PREU.cop * k * k + PREU.pas * (n - k);
+}
 export const preuMillora = (save) => (quantes(save) >= UPGRADES.length * NIVELLS ? null : preuDe(quantes(save)));
 export const potMillorar = (save) => preuMillora(save) !== null && save.granats >= preuMillora(save);
 // Paga i en puja una, a l'atzar entre les que encara poden pujar. Retorna quina, o null si no es pot

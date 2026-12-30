@@ -9,7 +9,7 @@ import { dona, refes } from './monedes.js';
 // ---------- La botiga del dia ----------
 
 export const RENOVA = 3; // cops al dia que es poden canviar els objectes
-export const SAFIRS_DIA = [30, 50]; // el primer objecte: uns quants safirs de franc
+export const SAFIRS_DIA = [30, 50]; // el primer objecte: uns quants safirs, mirant un anunci
 // Els altres cinc. val: [moneda, preu sencer]. El que també es ven a un altre lloc hi té el mateix preu, o sigui que la rebaixa sempre és de debò
 export const PECA_VAL = [['granats', 200], ['granats', 400], ['safirs', 500], ['safirs', 1000]]; // per grau (vegeu GRAUS, a equip.js)
 export const FRAG_VAL = [25, 50, 90, 250]; // el que val un fragment, per raresa
@@ -94,17 +94,15 @@ export function renova(save, dia) {
   return true;
 }
 
-// ---------- De franc, un cop al dia ----------
+// ---------- Mirant un anunci, un cop al dia ----------
 
-// anunci: és el premi d'un anunci (vegeu anuncis.js)
-export const FRANC = { granats: { granats: 50 }, mes: { granats: 250, anunci: true }, torxes: { torxes: 3, anunci: true } };
+export const FRANC = { mes: { granats: 250 }, torxes: { torxes: 3 } };
 export const potFranc = (save, id, dia) => !parada(save, dia).franc.includes(id);
 export function franc(save, id, dia, ara = Date.now()) {
   if (!FRANC[id] || !potFranc(save, id, dia)) return null;
   save.parada.franc.push(id);
   refes(save, ara);
-  const { anunci: _, ...premi } = FRANC[id];
-  return dona(save, premi);
+  return dona(save, FRANC[id]);
 }
 
 // ---------- Les monedes ----------

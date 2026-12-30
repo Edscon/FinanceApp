@@ -45,22 +45,23 @@ function botoPreu(c, mon, val, fn, { abans = 0, nom }) {
   b.setAttribute('aria-label', put(`${nom}: ${num(val)} ${tr(MONEDES[mon].name).toLowerCase()}`));
   return b;
 }
-// El botó vermell del que és de franc un cop al dia. Si és el premi d'un anunci, porta la seva marca
-function botoFranc(c, id, compta = true) {
-  const { save, day } = c.o;
-  const hi = B.potFranc(save, id, day);
-  const { anunci } = B.FRANC[id];
-  const b = button(put(compta ? `${tr('De franc')} (${hi ? 1 : 0}/1)` : tr(hi ? 'De franc' : 'Recollit')), () => {
-    if (!B.potFranc(save, id, day)) return shake(b);
-    const dona = () => {
-      const premi = B.franc(save, id, day);
-      if (premi) fet(c, { premi, equip: [], frags: [] }, 'franc');
-    };
-    if (anunci) mira('monedes').then((vist) => vist && dona());
-    else dona();
+// El botó vermell del que es dona un cop al dia mirant un anunci. on: el motiu (vegeu anuncis.js)
+export function botoAnunci(on, hi, dona) {
+  const b = button(put(`${tr('Anunci')} ${hi ? 1 : 0}/1`), () => {
+    if (!hi) return shake(b);
+    mira(on).then((vist) => vist && dona(b));
   }, `petit franc${hi ? '' : ' gastat'}`);
+  b.setAttribute('aria-label', put(`${tr('Mira l’anunci')} (${hi ? 1 : 0}/1)`));
+  if (hi) marca(b);
+  return b;
+}
+function botoFranc(c, id) {
+  const { save, day } = c.o;
+  const b = botoAnunci('monedes', B.potFranc(save, id, day), () => {
+    const premi = B.franc(save, id, day);
+    if (premi) fet(c, { premi, equip: [], frags: [] }, 'franc');
+  });
   b.dataset.franc = id;
-  if (hi && anunci) marca(b);
   return b;
 }
 // Una targeta: la figura, el nom i, a baix, el botó. cinta: [text, classe]. fet: el que hi diu si ja no es pot
@@ -175,7 +176,7 @@ export function avui(c) {
     let boto;
     if (val) boto = botoPreu(c, x.mon, val, paga, { abans: x.des ? x.val : 0, nom: tr(nom) });
     else {
-      boto = button('De franc', () => paga(boto), 'petit franc');
+      boto = botoAnunci('safirs', !P.fets.includes(i), paga);
       boto.dataset.franc = 'safirs';
     }
     graella.append(article(`del-dia k-${x.k}`, {
@@ -324,13 +325,8 @@ export function monedes(c) {
     saf.append(card);
   });
 
-  const cada = el('div', 'carta cada-dia');
-  frame(cada, { fill: '#2a171b', inner: '#8a3b40', seed: 91 });
-  const tx = el('div', 'tx');
-  tx.append(el('b', null, T('{n} granats', { n: B.FRANC.granats.granats })), el('span', null, 'Cada dia, de franc'));
-  cada.append(iconEl('granat', 40), tx, botoFranc(c, 'granats', false));
   const gra = el('div', 'graella-venda de-quatre');
-  const mes = article('munt m-granats', { id: 'mes', figura: iconEl('granat', 52), boto: botoFranc(c, 'mes', false) });
+  const mes = article('munt m-granats', { id: 'mes', figura: iconEl('granat', 52), boto: botoFranc(c, 'mes') });
   mes.querySelector('.figura').after(quants(B.FRANC.mes.granats));
   gra.append(mes, ...B.canvisDe('granats').map((x) => canviEl(c, x, 'granats')));
 
@@ -345,7 +341,7 @@ export function monedes(c) {
     esp.append(card);
   });
 
-  list.append(part('safirs', 'Safirs', desc('safirs'), saf), part('granats', 'Granats', desc('granats'), cada, gra), part('torxes', 'Torxes', desc('torxes'), tor), part('espelmes', 'Espelmes blaves', desc('espelmes'), esp));
+  list.append(part('safirs', 'Safirs', desc('safirs'), saf), part('granats', 'Granats', desc('granats'), gra), part('torxes', 'Torxes', desc('torxes'), tor), part('espelmes', 'Espelmes blaves', desc('espelmes'), esp));
   c.mid.append(list);
   return list;
 }

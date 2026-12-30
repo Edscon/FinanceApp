@@ -11,7 +11,7 @@ import { casella, tretEl, valorEl } from './equip-panell.js';
 import { ambXifres, barraFrag, fragmentEl, fragments, heroiNou } from './herois-panell.js';
 import { tretDiu } from './eixam-dades.js';
 import { caixaPremi } from './monedes-panell.js';
-import { marca, mira } from './anuncis.js';
+import { botoAnunci } from './venda-panell.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -158,7 +158,7 @@ function bo(c, id) {
   return card;
 }
 
-// Un dels dos bàsics: de franc un cop al dia i, si no, amb clau
+// Un dels dos bàsics: un cop al dia, mirant un anunci i, si no, amb clau
 function basic(c, id) {
   const { save } = c.o;
   const card = targeta(id, `basic${D[id].tria ? ' ample' : ''}`);
@@ -168,11 +168,7 @@ function basic(c, id) {
   if (D[id].tria && save.tria) bot.append(button('Tria la peça', () => triaPeca(c), 'petit tria'));
   else {
     const hi = COFRES.franc(save, id, c.o.day);
-    const f = button(put(`${tr('De franc')} (${hi ? 1 : 0}/1)`), () => {
-      if (!COFRES.franc(save, id, c.o.day)) return shake(f);
-      mira('cofre').then((vist) => vist && obre(c, id, 1, c.o.day));
-    }, `petit franc${hi ? '' : ' gastat'}`);
-    if (hi) marca(f);
+    const f = botoAnunci('cofre', hi, () => obre(c, id, 1, c.o.day));
     const p = COFRES.preu(save, id);
     const b = button('', () => {
       if (!obre(c, id)) shake(b);
@@ -405,7 +401,7 @@ function explica(gerres) {
   const { body, list } = finestraDe(gerres ? 'fang' : 'or', gerres ? 'Com van les gerres' : 'Com van els cofres', null, 'de-ajuda');
   const L = gerres
     ? ['Les gerres només porten fragments d’heroi. Amb prou fragments, un heroi s’obre o puja de nivell.', 'Sempre n’hi ha de l’heroi que portes.', 'Es paguen amb safirs. En donen els mapes, les missions i els passis.', 'Toca una gerra per veure tots els herois que en poden sortir.']
-    : ['Els dos de dalt pugen de nivell a còpia d’obrir-ne, i cada nivell dona peces més rares.', 'El comptador diu, com a molt, quantes obertures falten per a una peça bona segura.', 'Cada cofre té la seva clau. Surten dels mapes, les missions i els passis.', 'Sense clau, els dos de dalt es paguen amb safirs. Els dos de baix, només amb la seva clau o, un cop al dia, de franc.', 'Toca un cofre per veure tot el que en pot sortir.'];
+    : ['Els dos de dalt pugen de nivell a còpia d’obrir-ne, i cada nivell dona peces més rares.', 'El comptador diu, com a molt, quantes obertures falten per a una peça bona segura.', 'Cada cofre té la seva clau. Surten dels mapes, les missions i els passis.', 'Sense clau, els dos de dalt es paguen amb safirs. Els dos de baix, només amb la seva clau o, un cop al dia, mirant un anunci.', 'Toca un cofre per veure tot el que en pot sortir.'];
   const u = el('ul', 'punts-ajuda');
   for (const t of L) u.append(el('li', null, t));
   list.append(u);
