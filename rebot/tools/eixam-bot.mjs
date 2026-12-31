@@ -599,15 +599,15 @@ triaArtefacte.ulti = (s) => {
 triaArtefacte.mercat = mercadeja;
 triaArtefacte.altar = altar;
 
-// Juga un viatge sencer. mapes: quants mapes en juga, com a molt. onStep serveix per mirar com va.
-export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja, cami, max = 2400, mapes = 9, onStep, onEvent } = {}) {
+// Juga un viatge sencer. mapes: quants mapes en juga, com a molt. sencer: un artefacte que no es fon mai, per veure què fa ell sol. onStep serveix per mirar com va.
+export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja, cami, max = 2400, mapes = 9, onStep, onEvent, sencer = '' } = {}) {
   const s = opts.nit0 ? X.repren(opts.nit0) : X.create(opts); // nit0: una partida desada, per començar-la des d'allà
   const b = createBot(s, { reflexos, calma, farmeja, cami });
   // caps: quan ha vingut i quan ha caigut el de cada mapa. mapes: com ha arribat a cada un
   const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [], llocs: [], ultis: [], caixes: [] };
   const fon = () => {
     // Una a cada fornal, com a la partida: primer les receptes i, si no, dos que no esperin la seva parella
-    const F = X.fusions(s).filter((f) => f.own || !f.ids.some((id) => PARELLA[id] && s.slots.some((a) => a.ids[0] === PARELLA[id].amb)));
+    const F = X.fusions(s).filter((f) => !(sencer && f.ids.includes(sencer))).filter((f) => f.own || !f.ids.some((id) => PARELLA[id] && s.slots.some((a) => a.ids[0] === PARELLA[id].amb)));
     if (!F.length) return;
     X.fuse(s, F[0]);
     log.fus.push([s.t, F[0].own || F[0].ids.join('+')]);

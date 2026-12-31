@@ -57,6 +57,7 @@ import * as I18 from '../web/js/i18n.js';
 import { MARCS, COSTAT, CANTO, VORA, K } from '../web/js/taula-marcs.js';
 import { EFECTES } from '../web/js/taula-efectes.js';
 import { ATACS } from '../web/js/taula-atacs.js';
+import { ANIMA } from '../web/js/taula-anima.js';
 import { TIRES, VOLTA } from '../web/js/esclats.js';
 import { TROSSOS } from '../web/js/eixam-joc.js';
 import { esFerit } from '../web/js/eixam-dibuix.js';
@@ -3231,6 +3232,24 @@ test('els dibuixos de les eines dels atacs: tots són a la imatge, no es trepitg
   assert.deepEqual([...cal].sort(), Object.keys(ATACS).sort());
 });
 
+test('els atacs animats: cada un té tots els fotogrames, cap no surt de la imatge ni en trepitja un altre, i el joc els fa servir tots', () => {
+  const [W, H] = midaDe('anima');
+  const L = Object.entries(ANIMA).flatMap(([nom, { k, f }]) => f.map((q, i) => [`${nom} ${i}`, q, k]));
+  for (const [i, [a, [x, y, w, h], k]] of L.entries()) {
+    assert.ok(x >= 0 && y >= 0 && w > 8 && h > 8 && x + w <= W && y + h <= H && k > 2, `${a} surt de la imatge`);
+    for (const [b, [u, v, p, q]] of L.slice(i + 1)) assert.ok(x + w <= u || u + p <= x || y + h <= v || v + q <= y, `${a} i ${b} es trepitgen`);
+  }
+  // Cap no és un sol dibuix estampat, i els que tenen principi, cop i final en porten uns quants de cada
+  for (const [nom, { f }] of Object.entries(ANIMA)) assert.ok(f.length >= 3, nom);
+  for (const nom of ['guadanya', 'martell', 'puny', 'escut']) assert.ok(ANIMA[nom].f.length >= 8, nom);
+  const cal = new Set();
+  for (const f of fs.readdirSync(new URL('../web/js/', import.meta.url))) {
+    const codi = fs.readFileSync(new URL(`../web/js/${f}`, import.meta.url), 'utf8');
+    for (const [, n] of codi.matchAll(/ATC\.fot\([\w.]+, '(\w+)'/g)) cal.add(n);
+  }
+  assert.deepEqual([...cal].sort(), Object.keys(ANIMA).sort());
+});
+
 test('els esclats pintats: hi són tots els que el joc demana, i la taula quadra amb la imatge', () => {
   const [W, H] = midaDe('efectes');
   const L = Object.entries(EFECTES);
@@ -5413,7 +5432,7 @@ test('l’Eixam: els artefactes surten de l’heroi i no fan cap mal de seguir-l
   passa(s, 1);
   assert.equal(s.events.filter((v) => v.t === 'fuetada').length, 1);
   const mal = volta.map((e) => 1e6 - e.hp);
-  assert.ok(mal.every((m) => m > 0) && new Set(mal.map(Math.round)).size === 1, `${mal}`); // tots el mateix, i un sol cop
+  assert.ok(mal.every((m) => m > 0) && Math.max(...mal) < Math.min(...mal) * 1.02, `${mal}`); // tots el mateix (el Mussol hi afegeix una mica als de més lluny), i un sol cop
   assert.equal(lluny.hp, 1e6);
   assert.equal(s.whip, null);
   // Quiet no en fa cap més
@@ -10945,6 +10964,68 @@ test('l’Eixam: les abelles s’enganxen a qui piquen, l’òliba cau sobre el 
   assert.ok(EIX.radiFum(f, f.slots[0]) < quiet * 1.2, 'quiet, es desfà');
 });
 
+test('l’Eixam: la dalla i el martell es veuen abans de picar, i si es canvia de mapa a mig cop no en queda res', () => {
+  for (const [id, ev] of [['tall', 'tall'], ['martell', 'mall']]) {
+    const s = nit({}, [[id, 3]]);
+    const e = gent(s, 'taut', 22, 0, dur);
+    let surt = 0;
+    let pica = 0;
+    for (let i = 1; i < 240 && !pica; i++) {
+      s.events.length = 0;
+      EIX.step(s, { x: 0, y: 0 });
+      if (!surt && s.events.some((v) => v.t === ev)) surt = i;
+      if (e.hp < 1e6) pica = i;
+    }
+    assert.ok(surt && pica - surt >= 4 && pica - surt <= 10, `${id}: surt al ${surt} i pica al ${pica}`);
+  }
+});
+
+test('l’Eixam: amb la Fona plena, caminant en va tirant una', () => {
+  const s = nit({}, [['fona', 1]]);
+  const e = gent(s, 'taut', 40, -230, dur);
+  passa(s, ED.ARTEFACTES.fona.q.cd[0] * (ED.ARTEFACTES.fona.q.n[0] + 6), { x: 0, y: -1 });
+  assert.ok(s.by.fona > 0 || s.shots.some((o) => o.by === 'fona'), 'encara que no s’aturi mai');
+  assert.ok(s.slots[0].stones >= ED.ARTEFACTES.fona.q.n[0] - 2, 'i la resta, guardades per quan s’aturi');
+  assert.ok(e.maxHp > 0);
+});
+
+test('l’Eixam: els remolins del Vendaval van cap a la gentada, no passen per sobre de l’heroi i qui hi queda agafat no pica', () => {
+  const s = nit({ hp: 9999 }, []);
+  s.slots.push(EIX.fusio('vendaval'));
+  EIX.refresca(s);
+  const G = [0, 1, 2, 3, 4].map((i) => gent(s, 'taut', 90 + (i % 2) * 8, -16 + i * 8, { ...dur, stun: 0, vy: 0 }));
+  let prop = 1e9;
+  for (let i = 0; i < 360; i++) {
+    EIX.step(s, { x: 0, y: 0 });
+    if (i > 60) for (const w of s.winds) prop = Math.min(prop, Math.hypot(w.x - s.hero.x, w.y - s.hero.y));
+  }
+  assert.ok(s.by.vendaval > 500, String(s.by.vendaval));
+  assert.ok(prop > 12, `un remolí li passa a ${prop}`);
+  assert.ok(G.some((e) => e.stun > 0));
+});
+
+test('l’Eixam: les bombes del Cor de volcà cauen sobre els enemics, també caminant', () => {
+  const s = nit({ hp: 9999 }, []);
+  s.slots.push(EIX.fusio('volca'));
+  EIX.refresca(s);
+  gent(s, 'taut', 0, -110, dur);
+  passa(s, 4, { x: 0, y: -0.2 });
+  assert.ok(s.by.volca > 0);
+});
+
+test('l’Eixam: amb l’Ull de mussol, com més lluny és l’enemic, més mal li fan', () => {
+  const mal = (d, arts) => {
+    const s = nit({}, arts);
+    const e = gent(s, 'taut', d, 0, dur);
+    EIX.fereix(s, e, 100, { by: 'fona', kx: 0, ky: 0 });
+    return 1e6 - e.hp;
+  };
+  const q = ED.ARTEFACTES.mussol.st.lluny;
+  assert.equal(Math.round(mal(200, [])), 100);
+  assert.equal(Math.round(mal(200, [['mussol', 1]])), Math.round(100 * (1 + q[0])));
+  assert.ok(mal(40, [['mussol', 3]]) < mal(80, [['mussol', 3]]));
+});
+
 test('l’Eixam: el glaç fa anar a poc a poc i glaça, el rellotge atura tothom menys el cap, i el trèvol fa cops triples', () => {
   const a = nit({}, [['carambell', 1]]);
   const e = gent(a, 'taut', 50, 0, dur);
@@ -13042,7 +13123,7 @@ test('les icones, en cinc fulls i les dels trets soltes: cap de repetida, i cada
 });
 
 test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l’heroi', () => {
-  const comuns = new Set(['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', 'atacs', 'cares', ...FULLS.filter((f) => /^full_(inici|comu)\d*$/.test(f))]);
+  const comuns = new Set(['icones_inici', 'marcs', 'icones', 'icones_fos', 'efectes', 'atacs', 'anima', 'cares', ...FULLS.filter((f) => /^full_(inici|comu)\d*$/.test(f))]);
   // El full de la Vila Buida de L'Eixam no és el de la Vila dels rebots; i els corbs són els mateixos que els de la ulti
   const seus = { ...Object.fromEntries(ED.MAPES.map((m) => [m, new RegExp(`^full_${m}\\d*$`)])), vila: /^full_(vilabuida|ulti)\d*$/ };
   const pes = (L) => [...L].reduce((t, f) => t + PES[f], 0);
@@ -13057,10 +13138,10 @@ test('cada mapa de L’Eixam demana només els seus fulls, els comuns i el de l�
       }
       // El que es posa a mida abans d'hora surt tot d'aquí
       for (const nom of CARR.enOrdre(mapa, hero)) assert.ok(SPRITES[nom] && F.has(IMATGES.fitxer(nom)), `${mapa}: ${nom}`);
-      // I no creix sense adonar-nos-en: el primer mapa, quatre megues i mitja (cada heroi hi porta els dos passos de caminar, i hi ha les eines dels atacs); cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
+      // I no creix sense adonar-nos-en: el primer mapa, unes cinc megues (cada heroi hi porta els dos passos de caminar, i hi ha tots els fotogrames dels atacs); cada un dels altres, poc més d'una. El full de les ultis no hi compta: es baixa
       // tot sol mentre es juga el primer
       const nous = pes([...F].filter((f) => !ja.has(f) && !/^full_ulti/.test(f)));
-      assert.ok(nous < (i ? 1180 : 4640), `${mapa} amb ${hero}: ${nous} KB`);
+      assert.ok(nous < (i ? 1180 : 5080), `${mapa} amb ${hero}: ${nous} KB`);
       ja = new Set([...ja, ...F]);
     }
   }
@@ -13080,7 +13161,7 @@ test('el full de les peces d’equipament només es demana si se’n porta algun
 test('els rebots demanen els seus enemics i les seves sales, i res de L’Eixam', () => {
   const L = CARR.perRebots('fanaler');
   const F = new Set(L.map(IMATGES.fitxer));
-  for (const f of F) assert.ok(PES[f] && !f.startsWith('camp_') && f !== 'efectes' && f !== 'atacs', f);
+  for (const f of F) assert.ok(PES[f] && !f.startsWith('camp_') && f !== 'efectes' && f !== 'atacs' && f !== 'anima', f);
   for (const z of RUN.DUNGEONS[RUN.BAIXADA].zones) {
     assert.ok(F.has(IMATGES.fitxer(ENEMIES[z.boss].sprite)), `hi falta ${z.boss}`);
     assert.ok(F.has(`sala_${THEMES[z.theme].peces.sala}`), `hi falta la sala ${z.theme}`);

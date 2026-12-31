@@ -1,7 +1,7 @@
 // eixam-eines-dibuix.js — L'Eixam: les eines dels artefactes, grosses i que es reconeixen: la guadanya que cau, el martell que pica, l'escut que para…
 //
-// Els dibuixos són a atacs.js, fets com els herois. Aquí hi ha com es mouen. El mal ja l'ha fet el motor quan arriba el senyal: l'eina cau de seguida i el que
-// queda és com s'esvaeix. Si l'artefacte és la forma d'un de fos, l'eina va tenyida del color de l'altre.
+// Els dibuixos són a atacs.js, fets com els herois i, els que es mouen, fotograma a fotograma: aquí hi ha quan toca cada un. La guadanya i el martell surten una
+// mica abans que el mal (TRIGA, a eixam.js), perquè el cop arribi quan hi passa la fulla. Si l'artefacte és la forma d'un de fos, l'eina va tenyida del color de l'altre.
 import { MENES } from './eixam-dades.js';
 import { ACC } from './acces.js';
 import * as ATC from './atacs.js';
@@ -13,9 +13,19 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const surt = (k) => 1 - (1 - clamp(k, 0, 1)) ** 3;
 
 export const nou = () => ({ eines: [] });
-// dura: segons a la vista. cau: a quina part ha acabat de caure
-const EINA = { tall: { dura: 0.36, cau: 0.44 }, martell: { dura: 0.46, cau: 0.26 }, tro: { dura: 0.28, cau: 0 }, llampec: { dura: 0.24, cau: 0 }, urpa: { dura: 0.32, cau: 0 }, escut: { dura: 0.5, cau: 0.12 }, puny: { dura: 0.42, cau: 0 } };
+// dura: segons a la vista
+const EINA = { tall: { dura: 0.6 }, martell: { dura: 0.53 }, tro: { dura: 0.28 }, llampec: { dura: 0.24 }, urpa: { dura: 0.32 }, escut: { dura: 0.54 }, puny: { dura: 0.53 } };
 const ALHORA = 26;
+// Quan surt cada fotograma, en segons. La fulla passa per davant de l'heroi al cap d'una dècima, que és quan el motor fa el mal (TRIGA, a eixam.js)
+const TALL = { t: [0, 0.035, 0.07, 0.1, 0.13, 0.165, 0.205, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55], va: 0.3 };
+const MARTELL = { t: [0, 0.035, 0.07, 0.1, 0.13, 0.17, 0.215, 0.27, 0.33, 0.38, 0.43, 0.48] };
+const PUNY = { t: [0, 0.05, 0.1, 0.17, 0.25, 0.32, 0.39, 0.46] };
+const ESCUT = { t: [0, 0.03, 0.06, 0.1, 0.15, 0.2, 0.26, 0.34, 0.39, 0.44, 0.49] };
+const quin = (T, t) => {
+  let i = T.length - 1;
+  while (i > 0 && t < T[i]) i--;
+  return i;
+};
 
 function posa(E, k, o) {
   if (E.eines.length >= ALHORA) E.eines.shift();
@@ -34,10 +44,12 @@ function capA(E, { x, y }, lluny) {
 
 // Un senyal del motor: hi afegeix l'eina que toca
 export function senyal(E, ev) {
-  if (ev.t === 'tall') posa(E, 'tall', { x: ev.x, y: ev.y, an: ev.an, r: ev.r, w: ev.w });
-  else if (ev.t === 'esclat' && ev.by === 'martell' && ev.k === 'martell') {
-    posa(E, 'martell', { x: ev.x, y: ev.y, r: ev.r, an: capA(E, ev, ev.r * 1.5) }); // cau cap a qui té més a prop
-  } else if (ev.t === 'esclat' && ev.k === 'tro') posa(E, 'tro', { x: ev.x, y: ev.y, r: ev.r });
+  if (ev.t === 'tall') {
+    // La d'abans, si encara hi és, es comença a desfer
+    for (const o of E.eines) if (o.k === 'tall' && o.life > 0.03 && o.life < TALL.va) o.life = TALL.va;
+    posa(E, 'tall', { x: ev.x, y: ev.y, an: ev.an, r: ev.r });
+  } else if (ev.t === 'mall') posa(E, 'martell', { x: ev.x, y: ev.y, r: ev.r, an: ev.an });
+  else if (ev.t === 'esclat' && ev.k === 'tro') posa(E, 'tro', { x: ev.x, y: ev.y, r: ev.r });
   else if (ev.t === 'esclat' && ev.k === 'puny') posa(E, 'puny', { x: ev.x, y: ev.y, r: ev.r });
   else if (ev.t === 'ombra') posa(E, 'urpa', { x: ev.x1, y: ev.y1, r: 0, by: 'ombra' });
   else if (ev.t === 'llampec') posa(E, 'llampec', { x: ev.x1, y: ev.y1, x0: ev.x0, y0: ev.y0, r: 0, to: FOD.to(E, ev.by, MENES[ev.m || 'llamp'].color) });
@@ -49,55 +61,22 @@ export function avanca(E, dt) {
   if (E.eines.length) E.eines = E.eines.filter((o) => o.life < o.max);
 }
 
-// Quant ha caigut (0, a dalt; 1, a lloc) i com de clara és
-const caiguda = (k, c) => clamp(k / c, 0, 1) ** 1.7;
-const esvaeix = (k, c) => (k < c ? 1 : 1 - (k - c) / (1 - c));
 
 const PINTA = {
-  // La guadanya: gira amb la punta al davant, de dalt a baix, i deixa la pinzellada de per on ha passat
-  tall(E, o, k) {
-    const { ctx } = E.v;
-    const { cau } = EINA.tall;
-    const dreta = Math.cos(o.an) >= 0;
-    const v = dreta ? 1 : -1;
-    const q = caiguda(k, cau);
-    const ini = o.an - v * (o.w + 1);
-    const cap = ini + v * (2 * o.w + 0.8) * q;
-    const a = esvaeix(k, cau + 0.16);
-    const y = o.y - 6;
-    if (q > 0.12) {
-      const cua = v * Math.min(2 * o.w + 0.6, 2.4) * Math.min(1, q * 1.2) * (1 - 0.6 * clamp((k - cau) / (1 - cau), 0, 1));
-      const g = o.r * 0.27 * (1 - 0.7 * clamp((k - cau) / (1 - cau), 0, 1));
-      PZ.arc(ctx, o.x, y, o.r * 0.93, o.r * 0.93, cap - v * 0.2, cap - v * 0.2 - cua, g, PZ.COP, FOD.to(E, 'tall', '#ded9cf'), 0.62 * a, o.s, { tinta: 0.75, vora: 1.2 });
-    }
-    // On cau el centre de la fulla al dibuix: a dalt a l'esquerra, o a la dreta si va girat
-    ATC.posa(ctx, 'dalla', o.x, y, (o.r * 1.08) / 64, { a, gir: cap - (dreta ? -1.09 : -2.05), flip: dreta, to: FOD.to(E, 'tall', '') });
+  // La guadanya: neix darrere de l'heroi, talla de dalt a baix amb la punta al davant i es desfà en tires de tinta. Mentre talla va amb ell; després es queda
+  tall(E, o) {
+    const h = E.s.hero;
+    if (o.life < TALL.va) [o.x, o.y] = [h.x, h.y];
+    ATC.fot(E.v.ctx, 'guadanya', quin(TALL.t, o.life), o.x, o.y - 6, o.r / 60, { gir: o.an, mirall: Math.cos(o.an) < 0, to: FOD.to(E, 'tall', '') });
   },
-  // El martell: cau des de dalt cap a l'enemic i, on pica, una estrella de pols
-  martell(E, o, k) {
-    const { ctx } = E.v;
-    const { cau } = EINA.martell;
+  // El martell: s'aixeca darrere de l'heroi, cau d'un arc cap a l'enemic i, on pica, salten pols i resquilles
+  martell(E, o) {
+    const h = E.s.hero;
+    if (o.life < MARTELL.t[4]) [o.x, o.y] = [h.x, h.y];
     const v = Math.cos(o.an) >= 0 ? 1 : -1;
     // Mai del tot cap amunt ni cap avall: es veuria com si no hagués caigut, o taparia l'heroi
-    const fi = v > 0 ? clamp(o.an, -0.35, 0.85) : Math.PI - clamp(v > 0 ? 0 : Math.asin(clamp(Math.sin(o.an), -1, 1)), -0.35, 0.85);
-    const q = caiguda(k, cau);
-    const ini = -Math.PI / 2 - v * 0.7;
-    const bota = k > cau ? Math.sin(clamp((k - cau) / 0.16, 0, 1) * Math.PI) * 0.12 : 0;
-    const an = ini + (fi - ini) * q - v * bota;
-    const a = esvaeix(k, 0.62);
-    const y = o.y - 5;
-    const L = o.r * 0.86;
-    const [hx, hy] = [o.x + Math.cos(fi) * L, y + Math.sin(fi) * L];
-    if (k >= cau) {
-      const f = (k - cau) / (1 - cau);
-      const c = FOD.to(E, 'martell', '#e6e0d4');
-      for (let i = 0; i < 7; i++) {
-        const t = (i * TAU) / 7 + o.s;
-        const r0 = o.r * (0.22 + 0.34 * surt(f));
-        PZ.punxa(ctx, hx + Math.cos(t) * r0, hy + Math.sin(t) * r0 * 0.7, t, o.r * (0.3 - 0.24 * f), o.r * 0.055, c, (1 - f) ** 0.8, i + o.s);
-      }
-    } else if (q > 0.1) PZ.arc(ctx, o.x, y, L, L, an - v * 0.15, an - v * (0.15 + 1.3 * q), o.r * 0.24, PZ.COP, FOD.to(E, 'martell', '#ded9cf'), 0.55, o.s, { tinta: 0.75, vora: 1.2 });
-    ATC.posa(ctx, 'martell', o.x, y, L / 50, { a, gir: an + Math.PI / 2, to: FOD.to(E, 'martell', '') });
+    const q = clamp(Math.asin(Math.sin(o.an)), -0.4, 0.8);
+    ATC.fot(E.v.ctx, 'martell', quin(MARTELL.t, o.life), o.x, o.y - 5, Math.max(0.62, o.r / 54), { gir: v > 0 ? q : Math.PI - q, mirall: v < 0, to: FOD.to(E, 'martell', '') });
   },
   // La clavada de tro: llampecs gruixuts que surten dels peus cap enfora, arran de terra
   tro(E, o, k) {
@@ -128,9 +107,9 @@ const PINTA = {
       PZ.punxa(ctx, o.x + Math.cos(g) * (3 + 6 * surt(k)), y1 + Math.sin(g) * (3 + 6 * surt(k)), g, 8 * (1 - 0.6 * k), 1.5, o.to, a, i + o.s, { llum: true });
     }
   },
-  // El puny de gegant: s'enfonsa una mica quan pica, i es queda clavat un moment abans d'esfumar-se
-  puny(E, o, k) {
-    ATC.posa(E.v.ctx, 'puny', o.x, o.y + 3, 1, { a: esvaeix(k, 0.45), sy: 1 - 0.16 * Math.exp(-k * 9), sx: 1 + 0.1 * Math.exp(-k * 9) });
+  // El puny de gegant: s'esclafa quan pica, s'aixeca la pols i s'esmicola
+  puny(E, o) {
+    ATC.fot(E.v.ctx, 'puny', 2 + quin(PUNY.t, o.life), o.x, o.y + 3, 1);
   },
   // Les urpes de l'òliba (i les de l'Ombra): tres talls corbats, que s'obren de l'un a l'altre
   urpa(E, o, k) {
@@ -148,12 +127,10 @@ const PINTA = {
       PZ.pinta(ctx, P, i ? 2.2 : 2.8, PZ.FULLA, c, 1 - Math.max(0, (k - 0.35) / 0.65), o.s + i, { tinta: 0.85, vora: 1.2 });
     }
   },
-  // L'escut d'os: surt de cop al davant i s'esvaeix
-  escut(E, o, k) {
+  // L'escut d'os: surt de cantell, es planta davant del cop i se'n va a miques
+  escut(E, o) {
     const h = E.s.hero;
-    const q = surt(k / EINA.escut.cau);
-    const bat = k > 0.12 && k < 0.3 && !ACC.calm ? Math.sin(k * 90) * 0.7 : 0;
-    ATC.posa(E.v.ctx, 'escut', h.x + Math.cos(o.an) * 17 + bat, h.y - 12 + Math.sin(o.an) * 13, 0.6 * (1.5 - 0.5 * q), { a: Math.min(1, q * 1.4) * esvaeix(k, 0.42), flip: Math.cos(o.an) < 0 });
+    ATC.fot(E.v.ctx, 'escut', quin(ESCUT.t, o.life), h.x + Math.cos(o.an) * 17, h.y - 12 + Math.sin(o.an) * 13, 0.62, { flip: Math.cos(o.an) < 0 });
   },
 };
 
@@ -169,13 +146,10 @@ export function sota(E) {
     }
   }
 }
-// Una dalla que vola girant cap a `an`, amb el rastre del tall al darrere. (x, y): el punt sobre el qual gira, a tocar de la fulla
-const PES = 32; // de la mà fins a aquest punt
+// Una dalla que vola girant cap a `an`. (x, y): el punt sobre el qual gira, a tocar de la fulla
 export function dallaVola(ctx, x, y, an, t, m, a) {
-  const g = (Math.cos(an) < 0 ? -1 : 1) * t * 21;
-  const d = g - 2.13;
-  for (const [q, w] of [[0, 3.4], [2.6, 2]]) PZ.arc(ctx, x, y, 26 * m, 26 * m, g - q, g - q - Math.sign(g || 1) * 2, w * m, PZ.PUNTA, '#e9e4ef', 0.6 * a, q, { tinta: 0.6 });
-  ATC.posa(ctx, 'dalla', x - Math.cos(d) * PES * m, y - Math.sin(d) * PES * m, m, { a, gir: g });
+  const v = Math.cos(an) < 0 ? -1 : 1;
+  ATC.fot(ctx, 'giratoria', Math.floor(t * 26) % 3, x, y, m, { a, gir: v * t * 21, mirall: v < 0 });
 }
 
 export function sobre(E) {

@@ -15,7 +15,7 @@ DESTI = os.path.join(AQUI, '..', 'web', 'assets', 'art', 'efectes.webp')
 TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-efectes.js')
 AMPLE = 2048
 # Quants dibuixos té cada un i a quants píxels per unitat es desa: els que es veuen grossos ja s'amplien prou bé
-TIRES = dict(esclat=(5, 6), vapor=(4, 5.6), glac=(3, 6), llot=(4, 6), torb=(4, 6), flamarada=(3, 7), verda=(3, 7), bola=(3, 8), os=(2, 8), martell=(0, 8), pedra_glac=(0, 8))
+TIRES = dict(esclat=(5, 6), vapor=(4, 5.6), glac=(3, 6), llot=(4, 6), torb=(4, 6), flamarada=(3, 7), verda=(3, 7), bola=(3, 8), os=(2, 8), pedra_glac=(0, 8))
 
 
 def retall(nom, K):

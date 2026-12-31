@@ -5,6 +5,7 @@ from peces import *
 from fig_icones import *
 from fig_icones2 import clivellar
 from fig_icones11 import llisa
+from peces import anells
 
 POLAR = lambda r, a: (r * np.cos(np.radians(a)), r * np.sin(np.radians(a)))
 def arc(r, a, b, n=14): return [POLAR(r, x) for x in np.linspace(a, b, n)]
@@ -308,8 +309,90 @@ def fes(v):
         else:
             def busca(n, a, l, w): G = gir(a - 90); peca(n, [(-w * 0.55, -2.0), (w * 0.55, -2.0), (w * 0.5, l * 0.6), (w * 1.5, l * 0.74), (0, l), (-w * 1.5, l * 0.74), (-w * 0.5, l * 0.6)], 0.45, q(0, -0.4, 5.0), G, '#ffe19a', '#d39b3e', bis=0.15, r=0.06, w=1.25, brill=0.8, emet=0.15)
             busca('g', -58, 12.4, 1.25); busca('p', 206, 9.4, 1.45); g.posa('c', ovoide(q(0, -0.4, 5.8), A(1.6, 1.6, 0.9), T), OR3, w=1.1, res=0.1, brill=0.8)
+
+    # --- Els de la 0.112 ---
+    elif v == 'destral':
+        if DARRERE:
+            for m in (-1, 1):
+                L0 = [(2.0, 5.0), (7.0, 6.0), (11.4, 13.2)]; T0 = [(11.4, 13.2), (14.0, 5.0), (14.0, -5.0), (11.4, -13.2)]; F = np.r_[corba(L0, pas=8)[:-1], corba(T0, pas=10)[:-1], corba([(a, -b) for a, b in L0[::-1]], pas=8)] * A(m, 1)
+                K = np.r_[corba([(10.2, 9.6), (11.9, 4.6), (11.9, -4.6), (10.2, -9.6)], pas=10), corba(T0, pas=10)[::-1]] * A(m, 1); peca('a%d' % m, F[::-m], 1.4, q(0, 0, -1.6), T, '#8893a4', '#5a6474', bis=0.5, r=0.1, brill=0.5, m=3.2); peca('t%d' % m, K[::m], 0.5, q(0, 0, -0.2), T, '#eef2f7', '#c2cbd8', w=0, r=0.05, brill=0.6)
+        else:
+            G = gir(-38); g.posa('m', con(q(3.4, -13.0, 3), q(11.6, -2.6, 3), 0.95, 0.85), '#7a4e30', w=1.2, res=0.13, pell=taques('#8a5a38', '#472b1c', 1.6, 0.2, 4)); O = q(10.6, -4.0, 4.2)
+            P = [(0, 2.2), (2.6, 2.4), (5.0, 4.4), (5.7, 0.4), (4.4, -4.4), (2.4, -1.8), (0, -1.8)]; g.posa('f', placa(P[::-1], 1.0, O, G, r=0.06, bisell=0.4), '#b8c2cf', w=1.3, res=0.1, brill=0.7, pell=taques('#e4eaf2', '#8d99aa', 1.8, 0.3, 4)); g.posa('l', caixa(O + G @ A(-0.4, 0.2, 0), (1.1, 2.1, 1.1), 0.25, G), OR, w=1.0, res=0.1, brill=0.6)
+
+    elif v == 'pou':
+        if DARRERE:
+            for i in range(3):
+                a = 40 + 120 * i; tira('v%d' % i, [POLAR(13.4 - 6.0 * t ** 1.4, a + 118 * t) for t in np.linspace(0, 1, 9)], [0.2, 1.9, 2.3, 1.6, 0.2], '#7a58ea', '#4a2fa6', w=1.4, emet=0.45); tira('w%d' % i, [POLAR(13.0 - 5.6 * t ** 1.4, a + 10 + 100 * t) + (1.8,) for t in np.linspace(0, 1, 9)], [0.05, 0.5, 0.6, 0.4, 0.05], '#efe6ff', '#cbb8ff', w=0, emet=1)
+            g.glow(q(0, 0, -3), 13, '#7a5cff', 0.42)
+        else:
+            for i, (x, y, r) in enumerate(((-10.6, -9.6, 2.7), (-5.6, -11.9, 3.0), (0.2, -12.4, 2.8), (6.0, -11.7, 3.1), (11.0, -9.2, 2.6))): pedreta('p%d' % i, x, y, r, 2.2 + 0.3 * (i % 2), s=3 + i)
+
+    elif v == 'gola':
+        if DARRERE:
+            for m in (-1, 1): C = corba([q(5.0 * m, 7.4, -1.6), q(9.4 * m, 6.4, -1.4), q(12.8 * m, 8.8, -1.0), q(13.0 * m, 13.6, -0.4)], pas=10); R = np.interp(np.linspace(0, 1, len(C)), [0, 0.4, 1], [2.7, 2.2, 0.15]); g.posa('b%d' % m, tubm(C, R, 12), '#6d5751', w=1.45, pell=taques('#83695f', '#382a2c', 2.0, 0.16, 4)); anells(g, C, R, 4, 0.45)
+            for i, (x, y, l, w) in enumerate(((-11.0, -6.0, 7.0, 2.7), (11.2, -6.4, 7.4, 2.8), (-12.4, 0.4, 4.6, 1.9), (12.4, 0.0, 4.8, 2.0))): tira('f%d' % i, [(x * 0.62, y - 3.6, -2.0), (x * 0.95, y - 1.4, -2.0), (x * 1.0, y + l * 0.4, -2.0), (x * 1.08, y + l * 0.9, -2.0)], [0.5, w, w * 0.6, 0.1], '#ff9a2e', '#e0531c', w=1.35, emet=0.6)
+            g.glow(q(0, -6, -3), 13, '#ff8a2a', 0.36)
+        else:
+            for i, (x, l) in enumerate(((-10.6, 3.6), (-7.0, 5.0), (-3.5, 3.8), (0, 4.6), (3.5, 3.8), (7.0, 5.0), (10.6, 3.6))): y = -13.2 + 0.028 * x * x; g.posa('d%d' % i, con(q(x, y, 2.6), q(x * 0.97, y + l, 3.0), 1.55, 0.1), '#f2e9d2', w=1.25, res=0.12, brill=0.3, pell=taques('#f6eeda', '#b8a888', 1.6, 0.22, 3 + i))
+            g.posa('g', tubm(corba([q(-12.6, -9.6, 2.0), q(-7.0, -12.4, 2.4), q(0, -13.6, 2.6), q(7.0, -12.4, 2.4), q(12.6, -9.6, 2.0)], pas=10), 1.05, 10), '#d8cbb0', w=1.3, pell=taques('#e4d8be', '#8a7560', 2.0, 0.22, 4))
+
+    elif v == 'ballesta':
+        if DARRERE:
+            C = corba([q(-13.2, -1.8, -1.6), q(-9.4, 7.0, -1.4), q(0, 11.4, -1.2), q(9.4, 7.0, -1.4), q(13.2, -1.8, -1.6)], pas=12); g.posa('a', tubm(C, np.interp(np.linspace(0, 1, len(C)), [0, 0.25, 0.5, 0.75, 1], [0.8, 1.6, 2.2, 1.6, 0.8]), 12), AC, w=1.5, brill=0.55, pell=metall(AC, AC2, 4))
+            for m in (-1, 1): g.posa('c%d' % m, tubm(np.array([q(13.0 * m, -2.0, -1.8), q(6.4 * m, -6.4, -1.8), q(0, -11.4, -1.8)]), 0.5, 7), '#eadfc4', w=0.95, res=0.1); g.posa('p%d' % m, esfera(q(13.2 * m, -2.0, -1.4), 1.5), OR, w=1.1, res=0.11, brill=0.6)
+            corda(g, 'l', [q(1.9 * np.cos(t) + 0.55 * (t - 9.4) * 0.6, 11.0 + 2.3 * np.sin(t), -1.0 + 1.6 * np.cos(t)) for t in np.linspace(0, 18.8, 46)], 0.6, '#b52c33', w=0.75)
+        else:
+            a, b = np.array((-2.6, -13.2)), np.array((12.6, -6.6)); d = (b - a) / np.linalg.norm(b - a); n = np.array((-d[1], d[0])); g.posa('t', con(q(*a, 3), q(*b, 3), 0.75, 0.75), '#c0915a', w=1.15, res=0.11)
+            peca('u', [tuple(b + d * 1.4), tuple(b - d * 2.0 + n * 1.9), tuple(b - d * 1.0), tuple(b - d * 2.0 - n * 1.9)][::-1], 0.6, q(0, 0, 3.4), T, '#e6ecf3', '#8d99aa', w=1.15, r=0.05, brill=0.6)
+            for s_ in (-1, 1): L = [a - d * 0.6, a + d * 3.6, a + d * 2.4 + n * s_ * 2.3, a - d * 1.8 + n * s_ * 2.3]; peca('v%d' % s_, [tuple(p) for p in (L[::-1] if s_ < 0 else L)], 0.4, q(0, 0, 3.2), T, '#c8343c', '#7a1f28', w=1.1, r=0.05)
+
+    elif v == 'ninot':
+        if DARRERE:
+            Rn = np.random.default_rng(5); k = 0
+            for a0, m in ((165, 9), (15, 9), (90, 8)):
+                for i in range(m): a = a0 + (i - (m - 1) / 2) * 6.6 + Rn.uniform(-1.5, 1.5); l = Rn.uniform(12.6, 14.6); tira('p%d' % k, [POLAR(6.0, a0 + (a - a0) * 0.4) + (-2 + 0.1 * (i % 3),), POLAR(10.0, a0 + (a - a0) * 0.75) + (-2 + 0.1 * (i % 3),), POLAR(l, a) + (-2 + 0.1 * (i % 3),)], [1.15, 1.0, 0.25], '#ecd08a' if i % 3 else '#d3ab58', '#a8803c', w=1.05); k += 1
+            for i, a in enumerate((165, 15, 90)): c_ = np.array(POLAR(8.6, a)); n = np.array((-np.sin(np.radians(a)), np.cos(np.radians(a)))); corda(g, 'c%d' % i, [q(*(c_ + n * 3.0 * np.cos(t)), -1.6 + 2.0 * np.sin(t)) for t in np.linspace(0, 12.6, 30)], 0.6, '#b52c33', w=0.75)
+        else:
+            G = gir(-16) @ rot((1, 0, 0), 16); o_ = q(8.4, -10.6, 2.6); ba = taques('#63505c', '#2e2430', 1.8, 0.2, 5)
+            g.posa('a', torn([(0, -0.3), (5.6, -0.8), (6.0, -0.4), (5.4, 0.1), (2.6, 0.7), (0, 0.8)], o_, G), '#574550', w=1.35, res=0.12, pell=ba); g.posa('c', U(con(o_ + G @ A(0, 0.4, 0), o_ + G @ A(-0.4, 3.8, 0), 3.0, 2.3), ovoide(o_ + G @ A(-0.9, 5.0, 0), (1.9, 1.2, 1.7), G), k=0.8), '#574550', w=1.35, res=0.12, pell=ba); g.posa('v', aro(o_ + G @ A(0, 1.0, 0), 2.7, 3.35, 1.0, G), '#c8343c', w=1.0, res=0.1)
+            for i, (x, y, a) in enumerate(((1.4, -11.8, 20), (2.4, -13.0, -8), (13.0, -13.2, -30))): d = np.array(POLAR(1.7, a)); tira('p%d' % i, [(x - d[0], y - d[1], 3), (x, y, 3.2), (x + d[0], y + d[1], 3)], [0.3, 0.6, 0.2], '#f0d690', '#b98f45', w=0.95)
+
+    elif v == 'bessona':
+        if DARRERE:
+            for m in (-1, 1): crani(g, 'k%d' % m, q(8.2 * m, 6.6, -2.4), T @ rot((0, 0, 1), -16 * m), 0.98, BO if m < 0 else '#d9cbb0', w=1.3, ull='#8df0ff' if m < 0 else '#ffb03a', dents=4)
+            g.glow(q(-8.2, 6.4, 1), 7, '#5fe6ff', 0.3); g.glow(q(8.2, 6.4, 1), 7, '#ffa040', 0.3)
+        else:
+            for i, (x, y, a) in enumerate(((6.4, -10.4, 34), (10.6, -8.4, -30))): g.posa('a%d' % i, anella(q(x, y, 2.6), 3.2, 0.78, T @ rot((0, 0, 1), a) @ rot((0, 1, 0), 34 if i else -34) @ A(0, 0, 1)), OR if i else AC, w=1.2, res=0.11, brill=0.7)
+
+    elif v == 'malla':
+        if DARRERE:
+            for j in range(6):
+                for i in range(6):
+                    x, y = -11.0 + 4.4 * i + (1.1 if j % 2 else -1.1), 11.2 - 4.4 * j
+                    if abs(x) < 13 and not (abs(x) < 5.5 and abs(y) < 5.5): g.posa('a%d%d' % (j, i), anella(q(x, y, -1.8 + 0.5 * ((i + j) % 2)), 2.35, 0.66, T @ rot((1, 0, 0), 20 if j % 2 else -20) @ A(0, 0, 1)), AC if (i + j) % 3 else '#c3ccd8', w=1.05, res=0.12, brill=0.55)
+        else:
+            C = corba([q(-12.6, -9.4, 2.4), q(-6.4, -11.2, 3.0), q(0, -11.8, 3.2), q(6.4, -11.2, 3.0), q(12.6, -9.4, 2.4)], pas=10); g.posa('c', tubm(C, 1.5, 11), CU, w=1.3, pell=taques('#8a5638', '#3a221a', 2.0, 0.2, 4))
+            for i, x in enumerate((-9.0, -3.2, 3.2, 9.0)): g.posa('r%d' % i, esfera(q(x, -11.6 + 0.018 * x * x, 4.5), 1.15), OR3, w=0.95, res=0.1, brill=0.7)
+
+    elif v == 'metxa':
+        if DARRERE:
+            corda(g, 'm', [q(*POLAR(12.6 - 0.0 * t, 70 - 57.3 * t), -1.8) for t in np.linspace(0, 5.0, 60)], 1.35, '#8f3a34', w=0.95); p = POLAR(12.6, 78)
+            estrella('s', p[0], p[1], 5.2, '#ffb03c', '#ff7a1e', 0.2, k=9, d=0.45); estrella('t', p[0], p[1], 3.1, '#fff6d6', '#ffe08a', 1.2, k=7, d=0.5, an=20, emet=1); g.glow(q(p[0], p[1], 2), 9, '#ff9a3a', 0.55)
+            for i, (x, y, r) in enumerate(((-4.4, 12.6, 0.8), (-6.6, 9.8, 0.6), (8.6, 13.0, 0.7), (3.4, 6.4, 0.5))): g.posa('x%d' % i, esfera(q(x, y, 1), r), '#ffd98a', w=0.9, res=0.1, emet=1)
+        else:
+            for i, (x, y, r) in enumerate(((-9.4, -9.4, 3.4), (-3.4, -12.2, 2.4), (9.6, -10.2, 3.0))): estrella('e%d' % i, x, y, r, '#ff9a3a', '#e8561e', 2.4, k=7, d=0.48, an=13 * i, emet=0.7); estrella('f%d' % i, x, y, r * 0.55, '#fff0b8', '#ffd98a', 3.2, k=6, d=0.5, emet=1)
+
+    elif v == 'pota':
+        if DARRERE:
+            C = [(12.4 * np.cos(a), 0.6 + 12.4 * np.sin(a), -1.8) for a in np.radians(np.linspace(-20, 200, 30))]; cadena(g, 'c', cp(C), OR, mida=2.3, w=1.05, gruix=0.36); g.posa('m', ovoide(q(0, 13.0, -1.0), A(1.7, 1.7, 1.2), T), '#c8343c', w=1.1, res=0.11, brill=0.9)
+        else:
+            G = T @ rot((0, 0, 1), 40); o_ = A(7.4, -6.6, 0); u = lambda x, y, z=0.0: q(*o_[:2], 3.0) + G @ A(x, y, z); s_ = U(con(u(0, 2.6), u(0, -1.4), 1.9, 2.3), ovoide(u(0.2, -3.6, 0.3), (2.7, 3.2, 2.4), G), k=1.2)
+            for x in (-1.6, 0.2, 2.0): s_ = U(s_, ovoide(u(x, -6.0, 1.2), (1.05, 1.6, 1.0), G), k=0.5)
+            g.posa('p', rugos(s_, 0.16, 0.9, 5), '#d9cbb2', w=1.35, res=0.12, pell=taques('#e0d3bb', '#957f66', 1.3, 0.2, 6)); g.posa('o', con(u(0, 2.4), u(0, 5.0), 2.3, 1.7), OR, w=1.15, res=0.11, brill=0.7)
+            for i, x in enumerate((-1.6, 0.2, 2.0)): g.posa('u%d' % i, con(u(x, -7.0, 1.6), u(x + 0.1, -8.9, 1.8), 0.5, 0.06), '#3a3036', w=0.75, res=0.08)
     return g
 
 
-NOMS = {'ic_m%s_%s' % (c, k): '%s_%s' % (c, k) for c in 'bf' for k in 'espurna baldufa polvora tro martell escut tall oli fona cometa ganivet fantasma rusc oliba encenser carambell molla guant espines cor bena pedra bossa pic esquitx ratxa emboscada botes mussol trevol rellotge'.split()}
+NOMS = {'ic_m%s_%s' % (c, k): '%s_%s' % (c, k) for c in 'bf' for k in 'espurna baldufa polvora tro martell escut tall oli fona cometa ganivet fantasma rusc oliba encenser carambell molla guant espines cor bena pedra bossa pic esquitx ratxa emboscada botes mussol trevol rellotge destral pou gola ballesta ninot bessona malla metxa pota'.split()}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

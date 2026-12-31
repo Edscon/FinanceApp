@@ -15,7 +15,7 @@ Còmic fosc a tinta i pintura: contorn negre i gruixut, colors treballats, ombra
 |---|---|
 | `web/` | El joc: HTML, CSS i mòduls JavaScript sense empaquetar |
 | `art/` | D'on surt tot el dibuix: les maquetes, la tinta i els scripts que passen el resultat al joc |
-| `web/assets/art/` | Les imatges acabades (WebP): els dibuixos petits van junts en fulls (`full_*.webp`, un o dos per lloc del joc) i els grossos, cada un al seu fitxer. Les fan `art/al_joc.py`, `art/icones.py`, `art/marcs.py`, `art/efectes.py`, `art/atacs.py` i `art/cares.py`: no es toquen a mà |
+| `web/assets/art/` | Les imatges acabades (WebP): els dibuixos petits van junts en fulls (`full_*.webp`, un o dos per lloc del joc) i els grossos, cada un al seu fitxer. Les fan `art/al_joc.py`, `art/icones.py`, `art/marcs.py`, `art/efectes.py`, `art/atacs.py`, `art/anima.py` (els atacs, fotograma a fotograma) i `art/cares.py`: no es toquen a mà |
 | `web/js/imatges.js`, `taula-art.js`, `taula-icones.js`, `taula-marcs.js`, `taula-efectes.js`, `taula-cares.js` | Càrrega de les imatges (tot es demana pel nom del dibuix, i no cal saber en quin full és), i quant fa cadascuna i on hi té els peus |
 | `web/js/carregues.js` | Quins dibuixos calen a cada lloc, i en quin ordre es demanen: primer la pantalla d'inici, després el primer mapa i, mentre es juga, la resta |
 | `web/js/qualitat.js` | Quant es dibuixa: la resolució i els detalls, triats als ajustos o segons el que el mòbil pot moure |
@@ -86,6 +86,8 @@ node tools/equilibri.mjs 24 4                             # informe d'equilibri 
 node tools/ritme.mjs 2 novell,mitjà 0,0.5                 # el ritme: segons per combat, millores per partida i què costa la vida
 node tools/eixam.mjs 8                                    # L'Eixam: 8 viatges per heroi amb un jugador automàtic (GRAU=2 PERFIL=max EQUIP=3,20; vegeu la capçalera: també compara variants)
 node tools/corba.mjs 20                                   # la dificultat, pas a pas: cada mapa i cada grau amb el que es porta quan s'hi arriba
+node tools/objectes.mjs 12 armes                          # què val cada objecte de combat: la mateixa partida amb ell i sense (armes, talismans, fosos, ultis o noms)
+node tools/fotogrames.cjs tall.png "tall:3"               # un atac, fotograma a fotograma: una tira amb el que es veu a la pantalla
 node tools/economia.mjs 180 5                             # l'economia: 5 jugadors que hi juguen 45 minuts cada dia durant 180 dies (DETALL=1 diu d'on surt cada moneda)
 node tools/play.cjs tools/guions/fase1.cjs "seed=21"      # guió de prova al navegador, amb captures
 tools/regressio.sh                                        # tots els guions de prova (uns 17 minuts amb FILS=3)

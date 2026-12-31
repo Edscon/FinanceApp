@@ -1,5 +1,5 @@
 # L'òliba de L'Eixam: no fa soroll ni quan bat les ales. Vola al costat de l'heroi, blanca de cara, i quan veu el més gros de la
-# colla plega les ales i hi cau amb les urpes per davant. Dues postures: planant i caient.
+# colla plega les ales i hi cau amb les urpes per davant. Quatre postures: planant (0), caient (1) i batent les ales, avall (2) i amunt (3).
 from peces import *
 from mira import Figura, hexa, st
 from fig_icones9 import cara_oliba, OLI, OLI2, CARA, CARA2
@@ -18,7 +18,7 @@ def barres(p, d, k=2.9, s=1):
 
 def fes(v=0):
     cau = v == 1
-    g = Figura(gir=-13, cap=6, U=62 if not cau else 72, y0=48 if not cau else 58); B = rot((0, 1, 0), 16); o = A(0, 9.0, 0); q = lambda *p: o + B @ A(*p); R = np.random.default_rng(6)
+    g = Figura(gir=-13, cap=6, U=62 if v == 0 else 72, y0=48 if v == 0 else 58); B = rot((0, 1, 0), 16); o = A(0, 9.0, 0); q = lambda *p: o + B @ A(*p); R = np.random.default_rng(6)
     # la cua: curta, en ventall
     arrel = q(0, 7.0, -4.4)
     for i in range(5):
@@ -39,13 +39,15 @@ def fes(v=0):
     for s in (-1, 1):
         if not cau: esp, colze, can = q(4.0 * s, 15.2, -0.6), q(10.4 * s, 19.8, -2.0), q(17.4 * s, 20.4, -1.6)
         else: esp, colze, can = q(3.8 * s, 15.4, -1.0), q(8.0 * s, 22.4, -3.6), q(12.0 * s, 28.2, -5.2)
+        if v > 1: Rz = B @ rot((0, 0, 1), (-34 if v == 2 else 27) * s) @ B.T; colze, can = esp + Rz @ (colze - esp), esp + Rz @ (can - esp)
+        else: Rz = np.eye(3)
         g.posa('bras%d' % s, tubm(corba([esp, colze, can], pas=8), np.linspace(2.3, 1.15, 17), 10), OLI, w=0.95, grup='ala%d' % s, pell=taques(OLI, OLI2, 1.5, 0.26, 6))
         for i in range(6):
             a = esp + (colze - esp) * (i / 2.6) if i < 3 else colze + (can - colze) * ((i - 3) / 3.0)
-            d = B @ (A((0.08 + 0.12 * i) * s, -1, -0.2) if not cau else A((0.30 + 0.16 * i) * s, -1 + 0.05 * i, -0.3)); d /= np.linalg.norm(d); L = 10.2 + 0.7 * i
+            d = B @ (A((0.08 + 0.12 * i) * s, -1, -0.2) if not cau else A((0.30 + 0.16 * i) * s, -1 + 0.05 * i, -0.3)); d = Rz @ d / np.linalg.norm(d); L = 10.2 + 0.7 * i
             fulla(g, 'sec%d%d' % (s, i), [a, a + d * L * 0.5 + B @ A(0.5 * s, 0, 0.7), a + d * L], 2.35, OLI, B @ A(1 * s, 0.1, 0.5), rev=CARA2, plec=0.12, nervi=0.2, forma=PLOMA, w=0.85, grup='ala%d' % s, pell=barres(a, d, 3.0, i))
         for i in range(6):
-            an = np.radians((-66 + 23 * i) if not cau else (-34 + 21 * i)); d = B @ A(np.cos(an) * s, np.sin(an), -0.14); L = 13.0 - 0.7 * abs(i - 3); a = can + B @ A(-0.12 * s * (5 - i), -0.2 * (5 - i), 0); cs = B @ A(-np.sin(an) * s, np.cos(an), 0.4)
+            an = np.radians((-66 + 23 * i) if not cau else (-34 + 21 * i)); d = Rz @ B @ A(np.cos(an) * s, np.sin(an), -0.14); L = 13.0 - 0.7 * abs(i - 3); a = can + B @ A(-0.12 * s * (5 - i), -0.2 * (5 - i), 0); cs = Rz @ B @ A(-np.sin(an) * s, np.cos(an), 0.4)
             fulla(g, 'pri%d%d' % (s, i), [a, a + d * L * 0.5 + B @ A(0, 0.5, 0.6), a + d * L], 2.0, OLI, cs, rev=CARA2, plec=0.12, nervi=0.2, forma=PLOMA, w=0.85, grup='ala%d' % s, pell=barres(a, d, 3.2, i + 7))
         g.posa('espat%d' % s, rugos(ovoide(esp + B @ A(1.5 * s, 0.4, 0.4), (3.3, 2.7, 2.6), B @ rot((0, 0, 1), (34 if not cau else 58) * s)), 0.1, 0.8, 3), OLI, w=0.75, res=0.11, pell=taques('#d79a58', OLI2, 1.3, 0.26, 3, 0.2))
     # el cap, de cara: el cor blanc
@@ -55,5 +57,5 @@ def fes(v=0):
     return g
 
 
-NOMS = {'oliba': 0, 'oliba_a': 1}
+NOMS = {'oliba': 0, 'oliba_a': 1, 'oliba_b': 2, 'oliba_c': 3}
 if __name__ == '__main__': [fes(v).fes(k) for k, v in NOMS.items()]

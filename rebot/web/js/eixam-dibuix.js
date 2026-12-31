@@ -1517,13 +1517,19 @@ function os(E, b) {
 // Cada rastre és del color de la mena del seu atac (vegeu MENES)
 const ESTELES = { glac: ['#86d6ff', 20, 2.5, true], carta: ['#4fe6cf', 24, 2.7, true], ganivet: ['#ff6a7a', 18, 2.1, true], carnisser: ['#ff5468', 16, 2.9, true], moneda: ['#ffd98a', 14, 1.9, true], fona: ['#f2cf8a', 13, 1.9, false] };
 
+// El barril cau, rebota i crema la metxa; quan és a punt d'esclatar, el foc ja li surt per les juntes i pels ulls
+function barril(E, b) {
+  const { ctx } = E.v;
+  const c = clamp(b.arm / 0.25, 0, 1);
+  const q = b.arm > 0 ? 0 : 0.16 * Math.exp(b.arm * 14); // com s'aixafa quan toca a terra
+  const i = b.life < 1.4 ? 4 + Math.min(2, Math.floor((1.4 - b.life) / 0.47)) : Math.floor(E.time * 10 + Math.abs(b.x)) % 4;
+  const m = i > 3 && !ACC.calm ? 1 + Math.sin(E.time * 26) * 0.03 * (i - 3) : 1;
+  ATC.fot(ctx, 'barril', i, b.x, b.y - 30 * c * c, 0.72 * m, { sx: 1 + q, sy: 1 - q, to: FOD.to(E, 'polvora', '') });
+}
+
 function vol(E) {
   const { ctx } = E.v;
   const { s, time } = E;
-  for (const b of s.bombs) {
-    const k = b.life < 1.4 && !ACC.calm ? 1 + Math.sin(time * 26) * 0.06 : 1;
-    ATC.posa(ctx, 'barril', b.x, b.y, 0.72 * k, { to: FOD.to(E, 'polvora', '') });
-  }
   const bull = ACC.calm ? 0 : Math.floor(time * 10) * 1.7; // el traç «bull» com en un dibuix animat a mà (amb «menys moviment», no)
   for (const p of s.shots) {
     const an = p.vx != null ? Math.atan2(p.vy, p.vx) : 0;
@@ -1549,11 +1555,11 @@ function vol(E) {
       ctx.ellipse(p.tx, p.ty, p.r * (0.3 + 0.4 * k), p.r * (0.13 + 0.17 * k), 0, 0, TAU);
       ctx.fill();
       if (p.k === 'calamarsa') FE.pedraGlac(E, p, k);
-      else if (p.k === 'puny') ATC.posa(ctx, 'puny', p.tx, p.ty + 3 - 130 * q, 1);
+      else if (p.k === 'puny') ATC.fot(ctx, 'puny', k < 0.8 ? 0 : 1, p.tx, p.ty + 3 - 130 * q, 1);
       else {
         const x = p.tx - 48 * q;
         const y = p.ty - 6 - 110 * q;
-        ATC.posa(ctx, 'cometa', x, y, p.by === 'pluja' ? 0.6 : 0.95, { gir: 0.13, to: FOD.to(E, 'cometa', '') });
+        ATC.fot(ctx, 'cometa', ATC.roda('cometa', time, 18, p.tx), x, y, p.by === 'pluja' ? 0.6 : 0.95, { gir: 0.13, to: FOD.to(E, 'cometa', '') });
       }
       continue;
     }
@@ -1565,8 +1571,8 @@ function vol(E) {
     const [color, llarg, gruix, llum] = ESTELES[p.k] || ESTELES.fona;
     PZ.estela(ctx, p.x, p.y - 5, an, llarg, gruix, FOD.to(E, p.by, color), 0.8, p.vx * 0.13 + p.vy * 0.07 + bull, { llum, tinta: llum ? 0.35 : 0.5, clar: llum ? '#ffffff' : null });
     if (p.k === 'carta') drawSprite(ctx, 'carta', p.x, p.y - 2, { res: E.res, scale: 1.5, rot: an + (ACC.calm ? 0 : Math.sin(time * 14 + p.x * 0.05) * 0.35), flip: Math.cos(an) < 0 });
-    else if (p.k === 'glac') ATC.posa(ctx, 'glac', p.x, p.y - 5, 0.62, { gir: an, to: FOD.to(E, p.by, '') });
-    else if (p.k === 'ganivet') ATC.posa(ctx, 'ganivet', p.x, p.y - 5, 0.8, { gir: an, sy: Math.cos(an) < 0 ? -1 : 1, to: FOD.to(E, p.by, '') });
+    else if (p.k === 'glac') ATC.fot(ctx, 'glac', ATC.roda('glac', time, 20, p.vy), p.x, p.y - 5, 0.62, { gir: an, mirall: Math.cos(an) < 0, to: FOD.to(E, p.by, '') });
+    else if (p.k === 'ganivet') ATC.fot(ctx, 'ganivet', ATC.roda('ganivet', time, 20, p.vy), p.x, p.y - 5, 0.8, { gir: an, mirall: Math.cos(an) < 0, to: FOD.to(E, p.by, '') });
     else if (p.k === 'os') PZ.punxa(ctx, p.x + Math.cos(an) * 6, p.y - 5 + Math.sin(an) * 6, an + Math.PI, 12, 3.1, '#efe3c4', 1, p.x * 0.1);
     else if (p.k === 'carnisser') ATC.posa(ctx, 'tallant', p.x, p.y - 5, 0.72, { gir: time * 17 });
     else if (p.k === 'moneda') cosa(E, 'coin', p.x, p.y - 5, 7.5, 0, Math.max(0.2, Math.abs(Math.cos(time * 16))));
@@ -1654,7 +1660,7 @@ function vol(E) {
   // Les espores, per sobre de qui hi és a dins
   for (const e of s.foes) if (!e.dead && e.cloud) espores(E, e.x, e.y, e.cloud, 1, e.id);
   for (const g of s.gasos) espores(E, g.x, g.y, g.r, Math.min(1, g.life * 1.6), g.x);
-  for (const g of s.ghosts) {
+  for (const [i, g] of s.ghosts.entries()) {
     if (g.k === 'follet' || g.k === 'anima') {
       (g.k === 'anima' ? OR.anima : FE.folletFoc)(E, g);
       continue;
@@ -1664,7 +1670,7 @@ function vol(E) {
     lluir(ctx, g.x, g.y - 8, 14, FOD.to(E, g.by, '#4fe6cf'), 0.5 * a);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    ATC.posa(ctx, 'fantasma', g.x, g.y - 9 + Math.sin(time * 6 + g.x * 0.05) * 1.6, 0.68, { a, flip: g.face < 0, to: FOD.to(E, g.by, '') });
+    ATC.fot(ctx, 'fantasma', ATC.roda('fantasma', time, 11, i * 2.3), g.x, g.y - 9 + Math.sin(time * 6 + i * 2) * 1.6, 0.68, { a, flip: g.face < 0, to: FOD.to(E, g.by, '') });
   }
   for (const t of s.tops) {
     const gran = t.by === 'perpetu' ? 17 : 13.5;
@@ -1672,7 +1678,7 @@ function vol(E) {
     const a = time * 19;
     // El gir: dues pinzellades que es persegueixen als seus peus
     for (const m of [0, Math.PI]) PZ.arc(ctx, t.x, t.y, gran * 0.62, gran * 0.27, a + m, a + m - 2.5, gran * 0.085, PZ.PUNTA, col, 0.9, m + 1, { llum: true, tinta: 0.35, clar: '#fff6e0' });
-    ATC.posa(ctx, 'baldufa', t.x, t.y + 1, gran / 19, { gir: ACC.calm ? 0 : Math.sin(time * 15) * 0.17, to: t.by === 'perpetu' ? '' : FOD.to(E, t.by, '') });
+    ATC.fot(ctx, 'baldufa', ACC.calm ? 0 : ATC.roda('baldufa', time, 26, t.x), t.x, t.y + 1, gran / 19, { gir: ACC.calm ? 0 : Math.sin(time * 7 + t.left) * 0.13, to: t.by === 'perpetu' ? '' : FOD.to(E, t.by, '') });
   }
   for (const w of s.winds) remoli(E, w);
   TXD.damunt(E);
@@ -1682,7 +1688,7 @@ function vol(E) {
     if (a.shade && a.ids.includes('ombra')) ombraPropia(E, a.shade);
     if (a.neu) nevada(E, a.neu);
     if (a.bees) abelles(E, a);
-    if (a.owls) for (const o of a.owls) oliba(E, o);
+    if (a.owls) for (const o of a.owls) if (o.to) oliba(E, o); // la que caça, damunt de tothom; les altres, amb l'heroi
   }
 }
 
@@ -1710,8 +1716,10 @@ function oliba(E, o) {
     drawSprite(ctx, 'oliba_a', o.x, y, { res: E.res, scale: ESC, flip: o.d < 0 });
     return;
   }
-  const b = ACC.calm ? 0 : Math.sin(E.time * 5.5 + o.cd);
-  drawSprite(ctx, 'oliba', o.x, y + b * 1.2, { res: E.res, scale: ESC, flip: o.d < 0, sy: 1 + 0.06 * b, sx: 1 - 0.03 * b });
+  // Un cop d'ales sencer: amunt, planes, avall i planes; quan les baixa, puja una mica
+  const f = ACC.calm ? 1 : [0, 1, 2, 1][Math.floor(E.time * 9 + o.cd) % 4];
+  const b = ACC.calm ? 0 : Math.sin((E.time * 9 + o.cd) * (Math.PI / 2));
+  ATC.fot(ctx, 'oliba', f, o.x, y + b * 1.6, ESC, { flip: o.d < 0 });
 }
 
 // Un encaputxat de la Processó: camina gronxant l'encenser
@@ -1931,7 +1939,7 @@ function orbe(E, x, y, k, tenyit = '') {
   lluir(ctx, x, y, (tenyit ? 11 : 9) * k, tenyit || PAL.spirit, tenyit ? 0.85 : 0.6);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
-  ATC.posa(ctx, 'orbe', x, y, 0.76 * k, { gir: ACC.calm ? 0 : E.time * 2.6 + x * 0.02, to: tenyit });
+  ATC.fot(ctx, 'orbe', ACC.calm ? 0 : ATC.roda('orbe', E.time, 12), x, y, 0.76 * k, { to: tenyit });
 }
 
 function constel(E, a) {
@@ -2034,6 +2042,7 @@ function rafega(E, p, an) {
 
 function tallades(E) {
   const { ctx } = E.v;
+  const { s } = E;
   EN.sobre(E);
   for (const f of E.fils) {
     const k = f.life / f.max;
@@ -2075,11 +2084,12 @@ function tallades(E) {
       PZ.punxa(ctx, x + Math.cos(an) * llarg * 0.45, y + Math.sin(an) * llarg * 0.45, an + (i % 2 ? 1 : -1) * 0.9, llarg * 0.34, 1.3, '#d9cba4', a, i + p.s + 9);
     }
   }
-  // El cor que batega: s'infla i s'esvaeix
+  // El cor que batega, damunt de la barra de vida perquè no tapi ningú: dos cops, un de fort i un de més fluix, com un cor de debò
   for (const b of E.batecs) {
     const k = b.life / b.max;
-    const m = 0.45 + 0.8 * (1 - (1 - k) ** 2);
-    cosa(E, 'heart', b.x, b.y - 30 - 6 * k, 30, 0, m, m, 0.72 * (1 - k) ** 0.9);
+    const cop = (t0, llarg) => (k < t0 || k > t0 + llarg ? 0 : Math.sin(((k - t0) / llarg) * Math.PI));
+    const m = 0.62 + 0.42 * cop(0, 0.3) + 0.24 * cop(0.34, 0.26);
+    cosa(E, 'heart', s.hero.x, s.hero.y - 53, 22, 0, m * (1 + 0.08 * cop(0, 0.16)), m * (1 - 0.06 * cop(0, 0.16)), Math.min(1, k * 12) * (k < 0.6 ? 1 : (1 - k) / 0.4));
   }
 }
 
@@ -2128,7 +2138,10 @@ function escena(E) {
     polsim(ctx, arm.x, arm.y, 9);
   }
   for (const a of s.slots) {
-    if (a.owls) for (const o of a.owls) polsim(ctx, o.x, o.y, 8.5 - 3.5 * clamp(o.z / 60, 0, 1));
+    for (const o of a.owls || []) {
+      polsim(ctx, o.x, o.y, 8.5 - 3.5 * clamp(o.z / 60, 0, 1));
+      if (!o.to) L.push([s.hero.y - 0.5, 20, () => oliba(E, o)]);
+    }
     if (a.monjos) a.monjos.forEach((m, i) => (L.push([m[1], 8, m, i]), polsim(ctx, m[0], m[1], 7)));
   }
   ctx.fillStyle = 'rgba(4,3,8,0.42)';
@@ -2183,6 +2196,8 @@ function escena(E) {
   }
   FOD.dura(E);
   if (s.far) FD.ordena(E, L);
+  // Els barrils són a terra: qui els passa per davant els tapa. El que li cau als peus, queda darrere de l'heroi
+  for (const b of s.bombs) if (dins(b)) L.push([b.y - 1, 20, () => barril(E, b)]), polsim(ctx, b.x, b.y, 10);
   FE.ordena(E, L, dins);
   MCD.ordena(E, L, dins);
   VLD.ordena(E, L, dins);

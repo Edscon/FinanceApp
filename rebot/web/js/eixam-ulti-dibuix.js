@@ -530,7 +530,7 @@ const DALT = {
       lluir(ctx, px, py, 25, '#4fe6cf', 0.75 * f);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
-      ATC.posa(ctx, 'cometa', px, py, 0.72, { a: f, flip: true, gir: -0.28, to: '#4fe6cf' });
+      ATC.fot(ctx, 'cometa', ATC.roda('cometa', E.time, 18, x), px, py, 0.72, { a: f, flip: true, gir: -0.28, to: '#4fe6cf' });
     }
   },
 };

@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.110",
- "nota_pla": "La 0.110 va de jugabilitat: menys parades, tries que compten i una dificultat que puja sense salts. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "versio": "0.111",
+ "nota_pla": "La 0.111 repassa tots els objectes de combat: la guadanya nova, tots els atacs animats i cap objecte inútil ni que ho domini tot. Ara va la 0.112, amb habilitats noves com les que tenen els jocs d’aquest tipus.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5333,6 +5333,46 @@
      "peu": "La millora que val el doble, al nivell 6."
     }
    ]
+  },
+  {
+   "nom": "Objectes de combat: guadanya nova i atacs animats",
+   "versio": "0.111",
+   "estat": "fet",
+   "resum": "Tots els objectes que s’utilitzen al combat, mirats fotograma a fotograma i mesurats amb partides.",
+   "fet": [
+    "Guadanya nova: fulla prima i llarga, mànec fi i un moviment de debò. S’aixeca, talla deixant un rastre de tinta, frena i es desfà, amb un dibuix diferent per a cada moment.",
+    "Els altres atacs, igual: el martell, el tro, el barril, el foc, el gel, el llamp, l’òliba, els cops i les ultis tenen principi, moviment i final. Abans, molts eren un sol dibuix que apareixia i s’esborrava.",
+    "Mesurat què fa cada artefacte, cada talismà, cada fusió i cada ulti amb centenars de partides automàtiques.",
+    "Els que quedaven curts ara valen la pena: orbes, oli, barril de pólvora, tro, fona, òliba i encenser entre els artefactes; guant, bossa, pic, emboscada i mussol entre els talismans; i les fusions Vendaval, Volcà, Perpetu i Puny. N’hi ha que continuen sent millors que altres, però cap no és inútil ni ho guanya tot.",
+    "Les ultis ja estaven igualades i no s’han tocat.",
+    "Com que amb objectes millors tot era més fàcil, la dificultat s’ha tornat a mesurar, als vint passos, i s’ha apujat. Queda un punt més amable que a la 0.110, sobretot als primers mapes.",
+    "Als tres últims mapes, els enemics en Difícil tornen a aguantar sempre més que en Normal."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/710-segadora.jpg",
+     "peu": "La guadanya, abans i ara, moment a moment."
+    },
+    {
+     "fitxer": "shots/711-fotogrames.jpg",
+     "peu": "Martell, pólvora, llamp i gel: principi, moviment i final."
+    }
+   ]
+  },
+  {
+   "nom": "Habilitats noves",
+   "versio": "0.112",
+   "estat": "en_curs",
+   "resum": "Les habilitats que tenen gairebé tots els jocs d’aquest tipus i aquí faltaven, i alguna de pròpia. Cinc armes i quatre talismans, i les fusions amb tots els altres.",
+   "fet": [
+    "Repassades les habilitats de Vampire Survivors, Survivor.io, Megabonk i Halls of Torment.",
+    "Regles, dibuix animat i textos en quatre idiomes de les nou."
+   ],
+   "falta": [
+    "Mesurar-les amb partides i igualar-les.",
+    "Provar-les a totes les pantalles i lliurar la versió."
+   ],
+   "captures": []
   }
  ],
  "idees": {
@@ -6127,6 +6167,5 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ],
- "pausa": "En pausa: la versió 0.110 està lliurada, amb menys parades, millores que valen el doble cada tres nivells i la dificultat aplanada"
+ ]
 }

@@ -10,6 +10,7 @@ import { T, tr } from './i18n.js';
 import { ACC } from './acces.js';
 import { FOES, MENES, MARCA, REACCIONS } from './eixam-dades.js';
 import { lluir, retol, flama } from './eixam-dibuix.js';
+import * as ATC from './atacs.js';
 import * as ES from './esclats.js';
 import * as PZ from './pinzell.js';
 
@@ -616,28 +617,23 @@ const SOBRE = {
       for (let i = -2; i <= 2; i++) PZ.punxa(ctx, o.x + i * 5.8, y + m * (3.2 - Math.abs(i) * 1.3), m > 0 ? -Math.PI / 2 : Math.PI / 2, i ? 7.4 : 9, 2.2, '#fff6ea', a, i + m * 3);
     }
   },
-  resso: (E, o, k, A, B) => martellada(E, o, k, 1.05, A, B),
+  resso: (E, o, k, A, B) => martellada(E, o, k, 0.85, A, B),
 };
-// El martell del Ressò: es veu com cau sobre un enemic, i com torna a caure sobre els altres
+// El martell del Ressò, fet de llum: s'aixeca, cau sobre un enemic, pica i es desfà, i torna a caure sobre els altres
 function martellada(E, o, k, m, A, B) {
   const { ctx } = E.v;
   const toca = 0.34;
-  const v = o.s % 2 > 1 ? -1 : 1; // per la dreta o per l'esquerra
-  const q = Math.min(1, k / toca);
-  const gir = k < toca ? 0.75 - 1.83 * q * q * q : -1.08 + 0.16 * Math.sin(Math.min(1, (k - toca) * 6) * Math.PI);
-  const a = Math.min(1, q * 3) * Math.min(1, (1 - k) * 2.6);
+  const v = o.x < E.s.hero.x ? 1 : -1; // el mànec, a l'altra banda de l'heroi, perquè no el tapi
   if (k >= toca) {
     const f = (k - toca) / (1 - toca);
     PZ.anell(ctx, o.x, o.y - 2, 27 * m * surt(f), f, A.color, 3.2, o.s);
     PZ.anell(ctx, o.x, o.y - 2, 17 * m * surt(f), f, B.color, 2.6, o.s + 9);
-    if (f < 0.45) estrella(ctx, o.x, o.y - 5, 12 * m * (1 - f), 8, o.s, A.clar, 1 - f * 2, { gir: o.s, vora: 0.9 });
   }
-  // Penja de la punta del mànec, que és on el gira
-  ctx.save();
-  ctx.translate(o.x + 24 * m * v, o.y - 9 * m);
-  ctx.scale(v, 1);
-  ES.posa(ctx, 'martell', 0, 0, m, { a, gir, px: 9, py: -9.2 });
-  ctx.restore();
+  // Els mateixos fotogrames que l'artefacte. La cara del martell pica a 57 unitats del punt d'on penja, i ha de ser on és l'enemic
+  const n = ATC.quants('martell');
+  const i = k < toca ? Math.floor((k / toca) * 4) : 4 + Math.floor(((k - toca) / (1 - toca)) * (n - 4));
+  const esc = 0.62 * m;
+  ATC.fot(ctx, 'martell', i, o.x - 57 * esc * v, o.y - 4, esc, { flip: v < 0, a: Math.min(1, 0.35 + (k / toca) * 1.2), to: A.color });
 }
 
 export function neix(E, ev) {
@@ -700,7 +696,7 @@ export function sobre(E) {
   for (const o of E.ecos) {
     const k = o.life / o.max;
     const [A, B] = dos('resso');
-    martellada(E, o, k, 0.72, A, B);
+    martellada(E, o, k, 0.52, A, B);
   }
   // El foc de Sant Elm: una llum que sura i va traient llampecs (els llampecs són a fx)
   volen(E);

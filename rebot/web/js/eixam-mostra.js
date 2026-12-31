@@ -22,7 +22,7 @@ const GUIONS = {
   fona: { ample: 122 },
   cometa: { a: 'colla' },
   ganivet: { ample: 118 },
-  oliba: { ample: 118, tomba: 2 },
+  oliba: { ample: 118, tomba: 1 },
   encenser: { gent: 6 },
   carambell: { ample: 118 },
   rellotge: { gent: 7, ample: 122 },

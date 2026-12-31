@@ -24,8 +24,19 @@ node tinta/exporta.cjs sortida/inici 7 0.9 inici_fons               # l'escena d
 python3 -I marcs.py                                                 # → web/assets/art/marcs.webp i web/js/taula-marcs.js
 python3 -I icones.py                                                # → web/assets/art/icones*.webp i web/js/taula-icones.js
 python3 -I efectes.py                                               # → web/assets/art/efectes.webp i web/js/taula-efectes.js
+python3 -I atacs.py                                                 # els projectils que volen sencers → web/assets/art/atacs.webp i web/js/taula-atacs.js
 python3 -I al_joc.py                                                # → web/assets/art i web/js/taula-art.js. L'últim: també hi apunta quant pesa cada fitxer
 python3 -I al_joc.py rata ull                                       # torna a retallar només aquests i refà els fulls (`cap`: només els fulls)
+```
+
+Els **atacs** no són mai un sol dibuix: cada un té els fotogrames del principi, del moviment i del final. L'eina surt de la seva maqueta (`maquetes/fig_atacs.py`, `fig_oliba.py`…), i `tinta/anima.js` hi pinta a sobre, fotograma a fotograma, el que la fa moure: les estelades del tall, la terra que salta, el fum, com es desfà. `ANIMES` diu quants n'hi ha de cada un, i el joc els demana amb `ATC.fot()` (`web/js/atacs.js`).
+
+```sh
+~/venv/bin/python maquetes/corre.py at_dalla                        # la maqueta de l'eina
+node tinta/exporta.cjs sortida/eines 10 1.5 at_dalla                # la mateixa eina, transparent: per a la icona i per als fotogrames
+node tinta/anima.cjs guadanya                                       # els fotogrames → sortida/anima (sense nom, els fa tots)
+python3 -I anima.py                                                 # → web/assets/art/anima.webp i web/js/taula-anima.js
+node ../tools/fotogrames.cjs /tmp/tira.png tall:3 16 2              # i mirar-lo al joc, en una tira de fotogrames
 ```
 
 En quin full va cada dibuix ho diu `FULLS`, a `al_joc.py`: el primer grup que l'accepta se'l queda. Un dibuix nou ha d'anar al full del lloc on surt, perquè no faci baixar res de més: `node tools/proves.mjs` falla si un mapa de L'Eixam demana res que no sigui seu, o si pesa massa. Cap full no passa de 2048 píxels de costat.

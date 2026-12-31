@@ -539,6 +539,8 @@ const avisa = (a) => {
     E.cua.push(b);
   }
 };
+// Els que ja porten el seu cop dibuixat, on toca: cap estrella al mig
+const SEVA = { batec: 1, tro: 1, martell: 1, puny: 1, escut: 1 };
 const anell = (x, y, r0, r1, color, dur = 0.34, w = 1.8, light = false) => E.fx.rings.push({ x, y, r0, r1, color, life: 0, max: dur, w, light, s: RND() * 60 });
 
 // Com es veu i com sona cada esclat: color (el de la seva mena), so, tremolor, enderrocs
@@ -706,7 +708,7 @@ function passa(ev) {
       const [col0, so, sac, runa] = ESCLAT[clau] || ESCLAT.martell;
       const col = FOD.to(E, ev.by, col0);
       anell(ev.x, ev.y, ev.r * 0.3, ev.r, col, 0.32, 2.6, ev.r > 20);
-      if (!FE.esclata(E, clau, ev.x, ev.y, ev.r) && ev.k !== 'batec' && ev.k !== 'tro') FX.burst(fx, ev.x, ev.y - 4, ev.r * 0.62, col, RND() * 6.28, 0.17);
+      if (!FE.esclata(E, clau, ev.x, ev.y, ev.r) && !SEVA[ev.k]) FX.burst(fx, ev.x, ev.y - 4, ev.r * 0.62, col, RND() * 6.28, 0.17);
       if (fx.parts.length < 210) {
         FX.sparks(fx, ev.x, ev.y - 4, 7, col, ev.r * 5);
         if (runa) FX.chips(fx, ev.x, ev.y - 3, 4, runa, ev.r * 3.6);
@@ -714,7 +716,7 @@ function passa(ev) {
       }
       // El que té de propi cada un: punxes, un cor que s'infla, o el terra que s'esquerda
       if (ev.by === 'cuirassa') E.punxes.push({ x: ev.x, y: ev.y, r: ev.r, s: RND() * 50, life: 0, max: 0.36 });
-      else if (ev.k === 'batec') E.batecs.push({ x: ev.x, y: ev.y, life: 0, max: 0.42 });
+      else if (ev.k === 'batec') E.batecs.push({ x: ev.x, y: ev.y, life: 0, max: 0.62 });
       else if (ev.k === 'puny' || ev.k === 'martell') E.esquerdes.push({ x: ev.x, y: ev.y, r: ev.r * (ev.k === 'puny' ? 1.05 : 0.75), s: RND() * 50, life: 0, max: ev.k === 'puny' ? 1.6 : 0.9 });
       else if (ev.k === 'bomba') {
         if (E.esquerdes.length < 14) E.esquerdes.push({ x: ev.x, y: ev.y, r: ev.r * 0.62, s: RND() * 50, life: 0, max: 1.3 });
@@ -788,7 +790,7 @@ function passa(ev) {
     case 'para':
       FX.sparks(fx, ev.x, ev.y - 6, 6, PAL.steel, 90);
       A.play('clank', undefined, 0.08);
-      if (!ev.small) FX.num(fx, ev.x, ev.y - 26, T('Parat'), PAL.steel, 10);
+      if (!ev.small) FX.num(fx, ev.x, ev.y - 50, T('Parat'), PAL.steel, 10); // per damunt de la barra de vida
       break;
     case 'mal':
       E.malT = 0.5;

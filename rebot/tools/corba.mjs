@@ -11,22 +11,11 @@ import * as DADES from '../web/js/eixam-dades.js';
 import * as TROB from '../web/js/eixam-troballes.js';
 import { alEixam } from '../web/js/herois.js';
 import { newSave, metaOf, repartides } from '../web/js/meta.js';
-import * as EQUIP from '../web/js/equip.js';
 import { play } from './eixam-bot.mjs';
+import { PASSOS, equipament } from './corba-dades.mjs';
 
 const ENV = process.env;
 const { FOES, GRAUS, dura } = DADES;
-// [mapa, grau, nivell de l'heroi, millores, grau de l'equip (-1: cap), nivell de l'equip, quantes peces porta (si no es diu, totes sis)]. Surt d'economia.mjs, amb
-// ARRIBA=1: l'ordre en què hi arriba qui no paga, i amb què. Si canvia el que es demana per obrir un mapa, o l'economia, s'ha de tornar a treure d'allà
-export const PASSOS = [
-  ['cementiri', 0, 1, 0, -1, 0], ['panta', 0, 1, 1, 1, 0, 2],
-  ['cementiri', 1, 1, 2, 1, 1, 4], ['panta', 1, 1, 4, 2, 3], ['cementiri', 2, 2, 4, 3, 4], ['panta', 2, 2, 4, 3, 5], ['cementiri', 3, 2, 4, 3, 6],
-  ['farga', 0, 2, 5, 3, 6], ['farga', 1, 2, 5, 3, 7], ['farga', 2, 2, 6, 3, 7],
-  ['vila', 0, 2, 6, 3, 7], ['vila', 1, 2, 6, 3, 8], ['vila', 2, 2, 6, 3, 8],
-  ['geoda', 0, 2, 6, 4, 9], ['geoda', 1, 2, 6, 4, 9], ['panta', 3, 3, 7, 4, 10], ['geoda', 2, 3, 8, 4, 13],
-  ['farga', 3, 4, 11, 5, 17], ['vila', 3, 4, 13, 6, 18], ['geoda', 3, 4, 15, 6, 20],
-];
-
 function canvia(quins) {
   for (const [cami, v] of Object.entries(quins)) {
     const p = cami.split('.');
@@ -37,14 +26,6 @@ function canvia(quins) {
     else if (Array.isArray(o[k])) o[k].forEach((x, i) => typeof x === 'number' && (o[k][i] = x * per));
     else o[k] = per ? o[k] * per : v;
   }
-}
-function equipament(seed, r, l, peces = 6) {
-  if (r < 0) return null;
-  const save = newSave();
-  let k = (seed * 7919 + 13) % 2147483647;
-  EQUIP.omple(save, r, () => (k = (k * 48271) % 2147483647) / 2147483647, null, l);
-  EQUIP.LLOC_IDS.slice(peces).forEach((lloc) => EQUIP.treu(save, lloc));
-  return EQUIP.sumari(save);
 }
 const mes = ENV.MES === undefined ? 1 : +ENV.MES;
 

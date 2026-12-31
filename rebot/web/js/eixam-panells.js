@@ -41,7 +41,7 @@ const LLEGIT = {
   r: ['Abast', xif, 0], ample: ['Abast', xif, 0], T: ['Els atura', segons, 1], stun: ['Atordeix', segons, 1], gel: ['Glaça', segons, 1], fred: ['Alenteix', segons, 1],
   '+cad': ['Pressa de tots', mes, 0], '+dmg': ['Mal de tots', mes, 0], '+area': ['Amplada de tots', mes, 0], '+touch': ['Mal del molinet', mes, 0], '+knock': ['Empenta', mes, 0], '+thorns': ['Mal a qui et toca', xif, 0],
   '+maxHp': ['Cors', (v, d) => `+${xif(v / 2, d)}`, 1], '+regen': ['Mig cor cada', segons, 1], '+loot': ['Un regal cada', (v, d) => T('{n} morts', { n: xif(v, d) }), 0], '+xp': ['Llum de les cuques', mes, 0],
-  '+heat': ['Ratxa, fins al', mes, 0], '+first': ['El primer cop', mes, 0], '+spd': ['Camines', mes, 0], '+mag': ['Lluny que reculls', mes, 0], '+crit': ['Crítics', (v, d) => T('{n} %', { n: xif(v * 100, d) }), 0],
+  '+heat': ['Ratxa, fins al', mes, 0], '+first': ['El primer cop', mes, 0], '+spd': ['Camines', mes, 0], '+mag': ['Lluny que reculls', mes, 0], '+lluny': ['Mal als de lluny', mes, 0], '+crit': ['Crítics', (v, d) => T('{n} %', { n: xif(v * 100, d) }), 0],
   '+gel': ['Mal als glaçats', mes, 0],
 };
 const etiqueta = (id, k) => (k === 'n' ? PU.MILLORES[id].u : k === 'dmg' && PER_SEGON.has(id) ? 'Mal per segon' : LLEGIT[k][0]);

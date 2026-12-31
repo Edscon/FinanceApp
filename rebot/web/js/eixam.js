@@ -104,7 +104,7 @@ export function create({ seed = 1, sala = false, sorra = false, amb = [], nit = 
     hero: { type: hero, x: 0, y: 0, vx: 0, vy: 0, face: 1, dir: -Math.PI / 2, hp, maxHp: hp, baseHp: hp, crit, r: 5.2, inv: 0, walk: false, snare: 0, kx: 0, ky: 0 },
     load: 0, whip: null, sense: 1,
     slots: [], st: null, heat: 0,
-    foes: [], shots: [], bombs: [], pools: [], ghosts: [], tops: [], winds: [], // el que llancen els artefactes
+    foes: [], shots: [], bombs: [], pools: [], ghosts: [], tops: [], winds: [], eines: [], // el que llancen els artefactes
     bolts: [], marks: [], waves: [], // el que llancen els enemics
     far: null, // l'últim mapa: fins on fan claror els fanals i què li passa a qui és a les fosques (vegeu eixam-far.js)
     vidres: [], // els cristalls de la Geoda (vegeu eixam-geoda.js)
@@ -181,7 +181,7 @@ export const obert = (s, id) => !ARTEFACTES[id].tancat || s.oberts.includes(id);
 
 // Suma els talismans. Les xifres on menys és millor (cada quants segons, cada quants morts) es combinen a l'inrevés.
 function stats(s) {
-  const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: s.hero.crit || 0, gel: 0,
+  const st = { dmg: 1, area: 1, cad: 1, touch: 1, knock: 1, spd: 1, mag: 1, xp: 1, first: 0, lluny: 0, heat: 0, thorns: 0, maxHp: 0, regen: 0, loot: 0, crit: s.hero.crit || 0, gel: 0,
     or: 1, sort: 0, reac: 0, fort: 0, temps: 0, mancat: 0, esq: 0, eco: 0, franc: 0, doble: 0, petard: 0, neu: 0, ampolla: 0, bolet: 0, dalla: 0, lluna: 0, ulti: 0, critmes: 0, ferit: 0, remata: 0, dent: 0 };
   s.q = {}; // les taules dels que es porten, amb tot el que els ha millorat (vegeu eixam-pujades.js)
   for (const a of s.slots) {
@@ -405,7 +405,7 @@ export function fuse(s, f) {
   s.cim = Math.max(s.cim, PU.nivell(b));
   s.slots = s.slots.filter((_, k) => k !== f.i && k !== f.j);
   s.slots.splice(Math.min(f.i, f.j), 0, b);
-  s.tops.length = s.winds.length = 0;
+  s.tops.length = s.winds.length = s.eines.length = 0;
   stats(s);
   s.foses++;
   s.events.push({ t: 'fusio', id: f.own, ids: f.ids });
@@ -472,6 +472,22 @@ function closest(s, x, y, far, skip) {
   return best;
 }
 const seen = (s, e, m = 0) => Math.abs(e.x - s.hero.x - s.mira[0]) < s.view[0] + m && Math.abs(e.y - s.hero.y - s.mira[1]) < s.view[1] + m;
+// Un enemic d'on n'hi ha més de junts, d'entre uns quants triats a l'atzar
+function colla(s, r, far, n) {
+  let best = null;
+  let most = 0;
+  for (let i = 0; i < n; i++) {
+    const e = anyone(s, far);
+    if (!e) break;
+    let junts = 0;
+    near(s, e.x, e.y, r, () => junts++);
+    if (junts > most) {
+      most = junts;
+      best = e;
+    }
+  }
+  return best;
+}
 function anyone(s, far = 130) {
   const L = s.foes.filter((e) => !e.dead && !e.sota && seen(s, e, -4) && hyp(e.x - s.hero.x, e.y - s.hero.y) < far);
   return L.length ? L[Math.floor(s.rnd() * L.length)] : null;
@@ -508,6 +524,7 @@ function hurt(s, e, n, o) {
     d *= TX.mes(s, e); // els gripaus de la Bruixa, l'ocell de l'Ocellaire…
     if (fos) d *= FU.mal(s, fos, e);
     if (st.first && !e.hit) d *= 1 + st.first;
+    if (st.lluny) d *= 1 + st.lluny * Math.min(1, hyp(e.x - s.hero.x, e.y - s.hero.y) / LLUNY);
     if (!e.hit) FU.quan(s, 'emboscada');
     if (st.gel && e.gel > s.t) d *= 1 + st.gel;
     if (st.fort && (e.boss || FOES[e.type].elit)) d *= 1 + st.fort;
@@ -1069,9 +1086,10 @@ function whip(s) {
 function lava(s, q, k) {
   const h = s.hero;
   for (let i = 0; i < q.n; i++) {
+    const e = anyone(s, 115);
     const an = (i / q.n) * TAU + s.rnd() * 0.5;
     const d = 26 + s.rnd() * 58;
-    s.shots.push({ k: 'lava', x0: h.x, y0: h.y, x: h.x, y: h.y, tx: h.x + Math.cos(an) * d, ty: h.y + Math.sin(an) * d, t: 0, T: 0.38 + s.rnd() * 0.35, r: q.r, dmg: q.dmg * k, by: 'volca', arc: true });
+    s.shots.push({ k: 'lava', x0: h.x, y0: h.y, x: h.x, y: h.y, tx: e ? e.x : h.x + Math.cos(an) * d, ty: e ? e.y : h.y + Math.sin(an) * d, t: 0, T: 0.38 + s.rnd() * 0.35, r: q.r, dmg: q.dmg * k, by: 'volca', arc: true });
   }
 }
 
@@ -1138,6 +1156,27 @@ function zap(s, x, y, e, n, by) {
   hurt(s, e, n, { by, kx: 0, ky: 0 });
 }
 
+// L'eina surt de seguida, i el mal arriba quan hi passa: la fulla de la guadanya, el cap del martell. `t`: el que triga
+const TRIGA = { tall: 0.1, martell: 0.13 };
+const LLUNY = 95; // a aquesta distància, l'Ull de mussol fa tot el mal de més que pot fer
+const lleva = (s, o) => s.eines.push({ ...o, t: TRIGA[o.k] });
+const ARRIBA = {
+  tall(s, o) {
+    const h = s.hero;
+    near(s, h.x, h.y, o.r, (f, dx, dy) => {
+      const b = Math.atan2(dy, dx) - o.an;
+      let dins = false;
+      for (let i = 0; i < o.n && !dins; i++) dins = Math.abs(Math.atan2(Math.sin(b - (i * TAU) / o.n), Math.cos(b - (i * TAU) / o.n))) <= o.w;
+      if (!dins) return;
+      const d = hyp(dx, dy) || 1;
+      hurt(s, f, o.dmg, { by: 'tall', kx: (dx / d) * 50, ky: (dy / d) * 50 });
+    });
+  },
+  martell(s, o) {
+    blast(s, o.a.x, o.a.y, o.r, o.dmg, { by: 'martell', push: 150 });
+  },
+};
+
 const ACTS = {
   // Fan guàrdia al voltant de l'heroi, sempre prou lluny perquè no el tapin
   orbes(s, a, q, L, k, dt) {
@@ -1203,8 +1242,11 @@ const ACTS = {
   },
   martell(s, a, q, L, k, dt) {
     if (!ready(s, a, 'martell', q.cd[L], dt)) return;
-    if (!closest(s, a.x, a.y, q.r[L] * s.st.area)) return hold(a, 'martell');
-    blast(s, a.x, a.y, q.r[L], q.dmg[L] * k, { by: 'martell', push: 150 });
+    const r = q.r[L] * s.st.area;
+    const e = closest(s, a.x, a.y, r);
+    if (!e) return hold(a, 'martell');
+    lleva(s, { k: 'martell', a, an: Math.atan2(e.y - a.y, e.x - a.x), r: q.r[L], dmg: q.dmg[L] * k });
+    s.events.push({ t: 'mall', x: a.x, y: a.y, an: Math.atan2(e.y - a.y, e.x - a.x), r });
   },
   escut(s, a, q, L, k, dt) {
     if (!a.shield && (a.cd.shield -= dt) <= 0) {
@@ -1220,29 +1262,29 @@ const ACTS = {
     const e = closest(s, h.x, h.y, r);
     if (!e) return hold(a, 'tall');
     const an = Math.atan2(e.y - h.y, e.x - h.x);
+    lleva(s, { k: 'tall', an, r, dmg: q.dmg[L] * k, n: q.n, w: q.ang[L] });
     // Més d'un tall: el segon, a l'esquena; de tres en amunt, repartits
-    near(s, h.x, h.y, r, (f, dx, dy) => {
-      const b = Math.atan2(dy, dx) - an;
-      let dins = false;
-      for (let i = 0; i < q.n && !dins; i++) dins = Math.abs(Math.atan2(Math.sin(b - (i * TAU) / q.n), Math.cos(b - (i * TAU) / q.n))) <= q.ang[L];
-      if (!dins) return;
-      const d = hyp(dx, dy) || 1;
-      hurt(s, f, q.dmg[L] * k, { by: 'tall', kx: (dx / d) * 50, ky: (dy / d) * 50 });
-    });
     for (let i = 0; i < q.n; i++) s.events.push({ t: 'tall', x: h.x, y: h.y, an: an + (i * TAU) / q.n, r, w: q.ang[L] });
   },
   oli(s, a, q, L, k, dt) {
     if (!ready(s, a, 'oli', q.cd[L], dt)) return;
     s.pools.push({ k: 'oli', x: a.x, y: a.y, r: q.r[L] * s.st.area, dps: q.dmg[L] * k, life: 2.8, max: 2.8, tick: 0, by: 'oli', slow: 0.4 });
   },
-  // Caminant es carrega de pedres; en aturar-se surten totes. Quiet, en tira una de tant en tant.
+  // Caminant es carrega de pedres i, plena, en va tirant alguna; en aturar-se surten totes. Quiet, en tira una de tant en tant.
   fona(s, a, q, L, k, dt) {
     const h = s.hero;
     const one = (an) => shot(s, 'fona', a.x, a.y, an, 200, q.dmg[L] * k, { pierce: q.pierce[L], r: 4.4, push: 70 });
     a.stones = a.stones || 0;
     if (h.walk) {
       // Com més pedres hi caben, més de pressa les recull: s'omple en el mateix temps
-      if (a.stones < q.n[L] && ready(s, a, 'fona', (q.cd[L] * ARTEFACTES.fona.q.n[L]) / q.n[L], dt)) a.stones++;
+      if (a.stones < q.n[L]) {
+        if (ready(s, a, 'fona', (q.cd[L] * ARTEFACTES.fona.q.n[L]) / q.n[L], dt)) a.stones++;
+      } else if (ready(s, a, 'fona', q.cd[L] * 2, dt)) {
+        // Ja no n'hi caben més: les que recull, les tira corrent
+        const e = closest(s, a.x, a.y, 120);
+        if (!e) return hold(a, 'fona');
+        one(Math.atan2(e.y - a.y, e.x - a.x));
+      }
       return;
     }
     if (a.stones) {
@@ -1291,7 +1333,7 @@ const ACTS = {
   // El fum creix caminant i, quiet, es va desfent: el contrari que els orbes. a.fum: com de gran és ara, de 0 a 1
   encenser(s, a, q, L, k, dt) {
     const h = s.hero;
-    a.fum = clamp((a.fum || 0) + (h.walk ? dt / 2.4 : -dt / 4), 0, 1);
+    a.fum = clamp((a.fum || 0) + (h.walk ? dt / 2.4 : -dt / 6), 0, 1);
     a.cd.encenser = (a.cd.encenser ?? 0) - dt * s.st.cad;
     if (a.cd.encenser > 0) return;
     a.cd.encenser = 0.3;
@@ -1407,24 +1449,11 @@ const ACTS = {
     for (; n < q.n; n++) s.tops.push({ x: a.x, y: a.y, left: 1e9, dmg: q.dmg, to: 0, last: [], life: 1e9, by: 'perpetu' });
   },
   volca(s, a, q, L, k, dt) {
-    if (s.hero.walk || s.whip) return;
-    if (ready(s, a, 'volca', q.cd, dt)) lava(s, { ...q, n: 5 }, 1);
+    if (!s.whip && ready(s, a, 'volca', q.cd, dt)) lava(s, { ...q, n: s.hero.walk ? 4 : 6 }, 1);
   },
   puny(s, a, q, L, k, dt) {
     if (!ready(s, a, 'puny', q.cd, dt)) return;
-    // Busca on n'hi ha més de junts
-    let best = null;
-    let most = 0;
-    for (let i = 0; i < 7; i++) {
-      const e = anyone(s, 115);
-      if (!e) break;
-      let n = 0;
-      near(s, e.x, e.y, q.r, () => n++);
-      if (n > most) {
-        most = n;
-        best = e;
-      }
-    }
+    const best = colla(s, q.r, 115, 7);
     if (!best) return hold(a, 'puny');
     s.shots.push({ k: 'puny', x: best.x, y: best.y, tx: best.x, ty: best.y, t: 0, T: 0.34, r: q.r, dmg: q.dmg, by: 'puny', drop: true, push: 170 });
   },
@@ -1462,7 +1491,7 @@ const ACTS = {
       w.r = q.r;
       w.dps = q.dmg;
     }
-    while (s.winds.length < q.n) s.winds.push({ x: a.x, y: a.y, an: s.rnd() * TAU, r: q.r, dps: q.dmg, tick: 0, by: 'vendaval' });
+    while (s.winds.length < q.n) s.winds.push({ x: a.x, y: a.y, an: s.rnd() * TAU, r: q.r, dps: q.dmg, tick: 0, mira: 0, cap: false, tx: 0, ty: 0, by: 'vendaval' });
   },
   pluja(s, a, q, L, k, dt) {
     if (!ready(s, a, 'pluja', q.cd, dt)) return;
@@ -1575,15 +1604,15 @@ function olibes(s, a, n, cd, dmg, r, by, dt) {
       blast(s, o.tx, o.ty, r, dmg, { by, push: 90 });
       return;
     }
-    // Plana al voltant de l'heroi
+    // Va d'una espatlla a l'altra de l'heroi, sempre pel seu darrere: per davant li taparia la cara
     const an = s.t * 0.9 + (i * TAU) / n;
-    const x = h.x + Math.cos(an) * 24;
-    const y = h.y + Math.sin(an) * 13;
+    const x = h.x + Math.cos(an) * 34;
+    const y = h.y - 6 + Math.sin(an) * 5;
     const f = Math.min(1, 4.5 * dt);
     if (Math.abs(x - o.x) > 1.5) o.d = x < o.x ? -1 : 1;
     o.x += (x - o.x) * f;
     o.y += (y - o.y) * f;
-    o.z += (31 - o.z) * f;
+    o.z += (25 - o.z) * f;
     if (o.cd > 0) return;
     let best = null;
     for (const e of s.foes) {
@@ -1630,6 +1659,13 @@ function acts(s, dt) {
 // El que ja volta pel camp: trets, barrils, bassals, esperits, baldufes i remolins
 function flying(s, dt) {
   const h = s.hero;
+  if (s.eines.length) {
+    const ja = s.eines.filter((o) => (o.t -= dt) <= 0);
+    if (ja.length) {
+      s.eines = s.eines.filter((o) => o.t > 0);
+      for (const o of ja) ARRIBA[o.k](s, o);
+    }
+  }
   for (const p of s.shots) {
     if (p.arc || p.drop) {
       p.t += dt;
@@ -1761,14 +1797,21 @@ function flying(s, dt) {
     if (t.left <= 0 || t.life <= 0) t.gone = true;
   }
   for (const w of s.winds) {
-    w.an += (s.rnd() - 0.5) * 3 * dt;
+    // Van cap a on hi ha més gent, i fan la volta a l'heroi: si li passessin per sobre, li durien els enemics a la cara
     const d = hyp(h.x - w.x, h.y - w.y);
-    if (d > 95) {
-      const to = Math.atan2(h.y - w.y, h.x - w.x);
-      w.an += Math.atan2(Math.sin(to - w.an), Math.cos(to - w.an)) * Math.min(1, 3 * dt);
+    if ((w.mira -= dt) <= 0) {
+      const e = colla(s, w.r * 1.5, 120, 4);
+      w.mira = 0.4 + s.rnd() * 0.3;
+      w.cap = !!e;
+      if (e) (w.tx = e.x), (w.ty = e.y);
     }
-    w.x += Math.cos(w.an) * 58 * dt;
-    w.y += Math.sin(w.an) * 58 * dt;
+    const lluny = d > 130;
+    const prop = d < w.r * s.st.area + 26;
+    const to = lluny ? Math.atan2(h.y - w.y, h.x - w.x) : prop ? Math.atan2(w.y - h.y, w.x - h.x) : w.cap ? Math.atan2(w.ty - w.y, w.tx - w.x) : w.an + (s.rnd() - 0.5);
+    w.an += Math.atan2(Math.sin(to - w.an), Math.cos(to - w.an)) * Math.min(1, (prop ? 9 : 4) * dt);
+    const v = lluny || prop ? 92 : 64;
+    w.x += Math.cos(w.an) * v * dt;
+    w.y += Math.sin(w.an) * v * dt;
     w.tick -= dt;
     const bite = w.tick <= 0;
     if (bite) w.tick = 0.3;
@@ -1779,7 +1822,7 @@ function flying(s, dt) {
         e.kx += (-dx / q - (dy / q) * 0.9) * pull * dt * 6;
         e.ky += (-dy / q + (dx / q) * 0.9) * pull * dt * 6;
       }
-      if (bite) hurt(s, e, w.dps * 0.3, { by: w.by });
+      if (bite) hurt(s, e, w.dps * 0.3, { by: w.by, stun: 0.34 }); // i mentre els té agafats, no piquen
     });
   }
   for (const k of ['shots', 'bombs', 'pools', 'ghosts', 'tops']) if (s[k].some((o) => o.gone)) s[k] = s[k].filter((o) => !o.gone);
@@ -2167,7 +2210,7 @@ export function arriba(s, n, a = n >= PASSOS - 1 ? DARRER : camins(s)[0], dona =
   s.ruta.push(a);
   s.nit = a;
   s.seed = Math.floor(hash(s.llavor, 971, s.mapa) * 2147483647); // un altre terreny
-  for (const k of ['foes', 'shots', 'bombs', 'pools', 'ghosts', 'tops', 'winds', 'bolts', 'marks', 'waves', 'webs', 'gasos', 'brases', 'vidres', 'gems', 'picks', 'jars', 'coses', 'graves', 'lamps', 'cofres']) s[k] = [];
+  for (const k of ['foes', 'shots', 'bombs', 'pools', 'ghosts', 'tops', 'winds', 'eines', 'bolts', 'marks', 'waves', 'webs', 'gasos', 'brases', 'vidres', 'gems', 'picks', 'jars', 'coses', 'graves', 'lamps', 'cofres']) s[k] = [];
   Object.assign(s, { tm: 0, mes: 0, portal: null, lit: 0, stageT: s.t, copsMapa: 0, boss: null, mira: [0, 0], arena: null, quiet: 0, gas: 0, torns: {}, on: '', whip: null, load: 0, forge: null, fondre: false });
   s.broken = new Set();
   s.clock = { ...rellotges(), regen: s.clock.regen };
@@ -2609,7 +2652,7 @@ export function ven(s, a) {
   const n = valor(s, a);
   if (!n || !s.slots.includes(a)) return 0;
   s.slots = s.slots.filter((b) => b !== a);
-  s.tops.length = s.winds.length = 0;
+  s.tops.length = s.winds.length = s.eines.length = 0;
   s.gold += n;
   stats(s);
   s.events.push({ t: 'venda', id: a.ids[0], n });
