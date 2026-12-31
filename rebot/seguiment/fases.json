@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.107",
- "nota_pla": "Aquí hi ha el que has demanat després de provar la 0.107. En acabar aquesta fase, m’aturo; l’última, la de pensar com millorar el joc, començarà quan ho diguis.",
+ "versio": "0.108",
+ "nota_pla": "El que vas demanar després de provar la 0.107 està fet i provat. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5216,15 +5216,43 @@
   {
    "nom": "Res tapat i marges iguals",
    "versio": "0.108",
-   "estat": "en_curs",
-   "resum": "El que has demanat després de provar la 0.107: una guardiola de porquet normal, botons amb el text al mig i cap dibuix ni lletra tapats.",
-   "fet": [],
-   "falta": [
-    "Guardiola: una guardiola de porquet normal i petita, posada damunt del seu plafó.",
-    "Botons amb euros o amb anunci: el mateix marge a dalt i a baix.",
-    "Repàs de totes les pantalles: que cap personatge, cap lletra i cap dibuix no quedi tapat per una altra cosa, i marges iguals a tot arreu."
+   "estat": "fet",
+   "resum": "El que has demanat després de provar la 0.107: una guardiola de porquet normal i petita, el text dels botons al mig de debò i res tapat a cap pantalla.",
+   "fet": [
+    "Guardiola: un porquet de ceràmica rosa, normal i petit, amb la ranura i un safir que hi entra. Ja no és cap personatge.",
+    "Botons amb euros, amb anunci i amb preu: el mateix marge a dalt i a baix, mesurat als quatre idiomes i en tres mides de mòbil.",
+    "Tria de mapa i masmorres: el títol, el text i els botons ja no cauen a sobre del dibuix de cada mapa.",
+    "Pàgina principal: cap heroi no tapa els botons ni els seus noms amb l’arma, ni queda a sota de la missió de dalt. Comprovat amb els 32, i també a la pantalla d’equip.",
+    "Pàgina principal: els botons de les dues bandes van alineats, encara que un nom ocupi dues línies.",
+    "Botiga, Corb i passis: les xifres, les cintes «×2» i els preus, separats dels dibuixos i amb aire fins a la vora.",
+    "A la partida: el temps, l’or i els granats es llegeixen sobre qualsevol fons, i els preus del terra no s’hi posen a sota.",
+    "A la partida: cap nom d’atac ni cap rètol no tapa l’heroi, el cap final ni els enemics forts.",
+    "Finestres obertes: el que hi ha a sota queda prou fosc perquè no es barregi amb el text de sobre.",
+    "Mode de rebots: a la Fornal i a l’Altar, el dibuix i el títol van de costat, com havien d’anar.",
+    "Tot el joc, mirat pantalla per pantalla i provat amb 483 proves de regles i 239 recorreguts al navegador."
    ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/695-guardiola.jpg",
+     "peu": "La guardiola: un porquet normal i petit."
+    },
+    {
+     "fitxer": "shots/696-inici.jpg",
+     "peu": "La pàgina principal amb el Botxí: la destral ja no tapa els botons."
+    },
+    {
+     "fitxer": "shots/697-mapes.jpg",
+     "peu": "Tria de mapa: res a sobre dels dibuixos."
+    },
+    {
+     "fitxer": "shots/698-monedes.jpg",
+     "peu": "Els preus, al mig del botó."
+    },
+    {
+     "fitxer": "shots/699-forjador.jpg",
+     "peu": "Un combat amb cap final: els noms i les xifres no el tapen."
+    }
+   ]
   }
  ],
  "idees": {
@@ -6019,5 +6047,6 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ]
+ ],
+ "pausa": "En pausa: la versió 0.108 està lliurada, amb la guardiola normal i el repàs de tot el que quedava tapat"
 }
