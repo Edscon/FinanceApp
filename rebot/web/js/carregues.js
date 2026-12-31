@@ -3,7 +3,6 @@
 // camps, sales): el que s'hi afegeixi també es carrega. Una llista pot dir dibuixos o fulls sencers (vegeu imatges.js).
 import { TAULA, FULLS } from './taula-art.js';
 import { HEROES, ENEMIES } from './data.js';
-import { companys } from './herois.js';
 import { SOLES } from './taula-icones.js';
 import { NITS, FOES, MAPES, MITJOS, PRIMER, TRANQUILS, TRETS, SORRA } from './eixam-dades.js';
 import { LLOCS } from './eixam-camp.js';
@@ -86,12 +85,12 @@ export function perRebots(hero) {
 export const perJugar = (save) => (DUNGEONS[save.dungeon].swarm
   ? [...perEixam(triat(save).nit, save.hero), ...(Object.keys((save.equip.posat[save.hero]) || {}).length ? ['icones_equip'] : [])]
   : perRebots(save.hero));
-// I el que es baixa de fons, un cop es veu l'inici: l'heroi i els seus companys, els cofres i les icones dels plafons (pesen poc, i són el primer que
+// I el que es baixa de fons, un cop es veu l'inici: l'heroi que es porta, els cofres i les icones dels plafons (pesen poc, i són el primer que
 // s'obre), el que cal per començar i, a L'Eixam, les ultis (la primera no surt fins
 // passat mig minut) i els mapes que vénen després.
 // L'altre mode no es baixa fins que es tria.
 export const deFonsAra = (save) => [
-  ...[save.hero, ...companys(save)].map((id) => HEROES[id].sprite),
+  HEROES[save.hero].sprite,
   'icones_casa',
   ...fulls('baguls'),
   'icones_equip',

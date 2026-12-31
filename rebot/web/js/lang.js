@@ -413,7 +413,6 @@ export const TEXTS = {
   'Avui': ['Hoy', 'Today', '오늘'],
   'Recollit': ['Recogido', 'Claimed', '수령 완료'],
   'Què és': ['Qué es', 'What it is', '상세 정보'],
-  'Ja la portes posada.': ['Ya la llevas puesta.', 'You’re already wearing it.', '이미 착용 중입니다.'],
   'Moneda': ['Moneda', 'Currency', '재화'],
   'Renova': ['Renovar', 'Refresh', '새로고침'],
   'Comprat': ['Comprado', 'Bought', '구매 완료'],

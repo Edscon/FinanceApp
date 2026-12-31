@@ -184,18 +184,15 @@ export const seva = (save, p) => duu(save)[llocDe(p)] === p.i;
 export const aMa = (save, p) => seva(save, p) || !duta(save, p);
 export const lliures = (save) => save.equip.peces.filter((p) => !duta(save, p));
 
-// Hi entra una peça. Si no n'hi cap cap més, es ven. Si el seu lloc és buit, ja queda posada. Retorna { peca, posada, granats }
+// Hi entra una peça, sense posar-la a ningú: això ho fa qui juga, a Equip. Si no n'hi cap cap més, es ven. Retorna { peca, granats }
 export function guarda(save, p) {
   if (lliures(save).length >= MAX_PECES) {
     save.granats += VEN[p.r];
-    return { peca: p, posada: false, granats: VEN[p.r] };
+    return { peca: p, granats: VEN[p.r] };
   }
   const q = { i: ++save.equip.n, m: p.m, r: p.r, l: p.l || 0 };
   save.equip.peces.push(q);
-  const lloc = llocDe(q);
-  const lliure = !posada(save, lloc);
-  if (lliure) posa(save, q.i);
-  return { peca: q, posada: lliure, granats: 0 };
+  return { peca: q, granats: 0 };
 }
 // La posa a un heroi. Si la portava un altre, la hi treu
 export function posa(save, i, heroi = save.hero) {

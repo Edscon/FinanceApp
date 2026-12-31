@@ -29,7 +29,7 @@ const G = (id, text, n, fa, va, premi, o = {}) => ({ id, text, n, fa, va, premi,
 export const GUIA = [
   G('partida', 'Juga la primera partida', 1, compta('partida'), juga, { cofre: 'fusta' }),
   G('cofre', 'Obre un cofre amb la clau que has guanyat', 1, compta('cofre'), ['botiga', 'cofres'], { safirs: 40 }, { quan: perObrir, ara: perObrir, mira: perObrir }),
-  G('equip', 'Porta {n} peces d’equip posades', 2, duu, ['equip'], { cofre: 'fusta' }, { quan: (save) => llocs(save) > 1 }),
+  G('equip', 'Porta {n} peces d’equip posades', 2, duu, ['equip'], { cofre: 'fusta' }, { quan: (save) => llocs(save) > 1, ara: (save) => llocs(save) > 1 }),
   G('peca', 'Millora una peça d’equip', 1, cops('peca'), ['equip'], { granats: 40 }, { quan: potMillorar }),
   G('millora', 'Aconsegueix una millora permanent', 1, millores, ['millores'], { granats: 60 }, { quan: potPagar, ara: potPagar }),
   G('missio', 'Reclama una missió del dia', 1, cops('missio'), ['missions', 'dia'], { safirs: 30 }),

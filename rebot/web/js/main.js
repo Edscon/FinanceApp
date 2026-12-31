@@ -2116,12 +2116,15 @@ async function boot() {
   if (q.get('nivell')) META.setHeroLevel(save, save.hero, +q.get('nivell'));
   // ?frags=arlequi:9,roc:4 dona fragments d'aquests herois
   if (q.get('frags')) for (const x of q.get('frags').split(',')) donaFrags(save, x.split(':')[0], +x.split(':')[1]);
-  // ?equip=3 posa una peça d'aquest grau (de 0 a 8) a cada lloc, i amb ?equip=3,12 també d'aquest nivell; &peces=12 en deixa tantes més a la bossa
+  // ?equip=3 posa una peça d'aquest grau (de 0 a 8) a cada lloc, i amb ?equip=3,12 també d'aquest nivell; &peces=12 en dona tantes més (les primeres, als llocs buits; la resta, a la bossa)
   if (q.get('equip')) {
     const [r, l] = q.get('equip').split(',').map((x) => +x || 0);
     EQUIP.omple(save, Math.min(EQUIP.ULTIM, r), rng(+q.get('seed') || 5), null, l || 0);
   }
-  if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 20); i < +q.get('peces'); i++) EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
+  if (q.get('peces')) for (let i = 0, r = rng(+q.get('seed') || 20); i < +q.get('peces'); i++) {
+    const { peca } = EQUIP.guarda(save, EQUIP.deCofre(['fusta', 'fusta', 'ferro', 'or'][i % 4], r));
+    if (!EQUIP.posada(save, EQUIP.llocDe(peca))) EQUIP.posa(save, peca.i);
+  }
   if (q.get('obres')) save.obres.n = +q.get('obres');
   // ?guia=fetes: ja ha jugat, i les missions que ensenyen el joc són totes reclamades; ?guia=camp, totes les d'abans d'aquesta. ?assist=4: quants dies d'assistència ha recollit
   if (q.get('guia')) {

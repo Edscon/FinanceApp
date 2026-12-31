@@ -5,7 +5,6 @@ import { withAlpha, glow, noise1 } from './ink.js';
 import { drawSprite, sprite, llumDe, SPRITES } from './art.js';
 import { posa, quanArribi, quanHiSiguin, imatge, hiEs } from './imatges.js';
 import { HEROES, ENEMIES } from './data.js';
-import { companys } from './herois.js';
 import { THEMES } from './scene.js';
 import { DUNGEONS } from './run.js';
 import { NITS, RUTA } from './eixam-dades.js';
@@ -44,15 +43,16 @@ const VISTES = {
   far: { terra: 'camp_far', cel: ['#060a17', '#22355f'], fosca: '9,14,30', llum: '#8ea9e8', prop: 'fanal_ences', lluny: 'far_lent', drets: [], torre: 'far_terra' },
 };
 const vistaDe = (nit) => VISTES[nit] || VISTES.cementiri;
-const dinsDe = (d, nit = RUTA[0]) => (d.swarm ? ['fanal_ences', vistaDe(nit).terra, vistaDe(nit).prop, vistaDe(nit).lluny] : []);
+const dinsDe = (d, nit = RUTA[0], gent = true) => (d.swarm ? ['fanal_ences', vistaDe(nit).terra, ...(gent ? [vistaDe(nit).prop, vistaDe(nit).lluny] : [])] : []);
 // La claror de la porta diu la dificultat triada; a la normal, és la del lloc
 const DOOR = [null, '#ffb84a', '#ff5a2e', '#a35cff'];
 const claror = (i, level = 0, nit = RUTA[0]) => DOOR[level] || (DUNGEONS[i].swarm ? vistaDe(nit).llum : THEMES[DUNGEONS[i].theme].lamp || THEMES[DUNGEONS[i].theme].accent);
 // Les imatges que cal tenir per ensenyar l'escena
-export const imatgesInici = (save) => ['icones_inici', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon]), HEROES[save.hero].sprite];
+export const imatgesInici = (save) => ['icones_inici', 'marcs', 'inici_fons', 'inici_fanal', PORTA[DUNGEONS[save.dungeon].id], ...dinsDe(DUNGEONS[save.dungeon], RUTA[0], false), HEROES[save.hero].sprite];
 
 // La porta i el que s'hi veu a dins: el buit fosc i la claror. L'origen és als peus de l'heroi, al mig.
-function porta(c, i, color, a = 1, nit = RUTA[0]) {
+// gent: els que ronden pel camp. A l'inici no n'hi ha: l'única figura és l'heroi triat.
+function porta(c, i, color, gent = true, nit = RUTA[0]) {
   c.fillStyle = '#08070b';
   c.beginPath();
   c.moveTo(-33, -30);
@@ -61,19 +61,19 @@ function porta(c, i, color, a = 1, nit = RUTA[0]) {
   c.lineTo(33, -30);
   c.closePath();
   c.fill();
-  if (DUNGEONS[i].swarm) camp(c, color, a, nit);
+  if (DUNGEONS[i].swarm) camp(c, color, gent, nit);
   else {
     c.save();
     c.globalCompositeOperation = 'lighter';
-    glow(c, 0, -44, 56, color, 0.8 * a);
-    glow(c, 0, -40, 30, color, 0.55 * a);
+    glow(c, 0, -44, 56, color, 0.8);
+    glow(c, 0, -40, 30, color, 0.55);
     c.restore();
   }
   posa(c, PORTA[DUNGEONS[i].id]);
 }
 
 // El camp de l'Eixam, vist des de la porta: l'herba que s'allunya, un fanal encès al mig i els que hi ronden, a contrallum
-function camp(c, color, a, nit) {
+function camp(c, color, gent, nit) {
   const V = vistaDe(nit);
   c.save();
   c.clip();
@@ -97,15 +97,15 @@ function camp(c, color, a, nit) {
   c.fillStyle = g;
   c.fillRect(-34, -74, 68, 40);
   c.globalCompositeOperation = 'lighter';
-  glow(c, 2, -72, 46, color, 0.55 * a);
+  glow(c, 2, -72, 46, color, 0.55);
   c.globalCompositeOperation = 'source-over';
-  const qui = (n, x, y, m, flip) => drawSprite(c, n, x, y, { scale: m, flip, res: 6, tint: '#0b0d12', tintA: 0.72 });
+  const qui = (n, x, y, m, flip) => gent && drawSprite(c, n, x, y, { scale: m, flip, res: 6, tint: '#0b0d12', tintA: 0.72 });
   qui(V.prop, -17, -53, 0.42, false);
   qui(V.lluny, 18, -56, 0.38, true);
   if (hiEs('fanal_ences')) drawSprite(c, 'fanal_ences', 2, -46, { scale: 0.98, res: 8 });
   c.globalCompositeOperation = 'lighter';
-  glow(c, 2, -76, 17, color, 0.6 * a);
-  glow(c, 2, -47, 20, color, 0.22 * a);
+  glow(c, 2, -76, 17, color, 0.6);
+  glow(c, 2, -47, 20, color, 0.22);
   c.globalCompositeOperation = 'source-over';
   qui(V.prop, -21, -36, 0.7, false);
   qui(V.prop, 22, -33, 0.78, true);
@@ -122,7 +122,7 @@ function paintBack(ctx, L, dungeon, color, nit) {
   ctx.save();
   ctx.translate(UW / 2, G);
   posa(ctx, 'inici_fons');
-  porta(ctx, dungeon, color, 1, nit);
+  porta(ctx, dungeon, color, false, nit);
   ctx.restore();
   let g = ctx.createLinearGradient(0, G - 262, 0, G - 84);
   g.addColorStop(0, withAlpha(FOSC, 0.94));
@@ -269,17 +269,6 @@ export function drawHome(v, g) {
   ctx.restore();
   lantern(ctx, 43, G - 118, time, 0);
   lantern(ctx, 139, G - 108, time, 1);
-
-  // Els companys esperen al fons, a la penombra
-  const seats = [[45, -13], [136, -14], [62, -22], [119, -22]];
-  companys(save).forEach((id, i) => {
-    const [x, dy] = seats[i];
-    ctx.fillStyle = 'rgba(5,4,8,0.5)';
-    ctx.beginPath();
-    ctx.ellipse(x, G + dy, 11, 3, 0, 0, 7);
-    ctx.fill();
-    drawSprite(ctx, HEROES[id].sprite, x, G + dy, { res: Math.ceil(k * 1.2 * 2) / 2, scale: 1.2, flip: x > UW / 2, tint: '#0b0a10', tintA: 0.5, lean: ACC.calm ? 0 : Math.sin(time * 1.2 + i * 1.9) * 0.02 });
-  });
 
   // Bassa de llum als peus de l'heroi, que batega
   const go = g.exiting ? Math.min(1, g.exiting.t / 0.34) : 0;

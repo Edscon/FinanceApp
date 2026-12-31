@@ -1223,7 +1223,7 @@ export function createEngine(ctx, obrer = null) {
     },
     // Interfície
     tap: (t) => cop(t, 'toc', 1, 0, 0.05),
-    // Canviar de pestanya: un cop sec de fusta
+    // Canviar de pestanya: fusta amb un forrellat de ferro
     tab: (t) => cop(t, 'fusta', 1, 0, 0),
     buy: (t) => {
       cop(t, 'moneda', 1.1);

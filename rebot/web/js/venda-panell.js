@@ -112,7 +112,7 @@ export function fet(c, got, que = 'compra', nota = null) {
   ];
   // Primer, un aspecte o un heroi nous, cada un amb la seva pantalla; després, tot plegat
   const nou = got.frags.find((x) => x.nou);
-  const mostra = () => aconseguits(got.premi, { peces, nota: got.equip.some((x) => x.posada) ? 'Ja la portes posada.' : nota }) || close();
+  const mostra = () => aconseguits(got.premi, { peces, nota }) || close();
   const heroi = () => (nou ? heroiNou(c, nou, mostra) : mostra());
   const [vestit] = got.vestits || [];
   if (vestit) vestitNou(vestit, heroi);

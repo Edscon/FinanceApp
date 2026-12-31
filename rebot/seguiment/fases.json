@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.108",
- "nota_pla": "El que vas demanar després de provar la 0.107 està fet i provat. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "versio": "0.109",
+ "nota_pla": "Els quatre ajustos que vas demanar després de provar la 0.108 estan fets i provats. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5253,6 +5253,34 @@
      "peu": "Un combat amb cap final: els noms i les xifres no el tapen."
     }
    ]
+  },
+  {
+   "nom": "Pàgina principal neta i equip a mà",
+   "versio": "0.109",
+   "estat": "fet",
+   "resum": "Els quatre ajustos que has demanat després de provar la 0.108.",
+   "fet": [
+    "Pàgina principal: només hi surt l’heroi que tens triat. Els personatges i els monstres del fons ja no hi són.",
+    "Tria de mapa: el cap de cada mapa va més a l’esquerra i més amunt, i se’n veu la cara i mig cos. El botó d’entrar no s’ha mogut. S’han comparat quatre opcions a la pantalla de debò.",
+    "Masmorra dels safirs: el fanal tampoc no queda tapat pel text ni pel botó.",
+    "Equip: les peces que surten dels cofres van a la bossa i les poses tu. A «Equip» hi surt l’avís vermell quan n’hi ha alguna per posar.",
+    "La missió que demana dues peces posades surt així que les tens, abans que la de combinar.",
+    "So de canviar de pestanya: el cop de fusta es queda, i ara hi ha un forrellat de ferro que ressona al darrere."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/700-mapes.jpg",
+     "peu": "Tria de mapa: el botó, al seu lloc, i el cap final a la vista."
+    },
+    {
+     "fitxer": "shots/701-inici.jpg",
+     "peu": "La pàgina principal, només amb l’heroi triat."
+    },
+    {
+     "fitxer": "shots/702-equip.jpg",
+     "peu": "La peça del cofre va a la bossa; els llocs de l’heroi, buits fins que la poses."
+    }
+   ]
   }
  ],
  "idees": {
@@ -6048,5 +6076,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.108 està lliurada, amb la guardiola normal i el repàs de tot el que quedava tapat"
+ "pausa": "En pausa: la versió 0.109 està lliurada, amb la pàgina principal neta, els mapes que es veuen i l’equip que es posa a mà"
 }

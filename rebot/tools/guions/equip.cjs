@@ -285,7 +285,7 @@ module.exports = async (page, shot) => {
   }
 
   if (what === 'buit') {
-    // Sense cap peça: diu d'on surten i hi porta. El primer cofre en dona una, i ja queda posada
+    // Sense cap peça: diu d'on surten i hi porta. Els cofres en donen, i van a la bossa: no se n'ha de posar cap sola
     await obre();
     must((await page.locator('.nino .peca.buida').count()) === 6 && !(await page.locator('.totals').count()), 'sense peces, no hi ha sis llocs buits');
     await be('sense cap peça');
@@ -309,7 +309,7 @@ module.exports = async (page, shot) => {
       await page.waitForTimeout(900);
       const d = await desat();
       must(d.peces.length === i + 1, `el cofre ${id} no ha donat cap peça`);
-      if (!i) must(Object.keys(d.posat).length === 1, 'la primera peça no queda posada');
+      must(!Object.keys(d.posat).length, `la peça del cofre ${id} s’ha posat sola`);
       await be(`el cofre ${id}`);
       await escrit(`el cofre ${id}`);
       if (id === 'or') await foto('cofre-peca', 'equip');

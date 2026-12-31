@@ -29,11 +29,6 @@ export const PER_RAR = [2.5, 1.8, 1.25, 1];
 export const obreDe = (id) => OBRE[rarDe(id)];
 export const priceOf = (id, n) => (PRICE[n - 1] ? Math.round(PRICE[n - 1] * PER_RAR[rarDe(id)]) : null);
 
-// Els que esperen al fons de l'inici, al darrere del que es porta: els quatre que més s'han fet pujar i, si van iguals, els més rars.
-// Amb trenta herois no hi caben tots, i cada un són cent kB per baixar
-export const companys = (save) => save.heroes.filter((id) => id !== save.hero && HEROES[id])
-  .sort((a, b) => (save.lvl[b] || 1) - (save.lvl[a] || 1) || rarDe(b) - rarDe(a) || save.heroes.indexOf(a) - save.heroes.indexOf(b)).slice(0, 4);
-
 // Fins a la 0.030 els nivells es guanyaven amb experiència: { level, left } d'un desat antic
 export function fromXp(xp) {
   let level = 1;

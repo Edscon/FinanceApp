@@ -23,8 +23,8 @@ FOSC = (23, 22, 27)  # el de la targeta
 
 # cel: de dalt a baix. terra: el color de terra. boira: el que es menja les coses de lluny. llum: (color, x, y, radi, força), en parts de l'alçada
 # coses: (nom, x, y dels peus, alçada, quant se la menja la boira, girada). cap: (dibuix, x i y del punt que es veu al mig, en parts del dibuix; quant se n'amplia; on cau, x). ALT: a quina alçada en queda el mig:
-# el cap s'ha de veure sencer entre el text, els dos botons de la dreta i el d'entrar, que és a baix
-ALT, MIDA = 0.34, 0.72
+# el cap s'ha de veure tan sencer com es pugui entre el text, els dos botons de la dreta i el d'entrar, que li tapa els peus. COSTAT: quant se'n va cap a l'esquerra, amb la seva claror
+ALT, MIDA, COSTAT = 0.315, 0.63, 0.23
 MAPES = {
     'cementiri': dict(cel=('#1f5a5e', '#5f9a86'), terra='#1c3a40', boira='#3f7f78', llum=('#ffd27a', 1.86, 0.36, 0.62, 0.75),
                       coses=[('nit_arbre1', 1.12, 0.92, 0.98, 0.62, 0), ('nit_creu1', 1.42, 0.90, 0.46, 0.5, 0), ('nit_arc', 2.2, 0.9, 0.82, 0.66, 0), ('nit_tomba1', 1.2, 1.02, 0.36, 0.28, 0), ('nit_angel', 2.28, 1.12, 0.78, 0.3, 1)],
@@ -44,10 +44,10 @@ MAPES = {
     # No és cap mapa, sinó la masmorra dels safirs: al lloc del cap final hi ha el fanal
     'masmorra': dict(cel=('#0c1626', '#24507e'), terra='#0e1a2c', boira='#1d4672', llum=('#8fd4ff', 1.72, 0.5, 0.85, 0.9),
                      coses=[('mas_pilar', 1.16, 0.96, 0.92, 0.5, 0), ('mas_mur', 2.2, 0.9, 0.9, 0.6, 0), ('mas_ossos', 1.36, 1.03, 0.3, 0.25, 0), ('mas_cep', 2.26, 1.1, 0.5, 0.22, 0)],
-                     cap=('mas_fanal_ences', 0.27, 0.40, 1.25, 1.50)),
+                     cap=('mas_fanal_ences', 0.27, 0.355, 1.32, 1.605)),
     'far': dict(cel=('#0f2a5a', '#5a8ad0'), terra='#12274c', boira='#3f6ab0', llum=('#a8c8ff', 1.9, 0.3, 0.75, 0.5),
                 coses=[('far_lent', 1.16, 0.9, 0.7, 0.5, 0)],
-                cap=('apagallums_a', 0.50, 0.24, 1.7, 1.66)),
+                cap=('apagallums_a', 0.50, 0.24, 1.7, 1.71)),
 }
 
 
@@ -117,6 +117,7 @@ def quadre(nom):
     L *= (1 + 0.085 * pinzell(rng, w, h, 28, 60, 7) + 0.05 * pinzell(rng, w, h, -40, 34, 4))[..., None]
     # La claror de darrere del cap
     col, lx, ly, r, f = M['llum']
+    lx -= COSTAT - 0.13
     g = f * np.exp(-(((X - lx) ** 2 + (Y - ly) ** 2) / r ** 2) * 2.2)[..., None]
     L = 255 - (255 - L.clip(0, 255)) * (1 - g * rgb(col) / 255)
     # El cap final, gros i tallat per la vora, amb l'ombra al fons
@@ -124,7 +125,7 @@ def quadre(nom):
     im = Image.open(os.path.join(GRAN, n + '.png')).convert('RGBA')
     z = z * MIDA * h / im.height
     im = im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS)
-    x, y = round((cx - 0.13) * h - px * im.width), round(ALT * h - py * im.height)
+    x, y = round((cx - COSTAT) * h - px * im.width), round(ALT * h - py * im.height)
     ombra = Image.new('RGBA', im.size, tuple(int(v * 0.25) for v in terra) + (255,))
     ombra.putalpha(im.getchannel('A').point(lambda v: v * 0.7))
     posa(L, ombra.filter(ImageFilter.GaussianBlur(9 * K)), x - 12 * K, y + 8 * K)

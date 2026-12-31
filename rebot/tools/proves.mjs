@@ -2091,7 +2091,9 @@ test('la guia: ensenya el joc amb missions, la que es pot fer ara passa al davan
   assert.equal(ara().id, 'missio', 'amb una sola peça no se’n demanen dues');
   for (let i = 0; i < 4; i++) EQUIP.guarda(save, EQUIP.nova(EQUIP.PECA_IDS[0], 0));
   assert.ok(EQUIP.perPujar(save));
-  assert.ok(ara().done && GUIA.cobra(save, 'equip'), 'la del cofre i aquesta, posades: n’hi ha dues');
+  assert.ok(ara().id === 'equip' && !ara().done, 'tenir-les no és portar-les: s’han de posar');
+  assert.equal(EQUIP.posaMillor(save).length, 2);
+  assert.ok(ara().done && GUIA.cobra(save, 'equip'));
   assert.equal(ara().id, 'combina');
   assert.ok(EQUIP.deCop(save, 3).n > 0);
   assert.deepEqual([ara().id, ara().done], ['combina', true]);
@@ -11486,16 +11488,6 @@ test('l’Eixam, les reaccions: la primera vegada que se’n veu una dona un vid
   assert.deepEqual(META.normalize({}).reaccions, {}, 'un desat d’abans no en té cap');
 });
 
-test('els companys de l’inici: com a molt quatre, mai el que es juga, i primer els que tenen més nivell i més raresa', () => {
-  const save = META.normalize({ heroes: Object.keys(HEROES), hero: 'fanaler', lvl: { errant: 5, arna: 3 } });
-  const L = HL.companys(save);
-  assert.equal(L.length, 4);
-  assert.ok(!L.includes('fanaler'));
-  assert.deepEqual(L.slice(0, 2), ['errant', 'arna']);
-  assert.ok(L.slice(2).every((id) => HEROES[id].rar === 3), `els altres dos, dels més rars: ${L}`);
-  assert.deepEqual(HL.companys(META.normalize({})).length, META.normalize({}).heroes.length - 1, 'si se’n tenen pocs, els que hi hagi');
-});
-
 test('l’Eixam, les targetes: amb una sola mena, sempre se n’ofereix una altra; i el jugador automàtic les busca', () => {
   for (const hero of Object.keys(ED.INICI)) for (let seed = 1; seed <= 20; seed++) {
     const s = EIX.create({ seed, hero });
@@ -12929,6 +12921,14 @@ test('els dibuixos, en fulls: tots hi caben sense trepitjar-se, i a la carpeta h
 });
 
 import * as INICI from '../web/js/inici.js';
+test('la pàgina principal: l’única figura és l’heroi triat, sense companys ni monstres al fons', () => {
+  const figures = new Set([...Object.values(HEROES), ...Object.values(ENEMIES)].map((q) => q.sprite));
+  for (const hero of Object.keys(HEROES)) {
+    const save = META.normalize({ heroes: Object.keys(HEROES), hero });
+    assert.deepEqual(INICI.imatgesInici(save).filter((n) => figures.has(n)), [HEROES[hero].sprite], hero);
+  }
+});
+
 test('la pàgina principal: cap heroi no surt del seu espai, entre els botons dels costats i per sota de la missió', () => {
   // Les mides d'un mòbil petit, dos de normals, un de llarg i una tauleta, i fins on arriba la missió en cada una
   for (const [w, h, dalt] of [[320, 568, 94.9], [360, 640, 95.9], [360, 740, 99.2], [412, 915, 101.7], [600, 960, 92.4]]) {
@@ -13017,7 +13017,9 @@ test('el full de les peces d’equipament només es demana si se’n porta algun
   const save = { ...META.newSave(), dungeon: RUN.DUNGEONS.findIndex((d) => d.swarm) };
   assert.ok(!CARR.perJugar(save).includes('icones_equip') && CARR.deFonsAra(save).includes('icones_equip'));
   assert.ok(!CARR.perJugar(save).includes('icones_casa') && CARR.deFonsAra(save).includes('icones_casa'), 'les de la botiga i les millores no fan falta per jugar');
-  EQUIP.guarda(save, EQUIP.nova('corb', 0));
+  const { peca } = EQUIP.guarda(save, EQUIP.nova('corb', 0));
+  assert.ok(!CARR.perJugar(save).includes('icones_equip'), 'a la bossa, encara no');
+  EQUIP.posa(save, peca.i);
   assert.ok(CARR.perJugar(save).includes('icones_equip'));
   assert.equal(new Set(CARR.perJugar(save)).size, CARR.perJugar(save).length);
 });
@@ -13089,11 +13091,12 @@ test('la qualitat del dibuix: baixa si el mòbil fa tard, i si no hi guanya res 
 import * as EQUIP from '../web/js/equip.js';
 import * as EQX from '../web/js/eixam-equip.js';
 
-// Una partida desada nova amb granats, i peces de les que es diuen: [model, grau, nivell]
+// Una partida desada nova amb granats, i peces de les que es diuen: [model, grau, nivell]. La primera de cada lloc, posada
 const ambPeces = (L, granats = 999) => {
   const save = META.newSave();
   save.granats = granats;
   const peces = L.map(([m, r, l]) => EQUIP.guarda(save, EQUIP.nova(m, r, l || 0)).peca);
+  for (const p of peces) if (!EQUIP.posada(save, EQUIP.llocDe(p))) EQUIP.posa(save, p.i);
   return [save, ...peces];
 };
 // L'heroi al camp amb aquests trets i prou: { model: nivell }
@@ -13264,6 +13267,18 @@ test('vendre’n unes quantes de cop: ni les que es porten ni les bloquejades', 
   assert.ok(save.granats === n && save.equip.peces.length === 2);
 });
 
+test('l’equip nou va a la bossa: cap cofre no el posa a l’heroi, i a Equip s’avisa que se’n pot posar', () => {
+  for (const id of ['fusta', 'ferro', 'or']) {
+    const save = META.newSave();
+    save.cofres = { ...save.cofres, [id]: 12 };
+    // La calaixera n'ensenya unes quantes i se'n tria una
+    const got = Array.from({ length: 12 }, () => (save.tria ? { equip: [COFRES.tria(save, 0)] } : COFRES.obre(save, id))).flatMap((g) => g.equip);
+    assert.ok(got.length && got.every((x) => !EQUIP.duta(save, x.peca)), id);
+    assert.deepEqual([save.equip.posat, EQUIP.sumari(save), EQUIP.lliures(save).length], [{}, null, got.length], id);
+    assert.ok(EQUIP.potMillorar(save).length, id);
+  }
+});
+
 test('l’equip: posar, treure, el millor de cada lloc i la bossa plena', () => {
   const [save, a, b] = ambPeces([['espardenyes', 0], ['follet', 2]], 0);
   assert.deepEqual(EQUIP.potMillorar(save), ['botes']);
@@ -13280,7 +13295,7 @@ test('l’equip: posar, treure, el millor de cada lloc i la bossa plena', () => 
   while (EQUIP.lliures(s2).length < EQUIP.MAX_PECES) EQUIP.guarda(s2, EQUIP.nova('neu', 0));
   const g = s2.granats;
   const r = EQUIP.guarda(s2, EQUIP.nova('dent', 3));
-  assert.deepEqual([r.granats, r.posada, s2.granats - g, EQUIP.lliures(s2).length], [EQUIP.VEN[3], false, EQUIP.VEN[3], EQUIP.MAX_PECES]);
+  assert.deepEqual([r.granats, s2.granats - g, EQUIP.lliures(s2).length], [EQUIP.VEN[3], EQUIP.VEN[3], EQUIP.MAX_PECES]);
   assert.equal(new Set(s2.equip.peces.map((p) => p.i)).size, EQUIP.MAX_PECES + 1, 'cada peça té un número propi, i la que es porta posada no ocupa lloc');
 });
 

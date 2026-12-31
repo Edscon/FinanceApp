@@ -1907,7 +1907,7 @@ button.peca:active { transform: scale(0.94); }
 .carta-mapa .art { position: absolute; z-index: -2; inset: calc(var(--u) * 2.5); width: calc(100% - var(--u) * 5); height: calc(100% - var(--u) * 5); object-fit: cover; object-position: right 20%; background: #17161b; }
 /* La banda del text, fosca, que es fon amb el quadre */
 .carta-mapa::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--u) * 2.5); background: linear-gradient(96deg, #17161b 20%, rgba(23, 22, 27, 0.82) 40%, rgba(23, 22, 27, 0) 58%), linear-gradient(to top, rgba(23, 22, 27, 0.72), rgba(23, 22, 27, 0) 46%); }
-.carta-mapa .tx { padding-right: calc(var(--u) * 122); } /* a la dreta, el quadre: que el text no passi per sobre del cap */
+.carta-mapa .tx { padding-right: calc(var(--u) * 131); } /* a la dreta, el quadre: que el text no passi per sobre del cap */
 .nom-m, .carta-mapa .nom { display: flex; align-items: center; gap: calc(var(--u) * 6); width: fit-content; padding-bottom: calc(var(--u) * 3); border-bottom: 1px solid rgba(228, 220, 205, 0.3); font-family: 'Rebot Tinta', 'Rebot Text', sans-serif; font-size: calc(var(--u) * 16.6); line-height: 1.05; color: #efe7d8; text-shadow: 0 1px 3px #000; }
 .carta-mapa .nom i { flex: none; width: calc(var(--u) * 7); height: calc(var(--u) * 7); background: #8d857b; transform: rotate(45deg); }
 .carta-mapa p { margin: calc(var(--u) * 5) 0 calc(var(--u) * 8); font-size: calc(var(--u) * 11.2 * var(--t, 1)); line-height: 1.28; color: #cfc6b8; text-shadow: 0 1px 2px #000, 0 0 calc(var(--u) * 6) #17161b; }
