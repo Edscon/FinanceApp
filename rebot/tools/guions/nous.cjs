@@ -3,7 +3,7 @@
 //   node tools/play.cjs tools/guions/nous.cjs "captura=metxa&heroi=cremallot&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/nous.cjs "captura=estrebada&heroi=cervol&seed=7&pas=3&sala=hard" 360 760 2
 //   node tools/play.cjs tools/guions/nous.cjs "captura=alenada&heroi=vibria&seed=7&pas=3&sala=hard" 360 760 2
-//   node tools/play.cjs tools/guions/nous.cjs "captura=compra&frags=cremallot:10" 360 760 2
+//   node tools/play.cjs tools/guions/nous.cjs "captura=compra&frags=cremallot:50" 360 760 2
 module.exports = async (page, shot) => {
   const R = (fn, ...a) => page.evaluate(fn, ...a);
   const what = new URL(page.url()).searchParams.get('captura');

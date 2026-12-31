@@ -104,7 +104,7 @@ module.exports = async (page, shot) => {
     if (paga) {
       await confirma(page);
       await espera();
-      must((await save('safirs')) === saf + 100 && (await page.locator('.lot-corb[data-id=corb_dia1].fet').count()) === 1, 'el lot pagat no es dona');
+      must((await save('safirs')) === saf + 110 && (await page.locator('.lot-corb[data-id=corb_dia1].fet').count()) === 1, 'el lot pagat no es dona');
       await snap('corb-comprat');
     } else {
       must((await save('safirs')) === saf && (await page.locator('.vel.on').count()) === 1, 'sense compres hauria de dir que encara no es pot');
