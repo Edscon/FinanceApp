@@ -128,17 +128,17 @@ export function canvia(save, id, ara = Date.now()) {
 // ---------- El que es paga amb diners ----------
 
 // La primera compra de cada munt de safirs en dona el doble
-export const SAFIRS = { safirs1: 80, safirs2: 500, safirs3: 1200, safirs4: 2500, safirs5: 6600, safirs6: 14000 };
+export const SAFIRS = { safirs1: 88, safirs2: 550, safirs3: 1320, safirs4: 2750, safirs5: 7260, safirs6: 15400 };
 export const doble = (save, id) => !!SAFIRS[id] && !save.comprats[id];
 // Espelmes blaves, per a qui vulgui entrar a la masmorra dels safirs més sovint
 export const ESPELMES = { espelmes1: 3, espelmes2: 10, espelmes3: 25 };
 // Els packs d'heroi, amb els llegendaris primer. r: la raresa. frags: sempre n'hi ha prou per obrir l'heroi i encara en sobren per pujar-lo.
 // cada: surt una setmana de cada tantes; els altres, sempre. Tots els herois dels packs es poden aconseguir també jugant
 export const PACKS = [
-  { id: 'pack1', r: 3, frags: 40, safirs: 1000 },
-  { id: 'pack2', r: 3, frags: 40, safirs: 1000 },
-  { id: 'pack3', r: 2, frags: 40, safirs: 750 },
-  { id: 'pack4', r: 1, frags: 60, safirs: 600, cada: 3 },
+  { id: 'pack1', r: 3, frags: 40, safirs: 1100 },
+  { id: 'pack2', r: 3, frags: 40, safirs: 1100 },
+  { id: 'pack3', r: 2, frags: 40, safirs: 825 },
+  { id: 'pack4', r: 1, frags: 60, safirs: 660, cada: 3 },
 ];
 const PACK = Object.fromEntries(PACKS.map((p) => [p.id, p]));
 export const PER_SETMANA = 3; // quants se'n poden comprar de cada un

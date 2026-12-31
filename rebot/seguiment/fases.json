@@ -4,7 +4,7 @@
  "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
  "versio": "0.109",
- "nota_pla": "Els quatre ajustos que vas demanar després de provar la 0.108 estan fets i provats. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "nota_pla": "Els vuit ajustos que vas demanar després de provar la 0.108 estan fets i provats. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5258,14 +5258,18 @@
    "nom": "Pàgina principal neta i equip a mà",
    "versio": "0.109",
    "estat": "fet",
-   "resum": "Els quatre ajustos que has demanat després de provar la 0.108.",
+   "resum": "Els vuit ajustos que has demanat després de provar la 0.108.",
    "fet": [
     "Pàgina principal: només hi surt l’heroi que tens triat. Els personatges i els monstres del fons ja no hi són.",
     "Tria de mapa: el cap de cada mapa va més a l’esquerra i més amunt, i se’n veu la cara i mig cos. El botó d’entrar no s’ha mogut. S’han comparat quatre opcions a la pantalla de debò.",
     "Masmorra dels safirs: el fanal tampoc no queda tapat pel text ni pel botó.",
     "Equip: les peces que surten dels cofres van a la bossa i les poses tu. A «Equip» hi surt l’avís vermell quan n’hi ha alguna per posar.",
     "La missió que demana dues peces posades surt així que les tens, abans que la de combinar.",
-    "So de canviar de pestanya: el cop de fusta es queda, i ara hi ha un forrellat de ferro que ressona al darrere."
+    "Millorar una peça: el cost és un «50» normal, sense el menys ni en vermell, i a sobre dels botons hi ha els granats que tens. En obrir cofres amb safirs, també hi surten els que tens.",
+    "So de canviar de pestanya: el cop de fusta es queda, i ara hi ha un forrellat de ferro que ressona al darrere.",
+    "Granats pels mapes: en surt un cada deu o quinze segons i, sovint, n’hi ha uns quants a la vista. En una partida guanyada se’n recullen uns 34; abans, uns 19.",
+    "La Farga s’obre passant l’Abisme del Cementiri o el del Pantà, el que vulguis dels dos. La Vila Buida i la Geoda, com fins ara: amb l’Infern del mapa d’abans. Un mapa on ja has jugat no es torna a tancar.",
+    "Botiga: un 10 % més de safirs en tot el que es paga amb diners (paquets, packs d’herois, lots del Corb i guardiola). El de 20,99 € en dona 2 750, i deu cofres en costen 2 700."
    ],
    "captures": [
     {
@@ -5279,6 +5283,22 @@
     {
      "fitxer": "shots/702-equip.jpg",
      "peu": "La peça del cofre va a la bossa; els llocs de l’heroi, buits fins que la poses."
+    },
+    {
+     "fitxer": "shots/703-fitxa.jpg",
+     "peu": "La fitxa d’una peça: els granats que tens i el que costa millorar-la."
+    },
+    {
+     "fitxer": "shots/704-granats.jpg",
+     "peu": "Granats per terra, al Cementiri."
+    },
+    {
+     "fitxer": "shots/705-farga.jpg",
+     "peu": "La Farga diu com s’obre: amb l’Abisme del Cementiri o del Pantà."
+    },
+    {
+     "fitxer": "shots/706-safirs.jpg",
+     "peu": "Els paquets de safirs, amb un 10 % més."
     }
    ]
   }
@@ -6076,5 +6096,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.109 està lliurada, amb la pàgina principal neta, els mapes que es veuen i l’equip que es posa a mà"
+ "pausa": "En pausa: la versió 0.109 està lliurada, amb la pàgina principal neta, l’equip que es posa a mà i més granats als mapes"
 }

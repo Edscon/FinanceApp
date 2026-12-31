@@ -32,7 +32,7 @@ const FET = [
   { si: [595, 4000, 32, 0.9, 4, 22, 5, 3.2, 1250, 33], no: [310, 1750, 18, 0.5, 3, 12, 5, 2.2, 640, 21] },
 ];
 // Els granats que s'hi recullen
-const GRANATS = [[20, 11], [20, 11], [20, 8], [20, 8]];
+const GRANATS = [[34, 19], [34, 19], [34, 14], [34, 14]];
 const CLAUS = ['t', 'kills', 'elits', 'tranquils', 'lit', 'cofres', 'altars', 'foses', 'reaccions', 'level'];
 export function PARTIDA(grau, won, rnd) {
   const q = FET[grau][won ? 'si' : 'no'];

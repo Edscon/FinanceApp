@@ -45,7 +45,7 @@ export const GUIA = [
   G('dificil', 'Supera el primer mapa en Difícil', 2, (save) => vencut(save, SOLS[0]), juga, { safirs: 80 }),
   G('millores', 'Aconsegueix {n} millores permanents', 5, millores, ['millores'], { granats: 100 }, { quan: potPagar }),
   G('colla', 'Tingues {n} herois', 2, (save) => save.heroes.length, ['botiga', 'gerres'], { safirs: 100 }),
-  G('infern', 'Supera l’Infern d’un mapa i obre’n un altre', 3, (save) => Math.max(...SOLS.map((id) => vencut(save, id))), juga, { cofre: 'or', safirs: 60 }),
+  G('infern', 'Supera l’Abisme d’un mapa i obre la Farga', 4, (save) => Math.max(...SOLS.map((id) => vencut(save, id))), juga, { cofre: 'or', safirs: 60 }),
   G('far', 'Venç els caps de {n} mapes i obre el viatge al far', OBRE_FAR, capsVencuts, juga, { cofre: 'ferrer' }),
 ];
 export const DE_GUIA = Object.fromEntries(GUIA.map((g) => [g.id, g]));

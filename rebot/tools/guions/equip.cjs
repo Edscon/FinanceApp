@@ -106,8 +106,10 @@ module.exports = async (page, shot) => {
     must((await page.locator('.trosos .tros .desc', { hasText: /^\?$/ }).count()) === vista.amagats, 'el tret amagat no té l’interrogant');
     must((await page.locator('.accions .boto').count()) === 4, 'no hi ha els quatre botons');
 
-    // Millorar-la: d'un en un, i de deu en deu fins al límit del seu grau
+    // Millorar-la: d'un en un, i de deu en deu fins al límit del seu grau. El preu, sense cap menys, i els granats que es tenen, a la vista
     const g0 = (await desat()).granats;
+    const xifres = () => R(() => ['.accions .millora[data-n="1"] .preu', '.fitxa-peca .tinc'].map((q) => document.querySelector(q).textContent.replace(/[.,\s]/g, '')).join());
+    must((await xifres()) === `${vista.un},${g0}`, `el preu i el que es té: ${await xifres()}`);
     await page.click('.accions .millora[data-n="1"]');
     await page.waitForTimeout(250);
     must((await casc()).l === p0.l + 1 && (await desat()).granats === g0 - vista.un, 'un nivell');

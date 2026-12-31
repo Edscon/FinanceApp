@@ -7,7 +7,7 @@ import { MARC_RAR } from './eixam-panells.js';
 import { ARTEFACTES, MENES } from './eixam-dades.js';
 import { creu } from './mapes-panell.js';
 import { figuraEl } from './herois-panell.js';
-import { aconseguits } from './monedes-panell.js';
+import { aconseguits, tincEl } from './monedes-panell.js';
 import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import * as A from './audio.js';
@@ -539,7 +539,7 @@ function fitxa(c, i, o = {}) {
   const millora = (n) => {
     const k = EQ.costMillora(p, n);
     const ple = p.l >= EQ.sostre(p);
-    const b = ambPreu(`Millora ×${n}`, k.n ? `−${num(k.preu)}` : '—', () => {
+    const b = ambPreu(`Millora ×${n}`, k.n ? num(k.preu) : '—', () => {
       if (!EQ.millora(save, i, n)) {
         A.play('deny');
         return shake(b);
@@ -568,7 +568,10 @@ function fitxa(c, i, o = {}) {
     else EQ.posa(save, i);
     fet('pick');
   }, `petit equipa${duta ? '' : ' principal'}`), ven);
-  body.append(marc, row, el('p', 'nivell-peca', T('Nivell {n} de {m}', { n: p.l, m: EQ.sostre(p) })));
+  // Damunt dels botons, els granats que es tenen: la fitxa tapa els de dalt de tot
+  const linia = el('div', 'nivell-i-tinc');
+  linia.append(el('p', 'nivell-peca', T('Nivell {n} de {m}', { n: p.l, m: EQ.sostre(p) })), tincEl(save, 'granats'));
+  body.append(marc, linia, row);
   if (EQ.potPujar(save, p)) body.append(button('Combina', () => {
     A.play('tab');
     c.feina = posaA(c, p);

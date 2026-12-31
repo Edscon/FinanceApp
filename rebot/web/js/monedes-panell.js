@@ -4,7 +4,7 @@ import { el, button, frame, iconEl, show, close, hash } from './ui.js';
 import { MONEDES, TORXA, clausComptades, falta } from './monedes.js';
 import { COFRES, COFRE_IDS, iconaClau } from './cofres.js';
 import { queObre } from './proeses.js';
-import { tr, num, put } from './i18n.js';
+import { T, tr, num, put } from './i18n.js';
 import { ACC } from './acces.js';
 import { perfil } from './compte-panell.js';
 import * as A from './audio.js';
@@ -31,6 +31,16 @@ export function prizeEl(p, size = 18) {
 }
 // El mateix en paraules, per a qui escolta la pantalla: «3 torxes»
 const diu = (n, k) => `${num(n)} ${tr(MONEDES[k].name).toLowerCase()}`;
+
+// El que es té d'una moneda, per a les pantalles que tapen la capçalera i on se'n pot gastar
+export function tincEl(save, k) {
+  const b = el('div', `caixa tinc de-${k}`);
+  frame(b, { fill: '#1c1b21', inner: '#4b4751', line: 1, brush: 4, k: 2, seed: hash(k) });
+  b.append(iconEl(MONEDES[k].icon, 17), el('b', null, num(save[k])));
+  b.setAttribute('role', 'img');
+  b.setAttribute('aria-label', put(T('Tens {que}', { que: diu(save[k], k) })));
+  return b;
+}
 
 // ---------- La capçalera ----------
 

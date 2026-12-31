@@ -6,7 +6,7 @@
 //   node tools/play.cjs tools/guions/inici.cjs "captura=passi&dia=20000&passi=160&compres=si&idioma=es&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/inici.cjs "captura=assistencia&dia=20000&assist=si" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=assistencia&dia=20000&assist=6&idioma=es&text=2" 320 568 1
-//   node tools/play.cjs tools/guions/inici.cjs "captura=guia&dia=20000&cofres=1&granats=200&frags=fanaler:6" 360 760 2
+//   node tools/play.cjs tools/guions/inici.cjs "captura=guia&guia=cofre&dia=20000&cofres=1&frags=fanaler:12" 360 760 2
 //   node tools/play.cjs tools/guions/inici.cjs "captura=primeres&dia=20000&idioma=ko&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/inici.cjs "captura=botiga&dia=20000&cofres=1&granats=90" 360 760 2
 const { rebots, confirma } = require('./comu.cjs');
@@ -149,7 +149,7 @@ module.exports = async (page, shot) => {
     must((await page.locator(`${D}.pres`).count()) === fets + 1 && (await page.locator('.full-assist > .boto').isDisabled()), 'avui ja no se’n pot recollir cap més');
     await shot('220-assistencia-fet.jpg');
   } else if (what === 'guia') {
-    // Amb ?cofres=1: hi ha una clau. La targeta de dalt porta als cofres, i en obrir-ne un es pot reclamar
+    // Amb ?guia=cofre i ?cofres=1: ja ha jugat, i hi ha una clau. La targeta de dalt porta als cofres, i en obrir-ne un es pot reclamar
     const diu = () => page.locator('.tira').getAttribute('data-id');
     must((await diu()) === 'cofre' && !(await page.locator('.tira.feta').count()), `la primera missió: ${await diu()}`);
     await page.click('.tira .premis [data-que]');
@@ -164,7 +164,7 @@ module.exports = async (page, shot) => {
     await page.waitForTimeout(700);
     must((await diu()) === 'cofre' && (await page.locator('.tira.feta').count()) === 1, 'el cofre obert no fa la missió');
     await shot('221-guia.jpg');
-    await page.click('.tira .boto');
+    await page.click('.tira .boto', { force: true }); // batega, i no s'està mai quiet
     await page.waitForTimeout(700);
     must((await confirma(page)).join() === 'de-safirs 40', 'el premi de la missió');
     // Amb fragments de sobra, la d'abans de tot és pujar l'heroi

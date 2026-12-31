@@ -612,7 +612,7 @@ export const PISTES = ['ulti', 'cofre', 'portal', 'indret', 'esclat', 'temps', '
 // distància de l'heroi; alhora: quants n'hi pot haver per terra dels que surten sols; perd: a partir de quina distància es perd; agafa: de com a prop se n'ha de passar.
 // fort, mini i tranquil: les possibilitats que té de deixar-ne un cada enemic fort, cada minicap i cada tranquil. tope: els que dona un mapa de nou minuts, com a
 // molt; cap: els del cap final, a part
-export const GRANATS = { primer: [15, 32], cada: [20, 38], lluny: [80, 145], alhora: 4, perd: 460, agafa: 13, fort: 0.12, mini: 1, tranquil: 1, tope: 18, cap: 4 };
+export const GRANATS = { primer: [8, 15], cada: [9, 16], lluny: [80, 145], alhora: 6, perd: 460, agafa: 13, fort: 0.2, mini: 1, tranquil: 1, tope: 36, cap: 4 };
 
 export const VIATGE = {
   dura: 300, avisos: [60, 10], ve: 2.4, desperta: 78, brot: 22,

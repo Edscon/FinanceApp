@@ -14,6 +14,11 @@ import * as A from './audio.js';
 
 const minuts = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const nomDe = (id) => (id === MAPA.FAR ? 'Viatge al far' : NITS[id].name);
+// El que s'ha de passar per obrir un mapa: un altre o, si n'hi ha dos que serveixen, qualsevol dels dos
+const quinCal = ({ de, grau }) => {
+  const [mapa, altre] = de.map((id) => tr(nomDe(id)));
+  return T(altre ? 'Venç {mapa} o {altre} ({grau})' : 'Venç {mapa} ({grau})', { mapa, altre, grau: tr(GRAUS[grau].name) });
+};
 
 // La creu dins d'un rombe que tanca una finestra, a cavall del cantó de dalt
 export function creu(onClick) {
@@ -95,7 +100,7 @@ function targeta(c, id) {
   if (!obert) {
     const n = MAPA.capsVencuts(save);
     const pany = el('div', 'cal');
-    const cal = far ? T('Venç el cap de {n} mapes ({m}/{n})', { n: MAPA.OBRE_FAR, m: n }) : T('Venç {mapa} ({grau})', { mapa: tr(nomDe(MAPA.abans(id))), grau: tr(GRAUS[MAPA.OBRE].name) });
+    const cal = far ? T('Venç el cap de {n} mapes ({m}/{n})', { n: MAPA.OBRE_FAR, m: n }) : quinCal(MAPA.CAL[id]);
     pany.append(iconEl('lock', 30), el('span', null, cal));
     card.append(pany);
     return card;

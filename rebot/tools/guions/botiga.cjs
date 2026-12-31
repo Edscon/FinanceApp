@@ -140,7 +140,7 @@ module.exports = async (page, shot) => {
       await page.click('[data-id=pack1] .euros');
       await confirma();
       const b = await desat();
-      must(b.safirs === a.safirs + 1000 && (k > 1 || b.heroes === a.heroes + 1), `el pack, ${k}: ${JSON.stringify([a, b])}`);
+      must(b.safirs === a.safirs + 1100 && (k > 1 || b.heroes === a.heroes + 1), `el pack, ${k}: ${JSON.stringify([a, b])}`);
       must(new RegExp(`${k}/3`).test(await page.locator('[data-id=pack1] .limit').innerText()), `no compta que ja en són ${k}`);
     }
     must((await page.locator('[data-id=pack1].fet').count()) === 1 && !(await page.locator('[data-id=pack1] .euros').count()), 'el quart no s’hauria de poder comprar');
@@ -172,7 +172,7 @@ module.exports = async (page, shot) => {
     await baixaA('[data-id=safirs2]');
     await be('els safirs');
     await foto('safirs');
-    for (const [n, hi] of [[1000, 0], [500, 0]]) {
+    for (const [n, hi] of [[1100, 0], [550, 0]]) {
       await page.click('[data-producte=safirs2]');
       await confirma();
       b = await desat();

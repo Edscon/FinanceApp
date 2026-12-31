@@ -10,7 +10,7 @@ import { finestra, creu, embolcall, fitxaDamunt } from './mapes-panell.js';
 import { casella, tretEl, valorEl } from './equip-panell.js';
 import { ambXifres, figuraEl, fitxa, fragmentEl, fragments, heroiNou } from './herois-panell.js';
 import { tretDiu } from './eixam-dades.js';
-import { caixaPremi } from './monedes-panell.js';
+import { caixaPremi, tincEl } from './monedes-panell.js';
 import { botoAnunci } from './venda-panell.js';
 import { posaFons } from './imatges.js';
 import { finsDia } from './temporada-panell.js';
@@ -608,6 +608,8 @@ function peus(c, peu, got, amb, fi, body) {
     const bot = el('div', 'botons');
     const quants = hi.nivells ? [1, COFRES.DEU] : [1];
     for (const k of quants) bot.append(botoObre(c, id, k));
+    // Si algun es paga amb safirs, els que es tenen: aquí la capçalera no es veu
+    if (quants.some((k) => COFRES.preu(save, id, k).amb === 'safir')) peu.append(tincEl(save, 'safirs'));
     peu.append(bot);
     // Continua sol mentre es pagui de la mateixa manera: si s'acaben les claus, s'atura i no gasta safirs sense dir-ho
     const p = COFRES.preu(save, id, n);

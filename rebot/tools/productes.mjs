@@ -1,5 +1,6 @@
 // productes.mjs — la llista dels productes que s'han de crear a Google Play: l'identificador, el nom i la descripció en cada idioma, i el preu base en euros.
 // Surt del mateix joc, així que sempre hi coincideix. Ús: node tools/productes.mjs > android/play/PRODUCTES.md
+import '../web/js/meta.js'; // el primer: és qui carrega els altres per ordre, com al joc
 import { PRODUCTES } from '../web/js/productes.js';
 import * as BOTIGA from '../web/js/botiga.js';
 import * as CORB from '../web/js/corb.js';

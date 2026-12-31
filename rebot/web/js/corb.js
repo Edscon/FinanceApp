@@ -20,21 +20,21 @@ export const GRUPS = ['dia', 'set', 'mes'];
 export const LOTS = {
   dia: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { torxes: 1, safirs: 10 } },
-    { id: 'corb_dia1', art: 'neu', name: 'Ració de guàrdia', que: { torxes: 6, granats: 300, safirs: 100 } },
-    { id: 'corb_dia2', art: 'garsa', name: 'El niu de la garsa', que: { frags: { 0: 28, 1: 8 }, safirs: 420 } },
-    { id: 'corb_dia3', art: 'farga', name: 'Caliu de farga', que: { peca: 2, granats: 3000, safirs: 500 } },
+    { id: 'corb_dia1', art: 'neu', name: 'Ració de guàrdia', que: { torxes: 6, granats: 300, safirs: 110 } },
+    { id: 'corb_dia2', art: 'garsa', name: 'El niu de la garsa', que: { frags: { 0: 28, 1: 8 }, safirs: 460 } },
+    { id: 'corb_dia3', art: 'farga', name: 'Caliu de farga', que: { peca: 2, granats: 3000, safirs: 650 } },
   ],
   set: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { torxes: 2, safirs: 40 } },
-    { id: 'corb_set1', art: 'caldera', name: 'L’olla del gripau', que: { frags: { 1: 18, 2: 6 }, granats: 1500, safirs: 1150 } },
-    { id: 'corb_set2', art: 'preso', name: 'El botí del carceller', que: { peca: 2, espelmes: 10, granats: 3000, safirs: 2700 } },
-    { id: 'corb_set3', art: 'celler', name: 'El celler de les gerres', que: { frags: { 1: 36, 2: 14, 3: 3 }, safirs: 4050 } },
+    { id: 'corb_set1', art: 'caldera', name: 'L’olla del gripau', que: { frags: { 1: 18, 2: 6 }, granats: 1500, safirs: 1270 } },
+    { id: 'corb_set2', art: 'preso', name: 'El botí del carceller', que: { peca: 2, espelmes: 10, granats: 3000, safirs: 3030 } },
+    { id: 'corb_set3', art: 'celler', name: 'El celler de les gerres', que: { frags: { 1: 36, 2: 14, 3: 3 }, safirs: 4460 } },
   ],
   mes: [
     { art: 'franc', name: 'De la butxaca del Corb', que: { torxes: 3, safirs: 100 } },
-    { id: 'corb_mes1', art: 'veta', name: 'La veta del menairó', que: { espelmes: 10, granats: 3600, safirs: 2400 } },
-    { id: 'corb_mes2', art: 'niu', name: 'La llocada de la Víbria', que: { frags: { 1: 60, 2: 24, 3: 5 }, safirs: 7500 } },
-    { id: 'corb_mes3', art: 'tresor', name: 'La cambra del rei', que: { frags: { 2: 30, 3: 8 }, peca: 3, granats: 12000, safirs: 12400 } },
+    { id: 'corb_mes1', art: 'veta', name: 'La veta del menairó', que: { espelmes: 10, granats: 3600, safirs: 2700 } },
+    { id: 'corb_mes2', art: 'niu', name: 'La llocada de la Víbria', que: { frags: { 1: 60, 2: 24, 3: 5 }, safirs: 8250 } },
+    { id: 'corb_mes3', art: 'tresor', name: 'La cambra del rei', que: { frags: { 2: 30, 3: 8 }, peca: 3, granats: 12000, safirs: 13640 } },
   ],
 };
 const onEs = (id) => {
@@ -135,7 +135,7 @@ export function pagat(save, id, dia, ara = Date.now()) {
 // ---------- La guardiola ----------
 
 export const GUARDIOLA = 'guardiola';
-export const MAX = 2000; // safirs que hi caben
+export const MAX = 2200; // safirs que hi caben
 const PER_PARTIDA = 100; // els que s'empassa en una partida, com a molt
 export const buida = () => ({ n: 0, cops: 0, vist: false });
 export const plena = (save) => save.guardiola.n >= MAX;
@@ -162,7 +162,7 @@ export function normalitza(s, raw, num) {
     for (const g of GRUPS) if (c[g] && typeof c[g] === 'object') s.corb[g] = { p: num(c[g].p), fets: LOTS[g].map((_, i) => i).filter((i) => Array.isArray(c[g].fets) && c[g].fets.includes(i)) };
   }
   const q = raw.guardiola;
-  if (q && typeof q === 'object') s.guardiola = { n: Math.min(MAX, num(q.n)), cops: num(q.cops), vist: !!q.vist };
+  if (q && typeof q === 'object') s.guardiola = { n: q.vist ? MAX : Math.min(MAX, num(q.n)), cops: num(q.cops), vist: !!q.vist }; // si ja s'havia vist plena, ho és encara que ara n'hi càpiguen més
   for (const id of [GUARDIOLA, ...GRUPS.flatMap((g) => LOTS[g].slice(1).map((l) => l.id))]) {
     const n = num(raw.comprats && raw.comprats[id]);
     if (n) s.comprats[id] = n;

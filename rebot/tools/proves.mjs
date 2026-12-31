@@ -1597,9 +1597,11 @@ test('les compres amb diners: els safirs, el doble el primer cop, i els packs d�
   const s = META.newSave();
   s.safirs = 0;
   BOTIGA.pagat(s, 'safirs1', 1);
-  assert.deepEqual([s.safirs, BOTIGA.doble(s, 'safirs1'), BOTIGA.doble(s, 'safirs2')], [160, false, true]);
+  assert.deepEqual([s.safirs, BOTIGA.doble(s, 'safirs1'), BOTIGA.doble(s, 'safirs2')], [176, false, true]);
   BOTIGA.pagat(s, 'safirs1', 1);
-  assert.equal(s.safirs, 240);
+  assert.equal(s.safirs, 264);
+  // El munt d'uns vint euros arriba per obrir deu cofres bons de cop
+  assert.ok(BOTIGA.SAFIRS.safirs4 >= COFRES.preu({ ...META.newSave(), safirs: 9999 }, 'or', COFRES.DEU).val);
   const dll = 20003 - ((20003 + 3) % 7); // un dilluns
   // Cada pack obre de debò l'heroi que ensenya, i encara en sobren per pujar-lo. Els llegendaris, primer; com a molt n'hi ha quatre
   const rs = BOTIGA.PACKS.map((p) => p.r);
@@ -1891,7 +1893,7 @@ test('la parada del Corb: el «×N» de cada lot és veritat, comptat amb els pr
     assert.ok(n >= 3 && n <= 5, `${x.id}: ×${n}`);
     assert.ok(CORB.valor(x.que) >= n * CORB.safirsPer(COMPRES.PRODUCTES[x.id].eur) - 1e-6, `${x.id} no arriba a ×${n}`);
   }
-  assert.deepEqual([CORB.vegades('guardiola', { safirs: CORB.MAX }), CORB.aLaBotiga('guardiola')], [4, 500]);
+  assert.deepEqual([CORB.vegades('guardiola', { safirs: CORB.MAX }), CORB.aLaBotiga('guardiola')], [4, 550]);
   // Qui no paga també té alguna cosa cada dia, cada setmana i cada mes
   for (const g of CORB.GRUPS) assert.ok(CORB.valor(CORB.LOTS[g][0].que) > 0);
 });
@@ -1909,15 +1911,17 @@ test('la guardiola: s’empassa safirs a cada partida, no en deixa escapar cap i
   assert.equal(CORB.engreixa(save, { kills: 1600 }), 0);
   const abans = save.safirs;
   assert.ok(CORB.potPagar(save, 'guardiola', 1));
-  assert.equal(CORB.pagat(save, 'guardiola', 1).premi.safirs, 2000);
-  assert.deepEqual([save.safirs - abans, save.guardiola, CORB.potPagar(save, 'guardiola', 1)], [2000, { n: 0, cops: 1, vist: false }, false]);
+  assert.equal(CORB.pagat(save, 'guardiola', 1).premi.safirs, CORB.MAX);
+  assert.deepEqual([save.safirs - abans, save.guardiola, CORB.potPagar(save, 'guardiola', 1)], [CORB.MAX, { n: 0, cops: 1, vist: false }, false]);
   // També s'engreixa a la masmorra, a l'Arena i als rebots
   MASMORRA.tanca(save, { safirs: 0, fanals: 0, kills: 400, level: 1 });
   ARENA.tanca(save, 20000, { t: 60, heroi: 'fanaler', kills: 400, level: 1 });
   assert.equal(save.guardiola.n, 20);
+  // Una que ja s'havia vist plena quan n'hi cabien menys, ho continua sent
+  assert.ok(CORB.plena(META.normalize({ guardiola: { n: 2000, cops: 0, vist: true } })));
   // Un desat estrany no la trenca, ni els lots
   const s = META.normalize({ guardiola: { n: 1e9, cops: -3 }, corb: { dia: { p: 5, fets: [0, 9, 'a', 2] }, set: 7 }, comprats: { guardiola: 2, corb_mes3: 1, res: 4 } });
-  assert.deepEqual([s.guardiola, s.corb, s.comprats], [{ n: 2000, cops: 0, vist: false }, { dia: { p: 5, fets: [0, 2] }, set: { p: 0, fets: [] }, mes: { p: 0, fets: [] } }, { corb_mes3: 1, guardiola: 2 }]);
+  assert.deepEqual([s.guardiola, s.corb, s.comprats], [{ n: CORB.MAX, cops: 0, vist: false }, { dia: { p: 5, fets: [0, 2] }, set: { p: 0, fets: [] }, mes: { p: 0, fets: [] } }, { corb_mes3: 1, guardiola: 2 }]);
 });
 
 // ---------- El passi de temporada ----------
@@ -8781,7 +8785,7 @@ test('la tria de mapa: al principi només hi ha la dificultat normal, i cada una
     assert.equal(partida(save, 'cementiri', g, true).puja, 0, `en tornar a guanyar la ${g}`);
     assert.deepEqual(obertes('cementiri'), [0, 1, 2, 3].map((n) => n <= g + 1));
   }
-  MAPA.SOLS.slice(1).forEach((id, i) => assert.deepEqual(obertes(id), i < 1 ? cap : [false, false, false, false], id));
+  MAPA.SOLS.slice(1).forEach((id, i) => assert.deepEqual(obertes(id), i < 2 ? cap : [false, false, false, false], id)); // passat l'Abisme, també s'ha obert la Farga
   // La que hi ha triada va per mapa, i es recorda
   assert.ok(MAPA.triaGrau(save, 'cementiri', 2) && !MAPA.triaGrau(save, 'panta', 2));
   assert.ok(MAPA.tria(save, 'cementiri'));
@@ -8794,21 +8798,28 @@ test('la tria de mapa: al principi només hi ha la dificultat normal, i cada una
   assert.deepEqual(META.normalize({ ...JSON.parse(JSON.stringify(META.newSave())), mapa: 'x' }).mapa, MAPA.buit());
 });
 
-test('la tria de mapa: els dos primers són oberts, i cada un dels altres s’obre passant l’Infern del d’abans', () => {
+test('la tria de mapa: els dos primers són oberts, la Farga s’obre passant l’Abisme de qualsevol dels dos, i cada un dels altres, l’Infern del d’abans', () => {
   const save = META.newSave();
   const oberts = (s) => MAPA.SOLS.filter((id) => MAPA.obert(s, id));
   const [a, b, c, d, e] = MAPA.SOLS;
-  assert.deepEqual([oberts(save), MAPA.SOLS.map(MAPA.abans)], [[a, b], [null, null, b, c, d]]);
+  assert.deepEqual([oberts(save), MAPA.SOLS.map((id) => (MAPA.CAL[id] || { de: null }).de)], [[a, b], [null, null, [a, b], [c], [d]]]);
   assert.ok(!MAPA.tria(save, c) && !MAPA.triaGrau(save, c, 0) && MAPA.tria(save, b));
-  // Passar l'Infern del primer no n'obre cap: el que compta és el del mapa d'abans
-  for (const g of [0, 1, 2]) partida(save, a, g, true);
-  assert.deepEqual(oberts(save), [a, b]);
-  for (const g of [0, 1]) partida(save, b, g, true);
-  assert.deepEqual(oberts(save), [a, b], 'amb el Difícil no n’hi ha prou');
-  partida(save, b, 2, false);
-  assert.deepEqual(oberts(save), [a, b], 'ni perdent a l’Infern');
-  partida(save, b, 2, true);
-  assert.deepEqual([oberts(save), MAPA.tria(save, c), MAPA.obert(save, MAPA.FAR)], [[a, b, c], true, false]);
+  // Per a la Farga, tant és el Cementiri com el Pantà, però cal passar-ne l'Abisme
+  for (const m of [a, b]) {
+    const s = META.newSave();
+    for (const g of [0, 1, 2]) partida(s, m, g, true);
+    assert.deepEqual(oberts(s), [a, b], `${m}: amb l’Infern no n’hi ha prou`);
+    partida(s, m, 3, false);
+    assert.deepEqual(oberts(s), [a, b], `${m}: ni perdent a l’Abisme`);
+    partida(s, m, 3, true);
+    assert.deepEqual([oberts(s), MAPA.tria(s, c), MAPA.obert(s, MAPA.FAR)], [[a, b, c], true, false], m);
+  }
+  // Qui ja hi havia jugat quan es demanava menys, hi pot continuar entrant
+  const hiEra = META.newSave();
+  partida(hiEra, c, 0, false);
+  assert.deepEqual(oberts(META.normalize(JSON.parse(JSON.stringify(hiEra)))), [a, b, c]);
+  for (const g of [0, 1, 2, 3]) partida(save, a, g, true);
+  partida(save, b, 0, true);
   for (const id of [c, d]) for (const g of [0, 1, 2]) partida(save, id, g, true);
   assert.deepEqual([oberts(save), MAPA.obert(save, MAPA.FAR)], [[a, b, c, d, e], true]);
   // Un mapa que ja s'havia vençut abans que n'hi hagués de tancats continua obert, i els altres no
@@ -9117,7 +9128,7 @@ test('l’Eixam, els granats: en surt un de tant en tant en un lloc qualsevol, s
   const [o] = s.gra.L;
   const [min, max] = ED.GRANATS.lluny;
   assert.ok(o.n === 1 && lluny(o) >= min - 0.01 && lluny(o) <= max + 0.01, `${lluny(o)}`);
-  // Si no s'hi va, s'hi està; i mai no n'hi ha més de quatre alhora
+  // Si no s'hi va, s'hi està; i mai no n'hi ha més de sis alhora
   passen(s, 600);
   assert.deepEqual([s.gra.n, s.gra.L.length, s.gra.L.includes(o)], [0, ED.GRANATS.alhora, true]);
   // Trepitjar-lo: se'n compta un. I si queda molt enrere, es perd
@@ -9141,7 +9152,7 @@ test('l’Eixam, els granats: en surt un de tant en tant en un lloc qualsevol, s
   }
   assert.deepEqual([t.gra.n, GRA.tope(t)], [ED.GRANATS.tope, ED.GRANATS.tope]);
   GRA.delCap(t, { x: 0, y: 0 });
-  assert.ok(t.gra.n === ED.GRANATS.tope + ED.GRANATS.cap && t.gra.n >= 20 && t.gra.n <= 24, 'el doble que abans, que n’hi havia deu');
+  assert.ok(t.gra.n === ED.GRANATS.tope + ED.GRANATS.cap && t.gra.n === 40, 'el doble que abans, que n’hi havia vint');
   // Surten a l'atzar: dues partides no els tenen al mateix lloc
   const de = (seed) => {
     const u = nit({ seed, un: true });

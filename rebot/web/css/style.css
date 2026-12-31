@@ -1685,6 +1685,9 @@ button.peca:active { transform: scale(0.94); }
 .pany::after { content: ''; position: absolute; inset: calc(var(--u) * -5); }
 .pany .icona { position: relative; filter: grayscale(1) brightness(0.75); opacity: 0.7; }
 .pany.posat .icona { filter: none; opacity: 1; }
+.tinc { flex: none; gap: calc(var(--u) * 5); min-height: calc(var(--u) * 25); padding: calc(var(--u) * 3) calc(var(--u) * 10); }
+.caixa.tinc b { color: #f1eadc; }
+.nivell-i-tinc { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 10); padding: 0 calc(var(--u) * 4); }
 .nivell-peca { margin: 0; text-align: center; font-size: calc(var(--u) * 13 * var(--t, 1)); font-weight: 600; color: var(--esperit); }
 .fitxa-peca.quieta, .fitxa-peca.quieta .targeta-peca { animation: none; }
 .fitxa-peca .boto.pujar { align-self: center; margin: 0; }
@@ -1706,7 +1709,7 @@ button.peca:active { transform: scale(0.94); }
 .fitxa-peca .accions { align-items: stretch; gap: calc(var(--u) * 7); margin: 0; }
 .fitxa-peca .accions .boto { flex: 1 1 0; align-self: stretch; min-width: 0; margin: 0; padding: calc(var(--u) * 7) calc(var(--u) * 4); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 13); line-height: 1.05; }
 .fitxa-peca .accions .preu { display: inline-flex; align-items: center; gap: calc(var(--u) * 2); }
-.fitxa-peca .accions .preu b { font-weight: 400; font-size: calc(var(--u) * 13.6); line-height: 1; color: #ff8a7e; }
+.fitxa-peca .accions .preu b { font-weight: 400; font-size: calc(var(--u) * 13.6); line-height: 1; color: #f1eadc; }
 .fitxa-peca .accions .ven .preu b { color: #b9e08f; }
 .fitxa-peca .accions .no .preu, .fitxa-peca .accions .boto:disabled { opacity: 0.5; }
 .fitxa-peca.nova .cap-peca .peca { animation: compra 0.5s ease; }

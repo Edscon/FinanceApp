@@ -3,8 +3,8 @@
 //   node tools/play.cjs tools/guions/corb.cjs "captura=parada&dia=20000&granats=300&idioma=es" 360 640 2
 //   node tools/play.cjs tools/guions/corb.cjs "captura=parada&dia=20000&granats=300&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/corb.cjs "captura=guardiola&dia=20000&guardiola=1240" 360 760 2
-//   node tools/play.cjs tools/guions/corb.cjs "captura=guardiola&dia=20000&guardiola=2000&compres=si" 360 760 2
-//   node tools/play.cjs tools/guions/corb.cjs "captura=guardiola&dia=20000&guardiola=2000&idioma=en&text=2" 320 600 1
+//   node tools/play.cjs tools/guions/corb.cjs "captura=guardiola&dia=20000&guardiola=2200&compres=si" 360 760 2
+//   node tools/play.cjs tools/guions/corb.cjs "captura=guardiola&dia=20000&guardiola=2200&idioma=en&text=2" 320 600 1
 const { confirma } = require('./comu.cjs');
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
@@ -116,7 +116,7 @@ module.exports = async (page, shot) => {
     must((await page.locator('.boto.baixa').count()) === 1, 'la creu no torna a l’inici');
   } else if (what === 'guardiola') {
     const n = +q.get('guardiola');
-    const plena = n >= 2000;
+    const plena = n >= 2200;
     must((await dot('.rombe[data-va=guardiola]')) === plena, 'el punt de la guardiola');
     await page.click('.rombe[data-va=guardiola]');
     await page.waitForSelector('.fitxa-guardiola', { timeout: 5000 });
@@ -133,9 +133,9 @@ module.exports = async (page, shot) => {
       if (paga) {
         await confirma(page);
         await espera();
-        must((await save('safirs')) === saf + 2000 && (await save('guardiola')).n === 0, 'la guardiola no dona els safirs');
+        must((await save('safirs')) === saf + 2200 && (await save('guardiola')).n === 0, 'la guardiola no dona els safirs');
       } else {
-        must((await save('guardiola')).n === 2000, 'sense pagar no s’ha de buidar');
+        must((await save('guardiola')).n === 2200, 'sense pagar no s’ha de buidar');
         await R(() => window.rebotBack());
         await espera();
         await R(() => window.rebotBack());

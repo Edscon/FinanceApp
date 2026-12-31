@@ -7,8 +7,9 @@ import { HEROES } from './data.js';
 export const FAR = DARRER;
 export const SOLS = MAPES.filter((id) => id !== FAR);
 export const TRIABLES = [...SOLS, FAR]; // per ordre, a la pantalla
-export const OBERTS = 2; // els primers mapes, oberts des del principi
-export const OBRE = 2; // els altres s'obren passant el d'abans en aquesta dificultat: l'Infern
+// Els dos primers mapes són oberts des del principi. Els altres s'obren passant-ne un de `de`, qualsevol, en la dificultat `grau`: la Farga, amb l'Abisme del
+// Cementiri o el del Pantà, perquè tots dos portin a algun lloc; la resta, amb l'Infern del d'abans
+export const CAL = { farga: { de: ['cementiri', 'panta'], grau: 3 }, vila: { de: ['farga'], grau: 2 }, geoda: { de: ['vila'], grau: 2 } };
 export const OBRE_FAR = 3; // quants caps diferents s'han d'haver vençut perquè s'hi pugui anar
 
 // El que hi ha al cofre de cada mapa, per dificultat: es cobra un sol cop, quan s'ha vençut. `cofres`: les claus d'aquests cofres
@@ -28,9 +29,9 @@ export const vencut = (save, id) => {
 export const capsVencuts = (save) => SOLS.filter((id) => vencut(save, id) > 0).length;
 // El far és obert quan s'han vençut prou caps, o si ja s'hi havia estat abans que hi hagués tria de mapa
 const farObert = (save) => capsVencuts(save) >= OBRE_FAR || !!(save.rec.viatge && Object.keys(save.rec.viatge).length);
-// Quin mapa s'ha de passar a l'Infern per obrir-ne un; null si no en cal cap. Un que ja s'havia vençut queda obert
-export const abans = (id) => (SOLS.indexOf(id) >= OBERTS ? SOLS[SOLS.indexOf(id) - 1] : null);
-export const obert = (save, id) => (id === FAR ? farObert(save) : !abans(id) || vencut(save, abans(id)) > OBRE || vencut(save, id) > 0);
+// Un on ja s'ha jugat no es torna a tancar, encara que canviï el que es demana per obrir-lo
+const jaHiEra = (save, id) => vencut(save, id) > 0 || Object.keys(save.mapa.marques[id] || {}).length > 0;
+export const obert = (save, id) => (id === FAR ? farObert(save) : !CAL[id] || CAL[id].de.some((m) => vencut(save, m) > CAL[id].grau) || jaHiEra(save, id));
 // Cada dificultat s'obre vencent el mapa en l'anterior
 export const grauObert = (save, id, n) => obert(save, id) && Number.isInteger(n) && n >= 0 && n <= MAX_GRAU && n <= (id === FAR ? save.rec.grau || 0 : vencut(save, id));
 // La que hi ha triada en un mapa
