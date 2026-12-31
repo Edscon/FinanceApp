@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.113",
- "nota_pla": "La 0.112 va afegir nou habilitats. La 0.113 canvia el so de les pestanyes per un d’un paquet lliure de sons per a jocs.",
+ "versio": "0.114",
+ "nota_pla": "La 0.113 va canviar el so de les pestanyes per un d’un paquet de sons. La 0.114 en posa un altre amb molta més força.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5403,6 +5403,18 @@
     "El d’abans ressonava mig segon i sonava molt més fort que la resta de botons. El nou dura una sisena part de segon i només en sobresurt una mica.",
     "L’autor i la llicència són als crèdits."
    ]
+  },
+  {
+   "nom": "So de les pestanyes, amb més força",
+   "versio": "0.114",
+   "estat": "fet",
+   "resum": "L’interruptor de la 0.113 era massa suau. Ara és un cop de ferro, d’un altre paquet de sons per a jocs, i se sent força més.",
+   "fet": [
+    "Mesurats 318 sons de sis paquets lliures: quant duren, quant cos tenen i com sortirien per l’altaveu d’un mòbil.",
+    "El d’abans era tan suau perquè tota la seva força durava unes quinze mil·lèsimes de segon. El nou és una planxa de ferro que ressona un cinquè de segon, i sona força més fort.",
+    "N’hi ha set més per triar, tots igual de forts que al joc.",
+    "Arreglat un error molt rar del combat final: amb la fusió Pluja, un cometa podia sortir sense posició i fer fallar el dibuix."
+   ]
   }
  ],
  "idees": {
@@ -6242,5 +6254,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.113 està lliurada, amb el so nou de canviar de pestanya. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
+ "pausa": "En pausa: la versió 0.114 està lliurada, amb un so de canviar de pestanya més fort. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
 }

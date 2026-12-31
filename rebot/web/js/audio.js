@@ -1251,7 +1251,7 @@ export function createEngine(ctx, obrer = null) {
     },
     // Interfície
     tap: (t) => cop(t, 'toc', 1, 0, 0.05),
-    // Canviar de pestanya: un interruptor gravat, sec
+    // Canviar de pestanya: un cop de ferro, d'un paquet de sons
     tab: (t) => cop(t, 'pestanya', 1, 0, 0),
     buy: (t) => {
       cop(t, 'moneda', 1.1);

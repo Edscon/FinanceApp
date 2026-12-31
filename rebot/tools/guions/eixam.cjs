@@ -2778,7 +2778,8 @@ module.exports = async (page, shot) => {
     }, base);
     await R(() => { const { s } = window.rebot.EIXAM.estat(); s.hero.hp = s.hero.maxHp = 40; });
     const fred = await mal();
-    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.boss.hp = s.boss.maxHp * 0.49; });
+    // Sense cap bomba a punt de petar: l'esquerdaria just quan s'encén
+    await R(() => { const { s } = window.rebot.EIXAM.estat(); s.foes = s.foes.filter((f) => f.type !== 'bomba'); s.boss.hp = s.boss.maxHp * 0.49; });
     must(await fins(3, 'E.s.boss.roent && E.s.boss.st !== "canvi"'), 'no es posa roent');
     const roent = await mal();
     must(fred === 100 && roent === 30, `roent rep ${roent} de ${fred}`);
@@ -2787,15 +2788,19 @@ module.exports = async (page, shot) => {
     await shot('309-eixam-forjador.jpg');
     // Llança bombes: si una li peta al costat, l'esquerda; s'atura, es refreda i rep de valent
     const aprop = 'E.s.foes.some((f) => f.type === "bomba" && !f.dead && Math.hypot(f.x - E.s.boss.x, f.y - E.s.boss.y) < 38)';
-    must(await fins(14, aprop), 'el Forjador no llança bombes');
-    await R(async (base) => {
-      const X = await import(`${base}js/eixam.js`);
-      const { s } = window.rebot.EIXAM.estat();
-      const B = s.boss;
-      const b = s.foes.filter((f) => f.type === 'bomba' && !f.dead).sort((u, v) => Math.hypot(u.x - B.x, u.y - B.y) - Math.hypot(v.x - B.x, v.y - B.y))[0];
-      X.fereix(s, b, 1e12, { raw: true });
-    }, base);
-    must(await fins(1.5, 'E.s.boss.daze > 0 && !E.s.boss.roent && E.s.boss.fred > 0'), 'la bomba no esquerda el Forjador');
+    let esquerda = false;
+    for (let i = 0; i < 4 && !esquerda; i++) { // entre la metxa i l'esclat, el Forjador se'n pot apartar: llavors, la següent
+      must(await fins(14, aprop), 'el Forjador no llança bombes');
+      await R(async (base) => {
+        const X = await import(`${base}js/eixam.js`);
+        const { s } = window.rebot.EIXAM.estat();
+        const B = s.boss;
+        const b = s.foes.filter((f) => f.type === 'bomba' && !f.dead).sort((u, v) => Math.hypot(u.x - B.x, u.y - B.y) - Math.hypot(v.x - B.x, v.y - B.y))[0];
+        if (b) X.fereix(s, b, 1e12, { raw: true });
+      }, base);
+      esquerda = await fins(1.5, 'E.s.boss.daze > 0 && !E.s.boss.roent && E.s.boss.fred > 0');
+    }
+    must(esquerda, 'la bomba no esquerda el Forjador');
     const esquerdat = await mal();
     must(esquerdat === 140, `esquerdat rep ${esquerdat}`);
     await R(() => { const E = window.rebot.EIXAM.estat(); E.avis = null; window.rebot.steps(2); });
