@@ -112,8 +112,8 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>En pausa: la versió 0.109 està lliurada, amb la pàgina principal neta, l’equip que es posa a mà i més granats als mapes</span>
-      <span>108 de 108 fases fetes · versió 0.109</span>
+      <span>En pausa: la versió 0.110 està lliurada, amb menys parades, millores que valen el doble cada tres nivells i la dificultat aplanada</span>
+      <span>109 de 109 fases fetes · versió 0.110</span>
     </div>
     <div class="barra"><i style="width:100%"></i></div>
   </section>
@@ -121,7 +121,7 @@
 
   <section class="bloc" aria-labelledby="pla">
     <h2 id="pla">Pla de millora</h2>
-    <p class="nota">Els vuit ajustos que vas demanar després de provar la 0.108 estan fets i provats. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.</p>
+    <p class="nota">La 0.110 va de jugabilitat: menys parades, tries que compten i una dificultat que puja sense salts. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.</p>
     <ol class="fases">
     <li class="grup"><h3>El que has demanat el 30 de desembre</h3></li>
     <li class="fase fet" id="fase-99">
@@ -598,9 +598,46 @@
       </div>
       </details>
     </li>
-    <li class="fase viu">
+    <li class="fase fet" id="fase-109">
       <div class="cap">
         <span class="num">109</span>
+        <h3>Jugabilitat: menys parades i sense salts</h3>
+        <span class="versio">v0.110</span>
+        <span class="estat">Fet</span>
+      </div>
+      <p class="resum">El que va sortir a la revisió crítica, mesurat amb milers de partides i arreglat.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 3 captures</summary>
+      <ul class="fet">
+        <li>Menys parades: una partida de deu minuts es para unes 50 vegades; abans, unes 75. Les que venien enganxades, amb menys de cinc segons entre l’una i l’altra, passen de 36 a 10.</li>
+        <li>Cofres corrents: s’obren sense parar el joc. El que ha tocat surt al costat de l’heroi i se’n va cap a la filera. La ruleta es queda per als dos primers cofres i per a tot el que és rar o llegendari. Els premis són els mateixos.</li>
+        <li>Pujades de nivell: després d’una parada es juga un mínim de cinc segons abans de la següent.</li>
+        <li>Triar compta: cada tres nivells, la millora d’un artefacte val el doble, i la targeta ho diu. Abans, triar a l’atzar donava gairebé el mateix que triar bé.</li>
+        <li>Minuts del mig: hi ha més enemics entre el minut 2 i el 7, quan gairebé no passava res. S’arriba a l’onada final amb més nivell, i ja no és un mur.</li>
+        <li>Dificultat sense salts: s’han mesurat els vint passos, de cada mapa i cada dificultat, en l’ordre en què s’hi arriba i amb el que es porta. La caiguda més forta d’un pas al següent era de 48 partides guanyades de cada cent, i ara és de 16.</li>
+        <li>La Geoda: el Marquès i el Talp feien la meitat de les morts. Ara avisen amb més temps i el Marquès llança menys vidres.</li>
+        <li>S’ha provat, i descartat, que cada mapa tingués un punt feble: buscar-lo no feia guanyar més.</li>
+        <li>La botiga es queda com estava.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/707-dificultat.png" alt="Partides guanyades a cada pas, abans i ara." width="720" height="1440" loading="lazy">
+          <figcaption>Partides guanyades a cada pas, abans i ara.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/708-cofre.jpg" alt="Un cofre corrent: el que ha tocat surt al camp, sense parar la partida." width="720" height="1440" loading="lazy">
+          <figcaption>Un cofre corrent: el que ha tocat surt al camp, sense parar la partida.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/709-doble.jpg" alt="La millora que val el doble, al nivell 6." width="720" height="1440" loading="lazy">
+          <figcaption>La millora que val el doble, al nivell 6.</figcaption>
+        </figure>
+      </div>
+      </details>
+    </li>
+    <li class="fase viu">
+      <div class="cap">
+        <span class="num">110</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>

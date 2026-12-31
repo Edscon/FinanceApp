@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.109",
- "nota_pla": "Els vuit ajustos que vas demanar després de provar la 0.108 estan fets i provats. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "versio": "0.110",
+ "nota_pla": "La 0.110 va de jugabilitat: menys parades, tries que compten i una dificultat que puja sense salts. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5301,6 +5301,37 @@
      "peu": "Els paquets de safirs, amb un 10 % més."
     }
    ]
+  },
+  {
+   "nom": "Jugabilitat: menys parades i sense salts",
+   "versio": "0.110",
+   "estat": "fet",
+   "resum": "El que va sortir a la revisió crítica, mesurat amb milers de partides i arreglat.",
+   "fet": [
+    "Menys parades: una partida de deu minuts es para unes 50 vegades; abans, unes 75. Les que venien enganxades, amb menys de cinc segons entre l’una i l’altra, passen de 36 a 10.",
+    "Cofres corrents: s’obren sense parar el joc. El que ha tocat surt al costat de l’heroi i se’n va cap a la filera. La ruleta es queda per als dos primers cofres i per a tot el que és rar o llegendari. Els premis són els mateixos.",
+    "Pujades de nivell: després d’una parada es juga un mínim de cinc segons abans de la següent.",
+    "Triar compta: cada tres nivells, la millora d’un artefacte val el doble, i la targeta ho diu. Abans, triar a l’atzar donava gairebé el mateix que triar bé.",
+    "Minuts del mig: hi ha més enemics entre el minut 2 i el 7, quan gairebé no passava res. S’arriba a l’onada final amb més nivell, i ja no és un mur.",
+    "Dificultat sense salts: s’han mesurat els vint passos, de cada mapa i cada dificultat, en l’ordre en què s’hi arriba i amb el que es porta. La caiguda més forta d’un pas al següent era de 48 partides guanyades de cada cent, i ara és de 16.",
+    "La Geoda: el Marquès i el Talp feien la meitat de les morts. Ara avisen amb més temps i el Marquès llança menys vidres.",
+    "S’ha provat, i descartat, que cada mapa tingués un punt feble: buscar-lo no feia guanyar més.",
+    "La botiga es queda com estava."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/707-dificultat.png",
+     "peu": "Partides guanyades a cada pas, abans i ara."
+    },
+    {
+     "fitxer": "shots/708-cofre.jpg",
+     "peu": "Un cofre corrent: el que ha tocat surt al camp, sense parar la partida."
+    },
+    {
+     "fitxer": "shots/709-doble.jpg",
+     "peu": "La millora que val el doble, al nivell 6."
+    }
+   ]
   }
  ],
  "idees": {
@@ -6096,5 +6127,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.109 està lliurada, amb la pàgina principal neta, l’equip que es posa a mà i més granats als mapes"
+ "pausa": "En pausa: la versió 0.110 està lliurada, amb menys parades, millores que valen el doble cada tres nivells i la dificultat aplanada"
 }

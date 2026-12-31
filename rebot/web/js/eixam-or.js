@@ -29,7 +29,7 @@ const LLUNA = EQ.lluna;
 // or.veu: el número que es llegeix, que corre darrere del de debò. or.M: les monedes que hi van volant. or.apunt: ja n'hi ha prou per a un cofre.
 // senyals.L: els que s'estan veient. pop: les de la filera que fan un bot. cd: quan es va veure l'últim de cada una. volen: el que acaba de sortir
 // d'un cofre i va cap al seu lloc.
-export const nou = () => ({ or: { veu: 0, pop: 0, apunt: false, nou: 0, M: [], x: 0, y: 0 }, senyals: { L: [], pop: {}, cd: {}, volen: [] } });
+export const nou = () => ({ or: { veu: 0, pop: 0, apunt: false, nou: 0, M: [], x: 0, y: 0 }, senyals: { L: [], pop: {}, cd: {}, volen: [], surten: [] } });
 
 // ---------- Els cofres del camp ----------
 
@@ -74,6 +74,48 @@ export function preus(E) {
     ctx.stroke();
     if (!c.premi) cosa(E, 'coin', x + 9, y, 11, 0, 1, 1, pot ? 1 : 0.65);
     retol(ctx, p, x + (c.premi ? 7 : 16.5), y + 0.6, 11, pot ? '#ffe39a' : '#a8a297', 'left');
+  }
+}
+
+// El que surt d'un cofre corrent, al lloc on hi havia el preu: la icona i el nom, amb el color de la raresa. Al cap d'un moment, la icona se'n va a baix.
+// q: { x, y (el cofre), icon, nom, color, id, n: quantes se'n porten, si és una troballa; 0, si és un artefacte que puja }
+const SURT = { T: 1.5, vola: 1.15, m: 17 };
+export function mostra(E, q) {
+  const L = E.senyals.surten;
+  if (L.length > 3) L.shift();
+  L.push({ ...q, t: 0, fora: false, alt: altDe(E, q) });
+}
+// A quina alçada va: a sobre del cofre o, si l'heroi és allà mateix, a sobre de la seva barra de vida
+function altDe(E, q) {
+  const { hero } = E.s;
+  const y = q.y - 33;
+  return Math.abs(q.x - hero.x) < 70 && y > hero.y - 68 && y < hero.y + 14 ? hero.y - 68 : y;
+}
+export function surten(E) {
+  const { ctx, cv, u } = E.v;
+  for (const q of E.senyals.surten) {
+    const k = clamp(q.t / 0.24, 0, 1);
+    const puja = ACC.calm ? 1 : surt(k) + 0.22 * Math.sin(k * Math.PI);
+    const a = clamp((SURT.T - q.t) / (SURT.T - SURT.vola), 0, 1); // quan la icona se'n va, el nom s'esborra
+    ctx.font = '11.5px "Rebot Tinta", sans-serif';
+    const w = SURT.m + 15 + ctx.measureText(q.nom).width;
+    // Sempre sencer dins de la pantalla; si a dalt hi ha el marcador, a sota del cofre
+    const [x0, x1] = [E.cam.x + (7 * u - E.ox) / E.S + w / 2, E.cam.x + (cv.width - 7 * u - E.ox) / E.S - w / 2];
+    const x = clamp(q.x, x0, Math.max(x0, x1));
+    const baix = noHiCap(E, x - w / 2, q.alt) || noHiCap(E, x + w / 2, q.alt) || !esVeu(E, x, q.alt - 13);
+    const y = baix ? Math.max(q.y, E.s.hero.y) + 20 : q.alt + 14 * (1 - puja);
+    q.a = [x - w / 2 + 6 + SURT.m / 2, y];
+    ctx.globalAlpha = a * Math.min(1, k * 3);
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - 11, w, 22, 11);
+    ctx.fillStyle = 'rgba(20,18,26,0.92)';
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = q.color;
+    ctx.stroke();
+    retol(ctx, q.nom, x - w / 2 + SURT.m + 9, y + 0.6, 11.5, q.color, 'left');
+    if (!q.fora || !q.n) cosa(E, q.icon, ...q.a, SURT.m * puja);
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -505,7 +547,7 @@ export function filera(E) {
   ctx.fillStyle = 'rgba(14,13,18,0.5)';
   ctx.fill();
   Tr.ordre.forEach((id, i) => {
-    if (S.volen.some((v) => v.id === id && Tr.n[id] === v.n && v.n === 1)) return; // encara hi va
+    if (Tr.n[id] === 1 && [...S.volen, ...S.surten].some((v) => v.id === id && v.n === 1 && !v.fora)) return; // encara hi va
     const [x, y] = lloc(E, i);
     const pop = S.pop[id] || 0;
     if (pop) {
@@ -524,12 +566,12 @@ export function filera(E) {
     const [x, y] = lloc(E, i);
     const k = v.t / v.T;
     const f = k * k * (3 - 2 * k);
-    const m = q * (3 - 2 * f);
+    const m = q * (v.gran + (1 - v.gran) * f);
     ctx.drawImage(icon(iconaDe(v.id), Math.round(q * 3)), v.x + (x - v.x) * f - m / 2, v.y + (y - v.y) * f - Math.sin(k * Math.PI) * 26 * u - m / 2, m, m);
   }
 }
-// Fa que una troballa acabada de guanyar vagi cap a la filera. (x, y): d'on surt, en píxels
-export const vola = (E, id, x, y, i = 0) => E.senyals.volen.push({ id, n: E.s.tro.n[id], x, y, t: -0.07 * i, T: 0.46 });
+// Fa que una troballa acabada de guanyar vagi cap a la filera. (x, y): d'on surt, en píxels. gran: com de grossa comença
+export const vola = (E, id, x, y, i = 0, gran = 3) => E.senyals.volen.push({ id, n: E.s.tro.n[id], x, y, gran, t: -0.07 * i, T: 0.46 });
 
 // ---------- El pas del temps ----------
 
@@ -539,6 +581,14 @@ export function avanca(E, dt) {
   if (S.L.some((o) => o.life >= o.max)) S.L = S.L.filter((o) => o.life < o.max);
   for (const id in S.pop) if ((S.pop[id] -= dt * 2.6) <= 0) delete S.pop[id];
   for (const v of S.volen) if ((v.t += dt) >= v.T) S.pop[v.id] = 1;
+  for (const q of S.surten) {
+    q.alt += (altDe(E, q) - q.alt) * Math.min(1, dt * 14);
+    if ((q.t += dt) < SURT.vola || q.fora || !q.a) continue;
+    q.fora = true;
+    if (q.n) vola(E, q.id, (q.a[0] - E.cam.x) * E.S + E.ox, (q.a[1] - E.cam.y) * E.S + E.oy, 0, 1.3);
+    else E.pops[q.id] = 1;
+  }
+  if (S.surten.some((q) => q.t >= SURT.T)) S.surten = S.surten.filter((q) => q.t < SURT.T);
   if (S.volen.some((v) => v.t >= v.T)) S.volen = S.volen.filter((v) => v.t < v.T);
   for (const m of or.M) if ((m.t += dt) >= m.T) or.pop = Math.min(1, or.pop + 0.6);
   if (or.M.some((m) => m.t >= m.T)) or.M = or.M.filter((m) => m.t < m.T);

@@ -594,6 +594,7 @@ export const TEXTS = {
   'Mestria {n}/{total}': ['Maestría {n}/{total}', 'Mastery {n}/{total}', '숙련도 {n}/{total}'],
   'Variant: {name}': ['Variante: {name}', 'Variant: {name}', '변형: {name}'],
   'S’obre amb els tres reptes. Mentrestant jugues amb {name}.': ['Se abre con los tres retos. Mientras tanto juegas con {name}.', 'Unlocks with the three challenges. Until then you play with {name}.', '세 가지 도전을 완료하면 열립니다. 그때까지는 {name}(으)로 플레이합니다.'],
+  'Doble': ['Doble', 'Double', '두 배'],
   'Nivell {n}': ['Nivel {n}', 'Level {n}', '레벨 {n}'],
   'Nv. {n}': ['Nv. {n}', 'Lv. {n}', 'Lv. {n}'],
   'Ajustos': ['Ajustes', 'Settings', '설정'],

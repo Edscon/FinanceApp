@@ -2910,7 +2910,10 @@ export function pinta(E) {
     plaques(E);
     IND.plaques(E);
   }
-  if (!E.obert) OR.preus(E);
+  if (!E.obert) {
+    OR.preus(E);
+    OR.surten(E);
+  }
   plaMercader(E);
   FX.drawTop(ctx, fx, E.res);
   voresSobre(E);

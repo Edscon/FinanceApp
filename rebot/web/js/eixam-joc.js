@@ -95,7 +95,7 @@ const escenari = (v, s, save, o) => ({
   compas: new Map(), vists: new Set(), estrena: null, focus: 0, tapat: 0, tapatCap: 0, multitud: 0, marques: new Map(), // quan torna a atacar cada artefacte, els que ja s'han estrenat i el que ho fa ara
   racons: [0, 0], // fins on arriba el que hi ha escrit als dos racons de dalt
   llanca: false, teclat: false, // s'ha demanat la ulti; i es juga amb el teclat
-  avis: null, cua: [], pista: '', desar: false, fosa: 1, cauT: 0, sols: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
+  avis: null, cua: [], aire: 99, oberts: [], caiguts: [], pista: '', desar: false, fosa: 1, cauT: 0, sols: 0, fiT: 0, gel: 0, lent: 0, arrenca: 0, pausat: false, fet: false,
   ratxa: 0, ratxaT: 0, apres: { camina: 0, fuets: 0, fortes: 0, vist: {} }, gest: false,
   ...net(),
   ...OR.nou(), // l'or, els cofres i les troballes
@@ -659,6 +659,7 @@ function passa(ev) {
       A.play('deny', undefined, 0.3);
       break;
     case 'cofre':
+      E.oberts.push([ev.x, ev.y]);
       FX.sparks(fx, ev.x, ev.y - 10, 16, PAL.gold, 130);
       FX.dust(fx, ev.x, ev.y, 5, '#8a7763', 50);
       anell(ev.x, ev.y - 6, 6, 40, PAL.gold, 0.45, 2.4, true);
@@ -1204,6 +1205,7 @@ function passa(ev) {
         FX.num(fx, ev.x, ev.y - 14, `+${ev.n}`, PAL.gold, 8);
         OR.moneda(E, ev.x, ev.y, 3);
       }
+      else if (ev.k === 'cofre') E.caiguts.push([ev.x, ev.y]);
       else if (ev.k === 'iman') anell(ev.x, ev.y, 100, 8, PAL.spirit, 0.45, 2, true);
       break;
     case 'gerra':
@@ -1378,6 +1380,24 @@ function tira(o, L, min) {
   cartes[FI] = premi;
   return { cartes, premi };
 }
+// Un cofre corrent no para la partida: s'obre allà mateix, es llegeix què ha tocat i se'n va al seu lloc. La ruleta es guarda per als primers de cada
+// partida, per quan en surt una cosa rara o millor i per quan en surt més d'una.
+const RULETES = 2;
+const raresaQue = (o) => (o.k === 'tro' ? TROBALLES[o.id].rar : o.rar);
+function obreCofre(got, L, fusta, [x, y] = [E.s.hero.x, E.s.hero.y - 18]) {
+  const [o] = got;
+  if (E.auto || got.length > 1 || E.girs < RULETES || raresaQue(o) > 1) return ensenya(got, L, fusta);
+  const { color } = o.k === 'tro' ? raresaDe(o.id) : RARESES[o.rar];
+  A.play('obre_cofre', { or: !fusta });
+  A.play('targeta', { k: raresaQue(o), i: 0, d: 0.16 }, 0);
+  A.buzz(8);
+  OR.mostra(E, { x, y, icon: dibuixDe(o), color, nom: o.k === 'tro' ? put(tr(TROBALLES[o.id].name) + (o.n > 1 ? ` ×${o.n}` : '')) : put(nomTot(o)), id: o.id, n: o.k === 'tro' ? o.n : 0 });
+  if (o.k !== 'tro' || !PROESA.trobada(E.save, o.id)) return;
+  // La primera vegada que es troba, un rètol en diu l'efecte, sense parar
+  E.desar = true;
+  const [a, b = ''] = tr(TROBALLES[o.id].desc).split('{x}');
+  avisa({ text: TROBALLES[o.id].name, sub: put(a + (b ? num(xifra(o.id, o.n)) : '') + b), icones: [iconaDe(o.id)], color, dur: 3 });
+}
 // Ensenya el que ha sortit d'un cofre, que ja està donat. fusta: és un dels del camp. titol: el que hi va a sobre, si no és un cofre qualsevol. min: la raresa
 // que tenen com a mínim les pujades. Qui juga sol (E.auto) només en veu l'avís.
 export function ensenya(got, L, fusta, titol = '', min = 1) {
@@ -1416,16 +1436,19 @@ function fonSol(s) {
   s.fondre = false;
 }
 
+const AIRE = 5; // segons de joc que hi ha d'haver entre l'última parada i una pujada de nivell
+const ENGANXAT = 0.15; // i el marge perquè compti com la mateixa parada
 // Els panells: la tria de cada nivell, el que surt dels cofres i les fusions dels fanals i del tresor dels caps
-function panells() {
+function panells(dt) {
   const { s } = E;
+  E.aire = UI.isOpen() || E.pausat ? 0 : E.aire + dt;
   if (UI.isOpen() || E.pausat || E.pas || E.fet || s.phase !== 'joc' || E.cossos.length) return; // si cau un cap, primer es veu com cau
   // Els cofres: primer els del camp, que s'acaben d'obrir, i després els que han deixat els altres
-  if (s.tro.cua > 0) return void ensenya(X.obreCofre(s), [], true);
+  if (s.tro.cua > 0) return void obreCofre(X.obreCofre(s), [], true, E.oberts.shift());
   if (s.chests > 0) {
     s.chests--;
     const L = pujables(s);
-    return void ensenya(X.openChest(s), L, false);
+    return void obreCofre(X.openChest(s), L, false, E.caiguts.shift());
   }
   if (s.tresors > 0) {
     // El tresor d'un cap final: la ruleta de tres tires i, si n'hi ha per fondre, el fornal
@@ -1513,7 +1536,8 @@ function panells() {
     PANELL.altar({ s, gran: s.indrets.tria === 'gran', ofertes: L, preu: X.preuTotes(s), save: E.save, onPick: pren });
     return;
   }
-  if (s.pending > 0) {
+  // Les pujades no venen enganxades a una altra parada: o surten tot seguit, com si fos la mateixa, o s'esperen una estona de joc
+  if (s.pending > 0 && (E.auto || E.aire < ENGANXAT || E.aire >= AIRE)) {
     const L = X.offers(s);
     const pren = (o) => {
       X.take(s, o);
@@ -1721,7 +1745,7 @@ function anima(dt) {
   UD.avanca(E, dt);
   if (s.far) FD.avanca(E, dt);
   E.xp += (s.xp / s.need - E.xp) * Math.min(1, 12 * dt);
-  if (E.nivellT > 0 && !UI.isOpen()) E.nivellT = Math.max(0, E.nivellT - dt * 2);
+  if (E.nivellT > 0 && !UI.isOpen()) E.nivellT = Math.max(s.pending ? 0.6 : 0, E.nivellT - dt * 2); // el nivell es queda encès mentre la tria s'espera
   E.malT = Math.max(0, E.malT - dt);
   if ((E.ratxaT -= dt) <= 0) E.ratxa = 0;
   if (s.boss) E.capHp = Math.max(s.boss.hp / s.boss.maxHp, E.capHp - dt * 0.12);
@@ -1865,7 +1889,7 @@ export function tick(dt, cec = false) {
       for (const ev of s.events.splice(0)) passa(ev);
     }
   }
-  panells();
+  panells(dt);
   if (!E) return;
   for (const ev of s.events.splice(0)) passa(ev);
   anima(dt);

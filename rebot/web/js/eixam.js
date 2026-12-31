@@ -259,7 +259,8 @@ export function carta(s, id, rar = 0, r = s.rnd) {
   const a = owned(s, id);
   if (!a) return { id, lvl: Math.max(1, rar), mes: 0, rar, m: rar === 1 ? PU.millora({ ids: [id] }, 0, r) : null };
   if (!isMax(a)) return { id, lvl: a.lvl + 1, mes: 0, rar, m: rar ? PU.millora(a, rar - 1, r) : null };
-  return { id, lvl: MAX_LVL, mes: (a.mes || 0) + 1, rar, m: PU.millora(a, rar, r) };
+  const o = { id, lvl: MAX_LVL, mes: (a.mes || 0) + 1, rar };
+  return { ...o, m: PU.millora(a, rar, r, PU.esFita(o) ? PU.PUJA.fita[1] : 1) };
 }
 // Es queda el que diu una targeta
 function puja(s, o) {

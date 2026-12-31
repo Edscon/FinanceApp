@@ -2,6 +2,7 @@
 // cada moneda, i fins on s'arriba. Les partides no es juguen: si es guanyen o no surt del poder de l'heroi (vegeu economia-dades.mjs).
 // Ús: node tools/economia.mjs [dies] [jugadors]
 //   QUI=franc,anuncis,passis,gros (qui juga: vegeu PERFILS)   ESTONA=45 (minuts que juga cada dia)   DETALL=1 (d'on surt i on va cada moneda)
+//   ARRIBA=1 (amb què s'arriba per primer cop a cada mapa i dificultat: d'aquí surten els passos de corba.mjs)
 import { newSave, bankSwarm, bankMes, millora, preuMillora, quantes, potMillorar, levelUp, canLevel, pickHero, metaOf } from '../web/js/meta.js';
 import { poder } from '../web/js/poder.js';
 import { FONS, GRAUS, MAX_GRAU } from '../web/js/eixam-dades.js';
@@ -71,8 +72,15 @@ function jugador(quin, llavor) {
   let jugades = 0;
   const safirsA = { herois: 0, equip: 0 }; // els que se n'han gastat en cada cosa
   const estats = {};
+  const arriba = {}; // el primer cop a cada mapa i dificultat: amb què s'hi va, quin dia, i quantes partides costa passar-lo
   const paga = (id) => (euros += PRODUCTES[id].eur);
   const surt = (x) => x || {};
+
+  // El que es porta ara mateix
+  function porta() {
+    const posades = EQUIP.LLOC_IDS.map((l) => EQUIP.posada(save, l)).filter(Boolean);
+    return { poder: poder(save), nivell: nivellHeroi(), millores: quantes(save), peces: posades.length, grau: posades.length ? mitjana(posades.map((p) => p.r)) : -1, peca: mitjana(posades.map((p) => p.l)) };
+  }
 
   // ---------- Una partida de l'Eixam ----------
   function partida(dia, ara) {
@@ -86,6 +94,10 @@ function jugador(quin, llavor) {
     if (!L.length) return 0;
     const q = L.sort((a, b) => b.p - a.p || a.id.localeCompare(b.id))[0];
     const won = rnd() < q.p;
+    if (!q.fons) {
+      const a = (arriba[`${q.id} ${q.grau}`] ||= { ...porta(), dia: dia - DIA0, partida: jugades + 1, cops: 0 });
+      a.cops++;
+    }
     const R = PARTIDA(q.grau, won, rnd);
     MAPA.triaGrau(save, q.id, q.grau);
     const vida = won ? Math.min(1, Math.max(0.05, q.p * (0.6 + 0.8 * rnd()))) : 0;
@@ -215,7 +227,7 @@ function jugador(quin, llavor) {
       };
     }
   }
-  return { estats, llibre };
+  return { estats, llibre, arriba };
 }
 
 const med = (L) => L.sort((a, b) => a - b)[Math.floor(L.length / 2)];
@@ -226,6 +238,15 @@ for (const quin of (ENV.QUI || 'franc,anuncis,passis,gros').split(',')) {
   for (const d of VISTES) {
     const m = (f) => med(J.map((j) => f(j.estats[d])));
     console.log(`  ${String(d).padStart(3)}  ${String(m((e) => e.poder)).padStart(6)}  ${String(m((e) => e.nivell)).padStart(4)}${['·', '+', '++', '★'][m((e) => e.rar)].padEnd(2)}  ${`${m((e) => e.herois)} (${[0, 1, 2, 3].map((r) => m((e) => e.ll[r])).join('/')})`.padStart(16)}  ${String(m((e) => e.millores)).padStart(7)}   ${m((e) => e.grau).toFixed(1).padStart(9)}, ${m((e) => e.pl).toFixed(0).padStart(2)}  ${String(m((e) => e.cofre)).padStart(12)}   ${GRAUS.map((_, g) => m((e) => e.mapes[g])).join('/').padEnd(14)} ${String(m((e) => e.fons)).padStart(8)} (${m((e) => e.tots).toFixed(0)})  ${String(m((e) => e.jugades)).padStart(18)}  ${m((e) => e.euros).toFixed(0).padStart(5)}`);
+  }
+  if (ENV.ARRIBA) {
+    console.log('  primer cop a…       hi arriben  dia  partida  poder  heroi  millores  peces (grau, nivell)  partides per passar-lo');
+    const claus = [...new Set(J.flatMap((j) => Object.keys(j.arriba)))].map((k) => [k, J.map((j) => j.arriba[k]).filter(Boolean)]);
+    for (const [k, L] of claus.map(([k, L]) => [k, L, med(L.map((a) => a.partida))]).sort((a, b) => a[2] - b[2])) {
+      const m = (f) => med(L.map(f));
+      const [id, g] = k.split(' ');
+      console.log(`  ${`${id} ${GRAUS[g].id}`.padEnd(18)} ${`${L.length}/${N}`.padStart(9)}  ${String(m((a) => a.dia)).padStart(4)}  ${String(m((a) => a.partida)).padStart(6)}  ${String(m((a) => a.poder)).padStart(6)}  ${String(m((a) => a.nivell)).padStart(4)}  ${String(m((a) => a.millores)).padStart(7)}  ${String(m((a) => a.peces)).padStart(6)} (${m((a) => a.grau).toFixed(1)}, ${m((a) => a.peca).toFixed(1)})  ${mitjana(L.map((a) => a.cops)).toFixed(1).padStart(10)}`);
+    }
   }
   if (ENV.DETALL) {
     const fonts = [...new Set(J.flatMap((j) => Object.keys(j.llibre)))];

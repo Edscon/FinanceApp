@@ -169,6 +169,12 @@
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&trob=totes&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=drapaire&trob=totes&idioma=en&text=2" 320 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=cofre&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:2,tall:1&temps=40&nivell=4" 360 760 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=alvol&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:3&temps=90&nivell=7" 360 720 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=alvol&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:3&temps=90&nivell=7&idioma=ko" 320 568 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=alvol&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:3,tall:3&temps=90&nivell=7&idioma=en&calma=1" 390 844 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=doble&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:5,tall:5,espurna:5&temps=300&nivell=14" 360 720 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=doble&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:5,tall:5,espurna:5&temps=300&nivell=14&idioma=ko" 320 568 2
+//   node tools/play.cjs tools/guions/eixam.cjs "captura=doble&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:5,tall:5,espurna:5&temps=300&nivell=14&idioma=es" 320 568 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ruleta&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:2,tall:1&troballes=llima:2,capsa&temps=90&fanals=1&nivell=7" 360 760 2
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ruleta&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:2,tall:1&troballes=llima:2,capsa&temps=90&fanals=1&nivell=7&idioma=es" 360 640 1
 //   node tools/play.cjs tools/guions/eixam.cjs "captura=ruleta&mode=eixam&seed=3&fet=no&mercat=no&arts=orbes:2,tall:1&troballes=llima:2,capsa&temps=90&fanals=1&nivell=7&idioma=en&text=2&calma=1" 320 640 1
@@ -1618,6 +1624,105 @@ module.exports = async (page, shot) => {
     must(f.preu > 14 && f.n === d.n && f.vist >= 1 && !/prou or/.test(f.pista || ''), `després del primer cofre: ${JSON.stringify(f)}`);
     return;
   }
+  if (what === 'alvol') {
+    // Un cofre corrent s'obre sense parar la partida i diu què ha tocat allà mateix; la ruleta, per als primers i per al que és rar. I una pujada de nivell no ve enganxada a l'última parada
+    const quin = q.get('idioma') || '';
+    await R(() => {
+      const E = window.rebot.EIXAM.estat();
+      E.save.stats.nits = 3;
+      Object.assign(E.apres, { camina: 9, fuets: 9 });
+      E.s.need = E.s.hero.inv = 1e9;
+      E.pilot = () => ({ x: 0, y: 0 });
+      // La raresa del que surt depèn de l'atzar: es tria la partida que toca
+      window.cofre = (rar, seguits = 400) => {
+        const { s } = E;
+        for (let i = 0; i < seguits; i++) {
+          s.chests = 1;
+          E.caiguts.push([s.hero.x, s.hero.y]);
+          const abans = s.slots.map((a) => a.mes || 0).join();
+          const tenia = JSON.stringify(s.slots);
+          E.senyals.surten.length = 0;
+          window.rebot.EIXAM.tick(1 / 60);
+          const m = document.querySelector('.vel.on.ruleta');
+          if (!!m === rar) return { parada: !!m, surt: E.senyals.surten.length, abans, tenia };
+          if (m) return null; // que qui ho demana la tanqui
+        }
+        return null;
+      };
+    });
+    await sensAvisos();
+    const demana = async (rar) => {
+      for (let i = 0; i < 30; i++) {
+        const r = await R((k) => window.cofre(k), rar);
+        if (r) return r;
+        await surtRuleta();
+      }
+      return null;
+    };
+    // Els dos primers de la partida, amb ruleta sempre
+    await R(() => { window.rebot.EIXAM.estat().girs = 0; });
+    for (const n of [1, 2]) {
+      const r = await R(() => window.cofre(true, 1));
+      must(r && r.parada, `el cofre ${n} de la partida no fa girar la ruleta`);
+      await surtRuleta();
+    }
+    // Després, un de corrent no para res, i el nom surt sencer a la pantalla, sense tapar l'heroi ni la seva vida
+    const r = await demana(false);
+    must(r && r.surt === 1 && !(await obert()), `un cofre corrent: ${JSON.stringify(r)}`);
+    await fins(0.4);
+    const on = await R(() => { const E = window.rebot.EIXAM.estat(); const [o] = E.senyals.surten; return { nom: o.nom, y: o.a[1], hero: E.s.hero.y, corre: !window.rebot.UI.isOpen() }; });
+    must(on.nom && on.y <= on.hero - 60 && on.corre, `on surt: ${JSON.stringify(on)}`);
+    await shot(quin ? `eixam-alvol-${quin}.jpg` : 'eixam-alvol.jpg');
+    await fins(1.4);
+    must((await mira('E.senyals.surten.length')) === 0, 'no se’n va');
+    // Una de rara sí que para
+    const g = await demana(true);
+    must(g && g.parada, 'una cosa rara no fa girar la ruleta');
+    // Amb la ruleta oberta es puja un nivell: surt tot seguit, com si fos la mateixa parada
+    await R(() => { window.rebot.EIXAM.estat().s.pending = 1; });
+    for (let i = 0; i < 40 && (await R(() => !!document.querySelector('.vel.on.ruleta'))); i++) {
+      await page.waitForTimeout(120);
+      await R(() => document.querySelector('.vel.on.ruleta') && window.rebotBack());
+    }
+    await R(() => window.rebot.steps(2));
+    must(await page.locator('.eixam-tria').count(), 'la pujada no surt tot seguit de la ruleta');
+    await page.waitForTimeout(400);
+    await page.locator('.eixam-tria .carta').first().click();
+    await page.waitForTimeout(500);
+    // I una altra al cap d'un segon s'espera que s'hagi jugat una estona
+    await fins(1);
+    await R(() => { window.rebot.EIXAM.estat().s.pending = 1; });
+    must(!(await fins(3)) && !(await obert()), 'la pujada següent no s’espera');
+    await fins(2.5);
+    must(await page.locator('.eixam-tria').count(), 'la pujada no arriba');
+    const sense = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
+    must(!sense.length, `sense traduir: ${JSON.stringify(sense)}`);
+    return;
+  }
+  if (what === 'doble') {
+    // Cada tres nivells passat el 3, la pujada val el doble, i la targeta ho diu
+    const quin = q.get('idioma') || '';
+    await R(() => { const E = window.rebot.EIXAM.estat(); E.save.stats.nits = 3; E.s.need = E.s.hero.inv = 1e9; E.pilot = () => ({ x: 0, y: 0 }); });
+    await fins(0.3);
+    let n = 0;
+    for (let i = 0; i < 12 && !n; i++) {
+      await R(() => { const E = window.rebot.EIXAM.estat(); E.aire = 99; E.s.pending = 1; window.rebot.steps(1); });
+      await page.waitForTimeout(400);
+      n = await page.locator('.eixam-tria .fita').count();
+      const f = await cap();
+      must(!f.length, `fora de lloc: ${f.join(' · ')}`);
+      if (!n) {
+        await R(() => { window.rebot.EIXAM.estat().s.gold = 1e4; });
+        await page.locator('.eixam-tria .carta').first().click();
+        await page.waitForTimeout(400);
+      }
+    }
+    must(n > 0, 'cap targeta no diu que val el doble');
+    await shot(quin ? `eixam-doble-${quin}.jpg` : 'eixam-doble.jpg');
+    const sense = (await R(() => window.rebot.I18N.missing())).filter((t) => t !== 'Rebot');
+    must(!sense.length, `sense traduir: ${JSON.stringify(sense)}`);
+    return;
+  }
   if (what === 'ruleta') {
     // La ruleta: gira, cau en el que ha tocat, un toc la salta i un altre la tanca. De qualsevol raresa, i d'una, dues o tres tires
     const quin = q.get('idioma') || '';
@@ -1736,7 +1841,8 @@ module.exports = async (page, shot) => {
       await page.waitForTimeout(400);
       await fins(1, 'false', true);
     }
-    must(await page.locator('.vel.on.ruleta').count(), 'el cofre no fa girar la ruleta');
+    // Amb la ruleta o, si és corrent, allà mateix
+    must((await page.locator('.vel.on.ruleta').count()) || (await mira('E.senyals.surten.length')), 'el cofre no diu què ha tocat');
     await surtRuleta();
     // L'ídol: s'afegeix al costat del comptador
     await net();

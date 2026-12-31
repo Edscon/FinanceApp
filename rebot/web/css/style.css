@@ -1349,6 +1349,7 @@ div.carta.fitxa, .codex .carta.fitxa:not(.cobra) { cursor: default; }
 .carta.eix.rar3::after { background-position: -60% 0; }
 .calma .carta.eix::before, .calma .carta.eix::after { animation: none; }
 .carta.eix .que { color: var(--c); }
+.carta.eix .fita { padding: 0 calc(var(--u) * 6); border-radius: 99px; background: #f2b63c; color: #1a1509; font-weight: 700; }
 .carta.eix.rar0 .que { color: var(--apagat); }
 /* Els números: a dalt, què és; a sota, el que era i el que passa a ser. Seguits, tot en una línia */
 .numeros { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 4) calc(var(--u) * 17); margin-top: calc(var(--u) * 6); }

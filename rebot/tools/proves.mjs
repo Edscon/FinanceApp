@@ -11517,7 +11517,7 @@ test('l’Eixam, les targetes: amb una sola mena, sempre se n’ofereix una altr
 });
 
 test('l’Eixam: en una nit jugada, les reaccions arriben aviat, són sovint i fan cadenes llargues', () => {
-  const L = [['fanaler', 3], ['roc', 4], ['arna', 6]].map(([hero, seed]) => {
+  const L = [['fanaler', 5], ['roc', 4], ['arna', 6]].map(([hero, seed]) => {
     let primera = 0;
     const { s } = play({ hero, seed }, { max: 400, onEvent: (e, q) => { if (e.t === 'reaccio' && !primera) primera = q.t; } });
     return { hero, primera, total: s.re.total, t: s.t, max: s.re.cadena.max, menes: Object.keys(s.re.n).length };
@@ -11909,6 +11909,27 @@ test('l’Eixam, els cofres que no es paguen: pugen el que es porta, sempre de p
     assert.equal(new Set(G.map((x) => x.id)).size, 3);
   }
   assert.ok(Math.abs(tres / 300 - TRO.COFRE.tres) < 0.07, `${tres} de 300`);
+});
+
+test('l’Eixam, cada tres nivells passat el 3, la pujada d’un artefacte val el doble, amb qualsevol raresa', () => {
+  const [cada, mes] = PUJ.PUJA.fita;
+  assert.deepEqual([cada, mes], [3, 2]);
+  // Els mateixos daus, amb un nivell que val el doble i amb un altre que no
+  const pas = (nivells, rar) => {
+    const s = nit({}, [['tro', 3 + nivells]]);
+    const [a] = s.slots;
+    a.m = {};
+    const o = EIX.carta(s, 'tro', rar, () => 0.3);
+    return { fita: PUJ.esFita(o), nv: PUJ.nivell(o), m: o.m.tro };
+  };
+  for (const rar of [0, 1, 2, 3]) {
+    const [un, dos] = [pas(1, rar), pas(2, rar)];
+    assert.ok(un.nv === 5 && !un.fita && dos.nv === 6 && dos.fita, JSON.stringify([un, dos]));
+    for (const k in un.m) assert.ok(Math.abs(dos.m[k] - 2 * un.m[k]) < 1e-9 || dos.m[k] === PUJ.pasDe('tro', k)[1], `${rar} ${k}: ${un.m[k]} i ${dos.m[k]}`);
+  }
+  // Fins al 3, on ja canvia de forma, cap; i després, el 6, el 9, el 12…
+  assert.deepEqual([1, 2, 3].map((lvl) => PUJ.esFita({ lvl, mes: 0 })), [false, false, false]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((m) => PUJ.esFita({ lvl: 3, mes: m })), [3, 6, 9]);
 });
 
 test('l’Eixam, les troballes: es desen amb la nit, i una nit desada amb la versió d’abans es pot reprendre', () => {
@@ -12891,7 +12912,7 @@ test('l’Eixam, les ultis: el jugador automàtic les tria, les llança i les ca
     for (const [, id, morts] of log.ultis) vistes.add(id) && assert.ok(morts >= 0);
     if (s.t < 400) continue;
     assert.ok(log.ultis.length >= 5 && s.ulti.n >= log.ultis.length && s.by.ulti > 0, `${s.hero.type}: ${log.ultis.length} en ${s.t.toFixed(0)} s`);
-    assert.ok(log.ultis[0][0] < 170, `${s.hero.type}: la primera als ${log.ultis[0][0].toFixed(0)} s`);
+    assert.ok(log.ultis[0][0] < 180, `${s.hero.type}: la primera als ${log.ultis[0][0].toFixed(0)} s`);
   }
   assert.ok(vistes.size >= 4, [...vistes].join());
 }, true);

@@ -334,11 +334,11 @@ export const FOES = {
   goja: { sprite: 'goja', pista: 'El cant de la goja t’arrossega cap a ella:\ncamina en contra o fes-la callar', r: 5.8, hp: 38, spd: 20, mass: 1.6, xp: 4, max: 3, ai: 'canta', far: 78, avis: 0.8, cd: 5.5, torn: 3, cant: { r: 92, v: 27, T: 2.6, descans: 1.6 } },
   // guarda: la part del mal que passa mentre té el mirall alçat. ventall: quants bocins (n), en quantes tandes, com corren (v), l'angle entre l'un i l'altre (obert), quant duren
   // (life) i els segons d'una tanda a l'altra (cada). empolva: els segons que es queda empolvant-se la perruca, amb el mirall avall
-  marques: { sprite: 'mirall', baix: 'mirall_baix', name: 'El Marquès del Mirall', scale: 1.5, r: 11.5, hp: 58, spd: 22, mass: 6, xp: 8, dmg: 2, ai: 'ventall', far: 104, avis: 0.8, cd: 2.4, guarda: 0.4, ventall: { n: 5, tandes: 2, v: 58, obert: 0.3, life: 2.8, cada: 0.6 }, empolva: 2.2, elit: true, llum: 12 },
+  marques: { sprite: 'mirall', baix: 'mirall_baix', name: 'El Marquès del Mirall', scale: 1.5, r: 11.5, hp: 58, spd: 22, mass: 6, xp: 8, dmg: 2, ai: 'ventall', far: 104, avis: 0.8, cd: 2.4, guarda: 0.4, ventall: { n: 4, tandes: 2, v: 50, obert: 0.3, life: 2.8, cada: 0.85 }, empolva: 2.2, elit: true, llum: 12 },
   // El Talp, el minicap de la Geoda. excava: quantes vegades surt de sota terra (n), el que triga a enfonsar-se (baixa), els segons que va per sota, com a molt (va) i com corre (v),
   // el cercle on surt (r) i el que avisa (T), fins on arriba (lluny) i quants segons endavant mira (avanca), els que és fora entre un cop i l'altre (fora), el que fa als altres (mal)
   // i els cristalls que deixa al voltant (vidres). rendit: s'encalla a mig sortir
-  talp: { sprite: 'talp', ferit: 'talp_ferit', clavat: 'talp_clavat', name: 'El Talp Miner', scale: 1.1, r: 13, hp: 204, spd: 26, mass: 10, xp: 12, dmg: 2, ai: 'excava', far: 104, avis: 0.8, cd: 2.2, excava: { n: 2, baixa: 0.45, va: 1.7, v: 82, r: 27, T: 0.85, lluny: 34, avanca: 0.35, fora: 0.45, mal: 14, vidres: 4 }, rendit: 1.58, elit: true, mini: true, llum: 14 },
+  talp: { sprite: 'talp', ferit: 'talp_ferit', clavat: 'talp_clavat', name: 'El Talp Miner', scale: 1.1, r: 13, hp: 204, spd: 26, mass: 10, xp: 12, dmg: 2, ai: 'excava', far: 104, avis: 0.8, cd: 2.2, excava: { n: 2, baixa: 0.45, va: 1.7, v: 82, r: 27, T: 1.05, lluny: 34, avanca: 0.35, fora: 0.45, mal: 14, vidres: 4 }, rendit: 1.58, elit: true, mini: true, llum: 14 },
   // Cap final de la Geoda (vegeu MIRALLERA)
   mirallera: { sprite: 'mirallera', prou: true, ell: false, name: 'La Mirallera', scale: 1.8, r: 20, hp: 2200000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'mirallera', cap: true },
 
@@ -655,8 +655,8 @@ export const VIATGE = {
 export const UN = {
   dura: 540, avisos: [180, 60, 10], desperta: 88, brot: 22, fins: 0.8, or: 1,
   corba: {
-    gent: [[0, 0], [0.12, 0.06], [0.3, 0.18], [0.5, 0.36], [0.65, 0.47], [0.83, 0.62], [0.9, 0.85], [0.96, 1], [1, 1]],
-    vida: [[0, 0], [0.18, 0.06], [0.36, 0.17], [0.55, 0.34], [0.75, 0.62], [1, 1]],
+    gent: [[0, 0], [0.12, 0.08], [0.3, 0.3], [0.5, 0.54], [0.65, 0.64], [0.83, 0.73], [0.9, 0.86], [0.96, 1], [1, 1]],
+    vida: [[0, 0], [0.18, 0.08], [0.36, 0.22], [0.55, 0.42], [0.75, 0.68], [1, 1]],
   },
   gent: 11, vida: 24.5, segon: { gent: 1 / 18, vida: 1 / 13 },
   forts: [[122, 0], [156, 1], [184, 0], [212, 0], [244, 1], [280, 0], [332, 1, 0], [364, 0], [394, 0], [420, 1, 0], [456, 0], [500, 1, 0]], cada: 34,
@@ -665,11 +665,11 @@ export const UN = {
   durcap: { cementiri: 0.75, panta: 1.15, farga: 1.4, vila: 0.9, geoda: 0.9 }, capcop: 1.5,
   dur: { cementiri: 1, panta: 0.74, farga: 0.7, vila: 0.9, geoda: 0.78 },
   ordre: {
-    cementiri: [[0.11, 0.5], [0.17, 2], [0.22, 3.5], [0.38, 4]],
-    panta: [[0.32, 0], [0.36, 2], [0.36, 3.4], [0.62, 3.8]],
-    farga: [[0.78, 0], [0.72, 1.8], [0.58, 3], [0.8, 3.5]],
-    vila: [[1.1, 0], [0.95, 1.6], [0.88, 2.8], [1.05, 3.2]],
-    geoda: [[1.3, 0], [1.05, 1.5], [0.9, 2.6], [1.2, 3]],
+    cementiri: [[0.1, 0.5], [0.17, 2.3], [0.23, 3.5], [0.19, 4.7]],
+    panta: [[0.23, 0.3], [0.39, 2.3], [0.4, 3.4], [0.5, 4.1]],
+    farga: [[0.86, 0], [0.71, 2.3], [0.6, 3.1], [0.75, 4]],
+    vila: [[0.95, 0], [0.77, 2.3], [0.7, 3.1], [0.93, 3.5]],
+    geoda: [[1, 0], [0.82, 1.6], [0.72, 2.8], [0.95, 3.5]],
   },
   fi: 3.4,
 };

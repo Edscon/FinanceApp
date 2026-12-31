@@ -604,7 +604,7 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
   const s = opts.nit0 ? X.repren(opts.nit0) : X.create(opts); // nit0: una partida desada, per començar-la des d'allà
   const b = createBot(s, { reflexos, calma, farmeja, cami });
   // caps: quan ha vingut i quan ha caigut el de cada mapa. mapes: com ha arribat a cada un
-  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [], llocs: [], ultis: [] };
+  const log = { ups: [], lamps: [], fus: [], hurt: [], boss: 0, caps: [], mapes: [], fets: [], compres: [], cofres: [], tro: [], llocs: [], ultis: [], caixes: [] };
   const fon = () => {
     // Una a cada fornal, com a la partida: primer les receptes i, si no, dos que no esperin la seva parella
     const F = X.fusions(s).filter((f) => f.own || !f.ids.some((id) => PARELLA[id] && s.slots.some((a) => a.ids[0] === PARELLA[id].amb)));
@@ -612,6 +612,7 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
     X.fuse(s, F[0]);
     log.fus.push([s.t, F[0].own || F[0].ids.join('+')]);
   };
+  const raresaQue = (o) => (o.k === 'tro' ? TROBALLES[o.id].rar : o.rar);
   const apunta = (o) => (o.k === 'tro' ? log.tro.push([s.t, o.id, o.n]) : log.ups.push([s.t, o.id, o.lvl]));
   if (opts.fets === false) s.fets.espera = 1e9; // una nit sense res a mitja nit, per comparar
   if (opts.mercat === false) s.mercat.n = 9; // i una sense mercader
@@ -647,9 +648,15 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
     }
     while (s.chests > 0) {
       s.chests--;
-      for (const o of X.openChest(s)) apunta(o);
+      const got = X.openChest(s);
+      log.caixes.push([s.t, 'forts', ...got.map(raresaQue)]);
+      got.forEach(apunta);
     }
-    while (s.tro.cua > 0) for (const o of X.obreCofre(s)) apunta(o);
+    while (s.tro.cua > 0) {
+      const got = X.obreCofre(s);
+      log.caixes.push([s.t, 'camp', ...got.map(raresaQue)]);
+      got.forEach(apunta);
+    }
     if (s.indrets.tria) for (const o of X.triaAltar(s, altar(s))) apunta(o);
     while (s.ulti.tria > 0) if (!X.triaUlti(s, triaArtefacte.ulti(s))) break;
     while (s.tresors > 0) {

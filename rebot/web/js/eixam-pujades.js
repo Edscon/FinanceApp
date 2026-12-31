@@ -12,7 +12,8 @@ import { efecte, pica, PRESSA } from './eixam-fosos.js';
 // rodo: cada quants nivells hi ha, com a mínim, una targeta poc comuna i una de rara. toc: el que pica de més un artefacte, només de tocar, per
 // cada nivell passat el 3. creix: al primer nivell, cada raresa surt només aquesta part del que li toca, i al nivell `ple` ja surt tot: les pujades comencen
 // modestes i es tornen grosses a mesura que s'avança.
-export const PUJA = { pes: [60, 26, 11, 3], n: [1, 2, 2, 3], k: [1, 1, 1.5, 2], rodo: [5, 10], toc: 0.15, creix: [1, 0.4, 0.1, 0], ple: 16 };
+// fita: passat el 3, cada quants nivells la pujada d'un artefacte val més, i quantes vegades: fa que surti a compte pujar-ne uns quants molt, i no tots una mica.
+export const PUJA = { pes: [60, 26, 11, 3], n: [1, 2, 2, 3], k: [1, 1, 1.5, 2], rodo: [5, 10], toc: 0.15, creix: [1, 0.4, 0.1, 0], ple: 16, fita: [3, 2] };
 
 // Cada número: [el que millora amb una targeta comuna, fins on pot arribar en total, des de quina raresa surt].
 // El mal, l'abast i les estones creixen en part (0.2: un 20 % més); els segons entre atac i atac, igual, però de pressa; els enters se sumen.
@@ -81,6 +82,8 @@ const al = (v, lvl) => (Array.isArray(v) ? v[lvl - 1] : v);
 
 // El nivell que es llegeix
 export const nivell = (a) => a.lvl + (a.mes || 0);
+// Si amb aquesta targeta l'artefacte arriba a un nivell dels que valen més (6, 9, 12…)
+export const esFita = (o) => o.mes > 0 && nivell(o) % PUJA.fita[0] === 0;
 
 // ---------- Com queden els números ----------
 
@@ -137,11 +140,11 @@ function lliures(a, rar) {
   return L;
 }
 export const potMillorar = (a) => lliures(a, 0).length > 0;
-// El que millora una targeta: { id: { k: quant } }. Si l'artefacte té menys números que els que tocarien, el que en sobra va als que té.
-export function millora(a, rar, r) {
+// El que millora una targeta: { id: { k: quant } }. mes: quantes vegades val (vegeu PUJA.fita). Si l'artefacte té menys números que els que tocarien, el que en sobra va als que té.
+export function millora(a, rar, r, mes = 1) {
   const L = lliures(a, rar);
   const n = Math.min(PUJA.n[rar], L.length);
-  const u = (PUJA.n[rar] * PUJA.k[rar]) / n;
+  const u = (mes * PUJA.n[rar] * PUJA.k[rar]) / n;
   const out = {};
   for (let i = 0; i < n; i++) {
     let k = r() * L.reduce((t, o) => t + o.w, 0);

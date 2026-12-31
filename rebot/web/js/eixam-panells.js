@@ -181,6 +181,7 @@ function targeta(s, o, i, save) {
     const rar = el('div', 'rar');
     rar.append(el('span', 'que', duu ? nivellEl(o) : a.tal ? 'Talismà nou' : 'Artefacte nou'));
     if (duu && !o.mes) rar.append(punts(o.lvl));
+    if (PU.esFita(o)) rar.append(el('b', 'fita', 'Doble')); // cada tres nivells, la pujada val el doble
     rar.append(...menesEl(ids));
     tx.append(el('div', 'nom', duu ? put(nomDe(duu)) : a.name), rar);
     if (duu) tx.append(filesEl(PU.canvis(s, duu, o)));
