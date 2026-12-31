@@ -20,7 +20,7 @@ const COLOR = ['#e9e4d8', '#55a4e6', '#b07be0', '#ec8b3a']; // el de cada raresa
 function pecaGran(p) {
   const q = el('div', 'peca-gran');
   q.dataset.que = `frag:${p.frag}`;
-  q.append(fragmentEl(p.frag, 112));
+  q.append(fragmentEl(p.frag, 100));
   if (p.n > 1) q.append(el('b', null, `×${p.n}`));
   return q;
 }
@@ -55,7 +55,7 @@ export function assistencia(c) {
     q.dataset.dia = i + 1;
     if (ultim) q.style.setProperty('--c', COLOR[rarDe(p.frag)]);
     frame(q, { fill: avui ? '#2a2023' : '#141318', inner: avui ? '#d8584a' : ultim ? COLOR[rarDe(p.frag)] : '#4d4a52', line: avui ? 2.2 : 1.6, shade: 0.1, light: 0.02, k: 2, seed: 41 + i });
-    const L = ultim && p.frag ? [pecaGran(p)] : caixes(p, p.cofre && p.peca ? 37 : 50);
+    const L = ultim && p.frag ? [pecaGran(p)] : caixes(p, p.cofre && p.peca ? 35 : p.peca ? 46 : 50);
     const coses = el('div', `coses-dia n${L.length}`);
     coses.append(...L);
     q.append(el('span', 'quin-dia', T('Dia {n}', { n: i + 1 })), coses);

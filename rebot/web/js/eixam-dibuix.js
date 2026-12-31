@@ -1199,6 +1199,9 @@ function sempreEsVeu(E) {
   if (s.phase === 'mort') return;
   let n = 0;
   for (const e of s.foes) if (!e.dead && !e.sota && Math.abs(e.x - h.x) < 17 && e.y > h.y - 4 && e.y < h.y + 26) n += 1.6; // els que el tapen: els de davant
+  // Els que són més grossos que ell: el cap, els minicaps i els fanals l'amaguen sencer
+  for (const e of E.forts) if (!e.dead && !e.sota && e.y > h.y - 2 && e.y - (e.boss ? 62 : 44) < h.y - 6 && Math.abs(e.x - h.x) < (e.boss ? 32 : 20)) n += 7;
+  for (const l of s.lamps) if (l.y > h.y - 2 && l.y - 60 < h.y - 6 && Math.abs(l.x - h.x) < 13) n += 5;
   for (const o of E.reac) if (hyp(o.x - h.x, o.y - h.y) < o.r + 8) n += 1.8;
   for (const o of E.esclats) if (o.life >= 0 && hyp(o.x - h.x, o.y - h.y) < o.r + 6) n += 3;
   for (const z of fx.rings) if (hyp(z.x - h.x, z.y - h.y) < z.r1) n += 0.5;
@@ -1269,11 +1272,29 @@ function fanal(E, l) {
 }
 
 // A sobre de cada fanal apagat, el que dona i quants enemics li falten. Va per damunt de tot.
-// Un rètol del camp que cauria damunt d'un cap final no es pinta: el que s'ha de veure és ell
-export const damuntCap = (E, x, y) => {
+// Un rètol del camp que cauria damunt d'un cap final o d'un enemic fort, o sota del marcador dels racons de dalt, no es pinta: s'han de poder veure ells
+export const noHiCap = (E, x, y) => {
   const B = E.s.far ? null : E.s.boss;
-  return !!B && !B.dead && Math.abs(x - B.x) < 44 && y > B.y - 82 && y < B.y + 12;
+  if (B && !B.dead && Math.abs(x - B.x) < 44 && y > B.y - 82 && y < B.y + 12) return true;
+  if (E.forts.some((e) => Math.abs(x - e.x) < 32 && y > e.y - 62 && y < e.y + 6)) return true;
+  const { cv, u } = E.v;
+  const px = (x - E.cam.x) * E.S + E.ox;
+  const costat = px < cv.width / 2 ? 0 : 1;
+  return (costat ? cv.width - px : px) < 104 * u && (y - E.cam.y) * E.S + E.oy < E.racons[costat] + 12 * u;
 };
+// Una ombra suau i ovalada darrere d'una lletra, perquè es llegeixi damunt de qualsevol cosa
+function ombra(ctx, x, y, rx, ry, a) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(8,8,12,${a})`);
+  g.addColorStop(0.55, `rgba(8,8,12,${a * 0.82})`);
+  g.addColorStop(1, 'rgba(8,8,12,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
 
 // Si el que hi ha en un punt del camp es veu a la pantalla. Si no, una fletxa a la vora diu cap a on és.
 export function esVeu(E, gx, gy) {
@@ -1288,12 +1309,13 @@ function plaques(E) {
   const { ctx, cv, u } = E.v;
   const { cam, S } = E;
   for (const l of E.s.lamps) {
-    if (l.lit || !esVeu(E, l.x, l.y - 20) || damuntCap(E, l.x, l.y - 66)) continue;
+    if (l.lit || !esVeu(E, l.x, l.y - 20)) continue;
     const n = String(Math.max(1, Math.ceil(l.need - l.fill)));
     const w = 23 + n.length * 6;
     // Sempre sencera dins de la pantalla i per sota del marcador
     const x = clamp(l.x - w / 2, cam.x + (6 * u - E.ox) / S, cam.x + (cv.width - 6 * u - E.ox) / S - w);
     const y = Math.max(l.y - 66 + (ACC.calm ? 0 : Math.sin(E.time * 2.4 + l.id) * 1.4), cam.y + (62 * u - E.oy) / S + 8);
+    if (noHiCap(E, x + w / 2, y)) continue;
     ctx.beginPath();
     ctx.roundRect(x, y - 8, w, 16, 8);
     ctx.fillStyle = 'rgba(20,18,26,0.88)';
@@ -1309,7 +1331,7 @@ function plaques(E) {
 // Damunt del mercader, el temps que li queda abans de marxar
 function plaMercader(E) {
   const a = E.s.mercat.ara;
-  if (!a || !esVeu(E, a.x, a.y - 20)) return;
+  if (!a || !esVeu(E, a.x, a.y - 20) || noHiCap(E, a.x, a.y - 47)) return;
   const { ctx } = E.v;
   const y = a.y - 47 + (ACC.calm ? 0 : Math.sin(E.time * 2.4) * 1.2);
   ctx.beginPath();
@@ -2401,6 +2423,10 @@ function marcador(E) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, 74 * u);
 
+  // I als dos racons, on hi ha més coses escrites, una mica més
+  ombra(ctx, 0, E.racons[0] * 0.56, 128 * u, E.racons[0] * 0.56 + 6 * u, 0.74);
+  if (E.racons[1] > 60 * u) ombra(ctx, W, E.racons[1] * 0.6, 112 * u, E.racons[1] * 0.6, 0.66);
+
   // La barra de dalt: el que falta per al nivell següent
   const bh = 6 * u;
   ctx.fillStyle = INK;
@@ -2536,6 +2562,7 @@ function marcador(E) {
     const mida = 14 * u * ACC.text;
     ctx.font = `600 ${mida}px "Rebot Text", sans-serif`;
     const ample = Math.max(...L.map((t) => ctx.measureText(t).width));
+    ombra(ctx, W / 2, cv.height - (86 + OR.alcada(E) - (L.length - 1) * 9.5) * u, Math.min(W * 0.6, ample * 0.62 + 24 * u), (15 + L.length * 13) * u, 0.6);
     if (ample > W - 18 * u) ctx.font = `600 ${(mida * (W - 18 * u)) / ample}px "Rebot Text", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -2627,7 +2654,7 @@ function motxilla(E) {
 function fletxes(E) {
   const { ctx, cv, u } = E.v;
   const { s, cam, S } = E;
-  const m = { x0: 22 * u, x1: cv.width - 22 * u, y0: 84 * u, y1: cv.height - (72 + OR.alcada(E)) * u };
+  const m = { x0: 22 * u, x1: cv.width - 22 * u, y0: 98 * u, y1: cv.height - (72 + OR.alcada(E)) * u };
   if (E.obert) return;
   // Per ordre d'importància: el cap, el que deixa quan cau, els enemics forts, els fanals i els dos cofres de més a prop
   const L = [];
@@ -2713,7 +2740,6 @@ function cartell(E, b) {
   const W = cv.width;
   const k = clamp(b.t / 0.2, 0, 1);
   const out = clamp((b.dur - b.t) / 0.35, 0, 1);
-  const y = cv.height * FE.alcada(E, b);
   const L = b.icones || [];
   const text = tr(b.text);
   const sub = b.sub ? tr(b.sub) : '';
@@ -2731,7 +2757,7 @@ function cartell(E, b) {
   const w = Math.max(w1, w2);
   const baix = L.length ? Math.max(qi, S.length * lletra * 1.26) : S.length * lletra * 1.26;
   const h = Math.max(30 * u + baix + (baix ? 3 * u : 0), q ? q + 6 * u : 0);
-  const y0 = y - 22 * u;
+  const y0 = FE.dalt(E, b, h);
   ctx.globalAlpha = k * out;
   FE.planxa(ctx, u, W / 2, y0 + h / 2, w + (q ? q + 7 * u : 0) + 22 * u, h, withAlpha(b.color || PAL.bone, 0.45));
   const x = W / 2 - (w + (q ? q + 7 * u : 0)) / 2;

@@ -29,13 +29,13 @@ function targeta(c) {
   const tx = el('div', 'tx');
   const nom = el('div', 'nom');
   nom.append(el('i'), el('span', null, 'La sala dels fanals'));
-  tx.append(nom, el('p', null, 'Tres minuts a les fosques per omplir-te les butxaques.'));
+  tx.append(nom, el('p', null, 'Tres minuts a les fosques per omplir les butxaques.'));
   const tinc = el('div', 'xip-m');
   frame(tinc, { fill: '#121116', inner: '#6d665f', line: 1.2, k: 2, seed: 63 });
   tinc.append(iconEl('espelma', 20), el('b', null, num(save.espelmes)));
   tinc.setAttribute('aria-label', T('Espelmes blaves: {n}', { n: save.espelmes }));
-  const eines = el('div', 'eines ajagut');
-  eines.append(tinc, quadret('info', '?', 'Què s’hi fa', () => informacio(c)));
+  const eines = el('div', 'eines');
+  eines.append(quadret('info', '?', 'Què s’hi fa', () => informacio(c)), tinc);
 
   const row = el('div', 'peu');
   const esq = el('div', 'marca-m');
@@ -43,7 +43,7 @@ function targeta(c) {
   const q = MAS.queden(save, day);
   const val = MAS.preu(save, day);
   const dre = el('div', 'entrar');
-  dre.append(el('span', 'queden', q ? T('Entrades d’avui: {n}/{m}', { n: q, m: MAS.AL_DIA }) : 'Avui, una de més'));
+  esq.append(el('span', 'queden', q ? T('Entrades d’avui: {n}/{m}', { n: q, m: MAS.AL_DIA }) : 'Avui, una de més'));
   const go = button('Entra', () => {
     if (!MAS.potEntrar(save, day)) {
       A.play('deny');

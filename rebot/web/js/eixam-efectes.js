@@ -395,6 +395,12 @@ export function alcada(E, b) {
   if (B && !b.y) b.y = B.y - 36 < E.cam.y - E.h * 0.3 ? 0.63 : DALT;
   return b.y || DALT;
 }
+// On comença la planxa d'un avís d'aquesta alçada: per sota del que hi ha escrit als racons de dalt i, si no hi cap, sense arribar mai a l'heroi
+export function dalt(E, b, alt) {
+  const { cv, u } = E.v;
+  const y = cv.height * alcada(E, b) - 22 * u;
+  return alcada(E, b) > DALT ? y : Math.max(y, Math.min(E.racons[0] + 7 * u, E.oy - 44 * u - alt));
+}
 // La planxa on s'escriu un avís: petita, de la mida del que hi va. (x, y): el mig
 export function planxa(ctx, u, x, y, w, h, color = 'rgba(221,214,198,0.4)') {
   ctx.beginPath();
@@ -828,8 +834,12 @@ function anomena(E, id, x, y) {
 export function noms(E) {
   const { ctx } = E.v;
   const h = E.s.hero;
-  const L = [];
-  const B = E.s.far ? null : E.s.boss;
+  const B = !E.s.far && E.s.boss && !E.s.boss.dead ? E.s.boss : null;
+  const dalt = E.cam.y - E.h + 62;
+  // El que cap nom no pot tapar: [x, mitja amplada, dalt, baix]. L'heroi amb la seva vida, el cap final, els forts i els noms que ja hi són
+  const L = [[h.x, 9, h.y - 56, h.y + 6]];
+  if (B) L.push([B.x, 34, B.y - 89, B.y + 8]);
+  for (const e of E.forts) if (!e.boss) L.push([e.x, 15, e.y - 53, e.y + 5]);
   for (const o of E.noms) {
     const c = cartellet(E, o.id);
     const pop = o.t < 0.16 ? 1.45 - 0.45 * surt(o.t / 0.16) : 1;
@@ -838,11 +848,15 @@ export function noms(E) {
     // Que no surti de la pantalla ni en trepitgi un altre
     const w = c.w * k;
     const x = clamp(o.x, E.cam.x - E.w + w / 2 + 3, E.cam.x + E.w - w / 2 - 3);
-    let y = clamp(o.y - 30 - 7 * surt(Math.min(1, o.t)), E.cam.y - E.h + 62, E.cam.y + E.h - 58);
-    if (B && Math.abs(x - B.x) < 34 + w / 2 && y > B.y - 92 && y < B.y + 12) y = Math.max(B.y - 94, E.cam.y - E.h + 62); // ni que tapi el cap final: li queda a sobre
-    if (Math.abs(x - h.x) < 9 + w / 2 && y > h.y - 44 && y < h.y + 10) y = h.y - 45; // ni l'heroi, ni la seva vida
-    for (const [px, py, pw] of L) if (Math.abs(px - x) < (pw + w) / 2 && Math.abs(py - y) < 13.5) y = py - 14;
-    L.push([x, y, w]);
+    let y = clamp(o.y - 30 - 7 * surt(Math.min(1, o.t)), dalt, E.cam.y + E.h - 58);
+    // Puja fins que no tapa res; si s'acaba la pantalla, va a sota
+    for (let i = 0; i < 6; i++) {
+      const t = L.find(([px, mig, a0, a1]) => Math.abs(px - x) < mig + w / 2 && y + 5 > a0 && y - 5 < a1);
+      if (!t) break;
+      y = t[2] - 5.2;
+    }
+    if (y < dalt) y = Math.max(h.y + 6, B ? B.y + 8 : 0) + 7;
+    L.push([x, w / 2, y - 7, y + 7]);
     ctx.globalAlpha = a;
     ctx.drawImage(c.cv, x - w / 2, y - (c.h * k) / 2, w, c.h * k);
     if (o.n > 1) retol(ctx, `×${o.n}`, x + w / 2 + 0.5, y + 0.6, 8.5 * k, PAL.bone, 'left');
@@ -906,7 +920,7 @@ export function cartell(E, b) {
   ctx.font = `${mida}px "Rebot Tinta", sans-serif`;
   const w = ctx.measureText(nom).width;
   const alt = 30 * u + (L.length + (b.peu ? 1 : 0)) * pas + 8 * u;
-  const y0 = cv.height * alcada(E, b) - 22 * u;
+  const y0 = dalt(E, b, alt);
   ctx.globalAlpha = k * out;
   planxa(ctx, u, W / 2, y0 + alt / 2, Math.max(ws, w + icones + 7 * u) + 22 * u, alt, withAlpha(B.color, 0.55));
   // Les dues menes, que s'ajunten

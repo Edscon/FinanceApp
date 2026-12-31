@@ -13,7 +13,7 @@ import * as FX from './fx.js';
 import { MENES } from './eixam-dades.js';
 import { TROBALLES, COFRE, iconaDe, raresaDe, preu } from './eixam-troballes.js';
 import { Q as EQ } from './eixam-equip.js';
-import { cosa, damuntCap, esVeu, lluir, retol } from './eixam-dibuix.js';
+import { cosa, esVeu, lluir, noHiCap, retol } from './eixam-dibuix.js';
 import { estrella, bafarada } from './eixam-efectes.js';
 import * as PZ from './pinzell.js';
 
@@ -58,7 +58,7 @@ export function preus(E) {
   const { ctx } = E.v;
   const val = String(preu(E.s));
   for (const c of E.s.cofres) {
-    if (c.obert || c.safirs || !esVeu(E, c.x, c.y - 14) || damuntCap(E, c.x, c.y - 31) || (c.premi && E.s.t - c.t < COFRE.cau)) continue;
+    if (c.obert || c.safirs || !esVeu(E, c.x, c.y - 14) || noHiCap(E, c.x, c.y - 31) || (c.premi && E.s.t - c.t < COFRE.cau)) continue;
     const p = c.premi ? T('Gratis') : val; // el que deixa la pedra que crida no es paga
     const pot = E.or.apunt || c.premi;
     ctx.font = '11px "Rebot Tinta", sans-serif';

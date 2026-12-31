@@ -5,7 +5,7 @@
 import { MENES } from './eixam-dades.js';
 import { colorFos } from './eixam-fosos.js';
 import { cosa, lluir, retol, flama } from './eixam-dibuix.js';
-import { alcada, bafarada, linies, planxa } from './eixam-efectes.js';
+import { bafarada, dalt, linies, planxa } from './eixam-efectes.js';
 import { icon } from './icons.js';
 import { PAL, withAlpha } from './art.js';
 import { halo } from './ink.js';
@@ -250,7 +250,7 @@ export function cartell(E, b) {
   const mida0 = Math.min(23 * u, (W * 0.8 * 100) / ctx.measureText(nom).width);
   const w = Math.max(ws, (ctx.measureText(nom).width * mida0) / 100, 110 * u) + 24 * u;
   const h = 78 * u + (L.length + (b.peu ? 1 : 0)) * pas;
-  const y0 = cv.height * alcada(E, b) - 24 * u;
+  const y0 = dalt(E, b, h);
   ctx.globalAlpha = k * out;
   planxa(ctx, u, W / 2, y0 + h / 2, w, h, withAlpha(c, 0.6));
   // Els dos que es fonen

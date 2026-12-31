@@ -64,7 +64,7 @@ export function corb(c) {
   return list;
 }
 
-// Un lot: el lloc pintat amb qui hi ha, el nom, el que porta i el botó. El de franc no té cinta
+// Un lot: el lloc pintat amb qui hi ha, el nom, el que porta i el botó. El de l'anunci no té cinta
 function lot(c, g, x) {
   const { save, day } = c.o;
   const card = el('div', `lot-corb${x.id ? '' : ' franc'}${x.fet ? ' fet' : ''}`);
@@ -84,8 +84,11 @@ function lot(c, g, x) {
     });
     boto.dataset.franc = `corb_${g}`;
   }
-  card.append(fons, el('div', 'nom', x.name), coses, boto);
-  if (x.id && !x.fet) card.append(cinta(CORB.vegades(x.id, x.que)));
+  // La cinta del «×3» va enganxada al preu: a sobre del quadre tapava la cara de qui hi ha
+  const peu = el('div', 'peu-lot');
+  if (x.id && !x.fet) peu.append(cinta(CORB.vegades(x.id, x.que)));
+  peu.append(boto);
+  card.append(fons, el('div', 'nom', x.name), coses, peu);
   return card;
 }
 function cinta(n) {

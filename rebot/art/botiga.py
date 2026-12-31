@@ -29,7 +29,7 @@ TEMPORADES = ('neu', 'carnaval')
 # A quina alçada del retrat es retalla, de 0 (dalt de tot) a 1
 LLOCS = {'vibria': 0.42, 'arnau': 0.45, 'astrologa': 0.36, 'hivernera': 0.5, 'dalla': 0.3, 'ofegat': 0.4, 'filadora': 0.2, 'arna': 0.2, 'escuder': 0.5, 'cervol': 0.5, 'homuncle': 0.5, 'ocellaire': 0.5,
          'gargola': 0.42, 'rei': 0.4, 'cremallot': 0.5, 'carter': 0.5, 'timbaler': 0.45, 'abellaire': 0.5, 'nigromant': 0.5, 'botxi': 0.4, 'bruixa': 0.45, 'titellaire': 0.5, 'metge': 0.4}
-SOLS = {'passi': ('passi_pal', 'ret_passi', 900), 'corb': ('ret_corb', 'ret_corb', 640), 'guardiola': ('ret_guardiola', 'ret_guardiola', 580)}
+SOLS = {'passi': ('passi_pal', 'ret_passi', 900), 'corb': ('ret_corb', 'ret_corb', 640), 'guardiola': ('ret_guardiola', 'ret_guardiola', 420)}
 
 for nom in sys.argv[1:] or ('avui', 'cofres', 'herois', 'monedes', *SOLS, 'podi', *LOTS, *(f'tem_{t}' for t in TEMPORADES), *(f'lloc_{h}' for h in LLOCS)):
     if nom in SOLS:  # van sols, sense marc ni fons

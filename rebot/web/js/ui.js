@@ -255,7 +255,7 @@ function setLine(node, r, owned) {
 export function fused(f) {
   const old = document.querySelector('.fusio');
   if (old) old.remove();
-  const box = el('div', 'fusio');
+  const box = el('div', `fusio${document.querySelector('.vel.on') ? ' amb-vel' : ''}`); // amb un plafó obert, el que hi ha a sota s'enfosqueix
   const row = el('div', 'peces');
   row.append(iconEl(`${f.from[0]}+`, 44), iconEl(f.id, 84), iconEl(`${f.from[1]}+`, 44));
   box.append(el('div', 'rar', 'Fusió'), row, el('div', 'nom', f.name), el('div', 'desc', f.desc));

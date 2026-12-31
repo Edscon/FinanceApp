@@ -335,7 +335,7 @@ export function passi(c) {
   sota.append(tot);
   for (const i of [1, 2]) {
     const q = el('div', `suma c${i}`);
-    q.append(iconEl('safir', 18), el('b', null, `×${num(MIS.safirsDe(i))}`));
+    q.append(iconEl('safir', 15), el('b', null, `×${num(MIS.safirsDe(i))}`));
     sota.append(q);
   }
   drap.append(cap, caps, list, sota);

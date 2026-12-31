@@ -285,7 +285,7 @@ function plafoCombina(c) {
   const b = plafo(c, { icona: 'combina', titol: 'Combina', sub: 'La peça que tries puja de grau. Les altres dues es trenquen.', ajuda, cls: 'de-combinar' });
   if (F.fresca) b.classList.add('pujada');
 
-  // Peça ◂ una altra + una altra. Tocant-les, en surten
+  // Peça ← una altra + una altra. Tocant-les, en surten
   const suma = el('div', 'suma');
   const lloc = (i, size, nom) => {
     const x = el('div', 'casa');
@@ -301,7 +301,7 @@ function plafoCombina(c) {
   };
   const altres = el('div', 'trencades');
   altres.append(lloc(F.L[0], 54, 'Es trenca'), el('i', 'mes', put('+')), lloc(F.L[1], 54, 'Es trenca'));
-  suma.append(lloc(F.i, 68, 'Pujarà'), el('i', 'fletxa', put('◂')), altres);
+  suma.append(lloc(F.i, 68, 'Pujarà'), el('i', 'fletxa'), altres);
   b.append(suma);
 
   // Com quedarà
@@ -539,7 +539,7 @@ function fitxa(c, i, o = {}) {
   const millora = (n) => {
     const k = EQ.costMillora(p, n);
     const ple = p.l >= EQ.sostre(p);
-    const b = ambPreu(`Millora ×${n}`, k.n ? `−${k.preu}` : '—', () => {
+    const b = ambPreu(`Millora ×${n}`, k.n ? `−${num(k.preu)}` : '—', () => {
       if (!EQ.millora(save, i, n)) {
         A.play('deny');
         return shake(b);
@@ -550,7 +550,7 @@ function fitxa(c, i, o = {}) {
     b.disabled = ple;
     return b;
   };
-  const ven = ambPreu('Ven', `+${EQ.preuVenda(p)}`, () => {
+  const ven = ambPreu('Ven', `+${num(EQ.preuVenda(p))}`, () => {
     if (!ven.classList.contains('segur')) {
       // Les que valen alguna cosa es demanen dos cops
       ven.classList.add('segur');

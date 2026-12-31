@@ -51,7 +51,9 @@ const capDe = (titol, sub, gerres) => {
     A.play('tap');
     explica(gerres);
   });
-  cap.append(el('h2', 'titol', titol), el('p', 'sub', sub), ajut);
+  const nom = el('div', 'nom-ajut'); // al costat del nom, i no al cantó: allà tapava el quadre del darrere
+  nom.append(el('h2', 'titol', titol), ajut);
+  cap.append(nom, el('p', 'sub', sub));
   return cap;
 };
 export function cofres(c) {
@@ -104,7 +106,9 @@ function especials(c, list) {
   placa.append(...ESPECIALS.map((id) => fragmentEl(id, 31)), el('b', null, T('×{n} de sort', { n: BENEDICCIO.cops })));
   const fila = el('div', 'parella');
   for (const id of COFRES.ESPECIAL_IDS) fila.append(gerra(c, id, 84));
-  caixa.append(qui, el('i', 'penjoll', 'Temps limitat'), placa, fila);
+  const dre = el('div', 'dre');
+  dre.append(fila, placa);
+  caixa.append(qui, el('i', 'penjoll', 'Temps limitat'), dre);
   list.prepend(cap, caixa, el('p', 'fins', finsDia(fins)));
 }
 
@@ -190,7 +194,7 @@ function bo(c, id) {
   ple.style.transform = `scaleX(${a.de ? a.n / a.de : 1})`;
   barra.append(ple, el('b', null, put(a.de ? `${a.n}/${a.de}` : tr('Màxim'))));
   nv.append(el('b', triat < a.nivell ? 'menys' : '', T('Nv. {n}', { n: triat })), barra, botoPercent(c, id));
-  card.append(dibuix(c, id, 132), tx, bot, nv);
+  card.append(dibuix(c, id, id === 'or' ? 118 : 128), tx, bot, nv);
   return card;
 }
 
@@ -219,7 +223,7 @@ function basic(c, id) {
 }
 
 // Una gerra: només el dibuix i el preu. El que porta i les probabilitats, a la fitxa que s'obre en tocar-la
-function gerra(c, id, mida = 100) {
+function gerra(c, id, mida = 94) {
   const card = targeta(id, 'gerra');
   card.append(dibuix(c, id, mida));
   if (GERRES[id].beneida) card.append(segellBenedit(c));

@@ -209,7 +209,7 @@ function unLlindar(E, P) {
 const AMPLE = 88; // el més ample que pot ser un rètol quan n'hi ha dos de costat
 export function placa(E) {
   const { s } = E;
-  if (!s.portal || E.portalT < 1 || s.phase !== 'joc') return;
+  if (!s.portal || E.obert || E.portalT < 1 || s.phase !== 'joc') return;
   const L = s.portal.portes;
   for (const P of L) if (esVeu(E, P.x, P.y - 40)) unaPlaca(E, P, L.length > 1 ? AMPLE : 200);
 }

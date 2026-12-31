@@ -185,24 +185,47 @@ function bassa(ctx, y, color, a) {
   ctx.restore();
 }
 
+// Fins on arriba, per dalt, el que hi ha a sobre de l'escena: la missió de dalt o, si ja no n'hi ha, la temporada. Es mesura de tant en tant,
+// perquè la missió va i ve i perquè el forat de la càmera d'alguns mòbils fa baixar la capçalera.
+function sostre(v, L) {
+  const ara = performance.now();
+  if (!v.sostre || v.sostre.k !== L.k || ara - v.sostre.t > 400) {
+    const n = document.querySelector('.camp .tira') || document.querySelector('.camp .baner');
+    const R = v.cv.getBoundingClientRect();
+    const y = n && R.height ? ((n.getBoundingClientRect().bottom - R.top) * v.cv.height) / R.height / L.k : 0;
+    v.sostre = { t: ara, k: L.k, y: y > 0 ? y : v.sostre && v.sostre.k === L.k ? v.sostre.y : L.H * 0.085 + 68 };
+  }
+  return v.sostre.y;
+}
+
+// On es posa l'heroi (x) i com de gros (S) perquè ni ell ni el que porta a la mà no quedin a sota de res: entre les dues fileres de botons
+// i per sota de la missió. Es decanta cap a l'altra banda tant com cal i, si encara no hi cap, es fa una mica més petit.
+export const [ESQ, DRE] = [32, 148];
+export function espai(L, [bx, by, bw], dalt) {
+  const S = Math.max(L.E * 0.75, Math.min(L.E, (DRE - ESQ) / bw, 72 / (bx + bw), (L.G - dalt - 2) / -by));
+  return { S, x: Math.min(Math.max(UW / 2, ESQ - bx * S), DRE - (bx + bw) * S) };
+}
+const onVa = (v, L, nom) => espai(L, SPRITES[nom].box, sostre(v, L));
+
 // Mentre encara arriben dibuixos, abans de començar: tot és fosc menys l'heroi, amb la seva llum. La barra va a sota (UI.espera).
 export function drawEspera(v, g) {
   const a = Math.min(1, (g.exiting.t - 0.6) / 0.6);
   if (a <= 0) return;
   const { ctx } = v;
   const L = layout(v);
-  const { k, G, E } = L;
+  const { k, G } = L;
   const nom = HEROES[g.home.save.hero].sprite;
+  const { S, x } = onVa(v, L, nom);
   const t = ACC.calm ? 0 : g.time;
   const puls = 0.9 + 0.1 * Math.sin(t * 2.1);
   ctx.save();
   ctx.setTransform(k, 0, 0, k, L.ox, 0);
   bassa(ctx, G, llumDe(nom), puls * a);
   ctx.globalCompositeOperation = 'lighter';
-  glow(ctx, UW / 2, G - 17 * E, 30 * E, llumDe(nom), 0.24 * puls * a);
+  glow(ctx, x, G - 17 * S, 30 * S, llumDe(nom), 0.24 * puls * a);
   ctx.globalCompositeOperation = 'source-over';
   const br = Math.sin(t * 2) * 0.013;
-  drawSprite(ctx, nom, UW / 2, G + 1.5, { res: heroRes(L), scale: E, sx: 1 - br, sy: 1 + br, lean: Math.sin(t * 1.3) * 0.018, alpha: a });
+  drawSprite(ctx, nom, x, G + 1.5, { res: heroRes(L), scale: S, sx: 1 - br, sy: 1 + br, lean: Math.sin(t * 1.3) * 0.018, alpha: a });
   ctx.restore();
 }
 
@@ -212,7 +235,7 @@ export function drawHome(v, g) {
   const { time } = g;
   const save = g.home.save;
   const L = layout(v);
-  const { k, G, E } = L;
+  const { k, G } = L;
   const swarm = !!DUNGEONS[save.dungeon].swarm;
   const llum = claror(save.dungeon, swarm ? save.grau : save.level, RUTA[0]);
   const lloc = `${save.dungeon}`;
@@ -261,18 +284,17 @@ export function drawHome(v, g) {
   // Bassa de llum als peus de l'heroi, que batega
   const go = g.exiting ? Math.min(1, g.exiting.t / 0.34) : 0;
   const y = G - go * 24;
-  const S = E * (1 - go * 0.45);
+  const qui = onVa(v, L, HEROES[save.hero].sprite);
+  const S = qui.S * (1 - go * 0.45);
+  const hx = qui.x + (UW / 2 - qui.x) * go;
   const puls = 0.9 + 0.1 * Math.sin(time * 2.1);
   bassa(ctx, y, color, puls);
   // Raconada de llum darrere de l'heroi, que el separa del fons
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  glow(ctx, UW / 2, y - 17 * S, 25 * S, color, 0.2 * puls);
+  glow(ctx, hx, y - 17 * S, 25 * S, color, 0.2 * puls);
   ctx.restore();
 
-  // L'heroi. Si el que porta a la mà el fa molt ample, es posa una mica cap a l'altra banda, i així no queda a sota dels botons del costat
-  const caixa = SPRITES[HEROES[save.hero].sprite].box;
-  const hx = UW / 2 + Math.min(0, 29 - caixa[0] - caixa[2]) * S;
   ctx.fillStyle = 'rgba(5,4,8,0.6)';
   ctx.beginPath();
   ctx.ellipse(hx, y, 11.5 * S, 3 * S, 0, 0, 7);
@@ -285,7 +307,7 @@ export function drawHome(v, g) {
   if (fl > 0 && !ACC.calm) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    glow(ctx, UW / 2, y - 15 * S, 34 * S, color, 0.5 * fl);
+    glow(ctx, hx, y - 15 * S, 34 * S, color, 0.5 * fl);
     ctx.strokeStyle = withAlpha(color, fl);
     ctx.lineWidth = 2.4 * fl;
     ctx.beginPath();
@@ -311,11 +333,12 @@ export function drawHome(v, g) {
 }
 
 // Si s'ha tocat l'heroi de l'escena (px i py en píxels de la pantalla de dibuix)
-export function hitHome(v, px, py) {
+export function hitHome(v, px, py, id) {
   const L = layout(v);
   const x = (px - L.ox) / L.k;
   const y = py / L.k;
-  return Math.abs(x - UW / 2) < 14 * L.E && y > L.G - 32 * L.E && y < L.G + 5;
+  const q = onVa(v, L, HEROES[id].sprite);
+  return Math.abs(x - q.x) < 14 * q.S && y > L.G - 32 * q.S && y < L.G + 5;
 }
 
 const heroRes = (L) => Math.min(20, Math.ceil(L.k * L.E));

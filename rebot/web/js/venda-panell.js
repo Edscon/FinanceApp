@@ -106,7 +106,7 @@ export function fet(c, got, que = 'compra', nota = null) {
     ...got.frags.map((x) => {
       const q = el('div', 'casella-frag');
       q.dataset.que = `frag:${x.id}`;
-      q.append(fragmentEl(x.id, 74), el('b', null, `×${num(x.n)}`));
+      q.append(fragmentEl(x.id, 62), el('b', null, `×${num(x.n)}`));
       return q;
     }),
   ];
@@ -128,7 +128,7 @@ function figuraDe(x) {
   if (x.k === 'peca') return casella({ m: x.m, r: x.r, l: 0 }, { size: 62 });
   if (x.k === 'frag') {
     const q = el('div', 'casella-frag');
-    q.append(fragmentEl(x.id, 66), el('b', null, `×${num(x.n)}`));
+    q.append(fragmentEl(x.id, 52), el('b', null, `×${num(x.n)}`));
     return q;
   }
   return caixaPremi(iconEl(MONEDES[x.k].icon, 42), x.n, 62);
@@ -172,9 +172,12 @@ export function avui(c) {
       fet: P.fets.includes(i) ? (val ? 'Comprat' : 'Recollit') : null,
     }));
   });
-  const cap = capDe('Botiga del dia', 'Sis objectes que canvien cada dia.', nou);
+  const cap = capDe('Botiga del dia', null);
   cap.classList.add('de-dia');
-  list.append(cap, graella, demaEl());
+  // A sota de tot, el que falta perquè canviïn i el botó de canviar-los ara: a dalt tapava el quadre
+  const peu = el('div', 'peu-dia');
+  peu.append(demaEl(), nou);
+  list.append(cap, graella, peu);
   c.mid.append(list);
   return list;
 }
@@ -217,7 +220,7 @@ export function packs(c) {
     const coses = el('div', 'coses-pack');
     const q = el('div', 'casella-frag');
     q.dataset.que = `frag:${h}`;
-    q.append(fragmentEl(h, 54), el('b', null, `×${d.frags}`));
+    q.append(fragmentEl(h, 48), el('b', null, `×${d.frags}`));
     coses.append(q, caixaPremi(iconEl('safir', 36), d.safirs, 54, 'safirs'));
     const nom = el('div', 'nom');
     nom.append(el('small', null, PACK[r]), el('span', null, HEROES[h].name));

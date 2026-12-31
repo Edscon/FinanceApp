@@ -1757,7 +1757,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (g.mode === 'camp') {
     if (blocked()) return;
     const rect = cv.getBoundingClientRect();
-    if (!hitHome(v, ((e.clientX - rect.left) * cv.width) / rect.width, ((e.clientY - rect.top) * cv.height) / rect.height)) return;
+    if (!hitHome(v, ((e.clientX - rect.left) * cv.width) / rect.width, ((e.clientY - rect.top) * cv.height) / rect.height, save.hero)) return;
     A.play('tab');
     UI.hubOpen('herois');
     return;

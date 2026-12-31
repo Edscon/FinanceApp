@@ -1,10 +1,10 @@
 {
  "titol": "Rebot",
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
- "actualitzat": "30 de desembre de 2026",
+ "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
  "versio": "0.107",
- "nota_pla": "El que vas demanar després de provar la 0.106 està fet i provat. Queda l’última fase, la de pensar com millorar el joc, que començarà quan ho diguis.",
+ "nota_pla": "Aquí hi ha el que has demanat després de provar la 0.107. En acabar aquesta fase, m’aturo; l’última, la de pensar com millorar el joc, començarà quan ho diguis.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5212,6 +5212,19 @@
      "peu": "Millores, amb el botó més amunt."
     }
    ]
+  },
+  {
+   "nom": "Res tapat i marges iguals",
+   "versio": "0.108",
+   "estat": "en_curs",
+   "resum": "El que has demanat després de provar la 0.107: una guardiola de porquet normal, botons amb el text al mig i cap dibuix ni lletra tapats.",
+   "fet": [],
+   "falta": [
+    "Guardiola: una guardiola de porquet normal i petita, posada damunt del seu plafó.",
+    "Botons amb euros o amb anunci: el mateix marge a dalt i a baix.",
+    "Repàs de totes les pantalles: que cap personatge, cap lletra i cap dibuix no quedi tapat per una altra cosa, i marges iguals a tot arreu."
+   ],
+   "captures": []
   }
  ],
  "idees": {
@@ -6006,6 +6019,5 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ],
- "pausa": "En pausa: la versió 0.107 està lliurada, amb tot el que vas demanar després de provar la 0.106"
+ ]
 }

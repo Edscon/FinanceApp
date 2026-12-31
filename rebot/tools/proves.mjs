@@ -12928,6 +12928,23 @@ test('els dibuixos, en fulls: tots hi caben sense trepitjar-se, i a la carpeta h
   for (const f of hi) assert.ok(Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1000) <= 1.5 || Math.abs(PES[f] - fs.statSync(new URL(`${f}.webp`, CARPETA)).size / 1024) <= 1.5, `${f}: diu que pesa ${PES[f]}`);
 });
 
+import * as INICI from '../web/js/inici.js';
+test('la pàgina principal: cap heroi no surt del seu espai, entre els botons dels costats i per sota de la missió', () => {
+  // Les mides d'un mòbil petit, dos de normals, un de llarg i una tauleta, i fins on arriba la missió en cada una
+  for (const [w, h, dalt] of [[320, 568, 94.9], [360, 640, 95.9], [360, 740, 99.2], [412, 915, 101.7], [600, 960, 92.4]]) {
+    const L = INICI.layout({ cv: { width: w, height: h } });
+    for (const [id, q] of Object.entries(HEROES)) {
+      const box = SPRITES[q.sprite].box;
+      const { S, x } = INICI.espai(L, box, dalt);
+      const on = `${id}, ${w}×${h}`;
+      assert.ok(x + box[0] * S >= INICI.ESQ - 0.01 && x + (box[0] + box[2]) * S <= INICI.DRE + 0.01, `${on}: d'amplada, de ${(x + box[0] * S).toFixed(1)} a ${(x + (box[0] + box[2]) * S).toFixed(1)}`);
+      assert.ok(L.G + box[1] * S >= dalt, `${on}: a sota de la missió`);
+      assert.ok(S > L.E * 0.76, `${on}: massa petit (${(S / L.E).toFixed(2)})`);
+      assert.ok(Math.abs(x - INICI.UW / 2) <= 16, `${on}: massa cap a un costat (${x.toFixed(1)})`);
+    }
+  }
+});
+
 test('els quadres que demanen les pantalles hi són tots: cap adreça del codi porta a un dibuix que no existeix', () => {
   const JS = new URL('../web/js/', import.meta.url);
   const vistos = new Set();
