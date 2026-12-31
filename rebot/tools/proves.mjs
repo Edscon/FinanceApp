@@ -15203,6 +15203,22 @@ test('el desat: el nom de qui juga no es confon mai amb cap heroi, i en un mòbi
   }
 });
 
+test('un pas de zero segons no mou res ni trenca cap número, amb els caps finals en marxa', () => {
+  const net = (o, on) => { for (const [k, v] of Object.entries(o)) assert.ok(typeof v !== 'number' || !Number.isNaN(v), `${on}.${k}`); };
+  for (const fase of [1, 2, 3]) {
+    const { s } = alFar({ fase });
+    for (let i = 0; i < 60 * 15; i++) {
+      EIX.step(s, { x: 0, y: 0 });
+      const abans = [s.t, s.boss && s.boss.x, s.bolts.length, s.events.length];
+      EIX.step(s, { x: 1, y: 0 }, 0);
+      assert.deepEqual([s.t, s.boss && s.boss.x, s.bolts.length, s.events.length], abans);
+      if (s.boss) net(s.boss, `fase ${fase}`);
+      for (const b of s.bolts) net(b, 'llum');
+      s.events.length = 0;
+    }
+  }
+});
+
 test('els sons gravats: tots els d’art/so/ són al joc, curts, sense silenci al davant, i amb la llicència escrita', () => {
   const dir = new URL('../art/so/', import.meta.url);
   const llegeix = fs.readFileSync(new URL('LLEGEIX.md', dir), 'utf8');

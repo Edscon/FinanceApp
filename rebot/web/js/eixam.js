@@ -4109,7 +4109,8 @@ export function pasMostra(s, inp, dt = DT) {
 export const entraMostra = (s, type, x, y, hp = 1e7) => spawn(s, type, x, y, { force: true, hpk: hp / FOES[type].hp });
 
 export function step(s, inp, dt = DT) {
-  if (s.phase === 'mort' || s.phase === 'fi') return;
+  // Un pas de zero segons (dos fotogrames a la mateixa hora) no mou res; i les velocitats que es treuen del que s'ha avançat serien 0 / 0
+  if (s.phase === 'mort' || s.phase === 'fi' || !(dt > 0)) return;
   if (s.calma > 0) {
     // El rellotge no corre ni ve ningú fins que l'heroi arrenca a caminar
     index(s);

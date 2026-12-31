@@ -63,8 +63,11 @@ module.exports = async (page, shot) => {
     if (!Q.get('rebots')) await snap('407-carrega-lenta.png');
     // N'arriben uns quants: la barra ha d'avançar
     for (const ok of xarxa.espera.splice(0, 3)) ok();
-    await page.waitForTimeout(700);
-    const b = await barra();
+    let b = null;
+    for (let i = 0; i < 25 && !(b && b.w > a.w); i++) { // amb l'ordinador ple, els dibuixos triguen a llegir-se
+      await page.waitForTimeout(200);
+      b = await barra();
+    }
     must(b && b.w > a.w, `la barra no avança: ${a.w} i ${b && b.w}`);
     deixa();
     await page.waitForFunction(() => window.rebot.EIXAM.estat() || window.rebot.g.run, null, { timeout: 15000 });
