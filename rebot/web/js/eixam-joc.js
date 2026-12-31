@@ -118,6 +118,8 @@ export function inicia(o) {
   const de = alEixam(id, META.heroLevel(save, id).level, META.metaOf(save), EQUIP.sumari(save, id));
   // La primera nit de totes s'espera que es llegeixi què s'ha de fer (primera=si, per provar-ho)
   const primera = o.sorra ? false : o.prova ? o.prova.get('primera') === 'si' : !save.stats.nits;
+  // I les altres, que es posi el dit a la pantalla: amb l'heroi quiet i res encara a les mans, els primers enemics el tombaven en sis segons
+  const calma = primera ? 14 : o.prova ? 0 : 10;
   const s = o.nit || X.create(o.sorra ? ARENA.dePartida(o.sorra.dia, o.sorra) : {
     seed: o.seed ?? Math.floor(RND() * 1e9),
     ...(o.sala ? { sala: true } : { nit: MAPES.includes(o.quina) ? o.quina : RUTA[0], un: !!o.un, pas: o.pas, grau: o.grau || 0, fons: o.fons || 0 }),
@@ -125,8 +127,9 @@ export function inicia(o) {
     rank: rang ? +rang : de.rank,
     oberts: o.prova && o.prova.get('oberts') === 'tots' ? PROESA.TANCATS_TOTS : PROESA.oberts(save),
     crida: save.crida,
-    calma: primera ? 14 : 0,
+    calma,
   });
+  if (o.sorra && !o.nit) s.calma = calma;
   if (o.sorra) s.sorra.dia = o.sorra.dia; // si s'acaba passada la mitjanit, compta pel dia que s'hi ha entrat
   E = escenari(v, s, save, o);
   mida(E);

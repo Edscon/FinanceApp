@@ -9014,6 +9014,24 @@ test('l’Eixam, un sol mapa: el cap ve quan s’acaba el rellotge, i en vèncer
   }
 });
 
+test('l’Eixam: cap partida no comença fins que l’heroi es mou (o passen uns segons), i llavors els enemics venen de fora', () => {
+  for (const [nit, grau] of [['cementiri', 0], ['panta', 1], ['geoda', 3]]) {
+    const s = EIX.create({ seed: 100, nit, grau, un: true, calma: 10 });
+    for (let i = 0; i < 9 * 60; i++) EIX.step(s, { x: 0, y: 0 });
+    assert.ok(s.t === 0 && s.tm === 0 && !s.foes.length && s.hero.hp === s.hero.maxHp, `${nit}: quiet, no passa res`);
+    const de = [s.hero.x, s.hero.y];
+    EIX.step(s, { x: 1, y: 0 });
+    EIX.step(s, { x: 1, y: 0 });
+    assert.ok(s.calma === 0 && s.t > 0 && s.hero.x > de[0], `${nit}: en arrencar a caminar, comença`);
+    for (let i = 0; i < 60; i++) EIX.step(s, { x: 1, y: 0 });
+    assert.ok(s.foes.length >= 4, `${nit}: i ja venen`);
+    // Qui no es mou mai també hi acaba jugant
+    const q = EIX.create({ seed: 100, nit, grau, un: true, calma: 10 });
+    for (let i = 0; i < 12 * 60; i++) EIX.step(q, { x: 0, y: 0 });
+    assert.ok(q.t > 1.5 && q.t < 2.5 && q.foes.length, `${nit}: passats deu segons, comença igual`);
+  }
+});
+
 test('l’Eixam, els monstres tranquils: no ataquen si no se’ls pega; de lluny, cap atac no els toca, i deixen un cofre', () => {
   for (const id of MAPA.SOLS) {
     const type = ED.TRANQUILS[id];

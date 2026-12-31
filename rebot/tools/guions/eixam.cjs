@@ -979,7 +979,16 @@ module.exports = async (page, shot) => {
     // S'hi entra, i sempre comença pel primer mapa
     await cartaDe('far').locator('.entra-mapa').click();
     await comenca();
-    await page.waitForFunction(() => window.rebot.EIXAM.estat().s.foes.length, null, { timeout: 8000 });
+    // Fins que no es posa el dit a la pantalla, ni corre el rellotge ni ve ningú
+    await page.waitForTimeout(1500);
+    const q0 = await mira('({ t: E.s.t, n: E.s.foes.length, calma: E.s.calma })');
+    must(q0.t === 0 && !q0.n && q0.calma > 4, `la partida no espera qui juga: ${JSON.stringify(q0)}`);
+    const { width: W, height: H } = page.viewportSize();
+    await page.mouse.move(W / 2, H * 0.7);
+    await page.mouse.down();
+    await page.mouse.move(W / 2 + 40, H * 0.7, { steps: 4 });
+    await page.waitForFunction(() => window.rebot.EIXAM.estat().s.t > 0 && window.rebot.EIXAM.estat().s.foes.length, null, { timeout: 8000 });
+    await page.mouse.up();
     const e = await mira('({ nit: E.s.nit, un: E.s.un, grau: E.s.grau, mapa: E.s.mapa, qui: [...new Set(E.s.foes.map((f) => f.type))].join() })');
     must(e.nit === 'cementiri' && !e.un && e.mapa === 0 && e.grau === grau && e.qui === 'rata', `no comença pel primer mapa: ${JSON.stringify(e)}`);
     return;

@@ -85,7 +85,7 @@ const HN = 2048;
 // fons: a quin nivell de l'Abisme (FONS), si s'hi ha arribat; només en un mapa sol. sala: la masmorra dels safirs (SALA), que no és cap mapa
 // sorra: l'Arena (SORRA), que tampoc no ho és. amb: els artefactes que porta, a més del seu, des del començament
 // crit: la part dels seus cops que fan el triple de mal. inici: a quin nivell porta l'artefacte amb què surt
-// calma: segons que la nit s'espera, si l'heroi no es mou, abans d'enviar ningú (la primera nit de totes)
+// calma: segons que la partida s'espera, si l'heroi no es mou, abans que corri el rellotge i vingui ningú
 // oberts: els artefactes tancats que ja s'han obert. crida: la fusió marcada al receptari; les seves dues parts surten més sovint
 // El nivell de l'Abisme, si n'hi pot haver
 const nivellFons = (un, grau, n) => (un && grau >= MAX_GRAU ? clamp(Math.round(n) || 0, 0, FONS.max) : 0);
