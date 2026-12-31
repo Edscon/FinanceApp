@@ -6,9 +6,9 @@ import { SOLS } from '../web/js/mapes.js';
 import { CALMA } from '../web/js/eixam-dades.js';
 
 // Quant pesa cada cosa en si es guanya o no: el poder de l'heroi, la vida dels enemics (quan falta poc per al cap), els mitjos cors de cada cop, un fix i el que té de
-// seu cada mapa. Ajustat amb tools/ajusta.mjs a 520 partides. Com que la vida i els cops es llegeixen del joc, si es toca la dificultat això es mou tot sol; si es toca
+// seu cada mapa. Ajustat amb tools/ajusta.mjs a 480 partides. Com que la vida i els cops es llegeixen del joc, si es toca la dificultat això es mou tot sol; si es toca
 // molt, val la pena tornar-ho a ajustar.
-export const PES = [1.57, -0.79, -0.398, 0.961, 0.44, 0.21, -0.43, 0.19, -0.4];
+export const PES = [2.235, -1.338, -0.398, 1.557, 0.097, -0.053, -0.301, 0.157, 0.1];
 const DURS = new Map();
 function durs(mapa, grau, fons) {
   const k = `${mapa} ${grau} ${fons}`;
