@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.112",
- "nota_pla": "La 0.111 va refer la guadanya, va animar tots els atacs i va igualar els objectes. La 0.112 hi afegeix nou habilitats: les que tenen gairebé tots els jocs d’aquest tipus i alguna de pròpia.",
+ "versio": "0.113",
+ "nota_pla": "La 0.112 va afegir nou habilitats. La 0.113 canvia el so de les pestanyes per un d’un paquet lliure de sons per a jocs.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5391,6 +5391,18 @@
      "peu": "Tres de les noves, en pujar de nivell."
     }
    ]
+  },
+  {
+   "nom": "So de les pestanyes, d’un paquet de sons",
+   "versio": "0.113",
+   "estat": "fet",
+   "resum": "El so de canviar de pestanya ja no és fet amb codi: és un interruptor, d’un paquet de sons per a jocs.",
+   "fet": [
+    "Mirats 258 sons de tres paquets de Kenney, un autor conegut de recursos per a jocs. Tots són lliures, també per a un joc de pagament.",
+    "Triat un interruptor amb un sol cop: sec, amb cos de fusta i un punt metàl·lic.",
+    "El d’abans ressonava mig segon i sonava molt més fort que la resta de botons. El nou dura una sisena part de segon i només en sobresurt una mica.",
+    "L’autor i la llicència són als crèdits."
+   ]
   }
  ],
  "idees": {
@@ -6230,5 +6242,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.112 està lliurada, amb nou habilitats noves i 820 fusions. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
+ "pausa": "En pausa: la versió 0.113 està lliurada, amb el so nou de canviar de pestanya. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
 }

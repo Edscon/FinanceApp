@@ -1,6 +1,8 @@
 // cops.js — els efectes que han de tenir cos: cops, morts, esclats, talls, les pestanyes, monedes… Com els instruments de la música, es
-// calculen un cop (cada un, en unes quantes versions, que no soni sempre igual) i després només se'n toca la mostra. Qui les toca és audio.js.
+// calculen un cop (cada un, en unes quantes versions, que no soni sempre igual) i després només se'n toca la mostra. Els gravats surten de mostres.js.
+// Qui les toca és audio.js.
 import { eines, atzar, SR } from './musica.js';
+import { gravat } from './mostres.js';
 
 const { nova, soroll, greus, aguts, banda, parcial, serrada, forma, suma, satura, anivella } = eines;
 const TAU = Math.PI * 2;
@@ -213,18 +215,9 @@ export const COPS = {
     return parets(greus(satura(d, 1.7), 3600), 0.4);
   } },
   // ----- Fora del combat -----
-  // Canviar de pestanya: una porta de fusta amb el forrellat de ferro. El cop és de fusta, sec, i el ferro hi pica a sobre i queda sonant: una barra
-  // ferma, amb els parcials que no lliguen entre ells (1 : 2,76 : 5,4) i cada un doble, una mica desafinat, que és el que fa que se senti metall
-  fusta: { n: 4, vol: 0.43, fes(R, k) {
-    const d = nova(0.62);
-    cos(d, [[318, 0.42, 0.07], [534, 0.8, 0.085], [1012, 0.34, 0.045], [1476, 0.22, 0.03]], 1, k);
-    const f = 1.5 * k ** 0.5; // el ferro canvia menys d'un cop a l'altre que la fusta
-    const ferro = [[588, 0.42, 0.5], [593, 0.3, 0.46], [1622, 0.62, 0.56], [1637, 0.44, 0.5], [2260, 0.26, 0.32], [3176, 0.32, 0.3], [3204, 0.2, 0.26], [4310, 0.14, 0.12]];
-    cos(d, ferro, 0.62, f, 0.004);
-    cos(d, ferro, 0.24, f * 1.06, 0.046); // el forrellat acaba d'encaixar
-    esquitx(d, R, 4200, 1.4, 0.3, 0.007, 0.004);
-    return greus(satura(d, 1.35), 9000);
-  } },
+  // Canviar de pestanya: un interruptor, d'un paquet de sons (vegeu art/so/LLEGEIX.md). Un cop sec amb cos, un punt metàl·lic i sense cua.
+  // `net`: ja ve fet i no s'hi toca res; i com que no s'ha de calcular, hi és des del primer toc
+  pestanya: { n: 1, vol: 0.65, net: true, fes: () => gravat('pestanya') },
   // Un botó: un copet de nus dels dits a la fusta
   toc: { n: 3, vol: 0.3, fes(R, k) {
     const d = nova(0.16);
@@ -247,5 +240,6 @@ export const TOTS_COPS = Object.entries(COPS).flatMap(([id, c]) => Array.from({ 
 export function mostraCop(id, m) {
   const R = atzar(id.length * 977 + id.charCodeAt(0) * 31 + m * 7919);
   const c = COPS[id];
+  if (c.net) return anivella(c.fes());
   return anivella(lleuger(c.fes(R, 2 ** (((m / Math.max(1, c.n - 1)) * 2 - 1) * 0.09)), 0.9));
 }

@@ -158,7 +158,7 @@ export function createEngine(ctx, obrer = null) {
     if (m === ultim[id]) m = (m + 1) % n;
     ultim[id] = m;
     if (!cops.has(`${id}:${m}`)) {
-      if (obrer) return;
+      if (obrer && !COPS[id].net) return;
       desaCop(id, m, mostraCop(id, m));
     }
     const src = ctx.createBufferSource();
@@ -1251,8 +1251,8 @@ export function createEngine(ctx, obrer = null) {
     },
     // Interfície
     tap: (t) => cop(t, 'toc', 1, 0, 0.05),
-    // Canviar de pestanya: fusta amb un forrellat de ferro
-    tab: (t) => cop(t, 'fusta', 1, 0, 0),
+    // Canviar de pestanya: un interruptor gravat, sec
+    tab: (t) => cop(t, 'pestanya', 1, 0, 0),
     buy: (t) => {
       cop(t, 'moneda', 1.1);
       cop(t + 0.09, 'moneda', 0.9, 3);

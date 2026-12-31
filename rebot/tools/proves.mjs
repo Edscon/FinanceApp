@@ -4783,6 +4783,8 @@ test('la primera partida és més amable només a la primera zona; el desat reco
 // ---------- So ----------
 import { THEMES as SONS } from '../web/js/audio.js';
 import * as MUSICA from '../web/js/musica.js';
+import { COPS, mostraCop } from '../web/js/cops.js';
+import { gravat } from '../web/js/mostres.js';
 
 test('cada lloc té la seva música i el seu ambient, i no en sobra cap', () => {
   const calen = new Set(['camp', RUN.DEEP.theme, ...RUN.DUNGEONS.flatMap((d) => d.zones.map((z) => z.theme)), ...Object.values(ED.NITS).map((n) => n.musica)]);
@@ -15198,6 +15200,21 @@ test('el desat: el nom de qui juga no es confon mai amb cap heroi, i en un mòbi
     assert.equal(DESAT.load().granats, 0, 'una còpia trencada: es comença de nou');
   } finally {
     Object.assign(globalThis, abans);
+  }
+});
+
+test('els sons gravats: tots els d’art/so/ són al joc, curts, sense silenci al davant, i amb la llicència escrita', () => {
+  const dir = new URL('../art/so/', import.meta.url);
+  const llegeix = fs.readFileSync(new URL('LLEGEIX.md', dir), 'utf8');
+  const noms = fs.readdirSync(dir).filter((f) => f.endsWith('.wav')).map((f) => f.slice(0, -4));
+  assert.deepEqual(Object.keys(COPS).filter((id) => COPS[id].net).sort(), noms.sort());
+  for (const id of noms) {
+    const d = gravat(id);
+    const pic = d.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+    assert.ok(d.length > 32 && d.length < 32000 * 0.25 && pic > 0.05 && pic <= 1, `${id}: ${d.length} ${pic}`);
+    assert.ok(d.findIndex((x) => Math.abs(x) > pic * 0.1) < 32000 * 0.02, `${id}: comença tard`);
+    assert.ok(Math.abs(mostraCop(id, 0).reduce((m, x) => Math.max(m, Math.abs(x)), 0) - 0.9) < 0.01);
+    assert.ok(llegeix.includes(`\`${id}.wav\``) && llegeix.includes('CC0'));
   }
 });
 

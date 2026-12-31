@@ -6,7 +6,13 @@ Tot l'art del joc (personatges, objectes, sales, icones) és original. Es modela
 
 ## So i música
 
-Tots els efectes i la música es generen per codi (`web/js/audio.js`). No s'inclou cap fitxer d'àudio.
+La música i gairebé tots els efectes es generen per codi (`web/js/audio.js`). Els gravats són aquests (`art/so/`):
+
+| So | Fet a partir de | Autor | Llicència |
+|---|---|---|---|
+| Canviar de pestanya | `switch15.wav`, de «51 UI sound effects (buttons, switches and clicks)» (https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) | Kenney (www.kenney.nl) | CC0 (domini públic) |
+
+La llicència CC0 permet l'ús comercial sense cap condició; citar-ne l'autor és opcional.
 
 ## Fonts
 
