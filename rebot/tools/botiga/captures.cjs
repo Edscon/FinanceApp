@@ -42,13 +42,13 @@ module.exports = [
   },
   {
     id: '4-fusions', fons: 'camp_geoda', llum: '#c98bff', figura: 'art/astrologa', net: true, zoom: 1.32, mira: { x: 0.5, y: 0.47 },
-    ca: 'Fusiona’ls: gairebé 500 combinacions', es: 'Fusiónalos: casi 500 combinaciones', en: 'Fuse them: nearly 500 combinations', ko: '융합하세요: 거의 500가지 조합',
+    ca: 'Fusiona’ls: més de 800 combinacions', es: 'Fusiónalos: más de 800 combinaciones', en: 'Fuse them: 800+ combinations', ko: '융합하세요: 800가지가 넘는 조합',
     consulta: `${camp}&nit=geoda&seed=8&hp=40&heroi=astrologa&fusio=constellacio,volca,vendaval&arts=pic:2,botes:3&temps=262&fanals=4&nivell=30`,
     fes: combat(22),
   },
   {
     id: '5-herois', fons: 'camp_nit', llum: '#ffb04a', figura: 'art/vibria',
-    ca: '30 herois de fantasia fosca', es: '30 héroes de fantasía oscura', en: '30 dark fantasy heroes', ko: '다크 판타지 영웅 30명',
+    ca: '32 herois de fantasia fosca', es: '32 héroes de fantasía oscura', en: '32 dark fantasy heroes', ko: '다크 판타지 영웅 32명',
     consulta: 'herois=tots&heroi=arnau&nivell=9&granats=480&safirs=1250',
     fes: async (j) => {
       await j.page.click('.canvia');

@@ -29,6 +29,7 @@ import * as VLD from './eixam-vila-dibuix.js';
 import * as GDD from './eixam-geoda-dibuix.js';
 import * as CPD from './eixam-caps-dibuix.js';
 import * as FOD from './eixam-fosos-dibuix.js';
+import * as GYD from './eixam-ginys-dibuix.js';
 import * as EN from './eixam-eines-dibuix.js';
 import * as ATC from './atacs.js';
 import * as UD from './eixam-ulti-dibuix.js';
@@ -325,6 +326,7 @@ function llum(E) {
   IND.llum(E, lamp);
   UD.llum(E, lamp);
   TXD.llum(E, lamp);
+  GYD.llum(E, lamp);
   if (s.mercat.ara) lamp(s.mercat.ara.x, s.mercat.ara.y - 8, 74 + noise1(time * 3.1, 5) * 3, '#ffc27a', 0.75 * clamp(s.mercat.ara.t, 0, 1));
   // Els trets que fan llum: la metxa, l'armadura plantada, la carta que vola i el Fanaler a la llum d'un fanal
   let cremen = 0;
@@ -1248,7 +1250,7 @@ function crema(E, e) {
   flama(E, e.x + (e.face < 0 ? 1.5 : -1.5), y, alt, e.id);
 }
 
-const COLOR = { rusc: '#ffcf4a', oliba: '#f4e6c8', encenser: '#cdbfe6', carambell: '#a9e4ff', orbes: '#62eaff', espurna: '#62eaff', baldufa: '#ff7a5a', polvora: '#ffb35a', tro: '#7ddcff', martell: '#cfd8e6', escut: '#a9c0d6', tall: '#eaf4ff', oli: '#ffb35a', fona: '#d8c4a0', cometa: '#7ab8ff', ganivet: '#ff6a5a', fantasma: '#bff0ff' };
+const COLOR = { rusc: '#ffcf4a', oliba: '#f4e6c8', encenser: '#cdbfe6', carambell: '#a9e4ff', orbes: '#62eaff', espurna: '#62eaff', baldufa: '#ff7a5a', polvora: '#ffb35a', tro: '#7ddcff', martell: '#cfd8e6', escut: '#a9c0d6', tall: '#eaf4ff', oli: '#ffb35a', fona: '#d8c4a0', cometa: '#7ab8ff', ganivet: '#ff6a5a', fantasma: '#bff0ff', destral: '#ff8a96', gola: '#ff9a4a', ballesta: '#e8c79a', pou: '#b79bff', ninot: '#e6b45a' };
 export const colorDe = (a) => (a.own ? '#ffd98a' : a.ids.length > 1 ? colorFos(a.ids[1]) : COLOR[a.ids[0]] || '#f4bb45');
 
 // El molinet: una sola escombrada, neta, que fa la volta a l'heroi i es desfà. Gruixuda al davant i esfilada per on ha passat
@@ -1567,7 +1569,7 @@ function vol(E) {
       rafega(E, p, an);
       continue;
     }
-    if ((p.re && FE.vola(E, p, an, bull)) || TXD.vola(E, p, an)) continue;
+    if ((p.re && FE.vola(E, p, an, bull)) || TXD.vola(E, p, an) || GYD.vola(E, p, an)) continue;
     const [color, llarg, gruix, llum] = ESTELES[p.k] || ESTELES.fona;
     PZ.estela(ctx, p.x, p.y - 5, an, llarg, gruix, FOD.to(E, p.by, color), 0.8, p.vx * 0.13 + p.vy * 0.07 + bull, { llum, tinta: llum ? 0.35 : 0.5, clar: llum ? '#ffffff' : null });
     if (p.k === 'carta') drawSprite(ctx, 'carta', p.x, p.y - 2, { res: E.res, scale: 1.5, rot: an + (ACC.calm ? 0 : Math.sin(time * 14 + p.x * 0.05) * 0.35), flip: Math.cos(an) < 0 });
@@ -1825,6 +1827,7 @@ function aTerra(E) {
   const { s } = E;
   if (s.mercat.ara) manta(E, s.mercat.ara);
   OR.aTerra(E);
+  GYD.aTerra(E);
   s.slots.forEach((a, i) => {
     if (a.ids[0] === 'encenser') fum(E, s.hero.x, s.hero.y, radiFum(s, a), 1, i, FOD.to(E, 'encenser', ''));
     if (a.monjos) a.monjos.forEach(([x, y], j) => fum(E, x, y, 24 * s.st.area, 0.8, j * 1.3));
@@ -2208,6 +2211,7 @@ function escena(E) {
   if (s.sorra) ARD.ordena(E, L, dins);
   UD.ordena(E, L);
   TXD.ordena(E, L);
+  GYD.ordena(E, L, dins);
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, i] of L) {
     if (k === 0) {
@@ -2265,6 +2269,7 @@ function escena(E) {
   CPD.sobre(E);
   FE.sobre(E);
   FOD.sobre(E);
+  GYD.sobre(E);
   UD.sobre(E);
   OR.sobre(E);
   IND.sobre(E, dins);

@@ -29,7 +29,7 @@ python3 -I al_joc.py                                                # → web/as
 python3 -I al_joc.py rata ull                                       # torna a retallar només aquests i refà els fulls (`cap`: només els fulls)
 ```
 
-Els **atacs** no són mai un sol dibuix: cada un té els fotogrames del principi, del moviment i del final. L'eina surt de la seva maqueta (`maquetes/fig_atacs.py`, `fig_oliba.py`…), i `tinta/anima.js` hi pinta a sobre, fotograma a fotograma, el que la fa moure: les estelades del tall, la terra que salta, el fum, com es desfà. `ANIMES` diu quants n'hi ha de cada un, i el joc els demana amb `ATC.fot()` (`web/js/atacs.js`).
+Els **atacs** no són mai un sol dibuix: cada un té els fotogrames del principi, del moviment i del final. L'eina surt de la seva maqueta (`maquetes/fig_atacs.py`, `fig_atacs2.py`, `fig_oliba.py`…), i `tinta/anima.js` (i `anima2.js`, per a les armes que es queden al camp) hi pinta a sobre, fotograma a fotograma, el que la fa moure: les estelades del tall, la terra que salta, el fum, com es desfà. `ANIMES` diu quants n'hi ha de cada un, i el joc els demana amb `ATC.fot()` (`web/js/atacs.js`).
 
 ```sh
 ~/venv/bin/python maquetes/corre.py at_dalla                        # la maqueta de l'eina

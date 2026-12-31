@@ -1,6 +1,6 @@
 // proeses.js — les proeses de L'Eixam i el receptari de fusions. Només dades i regles (sense DOM).
 //
-// Una proesa es fa un sol cop i es cobra sola: sis obren un artefacte que fins llavors no surt, quatre obren una ulti, i les altres donen la clau d'un cofre, granats o safirs.
+// Una proesa es fa un sol cop i es cobra sola: nou obren un artefacte que fins llavors no surt, quatre obren una ulti, i les altres donen la clau d'un cofre, granats o safirs.
 // Compten el que ja s'havia fet abans que n'hi hagués (els rècords). El receptari recorda les fusions, les reaccions i les troballes
 // que ja s'han vist.
 import { PROESES, RECEPTES, REACCIONS, ARTEFACTES, recepta } from './eixam-dades.js';

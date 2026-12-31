@@ -36,9 +36,9 @@ export function peca(E, id, nom = id) {
 // ---------- El que passa ----------
 
 export const nou = () => ({ fosos: [] });
-const DURA = { martell: 0.38, tall: 0.32, fantasma: 0.44, esquitx: 0.36, trevol: 0.3, cor: 0.7, bena: 0.5, poder: 1.15 };
+const DURA = { martell: 0.38, tall: 0.32, fantasma: 0.44, esquitx: 0.36, trevol: 0.3, cor: 0.7, bena: 0.5, malla: 0.5, poder: 1.15 };
 const ALHORA = 34;
-const SO = { martell: 'bonk', tall: 'gir', fantasma: 'esperit', esquitx: 'esquitx', trevol: 'trevol', cor: 'heal', bena: 'rabia' };
+const SO = { martell: 'bonk', tall: 'gir', fantasma: 'esperit', esquitx: 'esquitx', trevol: 'trevol', cor: 'heal', bena: 'rabia', malla: 'malla' };
 
 // Un senyal del motor. Retorna si era d'aquí
 export function senyal(E, ev, { anell, so }) {
@@ -55,11 +55,12 @@ export function senyal(E, ev, { anell, so }) {
     return true;
   }
   if (id === 'martell' && fx.parts.length < 210) FX.dust(fx, ev.x1, ev.y1, 4, '#9a958c', 46);
-  if (id === 'bena') {
-    anell(ev.x, ev.y - 6, 6, 44, colorFos('bena'), 0.42, 3, true);
-    if (fx.parts.length < 210) FX.sparks(fx, ev.x, ev.y - 8, 9, colorFos('bena'), 120);
+  if (id === 'bena' || id === 'malla') {
+    const c = colorFos(id);
+    anell(ev.x, ev.y - 6, id === 'bena' ? 6 : 30, id === 'bena' ? 44 : 11, c, 0.42, 3, true); // la malla es tanca cap a l'heroi
+    if (fx.parts.length < 210) FX.sparks(fx, ev.x, ev.y - 8, 9, c, 120);
   }
-  so(SO[id], id === 'bena' || id === 'cor' ? 0.3 : 0.12, id === 'martell' ? { v: 0.5 } : undefined);
+  so(SO[id], id === 'bena' || id === 'cor' || id === 'malla' ? 0.3 : 0.12, id === 'martell' ? { v: 0.5 } : undefined);
   if (id === 'cor') E.fosos[E.fosos.length - 1].cap = [s.hero.x, s.hero.y];
   return true;
 }
@@ -213,6 +214,7 @@ export function dura(E) {
   if (!F || s.phase !== 'joc') return;
   const L = [];
   if (F.rabia > s.t) L.push(['bena', F.rabia - s.t]);
+  if (F.cota) L.push(['malla', 1]); // el cop següent el para la malla
   for (const id in F.mes) if (F.mes[id] > s.t) L.push([id, F.mes[id] - s.t]);
   const { ctx } = E.v;
   const h = s.hero;

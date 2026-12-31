@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "31 de desembre de 2026",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.111",
- "nota_pla": "La 0.111 repassa tots els objectes de combat: la guadanya nova, tots els atacs animats i cap objecte inútil ni que ho domini tot. Ara va la 0.112, amb habilitats noves com les que tenen els jocs d’aquest tipus.",
+ "versio": "0.112",
+ "nota_pla": "La 0.111 va refer la guadanya, va animar tots els atacs i va igualar els objectes. La 0.112 hi afegeix nou habilitats: les que tenen gairebé tots els jocs d’aquest tipus i alguna de pròpia.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5362,17 +5362,35 @@
   {
    "nom": "Habilitats noves",
    "versio": "0.112",
-   "estat": "en_curs",
-   "resum": "Les habilitats que tenen gairebé tots els jocs d’aquest tipus i aquí faltaven, i alguna de pròpia. Cinc armes i quatre talismans, i les fusions amb tots els altres.",
+   "estat": "fet",
+   "resum": "Les habilitats que tenen gairebé tots els jocs d’aquest tipus i aquí faltaven, més alguna de pròpia: cinc armes, quatre talismans i les fusions amb tots els altres.",
    "fet": [
-    "Repassades les habilitats de Vampire Survivors, Survivor.io, Megabonk i Halls of Torment.",
-    "Regles, dibuix animat i textos en quatre idiomes de les nou."
+    "Repassades les habilitats de Vampire Survivors, Survivor.io, Megabonk i Halls of Torment. Hem posat les que surten a més jocs i aquí no hi eren.",
+    "Destral: surt girant, travessa tothom i torna a la mà.",
+    "Gola de drac: una calavera de drac escup foc cap on hi ha més enemics.",
+    "Ballesta plantada: es clava a terra i dispara sola una estona.",
+    "Pou sense fons: s’obre on hi ha més enemics, els xucla, els té agafats i els rosega.",
+    "Ninot de palla, idea nostra: els enemics van cap a ell en lloc de cap a l’heroi i, al cap de quatre segons, peta.",
+    "Talismans: la Calavera bessona llança un projectil més; la Cota de malla fa que els cops facin menys mal; la Metxa llarga allarga el que dura una estona, i la Pota de llebre porta coses més rares i més monedes.",
+    "Tots nou es fusionen amb la resta: de 496 combinacions es passa a 820.",
+    "El Pou, el Ninot i la Calavera s’obren jugant, amb una proesa cadascun. Els altres sis hi són des del principi.",
+    "Cada arma té el seu principi, el seu moviment i el seu final, i un so propi.",
+    "Mesurades amb partides automàtiques i igualades. El Pou feia més nosa que servei, perquè portava els enemics a sobre de l’heroi; ara els atura.",
+    "Amb més objectes a la bossa sortien menys grans fusions (1,4 per partida; abans, 2). Ara la parella del que ja portes surt més sovint.",
+    "Les targetes dels talismans diuen el número de debò de cada raresa.",
+    "L’Arena s’acaba sempre: passats els deu minuts, els enemics hi creixen més de pressa. Amb una bona combinació s’hi podia aguantar gairebé quaranta minuts.",
+    "Textos de la botiga i les captures de triar, fusionar i herois, al dia en els quatre idiomes."
    ],
-   "falta": [
-    "Mesurar-les amb partides i igualar-les.",
-    "Provar-les a totes les pantalles i lliurar la versió."
-   ],
-   "captures": []
+   "captures": [
+    {
+     "fitxer": "shots/712-habilitats.jpg",
+     "peu": "Destral, Gola de drac, Ballesta plantada, Pou sense fons i Ninot de palla, moment a moment."
+    },
+    {
+     "fitxer": "shots/713-tria.jpg",
+     "peu": "Tres de les noves, en pujar de nivell."
+    }
+   ]
   }
  ],
  "idees": {
@@ -5482,6 +5500,49 @@
       ]
      },
      "El que en trec per a l’Eixam: cada atac amb un color i una marca, combinacions amb nom que esclaten a la vista, cofres a cada moment i pujades que poden sortir molt bones. Les idees i el ritme; l’art, els noms i els textos són nostres."
+    ]
+   },
+   {
+    "titol": "Habilitats del gènere (consultat el 31 de desembre)",
+    "items": [
+     {
+      "text": "Vampire Survivors i Survivor.io: una arma que va i torna, drons que disparen sols, projectils de més, armadura, durada i sort.",
+      "fonts": [
+       [
+        "Passius de Vampire Survivors",
+        "https://primagames.com/gaming/vampire-survivors-passive-item-guide"
+       ],
+       [
+        "Armes de Vampire Survivors",
+        "https://gamepretty.com/vampire-survivors-weapons-passive-boosts-characters-maps-and-beginner-tips/"
+       ],
+       [
+        "Survivor.io",
+        "https://onechilledgamer.com/survivor-io-skill-guide"
+       ],
+       [
+        "Evolucions de Survivor.io",
+        "https://www.bluestacks.com/blog/game-guides/survivor-io/sio-skills-evolution-guide-en.html"
+       ]
+      ]
+     },
+     {
+      "text": "Megabonk i Halls of Torment: un forat negre que xucla els enemics i un alè de drac.",
+      "fonts": [
+       [
+        "Armes de Megabonk",
+        "https://primagames.com/tips/megabonk-weapons-tier-list"
+       ],
+       [
+        "Una altra llista de Megabonk",
+        "https://progameguides.com/megabonk/ultimate-megabonk-weapons-tier-list/"
+       ],
+       [
+        "Halls of Torment",
+        "https://primagames.com/tips/halls-of-torment-ability-tier-list-best-abilities-listed"
+       ]
+      ]
+     }
     ]
    },
    {
@@ -5598,7 +5659,8 @@
      "So: que la música baixi un punt quan queda un sol enemic i pugi quan n'arriben més.",
      "So: dos interruptors separats, un per als efectes i un per a l'ambient, si l'ambient molesta.",
      "Idiomes: la fitxa de la botiga en els tres idiomes, i que un parlant natiu repassi l'anglès.",
-     "Accessibilitat: jugar amb una sola mà i un mode sense límit de temps als consells de pantalla."
+     "Accessibilitat: jugar amb una sola mà i un mode sense límit de temps als consells de pantalla.",
+     "Una «gran fusió» pròpia per als nou objectes de la 0.112. Ara es fonen amb tots els altres, però les setze grans fusions, les que tenen un atac únic, són encara només de les parelles d’abans."
     ]
    },
    {
@@ -6167,5 +6229,6 @@
    "nom": "El compte de Google Play",
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
- ]
+ ],
+ "pausa": "En pausa: la versió 0.112 està lliurada, amb nou habilitats noves i 820 fusions. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
 }

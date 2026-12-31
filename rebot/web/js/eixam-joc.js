@@ -27,6 +27,7 @@ import { TROBALLES, TROB_IDS, RARESES, iconaDe, raresaDe, una, xifra, preu } fro
 import * as PU from './eixam-pujades.js';
 import { idDe, nomDe, descDe, esFos } from './eixam-fosos.js';
 import * as FOD from './eixam-fosos-dibuix.js';
+import * as GYD from './eixam-ginys-dibuix.js';
 import * as EN from './eixam-eines-dibuix.js';
 import { ULTIS } from './eixam-ulti.js';
 import * as UD from './eixam-ulti-dibuix.js';
@@ -550,6 +551,7 @@ const ESCLAT = {
   escut: ['#f2dcae', 'block', 0.8, null], cuirassa: ['#a2dc4e', 'spikes', 1, null], fanal: ['#ffb35a', 'flama', 1.6, null],
   bomba: ['#ff8a4a', 'boom', 1.5, '#3b2a26'], // la dels enemics de la Farga
   oliba: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], cacera: ['#ff7a88', 'urpes', 0.5, '#f2e6cf'], gel: ['#a9e4ff', 'glac', 0, '#cfefff'],
+  ninot: ['#ff9a4a', 'boom', 0.9, '#6b5432'], // el ninot de palla, quan peta
   metxa: ['#ffb35a', 'flama', 0.3, '#3b2a26'], armadura: ['#ffd9a0', 'block', 1, null], // els trets del Cremallot i de l'Escuder
   bola: ['#ff8a3a', 'boom', 1, '#3b2a26'], calamarsa: ['#a9e4ff', 'glac', 0.15, '#cfefff'], // les reaccions que cauen o que roden
   redoble: ['#ffb648', 'tabal', 0, null], // el timbal del Timbaler
@@ -605,7 +607,7 @@ function passa(ev) {
     P.ulti = 1;
   }
   EN.senyal(E, ev);
-  if (FOD.senyal(E, ev, EINES) || UD.senyal(E, ev, EINES) || TXD.senyal(E, ev, EINES)) return;
+  if (FOD.senyal(E, ev, EINES) || GYD.senyal(E, ev, EINES) || UD.senyal(E, ev, EINES) || TXD.senyal(E, ev, EINES)) return;
   switch (ev.t) {
     case 'cop': {
       // Les xifres són del color de la mena que ha picat; les d'una reacció, més grosses

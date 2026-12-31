@@ -495,11 +495,11 @@ module.exports = async (page, shot) => {
     const fetes = q.get('receptes') === 'tots' ? 16 : +q.get('receptes');
     must(tot === 16 && amagades === 16 - fetes, `${tot} fusions, ${amagades} per descobrir`);
     must(!(await cap()).length, `al receptari hi ha coses fora de lloc: ${JSON.stringify(await cap())}`);
-    // En triar un artefacte: què en surt amb cada un dels altres trenta-un, i les que ja s'han fet diuen què fan
-    must((await page.locator('.tria-art [data-art]').count()) === 32, 'no hi són els trenta-dos artefactes');
+    // En triar un artefacte: què en surt amb cada un dels altres quaranta, i les que ja s'han fet diuen què fan
+    must((await page.locator('.tria-art [data-art]').count()) === 41, 'no hi són els quaranta-un artefactes');
     await page.click('.tria-art [data-art=orbes]');
     await page.waitForTimeout(300);
-    must((await page.locator('.rajola').count()) === 31 && (await page.locator('.fixa .recepta').count()) === 1, 'no surten les trenta-una parelles');
+    must((await page.locator('.rajola').count()) === 40 && (await page.locator('.fixa .recepta').count()) === 1, 'no surten les quaranta parelles');
     const fos = await page.locator('.rajola:not(.oculta)').evaluateAll((L) => L.map((e) => e.dataset.id));
     must(fos.length === (await R(async (base) => { const P = await import(`${base}js/proeses.js`); const F = await import(`${base}js/eixam-fosos.js`); const D = await import(`${base}js/eixam-dades.js`); return Object.keys(D.ARTEFACTES).filter((y) => y !== 'orbes' && P.feta(window.rebot.save, F.queSurt('orbes', y))).length; }, base)), `diu que s’han fet ${fos}`);
     await page.locator('.rajola').nth(fos.length ? 0 : 5).click();
@@ -652,7 +652,7 @@ module.exports = async (page, shot) => {
     await page.click('.apartats [data-sub=fites]');
     await page.waitForTimeout(500);
     const P = await page.locator('.proesa').evaluateAll((L) => L.map((e) => [e.dataset.id, e.classList.contains('cobrada'), !!e.querySelector('.obre'), e.innerText]));
-    must(P.length === 32 && P.filter((p) => p[2]).length === 10, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
+    must(P.length === 35 && P.filter((p) => p[2]).length === 13, `les proeses: ${JSON.stringify(P.map((p) => p.slice(0, 3)))}`);
     const fetes = P.filter((p) => p[1]).map((p) => p[0]);
     must(fetes.join() === (q.get('viatge') ? 'llums,cementiri' : ''), `les fetes: ${fetes}`);
     must(P.findIndex((p) => p[1]) === (fetes.length ? P.length - fetes.length : -1), 'les fetes no van al final');
@@ -1173,7 +1173,7 @@ module.exports = async (page, shot) => {
     // Que no hi vagi sol, a buscar el tresor, i que es vegi: el jugador automàtic ho obre tot sense plafons
     await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = () => ({ x: 0, y: 0 }); window.tria = E.auto; E.auto = null; });
     must((await mira('E.s.vencuts.join()')) === nit && (await mira('E.s.phase')) === 'joc', `el cap vençut: ${await mira('E.s.vencuts.join()')}`);
-    must((await fins(6, 'E.portalT > 0.9', true)) || (await gira()), 'no s’alça el portal');
+    must((await fins(6, 'E.portalT > 0.9', true)) || (await page.waitForSelector('.vel.on.ruleta', { timeout: 4000 }).then(() => true, () => false)), 'no s’alça el portal');
     await R(() => { const E = window.rebot.EIXAM.estat(); E.pilot = () => { const t = E.s.picks.find((p) => p.k === 'tresor'); if (!t) return { x: 0, y: 0 }; const d = Math.hypot(t.x - E.s.hero.x, t.y - E.s.hero.y) || 1; return { x: (t.x - E.s.hero.x) / d, y: (t.y - E.s.hero.y) / d }; }; });
     if (!(await gira())) await fins(12, 'false', true);
     // Si un enemic fort havia deixat una ulti allà a la vora, primer s'obre la tria
@@ -1423,6 +1423,21 @@ module.exports = async (page, shot) => {
     });
     must(D.triat && D.nivell === 8 && D.cim === 8 && D.llegendes >= 1, `no ha pujat: ${JSON.stringify(D)}`);
     must(!(await obert()), 'el panell no es tanca');
+    // Un talismà amb més raresa dona més, i el text ja diu el número que toca, sense repetir-lo a sota
+    const T = await R(() => {
+      const E = window.rebot.EIXAM.estat();
+      const { s } = E;
+      return ['molla', 'malla', 'metxa'].map((id) => [0, 1].map((r) => {
+        const o = X.carta(s, id, r);
+        P.tria({ s, level: 5, ofertes: [o], queden: 0, onPick: () => {}, or: 0, preu: 9, save: E.save, onCanvi: () => {} });
+        const c = [...document.querySelectorAll('.vel.on .carta.eix')].pop();
+        const out = { id, text: c.querySelector('.desc').textContent, files: c.querySelectorAll('.numero').length };
+        window.rebot.UI.close(true);
+        return out;
+      }));
+    });
+    const xifra = (o) => +o.text.match(/\d+/)[0];
+    must(T.every(([a, b]) => xifra(b) > xifra(a) && !a.files && !b.files), `el text dels talismans: ${JSON.stringify(T)}`);
     // Una fusió que ha anat pujant, dos artefactes fosos i un de nou que ja ve a nivell 3
     await R(() => {
       const E = window.rebot.EIXAM.estat();

@@ -6,6 +6,7 @@
 // Les setze parelles de RECEPTES tenen fusió pròpia i no passen per aquí. Només regles i textos: qui ho dibuixa és eixam-dibuix.js.
 import { ARTEFACTES, RECEPTES, FOES, MENES, reaccioDe, recepta } from './eixam-dades.js';
 import { COFRE } from './eixam-troballes.js';
+import { MILLORES } from './eixam-pujades.js';
 import { T, tr, put } from './i18n.js';
 
 const TAU = Math.PI * 2;
@@ -13,8 +14,8 @@ const hyp = (x, y) => Math.sqrt(x * x + y * y);
 const ult = (v) => (Array.isArray(v) ? v[v.length - 1] : v); // un artefacte fos sempre és a nivell 3
 
 // Quin dels dos hi posa la forma: de dues armes, la que surt abans; una arma, sempre davant d'un talismà; i de dos talismans, el que té el millor «quan»
-export const ARMES = ['orbes', 'ganivet', 'baldufa', 'tall', 'fona', 'fantasma', 'oliba', 'martell', 'carambell', 'espurna', 'cometa', 'rusc', 'tro', 'encenser', 'oli', 'polvora', 'escut'];
-export const TALISMANS = ['espines', 'cor', 'botes', 'mussol', 'trevol', 'pedra', 'bossa', 'pic', 'ratxa', 'emboscada', 'guant', 'bena', 'esquitx', 'molla', 'rellotge'];
+export const ARMES = ['orbes', 'ganivet', 'destral', 'baldufa', 'tall', 'fona', 'fantasma', 'oliba', 'gola', 'martell', 'carambell', 'espurna', 'ballesta', 'cometa', 'rusc', 'tro', 'encenser', 'oli', 'pou', 'polvora', 'ninot', 'escut'];
+export const TALISMANS = ['espines', 'metxa', 'cor', 'pota', 'botes', 'mussol', 'trevol', 'pedra', 'bossa', 'pic', 'ratxa', 'emboscada', 'guant', 'bena', 'malla', 'esquitx', 'bessona', 'molla', 'rellotge'];
 const ORDRE = Object.fromEntries([...ARMES, ...TALISMANS].map((id, i) => [id, i]));
 export const ordena = (ids) => [...ids].sort((a, b) => ORDRE[a] - ORDRE[b]);
 // El nom de dins d'un artefacte: el seu id o, si és fos de dos, tots dos amb un «+»
@@ -45,6 +46,11 @@ export const FOS = {
   oliba: { cada: 1, max: 2, part: 1.25 },
   encenser: { cada: 0.9, max: 3, part: 1.2, r: 0.5, life: 2.6, alhora: 5 },
   carambell: { cada: 0.4, max: 5, part: 0.8, r: 0.85 },
+  destral: { cada: 0.8, max: 3, part: 0.8, alhora: 7 },
+  gola: { cada: 0.8, max: 3, part: 1.1, r: 0.72, T: 0.5, alhora: 5 },
+  ballesta: { cada: 0.5, max: 4, part: 1.5 },
+  pou: { cada: 1.4, max: 2, part: 1.3, r: 0.66, T: 1.5, alhora: 3 },
+  ninot: { cada: 1.4, max: 2, part: 0.75, r: 0.85, T: 1.3, crida: 46, alhora: 4 },
   // Els trets que un talismà dona a una arma
   molla: { part: 0.5, t: 0.16 },
   guant: { cada: 0.05, max: 8, push: 95, stun: 0.2, mal: 1.65 },
@@ -60,6 +66,10 @@ export const FOS = {
   botes: { pressa: 2, mal: 1.6 },
   mussol: { mes: 1.5, lluny: 95 },
   trevol: { prob: 0.2, cada: 0.1, max: 3, part: 1.5, far: 74 },
+  bessona: { n: 2, mal: 1.6 }, // mal: el de les que no en llancen uns quants
+  malla: { cada: 40, max: 1 },
+  metxa: { cada: 0.3, max: 4, r: 24, dmg: 20, push: 70 },
+  pota: { prob: 0.1, mal: 7 },
   rellotge: { cada: 0.16, max: 1, T: 0.5, r: 0.42 }, // aquí, `cada`, `T` i `r` són la part dels que té el rellotge tot sol
 };
 // Les xifres que té de debò un efecte, a partir de les de l'artefacte que el fa, amb tot el que li ha millorat (q): les mateixes que es llegeixen a les targetes
@@ -76,6 +86,11 @@ const DE_XIFRA = {
   fantasma: (q) => ({ n: q.n }),
   rusc: (q) => ({ n: ult(q.n) }),
   oliba: (q) => ({ n: q.n, r: ult(q.r) }),
+  destral: (q) => ({ n: q.n }),
+  gola: (q) => ({ n: q.n }),
+  ballesta: (q) => ({ n: q.n, pierce: ult(q.pierce) + 1 }),
+  pou: (q) => ({ n: q.n }),
+  ninot: (q) => ({ n: q.n }),
   // Amb més puntes, la glaçada és més ampla
   carambell: (q, k) => ({ r: ult(q.r) * k.r * (1 + 0.12 * (ult(q.n) - 3)), fred: ult(q.fred), gel: ult(q.gel) }),
 };
@@ -92,7 +107,7 @@ export function efecte(id, q) {
 export const CASA = { mal: 0.6, cd: 0.6 };
 export const PICA = { forma: 1.5, igual: 2 };
 // Els que sols van a poc a poc, fosos amb una altra arma ataquen més sovint: si no, l'efecte no es veuria gaire
-export const PRESSA = { polvora: 1.55, oliba: 1.35, tro: 1.5, cometa: 1.45, oli: 1.25, rusc: 1.2, carambell: 1.2, tall: 1.12, martell: 1.1 };
+export const PRESSA = { polvora: 1.55, oliba: 1.35, tro: 1.5, cometa: 1.45, oli: 1.25, rusc: 1.2, carambell: 1.2, tall: 1.12, martell: 1.1, destral: 1.15, gola: 1.25, ballesta: 1.2, pou: 1.35, ninot: 1.5 };
 export const pica = (ids) => (ids.length < 2 ? 1 : ARTEFACTES[ids[0]].mena && ARTEFACTES[ids[0]].mena === ARTEFACTES[ids[1]].mena ? PICA.igual : PICA.forma);
 // La reacció que fa més forta un artefacte fos, si en té
 export function reaccioCasa(a) {
@@ -101,7 +116,7 @@ export function reaccioCasa(a) {
   return m && n && m !== n ? reaccioDe(m, n) : null;
 }
 // Dos talismans. QUAN: cada quant passa (cops, morts, segons o passos, segons quin sigui). PASSA: el que en surt i, com a mínim, quants segons han de passar entre dues vegades (cd)
-export const QUAN = { espines: 1, cor: 1, botes: 240, mussol: 1.8, trevol: 12, pedra: 1, bossa: 16, pic: 40, ratxa: 10, emboscada: 30, guant: 20, bena: 8, esquitx: 20, molla: 8 };
+export const QUAN = { espines: 1, cor: 1, botes: 240, mussol: 1.8, trevol: 12, pedra: 1, bossa: 16, pic: 40, ratxa: 10, emboscada: 30, guant: 20, bena: 8, esquitx: 20, molla: 8, bessona: 1, malla: 1, metxa: 1, pota: 1 };
 export const PASSA = {
   cor: { cd: 10, n: 1 },
   botes: { cd: 5, T: 3, spd: 0.4 },
@@ -117,11 +132,16 @@ export const PASSA = {
   esquitx: { cd: 3, r: 66, dmg: 44, push: 90 },
   molla: { cd: 7, T: 4, cad: 0.5 },
   rellotge: { cd: 7, T: 1.2, cap: 0.35 },
+  bessona: { cd: 5 },
+  malla: { cd: 14 },
+  metxa: { cd: 6, n: 8, lluny: 50, r: 24, dmg: 32, push: 90 },
+  pota: { cd: 20 },
 };
 
 // El color que el segon dona a tot el que fa el primer: el de la seva mena o, si és un talismà que no en té, el seu
 const COLOR = {
   molla: '#8fb8d8', guant: '#aeb9c6', cor: '#ff6f8a', bena: '#ff5a4a', pedra: '#9db0c8', bossa: '#d0935a', pic: '#ffcf4a', esquitx: '#5fc8ff', ratxa: '#ff8a3a', emboscada: '#9a7ad0', botes: '#a4c878', mussol: '#f4c64a', trevol: '#5fd06a', rellotge: '#e6c078',
+  bessona: '#d8d2c4', malla: '#b4c0cc', metxa: '#ffab4a', pota: '#c9a27c',
 };
 export const colorFos = (id) => COLOR[id] || MENES[ARTEFACTES[id].mena].color;
 
@@ -132,11 +152,13 @@ export const NOM = {
   orbes: 'Orbes', ganivet: 'Ganivet', baldufa: 'Baldufa', tall: 'Segadora', fona: 'Fona', fantasma: 'Fantasma', oliba: 'Òliba', martell: 'Martell', carambell: 'Caramell', espurna: 'Llampec', cometa: 'Cometa', rusc: 'Rusc',
   tro: 'Tro', encenser: 'Encenser', oli: 'Oli', polvora: 'Barril', escut: 'Escut', espines: 'Capa', cor: 'Cor', botes: 'Botes', mussol: 'Ull', trevol: 'Trèvol', pedra: 'Pedra', bossa: 'Bossa', pic: 'Pic', ratxa: 'Ratxa',
   emboscada: 'Emboscada', guant: 'Guant', bena: 'Bena', esquitx: 'Esquitx', molla: 'Molla',
+  destral: 'Destral', gola: 'Gola', ballesta: 'Ballesta', pou: 'Pou', ninot: 'Ninot', bessona: 'Calavera', malla: 'Malla', metxa: 'Metxa', pota: 'Pota',
 };
 export const DE = {
   ganivet: 'de ganivets', baldufa: 'de baldufa', tall: 'de tall', fona: 'de fona', fantasma: 'd’esperits', oliba: 'd’òliba', martell: 'de ferrer', carambell: 'de glaç', espurna: 'de llamp', cometa: 'd’estels', rusc: 'd’abelles',
   tro: 'de tro', encenser: 'de fum', oli: 'de foc', polvora: 'de pólvora', escut: 'd’os', cor: 'de vidre', botes: 'de caminant', mussol: 'de mussol', trevol: 'de trèvol', pedra: 'd’esmolet', bossa: 'de cuir', pic: 'de miner',
   ratxa: 'de ratxa', emboscada: 'd’emboscada', guant: 'de ferro', espines: 'd’espines', bena: 'de ràbia', esquitx: 'd’esquitx', molla: 'de molla', rellotge: 'de rellotge',
+  destral: 'de llenyataire', gola: 'de drac', ballesta: 'de virots', pou: 'sense fons', ninot: 'de palla', bessona: 'de bessons', malla: 'de malla', metxa: 'de metxa', pota: 'de la sort',
 };
 export const FORMA = {
   orbes: 'Orbes que giren i piquen qui toquen.',
@@ -156,6 +178,11 @@ export const FORMA = {
   oli: 'Bassals que cremen qui els trepitja.',
   polvora: 'Barrils que esclaten quan algú els toca.',
   escut: 'Un escut que para els trets i, de tant en tant, un cop sencer.',
+  destral: 'Una destral que travessa tothom i torna a la mà.',
+  gola: 'Una calavera de drac que escup foc.',
+  ballesta: 'Una ballesta plantada que dispara sola.',
+  pou: 'Un pou que xucla els enemics i els rosega.',
+  ninot: 'Un ninot que enganya els enemics i peta.',
 };
 export const EFECTE = {
   espurna: 'En picar, salten llampecs als del costat.',
@@ -174,6 +201,11 @@ export const EFECTE = {
   oliba: 'L’òliba cau sobre qui rep el cop.',
   encenser: 'Allà on pica, hi queda un núvol de fum roent.',
   carambell: 'Qui rep el cop es gela.',
+  destral: 'En picar, en surt una destral que torna.',
+  gola: 'En picar, en surt una flamarada.',
+  ballesta: 'En picar, un virot ho travessa tot.',
+  pou: 'Allà on pica, s’obre un pou que els xucla.',
+  ninot: 'Allà on pica, hi queda un ninot que peta.',
 };
 export const TRET = {
   molla: 'Cada cop rebota i torna a picar.',
@@ -191,7 +223,13 @@ export const TRET = {
   mussol: 'Com més lluny és l’enemic, més mal li fa.',
   trevol: 'De tant en tant, un cop salta a un altre enemic.',
   rellotge: 'De tant en tant, un cop atura el temps allà on pica.',
+  bessona: 'En surten dos més cada vegada.',
+  malla: 'Cada {n} enemics que mata, para el cop següent.',
+  metxa: 'Els enemics que mata esclaten.',
+  pota: 'Un de cada deu cops fa set vegades més mal.',
 };
+// La Calavera bessona, amb una arma que no en llança uns quants
+export const TRET_SOL = { bessona: 'Pica un 60 % més fort.' };
 export const QUAN_ES = {
   espines: 'Quan et toquen',
   cor: 'Quan et cures',
@@ -207,6 +245,10 @@ export const QUAN_ES = {
   bena: 'Després de vuit segons sense cap cop',
   esquitx: 'Cada vint esclats',
   molla: 'Cada vuit segons',
+  bessona: 'Cada cop que puges de nivell',
+  malla: 'Quan la malla et para mal',
+  metxa: 'Quan cau un enemic fort',
+  pota: 'Cada cofre que obres',
 };
 export const PASSA_QUE = {
   cor: 'et cures mig cor',
@@ -223,6 +265,10 @@ export const PASSA_QUE = {
   esquitx: 'un gran esclat pica tot el que tens a prop',
   molla: 'tot ataca un 50 % més de pressa durant quatre segons',
   rellotge: 'els enemics s’aturen un instant',
+  bessona: 'tots els artefactes ataquen alhora',
+  malla: 'el cop següent no et fa res',
+  metxa: 'una rotllana d’esclats et volta',
+  pota: 'cau un cor o un imant',
 };
 export const nomDe = (a) => (a.ids.length > 1 ? nom(a.ids) : tr((ARTEFACTES[a.ids[0]] || RECEPTES[a.ids[0]]).name)); // el d'un artefacte que es porta, ja traduït
 export const descDe = (a) => (a.ids.length > 1 ? explica(a.ids) : tr((ARTEFACTES[a.ids[0]] || RECEPTES[a.ids[0]]).desc));
@@ -230,18 +276,20 @@ export const nom = (ids) => {
   const t = T('{a} {b}', { a: tr(NOM[ids[0]]), b: tr(DE[ids[1]]) });
   return put(t.charAt(0) + t.slice(1).toLowerCase());
 };
+// Si una arma en llança uns quants
+export const moltes = (id) => MILLORES[id].k.includes('n');
 // Què fa un de fos, en una o dues frases
 export function explica(ids) {
   const [f, e] = ids;
   if (deTalismans(ids)) return T('{a}, {b}.', { a: tr(QUAN_ES[f]), b: tr(PASSA_QUE[e]) });
-  return `${tr(FORMA[f])} ${ARTEFACTES[e].tal ? T(TRET[e], { n: FOS[e].cada }) : tr(EFECTE[e])}`;
+  return `${tr(FORMA[f])} ${ARTEFACTES[e].tal ? T((!moltes(f) && TRET_SOL[e]) || TRET[e], { n: FOS[e].cada }) : tr(EFECTE[e])}`;
 }
 
 // ---------- Les regles ----------
 
 // El que se'n desa. c i t: quants efectes hi ha carregats de cada, i quan es van comptar. n: el que porten comptat els que compten coses. ara: fins quan
-// s'han d'esperar els de dos talismans. ecos: els cops que han de tornar. rabia: fins quan dura. mes: fins quan dura cada cosa que un «quan» fa pujar
-export const nous = () => ({ c: {}, t: {}, n: {}, ara: {}, ecos: [], rabia: 0, mes: {}, net: 0, quiet: 0, on: null, puja: 0 });
+// s'han d'esperar els de dos talismans. ecos: els cops que han de tornar. rabia: fins quan dura. mes: fins quan dura cada cosa que un «quan» fa pujar. cota: si el cop següent no farà res
+export const nous = () => ({ c: {}, t: {}, n: {}, ara: {}, ecos: [], rabia: 0, mes: {}, net: 0, quiet: 0, on: null, puja: 0, cota: 0 });
 
 // Quins fosos es porten. de: per qui ataca. quan: els de dos talismans, pel seu «quan». re: les reaccions que fan més fortes. x: les xifres de cada efecte
 export function apunta(s) {
@@ -265,7 +313,7 @@ export function suma(s, st) {
 
 const LENTS = { orbes: 1, escut: 1 }; // els que piquen de tocar: no poden anar més de pressa, i piquen més fort
 
-// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, heal, or, blast, zap, comet, shot, gem, cuca, pick, stats, forca, segD, glaca, esclofolla, abella
+// U: el que cal del motor (vegeu eixam.js): near, hurt, closest, seen, heal, or, blast, zap, comet, shot, gem, cuca, pick, stats, forca, segD, glaca, esclofolla, abella, giny (vegeu eixam-ginys.js)
 export function fosos(U) {
   // Si n'hi ha cap a punt. Se'n carrega un cada `cada` segons i se'n guarden fins a `max`: així, el que pica molts cops i el que en fa pocs valen el mateix
   function carrega(s, id, cada, max) {
@@ -392,6 +440,34 @@ export function fosos(U) {
       const n = (s.fu.n.carambell = (s.fu.n.carambell || 0) + 1);
       U.blast(s, e.x, e.y, x.r, x.dmg, { by: 'carambell', k: 'gel', push: 8, slow: x.fred, gel: n % 3 ? 0 : x.gel });
     },
+    // En surt una de l'enemic enfora, i torna travessant-ho tot fins a l'heroi
+    destral(s, a, e, x, k) {
+      if (s.shots.filter((p) => p.k === 'destral').length >= k.alhora + 2 * (x.n - 1)) return false;
+      const [c, g] = enfora(s, e);
+      for (let i = 0; i < x.n; i++) U.giny.tira(s, e.x, e.y, Math.atan2(g, c) + (i - (x.n - 1) / 2) * 0.6, x.dmg, { life: 1.3, r: 7, hit: [e.id] });
+    },
+    gola(s, a, e, x, k) {
+      if (s.ginys.filter((g) => g.k === 'gola').length >= k.alhora) return false;
+      const [c, g] = enfora(s, e);
+      for (let i = 0; i < x.n; i++) U.giny.posa(s, 'gola', { x: e.x - c * 8, y: e.y - g * 8, an: Math.atan2(g, c) + (i * TAU) / x.n, r: x.r, w: 0.55, dps: x.dmg * (0.9 / k.T), tic: 0, T: k.T, sola: true });
+    },
+    // Surt de l'heroi, travessa qui ha rebut el cop i continua
+    ballesta(s, a, e, x) {
+      const h = s.hero;
+      const an = Math.atan2(e.y - h.y, e.x - h.x);
+      for (let i = 0; i < x.n; i++) U.shot(s, 'fletxa', h.x, h.y, an + (i - (x.n - 1) / 2) * 0.24, 290, x.dmg, { by: 'ballesta', pierce: x.pierce, r: 4.4, push: 40, life: 0.8 });
+    },
+    pou(s, a, e, x, k) {
+      const L = s.ginys.filter((g) => g.k === 'pou');
+      const r = x.r * s.st.area;
+      if (L.length >= k.alhora || L.some((g) => hyp(g.x - e.x, g.y - e.y) < r) || hyp(e.x - s.hero.x, e.y - s.hero.y) < 20) return false;
+      U.giny.posa(s, 'pou', { x: e.x, y: e.y, r: x.r * (1 + 0.15 * (x.n - 1)), dps: x.dmg, tic: 0, T: k.T });
+    },
+    ninot(s, a, e, x, k) {
+      const L = s.ginys.filter((g) => g.k === 'ninot');
+      if (L.length >= k.alhora || L.some((g) => hyp(g.x - e.x, g.y - e.y) < 24)) return false;
+      U.giny.posa(s, 'ninot', { x: e.x, y: e.y, r: x.r * (1 + 0.15 * (x.n - 1)), dmg: x.dmg, crida: k.crida, T: k.T });
+    },
   };
 
   // El tret que un talismà dona a l'arma: el que fa cada cop. d: el mal que ha fet
@@ -464,7 +540,7 @@ export function fosos(U) {
     else a.salta = s.t; // es veu d'on surt
   }
   // Per quant es multiplica el mal d'un cop de la forma, abans de fer-lo
-  function mal(s, a, e) {
+  function mal(s, a, e, o) {
     const id = a.ids[1];
     const k = FOS[id];
     if (id === 'pedra') return 1 + k.mes * (e.osca || 0);
@@ -472,6 +548,8 @@ export function fosos(U) {
     if (id === 'ratxa') return 1 + Math.min(k.max, k.mes * (s.fu.n.ratxa || 0));
     if (id === 'bena') return s.fu.rabia > s.t ? k.mal : 1;
     if (id === 'guant') return k.mal;
+    if (id === 'bessona') return moltes(a.ids[0]) ? 1 : k.mal;
+    if (id === 'pota') return s.rnd() < k.prob ? ((o.big = true), k.mal) : 1;
     if (id === 'botes') return s.hero.walk && LENTS[a.ids[0]] ? k.mal : 1;
     if (id !== 'emboscada' || e.emb) return 1;
     e.emb = true;
@@ -493,6 +571,19 @@ export function fosos(U) {
     else if (id === 'escut') U.escuda(s, a, dt);
   }
 
+  // El cop següent no farà res
+  function guarda(s) {
+    s.fu.cota = 1;
+    s.fu.n.cota = 0;
+    diu(s, 'malla', s.hero.x, s.hero.y);
+  }
+  // Rep un cop: si en tenia una de guardada, es gasta i el para
+  function cota(s) {
+    if (!s.fu.cota) return false;
+    s.fu.cota = 0;
+    return true;
+  }
+
   // Ha mort per un cop de la forma de `a`
   function mata(s, a, e) {
     const id = a.ids[1];
@@ -506,6 +597,14 @@ export function fosos(U) {
     } else if (id === 'ratxa') F.n.ratxa = (F.n.ratxa || 0) + 1;
     else if (id === 'bossa') U.cuca(s, e, FOS.bossa.mes);
     else if (id === 'pic') U.or(s, COFRE.mort * FOS.pic.mes);
+    else if (id === 'malla') {
+      if (F.cota) return;
+      F.n.cota = (F.n.cota || 0) + 1;
+      if (F.n.cota >= FOS.malla.cada) guarda(s);
+    } else if (id === 'metxa') {
+      const k = FOS.metxa;
+      if (carrega(s, 'metxa', k.cada, k.max)) U.blast(s, e.x, e.y, k.r, k.dmg * U.forca(s), { by: 'metxa', push: k.push });
+    }
     else if (id === 'mussol') {
       for (const g of s.gems) if (!g.on && Math.abs(g.x - e.x) < 5 && Math.abs(g.y - e.y) < 5) [g.on, g.sp] = [true, -45];
     }
@@ -543,6 +642,20 @@ export function fosos(U) {
     esquitx: (s, a, p) => U.blast(s, s.hero.x, s.hero.y, p.r, p.dmg * U.forca(s), { by: 'esquitx', push: p.push }),
     bena(s, a, p) {
       s.hero.inv = Math.max(s.hero.inv, p.T);
+    },
+    // Tot el que s'ha d'esperar ja no s'espera
+    bessona(s) {
+      for (const o of s.slots) for (const k in o.cd) if (k !== 'shield') o.cd[k] = Math.min(o.cd[k], 0);
+    },
+    malla: guarda,
+    metxa(s, a, p) {
+      const h = s.hero;
+      const a0 = s.rnd() * TAU;
+      for (let i = 0; i < p.n; i++) U.blast(s, h.x + Math.cos(a0 + (i * TAU) / p.n) * p.lluny, h.y + Math.sin(a0 + (i * TAU) / p.n) * p.lluny, p.r, p.dmg * U.forca(s), { by: 'metxa', push: p.push });
+    },
+    pota(s) {
+      const an = s.rnd() * TAU;
+      U.pick(s, s.rnd() < 0.6 ? 'cor' : 'iman', s.hero.x + Math.cos(an) * 30, s.hero.y + Math.sin(an) * 24);
     },
     rellotge: (s, a, p) => atura(s, s.hero.x, s.hero.y, Math.max(...s.view), p.T, p.cap),
   };
@@ -616,5 +729,5 @@ export function fosos(U) {
     }
   }
 
-  return { cop, mal, pressa, acompanya, mata, quan, tocat, pas };
+  return { cop, mal, cota, pressa, acompanya, mata, quan, tocat, pas };
 }

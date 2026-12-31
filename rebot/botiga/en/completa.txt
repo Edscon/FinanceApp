@@ -3,12 +3,12 @@ The night is full of rats, burning skulls and worse. You carry the only light.
 Rebot is a dark fantasy action roguelike with hand-inked art. You play with one thumb: move, and your hero attacks on their own. What matters is what you do with the powers you find along the way.
 
 FUSE YOUR POWERS
-Every level lets you pick a new artifact or strengthen one you have. Bring two together and something new is born: there are nearly 500 combinations. Fire, ice and lightning react with each other too.
+Every level lets you pick a new artifact or strengthen one you have. Bring two together and something new is born: there are more than 800 combinations. Fire, ice and lightning react with each other too.
 
 BRING DOWN THE BOSSES
 Every map ends with a boss that has the stage to itself, attacks you can see coming and no mercy. Learn them, because the next map won’t wait for you.
 
-30 HEROES
+32 HEROES
 A reaper, a damned count, a king of bones, a mouse wearing a tower for armour. Each has their own attack and levels up with their own shards.
 
 SIX MAPS AND AN ABYSS

@@ -28,6 +28,13 @@ export const ARTEFACTES = {
   encenser: { name: 'Encenser', mena: 'foc', tancat: true, desc: 'El fum t’envolta i crema qui hi entra. Com més camines, més creix.', up: ['El fum arriba més lluny i crema més.', 'El fum arriba molt lluny i crema més.'], q: { dmg: [12, 20, 31], r: [36, 44, 53] } },
   // fred: segons que qui la rep camina a poc a poc. gel: segons que es queda glaçat
   carambell: { name: 'Caramell de glaç', mena: 'glac', tancat: true, desc: 'Llança una punta de glaç que esclata: qui la rep camina a poc a poc.', up: ['Dues puntes, i més fortes.', 'Tres puntes, i qui les rep es queda glaçat un moment.'], q: { cd: [1.5, 1.35, 1.2], n: [1, 2, 3], dmg: [18, 23, 30], r: [17, 19, 22], fred: [1.3, 1.6, 1.9], gel: [0, 0, 0.9] } },
+  // Les cinc que es queden una estona al camp o van i tornen (vegeu eixam-ginys.js)
+  destral: { name: 'Destral', mena: 'tall', desc: 'Surt girant, travessa tothom i torna a la mà.', up: ['Més forta i més sovint.', 'Encara més forta i més sovint.'], q: { cd: [1.9, 1.7, 1.5], dmg: [22, 31, 42] } },
+  // dmg: el que crema per segon
+  gola: { name: 'Gola de drac', mena: 'foc', desc: 'Una calavera de drac escup foc cap on hi ha més enemics.', up: ['El foc arriba més lluny i crema més.', 'El foc arriba molt lluny i crema més.'], q: { cd: [3, 2.7, 2.4], dmg: [60, 88, 125], r: [62, 72, 84] } },
+  ballesta: { name: 'Ballesta plantada', mena: 'cop', desc: 'Es planta a terra i dispara sola una estona.', up: ['Els virots són més forts i en travessen dos.', 'Els virots són encara més forts i en travessen tres.'], q: { cd: [9, 8, 7], dmg: [32, 44, 58], pierce: [1, 2, 3] } },
+  pou: { name: 'Pou sense fons', mena: 'esperit', tancat: true, desc: 'S’obre on hi ha més enemics, els xucla i els rosega.', up: ['Més ample, i rosega més.', 'Encara més ample, i rosega més.'], q: { cd: [6.4, 5.7, 5], dmg: [34, 50, 72], r: [34, 40, 47] } },
+  ninot: { name: 'Ninot de palla', mena: 'foc', tancat: true, desc: 'Els enemics van cap a ell i, al cap de quatre segons, peta.', up: ['Peta més fort, i en surt un més sovint.', 'Peta molt més fort, i en surt un encara més sovint.'], q: { cd: [11, 10, 9], dmg: [70, 110, 160], r: [34, 38, 44] } },
   // --- Talismans: et canvien a tu o a tots els altres ---
   molla: { name: 'Molla rovellada', tal: true, desc: 'Tots els artefactes ataquen un 12 % més de pressa.', up: ['Un 24 % més de pressa.', 'Un 36 % més de pressa.'], st: { cad: [0.12, 0.24, 0.36] } },
   guant: { name: 'Guant de ferro', tal: true, desc: 'El molinet pica un 75 % més, i empeny més.', up: ['Dues vegades i mitja més fort.', 'Més del triple de fort.'], st: { touch: [0.75, 1.5, 2.25], knock: [0.4, 0.8, 1.2] } },
@@ -45,6 +52,13 @@ export const ARTEFACTES = {
   trevol: { name: 'Trèvol', tal: true, tancat: true, desc: 'Un 8 % dels cops fan el triple de mal.', up: ['Un 15 % dels cops.', 'Un 22 % dels cops.'], st: { crit: [0.08, 0.15, 0.22] } },
   // Un talisman que també fa una cosa: cada `cd` segons atura `T` segons els que hi ha fins a `r`
   rellotge: { name: 'Rellotge aturat', tal: true, tancat: true, desc: 'Cada 24 segons, els enemics del voltant s’aturen un moment.', up: ['Cada 20 segons, i més estona.', 'Cada 16 segons, i encara més estona.'], q: { cd: [24, 20, 16], T: [1.7, 2.1, 2.6], r: [95, 110, 128] } },
+  // mes: el que en llança de més tot el que en llança uns quants (vegeu `stats` a eixam.js)
+  bessona: { name: 'Calavera bessona', tal: true, tancat: true, desc: 'Tot el que es llança, en llança un més.', up: ['I tot ataca un 10 % més de pressa.', 'En llança dos més.'], st: { mes: [1, 1, 2], cad: [0, 0.1, 0.1] } },
+  // arm: la part de cada cop que no et fa mal
+  malla: { name: 'Cota de malla', tal: true, desc: 'Els cops et fan un 10 % menys de mal.', up: ['Un 17 % menys de mal.', 'Un 24 % menys de mal.'], st: { arm: [0.1, 0.17, 0.24] } },
+  // llarg: el que duren de més les coses que duren
+  metxa: { name: 'Metxa llarga', tal: true, desc: 'El foc, els esperits, el glaç i el que plantes duren un 30 % més.', up: ['Duren un 60 % més.', 'Duren el doble.'], st: { llarg: [0.3, 0.6, 1] } },
+  pota: { name: 'Pota de llebre', tal: true, desc: 'Et toquen coses més rares, a les targetes i als cofres, i més monedes.', up: ['Encara més rares, i més monedes.', 'Molt més rares, i moltes més monedes.'], st: { sort: [0.4, 0.8, 1.3], or: [0.15, 0.3, 0.45] } },
 };
 
 // Dos artefactes a nivell 3 es poden fondre en encendre un fanal. Qualsevol parella val, i cada una en fa un de nou (vegeu eixam-fosos.js). Aquestes
@@ -690,7 +704,7 @@ export const SORRA = {
   nit: 'arena', r: 330, reixes: 8, prop: 90, tongada: 75, dura: 560,
   gent: [[0, 0.6], [1.5, 1.3], [3, 2.4], [5, 4.3], [7.5, 6.8], [10, 10]],
   vida: [[0, 0], [1.5, 0.6], [3, 1.7], [5, 4.2], [7.5, 8.6], [10, 14]],
-  mes: { gent: 0.9, vida: 1.15, cop: 0.5, pressa: 7, ferm: 0.12, corren: [0.03, 1.2] },
+  mes: { gent: 0.9, vida: 1.26, cop: 0.8, pressa: 7, ferm: 0.12, corren: [0.03, 1.2] },
   fort: { elit: [330, 170], mini: [1520, 336] },
   forts: { primer: 120, cada: 42, menys: 2.6, min: 13, mini: 4, dos: 7 },
   cofre: [14, 26, 3], gerra: [30, 38, 3],
@@ -811,6 +825,9 @@ export const PROESES = {
   forts: { name: 'Caça major', icon: 'elite', desc: 'Venç {n} enemics forts', mena: 'forts', n: 15, obre: 'oliba' },
   panta: { name: 'Flor pansida', icon: 'mp_panta', desc: 'Venç la Flor del Fang', mena: 'cap', nit: 'panta', n: 1, obre: 'carambell' },
   farga: { name: 'Martell a terra', icon: 'mp_farga', desc: 'Venç el Forjador', mena: 'cap', nit: 'farga', n: 1, obre: 'rellotge' },
+  colles: { name: 'Mà foradada', icon: 'cofre', desc: 'Obre {n} cofres del camp en una partida', mena: 'cofres', n: 10, obre: 'ninot' },
+  ofrenes: { name: 'Qui dona, rep', icon: 'ofrena', desc: 'Omple {n} altars en una partida', mena: 'altars', n: 3, obre: 'pou' },
+  sisena: { name: 'Bessonada', icon: 'nav_millores', desc: 'Porta un artefacte fins al nivell {n}', mena: 'cim', n: 6, obre: 'bessona' },
   vila: { name: 'Festa major', icon: 'mp_vila', desc: 'Venç l’Espantall', mena: 'cap', nit: 'vila', n: 1, cofre: 'or' },
   geoda: { name: 'Set anys de sort', icon: 'mp_geoda', desc: 'Venç la Mirallera', mena: 'cap', nit: 'geoda', n: 1, cofre: 'or' },
   // I les que obren una ulti

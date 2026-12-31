@@ -22,7 +22,7 @@ const PAS = {
   dmg: [0.2, 99], cd: [0.12, 2], r: [0.1, 0.8], ample: [0.12, 1], T: [0.15, 1], touch: [0.2, 99],
   n: [1, 4, 2], salts: [2, 16], pierce: [1, 6],
   '+cad': [0.04, 0.8], '+dmg': [0.05, 99], '+area': [0.05, 0.6], '+touch': [0.2, 99], '+knock': [0.1, 2], '+thorns': [0.15, 99], '+maxHp': [1, 99],
-  '+regen': [0.12, 2], '+loot': [0.12, 2], '+xp': [0.05, 1], '+heat': [0.08, 99], '+first': [0.28, 99], '+lluny': [0.07, 99], '+spd': [0.02, 0.2], '+mag': [0.25, 3], '+crit': [0.025, 99], '+gel': [0.1, 2],
+  '+regen': [0.12, 2], '+loot': [0.12, 2], '+xp': [0.05, 1], '+heat': [0.08, 99], '+first': [0.28, 99], '+lluny': [0.07, 99], '+spd': [0.02, 0.2], '+mag': [0.25, 3], '+crit': [0.025, 99], '+gel': [0.1, 2], '+arm': [0.03, 0.2], '+llarg': [0.12, 1.5], '+sort': [0.1, 1], '+or': [0.06, 1],
 };
 // Els números que poden millorar de cada artefacte (k) i, si no són els de sempre, amb quin pas. u: el nom del que en porta uns quants (n)
 export const MILLORES = {
@@ -43,6 +43,11 @@ export const MILLORES = {
   oliba: { k: ['dmg', 'cd', 'r', 'n'], u: 'Òlibes' },
   encenser: { k: ['dmg', 'r'], r: [0.08, 0.6] },
   carambell: { k: ['dmg', 'cd', 'r', 'n'], u: 'Puntes', n: [1, 7, 1] },
+  destral: { k: ['dmg', 'cd', 'n'], u: 'Destrals', n: [1, 5, 1] },
+  gola: { k: ['dmg', 'cd', 'r', 'n'], u: 'Calaveres', n: [1, 3, 2], r: [0.08, 0.6] },
+  ballesta: { k: ['dmg', 'cd', 'pierce', 'n'], u: 'Ballestes', n: [1, 4, 2] },
+  pou: { k: ['dmg', 'cd', 'r', 'n'], u: 'Pous', n: [1, 3, 2], r: [0.08, 0.6] },
+  ninot: { k: ['dmg', 'cd', 'r', 'n'], u: 'Ninots', n: [1, 3, 2] },
   rellotge: { k: ['cd', 'T', 'r'], r: [0.08, 0.3] },
   molla: { k: ['+cad'] },
   guant: { k: ['+touch', '+knock'] },
@@ -58,6 +63,10 @@ export const MILLORES = {
   botes: { k: ['+spd'] },
   mussol: { k: ['+lluny', '+mag'] },
   trevol: { k: ['+crit'] },
+  bessona: { k: ['+cad'] },
+  malla: { k: ['+arm'] },
+  metxa: { k: ['+llarg'] },
+  pota: { k: ['+sort', '+or'] },
   constellacio: { k: ['dmg', 'n', 'r'], u: 'Orbes', n: [1, 5, 1], r: [0.08, 0.5] },
   perpetu: { k: ['dmg', 'n', '+cad'], u: 'Baldufes', n: [1, 6, 1] },
   volca: { k: ['dmg', 'cd', 'n', 'r'], u: 'Bombes', n: [2, 14] },
@@ -201,7 +210,7 @@ export function numeros(s, id, lvl, m, ids = [id]) {
     for (const k of ORDRE) {
       const v = al(q[k], lvl);
       if (v === undefined) continue;
-      out[k] = k === 'dmg' ? v * f * s.power * s.st.dmg : k === 'cd' ? v / (s.st.cad * p) : AMPLE[k] ? v * s.st.area : v;
+      out[k] = k === 'dmg' ? v * f * s.power * s.st.dmg : k === 'cd' ? v / (s.st.cad * p) : AMPLE[k] ? v * s.st.area : k === 'n' ? v + s.st.mes : v;
     }
   }
   for (const k in d.st) out[`+${k}`] = canvia(id, k, lvl, m);

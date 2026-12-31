@@ -18,7 +18,10 @@ function tenyit(im, clau, [sx, sy, w, h], color) {
   cv.width = w;
   cv.height = h;
   const c = cv.getContext('2d');
+  // Abans, més clar i amb menys color propi: si no, la fusta i el cuir tenyits queden gairebé negres i es perden sobre el terra
+  c.filter = 'saturate(0.35) brightness(1.7)';
   c.drawImage(im, sx, sy, w, h, 0, 0, w, h);
+  c.filter = 'none';
   c.globalCompositeOperation = 'multiply';
   c.fillStyle = color;
   c.fillRect(0, 0, w, h);

@@ -32,7 +32,7 @@ export const punts = (lvl) => {
 const fos = (a) => a.own || a.ids.length > 1;
 
 // Com es llegeix cada número d'un artefacte (vegeu eixam-pujades.js): el nom, com s'escriu i amb quants decimals
-const PER_SEGON = new Set(['oli', 'encenser', 'vendaval', 'processo', 'hivern']);
+const PER_SEGON = new Set(['oli', 'encenser', 'vendaval', 'processo', 'hivern', 'gola', 'pou']);
 const xif = (v, d) => num(+v.toFixed(d));
 const segons = (v, d) => `${xif(v, d)} s`;
 const mes = (v, d) => T('+{n} %', { n: xif(v * 100, d) });
@@ -42,7 +42,7 @@ const LLEGIT = {
   '+cad': ['Pressa de tots', mes, 0], '+dmg': ['Mal de tots', mes, 0], '+area': ['Amplada de tots', mes, 0], '+touch': ['Mal del molinet', mes, 0], '+knock': ['Empenta', mes, 0], '+thorns': ['Mal a qui et toca', xif, 0],
   '+maxHp': ['Cors', (v, d) => `+${xif(v / 2, d)}`, 1], '+regen': ['Mig cor cada', segons, 1], '+loot': ['Un regal cada', (v, d) => T('{n} morts', { n: xif(v, d) }), 0], '+xp': ['Llum de les cuques', mes, 0],
   '+heat': ['Ratxa, fins al', mes, 0], '+first': ['El primer cop', mes, 0], '+spd': ['Camines', mes, 0], '+mag': ['Lluny que reculls', mes, 0], '+lluny': ['Mal als de lluny', mes, 0], '+crit': ['Crítics', (v, d) => T('{n} %', { n: xif(v * 100, d) }), 0],
-  '+gel': ['Mal als glaçats', mes, 0],
+  '+gel': ['Mal als glaçats', mes, 0], '+mes': ['Se’n llancen', (v, d) => `+${xif(v, d)}`, 0], '+arm': ['Els cops fan', (v, d) => T('−{n} %', { n: xif(v * 100, d) }), 0], '+llarg': ['Dura', mes, 0], '+sort': ['Coses rares', mes, 0], '+or': ['Més monedes', mes, 0],
 };
 const etiqueta = (id, k) => (k === 'n' ? PU.MILLORES[id].u : k === 'dmg' && PER_SEGON.has(id) ? 'Mal per segon' : LLEGIT[k][0]);
 // Un número: a dalt, què és; a sota, quant i, si ha canviat, quant era. amb: la icona de qui és, si n'hi ha més d'un
@@ -79,6 +79,21 @@ function xifresEl(s, a, { max = 4, seguit = false } = {}) {
   const e = filesEl(L, L.length);
   if (seguit) e.classList.add('seguit'); // tots en una línia, el nom al costat del número
   return e;
+}
+// Amb més raresa, el mateix talismà dona més. Que el text ja digui el número que toca, i no el de la comuna: «Fas un 20 % més de mal».
+// null si no hi ha res a canviar o si el text no ho diu amb una xifra (llavors el número va a sota, a part)
+function descAmbXifra(s, o, a) {
+  if (!a.tal || o.lvl > 1 || !o.m) return null;
+  const [A, B] = [undefined, o.m[o.id]].map((m) => PU.numeros(s, o.id, 1, m));
+  const K = Object.keys(B).filter((k) => LLEGIT[k] && Math.abs(A[k] - B[k]) > 1e-6);
+  if (K.length !== 1) return null;
+  const [, escriu, d] = LLEGIT[K[0]];
+  const xifra = (v) => (escriu(v, d).match(/\d+(?:[.,]\d+)?/) || [''])[0];
+  const L = tr(a.desc).split(/(\d+(?:[.,]\d+)?)/);
+  const on = L.flatMap((x, i) => (x === xifra(A[K[0]]) ? [i] : []));
+  if (on.length !== 1) return null;
+  L[on[0]] = xifra(B[K[0]]);
+  return L.join('');
 }
 // La reacció que un artefacte fos fa més forta
 function casaEl(a) {
@@ -188,8 +203,9 @@ function targeta(s, o, i, save) {
     else {
       // Qui no el porta no sap què fa: se'n diu tot, i el que guanya si ja ve pujat
       const up = o.lvl > 1 && tr(a.up[o.lvl - 2]);
-      tx.append(el('div', 'desc', up ? put(`${tr(a.desc)} ${T('Ja ve a nivell {n}: {x}', { n: o.lvl, x: up[0].toLowerCase() + up.slice(1) })}`) : a.desc));
-      if (!a.tal || o.m) tx.append(xifresEl(s, { ids: [o.id], lvl: o.lvl, m: o.m }, { max: 3, seguit: true }));
+      const posat = descAmbXifra(s, o, a);
+      tx.append(el('div', 'desc', posat ? put(posat) : up ? put(`${tr(a.desc)} ${T('Ja ve a nivell {n}: {x}', { n: o.lvl, x: up[0].toLowerCase() + up.slice(1) })}`) : a.desc));
+      if (!a.tal || (o.m && !posat)) tx.append(xifresEl(s, { ids: [o.id], lvl: o.lvl, m: o.m }, { max: 3, seguit: true }));
     }
     const n = !duu && obriria(slots, o.id, save);
     if (n) tx.append(n);

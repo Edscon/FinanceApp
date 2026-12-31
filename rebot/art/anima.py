@@ -14,7 +14,8 @@ ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
 JS = os.path.join(AQUI, '..', 'web', 'js')
 AMPLE = 2000
 # nom: píxels per unitat del dibuix. Els que al joc surten petits en necessiten menys
-K = dict(guadanya=3.4, giratoria=3.2, martell=2.6, puny=3, escut=2.5, fantasma=2.7, cometa=3.2, ganivet=3, glac=2.6, orbe=3, barril=2.8, baldufa=3, oliba=3.6)
+K = dict(guadanya=3.4, giratoria=3.2, martell=2.6, puny=3, escut=2.5, fantasma=2.7, cometa=3.2, ganivet=3, glac=2.6, orbe=3, barril=2.8, baldufa=3, oliba=3.6,
+         destral=2.8, virot=2.8, ballesta=2.9, tripode=2.9, drac=2.9, ale=2.6, pou=2.7, ninot=2.9)
 PER_DEFECTE = 3.4
 
 

@@ -9,13 +9,14 @@ Desa web/assets/art/icones_inici.webp, icones.webp, icones_casa.webp, icones_equ
 
   python3 -I art/icones.py
 """
-import json, math, os
+import json, math, os, re
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 FIN = os.path.join(AQUI, 'sortida', 'fin')
 ART = os.path.join(AQUI, '..', 'web', 'assets', 'art')
 TAULA = os.path.join(AQUI, '..', 'web', 'js', 'taula-icones.js')
+PESOS = os.path.join(AQUI, '..', 'web', 'js', 'taula-art.js')
 COSTAT, COLS, PLE = 160, 10, 0.94  # píxels de cada casella, columnes, i quina part n'omple el dibuix
 
 # Les que surten a la pantalla d'inici, en tots dos modes
@@ -31,6 +32,7 @@ constellacio perpetu volca puny cuirassa batec fil tresor vendaval pluja carniss
 trobada a_espasa a_fletxa a_daga a_maca palla llit cambra
 cuca lluna garsa gripau cendra veta
 rusc oliba encenser carambell reina cacera processo hivern
+destral pou gola ballesta ninot bessona malla metxa pota
 eixam
 mn_foc mn_glac mn_llamp mn_veri mn_tall mn_cop mn_esperit iman
 tr_llima tr_pendol tr_espero tr_pa tr_didal tr_lupa tr_dau tr_candela tr_salabret tr_foradada tr_ullal tr_morter
@@ -50,7 +52,8 @@ EQUIP = '''eq_capell eq_corb eq_barretina eq_roses eq_pitral eq_llop eq_davantal
 eq_espardenyes eq_follet eq_esclops eq_llegues eq_serp eq_neu eq_trevol eq_calavera eq_dent eq_lluna eq_campaneta eq_corall'''.split()
 # Els motius de les fusions: el que queda darrere de l'arma (mb_) i el que li passa pel davant (mf_)
 MOTIUS = [f'm{c}_{n}' for n in '''espurna baldufa polvora tro martell escut tall oli fona cometa ganivet fantasma rusc oliba encenser carambell
-molla guant espines cor bena pedra bossa pic esquitx ratxa emboscada botes mussol trevol rellotge'''.split() for c in 'bf']
+molla guant espines cor bena pedra bossa pic esquitx ratxa emboscada botes mussol trevol rellotge
+destral pou gola ballesta ninot bessona malla metxa pota'''.split() for c in 'bf']
 # Els dibuixos que coronen el final de partida, també cada un en el seu fitxer: només en cal un, i no fins que s'acaba
 FINALS, AMPLE = ['perd', 'guany'], 600
 # Els trets dels herois, cada un en el seu fitxer
@@ -69,6 +72,7 @@ EINES = os.path.join(AQUI, 'sortida', 'eines')
 FETES = dict(
     tall=[('dalla', 0, 0, 27, 0, 0)], martell=[('martell', 0, 0, 27, 38, 0)], ganivet=[('ganivet', 0, 0, 29, -48, 0)], escut=[('escut', 0, 0, 27, 0, 0)],
     cometa=[('cometa', 0, 0, 29, -24, 0)], baldufa=[('baldufa', 0, 0, 27, 12, 0)],
+    destral=[('destral', 0, 0, 28, 34, 0)], ballesta=[('ballesta', 0, 0, 27, -38, 0)], gola=[('drac', 0, 0, 27, 0, 0)], ninot=[('ninot', 0, 0, 28, 0, 0)],
     orbes=[('orbe', -7.4, -6.2, 11.5, 40, 0), ('orbe', 7.6, -5.0, 11.5, 85, 0), ('orbe', 0, 4.4, 17.5, 0, 0)],
     fil=[('cercol', 0, 0, 27, 0, 0), ('dalla', 2.6, 0.4, 25, 36, 1), ('dalla', -2.6, 0.4, 25, -36, 0)],
     pluja=[('cercol', 0, 0, 27, 0, 0), ('cometa', 6.4, -5.4, 11, -10, 0), ('cometa', -6.4, -2.4, 12.5, -10, 0), ('cometa', 2.2, 4.6, 17, -10, 0)])
@@ -151,6 +155,13 @@ def main():
     with open(TAULA, 'w', encoding='utf8') as f:
         f.write('// Fitxer fet per art/icones.py: no s’edita a mà.\n// Les icones són en quatre fulls (assets/art), en caselles quadrades i per aquest ordre: la pantalla d’inici, la resta, l’equipament i els motius de les fusions. SOLES són les que van cada una en el seu fitxer: les dels trets dels herois.\n')
         f.write(f'export const COSTAT = {COSTAT};\nexport const COLS = {COLS};\nexport const ICONES = {json.dumps(FULLS)};\nexport const SOLES = {json.dumps(TRETS)};\n')
+    # El que pesa cada full, que és el que mira la càrrega
+    with open(PESOS, encoding='utf8') as f:
+        t = f.read()
+    m = re.search(r'export const PES = (\{.*?\});', t)
+    tots = json.loads(m[1]) | {nom: round(os.path.getsize(os.path.join(ART, nom + '.webp')) / 1000) for nom in FULLS}
+    with open(PESOS, 'w', encoding='utf8') as f:
+        f.write(t[:m.start(1)] + json.dumps(dict(sorted(tots.items()))) + t[m.end(1):])
 
 
 main()

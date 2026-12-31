@@ -643,7 +643,7 @@ export function neix(E, ev) {
 }
 
 // Els esclats que no són de cap reacció (la Pólvora, una bomba, un petard, una pedra de glaç que cau): quina tira fa servir cada un i quant dura
-const TIRA = { polvora: 'esclat', lava: 'esclat', bomba: 'esclat', bola: 'esclat', petard: 'esclat', fanal: 'esclat', eq_davantal: 'esclat', eq_brasa: 'esclat', cometa: 'glac', pluja: 'glac', calamarsa: 'glac', gel: 'glac' };
+const TIRA = { polvora: 'esclat', ninot: 'esclat', metxa: 'esclat', lava: 'esclat', bomba: 'esclat', bola: 'esclat', petard: 'esclat', fanal: 'esclat', eq_davantal: 'esclat', eq_brasa: 'esclat', cometa: 'glac', pluja: 'glac', calamarsa: 'glac', gel: 'glac' };
 export const DURA_TIRA = { esclat: 0.5, glac: 0.36 };
 // Torna si s'ha pintat, que llavors no cal cap altra marca
 export function esclata(E, clau, x, y, r) {
