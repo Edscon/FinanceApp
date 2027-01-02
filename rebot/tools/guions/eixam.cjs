@@ -1571,10 +1571,11 @@ module.exports = async (page, shot) => {
         const { s } = E;
         for (const k of ['foes', 'shots', 'ghosts', 'pools', 'gems', 'picks']) s[k].length = 0;
         s.slots.length = 0;
-        Object.assign(s.clock, { spawn: -1e9, flock: 1e9, elite: 1e9 });
+        Object.assign(s.clock, { spawn: -1e9, flock: 1e9, elite: 1e9, terra: 1e9 });
         s.re = { ...s.re, cd: {}, cua: [], elms: [], ecos: [] };
         E.avis = null;
         E.cua.length = 0;
+        s.hero.hp = s.hero.maxHp; // s'està quiet al mig de la rotllana: sense refer-lo, no arriba viu a l'última
         for (let i = 0; i < 13; i++) {
           const an = (i * Math.PI) / 6;
           const d = i ? (i % 2 ? 17 : 29) : 0;
@@ -3359,7 +3360,7 @@ module.exports = async (page, shot) => {
       const mostra = { ...(s.foes.find((e) => e.type === 'rata') || s.foes[0]) };
       s.foes.length = 0;
       s.shots.length = 0; // i el que ja volava (la primera carta del Carter)
-      Object.assign(s.clock, { spawn: -1e9, flock: 1e9, elite: 1e9 });
+      Object.assign(s.clock, { spawn: -1e9, flock: 1e9, elite: 1e9, terra: 1e9 });
       s.fets.espera = 1e9;
       // Quiets (i sense estrelles d'atordit) si no es diu el contrari: així no fan mal i la captura ensenya només el tret
       window.posa = (x, y, o = {}) => {
