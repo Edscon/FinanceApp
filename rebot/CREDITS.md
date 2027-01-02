@@ -10,7 +10,7 @@ La música i gairebé tots els efectes es generen per codi (`web/js/audio.js`). 
 
 | So | Fet a partir de | Autor | Llicència |
 |---|---|---|---|
-| Canviar de pestanya | `metal_sheet_01.ogg`, de «100 CC0 metal and wood SFX» (https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck (https://opengameart.org/users/rubberduck) | CC0 (domini públic) |
+| Canviar de pestanya | `wood_slam_04.ogg`, de «100 CC0 metal and wood SFX» (https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck (https://opengameart.org/users/rubberduck) | CC0 (domini públic) |
 
 La llicència CC0 permet l'ús comercial sense cap condició; citar-ne l'autor és opcional.
 

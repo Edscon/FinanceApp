@@ -1,10 +1,10 @@
 {
  "titol": "Rebot",
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
- "actualitzat": "31 de desembre de 2026",
+ "actualitzat": "2 de gener de 2027",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.114",
- "nota_pla": "La 0.113 va canviar el so de les pestanyes per un d’un paquet de sons. La 0.114 en posa un altre amb molta més força.",
+ "versio": "0.115",
+ "nota_pla": "La 0.115 porta el so de canviar de pestanya que has triat tu: una porta de fusta que es tanca.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5415,6 +5415,17 @@
     "N’hi ha set més per triar, tots igual de forts que al joc.",
     "Arreglat un error molt rar del combat final: amb la fusió Pluja, un cometa podia sortir sense posició i fer fallar el dibuix."
    ]
+  },
+  {
+   "nom": "So de les pestanyes, triat per tu",
+   "versio": "0.115",
+   "estat": "fet",
+   "resum": "Una porta de fusta que es tanca. L’has triat entre trenta-sis sons sense metall.",
+   "fet": [
+    "Buscats i mesurats uns 1.700 sons lliures, també de paquets fets per a menús i pestanyes de jocs.",
+    "Trenta-sis per triar, en sis grups: de menús de jocs, fusta, tambor, cops sords, llibre i cuir, i combinats.",
+    "El número 15, al joc, igual de fort que el vas sentir a la pàgina."
+   ]
   }
  ],
  "idees": {
@@ -6254,5 +6265,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.114 està lliurada, amb un so de canviar de pestanya més fort. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
+ "pausa": "En pausa: la versió 0.115 està lliurada, amb el so de pestanya que has triat. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
 }

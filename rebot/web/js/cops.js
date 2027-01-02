@@ -215,7 +215,7 @@ export const COPS = {
     return parets(greus(satura(d, 1.7), 3600), 0.4);
   } },
   // ----- Fora del combat -----
-  // Canviar de pestanya: un cop de planxa de ferro, d'un paquet de sons (vegeu art/so/LLEGEIX.md). Ha de tenir cos i notar-se: un clic curt es queda suau.
+  // Canviar de pestanya: una porta de fusta que es tanca, d'un paquet de sons (vegeu art/so/LLEGEIX.md). Ha de tenir cos i notar-se: un clic curt es queda suau.
   // `net`: ja ve fet i no s'hi toca res; i com que no s'ha de calcular, hi és des del primer toc
   pestanya: { n: 1, vol: 0.85, net: true, fes: () => gravat('pestanya') },
   // Un botó: un copet de nus dels dits a la fusta
