@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "2 de gener de 2027",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.116",
- "nota_pla": "La 0.116 porta la música que has triat tu: nova a la pàgina principal, al Pantà i al combat final; la resta, com ja era.",
+ "versio": "0.117",
+ "nota_pla": "La 0.117 surt del que va passar a la persona que ho va provar: més enemics des del primer minut, quedar-se quiet ja no surt a compte i els minicaps ataquen més i aguanten menys.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5439,6 +5439,30 @@
     "Si un fitxer no arriba, sona la música d’abans: mai no hi ha silenci.",
     "Pantalla de crèdits nova a Ajustos, amb els autors de la música, els sons i la lletra."
    ]
+  },
+  {
+   "nom": "Més moviment i minicaps amb més atac",
+   "versio": "0.117",
+   "estat": "fet",
+   "resum": "Una persona que ho va provar es podia quedar quieta i s’avorria, i els minicaps eren molta vida i poc perill. Ara hi ha feina des del primer minut i els minicaps costen pel que fan, no per la vida.",
+   "fet": [
+    "Més enemics des del primer minut: al segon 70 n’hi ha uns 50 a la vista, i abans, entre 10 i 20. Com que en són més, cada un dona menys llum i menys or: hi ha més feina, però no es puja més de pressa.",
+    "La segona mena d’enemic i els esbarts surten abans, i els dos primers minuts ja no són tots iguals.",
+    "Quedar-se quiet no surt a compte. Si l’heroi fa més de tres segons i mig que no surt del mateix tros, en venen més, corren més i la terra s’obre al seu voltant, cada vegada amb més enemics. En moure’s, s’acaba. Aturar-se per obrir un cofre o un altar no hi arriba.",
+    "Minicaps amb més atac: ataquen el doble de sovint i, com més endavant surten, més atacs encadenen.",
+    "A mitja vida, el minicap brama i els seus surten de terra en rotllo. Sempre queda un pas obert per escapar-se.",
+    "Just després d’atacar queden oberts i reben el doble de mal, i com més dura el combat, més mal reben."
+   ],
+   "captures": [
+    {
+     "fitxer": "shots/714-primer-minut.jpg",
+     "peu": "El mateix moment del Cementiri, al segon 70: abans i ara."
+    },
+    {
+     "fitxer": "shots/715-bram.jpg",
+     "peu": "A mitja vida, el minicap brama i els seus surten de terra al teu voltant. Sempre queda un pas obert."
+    }
+   ]
   }
  ],
  "idees": {
@@ -6278,5 +6302,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.116 està lliurada, amb la música que has triat. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
+ "pausa": "En pausa: la versió 0.117 està lliurada, amb més enemics al principi i els minicaps refets. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
 }
