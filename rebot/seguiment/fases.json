@@ -5446,12 +5446,13 @@
    "estat": "fet",
    "resum": "Una persona que ho va provar es podia quedar quieta i s’avorria, i els minicaps eren molta vida i poc perill. Ara hi ha feina des del primer minut i els minicaps costen pel que fan, no per la vida.",
    "fet": [
-    "Més enemics des del primer minut: al segon 70 n’hi ha uns 50 a la vista, i abans, entre 10 i 20. Com que en són més, cada un dona menys llum i menys or: hi ha més feina, però no es puja més de pressa.",
+    "Més enemics des del primer minut. Al Cementiri, jugant i movent-se, als dos minuts n’hi ha uns 50 a la vista; abans, 20. Com que en són més, cada un dona menys llum i menys or: hi ha més feina, però no es puja més de pressa.",
     "La segona mena d’enemic i els esbarts surten abans, i els dos primers minuts ja no són tots iguals.",
     "Quedar-se quiet no surt a compte. Si l’heroi fa més de tres segons i mig que no surt del mateix tros, en venen més, corren més i la terra s’obre al seu voltant, cada vegada amb més enemics. En moure’s, s’acaba. Aturar-se per obrir un cofre o un altar no hi arriba.",
     "Minicaps amb més atac: ataquen el doble de sovint i, com més endavant surten, més atacs encadenen.",
     "A mitja vida, el minicap brama i els seus surten de terra en rotllo. Sempre queda un pas obert per escapar-se.",
-    "Just després d’atacar queden oberts i reben el doble de mal, i com més dura el combat, més mal reben."
+    "Just després d’atacar queden oberts i reben el doble de mal, i com més dura el combat, més mal reben.",
+    "Mesurat amb partides automàtiques. Els minicaps duren entre 10 i 24 segons si es juga bé, i entre 13 i 35 si no; abans podien arribar a 50. I el joc no s’ha tornat més difícil: es guanyen 74 partides de cada cent, i abans, 70."
    ],
    "captures": [
     {

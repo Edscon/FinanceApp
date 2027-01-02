@@ -112,8 +112,8 @@
   </header>
   <section class="progres" aria-label="Progrés">
     <div class="linia">
-      <span>En pausa: la versió 0.116 està lliurada, amb la música que has triat. La següent fase, «Pensar com millorar el joc», comença quan ho diguis.</span>
-      <span>115 de 115 fases fetes · versió 0.116</span>
+      <span>En pausa: la versió 0.117 està lliurada, amb més enemics al principi i els minicaps refets. La següent fase, «Pensar com millorar el joc», comença quan ho diguis.</span>
+      <span>116 de 116 fases fetes · versió 0.117</span>
     </div>
     <div class="barra"><i style="width:100%"></i></div>
   </section>
@@ -121,7 +121,7 @@
 
   <section class="bloc" aria-labelledby="pla">
     <h2 id="pla">Pla de millora</h2>
-    <p class="nota">La 0.116 porta la música que has triat tu: nova a la pàgina principal, al Pantà i al combat final; la resta, com ja era.</p>
+    <p class="nota">La 0.117 surt del que va passar a la persona que ho va provar: més enemics des del primer minut, quedar-se quiet ja no surt a compte i els minicaps ataquen més i aguanten menys.</p>
     <ol class="fases">
     <li class="grup"><h3>El que has demanat el 30 de desembre</h3></li>
     <li class="fase fet" id="fase-99">
@@ -778,9 +778,40 @@
       </ul>
       </details>
     </li>
-    <li class="fase viu">
+    <li class="fase fet" id="fase-116">
       <div class="cap">
         <span class="num">116</span>
+        <h3>Més moviment i minicaps amb més atac</h3>
+        <span class="versio">v0.117</span>
+        <span class="estat">Fet</span>
+      </div>
+      <p class="resum">Una persona que ho va provar es podia quedar quieta i s’avorria, i els minicaps eren molta vida i poc perill. Ara hi ha feina des del primer minut i els minicaps costen pel que fan, no per la vida.</p>
+      <details class="detall">
+        <summary>Què s'ha fet i 2 captures</summary>
+      <ul class="fet">
+        <li>Més enemics des del primer minut. Al Cementiri, jugant i movent-se, als dos minuts n’hi ha uns 50 a la vista; abans, 20. Com que en són més, cada un dona menys llum i menys or: hi ha més feina, però no es puja més de pressa.</li>
+        <li>La segona mena d’enemic i els esbarts surten abans, i els dos primers minuts ja no són tots iguals.</li>
+        <li>Quedar-se quiet no surt a compte. Si l’heroi fa més de tres segons i mig que no surt del mateix tros, en venen més, corren més i la terra s’obre al seu voltant, cada vegada amb més enemics. En moure’s, s’acaba. Aturar-se per obrir un cofre o un altar no hi arriba.</li>
+        <li>Minicaps amb més atac: ataquen el doble de sovint i, com més endavant surten, més atacs encadenen.</li>
+        <li>A mitja vida, el minicap brama i els seus surten de terra en rotllo. Sempre queda un pas obert per escapar-se.</li>
+        <li>Just després d’atacar queden oberts i reben el doble de mal, i com més dura el combat, més mal reben.</li>
+        <li>Mesurat amb partides automàtiques. Els minicaps duren entre 10 i 24 segons si es juga bé, i entre 13 i 35 si no; abans podien arribar a 50. I el joc no s’ha tornat més difícil: es guanyen 74 partides de cada cent, i abans, 70.</li>
+      </ul>
+      <div class="captures">
+        <figure>
+          <img src="shots/714-primer-minut.jpg" alt="El mateix moment del Cementiri, al segon 70: abans i ara." width="720" height="800" loading="lazy">
+          <figcaption>El mateix moment del Cementiri, al segon 70: abans i ara.</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/715-bram.jpg" alt="A mitja vida, el minicap brama i els seus surten de terra al teu voltant. Sempre queda un pas obert." width="720" height="1260" loading="lazy">
+          <figcaption>A mitja vida, el minicap brama i els seus surten de terra al teu voltant. Sempre queda un pas obert.</figcaption>
+        </figure>
+      </div>
+      </details>
+    </li>
+    <li class="fase viu">
+      <div class="cap">
+        <span class="num">117</span>
         <h3>Pensar com millorar el joc</h3>
         <span class="estat">Sempre oberta</span>
       </div>
