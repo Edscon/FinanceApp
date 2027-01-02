@@ -2,13 +2,18 @@
 // `createEngine(ctx)` funciona igual amb un AudioContext normal que amb un OfflineAudioContext (per a proves).
 
 import { REACCIONS } from './eixam-dades.js';
-import { TEMES, SR as SRM, FONTS, creaMusica, mostra } from './musica.js';
+import { TEMES, SR as SRM, FONTS, creaMusica, gravada, mostra } from './musica.js';
 import { COPS, TOTS_COPS, mostraCop } from './cops.js';
 
 const semi = (n) => 2 ** (n / 12);
 
 // Cada lloc té la seva tonalitat, la de la seva música: les notes dels efectes hi encaixen. amb: el so d'ambient (vegeu AMBIENT)
 export const THEMES = Object.fromEntries(Object.entries(TEMES).map(([k, m]) => [k, { root: 440 * semi(m.tonic - 69), scale: m.escala, amb: m.amb }]));
+// La nota de casa i l'escala dels efectes: les de la música que hi sona
+const tonalitat = (nom, cap) => {
+  const G = gravada(nom, cap);
+  return G ? { root: 440 * semi(G.tonic - 69), scale: G.escala } : THEMES[nom];
+};
 
 function rng(seed) {
   let a = seed | 0;
@@ -1336,7 +1341,7 @@ export function createEngine(ctx, obrer = null) {
 
   const mus = creaMusica(ctx, musBus, musRev, obrer);
   function setMusic(name, boss = false) {
-    if (THEMES[name]) key = THEMES[name];
+    key = tonalitat(name, boss) || key;
     mus.posa(name, boss);
   }
 
@@ -1480,8 +1485,8 @@ export function createEngine(ctx, obrer = null) {
     musicUntil: mus.fins,
     avanca: mus.avanca,
     empenta: mus.empenta,
-    setKey: (name) => {
-      if (THEMES[name]) key = THEMES[name];
+    setKey: (name, boss) => {
+      key = tonalitat(name, boss) || key;
     },
     setAmbient,
     ambientUntil,
@@ -1493,6 +1498,9 @@ export function createEngine(ctx, obrer = null) {
     musicVolume: (v) => [musBus, musRev].forEach((b) => fade(b, v * MUS, 0.6)),
     get music() {
       return mus.nom;
+    },
+    get pista() {
+      return mus.pista;
     },
   };
 }
@@ -1623,7 +1631,7 @@ export function play(name, o, gap) {
 export function music(theme, boss = false) {
   want = { theme, boss, mut: false };
   if (!eng) return;
-  eng.setKey(theme);
+  eng.setKey(theme, boss);
   if (opts.so) eng.setAmbient(theme);
   if (opts.musica) eng.setMusic(theme, boss);
 }
@@ -1648,4 +1656,4 @@ export function buzz(ms) {
   } catch (_) { /* no hi ha vibració */ }
 }
 
-export const state = () => ({ on: !!eng, running: !!eng && eng.ctx.state === 'running', music: eng ? eng.music : null, ambient: eng ? eng.ambient : null, want: want.theme, boss: want.boss, played: { ...played }, ...opts });
+export const state = () => ({ on: !!eng, running: !!eng && eng.ctx.state === 'running', music: eng ? eng.music : null, pista: !!eng && eng.pista, ambient: eng ? eng.ambient : null, want: want.theme, boss: want.boss, played: { ...played }, ...opts });

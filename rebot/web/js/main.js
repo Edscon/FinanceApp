@@ -30,6 +30,7 @@ import * as CONNEXIO from './connexio.js';
 import { entrada } from './compte-panell.js';
 import { reinici } from './reinici-panell.js';
 import * as SERVEIS from './serveis.js';
+import * as CREDITS from './credits-panell.js';
 import { escolta } from './que-es.js';
 import { puja } from './llistes.js';
 import { ending, prepara as preparaFinal } from './final.js';
@@ -248,7 +249,7 @@ function openSettings() {
   UI.settings({
     opts: save.opts,
     onOpts: setOpt,
-    mes: SERVEIS.ajustos(openSettings),
+    mes: [...SERVEIS.ajustos(openSettings), ['Crèdits', '›', () => CREDITS.obre(openSettings)]],
     onTutor: () => {
       ses.tutor = true;
       META.setMode(save, false); // el tutorial és del mode de rebots

@@ -1,6 +1,8 @@
 // Mesures i comprovacions del so (fase 19): es renderitza fora de temps real i es mira què en surt.
 //   node tools/play.cjs tools/guions/so.cjs "captura=mesures" 360 760 1
 //   node tools/play.cjs tools/guions/so.cjs "captura=joc&seed=4" 360 760 1
+//   node tools/play.cjs tools/guions/so.cjs "captura=gravada&mode=eixam&un=si&nit=panta" 360 760 1
+//   node tools/play.cjs tools/guions/so.cjs "captura=gravada&talla=si&mode=eixam&un=si&nit=panta" 360 760 1
 const must = (ok, msg) => {
   if (!ok) throw new Error(msg);
 };
@@ -11,11 +13,13 @@ module.exports = async (page) => {
   if (what === 'mesures') {
     const out = await page.evaluate(async () => {
       const { createEngine, THEMES } = await import('./js/audio.js');
+      const { GRAVADES } = await import('./js/musica.js');
       const SR = 22050;
       // Renderitza `dur` segons del que prepari `setup` i en dona el volum mitjà, el pic i l'envolupant
-      const render = async (dur, setup) => {
+      const render = async (dur, setup, gravades = []) => {
         const ctx = new OfflineAudioContext(2, Math.floor(SR * dur), SR);
         const eng = createEngine(ctx);
+        for (const nom of gravades) await eng.avanca(nom);
         setup(eng, dur);
         const buf = await ctx.startRendering();
         const a = buf.getChannelData(0);
@@ -67,8 +71,9 @@ module.exports = async (page) => {
       const res = { themes: {}, sfx: {}, names: [] };
       const DUR = 28;
       for (const name of Object.keys(THEMES)) {
-        const music = await render(DUR, (e, d) => { e.setMusic(name); e.musicUntil(d); });
-        const boss = await render(DUR, (e, d) => { e.setMusic(name, true); e.musicUntil(d); });
+        const G = GRAVADES[name];
+        const music = await render(DUR, (e, d) => { e.setMusic(name); e.musicUntil(d); }, G && [name]);
+        const boss = await render(DUR, (e, d) => { e.setMusic(name, true); e.musicUntil(d); }, G && [name]);
         const amb = await render(DUR, (e, d) => { e.setAmbient(name); e.ambientUntil(d); });
         // Tot alhora, amb una ràfega de cops forts cada mig segon: no ha de saturar
         const mix = await render(12, (e, d) => {
@@ -81,8 +86,8 @@ module.exports = async (page) => {
             e.sfx('bounce', { at: t + 0.1, k: 1, n: 7 }, 0);
             e.sfx('kill', { at: t + 0.2, big: true, n: 8 }, 0);
           }
-        });
-        res.themes[name] = { flux: music.flux, bossFlux: boss.flux, music: music.rms, boss: boss.rms, amb: amb.rms, ambPeak: amb.peak, musicPeak: music.peak, bossPeak: boss.peak, mixPeak: mix.peak, envl: music.envl, ambKind: THEMES[name].amb };
+        }, G && [name]);
+        res.themes[name] = { gravada: !!G, mateixa: !!(G && G.cap),  flux: music.flux, bossFlux: boss.flux, music: music.rms, boss: boss.rms, amb: amb.rms, ambPeak: amb.peak, musicPeak: music.peak, bossPeak: boss.peak, mixPeak: mix.peak, envl: music.envl, ambKind: THEMES[name].amb };
       }
       const names = Object.keys(res.themes);
       res.pairs = [];
@@ -111,7 +116,8 @@ module.exports = async (page) => {
     const kinds = new Set();
     for (const [name, t] of Object.entries(out.themes)) {
       must(t.music > 0.004, `la música de ${name} gairebé no se sent (${f(t.music)})`);
-      must(name === 'camp' || t.bossFlux > t.flux * 1.3, `la variació de cap de ${name} no és més moguda (${f(t.flux)} → ${f(t.bossFlux)})`);
+      // (on la del mapa és gravada, la del cap és una altra peça: n'hi ha prou que soni més forta)
+      must(name === 'camp' || t.mateixa || (t.gravada ? t.boss > t.music * 1.2 : t.bossFlux > t.flux * 1.3), `la variació de cap de ${name} no és més moguda (${f(t.flux)} → ${f(t.bossFlux)})`);
       must(t.amb > 0.0008, `l’ambient de ${name} no se sent (${f(t.amb)})`);
       must(t.amb < t.music * 0.7, `l’ambient de ${name} tapa la música (${f(t.amb)} contra ${f(t.music)})`);
       must(t.mixPeak < 0.98, `amb tot sonant alhora, ${name} satura (${f(t.mixPeak)})`);
@@ -154,5 +160,31 @@ module.exports = async (page) => {
       return (rb.A.state().played.streak || 0) - before;
     });
     must(played >= 1, `la ratxa no sona: ${played}`);
+  } else if (what === 'gravada') {
+    // La música gravada: sona al Pantà, deixa el lloc a la partitura quan surt el cap i torna després. Sense fitxers, hi ha la partitura des del principi
+    const talla = new URL(page.url()).searchParams.get('talla');
+    const sona = async (nom, pista, quan) => {
+      const be = await page.waitForFunction(([n, p]) => { const s = window.rebot.A.state(); return s.running && s.music === n && s.pista === p; }, [nom, pista], { timeout: 12000 }).catch(() => null);
+      must(be, `${quan}: no sona el que toca: ${JSON.stringify(await page.evaluate(() => window.rebot.A.state()))}`);
+      await page.waitForTimeout(400);
+    };
+    await page.waitForTimeout(600);
+    await page.tap('#game');
+    await sona('pantà', !talla, 'al Pantà');
+    await page.evaluate(() => window.rebot.A.silenci());
+    await page.evaluate(() => window.rebot.A.music('pantà', true));
+    await sona('pantà', false, 'contra el cap');
+    await page.evaluate(() => window.rebot.A.music('pantà'));
+    await sona('pantà', !talla, 'quan ha caigut el cap');
+    // Dos llocs demanats de seguida: es queda l'últim
+    await page.evaluate(() => { window.rebot.A.music('far', true); window.rebot.A.music('camp'); });
+    await sona('camp', !talla, 'a la pàgina principal');
+    await page.evaluate(() => window.rebot.A.music('far', true));
+    await sona('far', !talla, 'al combat final');
+    await page.evaluate(() => window.rebot.A.music('far', 3));
+    await sona('far', !talla, 'a l’última fase');
   } else throw new Error(`captura desconeguda: ${what}`);
 };
+// Amb ?talla=si, els fitxers de música no arriben
+module.exports.abans = (page, consulta) => consulta.get('talla') && page.route('**/assets/so/*.mp3', (r) => r.abort());
+module.exports.tolera = /assets\/so|ERR_FAILED/;

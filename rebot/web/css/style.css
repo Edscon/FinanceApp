@@ -2829,6 +2829,10 @@ button.tasca-temp { cursor: pointer; }
 .privadesa .part p { margin: calc(var(--u) * 1) 0 0; font-size: calc(var(--u) * 11.6 * var(--t, 1)); line-height: 1.32; color: #b9b2a6; }
 .privadesa .esborra { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 6); }
 .privadesa .esborra .sub { margin: 0; }
+/* Els crèdits: la mateixa fitxa, amb un apartat a cada caixa */
+.credits .resum h3 { margin: 0; font-size: calc(var(--u) * 14.5 * var(--t, 1)); font-weight: 400; line-height: 1; color: #f2c14e; }
+.credits .part p { overflow-wrap: anywhere; }
+.credits .nota { margin: 0; font-size: calc(var(--u) * 11 * var(--t, 1)); line-height: 1.32; color: #8f887d; }
 .guany-rebots { flex: 1 0 100%; display: flex; align-items: center; gap: calc(var(--u) * 7); padding: calc(var(--u) * 2) calc(var(--u) * 5) 0; font-size: calc(var(--u) * 11.4 * var(--t, 1)); font-weight: 500; line-height: 1.25; color: #8fcbff; }
 .guany-rebots .icona { flex: none; }
 /* El que una missió demana de tocar: una crida curta, tres cops */

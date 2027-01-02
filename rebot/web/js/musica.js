@@ -1,6 +1,6 @@
-// musica.js — la música: fosca, de cova, feta aquí mateix. Cap fitxer de so: els instruments es calculen el primer cop que calen (una nota per a cada tros
-// del registre) i després només se'n toquen les mostres, que costa molt menys que sintetitzar-los nota a nota mentre es juga.
-// `FONTS` són els instruments, `TEMES` les partitures i `creaMusica` qui les toca. Els efectes i l'ambient són a audio.js.
+// musica.js — la música: fosca, de cova. Gairebé tota és feta aquí mateix: els instruments es calculen el primer cop que calen (una nota per a cada tros
+// del registre) i després només se'n toquen les mostres, que costa molt menys que sintetitzar-los nota a nota mentre es juga. Uns quants llocs la tenen
+// gravada. `FONTS` són els instruments, `TEMES` les partitures, `GRAVADES` les pistes i `creaMusica` qui ho toca. Els efectes i l'ambient són a audio.js.
 
 export const SR = 32000; // les mostres. No hi ha res d'agut: amb això n'hi ha de sobres
 const TAU = Math.PI * 2;
@@ -579,6 +579,20 @@ export const TEMES = {
     ],
   },
 };
+
+// Els llocs que tenen la música gravada, a assets/so (d'on surt i amb quina llicència: CREDITS.md; qui la prepara: tools/pista.py). volta: els segons que
+// triga a tornar a començar. cap: si també és la del cap final; si no, hi sona la partitura del lloc. vol: perquè soni igual de forta que les partitures.
+// tonic i escala: per als efectes, que hi encaixin. Si el fitxer no arriba, també hi ha la partitura
+export const GRAVADES = {
+  camp: { fitxer: 'poble-maleit', volta: 2886536 / 44100, vol: 1.23, tonic: 49, escala: [0, 3, 5, 7, 10] },
+  pantà: { fitxer: 'xaman', volta: 2268000 / 44100, vol: 1.15, tonic: 48, escala: [0, 3, 5, 7, 8] },
+  far: { fitxer: 'compte-final', volta: 2170579 / 44100, vol: 1.72, tonic: 46, escala: [0, 3, 5, 7, 10], cap: true },
+};
+// La que toca en un lloc, si n'hi ha
+export const gravada = (nom, cap) => (GRAVADES[nom] && (!cap || GRAVADES[nom].cap) ? GRAVADES[nom] : null);
+// El fitxer porta un segon més que la volta, del començament una altra vegada: el bucle hi passa una mica endins, i així no es nota
+export const ENTRA = 0.1;
+
 // El que s'hi afegeix contra qualsevol cap final. `nivell`: a partir de quina fase del combat (el del far en té tres)
 const DE_CAP = {
   16: [
@@ -654,7 +668,8 @@ export const mostra = (i, m) => anivella(FONTS[i].fes(hz(m), atzar(i.length * 13
 export function creaMusica(ctx, surt, cova, obrer = null) {
   const buf = new Map();
   let mus = null;
-  let espera = null; // la que ha d'entrar quan tingui el primer compàs: { nom, cap }
+  let espera = null; // la que ha d'entrar quan tingui el primer compàs, o el fitxer: { nom, cap, gravada }
+  const pistes = new Map(); // les gravades que ja hi són
   // Un mòbil no fa sentir els greus, i aquí n'hi ha molts: se'n treu el que només ocuparia lloc i s'obre una mica la part de dalt
   const filtre = (type, f, gain, on) => {
     const b = ctx.createBiquadFilter();
@@ -672,7 +687,7 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
     const b = ctx.createBuffer(1, d.length, SR);
     b.copyToChannel(d, 0);
     buf.set(`${i}:${m}`, b);
-    if (espera && aPunt(espera.nom)) entra(espera.nom, espera.cap);
+    if (espera && !espera.gravada && aPunt(espera.nom)) entra(espera.nom, espera.cap);
   }
   const aPunt = (nom) => perComencar(nom).every((q) => te(...q));
   function prepara(nom, despres = false) {
@@ -680,6 +695,25 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
     if (!L.length) return;
     if (obrer) obrer(L, desa, despres);
     else for (const q of L) desa(...q, mostra(...q));
+  }
+
+  // Porta una pista gravada. Torna si hi és; si no ha arribat, el proper cop que calgui es torna a demanar
+  const venen = new Map();
+  function porta(nom) {
+    if (pistes.has(nom)) return Promise.resolve(true);
+    if (!venen.has(nom)) {
+      venen.set(nom, (async () => {
+        try {
+          const r = await fetch(new URL(`../assets/so/${GRAVADES[nom].fitxer}.mp3`, import.meta.url));
+          if (!r.ok) throw new Error(r.status);
+          // Al ritme de les mostres: ocupa un terç menys de memòria i no s'hi perd res
+          pistes.set(nom, await new OfflineAudioContext(2, 1, SR).decodeAudioData(await r.arrayBuffer()));
+        } catch (_) { /* hi haurà la partitura */ }
+        venen.delete(nom);
+        return pistes.has(nom);
+      })());
+    }
+    return venen.get(nom);
   }
 
   // Cada instrument té el seu canal: volum, lloc, cova i eco. L'eco va a temps amb la cançó
@@ -805,28 +839,42 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
   function surtAra() {
     if (!mus) return;
     const ara = ctx.currentTime;
-    const { mestre, taula: q } = mus;
-    for (const g of [mestre.gain, q.aCova.gain]) {
+    const { mestre, taula: q, pista } = mus;
+    for (const { gain: g } of q ? [mestre, q.aCova] : [mestre]) {
       g.cancelScheduledValues(ara);
       g.setValueAtTime(g.value, ara);
       g.linearRampToValueAtTime(0.0001, ara + 1.6);
     }
-    if (obrer) setTimeout(() => [mestre, q.aCova, q.eco].forEach((x) => x.disconnect()), 9000);
+    if (pista) pista.stop(ara + 1.7);
+    else if (obrer) setTimeout(() => [mestre, q.aCova, q.eco].forEach((x) => x.disconnect()), 9000);
     mus = null;
   }
-  function entra(nom, cap) {
+  function entra(nom, cap, G = null) {
     const T = TEMES[nom];
     const ara = ctx.currentTime;
     const mestre = ctx.createGain();
     mestre.gain.setValueAtTime(0.0001, ara);
-    mestre.gain.linearRampToValueAtTime(T.vol, ara + (mus ? 1 : 0.25));
+    mestre.gain.linearRampToValueAtTime((G || T).vol, ara + (mus ? 1 : G ? 0.05 : 0.25));
     surtAra();
     espera = null;
+    if (G) {
+      const pista = ctx.createBufferSource();
+      pista.buffer = pistes.get(nom);
+      pista.loop = true;
+      pista.loopStart = ENTRA;
+      pista.loopEnd = ENTRA + G.volta;
+      pista.connect(mestre);
+      mestre.connect(surt);
+      pista.start(ara + 0.05);
+      mus = { nom, cap, mestre, pista };
+      if (!G.cap) prepara(nom, true); // la partitura, per quan surti el cap final
+      return;
+    }
     mus = { T, nom, cap, mestre, taula: taula(T, mestre), next: ara + 0.12, k: 0, R: atzar(nom.length * 97 + 5) };
     if (obrer && ctx.state === 'running') fins(ara + 1.5);
   }
   function fins(moment) {
-    if (!mus) return;
+    if (!mus || mus.pista) return;
     // Si el joc s'ha aturat una estona, no es toca de cop tot el que faltava
     if (mus.next < ctx.currentTime - 0.05) mus.next = ctx.currentTime + 0.05;
     for (let g = 0; mus.next < moment && g < 64; g++) compas(mus);
@@ -839,20 +887,37 @@ export function creaMusica(ctx, surt, cova, obrer = null) {
         espera = null;
         return surtAra();
       }
-      if (mus && mus.nom === nom) {
+      const G = gravada(nom, cap);
+      if (mus && mus.nom === nom && !!mus.pista === !!G) {
         espera = null;
         return void (mus.cap = +cap);
       }
-      if (espera && espera.nom === nom) return void (espera.cap = +cap);
-      espera = { nom, cap: +cap };
+      if (espera && espera.nom === nom && espera.gravada === G) return void (espera.cap = +cap);
+      const e = (espera = { nom, cap: +cap, gravada: G });
+      if (G && pistes.has(nom)) return entra(nom, +cap, G);
+      if (G) {
+        porta(nom).then((hiEs) => {
+          if (espera !== e) return; // mentrestant, se n'ha demanat una altra
+          if (hiEs) return entra(nom, e.cap, G);
+          if (mus && mus.nom === nom) return void (espera = null); // ja hi sona la partitura
+          e.gravada = null;
+          prepara(nom);
+          if (espera === e && aPunt(nom)) entra(nom, e.cap);
+        });
+        return;
+      }
       prepara(nom);
       if (espera && aPunt(nom)) entra(nom, +cap);
     },
-    // Fa les mostres d'una cançó que potser vindrà, darrere de tot el que hi hagi per fer
-    avanca: (nom) => TEMES[nom] && prepara(nom, true),
+    // Té a punt la música d'un lloc on potser s'anirà, darrere de tot el que hi hagi per fer
+    avanca: (nom) => (GRAVADES[nom] ? porta(nom) : TEMES[nom] && prepara(nom, true)),
     empenta: (x) => (empenta = Math.max(0, Math.min(3, x))),
     get nom() {
       return espera ? espera.nom : mus ? mus.nom : null;
+    },
+    // Si la que sona ara és gravada
+    get pista() {
+      return !!(mus && mus.pista);
     },
   };
 }

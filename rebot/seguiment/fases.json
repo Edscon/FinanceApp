@@ -3,8 +3,8 @@
  "subtitol": "Roguelike per a Android: un camp de nit, un eixam d’enemics i uns artefactes que ataquen sols. Pla de millora i seguiment, fase a fase.",
  "actualitzat": "2 de gener de 2027",
  "joc_url": "https://claude.ai/artifact/1juJsfYY4rmrADcX6p5RRH",
- "versio": "0.115",
- "nota_pla": "La 0.115 porta el so de canviar de pestanya que has triat tu: una porta de fusta que es tanca.",
+ "versio": "0.116",
+ "nota_pla": "La 0.116 porta la música que has triat tu: nova a la pàgina principal, al Pantà i al combat final; la resta, com ja era.",
  "pla": [
   {
    "nom": "Art més net i sales més àmplies",
@@ -5426,6 +5426,19 @@
     "Trenta-sis per triar, en sis grups: de menús de jocs, fusta, tambor, cops sords, llibre i cuir, i combinats.",
     "El número 15, al joc, igual de fort que el vas sentir a la pàgina."
    ]
+  },
+  {
+   "nom": "Música, triada per tu",
+   "versio": "0.116",
+   "estat": "fet",
+   "resum": "Tres peces noves, triades entre cent: a la pàgina principal, al Pantà i al combat final. La resta de mapes i els caps finals conserven la seva.",
+   "fet": [
+    "Cent pistes per triar, repartides en vuit llocs, totes al mateix volum i amb la d’ara a cada lloc.",
+    "Pàgina principal: «A Darkness Opus», fosca i a l’estil de Diablo. Pantà: «Shamanistic», amb flautes greus i tambors. Combat final: «Final Count», amb orgue i cor.",
+    "Es repeteixen senceres sense cap tall i sonen igual de fort que la resta. El cap del Pantà conserva la seva música.",
+    "Si un fitxer no arriba, sona la música d’abans: mai no hi ha silenci.",
+    "Pantalla de crèdits nova a Ajustos, amb els autors de la música, els sons i la lletra."
+   ]
   }
  ],
  "idees": {
@@ -6265,5 +6278,5 @@
    "text": "Només el pots obrir tu: 25 dòlars i verificar la identitat. Fins llavors no es poden provar de debò les compres, els anuncis ni el rànquing."
   }
  ],
- "pausa": "En pausa: la versió 0.115 està lliurada, amb el so de pestanya que has triat. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
+ "pausa": "En pausa: la versió 0.116 està lliurada, amb la música que has triat. La següent fase, «Pensar com millorar el joc», comença quan ho diguis."
 }

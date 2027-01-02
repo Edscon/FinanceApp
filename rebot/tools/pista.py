@@ -1,5 +1,5 @@
 # Prepara una pista per al joc: en tria el tros, el tanca en bucle sense tall, l'adapta a un mòbil i l'iguala de volum
-# python3 -I tools/pista.py feina.json sortida/   (llista de {p: fitxer, n: nom, mode?: 'sencera', de?, a?, min?, max?, calma?, niv?})
+# python3 -I tools/pista.py feina.json sortida/   (llista de {p: fitxer, n: nom, mode?: 'sencera', de?, a?, min?, max?, calma?, niv?, kbps?})
 # Cal OPENBLAS_NUM_THREADS=1, o els quatre processos es trepitgen. El fitxer de sortida porta un segon més del començament.
 import sys,os,json,subprocess,numpy as np
 from concurrent.futures import ProcessPoolExecutor
@@ -68,7 +68,7 @@ def fes(j):
         lim=float(20*np.log10(np.percentile(s,5)))
         # el tall: canvi de so just a la junta, comparat amb el de la resta
         z=np.r_[y[T-SR*2:T].mean(1),y[:SR*2].mean(1)]; Mz,_,_=trets(np.r_[y[:T].mean(1),y[:SR].mean(1)]); d=np.r_[0,np.abs(np.diff(np.log1p(50*Mz/Mz.max()),axis=0)).sum(1)]; jn=T//H-2; junta=float((d<d[jn-1:jn+3].max()).mean())
-        o=os.path.join(DEST,j['n']); r=subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','96k','-joint_stereo','1',o+'.mp3'],input=y.astype('<f4').tobytes(),capture_output=True)
+        o=os.path.join(DEST,j['n']); r=subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a',f"{j.get('kbps',96)}k",'-joint_stereo','1',o+'.mp3'],input=y.astype('<f4').tobytes(),capture_output=True)
         return dict(n=j['n'],ini=round(ini,1),dur=round(T/SR,3),sim=round(sim,2),**info,greus=g,mob=round(l0,1),lim=round(lim,1),junta=round(junta,2),err=r.stderr.decode()[:80])
     except Exception as ex:
         import traceback; return dict(n=j['n'],err=traceback.format_exc()[-200:])

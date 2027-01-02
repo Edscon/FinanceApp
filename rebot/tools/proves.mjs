@@ -4784,6 +4784,7 @@ test('la primera partida és més amable només a la primera zona; el desat reco
 import { THEMES as SONS } from '../web/js/audio.js';
 import * as MUSICA from '../web/js/musica.js';
 import { COPS, mostraCop } from '../web/js/cops.js';
+import { CREDITS } from '../web/js/credits-panell.js';
 import { gravat } from '../web/js/mostres.js';
 
 test('cada lloc té la seva música i el seu ambient, i no en sobra cap', () => {
@@ -4793,6 +4794,29 @@ test('cada lloc té la seva música i el seu ambient, i no en sobra cap', () => 
   const ambs = Object.values(SONS).map((t) => t.amb);
   assert.equal(new Set(ambs).size, ambs.length, ambs.join(' '));
   for (const [nom, t] of Object.entries(SONS)) assert.ok(t.scale.length === 5 && t.root > 60 && t.root < 300, nom);
+});
+
+test('la música gravada: cada pista té el fitxer, la volta exacta, la llicència escrita i la partitura per si no arriba', () => {
+  const llegeix = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  const opcions = JSON.parse(llegeix('art/musica/opcions.json'));
+  const fitxa = llegeix('art/musica/LLEGEIX.md');
+  const noms = fs.readdirSync(new URL('../web/assets/so/', import.meta.url)).sort();
+  assert.deepEqual(noms, Object.values(MUSICA.GRAVADES).map((G) => `${G.fitxer}.mp3`).sort());
+  const dits = new Map(CREDITS.flatMap(([, , ...L]) => L).map(([titol, ...x]) => [titol, x.join(' ')]));
+  for (const [nom, G] of Object.entries(MUSICA.GRAVADES)) {
+    assert.ok(MUSICA.TEMES[nom], `${nom}: partitura`);
+    assert.ok(G.vol > 0 && G.escala.length === 5 && G.tonic > 36 && G.tonic < 60, nom);
+    const n = +fitxa.match(new RegExp(`\\| (\\d+), [^|]+\\| \`web/assets/so/${G.fitxer}\\.mp3\``))[1];
+    const o = opcions.find((x) => x.n === n);
+    assert.ok(Math.abs(G.volta * 44100 - o.mostres) < 0.01, `${nom}: la volta`);
+    const [titol, autor, llicencia] = o.de.replace(/ \((opengameart|incompetech)[^)]*\)/, '').split(' · ');
+    for (const x of [titol, autor, llicencia]) assert.ok(llegeix('CREDITS.md').includes(x), `CREDITS.md: ${x}`);
+    assert.ok(dits.get(titol)?.includes(autor) && dits.get(titol).includes(llicencia), `als crèdits del joc: ${titol}`);
+  }
+  // L'aplicació ha de saber servir-les
+  assert.ok(llegeix('android/src/app/rebot/joc/MainActivity.java').includes('TYPES.put("mp3", "audio/mpeg")'));
+  // Contra el cap final, el Pantà té la seva
+  assert.ok(MUSICA.gravada('pantà', 0) && !MUSICA.gravada('pantà', true) && MUSICA.gravada('far', 2) && !MUSICA.gravada('brasa', 0));
 });
 
 test('les partitures quadren: cada compàs té els trossos que toquen, cada instrument existeix i cap nota se surt del seu registre', () => {
@@ -15171,7 +15195,9 @@ test('la connexió, apagada: no es demana res a fora, no s’apunta cap marca i 
   const JS = new URL('../web/js/', import.meta.url);
   for (const f of fs.readdirSync(JS)) {
     const t = fs.readFileSync(new URL(f, JS), 'utf8');
-    assert.ok(f === 'imatges.js' || !/\bfetch\(/.test(t), f); // els dibuixos, que són a la mateixa carpeta que el joc
+    // Només es demanen els dibuixos i la música, que són a la mateixa carpeta que el joc
+    assert.ok(['imatges.js', 'musica.js'].includes(f) || !/\bfetch\(/.test(t), f);
+    if (f === 'musica.js') for (const m of t.matchAll(/\bfetch\((.*)/g)) assert.ok(m[1].startsWith('new URL(`../assets/so/'), m[0]);
     assert.ok(!/XMLHttpRequest|WebSocket|sendBeacon/.test(t), f);
     assert.ok(f === 'compte-panell.js' || !/['"`]https?:/.test(t), f); // l'enllaç per convidar
     if (!['connexio.js', 'aplicacio.js'].includes(f)) assert.ok(!/RebotApp|navigator\.share/.test(t.replace(/\/\/.*$/gm, '')), f);

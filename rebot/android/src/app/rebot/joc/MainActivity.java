@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
         TYPES.put("jpg", "image/jpeg");
         TYPES.put("svg", "image/svg+xml");
         TYPES.put("ico", "image/x-icon");
+        TYPES.put("mp3", "audio/mpeg");
     }
 
     private WebView web;
