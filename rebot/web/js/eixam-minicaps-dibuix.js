@@ -1,7 +1,7 @@
 // eixam-minicaps-dibuix.js — L'Eixam: com es veuen els minicaps (les regles són a eixam-minicaps.js).
 //
 // El Gegant que gira com una baldufa, el coll que s'estira de la Cucafera, i el Drac encès i després apagat. El que és perillós va en vermell a terra, com a tot arreu.
-import { FOES } from './eixam-dades.js';
+import { FOES, MINICAP } from './eixam-dades.js';
 import { abast } from './eixam-minicaps.js';
 import { drawSprite, PAL, INK } from './art.js';
 import { avis, lluir, escala } from './eixam-dibuix.js';
@@ -20,12 +20,25 @@ const NUCA = { cucafera_cap: [-5.5, 13.4], cucafera_mos: [-2.9, 12.8] };
 const COETS = [[-14, 38], [11.5, 39], [13, 41], [-13, 15]];
 
 // Si ara fa cara d'atacar. La Cucafera, quan té el coll fora, es dibuixa sense cap
-export const ataca = (e, d) => (d.ai === 'queixala' ? !!e.cap : e.st === 'avis' || e.st === d.ai);
+export const ataca = (e, d) => (d.ai === 'queixala' ? !!e.cap : e.st === 'avis' || e.st === d.ai || (e.st === 'brama' && crida(e) > 0));
+
+// El bram: primer agafa aire (de -1 a 0) i després el deixa anar (de 0 a 1)
+const crida = (e) => {
+  const k = 1 - e.wait / MINICAP.crida.T;
+  return k < 0.45 ? k / 0.45 - 1 : (k - 0.45) / 0.55;
+};
 
 // L'angle del gir del Gegant: acaba sempre de cara, i perd el vol al mateix ritme que els seus passos
 const volta = (e) => 10.5 * (e.wait < 0.7 ? 0.3 * e.wait + (e.wait * e.wait) / 2 : 0.455 + (e.wait - 0.7));
 // Com es deforma el cos: [amplada, alçada que puja, inclinació]
 export function cos(e, d, time) {
+  if (e.st === 'brama') {
+    const k = crida(e);
+    if (ACC.calm) return [1, 0, 0];
+    if (k < 0) return [1 + 0.07 * suau(k + 1), 0, -0.1 * suau(k + 1) * e.face]; // s'infla i es tira enrere
+    const f = Math.min(1, k * 7) * (1 - k * k); // i de cop, endavant i tremolant
+    return [1.07 - 0.13 * f + Math.sin(time * 60) * 0.025 * f, 3.4 * f, (0.15 * f - 0.1 * Math.max(0, 1 - k * 7)) * e.face];
+  }
   if (e.st !== 'balla' || ACC.calm) return [1, 0, e.st === 'balla' ? Math.sin(time * 5) * 0.09 : 0];
   const c = Math.cos(volta(e));
   return [(c < 0 ? -1 : 1) * Math.max(0.3, Math.abs(c)), Math.abs(Math.sin(volta(e))) * 1.8, Math.sin(volta(e) * 0.5) * 0.07];
@@ -159,6 +172,8 @@ export function llums(E, dins) {
     }
   }
 }
+// Quantes ones del bram ja han sortit de cada minicap (només brama un cop)
+const ones = new WeakMap();
 // Les espurnes dels coets mentre crema, el fum quan ja no li'n queda i la pols que aixeca el Gegant
 export function avanca(E, dt) {
   const { fx, cam } = E;
@@ -167,6 +182,14 @@ export function avanca(E, dt) {
     const d = FOES[e.type];
     if (e.dead || !d.mini || Math.abs(e.x - cam.x) > E.w + 30 || Math.abs(e.y - cam.y) > E.h + 50) continue;
     const m = escala(d);
+    const n = ones.get(e) || 0;
+    if (e.st === 'brama' && n < 3 && crida(e) >= 0.2 * n) {
+      // Tres ones que li surten de la boca, i la pols que aixeca
+      fx.rings.push({ x: e.x + e.face * 9 * m, y: e.y - 26 * m, r0: 8, r1: 64 + 16 * n, color: '#ffe2b8', life: 0, max: 0.42, w: 2.6, light: false, s: 7 * n });
+      FX.dust(fx, e.x, e.y + 2, 4, TERRA[E.s.nit], 70);
+      FX.shake(fx, 1.6);
+      ones.set(e, n + 1);
+    }
     if (e.st === 'balla' && Math.random() < dt * 26) FX.dust(fx, e.x + (Math.random() - 0.5) * 20, e.y + Math.random() * 3, 1, '#8f8b96', 34);
     if (d.ai !== 'traca') continue;
     const [x, y] = COETS[Math.floor(Math.random() * 4)];
@@ -183,6 +206,14 @@ export function senyal(E, ev, { anell, so }) {
     case 'avis':
       if (!FOES[ev.type] || !FOES[ev.type].mini) return false;
       so(ev.type === 'gegant' ? 'gralla' : ev.type === 'cucafera' ? 'queixals' : ev.type === 'talp' ? 'enclusa' : 'metxa');
+      return true;
+    case 'brama':
+      if (!FOES[ev.type] || !FOES[ev.type].mini) return false;
+      so('tornen');
+      return true;
+    case 'criden':
+      FX.shake(fx, 2.2);
+      so('roots');
       return true;
     case 'balla':
     case 'queixala':

@@ -878,6 +878,12 @@ function passa(ev) {
       FX.num(fx, ev.x, ev.y - 22, T('S’ha enfonsat'), '#b9b3c4', 9);
       A.play('bump');
       break;
+    case 'obre_terra':
+      // Fa massa estona que no es mou: la terra s'obre al seu voltant
+      FX.shake(fx, 1.6);
+      A.play('roots');
+      A.buzz(20);
+      break;
     case 'setge':
       anell(ev.x, ev.y, ev.r + 26, ev.r - 10, '#ff8a7a', 0.6, 3, true);
       FX.shake(fx, 2.2);

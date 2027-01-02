@@ -4,9 +4,10 @@
 //
 // Com els altres enemics forts, deixen un cofre. Però el seu atac té tres temps: avisa (`avis`), fa la seva (`balla`, `queixala`, `traca`, `escombra` o `excava`) i es queda rendit
 // una estona (`daze`): ni es mou ni fa mal de tocar, i rep més. Mentre ataca, res no l'atura… tret d'encertar l'heroi: equivocar-se costa un sol cop, i prou
-// (`encerta`, a eixam.js, li posa la `serie` a 0, i ja no hi torna). A mitja vida, tots hi posen una mica més de ganes. Els números són a FOES
+// (`encerta`, a eixam.js, li posa la `serie` a 0, i ja no hi torna). A mitja vida, tots hi posen una mica més de ganes, i criden els seus. I com més tard
+// venen, més atacs encadenen abans de rendir-se: el que els fa durs és això, i no la vida que tenen. Els números són a FOES i a MINICAP
 // (eixam-dades.js); el que passa surt a s.events; com es veu és a eixam-minicaps-dibuix.js.
-import { FOES } from './eixam-dades.js';
+import { FOES, MINICAP } from './eixam-dades.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -28,11 +29,12 @@ export const dinsGarrot = (e, g, x, y, marge = 0) => {
   return Math.cos(g.a0) * dy - Math.sin(g.a0) * dx > -marge;
 };
 
-export function minicaps({ near, hurt, encerta, aparta, trenca, vora, planta }) {
+export function minicaps({ near, hurt, encerta, aparta, trenca, vora, planta, surten }) {
   const ev = (s, e, t, o) => s.events.push({ t, type: e.type, id: e.id, x: e.x, y: e.y, ...o });
 
   // S'ha acabat l'avís: comença
   function comenca(s, e, d) {
+    e.cadena ??= MINICAP.cadena[Math.min(MINICAP.cadena.length - 1, e.rang || 0)];
     Object.assign(e, { st: d.ai, serie: s.ids++, n: 0, tir: 0, pas: 0 });
     if (d.ai === 'balla') e.wait = d.balla.T * (picat(e) ? 1.25 : 1);
     else if (d.ai === 'queixala') e.wait = 0;
@@ -41,8 +43,20 @@ export function minicaps({ near, hurt, encerta, aparta, trenca, vora, planta }) 
     else Object.assign(e, { wait: d.traca.cada * (d.traca.n + (picat(e) ? 1 : 0)), gir: s.rnd() * TAU, sentit: s.rnd() < 0.5 ? -1 : 1 });
     ev(s, e, d.ai);
   }
-  // I s'ha quedat sense alè
+  // Torna a avisar, més curt, i cap a on és ara l'heroi
+  function unAltre(s, e, d) {
+    const h = s.hero;
+    Object.assign(e, { st: 'avis', wait: d.avis * MINICAP.seguit, cap: null, an: Math.atan2(h.y - e.y, h.x - e.x), face: h.x < e.x ? -1 : 1 });
+    ev(s, e, 'avis');
+  }
+  // Ha acabat un atac. Si encara en té un d'encadenat i no ha encertat, hi torna; si no, s'ha quedat sense alè
   function rendit(s, e, d) {
+    if (e.serie && e.cadena > 0) {
+      e.cadena--;
+      if (e.cap) return void Object.assign(e, { st: 'torna', wait: d.queixala.torna }); // primer recull el coll
+      return unAltre(s, e, d);
+    }
+    e.cadena = null;
     Object.assign(e, { st: null, wait: 0, daze: d.rendit, cd: d.rendit + d.cd * (0.85 + 0.3 * s.rnd()) });
     ev(s, e, 'rendit');
   }
@@ -217,7 +231,23 @@ export function minicaps({ near, hurt, encerta, aparta, trenca, vora, planta }) 
     return 0;
   }
 
-  const FA = { balla, queixala, traca, escombra, excava };
+  // A mitja vida brama, i els seus surten de terra tot al voltant de l'heroi. Sempre queda un tros obert, el que l'heroi té més lluny del minicap
+  function brama(s, e, d, dt) {
+    if ((e.wait -= dt) > 0) return 0;
+    const q = MINICAP.crida;
+    const h = s.hero;
+    const fora = Math.atan2(h.y - e.y, h.x - e.x);
+    const n = Math.min(q.n[2], q.n[0] + q.n[1] * (e.rang || 0));
+    for (let i = 0; i < n; i++) {
+      const an = fora + q.obert / 2 + ((i + 0.5) / n) * (TAU - q.obert);
+      surten(s, h.x + Math.cos(an) * q.r, h.y + Math.sin(an) * q.r);
+    }
+    Object.assign(e, { st: null, wait: 0, cd: Math.min(e.cd, 0.5) });
+    ev(s, e, 'criden', { n });
+    return 0;
+  }
+
+  const FA = { brama, balla, queixala, traca, escombra, excava };
   // El que fa ara mateix. Retorna quina part de la velocitat fa, o null si no fa res de l'altre món: camina, o avisa (i d'això ja se n'encarrega `mind`)
   function pas(s, e, d, dt) {
     if (e.daze > 0) {
@@ -226,15 +256,21 @@ export function minicaps({ near, hurt, encerta, aparta, trenca, vora, planta }) 
       return 0;
     }
     if (e.st === 'torna') {
-      if ((e.wait -= dt) <= 0) Object.assign(e, { st: null, cap: null });
+      if ((e.wait -= dt) > 0) return 0;
+      if (e.cadena != null) unAltre(s, e, d);
+      else Object.assign(e, { st: null, cap: null });
       return 0;
+    }
+    if (e.st == null && !e.two && picat(e)) {
+      Object.assign(e, { two: true, st: 'brama', wait: MINICAP.crida.T, face: s.hero.x < e.x ? -1 : 1 });
+      ev(s, e, 'brama');
     }
     return FA[e.st] ? FA[e.st](s, e, d, dt) : null;
   }
   // Ho deixa córrer: perquè cau, o perquè s'ha quedat enrere i torna a sortir per davant. Les queixalades que havia marcat ja no hi són
   function plega(s, e) {
     s.marks = s.marks.filter((m) => m.de !== e.id);
-    Object.assign(e, { st: null, wait: 0, daze: 0, cap: null, sota: false });
+    Object.assign(e, { st: null, wait: 0, daze: 0, cap: null, sota: false, cadena: null });
   }
 
   return { comenca, pas, plega };

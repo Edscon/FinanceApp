@@ -22,3 +22,16 @@ export function equipament(seed, r, l, peces = 6) {
   EQUIP.LLOC_IDS.slice(peces).forEach((lloc) => EQUIP.treu(save, lloc));
   return EQUIP.sumari(save);
 }
+
+// Prova altres valors: {"UN.ordre.cementiri.0.0": 0.2} en posa un; "*1.2" el multiplica (i, en una llista, tots). on: on es busquen
+export function canvia(on, quins) {
+  for (const [cami, v] of Object.entries(quins)) {
+    const p = cami.split('.');
+    const k = p.pop();
+    const o = p.reduce((q, c) => q[c], on);
+    const per = typeof v === 'string' && v[0] === '*' ? +v.slice(1) : 0;
+    if (Array.isArray(o[k]) && !per) o[k].splice(0, o[k].length, ...v);
+    else if (Array.isArray(o[k])) o[k].forEach((x, i) => typeof x === 'number' && (o[k][i] = x * per));
+    else o[k] = per ? o[k] * per : v;
+  }
+}

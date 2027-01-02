@@ -271,7 +271,7 @@ export const FOES = {
   // El Gegant, el minicap del Cementiri (vegeu eixam-minicaps.js). balla: fins on toquen els braços (r), quants segons balla (T), com li costa de girar cap a l'heroi
   // (gira: radiants per segon) i, cada quants segons (cada), el cop que s'emporta els altres (mal, per la mida que tenen a aquella hora). rendit: els segons que es
   // queda sense alè, que és quan rep més
-  gegant: { sprite: 'gegant', name: 'El Gegant', scale: 1.1, r: 12.5, hp: 1700, spd: 29, mass: 9, xp: 12, dmg: 2, ai: 'balla', far: 112, avis: 1, cd: 2.3, corre: 64, balla: { r: 27, T: 2.6, gira: 1.5, cada: 0.3, mal: 13 }, rendit: 1.58, elit: true, mini: true, llum: 14 },
+  gegant: { sprite: 'gegant', name: 'El Gegant', scale: 1.1, r: 12.5, hp: 1700, spd: 33, mass: 9, xp: 12, dmg: 2, ai: 'balla', far: 112, avis: 0.9, cd: 1.3, corre: 64, balla: { r: 27, T: 2.6, gira: 1.5, cada: 0.3, mal: 13 }, rendit: 1.58, elit: true, mini: true, llum: 14 },
   // Cap final de la primera nit
   campana: { sprite: 'campana', name: 'La Campana Vella', scale: 1.8, r: 23, hp: 235000, spd: 17, mass: 60, xp: 0, dmg: 2, ai: 'campana', cap: true },
 
@@ -291,7 +291,7 @@ export const FOES = {
   gripau_vell: { sprite: 'gripau', name: 'Gripau vell', scale: 1.58, r: 12, hp: 87, spd: 23, mass: 6, xp: 8, dmg: 2, salta: true, ai: 'rauca', far: 70, avis: 1.05, cd: 3.6, anell: [30, 62], elit: true, llum: 12 },
   // La Cucafera, el minicap del Pantà. queixala: quantes vegades mossega (n), el cercle de cada una (r), el que triga a caure-hi (T), cada quant (cada), fins on li arriba el
   // coll (prop, lluny), quants segons endavant mira on anirà l'heroi (avanca) i el que triga a recollir el cap (torna)
-  cucafera: { sprite: 'cucafera', name: 'La Cucafera', scale: 1.1, r: 13.5, hp: 255, spd: 26, mass: 10, xp: 12, dmg: 2, ai: 'queixala', far: 94, avis: 0.8, cd: 2.2, queixala: { n: 3, r: 15, T: 0.62, cada: 0.68, prop: 20, lluny: 88, avanca: 0.4, torna: 0.4 }, rendit: 1.5, elit: true, mini: true, llum: 14 },
+  cucafera: { sprite: 'cucafera', name: 'La Cucafera', scale: 1.1, r: 13.5, hp: 255, spd: 31, mass: 10, xp: 12, dmg: 2, ai: 'queixala', far: 94, avis: 0.8, cd: 1.2, queixala: { n: 3, r: 15, T: 0.62, cada: 0.68, prop: 20, lluny: 88, avanca: 0.4, torna: 0.4 }, rendit: 1.5, elit: true, mini: true, llum: 14 },
   // Cap final del Pantà: no es mou
   flor: { sprite: 'flor', name: 'La Flor del Fang', scale: 1.8, r: 22, hp: 2200000, spd: 0, mass: 999, xp: 0, dmg: 2, ai: 'flor', cap: true },
 
@@ -312,7 +312,7 @@ export const FOES = {
   espinos_gros: { sprite: 'espinos', fora: 'espinos_fora', name: 'Espinós gros', scale: 1.58, r: 11.5, hp: 55, spd: 19, mass: 6, xp: 8, dmg: 2, ai: 'punxes', far: 76, avis: 0.95, cd: 3.8, punxes: [12, 66, 1.25], dues: 0.5, elit: true, llum: 12 },
   // El Drac, el minicap de la Farga. traca: quantes rotllanes (n), cada quant (cada), quantes espurnes (raig) i quantes n'hi falten al forat (buit), com corren (v), quant
   // duren (life), com gira el forat de l'una a l'altra (gira) i el foc que deixa per on passa ([cada quant, radi, segons])
-  drac: { sprite: 'drac', name: 'El Drac', scale: 1.1, r: 12.5, hp: 170, spd: 27, mass: 9, xp: 12, dmg: 2, ai: 'traca', far: 100, avis: 0.95, cd: 2.3, traca: { n: 5, cada: 0.5, raig: 13, buit: 3, v: 46, life: 2.3, gira: 0.7, foc: [0.42, 9, 2.4] }, rendit: 1.42, elit: true, mini: true, llum: 14 },
+  drac: { sprite: 'drac', name: 'El Drac', scale: 1.1, r: 12.5, hp: 170, spd: 32, mass: 9, xp: 12, dmg: 2, ai: 'traca', far: 100, avis: 0.9, cd: 1.3, traca: { n: 5, cada: 0.5, raig: 13, buit: 3, v: 46, life: 2.3, gira: 0.7, foc: [0.42, 9, 2.4] }, rendit: 1.42, elit: true, mini: true, llum: 14 },
   // Cap final de la Farga. bombes: la part de la vida que li treu cada bomba que l'enxampa.
   // roent: la part del mal que passa mentre és roent; i, quan una bomba li esclata a tocar, els segons que es queda esquerdat
   // (sense fer res) i els que triga a tornar-se a escalfar, comptats des de l'esclat.
@@ -332,7 +332,7 @@ export const FOES = {
   cavaller: { sprite: 'cavaller', prou: true, name: 'El Cavaller de la campana', scale: 1.5, r: 12, hp: 70, spd: 22, mass: 6, xp: 8, dmg: 2, ai: 'maca', far: 74, avis: 0.6, cd: 3.4, corre: 40, maca: { n: 3, r: 16, T: 0.72, davant: 12, cansat: 1.5 }, elit: true, llum: 12 },
   // El Troll, el minicap de la Vila. escombra: quants cops de garrot de costat (n), fins on arriben (r), el que avisa cada un (T), quant agafen per l'altre costat
   // (passa, en radiants), el que fan als altres (mal) i el cop de dalt a baix que els acaba (cop: el cercle i el que avisa). rendit: el garrot se li queda clavat
-  troll: { sprite: 'troll', ferit: 'troll2', name: 'El Troll del Peatge', scale: 1.1, r: 13, hp: 212, spd: 27, mass: 10, xp: 12, dmg: 2, ai: 'escombra', far: 62, avis: 0.5, cd: 2.2, corre: 20, escombra: { n: 2, r: 47, T: [0.95, 0.8], passa: 0.4, mal: 14, cop: [23, 0.85] }, rendit: 1.58, elit: true, mini: true, llum: 14 },
+  troll: { sprite: 'troll', ferit: 'troll2', name: 'El Troll del Peatge', scale: 1.1, r: 13, hp: 212, spd: 34, mass: 10, xp: 12, dmg: 2, ai: 'escombra', far: 62, avis: 0.5, cd: 1.1, corre: 20, escombra: { n: 2, r: 47, T: [0.95, 0.8], passa: 0.4, mal: 14, cop: [23, 0.85] }, rendit: 1.58, elit: true, mini: true, llum: 14 },
   // Cap final de la Vila (vegeu ESPANTALL). fals: el dibuix dels altres espantaocells
   espantall: { sprite: 'espantall', prou: true, ell: true, amb: ['carbassa_bola'], name: 'L’Espantall', scale: 1.8, r: 21, hp: 2200000, spd: 18, mass: 60, xp: 0, dmg: 2, ai: 'espantall', cap: true },
 
@@ -352,7 +352,7 @@ export const FOES = {
   // El Talp, el minicap de la Geoda. excava: quantes vegades surt de sota terra (n), el que triga a enfonsar-se (baixa), els segons que va per sota, com a molt (va) i com corre (v),
   // el cercle on surt (r) i el que avisa (T), fins on arriba (lluny) i quants segons endavant mira (avanca), els que és fora entre un cop i l'altre (fora), el que fa als altres (mal)
   // i els cristalls que deixa al voltant (vidres). rendit: s'encalla a mig sortir
-  talp: { sprite: 'talp', ferit: 'talp_ferit', clavat: 'talp_clavat', name: 'El Talp Miner', scale: 1.1, r: 13, hp: 204, spd: 26, mass: 10, xp: 12, dmg: 2, ai: 'excava', far: 104, avis: 0.8, cd: 2.2, excava: { n: 2, baixa: 0.45, va: 1.7, v: 82, r: 27, T: 1.05, lluny: 34, avanca: 0.35, fora: 0.45, mal: 14, vidres: 4 }, rendit: 1.58, elit: true, mini: true, llum: 14 },
+  talp: { sprite: 'talp', ferit: 'talp_ferit', clavat: 'talp_clavat', name: 'El Talp Miner', scale: 1.1, r: 13, hp: 204, spd: 31, mass: 10, xp: 12, dmg: 2, ai: 'excava', far: 104, avis: 0.8, cd: 1.3, excava: { n: 2, baixa: 0.45, va: 1.7, v: 82, r: 27, T: 1.05, lluny: 34, avanca: 0.35, fora: 0.45, mal: 14, vidres: 4 }, rendit: 1.58, elit: true, mini: true, llum: 14 },
   // Cap final de la Geoda (vegeu MIRALLERA)
   mirallera: { sprite: 'mirallera', prou: true, ell: false, name: 'La Mirallera', scale: 1.8, r: 20, hp: 2200000, spd: 20, mass: 60, xp: 0, dmg: 2, ai: 'mirallera', cap: true },
 
@@ -372,6 +372,18 @@ export const FOES = {
   // manso: no fa mal en tocar. boti: el que deixa anar en caure. vol i posa: segons volant i segons a terra.
   // enlaire: la part del mal que rep mentre vola. espanta: la part de la vida que es deixa treure cada cop que es posa.
   garsa: { sprite: 'garsa', pista: 'La garsa només es deixa tocar a terra:\na la tercera, deixa anar el que porta', name: 'Garsa', r: 5.5, hp: 46, spd: 74, mass: 1.4, xp: 6, fly: true, ai: 'garsa', manso: true, boti: true, vol: 3, posa: 2.1, lluny: 76, enlaire: 0.2, espanta: 0.4, llum: 3 },
+};
+
+// Els minicaps (vegeu eixam-minicaps.js). No han de ser una paret de vida: el que costa és com ataquen. El primer ataca com diu FOES i cada un que ve després en sap una
+// mica més (`rang`: quants n'han vingut abans en aquest mapa, i un més per cada grau de dificultat i per cada mapa del viatge).
+// cadena: quants atacs més encadena abans de quedar-se rendit, segons el rang. seguit: la part de l'avís que fa entre l'un i l'altre. pas: el que corre de més per cada rang.
+// rendit: per quant es multiplica el que rep mentre està rendit: és el moment de pegar-li. cansa: des de quants segons de combat, i cada quants, rep una vegada més de
+// mal: així cap no es fa etern, porti el que porti l'heroi.
+// crida: a mitja vida, brama (T segons) i fa sortir els seus al voltant de l'heroi: n: quants, els que s'hi sumen per rang i el màxim; r: a quina distància; obert: el
+// tros del rotllo que queda obert, en radiants, per sortir-ne
+export const MINICAP = {
+  cadena: [0, 1, 1, 2], seguit: 0.6, pas: 0.05, rendit: 2, cansa: [8, 7],
+  crida: { T: 0.9, n: [9, 2, 17], r: 66, obert: 1.6 },
 };
 
 // De què són els esclats que s'emporten cada cap final i cada minicap quan cauen, i el color del que en salta
@@ -632,7 +644,8 @@ export const VIATGE = {
   dura: 300, avisos: [60, 10], ve: 2.4, desperta: 78, brot: 22,
   cap: { retira: 12, espera: 4, amb: 6, sols: 30, pocs: 7, torna: 30, cansa: [45, 45] },
   corba: {
-    gent: [[0, 0], [0.25, 0.07], [0.5, 0.18], [0.7, 0.32], [0.78, 0.58], [0.88, 0.84], [0.95, 1], [1, 1]],
+    gent: [[0, 0.01], [0.08, 0.05], [0.25, 0.14], [0.5, 0.24], [0.7, 0.36], [0.78, 0.58], [0.88, 0.84], [0.95, 1], [1, 1]],
+    llum: [[0, 0.8], [0.25, 0.65], [0.5, 0.85], [0.78, 1], [1, 1]],
     vida: [[0, 0], [0.3, 0.18], [0.6, 0.47], [0.85, 0.9], [1, 1]],
   },
   gent: { mapa: [0, 3.3, 5.3, 12.5], rellotge: [8.5, 8.2, 8.2, 0], segon: 1 / 18 },
@@ -660,28 +673,32 @@ export const VIATGE = {
 // com al viatge (vegeu VIATGE). Dura gairebé el doble que un mapa del viatge, i pel camí creix el que allà creix en dos.
 // fins: on s'arriba, comptat en mapes del viatge (vegeu `lluny`): el mal, la llum i el que costen els fanals van d'un número a l'altre de les llistes de VIATGE
 // or: per quant es multiplica el que val un cofre. fort: la vida dels enemics forts, dels minicaps i dels tranquils, al principi i al final (cada mapa té els seus, i al viatge
-//   surten en hores diferents). entre: des de quan i fins quan passa d'una a l'altra. fi: el que es veu un cop vençut el cap
+//   surten en hores diferents). entre: des de quan i fins quan passa d'una a l'altra. minigraus i minimapa: el que es corregeix la dels minicaps a cada grau i a cada mapa,
+//   perquè un combat contra un d'ells duri semblant a tot arreu (mesurat amb tools/quiet.mjs). fi: el que es veu un cop vençut el cap
 // dur i durcap: el que es corregeix a cada mapa perquè tots siguin igual de difícils, la vida dels enemics i la del cap final (mesurat amb tools/eixam.mjs, UN=si).
 // ordre: com es passa de fàcil a difícil: per a cada mapa i cada grau, [per quant es multiplica la vida de tots, cap final inclòs; els mitjos cors de menys per cop que
 //   al viatge]. Mesurat amb tools/corba.mjs, amb el que es porta de debò quan s'hi arriba, perquè cap pas no sigui un salt. A l'Abisme, de nivell en nivell, tots els
 //   mapes es van igualant: al fons de tot ja no es descompta res.
 // capcop: el que treu de més cada cop mentre hi ha el cap.
+// onades: en quina part del rellotge comença a sortir cada colla nova d'enemics (les `etapes` de NITS). La primera dura poc: més d'un minut amb una sola mena avorreix.
+// corba.llum: el que dona cada enemic petit, en llum i en or, respecte del de sempre. Al principi en venen molts i cada un dona menys: així hi ha més feina, però no es puja més de pressa.
 export const UN = {
   dura: 540, avisos: [180, 60, 10], desperta: 88, brot: 22, fins: 0.8, or: 1,
   corba: {
-    gent: [[0, 0], [0.12, 0.08], [0.3, 0.3], [0.5, 0.54], [0.65, 0.64], [0.83, 0.73], [0.9, 0.86], [0.96, 1], [1, 1]],
+    gent: [[0, 0.03], [0.05, 0.08], [0.11, 0.18], [0.19, 0.3], [0.3, 0.42], [0.5, 0.57], [0.65, 0.65], [0.83, 0.73], [0.9, 0.86], [0.96, 1], [1, 1]],
+    llum: [[0, 0.7], [0.11, 0.55], [0.3, 0.7], [0.5, 1], [1, 1]],
     vida: [[0, 0], [0.18, 0.08], [0.36, 0.22], [0.55, 0.42], [0.75, 0.68], [1, 1]],
   },
-  gent: 11, vida: 24.5, segon: { gent: 1 / 18, vida: 1 / 13 },
+  onades: [0.07, 0.17, 0.33, 0.5, 0.67], gent: 11, vida: 24.5, segon: { gent: 1 / 18, vida: 1 / 13 },
   forts: [[122, 0], [156, 1], [184, 0], [212, 0], [244, 1], [280, 0], [332, 1, 0], [364, 0], [394, 0], [420, 1, 0], [456, 0], [500, 1, 0]], cada: 34,
-  fort: { elit: [720, 190], mini: [2640, 344], calma: [6000, 520], entre: [0.35, 0.8], minigraus: [1, 0.7, 0.65, 0.65] },
+  fort: { elit: [720, 190], mini: [3900, 344], calma: [6000, 520], entre: [0.35, 0.8], minigraus: [1, 0.7, 0.65, 0.65], minimapa: { vila: 0.62, geoda: 0.8 } },
   vidacap: 1200000,
   durcap: { cementiri: 0.75, panta: 1.15, farga: 1.4, vila: 0.8, geoda: 0.75 }, capcop: 1.5,
   dur: { cementiri: 1, panta: 0.74, farga: 0.7, vila: 0.9, geoda: 0.78 },
   ordre: {
     cementiri: [[0.1, 0.5], [0.175, 2.3], [0.28, 3.5], [0.225, 4.7]],
     panta: [[0.23, 0.3], [0.4, 2.3], [0.46, 3.4], [0.6, 4.1]],
-    farga: [[1.1, 0], [0.92, 2.3], [0.75, 3.1], [1, 4]],
+    farga: [[0.98, 0], [0.87, 2.3], [0.69, 3.4], [0.84, 4.1]],
     vila: [[1.18, 0], [0.97, 2.3], [0.78, 3.1], [1.03, 3.5]],
     geoda: [[1.27, 0], [1.04, 1.6], [0.86, 2.8], [1.05, 3.5]],
   },
@@ -937,6 +954,11 @@ export const FANALS = 4; // els que es poden encendre a cada mapa
 // junts: el lloc que es fan segur, respecte del que ocupen; aire: el que els agrada tenir, [mínim, el que pot variar], i amb quina força se'l fan.
 // gent: el front s'eixampla quan són molts: [amb quants és el de sèrie, el que menys, el que més]. tendre: la vida dels normals es multiplica per això:
 // com que no van apilats, cada cop de l'heroi en toca menys
+// Qui no es mou: l'eixam l'ensuma. Si l'heroi fa més de `des` segons que no surt d'un tros de `r` unitats, en `ple` segons més en venen fins a `surt` vegades més, fins a
+// `alhora` més a la vegada, de tots cantons, i corren fins a `corren` vegades més. I llavors la terra s'obre: cada tants segons en surten uns quants tot al voltant seu (terra: cada quants segons, quants,
+// els que s'hi sumen a cada tongada i el màxim, la distància més curta i el que pot variar, i la vida que tenen respecte dels altres, i la que s'hi suma a cada tongada): com més
+// s'hi està, pitjor, fins que es mou. Aturar-se a fer el molinet, obrir un altar o parar a comprar no hi arriba
+export const ENSUMA = { r: 30, des: 3.5, ple: 4, surt: 1.6, alhora: 26, corren: 0.5, terra: [2.2, 6, 2, 16, 25, 12, 2, 1.5] };
 export const COLLA = {
   ona: [[0.5, 0.62], [0.35, 1.45]], muda: [7, 6], cara: 0.6, darrere: 0.5, davant: 0.18, obert: 0.5, fora: [14, 40],
   front: 105, prop: [22, 75], serp: 0.3, lluny: [0.74, 0.55], empaita: 42, junts: 0.8, aire: [1.3, 0.85, 0.14], gent: [40, 0.8, 1.7], tendre: 0.7,

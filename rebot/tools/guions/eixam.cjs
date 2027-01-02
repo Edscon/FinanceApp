@@ -2054,6 +2054,15 @@ module.exports = async (page, shot) => {
     await sensAvisos();
     if (!mes) await foto(`eixam-${tipus}-rendit.jpg`);
     await traduit(`el minicap ${tipus}`);
+    // A mitja vida, brama, i els seus surten de terra al voltant de l'heroi
+    const quants = await R(() => { const { m, s } = window.E; m.daze = 0; m.hp = m.maxHp * 0.45; return s.kills + s.foes.length; });
+    must(await fins(6, `E.m.st === 'brama' && E.m.wait < 0.3`), 'no brama a mitja vida');
+    await sensAvisos();
+    if (!mes) await foto(`eixam-${tipus}-brama.jpg`);
+    must(await fins(2, 'E.m.two && E.m.st !== "brama"'), 'no acaba de bramar');
+    await R(() => { window.rebot.steps(24); window.rebot.EIXAM.tick(0); });
+    must((await mira('E.s.kills + E.s.foes.length')) >= quants + 9, 'no ve ningú');
+    if (!mes) await foto(`eixam-${tipus}-criden.jpg`);
     // I quan cau, un cofre
     const abans = await mira('[E.s.elits, E.s.chests]');
     await R(async (base) => { const X = await import(`${base}js/eixam.js`); const { s, m } = window.E; m.hp = 1; X.fereix(s, m, 1e6, { raw: true }); window.rebot.steps(9); }, base);

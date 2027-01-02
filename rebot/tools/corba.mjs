@@ -12,25 +12,14 @@ import * as TROB from '../web/js/eixam-troballes.js';
 import { alEixam } from '../web/js/herois.js';
 import { newSave, metaOf, repartides } from '../web/js/meta.js';
 import { play } from './eixam-bot.mjs';
-import { PASSOS, equipament } from './corba-dades.mjs';
+import { PASSOS, equipament, canvia } from './corba-dades.mjs';
 
 const ENV = process.env;
 const { FOES, GRAUS, dura } = DADES;
-function canvia(quins) {
-  for (const [cami, v] of Object.entries(quins)) {
-    const p = cami.split('.');
-    const k = p.pop();
-    const o = p.reduce((q, c) => q[c], { ...DADES, ...TROB });
-    const per = typeof v === 'string' && v[0] === '*' ? +v.slice(1) : 0;
-    if (Array.isArray(o[k]) && !per) o[k].splice(0, o[k].length, ...v);
-    else if (Array.isArray(o[k])) o[k].forEach((x, i) => typeof x === 'number' && (o[k][i] = x * per));
-    else o[k] = per ? o[k] * per : v;
-  }
-}
 const mes = ENV.MES === undefined ? 1 : +ENV.MES;
 
 if (process.send) {
-  canvia(JSON.parse(ENV.VARIANT || '{}'));
+  canvia({ ...DADES, ...TROB }, JSON.parse(ENV.VARIANT || '{}'));
   process.on('message', ({ p, hero, seed }) => {
     const [mapa, grau, nivell, mil, er, el, peces] = PASSOS[p];
     const cops = [[0, 0], [0, 0], [0, 0]]; // a cada terç: enemics vençuts i cops que han calgut

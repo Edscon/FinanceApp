@@ -616,7 +616,7 @@ export function play(opts = {}, { tria = triaArtefacte, reflexos, calma, farmeja
   const apunta = (o) => (o.k === 'tro' ? log.tro.push([s.t, o.id, o.n]) : log.ups.push([s.t, o.id, o.lvl]));
   if (opts.fets === false) s.fets.espera = 1e9; // una nit sense res a mitja nit, per comparar
   if (opts.mercat === false) s.mercat.n = 9; // i una sense mercader
-  while (s.phase !== 'mort' && s.phase !== 'fi' && s.t < max && log.mapes.length < mapes) {
+  while (!['mort', 'fi', 'prou'].includes(s.phase) && s.t < max && log.mapes.length < mapes) { // «prou»: l'atura qui mira (onStep)
     const inp = think(b);
     X.step(s, llanca(b) ? { ...inp, ulti: true } : inp);
     for (const e of s.events) {
